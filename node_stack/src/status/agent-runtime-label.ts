@@ -1,8 +1,8 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import {
   isDefaultAgentRuntimeId,
@@ -10,11 +10,11 @@ import {
 } from "../agents/agent-runtime-id.js";
 import { isCliProvider, type CliProviderClassifier } from "../agents/model-selection.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveSessionPinnedHarnessId } from "../sessions/agent-harness-session-key.js";
 
 const AGENT_RUNTIME_LABELS: Readonly<Record<string, string>> = {
-  aurotrone: "Aurotrone Default",
+  max: "Max Default",
   codex: "OpenAI Codex",
   "codex-cli": "OpenAI Codex",
   "claude-cli": "Claude CLI",
@@ -28,7 +28,7 @@ export function formatAgentRuntimeName(runtime: string, pluginLabel?: string): s
 }
 
 export function resolveAgentRuntimeLabel(args: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionEntry?: Pick<
     SessionEntry,
     | "acp"
@@ -69,7 +69,7 @@ export function resolveAgentRuntimeLabel(args: {
     ) {
       label = AGENT_RUNTIME_LABELS[providerRuntime ?? ""] ?? `${provider} (cli)`;
     } else {
-      label = expectDefined(AGENT_RUNTIME_LABELS.aurotrone, "Aurotrone runtime label");
+      label = expectDefined(AGENT_RUNTIME_LABELS.max, "Max runtime label");
     }
   }
 

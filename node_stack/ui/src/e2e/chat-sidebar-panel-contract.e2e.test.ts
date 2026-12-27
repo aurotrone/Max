@@ -34,7 +34,7 @@ import {
   installScriptedRfbServer,
 } from "./desktop-rfb-test-support.ts";
 
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 const suite = createControlUiE2eSuite({
   name: "chat sidebar cold-open invariant",
@@ -77,7 +77,7 @@ const populatedBrowser = (id: string, title: string, url: string) => [
   browserScreenshot(`${id}-target`, url, `/proof/${id}.png`),
 ];
 const mediaRoute = (page: Page) =>
-  page.route("**/__aurotrone__/assistant-media?*", (route) =>
+  page.route("**/__max__/assistant-media?*", (route) =>
     route.fulfill({ body: ONE_PIXEL_PNG, contentType: "image/png" }),
   );
 const INVENTORY = "environments.status";
@@ -162,7 +162,7 @@ function coldOpenScenario(
       },
       "browser.request": {
         cases: populated
-          ? populatedBrowser("browser", "Aurotrone", "https://example.test/")
+          ? populatedBrowser("browser", "Max", "https://example.test/")
           : [browserTabs(false)],
       },
       "environments.list": { environments: rows(populatedDesktop) },
@@ -180,7 +180,7 @@ function coldOpenScenario(
         ? {
             "sessions.diff": singleFileDiff(
               "README.md",
-              "@@ -1 +1,2 @@\n Aurotrone\n+Cold-open invariant",
+              "@@ -1 +1,2 @@\n Max\n+Cold-open invariant",
               1,
               0,
               { root },
@@ -269,7 +269,7 @@ async function seedRetainedDesktopSlot(
   );
   await page.addInitScript(() => {
     localStorage.setItem(
-      "aurotrone.desktopPanel",
+      "max.desktopPanel",
       JSON.stringify({ open: true, dock: "right", height: 420, width: 560 }),
     );
   });
@@ -283,7 +283,7 @@ async function openRetainedDesktop(
   const gateway = await installMockGateway(page, retainedDesktopScenario(coldOpenScenario()));
   await page.goto(controlUiSessionUrl(suite.server.baseUrl, RETAINED_DESKTOP_SESSION_KEY));
   await waitForControlUiGatewayReady(page);
-  const desktop = page.locator("aurotrone-desktop-panel");
+  const desktop = page.locator("max-desktop-panel");
   return { gateway, desktop, canvas: desktop.locator("canvas") };
 }
 
@@ -326,7 +326,7 @@ async function readSlotColdOpenOutcome(
     }
 
     if (label === "Processes") {
-      const processes = page.locator("aurotrone-chat-processes-panel");
+      const processes = page.locator("max-chat-processes-panel");
       await processes
         .getByText(
           expectedOutcome === "content"
@@ -341,7 +341,7 @@ async function readSlotColdOpenOutcome(
       }
     }
     if (label === "Subagents") {
-      const subagents = page.locator("aurotrone-chat-subagents-panel");
+      const subagents = page.locator("max-chat-subagents-panel");
       if (expectedOutcome === "content") {
         const row = subagents.locator('[data-session-key="agent:main:subagent:panel-content"]');
         await row.getByText("Check panel content", { exact: true }).waitFor();
@@ -376,7 +376,7 @@ suite.define(() => {
           "/workspace/coastal-survey/release-tools/field-equipment-calibration/portable-monitoring-station/bin/verify-sampling-manifest";
         const choices = await openColdSidebar(page, coldOpenScenario(true, name));
         await choices.filter({ hasText: "Processes" }).click();
-        const panel = page.locator("aurotrone-chat-processes-panel");
+        const panel = page.locator("max-chat-processes-panel");
         const open = panel.getByRole("button", { name, exact: true });
         await open.press("Enter");
         const title = panel.locator(".chat-processes__detail-name");
@@ -440,8 +440,8 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}chat`);
       await waitForControlUiGatewayReady(page);
       await openChatSidePanelType(page, "Browser");
-      const browser = page.locator("aurotrone-browser-panel");
-      await browser.locator("aurotrone-panel-empty-state").waitFor();
+      const browser = page.locator("max-browser-panel");
+      await browser.locator("max-panel-empty-state").waitFor();
 
       const initialRequests = await gateway.getRequests("browser.request");
       expect(initialRequests.map((request) => request.params)).toEqual([
@@ -589,7 +589,7 @@ suite.define(() => {
       const inventoryCount = (await gateway.getRequests(INVENTORY)).length;
       const observeCount = (await gateway.getRequests(OBSERVE)).length;
 
-      await clickSidebarTab(page, "Aurotrone");
+      await clickSidebarTab(page, "Max");
       await canvas.waitFor({ state: "hidden" });
       await page.clock.fastForward(20_000);
       expect(await rfb.events()).toEqual(["authenticated:1"]);
@@ -605,7 +605,7 @@ suite.define(() => {
       await page.clock.fastForward(30_001);
       expect(await rfb.events()).toEqual(["authenticated:1"]);
       expect(await canvas.isVisible()).toBe(true);
-      await clickSidebarTab(page, "Aurotrone");
+      await clickSidebarTab(page, "Max");
       await canvas.waitFor({ state: "hidden" });
       await page.clock.fastForward(30_001);
       await expect.poll(rfb.events).toEqual(["authenticated:1", "closed:1"]);
@@ -622,7 +622,7 @@ suite.define(() => {
       await desktop.getByRole("menuitem", { name: "Disconnect", exact: true }).click();
       await expect.poll(rfb.events).toContain("closed:2");
       await desktop.getByRole("button", { name: "Reconnect", exact: true }).waitFor();
-      await clickSidebarTab(page, "Aurotrone");
+      await clickSidebarTab(page, "Max");
       await clickSidebarTab(page, "Desktop");
       await desktop.getByRole("button", { name: "Reconnect", exact: true }).waitFor();
       expect(await gateway.getRequests(OBSERVE)).toHaveLength(observeCount + 1);
@@ -663,7 +663,7 @@ suite.define(() => {
         { down: true, keysym: 0xff51 },
       ];
       await expect.poll(rfb.keyEvents).toEqual([...capsLock, ...pressed]);
-      await clickSidebarTab(page, "Aurotrone");
+      await clickSidebarTab(page, "Max");
       await canvas.waitFor({ state: "hidden" });
       const released = [
         ...capsLock,
@@ -685,7 +685,7 @@ suite.define(() => {
       await page.mouse.down();
       await page
         .locator(".side-panel__header .tabstrip-tab")
-        .filter({ hasText: "Aurotrone" })
+        .filter({ hasText: "Max" })
         .press("Enter");
       await expect.poll(rfb.events).toContain("closed:2");
       expect(await canvas.count()).toBe(0);
@@ -721,12 +721,12 @@ suite.define(() => {
         } else {
           await clickSidebarTab(page, "Desktop");
         }
-        const desktop = page.locator("aurotrone-desktop-panel").first();
+        const desktop = page.locator("max-desktop-panel").first();
         await expect.poll(() => rfb.events()).toEqual(["authenticated:1"]);
         await desktop.locator("canvas").waitFor({ state: "visible" });
 
         await selectChatLayoutAction(page, "Open split view");
-        const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
+        const panes = page.locator("max-chat-pane.chat-split-view__pane");
         await expect.poll(() => panes.count()).toBe(2);
         await panes.last().locator(".agent-chat__composer-combobox textarea").click();
         await expect
@@ -740,7 +740,7 @@ suite.define(() => {
         expect(await desktop.locator("canvas").isVisible()).toBe(true);
         expect(await rfb.events()).not.toContain("closed:1");
 
-        const firstCanvas = panes.first().locator("aurotrone-desktop-panel canvas");
+        const firstCanvas = panes.first().locator("max-desktop-panel canvas");
         await panes.first().locator(".chat-pane__header").click();
         await selectChatLayoutAction(panes.first(), "Minimize side panel");
         await firstCanvas.waitFor({ state: "hidden" });

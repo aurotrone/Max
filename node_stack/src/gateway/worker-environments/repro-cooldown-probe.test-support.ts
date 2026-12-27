@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { updateAuthProfileStoreWithLock } from "../../agents/auth-profiles/store-runtime.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 const PROBE_PROOF_MODEL = "gpt-probe-fixture";
 
@@ -16,7 +16,7 @@ export function createProbeProofConfig(params: {
   workspaceDir: string;
   sessionStorePath: string;
   endpoint: string;
-}): AurotroneConfig {
+}): MaxConfig {
   const model = PROBE_PROOF_MODEL;
   return {
     session: { store: params.sessionStorePath },
@@ -26,8 +26,8 @@ export function createProbeProofConfig(params: {
         skipBootstrap: true,
         model: { primary: `openai/${model}`, fallbacks: [] },
         models: {
-          [`openai/${model}`]: { agentRuntime: { id: "aurotrone" } },
-          "openai/gpt-5.6-luna": { agentRuntime: { id: "aurotrone" } },
+          [`openai/${model}`]: { agentRuntime: { id: "max" } },
+          "openai/gpt-5.6-luna": { agentRuntime: { id: "max" } },
         },
       },
     },

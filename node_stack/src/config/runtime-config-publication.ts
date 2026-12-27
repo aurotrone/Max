@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export const runtimeConfigPublication: {
-  current?: { config: AurotroneConfig; revision: object };
+  current?: { config: MaxConfig; revision: object };
 } = {};

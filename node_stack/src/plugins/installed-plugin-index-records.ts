@@ -1,5 +1,5 @@
 import { copyPluginInstallRecordMap } from "../config/plugin-install-record-map.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import {
   refreshPersistedInstalledPluginIndexWithReceipt,
@@ -46,9 +46,9 @@ export async function writePersistedInstalledPluginIndexInstallRecordsWithLease(
 }
 
 export function withPluginInstallRecords(
-  config: AurotroneConfig,
+  config: MaxConfig,
   records: Record<string, PluginInstallRecord>,
-): AurotroneConfig {
+): MaxConfig {
   return {
     ...config,
     plugins: {
@@ -59,9 +59,9 @@ export function withPluginInstallRecords(
 }
 
 export function withoutPluginInstallRecords(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: { preserveEmptyPlugins?: boolean } = {},
-): AurotroneConfig {
+): MaxConfig {
   if (!config.plugins?.installs) {
     return config;
   }

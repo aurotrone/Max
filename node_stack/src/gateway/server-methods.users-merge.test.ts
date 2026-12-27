@@ -1,12 +1,12 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { validateUsersMergeResult } from "../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import {
   linkUserChannelIdentity,
   resolveUserChannelIdentity,
@@ -31,7 +31,7 @@ import {
   ensureProfileForEmail,
   ensureProfileForTailscaleIdentity,
 } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createExpectedProfileBinding } from "./expected-profile.js";
 import { resolveOperatorRolePolicyForProfile } from "./operator-role-policy.js";
 import { createAdminMemberRoleConfig } from "./operator-role.test-support.js";
@@ -43,7 +43,7 @@ import {
   registerGatewayPolicyResponse,
 } from "./server/ws-policy-close.js";
 
-const cfg: AurotroneConfig = createAdminMemberRoleConfig();
+const cfg: MaxConfig = createAdminMemberRoleConfig();
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -93,7 +93,7 @@ async function gateway() {
 }
 
 function storedRedirect(profileId: string) {
-  const { db } = openAurotroneStateDatabase();
+  const { db } = openMaxStateDatabase();
   return executeSqliteQuerySync(
     db,
     userProfilesDb(db)
@@ -117,7 +117,7 @@ function expectMerged(response: Parameters<RespondFn>, payload: object) {
 }
 
 it("merges an email-less person through admin RPC without main-thread SQL and retires captured authority", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     using rpc = await gateway();
     const providerIdentity = { login: "duplicate@github", name: "Duplicate" };
     const source = ensureProfileForTailscaleIdentity(providerIdentity);
@@ -195,7 +195,7 @@ it("merges an email-less person through admin RPC without main-thread SQL and re
 });
 
 it("flattens source cohorts, invalidates their cached roles, and rejects redirects and descendant cycles", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     using rpc = await gateway();
     const ancestor = ensureProfileForEmail("ancestor@example.test");
     const source = ensureProfileForEmail("duplicate@example.test");
@@ -237,12 +237,12 @@ it("flattens source cohorts, invalidates their cached roles, and rejects redirec
 });
 
 it("rejects invalid pairs and both direct and redirected shared-owner identities without merging", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     using rpc = await gateway();
     const owner = ensureGatewayOwnerProfile(null);
     const source = ensureProfileForEmail("duplicate@example.test");
     const ownerAlias = ensureProfileForEmail("legacy-owner-alias@example.test");
-    runAurotroneStateWriteTransaction(({ db }) => {
+    runMaxStateWriteTransaction(({ db }) => {
       executeSqliteQuerySync(
         db,
         userProfilesDb(db)
@@ -275,7 +275,7 @@ it("rejects invalid pairs and both direct and redirected shared-owner identities
 });
 
 it("delivers the merge response before closing the initiating administrator's retired connection", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     using rpc = await gateway();
     const target = ensureProfileForEmail("survivor@example.test");
     const events: string[] = [];

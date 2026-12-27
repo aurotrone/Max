@@ -19,7 +19,7 @@ export default createScopedVitestConfig(
   ],
   {
     name: "manual-release-approval",
-    includeAurotroneRuntimeSetup: false,
+    includeMaxRuntimeSetup: false,
     passWithNoTests: false,
   },
 );

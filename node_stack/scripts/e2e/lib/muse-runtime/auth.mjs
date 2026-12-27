@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { stripVTControlCharacters } from "node:util";
 
-const mode = process.env.AUROTRONE_MUSE_LIVE_AUTH;
+const mode = process.env.MAX_MUSE_LIVE_AUTH;
 
 async function login() {
   const env = { ...process.env };
@@ -82,7 +82,7 @@ async function login() {
 try {
   if (mode === "api-key") {
     if (!process.env.META_API_KEY?.trim()) {
-      throw new Error("AUROTRONE_MUSE_LIVE_AUTH=api-key requires META_API_KEY.");
+      throw new Error("MAX_MUSE_LIVE_AUTH=api-key requires META_API_KEY.");
     }
     console.log("Muse API-key authentication selected; browser login skipped.");
   } else if (mode === "device") {
@@ -90,7 +90,7 @@ try {
     await login();
     console.log("Muse device authentication completed.");
   } else {
-    throw new Error("Set AUROTRONE_MUSE_LIVE_AUTH to device or api-key.");
+    throw new Error("Set MAX_MUSE_LIVE_AUTH to device or api-key.");
   }
 } catch (error) {
   console.error(error.message);

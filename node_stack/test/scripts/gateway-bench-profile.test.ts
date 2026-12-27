@@ -127,9 +127,9 @@ it("writes synchronous GC marker bytes without normalizing capture identities", 
   expect(await closed).toEqual([0, null]);
   expect(stderr()).toBe("");
   expect(stdout()).toBe(
-    `AUROTRONE_GATEWAY_BENCH_GC {"phase":"heap-start","pid":${child.pid}}\nafter\n` +
-      `AUROTRONE_GATEWAY_BENCH_GC {"phase":"heap-start","pid":${child.pid},"profilePath":""}\nafter\n` +
-      `AUROTRONE_GATEWAY_BENCH_GC {"phase":"heap-start","pid":${child.pid},"profilePath":"raw/../capture\\"\\\\name"}\nafter\n`,
+    `MAX_GATEWAY_BENCH_GC {"phase":"heap-start","pid":${child.pid}}\nafter\n` +
+      `MAX_GATEWAY_BENCH_GC {"phase":"heap-start","pid":${child.pid},"profilePath":""}\nafter\n` +
+      `MAX_GATEWAY_BENCH_GC {"phase":"heap-start","pid":${child.pid},"profilePath":"raw/../capture\\"\\\\name"}\nafter\n`,
   );
 });
 
@@ -151,7 +151,7 @@ it("enables GC tracing without passing unsupported arguments to default Workers"
     ],
     undefined,
     true,
-    { ...process.env, AUROTRONE_BENCH_TRACE_GC: "1" },
+    { ...process.env, MAX_BENCH_TRACE_GC: "1" },
   );
   expect(await closed, stderr()).toEqual([0, null]);
   expect(stdout()).toContain('"phase":"identify-stop"');
@@ -172,8 +172,8 @@ it("preserves native trace-flag inheritance and explicit worker baseline preload
      parentPort.postMessage({
        resolved: import.meta.resolve(${JSON.stringify(baselineOwner)}),
        inheritedTrace: process.execArgv.includes("--trace-gc-nvp"),
-       baseline: process.env.AUROTRONE_BENCH_TRANSCRIPT_BASELINE_OWNERS,
-       output: process.env.AUROTRONE_BENCH_WORKER_MEMORY_DIR,
+       baseline: process.env.MAX_BENCH_TRANSCRIPT_BASELINE_OWNERS,
+       output: process.env.MAX_BENCH_WORKER_MEMORY_DIR,
        sentinel: process.env.BENCH_WORKER_SENTINEL,
      });`,
   );
@@ -203,8 +203,8 @@ it("preserves native trace-flag inheritance and explicit worker baseline preload
     false,
     {
       ...process.env,
-      AUROTRONE_BENCH_TRANSCRIPT_BASELINE_OWNERS: "1",
-      AUROTRONE_BENCH_WORKER_MEMORY_DIR: directory,
+      MAX_BENCH_TRANSCRIPT_BASELINE_OWNERS: "1",
+      MAX_BENCH_WORKER_MEMORY_DIR: directory,
       BENCH_WORKER_SENTINEL: "inherited",
     },
   );
@@ -257,7 +257,7 @@ it("links pinned history readers and current display readers through the baselin
     ],
     undefined,
     false,
-    { ...process.env, AUROTRONE_BENCH_TRANSCRIPT_BASELINE_OWNERS: "1" },
+    { ...process.env, MAX_BENCH_TRANSCRIPT_BASELINE_OWNERS: "1" },
   );
   expect(await closed, stderr()).toEqual([0, null]);
   expect(stdout()).toBe("function function\n");
@@ -282,7 +282,7 @@ it("attributes worker receipts without retaining labels or treating unsized mess
     "--input-type=module",
     "-e",
     `
-    process.env.AUROTRONE_BENCH_WORKER_ATTRIBUTION = "1";
+    process.env.MAX_BENCH_WORKER_ATTRIBUTION = "1";
     process.argv[1] = ${JSON.stringify(fileURLToPath(new URL("../../src/entry.ts", import.meta.url)))};
     await import(${JSON.stringify(preloadUrl)});
     const { observeWorkerMessage, recordWorkerMessage } = await import(${JSON.stringify(new URL("../../src/infra/worker-message-metrics.ts", import.meta.url).href)});
@@ -973,22 +973,22 @@ it("accounts only the identified main isolate inside the requested heap capture"
   onTestFinished(() => rm(directory, { recursive: true, force: true }));
   const logPath = path.join(directory, "gateway.log");
   const trace = [
-    'AUROTRONE_GATEWAY_BENCH_GC {"phase":"identify-start","pid":42}',
+    'MAX_GATEWAY_BENCH_GC {"phase":"identify-start","pid":42}',
     '[42:0xabc:0] 5 ms: GC: {"gc":"mc","promoted":8192}',
-    'AUROTRONE_GATEWAY_BENCH_GC {"phase":"identify-stop","pid":42}',
+    'MAX_GATEWAY_BENCH_GC {"phase":"identify-stop","pid":42}',
     "[42:0xabc] 10 ms: pause=1.0 gc=s promoted=4096",
-    'AUROTRONE_GATEWAY_BENCH_GC {"phase":"heap-start","pid":42,"profilePath":"measured"}',
-    'AUROTRONE_GATEWAY_BENCH_GC {"phase":"diagnostics-start","pid":42,"profilePath":"soak"}',
+    'MAX_GATEWAY_BENCH_GC {"phase":"heap-start","pid":42,"profilePath":"measured"}',
+    'MAX_GATEWAY_BENCH_GC {"phase":"diagnostics-start","pid":42,"profilePath":"soak"}',
     "[42:0xabc] 15 ms: pause=1.0 gc=s promoted=1024",
     '[42:0xdef:1] 16 ms: GC: {"gc":"s","promoted":65536}',
     '[42:0xdef:1] 16 ms: GC: {"gc":"s",interleaved worker log',
     "[43:0xabc] 17 ms: pause=1.0 gc=s promoted=65536",
-    'AUROTRONE_GATEWAY_BENCH_GC {"phase":"diagnostics-stop","pid":42,"profilePath":"soak"}',
+    'MAX_GATEWAY_BENCH_GC {"phase":"diagnostics-stop","pid":42,"profilePath":"soak"}',
     '[42:0xabc:0] 18 ms: GC: {"gc":"mc","promoted":256}',
-    'AUROTRONE_GATEWAY_BENCH_GC {"phase":"heap-stop","pid":42,"profilePath":"measured"}',
-    'AUROTRONE_GATEWAY_BENCH_GC {"phase":"diagnostics-start","pid":42,"profilePath":"round-1"}',
+    'MAX_GATEWAY_BENCH_GC {"phase":"heap-stop","pid":42,"profilePath":"measured"}',
+    'MAX_GATEWAY_BENCH_GC {"phase":"diagnostics-start","pid":42,"profilePath":"round-1"}',
     "[42:0xabc] 19 ms: pause=2.0 gc=s promoted=2048",
-    'AUROTRONE_GATEWAY_BENCH_GC {"phase":"diagnostics-stop","pid":42,"profilePath":"round-1"}',
+    'MAX_GATEWAY_BENCH_GC {"phase":"diagnostics-stop","pid":42,"profilePath":"round-1"}',
     "[42:0xabc] 20 ms: pause=1.0 gc=s promoted=4096",
     '[42:0xabc:0] 25 ms: GC: {"gc":"s",interleaved shutdown log',
   ].join("\n");

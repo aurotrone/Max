@@ -11,7 +11,7 @@ const makePublisherRepo = createPublisherRepoFactory({
 const graphql = [
   "PR_HEAD_OWNER=fixture",
   "PR_HEAD_REPO_NAME=repo",
-  "AUROTRONE_PR_PUSH_MODE=graphql",
+  "MAX_PR_PUSH_MODE=graphql",
 ];
 
 type Publisher = ReturnType<typeof makePublisherRepo>;
@@ -286,7 +286,7 @@ describe("PR publication ownership", () => {
     "revalidates identity after %s publication planning and before the write",
     (transport) => {
       const result = runPublisher(f, "prepare_sync_head 4242", [
-        `AUROTRONE_PR_PUSH_MODE=${transport}`,
+        `MAX_PR_PUSH_MODE=${transport}`,
         "PR_HEAD_OWNER=fixture",
         "PR_HEAD_REPO_NAME=repo",
         ...gitHook(
@@ -421,7 +421,7 @@ describe("PR publication ownership", () => {
         "PR_HEAD_REPO_NAME=repo",
         ...(failure === "graphql-permission"
           ? [
-              "AUROTRONE_PR_PUSH_MODE=graphql",
+              "MAX_PR_PUSH_MODE=graphql",
               'pr_gh_plain() { echo graphql >> .local/events; echo "403 forbidden" >&2; return 74; }',
             ]
           : gitHook(

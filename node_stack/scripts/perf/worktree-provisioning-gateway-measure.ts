@@ -123,7 +123,7 @@ const output = path.resolve(values.output);
 const dependencyProof = values.fixture === "dependencies" || values["dependency-proof"];
 assert(!values["ledger-snapshot"] || dependencyProof);
 const stateDirectory = path.resolve(values["state-dir"] ?? path.join(output, "state"));
-const registryEnv = { ...process.env, AUROTRONE_STATE_DIR: stateDirectory };
+const registryEnv = { ...process.env, MAX_STATE_DIR: stateDirectory };
 const samples = Number(values.samples);
 const sessionChurn = Number(values["session-churn"]);
 assert(Number.isSafeInteger(sessionChurn) && sessionChurn >= 0);
@@ -140,7 +140,7 @@ await new Promise<void>((resolve, reject) => {
 await new Promise<void>((resolve, reject) => {
   probe.close((error) => (error ? reject(error) : resolve()));
 });
-const configPath = path.join(output, "aurotrone.json");
+const configPath = path.join(output, "max.json");
 const config = {
   ...BASE_GATEWAY_BENCH_CONFIG,
   agents: {
@@ -161,9 +161,9 @@ if (residentGiB) {
     residentPreload,
     `
 import { isMainThread } from "node:worker_threads";
-if (isMainThread && process.env.AUROTRONE_BENCH_RESIDENT_GIB) {
-  const gib = Number(process.env.AUROTRONE_BENCH_RESIDENT_GIB);
-  delete process.env.AUROTRONE_BENCH_RESIDENT_GIB;
+if (isMainThread && process.env.MAX_BENCH_RESIDENT_GIB) {
+  const gib = Number(process.env.MAX_BENCH_RESIDENT_GIB);
+  delete process.env.MAX_BENCH_RESIDENT_GIB;
   const memory = Array.from({ length: gib }, () => Buffer.alloc(1024 ** 3, 120));
   process.once("exit", () => {
     if (memory.some((bytes) => bytes[0] !== 120)) throw new Error("Resident fixture changed");
@@ -198,14 +198,14 @@ const gateway = spawn(
     env: createGatewayBenchEnv(path.join(output, "home"), configPath, {
       startupTrace: false,
       caseEnv: {
-        AUROTRONE_STATE_DIR: stateDirectory,
-        AUROTRONE_PROFILE: `provisioning-${port}`,
-        AUROTRONE_SKIP_CHANNELS: "1",
+        MAX_STATE_DIR: stateDirectory,
+        MAX_PROFILE: `provisioning-${port}`,
+        MAX_SKIP_CHANNELS: "1",
         TMPDIR: path.join(output, "tmp"),
         GIT_TRACE2_EVENT: trace,
         DEVELOPER_DIR: process.env.DEVELOPER_DIR ?? "/Applications/Xcode.app/Contents/Developer",
         ...(mockPort ? { OPENAI_API_KEY: "synthetic-localhost-fixture" } : {}),
-        ...(residentGiB ? { AUROTRONE_BENCH_RESIDENT_GIB: String(residentGiB) } : {}),
+        ...(residentGiB ? { MAX_BENCH_RESIDENT_GIB: String(residentGiB) } : {}),
         ...(values["resident-gib"] === undefined
           ? {}
           : Object.fromEntries(

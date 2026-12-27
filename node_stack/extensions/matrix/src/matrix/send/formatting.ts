@@ -1,4 +1,4 @@
-import type { MarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import type { MarkdownTableMode } from "max/plugin-sdk/markdown-table-runtime";
 import { getMatrixRuntime } from "../../runtime.js";
 import {
   markdownToMatrixBody,

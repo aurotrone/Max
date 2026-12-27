@@ -1,7 +1,7 @@
 ---
 summary: "LINE Messaging API plugin setup, config, and usage"
 read_when:
-  - You want to connect Aurotrone to LINE
+  - You want to connect Max to LINE
   - You need LINE webhook + credential setup
   - You want LINE-specific message options
 title: LINE
@@ -12,7 +12,7 @@ The official LINE plugin receives LINE Messaging API webhooks on the Gateway. It
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/line
+max plugins install @max/line
 ```
 
 ## Setup
@@ -32,9 +32,9 @@ For a custom path, set `channels.line.webhookPath` or `channels.line.accounts.<i
 
 ## Inbound durability
 
-Enable **Webhook redelivery** in the LINE Developers Console so LINE re-sends events Aurotrone could not save. [LINE redelivery](https://developers.line.biz/en/docs/messaging-api/receiving-messages/#webhook-redelivery) is best effort; events may arrive late, out of order, or twice.
+Enable **Webhook redelivery** in the LINE Developers Console so LINE re-sends events Max could not save. [LINE redelivery](https://developers.line.biz/en/docs/messaging-api/receiving-messages/#webhook-redelivery) is best effort; events may arrive late, out of order, or twice.
 
-- Aurotrone answers `200` only after an event is saved, with the header `x-aurotrone-delivery-accepted: durable`. Verification pings, standby-only batches, and errors omit the header. If saving fails, the webhook returns `500`.
+- Max answers `200` only after an event is saved, with the header `x-max-delivery-accepted: durable`. Verification pings, standby-only batches, and errors omit the header. If saving fails, the webhook returns `500`.
 - Events in one chat run in received order. A retrying event delays later events in that chat only.
 - Failed deliveries are retried with backoff, including after a Gateway restart. After 8 failed attempts the event is dead-lettered as `retry-limit-exceeded`.
 - `invalid-event`, `delivery-side-effects-committed`, and `authentication-failed` (LINE API 401/403) dead-letter immediately.
@@ -89,8 +89,8 @@ Multiple accounts:
 Direct messages default to pairing. Messages from unknown senders are ignored until you approve their code:
 
 ```bash
-aurotrone pairing list line
-aurotrone pairing approve line <CODE>
+max pairing list line
+max pairing approve line <CODE>
 ```
 
 | Key under `channels.line` | Values                                                                                                                                                                  |
@@ -110,7 +110,7 @@ Editing a skipped group message updates the history the bot sees but does not st
 
 ## Directory
 
-`aurotrone directory peers list --channel line` lists configured user IDs. `aurotrone directory groups list --channel line` lists configured group and room IDs. Both read config only: no live LINE roster, pairing approvals, `*`, or `accessGroup:<name>` entries. See [Directory](/cli/directory).
+`max directory peers list --channel line` lists configured user IDs. `max directory groups list --channel line` lists configured group and room IDs. Both read config only: no live LINE roster, pairing approvals, `*`, or `accessGroup:<name>` entries. See [Directory](/cli/directory).
 
 ## Group join introductions
 
@@ -121,7 +121,7 @@ When the bot joins an allowed group or multi-person room, it posts one introduct
 - Text is chunked at 5000 characters. Markdown is stripped; code blocks and tables become Flex cards when possible.
 - The loading animation shows only in one-to-one chats.
 - `channels.line.historyLimit` sets how many group messages are included as context (per account: `channels.line.accounts.<accountId>.historyLimit`). Fallback: `messages.groupChat.historyLimit`, then 50. Max 200. `0` disables the extra context.
-- `channels.line.mediaMaxMb` (default 10) caps media. Inbound media is saved under `~/.aurotrone/media/inbound/`.
+- `channels.line.mediaMaxMb` (default 10) caps media. Inbound media is saved under `~/.max/media/inbound/`.
 - Several images sent in one action are combined into one turn; an incomplete set is delivered after a few seconds. A model without native vision reads only the first image unless `tools.media.image.attachments` sets both `mode: "all"` and `maxAttachments`.
 
 ## Reply quoting
@@ -141,7 +141,7 @@ A reply is sent unquoted when:
 - The quoted message is not text, image, video, or sticker.
 - The reply contains only Flex cards, media, or location pins.
 - It answers one of the bot's own messages, a skipped group-history message, or a button tap.
-- The quoted message is older than the last Gateway restart or the 500 most recent per account, or the send comes from a separate process such as `aurotrone message send`.
+- The quoted message is older than the last Gateway restart or the 500 most recent per account, or the send comes from a separate process such as `max message send`.
 - LINE rejects the quote with HTTP 400.
 
 ## Block streaming
@@ -255,19 +255,19 @@ To send local files, set `gateway.publicOrigin` to the Gateway's public HTTPS or
 
 - **Webhook verification fails:** check that the webhook URL is HTTPS and the
   `channelSecret` matches the LINE console.
-- **No inbound events:** run `aurotrone channels status --probe`. It reports whether the webhook URL is registered and **Use webhook** is on. If both are, confirm the path matches `channels.line.webhookPath` and LINE can reach the Gateway.
+- **No inbound events:** run `max channels status --probe`. It reports whether the webhook URL is registered and **Use webhook** is on. If both are, confirm the path matches `channels.line.webhookPath` and LINE can reach the Gateway.
 - **Media download errors:** raise `channels.line.mediaMaxMb`.
-- **Pushes refused with HTTP 429:** this can be a rate limit or the monthly quota. Run `aurotrone channels status --channel line --probe --json`; `quota` shows `used` and `limit` (missing means unknown). Replies do not use the monthly push allowance. See [LINE message pricing](https://developers.line.biz/en/docs/messaging-api/pricing/).
-- **Bot silently skips messages:** look for `line: spooled update <id> ... dead-lettered` and its reason in `aurotrone logs`. Fix the cause, then list and resubmit ([Inbound dead letters](/cli/channels#inbound-dead-letters)):
+- **Pushes refused with HTTP 429:** this can be a rate limit or the monthly quota. Run `max channels status --channel line --probe --json`; `quota` shows `used` and `limit` (missing means unknown). Replies do not use the monthly push allowance. See [LINE message pricing](https://developers.line.biz/en/docs/messaging-api/pricing/).
+- **Bot silently skips messages:** look for `line: spooled update <id> ... dead-lettered` and its reason in `max logs`. Fix the cause, then list and resubmit ([Inbound dead letters](/cli/channels#inbound-dead-letters)):
 
   ```bash
-  aurotrone channels dead-letters list --channel line --account default
-  aurotrone channels dead-letters resubmit <event-id> --channel line --account default
+  max channels dead-letters list --channel line --account default
+  max channels dead-letters resubmit <event-id> --channel line --account default
   ```
 
   Never resubmit `delivery-side-effects-committed`: it repeats work already done, such as a second reply.
 
-- **`handler-timeout` retries:** delivery stalled before the agent turn started, usually during inbound media download. Check `aurotrone logs --follow` around the event id.
+- **`handler-timeout` retries:** delivery stalled before the agent turn started, usually during inbound media download. Check `max logs --follow` around the event id.
 
 ## Related
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import {
   buildGeminiApiKeyPrepareContext,
@@ -10,7 +10,7 @@ import {
 import { buildGoogleGeminiCliBackend } from "./cli-backend.js";
 
 it("keeps Gemini's native compression setting while preparing an admitted resumed route", async () => {
-  await withTempDir("aurotrone-gemini-profile-parity-", async (workspaceDir) => {
+  await withTempDir("max-gemini-profile-parity-", async (workspaceDir) => {
     const backend = buildGoogleGeminiCliBackend();
     const systemSettingsPath = path.join(workspaceDir, "fixture-settings.json");
     const mcpUrl = "http://127.0.0.1:23119/mcp";
@@ -18,7 +18,7 @@ it("keeps Gemini's native compression setting while preparing an admitted resume
       systemSettingsPath,
       JSON.stringify({
         model: { compressionThreshold: 0.67 },
-        mcpServers: { aurotrone: { url: mcpUrl } },
+        mcpServers: { max: { url: mcpUrl } },
       }),
     );
     const context = {
@@ -43,9 +43,9 @@ it("keeps Gemini's native compression setting while preparing an admitted resume
       expect(stagedSettings).toMatchObject({
         model: { compressionThreshold: 0.67 },
         security: { auth: { selectedType: "gemini-api-key" } },
-        tools: { core: ["mcp_aurotrone_*"] },
-        mcp: { allowed: ["aurotrone"] },
-        mcpServers: { aurotrone: { url: mcpUrl, includeTools: ["memory_search"] } },
+        tools: { core: ["mcp_max_*"] },
+        mcp: { allowed: ["max"] },
+        mcpServers: { max: { url: mcpUrl, includeTools: ["memory_search"] } },
       });
 
       const baseArgs = [
@@ -58,7 +58,7 @@ it("keeps Gemini's native compression setting while preparing an admitted resume
       ];
       expect(
         backend.resolveExecutionArgs?.({ ...context, useResume: true, baseArgs }),
-      ).toStrictEqual([...baseArgs, "--skip-trust", "--allowed-mcp-server-names", "aurotrone"]);
+      ).toStrictEqual([...baseArgs, "--skip-trust", "--allowed-mcp-server-names", "max"]);
       expect(backend).toMatchObject({ ownsNativeCompaction: true });
       expect(backend.manualCompaction).toBeUndefined();
     } finally {

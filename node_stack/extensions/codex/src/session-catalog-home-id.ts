@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
 
 function canonicalCodexCatalogHome(value: string): string {
   const resolved = path.resolve(value);
@@ -16,5 +16,5 @@ export function codexCatalogHomeId(codexHome: string): string {
 }
 
 export function codexCatalogHomeIdFromCanonicalPath(codexHome: string): string {
-  return sha256Hex(`aurotrone:codex-session-catalog-home:v1\0${codexHome}`);
+  return sha256Hex(`max:codex-session-catalog-home:v1\0${codexHome}`);
 }

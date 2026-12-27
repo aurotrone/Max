@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createAiTransportHost, getAiTransportHost, runWithAiTransportHost } from "@aurotrone/ai";
-import { streamSimpleAnthropic } from "@aurotrone/ai/internal/anthropic";
+import { createAiTransportHost, getAiTransportHost, runWithAiTransportHost } from "@max/ai";
+import { streamSimpleAnthropic } from "@max/ai/internal/anthropic";
 import { afterEach, assert, expect, it, onTestFinished, vi } from "vitest";
 import {
   anthropicEvents,
@@ -59,21 +59,21 @@ const k3Profiles = [
   {
     modelId: "k3",
     input: "k3[1m]",
-    profileId: "aurotrone/kimi-k3",
+    profileId: "max/kimi-k3",
     contextWindow: 1048576,
     enabledOnly: false,
   },
   {
     modelId: "k3-256k",
     input: "k3-256k",
-    profileId: "aurotrone/kimi-k3-256k",
+    profileId: "max/kimi-k3-256k",
     contextWindow: 262144,
     enabledOnly: false,
   },
   ...["k3.1-pro", "k3.1-pro-highspeed"].map((id) => ({
     modelId: id,
     input: id,
-    profileId: "aurotrone/kimi-k3-1-pro",
+    profileId: "max/kimi-k3-1-pro",
     contextWindow: 1048576,
     enabledOnly: true,
   })),
@@ -81,32 +81,32 @@ const k3Profiles = [
 
 it.each([
   { provider: "kimi", modelId: "k3-256k", runtime: "native-fixture" },
-  { provider: "kimi", modelId: "k3.1-pro-preview", runtime: "aurotrone" },
+  { provider: "kimi", modelId: "k3.1-pro-preview", runtime: "max" },
   { provider: "kimi-code", modelId: "k3.1-pro", runtime: "native-fixture" },
   { provider: "kimi", modelId: "k3.1-pro-highspeed", runtime: "native-fixture" },
-  { provider: "moonshot", modelId: "k3.1-pro", runtime: "aurotrone" },
-  { provider: "kimi", modelId: "kimi-k3", runtime: "aurotrone" },
-  { provider: "kimi", modelId: "k3-preview", runtime: "aurotrone" },
-  { provider: "kimi-code", modelId: "k3-preview", runtime: "aurotrone" },
+  { provider: "moonshot", modelId: "k3.1-pro", runtime: "max" },
+  { provider: "kimi", modelId: "kimi-k3", runtime: "max" },
+  { provider: "kimi", modelId: "k3-preview", runtime: "max" },
+  { provider: "kimi-code", modelId: "k3-preview", runtime: "max" },
   { provider: "kimi-coding", modelId: "k3-256k", runtime: "native-fixture" },
-  { provider: "moonshot", modelId: "k3", runtime: "aurotrone" },
-  { provider: "moonshot", modelId: "k3-256k", runtime: "aurotrone" },
-  { provider: "custom-kimi", modelId: "k3", runtime: "aurotrone" },
+  { provider: "moonshot", modelId: "k3", runtime: "max" },
+  { provider: "moonshot", modelId: "k3-256k", runtime: "max" },
+  { provider: "custom-kimi", modelId: "k3", runtime: "max" },
   { provider: "kimi", modelId: "k3", runtime: "native-fixture" },
   { provider: "kimi-code", modelId: "k3", runtime: "native-fixture" },
   { provider: "kimi-coding", modelId: "k3", runtime: "native-fixture" },
 ])("leaves $provider/$modelId on $runtime outside the K3 profile", (route) => {
   const prepared = prepareCandidateModelProfile({ ...route, wireModelId: route.modelId });
-  expect(prepared.modelProfile.resolved.profileId).toBe("aurotrone/base");
+  expect(prepared.modelProfile.resolved.profileId).toBe("max/base");
 });
 
 function prepareColdKimiCatalog() {
-  const root = tempDirs.make("aurotrone-kimi-profile-");
+  const root = tempDirs.make("max-kimi-profile-");
   const bundled = path.join(root, "bundled");
   const plugin = path.join(bundled, "kimi-coding");
   const source = path.resolve(import.meta.dirname, "../../../extensions/kimi-coding");
   fs.mkdirSync(plugin, { recursive: true });
-  for (const file of ["aurotrone.plugin.json", "package.json"]) {
+  for (const file of ["max.plugin.json", "package.json"]) {
     fs.copyFileSync(path.join(source, file), path.join(plugin, file));
   }
   const activationKey = `kimi-cold-runtime:${root}`;
@@ -119,12 +119,12 @@ function prepareColdKimiCatalog() {
       'throw new Error("cold lookup loaded runtime");\n',
   );
   vi.stubEnv("HOME", root);
-  vi.stubEnv("AUROTRONE_HOME", root);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundled);
-  vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "0");
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS", "1");
+  vi.stubEnv("MAX_HOME", root);
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundled);
+  vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "0");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS", "1");
   clearPluginMetadataLifecycleCaches();
   expect(getGatewayPluginMetadataSnapshot()).toBeUndefined();
   return { activationKey, root, source };
@@ -142,7 +142,7 @@ it.each(["kimi-for-coding", "kimi-for-coding-highspeed"])(
   async (modelId) => {
     const { source, activationKey } = prepareColdKimiCatalog();
     const provider = "kimi";
-    const route = { provider, modelId, wireModelId: modelId, runtime: "aurotrone" };
+    const route = { provider, modelId, wireModelId: modelId, runtime: "max" };
     const row = createBundledStaticCatalogModelResolver()(route);
     assert(row);
     expect(row).toMatchObject({
@@ -154,10 +154,10 @@ it.each(["kimi-for-coding", "kimi-for-coding-highspeed"])(
     expect(row.compat ?? {}).not.toHaveProperty("defaultThinkingLevel");
     expect(hasProfileDefaultOrigin(row.compat)).toBe(false);
     const prepared = prepareCandidateModelProfile(route);
-    const profileId = "aurotrone/kimi-coding";
+    const profileId = "max/kimi-coding";
     const resolved = prepared.modelProfile.resolved;
     expect(resolved.profileId).toBe(profileId);
-    expect(resolved.ancestry.map((r) => r.profileId)).toEqual(["aurotrone/base", profileId]);
+    expect(resolved.ancestry.map((r) => r.profileId)).toEqual(["max/base", profileId]);
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
       profileId,
       inherited: false,
@@ -176,18 +176,18 @@ it.each(["kimi-for-coding", "kimi-for-coding-highspeed"])(
       expect(
         prepareCandidateModelProfile({ ...route, ...other, previous: prepared }).modelProfile
           .resolved.profileId,
-      ).toBe("aurotrone/base");
+      ).toBe("max/base");
     }
     expect(Reflect.has(globalThis, activationKey)).toBe(false);
     const owner = await registerKimi(source);
     using policy = vi.spyOn(providerThinking, "resolveEffectiveThinkingProfile");
-    const initial = { provider, modelId, agentRuntime: "aurotrone", model: row };
+    const initial = { provider, modelId, agentRuntime: "max", model: row };
     const query = {
       provider,
       model: modelId,
       cfg: {},
       catalog: [row],
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       preparedModelProfile: prepared,
     };
     const low = { requestedLevel: "low", level: "low", supported: true };
@@ -233,7 +233,7 @@ it.each(k3Profiles)("respects configured levels over cold $modelId defaults", (l
   const { modelId, profileId, contextWindow } = leaf;
   const { activationKey } = prepareColdKimiCatalog();
   const route = { provider: "kimi", modelId, wireModelId: modelId };
-  const target = { provider: "kimi", model: modelId, agentRuntime: "aurotrone" };
+  const target = { provider: "kimi", model: modelId, agentRuntime: "max" };
   const staticRow = createBundledStaticCatalogModelResolver()(route);
   expect(staticRow).toMatchObject({
     provider: "kimi",
@@ -257,15 +257,15 @@ it.each(k3Profiles)("respects configured levels over cold $modelId defaults", (l
       defaultThinkingLevel: "high",
     },
   ]);
-  const authored = prepareCandidateModelProfile({ ...route, runtime: "aurotrone" });
+  const authored = prepareCandidateModelProfile({ ...route, runtime: "max" });
   const alternate = prepareThinkingProfileFixture({ ...route, level: "low" });
   const { resolved } = authored.modelProfile;
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((item) => item.profileId)).toEqual(["aurotrone/base", profileId]);
+  expect(resolved.ancestry.map((item) => item.profileId)).toEqual(["max/base", profileId]);
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "aurotrone/built-in",
+    packIdentity: "max/built-in",
     inherited: false,
   });
   const cold = resolveThinkingSelectionCore({ ...target, cfg: {}, preparedModelProfile: authored });
@@ -407,7 +407,7 @@ it.each(k3Profiles)("resolves $input on cold and active routes", async (leaf) =>
     );
     assert(row);
     expect(hasProfileDefaultOrigin(row.compat)).toBe(true);
-    const input = { provider, modelId: selection.model, model: row, agentRuntime: "aurotrone" };
+    const input = { provider, modelId: selection.model, model: row, agentRuntime: "max" };
     expect(
       resolveInitialThinkLevel({
         ...input,
@@ -487,7 +487,7 @@ it.each(k3Profiles)("separates $modelId session intent from wire effort", async 
   const { modelId, profileId } = leaf;
   const { source } = prepareColdKimiCatalog();
   const provider = "kimi";
-  const route = { provider, model: modelId, agentRuntime: "aurotrone" };
+  const route = { provider, model: modelId, agentRuntime: "max" };
   const identity = { provider, modelId, wireModelId: modelId };
   const row = createBundledStaticCatalogModelResolver()(identity);
   assert(row);

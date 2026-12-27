@@ -15,7 +15,7 @@ import {
   writeRestartToolCall,
 } from "../../test/gateway-restart.test-support.ts";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.ts";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.ts";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.ts";
 
 const { values } = parseArgs({
   options: {
@@ -89,7 +89,7 @@ const address = server.address();
 assert(address && typeof address !== "string");
 const baseUrl = `http://127.0.0.1:${address.port}`;
 const provider = buildMockOpenAiResponsesProvider(`${baseUrl}/v1`, "synthetic-model");
-const instance = await createAurotroneTestInstance({
+const instance = await createMaxTestInstance({
   name: "config-reload",
   entrypoint: [
     "--import",
@@ -99,12 +99,12 @@ const instance = await createAurotroneTestInstance({
   startTimeoutMs: 180_000,
   env: {
     ...Object.fromEntries(listKnownProviderAuthEnvVarNamesCore().map((name) => [name, undefined])),
-    AUROTRONE_CONFIG_RELOAD_FIXTURE_GATE: `${baseUrl}/gate`,
-    AUROTRONE_CONFIG_RELOAD_FIXTURE_CHANGE: values.change,
-    AUROTRONE_SKIP_CRON: "0",
-    AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-    AUROTRONE_AGENT_RUNTIME: undefined,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
+    MAX_CONFIG_RELOAD_FIXTURE_GATE: `${baseUrl}/gate`,
+    MAX_CONFIG_RELOAD_FIXTURE_CHANGE: values.change,
+    MAX_SKIP_CRON: "0",
+    MAX_TEST_MINIMAL_GATEWAY: "0",
+    MAX_AGENT_RUNTIME: undefined,
+    MAX_BUNDLED_PLUGINS_DIR: undefined,
   },
 });
 let client: Awaited<ReturnType<typeof connectRestartClient>> | undefined;
@@ -129,7 +129,7 @@ try {
         model: { primary: provider.modelRef },
         modelPolicy: { allow: [provider.modelRef] },
         models: {
-          [provider.modelRef]: { agentRuntime: { id: "aurotrone" }, params: { transport: "sse" } },
+          [provider.modelRef]: { agentRuntime: { id: "max" }, params: { transport: "sse" } },
         },
         thinkingDefault: "off",
         timeoutSeconds: 120,

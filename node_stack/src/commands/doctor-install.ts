@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { parseDocument } from "yaml";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { formatInstallOwnerMessage, readInstallOwner } from "../infra/install-owner.js";
@@ -67,8 +67,8 @@ function isSelfLink(root: string, value: unknown): boolean {
 function detectSelfLinkWarnings(root: string): string[] {
   const warnings: string[] = [];
   for (const [filename, description] of [
-    ["package.json", 'has a self-referential "aurotrone": "link:" dependency'],
-    ["pnpm-workspace.yaml", 'contains a self-referential "aurotrone: link:" entry'],
+    ["package.json", 'has a self-referential "max": "link:" dependency'],
+    ["pnpm-workspace.yaml", 'contains a self-referential "max: link:" entry'],
   ] as const) {
     try {
       const source = fs.readFileSync(path.join(root, filename), "utf8");
@@ -76,11 +76,11 @@ function detectSelfLinkWarnings(root: string): string[] {
       if (filename === "package.json") {
         const manifest = asOptionalRecord(JSON.parse(source));
         links = [manifest?.dependencies, manifest?.devDependencies].map(
-          (deps) => asOptionalRecord(deps)?.aurotrone,
+          (deps) => asOptionalRecord(deps)?.max,
         );
       } else {
         const workspace = parseDocument(source);
-        links = workspace.errors.length === 0 ? [workspace.toJS()?.overrides?.aurotrone] : [];
+        links = workspace.errors.length === 0 ? [workspace.toJS()?.overrides?.max] : [];
       }
       if (links.some((link) => isSelfLink(root, link))) {
         warnings.push(

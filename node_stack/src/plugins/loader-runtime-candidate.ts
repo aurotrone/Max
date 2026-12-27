@@ -75,7 +75,7 @@ import {
 import { recordImportedPluginId } from "./runtime.js";
 import { hasKind, kindsEqual } from "./slots.js";
 import { encodeStartupTraceSegment } from "./startup-trace-segment.js";
-import type { AurotronePluginModule, PluginLogger } from "./types.js";
+import type { MaxPluginModule, PluginLogger } from "./types.js";
 
 type PluginRegistryBuilder = ReturnType<typeof createPluginRegistry>;
 
@@ -235,7 +235,7 @@ export function* loadRuntimePluginCandidate(params: {
   if (
     enableState.enabled &&
     candidate.origin !== "bundled" &&
-    runtimePackage?.versionBoundToAurotrone &&
+    runtimePackage?.versionBoundToMax &&
     minimumCompatibleVersion &&
     manifestRecord.packageName === runtimePackage.npmSpec &&
     packageVersion &&
@@ -244,9 +244,9 @@ export function* loadRuntimePluginCandidate(params: {
     yield;
     record.activated = false;
     pushPluginLoadError(
-      `Official runtime plugin ${pluginId} ${packageVersion} is incompatible with Aurotrone ${hostVersion} ` +
+      `Official runtime plugin ${pluginId} ${packageVersion} is incompatible with Max ${hostVersion} ` +
         `(minimum compatible plugin version is ${minimumCompatibleVersion}); it is unavailable until repaired. ` +
-        `Run \`aurotrone update repair\` or \`aurotrone plugins update ${pluginId}\`, then restart the Gateway. ` +
+        `Run \`max update repair\` or \`max plugins update ${pluginId}\`, then restart the Gateway. ` +
         "For a linked plugin, update the linked source or remove its load-path override before retrying.",
     );
     return;
@@ -537,7 +537,7 @@ export function* loadRuntimePluginCandidate(params: {
     const mod = withProfile(
       { pluginId: record.id, source: safeSource },
       registrationPlan.mode,
-      () => traceRun(() => loadPluginModule(safeSource) as AurotronePluginModule),
+      () => traceRun(() => loadPluginModule(safeSource) as MaxPluginModule),
     );
     moduleLoadMs = performance.now() - beforeModuleLoad;
     const instance = getPluginInstance(record);

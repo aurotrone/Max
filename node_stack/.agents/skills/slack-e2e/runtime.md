@@ -8,7 +8,7 @@ requested behavior. Load it directly; no catalog or TypeScript registration is
 needed for a one-off scenario:
 
 ```bash
-pnpm aurotrone qa slack \
+pnpm max qa slack \
   --scenario-file /absolute/path/to/slack-proof.yaml \
   --output-dir .artifacts/qa-e2e/slack-custom
 ```

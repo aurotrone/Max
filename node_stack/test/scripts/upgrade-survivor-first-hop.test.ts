@@ -50,14 +50,14 @@ function failureFacts(message: string) {
 function processFixture(version = "2026.7.1-2", source = "") {
   const root = realpathSync(tempDirs.make("survivor-first-hop-"));
   const tmp = join(root, "tmp");
-  const ipcRoot = join(tmp, `aurotrone${process.getuid ? `-${process.getuid()}` : ""}`);
+  const ipcRoot = join(tmp, `max${process.getuid ? `-${process.getuid()}` : ""}`);
   mkdirSync(ipcRoot, { recursive: true, mode: 0o700 });
-  const ipc = join(ipcRoot, "aurotrone-update-doctor-123-00000000-0000-4000-8000-000000000000.json");
+  const ipc = join(ipcRoot, "max-update-doctor-123-00000000-0000-4000-8000-000000000000.json");
   const manifest = join(root, "package.json");
-  const entrypoint = join(root, "aurotrone.mjs");
-  writeJson(manifest, { name: "aurotrone", version });
+  const entrypoint = join(root, "max.mjs");
+  writeJson(manifest, { name: "max", version });
   writeFileSync(entrypoint, source);
-  const env = { TMPDIR: tmp, TEMP: tmp, TMP: tmp, AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root };
+  const env = { TMPDIR: tmp, TEMP: tmp, TMP: tmp, MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root };
   return {
     root,
     ipc,
@@ -258,7 +258,7 @@ describe("upgrade survivor rollback publication", () => {
       const { publish, published } = await publishSuccess({
         ...summary,
         scenario: kind === "absent" ? "base" : "legacy-operator-state",
-        baseline: { spec: "aurotrone@2026.9.3", version: "2026.9.3" },
+        baseline: { spec: "max@2026.9.3", version: "2026.9.3" },
         backupRollback:
           kind === "not-applicable"
             ? {
@@ -386,14 +386,14 @@ describe("upgrade survivor first-hop process evidence", () => {
       `import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 if (process.argv[2] === 'update') {
-  fs.writeFileSync(${JSON.stringify(manifest)}, JSON.stringify({name:'aurotrone',version:'2026.8.1'}));
+  fs.writeFileSync(${JSON.stringify(manifest)}, JSON.stringify({name:'max',version:'2026.8.1'}));
   const child = spawnSync(process.execPath, ['--import', ${JSON.stringify(observer)}, process.argv[1], 'doctor', '--non-interactive', '--fix'], {
-    env: {...process.env, AUROTRONE_UPDATE_IN_PROGRESS:'1', AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH:${JSON.stringify(ipc)}}, stdio:'inherit'
+    env: {...process.env, MAX_UPDATE_IN_PROGRESS:'1', MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH:${JSON.stringify(ipc)}}, stdio:'inherit'
   });
   fs.unlinkSync(${JSON.stringify(ipc)});
   process.exitCode = child.status;
 } else {
-  fs.writeFileSync(process.env.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH, JSON.stringify({
+  fs.writeFileSync(process.env.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH, JSON.stringify({
     status: ${JSON.stringify(code === 0 ? "ok" : "error")},
     failureFacts: [{check:'plugin-doctor-post-session-state',code:'blocked-by-session-repair-failure',message:'private-doctor-value', extra:'private-ignored-value'}],
     configHash:'private-config-value'
@@ -406,8 +406,8 @@ if (process.argv[2] === 'update') {
     const result = run(
       "update",
       {
-        AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
-        AUROTRONE_GATEWAY_TOKEN: "private-environment-value",
+        MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
+        MAX_GATEWAY_TOKEN: "private-environment-value",
       },
       ["--tag", "private-argument-value"],
     );
@@ -437,7 +437,7 @@ if (process.argv[2] === 'update') {
     });
     const capture = runNode(
       [observer, "capture", artifacts, "update-candidate", String(code), "", artifacts],
-      { AUROTRONE_STATE_DIR: root, AUROTRONE_CONFIG_PATH: join(root, "missing-config.json") },
+      { MAX_STATE_DIR: root, MAX_CONFIG_PATH: join(root, "missing-config.json") },
     );
     expect(capture.status, capture.stderr).toBe(0);
     if (migration) {
@@ -547,8 +547,8 @@ if (process.argv[2] === 'update') {
       symlinkSync(external, failurePath);
     }
     const captured = runNode([observer, "capture", artifacts, "doctor", "1"], {
-      AUROTRONE_STATE_DIR: root,
-      AUROTRONE_CONFIG_PATH: join(root, "absent.json"),
+      MAX_STATE_DIR: root,
+      MAX_CONFIG_PATH: join(root, "absent.json"),
     });
     expect(captured.status, captured.stderr).toBe(0);
     const raw = readJson(join(artifacts, "diagnostics/raw.json"));
@@ -584,7 +584,7 @@ if (process.argv[2] === 'update') {
         availability === "absent"
           ? null
           : {
-              package: "@aurotrone/discord",
+              package: "@max/discord",
               version: "2026.8.1-beta.1",
               availability,
               reason:
@@ -632,7 +632,7 @@ if (process.argv[2] === 'update') {
   ])("preserves Doctor exit when its IPC is %s", (kind) => {
     const fixture = processFixture("2026.9.4", "process.exitCode = 7;");
     const { root, ipcRoot } = fixture;
-    const ipcFilename = "aurotrone-update-doctor-123-00000000-0000-4000-8000-000000000000.json";
+    const ipcFilename = "max-update-doctor-123-00000000-0000-4000-8000-000000000000.json";
     const ipc =
       kind === "outside"
         ? join(root, ipcFilename)
@@ -654,7 +654,7 @@ if (process.argv[2] === 'update') {
       symlinkSync(target, ipc);
     }
     const result = fixture.run("doctor", {
-      AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH: ipc,
+      MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH: ipc,
     });
     expect(result.status, result.stderr).toBe(7);
     expect(result.stdout + result.stderr).toBe("");
@@ -729,7 +729,7 @@ it.each([
   })),
 ])("publishes $name", async ({ scenario, version, mode, logs }) => {
   const summary = rollbackSuccessSummary();
-  summary.baseline = { spec: `aurotrone@${version}`, version };
+  summary.baseline = { spec: `max@${version}`, version };
   summary.backupRollback.baselineVersion = version;
   summary.backupRollback.runtime.version = version;
   const publication = await publishSuccess(

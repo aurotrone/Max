@@ -4,13 +4,13 @@ export async function openNativeSessionMenu(params: {
   pane: HTMLElement;
   signal: AbortSignal;
   isCurrent: () => boolean;
-  getMenu: () => HTMLElementTagNameMap["aurotrone-chat-header-session-menu"] | undefined;
+  getMenu: () => HTMLElementTagNameMap["max-chat-header-session-menu"] | undefined;
 }): Promise<boolean> {
   const { pane, signal, isCurrent, getMenu } = params;
-  const menu = await new Promise<HTMLElementTagNameMap["aurotrone-chat-header-session-menu"] | null>(
+  const menu = await new Promise<HTMLElementTagNameMap["max-chat-header-session-menu"] | null>(
     (resolve) => {
       const finish = (
-        resolvedMenu: HTMLElementTagNameMap["aurotrone-chat-header-session-menu"] | null,
+        resolvedMenu: HTMLElementTagNameMap["max-chat-header-session-menu"] | null,
       ) => {
         observer.disconnect();
         stopAbort();

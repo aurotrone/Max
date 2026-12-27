@@ -19,7 +19,7 @@ Standing orders grant your agent **permanent operating authority** for defined p
 
 Standing orders are defined in your [agent workspace](/concepts/agent-workspace) files. The recommended approach is to include them directly in `AGENTS.md` (which is auto-injected every session) so the agent always has them in context. For larger configurations, you can also place them in a dedicated file like `standing-orders.md` and reference it from `AGENTS.md`.
 
-For an ephemeral CI or scripting entry point, use [`aurotrone agent exec`](/cli/agent#agent-exec). It skips creation of workspace bootstrap files, but existing files such as `AGENTS.md` are still injected by default, including any standing orders they contain. To omit automatic workspace-context injection in the embedded runtime, set [`agents.defaults.contextInjection: "never"`](/gateway/config-agents/workspace-and-bootstrap#agents.defaults.contextinjection), unless overridden per agent.
+For an ephemeral CI or scripting entry point, use [`max agent exec`](/cli/agent#agent-exec). It skips creation of workspace bootstrap files, but existing files such as `AGENTS.md` are still injected by default, including any standing orders they contain. To omit automatic workspace-context injection in the embedded runtime, set [`agents.defaults.contextInjection: "never"`](/gateway/config-agents/workspace-and-bootstrap#agents.defaults.contextinjection), unless overridden per agent.
 
 Each program specifies:
 
@@ -71,10 +71,10 @@ Automation (8 AM daily): "Execute inbox triage per standing orders"
 Agent: Reads standing orders → executes steps → reports results
 ```
 
-The automation job prompt should reference the standing order rather than duplicating it (`aurotrone automations`; `aurotrone cron` remains an alias):
+The automation job prompt should reference the standing order rather than duplicating it (`max automations`; `max cron` remains an alias):
 
 ```bash
-aurotrone automations add \
+max automations add \
   --name daily-inbox-triage \
   --cron "0 8 * * 1-5" \
   --tz America/New_York \

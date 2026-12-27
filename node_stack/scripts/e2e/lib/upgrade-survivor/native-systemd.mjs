@@ -42,7 +42,7 @@ assert(
 const artifacts = path.resolve(artifactsArg);
 fs.mkdirSync(artifacts, { recursive: true });
 const harness = path.dirname(import.meta.filename);
-const runtime = fs.mkdtempSync("/tmp/aurotrone-survivor-systemd-");
+const runtime = fs.mkdtempSync("/tmp/max-survivor-systemd-");
 fs.chmodSync(runtime, 0o755);
 const runtimePath = prepareNativeRuntimePath(runtime);
 const candidateFile = path.join(runtime, "candidate.tgz");
@@ -113,24 +113,24 @@ summary.candidate = candidate;
 save(path.join(artifacts, "plan.json"), plan);
 try {
   if (system) {
-    run("user-create", "useradd", ["--create-home", "--shell", "/bin/bash", "aurotrone"]);
+    run("user-create", "useradd", ["--create-home", "--shell", "/bin/bash", "max"]);
   }
   for (const row of plan) {
     cellDir = path.join(artifacts, row.version);
     fs.mkdirSync(cellDir);
-    const user = system ? "aurotrone" : `ocsurv${randomUUID().replaceAll("-", "").slice(0, 12)}`;
+    const user = system ? "max" : `ocsurv${randomUUID().replaceAll("-", "").slice(0, 12)}`;
     const home = `/home/${user}`;
     if (!system) {
       run("user-create", "useradd", ["--create-home", "--shell", "/bin/bash", user]);
     }
     const uid = run("uid", "id", ["-u", user]).stdout.trim();
-    const state = `${home}/.aurotrone`;
+    const state = `${home}/.max`;
     const workspace = `${home}/workspace`;
     const prefix = system ? `${runtime}/global` : `${home}/npm`;
-    const cli = `${prefix}/bin/aurotrone`;
-    const packageRoot = `${prefix}/lib/node_modules/aurotrone`;
+    const cli = `${prefix}/bin/max`;
+    const packageRoot = `${prefix}/lib/node_modules/max`;
     if (system) {
-      assert(!fs.existsSync("/root/.aurotrone"), "Root state exists before proof");
+      assert(!fs.existsSync("/root/.max"), "Root state exists before proof");
     }
     const env = {
       HOME: home,
@@ -139,11 +139,11 @@ try {
       PATH: `${prefix}/bin:${runtimePath}`,
       XDG_RUNTIME_DIR: `/run/user/${uid}`,
       DBUS_SESSION_BUS_ADDRESS: `unix:path=/run/user/${uid}/bus`,
-      AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: `${state}/aurotrone.json`,
-      AUROTRONE_TEST_WORKSPACE_DIR: workspace,
-      AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "base",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION: row.version,
+      MAX_STATE_DIR: state,
+      MAX_CONFIG_PATH: `${state}/max.json`,
+      MAX_TEST_WORKSPACE_DIR: workspace,
+      MAX_UPGRADE_SURVIVOR_SCENARIO: "base",
+      MAX_UPGRADE_SURVIVOR_BASELINE_VERSION: row.version,
       npm_config_prefix: prefix,
       CI: "1",
     };
@@ -174,7 +174,7 @@ try {
         [
           ...(system ? [] : ["--user"]),
           "show",
-          "aurotrone-gateway.service",
+          "max-gateway.service",
           "--property=MainPID,ControlGroup,ActiveState,SubState,FragmentPath",
         ],
         { allowFailure },
@@ -195,8 +195,8 @@ try {
       if (system) {
         assert.equal(facts.ActiveState, "active");
         assert.equal(facts.SubState, "running");
-        assert.equal(facts.FragmentPath, "/etc/systemd/system/aurotrone-gateway.service");
-        assert.equal(facts.ControlGroup, "/system.slice/aurotrone-gateway.service");
+        assert.equal(facts.FragmentPath, "/etc/systemd/system/max-gateway.service");
+        assert.equal(facts.ControlGroup, "/system.slice/max-gateway.service");
       } else {
         assertNativeUnit(facts, { home, uid });
       }
@@ -244,7 +244,7 @@ try {
       oracle("seed", "seed", [packageRoot]);
       const token = "synthetic-native-survivor-token";
       const port = 19751;
-      save(`${state}/aurotrone.json`, {
+      save(`${state}/max.json`, {
         gateway: {
           mode: "local",
           bind: "loopback",
@@ -259,10 +259,10 @@ try {
       asUser("baseline-doctor", cli, ["doctor", "--fix", "--non-interactive"]);
       if (system) {
         fs.writeFileSync(
-          "/etc/systemd/system/aurotrone-gateway.service",
+          "/etc/systemd/system/max-gateway.service",
           [
             "[Unit]",
-            "Description=Aurotrone system upgrade proof",
+            "Description=Max system upgrade proof",
             "After=network.target",
             "[Service]",
             `User=${user}`,
@@ -277,7 +277,7 @@ try {
           ].join("\n"),
         );
         run("service-reload", "systemctl", ["daemon-reload"]);
-        run("service-start", "systemctl", ["start", "aurotrone-gateway.service"]);
+        run("service-start", "systemctl", ["start", "max-gateway.service"]);
       } else {
         asUser("service-install", cli, [
           "gateway",
@@ -450,24 +450,24 @@ try {
                 { env: rootEnv, timeout: 900_000 },
               );
             if (step.startsWith("A-")) {
-              run(`${step}-stop`, "systemctl", ["stop", "aurotrone-gateway.service"]);
+              run(`${step}-stop`, "systemctl", ["stop", "max-gateway.service"]);
               assert.equal(unit(`${step}-stopped-unit`).MainPID, "0");
               const [major, minor] = record.npmVersion.split(".").map(Number);
               traced(`${step}-install`, "npm", [
                 "install",
                 "-g",
                 targetFile,
-                ...(major > 11 || (major === 11 && minor > 15) ? ["--allow-scripts=aurotrone"] : []),
+                ...(major > 11 || (major === 11 && minor > 15) ? ["--allow-scripts=max"] : []),
               ]);
               run(
                 `${step}-reset-failed`,
                 "systemctl",
-                ["reset-failed", "aurotrone-gateway.service"],
+                ["reset-failed", "max-gateway.service"],
                 {
                   allowFailure: true,
                 },
               );
-              run(`${step}-start`, "systemctl", ["start", "aurotrone-gateway.service"]);
+              run(`${step}-start`, "systemctl", ["start", "max-gateway.service"]);
             } else {
               const update = traced(`${step}-update`, cli, [
                 "update",
@@ -510,8 +510,8 @@ try {
             } finally {
               traceInput.destroy();
             }
-            receipt.rootStateCreated = fs.existsSync("/root/.aurotrone");
-            assert.equal(receipt.rootStateCreated, false, "Route created /root/.aurotrone");
+            receipt.rootStateCreated = fs.existsSync("/root/.max");
+            assert.equal(receipt.rootStateCreated, false, "Route created /root/.max");
             receipt.state = inspectState(step);
             oracle(`${step}-state-survived`, "assert-state");
             oracle(`${step}-approvals-survived`, "assert-exec-approvals");
@@ -549,12 +549,12 @@ try {
           `#!/bin/bash\nexport WRAPPER_FIXTURE=1\nexec ${cli} gateway run --port ${port} --token ${token}\n`,
           { mode: 0o755 },
         );
-        const dropInDirectory = "/etc/systemd/system/aurotrone-gateway.service.d";
+        const dropInDirectory = "/etc/systemd/system/max-gateway.service.d";
         const dropIn = path.join(dropInDirectory, "10-wrapper.conf");
         fs.mkdirSync(dropInDirectory, { recursive: true });
         fs.writeFileSync(dropIn, `[Service]\nExecStart=\nExecStart=/bin/bash ${wrapper}\n`);
         run("wrapper-reload", "systemctl", ["daemon-reload"]);
-        run("wrapper-restart", "systemctl", ["restart", "aurotrone-gateway.service"]);
+        run("wrapper-restart", "systemctl", ["restart", "max-gateway.service"]);
         probe("wrapper-before");
         const beforeWrapper = unit("wrapper-before-unit");
         assertUnit(beforeWrapper);
@@ -562,7 +562,7 @@ try {
           .readFileSync(`/proc/${beforeWrapper.MainPID}/cmdline`, "utf8")
           .replaceAll("\0", " ")
           .trim();
-        assert(record.wrapperProcessTitle.startsWith("aurotrone-gateway"));
+        assert(record.wrapperProcessTitle.startsWith("max-gateway"));
         const definitions = [beforeWrapper.FragmentPath, dropIn];
         const beforeDefinitions = definitions.map((file) => fs.readFileSync(file, "utf8"));
         const beforePackage = fs.readFileSync(`${packageRoot}/dist/build-info.json`, "utf8");
@@ -576,13 +576,13 @@ try {
           exitCode: refusal.status,
           stdout: refusal.stdout,
           stderr: fs.readFileSync(path.join(cellDir, "wrapper-root-update.stderr"), "utf8"),
-          rootStateCreated: fs.existsSync("/root/.aurotrone"),
+          rootStateCreated: fs.existsSync("/root/.max"),
         };
         assert.notEqual(refusal.status, 0, "Unidentified wrapper was updated");
         const refusalText = record.wrapperUpdate.stdout + record.wrapperUpdate.stderr;
         for (const action of ["stop", "reset-failed", "start"]) {
           assert(
-            refusalText.includes(`sudo systemctl ${action} aurotrone-gateway.service`),
+            refusalText.includes(`sudo systemctl ${action} max-gateway.service`),
             `Wrapper refusal omitted ${action} recovery command: ${refusalText}`,
           );
         }
@@ -684,7 +684,7 @@ try {
         "journal",
         "journalctl",
         [
-          system ? "--unit=aurotrone-gateway.service" : "--user-unit=aurotrone-gateway.service",
+          system ? "--unit=max-gateway.service" : "--user-unit=max-gateway.service",
           "--no-pager",
           "-n",
           "250",
@@ -695,7 +695,7 @@ try {
       (system ? run : asUser)(
         "stop",
         "systemctl",
-        [...(system ? [] : ["--user"]), "stop", "aurotrone-gateway.service"],
+        [...(system ? [] : ["--user"]), "stop", "max-gateway.service"],
         {
           allowFailure: true,
         },
@@ -708,11 +708,11 @@ try {
         run("disable-linger", "loginctl", ["disable-linger", user]);
       }
       if (system) {
-        fs.rmSync("/etc/systemd/system/aurotrone-gateway.service.d/10-wrapper.conf", {
+        fs.rmSync("/etc/systemd/system/max-gateway.service.d/10-wrapper.conf", {
           force: true,
         });
         run("wrapper-cleanup-reload", "systemctl", ["daemon-reload"]);
-        for (const directory of [state, workspace, prefix, "/root/.aurotrone"]) {
+        for (const directory of [state, workspace, prefix, "/root/.max"]) {
           fs.rmSync(directory, { recursive: true, force: true });
         }
       }

@@ -3,7 +3,7 @@ import path from "node:path";
 import selectorParser from "postcss-selector-parser";
 import stylelint from "stylelint";
 
-const ruleName = "aurotrone/no-unindexed-selector-list";
+const ruleName = "max/no-unindexed-selector-list";
 const messages = stylelint.utils.ruleMessages(ruleName, {
   /**
    * @param {string} selector
@@ -145,5 +145,5 @@ const rule =
   };
 rule.ruleName = ruleName;
 rule.messages = messages;
-rule.meta = { url: "https://github.com/aurotrone/aurotrone/tree/main/config" };
+rule.meta = { url: "https://github.com/max/Max/tree/main/config" };
 export default stylelint.createPlugin(ruleName, rule);

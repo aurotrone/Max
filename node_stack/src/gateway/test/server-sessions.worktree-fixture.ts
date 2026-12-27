@@ -6,12 +6,12 @@ import { expect, onTestFinished, vi } from "vitest";
 import { getRegistryWorktree } from "../../agents/worktrees/registry.test-support.js";
 import { managedWorktrees } from "../../agents/worktrees/service.js";
 import * as hostIoPressure from "../../infra/host-io-pressure.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../../test-utils/gateway-scheduler-clock.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { disposeSessionReadContexts } from "../server-methods/sessions-read-cache.test-support.js";
 import { testState } from "../test-helpers.js";
 import { startWorktreeMaintenance } from "../worktree-maintenance.js";
@@ -29,13 +29,13 @@ async function initializeRemoteBackedGitSeed(root: string): Promise<void> {
   const remote = path.join(root, "remote.git");
   await fs.mkdir(workspace, { recursive: true });
   await execFileAsync("git", ["-C", workspace, "init", "-b", "main"]);
-  await execFileAsync("git", ["-C", workspace, "config", "user.name", "Aurotrone Test"]);
+  await execFileAsync("git", ["-C", workspace, "config", "user.name", "Max Test"]);
   await execFileAsync("git", [
     "-C",
     workspace,
     "config",
     "user.email",
-    "aurotrone-test@example.invalid",
+    "max-test@example.invalid",
   ]);
   await fs.writeFile(path.join(workspace, "README.md"), "base\n");
   await execFileAsync("git", ["-C", workspace, "add", "README.md"]);
@@ -48,7 +48,7 @@ async function initializeRemoteBackedGitSeed(root: string): Promise<void> {
 export function setupGatewaySessionsWorktreeTestHarness() {
   let seedRoot: string;
   const { createSessionStoreDir } = setupGatewaySessionsHandlerTestHarness(async (makeTempDir) => {
-    seedRoot = makeTempDir("aurotrone-worktree-seed-");
+    seedRoot = makeTempDir("max-worktree-seed-");
     await initializeRemoteBackedGitSeed(seedRoot);
   });
 
@@ -64,12 +64,12 @@ export function setupGatewaySessionsWorktreeTestHarness() {
   }
 
   async function createArchiveWorktreeFixture() {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       layout: "state-only",
-      prefix: "aurotrone-archive-worktree-",
+      prefix: "max-archive-worktree-",
     });
     const workspace = await initializeRemoteBackedGitWorkspace(state.root);
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     testState.agentConfig = { workspace };
     const { storePath } = await createSessionStoreDir();
     const created = await directSessionReq<{

@@ -5,13 +5,13 @@ import {
   formatErrorMessage,
   PlatformMessageNotDispatchedError,
   readErrorName,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { classifyTransientNetworkErrorCode } from "aurotrone/plugin-sdk/retry-runtime";
+} from "max/plugin-sdk/error-runtime";
+import { parseStrictNonNegativeInteger } from "max/plugin-sdk/number-runtime";
+import { classifyTransientNetworkErrorCode } from "max/plugin-sdk/retry-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 const TELEGRAM_SUPERGROUP_MIGRATION_DESCRIPTION =
   "Bad Request: group chat was upgraded to a supergroup chat";

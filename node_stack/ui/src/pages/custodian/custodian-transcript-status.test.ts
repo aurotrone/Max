@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { SystemAgentChatResult } from "@aurotrone/gateway-protocol";
+import type { SystemAgentChatResult } from "@max/gateway-protocol";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred as deferred } from "../../../../test/helpers/promise.js";
 import { QUICK_ACTIONS_QUESTION } from "../../test-helpers/custodian-quick-actions.ts";
@@ -9,7 +9,7 @@ import { waitForFast } from "../../test-helpers/wait-for.ts";
 import { createContext, mountPage, pageHooks } from "./custodian-page.test-harness.ts";
 
 type Page = Awaited<ReturnType<typeof mountPage>>["page"];
-const initialCalls = ["aurotrone.chat.history", "aurotrone.chat"];
+const initialCalls = ["max.chat.history", "max.chat"];
 const chatReply = (
   reply = "Ready",
   patch: Partial<SystemAgentChatResult> = {},
@@ -21,7 +21,7 @@ function historyRequest(
   let calls = 0;
   const request = vi.fn(
     async (method: string, params?: { message?: string }, options?: { timeoutMs?: number }) =>
-      method === "aurotrone.chat.history" ? read(++calls, options) : chat(params),
+      method === "max.chat.history" ? read(++calls, options) : chat(params),
   );
   return { request, historyCalls: () => calls };
 }
@@ -32,7 +32,7 @@ function reopen(set: ReturnType<typeof createContext>["setGatewaySnapshot"]) {
   set({ suspensionPhase: "accepting" });
 }
 async function mountTranscript(request: Parameters<typeof createContext>[0]) {
-  const harness = createContext(request, ["aurotrone.chat", "aurotrone.chat.history"]);
+  const harness = createContext(request, ["max.chat", "max.chat.history"]);
   return { ...harness, ...(await mountPage(harness.context)) };
 }
 const expectNoStatus = (page: Page) =>
@@ -77,7 +77,7 @@ it.each([false, true])(
     await waitForFast(() => expect(page.textContent).toContain("Recovered history."));
     expect(request.mock.calls.map(([method]) => method)).toEqual([
       ...initialCalls,
-      "aurotrone.chat.history",
+      "max.chat.history",
     ]);
   },
 );

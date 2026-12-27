@@ -1,5 +1,5 @@
-import { asNullableRecord as asObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { asNullableRecord as asObjectRecord } from "@max/normalization-core/record-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 
 export type ChannelDmAllowFromMode = "topOnly" | "topOrNested" | "nestedOnly";
 

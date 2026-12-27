@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { prepareWAMessageMedia, type AnyMediaMessageContent } from "baileys";
-import { getImageMetadata, resizeToJpeg } from "aurotrone/plugin-sdk/media-runtime";
-import { createSolidPngBuffer } from "aurotrone/plugin-sdk/test-fixtures";
+import { getImageMetadata, resizeToJpeg } from "max/plugin-sdk/media-runtime";
+import { createSolidPngBuffer } from "max/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { addWhatsAppImagePreviewFields } from "./image-preview.js";
 
-vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>();
+vi.mock("max/plugin-sdk/media-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/media-runtime")>();
   return {
     ...actual,
     getImageMetadata: vi.fn(actual.getImageMetadata),

@@ -9,9 +9,9 @@ import { hasSemanticTestBackend } from "./native-boundary-fixture.js";
 
 const nativeEnv = {
   ...process.env,
-  ...(process.env.AUROTRONE_TEST_SYSTEMD_RUNTIME_DIR
+  ...(process.env.MAX_TEST_SYSTEMD_RUNTIME_DIR
     ? {
-        XDG_RUNTIME_DIR: process.env.AUROTRONE_TEST_SYSTEMD_RUNTIME_DIR,
+        XDG_RUNTIME_DIR: process.env.MAX_TEST_SYSTEMD_RUNTIME_DIR,
         DBUS_SESSION_BUS_ADDRESS: undefined,
       }
     : {}),
@@ -39,7 +39,7 @@ it.runIf(available).for([false, true])(
           new URL("../../scripts/perf/team-shape-heap-containment.ts", import.meta.url).href,
         ) +
         ");",
-      "const env={...process.env,AUROTRONE_MANAGED_MEMORY_SCOPE:measurementMemoryScope()};",
+      "const env={...process.env,MAX_MANAGED_MEMORY_SCOPE:measurementMemoryScope()};",
       "const child=spawn(process.execPath,['--input-type=module','-e'," +
         JSON.stringify(leaf) +
         "],{env,stdio:['ignore','inherit','inherit','ipc']});",

@@ -1,7 +1,7 @@
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly-open.js";
-import { withScopedAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-scope.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import type { MaxAgentReadOnlyDatabase } from "../../state/max-agent-db-readonly-open.js";
+import { withScopedMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly-scope.js";
 import { readSessionBranchSummaries } from "./session-accessor.sqlite-branch-summaries.js";
 import type {
   SessionBranchSummaryReadRequest,
@@ -11,13 +11,13 @@ import { readSessionEntryIdentity } from "./session-accessor.sqlite-entry-read.j
 import { readSessionTranscriptHotWatermark } from "./session-accessor.sqlite-transcript-watermark-read.js";
 
 export function readSessionBranchSnapshot(
-  database: AurotroneAgentReadOnlyDatabase,
+  database: MaxAgentReadOnlyDatabase,
   request: Pick<SessionBranchSummaryReadRequest, "sessionKey" | "previous">,
 ): SessionBranchSummaryReadResult {
   return runSqliteReadSnapshotSync<SessionBranchSummaryReadResult>(
     database.db,
     () => {
-      const databaseIdentity = readAurotroneAgentDatabaseIdentity(database).identity;
+      const databaseIdentity = readMaxAgentDatabaseIdentity(database).identity;
       const entry = readSessionEntryIdentity(database, request.sessionKey);
       if (!entry?.sessionId) {
         return { status: "missing-session" };
@@ -54,7 +54,7 @@ export function readSessionBranchSnapshot(
 export function readSessionBranchSummariesInWorker(
   request: SessionBranchSummaryReadRequest,
 ): SessionBranchSummaryReadResult {
-  const result = withScopedAurotroneAgentDatabaseReadOnly(
+  const result = withScopedMaxAgentDatabaseReadOnly(
     (database) => readSessionBranchSnapshot(database, request),
     request.database,
   );

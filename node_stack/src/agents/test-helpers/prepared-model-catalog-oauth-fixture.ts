@@ -92,7 +92,7 @@ export async function withHeldCatalogOAuthRefresh(
     refresh: "rotated-refresh-not-real",
     expires: Date.now() + 600_000,
   };
-  const peerPath = (name: string) => path.join(env.AUROTRONE_STATE_DIR!, "agents", name, "agent");
+  const peerPath = (name: string) => path.join(env.MAX_STATE_DIR!, "agents", name, "agent");
   const peerDir = peerPath("a-historical");
   const emptyDir = peerPath("b-empty");
   const conflictingDir = peerPath("z-conflicting");
@@ -129,7 +129,7 @@ api.registerProvider({
   },
   catalog: { order: "simple", async run(ctx) {
     require("node:fs").writeFileSync(${JSON.stringify(discoveryMarker)}, "");
-    const { resolveApiKeyForProvider } = require("aurotrone/plugin-sdk/provider-auth-runtime");
+    const { resolveApiKeyForProvider } = require("max/plugin-sdk/provider-auth-runtime");
     let auth;
     try {
       auth = await resolveApiKeyForProvider({
@@ -150,8 +150,8 @@ api.registerProvider({
     );
     await withEnvAsync(
       {
-        AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR,
-        AUROTRONE_AGENT_DIR: agentDir,
+        MAX_STATE_DIR: env.MAX_STATE_DIR,
+        MAX_AGENT_DIR: agentDir,
       },
       async () => {
         const authStore = store(credential);
@@ -185,7 +185,7 @@ api.registerProvider({
             resourceLimits: { maxOldGenerationSizeMb: 512 },
             workerData: {
               kind: "gateway",
-              sourceCaptureDirectory: makeTempDir("aurotrone-catalog-oauth-captures-"),
+              sourceCaptureDirectory: makeTempDir("max-catalog-oauth-captures-"),
             },
             env,
           },

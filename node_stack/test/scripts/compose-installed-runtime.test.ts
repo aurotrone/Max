@@ -59,7 +59,7 @@ async function fixture(
   const deps = path.join(root, "deps");
   const pack = path.join(root, "package");
   const manifest = {
-    name: "aurotrone",
+    name: "max",
     version: "1.0.0",
     type: "module",
     files: [],
@@ -93,7 +93,7 @@ async function fixture(
     "gateway-shutdown-budget.mjs",
     "node-host-launcher.mjs",
     "node-compile-cache.mjs",
-    "aurotrone.mjs",
+    "max.mjs",
     "release-launcher-forward.mjs",
   ]) {
     await write(pack, name, "// portable fixture\n");
@@ -237,7 +237,7 @@ async function fixture(
         "hoisted-only": "1.0.0",
         external: "5.0.0",
       },
-      peerDependencies: { aurotrone: "*" },
+      peerDependencies: { max: "*" },
     }),
   );
   await addPackage(
@@ -267,7 +267,7 @@ async function fixture(
     await write(pack, "node-runtime-update.mjs", 'import "./scripts/windows-cmd-helpers.mjs";\n');
     await write(
       pack,
-      "aurotrone.mjs",
+      "max.mjs",
       'import "./dist/extensions/browser/native-host-entry.js"; import "./dist/infra/package-lifecycle.js";\n',
     );
     for (const target of [
@@ -523,8 +523,8 @@ describe("offline installed runtime composition", () => {
     });
     expect(recipe.composition.verification.mode).toBe("archive-bound");
     expect(recipe.buildArgs).toMatchObject({
-      AUROTRONE_INSTALLED_RUNTIME_INPUT: "installed-runtime-archive-input",
-      AUROTRONE_INSTALLED_RUNTIME_SHA256: result.archive.sha256,
+      MAX_INSTALLED_RUNTIME_INPUT: "installed-runtime-archive-input",
+      MAX_INSTALLED_RUNTIME_SHA256: result.archive.sha256,
     });
     const unpacked = path.join(root, "archive-consumer");
     await fs.mkdir(unpacked);
@@ -583,7 +583,7 @@ describe("offline installed runtime composition", () => {
     ).toBe("portable plugin owns this\n");
     expect(result.runtime.commit).toBe(runtimeCommit);
     expect(result.lifecycle).toMatchObject({ status: "target-required", completed: false });
-    await expect(fs.access(path.join(app, ".aurotrone-lifecycle-pending"))).resolves.toBeUndefined();
+    await expect(fs.access(path.join(app, ".max-lifecycle-pending"))).resolves.toBeUndefined();
     expect(result.archive.sha256).toBe(digest(await fs.readFile(result.archive.path)));
     const verification = {
       compositionRoot: options.outputDir,
@@ -593,10 +593,10 @@ describe("offline installed runtime composition", () => {
     };
     const recipe = await resolveInstalledRuntimeImageRecipe(verification);
     expect(recipe).toMatchObject({
-      schema: "aurotrone.installed-runtime.image-recipe.v1",
-      target: "aurotrone-runtime",
-      buildArgs: { AUROTRONE_RUNTIME_ASSETS: "installed-runtime-assets" },
-      namedContexts: { aurotrone_installed_runtime: options.outputDir },
+      schema: "max.installed-runtime.image-recipe.v1",
+      target: "max-runtime",
+      buildArgs: { MAX_RUNTIME_ASSETS: "installed-runtime-assets" },
+      namedContexts: { max_installed_runtime: options.outputDir },
       composition: {
         compositionOnly: true,
         appRoot: path.join(options.outputDir, "app"),
@@ -645,7 +645,7 @@ describe("offline installed runtime composition", () => {
       ),
     );
     expect(cli).toMatchObject({
-      schema: "aurotrone.installed-runtime.verification.v1",
+      schema: "max.installed-runtime.verification.v1",
       compositionOnly: true,
       runtime: verification.expectedRuntime,
     });
@@ -680,10 +680,10 @@ describe("offline installed runtime composition", () => {
         "dist/plugin-sdk/demo.js": "export const singleton = {};\n",
         "dist/plugin-sdk/private.js": "export const privateValue = true;\n",
         "dist/extensions/demo/.setup/session-binding.mjs":
-          'export { singleton } from "aurotrone/plugin-sdk/demo";\n' +
-          'export const loadPrivate = () => import("aurotrone/plugin-sdk/private");\n',
+          'export { singleton } from "max/plugin-sdk/demo";\n' +
+          'export const loadPrivate = () => import("max/plugin-sdk/private");\n',
         "dist/extensions/demo/catalog-page.worker.js":
-          'export { singleton } from "aurotrone/plugin-sdk/demo";\n',
+          'export { singleton } from "max/plugin-sdk/demo";\n',
       };
       for (const [file, contents] of Object.entries(sdkFiles)) {
         await write(app, file, contents);
@@ -721,10 +721,10 @@ await assert.rejects(setup.loadPrivate(), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED
       expect(missingNative.status).not.toBe(0);
       expect(missingNative.stderr).toContain("no npm repair allowed");
       await expect(
-        fs.access(path.join(app, ".aurotrone-lifecycle-pending")),
+        fs.access(path.join(app, ".max-lifecycle-pending")),
       ).resolves.toBeUndefined();
       expect(await fs.readFile(path.join(app, "dist/stale.js"), "utf8")).toBe("obsolete");
-      for (const name of ["@aurotrone/fs-safe", "acorn", "semver"]) {
+      for (const name of ["@max/fs-safe", "acorn", "semver"]) {
         const destination = path.join(app, "node_modules", name);
         await fs.mkdir(path.dirname(destination), { recursive: true });
         await fs.symlink(await fs.realpath(path.join(repo, "node_modules", name)), destination);
@@ -736,7 +736,7 @@ await assert.rejects(setup.loadPrivate(), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED
       const imported = nativeImport(relocated);
       expect(imported.status, imported.stderr).toBe(0);
       await fs.rename(relocated, app);
-      await expect(fs.access(path.join(app, ".aurotrone-lifecycle-pending"))).rejects.toThrow();
+      await expect(fs.access(path.join(app, ".max-lifecycle-pending"))).rejects.toThrow();
       await expect(fs.access(path.join(app, "dist/stale.js"))).rejects.toThrow();
       expect(
         await fs.readFile(
@@ -755,7 +755,7 @@ await assert.rejects(setup.loadPrivate(), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED
           mode === "version"
             ? /dependency identity mismatch: private@3.0.0/
             : mode === "undeclared"
-              ? /aurotrone requires undeclared/
+              ? /max requires undeclared/
               : /private requires nested/;
         await expect(composeInstalledRuntime(options)).rejects.toThrow(error);
         await expect(fs.access(path.join(options.outputDir, "receipt.json"))).rejects.toThrow();

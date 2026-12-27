@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveAccountEntry } from "../routing/account-lookup.js";
 import { intersectOperatorScopes, roleScopesAllow } from "../shared/operator-scope-compat.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db-contract.js";
 import { parseUserChannelAuthorizationReference } from "../state/user-channel-authorization-reference.js";
 import {
   resolveUserChannelAuthorizationPolicy,
@@ -34,7 +34,7 @@ import {
 } from "./operator-role-policy.js";
 
 export async function resolveLinkedRoleDmAccess(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   identity: UserChannelIdentity,
 ): Promise<boolean | undefined> {
   if (identity.channelId !== "discord") {
@@ -75,9 +75,9 @@ export async function resolveLinkedRoleDmAccess(
 }
 
 export function resolveChannelOperatorAdminAuthority(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   identity: UserChannelIdentity,
-  stateOptions: AurotroneStateDatabaseOptions = {},
+  stateOptions: MaxStateDatabaseOptions = {},
 ) {
   const prepared = resolveChannelOperatorIdentityFacts(cfg, identity, stateOptions);
   const captured = prepared
@@ -87,22 +87,22 @@ export function resolveChannelOperatorAdminAuthority(
 }
 
 export function resolveUpdateChannelOperatorAdminIdentityAuthority(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   identity: UserChannelIdentity,
-  stateOptions: AurotroneStateDatabaseOptions = {},
+  stateOptions: MaxStateDatabaseOptions = {},
 ) {
   const prepared = resolveChannelOperatorIdentityFacts(cfg, identity, stateOptions);
   return prepared && captureLinkedOperatorAdminIdentity(cfg, prepared.linked, prepared.isCurrent);
 }
 
 function resolveChannelOperatorIdentityFacts(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   identity: UserChannelIdentity,
-  stateOptions: AurotroneStateDatabaseOptions,
+  stateOptions: MaxStateDatabaseOptions,
 ) {
   if (
     !isNamedOperatorRoleEnforcementEnabled(cfg) &&
-    !(cfg.gateway?.aurotroneId?.enabled && cfg.gateway.roles) &&
+    !(cfg.gateway?.maxId?.enabled && cfg.gateway.roles) &&
     !cfg.gateway?.auth?.identityScopes
   ) {
     return undefined;
@@ -139,7 +139,7 @@ function resolveChannelOperatorIdentityFacts(
 }
 
 function resolveLinkedOperatorPolicy(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   linked: UserChannelIdentityAuthorityFacts,
 ) {
   const role = resolveOperatorRolePolicyForAssignment(
@@ -165,9 +165,9 @@ function resolveLinkedOperatorPolicy(
 }
 
 function captureLinkedOperatorAdminIdentity(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   linked: UserChannelIdentityAuthorityFacts,
-  isIdentityCurrent: (cfg?: AurotroneConfig) => boolean,
+  isIdentityCurrent: (cfg?: MaxConfig) => boolean,
   requireAdmin = true,
 ) {
   const { role, scopes } = resolveLinkedOperatorPolicy(cfg, linked);
@@ -176,7 +176,7 @@ function captureLinkedOperatorAdminIdentity(
   }
   const requiredPlugin = role?.accessPolicyPlugin;
   let current = true;
-  const isCurrent = (currentCfg: AurotroneConfig) => {
+  const isCurrent = (currentCfg: MaxConfig) => {
     if (!current || !isIdentityCurrent(currentCfg)) {
       current = false;
       return false;
@@ -194,9 +194,9 @@ function captureLinkedOperatorAdminIdentity(
 }
 
 function captureLinkedOperatorAdmin(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   linked: UserChannelIdentityAuthorityFacts,
-  isIdentityCurrent: (cfg?: AurotroneConfig) => boolean,
+  isIdentityCurrent: (cfg?: MaxConfig) => boolean,
   requireAdmin = true,
 ) {
   const identity = captureLinkedOperatorAdminIdentity(cfg, linked, isIdentityCurrent, requireAdmin);
@@ -213,7 +213,7 @@ function captureLinkedOperatorAdmin(
       cfg,
     );
     let current = true;
-    const isCurrent = (currentCfg: AurotroneConfig) => {
+    const isCurrent = (currentCfg: MaxConfig) => {
       current &&= identity.isCurrent(currentCfg) && hasCurrentGatewayOperatorAccess(access);
       return current;
     };
@@ -253,14 +253,14 @@ export type ChannelOperatorDenial = Readonly<{
 const UNLINKED = Object.freeze({ state: "unlinked" as const });
 
 async function prepareChannelOperatorIdentity(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   input: UserChannelIdentity | UserChannelAuthorizationReference | ResolvedChannelOperatorIdentity,
-  stateOptions: AurotroneStateDatabaseOptions,
+  stateOptions: MaxStateDatabaseOptions,
   requireAdmin: boolean,
 ) {
   if (
     !isNamedOperatorRoleEnforcementEnabled(cfg) &&
-    !(cfg.gateway?.aurotroneId?.enabled && cfg.gateway.roles) &&
+    !(cfg.gateway?.maxId?.enabled && cfg.gateway.roles) &&
     !cfg.gateway?.auth?.identityScopes
   ) {
     return UNLINKED;
@@ -332,7 +332,7 @@ async function prepareChannelOperatorIdentity(
       profileId: prepared.linked.profileId,
       canonicalIdentity: { profileId: prepared.linked.profileId },
       assignedRole: prepared.linked.role,
-      aurotroneIdAccountIds: prepared.linked.aurotroneIdAccountIds,
+      maxIdAccountIds: prepared.linked.maxIdAccountIds,
       githubLogin: prepared.linked.githubLogin ?? null,
       scopes,
       gatewayAccessGrant: captured.grant,
@@ -341,17 +341,17 @@ async function prepareChannelOperatorIdentity(
 }
 
 export function prepareChannelOperatorAuthority(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   input: UserChannelIdentity | UserChannelAuthorizationReference | ResolvedChannelOperatorIdentity,
-  stateOptions: AurotroneStateDatabaseOptions = {},
+  stateOptions: MaxStateDatabaseOptions = {},
 ) {
   return prepareChannelOperatorIdentity(cfg, input, stateOptions, false);
 }
 
 export async function prepareChannelOperatorAdmin(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   input: UserChannelIdentity | UserChannelAuthorizationReference | ResolvedChannelOperatorIdentity,
-  stateOptions: AurotroneStateDatabaseOptions = {},
+  stateOptions: MaxStateDatabaseOptions = {},
 ) {
   const link = await prepareChannelOperatorIdentity(cfg, input, stateOptions, true);
   return link.state === "linked" ? link : undefined;

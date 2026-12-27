@@ -42,12 +42,12 @@ it("refuses private route families before hooks and plugin handlers can claim th
   for (const path of [
     "/hooks/wake",
     "/auro/api/unknown",
-    "/auro/.well-known/aurotrone/browser-bootstrap",
+    "/auro/.well-known/max/browser-bootstrap",
     "/readyz",
     "/healthz/private",
     "/auro/sw.js",
     "/mcp-app",
-    "/__aurotrone__/worker/ws",
+    "/__max__/worker/ws",
   ]) {
     const req = remoteRequest(path);
     const response = createResponse(req);
@@ -91,8 +91,8 @@ it("allows declared panels without letting plugin routes claim native documents"
       ["/auro/assets/app.js", "document"],
       ["/api/chat/media/outgoing/file", "outgoing-media"],
       ["/api/artifacts/download/connection/ticket", "artifact"],
-      ["/__aurotrone__/board/session/widget/index.html", "board"],
-      ["/auro/__aurotrone__/plugins/control-ui/plugin/revision/app.js", "native-assets"],
+      ["/__max__/board/session/widget/index.html", "board"],
+      ["/auro/__max__/plugins/control-ui/plugin/revision/app.js", "native-assets"],
     ] as const) {
       expect(
         resolveRemoteControlUiHttpRoute(remoteRequest(path), "/auro", ["operator.read"]),

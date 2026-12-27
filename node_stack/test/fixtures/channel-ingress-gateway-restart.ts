@@ -1,5 +1,5 @@
 import path from "node:path";
-import { createStandardRawEventIngressMonitor } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { createStandardRawEventIngressMonitor } from "max/plugin-sdk/channel-ingress-runtime";
 import { createChannelIngressQueue } from "../../src/channels/message/ingress-queue.js";
 import { runGatewayLoop } from "../../src/cli/gateway-cli/run-loop.js";
 import type { GatewayServer } from "../../src/gateway/server-public.js";
@@ -11,14 +11,14 @@ import {
   getGatewayRestartDrainSignal,
   resetGatewayWorkAdmission,
 } from "../../src/process/gateway-work-admission.js";
-import { closeAurotroneStateDatabaseForTest } from "../../src/state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../src/state/max-state-db.js";
 
 const stateDir = process.argv[2];
 if (!stateDir) {
   throw new Error("state directory argument is required");
 }
-process.env.AUROTRONE_STATE_DIR = path.resolve(stateDir);
-process.env.AUROTRONE_NO_RESPAWN = "1";
+process.env.MAX_STATE_DIR = path.resolve(stateDir);
+process.env.MAX_NO_RESPAWN = "1";
 resetGatewayWorkAdmission();
 resetGatewayRestartStateForInProcessRestart();
 
@@ -135,7 +135,7 @@ releaseFirstClose();
 await secondStarted;
 process.emit("SIGINT");
 const exitCode = await exited;
-closeAurotroneStateDatabaseForTest();
+closeMaxStateDatabaseForTest();
 
 process.send?.({
   type: "ingress-restart-proof",

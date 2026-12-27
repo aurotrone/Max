@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { GatewayMatrixTrace } from "./code-mode-matrix-gateway.ts";
 
 export type MatrixPerformanceEvaluation = {
@@ -17,7 +17,7 @@ export type MatrixPerformanceFixture = {
   allowedTools: readonly string[];
   deliveredFiles: readonly string[];
   workspaceFiles?: Record<string, string>;
-  configPatch?: AurotroneConfig;
+  configPatch?: MaxConfig;
   inspectSubagents?: boolean;
   evaluate: (params: MatrixPerformanceEvaluation) => Promise<Record<string, boolean>>;
 };

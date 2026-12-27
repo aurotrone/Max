@@ -37,8 +37,8 @@ import { buildCronCommandShellArgv } from "./command-shell.js";
 import { cronTestJob } from "./service.fixture-builders.test-support.js";
 import type { CronJob } from "./types.js";
 
-const SCHEDULED_BACKUP_COMMAND = ["aurotrone", "backup", "git", "create"];
-const SCHEDULED_BACKUP_DECLARATION_KEY = "aurotrone-backup-scheduled";
+const SCHEDULED_BACKUP_COMMAND = ["max", "backup", "git", "create"];
+const SCHEDULED_BACKUP_DECLARATION_KEY = "max-backup-scheduled";
 
 type CommandPayload = Extract<CronJob["payload"], { kind: "command" }>;
 function makeCommandJob(payload: Omit<CommandPayload, "kind">): CronJob {
@@ -235,11 +235,11 @@ linuxTest("requires a whole-tree owner before starting a declared backup", async
     await expect(access(marker)).rejects.toMatchObject({ code: "ENOENT" });
     expect(result).toMatchObject({
       status: "error",
-      error: expect.stringContaining("Install and start the full Aurotrone Gateway on Linux"),
+      error: expect.stringContaining("Install and start the full Max Gateway on Linux"),
       diagnostics: { summary: result.error },
     });
     expect(result.error).toContain(
-      "https://docs.aurotrone.ai/platforms/linux#cli-and-ssh-alternative",
+      "https://docs.max.ai/platforms/linux#cli-and-ssh-alternative",
     );
     expect(readLifecycleWriteCustody()).toEqual([]);
   });
@@ -306,8 +306,8 @@ it.each([
   ["owned", SCHEDULED_BACKUP_COMMAND, SCHEDULED_BACKUP_DECLARATION_KEY, true],
   [
     "offsite",
-    ["aurotrone", "backup", "create", "--to", "archive"],
-    "aurotrone-backup-offsite-scheduled",
+    ["max", "backup", "create", "--to", "archive"],
+    "max-backup-offsite-scheduled",
     true,
   ],
   ["display-only", SCHEDULED_BACKUP_COMMAND, undefined, false],
@@ -599,7 +599,7 @@ it.each(["missing", "transient"])("classifies %s command start failures", async 
   try {
     const result = await runCronCommandJob({
       job: makeCommandJob({
-        argv: [mode === "missing" ? "aurotrone-command-that-does-not-exist" : process.execPath],
+        argv: [mode === "missing" ? "max-command-that-does-not-exist" : process.execPath],
         timeoutSeconds: 5,
       }),
     });

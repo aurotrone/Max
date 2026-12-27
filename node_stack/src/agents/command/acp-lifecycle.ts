@@ -1,6 +1,6 @@
-import type { AcpRuntimeEvent } from "@aurotrone/acp-core/runtime/types";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import type { AcpRuntimeEvent } from "@max/acp-core/runtime/types";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { ACP_TURN_TIMEOUT_DETAIL_CODE } from "../../acp/control-plane/manager.turn-timeout.js";
 import { formatAcpErrorChain } from "../../acp/runtime/errors.js";
 import { resolveAcpToolTerminalOutcome } from "../../acp/tool-status.js";

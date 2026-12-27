@@ -3,7 +3,7 @@ import {
   prepareUtilityCompletionForAgent,
   runUtilityCompletion,
 } from "../../agents/utility-completion.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { logVerbose } from "../../globals.js";
 import { compactProgressText } from "../../shared/text-truncate.js";
 
@@ -38,7 +38,7 @@ function buildNarrationUserPrompt(input: ProgressNarrationInput): string {
   ].join("\n\n");
 }
 
-export async function prepareNarrationModel(params: { cfg: AurotroneConfig; agentId: string }) {
+export async function prepareNarrationModel(params: { cfg: MaxConfig; agentId: string }) {
   try {
     return await prepareUtilityCompletionForAgent({
       cfg: params.cfg,
@@ -52,7 +52,7 @@ export async function prepareNarrationModel(params: { cfg: AurotroneConfig; agen
 }
 
 export async function generateNarrationWithUtilityModel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prepared: NonNullable<Awaited<ReturnType<typeof prepareNarrationModel>>>;
   input: ProgressNarrationInput;
   abortSignal: AbortSignal;

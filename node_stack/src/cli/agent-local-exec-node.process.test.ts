@@ -1,4 +1,4 @@
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it } from "vitest";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
 import { startOpenAiResponsesModelServer } from "../../test/helpers/openai-responses-model-fixture.js";
@@ -20,11 +20,11 @@ it(
   "agent --local refuses exec node without a Gateway, then runs the plain retry",
   { timeout: 120_000 },
   async () => {
-    const root = tempDirs.make("aurotrone-local-exec-node-");
+    const root = tempDirs.make("max-local-exec-node-");
     const fixture = createCliProcessFixture(root, {
       TMPDIR: root,
       NO_COLOR: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
     });
     let turns = 0;
     const outputs: string[] = [];

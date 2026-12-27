@@ -1,5 +1,5 @@
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { withTimeout } from "@max/fs-safe/advanced";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { recordControlUiE2eFailureFacts } from "../test-helpers/control-ui-e2e-diagnostics.ts";
@@ -150,7 +150,7 @@ suite.define(() => {
       });
       await page.goto(suite.server.baseUrl + "chat");
       await page.locator(".agent-chat__composer-combobox textarea").waitFor();
-      const rail = page.locator("aurotrone-app-sidebar .sidebar-rail");
+      const rail = page.locator("max-app-sidebar .sidebar-rail");
       const pins = rail.locator(".sidebar-rail__pin");
       const pinOrder = () =>
         pins.evaluateAll((rows) => rows.map((row) => row.getAttribute("data-sidebar-entry")));
@@ -300,11 +300,11 @@ suite.define(() => {
           installPreferenceServer(
             page,
             { "ui.themeMode": "dark", "new-session.migration.v1": true, "ui.railShortcuts": [] },
-            "aurotrone-test:clean-rail:profile-prefs",
+            "max-test:clean-rail:profile-prefs",
           );
         await installProfilePreferences();
         await gateway.resolveDeferred("connect");
-        const sidebar = page.locator("aurotrone-app-sidebar");
+        const sidebar = page.locator("max-app-sidebar");
         const rail = sidebar.locator(".sidebar-rail__pins");
         const source = sidebar.locator(`[data-session-key="${rows[0]!.key}"]`).first();
         await source.waitFor();

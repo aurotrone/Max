@@ -66,7 +66,7 @@ afterEach(() => {
 });
 
 function fixture({ escapedOnly = false }: { escapedOnly?: boolean } = {}) {
-  const root = dirs.make("aurotrone-callsite-guard-");
+  const root = dirs.make("max-callsite-guard-");
   const { write, file } = fixtureFiles(root);
   write("package.json", "{}");
   write("pnpm-workspace.yaml", "packages: []\n");

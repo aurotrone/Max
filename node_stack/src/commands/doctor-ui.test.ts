@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as packageRoot from "../infra/aurotrone-root.js";
+import * as packageRoot from "../infra/max-root.js";
 import * as commands from "../process/exec.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
 import { fixtureGit } from "./doctor-git.test-support.js";
@@ -19,14 +19,14 @@ type UiProtocolFreshnessIssue = Awaited<ReturnType<typeof detectUiProtocolFreshn
 
 const issue = {
   kind: "missing-assets",
-  root: "/repo/aurotrone",
-  uiIndexPath: "/repo/aurotrone/dist/control-ui/index.html",
+  root: "/repo/max",
+  uiIndexPath: "/repo/max/dist/control-ui/index.html",
   canBuild: true,
 } satisfies UiProtocolFreshnessIssue;
 
-async function createAurotroneRoot(prefix = "aurotrone-doctor-ui-"): Promise<string> {
+async function createMaxRoot(prefix = "max-doctor-ui-"): Promise<string> {
   const root = await fs.realpath(tempRoots.make(prefix));
-  await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
+  await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "max" }));
   return root;
 }
 
@@ -42,15 +42,15 @@ it.each(["missing-assets", "stale-assets"] as const)("maps %s findings/effects",
   expect(uiProtocolFreshnessIssueToHealthFinding(current)).toMatchObject({
     checkId: "core/doctor/ui-protocol-freshness",
     severity: "warning",
-    path: "/repo/aurotrone/dist/control-ui/index.html",
-    fixHint: expect.stringContaining(`aurotrone doctor --fix${stale ? " --force" : ""}`),
+    path: "/repo/max/dist/control-ui/index.html",
+    fixHint: expect.stringContaining(`max doctor --fix${stale ? " --force" : ""}`),
     ...(stale ? { message: expect.stringContaining("abc123 schema change") } : {}),
   });
   expect(uiProtocolFreshnessIssueToRepairEffects(current)).toEqual([
     {
       kind: "process",
       action: stale ? "would-rebuild-control-ui" : "would-build-control-ui",
-      target: "/repo/aurotrone",
+      target: "/repo/max",
       dryRunSafe: false,
     },
   ]);
@@ -61,12 +61,12 @@ it("gives packaged installs an actionable recovery hint instead of a missing bui
   const finding = uiProtocolFreshnessIssueToHealthFinding(current);
   expect(uiProtocolFreshnessIssueToRepairEffects(current)).toEqual([]);
   expect(finding.message).not.toContain("pnpm ui:build");
-  expect(finding.fixHint).toContain("Reinstall Aurotrone");
+  expect(finding.fixHint).toContain("Reinstall Max");
 });
 
 it.each([true, false])("inspects real protocol history (available=%s)", async (available) => {
-  const root = await createAurotroneRoot("aurotrone-doctor-ui-owner's source-");
-  const unrelated = await createAurotroneRoot();
+  const root = await createMaxRoot("max-doctor-ui-owner's source-");
+  const unrelated = await createMaxRoot();
   await touch(path.join(root, "ui/package.json"), new Date("2026-01-02"));
   await touch(path.join(root, "dist/control-ui/index.html"), new Date("2026-01-02"));
   vi.spyOn(process, "cwd").mockReturnValue(unrelated);
@@ -85,7 +85,7 @@ it.each([true, false])("inspects real protocol history (available=%s)", async (a
   } else {
     vi.spyOn(commands, "runCommandWithTimeout").mockResolvedValue(createCommandResult({ code: 1 }));
   }
-  vi.spyOn(packageRoot, "resolveAurotronePackageRoot").mockResolvedValue(root);
+  vi.spyOn(packageRoot, "resolveMaxPackageRoot").mockResolvedValue(root);
   const findings = await detectUiProtocolFreshnessIssues();
   if (!available) {
     expect(findings).toEqual([]);

@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Aurotrone</string>
+	<string>Max</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -17,13 +17,13 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>$(AUROTRONE_MARKETING_VERSION)</string>
+	<string>$(MAX_MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
-	<string>$(AUROTRONE_BUILD_VERSION)</string>
+	<string>$(MAX_BUILD_VERSION)</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Aurotrone connects this Apple Watch directly to your Gateway on trusted local networks.</string>
+	<string>Max connects this Apple Watch directly to your Gateway on trusted local networks.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Aurotrone uses the microphone for voice conversations you start on Apple Watch.</string>
+	<string>Max uses the microphone for voice conversations you start on Apple Watch.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>RedHatDisplay[wght].ttf</string>
@@ -40,7 +40,7 @@
 	<key>WKApplication</key>
 	<true/>
 	<key>WKCompanionAppBundleIdentifier</key>
-	<string>$(AUROTRONE_COMPANION_APP_BUNDLE_ID)</string>
+	<string>$(MAX_COMPANION_APP_BUNDLE_ID)</string>
 	<key>WKPrefersNetworkUponForeground</key>
 	<true/>
 </dict>

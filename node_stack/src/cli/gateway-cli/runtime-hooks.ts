@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 export type GatewayRunRuntimeHooks = {
   startDebugProxyCapture?: () => Promise<void>;
   onProcessResourcesSettled?: (outcome: "drained" | "retained") => void;
   releaseManagedProxy?: () => Promise<void> | void;
-  refreshManagedProxy?: (config: AurotroneConfig["proxy"]) => Promise<void> | void;
+  refreshManagedProxy?: (config: MaxConfig["proxy"]) => Promise<void> | void;
 };
 
 let activeGatewayRunRuntimeHooks: GatewayRunRuntimeHooks = {};

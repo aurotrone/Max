@@ -118,14 +118,14 @@ it("runs inherited subagent context in the mock release runtime pair", () => {
   expect(scenarioIds).toContain("subagent-forked-context");
 });
 
-it("keeps the pinned gateway restart scenario owned by the Aurotrone runtime", () => {
+it("keeps the pinned gateway restart scenario owned by the Max runtime", () => {
   const scenarioId = "gateway-restart-multi-live";
   const scenario = readQaScenarioById(scenarioId);
   const scenarios = readQaScenarioPack().scenarios;
   const lane = { providerMode: "live-frontier" as const, primaryModel: "openai/gpt-5.4" };
 
   expect(scenario.runtimePairLane).toBeUndefined();
-  expect(scenario.execution).toMatchObject({ kind: "flow", runtime: "aurotrone" });
+  expect(scenario.execution).toMatchObject({ kind: "flow", runtime: "max" });
   expect(readQaScenarioExecutionConfig(scenarioId)).toMatchObject({
     requiredProviderMode: "live-frontier",
     requiredProvider: "openai",

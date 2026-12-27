@@ -24,7 +24,7 @@ const makeRuntime = () => ({ log: vi.fn(), error: vi.fn(), exit: vi.fn() });
 const guiDetail = "Bootstrap failed: 125: Domain does not support specified action";
 const guiHint =
   "LaunchAgent requires a logged-in macOS GUI session; SSH/headless/sudo shells cannot bootstrap gui/$UID.";
-const systemOwner = "System LaunchDaemon system/ai.aurotrone.gateway owns this gateway label.";
+const systemOwner = "System LaunchDaemon system/ai.max.gateway owns this gateway label.";
 const guiRuntime = { status: "unknown", detail: guiDetail, missingGuiSession: true };
 const portUsage = (overrides: Partial<PortUsage> = {}): PortUsage => ({
   port: 18789,
@@ -330,7 +330,7 @@ describe("maybeRepairGatewayDaemon", () => {
   });
 
   it.each([
-    { environment: "container without an Aurotrone service", detected: true },
+    { environment: "container without an Max service", detected: true },
     { environment: "Kubernetes pod without container markers", kubernetes: true },
   ])(
     "keeps port diagnostics but never probes host services in a $environment",
@@ -347,7 +347,7 @@ describe("maybeRepairGatewayDaemon", () => {
         {
           KUBERNETES_SERVICE_HOST: scenario.kubernetes ? "10.96.0.1" : undefined,
           KUBERNETES_SERVICE_PORT: scenario.kubernetes ? "443" : undefined,
-          AUROTRONE_SUPERVISOR_MODE: undefined,
+          MAX_SUPERVISOR_MODE: undefined,
         },
         runNonInteractiveRepair,
       );
@@ -364,8 +364,8 @@ describe("maybeRepairGatewayDaemon", () => {
     isContainerEnvironment.mockReturnValue(true);
     findInstalledSystemdGatewayScope.mockResolvedValue({
       scope: "user",
-      unitName: "aurotrone-gateway.service",
-      unitPath: "/home/alice/.config/systemd/user/aurotrone-gateway.service",
+      unitName: "max-gateway.service",
+      unitPath: "/home/alice/.config/systemd/user/max-gateway.service",
     });
     service.readRuntime.mockResolvedValue({ status: "stopped" });
     const prompter = createPrompter(() => true);
@@ -390,8 +390,8 @@ describe("maybeRepairGatewayDaemon", () => {
     service.readCommand.mockResolvedValueOnce({
       programArguments: ["/bin/node", "cli", "gateway"],
       environment: {
-        AUROTRONE_STATE_DIR: "/tmp/aurotrone-service",
-        AUROTRONE_CONFIG_PATH: "/tmp/aurotrone-service/aurotrone.json",
+        MAX_STATE_DIR: "/tmp/max-service",
+        MAX_CONFIG_PATH: "/tmp/max-service/max.json",
       },
     });
     readGatewayRestartHandoffSync.mockReturnValueOnce(
@@ -409,10 +409,10 @@ describe("maybeRepairGatewayDaemon", () => {
 
     expect(readGatewayRestartHandoffSync).toHaveBeenCalledTimes(2);
     const [handoffEnv] = readGatewayRestartHandoffSync.mock.calls[0] as unknown as [
-      { AUROTRONE_STATE_DIR?: string; AUROTRONE_CONFIG_PATH?: string },
+      { MAX_STATE_DIR?: string; MAX_CONFIG_PATH?: string },
     ];
-    expect(handoffEnv?.AUROTRONE_STATE_DIR).toBe("/tmp/aurotrone-service");
-    expect(handoffEnv?.AUROTRONE_CONFIG_PATH).toBe("/tmp/aurotrone-service/aurotrone.json");
+    expect(handoffEnv?.MAX_STATE_DIR).toBe("/tmp/max-service");
+    expect(handoffEnv?.MAX_CONFIG_PATH).toBe("/tmp/max-service/max.json");
     expectNote(
       "Recent restart handoff: full-process via systemd; source=plugin-change; reason=plugin source changed; pid=12345; age=30s; expiresIn=30s",
     );
@@ -491,8 +491,8 @@ describe("maybeRepairGatewayDaemon", () => {
         category: "fix-now",
         message: "Gateway health check failed: health failed",
         fixHint:
-          "Run aurotrone gateway status --deep using the same profile and account, inspect the reported startup errors, then rerun Doctor.",
-        docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks#gateway-and-service-repairs",
+          "Run max gateway status --deep using the same profile and account, inspect the reported startup errors, then rerun Doctor.",
+        docsUrl: "https://docs.max.ai/cli/doctor/checks#gateway-and-service-repairs",
       },
     ]);
     const { showDoctorHealthSummary } = await import("../flows/doctor-health-contribution.js");
@@ -501,8 +501,8 @@ describe("maybeRepairGatewayDaemon", () => {
     expect(output).toEqual([
       "Fix now:",
       "- Gateway health check failed: health failed",
-      "  Next step: Run aurotrone gateway status --deep using the same profile and account, inspect the reported startup errors, then rerun Doctor.",
-      "  Docs: https://docs.aurotrone.ai/cli/doctor/checks#gateway-and-service-repairs",
+      "  Next step: Run max gateway status --deep using the same profile and account, inspect the reported startup errors, then rerun Doctor.",
+      "  Docs: https://docs.max.ai/cli/doctor/checks#gateway-and-service-repairs",
     ]);
     expect(ctx.updateWarnings).toEqual([
       "core/doctor/gateway-health: Gateway health check failed: health failed",
@@ -530,7 +530,7 @@ describe("maybeRepairGatewayDaemon", () => {
         {
           pid: 5151,
           command: "node",
-          commandLine: "/tmp/newer-aurotrone/bin/aurotrone logs --follow",
+          commandLine: "/tmp/newer-max/bin/max logs --follow",
           address: "TCP 127.0.0.1:50123->127.0.0.1:18789 (ESTABLISHED)",
           direction: "client",
         },
@@ -546,7 +546,7 @@ describe("maybeRepairGatewayDaemon", () => {
   });
 
   it("suppresses busy-port note for expected Gateway listeners", async () => {
-    const listeners = [{ pid: 5001, commandLine: "aurotrone-gateway", address: "0.0.0.0:18789" }];
+    const listeners = [{ pid: 5001, commandLine: "max-gateway", address: "0.0.0.0:18789" }];
     inspectPortUsage.mockResolvedValue(portUsage({ status: "busy", listeners }));
     isExpectedGatewayListeners.mockReturnValue(true);
 
@@ -582,7 +582,7 @@ describe("maybeRepairGatewayDaemon", () => {
       const expected = { revision: "pin-version", stored: pinned, pin };
       readPin.mockReturnValue(expected);
       const managedDefinition = {
-        programArguments: [recordedPath, "/opt/aurotrone/dist/index.js", "gateway"],
+        programArguments: [recordedPath, "/opt/max/dist/index.js", "gateway"],
         environment: { NODE_OPTIONS: "", UNRELATED: "not-persisted" },
       };
       const existingCommand = {
@@ -647,7 +647,7 @@ describe("maybeRepairGatewayDaemon", () => {
     expect(service.install).not.toHaveBeenCalled();
     expect(service.restart).not.toHaveBeenCalled();
     expectNote(
-      `Run ${formatCliCommand("aurotrone gateway install")} when you want to install the gateway service.`,
+      `Run ${formatCliCommand("max gateway install")} when you want to install the gateway service.`,
     );
   });
 
@@ -655,7 +655,7 @@ describe("maybeRepairGatewayDaemon", () => {
     "does not restart a running service non-interactively (update=%s)",
     async (updating) => {
       await withEnvAsync(
-        { AUROTRONE_UPDATE_IN_PROGRESS: updating ? "1" : undefined },
+        { MAX_UPDATE_IN_PROGRESS: updating ? "1" : undefined },
         runNonInteractiveRepair,
       );
       if (!updating) {
@@ -697,22 +697,22 @@ describe("maybeRepairGatewayDaemon", () => {
     service.isLoaded.mockResolvedValue(loaded);
     service.readRuntime.mockResolvedValue({ status: runtime });
 
-    await withEnvAsync({ AUROTRONE_SERVICE_REPAIR_POLICY: "external" }, runAutoRepair);
+    await withEnvAsync({ MAX_SERVICE_REPAIR_POLICY: "external" }, runAutoRepair);
 
     expect(service.install).not.toHaveBeenCalled();
     expect(service.restart).not.toHaveBeenCalled();
     expect(note).toHaveBeenCalledWith(formatServiceRepairDeferredNote("external"), "Gateway");
   });
 
-  it("skips gateway service install when a system Aurotrone gateway service exists", async () => {
+  it("skips gateway service install when a system Max gateway service exists", async () => {
     service.isLoaded.mockResolvedValue(false);
     findSystemGatewayServices.mockResolvedValue([
       {
         platform: "linux",
-        label: "aurotrone-gateway.service",
-        detail: "unit: /etc/systemd/system/aurotrone-gateway.service",
+        label: "max-gateway.service",
+        detail: "unit: /etc/systemd/system/max-gateway.service",
         scope: "system",
-        marker: "aurotrone",
+        marker: "max",
         legacy: false,
       },
     ]);
@@ -724,10 +724,10 @@ describe("maybeRepairGatewayDaemon", () => {
     expect(service.restart).not.toHaveBeenCalled();
     expectNote(
       [
-        "System-level Aurotrone gateway service detected while the user gateway service is not installed.",
-        "- aurotrone-gateway.service (unit: /etc/systemd/system/aurotrone-gateway.service)",
-        "Aurotrone will not install a second user-level gateway service automatically.",
-        "Run `aurotrone gateway status --deep` or `aurotrone doctor --deep` to inspect duplicate services.",
+        "System-level Max gateway service detected while the user gateway service is not installed.",
+        "- max-gateway.service (unit: /etc/systemd/system/max-gateway.service)",
+        "Max will not install a second user-level gateway service automatically.",
+        "Run `max gateway status --deep` or `max doctor --deep` to inspect duplicate services.",
         `Set ${SERVICE_REPAIR_POLICY_ENV}=external if a system supervisor owns the gateway lifecycle.`,
       ].join("\n"),
     );
@@ -736,7 +736,7 @@ describe("maybeRepairGatewayDaemon", () => {
   it("skips LaunchAgent bootstrap repair when service repair policy is external", async () => {
     parkedLaunchAgent();
 
-    await withEnvAsync({ AUROTRONE_SERVICE_REPAIR_POLICY: "external" }, runAutoRepair);
+    await withEnvAsync({ MAX_SERVICE_REPAIR_POLICY: "external" }, runAutoRepair);
 
     expect(launchd.repairLaunchAgentBootstrap).not.toHaveBeenCalled();
     expect(service.install).not.toHaveBeenCalled();
@@ -778,7 +778,7 @@ describe("maybeRepairGatewayDaemon", () => {
         service.readRuntime.mockResolvedValue({
           status: "unknown",
           detail: systemOwner,
-          systemLaunchDaemon: { status: "loaded", serviceTarget: "system/ai.aurotrone.gateway" },
+          systemLaunchDaemon: { status: "loaded", serviceTarget: "system/ai.max.gateway" },
         });
         formatRuntimeStatus.mockReturnValue(`unknown (${systemOwner})`);
       }
@@ -863,7 +863,7 @@ describe("maybeRepairGatewayDaemon", () => {
       "reports a masked unit without trying installation or restart (healthy=%s)",
       async (healthy) => {
         const message =
-          "Service is masked. Run systemctl --user unmask aurotrone-gateway.service, then retry.";
+          "Service is masked. Run systemctl --user unmask max-gateway.service, then retry.";
         service.isLoaded.mockResolvedValue(false);
         service.readRuntime.mockResolvedValue({
           status: healthy ? "running" : "stopped",

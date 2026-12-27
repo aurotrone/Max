@@ -1,7 +1,7 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
 import { resolveAgentIdentity } from "../../agents/identity.js";
 import { deriveContextPromptTokens, type NormalizedUsage } from "../../agents/usage.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { pruneMapToMaxSize } from "../../infra/map-size.js";
 import type { PluginHookReplyUsageState } from "../../plugins/hook-types.js";
 
@@ -24,7 +24,7 @@ export function buildReplyUsageState(
     PluginHookReplyUsageState,
     "resolvedRef" | "requested" | "turnUsd" | "identity" | "usage" | "lastUsage"
   > & {
-    config: AurotroneConfig;
+    config: MaxConfig;
     turnUsd?: number;
     agentId: string;
     sessionId: string;

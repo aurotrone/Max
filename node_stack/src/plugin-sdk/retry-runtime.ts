@@ -43,7 +43,7 @@ export {
   CHANNEL_API_RETRY_DEFAULTS as TELEGRAM_RETRY_DEFAULTS,
   type RetryRunner,
 } from "../infra/retry-policy.js";
-/** @deprecated Retained for plugins built against Aurotrone 2026.10.4 and earlier; tracked by `plugin-sdk-private-runtime-shipped-exports`. */
+/** @deprecated Retained for plugins built against Max 2026.10.4 and earlier; tracked by `plugin-sdk-private-runtime-shipped-exports`. */
 export { createRateLimitRetryRunner } from "../infra/retry-policy.js";
 export { parseRetryAfterHeaderSeconds } from "../infra/retry-after.js";
 export { isStateDatabaseAdmissionClosedError } from "../infra/sqlite-error-diagnostics.js";

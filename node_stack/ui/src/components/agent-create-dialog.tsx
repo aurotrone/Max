@@ -213,7 +213,7 @@ export function AgentCreateDialog(props: {
             </Errored>
           </Show>
         </div>
-        <aurotrone-modal-actions class="oc-dialog__footer agent-create-dialog__actions">
+        <max-modal-actions class="oc-dialog__footer agent-create-dialog__actions">
           <button
             type="button"
             class="btn"
@@ -241,7 +241,7 @@ export function AgentCreateDialog(props: {
                 ? t("common.save")
                 : t("common.create")}
           </button>
-        </aurotrone-modal-actions>
+        </max-modal-actions>
       </form>
     </ModalDialog>
   );

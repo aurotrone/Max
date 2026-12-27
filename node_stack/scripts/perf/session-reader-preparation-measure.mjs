@@ -55,7 +55,7 @@ assert(
 );
 const root = path.resolve(values.root);
 fs.mkdirSync(root);
-process.env.AUROTRONE_STATE_DIR = root;
+process.env.MAX_STATE_DIR = root;
 assert(values.checkout);
 const checkout = path.resolve(values.checkout);
 const load = (relative) => import(pathToFileURL(path.join(checkout, relative)).href);
@@ -103,9 +103,9 @@ if (["native-open", "sharing", "hydration", "detached-transcript"].includes(valu
 const source = [
   "src/infra/gateway-state-owner.ts",
   "src/infra/gateway-state-owner-lifecycle.ts",
-  "src/state/aurotrone-state-db-borrow.ts",
-  "src/state/aurotrone-state-db-cache.ts",
-  "src/state/aurotrone-state-read-operation.ts",
+  "src/state/max-state-db-borrow.ts",
+  "src/state/max-state-db-cache.ts",
+  "src/state/max-state-read-operation.ts",
   "src/config/sessions/session-cold-storage.ts",
   "src/config/sessions/session-cold-storage-worker.ts",
   "src/config/sessions/session-cold-storage-read.worker.ts",
@@ -123,9 +123,9 @@ const source = [
   "src/config/sessions/session-entry-read-runtime.ts",
   "src/config/sessions/session-entry-read-source.ts",
   "src/config/sessions/session-transcript-worker-runtime.ts",
-  "src/state/aurotrone-agent-db-validation-cache.ts",
-  "src/state/aurotrone-agent-write-admission.ts",
-  "src/state/aurotrone-agent-write-admission-state.ts",
+  "src/state/max-agent-db-validation-cache.ts",
+  "src/state/max-agent-write-admission.ts",
+  "src/state/max-agent-write-admission-state.ts",
   "src/config/sessions/session-entry-read-ordered.ts",
   "src/config/sessions/session-accessor.sqlite-entry-admission.ts",
   "src/config/sessions/session-transcript-read-source.ts",
@@ -134,21 +134,21 @@ const source = [
   "src/config/sessions/session-transcript-worker-resources.ts",
   "src/config/sessions/session-accessor.sqlite-read-scope.ts",
   "src/config/sessions/session-reaction-store.ts",
-  "src/state/aurotrone-agent-execution.worker.ts",
-  "src/state/aurotrone-agent-execution-domain.ts",
+  "src/state/max-agent-execution.worker.ts",
+  "src/state/max-agent-execution-domain.ts",
   "src/infra/sqlite-writer-admission-client.ts",
-  "src/state/aurotrone-agent-execution.ts",
-  "src/state/aurotrone-agent-execution-work.ts",
-  "src/state/aurotrone-agent-db-lifecycle.ts",
+  "src/state/max-agent-execution.ts",
+  "src/state/max-agent-execution-work.ts",
+  "src/state/max-agent-db-lifecycle.ts",
   "src/config/sessions/session-worker-execution-source.ts",
-  "src/state/aurotrone-agent-execution-owner.ts",
-  "src/state/aurotrone-agent-execution-native.ts",
-  "src/state/aurotrone-agent-execution-preparation.ts",
-  "src/state/aurotrone-agent-execution-scope.ts",
-  "src/state/aurotrone-agent-execution-contract.ts",
-  "src/state/aurotrone-state-db-async-lifecycle.ts",
-  "src/state/aurotrone-state-worker-context.capture.ts",
-  "src/state/aurotrone-state-worker-context.ts",
+  "src/state/max-agent-execution-owner.ts",
+  "src/state/max-agent-execution-native.ts",
+  "src/state/max-agent-execution-preparation.ts",
+  "src/state/max-agent-execution-scope.ts",
+  "src/state/max-agent-execution-contract.ts",
+  "src/state/max-state-db-async-lifecycle.ts",
+  "src/state/max-state-worker-context.capture.ts",
+  "src/state/max-state-worker-context.ts",
   "src/agents/auth-profiles/usage-write.ts",
   "src/agents/auth-profiles/store-update.ts",
   "src/agents/auth-profiles/inline-usage.ts",
@@ -170,7 +170,7 @@ const source = [
   "src/gateway/session-sharing-preparation.ts",
   "src/gateway/session-sharing-facts-read.ts",
   "src/gateway/session-sharing-target.types.ts",
-  "src/state/aurotrone-agent-db-registry-listing.ts",
+  "src/state/max-agent-db-registry-listing.ts",
   "src/config/sessions/session-accessor.entry-mutation.ts",
   "src/auto-reply/reply/reply-tool-authority.ts",
   "src/auto-reply/reply/reply-tool-authority-cohort.ts",
@@ -198,7 +198,7 @@ const source = [
   "src/infra/sqlite-worker-contract.ts",
   "src/infra/sqlite-worker-input-admission.ts",
   "src/infra/sqlite-worker-identity.ts",
-  "src/state/aurotrone-state-read-worker.ts",
+  "src/state/max-state-read-worker.ts",
   "src/infra/sqlite-database-admission.ts",
   "src/infra/sqlite-database-admission-record.ts",
   "src/infra/sqlite-database-admission-context.ts",
@@ -209,7 +209,7 @@ const source = [
   "src/infra/sqlite-database-admission-read.ts",
   "src/infra/sqlite-database-admission-delta.ts",
   "src/infra/sqlite-store.worker.ts",
-  "src/state/aurotrone-state-lease-heartbeat.worker.ts",
+  "src/state/max-state-lease-heartbeat.worker.ts",
   "src/config/sessions/session-accessor.sqlite-worker-coordination.ts",
   "src/config/sessions/session-accessor.sqlite-archive.worker.ts",
   "src/infra/worker-task-server.ts",
@@ -228,20 +228,20 @@ applyLoggingConfig({
   consoleLevel: "silent",
 });
 const {
-  openAurotroneAgentDatabase,
-  closeAurotroneAgentDatabasesAsync,
-  runAurotroneAgentWriteTransaction,
-} = await load("src/state/aurotrone-agent-db.ts");
-const { closeAurotroneStateDatabaseAsync } = await load("src/state/aurotrone-state-db.ts");
+  openMaxAgentDatabase,
+  closeMaxAgentDatabasesAsync,
+  runMaxAgentWriteTransaction,
+} = await load("src/state/max-agent-db.ts");
+const { closeMaxStateDatabaseAsync } = await load("src/state/max-state-db.ts");
 const { writeSessionEntry } = await load(
   "src/config/sessions/session-accessor.sqlite-entry-store.ts",
 );
 const { withSessionEntriesFromStoreInWorker, withSessionStoreReaderInWorker } = await load(
   "src/config/sessions/session-entry-read-runtime.ts",
 );
-const options = { agentId: "synthetic", env: { AUROTRONE_STATE_DIR: root } };
-const seeded = openAurotroneAgentDatabase(options);
-runAurotroneAgentWriteTransaction((database) => {
+const options = { agentId: "synthetic", env: { MAX_STATE_DIR: root } };
+const seeded = openMaxAgentDatabase(options);
+runMaxAgentWriteTransaction((database) => {
   for (let i = 0; i < 5000; i++) {
     writeSessionEntry(database, `agent:synthetic:session-${i}`, {
       sessionId: `synthetic-${i}`,
@@ -262,7 +262,7 @@ if (["reaction", "hydration", "detached-transcript"].includes(values.operation))
     sessionKey: "agent:synthetic:session-42",
     sessionId: "synthetic-42",
   });
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) =>
       replaceSqliteTranscriptEventsInTransaction(
         database,
@@ -281,7 +281,7 @@ if (["reaction", "hydration", "detached-transcript"].includes(values.operation))
     options,
   );
 }
-await closeAurotroneAgentDatabasesAsync();
+await closeMaxAgentDatabasesAsync();
 const databasePath =
   values.operation === "admission" ? path.join(root, "unadmitted.sqlite") : seeded.path;
 if (values.operation === "admission") {
@@ -332,8 +332,8 @@ let releaseGatewayOwner = () => {};
 if (["native-open", "sharing", "hydration", "detached-transcript"].includes(values.operation)) {
   const { acquireGatewayStateOwner } = await load("src/infra/gateway-state-owner.ts");
   const { defaultPayload } = await load("src/infra/gateway-state-owner-record.ts");
-  const { resolveAurotroneStateSqlitePath } = await load("src/state/aurotrone-state-db.paths.ts");
-  const statePath = resolveAurotroneStateSqlitePath(options.env);
+  const { resolveMaxStateSqlitePath } = await load("src/state/max-state-db.paths.ts");
+  const statePath = resolveMaxStateSqlitePath(options.env);
   const gatewayOwner = acquireGatewayStateOwner({
     databasePath: statePath,
     payload: { ...defaultPayload(statePath), role: "gateway" },
@@ -344,18 +344,18 @@ if (["native-open", "sharing", "hydration", "detached-transcript"].includes(valu
     gatewayOwner.release();
   };
   if (values.operation === "native-open") {
-    const { captureAurotroneAgentDatabaseExecutionAsync } = await load(
-      "src/state/aurotrone-agent-execution.ts",
+    const { captureMaxAgentDatabaseExecutionAsync } = await load(
+      "src/state/max-agent-execution.ts",
     );
-    const { closeAurotroneAgentDatabaseByPathAsync } = await load(
-      "src/state/aurotrone-agent-db-lifecycle.ts",
+    const { closeMaxAgentDatabaseByPathAsync } = await load(
+      "src/state/max-agent-db-lifecycle.ts",
     );
     const { createSessionWorkerExecutionSource } = await load(
       "src/config/sessions/session-worker-execution-source.ts",
     );
     let previousIncarnation;
     cycle = async () => {
-      const execution = await captureAurotroneAgentDatabaseExecutionAsync({
+      const execution = await captureMaxAgentDatabaseExecutionAsync({
         ...options,
         path: readPath,
       });
@@ -374,7 +374,7 @@ if (["native-open", "sharing", "hydration", "detached-transcript"].includes(valu
         try {
           await execution.release();
         } finally {
-          await closeAurotroneAgentDatabaseByPathAsync(readPath, options.agentId);
+          await closeMaxAgentDatabaseByPathAsync(readPath, options.agentId);
         }
       }
     };
@@ -417,10 +417,10 @@ if (values.operation === "source") {
 let releaseTranscript = async () => {};
 let closeReply = () => {};
 if (values.operation === "admission") {
-  const { runAurotroneAgentWorkerWrite } = await load("src/state/aurotrone-agent-write-admission.ts");
+  const { runMaxAgentWorkerWrite } = await load("src/state/max-agent-write-admission.ts");
   cycle = async () => {
     let admitted = false;
-    await runAurotroneAgentWorkerWrite({ ...options, path: readPath }, async () => {
+    await runMaxAgentWorkerWrite({ ...options, path: readPath }, async () => {
       admitted = true;
     });
     assert(admitted);
@@ -672,7 +672,7 @@ if (values.operation === "trajectory") {
   assert(sink);
   cycle = async () => {
     const event = {
-      traceSchema: "aurotrone-trajectory",
+      traceSchema: "max-trajectory",
       schemaVersion: 1,
       traceId: "synthetic-trajectory",
       source: "runtime",
@@ -985,9 +985,9 @@ try {
   closeReply();
   await releaseTranscript();
   try {
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     cold?.release();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   } finally {
     releaseGatewayOwner();
   }

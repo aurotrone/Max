@@ -1,10 +1,10 @@
-import { readConfiguredProviderCatalogEntries } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
-import { createProviderConnectionPresetAppliers } from "aurotrone/plugin-sdk/provider-onboard";
-import { buildProviderToolCompatFamilyHooks } from "aurotrone/plugin-sdk/provider-tools";
+import { readConfiguredProviderCatalogEntries } from "max/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import { buildProviderReplayFamilyHooks } from "max/plugin-sdk/provider-model-shared";
+import { createProviderConnectionPresetAppliers } from "max/plugin-sdk/provider-onboard";
+import { buildProviderToolCompatFamilyHooks } from "max/plugin-sdk/provider-tools";
 import { ABLITERATION_DEFAULT_MODEL_REF, buildAbliterationProvider } from "./models.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const PROVIDER_ID = "abliteration";
 const abliterationProvider = buildAbliterationProvider();

@@ -1,6 +1,6 @@
 import { expect, it, onTestFinished, vi } from "vitest";
 import { captureRuntimeConfig } from "../../config/runtime-source-projection.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ProviderModelRouteResolution } from "../../plugin-sdk/provider-model-types.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture as metadataSnapshot } from "../../plugins/plugin-metadata.test-support.js";
@@ -17,7 +17,7 @@ import { projectProviderModelRouteConfig } from "../provider-model-route.js";
 import { prepareAgentRuntimeAuth } from "./prepare-auth.js";
 
 function billingFixture(primary: string, apiProfile: string, oauthProfile: string) {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: { defaults: { model: primary, heartbeat: { model: "openai/gpt-5.4-mini" } } },
     auth: {
       profiles: {
@@ -57,7 +57,7 @@ function underAmbient(
 
 it.each([
   ["metered@openai:platform", "codex", true, false],
-  ["gpt-5.5@openai:platform", "aurotrone", false, false],
+  ["gpt-5.5@openai:platform", "max", false, false],
   ["metered@openai:platform", "codex", false, true],
 ] as const)(
   "preserves the API route inherited from %s (runtime: %s, metadata: %s, observed: %s)",
@@ -165,7 +165,7 @@ it.each(["user-link", "binding", "empty"] as const)(
   (selection) => {
     const empty = selection === "empty";
     const profileId = empty ? "fixture:exact" : "fixture:selected";
-    const config: AurotroneConfig =
+    const config: MaxConfig =
       selection === "binding" ? configFor("fixture-alias", "", { apiKey: "fixture:selected" }) : {};
     const prepared = underAmbient(metadata("ambient-auth"), {
       provider: "fixture-alias",
@@ -202,7 +202,7 @@ it.each(["ready", "cooldown", "expired", "plan-only"] as const)(
       baseUrl: "https://generativelanguage.googleapis.com/v1beta",
       authRequirement: "api-key",
       requestTransportOverrides: "none",
-      runtimePolicy: { compatibleIds: ["aurotrone"] },
+      runtimePolicy: { compatibleIds: ["max"] },
     } as const;
     const planRoute = { ...apiRoute, authRequirement: "subscription" } as const;
     const resolution: ProviderModelRouteResolution = {
@@ -263,7 +263,7 @@ it.each(["ready", "cooldown", "expired", "plan-only"] as const)(
           modelId: params.modelId,
           authMode: state === "expired" ? "oauth" : "api-key",
           authProfileId: state === "expired" ? "google:plan" : "google:key",
-          runtimeOwnerId: "aurotrone",
+          runtimeOwnerId: "max",
           modelApi: apiRoute.api,
           modelBaseUrl: apiRoute.baseUrl,
           requestTransportOverrides: "none",

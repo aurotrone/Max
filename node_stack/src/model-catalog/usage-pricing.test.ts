@@ -9,7 +9,7 @@ import {
   MODELS_JSON_STATE,
   publishModelsJsonCostSource,
 } from "../agents/models-config-state.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { captureEnv } from "../test-utils/env.js";
@@ -23,11 +23,11 @@ import {
 type ModelCostConfig = NonNullable<Awaited<ReturnType<typeof resolveModelCostConfig>>>;
 const inputRates = (input: number) => ({ input, output: 0, cacheRead: 0, cacheWrite: 0 });
 type SourceModel = { id: string; cost?: Partial<ModelDefinitionConfig["cost"]> };
-function sourceConfig(provider: string, models: SourceModel[]): AurotroneConfig {
-  return { models: { providers: { [provider]: { models } } } } as unknown as AurotroneConfig;
+function sourceConfig(provider: string, models: SourceModel[]): MaxConfig {
+  return { models: { providers: { [provider]: { models } } } } as unknown as MaxConfig;
 }
 const pricedModel = (input: number) => ({ id: "demo-model", cost: inputRates(input) });
-const resolveCost = (provider: string, model: string, config?: AurotroneConfig, agentDir?: string) =>
+const resolveCost = (provider: string, model: string, config?: MaxConfig, agentDir?: string) =>
   resolveModelCostConfig({ provider, model, config, agentDir });
 
 async function writePricing(agentDir: string, provider: string, models: SourceModel[]) {
@@ -45,11 +45,11 @@ describe("usage-pricing", () => {
   let stateDir: string;
 
   beforeEach(async () => {
-    envSnapshot = captureEnv(["AUROTRONE_AGENT_DIR", "AUROTRONE_STATE_DIR"]);
-    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-usage-format-"));
+    envSnapshot = captureEnv(["MAX_AGENT_DIR", "MAX_STATE_DIR"]);
+    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-usage-format-"));
     agentDir = path.join(stateDir, "agents", "main", "agent");
-    process.env.AUROTRONE_STATE_DIR = stateDir;
-    delete process.env.AUROTRONE_AGENT_DIR;
+    process.env.MAX_STATE_DIR = stateDir;
+    delete process.env.MAX_AGENT_DIR;
     await fs.mkdir(agentDir, { recursive: true });
     MODELS_JSON_STATE.costCache.clear();
   });
@@ -66,7 +66,7 @@ describe("usage-pricing", () => {
     await writePricing(opsAgentDir, "demo-roster", [pricedModel(42)]);
     const config = {
       agents: { entries: { ops: { agentDir: opsAgentDir } } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     expect((await resolveCost("demo-roster", "demo-model", config))?.input).toBe(42);
   });

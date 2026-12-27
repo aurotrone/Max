@@ -10,7 +10,7 @@ import { releaseErrorSignatures } from "../release-scenarios/error-signatures.mj
 
 const [step, ...args] = process.argv.slice(2);
 const started = performance.now();
-const result = spawnSync(process.env.AUROTRONE_E2E_CLI_BIN, args, {
+const result = spawnSync(process.env.MAX_E2E_CLI_BIN, args, {
   encoding: "utf8",
   timeout: 300_000,
   maxBuffer: 4 * 1024 * 1024,
@@ -24,7 +24,7 @@ let failedExpectation;
 const errorSignatures = releaseErrorSignatures(result.stderr);
 if (result.status === 0) {
   if (step === "onboard") {
-    const saved = readCanonicalAuthProfileStoreText(process.env.AUROTRONE_STATE_DIR);
+    const saved = readCanonicalAuthProfileStoreText(process.env.MAX_STATE_DIR);
     try {
       assertOpenAiEnvAuthProfileStore(saved, { rawKeyNeedle: process.env.OPENAI_API_KEY });
       observations.savedOpenAiEnvRef = true;
@@ -65,7 +65,7 @@ if (result.status === 0) {
   }
 }
 fs.appendFileSync(
-  process.env.AUROTRONE_QA_ONBOARD_FINGERPRINT,
+  process.env.MAX_QA_ONBOARD_FINGERPRINT,
   JSON.stringify({
     step,
     durationMs,

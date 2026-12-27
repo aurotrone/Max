@@ -4,14 +4,14 @@ import {
   type ExistingAgentDatabaseTarget,
 } from "../infra/session-sqlite-migration-readers.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  isAurotroneAgentDatabaseOpen,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  isMaxAgentDatabaseOpen,
+} from "../state/max-agent-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 
 const note = vi.hoisted(() => vi.fn());
 vi.mock("../../packages/terminal-core/src/note.js", async (importOriginal) => ({
@@ -26,7 +26,7 @@ const NOW = Date.UTC(2026, 11, 2);
 const DAY_MS = 24 * 60 * 60 * 1_000;
 
 describe("doctor stale invalid-entry session windows", () => {
-  let state: AurotroneTestState | undefined;
+  let state: MaxTestState | undefined;
 
   afterEach(async () => {
     note.mockClear();
@@ -35,7 +35,7 @@ describe("doctor stale invalid-entry session windows", () => {
   });
 
   it("ends only stale running windows of cleared sessions, and only under --fix", async () => {
-    state = await createAurotroneTestState({ prefix: "aurotrone-doctor-stale-windows-" });
+    state = await createMaxTestState({ prefix: "max-doctor-stale-windows-" });
     const fixture = createCanonicalRepairFixture(state.stateDir);
     const keys = {
       cleared: "agent:main:cleared",
@@ -67,8 +67,8 @@ describe("doctor stale invalid-entry session windows", () => {
     const before = readStatuses();
     const targets = listExistingAgentDatabaseTargets(fixture.cfg, fixture.env);
     const settle = async () => {
-      await closeAurotroneAgentDatabasesAsync();
-      closeAurotroneAgentDatabasesForTest();
+      await closeMaxAgentDatabasesAsync();
+      closeMaxAgentDatabasesForTest();
     };
 
     const preview = await repairStaleInvalidEntryWindows({
@@ -120,7 +120,7 @@ describe("doctor stale invalid-entry session windows", () => {
 
   it("ends more stale windows than SQLite allows bound variables in one statement", async () => {
     const windowCount = 33_000;
-    state = await createAurotroneTestState({ prefix: "aurotrone-doctor-stale-windows-" });
+    state = await createMaxTestState({ prefix: "max-doctor-stale-windows-" });
     const fixture = createCanonicalRepairFixture(state.stateDir);
     fixture.insert("agent:main:cleared", { sessionId: "seed", updatedAt: 1 });
     const database = fixture.database();
@@ -142,8 +142,8 @@ describe("doctor stale invalid-entry session windows", () => {
       targets,
       now: NOW,
     });
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
 
     expect(fixed.repaired).toBeGreaterThanOrEqual(windowCount);
     expect(
@@ -155,26 +155,26 @@ describe("doctor stale invalid-entry session windows", () => {
   });
 
   it.each([false, true])("leaves a database it opened closed again (apply: %s)", async (apply) => {
-    state = await createAurotroneTestState({ prefix: "aurotrone-doctor-stale-windows-" });
+    state = await createMaxTestState({ prefix: "max-doctor-stale-windows-" });
     const fixture = createCanonicalRepairFixture(state.stateDir);
     fixture.insert("agent:main:cleared", { sessionId: "cleared", updatedAt: 1 });
     const targets = listExistingAgentDatabaseTargets(fixture.cfg, fixture.env);
     const sqlitePath = targets[0]?.sqlitePath ?? "";
     expect(sqlitePath).not.toBe("");
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
-    expect(isAurotroneAgentDatabaseOpen(sqlitePath)).toBe(false);
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
+    expect(isMaxAgentDatabaseOpen(sqlitePath)).toBe(false);
 
     await repairStaleInvalidEntryWindows({ apply, env: fixture.env, targets, now: NOW });
 
-    expect(isAurotroneAgentDatabaseOpen(sqlitePath)).toBe(false);
+    expect(isMaxAgentDatabaseOpen(sqlitePath)).toBe(false);
   });
 
   it("reports an unusable database as a warning and keeps scanning", async () => {
     const target: ExistingAgentDatabaseTarget = {
       agentId: "main",
       storePath: "/nonexistent/sessions.json",
-      sqlitePath: "/nonexistent/aurotrone-agent.sqlite",
+      sqlitePath: "/nonexistent/max-agent.sqlite",
     };
 
     await expect(

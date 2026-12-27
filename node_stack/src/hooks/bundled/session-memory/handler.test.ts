@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
 import { runEmbeddedAgent } from "../../../agents/embedded-agent.js";
-import type { AurotroneConfig } from "../../../config/config.js";
+import type { MaxConfig } from "../../../config/config.js";
 import { replaceTranscriptEvents } from "../../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import {
@@ -43,11 +43,11 @@ vi.mock("./capture.js", async (importOriginal) => {
 });
 
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
-const createCaseWorkspace = () => tempDirs.make("aurotrone-session-memory-");
+const createCaseWorkspace = () => tempDirs.make("max-session-memory-");
 
 type MessageTrust = { senderIsOwner?: boolean; turnTainted?: boolean };
-function message(role: string, content: string, __aurotrone?: MessageTrust) {
-  return { type: "message", message: { role, content, __aurotrone } };
+function message(role: string, content: string, __max?: MessageTrust) {
+  return { type: "message", message: { role, content, __max } };
 }
 
 const readMemory = (dir: string, file: string) =>
@@ -57,14 +57,14 @@ async function runNew(params: {
   tempDir?: string;
   sessionId?: string;
   events?: Array<Record<string, unknown>>;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   userTimezone?: string;
   workspaceDirOverride?: string;
   timestamp?: Date;
 }) {
   const tempDir = params.tempDir ?? createCaseWorkspace();
   const sessionId = params.sessionId ?? "test-123";
-  const baseConfig: AurotroneConfig = params.cfg ?? {
+  const baseConfig: MaxConfig = params.cfg ?? {
     agents: { defaults: { workspace: tempDir, userTimezone: params.userTimezone } },
   };
   const sessionKey = "agent:main:main";
@@ -79,7 +79,7 @@ async function runNew(params: {
   }
   const event = createHookEvent("command", "new", sessionKey, {
     agentId: "main",
-    cfg: { ...baseConfig, session: { store: storePath } } satisfies AurotroneConfig,
+    cfg: { ...baseConfig, session: { store: storePath } } satisfies MaxConfig,
     previousSessionEntry: { sessionId },
     ...(params.workspaceDirOverride ? { workspaceDir: params.workspaceDirOverride } : {}),
   });
@@ -188,7 +188,7 @@ describe("session-memory hook", () => {
     await withEnvAsync(
       {
         NODE_ENV: "production",
-        AUROTRONE_TEST_FAST: undefined,
+        MAX_TEST_FAST: undefined,
         VITEST: undefined,
         VITEST_POOL_ID: undefined,
         VITEST_WORKER_ID: undefined,
@@ -247,7 +247,7 @@ describe("session-memory hook", () => {
           defaults: { workspace: mainWorkspace },
           entries: { navi: { workspace: naviWorkspace } },
         },
-      } satisfies AurotroneConfig,
+      } satisfies MaxConfig,
       workspaceDirOverride: naviWorkspace,
       sessionId: "navi-session",
       events: [message("user", "Navi request"), message("assistant", "Navi response")],

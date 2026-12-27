@@ -1,23 +1,23 @@
 import type { ActionsBlock } from "@slack/types";
 import type { Block, KnownBlock } from "@slack/web-api";
-import { parseExecApprovalCommandText } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import { parseExecApprovalCommandText } from "max/plugin-sdk/approval-reply-runtime";
 import {
   legacyInteractiveReplyToPresentation,
   resolveMessagePresentationButtonAction,
   resolveMessagePresentationOptionAction,
-} from "aurotrone/plugin-sdk/interactive-runtime";
+} from "max/plugin-sdk/interactive-runtime";
 import type {
   LegacyInteractiveReply,
   MessagePresentation,
   MessagePresentationAction,
   MessagePresentationButtonsBlock,
-} from "aurotrone/plugin-sdk/interactive-runtime";
+} from "max/plugin-sdk/interactive-runtime";
 import {
   resolveAskUserQuestionOptionIndex,
   type AskUserQuestionOptionIndices,
-} from "aurotrone/plugin-sdk/reply-payload";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { chunkTextForOutbound } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/reply-payload";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { chunkTextForOutbound } from "max/plugin-sdk/text-chunking";
 import { encodeSlackApprovalAction } from "./approval-actions.js";
 import {
   buildSlackDataTableBlock,
@@ -115,7 +115,7 @@ function isSlackTextFallbackButton(
   return action?.type === "question" && "intent" in action && action.intent === "custom-input";
 }
 
-function readSlackAurotroneBlockIndex(blockId: string, prefix: string): number | undefined {
+function readSlackMaxBlockIndex(blockId: string, prefix: string): number | undefined {
   if (!blockId.startsWith(prefix)) {
     return undefined;
   }
@@ -145,11 +145,11 @@ export function resolveSlackBlockOffsets(
     }
     buttonIndexOffset = Math.max(
       buttonIndexOffset,
-      readSlackAurotroneBlockIndex(blockId, "aurotrone_reply_buttons_") ?? 0,
+      readSlackMaxBlockIndex(blockId, "max_reply_buttons_") ?? 0,
     );
     selectIndexOffset = Math.max(
       selectIndexOffset,
-      readSlackAurotroneBlockIndex(blockId, "aurotrone_reply_select_") ?? 0,
+      readSlackMaxBlockIndex(blockId, "max_reply_select_") ?? 0,
     );
   }
   return {
@@ -383,7 +383,7 @@ function compileSlackPresentationBlocks(
         controlIndices[block.type] = index;
         blocks.push({
           type: "actions",
-          block_id: `aurotrone_reply_${block.type}_${index}`,
+          block_id: `max_reply_${block.type}_${index}`,
           elements,
         });
       }

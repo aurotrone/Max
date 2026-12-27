@@ -1,13 +1,13 @@
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import type { CliPluginInvocationResources } from "../cli/plugin-invocation-resources.js";
 import { collectUniqueCommandDescriptors } from "../cli/program/command-descriptor-utils.js";
 import { getCliPluginInvocationResources } from "../cli/runtime-cleanup-scope.js";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { getRuntimeConfig } from "../config/config.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   getDatabaseEngineSelection,
   installDatabaseEngineSelection,
@@ -24,7 +24,7 @@ import { readPluginDoctorContracts } from "./doctor-contract-registry.js";
 import type { PluginLoadOptions } from "./loader.js";
 import {
   acquirePluginRegistryForInspection,
-  loadAurotronePluginCliRegistry,
+  loadMaxPluginCliRegistry,
   loadPluginRegistryHandle,
 } from "./loader.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
@@ -41,12 +41,12 @@ import {
   type PluginRuntimeLoadContext,
 } from "./runtime/load-context.js";
 import { resolvePluginRuntimeLoadContext } from "./runtime/load-context.resolve.js";
-import type { AurotronePluginCliContext, AurotronePluginCliRootCommandDescriptor } from "./types.js";
+import type { MaxPluginCliContext, MaxPluginCliRootCommandDescriptor } from "./types.js";
 
 export type PluginCliLoaderOptions = Pick<PluginLoadOptions, "pluginSdkResolution">;
 
 export type PluginCliPublicLoadParams = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   loaderOptions?: PluginCliLoaderOptions;
   primaryCommand?: string;
@@ -56,9 +56,9 @@ export type PluginCliPublicLoadParams = {
 export type PluginCliCommandGroupEntry = {
   pluginId: string;
   parentPath: readonly string[];
-  placeholders: readonly AurotronePluginCliRootCommandDescriptor[];
+  placeholders: readonly MaxPluginCliRootCommandDescriptor[];
   names: readonly string[];
-  register: (program: AurotronePluginCliContext["program"]) => Promise<void>;
+  register: (program: MaxPluginCliContext["program"]) => Promise<void>;
 };
 
 const log = createSubsystemLogger("plugins/cli-registry-loader");
@@ -248,7 +248,7 @@ async function loadPluginCliMetadataRegistryWithContext(
       ? prepared.resources.acquire(() =>
           acquirePluginRegistryForInspection({ ...options, mode: "cli-metadata" }),
         )
-      : loadAurotronePluginCliRegistry(options);
+      : loadMaxPluginCliRegistry(options);
   }));
   return prepared.withCache(() => appendPluginRecoveryCliRegistrars(prepared, registry));
 }
@@ -403,7 +403,7 @@ async function loadPluginCliCommandRegistryWithContext(params: {
 
 export async function loadPluginCliDescriptors(
   params: Omit<PluginCliPublicLoadParams, "loaderOptions">,
-): Promise<AurotronePluginCliRootCommandDescriptor[]> {
+): Promise<MaxPluginCliRootCommandDescriptor[]> {
   try {
     const prepared = resolvePreparedPluginCliLoad(params);
     const registry = await loadPluginCliMetadataRegistryWithContext(

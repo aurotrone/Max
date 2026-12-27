@@ -16,8 +16,8 @@ type MacosDiscordSmokeInput = {
   config: MacosDiscordConfig;
   guest: MacosGuest;
   guestNode: string;
-  guestAurotrone: string;
-  guestAurotroneEntry: string;
+  guestMax: string;
+  guestMaxEntry: string;
   runDir: string;
   vmName: string;
 };
@@ -41,24 +41,24 @@ export class MacosDiscordSmoke {
       },
     });
     this.input.guest.sh(`set -eu
-${this.input.guestNode} ${this.input.guestAurotroneEntry} config set channels.discord.token ${shellQuote(this.input.config.token)}
-${this.input.guestNode} ${this.input.guestAurotroneEntry} config set channels.discord.enabled true
-${this.input.guestNode} ${this.input.guestAurotroneEntry} config set channels.discord.groupPolicy allowlist
-${this.input.guestNode} ${this.input.guestAurotroneEntry} config set channels.discord.guilds ${shellQuote(guilds)} --strict-json
-${this.input.guestNode} ${this.input.guestAurotroneEntry} doctor --fix --yes --non-interactive
+${this.input.guestNode} ${this.input.guestMaxEntry} config set channels.discord.token ${shellQuote(this.input.config.token)}
+${this.input.guestNode} ${this.input.guestMaxEntry} config set channels.discord.enabled true
+${this.input.guestNode} ${this.input.guestMaxEntry} config set channels.discord.groupPolicy allowlist
+${this.input.guestNode} ${this.input.guestMaxEntry} config set channels.discord.guilds ${shellQuote(guilds)} --strict-json
+${this.input.guestNode} ${this.input.guestMaxEntry} doctor --fix --yes --non-interactive
 ${this.input.guestNode} - <<'JS'
 const fs = require("node:fs");
 const path = require("node:path");
-const configPath = path.join(process.env.HOME || "", ".aurotrone", "aurotrone.json");
+const configPath = path.join(process.env.HOME || "", ".max", "max.json");
 const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
 config.plugins = config.plugins && typeof config.plugins === "object" ? config.plugins : {};
 const allow = Array.isArray(config.plugins.allow) ? config.plugins.allow : [];
 config.plugins.allow = Array.from(new Set([...allow, "discord"]));
 fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\\n");
 JS
-${this.input.guestNode} ${this.input.guestAurotroneEntry} plugins enable discord
-${this.input.guestNode} ${this.input.guestAurotroneEntry} gateway restart
-${this.input.guestNode} ${this.input.guestAurotroneEntry} channels status --probe --json`);
+${this.input.guestNode} ${this.input.guestMaxEntry} plugins enable discord
+${this.input.guestNode} ${this.input.guestMaxEntry} gateway restart
+${this.input.guestNode} ${this.input.guestMaxEntry} channels status --probe --json`);
   }
 
   async runRoundtrip(phase: DiscordSmokePhase): Promise<void> {
@@ -69,7 +69,7 @@ ${this.input.guestNode} ${this.input.guestAurotroneEntry} channels status --prob
     const sentIdFile = path.join(this.input.runDir, `${phase}.discord-sent-message-id`);
     const hostIdFile = path.join(this.input.runDir, `${phase}.discord-host-message-id`);
     const outbound = this.input.guest.exec([
-      this.input.guestAurotrone,
+      this.input.guestMax,
       "message",
       "send",
       "--channel",
@@ -197,7 +197,7 @@ ${this.input.guestNode} ${this.input.guestAurotroneEntry} channels status --prob
     while (Date.now() < deadline) {
       const result = this.input.guest.run(
         [
-          this.input.guestAurotrone,
+          this.input.guestMax,
           "message",
           "read",
           "--channel",

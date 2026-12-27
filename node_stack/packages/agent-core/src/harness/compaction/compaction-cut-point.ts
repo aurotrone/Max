@@ -1,7 +1,7 @@
 import {
   CHARS_PER_TOKEN_ESTIMATE,
   estimateStringChars,
-} from "@aurotrone/normalization-core/cjk-chars";
+} from "@max/normalization-core/cjk-chars";
 import type { AgentMessage } from "../../types.js";
 import { isRuntimeContextCarrier } from "../messages.js";
 import { projectSessionEntryMessage } from "../session/session.js";

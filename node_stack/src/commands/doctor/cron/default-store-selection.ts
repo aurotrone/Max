@@ -1,18 +1,18 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { note } from "../../../../packages/terminal-core/src/note.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   resolveCronStoreSelectionAsync,
   type CronStoreSelection,
 } from "../../../cron/store/paths.js";
 import { withArtifactPreservingStateReads } from "../../../state/artifact-preserving-state-reads.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../../../state/aurotrone-state-db-async-lifecycle.js";
-import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
+import { getMaxDatabaseMaintenanceScope } from "../../../state/max-state-db-async-lifecycle.js";
+import { resolveMaxStateSqlitePath } from "../../../state/max-state-db.paths.js";
 import type { DoctorOptions, DoctorPrompter } from "../../doctor-prompter.js";
 import { repairCronDefaultStoreSelectionForDoctor } from "./store-repair.js";
 
 export function readCronStoreSelectionForDoctor(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<CronStoreSelection> {
   const store = asOptionalRecord(cfg.cron)?.store;
@@ -22,7 +22,7 @@ export function readCronStoreSelectionForDoctor(
 }
 
 export async function maybeRepairCronStoreSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   options: DoctorOptions;
   selection?: CronStoreSelection;
   prompter: Partial<Pick<DoctorPrompter, "selectRuntimeRepair">>;
@@ -54,12 +54,12 @@ export async function maybeRepairCronStoreSelection(params: {
   if (storeKey === undefined) {
     return false;
   }
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
-    note("Selection requires offline Doctor maintenance. Run aurotrone doctor --fix again.", "Cron");
+    note("Selection requires offline Doctor maintenance. Run max doctor --fix again.", "Cron");
     return false;
   }
-  const assertCurrent = () => maintenance.assertDatabaseAccess(resolveAurotroneStateSqlitePath(env));
+  const assertCurrent = () => maintenance.assertDatabaseAccess(resolveMaxStateSqlitePath(env));
   const result = await repairCronDefaultStoreSelectionForDoctor(
     { env },
     { assertCurrent, assertOwnedInTransaction: assertCurrent },

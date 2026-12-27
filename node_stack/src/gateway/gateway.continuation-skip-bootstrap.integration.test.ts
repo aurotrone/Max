@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import "../agents/prepared-model-runtime.js";
 import "./server-start.js";
 import { expect, it } from "vitest";
@@ -12,9 +12,9 @@ import {
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { withinTest } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore, type Deferred } from "../shared/deferred.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 import { createPluginEnabledGatewayTestEnv } from "./test-helpers.env.js";
@@ -23,7 +23,7 @@ import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.
 it("continuation-skip keeps the cached prefix and sends an edited file as an in-history update", async ({
   signal,
 }) => {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "continuation-skip-bootstrap",
     env: createPluginEnabledGatewayTestEnv(),
   });
@@ -81,11 +81,11 @@ it("continuation-skip keeps the cached prefix and sends an edited file as an in-
         mode: "replace",
         catalogRefresh: { enabled: false },
         providers: {
-          [model.providerId]: { ...model.config, agentRuntime: { id: "aurotrone" } },
+          [model.providerId]: { ...model.config, agentRuntime: { id: "max" } },
         },
       },
       hooks: { enabled: false },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     await state.writeConfig(cfg);
     let pending: { runId: string; terminal: Deferred<Record<string, unknown>> } | undefined;
     const { client, server } = await startGatewayWithClient({

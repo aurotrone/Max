@@ -46,7 +46,7 @@ function commandFixture(extraEnv: NodeJS.ProcessEnv = {}) {
     WINDIR: process.env.WINDIR,
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
+    MAX_STATE_DIR: path.join(root, "state"),
     FIXTURE_SECRET: secret,
     ...extraEnv,
   };
@@ -319,8 +319,8 @@ it.each([
 
 it("captures failed installed update progress without changing the ledger or retaining payloads", async () => {
   const ledger = await import("../infra/update-run-ledger.js");
-  const { closeAurotroneStateDatabaseAsync } = await import("../state/aurotrone-state-db.js");
-  const env = { AUROTRONE_STATE_DIR: temporary.make("installed-update-progress-") };
+  const { closeMaxStateDatabaseAsync } = await import("../state/max-state-db.js");
+  const env = { MAX_STATE_DIR: temporary.make("installed-update-progress-") };
   const options = { env };
   const privatePayload = "synthetic-private-update-payload";
   try {
@@ -357,7 +357,7 @@ it("captures failed installed update progress without changing the ledger or ret
     };
     ledger.recordUpdateRunVerification(run.runId, verification, options);
     const before = ledger.getUpdateRun(run.runId, options);
-    const observed = await readInstalledUpdateProgress({ env, stateDir: env.AUROTRONE_STATE_DIR });
+    const observed = await readInstalledUpdateProgress({ env, stateDir: env.MAX_STATE_DIR });
     expect(observed).toMatchObject({ phase: "validating", status: "running" });
     expect(observed).toMatchObject({
       after: { version: "2026.9.6", buildId: "candidate-build" },
@@ -375,7 +375,7 @@ it("captures failed installed update progress without changing the ledger or ret
     expect(observed).not.toHaveProperty("origin");
     expect(ledger.getUpdateRun(run.runId, options)).toEqual(before);
   } finally {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
 });
 
@@ -402,8 +402,8 @@ it("preserves mixed-case native context while isolating application state", () =
   expect(Object.keys(result).filter((key) => key.toUpperCase() === "PATH")).toHaveLength(1);
   expect(resolveEnvironmentValue(result, "APPDATA", "win32")).toBe(path.join(root, "appdata"));
   expect(resolveEnvironmentValue(result, "TEMP", "win32")).toBe(path.join(root, "tmp"));
-  expect(result.AUROTRONE_STATE_DIR).toBe(path.join(root, "state"));
-  expect(result.AUROTRONE_CONFIG_PATH).toBe(path.join(root, "aurotrone.json"));
+  expect(result.MAX_STATE_DIR).toBe(path.join(root, "state"));
+  expect(result.MAX_CONFIG_PATH).toBe(path.join(root, "max.json"));
   expect(result.npm_config_prefix).toBe(prefix);
   expect(result.npm_config_cache).toBe(path.join(root, "npm-cache"));
   expect(result).not.toHaveProperty("OPENAI_API_KEY");
@@ -437,15 +437,15 @@ describe("published installed update progress", () => {
 
   const task: InstalledTask = {
     profile: "synthetic-update",
-    taskName: "Aurotrone Gateway (synthetic-update)",
+    taskName: "Max Gateway (synthetic-update)",
     stateDir: "C:\\synthetic-update\\state",
-    configPath: "C:\\synthetic-update\\state\\aurotrone.json",
+    configPath: "C:\\synthetic-update\\state\\max.json",
     scriptPath: "C:\\synthetic-update\\gateway.cmd",
     gatewayPort: 19417,
     rootDir: "C:\\synthetic-update",
     installRoot: "C:\\synthetic-update\\prefix",
-    entry: "C:\\synthetic-update\\prefix\\aurotrone.mjs",
-    env: { AUROTRONE_STATE_DIR: "C:\\synthetic-update\\state" },
+    entry: "C:\\synthetic-update\\prefix\\max.mjs",
+    env: { MAX_STATE_DIR: "C:\\synthetic-update\\state" },
   };
 
   function startUpdate() {
@@ -510,7 +510,7 @@ describe("published installed update progress", () => {
                 ParentProcessId: processFacts.parentPid,
                 CreationDate: processFacts.createdAt,
                 CommandLine:
-                  'node aurotrone.mjs update --token "' + secret + '" ' + "x".repeat(3000),
+                  'node max.mjs update --token "' + secret + '" ' + "x".repeat(3000),
               },
             ],
       });
@@ -554,7 +554,7 @@ const fixturePath = "src/daemon/schtasks.integration-xml.test.ts";
 const productionPath = "src/daemon/service.ts";
 
 function createRepository() {
-  const cwd = temporary.make("aurotrone-fingerprint-source-");
+  const cwd = temporary.make("max-fingerprint-source-");
   const env = {
     ...createNestedGitEnv(),
     GIT_CONFIG_GLOBAL: os.devNull,

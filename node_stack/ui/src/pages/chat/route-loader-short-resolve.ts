@@ -1,4 +1,4 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
 import type {
   ModelsSnapshotEvent,
   SessionsResolveResult,

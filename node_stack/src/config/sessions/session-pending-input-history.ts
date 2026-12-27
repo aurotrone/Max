@@ -1,5 +1,5 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import {
   listLiveSessionPendingInputs,
@@ -137,7 +137,7 @@ async function readPendingInputRows(
     if (onRead) {
       const { captureSessionEntryNativeMutationWitness } =
         await import("./session-entry-read-ordered.js");
-      return runAurotroneAgentWriteAdmission(
+      return runMaxAgentWriteAdmission(
         databaseOptions,
         async (_identity, assertOwner) => {
           const assertNative = captureSessionEntryNativeMutationWitness([

@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { parseJsonPreservingUnsafeIntegers } from "aurotrone/plugin-sdk/json-unsafe-integers";
-import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { parseJsonPreservingUnsafeIntegers } from "max/plugin-sdk/json-unsafe-integers";
+import { runCommandBuffered } from "max/plugin-sdk/process-runtime";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { z } from "zod";
 
 type NativeOptions = { signal?: AbortSignal; env?: NodeJS.ProcessEnv; timeoutMs?: number };
@@ -140,7 +140,7 @@ export function createAppleFmNative(pluginRoot: string) {
       return infoSchema.parse(await invoke(command, ["info"], "", options));
     }
     const directory = await fs.mkdtemp(
-      path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-apple-fm-probe-"),
+      path.join(resolvePreferredMaxTmpDir(), "max-apple-fm-probe-"),
     );
     const temporary = path.join(directory, "helper");
     const timeout = AbortSignal.timeout(30_000);
@@ -172,7 +172,7 @@ export function createAppleFmNative(pluginRoot: string) {
     options.signal?.throwIfAborted();
     if (developerTools.code !== 0) {
       throw new Error(
-        "Install Apple's developer tools with the macOS 27 SDK, then rerun Apple Foundation Models setup. Aurotrone does not install developer tools automatically.",
+        "Install Apple's developer tools with the macOS 27 SDK, then rerun Apple Foundation Models setup. Max does not install developer tools automatically.",
       );
     }
     const result = await runCommandBuffered(

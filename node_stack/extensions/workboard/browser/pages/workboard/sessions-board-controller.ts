@@ -1,4 +1,4 @@
-import type { UsersSelfResult } from "@aurotrone/gateway-protocol";
+import type { UsersSelfResult } from "@max/gateway-protocol";
 import type {
   WorkboardBoardSummary,
   WorkboardSessionsBoard,
@@ -6,8 +6,8 @@ import type {
   WorkboardSessionsBoardRead,
   WorkboardSessionsBoardRevision,
   WorkboardSessionsBoardView,
-} from "@aurotrone/workboard-contract";
-import type { ControlUiHost, ControlUiSession } from "aurotrone/plugin-sdk/control-ui";
+} from "@max/workboard-contract";
+import type { ControlUiHost, ControlUiSession } from "max/plugin-sdk/control-ui";
 import { isWorkboardReadRefused } from "../../api/gateway.ts";
 import { t } from "../../i18n/index.ts";
 import { formatUiError } from "../../lib/format-error.ts";
@@ -59,7 +59,7 @@ export function createSessionsBoardController(host: BoardDockHost, notify: () =>
   };
   const storageKey = (id: string) =>
     gatewayId && viewerProfileId
-      ? `aurotrone.workboard.sessions.people:${JSON.stringify([gatewayId, viewerProfileId, id])}`
+      ? `max.workboard.sessions.people:${JSON.stringify([gatewayId, viewerProfileId, id])}`
       : undefined;
   const resetIdentity = () => {
     identityLoad = undefined;

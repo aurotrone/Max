@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -118,7 +118,7 @@ export const sessionCompactHandlers: GatewayRequestHandlers = {
         respondError(
           respond,
           ErrorCodes.INVALID_REQUEST,
-          `Session ${key} not found. Run aurotrone sessions list --json to choose a valid key.`,
+          `Session ${key} not found. Run max sessions list --json to choose a valid key.`,
         );
         return;
       }

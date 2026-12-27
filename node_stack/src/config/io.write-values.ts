@@ -1,13 +1,13 @@
 import { readAgentRosterProperty } from "../agents/agent-scope-config.js";
-import { withMissingMemberRolePresets } from "../gateway/aurotrone-id/member-role-presets.js";
-import { isAurotroneIdEnabled } from "../shared/aurotrone-id-policy.js";
+import { withMissingMemberRolePresets } from "../gateway/max-id/member-role-presets.js";
+import { isMaxIdEnabled } from "../shared/max-id-policy.js";
 import { createConfigRuntimeEnvBase } from "./config-env-vars.js";
 import { resolveWriteEnvSnapshotForPath, restoreEnvVarRefsFromResolved } from "./env-preserve.js";
 import { resolveConfigEnvVars } from "./env-substitution.js";
 import { coerceConfig, resolveConfigForRead } from "./io.read-helpers.js";
 import type { ConfigWriteInputBasis, ConfigWriteOptions } from "./io.types.js";
 import { setConfigResolutionFacts } from "./resolution-facts.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.js";
 
 export type ConfigWriteSourceProjectionParams = {
   inputBasis?: ConfigWriteInputBasis;
@@ -22,12 +22,12 @@ export type ConfigWriteSourceProjectionParams = {
 export function prepareProjectedConfigWriteValues(
   params: {
     snapshot: ConfigFileSnapshot;
-    nextConfig: AurotroneConfig;
+    nextConfig: MaxConfig;
     env: NodeJS.ProcessEnv;
     writeOptions?: Pick<ConfigWriteOptions, "expectedConfigPath" | "envSnapshotForRestore">;
     lowerPrecedenceEnv?: Readonly<Record<string, string>>;
     explicitSetPaths?: readonly (readonly string[])[];
-    explicitSetValueSource?: AurotroneConfig;
+    explicitSetValueSource?: MaxConfig;
   },
   projectAuthoredAgentRosterForWrite: (params: {
     rootAuthoredConfig: unknown;
@@ -46,7 +46,7 @@ export function prepareProjectedConfigWriteValues(
     ? resolveConfigEnvVars(authored, inputEnv, { onMissing: () => {} })
     : source;
   const restore = (
-    config: AurotroneConfig,
+    config: MaxConfig,
     explicitSetPaths?: readonly (readonly string[])[],
     comparisonSource: unknown = source,
   ) => {
@@ -68,8 +68,8 @@ export function prepareProjectedConfigWriteValues(
     );
   };
   const nextConfig =
-    !isAurotroneIdEnabled(snapshot.sourceConfig.gateway?.aurotroneId) &&
-    isAurotroneIdEnabled(params.nextConfig.gateway?.aurotroneId)
+    !isMaxIdEnabled(snapshot.sourceConfig.gateway?.maxId) &&
+    isMaxIdEnabled(params.nextConfig.gateway?.maxId)
       ? withMissingMemberRolePresets(params.nextConfig)
       : params.nextConfig;
   const authoredConfig = restore(nextConfig, params.explicitSetPaths, inputSource);

@@ -2,17 +2,17 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import * as bundledMetadata from "../plugins/bundled-plugin-metadata.js";
 import { loadPluginManifestRegistryCore } from "../plugins/manifest-registry.js";
 import * as pluginCacheFiles from "../plugins/plugin-cache-files.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
-import { closeAurotroneStateDatabaseByPath } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseByPath } from "../state/max-state-db-cache.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
   copyUpdateCandidatePlugins,
   prepareUpdateCandidatePlugins,
@@ -25,14 +25,14 @@ async function writePlugin(directory: string, id: string, generation: string) {
   await fs.writeFile(
     path.join(directory, "package.json"),
     JSON.stringify({
-      name: `@aurotrone/${id}`,
+      name: `@max/${id}`,
       version: "2026.9.3",
       type: "module",
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     }),
   );
   await fs.writeFile(
-    path.join(directory, "aurotrone.plugin.json"),
+    path.join(directory, "max.plugin.json"),
     JSON.stringify({ id, configSchema: { type: "object" } }),
   );
   await fs.writeFile(
@@ -87,14 +87,14 @@ it.each([
     kind === "external path" || kind === "candidate escaping fallback with external install";
   const externalSource = externalInstall || kind === "source symlink escapes bundled directory";
   const sourcePlugin = externalSource ? path.join(root, "external", "demo") : livePlugin;
-  const shared = path.join(sourceState, "state", "aurotrone.sqlite");
+  const shared = path.join(sourceState, "state", "max.sqlite");
   let cleanupRehearsal: (() => Promise<void>) | undefined;
   try {
     for (const host of [liveHost, candidateHost]) {
       await fs.mkdir(host, { recursive: true });
       await fs.writeFile(
         path.join(host, "package.json"),
-        JSON.stringify({ name: "aurotrone", version: "2026.9.3", type: "module" }),
+        JSON.stringify({ name: "max", version: "2026.9.3", type: "module" }),
       );
     }
     await fs.mkdir(liveBundled, { recursive: true });
@@ -152,28 +152,28 @@ it.each([
     const installRecords = {
       demo: { source: "path", installPath: locator, sourcePath: locator },
     } satisfies Record<string, PluginInstallRecord>;
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         installs: installRecords,
         ...(kind === "entrypoint" ? { load: { paths: [locator] } } : {}),
       },
     };
-    const registry = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: sourceState } }).db;
+    const registry = openMaxStateDatabase({ env: { MAX_STATE_DIR: sourceState } }).db;
     registry
       .prepare(
         "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
       )
       .run("plugins.installedIndex", JSON.stringify({ revision: 1, index: { installRecords } }), 1);
-    closeAurotroneStateDatabaseByPath(shared);
+    closeMaxStateDatabaseByPath(shared);
     const liveDatabase = await fs.readFile(shared);
     const liveEntry = await fs.readFile(path.join(sourcePlugin, "index.js"));
-    const inspect = (stateDir: string, bundledRoot: string, inspectedConfig: AurotroneConfig) =>
+    const inspect = (stateDir: string, bundledRoot: string, inspectedConfig: MaxConfig) =>
       withPluginCache(createPluginCache(), () =>
         loadPluginManifestRegistryCore({
           env: {
-            AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
-            AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+            MAX_STATE_DIR: stateDir,
+            MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
+            MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
           },
           config: inspectedConfig,
         }).plugins.find((plugin) => plugin.id === "demo"),
@@ -207,16 +207,16 @@ it.each([
       stateDir: sourceState,
       env: {
         ...process.env,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: kind === "bundled plugins disabled" ? "1" : undefined,
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: kind === "bundled plugins disabled" ? "1" : undefined,
       },
     });
     cleanupRehearsal = rehearsal.cleanup;
     if (candidateMode !== undefined) {
       expect((await fs.stat(candidatePlugin)).mode).toBe(candidateMode);
     }
-    const copiedConfig: AurotroneConfig = JSON.parse(
+    const copiedConfig: MaxConfig = JSON.parse(
       await fs.readFile(rehearsal.configPath, "utf8"),
     );
     const candidate = inspect(rehearsal.stateDir, candidateBundled, {});
@@ -246,7 +246,7 @@ it.each([
       ),
     ).toEqual(sourceModes);
   } finally {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await cleanupRehearsal?.();
     await fs.rm(root, { recursive: true, force: true });
   }
@@ -264,7 +264,7 @@ it.each(["source", "candidate"])("does not enumerate an outside %s fallback", as
   try {
     for (const host of [sourceHost, candidateHost]) {
       await fs.mkdir(path.join(host, "src"), { recursive: true });
-      await fs.writeFile(path.join(host, "package.json"), JSON.stringify({ name: "aurotrone" }));
+      await fs.writeFile(path.join(host, "package.json"), JSON.stringify({ name: "max" }));
       await fs.writeFile(path.join(host, ".git"), "");
       await fs.writeFile(path.join(host, "pnpm-workspace.yaml"), "packages: []\n");
       await writePlugin(path.join(host, "dist", "extensions", "another"), "another", "bundled");
@@ -278,8 +278,8 @@ it.each(["source", "candidate"])("does not enumerate an outside %s fallback", as
         candidateRoot: candidateHost,
         config: { plugins: { installs: { demo: { source: "path", installPath: installed } } } },
         env: {
-          AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(sourceHost, "dist", "extensions"),
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+          MAX_BUNDLED_PLUGINS_DIR: path.join(sourceHost, "dist", "extensions"),
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
         },
       } satisfies Parameters<typeof prepareUpdateCandidatePlugins>[0];
       const projection = await prepareUpdateCandidatePlugins(params);
@@ -314,7 +314,7 @@ it.each([false, true])(
         await fs.mkdir(host, { recursive: true });
         await fs.writeFile(
           path.join(host, "package.json"),
-          JSON.stringify({ name: "aurotrone", version: "2026.9.3" }),
+          JSON.stringify({ name: "max", version: "2026.9.3" }),
         );
       }
       await fs.mkdir(path.join(sourceHost, "src"));
@@ -327,10 +327,10 @@ it.each([false, true])(
         await fs.writeFile(
           path.join(directory, "package.json"),
           JSON.stringify({
-            name: "@aurotrone/different-package-name",
+            name: "@max/different-package-name",
             version: "2026.9.3",
             type: "module",
-            aurotrone: { extensions: names.map((name) => `./${name}.js`) },
+            max: { extensions: names.map((name) => `./${name}.js`) },
           }),
         );
         for (const name of names) {
@@ -351,7 +351,7 @@ it.each([false, true])(
             ]),
           )
         : { demo: { source: "path", installPath: sourcePlugin } };
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         plugins: {
           installs: installRecords,
           ...(!missing
@@ -359,7 +359,7 @@ it.each([false, true])(
             : {}),
         },
       };
-      const registry = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } }).db;
+      const registry = openMaxStateDatabase({ env: { MAX_STATE_DIR: stateDir } }).db;
       registry
         .prepare(
           "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
@@ -369,7 +369,7 @@ it.each([false, true])(
           JSON.stringify({ revision: 1, index: { installRecords } }),
           1,
         );
-      closeAurotroneStateDatabaseByPath(path.join(stateDir, "state", "aurotrone.sqlite"));
+      closeMaxStateDatabaseByPath(path.join(stateDir, "state", "max.sqlite"));
       await materializeUpdateCandidateStateWorker(candidateHost);
       const rehearsal = await prepareUpdateCandidateRehearsal({
         config,
@@ -378,12 +378,12 @@ it.each([false, true])(
         sourceBundledPlugins: { packageRoot: sourceHost, directory: path.dirname(sourcePlugin) },
         env: {
           ...process.env,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
+          MAX_BUNDLED_PLUGINS_DIR: undefined,
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
         },
       });
       cleanup = rehearsal.cleanup;
-      const copied: AurotroneConfig = JSON.parse(await fs.readFile(rehearsal.configPath, "utf8"));
+      const copied: MaxConfig = JSON.parse(await fs.readFile(rehearsal.configPath, "utf8"));
       const projectedPaths = entries.map((name, index) =>
         missing
           ? copied.plugins?.installs?.[`demo/${name}`]?.installPath
@@ -399,9 +399,9 @@ it.each([false, true])(
         loadPluginManifestRegistryCore({
           config: copied,
           env: {
-            AUROTRONE_STATE_DIR: rehearsal.stateDir,
-            AUROTRONE_BUNDLED_PLUGINS_DIR: path.dirname(candidatePlugin),
-            AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+            MAX_STATE_DIR: rehearsal.stateDir,
+            MAX_BUNDLED_PLUGINS_DIR: path.dirname(candidatePlugin),
+            MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
           },
         }),
       ).plugins;
@@ -422,7 +422,7 @@ it.each([false, true])(
         });
       }
     } finally {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       await cleanup?.();
       await fs.rm(root, { recursive: true, force: true });
     }

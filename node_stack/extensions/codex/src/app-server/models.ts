@@ -1,9 +1,9 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { floorPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { floorPositiveFiniteNumber } from "max/plugin-sdk/number-runtime";
 import {
   normalizeOptionalString,
   normalizeUniqueTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { resolveCodexAppServerAuthProfileIdForAgent } from "./auth-profile.js";
 import type { CodexAppServerAuthRequirement } from "./auth-types.js";
 import type { CodexAppServerStartOptions } from "./config.js";
@@ -15,7 +15,7 @@ const loadSharedClient = createLazyRuntimeModule(() => import("./shared-client.j
 const loadRequest = createLazyRuntimeModule(() => import("./request.js"));
 
 type CyberAccessProgram = NonNullable<
-  import("aurotrone/plugin-sdk/provider-catalog-shared").ProviderCatalogOutcome["modelAccessPrograms"]
+  import("max/plugin-sdk/provider-catalog-shared").ProviderCatalogOutcome["modelAccessPrograms"]
 >[number]["cyber"][number];
 
 export const DEFAULT_MODEL_DISCOVERY_TIMEOUT_MS = 10_000;

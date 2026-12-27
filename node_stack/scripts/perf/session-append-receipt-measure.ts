@@ -66,7 +66,7 @@ const receiptOwner = pathToFileURL(path.resolve("src/config/sessions/session-act
 const captured: unknown[] = [];
 const authorityFrames: Record<string, unknown>[][] = [];
 let currentFrames: Record<string, unknown>[] = [];
-const authorityCaptureKey = Symbol.for("aurotrone.benchmark.authorityCapture");
+const authorityCaptureKey = Symbol.for("max.benchmark.authorityCapture");
 Reflect.set(globalThis, authorityCaptureKey, (wire: unknown, requestClass: string) => {
   if (
     capture &&
@@ -78,7 +78,7 @@ Reflect.set(globalThis, authorityCaptureKey, (wire: unknown, requestClass: strin
 });
 const census: Array<Record<string, unknown>> = [];
 let capture = false;
-const captureKey = Symbol.for("aurotrone.benchmark.appendReceiptCapture");
+const captureKey = Symbol.for("max.benchmark.appendReceiptCapture");
 Reflect.set(globalThis, captureKey, (outcome: unknown) => {
   if (capture) {
     captured.push(structuredClone(outcome));
@@ -86,7 +86,7 @@ Reflect.set(globalThis, captureKey, (outcome: unknown) => {
 });
 let loaded = false;
 const evictions = { count: 0, bytes: 0 };
-const evictionKey = Symbol.for("aurotrone.benchmark.receiptEvictions");
+const evictionKey = Symbol.for("max.benchmark.receiptEvictions");
 Reflect.set(globalThis, evictionKey, evictions);
 const baselineMetricsUrl =
   pathToFileURL(path.resolve("src/infra/worker-message-metrics.ts")).href + "?baseline";
@@ -104,7 +104,7 @@ registerHooks({
         ...result,
         source: result.source.replace(
           anchor,
-          `$& globalThis[Symbol.for("aurotrone.benchmark.authorityCapture")]?.(wire, admission.requestClass);`,
+          `$& globalThis[Symbol.for("max.benchmark.authorityCapture")]?.(wire, admission.requestClass);`,
         ),
       };
     }
@@ -117,7 +117,7 @@ registerHooks({
         ...result,
         source: result.source.replace(
           anchor,
-          `$&globalThis[Symbol.for("aurotrone.benchmark.appendReceiptCapture")](outcome);`,
+          `$&globalThis[Symbol.for("max.benchmark.appendReceiptCapture")](outcome);`,
         ),
       };
     }
@@ -131,12 +131,12 @@ registerHooks({
     assert(result.source.includes(anchor), "Replica eviction instrumentation anchor changed");
     const instrumented = result.source.replace(
       anchor,
-      `globalThis[Symbol.for("aurotrone.benchmark.receiptEvictions")][pool.snapshots > MAX_SNAPSHOTS ? "count" : "bytes"]++; ${anchor}`,
+      `globalThis[Symbol.for("max.benchmark.receiptEvictions")][pool.snapshots > MAX_SNAPSHOTS ? "count" : "bytes"]++; ${anchor}`,
     );
     return { format: result.format, source: instrumented, shortCircuit: true };
   },
 });
-const { createAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
+const { createMaxTestState } = await import("../../src/test-utils/max-test-state.js");
 const { SessionManager } = await import("../../src/agents/sessions/session-manager.js");
 const { withSelectedTranscriptReader } =
   await import("../../src/agents/sessions/session-manager-reader.test-support.js");
@@ -153,7 +153,7 @@ const { drainGlobalSingletonLifecycleState, readGlobalSingleton } =
 assert(loaded, "Replica owner substitution was not loaded");
 const stateRoot = path.join(output, "state");
 const fixtureDb = values["fixture-agent-db"] && path.resolve(values["fixture-agent-db"]);
-const storePath = fixtureDb || path.join(stateRoot, "aurotrone-agent.sqlite");
+const storePath = fixtureDb || path.join(stateRoot, "max-agent.sqlite");
 const writers = new Set<Worker>();
 const postMessage = Object.getOwnPropertyDescriptors(Worker.prototype).postMessage.value!;
 if (values["writer-profile"]) {
@@ -162,7 +162,7 @@ if (values["writer-profile"]) {
       message?.type === "open" &&
       message.databasePath === storePath &&
       typeof message.moduleUrl === "string" &&
-      message.moduleUrl.includes("/aurotrone-agent-execution.worker.")
+      message.moduleUrl.includes("/max-agent-execution.worker.")
     ) {
       writers.add(this);
     }
@@ -173,11 +173,11 @@ let writerCpuUsPerAppend: number | undefined;
 let writerSampledBytesPerAppend: number | undefined;
 let writer: Worker | undefined;
 const writerHostLoadBefore = loadavg();
-const state = await createAurotroneTestState({
+const state = await createMaxTestState({
   label: "append-receipt",
   scenario: "minimal",
   env: {
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   },
 });
 const size = (value: unknown) => serialize(value).byteLength;
@@ -397,7 +397,7 @@ try {
           round,
           slot,
           pool: (() => {
-            const pool = readGlobalSingleton(Symbol.for("aurotrone.sessionActorReplicas"));
+            const pool = readGlobalSingleton(Symbol.for("max.sessionActorReplicas"));
             assert(isRecord(pool));
             return { bytes: pool.bytes, snapshots: pool.snapshots };
           })(),

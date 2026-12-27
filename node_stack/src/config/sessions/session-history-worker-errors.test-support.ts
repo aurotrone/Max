@@ -109,22 +109,22 @@ vi.mock("../../infra/worker-task-pool.js", async (importOriginal) => {
     },
   };
 });
-vi.mock("../../state/aurotrone-agent-db-resources.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/aurotrone-agent-db-resources.js")>()),
+vi.mock("../../state/max-agent-db-resources.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/max-agent-db-resources.js")>()),
   matchesAgentDatabaseReadCandidatePath: (candidate: { path: string }, targetPath: string) =>
     candidate.path === targetPath,
-  registerAurotroneAgentDatabaseReadCandidateResource: (resource: Resource) => {
+  registerMaxAgentDatabaseReadCandidateResource: (resource: Resource) => {
     observed.resources.push(resource);
     return observed.unregister;
   },
-  registerAurotroneAgentDatabaseAsyncResource: (resource: Resource) => {
+  registerMaxAgentDatabaseAsyncResource: (resource: Resource) => {
     observed.resources.push(resource);
     return observed.unregister;
   },
 }));
 // mock-isolation: These pure controls observe close calls without opening a real agent database.
-vi.mock("../../state/aurotrone-agent-db-readonly-scope.js", () => ({
-  AurotroneAgentDatabaseReadOnlyScope: class {
+vi.mock("../../state/max-agent-db-readonly-scope.js", () => ({
+  MaxAgentDatabaseReadOnlyScope: class {
     hasRetainedConnection = true;
     run(_database: unknown, operation: () => unknown) {
       return operation();
@@ -196,10 +196,10 @@ export function createVisibilityFailureDelta(
 ): SessionTranscriptDisplayDeltaResult {
   const mirror = {
     role: "assistant",
-    provider: "aurotrone",
+    provider: "max",
     model: "delivery-mirror",
     content: "Mirror",
-    aurotroneDeliveryMirror: { kind: "channel-final", sourceAssistantMessageId: "before-cursor" },
+    maxDeliveryMirror: { kind: "channel-final", sourceAssistantMessageId: "before-cursor" },
   };
   const coordination = {
     role: "user",

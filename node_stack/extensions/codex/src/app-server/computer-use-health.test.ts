@@ -35,7 +35,7 @@ describe("Codex Computer Use periodic health", () => {
         "thread/start",
         {
           input: [],
-          developerInstructions: "Aurotrone Computer Use readiness check",
+          developerInstructions: "Max Computer Use readiness check",
           ephemeral: true,
         },
         { timeoutMs: 60_000 },

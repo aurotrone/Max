@@ -29,7 +29,7 @@ afterEach(() => vi.clearAllMocks());
 it.each([false, true])(
   "publishes a failed run only after explicit consent (%s)",
   async (consented) => {
-    const env = { AUROTRONE_STATE_DIR: dirs.make("update-report-consent-") };
+    const env = { MAX_STATE_DIR: dirs.make("update-report-consent-") };
     const run = createUpdateRun({ trigger: "cli", target: { kind: "git" } }, { env });
     recordUpdateRunStep(run.runId, { step: "build", status: "failed", exitCode: 1 }, { env });
     finishUpdateRun(run.runId, { status: "failed", reason: "build-failed" }, { env });
@@ -43,7 +43,7 @@ it.each([false, true])(
     });
     vi.mocked(submitGithubIssue).mockResolvedValue({
       status: "created",
-      url: "https://github.com/aurotrone/aurotrone/issues/123",
+      url: "https://github.com/max/Max/issues/123",
     });
     const runtime = { log: vi.fn(), error: vi.fn() };
 
@@ -60,7 +60,7 @@ it.each([false, true])(
       expect(report?.body).toContain("Reason code: build-failed");
       expect(report?.body).toContain("Failed phase build: exit 1");
       expect(runtime.log).toHaveBeenCalledWith(
-        "Created GitHub issue: https://github.com/aurotrone/aurotrone/issues/123",
+        "Created GitHub issue: https://github.com/max/Max/issues/123",
       );
     } else {
       expect(submitGithubIssue).not.toHaveBeenCalled();

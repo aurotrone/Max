@@ -37,7 +37,7 @@ it.skipIf(process.platform === "win32")(
       return await git("rev-parse", "HEAD");
     };
     await git("init", "--quiet", "--template=", "-b", "main");
-    await git("config", "user.name", "Aurotrone Test");
+    await git("config", "user.name", "Max Test");
     await git("config", "user.email", "test@example.invalid");
     await git("config", "core.fileMode", "true");
     const files = new Map(
@@ -50,7 +50,7 @@ it.skipIf(process.platform === "win32")(
     for (const [relative, content] of files) {
       await write(relative, content);
     }
-    const staged = `media/inbound/aurotrone-staged-${"a".repeat(64)}`;
+    const staged = `media/inbound/max-staged-${"a".repeat(64)}`;
     const marker = `${staged}/.gitignore`;
     const stagedFile = `${staged}/input.pyc`;
     const installerFile = `${staged}/node_modules/generated.txt`;

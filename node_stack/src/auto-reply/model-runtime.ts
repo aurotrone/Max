@@ -2,8 +2,8 @@ import {
   buildModelCatalogRef,
   parseProviderModelRef,
   type ProviderModelRef,
-} from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { SessionEntry } from "../config/sessions.js";
 
 type ModelRef = ProviderModelRef & { label: string };

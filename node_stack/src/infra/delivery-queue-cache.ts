@@ -3,7 +3,7 @@ import { notifyListeners } from "../shared/listeners.js";
 import type { SqliteDatabaseAdmissionKey } from "./sqlite-database-admission.js";
 
 export const outboundDeliveryNotifications = resolveGlobalSingleton(
-  Symbol.for("aurotrone.outboundDeliveryEnqueued"),
+  Symbol.for("max.outboundDeliveryEnqueued"),
   () => ({ onEnqueued: (_stateDir: string) => {} }),
 );
 export const notifyOutboundDeliveryEnqueued = (stateDir: string) =>

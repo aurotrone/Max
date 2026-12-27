@@ -45,7 +45,7 @@ const session = createControlUiSessionRow(sessionKey, "Owner presence", 1, {
 async function checkHeader(face: "chat" | "dashboard") {
   const outputDir = createControlUiE2eArtifactDir(
     "chat-header-owner-presence",
-    process.env.AUROTRONE_CHAT_HEADER_CAPTURE_OUTPUT_DIR,
+    process.env.MAX_CHAT_HEADER_CAPTURE_OUTPUT_DIR,
   );
   await suite.withPage(
     { locale: "en-US", serviceWorkers: "block", viewport: { height: 760, width: 1180 } },

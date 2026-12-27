@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { Context, Model } from "@aurotrone/ai";
-import { streamOpenAICompletions } from "@aurotrone/ai/internal/openai";
+import type { Context, Model } from "@max/ai";
+import { streamOpenAICompletions } from "@max/ai/internal/openai";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   buildAssistantFailoverSignal,

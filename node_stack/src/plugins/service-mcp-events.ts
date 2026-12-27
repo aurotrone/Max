@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { loadSessionMcpConfig } from "../agents/agent-bundle-mcp-runtime-config.js";
 import type { SessionMcpRequesterScope } from "../agents/agent-bundle-mcp-types.js";
 import { listAgentIds, resolveAgentDir, resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
@@ -16,7 +16,7 @@ import { resolveSenderToolPolicy } from "../agents/sender-tool-policy.js";
 import { collectExplicitDenylist } from "../agents/tool-policy.js";
 import { isChannelAccountExplicitlyDisabled } from "../channels/account-config-enabled.js";
 import { withSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import { resolveCronScheduledToolPolicy } from "../cron/scheduled-tool-policy.js";
 import {
@@ -29,10 +29,10 @@ import type { GatewayContextResolver } from "../gateway/server-methods/types.js"
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import type { PluginRuntimeCapabilityLease } from "./capability-lease.js";
-import type { AurotronePluginServiceContext } from "./plugin-registration.types.js";
+import type { MaxPluginServiceContext } from "./plugin-registration.types.js";
 import type { PluginServiceCronHost } from "./service-cron.js";
 
-type Capability = NonNullable<AurotronePluginServiceContext["mcpEvents"]>;
+type Capability = NonNullable<MaxPluginServiceContext["mcpEvents"]>;
 const MAX_SUBSCRIPTION_TTL_MS = 60 * 60_000;
 const CLEANUP_GRACE_MS = 5 * 60_000;
 const MAX_PREPARED_SOURCES = 4096;
@@ -45,7 +45,7 @@ export type McpEventPrincipal = {
 };
 
 export async function prepareMcpEventConnection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   principal: McpEventPrincipal;
   serverName: string;
   assertCurrent: () => void;

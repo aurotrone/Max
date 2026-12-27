@@ -15,7 +15,7 @@ import type { AgentHarnessAuthBindingFingerprintParams } from "../agents/harness
 import * as modelAuth from "../agents/model-auth.js";
 import * as configModule from "../config/config.js";
 import { createConfigFileSnapshot } from "../config/io.snapshot-shared.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as pluginArtifactIdentity from "../plugins/plugin-runtime-artifact-identity.js";
 import { createInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { createInferenceConfigFixture } from "./inference-config.test-support.js";
@@ -182,7 +182,7 @@ function mockAuth(apiKey = "verified-key") {
   });
 }
 
-async function bindingFor(baseConfig: AurotroneConfig, preparedRoute?: ConfiguredRoute) {
+async function bindingFor(baseConfig: MaxConfig, preparedRoute?: ConfiguredRoute) {
   const route = preparedRoute ?? (await requireRoute(baseConfig));
   const authFingerprint = requireFingerprint(
     fingerprintAuthProfileCredential({ profileId: "openai:verified", credential: profile }),
@@ -190,7 +190,7 @@ async function bindingFor(baseConfig: AurotroneConfig, preparedRoute?: Configure
   const agentHarnessId =
     route.runner === "embedded"
       ? route.agentHarnessRuntimeOverride === "auto"
-        ? "aurotrone"
+        ? "max"
         : (route.agentHarnessRuntimeOverride ?? "codex")
       : undefined;
   return createBinding(route, {
@@ -201,7 +201,7 @@ async function bindingFor(baseConfig: AurotroneConfig, preparedRoute?: Configure
     ...(agentHarnessId
       ? {
           agentHarnessId,
-          ...(agentHarnessId === "aurotrone"
+          ...(agentHarnessId === "max"
             ? {}
             : {
                 runtimeOwnerKind: "plugin-harness" as const,
@@ -219,10 +219,10 @@ type ConfiguredRoute = NonNullable<
 type EmbeddedRoute = Extract<ConfiguredRoute, { runner: "embedded" }>;
 type CliRoute = Extract<ConfiguredRoute, { runner: "cli" }>;
 
-async function requireRoute(baseConfig: AurotroneConfig): Promise<ConfiguredRoute>;
-async function requireRoute(baseConfig: AurotroneConfig, runner: "embedded"): Promise<EmbeddedRoute>;
-async function requireRoute(baseConfig: AurotroneConfig, runner: "cli"): Promise<CliRoute>;
-async function requireRoute(baseConfig: AurotroneConfig, runner?: ConfiguredRoute["runner"]) {
+async function requireRoute(baseConfig: MaxConfig): Promise<ConfiguredRoute>;
+async function requireRoute(baseConfig: MaxConfig, runner: "embedded"): Promise<EmbeddedRoute>;
+async function requireRoute(baseConfig: MaxConfig, runner: "cli"): Promise<CliRoute>;
+async function requireRoute(baseConfig: MaxConfig, runner?: ConfiguredRoute["runner"]) {
   const route = await resolveSystemAgentConfiguredRouteFromConfig(baseConfig);
   if (!route || (runner && route.runner !== runner)) {
     throw new Error("missing test route");
@@ -243,8 +243,8 @@ function createBinding(
 
 function codexHarnessConfig(
   profileId?: string,
-  plugins?: AurotroneConfig["plugins"],
-): AurotroneConfig {
+  plugins?: MaxConfig["plugins"],
+): MaxConfig {
   return {
     agents: {
       entries: {
@@ -280,7 +280,7 @@ function opaqueHarnessAuth(route: ConfiguredRoute, backendId = "codex") {
   };
 }
 
-async function opaqueHarnessBinding(baseConfig: AurotroneConfig) {
+async function opaqueHarnessBinding(baseConfig: MaxConfig) {
   const route = await requireRoute(baseConfig, "embedded");
   const binding = await createBinding(route, opaqueHarnessAuth(route));
   return { binding };
@@ -288,11 +288,11 @@ async function opaqueHarnessBinding(baseConfig: AurotroneConfig) {
 
 async function revalidate(
   binding: Awaited<ReturnType<typeof bindingFor>>,
-  baseConfig: AurotroneConfig,
+  baseConfig: MaxConfig,
 ) {
   const reader = vi.spyOn(configModule, "readConfigFileSnapshot").mockResolvedValue(
     createConfigFileSnapshot({
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       exists: true,
       valid: true,
       raw: null,
@@ -316,10 +316,10 @@ async function envAuthFixture() {
     agents: {
       defaults: {
         model: "openai/gpt-5.6",
-        models: { "openai/gpt-5.6": { agentRuntime: { id: "aurotrone" } } },
+        models: { "openai/gpt-5.6": { agentRuntime: { id: "max" } } },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const route = await requireRoute(baseConfig);
   const resolvedAuth = {
     apiKey: "env-key",
@@ -333,12 +333,12 @@ async function envAuthFixture() {
   };
 }
 
-describe("verified Aurotrone inference binding", () => {
+describe("verified Max inference binding", () => {
   it("invalidates an identity-less OAuth binding when its grant changes", async () => {
     const oauthConfig = {
       agents: { defaults: { model: "anthropic/claude-opus-4-8@anthropic:oauth" } },
       auth: { profiles: { "anthropic:oauth": { provider: "anthropic", mode: "oauth" } } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const route = await requireRoute(oauthConfig);
     const credential = {
       type: "oauth" as const,
@@ -356,7 +356,7 @@ describe("verified Aurotrone inference binding", () => {
     const binding = await createBinding(route, {
       authProfileId: "anthropic:oauth",
       authFingerprint,
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
     });
 
     vi.spyOn(authStore, "loadAuthProfileStoreForRuntimeAsync").mockImplementation(
@@ -401,7 +401,7 @@ describe("verified Aurotrone inference binding", () => {
     vi.spyOn(modelAuth, "resolveApiKeyForProviderCore").mockImplementation(resolveAuth);
     const binding = await createBinding(route, {
       authFingerprint,
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
       modelId: "gpt-5.6",
       modelApi: "openai-responses",
     });
@@ -417,7 +417,7 @@ describe("verified Aurotrone inference binding", () => {
     vi.spyOn(modelAuth, "resolveApiKeyForProviderCore").mockImplementation(resolveAuth);
 
     await expect(
-      createBinding(route, { authFingerprint, agentHarnessId: "aurotrone" }),
+      createBinding(route, { authFingerprint, agentHarnessId: "max" }),
     ).rejects.toThrow("no longer the active route owner");
     expect(resolveAuth).not.toHaveBeenCalled();
   });
@@ -427,7 +427,7 @@ describe("verified Aurotrone inference binding", () => {
       agents: {
         entries: { ops: { model: "claude-cli/claude-opus-5" } },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const route = await requireRoute(cliConfig, "cli");
     const resolveOwner = vi.fn(async () => "opaque-cli-owner");
     vi.spyOn(cliAuthEpoch, "resolveCliRuntimeOwnerFingerprint").mockImplementation(resolveOwner);
@@ -452,7 +452,7 @@ describe("verified Aurotrone inference binding", () => {
   it("invalidates a strict CLI credential when its package artifact changes", async () => {
     const cliConfig = {
       agents: { defaults: { model: "claude-cli/claude-opus-4-8" } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const route = await requireRoute(cliConfig, "cli");
     const resolveAuth = vi.fn(async () => "strict-cli-credential");
     const resolveArtifact = vi.fn(async () => "claude-cli-artifact-v1");
@@ -500,7 +500,7 @@ describe("verified Aurotrone inference binding", () => {
             },
           },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
 
       await expect(revalidate(binding, materialized)).resolves.toBe(binding.execution);
 
@@ -527,7 +527,7 @@ describe("verified Aurotrone inference binding", () => {
         },
       },
       auth: { profiles: { [profileId]: { provider: "claude-cli", mode: "api_key" } } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const credential = {
       type: "api_key" as const,
       provider: "claude-cli",
@@ -608,13 +608,13 @@ describe("verified Aurotrone inference binding", () => {
       agents: {
         defaults: {
           model: "openai/gpt-5.5@openai:verified",
-          models: { "openai/gpt-5.5": { agentRuntime: { id: "aurotrone" } } },
+          models: { "openai/gpt-5.5": { agentRuntime: { id: "max" } } },
         },
       },
       auth: {
         profiles: { "openai:verified": { provider: "openai", mode: "api_key" } },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const resolved = await requireRoute(harnessConfig, "embedded");
     const configuredRoute = {
       ...resolved,
@@ -631,13 +631,13 @@ describe("verified Aurotrone inference binding", () => {
     const binding = await createBinding(configuredRoute, {
       authProfileId: "openai:verified",
       authFingerprint,
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
       modelId: configuredRoute.model,
       modelApi: "openai-responses",
     });
 
-    expect(binding.execution).toMatchObject({ agentHarnessRuntimeOverride: "aurotrone" });
-    expect(binding.auth.agentHarnessId).toBe("aurotrone");
+    expect(binding.execution).toMatchObject({ agentHarnessRuntimeOverride: "max" });
+    expect(binding.auth.agentHarnessId).toBe("max");
     expect(describeSystemAgentConfigConflict(binding.execution.runConfig)).toBeUndefined();
   });
 
@@ -768,7 +768,7 @@ describe("verified Aurotrone inference binding", () => {
             },
           },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       vi.mocked(modelAuth.resolveApiKeyForProviderCore).mockRestore();
       const route = await requireRoute(bedrockConfig, "embedded");
       try {
@@ -790,15 +790,15 @@ describe("verified Aurotrone inference binding", () => {
         });
         expect(auth.mode).toBe("aws-sdk");
         const successfulAuth = {
-          agentHarnessId: "aurotrone",
+          agentHarnessId: "max",
           modelId,
           modelApi,
           runtimeOwnerKind: "aws-sdk" as const,
-          runtimeOwnerId: "aurotrone",
+          runtimeOwnerId: "max",
           runtimeOwnerFingerprint: requireFingerprint(
             fingerprintAwsSdkRuntimeOwner({
               provider: route.provider,
-              backendId: "aurotrone",
+              backendId: "max",
               auth,
             }),
           ),
@@ -824,7 +824,7 @@ describe("verified Aurotrone inference binding", () => {
               },
             },
           },
-        } satisfies AurotroneConfig;
+        } satisfies MaxConfig;
         const explicitKeyRoute = await requireRoute(explicitKeyConfig, "embedded");
         await expect(createBinding(explicitKeyRoute, successfulAuth)).rejects.toThrow(
           "no longer the active route owner",
@@ -840,7 +840,7 @@ describe("verified Aurotrone inference binding", () => {
           expect(
             fingerprintAwsSdkRuntimeOwner({
               provider: route.provider,
-              backendId: "aurotrone",
+              backendId: "max",
               auth,
             }),
           ).toBeUndefined();
@@ -888,11 +888,11 @@ describe("verified Aurotrone inference binding", () => {
     async ({ origin, sourcePath, installRecordHash }) => {
       vi.mocked(pluginArtifactIdentity.fingerprintPluginRuntimeArtifact).mockRestore();
       const runtimePath = "dist/index.js";
-      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-aurotrone-plugin-"));
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-max-plugin-"));
       try {
         const rootDir = path.join(tempDir, "provider-owner");
         const source = path.join(rootDir, sourcePath);
-        const manifestPath = path.join(rootDir, "aurotrone.plugin.json");
+        const manifestPath = path.join(rootDir, "max.plugin.json");
         const packageJsonPath = path.join(rootDir, "package.json");
         fs.mkdirSync(path.dirname(source), { recursive: true });
         fs.writeFileSync(source, "export const sourceRevision = 1;\n", "utf8");
@@ -900,7 +900,7 @@ describe("verified Aurotrone inference binding", () => {
         fs.mkdirSync(path.dirname(runtimeSource), { recursive: true });
         fs.writeFileSync(runtimeSource, "export const runtimeRevision = 1;\n", "utf8");
         fs.writeFileSync(manifestPath, '{"id":"provider-owner"}\n', "utf8");
-        fs.writeFileSync(packageJsonPath, '{"name":"@aurotrone/provider-owner"}\n', "utf8");
+        fs.writeFileSync(packageJsonPath, '{"name":"@max/provider-owner"}\n', "utf8");
 
         const record = pluginRecord("provider-owner", {
           origin,
@@ -912,12 +912,12 @@ describe("verified Aurotrone inference binding", () => {
         });
         const codexRootDir = path.join(tempDir, "codex");
         const codexSource = path.join(codexRootDir, "index.js");
-        const codexManifestPath = path.join(codexRootDir, "aurotrone.plugin.json");
+        const codexManifestPath = path.join(codexRootDir, "max.plugin.json");
         const codexPackageJsonPath = path.join(codexRootDir, "package.json");
         fs.mkdirSync(codexRootDir, { recursive: true });
         fs.writeFileSync(codexSource, "export const runtime = 'codex';\n", "utf8");
         fs.writeFileSync(codexManifestPath, '{"id":"codex"}\n', "utf8");
-        fs.writeFileSync(codexPackageJsonPath, '{"name":"@aurotrone/codex"}\n', "utf8");
+        fs.writeFileSync(codexPackageJsonPath, '{"name":"@max/codex"}\n', "utf8");
         const codexRecord = pluginRecord("codex", {
           rootDir: codexRootDir,
           manifestPath: codexManifestPath,
@@ -969,9 +969,9 @@ describe("verified Aurotrone inference binding", () => {
       remainsValid: false,
     },
   ])("projects the provider-owner policy when $name", async ({ plugins, remainsValid }) => {
-    const baseConfig = { ...config(), plugins: { allow: [] } } satisfies AurotroneConfig;
+    const baseConfig = { ...config(), plugins: { allow: [] } } satisfies MaxConfig;
     const binding = await bindingFor(baseConfig);
-    const changed = { ...config(), plugins } satisfies AurotroneConfig;
+    const changed = { ...config(), plugins } satisfies MaxConfig;
 
     const route = await revalidate(binding, changed);
 

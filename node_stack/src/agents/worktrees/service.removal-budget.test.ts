@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as gitExec from "../../infra/git-exec.js";
 import { flushLogger, resetLogger, setLoggerOverride } from "../../logging/logger.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import {
   expectPrivateMetadata,
   gitCommonDirectory,
@@ -36,7 +36,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     runLeaseTesting.resetForTest();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   });
 });
@@ -61,7 +61,7 @@ async function fixture(mode: "full" | "partial" = "full") {
   const root = tempDirs.make("worktree-removal-budget-");
   const source = await initializeRepository(root);
   const repo = mode === "partial" ? await partialRepository(root, source) : source;
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   const materialize = (
     names: string[],
     options: Partial<Parameters<typeof materializeManagedWorktreeFixtures>[0]> = {},
@@ -69,7 +69,7 @@ async function fixture(mode: "full" | "partial" = "full") {
     materializeManagedWorktreeFixtures({
       env,
       repoRoot: repo,
-      stateDir: env.AUROTRONE_STATE_DIR,
+      stateDir: env.MAX_STATE_DIR,
       now: 1,
       ownerKind: "session",
       names,
@@ -148,7 +148,7 @@ it("defers each missing-object checkout on its own capped backoff without blocki
     expect(retry.retryAt).toBeLessThanOrEqual(Date.now() + 2 * hour);
   }
 
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await git(repo, "checkout", "--detach", "main^");
   const sibling = (
     await materialize(["a-unpushed"], { repoFingerprint: records[0]!.repoFingerprint })
@@ -211,7 +211,7 @@ it("records nested repositories as terminal preserved checkouts across restart",
     attempts: 1,
     retryAt: null,
   });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const gc = await makeService(env).gc();
   expect(gc.removed).toEqual([]);
   expect(gc.failedCount).toBe(0);
@@ -283,7 +283,7 @@ it("caps permission failures and preserves bytes until an explicit repaired retr
       await setRetryAt(env, record!.id, Date.now() - 1);
     }
   }
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await makeService(env).gc();
   expect(attempts).toBe(3);
   expect(await read(record!.path)).toBe("retained changes\n");
@@ -304,7 +304,7 @@ it("re-arms stopped scratch clones without an explicit retry and preserves live 
   );
   const records = await materialize(["scratch-idle", "scratch-live"], { ownerId: "fixture-owner" });
   for (const record of records) {
-    const clone = path.join(record.path, ".aurotrone/tmp/landing/native");
+    const clone = path.join(record.path, ".max/tmp/landing/native");
     await fs.mkdir(path.dirname(clone), { recursive: true });
     await git(repo, "clone", "--local", repo, clone);
     await deferWorktreeCleanup(env, {
@@ -374,8 +374,8 @@ it.each([
       await fs.writeFile(pack, bytes);
     } else if (damage === "unpromised") {
       const record = records[0]!;
-      await git(record.path, "config", "user.name", "Aurotrone Test");
-      await git(record.path, "config", "user.email", "aurotrone-test@example.invalid");
+      await git(record.path, "config", "user.name", "Max Test");
+      await git(record.path, "config", "user.email", "max-test@example.invalid");
       await fs.writeFile(path.join(record.path, "README.md"), "local-only blob\n");
       await git(record.path, "add", "README.md");
       await git(record.path, "commit", "-m", "local change");
@@ -531,7 +531,7 @@ it.each(["idle", "retired"] as const)(
     expect(first?.retryAt).toBeGreaterThanOrEqual(attemptStarted + 2 * hour);
     expect(first?.retryAt).toBeLessThanOrEqual(Date.now() + 2 * hour);
     const delayed = await setRetryAt(env, record.id, Date.now() + hour);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     expect((await gc()).outcome).toBe("deferred");
     expect(attempts).toBe(1);
     expect(retryState(env, record.id)).toEqual(delayed);

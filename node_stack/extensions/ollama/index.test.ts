@@ -1,8 +1,8 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ProviderAuthMethod, ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ProviderAuthMethod, ProviderRuntimeModel } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../test-support/model-provider-config.test-support.js";
 import plugin from "./index.js";
@@ -44,8 +44,8 @@ vi.mock("./src/provider-models.js", async (importOriginal) => ({
   queryOllamaModelShowInfo: showMock,
 }));
 
-vi.mock("aurotrone/plugin-sdk/secret-input-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/secret-input-runtime")>();
+vi.mock("max/plugin-sdk/secret-input-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/secret-input-runtime")>();
   return {
     ...actual,
     resolveConfiguredSecretInputString: secretMock.mockImplementation(
@@ -54,8 +54,8 @@ vi.mock("aurotrone/plugin-sdk/secret-input-runtime", async (importOriginal) => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: guardedFetchMock,
 }));
 
@@ -99,7 +99,7 @@ function registerProvider(pluginConfig: Record<string, unknown> = {}) {
   return registerProviders(pluginConfig).find((provider) => provider.id === "ollama");
 }
 
-function registerProviders(pluginConfig: Record<string, unknown>, config: AurotroneConfig = {}) {
+function registerProviders(pluginConfig: Record<string, unknown>, config: MaxConfig = {}) {
   const registerProviderMock = vi.fn();
   plugin.register(
     createTestPluginApi({
@@ -165,7 +165,7 @@ describe("ollama missing-model recovery", () => {
     'model "qwen3:8b" not found, try pulling it first',
   ])("suggests pulling a missing model: %s", (detail) => {
     expect(registerProvider().formatUserFacingError?.(missingModel(detail))).toBe(
-      'Ollama model "qwen3:8b" was not found. Run `ollama pull qwen3:8b` on the configured Ollama host. Choose another model in the Aurotrone app instead.',
+      'Ollama model "qwen3:8b" was not found. Run `ollama pull qwen3:8b` on the configured Ollama host. Choose another model in the Max app instead.',
     );
   });
 
@@ -598,7 +598,7 @@ describe("ollama plugin", () => {
     modelsMock.mockResolvedValue({ reachable: true, models: [] });
     await registerProvider().auth[0].appGuidedSetup?.detectAvailability?.({
       config: {},
-      env: { AUROTRONE_DOCKER_SETUP: "1" },
+      env: { MAX_DOCKER_SETUP: "1" },
     });
     expect(modelsMock).toHaveBeenCalledWith("http://host.docker.internal:11434", {});
   });

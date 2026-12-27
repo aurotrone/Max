@@ -5,9 +5,9 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { GatewayServiceCommandConfig } from "../daemon/service-types.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import type { inspectOtherAurotroneProcesses } from "../infra/aurotrone-process-census.js";
+import type { inspectOtherMaxProcesses } from "../infra/max-process-census.js";
 import { writeArtifact as write } from "../plugins/public-surface.test-support.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
   changedStoreFiles,
   snapshotStoreFiles,
@@ -22,14 +22,14 @@ import {
 const { note, readCommand, census } = vi.hoisted(() => ({
   note: vi.fn(),
   readCommand: vi.fn<() => Promise<GatewayServiceCommandConfig | null>>(),
-  census: vi.fn<typeof inspectOtherAurotroneProcesses>(),
+  census: vi.fn<typeof inspectOtherMaxProcesses>(),
 }));
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note }));
 vi.mock("../daemon/service.js", () => ({
   resolveGatewayService: () => ({ readCommand }),
 }));
-vi.mock("../infra/aurotrone-process-census.js", () => ({
-  inspectOtherAurotroneProcesses: census,
+vi.mock("../infra/max-process-census.js", () => ({
+  inspectOtherMaxProcesses: census,
 }));
 
 const temp = useAutoCleanupTempDirTracker(afterEach);
@@ -47,7 +47,7 @@ beforeEach(() => {
   for (const directory of [environmentTmp, systemTmp]) {
     fs.mkdirSync(directory);
   }
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   for (const key of ["TMPDIR", "TMP", "TEMP"]) {
     vi.stubEnv(key, environmentTmp);
   }
@@ -74,9 +74,9 @@ function captureContext(repair: boolean, update = false) {
   const ctx = createDoctorHealthFlowContext({
     env: {
       HOME: parent,
-      AUROTRONE_HOME: parent,
-      AUROTRONE_STATE_DIR: stateDir,
-      ...(update ? { AUROTRONE_UPDATE_IN_PROGRESS: "1" } : {}),
+      MAX_HOME: parent,
+      MAX_STATE_DIR: stateDir,
+      ...(update ? { MAX_UPDATE_IN_PROGRESS: "1" } : {}),
     },
     options: { repair },
   });
@@ -105,9 +105,9 @@ async function runCaptureReport(repair = false, update = false) {
 
 async function duringMaintenance(run: () => Promise<string>) {
   const lease = acquireGatewayStateOwner({
-    databasePath: path.join(stateDir, "state", "aurotrone.sqlite"),
+    databasePath: path.join(stateDir, "state", "max.sqlite"),
   });
-  const scope = createAurotroneDatabaseMaintenanceScope({
+  const scope = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: lease.assertCurrent,
     assertDatabaseAccess: lease.assertDatabaseAccess,
@@ -132,7 +132,7 @@ function mockStats(rewrite: (target: fs.PathLike) => object) {
 }
 
 function capture(filename: string, contents: string, root = systemTmp) {
-  return write(path.join(root, `aurotrone-plugin-build-${filename}`), contents);
+  return write(path.join(root, `max-plugin-build-${filename}`), contents);
 }
 
 it("reports distinct temporary directories during update and deduplicates aliases", async () => {
@@ -140,7 +140,7 @@ it("reports distinct temporary directories during update and deduplicates aliase
   capture("env/source.cjs", "abc", environmentTmp);
   const systemFile = capture("system/source.cjs", "12345");
   capture("service/source.cjs", "1234567", serviceTmp);
-  const homeTmp = path.join(parent, ".aurotrone", "tmp");
+  const homeTmp = path.join(parent, ".max", "tmp");
   capture("home/source.cjs", "ab", homeTmp);
   fs.mkdirSync(stateDir);
   fs.symlinkSync(systemTmp, path.join(stateDir, "tmp"), "junction");
@@ -165,7 +165,7 @@ it.each([
   { mode: "nested file changed", reason: "created or changed during the current process" },
   { mode: "removal failed", reason: "Could not remove" },
 ])("preserves legacy captures without a removal receipt when $mode", async ({ mode, reason }) => {
-  const captureRoot = path.join(systemTmp, "aurotrone-plugin-build-legacy");
+  const captureRoot = path.join(systemTmp, "max-plugin-build-legacy");
   const file = write(path.join(captureRoot, "nested/source.cjs"), "captured source");
   if (mode === "nested file changed") {
     let fileReads = 0;
@@ -211,18 +211,18 @@ it("reclaims only tokenless capture roots and prints a receipt after successful 
   const tmp = path.join(stateDir, "tmp");
   const plugin = capture("old/source.cjs", "abc", tmp);
   capture("old/nested/module.cjs", "defg", tmp);
-  const catalogRoot = path.join(systemTmp, "aurotrone-model-catalog-old");
+  const catalogRoot = path.join(systemTmp, "max-model-catalog-old");
   const catalog = capture("one/package-0/source.cjs", "12345", catalogRoot);
   const second = capture("two/package-0/source.cjs", "678", catalogRoot);
   const managed = write(path.join(tmp, "plugin-captures/owner/captures/source.cjs"), "managed");
   const token = capture("modern/owner.sqlite", "custody");
   const nested = write(
-    path.join(tmp, "unrelated/aurotrone-plugin-build-nested/source.cjs"),
+    path.join(tmp, "unrelated/max-plugin-build-nested/source.cjs"),
     "nested",
   );
   const ordinaryFile = capture("file", "ordinary", tmp);
   const outside = write(path.join(parent, "outside/sentinel"), "x".repeat(1024));
-  fs.symlinkSync(path.dirname(outside), path.join(tmp, "aurotrone-plugin-build-link"), "junction");
+  fs.symlinkSync(path.dirname(outside), path.join(tmp, "max-plugin-build-link"), "junction");
   fs.symlinkSync(path.dirname(outside), path.join(path.dirname(plugin), "external"), "junction");
   fs.symlinkSync(path.dirname(plugin), path.join(path.dirname(plugin), "cycle"), "junction");
   inspectAsLaterProcess();
@@ -239,7 +239,7 @@ it("reclaims only tokenless capture roots and prints a receipt after successful 
   for (const preserved of [managed, token, nested, ordinaryFile, outside]) {
     expect(fs.existsSync(preserved), preserved).toBe(true);
   }
-  expect(fs.lstatSync(path.join(tmp, "aurotrone-plugin-build-link")).isSymbolicLink()).toBe(true);
+  expect(fs.lstatSync(path.join(tmp, "max-plugin-build-link")).isSymbolicLink()).toBe(true);
 });
 
 it("keeps inspection errors advisory and empty temporary directories silent", async () => {

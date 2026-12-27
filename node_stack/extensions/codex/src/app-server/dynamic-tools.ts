@@ -1,4 +1,4 @@
-import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
+import type { AgentToolResult } from "max/plugin-sdk/agent-core";
 import {
   createAgentToolResultMiddlewareRunner,
   extractMessagingToolSend,
@@ -26,7 +26,7 @@ import {
   sanitizeToolResult,
   type AnyAgentTool,
   type MessagingToolSend,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   collectAgentHarnessMessagingMediaUrls,
   copyInternalToolResultState,
@@ -41,15 +41,15 @@ import {
   type AgentHarnessToolResultTelemetry,
   type AcceptedSessionSpawn,
   type AgentHarnessToolExecutionSnapshot,
-} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { emitTrustedDiagnosticEvent } from "aurotrone/plugin-sdk/diagnostic-runtime";
-import type { RemoteWorkspaceFileReader } from "aurotrone/plugin-sdk/file-access-runtime";
-import { getRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/agent-harness-tool-runtime";
+import { emitTrustedDiagnosticEvent } from "max/plugin-sdk/diagnostic-runtime";
+import type { RemoteWorkspaceFileReader } from "max/plugin-sdk/file-access-runtime";
+import { getRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
 import {
   asNonArrayRecord,
   asOptionalRecord,
   isRecord,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   computerFrameImageIdentity,
   invalidateCodexComputerFrame,
@@ -321,8 +321,8 @@ export function createCodexDynamicToolBridge(params: {
       if (!toolEntry) {
         const executedArguments = asNonArrayRecord(call.arguments);
         const message = registeredToolNames.has(call.tool)
-          ? `Aurotrone tool is not available for this turn: ${call.tool}`
-          : `Unknown Aurotrone tool: ${call.tool}`;
+          ? `Max tool is not available for this turn: ${call.tool}`
+          : `Unknown Max tool: ${call.tool}`;
         const result = failedToolResult(message);
         presentTerminal(call.tool, result, true);
         notifyAgentToolResult(options?.onAgentToolResult, call.tool, result, true);

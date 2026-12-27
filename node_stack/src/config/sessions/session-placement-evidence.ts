@@ -1,13 +1,13 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { resolveIdentityPathViaExistingAncestor } from "../../infra/path-existence.js";
 import { isIncognitoSessionKey, normalizeAgentId } from "../../routing/session-key.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { matchesAgentDatabaseReadCandidatePath } from "../../state/aurotrone-agent-db-resources.js";
-import { retainAurotroneAgentDatabaseReadCandidates } from "../../state/aurotrone-agent-db.js";
+import { matchesAgentDatabaseReadCandidatePath } from "../../state/max-agent-db-resources.js";
+import { retainMaxAgentDatabaseReadCandidates } from "../../state/max-agent-db.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { captureMemoryExactSessionReader } from "./session-accessor.memory-exact-read.js";
 import type { SessionEntrySummary } from "./session-accessor.types.js";
 import { captureSessionActorStorageOwner } from "./session-actor-storage-binding.js";
@@ -30,7 +30,7 @@ export type PlacementSessionIdentityProbe = {
 };
 
 export async function readPlacementSessionIdentityEvidence(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   probes: readonly PlacementSessionIdentityProbe[],
   signal?: AbortSignal,
 ): Promise<SessionIdentityEvidenceResult[]> {
@@ -38,10 +38,10 @@ export async function readPlacementSessionIdentityEvidence(
   const selected = captureSessionActorStorageOwner({});
   const capturedEnv = cloneEnvWithPlatformSemantics(
     selected
-      ? { ...process.env, AUROTRONE_STATE_DIR: path.resolve(selected.path, "../../../..") }
+      ? { ...process.env, MAX_STATE_DIR: path.resolve(selected.path, "../../../..") }
       : process.env,
   );
-  const env = { ...capturedEnv, AUROTRONE_STATE_DIR: resolveStateDir(capturedEnv) };
+  const env = { ...capturedEnv, MAX_STATE_DIR: resolveStateDir(capturedEnv) };
   const results: SessionIdentityEvidenceResult[] = probes.map(() => ({ status: "absent" }));
   const incognito = probes.flatMap((probe, index) =>
     isIncognitoSessionKey(probe.sessionKey) ? [{ probe, index }] : [],
@@ -96,7 +96,7 @@ export async function readPlacementSessionIdentityEvidence(
       env: captured.env,
     };
     const inventoryRead = prepareSessionStoreTargetInventoryRead({ ...prepared, candidates });
-    const nativeReaders = retainAurotroneAgentDatabaseReadCandidates(
+    const nativeReaders = retainMaxAgentDatabaseReadCandidates(
       candidates.flatMap((candidate) => [
         candidate,
         { ...candidate, path: candidate.physicalPath },

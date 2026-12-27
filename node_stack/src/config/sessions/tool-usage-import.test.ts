@@ -4,7 +4,7 @@ import { createToolUsageTranscriptAccumulator } from "./tool-usage-import.js";
 
 it("does not attribute copied parent or rewind history to the executing child", () => {
   const scan = createToolUsageTranscriptAccumulator({
-    catalog: [{ id: "aurotrone:sample:lookup", name: "lookup" }],
+    catalog: [{ id: "max:sample:lookup", name: "lookup" }],
     since: 0,
     before: 1000,
   });
@@ -50,7 +50,7 @@ it("does not attribute copied parent or rewind history to the executing child", 
     150,
   );
   expect(scan.result()).toMatchObject({
-    rows: [{ toolId: "aurotrone:sample:lookup", score: 1, updatedAt: 150 }],
+    rows: [{ toolId: "max:sample:lookup", score: 1, updatedAt: 150 }],
     successfulCalls: 1,
     excluded: { inherited: 1 },
   });
@@ -59,8 +59,8 @@ it("does not attribute copied parent or rewind history to the executing child", 
 it("refuses ambiguous historical names but accepts the exact catalog target", () => {
   const scan = createToolUsageTranscriptAccumulator({
     catalog: [
-      { id: "aurotrone:first:lookup", name: "lookup" },
-      { id: "aurotrone:second:lookup", name: "lookup" },
+      { id: "max:first:lookup", name: "lookup" },
+      { id: "max:second:lookup", name: "lookup" },
     ],
     since: 0,
     before: 1000,
@@ -89,7 +89,7 @@ it("refuses ambiguous historical names but accepts the exact catalog target", ()
             type: "toolCall",
             id: "exact",
             name: "dispatch_action",
-            arguments: { id: "aurotrone:second:lookup" },
+            arguments: { id: "max:second:lookup" },
           },
         ],
       },
@@ -133,7 +133,7 @@ it("refuses ambiguous historical names but accepts the exact catalog target", ()
     150,
   );
   expect(scan.result()).toMatchObject({
-    rows: [{ toolId: "aurotrone:second:lookup", score: 1, updatedAt: 150 }],
+    rows: [{ toolId: "max:second:lookup", score: 1, updatedAt: 150 }],
     successfulCalls: 1,
     excluded: { unknownTools: 1, wrappers: 1 },
   });
@@ -141,7 +141,7 @@ it("refuses ambiguous historical names but accepts the exact catalog target", ()
 
 it("distinguishes Code Mode exec controls from real shell invocations", () => {
   const scan = createToolUsageTranscriptAccumulator({
-    catalog: [{ id: "aurotrone:core:exec", name: "exec" }],
+    catalog: [{ id: "max:core:exec", name: "exec" }],
     since: 0,
     before: 1000,
   });
@@ -170,7 +170,7 @@ it("distinguishes Code Mode exec controls from real shell invocations", () => {
     );
   }
   expect(scan.result()).toMatchObject({
-    rows: [{ toolId: "aurotrone:core:exec", score: 1, updatedAt: 150 }],
+    rows: [{ toolId: "max:core:exec", score: 1, updatedAt: 150 }],
     successfulCalls: 1,
     excluded: { wrappers: 1 },
   });
@@ -178,7 +178,7 @@ it("distinguishes Code Mode exec controls from real shell invocations", () => {
 
 it("recognizes Code Mode command aliases from their native result envelope", () => {
   const scan = createToolUsageTranscriptAccumulator({
-    catalog: [{ id: "aurotrone:core:exec", name: "exec" }],
+    catalog: [{ id: "max:core:exec", name: "exec" }],
     since: 0,
     before: 1000,
   });
@@ -214,7 +214,7 @@ it("recognizes Code Mode command aliases from their native result envelope", () 
 
 it("attributes a nested MCP dispatch to its exact id, never a same-named native tool", () => {
   const scan = createToolUsageTranscriptAccumulator({
-    catalog: [{ id: "aurotrone:notes:lookup", name: "lookup" }],
+    catalog: [{ id: "max:notes:lookup", name: "lookup" }],
     since: 0,
     before: 1000,
   });
@@ -264,8 +264,8 @@ it("attributes a nested MCP dispatch to its exact id, never a same-named native 
 it("backfills direct, bare-name dispatch, and Code Mode MCP calls from server evidence", () => {
   const scan = createToolUsageTranscriptAccumulator({
     catalog: [
-      { id: "aurotrone:core:exec", name: "exec" },
-      { id: "aurotrone:notes:granola__shadow", name: "granola__shadow" },
+      { id: "max:core:exec", name: "exec" },
+      { id: "max:notes:granola__shadow", name: "granola__shadow" },
     ],
     since: 0,
     before: 1000,
@@ -352,7 +352,7 @@ it("uses the persisted append timestamp consistently for lookback and coverage",
       timestamp: 90,
     },
   };
-  const catalog = [{ id: "aurotrone:sample:lookup", name: "lookup" }];
+  const catalog = [{ id: "max:sample:lookup", name: "lookup" }];
   const first = createToolUsageTranscriptAccumulator({ catalog, since: 100, before: 200 });
   first.append(event, 150);
   expect(first.result().successfulCalls).toBe(1);
@@ -374,7 +374,7 @@ it.each([
   "does not infer success from an omitted nested %s result",
   (status, isError, exclusion) => {
     const scan = createToolUsageTranscriptAccumulator({
-      catalog: [{ id: "aurotrone:core:process", name: "process" }],
+      catalog: [{ id: "max:core:process", name: "process" }],
       since: 0,
       before: 1000,
     });

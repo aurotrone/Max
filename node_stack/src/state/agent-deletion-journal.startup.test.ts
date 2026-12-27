@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import { isAgentDeletionBlocked, withAgentDeletion } from "../agents/agent-lifecycle-registry.js";
@@ -12,9 +12,9 @@ import { beginSessionEffect } from "../sessions/session-controller.lifecycle.js"
 import { createDeferredCore } from "../shared/deferred.js";
 import { beginAgentDeletionJournal as beginJournal } from "../test-utils/agent-deletion-journal.js";
 import {
-  withAurotroneTestState as withState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState as withState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   captureAgentDatabasePreparationJournal as captureJournal,
   createAgentDatabaseInspectionRefusal as inspectionRefusal,
@@ -34,19 +34,19 @@ import {
 } from "./agent-deletion-journal.js";
 import { readAgentDeletionJournalStatusInWorker as readJournalStatus } from "./agent-deletion-journal.read.js";
 import { journalInput as deletion, withoutHostSql } from "./agent-deletion-journal.test-support.js";
-import * as stateReads from "./aurotrone-state-db-readonly.js";
+import * as stateReads from "./max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync as closeStateDb,
-  openAurotroneStateDatabase as openStateDb,
-  runAurotroneStateWriteTransaction as writeState,
-} from "./aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath as stateSqlitePath } from "./aurotrone-state-db.paths.js";
-import * as readWorker from "./aurotrone-state-read-worker.js";
+  closeMaxStateDatabaseByPathAsync as closeStateDb,
+  openMaxStateDatabase as openStateDb,
+  runMaxStateWriteTransaction as writeState,
+} from "./max-state-db.js";
+import { resolveMaxStateSqlitePath as stateSqlitePath } from "./max-state-db.paths.js";
+import * as readWorker from "./max-state-read-worker.js";
 
-function pending(state: AurotroneTestState, agentId = "worker") {
+function pending(state: MaxTestState, agentId = "worker") {
   return inspectionRefusal({
     agentId,
-    paths: [path.join(state.agentDir(agentId), "aurotrone-agent.sqlite")],
+    paths: [path.join(state.agentDir(agentId), "max-agent.sqlite")],
     reason: "inspection pending",
     pending: true,
   });
@@ -139,8 +139,8 @@ it("invalidates known aliases of the same state without changing another state o
     openStateDb(options);
     const alias = state.path("state-alias");
     fs.symlinkSync(state.stateDir, alias, process.platform === "win32" ? "junction" : "dir");
-    const aliasOptions = { env: { ...state.env, AUROTRONE_STATE_DIR: alias } };
-    const otherOptions = { env: { ...state.env, AUROTRONE_STATE_DIR: state.path("other-state") } };
+    const aliasOptions = { env: { ...state.env, MAX_STATE_DIR: alias } };
+    const otherOptions = { env: { ...state.env, MAX_STATE_DIR: state.path("other-state") } };
     try {
       openStateDb(aliasOptions);
       openStateDb(otherOptions);
@@ -173,10 +173,10 @@ it("rejects stale journal absence when deletion arrives during native read clean
     const cleanupEntered = createDeferredCore();
     const releaseCleanup = createDeferredCore();
     let closed = false;
-    const captureSource = readWorker.captureAurotroneStateReadSource;
+    const captureSource = readWorker.captureMaxStateReadSource;
     let selected = false;
     const transport = vi
-      .spyOn(readWorker, "captureAurotroneStateReadSource")
+      .spyOn(readWorker, "captureMaxStateReadSource")
       .mockImplementation(() => {
         const source = captureSource();
         return {
@@ -235,7 +235,7 @@ it("rejects stale journal absence when deletion arrives during native read clean
 
 afterEach(() => vi.restoreAllMocks());
 
-function agentFixture(state: AurotroneTestState, agentId = "doomed") {
+function agentFixture(state: MaxTestState, agentId = "doomed") {
   const options = { env: state.env };
   const database = openStateDb(options);
   const paths = {
@@ -299,7 +299,7 @@ it("refuses the next turn after worker deletion and reopens it after rollback", 
 it("denies cold authority and publishes completion and recreation only on commit", async () => {
   await withState({ label: "deletion-status-commit" }, async (state) => {
     const fixture = agentFixture(state);
-    using reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+    using reads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
     const cfg = { agents: { entries: { main: {}, doomed: {} } } };
     const roster = async () => (await listGatewayAgentsBasic(cfg)).agents.map(({ id }) => id);
     const input = {

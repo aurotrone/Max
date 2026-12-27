@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { asRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { asRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { FACETIME_FEED_DEVICE_NAME, FACETIME_MIC_DEVICE_NAME } from "./audio-pump.js";
 import { firstLine } from "./command-output.js";
 import type { FaceTimeConfig } from "./config.js";
@@ -102,7 +102,7 @@ function findPhysicalOutputProblem(
   }
   if (
     devices.some((device) => device.name === defaults.output.name && device.virtual) ||
-    /BlackHole|Aurotrone-(?:Feed|Mic)/iu.test(defaults.output.name)
+    /BlackHole|Max-(?:Feed|Mic)/iu.test(defaults.output.name)
   ) {
     return `system output is virtual device ${defaults.output.name}`;
   }
@@ -111,7 +111,7 @@ function findPhysicalOutputProblem(
 
 export async function runFaceTimePreflight(params: {
   config: FaceTimeConfig;
-  fullConfig: AurotroneConfig;
+  fullConfig: MaxConfig;
   runtime: PluginRuntime;
   helperConnected: boolean;
   captureBinary: string;
@@ -137,7 +137,7 @@ export async function runFaceTimePreflight(params: {
     message:
       executable.code === 0
         ? params.captureBinary
-        : "capture helper is missing; reinstall with brew install aurotrone/tap/aurotrone-facetime",
+        : "capture helper is missing; reinstall with brew install max/tap/max-facetime",
   });
 
   const result = await runCommandWithTimeout(["/usr/bin/pgrep", "-x", "FaceTime"], {
@@ -157,8 +157,8 @@ export async function runFaceTimePreflight(params: {
   const audioDevices = profiler.code === 0 ? parseCoreAudioDevices(profiler.stdout ?? "") : [];
   const deviceNames = new Set(audioDevices.map((device) => device.name));
   for (const [id, label, deviceName] of [
-    ["paired-driver-mic", "Aurotrone microphone device", FACETIME_MIC_DEVICE_NAME],
-    ["paired-driver-feed", "Aurotrone feed device", FACETIME_FEED_DEVICE_NAME],
+    ["paired-driver-mic", "Max microphone device", FACETIME_MIC_DEVICE_NAME],
+    ["paired-driver-feed", "Max feed device", FACETIME_FEED_DEVICE_NAME],
   ] as const) {
     const found = deviceNames.has(deviceName);
     pushCheck(checks, {
@@ -167,7 +167,7 @@ export async function runFaceTimePreflight(params: {
       ok: found,
       message: found
         ? deviceName
-        : `missing ${deviceName}; run aurotrone gateway call facetime.installDriver --json`,
+        : `missing ${deviceName}; run max gateway call facetime.installDriver --json`,
     });
   }
 

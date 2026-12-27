@@ -159,14 +159,14 @@ const preparedCandidateDir = candidateFiles.length
 const env = {
   PATH: process.env.PATH,
   HOME: path.join(output, "home"),
-  AUROTRONE_HOME: path.join(output, "home"),
-  AUROTRONE_STATE_DIR: path.join(output, "state"),
+  MAX_HOME: path.join(output, "home"),
+  MAX_STATE_DIR: path.join(output, "state"),
   TMPDIR: path.join(output, "tmp"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
 };
 Object.assign(process.env, env);
-const { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync } =
-  await import("../../src/state/aurotrone-agent-db.js");
+const { runMaxAgentWriteTransaction, closeMaxAgentDatabasesAsync } =
+  await import("../../src/state/max-agent-db.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { appendTranscriptEventsInTransaction } =
@@ -238,7 +238,7 @@ try {
   for (const scope of scopes) {
     const events = createEvents(scope);
     fixtureHash.update(JSON.stringify(events));
-    runAurotroneAgentWriteTransaction((opened) => {
+    runMaxAgentWriteTransaction((opened) => {
       database = { agentId: opened.agentId, path: opened.path };
       writeSessionEntry(opened, scope.sessionKey, { sessionId: scope.sessionId, updatedAt: 1 });
       appendTranscriptEventsInTransaction(opened, scope, events);
@@ -260,7 +260,7 @@ try {
     );
   }
 } finally {
-  await closeAurotroneAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
+  await closeMaxAgentDatabasesAsync(env.MAX_STATE_DIR);
 }
 const { formatSqliteSessionFileMarker } =
   await import("../../src/config/sessions/legacy-sqlite-marker.js");
@@ -465,7 +465,7 @@ for (let sample = 0; sample < samples; sample++) {
         });
         try {
           await ready.promise;
-          worker.postMessage({ type: "aurotrone.worker-task-port", port: tasks.port2 }, [
+          worker.postMessage({ type: "max.worker-task-port", port: tasks.port2 }, [
             tasks.port2,
           ]);
           await taskReady.promise;

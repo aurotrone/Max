@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { prepareGithubIssue } from "../infra/github-issue.js";
 import { resolveOsHomeDir } from "../infra/home-dir.js";
 import type { DoctorSessionSqliteIssue } from "../infra/session-sqlite-migration-issues.js";
@@ -140,7 +140,7 @@ export function createSessionSqliteMigrationFailureIssue(
       ),
     );
   const body = [
-    "Aurotrone doctor generated this sanitized report from a local session SQLite migration recovery.",
+    "Max doctor generated this sanitized report from a local session SQLite migration recovery.",
     "",
     reportBody,
   ].join("\n");
@@ -257,7 +257,7 @@ function createFailureReportPayload(
     generatedAt: new Date().toISOString(),
     manifestPath: sanitizeFailureReportText(shortenFailureReportPath(manifestPath, home)),
     reason,
-    recoveryCommand: "aurotrone doctor --session-sqlite recover --github-issue",
+    recoveryCommand: "max doctor --session-sqlite recover --github-issue",
     restoreStatus: manifest?.restore?.status ?? "not_attempted",
     runId: manifest?.runId ?? path.basename(manifestPath, ".json"),
     targets,
@@ -272,7 +272,7 @@ function renderFailureMarkdown(payload: ReturnType<typeof createFailureReportPay
     `- Run: ${payload.runId}`,
     `- Failed: ${payload.failedAt ?? "not recorded"}`,
     `- Generated: ${payload.generatedAt}`,
-    `- Aurotrone version: ${payload.version}`,
+    `- Max version: ${payload.version}`,
     `- Reason: ${sanitizeFailureReportText(payload.reason)}`,
     `- Restore status: ${payload.restoreStatus}`,
     `- Recovery command: \`${payload.recoveryCommand}\``,

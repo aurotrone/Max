@@ -27,7 +27,7 @@ on:
       package_spec:
         description: Published package spec when source=npm
         required: false
-        default: aurotrone@beta
+        default: max@beta
         type: string
       package_url:
         description: HTTPS .tgz URL when source=url or source=trusted-url
@@ -115,9 +115,9 @@ on:
         default: ""
         type: string
       published_upgrade_survivor_baseline:
-        description: Published Aurotrone package baseline for the published-upgrade-survivor Docker lane
+        description: Published Max package baseline for the published-upgrade-survivor Docker lane
         required: false
-        default: aurotrone@latest
+        default: max@latest
         type: string
       published_upgrade_survivor_baselines:
         description: Optional baseline list; use supported-lines for latest/previous/extended, last-stable-4, all-since-2026.6.1, release-history, or exact June 2026+ versions
@@ -172,7 +172,7 @@ on:
       package_spec:
         description: Published package spec when source=npm
         required: false
-        default: aurotrone@beta
+        default: max@beta
         type: string
       target_context_ref:
         type: string
@@ -262,9 +262,9 @@ on:
         default: ""
         type: string
       published_upgrade_survivor_baseline:
-        description: Published Aurotrone package baseline for the published-upgrade-survivor Docker lane
+        description: Published Max package baseline for the published-upgrade-survivor Docker lane
         required: false
-        default: aurotrone@latest
+        default: max@latest
         type: string
       published_upgrade_survivor_baselines:
         description: Optional baseline list; use supported-lines for latest/previous/extended, last-stable-4, all-since-2026.6.1, release-history, or exact June 2026+ versions
@@ -311,13 +311,13 @@ on:
         description: Source commit recorded in the canonical package
         value: ${{ jobs.resolve_package.outputs.package_source_sha }}
       package_sha256:
-        description: Canonical Aurotrone package SHA-256
+        description: Canonical Max package SHA-256
         value: ${{ jobs.resolve_package.outputs.package_sha256 }}
       package_version:
-        description: Canonical Aurotrone package version
+        description: Canonical Max package version
         value: ${{ jobs.resolve_package.outputs.package_version }}
     secrets:
-      AUROTRONE_TRUSTED_PACKAGE_TOKEN:
+      MAX_TRUSTED_PACKAGE_TOKEN:
         required: false
       OPENAI_API_KEY:
         required: false
@@ -365,15 +365,15 @@ on:
         required: false
       OPENCODE_ZEN_API_KEY:
         required: false
-      AUROTRONE_LIVE_BROWSER_CDP_URL:
+      MAX_LIVE_BROWSER_CDP_URL:
         required: false
-      AUROTRONE_LIVE_SETUP_TOKEN:
+      MAX_LIVE_SETUP_TOKEN:
         required: false
-      AUROTRONE_LIVE_SETUP_TOKEN_MODEL:
+      MAX_LIVE_SETUP_TOKEN_MODEL:
         required: false
-      AUROTRONE_LIVE_SETUP_TOKEN_PROFILE:
+      MAX_LIVE_SETUP_TOKEN_PROFILE:
         required: false
-      AUROTRONE_LIVE_SETUP_TOKEN_VALUE:
+      MAX_LIVE_SETUP_TOKEN_VALUE:
         required: false
       GEMINI_API_KEY:
         required: false
@@ -407,25 +407,25 @@ on:
         required: false
       CLAUDE_CODE_OAUTH_TOKEN:
         required: false
-      AUROTRONE_CODEX_AUTH_JSON:
+      MAX_CODEX_AUTH_JSON:
         required: false
-      AUROTRONE_CODEX_CONFIG_TOML:
+      MAX_CODEX_CONFIG_TOML:
         required: false
-      AUROTRONE_CLAUDE_JSON:
+      MAX_CLAUDE_JSON:
         required: false
-      AUROTRONE_CLAUDE_CREDENTIALS_JSON:
+      MAX_CLAUDE_CREDENTIALS_JSON:
         required: false
-      AUROTRONE_CLAUDE_SETTINGS_JSON:
+      MAX_CLAUDE_SETTINGS_JSON:
         required: false
-      AUROTRONE_CLAUDE_SETTINGS_LOCAL_JSON:
+      MAX_CLAUDE_SETTINGS_LOCAL_JSON:
         required: false
-      AUROTRONE_GEMINI_SETTINGS_JSON:
+      MAX_GEMINI_SETTINGS_JSON:
         required: false
       FIREWORKS_API_KEY:
         required: false
-      AUROTRONE_QA_CONVEX_SITE_URL:
+      MAX_QA_CONVEX_SITE_URL:
         required: false
-      AUROTRONE_QA_CONVEX_SECRET_CI:
+      MAX_QA_CONVEX_SECRET_CI:
         required: false
 
 permissions:
@@ -499,15 +499,15 @@ jobs:
           } catch {
             throw new Error(message);
           }
-          const prefix = 'aurotrone/aurotrone/.github/workflows/package-acceptance.yml@';
+          const prefix = 'max/Max/.github/workflows/package-acceptance.yml@';
           const ref = typeof job?.workflow_ref === 'string' && job.workflow_ref.startsWith(prefix)
             ? job.workflow_ref.slice(prefix.length) : '';
           const namedRef = /^refs\/(?:heads|tags)\/([^\x00-\x20\x7f~^:?*[\]\\]+)$/.exec(ref);
           const validNamedRef = namedRef && namedRef[0] === ref && !ref.includes('..') && !ref.includes('@{') &&
             !ref.endsWith('.') && ref.split('/').every(part => part && !part.startsWith('.') && !part.endsWith('.lock'));
           const sha = job?.workflow_sha;
-          if (job?.workflow_repository !== 'aurotrone/aurotrone' ||
-              process.env.GITHUB_REPOSITORY !== 'aurotrone/aurotrone' ||
+          if (job?.workflow_repository !== 'max/Max' ||
+              process.env.GITHUB_REPOSITORY !== 'max/Max' ||
               typeof sha !== 'string' || sha.length !== 40 || !/^[0-9a-f]{40}$/.test(sha) ||
               (!validNamedRef && ref !== sha)) {
             throw new Error(message);
@@ -739,7 +739,7 @@ jobs:
         env:
           PACKAGE_REF: ${{ inputs.package_ref }}
         run: |
-          bash scripts/github/resolve-aurotrone-ref.sh \
+          bash scripts/github/resolve-max-ref.sh \
             --ref "$PACKAGE_REF" --github-output "$GITHUB_OUTPUT"
 
       - name: Acquire known package source
@@ -826,7 +826,7 @@ jobs:
           PUBLISHED_ARTIFACT: ${{ fromJSON(inputs.candidate_artifact_json || '{}').packagePublished == true }}
           TELEGRAM_MODE: ${{ inputs.telegram_mode }}
           TRUSTED_SOURCE_ID: ${{ inputs.trusted_source_id }}
-          AUROTRONE_TRUSTED_PACKAGE_TOKEN: ${{ secrets.AUROTRONE_TRUSTED_PACKAGE_TOKEN }}
+          MAX_TRUSTED_PACKAGE_TOKEN: ${{ secrets.MAX_TRUSTED_PACKAGE_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
@@ -852,10 +852,10 @@ jobs:
                 ("$SOURCE" == "ref" || "$SOURCE" == "artifact") ]]; then
             set -- \
               --plugin-registry-output-dir .artifacts/package-acceptance-telegram-plugin-registry \
-              --required-plugin-packages-json '["@aurotrone/codex"]'
+              --required-plugin-packages-json '["@max/codex"]'
           fi
 
-          node --import tsx scripts/resolve-aurotrone-package-candidate.mts \
+          node --import tsx scripts/resolve-max-package-candidate.mts \
             --source "$SOURCE" \
             --package-ref "$PACKAGE_REF" \
             --package-spec "$PACKAGE_SPEC" \
@@ -864,18 +864,18 @@ jobs:
             --trusted-source-id "$TRUSTED_SOURCE_ID" \
             --artifact-dir "${artifact_dir:-.}" \
             --output-dir .artifacts/docker-e2e-package \
-            --output-name aurotrone-current.tgz \
+            --output-name max-current.tgz \
             --metadata .artifacts/docker-e2e-package/package-candidate.json \
             --github-output "$GITHUB_OUTPUT" \
             "$@"
-          echo "package_file_name=aurotrone-current.tgz" >> "$GITHUB_OUTPUT"
+          echo "package_file_name=max-current.tgz" >> "$GITHUB_OUTPUT"
           if [[ "$SOURCE" == "artifact" ]]; then
             jq -e \
               --arg digest "$PACKAGE_SHA256" \
               --arg source_sha "$PACKAGE_SOURCE_SHA" \
               --arg version "$PACKAGE_VERSION" \
               '
-                .name == "aurotrone" and
+                .name == "max" and
                 .sha256 == $digest and
                 .packageSourceSha == $source_sha and
                 .version == $version
@@ -923,19 +923,19 @@ jobs:
           fallback_baseline="$FALLBACK_BASELINE"
           npm_versions_json=""
           npm_dist_tags_json=""
-          if [[ "$fallback_baseline" == "aurotrone@latest" ||
+          if [[ "$fallback_baseline" == "max@latest" ||
                 "$REQUESTED_BASELINES" == *"supported-lines"* ||
                 "$REQUESTED_BASELINES" == *"release-history"* ||
                 "$REQUESTED_BASELINES" == *"all-since-"* ||
                 "$REQUESTED_BASELINES" == *"last-stable-"* ]]; then
-            npm_versions_json="$RUNNER_TEMP/aurotrone-npm-versions.json"
-            npm view aurotrone versions --json --silent --prefer-online > "$npm_versions_json"
+            npm_versions_json="$RUNNER_TEMP/max-npm-versions.json"
+            npm view max versions --json --silent --prefer-online > "$npm_versions_json"
           fi
           if [[ "$REQUESTED_BASELINES" == *"supported-lines"* ]]; then
-            npm_dist_tags_json="$RUNNER_TEMP/aurotrone-npm-dist-tags.json"
-            npm view aurotrone dist-tags --json --silent --prefer-online > "$npm_dist_tags_json"
+            npm_dist_tags_json="$RUNNER_TEMP/max-npm-dist-tags.json"
+            npm view max dist-tags --json --silent --prefer-online > "$npm_dist_tags_json"
           fi
-          if [[ "$fallback_baseline" == "aurotrone@latest" ]]; then
+          if [[ "$fallback_baseline" == "max@latest" ]]; then
             fallback_baseline="$(node scripts/lib/release-upgrade-baseline.mjs \
               --candidate-version "$CANDIDATE_VERSION" \
               --candidate-published "$CANDIDATE_PUBLISHED" \
@@ -944,7 +944,7 @@ jobs:
           fi
           releases_json=""
           if [[ "$REQUESTED_BASELINES" == *"release-history"* || "$REQUESTED_BASELINES" == *"all-since-"* || "$REQUESTED_BASELINES" == *"last-stable-"* ]]; then
-            releases_json=".artifacts/package-candidate-input/aurotrone-releases.json"
+            releases_json=".artifacts/package-candidate-input/max-releases.json"
             gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases?per_page=100" |
               jq '[.[][] | {tagName: .tag_name, publishedAt: .published_at, isPrerelease: .prerelease}]' > "$releases_json"
           fi
@@ -985,11 +985,11 @@ jobs:
             const spec = normalizeUpgradeSurvivorBaselineSpec(raw);
             if (!spec) throw new Error('missing upgrade baseline');
             if (!captured.has(spec)) {
-              const value = /^aurotrone@[0-9]/u.test(spec) ? spec :
+              const value = /^max@[0-9]/u.test(spec) ? spec :
                 normalizeUpgradeSurvivorBaselineSpec(resolveNpmJsonString(JSON.parse(execFileSync('npm',
                   ['view', spec, 'version', '--json', '--silent', '--prefer-online'],
                   { encoding: 'utf8', timeout: 60000, maxBuffer: 1024 * 1024 }))));
-              if (!/^aurotrone@[0-9]/u.test(value ?? '')) throw new Error('upgrade baseline did not resolve to an exact version');
+              if (!/^max@[0-9]/u.test(value ?? '')) throw new Error('upgrade baseline did not resolve to an exact version');
               assertSupportedUpgradeSurvivorBaselineSpec(value);
               captured.set(spec, value);
             }
@@ -1028,7 +1028,7 @@ jobs:
             baseline_scope: options.upgradeSurvivorBaselineScope,
           })) {
             if (/[\r\n]/u.test(value)) {
-              let delimiter = 'AUROTRONE_ADMISSION_OUTPUT';
+              let delimiter = 'MAX_ADMISSION_OUTPUT';
               const lines = value.split(/\r\n|\r|\n/u);
               while (lines.includes(delimiter)) delimiter += '_';
               appendFileSync(process.env.GITHUB_OUTPUT, `${key}<<${delimiter}\n${value}\n${delimiter}\n`);
@@ -1053,7 +1053,7 @@ jobs:
             echo "Resolved package source differs from the admitted pre-pack source." >&2
             exit 1
           }
-          bash scripts/github/resolve-aurotrone-ref.sh \
+          bash scripts/github/resolve-max-ref.sh \
             --ref "$PACKAGE_SOURCE_SHA" --expected-sha "$PACKAGE_SOURCE_SHA"
 
       - name: Acquire resolved package source
@@ -1101,7 +1101,7 @@ jobs:
           compression-level: 0
           name: ${{ env.PACKAGE_ARTIFACT_NAME }}
           path: |
-            .artifacts/docker-e2e-package/aurotrone-current.tgz
+            .artifacts/docker-e2e-package/max-current.tgz
             .artifacts/docker-e2e-package/package-candidate.json
           retention-days: 14
           if-no-files-found: error
@@ -1216,7 +1216,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          package=".artifacts/docker-e2e-package/aurotrone-current.tgz"
+          package=".artifacts/docker-e2e-package/max-current.tgz"
           actual_sha256="$(sha256sum "$package" | awk '{print $1}')"
           [[ "$actual_sha256" == "$EXPECTED_PACKAGE_SHA256" ]] || {
             echo "Canonical package artifact SHA-256 differs from the resolver output." >&2
@@ -1289,40 +1289,40 @@ jobs:
           SOURCE_ARTIFACT_DIGEST: ${{ inputs.artifact_digest }}
           EXPECTED_PACKAGE_SHA256: ${{ needs.resolve_package.outputs.package_sha256 }}
           EXPECTED_PACKAGE_VERSION: ${{ needs.resolve_package.outputs.package_version }}
-          AUROTRONE_DOCKER_E2E_SELECTED_SHA: ${{ needs.resolve_package.outputs.package_source_sha }}
-          AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: ${{ needs.resolve_package.outputs.package_version }}
-          AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: ${{ needs.resolve_package.outputs.prepublish_plugin_registry_json != '' && format('{0}/.artifacts/prepublish-plugin-registry', github.workspace) || '' }}
-          AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: ${{ fromJSON(needs.resolve_package.outputs.prepublish_plugin_registry_json || '{}').prepublishPluginRegistryManifestSha256 || '' }}
+          MAX_DOCKER_E2E_SELECTED_SHA: ${{ needs.resolve_package.outputs.package_source_sha }}
+          MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: ${{ needs.resolve_package.outputs.package_version }}
+          MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: ${{ needs.resolve_package.outputs.prepublish_plugin_registry_json != '' && format('{0}/.artifacts/prepublish-plugin-registry', github.workspace) || '' }}
+          MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: ${{ fromJSON(needs.resolve_package.outputs.prepublish_plugin_registry_json || '{}').prepublishPluginRegistryManifestSha256 || '' }}
         shell: bash
         run: |
           set -euo pipefail
-          package="$PWD/.artifacts/docker-e2e-package/aurotrone-current.tgz"
+          package="$PWD/.artifacts/docker-e2e-package/max-current.tgz"
           [[ "$(sha256sum "$package" | awk '{print $1}')" == "$EXPECTED_PACKAGE_SHA256" ]]
-          npm_tool="$RUNNER_TEMP/aurotrone-npm12-tool"
-          install_home="$RUNNER_TEMP/aurotrone-npm12-home"
-          install_prefix="$RUNNER_TEMP/aurotrone-npm12-prefix"
+          npm_tool="$RUNNER_TEMP/max-npm12-tool"
+          install_home="$RUNNER_TEMP/max-npm12-home"
+          install_prefix="$RUNNER_TEMP/max-npm12-prefix"
           mkdir -p "$install_home" "$install_prefix"
           npm install -g --prefix "$npm_tool" npm@12.0.2
           export PATH="$npm_tool/bin:$install_prefix/bin:$PATH"
           [[ "$(npm --version)" == "12.0.2" ]]
           HOME="$install_home" \
-            NPM_CONFIG_CACHE="$RUNNER_TEMP/aurotrone-npm12-cache" \
+            NPM_CONFIG_CACHE="$RUNNER_TEMP/max-npm12-cache" \
             NPM_CONFIG_PREFIX="$install_prefix" \
-            AUROTRONE_VERSION="$package" \
+            MAX_VERSION="$package" \
             bash scripts/e2e/lib/prepublish-plugin-registry.sh \
               bash scripts/install.sh --install-method npm --no-prompt --no-onboard
           source scripts/docker/install-sh-common/version-parse.sh
-          installed_version="$(extract_aurotrone_semver "$("$install_prefix/bin/aurotrone" --version)")"
+          installed_version="$(extract_max_semver "$("$install_prefix/bin/max" --version)")"
           [[ "$installed_version" == "$EXPECTED_PACKAGE_VERSION" ]] || {
-            echo "Installed Aurotrone version $installed_version differs from expected $EXPECTED_PACKAGE_VERSION." >&2
+            echo "Installed Max version $installed_version differs from expected $EXPECTED_PACKAGE_VERSION." >&2
             exit 1
           }
-          pending="$install_prefix/lib/node_modules/aurotrone/.aurotrone-lifecycle-pending"
-          legacy_guard="$install_prefix/lib/node_modules/aurotrone/dist/aurotrone-install-guard"
+          pending="$install_prefix/lib/node_modules/max/.max-lifecycle-pending"
+          legacy_guard="$install_prefix/lib/node_modules/max/dist/max-install-guard"
           [[ ! -e "$pending" ]]
           [[ ! -e "$legacy_guard" ]]
           # Preserve the complete measured tree even when the following budget gate fails.
-          package_root="$install_prefix/lib/node_modules/aurotrone"
+          package_root="$install_prefix/lib/node_modules/max"
           INVENTORY_TOOLING_SHA="$(git rev-parse HEAD)" INVENTORY_NPM_VERSION="$(npm --version)" \
             node --input-type=module - "$package_root" "$RUNNER_TEMP/npm12-installed-tree.jsonl" <<'NODE'
           import fs from 'node:fs';
@@ -1370,7 +1370,7 @@ jobs:
               workflowSha: process.env.GITHUB_WORKFLOW_SHA,
               checkoutSha: process.env.INVENTORY_TOOLING_SHA,
               runId: process.env.GITHUB_RUN_ID, runAttempt: process.env.GITHUB_RUN_ATTEMPT,
-              packageSourceSha: process.env.AUROTRONE_DOCKER_E2E_SELECTED_SHA,
+              packageSourceSha: process.env.MAX_DOCKER_E2E_SELECTED_SHA,
               packageSha256: process.env.EXPECTED_PACKAGE_SHA256,
               packageVersion: process.env.EXPECTED_PACKAGE_VERSION,
               sourceArtifact: {
@@ -1394,7 +1394,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node scripts/check-aurotrone-installed-package-budget.mts "$RUNNER_TEMP/aurotrone-npm12-prefix/lib/node_modules/aurotrone"
+          node scripts/check-max-installed-package-budget.mts "$RUNNER_TEMP/max-npm12-prefix/lib/node_modules/max"
 
       - name: Upload npm 12 installed tree inventory
         if: always() && steps.npm12_install.outcome == 'success'
@@ -1407,14 +1407,14 @@ jobs:
 
       - name: Check packaged 1Password SecretRef resolver in managed layout
         shell: bash
-        run: node scripts/check-managed-onepassword-resolver.mjs "$RUNNER_TEMP/aurotrone-npm12-prefix"
+        run: node scripts/check-managed-onepassword-resolver.mjs "$RUNNER_TEMP/max-npm12-prefix"
 
       - name: Check Bonjour native entry in installed package
         shell: bash
         run: |
           set -euo pipefail
           node --experimental-import-meta-resolve --input-type=module - \
-            "$RUNNER_TEMP/aurotrone-npm12-prefix/lib/node_modules/aurotrone/dist" <<'NODE'
+            "$RUNNER_TEMP/max-npm12-prefix/lib/node_modules/max/dist" <<'NODE'
           import assert from 'node:assert/strict';
           import { globSync, readFileSync } from 'node:fs';
           import { join } from 'node:path';
@@ -1438,7 +1438,7 @@ jobs:
       - name: Check headless cron script background child
         run: |
           env -i PATH="$PATH" TMPDIR="$RUNNER_TEMP" bash scripts/e2e/cron-script-child-outlives-job.sh \
-            "$RUNNER_TEMP/aurotrone-npm12-prefix/bin/aurotrone"
+            "$RUNNER_TEMP/max-npm12-prefix/bin/max"
 
   docker_acceptance:
     name: Docker product acceptance (artifact-only)
@@ -1449,7 +1449,7 @@ jobs:
       contents: read
       packages: read
       pull-requests: read
-    uses: ./.github/workflows/aurotrone-live-and-e2e-checks-reusable.yml
+    uses: ./.github/workflows/max-live-and-e2e-checks-reusable.yml
     with: &docker_acceptance_inputs
       runner_group: ${{ inputs.runner_group }}
       ref: ${{ needs.resolve_package.outputs.package_source_sha }}
@@ -1512,11 +1512,11 @@ jobs:
       MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
       OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
       OPENCODE_ZEN_API_KEY: ${{ secrets.OPENCODE_ZEN_API_KEY }}
-      AUROTRONE_LIVE_BROWSER_CDP_URL: ${{ secrets.AUROTRONE_LIVE_BROWSER_CDP_URL }}
-      AUROTRONE_LIVE_SETUP_TOKEN: ${{ secrets.AUROTRONE_LIVE_SETUP_TOKEN }}
-      AUROTRONE_LIVE_SETUP_TOKEN_MODEL: ${{ secrets.AUROTRONE_LIVE_SETUP_TOKEN_MODEL }}
-      AUROTRONE_LIVE_SETUP_TOKEN_PROFILE: ${{ secrets.AUROTRONE_LIVE_SETUP_TOKEN_PROFILE }}
-      AUROTRONE_LIVE_SETUP_TOKEN_VALUE: ${{ secrets.AUROTRONE_LIVE_SETUP_TOKEN_VALUE }}
+      MAX_LIVE_BROWSER_CDP_URL: ${{ secrets.MAX_LIVE_BROWSER_CDP_URL }}
+      MAX_LIVE_SETUP_TOKEN: ${{ secrets.MAX_LIVE_SETUP_TOKEN }}
+      MAX_LIVE_SETUP_TOKEN_MODEL: ${{ secrets.MAX_LIVE_SETUP_TOKEN_MODEL }}
+      MAX_LIVE_SETUP_TOKEN_PROFILE: ${{ secrets.MAX_LIVE_SETUP_TOKEN_PROFILE }}
+      MAX_LIVE_SETUP_TOKEN_VALUE: ${{ secrets.MAX_LIVE_SETUP_TOKEN_VALUE }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -1533,13 +1533,13 @@ jobs:
       BYTEPLUS_ACCESS_KEY_ID: ${{ secrets.BYTEPLUS_ACCESS_KEY_ID }}
       BYTEPLUS_SECRET_ACCESS_KEY: ${{ secrets.BYTEPLUS_SECRET_ACCESS_KEY }}
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-      AUROTRONE_CODEX_AUTH_JSON: ${{ secrets.AUROTRONE_CODEX_AUTH_JSON }}
-      AUROTRONE_CODEX_CONFIG_TOML: ${{ secrets.AUROTRONE_CODEX_CONFIG_TOML }}
-      AUROTRONE_CLAUDE_JSON: ${{ secrets.AUROTRONE_CLAUDE_JSON }}
-      AUROTRONE_CLAUDE_CREDENTIALS_JSON: ${{ secrets.AUROTRONE_CLAUDE_CREDENTIALS_JSON }}
-      AUROTRONE_CLAUDE_SETTINGS_JSON: ${{ secrets.AUROTRONE_CLAUDE_SETTINGS_JSON }}
-      AUROTRONE_CLAUDE_SETTINGS_LOCAL_JSON: ${{ secrets.AUROTRONE_CLAUDE_SETTINGS_LOCAL_JSON }}
-      AUROTRONE_GEMINI_SETTINGS_JSON: ${{ secrets.AUROTRONE_GEMINI_SETTINGS_JSON }}
+      MAX_CODEX_AUTH_JSON: ${{ secrets.MAX_CODEX_AUTH_JSON }}
+      MAX_CODEX_CONFIG_TOML: ${{ secrets.MAX_CODEX_CONFIG_TOML }}
+      MAX_CLAUDE_JSON: ${{ secrets.MAX_CLAUDE_JSON }}
+      MAX_CLAUDE_CREDENTIALS_JSON: ${{ secrets.MAX_CLAUDE_CREDENTIALS_JSON }}
+      MAX_CLAUDE_SETTINGS_JSON: ${{ secrets.MAX_CLAUDE_SETTINGS_JSON }}
+      MAX_CLAUDE_SETTINGS_LOCAL_JSON: ${{ secrets.MAX_CLAUDE_SETTINGS_LOCAL_JSON }}
+      MAX_GEMINI_SETTINGS_JSON: ${{ secrets.MAX_GEMINI_SETTINGS_JSON }}
       FIREWORKS_API_KEY: ${{ secrets.FIREWORKS_API_KEY }}
 
   docker_acceptance_registry:
@@ -1551,7 +1551,7 @@ jobs:
       contents: read
       packages: read
       pull-requests: read
-    uses: ./.github/workflows/aurotrone-live-and-e2e-checks-reusable.yml
+    uses: ./.github/workflows/max-live-and-e2e-checks-reusable.yml
     with: *docker_acceptance_inputs
     secrets: *docker_acceptance_secrets
 
@@ -1579,14 +1579,14 @@ jobs:
       prepublish_plugin_registry_artifact_run_id: ${{ fromJSON(needs.resolve_package.outputs.prepublish_plugin_registry_json || '{}').prepublishPluginRegistryArtifactRunId || '' }}
       prepublish_plugin_registry_artifact_run_attempt: ${{ fromJSON(needs.resolve_package.outputs.prepublish_plugin_registry_json || '{}').prepublishPluginRegistryArtifactRunAttempt || '' }}
       prepublish_plugin_registry_manifest_sha256: ${{ fromJSON(needs.resolve_package.outputs.prepublish_plugin_registry_json || '{}').prepublishPluginRegistryManifestSha256 || '' }}
-      package_label: aurotrone@${{ needs.resolve_package.outputs.package_version }}
+      package_label: max@${{ needs.resolve_package.outputs.package_version }}
       harness_ref: ${{ needs.resolve_package.outputs.tooling_sha }}
       provider_mode: ${{ needs.resolve_package.outputs.telegram_mode }}
       scenario: ${{ needs.resolve_package.outputs.telegram_scenarios }}
     secrets:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}
-      AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}
+      MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}
+      MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}
 
   summary:
     name: Verify package acceptance

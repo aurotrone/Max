@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   canonicalizePath,
   listWorkshopChanges,
@@ -9,7 +9,7 @@ import {
   resolveAgentSandboxMode,
   resolveEffectiveAgentRuntime,
   type WorkshopChange,
-} from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
+} from "max/plugin-sdk/skill-workshop-host-runtime";
 import { resolveSkillWorkshopConfig } from "./config.js";
 import { archiveUnusedWorkshopSkill, listWorkshopSkills, WorkshopWriteError } from "./library.js";
 import { getWorkshopRuntime, readWorkshopRuntimeConfig, workshopLog } from "./runtime.js";
@@ -24,7 +24,7 @@ function mentionsSkill(text: string, name: string): boolean {
 }
 
 export async function archiveUnusedWorkshopSkills(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
   nowMs = Date.now(),
 ): Promise<WorkshopChange[]> {
@@ -42,7 +42,7 @@ export async function archiveUnusedWorkshopSkills(
     modelId: model.model,
     agentId,
   });
-  if (agentRuntime !== "aurotrone") {
+  if (agentRuntime !== "max") {
     return [];
   }
   const skills = await listWorkshopSkills(config, agentId);

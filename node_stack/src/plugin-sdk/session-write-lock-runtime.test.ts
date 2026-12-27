@@ -25,15 +25,15 @@ describe("Plugin SDK session write-lock compatibility stubs", () => {
   it("retains the historical resolver defaults", () => {
     expect(
       resolveSessionWriteLockAcquireTimeoutMs(undefined, {
-        AUROTRONE_SESSION_WRITE_LOCK_ACQUIRE_TIMEOUT_MS: "1",
+        MAX_SESSION_WRITE_LOCK_ACQUIRE_TIMEOUT_MS: "1",
       }),
     ).toBe(60_000);
     expect(
       resolveSessionWriteLockOptions(undefined, {
         env: {
-          AUROTRONE_SESSION_WRITE_LOCK_ACQUIRE_TIMEOUT_MS: "1",
-          AUROTRONE_SESSION_WRITE_LOCK_STALE_MS: "1",
-          AUROTRONE_SESSION_WRITE_LOCK_MAX_HOLD_MS: "1",
+          MAX_SESSION_WRITE_LOCK_ACQUIRE_TIMEOUT_MS: "1",
+          MAX_SESSION_WRITE_LOCK_STALE_MS: "1",
+          MAX_SESSION_WRITE_LOCK_MAX_HOLD_MS: "1",
         },
         maxHoldMsFallback: 1,
       }),

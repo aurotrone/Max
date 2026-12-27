@@ -840,7 +840,7 @@ describe("Discord model picker rendering", () => {
       throw new Error("models view did not render a runtime select");
     }
     expect(runtimeSelect.options?.find((option) => option.value === "codex")?.default).toBe(true);
-    expect(runtimeSelect.options?.find((option) => option.value === "aurotrone")?.default).toBe(
+    expect(runtimeSelect.options?.find((option) => option.value === "max")?.default).toBe(
       false,
     );
 
@@ -872,7 +872,7 @@ describe("Discord model picker rendering", () => {
       currentModel: "openai/gpt-4.1",
       pendingModel: "openai/gpt-4o",
       pendingModelIndex: 2,
-      pendingRuntime: "aurotrone",
+      pendingRuntime: "max",
     });
 
     const modelSelect = rows[2]?.components?.find(
@@ -1140,7 +1140,7 @@ describe("Discord model picker recents view", () => {
 });
 
 describe("model-specific runtime view", () => {
-  const builtin = { id: "aurotrone", label: "Aurotrone", description: "Built-in runtime" };
+  const builtin = { id: "max", label: "Max", description: "Built-in runtime" };
   const native = { id: "codex", label: "Codex", description: "Native runtime" };
   it("renders the selected model's choices instead of the provider union", () => {
     const data = {

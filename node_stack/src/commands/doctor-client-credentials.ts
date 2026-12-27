@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import { openClientCredentialCustody } from "../infra/client-credential-store.js";
 import type { RuntimeEnv } from "../runtime.js";
-import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { isStatePostgres } from "../state/max-state-db-engine.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import type { DoctorDatabasePreflight } from "./doctor-database-preflight.js";
 import type { DoctorOptions, DoctorPrompter } from "./doctor-prompter.js";
 import { preparePostgresClientCredentials } from "./startup-client-credentials.js";
@@ -15,7 +15,7 @@ export async function prepareDoctorClientCredentials(params: {
   maintenanceActive: boolean;
   schemas: DoctorDatabasePreflight;
 }): Promise<boolean> {
-  if (!isStatePostgres() || !fs.existsSync(resolveAurotroneStateSqlitePath())) {
+  if (!isStatePostgres() || !fs.existsSync(resolveMaxStateSqlitePath())) {
     return true;
   }
   if (
@@ -53,7 +53,7 @@ export async function prepareDoctorClientCredentials(params: {
         requiresInteractiveConfirmation: true,
       })));
   if (!approved) {
-    params.runtime.log("Local credentials were not repaired. Run aurotrone doctor --fix --yes.");
+    params.runtime.log("Local credentials were not repaired. Run max doctor --fix --yes.");
     return false;
   }
   await preparePostgresClientCredentials(process.env, params.runtime, true);

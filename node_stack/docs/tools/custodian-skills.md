@@ -8,9 +8,9 @@ read_when:
   - Planning operational skill coverage
 ---
 
-Custodian skills are release-versioned operational playbooks shipped with Aurotrone. They live under `custodian-skills/` in the package. They load at the bundled-skill precedence tier, but only for the agent resolved by `agents.defaults.systemAgent.agentId`.
+Custodian skills are release-versioned operational playbooks shipped with Max. They live under `custodian-skills/` in the package. They load at the bundled-skill precedence tier, but only for the agent resolved by `agents.defaults.systemAgent.agentId`.
 
-When that setting is absent, Aurotrone falls back to a retained legacy default owner, the sole configured agent, or legacy `main` when no explicit agent roster exists. If several agents are configured without a system agent or retained legacy owner, no agent receives the library. For every other agent, Custodian skills are absent from discovery, snapshots, slash-command catalogs, sandbox sync, and the model-facing skills prompt.
+When that setting is absent, Max falls back to a retained legacy default owner, the sole configured agent, or legacy `main` when no explicit agent roster exists. If several agents are configured without a system agent or retained legacy owner, no agent receives the library. For every other agent, Custodian skills are absent from discovery, snapshots, slash-command catalogs, sandbox sync, and the model-facing skills prompt.
 
 Normal skill controls still apply. `skills.entries.<name>.enabled: false` disables an individual Custodian skill, and agent skill allowlists can narrow the final set. See [Skills config](/tools/skills-config).
 
@@ -19,8 +19,8 @@ Normal skill controls still apply. `skills.entries.<name>.enabled: false` disabl
 Every shipped Custodian skill uses the same five sections in this order:
 
 1. **Gather** reads redacted current config and checks live state.
-2. **Mutate** uses validated non-interactive writes, never a direct file edit. Those writes are `aurotrone config set` / `aurotrone config patch` from a trusted shell, or the in-session Custodian tool actions where policy allows.
-3. **Repair** diagnoses with `aurotrone doctor --lint`. Only an explicitly approved repair uses `aurotrone doctor --fix --non-interactive`. The read-only `diagnose-gateway` skill recommends that separate step but never runs it.
+2. **Mutate** uses validated non-interactive writes, never a direct file edit. Those writes are `max config set` / `max config patch` from a trusted shell, or the in-session Custodian tool actions where policy allows.
+3. **Repair** diagnoses with `max doctor --lint`. Only an explicitly approved repair uses `max doctor --fix --non-interactive`. The read-only `diagnose-gateway` skill recommends that separate step but never runs it.
 4. **Prove** exercises one live end-to-end outcome.
 5. **Report** records what changed, what was observed, and what remains.
 
@@ -47,7 +47,7 @@ The following catalog documents intended later tiers. These names are roadmap en
 - `create-agent`: create an agent, verify its workspace, and prove one turn.
 - `manage-plugin`: install, configure, verify, or remove an approved plugin.
 - `rotate-credential`: rotate one supported credential through its owning store and prove the consumer.
-- `upgrade-aurotrone`: stage an upgrade, run health checks, and verify rollback readiness.
+- `upgrade-max`: stage an upgrade, run health checks, and verify rollback readiness.
 
 ### Tier 3: advanced operations
 

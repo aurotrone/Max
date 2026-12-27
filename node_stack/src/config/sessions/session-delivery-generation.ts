@@ -1,7 +1,7 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import {
   canShareSqliteDatabaseAdmissions,
@@ -25,9 +25,9 @@ import {
   sessionChanges,
   type SessionRowChange,
 } from "../../sessions/session-row-changes.js";
-import { agentDatabaseBorrowers } from "../../state/aurotrone-agent-db-borrower.js";
-import { registerAurotroneAgentDatabaseReadCandidateResource } from "../../state/aurotrone-agent-db-resources.js";
-import { getAurotroneAgentDatabaseIfOpen } from "../../state/aurotrone-agent-db.js";
+import { agentDatabaseBorrowers } from "../../state/max-agent-db-borrower.js";
+import { registerMaxAgentDatabaseReadCandidateResource } from "../../state/max-agent-db-resources.js";
+import { getMaxAgentDatabaseIfOpen } from "../../state/max-agent-db.js";
 import { readSessionEntryCreatedEntry } from "./session-accessor.sqlite-entry-cache-publication-state.js";
 import { assertSessionEntryCreationPublication } from "./session-accessor.sqlite-entry-cache-publication.js";
 import {
@@ -249,7 +249,7 @@ async function prepareSessionGenerationLease(
       paths.add(path.resolve(candidate.physicalPath));
       for (const pathname of new Set([candidate.path, candidate.physicalPath])) {
         releases.push(
-          registerAurotroneAgentDatabaseReadCandidateResource({
+          registerMaxAgentDatabaseReadCandidateResource({
             ...candidate,
             path: pathname,
             revoke,
@@ -322,7 +322,7 @@ async function prepareSessionGenerationLease(
           });
           releases.push(prepared.release);
           const nativeOptions = { ...read!.database, path: source.path };
-          let native = getAurotroneAgentDatabaseIfOpen(nativeOptions);
+          let native = getMaxAgentDatabaseIfOpen(nativeOptions);
           let nativeRevision = native && readSqliteNativeMutationRevision(native.db);
           const schemaChanged = () => {
             diag.flip("schema-invalidated");
@@ -346,7 +346,7 @@ async function prepareSessionGenerationLease(
             return native;
           };
           assertNativeCurrent = (current) => {
-            observeNativeHandle(getAurotroneAgentDatabaseIfOpen(nativeOptions));
+            observeNativeHandle(getMaxAgentDatabaseIfOpen(nativeOptions));
             if (!native) {
               return;
             }

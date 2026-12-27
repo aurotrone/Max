@@ -117,10 +117,10 @@ it("warns once per harness across reset failures and registry replacement while 
 
 it.each([
   [
-    "aurotrone",
+    "max",
     "untrusted-plugin",
     false,
-    'agent harness id "aurotrone" is reserved for the built-in runtime',
+    'agent harness id "max" is reserved for the built-in runtime',
   ],
   ["codex", "copilot", true, "native compaction requires the registry-owned Codex harness"],
 ] as const)("rejects %s from %s without mutation", (id, ownerPluginId, compact, message) => {

@@ -2,7 +2,7 @@
 summary: "Choose an OpenAI runtime and understand native Codex auth"
 doc-schema-version: 1
 read_when:
-  - You need to know whether a turn runs on Aurotrone or the native Codex harness
+  - You need to know whether a turn runs on Max or the native Codex harness
   - You are mapping the openai, codex, and agentRuntime names to layers
   - You are debugging native Codex app-server account selection
 title: "OpenAI runtimes and Codex auth"
@@ -28,10 +28,10 @@ endpoint and adapter:
 | Effective route facts                                                                                                                                                           | Implicit runtime      |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
 | Exact official Platform HTTPS endpoint with `openai-responses`, or exact official ChatGPT HTTPS endpoint with `openai-chatgpt-responses`; no authored provider request override | Codex may be selected |
-| Authored `openai-completions` adapter                                                                                                                                           | Aurotrone              |
-| Custom endpoint                                                                                                                                                                 | Aurotrone              |
+| Authored `openai-completions` adapter                                                                                                                                           | Max              |
+| Custom endpoint                                                                                                                                                                 | Max              |
 | Explicit exact official endpoint using HTTP                                                                                                                                     | Rejected              |
-| Route with an authored provider/model request override                                                                                                                          | Aurotrone              |
+| Route with an authored provider/model request override                                                                                                                          | Max              |
 
 Valid model-scoped `params.fastMode` / `params.fast_mode`, cutoff, and `thinking`
 values are typed agent-runtime controls, not authored provider request params.
@@ -44,10 +44,10 @@ request overrides. File-backed API-key SecretRefs and the secret egress proxy
 also preserve compatibility with the official Platform Responses route; keep
 the official HTTPS model `baseUrl` when using that proxy.
 
-An explicit `agentRuntime.id: "aurotrone"` keeps a Codex-eligible route on
-Aurotrone. Explicit `agentRuntime.id: "codex"` requires a registered Codex harness;
+An explicit `agentRuntime.id: "max"` keeps a Codex-eligible route on
+Max. Explicit `agentRuntime.id: "codex"` requires a registered Codex harness;
 unsupported routes/auth are rejected, except that authored request overrides may
-use Codex's declared exact-request Aurotrone fallback before execution. Inspect
+use Codex's declared exact-request Max fallback before execution. Inspect
 the completed result's actual harness when a recipe depends on native execution.
 Runtime compatibility does not establish credential type or billing: Platform API-key
 auth and ChatGPT/Codex subscription auth remain distinct.
@@ -59,14 +59,14 @@ subscription route. That preference does not change the implicit runtime or
 require installing Codex for an API-only configuration. A literal provider
 `apiKey` without an `auth` override remains a fallback after eligible profiles.
 Required profile bindings, provider auth settings, configured secret references,
-and explicit auth order still take precedence. An authored Aurotrone runtime choice
+and explicit auth order still take precedence. An authored Max runtime choice
 prefers the API route when both kinds are eligible; runtime compatibility is
 checked independently. Unpinned heartbeat and subagent models inherit their
 default model's route intent. Doctor reports a resolved billing-route change
 after saving a model-reference migration, including the consumer and old/new
 models, routes, and profiles.
 
-`aurotrone doctor --fix` migrates legacy `codex/*` and `openai-codex/*` model
+`max doctor --fix` migrates legacy `codex/*` and `openai-codex/*` model
 refs, legacy Codex auth profile ids, and legacy Codex auth-order entries to the
 standard `openai` route. Migrated model refs receive model-scoped
 `agentRuntime.id: "codex"`; use `auth.order.openai` for new auth-order config.
@@ -84,56 +84,56 @@ only when you want API-key auth for an agent model.
 The native Codex app-server harness uses `openai/*` model refs when an eligible
 exact official HTTPS route selects it implicitly, or when provider/model
 `agentRuntime.id: "codex"` selects it explicitly. Its auth is still
-account-based. Aurotrone selects auth in this order:
+account-based. Max selects auth in this order:
 
 1. Ordered OpenAI auth profiles for the agent, preferably under
-   `auth.order.openai`. Run `aurotrone doctor --fix` to migrate older legacy
+   `auth.order.openai`. Run `max doctor --fix` to migrate older legacy
    Codex auth profile ids and auth order.
 2. The native Codex account, only with an explicit `appServer.homeScope: "user"`
    opt-in and when no host credential or account selection owns the route.
-   Ordinary Aurotrone sessions default to the isolated agent home, even when
-   Codex is already signed in. Prepared Aurotrone credentials stay in that home;
-   Aurotrone never logs them into the native user home.
+   Ordinary Max sessions default to the isolated agent home, even when
+   Codex is already signed in. Prepared Max credentials stay in that home;
+   Max never logs them into the native user home.
 3. For local stdio app-server launches only, and only when the app-server
    reports no account: `CODEX_API_KEY`, then `OPENAI_API_KEY`.
 
 With the user-home opt-in, status and catalog reads ask Codex about its native
-login without importing credentials into an Aurotrone profile. A fresh auth refresh observes native login
+login without importing credentials into an Max profile. A fresh auth refresh observes native login
 and logout. Native API-key and subscription accounts select their matching
 routes. Model runtime choices use the same route and account as thinking
 metadata; an unavailable runtime cannot be selected. Explicit auth import
-remains available when you want an Aurotrone-owned profile.
+remains available when you want an Max-owned profile.
 
 If you previously relied on automatic use of a native Codex login, sign in with
-`aurotrone models auth login --provider openai` and select the resulting Aurotrone
-profile. Selecting detected Codex in Models reuses eligible Aurotrone credentials
+`max models auth login --provider openai` and select the resulting Max
+profile. Selecting detected Codex in Models reuses eligible Max credentials
 or opens the supported OpenAI sign-in flow before testing the connection. A cancelled
 or failed sign-in does not promote the route. If verification fails after sign-in,
 choose the saved sign-in to retry without logging in again. Setup no longer enables
 user-home sharing merely because a native login exists. Existing explicit `homeScope: "user"` settings remain opt-ins; remove that
 setting to use isolated sessions. Native session adoption and supervision are
 unchanged. Existing personal Codex history is not moved or deleted, and ordinary
-Aurotrone sessions remain durable in the per-agent Codex home.
+Max sessions remain durable in the per-agent Codex home.
 
 The default per-agent `codex-home/auth.json` is not a runtime auth store. If
 you copied or mounted Codex CLI credentials there, import them into the agent's
-Aurotrone auth store before starting a native Codex turn. Replace `<agent-id>`
+Max auth store before starting a native Codex turn. Replace `<agent-id>`
 with the configured agent that owns this Codex home:
 
 ```bash
-aurotrone migrate plan codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai
-aurotrone migrate apply codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai --yes
+max migrate plan codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai
+max migrate apply codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai --yes
 ```
 
 A local ChatGPT/Codex subscription sign-in is not replaced just because the
 gateway process also has `OPENAI_API_KEY` for direct OpenAI models or
 embeddings. The env API-key fallback applies only to the local stdio no-account
 path; it is never sent over WebSocket app-server connections. When a
-subscription-style Codex profile is selected, Aurotrone also keeps
+subscription-style Codex profile is selected, Max also keeps
 `CODEX_API_KEY` and `OPENAI_API_KEY` out of the spawned stdio app-server child
 and sends the selected credentials through the app-server login RPC instead.
 
-When that subscription profile is blocked by a Codex usage limit, Aurotrone
+When that subscription profile is blocked by a Codex usage limit, Max
 marks the profile blocked until Codex's advertised reset time and lets auth
 ordering rotate to the next `openai:*` profile, without changing the selected
 model or dropping out of the Codex harness. Once the reset time passes, the
@@ -141,5 +141,5 @@ subscription profile is eligible again. Purchased credits on the same ChatGPT ac
 exhausted included usage. Separate quota limits and spending caps still apply.
 
 Chat `/status` reports the authentication mode from the selected runtime's current
-prepared account. A native login stays distinct from an Aurotrone profile; it does
+prepared account. A native login stays distinct from an Max profile; it does
 not satisfy an unavailable explicit profile pin.

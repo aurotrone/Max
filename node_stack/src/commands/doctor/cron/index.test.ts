@@ -7,7 +7,7 @@ import { observeHostDataSql } from "../../../../test/helpers/sqlite-statement-ex
 import { createSandboxPersistentExecStore } from "../../../agents/sandbox/persistent-exec-store.js";
 import * as sandbox from "../../../agents/sandbox/persistent-exec.test-helpers.js";
 import { updateRegistry } from "../../../agents/sandbox/registry.js";
-import type { AurotroneConfig } from "../../../config/config.js";
+import type { MaxConfig } from "../../../config/config.js";
 import {
   loadCronJobsStoreWithConfigJobs,
   loadCronQuarantinedJobs,
@@ -20,13 +20,13 @@ import * as quarantine from "../../../cron/store/quarantine.js";
 import { makeCronStreamSandboxTarget } from "../../../cron/stream-sandbox.test-support.js";
 import * as staging from "../../../infra/sqlite-snapshot-staging.js";
 import { createNonExitingRuntime } from "../../../runtime.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../../../state/aurotrone-state-db-async-lifecycle.js";
+import { createMaxDatabaseMaintenanceScope } from "../../../state/max-state-db-async-lifecycle.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
-import { admitAurotroneMaintenanceLiveAuthorityReads } from "../../../state/aurotrone-state-maintenance-context.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../../state/max-state-db.paths.js";
+import { admitMaxMaintenanceLiveAuthorityReads } from "../../../state/max-state-maintenance-context.js";
 import { prepareDoctorMigrationBackups } from "../../doctor-heartbeat-migration-backup.js";
 import { createDoctorPrompter } from "../../doctor-prompter.js";
 import { readCronStoreSelectionForDoctor } from "./default-store-selection.js";
@@ -46,14 +46,14 @@ let tempRoot: string | null = null;
 let storePath: string;
 
 beforeEach(async () => {
-  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-doctor-cron-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempRoot);
-  vi.stubEnv("AUROTRONE_PROFILE", undefined);
+  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-doctor-cron-"));
+  vi.stubEnv("MAX_STATE_DIR", tempRoot);
+  vi.stubEnv("MAX_PROFILE", undefined);
   storePath = path.join(tempRoot, "cron", "jobs.json");
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.unstubAllEnvs();
   noteMock.mockClear();
   if (tempRoot) {
@@ -66,8 +66,8 @@ function makePrompter(confirmResult = true) {
   return { confirm: vi.fn().mockResolvedValue(confirmResult) };
 }
 
-function createCronConfig(webhook = WEBHOOK): AurotroneConfig {
-  return { cron: { store: storePath, webhook } } as unknown as AurotroneConfig;
+function createCronConfig(webhook = WEBHOOK): MaxConfig {
+  return { cron: { store: storePath, webhook } } as unknown as MaxConfig;
 }
 
 function repairCronStore(
@@ -115,7 +115,7 @@ async function writeCronStore(jobs: StoredJob[]) {
     return { job, id };
   });
   await writeCurrentCronStore(entries.map(({ id }) => createCurrentCronJob({ id })));
-  const db = openAurotroneStateDatabase().db;
+  const db = openMaxStateDatabase().db;
   for (const { job, id } of entries) {
     db.prepare(
       "UPDATE cron_jobs SET job_json = ?, state_json = ? WHERE store_key = ? AND job_id = ?",
@@ -218,7 +218,7 @@ describe("collectLegacyCronStoreHealthFindings", () => {
     });
     await updateRegistry(sandbox.registryEntry);
     const custody = createSandboxPersistentExecStore();
-    const db = openAurotroneStateDatabase().db;
+    const db = openMaxStateDatabase().db;
     const storeKey = resolveCronStoreKeyInDatabase(db, storePath);
     const active = { ...sandbox.reservationFor(1), ownerKey: `cron:${storeKey}:docker` };
     const removed = { ...sandbox.reservationFor(2), ownerKey: "cron:retired:removed" };
@@ -242,11 +242,11 @@ describe("collectLegacyCronStoreHealthFindings", () => {
   });
 
   it("reports the cleanup query error and how to retry the read", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempRoot!);
-    openAurotroneStateDatabase().db.exec(
+    vi.stubEnv("MAX_STATE_DIR", tempRoot!);
+    openMaxStateDatabase().db.exec(
       "CREATE TABLE sandbox_persistent_execs (owner_key TEXT PRIMARY KEY)",
     );
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
 
     const findings = await collectLegacyCronStoreHealthFindings({ cfg: createCronConfig() });
     expect(
@@ -254,7 +254,7 @@ describe("collectLegacyCronStoreHealthFindings", () => {
     ).toMatchObject({
       message: expect.stringMatching(/no such column: .*phase/iu),
       fixHint: expect.stringContaining(
-        "aurotrone doctor --lint --only core/doctor/legacy-cron-store",
+        "max doctor --lint --only core/doctor/legacy-cron-store",
       ),
     });
   });
@@ -311,7 +311,7 @@ describe("collectLegacyCronStoreHealthFindings", () => {
           { id: "authority-false", enabled: false },
         ]),
       },
-      fixHint: expect.stringContaining("aurotrone automations edit <id> --tools"),
+      fixHint: expect.stringContaining("max automations edit <id> --tools"),
     });
   });
 });
@@ -319,7 +319,7 @@ describe("collectLegacyCronStoreHealthFindings", () => {
 it.each(["structured", "interactive"])(
   "reports the original quarantine observation failure in %s Doctor output",
   async (mode) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.dirname(path.dirname(storePath)));
+    vi.stubEnv("MAX_STATE_DIR", path.dirname(path.dirname(storePath)));
     await writeCurrentCronStore([]);
     const observation = vi
       .spyOn(quarantine, "loadCronQuarantinedJobs")
@@ -550,7 +550,7 @@ describe("maybeRepairLegacyCronStore", () => {
   });
 
   it("recovers a valid quarantined schedule only after Doctor confirmation", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.dirname(path.dirname(storePath)));
+    vi.stubEnv("MAX_STATE_DIR", path.dirname(path.dirname(storePath)));
     await writeCurrentCronStore([]);
     await saveCronQuarantinedJobs({
       storePath,
@@ -571,7 +571,7 @@ describe("maybeRepairLegacyCronStore", () => {
     const cfg = createCronConfig();
     expect(await collectLegacyCronStoreHealthFindings({ cfg })).toEqual([
       expect.objectContaining({
-        path: resolveAurotroneStateSqlitePath(),
+        path: resolveMaxStateSqlitePath(),
         requirement: "quarantined-cron-rows",
       }),
     ]);
@@ -599,7 +599,7 @@ describe("maybeRepairLegacyCronStore", () => {
   });
 
   it("deduplicates migrated quarantine records when sidecar archival must be retried", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.dirname(path.dirname(storePath)));
+    vi.stubEnv("MAX_STATE_DIR", path.dirname(path.dirname(storePath)));
     const quarantinePath = storePath.replace(/\.json$/, "-quarantine.json");
     await fs.mkdir(path.dirname(quarantinePath), { recursive: true });
     const historicalJob = {
@@ -622,7 +622,7 @@ describe("maybeRepairLegacyCronStore", () => {
     expect(await collectLegacyCronStoreHealthFindings({ cfg: createCronConfig() })).toEqual([
       expect.objectContaining({ path: quarantinePath, requirement: "legacy-cron-quarantine" }),
     ]);
-    await expect(fs.stat(resolveAurotroneStateSqlitePath())).rejects.toMatchObject({
+    await expect(fs.stat(resolveMaxStateSqlitePath())).rejects.toMatchObject({
       code: "ENOENT",
     });
     await expect(fs.readFile(quarantinePath, "utf-8")).resolves.toBe(historicalBytes);
@@ -704,8 +704,8 @@ describe("maybeRepairLegacyCronStore", () => {
     expectNoteContaining("2 automations are still marked in-flight");
     expectNoNoteContaining("shows it as `running`");
     expectNoteContaining("marks such runs interrupted the next time it starts");
-    expectNoteContaining("aurotrone automations list --all");
-    expectNoteContaining("aurotrone automations show <id>");
+    expectNoteContaining("max automations list --all");
+    expectNoteContaining("max automations show <id>");
 
     expect(prompter.confirm).not.toHaveBeenCalled();
     const state = (await loadCronStore(storePath)).jobs[0]?.state;
@@ -743,10 +743,10 @@ describe("maybeRepairLegacyCronStore", () => {
     expectNoteContaining("2 automations are auto-disabled");
     expectNoteContaining("Run failure job (run-failure-job)");
     expectNoteContaining("recorded reason `consecutive-failures` after 10");
-    expectNoteContaining("aurotrone automations enable run-failure-job");
+    expectNoteContaining("max automations enable run-failure-job");
     expectNoteContaining("Schedule error job (schedule-error-job)");
     expectNoteContaining("recorded reason `schedule-errors` after 3");
-    expectNoteContaining("aurotrone automations enable schedule-error-job");
+    expectNoteContaining("max automations enable schedule-error-job");
     expectNoNoteContaining("disabled-one-shot");
   });
 
@@ -775,7 +775,7 @@ describe("maybeRepairLegacyCronStore", () => {
     }
     expectNoteContaining("informational only");
     expectNoNoteContaining("Cron store issues detected");
-    expectNoNoteContaining("aurotrone doctor --fix");
+    expectNoNoteContaining("max doctor --fix");
     expectNoNoteContaining("jobs.json");
     expect(prompter.confirm).not.toHaveBeenCalled();
     expect(await readPersistedJobs()).toEqual(shellPromptJobs);
@@ -799,7 +799,7 @@ describe("maybeRepairLegacyCronStore", () => {
     expectNoNoteContaining("informational only");
     expectNoNoteContaining("keep running as-is");
     expectNoNoteContaining("Cron store issues detected");
-    expectNoNoteContaining("aurotrone doctor --fix");
+    expectNoNoteContaining("max doctor --fix");
     expect(prompter.confirm).not.toHaveBeenCalled();
     expect(requirePersistedJob(await readPersistedJobs(), 0).payload).toEqual(job.payload);
   });
@@ -897,7 +897,7 @@ describe("maybeRepairLegacyCronStore", () => {
       }),
     ]);
 
-    const cfg = { cron: { store: storePath } } as unknown as AurotroneConfig;
+    const cfg = { cron: { store: storePath } } as unknown as MaxConfig;
     await repairCronStore(undefined, cfg);
 
     const { configJobs: persisted } = await loadCronJobsStoreWithConfigJobs(storePath);
@@ -969,12 +969,12 @@ describe("maybeRepairLegacyCronStore", () => {
 });
 
 it("inspects cron under offline Doctor custody when disposable snapshot allocation is unavailable", async () => {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: tempRoot! };
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempRoot!);
+  const env = { ...process.env, MAX_STATE_DIR: tempRoot! };
+  vi.stubEnv("MAX_STATE_DIR", tempRoot!);
   await saveCronStore(storePath, { version: 1, jobs: [createLegacyCronJob() as never] });
-  await closeAurotroneStateDatabaseAsync();
-  const databasePath = resolveAurotroneStateSqlitePath(env);
-  const maintenance = createAurotroneDatabaseMaintenanceScope({
+  await closeMaxStateDatabaseAsync();
+  const databasePath = resolveMaxStateSqlitePath(env);
+  const maintenance = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent() {},
     assertDatabaseAccess(pathname) {
@@ -986,7 +986,7 @@ it("inspects cron under offline Doctor custody when disposable snapshot allocati
     .mockRejectedValue(new Error("SQLite snapshot allocation and cleanup failed"));
   try {
     await maintenance.run(async () => {
-      admitAurotroneMaintenanceLiveAuthorityReads(databasePath);
+      admitMaxMaintenanceLiveAuthorityReads(databasePath);
       const inventory = await inspectCronJobsForDoctor({ env });
       expect(inventory.jobs.map(({ id }) => id)).toEqual(["legacy-job"]);
     });
@@ -1004,12 +1004,12 @@ it.each([
 ])(
   "classifies a $binding binding with populated=$populated without changing it",
   async ({ binding, populated, expected }) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempRoot!);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(tempRoot!, "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", tempRoot!);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(tempRoot!, "max.json"));
     if (populated) {
       await saveCronStore(storePath, { version: 1, jobs: [createCurrentCronJob() as never] });
     }
-    const { db } = openAurotroneStateDatabase();
+    const { db } = openMaxStateDatabase();
     db.prepare("DELETE FROM config_machine_state WHERE state_key = 'cron.defaultStoreKey'").run();
     if (binding === "malformed") {
       db.prepare(
@@ -1033,16 +1033,16 @@ it.each([
 );
 
 it("reports a moved partition, refuses --yes guessing, and binds only an explicit Doctor choice", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempRoot!);
-  const configPath = path.join(tempRoot!, "aurotrone.json");
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_STATE_DIR", tempRoot!);
+  const configPath = path.join(tempRoot!, "max.json");
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
   await fs.writeFile(configPath, "{}");
   const retainedKey = path.join(tempRoot!, "old-machine", "cron", "jobs.json");
   await saveCronStore(retainedKey, { version: 1, jobs: [createCurrentCronJob() as never] });
-  const { db } = openAurotroneStateDatabase();
+  const { db } = openMaxStateDatabase();
   db.prepare("DELETE FROM config_machine_state WHERE state_key = 'cron.defaultStoreKey'").run();
   const before = db.prepare("SELECT * FROM cron_jobs ORDER BY store_key, job_id").all();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 
   const findings = await collectLegacyCronStoreHealthFindings({ cfg: {} });
   expect(findings).toEqual([
@@ -1059,16 +1059,16 @@ it("reports a moved partition, refuses --yes guessing, and binds only an explici
     prompter: createDoctorPrompter({ runtime: createNonExitingRuntime(), options }),
   });
   expect(
-    openAurotroneStateDatabase()
+    openMaxStateDatabase()
       .db.prepare(
         "SELECT value_json FROM config_machine_state WHERE state_key = 'cron.defaultStoreKey'",
       )
       .get(),
   ).toBeUndefined();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 
-  const databasePath = resolveAurotroneStateSqlitePath();
-  const maintenance = createAurotroneDatabaseMaintenanceScope({
+  const databasePath = resolveMaxStateSqlitePath();
+  const maintenance = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent() {},
     assertDatabaseAccess(pathname) {
@@ -1077,7 +1077,7 @@ it("reports a moved partition, refuses --yes guessing, and binds only an explici
   });
   try {
     await maintenance.run(async () => {
-      admitAurotroneMaintenanceLiveAuthorityReads(databasePath);
+      admitMaxMaintenanceLiveAuthorityReads(databasePath);
       await prepareDoctorMigrationBackups({
         schemas: { incompatible: [], indeterminate: [] },
         env: { ...process.env },
@@ -1095,7 +1095,7 @@ it("reports a moved partition, refuses --yes guessing, and binds only an explici
           selectRuntimeRepair: vi.fn().mockResolvedValue(retainedKey),
         },
       });
-      const repaired = openAurotroneStateDatabase().db;
+      const repaired = openMaxStateDatabase().db;
       expect(
         repaired
           .prepare(

@@ -1,11 +1,11 @@
 import { listAgentEntries } from "../agents/agent-roster.js";
 import { getRuntimeConfigCapture } from "../config/runtime-config-capture-state.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { shortenHomePath } from "../utils.js";
 import { isReservedSystemAgentId } from "./agent-id.js";
 
-export function describeSystemAgentConfigConflict(config: AurotroneConfig): string | undefined {
+export function describeSystemAgentConfigConflict(config: MaxConfig): string | undefined {
   const sourceConfig = getRuntimeConfigCapture(config)?.source ?? config;
   const reservedAgent = listAgentEntries(sourceConfig).find((entry) =>
     isReservedSystemAgentId(entry.id),
@@ -22,14 +22,14 @@ export function describeSystemAgentConfigConflict(config: AurotroneConfig): stri
 }
 
 export function requireValidSystemAgentSetupSnapshot(snapshot: ConfigFileSnapshot): {
-  sourceConfig: AurotroneConfig;
-  runtimeConfig: AurotroneConfig;
+  sourceConfig: MaxConfig;
+  runtimeConfig: MaxConfig;
 } {
   if (snapshot.exists && !snapshot.valid) {
     const issue = snapshot.issues?.[0];
     const detail = issue ? ` (${issue.path ? `${issue.path}: ` : ""}${issue.message})` : "";
     throw new Error(
-      `Aurotrone config ${shortenHomePath(snapshot.path)} is invalid${detail}. Fix it before running setup.`,
+      `Max config ${shortenHomePath(snapshot.path)} is invalid${detail}. Fix it before running setup.`,
     );
   }
   const sourceConfig = snapshot.exists ? (snapshot.sourceConfig ?? snapshot.config) : {};

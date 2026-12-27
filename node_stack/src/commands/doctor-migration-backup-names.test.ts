@@ -11,7 +11,7 @@ import {
 } from "./doctor-migration-backup-names.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-const db = "/state/aurotrone.sqlite";
+const db = "/state/max.sqlite";
 const id = "0b6f3c1e-8f2a-4c1d-9e3b-5a7d2c4f6e81";
 const formats: DoctorMigrationBackupFormat[] = ["full", "scoped", "postgres", "restart-recovery"];
 
@@ -46,7 +46,7 @@ describe("Doctor migration backup names", () => {
 
   it("keeps restore manifests to SQLite file originals", () => {
     const dir = dirs.make("migration-backup-names-");
-    const sqlitePath = path.join(dir, "aurotrone.sqlite");
+    const sqlitePath = path.join(dir, "max.sqlite");
     const restorable = formats.map((format) => {
       const archivePath = doctorMigrationBackupPath(sqlitePath, id, format);
       const move = {

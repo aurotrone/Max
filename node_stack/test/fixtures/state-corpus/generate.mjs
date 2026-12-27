@@ -7,8 +7,8 @@ import { pathToFileURL } from "node:url";
 // Run with the prior checkout's TypeScript loader after its baseline setup.
 const [checkout, release, output] = process.argv.slice(2);
 assert(checkout && release && output);
-assert.equal(process.env.AUROTRONE_STATE_DIR, "/home/fixture/.aurotrone");
-const stateDir = process.env.AUROTRONE_STATE_DIR;
+assert.equal(process.env.MAX_STATE_DIR, "/home/fixture/.max");
+const stateDir = process.env.MAX_STATE_DIR;
 const load = (name) => import(pathToFileURL(path.join(checkout, "src", name)).href);
 const { createSessionEntryWithTranscript } = await load(
   "config/sessions/session-accessor.entry-mutation.ts",
@@ -88,11 +88,11 @@ const profile = ensureProfileForEmail("fixture@example.invalid");
 const controlUi = { userId: profile.id, settings: { "ui.themeMode": "dark" } };
 assert.equal(setUserPreferences(controlUi.userId, controlUi.settings).ok, true);
 const { closeAuthProfileReadPool } = await load("agents/auth-profiles/sqlite.ts");
-const { closeAurotroneAgentDatabases } = await load("state/aurotrone-agent-db.ts");
-const { closeAurotroneStateDatabase } = await load("state/aurotrone-state-db.ts");
+const { closeMaxAgentDatabases } = await load("state/max-agent-db.ts");
+const { closeMaxStateDatabase } = await load("state/max-state-db.ts");
 closeAuthProfileReadPool();
-closeAurotroneAgentDatabases();
-closeAurotroneStateDatabase();
+closeMaxAgentDatabases();
+closeMaxStateDatabase();
 await fs.mkdir(output, { recursive: true });
 await fs.writeFile(
   path.join(output, "manifest.json"),
@@ -115,7 +115,7 @@ await fs.writeFile(
 );
 await fs.cp(stateDir, path.join(output, "state"), { recursive: true });
 if (release === "2026.9.3-95f3ed9") {
-  await fs.rm(path.join(output, "state", "aurotrone.json"));
+  await fs.rm(path.join(output, "state", "max.json"));
 }
 console.log(
   JSON.stringify({

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCodexNativeTestState } from "./native-app-server.test-support.js";
 import { createCodexAppServerBindingStore, sessionBindingIdentity } from "./session-binding.js";
@@ -31,13 +31,13 @@ describe("native Codex cold thread recovery", () => {
     async (context) => {
       const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
         context.onTestFinished(async () => {
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
           cleanup();
         }),
       );
       const root = await fs.realpath(tempDirs.make("codex-missing-thread-"));
       const native = await createCodexNativeTestState(root);
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
       vi.stubEnv("HOME", native.env.HOME);
       vi.stubEnv("CODEX_HOME", native.codexHome);
       let requests = 0;
@@ -89,7 +89,7 @@ describe("native Codex cold thread recovery", () => {
       const store = createCodexSqliteTestBindingStateStore({
         namespace: "native-recovery-test",
         maxEntries: 32,
-        env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") },
+        env: { ...process.env, MAX_STATE_DIR: path.join(root, "state") },
       });
       const bindingStore = createCodexAppServerBindingStore(store);
       const common = {

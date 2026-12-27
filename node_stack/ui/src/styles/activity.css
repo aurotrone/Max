@@ -5,7 +5,7 @@ main.content--activity-page {
   padding-inline: 0;
   overflow: hidden;
 
-  > aurotrone-router-outlet {
+  > max-router-outlet {
     height: 100%;
     margin-top: 0;
   }
@@ -20,7 +20,7 @@ main.content--activity-page {
   }
 }
 
-main.content--activity-page > aurotrone-router-outlet,
+main.content--activity-page > max-router-outlet,
 .activity-feed {
   display: flex;
   flex-direction: column;
@@ -47,7 +47,7 @@ main.content--activity-page > aurotrone-router-outlet,
   }
 }
 
-aurotrone-activity-page {
+max-activity-page {
   display: contents;
 }
 
@@ -457,7 +457,7 @@ aurotrone-activity-page {
   main.content--activity-page {
     overflow-y: auto;
 
-    > aurotrone-router-outlet {
+    > max-router-outlet {
       display: block;
       width: auto;
       height: auto;
@@ -1411,7 +1411,7 @@ aurotrone-activity-page {
   opacity: 0.7;
 }
 
-.activity-feed__session-meta > aurotrone-activity-session-git:not(:empty) {
+.activity-feed__session-meta > max-activity-session-git:not(:empty) {
   display: inline-flex;
   flex: none;
   align-items: center;

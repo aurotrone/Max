@@ -2,10 +2,10 @@ import fs from "node:fs";
 import { Server } from "node:net";
 import path from "node:path";
 
-const portText = process.env.AUROTRONE_SCHEMA_DOWNGRADE_PORT;
+const portText = process.env.MAX_SCHEMA_DOWNGRADE_PORT;
 const port = Number(portText);
-const sentinel = process.env.AUROTRONE_SCHEMA_DOWNGRADE_SENTINEL;
-const target = process.env.AUROTRONE_SCHEMA_DOWNGRADE_TARGET;
+const sentinel = process.env.MAX_SCHEMA_DOWNGRADE_SENTINEL;
+const target = process.env.MAX_SCHEMA_DOWNGRADE_TARGET;
 if (
   !/^\d+$/u.test(portText ?? "") ||
   !Number.isInteger(port) ||

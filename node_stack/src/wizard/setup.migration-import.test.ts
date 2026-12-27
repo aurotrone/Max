@@ -26,7 +26,7 @@ describe("setup migration import freshness", () => {
   const tempRoots = useAutoCleanupTempDirTracker(afterEach);
 
   it("allows first-launch security and telemetry consent before import", async () => {
-    const root = tempRoots.make("aurotrone-setup-migration-");
+    const root = tempRoots.make("max-setup-migration-");
     const result = await inspectSetupMigrationFreshness({
       baseConfig: {
         wizard: { securityAcknowledgedAt: "2026-06-30T00:00:00.000Z" },
@@ -55,7 +55,7 @@ describe("setup migration import freshness", () => {
   });
 
   it("binds source symlink contents while keeping target snapshots scoped to the link", async () => {
-    const root = tempRoots.make("aurotrone-setup-migration-");
+    const root = tempRoots.make("max-setup-migration-");
     const source = path.join(root, "source");
     const workspaceDir = path.join(root, "workspace");
     await writeFile(path.join(source, "memory.md"), "before\n");
@@ -79,7 +79,7 @@ describe("setup migration import freshness", () => {
   });
 
   it("rejects other wizard config during import freshness checks", async () => {
-    const root = tempRoots.make("aurotrone-setup-migration-");
+    const root = tempRoots.make("max-setup-migration-");
     const result = await inspectSetupMigrationFreshness({
       baseConfig: {
         wizard: {
@@ -96,7 +96,7 @@ describe("setup migration import freshness", () => {
   });
 
   it("rejects existing config, workspace files, credentials, sessions, and agents", async () => {
-    const root = tempRoots.make("aurotrone-setup-migration-");
+    const root = tempRoots.make("max-setup-migration-");
     const stateDir = path.join(root, "state");
     const workspaceDir = path.join(root, "workspace");
     await writeFile(path.join(workspaceDir, "MEMORY.md"), "existing memory\n");
@@ -119,14 +119,14 @@ describe("setup migration import freshness", () => {
       "state agents/ exists",
     ]);
     expect(() => assertFreshSetupMigrationTarget(result)).toThrow(
-      "Migration import during onboarding requires a fresh Aurotrone setup.",
+      "Migration import during onboarding requires a fresh Max setup.",
     );
   });
 });
 
 describe("setup migration import options", () => {
   it("does not offer install-only providers during a transactional import", async () => {
-    await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+    await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
       const options = await listSetupMigrationOptions({
         baseConfig: {},
         detections: [],
@@ -154,7 +154,7 @@ describe("setup migration import provider selection", () => {
 
   it("names the available providers when --import-from does not match one", async () => {
     await expect(runImportWith("bogus")).rejects.toThrow(
-      /^Unknown migration provider "bogus"\. Available providers: .*codex.*\. Run .*aurotrone migrate list.* to see the current list\.$/,
+      /^Unknown migration provider "bogus"\. Available providers: .*codex.*\. Run .*max migrate list.* to see the current list\.$/,
     );
   });
 });

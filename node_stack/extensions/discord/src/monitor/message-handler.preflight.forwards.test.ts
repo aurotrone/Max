@@ -1,5 +1,5 @@
 import { MessageReferenceType } from "discord-api-types/v10";
-import { saveRemoteMedia } from "aurotrone/plugin-sdk/media-runtime";
+import { saveRemoteMedia } from "max/plugin-sdk/media-runtime";
 import { expect, it, vi } from "vitest";
 import { ChannelType, Message } from "../internal/discord.js";
 import {
@@ -14,7 +14,7 @@ import {
   DEFAULT_PREFLIGHT_CFG,
 } from "./message-handler.preflight.test-helpers.js";
 
-vi.mock("aurotrone/plugin-sdk/media-runtime", { spy: true });
+vi.mock("max/plugin-sdk/media-runtime", { spy: true });
 installDiscordIngressTestRuntime();
 
 it("keeps each forward with its own caption and media in a debounced DM", async () => {

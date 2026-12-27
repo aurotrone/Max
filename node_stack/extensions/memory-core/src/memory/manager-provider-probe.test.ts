@@ -1,6 +1,6 @@
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
-import { MEMORY_SEARCH_DEADLINE_CONTROL } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import type { MemoryEmbeddingProvider } from "max/plugin-sdk/memory-core-host-engine-embeddings";
+import { MEMORY_SEARCH_DEADLINE_CONTROL } from "max/plugin-sdk/memory-core-host-engine-storage";
 import { expect, it, vi } from "vitest";
 import { createManagerIndexFixture } from "./manager-index.test-support.js";
 

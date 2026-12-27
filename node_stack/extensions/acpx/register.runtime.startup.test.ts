@@ -3,13 +3,13 @@ import { setImmediate } from "node:timers/promises";
 import {
   getAcpRuntimeBackend,
   requireAcpRuntimeBackend,
-} from "aurotrone/plugin-sdk/acp-runtime-backend";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/acp-runtime-backend";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { resolvePreferredMaxTmpDir, tempWorkspace } from "max/plugin-sdk/temp-path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createRegisteredAcpxService } from "./registration.test-support.js";
-import type { AurotronePluginServiceContext } from "./runtime-api.js";
+import type { MaxPluginServiceContext } from "./runtime-api.js";
 import { createEmptyAcpxKeyedStore } from "./src/empty-keyed-store.test-support.js";
 import * as acpxRuntime from "./src/runtime.js";
 import { makeEmptySessionStore, makeRuntime } from "./src/runtime.test-support.js";
@@ -26,10 +26,10 @@ afterEach(() => {
 
 it.each([true, false])("gates concurrent spawns on startup health (%s)", async (healthy) => {
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-acpx-startup-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-acpx-startup-",
   });
-  const ctx: AurotronePluginServiceContext = {
+  const ctx: MaxPluginServiceContext = {
     workspaceDir: workspace.dir,
     stateDir: path.join(workspace.dir, "state"),
     config: { acp: { allowedAgents: ["claude"] } },
@@ -47,9 +47,9 @@ it.each([true, false])("gates concurrent spawns on startup health (%s)", async (
     entered.resolve();
     return { ok: await release.promise, message: "synthetic startup probe" };
   });
-  vi.stubEnv("AUROTRONE_SKIP_ACPX_RUNTIME", undefined);
-  vi.stubEnv("AUROTRONE_SKIP_ACPX_RUNTIME_PROBE", undefined);
-  vi.stubEnv("AUROTRONE_ACPX_RUNTIME_STARTUP_PROBE", "1");
+  vi.stubEnv("MAX_SKIP_ACPX_RUNTIME", undefined);
+  vi.stubEnv("MAX_SKIP_ACPX_RUNTIME_PROBE", undefined);
+  vi.stubEnv("MAX_ACPX_RUNTIME_STARTUP_PROBE", "1");
   vi.spyOn(acpxRuntime, "AcpxRuntime").mockImplementation(function () {
     return runtime;
   });

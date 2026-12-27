@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { expect, it, onTestFinished, vi } from "vitest";
 import {
   legacyConfigRules,
@@ -25,12 +25,12 @@ it("repairs retired config keys before strict validation and reports doctor --fi
     ["strictWindowsCmdWrapper", "queueOwnerTtlSeconds"].map((key) =>
       expect.objectContaining({
         path: ["plugins", "entries", "acpx", "config", key],
-        message: expect.stringContaining("aurotrone doctor --fix"),
+        message: expect.stringContaining("max doctor --fix"),
       }),
     ),
   );
   const legacy = { cwd: "/tmp/acpx", strictWindowsCmdWrapper: false, queueOwnerTtlSeconds: 30 };
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: { entries: { acpx: { enabled: true, config: { ...legacy } } } },
   };
   const result = normalizeCompatibilityConfig({ cfg: config });
@@ -50,14 +50,14 @@ it("repairs retired config keys before strict validation and reports doctor --fi
 
 it.each(["missing", "empty"])("ignores %s legacy directories", async (directoryState) => {
   resetPluginStateStoreForTests();
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-acpx-doctor-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-acpx-doctor-"));
   onTestFinished(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     await fs.rm(stateDir, { recursive: true, force: true });
   });
 
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   if (directoryState === "empty") {
     await fs.mkdir(path.join(stateDir, "acpx", "sessions"), { recursive: true });
   }

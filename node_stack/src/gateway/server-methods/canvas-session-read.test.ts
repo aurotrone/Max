@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createCanvasDocument, resolveCanvasDocumentsDir } from "../../canvas/documents.js";
@@ -29,7 +29,7 @@ import { waitForSessionTranscriptIndexReconcile } from "../../config/sessions/se
 import { withSessionHistoryWorkerDatabase } from "../../config/sessions/session-transcript-worker-runtime.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../../infra/agent-run-registry.js";
 import { createNestedToolActivity } from "../../sessions/nested-tool-activity.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareUserProfileCatalogForTest } from "../../test-utils/user-profile-catalog.js";
 import { extractChatToolResultCanvasPreview } from "../chat-display-projection.canvas.js";
 import { handleGatewayRequest } from "../server-methods.js";
@@ -74,7 +74,7 @@ const containing = (value: Record<string, unknown>) =>
   expect.arrayContaining([expect.objectContaining(value)]);
 
 it("reads retained widget receipts and waits only for current live presentations", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       const cfg = rolePolicyConfig();

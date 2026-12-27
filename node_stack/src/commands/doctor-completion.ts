@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
+import { resolveMaxCliInvocation } from "../../cli-invocation.mjs";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { CLI_NAME } from "../cli/cli-name.js";
 import {
@@ -18,7 +18,7 @@ import {
   type CompletionShell,
 } from "../cli/completion-runtime.js";
 import type { HealthFinding, HealthRepairEffect } from "../flows/health-checks.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { resolveExternalPackageRuntimeEntrypointUrl } from "../infra/runtime-process-url.js";
 import { resolveRuntimeArgs } from "../infra/runtime-worker-url.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
@@ -69,7 +69,7 @@ async function installCompletionForDoctor(
 async function generateCompletionCache(
   options: CompletionCacheGenerationOptions,
 ): Promise<boolean> {
-  const root = await resolveAurotronePackageRoot({
+  const root = await resolveMaxPackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
     cwd: process.cwd(),
@@ -89,7 +89,7 @@ async function generateCompletionCache(
   } else {
     delete env[COMPLETION_SKIP_PLUGIN_COMMANDS_ENV];
   }
-  const invocation = resolveAurotroneCliInvocation({
+  const invocation = resolveMaxCliInvocation({
     entryPath: binPath,
     execArgv: resolveRuntimeArgs(),
     args,
@@ -107,7 +107,7 @@ async function generateCompletionCache(
 export type ShellCompletionStatus = Awaited<ReturnType<typeof checkShellCompletionStatus>>;
 
 export async function checkShellCompletionStatus(
-  binName = "aurotrone",
+  binName = "max",
   options: ShellCompletionStatusOptions = {},
 ) {
   const shell = options.shell ?? resolveShellFromEnv();
@@ -140,8 +140,8 @@ export function shellCompletionStatusToHealthFindings(
         : `Shell completion is configured in your ${status.shell} profile but the cache is missing.`,
       path: `shellCompletion.${status.shell}`,
       fixHint: status.usesSlowPattern
-        ? "Run `aurotrone doctor --fix` to upgrade to cached completion."
-        : `Run \`aurotrone completion --write-state\` or \`aurotrone doctor --fix\` to regenerate ${status.cachePath}.`,
+        ? "Run `max doctor --fix` to upgrade to cached completion."
+        : `Run \`max completion --write-state\` or \`max doctor --fix\` to regenerate ${status.cachePath}.`,
     },
   ];
 }

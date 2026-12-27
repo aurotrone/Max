@@ -8,7 +8,7 @@ import * as snapshots from "../../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../../config/runtime-source-projection.js";
 import { publishRetainedSessionEntryChange } from "../../config/sessions/session-accessor.sqlite-entry-cache-publication-state.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { retainReplyToolAuthorityClassification } from "./reply-tool-authority-cohort.js";
 import { prepareReplyToolAuthority } from "./reply-tool-authority.js";
 
@@ -17,8 +17,8 @@ const sender = { senderIsOwner: true, senderId: "alice", messageProvider: "teleg
 const overlay = { ...sender, disableTools: false, traceAuthorized: false };
 const authorities: Array<{ close(): void }> = [];
 const run = { ...route, ...sender, sessionFile: "/tmp/s.json", workspaceDir: "/tmp/w" };
-async function prepare(config: AurotroneConfig, sessionId: string) {
-  let projected: AurotroneConfig | undefined;
+async function prepare(config: MaxConfig, sessionId: string) {
+  let projected: MaxConfig | undefined;
   const authority = prepareReplyToolAuthority({ run: { ...run, config, sessionId } }, (input) => {
     projected = input.run.config;
     return input;
@@ -81,7 +81,7 @@ it("evaluates interleaved reply policies without resolving question UI metadata"
 });
 
 it("pins active turns across policy publication and reset", async () => {
-  const config: AurotroneConfig = { tools: { deny: ["exec"] } };
+  const config: MaxConfig = { tools: { deny: ["exec"] } };
   snapshots.setRuntimeConfigSnapshot(config);
   const first = await prepare(config, "first");
   const second = await prepare(config, "second");
@@ -103,13 +103,13 @@ it("pins active turns across policy publication and reset", async () => {
 it.each(["mutable", "captured", "republished", "async-republished"] as const)(
   "pins provenance when publishing a %s config",
   async (input) => {
-    const policy: AurotroneConfig = { tools: { deny: ["exec"] } };
+    const policy: MaxConfig = { tools: { deny: ["exec"] } };
     const config = input === "captured" ? captureRuntimeConfig(policy) : policy;
     snapshots.setRuntimeConfigSnapshot(config);
     const first = await prepare(snapshots.getRuntimeConfigSnapshot()!, "first");
     const toolConfig = await withPreparedToolConstruction(
       snapshots.getRuntimeConfigSnapshot()!,
-      { env: { HOME: "/tmp/synthetic-home", AUROTRONE_STATE_DIR: "/tmp/synthetic-state" } },
+      { env: { HOME: "/tmp/synthetic-home", MAX_STATE_DIR: "/tmp/synthetic-state" } },
       (prepared) => prepared.config,
     );
     expect(toolConfig).toBe(first.config);
@@ -140,7 +140,7 @@ it.each(["mutable", "captured", "republished", "async-republished"] as const)(
 );
 it("isolates unpublished configs from later edits", async () => {
   snapshots.setRuntimeConfigSnapshot({ tools: { deny: ["write"] } });
-  const scoped: AurotroneConfig = { tools: { deny: ["exec"] } };
+  const scoped: MaxConfig = { tools: { deny: ["exec"] } };
   const first = await prepare(scoped, "first");
   scoped.tools!.deny = ["read"];
   const next = await prepare(scoped, "next");

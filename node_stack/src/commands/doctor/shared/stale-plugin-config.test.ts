@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/config.js";
+import type { MaxConfig } from "../../../config/config.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import {
   normalizePluginsConfig,
@@ -31,7 +31,7 @@ function manifest(id: string): PluginManifestRecord {
     id,
     rootDir: `/plugins/${id}`,
     source: `/plugins/${id}`,
-    manifestPath: `/plugins/${id}/aurotrone.plugin.json`,
+    manifestPath: `/plugins/${id}/max.plugin.json`,
   });
 }
 
@@ -56,7 +56,7 @@ function heartbeat(target: string, every?: string) {
   return { heartbeat: { target, ...(every ? { every } : {}) } };
 }
 
-function activation(config: AurotroneConfig, plugin: PluginManifestRecord) {
+function activation(config: MaxConfig, plugin: PluginManifestRecord) {
   return resolveEffectivePluginActivationState({
     ...plugin,
     channelIds: plugin.channels,
@@ -90,7 +90,7 @@ describe("doctor stale plugin config helpers", () => {
     ["mixed surviving allowlist", { allow: ["webhooks", "surviving-installed"] }, true, true],
     ["surviving deny entry", { deny: ["webhooks", "unrelated-installed"] }, true, true],
   ] as const)("preserves activation after repairing %s", (_name, policy, enabled, surviving) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       hooks: { enabled: true, token: "synthetic-gateway-hook-token" },
       plugins: {
         ...("allow" in policy ? { allow: [...policy.allow] } : { deny: [...policy.deny] }),
@@ -98,7 +98,7 @@ describe("doctor stale plugin config helpers", () => {
       },
     };
     const before = structuredClone(cfg);
-    const activations = (config: AurotroneConfig) =>
+    const activations = (config: MaxConfig) =>
       ["unrelated-installed", "surviving-installed"].map((id) =>
         activation(config, { ...manifest(id), origin: "global" }),
       );
@@ -121,7 +121,7 @@ describe("doctor stale plugin config helpers", () => {
   it.each<
     [
       string,
-      AurotroneConfig & { plugins: NonNullable<AurotroneConfig["plugins"]> },
+      MaxConfig & { plugins: NonNullable<MaxConfig["plugins"]> },
       string[],
       boolean?,
     ]
@@ -170,7 +170,7 @@ describe("doctor stale plugin config helpers", () => {
         plugins,
         diagnostics: [],
       });
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         ...config,
         plugins: {
           ...config.plugins,
@@ -181,7 +181,7 @@ describe("doctor stale plugin config helpers", () => {
           },
         },
       };
-      const expectActivation = (candidate: AurotroneConfig) => {
+      const expectActivation = (candidate: MaxConfig) => {
         for (const plugin of plugins) {
           expect(activation(candidate, plugin), plugin.id).toBe(enabledIds.includes(plugin.id));
         }
@@ -194,7 +194,7 @@ describe("doctor stale plugin config helpers", () => {
         expect(result.config).toEqual(cfg);
         expect(result.changes).toEqual([]);
         expect(result.warnings).toEqual([
-          "- Stale plugin cleanup paused: preserving the restrictive plugins.allow policy because active plugin ids alias to other owners (google-gemini-cli -> google). Choose noncolliding allowed plugin ids, then rerun aurotrone doctor --fix.",
+          "- Stale plugin cleanup paused: preserving the restrictive plugins.allow policy because active plugin ids alias to other owners (google-gemini-cli -> google). Choose noncolliding allowed plugin ids, then rerun max doctor --fix.",
         ]);
         return;
       }
@@ -219,7 +219,7 @@ describe("doctor stale plugin config helpers", () => {
           webhooks: { enabled: false },
         },
       },
-    } as AurotroneConfig);
+    } as MaxConfig);
 
     expect(result.changes).toEqual([
       "- plugins.entries: removed 3 stale plugin entries (disabled-with-settings, google-antigravity-auth, webhooks)",
@@ -234,7 +234,7 @@ describe("doctor stale plugin config helpers", () => {
       plugins: [manifest("MiXeD-owner")],
       diagnostics: [],
     });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: {
         allow: ["mixed-owner"],
         deny: ["mixed-owner"],
@@ -258,7 +258,7 @@ describe("doctor stale plugin config helpers", () => {
         ],
         diagnostics: [],
       });
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         plugins: {
           allow: ["vendor-plugin", "canonical-engine"],
           deny: ["canonical-engine"],
@@ -295,7 +295,7 @@ describe("doctor stale plugin config helpers", () => {
         contextEngineIdsByPlugin: { "missing-owner": ["canonical-engine"] },
       },
     });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: { slots: { memory: "acpx", contextEngine: "canonical-engine" } },
     };
     expect(scanStalePluginConfig(cfg)).toEqual([
@@ -317,7 +317,7 @@ describe("doctor stale plugin config helpers", () => {
           entries: { codex: { enabled: false } },
           slots: { memory: "codex" },
         },
-      } as AurotroneConfig,
+      } as MaxConfig,
       undefined,
       {
         surfacePreservePluginIds: {
@@ -344,13 +344,13 @@ describe("doctor stale plugin config helpers", () => {
         hit("acpx", "entries"),
         { pluginId: "missing-memory", surface: "slot", pathLabel: "plugins.slots.memory" },
       ],
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
 
     expect(warnings).toEqual([
       "- Stale plugin references (plugins.allow/deny/entries): acpx, zeta.",
       '- plugins.slots.memory: slot references missing plugin "missing-memory".',
-      '- Run "aurotrone doctor --fix" to remove stale plugin ids and dangling channel references.',
+      '- Run "max doctor --fix" to remove stale plugin ids and dangling channel references.',
     ]);
   });
 
@@ -374,11 +374,11 @@ describe("doctor stale plugin config helpers", () => {
       agents: {
         defaults: heartbeat("missing-chat-plugin", "30m"),
         entries: {
-          aurotrone: heartbeat("missing-chat-plugin"),
+          max: heartbeat("missing-chat-plugin"),
           ops: heartbeat("telegram"),
         },
       },
-    } as AurotroneConfig);
+    } as MaxConfig);
 
     expect(result.changes).toEqual([
       "- plugins.allow: removed 2 stale plugin ids (missing-chat-plugin, missing-unreferenced)",
@@ -396,7 +396,7 @@ describe("doctor stale plugin config helpers", () => {
       openai: { telegram: "openai/gpt-5.4" },
     });
     expect(result.config.agents?.defaults?.heartbeat).toEqual({ every: "30m" });
-    expect(result.config.agents?.entries?.aurotrone?.heartbeat).toStrictEqual({});
+    expect(result.config.agents?.entries?.max?.heartbeat).toStrictEqual({});
     expect(result.config.agents?.entries?.ops?.heartbeat).toEqual({ target: "telegram" });
   });
 
@@ -407,8 +407,8 @@ describe("doctor stale plugin config helpers", () => {
         allow: ["stale-plugin"],
         entries: enabledEntries("stale-plugin"),
       },
-      channels: { "aurotrone-weixin": { enabled: true } },
-    } as AurotroneConfig;
+      channels: { "max-weixin": { enabled: true } },
+    } as MaxConfig;
 
     expect(scanStalePluginConfig(cfg)).toStrictEqual([]);
     expect(maybeRepairStalePluginConfig(cfg)).toEqual({ config: cfg, changes: [] });
@@ -426,7 +426,7 @@ describe("doctor stale plugin config helpers", () => {
 
     const result = maybeRepairStalePluginConfig({
       channels: { "missing-chat-plugin": { enabled: true } },
-    } as AurotroneConfig);
+    } as MaxConfig);
 
     expect(result.changes).toEqual([
       "- channels: removed 1 stale channel config (missing-chat-plugin)",
@@ -447,7 +447,7 @@ describe("doctor stale plugin config helpers", () => {
         allow: ["stale-plugin"],
         entries: enabledEntries("stale-plugin"),
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     const hits = scanStalePluginConfig(cfg);
     expect(hits).toEqual([hit("stale-plugin", "allow"), hit("stale-plugin", "entries")]);
@@ -458,7 +458,7 @@ describe("doctor stale plugin config helpers", () => {
 
     const warnings = collectStalePluginConfigWarnings({
       hits,
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
       autoRepairBlocked: true,
     });
     expect(warnings.at(-1)).toContain("Auto-removal is paused");

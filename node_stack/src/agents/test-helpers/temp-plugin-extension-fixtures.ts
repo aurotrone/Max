@@ -31,7 +31,7 @@ export function writeTempPlugin(params: {
   const file = path.join(pluginDir, params.filename ?? `${params.id}.mjs`);
   fs.writeFileSync(file, params.body, "utf-8");
   fs.writeFileSync(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify(
       {
         id: params.id,
@@ -57,14 +57,14 @@ export function cleanupTempPluginTestEnvironment(
   clearPluginLoaderCache();
   setActivePluginRegistry(createEmptyPluginRegistry());
   if (originalBundledPluginsDir === undefined) {
-    delete process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
+    delete process.env.MAX_BUNDLED_PLUGINS_DIR;
   } else {
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = originalBundledPluginsDir;
+    process.env.MAX_BUNDLED_PLUGINS_DIR = originalBundledPluginsDir;
   }
   if (originalDisableBundledPlugins === undefined) {
-    delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+    delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
   } else {
-    process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = originalDisableBundledPlugins;
+    process.env.MAX_DISABLE_BUNDLED_PLUGINS = originalDisableBundledPlugins;
   }
 }
 

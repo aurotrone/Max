@@ -8,7 +8,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { CronStoredJob } from "../../src/cron/types.js";
 
 const { values } = parseArgs({
@@ -37,8 +37,8 @@ assert(
 assert(values.phase === "check" || values.phase === "bind");
 assert(!existsSync(values.output), "Refusing to overwrite a measurement");
 const fixture = JSON.parse(readFileSync(path.join(stateDir, "team-shape-summary.json"), "utf8"));
-assert.equal(fixture.format, "aurotrone-team-shape-v1");
-const databasePath = path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite");
+assert.equal(fixture.format, "max-team-shape-v1");
+const databasePath = path.join(stateDir, "agents/main/agent/max-agent.sqlite");
 const databaseBytes = statSync(databasePath).size;
 assert(databaseBytes >= Number(values["minimum-gib"]) * 1024 ** 3);
 const database = new DatabaseSync(databasePath, { readOnly: true });
@@ -68,8 +68,8 @@ for (const directory of directories) {
 }
 assert.equal(workspaceFiles, 62000);
 assert.equal(workspaceBytes, 1_116_000_000);
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_CONFIG_PATH = path.join(stateDir, "max.json");
 const ownerFile = "src/auto-reply/reply/session-event-policy.ts";
 const sourceRoot = path.resolve(
   values["source-dir"] ?? fileURLToPath(new URL("../../", import.meta.url)),
@@ -90,14 +90,14 @@ registerHooks({
 });
 const { captureSessionEventConfigRelevance } =
   await import("../../src/auto-reply/reply/session-event-policy.js");
-const original: AurotroneConfig = {
-  ...JSON.parse(readFileSync(path.join(stateDir, "aurotrone.json"), "utf8")),
+const original: MaxConfig = {
+  ...JSON.parse(readFileSync(path.join(stateDir, "max.json"), "utf8")),
   auth: { profiles: { "openai:manual": { provider: "openai", mode: "api_key" } } },
   ...(values.scenario === "unrelated-provider"
     ? { models: { providers: { other: { baseUrl: "https://before.example/v1", models: [] } } } }
     : {}),
 };
-const unrelated: AurotroneConfig = {
+const unrelated: MaxConfig = {
   ...original,
   auth: {
     profiles: {
@@ -106,14 +106,14 @@ const unrelated: AurotroneConfig = {
     },
   },
 };
-const relevant: AurotroneConfig = {
+const relevant: MaxConfig = {
   ...original,
   auth: { profiles: { "openai:manual": { provider: "openai", mode: "oauth" } } },
 };
 const selected = {
   provider: "openai",
   model: "synthetic-model",
-  agentRuntime: "aurotrone",
+  agentRuntime: "max",
   cliExecution: false,
 };
 const prepareConsumer = (sessionKey: string, index: number) => {
@@ -132,7 +132,7 @@ const prepareConsumer = (sessionKey: string, index: number) => {
   return captureSessionEventConfigRelevance(original, "main", job, selected);
 };
 const consumers = sessionKeys.map(prepareConsumer);
-const check = (config: AurotroneConfig, policies = consumers) => {
+const check = (config: MaxConfig, policies = consumers) => {
   let retained = 0;
   for (const consumer of policies) {
     if (consumer(config, [])) {
@@ -143,7 +143,7 @@ const check = (config: AurotroneConfig, policies = consumers) => {
 };
 assert.equal(check(original), 5000, "Unchanged config must retain admitted policy");
 assert.equal(check(relevant), 0, "Selected-provider credential policy must fail closed");
-const measuredConfig: AurotroneConfig =
+const measuredConfig: MaxConfig =
   values.scenario === "unchanged"
     ? original
     : values.scenario === "logging"

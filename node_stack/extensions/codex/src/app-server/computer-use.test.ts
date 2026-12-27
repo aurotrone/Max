@@ -121,7 +121,7 @@ describe("Codex Computer Use setup", () => {
     let cursor = 0;
     const install = installCodexComputerUse({
       pluginConfig: { computerUse: { marketplaceName: "desktop-tools", liveTestTimeoutMs: 150 } },
-      agentDir: "/tmp/aurotrone-computer-use-guarded-install-agent",
+      agentDir: "/tmp/max-computer-use-guarded-install-agent",
       timeoutMs: 2_000,
     });
     void install.catch(() => undefined);
@@ -168,7 +168,7 @@ describe("Codex Computer Use setup", () => {
       harness.process.once("exit", () => events.push("exit"));
       try {
         sharedClientMocks.getLeasedSharedCodexAppServerClient.mockResolvedValueOnce(harness.client);
-        const agentDir = `/tmp/aurotrone-computer-use-${mode}-agent`;
+        const agentDir = `/tmp/max-computer-use-${mode}-agent`;
         const abortController = new AbortController();
         const install = installCodexComputerUse({
           pluginConfig: {},
@@ -241,7 +241,7 @@ describe("Codex Computer Use setup", () => {
 
   it("auto-registers the managed bundled marketplace", async () => {
     const { ensure, request, managedMarketplacePath } = createManagedMarketplaceHarness(
-      tempDirs.make("aurotrone-codex-bundled-marketplace-"),
+      tempDirs.make("max-codex-bundled-marketplace-"),
     );
     expectStatusFields(await ensure(), {
       ready: true,
@@ -253,7 +253,7 @@ describe("Codex Computer Use setup", () => {
 
   it("migrates the legacy bundled marketplace source through Codex", async () => {
     const { ensure, request, managedMarketplacePath } = createManagedMarketplaceHarness(
-      tempDirs.make("aurotrone-codex-managed-marketplace-"),
+      tempDirs.make("max-codex-managed-marketplace-"),
       { configuredSource: "/Applications/Codex.app/Contents/Resources/plugins/openai-bundled" },
     );
 
@@ -281,7 +281,7 @@ describe("Codex Computer Use setup", () => {
     ["profile-owned legacy source", { configuredSourceProfile: "work" }],
   ] as const)("preserves %s", async (_label, options) => {
     const { request, ensure } = createManagedMarketplaceHarness(
-      tempDirs.make("aurotrone-codex-managed-marketplace-"),
+      tempDirs.make("max-codex-managed-marketplace-"),
       {
         configuredSource: "/Applications/ChatGPT.app/Contents/Resources/plugins/openai-bundled",
         ...options,
@@ -304,7 +304,7 @@ describe("Codex Computer Use setup", () => {
     "provisions the managed service for a %s explicit desktop install",
     async (_label, selector, provisionsWrapper) => {
       const { agentDir, codexHome, client } = createDesktopInstallClient(
-        tempDirs.make("aurotrone-codex-explicit-install-"),
+        tempDirs.make("max-codex-explicit-install-"),
       );
       const managedMarketplacePath = path.join(
         codexHome,
@@ -351,7 +351,7 @@ describe("Codex Computer Use setup", () => {
 
   it("rejects explicit managed provisioning from a desktop client without a generation", async () => {
     const { agentDir, client } = createDesktopInstallClient(
-      tempDirs.make("aurotrone-codex-explicit-install-unbound-"),
+      tempDirs.make("max-codex-explicit-install-unbound-"),
       "config",
     );
 

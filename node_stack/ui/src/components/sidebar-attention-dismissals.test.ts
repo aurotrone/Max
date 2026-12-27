@@ -14,7 +14,7 @@ import {
   type SidebarAttentionKind,
 } from "./sidebar-attention-dismissals.ts";
 
-const ATTENTION_KEY = 'aurotrone.control.sidebarAttention.v2:["ws://gateway.test","alice"]';
+const ATTENTION_KEY = 'max.control.sidebarAttention.v2:["ws://gateway.test","alice"]';
 
 beforeEach(() => vi.stubGlobal("localStorage", createTestStorageMock()));
 afterEach(() => vi.unstubAllGlobals());
@@ -83,7 +83,7 @@ it("merges with the persisted map so another tab's dismissal survives", () => {
 });
 
 it("leaves unknown-owner legacy dismissals untouched and unadopted", () => {
-  const legacyKey = "aurotrone.control.sidebarAttention.v1:ws://gateway.test";
+  const legacyKey = "max.control.sidebarAttention.v1:ws://gateway.test";
   const legacy = JSON.stringify({ cronFailed: "legacy-signature" });
   localStorage.setItem(legacyKey, legacy);
   expect(loadDismissals(ATTENTION_KEY)).toEqual({});

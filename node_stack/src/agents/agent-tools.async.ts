@@ -1,5 +1,5 @@
 import type { SkillReadResources } from "../skills/runtime/skill-read-index.js";
-import { assembleAurotroneCodingTools } from "./agent-tools.assembly.js";
+import { assembleMaxCodingTools } from "./agent-tools.assembly.js";
 import { captureLocalBrowserLoopbackConfig } from "./agent-tools.execution-policy.js";
 import type {
   InternalCodingToolsOptions,
@@ -8,7 +8,7 @@ import type {
 import { prepareCodingToolAssemblyAsync } from "./agent-tools.preparation.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
 import { prepareConversationCapabilityProfile } from "./conversation-capability-profile.js";
-import { prepareSessionToolListingClientCaps } from "./aurotrone-tools.client-caps.js";
+import { prepareSessionToolListingClientCaps } from "./max-tools.client-caps.js";
 import type { prepareCoreToolPolicy } from "./prepared-tool-surface.js";
 import {
   withPreparedToolConstruction,
@@ -16,7 +16,7 @@ import {
 } from "./tool-construction-preparation.js";
 import type { ToolPolicyFilterEvent } from "./tool-policy-pipeline.js";
 
-export async function createAurotroneCodingToolsInternalAsync(
+export async function createMaxCodingToolsInternalAsync(
   options?: InternalCodingToolsOptions,
   skillReadResources?: SkillReadResources,
   onPolicyFilter?: (event: ToolPolicyFilterEvent) => void,
@@ -47,7 +47,7 @@ export async function createAurotroneCodingToolsInternalAsync(
         ...options,
         config: shared.config,
       });
-      const assembly = assembleAurotroneCodingTools(
+      const assembly = assembleMaxCodingTools(
         { ...options, config: shared.config, conversationCapabilityProfile, listingClientCaps },
         skillReadResources,
         onPolicyFilter,
@@ -59,10 +59,10 @@ export async function createAurotroneCodingToolsInternalAsync(
   );
 }
 
-export function createAurotroneCodingToolsAsync(
+export function createMaxCodingToolsAsync(
   options?: PluginCodingToolsOptions,
 ): Promise<AnyAgentTool[]> {
-  return createAurotroneCodingToolsInternalAsync({
+  return createMaxCodingToolsInternalAsync({
     ...options,
     unverifiedExecutionPolicy: true,
     readDelegationConfig: undefined,

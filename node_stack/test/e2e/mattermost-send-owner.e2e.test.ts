@@ -3,15 +3,15 @@ import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { createPluginRuntimeStore, type PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
-import { withServer, withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { createPluginRuntimeStore, type PluginRuntime } from "max/plugin-sdk/runtime-store";
+import { withServer, withStateDirEnv } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import mattermostEntry from "../../extensions/mattermost/index.js";
 import * as bootstrapRegistry from "../../src/channels/plugins/bootstrap-registry.js";
 import { importBundledChannelContractSourceArtifact } from "../../src/channels/plugins/contracts/test-helpers/runtime-artifacts.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { PlatformMessageNotDispatchedError } from "../../src/infra/outbound/deliver-types.js";
 import { deliverOutboundPayloads } from "../../src/infra/outbound/deliver.js";
 import { drainPendingDeliveriesCore } from "../../src/infra/outbound/delivery-queue-recovery.js";
@@ -20,8 +20,8 @@ import {
   loadPendingDeliveries,
 } from "../../src/infra/outbound/delivery-queue.test-helpers.js";
 import { runMessageAction } from "../../src/infra/outbound/message-action-runner.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../src/state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../src/state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../src/state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../src/state/max-state-db.paths.js";
 import { readRequestText } from "../helpers/gateway-integration-fixtures.js";
 
 const mattermostPublicApi = await importBundledChannelContractSourceArtifact<{
@@ -98,7 +98,7 @@ it("preserves queued ambiguity when the sender retires during a post redirect", 
             { pluginId: "mattermost", source: "test", plugin: mattermostPlugin },
           ]),
         );
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           channels: {
             mattermost: {
               enabled: true,
@@ -134,8 +134,8 @@ it("preserves queued ambiguity when the sender retires during a post redirect", 
           platformSendStartedAt: expect.any(Number),
         };
         expect(await loadPendingDeliveries(stateDir)).toMatchObject([ambiguousEntry]);
-        await closeAurotroneStateDatabaseByPathAsync(
-          resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
+        await closeMaxStateDatabaseByPathAsync(
+          resolveMaxStateSqlitePath({ MAX_STATE_DIR: stateDir }),
         );
         expect(await loadPendingDeliveries(stateDir)).toMatchObject([ambiguousEntry]);
         const log = createRecoveryLog();

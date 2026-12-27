@@ -1,6 +1,6 @@
-import { asDateTimestampMs, parseFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asDateTimestampMs, parseFiniteNumber } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   buildUsageErrorSnapshot,
   fetchUsageJson,

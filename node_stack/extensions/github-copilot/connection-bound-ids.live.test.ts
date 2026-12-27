@@ -4,8 +4,8 @@ import {
   type Context,
   type Model,
   type Tool,
-} from "aurotrone/plugin-sdk/llm";
-import { createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/llm";
+import { createZeroUsageFixture } from "max/plugin-sdk/test-fixtures";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import { resolveFirstGithubToken } from "./auth.js";
@@ -13,12 +13,12 @@ import { resolveCopilotRuntimeAuth } from "./runtime-auth.js";
 import { wrapCopilotProviderStream } from "./stream.js";
 
 const LIVE =
-  process.env.AUROTRONE_LIVE_TEST === "1" ||
+  process.env.MAX_LIVE_TEST === "1" ||
   process.env.LIVE === "1" ||
   process.env.GITHUB_COPILOT_LIVE_TEST === "1";
 const ENV_GITHUB_TOKEN =
-  process.env.AUROTRONE_LIVE_GITHUB_COPILOT_TOKEN ?? process.env.COPILOT_GITHUB_TOKEN ?? "";
-const LIVE_MODEL_ID = process.env.AUROTRONE_LIVE_GITHUB_COPILOT_MODEL?.trim() || "gpt-5.4";
+  process.env.MAX_LIVE_GITHUB_COPILOT_TOKEN ?? process.env.COPILOT_GITHUB_TOKEN ?? "";
+const LIVE_MODEL_ID = process.env.MAX_LIVE_GITHUB_COPILOT_MODEL?.trim() || "gpt-5.4";
 const describeLive = LIVE ? describe : describe.skip;
 const TOOL_ARGUMENT_MARKER = `copilot-stream-arguments-${"x".repeat(128)}`;
 
@@ -129,7 +129,7 @@ describeLive("github-copilot connection-bound Responses IDs live", () => {
     const candidates = await resolveGithubTokenCandidates();
     if (candidates.length === 0) {
       skip(
-        "No GitHub Copilot token found in env vars AUROTRONE_LIVE_GITHUB_COPILOT_TOKEN / COPILOT_GITHUB_TOKEN or the github-copilot auth profile",
+        "No GitHub Copilot token found in env vars MAX_LIVE_GITHUB_COPILOT_TOKEN / COPILOT_GITHUB_TOKEN or the github-copilot auth profile",
       );
       return;
     }

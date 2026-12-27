@@ -110,11 +110,11 @@ export function stageSqliteCommittedPublication(
 }
 
 const pendingPublications = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqlitePostCommitPublications"),
+  Symbol.for("max.sqlitePostCommitPublications"),
   () => new WeakMap<DatabaseSync, Array<() => void>>(),
 );
 const pendingTransactionState = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteTransactionState"),
+  Symbol.for("max.sqliteTransactionState"),
   () => new WeakMap<DatabaseSync, PendingTransactionState[]>(),
 );
 

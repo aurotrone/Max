@@ -1,5 +1,5 @@
-import { asDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { asDateTimestampMs } from "@max/normalization-core/number-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { isRecord } from "../utils.js";
 import { readParsedField, readTrimmedStringAlias } from "../utils/string-readers.js";
 import {
@@ -351,7 +351,7 @@ export async function fetchMinimaxUsage(
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "MM-API-Source": "Aurotrone",
+        "MM-API-Source": "Max",
       },
     },
     timeoutMs,

@@ -1,16 +1,16 @@
-import type { ImageGenerationProvider } from "aurotrone/plugin-sdk/image-generation";
-import type { MediaUnderstandingProvider } from "aurotrone/plugin-sdk/media-understanding";
+import type { ImageGenerationProvider } from "max/plugin-sdk/image-generation";
+import type { MediaUnderstandingProvider } from "max/plugin-sdk/media-understanding";
 import type {
   MusicGenerationModeCapabilities,
   MusicGenerationProvider,
   MusicGenerationRequest,
-} from "aurotrone/plugin-sdk/music-generation";
-import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/music-generation";
+import { isProviderApiKeyConfiguredAsync } from "max/plugin-sdk/provider-auth";
 import type {
   VideoGenerationModeCapabilities,
   VideoGenerationProvider,
   VideoGenerationProviderConfiguredContext,
-} from "aurotrone/plugin-sdk/video-generation";
+} from "max/plugin-sdk/video-generation";
 import type { GoogleGenerationCapability } from "./model-auth-policy.js";
 
 export const DEFAULT_GOOGLE_IMAGE_MODEL = "gemini-nano-banana-2.1";

@@ -28,19 +28,19 @@ export { createTrajectoryRuntimeRecorder as createTrajectoryRuntimeRecorderForTe
 export { exportTrajectoryBundle as exportTrajectoryBundleForTest } from "../trajectory/export.js";
 export { type TrajectoryEvent as SqliteTrajectoryRuntimeEventForTest } from "../trajectory/types.js";
 export {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 export {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseByPathAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-export { withStateMigrationBackupForTest } from "../state/aurotrone-state-schema.test-support.js";
-export { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-export { readAurotroneDatabaseQuarantineFailure } from "../state/aurotrone-quarantine-store.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseByPathAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+export { withStateMigrationBackupForTest } from "../state/max-state-schema.test-support.js";
+export { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+export { readMaxDatabaseQuarantineFailure } from "../state/max-quarantine-store.js";
 
 export { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 export { useSqliteWorkerFault } from "../../test/helpers/sqlite-worker-fault.js";

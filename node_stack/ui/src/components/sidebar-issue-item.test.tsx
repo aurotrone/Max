@@ -117,7 +117,7 @@ describe("renderSidebarMentionItem", () => {
     expect(renderedExcerpt).toMatchObject({ textContent: excerpt, childElementCount: 0 });
     expect(renderedExcerpt.closest(".sidebar-issues-panel__body")).not.toBeNull();
     await container.querySelector<HTMLElement & { updateComplete: Promise<boolean> }>(
-      "aurotrone-relative-time",
+      "max-relative-time",
     )?.updateComplete;
     const details = container.querySelector("details")!;
     const summary = details.querySelector("summary")!;
@@ -201,7 +201,7 @@ function renderUpdate(
       watchUpdateProgress: undefined,
     }),
   );
-  return container.querySelector<HTMLElement>("aurotrone-sidebar-update-card")!;
+  return container.querySelector<HTMLElement>("max-sidebar-update-card")!;
 }
 const freshStatusCall = ["update.status", { refreshCheckout: true }, { timeoutMs: null }] as const;
 describe("renderSidebarUpdateSurface", () => {
@@ -281,7 +281,7 @@ describe("renderSidebarUpdateSurface", () => {
         response.resolve({ updateAvailable: fresh });
         await vi.dynamicImportSettled();
         document
-          .querySelector("aurotrone-modal-dialog")
+          .querySelector("max-modal-dialog")
           ?.dispatchEvent(new CustomEvent("modal-cancel"));
         restoreDialog();
       }
@@ -301,7 +301,7 @@ describe("renderSidebarUpdateSurface", () => {
         features: { methods: [method] },
       });
       const card = renderUpdate(harness.context, vi.fn());
-      vi.stubGlobal("webkit", { messageHandlers: { aurotroneUpdate: { postMessage: vi.fn() } } });
+      vi.stubGlobal("webkit", { messageHandlers: { maxUpdate: { postMessage: vi.fn() } } });
       window.dispatchEvent(new Event(NATIVE_UPDATE_AVAILABILITY_CHANGED_EVENT));
       flush();
       expect(
@@ -361,7 +361,7 @@ describe("renderSidebarUpdateSurface", () => {
       const dismiss = vi.fn();
       renderUpdate(context, () => dismiss(dismissal));
       flush();
-      expect(container.textContent).toContain(state === "visible" ? "Aurotrone updated" : "3.0.0");
+      expect(container.textContent).toContain(state === "visible" ? "Max updated" : "3.0.0");
       find(".sidebar-issues-panel__dismiss")!.click();
       expect(dismiss).toHaveBeenCalledExactlyOnceWith(expected);
       expect(overlays.snapshot.updateRunAcknowledged).toBe(state === "acknowledged");
@@ -421,7 +421,7 @@ describe("renderSidebarUpdateSurface", () => {
     );
     expect(card.querySelector(".sidebar-update-card__hold")?.textContent?.trim()).toBe("Hold 1 h");
     expect(card.querySelector(".sidebar-update-card__title")?.textContent).toBe(
-      "✅ Aurotrone updated to 2026.9.2.",
+      "✅ Max updated to 2026.9.2.",
     );
   });
 });

@@ -1,9 +1,9 @@
-import { isIpv6Address, parseCanonicalIpAddress } from "@aurotrone/net-policy/ip";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { isIpv6Address, parseCanonicalIpAddress } from "@max/net-policy/ip";
+import { expectDefined } from "@max/normalization-core";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { formatPortRangeHint } from "../cli/error-format.js";
 import { resolveControlUiAllowedOrigins } from "../config/gateway-control-ui-origins.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getTailnetHostname } from "../infra/tailscale.js";
 import { parseTcpPort } from "../infra/tcp-port.js";
 
@@ -35,8 +35,8 @@ export const TAILSCALE_MISSING_BIN_NOTE_LINES = [
 
 export const TAILSCALE_DOCS_LINES = [
   "Docs:",
-  "https://docs.aurotrone.ai/gateway/tailscale",
-  "https://docs.aurotrone.ai/web",
+  "https://docs.max.ai/gateway/tailscale",
+  "https://docs.max.ai/web",
 ] as const;
 
 function buildTailnetHttpsOrigin(rawHost: string): string | null {
@@ -53,10 +53,10 @@ function buildTailnetHttpsOrigin(rawHost: string): string | null {
 }
 
 export async function maybeAddTailnetOriginToControlUiAllowedOrigins(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   tailscaleMode: string;
   tailscaleBin?: string | null;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   if (params.tailscaleMode !== "serve" && params.tailscaleMode !== "funnel") {
     return params.config;
   }

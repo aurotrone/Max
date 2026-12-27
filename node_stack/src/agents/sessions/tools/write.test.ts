@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { hasErrnoCode } from "../../../infra/errno.js";
 import { readPersistedFileStat } from "./file-write-verification.js";
@@ -26,7 +26,7 @@ describe("write tool", () => {
   });
 
   async function createTempPath(name = "demo.txt", original?: string | Buffer) {
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-write-tool-"));
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-write-tool-"));
     tool = createWriteTool(tmpDir);
     const filePath = path.join(tmpDir, name);
     if (original !== undefined) {

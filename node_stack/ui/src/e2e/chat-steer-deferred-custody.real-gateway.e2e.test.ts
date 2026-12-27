@@ -1,4 +1,4 @@
-import { asOptionalRecord as record } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as record } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { describe, expect, it } from "vitest";
 import type { GatewayFrame } from "../../../packages/gateway-protocol/src/schema/frames.ts";
@@ -6,7 +6,7 @@ import type {
   ChatInputReceipts,
   ChatPendingInputsPage,
 } from "../../../packages/gateway-protocol/src/schema/logs-chat.ts";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -16,7 +16,7 @@ import { assertServedUi, chatControls, pairFixture } from "./chat-lifecycle.test
 import { createChatGatewayInstance } from "./chat-real-gateway.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-const variant = process.env.AUROTRONE_STEER_CUSTODY_PROOF;
+const variant = process.env.MAX_STEER_CUSTODY_PROOF;
 const sessionKey = "agent:main:steer-custody-proof";
 const correction = "Keep this correction queued until the active reply finishes.";
 const viewport = { width: 393, height: 852 };
@@ -78,14 +78,14 @@ async function rpc(page: Page, method: string, params: Record<string, unknown>) 
 }
 
 describe.skipIf(!variant)("Task proof: actual deferred steering custody", () => {
-  let instance: AurotroneTestInstance;
+  let instance: MaxTestInstance;
   let provider: Awaited<ReturnType<typeof startScrollInferenceFixture>>;
   const suite = createControlUiE2eSuite({
     name: "Mobile deferred steering through a real Gateway",
     startServerBeforeBrowser: true,
     async startServer() {
       if (variant !== "baseline" && variant !== "fixed") {
-        throw new Error("Set AUROTRONE_STEER_CUSTODY_PROOF to baseline or fixed");
+        throw new Error("Set MAX_STEER_CUSTODY_PROOF to baseline or fixed");
       }
       provider = await startScrollInferenceFixture();
       const close = () =>
@@ -123,7 +123,7 @@ describe.skipIf(!variant)("Task proof: actual deferred steering custody", () => 
         const wire = observe(page);
         await page.addInitScript(() =>
           localStorage.setItem(
-            "aurotrone:control-ui:community-invite:v3",
+            "max:control-ui:community-invite:v3",
             JSON.stringify({ dismissedAtMs: 1770000000000 }),
           ),
         );

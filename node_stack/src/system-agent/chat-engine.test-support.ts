@@ -8,7 +8,7 @@ import {
 import * as harnessRegistry from "../agents/harness/registry.js";
 import { committedConfigFiles as hostedConfigFiles } from "../commands/committed-config.test-support.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import type { runSetupMemoryImportStep } from "../wizard/setup.memory-import.js";
 import { runSystemAgentTurn as runTurn } from "./agent-turn.js";
 import {
@@ -96,7 +96,7 @@ export const sharedVerifiedInferenceConfig = {
   agents: {
     entries: {
       main: {
-        agentDir: "/tmp/aurotrone-aurotrone-chat-engine-agent",
+        agentDir: "/tmp/max-max-chat-engine-agent",
         model: "openai/gpt-5.5",
       },
     },
@@ -111,14 +111,14 @@ export const sharedVerifiedInferenceConfig = {
       },
     },
   },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
 let sharedFixture: Awaited<ReturnType<typeof makeFixtureImpl>>;
 let pluginMetadataSnapshot: SystemAgentPluginMetadataTestSnapshot | undefined;
 
 function scoped<Args extends unknown[], Result>(
   run: (...args: Args) => Result,
-  config?: (args: Args) => AurotroneConfig,
+  config?: (args: Args) => MaxConfig,
 ) {
   return (...args: Args) => pluginMetadataSnapshot!.run(() => run(...args), config?.(args));
 }
@@ -131,12 +131,12 @@ export const runSystemAgentTurn = scoped(runTurn);
 export { makeFixture as createSystemAgentVerifiedInferenceTestFixture };
 
 export function useTempStateDir(): string {
-  const dir = tempDirs.make("aurotrone-engine-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", dir);
+  const dir = tempDirs.make("max-engine-");
+  vi.stubEnv("MAX_STATE_DIR", dir);
   return dir;
 }
 
-export function configSnapshot(config: AurotroneConfig): ConfigFileSnapshot {
+export function configSnapshot(config: MaxConfig): ConfigFileSnapshot {
   return {
     ...createTestConfigSnapshot(config),
     hash: "h",
@@ -153,9 +153,9 @@ function testHarnessBinding(route: SystemAgentConfiguredRoute) {
   }
   const id =
     route.agentHarnessRuntimeOverride === "auto"
-      ? "aurotrone"
+      ? "max"
       : (route.agentHarnessRuntimeOverride ?? "codex");
-  if (id === "aurotrone") {
+  if (id === "max") {
     return { auth: { agentHarnessId: id } };
   }
   vi.spyOn(harnessRegistry, "getRegisteredAgentHarness").mockImplementation((harnessId) =>
@@ -187,7 +187,7 @@ function testHarnessBinding(route: SystemAgentConfiguredRoute) {
 type ProfileCredential = Parameters<typeof fingerprintAuthProfileCredential>[0]["credential"];
 
 async function createVerifiedBinding(
-  config: AurotroneConfig,
+  config: MaxConfig,
   credential?: ProfileCredential,
   snapshot?: SystemAgentConfigSnapshot,
 ) {
@@ -220,12 +220,12 @@ async function createVerifiedBinding(
 }
 
 export const createAmbientVerifiedBinding = (
-  config: AurotroneConfig,
+  config: MaxConfig,
   snapshot?: SystemAgentConfigSnapshot,
 ) => createVerifiedBinding(config, undefined, snapshot);
 
 export const createOAuthVerifiedBinding = (
-  config: AurotroneConfig,
+  config: MaxConfig,
   credential: ProfileCredential,
   snapshot?: SystemAgentConfigSnapshot,
 ) => createVerifiedBinding(config, credential, snapshot);
@@ -264,7 +264,7 @@ export function createChatEngine(options: TestSystemAgentChatEngineOptions = {},
   return engine;
 }
 
-export function inferenceConfig(model = "openai/gpt-5.5"): AurotroneConfig {
+export function inferenceConfig(model = "openai/gpt-5.5"): MaxConfig {
   return {
     agents: { defaults: { model } },
     models: { providers: structuredClone(sharedVerifiedInferenceConfig.models.providers) },
@@ -273,7 +273,7 @@ export function inferenceConfig(model = "openai/gpt-5.5"): AurotroneConfig {
 
 export function setupResult() {
   return {
-    configPath: "/tmp/aurotrone.json",
+    configPath: "/tmp/max.json",
     configHashBefore: "before",
     configHashAfter: "after",
     bootstrapPending: true,
@@ -330,7 +330,7 @@ export const fakeOverviewLoader =
     } = {},
   ) =>
   async (): Promise<SystemAgentOverview> => ({
-    config: { path: "/tmp/aurotrone.json", exists: false, valid: true, issues: [], hash: null },
+    config: { path: "/tmp/max.json", exists: false, valid: true, issues: [], hash: null },
     agents: [],
     defaultAgentId: "main",
     defaultModel: overrides.defaultModel,
@@ -343,14 +343,14 @@ export const fakeOverviewLoader =
     },
     gateway: { url: "ws://127.0.0.1:18789", source: "local", reachable: false },
     references: {
-      docsUrl: "https://docs.aurotrone.ai",
-      sourceUrl: "https://github.com/aurotrone/aurotrone",
+      docsUrl: "https://docs.max.ai",
+      sourceUrl: "https://github.com/max/Max",
     },
   });
 
-export { expectDefined } from "@aurotrone/normalization-core";
+export { expectDefined } from "@max/normalization-core";
 export { hashSystemAgentOperation } from "./operator-approval.js";
-export type { AurotroneConfig };
+export type { MaxConfig };
 export type { WizardPrompter } from "../wizard/prompts.js";
 export { SystemAgentWizardAnswerError } from "./chat-engine.js";
 export type { SystemAgentChatEngineOptions } from "./chat-engine.js";

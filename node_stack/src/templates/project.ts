@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import { lstat, mkdir, readdir, realpath, rmdir, stat, unlink, writeFile } from "node:fs/promises";
 import { basename, dirname, parse, resolve } from "node:path";
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { root as fsSafeRoot } from "../infra/fs-safe.js";
 import { resolveFilesystemPath } from "../infra/home-dir.js";
 import { templateContainedRelativePath } from "./path-containment.js";
@@ -12,7 +12,7 @@ import { isCanonicalAuroHubPackageName, portableTemplatePathKey } from "./schema
 import { MAX_MANAGED_FILE_BYTES } from "./source-limits.js";
 import type { TemplateDiagnostic, TemplateReadResult } from "./types.js";
 
-export const TEMPLATE_PROJECT_RESULT_SCHEMA_VERSION = "aurotrone.templateProject.v1" as const;
+export const TEMPLATE_PROJECT_RESULT_SCHEMA_VERSION = "max.templateProject.v1" as const;
 
 const MAX_PACKAGE_JSON_BYTES = 256 * 1024;
 const MAX_PROJECT_ENTRIES = 4096;
@@ -23,7 +23,7 @@ type TemplateProjectPackageJson = {
   version: string;
   type?: string;
   license?: string;
-  aurotrone: { template: "AURO.md" };
+  max: { template: "AURO.md" };
 };
 
 type TemplateProjectValidationResult =
@@ -191,7 +191,7 @@ export async function createTemplateProject(
   const packageJson: TemplateProjectPackageJson = {
     name,
     version: "0.1.0",
-    aurotrone: { template: "AURO.md" },
+    max: { template: "AURO.md" },
   };
   const templateMarkdown = [
     "---",
@@ -200,7 +200,7 @@ export async function createTemplateProject(
     `  id: ${JSON.stringify(agentId)}`,
     `  name: ${JSON.stringify(displayName(agentId))}`,
     "---",
-    `You are ${displayName(agentId)}, a purpose-built Aurotrone agent.`,
+    `You are ${displayName(agentId)}, a purpose-built Max agent.`,
     "",
   ].join("\n");
 
@@ -265,15 +265,15 @@ export async function validateTemplateProject(
   }
 
   const record = asOptionalRecord(packageValue);
-  const aurotrone = asOptionalRecord(record?.aurotrone);
+  const max = asOptionalRecord(record?.max);
   const scripts = record?.scripts;
   const diagnostics: TemplateDiagnostic[] = [];
-  if (aurotrone?.template !== "AURO.md") {
+  if (max?.template !== "AURO.md") {
     diagnostics.push(
       diagnostic(
         "project_manifest_must_be_template_markdown",
-        "package.json.aurotrone.template",
-        'A Template project must set aurotrone.template to "AURO.md".',
+        "package.json.max.template",
+        'A Template project must set max.template to "AURO.md".',
       ),
     );
   }
@@ -448,7 +448,7 @@ export async function validateTemplateProject(
       version: template.source.version,
       ...(typeof record?.type === "string" ? { type: record.type } : {}),
       ...(typeof record?.license === "string" ? { license: record.license } : {}),
-      aurotrone: { template: "AURO.md" },
+      max: { template: "AURO.md" },
     },
     template,
     license,

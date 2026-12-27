@@ -17,15 +17,15 @@ import { resolveManagedUpdateLeaseDatabasePath } from "../infra/update-managed-s
 import { readUpdateRunDriver } from "../infra/update-run-driver.js";
 import { createUpdateRun, recordUpdateRunRepairContinuation } from "../infra/update-run-ledger.js";
 import * as ledger from "../infra/update-run-ledger.js";
-import { seedAurotroneDatabaseQuarantine } from "../state/aurotrone-quarantine-store.test-support.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { seedMaxDatabaseQuarantine } from "../state/max-quarantine-store.test-support.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  isAurotroneStateDatabaseOpen,
-} from "../state/aurotrone-state-db-cache.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { admitAurotroneMaintenanceLiveAuthorityReads } from "../state/aurotrone-state-maintenance-context.js";
+  closeMaxStateDatabaseAsync,
+  isMaxStateDatabaseOpen,
+} from "../state/max-state-db-cache.js";
+import { withMaxStateDatabaseReadSnapshot } from "../state/max-state-db-readonly.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { admitMaxMaintenanceLiveAuthorityReads } from "../state/max-state-maintenance-context.js";
 import { resolveDoctorUpdateAdmission } from "./doctor-maintenance-admission.js";
 import { setupDoctorAdmissionFixture } from "./doctor-maintenance.admission.test-support.js";
 import { stoppedSystemdBinding } from "./doctor-maintenance.test-support.js";
@@ -39,7 +39,7 @@ it("observes readonly worker requests without adding IPC listeners to other chil
   signal,
 }) => {
   using context = fixture();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await withSqliteReadOnlyWorkerScope(async () => {
     const snapshot = await runSqliteReadOnlyWorker(context.database, {
       mode: "sync",
@@ -83,7 +83,7 @@ it("observes readonly worker requests without adding IPC listeners to other chil
     expect(await withinTest(closed, signal)).toEqual([0, null]);
     const witness = JSON.parse(
       fs.readFileSync(
-        path.join(context.env.AUROTRONE_STATE_DIR, `sqlite-open-guard-${child.pid}.json`),
+        path.join(context.env.MAX_STATE_DIR, `sqlite-open-guard-${child.pid}.json`),
         "utf8",
       ),
     );
@@ -126,13 +126,13 @@ async function withMaintenance(
 }
 
 function maintenanceScope(admission: () => void, database?: string, admit = true) {
-  const scope = createAurotroneDatabaseMaintenanceScope({
+  const scope = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: admission,
     assertDatabaseAccess: (pathname) => expect(pathname).toBe(database),
   });
   if (database && admit) {
-    scope.run(() => admitAurotroneMaintenanceLiveAuthorityReads(database));
+    scope.run(() => admitMaxMaintenanceLiveAuthorityReads(database));
   }
   return scope;
 }
@@ -154,7 +154,7 @@ it("admits fast systemd inspection after a slow continuation write", async () =>
   });
   recordUpdateRunRepairContinuation(run.runId, run.runId, { env });
   expect(elapsed).toBeGreaterThanOrEqual(6_000);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const admitted = resolveDoctorUpdateAdmission(env, run.runId);
   const binding = stoppedSystemdBinding(() => {});
   const reader = await createSystemdCommandQuery(
@@ -212,14 +212,14 @@ it.each(warmSources)("refuses a foreign schema version change through the %s rea
 it.each(warmSources)("refuses new quarantine under the %s maintenance reader", (source) =>
   withMaintenance(source, ({ env, database, maintenance }) => {
     maintenance.assertAdmission();
-    seedAurotroneDatabaseQuarantine({
+    seedMaxDatabaseQuarantine({
       env,
       kind: "state",
       path: database,
       reason: "new maintenance quarantine",
     });
     expect(() => maintenance.assertAdmission()).toThrow("new maintenance quarantine");
-    expect(isAurotroneStateDatabaseOpen(database)).toBe(false);
+    expect(isMaxStateDatabaseOpen(database)).toBe(false);
   }),
 );
 
@@ -234,11 +234,11 @@ it.each(warmSources)(
     try {
       maintenance.run(() => {
         if (source === "admitted-read-only") {
-          admitAurotroneMaintenanceLiveAuthorityReads(database);
+          admitMaxMaintenanceLiveAuthorityReads(database);
         }
         const db =
           source === "cached-writer"
-            ? openAurotroneStateDatabase({ env }).db
+            ? openMaxStateDatabase({ env }).db
             : new DatabaseSync(database);
         hashes.mockClear();
         copies.mockClear();
@@ -275,7 +275,7 @@ it.each(["cached-writer", "admitted-read-only", "cold-read-only"] as const)(
       expect(typeof runId).toBe("string");
       try {
         maintenance.assertAdmission();
-        await withAurotroneStateDatabaseReadSnapshot(
+        await withMaxStateDatabaseReadSnapshot(
           async () => {
             peer.exec("BEGIN IMMEDIATE");
             peer.exec(runningSql);
@@ -353,17 +353,17 @@ it("refuses a competing run after replacement of an already admitted source", as
   const replacement = createStateDir();
   const competing = createUpdateRun(
     { trigger: "cli" },
-    { env: { ...env, AUROTRONE_STATE_DIR: replacement } },
+    { env: { ...env, MAX_STATE_DIR: replacement } },
   );
-  await closeAurotroneStateDatabaseAsync();
-  fs.renameSync(path.join(replacement, "state", "aurotrone.sqlite"), database);
+  await closeMaxStateDatabaseAsync();
+  fs.renameSync(path.join(replacement, "state", "max.sqlite"), database);
   expect(() => admission()).toThrow(competing.runId);
 });
 
 it("does not borrow a retained discovery snapshot for current admission", async () => {
   using context = fixture();
   const { env, admission } = context;
-  await withAurotroneStateDatabaseReadSnapshot(
+  await withMaxStateDatabaseReadSnapshot(
     async () => {
       const competing = createUpdateRun({ trigger: "cli" }, { env });
       expect(() => admission()).toThrow(competing.runId);
@@ -376,7 +376,7 @@ it("refuses new quarantine with a cold reader and unchanged ledger bytes", () =>
   using context = fixture();
   const { env, database, admission, family } = context;
   const before = family();
-  seedAurotroneDatabaseQuarantine({
+  seedMaxDatabaseQuarantine({
     env,
     kind: "state",
     path: database,

@@ -1,14 +1,14 @@
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   readProviderJsonArrayFieldResponse,
   readProviderJsonResponse,
-} from "aurotrone/plugin-sdk/provider-http";
-import { buildHostnameAllowlistPolicyFromSuffixAllowlist as resolveMediaSsrfPolicy } from "aurotrone/plugin-sdk/ssrf-policy";
-import { fetchWithSsrFGuard, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/provider-http";
+import { buildHostnameAllowlistPolicyFromSuffixAllowlist as resolveMediaSsrfPolicy } from "max/plugin-sdk/ssrf-policy";
+import { fetchWithSsrFGuard, type SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   resolveMSTeamsRequestTimeoutMs,
   type MSTeamsRequestDeadline,

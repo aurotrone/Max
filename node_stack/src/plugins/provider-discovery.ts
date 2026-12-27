@@ -1,7 +1,7 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { runProviderIsolated } from "../agents/provider-failure-isolation.js";
 import type { ModelProviderConfig } from "../config/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isBlockedObjectKey } from "../infra/prototype-keys.js";
 import { createLazyImportLoader } from "../shared/lazy-promise.js";
 import type { PluginMetadataRegistryView } from "./plugin-metadata-snapshot.types.js";
@@ -36,7 +36,7 @@ export type PreparedProviderStaticCatalog = Readonly<{
 }>;
 
 export type ResolveRuntimePluginDiscoveryProvidersParams = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   onlyPluginIds?: string[];
@@ -148,7 +148,7 @@ export async function runProviderCatalog(params: {
   provider: ProviderPlugin;
   providerIds?: readonly string[];
   normalizeProviderForScope?: (provider: string) => string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentDir?: string;
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;

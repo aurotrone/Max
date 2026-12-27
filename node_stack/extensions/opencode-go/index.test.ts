@@ -1,17 +1,17 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
 import type {
   ProviderCatalogContext,
   ProviderWrapStreamFnContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { NON_ENV_SECRETREF_MARKER } from "aurotrone/plugin-sdk/provider-auth-runtime";
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
-import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { NON_ENV_SECRETREF_MARKER } from "max/plugin-sdk/provider-auth-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { buildOpenAICompletionsParams } from "max/plugin-sdk/provider-transport-runtime";
+import { makeAgentAssistantMessage } from "max/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import plugin from "./index.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import {
   buildOpencodeGoLiveProviderConfig,
   buildStaticOpencodeGoProviderConfig,
@@ -185,7 +185,7 @@ describe("opencode-go provider plugin", () => {
       const model = makeRuntimeModel(modelId, {
         ...entry,
         input: entry.input.filter((kind) => kind === "text" || kind === "image"),
-        api: "aurotrone-provider-simple:synthetic",
+        api: "max-provider-simple:synthetic",
         baseUrl: catalog.baseUrl,
       });
       let payload: Record<string, unknown> | undefined;
@@ -274,7 +274,7 @@ describe("opencode-go provider plugin", () => {
     const listingRequest = fetchGuard.mock.calls.find(
       ([request]) => request.url === "https://opencode.ai/inference/go/v1/models",
     )?.[0];
-    expect(new Headers(listingRequest?.init?.headers).get("user-agent")).toMatch(/^aurotrone\//);
+    expect(new Headers(listingRequest?.init?.headers).get("user-agent")).toMatch(/^max\//);
     expect(dynamicModel("retired")).toBeUndefined();
     const supplemental = await catalogEntries();
     expectDeprecated(supplemental, "retired");
@@ -463,7 +463,7 @@ describe("opencode-go provider plugin", () => {
       const api =
         mode === "stream"
           ? "anthropic-messages"
-          : "aurotrone-provider-simple:opencode-go:qwen3.8-max";
+          : "max-provider-simple:opencode-go:qwen3.8-max";
       const request = async (baseUrl: string, version: string) => {
         const stream = await streamFn?.(
           makeRuntimeModel("qwen3.8-max", { api, baseUrl }),
@@ -475,7 +475,7 @@ describe("opencode-go provider plugin", () => {
       await request("https://opencode.ai/zen/go", "1");
       await request("https://proxy.example.com", "2");
       expect(capturedHeaders).toEqual([
-        { "User-Agent": expect.stringMatching(/^aurotrone\//), "X-Custom": "1" },
+        { "User-Agent": expect.stringMatching(/^max\//), "X-Custom": "1" },
         { "User-Agent": "configured-client/2.0", "X-Custom": "2" },
       ]);
     },

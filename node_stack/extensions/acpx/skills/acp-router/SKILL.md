@@ -1,20 +1,20 @@
 ---
 name: acp-router
-description: Route plain-language requests for Claude Code, Cursor, Copilot, Aurotrone ACP, OpenCode, Gemini CLI, Grok Build, Qwen, Kiro, Kimi, iFlow, Factory Droid, Kilocode, or explicit ACP harness work into either Aurotrone ACP runtime sessions or direct acpx-driven sessions ("telephone game" flow). For coding-agent thread requests, read this skill first, then use only `sessions_spawn` for thread creation. Codex chat binding defaults to the native Codex app-server plugin unless ACP is explicit or background spawn needs ACP.
+description: Route plain-language requests for Claude Code, Cursor, Copilot, Max ACP, OpenCode, Gemini CLI, Grok Build, Qwen, Kiro, Kimi, iFlow, Factory Droid, Kilocode, or explicit ACP harness work into either Max ACP runtime sessions or direct acpx-driven sessions ("telephone game" flow). For coding-agent thread requests, read this skill first, then use only `sessions_spawn` for thread creation. Codex chat binding defaults to the native Codex app-server plugin unless ACP is explicit or background spawn needs ACP.
 user-invocable: false
 ---
 
 # ACP Harness Router
 
-When user intent is "run this in Claude Code/Cursor/Copilot/Aurotrone/OpenCode/Gemini/Grok Build/Qwen/Kiro/Kimi/iFlow/Droid/Kilocode (ACP harness)", do not use subagent runtime or PTY scraping. Route through ACP-aware flows.
+When user intent is "run this in Claude Code/Cursor/Copilot/Max/OpenCode/Gemini/Grok Build/Qwen/Kiro/Kimi/iFlow/Droid/Kilocode (ACP harness)", do not use subagent runtime or PTY scraping. Route through ACP-aware flows.
 
 Codex is special: plain chat/conversation binding and control should use the native Codex app-server plugin (`/codex bind`, `/codex threads`, `/codex resume`) instead of the default ACP path. Use ACP for Codex only when the user explicitly names ACP/`/acp`/acpx, or when spawning background child sessions through `sessions_spawn` where a native Codex runtime spawn is not available yet.
 
 ## Intent detection
 
-Trigger this skill when the user asks Aurotrone to:
+Trigger this skill when the user asks Max to:
 
-- run something in Claude Code / Cursor / Copilot / Aurotrone / OpenCode / Gemini / Grok Build / Qwen / Kiro / Kimi / iFlow / Droid / Kilocode
+- run something in Claude Code / Cursor / Copilot / Max / OpenCode / Gemini / Grok Build / Qwen / Kiro / Kimi / iFlow / Droid / Kilocode
 - run Codex explicitly through ACP, `/acp`, or acpx
 - continue existing harness work
 - relay instructions to an external coding harness
@@ -23,20 +23,20 @@ Trigger this skill when the user asks Aurotrone to:
 Mandatory preflight for coding-agent thread requests:
 
 - Before creating any thread for ACP harness work, read this skill first in the same turn.
-- After reading, follow `Aurotrone ACP runtime path` below; do not use `message(action="thread-create")` for ACP harness thread spawn.
+- After reading, follow `Max ACP runtime path` below; do not use `message(action="thread-create")` for ACP harness thread spawn.
 
 ## Mode selection
 
 Choose one of these paths:
 
-1. Aurotrone ACP runtime path (default): use `sessions_spawn` / ACP runtime tools.
+1. Max ACP runtime path (default): use `sessions_spawn` / ACP runtime tools.
 2. Direct `acpx` path (telephone game): use `acpx` CLI through `exec` to drive the harness session directly.
 
 Use direct `acpx` when one of these is true:
 
 - user explicitly asks for direct `acpx` driving
 - ACP runtime/plugin path is unavailable or unhealthy
-- the task is "just relay prompts to harness" and no Aurotrone ACP lifecycle features are needed
+- the task is "just relay prompts to harness" and no Max ACP lifecycle features are needed
 
 Do not use:
 
@@ -48,7 +48,7 @@ Do not use:
 
 Use these defaults when user names a harness directly:
 
-- "aurotrone" -> `agentId: "aurotrone"`
+- "max" -> `agentId: "max"`
 - "claude" or "claude code" -> `agentId: "claude"`
 - "codex" -> `agentId: "codex"` only for explicit ACP/acpx requests or background ACP runtime spawn
 - "copilot" or "github copilot" -> `agentId: "copilot"`
@@ -67,11 +67,11 @@ These defaults match current acpx built-in aliases.
 
 `grok-build` is an ACPX agent target, not the xAI model id
 `xai/grok-build-0.1`. Route `grok-build` through `agentId`; use the fully
-qualified xAI ref only in an Aurotrone `model` field.
+qualified xAI ref only in an Max `model` field.
 
 If policy rejects the chosen id, report the policy error clearly and ask for the allowed ACP agent id.
 
-## Aurotrone ACP runtime path
+## Max ACP runtime path
 
 Required behavior:
 
@@ -124,7 +124,7 @@ Do not default to subagent runtime for these requests.
 
 ## ACPX install and version policy (direct acpx path)
 
-For this repo, direct `acpx` calls must follow the same pinned policy as the `@aurotrone/acpx` extension package.
+For this repo, direct `acpx` calls must follow the same pinned policy as the `@max/acpx` extension package.
 
 1. Prefer plugin-local binary, not global PATH:
    - `${ACPX_PLUGIN_ROOT}/node_modules/.bin/acpx`
@@ -206,7 +206,7 @@ ${ACPX_CMD} codex sessions close oc-codex-<conversationId>
 - `kilocode`
 - `kimi`
 - `kiro`
-- `aurotrone`
+- `max`
 - `opencode`
 - `qwen`
 
@@ -214,9 +214,9 @@ ${ACPX_CMD} codex sessions close oc-codex-<conversationId>
 
 Defaults are:
 
-- `aurotrone -> aurotrone acp`
+- `max -> max acp`
 - `claude -> bundled @agentclientprotocol/claude-agent-acp@0.79.0`
-- `codex -> bundled @agentclientprotocol/codex-acp@1.12.0 through Aurotrone's isolated CODEX_HOME wrapper`
+- `codex -> bundled @agentclientprotocol/codex-acp@1.12.0 through Max's isolated CODEX_HOME wrapper`
 - `copilot -> copilot --acp --stdio`
 - `cursor -> cursor-agent acp`
 - `droid -> droid exec --output-format acp`

@@ -16,11 +16,11 @@ export async function captureNestedSessionProof(
   page: Page,
   state: "menu" | "created" | "real-menu" | "real-created",
 ) {
-  const prefix = process.env.AUROTRONE_CAPTURE_NESTED_PROOF;
+  const prefix = process.env.MAX_CAPTURE_NESTED_PROOF;
   if (!prefix) {
     return;
   }
-  const directory = new URL("../../../.aurotrone/tmp/nested-session-proof/", import.meta.url);
+  const directory = new URL("../../../.max/tmp/nested-session-proof/", import.meta.url);
   await mkdir(directory, { recursive: true });
   const filename = state.endsWith("menu") ? `${prefix}-${state}.png` : `after-${state}.png`;
   await page.screenshot({ path: fileURLToPath(new URL(filename, directory)) });

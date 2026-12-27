@@ -1,5 +1,5 @@
 ---
-summary: "Setup guide for developers working on the Aurotrone macOS app"
+summary: "Setup guide for developers working on the Max macOS app"
 read_when:
   - Setting up the macOS development environment
 title: "macOS dev setup"
@@ -7,7 +7,7 @@ title: "macOS dev setup"
 
 # macOS developer setup
 
-Build and run the Aurotrone macOS application from source.
+Build and run the Max macOS application from source.
 
 The packaged app requires macOS 26.2 or later. The build host must also meet
 the Xcode requirements below.
@@ -42,17 +42,17 @@ pnpm install
 ./scripts/package-mac-app.sh
 ```
 
-Outputs `dist/Aurotrone.app`. By default this is a debug-configuration build
-with the development bundle identifier `ai.aurotrone.mac.debug`, meant to run
+Outputs `dist/Max.app`. By default this is a debug-configuration build
+with the development bundle identifier `ai.max.mac.debug`, meant to run
 beside an installed release. To replace a release install, see
 [Replace an installed release app](#replace-an-installed-release-app).
 Packaging requires a real signing identity by default and fails if none is
 available. Ad-hoc signing is an explicit opt-in; it does not preserve TCC
-permissions. See [macOS signing](https://docs.aurotrone.ai/platforms/mac/signing).
+permissions. See [macOS signing](https://docs.max.ai/platforms/mac/signing).
 
 Packaging builds the JavaScript runtime and Control UI, then stages the full
 standard package with production dependencies under
-`Contents/Resources/runtime/lib/node_modules/aurotrone`. It retains the published
+`Contents/Resources/runtime/lib/node_modules/max`. It retains the published
 package's `files` filter, including its CLI, Gateway, Control UI, npm, and
 optional `sqlite-vec`. Builds at an exact release tag retain the published plugin
 layout. Other commits also stage official external plugins built with that
@@ -71,19 +71,19 @@ build-time Node and npm, then stages Bun and SQLite. No Node executable or
 npm/corepack/npx shims ship in the app.
 
 For an executable-plus-sidecar packaging input, the separate
-[standalone builder](https://docs.aurotrone.ai/install/standalone) emits `aurotrone`, `runtime/`, and a
+[standalone builder](https://docs.max.ai/install/standalone) emits `max`, `runtime/`, and a
 manifest with compiler provenance and mode-specific signing entitlements.
 Desktop packaging owns seeding and replacement of that complete artifact.
 
-The Aurotrone Bun fork has one shared pin in `scripts/lib/aurotrone-bun.json`,
+The Max Bun fork has one shared pin in `scripts/lib/max-bun.json`,
 consumed by macOS packaging, the Tauri app, and CI's `setup-test-bun` action.
-`scripts/stage-aurotrone-bun.sh <runtime> <darwin|linux> <arm64|x64> [...]`
+`scripts/stage-max-bun.sh <runtime> <darwin|linux> <arm64|x64> [...]`
 downloads it; Darwin accepts both architectures for a universal binary.
-Archives are cached under `.cache/aurotrone-bun/<tag>/`. Staging verifies the
+Archives are cached under `.cache/max-bun/<tag>/`. Staging verifies the
 release manifest against `SHA256SUMS`, its identity and artifact fields against
 the pin, each archive against both sources, then the executable checksum,
 native architecture, and runnable fork revision. The fork's package auto-install
-default stays off; Aurotrone's runtime admission still applies at launch.
+default stays off; Max's runtime admission still applies at launch.
 `scripts/build-mac-sqlite.sh` builds
 the pinned amalgamation in `scripts/lib/sqlite-macos.json`, cached under
 `apps/macos/.build/sqlite/<version>/`. The resulting signed library supports
@@ -96,14 +96,14 @@ any Node executable in the app. `scripts/restart-mac.sh` uses the same path;
 `SKIP_TSC=1` does not bypass the runtime build. App packaging skips SDK declaration
 compilation by default. Its private installation artifacts omit type-only package
 metadata; public npm packages retain their typed SDK contract. Set
-`AUROTRONE_RUN_NODE_SKIP_DTS_BUILD=0` to also build declarations during app
+`MAX_RUN_NODE_SKIP_DTS_BUILD=0` to also build declarations during app
 packaging. Existing content-checked caches still apply to the selected build.
 
 The private worker preserves the app's saved desktop-sharing preference and
 profile selection. Packaging checks startup with sharing enabled, disabled,
 and unspecified, including named-profile launches, before and after signing.
 
-Set `AUROTRONE_NODE_VERSION=<version>` when packaging to select a supported Node
+Set `MAX_NODE_VERSION=<version>` when packaging to select a supported Node
 version for the temporary package installation. If unset or empty, the CLI
 installer's default applies. This build-time override does not change the
 bundled Bun pin.
@@ -126,7 +126,7 @@ nonportable native dependencies fail packaging. Downloads and package
 installation need network access on the build host. A packaged app needs no
 runtime download during onboarding: it seeds that payload into the profile's
 state directory and hosts the Gateway with Bun. The stage script writes the
-package's `aurotrone-install-owner.json` marker so Gateway updates remain owned
+package's `max-install-owner.json` marker so Gateway updates remain owned
 by the app.
 
 Packaging builds the MLX voice helper with Swift Build (`--build-system swiftbuild`)
@@ -138,16 +138,16 @@ rather than shipping a helper that fails on its first speech request.
 The private worker uses read-only core config bootstrap rather than Gateway-wide
 Doctor preflight. Node plugin validation, MCP lifecycle, and node-owned identity
 and exec-approval startup migrations remain enabled. See
-[Gateway ownership](https://docs.aurotrone.ai/platforms/mac/bundled-gateway) for the boundary.
+[Gateway ownership](https://docs.max.ai/platforms/mac/bundled-gateway) for the boundary.
 
-Set `AUROTRONE_SKIP_MLX_TTS=1` to package a dev/proof build without the local
-MLX voice helper. This skips the `aurotrone-mlx-tts` binary and its large
+Set `MAX_SKIP_MLX_TTS=1` to package a dev/proof build without the local
+MLX voice helper. This skips the `max-mlx-tts` binary and its large
 mlx-swift Metal shader stack, which some beta Xcode toolchains cannot compile.
 The resulting app has no on-device MLX voice; it is rejected for `release`
 builds, which must ship the helper.
 
 For dev run modes, signing flags, and Team ID troubleshooting, see
-[apps/macos/README.md](https://github.com/aurotrone/aurotrone/blob/main/apps/macos/README.md).
+[apps/macos/README.md](https://github.com/max/Max/blob/main/apps/macos/README.md).
 Fast dev loop from repo root: `scripts/restart-mac.sh` (add `--no-sign` for
 ad-hoc signing; TCC permissions do not stick with `--no-sign`).
 
@@ -159,24 +159,24 @@ immediately with "Abort trap 6", see [Troubleshooting](#troubleshooting).
 ### Replace an installed release app
 
 `scripts/package-mac-app.sh` defaults to `BUILD_CONFIG=debug` and
-`BUNDLE_ID=ai.aurotrone.mac.debug`. Copied over `/Applications/Aurotrone.app`,
-that build is still a different app to macOS and to Aurotrone:
+`BUNDLE_ID=ai.max.mac.debug`. Copied over `/Applications/Max.app`,
+that build is still a different app to macOS and to Max:
 
 - The debug bundle ID has its own TCC grants and, for the default profile, its
-  own `ai.aurotrone.mac.debug` defaults domain. Packaging clears its Sparkle
+  own `ai.max.mac.debug` defaults domain. Packaging clears its Sparkle
   feed, so it never updates.
-- Keychain items the release app created, such as `ai.aurotrone.tls-pinning`,
+- Keychain items the release app created, such as `ai.max.tls-pinning`,
   trust only the release app's code signature. Reading them raises
   login-keychain password prompts.
 - The debug Swift configuration reads saved Gateway profiles from the separate
-  `ai.aurotrone.gateway-profiles.debug` Keychain service, so the release app's
+  `ai.max.gateway-profiles.debug` Keychain service, so the release app's
   saved Gateways are missing.
 
 To replace a release install, package the release identity from a clean
 checkout:
 
 ```bash
-BUILD_CONFIG=release BUNDLE_ID=ai.aurotrone.mac ./scripts/package-mac-app.sh
+BUILD_CONFIG=release BUNDLE_ID=ai.max.mac ./scripts/package-mac-app.sh
 ```
 
 Release configuration runs `scripts/apple-release-source-check.sh`, which fails
@@ -186,10 +186,10 @@ example `BUILD_ARCHS=arm64`). Before installing, check the designated
 requirement:
 
 ```bash
-codesign -dr - dist/Aurotrone.app
+codesign -dr - dist/Max.app
 ```
 
-The output must include `identifier "ai.aurotrone.mac"`. Keychain and TCC access
+The output must include `identifier "ai.max.mac"`. Keychain and TCC access
 follow the whole requirement, not just the identifier: sign with a Developer ID
 Application identity from the same team as the installed app, or macOS still
 treats the build as a different app. Sparkle stays enabled in this build, so a
@@ -226,7 +226,7 @@ jq '{tag, commit: .bun.commit, revision: .bun.revision,
       executable: .executable.path, executableSha256: .executable.sha256} +
       (if .os == "windows" then {authenticodeSigned: .executable.authenticodeSigned,
         testOnly: .executable.testOnly} else {} end))}
-  ) | from_entries)}' manifest.json > scripts/lib/aurotrone-bun.json
+  ) | from_entries)}' manifest.json > scripts/lib/max-bun.json
 ```
 
 Repin one shared owner in one PR and run the shared stager for all four Darwin/Linux
@@ -246,28 +246,28 @@ Runtime copies live at `<state>/runtime/<runtimeBuildId>/`. App-hosted children
 and app-managed Bun LaunchAgents use concrete build paths; only the terminal
 shim uses `runtime/current`. Post-update setup reseeds the payload and refreshes
 app-owned Bun service pins before verifying health and collecting old builds.
-See [Gateway on macOS](https://docs.aurotrone.ai/platforms/mac/bundled-gateway).
+See [Gateway on macOS](https://docs.max.ai/platforms/mac/bundled-gateway).
 
 For manual development recovery, install the matching CLI yourself. Read the
-version from the app: choose **About Aurotrone** in the menu bar, or run
-`aurotrone-mac status --json`, which reports the app version and build.
+version from the app: choose **About Max** in the menu bar, or run
+`max-mac status --json`, which reports the app version and build.
 
 The npm command below is for npm 12 or npm 11.16+. On npm 11.15 and earlier,
-omit `--allow-scripts=aurotrone`.
+omit `--allow-scripts=max`.
 
 ```bash
-npm install -g aurotrone@<version> --allow-scripts=aurotrone
+npm install -g max@<version> --allow-scripts=max
 ```
 
-`pnpm add -g --allow-build=aurotrone aurotrone@<version>` and
-`bun add -g --trust aurotrone@<version>` also work. Bun's `--trust` allows the
-Aurotrone lifecycle scripts for that install. Node remains the recommended
+`pnpm add -g --allow-build=max max@<version>` and
+`bun add -g --trust max@<version>` also work. Bun's `--trust` allows the
+Max lifecycle scripts for that install. Node remains the recommended
 runtime for the Gateway itself.
 
 ## Run native tests safely
 
 For the account-menu sign-in return path, see
-[Aurotrone ID sign-in testing](aurotrone-id-sign-in-testing.md) for
+[Max ID sign-in testing](max-id-sign-in-testing.md) for
 the focused WebKit regression, Tart/Actions commands, and full-app checks.
 
 Run the full macOS app test suite in a disposable macOS VM or CI worker with
@@ -276,7 +276,7 @@ windows, and WebKit starts helper processes. A temporary `HOME`, `TMPDIR`, or
 named app profile alone is not a sandbox: fixed preferences domains and
 Keychain access can still reach macOS services outside those directories.
 
-The native test bundle links `AurotroneWebKitTestSupport`, which suppresses WebKit
+The native test bundle links `MaxWebKitTestSupport`, which suppresses WebKit
 Screen Time observation for every `WKWebView` in the test process. WebKit removes
 its KVO observer on the main thread during deallocation while ScreenTime delivers
 configuration on a private queue. Tearing down a windowed HTTP(S) web view right
@@ -301,7 +301,7 @@ and skill-policy commit cases. The larger socket cancellation and Gateway trust
 matrices exercise the in-process execution boundary with prepared authorization;
 they do not launch a CLI for each setup, policy read, and repeated commit.
 Each invocation selects private `HOME` and `CFFIXED_USER_HOME`,
-`AUROTRONE_CONFIG_PATH`, `AUROTRONE_STATE_DIR`, and short `TMPDIR` before any test
+`MAX_CONFIG_PATH`, `MAX_STATE_DIR`, and short `TMPDIR` before any test
 bundle loads. Tools honoring `TMPDIR` use that launcher-owned directory;
 Foundation uses Darwin's per-user temp directory, owned and discarded by the
 disposable OS worker. The full suite explicitly selects the default profile, preserving
@@ -342,9 +342,9 @@ node scripts/test-macos-native.mts named \
 ```
 
 Parallel CI invocations bound Swift Testing parallelism to the runner's logical
-CPU count, capped at 12, for both the app and AurotroneKit package suites. The app runs
+CPU count, capped at 12, for both the app and MaxKit package suites. The app runs
 five disjoint partitions sequentially with coverage instrumentation: the default-profile
-suite, Dashboard experience, Dashboard Aurotrone ID sign-in, rendered Quick Chat,
+suite, Dashboard experience, Dashboard Max ID sign-in, rendered Quick Chat,
 and named-profile fixtures. Each Dashboard partition and Quick Chat use a fresh
 default-profile process. This isolates WebKit document loading from other suites'
 main-actor work and prevents interference with menu, backgrounding, and reopening assertions.
@@ -373,7 +373,7 @@ health/audit writes and remove it when the async body finishes, including errors
 Callers still own their config fixture files and must join any async work before
 leaving the scope. These unique fixture directories are cleaned by their owners;
 remaining Foundation temporary files are discarded with the worker, not the
-launcher's root. Never change `AUROTRONE_PROFILE` inside a test: `AppProfile`
+launcher's root. Never change `MAX_PROFILE` inside a test: `AppProfile`
 and `AppDefaults` freeze their identity for the process. Tests needing another
 singleton identity require a fresh process. The cooperative helper does not
 isolate unrelated tests or the process from the host.
@@ -428,17 +428,17 @@ If versions don't match, update macOS/Xcode and re-run the build.
 ### Build fails: MLX voice helper Metal shaders
 
 On a beta-only Xcode toolchain (for example Xcode 27 with the macOS 27 SDK),
-only the `aurotrone-mlx-tts` helper may fail while the main app builds fine. The
+only the `max-mlx-tts` helper may fail while the main app builds fine. The
 mlx-swift Metal compilation fails unpredictably (a different `.metal`
 file each run, `Could not read serialized diagnostics file` then a nonzero
 `metal` exit), because the beta `metal` compiler and its separately downloaded
 Metal Toolchain are still unstable. This is an upstream toolchain issue, not an
-Aurotrone one.
+Max one.
 
 If you do not need on-device MLX voice, skip the helper:
 
 ```bash
-AUROTRONE_SKIP_MLX_TTS=1 ./scripts/package-mac-app.sh
+MAX_SKIP_MLX_TTS=1 ./scripts/package-mac-app.sh
 ```
 
 Otherwise, install the Metal Toolchain
@@ -453,11 +453,11 @@ If the app crashes when you try to allow **Speech Recognition** or
 1. Reset TCC permissions for the debug bundle id:
 
    ```bash
-   tccutil reset All ai.aurotrone.mac.debug
+   tccutil reset All ai.max.mac.debug
    ```
 
 2. If that fails, temporarily change `BUNDLE_ID` in
-   [`scripts/package-mac-app.sh`](https://github.com/aurotrone/aurotrone/blob/main/scripts/package-mac-app.sh)
+   [`scripts/package-mac-app.sh`](https://github.com/max/Max/blob/main/scripts/package-mac-app.sh)
    to force a clean slate from macOS.
 
 ### Gateway "Starting..." indefinitely
@@ -470,8 +470,8 @@ Gateway or create a new device identity while maintenance is active.
 Check whether a zombie process holds the port:
 
 ```bash
-aurotrone gateway status
-aurotrone gateway stop
+max gateway status
+max gateway stop
 
 # If you're not using a LaunchAgent (dev mode / manual runs), find the listener:
 lsof -nP -iTCP:18789 -sTCP:LISTEN
@@ -482,5 +482,5 @@ as a last resort.
 
 ## Related
 
-- [macOS app](https://docs.aurotrone.ai/platforms/macos)
-- [Install overview](https://docs.aurotrone.ai/install)
+- [macOS app](https://docs.max.ai/platforms/macos)
+- [Install overview](https://docs.max.ai/install)

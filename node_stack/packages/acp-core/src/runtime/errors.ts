@@ -1,5 +1,5 @@
-import { mapErrorCauseChain } from "@aurotrone/normalization-core/error-coercion";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { mapErrorCauseChain } from "@max/normalization-core/error-coercion";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import { redactSensitiveText, stringifyNonErrorCause } from "../error-format.js";
 
 export const ACPX_STALE_HANDLE = "ACPX_STALE_HANDLE";

@@ -1,10 +1,10 @@
 import type { CrabboxOperatingSystem } from "./crabbox-worker-profile.js";
 
-export const CRABBOX_RUNTIME_NODE_PATH = 'export PATH="$HOME/.aurotrone-worker/runtime-node:$PATH"';
+export const CRABBOX_RUNTIME_NODE_PATH = 'export PATH="$HOME/.max-worker/runtime-node:$PATH"';
 
 export function createCrabboxWorkerStateDirScript(leaseId: string): string {
   return `(() => {
-  const previous = path.join(home, ".aurotrone", ${JSON.stringify(`cloud-workers/${leaseId}`)});
+  const previous = path.join(home, ".max", ${JSON.stringify(`cloud-workers/${leaseId}`)});
   // Retained leases keep their state, workspace identities, and process receipts.
   if (process.platform !== "win32" || fs.existsSync(previous)) return previous;
   const key = require("node:crypto").createHash("sha256").update(home).update("\\0").update(${JSON.stringify(leaseId)}).digest("hex").slice(0, 32);
@@ -16,7 +16,7 @@ const BIND_RUNTIME_NODE = `node <<'CRABBOX_BIND_RUNTIME_NODE'
 const fs = require("node:fs");
 const path = require("node:path");
 try {
-  const directory = path.join(require("node:os").homedir(), ".aurotrone-worker", "runtime-node");
+  const directory = path.join(require("node:os").homedir(), ".max-worker", "runtime-node");
   fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
   const link = path.join(directory, "node");
   let previous;
@@ -27,7 +27,7 @@ try {
     fs.symlinkSync(process.execPath, link);
   }
 } catch (error) {
-  console.error("Cannot retain cloud runtime Node: " + error.message + "; repair ~/.aurotrone-worker/runtime-node and reprovision the worker");
+  console.error("Cannot retain cloud runtime Node: " + error.message + "; repair ~/.max-worker/runtime-node and reprovision the worker");
   process.exitCode = 1;
 }
 CRABBOX_BIND_RUNTIME_NODE`;
@@ -48,7 +48,7 @@ export function wrapCrabboxNodeScript(
   return `$ErrorActionPreference = 'Stop'
 $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue
 if (-not $node) { throw 'Cloud worker requires Node.js on PATH; update the Crabbox Windows bootstrap image and reprovision the worker' }
-$scriptPath = Join-Path $env:TEMP ('aurotrone-' + [Guid]::NewGuid().ToString('N') + '.cjs')
+$scriptPath = Join-Path $env:TEMP ('max-' + [Guid]::NewGuid().ToString('N') + '.cjs')
 try {
   $source = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${Buffer.from(script).toString("base64")}'))
   [IO.File]::WriteAllText($scriptPath, $source, [Text.UTF8Encoding]::new($false))

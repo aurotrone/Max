@@ -6,12 +6,12 @@ title: "Audio and voice notes"
 ---
 
 This page covers inbound transcription and voice-note handling. For inline
-audio and video players in Aurotrone chat clients, see
+audio and video players in Max chat clients, see
 [Media playback](/nodes/media-playback).
 
 ## What it does
 
-When audio understanding is enabled (or auto-detected), Aurotrone:
+When audio understanding is enabled (or auto-detected), Max:
 
 1. Locates the first audio attachment (local path or URL) and downloads it if needed.
 2. Enforces `maxBytes` before sending to each model entry.
@@ -28,13 +28,13 @@ audio without speech.
 
 ## Auto-detection (default)
 
-If you have not configured models and `tools.media.audio.enabled` is not `false`, Aurotrone auto-detects in this order and stops at the first working option:
+If you have not configured models and `tools.media.audio.enabled` is not `false`, Max auto-detects in this order and stops at the first working option:
 
 1. **Active reply model**, when its provider supports audio understanding.
 2. **Configured provider auth** — any provider with auth available (a `models.providers.*` entry, an auth profile, or an environment key) whose plugin supports audio transcription. Bundled and installed plugins both count. This is checked before local CLIs, so a configured API key always wins over a local binary on `PATH`.
-   The [provider support matrix](/nodes/media-understanding#provider-support-matrix) lists repository plugins, and `aurotrone infer audio providers` lists the audio providers configured on this host.
+   The [provider support matrix](/nodes/media-understanding#provider-support-matrix) lists repository plugins, and `max infer audio providers` lists the audio providers configured on this host.
    Order: providers listed under `models.providers` come first, in config order. Other audio providers with auth available follow when their plugin declares an audio auto-detection priority, lowest priority first; ties break alphabetically by provider id. A provider without one, such as AuroRouter, runs only when it is listed under `models.providers` or in `tools.media.models`. To pick a provider yourself, add an audio entry to `tools.media.models`.
-3. **Local CLIs** (only if no provider auth resolved). Aurotrone builds an ordered fallback list:
+3. **Local CLIs** (only if no provider auth resolved). Max builds an ordered fallback list:
    - `whisper-cli`, before CPU defaults only when an earlier model invocation in the current process observed Metal or CUDA
    - `sherpa-onnx-offline` on its default CPU provider (requires `SHERPA_ONNX_MODEL_DIR` with `tokens.txt`, `encoder.onnx`, `decoder.onnx`, and `joiner.onnx`)
    - `whisper-cli` when Metal/CUDA is only build-capable or the selected backend is otherwise unobserved
@@ -51,33 +51,33 @@ Binary detection is best-effort across macOS/Linux/Windows. Make sure the CLI is
 
 ### Audio transcription providers
 
-<!-- aurotrone-plugin-inventory:audio-start -->
+<!-- max-plugin-inventory:audio-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
 These repository plugins serve audio transcription, and availability on your host depends on installation, configuration, and credentials.
-Run `aurotrone infer audio providers` to see providers on this host.
+Run `max infer audio providers` to see providers on this host.
 
 | Provider id  | Plugin                                      | Availability                                                    | Manifest default model          |
 | ------------ | ------------------------------------------- | --------------------------------------------------------------- | ------------------------------- |
-| `aurorouter` | [aurorouter](/plugins/reference/aurorouter) | Included in Aurotrone                                            | `gpt-4o-transcribe`             |
-| `deepgram`   | [deepgram](/plugins/reference/deepgram)     | Included in Aurotrone                                            | `nova-3`                        |
+| `aurorouter` | [aurorouter](/plugins/reference/aurorouter) | Included in Max                                            | `gpt-4o-transcribe`             |
+| `deepgram`   | [deepgram](/plugins/reference/deepgram)     | Included in Max                                            | `nova-3`                        |
 | `deepinfra`  | [deepinfra](/plugins/reference/deepinfra)   | [Install separately](/plugins/reference/deepinfra#distribution) | `openai/whisper-large-v3-turbo` |
-| `elevenlabs` | [elevenlabs](/plugins/reference/elevenlabs) | Included in Aurotrone                                            | `scribe_v2`                     |
-| `google`     | [google](/plugins/reference/google)         | Included in Aurotrone                                            | `gemini-3-flash-preview`        |
+| `elevenlabs` | [elevenlabs](/plugins/reference/elevenlabs) | Included in Max                                            | `scribe_v2`                     |
+| `google`     | [google](/plugins/reference/google)         | Included in Max                                            | `gemini-3-flash-preview`        |
 | `groq`       | [groq](/plugins/reference/groq)             | [Install separately](/plugins/reference/groq#distribution)      | `whisper-large-v3-turbo`        |
 | `mistral`    | [mistral](/plugins/reference/mistral)       | [Install separately](/plugins/reference/mistral#distribution)   | `voxtral-mini-latest`           |
-| `openai`     | [openai](/plugins/reference/openai)         | Included in Aurotrone                                            | `gpt-transcribe`                |
-| `openrouter` | [openrouter](/plugins/reference/openrouter) | Included in Aurotrone                                            | `openai/whisper-large-v3-turbo` |
-| `xai`        | [xai](/plugins/reference/xai)               | Included in Aurotrone                                            | Not declared                    |
+| `openai`     | [openai](/plugins/reference/openai)         | Included in Max                                            | `gpt-transcribe`                |
+| `openrouter` | [openrouter](/plugins/reference/openrouter) | Included in Max                                            | `openai/whisper-large-v3-turbo` |
+| `xai`        | [xai](/plugins/reference/xai)               | Included in Max                                            | Not declared                    |
 
-<!-- aurotrone-plugin-inventory:audio-end -->
+<!-- max-plugin-inventory:audio-end -->
 
 Inspect the local selection without transcribing audio:
 
 ```bash
-aurotrone capability audio providers
-aurotrone doctor --lint --only core/doctor/local-audio-acceleration --severity-min info
+max capability audio providers
+max doctor --lint --only core/doctor/local-audio-acceleration --severity-min info
 ```
 
 The inventory shows the local fallback winner and its capable, requested, and observed backends. After transcription runs, `/status` reports the backend in the media line. Explicit CLI entries in `tools.media.models` bypass auto-selection; use backend flags such as sherpa `--provider=cuda` or whisper.cpp `--no-gpu`/`--device`.
@@ -94,10 +94,10 @@ To ask GPT-6.3 Astra for a transcript, explicitly choose `openai/gpt-6.3-astra`
 with an OpenAI Platform API key, for example:
 
 ```bash
-aurotrone infer audio transcribe --file ./memo.ogg --model openai/gpt-6.3-astra
+max infer audio transcribe --file ./memo.ogg --model openai/gpt-6.3-astra
 ```
 
-Aurotrone sends the recording inline to `/v1/responses` with `store: false`.
+Max sends the recording inline to `/v1/responses` with `store: false`.
 Use WAV, MP3, M4A, OGG, or audio WebM clips of at most 20 minutes. The encoded
 data URL must fit in 50 MiB, and your configured audio limits still apply.
 Choosing Astra as the chat model alone does not change transcription.
@@ -119,20 +119,20 @@ installation, run them once for that agent.
 1. List the agent's OpenAI profiles so you can copy the exact OAuth profile ID:
 
    ```bash
-   aurotrone models auth list --agent AGENT_NAME_HERE --provider openai
+   max models auth list --agent AGENT_NAME_HERE --provider openai
    ```
 
 2. Create a dedicated API-key profile. This command prompts for the key; paste it
    into the prompt rather than putting it in the command line:
 
    ```bash
-   aurotrone models auth paste-api-key --agent AGENT_NAME_HERE --provider openai --profile-id openai:CUSTOM_PROFILE_NAME_HERE
+   max models auth paste-api-key --agent AGENT_NAME_HERE --provider openai --profile-id openai:CUSTOM_PROFILE_NAME_HERE
    ```
 
    Example:
 
    ```bash
-   aurotrone models auth paste-api-key --agent smith --provider openai --profile-id openai:audio
+   max models auth paste-api-key --agent smith --provider openai --profile-id openai:audio
    ```
 
 3. Put the OAuth profile first and the audio API-key profile second in the agent's
@@ -140,13 +140,13 @@ installation, run them once for that agent.
    reported by the list command:
 
    ```bash
-   aurotrone models auth order set --agent AGENT_NAME_HERE --provider openai openai:YOUR_OPENAI_ACCOUNT_EMAIL_ADDRESS openai:CUSTOM_PROFILE_NAME_HERE
+   max models auth order set --agent AGENT_NAME_HERE --provider openai openai:YOUR_OPENAI_ACCOUNT_EMAIL_ADDRESS openai:CUSTOM_PROFILE_NAME_HERE
    ```
 
    Example:
 
    ```bash
-   aurotrone models auth order set --agent smith --provider openai openai:youremailaddress@email.com openai:audio
+   max models auth order set --agent smith --provider openai openai:youremailaddress@email.com openai:audio
    ```
 
 4. Configure the OpenAI transcription model and explicitly select the API-key
@@ -174,7 +174,7 @@ installation, run them once for that agent.
    If you chose a different custom profile name, use that exact profile ID in
    `profile`. You can also substitute `gpt-4o-mini-transcribe` for the model.
 
-`profile` is optional when Aurotrone can select a single compatible API-key
+`profile` is optional when Max can select a single compatible API-key
 profile, but recommended: it keeps audio routing fixed if another OpenAI API-key
 profile is added later. A rate-limited pinned key reports the rate limit instead
 of retrying with an environment key.
@@ -288,10 +288,10 @@ provider-wide rather than scoped to the audio model entry.
 - Telegram suppresses duplicate echoes for the same source message for 24 hours.
 - For deliverable channels (Telegram, Discord, WhatsApp, …) the echo is sent as an outbound message before agent processing. In WebChat/Control UI and the mobile apps, the formatted transcript is saved as part of the user's own turn, so it stays visible in `chat.history` after reload. An empty `echoFormat` or one without `{transcript}` adds no transcript text.
 - CLI stdout is capped at 5MB; keep CLI output concise.
-- CLI `args` should use `{{AttachmentPath}}` for the local audio file path. Run `aurotrone doctor --fix` to migrate deprecated `{input}` placeholders from older `audio.transcription.command` configs (retired key: `audio.transcription`, replaced by `tools.media.models`). `{{MediaPath}}` remains a deprecated compatibility alias.
+- CLI `args` should use `{{AttachmentPath}}` for the local audio file path. Run `max doctor --fix` to migrate deprecated `{input}` placeholders from older `audio.transcription.command` configs (retired key: `audio.transcription`, replaced by `tools.media.models`). `{{MediaPath}}` remains a deprecated compatibility alias.
 - `tools.media.concurrency` bounds media tasks; it is not a GPU scheduler.
 
-Local STT runs one process per request; Aurotrone does not manage a resident whisper.cpp server.
+Local STT runs one process per request; Max does not manage a resident whisper.cpp server.
 
 ### Proxy environment support
 
@@ -301,15 +301,15 @@ Provider-based audio transcription honors standard outbound proxy env vars:
 - `HTTP_PROXY` / `http_proxy`
 - `ALL_PROXY` / `all_proxy`
 
-Lowercase variables take precedence over uppercase; `NO_PROXY`/`no_proxy` entries (hostnames, `*.suffix`, or `host:port`) bypass the proxy. If no proxy env vars are set, direct egress is used. If proxy setup fails (malformed URL), Aurotrone logs a warning and falls back to direct fetch.
+Lowercase variables take precedence over uppercase; `NO_PROXY`/`no_proxy` entries (hostnames, `*.suffix`, or `host:port`) bypass the proxy. If no proxy env vars are set, direct egress is used. If proxy setup fails (malformed URL), Max logs a warning and falls back to direct fetch.
 
 ## Mention detection in groups
 
-On channels that support audio preflight, Aurotrone transcribes audio **before** checking for mentions when `requireMention: true` is set for a group chat. This lets a captionless voice note pass the mention gate when its transcript contains a configured mention pattern. Channel-specific docs describe transports that require a typed mention instead.
+On channels that support audio preflight, Max transcribes audio **before** checking for mentions when `requireMention: true` is set for a group chat. This lets a captionless voice note pass the mention gate when its transcript contains a configured mention pattern. Channel-specific docs describe transports that require a typed mention instead.
 
 **How it works:**
 
-1. If a voice message has no text body and the group requires mentions, Aurotrone performs a preflight transcription of the first audio attachment.
+1. If a voice message has no text body and the group requires mentions, Max performs a preflight transcription of the first audio attachment.
 2. The transcript is checked for mention patterns (for example `@BotName`, emoji triggers).
 3. If a mention is found, the message proceeds through the full reply pipeline.
 
@@ -328,7 +328,7 @@ On channels that support audio preflight, Aurotrone transcribes audio **before**
 - Scope rules use first-match-wins; `chatType` is normalized to `direct`, `group`, or `channel`.
 - Check that your CLI exits 0 and prints plain text; JSON output needs to be massaged via `jq -r .text`.
 - Known file-output modes are authoritative: an empty or missing inferred transcript file produces no transcript instead of falling back to CLI progress output.
-- For `parakeet-mlx`, use `--output-format txt` (or `all`) with `--output-dir` and the default `{filename}` output template. The upstream `PARAKEET_OUTPUT_FORMAT` and `PARAKEET_OUTPUT_TEMPLATE` environment variables are also honored. Aurotrone reads `<output-dir>/<media-basename>.txt`; the default `srt` format, other formats, and custom output templates continue to use stdout.
+- For `parakeet-mlx`, use `--output-format txt` (or `all`) with `--output-dir` and the default `{filename}` output template. The upstream `PARAKEET_OUTPUT_FORMAT` and `PARAKEET_OUTPUT_TEMPLATE` environment variables are also honored. Max reads `<output-dir>/<media-basename>.txt`; the default `srt` format, other formats, and custom output templates continue to use stdout.
 - Keep timeouts reasonable (`timeoutSeconds`, default 60s) to avoid blocking the reply queue.
 - Preflight transcription only processes the **first** untranscribed audio attachment for mention detection. Other audio attachments follow the configured `attachments` policy in the main media-understanding phase.
 

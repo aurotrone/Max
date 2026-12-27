@@ -25,7 +25,7 @@ function transcriptMessage(
     role,
     content,
     timestamp: Date.UTC(2026, 7, 19, 12, 0, seq),
-    __aurotrone: role === "user" ? { id, idempotencyKey: runId, seq } : { id, runId, seq },
+    __max: role === "user" ? { id, idempotencyKey: runId, seq } : { id, runId, seq },
   };
 }
 
@@ -106,7 +106,7 @@ suite.define(() => {
     ).toBe(1);
     const frame = await takeControlUiScreenshotFrame(
       page,
-      page.locator("aurotrone-app"),
+      page.locator("max-app"),
       [first, output],
       { animations: "disabled" },
     );
@@ -138,8 +138,8 @@ suite.define(() => {
         role: "custom",
         customType: "run-failed-before-reply",
         content: summary,
-        aurotroneRunError: { runId, summary },
-        __aurotrone: { id: "failure", seq: 2, runId },
+        maxRunError: { runId, summary },
+        __max: { id: "failure", seq: 2, runId },
         timestamp: user.timestamp + 1,
       },
     ];
@@ -319,7 +319,7 @@ suite.define(() => {
             timestamp: Date.UTC(2026, 7, 19, 12, 0, seq + 1),
           }),
           idempotencyKey,
-          __aurotrone: { id: childId, seq: seq + 1, idempotencyKey },
+          __max: { id: childId, seq: seq + 1, idempotencyKey },
         },
       ];
     });

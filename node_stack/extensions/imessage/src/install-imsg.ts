@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isPathStrictlyInside } from "aurotrone/plugin-sdk/file-access-runtime";
-import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
-import { runPluginCommandWithTimeout } from "aurotrone/plugin-sdk/run-command";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { resolveBrewExecutable } from "aurotrone/plugin-sdk/setup-tools";
-import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { isPathStrictlyInside } from "max/plugin-sdk/file-access-runtime";
+import { redactToolPayloadText } from "max/plugin-sdk/logging-core";
+import { runPluginCommandWithTimeout } from "max/plugin-sdk/run-command";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { resolveBrewExecutable } from "max/plugin-sdk/setup-tools";
+import { sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { IMESSAGE_INSTALL_COMMAND } from "./setup-core.js";
 
-const IMESSAGE_BREW_FORMULA = "aurotrone/tap/imsg";
+const IMESSAGE_BREW_FORMULA = "max/tap/imsg";
 
 function brewErrorTail(stderr: string): string {
   const text = redactToolPayloadText(stderr).trim();
@@ -107,7 +107,7 @@ export async function installIMessageCli(
   }
   const commands = opts?.upgrade
     ? [["update"], ["upgrade", "imsg"]]
-    : [["install", "aurotrone/tap/imsg"]];
+    : [["install", "max/tap/imsg"]];
   for (const command of commands) {
     const result = await runPluginCommandWithTimeout({
       argv: [brewExe, ...command],

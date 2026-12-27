@@ -10,7 +10,7 @@ export type InstallationTarget = Readonly<{
 }>;
 
 const installationTargetContext = resolveGlobalSingleton(
-  Symbol.for("aurotrone.installationTargetContext"),
+  Symbol.for("max.installationTargetContext"),
   () => new AsyncLocalStorage<InstallationTarget | undefined>(),
 );
 
@@ -35,9 +35,9 @@ export function getInstallationTarget(): InstallationTarget | undefined {
 export function installationTargetEnv(target: InstallationTarget | undefined) {
   return target
     ? Object.freeze({
-        AUROTRONE_STATE_DIR: target.stateDir,
-        AUROTRONE_CONFIG_PATH: target.configPath,
-        AUROTRONE_WORKSPACE_DIR: target.defaultWorkspaceDir,
+        MAX_STATE_DIR: target.stateDir,
+        MAX_CONFIG_PATH: target.configPath,
+        MAX_WORKSPACE_DIR: target.defaultWorkspaceDir,
       })
     : undefined;
 }

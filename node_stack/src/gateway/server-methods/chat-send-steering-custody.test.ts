@@ -1,6 +1,6 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { Context } from "aurotrone/plugin-sdk/llm";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { Context } from "max/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { normalizeMessagesForLlmBoundary } from "../../agents/embedded-agent-runner/run/attempt-llm-boundary.js";
@@ -589,7 +589,7 @@ describe("steering input custody", () => {
                 runId: fixture.params.idempotencyKey,
                 state: "queued",
                 message: {
-                  __aurotrone: { requesterOrigin: { operatorProfileId: incomingProfile.id } },
+                  __max: { requesterOrigin: { operatorProfileId: incomingProfile.id } },
                 },
               },
             ],
@@ -630,19 +630,19 @@ describe("steering input custody", () => {
           expect(input).toMatchObject({
             message: {
               content: fixture.params.message,
-              __aurotrone: { steerTargetRunId: "original-backing-run" },
+              __max: { steerTargetRunId: "original-backing-run" },
             },
           });
           if (acrossProfiles || background) {
             expect(input).toHaveProperty(
-              "message.__aurotrone.requesterOrigin.operatorProfileId",
+              "message.__max.requesterOrigin.operatorProfileId",
               incomingProfile.id,
             );
           }
           expect(streamMocks.streamSimple).toHaveBeenCalledTimes(2);
         } else {
           expect(input).toMatchObject({ message: { content: fixture.params.message } });
-          expect(input).not.toHaveProperty("message.__aurotrone.steerTargetRunId");
+          expect(input).not.toHaveProperty("message.__max.steerTargetRunId");
           expect(streamMocks.streamSimple).toHaveBeenCalledOnce();
         }
       } finally {

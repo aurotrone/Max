@@ -186,7 +186,7 @@ describe("runCommandWithTimeout", () => {
   );
 
   it("does not restore parent variables excluded from the child environment", async () => {
-    const key = "AUROTRONE_EXECA_PARENT_ONLY_TEST";
+    const key = "MAX_EXECA_PARENT_ONLY_TEST";
     vi.stubEnv(key, "parent-value");
     const result = await runNode(`process.stdout.write(process.env.${key} ?? "missing")`, {
       timeoutMs: 2_000,
@@ -336,7 +336,7 @@ describe("runCommandWithTimeout", () => {
     await execSpawn.withCommandProcessScope(
       async () => {
         const error = await runCommandWithTimeout(
-          [`aurotrone-missing-${process.pid}-${Date.now()}`, "--token", privateArg],
+          [`max-missing-${process.pid}-${Date.now()}`, "--token", privateArg],
           { timeoutMs: 3_000 },
         ).catch((caught: unknown) => caught);
 
@@ -454,7 +454,7 @@ describe("runCommandBuffered", () => {
     "drains descendants on failure or the post-success timeout (exit $exitCode, escaped=$escaped)",
     { timeout: 5_000 },
     async ({ exitCode, escaped, timeoutMs }, { signal }) =>
-      withTempDir("aurotrone-exec-descendant-", async (dir) => {
+      withTempDir("max-exec-descendant-", async (dir) => {
         const bounded = <T>(work: PromiseLike<T>) => withinTest(work, signal);
         const pidPath = path.join(dir, "descendant.pid");
         const termPath = path.join(dir, "sigterm");
@@ -602,7 +602,7 @@ describe("runCommandBuffered", () => {
   it("keeps argv values out of buffered transport errors", async () => {
     const privateArg = "private-buffered-argument";
     const result = await runCommandBuffered(
-      [`aurotrone-missing-${process.pid}-${Date.now()}`, privateArg],
+      [`max-missing-${process.pid}-${Date.now()}`, privateArg],
       { timeoutMs: 3_000 },
     );
 
@@ -615,9 +615,9 @@ describe("runCommandBuffered", () => {
 describe("runExec", () => {
   it("supports stdin and an explicit base environment", async () => {
     const { stdout, stderr } = await execNode(
-      "process.stdin.pipe(process.stdout); process.stderr.write(process.env.AUROTRONE_RUN_EXEC_TEST ?? 'missing')",
+      "process.stdin.pipe(process.stdout); process.stderr.write(process.env.MAX_RUN_EXEC_TEST ?? 'missing')",
       {
-        baseEnv: { AUROTRONE_RUN_EXEC_TEST: "base" },
+        baseEnv: { MAX_RUN_EXEC_TEST: "base" },
         input: Buffer.from("input"),
         timeoutMs: 3_000,
       },
@@ -626,7 +626,7 @@ describe("runExec", () => {
   });
 
   it("supports an inherited file descriptor as stdin", async () => {
-    await withTempDir("aurotrone-exec-stdin-", async (dir) => {
+    await withTempDir("max-exec-stdin-", async (dir) => {
       const file = path.join(dir, "stdin.txt");
       const input = "inherited input\n";
       await fs.writeFile(file, input);
@@ -726,7 +726,7 @@ describe("package manager runtime", () => {
             baseEnv: {},
             env: {
               HOME: root,
-              AUROTRONE_STATE_DIR: path.join(root, "state"),
+              MAX_STATE_DIR: path.join(root, "state"),
               PATH: [systemBin, process.env.PATH].join(path.delimiter),
               npm_config_cache: path.join(root, "cache"),
               npm_config_userconfig: path.join(root, "empty-npmrc"),

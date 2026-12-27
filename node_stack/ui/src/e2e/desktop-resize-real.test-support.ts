@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import net, { type Socket } from "node:net";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { createServer, type ViteDevServer } from "vite";
 import type { WorkerAdmissionHandshake } from "../../../packages/gateway-protocol/src/schema/worker-admission.js";
 import type { desktopProofTestReport } from "../../../scripts/lib/desktop-resize-proof.mts";
@@ -340,9 +340,9 @@ export async function writeDesktopResizeProvider(root: string, fixture: DesktopR
   await writeJson("package.json", {
     name: "desktop-resize-fixture",
     type: "module",
-    aurotrone: { extensions: ["./index.js"] },
+    max: { extensions: ["./index.js"] },
   });
-  await writeJson("aurotrone.plugin.json", {
+  await writeJson("max.plugin.json", {
     id: "desktop-resize-fixture",
     activation: { onStartup: true },
     contracts: { workerProviders: ["desktop-resize-fixture", "desktop-unmanaged-fixture"] },

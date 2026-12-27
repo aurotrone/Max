@@ -83,7 +83,7 @@ it("can launch models without a declared context window alongside sized models",
 it("rejects a selected model that is absent from the node config", async () => {
   const captured = await snapshot();
   expect(() => project(captured!, descriptor("missing"))).toThrow(
-    "Configure it under models.providers with a usable credential in the node aurotrone.json",
+    "Configure it under models.providers with a usable credential in the node max.json",
   );
 });
 

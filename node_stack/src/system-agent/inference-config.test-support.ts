@@ -1,10 +1,10 @@
 import { onTestFinished } from "vitest";
 import { createConfigIO } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 
-export async function createInferenceConfigFixture(config: AurotroneConfig) {
-  const state = await createAurotroneTestState({ label: "inference-config", applyEnv: false });
+export async function createInferenceConfigFixture(config: MaxConfig) {
+  const state = await createMaxTestState({ label: "inference-config", applyEnv: false });
   onTestFinished(() => state.cleanup());
   const io = createConfigIO({
     configPath: state.configPath,
@@ -22,7 +22,7 @@ export async function createInferenceConfigFixture(config: AurotroneConfig) {
     snapshot,
     read: io.readConfigFileSnapshot,
     write: state.writeConfig,
-    preview: (candidate: AurotroneConfig) =>
+    preview: (candidate: MaxConfig) =>
       io.readConfigFileSnapshotFromRaw(JSON.stringify(candidate)),
   };
 }

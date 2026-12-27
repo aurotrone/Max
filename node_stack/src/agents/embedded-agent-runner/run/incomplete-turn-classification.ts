@@ -1,6 +1,6 @@
-import { isOpenAIResponsesApi } from "@aurotrone/ai/internal/openai-responses-payload-policy";
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { isOpenAIResponsesApi } from "@max/ai/internal/openai-responses-payload-policy";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { getReplyPayloadMetadata } from "../../../auto-reply/reply-payload.js";
 import { parseReplyDirectives } from "../../../auto-reply/reply/reply-directives.js";
 import type { AssistantHistoryMessage } from "../../../llm/types.js";

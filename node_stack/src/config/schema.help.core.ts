@@ -8,7 +8,7 @@ import { TELEMETRY_FIELD_HELP } from "./zod-schema.telemetry.js";
 
 export const CORE_FIELD_HELP: Record<string, string> = {
   repositoryBranchPrefix:
-    "Prefix for new remote repository session branches. Defaults to aurotrone; branches use <prefix>/<workspace GUID>. Existing branches are unchanged.",
+    "Prefix for new remote repository session branches. Defaults to max; branches use <prefix>/<workspace GUID>. Existing branches are unchanged.",
   worktreeRoot:
     "Global directory for new managed worktrees. Use an absolute path or ~ for your home directory; defaults to <state-dir>/worktrees. Existing worktrees keep their recorded paths when this changes.",
   worktreeAcceleration:
@@ -24,7 +24,7 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "env.shellEnv.timeoutMs":
     "Maximum time in milliseconds allowed for shell environment resolution before fallback behavior applies. Use tighter timeouts for faster startup, or increase when shell initialization is heavy.",
   "env.vars":
-    "Explicit key/value environment variable overrides merged into runtime process environment for Aurotrone. Use this for predictable environment configuration instead of relying only on shell profile side effects.",
+    "Explicit key/value environment variable overrides merged into runtime process environment for Max. Use this for predictable environment configuration instead of relying only on shell profile side effects.",
   secrets:
     "Secret reference providers, shared-store behavior, and optional subprocess egress protection.",
   "secrets.egressProxy":
@@ -42,7 +42,7 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "security.installPolicy.targets":
     'Apply the install policy to "skill", "plugin", or both. Omit this list to cover every supported target.',
   "security.installPolicy.exec":
-    'Trusted local command that returns an "allow", "warn", or "block" install decision. Set an absolute executable path; Aurotrone runs it without a shell.',
+    'Trusted local command that returns an "allow", "warn", or "block" install decision. Set an absolute executable path; Max runs it without a shell.',
   wizard:
     "User-owned setup preferences. Machine-owned wizard history and acknowledgement state live in the shared state database.",
   "wizard.accessMode":
@@ -50,7 +50,7 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "wizard.appRecommendations":
     "Controls whether guided setup may use installed-application labels to recommend relevant plugins and skills.",
   "wizard.lastRunAt": "Timestamp of the last successfully committed wizard run.",
-  "wizard.lastRunVersion": "Aurotrone version used by the last wizard run.",
+  "wizard.lastRunVersion": "Max version used by the last wizard run.",
   "wizard.lastRunCommit": "Source commit used by the last development wizard run.",
   "wizard.lastRunCommand": "Command that invoked the last wizard run.",
   "wizard.lastRunMode": 'Whether the last wizard run targeted "local" or "remote" setup.',
@@ -85,7 +85,7 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "logging.redactPatterns":
     "Custom regex strings replace the default string list for logs and diagnostics. Built-in form-body, structured-auth, and AWS bare-key protections always apply. Tool arguments, results, and chat history are not redacted. Use this to mask deployment-specific tokens and identifiers in diagnostic output.",
   update:
-    "Update-channel and startup-check behavior for keeping Aurotrone runtime versions current. Use conservative channels in production and more experimental channels only in controlled environments.",
+    "Update-channel and startup-check behavior for keeping Max runtime versions current. Use conservative channels in production and more experimental channels only in controlled environments.",
   "update.channel":
     'Update channel for git + npm installs ("stable", "extended-stable", "beta", or "dev"). Extended-stable is package-only: installation is foreground-only, with optional read-only startup hints.',
   "update.checkOnStart":
@@ -126,27 +126,27 @@ export const CORE_FIELD_HELP: Record<string, string> = {
     "Client file and image upload policy for the Gateway and web app. Downloads and agent-generated media remain available.",
   "gateway.uploads.enabled":
     "Allows client file and image uploads (default: true). Set false to reject attachments, workspace/terminal uploads, avatar uploads, and archive imports at the Gateway, including direct API requests. Changes apply without restarting. This is not a sandbox or a restriction on channel media, agent tools, or operator shell access.",
-  "gateway.aurotroneId":
-    "Experimental Aurotrone ID remote access (Labs). When enabled, the Gateway supervises a tunnel child that accepts iroh connections from admitted devices and proxies them to this Gateway. Off by default; while off the Gateway starts no child process, opens no tunnel sockets, and contacts no Aurotrone ID, Discovery or relay service.",
-  "gateway.aurotroneId.enabled":
-    "Turns on experimental Aurotrone ID remote access (default: false). V1 changes apply without restarting the Gateway. Remote access also needs relayUrl or relayUrls; linking a auro additionally needs issuerUrl, discoveryUrl and loaderDomain.",
-  "gateway.aurotroneId.protocol":
+  "gateway.maxId":
+    "Experimental Max ID remote access (Labs). When enabled, the Gateway supervises a tunnel child that accepts iroh connections from admitted devices and proxies them to this Gateway. Off by default; while off the Gateway starts no child process, opens no tunnel sockets, and contacts no Max ID, Discovery or relay service.",
+  "gateway.maxId.enabled":
+    "Turns on experimental Max ID remote access (default: false). V1 changes apply without restarting the Gateway. Remote access also needs relayUrl or relayUrls; linking a auro additionally needs issuerUrl, discoveryUrl and loaderDomain.",
+  "gateway.maxId.protocol":
     "Remote access protocol (default: v1). Opt in to v2 only with a new installation or matching v2 state and keys. V2 configuration changes require a Gateway restart. This does not enable remote access or migrate v1 state.",
-  "gateway.aurotroneId.issuerUrl":
-    "Aurotrone ID issuer used to sign in for identity only while linking a auro. It is never trusted for membership, device approval or which server a client dials.",
-  "gateway.aurotroneId.clientId":
-    "Public OAuth client (authorization code with PKCE) the web app uses for Sign in with Aurotrone ID in its account menu. Its redirect URI is <web app origin>/aurotrone-id/callback. On this machine sign-in uses that redirect; a web app reached through a personal sign-in such as Tailscale uses the issuer's device grant.",
-  "gateway.aurotroneId.discoveryUrl":
+  "gateway.maxId.issuerUrl":
+    "Max ID issuer used to sign in for identity only while linking a auro. It is never trusted for membership, device approval or which server a client dials.",
+  "gateway.maxId.clientId":
+    "Public OAuth client (authorization code with PKCE) the web app uses for Sign in with Max ID in its account menu. Its redirect URI is <web app origin>/max-id/callback. On this machine sign-in uses that redirect; a web app reached through a personal sign-in such as Tailscale uses the issuer's device grant.",
+  "gateway.maxId.discoveryUrl":
     "Discovery service that mirrors the auro descriptor and membership snapshot and relays mailbox messages. It is untrusted: every statement it returns is verified against the auro's pinned owner root.",
-  "gateway.aurotroneId.relayUrl":
+  "gateway.maxId.relayUrl":
     "Single iroh relay used when relayUrls is unset (no public n0 relays, DNS or pkarr).",
-  "gateway.aurotroneId.relayUrls":
+  "gateway.maxId.relayUrls":
     "Nonempty list of iroh relays; overrides relayUrl. iroh selects a home relay and Discovery follows home changes. The first entry is published until a home is known.",
-  "gateway.aurotroneId.loaderDomain":
-    "Bare DNS domain of the Aurotrone ID loader; a linked auro is reachable at https://<name>-<account tag>.<loaderDomain> and its server binding is signed for that hostname.",
-  "gateway.aurotroneId.ownerDeviceInactivityDays":
+  "gateway.maxId.loaderDomain":
+    "Bare DNS domain of the Max ID loader; a linked auro is reachable at https://<name>-<account tag>.<loaderDomain> and its server binding is signed for that hostname.",
+  "gateway.maxId.ownerDeviceInactivityDays":
     "Days an owner device may go without reaching this auro before the auro removes it from its allowlist (default: 90). Devices it approved stay.",
-  "gateway.aurotroneId.memberDeviceInactivityDays":
+  "gateway.maxId.memberDeviceInactivityDays":
     "Days a member's browser may go without reaching this auro before the auro removes it (default: 30). The member stays listed.",
   "gateway.sessionControl":
     "Explicit opt-ins for session control surfaces. Authentication and saved device grants do not enable publication or active steering.",
@@ -207,9 +207,9 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "gateway.auth.trustedProxy.cloudflareAccessOidc.providerId":
     "Exact Access identity-provider ID for the trusted OIDC integration. A provider display name or a matching claim name alone does not establish trust.",
   "gateway.auth.trustedProxy.cloudflareAccessOidc.githubAccountIdClaim":
-    "Exact forwarded OIDC claim whose value is a verified positive decimal-string GitHub account ID. Configure Access to forward it, then inspect the authenticated Access identity response. Aurotrone reads oidc_fields, or custom when oidc_fields is absent. Never use an unverified user-editable claim.",
+    "Exact forwarded OIDC claim whose value is a verified positive decimal-string GitHub account ID. Configure Access to forward it, then inspect the authenticated Access identity response. Max reads oidc_fields, or custom when oidc_fields is absent. Never use an unverified user-editable claim.",
   "gateway.auth.trustedProxy.deviceAutoApprove":
-    "Optional policy for automatically approving new browser and native UI operator devices and same-key scope upgrades after trusted-proxy authentication. Grants are capped by deviceAutoApprove.scopes and the proxy's x-aurotrone-scopes header when present.",
+    "Optional policy for automatically approving new browser and native UI operator devices and same-key scope upgrades after trusted-proxy authentication. Grants are capped by deviceAutoApprove.scopes and the proxy's x-max-scopes header when present.",
   "gateway.auth.trustedProxy.deviceAutoApprove.enabled":
     "Automatically approves new browser and native UI operator devices and same-key scope upgrades after the reverse proxy authenticates an allowed user. Default: false. Enable only when the proxy identity boundary is strong enough to replace manual device pairing.",
   "gateway.auth.trustedProxy.deviceAutoApprove.scopes":
@@ -217,9 +217,9 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "gateway.auth.trustedProxy.narrowToDeviceGrant":
     "When true, an approved CLI or TUI device behind the trusted proxy that requests more than its paired scopes connects within them instead of filing a scope-upgrade request, and the TUI receives a device token. Browser clients are unaffected. Default false.",
   "gateway.roles":
-    "Named operator-role catalog. A default enables enforcement for all identified profiles. Without a default, only current linked Aurotrone ID members use their profile role across sign-in routes. Enforced profiles without a resolvable role cannot connect.",
+    "Named operator-role catalog. A default enables enforcement for all identified profiles. Without a default, only current linked Max ID members use their profile role across sign-in routes. Enforced profiles without a resolvable role cannot connect.",
   "gateway.roles.default":
-    "Optional installation-wide enforcement switch and fallback for authenticated profiles without a valid explicit or GitHub login assignment. Its name must match a configured definition. Without a default, only current linked Aurotrone ID members need a resolvable assignment.",
+    "Optional installation-wide enforcement switch and fallback for authenticated profiles without a valid explicit or GitHub login assignment. Its name must match a configured definition. Without a default, only current linked Max ID members need a resolvable assignment.",
   "gateway.roles.assignments":
     "Optional declarative role assignments for authenticated profiles. A valid explicit assignment made with users.setRole takes precedence over these mappings, followed by the default role.",
   "gateway.roles.assignments.byGithubLogin":
@@ -227,7 +227,7 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "gateway.roles.assignments.byGithubLogin.*":
     "Configured role name for this GitHub login. Applies when the profile has a matching cached GitHub identity and no valid explicit role assignment. Changes hot-apply when config reload is enabled.",
   "gateway.roles.definitions":
-    "Nonempty administrator-named role catalog bundling session-sharing, sandbox-isolation, agent-access, and operator-scope policies. Current linked Aurotrone ID members use explicit profile assignments without gateway.roles.default; other profiles require the default switch.",
+    "Nonempty administrator-named role catalog bundling session-sharing, sandbox-isolation, agent-access, and operator-scope policies. Current linked Max ID members use explicit profile assignments without gateway.roles.default; other profiles require the default switch.",
   "gateway.roles.definitions.*":
     "One named operator role. Every definition must explicitly provide its session-sharing policy, allowed session and run agents, and operator-scope ceiling, and can require sandbox isolation for newly created sessions and a plugin access policy.",
   "gateway.roles.definitions.*.sessions":
@@ -239,7 +239,7 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "gateway.roles.definitions.*.sessions.invitedPermission":
     "Permission ceiling for invited-session participant turns: read-only, guarded, workspace (default), or full. Requires sessions.others=invited or sessions.maxInvitedAccess. Intersects the session permission mode, model ceilings and host policy. Captured at admission; queued and recovered inputs cannot gain authority after a config change. Files remain inside the session root even in full mode. Approvals route only to the session creator or admins.",
   "gateway.roles.definitions.*.sessions.invitedTools":
-    "Replaces the invited participant tool defaults; an empty list permits no tools. Requires sessions.maxInvitedAccess. Cannot coexist with invitedAlsoAllow, even as empty lists. Accepts ordinary tool names, groups, and wildcards for otherwise offered and authorized core, plugin, and MCP tools. Defaults: read, write, edit, apply_patch, ls, exec, process, sessions_spawn, sessions_yield, session_project, github_publish, skills_search, skills_read, web_search, web_fetch, tool_search, tool_describe, dispatch_action, view_image, progress_card. Explicit tools delegate agent/Gateway capabilities, not sandbox isolation. Existing role/scopes use the admitted participant. The aurotrone tool and Gateway config, role, membership, and restart mutations remain denied even with wildcards. Agent policy, approvals, sandbox and root boundaries still apply; children remain hidden, same-agent, Gateway-local Aurotrone sessions. Queued and recovered inputs must satisfy retained and current tool policies independently.",
+    "Replaces the invited participant tool defaults; an empty list permits no tools. Requires sessions.maxInvitedAccess. Cannot coexist with invitedAlsoAllow, even as empty lists. Accepts ordinary tool names, groups, and wildcards for otherwise offered and authorized core, plugin, and MCP tools. Defaults: read, write, edit, apply_patch, ls, exec, process, sessions_spawn, sessions_yield, session_project, github_publish, skills_search, skills_read, web_search, web_fetch, tool_search, tool_describe, dispatch_action, view_image, progress_card. Explicit tools delegate agent/Gateway capabilities, not sandbox isolation. Existing role/scopes use the admitted participant. The max tool and Gateway config, role, membership, and restart mutations remain denied even with wildcards. Agent policy, approvals, sandbox and root boundaries still apply; children remain hidden, same-agent, Gateway-local Max sessions. Queued and recovered inputs must satisfy retained and current tool policies independently.",
   "gateway.roles.definitions.*.sessions.invitedAlsoAllow":
     "Adds to the invited participant tool defaults; an empty list keeps the defaults. Requires sessions.maxInvitedAccess. Cannot coexist with invitedTools, even as empty lists. Uses the same tool names, groups, wildcards, authorization checks, and self-authority restrictions as invitedTools. Explicit tools may use agent-owned or shared plugin, MCP, desktop, or channel resources; this is not sandbox isolation. Captured per input; queued and recovered work cannot gain tools from a wider role policy. For different per-person policies, duplicate the role.",
   "gateway.roles.definitions.*.sandbox":
@@ -277,7 +277,7 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "gateway.tailscale.mode":
     'Tailscale publish mode: "off", "serve", or "funnel" for private or public exposure paths. Use "serve" for tailnet-only access and "funnel" only when public internet reachability is required.',
   "gateway.tailscale.preserveFunnel":
-    "Deprecated migration guard for mode='serve'. If an external Funnel still targets the ordinary Gateway listener, Aurotrone leaves exposure unchanged and warns that only plugin-authenticated webhooks remain usable until password auth is configured and mode is migrated to 'funnel'.",
+    "Deprecated migration guard for mode='serve'. If an external Funnel still targets the ordinary Gateway listener, Max leaves exposure unchanged and warns that only plugin-authenticated webhooks remain usable until password auth is configured and mode is migrated to 'funnel'.",
   "gateway.remote":
     "Remote gateway connection settings for direct or SSH transport when this instance proxies to another runtime host. Use remote mode only when split-host operation is intentionally configured.",
   "gateway.remote.transport":
@@ -336,7 +336,7 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "talk.realtime.speakerVoiceId":
     "Realtime provider speaker voice id override for browser or Gateway-owned Talk sessions.",
   "talk.realtime.instructions":
-    "Additional system instructions appended to Aurotrone's built-in realtime Talk prompt. Use this for voice style, tone, and other provider-facing realtime behavior while keeping agent-consult guidance intact.",
+    "Additional system instructions appended to Max's built-in realtime Talk prompt. Use this for voice style, tone, and other provider-facing realtime behavior while keeping agent-consult guidance intact.",
   "talk.realtime.mode": "Talk execution mode: realtime, stt-tts, or transcription.",
   "talk.realtime.transport":
     "Talk byte/session transport: webrtc, provider-websocket, gateway-relay, or managed-room.",
@@ -351,7 +351,7 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "talk.realtime.brain":
     "Talk reasoning strategy: agent-consult for Gateway-mediated agent help, direct-tools for local tool calls, or none.",
   "talk.realtime.consultRouting":
-    "Gateway relay fallback for final user transcripts when the realtime provider skips aurotrone_agent_consult. provider-direct preserves provider replies; force-agent-consult routes through Aurotrone.",
+    "Gateway relay fallback for final user transcripts when the realtime provider skips max_agent_consult. provider-direct preserves provider replies; force-agent-consult routes through Max.",
   "talk.transcription.provider":
     'Talk speech-to-text provider. Set to "media-understanding" to use configured audio models instead of streaming. Leave unset to keep automatic selection.',
   "talk.consultThinkingLevel":
@@ -395,7 +395,7 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   agents:
     "Agent runtime configuration root. Root siblings own infrastructure and cross-agent defaults; agents.defaults owns agent-loop behavior; agent entries may override either where supported.",
   "agents.ownership":
-    'Durable multi-agent ownership generation marker. "explicit" means ambient channels, system-agent consults, Talk, cron, and bare CLI operations must resolve a surface-specific owner or stop when no owner can be identified. Aurotrone stamps this automatically when creating or migrating a fleet; omit it for a sole agent.',
+    'Durable multi-agent ownership generation marker. "explicit" means ambient channels, system-agent consults, Talk, cron, and bare CLI operations must resolve a surface-specific owner or stop when no owner can be identified. Max stamps this automatically when creating or migrating a fleet; omit it for a sole agent.',
   "agents.defaults":
     "Shared default settings inherited by agents unless overridden per entry in agents.entries. Use defaults to enforce consistent baseline behavior and reduce duplicated per-agent configuration.",
   "agents.defaults.skills":
@@ -445,13 +445,13 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "agents.defaults.fastModeDefault":
     'Default fast-mode policy for the agent loop ("auto", "ultrafast", true, or false). Individual agent entries override it.',
   "agents.entries.*.runtime":
-    "Optional runtime descriptor for this agent. Use embedded for default Aurotrone execution or acp for external ACP harness defaults.",
+    "Optional runtime descriptor for this agent. Use embedded for default Max execution or acp for external ACP harness defaults.",
   "agents.entries.*.runtime.type":
-    'Runtime type for this agent: "embedded" (default Aurotrone runtime) or "acp" (ACP harness defaults).',
+    'Runtime type for this agent: "embedded" (default Max runtime) or "acp" (ACP harness defaults).',
   "agents.entries.*.runtime.acp":
     "ACP runtime defaults for this agent when runtime.type=acp. Binding-level ACP overrides still take precedence per conversation.",
   "agents.entries.*.runtime.acp.agent":
-    "Optional ACP harness agent id to use for this Aurotrone agent (for example codex, claude, cursor, gemini, aurotrone).",
+    "Optional ACP harness agent id to use for this Max agent (for example codex, claude, cursor, gemini, max).",
   "agents.entries.*.runtime.acp.backend":
     "Optional ACP backend override for this agent's ACP sessions (falls back to global acp.backend).",
   "agents.entries.*.runtime.acp.mode":
@@ -459,7 +459,7 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "agents.entries.*.runtime.acp.cwd":
     "Optional default working directory for this agent's ACP sessions.",
   "agents.defaults.systemAgent":
-    "Target settings for ambient Aurotrone system-agent and Custodian inference plus selected unscoped operator reads.",
+    "Target settings for ambient Max system-agent and Custodian inference plus selected unscoped operator reads.",
   "agents.defaults.systemAgent.agentId":
     "Agent whose model and credentials own ambient system-agent and Custodian consults. Also used when models.list, models.authStatus, skills.status, doctor.memory.status, or an infer CLI command that resolves agent-owned model or auth state omits agentId or --agent; explicit request agentId always wins.",
   "agents.defaults.authInheritance":

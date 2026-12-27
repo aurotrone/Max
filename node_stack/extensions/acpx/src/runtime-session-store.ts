@@ -5,8 +5,8 @@ import type {
   AcpSessionRecord,
   AcpSessionStore,
 } from "acpx/runtime";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
+import { normalizeStringEntries } from "max/plugin-sdk/string-coerce-runtime";
 import type { AcpRuntime } from "../runtime-api.js";
 import {
   renderAgentCommand,
@@ -20,10 +20,10 @@ import {
   type AcpxProcessLeaseIdentity,
   type AcpxProcessLeaseStore,
 } from "./process-lease.js";
-import { isAurotroneLeaseAwareAcpxProcessCommand } from "./process-reaper.js";
-type AurotroneRuntimeHandle = Awaited<ReturnType<AcpRuntime["ensureSession"]>>;
+import { isMaxLeaseAwareAcpxProcessCommand } from "./process-reaper.js";
+type MaxRuntimeHandle = Awaited<ReturnType<AcpRuntime["ensureSession"]>>;
 export type AcpLoadedSessionRecord =
-  | (AcpSessionRecord & Partial<AurotroneLeaseSessionMetadata>)
+  | (AcpSessionRecord & Partial<MaxLeaseSessionMetadata>)
   | undefined;
 export type ResetAwareSessionStore = Omit<AcpSessionStore, "load"> & {
   load: (sessionKey: string) => Promise<AcpLoadedSessionRecord>;
@@ -32,19 +32,19 @@ export type ResetAwareSessionStore = Omit<AcpSessionStore, "load"> & {
   loadForClose: (sessionKey: string) => Promise<AcpLoadedSessionRecord>;
 };
 
-type AurotroneLeaseSessionMetadata = {
-  aurotroneLeaseId: string;
-  aurotroneGatewayInstanceId: string;
+type MaxLeaseSessionMetadata = {
+  maxLeaseId: string;
+  maxGatewayInstanceId: string;
 };
 
-function withAurotroneLeaseSessionMetadata<T extends object>(
+function withMaxLeaseSessionMetadata<T extends object>(
   record: T,
   lease: AcpxProcessLeaseIdentity,
-): T & AurotroneLeaseSessionMetadata {
+): T & MaxLeaseSessionMetadata {
   return {
     ...record,
-    aurotroneLeaseId: lease.leaseId,
-    aurotroneGatewayInstanceId: lease.gatewayInstanceId,
+    maxLeaseId: lease.leaseId,
+    maxGatewayInstanceId: lease.gatewayInstanceId,
   };
 }
 
@@ -94,8 +94,8 @@ export function captureGenerationRecord(
   }
 }
 
-export const acpxGenerationKey = Symbol("aurotrone.acpxGeneration");
-export type GenerationHandle = AurotroneRuntimeHandle & { [acpxGenerationKey]?: AcpxGeneration };
+export const acpxGenerationKey = Symbol("max.acpxGeneration");
+export type GenerationHandle = MaxRuntimeHandle & { [acpxGenerationKey]?: AcpxGeneration };
 export const acpxOperationScope = new AsyncLocalStorage<{
   generation: AcpxGeneration;
   closeRecord?: AcpLoadedSessionRecord;
@@ -250,7 +250,7 @@ export function createResetAwareSessionStore(
       if (!lease) {
         return record;
       }
-      const leasedRecord = withAurotroneLeaseSessionMetadata(record, lease);
+      const leasedRecord = withMaxLeaseSessionMetadata(record, lease);
       if (scope) {
         captureGenerationRecord(scope.generation, leasedRecord);
       }
@@ -297,7 +297,7 @@ export function createResetAwareSessionStore(
           (!launch || sessionName === launch.sessionKey) &&
           leasedCommand &&
           leaseIdentity?.gatewayInstanceId === params.gatewayInstanceId &&
-          isAurotroneLeaseAwareAcpxProcessCommand({
+          isMaxLeaseAwareAcpxProcessCommand({
             command: leasedCommand,
             wrapperRoot: params.wrapperRoot,
           })
@@ -326,7 +326,7 @@ export function createResetAwareSessionStore(
                   agentStartedAt: undefined,
                 }
               : record;
-            recordToSave = withAurotroneLeaseSessionMetadata(
+            recordToSave = withMaxLeaseSessionMetadata(
               {
                 ...lifecycleRecord,
                 agentCommand: renderAgentCommand(persistedCommand),

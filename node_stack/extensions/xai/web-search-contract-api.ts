@@ -1,4 +1,4 @@
-import type { WebSearchProviderPlugin } from "aurotrone/plugin-sdk/provider-web-search-config-contract";
+import type { WebSearchProviderPlugin } from "max/plugin-sdk/provider-web-search-config-contract";
 import { buildXaiWebSearchProviderBase } from "./web-search-provider-shared.js";
 
 export function createXaiWebSearchProvider(): WebSearchProviderPlugin {

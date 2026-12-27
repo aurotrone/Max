@@ -48,12 +48,12 @@ switch (scenario) {
     expectEqual("gateway.auth.mode", cfg?.gateway?.auth?.mode, "token");
     expectEqual("gateway.auth.token.source", cfg?.gateway?.auth?.token?.source, "env");
     expectEqual("gateway.auth.token.provider", cfg?.gateway?.auth?.token?.provider, "default");
-    expectEqual("gateway.auth.token.id", cfg?.gateway?.auth?.token?.id, "AUROTRONE_GATEWAY_TOKEN");
+    expectEqual("gateway.auth.token.id", cfg?.gateway?.auth?.token?.id, "MAX_GATEWAY_TOKEN");
     break;
   case "local-password":
     assertLocalWizard();
     expectEqual("gateway.auth.mode", cfg?.gateway?.auth?.mode, "password");
-    if (cfg?.gateway?.auth?.password !== "aurotrone-onboard-password-e2e") {
+    if (cfg?.gateway?.auth?.password !== "max-onboard-password-e2e") {
       errors.push("gateway.auth.password mismatch");
     }
     break;
@@ -68,12 +68,12 @@ switch (scenario) {
     expectEqual(
       "agents.entries.main.workspace",
       cfg?.agents?.entries?.main?.workspace,
-      "/tmp/aurotrone-main-workspace",
+      "/tmp/max-main-workspace",
     );
     expectEqual(
       "agents.entries.ops.workspace",
       cfg?.agents?.entries?.ops?.workspace,
-      "/tmp/aurotrone-ops-workspace",
+      "/tmp/max-ops-workspace",
     );
     break;
   case "remote-non-interactive":

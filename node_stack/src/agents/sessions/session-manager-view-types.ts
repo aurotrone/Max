@@ -6,19 +6,19 @@ import type { PreparedSessionTranscriptHydration } from "../../config/sessions/s
 import type { SessionTranscriptTargetBinding } from "../../config/sessions/transcript-target-binding.js";
 
 export const sessionManagerReadTranscriptBranch = Symbol.for(
-  "aurotrone.session-manager.read-transcript-branch",
+  "max.session-manager.read-transcript-branch",
 );
 export const sessionManagerReadPersistedCompaction = Symbol.for(
-  "aurotrone.session-manager.read-persisted-compaction",
+  "max.session-manager.read-persisted-compaction",
 );
 export const sessionManagerReadTranscriptEntry = Symbol.for(
-  "aurotrone.session-manager.read-transcript-entry",
+  "max.session-manager.read-transcript-entry",
 );
 export const sessionManagerReadCacheTtlTimestamp = Symbol.for(
-  "aurotrone.session-manager.read-cache-ttl-timestamp",
+  "max.session-manager.read-cache-ttl-timestamp",
 );
 export const sessionManagerReadToolResultProjectionEntries = Symbol.for(
-  "aurotrone.session-manager.read-tool-result-projection-entries",
+  "max.session-manager.read-tool-result-projection-entries",
 );
 
 export type CacheTtlContext = { provider?: string; modelId?: string };

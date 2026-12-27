@@ -2,12 +2,12 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import type { SessionEntry } from "../../../config/sessions/types.js";
 import type { ModelDefinitionConfig } from "../../../config/types.models.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { clearPluginMetadataLifecycleCaches } from "../../../plugins/plugin-metadata-lifecycle.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import { createTestModelDefinition } from "../../test-runtime-config-helpers.js";
 import {
   createRetiredModelRefRepairResolver as createResolver,
@@ -15,10 +15,10 @@ import {
 } from "./retired-model-ref-repair.js";
 import { repairRetiredSessionModelRef as repairSession } from "./retired-session-model-repair.js";
 
-let state: AurotroneTestState;
-let cfg: AurotroneConfig;
+let state: MaxTestState;
+let cfg: MaxConfig;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ label: "xai-auto-retirement" });
+  state = await createMaxTestState({ label: "xai-auto-retirement" });
   clearPluginMetadataLifecycleCaches();
   await state.writeAuthProfiles({
     version: 1,
@@ -34,7 +34,7 @@ afterEach(async () => {
   await state.cleanup();
 });
 
-function configForRoute(baseUrl: string, models: ModelDefinitionConfig[] = []): AurotroneConfig {
+function configForRoute(baseUrl: string, models: ModelDefinitionConfig[] = []): MaxConfig {
   return {
     agents: {
       defaults: {

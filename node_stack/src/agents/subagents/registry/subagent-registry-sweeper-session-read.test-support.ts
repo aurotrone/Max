@@ -4,12 +4,12 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../../test/helpers/promise.js";
 import { setRuntimeConfigSnapshot } from "../../../config/runtime-snapshot.js";
-import { executeExistingAurotroneStateRead } from "../../../state/aurotrone-state-db-readonly.js";
-import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
+import { executeExistingMaxStateRead } from "../../../state/max-state-db-readonly.js";
+import * as stateWorker from "../../../state/max-state-worker-store.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 import { resolveSubagentSessionAttachmentRootDir } from "../subagent-attachment-paths.js";
 import { mutateSubagentRuns } from "./subagent-registry-persistence.js";
@@ -32,7 +32,7 @@ export function persistRuns(
 }
 
 export async function readPersistedRuns(env: NodeJS.ProcessEnv, runIds: string[]) {
-  const result = await executeExistingAurotroneStateRead(
+  const result = await executeExistingMaxStateRead(
     { env },
     { type: "subagents.runs", scope: { kind: "ids", runIds } },
   );
@@ -66,8 +66,8 @@ export function createSweepGate() {
   };
 }
 
-export function withSweeperSessionState(check: (state: AurotroneTestState) => Promise<void>) {
-  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+export function withSweeperSessionState(check: (state: MaxTestState) => Promise<void>) {
+  return withMaxTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({
       session: { store: state.statePath("agents/{agentId}/sessions/sessions.json") },
     });
@@ -75,7 +75,7 @@ export function withSweeperSessionState(check: (state: AurotroneTestState) => Pr
   });
 }
 
-export async function withRealSessionReads(check: (state: AurotroneTestState) => Promise<void>) {
+export async function withRealSessionReads(check: (state: MaxTestState) => Promise<void>) {
   const actual = await vi.importActual<typeof import("./subagent-session-reconciliation.js")>(
     "./subagent-session-reconciliation.js",
   );
@@ -113,7 +113,7 @@ export function registerSubagentSweepRetainedAuthorityTests(killSessionEntry: {
   ] as const)(
     "settles durable $kind artifacts only with retained authority (missing: $missing, suppressed: $suppressed)",
     async ({ kind, missing, suppressed }) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
         const now = Date.now();
         const launch = kind === "collector launch";
         const attachmentId = randomUUID();
@@ -136,7 +136,7 @@ export function registerSubagentSweepRetainedAuthorityTests(killSessionEntry: {
         });
         entry.execution.suppressSessionEffects = suppressed ? true : undefined;
         const harness = createHarness(entry);
-        vi.mocked(stateWorker.runAurotroneStateWorkerOperation).mockRestore();
+        vi.mocked(stateWorker.runMaxStateWorkerOperation).mockRestore();
         harness.runs.clear();
         await persistRuns(harness.runs, [[entry.runId, entry]]);
         const attachmentRoot = resolveSubagentSessionAttachmentRootDir({

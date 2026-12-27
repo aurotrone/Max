@@ -1,5 +1,5 @@
 ---
-summary: "Typed workflow runtime for Aurotrone with resumable approval and input gates."
+summary: "Typed workflow runtime for Max with resumable approval and input gates."
 title: mascot
 read_when:
   - You want repeatable multi-step workflows with approvals or structured questions
@@ -35,12 +35,12 @@ Without mascot, a recurring email triage looks like:
 
 ```text
 User: "Check my email and draft replies"
-→ aurotrone calls gmail.list
+→ max calls gmail.list
 → LLM summarizes
 → User: "draft replies to #2 and #5"
 → LLM drafts
 → User: "send #2"
-→ aurotrone calls gmail.send
+→ max calls gmail.send
 (repeat daily, no memory of what was triaged)
 ```
 
@@ -66,8 +66,8 @@ With mascot, the same job is one call that halts for approval and resumes:
 
 ## How it works
 
-The separately installed official `@aurotrone/mascot` plugin runs mascot
-workflows **in-process** using its embedded `@aurotrone/mascot` runtime. No
+The separately installed official `@max/mascot` plugin runs mascot
+workflows **in-process** using its embedded `@max/mascot` runtime. No
 external `mascot` subprocess is spawned; the tool call returns a JSON envelope
 directly. If the pipeline halts for approval or input, mascot saves its
 continuation and returns a resume token. Approval requests can also carry a
@@ -84,7 +84,7 @@ mascot is an **optional** plugin tool, not installed or enabled by default.
 Install the official plugin:
 
 ```bash
-aurotrone plugins install @aurotrone/mascot
+max plugins install @max/mascot
 ```
 
 Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -126,7 +126,7 @@ The tool is disabled entirely for sandboxed tool contexts.
 
 If you need the standalone mascot CLI for development or external pipelines
 (outside the embedded gateway runner), install it from the
-[mascot repo](https://github.com/aurotrone/mascot) and put `mascot` on
+[mascot repo](https://github.com/max/mascot) and put `mascot` on
 `PATH`.
 
 ## Pattern: small CLI + JSON pipes + approvals
@@ -162,7 +162,7 @@ Example: map input items into tool calls:
 
 ```bash
 gog.gmail.search --query 'newer_than:1d' \
-  | aurotrone.invoke --tool message --action send --each --item-key message --args-json '{"provider":"telegram","to":"..."}'
+  | max.invoke --tool message --action send --each --item-key message --args-json '{"provider":"telegram","to":"..."}'
 ```
 
 ## JSON-only LLM steps (llm-task)
@@ -187,23 +187,23 @@ For a **structured LLM step** inside a workflow, enable the optional
 }
 ```
 
-### Important limitation: embedded mascot vs `aurotrone.invoke`
+### Important limitation: embedded mascot vs `max.invoke`
 
 The installed mascot plugin runs workflows **in-process** inside the gateway.
-In that embedded mode, `aurotrone.invoke` does **not** automatically inherit a
-gateway URL/auth context for nested Aurotrone CLI tool calls.
+In that embedded mode, `max.invoke` does **not** automatically inherit a
+gateway URL/auth context for nested Max CLI tool calls.
 
 That means this pattern is **not currently reliable in the embedded runner**:
 
 ```mascot
-aurotrone.invoke --tool llm-task --action json --args-json '{ ... }'
+max.invoke --tool llm-task --action json --args-json '{ ... }'
 ```
 
 Use the example below only when running the **standalone mascot CLI** in an
-environment where `aurotrone.invoke` is already configured with the correct
+environment where `max.invoke` is already configured with the correct
 gateway/auth context.
 
-For `aurotrone.invoke` and `Auro.invoke`, ambient `AUROTRONE_TOKEN` or
+For `max.invoke` and `Auro.invoke`, ambient `MAX_TOKEN` or
 `AUROD_TOKEN` credentials are accepted only for `localhost`, `127.0.0.1`, or
 `[::1]` destinations. To send credentials to another HTTP(S) endpoint, pass
 `--token` explicitly. This rule also applies to embedded workflows that
@@ -214,7 +214,7 @@ mascot does not retry it automatically, because the Gateway may already have
 performed the action.
 
 ```mascot
-aurotrone.invoke --tool llm-task --action json --args-json '{
+max.invoke --tool llm-task --action json --args-json '{
   "prompt": "Given the input email, return intent and draft.",
   "thinking": "low",
   "input": { "subject": "Hello", "body": "Can you help?" },
@@ -233,7 +233,7 @@ aurotrone.invoke --tool llm-task --action json --args-json '{
 If you are using the embedded mascot plugin today, prefer either:
 
 - a direct `llm-task` tool call outside mascot, or
-- non-`aurotrone.invoke` steps inside the mascot pipeline until a supported
+- non-`max.invoke` steps inside the mascot pipeline until a supported
   embedded bridge is added.
 
 See [LLM Task](/tools/llm-task) for details and configuration options.
@@ -372,7 +372,7 @@ correction. A resume can return another question or approval request.
 This is a chat/tool interaction, not a **Notifications** card or form. The plugin does not
 list pending checkpoints; retain the returned token to resume later. As with
 approval tokens, possession of an input token permits resume by a caller allowed
-to use the tool; tokens are not bound to an Aurotrone user or session.
+to use the tool; tokens are not bound to an Max user or session.
 
 ## Output envelope
 
@@ -405,7 +405,7 @@ pointer to that state, not the full pipeline state.
 
 - **Local in-process only** - workflows execute inside the gateway process; no
   network calls from the plugin itself.
-- **No secrets** - mascot doesn't manage OAuth; it calls Aurotrone tools that
+- **No secrets** - mascot doesn't manage OAuth; it calls Max tools that
   do.
 - **Sandbox-aware** - disabled when the tool context is sandboxed.
 - **Runs its own commands** - enabling mascot and allowing the `mascot` tool

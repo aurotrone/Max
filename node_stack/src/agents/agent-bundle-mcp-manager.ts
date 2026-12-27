@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { readSessionMcpStoreOwner } from "../config/sessions/session-mcp-store-admission.js";
 import { emitAgentEvent } from "../infra/agent-events.js";
 import {

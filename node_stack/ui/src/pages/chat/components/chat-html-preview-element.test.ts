@@ -2,7 +2,7 @@ import type {
   CanvasDocumentViewResult,
   SessionsFilesAssetsResult,
   SessionsFilesPreviewResult,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ApplicationContext } from "../../../app/context.ts";
 import { bumpCanvasWidgetFrameConnectionGeneration } from "../../../lib/chat/canvas-widget-frame-generation.ts";
@@ -21,7 +21,7 @@ const metadata: CanvasDocumentViewResult = {
   sandboxUrl: "/mcp-app-sandbox?frames=none",
   sandboxPort: 8444,
 };
-const previewSandboxPath = "/__aurotrone__/file-preview/connection/grant-1/report/preview.html";
+const previewSandboxPath = "/__max__/file-preview/connection/grant-1/report/preview.html";
 
 function mount(request = vi.fn().mockResolvedValue(metadata), html = source) {
   const listeners = new Set<() => void>();
@@ -37,7 +37,7 @@ function mount(request = vi.fn().mockResolvedValue(metadata), html = source) {
   };
   // SAFETY: This transport fixture only consumes the Gateway portion of application context.
   const wrapper = createApplicationContextProvider(context as unknown as ApplicationContext);
-  const view = document.createElement("aurotrone-chat-html-preview");
+  const view = document.createElement("max-chat-html-preview");
   view.html = html;
   view.sourceIdentity = "file:example.html";
   wrapper.append(view);
@@ -311,7 +311,7 @@ describe("ordinary HTML preview transport", () => {
     );
     vi.stubGlobal("fetch", fetchAsset);
     const { view } = mount(request, html);
-    view.assetBaseUrl = "/__aurotrone__/canvas/documents/cv/index.html";
+    view.assetBaseUrl = "/__max__/canvas/documents/cv/index.html";
     await view.updateComplete;
     await canvas;
     await view.updateComplete;
@@ -326,7 +326,7 @@ describe("ordinary HTML preview transport", () => {
     });
     expect(request).toHaveBeenCalledWith("canvas.document.preview", { html }, expect.anything());
     expect(fetchAsset.mock.calls[0]?.[0]).toMatchObject({
-      pathname: "/__aurotrone__/canvas/documents/cv/chart.svg",
+      pathname: "/__max__/canvas/documents/cv/chart.svg",
     });
     vi.unstubAllGlobals();
   });
@@ -608,11 +608,11 @@ describe("ordinary HTML preview transport", () => {
     const post = vi.spyOn(frame.contentWindow!, "postMessage");
     const close = vi.fn();
     const port = { close, postMessage: vi.fn(), start: vi.fn() } as unknown as MessagePort;
-    message(frame, { type: "aurotrone:widget-prompt-offer" }, { ports: [port] });
-    message(frame, { type: "aurotrone:widget-bridge-port-offer" }, { ports: [port] });
-    message(frame, { type: "aurotrone:widget-runtime-error", message: "Script failed" });
-    message(frame, { type: "aurotrone:widget-bridge-ready" });
-    message(frame, { type: "aurotrone:widget-prompt", prompt: "Run tools" });
+    message(frame, { type: "max:widget-prompt-offer" }, { ports: [port] });
+    message(frame, { type: "max:widget-bridge-port-offer" }, { ports: [port] });
+    message(frame, { type: "max:widget-runtime-error", message: "Script failed" });
+    message(frame, { type: "max:widget-bridge-ready" });
+    message(frame, { type: "max:widget-prompt", prompt: "Run tools" });
     expect(close).toHaveBeenCalledTimes(2);
     expect(post).not.toHaveBeenCalled();
     expect(request).toHaveBeenCalledOnce();
@@ -620,7 +620,7 @@ describe("ordinary HTML preview transport", () => {
     document.body.append(sibling);
     message(
       frame,
-      { type: "aurotrone:widget-prompt-offer" },
+      { type: "max:widget-prompt-offer" },
       { source: sibling.contentWindow!, ports: [port] },
     );
     expect(close).toHaveBeenCalledTimes(2);

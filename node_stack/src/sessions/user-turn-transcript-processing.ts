@@ -1,4 +1,4 @@
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import type { AgentRunTerminalOutcome } from "../agents/agent-run-terminal-outcome.types.js";
 import {
   isUserInitiatedAgentRunAbortReason,

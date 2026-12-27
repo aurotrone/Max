@@ -1,6 +1,6 @@
 import { resolveGlobalMap } from "../shared/global-singleton.js";
-import { registerAurotroneStatePathCacheInvalidation } from "../state/aurotrone-state-db-cache.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { registerMaxStatePathCacheInvalidation } from "../state/max-state-db-cache.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { workspaceStatePublication } from "./workspace-state-publication.js";
 import type { WorkspaceStateSnapshot } from "./workspace-state-types.js";
 
@@ -11,7 +11,7 @@ type Store = {
 };
 
 const stores = resolveGlobalMap<string, Store>(
-  Symbol.for("aurotrone.workspaceStateSnapshots"),
+  Symbol.for("max.workspaceStateSnapshots"),
   "close-and-restart",
 );
 
@@ -43,10 +43,10 @@ workspaceStatePublication.subscribeFacts((change) => {
   }
 });
 
-registerAurotroneStatePathCacheInvalidation(stores);
+registerMaxStatePathCacheInvalidation(stores);
 
 export async function readCachedWorkspaceStateSnapshot(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   aliasKey: string,
   read: () => Promise<WorkspaceStateSnapshot>,
 ): Promise<WorkspaceStateSnapshot> {

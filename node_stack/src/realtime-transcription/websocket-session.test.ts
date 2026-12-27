@@ -1,7 +1,7 @@
 import { EventEmitter, once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import WebSocket, { WebSocketServer } from "ws";
 import { createDeferred } from "../../test/helpers/promise.js";
@@ -463,7 +463,7 @@ it.each([
 
 it("preserves connect failures when the error callback throws", async () => {
   vi.useFakeTimers();
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "1");
+  vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "1");
   const onError = vi.fn((_error: Error) => {
     throw new Error("error observer failed");
   });

@@ -251,7 +251,7 @@ it.for([false, true])(
 it("preserves a launch failure and closes its pipes without a live child", async () => {
   let child: ChildProcessWithoutNullStreams | undefined;
   const failure = await runCliProcessChild({
-    nodeExecutable: "/aurotrone-test-missing-executable",
+    nodeExecutable: "/max-test-missing-executable",
     nodeArgs: [],
     env: process.env,
     interact: (runningChild) => {

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isPathInside } from "@aurotrone/fs-safe/path";
+import { isPathInside } from "@max/fs-safe/path";
 import * as tar from "tar/raw";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { throwExpectedCliError } from "../cli/expected-cli-error.js";
@@ -25,8 +25,8 @@ const BACKUP_RESTORE_WARNINGS = [
   "Restoring an archive is time travel: every restored state surface rolls back to the archive timestamp.",
   "Messaging-channel credentials with ratchet state, especially WhatsApp, may desynchronize after rollback and require relinking.",
   "Approvals and delivery/dedupe state also roll back; review pending approvals before resuming the Gateway.",
-  "Plugin node_modules are not archived; after activation, run `aurotrone plugins update <id>` or reinstall with `aurotrone plugins install <spec> --force`.",
-  "Generated plugin-skills links are not archived; after activation, run `aurotrone skills list` or start an agent session to rebuild them.",
+  "Plugin node_modules are not archived; after activation, run `max plugins update <id>` or reinstall with `max plugins install <spec> --force`.",
+  "Generated plugin-skills links are not archived; after activation, run `max skills list` or start an agent session to rebuild them.",
 ] as const;
 
 const BACKUP_RESTORE_FREE_SPACE_RESERVE_BYTES = 256 * 1024 * 1024;
@@ -40,7 +40,7 @@ async function assertTargetOutsideLiveState(targetPath: string): Promise<void> {
   ]);
   if (isPathInside(canonicalStateDir, canonicalTarget)) {
     throwExpectedCliError(
-      `Backup restore target must be outside the live Aurotrone state directory: ${targetPath}`,
+      `Backup restore target must be outside the live Max state directory: ${targetPath}`,
     );
   }
   const configSnapshot = await readConfigFileSnapshot({ observe: false });
@@ -52,7 +52,7 @@ async function assertTargetOutsideLiveState(targetPath: string): Promise<void> {
   for (const { sourcePath } of agentRoots) {
     if (isPathInside(sourcePath, canonicalTarget)) {
       throwExpectedCliError(
-        `Backup restore target must be outside the live Aurotrone agent directory: ${targetPath}`,
+        `Backup restore target must be outside the live Max agent directory: ${targetPath}`,
       );
     }
   }
@@ -186,7 +186,7 @@ async function restorePostgresExports(
         content: Awaited<ReturnType<typeof preparePostgresRestore>>;
       }> = [];
       try {
-        const pendingConfig = path.join(staging, "aurotrone.json");
+        const pendingConfig = path.join(staging, "max.json");
         await fs.rename(configPath, pendingConfig);
         for (const [index, entry] of postgres.entries()) {
           const anchorPath = path.join(targetPath, entry.anchorPath);
@@ -247,7 +247,7 @@ async function restorePostgresExports(
       ...(postgresConnectionEnv ? { postgresConnectionEnv } : {}),
       env: {
         ...process.env,
-        AUROTRONE_INCLUDE_ROOTS: path.join(targetPath, archiveRoot, "payload"),
+        MAX_INCLUDE_ROOTS: path.join(targetPath, archiveRoot, "payload"),
       },
       mapIncludePath: (includePath) =>
         isPathInside(targetPath, includePath)
@@ -273,7 +273,7 @@ function formatRestoreResult(result: BackupRestoreResult): string {
     "Rollback warnings:",
     ...result.warnings.map((warning) => terminalText`- ${warning}`),
     "",
-    "Activation is explicit: stop the Gateway, move the restored asset tree into place or point AUROTRONE_STATE_DIR at the restored state asset, then run `aurotrone doctor`.",
+    "Activation is explicit: stop the Gateway, move the restored asset tree into place or point MAX_STATE_DIR at the restored state asset, then run `max doctor`.",
   ].join("\n");
 }
 

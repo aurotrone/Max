@@ -1,19 +1,19 @@
 import fs from "node:fs";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { HostedOutboundMediaChunkRecord } from "aurotrone/plugin-sdk/outbound-media";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { expectDefined } from "@max/normalization-core";
+import type { HostedOutboundMediaChunkRecord } from "max/plugin-sdk/outbound-media";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import type { loadWebMedia as loadWebMediaType } from "aurotrone/plugin-sdk/web-media";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import type { loadWebMedia as loadWebMediaType } from "max/plugin-sdk/web-media";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   prepareSynologyHostedMedia,
@@ -25,24 +25,24 @@ import type { ResolvedSynologyChatAccount } from "./types.js";
 
 const loadWebMediaMock = vi.hoisted(() => vi.fn<typeof loadWebMediaType>());
 
-vi.mock("aurotrone/plugin-sdk/web-media", () => ({
+vi.mock("max/plugin-sdk/web-media", () => ({
   loadWebMedia: loadWebMediaMock,
 }));
 
 const testStateDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterAll(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
   });
 });
 const testStateDir = testStateDirs.make(
-  "aurotrone-synology-media-",
-  resolvePreferredAurotroneTmpDir(),
+  "max-synology-media-",
+  resolvePreferredMaxTmpDir(),
 );
 const testStateEnv: NodeJS.ProcessEnv = {
   ...process.env,
-  AUROTRONE_STATE_DIR: testStateDir,
+  MAX_STATE_DIR: testStateDir,
 };
 
 function createAccount(overrides: Partial<ResolvedSynologyChatAccount> = {}) {
@@ -82,7 +82,7 @@ function withWrongToken(url: string) {
   const parsed = new URL(url, "http://localhost");
   const key = expectDefined(
     [...parsed.searchParams.keys()].find((param) =>
-      param.startsWith("__aurotrone_synology_media_token_"),
+      param.startsWith("__max_synology_media_token_"),
     ),
     "capability token",
   );
@@ -155,7 +155,7 @@ describe("Synology Chat hosted outbound media", () => {
   }
 
   beforeEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     fs.rmSync(testStateDir, { recursive: true, force: true });
     fs.mkdirSync(testStateDir, { recursive: true });
@@ -172,7 +172,7 @@ describe("Synology Chat hosted outbound media", () => {
   it("rejects long interior slash runs before serving hosted media promptly", async () => {
     const started = performance.now();
     const response = await get(
-      `/internal${"/".repeat(100_000)}synology?__aurotrone_synology_media_token_${"a".repeat(24)}=wrong`,
+      `/internal${"/".repeat(100_000)}synology?__max_synology_media_token_${"a".repeat(24)}=wrong`,
     );
     expect(performance.now() - started).toBeLessThan(1_000);
     expect(response.statusCode).toBe(404);
@@ -190,7 +190,7 @@ describe("Synology Chat hosted outbound media", () => {
       [credentialedUrl.toString(), "must be an absolute HTTPS URL"],
       [`${publicUrl}#fragment`, "must be an absolute HTTPS URL"],
       [
-        `${publicUrl}?__aurotrone_synology_media_token_existing=value`,
+        `${publicUrl}?__max_synology_media_token_existing=value`,
         "must not contain query parameters starting with",
       ],
     ] as const) {

@@ -1,6 +1,6 @@
 import fs from "node:fs";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import type { AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import type { MaxTestState } from "max/plugin-sdk/test-state";
 import { expect, vi } from "vitest";
 import { imessagePlugin } from "../channel.js";
 
@@ -16,7 +16,7 @@ export const hiddenFunctionResponse = `<function_calls><invoke name="exec">HIDDE
 export const privateRuntimeBlocks = [
   "<system-reminder>\nuser:\nHIDDEN_RUNTIME_REMINDER\n\ue000\n</system-reminder>",
   "< previous_response origin='runtime'>HIDDEN_RUNTIME_PREVIOUS\ue001< / previous_response >",
-  "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>HIDDEN_RUNTIME_CONTEXT\ue002<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+  "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>HIDDEN_RUNTIME_CONTEXT\ue002<<<END_MAX_INTERNAL_CONTEXT>>>",
 ] as const;
 export const privateRuntimeScaffolding = privateRuntimeBlocks
   .flatMap((block) => [block, `\`${block}\``, `\`\`\`xml\n${block}\n\`\`\``])
@@ -35,7 +35,7 @@ export const entitySeparator = "&#35;&#43;&#35;&#43;&#35;";
 export const fencedYaml = ["```yaml", ...roles.map((role) => `${role}:`), "```"].join("\n");
 
 export function createIMessageOutboundRpcFixture(
-  openAuroState: AurotroneTestState,
+  openAuroState: MaxTestState,
   sendMessageIMessage: typeof import("../send.js").sendMessageIMessage,
 ) {
   const cliPath = openAuroState.path("fake-imsg");

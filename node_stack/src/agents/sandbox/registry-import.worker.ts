@@ -1,8 +1,8 @@
 import { requestSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "../../state/aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "../../state/max-state-db.js";
 import { withSandboxRegistryWorkerReceipt } from "./registry-publication.js";
 import {
   insertSandboxRegistryRowIfMissingInDatabase,
@@ -11,9 +11,9 @@ import {
 
 export function importSandboxRegistryRow(
   row: SandboxRegistryInsert,
-  options: AurotroneStateDatabaseOptions,
+  options: MaxStateDatabaseOptions,
 ): void {
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) =>
       withSandboxRegistryWorkerReceipt(db, () => {
         requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });

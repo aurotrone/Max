@@ -1,15 +1,15 @@
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { isStatePostgres } from "../state/max-state-db-engine.js";
 import {
-  executeExistingAurotroneStateRead,
+  executeExistingMaxStateRead,
   withArtifactPreservingStateReads,
-} from "../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import type { AurotroneStateReadCommand } from "../state/aurotrone-state-read.types.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+} from "../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import type { MaxStateReadCommand } from "../state/max-state-read.types.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import { formatErrorMessage } from "./errors.js";
 import { acquireStateDatabaseSchemaLease } from "./gateway-state-owner.js";
 import { createSqliteWorkerWriteAdmission } from "./sqlite-worker-store.js";
@@ -37,7 +37,7 @@ function prepareReconciliation(options: ReconciliationOptions) {
     env: cloneEnvWithPlatformSemantics(options.env ?? process.env),
     ...(options.redactPaths ? { redactPaths: [...options.redactPaths] } : {}),
   };
-  const context = captureAurotroneStateWorkerContext(captured);
+  const context = captureMaxStateWorkerContext(captured);
   captured.path = context.admission.databasePath;
   const assertCurrent = () => {
     context.admission.assertCurrent();
@@ -49,9 +49,9 @@ function prepareReconciliation(options: ReconciliationOptions) {
     options: captured,
     context,
     assertCurrent,
-    async read<Command extends AurotroneStateReadCommand>(command: Command) {
+    async read<Command extends MaxStateReadCommand>(command: Command) {
       const reply = await withArtifactPreservingStateReads(() =>
-        executeExistingAurotroneStateRead(captured, command, {
+        executeExistingMaxStateRead(captured, command, {
           context,
           signal: captured.signal,
           preferIndependentWarmRead: captured.snapshot ? undefined : true,
@@ -81,7 +81,7 @@ async function reconcileCandidates(
   if (options.database || options.readOnly) {
     throw new Error("Existing-state writes require their own tracked writable connection.");
   }
-  const result = await runAurotroneStateWorkerOperation(
+  const result = await runMaxStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({
@@ -120,14 +120,14 @@ export async function reconcileAbandonedUpdateRunsAsync(
     repairOwnership.assertCurrent();
     if (isStatePostgres()) {
       throw new Error(
-        "Local repair ownership cannot prove PostgreSQL update drivers inactive. Check each recorded host or supervisor, wait for its update or stop it through that owner, then retry aurotrone update repair.",
+        "Local repair ownership cannot prove PostgreSQL update drivers inactive. Check each recorded host or supervisor, wait for its update or stop it through that owner, then retry max update repair.",
       );
     }
     const lease = acquireStateDatabaseSchemaLease(
-      options.path ?? resolveAurotroneStateSqlitePath(options.env ?? process.env),
+      options.path ?? resolveMaxStateSqlitePath(options.env ?? process.env),
       { busyTimeoutMs: options.busyTimeoutMs },
     );
-    const scope = createAurotroneDatabaseMaintenanceScope({
+    const scope = createMaxDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent: () => {
         repairOwnership.assertCurrent();

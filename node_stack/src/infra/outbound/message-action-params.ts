@@ -1,20 +1,20 @@
-import { basenameFromMediaSource } from "@aurotrone/fs-safe/advanced";
-import { canonicalizeBase64, estimateBase64DecodedBytes } from "@aurotrone/media-core/base64";
-import { basenameFromAnyPath } from "@aurotrone/media-core/file-name";
-import { extensionForMime } from "@aurotrone/media-core/mime";
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { basenameFromMediaSource } from "@max/fs-safe/advanced";
+import { canonicalizeBase64, estimateBase64DecodedBytes } from "@max/media-core/base64";
+import { basenameFromAnyPath } from "@max/media-core/file-name";
+import { extensionForMime } from "@max/media-core/mime";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { assertMediaNotDataUrl, resolveSandboxedMediaSource } from "../../agents/sandbox-paths.js";
 import { readStringArrayParam, readToolStringParam } from "../../agents/tools/common.js";
 import type { AgentWorkspaceReadiness } from "../../agents/workspace-readiness.js";
 import { extractExecDirective } from "../../auto-reply/reply/exec/directive.js";
 import { resolveChannelMessageToolMediaSourceParamKeysAsync } from "../../channels/plugins/message-action-discovery.js";
 import type { ChannelId, ChannelMessageActionName } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { root } from "../../infra/fs-safe.js";
 import { createBoundedOutboundMediaReadFile } from "../../media/bounded-read-file.js";
 import { resolveChannelAccountMediaMaxMb } from "../../media/configured-max-bytes.js";
@@ -178,7 +178,7 @@ function buildActionMediaSourceParamKeys(extraParamKeys?: readonly string[]): st
 }
 
 type ExtraActionMediaSourceParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   action?: ChannelMessageActionName;
   args: Record<string, unknown>;
   channel?: string;
@@ -248,7 +248,7 @@ export async function waitForLocalMessageMedia(params: {
 }
 
 function resolveAttachmentMaxBytes(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: ChannelId;
   accountId?: string | null;
 }): number | undefined {
@@ -395,7 +395,7 @@ export async function normalizeSandboxMediaSource(params: {
 }
 
 export async function hydrateAttachmentParamsForAction(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: ChannelId;
   accountId?: string | null;
   args: Record<string, unknown>;

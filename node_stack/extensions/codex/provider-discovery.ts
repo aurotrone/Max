@@ -1,5 +1,5 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { ProviderPlugin } from "max/plugin-sdk/provider-model-shared";
 
 const loadNativeAuth = createLazyRuntimeModule(() => import("./src/app-server/native-auth.js"));
 

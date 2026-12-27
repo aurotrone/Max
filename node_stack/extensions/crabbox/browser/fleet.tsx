@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 
-import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
+import type { ControlUiHost } from "max/plugin-sdk/control-ui";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { scalar, type Machine } from "../console-shared.js";
 import type { Inventory, Launch, Params, Target } from "./client.js";
@@ -314,7 +314,7 @@ function Machines(props: FleetProps) {
                   <code class="cb-code">{row.id}</code>
                 </div>
                 <div class="cb-name cb-provider">
-                  <span>{row.environmentId ? "Aurotrone" : row.provider || "CLI"}</span>
+                  <span>{row.environmentId ? "Max" : row.provider || "CLI"}</span>
                   <span class="cb-hint">
                     {[row.target, row.machineClass].filter(Boolean).join(" · ")}
                   </span>

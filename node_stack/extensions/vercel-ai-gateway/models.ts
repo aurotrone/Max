@@ -1,17 +1,17 @@
-import { withTrustedEnvProxyGuardedFetchMode } from "aurotrone/plugin-sdk/fetch-runtime";
-import { parseStrictFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
+import { withTrustedEnvProxyGuardedFetchMode } from "max/plugin-sdk/fetch-runtime";
+import { parseStrictFiniteNumber } from "max/plugin-sdk/number-runtime";
 import {
   buildLiveModelProviderConfig,
   type LiveModelCatalogFetchGuard,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-shared";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import {
   asOptionalObjectRecord,
   asPositiveSafeInteger,
   isRecord,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolveVendorModelRow } from "aurotrone/plugin-sdk/vendor-model-row-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { resolveVendorModelRow } from "max/plugin-sdk/vendor-model-row-runtime";
 
 export const VERCEL_AI_GATEWAY_PROVIDER_ID = "vercel-ai-gateway";
 export const VERCEL_AI_GATEWAY_BASE_URL = "https://ai-gateway.vercel.sh";

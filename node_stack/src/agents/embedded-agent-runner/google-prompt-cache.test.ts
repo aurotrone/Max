@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
+import { expectDefined } from "@max/normalization-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 import { Type } from "typebox";
 import { describe, expect, it, vi } from "vitest";
 import { SessionTranscriptWriterClaimReboundError } from "../../config/sessions/transcript-write-context.js";
@@ -66,14 +66,14 @@ describe("google prompt cache", () => {
       { role: "user", content: "Question", timestamp: 1 },
       {
         role: "user",
-        content: `Aurotrone runtime context:\n${carrier.content}`,
+        content: `Max runtime context:\n${carrier.content}`,
         timestamp: 2,
         runtimeContext: {},
       },
     ];
     const tools = [{ name: "lookup", description: "Lookup", parameters: Type.Object({}) }];
     const systemPrompt =
-      "Stable policy\n\nStatic suffix\n<!-- AUROTRONE-RELOCATABLE-BOUNDARY -->\nRuntime: session=alpha\n<!-- /AUROTRONE-RELOCATABLE-BOUNDARY -->";
+      "Stable policy\n\nStatic suffix\n<!-- MAX-RELOCATABLE-BOUNDARY -->\nRuntime: session=alpha\n<!-- /MAX-RELOCATABLE-BOUNDARY -->";
     for (let turn = 0; turn < 3; turn++) {
       await wrapped(makeGoogleModel(), { systemPrompt, messages, tools }, {});
       expect(getCapturedPayload()?.cachedContent).toBe("cachedContents/stable-1");
@@ -87,7 +87,7 @@ describe("google prompt cache", () => {
     expect(JSON.parse(body).systemInstruction).toEqual({
       parts: [{ text: "Stable policy\n\nStatic suffix\nRuntime: session=alpha" }],
     });
-    expect(messages[1]?.content).toBe(`Aurotrone runtime context:\n${carrier.content}`);
+    expect(messages[1]?.content).toBe(`Max runtime context:\n${carrier.content}`);
     const restarted = expectDefined(await prepare(structuredClone(entries)), "reloaded wrapper");
     const nextContext = {
       systemPrompt,
@@ -258,7 +258,7 @@ describe("google prompt cache", () => {
   });
 
   it("registers parsed OAuth headers when sentinels are disabled", async () => {
-    vi.stubEnv("AUROTRONE_SECRET_SENTINELS", "off");
+    vi.stubEnv("MAX_SECRET_SENTINELS", "off");
     const fetchMock = createCacheFetchMock({
       name: "cachedContents/oauth-cache",
       expireTime: new Date(2_000_000).toISOString(),
@@ -357,7 +357,7 @@ describe("google prompt cache", () => {
     expect(createInit.method).toBe("POST");
     const createHeaders = createInit.headers as Record<string, string>;
     expect(createHeaders["x-goog-api-key"]).toBe("gemini-api-key");
-    expect(createHeaders["x-goog-api-client"]).toMatch(/^aurotrone\//u);
+    expect(createHeaders["x-goog-api-client"]).toMatch(/^max\//u);
     expect(createHeaders["X-Provider"]).toBe("google");
     expect(typeof createInit.body).toBe("string");
     const createBody = JSON.parse(createInit.body as string) as Record<string, unknown>;
@@ -404,7 +404,7 @@ describe("google prompt cache", () => {
         id: "entry-1",
         parentId: null,
         timestamp: new Date(1_000).toISOString(),
-        customType: "aurotrone.google-prompt-cache",
+        customType: "max.google-prompt-cache",
         data: {
           status: "ready",
           timestamp: now,

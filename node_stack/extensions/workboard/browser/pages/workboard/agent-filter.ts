@@ -1,5 +1,5 @@
-import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { ControlUiHost } from "max/plugin-sdk/control-ui";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { AgentsListResult } from "../../api/types.ts";
 import { t } from "../../i18n/index.ts";
 import { listSelectableAgents } from "../../lib/agents/display.ts";

@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import type { ModelsListResult } from "../../../packages/gateway-protocol/src/index.js";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
@@ -13,12 +13,12 @@ import {
   loadTranscriptEvents,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareGatewayRecipientProfile } from "../expected-profile.js";
 import { prepareOperatorModelPresentation } from "../operator-model-presentation.js";
 import { invalidateOperatorRolePolicy } from "../operator-role-policy.js";
@@ -43,7 +43,7 @@ function createFixture(
   catalogDiagnostics?: Parameters<typeof createModelsListTestContext>[0]["catalogDiagnostics"],
 ) {
   const person = ensureProfileForEmail("model-reader@example.test");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       defaults: {
         model: {
@@ -150,7 +150,7 @@ describe("operator model discovery at registered reads", () => {
       acceptsReset: true,
     },
   ])("keeps registered Default resets aligned with $defaultModel", async (expected) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const f = createFixture();
       expectDefined(f.cfg.agents?.defaults, "agent defaults").model = {
         primary: "example/restricted-model",
@@ -192,7 +192,7 @@ describe("operator model discovery at registered reads", () => {
   });
 
   it("filters every catalog view and metadata, while preserving Staff and permitted custom choices", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const diagnostics = {
         pendingProviders: ["example", "hidden-family"],
         providerOutcomes: [
@@ -335,7 +335,7 @@ describe("operator model discovery at registered reads", () => {
   ])(
     "discloses only permitted utility metadata for $utilityModel at the response publisher",
     async ({ utilityModel, routeVisible, visibleModel }) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
         const f = createFixture();
         expectDefined(f.cfg.agents?.defaults, "agent defaults").utilityModel = utilityModel;
         expectDefined(f.cfg.models?.providers?.example, "example provider").apiKey =
@@ -359,9 +359,9 @@ describe("operator model discovery at registered reads", () => {
         const { defaultModels } = result;
         if (routeVisible) {
           expect(defaultModels?.utilityRuntime).toEqual({
-            id: "aurotrone",
+            id: "max",
             kind: "api",
-            label: "Aurotrone Default",
+            label: "Max Default",
           });
         } else {
           expect(defaultModels).toBeDefined();
@@ -372,7 +372,7 @@ describe("operator model discovery at registered reads", () => {
   );
 
   it("filters held utility metadata against committed policy at the models.list publisher", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const f = createFixture();
       expectDefined(f.cfg.agents?.defaults, "agent defaults").utilityModel =
         "example/fallback@work";
@@ -412,7 +412,7 @@ describe("operator model discovery at registered reads", () => {
   });
 
   it("filters held chat metadata against the newly committed model policy", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const f = createFixture();
       await state.writeConfig(f.cfg);
       setRuntimeConfigSnapshot(f.cfg);
@@ -446,7 +446,7 @@ describe("operator model discovery at registered reads", () => {
   });
 
   it("hides forbidden historical models without rewriting stored selections or transcript content", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const f = createFixture();
       expectDefined(f.cfg.agents?.defaults, "agent defaults").model = {
         primary: "example/restricted-model",
@@ -477,7 +477,7 @@ describe("operator model discovery at registered reads", () => {
         modelOverrideSource: "user",
         modelProvider: "example",
         model: "restricted-model",
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         contextTokens: 200_000,
         contextTokensSource: "runtime",
         contextBudgetStatus: budget,

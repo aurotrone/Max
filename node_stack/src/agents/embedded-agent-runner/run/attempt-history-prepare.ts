@@ -15,7 +15,7 @@ import {
   type SessionSourceAssertion,
 } from "../../../config/sessions/session-source-authority.js";
 import { isOwnedTranscriptPayload } from "../../../config/sessions/transcript-json.js";
-import { AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../../context-engine/host-compat.js";
+import { MAX_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../../context-engine/host-compat.js";
 import { resolveMaxActiveTranscriptBytes } from "../../../context-engine/transcript-byte-limit.js";
 import { scheduledNoticePrompt } from "../../../infra/scheduled-notice.js";
 import { isPromptCacheKeepWarmSessionKey } from "../../../sessions/prompt-cache-recovery.js";
@@ -562,7 +562,7 @@ export async function prepareEmbeddedAttemptHistory(
           }),
         }
       : {}),
-    contextEngineHostSupport: AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+    contextEngineHostSupport: MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
     providerId: attempt.provider,
     transcriptReadFence: admission,
     ...(attempt.prompt !== undefined ? { prompt } : {}),

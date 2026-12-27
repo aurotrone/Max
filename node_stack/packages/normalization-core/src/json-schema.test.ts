@@ -1,7 +1,7 @@
 import {
   normalizeJsonSchemaForTypeBox,
   normalizeTypeBoxValidationErrors,
-} from "@aurotrone/normalization-core/json-schema";
+} from "@max/normalization-core/json-schema";
 import { Compile } from "typebox/schema";
 import { expect, it } from "vitest";
 

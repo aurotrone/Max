@@ -10,7 +10,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readImageMetadataFromHeader } from "../media/image-header-metadata.js";
 import * as imageOps from "../media/image-ops.js";
 import { encodePngRgba } from "../media/png-encode.js";
@@ -97,25 +97,25 @@ it("reports pinned-read rejection instead of claiming the avatar is local", asyn
   });
 });
 
-it.each(["/avatar/main", "/aurotrone/avatar/main"])(
+it.each(["/avatar/main", "/max/avatar/main"])(
   "preserves same-origin route %s",
   async (avatar) => {
     const { cfg } = avatarFixture();
-    cfg.gateway = { controlUi: { basePath: "/aurotrone" } };
+    cfg.gateway = { controlUi: { basePath: "/max" } };
 
     expect(await projectSelected(avatar, cfg)).toEqual({
-      avatar: "/aurotrone/avatar/main",
+      avatar: "/max/avatar/main",
       resolution: null,
     });
   },
 );
 
 function avatarFixture(basePath = "", initialIdentity: { avatar?: string; emoji?: string } = {}) {
-  const workspace = tempRoots.make("aurotrone-avatar-");
-  const entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {
+  const workspace = tempRoots.make("max-avatar-");
+  const entries: NonNullable<MaxConfig["agents"]>["entries"] = {
     main: { workspace, identity: initialIdentity },
   };
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     ...(basePath ? { gateway: { controlUi: { basePath } } } : {}),
     agents: { entries },
   };

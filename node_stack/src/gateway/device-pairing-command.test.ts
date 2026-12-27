@@ -23,14 +23,14 @@ import {
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
 import { bindGatewayContextResolver } from "../plugins/runtime/gateway-context-binding.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { loadDeviceIdentity } from "./device-authz.test-helpers.js";
 import { createCommandDevicePairing } from "./device-pairing-command.js";
 import { decideTurnGrant } from "./operator-admission.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 
 it("preserves manual pairing authorization, scope ceiling, and lifecycle for commands", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const callerScopes = ["operator.read", "operator.write", "operator.pairing"];
     const self = loadDeviceIdentity("command-self");
     const node = loadDeviceIdentity("command-node");

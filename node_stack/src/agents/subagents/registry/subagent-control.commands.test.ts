@@ -1,7 +1,7 @@
 // oxfmt-ignore
 import { useSubagentControlFixture } from "./subagent-control.test-support.js";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { captureRuntimeConfigAsyncReader, getRuntimeConfig } from "../../../config/config.js";
@@ -49,7 +49,7 @@ function withCommands<T>(
   body: (start: (background?: boolean, callId?: string) => Promise<ProcessSession>) => Promise<T>,
   abortSignal?: AbortSignal,
 ) {
-  return withEnvAsync({ AUROTRONE_EXEC_SHELL_SNAPSHOT: "0" }, () =>
+  return withEnvAsync({ MAX_EXEC_SHELL_SNAPSHOT: "0" }, () =>
     withExecRequestTurn({ identity, abortSignal }, async () => {
       const exec = createLazyExecTool({
         ...identity,

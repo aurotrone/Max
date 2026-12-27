@@ -17,8 +17,8 @@ import {
 import { prepareUserProfileRoleAuthority } from "../../state/user-channel-identity-operations.js";
 import {
   currentOwnerDevicePrincipal,
-  aurotroneIdSubjectRolePolicy,
-} from "../aurotrone-id/tunnel-principal.js";
+  maxIdSubjectRolePolicy,
+} from "../max-id/tunnel-principal.js";
 import { operatorRoleSubject } from "../operator-role-enforcement.js";
 import { resolveOperatorRolePolicyForAssignment } from "../operator-role-policy.js";
 import { isGatewayClientProfilePending } from "./gateway-client-identity.js";
@@ -62,7 +62,7 @@ export async function prepareUserBackgroundAction(
     ) {
       throw new Error("Background request no longer belongs to a connected profile");
     }
-    const policy = aurotroneIdSubjectRolePolicy(currentOwnerDevicePrincipal(client), () =>
+    const policy = maxIdSubjectRolePolicy(currentOwnerDevicePrincipal(client), () =>
       resolveOperatorRolePolicyForAssignment(
         owner,
         profile.role,

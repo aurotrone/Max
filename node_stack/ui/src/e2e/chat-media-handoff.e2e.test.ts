@@ -19,7 +19,7 @@ const history = [
     role: "user",
     content: prompt,
     timestamp,
-    __aurotrone: { ...identity("request", 1), idempotencyKey: runId + ":user" },
+    __max: { ...identity("request", 1), idempotencyKey: runId + ":user" },
   },
   {
     role: "assistant",
@@ -37,7 +37,7 @@ const history = [
         },
       },
     ],
-    __aurotrone: identity("call", 2),
+    __max: identity("call", 2),
   },
   {
     ...createNestedToolActivity({
@@ -63,7 +63,7 @@ const history = [
       startedAt: timestamp + 1_100,
       timestamp: timestamp + 1_200,
     }),
-    __aurotrone: identity("nested", 3),
+    __max: identity("nested", 3),
   },
   {
     role: "toolResult",
@@ -71,7 +71,7 @@ const history = [
     toolCallId: "exec",
     content: [{ type: "text", text: "Image generation accepted." }],
     timestamp: timestamp + 1_300,
-    __aurotrone: identity("result", 4),
+    __max: identity("result", 4),
   },
 ];
 
@@ -89,7 +89,7 @@ suite.define(() => {
       const reply = thread.getByText(acknowledgment, { exact: true });
       await request.waitFor();
       await reply.waitFor();
-      const parent = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR;
+      const parent = process.env.MAX_UI_E2E_ARTIFACT_DIR;
       if (parent) {
         const frame = await takeControlUiScreenshotFrame(page, thread, [request, reply], {
           animations: "disabled",

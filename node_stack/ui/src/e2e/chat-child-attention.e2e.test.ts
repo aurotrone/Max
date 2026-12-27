@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import type { GatewaySessionRow } from "../api/types.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -68,7 +68,7 @@ suite.define(() => {
           ],
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, parent.key));
-        const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
+        const pane = page.locator("max-chat-pane.chat-pane-cache__pane--active");
         const message = pane.getByText(
           "The delegated reviews need attention. You can continue here.",
           { exact: true },
@@ -76,10 +76,10 @@ suite.define(() => {
         await message.waitFor();
         await gateway.waitForRequest("sessions.list", { match: { spawnedBy: parent.key } });
         await openChatSidePanelType(pane, "Subagents");
-        const panel = pane.locator("aurotrone-chat-subagents-panel");
+        const panel = pane.locator("max-chat-subagents-panel");
         await panel.getByText(children[0]!.label!, { exact: true }).waitFor();
         const composer = pane.locator(".agent-chat__input");
-        if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+        if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
           const frame = await takeControlUiScreenshotFrame(page, pane, [message, composer], {
             animations: "disabled",
           });

@@ -1,4 +1,4 @@
-import type { AcpRuntimeEvent } from "@aurotrone/acp-core/runtime/types";
+import type { AcpRuntimeEvent } from "@max/acp-core/runtime/types";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { listSessionStateEventsSince } from "../../sessions/session-state-events.js";
 import {
@@ -8,7 +8,7 @@ import {
   mockMutableSession,
   mockParentedAcpSessionEntries,
   readySessionMeta,
-  type AurotroneConfig,
+  type MaxConfig,
   type SessionAcpMeta,
 } from "./manager.test-helpers.js";
 
@@ -40,7 +40,7 @@ export function createAcceptedFixture({
   sessionKey?: string;
   parented?: boolean;
   meta?: Partial<SessionAcpMeta>;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
 } = {}) {
   const metadata = { currentMeta: readySessionMeta(meta) };
   const { runtimeState, ...fixture } = managerFixture(sessionKey, metadata.currentMeta, cfg);

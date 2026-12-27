@@ -6,7 +6,7 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { registerPreparedModelRuntimeClose } from "../agents/prepared-model-runtime.lifecycle.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   getLegacyPluginSdkResourceHost,
@@ -59,8 +59,8 @@ const startupOptions = () => gatewayStartupOptions(token);
 async function configureStartup(
   state: Awaited<ReturnType<typeof createStartupTestState>>,
   port: number,
-  gateway: NonNullable<AurotroneConfig["gateway"]> = {},
-  config: AurotroneConfig = {},
+  gateway: NonNullable<MaxConfig["gateway"]> = {},
+  config: MaxConfig = {},
 ) {
   await state.writeConfig({
     ...config,
@@ -84,7 +84,7 @@ describe("Gateway startup lifetime", () => {
     async (entry) => {
       await using state = await createStartupTestState(`gateway-idle-donor-${entry}`);
       startupTraceEventLoopDelay.instances.length = 0;
-      state.envVars.AUROTRONE_GATEWAY_STARTUP_TRACE = "1";
+      state.envVars.MAX_GATEWAY_STARTUP_TRACE = "1";
       const port = await getDeterministicFreePortBlock({ offsets: [0] });
       await configureStartup(state, port);
       const previous = captureActivePluginRegistrySnapshot();
@@ -188,7 +188,7 @@ describe("Gateway startup lifetime", () => {
     async (disposalFails) => {
       startupTraceEventLoopDelay.instances.length = 0;
       await using state = await createStartupTestState("gateway-invalid-config-startup-trace");
-      state.envVars.AUROTRONE_GATEWAY_STARTUP_TRACE = "1";
+      state.envVars.MAX_GATEWAY_STARTUP_TRACE = "1";
       await state.writeConfig({ gateway: { mode: 42 } });
       state.applyEnv();
       const bootstrapModule = await import("./server-startup-bootstrap.js");

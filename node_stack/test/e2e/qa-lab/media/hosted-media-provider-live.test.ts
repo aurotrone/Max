@@ -35,21 +35,21 @@ afterEach(() => vi.unstubAllEnvs());
 describe("hosted media provider live QA producer", () => {
   it("builds the image live media command with provider filters from env", () => {
     const command = buildHostedMediaCommand({
-      env: { AUROTRONE_QA_HOSTED_MEDIA_PROVIDERS: "openai,google" },
-      options: hostedOptions("image", "--providers-env", "AUROTRONE_QA_HOSTED_MEDIA_PROVIDERS"),
+      env: { MAX_QA_HOSTED_MEDIA_PROVIDERS: "openai,google" },
+      options: hostedOptions("image", "--providers-env", "MAX_QA_HOSTED_MEDIA_PROVIDERS"),
     });
 
     expect(command.args).toEqual(
       expect.arrayContaining([SOURCE_PATH, "image", "--image-providers", "openai,google"]),
     );
-    expect(command.env.AUROTRONE_LIVE_VIDEO_GENERATION_FULL_MODES).toBeUndefined();
+    expect(command.env.MAX_LIVE_VIDEO_GENERATION_FULL_MODES).toBeUndefined();
   });
 
   it("forces full video modes so reference image and video inputs are covered", () => {
     const command = buildHostedMediaCommand({ env: {}, options: hostedOptions("video") });
 
     expect(command.args).toContain("video");
-    expect(command.env.AUROTRONE_LIVE_VIDEO_GENERATION_FULL_MODES).toBe("1");
+    expect(command.env.MAX_LIVE_VIDEO_GENERATION_FULL_MODES).toBe("1");
   });
 
   it("classifies missing live media auth as blocked evidence", () => {

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import type { GatewaySessionRow, SessionsListResult } from "../../api/types.ts";

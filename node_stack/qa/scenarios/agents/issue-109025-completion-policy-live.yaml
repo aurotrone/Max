@@ -207,7 +207,7 @@ flow:
                   const result = call.result?.details?.persistedDetailsTruncated
                     ? extractQaToolPayload({ content: call.result.content }) : extractQaToolPayload(call.result);
                   const tool = call.toolName === 'dispatch_action' ? result?.tool : result;
-                  if (!['sessions_spawn', 'sessions_yield', 'exec'].includes(tool?.name) || tool.id !== `aurotrone:core:${tool.name}`) return false;
+                  if (!['sessions_spawn', 'sessions_yield', 'exec'].includes(tool?.name) || tool.id !== `max:core:${tool.name}`) return false;
                   return call.toolName === 'tool_describe' ||
                     activity.some((nested) => nested.successful && nested.parentToolCallId === call.toolCallId && nested.toolName === tool.name);
                 });
@@ -280,7 +280,7 @@ flow:
                     const messages = projectQaToolMessages(history.messages ?? []);
                     const execIndex = messages.findLastIndex((message) => message?.role === 'assistant' && Array.isArray(message.content) && message.content.some((item) => (item?.type === 'toolCall' || item?.type === 'toolUse') && (item?.name ?? item?.toolName) === 'exec'));
                     if (execIndex < 0) return undefined;
-                    const finalReply = messages.slice(execIndex + 1).findLast((message) => message?.role === 'assistant' && message.phase !== 'commentary' && !message.aurotroneMessageToolMirror && !message.aurotroneDeliveryMirror && !(message.provider === 'aurotrone' && ['delivery-mirror', 'gateway-injected'].includes(message.model)) && (!Array.isArray(message.content) || !message.content.some((item) => ['toolCall', 'toolUse', 'tool_use', 'toolResult', 'tool_result'].includes(item?.type))));
+                    const finalReply = messages.slice(execIndex + 1).findLast((message) => message?.role === 'assistant' && message.phase !== 'commentary' && !message.maxMessageToolMirror && !message.maxDeliveryMirror && !(message.provider === 'max' && ['delivery-mirror', 'gateway-injected'].includes(message.model)) && (!Array.isArray(message.content) || !message.content.some((item) => ['toolCall', 'toolUse', 'tool_use', 'toolResult', 'tool_result'].includes(item?.type))));
                     if (!finalReply) return undefined;
                     const replyText = typeof finalReply.content === 'string' ? finalReply.content : Array.isArray(finalReply.content) ? finalReply.content.filter((item) => ['text', 'input_text', 'output_text'].includes(item?.type)).map((item) => item.text ?? '').join('\n') : finalReply.text ?? '';
                     return replyText.trim() === expectedFinalMarker ? history : undefined;

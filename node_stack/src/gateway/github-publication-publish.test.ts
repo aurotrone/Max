@@ -2,10 +2,10 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolveGitHubPublicationFailure } from "./github-publication-failure.js";
 import { captureGitHubPublicationWorkspaceSnapshot } from "./github-publication-git-transport.js";
 
@@ -42,7 +42,7 @@ vi.mock("../process/exec.js", async (original) => {
         return await actual.runCommandBuffered(argv, options);
       }
       const endpoint = argv.find((arg) => arg.startsWith("repos/")) ?? "";
-      if (endpoint === "repos/aurotrone/aurotrone/git/ref/heads/main") {
+      if (endpoint === "repos/max/Max/git/ref/heads/main") {
         const sha = (
           await actual.runCommandBuffered(["git", "rev-parse", "refs/heads/main"], {
             cwd: github.bare,
@@ -53,9 +53,9 @@ vi.mock("../process/exec.js", async (original) => {
           .trim();
         return reply({ ref: "refs/heads/main", sha });
       }
-      if (endpoint.startsWith("repos/aurotrone/aurotrone/pulls?head=")) {
+      if (endpoint.startsWith("repos/max/Max/pulls?head=")) {
         const head = decodeURIComponent(/head=([^&]+)/u.exec(endpoint)![1]!);
-        const repo = { full_name: "Aurotrone/Aurotrone" };
+        const repo = { full_name: "Max/Max" };
         const ref = head.split(":")[1]!;
         return reply(
           github.pulls
@@ -67,7 +67,7 @@ vi.mock("../process/exec.js", async (original) => {
             })),
         );
       }
-      if (endpoint === "repos/aurotrone/aurotrone/pulls" && argv.includes("POST")) {
+      if (endpoint === "repos/max/Max/pulls" && argv.includes("POST")) {
         github.posts += 1;
         if (github.crashBeforeCreate) {
           github.crashBeforeCreate = false;
@@ -75,7 +75,7 @@ vi.mock("../process/exec.js", async (original) => {
         }
         const input = JSON.parse(String(options?.input)) as { head: string; base: string };
         const pull = {
-          html_url: `https://github.com/aurotrone/aurotrone/pull/${github.pulls.length + 1}`,
+          html_url: `https://github.com/max/Max/pull/${github.pulls.length + 1}`,
           head: input.head,
           base: input.base,
         };
@@ -93,7 +93,7 @@ vi.mock("../process/exec.js", async (original) => {
 
 const { publishGitHubWorktree } = await import("./github-publication-publish.js");
 
-const BRANCH = "aurotrone/linear-publication";
+const BRANCH = "max/linear-publication";
 const env = {
   ...process.env,
   GIT_CONFIG_GLOBAL: os.devNull,
@@ -117,7 +117,7 @@ async function withPublication(
     remoteHead: () => string;
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState({ label: "linear-publication" }, async (state) => {
+  await withMaxTestState({ label: "linear-publication" }, async (state) => {
     github.pulls = [];
     github.posts = 0;
     github.loseCreateResponse = false;
@@ -161,11 +161,11 @@ async function withPublication(
           env: { GH_TOKEN: "synthetic-publication-token" },
         },
         target: {
-          pushRepository: "aurotrone/aurotrone",
-          repository: "aurotrone/aurotrone",
+          pushRepository: "max/Max",
+          repository: "max/Max",
           branch: BRANCH,
           baseBranch: "main",
-          pushOwner: "aurotrone",
+          pushOwner: "max",
           githubHost: "github.com",
         },
         lastPublishedHead,
@@ -182,12 +182,12 @@ it("commits the remaining change, pushes HEAD to the session branch and opens on
   await withPublication(async ({ cwd, publish, remoteHead }) => {
     const published = await publish();
 
-    expect(published.url).toBe("https://github.com/aurotrone/aurotrone/pull/1");
+    expect(published.url).toBe("https://github.com/max/Max/pull/1");
     expect(published.headCommit).toBe(git(cwd, "rev-parse", "HEAD"));
     expect(remoteHead()).toBe(published.headCommit);
     expect(git(cwd, "status", "--porcelain")).toBe("");
     expect(github.pulls).toEqual([
-      { html_url: published.url, head: `aurotrone:${BRANCH}`, base: "main" },
+      { html_url: published.url, head: `max:${BRANCH}`, base: "main" },
     ]);
     expect(await publish(published.headCommit)).toEqual(published);
     expect(github.posts).toBe(1);
@@ -220,7 +220,7 @@ it("retries after a crash between push and PR creation without a duplicate PR", 
     const retried = await publish(pushed, approved);
 
     expect(retried).toEqual({
-      url: "https://github.com/aurotrone/aurotrone/pull/1",
+      url: "https://github.com/max/Max/pull/1",
       headCommit: pushed,
     });
     expect(github.pulls).toHaveLength(1);
@@ -234,7 +234,7 @@ it("finds the PR after a lost response even when GitHub canonicalizes repository
     const published = await publish();
 
     expect(published).toEqual({
-      url: "https://github.com/aurotrone/aurotrone/pull/1",
+      url: "https://github.com/max/Max/pull/1",
       headCommit: remoteHead(),
     });
     expect(github.posts).toBe(1);

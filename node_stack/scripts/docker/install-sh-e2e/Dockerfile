@@ -2,8 +2,8 @@
 
 FROM node:24.24.0-trixie-slim@sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b80577e25f9cbf303aa6f7
 
-RUN --mount=type=cache,id=aurotrone-install-sh-e2e-apt-cache,target=/var/cache/apt,sharing=locked \
-  --mount=type=cache,id=aurotrone-install-sh-e2e-apt-lists,target=/var/lib/apt,sharing=locked \
+RUN --mount=type=cache,id=max-install-sh-e2e-apt-cache,target=/var/cache/apt,sharing=locked \
+  --mount=type=cache,id=max-install-sh-e2e-apt-lists,target=/var/lib/apt,sharing=locked \
   apt-get update \
   && apt-get install -y --no-install-recommends \
     bash \
@@ -12,9 +12,9 @@ RUN --mount=type=cache,id=aurotrone-install-sh-e2e-apt-cache,target=/var/cache/a
     git
 
 COPY install-sh-common/version-parse.sh /usr/local/install-sh-common/version-parse.sh
-COPY --chmod=755 install-sh-e2e/run.sh /usr/local/bin/aurotrone-install-e2e
+COPY --chmod=755 install-sh-e2e/run.sh /usr/local/bin/max-install-e2e
 
 RUN useradd --create-home --shell /bin/bash appuser
 USER appuser
 
-ENTRYPOINT ["/usr/local/bin/aurotrone-install-e2e"]
+ENTRYPOINT ["/usr/local/bin/max-install-e2e"]

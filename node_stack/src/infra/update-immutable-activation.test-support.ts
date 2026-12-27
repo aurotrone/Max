@@ -68,8 +68,8 @@ export function syntheticImmutableServiceObservation(
       running: serving !== null,
       command: null,
       env: {
-        AUROTRONE_STATE_DIR: descriptor.service.stateDir,
-        AUROTRONE_CONFIG_PATH: descriptor.service.configPath,
+        MAX_STATE_DIR: descriptor.service.stateDir,
+        MAX_CONFIG_PATH: descriptor.service.configPath,
       },
       runtime: serving ? { status: "running", pid: serving.pid } : { status: "stopped" },
     },
@@ -125,9 +125,9 @@ export function createImmutableActivationLayout(parent: string) {
   const schemaVersions = { state: 1, agent: 1 };
   fs.mkdirSync(candidatePath, { mode: 0o755 });
   const manifest = JSON.stringify({
-    name: "aurotrone",
+    name: "max",
     version: "2026.10.3",
-    aurotrone: { schemaVersions },
+    max: { schemaVersions },
   });
   for (const generation of [descriptor.current.path, candidatePath]) {
     fs.writeFileSync(path.join(generation, "package.json"), manifest);
@@ -153,7 +153,7 @@ export function syntheticImmutableProtection(
   options = { key: "synthetic-state", hash: "3".repeat(64), policyFingerprint: "4".repeat(64) },
 ): ImmutableProtectionSnapshot {
   const protectedFile = { dev: "1", ino: "2", mode: 0o600, nlink: 1 as const, uid: 0, gid: 0 };
-  const statePath = path.join(descriptor.service.stateDir, "aurotrone.db");
+  const statePath = path.join(descriptor.service.stateDir, "max.db");
   return {
     capturedAtMs: 1,
     auditBoundary: null,

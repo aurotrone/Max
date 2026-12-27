@@ -5,11 +5,11 @@ import { invokeRemoteNativeHookRelay } from "./native-hook-relay-remote-client.j
 
 const boundary = vi.hoisted(() => ({ request: vi.fn() }));
 // mock-isolation: Supply credential bytes without reading operator files.
-vi.mock("@aurotrone/fs-safe/advanced", () => ({
+vi.mock("@max/fs-safe/advanced", () => ({
   readRegularFile: async () => ({
     buffer: Buffer.from(
       JSON.stringify({
-        url: "https://relay.example/__aurotrone__/native-hook/relay",
+        url: "https://relay.example/__max__/native-hook/relay",
         token: "synthetic-relay-capability",
       }),
     ),

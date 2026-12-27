@@ -9,8 +9,8 @@ import {
   truncateToWidth,
   visibleWidth,
 } from "@earendil-works/pi-tui";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { iterateAnsiSegments } from "../../../packages/terminal-core/src/ansi-sequences.js";
 import { stripAnsi } from "../../../packages/terminal-core/src/ansi.js";
 import { escapeRegExp } from "../../shared/regexp.js";

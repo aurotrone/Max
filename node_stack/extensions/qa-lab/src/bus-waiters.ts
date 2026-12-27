@@ -1,11 +1,11 @@
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
 import type {
   QaBusEvent,
   QaBusMessage,
   QaBusStateSnapshot,
   QaBusThread,
   QaBusWaitForInput,
-} from "aurotrone/plugin-sdk/qa-channel-protocol";
+} from "max/plugin-sdk/qa-channel-protocol";
 
 const DEFAULT_WAIT_TIMEOUT_MS = 5_000;
 

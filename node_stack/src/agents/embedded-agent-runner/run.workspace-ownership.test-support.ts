@@ -1,6 +1,6 @@
 import { expect, vi } from "vitest";
 import { isPathInside } from "../../infra/path-guards.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 
 export async function createRunWorkspaceMock() {
   const workspace =
@@ -19,7 +19,7 @@ export async function createRunWorkspaceMock() {
 }
 
 export async function guardRunWorkspaceOwnership(
-  state: Pick<AurotroneTestState, "root" | "home" | "stateDir">,
+  state: Pick<MaxTestState, "root" | "home" | "stateDir">,
 ) {
   const metadata = await import("../../plugins/plugin-metadata-snapshot.js");
   const repository = await import("../system-prompt-params.js");
@@ -31,7 +31,7 @@ export async function guardRunWorkspaceOwnership(
     }
     requests.push(workspaceDir);
     expect(process.env.HOME, "fixture home survives runner reset/warmup").toBe(state.home);
-    expect(process.env.AUROTRONE_STATE_DIR, "fixture state survives runner reset/warmup").toBe(
+    expect(process.env.MAX_STATE_DIR, "fixture state survives runner reset/warmup").toBe(
       state.stateDir,
     );
     if (!isPathInside(state.root, workspaceDir)) {

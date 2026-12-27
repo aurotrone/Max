@@ -32,9 +32,9 @@ describe("initializeMemoryWikiVault", () => {
     await expect(read("AGENTS.md")).resolves.toContain("Memory Wiki Agent Guide");
     const wiki = await read("WIKI.md");
     expect(wiki).toContain("Render mode: `obsidian`");
-    expect(wiki).toContain("snapshots live in Aurotrone plugin state");
+    expect(wiki).toContain("snapshots live in Max plugin state");
     for (const name of ["cache", "state.json", "locks"]) {
-      await expect(fs.access(path.join(rootDir, ".aurotrone-wiki", name))).rejects.toThrow(/ENOENT/);
+      await expect(fs.access(path.join(rootDir, ".max-wiki", name))).rejects.toThrow(/ENOENT/);
     }
   });
 

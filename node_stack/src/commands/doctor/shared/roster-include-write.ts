@@ -3,18 +3,18 @@ import type { ConfigWriteOptions } from "../../../config/io.js";
 import { projectWebhookMigrationIncludeWrite } from "../../../config/io.meta.js";
 import { resolveConfigIncludeWriteBoundary } from "../../../config/mutate.js";
 import { cloneConfigWithResolutionFacts } from "../../../config/resolution-facts.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../../config/types.max.js";
 import type { InstalledPluginIdRecovery } from "./installed-plugin-id-recovery.js";
 
 export function prepareDoctorConfigWriteStage(params: {
   snapshot: ConfigFileSnapshot;
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   persistCanonicalAgentRoster?: boolean;
   installedPluginIdRecovery?: InstalledPluginIdRecovery;
   explicitSetPaths?: ConfigWriteOptions["explicitSetPaths"];
 }):
   | {
-      config: AurotroneConfig;
+      config: MaxConfig;
       remainingPaths: readonly (readonly string[])[];
       persistCanonicalAgentRoster: boolean;
     }
@@ -61,7 +61,7 @@ export function prepareDoctorConfigWriteStage(params: {
 
 export function canWriteDoctorInclude(
   snapshot: ConfigFileSnapshot,
-  nextConfig: AurotroneConfig,
+  nextConfig: MaxConfig,
   options: Pick<ConfigWriteOptions, "persistCanonicalAgentRoster" | "explicitSetPaths">,
   installedPluginIdRecovery: InstalledPluginIdRecovery | undefined,
 ): boolean {

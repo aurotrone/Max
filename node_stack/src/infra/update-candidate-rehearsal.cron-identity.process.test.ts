@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import { expectBytesEqual } from "../../test/helpers/file-snapshots.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { runCommandBuffered } from "../process/exec.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { resolveRuntimeWorkerArgv } from "./runtime-worker-url.js";
 import { prepareUpdateCandidateRehearsal } from "./update-candidate-rehearsal.js";
 import {
@@ -14,7 +14,7 @@ import {
 import { buildUpdateRehearsalPathEnv } from "./update-rehearsal-paths.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 async function runCronIdentitySupport(args: string[] = [], baseEnv?: NodeJS.ProcessEnv) {
   const worker = new URL(
@@ -47,7 +47,7 @@ async function prepareSource(root: string, storeKeys: readonly string[]) {
 async function runFirstPrivateAdmission(env: NodeJS.ProcessEnv) {
   const result = await runCronIdentitySupport([], {
     ...env,
-    AUROTRONE_UPDATE_IN_PROGRESS: "0",
+    MAX_UPDATE_IN_PROGRESS: "0",
   });
   expect(result.code, result.stderr.toString("utf8")).toBe(0);
   const line = result.stdout
@@ -70,7 +70,7 @@ async function prepareFixture(
   await fs.mkdir(candidateRoot);
   await materializeUpdateCandidateStateWorker(candidateRoot);
   const stateDir = path.join(root, "source-state");
-  const customConfigPath = path.join(root, "custom", "aurotrone.json");
+  const customConfigPath = path.join(root, "custom", "max.json");
   const expected =
     kind === "default-state" || kind === "explicit-state"
       ? path.join(stateDir, "cron", "jobs.json")
@@ -85,8 +85,8 @@ async function prepareFixture(
     kind === "default-state"
       ? {}
       : kind === "explicit-state"
-        ? { AUROTRONE_STATE_DIR: source.stateDir, AUROTRONE_CONFIG_PATH: "/ignored/aurotrone.json" }
-        : { AUROTRONE_CONFIG_PATH: customConfigPath };
+        ? { MAX_STATE_DIR: source.stateDir, MAX_CONFIG_PATH: "/ignored/max.json" }
+        : { MAX_CONFIG_PATH: customConfigPath };
   const rehearsal = await prepareUpdateCandidateRehearsal({
     config: {},
     candidateRoot,

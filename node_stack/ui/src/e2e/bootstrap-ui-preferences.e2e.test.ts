@@ -53,7 +53,7 @@ suite.define(() => {
           await page.addInitScript(() => {
             const gatewayUrl = `ws://${location.host}`;
             localStorage.setItem(
-              `aurotrone.control.settings.v1:${gatewayUrl}`,
+              `max.control.settings.v1:${gatewayUrl}`,
               JSON.stringify({ gatewayUrl, theme: "phosphor", themeMode: "dark" }),
             );
             const frames: string[] = [];

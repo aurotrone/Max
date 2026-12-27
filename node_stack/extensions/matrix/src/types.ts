@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type { z } from "zod";
 import type {
   matrixRoomSchema,
@@ -29,14 +29,14 @@ export type MatrixConfig = MatrixAccountConfig & {
   accounts?: Record<string, MatrixAccountConfig>;
 };
 
-export type CoreConfig = Pick<AurotroneConfig, "commands" | "messages" | "tools" | "secrets"> & {
+export type CoreConfig = Pick<MaxConfig, "commands" | "messages" | "tools" | "secrets"> & {
   channels?: {
     matrix?: MatrixConfig;
     defaults?: Pick<
-      NonNullable<NonNullable<AurotroneConfig["channels"]>["defaults"]>,
+      NonNullable<NonNullable<MaxConfig["channels"]>["defaults"]>,
       "groupPolicy" | "contextVisibility" | "botLoopProtection"
     >;
   };
-  session?: Pick<NonNullable<AurotroneConfig["session"]>, "store" | "dmScope">;
+  session?: Pick<NonNullable<MaxConfig["session"]>, "store" | "dmScope">;
   [key: string]: unknown;
 };

@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { expectDefined } from "@max/normalization-core";
+import type { ChannelAccountSnapshot } from "max/plugin-sdk/channel-contract";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { expect, it, vi, type Mock } from "vitest";
 import type { TelegramPollingSession } from "./polling-session.js";
 

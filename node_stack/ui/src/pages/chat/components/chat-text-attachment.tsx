@@ -1,4 +1,4 @@
-import { isHeaderlessCsvMime } from "@aurotrone/media-core/mime";
+import { isHeaderlessCsvMime } from "@max/media-core/mime";
 import type { JSX as SolidJSX } from "@solidjs/web";
 import {
   createMemo,
@@ -491,7 +491,7 @@ function TextAttachment(props: TextAttachmentProps, host: SolidBridgeElement<Tex
 }
 
 export const ChatTextAttachment = defineSolidBridge<TextAttachmentProps>(
-  "aurotrone-chat-text-attachment",
+  "max-chat-text-attachment",
   TextAttachment,
   {
     properties: {
@@ -510,6 +510,6 @@ export const ChatTextAttachment = defineSolidBridge<TextAttachmentProps>(
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-chat-text-attachment": SolidBridgeElement<TextAttachmentProps>;
+    "max-chat-text-attachment": SolidBridgeElement<TextAttachmentProps>;
   }
 }

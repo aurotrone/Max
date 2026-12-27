@@ -1,7 +1,7 @@
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import { buildProviderReplayFamilyHooks } from "max/plugin-sdk/provider-model-shared";
 import { applyParticleConfig } from "./onboard.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 export default defineSingleProviderPluginEntry({
   id: "particle",

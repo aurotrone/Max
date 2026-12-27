@@ -1,10 +1,10 @@
 import { isUtf8 } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { createAsyncLock, readFileWindowFully } from "@aurotrone/fs-safe/advanced";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
+import { createAsyncLock, readFileWindowFully } from "@max/fs-safe/advanced";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
 import type {
   SessionFileBrowserEntry,
   SessionFileRelevance,
@@ -335,7 +335,7 @@ export async function createWorkspaceUploadBatch(params: {
   if (!root || "access" in root) {
     throw new Error("This workspace does not provide local upload publication authority");
   }
-  const directory = ".aurotrone/uploads/mcp-form-" + randomUUID();
+  const directory = ".max/uploads/mcp-form-" + randomUUID();
   const paths: string[] = [];
   for (const file of params.files) {
     const relativePath = directory + "/" + file.relativePath;

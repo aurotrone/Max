@@ -7,7 +7,7 @@ import { PerformanceObserver } from "node:perf_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { PluginRegistry } from "../../src/plugins/registry-types.js";
 import { startCollectedHeapSampling, sumHeapSamples } from "../lib/heap-sampling.ts";
 
@@ -24,23 +24,23 @@ const parent = path.resolve(".local/startup-plugin-borrow");
 await fs.mkdir(parent, { recursive: true });
 const fixture = await fs.mkdtemp(path.join(parent, "run-"));
 const workspaceDir = path.join(fixture, "workspace");
-const configPath = path.join(fixture, "aurotrone.json");
+const configPath = path.join(fixture, "max.json");
 for (const dir of ["workspace", "state", "home", "tmp"]) {
   await fs.mkdir(path.join(fixture, dir));
 }
 Object.assign(process.env, {
   HOME: path.join(fixture, "home"),
-  AUROTRONE_HOME: path.join(fixture, "home"),
-  AUROTRONE_STATE_DIR: path.join(fixture, "state"),
-  AUROTRONE_CONFIG_PATH: configPath,
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_HOME: path.join(fixture, "home"),
+  MAX_STATE_DIR: path.join(fixture, "state"),
+  MAX_CONFIG_PATH: configPath,
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
   TMPDIR: path.join(fixture, "tmp"),
 });
-delete process.env.AUROTRONE_AGENT_DIR;
-delete process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
+delete process.env.MAX_AGENT_DIR;
+delete process.env.MAX_BUNDLED_PLUGINS_DIR;
 const ids = Array.from({ length: 40 }, (_, index) => `startup-borrow-${index}`);
 const paths: string[] = [];
-const event = "aurotrone:perf:startup-plugin-borrow";
+const event = "max:perf:startup-plugin-borrow";
 let registrations = 0;
 const onRegistration = () => registrations++;
 process.on(event, onRegistration);
@@ -48,7 +48,7 @@ for (const id of ids) {
   const directory = path.join(fixture, id);
   await fs.mkdir(directory);
   await fs.writeFile(
-    path.join(directory, "aurotrone.plugin.json"),
+    path.join(directory, "max.plugin.json"),
     JSON.stringify({
       id,
       activation: { onStartup: true },
@@ -62,7 +62,7 @@ for (const id of ids) {
   );
   paths.push(entry);
 }
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   plugins: {
     allow: ids,
     load: { paths },

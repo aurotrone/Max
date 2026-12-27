@@ -1,9 +1,9 @@
 import { afterAll, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { resolveSqliteScope } from "./session-accessor.sqlite-scope.js";
@@ -12,7 +12,7 @@ import { readSessionWorktreeOwnerFactsInDatabase } from "./session-accessor.sqli
 import { markCanonicalSessionValidationPending } from "./session-canonical-key.js";
 import { readExactSessionEntriesWithLifecycle } from "./session-entry-read.worker.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-worktree-owner-facts-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-worktree-owner-facts-");
 
 function ownerFixture(
   sessionId = "owner",
@@ -20,11 +20,11 @@ function ownerFixture(
 ) {
   const scope = {
     agentId: "main",
-    env: { AUROTRONE_STATE_DIR: sessionDirs.make() },
+    env: { MAX_STATE_DIR: sessionDirs.make() },
     sessionKey: `agent:main:${sessionId}`,
   };
   replaceSessionEntrySync(scope, { sessionId, updatedAt: 100, ...overrides });
-  const database = openAurotroneAgentDatabase(scope);
+  const database = openMaxAgentDatabase(scope);
   const update = (column: string, value: string | number) =>
     database.db
       .prepare(`UPDATE session_nodes SET ${column} = ? WHERE session_key = ?`)
@@ -34,12 +34,12 @@ function ownerFixture(
     database,
     update,
     read: () => readSessionWorktreeOwnerFactsInDatabase(database, [scope.sessionKey]),
-    write: (run: () => void) => runAurotroneAgentWriteTransaction(run, scope),
+    write: (run: () => void) => runMaxAgentWriteTransaction(run, scope),
   };
 }
 
 it("reads GC owner facts without parsing unrelated session payloads", () => {
-  const scope = { agentId: "main", env: { AUROTRONE_STATE_DIR: sessionDirs.make() } };
+  const scope = { agentId: "main", env: { MAX_STATE_DIR: sessionDirs.make() } };
   const payloadMarker = "unrelated-worktree-owner-context";
   const worktree = {
     id: "worktree-active",
@@ -65,14 +65,14 @@ it("reads GC owner facts without parsing unrelated session payloads", () => {
     );
   }
   const retainedKey = "agent:main:retained";
-  runAurotroneAgentWriteTransaction((database) => {
+  runMaxAgentWriteTransaction((database) => {
     ensureTranscriptSessionRoot(
       database,
       { ...resolveSqliteScope({ ...scope, sessionKey: retainedKey }), sessionId: "retained" },
       1,
     );
   }, scope);
-  const database = openAurotroneAgentDatabase(scope);
+  const database = openMaxAgentDatabase(scope);
   const parseJson = JSON.parse;
   using parse = vi.spyOn(JSON, "parse");
   parse.mockImplementation((text, reviver) => {

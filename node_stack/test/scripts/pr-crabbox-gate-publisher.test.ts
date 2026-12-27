@@ -20,7 +20,7 @@ import {
 } from "../../scripts/pr-lib/crabbox-gate-contract.mjs";
 import { buildCrabboxGateTransport } from "../../scripts/pr-lib/crabbox-gate-transport.mts";
 
-const repository = "aurotrone/aurotrone";
+const repository = "max/Max";
 const workflowSha = "a".repeat(40);
 const baseSha = "c".repeat(40);
 const headSha = "b".repeat(40);
@@ -73,7 +73,7 @@ function env(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
     GITHUB_SHA: workflowSha,
     GITHUB_TRIGGERING_ACTOR: "maintainer",
     GITHUB_WORKFLOW_REF:
-      "aurotrone/aurotrone/.github/workflows/pr-crabbox-gate-publisher.yml@refs/heads/main",
+      "max/Max/.github/workflows/pr-crabbox-gate-publisher.yml@refs/heads/main",
     GITHUB_WORKFLOW_SHA: workflowSha,
     PATH: "/usr/bin:/bin",
     ...overrides,
@@ -124,17 +124,17 @@ function command() {
 
 function retainedLog() {
   return [
-    "AUROTRONE_CRABBOX_GATE_VERSION=1",
-    "AUROTRONE_CRABBOX_GATE_MODE=remote_crabbox_aws",
-    `AUROTRONE_CRABBOX_GATE_BASE=${baseSha}`,
-    `AUROTRONE_CRABBOX_GATE_HEAD=${headSha}`,
-    `AUROTRONE_CRABBOX_GATE_PLAN_SHA256=${crabboxGatePlanDigest(gatePlan())}`,
-    "AUROTRONE_CRABBOX_GATE_TARGET_COUNT=1",
-    `AUROTRONE_CRABBOX_BOOTSTRAP_SHA256=${bootstrapSha256}`,
-    "AUROTRONE_CRABBOX_GATE_STAGE=build:ok",
-    "AUROTRONE_CRABBOX_GATE_STAGE=check:ok",
-    "AUROTRONE_CRABBOX_GATE_STAGE=test:ok",
-    "AUROTRONE_CRABBOX_GATE_RESULT=success",
+    "MAX_CRABBOX_GATE_VERSION=1",
+    "MAX_CRABBOX_GATE_MODE=remote_crabbox_aws",
+    `MAX_CRABBOX_GATE_BASE=${baseSha}`,
+    `MAX_CRABBOX_GATE_HEAD=${headSha}`,
+    `MAX_CRABBOX_GATE_PLAN_SHA256=${crabboxGatePlanDigest(gatePlan())}`,
+    "MAX_CRABBOX_GATE_TARGET_COUNT=1",
+    `MAX_CRABBOX_BOOTSTRAP_SHA256=${bootstrapSha256}`,
+    "MAX_CRABBOX_GATE_STAGE=build:ok",
+    "MAX_CRABBOX_GATE_STAGE=check:ok",
+    "MAX_CRABBOX_GATE_STAGE=test:ok",
+    "MAX_CRABBOX_GATE_RESULT=success",
   ].join("\n");
 }
 
@@ -145,10 +145,10 @@ function brokerRun(overrides: Record<string, unknown> = {}) {
     eventCount: 6,
     exitCode: 0,
     id: runId,
-    label: `aurotrone-pr-gate:130481:${baseSha}:${headSha}`,
+    label: `max-pr-gate:130481:${baseSha}:${headSha}`,
     leaseID: leaseId,
     logTruncated: false,
-    org: "aurotrone",
+    org: "max",
     owner: serviceOwner,
     phase: "released",
     provider: "aws",
@@ -180,7 +180,7 @@ function brokerLease(overrides: Record<string, unknown> = {}) {
   return {
     id: leaseId,
     owner: serviceOwner,
-    org: "aurotrone",
+    org: "max",
     provider: "aws",
     state: "released",
     cleanupStatus: "complete",
@@ -220,7 +220,7 @@ function servicePrincipal(overrides: Record<string, unknown> = {}) {
   return {
     admin: false,
     auth: "bearer",
-    org: "aurotrone",
+    org: "max",
     owner: serviceOwner,
     ...overrides,
   };
@@ -229,7 +229,7 @@ function servicePrincipal(overrides: Record<string, unknown> = {}) {
 function timingLine() {
   return `${JSON.stringify({
     exitCode: 0,
-    label: `aurotrone-pr-gate:130481:${baseSha}:${headSha}`,
+    label: `max-pr-gate:130481:${baseSha}:${headSha}`,
     leaseId,
     leaseStopped: true,
     provider: "aws",
@@ -468,7 +468,7 @@ describe("Crabbox gate publisher boundary", () => {
   ) {
     const orderedCalls: string[] = [];
     let mainReads = 0;
-    const check = { conclusion: "success", head_sha: headSha, name: "aurotrone/crabbox-gate" };
+    const check = { conclusion: "success", head_sha: headSha, name: "max/crabbox-gate" };
     function request<Args extends unknown[]>(service: string, respond: (...args: Args) => unknown) {
       return {
         request: vi.fn(async (...args: Args) => {
@@ -682,7 +682,7 @@ describe("Crabbox gate publisher boundary", () => {
     expect(values.runCrabbox).not.toHaveBeenCalled();
     expect(values.broker.request.mock.calls[0]).toEqual(["/v1/whoami"]);
     expect(values.organization.request).toHaveBeenCalledTimes(2);
-    expect(values.orderedCalls.at(-1)).toBe("github:POST:/repos/aurotrone/aurotrone/check-runs");
+    expect(values.orderedCalls.at(-1)).toBe("github:POST:/repos/max/Max/check-runs");
   });
 
   it.each([
@@ -930,9 +930,9 @@ it("pins proof to protected main and publishes with fresh membership authority",
   expect(job.steps.at(-1)).toMatchObject({
     env: {
       CRABBOX_COORDINATOR:
-        "${{ secrets.CRABBOX_COORDINATOR || secrets.AUROTRONE_QA_MANTIS_CRABBOX_COORDINATOR }}",
+        "${{ secrets.CRABBOX_COORDINATOR || secrets.MAX_QA_MANTIS_CRABBOX_COORDINATOR }}",
       CRABBOX_COORDINATOR_TOKEN:
-        "${{ secrets.CRABBOX_COORDINATOR_TOKEN || secrets.AUROTRONE_QA_MANTIS_CRABBOX_COORDINATOR_TOKEN }}",
+        "${{ secrets.CRABBOX_COORDINATOR_TOKEN || secrets.MAX_QA_MANTIS_CRABBOX_COORDINATOR_TOKEN }}",
     },
     run: "node scripts/pr-crabbox-gate-publisher.mjs --publish",
   });

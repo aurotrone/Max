@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
 import { resolveIsNixMode } from "../config/paths.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { isRootFileMissingFailure } from "../infra/boundary-file-read.js";
@@ -647,7 +647,7 @@ function createPluginScanner(env: NodeJS.ProcessEnv, inspectingPreviousArtifact 
       setupSource: params.setupSource,
       rootDir: resolvedRoot,
       origin: params.origin,
-      format: params.format ?? "aurotrone",
+      format: params.format ?? "max",
       bundleFormat: params.bundleFormat,
       workspaceDir: params.workspaceDir,
       packageName: normalizeOptionalString(manifest?.name),
@@ -734,7 +734,7 @@ function createPluginScanner(env: NodeJS.ProcessEnv, inspectingPreviousArtifact 
         message:
           extensionResolution.status === "invalid"
             ? extensionResolution.error
-            : "package.json aurotrone.extensions is empty",
+            : "package.json max.extensions is empty",
         ...(pluginIdHint ? { pluginId: pluginIdHint } : {}),
       });
       return true;
@@ -1079,8 +1079,8 @@ function discoveryPolicy(env: NodeJS.ProcessEnv, bundledRoot?: string) {
     compatibilityHostVersion: resolveCompatibilityHostVersion(env),
     bundledRoot: bundledRoot ?? resolveBundledPluginsDir(env) ?? "",
     nix: resolveIsNixMode(env),
-    sourceOverlaysDisabled: env.AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS ?? "",
-    home: env.AUROTRONE_HOME ?? "",
+    sourceOverlaysDisabled: env.MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS ?? "",
+    home: env.MAX_HOME ?? "",
     userHome: env.HOME ?? "",
     userProfile: env.USERPROFILE ?? "",
     cwd: process.cwd(),
@@ -1232,7 +1232,7 @@ function discoverSharedPluginRoots(params: {
   return shared;
 }
 
-export function discoverAurotronePlugins(params: {
+export function discoverMaxPlugins(params: {
   workspaceDir?: string;
   extraPaths?: string[];
   installRecords?: Record<string, PluginInstallRecord>;

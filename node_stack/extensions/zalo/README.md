@@ -1,17 +1,17 @@
-# @aurotrone/zalo
+# @max/zalo
 
-Zalo channel plugin for Aurotrone (Bot API).
+Zalo channel plugin for Max (Bot API).
 
 ## Install (local checkout)
 
 ```bash
-aurotrone plugins install ./path/to/local/zalo-plugin
+max plugins install ./path/to/local/zalo-plugin
 ```
 
 ## Install (npm)
 
 ```bash
-aurotrone plugins install @aurotrone/zalo
+max plugins install @max/zalo
 ```
 
 Onboarding: select Zalo and confirm the install prompt to fetch the plugin automatically.

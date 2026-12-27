@@ -424,7 +424,7 @@ it("keeps fence deadlines on the captured clock when host hrtime is replaced", a
   }
 });
 
-it.runIf(process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1")(
+it.runIf(process.env.MAX_TEST_BUN_LAUNCHER === "1")(
   "expires cross-store writes after delayed Bun worker startup without losing settlement",
   () => {
     const home = dirs.make("source-fence-bun-");
@@ -432,7 +432,7 @@ it.runIf(process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1")(
       process.env.BUN_BIN ?? "bun",
       [
         "--no-install",
-        "--conditions=aurotrone-custom",
+        "--conditions=max-custom",
         fileURLToPath(new URL("./sqlite-source-fence.bun.test-support.ts", import.meta.url)),
         home,
       ],

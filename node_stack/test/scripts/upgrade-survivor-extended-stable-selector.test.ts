@@ -37,12 +37,12 @@ it.skipIf(process.platform === "win32").each([
     writeFileSync(calls, "");
     writeFileSync(registries, "");
     io.writeExecutable(
-      join(root, "aurotrone"),
+      join(root, "max"),
       `#!${process.execPath}
 const fs = require("node:fs");
 fs.appendFileSync(${JSON.stringify(calls)}, JSON.stringify({
   argv: process.argv.slice(2),
-  packageSpec: process.env.AUROTRONE_UPDATE_PACKAGE_SPEC ?? null,
+  packageSpec: process.env.MAX_UPDATE_PACKAGE_SPEC ?? null,
   registry: process.env.NPM_CONFIG_REGISTRY ?? null,
 }) + "\\n");
 process.exit(process.argv[2] === "update" ? 2 : 0);
@@ -53,11 +53,11 @@ process.exit(process.argv[2] === "update" ? 2 : 0);
       [
         "-c",
         `set -u
-aurotrone_e2e_maybe_timeout() { shift; "$@"; }
-aurotrone_e2e_print_log() { :; }
+max_e2e_maybe_timeout() { shift; "$@"; }
+max_e2e_print_log() { :; }
 read_installed_version() { printf '%s' "$baseline_version"; }
-aurotrone_prepublish_plugin_registry_start() {
-  node -e 'require("node:fs").appendFileSync(process.argv[1], JSON.stringify({ tags: process.env.AUROTRONE_NPM_REGISTRY_DIST_TAGS ?? null, args: process.argv.slice(2) }) + "\\n")' \\
+max_prepublish_plugin_registry_start() {
+  node -e 'require("node:fs").appendFileSync(process.argv[1], JSON.stringify({ tags: process.env.MAX_NPM_REGISTRY_DIST_TAGS ?? null, args: process.argv.slice(2) }) + "\\n")' \\
     "$REGISTRY_LOG" "$@"
   printf -v "$6" '%s' 4242
   export NPM_CONFIG_REGISTRY=http://127.0.0.1:4873
@@ -78,7 +78,7 @@ candidate_tarball=""
 plugin_registry_pid=""
 candidate_selector_registry=0
 baseline_version=${baselineVersion}
-baseline_spec="aurotrone@$baseline_version"
+baseline_spec="max@$baseline_version"
 candidate_version=${candidateVersion}
 ${configureRegistry ? "configure_plugin_registry || exit 90" : ""}
 update_candidate
@@ -99,13 +99,13 @@ update_candidate
         ...(route === "stable" ? ["--channel", "stable"] : []),
         "--no-restart",
       ],
-      packageSpec: route === "selector" ? "aurotrone" : `file:${tarball}`,
+      packageSpec: route === "selector" ? "max" : `file:${tarball}`,
       registry:
         route === "selector" ? "http://127.0.0.1:4873" : (process.env.NPM_CONFIG_REGISTRY ?? null),
     });
     if (route === "selector") {
       expect(registered).toHaveLength(1);
-      expect(registered[0]?.args.slice(-3)).toEqual(["aurotrone", candidateVersion, tarball]);
+      expect(registered[0]?.args.slice(-3)).toEqual(["max", candidateVersion, tarball]);
       expect(registered[0]?.tags).toBe(
         `${configureRegistry ? "beta=2026.9.33," : ""}extended-stable=2026.9.33`,
       );

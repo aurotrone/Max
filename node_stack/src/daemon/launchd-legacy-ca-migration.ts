@@ -1,7 +1,7 @@
 import { createHash, randomUUID, X509Certificate } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readRegularFile } from "@aurotrone/fs-safe/advanced";
+import { readRegularFile } from "@max/fs-safe/advanced";
 import {
   publishFileNoClobber,
   requireDirectorySync,
@@ -164,7 +164,7 @@ export async function prepareLaunchAgentCaEnvironment(params: {
     "service-ca",
     `${params.label}-operator-ca.pem`,
   );
-  const recovery = `Keep legitimate operator roots in a distinct maintained PEM bundle, set NODE_EXTRA_CA_CERTS to its absolute path, and reinstall the service with aurotrone gateway install --force (Gateway) or aurotrone node install --force (node host). Future CA rotations belong in that maintained bundle, never ${LEGACY_CA_PATH}. Compromised keys remain rejected.`;
+  const recovery = `Keep legitimate operator roots in a distinct maintained PEM bundle, set NODE_EXTRA_CA_CERTS to its absolute path, and reinstall the service with max gateway install --force (Gateway) or max node install --force (node host). Future CA rotations belong in that maintained bundle, never ${LEGACY_CA_PATH}. Compromised keys remain rejected.`;
   let failureStage: "input" | "classification" | "native" | "publication" = "input";
   try {
     const source = await fs.readFile(LEGACY_CA_PATH);

@@ -40,7 +40,7 @@ afterEach(() => {
 describe("sidebar session preferences", () => {
   it("defaults unknown stored values to active", () => {
     expect(loadStoredSidebarSessionStatusFilter()).toBe("active");
-    localStorage.setItem("aurotrone:sidebar:sessions:status-filter", "unexpected");
+    localStorage.setItem("max:sidebar:sessions:status-filter", "unexpected");
     expect(loadStoredSidebarSessionStatusFilter()).toBe("active");
   });
 
@@ -82,7 +82,7 @@ describe("sidebar session preferences", () => {
 
   it.each([null, "", "unexpected"])("defaults missing or invalid sort %s to updated", (stored) => {
     if (stored !== null) {
-      localStorage.setItem("aurotrone:sidebar:sessions:sort-mode", stored);
+      localStorage.setItem("max:sidebar:sessions:sort-mode", stored);
     }
     expect(loadStoredSidebarSessionSortMode()).toBe("updated");
   });
@@ -123,7 +123,7 @@ describe("sidebar session preferences", () => {
   it.each(["not-json", JSON.stringify({ catalog: "codex" })])(
     "treats malformed storage as empty: %s",
     (stored) => {
-      localStorage.setItem("aurotrone:sidebar:sessions:hidden-catalogs", stored);
+      localStorage.setItem("max:sidebar:sessions:hidden-catalogs", stored);
       expect(loadStoredHiddenSessionCatalogIds().size).toBe(0);
     },
   );

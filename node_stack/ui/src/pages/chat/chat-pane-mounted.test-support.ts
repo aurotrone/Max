@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { onTestFinished, vi } from "vitest";
 import type { GatewaySessionRow } from "../../api/types.ts";
 import { createApplicationConfigCapability } from "../../app/config.ts";
@@ -20,7 +20,7 @@ const responseMethods = [
   "chat.startup",
   "models.authStatus",
   "models.list",
-  "aurotrone.setup.welcome.start",
+  "max.setup.welcome.start",
   "sessions.describe",
   "sessions.list",
   "sessions.patch",
@@ -85,7 +85,7 @@ export function createMountedPanes(
     const pane = (panes.length === 0
       ? fixture.pane
       : createPaneTestHost(
-          "aurotrone-chat-runtime-test",
+          "max-chat-runtime-test",
           ChatPaneRuntime,
         )) as unknown as typeof fixture.pane;
     Object.defineProperty(pane, "isConnected", { configurable: true, value: false });

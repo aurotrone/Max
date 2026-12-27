@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
-import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
-import type { SystemAgentChatResult, SystemChangesListResult } from "@aurotrone/gateway-protocol";
+import { GatewayProtocolRequestError } from "@max/gateway-client/browser";
+import type { SystemAgentChatResult, SystemChangesListResult } from "@max/gateway-protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildSystemAgentSessionInvalidatedErrorDetails } from "../../../../packages/gateway-protocol/src/system-agent-error-details.ts";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -106,7 +106,7 @@ describe("custodian page", () => {
       page,
       ".custodian__wizard-step .picker-select__trigger",
     );
-    expect(page.querySelector("aurotrone-option-card")).toBeNull();
+    expect(page.querySelector("max-option-card")).toBeNull();
     expect(page.querySelector(".agent-chat__composer-shell")).toBeNull();
     trigger.click();
     await waitForFast(() =>
@@ -171,7 +171,7 @@ describe("custodian page", () => {
   it("refreshes durable rows for a same-ownership client replacement", async () => {
     let historyCalls = 0;
     const request = vi.fn(async (method: string, _params?: unknown) => {
-      if (method === "aurotrone.chat.history") {
+      if (method === "max.chat.history") {
         historyCalls += 1;
         return {
           turns:
@@ -183,14 +183,14 @@ describe("custodian page", () => {
                 ],
         };
       }
-      if (method === "aurotrone.chat") {
+      if (method === "max.chat") {
         return chatReply("Live welcome");
       }
       throw new Error(`unexpected request ${method}`);
     });
     const { context, setGatewaySnapshot } = createContext(request, [
-      "aurotrone.chat",
-      "aurotrone.chat.history",
+      "max.chat",
+      "max.chat.history",
     ]);
     const { page } = await mountPage(context);
     await waitForFast(() => expect(request).toHaveBeenCalledTimes(2));
@@ -199,9 +199,9 @@ describe("custodian page", () => {
     await waitForFast(() => expect(page.textContent).toContain("Completed while away"));
 
     expect(request.mock.calls.map(([method]) => method)).toEqual([
-      "aurotrone.chat.history",
-      "aurotrone.chat",
-      "aurotrone.chat.history",
+      "max.chat.history",
+      "max.chat",
+      "max.chat.history",
     ]);
     expect(page.querySelector(".chat-group.user")?.textContent).toContain("Earlier state");
     expect(page.textContent).not.toContain("Live welcome");
@@ -216,7 +216,7 @@ describe("custodian page", () => {
       .mockReturnValueOnce(pending.promise);
     const replacementRequest = vi.fn((method: string, params: { sessionId?: string }) =>
       Promise.resolve(
-        method === "aurotrone.chat.history"
+        method === "max.chat.history"
           ? {
               turns: [
                 { role: "user", text: "check this system", at: 1 },
@@ -227,8 +227,8 @@ describe("custodian page", () => {
       ),
     );
     const { context, setGatewaySnapshot } = createContext(request, [
-      "aurotrone.chat",
-      "aurotrone.chat.history",
+      "max.chat",
+      "max.chat.history",
     ]);
     const { page } = await mountPage(context);
     await waitForFast(() => expect(request).toHaveBeenCalledTimes(2));
@@ -244,8 +244,8 @@ describe("custodian page", () => {
     });
     await waitForFast(() => expect(page.textContent).toContain("System check completed"));
     expect(replacementRequest.mock.calls.map(([method]) => method)).toEqual([
-      "aurotrone.chat",
-      "aurotrone.chat.history",
+      "max.chat",
+      "max.chat.history",
     ]);
     expect(replacementRequest.mock.calls[0]?.[1]).toMatchObject({ sessionId: "custodian-session" });
     expect(replacementRequest.mock.calls[0]?.[1]).not.toHaveProperty("message");
@@ -267,7 +267,7 @@ describe("custodian page", () => {
       .mockResolvedValueOnce(
         chatReply("Recovered welcome.", { sessionId: "engine-session-after-retry" }),
       );
-    const { context } = createContext(request, ["aurotrone.chat", "aurotrone.chat.history"]);
+    const { context } = createContext(request, ["max.chat", "max.chat.history"]);
     const { page } = await mountPage(context);
     await waitForFast(() => expect(page.querySelector('[role="alert"] button')).not.toBeNull());
 
@@ -275,9 +275,9 @@ describe("custodian page", () => {
     await waitForFast(() => expect(page.textContent).toContain("Recovered welcome."));
 
     expect(request.mock.calls.map(([method]) => method)).toEqual([
-      "aurotrone.chat.history",
-      "aurotrone.chat",
-      "aurotrone.chat",
+      "max.chat.history",
+      "max.chat",
+      "max.chat",
     ]);
     expect(page.textContent).toContain("Loaded transcript row");
   });
@@ -329,7 +329,7 @@ describe("custodian page", () => {
       );
     const { context, setGatewaySnapshot, setGatewayToken, emitGatewayEvent } = createContext(
       request,
-      ["aurotrone.chat", "aurotrone.chat.history"],
+      ["max.chat", "max.chat.history"],
     );
     const { page } = await mountPage(context, { onboarding: false });
     await waitForFast(() => expect(request).toHaveBeenCalledTimes(2));
@@ -346,7 +346,7 @@ describe("custodian page", () => {
     expect(page.querySelector(".custodian__nudge")).not.toBeNull();
     setGatewayToken("new-operator-token");
     setGatewaySnapshot({
-      client: createContext(replacementRequest, ["aurotrone.chat", "aurotrone.chat.history"]).context
+      client: createContext(replacementRequest, ["max.chat", "max.chat.history"]).context
         .gateway.snapshot.client,
     });
     await waitForFast(() => expect(replacementRequest).toHaveBeenCalledTimes(2));
@@ -357,8 +357,8 @@ describe("custodian page", () => {
       message: "test-token-placeholder",
     });
     expect(replacementRequest.mock.calls.map(([method]) => method)).toEqual([
-      "aurotrone.chat.history",
-      "aurotrone.chat",
+      "max.chat.history",
+      "max.chat",
     ]);
     expect(replacementRequest.mock.calls[1]?.[1]).toMatchObject({
       sessionId: expect.stringMatching(/^control-ui-onboarding-/),
@@ -407,11 +407,11 @@ describe("custodian page", () => {
     await waitForFast(() => expect(context.navigate).toHaveBeenCalledOnce());
     expect(context.navigate).toHaveBeenCalledWith("chat", {
       pathname: "/chat/main/dashboard/welcome",
-      search: "?__aurotroneComposerFocus=1",
+      search: "?__maxComposerFocus=1",
     });
     expect(request.mock.calls.map(([method]) => method)).toEqual([
-      "aurotrone.chat",
-      "aurotrone.setup.welcome",
+      "max.chat",
+      "max.setup.welcome",
     ]);
   });
 
@@ -431,13 +431,13 @@ describe("custodian page", () => {
     await page.updateComplete;
 
     expect(page.querySelector(".chat-group.assistant")).not.toBeNull();
-    expect(page.querySelector("aurotrone-option-card")).not.toBeNull();
+    expect(page.querySelector("max-option-card")).not.toBeNull();
     expect(page.textContent).toContain("Which channel?");
     expect(page.textContent).toContain("NO_REPLY");
   });
 
   it("omits History without a permission notice for a read-only operator", async () => {
-    const { context, setGatewaySnapshot } = createContext(vi.fn(), ["aurotrone.changes.list"]);
+    const { context, setGatewaySnapshot } = createContext(vi.fn(), ["max.changes.list"]);
     const hello = context.gateway.snapshot.hello!;
     setGatewaySnapshot({
       hello: { ...hello, auth: { role: "operator", scopes: ["operator.read"] } },
@@ -449,13 +449,13 @@ describe("custodian page", () => {
   it("keeps replacement-connection history when the previous request finishes late", async () => {
     const pending = createDeferred<SystemChangesListResult>();
     const request = vi.fn((method: string) =>
-      method === "aurotrone.changes.list" ? pending.promise : Promise.resolve(chatReply("Ready.")),
+      method === "max.changes.list" ? pending.promise : Promise.resolve(chatReply("Ready.")),
     );
-    const harness = createContext(request, ["aurotrone.chat", "aurotrone.changes.list"]);
+    const harness = createContext(request, ["max.chat", "max.changes.list"]);
     const { page } = await mountPage(harness.context, { onboarding: false });
     button(page, ".custodian__history-toggle").click();
     await waitForFast(() =>
-      expect(request).toHaveBeenCalledWith("aurotrone.changes.list", { limit: 50 }),
+      expect(request).toHaveBeenCalledWith("max.changes.list", { limit: 50 }),
     );
 
     const entry = {
@@ -466,9 +466,9 @@ describe("custodian page", () => {
       summary: "Replacement connection history",
     };
     const nextRequest = vi.fn(async (method: string) =>
-      method === "aurotrone.chat.history"
+      method === "max.chat.history"
         ? { turns: [] }
-        : method === "aurotrone.changes.list"
+        : method === "max.changes.list"
           ? { entries: [entry] }
           : chatReply("Ready."),
     );
@@ -494,7 +494,7 @@ describe("custodian page", () => {
     "hands off from onboarding to agent chat: %s",
     async (outcome) => {
       const request = vi.fn(async (method: string) => {
-        if (method === "aurotrone.setup.welcome") {
+        if (method === "max.setup.welcome") {
           if (outcome === "error") {
             throw new Error("Welcome unavailable");
           }
@@ -514,18 +514,18 @@ describe("custodian page", () => {
       await waitForFast(() => expect(context.navigate).toHaveBeenCalledOnce());
       await page.updateComplete;
       expect(request.mock.calls.map(([method]) => method)).toEqual([
-        "aurotrone.chat",
-        "aurotrone.setup.welcome",
+        "max.chat",
+        "max.setup.welcome",
       ]);
       expect(context.navigate).toHaveBeenCalledWith(
         "chat",
         outcome === "welcome"
-          ? { pathname: "/chat/main/dashboard/welcome", search: "?__aurotroneComposerFocus=1" }
+          ? { pathname: "/chat/main/dashboard/welcome", search: "?__maxComposerFocus=1" }
           : {
               pathname: "/chat/main",
               search:
                 outcome === "declined"
-                  ? "?__aurotroneComposerFocus=1"
+                  ? "?__maxComposerFocus=1"
                   : "?draft=Wake%20up%2C%20my%20friend!",
             },
       );
@@ -537,7 +537,7 @@ describe("custodian page", () => {
     const request = vi.fn().mockResolvedValue(chatReply("Your AI is ready."));
     const { context, setChannelsSnapshot, setChannelsConnected } = createContext(
       request,
-      ["aurotrone.chat"],
+      ["max.chat"],
       {
         channelsSnapshot: channelSnapshot(),
       },
@@ -546,7 +546,7 @@ describe("custodian page", () => {
     await waitForFast(() => expect(request).toHaveBeenCalledOnce());
 
     const nudge = page.querySelector(".custodian__nudge--channel-onboarding");
-    expect(nudge?.textContent).toContain("Reach Aurotrone outside this app");
+    expect(nudge?.textContent).toContain("Reach Max outside this app");
     expect(nudge?.textContent).toContain("The web app already works");
 
     page.querySelector<HTMLButtonElement>('button[aria-label="Keep using the web app"]')?.click();
@@ -650,10 +650,10 @@ describe("custodian page", () => {
 
   it("shows advertised recent changes and loads a short cursor page inline", async () => {
     const request = vi.fn(async (method: string, params: Record<string, unknown>) => {
-      if (method === "aurotrone.chat") {
+      if (method === "max.chat") {
         return chatReply("Hello.");
       }
-      if (method === "aurotrone.changes.list" && !params.beforeCursor) {
+      if (method === "max.changes.list" && !params.beforeCursor) {
         return {
           entries: [
             {
@@ -669,7 +669,7 @@ describe("custodian page", () => {
               at: Date.now() - 10_000,
               kind: "external-edit",
               source: "external",
-              summary: "Configuration edited outside Aurotrone",
+              summary: "Configuration edited outside Max",
               invalid: true,
               opaqueChange: true,
             },
@@ -684,7 +684,7 @@ describe("custodian page", () => {
           nextCursor: "next-page",
         };
       }
-      if (method === "aurotrone.changes.list" && params.beforeCursor === "next-page") {
+      if (method === "max.changes.list" && params.beforeCursor === "next-page") {
         return {
           entries: [
             {
@@ -699,17 +699,17 @@ describe("custodian page", () => {
       }
       throw new Error(`unexpected request ${method}`);
     });
-    const harness = createContext(request, ["aurotrone.chat", "aurotrone.changes.list"]);
+    const harness = createContext(request, ["max.chat", "max.changes.list"]);
     const { context } = harness;
     const { page } = await mountPage(context, { onboarding: false });
     await waitForFast(() =>
-      expect(request).toHaveBeenCalledWith("aurotrone.chat", expect.anything(), expect.anything()),
+      expect(request).toHaveBeenCalledWith("max.chat", expect.anything(), expect.anything()),
     );
     await page.updateComplete;
 
     button(page, ".custodian__history-toggle").click();
     await waitForFast(() =>
-      expect(request).toHaveBeenCalledWith("aurotrone.changes.list", { limit: 50 }),
+      expect(request).toHaveBeenCalledWith("max.changes.list", { limit: 50 }),
     );
     await page.updateComplete;
 
@@ -720,7 +720,7 @@ describe("custodian page", () => {
     expect(page.querySelector(".custodian__change-source")?.textContent).toContain("system-agent");
     expect(page.querySelector(".custodian__change-paths")?.hasAttribute("open")).toBe(false);
     expect(page.querySelector(".custodian__change-card.is-invalid")?.textContent).toContain(
-      "Aurotrone couldn’t validate the settings at the time.",
+      "Max couldn’t validate the settings at the time.",
     );
     expect(page.querySelector(".custodian__change-card.is-invalid")?.textContent).toContain(
       "Formatting or comments changed",
@@ -733,7 +733,7 @@ describe("custodian page", () => {
 
     button(page, ".custodian__history-more").click();
     await waitForFast(() =>
-      expect(request).toHaveBeenCalledWith("aurotrone.changes.list", {
+      expect(request).toHaveBeenCalledWith("max.changes.list", {
         limit: 50,
         beforeCursor: "next-page",
       }),
@@ -750,7 +750,7 @@ describe("custodian page", () => {
     await waitForFast(() =>
       expect(
         request.mock.calls.filter(
-          ([method, params]) => method === "aurotrone.changes.list" && !params.beforeCursor,
+          ([method, params]) => method === "max.changes.list" && !params.beforeCursor,
         ),
       ).toHaveLength(2),
     );
@@ -769,7 +769,7 @@ describe("custodian page", () => {
   });
   it.each([
     { pathname: "/settings/channels", expectedPage: "channels", sensitive: false },
-    { pathname: "/not-an-aurotrone-route", expectedPage: undefined, sensitive: false },
+    { pathname: "/not-an-max-route", expectedPage: undefined, sensitive: false },
     { pathname: "/settings/channels", expectedPage: "channels", sensitive: true },
   ])("keeps IME drafts local at $pathname ($sensitive)", async (test) => {
     window.history.replaceState({}, "", test.pathname);
@@ -804,7 +804,7 @@ describe("custodian page", () => {
         step: { id: "token", type: "text", message: "Token", sensitive: true },
       }),
     );
-    const { context } = createContext(request, ["aurotrone.chat"], { gatewayCapabilities: [] });
+    const { context } = createContext(request, ["max.chat"], { gatewayCapabilities: [] });
     const { page } = await mountPage(context);
     await element(page, ".custodian__wizard-step");
     expect(page.querySelector(".custodian__wizard-cancel")).toBeNull();
@@ -814,7 +814,7 @@ describe("custodian page", () => {
 
   it("keeps an unanswered structured question across a same-client reconnect", async () => {
     const request = vi.fn(async (method: string) =>
-      method === "aurotrone.chat.history"
+      method === "max.chat.history"
         ? { turns: [{ role: "assistant", text: "Earlier row", at: 1 }] }
         : chatReply("Choose the next step.", {
             question: {
@@ -827,22 +827,22 @@ describe("custodian page", () => {
           }),
     );
     const { context, setGatewaySnapshot } = createContext(request, [
-      "aurotrone.chat",
-      "aurotrone.chat.history",
+      "max.chat",
+      "max.chat.history",
     ]);
     const { page } = await mountPage(context);
     await waitForFast(() => expect(request).toHaveBeenCalledTimes(2));
     await page.updateComplete;
-    expect(page.querySelector("aurotrone-option-card")).not.toBeNull();
+    expect(page.querySelector("max-option-card")).not.toBeNull();
     setGatewaySnapshot({ phase: "reconnecting" });
     await page.updateComplete;
     setGatewaySnapshot({ phase: "connected" });
     await page.updateComplete;
     expect(request.mock.calls.map(([method]) => method)).toEqual([
-      "aurotrone.chat.history",
-      "aurotrone.chat",
+      "max.chat.history",
+      "max.chat",
     ]);
-    expect(page.querySelector("aurotrone-option-card")).not.toBeNull();
+    expect(page.querySelector("max-option-card")).not.toBeNull();
     expect(page.textContent).toContain("Choose the next step.");
   });
 });

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   createProviderRateLimitRequest,
   withProviderRateLimitRetryDeadline,
@@ -270,7 +270,7 @@ describe("shared model saturation guards", () => {
         },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const request = (id: string, headers?: Record<string, string>) =>
     createProviderRateLimitRequest(
       { id, provider, baseUrl, headers },
@@ -329,7 +329,7 @@ describe("shared model saturation guards", () => {
   });
   it("reads saturation for the pinned starting account before possible recovery accounts", () => {
     saturate("primary", 20_000);
-    const profileConfig: AurotroneConfig = {
+    const profileConfig: MaxConfig = {
       ...cfg,
       models: {
         providers: { [provider]: { ...cfg.models.providers[provider], apiKey: undefined } },

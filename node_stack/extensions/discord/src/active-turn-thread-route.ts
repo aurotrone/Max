@@ -1,4 +1,4 @@
-import { normalizeOptionalString as normalizeId } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalString as normalizeId } from "max/plugin-sdk/string-coerce-runtime";
 type ActiveDiscordTurnThreadRoute = {
   accountId?: string;
   sourceChannelId: string;

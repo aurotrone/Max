@@ -3,7 +3,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SecretRef } from "../config/types.secrets.js";
 import type { ProviderModelRouteCandidate } from "../plugin-sdk/provider-model-types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -374,7 +374,7 @@ describe("createModelAuthAvailabilityResolver", () => {
       resolution:
         baseUrl === platformRoute.baseUrl
           ? dualRoutes
-          : { kind: "routes", defaultRuntimeId: "aurotrone", routes: [route] },
+          : { kind: "routes", defaultRuntimeId: "max", routes: [route] },
       store: profileStore("openai:chatgpt", openAiOAuthProfile()),
     });
     expect(result).toMatchObject({
@@ -449,7 +449,7 @@ describe("createModelAuthAvailabilityResolver", () => {
 
   const openAuroOnlyRoute = {
     ...platformRoute,
-    runtimePolicy: { compatibleIds: ["aurotrone"] },
+    runtimePolicy: { compatibleIds: ["max"] },
   } satisfies ProviderModelRouteCandidate;
   it.each<AuthCase>([
     [
@@ -463,8 +463,8 @@ describe("createModelAuthAvailabilityResolver", () => {
       { availability: undefined, evidence: "synthetic", routeResolution: dualRoutes },
     ],
     [
-      "cannot own an Aurotrone-only route",
-      { resolution: { ...dualRoutes, defaultRuntimeId: "aurotrone", routes: [openAuroOnlyRoute] } },
+      "cannot own an Max-only route",
+      { resolution: { ...dualRoutes, defaultRuntimeId: "max", routes: [openAuroOnlyRoute] } },
       { availability: false, selectedRoute: openAuroOnlyRoute },
     ],
   ])("synthetic Codex auth %s", (_label, params, expected) => {
@@ -500,7 +500,7 @@ describe("createModelAuthAvailabilityResolver", () => {
   it.each<{
     name: string;
     apiKey: SecretRef;
-    secrets: AurotroneConfig["secrets"];
+    secrets: MaxConfig["secrets"];
   }>([
     {
       name: "env",
@@ -547,7 +547,7 @@ describe("credential readiness and retry reasons", () => {
   const catalogRef = { source: "store", provider: "default", id: "CATALOG_KEY" } as const;
   afterEach(clearRuntimeConfigSnapshot);
 
-  function readiness(cfg: AurotroneConfig, store = authStore()) {
+  function readiness(cfg: MaxConfig, store = authStore()) {
     return resolverWith({ cfg, authStore: store });
   }
 

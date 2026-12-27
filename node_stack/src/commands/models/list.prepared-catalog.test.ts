@@ -16,7 +16,7 @@ import { markPreparedModelCatalogFull } from "../../agents/prepared-model-runtim
 import type { PreparedModelRuntimeSnapshot } from "../../agents/prepared-model-runtime.types.js";
 import * as localStateOwner from "../../cli/local-state-owner.js";
 import * as runtimeConfig from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as gateway from "../../gateway/call.js";
 import * as gatewayLock from "../../infra/gateway-lock.js";
 import * as proxyLifecycle from "../../infra/net/proxy/proxy-lifecycle.js";
@@ -46,7 +46,7 @@ const model: ModelChoice = {
   alias: "work",
   tags: ["default"],
 };
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: {
     ownership: "explicit",
     entries: { work: { workspace: "/tmp/published-cli-work" } },
@@ -63,7 +63,7 @@ const cfg: AurotroneConfig = {
   },
 };
 function createOwner(
-  config: AurotroneConfig = cfg,
+  config: MaxConfig = cfg,
   providerOutcomes: ProviderCatalogOutcome[] = [],
 ): PreparedModelRuntimeSnapshot {
   const entry = {
@@ -136,7 +136,7 @@ afterEach(() => {
 });
 
 async function list(options: Parameters<typeof modelsListCommand>[0]) {
-  return withEnvAsync({ AUROTRONE_GATEWAY_PORT: undefined }, () =>
+  return withEnvAsync({ MAX_GATEWAY_PORT: undefined }, () =>
     modelsListCommand(options, runtime),
   );
 }
@@ -254,7 +254,7 @@ describe("models list published transport", () => {
   });
 
   it("treats an explicit Gateway port as a selected target even without a local lock", async () => {
-    await withEnvAsync({ AUROTRONE_GATEWAY_PORT: "19002" }, () =>
+    await withEnvAsync({ MAX_GATEWAY_PORT: "19002" }, () =>
       modelsListCommand({ json: true }, runtime),
     );
     expect(gatewayLock.readActiveGatewayLockIdentity).not.toHaveBeenCalled();
@@ -280,7 +280,7 @@ describe("models list published transport", () => {
   it.each(["remote", "implicit"] as const)(
     "does not use local endpoints for %s Gateway outcomes",
     async (target) => {
-      const localConfig: AurotroneConfig = {
+      const localConfig: MaxConfig = {
         ...cfg,
         ...(target === "remote"
           ? { gateway: { mode: "remote", remote: { url: "wss://selected-gateway.example" } } }
@@ -299,17 +299,17 @@ describe("models list published transport", () => {
       await list({ refresh: true });
 
       expect(runtime.error).toHaveBeenCalledExactlyOnceWith(
-        "Model discovery is unavailable for ollama. Check provider credentials and models.providers.ollama.baseUrl on the selected Gateway, then run aurotrone models list --refresh.",
+        "Model discovery is unavailable for ollama. Check provider credentials and models.providers.ollama.baseUrl on the selected Gateway, then run max models list --refresh.",
       );
       expect(configLoader.loadModelsConfig).not.toHaveBeenCalled();
     },
   );
 
   const ollamaFixHint =
-    "Check provider credentials and models.providers.ollama.baseUrl (http://127.0.0.1:11599/). If you host the server, make sure it’s running. Then run aurotrone models list --refresh.";
+    "Check provider credentials and models.providers.ollama.baseUrl (http://127.0.0.1:11599/). If you host the server, make sure it’s running. Then run max models list --refresh.";
 
   function configureOllamaEndpoint(baseUrl: string) {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...cfg,
       models: { providers: { ollama: { baseUrl, models: [] } } },
     };
@@ -345,7 +345,7 @@ describe("models list published transport", () => {
     await list({ json: true, refresh: true });
 
     expect(runtime.error.mock.calls.flat()).toEqual([
-      "Model discovery is unavailable for ollama. Check provider credentials and models.providers.ollama.baseUrl on the selected Gateway, then run aurotrone models list --refresh.",
+      "Model discovery is unavailable for ollama. Check provider credentials and models.providers.ollama.baseUrl on the selected Gateway, then run max models list --refresh.",
       "Model discovery could not refresh all providers. Showing the available published model list.",
     ]);
     expectModelRows([{ key: "ollama/Reader", available: true }], {
@@ -391,7 +391,7 @@ describe("models list published transport", () => {
 
   it("uses the local catalog owner's resolved configuration for endpoint guidance", async () => {
     const connectionConfig = configureOllamaEndpoint("http://127.0.0.1:11599");
-    const localConfig: AurotroneConfig = {
+    const localConfig: MaxConfig = {
       ...connectionConfig,
       models: { providers: { ollama: { baseUrl: "http://127.0.0.1:11600", models: [] } } },
     };
@@ -422,7 +422,7 @@ describe("models list published transport", () => {
 
     expect(runtime.error.mock.calls.flat()).toEqual([
       "Gateway is not running. Showing the local cached model catalog. Use --refresh to discover provider models.",
-      "Model discovery is unavailable for ollama. Run aurotrone models list --refresh; if it still fails, check the provider in Models in the Control UI.",
+      "Model discovery is unavailable for ollama. Run max models list --refresh; if it still fails, check the provider in Models in the Control UI.",
     ]);
   });
 
@@ -451,8 +451,8 @@ describe("models list published transport", () => {
     expect(errors).toEqual(
       expect.arrayContaining([
         expect.stringContaining("could not refresh all providers"),
-        "Model discovery authentication was rejected for xai (profile work\\nnext). Open Models in the Control UI to check sign-in and catalog access, then run aurotrone models list --refresh.",
-        "Model discovery is unavailable for offline. Check provider credentials and models.providers.offline.baseUrl on the selected Gateway, then run aurotrone models list --refresh.",
+        "Model discovery authentication was rejected for xai (profile work\\nnext). Open Models in the Control UI to check sign-in and catalog access, then run max models list --refresh.",
+        "Model discovery is unavailable for offline. Check provider credentials and models.providers.offline.baseUrl on the selected Gateway, then run max models list --refresh.",
       ]),
     );
     expect(errors.filter((message) => message.includes("rejected for xai"))).toHaveLength(1);

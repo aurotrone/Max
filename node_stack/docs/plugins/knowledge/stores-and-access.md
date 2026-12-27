@@ -104,8 +104,8 @@ conversation already retrieved.
 
 ## Storage layout
 
-Knowledge keeps all state under the Gateway state directory (`~/.aurotrone` by
-default, or `$AUROTRONE_STATE_DIR`):
+Knowledge keeps all state under the Gateway state directory (`~/.max` by
+default, or `$MAX_STATE_DIR`):
 
 ```text
 <state dir>/knowledge/
@@ -226,7 +226,7 @@ scope and saved and current `device:inode` pairs. The first run only checks
 the journal, checkpoint and files and prints the plan's SHA-256 digest.
 
 ```sh
-AUROTRONE_STATE_DIR="$state_dir" node --import tsx scripts/knowledge-recover-device.ts \
+MAX_STATE_DIR="$state_dir" node --import tsx scripts/knowledge-recover-device.ts \
   --vault "$vault_id" --scope "$scope" --request "$request_id" \
   --from "$saved_identity" --to "$current_identity"
 ```

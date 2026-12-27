@@ -55,16 +55,16 @@ beforeEach(() => {
 });
 
 async function createInstallFixture() {
-  const root = temporary.make("aurotrone-systemd-rollback-");
+  const root = temporary.make("max-systemd-rollback-");
   const env = {
     HOME: root,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_SYSTEMD_UNIT: "aurotrone-rollback",
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_SYSTEMD_UNIT: "max-rollback",
   };
-  const unit = path.join(root, ".config/systemd/user/aurotrone-rollback.service");
-  const environment = path.join(env.AUROTRONE_STATE_DIR, "gateway.systemd.env");
+  const unit = path.join(root, ".config/systemd/user/max-rollback.service");
+  const environment = path.join(env.MAX_STATE_DIR, "gateway.systemd.env");
   const originals = new Map([
-    [unit, "[Service]\nExecStart=/usr/bin/node /prefix-a/aurotrone/dist/index.js gateway\n"],
+    [unit, "[Service]\nExecStart=/usr/bin/node /prefix-a/max/dist/index.js gateway\n"],
     [environment, "OPERATOR=original\n"],
     [`${unit}.bak`, "older backup\n"],
   ]);
@@ -75,7 +75,7 @@ async function createInstallFixture() {
   const installArgs = {
     env,
     stdout: new PassThrough(),
-    programArguments: ["/usr/bin/node", "/prefix-b/aurotrone/dist/index.js", "gateway"],
+    programArguments: ["/usr/bin/node", "/prefix-b/max/dist/index.js", "gateway"],
     environment: { SERVICE_VALUE: "candidate" },
     environmentValueSources: { SERVICE_VALUE: "file" as const },
   };
@@ -84,12 +84,12 @@ async function createInstallFixture() {
 
 async function legacyProfile() {
   const { unit, installArgs, environment } = await createInstallFixture();
-  const name = "aurotrone-work.service";
+  const name = "max-work.service";
   const legacy = path.join(path.dirname(unit), name);
   await fs.rename(unit, legacy);
-  const { HOME, AUROTRONE_STATE_DIR } = installArgs.env;
-  const profile = { HOME, AUROTRONE_STATE_DIR, AUROTRONE_PROFILE: "work" };
-  const programArguments = [process.execPath, path.join(process.cwd(), "aurotrone.mjs"), "gateway"];
+  const { HOME, MAX_STATE_DIR } = installArgs.env;
+  const profile = { HOME, MAX_STATE_DIR, MAX_PROFILE: "work" };
+  const programArguments = [process.execPath, path.join(process.cwd(), "max.mjs"), "gateway"];
   const stage = () => {
     native.read.mockResolvedValue({ programArguments, environment: profile, sourcePath: legacy });
     return stageSystemdService({ ...installArgs, env: profile, programArguments });
@@ -118,7 +118,7 @@ it.skipIf(process.platform !== "linux")(
     await Promise.race([entered.promise, install]);
     const competing = vi.fn(async () => {});
     const other = withGatewayServiceOperationLock(
-      { ...profile, AUROTRONE_SYSTEMD_UNIT: name },
+      { ...profile, MAX_SYSTEMD_UNIT: name },
       competing,
     );
     try {
@@ -132,7 +132,7 @@ it.skipIf(process.platform !== "linux")(
   },
 );
 
-it.each(["aurotrone-work.service", "aurotrone-gateway-work.service"])(
+it.each(["max-work.service", "max-gateway-work.service"])(
   "refuses a legacy profile reinstall when the system owns %s",
   async (systemUnit) => {
     const { legacy, stage } = await legacyProfile();
@@ -151,7 +151,7 @@ it.each(["aurotrone-work.service", "aurotrone-gateway-work.service"])(
 it("keeps standalone reinstall independent of a stopped system instance", async () => {
   const { legacy, stage } = await legacyProfile();
   native.checkSystemUnit.mockImplementation(async (unit) => {
-    if (unit === "aurotrone-gateway-work@gateway.service") {
+    if (unit === "max-gateway-work@gateway.service") {
       throw new Error("separate system instance");
     }
   });
@@ -164,7 +164,7 @@ it.skipIf(process.platform !== "linux")(
     const { legacy, name, profile, programArguments } = await legacyProfile();
     const command = {
       programArguments,
-      environment: { ...profile, AUROTRONE_SYSTEMD_UNIT: name },
+      environment: { ...profile, MAX_SYSTEMD_UNIT: name },
       sourcePath: legacy,
       definitionPaths: [legacy],
     };
@@ -196,10 +196,10 @@ it.skipIf(process.platform !== "linux")(
     const receipt = await stage();
     expect(receipt.files[0]?.sourcePath).toBe(legacy);
     expect(
-      parseSystemdInlineEnvironment(await fs.readFile(legacy, "utf8")).AUROTRONE_SYSTEMD_UNIT,
+      parseSystemdInlineEnvironment(await fs.readFile(legacy, "utf8")).MAX_SYSTEMD_UNIT,
     ).toBe(name);
     await expect(
-      fs.stat(path.join(path.dirname(legacy), "aurotrone-gateway-work.service")),
+      fs.stat(path.join(path.dirname(legacy), "max-gateway-work.service")),
     ).rejects.toMatchObject({ code: "ENOENT" });
   },
 );
@@ -207,12 +207,12 @@ it.skipIf(process.platform !== "linux")(
 it.each(["standalone", "root options"])("refreshes a legacy profile with %s", async (kind) => {
   const { profile, legacy, programArguments, stage } = await legacyProfile();
   if (kind === "standalone") {
-    const executable = path.join(profile.HOME, "aurotrone");
+    const executable = path.join(profile.HOME, "max");
     await fs.writeFile(executable, "", { mode: 0o755 });
     await fs.mkdir(path.join(profile.HOME, "runtime"));
     await fs.writeFile(
       path.join(profile.HOME, "manifest.json"),
-      JSON.stringify(standaloneManifestFixture("jit", "aurotrone", "2026.12.10", "1.4.4")),
+      JSON.stringify(standaloneManifestFixture("jit", "max", "2026.12.10", "1.4.4")),
     );
     programArguments.splice(0, 2, executable);
   } else {
@@ -253,7 +253,7 @@ it("does not replace a legacy profile unit based on a different file", async () 
   await expect(
     stageSystemdService({ ...installArgs, env: profile, programArguments }),
   ).rejects.toThrow(
-    "A different service file is in use. Aurotrone left this file unchanged. Run aurotrone --profile work gateway status to see the active file.",
+    "A different service file is in use. Max left this file unchanged. Run max --profile work gateway status to see the active file.",
   );
   expect(await fs.readFile(legacy)).toEqual(before);
 });
@@ -274,7 +274,7 @@ it.each([false, true])(
     );
     const override = hasOverride ? name : undefined;
     let savedEnv: Record<string, string> = hasOverride
-      ? { ...profile, AUROTRONE_SYSTEMD_UNIT: name }
+      ? { ...profile, MAX_SYSTEMD_UNIT: name }
       : profile;
     for (let pass = 0; pass < 2; pass++) {
       native.read.mockResolvedValue({
@@ -286,20 +286,20 @@ it.each([false, true])(
       const result = await installSystemdService({
         ...installArgs,
         env: profile,
-        environment: { ...profile, AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-work.service" },
+        environment: { ...profile, MAX_SYSTEMD_UNIT: "max-gateway-work.service" },
         programArguments,
       });
       expect(result.unitPath).toBe(legacy);
       expect(await fs.readFile(`${legacy}.bak`, "utf8")).toBe(before);
       const saved = parseSystemdInlineEnvironment(await fs.readFile(legacy, "utf8"));
-      expect(saved.AUROTRONE_PROFILE).toBe("work");
-      expect(saved.AUROTRONE_SYSTEMD_UNIT).toBe(override);
+      expect(saved.MAX_PROFILE).toBe("work");
+      expect(saved.MAX_SYSTEMD_UNIT).toBe(override);
       savedEnv = { ...profile, ...saved };
     }
     const restarts = native.exec.mock.calls.filter(([, args]) => args[0] === "restart");
     expect(restarts.map(([, args]) => args[1])).toEqual([name, name]);
     await expect(
-      fs.stat(path.join(path.dirname(unit), "aurotrone-gateway-work.service")),
+      fs.stat(path.join(path.dirname(unit), "max-gateway-work.service")),
     ).rejects.toMatchObject({ code: "ENOENT" });
   },
 );
@@ -370,7 +370,7 @@ it.each(["success", "failure", "interruption"] as const)(
     let cachedUnit = original;
     native.read.mockResolvedValue({ programArguments, environment: profile, sourcePath: unit });
     native.checkSystemUnit.mockImplementation(async (name) => {
-      if (name === "aurotrone-gateway-work@gateway.service") {
+      if (name === "max-gateway-work@gateway.service") {
         throw new Error("separate system instance");
       }
     });
@@ -385,7 +385,7 @@ it.each(["success", "failure", "interruption"] as const)(
         if (activationFailed) {
           expect(diskUnit).toBe(original);
           expect(native.checkSystemUnit.mock.calls.map(([name]) => name)).toEqual(
-            expect.arrayContaining(["aurotrone-work.service", "aurotrone-gateway-work.service"]),
+            expect.arrayContaining(["max-work.service", "max-gateway-work.service"]),
           );
           inputPresentAtReload = await fs.stat(environment).then(
             () => true,

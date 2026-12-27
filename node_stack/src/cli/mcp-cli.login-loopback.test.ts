@@ -33,8 +33,8 @@ function waitForLog(text: string): Promise<void> {
 }
 
 async function withServer(run: () => Promise<void>) {
-  await withTempHome("aurotrone-cli-mcp-loopback-home-", async () => {
-    vi.spyOn(process, "cwd").mockReturnValue(await createWorkspace("aurotrone-cli-mcp-loopback-"));
+  await withTempHome("max-cli-mcp-loopback-home-", async () => {
+    vi.spyOn(process, "cwd").mockReturnValue(await createWorkspace("max-cli-mcp-loopback-"));
     await program.parseAsync(
       [
         "mcp",

@@ -1,4 +1,4 @@
-import { asNullableRecord as readRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as readRecord } from "@max/normalization-core/record-coerce";
 import type { SessionProjectionEntry } from "./session-projection-message-identity.js";
 import type { SessionProjectionRun } from "./session-projection.js";
 
@@ -10,7 +10,7 @@ function isPendingSteerFor(
   if (!entry.pending || entry.identity?.role !== "user" || entry.identity.isImported) {
     return false;
   }
-  const metadata = readRecord(readRecord(entry.message)?.["__aurotrone"]);
+  const metadata = readRecord(readRecord(entry.message)?.["__max"]);
   return (
     metadata?.steerTargetRunId === runId ||
     (metadata?.steerTargetRunId === undefined &&
@@ -54,7 +54,7 @@ export function insertSessionProjectionEntry(
     const run = runs?.[runId];
     const target =
       !incoming.pending && !incoming.identity.isImported
-        ? readRecord(readRecord(incoming.message)?.["__aurotrone"])?.steerTargetRunId
+        ? readRecord(readRecord(incoming.message)?.["__max"])?.steerTargetRunId
         : undefined;
     const belongsToRun = (entry: SessionProjectionEntry) =>
       (entry.identity?.role === "assistant" &&

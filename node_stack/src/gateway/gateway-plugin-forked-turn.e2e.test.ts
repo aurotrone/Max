@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import {
   assertStableProviderPrefix,
@@ -380,7 +380,7 @@ describe("plugin forked turns through the real Gateway", () => {
             throw new Error("Both forks must reach the provider");
           }
           const runtimeContext = parentN.history.findIndex((item) =>
-            item.includes("Aurotrone runtime context"),
+            item.includes("Max runtime context"),
           );
           const stableLength = runtimeContext === -1 ? parentN.history.length : runtimeContext;
           const anchoredLength = stableLength + 1;
@@ -511,8 +511,8 @@ describe("plugin forked turns through the real Gateway", () => {
             assistant("Hi"),
             {
               ...assistant("Hi"),
-              api: "aurotrone-transcript",
-              provider: "aurotrone",
+              api: "max-transcript",
+              provider: "max",
               model: "delivery-mirror",
               timestamp: 3,
             },
@@ -528,7 +528,7 @@ describe("plugin forked turns through the real Gateway", () => {
               role: "user",
               content: "Start",
               timestamp: 1,
-              __aurotrone: {
+              __max: {
                 senderIsOwner: false,
                 requesterOrigin: { sessionKey: "agent:main:telegram:direct:x", senderId: "42" },
               },
@@ -538,7 +538,7 @@ describe("plugin forked turns through the real Gateway", () => {
               role: "user",
               content: "Also check this",
               timestamp: 3,
-              __aurotrone: {
+              __max: {
                 steerTargetRunId: "run-1",
                 requesterOrigin: { sessionKey: "agent:main:telegram:direct:x", senderId: "7" },
               },

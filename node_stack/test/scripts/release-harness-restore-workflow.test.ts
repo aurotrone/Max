@@ -14,7 +14,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import { readWorkflow, runWorkflowCommand } from "./ci-workflow.test-support.js";
 
 const temporary = useAutoCleanupTempDirTracker(afterEach);
-const repository = "aurotrone/aurotrone";
+const repository = "max/Max";
 const restoreName = "Restore exact trusted workflow revision";
 type Workflow = {
   jobs: Record<string, { steps: { name?: string; run?: string; env?: Record<string, string> }[] }>;
@@ -89,8 +89,8 @@ function fixture(file: string, jobName: string, fault: Fault) {
     "set-url",
     "origin",
     fault === "foreign-remote"
-      ? "https://github.com/foreign/aurotrone.git"
-      : "https://github.com/aurotrone/aurotrone.git",
+      ? "https://github.com/foreign/max.git"
+      : "https://github.com/max/Max.git",
   );
   if (fault === "symlink") {
     const other = join(root, "other-harness");
@@ -158,7 +158,7 @@ describe.skipIf(process.platform === "win32").each([
   },
   {
     label: "candidate evidence binder",
-    file: ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml",
+    file: ".github/workflows/max-live-and-e2e-checks-reusable.yml",
     job: "bind_full_release_candidate_evidence",
   },
 ])("authenticated frozen harness: $label", ({ file, job }) => {

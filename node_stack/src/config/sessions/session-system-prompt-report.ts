@@ -84,7 +84,7 @@ export type SessionSystemPromptReport = {
     schemaChars: number;
     entries: Array<{
       name: string;
-      source?: "aurotrone" | "mcp" | "client";
+      source?: "max" | "mcp" | "client";
       sourceName?: string;
       serverName?: string;
       summaryChars: number;
@@ -97,7 +97,7 @@ export type SessionSystemPromptReport = {
       schemaChars: number;
       entries: Array<{
         name: string;
-        source: "aurotrone" | "mcp" | "client";
+        source: "max" | "mcp" | "client";
         sourceName?: string;
         serverName?: string;
         schemaChars: number | null;

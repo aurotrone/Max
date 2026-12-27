@@ -14,7 +14,7 @@ import {
   GENERATED_WORKSPACE_BOOTSTRAP_FILENAMES,
 } from "../../../agents/workspace.js";
 import { containsEnvVarReference, resolveConfigEnvVars } from "../../../config/env-substitution.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { hasErrnoCode, ignoreMissingPath } from "../../../infra/errno.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import { lstatIfExists } from "../../../infra/path-existence.js";
@@ -116,7 +116,7 @@ function describeRestore(params: {
 }
 
 export async function repairSystemAgentWorkspacePin(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
   options: {
     includeOwnsRoster?: boolean;
@@ -186,7 +186,7 @@ export async function repairSystemAgentWorkspacePin(
           ? resolveConfigEnvVars(pin, env, { onMissing: () => {} })
           : pin;
         const resolvedPin = typeof resolved === "string" ? resolved : pin;
-        const probe: AurotroneConfig = {
+        const probe: MaxConfig = {
           ...cfg,
           agents: {
             ...cfg.agents,

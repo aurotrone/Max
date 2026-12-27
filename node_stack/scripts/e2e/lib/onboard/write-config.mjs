@@ -18,7 +18,7 @@ if (scenario === "guided-skip-ui") {
     gateway: {
       mode: "local",
       bind: "loopback",
-      auth: { mode: "token", token: "aurotrone-onboard-health-e2e-token" },
+      auth: { mode: "token", token: "max-onboard-health-e2e-token" },
       controlUi: { enabled: false },
     },
     agents: { defaults: { workspace } },
@@ -37,8 +37,8 @@ if (scenario === "guided-skip-ui") {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },
         entries: {
-          main: { workspace: "/tmp/aurotrone-main-workspace" },
-          ops: { workspace: "/tmp/aurotrone-ops-workspace" },
+          main: { workspace: "/tmp/max-main-workspace" },
+          ops: { workspace: "/tmp/max-ops-workspace" },
         },
       },
     },

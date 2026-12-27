@@ -1,4 +1,4 @@
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import {
   prepareColdLoadTraceEvent,
   type ColdLoadTraceEvent,

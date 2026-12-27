@@ -2,14 +2,14 @@ import path from "node:path";
 import {
   buildRandomTempFilePath as buildRandomTempFilePathBase,
   sanitizeTempFileName,
-} from "@aurotrone/fs-safe/advanced";
-import { tempWorkspace } from "@aurotrone/fs-safe/temp";
+} from "@max/fs-safe/advanced";
+import { tempWorkspace } from "@max/fs-safe/temp";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "./tmp-max-dir.js";
 
 const logger = createSubsystemLogger("infra:temp-download");
 
-export { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
+export { resolvePreferredMaxTmpDir } from "./tmp-max-dir.js";
 export { sanitizeTempFileName };
 
 type TempDownloadTarget = {
@@ -21,7 +21,7 @@ type TempDownloadTarget = {
 };
 
 function resolveTempRoot(tmpDir?: string): string {
-  return tmpDir ?? resolvePreferredAurotroneTmpDir();
+  return tmpDir ?? resolvePreferredMaxTmpDir();
 }
 
 export function buildRandomTempFilePath(params: {

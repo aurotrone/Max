@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   sessionCreatorProfileId,
   sessionIsolationProfileId,
@@ -31,10 +31,10 @@ import {
 } from "../service/jobs-tool-policy.js";
 import { applyDeclarativeJobSpec, applyJobPatch, createJob } from "../service/jobs.js";
 import {
-  matchesAurotroneIdJob,
+  matchesMaxIdJob,
   requiresCronRecreation,
   suspendedCronProfile,
-} from "../service/aurotrone-id-impact.js";
+} from "../service/max-id-impact.js";
 import { cronUpdateRequiresStreamExecAuthority } from "../stream-exec-authority.js";
 import { decodeCronStreamOperatorSource } from "../stream-operator-source.js";
 import type { CronStoredJob, CronStoreFile } from "../types.js";
@@ -88,7 +88,7 @@ export function planCronJobMutation(
   const next: CronStoreFile = { version: 1, jobs: [...previous.jobs] };
   const plan: CronJobMutationPlan = { previous, next, notifications: [], logs: [] };
   const { nowMs: now, defaultAgentId, cronConfig, configuredChannels, userTimezone } = snapshot;
-  if (mutation.kind === "reauthorize-aurotrone-id") {
+  if (mutation.kind === "reauthorize-max-id") {
     const result: NonNullable<CronJobMutationPlan["reauthorization"]> = {
       restored: [],
       skipped: [],
@@ -122,7 +122,7 @@ export function planCronJobMutation(
                 ...source,
                 captured: false,
                 operatorSourceCaptured: true,
-                reauthorizeAurotroneId: true,
+                reauthorizeMaxId: true,
               },
             },
             snapshot,
@@ -142,12 +142,12 @@ export function planCronJobMutation(
     }
     return plan;
   }
-  if (mutation.kind === "suspend-aurotrone-id") {
+  if (mutation.kind === "suspend-max-id") {
     next.jobs = previous.jobs.map((job) => {
       if (job.openAuroIdSuspension) {
         return job;
       }
-      const affected = matchesAurotroneIdJob(job, mutation.lineage);
+      const affected = matchesMaxIdJob(job, mutation.lineage);
       if (affected === null) {
         throw new Error(
           "Cannot determine automation authority. Reauthorize the missing source before reset.",
@@ -216,7 +216,7 @@ export function planCronJobMutation(
       previousJob = matches[0];
       if (previousJob?.openAuroIdSuspension) {
         throw new TypeError(
-          "Reauthorize this automation after the Aurotrone ID reset before replacing it.",
+          "Reauthorize this automation after the Max ID reset before replacing it.",
         );
       }
       if (previousJob && options.keepDeclarationFor) {
@@ -371,7 +371,7 @@ export function planCronJobMutation(
         const captured = options.operatorSource;
         const profileId = suspendedCronProfile(previousJob);
         if (
-          !options.reauthorizeAurotroneId ||
+          !options.reauthorizeMaxId ||
           !options.operatorSourceCaptured ||
           !captured ||
           mutation.patch.enabled !== true ||
@@ -383,7 +383,7 @@ export function planCronJobMutation(
             !(previousJob.streamSandbox ? options.streamSandbox : options.streamOperatorSource))
         ) {
           throw new TypeError(
-            "Reauthorize this automation from its original account with the current revision after the Aurotrone ID reset.",
+            "Reauthorize this automation from its original account with the current revision after the Max ID reset.",
           );
         }
         delete nextJob.openAuroIdSuspension;
@@ -546,10 +546,10 @@ export function planCronJobMutation(
       previousJob?.openAuroIdSuspension &&
       (!nextJob.operatorSource ||
         !isDeepStrictEqual(nextJob.operatorSource.source, options.operatorSource) ||
-        matchesAurotroneIdJob(nextJob, previousJob.openAuroIdSuspension) !== false)
+        matchesMaxIdJob(nextJob, previousJob.openAuroIdSuspension) !== false)
     ) {
       throw new TypeError(
-        "Reauthorize this automation with a new source after the Aurotrone ID reset.",
+        "Reauthorize this automation with a new source after the Max ID reset.",
       );
     }
     const sameRecipientGrant =
@@ -631,8 +631,8 @@ export function planCronJobMutation(
       nextJob.schedule.kind === "stream" &&
       !nextJob.streamSandbox &&
       !nextJob.streamOperatorSource &&
-      previousJob?.operatorSource?.source.snapshot.aurotroneIdPrincipal &&
-      !nextJob.operatorSource?.source.snapshot.aurotroneIdPrincipal
+      previousJob?.operatorSource?.source.snapshot.maxIdPrincipal &&
+      !nextJob.operatorSource?.source.snapshot.maxIdPrincipal
     ) {
       throw new TypeError(
         "Re-enable this stream from an authenticated turn before editing its source.",

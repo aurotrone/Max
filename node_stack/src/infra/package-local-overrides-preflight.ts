@@ -130,7 +130,7 @@ export function localOverrideInspectionConflict(
       reason: "target-inspection-failed" as const,
     })),
     warnings: [
-      "Local Aurotrone changes were preserved but not reapplied because the updated package could not be safely inspected.",
+      "Local Max changes were preserved but not reapplied because the updated package could not be safely inspected.",
     ],
   };
 }

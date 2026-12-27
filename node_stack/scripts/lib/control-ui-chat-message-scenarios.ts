@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Locator, Page } from "playwright";
 import type { MockGatewayControls } from "../../ui/src/test-helpers/control-ui-e2e-contract.ts";
 import { controlUiSessionPath } from "../../ui/src/test-helpers/control-ui-e2e.ts";
@@ -24,7 +24,7 @@ function message(role: string, content: unknown, index: number) {
     role,
     content,
     timestamp: 1_800_000_000_000 + index * 1_000,
-    __aurotrone: { id: `interaction-0-${index}`, seq: index + 1 },
+    __max: { id: `interaction-0-${index}`, seq: index + 1 },
   };
 }
 

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   clearAgentHarnesses,
   listRegisteredAgentHarnesses,
@@ -40,9 +40,9 @@ describe("hasResolvedThinkingCatalogEntry", () => {
 
   it.each([
     { nativeRuntime: undefined, agentRuntime: undefined, resolved: true },
-    { nativeRuntime: undefined, agentRuntime: "aurotrone", resolved: true },
-    { nativeRuntime: "aurotrone", agentRuntime: "aurotrone", resolved: true },
-    { nativeRuntime: "native-test", agentRuntime: "aurotrone", resolved: false },
+    { nativeRuntime: undefined, agentRuntime: "max", resolved: true },
+    { nativeRuntime: "max", agentRuntime: "max", resolved: true },
+    { nativeRuntime: "native-test", agentRuntime: "max", resolved: false },
   ])(
     "keeps observed=$nativeRuntime capabilities scoped to selected=$agentRuntime",
     ({ nativeRuntime, agentRuntime, resolved }) => {
@@ -59,7 +59,7 @@ describe("hasResolvedThinkingCatalogEntry", () => {
   );
 });
 
-function openAIConfig(runtime: string): AurotroneConfig {
+function openAIConfig(runtime: string): MaxConfig {
   return {
     agents: {
       defaults: {
@@ -91,7 +91,7 @@ describe("resolveEffectiveAgentRuntime", () => {
     (explicit) => {
       const supports = vi.fn<AgentHarness["supports"]>(({ modelProvider }) =>
         modelProvider?.requestTransportOverrides === "present"
-          ? { supported: false, fallbackRuntime: "aurotrone" }
+          ? { supported: false, fallbackRuntime: "max" }
           : { supported: true },
       );
       registerAgentHarness({
@@ -102,7 +102,7 @@ describe("resolveEffectiveAgentRuntime", () => {
           throw new Error("projection must not execute");
         },
       });
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         session: { store: "/synthetic/shared.sqlite" },
         agents: {
           ownership: "explicit",
@@ -123,7 +123,7 @@ describe("resolveEffectiveAgentRuntime", () => {
           sessionKey: "global",
           agentScope: { kind: "prepared", agentId: "main" },
         }),
-      ).toBe("aurotrone");
+      ).toBe("max");
       if (explicit) {
         expect(supports).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -148,11 +148,11 @@ describe("resolveEffectiveAgentRuntime", () => {
 
   it.each<{
     name: string;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     sessionEntry?: Parameters<typeof resolveEffectiveAgentRuntime>[0]["sessionEntry"];
     expected: string;
   }>([
-    { name: "implicit policy", cfg: {}, expected: "aurotrone" },
+    { name: "implicit policy", cfg: {}, expected: "max" },
     {
       name: "explicit model policy",
       cfg: {
@@ -182,13 +182,13 @@ describe("resolveEffectiveAgentRuntime", () => {
       cfg: {},
       sessionEntry: {
         agentHarnessId: "codex",
-        agentRuntimeOverride: "aurotrone",
+        agentRuntimeOverride: "max",
         modelSelectionLocked: true,
       },
       expected: "codex",
     },
   ])(
-    "applies Aurotrone placement only to implicit selection ($name)",
+    "applies Max placement only to implicit selection ($name)",
     ({ cfg, sessionEntry, expected }) => {
       expect(
         resolveEffectiveAgentRuntime({
@@ -196,20 +196,20 @@ describe("resolveEffectiveAgentRuntime", () => {
           provider: "openai",
           modelId: "gpt-5.5",
           sessionEntry,
-          placementRuntime: "aurotrone",
+          placementRuntime: "max",
         }),
       ).toBe(expected);
     },
   );
 
-  it("resolves residual auto to Aurotrone when no plugin harness is registered", () => {
+  it("resolves residual auto to Max when no plugin harness is registered", () => {
     expect(
       resolveEffectiveAgentRuntime({
         cfg: configFor("openai", "http://127.0.0.1:8080/v1"),
         provider: "openai",
         modelId: "gpt-5.6-luna",
       }),
-    ).toBe("aurotrone");
+    ).toBe("max");
   });
 
   it("uses static auto-selection facts before resolving provider routes", () => {
@@ -230,11 +230,11 @@ describe("resolveEffectiveAgentRuntime", () => {
         provider: "deepseek",
         modelId: "deepseek-v4-pro",
       }),
-    ).toBe("aurotrone");
+    ).toBe("max");
     expect(supports).not.toHaveBeenCalled();
   });
 
-  it("keeps an authored custom route on Aurotrone before registered harness selection", () => {
+  it("keeps an authored custom route on Max before registered harness selection", () => {
     const supports = vi.fn<AgentHarness["supports"]>(({ provider }) =>
       provider === "openai" ? { supported: true, priority: 100 } : { supported: false },
     );
@@ -254,7 +254,7 @@ describe("resolveEffectiveAgentRuntime", () => {
         provider: "openai",
         modelId: "gpt-5.6-luna",
       }),
-    ).toBe("aurotrone");
+    ).toBe("max");
     expect(supports).not.toHaveBeenCalled();
   });
 
@@ -265,25 +265,25 @@ describe("resolveEffectiveAgentRuntime", () => {
         id: "codex",
         label: "Codex",
         supports: () =>
-          fallback ? { supported: false, fallbackRuntime: "aurotrone" } : { supported: true },
+          fallback ? { supported: false, fallbackRuntime: "max" } : { supported: true },
         runAttempt: async () => {
           throw new Error("projection must not execute");
         },
       });
-      const cfg = openAIConfig("aurotrone");
+      const cfg = openAIConfig("max");
       expect(
         resolveEffectiveAgentRuntime({
           cfg,
           provider: "openai",
           modelId: "gpt-5.6-luna",
-          sessionEntry: { agentRuntimeOverride: "codex", agentHarnessId: "aurotrone" },
+          sessionEntry: { agentRuntimeOverride: "codex", agentHarnessId: "max" },
         }),
-      ).toBe(fallback ? "aurotrone" : "codex");
+      ).toBe(fallback ? "max" : "codex");
     },
   );
 
   it("ignores legacy harness ids when choosing a runtime", () => {
-    const cfg = openAIConfig("aurotrone");
+    const cfg = openAIConfig("max");
     expect(
       resolveEffectiveAgentRuntime({
         cfg,
@@ -291,29 +291,29 @@ describe("resolveEffectiveAgentRuntime", () => {
         modelId: "gpt-5.6-luna",
         sessionEntry: { agentHarnessId: "codex" },
       }),
-    ).toBe("aurotrone");
+    ).toBe("max");
   });
 
   it("uses configured runtime policy without session hints", () => {
-    const cfg = openAIConfig("aurotrone");
+    const cfg = openAIConfig("max");
     expect(
       resolveEffectiveAgentRuntime({
         cfg,
         provider: "openai",
         modelId: "gpt-5.6-luna",
       }),
-    ).toBe("aurotrone");
+    ).toBe("max");
   });
 
-  it("lets an explicit Aurotrone override replace configured Codex policy", () => {
+  it("lets an explicit Max override replace configured Codex policy", () => {
     expect(
       resolveEffectiveAgentRuntime({
         cfg: openAIConfig("codex"),
         provider: "openai",
         modelId: "gpt-5.6-luna",
-        sessionEntry: { agentRuntimeOverride: "aurotrone", agentHarnessId: "codex" },
+        sessionEntry: { agentRuntimeOverride: "max", agentHarnessId: "codex" },
       }),
-    ).toBe("aurotrone");
+    ).toBe("max");
   });
 
   it("keeps a supported candidate level unchanged", () => {
@@ -341,7 +341,7 @@ describe("resolveEffectiveAgentRuntime", () => {
   });
 
   it("re-evaluates every candidate from the immutable request so later support can upgrade", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           models: {

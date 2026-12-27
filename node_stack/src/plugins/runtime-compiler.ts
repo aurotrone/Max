@@ -9,7 +9,7 @@ export const catalogOperations = resolveGlobalSingleton<{
   pending?: Promise<void>;
   failure?: unknown;
 }>(
-  Symbol.for("aurotrone.controlUiPluginCatalogOperations"),
+  Symbol.for("max.controlUiPluginCatalogOperations"),
   () => ({}),
   async (state) => {
     await state.pending;

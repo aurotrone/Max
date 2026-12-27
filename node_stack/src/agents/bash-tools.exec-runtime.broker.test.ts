@@ -18,7 +18,7 @@ import { agentProcessTestEntrypoints } from "./process-runtime.test-support.js";
 
 vi.mock("node:child_process", async () => {
   const actual = await vi.importActual<typeof import("node:child_process")>("node:child_process");
-  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("max/plugin-sdk/test-node-mocks");
   const tracked = { ...actual };
   vi.spyOn(tracked, "spawn");
   return mockNodeBuiltinModule(() => Promise.resolve(actual), { spawn: tracked.spawn });
@@ -28,10 +28,10 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let home: string;
 
 beforeEach(() => {
-  home = tempDirs.make("aurotrone-exec-broker-");
+  home = tempDirs.make("max-exec-broker-");
   vi.stubEnv("HOME", home);
   vi.stubEnv("SHELL", "/bin/bash");
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(home, "state"));
 });
 
 function exec(command: string, options: Partial<Parameters<typeof runExecProcess>[0]> = {}) {
@@ -64,8 +64,8 @@ describe.skipIf(!supportsSpawnBrokerCommandTransport())("exec tool broker transp
       await using resources = new AsyncDisposableStack();
       const broker = await startBroker(resources);
       const original = await fs.readFile(`/proc/${broker.pid}/oom_score_adj`, "utf8");
-      for (const marker of ["", "aurotrone"]) {
-        vi.stubEnv("AUROTRONE_SERVICE_MARKER", marker);
+      for (const marker of ["", "max"]) {
+        vi.stubEnv("MAX_SERVICE_MARKER", marker);
         const run = await exec("read score", {
           sandbox: {
             containerName: "backend-launcher",
@@ -85,7 +85,7 @@ describe.skipIf(!supportsSpawnBrokerCommandTransport())("exec tool broker transp
 
   it("keeps detached exec callbacks on the running Gateway broker", async () => {
     await using resources = new AsyncDisposableStack();
-    vi.stubEnv("AUROTRONE_SERVICE_MARKER", "");
+    vi.stubEnv("MAX_SERVICE_MARKER", "");
     const broker = await startBroker(resources);
     const brokerSpawn = vi.spyOn(broker, "spawn");
     let run: Awaited<ReturnType<typeof runExecProcess>> | undefined;
@@ -121,7 +121,7 @@ describe.skipIf(!supportsSpawnBrokerCommandTransport())("exec tool broker transp
 
   it("captures and validates shell startup state without forking the Gateway", async () => {
     await using resources = new AsyncDisposableStack();
-    vi.stubEnv("AUROTRONE_EXEC_SHELL_SNAPSHOT", "1");
+    vi.stubEnv("MAX_EXEC_SHELL_SNAPSHOT", "1");
     await fs.writeFile(
       path.join(home, ".bashrc"),
       'printf "%s" "$PPID" > "$HOME/capture-parent"\noc_broker_fn() { printf snapshot-ok; }\n',
@@ -135,7 +135,7 @@ describe.skipIf(!supportsSpawnBrokerCommandTransport())("exec tool broker transp
       }),
     );
     const outcome = await runWithSpawnBroker(broker, async () => {
-      const run = await exec('oc_broker_fn; printf ":%s:%s" "$PWD" "$AUROTRONE_SHELL"', {
+      const run = await exec('oc_broker_fn; printf ":%s:%s" "$PWD" "$MAX_SHELL"', {
         env: { HOME: home, PATH: process.env.PATH ?? "/usr/bin:/bin" },
         scopeKey,
       });

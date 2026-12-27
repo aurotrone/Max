@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveMcpLoopbackPolicyTools,
   resolveMcpLoopbackScopedTools as resolveScopedTools,
@@ -44,13 +44,13 @@ function execTool(defaults: ExecTarget = {}) {
   };
 }
 // mock-isolation: Exercise CLI search authority with inert host tools.
-vi.mock("../aurotrone-tools.js", () => ({
-  createAurotroneToolsAsync: async ({ config }: { config: AurotroneConfig }) =>
+vi.mock("../max-tools.js", () => ({
+  createMaxToolsAsync: async ({ config }: { config: MaxConfig }) =>
     config.tools?.web?.search?.enabled === false ? [messageTool] : [searchTool, messageTool],
 }));
 // mock-isolation: Observe node-only execution without assembling unrelated coding tools.
 vi.mock("../agent-tools.async.js", () => ({
-  createAurotroneCodingToolsInternalAsync: async ({ exec }: { exec?: ExecTarget }) => [
+  createMaxCodingToolsInternalAsync: async ({ exec }: { exec?: ExecTarget }) => [
     execTool(exec),
   ],
 }));
@@ -97,7 +97,7 @@ afterEach(async () => {
   await fixture.cleanup();
 });
 
-it.each<[string, AurotroneConfig, boolean, boolean, boolean, string[]?]>([
+it.each<[string, MaxConfig, boolean, boolean, boolean, string[]?]>([
   ["automatic", {}, false, true, true],
   ["local automatic", {}, true, true, true, ["exec", "web_search", "message"]],
   ["pinned provider", { tools: { web: { search: { provider: "brave" } } } }, false, true, true],
@@ -106,7 +106,7 @@ it.each<[string, AurotroneConfig, boolean, boolean, boolean, string[]?]>([
 ])(
   "keeps registered Claude CLI native authority consistent with %s",
   async (_name, config, native, sessionSearch, managed, openAuro) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...config,
       plugins: { enabled: false },
       tools: {

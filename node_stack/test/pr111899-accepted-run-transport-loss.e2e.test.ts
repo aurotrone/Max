@@ -79,7 +79,7 @@ it(
   "keeps the accepted run id in the stderr hint and the shared JSON failure envelope after transport close",
   { timeout: 120_000 },
   async () => {
-    const fixture = await createFixture("aurotrone-pr111899-proof-", "pr111899-proof-token");
+    const fixture = await createFixture("max-pr111899-proof-", "pr111899-proof-token");
     const { stateDir, configPath } = fixture;
     let providerServer: ReturnType<typeof createServer> | undefined;
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
@@ -110,7 +110,7 @@ it(
       });
 
       proxy = await startAcceptedThenCloseProxy(`ws://127.0.0.1:${gateway.port}`);
-      setTestEnvValue("AUROTRONE_GATEWAY_URL", proxy.url);
+      setTestEnvValue("MAX_GATEWAY_URL", proxy.url);
 
       const errorMessages: string[] = [];
       const runtime: RuntimeEnv = {

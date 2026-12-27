@@ -1,14 +1,14 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { resolveFeishuReasoningPreviewEnabled } from "./reasoning-preview.js";
 
 const { getSessionEntryAsyncMock } = vi.hoisted(() => ({
   getSessionEntryAsyncMock: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/session-store-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/session-store-runtime")>(
-    "aurotrone/plugin-sdk/session-store-runtime",
+vi.mock("max/plugin-sdk/session-store-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/session-store-runtime")>(
+    "max/plugin-sdk/session-store-runtime",
   );
   return {
     ...actual,
@@ -17,7 +17,7 @@ vi.mock("aurotrone/plugin-sdk/session-store-runtime", async () => {
 });
 
 afterAll(() => {
-  vi.doUnmock("aurotrone/plugin-sdk/session-store-runtime");
+  vi.doUnmock("max/plugin-sdk/session-store-runtime");
   vi.resetModules();
 });
 
@@ -75,7 +75,7 @@ describe("resolveFeishuReasoningPreviewEnabled", () => {
       return entries[sessionKey as keyof typeof entries];
     });
 
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: { reasoningDefault: "stream" },
         entries: { Ops: { reasoningDefault: "off" } },

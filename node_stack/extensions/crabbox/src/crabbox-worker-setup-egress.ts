@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
-import { WorkerProviderError, type WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
-import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
-import { withSetupSecretEgress } from "aurotrone/plugin-sdk/secret-egress-runtime";
-import type { SecretRef } from "aurotrone/plugin-sdk/secret-ref-runtime";
+import { WorkerProviderError, type WorkerProvider } from "max/plugin-sdk/plugin-entry";
+import type { SpawnResult } from "max/plugin-sdk/process-runtime";
+import { withSetupSecretEgress } from "max/plugin-sdk/secret-egress-runtime";
+import type { SecretRef } from "max/plugin-sdk/secret-ref-runtime";
 import { runCrabboxProcess } from "./crabbox-process.js";
 import type { LeaseCommandContext } from "./crabbox-worker-command.js";
 import { assertCrabboxLeaseId, parseCrabboxProfile } from "./crabbox-worker-profile.js";
@@ -76,7 +76,7 @@ export async function runCrabboxSetupEgress(
   return await withSetupSecretEgress({ secrets: params.secrets, signal }, async (egress) => {
     signal.throwIfAborted();
     params.assertCurrent();
-    const directory = `/tmp/aurotrone-setup-egress.${randomBytes(16).toString("hex")}`;
+    const directory = `/tmp/max-setup-egress.${randomBytes(16).toString("hex")}`;
     const caFile = `${directory}/ca.pem`;
     const remoteEnv = {
       ...egress.remoteEnv,

@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync, StatementSync } from "node:sqlite";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, beforeAll, expect, it, vi, type MockInstance } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -15,11 +15,11 @@ import { createSpawnBrokerHost } from "../process/spawn-broker/host.js";
 import { GRACEFUL_CANCEL_TIMEOUT_MS } from "../process/supervisor/cancellation-policy.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { isPidDefinitelyDead } from "../shared/pid-alive.js";
-import { createCurrentAurotroneAgentDatabaseFixtures } from "../state/aurotrone-agent-db.test-support.js";
+import { createCurrentMaxAgentDatabaseFixtures } from "../state/max-agent-db.test-support.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import * as sqliteRuntime from "./bun-sqlite-library.js";
 import { onInternalDiagnosticEvent, waitForDiagnosticEventsDrained } from "./diagnostic-events.js";
 import type { DiagnosticWorkerRequestFields } from "./diagnostic-process-types.js";
@@ -140,10 +140,10 @@ function failingClosePool() {
 }
 
 beforeAll(async () => {
-  const root = tempDirs.make("aurotrone-readonly-operations-");
-  source = path.join(root, "aurotrone-agent.sqlite");
-  env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  createCurrentAurotroneAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
+  const root = tempDirs.make("max-readonly-operations-");
+  source = path.join(root, "max-agent.sqlite");
+  env = { ...process.env, MAX_STATE_DIR: root };
+  createCurrentMaxAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
     { path: source, agentId: "main" },
   ]);
   expectedIdentity = readDatabasePathIdentitySync(source).key;
@@ -190,7 +190,7 @@ it("preserves off-thread reads, queued inputs, and cancellation ownership", asyn
       awaitGateBeforeSettlement(transfer.ready, first, "Read settled before its transfer started"),
       signal,
     );
-    channel("aurotrone.memory.critical").publish(true);
+    channel("max.memory.critical").publish(true);
     now = 10;
     const command = readCommand();
     const captured = scope.run(() => runSqliteReadOnlyOperation(source, command, readOptions()));
@@ -249,9 +249,9 @@ it("preserves off-thread reads, queued inputs, and cancellation ownership", asyn
 });
 
 it("reuses workers across closed scopes without carrying database or inspection state", async () => {
-  const root = tempDirs.make("aurotrone-readonly-second-");
-  const other = path.join(root, "aurotrone-agent.sqlite");
-  createCurrentAurotroneAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
+  const root = tempDirs.make("max-readonly-second-");
+  const other = path.join(root, "max-agent.sqlite");
+  createCurrentMaxAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
     { path: other, agentId: "other" },
   ]);
   const start = spawns.mock.calls.length;
@@ -331,7 +331,7 @@ it("bounds concurrent incompatible launches to four live reader processes", asyn
       Array.from({ length: 8 }, (_, index) =>
         runRead({
           ...readOptions(),
-          env: { ...env, AUROTRONE_POOL_FIXTURE: String(index) },
+          env: { ...env, MAX_POOL_FIXTURE: String(index) },
         }),
       ),
     );
@@ -377,7 +377,7 @@ it("admits an incompatible waiter on healthy capacity after a pressure retiremen
   const pressure = vi.spyOn(hostMemory, "isMemoryPressureHigh").mockReturnValue(true);
   const pool = failingClosePool();
   const requested = captureSqliteReadOnlyWorkerLaunch(
-    { ...env, AUROTRONE_POOL_FIXTURE: "new" },
+    { ...env, MAX_POOL_FIXTURE: "new" },
     "canonical",
   );
   try {
@@ -432,7 +432,7 @@ it.skipIf(process.platform !== "linux")(
       for (let index = 0; index < 5; index++) {
         await runRead({
           ...readOptions(),
-          env: { ...env, AUROTRONE_POOL_FIXTURE: `paced-${index}` },
+          env: { ...env, MAX_POOL_FIXTURE: `paced-${index}` },
         });
       }
       const progress = await first.run(() =>
@@ -463,7 +463,7 @@ it.skipIf(process.platform !== "linux")(
     const start = spawns.mock.calls.length;
     try {
       await Promise.all(warmers.map(begin));
-      channel("aurotrone.memory.critical").publish(true);
+      channel("max.memory.critical").publish(true);
       const queued = waiting.run(() => runRead());
       const observation = observeSettlement(queued);
       const cancelled = aborting.run(() => runRead());
@@ -536,7 +536,7 @@ it.each([false, true])(
       sessions.push(session);
       events.push("spawn");
       const readerProcess = lastChild();
-      readers.set(launch.env.AUROTRONE_POOL_FIXTURE, readerProcess);
+      readers.set(launch.env.MAX_POOL_FIXTURE, readerProcess);
       readerProcess.once("close", () => events.push("close"));
       return session;
     });
@@ -546,13 +546,13 @@ it.each([false, true])(
         { ...readOptions(), mode: "operation", command: readCommand(), signal },
         captureSqliteReadOnlyWorkerLaunch(environment, "canonical"),
       );
-    const fullEnv = { ...env, AUROTRONE_POOL_FIXTURE: "caller-only" };
+    const fullEnv = { ...env, MAX_POOL_FIXTURE: "caller-only" };
     try {
       await readWith(fullEnv);
       await readWith(fullEnv);
       expect(events).toEqual(["spawn"]);
       expect(spawns.mock.calls.at(-1)?.at(-1)).toHaveProperty(
-        "env.AUROTRONE_POOL_FIXTURE",
+        "env.MAX_POOL_FIXTURE",
         "caller-only",
       );
       expect(pressure).not.toHaveBeenCalled();
@@ -562,12 +562,12 @@ it.each([false, true])(
         expected,
       ]);
       expect(events).toEqual(pressured ? ["spawn", "close", "spawn"] : ["spawn", "spawn"]);
-      expect(spawns.mock.calls.at(-1)?.at(-1)).not.toHaveProperty("env.AUROTRONE_POOL_FIXTURE");
+      expect(spawns.mock.calls.at(-1)?.at(-1)).not.toHaveProperty("env.MAX_POOL_FIXTURE");
 
       events.length = 0;
       const crossing = Promise.all([readWith(fullEnv), readWith(env)]);
       const controller = new AbortController();
-      const cancelled = readWith({ ...env, AUROTRONE_POOL_FIXTURE: "cancelled" }, controller.signal);
+      const cancelled = readWith({ ...env, MAX_POOL_FIXTURE: "cancelled" }, controller.signal);
       controller.abort(new Error("read cancelled during retirement"));
       await expect(cancelled).rejects.toThrow("read cancelled during retirement");
       await expect(crossing).resolves.toEqual([expected, expected]);
@@ -578,7 +578,7 @@ it.each([false, true])(
       const activeRead = readWith(env);
       const resume = await transfer.ready;
       try {
-        await expect(readWith({ ...env, AUROTRONE_POOL_FIXTURE: "concurrent" })).resolves.toEqual(
+        await expect(readWith({ ...env, MAX_POOL_FIXTURE: "concurrent" })).resolves.toEqual(
           expected,
         );
         expect(reader.exitCode).toBeNull();
@@ -609,7 +609,7 @@ it("retires idle readers under memory pressure and reopens for later reads", asy
     await expect(readFromPool()).resolves.toEqual(expected);
     const first = lastChild();
     expect(first.exitCode).toBeNull();
-    channel("aurotrone.memory.critical").publish(true);
+    channel("max.memory.critical").publish(true);
     const successors = Promise.all([readFromPool(), readFromPool()]);
     await expect.poll(() => first.exitCode, { timeout: 5_000 }).toBe(0);
     await sessions[0]!.closed;
@@ -637,7 +637,7 @@ it.each([false, true])(
       pool.run(
         source,
         { ...readOptions(), mode: "operation", command: readCommand(), signal },
-        captureSqliteReadOnlyWorkerLaunch({ ...env, AUROTRONE_POOL_FIXTURE: name }, "canonical"),
+        captureSqliteReadOnlyWorkerLaunch({ ...env, MAX_POOL_FIXTURE: name }, "canonical"),
       );
     const release = createDeferredCore();
     let admitted: ReturnType<typeof readFor> | undefined;
@@ -652,7 +652,7 @@ it.each([false, true])(
         await release.promise;
         await close();
       });
-      channel("aurotrone.memory.critical").publish(true);
+      channel("max.memory.critical").publish(true);
       if (cancelReservation) {
         await sessions[1]!.closed;
         await nextTurn();
@@ -698,16 +698,16 @@ it.each([false, true])(
 );
 
 it("declines an ownerless startup metadata read without blocking Gateway admission", async () => {
-  const root = tempDirs.make("aurotrone-startup-metadata-owner-");
+  const root = tempDirs.make("max-startup-metadata-owner-");
   const stateEnv = {
     ...process.env,
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_STATE_DIR: root,
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
   };
-  writeFileSync(stateEnv.AUROTRONE_CONFIG_PATH, "{}", "utf8");
-  const databasePath = path.join(root, "state", "aurotrone.sqlite");
-  openAurotroneStateDatabase({ env: stateEnv });
-  closeAurotroneStateDatabaseForTest();
+  writeFileSync(stateEnv.MAX_CONFIG_PATH, "{}", "utf8");
+  const databasePath = path.join(root, "state", "max.sqlite");
+  openMaxStateDatabase({ env: stateEnv });
+  closeMaxStateDatabaseForTest();
   const broker = createSpawnBrokerHost();
   const brokerSpawn = vi.spyOn(broker, "spawn");
   try {
@@ -743,7 +743,7 @@ it("declines an ownerless startup metadata read without blocking Gateway admissi
     expect(gateway).not.toBeNull();
     await gateway?.release();
   } finally {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await closeSqliteReadOnlyWorkersForBroker(broker);
     await broker.close();
   }

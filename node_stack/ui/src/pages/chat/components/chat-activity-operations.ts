@@ -1,5 +1,5 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { readNodePermissionRequest } from "../../../../../packages/gateway-protocol/src/node-permissions.js";
 import type { AgentActivityItem } from "../../../../../packages/gateway-protocol/src/schema/logs-chat.js";
 import {

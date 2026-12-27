@@ -2,31 +2,31 @@ import path from "node:path";
 import {
   clearActiveEmbeddedRun,
   setActiveEmbeddedRun,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { ExecApprovalsFile } from "aurotrone/plugin-sdk/exec-approvals-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { ExecApprovalsFile } from "max/plugin-sdk/exec-approvals-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import {
   runInHarnessToolAuthorityForTest,
   withAdmittedSessionTurnForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import {
   deleteSessionEntry,
   patchSessionEntry,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
+  closeMaxAgentDatabasesAsync,
   observeHostDataSql,
   useSessionStoreTempDirs,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-codex-binding-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-codex-binding-");
 
 const sharedClientMocks = vi.hoisted(() => ({
   getSharedCodexAppServerClient: vi.fn(),
@@ -82,8 +82,8 @@ vi.mock("node:fs", async () => {
   return mockRequirementsFs(codexRequirementsTomlMock);
 });
 
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>();
+vi.mock("max/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/agent-harness-runtime")>();
   return { ...actual, resolveSandboxContext: resolveSandboxContextMock };
 });
 
@@ -93,7 +93,7 @@ vi.mock("./app-server/config-layer-policy.js", async (importOriginal) => ({
 }));
 
 vi.mock(
-  import("aurotrone/plugin-sdk/conversation-binding-inspection-runtime"),
+  import("max/plugin-sdk/conversation-binding-inspection-runtime"),
   async (original) => ({
     ...(await original()),
     prepareConversationBindingInspections: (conversations) =>
@@ -133,42 +133,42 @@ vi.mock("./app-server/shared-client.js", async (importOriginal) => ({
       assertCurrent: () => undefined,
     })),
 }));
-vi.mock("aurotrone/plugin-sdk/exec-approvals-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/exec-approvals-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/exec-approvals-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/exec-approvals-runtime")>();
   return {
     ...actual,
     loadExecApprovalsReadOnlyAsync: execApprovalsRuntimeMocks.loadExecApprovalsReadOnlyAsync,
   };
 });
-vi.mock("aurotrone/plugin-sdk/agent-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-runtime")>();
+vi.mock("max/plugin-sdk/agent-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/agent-runtime")>();
   return {
     ...agentRuntimeMocks,
     findPersistedAuthProfileCredential: actual.findPersistedAuthProfileCredential,
     refreshOAuthCredentialForRuntime: actual.refreshOAuthCredentialForRuntime,
   };
 });
-vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
+vi.mock("max/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-auth")>()),
   ensureAuthProfileStoreAsync: agentRuntimeMocks.ensureAuthProfileStoreAsync,
   resolveAuthProfileOrder: providerAuthMocks.resolveAuthProfileOrder,
 }));
-vi.mock("aurotrone/plugin-sdk/agent-scope-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-scope-runtime")>()),
+vi.mock("max/plugin-sdk/agent-scope-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/agent-scope-runtime")>()),
   resolveSessionAgentIdsStrict: agentRuntimeMocks.resolveSessionAgentIdsStrict,
   resolveAgentWorkspaceDir: agentRuntimeMocks.resolveAgentWorkspaceDir,
 }));
-vi.mock("aurotrone/plugin-sdk/agent-harness-registration", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-registration")>()),
+vi.mock("max/plugin-sdk/agent-harness-registration", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/agent-harness-registration")>()),
   resolveDefaultAgentDir: agentRuntimeMocks.resolveDefaultAgentDir,
 }));
-vi.mock("aurotrone/plugin-sdk/provider-auth-aliases", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-aliases")>()),
+vi.mock("max/plugin-sdk/provider-auth-aliases", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-auth-aliases")>()),
   resolveProviderIdForAuth: agentRuntimeMocks.resolveProviderIdForAuth,
 }));
 
-import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
+import { isIncognitoSessionKey } from "max/plugin-sdk/session-key-runtime";
 import codexPlugin from "../index.js";
 import {
   consumeCodexAppServerLiveThread as consumeThread,
@@ -599,7 +599,7 @@ async function useRealConfigReader() {
   );
 }
 
-afterAll(() => closeAurotroneAgentDatabasesAsync());
+afterAll(() => closeMaxAgentDatabasesAsync());
 
 beforeEach(() => {
   for (const mocks of [
@@ -1287,7 +1287,7 @@ it("refuses legacy custom-provider bindings before connecting", async () => {
   });
   await expectReplyContaining(
     runBoundClaim(sessionFile, { pluginConfig: { appServer: { mode: "guardian" } } }),
-    "Aurotrone native Codex conversation binding cannot route interactive approvals yet",
+    "Max native Codex conversation binding cannot route interactive approvals yet",
   );
   expect(acquireClient).not.toHaveBeenCalled();
 });
@@ -1382,7 +1382,7 @@ it("rejects attaching a conversation to another session's owned thread", async (
 
   await expect(
     prepareBinding({ sessionFile: path.join(tempDir, "session.jsonl"), threadId: "thread-owned" }),
-  ).rejects.toThrow("owned by another Aurotrone session");
+  ).rejects.toThrow("owned by another Max session");
   expect(request).not.toHaveBeenCalled();
   expect(bindings.read(otherIdentity)).toMatchObject({ threadId: "thread-owned" });
 });
@@ -1448,11 +1448,11 @@ it("keeps the bound agent node exec block ahead of current-session exec host ove
   );
 
   expect(result?.handled).toBe(true);
-  expect(result?.reply?.text).toContain("Aurotrone exec host=node is active");
+  expect(result?.reply?.text).toContain("Max exec host=node is active");
   expect(acquireClient).not.toHaveBeenCalled();
 });
 
-it("blocks bound Codex CLI node turns when the current Aurotrone session is sandboxed", async () => {
+it("blocks bound Codex CLI node turns when the current Max session is sandboxed", async () => {
   const resumeCodexCliSessionOnNode = vi.fn();
   const config = { agents: { defaults: { sandbox: { mode: "all" as const } } } };
   setRuntimeConfigSnapshot(config);
@@ -1480,7 +1480,7 @@ it("blocks bound Codex CLI node turns when the current Aurotrone session is sand
   await expectReply(
     result,
     expect.stringContaining(
-      "Codex-native Codex CLI node conversation binding is unavailable because Aurotrone sandboxing is active for this session.",
+      "Codex-native Codex CLI node conversation binding is unavailable because Max sandboxing is active for this session.",
     ),
   );
   expect(resumeCodexCliSessionOnNode).not.toHaveBeenCalled();
@@ -1685,7 +1685,7 @@ it("moves queued session history while clamping rootless inherited cwd to the ag
   expect(requests[0]?.params).toMatchObject({
     ...workspacePolicy("/agent/workspace"),
     sandbox: "workspace-write",
-    developerInstructions: expect.stringContaining("bound to an Aurotrone conversation"),
+    developerInstructions: expect.stringContaining("bound to an Max conversation"),
     config: { apps: { _default: { enabled: false } }, "features.apps": false },
   });
   expect(requests[2]?.params).toMatchObject({
@@ -1813,7 +1813,7 @@ it("passes sandbox state when resolving bound turn policy", async () => {
 
   expect(result?.handled).toBe(true);
   expect(result?.reply?.text).toContain(
-    "Aurotrone native Codex conversation binding cannot route interactive approvals yet",
+    "Max native Codex conversation binding cannot route interactive approvals yet",
   );
   expect(result?.reply?.text).not.toContain(
     "legacy full exec security with ask requires Codex app-server danger-full-access",
@@ -2104,7 +2104,7 @@ it.each([
 it("refreshes stale network-proxy bound app-server threads before the turn", async () => {
   const sessionFile = await boundSession("session.jsonl", {
     threadId: "thread-old",
-    networkProxyProfileName: "aurotrone-network-stale",
+    networkProxyProfileName: "max-network-stale",
     networkProxyConfigFingerprint: "stale-proxy-config",
     conversationStartId: "start-1",
     conversationSourceTransferComplete: true,
@@ -2149,7 +2149,7 @@ it("restores the old owner and rolls back a network replacement when unsubscribe
   const sessionFile = await boundSession("network-rotation-release-failure.jsonl", {
     threadId: "thread-old",
     clientId: "client-network-rotation",
-    networkProxyProfileName: "aurotrone-network-stale",
+    networkProxyProfileName: "max-network-stale",
     networkProxyConfigFingerprint: "stale-proxy-config",
     conversationStartId: "start-1",
   });

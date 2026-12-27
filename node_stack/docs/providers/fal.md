@@ -1,13 +1,13 @@
 ---
-summary: "fal image, video, and music generation setup in Aurotrone"
+summary: "fal image, video, and music generation setup in Max"
 title: "Fal"
 read_when:
-  - You want to use fal image generation in Aurotrone
+  - You want to use fal image generation in Max
   - You need the FAL_KEY auth flow
   - You want fal defaults for image_generate, video_generate, or music_generate
 ---
 
-Aurotrone ships a bundled `fal` provider for hosted image, video, and music
+Max ships a bundled `fal` provider for hosted image, video, and music
 generation.
 
 | Property | Value                                                                           |
@@ -25,7 +25,7 @@ generation.
   </Step>
   <Step title="Set the API key">
     ```bash
-    aurotrone onboard --auth-choice fal-api-key
+    max onboard --auth-choice fal-api-key
     ```
 
     Non-interactive setups can pass `--fal-api-key <key>` or export `FAL_KEY`.
@@ -109,19 +109,19 @@ These controls do not change older fal models.
 Use `size: "auto"` or explicit dimensions such as `1536x864`.
 Dimensions must be divisible by 16, with no edge above 3840 pixels.
 Total pixels must be 655,360-8,294,400, with an aspect ratio from 1:3 to 3:1.
-Aurotrone converts aspect-ratio hints to valid dimensions.
+Max converts aspect-ratio hints to valid dimensions.
 For example, `aspectRatio: "3:2"` produces `1536x1024`.
-Use `size` to choose exact dimensions. Aurotrone rejects invalid explicit sizes.
+Use `size` to choose exact dimensions. Max rejects invalid explicit sizes.
 These models reject `resolution` overrides. Edits without geometry hints keep
 fal's automatic size selection.
 
 ```bash
-aurotrone infer image generate \
+max infer image generate \
   --model fal/openai/gpt-image-2.5/flare/text-to-image \
   --prompt "A simple red circle sticker" \
   --quality low --size 1024x1024 --json
 
-aurotrone infer image edit \
+max infer image edit \
   --model fal/openai/gpt-image-2.5/sunburst/edit \
   --file /path/to/reference.png \
   --prompt "Keep the shape and change the color to blue" \
@@ -130,7 +130,7 @@ aurotrone infer image edit \
 
 ### Krea 2
 
-Krea 2 models use fal's native Krea payload schema. Aurotrone sends
+Krea 2 models use fal's native Krea payload schema. Max sends
 `aspect_ratio`, `creativity`, and `image_style_references` instead of the
 generic `image_size` / edit-endpoint payload used by Flux. The model refs are:
 
@@ -143,15 +143,15 @@ looks. Krea defaults to `fal.creativity: "medium"`; supported values are
 `raw`, `low`, `medium`, and `high`.
 
 Krea 2 exposes aspect ratio, not `image_size`, in fal's request schema. Prefer
-`aspectRatio`; Aurotrone maps `size` to the closest supported Krea aspect ratio
+`aspectRatio`; Max maps `size` to the closest supported Krea aspect ratio
 and rejects `resolution` for Krea rather than dropping it.
 
 Use `outputFormat: "png"` when you want PNG output from fal models that expose
 `output_format`. Outside GPT Image 2.5, fal models do not declare a
-transparent-background control in Aurotrone. They report `background` as an
+transparent-background control in Max. They report `background` as an
 ignored override.
 Krea 2 endpoints do not expose an `output_format` request field through fal, so
-Aurotrone rejects `outputFormat` overrides for Krea requests.
+Max rejects `outputFormat` overrides for Krea requests.
 
 To use Krea 2 Medium:
 
@@ -207,7 +207,7 @@ The bundled `fal` video-generation provider defaults to
 
     Use a listed `text-to-video` endpoint for a prompt alone. The listed
     `image-to-video` endpoints require one starting image. For a video reference,
-    choose a Seedance `reference-to-video` endpoint. Aurotrone skips incompatible
+    choose a Seedance `reference-to-video` endpoint. Max skips incompatible
     endpoints before submission and tries the next configured fallback.
 
     HeyGen Video Agent requests send only the prompt. Reference images are
@@ -219,12 +219,12 @@ The bundled `fal` video-generation provider defaults to
     image. Other overrides for MiniMax Live and HeyGen are not forwarded and appear
     in `ignoredOverrides`, including `durationSeconds`.
 
-    Each listed endpoint has its own controls. Aurotrone selects the nearest
+    Each listed endpoint has its own controls. Max selects the nearest
     supported duration and reports the adjustment. Resolution hints are matched
     against each model's choices; hints that cannot be matched are reported as
     ignored. The endpoint schemas below were checked on December 18, 2026.
 
-    | Family | Aurotrone duration choices | Resolutions | Audio toggle |
+    | Family | Max duration choices | Resolutions | Audio toggle |
     | --- | --- | --- | --- |
     | [Kling v2.1 master](https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=fal-ai/kling-video/v2.1/master/text-to-video) | 5 or 10 seconds | Ignored | Ignored |
     | [Wan v2.2 a14b](https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=fal-ai/wan/v2.2-a14b/text-to-video) | Whole seconds from 2 to 10 | `480p`, `580p`, `720p` | Ignored |
@@ -234,10 +234,10 @@ The bundled `fal` video-generation provider defaults to
     Wan duration requests use a nominal frame budget at 16 fps, not a measured
     output duration. Omitting duration keeps the endpoint default.
 
-    No listed endpoint accepts a raw `size`. Aurotrone uses it as an aspect-ratio
+    No listed endpoint accepts a raw `size`. Max uses it as an aspect-ratio
     hint when possible; otherwise it reports it as ignored. Unlisted custom
     endpoints preserve forwarding of `size`, `aspectRatio`, `resolution`, and
-    `durationSeconds`. Their control schemas are not validated by Aurotrone.
+    `durationSeconds`. Their control schemas are not validated by Max.
 
   </Accordion>
 

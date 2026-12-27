@@ -21,8 +21,8 @@ let minimalGatewayEnv: ReturnType<typeof captureEnv> | undefined;
 const firstPublication = createDeferred();
 
 beforeAll(async () => {
-  minimalGatewayEnv = captureEnv(["AUROTRONE_TEST_MINIMAL_GATEWAY"]);
-  setTestEnvValue("AUROTRONE_TEST_MINIMAL_GATEWAY", "0");
+  minimalGatewayEnv = captureEnv(["MAX_TEST_MINIMAL_GATEWAY"]);
+  setTestEnvValue("MAX_TEST_MINIMAL_GATEWAY", "0");
   await writeGatewayConfig(boundaryConfig());
   const startup = await import("./server-startup-model-runtime.js");
   const publish = startup.publishConfiguredModelRuntimeSnapshots;
@@ -168,11 +168,11 @@ test("metadata RPCs recover from retryable startup and preserve owner isolation 
     preparePendingAgentDatabase,
     recordAgentDatabaseAdmissions,
   } = await import("../state/agent-database-admission.js");
-  const { resolveAurotroneAgentSqlitePath } = await import("../state/aurotrone-agent-db.paths.js");
+  const { resolveMaxAgentSqlitePath } = await import("../state/max-agent-db.paths.js");
   const env = { ...process.env };
   const refusal = createAgentDatabaseInspectionRefusal({
     agentId: "main",
-    paths: [resolveAurotroneAgentSqlitePath({ agentId: "main", env })],
+    paths: [resolveMaxAgentSqlitePath({ agentId: "main", env })],
     pending: true,
     reason: "Synthetic deferred startup admission",
   });

@@ -1,21 +1,21 @@
 import { createHash } from "node:crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core";
-import { flattenMarkdownToPlainText } from "@aurotrone/normalization-core/markdown-plain-text";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { normalizeOptionalString } from "@max/normalization-core";
+import { flattenMarkdownToPlainText } from "@max/normalization-core/markdown-plain-text";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type {
   WebPushDetailLevel,
   WebPushNotificationCategory,
 } from "../../packages/gateway-protocol/src/schema/push.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createCronExecutionId } from "../cron/run-id.js";
 import { sanitizeExecApprovalDisplayText } from "../infra/exec-approval-text-sanitize.js";
 import { normalizeWebPushDisplayLabel } from "../infra/push-web-preferences.js";
 import { redactToolPayloadText } from "../logging/redact.js";
 import { formatFencedCodeBlock } from "../shared/markdown-code.js";
-import { isTranscriptOnlyAurotroneAssistantMessage } from "../shared/transcript-only-aurotrone-assistant.js";
+import { isTranscriptOnlyMaxAssistantMessage } from "../shared/transcript-only-max-assistant.js";
 import { APPROVALS_SCOPE, QUESTIONS_SCOPE } from "./method-scopes.js";
-import type { OwnerAttention } from "./aurotrone-id/owner-attention.js";
+import type { OwnerAttention } from "./max-id/owner-attention.js";
 import { isNamedOperatorRoleEnforcementEnabled } from "./operator-role-enforcement.js";
 import { ADMIN_SCOPE, READ_SCOPE } from "./operator-scopes.js";
 import type { GatewayBroadcastOpts } from "./server-broadcast-types.js";
@@ -29,7 +29,7 @@ type NotificationCategory = WebPushNotificationCategory;
 type NotificationDetailLevel = WebPushDetailLevel;
 
 type NotificationRecipientAccess = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   client: GatewayClient;
   sessionAccess: () => {
     sharing: ReturnType<typeof prepareProjectedSessionSharing>;
@@ -171,7 +171,7 @@ export function resolveEventNotificationIntent(
       body: ordinaryBody ?? "An agent has a question for you.",
       identifiedBody: ordinaryBody ?? "Has a question for you.",
       labelsSession: true,
-      tag: `aurotrone-question-${id}`,
+      tag: `max-question-${id}`,
       ...(questionId ? { path: `ask/${encodeURIComponent(questionId)}` } : {}),
       requiredScopes: [READ_SCOPE, QUESTIONS_SCOPE],
       urgency: "normal",
@@ -199,7 +199,7 @@ export function resolveEventNotificationIntent(
     value.yielded !== true &&
     ((isRecord(value.message) && value.message.role === "assistant") ||
       opts?.notificationRun?.replied === true) &&
-    !isTranscriptOnlyAurotroneAssistantMessage(value.message)
+    !isTranscriptOnlyMaxAssistantMessage(value.message)
   ) {
     const sessionKey = normalizeOptionalString(value.sessionKey);
     const run = opts?.notificationRun;
@@ -215,7 +215,7 @@ export function resolveEventNotificationIntent(
       body,
       identifiedBody: "Finished its response.",
       labelsSession: true,
-      tag: `aurotrone-agent-finished-${runId}`,
+      tag: `max-agent-finished-${runId}`,
       requiredScopes: [READ_SCOPE],
       urgency: "normal",
       ...routing,
@@ -253,7 +253,7 @@ export function resolveEventNotificationIntent(
         query.set("run", runId);
       }
     }
-    const body = "Check Automations in Aurotrone.";
+    const body = "Check Automations in Max.";
     return {
       category: "scheduled-task-failed",
       title: "Automation failed",
@@ -265,7 +265,7 @@ export function resolveEventNotificationIntent(
           : agentId || jobName
             ? `An automation run failed. ${body}`
             : body,
-      tag: `aurotrone-cron-failed-${jobTag}`,
+      tag: `max-cron-failed-${jobTag}`,
       path: `automations${query.size ? `?${query}` : ""}`,
       requiredScopes: [READ_SCOPE],
       urgency: "high",
@@ -302,7 +302,7 @@ export function humanMentionNotificationIntent(
     body: "Someone mentioned you in a conversation.",
     ...(sessionTitle ? { identifiedTitle: sessionTitle } : {}),
     identifiedBody: `${senderLabel} mentioned you.`,
-    tag: `aurotrone-mention-${id}`,
+    tag: `max-mention-${id}`,
     ...(agentId ? { agentId } : {}),
     sessionKeys,
     requiredScopes: [READ_SCOPE],
@@ -329,14 +329,14 @@ export function approvalNotificationIntent(params: {
   const title = `Approval ${params.terminal ? "updated" : "requested"}`;
   const body = params.terminal
     ? "This approval is no longer pending."
-    : "Review this request in Aurotrone.";
+    : "Review this request in Max.";
   return {
     category: "approval-requested",
     title,
     ...(params.terminal ? { identifiedTitle: title } : { labelsSession: true }),
     body,
     identifiedBody: body,
-    tag: `aurotrone-approval-${params.approvalId}`,
+    tag: `max-approval-${params.approvalId}`,
     path: `approve/${encodeURIComponent(params.approvalId)}`,
     ...(params.agentId ? { agentId: params.agentId } : {}),
     sessionKeys: params.sessionKey ? [params.sessionKey] : [],
@@ -366,9 +366,9 @@ export function approvalRequestDetail(
 }
 
 const ACCESS_PAGE_PATH = "access";
-const JOIN_REQUEST_REVIEW_TITLE = "Aurotrone ID: Review join requests in Remote access";
+const JOIN_REQUEST_REVIEW_TITLE = "Max ID: Review join requests in Remote access";
 
-function aurotroneIdAttentionCopy(item: OwnerAttention): {
+function maxIdAttentionCopy(item: OwnerAttention): {
   category: NotificationCategory;
   title: string;
   identifiedTitle?: string;
@@ -383,9 +383,9 @@ function aurotroneIdAttentionCopy(item: OwnerAttention): {
     return {
       category: "approval-requested",
       title: "Browser sign-in waiting for approval",
-      identifiedTitle: "Aurotrone ID: Review browser sign-in requests",
+      identifiedTitle: "Max ID: Review browser sign-in requests",
       identifiedBody: `${who} is asking to sign in from ${label(item.browser) ?? "a new browser"}.`,
-      path: "?aurotroneId=approve-browser",
+      path: "?maxId=approve-browser",
     };
   }
   if (item.kind === "member-join") {
@@ -430,31 +430,31 @@ function aurotroneIdAttentionCopy(item: OwnerAttention): {
       : `Remote access is off: a key file ${item.reason === "key_mismatch" ? "doesn't match" : "is missing"}.`;
   return {
     category: "account-security",
-    title: "Aurotrone ID remote access needs attention",
-    identifiedBody: `${cause} On the computer running Aurotrone, open the Control UI and choose “Move to new keys” from the account menu.`,
-    path: "?aurotroneId=move-keys",
+    title: "Max ID remote access needs attention",
+    identifiedBody: `${cause} On the computer running Max, open the Control UI and choose “Move to new keys” from the account menu.`,
+    path: "?maxId=move-keys",
   };
 }
 
-export function aurotroneIdAttentionIntent(params: {
+export function maxIdAttentionIntent(params: {
   item: OwnerAttention;
   ownerProfileId: string | undefined;
   isOwnerCurrent: () => boolean;
   isCurrent: () => boolean;
 }): NotificationIntent {
   const { item, ownerProfileId } = params;
-  const copy = aurotroneIdAttentionCopy(item);
+  const copy = maxIdAttentionCopy(item);
   const id = createHash("sha256").update(item.id).digest("base64url");
   return {
     category: copy.category,
     title: copy.title,
-    identifiedTitle: copy.identifiedTitle ?? "Aurotrone ID",
+    identifiedTitle: copy.identifiedTitle ?? "Max ID",
     body:
       copy.category === "approval-requested"
-        ? "Aurotrone ID needs your approval."
-        : "Aurotrone ID needs your attention.",
+        ? "Max ID needs your approval."
+        : "Max ID needs your attention.",
     identifiedBody: copy.identifiedBody,
-    tag: `aurotrone-id-${item.kind}-${id}`,
+    tag: `max-id-${item.kind}-${id}`,
     path: copy.path,
     accountWide: true,
     sessionKeys: [],
@@ -465,7 +465,7 @@ export function aurotroneIdAttentionIntent(params: {
         return false;
       }
       if (client.connect.device) {
-        return client.internal?.aurotroneIdPrincipal?.kind === "owner";
+        return client.internal?.maxIdPrincipal?.kind === "owner";
       }
       return (
         ownerProfileId !== undefined &&

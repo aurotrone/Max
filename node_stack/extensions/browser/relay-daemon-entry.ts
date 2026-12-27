@@ -29,7 +29,7 @@ async function main(): Promise<void> {
   if (import.meta.url.includes("/releases/")) {
     try {
       const { holdPackageReleaseLeaseForModule } =
-        await import("aurotrone/plugin-sdk/process-runtime");
+        await import("max/plugin-sdk/process-runtime");
       holdPackageReleaseLeaseForModule(import.meta.url);
     } catch {}
   }
@@ -46,6 +46,6 @@ async function main(): Promise<void> {
 }
 
 void main().catch((error: unknown) => {
-  process.stderr.write(`aurotrone relay daemon failed: ${String(error)}\n`);
+  process.stderr.write(`max relay daemon failed: ${String(error)}\n`);
   process.exitCode = 1;
 });

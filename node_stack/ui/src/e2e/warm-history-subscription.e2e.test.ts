@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { persistColdLoadWarmState } from "../../../scripts/lib/control-ui-bench-warm-state.ts";
@@ -38,7 +38,7 @@ const sessions = inventory.sidebarListInput.rows.map((row) =>
 const message = (seq: number, text: string, id = `entry-${seq}`) => ({
   role: seq % 2 ? "user" : "assistant",
   content: text,
-  __aurotrone: { id, seq },
+  __max: { id, seq },
 });
 const cached = [message(1, "Saved question"), message(2, "Saved answer")];
 const added = [message(3, "Next question"), message(4, "Next answer")];
@@ -138,7 +138,7 @@ suite.define(() => {
         await waitForControlUiInitialRoster(page);
         await page.waitForFunction(() =>
           Object.keys(localStorage).some((key) =>
-            key.startsWith("aurotrone.control.bootRecord.v1:"),
+            key.startsWith("max.control.bootRecord.v1:"),
           ),
         );
         await page
@@ -193,8 +193,8 @@ suite.define(() => {
                     ? []
                     : added.map((entry) => ({
                         message: entry,
-                        messageId: entry["__aurotrone"].id,
-                        messageSeq: entry["__aurotrone"].seq,
+                        messageId: entry["__max"].id,
+                        messageSeq: entry["__max"].seq,
                       })),
               },
         );
@@ -277,8 +277,8 @@ suite.define(() => {
                   deltaCursor: "retired-owner-cursor",
                   messages: added.map((entry) => ({
                     message: entry,
-                    messageId: entry["__aurotrone"].id,
-                    messageSeq: entry["__aurotrone"].seq,
+                    messageId: entry["__max"].id,
+                    messageSeq: entry["__max"].seq,
                   })),
                 },
               },

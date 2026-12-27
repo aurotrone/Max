@@ -1,4 +1,4 @@
-import { Aurotrone } from "./client.js";
+import { Max } from "./client.js";
 import { EventHub } from "./event-hub.js";
 import type * as SDK from "./types.js";
 
@@ -24,7 +24,7 @@ type FakeResponse =
   | FakeResponseValue
   | ((params: unknown, transport: FakeTransport) => Promise<FakeResponseValue> | FakeResponseValue);
 
-export class FakeTransport implements SDK.AurotroneTransport {
+export class FakeTransport implements SDK.MaxTransport {
   readonly calls: RequestCall[] = [];
   private readonly eventHub = new EventHub<SDK.GatewayEvent>({ replayLimit: 100 });
   emit = (event: SDK.GatewayEvent): void => this.eventHub.publish(event);
@@ -49,10 +49,10 @@ export class FakeTransport implements SDK.AurotroneTransport {
 
 export function createClientFixture(responses: Record<string, FakeResponse> = {}) {
   const transport = new FakeTransport(responses);
-  return { transport, oc: new Aurotrone({ transport }) };
+  return { transport, oc: new Max({ transport }) };
 }
 
-export async function observeGatewaySequence(oc: Aurotrone, seq: number) {
+export async function observeGatewaySequence(oc: Max, seq: number) {
   for await (const event of oc.events((eventLocal) => eventLocal.raw?.seq === seq)) {
     return event;
   }

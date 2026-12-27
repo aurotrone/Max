@@ -1,4 +1,4 @@
-import { stableStringify } from "@aurotrone/normalization-core";
+import { stableStringify } from "@max/normalization-core";
 import { isPluginJsonValue } from "../../plugins/host-hook-json.js";
 import { normalizeToolPolicyName } from "../tool-policy.js";
 import {
@@ -253,7 +253,7 @@ export function readCodexToolResponse(rawPayload: JsonValue): unknown {
 
 export function readNativeHookRelayApprovalMode(rawPayload: JsonValue): "report" | undefined {
   const payload = isJsonObject(rawPayload) ? rawPayload : {};
-  return payload.aurotrone_approval_mode === "report" ? "report" : undefined;
+  return payload.max_approval_mode === "report" ? "report" : undefined;
 }
 
 export function resolveNativeHookToolName(

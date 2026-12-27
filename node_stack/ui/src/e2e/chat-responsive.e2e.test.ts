@@ -92,7 +92,7 @@ function messageContextState(group: Element) {
   const summary = group.querySelector(".msg-meta__summary")!;
   const details = group.querySelector(".msg-meta__details")!;
   const popup = group
-    .querySelector("aurotrone-tooltip.msg-meta")!
+    .querySelector("max-tooltip.msg-meta")!
     .shadowRoot?.querySelector(".tooltip-surface[popover]");
   const rect = details.getBoundingClientRect();
   const target = document.elementFromPoint(rect.left + 8, rect.top + rect.height / 2);
@@ -160,7 +160,7 @@ async function createSharedAppPage(): Promise<Page> {
       assistantName: "Auro",
       historyMessages: [
         {
-          __aurotrone: { runId: "context-fixture-run" },
+          __max: { runId: "context-fixture-run" },
           content: [{ text: SHARED_APP_CONTEXT_TEXT, type: "text" }],
           model: "openai/gpt-5.5",
           role: "assistant",
@@ -274,7 +274,7 @@ suite.define(() => {
         await page.setViewportSize(DESKTOP_VIEWPORT);
         await scrollChatThreadToTop(page);
         const group = page.locator(".chat-group").filter({ hasText: SHARED_APP_CONTEXT_TEXT });
-        const tooltip = group.locator("aurotrone-tooltip.msg-meta");
+        const tooltip = group.locator("max-tooltip.msg-meta");
         const context = tooltip.locator(".msg-meta__details");
         const summary = tooltip.locator(".msg-meta__summary");
         const messageText = group.locator(".chat-text").first();
@@ -351,7 +351,7 @@ suite.define(() => {
     expect(await page.getByText(/MEDIA:/u).count()).toBe(0);
     for (const [fileName, type, , playback] of SHARED_APP_PLAYBACK_MEDIA) {
       const player = page
-        .locator(type === "audio" ? "aurotrone-chat-audio-player" : "aurotrone-chat-video-player")
+        .locator(type === "audio" ? "max-chat-audio-player" : "max-chat-video-player")
         .filter({ hasText: fileName });
       await player.waitFor({ state: "attached", timeout: 10_000 });
       expect(await player.evaluate((element) => (element as { playback?: unknown }).playback)).toBe(
@@ -419,14 +419,14 @@ suite.define(() => {
       expect(
         await bubble
           .getByText(
-            "Not sent · Aurotrone can’t attach this file type. If the file is saved in this session, download it from Files, or ask the agent for a ZIP containing the original file.",
+            "Not sent · Max can’t attach this file type. If the file is saved in this session, download it from Files, or ask the agent for a ZIP containing the original file.",
           )
           .count(),
       ).toBe(5);
       expect(
         await bubble
           .getByText(
-            "Not sent · Aurotrone couldn’t deliver this file. Ask the agent to send it again.",
+            "Not sent · Max couldn’t deliver this file. Ask the agent to send it again.",
           )
           .count(),
       ).toBe(1);

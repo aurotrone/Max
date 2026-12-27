@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { ok } from "@aurotrone/normalization-core/result";
+import { expectDefined } from "@max/normalization-core/expect";
+import { ok } from "@max/normalization-core/result";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import {
   createTalkFileTranscriptionSession,
   resolveTalkFileTranscriptionConfig,
@@ -37,7 +37,7 @@ const providerMetadata = {
   id: providerId,
   contracts: { mediaUnderstandingProviders: [providerId] },
 };
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   models: { providers: { [providerId]: providerConfig } },
   tools: {
     media: {

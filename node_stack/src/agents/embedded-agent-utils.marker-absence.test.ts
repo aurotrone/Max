@@ -129,7 +129,7 @@ it.each([
   "[docs](https://example.com)\nContext: ordinary prose",
   "[^note]: Ordinary footnote\nInline Context: prose",
   "\n\tContext: \t\r\n<active_memory_plugin>\nPrivate context\n</active_memory_plugin>\n\nVisible answer",
-  'Conversation info: ⟦aurotrone:ctx⟧\n```json\n{"id":"synthetic"}\n```\n\nVisible answer',
+  'Conversation info: ⟦max:ctx⟧\n```json\n{"id":"synthetic"}\n```\n\nVisible answer',
   ...["\u2028", "\u2029"].flatMap((boundary) => [
     `Before.\n${boundary}Context:\n<active_memory_plugin>\nPrivate context\n</active_memory_plugin>\n\nVisible answer`,
     `Before.\nContext:${boundary}\n<active_memory_plugin>\nPrivate context\n</active_memory_plugin>\n\nVisible answer`,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveSilentReplySettings } from "./silent-reply.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 describe("silent reply config resolution", () => {
   it("requires a reply by default for every conversation type", () => {
@@ -19,7 +19,7 @@ describe("silent reply config resolution", () => {
   });
 
   it("applies configured group defaults only to group conversations", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           silentReply: {
@@ -43,7 +43,7 @@ describe("silent reply config resolution", () => {
   });
 
   it("lets surface overrides beat the default policy", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           silentReply: {

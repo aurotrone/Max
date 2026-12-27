@@ -1,10 +1,10 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { messageToolOwnsVisibleReply } from "../../auto-reply/source-reply-delivery-mode.js";
 import { getRuntimeConfig } from "../../config/config.js";
 import { canonicalizeMainSessionAlias } from "../../config/sessions/main-session.js";
 import { sessionEntryForkedFromParent } from "../../config/sessions/session-entry-lineage.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   assertContextEngineHostSupport,
   buildGenericCliContextEngineHostSupport,
@@ -26,7 +26,7 @@ import {
 } from "../../gateway/mcp-http.runtime.js";
 import { buildMcpToolSchema } from "../../gateway/mcp-http.schema.js";
 import { getAgentRunContext } from "../../infra/agent-run-registry.js";
-import { buildSystemAgentToolsMcpServerConfig } from "../../mcp/aurotrone-tools-serve-config.js";
+import { buildSystemAgentToolsMcpServerConfig } from "../../mcp/max-tools-serve-config.js";
 import { CliBackendAuthProfilePreparationError } from "../../plugins/cli-backend-errors.js";
 import type {
   CliBackendPreparedExecution,
@@ -98,7 +98,7 @@ import { createMemoryScribeWork } from "../knowledge-memory-scribe.js";
 import type { ResolvedProviderAuth } from "../model-auth-runtime-shared.js";
 import { findModelByNativeAlias } from "../model-catalog-lookup.js";
 import { recordAdmittedModelRoutingDecision } from "../model-routing-decision.js";
-import type { AurotroneSharedToolsOptions } from "../aurotrone-tools.types.js";
+import type { MaxSharedToolsOptions } from "../max-tools.types.js";
 import {
   resolveRuntimeChannelPromptContext,
   resolveSessionPromptRoute,
@@ -255,7 +255,7 @@ async function prepareCliRunContextWithinReadFence(
           ...runConfig.agents,
           entries: { [sessionOwner]: {} },
         },
-      } satisfies AurotroneConfig);
+      } satisfies MaxConfig);
   const { started, startedMonotonicMs } = captureCliRunStartTime();
   const executionMode = params.executionMode ?? "agent";
   const isSideQuestion = executionMode === "side-question";
@@ -380,7 +380,7 @@ async function prepareCliRunContextWithinReadFence(
   }
   if (params.cliToolAvailability !== undefined && !canEnforceExactToolAvailability) {
     throw new AgentHarnessToolPolicyError(
-      `CLI backend "${backendResolved.id}" cannot enforce this run's tool cap. Upgrade its plugin and retry; if current, ask its maintainer to add exact-cap support. Aurotrone did not start the run.`,
+      `CLI backend "${backendResolved.id}" cannot enforce this run's tool cap. Upgrade its plugin and retry; if current, ask its maintainer to add exact-cap support. Max did not start the run.`,
     );
   }
   const requestedNoNativeTools = params.cliToolAvailability?.native.length === 0;
@@ -852,7 +852,7 @@ async function prepareCliRunContextWithinReadFence(
       (backendResolved.nativeToolMode === "selectable" && !canEnforceExactToolAvailability))
   ) {
     throw new Error(
-      `CLI backend "${backendResolved.id}" cannot enforce before_prompt_build tool restrictions. Use a backend with exact tool availability or remove the hook restriction. Aurotrone did not start the run.`,
+      `CLI backend "${backendResolved.id}" cannot enforce before_prompt_build tool restrictions. Use a backend with exact tool availability or remove the hook restriction. Max did not start the run.`,
     );
   }
   if (
@@ -999,11 +999,11 @@ async function prepareCliRunContextWithinReadFence(
   const prepareNativeWorktreeWorkspaceBinding = () => {
     if (!mcpLoopbackRuntime || !mcpGrant) {
       throw new Error(
-        "This CLI backend cannot bind tools to an isolated workspace. Use Aurotrone’s managed worktree action.",
+        "This CLI backend cannot bind tools to an isolated workspace. Use Max’s managed worktree action.",
       );
     }
     if (!activeWorkspaceCapture) {
-      throw new Error("Worktree isolation needs an active Aurotrone run. Start a new turn.");
+      throw new Error("Worktree isolation needs an active Max run. Start a new turn.");
     }
     return activeWorkspaceCapture.prepareWorkspaceBinding();
   };
@@ -1087,7 +1087,7 @@ async function prepareCliRunContextWithinReadFence(
       activate: (
         captureKey: string,
         assertCurrent: () => void,
-        getCurrentUserMessages?: AurotroneSharedToolsOptions["getCurrentUserMessages"],
+        getCurrentUserMessages?: MaxSharedToolsOptions["getCurrentUserMessages"],
       ) => {
         const activated = activateMcpLoopbackClientGrantCapture({
           token: activeToken,
@@ -1187,8 +1187,8 @@ async function prepareCliRunContextWithinReadFence(
       additionalConfig: exclusiveMcp ? undefined : loopbackServerConfig,
       env: mcpClientGrantCapture
         ? {
-            AUROTRONE_MCP_TOKEN: mcpClientGrantCapture.transportToken,
-            AUROTRONE_MCP_CLI_CAPTURE_KEY: "",
+            MAX_MCP_TOKEN: mcpClientGrantCapture.transportToken,
+            MAX_MCP_CLI_CAPTURE_KEY: "",
           }
         : undefined,
       warn: (message) => cliBackendLog.warn(message),
@@ -1532,7 +1532,7 @@ async function prepareCliRunContextWithinReadFence(
           agentId: sessionAgentId,
           systemPrompt: builtSystemPrompt,
           openAuroMcpToolNames: systemAgentMcpConfig
-            ? ["aurotrone"]
+            ? ["max"]
             : bundleMcpEnabled
               ? projectedToolNames
               : [],
@@ -1589,7 +1589,7 @@ async function prepareCliRunContextWithinReadFence(
           tools: promptTools,
         })
       : undefined;
-    const shouldPrepareAurotroneHistoryPrompt =
+    const shouldPrepareMaxHistoryPrompt =
       !skipsTurnPreparation && (!reusableCliSessionId || allowRawTranscriptReseed);
     const authorizedPromptBuildResult = await runCliAuthorizedPromptBuild({
       hookRunner: promptBuildHookRunner,
@@ -1605,7 +1605,7 @@ async function prepareCliRunContextWithinReadFence(
       history: {
         replayed: Boolean(
           sessionPromptContext?.resumeContext ||
-          (shouldPrepareAurotroneHistoryPrompt && sessionPromptContext?.reseedMessages.length),
+          (shouldPrepareMaxHistoryPrompt && sessionPromptContext?.reseedMessages.length),
         ),
         gapNotice: Boolean(sessionPromptContext?.sessionGapContext),
       },
@@ -1695,7 +1695,7 @@ async function prepareCliRunContextWithinReadFence(
         promptForHooks = current.renderPrompt(promptForHooks, preferResumableText);
       }
     }
-    const historyInput = shouldPrepareAurotroneHistoryPrompt
+    const historyInput = shouldPrepareMaxHistoryPrompt
       ? await prepareCliSessionHistoryInput({
           messages: sessionPromptContext?.reseedMessages ?? [],
           prompt: historyPromptCurrentTurn,
@@ -1796,7 +1796,7 @@ async function prepareCliRunContextWithinReadFence(
         fallbackReason: params.modelRoutingProvenance?.fallbackReason,
       });
     }
-    const contextHandoff = shouldPrepareAurotroneHistoryPrompt
+    const contextHandoff = shouldPrepareMaxHistoryPrompt
       ? sessionPromptContext?.contextHandoff
       : undefined;
     const prepared: PreparedCliRunContext = {
@@ -1846,7 +1846,7 @@ async function prepareCliRunContextWithinReadFence(
                 processBackend = {
                   ...preparedBackendFinal,
                   backend: overlay.backend,
-                  env: { ...preparedBackendFinal.env, AUROTRONE_MCP_TOKEN: capture.transportToken },
+                  env: { ...preparedBackendFinal.env, MAX_MCP_TOKEN: capture.transportToken },
                   prepareCaptureAttempt: overlay.prepareCaptureAttempt,
                   mcpClientGrantCapture: capture,
                 };

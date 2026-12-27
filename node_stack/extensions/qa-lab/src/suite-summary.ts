@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { asSafeIntegerInRange, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { asSafeIntegerInRange, isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { QaSuiteArtifactError } from "./errors.js";
 import {
   getEffectiveQaEvidenceEntries,

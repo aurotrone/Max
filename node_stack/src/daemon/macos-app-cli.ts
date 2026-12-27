@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { readRegularFile } from "@aurotrone/fs-safe/advanced";
+import { readRegularFile } from "@max/fs-safe/advanced";
 import { normalizeProfileName } from "../cli/profile-utils.js";
 import { isExecutableFile } from "../infra/executable-path.js";
 import { servingGitReleaseSlot } from "../infra/git-release-paths.js";
@@ -24,23 +24,23 @@ export function macosAppCliDispatch(root: string, env: NodeJS.ProcessEnv, dirs: 
   const siblings = runtimeCliPaths(runtime, process.execPath)
     .map((file) => `[ "$cli" -ef ${quote(file)} ]`)
     .join(" || ");
-  const cli = macosAppCliScripts(state, normalizeProfileName(env.AUROTRONE_PROFILE) ?? "default");
-  const entry = fs.realpathSync.native(path.join(root, "aurotrone.mjs"));
+  const cli = macosAppCliScripts(state, normalizeProfileName(env.MAX_PROFILE) ?? "default");
+  const entry = fs.realpathSync.native(path.join(root, "max.mjs"));
   const matches = [cli.script, ...cli.previous]
     .map((script) => `printf '%s' ${quote(script)} | /usr/bin/cmp -s - "$profile"`)
     .join(" || ");
-  return `profile=${quote(path.join(state, "bin/aurotrone"))}
+  return `profile=${quote(path.join(state, "bin/max"))}
 use_profile_cli() {
   if [ "$cli" -ef "$profile" ]; then return 0; fi
   ${siblings} || return 1
   for dir in ${dirs.map(quote).join(" ")}; do
-    [ "$dir/aurotrone" -ef "$profile" ] && return 0
+    [ "$dir/max" -ef "$profile" ] && return 0
   done
   return 1
 }
 if use_profile_cli &&
    [ -f "$profile" ] && [ -x "$profile" ] && [ ! -L "$profile" ] && { ${matches}; }; then
-  AUROTRONE_RELEASE_LAUNCHER_FORWARDED=1 exec ${quote(process.execPath)} ${quote(entry)} "$@"
+  MAX_RELEASE_LAUNCHER_FORWARDED=1 exec ${quote(process.execPath)} ${quote(entry)} "$@"
 fi`;
 }
 
@@ -61,15 +61,15 @@ export async function resolveMacosAppCliBinDir(params: {
       !(
         seed.length === 4 &&
         !seed[0]?.startsWith(".") &&
-        seed.slice(1).join("/") === "lib/node_modules/aurotrone"
+        seed.slice(1).join("/") === "lib/node_modules/max"
       ) &&
       readPackageReleaseSlotSync(slot)?.releaseRoot !== root
     ) {
       return undefined;
     }
-    const profile = normalizeProfileName(params.env.AUROTRONE_PROFILE) ?? "default";
+    const profile = normalizeProfileName(params.env.MAX_PROFILE) ?? "default";
     const cli = macosAppCliScripts(state, profile);
-    const launcher = path.join(state, "bin/aurotrone");
+    const launcher = path.join(state, "bin/max");
     if (
       (await readInstallOwner(cli.packageRoot))?.owner !== "macos-app" ||
       !isExecutableFile(launcher) ||
@@ -91,7 +91,7 @@ export async function resolveMacosAppCliBinDir(params: {
         !(await isManagedReleaseLauncher(cli.releaseLauncher, params.env)) ||
         (await readInstallOwner(selectedRoot))?.owner !== "macos-app" ||
         fs.realpathSync.native(entry) !==
-          fs.realpathSync.native(path.join(selectedRoot, "aurotrone.mjs"))
+          fs.realpathSync.native(path.join(selectedRoot, "max.mjs"))
       ) {
         return undefined;
       }
@@ -129,10 +129,10 @@ export async function resolveMacosAppServiceEnv(
   }
   const cwd = command.workingDirectory ?? "/";
   const absolute = dirs.map((dir) => (path.isAbsolute(dir) ? dir : `${cwd}/${dir}`));
-  const saved = command.environment?.AUROTRONE_PATH_BOOTSTRAPPED;
+  const saved = command.environment?.MAX_PATH_BOOTSTRAPPED;
   const bootstrap = resolveAppPathBootstrap(absolute, bin, runtime, previousRuntime, saved);
   if (bootstrap && bootstrap !== saved) {
-    updates.AUROTRONE_PATH_BOOTSTRAPPED = bootstrap;
+    updates.MAX_PATH_BOOTSTRAPPED = bootstrap;
   }
   if (!dirs.includes(bin) && !hasNonRuntimeCli(absolute, runtime, bootstrap)) {
     updates.PATH = [...dirs, bin].join(":");

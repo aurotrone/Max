@@ -1,5 +1,5 @@
-import type { Model, ModelRequestHeaders, SimpleStreamOptions } from "aurotrone/plugin-sdk/llm";
-import { collectProviderApiKeysForExecution } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import type { Model, ModelRequestHeaders, SimpleStreamOptions } from "max/plugin-sdk/llm";
+import { collectProviderApiKeysForExecution } from "max/plugin-sdk/provider-auth-runtime";
 import { parseGeminiAuth } from "./gemini-auth.js";
 import { isOfficialGoogleAiStudioBaseUrl } from "./provider-policy.js";
 

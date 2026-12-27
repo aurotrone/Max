@@ -1,15 +1,15 @@
 import os from "node:os";
 import path from "node:path";
 import { clearTimeout as clearNodeTimeout, setTimeout as setNodeTimeout } from "node:timers";
-import type { PermissionExec as ExecFn } from "@aurotrone/fs-safe/advanced";
+import type { PermissionExec as ExecFn } from "@max/fs-safe/advanced";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { resolveAuthProfileDatabaseFilePaths } from "../agents/auth-profiles/sqlite.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig, ConfigFileSnapshot } from "../config/config.js";
+import type { MaxConfig, ConfigFileSnapshot } from "../config/config.js";
 import { collectIncludePathsRecursive } from "../config/includes-scan.js";
 import { resolveOAuthDir } from "../config/paths.js";
 import { runExec } from "../process/exec.js";
@@ -169,7 +169,7 @@ export async function collectSandboxBrowserHashLabelFindings(params?: {
   };
   const containers = await readSandboxBrowserDocker(
     probeOptions,
-    ["ps", "-a", "--filter", "label=aurotrone.sandboxBrowser=1", "--format", "{{.Names}}"],
+    ["ps", "-a", "--filter", "label=max.sandboxBrowser=1", "--format", "{{.Names}}"],
     readDockerOutputLines,
   );
   if (!containers || containers.length === 0) {
@@ -189,7 +189,7 @@ export async function collectSandboxBrowserHashLabelFindings(params?: {
       [
         "inspect",
         "-f",
-        '{{ index .Config.Labels "aurotrone.configHash" }}\t{{ index .Config.Labels "aurotrone.browserConfigEpoch" }}',
+        '{{ index .Config.Labels "max.configHash" }}\t{{ index .Config.Labels "max.browserConfigEpoch" }}',
         containerName,
       ],
       (stdout) => {
@@ -240,7 +240,7 @@ export async function collectSandboxBrowserHashLabelFindings(params?: {
       detail:
         `Containers: ${missingHash.join(", ")}. ` +
         "These browser containers predate hash-based drift checks and may miss security remediations until recreated.",
-      remediation: `${formatCliCommand("aurotrone sandbox recreate --browser --all")} (add --force to skip prompt).`,
+      remediation: `${formatCliCommand("max sandbox recreate --browser --all")} (add --force to skip prompt).`,
     });
   }
 
@@ -251,8 +251,8 @@ export async function collectSandboxBrowserHashLabelFindings(params?: {
       title: "Sandbox browser container hash epoch is stale",
       detail:
         `Containers: ${staleEpoch.join(", ")}. ` +
-        `Expected aurotrone.browserConfigEpoch=${browserHashEpoch}.`,
-      remediation: `${formatCliCommand("aurotrone sandbox recreate --browser --all")} (add --force to skip prompt).`,
+        `Expected max.browserConfigEpoch=${browserHashEpoch}.`,
+      remediation: `${formatCliCommand("max sandbox recreate --browser --all")} (add --force to skip prompt).`,
     });
   }
 
@@ -265,7 +265,7 @@ export async function collectSandboxBrowserHashLabelFindings(params?: {
         `Containers: ${nonLoopbackPublished.join(", ")}. ` +
         "Sandbox browser observer/control ports should stay loopback-only to avoid unintended remote access.",
       remediation:
-        `${formatCliCommand("aurotrone sandbox recreate --browser --all")} (add --force to skip prompt), ` +
+        `${formatCliCommand("max sandbox recreate --browser --all")} (add --force to skip prompt), ` +
         "then verify published ports are bound to 127.0.0.1.",
     });
   }
@@ -284,7 +284,7 @@ function buildSandboxBrowserDockerProbeTimeoutFinding(timeoutMs: number): Securi
     title: "Sandbox browser Docker audit check timed out",
     detail:
       `Docker did not answer within ${timeoutMs}ms while checking sandbox browser containers. ` +
-      "Aurotrone skipped any remaining sandbox browser container drift checks for this status run.",
+      "Max skipped any remaining sandbox browser container drift checks for this status run.",
     remediation:
       "Retry after Docker is responsive, or recreate sandbox browser containers if drift is suspected.",
   };
@@ -369,7 +369,7 @@ export async function hasWritableDarwinAcl(directory: string): Promise<boolean> 
 }
 
 export async function collectStateDeepFilesystemFindings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   platform?: NodeJS.Platform;

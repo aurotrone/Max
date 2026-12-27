@@ -1,5 +1,5 @@
-import { jsonResponse } from "aurotrone/plugin-sdk/test-env";
-import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
+import { jsonResponse } from "max/plugin-sdk/test-env";
+import { installPinnedHostnameTestHooks } from "max/plugin-sdk/test-media-understanding";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { binaryResponse, stubFetch } from "./provider-test-helpers.js";
 import { buildVydraSpeechProvider } from "./speech-provider.js";
@@ -43,7 +43,7 @@ describe("vydra speech profile default", () => {
 
       expect(providerConfig.voiceId).toBe(expectedVoice);
       await provider.synthesize({
-        text: "Aurotrone test",
+        text: "Max test",
         cfg: {},
         providerConfig,
         target: "audio-file",
@@ -54,7 +54,7 @@ describe("vydra speech profile default", () => {
       const body: unknown = fetchMock.mock.calls[0]?.[1]?.body;
       assert(typeof body === "string");
       expect(JSON.parse(body)).toEqual({
-        text: "Aurotrone test",
+        text: "Max test",
         voice_id: expectedVoice,
       });
       expect(provider.voices).toEqual(["21m00Tcm4TlvDq8ikWAM"]);

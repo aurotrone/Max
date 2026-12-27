@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type {
   ProviderExternalAuthProfile,
   ProviderExternalAuthProfileResolver,
@@ -17,12 +17,12 @@ import type { AuthProfileStore } from "./types.js";
 
 type ExternalAuthProfileMap = Map<string, ProviderExternalAuthProfile>;
 export type WithPreparedExternalAuthProfiles = <T>(
-  params: { config?: AurotroneConfig; env?: NodeJS.ProcessEnv },
+  params: { config?: MaxConfig; env?: NodeJS.ProcessEnv },
   run: () => Promise<T>,
 ) => Promise<T>;
 export type ExternalCliOverlayOptions = {
   allowKeychainPrompt?: boolean;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   externalCliProviderIds?: Iterable<string>;
   externalCliProfileIds?: Iterable<string>;
 };
@@ -37,7 +37,7 @@ function resolveExplicitProfileIds(values: Iterable<string> | undefined): Set<st
 function isExternalAuthProfileAllowed(
   profile: ProviderExternalAuthProfile,
   store: AuthProfileStore,
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   explicitProfileIds: ReadonlySet<string> | undefined,
   env: NodeJS.ProcessEnv,
 ): boolean {

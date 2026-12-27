@@ -2,7 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getFreePort } from "../../src/test-utils/ports.js";
 import { createBoundedChildOutput } from "../helpers/bounded-child-output.js";
@@ -28,7 +28,7 @@ type ClickClackFixturePlugin = {
 
 describe("e2e helper numeric env limits", () => {
   it("rejects oversized ClickClack fixture request bodies", async () => {
-    const tempDir = tempDirs.make("aurotrone-clickclack-fixture-");
+    const tempDir = tempDirs.make("max-clickclack-fixture-");
     const port = await getFreePort();
     const child = spawn(process.execPath, [clickclackFixturePath], {
       env: {
@@ -112,7 +112,7 @@ describe("e2e helper numeric env limits", () => {
   });
 
   it("bounds generated ClickClack plugin response bodies", async () => {
-    const tempDir = tempDirs.make("aurotrone-clickclack-plugin-");
+    const tempDir = tempDirs.make("max-clickclack-plugin-");
     const headersSent = createDeferred();
     const server = createServer((_request, response) => {
       response.writeHead(200, { "content-type": "application/json" });

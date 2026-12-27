@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { formatSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
@@ -11,24 +11,24 @@ import { appendTranscriptEventsInTransaction } from "../config/sessions/session-
 import { costRefreshLane } from "../config/sessions/session-transcript-worker-resources.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { refreshCostUsageCacheForAgent } from "./session-cost-usage-aggregation.js";
 import { createUsageTranscriptEntry } from "./session-cost-usage-fixtures.test-support.js";
 import { withUsageWorkerPreload } from "./session-cost-usage-worker-io.test-support.js";
 
 it("stops a canceled refresh between bounded transcript-statistics pages", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const database = openMaxAgentDatabase({ agentId: "main" });
     const scope = resolveSqliteTranscriptScope({
       agentId: "main",
       sessionKey: "agent:main:cancel-usage-stats",
       sessionId: "cancel-usage-stats",
       storePath: database.path,
     });
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (owner) => {
         writeSessionEntry(owner, scope.sessionKey, {
           sessionId: scope.sessionId,
@@ -119,15 +119,15 @@ if (!require("node:worker_threads").isMainThread) {
 }, 40_000);
 
 it("removes scratch databases after repeated refresh deadlines and accepts a later refresh", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const database = openMaxAgentDatabase({ agentId: "main" });
     const scope = resolveSqliteTranscriptScope({
       agentId: "main",
       sessionKey: "agent:main:usage-deadline",
       sessionId: "usage-deadline",
       storePath: database.path,
     });
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (owner) => {
         writeSessionEntry(owner, scope.sessionKey, {
           sessionId: scope.sessionId,
@@ -159,7 +159,7 @@ const openSync = fs.openSync;
 fs.openSync = function(file, ...args) {
   const fd = Reflect.apply(openSync, this, [file, ...args]);
   const directory = path.dirname(String(file));
-  if (path.basename(String(file)) === "navigation.sqlite" && path.basename(directory).startsWith("aurotrone-archive-selection-")) {
+  if (path.basename(String(file)) === "navigation.sqlite" && path.basename(directory).startsWith("max-archive-selection-")) {
     fs.appendFileSync(${JSON.stringify(allocations)}, directory + "\\n");
   }
   return fd;

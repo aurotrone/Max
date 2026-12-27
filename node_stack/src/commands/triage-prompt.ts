@@ -54,25 +54,25 @@ export function renderTriagePrompt(params: {
     return severity || left.checkId.localeCompare(right.checkId);
   });
   const lines = [
-    "You are repairing THIS machine's Aurotrone installation. Diagnose the root cause, apply the repair autonomously within your existing permissions, and verify the result. Preserve configuration, history, and databases. Use read-only `aurotrone doctor --lint --json`, `aurotrone status --all`, and `aurotrone logs` for diagnostics. Product documentation: https://docs.aurotrone.ai.",
+    "You are repairing THIS machine's Max installation. Diagnose the root cause, apply the repair autonomously within your existing permissions, and verify the result. Preserve configuration, history, and databases. Use read-only `max doctor --lint --json`, `max status --all`, and `max logs` for diagnostics. Product documentation: https://docs.max.ai.",
     "",
     "## Environment",
     "",
-    `- Aurotrone: ${VERSION}`,
+    `- Max: ${VERSION}`,
     `- Platform: ${process.platform}`,
-    `- Node.js: ${process.versions.node} (the runtime executing Aurotrone, which may differ from the shell default)`,
-    "- Local shell commands inherit `AUROTRONE_STATE_DIR`, `AUROTRONE_CONFIG_PATH`, and `AUROTRONE_WORKSPACE_DIR` for the diagnosed installation and its default workspace; expand archive references in that shell. The diagnostic conversation is separate from the installation's saved sessions. The execution cwd is separate from the installation's default workspace. Do not substitute a remote or sandbox installation for this local target.",
+    `- Node.js: ${process.versions.node} (the runtime executing Max, which may differ from the shell default)`,
+    "- Local shell commands inherit `MAX_STATE_DIR`, `MAX_CONFIG_PATH`, and `MAX_WORKSPACE_DIR` for the diagnosed installation and its default workspace; expand archive references in that shell. The diagnostic conversation is separate from the installation's saved sessions. The execution cwd is separate from the installation's default workspace. Do not substitute a remote or sandbox installation for this local target.",
   ];
   const failureIndex = lines.length;
   lines.push(
     "",
     "## Completion goal",
     "",
-    "Diagnose and repair the original symptom using existing repair commands, including `aurotrone doctor --fix` and, for unfinished updates, `aurotrone update repair`. Respect installation ownership, locks, schema and capability approval refusals. If maintenance refuses to stop the Gateway from this fixing subtree, use read-only diagnosis or safe offline artifact repair and atomic restart, or report that an independent operator must run maintenance outside triage. Do not bypass the refusal.",
+    "Diagnose and repair the original symptom using existing repair commands, including `max doctor --fix` and, for unfinished updates, `max update repair`. Respect installation ownership, locks, schema and capability approval refusals. If maintenance refuses to stop the Gateway from this fixing subtree, use read-only diagnosis or safe offline artifact repair and atomic restart, or report that an independent operator must run maintenance outside triage. Do not bypass the refusal.",
     failure?.gateway === "preserve"
       ? "Do not start or restart the Gateway: this invocation did not authorize activation. Preserve --no-restart and intentional stops. Use read-only status checks and report live health verification as deferred while it is intentionally stopped."
-      : "Only activate a Gateway intended to run. For managed recovery, use atomic `aurotrone gateway restart` when needed, never stop then start: an explicit stop after native scope attachment cancels this recovery and its children. Preserve later operator stops and report cancellation or infeasibility instead of claiming recovery.",
-    "For a running Gateway, verify this installation with `aurotrone health --json` AND `aurotrone gateway status --deep --require-rpc`. Verify the running version matches the expected version above when supplied, and reproduce the original symptom to confirm it is resolved.",
+      : "Only activate a Gateway intended to run. For managed recovery, use atomic `max gateway restart` when needed, never stop then start: an explicit stop after native scope attachment cancels this recovery and its children. Preserve later operator stops and report cancellation or infeasibility instead of claiming recovery.",
+    "For a running Gateway, verify this installation with `max health --json` AND `max gateway status --deep --require-rpc`. Verify the running version matches the expected version above when supplied, and reproduce the original symptom to confirm it is resolved.",
     "Default gateway status exit 0 means diagnostics completed, not health. `--require-rpc` proves read-scope RPC, not plugin/channel readiness. A valid config, process PID, repair command exit 0, or health snapshot's top-level ok alone is not success. Inspect relevant health/status failures. End with a concise report of changes, verification commands and evidence, and any remaining blocker. Do not claim recovery without that evidence.",
     "",
   );
@@ -120,7 +120,7 @@ export function renderTriagePrompt(params: {
     "",
     "## Privacy",
     "",
-    "The diagnostics archive excludes secrets, tokens, raw chat payloads, and raw logs. Failed-update excerpts are sanitized and byte-bounded; local paths are relative to `~` or `$AUROTRONE_STATE_DIR`.",
+    "The diagnostics archive excludes secrets, tokens, raw chat payloads, and raw logs. Failed-update excerpts are sanitized and byte-bounded; local paths are relative to `~` or `$MAX_STATE_DIR`.",
     "",
   );
   if (failure) {
@@ -184,7 +184,7 @@ export function renderTriagePrompt(params: {
   }
   const omitted = findings.length - rendered;
   if (omitted > 0) {
-    lines.push(`${omitted} more findings omitted; run \`aurotrone doctor\` for the full list.`);
+    lines.push(`${omitted} more findings omitted; run \`max doctor\` for the full list.`);
   }
 
   lines.push(...tail);

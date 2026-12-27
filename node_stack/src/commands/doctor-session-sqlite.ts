@@ -12,7 +12,7 @@ import {
   shouldFilterLegacySessionRecordsByTarget,
 } from "../config/sessions/legacy-store-inspection.js";
 import type { SessionStoreTarget as ResolvedSessionStoreTarget } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   DeferredPluginMigrationConflictError,
   readDeferredPluginMigrations,
@@ -127,7 +127,7 @@ type SessionStoreTarget = ResolvedSessionStoreTarget & { sqlitePath?: string };
 const retainedArchivePlans = new WeakMap<
   DoctorSessionSqliteReport,
   {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     env: NodeJS.ProcessEnv;
     owners: Array<{ owner: LegacyArchiveTarget; receipt: DeferredPluginSessionImport }>;
   }
@@ -484,7 +484,7 @@ export async function runDoctorSessionSqlite(
         } catch (error) {
           owner.report.issues.push({
             code: "retained_plugin_source_conflict",
-            message: `Deferred import receipt awaits retirement: ${formatErrorMessage(error)}. Run aurotrone doctor --fix to retry.`,
+            message: `Deferred import receipt awaits retirement: ${formatErrorMessage(error)}. Run max doctor --fix to retry.`,
           });
           updateMigrationManifestTarget(activeRun, owner.target, owner.report.issues);
         }
@@ -734,7 +734,7 @@ async function inspectOrMigrateTarget(params: {
   referencedPaths?: ReadonlySet<string>;
   activeRun?: ActiveSessionSqliteMigrationRun;
   archiveTargets?: LegacyArchiveTarget[];
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   startup?: boolean;
   mode: Exclude<DoctorSessionSqliteMode, "restore">;
@@ -881,7 +881,7 @@ async function inspectOrMigrateTarget(params: {
       if (!retainedSourcePaths?.has(canonicalMigrationFilePath(source)) && fs.existsSync(source)) {
         report.issues.push({
           code: "plugin_migration_source_retained",
-          message: `${source}: skipped because the deferred-plugin-session-import receipt for ${params.target.storePath} still retains inputs for plugin(s): ${retainedImport.pluginIds.join(", ")}. Run aurotrone doctor --fix to finish or retire the plugin migration, then rerun aurotrone doctor --session-sqlite import. The new transcript remains in place.`,
+          message: `${source}: skipped because the deferred-plugin-session-import receipt for ${params.target.storePath} still retains inputs for plugin(s): ${retainedImport.pluginIds.join(", ")}. Run max doctor --fix to finish or retire the plugin migration, then rerun max doctor --session-sqlite import. The new transcript remains in place.`,
         });
       }
     }

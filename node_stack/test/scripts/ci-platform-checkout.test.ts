@@ -13,7 +13,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeAll, expect, it, vi } from "vitest";
 import { parse } from "yaml";
 import { spawnOwnedVitestProcess } from "../../scripts/lib/vitest-process.mts";
@@ -762,7 +762,7 @@ it.concurrent.for([
             { cwd: workspace, encoding: "utf8" },
           );
           expect(resolved.status, resolved.stderr).toBe(0);
-          expect(resolved.stdout.trim()).toBe("aurotrone@2026.9.2");
+          expect(resolved.stdout.trim()).toBe("max@2026.9.2");
         }
         if (posix) {
           expect(statSync(path.join(harness, executable)).mode & 0o111).not.toBe(0);
@@ -1063,8 +1063,8 @@ it("does not revive a terminated fixture instance when its PID is reused", () =>
       String.raw`
 import contextlib, json, os, pathlib, runpy, subprocess, sys, tempfile
 
-fixture_lifetime_fds = ((7,) if os.environ.get("AUROTRONE_PR_LIFETIME_FILE") else ()) + tuple(
-    item["fd"] for item in json.loads(os.environ.get("AUROTRONE_PR_LIFETIME_ANCESTORS", "[]")))
+fixture_lifetime_fds = ((7,) if os.environ.get("MAX_PR_LIFETIME_FILE") else ()) + tuple(
+    item["fd"] for item in json.loads(os.environ.get("MAX_PR_LIFETIME_ANCESTORS", "[]")))
 with tempfile.TemporaryDirectory(prefix="checkout-pid-reuse-") as directory:
     root = pathlib.Path(directory).resolve()
     workspace = root / "workspace"
@@ -1183,8 +1183,8 @@ it.skipIf(process.platform === "win32")(
         String.raw`
 import ast, contextlib, errno, io, json, os, pathlib, re, signal, subprocess, sys, tempfile, time
 
-fixture_lifetime_fds = ((7,) if os.environ.get("AUROTRONE_PR_LIFETIME_FILE") else ()) + tuple(
-    item["fd"] for item in json.loads(os.environ.get("AUROTRONE_PR_LIFETIME_ANCESTORS", "[]")))
+fixture_lifetime_fds = ((7,) if os.environ.get("MAX_PR_LIFETIME_FILE") else ()) + tuple(
+    item["fd"] for item in json.loads(os.environ.get("MAX_PR_LIFETIME_ANCESTORS", "[]")))
 # Load only the actual boundary functions; never execute checkout or real Git.
 functions = [node for node in ast.parse(sys.stdin.read()).body
              if isinstance(node, ast.FunctionDef) and node.name in ("lifetime_fds", "group_alive", "group_signal", "group_states", "drain")]

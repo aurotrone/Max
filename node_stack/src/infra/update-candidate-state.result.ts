@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { root } from "@aurotrone/fs-safe";
+import { root } from "@max/fs-safe";
 
 export const UPDATE_STATE_STDOUT_BYTES = 1024 * 1024;
-const RESULT_FILE_RECEIPT = '"aurotrone-update-state-result-file-v1"';
+const RESULT_FILE_RECEIPT = '"max-update-state-result-file-v1"';
 
 export function createUpdateStateResultPath(stagingRoot: string): string {
   return path.join(stagingRoot, `inspection-result-${randomUUID()}.json`);

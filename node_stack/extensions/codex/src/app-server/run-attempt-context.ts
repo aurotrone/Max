@@ -8,9 +8,9 @@ import {
   isHostScopedAgentToolActive,
   resolveContextEngineOwnerPluginId,
   runHarnessContextEngineMaintenance,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
-  buildCodexAurotronePromptContext,
+  buildCodexMaxPromptContext,
   prepareCodexWatchedSessionsContext,
   readMirroredSessionHistoryMessages,
   renderCodexSkillsInstructions,
@@ -29,7 +29,7 @@ import type { CodexAttemptTools } from "./run-attempt-tool-setup.js";
 import type { CodexContextEngineThreadBootstrapProjection } from "./thread-context-engine.js";
 import {
   buildDeveloperInstructions,
-  resolveCodexAurotroneBaseInstructions,
+  resolveCodexMaxBaseInstructions,
 } from "./thread-prompt.js";
 import { CODEX_DIRECT_TOOL_ENDPOINT_THREAD_CONFIG } from "./thread-requests.js";
 
@@ -186,7 +186,7 @@ export async function prepareCodexAttemptContext(
         : ["read", "apply_patch"]
       : [],
     ringZeroActive:
-      isHostScopedAgentToolActive("aurotrone") &&
+      isHostScopedAgentToolActive("max") &&
       isSystemAgentOnlyCodexDynamicToolAllowlist(runtimeParams.toolsAllow),
     sandboxed: sandbox?.enabled === true,
   });
@@ -215,7 +215,7 @@ export async function prepareCodexAttemptContext(
     agentWorkspaceDeveloperInstructions,
   );
   const startupBinding = connection.mutable.startupBinding;
-  const openAuroBaseInstructions = resolveCodexAurotroneBaseInstructions(runtimeParams, {
+  const openAuroBaseInstructions = resolveCodexMaxBaseInstructions(runtimeParams, {
     preparedRuntimePrompt,
     config: attemptTools.directToolEndpoint ? CODEX_DIRECT_TOOL_ENDPOINT_THREAD_CONFIG : undefined,
     dynamicTools: toolBridge.specs,
@@ -233,8 +233,8 @@ export async function prepareCodexAttemptContext(
       connection.assertCurrent();
     },
   });
-  const buildAurotronePromptContext = (includeWorkspaceReferences: boolean) =>
-    buildCodexAurotronePromptContext({
+  const buildMaxPromptContext = (includeWorkspaceReferences: boolean) =>
+    buildCodexMaxPromptContext({
       params: runtimeParams,
       workspacePromptContext: includeWorkspaceReferences
         ? workspaceBootstrapContext.promptContext
@@ -281,7 +281,7 @@ export async function prepareCodexAttemptContext(
     agentWorkspaceDeveloperInstructions,
     baseDeveloperInstructions,
     openAuroBaseInstructions,
-    buildAurotronePromptContext,
+    buildMaxPromptContext,
     skillsInstructions,
     refreshableInstructions,
     promptState,

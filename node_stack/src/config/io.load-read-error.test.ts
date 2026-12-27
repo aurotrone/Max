@@ -14,12 +14,12 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
 it.each(["sync", "async"] as const)(
   "reports an inaccessible %s config instead of loading fresh-install defaults",
   async (mode) => {
-    const home = dirs.make("aurotrone-config-load-error-");
-    const configPath = path.join(home, "aurotrone.json");
+    const home = dirs.make("max-config-load-error-");
+    const configPath = path.join(home, "max.json");
     fs.writeFileSync(configPath, JSON.stringify({ gateway: { mode: "local", port: 19001 } }));
     const logger = { warn: vi.fn(), error: vi.fn() };
     const io = createConfigIO({
-      env: { HOME: home, AUROTRONE_HOME: home, AUROTRONE_STATE_DIR: path.join(home, "state") },
+      env: { HOME: home, MAX_HOME: home, MAX_STATE_DIR: path.join(home, "state") },
       homedir: () => home,
       configPath,
       observe: false,

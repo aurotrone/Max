@@ -1,9 +1,9 @@
 import { syncBuiltinESMExports } from "node:module";
-import type { WorkerProfile, WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import type { WorkerProfile, WorkerProvider } from "max/plugin-sdk/plugin-entry";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import type { SpawnResult } from "max/plugin-sdk/process-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, vi } from "vitest";
 import * as managedBinary from "./crabbox-managed-binary.js";
 import type { CrabboxCommandRunner } from "./crabbox-worker-command.js";
@@ -54,7 +54,7 @@ afterEach(async () => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   syncBuiltinESMExports();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
 });
 
@@ -81,10 +81,10 @@ export function checkpointResult(
 
 export function createWarmProvider(
   command?: (call: CommandCall) => SpawnResult | Promise<SpawnResult | undefined> | undefined,
-  stateDir = tempDirs.make("aurotrone-crabbox-warm-image-"),
+  stateDir = tempDirs.make("max-crabbox-warm-image-"),
   dependencies: Pick<ProviderFixtureDependencies, "sleep" | "warmImagePolicy" | "info"> = {},
 ) {
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   vi.spyOn(managedBinary, "ensureManagedCrabboxBinary").mockImplementation(async (params) => ({
     binary: params?.binary ?? "crabbox",
     version: managedBinary.CRABBOX_MIN_VERSION,

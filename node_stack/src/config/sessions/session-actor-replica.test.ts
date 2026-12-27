@@ -13,12 +13,12 @@ import type { SqliteWorkerStore } from "../../infra/sqlite-worker-contract.js";
 import { patchSessionEntry as patchSdkSessionEntry } from "../../plugin-sdk/session-store-runtime.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createSessionEntryWithTranscript } from "./session-accessor.entry-mutation.js";
 import {
   appendTranscriptMessageSync,
@@ -133,7 +133,7 @@ function retainText(state: SessionActorHotState, text: string) {
 async function withReplica(
   run: (fixture: {
     replica: Replica;
-    database: ReturnType<typeof openAurotroneAgentDatabase>;
+    database: ReturnType<typeof openMaxAgentDatabase>;
     scope: { agentId: string; sessionKey: string; storePath: string; env: NodeJS.ProcessEnv };
     load: (epoch?: string, sequence?: number) => SessionActorHotState;
     reacquire: () => Replica;
@@ -141,11 +141,11 @@ async function withReplica(
   }) => void | Promise<void>,
   sessionKey = "agent:main:actor-replica",
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const scope = { agentId: "main", sessionKey, storePath: database.path, env };
     replaceSessionEntrySync(scope, entry());
-    const identity = readAurotroneAgentDatabaseIdentity(database);
+    const identity = readMaxAgentDatabaseIdentity(database);
     assert(typeof identity.identity === "string", "Replica fixture requires a durable database");
     const target = sessionActorFileTarget(database, scope.sessionKey);
     let generation = 0;
@@ -411,8 +411,8 @@ it.each(["entry", "plugin keys"] as const)(
 
 it("retains the first creation after restart before any replica reader and applies later writes", async () => {
   await drainGlobalSingletonLifecycleState("restart");
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:first-reader";
     const createdScope = { agentId: "main", sessionKey, storePath: database.path, env };
     const created = await createSessionEntryWithTranscript(createdScope, () => ({
@@ -424,7 +424,7 @@ it("retains the first creation after restart before any replica reader and appli
     expect(readSessionActorEntryFacts(durableTarget)?.entry).toMatchObject({ label: "created" });
     await patchSessionEntryCore(createdScope, () => ({ updatedAt: 2, label: "updated" }));
     expect(readSessionActorEntryFacts(durableTarget)?.entry).toMatchObject({ label: "updated" });
-    runAurotroneAgentWriteTransaction((current) => deleteSessionEntryRows(current, sessionKey), {
+    runMaxAgentWriteTransaction((current) => deleteSessionEntryRows(current, sessionKey), {
       agentId: createdScope.agentId,
       path: database.path,
       env,
@@ -614,7 +614,7 @@ it("retains session entry facts across tool-usage-only commits", ({ fixture }) =
     expect(readSessionActorRowFacts(rowTarget)).toEqual(rows);
     expect(replica.read()).toBe(initial);
   };
-  const admitted = runAurotroneAgentWriteTransaction(
+  const admitted = runMaxAgentWriteTransaction(
     ({ db }) => beginAgentToolUsageInDatabase(db, now, "scope-regression"),
     { agentId: scope.agentId, path: database.path, env: scope.env },
   );
@@ -622,19 +622,19 @@ it("retains session entry facts across tool-usage-only commits", ({ fixture }) =
   expect(readAgentToolUsageLiveRunsInDatabase(database.db, now)).toContain("scope-regression");
   unchanged();
   expect(
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       ({ db }) =>
         flushAgentToolUsageInDatabase(db, {
           generation: admitted.generation,
           runId: "scope-regression",
-          rows: [{ toolId: "aurotrone:core:read", score: 1, updatedAt: now }],
+          rows: [{ toolId: "max:core:read", score: 1, updatedAt: now }],
           now,
         }),
       { agentId: scope.agentId, path: database.path, env: scope.env },
     ),
   ).toBe(true);
   expect(readAgentToolUsageInDatabase(database.db, now).rows).toEqual([
-    { toolId: "aurotrone:core:read", score: 1, updatedAt: now },
+    { toolId: "max:core:read", score: 1, updatedAt: now },
   ]);
   unchanged();
 });
@@ -713,7 +713,7 @@ it("invalidates partial native publications before disclosure and count-only par
   });
 
   expect(() =>
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (current) => {
         writeSessionEntry(current, scope.sessionKey, entry("rolled back", 5));
         throw new Error("abort replica fixture");
@@ -848,7 +848,7 @@ it("bounds exact row lookups by matching keys while retaining physical store iso
     const { database, scope } = fixture;
     const state = hydrate(fixture);
     const target = sessionActorFileTarget(database, scope.sessionKey);
-    const other = openAurotroneAgentDatabase({ agentId: "other", env: scope.env });
+    const other = openMaxAgentDatabase({ agentId: "other", env: scope.env });
     const otherTarget = sessionActorFileTarget(other, scope.sessionKey);
     retainSessionActorEntryFacts(
       otherTarget.database,
@@ -862,7 +862,7 @@ it("bounds exact row lookups by matching keys while retaining physical store iso
           },
         },
       ],
-      readAurotroneAgentDatabaseIdentity(other).incarnation,
+      readMaxAgentDatabaseIdentity(other).incarnation,
     );
     retainSessionActorEntryFacts(
       target.database,
@@ -874,7 +874,7 @@ it("bounds exact row lookups by matching keys while retaining physical store iso
           projection: { hasBoard: false },
         },
       })),
-      readAurotroneAgentDatabaseIdentity(database).incarnation,
+      readMaxAgentDatabaseIdentity(database).incarnation,
     );
     let visited = 0;
     const select = replicaReceipts.sessionActorReplicaCellsForPath;
@@ -914,7 +914,7 @@ it("invalidates pending custody for staging, promotion, terminal completion and 
       {
         admit() {},
         writeTransaction: (operationLabel, _owner, write) =>
-          runAurotroneAgentWriteTransaction(write, options, { operationLabel }),
+          runMaxAgentWriteTransaction(write, options, { operationLabel }),
       },
       () => {},
     );
@@ -949,7 +949,7 @@ it("invalidates pending custody for staging, promotion, terminal completion and 
   expect(reloadInvalidated(fixture).pendingInputs).toMatchObject([
     { input_id: "promote", state: "queued" },
   ]);
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (current) =>
       consumeSessionPendingInput(current, {
         inputId: "promote",
@@ -1003,7 +1003,7 @@ it("retires a resident session when native maintenance archives it", async ({ fi
   const preservation = await prepareSessionMaintenancePreservation(scope.storePath);
   using _ = { [Symbol.dispose]: () => preservation.dispose() };
   hydrate(fixture);
-  const result = runAurotroneAgentWriteTransaction(
+  const result = runMaxAgentWriteTransaction(
     (current) =>
       applySessionEntryMaintenance(current, {
         storePath: scope.storePath,

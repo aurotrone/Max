@@ -1,6 +1,6 @@
 import "./test-helpers.js";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   monitorWebChannelWithCapture,
@@ -22,10 +22,10 @@ import {
 installWebAutoReplyTestHomeHooks();
 
 function broadcastConfig(
-  broadcast?: AurotroneConfig["broadcast"],
+  broadcast?: MaxConfig["broadcast"],
   accountId?: string,
-): AurotroneConfig {
-  const entries: NonNullable<AurotroneConfig["agents"]>["entries"] = accountId
+): MaxConfig {
+  const entries: NonNullable<MaxConfig["agents"]>["entries"] = accountId
     ? { alfred: {}, baerbel: {} }
     : { alfred: {} };
   return {
@@ -65,7 +65,7 @@ describe("broadcast groups", () => {
       agents: { entries: { alfred: mentioned("alfred"), carla: mentioned("carla") } },
       bindings: [{ agentId: "alfred", match: { channel: "whatsapp", accountId: "default" } }],
       broadcast: { "whatsapp:+15550000002": { agents: ["alfred", "carla"] } },
-    } satisfies AurotroneConfig);
+    } satisfies MaxConfig);
     const participants: string[] = [];
     const resolver = vi.fn(async (ctx: { SessionKey?: string }) => {
       participants.push(String(ctx.SessionKey).split(":")[1] ?? "");
@@ -94,13 +94,13 @@ describe("broadcast groups", () => {
       setLoadConfigMock({
         ...base,
         broadcast: { strategy: phase.strategy, "+1000": [...phase.recipients] },
-      } satisfies AurotroneConfig);
+      } satisfies MaxConfig);
     let active = 0;
     let peak = 0;
     let gate = createDeferred<void>();
     const seen: Array<{ agent: string; strategy?: string }> = [];
     const resolver = vi.fn(
-      async (ctx: { SessionKey?: unknown }, _opts: unknown, cfg: AurotroneConfig) => {
+      async (ctx: { SessionKey?: unknown }, _opts: unknown, cfg: MaxConfig) => {
         seen.push({
           agent: String(ctx.SessionKey).split(":")[1] ?? "",
           strategy: cfg.broadcast?.strategy,

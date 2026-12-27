@@ -1,4 +1,4 @@
-import type { Context, Model } from "@aurotrone/llm-core";
+import type { Context, Model } from "@max/llm-core";
 import { expect, it } from "vitest";
 import { streamOpenAIResponses } from "../providers/openai-responses.js";
 import { createOpenAIResponsesTransportStreamFn } from "./openai-responses-client.js";
@@ -130,12 +130,12 @@ it.each([
     expect(request.input).toEqual([
       expectedMessage("First turn"),
       expectedMessage(
-        `Aurotrone runtime context:\nUpdated skill\nEnd Aurotrone runtime context.`,
+        `Max runtime context:\nUpdated skill\nEnd Max runtime context.`,
         role,
       ),
       expectedMessage("Second turn"),
       expectedMessage(
-        `Aurotrone runtime context:\nRuntime facts\nEnd Aurotrone runtime context.`,
+        `Max runtime context:\nRuntime facts\nEnd Max runtime context.`,
         role,
       ),
       {

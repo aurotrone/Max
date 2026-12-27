@@ -44,7 +44,7 @@ describe("generate-npm-package-lock", () => {
       {
         bundleDependencies: ["chalk"],
         bundledDependencies: ["chalk"],
-        dependencies: { "@aurotrone/ai": "workspace:2026.6.11", chalk: "5.6.2" },
+        dependencies: { "@max/ai": "workspace:2026.6.11", chalk: "5.6.2" },
         devDependencies: { local: "workspace:*" },
         peerDependencies: { host: "workspace:^1.2.3" },
       },
@@ -96,12 +96,12 @@ describe("generate-npm-package-lock", () => {
   it("normalizes pnpm scoped override selectors for npm package locks", () => {
     expect(
       normalizeOverrides({
-        "aurotrone@2026.5.28>undici": "8.5.0",
+        "max@2026.5.28>undici": "8.5.0",
         "parent>unused-adapter": "-",
         tar: 7.5,
       }),
     ).toEqual({
-      "aurotrone@2026.5.28": {
+      "max@2026.5.28": {
         undici: "8.5.0",
       },
       tar: "7.5",
@@ -166,15 +166,15 @@ describe("generate-npm-package-lock", () => {
 
   it("validates npm-lock worker counts from flags and environment", () => {
     expect(resolveNpmLockJobs("3", {})).toBe(3);
-    expect(resolveNpmLockJobs(undefined, { AUROTRONE_NPM_LOCK_JOBS: "2" })).toBe(2);
-    expect(() => resolveNpmLockJobs("0", {})).toThrow("invalid AUROTRONE_NPM_LOCK_JOBS: 0");
+    expect(resolveNpmLockJobs(undefined, { MAX_NPM_LOCK_JOBS: "2" })).toBe(2);
+    expect(() => resolveNpmLockJobs("0", {})).toThrow("invalid MAX_NPM_LOCK_JOBS: 0");
     expect(() => resolveNpmLockJobs("17", {})).toThrow("maximum is 16");
   });
 
   it.each([1, 2])(
     "loads source policy in workers independently of tooling policy (jobs=%s)",
     (jobs) => {
-      const root = tempDirs.make("aurotrone-npm-source-lock-");
+      const root = tempDirs.make("max-npm-source-lock-");
       const invalidRoot = path.join(root, "invalid-tooling-policy");
       mkdirSync(invalidRoot);
       writeFileSync(path.join(invalidRoot, "pnpm-lock.yaml"), "invalid: [");
@@ -194,7 +194,7 @@ describe("generate-npm-package-lock", () => {
           encoding: "utf8",
           env: {
             ...process.env,
-            AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT: invalidRoot,
+            MAX_NPM_PACKAGE_LOCK_REPO_ROOT: invalidRoot,
             npm_config_offline: "true",
           },
         },
@@ -210,7 +210,7 @@ describe("generate-npm-package-lock", () => {
   );
 
   it("reads pnpm policy once per generation and refreshes it on the next call", () => {
-    const root = tempDirs.make("aurotrone-npm-policy-lifetime-");
+    const root = tempDirs.make("max-npm-policy-lifetime-");
     writeFileSync(path.join(root, "pnpm-workspace.yaml"), "{}\n");
     writeJson(path.join(root, "pnpm-lock.yaml"), { packages: {} });
     writeJson(path.join(root, "package.json"), { name: "policy-fixture", version: "1.0.0" });
@@ -238,7 +238,7 @@ console.log(JSON.stringify({ first, firstReads, nextReads: reads - firstReads, e
         encoding: "utf8",
         env: {
           ...process.env,
-          AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT: root,
+          MAX_NPM_PACKAGE_LOCK_REPO_ROOT: root,
           npm_config_offline: "true",
         },
       },
@@ -254,8 +254,8 @@ console.log(JSON.stringify({ first, firstReads, nextReads: reads - firstReads, e
   it("accepts strict npm-lock command timeout and buffer overrides", () => {
     expect(
       createNpmLockExecOptions({ command: "npm", args: ["install"] }, "/tmp/package", {
-        AUROTRONE_NPM_LOCK_COMMAND_MAX_BUFFER_BYTES: "1048576",
-        AUROTRONE_NPM_LOCK_COMMAND_TIMEOUT_MS: "30000",
+        MAX_NPM_LOCK_COMMAND_MAX_BUFFER_BYTES: "1048576",
+        MAX_NPM_LOCK_COMMAND_TIMEOUT_MS: "30000",
       }),
     ).toMatchObject({
       maxBuffer: 1024 * 1024,
@@ -266,14 +266,14 @@ console.log(JSON.stringify({ first, firstReads, nextReads: reads - firstReads, e
   it("rejects loose npm-lock command timeout and buffer overrides", () => {
     expect(() =>
       createNpmLockExecOptions({ command: "npm", args: ["install"] }, "/tmp/package", {
-        AUROTRONE_NPM_LOCK_COMMAND_TIMEOUT_MS: "30s",
+        MAX_NPM_LOCK_COMMAND_TIMEOUT_MS: "30s",
       }),
-    ).toThrow("invalid AUROTRONE_NPM_LOCK_COMMAND_TIMEOUT_MS: 30s");
+    ).toThrow("invalid MAX_NPM_LOCK_COMMAND_TIMEOUT_MS: 30s");
     expect(() =>
       createNpmLockExecOptions({ command: "npm", args: ["install"] }, "/tmp/package", {
-        AUROTRONE_NPM_LOCK_COMMAND_MAX_BUFFER_BYTES: "64mb",
+        MAX_NPM_LOCK_COMMAND_MAX_BUFFER_BYTES: "64mb",
       }),
-    ).toThrow("invalid AUROTRONE_NPM_LOCK_COMMAND_MAX_BUFFER_BYTES: 64mb");
+    ).toThrow("invalid MAX_NPM_LOCK_COMMAND_MAX_BUFFER_BYTES: 64mb");
   });
 
   it("pins same-line pnpm lock versions to the newest locked patch", () => {
@@ -284,7 +284,7 @@ console.log(JSON.stringify({ first, firstReads, nextReads: reads - firstReads, e
   });
 
   it("pins the published runtime graph independently of unrelated workspace versions", () => {
-    const root = tempDirs.make("aurotrone-npm-runtime-policy-");
+    const root = tempDirs.make("max-npm-runtime-policy-");
     const localDir = path.join(root, "local");
     mkdirSync(localDir);
     writeFileSync(path.join(root, "pnpm-workspace.yaml"), "{}\n");
@@ -331,7 +331,7 @@ console.log(JSON.stringify({ first, firstReads, nextReads: reads - firstReads, e
     const result = spawnSync(
       process.execPath,
       ["--import", import.meta.resolve("tsx"), "--input-type=module", "-e", script],
-      { encoding: "utf8", env: { ...process.env, AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT: root } },
+      { encoding: "utf8", env: { ...process.env, MAX_NPM_PACKAGE_LOCK_REPO_ROOT: root } },
     );
     expect(result.status, result.stderr).toBe(0);
     const policy = JSON.parse(result.stdout);
@@ -349,7 +349,7 @@ console.log(JSON.stringify({ first, firstReads, nextReads: reads - firstReads, e
   });
 
   it("pins a transitive workspace range to the pnpm resolution", () => {
-    const root = tempDirs.make("aurotrone-npm-ranged-workspace-policy-");
+    const root = tempDirs.make("max-npm-ranged-workspace-policy-");
     writeJson(path.join(root, "pnpm-workspace.yaml"), {
       overrides: {
         forked: "^2.0.0",
@@ -375,7 +375,7 @@ console.log(JSON.stringify({ first, firstReads, nextReads: reads - firstReads, e
     const result = spawnSync(
       process.execPath,
       ["--import", import.meta.resolve("tsx"), "--input-type=module", "-e", script],
-      { encoding: "utf8", env: { ...process.env, AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT: root } },
+      { encoding: "utf8", env: { ...process.env, MAX_NPM_PACKAGE_LOCK_REPO_ROOT: root } },
     );
 
     expect(result.status, result.stderr).toBe(0);
@@ -428,15 +428,15 @@ console.log(JSON.stringify({ first, firstReads, nextReads: reads - firstReads, e
 
   it("parses nested scoped package paths", () => {
     expect(
-      parseLockPackagePath("node_modules/@aurotrone/codex/node_modules/@anthropic-ai/sdk"),
+      parseLockPackagePath("node_modules/@max/codex/node_modules/@anthropic-ai/sdk"),
     ).toEqual([
       {
-        name: "@aurotrone/codex",
-        path: "node_modules/@aurotrone/codex",
+        name: "@max/codex",
+        path: "node_modules/@max/codex",
       },
       {
         name: "@anthropic-ai/sdk",
-        path: "node_modules/@aurotrone/codex/node_modules/@anthropic-ai/sdk",
+        path: "node_modules/@max/codex/node_modules/@anthropic-ai/sdk",
       },
     ]);
   });
@@ -799,7 +799,7 @@ console.log(JSON.stringify({ first, firstReads, nextReads: reads - firstReads, e
   it.each(["11.20.0", "12.1.0", "12.2.0", "12.2.1"])(
     "authenticates npm@%s bundled lock entries against the pnpm-locked archive",
     (npmVersion) => {
-      const root = tempDirs.make("aurotrone-npm-bundle-");
+      const root = tempDirs.make("max-npm-bundle-");
       const child = "node_modules/@npmcli/arborist";
       const childPath = `node_modules/npm/${child}`;
       mkdirSync(path.join(root, "package", child), { recursive: true });
@@ -1012,7 +1012,7 @@ console.log(JSON.stringify({ first, firstReads, nextReads: reads - firstReads, e
   });
 
   it("preserves scoped hoists and repairs unrelated shrinkwraps in final locks", async () => {
-    const root = tempDirs.make("aurotrone-npm-scoped-shrinkwrap-");
+    const root = tempDirs.make("max-npm-scoped-shrinkwrap-");
     const packageDir = path.join(root, "plugin");
     mkdirSync(packageDir);
 
@@ -1267,7 +1267,7 @@ process.on("SIGTERM", () => server.close(() => process.exit(0)));
             encoding: "utf8",
             env: {
               ...process.env,
-              AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT: root,
+              MAX_NPM_PACKAGE_LOCK_REPO_ROOT: root,
               npm_config_registry: `http://127.0.0.1:${registryPort}`,
             },
           },
@@ -1380,7 +1380,7 @@ process.on("SIGTERM", () => server.close(() => process.exit(0)));
     "wrong-alias",
     "strong-mismatch",
   ])("generates mirror locks only with matching unambiguous pnpm pins (%s)", async (scenario) => {
-    const root = tempDirs.make("aurotrone-npm-sha1-registry-");
+    const root = tempDirs.make("max-npm-sha1-registry-");
     mkdirSync(path.join(root, "package"));
     const manifest = { name: "@borewit/text-codec", version: "0.2.2", main: "index.js" };
     writeJson(path.join(root, "package/package.json"), manifest);
@@ -1465,7 +1465,7 @@ console.log(generateNpmPackageLock(${JSON.stringify(root)}));
           encoding: "utf8",
           env: {
             ...process.env,
-            AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT: root,
+            MAX_NPM_PACKAGE_LOCK_REPO_ROOT: root,
             npm_config_registry: `http://127.0.0.1:${port}`,
             npm_config_cache: path.join(root, "cache"),
           },
@@ -1505,7 +1505,7 @@ console.log(generateNpmPackageLock(${JSON.stringify(root)}));
   it.each(["valid", "tampered", "wrong-version", "outside-root", "symlink-escape"])(
     "validates real local dependency tarballs before accepting npm locks (%s)",
     (scenario) => {
-      const root = tempDirs.make("aurotrone-npm-patched-lock-");
+      const root = tempDirs.make("max-npm-patched-lock-");
       const source = path.join(root, "source");
       const packageDir = path.join(root, "plugin");
       mkdirSync(source);
@@ -1594,7 +1594,7 @@ console.log(generateNpmPackageLock(${JSON.stringify(root)}));
         {
           cwd: root,
           encoding: "utf8",
-          env: { ...process.env, AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT: root },
+          env: { ...process.env, MAX_NPM_PACKAGE_LOCK_REPO_ROOT: root },
         },
       );
       if (scenario === "valid") {
@@ -1779,8 +1779,8 @@ console.log(generateNpmPackageLock(${JSON.stringify(root)}));
     expect(
       shouldUseLegacyPeerDepsForNpmLock({
         dependencies: { zod: "4.4.3" },
-        peerDependencies: { aurotrone: ">=2026.5.30" },
-        peerDependenciesMeta: { aurotrone: { optional: true } },
+        peerDependencies: { max: ">=2026.5.30" },
+        peerDependenciesMeta: { max: { optional: true } },
       }),
     ).toBe(true);
   });

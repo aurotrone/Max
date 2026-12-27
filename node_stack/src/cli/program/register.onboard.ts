@@ -1,4 +1,4 @@
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 import { Option, type Command } from "commander";
 import { formatAuthChoiceChoicesForCli } from "../../commands/auth-choice-options.js";
 import type { OnboardOptions } from "../../commands/onboard-types.js";
@@ -123,7 +123,7 @@ export function registerOnboardGatewayOptions(command: Command): Command {
     .option("--gateway-token <token>", "Gateway token (token auth)")
     .option(
       "--gateway-token-ref-env <name>",
-      "Gateway token SecretRef env var name (token auth; e.g. AUROTRONE_GATEWAY_TOKEN)",
+      "Gateway token SecretRef env var name (token auth; e.g. MAX_GATEWAY_TOKEN)",
     )
     .option("--gateway-password <password>", "Gateway password (password auth)");
 }
@@ -274,7 +274,7 @@ export function registerOnboardCommand(program: Command): void {
     )
     .option("--reset-scope <scope>", "Reset scope: config|config+creds+sessions|full")
     .option("--non-interactive", "Run without prompts", false)
-    .option("--modern", "Open inference-gated Aurotrone (kept for compatibility)", false);
+    .option("--modern", "Open inference-gated Max (kept for compatibility)", false);
   registerOnboardFlowOptions(command);
 
   registerOnboardAuthOptions(command);
@@ -355,7 +355,7 @@ export function registerOnboardCommand(program: Command): void {
           rejectOption(
             [
               `--modern cannot be combined with: ${unsupportedOptions.join(", ")}.`,
-              "Run those setup options without --modern, or remove them to open Aurotrone.",
+              "Run those setup options without --modern, or remove them to open Max.",
             ].join("\n"),
           );
           return;
@@ -373,8 +373,8 @@ export function registerOnboardCommand(program: Command): void {
           rejectOption(
             [
               "Non-interactive setup requires explicit risk acknowledgement.",
-              "Read: https://docs.aurotrone.ai/gateway/security",
-              `Re-run with: ${formatCliCommand("aurotrone onboard --modern --non-interactive --accept-risk ...")}`,
+              "Read: https://docs.max.ai/gateway/security",
+              `Re-run with: ${formatCliCommand("max onboard --modern --non-interactive --accept-risk ...")}`,
             ].join("\n"),
           );
           return;

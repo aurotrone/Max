@@ -12,24 +12,24 @@ import {
 import { validateCanonicalSessionRow } from "../config/sessions/session-canonical-row.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { resolveApprovalSessionAudienceWithFallback } from "../gateway/approval-session-audience.js";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
-import { createCurrentAurotroneAgentDatabaseFixtures } from "../state/aurotrone-agent-db.test-support.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { DB } from "../state/max-agent-db.generated.js";
+import { createCurrentMaxAgentDatabaseFixtures } from "../state/max-agent-db.test-support.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { runSqliteImmediateTransactionSync } from "./sqlite-transaction.js";
 
 it("reads configured-store ancestors and gives committed registry parents precedence", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       scenario: "minimal",
       prepareProfileCatalog: false,
-      env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" },
+      env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" },
     },
     async (state) => {
       const storePath = state.statePath("approval-audience", "sessions.json");
-      const databasePath = state.statePath("approval-audience", "aurotrone-agent.sqlite");
+      const databasePath = state.statePath("approval-audience", "max-agent.sqlite");
       const child = "agent:main:child";
       const storedParent = "agent:main:metadata-parent";
       const controller = "agent:main:registry-controller";
@@ -38,7 +38,7 @@ it("reads configured-store ancestors and gives committed registry parents preced
       let registered = false;
       setRuntimeConfigSnapshot({ session: { store: storePath } });
       try {
-        createCurrentAurotroneAgentDatabaseFixtures(state.path("template.sqlite"), [
+        createCurrentMaxAgentDatabaseFixtures(state.path("template.sqlite"), [
           { agentId: "main", path: databasePath },
         ]);
         {
@@ -106,7 +106,7 @@ it("reads configured-store ancestors and gives committed registry parents preced
           requesterAgentId: "main",
           requesterStorePath: storePath,
         });
-        openAurotroneStateDatabase({ env: state.env });
+        openMaxStateDatabase({ env: state.env });
         await mutateSubagentRuns([runId], () => ({
           value: undefined,
           postimages: new Map([[runId, run]]),

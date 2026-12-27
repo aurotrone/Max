@@ -1,7 +1,7 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createAuthTestLifecycle,
@@ -27,7 +27,7 @@ const providerEnvVarsById = vi.hoisted((): Record<string, readonly string[]> => 
 
 vi.mock("../config/paths.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../config/paths.js")>()),
-  resolveStateDir: () => process.env.AUROTRONE_STATE_DIR ?? "/tmp/aurotrone-state",
+  resolveStateDir: () => process.env.MAX_STATE_DIR ?? "/tmp/max-state",
 }));
 
 // mock-isolation: Auth onboarding uses fixture provider IDs without loading plugin alias metadata.
@@ -67,15 +67,15 @@ function oauthCredentials(suffix: string): OAuthCredentials {
 
 describe("writeOAuthCredentials", () => {
   const lifecycle = createAuthTestLifecycle([
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_AGENT_DIR",
-    "AUROTRONE_OAUTH_DIR",
+    "MAX_STATE_DIR",
+    "MAX_AGENT_DIR",
+    "MAX_OAUTH_DIR",
   ]);
 
   afterEach(lifecycle.cleanup);
 
   async function setupAgents(external = false) {
-    const env = await setupAuthTestEnv("aurotrone-oauth-");
+    const env = await setupAuthTestEnv("max-oauth-");
     lifecycle.track(env);
     const root = path.join(env.stateDir, ...(external ? ["external", "agents"] : ["agents"]));
     const main = path.join(root, "main", "agent");
@@ -87,7 +87,7 @@ describe("writeOAuthCredentials", () => {
 
   it("persists primary and main OAuth rows while later siblings inherit", async () => {
     const { stateDir, main, kid, worker } = await setupAgents();
-    setTestEnvValue("AUROTRONE_AGENT_DIR", kid);
+    setTestEnvValue("MAX_AGENT_DIR", kid);
 
     const readdir = fsSync.readdirSync;
     const discovery = vi.spyOn(fsSync, "readdirSync").mockImplementation((...args) => {
@@ -124,7 +124,7 @@ describe("writeOAuthCredentials", () => {
 
   it("writes OAuth credentials only to target dir by default", async () => {
     const { main, kid } = await setupAgents();
-    setTestEnvValue("AUROTRONE_AGENT_DIR", kid);
+    setTestEnvValue("MAX_AGENT_DIR", kid);
     await writeOAuthCredentials("openai", oauthCredentials("kid"), kid);
     const kidParsed = await readEffectiveAuthProfiles(kid);
     expectFields(kidParsed.profiles?.["openai:default"], {
@@ -137,7 +137,7 @@ describe("writeOAuthCredentials", () => {
     );
   });
 
-  it("syncs siblings from explicit agentDir outside AUROTRONE_STATE_DIR", async () => {
+  it("syncs siblings from explicit agentDir outside MAX_STATE_DIR", async () => {
     const { stateDir, main, kid, worker } = await setupAgents(true);
     await writeOAuthCredentials("openai", oauthCredentials("ext"), kid, {
       syncSiblingAgents: true,
@@ -163,8 +163,8 @@ describe("writeOAuthCredentials", () => {
 
 describe("upsertApiKeyProfile secret refs", () => {
   const lifecycle = createAuthTestLifecycle([
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_AGENT_DIR",
+    "MAX_STATE_DIR",
+    "MAX_AGENT_DIR",
     "MOONSHOT_API_KEY",
     "OPENAI_API_KEY",
   ]);
@@ -181,7 +181,7 @@ describe("upsertApiKeyProfile secret refs", () => {
   }
 
   it("persists the deprecated synchronous API-key write before returning", async () => {
-    const env = await setupAuthTestEnv("aurotrone-onboard-auth-sync-");
+    const env = await setupAuthTestEnv("max-onboard-auth-sync-");
     lifecycle.track(env);
     const profileId = upsertApiKeyProfile({
       provider: "openai",
@@ -205,7 +205,7 @@ describe("upsertApiKeyProfile secret refs", () => {
   });
 
   it("handles plaintext, ref mode, and inline env-ref provider keys", async () => {
-    const env = await setupAuthTestEnv("aurotrone-onboard-auth-credentials-");
+    const env = await setupAuthTestEnv("max-onboard-auth-credentials-");
     lifecycle.track(env);
     process.env.MOONSHOT_API_KEY = "sk-moonshot-env"; // pragma: allowlist secret
     process.env.OPENAI_API_KEY = "sk-openai-env"; // pragma: allowlist secret

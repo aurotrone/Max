@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import {
   applyResolvedAssignments,
   createResolverContext,
   resolveSecretRefValues,
-} from "aurotrone/plugin-sdk/secret-ref-runtime";
+} from "max/plugin-sdk/secret-ref-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { inspectSmsAccount, listSmsAccountIds, resolveSmsAccount } from "./accounts.js";
 import { SmsChannelConfigSchema } from "./config-schema.js";
@@ -37,7 +37,7 @@ const accounts = {
 };
 
 async function resolveSecrets(sms: SmsChannelConfig, env: NodeJS.ProcessEnv) {
-  const sourceConfig: AurotroneConfig = config(sms);
+  const sourceConfig: MaxConfig = config(sms);
   const resolved = structuredClone(sourceConfig);
   const context = createResolverContext({ sourceConfig, env });
   collectRuntimeConfigAssignments({
@@ -76,7 +76,7 @@ describe("SMS account config", () => {
 
   it("inspects unavailable account credentials without using environment fallbacks or hiding healthy siblings", () => {
     vi.stubEnv("TWILIO_AUTH_TOKEN", "lower-precedence-token");
-    const unresolvedToken = tokenRef("AUROTRONE_TEST_UNAVAILABLE_SMS_TOKEN");
+    const unresolvedToken = tokenRef("MAX_TEST_UNAVAILABLE_SMS_TOKEN");
     const cfg = config({
       accountSid: "AC-parent",
       authToken: unresolvedToken,

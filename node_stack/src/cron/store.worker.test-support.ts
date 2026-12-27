@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { withArtifactPreservingStateReads } from "../state/max-state-db-readonly.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { writeCronJobScratchByKey } from "./scratch-store.js";
 import {
   loadCronJobsStoreWithConfigJobs,
@@ -25,7 +25,7 @@ type CronScratchTestWriteParams = Omit<
 
 export async function writeCronJobScratch(params: CronScratchTestWriteParams) {
   const captured = { ...params };
-  const context = captureAurotroneStateWorkerContext(captured.options);
+  const context = captureMaxStateWorkerContext(captured.options);
   const storeKey = await prepareMutableCronStoreKey(
     captured.storePath,
     context,
@@ -34,9 +34,9 @@ export async function writeCronJobScratch(params: CronScratchTestWriteParams) {
   return writeCronJobScratchByKey({ ...captured, storeKey }, { context });
 }
 
-function cronFixture(state: AurotroneTestState) {
+function cronFixture(state: MaxTestState) {
   const storePath = state.statePath("cron", "jobs.json");
-  const databasePath = resolveAurotroneStateSqlitePath(state.env);
+  const databasePath = resolveMaxStateSqlitePath(state.env);
   const read = () => loadCronJobsStoreWithConfigJobsReadOnly(storePath, state.env);
   return {
     ...state,
@@ -47,7 +47,7 @@ function cronFixture(state: AurotroneTestState) {
       saveCronJobsStore(storePath, store, options),
     read: (preserve = false) => (preserve ? withArtifactPreservingStateReads(read) : read()),
     bytes: () => fs.readFile(databasePath),
-    close: () => closeAurotroneStateDatabaseByPathAsync(databasePath),
+    close: () => closeMaxStateDatabaseByPathAsync(databasePath),
     async createDatabase(sql = "CREATE TABLE marker(value TEXT)") {
       await fs.mkdir(path.dirname(databasePath), { recursive: true });
       const db = new DatabaseSync(databasePath);
@@ -65,5 +65,5 @@ export function withCronStore<T>(
   run: (state: ReturnType<typeof cronFixture>) => Promise<T>,
   env?: Record<string, string | undefined>,
 ) {
-  return withAurotroneTestState({ label, env }, (state) => run(cronFixture(state)));
+  return withMaxTestState({ label, env }, (state) => run(cronFixture(state)));
 }

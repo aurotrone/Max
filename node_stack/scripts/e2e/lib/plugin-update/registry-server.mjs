@@ -38,9 +38,9 @@ const server = http.createServer((req, res) => {
 });
 
 const requestedPort =
-  process.env.AUROTRONE_PLUGIN_UPDATE_REGISTRY_PORT === undefined
+  process.env.MAX_PLUGIN_UPDATE_REGISTRY_PORT === undefined
     ? 0
-    : readTcpPortEnv("AUROTRONE_PLUGIN_UPDATE_REGISTRY_PORT");
+    : readTcpPortEnv("MAX_PLUGIN_UPDATE_REGISTRY_PORT");
 
 server.listen(requestedPort, "127.0.0.1", () => {
   const address = server.address();

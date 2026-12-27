@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   captureAsyncWorkTracker,
   getAsyncWorkSignal,
@@ -39,7 +39,7 @@ export function createInspectionFixture(options?: {
 }) {
   useNoBundledPlugins();
   const id = `owned-inspection-${inspectionFixtureId++}`;
-  const key = `__aurotrone_${id}`;
+  const key = `__max_${id}`;
   const connections: InspectionConnection[] = [];
   const sibling: { read?: () => unknown; result?: unknown } = {};
   const captured: {

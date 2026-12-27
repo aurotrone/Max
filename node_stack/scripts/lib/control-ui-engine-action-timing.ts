@@ -116,7 +116,7 @@ export function createEngineActionTiming(trace: boolean) {
     start() {
       startMs = performance.now();
       mark("run:start", startMs);
-      window.aurotroneEngineMarkGatewayInput = () => {
+      window.maxEngineMarkGatewayInput = () => {
         const now = performance.now();
         firstInputMs ??= now;
         inputSource ??= "gateway";
@@ -145,7 +145,7 @@ export function createEngineActionTiming(trace: boolean) {
         document.removeEventListener(type, input, true);
       }
       document.removeEventListener("focusin", focus, true);
-      delete window.aurotroneEngineMarkGatewayInput;
+      delete window.maxEngineMarkGatewayInput;
       mark("run:end", scenarioEndMs);
       if (firstCommitMs !== undefined) {
         mark("commit:first", firstCommitMs);
@@ -201,6 +201,6 @@ export type EngineActionTiming = ReturnType<ReturnType<typeof createEngineAction
 
 declare global {
   interface Window {
-    aurotroneEngineMarkGatewayInput?: () => void;
+    maxEngineMarkGatewayInput?: () => void;
   }
 }

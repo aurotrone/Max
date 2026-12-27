@@ -2,10 +2,10 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { serialize } from "node:v8";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import { notifyListeners, registerListener } from "../../shared/listeners.js";
-import { readTrackedStateDatabaseIdentity } from "../../state/aurotrone-state-db-handle.js";
+import { readTrackedStateDatabaseIdentity } from "../../state/max-state-db-handle.js";
 import type { EngineConnection } from "../sql-connection.js";
 import { sqlPublicationAnchor } from "../sql-connection.js";
 import {
@@ -51,7 +51,7 @@ type BindingChange = {
 };
 
 const state = resolveGlobalSingleton(
-  Symbol.for("aurotrone.currentConversationBindingPublication"),
+  Symbol.for("max.currentConversationBindingPublication"),
   () => ({
     sources: new WeakMap<DatabaseSync, SqliteCommitSource>(),
     capture: new AsyncLocalStorage<BindingChange[]>(),

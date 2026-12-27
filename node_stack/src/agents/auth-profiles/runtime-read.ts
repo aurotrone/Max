@@ -1,10 +1,10 @@
 import path from "node:path";
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import { cloneEnvWithPlatformSemantics } from "../../config/config-env-vars.js";
 import { resolveStateDir } from "../../config/paths.js";
 import { resolveSqliteInspectionSignal } from "../../infra/sqlite-readonly-worker-context.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   AuthProfileCredentialPublicationPendingError,
   captureAuthProfileCredentialAuthority,
@@ -179,7 +179,7 @@ export function createAuthProfileStoreRuntimeReader({
     const env = cloneEnvWithPlatformSemantics(
       getScopedAuthProfileEnv() ?? suppliedEnv ?? process.env,
     );
-    env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+    env.MAX_STATE_DIR = resolveStateDir(env);
     const selectedDir = resolveRuntimeAuthProfileAgentDir(agentDir);
     const effectiveAgentDir = selectedDir
       ? path.dirname(resolveAgentAuthPath(selectedDir))
@@ -215,11 +215,11 @@ export function createAuthProfileStoreRuntimeReader({
     const personalProfileId =
       !scope.isolated && profileId && isUserModelAuthProfileId(profileId) ? profileId : undefined;
     const needsSharedStore = !effectiveAgentDir || !inheritedAuthDir;
-    let sharedContext: ReturnType<typeof captureAurotroneStateWorkerContext> | undefined;
+    let sharedContext: ReturnType<typeof captureMaxStateWorkerContext> | undefined;
     let sharedPreparationFailure: { error: unknown } | undefined;
     try {
       if (needsSharedStore || personalProfileId || effect) {
-        sharedContext = captureAurotroneStateWorkerContext({ env });
+        sharedContext = captureMaxStateWorkerContext({ env });
       }
     } catch (error) {
       sharedPreparationFailure = { error };

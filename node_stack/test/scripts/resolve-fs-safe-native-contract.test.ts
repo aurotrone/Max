@@ -8,21 +8,21 @@ const SCRIPT = resolve("scripts/resolve-fs-safe-native-contract.mjs");
 const tempDirectories = useAutoCleanupTempDirTracker(afterEach);
 
 function commitSource(fsSafeVersion: string, native: boolean, remoteBranch?: string) {
-  const root = tempDirectories.make("aurotrone-fs-safe-contract-");
+  const root = tempDirectories.make("max-fs-safe-contract-");
   const git = (...args: string[]) =>
     execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
   git("init", "-q");
-  git("config", "user.email", "test@aurotrone.local");
-  git("config", "user.name", "Aurotrone test");
+  git("config", "user.email", "test@max.local");
+  git("config", "user.name", "Max test");
   writeFileSync(
     join(root, "package.json"),
-    `${JSON.stringify({ version: "2026.8.33", dependencies: { "@aurotrone/fs-safe": fsSafeVersion } })}\n`,
+    `${JSON.stringify({ version: "2026.8.33", dependencies: { "@max/fs-safe": fsSafeVersion } })}\n`,
   );
   const defaultsPath = join(root, "src/infra/fs-safe-defaults.ts");
   mkdirSync(dirname(defaultsPath), { recursive: true });
   writeFileSync(
     defaultsPath,
-    `import { configureFsSafe${native ? "Native" : "Python"} } from "@aurotrone/fs-safe/config";\n`,
+    `import { configureFsSafe${native ? "Native" : "Python"} } from "@max/fs-safe/config";\n`,
   );
   git("add", ".");
   git("commit", "-qm", "fixture");

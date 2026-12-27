@@ -1,8 +1,8 @@
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { AsyncWorkScope } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { addSafeTimeoutDelayGraceMs } from "aurotrone/plugin-sdk/number-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
+import { AsyncWorkScope } from "max/plugin-sdk/concurrency-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { addSafeTimeoutDelayGraceMs } from "max/plugin-sdk/number-runtime";
 import { resolveDynamicToolServerRequestTimeoutMs } from "./dynamic-tool-execution.js";
 import { createCodexElicitationResponse } from "./elicitation-response.js";
 import { readCodexDynamicToolCallParams } from "./protocol-validators.js";
@@ -90,7 +90,7 @@ export class CodexServerRequests {
         });
         deadline.resolve(
           failedToolResponse(
-            `Aurotrone dynamic tool call timed out after ${timeoutMs}ms before sending a response to Codex.`,
+            `Max dynamic tool call timed out after ${timeoutMs}ms before sending a response to Codex.`,
           ),
         );
         controller.abort(new Error("codex app-server server request timed out"));
@@ -173,7 +173,7 @@ export class CodexServerRequests {
 function defaultServerRequestResponse(request: ServerRequest): JsonValue {
   if (request.method === "item/tool/call") {
     return failedToolResponse(
-      "Aurotrone did not register a handler for this tool call. Native Codex subagents cannot run Aurotrone tools: ask the parent agent to call this tool, or ask it to use sessions_spawn for a worker that needs Aurotrone tools.",
+      "Max did not register a handler for this tool call. Native Codex subagents cannot run Max tools: ask the parent agent to call this tool, or ask it to use sessions_spawn for a worker that needs Max tools.",
     );
   }
   if (
@@ -190,7 +190,7 @@ function defaultServerRequestResponse(request: ServerRequest): JsonValue {
   }
   if (request.method === "mcpServer/elicitation/request") {
     return createCodexElicitationResponse("decline", null, {
-      message: "Aurotrone has no interactive handler for this elicitation.",
+      message: "Max has no interactive handler for this elicitation.",
     });
   }
   return {};

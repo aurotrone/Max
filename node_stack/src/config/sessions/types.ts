@@ -3,9 +3,9 @@ import type {
   AcpSessionRuntimeOptions,
   SessionAcpIdentity,
   SessionAcpMeta,
-} from "@aurotrone/acp-core/types";
-import { asNonNegativeFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString, type FastMode } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/acp-core/types";
+import { asNonNegativeFiniteNumber } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString, type FastMode } from "@max/normalization-core/string-coerce";
 import type {
   SessionEntryArchiveReason,
   SessionRow,

@@ -62,8 +62,8 @@ jobs:
   discover:
     name: Find trusted release candidate
     runs-on: &linux_runner_ubuntu >-
-      ${{ vars.AUROTRONE_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}',
-      toJSON(vars.AUROTRONE_RELEASE_RUNNER_GROUP), toJSON('ubuntu-24.04'))) || ('ubuntu-24.04') }}
+      ${{ vars.MAX_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}',
+      toJSON(vars.MAX_RELEASE_RUNNER_GROUP), toJSON('ubuntu-24.04'))) || ('ubuntu-24.04') }}
     timeout-minutes: 10
     outputs:
       state: ${{ steps.discover.outputs.state }}
@@ -125,9 +125,9 @@ jobs:
       contents: read
       packages: read
       pull-requests: read
-    uses: ./.github/workflows/aurotrone-live-and-e2e-checks-reusable.yml
+    uses: ./.github/workflows/max-live-and-e2e-checks-reusable.yml
     with:
-      runner_group: ${{ vars.AUROTRONE_RELEASE_RUNNER_GROUP }}
+      runner_group: ${{ vars.MAX_RELEASE_RUNNER_GROUP }}
       ref: ${{ inputs.ref }}
       prepared_npm_bundle_json: ${{ inputs.prepared_npm_bundle_json }}
       prepare_only: true

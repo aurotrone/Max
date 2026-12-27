@@ -1,13 +1,13 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { resolveExpiresAtMsFromDurationMs } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveExpiresAtMsFromDurationMs } from "max/plugin-sdk/number-runtime";
 import {
   buildHostedOutboundMediaResponseHeaders,
   createHostedOutboundMediaStore,
   type HostedOutboundMediaChunkRecord,
   type HostedOutboundMediaMetaRecord,
   type HostedOutboundMediaStore,
-} from "aurotrone/plugin-sdk/outbound-media";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/outbound-media";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
 import { LINE_HOSTED_MEDIA_PATH } from "./media-url.js";
 import { getLineRuntime } from "./runtime.js";
 

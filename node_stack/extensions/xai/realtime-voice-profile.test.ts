@@ -1,7 +1,7 @@
 import {
   createCapturedPluginRegistration,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { openRealtimeBridge, parseSent } from "./realtime-voice-provider.test-support.js";
 

@@ -8,10 +8,10 @@ results only from its trusted top-level document.
 The opaque frame is not controlled by the page's Service Worker, so in the
 Control UI the page fetches the two renderer scripts itself and inlines them
 into the frame document. The build records their SHA-256 hashes in
-`index.html` (`aurotrone-sandbox-script-hashes`); the Gateway adds exactly those
+`index.html` (`max-sandbox-script-hashes`); the Gateway adds exactly those
 hashes to the page's `script-src`, which the frame inherits, and the frame's own
 policy lists the same hashes. The frame therefore makes no network requests,
-including over Aurotrone ID remote access. Native hosts and the Vite dev server
+including over Max ID remote access. Native hosts and the Vite dev server
 have no declared hashes and load the scripts by URL.
 
 ## Native assets
@@ -53,7 +53,7 @@ leave source available in the caller's UI.
 Pele has no runtime dependencies and requires no WebAssembly. Preserve its
 complete MIT license, including the ISC notice for the bundled Lucide zoom-reset
 icon, together with the host DOMPurify notice. Android and iOS package original
-license texts per dependency in `apps/android/THIRD_PARTY_LICENSES/aurotrone/licenses/`
+license texts per dependency in `apps/android/THIRD_PARTY_LICENSES/max/licenses/`
 and `apps/ios/Resources/Licenses/`; the filename is the Licenses screen's dependency
 title. Generated assets also carry `native/NOTICE.txt` for the shared Apple
 resource bundle. Audit the emitted classic script and dependency graph when

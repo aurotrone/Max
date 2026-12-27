@@ -2,9 +2,9 @@ import {
   CUSTOM_LOCAL_AUTH_MARKER,
   hasConfiguredSecretInput,
   normalizeOptionalSecretInput,
-} from "aurotrone/plugin-sdk/provider-auth";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-auth";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { LMSTUDIO_LOCAL_API_KEY_PLACEHOLDER } from "./defaults.js";
 
 export function hasLmstudioAuthorizationHeader(headers: unknown): boolean {

@@ -13,8 +13,8 @@ For the full key index and the other top-level config domains, see [Configuratio
 
 ## MCP
 
-Aurotrone-managed MCP server definitions live under `mcp.servers` for embedded
-Aurotrone and other runtime adapters. `aurotrone mcp list`, `show`, `set`, and
+Max-managed MCP server definitions live under `mcp.servers` for embedded
+Max and other runtime adapters. `max mcp list`, `show`, `set`, and
 `unset` manage this block without connecting to the servers. The [Fetch server](https://github.com/modelcontextprotocol/servers/tree/main/src/fetch) example
 requires [`uv`/`uvx`](https://docs.astral.sh/uv/getting-started/installation/).
 
@@ -61,16 +61,16 @@ requires [`uv`/`uvx`](https://docs.astral.sh/uv/getting-started/installation/).
 - `mcp.servers`: named stdio or remote MCP server definitions for runtimes that
   expose configured MCP tools.
   Remote entries use `transport: "streamable-http"` or `transport: "sse"`;
-  `type: "http"` is a CLI-native alias that `aurotrone mcp set` and
-  `aurotrone doctor --fix` normalize into the current `transport` field.
+  `type: "http"` is a CLI-native alias that `max mcp set` and
+  `max doctor --fix` normalize into the current `transport` field.
 - `mcp.servers.<name>.enabled`: set `false` to keep a saved server definition
-  while excluding it from embedded Aurotrone MCP discovery and tool projection.
+  while excluding it from embedded Max MCP discovery and tool projection.
 - `mcp.servers.<name>.requestTimeoutMs`: per-server MCP request timeout in milliseconds (default 60 seconds). When it is not set, tool listing at session start uses 10 seconds. The built-in HTTP client keeps header and body inactivity timeouts at least this long, preserving longer transport defaults without imposing a deadline on the entire SSE stream.
 - `mcp.servers.<name>.connectionTimeoutMs`: per-server connection timeout in milliseconds.
 - `mcp.servers.<name>.supportsParallelToolCalls`: optional concurrency hint for
   adapters that can choose whether to issue parallel MCP tool calls.
 - `mcp.servers.<name>.auth`: set `"oauth"` for HTTP MCP servers that require
-  OAuth. Run `aurotrone mcp login <name>` to store tokens under Aurotrone state.
+  OAuth. Run `max mcp login <name>` to store tokens under Max state.
 - `mcp.servers.<name>.oauth`: optional OAuth scope, redirect URL, and client
   metadata URL overrides.
 - `mcp.servers.<name>.oauth.identity`: credential ownership. Omit it or set
@@ -84,23 +84,23 @@ requires [`uv`/`uvx`](https://docs.astral.sh/uv/getting-started/installation/).
   limits the discovered MCP tools to matching names; `exclude` hides matching
   names. Entries are exact MCP tool names or simple `*` globs. An exact entry
   that names no advertised raw tool can also be an unambiguous unsuffixed name
-  shown by `aurotrone mcp probe` (for example `docs__search`). Exact raw names
+  shown by `max mcp probe` (for example `docs__search`). Exact raw names
   take precedence, and globs match raw names only. Use raw names for colliding
   probe names, including names with a collision suffix such as `-2`: in
   `include` such a name selects nothing, and in `exclude` it hides every tool
   that could carry it. If `include` is set and the filter leaves none of the
-  advertised tools, Aurotrone logs a warning; an exclude-only filter that hides
+  advertised tools, Max logs a warning; an exclude-only filter that hides
   every tool is treated as intentional. Servers with resources or prompts also
   generate utility tool names (`resources_list`, `resources_read`,
   `prompts_list`, `prompts_get`), and those names use the same filter.
 - `mcp.servers.<name>.codex`: optional Codex app-server projection controls.
-  This block is Aurotrone metadata for Codex app-server threads only; it does not
+  This block is Max metadata for Codex app-server threads only; it does not
   affect ACP sessions, generic Codex harness config, or other runtime adapters.
-  Non-empty `codex.agents` limits the server to the listed Aurotrone agent ids.
+  Non-empty `codex.agents` limits the server to the listed Max agent ids.
   Empty, blank, or invalid scoped agent lists are rejected by config validation
   and omitted by the runtime projection path instead of becoming global.
   `codex.defaultToolsApprovalMode` emits Codex's native
-  `default_tools_approval_mode` for that server. Aurotrone strips the `codex`
+  `default_tools_approval_mode` for that server. Max strips the `codex`
   block before passing native `mcp_servers` config to Codex. Omit the block to
   keep the server projected for every Codex app-server agent with Codex's
   default MCP approval behavior.
@@ -125,7 +125,7 @@ requires [`uv`/`uvx`](https://docs.astral.sh/uv/getting-started/installation/).
   extend a run-owned runtime beyond run end or prevent explicit cleanup.
   Doctor preserves this key. If an earlier `doctor --fix` removed it, restore the
   intended value from your config backup; the deleted value cannot be inferred.
-- Each Gateway admits at most 256 Aurotrone-managed MCP runtimes with server connections across sessions
+- Each Gateway admits at most 256 Max-managed MCP runtimes with server connections across sessions
   and requester partitions, including creation and cleanup in progress. At the
   limit, the least-recently-used idle runtime is retired and its servers stop;
   that session reconnects on its next turn. Active runs, leases, app views, and
@@ -167,7 +167,7 @@ requires [`uv`/`uvx`](https://docs.astral.sh/uv/getting-started/installation/).
   prompts. Repeated tool-call failures pause the affected server briefly before
   another call is attempted.
 
-See [MCP](/cli/mcp#aurotrone-as-an-mcp-client-registry) and
+See [MCP](/cli/mcp#max-as-an-mcp-client-registry) and
 [CLI backends](/gateway/cli-backends#bundle-mcp-overlays) for runtime behavior.
 
 ## Skills
@@ -203,7 +203,7 @@ See [MCP](/cli/mcp#aurotrone-as-an-mcp-client-registry) and
   resolve into when the link lives outside its configured source root.
 - `install.preferBrew`: when true, prefer Homebrew installers when `brew` is
   available before falling back to other installer kinds.
-- `install.nodeManager`: node installer preference for `metadata.aurotrone.install`
+- `install.nodeManager`: node installer preference for `metadata.max.install`
   specs (`npm` | `pnpm` | `yarn` | `bun`).
 - `install.allowUploadedArchives`: allow trusted `operator.admin` Gateway
   clients to install private zip archives staged through `skills.upload.*`
@@ -240,10 +240,10 @@ See [MCP](/cli/mcp#aurotrone-as-an-mcp-client-registry) and
 }
 ```
 
-- Loaded from package or bundle directories under `~/.aurotrone/extensions` and `<workspace>/.aurotrone/extensions`, plus files or directories listed in `plugins.load.paths`.
+- Loaded from package or bundle directories under `~/.max/extensions` and `<workspace>/.max/extensions`, plus files or directories listed in `plugins.load.paths`.
 - Put standalone plugin files in `plugins.load.paths`; auto-discovered extension roots ignore top-level `.js`, `.mjs`, and `.ts` files so helper scripts in those roots do not block startup. A standalone file uses its file name as plugin id and starts with the Gateway once enabled through `allow` or `entries.<id>.enabled`.
-- Discovery accepts native Aurotrone plugins plus compatible Codex bundles and Claude bundles, including manifestless Claude default-layout bundles.
-- With the default hybrid reload mode, ordinary plugin policy, entry, and discovery-path changes hot-reload the plugin runtime. Entry config changes replace the affected instance. Use `aurotrone plugins reload <id>` after source or manifest edits; active plugins can still declare restart-triggering config prefixes. See [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect).
+- Discovery accepts native Max plugins plus compatible Codex bundles and Claude bundles, including manifestless Claude default-layout bundles.
+- With the default hybrid reload mode, ordinary plugin policy, entry, and discovery-path changes hot-reload the plugin runtime. Entry config changes replace the affected instance. Use `max plugins reload <id>` after source or manifest edits; active plugins can still declare restart-triggering config prefixes. See [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect).
 - `allow`: optional allowlist (only listed plugins load). `deny` wins.
 - `plugins.entries.<id>.apiKey`: plugin-level API key convenience field (when supported by the plugin).
 - `plugins.entries.<id>.env`: plugin-scoped env var map.
@@ -258,12 +258,12 @@ See [MCP](/cli/mcp#aurotrone-as-an-mcp-client-registry) and
 - `plugins.entries.<id>.llm.allowAuthProfileOverride`: explicitly trust this plugin to select a non-default auth profile for isolated `api.runtime.llm.complete` execution. Direct `model@profile` calls remain governed by model-override policy.
 - `plugins.entries.<id>.llm.allowAgentIdOverride`: explicitly trust this plugin to run `api.runtime.llm.complete` against a non-default agent id.
 - `plugins.entries.<id>.memoryBackend`: when `true`, an enabled memory plugin that does not own `plugins.slots.memory` loads as a passive backend the slot owner can query instead of being disabled. It registers only its provider runtime. When the slot owner's manifest declares `memoryBackends: true`, every enabled memory plugin defaults to `true`; set `false` to keep one out. Does not enable the plugin; has no effect on the slot owner or while the memory slot is `"none"`. See [Memory backends](/plugins/sdk-overview/memory-and-context#memory-backends).
-- `plugins.entries.<id>.config`: plugin-defined config object (validated by native Aurotrone plugin schema when available).
-- Channel plugin account/runtime settings live under `channels.<id>` and should be described by the owning plugin's manifest `channelConfigs` metadata, not by a central Aurotrone option registry.
+- `plugins.entries.<id>.config`: plugin-defined config object (validated by native Max plugin schema when available).
+- Channel plugin account/runtime settings live under `channels.<id>` and should be described by the owning plugin's manifest `channelConfigs` metadata, not by a central Max option registry.
 
 Use the resolved `provider/model` ID in plugin model allowlists. For example, a
 plugin can request `kimi/k2p5`, which resolves to `kimi/kimi-for-coding`.
-List `kimi/kimi-for-coding` in each allowlist that applies. Aurotrone checks the
+List `kimi/kimi-for-coding` in each allowlist that applies. Max checks the
 selected model against those lists without expanding plugin aliases in the lists.
 
 ### Codex harness plugin config
@@ -274,7 +274,7 @@ The bundled `codex` plugin owns native Codex app-server harness settings under
 surface and [Codex harness](/plugins/codex-harness) for the runtime model.
 
 `codexPlugins` applies only to sessions that select the native Codex harness.
-It does not enable Codex plugins for Aurotrone provider runs, ACP
+It does not enable Codex plugins for Max provider runs, ACP
 conversation bindings, or any non-Codex harness.
 
 ```json5
@@ -312,7 +312,7 @@ conversation bindings, or any non-Codex harness.
 - `plugins.entries.codex.config.codexPlugins.allow_destructive_actions`:
   default destructive-action policy for configured plugin app elicitations.
   Use `true` to accept safe Codex approval schemas without prompting, `false`
-  to decline them, `"auto"` to route Codex-required approvals through Aurotrone
+  to decline them, `"auto"` to route Codex-required approvals through Max
   plugin approvals, or `"ask"` to prompt for every plugin write/destructive
   action without durable approval. The `"ask"` mode clears durable Codex
   per-tool approval overrides for the affected app and selects the human
@@ -384,7 +384,7 @@ cannot be read, account-wide exposure is blocked.
   - `memory.search.*`
   - `agents.entries.*.memory.search.*` for per-agent overrides
   - `memory.citations`
-- Enabled Claude bundle plugins can also contribute embedded Aurotrone defaults from `settings.json`; Aurotrone applies those as sanitized agent settings, not as raw Aurotrone config patches.
+- Enabled Claude bundle plugins can also contribute embedded Max defaults from `settings.json`; Max applies those as sanitized agent settings, not as raw Max config patches.
 - `plugins.slots.memory`: pick the active memory plugin id, or `"none"` to disable memory plugins.
 - `plugins.slots.contextEngine`: pick the active context engine plugin id; defaults to `"legacy"` unless you install and select another engine.
 
@@ -401,7 +401,7 @@ See [Plugins](/tools/plugin).
       canvas: {
         config: {
           host: {
-            enabled: true, // set false, or use AUROTRONE_SKIP_CANVAS_HOST=1
+            enabled: true, // set false, or use MAX_SKIP_CANVAS_HOST=1
           },
         },
       },
@@ -411,11 +411,11 @@ See [Plugins](/tools/plugin).
 ```
 
 - `host.enabled` is the single Canvas host switch and defaults to enabled. It
-  gates hosted widget documents under `/__aurotrone__/canvas/`.
+  gates hosted widget documents under `/__max__/canvas/`.
 - Local-only: keep `gateway.bind: "loopback"` (default).
 - Non-loopback binds: these routes require Gateway auth (token/password/trusted-proxy), same as other Gateway HTTP surfaces.
 - Node WebViews typically don't send auth headers; after a macOS node is paired and connected, the Gateway advertises a node-scoped `pluginSurfaceUrls.canvas` capability URL.
 - Capability URLs are bound to the active node WS session and expire quickly. IP-based fallback is not used.
-- `host.enabled` hot-applies through the Canvas plugin in the default hybrid reload mode. The `AUROTRONE_SKIP_CANVAS_HOST` environment override still requires a Gateway restart.
+- `host.enabled` hot-applies through the Canvas plugin in the default hybrid reload mode. The `MAX_SKIP_CANVAS_HOST` environment override still requires a Gateway restart.
 
 ---

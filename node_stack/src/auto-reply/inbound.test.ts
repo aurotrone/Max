@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
@@ -24,15 +24,15 @@ const inboundMessage = (overrides: Partial<MsgContext>): MsgContext => ({
   MessageSid: "msg-1",
   ...overrides,
 });
-const mentionConfig = (mentionPatterns: string[]): AurotroneConfig => ({
+const mentionConfig = (mentionPatterns: string[]): MaxConfig => ({
   messages: { groupChat: { mentionPatterns } },
 });
-const botMention = "\\baurotrone\\b";
-const policyConfig = (channels: AurotroneConfig["channels"]): AurotroneConfig => ({
+const botMention = "\\bmax\\b";
+const policyConfig = (channels: MaxConfig["channels"]): MaxConfig => ({
   ...mentionConfig([botMention]),
   channels,
 });
-const policyMentions = (cfg: AurotroneConfig, provider: string, conversationId: string) =>
+const policyMentions = (cfg: MaxConfig, provider: string, conversationId: string) =>
   patterns(cfg, undefined, { provider, conversationId });
 const authorizedNormalTurn = {
   CommandTurn: normalTurn,
@@ -145,7 +145,7 @@ describe("inbound dedupe", () => {
   });
 });
 
-const senderMetaTempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sender-meta-");
+const senderMetaTempDirs = useSessionStoreTempDirs(afterAll, "max-sender-meta-");
 
 it.each([
   ["group", "agent:main:whatsapp:group:123@g.us"],
@@ -170,7 +170,7 @@ it("rejects invalid and unsafe patterns while matching normalized text", () => {
   expect(regexes).toHaveLength(1);
   expect(matches("OPEN\u200bAURO: hi", regexes)).toBe(true);
   expect(
-    stripMentions("aurotrone " + "a".repeat(28) + "!", {}, mentionConfig([botMention, "(a+)+$"])),
+    stripMentions("max " + "a".repeat(28) + "!", {}, mentionConfig([botMention, "(a+)+$"])),
   ).toBe("a".repeat(28) + "!");
 });
 it.each([
@@ -203,7 +203,7 @@ it.each([
   ],
 ])("enforces %s conversation mention policy", (provider, channels, allowed, denied) => {
   const cfg = policyConfig(channels);
-  expect(matches("aurotrone: hi", policyMentions(cfg, provider, allowed))).toBe(true);
+  expect(matches("max: hi", policyMentions(cfg, provider, allowed))).toBe(true);
   expect(policyMentions(cfg, provider, denied)).toEqual([]);
 });
 it("strips provider syntax without configured patterns", () => {
@@ -216,7 +216,7 @@ it("respects LINE prefixed group keys in reply-stage requireMention resolution",
       { pluginId: "line", plugin: createChannelTestPluginBase({ id: "line" }), source: "test" },
     ]),
   );
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     channels: { line: { groups: { r123: { requireMention: false } } } },
   };
   const { group } = prepareReplyConversation({

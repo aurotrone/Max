@@ -1,5 +1,5 @@
-import { normalizeDiagnosticValue } from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { asNonNegativeFiniteNumber as numericValue } from "aurotrone/plugin-sdk/number-runtime";
+import { normalizeDiagnosticValue } from "max/plugin-sdk/diagnostic-runtime";
+import { asNonNegativeFiniteNumber as numericValue } from "max/plugin-sdk/number-runtime";
 import type { DiagnosticEventPayload } from "../api.js";
 import { seconds } from "./prometheus-format.js";
 import type { PrometheusMetricStore } from "./prometheus-metric-store.js";
@@ -23,7 +23,7 @@ export function recordModelUsage(
       return;
     }
     store.counter(
-      "aurotrone_model_tokens_total",
+      "max_model_tokens_total",
       "Model tokens reported by diagnostic usage events.",
       {
         ...labels,
@@ -33,7 +33,7 @@ export function recordModelUsage(
     );
     if (tokenType === "input" || tokenType === "output") {
       store.histogram(
-        "aurotrone_gen_ai_client_token_usage",
+        "max_gen_ai_client_token_usage",
         "GenAI token usage distribution for input and output tokens.",
         {
           model: labels.model,
@@ -54,13 +54,13 @@ export function recordModelUsage(
   recordTokens("total", usage.total);
 
   store.counter(
-    "aurotrone_model_cost_usd_total",
+    "max_model_cost_usd_total",
     "Estimated model cost in USD reported by diagnostic usage events.",
     labels,
     numericValue(evt.costUsd) ?? 0,
   );
   store.histogram(
-    "aurotrone_model_usage_duration_seconds",
+    "max_model_usage_duration_seconds",
     "Model usage event duration in seconds.",
     labels,
     seconds(evt.durationMs),

@@ -1,15 +1,15 @@
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { LiveModelCatalogHttpError } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { LiveModelCatalogHttpError } from "max/plugin-sdk/provider-catalog-live-runtime";
 import {
   readProviderJsonArrayFieldResponse,
   readProviderJsonResponse,
   redactProviderResponseErrorText,
-} from "aurotrone/plugin-sdk/provider-http";
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { readResponseTextPrefix } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { fetchWithSsrFGuard, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asPositiveSafeInteger, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-http";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-shared";
+import { readResponseTextPrefix } from "max/plugin-sdk/response-limit-runtime";
+import { fetchWithSsrFGuard, type SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
+import { asPositiveSafeInteger, isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { LMSTUDIO_DEFAULT_LOAD_CONTEXT_LENGTH } from "./defaults.js";
 import {
   mapLmstudioWireModels,

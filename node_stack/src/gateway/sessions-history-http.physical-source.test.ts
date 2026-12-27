@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, test } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { makeAgentAssistantMessage } from "../agents/test-helpers/agent-message-fixtures.js";
@@ -27,7 +27,7 @@ const sessionKey = "agent:main:main";
 const sessionId = "shared-logical-history-id";
 const headers = {
   authorization: "Bearer test-gateway-token-1234567890",
-  "x-aurotrone-scopes": "operator.read",
+  "x-max-scopes": "operator.read",
 };
 
 function assistantMessage(text: string) {
@@ -68,7 +68,7 @@ test.each(["physical store", "canonical key", "lifecycle revision", "lifecycle o
   "does not publish inline payloads from a different %s",
   async (mismatch) => {
     const requestedKey = mismatch === "physical store" ? "global" : sessionKey;
-    const root = tempDirs.make("aurotrone-history-source-");
+    const root = tempDirs.make("max-history-source-");
     const storePath = path.join(root, "bound", "sessions.json");
     const otherStorePath = path.join(root, "other", "sessions.json");
     testState.sessionStorePath = storePath;

@@ -19,7 +19,7 @@ assert(baselineCheckout || baselineModule, "Provide an exact baseline checkout o
 const parent = path.resolve(".local/github-profile-write");
 fs.mkdirSync(parent, { recursive: true });
 const root = fs.mkdtempSync(path.join(parent, "synthetic-"));
-process.env.AUROTRONE_STATE_DIR = root;
+process.env.MAX_STATE_DIR = root;
 const current: typeof import("../../src/agents/github-tool-identity.js") = candidateModule
   ? await import(pathToFileURL(path.resolve(candidateModule)).href)
   : await import("../../src/agents/github-tool-identity.js");

@@ -5,7 +5,7 @@ import { streamAnthropic, streamSimpleAnthropic } from "./anthropic.js";
 import { makeProviderModel } from "./provider-model.test-support.js";
 
 const apiKey = process.env.ANTHROPIC_API_KEY?.trim() ?? "";
-const live = process.env.AUROTRONE_LIVE_TEST === "1" && apiKey.length > 0;
+const live = process.env.MAX_LIVE_TEST === "1" && apiKey.length > 0;
 const describeLive = live ? describe : describe.skip;
 const timeoutMs = 120_000;
 

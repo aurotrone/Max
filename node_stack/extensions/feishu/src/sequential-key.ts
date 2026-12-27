@@ -1,8 +1,8 @@
-import type { ChannelCommandSource } from "aurotrone/plugin-sdk/channel-inbound";
+import type { ChannelCommandSource } from "max/plugin-sdk/channel-inbound";
 import {
   isAbortRequestText,
   isBtwRequestText,
-} from "aurotrone/plugin-sdk/command-primitives-runtime";
+} from "max/plugin-sdk/command-primitives-runtime";
 import type { FeishuMessageEvent } from "./event-types.js";
 import {
   isFeishuSenderAuthoredContent,

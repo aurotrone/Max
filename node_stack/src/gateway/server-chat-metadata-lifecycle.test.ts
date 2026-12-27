@@ -6,13 +6,13 @@ import {
   notifyPreparedModelRuntimePublication,
   registerPreparedModelRuntimePublicationListener,
 } from "../agents/prepared-model-runtime.publication-events.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   getSessionCostUsageUpdatedAt,
   publishSessionCostUsageUpdated,
 } from "../infra/session-cost-usage-events.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { emitAurotroneAgentDatabaseRegistryChange } from "../state/aurotrone-agent-db-registry-listing.js";
+import { emitMaxAgentDatabaseRegistryChange } from "../state/max-agent-db-registry-listing.js";
 import { publishOperatorRoleConfigChange } from "./operator-role-policy.js";
 import { createPreparedReadHandler } from "./server-methods/prepared-read.js";
 import type {
@@ -65,7 +65,7 @@ const { createGatewayChatMetadataLifecycle } = await import("./server-chat-metad
 const { ChatMetadataSnapshotUnavailableError } =
   await import("./server-methods/chat-metadata-facts.js");
 
-const config = {} as AurotroneConfig;
+const config = {} as MaxConfig;
 const context = {} as GatewayRequestContext;
 const sidecarOwners = new Set<ReturnType<typeof createGatewaySidecarStopOwner>>();
 
@@ -147,7 +147,7 @@ it("broadcasts only downgrade onset and recovery for alternating service-tier re
     });
     const route = {
       modelId: "fixture-model",
-      runtimeId: "aurotrone",
+      runtimeId: "max",
       api: "openai-responses",
       baseUrl: "https://api.openai.com/v1",
       requestedTier: "ultrafast",
@@ -254,7 +254,7 @@ it("coalesces usage batches by agent without delaying failures or extending the 
 
 it("retires model choices at its config commit before pending metadata settles", async () => {
   const broadcast = vi.fn();
-  let committedConfig: AurotroneConfig = { agents: { entries: { main: {} } } };
+  let committedConfig: MaxConfig = { agents: { entries: { main: {} } } };
   const ownedContext = {
     ...context,
     broadcast,
@@ -307,12 +307,12 @@ it("rebuilds only changed agents' selection policies at a config commit", async 
   const entries = Object.fromEntries(
     Array.from({ length: 466 }, (_, index) => [`agent-${index}`, {}]),
   );
-  let committedConfig: AurotroneConfig = { agents: { entries } };
+  let committedConfig: MaxConfig = { agents: { entries } };
   const { requestContext } = await attachLifecycle({
     broadcast,
     getCommittedRuntimeConfig: () => committedConfig,
   });
-  const commit = (next: AurotroneConfig) => {
+  const commit = (next: MaxConfig) => {
     committedConfig = next;
     createModelVisibilityPolicy.mockClear();
     publishOperatorRoleConfigChange(requestContext);
@@ -342,7 +342,7 @@ describe("gateway chat metadata lifecycle", () => {
   it("refreshes metadata on agent admission, not on database registration", async () => {
     await attachLifecycle();
     mocks.refresh.mockClear();
-    emitAurotroneAgentDatabaseRegistryChange("main");
+    emitMaxAgentDatabaseRegistryChange("main");
     expect(mocks.refresh).not.toHaveBeenCalled();
     sessionChanges.emit({ all: true, scope: { agentId: "main", topology: true } });
     expect(mocks.refresh).toHaveBeenCalledOnce();

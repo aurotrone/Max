@@ -2,24 +2,24 @@ import { execFileSync } from "node:child_process";
 import type {
   PluginCapabilityCatalogContext,
   PluginCapabilityCatalogHostContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import type {
   RealtimeVoiceAudioFormat,
   RealtimeVoiceBrowserSessionCreateRequest,
   RealtimeVoiceBridgeCreateRequest,
   RealtimeVoiceProviderConfig,
   RealtimeVoiceTool,
-} from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/realtime-voice";
 import {
   type InternalRealtimeVoiceProviderCapabilities,
   REALTIME_VOICE_AUDIO_FORMAT_G711_ULAW_8KHZ,
   REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ,
   toOpenAICompatibleRealtimeAudioFormat,
-} from "aurotrone/plugin-sdk/realtime-voice-provider";
+} from "max/plugin-sdk/realtime-voice-provider";
 import {
   normalizeResolvedSecretInputString,
   normalizeSecretInputString,
-} from "aurotrone/plugin-sdk/secret-input";
+} from "max/plugin-sdk/secret-input";
 import {
   asFiniteNumber,
   asFiniteNumberInRange,
@@ -27,7 +27,7 @@ import {
   asOptionalObjectRecord,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { OPENAI_AZURE_REALTIME_CONVERSATION_DEFAULTS } from "./model-profiles/azure-realtime-conversation.generated.js";
 import { OPENAI_REALTIME_CONVERSATION_DEFAULTS } from "./model-profiles/realtime-conversation.generated.js";
 import {
@@ -67,7 +67,7 @@ export type OpenAIRealtimeVoiceBridgeConfig = RealtimeVoiceBridgeCreateRequest &
     callId?: string;
     gaSessionPolicy?: RealtimeGaSessionPolicy;
     voice?: OpenAIRealtimeVoice;
-    logger: Pick<import("aurotrone/plugin-sdk/plugin-entry").PluginLogger, "debug" | "warn">;
+    logger: Pick<import("max/plugin-sdk/plugin-entry").PluginLogger, "debug" | "warn">;
   };
 
 export const OPENAI_REALTIME_DEFAULT_MODEL = "gpt-realtime-2.1";

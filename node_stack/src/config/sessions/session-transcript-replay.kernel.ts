@@ -1,4 +1,4 @@
-import { RUNTIME_CONTEXT_CUSTOM_TYPE } from "@aurotrone/llm-core/types";
+import { RUNTIME_CONTEXT_CUSTOM_TYPE } from "@max/llm-core/types";
 import { sql } from "kysely";
 import { projectSessionEntryMessage } from "../../../packages/agent-core/src/harness/session/session.js";
 import {
@@ -79,7 +79,7 @@ export function readSessionTranscriptReplayGroupsCore(
                     eb(
                       jsonPathValue(database.db, navigation, sql.lit("$.customType")),
                       "=",
-                      "aurotrone.system-prompt",
+                      "max.system-prompt",
                     ),
                   ]),
                 ]),

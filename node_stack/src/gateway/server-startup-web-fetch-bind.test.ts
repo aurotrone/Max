@@ -48,7 +48,7 @@ vi.mock("../plugins/web-provider-public-artifacts.js", async (importOriginal) =>
 installGatewayTestHooks({ scope: "suite" });
 
 it("binds HTTP with credential-free tools.web.fetch config without fetch provider discovery", async () => {
-  await withEnvAsync({ AUROTRONE_TEST_MINIMAL_GATEWAY: "0" }, async () => {
+  await withEnvAsync({ MAX_TEST_MINIMAL_GATEWAY: "0" }, async () => {
     const { writeConfigFile } = await import("../config/config.js");
     await writeConfigFile({
       gateway: { mode: "local", bind: "loopback", auth: { mode: "none" } },

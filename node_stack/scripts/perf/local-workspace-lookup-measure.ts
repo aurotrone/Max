@@ -17,11 +17,11 @@ assert.ok(["timing", "allocation", "cpu"].includes(instrumentation));
 const env = {
   ...process.env,
   HOME: path.join(scratch, "home"),
-  AUROTRONE_HOME: path.join(scratch, "home"),
-  AUROTRONE_STATE_DIR: path.join(scratch, "state"),
-  AUROTRONE_CONFIG_PATH: path.join(scratch, "config.json"),
+  MAX_HOME: path.join(scratch, "home"),
+  MAX_STATE_DIR: path.join(scratch, "state"),
+  MAX_CONFIG_PATH: path.join(scratch, "config.json"),
   TMPDIR: path.join(scratch, "tmp"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
 };
 Object.assign(process.env, env);
 await fs.mkdir(scratch, { recursive: true });
@@ -31,19 +31,19 @@ const output = path.join(scratch, "results", label ?? "prepare");
 if (mode === "run") {
   assert.ok(label && /^[a-zA-Z0-9_-]+$/.test(label));
   await fs.mkdir(output, { recursive: false });
-  process.env.AUROTRONE_BENCH_RETAINED_WORKER_DIR = output;
+  process.env.MAX_BENCH_RETAINED_WORKER_DIR = output;
   if (instrumentation === "allocation") {
-    process.env.AUROTRONE_BENCH_SAMPLE_ALLOCATION = "1";
+    process.env.MAX_BENCH_SAMPLE_ALLOCATION = "1";
   }
   if (instrumentation === "cpu") {
-    process.env.AUROTRONE_BENCH_SAMPLE_CPU = "1";
+    process.env.MAX_BENCH_SAMPLE_CPU = "1";
   }
   await import("./worker-retained-heap-preload.js");
 }
-const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
-  await import("../../src/state/aurotrone-state-db.js");
+const { openMaxStateDatabase, closeMaxStateDatabaseAsync } =
+  await import("../../src/state/max-state-db.js");
 const { drainGlobalSingletonLifecycleState } = await import("../../src/shared/global-singleton.js");
-const database = openAurotroneStateDatabase({ env });
+const database = openMaxStateDatabase({ env });
 const worktreeId = "synthetic-workspace-9999";
 const projectionPath = path.join(scratch, "workspace", worktreeId);
 const expected = {
@@ -95,7 +95,7 @@ try {
             checkpoint_json: heavy
               ? JSON.stringify({ synthetic: "x".repeat(2 * 1024 * 1024) })
               : null,
-            pending_ref: heavy ? "refs/aurotrone/results/pending" : null,
+            pending_ref: heavy ? "refs/max/results/pending" : null,
             pending_target: heavy ? "canonical" : null,
             journal_json: heavy ? "{}" : null,
             journal_pack: heavy ? Buffer.alloc(2 * 1024 * 1024, 7) : null,
@@ -173,27 +173,27 @@ try {
     stop();
     console.log(JSON.stringify({ label, hostLoad, opens: distribution(samples), requests }));
   } else {
-    const { executeExistingAurotroneStateRead } =
-      await import("../../src/state/aurotrone-state-db-readonly.js");
+    const { executeExistingMaxStateRead } =
+      await import("../../src/state/max-state-db-readonly.js");
     const { onWorkerRequestMetrics } =
       await import("../../src/infra/worker-request-diagnostics.js");
     const { setDiagnosticsEnabledForProcess } =
       await import("../../src/infra/diagnostic-events.js");
     setDiagnosticsEnabledForProcess(true);
     const lookup = () =>
-      executeExistingAurotroneStateRead(
+      executeExistingMaxStateRead(
         { env },
         { type: "localWorkspace.byProjectionPath", input: { projectionPath } },
         { current: true, live: true },
       );
     const config = () =>
-      executeExistingAurotroneStateRead(
+      executeExistingMaxStateRead(
         { env },
         { type: "config.health.read", input: undefined },
         { current: true, live: true },
       );
     const readRecovery = () =>
-      executeExistingAurotroneStateRead(
+      executeExistingMaxStateRead(
         { env },
         { type: "localWorkspace.get", input: { id: worktreeId } },
         { current: true, live: true },
@@ -211,7 +211,7 @@ try {
         .map(async (file) => JSON.parse(await fs.readFile(path.join(output, file), "utf8"))),
     );
     const workers = identities.filter((worker) =>
-      worker.script.startsWith("aurotrone-state-read.worker"),
+      worker.script.startsWith("max-state-read.worker"),
     );
     assert.equal(workers.length, 2, "warm both shared readers before measurement");
     let sequence = 0;
@@ -306,6 +306,6 @@ try {
     console.log(JSON.stringify(result));
   }
 } finally {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await drainGlobalSingletonLifecycleState();
 }

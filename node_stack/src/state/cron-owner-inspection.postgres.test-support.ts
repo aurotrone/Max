@@ -14,16 +14,16 @@ import { installDatabaseEngineSelection } from "../infra/database-engine/context
 import { getPostgresPhysicalFacts } from "../infra/database-engine/physical-facts.js";
 import { resolveDatabaseFamilyEngines } from "../infra/database-engine/registry.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "./aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "./max-state-db.js";
 
 const engine = process.argv[2];
 assert(engine === "postgres" || engine === "sqlite");
 assert.equal(threadId, 0);
-const connection = process.env.AUROTRONE_TEST_CRON_OWNER_PG_CONNECTION;
-const stateDir = process.env.AUROTRONE_STATE_DIR;
+const connection = process.env.MAX_TEST_CRON_OWNER_PG_CONNECTION;
+const stateDir = process.env.MAX_STATE_DIR;
 assert(connection);
 assert(stateDir);
 installDatabaseProcessRole("gateway");
@@ -33,7 +33,7 @@ installDatabaseEngineSelection({
 });
 let namespace: string | undefined;
 try {
-  const database = withEngineStoreAdmission(() => openAurotroneStateDatabase());
+  const database = withEngineStoreAdmission(() => openMaxStateDatabase());
   namespace = getPostgresPhysicalFacts(database.db)?.namespace;
   const assertSqlBoundary = () => {
     const query = () => database.db.prepare("SELECT 1").get();
@@ -45,7 +45,7 @@ try {
   };
   const storePath = path.join(stateDir, "cron", "jobs.json");
   withEngineStoreAdmission(() =>
-    runAurotroneStateWriteTransaction((state) =>
+    runMaxStateWriteTransaction((state) =>
       saveCronStoreInDatabase(state, cronStoreKey(storePath), {
         version: 1,
         jobs: [cronTestJob({ id: "owned-job", agentId: "main" })],
@@ -66,7 +66,7 @@ try {
   assertSqlBoundary();
   console.log(`cron owner inspection passed on the Gateway thread: ${engine}`);
 } finally {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   if (namespace) {
     const client = new pg.Client({ connectionString: connection });
     await client.connect();

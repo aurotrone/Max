@@ -7,8 +7,8 @@ function finding(config: Config, id: string) {
     config,
     sourceConfig: config,
     env: {},
-    stateDir: "/tmp/aurotrone-state",
-    configPath: "/tmp/aurotrone.json",
+    stateDir: "/tmp/max-state",
+    configPath: "/tmp/max.json",
   }).find((entry) => entry.checkId === `browser.${id}`);
 }
 

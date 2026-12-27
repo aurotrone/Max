@@ -10,7 +10,7 @@ export async function runFileLogIOInWorker<Request extends FileLogIORequest>(
   const state = resolveGlobalSingleton<{
     pool?: WorkerTaskPool<FileLogIORequest, FileLogIOResults[keyof FileLogIOResults]>;
   }>(
-    Symbol.for("aurotrone.fileLogWorker"),
+    Symbol.for("max.fileLogWorker"),
     () => ({}),
     async (owned) => {
       await flush();

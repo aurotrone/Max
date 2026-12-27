@@ -91,8 +91,8 @@ const babelModules = Object.keys(createRequire(import.meta.url).cache).filter((f
   /[/\\]jiti[/\\]dist[/\\]babel\.cjs$/.test(file),
 );
 const proof = { policiesChecked: ["deepseek", "moonshot"], babelModules };
-if (process.env.AUROTRONE_BENCH_POLICY_PROOF) {
+if (process.env.MAX_BENCH_POLICY_PROOF) {
   process.once("beforeExit", () =>
-    writeFileSync(process.env.AUROTRONE_BENCH_POLICY_PROOF, `${JSON.stringify(proof, null, 2)}\n`),
+    writeFileSync(process.env.MAX_BENCH_POLICY_PROOF, `${JSON.stringify(proof, null, 2)}\n`),
   );
 }

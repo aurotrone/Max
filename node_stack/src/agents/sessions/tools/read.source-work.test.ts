@@ -62,7 +62,7 @@ syncBuiltinESMExports();
       NODE_OPTIONS: `--import=${preload}`,
       READ_SOURCE_FILES: JSON.stringify(files),
       READ_SOURCE_LOG: logPath,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
+      MAX_STATE_DIR: path.join(root, "state"),
     },
     120_000,
   );

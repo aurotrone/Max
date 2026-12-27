@@ -189,7 +189,7 @@ describe("config draft model", () => {
     vi.useFakeTimers();
     const canonical = {
       count: 1,
-      channels: { googlechat: { serviceAccount: "__AUROTRONE_REDACTED__" } },
+      channels: { googlechat: { serviceAccount: "__MAX_REDACTED__" } },
       ui: { prefs: { locale: "fr" } },
     };
     const { request, submissions, firstSet } = createDeferredSetServerMock(canonical);

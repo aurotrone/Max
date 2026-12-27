@@ -16,7 +16,7 @@ const suite = createControlUiE2eSuite({
   startServerBeforeBrowser: true,
   trackBrowserContexts: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not available at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not available at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
 function configResponse(prefs: Record<string, unknown>, hash: string) {
@@ -150,14 +150,14 @@ async function proxyReconnect(
 
 async function expectPhase(page: Page, phase: string) {
   await expect
-    .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot().gatewayPhase))
+    .poll(() => page.evaluate(() => window.maxControlUi?.snapshot().gatewayPhase))
     .toBe(phase);
 }
 
 async function readSettingsMirror(page: Page): Promise<Record<string, unknown> | null> {
   return page.evaluate(() => {
     const key = Object.keys(localStorage).find((candidate) =>
-      candidate.startsWith("aurotrone.control.settings.v1:"),
+      candidate.startsWith("max.control.settings.v1:"),
     );
     if (!key) {
       return null;
@@ -170,7 +170,7 @@ async function readSettingsMirror(page: Page): Promise<Record<string, unknown> |
 async function readPendingPrefStorage(page: Page): Promise<Record<string, unknown>[]> {
   return page.evaluate(() =>
     Object.keys(localStorage)
-      .filter((key) => key.startsWith("aurotrone.control.serverPrefs.pending.v1:"))
+      .filter((key) => key.startsWith("max.control.serverPrefs.pending.v1:"))
       .map((key) => JSON.parse(localStorage.getItem(key) ?? "null") as Record<string, unknown>),
   );
 }
@@ -205,14 +205,14 @@ suite.define(() => {
       const reads = await page.evaluate(
         async ({ activeRoute, selector: textareaSelector }) => {
           const owner = document.querySelector(
-            activeRoute === "new" ? "aurotrone-new-session-page" : "aurotrone-chat-pane",
+            activeRoute === "new" ? "max-new-session-page" : "max-chat-pane",
           ) as HTMLElement & { updateComplete: Promise<unknown> };
           const input = document.querySelector<HTMLTextAreaElement>(textareaSelector)!;
           const draft = input.value;
           const descriptor = Object.getOwnPropertyDescriptor(Storage.prototype, "getItem")!;
           const keys: string[] = [];
           Storage.prototype.getItem = function (key) {
-            if (/^aurotrone\.control\.(settings|currentGateway|token)\./u.test(key)) {
+            if (/^max\.control\.(settings|currentGateway|token)\./u.test(key)) {
               keys.push(key);
             }
             return Reflect.apply(descriptor.value, this, [key]);
@@ -285,7 +285,7 @@ suite.define(() => {
     await expectLightTheme(page);
 
     await gateway.setOnline(false);
-    const identity = page.locator("aurotrone-app-sidebar .sidebar-identity-card");
+    const identity = page.locator("max-app-sidebar .sidebar-identity-card");
     await expect.poll(() => identity.getAttribute("data-connection-status")).toBe("reconnecting");
     expect(await identity.getAttribute("aria-label")).toContain("Reconnecting");
     expect(await identity.getAttribute("title")).toBe("Reconnecting");
@@ -416,7 +416,7 @@ suite.define(() => {
     await resolvePatch(gatewayB, combined);
     await gatewayA.setMethodResponse("config.get", combined);
     await gatewayA.emitGatewayEvent("config.changed", {
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       hash: "prefs-b-3",
       ts: Date.now(),
     });
@@ -441,7 +441,7 @@ suite.define(() => {
     const serverChanged = configResponse({ locale: "de", theme: "auro" }, "prefs-c-2");
     await gateway.setMethodResponse("config.get", serverChanged);
     await gateway.emitGatewayEvent("config.changed", {
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       hash: "prefs-c-2",
       ts: Date.now(),
     });

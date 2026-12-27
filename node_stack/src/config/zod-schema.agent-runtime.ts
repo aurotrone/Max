@@ -1,6 +1,6 @@
-import { isRecord as isPlainRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { isRecord as isPlainRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import { z } from "zod";
 import { getBlockedNetworkModeReason } from "../agents/sandbox/network-mode.js";
 import type { ExecAsk, ExecMode, ExecSecurity } from "../infra/exec-approvals-core.js";
@@ -85,7 +85,7 @@ const CodexUserLocationSchema = z
   })
   .optional();
 
-const BLOCKED_WEB_SEARCH_KEYS_ISSUE_FIELD = "__aurotroneBlockedWebSearchKeys";
+const BLOCKED_WEB_SEARCH_KEYS_ISSUE_FIELD = "__maxBlockedWebSearchKeys";
 
 const ToolsWebSearchSchema = z
   .preprocess(
@@ -265,7 +265,7 @@ function addExecPolicyModeConflictIssue(
   ctx.addIssue({
     code: z.ZodIssueCode.custom,
     path: ["mode"],
-    message: `mode cannot be combined with security or ask in the same exec object. Update the deploy script, template, or patch at this scope. Remove security/ask and keep mode="${value.mode}". Doctor migrates supported legacy policies to mode; run "aurotrone doctor --fix" only when the saved file still needs migration.`,
+    message: `mode cannot be combined with security or ask in the same exec object. Update the deploy script, template, or patch at this scope. Remove security/ask and keep mode="${value.mode}". Doctor migrates supported legacy policies to mode; run "max doctor --fix" only when the saved file still needs migration.`,
   });
 }
 
@@ -287,7 +287,7 @@ const ToolLoopDetectionSchema = z
 
 const ToolSearchSelectorSchema = z
   .strictObject({
-    source: z.enum(["aurotrone", "mcp", "client"]).optional(),
+    source: z.enum(["max", "mcp", "client"]).optional(),
     name: z.string().trim().min(1).optional(),
   })
   .refine((selector) => selector.source !== undefined || selector.name !== undefined, {
@@ -405,7 +405,7 @@ const ElevatedToolsSchema = z
   })
   .optional();
 
-const AurotroneToolConfigSchema = z
+const MaxToolConfigSchema = z
   .strictObject({
     autoApproveChanges: z.boolean().optional(),
   })
@@ -448,7 +448,7 @@ const AgentToolsSchema = z
     exec: ToolExecSchema.safeExtend({
       allowMachines: z.array(ExecMachineNameSchema).optional(),
     }).optional(),
-    aurotrone: AurotroneToolConfigSchema,
+    max: MaxToolConfigSchema,
     github: AgentGitHubToolIdentitySchema,
     fs: ToolFsSchema,
     loopDetection: ToolLoopDetectionSchema,
@@ -568,7 +568,7 @@ const ToolsObjectSchema = z
       .optional(),
     elevated: ElevatedToolsSchema,
     exec: ToolExecSchema.optional(),
-    aurotrone: AurotroneToolConfigSchema,
+    max: MaxToolConfigSchema,
     fs: ToolFsSchema,
     subagents: NestedToolPolicySchema,
     sandbox: NestedToolPolicySchema,

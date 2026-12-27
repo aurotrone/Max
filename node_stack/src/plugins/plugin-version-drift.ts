@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import {
   fetchAuroHubPackageDetail,
@@ -7,7 +7,7 @@ import {
 import { parseAuroHubPluginSpec } from "../infra/aurohub-spec.js";
 import {
   parseRegistryNpmSpec,
-  resolveAurotroneReleaseCohortVersion,
+  resolveMaxReleaseCohortVersion,
 } from "../infra/npm-registry-spec.js";
 import { isPackageVersionDowngrade } from "../infra/package-update-utils.js";
 import {
@@ -92,17 +92,17 @@ export function resolvePluginVersionDriftUpdateCommand(
       entry.targetResolution?.status !== "resolved" ||
       entry.targetResolution.packageName !== exactNpmPackageName ||
       entry.targetResolution.requestedTarget !==
-        resolveAurotroneReleaseCohortVersion(entry.gatewayVersion)
+        resolveMaxReleaseCohortVersion(entry.gatewayVersion)
     ) {
       return undefined;
     }
     const exactNpmTarget = `${exactNpmPackageName}@${entry.targetResolution.version}`;
     if (parseRegistryNpmSpec(exactNpmTarget)?.selectorKind === "exact-version") {
-      return `aurotrone plugins update ${exactNpmTarget}`;
+      return `max plugins update ${exactNpmTarget}`;
     }
     return undefined;
   }
-  return `aurotrone plugins update ${entry.pluginId}`;
+  return `max plugins update ${entry.pluginId}`;
 }
 
 export function resolvePluginVersionDriftRegistryLag(
@@ -159,7 +159,7 @@ async function resolveAuroHubTarget(
   if (!packageName) {
     return undefined;
   }
-  const requestedTarget = resolveAurotroneReleaseCohortVersion(entry.gatewayVersion);
+  const requestedTarget = resolveMaxReleaseCohortVersion(entry.gatewayVersion);
   try {
     const { installSpec } = await resolveAuroHubUpdateSpecs({
       record: {
@@ -229,7 +229,7 @@ async function resolveEntryTarget(
   if (!packageName) {
     return entry;
   }
-  const requestedTarget = resolveAurotroneReleaseCohortVersion(entry.gatewayVersion);
+  const requestedTarget = resolveMaxReleaseCohortVersion(entry.gatewayVersion);
   const requestedSpec = `${packageName}@${requestedTarget}`;
   const result =
     parseRegistryNpmSpec(requestedSpec)?.selectorKind === "exact-version"
@@ -258,7 +258,7 @@ export async function resolvePluginVersionDriftTargets(
 
 function* officialPluginVersionCandidates(params: {
   installRecords: Record<string, PluginInstallRecord>;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }) {
   const config = normalizePluginsConfig(params.config?.plugins);
   for (const [pluginId, record] of Object.entries(params.installRecords)) {
@@ -292,7 +292,7 @@ function* officialPluginVersionCandidates(params: {
 
 export function hasOfficialPluginVersionCandidates(params: {
   installRecords: Record<string, PluginInstallRecord>;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): boolean {
   return !officialPluginVersionCandidates(params).next().done;
 }
@@ -300,9 +300,9 @@ export function hasOfficialPluginVersionCandidates(params: {
 export function resolveOfficialPluginCohortNpmSpecs(params: {
   gatewayVersion: string;
   installRecords: Record<string, PluginInstallRecord>;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): Record<string, string> {
-  const version = resolveAurotroneReleaseCohortVersion(params.gatewayVersion);
+  const version = resolveMaxReleaseCohortVersion(params.gatewayVersion);
   const specs: Record<string, string> = {};
   for (const { pluginId, record, officialNpmSpec } of officialPluginVersionCandidates(params)) {
     if (record.source !== "npm") {
@@ -322,10 +322,10 @@ export function resolveOfficialPluginCohortNpmSpecs(params: {
 export function detectPluginVersionDrift(params: {
   gatewayVersion: string;
   installRecords: Record<string, PluginInstallRecord>;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): PluginVersionDriftReport {
   const { gatewayVersion, installRecords, config } = params;
-  const normalizedGateway = resolveAurotroneReleaseCohortVersion(gatewayVersion);
+  const normalizedGateway = resolveMaxReleaseCohortVersion(gatewayVersion);
   const drifts: PluginVersionDriftEntry[] = [];
 
   for (const { pluginId, record, officialAuroHubInstall } of officialPluginVersionCandidates({
@@ -336,7 +336,7 @@ export function detectPluginVersionDrift(params: {
     if (!installedVersion) {
       continue;
     }
-    if (resolveAurotroneReleaseCohortVersion(installedVersion) === normalizedGateway) {
+    if (resolveMaxReleaseCohortVersion(installedVersion) === normalizedGateway) {
       continue;
     }
     const aurohubPackage =

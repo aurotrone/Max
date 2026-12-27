@@ -88,7 +88,7 @@ export function createManagedServiceManagerBoundary({
       await vi.importActual<typeof import("node:child_process")>("node:child_process");
     const { startManagedServiceUpdateHandoff } =
       await import("./update-managed-service-handoff.js");
-    const prefix = `aurotrone-${kind}-manager-boundary-${options?.updaterOutput === "split-utf8" ? "安装-" : ""}`;
+    const prefix = `max-${kind}-manager-boundary-${options?.updaterOutput === "split-utf8" ? "安装-" : ""}`;
     const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), prefix)));
     tempDirs.add(root);
     const commandsPath = path.join(root, "manager-commands.log");
@@ -122,7 +122,7 @@ export function createManagedServiceManagerBoundary({
           parentPid,
           statePath,
           commandsPath,
-          configPath: path.join(root, "aurotrone.json"),
+          configPath: path.join(root, "max.json"),
           options,
         }),
         { mode: 0o755 },
@@ -131,8 +131,8 @@ export function createManagedServiceManagerBoundary({
         ...process.env,
         ...(kind === "launchd" ? LAUNCHD_GATEWAY_IDENTITY_ENV : {}),
         TSX_TSCONFIG_PATH: path.resolve("tsconfig.json"),
-        AUROTRONE_STATE_DIR: root,
-        AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+        MAX_STATE_DIR: root,
+        MAX_CONFIG_PATH: path.join(root, "max.json"),
         PATH: `${root}${path.delimiter}${process.env.PATH ?? ""}`,
       };
       options = await prepareManagedServiceProfileRequester(options, env);
@@ -154,7 +154,7 @@ export function createManagedServiceManagerBoundary({
           runId: run?.runId,
           recoveryModulePath,
           statePath,
-          configPath: env.AUROTRONE_CONFIG_PATH,
+          configPath: env.MAX_CONFIG_PATH,
           validationReleasePath,
           activationGatePath,
           activationReleasePath,
@@ -398,7 +398,7 @@ export function createManagedServiceManagerBoundary({
         });
       });
       helperCompletion = completion;
-      await waitForHandoffResponse(runningHelper.stdout, "AUROTRONE_UPDATE_HANDOFF_READY");
+      await waitForHandoffResponse(runningHelper.stdout, "MAX_UPDATE_HANDOFF_READY");
 
       const databasePath = String(generated.updateLeaseDatabasePath);
       const owner = String(generated.updateLeaseOwner);
@@ -464,7 +464,7 @@ export function createManagedServiceManagerBoundary({
           } else {
             if (options.revokeWhileValidating) {
               await fs.writeFile(
-                env.AUROTRONE_CONFIG_PATH,
+                env.MAX_CONFIG_PATH,
                 JSON.stringify({ commands: { ownerAllowFrom: [] } }),
               );
             }
@@ -661,7 +661,7 @@ export function createManagedServiceManagerBoundary({
         state: JSON.parse(await fs.readFile(statePath, "utf8").catch(() => "{}")),
         sentinel: options?.readSentinel
           ? await options.readSentinel(env)
-          : readRestartSentinelPayload({ AUROTRONE_STATE_DIR: root }),
+          : readRestartSentinelPayload({ MAX_STATE_DIR: root }),
         log: await fs.readFile(String(generated.logPath), "utf8"),
         ...(await spawnFixture.readCommandDeadlines()),
         savedFailure: await readSavedFailure(String(generated.triageContextPath)),

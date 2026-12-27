@@ -7,8 +7,8 @@ it("persists and upgrades durable process records through the native host writer
   const result = await runNodeScript(
     (workerArgv) => [
       ...workerArgv(resolveRuntimeWorkerUrl(agentProcessTestEntrypoints.durableProcessStore)),
-      ...(process.env.AUROTRONE_TEST_DURABLE_UPGRADE_DATABASE
-        ? [process.env.AUROTRONE_TEST_DURABLE_UPGRADE_DATABASE]
+      ...(process.env.MAX_TEST_DURABLE_UPGRADE_DATABASE
+        ? [process.env.MAX_TEST_DURABLE_UPGRADE_DATABASE]
         : []),
     ],
     process.env,

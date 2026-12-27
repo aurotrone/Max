@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { buildInlineProviderModels } from "./embedded-agent-runner/model.inline-provider.js";
 import { createPreparedConfiguredRuntimeModelLookup } from "./embedded-agent-runner/model.static-id.js";
@@ -7,7 +7,7 @@ import type { PreparedModelRuntimeSnapshot } from "./prepared-model-runtime.type
 import { AuthStorage, ModelRegistry } from "./sessions/index.js";
 
 export function createModelRuntimeChoiceOwnerFixture(
-  config: AurotroneConfig,
+  config: MaxConfig,
   isCurrent = () => true,
   facts: Partial<
     Pick<

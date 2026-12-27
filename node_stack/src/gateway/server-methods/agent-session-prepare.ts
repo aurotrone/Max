@@ -6,7 +6,7 @@ import {
   resolveSessionResetType,
 } from "../../config/sessions.js";
 import { resolveMaintenanceConfigFromInput } from "../../config/sessions/store-maintenance.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { CRON_RUN_ENDED_ERROR, isEndedCronRun } from "../../infra/agent-run-registry.automation.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
 import { sessionDeliveryChannel } from "../../utils/delivery-context.read.js";
@@ -25,7 +25,7 @@ import { respondError } from "./response.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
 type PrepareAgentSessionParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   requestedSessionKey: string;
   requestedSessionId?: string;
   expectedExistingSessionId?: string;

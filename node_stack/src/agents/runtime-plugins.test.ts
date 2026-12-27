@@ -24,7 +24,7 @@ vi.mock("../plugins/plugin-metadata-snapshot.js", () => ({
 // mock-isolation: registry planning tests own loaded values and must not execute plugin code.
 vi.mock("../plugins/loader.js", () => ({
   loadPluginRegistryHandle: hoisted.loadPluginRegistryHandle,
-  loadAurotronePluginsAsync: async (...args: unknown[]) => hoisted.loadPluginRegistryHandle(...args),
+  loadMaxPluginsAsync: async (...args: unknown[]) => hoisted.loadPluginRegistryHandle(...args),
 }));
 
 vi.mock("./harness/runtime-plugin-load-plan.js", () => ({
@@ -45,7 +45,7 @@ import {
   captureRuntimeConfig,
   projectConfigOntoRuntimeSourceSnapshot,
 } from "../config/runtime-source-projection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   getCurrentPluginMetadataSnapshot,
   setGatewayPluginMetadataSnapshot,
@@ -93,8 +93,8 @@ function createMetadataSnapshot(workspaceDir = "/tmp/gateway-workspace") {
 }
 
 const directWorkspaceDir = "/tmp/workspace";
-const disabledConfig = { plugins: { enabled: false } } satisfies AurotroneConfig;
-function keyConfig(apiKey: unknown): AurotroneConfig {
+const disabledConfig = { plugins: { enabled: false } } satisfies MaxConfig;
+function keyConfig(apiKey: unknown): MaxConfig {
   return { plugins: { entries: { fixture: { enabled: true, config: { apiKey } } } } };
 }
 function secretRef(id: string) {
@@ -107,7 +107,7 @@ function registryWith(...ids: string[]) {
 }
 
 function createGatewayRegistryFixture() {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: { entries: { "gateway-owned": { config: { mode: "initial" } } } },
   };
   const workspaceDir = "/tmp/default-workspace";
@@ -126,7 +126,7 @@ function createGatewayRegistryFixture() {
       rootDir: manifest.rootDir,
       source: manifest.source,
       origin: manifest.origin,
-      format: "aurotrone",
+      format: "max",
       imported: manifest.id !== "deferred",
     });
     bindPluginRuntimeArtifactSelection(record, {
@@ -347,7 +347,7 @@ describe("agent runtime plugin registries", () => {
     };
     switch (reason) {
       case "custom environment":
-        input.env = { AUROTRONE_STATE_DIR: "/tmp/custom-state" };
+        input.env = { MAX_STATE_DIR: "/tmp/custom-state" };
         break;
       case "non-bindable mode":
         input.allowGatewaySubagentBinding = false;

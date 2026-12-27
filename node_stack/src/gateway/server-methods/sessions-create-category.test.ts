@@ -5,7 +5,7 @@ import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { loadSessionEntry } from "../../config/sessions/session-accessor.js";
 import * as categories from "../../config/sessions/session-group-categories.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { readSessionGroupCatalog } from "../session-group-catalog.js";
 import * as groups from "../session-groups.js";
 import { disposeSessionReadContexts } from "../session-read-contexts.test-support.js";
@@ -72,7 +72,7 @@ test.each(["create", "patch"] as const)(
 );
 afterEach(async () => {
   await disposeSessionReadContexts();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.restoreAllMocks();
 });
 

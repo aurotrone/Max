@@ -1,13 +1,13 @@
-import { coerceErrorMessage as normalizeErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { coerceErrorMessage as normalizeErrorMessage } from "@max/normalization-core/error-coercion";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   normalizeUniqueTrimmedStringList,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { readConnectPairingRequiredMessage } from "../../packages/gateway-protocol/src/connect-error-details.js";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
@@ -51,9 +51,9 @@ import {
 import { callDevicesGateway as callGatewayCli, readUnlessAborted } from "./devices-cli-gateway.js";
 import {
   findPairedDevicePendingNodeApprovalNotices,
-  formatKeptAurotroneIdNote,
-  formatAurotroneIdListNote,
-  aurotroneIdSuffix,
+  formatKeptMaxIdNote,
+  formatMaxIdListNote,
+  maxIdSuffix,
   pairedDeviceMatchesNodeApprovalQuery,
   stringsMatch,
 } from "./devices-cli-paired-notices.js";
@@ -183,7 +183,7 @@ async function approvePairingWithFallback(
         const gatewayRequestId = normalizeOptionalString(fallback.details.requestId);
         let replacement: PendingDevice | null = null;
         if (gatewayRequestId && gatewayRequestId !== requestId) {
-          const local = await listDevicePairing(env.AUROTRONE_STATE_DIR);
+          const local = await listDevicePairing(env.MAX_STATE_DIR);
           const localList = {
             pending: local.pending as PendingDevice[],
             paired: local.paired.map((device) => redactLocalPairedDevice(device)),
@@ -219,7 +219,7 @@ async function approvePairingWithFallback(
               return true;
             },
           },
-          env.AUROTRONE_STATE_DIR,
+          env.MAX_STATE_DIR,
         );
         if (!approved) {
           if (!replacement && gatewayRequestId && gatewayRequestId === requestId) {
@@ -473,7 +473,7 @@ const PENDING_APPROVAL_COPY: Record<PendingDeviceApprovalKind, { label: string; 
   },
   "re-approval": {
     label: "re-approval",
-    note: "Already paired. Approval-bound device details changed, so Aurotrone created a fresh request instead of silently reusing the old approval.",
+    note: "Already paired. Approval-bound device details changed, so Max created a fresh request instead of silently reusing the old approval.",
   },
 };
 
@@ -583,7 +583,7 @@ export async function runDevicesListCommand(opts: DevicesRpcOpts): Promise<void>
       Device:
         sanitizeForLog(
           device.operatorLabel || device.displayName || device.clientId || device.deviceId,
-        ) + aurotroneIdSuffix(device),
+        ) + maxIdSuffix(device),
       "Device ID": sanitizeForLog(device.deviceId),
       Roles: device.roles?.length ? device.roles.map(sanitizeForLog).join(", ") : "",
       Scopes: device.scopes?.length ? device.scopes.map(sanitizeForLog).join(", ") : "",
@@ -609,9 +609,9 @@ export async function runDevicesListCommand(opts: DevicesRpcOpts): Promise<void>
     for (const row of rows) {
       defaultRuntime.log(`  ${row["Device ID"]}  ${row.Device}`);
     }
-    const aurotroneIdNote = formatAurotroneIdListNote(list.paired);
-    if (aurotroneIdNote) {
-      defaultRuntime.log(theme.muted(aurotroneIdNote));
+    const maxIdNote = formatMaxIdListNote(list.paired);
+    if (maxIdNote) {
+      defaultRuntime.log(theme.muted(maxIdNote));
     }
     const nodeApprovalNotices = findPairedDevicePendingNodeApprovalNotices(opts, list.paired);
     for (const notice of nodeApprovalNotices) {
@@ -633,7 +633,7 @@ export async function runDevicesDeleteCommand(
   if (!trimmed) {
     failDevicesCommand(
       opts.json,
-      terminalText`${field} is required. Run ${formatCliCommand("aurotrone devices list")} to choose a ${operation === "remove" ? "paired device" : "pending request"}.`,
+      terminalText`${field} is required. Run ${formatCliCommand("max devices list")} to choose a ${operation === "remove" ? "paired device" : "pending request"}.`,
     );
     return;
   }
@@ -646,7 +646,7 @@ export async function runDevicesDeleteCommand(
     }
     failDevicesCommand(
       opts.json,
-      terminalText`No ${operation === "remove" ? "paired device" : "pending device request"} matches ${sanitizeForLog(trimmed)}. Run ${formatCliCommand("aurotrone devices list")} and retry with the current ${field}.`,
+      terminalText`No ${operation === "remove" ? "paired device" : "pending device request"} matches ${sanitizeForLog(trimmed)}. Run ${formatCliCommand("max devices list")} and retry with the current ${field}.`,
     );
     return;
   }
@@ -668,10 +668,10 @@ export async function runDevicesClearCommand(opts: DevicesRpcOpts): Promise<void
   const list = parseDevicePairingList(await callGatewayCli("device.pair.list", opts, {}));
   const removedDeviceIds: string[] = [];
   const rejectedRequestIds: string[] = [];
-  const keptAurotroneId = list.paired.filter((device) => device.managedBy === "aurotrone-id");
+  const keptMaxId = list.paired.filter((device) => device.managedBy === "max-id");
   for (const device of list.paired) {
     const deviceId = normalizeOptionalString(device.deviceId) ?? "";
-    if (!deviceId || device.managedBy === "aurotrone-id") {
+    if (!deviceId || device.managedBy === "max-id") {
       continue;
     }
     await callGatewayCli("device.pair.remove", opts, { deviceId });
@@ -691,8 +691,8 @@ export async function runDevicesClearCommand(opts: DevicesRpcOpts): Promise<void
     defaultRuntime.writeJson({
       removedDevices: removedDeviceIds,
       rejectedPending: rejectedRequestIds,
-      ...(keptAurotroneId.length
-        ? { keptAurotroneIdDevices: keptAurotroneId.map((device) => device.deviceId) }
+      ...(keptMaxId.length
+        ? { keptMaxIdDevices: keptMaxId.map((device) => device.deviceId) }
         : {}),
     });
     return;
@@ -700,8 +700,8 @@ export async function runDevicesClearCommand(opts: DevicesRpcOpts): Promise<void
   defaultRuntime.log(
     `${theme.warn("Cleared")} ${removedDeviceIds.length} paired device${removedDeviceIds.length === 1 ? "" : "s"}`,
   );
-  if (keptAurotroneId.length) {
-    defaultRuntime.log(theme.muted(formatKeptAurotroneIdNote(keptAurotroneId.length)));
+  if (keptMaxId.length) {
+    defaultRuntime.log(theme.muted(formatKeptMaxIdNote(keptMaxId.length)));
   }
   if (opts.pending) {
     defaultRuntime.log(
@@ -817,7 +817,7 @@ export async function runDevicesApproveCommand(
     throw error;
   }
   if (!result) {
-    const message = terminalText`No pending device request matches ${sanitizeForLog(resolvedRequestId)}. Run ${formatCliCommand("aurotrone devices list")} and retry with the current request ID.`;
+    const message = terminalText`No pending device request matches ${sanitizeForLog(resolvedRequestId)}. Run ${formatCliCommand("max devices list")} and retry with the current request ID.`;
     const nodeApprovalNotices = findPairedDevicePendingNodeApprovalNotices(
       opts,
       approvalContext.pairingList?.paired.filter((device) =>
@@ -848,7 +848,7 @@ export async function runDevicesRenameCommand(opts: DevicesRpcOpts): Promise<voi
   if (!deviceId || !label) {
     failDevicesCommand(
       opts.json,
-      terminalText`--device and --name are required. Run ${formatCliCommand("aurotrone devices list")} to choose a paired device.`,
+      terminalText`--device and --name are required. Run ${formatCliCommand("max devices list")} to choose a paired device.`,
     );
     return;
   }
@@ -871,7 +871,7 @@ export async function runDevicesTokenCommand(
   if (!deviceId || !role) {
     failDevicesCommand(
       true,
-      `--device and --role are required. Run ${formatCliCommand("aurotrone devices list")} to choose a paired device.`,
+      `--device and --role are required. Run ${formatCliCommand("max devices list")} to choose a paired device.`,
     );
     return;
   }

@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createAgentHarnessHostCapabilitiesForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createAgentHarnessHostCapabilitiesForTest } from "max/plugin-sdk/plugin-test-runtime";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import {
   useSessionStoreTempDirs,
   createTrajectoryRuntimeRecorderForTest,
   loadSqliteTrajectoryRuntimeEvents,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   createCodexTrajectoryRecorder,
@@ -15,7 +15,7 @@ import {
   recordCodexTrajectoryContext,
 } from "./trajectory.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-codex-trajectory-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-codex-trajectory-");
 
 describe("Codex trajectory recorder", () => {
   it("returns null when the host trajectory facade is unavailable", () => {
@@ -71,7 +71,7 @@ describe("Codex trajectory recorder", () => {
         tools: [
           {
             type: "namespace",
-            name: "aurotrone",
+            name: "max",
             description: "",
             tools: [
               {

@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import type { GitHubCredentialReader } from "../agents/github-credential-reader.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getRepositoryIntegration } from "../plugins/repository-integration-runtime.js";
 import type {
   RepositoryActor,
@@ -139,7 +139,7 @@ export function repositoryChatDispatchCredentialReader(
 
 export function assertRepositoryDispatchAdmission(
   reader: GitHubCredentialReader | undefined,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): void {
   if (getRepositoryIntegration(config) && !reader?.admit) {
     throw new Error("Repository worker startup requires current GitHub dispatch admission");

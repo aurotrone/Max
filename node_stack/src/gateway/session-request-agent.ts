@@ -1,4 +1,4 @@
-import { ok, type Result } from "@aurotrone/normalization-core/result";
+import { ok, type Result } from "@max/normalization-core/result";
 import type { ErrorShape } from "../../packages/gateway-protocol/src/index.js";
 import {
   AgentSelectionRequiredError,
@@ -12,7 +12,7 @@ import {
   resolvePersistedSessionStoreOwner,
   resolvePersistedSessionStoreOwnerForKey,
 } from "../config/sessions/session-store-owner.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   classifySessionKeyShape,
   normalizeAgentId,
@@ -39,7 +39,7 @@ type RequestedSessionAgentAdmission =
   | ReturnType<typeof prepareAgentDatabaseReadAdmissions>;
 
 export function resolveChatSendSessionKey(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   sessionKey: string,
   agentId: string,
 ): string {
@@ -73,7 +73,7 @@ export type SessionEventAgentScope = readonly [
 ];
 
 export function resolveSessionEventAgentScope(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   key: string,
   explicitAgentId?: string,
   publishQualifiedAgent = false,
@@ -122,7 +122,7 @@ export function resolvePrivateSessionEventBroadcastScope(
 }
 
 export function tryResolveSessionCompatibilityOwnerAgentId(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   key: string | undefined,
 ): string | undefined {
   const persistedStoreOwner = resolvePersistedSessionStoreOwnerForKey(cfg, key);
@@ -134,7 +134,7 @@ export function tryResolveSessionCompatibilityOwnerAgentId(
     : (tryResolveLegacyCompatibilityAgentId(cfg) ?? tryResolveSoleAgentId(cfg));
 }
 
-export function tryResolveRunLookupAgentId(cfg: AurotroneConfig): string | undefined {
+export function tryResolveRunLookupAgentId(cfg: MaxConfig): string | undefined {
   const owner = resolvePersistedSessionStoreOwner(cfg);
   return owner.kind === "configured" ? owner.agentId : tryResolveDefaultAgentId(cfg);
 }
@@ -154,7 +154,7 @@ export function resolveRequestedSessionAgentInput(
 }
 
 export function resolveRequestedSessionAgentId(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   key: string | undefined,
   explicitAgentId?: string,
   admission: RequestedSessionAgentAdmission = "write",
@@ -218,7 +218,7 @@ export function resolveRequestedSessionAgentId(
 }
 
 export function resolveSessionCreateAgentId(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   input: { key?: string; agentId?: string; parentSessionKey?: string },
 ): RequestedSessionAgentIdResolution {
   const parentAgentId =

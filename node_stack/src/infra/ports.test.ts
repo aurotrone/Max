@@ -12,7 +12,7 @@ import {
 } from "./windows-install-roots.js";
 
 const readProcessCommand = vi.hoisted(() => vi.fn());
-vi.mock("@aurotrone/proc-safe/inspect", () => ({ readProcessCommand }));
+vi.mock("@max/proc-safe/inspect", () => ({ readProcessCommand }));
 
 const runCommandWithTimeoutMock = vi.hoisted(() => vi.fn());
 
@@ -194,12 +194,12 @@ describe("ports helpers", () => {
   });
 
   it.each([
-    { details: "aurotrone-gateway", aurotrone: false },
-    { details: "node dist/index.js", aurotrone: false },
-    { details: "node src/index.ts", aurotrone: false },
+    { details: "max-gateway", max: false },
+    { details: "node dist/index.js", max: false },
+    { details: "node src/index.ts", max: false },
   ])(
     "keeps port guidance independent of diagnostic text ($details)",
-    async ({ details, aurotrone }) => {
+    async ({ details, max }) => {
       const runtime = {
         error: vi.fn(),
         log: vi.fn(),
@@ -214,8 +214,8 @@ describe("ports helpers", () => {
       ).catch(() => {});
 
       const messages = runtime.error.mock.calls.map((call) => stripAnsi(String(call[0] ?? "")));
-      expect(messages.join("\n").includes("another Aurotrone instance is already running")).toBe(
-        aurotrone,
+      expect(messages.join("\n").includes("another Max instance is already running")).toBe(
+        max,
       );
     },
   );
@@ -606,7 +606,7 @@ describe("inspectPortUsage on Windows", () => {
   it.each([false, true])(
     "shares one socket snapshot and PID lookup across ports (WMIC fallback: %s)",
     async (fallback) => {
-      const commandLine = "node aurotrone fixture-gateway";
+      const commandLine = "node max fixture-gateway";
       mockWindowsCommands({
         netstat: commandOutput(
           "TCP 127.0.0.1:18789 0.0.0.0:0 LISTENING 4242\r\n" +
@@ -679,13 +679,13 @@ describe("inspectPortUsage on Windows", () => {
           "  TCP    127.0.0.1:50124    198.51.100.7:18789  ESTABLISHED    5000\r\n",
       ),
       tasklist: commandOutput('"node.exe","4242","Console","1","10,000 K"\r\n'),
-      powershell: commandOutput(JSON.stringify({ commandLine: "node aurotrone logs" })),
+      powershell: commandOutput(JSON.stringify({ commandLine: "node max logs" })),
     });
 
     const result = await inspectPortConnections(18789);
 
     expect(result.connections).toMatchObject([
-      { pid: 4242, command: "node.exe", direction: "client", commandLine: "node aurotrone logs" },
+      { pid: 4242, command: "node.exe", direction: "client", commandLine: "node max logs" },
     ]);
   });
 
@@ -704,7 +704,7 @@ describe("inspectPortUsage on Windows", () => {
           '"node.exe","4243","Console","1","10,000 K"\r\n',
       ),
       powershell: commandOutput(
-        JSON.stringify({ commandLine: "node.exe C:\\aurotrone\\dist\\index.js gateway run" }),
+        JSON.stringify({ commandLine: "node.exe C:\\max\\dist\\index.js gateway run" }),
       ),
     });
 

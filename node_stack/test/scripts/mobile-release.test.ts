@@ -9,7 +9,7 @@ import { commit, git, write } from "./mobile-release-git.test-support.js";
 const script = path.join(process.cwd(), "scripts/mobile-release.mjs");
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const metadataPath = "apps/ios/CHANGELOG.md";
-const uploadRef = "refs/aurotrone/mobile-releases/ios/2026.9.20-8";
+const uploadRef = "refs/max/mobile-releases/ios/2026.9.20-8";
 const originalMetadata = "# iOS releases\n\n## Unreleased\n\nHistorical notes.\n";
 const read = (root: string, file: string) => fs.readFileSync(path.join(root, file), "utf8");
 const json = (root: string, file: string) => JSON.parse(read(root, file));
@@ -56,7 +56,7 @@ function fixture(
   testflight?: ReturnType<typeof testflightPlan>,
   shallow = false,
 ) {
-  const directory = tempDirs.make("aurotrone-mobile-release-");
+  const directory = tempDirs.make("max-mobile-release-");
   const remote = path.join(directory, "origin.git");
   let root = path.join(directory, "checkout");
   const recovery = path.join(directory, "recovery");
@@ -106,11 +106,11 @@ import { renderMobileReleaseNotes } from "./lib/mobile-release-notes.ts";
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const sha = git("rev-parse", "HEAD");
 const stageOnly = process.argv.includes("--stage-only");
-const sourceRoot = process.env.AUROTRONE_IOS_RELEASE_SOURCE_ROOT || process.cwd();
-const plan = JSON.parse(fs.readFileSync(process.env.AUROTRONE_IOS_RELEASE_PLAN, "utf8"));
+const sourceRoot = process.env.MAX_IOS_RELEASE_SOURCE_ROOT || process.cwd();
+const plan = JSON.parse(fs.readFileSync(process.env.MAX_IOS_RELEASE_PLAN, "utf8"));
 const buildNumber = process.argv[process.argv.indexOf("--build-number") + 1];
 if (!stageOnly) {
-  execFileSync(process.execPath, ["--import", "./scripts/tsx.mjs", "scripts/mobile-release-notes.ts", "generate", "--platform", "ios", "--plan", process.env.AUROTRONE_IOS_RELEASE_PLAN, "--output", process.env.AUROTRONE_MOBILE_RELEASE_NOTES], { stdio: "inherit" });
+  execFileSync(process.execPath, ["--import", "./scripts/tsx.mjs", "scripts/mobile-release-notes.ts", "generate", "--platform", "ios", "--plan", process.env.MAX_IOS_RELEASE_PLAN, "--output", process.env.MAX_MOBILE_RELEASE_NOTES], { stdio: "inherit" });
 }
 const notes = renderMobileReleaseNotes({ rootDir: sourceRoot, platform: "ios", version: plan.appStoreVersion, build: buildNumber, audience: "ios" });
 fs.appendFileSync(process.env.FIXTURE_UPLOAD_AUDIT, JSON.stringify({ sha, stageOnly, notes, buildNumber, destination: process.argv.includes("--destination") ? process.argv[process.argv.indexOf("--destination") + 1] : "app-store", stampedSha: process.env.GIT_COMMIT, status: git("status", "--porcelain", "--untracked-files=all"), remoteMain: git("ls-remote", "origin", "refs/heads/main").split(/\\s+/)[0], metadata: fs.readFileSync("apps/ios/CHANGELOG.md", "utf8") }) + "\\n");
@@ -283,15 +283,15 @@ def build_release_artifacts!(artifact: "all")
   raise "Synthetic archive failure" if ENV["FIXTURE_RELEASE_FAILURE"] == "build"
   FileUtils.mkdir_p("apps/android/build/release-artifacts")
   %w(play wear).each do |audience|
-    file = "apps/android/build/release-artifacts/aurotrone-2026.9.20-#{audience}-release.aab"
+    file = "apps/android/build/release-artifacts/max-2026.9.20-#{audience}-release.aab"
     File.write(file, "synthetic signed #{audience} bundle")
     File.write("#{file}.sha256", "#{Digest::SHA256.file(file).hexdigest}  #{File.basename(file)}\n")
   end
 end
 def upload_play_store_build!(metadata, **options)
-  File.open(ENV.fetch("FIXTURE_UPLOAD_AUDIT"), "a") { |file| file.write(JSON.generate({ version: metadata.fetch(:version), versionCode: metadata.fetch(:version_code), wearVersionCode: metadata.fetch(:wear_version_code), uploadMetadata: options.fetch(:upload_metadata), gradleVersion: ENV["ORG_GRADLE_PROJECT_AUROTRONE_ANDROID_VERSION_NAME"], gradleCode: ENV["ORG_GRADLE_PROJECT_AUROTRONE_ANDROID_VERSION_CODE"], gradleWearCode: ENV["ORG_GRADLE_PROJECT_AUROTRONE_ANDROID_WEAR_VERSION_CODE"] }) + "\n") }
+  File.open(ENV.fetch("FIXTURE_UPLOAD_AUDIT"), "a") { |file| file.write(JSON.generate({ version: metadata.fetch(:version), versionCode: metadata.fetch(:version_code), wearVersionCode: metadata.fetch(:wear_version_code), uploadMetadata: options.fetch(:upload_metadata), gradleVersion: ENV["ORG_GRADLE_PROJECT_MAX_ANDROID_VERSION_NAME"], gradleCode: ENV["ORG_GRADLE_PROJECT_MAX_ANDROID_VERSION_CODE"], gradleWearCode: ENV["ORG_GRADLE_PROJECT_MAX_ANDROID_WEAR_VERSION_CODE"] }) + "\n") }
   %w(initialize-android record).each do |command|
-    raise "Record failed" unless system("node", "--import", "tsx", "scripts/mobile-release-ref.ts", command, "--plan", ENV.fetch("AUROTRONE_ANDROID_RELEASE_PLAN"))
+    raise "Record failed" unless system("node", "--import", "tsx", "scripts/mobile-release-ref.ts", command, "--plan", ENV.fetch("MAX_ANDROID_RELEASE_PLAN"))
   end
 end
 $lanes.fetch(:release_upload).call(destination: ARGV.fetch(0).delete_prefix("destination:"))
@@ -319,7 +319,7 @@ $lanes.fetch(:release_upload).call(destination: ARGV.fetch(0).delete_prefix("des
     OPENAI_API_KEY: "synthetic-key",
     GITHUB_ACTIONS: "false",
     GITHUB_EVENT_NAME: "workflow_dispatch",
-    GITHUB_REPOSITORY: "aurotrone/aurotrone",
+    GITHUB_REPOSITORY: "max/Max",
     GITHUB_REF: "",
     GITHUB_SHA: "",
     GITHUB_RUN_ATTEMPT: "",
@@ -456,7 +456,7 @@ describe("mobile release CLI", () => {
         gradleWearCode: "2026090251",
       });
       expect(
-        f.ref("refs/aurotrone/mobile-releases/android/v2/2026.9.2/0/1/2026090250-2026090251"),
+        f.ref("refs/max/mobile-releases/android/v2/2026.9.2/0/1/2026090250-2026090251"),
       ).toBe(f.base);
       expect(f.ref("main")).toBe(f.base);
       expect(manualNotes.map((file) => read(f.root, file))).toEqual(original);
@@ -468,8 +468,8 @@ describe("mobile release CLI", () => {
           encoding: "utf8",
           env: {
             ...process.env,
-            AUROTRONE_ANDROID_RELEASE_PLAN: path.join(f.recovery, "android-plan.json"),
-            AUROTRONE_MOBILE_RELEASE_NOTES: path.join(f.recovery, "release-notes.json"),
+            MAX_ANDROID_RELEASE_PLAN: path.join(f.recovery, "android-plan.json"),
+            MAX_MOBILE_RELEASE_NOTES: path.join(f.recovery, "release-notes.json"),
           },
         },
       );
@@ -497,7 +497,7 @@ describe("mobile release CLI", () => {
         false,
         false,
       ]);
-      expect(git(f.remote, "for-each-ref", "--format=%(refname)", "refs/aurotrone")).toBe("");
+      expect(git(f.remote, "for-each-ref", "--format=%(refname)", "refs/max")).toBe("");
       expect(exists(f.recovery, "source")).toBe(true);
       expect(read(f.recovery, "artifacts/notes-joined.apk")).toBe(
         "Generator finished before artifact collection.",
@@ -530,7 +530,7 @@ describe("mobile release CLI", () => {
         expectResult(
           rejected,
           1,
-          "exact workflow_dispatch or schedule commit on aurotrone/aurotrone main",
+          "exact workflow_dispatch or schedule commit on max/Max main",
         );
         expect(f.audit()).toHaveLength(1);
         expect(exists(f.recovery, "source")).toBe(false);
@@ -617,7 +617,7 @@ describe("mobile release CLI", () => {
       const f = fixture("ios", destination === "testflight" ? testflightPlan() : undefined);
       const result = f.invoke("run", ["--destination", destination], {
         FIXTURE_STAGE_FAIL: "1",
-        AUROTRONE_IOS_RELEASE_SOURCE_ROOT: "/invalid-inherited-source",
+        MAX_IOS_RELEASE_SOURCE_ROOT: "/invalid-inherited-source",
       });
       expectResult(result, 1, "Synthetic metadata stage refused after upload");
       expect(f.ref(uploadRef)).toBe(f.base);
@@ -659,7 +659,7 @@ describe("mobile release CLI", () => {
   it("stages an existing App Store build for TestFlight and recovers its frozen notes without uploading", () => {
     const storeBuild = build({ id: "store-build" });
     const f = fixture("ios", testflightPlan([storeBuild]));
-    const existingRef = "refs/aurotrone/mobile-releases/ios/2026.9.20-7";
+    const existingRef = "refs/max/mobile-releases/ios/2026.9.20-7";
     git(f.root, "push", "origin", `${f.base}:${existingRef}`);
     const result = f.invoke("run", ["--destination", "testflight"], { FIXTURE_STAGE_FAIL: "1" });
     expectResult(result, 1, "Synthetic metadata stage refused after upload");
@@ -706,7 +706,7 @@ describe("mobile release CLI", () => {
         true,
       );
       if (outcome !== "deferred-review") {
-        git(f.root, "push", "origin", `${f.base}:refs/aurotrone/mobile-releases/ios/2026.9.20-7`);
+        git(f.root, "push", "origin", `${f.base}:refs/max/mobile-releases/ios/2026.9.20-7`);
       }
       const result = f.invoke("run", ["--destination", "testflight"], { OPENAI_API_KEY: "" });
       expect(fs.existsSync(f.uploadAudit)).toBe(false);

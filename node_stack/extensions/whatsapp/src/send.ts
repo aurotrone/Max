@@ -1,19 +1,19 @@
-import type { ChannelOutboundContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelOutboundContext } from "max/plugin-sdk/channel-contract";
 import {
   createMessageReceiptFromOutboundResults,
   createReplyToFanout,
   type MessageReceipt,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { formatCliCommand } from "aurotrone/plugin-sdk/cli-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
-import type { OutboundMediaAccess } from "aurotrone/plugin-sdk/media-runtime";
-import { loadOutboundMediaFromUrl } from "aurotrone/plugin-sdk/outbound-media";
-import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import { normalizePollInput, type PollInput } from "aurotrone/plugin-sdk/poll-runtime";
-import { resolveChunkMode, resolveTextChunkLimit } from "aurotrone/plugin-sdk/reply-chunking";
-import { getChildLogger } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/channel-outbound";
+import { formatCliCommand } from "max/plugin-sdk/cli-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { resolveMarkdownTableMode } from "max/plugin-sdk/markdown-table-runtime";
+import type { OutboundMediaAccess } from "max/plugin-sdk/media-runtime";
+import { loadOutboundMediaFromUrl } from "max/plugin-sdk/outbound-media";
+import { requireRuntimeConfig } from "max/plugin-sdk/plugin-config-runtime";
+import { normalizePollInput, type PollInput } from "max/plugin-sdk/poll-runtime";
+import { resolveChunkMode, resolveTextChunkLimit } from "max/plugin-sdk/reply-chunking";
+import { getChildLogger } from "max/plugin-sdk/runtime-env";
 import {
   resolveDefaultWhatsAppAccountId,
   resolveWhatsAppAccount,
@@ -44,7 +44,7 @@ const OUTBOUND_LISTENER_WAIT_MS = 10_000;
 const OUTBOUND_LISTENER_POLL_MS = 100;
 
 async function requireOutboundActiveWebListener(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string;
   waitForReconnect?: boolean;
 }): Promise<{
@@ -61,7 +61,7 @@ async function requireOutboundActiveWebListener(params: {
     }
     if (!controller) {
       const cause = new Error(
-        `No active WhatsApp Web listener (account: ${resolvedAccountId}). Start the gateway, then link WhatsApp with: ${formatCliCommand(`aurotrone channels login --channel whatsapp --account ${resolvedAccountId}`)}.`,
+        `No active WhatsApp Web listener (account: ${resolvedAccountId}). Start the gateway, then link WhatsApp with: ${formatCliCommand(`max channels login --channel whatsapp --account ${resolvedAccountId}`)}.`,
       );
       throw new PlatformMessageNotDispatchedError(cause.message, {
         cause,
@@ -106,7 +106,7 @@ export async function sendMessageWhatsApp(
   body: string,
   options: {
     verbose: boolean;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     mediaUrl?: string;
     mediaUrls?: readonly string[];
     fileName?: string;
@@ -312,7 +312,7 @@ export async function sendMessageWhatsApp(
 export async function sendTypingWhatsApp(
   to: string,
   options: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId?: string;
   },
 ): Promise<void> {
@@ -337,7 +337,7 @@ export async function sendReactionWhatsApp(
     fromMe?: boolean;
     participant?: string;
     accountId?: string;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
   },
 ): Promise<void> {
   const cfg = requireRuntimeConfig(options.cfg, "WhatsApp reaction");
@@ -357,7 +357,7 @@ export async function sendReactionWhatsApp(
 export async function sendPollWhatsApp(
   to: string,
   poll: PollInput,
-  options: { verbose: boolean; accountId?: string; cfg: AurotroneConfig },
+  options: { verbose: boolean; accountId?: string; cfg: MaxConfig },
 ): Promise<{ messageId: string; toJid: string }> {
   const cfg = requireRuntimeConfig(options.cfg, "WhatsApp poll");
   const { listener: active, accountId } = await requireOutboundActiveWebListener({

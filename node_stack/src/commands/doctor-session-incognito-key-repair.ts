@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Compilable } from "kysely";
 import { listSessionEntryKeysReadOnly } from "../config/sessions/session-accessor.js";
 import { publishSessionEntryCacheInvalidation } from "../config/sessions/session-accessor.sqlite-entry-cache.js";
 import { attachSessionEntrySnapshots } from "../config/sessions/session-entry-snapshot-values.js";
 import { sessionEntrySnapshotColumns } from "../config/sessions/session-entry-snapshots.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
@@ -24,18 +24,18 @@ import {
   DoctorStateMigrationRefusalError,
 } from "../infra/state-migrations.messages.js";
 import { isIncognitoSessionKey, parseAgentSessionKey } from "../routing/session-key.js";
-import { agentEngineInput } from "../state/aurotrone-agent-db-engine.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
+import { agentEngineInput } from "../state/max-agent-db-engine.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import type { DB as MaxAgentKyselyDatabase } from "../state/max-agent-db.generated.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  isAurotroneAgentDatabaseOpen,
-  type AurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
-import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  isMaxAgentDatabaseOpen,
+  type MaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
+import { withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/max-state-db-readonly.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { runDoctorAgentDatabaseOperationAsync } from "./doctor-agent-database-operation.js";
 import {
   deleteRepairJournal,
@@ -55,7 +55,7 @@ class ReservedIncognitoSessionKeyRepairError extends DoctorStateMigrationRefusal
   readonly code = "RESERVED_INCOGNITO_SESSION_KEYS";
 
   constructor(
-    message = "Reserved-incognito session keys cannot be repaired in PostgreSQL. Re-adopt from a repaired SQLite source: run aurotrone doctor --fix on the SQLite installation, then retry adoption.",
+    message = "Reserved-incognito session keys cannot be repaired in PostgreSQL. Re-adopt from a repaired SQLite source: run max doctor --fix on the SQLite installation, then retry adoption.",
   ) {
     const endpoints = [{ kind: "owner" as const, id: "reserved-incognito-session-keys" }];
     super([
@@ -77,7 +77,7 @@ class ReservedIncognitoSessionKeyRepairError extends DoctorStateMigrationRefusal
 
 export async function repairReservedIncognitoSessionKeys(params: {
   apply: boolean;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   targets?: readonly ExistingAgentDatabaseTarget[];
   integrityCheck?: "quick" | "full";
@@ -90,7 +90,7 @@ export async function repairReservedIncognitoSessionKeys(params: {
       databaseOptions: resolveTargetSqliteOptions(target, params.env),
     }),
   );
-  const sharedState = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+  const sharedState = await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
     (database) => readReservedIncognitoKeyRepairState(database.db),
     { env: params.env },
   );
@@ -104,7 +104,7 @@ export async function repairReservedIncognitoSessionKeys(params: {
       path: target.sqlitePath,
       run: async () => {
         await prepareArtifactPreservingSqliteRead(target.sqlitePath, signal);
-        return withAurotroneAgentDatabaseReadOnly((database) => {
+        return withMaxAgentDatabaseReadOnly((database) => {
           hasPostgresAgent ||= isPostgresSqlConnection(database.db);
           return collectOccupiedSessionKeys(database.db);
         }, databaseOptions);
@@ -129,7 +129,7 @@ export async function repairReservedIncognitoSessionKeys(params: {
   }
   if (pendingKeys.size > 0 && inspectionFailed) {
     throw new ReservedIncognitoSessionKeyRepairError(
-      "Reserved-incognito session-key repair could not inspect every agent database. Resolve the reported Doctor database warnings, then retry aurotrone doctor --fix.",
+      "Reserved-incognito session-key repair could not inspect every agent database. Resolve the reported Doctor database warnings, then retry max doctor --fix.",
     );
   }
   if (!params.apply) {
@@ -149,20 +149,20 @@ export async function repairReservedIncognitoSessionKeys(params: {
   );
   const renames = [...journalRenames, ...newRenames];
   const renameMap = new Map(renames.map((item) => [item.from, item.to]));
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     (database) => writeRepairJournal(database.db, renames),
     { env: params.env },
     { operationLabel: "doctor.journal-reserved-incognito-session-keys" },
   );
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     (database) => rewriteSharedStateSessionKeys(database.db, renameMap),
     { env: params.env },
     { operationLabel: "doctor.rename-reserved-incognito-shared-state-keys" },
   );
   for (const { target, databaseOptions } of targets) {
-    const wasOpen = isAurotroneAgentDatabaseOpen(target.sqlitePath);
+    const wasOpen = isMaxAgentDatabaseOpen(target.sqlitePath);
     try {
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         (database) => applyReservedIncognitoKeyRenameColumns(database, renames),
         databaseOptions,
         {
@@ -194,11 +194,11 @@ export async function repairReservedIncognitoSessionKeys(params: {
       });
     } finally {
       if (!wasOpen) {
-        await closeAurotroneAgentDatabaseByPathAsync(target.sqlitePath);
+        await closeMaxAgentDatabaseByPathAsync(target.sqlitePath);
       }
     }
   }
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     (database) => deleteRepairJournal(database.db),
     { env: params.env },
     { operationLabel: "doctor.complete-reserved-incognito-session-keys" },
@@ -230,7 +230,7 @@ function planReservedIncognitoKeyRenames(
 }
 
 function applyReservedIncognitoKeyRenameColumns(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   renames: readonly ReservedKeyRename[],
 ): void {
   if (renames.length === 0) {
@@ -240,7 +240,7 @@ function applyReservedIncognitoKeyRenameColumns(
   for (const rename of renames) {
     const affected = executeSqliteQuerySync(
       database.db,
-      getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db)
+      getNodeSqliteKysely<MaxAgentKyselyDatabase>(database.db)
         .selectFrom("session_nodes")
         .select("session_key")
         .where((eb) =>
@@ -272,7 +272,7 @@ export function listReservedIncognitoKeys(database: EngineConnection): string[] 
 }
 
 function collectOccupiedSessionKeys(database: EngineConnection): Set<string> {
-  const db = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database);
+  const db = getNodeSqliteKysely<MaxAgentKyselyDatabase>(database);
   const hasSnapshots = tableExists(database, "session_entry_snapshots");
   const keys = new Set<string>();
   const collectColumns = (query: Compilable<Record<string, string | null>>) => {
@@ -318,7 +318,7 @@ function collectOccupiedSessionKeys(database: EngineConnection): Set<string> {
 }
 
 function updateSessionKeyColumns(database: EngineConnection, rename: ReservedKeyRename): void {
-  const db = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database);
+  const db = getNodeSqliteKysely<MaxAgentKyselyDatabase>(database);
   for (const [table, column] of [
     ["session_windows", "session_key"],
     ["session_windows", "parent_session_key"],

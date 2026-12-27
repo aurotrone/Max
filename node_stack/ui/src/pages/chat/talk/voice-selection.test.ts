@@ -1,4 +1,4 @@
-import type { TalkVoiceChangeEvent } from "@aurotrone/gateway-protocol";
+import type { TalkVoiceChangeEvent } from "@max/gateway-protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../../test/helpers/promise.js";
 import type { GatewayBrowserClient, GatewayEventFrame } from "../../../api/gateway.ts";
@@ -141,7 +141,7 @@ describe("active Talk voice selection", () => {
   });
 
   it("stops the ready replacement when the Gateway rejects its confirmation", async () => {
-    const message = "Aurotrone couldn’t confirm the voice change. Restart the call.";
+    const message = "Max couldn’t confirm the voice change. Restart the call.";
     f.request.mockRejectedValueOnce(new Error("confirmation rejected"));
     f.emit(change);
     f.started.resolve(f.candidate);

@@ -1,8 +1,8 @@
 import type {
   SessionProjectionEntry,
   SessionProjectionEvent,
-} from "@aurotrone/gateway-client/browser";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-client/browser";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { isRealUserInput } from "../../lib/chat/message-normalizer.ts";
 import {
   storedChatOutboxScopeKey,
@@ -33,7 +33,7 @@ export function settleInlineChatFailures(
   const settled = new Set<string>();
   for (let index = 0; index < boundary; index++) {
     const runId = asNullableRecord(
-      asNullableRecord(entries[index]!.message)?.aurotroneRunError,
+      asNullableRecord(entries[index]!.message)?.maxRunError,
     )?.runId;
     if (typeof runId === "string" && decision.get(runId)) {
       settled.add(runId);

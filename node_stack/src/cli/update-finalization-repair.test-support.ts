@@ -10,14 +10,14 @@ export async function prepareRepairDeadlineFixture(
   entrypoint: string,
   outcome: GatewayRestartResult["outcome"],
 ) {
-  const statePath = path.join(process.env.AUROTRONE_STATE_DIR!, "managed-service-state");
+  const statePath = path.join(process.env.MAX_STATE_DIR!, "managed-service-state");
   await fs.writeFile(statePath, "running");
   const shared = `
 import fs from 'node:fs/promises';
 const statePath = ${JSON.stringify(statePath)};
 const record = event => fs.appendFile(statePath + '.events', event + '\\n');
 const env = () => ({ ...process.env });
-const command = { programArguments: [process.execPath, ${JSON.stringify(entrypoint)}, 'gateway', '--port', process.env.AUROTRONE_GATEWAY_PORT], environment: env() };
+const command = { programArguments: [process.execPath, ${JSON.stringify(entrypoint)}, 'gateway', '--port', process.env.MAX_GATEWAY_PORT], environment: env() };
 const verdict = { kind: 'owned', root: ${JSON.stringify(root)}, fingerprint: 'fixture-service', refreshDefinition: false };
 `;
   const healthy = outcome === "ready";
@@ -31,7 +31,7 @@ const verdict = { kind: 'owned', root: ${JSON.stringify(root)}, fingerprint: 'fi
         ? { status: "stopped", state: "failed", lastExitStatus: 1 }
         : { status: "running" },
     portUsage: {
-      port: Number(process.env.AUROTRONE_GATEWAY_PORT),
+      port: Number(process.env.MAX_GATEWAY_PORT),
       status: healthy ? "busy" : "free",
       listeners: [],
       hints: [],

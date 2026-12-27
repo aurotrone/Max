@@ -71,7 +71,7 @@ export async function recoverStaleGitListener(
       assertCurrent();
       if (firstSignal && getFileLockProcessStartTime(pid, env) !== lock.startTime) {
         throw new Error(
-          `Refusing stale Gateway cleanup: the process start time could not be verified against the profile lock. Inspect \`${formatCliCommand("aurotrone gateway status --deep", env)}\` before retrying.`,
+          `Refusing stale Gateway cleanup: the process start time could not be verified against the profile lock. Inspect \`${formatCliCommand("max gateway status --deep", env)}\` before retrying.`,
         );
       }
       firstSignal = false;

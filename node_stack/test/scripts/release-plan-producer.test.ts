@@ -64,7 +64,7 @@ function commit(root: string, message: string, options: { allowEmpty?: boolean }
     "git",
     [
       "-c",
-      "user.name=Aurotrone Test",
+      "user.name=Max Test",
       "-c",
       "user.email=test@example.invalid",
       "commit",
@@ -92,12 +92,12 @@ type FixtureOptions = {
 };
 
 function createFixtureRepo(version = "2026.8.1-beta.2", options: FixtureOptions = {}) {
-  const root = tempDirs.make("aurotrone-release-plan-");
+  const root = tempDirs.make("max-release-plan-");
   if (version !== "2026.8.1-beta.2" || Object.keys(options).length > 0) {
     return buildFixtureRepo(root, version, options);
   }
   const template = (defaultFixture ??= buildFixtureRepo(
-    templateDirs.make("aurotrone-release-plan-template-"),
+    templateDirs.make("max-release-plan-template-"),
     version,
     options,
   ));
@@ -112,15 +112,15 @@ function buildFixtureRepo(root: string, version: string, options: FixtureOptions
     root,
     "package.json",
     JSON.stringify({
-      name: "aurotrone",
+      name: "max",
       version,
-      dependencies: { "@aurotrone/ai": "workspace:*" },
+      dependencies: { "@max/ai": "workspace:*" },
     }),
   );
   for (const [path, name] of [
-    ["packages/ai", "@aurotrone/ai"],
-    ["packages/gateway-client", "@aurotrone/gateway-client"],
-    ["packages/gateway-protocol", "@aurotrone/gateway-protocol"],
+    ["packages/ai", "@max/ai"],
+    ["packages/gateway-client", "@max/gateway-client"],
+    ["packages/gateway-protocol", "@max/gateway-protocol"],
   ]) {
     writeFixture(
       root,
@@ -128,27 +128,27 @@ function buildFixtureRepo(root: string, version: string, options: FixtureOptions
       JSON.stringify({
         name,
         version,
-        aurotrone: { release: { publishToNpm: true } },
+        max: { release: { publishToNpm: true } },
       }),
     );
   }
   if (options.corePackageNameCollision) {
     writePublishablePluginFixture(root, {
       extensionId: "shadow-ai",
-      packageName: "@aurotrone/ai",
+      packageName: "@max/ai",
       version,
       publishTo: "both",
     });
   } else if (options.duplicateCrossTargetPackageName) {
     writePublishablePluginFixture(root, {
       extensionId: "duplicate-npm",
-      packageName: "@aurotrone/duplicate",
+      packageName: "@max/duplicate",
       version,
       publishTo: "npm",
     });
     writePublishablePluginFixture(root, {
       extensionId: "duplicate-aurohub",
-      packageName: "@aurotrone/duplicate",
+      packageName: "@max/duplicate",
       version,
       publishTo: "aurohub",
     });
@@ -159,16 +159,16 @@ function buildFixtureRepo(root: string, version: string, options: FixtureOptions
       root,
       "extensions/broken/package.json",
       JSON.stringify({
-        name: "@aurotrone/broken",
+        name: "@max/broken",
         version,
         type: "commonjs",
         private: true,
-        repository: { type: "git", url: "https://github.com/aurotrone/aurotrone" },
-        aurotrone: {
+        repository: { type: "git", url: "https://github.com/max/Max" },
+        max: {
           extensions: ["./index.ts"],
           compat: { pluginApi: `>=${version}` },
-          build: { aurotroneVersion: version },
-          install: { npmSpec: "@aurotrone/broken" },
+          build: { maxVersion: version },
+          install: { npmSpec: "@max/broken" },
           release: { publishToNpm: true },
         },
       }),
@@ -194,7 +194,7 @@ function buildFixtureRepo(root: string, version: string, options: FixtureOptions
   );
   writeFixture(
     root,
-    ".github/workflows/aurotrone-release-publish.yml",
+    ".github/workflows/max-release-publish.yml",
     [
       "name: Release Publish",
       "jobs:",
@@ -257,7 +257,7 @@ function trustedToolingGh(toolingFullRef: string, toolingSha: string) {
     const endpoint = args[1];
     if (
       endpoint ===
-      `repos/aurotrone/aurotrone/git/ref/tags/${toolingFullRef.slice("refs/tags/".length)}`
+      `repos/max/Max/git/ref/tags/${toolingFullRef.slice("refs/tags/".length)}`
     ) {
       return JSON.stringify({
         ref: toolingFullRef,
@@ -356,7 +356,7 @@ function runYamlPackageSubprocess(
     }
     if (options.admission === "qualification") {
       const prefix =
-        "repos/aurotrone/aurotrone/contents/scripts/lib/release-validation-waivers.json?ref=";
+        "repos/max/Max/contents/scripts/lib/release-validation-waivers.json?ref=";
       admissionResponses[prefix + fixture.toolingSha] =
         admissionResponses[prefix + admission.selected.qualificationSha]!;
     }
@@ -419,8 +419,8 @@ const plan = ${options.inventory ? "produceVerifiedReleaseInventory" : "produceR
         ? `
     process.getBuiltinModule("node:fs").appendFileSync(${JSON.stringify(identityRequestsPath)}, JSON.stringify(args) + "\\n");
     const expected = toolingFullRef === "refs/heads/main"
-      ? ["api", "repos/aurotrone/aurotrone/compare/" + toolingSha + "...main", "--method", "GET", "--jq", "{status}"]
-      : ["api", "repos/aurotrone/aurotrone/git/ref/" + toolingFullRef.slice("refs/".length), "--method", "GET"];
+      ? ["api", "repos/max/Max/compare/" + toolingSha + "...main", "--method", "GET", "--jq", "{status}"]
+      : ["api", "repos/max/Max/git/ref/" + toolingFullRef.slice("refs/".length), "--method", "GET"];
     if (JSON.stringify(args) !== JSON.stringify(expected)) throw new Error("unexpected inventory identity request");
     `
         : ""
@@ -440,7 +440,7 @@ process.stdout.write(JSON.stringify(plan));
 const moduleApi = await import("node:module");
 const harnessRequire = moduleApi.createRequire(import.meta.url);
 const leakedSnapshotCache = Object.keys(harnessRequire.cache).filter(path =>
-  path.includes("aurotrone-release-yaml-")
+  path.includes("max-release-yaml-")
 );
 if (leakedSnapshotCache.length > 0) {
   throw new Error("verified yaml snapshot leaked into parent require.cache");
@@ -470,7 +470,7 @@ if (leakedSnapshotCache.length > 0) {
 }
 
 function yamlTempEntries(root: string) {
-  return readdirSync(root).filter((name) => name.startsWith("aurotrone-release-yaml-"));
+  return readdirSync(root).filter((name) => name.startsWith("max-release-yaml-"));
 }
 
 describe("release plan producer", () => {
@@ -512,7 +512,7 @@ exit 1
 
       expect(readFileSync(requests, "utf8").trim().split("\n")).toEqual([
         "api",
-        `repos/aurotrone/aurotrone/compare/${sha}...main`,
+        `repos/max/Max/compare/${sha}...main`,
         "--method",
         "GET",
         "--jq",
@@ -542,7 +542,7 @@ exit 1
       },
     });
     expect(inventory.inventory.packages).toContainEqual({
-      name: "aurotrone",
+      name: "max",
       version: "2026.8.1-beta.2",
       targets: ["npm"],
     });
@@ -924,10 +924,10 @@ exit 1
       soak: false,
     });
     expect(plan.inventory.packages).toEqual([
-      { name: "@aurotrone/ai", targets: ["npm"], version: "2026.8.1-beta.2" },
-      { name: "@aurotrone/gateway-client", targets: ["npm"], version: "2026.8.1-beta.2" },
-      { name: "@aurotrone/gateway-protocol", targets: ["npm"], version: "2026.8.1-beta.2" },
-      { name: "aurotrone", targets: ["npm"], version: "2026.8.1-beta.2" },
+      { name: "@max/ai", targets: ["npm"], version: "2026.8.1-beta.2" },
+      { name: "@max/gateway-client", targets: ["npm"], version: "2026.8.1-beta.2" },
+      { name: "@max/gateway-protocol", targets: ["npm"], version: "2026.8.1-beta.2" },
+      { name: "max", targets: ["npm"], version: "2026.8.1-beta.2" },
     ]);
     expect(plan.inventory.platforms).toEqual([
       { id: "android", source: ".github/workflows/android-release.yml" },
@@ -947,7 +947,7 @@ exit 1
     const git = (args: string[], input?: string) =>
       execFileSync(
         "git",
-        ["-c", "user.name=Aurotrone Test", "-c", "user.email=test@example.invalid", ...args],
+        ["-c", "user.name=Max Test", "-c", "user.email=test@example.invalid", ...args],
         { cwd: fixture.root, encoding: "utf8", input },
       ).trim();
     const blob = git(["hash-object", "-w", "--stdin"], "");
@@ -1036,7 +1036,7 @@ exit 1
         "git",
         [
           "-c",
-          "user.name=Aurotrone Test",
+          "user.name=Max Test",
           "-c",
           "user.email=test@example.invalid",
           "commit-tree",
@@ -1151,7 +1151,7 @@ exit 1
         const original = readFileSync(sourcePath, "utf8");
         const changed = original.replace(
           "  const toolingRef = toolingFullRef.replace",
-          '  params.runGh?.(["api", "repos/aurotrone/aurotrone"]);\n  const toolingRef = toolingFullRef.replace',
+          '  params.runGh?.(["api", "repos/max/Max"]);\n  const toolingRef = toolingFullRef.replace',
         );
         expect(changed).not.toBe(original);
         writeFileSync(sourcePath, changed);
@@ -1511,7 +1511,7 @@ const hookModule = (await import("node:module")).createRequire(import.meta.url)(
 const hookFs = await import("node:fs");
 const originalJsLoader = hookModule._extensions[".js"];
 hookModule._extensions[".js"] = function(module, filename) {
-  if (filename.includes("/yaml/") || filename.includes("aurotrone-release-yaml-")) {
+  if (filename.includes("/yaml/") || filename.includes("max-release-yaml-")) {
     hookFs.writeFileSync(${JSON.stringify(sentinel)}, "extension-hook");
   }
   return originalJsLoader(module, filename);
@@ -1529,7 +1529,7 @@ hookModule._extensions[".js"] = function(module, filename) {
           fixture.root,
           "yaml-preload.cjs",
           `
-if (process.argv.some(value => value.includes("__aurotrone_verified_yaml__"))) {
+if (process.argv.some(value => value.includes("__max_verified_yaml__"))) {
   require("node:fs").writeFileSync(${JSON.stringify(sentinel)}, "node-options");
 }
 `,
@@ -1627,7 +1627,7 @@ mutateModule.syncBuiltinESMExports();
     });
 
     expect(() => produceReleasePlan(sourceParams(fixture))).toThrow(
-      "package @aurotrone/duplicate is declared by multiple plugin sources",
+      "package @max/duplicate is declared by multiple plugin sources",
     );
   });
 
@@ -1637,7 +1637,7 @@ mutateModule.syncBuiltinESMExports();
     });
 
     expect(() => produceReleasePlan(sourceParams(fixture))).toThrow(
-      "package inventory source mismatch for @aurotrone/ai: extensions/shadow-ai/package.json and packages/ai/package.json",
+      "package inventory source mismatch for @max/ai: extensions/shadow-ai/package.json and packages/ai/package.json",
     );
   });
 
@@ -1703,7 +1703,7 @@ mutateModule.syncBuiltinESMExports();
   ])("reads only unambiguous linked committed platform helpers: %s", (fault) => {
     const fixture = createFixtureRepo();
     const helperPath = "scripts/lib/release-publish-children.sh";
-    const workflowPath = ".github/workflows/aurotrone-release-publish.yml";
+    const workflowPath = ".github/workflows/max-release-publish.yml";
     const helper = readFileSync(resolve(helperPath), "utf8");
     const publisher = parse(readFileSync(resolve(workflowPath), "utf8")) as {
       jobs: Record<string, { steps?: { run?: string }[] }>;
@@ -1787,7 +1787,7 @@ mutateModule.syncBuiltinESMExports();
   });
 
   it("matches the exact current npm and AuroHub publisher inventories", () => {
-    const root = tempDirs.make("aurotrone-release-plan-current-");
+    const root = tempDirs.make("max-release-plan-current-");
     const candidateSha = execFileSync("git", ["rev-parse", "HEAD"], {
       cwd: resolve("."),
       encoding: "utf8",
@@ -1844,10 +1844,10 @@ mutateModule.syncBuiltinESMExports();
       entry.targets.includes("aurohub"),
     );
     const coreNpmPackages = [
-      "@aurotrone/ai",
-      "@aurotrone/gateway-client",
-      "@aurotrone/gateway-protocol",
-      "aurotrone",
+      "@max/ai",
+      "@max/gateway-client",
+      "@max/gateway-protocol",
+      "max",
     ];
     expect(npmPackages.map((entry) => entry.name).toSorted()).toEqual(
       [

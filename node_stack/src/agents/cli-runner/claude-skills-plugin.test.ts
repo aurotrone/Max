@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as tempRootModule from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRootModule from "../../infra/tmp-max-dir.js";
 import { createCanonicalFixtureSkill } from "../../skills/test-support/test-helpers.js";
 import type { SkillSnapshot } from "../../skills/types.js";
 import { createSuiteTempRootTracker } from "../../test-helpers/temp-dir.js";
 import { prepareClaudeCliSkillsPlugin } from "./claude-skills-plugin.js";
 
 describe("prepareClaudeCliSkillsPlugin", () => {
-  const tempRoot = createSuiteTempRootTracker({ prefix: "aurotrone-claude-skills-test-" });
+  const tempRoot = createSuiteTempRootTracker({ prefix: "max-claude-skills-test-" });
   let pluginTempRoot: string;
   let skillsSnapshot: SkillSnapshot;
   beforeEach(async () => {
@@ -24,10 +24,10 @@ describe("prepareClaudeCliSkillsPlugin", () => {
       description: "Demo skill",
       filePath: skillFile,
       baseDir: skillDir,
-      source: "aurotrone-workspace",
+      source: "max-workspace",
     });
     skillsSnapshot = { prompt: "demo", skills: [{ name: "demo" }], resolvedSkills: [skill] };
-    vi.spyOn(tempRootModule, "resolvePreferredAurotroneTmpDir").mockReturnValue(pluginTempRoot);
+    vi.spyOn(tempRootModule, "resolvePreferredMaxTmpDir").mockReturnValue(pluginTempRoot);
   });
   afterEach(async () => {
     vi.restoreAllMocks();
@@ -51,7 +51,7 @@ describe("prepareClaudeCliSkillsPlugin", () => {
         description: "Remote skill",
         filePath: `${nodeDir}/SKILL.md`,
         baseDir: nodeDir,
-        source: "aurotrone-node",
+        source: "max-node",
       }),
       readContent: mode === "empty" ? " " : "# Remote Demo\n",
       locationNote: "exec host=node node=node-a",
@@ -76,7 +76,7 @@ describe("prepareClaudeCliSkillsPlugin", () => {
         expect(await fs.readFile(path.join(skillsDir, "remote-demo", "SKILL.md"), "utf8")).toBe(
           "# Remote Demo\n\nexec host=node node=node-a\n",
         );
-        expect(prepared.skillCommands?.get("aurotrone-skills:remote-demo")).toBe(remote);
+        expect(prepared.skillCommands?.get("max-skills:remote-demo")).toBe(remote);
         expect(await fs.readFile(path.join(localDir, "SKILL.md"), "utf8")).toBe("# Demo\n");
         expect((await fs.lstat(localDir)).isSymbolicLink()).toBe(mode === "linked");
       }

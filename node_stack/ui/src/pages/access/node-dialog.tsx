@@ -92,7 +92,7 @@ function NodeDialogContent(props: NodeDialogProps) {
       </Show>
       <Show when={state() === "create"}>
         <p class="ocid-access__hint">
-          Connect a computer through Aurotrone ID. No Gateway token or Tailscale is needed.
+          Connect a computer through Max ID. No Gateway token or Tailscale is needed.
         </p>
         <label class="stack">
           Node label
@@ -122,7 +122,7 @@ function NodeDialogContent(props: NodeDialogProps) {
             <>
               <p class="ocid-access__hint">
                 Send this link to the computer you want to add. On that computer, run{" "}
-                <code>aurotrone node join '&lt;link&gt;'</code> to request access.
+                <code>max node join '&lt;link&gt;'</code> to request access.
               </p>
               <pre class="ocid-node-dialog__command">
                 <code>{made().joinLink}</code>
@@ -141,7 +141,7 @@ function NodeDialogContent(props: NodeDialogProps) {
                     when={made().commands}
                     fallback={
                       <p class="callout info">
-                        Configure the Aurotrone ID Discovery address on the Gateway to get a command.
+                        Configure the Max ID Discovery address on the Gateway to get a command.
                       </p>
                     }
                   >
@@ -161,7 +161,7 @@ function NodeDialogContent(props: NodeDialogProps) {
                         >
                           Copy command
                         </button>
-                        <p class="ocid-access__hint">Already have Aurotrone installed?</p>
+                        <p class="ocid-access__hint">Already have Max installed?</p>
                         <pre class="ocid-node-dialog__command">
                           <code>{commands().installedCommand}</code>
                         </pre>
@@ -254,7 +254,7 @@ function NodeDialogContent(props: NodeDialogProps) {
           This node invitation expired. Close this dialog and create a new invitation.
         </p>
       </Show>
-      <aurotrone-modal-actions class="exec-approval-actions">
+      <max-modal-actions class="exec-approval-actions">
         <button type="button" class="btn" onClick={() => props.onClose()}>
           Close
         </button>
@@ -286,19 +286,19 @@ function NodeDialogContent(props: NodeDialogProps) {
             Codes match — approve node
           </button>
         </Show>
-      </aurotrone-modal-actions>
+      </max-modal-actions>
     </div>
   );
 }
 
 export function NodeDialog(props: NodeDialogProps) {
   return (
-    <aurotrone-modal-dialog
+    <max-modal-dialog
       label="Add node"
-      style={{ "--aurotrone-modal-width": "640px" }}
+      style={{ "--max-modal-width": "640px" }}
       onModal-cancel={() => props.onClose()}
     >
       <NodeDialogContent {...props} />
-    </aurotrone-modal-dialog>
+    </max-modal-dialog>
   );
 }

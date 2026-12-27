@@ -4,6 +4,6 @@ export async function activateBenchmarkBaseline(directory: string | undefined) {
   if (!directory) {
     return;
   }
-  process.env.AUROTRONE_BENCH_BASELINE_DIR = path.resolve(directory);
+  process.env.MAX_BENCH_BASELINE_DIR = path.resolve(directory);
   await import("../perf/worker-retained-heap-preload.ts");
 }

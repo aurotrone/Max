@@ -7,7 +7,7 @@ import {
   readDarwinProcessTree,
   readDarwinProcessCommandLine,
   type StdioBrokerGeneration,
-} from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/process-runtime";
 import { withTimeout } from "./timeout.js";
 
 export type PosixProcess = {

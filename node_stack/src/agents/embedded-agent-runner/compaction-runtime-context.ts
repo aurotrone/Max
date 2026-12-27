@@ -1,9 +1,9 @@
 import {
   asFiniteNumber,
   floorPositiveFiniteNumber,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import type { ThinkLevel, ThinkingCatalogEntry } from "../../auto-reply/thinking.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ProviderRuntimeModel } from "../../plugins/provider-runtime-model.types.js";
 import { isDefaultAgentRuntimeId, normalizeOptionalAgentRuntimeId } from "../agent-runtime-id.js";
 import {
@@ -51,7 +51,7 @@ type EmbeddedCompactionRuntimeContextParams = Omit<
 };
 
 export function resolveEmbeddedCompactionThinkingLevel(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   provider: string;
   modelId: string;
   compactionThinkingDefault?: ProviderRuntimeModel["compactionThinkingDefault"];
@@ -100,7 +100,7 @@ export function resolveCompactionTargetRuntime(
   }
   const selectedHarnessRuntime = normalizeOptionalAgentRuntimeId(harnessRuntime);
   const useNativeHarnessRuntime =
-    selectedHarnessRuntime !== "aurotrone" && !isDefaultAgentRuntimeId(selectedHarnessRuntime);
+    selectedHarnessRuntime !== "max" && !isDefaultAgentRuntimeId(selectedHarnessRuntime);
   return useNativeHarnessRuntime ? { nativeHarnessCompaction: true } : {};
 }
 
@@ -134,7 +134,7 @@ export function resolveCompactionHarnessRuntime(params: {
 }
 
 export function resolveCompactionContextTokenBudget(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   provider: string;
   modelId: string;
   model?: ProviderRuntimeModel;

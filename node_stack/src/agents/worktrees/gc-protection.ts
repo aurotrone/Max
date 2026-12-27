@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { runGitWorkerOperation } from "../../infra/git-worker.js";
 import { inspectManagedWorktreeCheckout } from "./checkout-inspection.js";
 import { deferWorktreeGcRecord } from "./gc-removal.js";
@@ -18,7 +18,7 @@ export async function autoRemovalProtectionReason(
   hasLiveLease: (id: string) => boolean,
   context: {
     env: NodeJS.ProcessEnv;
-    getConfig: () => AurotroneConfig;
+    getConfig: () => MaxConfig;
     signal?: AbortSignal;
     beforeRun?: () => void;
     now: number;
@@ -82,7 +82,7 @@ export async function autoRemovalProtectionReason(
       return record.gcProtection;
     }
     const reason =
-      "Checkout preserved: nested-repository; automatic retries stopped; inspect the inner repository, then run aurotrone worktrees gc --retry-deferred";
+      "Checkout preserved: nested-repository; automatic retries stopped; inspect the inner repository, then run max worktrees gc --retry-deferred";
     await deferFailedWorktreeRemoval({
       env: context.env,
       id: record.id,

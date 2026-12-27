@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { Model } from "../llm/types.js";
 import type { PluginMetadataSnapshotOwnerMaps } from "../plugins/plugin-metadata-snapshot.types.js";
 import { normalizeModelCompat } from "../plugins/provider-model-compat.js";
 import { createProviderModelNormalizer } from "../plugins/provider-model-normalization.js";
 
 type NormalizeDiscoveredModelOptions = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   providerMetadataOwners?: PluginMetadataSnapshotOwnerMaps;
 };

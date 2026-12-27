@@ -1,6 +1,6 @@
 import { renameSync } from "node:fs";
 import { setImmediate } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
 import { createTestOperatorAuthority } from "../agents/admitted-run-context.test-support.js";
@@ -19,17 +19,17 @@ import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway
 import { emitSessionIdentityMutation } from "../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../state/max-agent-db-lifecycle.js";
+import { registerMaxAgentDatabase } from "../state/max-agent-db-registry.js";
 import {
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
 import * as profileReader from "../state/user-profile-list.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { createPluginGatewayMethodDescriptor } from "./methods/descriptor.js";
 import { createGatewayMethodRegistry } from "./methods/registry.js";
 import { runWithPluginSessionWorkAuthority } from "./plugin-session-work-authority.js";
@@ -197,14 +197,14 @@ function renewGrant(test: Fixture) {
 }
 
 async function withStoredSession(
-  run: (test: Fixture, scope: Scope, state: AurotroneTestState) => Promise<void>,
+  run: (test: Fixture, scope: Scope, state: MaxTestState) => Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const heldStart = held.length;
     const scope = {
       agentId: "main",
       sessionKey: key,
-      storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+      storePath: resolveMaxAgentSqlitePath({ agentId: "main" }),
     };
     const cfg = { agents: { entries: { main: {} } }, session: { store: scope.storePath } };
     setRuntimeConfigSnapshot(cfg);
@@ -569,7 +569,7 @@ describe("session resource admission", () => {
       const staged = state.statePath("imports", "replacement.sqlite");
       const entry = sessionEntry();
       replaceSessionEntrySync({ agentId: "main", storePath: staged, sessionKey: key }, entry);
-      await closeAurotroneAgentDatabaseByPathAsync(staged, "main");
+      await closeMaxAgentDatabaseByPathAsync(staged, "main");
       const { authority, resource, viewer } = await borrowSession(test);
       authority.release();
       replaceSessionEntrySync(scope, { ...entry, updatedAt: 2, label: "Progress" });
@@ -587,10 +587,10 @@ describe("session resource admission", () => {
       expect(() => resource.assertCurrent()).not.toThrow();
       renewGrant(test);
       expect(() => viewer.assertCurrent()).toThrow();
-      await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
+      await closeMaxAgentDatabaseByPathAsync(storePath, "main");
       renameSync(staged, storePath);
-      registerAurotroneAgentDatabase({ agentId: "main", path: storePath });
-      openAurotroneAgentDatabase({ agentId: "main", path: storePath });
+      registerMaxAgentDatabase({ agentId: "main", path: storePath });
+      openMaxAgentDatabase({ agentId: "main", path: storePath });
       await projection.ensureMaterialized();
       await projection.prepareMembership();
       expect(() => resource.assertCurrent()).toThrow();

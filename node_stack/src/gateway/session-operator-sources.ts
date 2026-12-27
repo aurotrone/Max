@@ -113,7 +113,7 @@ export async function restoreSessionOperatorSource(
   if (
     !snapshot ||
     snapshot.profileId !== params.profileId ||
-    (params.memberOnly && snapshot.aurotroneIdPrincipal?.kind !== "member")
+    (params.memberOnly && snapshot.maxIdPrincipal?.kind !== "member")
   ) {
     return undefined;
   }

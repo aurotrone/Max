@@ -62,7 +62,7 @@ export function ModelAccounts(props: ModelAccountsProps) {
     };
   });
   return (
-    <aurotrone-model-accounts
+    <max-model-accounts
       id="settings-profile-model-accounts"
       aria-busy={actions.saving() ? "true" : "false"}
     >
@@ -91,6 +91,6 @@ export function ModelAccounts(props: ModelAccountsProps) {
           }
         />
       </Show>
-    </aurotrone-model-accounts>
+    </max-model-accounts>
   );
 }

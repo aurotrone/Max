@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createInternalHookEvent, triggerInternalHook } from "../../hooks/internal-hooks.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import type { HookRunner } from "../../plugins/hooks.js";
@@ -20,7 +20,7 @@ import { log } from "./logger.js";
 export { estimateTokensAfterCompaction } from "./compaction-hook-metrics.js";
 
 type PostCompactionSession = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionKey?: string;
   sessionId?: string;
   agentId?: string;
@@ -31,7 +31,7 @@ type PostCompactionSession = {
 };
 
 async function runPostCompactionSessionMemorySync(
-  params: PostCompactionSession & { config: AurotroneConfig },
+  params: PostCompactionSession & { config: MaxConfig },
   onStarted: () => void,
 ): Promise<void> {
   try {

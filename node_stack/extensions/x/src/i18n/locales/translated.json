@@ -17,10 +17,10 @@
       "errors": {
         "request": "无法管理 X 回复。",
         "list": "无法加载 X 回复。请选择“刷新”重试。",
-        "add": "无法确认 Aurotrone 是否已添加该 X 账号。请选择“刷新”查看。",
-        "remove": "无法确认 Aurotrone 是否已移除已保存的条目。请选择“刷新”查看。",
-        "guests": "无法确认 Aurotrone 是否已更改访客模式。请选择“刷新”查看。",
-        "handleRequired": "Aurotrone 未添加该账号。请输入不超过 15 个字符的 X 用户名，仅限字母、数字或下划线。",
+        "add": "无法确认 Max 是否已添加该 X 账号。请选择“刷新”查看。",
+        "remove": "无法确认 Max 是否已移除已保存的条目。请选择“刷新”查看。",
+        "guests": "无法确认 Max 是否已更改访客模式。请选择“刷新”查看。",
+        "handleRequired": "Max 未添加该账号。请输入不超过 15 个字符的 X 用户名，仅限字母、数字或下划线。",
         "budget": "X API 预算已用尽。付费查询可于 {time} 恢复。"
       },
       "notices": {
@@ -32,7 +32,7 @@
       },
       "guests": {
         "title": "访客模式",
-        "subtitle": "允许任何人提出有关 Aurotrone 仓库的问题。",
+        "subtitle": "允许任何人提出有关 Max 仓库的问题。",
         "on": "开启",
         "off": "关闭",
         "perGuestLimit": "每位访客每天（UTC）的提及次数",
@@ -101,10 +101,10 @@
       "errors": {
         "request": "無法管理 X 回覆。",
         "list": "無法載入 X 回覆。請選取「重新整理」再試一次。",
-        "add": "無法確認 Aurotrone 是否已新增該 X 帳號。請選取「重新整理」以查看結果。",
-        "remove": "無法確認 Aurotrone 是否已移除儲存的項目。請選取「重新整理」以查看結果。",
-        "guests": "無法確認 Aurotrone 是否已變更訪客模式。請選取「重新整理」以查看結果。",
-        "handleRequired": "Aurotrone 未新增該帳號。請輸入最多包含 15 個英文字母、數字或底線的 X 使用者名稱。",
+        "add": "無法確認 Max 是否已新增該 X 帳號。請選取「重新整理」以查看結果。",
+        "remove": "無法確認 Max 是否已移除儲存的項目。請選取「重新整理」以查看結果。",
+        "guests": "無法確認 Max 是否已變更訪客模式。請選取「重新整理」以查看結果。",
+        "handleRequired": "Max 未新增該帳號。請輸入最多包含 15 個英文字母、數字或底線的 X 使用者名稱。",
         "budget": "X API 預算已用盡。付費查詢可於 {time} 恢復。"
       },
       "notices": {
@@ -116,7 +116,7 @@
       },
       "guests": {
         "title": "訪客模式",
-        "subtitle": "讓任何人都能詢問有關 Aurotrone 儲存庫的問題。",
+        "subtitle": "讓任何人都能詢問有關 Max 儲存庫的問題。",
         "on": "開啟",
         "off": "關閉",
         "perGuestLimit": "每位訪客每日的提及次數（UTC）",
@@ -185,10 +185,10 @@
       "errors": {
         "request": "Não foi possível gerenciar as respostas no X.",
         "list": "Não foi possível carregar as respostas no X. Selecione Atualizar para tentar novamente.",
-        "add": "Não foi possível confirmar se o Aurotrone adicionou a conta do X. Selecione Atualizar para verificar.",
-        "remove": "Não foi possível confirmar se o Aurotrone removeu a entrada armazenada. Selecione Atualizar para verificar.",
-        "guests": "Não foi possível confirmar se o Aurotrone alterou o modo de convidado. Selecione Atualizar para verificar.",
-        "handleRequired": "O Aurotrone não adicionou a conta. Insira um nome de usuário do X com até 15 letras, números ou sublinhados.",
+        "add": "Não foi possível confirmar se o Max adicionou a conta do X. Selecione Atualizar para verificar.",
+        "remove": "Não foi possível confirmar se o Max removeu a entrada armazenada. Selecione Atualizar para verificar.",
+        "guests": "Não foi possível confirmar se o Max alterou o modo de convidado. Selecione Atualizar para verificar.",
+        "handleRequired": "O Max não adicionou a conta. Insira um nome de usuário do X com até 15 letras, números ou sublinhados.",
         "budget": "O orçamento da API do X se esgotou. As consultas pagas poderão ser retomadas em {time}."
       },
       "notices": {
@@ -200,7 +200,7 @@
       },
       "guests": {
         "title": "Modo de convidados",
-        "subtitle": "Permita que qualquer pessoa faça perguntas sobre o repositório Aurotrone.",
+        "subtitle": "Permita que qualquer pessoa faça perguntas sobre o repositório Max.",
         "on": "Ativado",
         "off": "Desativado",
         "perGuestLimit": "Menções por convidado, por dia em UTC",
@@ -269,10 +269,10 @@
       "errors": {
         "request": "Antworten auf X konnten nicht verwaltet werden.",
         "list": "Antworten auf X konnten nicht geladen werden. Wählen Sie „Aktualisieren“, um es erneut zu versuchen.",
-        "add": "Es konnte nicht bestätigt werden, dass Aurotrone das X-Konto hinzugefügt hat. Wählen Sie „Aktualisieren“, um dies zu prüfen.",
-        "remove": "Es konnte nicht bestätigt werden, dass Aurotrone den gespeicherten Eintrag entfernt hat. Wählen Sie „Aktualisieren“, um dies zu prüfen.",
-        "guests": "Es konnte nicht bestätigt werden, dass Aurotrone den Gastmodus geändert hat. Wählen Sie „Aktualisieren“, um dies zu prüfen.",
-        "handleRequired": "Aurotrone hat das Konto nicht hinzugefügt. Geben Sie einen X-Nutzernamen mit bis zu 15 Buchstaben, Ziffern oder Unterstrichen ein.",
+        "add": "Es konnte nicht bestätigt werden, dass Max das X-Konto hinzugefügt hat. Wählen Sie „Aktualisieren“, um dies zu prüfen.",
+        "remove": "Es konnte nicht bestätigt werden, dass Max den gespeicherten Eintrag entfernt hat. Wählen Sie „Aktualisieren“, um dies zu prüfen.",
+        "guests": "Es konnte nicht bestätigt werden, dass Max den Gastmodus geändert hat. Wählen Sie „Aktualisieren“, um dies zu prüfen.",
+        "handleRequired": "Max hat das Konto nicht hinzugefügt. Geben Sie einen X-Nutzernamen mit bis zu 15 Buchstaben, Ziffern oder Unterstrichen ein.",
         "budget": "Das Budget für die X API ist aufgebraucht. Kostenpflichtige Abfragen sind ab {time} wieder möglich."
       },
       "notices": {
@@ -284,7 +284,7 @@
       },
       "guests": {
         "title": "Gastmodus",
-        "subtitle": "Erlaube allen, Fragen zum Aurotrone-Repository zu stellen.",
+        "subtitle": "Erlaube allen, Fragen zum Max-Repository zu stellen.",
         "on": "Ein",
         "off": "Aus",
         "perGuestLimit": "Erwähnungen pro Gast und UTC-Tag",
@@ -353,10 +353,10 @@
       "errors": {
         "request": "No se pudieron gestionar las respuestas en X.",
         "list": "No se pudieron cargar las respuestas en X. Selecciona Actualizar para volver a intentarlo.",
-        "add": "No se pudo confirmar que Aurotrone haya añadido la cuenta de X. Selecciona Actualizar para comprobarlo.",
-        "remove": "No se pudo confirmar que Aurotrone haya eliminado la entrada guardada. Selecciona Actualizar para comprobarlo.",
-        "guests": "No se pudo confirmar que Aurotrone haya cambiado el modo de invitado. Selecciona Actualizar para comprobarlo.",
-        "handleRequired": "Aurotrone no añadió la cuenta. Introduce un nombre de usuario de X con un máximo de 15 letras, números o guiones bajos.",
+        "add": "No se pudo confirmar que Max haya añadido la cuenta de X. Selecciona Actualizar para comprobarlo.",
+        "remove": "No se pudo confirmar que Max haya eliminado la entrada guardada. Selecciona Actualizar para comprobarlo.",
+        "guests": "No se pudo confirmar que Max haya cambiado el modo de invitado. Selecciona Actualizar para comprobarlo.",
+        "handleRequired": "Max no añadió la cuenta. Introduce un nombre de usuario de X con un máximo de 15 letras, números o guiones bajos.",
         "budget": "Se ha agotado el presupuesto de la API de X. Las búsquedas de pago podrán reanudarse a las {time}."
       },
       "notices": {
@@ -368,7 +368,7 @@
       },
       "guests": {
         "title": "Modo de invitados",
-        "subtitle": "Permite que cualquiera haga preguntas sobre el repositorio de Aurotrone.",
+        "subtitle": "Permite que cualquiera haga preguntas sobre el repositorio de Max.",
         "on": "Activado",
         "off": "Desactivado",
         "perGuestLimit": "Menciones por invitado y día UTC",
@@ -437,10 +437,10 @@
       "errors": {
         "request": "Xでの返信を管理できませんでした。",
         "list": "Xでの返信設定を読み込めませんでした。「更新」を選択して再試行してください。",
-        "add": "AurotroneがXアカウントを追加したことを確認できませんでした。「更新」を選択して確認してください。",
-        "remove": "Aurotroneが保存済みの項目を削除したことを確認できませんでした。「更新」を選択して確認してください。",
-        "guests": "Aurotroneがゲストモードを変更したことを確認できませんでした。「更新」を選択して確認してください。",
-        "handleRequired": "Aurotroneはアカウントを追加しませんでした。英字、数字、アンダースコアを使用し、15文字以内でXのユーザー名を入力してください。",
+        "add": "MaxがXアカウントを追加したことを確認できませんでした。「更新」を選択して確認してください。",
+        "remove": "Maxが保存済みの項目を削除したことを確認できませんでした。「更新」を選択して確認してください。",
+        "guests": "Maxがゲストモードを変更したことを確認できませんでした。「更新」を選択して確認してください。",
+        "handleRequired": "Maxはアカウントを追加しませんでした。英字、数字、アンダースコアを使用し、15文字以内でXのユーザー名を入力してください。",
         "budget": "X APIの予算を使い切りました。有料の検索は{time}に再開できます。"
       },
       "notices": {
@@ -452,7 +452,7 @@
       },
       "guests": {
         "title": "ゲストモード",
-        "subtitle": "誰でもAurotroneリポジトリについて質問できるようにします。",
+        "subtitle": "誰でもMaxリポジトリについて質問できるようにします。",
         "on": "オン",
         "off": "オフ",
         "perGuestLimit": "ゲスト1人あたりの1日（UTC）のメンション数",
@@ -521,10 +521,10 @@
       "errors": {
         "request": "X 답글을 관리하지 못했습니다.",
         "list": "X 답글을 불러오지 못했습니다. 새로고침을 선택하여 다시 시도하세요.",
-        "add": "Aurotrone가 X 계정을 추가했는지 확인하지 못했습니다. 새로고침을 선택하여 확인하세요.",
-        "remove": "Aurotrone가 저장된 항목을 삭제했는지 확인하지 못했습니다. 새로고침을 선택하여 확인하세요.",
-        "guests": "Aurotrone가 게스트 모드를 변경했는지 확인하지 못했습니다. 새로고침을 선택하여 확인하세요.",
-        "handleRequired": "Aurotrone가 계정을 추가하지 않았습니다. 영문자, 숫자 또는 밑줄로 이루어진 15자 이내의 X 사용자 아이디를 입력하세요.",
+        "add": "Max가 X 계정을 추가했는지 확인하지 못했습니다. 새로고침을 선택하여 확인하세요.",
+        "remove": "Max가 저장된 항목을 삭제했는지 확인하지 못했습니다. 새로고침을 선택하여 확인하세요.",
+        "guests": "Max가 게스트 모드를 변경했는지 확인하지 못했습니다. 새로고침을 선택하여 확인하세요.",
+        "handleRequired": "Max가 계정을 추가하지 않았습니다. 영문자, 숫자 또는 밑줄로 이루어진 15자 이내의 X 사용자 아이디를 입력하세요.",
         "budget": "X API 예산이 소진되었습니다. {time}에 유료 조회를 재개할 수 있습니다."
       },
       "notices": {
@@ -536,7 +536,7 @@
       },
       "guests": {
         "title": "게스트 모드",
-        "subtitle": "누구나 Aurotrone 저장소에 대해 질문할 수 있도록 허용합니다.",
+        "subtitle": "누구나 Max 저장소에 대해 질문할 수 있도록 허용합니다.",
         "on": "켜짐",
         "off": "꺼짐",
         "perGuestLimit": "게스트당 일일 멘션 수(UTC 기준)",
@@ -605,10 +605,10 @@
       "errors": {
         "request": "Impossible de gérer les réponses sur X.",
         "list": "Impossible de charger les réponses sur X. Sélectionnez Actualiser pour réessayer.",
-        "add": "Impossible de confirmer qu’Aurotrone a ajouté le compte X. Sélectionnez Actualiser pour vérifier.",
-        "remove": "Impossible de confirmer qu’Aurotrone a supprimé l’entrée enregistrée. Sélectionnez Actualiser pour vérifier.",
-        "guests": "Impossible de confirmer qu’Aurotrone a modifié le mode invité. Sélectionnez Actualiser pour vérifier.",
-        "handleRequired": "Aurotrone n’a pas ajouté le compte. Saisissez un identifiant X comportant au maximum 15 lettres, chiffres ou traits de soulignement.",
+        "add": "Impossible de confirmer qu’Max a ajouté le compte X. Sélectionnez Actualiser pour vérifier.",
+        "remove": "Impossible de confirmer qu’Max a supprimé l’entrée enregistrée. Sélectionnez Actualiser pour vérifier.",
+        "guests": "Impossible de confirmer qu’Max a modifié le mode invité. Sélectionnez Actualiser pour vérifier.",
+        "handleRequired": "Max n’a pas ajouté le compte. Saisissez un identifiant X comportant au maximum 15 lettres, chiffres ou traits de soulignement.",
         "budget": "Le budget de l’API X est épuisé. Les recherches payantes pourront reprendre à {time}."
       },
       "notices": {
@@ -620,7 +620,7 @@
       },
       "guests": {
         "title": "Mode invité",
-        "subtitle": "Permettez à tout le monde de poser des questions sur le dépôt Aurotrone.",
+        "subtitle": "Permettez à tout le monde de poser des questions sur le dépôt Max.",
         "on": "Activé",
         "off": "Désactivé",
         "perGuestLimit": "Mentions par invité et par jour UTC",
@@ -689,10 +689,10 @@
       "errors": {
         "request": "X पर जवाबों को प्रबंधित नहीं किया जा सका।",
         "list": "X पर जवाब लोड नहीं किए जा सके। दोबारा कोशिश करने के लिए रीफ़्रेश करें चुनें।",
-        "add": "यह पुष्टि नहीं हो सकी कि Aurotrone ने X खाता जोड़ दिया है। जाँचने के लिए रीफ़्रेश करें चुनें।",
-        "remove": "यह पुष्टि नहीं हो सकी कि Aurotrone ने सहेजी गई प्रविष्टि हटा दी है। जाँचने के लिए रीफ़्रेश करें चुनें।",
-        "guests": "यह पुष्टि नहीं हो सकी कि Aurotrone ने अतिथि मोड बदल दिया है। जाँचने के लिए रीफ़्रेश करें चुनें।",
-        "handleRequired": "Aurotrone ने खाता नहीं जोड़ा। अधिकतम 15 अक्षरों, अंकों या अंडरस्कोर वाला X हैंडल दर्ज करें।",
+        "add": "यह पुष्टि नहीं हो सकी कि Max ने X खाता जोड़ दिया है। जाँचने के लिए रीफ़्रेश करें चुनें।",
+        "remove": "यह पुष्टि नहीं हो सकी कि Max ने सहेजी गई प्रविष्टि हटा दी है। जाँचने के लिए रीफ़्रेश करें चुनें।",
+        "guests": "यह पुष्टि नहीं हो सकी कि Max ने अतिथि मोड बदल दिया है। जाँचने के लिए रीफ़्रेश करें चुनें।",
+        "handleRequired": "Max ने खाता नहीं जोड़ा। अधिकतम 15 अक्षरों, अंकों या अंडरस्कोर वाला X हैंडल दर्ज करें।",
         "budget": "X API का बजट खर्च हो चुका है। सशुल्क खोज {time} पर फिर से शुरू हो सकती है।"
       },
       "notices": {
@@ -704,7 +704,7 @@
       },
       "guests": {
         "title": "अतिथि मोड",
-        "subtitle": "किसी को भी Aurotrone रिपॉज़िटरी के बारे में सवाल पूछने दें।",
+        "subtitle": "किसी को भी Max रिपॉज़िटरी के बारे में सवाल पूछने दें।",
         "on": "चालू",
         "off": "बंद",
         "perGuestLimit": "प्रति अतिथि, प्रति UTC दिन उल्लेखों की संख्या",
@@ -773,10 +773,10 @@
       "errors": {
         "request": "تعذّرت إدارة الردود على X.",
         "list": "تعذّر تحميل الردود على X. اختر «تحديث» للمحاولة مجددًا.",
-        "add": "تعذّر التأكد من أن Aurotrone أضاف حساب X. اختر «تحديث» للتحقق.",
-        "remove": "تعذّر التأكد من أن Aurotrone أزال الإدخال المخزّن. اختر «تحديث» للتحقق.",
-        "guests": "تعذّر التأكد من أن Aurotrone غيّر وضع الضيف. اختر «تحديث» للتحقق.",
-        "handleRequired": "لم يُضف Aurotrone الحساب. أدخل اسم مستخدم على X لا يتجاوز 15 حرفًا أو رقمًا أو شرطة سفلية.",
+        "add": "تعذّر التأكد من أن Max أضاف حساب X. اختر «تحديث» للتحقق.",
+        "remove": "تعذّر التأكد من أن Max أزال الإدخال المخزّن. اختر «تحديث» للتحقق.",
+        "guests": "تعذّر التأكد من أن Max غيّر وضع الضيف. اختر «تحديث» للتحقق.",
+        "handleRequired": "لم يُضف Max الحساب. أدخل اسم مستخدم على X لا يتجاوز 15 حرفًا أو رقمًا أو شرطة سفلية.",
         "budget": "نَفِدت ميزانية واجهة API الخاصة بـ X. يمكن استئناف عمليات البحث المدفوعة عند {time}."
       },
       "notices": {
@@ -788,7 +788,7 @@
       },
       "guests": {
         "title": "وضع الضيوف",
-        "subtitle": "اسمح لأي شخص بطرح أسئلة حول مستودع Aurotrone.",
+        "subtitle": "اسمح لأي شخص بطرح أسئلة حول مستودع Max.",
         "on": "مفعّل",
         "off": "متوقف",
         "perGuestLimit": "الإشارات لكل ضيف في اليوم حسب التوقيت العالمي المنسق (UTC)",
@@ -857,10 +857,10 @@
       "errors": {
         "request": "Impossibile gestire le risposte su X.",
         "list": "Impossibile caricare le risposte su X. Seleziona Aggiorna per riprovare.",
-        "add": "Impossibile confermare che Aurotrone abbia aggiunto l’account X. Seleziona Aggiorna per verificare.",
-        "remove": "Impossibile confermare che Aurotrone abbia rimosso la voce salvata. Seleziona Aggiorna per verificare.",
-        "guests": "Impossibile confermare che Aurotrone abbia modificato la modalità ospite. Seleziona Aggiorna per verificare.",
-        "handleRequired": "Aurotrone non ha aggiunto l’account. Inserisci un nome utente X composto da un massimo di 15 lettere, numeri o trattini bassi.",
+        "add": "Impossibile confermare che Max abbia aggiunto l’account X. Seleziona Aggiorna per verificare.",
+        "remove": "Impossibile confermare che Max abbia rimosso la voce salvata. Seleziona Aggiorna per verificare.",
+        "guests": "Impossibile confermare che Max abbia modificato la modalità ospite. Seleziona Aggiorna per verificare.",
+        "handleRequired": "Max non ha aggiunto l’account. Inserisci un nome utente X composto da un massimo di 15 lettere, numeri o trattini bassi.",
         "budget": "Il budget per l’API di X è esaurito. Le ricerche a pagamento potranno riprendere alle {time}."
       },
       "notices": {
@@ -872,7 +872,7 @@
       },
       "guests": {
         "title": "Modalità ospite",
-        "subtitle": "Consenti a chiunque di porre domande sul repository Aurotrone.",
+        "subtitle": "Consenti a chiunque di porre domande sul repository Max.",
         "on": "Attiva",
         "off": "Disattivata",
         "perGuestLimit": "Menzioni per ospite al giorno (UTC)",
@@ -941,10 +941,10 @@
       "errors": {
         "request": "X yanıtları yönetilemedi.",
         "list": "X yanıtları yüklenemedi. Tekrar denemek için Yenile'yi seçin.",
-        "add": "Aurotrone'ın X hesabını eklediği doğrulanamadı. Kontrol etmek için Yenile'yi seçin.",
-        "remove": "Aurotrone'ın kayıtlı girdiyi kaldırdığı doğrulanamadı. Kontrol etmek için Yenile'yi seçin.",
-        "guests": "Aurotrone'ın misafir modunu değiştirdiği doğrulanamadı. Kontrol etmek için Yenile'yi seçin.",
-        "handleRequired": "Aurotrone hesabı eklemedi. En fazla 15 harf, rakam veya alt çizgiden oluşan bir X kullanıcı adı girin.",
+        "add": "Max'ın X hesabını eklediği doğrulanamadı. Kontrol etmek için Yenile'yi seçin.",
+        "remove": "Max'ın kayıtlı girdiyi kaldırdığı doğrulanamadı. Kontrol etmek için Yenile'yi seçin.",
+        "guests": "Max'ın misafir modunu değiştirdiği doğrulanamadı. Kontrol etmek için Yenile'yi seçin.",
+        "handleRequired": "Max hesabı eklemedi. En fazla 15 harf, rakam veya alt çizgiden oluşan bir X kullanıcı adı girin.",
         "budget": "X API bütçesi tükendi. Ücretli sorgulamalar {time} itibarıyla devam edebilir."
       },
       "notices": {
@@ -956,7 +956,7 @@
       },
       "guests": {
         "title": "Misafir modu",
-        "subtitle": "Herkesin Aurotrone deposu hakkında soru sormasına izin verin.",
+        "subtitle": "Herkesin Max deposu hakkında soru sormasına izin verin.",
         "on": "Açık",
         "off": "Kapalı",
         "perGuestLimit": "UTC gününe göre misafir başına bahsetme sayısı",
@@ -1025,10 +1025,10 @@
       "errors": {
         "request": "Не вдалося виконати дію з керування відповідями в X.",
         "list": "Не вдалося завантажити відповіді в X. Натисніть «Оновити», щоб спробувати ще раз.",
-        "add": "Не вдалося підтвердити, що Aurotrone додав обліковий запис X. Натисніть «Оновити», щоб перевірити.",
-        "remove": "Не вдалося підтвердити, що Aurotrone видалив збережений запис. Натисніть «Оновити», щоб перевірити.",
-        "guests": "Не вдалося підтвердити, що Aurotrone змінив гостьовий режим. Натисніть «Оновити», щоб перевірити.",
-        "handleRequired": "Aurotrone не додав обліковий запис. Введіть ім’я користувача X завдовжки до 15 символів: літер, цифр або знаків підкреслення.",
+        "add": "Не вдалося підтвердити, що Max додав обліковий запис X. Натисніть «Оновити», щоб перевірити.",
+        "remove": "Не вдалося підтвердити, що Max видалив збережений запис. Натисніть «Оновити», щоб перевірити.",
+        "guests": "Не вдалося підтвердити, що Max змінив гостьовий режим. Натисніть «Оновити», щоб перевірити.",
+        "handleRequired": "Max не додав обліковий запис. Введіть ім’я користувача X завдовжки до 15 символів: літер, цифр або знаків підкреслення.",
         "budget": "Бюджет X API вичерпано. Платні пошуки можна буде відновити о {time}."
       },
       "notices": {
@@ -1040,7 +1040,7 @@
       },
       "guests": {
         "title": "Гостьовий режим",
-        "subtitle": "Дозвольте всім ставити запитання про репозиторій Aurotrone.",
+        "subtitle": "Дозвольте всім ставити запитання про репозиторій Max.",
         "on": "Увімкнено",
         "off": "Вимкнено",
         "perGuestLimit": "Згадок на гостя за добу (UTC)",
@@ -1109,10 +1109,10 @@
       "errors": {
         "request": "Tidak dapat mengelola balasan X.",
         "list": "Tidak dapat memuat balasan X. Pilih Muat ulang untuk mencoba lagi.",
-        "add": "Tidak dapat memastikan bahwa Aurotrone telah menambahkan akun X. Pilih Muat ulang untuk memeriksa.",
-        "remove": "Tidak dapat memastikan bahwa Aurotrone telah menghapus entri yang tersimpan. Pilih Muat ulang untuk memeriksa.",
-        "guests": "Tidak dapat memastikan bahwa Aurotrone telah mengubah mode tamu. Pilih Muat ulang untuk memeriksa.",
-        "handleRequired": "Aurotrone tidak menambahkan akun tersebut. Masukkan nama pengguna X yang terdiri dari maksimal 15 huruf, angka, atau garis bawah.",
+        "add": "Tidak dapat memastikan bahwa Max telah menambahkan akun X. Pilih Muat ulang untuk memeriksa.",
+        "remove": "Tidak dapat memastikan bahwa Max telah menghapus entri yang tersimpan. Pilih Muat ulang untuk memeriksa.",
+        "guests": "Tidak dapat memastikan bahwa Max telah mengubah mode tamu. Pilih Muat ulang untuk memeriksa.",
+        "handleRequired": "Max tidak menambahkan akun tersebut. Masukkan nama pengguna X yang terdiri dari maksimal 15 huruf, angka, atau garis bawah.",
         "budget": "Anggaran X API telah habis. Pencarian berbayar dapat dilanjutkan pada {time}."
       },
       "notices": {
@@ -1124,7 +1124,7 @@
       },
       "guests": {
         "title": "Mode tamu",
-        "subtitle": "Izinkan siapa saja mengajukan pertanyaan tentang repositori Aurotrone.",
+        "subtitle": "Izinkan siapa saja mengajukan pertanyaan tentang repositori Max.",
         "on": "Aktif",
         "off": "Nonaktif",
         "perGuestLimit": "Sebutan per tamu, per hari UTC",
@@ -1193,10 +1193,10 @@
       "errors": {
         "request": "Nie udało się zarządzać odpowiedziami na X.",
         "list": "Nie udało się wczytać odpowiedzi na X. Wybierz Odśwież, aby spróbować ponownie.",
-        "add": "Nie udało się potwierdzić, że Aurotrone dodał konto na X. Wybierz Odśwież, aby to sprawdzić.",
-        "remove": "Nie udało się potwierdzić, że Aurotrone usunął zapisany wpis. Wybierz Odśwież, aby to sprawdzić.",
-        "guests": "Nie udało się potwierdzić, że Aurotrone zmienił tryb gościa. Wybierz Odśwież, aby to sprawdzić.",
-        "handleRequired": "Aurotrone nie dodał konta. Wpisz nazwę użytkownika na X zawierającą maksymalnie 15 liter, cyfr lub znaków podkreślenia.",
+        "add": "Nie udało się potwierdzić, że Max dodał konto na X. Wybierz Odśwież, aby to sprawdzić.",
+        "remove": "Nie udało się potwierdzić, że Max usunął zapisany wpis. Wybierz Odśwież, aby to sprawdzić.",
+        "guests": "Nie udało się potwierdzić, że Max zmienił tryb gościa. Wybierz Odśwież, aby to sprawdzić.",
+        "handleRequired": "Max nie dodał konta. Wpisz nazwę użytkownika na X zawierającą maksymalnie 15 liter, cyfr lub znaków podkreślenia.",
         "budget": "Budżet na API X został wyczerpany. Płatne wyszukiwania będzie można wznowić o {time}."
       },
       "notices": {
@@ -1208,7 +1208,7 @@
       },
       "guests": {
         "title": "Tryb gościa",
-        "subtitle": "Pozwól każdemu zadawać pytania o repozytorium Aurotrone.",
+        "subtitle": "Pozwól każdemu zadawać pytania o repozytorium Max.",
         "on": "Włączony",
         "off": "Wyłączony",
         "perGuestLimit": "Wzmianki na gościa na dobę (UTC)",
@@ -1277,10 +1277,10 @@
       "errors": {
         "request": "ไม่สามารถจัดการการตอบกลับบน X ได้",
         "list": "ไม่สามารถโหลดการตอบกลับบน X ได้ เลือกรีเฟรชเพื่อลองอีกครั้ง",
-        "add": "ไม่สามารถยืนยันได้ว่า Aurotrone เพิ่มบัญชี X แล้ว เลือกรีเฟรชเพื่อตรวจสอบ",
-        "remove": "ไม่สามารถยืนยันได้ว่า Aurotrone ลบรายการที่บันทึกไว้แล้ว เลือกรีเฟรชเพื่อตรวจสอบ",
-        "guests": "ไม่สามารถยืนยันได้ว่า Aurotrone เปลี่ยนโหมดผู้เยี่ยมชมแล้ว เลือกรีเฟรชเพื่อตรวจสอบ",
-        "handleRequired": "Aurotrone ไม่ได้เพิ่มบัญชี โปรดป้อนชื่อผู้ใช้ X ที่ประกอบด้วยตัวอักษร ตัวเลข หรือขีดล่าง ไม่เกิน 15 ตัว",
+        "add": "ไม่สามารถยืนยันได้ว่า Max เพิ่มบัญชี X แล้ว เลือกรีเฟรชเพื่อตรวจสอบ",
+        "remove": "ไม่สามารถยืนยันได้ว่า Max ลบรายการที่บันทึกไว้แล้ว เลือกรีเฟรชเพื่อตรวจสอบ",
+        "guests": "ไม่สามารถยืนยันได้ว่า Max เปลี่ยนโหมดผู้เยี่ยมชมแล้ว เลือกรีเฟรชเพื่อตรวจสอบ",
+        "handleRequired": "Max ไม่ได้เพิ่มบัญชี โปรดป้อนชื่อผู้ใช้ X ที่ประกอบด้วยตัวอักษร ตัวเลข หรือขีดล่าง ไม่เกิน 15 ตัว",
         "budget": "งบประมาณสำหรับ X API หมดแล้ว จะสามารถค้นหาแบบมีค่าใช้จ่ายได้อีกครั้งในเวลา {time}"
       },
       "notices": {
@@ -1292,7 +1292,7 @@
       },
       "guests": {
         "title": "โหมดผู้เยี่ยมชม",
-        "subtitle": "ให้ทุกคนถามคำถามเกี่ยวกับที่เก็บโค้ด Aurotrone ได้",
+        "subtitle": "ให้ทุกคนถามคำถามเกี่ยวกับที่เก็บโค้ด Max ได้",
         "on": "เปิด",
         "off": "ปิด",
         "perGuestLimit": "จำนวนการกล่าวถึงต่อผู้เยี่ยมชมต่อวันตามเวลา UTC",
@@ -1361,10 +1361,10 @@
       "errors": {
         "request": "Không thể quản lý việc trả lời trên X.",
         "list": "Không thể tải thông tin trả lời trên X. Chọn Làm mới để thử lại.",
-        "add": "Không thể xác nhận Aurotrone đã thêm tài khoản X. Chọn Làm mới để kiểm tra.",
-        "remove": "Không thể xác nhận Aurotrone đã xóa mục đã lưu. Chọn Làm mới để kiểm tra.",
-        "guests": "Không thể xác nhận Aurotrone đã thay đổi chế độ khách. Chọn Làm mới để kiểm tra.",
-        "handleRequired": "Aurotrone chưa thêm tài khoản. Nhập tên người dùng X có tối đa 15 ký tự gồm chữ cái, chữ số hoặc dấu gạch dưới.",
+        "add": "Không thể xác nhận Max đã thêm tài khoản X. Chọn Làm mới để kiểm tra.",
+        "remove": "Không thể xác nhận Max đã xóa mục đã lưu. Chọn Làm mới để kiểm tra.",
+        "guests": "Không thể xác nhận Max đã thay đổi chế độ khách. Chọn Làm mới để kiểm tra.",
+        "handleRequired": "Max chưa thêm tài khoản. Nhập tên người dùng X có tối đa 15 ký tự gồm chữ cái, chữ số hoặc dấu gạch dưới.",
         "budget": "Đã dùng hết ngân sách X API. Có thể tiếp tục tra cứu có trả phí vào {time}."
       },
       "notices": {
@@ -1376,7 +1376,7 @@
       },
       "guests": {
         "title": "Chế độ khách",
-        "subtitle": "Cho phép mọi người đặt câu hỏi về kho mã Aurotrone.",
+        "subtitle": "Cho phép mọi người đặt câu hỏi về kho mã Max.",
         "on": "Bật",
         "off": "Tắt",
         "perGuestLimit": "Số lượt nhắc đến trên mỗi khách, mỗi ngày theo UTC",
@@ -1445,10 +1445,10 @@
       "errors": {
         "request": "Antwoorden op X konden niet worden beheerd.",
         "list": "Antwoorden op X konden niet worden geladen. Selecteer Vernieuwen om het opnieuw te proberen.",
-        "add": "Er kon niet worden bevestigd dat Aurotrone het X-account heeft toegevoegd. Selecteer Vernieuwen om dit te controleren.",
-        "remove": "Er kon niet worden bevestigd dat Aurotrone de opgeslagen vermelding heeft verwijderd. Selecteer Vernieuwen om dit te controleren.",
-        "guests": "Er kon niet worden bevestigd dat Aurotrone de gastmodus heeft gewijzigd. Selecteer Vernieuwen om dit te controleren.",
-        "handleRequired": "Aurotrone heeft het account niet toegevoegd. Voer een X-gebruikersnaam in met maximaal 15 letters, cijfers of underscores.",
+        "add": "Er kon niet worden bevestigd dat Max het X-account heeft toegevoegd. Selecteer Vernieuwen om dit te controleren.",
+        "remove": "Er kon niet worden bevestigd dat Max de opgeslagen vermelding heeft verwijderd. Selecteer Vernieuwen om dit te controleren.",
+        "guests": "Er kon niet worden bevestigd dat Max de gastmodus heeft gewijzigd. Selecteer Vernieuwen om dit te controleren.",
+        "handleRequired": "Max heeft het account niet toegevoegd. Voer een X-gebruikersnaam in met maximaal 15 letters, cijfers of underscores.",
         "budget": "Het budget voor de X API is opgebruikt. Betaalde zoekopdrachten kunnen vanaf {time} worden hervat."
       },
       "notices": {
@@ -1460,7 +1460,7 @@
       },
       "guests": {
         "title": "Gastmodus",
-        "subtitle": "Laat iedereen vragen stellen over de Aurotrone-repository.",
+        "subtitle": "Laat iedereen vragen stellen over de Max-repository.",
         "on": "Aan",
         "off": "Uit",
         "perGuestLimit": "Vermeldingen per gast, per UTC-dag",
@@ -1529,10 +1529,10 @@
       "errors": {
         "request": "مدیریت پاسخ‌های X امکان‌پذیر نشد.",
         "list": "بارگیری پاسخ‌های X امکان‌پذیر نشد. برای تلاش دوباره، «تازه‌سازی» را انتخاب کنید.",
-        "add": "تأیید اینکه Aurotrone حساب X را اضافه کرده است امکان‌پذیر نشد. برای بررسی، «تازه‌سازی» را انتخاب کنید.",
-        "remove": "تأیید اینکه Aurotrone مورد ذخیره‌شده را حذف کرده است امکان‌پذیر نشد. برای بررسی، «تازه‌سازی» را انتخاب کنید.",
-        "guests": "تأیید اینکه Aurotrone حالت مهمان را تغییر داده است امکان‌پذیر نشد. برای بررسی، «تازه‌سازی» را انتخاب کنید.",
-        "handleRequired": "Aurotrone حساب را اضافه نکرد. یک نام کاربری X با حداکثر ۱۵ حرف، عدد یا زیرخط وارد کنید.",
+        "add": "تأیید اینکه Max حساب X را اضافه کرده است امکان‌پذیر نشد. برای بررسی، «تازه‌سازی» را انتخاب کنید.",
+        "remove": "تأیید اینکه Max مورد ذخیره‌شده را حذف کرده است امکان‌پذیر نشد. برای بررسی، «تازه‌سازی» را انتخاب کنید.",
+        "guests": "تأیید اینکه Max حالت مهمان را تغییر داده است امکان‌پذیر نشد. برای بررسی، «تازه‌سازی» را انتخاب کنید.",
+        "handleRequired": "Max حساب را اضافه نکرد. یک نام کاربری X با حداکثر ۱۵ حرف، عدد یا زیرخط وارد کنید.",
         "budget": "بودجهٔ X API تمام شده است. جست‌وجوهای پولی می‌توانند در {time} از سر گرفته شوند."
       },
       "notices": {
@@ -1544,7 +1544,7 @@
       },
       "guests": {
         "title": "حالت مهمان",
-        "subtitle": "به همه اجازه دهید دربارهٔ مخزن Aurotrone سؤال بپرسند.",
+        "subtitle": "به همه اجازه دهید دربارهٔ مخزن Max سؤال بپرسند.",
         "on": "روشن",
         "off": "خاموش",
         "perGuestLimit": "تعداد منشن برای هر مهمان در هر روز به وقت UTC",
@@ -1613,10 +1613,10 @@
       "errors": {
         "request": "Не удалось выполнить операцию с ответами в X.",
         "list": "Не удалось загрузить ответы в X. Нажмите «Обновить», чтобы повторить попытку.",
-        "add": "Не удалось подтвердить, что Aurotrone добавил аккаунт X. Нажмите «Обновить», чтобы проверить.",
-        "remove": "Не удалось подтвердить, что Aurotrone удалил сохранённую запись. Нажмите «Обновить», чтобы проверить.",
-        "guests": "Не удалось подтвердить, что Aurotrone изменил гостевой режим. Нажмите «Обновить», чтобы проверить.",
-        "handleRequired": "Aurotrone не добавил аккаунт. Введите имя пользователя в X длиной до 15 символов, используя буквы, цифры или знаки подчёркивания.",
+        "add": "Не удалось подтвердить, что Max добавил аккаунт X. Нажмите «Обновить», чтобы проверить.",
+        "remove": "Не удалось подтвердить, что Max удалил сохранённую запись. Нажмите «Обновить», чтобы проверить.",
+        "guests": "Не удалось подтвердить, что Max изменил гостевой режим. Нажмите «Обновить», чтобы проверить.",
+        "handleRequired": "Max не добавил аккаунт. Введите имя пользователя в X длиной до 15 символов, используя буквы, цифры или знаки подчёркивания.",
         "budget": "Бюджет на X API исчерпан. Платный поиск можно будет возобновить в {time}."
       },
       "notices": {
@@ -1628,7 +1628,7 @@
       },
       "guests": {
         "title": "Гостевой режим",
-        "subtitle": "Разрешите всем задавать вопросы о репозитории Aurotrone.",
+        "subtitle": "Разрешите всем задавать вопросы о репозитории Max.",
         "on": "Вкл.",
         "off": "Выкл.",
         "perGuestLimit": "Упоминаний на гостя в сутки по UTC",
@@ -1697,10 +1697,10 @@
       "errors": {
         "request": "Det gick inte att hantera svar på X.",
         "list": "Det gick inte att läsa in svar på X. Välj Uppdatera för att försöka igen.",
-        "add": "Det gick inte att bekräfta att Aurotrone lade till X-kontot. Välj Uppdatera för att kontrollera.",
-        "remove": "Det gick inte att bekräfta att Aurotrone tog bort den sparade posten. Välj Uppdatera för att kontrollera.",
-        "guests": "Det gick inte att bekräfta att Aurotrone ändrade gästläget. Välj Uppdatera för att kontrollera.",
-        "handleRequired": "Aurotrone lade inte till kontot. Ange ett X-användarnamn med högst 15 bokstäver, siffror eller understreck.",
+        "add": "Det gick inte att bekräfta att Max lade till X-kontot. Välj Uppdatera för att kontrollera.",
+        "remove": "Det gick inte att bekräfta att Max tog bort den sparade posten. Välj Uppdatera för att kontrollera.",
+        "guests": "Det gick inte att bekräfta att Max ändrade gästläget. Välj Uppdatera för att kontrollera.",
+        "handleRequired": "Max lade inte till kontot. Ange ett X-användarnamn med högst 15 bokstäver, siffror eller understreck.",
         "budget": "Budgeten för X API är förbrukad. Betalda uppslagningar kan återupptas vid {time}."
       },
       "notices": {
@@ -1712,7 +1712,7 @@
       },
       "guests": {
         "title": "Gästläge",
-        "subtitle": "Låt vem som helst ställa frågor om Aurotrone-kodarkivet.",
+        "subtitle": "Låt vem som helst ställa frågor om Max-kodarkivet.",
         "on": "På",
         "off": "Av",
         "perGuestLimit": "Omnämnanden per gäst och UTC-dygn",
@@ -1781,10 +1781,10 @@
       "errors": {
         "request": "No s’han pogut gestionar les respostes a X.",
         "list": "No s’han pogut carregar les respostes a X. Selecciona Actualitza per tornar-ho a provar.",
-        "add": "No s’ha pogut confirmar que Aurotrone hagi afegit el compte d’X. Selecciona Actualitza per comprovar-ho.",
-        "remove": "No s’ha pogut confirmar que Aurotrone hagi eliminat l’entrada desada. Selecciona Actualitza per comprovar-ho.",
-        "guests": "No s’ha pogut confirmar que Aurotrone hagi canviat el mode de convidat. Selecciona Actualitza per comprovar-ho.",
-        "handleRequired": "Aurotrone no ha afegit el compte. Introdueix un nom d’usuari d’X amb un màxim de 15 lletres, números o guions baixos.",
+        "add": "No s’ha pogut confirmar que Max hagi afegit el compte d’X. Selecciona Actualitza per comprovar-ho.",
+        "remove": "No s’ha pogut confirmar que Max hagi eliminat l’entrada desada. Selecciona Actualitza per comprovar-ho.",
+        "guests": "No s’ha pogut confirmar que Max hagi canviat el mode de convidat. Selecciona Actualitza per comprovar-ho.",
+        "handleRequired": "Max no ha afegit el compte. Introdueix un nom d’usuari d’X amb un màxim de 15 lletres, números o guions baixos.",
         "budget": "S’ha esgotat el pressupost de l’API d’X. Les consultes de pagament es podran reprendre a les {time}."
       },
       "notices": {
@@ -1796,7 +1796,7 @@
       },
       "guests": {
         "title": "Mode de convidat",
-        "subtitle": "Permet que qualsevol persona faci preguntes sobre el repositori Aurotrone.",
+        "subtitle": "Permet que qualsevol persona faci preguntes sobre el repositori Max.",
         "on": "Activat",
         "off": "Desactivat",
         "perGuestLimit": "Mencions per convidat i dia UTC",

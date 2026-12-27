@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import * as providerModelRoutes from "../plugins/provider-model-routes.js";
 import { createEmptyPluginSetupRegistry } from "../plugins/setup-registry.test-support.js";
@@ -56,7 +56,7 @@ it("resolves authored model rows once through actual automatic CLI fallback", ()
       return `model-${index}`;
     },
   }));
-  const cfg: AurotroneConfig = providerConfig("anthropic", {
+  const cfg: MaxConfig = providerConfig("anthropic", {
     api: "anthropic-messages",
     baseUrl: route.baseUrl,
     models,
@@ -89,7 +89,7 @@ it("resolves authored model rows once through actual automatic CLI fallback", ()
   execution.mockClear();
   modelIdReads = 0;
   expect(
-    resolver.evaluateRuntimeModelAuth("anthropic", { ...route, runtimeId: "aurotrone" })
+    resolver.evaluateRuntimeModelAuth("anthropic", { ...route, runtimeId: "max" })
       .routeResolution,
   ).toBe(null);
   expect(execution).not.toHaveBeenCalled();
@@ -97,7 +97,7 @@ it("resolves authored model rows once through actual automatic CLI fallback", ()
 });
 
 it("keeps missing selected profiles terminal despite prepared native CLI authentication", () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       defaults: { models: { "anthropic/model-99": { agentRuntime: { id: "claude-cli" } } } },
     },

@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import nodePath from "node:path";
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   BROWSER_PROXY_ERROR_ENVELOPE,
@@ -58,8 +58,8 @@ const routes = vi.hoisted(() => ({
 }));
 
 const config = vi.hoisted(() => ({
-  current: {} as AurotroneConfig,
-  loadConfig: (): AurotroneConfig => config.current,
+  current: {} as MaxConfig,
+  loadConfig: (): MaxConfig => config.current,
 }));
 
 const uploads = vi.hoisted(() => ({
@@ -69,15 +69,15 @@ const uploads = vi.hoisted(() => ({
   ensureBrowserProxyUploadCleanup: vi.fn(async () => {}),
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: config.loadConfig,
   getRuntimeConfigSourceSnapshot: () => null,
   loadConfig: config.loadConfig,
 }));
 
-vi.mock("aurotrone/plugin-sdk/media-mime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-mime")>()),
+vi.mock("max/plugin-sdk/media-mime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/media-mime")>()),
   detectMime: vi.fn(async () => "image/png"),
 }));
 
@@ -141,9 +141,9 @@ describe("runBrowserProxyCommand", () => {
   beforeEach(async () => {
     config.current = {
       browser: {
-        defaultProfile: "aurotrone",
+        defaultProfile: "max",
         profiles: {
-          aurotrone: { cdpUrl: "http://127.0.0.1:9222" },
+          max: { cdpUrl: "http://127.0.0.1:9222" },
           user: { driver: "existing-session", cdpUrl: "http://127.0.0.1:9333" },
         },
       },
@@ -354,7 +354,7 @@ describe("runBrowserProxyCommand", () => {
   });
 
   it("serializes plural action downloads without reading nested page paths", async () => {
-    await withTempDir("aurotrone-browser-proxy-action-", async (tempDir) => {
+    await withTempDir("max-browser-proxy-action-", async (tempDir) => {
       const firstPath = nodePath.join(tempDir, " first.txt ");
       const secondPath = nodePath.join(tempDir, "second.txt");
       const nestedPagePath = nodePath.join(tempDir, "page-controlled.txt");
@@ -396,7 +396,7 @@ describe("runBrowserProxyCommand", () => {
   });
 
   it("rejects an aggregate above the proxy transport budget", async () => {
-    await withTempDir("aurotrone-browser-proxy-limit-", async (tempDir) => {
+    await withTempDir("max-browser-proxy-limit-", async (tempDir) => {
       const firstPath = nodePath.join(tempDir, "first.bin");
       const secondPath = nodePath.join(tempDir, "second.bin");
       await Promise.all([fs.writeFile(firstPath, ""), fs.writeFile(secondPath, "")]);
@@ -457,7 +457,7 @@ describe("runBrowserProxyCommand", () => {
 
   it("preserves legacy node errors without envelope opt-in", async () => {
     dispatchResult({ error: "" }, 503);
-    await expect(invoke("/act", { profile: "aurotrone", timeoutMs: 50 })).rejects.toThrow(
+    await expect(invoke("/act", { profile: "max", timeoutMs: 50 })).rejects.toThrow(
       "HTTP 503",
     );
   });
@@ -467,7 +467,7 @@ describe("runBrowserProxyCommand", () => {
       error: "headed mode needs a display",
       reason: "no_display_for_headed_profile",
       details: {
-        profile: "aurotrone",
+        profile: "max",
         requestedHeadless: false,
         headlessSource: "config",
         displayPresent: false,
@@ -484,19 +484,19 @@ describe("runBrowserProxyCommand", () => {
 
     const result = JSON.parse(
       await invoke("/start", {
-        profile: "aurotrone",
+        profile: "max",
         errorEnvelope: "browser-v1",
       }),
     );
 
     expect(result).toEqual({
       error: { status: 409, body },
-      route: { status: "resolved", profile: "aurotrone", driver: "aurotrone" },
+      route: { status: "resolved", profile: "max", driver: "max" },
     });
   });
 
   it("rejects unauthorized query.profile when allowProfiles is configured", async () => {
-    allowProfiles("aurotrone");
+    allowProfiles("max");
 
     await expect(
       invoke("/snapshot", { method: "GET", query: { profile: "user" }, timeoutMs: 50 }),
@@ -512,14 +512,14 @@ describe("runBrowserProxyCommand", () => {
   });
 
   it("canonicalizes an allowlisted body profile into the dispatched query", async () => {
-    allowProfiles("aurotrone");
+    allowProfiles("max");
     routes.dispatch.mockResolvedValue(okResponse);
 
-    await invoke("/stop", { body: { profile: "aurotrone" }, timeoutMs: 50 });
+    await invoke("/stop", { body: { profile: "max" }, timeoutMs: 50 });
 
     const request = firstBrowserDispatchRequest(routes.dispatch.mock.calls);
     expect(request.path).toBe("/stop");
-    expect(request.query).toEqual({ profile: "aurotrone" });
+    expect(request.query).toEqual({ profile: "max" });
   });
 
   it("rejects persistent profile creation when allowProfiles is empty", async () => {
@@ -570,12 +570,12 @@ describe("runBrowserProxyCommand", () => {
                 : { success: true },
           };
         });
-        config.current.browser = { profiles: { aurotrone: { cdpUrl, attachOnly: true } } };
+        config.current.browser = { profiles: { max: { cdpUrl, attachOnly: true } } };
         const native = await vi.importActual<typeof import("../browser/cdp.helpers.js")>(
           "../browser/cdp.helpers.js",
         );
         const nativeOwnership = await native.resolveCdpTabOwnership({
-          profileName: "aurotrone",
+          profileName: "max",
           cdpUrl,
           nativeTargetId: ownership.nativeTargetId,
           ssrfPolicy: { allowPrivateNetwork: true },
@@ -596,7 +596,7 @@ describe("runBrowserProxyCommand", () => {
       });
       await invoke("/stop");
       expect(routes.dispatch).toHaveBeenCalledWith(
-        expect.objectContaining({ query: { profile: "aurotrone" } }),
+        expect.objectContaining({ query: { profile: "max" } }),
       );
     });
 
@@ -633,7 +633,7 @@ describe("runBrowserProxyCommand", () => {
           pause({ body }),
         );
       }
-      const rejected = expect(invoke("/stop", { profile: "aurotrone" })).rejects.toThrow(error);
+      const rejected = expect(invoke("/stop", { profile: "max" })).rejects.toThrow(error);
       await entered.promise;
       config.current.nodeHost = { browserProxy: policy };
       released.resolve();

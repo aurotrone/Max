@@ -1,4 +1,4 @@
-import type { RouteLocation, RouterState } from "@aurotrone/uirouter";
+import type { RouteLocation, RouterState } from "@max/uirouter";
 import { isSessionRouteId, sameRouteLocation, type RouteId } from "../app-route-paths.ts";
 import type { ChatRouteData } from "../pages/chat/session-route-data.ts";
 import { selectRenderedRouteMatch } from "./router-outlet-presentation.ts";

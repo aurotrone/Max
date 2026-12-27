@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
@@ -11,9 +11,9 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { chatHistoryHandlers } from "./chat-history-handler.js";
 import { createHistoryReadContext } from "./chat-history.test-helpers.js";
 import { identifiedClient } from "./sessions-read-cache.test-support.js";
@@ -28,14 +28,14 @@ describe("retained transcript sharing", () => {
   ] as const)(
     "rechecks invited $method readers after membership and draft changes (session-only: $narrow)",
     async ({ method, narrow }) => {
-      await withAurotroneTestState(
+      await withMaxTestState(
         { scenario: "minimal", prepareProfileCatalog: true },
         async (state) => {
           const viewer = ensureProfileForEmail("history-guest@example.test").id;
           const scopes = narrow
             ? ["operator.sessions.write" as const]
             : ["operator.read" as const, "operator.write" as const];
-          const cfg: AurotroneConfig = {
+          const cfg: MaxConfig = {
             agents: { entries: { main: {} }, defaults: { model: "openai/gpt-5.6-sol" } },
             plugins: { enabled: false },
             gateway: {
@@ -115,11 +115,11 @@ describe("retained transcript sharing", () => {
   it.each(["chat.history", "chat.startup"] as const)(
     "%s requires current sharing authority for a retained transcript",
     async (method) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
         const cfg = {
           agents: { defaults: { model: "openai/gpt-5.6-sol" } },
           plugins: { enabled: false },
-        } satisfies AurotroneConfig;
+        } satisfies MaxConfig;
         await state.writeConfig(cfg);
         setRuntimeConfigSnapshot(cfg);
         const scope = {

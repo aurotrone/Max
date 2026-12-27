@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import * as proxyCapture from "aurotrone/plugin-sdk/proxy-capture";
-import type { AsyncDebugProxyCaptureReader } from "aurotrone/plugin-sdk/proxy-capture";
-import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import * as proxyCapture from "max/plugin-sdk/proxy-capture";
+import type { AsyncDebugProxyCaptureReader } from "max/plugin-sdk/proxy-capture";
+import type { QaRunnerCliRegistration } from "max/plugin-sdk/qa-runner-runtime";
 import { createQaPollingErrorState } from "../../qa-transport.js";
 import { releaseQaCredentialLease } from "../shared/credential-lease-cleanup.js";
 import {
@@ -300,7 +300,7 @@ export async function createSlackQaTransportAdapter(
     async sendInbound(input) {
       heartbeat.throwIfFailed();
       logicalConversationId = input.conversation.id;
-      const text = input.text.replaceAll("@aurotrone", `<@${sutIdentity.userId}>`);
+      const text = input.text.replaceAll("@max", `<@${sutIdentity.userId}>`);
       const nativeThreadTs = input.threadId ? nativeMessageIds.get(input.threadId) : undefined;
       const sent = await sendSlackChannelMessage({
         channelId: runtimeEnv.channelId,
@@ -326,7 +326,7 @@ export async function createSlackQaTransportAdapter(
       activeThreadRoots.clear();
     },
     createGatewayConfig: () =>
-      buildSlackQaConfig({} as AurotroneConfig, {
+      buildSlackQaConfig({} as MaxConfig, {
         channelId: runtimeEnv.channelId,
         driverBotUserId: driverIdentity.userId,
         sutAccountId: accountId,
@@ -334,8 +334,8 @@ export async function createSlackQaTransportAdapter(
         sutBotToken: runtimeEnv.sutBotToken,
       }),
     createRuntimeEnvPatch: () => ({
-      AUROTRONE_DEBUG_PROXY_ENABLED: "1",
-      AUROTRONE_DEBUG_PROXY_SESSION_ID: captureSessionId,
+      MAX_DEBUG_PROXY_ENABLED: "1",
+      MAX_DEBUG_PROXY_SESSION_ID: captureSessionId,
     }),
     prepareFlow: async (input) => {
       const gateway = input.gateway as typeof input.gateway & { runtimeEnv: NodeJS.ProcessEnv };

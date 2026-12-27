@@ -8,8 +8,8 @@ import {
   selectPlanChecklistSteps,
   type ChannelProgressDraftCompositorLine,
   type ChannelProgressDraftCompositorSnapshot,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { resolveTelegramAccount } from "./accounts.js";
 import type { TelegramDraftPreview } from "./draft-stream-message.js";
 import { escapeTelegramHtml, renderTelegramHtmlText } from "./format.js";
@@ -210,7 +210,7 @@ export function renderTelegramProgressDraftPreview(
 
 export function renderTelegramAccountProgressDraftPreview(
   snapshot: ChannelProgressDraftCompositorSnapshot,
-  params: { cfg: AurotroneConfig; accountId?: string | null },
+  params: { cfg: MaxConfig; accountId?: string | null },
 ): TelegramDraftPreview {
   const accountConfig = resolveTelegramAccount(params).config;
   const streamMode = resolveTelegramPreviewStreamMode(accountConfig);

@@ -9,9 +9,9 @@ import {
 } from "../../infra/outbound/deliver-types.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
@@ -138,14 +138,14 @@ describe("routeReply delivery result", () => {
       });
       expect(deliver).toHaveBeenCalledOnce();
       expect(deliveryError).toContain("later payload failed");
-      await closeAurotroneAgentDatabasesAsync(path.dirname(custody.storePath));
-      closeAurotroneAgentDatabasesForTest(path.dirname(custody.storePath));
+      await closeMaxAgentDatabasesAsync(path.dirname(custody.storePath));
+      closeMaxAgentDatabasesForTest(path.dirname(custody.storePath));
       expect(
         (loadSessionEntry(custody) as InternalSessionEntry)?.pendingFinalDelivery?.deliveries,
       ).toEqual([{ id: custody.deliveryId, state: "delivered" }]);
     } finally {
-      await closeAurotroneAgentDatabasesAsync(path.dirname(custody.storePath));
-      closeAurotroneAgentDatabasesForTest(path.dirname(custody.storePath));
+      await closeMaxAgentDatabasesAsync(path.dirname(custody.storePath));
+      closeMaxAgentDatabasesForTest(path.dirname(custody.storePath));
     }
   });
 

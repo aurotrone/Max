@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { parseCompactionDetails } from "../../../packages/agent-core/src/harness/compaction/compaction-details.js";
 import { readBackgroundResultPlacement } from "../../../packages/agent-core/src/harness/session/background-result-placement.js";
 import { iterateSessionContextEntries } from "../../../packages/agent-core/src/harness/session/session.js";
@@ -202,7 +202,7 @@ export function createSessionActorMemoryEvents(options: {
           return [];
         }
         const message = event.message;
-        const internal = asOptionalRecord(message["__aurotrone"]);
+        const internal = asOptionalRecord(message["__max"]);
         const provenance = isRecord(message.provenance) ? message.provenance : undefined;
         return [
           {

@@ -10,16 +10,16 @@ import {
   readDatabasePathIdentity,
 } from "../infra/sqlite-worker-identity.js";
 import type { SqliteWorkerStore } from "../infra/sqlite-worker-store.js";
-import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
+import type { MaxAgentDatabaseOptions } from "../state/max-agent-db-contract.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../state/max-agent-db-resources.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../state/max-agent-execution.js";
 import {
-  openAurotroneAgentSqliteWorkerStore,
-  type AurotroneAgentSqliteWorkerStore,
-} from "../state/aurotrone-agent-worker-store.js";
-import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateReadContext } from "../state/aurotrone-state-worker-context.js";
+  openMaxAgentSqliteWorkerStore,
+  type MaxAgentSqliteWorkerStore,
+} from "../state/max-agent-worker-store.js";
+import { runMaxAgentWorkerWrite } from "../state/max-agent-write-admission.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateReadContext } from "../state/max-state-worker-context.js";
 import {
   resolveAuthProfileDatabaseOwnerId,
   resolveAuthProfileDatabasePath,
@@ -29,17 +29,17 @@ import type { PersistedPluginModelCatalog } from "./plugin-model-catalog-read.ty
 import type { PluginModelCatalogCredentialOperations } from "./plugin-model-catalog.worker.js";
 
 export async function withPluginModelCatalogWorker<T>(
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   prepare: boolean,
   operation: (
     scope: Pick<SqliteWorkerStore<PluginModelCatalogCredentialOperations>, "execute">,
   ) => Promise<T>,
 ): Promise<T> {
-  const execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
-  let worker: AurotroneAgentSqliteWorkerStore<PluginModelCatalogCredentialOperations> | undefined;
+  const execution = await captureMaxAgentDatabaseExecutionAsync(options);
+  let worker: MaxAgentSqliteWorkerStore<PluginModelCatalogCredentialOperations> | undefined;
   try {
     if (prepare) {
-      await runAurotroneAgentWorkerWrite(options, () =>
+      await runMaxAgentWorkerWrite(options, () =>
         execution.prepare(
           createSessionWorkerExecutionSource(
             () => execution.assertCurrent(),
@@ -48,7 +48,7 @@ export async function withPluginModelCatalogWorker<T>(
         ),
       );
     }
-    worker = await openAurotroneAgentSqliteWorkerStore<PluginModelCatalogCredentialOperations>(
+    worker = await openMaxAgentSqliteWorkerStore<PluginModelCatalogCredentialOperations>(
       options,
       { execution },
       {
@@ -80,7 +80,7 @@ export async function loadPersistedPluginModelCatalogs(
     path: resolveAuthProfileDatabasePath(agentDir),
     env,
   };
-  const root = captureAurotroneStateReadContext(resolveAurotroneStateSqlitePath(env));
+  const root = captureMaxStateReadContext(resolveMaxStateSqlitePath(env));
   const controller = new AbortController();
   let reading: Promise<PersistedPluginModelCatalog[]> | undefined;
   const revoke = () => controller.abort(new Error("Plugin catalog read owner was revoked"));
@@ -93,7 +93,7 @@ export async function loadPersistedPluginModelCatalogs(
     root.admission.assertCurrent();
     root.maintenanceScope?.assertAdmission();
   };
-  const unregisterAgent = registerAurotroneAgentDatabaseAsyncResource({ ...options, revoke, close });
+  const unregisterAgent = registerMaxAgentDatabaseAsyncResource({ ...options, revoke, close });
   try {
     reading = (async () => {
       const identity = await readDatabasePathIdentity(options.path);
@@ -107,7 +107,7 @@ export async function loadPersistedPluginModelCatalogs(
           ...options,
           path: inspection?.canonicalPath ?? options.path,
           expectedIdentity: inspection,
-          env: { ...env, AUROTRONE_STATE_DIR: resolveStateDir(env) },
+          env: { ...env, MAX_STATE_DIR: resolveStateDir(env) },
           pluginIds: pluginIds && [...pluginIds],
         },
         controller.signal,

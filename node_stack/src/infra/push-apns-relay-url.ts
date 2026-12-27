@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { formatErrorMessage } from "./errors.js";
 import { normalizeHostname } from "./net/hostname.js";
 
@@ -31,7 +31,7 @@ function normalizeApnsRelayBaseUrlWithPolicy(
     }
     if (parsed.protocol === "http:" && !allowLoopbackHttpWithoutEnvOptIn) {
       throw new Error(
-        "http relay URLs require AUROTRONE_APNS_RELAY_ALLOW_HTTP=true (development only)",
+        "http relay URLs require MAX_APNS_RELAY_ALLOW_HTTP=true (development only)",
       );
     }
     if (parsed.protocol === "http:" && !isLoopbackRelayHostname(parsed.hostname)) {
@@ -55,7 +55,7 @@ export function normalizeApnsRelayBaseUrl(
 ): { ok: true; value: string } | { ok: false; error: string } {
   return normalizeApnsRelayBaseUrlWithPolicy(
     baseUrl,
-    readAllowHttp(env.AUROTRONE_APNS_RELAY_ALLOW_HTTP),
+    readAllowHttp(env.MAX_APNS_RELAY_ALLOW_HTTP),
   );
 }
 

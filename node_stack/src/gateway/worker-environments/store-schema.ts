@@ -5,13 +5,13 @@ import {
   getAdmittedSqliteSchemaFacts,
   type SqliteSchemaFacts,
 } from "../../infra/sqlite-schema-facts.js";
-import { ensureStatePostgresFragment } from "../../state/aurotrone-state-db-engine.js";
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { getAurotroneStateFeatureSchemaSql } from "../../state/aurotrone-state-feature-schema.js";
+import { ensureStatePostgresFragment } from "../../state/max-state-db-engine.js";
+import type { MaxStateDatabase } from "../../state/max-state-db.js";
+import { getMaxStateFeatureSchemaSql } from "../../state/max-state-feature-schema.js";
 import { WORKER_ENVIRONMENT_SESSION_ATTACHMENTS_SCHEMA_SQL } from "./session-attachment-store.js";
 
 const ensuredDatabases = new WeakMap<EngineConnection, SqliteSchemaFacts>();
-const WORKER_ENVIRONMENT_SSH_FALLBACK_PORTS_SCHEMA_SQL = getAurotroneStateFeatureSchemaSql(
+const WORKER_ENVIRONMENT_SSH_FALLBACK_PORTS_SCHEMA_SQL = getMaxStateFeatureSchemaSql(
   "worker_environment_ssh_fallback_ports",
 );
 const ensureStoreSchema = createSqliteSchemaEnsurer(
@@ -23,7 +23,7 @@ const ensureStoreSchema = createSqliteSchemaEnsurer(
   },
 );
 
-export function ensureWorkerEnvironmentStoreSchema(database: AurotroneStateDatabase): void {
+export function ensureWorkerEnvironmentStoreSchema(database: MaxStateDatabase): void {
   const facts = getAdmittedSqliteSchemaFacts(database.db);
   if (facts && ensuredDatabases.get(database.db) === facts) {
     return;

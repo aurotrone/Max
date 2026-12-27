@@ -4,7 +4,7 @@ import { createGatewayLifecycleContext } from "./lifecycle-context.js";
 
 const service = { readRuntime: async () => ({ status: "unknown" as const }) };
 const command = (foreignServiceAccount?: string): GatewayServiceCommandConfig => ({
-  programArguments: ["/usr/bin/aurotrone", "gateway", "--port", "29171"],
+  programArguments: ["/usr/bin/max", "gateway", "--port", "29171"],
   ...(foreignServiceAccount ? { foreignServiceAccount } : {}),
 });
 
@@ -12,7 +12,7 @@ describe("gateway lifecycle context", () => {
   it("takes the probe port from a unit run by the same account", () => {
     const context = createGatewayLifecycleContext(service, {
       command: command(),
-      env: { AUROTRONE_GATEWAY_PORT: "29172" },
+      env: { MAX_GATEWAY_PORT: "29172" },
       config: undefined,
     });
     expect(context.port).toBe(29171);
@@ -21,7 +21,7 @@ describe("gateway lifecycle context", () => {
   it("keeps the caller's own port when the unit runs as another account", () => {
     const context = createGatewayLifecycleContext(service, {
       command: command("alice"),
-      env: { AUROTRONE_GATEWAY_PORT: "29172" },
+      env: { MAX_GATEWAY_PORT: "29172" },
       config: undefined,
     });
     expect(context.port).toBe(29172);

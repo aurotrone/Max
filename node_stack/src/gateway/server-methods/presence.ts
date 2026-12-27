@@ -67,7 +67,7 @@ function collectObservations(entries: readonly PresenceEntry[], nodes: readonly 
       activity:
         entry.connectionLastActivityAt === undefined
           ? null
-          : { at: entry.connectionLastActivityAt, source: "aurotrone-interaction", deviceId: id },
+          : { at: entry.connectionLastActivityAt, source: "max-interaction", deviceId: id },
     });
   }
   for (const node of nodes) {

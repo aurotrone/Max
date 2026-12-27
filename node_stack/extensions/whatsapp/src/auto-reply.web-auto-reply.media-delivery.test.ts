@@ -1,5 +1,5 @@
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import { createNoisyPngBuffer, createSolidPngBuffer } from "aurotrone/plugin-sdk/test-fixtures";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import { createNoisyPngBuffer, createSolidPngBuffer } from "max/plugin-sdk/test-fixtures";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   createMockWebListener,

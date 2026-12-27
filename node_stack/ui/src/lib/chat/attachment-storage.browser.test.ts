@@ -17,7 +17,7 @@ it.each(server.browser === "webkit" ? [true] : [false, true])(
   "preserves draft and queued bytes with temporary WebKit storage: %s",
   async (temporary) => {
     if (temporary) {
-      vi.stubGlobal("__AUROTRONE_TEMPORARY_WEBKIT_STORAGE__", true);
+      vi.stubGlobal("__MAX_TEMPORARY_WEBKIT_STORAGE__", true);
     }
     onTestFinished(() => {
       vi.unstubAllGlobals();
@@ -96,7 +96,7 @@ it("commits successive revisions without starting Blob reads at teardown", async
     scopeKey: "chat:v3:order",
   };
 
-  vi.stubGlobal("__AUROTRONE_TEMPORARY_WEBKIT_STORAGE__", true);
+  vi.stubGlobal("__MAX_TEMPORARY_WEBKIT_STORAGE__", true);
   onTestFinished(() => {
     vi.unstubAllGlobals();
   });

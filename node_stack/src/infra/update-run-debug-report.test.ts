@@ -18,7 +18,7 @@ function build(steps: Parameters<typeof createUpdateRunRecordFixture>[1]["steps"
       before: { version: "2026.12.1" },
       steps,
     }),
-    { env: { HOME }, stateDir: `${HOME}/.aurotrone` },
+    { env: { HOME }, stateDir: `${HOME}/.max` },
   );
 }
 
@@ -38,36 +38,36 @@ describe("buildUpdateRunDebugReport", () => {
             check: "npm",
             code: "install-failed",
             npmErrorCode: "E404",
-            packageSpec: "aurotrone@2026.12.2",
+            packageSpec: "max@2026.12.2",
             message: `npm failed in ${HOME}/project`,
           },
         ],
         stderrTail: [
           `npm error at ${HOME}/.npm/_logs/debug.log`,
-          `npm error request to https://ci:${PASSWORD}@npm.corp.example/aurotrone failed`,
+          `npm error request to https://ci:${PASSWORD}@npm.corp.example/max failed`,
           "npm error connect 10.20.30.40:443 getaddrinfo ENOTFOUND npm.corp.example",
           "npm error connect ENETUNREACH fd00:1234::10:443 at 10:43:22",
           `npm error token ${TOKEN}`,
-          "npm error see https://registry.npmjs.org/aurotrone",
+          "npm error see https://registry.npmjs.org/max",
         ].join("\n"),
       },
       { step: "staging-ok", status: "completed", stderrTail: "not a failed step: kept out" },
       {
         step: "outcome",
         status: "failed",
-        detail: "npm error code ETARGET\nnpm error notarget No matching version for aurotrone@9.9.9",
+        detail: "npm error code ETARGET\nnpm error notarget No matching version for max@9.9.9",
       },
     ]);
     expect(report.split("\n").slice(0, 3)).toEqual([
-      "## Aurotrone update debug report",
+      "## Max update debug report",
       "",
       `- Run ID: \`${runId}\``,
     ]);
     expect(report).toContain("### stderr: outcome");
-    expect(report).toContain("No matching version for aurotrone@9.9.9");
+    expect(report).toContain("No matching version for max@9.9.9");
     expect(report).toContain("| prepare:install | failed | 38000 | 1 | exit | — |");
     expect(report).toContain("~/.npm/_logs/debug.log");
-    expect(report).toContain("https://registry.npmjs.org/aurotrone");
+    expect(report).toContain("https://registry.npmjs.org/max");
     expect(report).toContain("E404");
     expect(report).toContain("at 10:43:22");
     for (const secret of [
@@ -84,7 +84,7 @@ describe("buildUpdateRunDebugReport", () => {
   });
 
   it("masks a private host whose URL scheme falls before the 2 KB stderr cut", () => {
-    const url = "https://build-cache.corp.internal/aurotrone.tgz";
+    const url = "https://build-cache.corp.internal/max.tgz";
     const hostAndPath = url.slice("https://".length);
     const after = ` ${"z".repeat(2048 - hostAndPath.length - 1)}`;
     const report = build([

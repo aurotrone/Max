@@ -15,7 +15,7 @@ import { buildSkillSnapshot } from "./workspace-skill-prompt.js";
 const tempDirs = createTempDirTracker();
 
 function createWorkspaceSkillDirs(fakeHome: string) {
-  const workspaceDir = tempDirs.make("aurotrone-");
+  const workspaceDir = tempDirs.make("max-");
   const managedDir = path.join(workspaceDir, ".managed");
   const options = {
     config: { plugins: { enabled: false } },
@@ -42,7 +42,7 @@ describe("buildWorkspaceSkillsPrompt — .agents/skills/ directories", () => {
   let envSnapshot: SkillsHomeEnvSnapshot;
 
   beforeEach(async () => {
-    fakeHome = tempDirs.make("aurotrone-home-");
+    fakeHome = tempDirs.make("max-home-");
     envSnapshot = setMockSkillsHomeEnv(fakeHome);
   });
 
@@ -77,10 +77,10 @@ describe("buildWorkspaceSkillsPrompt — .agents/skills/ directories", () => {
     const dirs = createWorkspaceSkillDirs(fakeHome);
     await writeNamedSkill(dirs.personalDir, "Personal only skill", "personal-only");
 
-    setTestEnvValue("AUROTRONE_STATE_DIR", path.join(fakeHome, ".aurotrone"));
+    setTestEnvValue("MAX_STATE_DIR", path.join(fakeHome, ".max"));
     expect(await dirs.prompt()).toContain("personal-only");
 
-    setTestEnvValue("AUROTRONE_STATE_DIR", path.join(fakeHome, "scratch-state"));
+    setTestEnvValue("MAX_STATE_DIR", path.join(fakeHome, "scratch-state"));
     expect(await dirs.prompt()).not.toContain("personal-only");
   });
 
@@ -104,7 +104,7 @@ describe("buildWorkspaceSkillsPrompt — .agents/skills/ directories", () => {
     expect(await dirs.prompt()).toContain("personal-only");
     expect(dirs.names()).toContain("personal-only");
     await withEnvAsync(
-      { AUROTRONE_PROFILE: "work", AUROTRONE_STATE_DIR: undefined, AUROTRONE_CONFIG_PATH: undefined },
+      { MAX_PROFILE: "work", MAX_STATE_DIR: undefined, MAX_CONFIG_PATH: undefined },
       async () => {
         const prompt = await dirs.prompt();
         expect(prompt).toContain("project-only");

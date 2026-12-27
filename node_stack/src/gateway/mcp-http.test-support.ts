@@ -46,7 +46,7 @@ export function setMinimalCliPrepareDeps(
     isWorkspaceBootstrapPending: async () => false,
     makeBootstrapWarn: () => () => {},
     resolveBootstrapContextForRun: async () => ({ bootstrapFiles: [], contextFiles: [] }),
-    resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+    resolveMaxReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
     prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
     loadManifestModelCatalog: () => [],
   });
@@ -54,7 +54,7 @@ export function setMinimalCliPrepareDeps(
 
 export async function connectPreparedCliTurn(context: PreparedCliRunContext, signal: AbortSignal) {
   const runtime = getActiveMcpLoopbackRuntime();
-  const token = context.preparedBackend.env?.AUROTRONE_MCP_TOKEN;
+  const token = context.preparedBackend.env?.MAX_MCP_TOKEN;
   if (!runtime || !token) {
     throw new Error("Expected prepared CLI grant and MCP loopback runtime");
   }
@@ -69,7 +69,7 @@ export async function connectPreparedCliTurn(context: PreparedCliRunContext, sig
         port: runtime.port,
         token,
         signal,
-        headers: jsonHeaders({ "x-aurotrone-cli-capture-key": captureKey }),
+        headers: jsonHeaders({ "x-max-cli-capture-key": captureKey }),
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) }),
       });
       return { status: response.status, body: await readMcpPayload(response) };
@@ -303,11 +303,11 @@ export function registerRequesterPolicyTests({
           args: { requester: { senderIsOwner: true, senderId: "forged" }, agentId: "forged-agent" },
           headers: {
             ...("headers" in scope ? scope.headers : {}),
-            "x-aurotrone-message-channel": "slack",
-            "x-aurotrone-account-id": "forged-account",
-            "x-aurotrone-sender-id": "forged",
-            "x-aurotrone-sender-is-owner": "true",
-            "x-aurotrone-agent-id": "forged-agent",
+            "x-max-message-channel": "slack",
+            "x-max-account-id": "forged-account",
+            "x-max-sender-id": "forged",
+            "x-max-sender-is-owner": "true",
+            "x-max-agent-id": "forged-agent",
           },
         }),
       );

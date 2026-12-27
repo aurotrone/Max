@@ -26,7 +26,7 @@ describe("iOS release shell wrapper arguments", () => {
       ],
       {
         IOS_DEVELOPMENT_TEAM: "FWJYW4S8P8",
-        AUROTRONE_PUSH_RELAY_BASE_URL: "https://relay.example.com",
+        MAX_PUSH_RELAY_BASE_URL: "https://relay.example.com",
       },
     );
 
@@ -40,7 +40,7 @@ describe("iOS release shell wrapper arguments", () => {
     const script = readFileSync(path.join(process.cwd(), "scripts/ios-release-prepare.sh"), "utf8");
 
     for (const marker of [
-      "AUROTRONE_REQUIRE_BUILD_METADATA=1",
+      "MAX_REQUIRE_BUILD_METADATA=1",
       'RELEASE_SOURCE_HELPER="${ROOT_DIR}/scripts/apple-release-source-check.sh"',
       '--expected-commit "${RELEASE_GIT_COMMIT}"',
       'export GIT_COMMIT="${RELEASE_GIT_COMMIT}"',
@@ -54,13 +54,13 @@ describe("iOS release shell wrapper arguments", () => {
   });
 
   function runSharedFastlane(args: string[], bundleGemfile = "") {
-    const binDir = tempDirs.make("aurotrone-fastlane-test-");
+    const binDir = tempDirs.make("max-fastlane-test-");
     const bundle = path.join(binDir, "bundle");
     const fastlane = path.join(binDir, "fastlane");
     writeFileSync(
       bundle,
       "#!/usr/bin/env bash\n" +
-        '[[ "$BUNDLE_GEMFILE" == "$AUROTRONE_FASTLANE_EXPECTED_GEMFILE" ]] || exit 91\n' +
+        '[[ "$BUNDLE_GEMFILE" == "$MAX_FASTLANE_EXPECTED_GEMFILE" ]] || exit 91\n' +
         '[[ "${1:-}" == "_4.0.23_" ]] || exit 92\n' +
         '[[ "${2:-}" != "check" ]] || exit 0\n' +
         '[[ "${2:-}" == "exec" && "${3:-}" == "fastlane" ]] || exit 93\n' +
@@ -72,7 +72,7 @@ describe("iOS release shell wrapper arguments", () => {
     chmodSync(fastlane, 0o755);
     return runBash(args, {
       BUNDLE_GEMFILE: bundleGemfile,
-      AUROTRONE_FASTLANE_EXPECTED_GEMFILE: gemfilePath,
+      MAX_FASTLANE_EXPECTED_GEMFILE: gemfilePath,
       PATH: `${binDir}:${process.env.PATH ?? ""}`,
     });
   }

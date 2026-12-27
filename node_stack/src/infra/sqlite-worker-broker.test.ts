@@ -4,15 +4,15 @@ import { EventEmitter } from "node:events";
 import fs, { existsSync } from "node:fs";
 import * as os from "node:os";
 import { Worker } from "node:worker_threads";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import * as retry from "@aurotrone/retry";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import * as retry from "@max/retry";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import * as logging from "../logging/logger.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db-contract.js";
 import { initializeSqliteRuntimeCapabilities } from "./bun-sqlite-library.js";
 import { withDatabaseEngineSelection } from "./database-engine/context.js";
 import { createSqliteFamilyEngines } from "./database-engine/selection-fixture.test-support.js";
@@ -82,7 +82,7 @@ it.each([false, true])(
               "captured SQLite selection",
             ]);
           },
-          { databaseEngineSelection: selected, environment: { AUROTRONE_STATE_DIR: file } },
+          { databaseEngineSelection: selected, environment: { MAX_STATE_DIR: file } },
         );
         expect(enterContext.mock.calls.filter(([value]) => value === selected)).toHaveLength(0);
       } finally {
@@ -500,7 +500,7 @@ it.each(["cancellation", "revocation", "deadline"] as const)(
           current = false;
           admission.release();
         } else {
-          now = AUROTRONE_SQLITE_BUSY_TIMEOUT_MS;
+          now = MAX_SQLITE_BUSY_TIMEOUT_MS;
         }
         await vi.advanceTimersByTimeAsync(10);
       }

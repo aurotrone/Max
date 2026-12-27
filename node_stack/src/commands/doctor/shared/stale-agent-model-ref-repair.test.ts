@@ -53,7 +53,7 @@ describe("repairStaleAgentModelRefs catalog reading", () => {
             },
           },
         },
-        { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-doctor-cli-pins-") } },
+        { env: { MAX_STATE_DIR: tempDirs.make("max-doctor-cli-pins-") } },
       );
 
       expect(result.warnings).toEqual([]);
@@ -108,7 +108,7 @@ describe("repairStaleAgentModelRefs catalog reading", () => {
             },
           },
         },
-        { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-doctor-harness-pins-") } },
+        { env: { MAX_STATE_DIR: tempDirs.make("max-doctor-harness-pins-") } },
       );
 
       expect(result.config.agents?.defaults?.model).toEqual({
@@ -123,7 +123,7 @@ describe("repairStaleAgentModelRefs catalog reading", () => {
   );
 
   it("repairs stale refs while preserving providers and comments in the agent catalog", () => {
-    const stateDir = tempDirs.make("aurotrone-doctor-model-catalog-");
+    const stateDir = tempDirs.make("max-doctor-model-catalog-");
     const agentDir = path.join(stateDir, "agents", "main", "agent");
     fs.mkdirSync(agentDir, { recursive: true });
     const modelsPath = path.join(agentDir, "models.json");
@@ -152,7 +152,7 @@ describe("repairStaleAgentModelRefs catalog reading", () => {
           entries: { main: {} },
         },
       },
-      { env: { AUROTRONE_STATE_DIR: stateDir } },
+      { env: { MAX_STATE_DIR: stateDir } },
     );
 
     expect(result.warnings).toEqual([]);

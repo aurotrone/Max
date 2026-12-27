@@ -22,22 +22,22 @@ describe("legacy root entry", () => {
       "Hello operator",
     );
 
-    await runLegacyCliEntry(["aurotrone", "status"], { runCli });
-    expect(runCli).toHaveBeenCalledWith(["aurotrone", "status"], undefined);
+    await runLegacyCliEntry(["max", "status"], { runCli });
+    expect(runCli).toHaveBeenCalledWith(["max", "status"], undefined);
   });
 
   it("forwards process-lifetime console routing for executable callers", async () => {
     const runCli = vi.fn(async () => undefined);
 
     await runLegacyCliEntry(
-      ["aurotrone", "agent", "exec", "inspect", "--json"],
+      ["max", "agent", "exec", "inspect", "--json"],
       { runCli },
       {
         retainConsoleRoutingUntilProcessExit: true,
       },
     );
 
-    expect(runCli).toHaveBeenCalledWith(["aurotrone", "agent", "exec", "inspect", "--json"], {
+    expect(runCli).toHaveBeenCalledWith(["max", "agent", "exec", "inspect", "--json"], {
       retainConsoleRoutingUntilProcessExit: true,
     });
   });

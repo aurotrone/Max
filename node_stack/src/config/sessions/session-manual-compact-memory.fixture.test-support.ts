@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { readTranscriptEventRows } from "./session-accessor.sqlite-read.js";
 import { trimSessionTranscriptForManualCompact } from "./session-accessor.transcript.js";
 import { createSessionCompoundWorkerFixture } from "./session-compound-worker.test-support.js";
@@ -10,11 +10,11 @@ import { createTranscriptEventInserter } from "./transcript-payload.js";
 const seeded = process.argv[2];
 assert(seeded, "expected a fixture-ready marker path");
 
-await withAurotroneTestState({ scenario: "minimal" }, async () => {
+await withMaxTestState({ scenario: "minimal" }, async () => {
   const f = createSessionCompoundWorkerFixture();
   const payload = "x".repeat(512 * 1024);
   const count = 512;
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) => {
       const insert = createTranscriptEventInserter(database.db, f.scope.sessionId);
       insert({

@@ -1,6 +1,6 @@
-import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import { buildManifestModelProviderConfig } from "max/plugin-sdk/provider-catalog-shared";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 export const XIAOMI_PROVIDER_ID = "xiaomi";
 export const XIAOMI_TOKEN_PLAN_PROVIDER_ID = "xiaomi-token-plan";

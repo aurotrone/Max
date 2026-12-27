@@ -1,8 +1,8 @@
 import path from "node:path";
-import { root, type Root } from "@aurotrone/fs-safe";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { root, type Root } from "@max/fs-safe";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { withExistingMaxStateDatabaseArtifactPreservingReadOnly } from "../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { withLegacyMigrationStateLock } from "./state-migrations.lock.js";
 import {
   markLegacyMigrationSourceRemoved,
@@ -42,7 +42,7 @@ export async function detectLegacyCommitments(params: {
     !legacyMigrationSourceOrClaimMayExist(sourcePath, DOCTOR_CLAIM_SUFFIX)
   ) {
     try {
-      const receipt = withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(
+      const receipt = withExistingMaxStateDatabaseArtifactPreservingReadOnly(
         ({ db }) =>
           readLegacyMigrationReceiptFromDatabase(
             db,
@@ -103,7 +103,7 @@ function recordDiscardDecision(params: {
   const runId = `${sourceKey}:${params.snapshot.sha256.slice(0, 16)}`;
   const now = Date.now();
   let recreated = false;
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       recreated = readLegacyMigrationReceiptFromDatabase(db, sourceKey)?.removedSource === true;
       const reportJson = JSON.stringify({
@@ -253,7 +253,7 @@ export async function migrateLegacyCommitments(params: {
     label: "retired commitments JSON",
     releaseLabel: "Commitments",
     errorLabel: "Failed retiring commitments JSON",
-    retryGuidance: "Stop the Gateway, then run `aurotrone doctor --fix` again.",
+    retryGuidance: "Stop the Gateway, then run `max doctor --fix` again.",
     run: async (env) => {
       const stateRoot = await root(params.stateDir, {
         hardlinks: "reject",

@@ -11,7 +11,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 const INSTALL_SMOKE = ".github/workflows/install-smoke.yml";
 const INSTALL_SMOKE_REUSABLE = ".github/workflows/install-smoke-reusable.yml";
-const RELEASE_CHECKS = ".github/workflows/aurotrone-release-checks.yml";
+const RELEASE_CHECKS = ".github/workflows/max-release-checks.yml";
 const readOnlyPermissions = { actions: "read", contents: "read", packages: "read" };
 const optInBoolean = { default: false, type: "boolean" };
 const reference = (scope: string, field: string) => `\${{ ${scope}.${field} }}`;
@@ -170,15 +170,15 @@ job.workflow_sha must be a full lowercase commit SHA`);
   const identityOutput = path.join(tempDirs.make("install-smoke-workflow-identity-"), "output");
   const runIdentity = (script: string, repository: string, sha: string) =>
     runShell(script, {
-      EXPECTED_WORKFLOW_REPOSITORY: "aurotrone/aurotrone",
+      EXPECTED_WORKFLOW_REPOSITORY: "max/Max",
       GITHUB_OUTPUT: identityOutput,
       GITHUB_WORKFLOW_SHA: "a".repeat(40),
       JOB_CONTEXT: JSON.stringify({ workflow_repository: repository, workflow_sha: sha }),
     });
-  const identityResult = runIdentity(workflowIdentity.run!, "aurotrone/aurotrone", "b".repeat(40));
+  const identityResult = runIdentity(workflowIdentity.run!, "max/Max", "b".repeat(40));
   expect(identityResult.status, identityResult.stderr).toBe(0);
   expect(readFileSync(identityOutput, "utf8")).toBe(
-    `workflow_repository=aurotrone/aurotrone\nworkflow_sha=${"b".repeat(40)}\n`,
+    `workflow_repository=max/Max\nworkflow_sha=${"b".repeat(40)}\n`,
   );
   const workflowText = JSON.stringify(workflow);
   assertText(workflowText).excludes(`\${{ github.workflow_sha }}
@@ -215,7 +215,7 @@ needs.preflight.outputs.workflow_`);
     });
     for (const checkout of trustedCheckouts) {
       expect(checkout.with, jobName).toMatchObject({
-        repository: "aurotrone/aurotrone",
+        repository: "max/Max",
         ref: "${{ github.sha }}",
         path: harnessPath,
         "fetch-depth": 1,
@@ -238,20 +238,20 @@ installer_smoke_update installer_smoke_update_image root_dockerfile_image root_d
   );
   const runResolver = (workflowRepository: string, workflowSha: string) =>
     runIdentity(candidateResolver.run!, workflowRepository, workflowSha);
-  const malformedSha = runResolver("aurotrone/aurotrone", "not-a-sha");
+  const malformedSha = runResolver("max/Max", "not-a-sha");
   expect(malformedSha.status).not.toBe(0);
   expect(malformedSha.stderr).toContain("job.workflow_sha must be a full lowercase commit SHA");
-  const wrongRepository = runResolver("attacker/aurotrone", "b".repeat(40));
+  const wrongRepository = runResolver("attacker/max", "b".repeat(40));
   expect(wrongRepository.status).not.toBe(0);
   expect(wrongRepository.stderr).toContain(
     "job.workflow_repository must exactly match github.repository",
   );
-  const validIdentity = runResolver("aurotrone/aurotrone", "c".repeat(40));
+  const validIdentity = runResolver("max/Max", "c".repeat(40));
   expect(validIdentity.status, validIdentity.stderr).toBe(0);
   expect(readFileSync(identityOutput, "utf8")).toContain(`sha=${"c".repeat(40)}\n`);
   const manifest = step(preflight, "Build install-smoke CI manifest");
   expect(manifest.env).toEqual({
-    AUROTRONE_CI_WORKFLOW_BUN_GLOBAL_INSTALL_SMOKE:
+    MAX_CI_WORKFLOW_BUN_GLOBAL_INSTALL_SMOKE:
       "${{ inputs.run_bun_global_install_smoke || 'false' }}",
   });
   const manifestRun = manifest.run;
@@ -259,7 +259,7 @@ installer_smoke_update installer_smoke_update_image root_dockerfile_image root_d
     throw new Error("Build install-smoke CI manifest must have a run script");
   }
   assertText(manifestRun)
-    .contains(`dockerfile_image="aurotrone-dockerfile-smoke-local:\${target_sha}"
+    .contains(`dockerfile_image="max-dockerfile-smoke-local:\${target_sha}"
 run_bun_global_install_smoke="$workflow_bun_global_install_smoke"
 refs/heads/extended-stable/*:refs/remotes/origin/extended-stable/*`);
   assertText(manifestRun).excludes(`event_name
@@ -298,7 +298,7 @@ it("keeps one full install path and the dependency failure gates", () => {
       expect(
         evaluateWorkflowCondition(condition, {
           eventName: "workflow_dispatch",
-          repository: "aurotrone/aurotrone",
+          repository: "max/Max",
           runAttempt: 1,
           preflightResult,
           failed: true,
@@ -315,7 +315,7 @@ it.each([
 ])("retains Bun opt-in %s and frozen-target exclusion %s", (enabled, frozen, global, only) => {
   const context = {
     eventName: "workflow_dispatch" as const,
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     runAttempt: 1,
     preflightOutputs: { run_bun_global_install_smoke: String(enabled) },
     inputs: { run_bun_only_runtime_smoke: enabled, allow_frozen_target_scenario_omissions: frozen },
@@ -381,7 +381,7 @@ pack "$artifact_dir" install-smoke-root "$TARGET_SHA" "$WORKFLOW_SHA" "$IMAGE_RE
 it("verifies and loads the immutable artifact in every consumer", () => {
   const consumer = job("root_dockerfile_smokes");
   expect(consumer.needs).toContain("root_dockerfile_image_ready");
-  expect(consumer.env?.AUROTRONE_DOCKER_E2E_REQUIRE_LOCAL_IMAGE).toBe("1");
+  expect(consumer.env?.MAX_DOCKER_E2E_REQUIRE_LOCAL_IMAGE).toBe("1");
   expect(step(consumer, "Checkout trusted release harness").if).toBeUndefined();
   for (const name of ["Log in to GHCR", "Pull root Dockerfile smoke image"]) {
     expect(consumer.steps?.find((candidate) => candidate.name === name)).toBeUndefined();
@@ -432,7 +432,7 @@ attempt_json=
   );
   expect(selectedCheckout.env).toMatchObject({
     CHECKOUT_KIND: "preflight",
-    CHECKOUT_REPO: "aurotrone/aurotrone",
+    CHECKOUT_REPO: "max/Max",
     CHECKOUT_REF: "${{ needs.preflight.outputs.target_sha }}",
     CHECKOUT_FALLBACK_REF: "${{ needs.preflight.outputs.target_sha }}",
     CHECKOUT_TOKEN: "",
@@ -441,11 +441,11 @@ attempt_json=
   });
   const gatewayNetwork = step(consumer, "Run Docker gateway network e2e");
   expect(gatewayNetwork.env).toMatchObject({
-    AUROTRONE_DOCKER_E2E_REPO_ROOT: "${{ github.workspace }}/.release-source",
-    AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS:
+    MAX_DOCKER_E2E_REPO_ROOT: "${{ github.workspace }}/.release-source",
+    MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS:
       "${{ inputs.allow_frozen_target_scenario_omissions && '1' || '0' }}",
-    AUROTRONE_SELECTED_SHA: "${{ needs.preflight.outputs.target_sha }}",
-    AUROTRONE_TOOLING_SHA: "${{ steps.workflow.outputs.sha }}",
+    MAX_SELECTED_SHA: "${{ needs.preflight.outputs.target_sha }}",
+    MAX_TOOLING_SHA: "${{ steps.workflow.outputs.sha }}",
   });
 
   const text = readFileSync(INSTALL_SMOKE_REUSABLE, "utf8");
@@ -510,7 +510,7 @@ it.each([
         GIT_CONFIG_GLOBAL: "/dev/null",
         GIT_CONFIG_COUNT: "1",
         GIT_CONFIG_KEY_0: `url.${pathToFileURL(origin).href}.insteadOf`,
-        GIT_CONFIG_VALUE_0: "https://github.com/aurotrone/aurotrone.git",
+        GIT_CONFIG_VALUE_0: "https://github.com/max/Max.git",
       },
       workspace,
     );
@@ -518,7 +518,7 @@ it.each([
     expect(git(selected, "rev-parse", "HEAD")).toBe(selectedSha);
     expect(git(selected, "config", "--local", "--list")).not.toMatch(/extraheader|AUTHORIZATION/i);
     const network = step(consumer, "Run Docker gateway network e2e");
-    const configuredRoot = network.env?.AUROTRONE_DOCKER_E2E_REPO_ROOT?.replace(
+    const configuredRoot = network.env?.MAX_DOCKER_E2E_REPO_ROOT?.replace(
       "${{ github.workspace }}",
       workspace,
     );
@@ -533,12 +533,12 @@ it.each([
       {
         PATH: `${bin}${path.delimiter}${process.env.PATH}`,
         DOCKER_CALLS: dockerCalls,
-        AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: allowOmissions,
-        AUROTRONE_SELECTED_SHA: selectedSha,
-        AUROTRONE_TOOLING_SHA: toolingSha,
-        AUROTRONE_GATEWAY_NETWORK_E2E_SKIP_BUILD: "1",
-        AUROTRONE_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1",
-        AUROTRONE_DOCKER_E2E_REPO_ROOT: repoRoot ?? "",
+        MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: allowOmissions,
+        MAX_SELECTED_SHA: selectedSha,
+        MAX_TOOLING_SHA: toolingSha,
+        MAX_GATEWAY_NETWORK_E2E_SKIP_BUILD: "1",
+        MAX_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1",
+        MAX_DOCKER_E2E_REPO_ROOT: repoRoot ?? "",
       },
       workspace,
     );
@@ -556,7 +556,7 @@ it.each([
       ).toBe(2);
       expect(result.stderr).toContain(
         source === "tooling"
-          ? "selected source checkout does not match AUROTRONE_SELECTED_SHA"
+          ? "selected source checkout does not match MAX_SELECTED_SHA"
           : "frozen source: unable to read selected source",
       );
       expect(existsSync(dockerCalls)).toBe(false);
@@ -634,9 +634,9 @@ verify-upload`);
 
     const load = step(consumer, `Verify and load ${label} image artifact`);
     expect(load.env, consumerName).toMatchObject({
-      AUROTRONE_SHARED_IMAGE_ARCHIVE_SHA256: reference(producerScope, "archive_sha256"),
-      AUROTRONE_SHARED_IMAGE_RUN_ATTEMPT: reference(producerScope, "artifact_run_attempt"),
-      AUROTRONE_SHARED_IMAGE_RUN_ID: reference(producerScope, "artifact_run_id"),
+      MAX_SHARED_IMAGE_ARCHIVE_SHA256: reference(producerScope, "archive_sha256"),
+      MAX_SHARED_IMAGE_RUN_ATTEMPT: reference(producerScope, "artifact_run_attempt"),
+      MAX_SHARED_IMAGE_RUN_ID: reference(producerScope, "artifact_run_id"),
       ...references(producerScope, "target_sha workflow_sha", true),
     });
     expect(load.run, consumerName).toContain(`load "\${RUNNER_TEMP}/${prefix}" ${kind}`);
@@ -647,10 +647,10 @@ verify-upload`);
       ),
     ).toBe(false);
     expect(step(consumer, `Run ${label} docker tests`).env).toMatchObject({
-      AUROTRONE_INSTALL_SMOKE_FROZEN_PAYLOAD_DIR:
+      MAX_INSTALL_SMOKE_FROZEN_PAYLOAD_DIR:
         "${{ runner.temp }}/install-smoke-candidate-payload",
-      AUROTRONE_INSTALL_SMOKE_NODE_VERSION: "${{ env.NODE_VERSION }}",
-      AUROTRONE_INSTALL_SMOKE_GROUP: group,
+      MAX_INSTALL_SMOKE_NODE_VERSION: "${{ env.NODE_VERSION }}",
+      MAX_INSTALL_SMOKE_GROUP: group,
     });
   }
 
@@ -691,14 +691,14 @@ verify-upload`);
   expect(step(bunConsumer, "Run Bun global install candidate-payload smoke")).toMatchObject({
     "working-directory": ".release-harness",
     env: {
-      AUROTRONE_BUN_GLOBAL_SMOKE_HOST_BUILD: "0",
-      AUROTRONE_BUN_GLOBAL_SMOKE_PACKAGE_TGZ:
+      MAX_BUN_GLOBAL_SMOKE_HOST_BUILD: "0",
+      MAX_BUN_GLOBAL_SMOKE_PACKAGE_TGZ:
         "${{ runner.temp }}/install-smoke-candidate-payload/candidate.tgz",
     },
     run: "bash scripts/e2e/bun-global-install-smoke.sh",
   });
   assertText(JSON.stringify(bunConsumer)).excludes(`root_dockerfile_image
-AUROTRONE_BUN_GLOBAL_SMOKE_DIST_IMAGE
+MAX_BUN_GLOBAL_SMOKE_DIST_IMAGE
 ./.release-harness/.github/actions/setup-node-env`);
 
   expect(workflow.on?.workflow_call?.inputs?.run_bun_only_runtime_smoke).toMatchObject(
@@ -733,10 +733,10 @@ ubuntu-24.04`);
   expect(bunOnlyRun).toMatchObject({
     "working-directory": ".release-harness",
     env: {
-      AUROTRONE_BUN_ONLY_SMOKE_PACKAGE_TGZ:
+      MAX_BUN_ONLY_SMOKE_PACKAGE_TGZ:
         "${{ runner.temp }}/install-smoke-candidate-payload/candidate.tgz",
-      AUROTRONE_BUN_ONLY_SMOKE_ARTIFACT_DIR: "${{ runner.temp }}/bun-only-runtime-smoke",
-      AUROTRONE_BUN_ONLY_SMOKE_HIDE_SYSTEM_NODE: "1",
+      MAX_BUN_ONLY_SMOKE_ARTIFACT_DIR: "${{ runner.temp }}/bun-only-runtime-smoke",
+      MAX_BUN_ONLY_SMOKE_HIDE_SYSTEM_NODE: "1",
     },
     run: "bash scripts/e2e/bun-only-runtime-smoke.sh",
   });
@@ -882,11 +882,11 @@ it("passes package changelog intent only to the candidate packager", () => {
   });
   expect(packageCandidate.run).toContain("--output-name candidate.tgz");
   expect(packageCandidate.run).not.toContain("--pack-json");
-  assertText(packageCandidate.run).contains(`scripts/package-aurotrone-for-docker.mts
-grep -Fq -- '--allow-unreleased-changelog' scripts/package-aurotrone-for-docker.mts`);
-  expect(packageCandidate.run).not.toContain("[[ -f scripts/package-aurotrone-for-docker.mts ]]");
+  assertText(packageCandidate.run).contains(`scripts/package-max-for-docker.mts
+grep -Fq -- '--allow-unreleased-changelog' scripts/package-max-for-docker.mts`);
+  expect(packageCandidate.run).not.toContain("[[ -f scripts/package-max-for-docker.mts ]]");
   expect(packageCandidate.run).toContain("package_args+=(--allow-unreleased-changelog)");
   expect(JSON.stringify(job("bun_global_install_smoke"))).not.toContain(
-    "AUROTRONE_BUN_GLOBAL_SMOKE_ALLOW_UNRELEASED_CHANGELOG",
+    "MAX_BUN_GLOBAL_SMOKE_ALLOW_UNRELEASED_CHANGELOG",
   );
 });

@@ -1,5 +1,5 @@
 export function isLlamaCppModelCacheError(errorMessage: string): boolean {
-  return /^Model (?:is not cached|file is damaged or incomplete) at [^\r\n]+\. Run aurotrone models auth login --provider llama-cpp --method (?:local to download and verify the model|local-media to download and verify the missing or invalid artifact)\.$/u.test(
+  return /^Model (?:is not cached|file is damaged or incomplete) at [^\r\n]+\. Run max models auth login --provider llama-cpp --method (?:local to download and verify the model|local-media to download and verify the missing or invalid artifact)\.$/u.test(
     errorMessage,
   );
 }

@@ -6,30 +6,30 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "${ROOT_DIR}/scripts/lib/restart-mac-gateway.sh"
 source "${ROOT_DIR}/scripts/lib/mac-app-bundle.sh"
-APP_BUNDLE="${AUROTRONE_APP_BUNDLE:-}"
-APP_EXECUTABLE_RELATIVE_PATH="Contents/MacOS/Aurotrone"
-DEBUG_PROCESS_PATTERN="${ROOT_DIR}/apps/macos/.build/debug/Aurotrone"
-LOCAL_PROCESS_PATTERN="${ROOT_DIR}/apps/macos/.build-local/debug/Aurotrone"
-RELEASE_PROCESS_PATTERN="${ROOT_DIR}/apps/macos/.build/release/Aurotrone"
+APP_BUNDLE="${MAX_APP_BUNDLE:-}"
+APP_EXECUTABLE_RELATIVE_PATH="Contents/MacOS/Max"
+DEBUG_PROCESS_PATTERN="${ROOT_DIR}/apps/macos/.build/debug/Max"
+LOCAL_PROCESS_PATTERN="${ROOT_DIR}/apps/macos/.build-local/debug/Max"
+RELEASE_PROCESS_PATTERN="${ROOT_DIR}/apps/macos/.build/release/Max"
 LOCK_KEY="$(printf '%s' "${ROOT_DIR}" | shasum -a 256 | cut -c1-8)"
-LOCK_DIR="${TMPDIR:-/tmp}/aurotrone-restart-${LOCK_KEY}"
+LOCK_DIR="${TMPDIR:-/tmp}/max-restart-${LOCK_KEY}"
 LOCK_PID_FILE="${LOCK_DIR}/pid"
 LOCK_HELD=0
 WAIT_FOR_LOCK=0
-LOG_PATH="${AUROTRONE_RESTART_LOG:-${TMPDIR:-/tmp}/aurotrone-restart-${LOCK_KEY}.log}"
+LOG_PATH="${MAX_RESTART_LOG:-${TMPDIR:-/tmp}/max-restart-${LOCK_KEY}.log}"
 NO_SIGN=0
 SIGN=0
 AUTO_DETECT_SIGNING=1
-GATEWAY_WAIT_SECONDS="${AUROTRONE_GATEWAY_WAIT_SECONDS:-0}"
-LAUNCHAGENT_DISABLE_MARKER="${HOME}/.aurotrone/disable-launchagent"
+GATEWAY_WAIT_SECONDS="${MAX_GATEWAY_WAIT_SECONDS:-0}"
+LAUNCHAGENT_DISABLE_MARKER="${HOME}/.max/disable-launchagent"
 ATTACH_ONLY=1
 BACKGROUND_ONLY=0
 TARGET_ONLY=0
-TARGET_APP_BUNDLE="${ROOT_DIR}/dist/Aurotrone.app"
+TARGET_APP_BUNDLE="${ROOT_DIR}/dist/Max.app"
 TARGET_EXECUTABLE="${TARGET_APP_BUNDLE}/${APP_EXECUTABLE_RELATIVE_PATH}"
-INSTALLED_EXECUTABLE="/Applications/Aurotrone.app/${APP_EXECUTABLE_RELATIVE_PATH}"
-STAGED_APP_DIR="${ROOT_DIR}/dist/.aurotrone-replacement-${LOCK_KEY}-$$"
-STAGED_APP_BUNDLE="${STAGED_APP_DIR}/Aurotrone.app"
+INSTALLED_EXECUTABLE="/Applications/Max.app/${APP_EXECUTABLE_RELATIVE_PATH}"
+STAGED_APP_DIR="${ROOT_DIR}/dist/.max-replacement-${LOCK_KEY}-$$"
+STAGED_APP_BUNDLE="${STAGED_APP_DIR}/Max.app"
 
 log()  { printf '%s\n' "$*"; }
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
@@ -100,7 +100,7 @@ canonicalize_app_bundle() {
     return 0
   fi
   if [[ ! -d "${APP_BUNDLE}" ]]; then
-    fail "AUROTRONE_APP_BUNDLE does not exist: ${APP_BUNDLE}"
+    fail "MAX_APP_BUNDLE does not exist: ${APP_BUNDLE}"
   fi
   APP_BUNDLE="$(cd "${APP_BUNDLE}" && pwd -P)"
 }
@@ -124,17 +124,17 @@ for arg in "$@"; do
       log "  --attach-only    Launch app with --attach-only (skip launchd install)"
       log "  --no-attach-only Launch app without attach-only override"
       log "  --background-only Launch app without automatic windows or prompts"
-      log "  --target-only    Restart only this checkout's dist app; fail if another Aurotrone app is active"
+      log "  --target-only    Restart only this checkout's dist app; fail if another Max app is active"
       log ""
       log "Env:"
-      log "  AUROTRONE_GATEWAY_WAIT_SECONDS=0  Wait time before gateway port check (unsigned only)"
+      log "  MAX_GATEWAY_WAIT_SECONDS=0  Wait time before gateway port check (unsigned only)"
       log ""
       log "Unsigned recovery:"
-      log "  node aurotrone.mjs daemon install --force --runtime node"
-      log "  node aurotrone.mjs daemon restart"
+      log "  node max.mjs daemon install --force --runtime node"
+      log "  node max.mjs daemon restart"
       log ""
       log "Reset unsigned overrides:"
-      log "  rm ~/.aurotrone/disable-launchagent"
+      log "  rm ~/.max/disable-launchagent"
       log ""
       log "Default behavior: Auto-detect signing keys, fallback to --no-sign if none found"
       exit 0
@@ -151,10 +151,10 @@ if [[ "$TARGET_ONLY" -eq 1 && "$ATTACH_ONLY" -ne 1 ]]; then
   fail "--target-only requires --attach-only"
 fi
 if [[ "$TARGET_ONLY" -eq 1 && -n "$APP_BUNDLE" ]]; then
-  fail "--target-only does not accept AUROTRONE_APP_BUNDLE"
+  fail "--target-only does not accept MAX_APP_BUNDLE"
 fi
-if [[ -n "${AUROTRONE_PROFILE:-}" ]]; then
-  normalized_profile="$(printf '%s' "${AUROTRONE_PROFILE}" | tr '[:upper:]' '[:lower:]')"
+if [[ -n "${MAX_PROFILE:-}" ]]; then
+  normalized_profile="$(printf '%s' "${MAX_PROFILE}" | tr '[:upper:]' '[:lower:]')"
   if [[ "${normalized_profile}" != "default" ]]; then
     fail "restart-mac.sh cannot safely target one app profile; launch that profile directly instead"
   fi
@@ -177,14 +177,14 @@ fi
 
 acquire_lock
 
-kill_all_aurotrone() {
+kill_all_max() {
   local max_attempts=20
   local poll_seconds=0.3
 
 
   for ((attempt=0; attempt<max_attempts; attempt++)); do
     local pids=""
-    pids="$(aurotrone_process_pids)"
+    pids="$(max_process_pids)"
     if [[ -z "${pids}" ]]; then
       return 0
     fi
@@ -193,27 +193,27 @@ kill_all_aurotrone() {
     done <<< "${pids}"
     sleep "${poll_seconds}"
   done
-  [[ -z "$(aurotrone_process_pids)" ]]
+  [[ -z "$(max_process_pids)" ]]
 }
 
-known_aurotrone_executables() {
+known_max_executables() {
   if [[ -n "${APP_BUNDLE}" ]]; then
     printf '%s\n' "${APP_BUNDLE}/${APP_EXECUTABLE_RELATIVE_PATH}"
   fi
   printf '%s\n' \
-    "${ROOT_DIR}/dist/Aurotrone.app/${APP_EXECUTABLE_RELATIVE_PATH}" \
-    "/Applications/Aurotrone.app/${APP_EXECUTABLE_RELATIVE_PATH}" \
+    "${ROOT_DIR}/dist/Max.app/${APP_EXECUTABLE_RELATIVE_PATH}" \
+    "/Applications/Max.app/${APP_EXECUTABLE_RELATIVE_PATH}" \
     "${DEBUG_PROCESS_PATTERN}" \
     "${LOCAL_PROCESS_PATTERN}" \
     "${RELEASE_PROCESS_PATTERN}"
 }
 
-aurotrone_process_pids() {
+max_process_pids() {
   local pattern=""
   while IFS= read -r pattern; do
     [[ -n "${pattern}" ]] || continue
     process_pids_matching "${pattern}"
-  done < <(known_aurotrone_executables) | sort -u
+  done < <(known_max_executables) | sort -u
 }
 
 process_pids_matching() {
@@ -227,7 +227,7 @@ process_pids_matching() {
       done
 }
 
-foreign_aurotrone_process_pids() {
+foreign_max_process_pids() {
   ps axww -o pid=,command= 2>/dev/null \
     | while read -r pid command_line; do
         [[ "${pid}" =~ ^[0-9]+$ ]] || continue
@@ -235,10 +235,10 @@ foreign_aurotrone_process_pids() {
         local executable="${command_line%% *}"
         [[ "${executable}" == "${TARGET_EXECUTABLE}" ]] && continue
         [[ "${executable}" == "${INSTALLED_EXECUTABLE}" ]] && continue
-        if [[ "${executable}" == *"/Aurotrone.app/${APP_EXECUTABLE_RELATIVE_PATH}" \
-          || "${executable}" == *"/apps/macos/.build/debug/Aurotrone" \
-          || "${executable}" == *"/apps/macos/.build-local/debug/Aurotrone" \
-          || "${executable}" == *"/apps/macos/.build/release/Aurotrone" ]]; then
+        if [[ "${executable}" == *"/Max.app/${APP_EXECUTABLE_RELATIVE_PATH}" \
+          || "${executable}" == *"/apps/macos/.build/debug/Max" \
+          || "${executable}" == *"/apps/macos/.build-local/debug/Max" \
+          || "${executable}" == *"/apps/macos/.build/release/Max" ]]; then
           printf '%s\n' "${pid}"
         fi
       done
@@ -255,7 +255,7 @@ process_pids_for_executable() {
       done
 }
 
-managed_aurotrone_process_pids() {
+managed_max_process_pids() {
   {
     process_pids_for_executable "${TARGET_EXECUTABLE}"
     process_pids_for_executable "${INSTALLED_EXECUTABLE}"
@@ -293,7 +293,7 @@ launch_job_snapshot() {
 
 
 
-print_managed_aurotrone_supervisor_label() {
+print_managed_max_supervisor_label() {
   local domain="$1"
   local label="$2"
   local job=""
@@ -310,7 +310,7 @@ print_managed_aurotrone_supervisor_label() {
   fi
 }
 
-managed_aurotrone_supervisor_labels() {
+managed_max_supervisor_labels() {
   local jobs=""
   if ! jobs="$(loaded_launch_jobs)"; then
     return 1
@@ -320,7 +320,7 @@ managed_aurotrone_supervisor_labels() {
   local label=""
   while IFS='|' read -r domain label; do
     [[ -n "${domain}" && -n "${label}" ]] || continue
-    print_managed_aurotrone_supervisor_label "${domain}" "${label}" &
+    print_managed_max_supervisor_label "${domain}" "${label}" &
     batch_size=$((batch_size + 1))
     if [[ "${batch_size}" -ge 16 ]]; then
       wait
@@ -330,10 +330,10 @@ managed_aurotrone_supervisor_labels() {
   wait
 }
 
-kill_managed_aurotrone() {
+kill_managed_max() {
   for _ in {1..10}; do
     local pids=""
-    pids="$(managed_aurotrone_process_pids)"
+    pids="$(managed_max_process_pids)"
     if [[ -z "${pids}" ]]; then
       return 0
     fi
@@ -345,38 +345,38 @@ kill_managed_aurotrone() {
 
 
   local remaining_pids=""
-  remaining_pids="$(managed_aurotrone_process_pids)"
+  remaining_pids="$(managed_max_process_pids)"
   while IFS= read -r pid; do
     [[ -n "${pid}" ]] || continue
     kill -KILL "${pid}" 2>/dev/null || true
   done <<< "${remaining_pids}"
   sleep 0.3
-  [[ -z "$(managed_aurotrone_process_pids)" ]]
+  [[ -z "$(managed_max_process_pids)" ]]
 }
 
 stop_launch_agent() {
-  launchctl bootout gui/"$UID"/ai.aurotrone.mac 2>/dev/null || true
+  launchctl bootout gui/"$UID"/ai.max.mac 2>/dev/null || true
 }
 
 
 
 if [[ "$TARGET_ONLY" -eq 1 ]]; then
-  if ! managed_supervisors="$(managed_aurotrone_supervisor_labels | sort -u | /usr/bin/paste -sd, -)"; then
+  if ! managed_supervisors="$(managed_max_supervisor_labels | sort -u | /usr/bin/paste -sd, -)"; then
     fail "Unable to inspect loaded launchd jobs before target-only restart"
   fi
   if [[ -n "${managed_supervisors}" ]]; then
-    fail "Managed Aurotrone app is supervised by launchd job(s): ${managed_supervisors}; stop those jobs before a target-only restart"
+    fail "Managed Max app is supervised by launchd job(s): ${managed_supervisors}; stop those jobs before a target-only restart"
   fi
-  if [[ -n "$(foreign_aurotrone_process_pids)" ]]; then
-    fail "Another Aurotrone app or test process is active; target-only restart deferred"
+  if [[ -n "$(foreign_max_process_pids)" ]]; then
+    fail "Another Max app or test process is active; target-only restart deferred"
   fi
-  log "==> Keeping managed Aurotrone running while the replacement builds"
+  log "==> Keeping managed Max running while the replacement builds"
 else
-  log "==> Keeping existing Aurotrone instances running while the replacement builds"
+  log "==> Keeping existing Max instances running while the replacement builds"
 fi
 
 
-if [[ "${AUROTRONE_MAC_REUSE_BUILD:-0}" != "1" ]]; then
+if [[ "${MAX_MAC_REUSE_BUILD:-0}" != "1" ]]; then
   run_step "bundle plugin assets" /bin/bash -c "cd '${ROOT_DIR}' && pnpm plugins:assets:build"
 fi
 
@@ -393,7 +393,7 @@ fi
 if [ "$NO_SIGN" -eq 1 ]; then
   export ALLOW_ADHOC_SIGNING=1
   export SIGN_IDENTITY="-"
-  mkdir -p "${HOME}/.aurotrone"
+  mkdir -p "${HOME}/.max"
   run_step "disable launchagent writes" /usr/bin/touch "${LAUNCHAGENT_DISABLE_MARKER}"
 elif [ "$SIGN" -eq 1 ]; then
   if ! check_signing_keys; then
@@ -405,7 +405,7 @@ fi
 
 
 run_step "package app" env \
-  AUROTRONE_PACKAGE_APP_ROOT="${STAGED_APP_BUNDLE}" \
+  MAX_PACKAGE_APP_ROOT="${STAGED_APP_BUNDLE}" \
   "${ROOT_DIR}/scripts/package-mac-app.sh"
 run_step "verify packaged app" /usr/bin/codesign --verify --deep --strict "${STAGED_APP_BUNDLE}"
 
@@ -415,20 +415,20 @@ choose_app_bundle() {
     return 0
   fi
 
-  if [[ -d "${ROOT_DIR}/dist/Aurotrone.app" ]]; then
-    APP_BUNDLE="$(cd "${ROOT_DIR}/dist/Aurotrone.app" && pwd -P)"
+  if [[ -d "${ROOT_DIR}/dist/Max.app" ]]; then
+    APP_BUNDLE="$(cd "${ROOT_DIR}/dist/Max.app" && pwd -P)"
     if [[ ! -d "${APP_BUNDLE}/Contents/Frameworks/Sparkle.framework" ]]; then
-      fail "dist/Aurotrone.app missing Sparkle after packaging"
+      fail "dist/Max.app missing Sparkle after packaging"
     fi
     return 0
   fi
 
-  if [[ -d "/Applications/Aurotrone.app" ]]; then
-    APP_BUNDLE="$(cd "/Applications/Aurotrone.app" && pwd -P)"
+  if [[ -d "/Applications/Max.app" ]]; then
+    APP_BUNDLE="$(cd "/Applications/Max.app" && pwd -P)"
     return 0
   fi
 
-  fail "App bundle not found. Set AUROTRONE_APP_BUNDLE to your installed Aurotrone.app"
+  fail "App bundle not found. Set MAX_APP_BUNDLE to your installed Max.app"
 }
 
 
@@ -439,8 +439,8 @@ fi
 
 
 if [ "$NO_SIGN" -eq 1 ] && [ "$ATTACH_ONLY" -ne 1 ]; then
-  run_step "install gateway launch agent (unsigned)" /bin/bash -c "cd '${ROOT_DIR}' && node aurotrone.mjs daemon install --force --runtime node"
-  run_step "restart gateway daemon (unsigned)" /bin/bash -c "cd '${ROOT_DIR}' && node aurotrone.mjs daemon restart"
+  run_step "install gateway launch agent (unsigned)" /bin/bash -c "cd '${ROOT_DIR}' && node max.mjs daemon install --force --runtime node"
+  run_step "restart gateway daemon (unsigned)" /bin/bash -c "cd '${ROOT_DIR}' && node max.mjs daemon restart"
   if [[ "${GATEWAY_WAIT_SECONDS}" -gt 0 ]]; then
     run_step "wait for gateway (unsigned)" sleep "${GATEWAY_WAIT_SECONDS}"
   fi
@@ -449,7 +449,7 @@ if [ "$NO_SIGN" -eq 1 ] && [ "$ATTACH_ONLY" -ne 1 ]; then
       const fs = require("node:fs");
       const path = require("node:path");
       try {
-        const raw = fs.readFileSync(path.join(process.env.HOME, ".aurotrone", "aurotrone.json"), "utf8");
+        const raw = fs.readFileSync(path.join(process.env.HOME, ".max", "max.json"), "utf8");
         const cfg = JSON.parse(raw);
         const port = cfg && cfg.gateway && typeof cfg.gateway.port === "number" ? cfg.gateway.port : 18789;
         process.stdout.write(String(port));
@@ -470,18 +470,18 @@ if [[ "$BACKGROUND_ONLY" -eq 1 ]]; then
 fi
 
 if [[ "$TARGET_ONLY" -eq 1 ]]; then
-  if [[ -n "$(foreign_aurotrone_process_pids)" ]]; then
-    fail "Another Aurotrone app or test process appeared during build; target-only restart deferred"
+  if [[ -n "$(foreign_max_process_pids)" ]]; then
+    fail "Another Max app or test process appeared during build; target-only restart deferred"
   fi
-  log "==> Switching managed installed and exact target Aurotrone instances"
-  if ! kill_managed_aurotrone; then
-    fail "Managed Aurotrone instances did not exit after cleanup attempts"
+  log "==> Switching managed installed and exact target Max instances"
+  if ! kill_managed_max; then
+    fail "Managed Max instances did not exit after cleanup attempts"
   fi
 else
   stop_launch_agent
-  log "==> Killing existing Aurotrone instances"
-  if ! kill_all_aurotrone; then
-    fail "Aurotrone instances did not exit after cleanup attempts"
+  log "==> Killing existing Max instances"
+  if ! kill_all_max; then
+    fail "Max instances did not exit after cleanup attempts"
   fi
 fi
 
@@ -508,11 +508,11 @@ run_step "launch app" env -i "${LAUNCH_ENV[@]}" /usr/bin/open "${OPEN_ARGS[@]}"
 
 sleep 1.5
 if [[ -n "$(process_pids_matching "${APP_BUNDLE}/${APP_EXECUTABLE_RELATIVE_PATH}")" ]]; then
-  log "OK: Aurotrone is running."
+  log "OK: Max is running."
 else
   fail "App exited immediately. Check ${LOG_PATH} or Console.app (User Reports)."
 fi
 
 if [ "$NO_SIGN" -eq 1 ] && [ "$ATTACH_ONLY" -ne 1 ]; then
-  run_step "show gateway launch agent args (unsigned)" /bin/bash -c "/usr/bin/plutil -p '${HOME}/Library/LaunchAgents/ai.aurotrone.gateway.plist' | head -n 40 || true"
+  run_step "show gateway launch agent args (unsigned)" /bin/bash -c "/usr/bin/plutil -p '${HOME}/Library/LaunchAgents/ai.max.gateway.plist' | head -n 40 || true"
 fi

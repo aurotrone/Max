@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import * as onboardingPlugins from "../commands/onboarding-plugin-install.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as auroHubSkills from "../infra/aurohub-skills.js";
 import * as catalog from "../plugins/official-external-plugin-catalog.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -20,7 +20,7 @@ import type {
   SetupAppRecommendationsResult,
   SetupAppScanPhase,
 } from "../system-agent/setup-app-recommendations.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import type { WizardPrompter } from "./prompts.js";
 import { setupAppRecommendations as runAppRecommendations } from "./setup.app-recommendations.js";
 
@@ -35,8 +35,8 @@ beforeEach(() => {
   });
   vi.spyOn(catalog, "listOfficialExternalPluginCatalogEntries").mockReturnValue([
     {
-      name: "@aurotrone/chat-plugin",
-      aurotrone: { plugin: { id: "chat-plugin", label: "Chat plugin" } },
+      name: "@max/chat-plugin",
+      max: { plugin: { id: "chat-plugin", label: "Chat plugin" } },
     },
   ]);
 });
@@ -60,7 +60,7 @@ type SetupFixture = Partial<Parameters<typeof runAppRecommendations>[0]> & {
 
 async function setupAppRecommendationsWithOutcome(params: SetupFixture) {
   const { deps = {}, platform = "darwin", ...request } = params;
-  const workspaceDir = request.workspaceDir ?? tempDirs.make("aurotrone-wizard-recommendations-");
+  const workspaceDir = request.workspaceDir ?? tempDirs.make("max-wizard-recommendations-");
   if (deps.deferOfferToBootstrap?.()) {
     writeFileSync(join(workspaceDir, "BOOTSTRAP.md"), "Synthetic bootstrap");
   }
@@ -107,7 +107,7 @@ async function setupAppRecommendationsWithOutcome(params: SetupFixture) {
   }
 }
 
-async function setupAppRecommendations(params: SetupFixture): Promise<AurotroneConfig> {
+async function setupAppRecommendations(params: SetupFixture): Promise<MaxConfig> {
   const outcome = await setupAppRecommendationsWithOutcome(params);
   await outcome.commitResult();
   return outcome.config;
@@ -237,7 +237,7 @@ function recommendationResult(): Extract<SetupAppRecommendationsResult, { status
 
 describe("setupAppRecommendations", () => {
   it("persists selected installs and completed checkpoints through the worker", async () => {
-    await withAurotroneTestState({ label: "recommendation-wizard-worker" }, async (state) => {
+    await withMaxTestState({ label: "recommendation-wizard-worker" }, async (state) => {
       const result = recommendationResult();
       result.matches[1]!.tier = "recommended";
       const store = createOnboardingRecommendationsStore({ workspaceDir: state.workspaceDir });
@@ -441,7 +441,7 @@ describe("setupAppRecommendations", () => {
   it("installs nothing when the explicit skip entry is selected", async () => {
     const ensurePlugin = vi.fn();
     const installSkill = vi.fn();
-    const config: AurotroneConfig = {};
+    const config: MaxConfig = {};
     const { store, run } = fixture(null, ["__skip__", "recommendation:0"]);
 
     await expect(

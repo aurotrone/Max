@@ -1,7 +1,7 @@
-import { findNormalizedProviderValue } from "aurotrone/plugin-sdk/model-ref-parse";
-import { resolveRecommendedStarterModel } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { readConfiguredProviderCatalogEntries } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-entry";
+import { findNormalizedProviderValue } from "max/plugin-sdk/model-ref-parse";
+import { resolveRecommendedStarterModel } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { readConfiguredProviderCatalogEntries } from "max/plugin-sdk/provider-catalog-shared";
+import { createProviderApiKeyAuthMethod } from "max/plugin-sdk/provider-entry";
 import {
   OLLAMA_CLOUD_BASE_URL,
   OLLAMA_CLOUD_DEFAULT_MODELS,
@@ -30,7 +30,7 @@ export function createOllamaCloudAuthMethod() {
           "ollama-local is only for local Ollama hosts."
         : undefined,
     defaultModel: OLLAMA_CLOUD_DEFAULT_MODEL_REF,
-    // Pick the first model Aurotrone's hosted catalog recommends that this key can use, so a
+    // Pick the first model Max's hosted catalog recommends that this key can use, so a
     // retirement needs a catalog update rather than a release.
     resolveDefaultModel: async ({ apiKey, config, signal }) => {
       const baseUrl = readProviderBaseUrl(

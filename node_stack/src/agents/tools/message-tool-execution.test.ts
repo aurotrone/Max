@@ -13,7 +13,7 @@ import type {
 } from "../../channels/plugins/types.public.js";
 import * as commandSecretGateway from "../../cli/command-secret-gateway.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   clearBootEchoContextForSession,
   setBootEchoContextForSession,
@@ -258,7 +258,7 @@ describe("registered message action source completion", () => {
         createCollision();
       }
       try {
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           ...workspaceConfig,
           tools: { message: { crossContext: { allowWithinProvider: true } } },
         };
@@ -427,7 +427,7 @@ describe("message tool queued gateway delivery", () => {
 it.each(["read", "edit", "delete", "pin", "unpin"] as const)(
   "rejects a missing scheduled account before resolving another provider's credentials for %s",
   async (action) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       channels: {
         discord: { accounts: { creator: { token: "synthetic-creator-token" } } },
         slack: { botToken: "synthetic-root-slack-token" },
@@ -680,7 +680,7 @@ describe("message tool terminal source actions", () => {
         runParams: {
           sessionId: "terminal-action",
           runId: "terminal-action",
-          workspaceDir: "/tmp/aurotrone-test",
+          workspaceDir: "/tmp/max-test",
           prompt: "React to this message without a text reply",
           timeoutMs: 60_000,
           trigger: "user",
@@ -715,7 +715,7 @@ describe("message tool group thread replies", () => {
     {
       name: "internal runtime context",
       message:
-        "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nBOOT.md:\nWake up and report.\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+        "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nBOOT.md:\nWake up and report.\n<<<END_MAX_INTERNAL_CONTEXT>>>",
     },
     {
       name: "inbound delivery metadata",

@@ -307,7 +307,7 @@ run_prepared_correction_review() (
     set -- "$pr" "$command" "${PR_WORKFLOW_SOURCE_REVISION:-}" "${PR_WORKFLOW_BINDING_OID:-}" \
       "$PUSH_REVIEW_OID" "$PUSH_PENDING_FINDINGS"
   fi
-  AUROTRONE_PR_CAPTURED_MAIN="${PR_MAIN_SHA:-}" node "$(dirname "$(review_artifacts_helper_path)")/correction-review.mjs" \
+  MAX_PR_CAPTURED_MAIN="${PR_MAIN_SHA:-}" node "$(dirname "$(review_artifacts_helper_path)")/correction-review.mjs" \
     "$command" "$pr" "$PR_HEAD_SHA_BEFORE" "$head" \
     "$PREP_INCOMING_JSON_OID" "$PREP_BASELINE_REFRESH_HEAD" "$PREP_BASELINE_REFRESH_OID" "${@:3}"
 )

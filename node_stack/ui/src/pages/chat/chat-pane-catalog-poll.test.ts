@@ -22,7 +22,7 @@ afterEach(() => {
   resetTranscriptTestDom();
 });
 
-const shareKey = { catalogId: "aurotrone", hostId: "gateway:team", threadId: "remote-session" };
+const shareKey = { catalogId: "max", hostId: "gateway:team", threadId: "remote-session" };
 
 function mountShare(
   read: (cursor?: string) => SessionsCatalogReadResult | Promise<SessionsCatalogReadResult>,

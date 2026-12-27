@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ChannelApprovalNativePlannedTarget } from "./approval-native-delivery.js";
 import type { PreparedChannelNativeApprovalTarget } from "./approval-native-runtime-types.js";
 import type {
@@ -16,7 +16,7 @@ export type { ApprovalResolved, ChannelApprovalKind } from "./approval-types.js"
 export type ApprovalRequest = ApprovalRequestInput;
 
 export type ChannelApprovalCapabilityHandlerContext = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   gatewayUrl?: string;
   context?: unknown;

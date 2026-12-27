@@ -1,5 +1,5 @@
 import { serialize } from "node:v8";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, expect, it, vi } from "vitest";
 import { renderAssistantRequestFailureCopy } from "../../agents/failover/assistant-request-failure-copy.js";
 import { appendSessionManagerActor } from "../../agents/sessions/session-manager-actor-append.js";
@@ -10,11 +10,11 @@ import {
   SqliteWorkerError,
   SQLITE_WORKER_MAX_MESSAGE_BYTES,
 } from "../../infra/sqlite-worker-contract.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { getAurotroneAgentDatabaseIfOpen } from "../../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { getMaxAgentDatabaseIfOpen } from "../../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { conversationPublication } from "./session-accessor.sqlite-conversation-publication.js";
 import { retainPreparedSessionEntryPredicate } from "./session-accessor.sqlite-entry-cache-publication-state.js";
@@ -77,10 +77,10 @@ function expectReconciliationFailure(error: unknown) {
 }
 
 it("acquires existing incognito input from memory without opening a database", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const database = {
       agentId: "main",
-      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+      path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
       env,
     };
     const sessionKey = "agent:main:dashboard:incognito-actor";
@@ -108,7 +108,7 @@ it("acquires existing incognito input from memory without opening a database", a
       } finally {
         await acquired?.actor.release();
       }
-      expect(getAurotroneAgentDatabaseIfOpen(database)).toBeUndefined();
+      expect(getMaxAgentDatabaseIfOpen(database)).toBeUndefined();
     } finally {
       await created?.actor.release();
       memorySessionActorOwners.closeDatabase(database);
@@ -119,7 +119,7 @@ it("acquires existing incognito input from memory without opening a database", a
 it.each([false, true])(
   "acquires the exact cold durable execution owner and installs a real worker commit (oversized=%s)",
   async (oversized) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
       const fixture = createSessionCompoundWorkerFixture();
       if (oversized) {
         seedSessionActorOutcomeTransferEntry(fixture);
@@ -172,7 +172,7 @@ it.each([false, true])(
         }
       };
       expectConversationCurrent(true);
-      const identity = readAurotroneAgentDatabaseIdentity(fixture.database);
+      const identity = readMaxAgentDatabaseIdentity(fixture.database);
       assert(typeof identity.identity === "string", "Fixture requires durable storage");
       const factory = createSessionActorFactory({
         agentId: "main",

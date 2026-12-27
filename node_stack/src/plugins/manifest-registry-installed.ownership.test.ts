@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   recordInstalledPluginIndexInstallOwner as withOwner,
@@ -19,7 +19,7 @@ import { createIndex } from "./manifest-registry-installed.test-helpers.js";
 import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 
-const makeTempDir = usePluginTempDir(afterEach, "aurotrone-installed-manifest-registry", () => {
+const makeTempDir = usePluginTempDir(afterEach, "max-installed-manifest-registry", () => {
   clearPluginMetadataLifecycleCaches();
 });
 
@@ -39,9 +39,9 @@ describe("loadPluginManifestRegistryForInstalledIndex", () => {
     writeJson(packageDir, "package.json", {
       name: "pack",
       version: "1.0.0",
-      aurotrone: { extensions: ["./one.cjs", "./two.cjs"] },
+      max: { extensions: ["./one.cjs", "./two.cjs"] },
     });
-    writeJson(packageDir, "aurotrone.plugin.json", { id: "pack", configSchema: { type: "object" } });
+    writeJson(packageDir, "max.plugin.json", { id: "pack", configSchema: { type: "object" } });
     for (const entry of ["one", "two"]) {
       fs.writeFileSync(
         path.join(packageDir, `${entry}.cjs`),
@@ -53,9 +53,9 @@ describe("loadPluginManifestRegistryForInstalledIndex", () => {
       plugins: { entries: { "pack/one": { enabled: true }, "pack/two": { enabled: false } } },
     };
     const env = {
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_VERSION: "2026.4.25",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: stateDir,
+      MAX_VERSION: "2026.4.25",
       VITEST: "true",
     };
     const discovered = loadInstalledPluginIndex({
@@ -73,7 +73,7 @@ describe("loadPluginManifestRegistryForInstalledIndex", () => {
     writeJson(packageDir, "package.json", {
       name: "pack",
       version: "1.0.0",
-      aurotrone: {
+      max: {
         extensions: ["./one.cjs", "./two.cjs"],
         runtimeExtensions: ["./one-bundle.cjs", "./two.cjs"],
       },

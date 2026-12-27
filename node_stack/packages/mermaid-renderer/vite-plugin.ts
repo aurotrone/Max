@@ -5,7 +5,7 @@ import type { Plugin } from "vite";
 import { build } from "vite";
 
 const PELE_SCRIPT_URL_SUFFIX = "/mermaid-renderer/src/pele-script-url.ts";
-const DEV_PELE_SCRIPT_PATH = "/@aurotrone/pele.min.js";
+const DEV_PELE_SCRIPT_PATH = "/@max/pele.min.js";
 const RENDERER_MODULE_SUFFIX = "/mermaid-renderer/src/renderer.ts";
 const SCRIPT_ELEMENT_MARKUP = /<!--|<\/?script/iu;
 
@@ -23,7 +23,7 @@ async function buildDevPeleScript(): Promise<string> {
       minify: true,
       lib: {
         entry: resolvePeleScriptEntry(),
-        name: "AurotronePele",
+        name: "MaxPele",
         formats: ["iife"],
       },
     },
@@ -45,7 +45,7 @@ export function peleClassicBundlePlugin(): Plugin {
   let devScript: Promise<string> | undefined;
   let appBuild = false;
   return {
-    name: "aurotrone-pele-classic-bundle",
+    name: "max-pele-classic-bundle",
     enforce: "pre",
     configResolved(config) {
       command = config.command;
@@ -106,7 +106,7 @@ export function peleClassicBundlePlugin(): Plugin {
         return [
           {
             tag: "meta",
-            attrs: { name: "aurotrone-sandbox-script-hashes", content: hashes.join(" ") },
+            attrs: { name: "max-sandbox-script-hashes", content: hashes.join(" ") },
             injectTo: "head",
           },
         ];

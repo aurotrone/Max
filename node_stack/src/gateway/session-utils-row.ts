@@ -1,8 +1,8 @@
 import {
   asNonNegativeFiniteNumber,
   asPositiveFiniteNumber,
-} from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { readAgentConfigEntry } from "../agents/agent-scope-config.js";
 import { readBackgroundProcessActivity } from "../agents/bash-process-observation.js";
 import { resolveModelContextTokenProjection } from "../agents/context.js";
@@ -31,7 +31,7 @@ import { resolveSessionModelOverrideSource } from "../config/sessions/model-over
 import { sessionEntryForkedFromParent } from "../config/sessions/session-entry-lineage.js";
 import { projectPublicForkSource } from "../config/sessions/session-entry-projection.js";
 import { isPinnableSessionEntry } from "../config/sessions/session-pin-policy.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildProjectedAgentRunIndex } from "../infra/agent-run-registry.js";
 import { projectPluginSessionExtensionsSync } from "../plugins/host-hook-state.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
@@ -95,7 +95,7 @@ import { isUnscopedSessionHostWorkspace } from "./session-workspace-roots.js";
 import { projectWorkerPlacementAgentRuntime } from "./worker-environments/placement-session-runtime.js";
 
 export function readSessionRowInputs(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   storePath: string;
   storeAgentId?: string;
   active?: boolean;

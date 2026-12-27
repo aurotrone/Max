@@ -1,12 +1,12 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
-import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolvePromptHistoryLimit } from "max/plugin-sdk/number-runtime";
+import type { HistoryEntry } from "max/plugin-sdk/reply-history";
 import {
   getRuntimeConfigSnapshot,
   getRuntimeConfigSourceSnapshot,
   selectApplicableRuntimeConfig,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import { resolveLineAccount } from "./accounts.js";
 import { handleLineWebhookEvents } from "./bot-handlers.js";
 import { createLineWebhookSpool } from "./webhook-spool.js";
@@ -15,7 +15,7 @@ const DEFAULT_MEDIA_MAX_MB = 10;
 interface LineBotOptions {
   accountId?: string;
   runtime: RuntimeEnv;
-  config: AurotroneConfig;
+  config: MaxConfig;
   onMessage: Parameters<typeof handleLineWebhookEvents>[1]["processMessage"];
 }
 
@@ -31,7 +31,7 @@ export function createLineBot(opts: LineBotOptions) {
         runtimeConfig: startupRuntimeConfig,
         runtimeSourceConfig: startupRuntimeSourceConfig,
       }) === startupRuntimeConfig);
-  const resolveTurnConfig = (): AurotroneConfig =>
+  const resolveTurnConfig = (): MaxConfig =>
     (followsRuntimeConfig ? getRuntimeConfigSnapshot() : undefined) ?? startupConfig;
   const account = resolveLineAccount({
     cfg: startupConfig,

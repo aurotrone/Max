@@ -35,9 +35,9 @@ import type { UpdateRecoveryFence } from "../../infra/update-run-recovery.js";
 import { defaultRuntime } from "../../runtime.js";
 import { stateNativeProcessEntrypoints } from "../../state/native-process-runtime.test-support.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { killPidIfAlive } from "../../test-utils/process-tree.js";
 import { writeFixtureJsonSync } from "../cli-fixtures.test-support.js";
 import * as shared from "./shared.js";
@@ -56,13 +56,13 @@ vi.mock("./shared.js", async (original) => ({
 }));
 const fixtures = createPackageActivationLifetimeFixture();
 const createHandoffStore = handoffLease.createManagedHandoffLeaseStore;
-let state: AurotroneTestState;
+let state: MaxTestState;
 let fixtureRoot: string;
 beforeEach(async () => {
   fixtureRoot = fixtures.setup().root;
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "package-admission",
-    env: { AUROTRONE_UPDATE_RUN_ID: undefined },
+    env: { MAX_UPDATE_RUN_ID: undefined },
   });
   await state.writeConfig({ plugins: { enabled: false } });
   vi.spyOn(defaultRuntime, "error").mockImplementation(() => undefined);
@@ -115,12 +115,12 @@ function expectPreview(note: RegExp, targetVersion?: string) {
   );
 }
 function writeRunnablePackage(root: string, entry = 'import "./dist/index.js";\n') {
-  fs.writeFileSync(path.join(root, "aurotrone.mjs"), entry);
+  fs.writeFileSync(path.join(root, "max.mjs"), entry);
   writeFixtureJsonSync(path.join(root, "package.json"), {
-    name: "aurotrone",
+    name: "max",
     version: "1.0.0",
     type: "module",
-    bin: { aurotrone: "aurotrone.mjs" },
+    bin: { max: "max.mjs" },
   });
 }
 function prepareRunnablePreview(
@@ -129,7 +129,7 @@ function prepareRunnablePreview(
 ) {
   writeRunnablePackage(f.packageRoot, entry);
   fs.unlinkSync(f.launcher);
-  fs.symlinkSync("../lib/node_modules/aurotrone/aurotrone.mjs", f.launcher);
+  fs.symlinkSync("../lib/node_modules/max/Max.mjs", f.launcher);
   preparePreview(f);
 }
 async function settle(f: { packageRoot: string }) {
@@ -232,7 +232,7 @@ describe.skipIf(process.platform === "win32")("package activation admission", ()
         process.execPath,
         [...importArgs, "--input-type=module", "-e", parentSource],
         {
-          env: { ...process.env, HOME: fixtureRoot, AUROTRONE_STATE_DIR: state.root },
+          env: { ...process.env, HOME: fixtureRoot, MAX_STATE_DIR: state.root },
           stdio: ["ignore", "pipe", "pipe", "ipc"],
         },
       );
@@ -290,7 +290,7 @@ describe.skipIf(process.platform === "win32")("package activation admission", ()
         writeRunnablePackage(f.packageRoot);
         if (phase !== "manual with published launcher") {
           fs.renameSync(f.launcher, `${f.launcher}.external-backup`);
-          fs.symlinkSync("../lib/node_modules/aurotrone/aurotrone.mjs", f.launcher);
+          fs.symlinkSync("../lib/node_modules/max/Max.mjs", f.launcher);
         }
         if (phase === "copied journal") {
           const control = resolvePackageActivationControl(f.anchor);
@@ -307,7 +307,7 @@ describe.skipIf(process.platform === "win32")("package activation admission", ()
         await expect(prepareUpdateCommand({ json: true })).rejects.toThrow(
           phase === "damaged candidate"
             ? "inventoried dist files changed"
-            : "aurotrone update repair",
+            : "max update repair",
         );
         expect(retained()).toEqual(before);
         return;

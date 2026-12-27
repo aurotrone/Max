@@ -1,13 +1,13 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueStringEntriesLower } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueStringEntriesLower } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseDiagnosticEnvFlags } from "./diagnostic-flags-env.js";
 
-const DIAGNOSTICS_ENV = "AUROTRONE_DIAGNOSTICS";
+const DIAGNOSTICS_ENV = "MAX_DIAGNOSTICS";
 
 export function isDiagnosticFlagEnabled(
   flag: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
   const configFlags = cfg?.diagnostics?.flags ?? [];

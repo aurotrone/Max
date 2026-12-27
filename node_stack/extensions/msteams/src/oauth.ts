@@ -1,9 +1,9 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { generateHexPkceVerifierChallenge } from "aurotrone/plugin-sdk/provider-auth";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { generateHexPkceVerifierChallenge } from "max/plugin-sdk/provider-auth";
 import {
   generateOAuthState,
   parseOAuthAuthorizationInput,
-} from "aurotrone/plugin-sdk/provider-oauth-runtime";
+} from "max/plugin-sdk/provider-oauth-runtime";
 import {
   MSTEAMS_DEFAULT_DELEGATED_SCOPES,
   MSTEAMS_OAUTH_REDIRECT_URI,

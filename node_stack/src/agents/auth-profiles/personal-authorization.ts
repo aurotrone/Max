@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { capturePersonalCredentialAuthority } from "../../state/user-model-account-authority.js";
 import { enrollPersonalAuthProfileAuthorizationAsync } from "../../state/user-model-account-operations.js";
 import {
@@ -34,7 +34,7 @@ export async function capturePersonalAuthProfileAuthorization(params: {
   try {
     assertPersonalAuthProfileRuntime();
     assertSource();
-    const context = captureAurotroneStateWorkerContext();
+    const context = captureMaxStateWorkerContext();
     const assertOwner = () => {
       assertSource();
       try {
@@ -48,7 +48,7 @@ export async function capturePersonalAuthProfileAuthorization(params: {
     const authority = await capturePersonalCredentialAuthority(context, params.profileId);
     const readCanonical = async () => {
       assertOwner();
-      const reply = await executeExistingAurotroneStateRead(
+      const reply = await executeExistingMaxStateRead(
         { path: context.admission.databasePath, env: context.environment },
         { type: "userModelAccounts.authorization", authProfileId: params.profileId },
         { context, current: true, preferIndependentWarmRead: true },

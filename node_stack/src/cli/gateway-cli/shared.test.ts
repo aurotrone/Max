@@ -13,8 +13,8 @@ vi.mock("../../daemon/service.js", () => ({
 beforeEach(() => {
   isLoaded.mockReset().mockResolvedValue(true);
   vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
-  vi.stubEnv("AUROTRONE_PROFILE", "work");
-  vi.stubEnv("AUROTRONE_CONTAINER_HINT", "");
+  vi.stubEnv("MAX_PROFILE", "work");
+  vi.stubEnv("MAX_CONTAINER_HINT", "");
 });
 afterEach(restoreMocksAndEnvs);
 
@@ -25,15 +25,15 @@ it("does not warn when the managed service is unloaded", async () => {
 });
 
 it.each<{ platform: NodeJS.Platform; command: string }>([
-  { platform: "darwin", command: "Or: launchctl bootout gui/$UID/ai.aurotrone.work" },
-  { platform: "linux", command: "Or: systemctl --user stop aurotrone-gateway-work.service" },
-  { platform: "win32", command: 'Or: schtasks /End /TN "Aurotrone Gateway (work)"' },
+  { platform: "darwin", command: "Or: launchctl bootout gui/$UID/ai.max.work" },
+  { platform: "linux", command: "Or: systemctl --user stop max-gateway-work.service" },
+  { platform: "win32", command: 'Or: schtasks /End /TN "Max Gateway (work)"' },
 ])("prints profile-aware $platform stop guidance", async ({ platform, command }) => {
   mockProcessPlatform(platform);
   await maybeExplainGatewayServiceStop();
   expect(vi.mocked(defaultRuntime.error).mock.calls.map(([line]) => line)).toEqual([
     "Gateway service appears loaded. Stop it first.",
-    "Tip: aurotrone --profile work gateway stop",
+    "Tip: max --profile work gateway stop",
     command,
   ]);
 });
@@ -44,6 +44,6 @@ it("keeps generic guidance when service status is unknown on another platform", 
   await maybeExplainGatewayServiceStop();
   expect(vi.mocked(defaultRuntime.error).mock.calls.map(([line]) => line)).toEqual([
     "Gateway service status unknown; if supervised, stop it first.",
-    "Tip: aurotrone --profile work gateway stop",
+    "Tip: max --profile work gateway stop",
   ]);
 });

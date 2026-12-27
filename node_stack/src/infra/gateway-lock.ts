@@ -6,17 +6,17 @@ import {
   resolvePositiveTimerTimeoutMs,
   resolveTimerTimeoutMs,
   resolveTimestampMsToIsoString,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { resolveConfigPath, resolveGatewayLockDir, resolveStateDir } from "../config/paths.js";
 import { writeConsoleDiagnosticWarning } from "../logging/json-console-line.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { getProcessStartTime, isPidAlive, isPidDefinitelyDead } from "../shared/pid-alive.js";
 import {
-  createAurotroneDatabaseMaintenanceScope,
-  getAurotroneDatabaseMaintenanceScope,
-} from "../state/aurotrone-state-db-async-lifecycle.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
-import { ensureAurotroneStatePermissions } from "../state/aurotrone-state-db-permissions.js";
+  createMaxDatabaseMaintenanceScope,
+  getMaxDatabaseMaintenanceScope,
+} from "../state/max-state-db-async-lifecycle.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db-contract.js";
+import { ensureMaxStatePermissions } from "../state/max-state-db-permissions.js";
 import { acquireWithWait } from "./acquire-with-wait.js";
 import { sha256HexPrefixCore } from "./crypto-digest.js";
 import { readProcessMachineIdentity } from "./current-machine-identity.js";
@@ -52,7 +52,7 @@ import {
 } from "./gateway-owner-lease.js";
 import type { GatewayOwnerSupervisor } from "./gateway-owner-lease.types.js";
 import { createGatewayPostgresCustody } from "./gateway-postgres-custody.js";
-import { classifyAurotroneArgv } from "./gateway-process-argv.js";
+import { classifyMaxArgv } from "./gateway-process-argv.js";
 import { captureStalledGatewayStartup } from "./gateway-startup-owner.js";
 import { createGatewayStateProjection } from "./gateway-state-owner-lifecycle.js";
 import {
@@ -179,9 +179,9 @@ function resolveGatewayOwnerStatusSync(
       : role === "skill-workshop-apply"
         ? "skills"
         : "gateway";
-  const identity = classifyAurotroneArgv(args, command ? { command, pid } : { pid });
+  const identity = classifyMaxArgv(args, command ? { command, pid } : { pid });
   remainingTimeoutMs();
-  return identity.kind === "aurotrone" ? "alive" : "unknown";
+  return identity.kind === "max" ? "alive" : "unknown";
 }
 
 export async function resolveGatewayOwnerStatus(
@@ -241,7 +241,7 @@ export function resolveGatewayLockPaths(env: NodeJS.ProcessEnv, suppliedLockDir?
     configPath,
     stateDir,
     stateLockPath: path.join(lockDir, "gateway.state.lock"),
-    ownerLockPath: resolveGatewayStateOwnerPath(path.join(stateDir, "state", "aurotrone.sqlite")),
+    ownerLockPath: resolveGatewayStateOwnerPath(path.join(stateDir, "state", "max.sqlite")),
   };
 }
 
@@ -381,7 +381,7 @@ async function assertHistoricalLockOwnerStopped(
   if (!payload) {
     return;
   }
-  const databasePath = path.join(paths.stateDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(paths.stateDir, "state", "max.sqlite");
   if (classifyGatewayLockProcessNamespace(payload, lockPath) === "unknown") {
     throw new GatewayLockNamespaceError(payload, lockPath);
   }
@@ -416,7 +416,7 @@ export async function acquireGatewayLock(
   }
   const role = opts.databaseAccess === "none" ? "sqlite-maintenance" : (opts.role ?? "gateway");
   const paths = resolveGatewayLockPaths(env, opts.lockDir);
-  const databasePath = path.join(paths.stateDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(paths.stateDir, "state", "max.sqlite");
   const now = opts.now ?? performance.now.bind(performance);
   const startedAt = now();
   const heartbeatWaitMs = GATEWAY_OWNER_HEARTBEAT_STALE_MS + 5_000;
@@ -432,7 +432,7 @@ export async function acquireGatewayLock(
   );
   const deadlineMs = Math.min(opts.lifecycleDeadlineMs ?? Infinity, startedAt + timeoutMs);
   const pollIntervalMs = resolvePositiveTimerTimeoutMs(opts.pollIntervalMs, 250);
-  const schemaDeadline = Math.min(deadlineMs, startedAt + AUROTRONE_SQLITE_BUSY_TIMEOUT_MS);
+  const schemaDeadline = Math.min(deadlineMs, startedAt + MAX_SQLITE_BUSY_TIMEOUT_MS);
   const startTime = readGatewayLockProcessStartTime(
     process.pid,
     opts.platform ?? process.platform,
@@ -458,7 +458,7 @@ export async function acquireGatewayLock(
       : {}),
     ...(typeof startTime === "number" && Number.isFinite(startTime) ? { startTime } : {}),
   };
-  const parentMaintenance = getAurotroneDatabaseMaintenanceScope();
+  const parentMaintenance = getMaxDatabaseMaintenanceScope();
   let borrowedOwner: ReturnType<typeof tryBorrowGatewayStateOwner>;
   if (role === "sqlite-maintenance" && parentMaintenance?.ownsSchemaMaintenance) {
     parentMaintenance.assertAdmission();
@@ -521,7 +521,7 @@ export async function acquireGatewayLock(
               try {
                 await owner.run(() => {
                   if (role === "gateway") {
-                    ensureAurotroneStatePermissions(databasePath, env, { createDirectory: true });
+                    ensureMaxStatePermissions(databasePath, env, { createDirectory: true });
                   }
                   return assertGatewayOwnerLeaseStopped(env, owner, role === "sqlite-maintenance");
                 });
@@ -571,7 +571,7 @@ export async function acquireGatewayLock(
           }
           if (!waited && deadlineMs > startedAt && role === "gateway") {
             onWait(
-              `waiting for Gateway state ownership held by another Aurotrone process, up to ${Math.ceil((deadlineMs - startedAt) / 1000)} s`,
+              `waiting for Gateway state ownership held by another Max process, up to ${Math.ceil((deadlineMs - startedAt) / 1000)} s`,
             );
           }
           waited = true;
@@ -589,7 +589,7 @@ export async function acquireGatewayLock(
         : "";
     const detail =
       error instanceof GatewayStateOwnerContentionError
-        ? `${message}: ${error.message}.${holderSuffix} ${(await captureStalledGatewayStartup(env))?.description ?? "Stop the Gateway or wait for the current Aurotrone operation to finish"}. Run \`aurotrone gateway stop\`, then retry.`
+        ? `${message}: ${error.message}.${holderSuffix} ${(await captureStalledGatewayStartup(env))?.description ?? "Stop the Gateway or wait for the current Max operation to finish"}. Run \`max gateway stop\`, then retry.`
         : error instanceof GatewayLockNamespaceError
           ? error.message
           : error instanceof DatabasePortRecoveryError
@@ -615,7 +615,7 @@ export async function acquireGatewayLock(
       projection &&
       !projection.verifyStillHeld()
     ) {
-      throw new Error("Aurotrone Gateway ownership projection is no longer current");
+      throw new Error("Max Gateway ownership projection is no longer current");
     }
     if (assertPolicy) {
       stateOwner.run(assertPolicy);
@@ -631,7 +631,7 @@ export async function acquireGatewayLock(
   };
   const resources =
     role === "sqlite-maintenance"
-      ? createAurotroneDatabaseMaintenanceScope({
+      ? createMaxDatabaseMaintenanceScope({
           schemaMaintenance: true,
           assertOwnerCurrent: (access) => assertStateOwnerCurrent(undefined, access),
           assertDatabaseAccess,

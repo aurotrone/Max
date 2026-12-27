@@ -1,4 +1,4 @@
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
+import { withTimeout } from "@max/fs-safe/advanced";
 import type { BrowserContextOptions, Locator, Page } from "playwright";
 import { expect, it } from "vitest";
 import { recordControlUiE2eFailureFacts } from "../test-helpers/control-ui-e2e-diagnostics.ts";
@@ -17,14 +17,14 @@ const suite = createControlUiE2eSuite({
   unavailableMessage: (executablePath) => `Playwright Chromium is unavailable at ${executablePath}`,
 });
 
-const NATIVE_UPDATE_DECLINED_EVENT = "aurotrone:native-update-declined";
+const NATIVE_UPDATE_DECLINED_EVENT = "max:native-update-declined";
 const updateCard = (page: Page) =>
-  page.locator('aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]');
-const updateDialog = (page: Page) => page.locator("aurotrone-modal-dialog");
+  page.locator('max-sidebar-update-card[data-attention-kind="updateAvailable"]');
+const updateDialog = (page: Page) => page.locator("max-modal-dialog");
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const text = (root: Page | Locator, value: string) => root.getByText(value, { exact: true });
-const failureText = "⚠️ Aurotrone couldn't finish updating.";
-const restartingText = "⬆️ Aurotrone update in progress: restarting.";
+const failureText = "⚠️ Max couldn't finish updating.";
+const restartingText = "⬆️ Max update in progress: restarting.";
 const runResponses = (
   run: ReturnType<typeof createUpdateRunFixture> | null,
   response?: object,
@@ -92,7 +92,7 @@ suite.define(() => {
         false,
       );
 
-      const tooltipHost = updateIssue.locator("aurotrone-tooltip");
+      const tooltipHost = updateIssue.locator("max-tooltip");
       const tooltip = tooltipHost.locator(".tooltip-surface[popover]");
       await tooltipHost.evaluate((element) => {
         element.addEventListener(
@@ -133,17 +133,17 @@ suite.define(() => {
       const dialog = updateDialog(page);
       await text(dialog, failureText).first().waitFor();
       const report = dialog.getByLabel("Update report");
-      expect(await report.textContent()).toContain("Aurotrone couldn’t complete the package update");
+      expect(await report.textContent()).toContain("Max couldn’t complete the package update");
       expect(await report.textContent()).not.toContain("Package install did not verify on disk.");
       expect(await dialog.textContent()).toContain("Package install did not verify on disk.");
       expect(await gateway.getRequests("update.run")).toHaveLength(1);
-      expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
+      expect(await gateway.getRequests("max.chat")).toHaveLength(0);
       await gateway.setMethodResponse("update.status", { activeRun: null, lastRun: run });
       await dialog.getByRole("button", { name: "Review update", exact: true }).click();
       await page.waitForURL("**/settings/updates");
-      await page.locator("aurotrone-config-page").waitFor();
+      await page.locator("max-config-page").waitFor();
       expect(await dialog.count()).toBe(0);
-      expect(await page.locator(".sidebar-rail aurotrone-sidebar-attention").count()).toBe(1);
+      expect(await page.locator(".sidebar-rail max-sidebar-attention").count()).toBe(1);
       await page
         .locator(".updates-timeline > .updates-event .updates-event__title", {
           hasText: "Couldn’t update to",
@@ -171,13 +171,13 @@ suite.define(() => {
       await button(page, "Updating…").waitFor();
       expect(await gateway.getRequests("update.run")).toHaveLength(1);
       await page
-        .locator("aurotrone-modal-dialog aurotrone-modal-actions")
+        .locator("max-modal-dialog max-modal-actions")
         .getByRole("button", { name: "Close", exact: true })
         .click();
       const updateIssue = await openUpdateIssue(page);
       await text(
         updateIssue.locator("summary"),
-        "Aurotrone update in progress: restarting.",
+        "Max update in progress: restarting.",
       ).waitFor();
       await updateIssue.getByRole("button", { name: "View update details", exact: true }).click();
       await text(updateDialog(page), restartingText).waitFor();
@@ -273,7 +273,7 @@ suite.define(() => {
           openAuroUpdateMessages: messages,
           webkit: {
             messageHandlers: {
-              aurotroneUpdate: { postMessage: (message: unknown) => messages.push(message) },
+              maxUpdate: { postMessage: (message: unknown) => messages.push(message) },
             },
           },
         });
@@ -290,7 +290,7 @@ suite.define(() => {
               finishedAtMs: Date.now(),
             });
       const gateway = await installMockGateway(page, {
-        featureMethods: ["aurotrone.chat", "update.run"],
+        featureMethods: ["max.chat", "update.run"],
         methodResponses: {
           ...runResponses(run, {
             ok: true,
@@ -308,7 +308,7 @@ suite.define(() => {
         if (run) {
           await button(page, "Retry update").click();
         }
-        expect(await page.locator("aurotrone-modal-dialog").getAttribute("label")).toBe(
+        expect(await page.locator("max-modal-dialog").getAttribute("label")).toBe(
           "Update Mac app and restart?",
         );
         expect(await gateway.getRequests("update.run")).toHaveLength(0);
@@ -323,7 +323,7 @@ suite.define(() => {
 
         await page.keyboard.press("Control+Shift+,");
         await page.locator(".shell--settings").waitFor();
-        expect(await page.locator(".sidebar-rail aurotrone-sidebar-attention").count()).toBe(1);
+        expect(await page.locator(".sidebar-rail max-sidebar-attention").count()).toBe(1);
         await page.evaluate(
           (eventName) => window.dispatchEvent(new CustomEvent(eventName)),
           NATIVE_UPDATE_DECLINED_EVENT,
@@ -333,7 +333,7 @@ suite.define(() => {
       } catch (error) {
         await withTimeout(
           page.evaluate(() => {
-            const modal = document.querySelector("aurotrone-modal-dialog");
+            const modal = document.querySelector("max-modal-dialog");
             const buttons = [...(modal?.querySelectorAll("button") ?? [])];
             const confirm = buttons.find(
               (element) => element.textContent?.trim() === "Update Mac app and restart",

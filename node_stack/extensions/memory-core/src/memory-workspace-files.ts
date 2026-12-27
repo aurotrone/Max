@@ -3,12 +3,12 @@ import fs from "node:fs/promises";
 import {
   getAgentWorkspaceAccess,
   WorkspaceAccessUnavailableError,
-} from "aurotrone/plugin-sdk/agent-workspace-runtime";
+} from "max/plugin-sdk/agent-workspace-runtime";
 import {
   listMemoryFiles,
   type MemoryWorkspaceFiles,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { decodeUtf8Input } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { decodeUtf8Input } from "max/plugin-sdk/runtime-doctor-migrations";
 
 type MemoryWorkspaceMaintenance = NonNullable<MemoryWorkspaceFiles["maintenance"]>;
 

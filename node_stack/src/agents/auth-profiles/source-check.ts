@@ -1,9 +1,9 @@
 import path from "node:path";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { cloneEnvWithPlatformSemantics } from "../../config/config-env-vars.js";
 import { resolveStateDir } from "../../config/paths.js";
 import type { SessionEntryCohortReader } from "../../config/sessions/session-entry-read-runtime.types.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { evaluateStoredCredentialEligibility } from "./credential-state.js";
 import {
   hasLegacyAuthProfileCredentialSource,
@@ -87,13 +87,13 @@ export async function hasAnyAuthProfileStoreSourceAsync(
 ): Promise<boolean> {
   const reader = cohort?.reader;
   const env = cloneEnvWithPlatformSemantics(process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const localPath = agentDir ? resolveAuthProfileDatabasePath(agentDir) : undefined;
   const localDir = localPath ? path.dirname(localPath) : undefined;
   if (localDir && hasRuntimeAuthProfileStoreSource(localDir, env)) {
     return true;
   }
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const assertRootCurrent = () => {
     context.maintenanceScope?.assertAdmission();
     context.admission.assertCurrent();
@@ -201,7 +201,7 @@ export async function hasAnyAuthProfileStoreSourceAsync(
 
 export async function hasLocalAuthProfileStoreSourceAsync(agentDir: string): Promise<boolean> {
   const env = cloneEnvWithPlatformSemantics(process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   if (
     hasRuntimeAuthProfileStoreSource(agentDir, env) ||
     (await hasLegacyAuthProfileCredentialSourceAsync(agentDir, env))

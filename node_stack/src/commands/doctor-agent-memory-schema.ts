@@ -6,15 +6,15 @@ import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { readOnlyOpenWouldCreateSqliteSidecars } from "../infra/sqlite-files.js";
 import { readAgentDatabaseAdmissionRefusal } from "../state/agent-database-admission.js";
 import { createRetainedAgentDatabaseMatcher } from "../state/agent-deletion-discovery.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
-import { migrateAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
-import { invalidateRegisteredAgentDatabasesMemo } from "../state/aurotrone-agent-db-registry-listing.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/max-agent-db-maintenance-lease.js";
+import { migrateMaxAgentDatabaseForMaintenance } from "../state/max-agent-db-maintenance.js";
+import { invalidateRegisteredAgentDatabasesMemo } from "../state/max-agent-db-registry-listing.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  listAurotroneRegisteredAgentDatabases,
-} from "../state/aurotrone-agent-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import type { AurotroneStateLeaseContext } from "../state/aurotrone-state-lease.js";
+  closeMaxAgentDatabaseByPath,
+  listMaxRegisteredAgentDatabases,
+} from "../state/max-agent-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import type { MaxStateLeaseContext } from "../state/max-state-lease.js";
 import { shortenHomePath } from "../utils.js";
 import { decideDoctorPendingFromLiveStores } from "./doctor-live-store-pending.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
@@ -62,7 +62,7 @@ function readMemoryRecallMetadataMigrationState(database: DatabaseSync) {
 function inspectAgentMemoryRecallMetadataMigration(pathname: string) {
   const stat = fs.lstatSync(pathname);
   if (!stat.isFile()) {
-    throw new Error(`Aurotrone agent database is not a regular file: ${pathname}`);
+    throw new Error(`Max agent database is not a regular file: ${pathname}`);
   }
   const database = openNodeSqliteDatabase(pathname, { readOnly: true });
   try {
@@ -80,7 +80,7 @@ function inspectAgentMemorySchemaMaintenance(
     const isHeld = createRetainedAgentDatabaseMatcher(env, () => []);
     invalidateRegisteredAgentDatabasesMemo({ env });
     let undecidable = false;
-    for (const entry of listAurotroneRegisteredAgentDatabases({
+    for (const entry of listMaxRegisteredAgentDatabases({
       env,
       includeIncompatibleSchemaVersions: true,
     })) {
@@ -107,7 +107,7 @@ function inspectAgentMemorySchemaMaintenance(
 
 async function repairDoctorAgentMemorySchemas(
   options: { env?: NodeJS.ProcessEnv },
-  maintenance: AurotroneStateLeaseContext,
+  maintenance: MaxStateLeaseContext,
 ) {
   const env = options.env ?? process.env;
   maintenance.assertOwned();
@@ -115,9 +115,9 @@ async function repairDoctorAgentMemorySchemas(
   const repaired: DoctorAgentMemorySchemaRepair[] = [];
   const warnings: string[] = [];
   const isHeld = createRetainedAgentDatabaseMatcher(env, () => []);
-  let registered: ReturnType<typeof listAurotroneRegisteredAgentDatabases>;
+  let registered: ReturnType<typeof listMaxRegisteredAgentDatabases>;
   try {
-    registered = listAurotroneRegisteredAgentDatabases({
+    registered = listMaxRegisteredAgentDatabases({
       env,
       includeIncompatibleSchemaVersions: true,
     });
@@ -141,8 +141,8 @@ async function repairDoctorAgentMemorySchemas(
       if (!before || (before.columns.length === 0 && !before.hasProvenanceTrigger)) {
         continue;
       }
-      closeAurotroneAgentDatabaseByPath(entry.path);
-      await migrateAurotroneAgentDatabaseForMaintenance(
+      closeMaxAgentDatabaseByPath(entry.path);
+      await migrateMaxAgentDatabaseForMaintenance(
         { agentId: entry.agentId, pathname: entry.path },
         maintenance,
       );
@@ -181,7 +181,7 @@ export async function checkDoctorAgentMemorySchemaPending(params: {
     return "none";
   }
   const env = params.env ?? process.env;
-  return decideDoctorPendingFromLiveStores([resolveAurotroneStateSqlitePath(env)], () =>
+  return decideDoctorPendingFromLiveStores([resolveMaxStateSqlitePath(env)], () =>
     inspectAgentMemorySchemaMaintenance(env, true),
   );
 }

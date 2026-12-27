@@ -12,7 +12,7 @@ import { TracingInstrumentation } from "@grafana/faro-web-tracing";
 import {
   GatewayPayloadLimitError,
   GatewayProtocolRequestError,
-} from "@aurotrone/gateway-client/browser";
+} from "@max/gateway-client/browser";
 import { type ChatReplyStage, setGatewayRequestTracer } from "../api/gateway-request-trace.ts";
 import { routeIdFromPath } from "../app-route-paths.ts";
 import { canCallGatewayMethod } from "../lib/gateway-methods.ts";
@@ -248,7 +248,7 @@ function createInteractionTracker(
  * the socket reconnects, so errors and reconnect spans raised during a disconnect still arrive.
  */
 class GatewayRelayTransport extends BaseTransport {
-  readonly name = "aurotrone:gateway-relay";
+  readonly name = "max:gateway-relay";
   readonly version = "1";
   readonly #queue: TransportItem[][] = [];
   #queuedItems = 0;
@@ -370,11 +370,11 @@ export function startBrowserTelemetry(params: {
 }): () => void {
   const transport = new GatewayRelayTransport(params.gateway, params.onTracingOff);
   const otel = () => faro.api.getOTEL();
-  const tracer = () => otel()?.trace.getTracer("aurotrone-control-ui");
+  const tracer = () => otel()?.trace.getTracer("max-control-ui");
   let interactions: ReturnType<typeof createInteractionTracker> | undefined;
   initializeFaro({
     app: {
-      name: "aurotrone-control-ui",
+      name: "max-control-ui",
       ...(params.appVersion ? { version: params.appVersion } : {}),
     },
     transports: [transport],
@@ -416,7 +416,7 @@ export function startBrowserTelemetry(params: {
         `gateway.rpc ${method}`,
         {
           kind: SPAN_KIND_CLIENT,
-          attributes: { "rpc.system": "aurotrone-gateway", "rpc.method": method },
+          attributes: { "rpc.system": "max-gateway", "rpc.method": method },
         },
         interaction.context ?? send?.context,
       );

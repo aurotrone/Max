@@ -1,5 +1,5 @@
 import { once } from "node:events";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, expect, it, vi } from "vitest";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/users.js";
 import type { dispatchInboundMessage } from "../auto-reply/dispatch.js";
@@ -32,7 +32,7 @@ import { getTestPluginRegistry } from "./test-helpers.plugin-registry.js";
 installGatewayTestHooks({ scope: "suite" });
 
 it("retains committed initial turns and admitted inference through fencing and grant revocation", async () => {
-  process.env.AUROTRONE_TEST_MINIMAL_GATEWAY = "0";
+  process.env.MAX_TEST_MINIMAL_GATEWAY = "0";
   testState.gatewayAuth = undefined;
   const token = "initial-turn-source-fixture-token";
   const configIO = await vi.importActual<typeof import("../config/io.js")>("../config/io.js");
@@ -158,7 +158,7 @@ it("retains committed initial turns and admitted inference through fencing and g
       await connectOk(ws, {
         token,
         scopes: ["operator.admin"],
-        client: { id: "aurotrone-control-ui", version: "test", platform: "web", mode: "webchat" },
+        client: { id: "max-control-ui", version: "test", platform: "web", mode: "webchat" },
       });
       const request = rpcReq(ws, "sessions.create", {
         key: scenario.key,

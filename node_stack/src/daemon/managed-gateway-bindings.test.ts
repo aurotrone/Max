@@ -79,7 +79,7 @@ it.each([
       mockProcessPlatform("darwin");
       const home = path.join(directory, "home");
       const customLabel = "customLabel" in scenario;
-      const label = customLabel ? "org.example.shared-proof" : "ai.aurotrone.shared-proof";
+      const label = customLabel ? "org.example.shared-proof" : "ai.max.shared-proof";
       const locations = {
         local: {
           root: path.join(directory, "local-install"),
@@ -100,7 +100,7 @@ it.each([
         await fs.mkdir(path.join(location.root, "dist"), { recursive: true });
         await fs.writeFile(
           path.join(location.root, "package.json"),
-          JSON.stringify({ name: "aurotrone", version: "1.0.0" }),
+          JSON.stringify({ name: "max", version: "1.0.0" }),
         );
         await fs.writeFile(
           path.join(location.root, "dist", "entry.js"),
@@ -116,9 +116,9 @@ it.each([
         "gateway",
       ];
       const environment = {
-        ...(customLabel ? {} : { AUROTRONE_PROFILE: "shared-proof" }),
-        AUROTRONE_SERVICE_MARKER: "aurotrone",
-        AUROTRONE_SERVICE_KIND: "gateway",
+        ...(customLabel ? {} : { MAX_PROFILE: "shared-proof" }),
+        MAX_SERVICE_MARKER: "max",
+        MAX_SERVICE_KIND: "gateway",
       };
       const selectedScenario = "selected" in scenario ? scenario.selected : undefined;
       const wrapped = selectedScenario && selectedScenario !== "explicit Program";
@@ -175,7 +175,7 @@ it.each([
       vi.spyOn(fs, "readFile").mockImplementation((file, options) =>
         readFile(file === systemPlist ? systemFixturePlist : file, options),
       );
-      vi.spyOn(inventory, "listManagedAurotroneGatewayServices").mockResolvedValue({
+      vi.spyOn(inventory, "listManagedMaxGatewayServices").mockResolvedValue({
         services: [
           {
             platform: "darwin",
@@ -183,7 +183,7 @@ it.each([
             detail: `plist: ${locations.local.plist}`,
             sourcePath: locations.local.plist,
             scope: "user",
-            marker: "aurotrone",
+            marker: "max",
           },
           {
             platform: "darwin",
@@ -191,7 +191,7 @@ it.each([
             detail: `plist: ${locations.global.plist}`,
             sourcePath: locations.global.plist,
             scope: "system",
-            marker: "aurotrone",
+            marker: "max",
           },
           {
             platform: "darwin",
@@ -199,7 +199,7 @@ it.each([
             detail: `plist: ${systemPlist}`,
             sourcePath: systemPlist,
             scope: "system",
-            marker: "aurotrone",
+            marker: "max",
           },
         ],
         errors: [],
@@ -267,7 +267,7 @@ it.each([
       let selected: PreManagedServiceStop | undefined;
       if (selectedScenario) {
         const state = await readGatewayServiceState(resolveGatewayService(), {
-          env: { HOME: home, AUROTRONE_LAUNCHD_LABEL: label },
+          env: { HOME: home, MAX_LAUNCHD_LABEL: label },
           requireEffective: true,
         });
         const verdict = await inspectManagedGatewayServiceBeforeUpdate({
@@ -325,19 +325,19 @@ it.each([
         sourceMismatch
       ) {
         const fence = await resolveLiveManagedGatewayDistFence(allLocations[scenario.target].root, {
-          env: { HOME: home, AUROTRONE_LAUNCHD_LABEL: label },
+          env: { HOME: home, MAX_LAUNCHD_LABEL: label },
         });
         expect(fence.refuse).toBe(scenario.refused);
         if ((customLabel || scenario.loaded === "system" || sourceMismatch) && fence.refuse) {
           expect(fence.message).toContain(observedPlist);
           expect(fence.message).toContain(`${domain}/${label}`);
-          expect(fence.message).not.toContain("`aurotrone gateway stop`");
-          expect(fence.message).not.toContain("`aurotrone gateway start`");
+          expect(fence.message).not.toContain("`max gateway stop`");
+          expect(fence.message).not.toContain("`max gateway start`");
         }
       }
       if ((scenario.loaded === "system" && scenario.refused) || sourceMismatch) {
         const state = await readManagedGatewayBindingState({
-          env: { HOME: home, AUROTRONE_LAUNCHD_LABEL: label },
+          env: { HOME: home, MAX_LAUNCHD_LABEL: label },
           launchAgentPlistPath: loaded.plist,
         });
         expect(state.launchAgent?.target).toBe(`${domain}/${label}`);
@@ -346,7 +346,7 @@ it.each([
         expect(state.launchAgent).toBeDefined();
         await expect(
           readCorrespondingLaunchAgentCommand(
-            { HOME: home, AUROTRONE_LAUNCHD_LABEL: label },
+            { HOME: home, MAX_LAUNCHD_LABEL: label },
             state.launchAgent!,
             5_000,
           ),
@@ -378,8 +378,8 @@ it.each([false, true])(
     mockProcessPlatform("linux");
     const env = {
       HOME: "/synthetic/service-home",
-      AUROTRONE_PROFILE: "selected",
-      AUROTRONE_SYSTEMD_UNIT: "custom-selected.service",
+      MAX_PROFILE: "selected",
+      MAX_SYSTEMD_UNIT: "custom-selected.service",
       DBUS_SESSION_BUS_ADDRESS: "unix:path=/synthetic/selected-bus",
     };
     const sibling = {
@@ -389,7 +389,7 @@ it.each([false, true])(
       detail: "unit: /synthetic/custom-sibling.service",
       sourcePath: "/synthetic/custom-sibling.service",
     };
-    vi.spyOn(inventory, "listManagedAurotroneGatewayServices").mockResolvedValue({
+    vi.spyOn(inventory, "listManagedMaxGatewayServices").mockResolvedValue({
       services: [sibling, sibling],
       errors: [],
     });
@@ -404,7 +404,7 @@ it.each([false, true])(
     expect(bindings[0]?.env).toEqual(env);
     expect(bindings[1]).toMatchObject({
       env: {
-        AUROTRONE_SYSTEMD_UNIT: sibling.label,
+        MAX_SYSTEMD_UNIT: sibling.label,
         DBUS_SESSION_BUS_ADDRESS: env.DBUS_SESSION_BUS_ADDRESS,
       },
       systemdReadTarget: {
@@ -413,7 +413,7 @@ it.each([false, true])(
         unitPath: "/synthetic/custom-sibling.service",
       },
     });
-    expect(bindings[1]?.env.AUROTRONE_PROFILE).toBeUndefined();
+    expect(bindings[1]?.env.MAX_PROFILE).toBeUndefined();
     expect(reads).not.toHaveBeenCalled();
   },
 );

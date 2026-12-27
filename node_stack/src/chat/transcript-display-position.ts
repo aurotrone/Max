@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 
 export type TranscriptDisplayPosition = {
   source: string;
@@ -141,7 +141,7 @@ export function composeTranscriptDisplay<T>(
     emitGap();
   };
   for (const value of values) {
-    const metadata = asOptionalRecord(asOptionalRecord(messageFor(value))?.["__aurotrone"]);
+    const metadata = asOptionalRecord(asOptionalRecord(messageFor(value))?.["__max"]);
     const position = readTranscriptDisplayPosition(metadata?.transcriptPosition);
     if (!position) {
       flush();

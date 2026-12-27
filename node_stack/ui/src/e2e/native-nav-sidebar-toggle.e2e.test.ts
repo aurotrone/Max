@@ -26,7 +26,7 @@ beforeEach(() => {
     ? createControlUiE2eArtifactDir("native-nav-sidebar-toggle", railProofDirParent)
     : undefined;
 });
-const railProofDirParent = process.env.AUROTRONE_UI_RAIL_PROOF_DIR?.trim();
+const railProofDirParent = process.env.MAX_UI_RAIL_PROOF_DIR?.trim();
 let railProofDir: string | undefined;
 const limitedScopes = ["operator.read", "operator.write"];
 const expectFocused = (target: Locator) =>
@@ -51,12 +51,12 @@ async function expectBelow(lower: Locator, upper: Locator, inclusive: boolean) {
     .toBe(true);
 }
 type NavWindow = Window & {
-  aurotroneNavMessages?: Array<{ type?: string; width?: number; collapsed?: boolean }>;
+  maxNavMessages?: Array<{ type?: string; width?: number; collapsed?: boolean }>;
 };
 const navState = (page: Page, collapsed?: boolean) =>
   page.evaluate(
     (desired) =>
-      (window as NavWindow).aurotroneNavMessages?.find(
+      (window as NavWindow).maxNavMessages?.find(
         (message) =>
           message?.type === "nav-state" && (desired === undefined || message.collapsed === desired),
       ),
@@ -118,7 +118,7 @@ suite.define(() => {
     expect(
       await page.evaluate(
         (patterns) => ({
-          titlebarRegistered: customElements.get("aurotrone-macos-titlebar-controls") !== undefined,
+          titlebarRegistered: customElements.get("max-macos-titlebar-controls") !== undefined,
           requested: patterns.map((pattern) =>
             performance
               .getEntriesByType("resource")
@@ -134,7 +134,7 @@ suite.define(() => {
     const sidebarPanel = page.locator(".sidebar-shell");
     await visible(sidebarPanel);
     await page
-      .locator("aurotrone-app-sidebar")
+      .locator("max-app-sidebar")
       .getByRole("button", { name: "Collapse sidebar", exact: true })
       .click();
     await visible(sidebarPanel, false);
@@ -239,7 +239,7 @@ suite.define(() => {
               : shell.classList.contains("shell--nav-collapsed")
                 ? document.querySelector<HTMLElement>('[data-navigation-view="sessions"]')!
                 : document.querySelector<HTMLElement>(
-                    'aurotrone-app-sidebar [aria-label="Collapse sidebar"]',
+                    'max-app-sidebar [aria-label="Collapse sidebar"]',
                   )!;
             toggle.click();
           }
@@ -372,12 +372,12 @@ suite.define(() => {
     const page = await openPage({ hasTouch: true, nativeNav: false });
     const toggle = page.locator('[data-navigation-view="online"]');
     const sidebarPanel = page.locator(".sidebar-shell");
-    const openTooltip = page.locator("aurotrone-tooltip[open]");
+    const openTooltip = page.locator("max-tooltip[open]");
     await visible(sidebarPanel);
     await toggle.click();
     await waitForControlUiRoute(page, { routeId: "activity" });
     const collapse = page
-      .locator("aurotrone-app-sidebar")
+      .locator("max-app-sidebar")
       .getByRole("button", { name: "Collapse sidebar", exact: true });
 
     await collapse.evaluate((element) => {
@@ -395,7 +395,7 @@ suite.define(() => {
     await visible(sidebarPanel);
     expect(await openTooltip.count()).toBe(0);
 
-    await nativeEvent(page, "aurotrone:native-toggle-sidebar");
+    await nativeEvent(page, "max:native-toggle-sidebar");
     await visible(sidebarPanel, false);
     await expectFocused(toggle);
     await count(openTooltip, 0);
@@ -419,16 +419,16 @@ suite.define(() => {
     expect((await navState(page))?.width ?? 0).toBeGreaterThan(0);
     await visible(page.locator(".sidebar-brand__search"));
 
-    await nativeEvent(page, "aurotrone:native-toggle-sidebar");
+    await nativeEvent(page, "max:native-toggle-sidebar");
     await expectShellClass(page, "shell--nav-collapsed");
     await expect.poll(() => navState(page, true)).toMatchObject({ collapsed: true });
     await visible(page.locator(".shell-chrome-controls"), false);
     await expectFocused(page.locator('[data-navigation-view="sessions"]'));
 
-    await nativeEvent(page, "aurotrone:native-open-search");
+    await nativeEvent(page, "max:native-open-search");
     await visible(page.locator(".cmd-palette-overlay"));
 
-    await nativeEvent(page, "aurotrone:native-new-session");
+    await nativeEvent(page, "max:native-new-session");
     await expect.poll(() => new URL(page.url()).pathname).toBe("/new");
   });
 
@@ -538,7 +538,7 @@ suite.define(() => {
       await page.evaluate(
         (backward) =>
           window.dispatchEvent(
-            new CustomEvent("aurotrone:native-history-state", {
+            new CustomEvent("max:native-history-state", {
               detail: { canGoBack: backward, canGoForward: !backward },
             }),
           ),
@@ -740,7 +740,7 @@ suite.define(() => {
     await count(attentionDialog, 0);
     await visible(dialog);
 
-    await nativeEvent(page, "aurotrone:debug-overlay-request");
+    await nativeEvent(page, "max:debug-overlay-request");
     const debugOverlay = page.locator(".debug-overlay");
     await debugOverlay.waitFor();
     await visible(dialog, false);
@@ -794,7 +794,7 @@ suite.define(() => {
       await page
         .locator('[data-value="hide-catalog"]')
         .evaluate((element) => (element as HTMLElement).click());
-      const host = drawer.locator("aurotrone-toast-host");
+      const host = drawer.locator("max-toast-host");
       const toast = host.locator(".app-toast");
       await toast.waitFor();
       await expect.poll(() => toast.textContent()).toContain("Codex hidden");
@@ -821,7 +821,7 @@ suite.define(() => {
         await count(drawer, 0);
       }
       expect(page.viewportSize()).toEqual(finalViewport);
-      const retainedHost = page.locator(".shell > aurotrone-toast-host");
+      const retainedHost = page.locator(".shell > max-toast-host");
       await attr(retainedHost, "data-toast-placement", "shell");
       const retainedToast = retainedHost.locator(".app-toast");
       await expect.poll(() => retainedToast.textContent()).toContain("Codex hidden");
@@ -865,9 +865,9 @@ suite.define(() => {
   it("hides the drawer hamburger at narrow widths when the native toggle is present", async () => {
     const page = await openPage({ nativeNav: true, width: 900 });
     await visible(page.locator(".topbar-nav-toggle"), false);
-    await nativeEvent(page, "aurotrone:native-toggle-sidebar");
+    await nativeEvent(page, "max:native-toggle-sidebar");
     await expectShellClass(page, "shell--nav-drawer-open");
-    await nativeEvent(page, "aurotrone:native-toggle-sidebar");
+    await nativeEvent(page, "max:native-toggle-sidebar");
     await expectShellClass(page, "shell--nav-drawer-open", false);
     await expect
       .poll(() => page.evaluate(() => document.activeElement?.classList.contains("content")))

@@ -6,7 +6,7 @@ type NodeHostPluginTestApi = {
 
 function getTestApi(): NodeHostPluginTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("aurotrone.nodeHostPluginTestApi")
+    Symbol.for("max.nodeHostPluginTestApi")
   ] as NodeHostPluginTestApi;
 }
 

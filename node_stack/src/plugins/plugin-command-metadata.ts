@@ -1,11 +1,11 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import type { AurotronePluginCommandDefinition } from "./types.js";
+} from "@max/normalization-core/string-coerce";
+import type { MaxPluginCommandDefinition } from "./types.js";
 
 export function pluginCommandSupportsChannel(
-  command: Pick<AurotronePluginCommandDefinition, "channels">,
+  command: Pick<MaxPluginCommandDefinition, "channels">,
   channel?: string,
 ): boolean {
   if (!command.channels || command.channels.length === 0 || !channel) {
@@ -18,7 +18,7 @@ export function pluginCommandSupportsChannel(
 }
 
 export function projectPluginCommandNativeMetadata(
-  command: AurotronePluginCommandDefinition,
+  command: MaxPluginCommandDefinition,
   provider?: string,
 ) {
   const normalizedProvider = normalizeOptionalLowercaseString(provider);

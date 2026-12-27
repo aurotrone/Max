@@ -3,18 +3,18 @@ import { resolvePairingSetupAccess } from "../shared/device-bootstrap-profile.js
 import {
   ensureDevicePairSetupBootstrapSchema,
   ensureDevicePairSetupCompletionSchema,
-} from "../state/aurotrone-state-db-schema-additive.js";
-import { tableExists, tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
+} from "../state/max-state-db-schema-additive.js";
+import { tableExists, tableHasColumn } from "../state/max-state-db-schema-helpers.js";
 import type {
-  DB as AurotroneStateKyselyDatabase,
+  DB as MaxStateKyselyDatabase,
   DevicePairingPaired,
-} from "../state/aurotrone-state-db.generated.js";
+} from "../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
 import { sha256Base64Url } from "./crypto-digest.js";
 import { resolveDeviceBootstrapTokenExpiresAtMs } from "./device-bootstrap.worker-types.js";
 import { bindCloudWorkerSetupCompletion } from "./device-pairing-cloud-worker.js";
@@ -66,13 +66,13 @@ type PairedDeviceUpdate<T> = {
 };
 
 const boundDatabase = new AsyncLocalStorage<{
-  database: AurotroneStateDatabase;
+  database: MaxStateDatabase;
   paired?: Record<string, PairedDevice>;
   revision?: { value: string };
 }>();
 
 export function withDevicePairingStoreDatabase<T>(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   operate: () => T,
   paired?: Record<string, PairedDevice>,
   revision?: { value: string },
@@ -85,20 +85,20 @@ function transactionPairedRecords(db: EngineConnection): Record<string, PairedDe
   return bound?.database.db === db ? bound.paired : undefined;
 }
 
-function resolveDevicePairingStateDbOptions(baseDir?: string): AurotroneStateDatabaseOptions {
+function resolveDevicePairingStateDbOptions(baseDir?: string): MaxStateDatabaseOptions {
   const database = boundDatabase.getStore()?.database;
   if (database) {
     return { database, path: database.path, env: getSqliteWorkerStateContext().environment };
   }
-  return baseDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } } : {};
+  return baseDir ? { env: { ...process.env, MAX_STATE_DIR: baseDir } } : {};
 }
 
 function runDevicePairingStoreMutation<T>(
   baseDir: string | undefined,
-  mutate: (database: AurotroneStateDatabase) => DevicePairingStoreMutation<T>,
+  mutate: (database: MaxStateDatabase) => DevicePairingStoreMutation<T>,
 ): T {
   const bound = boundDatabase.getStore();
-  const apply = (transactionDatabase: AurotroneStateDatabase) => {
+  const apply = (transactionDatabase: MaxStateDatabase) => {
     const result = mutate(transactionDatabase);
     if (result.pairedChanged) {
       const revision = bumpDevicePairingStoreRevision(transactionDatabase.db);
@@ -120,8 +120,8 @@ function runDevicePairingStoreMutation<T>(
     return apply(bound.database);
   }
   const databaseOptions = resolveDevicePairingStateDbOptions(baseDir);
-  const database = openAurotroneStateDatabase(databaseOptions);
-  return runAurotroneStateWriteTransaction(apply, { ...databaseOptions, database });
+  const database = openMaxStateDatabase(databaseOptions);
+  return runMaxStateWriteTransaction(apply, { ...databaseOptions, database });
 }
 
 export function readDevicePairingStoreStateFromDatabase(
@@ -134,7 +134,7 @@ export function readDevicePairingStoreStateFromDatabase(
 }
 
 function readDevicePairingPendingRecordsFromDatabase(db: EngineConnection) {
-  const kysely = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db);
+  const kysely = getNodeSqliteKysely<MaxStateKyselyDatabase>(db);
   const pendingById: Record<string, DevicePairingPendingRecord> = {};
   for (const row of executeSqliteQuerySync(
     db,
@@ -148,14 +148,14 @@ function readDevicePairingPendingRecordsFromDatabase(db: EngineConnection) {
 const DEVICE_PAIRING_REVISION_KEY = "devicePairing.revision";
 
 function devicePairingRevisionQuery(db: EngineConnection) {
-  return getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db)
+  return getNodeSqliteKysely<MaxStateKyselyDatabase>(db)
     .selectFrom("config_machine_state")
     .select("value_json")
     .where("state_key", "=", DEVICE_PAIRING_REVISION_KEY);
 }
 
 function bumpDevicePairingStoreRevision(db: EngineConnection): string {
-  const kysely = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db);
+  const kysely = getNodeSqliteKysely<MaxStateKyselyDatabase>(db);
   return executeSqliteQuerySync(
     db,
     kysely
@@ -182,7 +182,7 @@ export function readPairedDevicePairingSnapshotFromDatabase(
   db: EngineConnection,
   deviceId?: string,
 ) {
-  const kysely = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db);
+  const kysely = getNodeSqliteKysely<MaxStateKyselyDatabase>(db);
   const revision = kysely
     .selectNoFrom((eb) =>
       eb.fn.coalesce(devicePairingRevisionQuery(db), eb.val("0")).as("pairing_revision"),
@@ -226,7 +226,7 @@ function readPairedDevicePairingRecordsFromDatabase(
   if (paired) {
     return structuredClone(paired);
   }
-  const kysely = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db);
+  const kysely = getNodeSqliteKysely<MaxStateKyselyDatabase>(db);
   return Object.fromEntries(
     executeSqliteQuerySync(db, kysely.selectFrom("device_pairing_paired").selectAll()).rows.map(
       (row) => [row.device_id, fromPairedRow(row)],
@@ -235,7 +235,7 @@ function readPairedDevicePairingRecordsFromDatabase(
 }
 
 export function loadDevicePairingStoreState(baseDir?: string): DevicePairingStoreState {
-  const database = openAurotroneStateDatabase(resolveDevicePairingStateDbOptions(baseDir));
+  const database = openMaxStateDatabase(resolveDevicePairingStateDbOptions(baseDir));
   return structuredClone(
     database.db.isTransaction
       ? readDevicePairingStoreStateFromDatabase(database.db)
@@ -246,7 +246,7 @@ export function loadDevicePairingStoreState(baseDir?: string): DevicePairingStor
 }
 
 export function loadPairedDevicePairingStoreRecordFromDatabase(
-  db: AurotroneStateDatabase["db"],
+  db: MaxStateDatabase["db"],
   deviceId: string,
 ): PairedDevice | null {
   const normalizedDeviceId = deviceId.trim();
@@ -259,7 +259,7 @@ export function loadPairedDevicePairingStoreRecordFromDatabase(
       ? structuredClone(paired[normalizedDeviceId]!)
       : null;
   }
-  const kysely = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db);
+  const kysely = getNodeSqliteKysely<MaxStateKyselyDatabase>(db);
   const row = executeSqliteQueryTakeFirstSync(
     db,
     kysely
@@ -287,7 +287,7 @@ export function updatePairedDeviceInTransaction<T>(
     if (!device) {
       throw new Error("cannot update a missing paired device");
     }
-    const kysely = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db);
+    const kysely = getNodeSqliteKysely<MaxStateKyselyDatabase>(db);
     const columns = {
       ...("displayName" in patch ? { display_name: patch.displayName ?? null } : {}),
       ...("operatorLabel" in patch ? { operator_label: patch.operatorLabel ?? null } : {}),
@@ -323,7 +323,7 @@ export function persistDevicePairingStoreState(
   },
 ): void {
   runDevicePairingStoreMutation(baseDir, ({ db }) => {
-    const kysely = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db);
+    const kysely = getNodeSqliteKysely<MaxStateKyselyDatabase>(db);
     const pairedRows =
       target !== "pending" ? Object.values(state.pairedByDeviceId).map(toPairedRow) : undefined;
     if (target !== "paired") {
@@ -363,14 +363,14 @@ export function persistDevicePairingStoreState(
 export function loadDeviceBootstrapTokenRecords(
   baseDir?: string,
 ): Record<string, DeviceBootstrapTokenRecord> {
-  const { db } = openAurotroneStateDatabase(resolveDevicePairingStateDbOptions(baseDir));
+  const { db } = openMaxStateDatabase(resolveDevicePairingStateDbOptions(baseDir));
   return readDeviceBootstrapTokenRecordsFromDatabase(db);
 }
 
 export function readDeviceBootstrapTokenRecordsFromDatabase(
   db: EngineConnection,
 ): Record<string, DeviceBootstrapTokenRecord> {
-  const kysely = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db);
+  const kysely = getNodeSqliteKysely<MaxStateKyselyDatabase>(db);
   const state: Record<string, DeviceBootstrapTokenRecord> = {};
   const rows = executeSqliteQuerySync(
     db,
@@ -386,14 +386,14 @@ export function persistDeviceBootstrapTokenRecords(
   state: Record<string, DeviceBootstrapTokenRecord>,
   baseDir?: string,
 ): void {
-  runAurotroneStateWriteTransaction(({ db }) => {
+  runMaxStateWriteTransaction(({ db }) => {
     const rows = Object.entries(state).map(([tokenKey, record]) =>
       toBootstrapRow(tokenKey, record),
     );
     if (rows.some((row) => row.setup_id !== null)) {
       ensureDevicePairSetupBootstrapSchema(db);
     }
-    const kysely = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db);
+    const kysely = getNodeSqliteKysely<MaxStateKyselyDatabase>(db);
     executeSqliteQuerySync(db, kysely.deleteFrom("device_bootstrap_tokens"));
     if (rows.length > 0) {
       if (tableHasColumn(db, "device_bootstrap_tokens", "setup_id")) {
@@ -427,10 +427,10 @@ export function consumeDeviceBootstrapTokenWithSetupCompletionInTransaction(para
   if (!token || !deviceId) {
     return null;
   }
-  return runAurotroneStateWriteTransaction(({ db }) => {
+  return runMaxStateWriteTransaction(({ db }) => {
     ensureDevicePairSetupBootstrapSchema(db);
     ensureDevicePairSetupCompletionSchema(db);
-    const kysely = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db);
+    const kysely = getNodeSqliteKysely<MaxStateKyselyDatabase>(db);
     const tokenRow = executeSqliteQueryTakeFirstSync(
       db,
       kysely.selectFrom("device_bootstrap_tokens").selectAll().where("token_key", "=", token),
@@ -516,9 +516,9 @@ export function confirmDevicePairSetupCompletionDeliveryInTransaction(params: {
   if (!setupId || !deviceId) {
     return null;
   }
-  return runAurotroneStateWriteTransaction(({ db }) => {
+  return runMaxStateWriteTransaction(({ db }) => {
     ensureDevicePairSetupCompletionSchema(db);
-    const kysely = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db);
+    const kysely = getNodeSqliteKysely<MaxStateKyselyDatabase>(db);
     const row = executeSqliteQueryTakeFirstSync(
       db,
       kysely
@@ -551,7 +551,7 @@ export function readDevicePairSetupCompletionExpiryInDatabase(
   }
   return executeSqliteQueryTakeFirstSync(
     db,
-    getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db)
+    getNodeSqliteKysely<MaxStateKyselyDatabase>(db)
       .selectFrom("device_pair_setup_completions")
       .select("retain_until_ms")
       .orderBy("retain_until_ms", "asc")
@@ -568,7 +568,7 @@ export function pruneExpiredDevicePairSetupCompletionsInDatabase(
   }
   const result = executeSqliteQuerySync(
     db,
-    getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db)
+    getNodeSqliteKysely<MaxStateKyselyDatabase>(db)
       .deleteFrom("device_pair_setup_completions")
       .where("retain_until_ms", "<=", nowMs),
   );
@@ -581,11 +581,11 @@ export function loadDevicePairSetupCompletionRecord(
   baseDir?: string,
 ): DevicePairSetupCompletionRecord | null {
   const databaseOptions = resolveDevicePairingStateDbOptions(baseDir);
-  const database = openAurotroneStateDatabase(databaseOptions);
+  const database = openMaxStateDatabase(databaseOptions);
   ensureDevicePairSetupCompletionSchema(database.db);
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
-      const kysely = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db);
+      const kysely = getNodeSqliteKysely<MaxStateKyselyDatabase>(db);
       executeSqliteQuerySync(
         db,
         kysely.deleteFrom("device_pair_setup_completions").where("retain_until_ms", "<=", nowMs),

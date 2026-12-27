@@ -1,9 +1,9 @@
 import type { RESTPostAPIChannelMessageJSONBody } from "discord-api-types/v10";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { redactIdentifier, redactSensitiveFieldValue } from "aurotrone/plugin-sdk/logging-core";
-import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { parseRetryAfterHeaderSeconds } from "aurotrone/plugin-sdk/retry-runtime";
-import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { redactIdentifier, redactSensitiveFieldValue } from "max/plugin-sdk/logging-core";
+import { parseStrictNonNegativeInteger } from "max/plugin-sdk/number-runtime";
+import { parseRetryAfterHeaderSeconds } from "max/plugin-sdk/retry-runtime";
+import { asOptionalObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { parseDiscordRetryAfterBodySeconds } from "../retry-after.js";
 
 const DISCORD_MESSAGE_FORM_FIELDS = [

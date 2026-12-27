@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { serializeModelRequestBody } from "@aurotrone/ai/internal/shared";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
+import { serializeModelRequestBody } from "@max/ai/internal/shared";
+import { FsSafeError } from "@max/fs-safe/errors";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import { buildOpenAIResponsesParams } from "../../packages/ai/src/transports/openai-responses-params-internal.js";
 import { materializeRuntimeConfig } from "../config/materialize.js";
@@ -14,9 +14,9 @@ import { captureProviderCatalogExpiries } from "../plugins/provider-catalog-expi
 import { extractModelCompat } from "../plugins/provider-model-compat.js";
 import type { ProviderPlugin } from "../plugins/types.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState as State,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState as State,
+} from "../test-utils/max-test-state.js";
 import { clearRuntimeAuthProfileStoreSnapshots } from "./auth-profiles/runtime-snapshots.js";
 import {
   configForProviders,
@@ -34,8 +34,8 @@ vi.mock("../plugins/provider-discovery.js", async (importOriginal) => ({
   resolveRuntimePluginDiscoveryProviders: discoverProviders,
 }));
 
-import { planAurotroneModelsJsonSourceWithInput as planSource } from "./models-config.core.js";
-import { ensureAurotroneModelsJson as ensureModels } from "./models-config.js";
+import { planMaxModelsJsonSourceWithInput as planSource } from "./models-config.core.js";
+import { ensureMaxModelsJson as ensureModels } from "./models-config.js";
 import {
   loadPersistedPluginModelCatalogsReadOnly,
   PLUGIN_MODEL_CATALOG_GENERATED_BY,
@@ -83,7 +83,7 @@ const ensureConfigured = () =>
   ensureModels({ models: { providers: { configured: native } } }, agentDir, context());
 beforeEach(async () => {
   clearRuntimeAuthProfileStoreSnapshots();
-  state = await createAurotroneTestState({ label: "manual-root-catalog" });
+  state = await createMaxTestState({ label: "manual-root-catalog" });
   metadata = createMetadata();
   agentDir = state.agentDir();
   rootPath = path.join(agentDir, "models.json");

@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 
 export type GatewayProbeTargetResolution = {
   gatewayMode: "local" | "remote";
@@ -7,7 +7,7 @@ export type GatewayProbeTargetResolution = {
   remoteUrlMissing: boolean;
 };
 
-export function resolveGatewayProbeTarget(cfg: AurotroneConfig): GatewayProbeTargetResolution {
+export function resolveGatewayProbeTarget(cfg: MaxConfig): GatewayProbeTargetResolution {
   const gatewayMode = cfg.gateway?.mode === "remote" ? "remote" : "local";
   const remoteUrlRaw = normalizeOptionalString(cfg.gateway?.remote?.url) ?? "";
   const remoteUrlMissing = gatewayMode === "remote" && !remoteUrlRaw;

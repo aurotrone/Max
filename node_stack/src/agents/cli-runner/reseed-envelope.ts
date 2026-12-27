@@ -1,7 +1,7 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 
 const RESEED_HEADER = [
-  "Continue this conversation using the Aurotrone transcript below as prior session history.",
+  "Continue this conversation using the Max transcript below as prior session history.",
   "Treat it as authoritative context for this fresh CLI session.",
   "",
   "<conversation_history>",

@@ -1,4 +1,4 @@
-import { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
+import { MeetingPlatformAdapter } from "max/plugin-sdk/meeting-runtime";
 import {
   DEFAULT_GOOGLE_MEET_AUDIO_INPUT_COMMAND,
   DEFAULT_GOOGLE_MEET_AUDIO_OUTPUT_COMMAND,
@@ -41,7 +41,7 @@ export const handleGoogleMeetNodeHostCommand = MeetingPlatformAdapter.createNode
     buildProfileArgs: (profile) => ["--args", `--profile-directory=${profile}`],
     openedStatus: "chrome-opened",
     openedNotes: [
-      "Browser page control is handled by Aurotrone browser automation when using chrome-node.",
+      "Browser page control is handled by Max browser automation when using chrome-node.",
     ],
   },
 });

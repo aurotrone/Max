@@ -1,4 +1,4 @@
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
 import { fetchBrowserJson } from "./client-fetch.js";
 
 type BrowserClientRequest = {

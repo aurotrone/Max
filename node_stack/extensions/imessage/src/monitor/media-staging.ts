@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { ChannelInboundMediaInput } from "aurotrone/plugin-sdk/channel-inbound";
-import { readFileHandleBounded } from "aurotrone/plugin-sdk/file-access-runtime";
-import { mimeTypeFromFilePath, normalizeMimeType } from "aurotrone/plugin-sdk/media-mime";
-import { isInboundPathAllowed, kindFromMime } from "aurotrone/plugin-sdk/media-runtime";
-import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { FsSafeError, openLocalFileSafely } from "aurotrone/plugin-sdk/security-runtime";
-import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
-import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
+import type { ChannelInboundMediaInput } from "max/plugin-sdk/channel-inbound";
+import { readFileHandleBounded } from "max/plugin-sdk/file-access-runtime";
+import { mimeTypeFromFilePath, normalizeMimeType } from "max/plugin-sdk/media-mime";
+import { isInboundPathAllowed, kindFromMime } from "max/plugin-sdk/media-runtime";
+import { saveMediaBuffer } from "max/plugin-sdk/media-store";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { FsSafeError, openLocalFileSafely } from "max/plugin-sdk/security-runtime";
+import { resolvePreferredMaxTmpDir, withTempWorkspace } from "max/plugin-sdk/temp-path";
+import { loadWebMedia } from "max/plugin-sdk/web-media";
 import type { IMessageAttachment } from "./types.js";
 
 export function createIMessageAttachmentMediaFact(
@@ -75,7 +75,7 @@ async function readAttachmentBuffer(params: {
   if (isHeicAttachment(params.attachmentPath, params.mimeType)) {
     try {
       const converted = await withTempWorkspace(
-        { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-imessage-heic-" },
+        { rootDir: resolvePreferredMaxTmpDir(), prefix: "max-imessage-heic-" },
         async (workspace) => {
           const pinnedPath = await workspace.write("attachment.heic", buffer);
           return await loadWebMedia(pinnedPath, {

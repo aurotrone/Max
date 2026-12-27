@@ -1,5 +1,5 @@
-import type { MemoryPromptSectionBuilder } from "aurotrone/plugin-sdk/memory-host-core";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import type { MemoryPromptSectionBuilder } from "max/plugin-sdk/memory-host-core";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { compareWikiClaimSummaries } from "./claim-health.js";
 import {
   loadMemoryWikiCompiledCache,

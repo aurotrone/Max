@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   closeHttpServer,
@@ -18,7 +18,7 @@ import { resolveMessageActionAgentRuntimeIdentity } from "../../agents/tools/gat
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   claimAgentRunDelegatedAuthority,
   releaseAgentRunDelegatedAuthority,
@@ -28,7 +28,7 @@ import type { QaBusStateSnapshot } from "../../plugin-sdk/qa-channel-protocol.js
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../agent-runtime-approval-authority.js";
 import {
   mintMessageActionTurnCapability,
@@ -44,7 +44,7 @@ afterEach(() => resetPluginRuntimeStateForTest());
 type QaBusState = { getSnapshot: () => QaBusStateSnapshot };
 
 it("reports a lost HTTP response for an accepted QA reply and reuses its request result", async (test) => {
-  await withAurotroneTestState({ prefix: "gateway-qa-reply-ambiguity-" }, async (state) => {
+  await withMaxTestState({ prefix: "gateway-qa-reply-ambiguity-" }, async (state) => {
     const { qaChannelPlugin } = await loadBundledPluginFacade<{ qaChannelPlugin: ChannelPlugin }>({
       pluginId: "qa-channel",
       artifactBasename: "api.js",
@@ -112,9 +112,9 @@ it("reports a lost HTTP response for an accepted QA reply and reuses its request
     const sourceTurnId = "qa-source-turn";
     const scope = {
       ...identity,
-      storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+      storePath: path.join(state.agentDir(), "max-agent.sqlite"),
     };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { defaults: { workspace: state.workspaceDir } },
       session: { store: scope.storePath },
       channels: {

@@ -1,7 +1,7 @@
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { fetchWithRuntimeDispatcher } from "./runtime-fetch.js";
 
-const TEST_UNDICI_RUNTIME_DEPS_KEY = "__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__";
+const TEST_UNDICI_RUNTIME_DEPS_KEY = "__MAX_TEST_UNDICI_RUNTIME_DEPS__";
 
 class RuntimeFormData {
   readonly records: Array<{ name: string; value: unknown; filename?: string }> = [];
@@ -84,7 +84,7 @@ describe("fetchWithRuntimeDispatcher", () => {
     assert.instanceOf(blob, Blob);
     expect(blob.type).toBe("audio/ogg");
 
-    // nosemgrep: security.opengrep.ghsa-p536-vvpp-9mc8.aurotrone.web-fetch-or-media-unbounded-response-read
+    // nosemgrep: security.opengrep.ghsa-p536-vvpp-9mc8.max.web-fetch-or-media-unbounded-response-read
     expect(new Uint8Array(await blob.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
     const sentHeaders = new Headers(sentInit.headers);
     expect(sentHeaders.has("content-length")).toBe(false);

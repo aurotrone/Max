@@ -1,10 +1,10 @@
-import { mapPluginConfigIssues } from "aurotrone/plugin-sdk/extension-shared";
+import { mapPluginConfigIssues } from "max/plugin-sdk/extension-shared";
 import {
   buildPluginConfigSchema,
-  type AurotronePluginConfigSchema,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { asFiniteNumber, asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { clampInt, clampNumber } from "aurotrone/plugin-sdk/text-utility-runtime";
+  type MaxPluginConfigSchema,
+} from "max/plugin-sdk/plugin-entry";
+import { asFiniteNumber, asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { clampInt, clampNumber } from "max/plugin-sdk/text-utility-runtime";
 import { z } from "zod";
 import {
   DIFF_IMAGE_QUALITY_PRESETS,
@@ -167,7 +167,7 @@ const diffsPluginConfigSchemaBase = buildPluginConfigSchema(DiffsPluginJsonSchem
   },
 });
 
-export const diffsPluginConfigSchema: AurotronePluginConfigSchema = {
+export const diffsPluginConfigSchema: MaxPluginConfigSchema = {
   ...diffsPluginConfigSchemaBase,
   jsonSchema: {
     ...diffsPluginConfigSchemaBase.jsonSchema,

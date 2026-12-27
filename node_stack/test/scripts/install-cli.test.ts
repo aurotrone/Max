@@ -43,7 +43,7 @@ function writeShell(path: string, body: string) {
 }
 
 function makeFixture(name: string) {
-  const root = tempDirs.make(`aurotrone-install-cli-${name}-`);
+  const root = tempDirs.make(`max-install-cli-${name}-`);
   const write = (relative: string, content: string, mode = 0o644) => {
     const file = join(root, relative);
     mkdirSync(dirname(file), { recursive: true });
@@ -121,7 +121,7 @@ describe("install-cli.sh", () => {
         `
         main --json --node-version 24.24.0 --prefix "$ROOT/prefix" ${args}
         `,
-        { AUROTRONE_INSTALL_METHOD: "npn" },
+        { MAX_INSTALL_METHOD: "npn" },
       );
       expect(result.status, result.stdout + result.stderr).toBe(1);
       expect(readlinkSync(activeNode)).toBe("previous");
@@ -135,7 +135,7 @@ describe("install-cli.sh", () => {
   it.each(["npm", "git"])("allows --%s to override an invalid method", (method) => {
     const result = runInstallCliShell(
       `prepare_tmpdir() { printf '%s' "$INSTALL_METHOD"; exit 0; }; main --install-method npn --${method}`,
-      { AUROTRONE_INSTALL_METHOD: "invalid" },
+      { MAX_INSTALL_METHOD: "invalid" },
     );
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toBe(method);
@@ -174,7 +174,7 @@ describe("install-cli.sh", () => {
   );
 
   it.each([undefined, ".config/zsh"])("persists npm prefix PATH with ZDOTDIR=%s", (suffix) => {
-    const home = tempDirs.make("aurotrone-cli-zdotdir-");
+    const home = tempDirs.make("max-cli-zdotdir-");
     const zshDir = suffix ? join(home, suffix) : home;
     mkdirSync(zshDir, { recursive: true });
     const profiles = [join(home, ".bashrc"), join(zshDir, ".zshrc")];
@@ -210,15 +210,15 @@ describe("install-cli.sh", () => {
   it("keeps runtime-only installation free of service and onboarding effects", () => {
     const f = makeFixture("runtime-only");
     f.shell(
-      "prefix/bin/aurotrone",
+      "prefix/bin/max",
       `
       printf '%s\\n' "$*" >> "$ROOT/commands"
-      if [[ "$1" == --version ]]; then printf 'Aurotrone 2026.9.4\\n'; fi
+      if [[ "$1" == --version ]]; then printf 'Max 2026.9.4\\n'; fi
     `,
     );
     const result = f.run(
       `
-      install_node() { :; }; install_aurotrone() { :; }
+      install_node() { :; }; install_max() { :; }
       ensure_git() { printf 'git\\n' >> "$ROOT/commands"; }
       refresh_gateway_service_if_loaded() { printf 'service-refresh\\n' >> "$ROOT/commands"; }
       main --json --npm --onboard --runtime-only --prefix "$ROOT/prefix"
@@ -260,8 +260,8 @@ esac
     const result = f.run(
       `
       install_node() { :; }; ensure_git() { :; }
-      install_aurotrone() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/aurotrone"; }
-      install_aurotrone_from_git() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/aurotrone"; }
+      install_max() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/max"; }
+      install_max_from_git() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/max"; }
       preflight_fresh_git_disk_space() { :; }
       ${
         id === "T8"
@@ -280,13 +280,13 @@ esac
     `,
       {
         HOME: f.root,
-        AUROTRONE_NO_ONBOARD: id === "T7" ? "1" : "0",
+        MAX_NO_ONBOARD: id === "T7" ? "1" : "0",
         SHELL: shell,
         PATH: originalPath,
         PREFIX_ARG: prefix,
-        AUROTRONE_INSTALL_METHOD: undefined,
-        AUROTRONE_PREFIX: undefined,
-        AUROTRONE_HOME: undefined,
+        MAX_INSTALL_METHOD: undefined,
+        MAX_PREFIX: undefined,
+        MAX_HOME: undefined,
       },
     );
     expect(result.status, result.stdout + result.stderr).toBe(0);
@@ -302,7 +302,7 @@ esac
 
     if (id === "T2") {
       expect(result.stdout).toBe(
-        "Aurotrone installed (2026.11.5).\nSupport: https://community.aurotrone.ai/\n",
+        "Max installed (2026.11.5).\nSupport: https://community.max.ai/\n",
       );
       return;
     }
@@ -319,15 +319,15 @@ esac
     const warning = `Warning: PATH missing prefix bin dir: ${binDir}`;
     expect(result.stdout).toContain(warning);
     const lines = result.stdout.trimEnd().split("\n");
-    const successIndex = lines.indexOf("Aurotrone installed (2026.11.5).");
+    const successIndex = lines.indexOf("Max installed (2026.11.5).");
     const pathLines = lines.slice(successIndex);
     expect(pathLines.slice(0, 4)).toEqual([
-      "Aurotrone installed (2026.11.5).",
+      "Max installed (2026.11.5).",
       "",
       warning,
       "  This directory was not on PATH when the installer started.",
     ]);
-    expect(lines.at(-1)).toBe("Support: https://community.aurotrone.ai/");
+    expect(lines.at(-1)).toBe("Support: https://community.max.ai/");
     const quotedBinDir = `'${binDir.replaceAll("'", "'\\''")}'`;
     const bashRepair = `    export PATH=${quotedBinDir}:"$PATH"; hash -r`;
     const futureHint = "  For future shells, check your shell startup file.";
@@ -355,12 +355,12 @@ esac
     if (id === "T1") {
       const repair = result.stdout.match(/ {2}For this shell, run:\n {4}(.+)\n/)?.[1];
       expect(repair, result.stdout).toBeTruthy();
-      const repaired = runShell(`${repair}; command -v aurotrone; aurotrone --version`, {
+      const repaired = runShell(`${repair}; command -v max; max --version`, {
         HOME: f.root,
         PATH: "/usr/bin:/bin",
       });
       expect(repaired.status, repaired.stdout + repaired.stderr).toBe(0);
-      expect(repaired.stdout).toBe(`${join(binDir, "aurotrone")}\n2026.11.5\n`);
+      expect(repaired.stdout).toBe(`${join(binDir, "max")}\n2026.11.5\n`);
       const handoff = result.stdout.match(/Run (.+) onboard to finish setup\./)?.[1];
       expect(handoff, result.stdout).toBeTruthy();
       const onboard = runShell(`${handoff} onboard --help`, {
@@ -418,8 +418,8 @@ fs.writeFileSync(path.join(process.env.ROOT, "temporary-storage.json"), JSON.str
           umask 0002
           detect_downloader() { :; }
           preflight_fresh_git_disk_space() { exit 91; }
-          install_aurotrone_from_git() { exit 92; }
-          install_aurotrone() { exit 93; }
+          install_max_from_git() { exit 92; }
+          install_max() { exit 93; }
           refresh_gateway_service_if_loaded() { exit 94; }
           download_file() {
             "$FIXTURE_NODE" "$ROOT/observe-temp.cjs" "$2" || return
@@ -497,7 +497,7 @@ fi
         `
         install_node() { printf '%s' "$TMPDIR" > "$ROOT/install-temp"; }
         ensure_git() { :; }
-        install_aurotrone() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/aurotrone"; }
+        install_max() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/max"; }
         refresh_gateway_service_if_loaded() { printf '%s' "\${TMPDIR-<unset>}" > "$ROOT/refresh-temp"; }
         has_controlling_tty() { return 0; }
         controlling_tty_path() { printf '%s\\n' /dev/null; }
@@ -507,7 +507,7 @@ fi
         {
           HOME: f.root,
           TMPDIR: originallySet ? inheritedTemp : undefined,
-          AUROTRONE_NO_ONBOARD: "0",
+          MAX_NO_ONBOARD: "0",
         },
       );
       expect(result.status, result.stdout + result.stderr).toBe(0);
@@ -544,7 +544,7 @@ fi
 source "$INSTALLER"
 install_node() { :; }
 ensure_git() { :; }
-install_aurotrone() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/aurotrone"; }
+install_max() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/max"; }
 refresh_gateway_service_if_loaded() { :; }
 main ${mode === "json" ? "--json" : ""} --onboard --prefix "$ROOT/prefix"
 `,
@@ -578,7 +578,7 @@ sys.exit(child.returncode)
             ROOT: f.root,
             HOME: f.root,
             INSTALLER: join(process.cwd(), SCRIPT_PATH),
-            AUROTRONE_INSTALL_CLI_SH_NO_RUN: "1",
+            MAX_INSTALL_CLI_SH_NO_RUN: "1",
             BASH_ENV: "",
             ENV: "",
           },
@@ -613,7 +613,7 @@ fi
       `
       install_node() { :; }
       ensure_git() { :; }
-      install_aurotrone() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/aurotrone"; }
+      install_max() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/max"; }
       refresh_gateway_service_if_loaded() { :; }
       has_controlling_tty() { return 1; }
       main --json --onboard --prefix "$ROOT/prefix"
@@ -635,7 +635,7 @@ fi
       reason: "no-terminal",
     });
     expect(events[events.length - 1]).toEqual({ event: "done", ok: true, version: "2026.9.12" });
-    expect(result.stderr).toContain("aurotrone onboard");
+    expect(result.stderr).toContain("max onboard");
     expect(result.stderr).toContain("No terminal available");
   });
 
@@ -645,7 +645,7 @@ fi
       context.skip("Requires a Darwin host with Bash 5.3+ installed");
       return;
     }
-    const tmp = tempDirs.make("aurotrone-install-reexec-");
+    const tmp = tempDirs.make("max-install-reexec-");
     const result = runStreamedInstallerHelp(bash, script, tmp);
     expect(result.status, result.stdout + result.stderr).toBe(0);
     expect(result.stdout).toContain("Usage: install-cli.sh [options]");
@@ -658,8 +658,8 @@ fi
     const result = f.run(`
       available_disk_kib() { printf '2097152\\n'; }
       install_node() { printf 'node\\n' >> "$ROOT/commands.log"; }
-      install_aurotrone_from_git() { printf 'git\\n' >> "$ROOT/commands.log"; }
-      main --json --git --git-dir "$ROOT/new/aurotrone"
+      install_max_from_git() { printf 'git\\n' >> "$ROOT/commands.log"; }
+      main --json --git --git-dir "$ROOT/new/max"
     `);
     expect(result.status).toBe(1);
     expect(existsSync(join(f.root, "commands.log"))).toBe(false);
@@ -693,7 +693,7 @@ fi
       expect(result.stdout).toBe(
         json
           ? '{"event":"error","message":"Unknown option: --synthetic-invalid"}\n'
-          : "ERROR: Unknown option: --synthetic-invalid\nSupport: https://community.aurotrone.ai/\n",
+          : "ERROR: Unknown option: --synthetic-invalid\nSupport: https://community.max.ai/\n",
       );
     },
   );
@@ -701,7 +701,7 @@ fi
   it.each([false, true])(
     "surfaces captured npm-version support without changing JSON output (json=%s)",
     (json) => {
-      const root = tempDirs.make("aurotrone-install-cli-version-failure-");
+      const root = tempDirs.make("max-install-cli-version-failure-");
       const npm = join(root, "npm"),
         args = join(root, "args");
       writeNpmLifecycleFixture(npm);
@@ -710,19 +710,19 @@ fi
         npm_bin() { printf '%s\\n' "$FIXTURE_NPM"; }
         npm_config_has_raw_key() { return 1; }
         JSON=${json ? 1 : 0}
-        install_aurotrone
+        install_max
       `,
         { FIXTURE_NPM: npm, NPM_FAKE_VERSION_STATUS: "1", NPM_FAKE_ARGS: args },
       );
       expect(result.status).toBe(1);
       expect(result.stdout).toBe("");
-      expect(result.stderr).toBe(json ? "" : "Support: https://community.aurotrone.ai/\n");
+      expect(result.stderr).toBe(json ? "" : "Support: https://community.max.ai/\n");
       expect(existsSync(args)).toBe(false);
     },
   );
 
   it("round-trips dynamic installer values through independent NDJSON records", () => {
-    const root = tempDirs.make("aurotrone-install-cli-json-events-");
+    const root = tempDirs.make("max-install-cli-json-events-");
     const dynamicValue = `quote"\\café项目lobster🦞${String.fromCharCode(
       ...Array.from({ length: 31 }, (_, index) => index + 1),
     )}end`;
@@ -776,8 +776,8 @@ case "$1" in
   config) printf 'null\\n' ;;
   install)
     [[ "$2 $3" == "-g --prefix" ]] || exit 64
-    mkdir -p "$4/lib/node_modules/aurotrone/dist"
-    printf 'console.log("2026.11.6");\\n' > "$4/lib/node_modules/aurotrone/dist/entry.js"
+    mkdir -p "$4/lib/node_modules/max/dist"
+    printf 'console.log("2026.11.6");\\n' > "$4/lib/node_modules/max/dist/entry.js"
     printf '\\nchanged 1 package in 1s\\n'
     ;;
   *) exit 64 ;;
@@ -804,8 +804,8 @@ esac
         install_node() { :; }
         ${
           method === "git"
-            ? `resolve_git_aurotrone_ref() { printf 'main\\n'; }
-        checkout_git_aurotrone_ref() { :; }
+            ? `resolve_git_max_ref() { printf 'main\\n'; }
+        checkout_git_max_ref() { :; }
         ensure_pnpm() { set_pnpm_cmd "$ROOT/bin/pnpm"; }
         git() { return 0; }`
             : ""
@@ -817,7 +817,7 @@ esac
       expect(result.status, result.stdout + result.stderr).toBe(0);
       if (!json) {
         expect(result.stdout).toContain(
-          "Installing Aurotrone (latest)...\n\nchanged 1 package in 1s\nAurotrone installed (2026.11.6).\n",
+          "Installing Max (latest)...\n\nchanged 1 package in 1s\nMax installed (2026.11.6).\n",
         );
         expect(result.stderr).not.toContain("changed 1 package in 1s");
         return;
@@ -834,21 +834,21 @@ esac
       const events = lines
         .filter((line) => isEvent(line))
         .map((line) => JSON.parse(line) as Record<string, unknown>);
-      expect(events.filter((event) => event.name === "aurotrone")).toEqual(
+      expect(events.filter((event) => event.name === "max")).toEqual(
         method === "npm"
           ? [
-              { event: "step", name: "aurotrone", status: "start", version: "latest" },
-              { event: "step", name: "aurotrone", status: "ok", version: "latest" },
+              { event: "step", name: "max", status: "start", version: "latest" },
+              { event: "step", name: "max", status: "ok", version: "latest" },
             ]
           : [
               {
                 event: "step",
-                name: "aurotrone",
+                name: "max",
                 status: "start",
                 method: "git",
-                repo: "https://github.com/aurotrone/aurotrone.git",
+                repo: "https://github.com/max/Max.git",
               },
-              { event: "step", name: "aurotrone", status: "ok", method: "git" },
+              { event: "step", name: "max", status: "ok", method: "git" },
             ],
       );
       expect(events.at(-1)).toEqual({ event: "done", ok: true, version: "2026.11.6" });
@@ -864,7 +864,7 @@ esac
   );
 
   it("keeps the full Git install on the canonical checkout after an alias is retargeted", () => {
-    const root = tempDirs.make("aurotrone-install-cli-retargeted-alias-");
+    const root = tempDirs.make("max-install-cli-retargeted-alias-");
     const result = runInstallCliShell(
       `
       set -euo pipefail
@@ -879,8 +879,8 @@ esac
 
       install_node() { :; }
       ensure_git() { :; }
-      resolve_git_aurotrone_ref() { printf 'main\\n'; }
-      checkout_git_aurotrone_ref() {
+      resolve_git_max_ref() { printf 'main\\n'; }
+      checkout_git_max_ref() {
         [[ "$1" == "$target" && "$2" == "main" ]] || return 1
         GIT_REF_KIND=moving
       }
@@ -906,10 +906,10 @@ esac
         [[ "$1" == "-C" && "$2" == "$target" ]]
       }
 
-      install_aurotrone_from_git "$alias_path"
-      grep -F "$target/dist/entry.js" "$PREFIX/bin/aurotrone"
+      install_max_from_git "$alias_path"
+      grep -F "$target/dist/entry.js" "$PREFIX/bin/max"
       [[ -z "$(ls -A "$replacement")" ]]
-      [[ -z "$(find "$target" -maxdepth 1 -name '.aurotrone-clone.*' -print -quit)" ]]
+      [[ -z "$(find "$target" -maxdepth 1 -name '.max-clone.*' -print -quit)" ]]
     `,
       { ROOT: root, FIXTURE_NODE: nodeExecutable },
     );
@@ -939,11 +939,11 @@ esac
     "rejects resolved npm source %s before replacing the managed CLI",
     (answer) => {
       const f = makeFixture("compatible-target");
-      const aurotrone = f.write("prefix/bin/aurotrone", "existing-managed-cli\n");
+      const max = f.write("prefix/bin/max", "existing-managed-cli\n");
       const result = f.run(
         `
         PREFIX="$ROOT/prefix"
-        AUROTRONE_VERSION=latest
+        MAX_VERSION=latest
         REQUIRED_COMPATIBLE_VERSION=2026.7.2
         npm_bin() { printf 'npm\\n'; }
         npm_config_has_raw_key() { return 1; }
@@ -953,28 +953,28 @@ esac
           printf 'unexpected mutation: %s\\n' "$*" >&2
           return 99
         }
-        install_aurotrone
+        install_max
       `,
         { FIXTURE_ANSWER: answer },
       );
       expect(result.status).toBe(1);
       expect(result.stdout).toContain(
-        "Could not resolve Aurotrone latest before compatibility checking.",
+        "Could not resolve Max latest before compatibility checking.",
       );
       expect(result.stderr).not.toContain("unexpected mutation");
-      expect(readFileSync(aurotrone, "utf8")).toBe("existing-managed-cli\n");
+      expect(readFileSync(max, "utf8")).toBe("existing-managed-cli\n");
     },
   );
 
   it.each(["npm", "git"])("rejects incompatible %s before replacing the managed CLI", (method) => {
     const f = makeFixture("compatible");
     const candidate = "2026.7.1-2";
-    const aurotrone = f.write("prefix/bin/aurotrone", "existing-managed-cli\n");
+    const max = f.write("prefix/bin/max", "existing-managed-cli\n");
     mkdirSync(join(f.root, "repo/.git"), { recursive: true });
     f.write("repo/package.json", JSON.stringify({ version: candidate }));
     const result = f.run(`
       PREFIX="$ROOT/prefix"
-      AUROTRONE_VERSION=latest
+      MAX_VERSION=latest
       REQUIRED_COMPATIBLE_VERSION=2026.7.2
       node_bin() { command -v node; }
       npm_bin() { printf 'npm\\n'; }
@@ -987,22 +987,22 @@ esac
       }
       ${
         method === "npm"
-          ? "install_aurotrone"
+          ? "install_max"
           : `
         ensure_git() { :; }
-        resolve_git_aurotrone_ref() { printf 'main\\n'; }
-        checkout_git_aurotrone_ref() { :; }
+        resolve_git_max_ref() { printf 'main\\n'; }
+        checkout_git_max_ref() { :; }
         git() { return 0; }
         install_node() { :; }
         ensure_pnpm() { printf 'unexpected mutation' >&2; return 99; }
-        install_aurotrone_from_git "$ROOT/repo"
+        install_max_from_git "$ROOT/repo"
       `
       }
     `);
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain("Aurotrone 2026.7.1-2 is older than config writer 2026.7.2");
+    expect(result.stdout).toContain("Max 2026.7.1-2 is older than config writer 2026.7.2");
     expect(result.stderr).not.toContain("unexpected mutation");
-    expect(readFileSync(aurotrone, "utf8")).toBe("existing-managed-cli\n");
+    expect(readFileSync(max, "utf8")).toBe("existing-managed-cli\n");
   });
   it.each([
     ["prefix", "npm"],
@@ -1051,15 +1051,15 @@ esac
           home,
           runtime,
           layout === "release" ? "releases/previous" : "",
-          "lib/node_modules/aurotrone",
+          "lib/node_modules/max",
         );
     let serviceEntry = join(pkg, "dist/index.js");
     let entrypoint = serviceEntry;
     if (resident) {
       const stateDir = layout === "resident-custom" || residentGit ? "separate-state" : "prefix";
       const state = join(home, stateDir, "git-install");
-      const slot = join(state, "aurotrone");
-      const target = "releases/selected/aurotrone";
+      const slot = join(state, "max");
+      const target = "releases/selected/max";
       pkg =
         layout === "resident-foreign-release"
           ? join(home, "prefix-other/git-install", target)
@@ -1067,14 +1067,14 @@ esac
       mkdirSync(dirname(slot), { recursive: true });
       mkdirSync(pkg, { recursive: true });
       symlinkSync(pkg, slot);
-      serviceEntry = join(state, "aurotrone-launcher.mjs");
+      serviceEntry = join(state, "max-launcher.mjs");
       entrypoint = join(slot, "dist/index.js");
       let previous =
         layout === "resident-to-resident"
-          ? join(state, "releases/previous/aurotrone")
-          : join(home, servicePrefix, "tools/node-v22.23.1/lib/node_modules/aurotrone");
+          ? join(state, "releases/previous/max")
+          : join(home, servicePrefix, "tools/node-v22.23.1/lib/node_modules/max");
       if (keptRelease) {
-        previous = join(state, "releases/previous/aurotrone");
+        previous = join(state, "releases/previous/max");
         symlinkSync(previous, join(home, "selected-git-dir"));
       } else if (residentGit) {
         previous = layout === "resident-git-other-checkout" ? join(home, "other-checkout") : repo;
@@ -1113,7 +1113,7 @@ esac
       }),
     );
     f.shell(
-      "prefix/bin/aurotrone",
+      "prefix/bin/max",
       `
         printf '%s\\n' "$*" >> "$ROOT/commands"
         if [[ "$*" == "gateway status --json" ]]; then cat "$ROOT/status.json"; fi
@@ -1158,10 +1158,10 @@ esac
     const f = makeFixture("definition");
     const secretCanary = "installer-cli-secret-canary-never-render";
     f.shell(
-      "prefix/bin/aurotrone",
+      "prefix/bin/max",
       [
         'printf "%s\\n" "$*" >> "$ROOT/commands"',
-        'if [[ "$1" == "--version" ]]; then printf "Aurotrone 2026.8.25\\n"; exit 0; fi',
+        'if [[ "$1" == "--version" ]]; then printf "Max 2026.8.25\\n"; exit 0; fi',
         'if [[ "$*" == "gateway install --force" ]]; then',
         '  printf "%s\\n" "Replacing unsupported Gateway service Node 22.23.1 (/old/node) with /new/node; refreshing the install."',
         '  if [[ "$SERVICE_STREAM" == stdout ]]; then printf "%s\\n" "$SERVICE_ERROR"; else printf "%s\\n" "$SERVICE_ERROR" >&2; fi',
@@ -1172,7 +1172,7 @@ esac
 
     const result = f.run(
       [
-        "install_node() { :; }; ensure_git() { :; }; install_aurotrone() { :; }",
+        "install_node() { :; }; ensure_git() { :; }; install_max() { :; }",
         "gateway_service_refresh_scope() { echo owned; }",
         "set -x",
         `main ${args} --prefix "$ROOT/prefix"`,
@@ -1207,14 +1207,14 @@ esac
       const f = makeFixture("invalid-package");
       const refreshLog = join(f.root, "gateway-refresh.log");
       if (failedVersion) {
-        f.shell("prefix/bin/aurotrone", 'printf "Aurotrone 2026.8.1\\n"\nexit 1');
+        f.shell("prefix/bin/max", 'printf "Max 2026.8.1\\n"\nexit 1');
       }
       const result = f.run(
         [
           "npm_lifecycle_allow_arg() { :; }",
           failedVersion
-            ? "install_node() { :; }; install_aurotrone() { :; }"
-            : 'install_node() { mkdir -p "$(node_dir)/lib/node_modules/aurotrone/dist"; : > "$(node_dir)/lib/node_modules/aurotrone/dist/entry.js"; }',
+            ? "install_node() { :; }; install_max() { :; }"
+            : 'install_node() { mkdir -p "$(node_dir)/lib/node_modules/max/dist"; : > "$(node_dir)/lib/node_modules/max/dist/entry.js"; }',
           "ensure_git() { :; }",
           'npm_bin() { printf "/usr/bin/true\\n"; }',
           `refresh_gateway_service_if_loaded() { touch ${JSON.stringify(refreshLog)}; }`,
@@ -1223,9 +1223,9 @@ esac
       );
 
       expect(result.status).toBe(1);
-      expect(result.stdout).toContain("Installed Aurotrone CLI did not return a version");
+      expect(result.stdout).toContain("Installed Max CLI did not return a version");
       expect(result.stdout).not.toContain('"event":"done"');
-      expect(result.stdout).not.toContain("Aurotrone installed.");
+      expect(result.stdout).not.toContain("Max installed.");
       expect(existsSync(refreshLog)).toBe(false);
     },
   );
@@ -1240,10 +1240,10 @@ esac
       const home = join(f.root, "home"),
         installRoot = join(f.root, "install-root");
       const tilde = input === "literal tilde";
-      const prefix = join(tilde ? home : installRoot, "aurotrone-local");
-      const repo = join(tilde ? home : installRoot, "aurotrone-source");
+      const prefix = join(tilde ? home : installRoot, "max-local");
+      const repo = join(tilde ? home : installRoot, "max-source");
       const nodeDir = join(prefix, "tools", "node-v24.24.0");
-      const legacy = join(home, "aurotrone", "Peekaboo", "user.txt");
+      const legacy = join(home, "max", "Peekaboo", "user.txt");
       for (const dir of [
         dirname(legacy),
         installRoot,
@@ -1255,12 +1255,12 @@ esac
       }
       writeFileSync(legacy, "keep this checkout");
       f.runtime(
-        `${tilde ? "home" : "install-root"}/aurotrone-local/tools/node-v24.24.0/bin`,
+        `${tilde ? "home" : "install-root"}/max-local/tools/node-v24.24.0/bin`,
         'if [[ "$1" == "--version" ]]; then printf "11.15.0\\n"; elif [[ "$1" == "config" ]]; then printf "null\\n"; fi',
       );
       symlinkSync("node-v24.24.0", join(prefix, "tools", "node"));
       for (const entry of [
-        join(nodeDir, "lib/node_modules/aurotrone/dist/entry.js"),
+        join(nodeDir, "lib/node_modules/max/dist/entry.js"),
         join(repo, "dist/entry.js"),
       ]) {
         mkdirSync(dirname(entry), { recursive: true });
@@ -1276,22 +1276,22 @@ esac
           method === "git"
             ? `
         preflight_fresh_git_disk_space() { :; }; ensure_pnpm() { :; }
-        resolve_git_aurotrone_ref() { printf 'main\\n'; }; checkout_git_aurotrone_ref() { :; }
+        resolve_git_max_ref() { printf 'main\\n'; }; checkout_git_max_ref() { :; }
         git_install_lockfile_flag() { printf '%s\\n' '--no-frozen-lockfile'; }
         run_pnpm() { :; }; git() { return 0; }
         `
             : ""
         }
-        main --${method} ${tilde ? '--prefix "~/aurotrone-local" --git-dir "~/aurotrone-source"' : ""}
+        main --${method} ${tilde ? '--prefix "~/max-local" --git-dir "~/max-source"' : ""}
         cd "$ROOT/other-root"
-        "${prefix}/bin/aurotrone" --version
+        "${prefix}/bin/max" --version
       `,
         {
           ROOT: f.root,
           HOME: home,
-          AUROTRONE_HOME: home,
-          AUROTRONE_GIT_DIR: undefined,
-          AUROTRONE_PREFIX: tilde ? undefined : "aurotrone-local",
+          MAX_HOME: home,
+          MAX_GIT_DIR: undefined,
+          MAX_PREFIX: tilde ? undefined : "max-local",
         },
       );
       expect(result.status, result.stderr || result.stdout).toBe(0);
@@ -1395,7 +1395,7 @@ esac
   });
 
   it("preserves the active runtime when apk provides unsafe SQLite", () => {
-    const root = tempDirs.make("aurotrone-install-cli-preserve-runtime-");
+    const root = tempDirs.make("max-install-cli-preserve-runtime-");
     const bin = join(root, "candidate");
     const prefix = join(root, "prefix");
     const oldRuntime = join(root, "old-runtime");
@@ -1534,14 +1534,14 @@ esac
     const original = readFileSync(activeNode, "utf8");
     symlinkSync("missing-npm", join(f.root, runtime, "bin/npm"));
     symlinkSync("node-v24.24.0", join(f.root, "prefix/tools/node"));
-    f.write(`${runtime}/lib/node_modules/aurotrone/dist/entry.js`, 'console.log("installed-cli");');
+    f.write(`${runtime}/lib/node_modules/max/dist/entry.js`, 'console.log("installed-cli");');
     const cli = f.run(`
-      publish_executable_wrapper "$ROOT/prefix/bin/aurotrone" "$ROOT/prefix/tools/node/bin/node" \
-        "$ROOT/${runtime}/lib/node_modules/aurotrone/dist/entry.js"
+      publish_executable_wrapper "$ROOT/prefix/bin/max" "$ROOT/prefix/tools/node/bin/node" \
+        "$ROOT/${runtime}/lib/node_modules/max/dist/entry.js"
     `);
     expect(cli.status, cli.stderr).toBe(0);
     const expectCli = () => {
-      const result = f.run('"$ROOT/prefix/bin/aurotrone" --version');
+      const result = f.run('"$ROOT/prefix/bin/max" --version');
       expect(result.status, result.stderr).toBe(0);
       expect(result.stdout).toBe("installed-cli\n");
     };
@@ -1598,9 +1598,9 @@ esac
     const prefix = join(f.root, "prefix");
     const oldRuntime = join(prefix, "tools", "node-v22.23.2");
     const active = join(prefix, "tools", "node");
-    const packageContent = '{"name":"aurotrone","version":"2026.9.2"}\n';
+    const packageContent = '{"name":"max","version":"2026.9.2"}\n';
     const packageFile = f.write(
-      "prefix/tools/node-v22.23.2/lib/node_modules/aurotrone/package.json",
+      "prefix/tools/node-v22.23.2/lib/node_modules/max/package.json",
       packageContent,
     );
     f.node("prefix/tools/node-v22.23.2/bin/node", "v22.23.2");
@@ -1655,11 +1655,11 @@ esac
   });
 
   it.each([
-    ["aurotrone@npm:@scope/candidate.tgz@1.0.0", "--allow-scripts=@scope/candidate.tgz"],
+    ["max@npm:@scope/candidate.tgz@1.0.0", "--allow-scripts=@scope/candidate.tgz"],
     ["vendor/repo.tgz", "--allow-scripts=vendor/repo.tgz"],
     [
-      "https://example.invalid/aurotrone.tgz",
-      "--allow-scripts=https://example.invalid/aurotrone.tgz",
+      "https://example.invalid/max.tgz",
+      "--allow-scripts=https://example.invalid/max.tgz",
     ],
   ])("uses npm-resolved lifecycle identity for %s", (spec, expected) => {
     const result = runNpmPolicy(spec);
@@ -1696,8 +1696,8 @@ esac
     ],
     [
       "npm source target",
-      "os_detect() { echo linux; }; AUROTRONE_VERSION=main; install_aurotrone",
-      "npm installs do not support Aurotrone GitHub source targets",
+      "os_detect() { echo linux; }; MAX_VERSION=main; install_max",
+      "npm installs do not support Max GitHub source targets",
       "",
     ],
   ])("rejects %s before installation", (name, body, message, absent) => {

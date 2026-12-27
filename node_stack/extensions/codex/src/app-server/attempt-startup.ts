@@ -5,8 +5,8 @@ import {
   type AgentHarnessRuntimeArtifactBinding,
   type CodexBundleMcpThreadConfig,
   type resolveSandboxContext,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import {
   CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS,
   CodexAppServerUnsafeSubscriptionError,
@@ -34,7 +34,7 @@ import {
 } from "./config.js";
 import {
   resolveCodexAppServerExecutionCwd,
-  resolveCodexExternalSandboxPolicyForAurotroneSandbox,
+  resolveCodexExternalSandboxPolicyForMaxSandbox,
   resolveCodexSandboxEnvironmentSelection,
   shouldRequireCodexSandboxExecServerEnvironment,
 } from "./dynamic-tool-build.js";
@@ -390,7 +390,7 @@ export async function startCodexAttemptThread(params: {
               }
               if (sandboxEnvironmentRequired && !startupSandboxEnvironment) {
                 throw new Error(
-                  "Codex app-server did not register an Aurotrone sandbox exec-server environment.",
+                  "Codex app-server did not register an Max sandbox exec-server environment.",
                 );
               }
             } catch (error) {
@@ -409,7 +409,7 @@ export async function startCodexAttemptThread(params: {
               remoteWorkspaceRoot: params.appServer.remoteWorkspaceRoot,
             });
             const startupSandboxPolicy = startupSandboxEnvironment
-              ? resolveCodexExternalSandboxPolicyForAurotroneSandbox(params.sandbox)
+              ? resolveCodexExternalSandboxPolicyForMaxSandbox(params.sandbox)
               : undefined;
             let startupReservation: CodexThreadRouteReservation | undefined;
             const releaseStartupReservation = () => {

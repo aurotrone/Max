@@ -1,6 +1,6 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import { hasConfiguredSecretInput } from "aurotrone/plugin-sdk/secret-input";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/account-id";
+import { hasConfiguredSecretInput } from "max/plugin-sdk/secret-input";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   resolveConfiguredMatrixAccountIds,
   resolveMatrixDefaultOrOnlyAccountId,

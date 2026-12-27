@@ -1,4 +1,4 @@
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
 import type { SessionEntryReplacementPublication } from "./session-accessor.sqlite-entry-cache.types.js";
 import type { SqliteLifecycleTargetSnapshot } from "./session-accessor.sqlite-entry-equality.js";
 import type { SessionActorVersion } from "./session-actor-state.types.js";
@@ -11,7 +11,7 @@ import type { SessionEntryWritePostimages } from "./session-entry-write-postimag
 import type { SessionParticipantRecord } from "./session-membership-facts.types.js";
 
 type PrepareEntryPatch = (
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
 ) =>
   | {
@@ -27,8 +27,8 @@ type PrepareEntryPatch = (
     }
   | undefined;
 
-const owners = new WeakMap<AurotroneAgentDatabase["db"], PrepareEntryPatch>();
-type ParticipantDatabase = Pick<AurotroneAgentDatabase, "db">;
+const owners = new WeakMap<MaxAgentDatabase["db"], PrepareEntryPatch>();
+type ParticipantDatabase = Pick<MaxAgentDatabase, "db">;
 type ParticipantOwner = {
   read: (
     database: ParticipantDatabase,
@@ -45,7 +45,7 @@ type ParticipantOwner = {
       }
     | undefined;
 };
-const participantOwners = new WeakMap<AurotroneAgentDatabase["db"], ParticipantOwner>();
+const participantOwners = new WeakMap<MaxAgentDatabase["db"], ParticipantOwner>();
 
 export function registerSessionActorParticipantOwner(
   database: ParticipantDatabase,
@@ -75,12 +75,12 @@ export function prepareSessionActorParticipantUpdate(
 }
 
 export function registerSessionActorEntryPatchOwner(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   prepare: PrepareEntryPatch,
 ): void {
   owners.set(database.db, prepare);
 }
 
-export function prepareSessionActorEntryPatch(database: AurotroneAgentDatabase, sessionKey: string) {
+export function prepareSessionActorEntryPatch(database: MaxAgentDatabase, sessionKey: string) {
   return owners.get(database.db)?.(database, sessionKey);
 }

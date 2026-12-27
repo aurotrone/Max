@@ -1,6 +1,6 @@
 import { PassThrough } from "node:stream";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
 defineDiscordVoiceTests((h) => {
@@ -82,7 +82,7 @@ defineDiscordVoiceTests((h) => {
         }
       }
       const after = { reservations: entry.capture.size, retainedPcm: retainedPcm() };
-      if (process.env.AUROTRONE_VOICE_CAPTURE_MEASURE === "1") {
+      if (process.env.MAX_VOICE_CAPTURE_MEASURE === "1") {
         console.log(
           JSON.stringify({
             feedMs,

@@ -11,5 +11,5 @@ function requireTestApi(key: string): unknown {
 }
 
 export function resetGoogleVertexAdcState(): void {
-  (requireTestApi("aurotrone.google.vertexAdcTestApi") as VertexAdcTestApi).reset();
+  (requireTestApi("max.google.vertexAdcTestApi") as VertexAdcTestApi).reset();
 }

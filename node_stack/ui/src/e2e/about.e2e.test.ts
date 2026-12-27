@@ -51,10 +51,10 @@ suite.define(() => {
       await expectAttribute(fact(gatewayFacts, "Built").locator("time"), "datetime").toBe(
         "2026-10-21T11:55:00.000Z",
       );
-      const rail = page.locator("aurotrone-about-page .about-build").last();
+      const rail = page.locator("max-about-page .about-build").last();
 
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
-        const surface = page.locator("aurotrone-about-page");
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
+        const surface = page.locator("max-about-page");
         for (const viewport of [
           { name: "desktop", width: 1280, height: 1000 },
           { name: "mobile", width: 390, height: 1000 },
@@ -89,7 +89,7 @@ suite.define(() => {
       const auro = page.getByRole("button", { name: "Wave hello to Auro" });
       const auroWaving = await auro.evaluate(async (element) => {
         const button = element as HTMLButtonElement;
-        const owner = element.closest("aurotrone-about-page") as
+        const owner = element.closest("max-about-page") as
           | (HTMLElement & {
               updateComplete: Promise<unknown>;
             })

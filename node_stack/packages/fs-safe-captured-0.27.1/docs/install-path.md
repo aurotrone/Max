@@ -9,7 +9,7 @@ import {
   safeDirName,
   safePathSegmentHashed,
   safePathSegmentHashedV2,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 ```
 
 ## `resolveSafeInstallDir`
@@ -108,7 +108,7 @@ unless their full SHA-256 digests collide. The lowercase ASCII output also
 preserves that distinction on case-insensitive and Unicode-normalizing volumes.
 
 The stable V2 digest recipe is SHA-256 of the UTF-8 bytes of
-`"@aurotrone/fs-safe:install-path:v2\0"`, followed by the UTF-16LE bytes of
+`"@max/fs-safe:install-path:v2\0"`, followed by the UTF-16LE bytes of
 `input.trim()`, without a byte-order mark. The NUL-terminated prefix separates
 this use of SHA-256 from other hash domains. UTF-16LE preserves exact JavaScript
 code units, including lone surrogates. Inputs are not case-folded or Unicode
@@ -159,8 +159,8 @@ encoder selected by `resolveSafeInstallDir` remain unchanged for compatibility.
 ### Install a plugin
 
 ```ts
-import { resolveSafeInstallDir, assertCanonicalPathWithinBase, safePathSegmentHashedV2 } from "@aurotrone/fs-safe/advanced";
-import { extractArchive } from "@aurotrone/fs-safe/archive";
+import { resolveSafeInstallDir, assertCanonicalPathWithinBase, safePathSegmentHashedV2 } from "@max/fs-safe/advanced";
+import { extractArchive } from "@max/fs-safe/archive";
 import fs from "node:fs/promises";
 
 const r = resolveSafeInstallDir({

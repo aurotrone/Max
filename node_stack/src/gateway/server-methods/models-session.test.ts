@@ -1,4 +1,4 @@
-import { asNullableRecord, expectDefined } from "@aurotrone/normalization-core";
+import { asNullableRecord, expectDefined } from "@max/normalization-core";
 import { expect, it as baseIt, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import type { AgentHarnessSessionRuntimeOwnership } from "../../agents/harness/types.js";
@@ -11,16 +11,16 @@ import {
   toDatabaseOptions,
 } from "../../config/sessions/session-accessor.sqlite-scope.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { hasAurotroneAgentDatabaseAsyncResources } from "../../state/aurotrone-agent-db-resources.js";
+import { hasMaxAgentDatabaseAsyncResources } from "../../state/max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
   clearUserProfileAuthLink,
   listUserProfileAuthLinks,
@@ -32,9 +32,9 @@ import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setCanonicalUserProfileRole } from "../../state/user-profile-writes.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import {
   registerGatewayModelCatalogPrivateAccess,
@@ -56,14 +56,14 @@ function writeSessionFixture(
   scope: Parameters<typeof patchSessionEntryCore>[0],
   patch: Partial<SessionEntry>,
 ) {
-  openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
+  openMaxAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
   return patchSessionEntryCore(scope, () => patch, {
     skipMaintenance: true,
     fallbackEntry: createFallbackSessionEntry(patch),
   });
 }
 
-function fixture(state: AurotroneTestState) {
+function fixture(state: MaxTestState) {
   const person = ensureProfileForEmail("catalog-reader@example.test");
   const authProfileId = connectChatMetadataAccount(person.id);
   const config = {
@@ -76,7 +76,7 @@ function fixture(state: AurotroneTestState) {
         },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   setRuntimeConfigSnapshot(config);
   const owner = createChatMetadataOwner(
     config,
@@ -170,15 +170,15 @@ const isolated = {
 
 function withFixture(run: (f: ReturnType<typeof fixture>) => Promise<void>) {
   return () =>
-    withAurotroneTestState(isolated, async (state) => {
+    withMaxTestState(isolated, async (state) => {
       const f = fixture(state);
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
       await state.writeConfig(f.config);
       try {
         await run(f);
       } finally {
-        await closeAurotroneAgentDatabasesAsync(state.root);
-        expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(false);
+        await closeMaxAgentDatabasesAsync(state.root);
+        expect(hasMaxAgentDatabaseAsyncResources()).toBe(false);
       }
     });
 }
@@ -260,7 +260,7 @@ it("shares selection revisions with events, ignoring activity", async (f) => {
     [{ label: "Renamed", updatedAt: 2, lastReadAt: 2 }, false],
     [{ authProfileOverride: "openai:shared" }, true],
     [{ modelOverride: "gpt-5.6-luna", providerOverride: "openai" }, true],
-    [{ agentRuntimeOverride: "aurotrone" }, true],
+    [{ agentRuntimeOverride: "max" }, true],
     [{ lifecycleRevision: "replacement" }, true],
   ] satisfies Array<[Partial<SessionEntry>, boolean]>) {
     await writeSessionFixture(scope, patch);
@@ -278,7 +278,7 @@ it("shares selection revisions with events, ignoring activity", async (f) => {
       key: scope.sessionKey,
       entry,
       store: { [scope.sessionKey]: entry },
-      storePath: openAurotroneAgentDatabase(scope).path,
+      storePath: openMaxAgentDatabase(scope).path,
       preparedAcpMeta: null,
       preparedRepositoryWorkspace: null,
       activeModel: null,
@@ -347,12 +347,12 @@ it.each([
           lifecycleRevision: "replacement",
         });
       } else if (change === "store close" || change === "same-file reopen") {
-        const database = openAurotroneAgentDatabase(scope);
+        const database = openMaxAgentDatabase(scope);
         if (change === "same-file reopen") {
-          await closeAurotroneAgentDatabaseByPathAsync(database.path);
-          openAurotroneAgentDatabase(scope);
+          await closeMaxAgentDatabaseByPathAsync(database.path);
+          openMaxAgentDatabase(scope);
         } else {
-          closeAurotroneAgentDatabaseByPath(database.path);
+          closeMaxAgentDatabaseByPath(database.path);
           closedStorePath = database.path;
         }
       } else if (change === "profile alias change") {
@@ -381,7 +381,7 @@ it.each([
       retryAfterMs: 0,
     });
     if (closedStorePath) {
-      await closeAurotroneAgentDatabaseByPathAsync(closedStorePath);
+      await closeMaxAgentDatabaseByPathAsync(closedStorePath);
     }
   }
 });
@@ -481,7 +481,7 @@ it("shares native selection revisions with rows without borrowing host auth", as
         key: scope.sessionKey,
         entry,
         store: { [scope.sessionKey]: entry },
-        storePath: openAurotroneAgentDatabase(scope).path,
+        storePath: openMaxAgentDatabase(scope).path,
         preparedAcpMeta: null,
         preparedRepositoryWorkspace: null,
         preparedRuntimeOwnership: ownership,

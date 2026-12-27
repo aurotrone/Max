@@ -41,7 +41,7 @@ export function createTerminalReleaseHarness(options?: {
     terminalDynamicToolReleaseCheckScheduled: false,
     resolveCompletion: vi.fn(),
   };
-  const pendingAurotroneDynamicToolCompletionIds = new Set<string>();
+  const pendingMaxDynamicToolCompletionIds = new Set<string>();
   const activeTurnItemIds = new Set<string>();
   const client = {
     request,
@@ -111,7 +111,7 @@ export function createTerminalReleaseHarness(options?: {
     noteProgress: vi.fn(),
     deadlines: { beginSettlement: vi.fn() },
     activeTurnItemIds,
-    pendingAurotroneDynamicToolCompletionIds,
+    pendingMaxDynamicToolCompletionIds,
     steeringQueueRef: { current: { ...steeringQueue, cancel, sealAdmission, drainBeforeCancel } },
     interruptTurn: (turnId: string) =>
       interruptCodexTurnAndWaitBestEffort(client as never, {
@@ -207,7 +207,7 @@ export function createTerminalReleaseHarness(options?: {
         }),
       ),
     order,
-    pendingAurotroneDynamicToolCompletionIds,
+    pendingMaxDynamicToolCompletionIds,
     request,
     resolveCompletion: state.resolveCompletion,
     state,

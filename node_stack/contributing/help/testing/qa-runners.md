@@ -14,7 +14,7 @@ CI runs QA Lab in dedicated workflows. Agentic parity is nested under
 `QA-Lab - All Lanes` and release validation, not a standalone PR workflow.
 Broad validation should use `Full Release Validation` with
 `rerun_group=qa-parity` for parity or `rerun_group=qa-live` for live QA.
-The direct `Aurotrone Release Checks` child alone may use `rerun_group=qa` as a
+The direct `Max Release Checks` child alone may use `rerun_group=qa` as a
 manual aggregate of both groups. Stable/full, soak-enabled, and explicit
 `qa-live` release checks include the QA-live Matrix and Telegram lanes. Bounded
 beta-publish `all` without soak runs parity but defers those live lanes to
@@ -28,18 +28,18 @@ avoid normal provider-plugin startup. These live transport gateways disable
 memory search; memory behavior stays covered by the QA parity suites.
 
 Full release live media shards use
-`ghcr.io/aurotrone/aurotrone-live-media-runner:ubuntu-24.04`, which already has
+`ghcr.io/max/Max-live-media-runner:ubuntu-24.04`, which already has
 `ffmpeg` and `ffprobe`. Docker live model/backend shards use the shared
-`ghcr.io/aurotrone/aurotrone-live-test:<sha>` image built once per selected
-commit, then pull it with `AUROTRONE_SKIP_DOCKER_BUILD=1` instead of rebuilding
+`ghcr.io/max/Max-live-test:<sha>` image built once per selected
+commit, then pull it with `MAX_SKIP_DOCKER_BUILD=1` instead of rebuilding
 inside every shard.
 
-- `pnpm aurotrone qa suite`
+- `pnpm max qa suite`
   - Runs repo-backed QA scenarios directly on the host.
   - Writes top-level `qa-evidence.json`, `qa-suite-summary.json`, and
     `qa-suite-report.md` artifacts for the selected scenario set, including
     mixed flow, Vitest, and Playwright scenario selections.
-  - When dispatched by `pnpm aurotrone qa run --qa-profile <profile>`, embeds
+  - When dispatched by `pnpm max qa run --qa-profile <profile>`, embeds
     the selected taxonomy profile scorecard in the same `qa-evidence.json`.
     `smoke-ci` writes slim evidence (`evidenceMode: "slim"`, no per-entry
     `execution`). `release` covers the curated release-readiness slice; `all`
@@ -56,7 +56,7 @@ inside every shard.
     Child temporary files and default compiler caches stay in the worker's
     temporary root and are removed after its processes stop. Parent temporary
     paths and runtime environment patches do not redirect this scratch storage.
-    `AUROTRONE_QA_KEEP_TEMP=1` retains that root for debugging.
+    `MAX_QA_KEEP_TEMP=1` retains that root for debugging.
     Gateway stdout and stderr are streamed to debug files with at most 4 MiB of
     pending writes per stream. If a sink stops keeping up, the suite fails with
     a `log backlog exceeded` error and stops its child. Check the output disk
@@ -71,15 +71,15 @@ inside every shard.
     `aimock` starts a local AIMock-backed provider server for experimental
     fixture and protocol-mock coverage without replacing the scenario-aware
     `mock-openai` lane.
-  - Live runs copy selected provider overrides from the normal JSON5 Aurotrone
-    config. `AUROTRONE_QA_LIVE_PROVIDER_CONFIG_PATH` overrides
-    `AUROTRONE_CONFIG_PATH`; otherwise QA reads `~/.aurotrone/aurotrone.json`.
+  - Live runs copy selected provider overrides from the normal JSON5 Max
+    config. `MAX_QA_LIVE_PROVIDER_CONFIG_PATH` overrides
+    `MAX_CONFIG_PATH`; otherwise QA reads `~/.max/Max.json`.
     Selected model credentials also retain their referenced SecretRef provider
     definitions and source policy. File-provider paths are resolved before the
     child receives its isolated home. Unrelated resolver definitions, host
     secret-store data, installed secret plugins, and opaque exec dependencies
     are not copied; those dependencies must already work in the QA environment.
-- `pnpm aurotrone qa coverage --match <query>`
+- `pnpm max qa coverage --match <query>`
   - Searches scenario IDs, titles, surfaces, coverage IDs, docs refs, code
     refs, plugins, and provider requirements, then prints matching suite
     targets.
@@ -94,7 +94,7 @@ inside every shard.
     CPU/RSS evidence, runs a live OpenAI turn, and checks adversarial
     diagnostics. Requires live OpenAI auth such as `OPENAI_API_KEY`. In
     hydrated Testbox sessions it automatically sources the Testbox live-auth
-    profile when the `aurotrone-testbox-env` helper is present.
+    profile when the `max-testbox-env` helper is present.
     The helper is for live lanes; non-live Vitest workers drop credential env
     variables. Wrapper Testbox runs redact hydrated profile values from streamed
     output, which also cleans Crabbox failure bundles. Direct `crabbox` or
@@ -111,7 +111,7 @@ inside every shard.
     gateway peg regression.
   - Runs against built `dist` artifacts; run a build first when the checkout
     does not already have fresh runtime output.
-- `pnpm aurotrone qa suite --runner multipass`
+- `pnpm max qa suite --runner multipass`
   - Runs the same QA suite inside a disposable Multipass Linux VM, keeping
     the same scenario-selection and provider/model flags as `qa suite`.
   - Live runs forward the QA auth inputs practical for the guest:
@@ -131,16 +131,16 @@ inside every shard.
     Telegram by default, verifies the packaged plugin runtime loads without
     startup dependency repair, runs doctor, and runs one local agent turn
     against a mocked OpenAI endpoint.
-  - Use `AUROTRONE_NPM_ONBOARD_CHANNEL=discord` to run the same packaged-install
+  - Use `MAX_NPM_ONBOARD_CHANNEL=discord` to run the same packaged-install
     lane with Discord.
 - `pnpm test:docker:session-runtime-context`
   - Runs a repeatable built-app Docker smoke check for embedded runtime context
-    transcripts. Verifies hidden Aurotrone runtime context persists as a
+    transcripts. Verifies hidden Max runtime context persists as a
     non-display custom message instead of leaking into the visible user
     turn, then seeds an affected broken session JSONL and verifies
-    `aurotrone doctor --fix` rewrites it to the active branch with a backup.
+    `max doctor --fix` rewrites it to the active branch with a backup.
 - `pnpm test:docker:npm-telegram-live`
-  - Installs an Aurotrone package candidate in Docker, runs installed-package
+  - Installs an Max package candidate in Docker, runs installed-package
     onboarding, configures Telegram through the installed CLI, then reuses
     the live Telegram QA lane with that installed package as the SUT
     Gateway.
@@ -148,20 +148,20 @@ inside every shard.
     dependencies, and private SDK build. The installed package remains the
     absolute CLI, Gateway, and bundled-plugin runtime under test, and its CLI
     writes the package candidate's persisted auth state.
-  - Defaults to `AUROTRONE_NPM_TELEGRAM_PACKAGE_SPEC=aurotrone@beta`; set
-    `AUROTRONE_NPM_TELEGRAM_PACKAGE_TGZ=/path/to/aurotrone-current.tgz` or
-    `AUROTRONE_CURRENT_PACKAGE_TGZ` to test a resolved local tarball instead
+  - Defaults to `MAX_NPM_TELEGRAM_PACKAGE_SPEC=max@beta`; set
+    `MAX_NPM_TELEGRAM_PACKAGE_TGZ=/path/to/max-current.tgz` or
+    `MAX_CURRENT_PACKAGE_TGZ` to test a resolved local tarball instead
     of installing from the registry.
   - Emits repeated RTT timing in `qa-evidence.json` by default with
-    `AUROTRONE_NPM_TELEGRAM_RTT_SAMPLES=20`. Override
-    `AUROTRONE_NPM_TELEGRAM_RTT_SAMPLES`,
-    `AUROTRONE_NPM_TELEGRAM_RTT_TIMEOUT_MS`, or
-    `AUROTRONE_NPM_TELEGRAM_RTT_MAX_FAILURES` to tune the run.
-    `AUROTRONE_NPM_TELEGRAM_RTT_CHECKS` accepts zero or exactly one registered
+    `MAX_NPM_TELEGRAM_RTT_SAMPLES=20`. Override
+    `MAX_NPM_TELEGRAM_RTT_SAMPLES`,
+    `MAX_NPM_TELEGRAM_RTT_TIMEOUT_MS`, or
+    `MAX_NPM_TELEGRAM_RTT_MAX_FAILURES` to tune the run.
+    `MAX_NPM_TELEGRAM_RTT_CHECKS` accepts zero or exactly one registered
     Telegram QA scenario id. When omitted, the normal lane samples
     `channel-canary`; focused non-RTT scenario runs stay check-free. An explicit
     RTT scenario is included in scenario selection automatically, so callers do
-    not need to repeat it in `AUROTRONE_NPM_TELEGRAM_SCENARIOS`. Multiple ids
+    not need to repeat it in `MAX_NPM_TELEGRAM_SCENARIOS`. Multiple ids
     fail immediately, while unknown or inapplicable ids fail the shared scenario
     validation. The package runner promotes the selected RTT scenario once to
     the first position before the remaining taxonomy-backed fail-fast release
@@ -171,14 +171,14 @@ inside every shard.
     observed by another scenario participant. Delivery-only scenarios use their
     observed outbound route and need no additional catalog metadata.
   - Uses the same Convex-leased Test Server userbot credentials as
-    `pnpm aurotrone qa telegram`. Set `AUROTRONE_QA_CONVEX_SITE_URL` and the
+    `pnpm max qa telegram`. Set `MAX_QA_CONVEX_SITE_URL` and the
     secret for the selected role. The Docker wrapper selects Convex by default.
   - The wrapper validates Convex credential env on the host before Docker
     build/install work. Set
-    `AUROTRONE_NPM_TELEGRAM_SKIP_CREDENTIAL_PREFLIGHT=1` only when
+    `MAX_NPM_TELEGRAM_SKIP_CREDENTIAL_PREFLIGHT=1` only when
     deliberately debugging pre-credential setup.
-  - `AUROTRONE_NPM_TELEGRAM_CREDENTIAL_ROLE=ci|maintainer` overrides the
-    shared `AUROTRONE_QA_CREDENTIAL_ROLE` for this lane only. With no role, the
+  - `MAX_NPM_TELEGRAM_CREDENTIAL_ROLE=ci|maintainer` overrides the
+    shared `MAX_QA_CREDENTIAL_ROLE` for this lane only. With no role, the
     wrapper uses `ci` in CI and `maintainer` outside CI.
   - GitHub Actions exposes this lane as the manual maintainer workflow
     `NPM Telegram Beta E2E`. It does not run on merge. The workflow uses the
@@ -191,7 +191,7 @@ inside every shard.
   against one candidate package. It accepts a Git ref, published npm spec,
   HTTPS tarball URL plus SHA-256, trusted-URL policy, or tarball artifact
   from another run (`source=ref|npm|url|trusted-url|artifact`), uploads the
-  normalized `aurotrone-current.tgz` as `package-under-test`, then runs the
+  normalized `max-current.tgz` as `package-under-test`, then runs the
   existing Docker E2E scheduler with `smoke`, `package`, `product`, `full`,
   or `custom` lane profiles. Set `telegram_mode=mock-openai` or
   `live-frontier` to run the Telegram QA workflow against the same
@@ -199,11 +199,11 @@ inside every shard.
   - For legacy Telegram topic bindings across a published-driver update, select
     `suite_profile=telegram`, `telegram_mode=mock-openai`, and the single scenario
     `telegram-published-upgrade-bindings`. Supply `package_spec` as an exact
-    published baseline, such as `aurotrone@2026.9.6`, and resolve the candidate
+    published baseline, such as `max@2026.9.6`, and resolve the candidate
     through `source=ref` or a verified tarball artifact. This scenario installs
     the baseline before leasing Test Server credentials, lets it spawn a
     thread-bound child that takes over the forum topic, and runs that
-    installation's normal `aurotrone update` against the candidate. It checks that
+    installation's normal `max update` against the candidate. It checks that
     the topic routes back to the parent session after activation and another
     Gateway restart while the child session stays intact, including all three
     orderly shutdowns. Raw credential, session, and transport state stays in
@@ -214,7 +214,7 @@ inside every shard.
 ```bash
 gh workflow run package-acceptance.yml --ref main \
   -f source=npm \
-  -f package_spec=aurotrone@beta \
+  -f package_spec=max@beta \
   -f suite_profile=product \
   -f telegram_mode=mock-openai
 ```
@@ -224,7 +224,7 @@ gh workflow run package-acceptance.yml --ref main \
 ```bash
 gh workflow run package-acceptance.yml --ref main \
   -f source=url \
-  -f package_url=https://registry.npmjs.org/aurotrone/-/aurotrone-VERSION.tgz \
+  -f package_url=https://registry.npmjs.org/max/-/max-VERSION.tgz \
   -f package_sha256=<sha256> \
   -f suite_profile=package
 ```
@@ -235,12 +235,12 @@ gh workflow run package-acceptance.yml --ref main \
 gh workflow run package-acceptance.yml --ref main \
   -f source=trusted-url \
   -f trusted_source_id=enterprise-artifactory \
-  -f package_url=https://packages.example.internal:8443/artifactory/aurotrone/aurotrone-VERSION.tgz \
+  -f package_url=https://packages.example.internal:8443/artifactory/max/Max-VERSION.tgz \
   -f package_sha256=<sha256> \
   -f suite_profile=package
 ```
 
-`source=trusted-url` reads `.github/package-trusted-sources.json` from the trusted workflow ref and does not accept URL credentials or a workflow-input private-network bypass. If the named policy declares bearer auth, configure the fixed `AUROTRONE_TRUSTED_PACKAGE_TOKEN` secret.
+`source=trusted-url` reads `.github/package-trusted-sources.json` from the trusted workflow ref and does not accept URL credentials or a workflow-input private-network bypass. If the named policy declares bearer auth, configure the fixed `MAX_TRUSTED_PACKAGE_TOKEN` secret.
 
 - Artifact proof downloads a tarball artifact from another Actions run:
 
@@ -253,7 +253,7 @@ gh workflow run package-acceptance.yml --ref main \
 ```
 
 - `pnpm test:docker:plugins`
-  - Packs and installs the current Aurotrone build in Docker, starts the
+  - Packs and installs the current Max build in Docker, starts the
     Gateway with OpenAI configured, then enables bundled channel/plugins via
     config edits.
   - Verifies setup discovery leaves unconfigured downloadable plugins
@@ -261,13 +261,13 @@ gh workflow run package-acceptance.yml --ref main \
     downloadable plugin explicitly, and a second restart does not run
     hidden dependency repair.
   - Also installs a known older npm baseline, enables Telegram before
-    running `aurotrone update --tag <candidate>`, and verifies the
+    running `max update --tag <candidate>`, and verifies the
     candidate's post-update doctor cleans legacy plugin dependency debris
     without a harness-side postinstall repair.
 - `pnpm test:parallels:npm-update`
   - Runs the native packaged-install update smoke across Parallels guests.
     Each selected platform first installs the requested baseline package,
-    then runs the installed `aurotrone update` command in the same guest and
+    then runs the installed `max update` command in the same guest and
     verifies the installed version, update status, gateway readiness, and
     one local agent turn.
   - Use `--platform macos`, `--platform windows`, or `--platform linux`
@@ -275,7 +275,7 @@ gh workflow run package-acceptance.yml --ref main \
     path and per-lane status.
   - The OpenAI lane uses `openai/gpt-5.6-luna` for the live agent-turn proof by
     default. Pass `--model <provider/model>` or set
-    `AUROTRONE_PARALLELS_OPENAI_MODEL` to validate another OpenAI model.
+    `MAX_PARALLELS_OPENAI_MODEL` to validate another OpenAI model.
   - Wrap long local runs in a host timeout so Parallels transport stalls
     cannot consume the rest of the testing window:
 
@@ -285,7 +285,7 @@ gh workflow run package-acceptance.yml --ref main \
     ```
 
   - The script writes nested lane logs under
-    `/tmp/aurotrone-parallels-npm-update.*`. Inspect `windows-update.log`,
+    `/tmp/max-parallels-npm-update.*`. Inspect `windows-update.log`,
     `macos-update.log`, or `linux-update.log` before assuming the outer
     wrapper is hung.
   - Windows update can spend 10 to 15 minutes in post-update doctor and
@@ -299,10 +299,10 @@ gh workflow run package-acceptance.yml --ref main \
     understanding load through bundled runtime APIs even when the agent
     turn itself only checks a simple text response.
 
-- `pnpm aurotrone qa aimock`
+- `pnpm max qa aimock`
   - Starts only the local AIMock provider server for direct protocol smoke
     testing.
-- `pnpm aurotrone qa buzz`
+- `pnpm max qa buzz`
   - Runs the Buzz live QA lane against a real relay room using dedicated driver
     and SUT identities.
   - Local runs use `--credential-file <path>` with `relayUrl`, `roomId`,
@@ -314,17 +314,17 @@ gh workflow run package-acceptance.yml --ref main \
   - Supports `--credential-source convex` with a pooled `kind: "buzz"` row.
     Both public keys must be relay/room members, and the SUT must have the
     **Bot** room role. Never use a human owner or admin private key.
-- `pnpm aurotrone qa matrix`
+- `pnpm max qa matrix`
   - Runs the Matrix live QA lane against a disposable Docker-backed Tuwunel
     homeserver. Source-checkout only - packaged installs do not ship
     `qa-lab`.
   - Full CLI, profile/scenario catalog, env vars, and artifact layout:
-    [Matrix smoke lanes](https://docs.aurotrone.ai/concepts/qa-e2e-automation#matrix-live-lane).
-- `pnpm aurotrone qa telegram`
+    [Matrix smoke lanes](https://docs.max.ai/concepts/qa-e2e-automation#matrix-live-lane).
+- `pnpm max qa telegram`
   - Runs the Telegram live QA lane on Telegram's Test Server with one
     Convex-leased SUT bot and one independent TDLib user session.
   - Uses `--credential-source convex` by default and rejects `env`. Provide
-    `AUROTRONE_QA_CONVEX_SITE_URL` and the secret for the selected
+    `MAX_QA_CONVEX_SITE_URL` and the secret for the selected
     `--credential-role`.
   - Defaults cover canary, mention gating, command addressing, `/status`,
     bot-to-bot mentioned replies, and core native command replies.
@@ -341,12 +341,12 @@ gh workflow run package-acceptance.yml --ref main \
 
 Live transport lanes share one standard contract so new transports do not
 drift; the per-lane coverage matrix lives in
-[QA overview - Live transport coverage](https://docs.aurotrone.ai/concepts/qa-e2e-automation#buzz%2C-discord%2C-slack%2C-telegram%2C-and-whatsapp-qa-reference).
+[QA overview - Live transport coverage](https://docs.max.ai/concepts/qa-e2e-automation#buzz%2C-discord%2C-slack%2C-telegram%2C-and-whatsapp-qa-reference).
 `qa-channel` is the broad synthetic suite and is not part of that matrix.
 
 ### Shared Telegram credentials via Convex (v1)
 
-When `--credential-source convex` (or `AUROTRONE_QA_CREDENTIAL_SOURCE=convex`)
+When `--credential-source convex` (or `MAX_QA_CREDENTIAL_SOURCE=convex`)
 is enabled for live transport QA, QA lab acquires an exclusive lease from a
 Convex-backed pool, heartbeats that lease while the lane is running, and
 releases the lease on shutdown. Telegram always uses this source. The section
@@ -357,36 +357,36 @@ Reference Convex project scaffold: `qa/convex-credential-broker/`
 
 Required env vars:
 
-- `AUROTRONE_QA_CONVEX_SITE_URL` (for example `https://your-deployment.convex.site`)
+- `MAX_QA_CONVEX_SITE_URL` (for example `https://your-deployment.convex.site`)
 - One secret for the selected role:
-  - `AUROTRONE_QA_CONVEX_SECRET_MAINTAINER` for `maintainer`
-  - `AUROTRONE_QA_CONVEX_SECRET_CI` for `ci`
+  - `MAX_QA_CONVEX_SECRET_MAINTAINER` for `maintainer`
+  - `MAX_QA_CONVEX_SECRET_CI` for `ci`
 - Credential role selection:
   - CLI: `--credential-role maintainer|ci`
-  - Env default: `AUROTRONE_QA_CREDENTIAL_ROLE` (defaults to `ci` in CI, `maintainer` otherwise)
+  - Env default: `MAX_QA_CREDENTIAL_ROLE` (defaults to `ci` in CI, `maintainer` otherwise)
 
 Optional env vars:
 
-- `AUROTRONE_QA_CREDENTIAL_LEASE_TTL_MS` (default `1200000`)
-- `AUROTRONE_QA_CREDENTIAL_HEARTBEAT_INTERVAL_MS` (default `30000`)
-- `AUROTRONE_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS` (default `90000`)
-- `AUROTRONE_QA_CREDENTIAL_HTTP_TIMEOUT_MS` (default `15000`)
-- `AUROTRONE_QA_CONVEX_ENDPOINT_PREFIX` (default `/qa-credentials/v1`)
-- `AUROTRONE_QA_CREDENTIAL_OWNER_ID` (optional trace id)
-- `AUROTRONE_QA_ALLOW_INSECURE_HTTP=1` allows loopback `http://` Convex URLs for local-only development.
+- `MAX_QA_CREDENTIAL_LEASE_TTL_MS` (default `1200000`)
+- `MAX_QA_CREDENTIAL_HEARTBEAT_INTERVAL_MS` (default `30000`)
+- `MAX_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS` (default `90000`)
+- `MAX_QA_CREDENTIAL_HTTP_TIMEOUT_MS` (default `15000`)
+- `MAX_QA_CONVEX_ENDPOINT_PREFIX` (default `/qa-credentials/v1`)
+- `MAX_QA_CREDENTIAL_OWNER_ID` (optional trace id)
+- `MAX_QA_ALLOW_INSECURE_HTTP=1` allows loopback `http://` Convex URLs for local-only development.
 
-`AUROTRONE_QA_CONVEX_SITE_URL` should use `https://` in normal operation.
+`MAX_QA_CONVEX_SITE_URL` should use `https://` in normal operation.
 
 Maintainer admin commands (pool add/remove/list) require
-`AUROTRONE_QA_CONVEX_SECRET_MAINTAINER` specifically.
+`MAX_QA_CONVEX_SECRET_MAINTAINER` specifically.
 
 CLI helpers for maintainers:
 
 ```bash
-pnpm aurotrone qa credentials doctor
-pnpm aurotrone qa credentials add --kind telegram --payload-file qa/telegram-credential.json
-pnpm aurotrone qa credentials list --kind telegram
-pnpm aurotrone qa credentials remove --credential-id <credential-id>
+pnpm max qa credentials doctor
+pnpm max qa credentials add --kind telegram --payload-file qa/telegram-credential.json
+pnpm max qa credentials list --kind telegram
+pnpm max qa credentials remove --credential-id <credential-id>
 ```
 
 Use `doctor` before live runs to check the Convex site URL, broker secrets,
@@ -394,7 +394,7 @@ endpoint prefix, HTTP timeout, and admin/list reachability without printing
 secret values. Use `--json` for machine-readable output in scripts and CI
 utilities.
 
-Default endpoint contract (`AUROTRONE_QA_CONVEX_SITE_URL` + `/qa-credentials/v1`).
+Default endpoint contract (`MAX_QA_CONVEX_SITE_URL` + `/qa-credentials/v1`).
 Requests authenticate with an `Authorization: Bearer <role secret>` header;
 bodies below omit that header:
 
@@ -442,8 +442,8 @@ for Slack rows.
 ### Adding a channel to QA
 
 The architecture and scenario-helper names for new channel adapters live in
-[QA overview - Adding a channel](https://docs.aurotrone.ai/concepts/qa-e2e-automation#adding-a-channel).
+[QA overview - Adding a channel](https://docs.max.ai/concepts/qa-e2e-automation#adding-a-channel).
 The minimum bar: implement the transport runner on the shared `qa-lab` host
 API, add an `adapterFactory` for shared scenarios, declare `qaRunners` in the
-plugin manifest, mount as `aurotrone qa <runner>`, and author scenarios under
+plugin manifest, mount as `max qa <runner>`, and author scenarios under
 `qa/scenarios/`.

@@ -60,8 +60,8 @@ describe("Docker MCP launch argument boundary", () => {
 
   it.each([
     ["docker", ["run", "--cidfile", "/tmp/user.cid", "image"]],
-    ["docker", ["run", "--label", "aurotrone.mcp.state=other", "image"]],
-    ["docker", ["run", "-l=aurotrone.mcp.launch=other", "image"]],
+    ["docker", ["run", "--label", "max.mcp.state=other", "image"]],
+    ["docker", ["run", "-l=max.mcp.launch=other", "image"]],
     ["docker", ["run", "--label-file", "labels.txt", "image"]],
     ["docker", ["run", "--detach", "image"]],
     ["docker", ["--context", "other", "run", "image"]],

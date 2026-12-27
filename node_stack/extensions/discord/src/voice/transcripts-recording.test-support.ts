@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { PassThrough } from "node:stream";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type { DiscordVoiceTestHarness } from "./voice-test-harness.test-support.js";
 
 export function createDiscordRecordingFixture({
@@ -20,7 +20,7 @@ export function createDiscordRecordingFixture({
   return async function fixture(
     mode: "agent-proxy" | "bidi" | "stt-tts" = "agent-proxy",
     occupied = false,
-    cfg: AurotroneConfig = {},
+    cfg: MaxConfig = {},
     roleGated = false,
   ) {
     const client = createClient();

@@ -52,7 +52,7 @@ describe("runGuidedOnboarding quick start", () => {
       expect(transcript).toContain("Local setup");
       const completion =
         choice === "skip"
-          ? "Aurotrone setup is saved. Connect AI before opening chat."
+          ? "Max setup is saved. Connect AI before opening chat."
           : "Everything's in place.";
       expect(transcript.split(completion)).toHaveLength(2);
       if (choice === "skip") {
@@ -81,7 +81,7 @@ describe("runGuidedOnboarding quick start", () => {
     const runtime = makeRuntime();
     await runGuidedOnboardingImpl({}, runtime, deps);
     expect(prompter.confirm).toHaveBeenCalledExactlyOnceWith({
-      message: "Keep Aurotrone running in the background?",
+      message: "Keep Max running in the background?",
       initialValue: true,
     });
     expect(prompter.text).not.toHaveBeenCalled();
@@ -110,7 +110,7 @@ describe("runGuidedOnboarding quick start", () => {
     const securityNotes = vi
       .mocked(prompter.note)
       .mock.calls.filter(([message]) =>
-        message.includes("https://docs.aurotrone.ai/gateway/security"),
+        message.includes("https://docs.max.ai/gateway/security"),
       );
     expect(securityNotes).toHaveLength(1);
     expect(prompter.note).not.toHaveBeenCalledWith(
@@ -270,7 +270,7 @@ describe("runGuidedOnboarding quick start", () => {
     );
     expect(prompter.confirm).toHaveBeenCalledTimes(2);
     expect(prompter.confirm).toHaveBeenLastCalledWith({
-      message: "Keep Aurotrone running in the background?",
+      message: "Keep Max running in the background?",
       initialValue: true,
     });
     expect(prompter.note).toHaveBeenCalledWith(
@@ -310,7 +310,7 @@ describe("runGuidedOnboarding quick start", () => {
     await runGuidedOnboardingImpl({}, runtime, deps);
 
     expect(prompter.confirm).toHaveBeenLastCalledWith({
-      message: "Keep Aurotrone running in the background?",
+      message: "Keep Max running in the background?",
       initialValue: true,
     });
     expect(deps.applySetup).toHaveBeenCalledWith(
@@ -455,13 +455,13 @@ describe("runGuidedOnboarding quick start", () => {
     async (kind, handoffMode, locale) => {
       await withEnvAsync(
         {
-          AUROTRONE_PROFILE: undefined,
-          AUROTRONE_CONTAINER_HINT: undefined,
-          AUROTRONE_LOCALE: locale,
+          MAX_PROFILE: undefined,
+          MAX_CONTAINER_HINT: undefined,
+          MAX_LOCALE: locale,
         },
         async () => {
           const entrypoint = await setEntrypoint(
-            testTempDirs.make("aurotrone-guided-entrypoint-"),
+            testTempDirs.make("max-guided-entrypoint-"),
             kind,
           );
           if (kind === "npx") {
@@ -482,13 +482,13 @@ describe("runGuidedOnboarding quick start", () => {
             .mock.calls.map(([message]) => message)
             .join("\n");
           if (kind === "npx") {
-            expect(notes).toContain(`npx aurotrone@${VERSION} onboard`);
-            expect(notes).toContain(`npx aurotrone@${VERSION} channels add`);
-            expect(notes).toContain(`npx aurotrone@${VERSION} dashboard`);
-            expect(notes).not.toContain("`aurotrone onboard`");
+            expect(notes).toContain(`npx max@${VERSION} onboard`);
+            expect(notes).toContain(`npx max@${VERSION} channels add`);
+            expect(notes).toContain(`npx max@${VERSION} dashboard`);
+            expect(notes).not.toContain("`max onboard`");
           } else {
             expect(notes).toContain(
-              "Add AI later: re-run `aurotrone onboard`\nAfter AI connects, add a channel: `aurotrone channels add`\nOpen the dashboard: `aurotrone dashboard`",
+              "Add AI later: re-run `max onboard`\nAfter AI connects, add a channel: `max channels add`\nOpen the dashboard: `max dashboard`",
             );
           }
         },

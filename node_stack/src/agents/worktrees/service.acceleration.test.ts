@@ -2,7 +2,7 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import { hostname } from "node:os";
 import path from "node:path";
-import { probeTreeClone, readCloneFileMetadata } from "@aurotrone/fs-safe/copy";
+import { probeTreeClone, readCloneFileMetadata } from "@max/fs-safe/copy";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -12,13 +12,13 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
 import * as commandExec from "../../process/exec.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import type { DB } from "../../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import * as stateLease from "../../state/aurotrone-state-lease.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import * as stateLease from "../../state/max-state-lease.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { createTestCheckpoint } from "../entered-gate.test-support.js";
 import { captureWorktreeMutationHeartbeat } from "./allocation.test-support.js";
@@ -60,8 +60,8 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
     afterEach(async () => {
       vi.restoreAllMocks();
       vi.unstubAllEnvs();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       cleanup();
     }),
   );
@@ -77,9 +77,9 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
     useInProcessWorktreeCapacityTransport();
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
     vi.stubEnv("GIT_ATTR_NOSYSTEM", "1");
-    const root = tempDirs.make("aurotrone-worktree-acceleration-");
+    const root = tempDirs.make("max-worktree-acceleration-");
     repo = await initializeRepository(root);
-    env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+    env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
     now = Date.now();
     acceleration = undefined;
     sandboxAccess = undefined;
@@ -123,7 +123,7 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
     expect(crashed.every((result) => result.status === "rejected")).toBe(true);
     expect(await readPendingWorktrees(env)).toHaveLength(3);
     const template = (await listTemplatesAsync(env))[0]!;
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         const k = getNodeSqliteKysely<Pick<DB, "state_leases" | "worktree_templates">>(db);
         const rows = executeSqliteQuerySync(
@@ -160,7 +160,7 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
       },
       { env },
     );
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     service = new ManagedWorktreeService({ env, getConfig: () => ({ worktreeMaxCount: 4 }) });
     vi.mocked(backend.cloneTemplate).mockImplementation(createCopyWorktreeBackend().cloneTemplate);
     const completed = await Promise.all(
@@ -315,11 +315,11 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
         }
       } else {
         await expect(result).rejects.toThrow(/disk space/i);
-        expect(await git(repo, "branch", "--list", "aurotrone/limited")).toBe("");
+        expect(await git(repo, "branch", "--list", "max/limited")).toBe("");
         expect(await git(repo, "worktree", "list", "--porcelain")).not.toContain("/limited");
         expect(
           (await service.listRegistryRecords()).some(
-            (record) => record.branch === "aurotrone/limited",
+            (record) => record.branch === "max/limited",
           ),
         ).toBe(false);
       }
@@ -361,7 +361,7 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
     await expect(service.create(params)).rejects.toThrow(/disk space/i);
     expect(advanced).toBe(true);
     expect(await service.listRegistryRecords()).toEqual(before);
-    expect(await git(repo, "branch", "--list", "aurotrone/racing")).toBe("");
+    expect(await git(repo, "branch", "--list", "max/racing")).toBe("");
     expect(await git(repo, "worktree", "list", "--porcelain")).not.toContain("/racing");
     for (const template of await listTemplatesAsync(env)) {
       await expect(fs.access(path.join(template.path, "large.bin"))).rejects.toMatchObject({
@@ -387,13 +387,13 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
   it.skipIf(process.platform === "win32")(
     "snapshots the template commit and reserves setup room from its estimate",
     async () => {
-      await fs.mkdir(path.join(repo, ".aurotrone"));
+      await fs.mkdir(path.join(repo, ".max"));
       await fs.writeFile(
-        path.join(repo, ".aurotrone", "worktree-setup.sh"),
+        path.join(repo, ".max", "worktree-setup.sh"),
         "#!/bin/sh\nprintf ran > setup-ran\n",
         { mode: 0o755 },
       );
-      await git(repo, "add", ".aurotrone");
+      await git(repo, "add", ".max");
       await git(repo, "commit", "-m", "setup hook");
       const stats = fsSync.statfsSync(path.dirname(repo));
       vi.spyOn(fsSync, "statfsSync").mockImplementation(() =>
@@ -439,10 +439,10 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
     await fs.writeFile(path.join(repo, "private.txt"), "ignored source\n");
     await fs.writeFile(path.join(repo, ".env.local"), "first\n");
     if (process.platform !== "win32") {
-      await fs.mkdir(path.join(repo, ".aurotrone"));
+      await fs.mkdir(path.join(repo, ".max"));
       await fs.writeFile(
-        path.join(repo, ".aurotrone", "worktree-setup.sh"),
-        '#!/bin/sh\nprintf "%s" "$AUROTRONE_WORKTREE_PATH" > setup-ran.txt\n',
+        path.join(repo, ".max", "worktree-setup.sh"),
+        '#!/bin/sh\nprintf "%s" "$MAX_WORKTREE_PATH" > setup-ran.txt\n',
         { mode: 0o755 },
       );
     }
@@ -631,7 +631,7 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
     async (change, failed) => {
       const initial = await git(repo, "rev-parse", "HEAD");
       const later = await git(repo, "commit-tree", "HEAD^{tree}", "-p", initial, "-m", "later");
-      const branch = "aurotrone/guarded-fallback";
+      const branch = "max/guarded-fallback";
       let registration = "";
       let destination = "";
       vi.spyOn(commandExec, "runCommandWithTimeout").mockImplementation(async (argv, options) => {
@@ -753,7 +753,7 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
     });
     await ageManagedWorktreeTemplates(env, Date.now() - SNAPSHOT_RETENTION_MS - 1);
     const allocation = vi
-      .spyOn(stateLease, "withAurotroneStateLeaseAsync")
+      .spyOn(stateLease, "withMaxStateLeaseAsync")
       .mockRejectedValue(new Error("allocation lease unavailable"));
 
     expect((await service.gc()).snapshotsPruned).toBe(0);
@@ -776,10 +776,10 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
     assert(template);
     await ageManagedWorktreeTemplates(env, Date.now() - IDLE_GC_MS - 1);
     let refreshedAt: number | undefined;
-    const held = createDeferredCore<stateLease.AurotroneStateLeaseContext>();
+    const held = createDeferredCore<stateLease.MaxStateLeaseContext>();
     const release = createDeferredCore();
     const templateKey = `template:${template.cacheKey}`;
-    const holder = stateLease.withAurotroneStateLease(
+    const holder = stateLease.withMaxStateLease(
       {
         scope: "core:managed-worktrees:mutation",
         key: templateKey,
@@ -794,8 +794,8 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
     );
     const lease = await held.promise;
     const templateRequested = createTestCheckpoint();
-    const acquireLease = stateLease.withAurotroneStateLeaseAsync;
-    vi.spyOn(stateLease, "withAurotroneStateLeaseAsync").mockImplementation((options, ...args) => {
+    const acquireLease = stateLease.withMaxStateLeaseAsync;
+    vi.spyOn(stateLease, "withMaxStateLeaseAsync").mockImplementation((options, ...args) => {
       if (options.scope === "core:managed-worktrees:mutation" && options.key === templateKey) {
         templateRequested.resolve();
       }
@@ -844,7 +844,7 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
   it("fences revoked creation authority when snapshot and native fallback both fail", async () => {
     const revokeCheckout = captureWorktreeMutationHeartbeat();
     vi.mocked(backend.cloneTemplate).mockRejectedValueOnce(new Error("snapshot unavailable"));
-    const branch = "aurotrone/failed-fallback";
+    const branch = "max/failed-fallback";
     const originalHead = await git(repo, "rev-parse", "HEAD");
     const commonDir = await git(repo, "rev-parse", "--git-common-dir");
     const held = createDeferredCore();
@@ -894,7 +894,7 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
       release.resolve();
       await holder;
       const error = await pending;
-      expect(error).toMatchObject({ code: "AUROTRONE_STATE_LEASE_LOST" });
+      expect(error).toMatchObject({ code: "MAX_STATE_LEASE_LOST" });
       expect(await git(repo, "branch", "--list", branch)).toBe(branch);
       expect(await git(repo, "rev-parse", branch)).toBe(originalHead);
 
@@ -973,7 +973,7 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
     await fs.unlink(path.join(created.path, "removed.txt"));
     await service.remove({ id: created.id, reason: "test" });
     await git(repo, "config", "filter.unavailable.required", "true");
-    await git(repo, "config", "filter.unavailable.smudge", "aurotrone-missing-smudge-command");
+    await git(repo, "config", "filter.unavailable.smudge", "max-missing-smudge-command");
 
     const restored = await service.restore({ id: created.id });
 
@@ -1011,7 +1011,7 @@ describe("ManagedWorktreeService filesystem acceleration", () => {
     await expect(
       service.restore({ id: created.id, signal: controller.signal }),
     ).rejects.toMatchObject({
-      code: "AUROTRONE_STATE_LEASE_ABORTED",
+      code: "MAX_STATE_LEASE_ABORTED",
       cause: cancelled,
     });
     commands.mockRestore();

@@ -23,23 +23,23 @@ A transcript writer ownership error means the run lost its session write claim. 
 
 Gateway write requests such as `sessions.create` also report disk-full guidance with `UNAVAILABLE` and `details.code: "SQLITE_FULL"`. Free space on the Gateway host before continuing. When the worker cannot confirm the write outcome, `retryable` is false: check whether the session or change exists before retrying. The failure does not prove that nothing was saved.
 
-If Aurotrone cannot confirm the last conversation update, it may block further work until the conversation reconciles. A known storage cause keeps its disk-space or storage guidance. Otherwise, wait for current work to finish, reopen the conversation, and restart Aurotrone if the problem persists. The internal `Session actor requires reconciliation before another command` diagnostic remains in the logs.
+If Max cannot confirm the last conversation update, it may block further work until the conversation reconciles. A known storage cause keeps its disk-space or storage guidance. Otherwise, wait for current work to finish, reopen the conversation, and restart Max if the problem persists. The internal `Session actor requires reconciliation before another command` diagnostic remains in the logs.
 
-Use `aurotrone logs --follow` to correlate the run with storage activity. SQLite can contend between connections or worker threads in one Gateway process; seeing only one process with the database open does not rule out contention. See [database concurrency notes](/reference/database-schemas#integrity-checks). Avoid full database compaction while runs are active.
+Use `max logs --follow` to correlate the run with storage activity. SQLite can contend between connections or worker threads in one Gateway process; seeing only one process with the database open does not rule out contention. See [database concurrency notes](/reference/database-schemas#integrity-checks). Avoid full database compaction while runs are active.
 
 ## Provider rejected the request
 
-A reply beginning with `LLM request rejected:` includes the provider's request-validation message. Aurotrone redacts credentials, bounds the diagnostic, and displays it as literal text rather than exposing the full response body. Known context, token-limit, and storage failures retain their specific recovery guidance.
+A reply beginning with `LLM request rejected:` includes the provider's request-validation message. Max redacts credentials, bounds the diagnostic, and displays it as literal text rather than exposing the full response body. Known context, token-limit, and storage failures retain their specific recovery guidance.
 
 For `Invalid service_tier argument`, check the selected model and speed setting. A provider or account supporting Fast or Ultrafast does not mean every model supports that tier. Retry with Standard (`/fast off`) or select a model that supports the requested tier. This error alone does not mean the conversation is corrupt. See [OpenAI Fast mode](/providers/openai/advanced#fast-mode).
 
 ## Connection to the AI service failed
 
-If a reply says Aurotrone could not connect to the AI service, check the provider connection. For a local model, confirm that its server is running and reachable at the configured URL. A server that stops during a turn can leave completed work in the conversation; check those results before retrying. Use `aurotrone logs --follow` for connection diagnostics.
+If a reply says Max could not connect to the AI service, check the provider connection. For a local model, confirm that its server is running and reachable at the configured URL. A server that stops during a turn can leave completed work in the conversation; check those results before retrying. Use `max logs --follow` for connection diagnostics.
 
 ## Unreadable conversation history
 
-If a reply says Aurotrone could not read the conversation's history, ask the Gateway operator to try `aurotrone doctor --fix` on the host and profile that own the session. This notice also appears for unmentioned group turns when silent replies are allowed.
+If a reply says Max could not read the conversation's history, ask the Gateway operator to try `max doctor --fix` on the host and profile that own the session. This notice also appears for unmentioned group turns when silent replies are allowed.
 
 Doctor can restore a missing header when the stored transcript entries already use the supported format. It does not repair every malformed or unsupported history. If the error persists, preserve the state and contact support with the Gateway logs; the history may need migration or recovery from a backup. Repeated `/new` or `/compact` commands do not repair a transcript that cannot be loaded.
 
@@ -50,11 +50,11 @@ See [Doctor's session repairs](/gateway/doctor/state-and-sessions) and [running 
 If channels are up but nothing answers, check routing and policy before reconnecting anything.
 
 ```bash
-aurotrone status
-aurotrone channels status --probe
-aurotrone pairing list --channel <channel> [--account <id>]
-aurotrone config get channels
-aurotrone logs --follow
+max status
+max channels status --probe
+max pairing list --channel <channel> [--account <id>]
+max config get channels
+max logs --follow
 ```
 
 Look for:
@@ -98,11 +98,11 @@ their own diagnosis; a model check does not bypass those lifecycle boundaries.
 When the dashboard/control UI will not connect, validate its URL, authentication, and device identity.
 
 ```bash
-aurotrone gateway status
-aurotrone status
-aurotrone logs --follow
-aurotrone doctor
-aurotrone gateway status --json
+max gateway status
+max status
+max logs --follow
+max doctor
+max gateway status --json
 ```
 
 Look for:
@@ -114,12 +114,12 @@ Look for:
 If a local browser cannot connect to `127.0.0.1:18789` after an update, first recover the local Gateway service and confirm it is serving the dashboard:
 
 ```bash
-aurotrone gateway restart
+max gateway restart
 lsof -i :18789
 curl http://127.0.0.1:18789
 ```
 
-If `curl` returns Aurotrone HTML, the Gateway is working and the remaining issue is likely browser cache, an old deep link, or stale tab state. Open `http://127.0.0.1:18789` directly and navigate from the dashboard. If restart does not leave the service running, run `aurotrone gateway start` and recheck `aurotrone gateway status`.
+If `curl` returns Max HTML, the Gateway is working and the remaining issue is likely browser cache, an old deep link, or stale tab state. Open `http://127.0.0.1:18789` directly and navigate from the dashboard. If restart does not leave the service running, run `max gateway start` and recheck `max gateway status`.
 
 <AccordionGroup>
   <Accordion title="Connect / auth signatures">
@@ -145,11 +145,11 @@ Use `error.details.code` from the failed `connect` response to pick the next act
 
 | Detail code                  | Meaning                                                                                                                                                                                      | Recommended action                                                                                                                                                                                                                                                                       |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AUTH_TOKEN_MISSING`         | Client did not send a required shared token.                                                                                                                                                 | On the Gateway host, run `aurotrone gateway auth-token --show` in an interactive terminal, paste the output into the client, and retry.                                                                                                                                                   |
+| `AUTH_TOKEN_MISSING`         | Client did not send a required shared token.                                                                                                                                                 | On the Gateway host, run `max gateway auth-token --show` in an interactive terminal, paste the output into the client, and retry.                                                                                                                                                   |
 | `AUTH_TOKEN_MISMATCH`        | Shared token did not match gateway auth token.                                                                                                                                               | If `canRetryWithDeviceToken=true`, allow one trusted retry. Cached-token retries reuse stored approved scopes; explicit `deviceToken` / `scopes` callers keep requested scopes. If still failing, run the [token drift recovery checklist](/cli/devices#token-drift-recovery-checklist). |
 | `AUTH_DEVICE_TOKEN_MISMATCH` | Cached per-device token is stale or revoked.                                                                                                                                                 | Rotate/re-approve device token using [devices CLI](/cli/devices), then reconnect.                                                                                                                                                                                                        |
 | `AUTH_SCOPE_MISMATCH`        | Device token is valid, but its approved role/scopes do not cover this connect request.                                                                                                       | Re-pair the device or approve the requested scope contract; do not treat this as shared-token drift.                                                                                                                                                                                     |
-| `PAIRING_REQUIRED`           | Device identity needs approval. Check `error.details.reason` for `not-paired`, `scope-upgrade`, `role-upgrade`, or `metadata-upgrade`, and use `requestId` / `remediationHint` when present. | Approve pending request: `aurotrone devices list` then `aurotrone devices approve <requestId>`. Scope/role upgrades use the same flow after you review the requested access.                                                                                                               |
+| `PAIRING_REQUIRED`           | Device identity needs approval. Check `error.details.reason` for `not-paired`, `scope-upgrade`, `role-upgrade`, or `metadata-upgrade`, and use `requestId` / `remediationHint` when present. | Approve pending request: `max devices list` then `max devices approve <requestId>`. Scope/role upgrades use the same flow after you review the requested access.                                                                                                               |
 
 <Note>
 Direct loopback backend RPCs authenticated with the shared gateway token/password should not depend on the CLI's paired-device scope baseline. If subagents or other internal calls still fail with `scope-upgrade`, verify the caller is using `client.id: "gateway-client"` and `client.mode: "backend"` and is not forcing an explicit `deviceIdentity` or device token.
@@ -158,9 +158,9 @@ Direct loopback backend RPCs authenticated with the shared gateway token/passwor
 Device auth v2 migration check:
 
 ```bash
-aurotrone --version
-aurotrone doctor
-aurotrone gateway status
+max --version
+max doctor
+max gateway status
 ```
 
 If logs show nonce/signature errors, update the connecting client and verify it:
@@ -177,10 +177,10 @@ If logs show nonce/signature errors, update the connecting client and verify it:
   </Step>
 </Steps>
 
-If `aurotrone devices rotate` / `revoke` / `remove` is denied unexpectedly:
+If `max devices rotate` / `revoke` / `remove` is denied unexpectedly:
 
 - Paired-device token sessions can manage only **their own** device unless the caller also has `operator.admin`.
-- `aurotrone devices rotate --scope ...` can only request operator scopes that the caller session already holds.
+- `max devices rotate --scope ...` can only request operator scopes that the caller session already holds.
 
 Related:
 

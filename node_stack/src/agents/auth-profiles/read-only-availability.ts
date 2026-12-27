@@ -1,5 +1,5 @@
-import { hasNonEmptyString as hasSecret } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { hasNonEmptyString as hasSecret } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   isSecretRef,
   LEGACY_DOUBLE_UNDERSCORE_ENV_MARKER_PREFIX,
@@ -61,7 +61,7 @@ export function hasMalformedSecretInputSyntax(value: unknown): boolean {
 
 export function resolveSecretRefReadOnlyAvailability(
   value: unknown,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): ReadOnlyCredentialAvailability {
   if (!isSecretRef(value) || !isValidSecretRef(value)) {
@@ -96,7 +96,7 @@ export function resolveSecretRefReadOnlyAvailability(
 function resolveSecretInputReadOnlyAvailability(
   value: unknown,
   refValue: unknown,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): ReadOnlyCredentialAvailability {
   const ref =
@@ -116,7 +116,7 @@ function resolveSecretInputReadOnlyAvailability(
 
 export function resolveStoredCredentialReadOnlyAvailability(params: {
   credential: AuthProfileCredential;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   now?: number;
   canRefreshOAuth?: boolean;

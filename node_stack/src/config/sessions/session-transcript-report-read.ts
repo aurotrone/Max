@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { jsonExtractText, jsonValid } from "../../infra/database-engine/json-values.js";
 import {
   createSqliteQueryCache,
@@ -7,7 +7,7 @@ import {
   prepareSqliteQueryTakeFirstSync,
 } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../../infra/sql-connection.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 import {
   assertCurrentSessionTranscriptHeader,
@@ -25,7 +25,7 @@ import { transcriptEventJsonSql } from "./transcript-payload.js";
 type CustomTranscriptSelection = { type: string; candidates: Set<number> };
 
 function readReportCandidates(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   includeTail: boolean,
 ) {
@@ -72,7 +72,7 @@ function readReportCandidates(
 }
 
 export function readUnconditionalReportParent(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
 ): string | undefined {
   if (isPostgresSqlConnection(database.db)) {
@@ -95,7 +95,7 @@ export function readUnconditionalReportParent(
 }
 
 export function canRuleOutTranscriptReport(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   customTypes: readonly string[],
 ): boolean {
@@ -117,7 +117,7 @@ export function canRuleOutTranscriptReport(
 }
 
 export function readTranscriptReportNavigation(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   beforeEventSeq?: number,
   customSelection?: CustomTranscriptSelection,
@@ -245,7 +245,7 @@ const getReportEventReader = createSqliteQueryCache((db: EngineConnection) =>
 );
 
 export function readTranscriptReportEvent(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   seq: number,
 ) {
@@ -255,7 +255,7 @@ export function readTranscriptReportEvent(
 }
 
 export function* readTranscriptReportEvents(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   sequences: Iterable<number>,
 ): IterableIterator<Record<string, unknown>> {

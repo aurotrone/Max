@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   GATEWAY_CLIENT_CAPS,
   GATEWAY_CLIENT_IDS,
@@ -11,7 +11,7 @@ import {
   captureAuthenticatedNodePairingState,
   type AuthenticatedNodePairing,
 } from "../../../infra/device-pairing-node-state.js";
-import { compareAurotroneReleaseVersions } from "../../../infra/npm-registry-spec.js";
+import { compareMaxReleaseVersions } from "../../../infra/npm-registry-spec.js";
 import { loadVoiceWakeRoutingConfig } from "../../../infra/voicewake-routing.js";
 import { loadVoiceWakeConfig } from "../../../infra/voicewake.js";
 import { resolveLocalNodeId } from "../../../node-host/local-id.js";
@@ -42,11 +42,11 @@ import {
 } from "../../local-user-ingress.js";
 import { ADMIN_SCOPE, APPROVALS_SCOPE } from "../../method-scopes.js";
 import { serializeEventPayload } from "../../node-registry.js";
-import { resolveAurotroneIdOwnerProfile } from "../../aurotrone-id/owner-account.js";
+import { resolveMaxIdOwnerProfile } from "../../max-id/owner-account.js";
 import {
   browserChannelGuard,
-  aurotroneIdSubjectRolePolicy,
-} from "../../aurotrone-id/tunnel-principal.js";
+  maxIdSubjectRolePolicy,
+} from "../../max-id/tunnel-principal.js";
 import { isOperatorApprovalRuntimeToken } from "../../operator-approval-runtime-token.js";
 import { operatorRoleSubject } from "../../operator-role-enforcement.js";
 import { resolveOperatorRolePolicyForAssignment } from "../../operator-role-policy.js";
@@ -166,18 +166,18 @@ export async function attachAuthenticatedGatewayConnect(
       await rejectNodePairing("authenticated node pairing identity unavailable");
       return;
     }
-    const principal = authResult.aurotroneId;
+    const principal = authResult.maxId;
     let authenticatedNodePairing: AuthenticatedNodePairing;
     if (principal?.kind === "node" && principal.authority && "v" in principal.authority) {
       if (authMethod !== "trusted-proxy" || !browserChannelGuard(principal)?.()) {
-        await rejectNodePairing("A current Aurotrone ID node channel is required");
+        await rejectNodePairing("A current Max ID node channel is required");
         return;
       }
       authenticatedNodePairing = {
         nodeId,
         publicKey: devicePublicKey,
         approval: {
-          approvedVia: "aurotrone-id-node",
+          approvedVia: "max-id-node",
           peerKey: principal.peerKey,
           authority: principal.authority,
         },
@@ -246,20 +246,20 @@ export async function attachAuthenticatedGatewayConnect(
     recordTiming: context.recordAttachTiming,
   });
   const rolesConfigured = Boolean(context.configSnapshot.gateway?.roles?.default);
-  const aurotroneIdPrincipal =
-    remoteIngressPrincipal?.aurotroneIdPrincipal ??
-    (authMethod === "trusted-proxy" ? authResult.aurotroneId : undefined);
+  const maxIdPrincipal =
+    remoteIngressPrincipal?.maxIdPrincipal ??
+    (authMethod === "trusted-proxy" ? authResult.maxId : undefined);
   const operatorOwner =
     role === "operator" &&
     (authMethod === "token" ||
       authMethod === "password" ||
       remoteIngressPrincipal?.operatorRoleActor.kind === "system" ||
-      aurotroneIdPrincipal?.kind === "owner");
+      maxIdPrincipal?.kind === "owner");
   const linkedOwnerProfile =
-    role === "operator" && !remoteIngressPrincipal && aurotroneIdPrincipal?.kind === "owner"
-      ? await resolveAurotroneIdOwnerProfile().catch((error: unknown) => {
+    role === "operator" && !remoteIngressPrincipal && maxIdPrincipal?.kind === "owner"
+      ? await resolveMaxIdOwnerProfile().catch((error: unknown) => {
           logWsControl.warn(
-            `Aurotrone ID owner profile lookup failed conn=${connId}; using the shared owner: ${formatForLog(error)}`,
+            `Max ID owner profile lookup failed conn=${connId}; using the shared owner: ${formatForLog(error)}`,
           );
           return null;
         })
@@ -271,7 +271,7 @@ export async function attachAuthenticatedGatewayConnect(
       authenticatedUserId,
       authMethod,
       rolesConfigured,
-      aurotroneIdOwner: aurotroneIdPrincipal?.kind === "owner" && !linkedOwnerProfile,
+      maxIdOwner: maxIdPrincipal?.kind === "owner" && !linkedOwnerProfile,
     });
   const effectiveScopes = authResult.deviceTokenPerson
     ? applyConnectionScopeCap({
@@ -316,7 +316,7 @@ export async function attachAuthenticatedGatewayConnect(
   const rolePolicy = remoteIngressPrincipal
     ? remoteIngressPrincipal.operatorRolePolicy
     : role === "operator" && !operatorOwner
-      ? aurotroneIdSubjectRolePolicy(aurotroneIdPrincipal, () =>
+      ? maxIdSubjectRolePolicy(maxIdPrincipal, () =>
           resolveOperatorRolePolicyForAssignment(
             authenticatedUserProfile?.profileId,
             preparedProfile?.authority.role ?? null,
@@ -447,10 +447,10 @@ export async function attachAuthenticatedGatewayConnect(
   const internal: NonNullable<GatewayWsClient["internal"]> = {
     ...(isLocalClient ? { isLocalClient: true as const } : {}),
     ...(isLocalBackendClient ? { localBackendClient: true as const } : {}),
-    ...(context.handler.ingressAttribution.kind === "aurotrone-id-tunnel"
-      ? { aurotroneIdPeerKey: context.handler.ingressAttribution.peerKey }
+    ...(context.handler.ingressAttribution.kind === "max-id-tunnel"
+      ? { maxIdPeerKey: context.handler.ingressAttribution.peerKey }
       : {}),
-    ...(aurotroneIdPrincipal ? { aurotroneIdPrincipal } : {}),
+    ...(maxIdPrincipal ? { maxIdPrincipal } : {}),
     ...(authenticatedOperator ? { authenticatedOperator: true as const } : {}),
     ...(authenticatedControlUi ? { authenticatedControlUi: true as const } : {}),
     ...(controlUiAdmin ? { controlUiAdmin: true as const } : {}),
@@ -561,7 +561,7 @@ export async function attachAuthenticatedGatewayConnect(
     if (localNodeId && device?.id === localNodeId) {
       const gatewayVersion = resolveRuntimeServiceVersion(process.env);
       const clientVersion = connectParams.client.version;
-      const releaseOrder = compareAurotroneReleaseVersions(clientVersion, gatewayVersion);
+      const releaseOrder = compareMaxReleaseVersions(clientVersion, gatewayVersion);
       if (releaseOrder !== null && releaseOrder < 0) {
         logWsControl.info(
           `node version mismatch conn=${connId} client=${formatPeerTextForLog(clientLabel)} clientVersion=${formatPeerTextForLog(clientVersion)} gatewayVersion=${gatewayVersion}; closing for supervisor restart`,

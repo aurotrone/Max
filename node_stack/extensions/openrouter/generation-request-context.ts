@@ -1,15 +1,15 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { resolveApiKeyForProvider } from "max/plugin-sdk/provider-auth-runtime";
 import {
   resolveProviderApiKeyHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import { OPENROUTER_BASE_URL } from "./provider-catalog.js";
 
 type OpenRouterAuthStore = Parameters<typeof resolveApiKeyForProvider>[0]["store"];
 
 export async function resolveOpenRouterGenerationRequestContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir?: string;
   authStore?: OpenRouterAuthStore;
   capability: "audio" | "image" | "video";

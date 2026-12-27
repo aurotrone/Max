@@ -29,7 +29,7 @@ function normalizeSlack(slack: Record<string, unknown>) {
 function previewWarnings(slack: Record<string, unknown>) {
   return slackDoctor.collectPreviewWarnings?.({
     cfg: { channels: { slack } } as never,
-    doctorFixCommand: "aurotrone doctor --fix",
+    doctorFixCommand: "max doctor --fix",
     env: {},
   });
 }

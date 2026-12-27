@@ -533,7 +533,7 @@ export function retireSqliteDatabaseDescriptorCustody(): void {
     for (const [identity, custody] of state.registry.descriptors) {
       if (!state.registry.retireDescriptor(identity, {})) {
         throw new Error(
-          `Aurotrone state database descriptor custody remains held for ${custody.location}.`,
+          `Max state database descriptor custody remains held for ${custody.location}.`,
         );
       }
     }

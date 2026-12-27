@@ -5,7 +5,7 @@ import { noteSessionTranscriptHealth } from "../../commands/doctor-session-trans
 import { loadTranscriptEventsSync } from "../../config/sessions/session-accessor.sqlite-read.js";
 import { migrateLegacyAcpSessionMetadata } from "../../infra/state-migrations.acp-session-metadata.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../../plugins/legacy-session-surfaces.types.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   createManagedServiceIdentityFixture,
   finishSuccessfulPackageSwitch,
@@ -21,19 +21,19 @@ export function registerStaleSessionReceiptUpdateTest(mocks: {
   readServiceState: Mock;
 }) {
   it("restarts the stopped Gateway after Doctor supersedes a foreign session receipt", async () => {
-    await withAurotroneTestState({ label: "update-stale-session-receipt" }, async (state) => {
+    await withMaxTestState({ label: "update-stale-session-receipt" }, async (state) => {
       const { cfg, scope } = await seedStaleDeferredPluginSessionImport(state);
       const identity = createManagedServiceIdentityFixture(state.home);
       const env = {
         ...state.env,
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-        AUROTRONE_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART: "1",
-        AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-        AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
-        AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
-        AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1",
-        AUROTRONE_SERVICE_REPAIR_POLICY: "external",
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+        MAX_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART: "1",
+        MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+        MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+        MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
+        MAX_UPDATE_POST_CORE_CONVERGENCE: "1",
+        MAX_SERVICE_REPAIR_POLICY: "external",
       };
       mocks.readServiceState.mockResolvedValue(managedServiceState(env));
       mocks.completePluginUpdate.mockImplementationOnce(

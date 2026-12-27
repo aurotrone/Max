@@ -1,5 +1,5 @@
 import { assert, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { recordInstalledPluginIndexInstallOwner } from "./installed-plugin-index-install-owner.js";
 import type { InstalledPluginIndex, InstalledPluginIndexRecord } from "./installed-plugin-index.js";
 import {
@@ -22,7 +22,7 @@ function record(
   return recordInstalledPluginIndexInstallOwner(
     {
       pluginId,
-      manifestPath: `${rootDir}/aurotrone.plugin.json`,
+      manifestPath: `${rootDir}/max.plugin.json`,
       manifestHash: pluginId,
       source: `${rootDir}/${pluginId.split("/").at(-1)}.js`,
       rootDir,
@@ -49,7 +49,7 @@ function record(
 function index(rootDir: string, plugins: InstalledPluginIndexRecord[]): InstalledPluginIndex {
   return createIndexFixture({
     installRecords: {
-      pack: { source: "npm", installPath: rootDir, spec: "@aurotrone/pack@latest" },
+      pack: { source: "npm", installPath: rootDir, spec: "@max/pack@latest" },
     },
     plugins,
   });
@@ -63,7 +63,7 @@ function captureSnapshot(pluginIndex: InstalledPluginIndex, installOwners = ["pa
 
 type UpdateParams = Parameters<typeof reconcilePluginPackageUpdateConfig>[0];
 function reconcile(
-  config: AurotroneConfig,
+  config: MaxConfig,
   beforeIndex: InstalledPluginIndex,
   afterIndex: InstalledPluginIndex,
   options: Partial<Pick<UpdateParams, "snapshot" | "installOwnerMigrations">> = {},
@@ -123,7 +123,7 @@ describe("plugin package update policy reconciliation", () => {
         record("pack/one", nextRoot, { channels: ["shared"] }),
         record("pack/renamed", nextRoot),
       ]);
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         plugins: {
           allow: ["pack/one", "pack/two", "pack/old", "other"],
           deny: ["pack/two", "pack/old", "other-denied"],
@@ -200,23 +200,23 @@ describe("plugin package update policy reconciliation", () => {
     const before: InstalledPluginIndex = {
       ...index(rootDir, [record("qqbot", rootDir, { channels: ["qqbot"] }, "qqbot")]),
       installRecords: {
-        qqbot: { source: "npm", installPath: rootDir, spec: "@aurotrone/qqbot@1.9.0" },
-        "aurotrone-qqbot": {
+        qqbot: { source: "npm", installPath: rootDir, spec: "@max/qqbot@1.9.0" },
+        "max-qqbot": {
           source: "npm",
           installPath: `${rootDir}-canonical`,
-          spec: "@tencent-connect/aurotrone-qqbot@2.0.1",
+          spec: "@tencent-connect/max-qqbot@2.0.1",
         },
       },
     };
     const after: InstalledPluginIndex = {
       ...index(`${rootDir}-canonical`, [
-        record("aurotrone-qqbot", `${rootDir}-canonical`, { channels: ["qqbot"] }, "aurotrone-qqbot"),
+        record("max-qqbot", `${rootDir}-canonical`, { channels: ["qqbot"] }, "max-qqbot"),
       ]),
       installRecords: {
-        "aurotrone-qqbot": {
+        "max-qqbot": {
           source: "npm",
           installPath: `${rootDir}-canonical`,
-          spec: "@tencent-connect/aurotrone-qqbot@2.0.3",
+          spec: "@tencent-connect/max-qqbot@2.0.3",
         },
       },
     };
@@ -235,7 +235,7 @@ describe("plugin package update policy reconciliation", () => {
       plugins: {
         load: { paths: [rootDir, `${rootDir}/qqbot.js`, "/plugins/unrelated.js"] },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const missingMigration = reconcile(config, before, after, { snapshot });
     assert(!missingMigration.ok);
     expect(missingMigration.error).toContain(
@@ -243,7 +243,7 @@ describe("plugin package update policy reconciliation", () => {
     );
     const migrated = reconcile(config, before, after, {
       snapshot,
-      installOwnerMigrations: { qqbot: "aurotrone-qqbot" },
+      installOwnerMigrations: { qqbot: "max-qqbot" },
     });
     assert(migrated.ok);
     expect(migrated.config.channels?.qqbot).toEqual(qqbotConfig);

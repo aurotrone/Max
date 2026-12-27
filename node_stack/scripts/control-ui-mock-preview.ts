@@ -13,15 +13,15 @@ import type { ControlUiMockGateway } from "../ui/src/test-helpers/control-ui-e2e
 
 function installControlUiPreview(newAgentWelcome: string, processSessionKey: string): void {
   const previewWindow = window as Window & {
-    __AUROTRONE_NATIVE_CONTROL_AUTH__?: { gatewayUrl: string };
-    aurotroneControlUiE2eGateway?: ControlUiMockGateway;
+    __MAX_NATIVE_CONTROL_AUTH__?: { gatewayUrl: string };
+    maxControlUiE2eGateway?: ControlUiMockGateway;
   };
   const gatewayUrl = new URL(window.location.origin);
   gatewayUrl.protocol = gatewayUrl.protocol === "https:" ? "wss:" : "ws:";
-  gatewayUrl.pathname = "/__aurotrone_mock_gateway__";
-  previewWindow["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = { gatewayUrl: gatewayUrl.toString() };
+  gatewayUrl.pathname = "/__max_mock_gateway__";
+  previewWindow["__MAX_NATIVE_CONTROL_AUTH__"] = { gatewayUrl: gatewayUrl.toString() };
 
-  const gateway = previewWindow.aurotroneControlUiE2eGateway;
+  const gateway = previewWindow.maxControlUiE2eGateway;
   if (!gateway) {
     throw new Error("Preview Gateway must be installed before its request handlers");
   }
@@ -172,7 +172,7 @@ function installControlUiPreview(newAgentWelcome: string, processSessionKey: str
     ],
     isOther: true,
   } satisfies SystemAgentChatQuestion;
-  gateway.setRequestHandler("aurotrone.chat", ({ params, respond }) => {
+  gateway.setRequestHandler("max.chat", ({ params, respond }) => {
     const input = params && typeof params === "object" ? (params as Record<string, unknown>) : {};
     const sessionId =
       typeof input.sessionId === "string" && input.sessionId.trim()
@@ -199,7 +199,7 @@ function installControlUiPreview(newAgentWelcome: string, processSessionKey: str
           reply:
             input.welcomeVariant === "new-agent"
               ? newAgentWelcome
-              : "Hi — I’m Aurotrone, your system caretaker.\n\nAsk me about setup, channels, or recent changes.",
+              : "Hi — I’m Max, your system caretaker.\n\nAsk me about setup, channels, or recent changes.",
           action: "none",
         };
     window.setTimeout(() => respond(response), message === undefined ? 0 : 600);

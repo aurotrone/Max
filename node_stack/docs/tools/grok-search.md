@@ -6,7 +6,7 @@ read_when:
 title: "Grok search"
 ---
 
-Aurotrone supports Grok as a `web_search` provider, using xAI web-grounded
+Max supports Grok as a `web_search` provider, using xAI web-grounded
 responses to produce AI-synthesized answers backed by live search results
 with citations.
 
@@ -14,7 +14,7 @@ Grok web search prefers an existing xAI OAuth sign-in when one is available.
 If no OAuth profile exists, the same xAI API key also powers the built-in
 `x_search` tool for X (formerly Twitter) post search and the `code_execution`
 tool. Storing the key at `plugins.entries.xai.config.webSearch.apiKey` also
-lets Aurotrone reuse it as a fallback for the bundled xAI model provider.
+lets Max reuse it as a fallback for the bundled xAI model provider.
 
 For post-level X metrics (reposts, replies, bookmarks, views), use
 [`x_search`](/tools/web#x_search) with the exact post URL or status ID
@@ -22,11 +22,11 @@ instead of a broad search query.
 
 ## Onboarding and configure
 
-Choosing **Grok** during `aurotrone onboard` or `aurotrone configure --section
-web` lets Aurotrone reuse an existing xAI OAuth profile without prompting for
+Choosing **Grok** during `max onboard` or `max configure --section
+web` lets Max reuse an existing xAI OAuth profile without prompting for
 a separate web-search key. Without OAuth, it falls back to xAI API-key setup.
 
-Aurotrone then offers a follow-up step to enable `x_search` with the same xAI
+Max then offers a follow-up step to enable `x_search` with the same xAI
 credential. That follow-up:
 
 - only appears after you choose Grok for `web_search`
@@ -37,8 +37,8 @@ Skip it to enable or change `x_search` later in config.
 
 ## Sign in or get an API key
 
-The `xai` plugin that provides Grok web search ships with Aurotrone, so there is
-no `aurotrone plugins install` step. Start at the credential you already have.
+The `xai` plugin that provides Grok web search ships with Max, so there is
+no `max plugins install` step. Start at the credential you already have.
 
 <Steps>
   <Step title="Use xAI OAuth">
@@ -46,8 +46,8 @@ no `aurotrone plugins install` step. Start at the credential you already have.
     Grok as the `web_search` provider. No separate API key is required:
 
     ```bash
-    aurotrone onboard --auth-choice xai-oauth
-    aurotrone config set tools.web.search.provider grok
+    max onboard --auth-choice xai-oauth
+    max config set tools.web.search.provider grok
     ```
 
   </Step>
@@ -59,7 +59,7 @@ no `aurotrone plugins install` step. Start at the credential you already have.
     Set `XAI_API_KEY` in the Gateway environment, or configure via:
 
     ```bash
-    aurotrone configure --section web
+    max configure --section web
     ```
 
   </Step>
@@ -91,10 +91,10 @@ no `aurotrone plugins install` step. Start at the credential you already have.
 }
 ```
 
-**Credential alternatives:** `aurotrone models auth login --provider xai
+**Credential alternatives:** `max models auth login --provider xai
 --method oauth`, `XAI_API_KEY` in the Gateway environment, or
 `plugins.entries.xai.config.webSearch.apiKey`. For a gateway install, put env
-vars in `~/.aurotrone/.env`.
+vars in `~/.max/.env`.
 
 ## How it works
 
@@ -114,13 +114,13 @@ recovery. Override it with `tools.web.search.timeoutSeconds`.
 
 OAuth refresh failures remain authentication errors rather than being reported
 as a missing API key. If a refresh cannot recover, sign in again with
-`aurotrone models auth login --provider xai --method oauth`; increasing the search
+`max models auth login --provider xai --method oauth`; increasing the search
 timeout does not repair an unavailable credential.
 
 ## Base URL overrides
 
 Set `plugins.entries.xai.config.webSearch.baseUrl` to route Grok web search
-through an operator proxy or xAI-compatible Responses endpoint. Aurotrone
+through an operator proxy or xAI-compatible Responses endpoint. Max
 posts to `<baseUrl>/responses` after trimming trailing slashes. `x_search`
 falls back to the same `webSearch.baseUrl` unless
 `plugins.entries.xai.config.xSearch.baseUrl` is set.

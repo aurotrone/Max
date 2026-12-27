@@ -46,7 +46,7 @@ const PREEXISTING_SESSION_FIXTURES = [
 export function measureVolumeDoctorBudget(stateDir) {
   const counts = { sessions: 0, events: 0, cronJobs: 0, pluginRoots: 0 };
   for (const agentId of VOLUME_AGENT_IDS) {
-    readDatabase(path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite"), (db) => {
+    readDatabase(path.join(stateDir, "agents", agentId, "agent", "max-agent.sqlite"), (db) => {
       counts.sessions += Number(
         db.prepare("SELECT count(*) AS count FROM session_nodes").get().count,
       );
@@ -55,7 +55,7 @@ export function measureVolumeDoctorBudget(stateDir) {
       );
     });
   }
-  readDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), (db) => {
+  readDatabase(path.join(stateDir, "state", "max.sqlite"), (db) => {
     counts.cronJobs = Number(db.prepare("SELECT count(*) AS count FROM cron_jobs").get().count);
   });
   const index = readPluginInstallIndex({ stateDir, configPath: null, summary: true });
@@ -89,12 +89,12 @@ function readPositiveIntegerEnv(name, fallback) {
 
 export function getVolumeSpec() {
   return {
-    sessions: readPositiveIntegerEnv("AUROTRONE_UPGRADE_SURVIVOR_VOLUME_SESSIONS", 4800),
+    sessions: readPositiveIntegerEnv("MAX_UPGRADE_SURVIVOR_VOLUME_SESSIONS", 4800),
     eventsPerSession: readPositiveIntegerEnv(
-      "AUROTRONE_UPGRADE_SURVIVOR_VOLUME_EVENTS_PER_SESSION",
+      "MAX_UPGRADE_SURVIVOR_VOLUME_EVENTS_PER_SESSION",
       5,
     ),
-    cronJobs: readPositiveIntegerEnv("AUROTRONE_UPGRADE_SURVIVOR_VOLUME_CRON_JOBS", 2200),
+    cronJobs: readPositiveIntegerEnv("MAX_UPGRADE_SURVIVOR_VOLUME_CRON_JOBS", 2200),
   };
 }
 
@@ -152,7 +152,7 @@ export function getVolumeTranscriptEvent(index, sessionId, sequence) {
       version: 3,
       id: sessionId,
       timestamp: "2026-07-01T10:00:00.000Z",
-      cwd: "/tmp/aurotrone-upgrade-survivor-workspace",
+      cwd: "/tmp/max-upgrade-survivor-workspace",
     };
   }
   const textSize = sequence % 3 === 1 ? 257 : sequence % 3 === 2 ? 1025 : 32;
@@ -308,13 +308,13 @@ export async function seedPublishedCronJobs(stateDir, packageRoot, jobs) {
   assert(packageRoot, "cron fixture requires the installed baseline package root");
   const packageJsonPath = path.join(path.resolve(packageRoot), "package.json");
   const manifest = readJson(packageJsonPath);
-  assert(manifest.name === "aurotrone", "cron SDK must belong to the installed package");
+  assert(manifest.name === "max", "cron SDK must belong to the installed package");
   assert(
-    manifest.version === process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION,
+    manifest.version === process.env.MAX_UPGRADE_SURVIVOR_BASELINE_VERSION,
     "cron SDK version differs from the installed CLI",
   );
   const installedRequire = createRequire(packageJsonPath);
-  const sdkUrl = pathToFileURL(installedRequire.resolve("aurotrone/plugin-sdk/cron-store-runtime"));
+  const sdkUrl = pathToFileURL(installedRequire.resolve("max/plugin-sdk/cron-store-runtime"));
   const { loadCronStore, saveCronStore } = await import(sdkUrl.href);
   const storePath = path.join(stateDir, "cron", "jobs.json");
   await saveCronStore(storePath, { version: 1, jobs });
@@ -368,7 +368,7 @@ export function assertUpgradeVolumeMigrated(stateDir, stage) {
     !fs.existsSync(path.join(stateDir, "cron", "jobs.json")),
     "volume cron fixture created a retired JSON store",
   );
-  const stateDatabasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const stateDatabasePath = path.join(stateDir, "state", "max.sqlite");
   assertHealthySqlite(stateDatabasePath, (db) => {
     const rows = db
       .prepare(
@@ -437,7 +437,7 @@ export function assertUpgradeVolumeMigrated(stateDir, stage) {
   });
 
   const sourceHashesPath = path.join(
-    process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT,
+    process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT,
     "volume-session-sources.json",
   );
   if (stage === "baseline") {
@@ -494,7 +494,7 @@ export function assertUpgradeVolumeMigrated(stateDir, stage) {
     const expectedEvents =
       agentFixtures.filter((fixture) => !fixture.metadataOnly && !fixture.missingTranscript)
         .length * spec.eventsPerSession;
-    const databasePath = path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
+    const databasePath = path.join(stateDir, "agents", agentId, "agent", "max-agent.sqlite");
     const counts = assertHealthySqlite(databasePath, (db) => {
       const sessionRows = db
         .prepare(

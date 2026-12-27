@@ -1,11 +1,11 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { normalizeChatType } from "../channels/chat-type.js";
 import { getBootstrapChannelPlugin } from "../channels/plugins/bootstrap-registry.js";
 import type { SessionChatType, SessionEntry } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { sessionDeliveryChannel } from "../utils/delivery-context.read.js";
 import {
   deriveSessionChatTypeFromKey,
@@ -63,7 +63,7 @@ function deriveChatTypeFromKey(normalizedKey: string): SessionChatType | undefin
 }
 
 export function resolveSendPolicy(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   entry?: SessionEntry;
   sessionKey?: string;
   channel?: string;

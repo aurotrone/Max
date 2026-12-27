@@ -1,10 +1,10 @@
-import type { AurotroneConfig, AurotronePluginApi } from "../api.js";
+import type { MaxConfig, MaxPluginApi } from "../api.js";
 import type { MemoryWikiConfigResolver } from "./config.js";
 import { getMemoryWikiPage, searchMemoryWiki } from "./query.js";
 
 export function createWikiCorpusSupplement(params: {
   resolveConfig: MemoryWikiConfigResolver;
-  getAppConfig: () => AurotroneConfig | undefined;
+  getAppConfig: () => MaxConfig | undefined;
 }) {
   return {
     search: async (input) => {
@@ -40,5 +40,5 @@ export function createWikiCorpusSupplement(params: {
       });
       return result?.corpus === "wiki" ? result : null;
     },
-  } satisfies Parameters<AurotronePluginApi["registerMemoryCorpusSupplement"]>[0];
+  } satisfies Parameters<MaxPluginApi["registerMemoryCorpusSupplement"]>[0];
 }

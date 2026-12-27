@@ -4,7 +4,7 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { resolveModelRefFromString } from "../../agents/model-selection-shared.js";
 import { makeConfiguredModel } from "../../agents/test-helpers/provider-model-fixture.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
 import { emptyAliasIndex, withFastReplyConfig } from "./get-reply-fast-path.test-support.js";
@@ -40,7 +40,7 @@ function reply(cfg = makeReasoningModelConfig(), opts?: Parameters<typeof getRep
 }
 
 async function expectRun(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   expected: object,
   opts?: Parameters<typeof reply>[1],
 ) {
@@ -54,8 +54,8 @@ async function expectRun(
 }
 
 function makeReasoningModelConfig(
-  agents: NonNullable<AurotroneConfig["agents"]> = {},
-): AurotroneConfig {
+  agents: NonNullable<MaxConfig["agents"]> = {},
+): MaxConfig {
   return withFastReplyConfig({
     agents: {
       ...agents,
@@ -84,7 +84,7 @@ function makeReasoningModelConfig(
         },
       },
     },
-  } satisfies AurotroneConfig);
+  } satisfies MaxConfig);
 }
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -141,7 +141,7 @@ describe("getReplyFromConfig auto-fallback primary probes", () => {
 
   beforeEach(() => {
     vi.unstubAllEnvs();
-    delete process.env.AUROTRONE_TEST_FAST;
+    delete process.env.MAX_TEST_FAST;
     for (const mock of Object.values(mocks)) {
       mock.mockReset();
     }
@@ -189,7 +189,7 @@ describe("getReplyFromConfig auto-fallback primary probes", () => {
 
   it.each<{
     source: string;
-    agents?: NonNullable<AurotroneConfig["agents"]>;
+    agents?: NonNullable<MaxConfig["agents"]>;
     override?: string;
     thinking: "off" | "medium";
   }>([

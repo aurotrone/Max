@@ -1,4 +1,4 @@
-import type { BoardWidget } from "@aurotrone/gateway-protocol";
+import type { BoardWidget } from "@max/gateway-protocol";
 
 type BoardWidgetTicketIdentity = object & Pick<BoardWidget, "viewTicket" | "viewTicketTtlMs">;
 

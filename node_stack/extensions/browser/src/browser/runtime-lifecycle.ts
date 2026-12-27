@@ -1,7 +1,7 @@
 import type { Server } from "node:http";
-import { collectErrorGraphCandidates } from "aurotrone/plugin-sdk/error-runtime";
-import { registerUnhandledRejectionHandler } from "aurotrone/plugin-sdk/runtime-env";
-import { asOptionalObjectRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { collectErrorGraphCandidates } from "max/plugin-sdk/error-runtime";
+import { registerUnhandledRejectionHandler } from "max/plugin-sdk/runtime-env";
+import { asOptionalObjectRecord, readStringField } from "max/plugin-sdk/string-coerce-runtime";
 import {
   getExtensionRelayModule,
   getGatewayExtensionRelayModule,

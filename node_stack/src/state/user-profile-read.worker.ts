@@ -1,8 +1,8 @@
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
-import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
-import type { RegisteredStateReadCommand } from "./aurotrone-state-read-operation-registry.js";
-import type { AurotroneStateReadCommand } from "./aurotrone-state-read.types.js";
+import { tableExists } from "./max-state-db-schema-helpers.js";
+import type { RegisteredStateReadCommand } from "./max-state-read-operation-registry.js";
+import type { MaxStateReadCommand } from "./max-state-read.types.js";
 import {
   listUserChannelIdentitiesInDatabase,
   resolveUserChannelIdentityInDatabase,
@@ -25,7 +25,7 @@ import {
 export function readUserProfileCommand(
   db: EngineConnection,
   command: Exclude<
-    Extract<AurotroneStateReadCommand, { type: `userProfiles.${string}` }>,
+    Extract<MaxStateReadCommand, { type: `userProfiles.${string}` }>,
     RegisteredStateReadCommand
   >,
 ) {

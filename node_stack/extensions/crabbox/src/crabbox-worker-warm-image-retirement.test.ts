@@ -1,5 +1,5 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import { expect, it, vi } from "vitest";
 import { crabboxState, openWarmImageStore } from "./crabbox-state.test-support.js";
 import { scenario, capacityScenario } from "./crabbox-warm-provider-scenarios.test-support.js";
@@ -115,7 +115,7 @@ it.each([false, true])("cleans with legacy profiles (maintenance=%s)", async (in
     fails && argv[2] === "delete" ? commandResult({ code: 7, stderr: "unavailable" }) : undefined,
   );
   const checkpointId = (await firstWarmImage())!.checkpointId!;
-  const profiles = [{ ...PROFILE, setupEnv: ["AUROTRONE_CW_TS_AUTHKEY"] }, PROFILE];
+  const profiles = [{ ...PROFILE, setupEnv: ["MAX_CW_TS_AUTHKEY"] }, PROFILE];
   expect(await s.provider.images.delete(checkpointId, fails ? [PROFILE] : profiles)).toEqual({
     status: fails ? "retiring" : "deleted",
   });
@@ -360,7 +360,7 @@ it("reports current-image capacity deletion failures", async () => {
   });
   expect(s.warn).toHaveBeenCalledWith(
     expect.stringMatching(
-      /checkpoint retirement.*chk_profile_warm.*retained.*retry.*aurotrone crabbox warm-images/iu,
+      /checkpoint retirement.*chk_profile_warm.*retained.*retry.*max crabbox warm-images/iu,
     ),
   );
   expect(s.warn).not.toHaveBeenCalledWith(expect.stringContaining("warm image capture failed"));
@@ -373,7 +373,7 @@ const image = warmImage("chk_original");
 const retirement = { type: "retire" as const, checkpointId: image.checkpointId };
 
 function stateFixture(profile?: Partial<WarmProfileRecord>) {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("crabbox-store-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("crabbox-store-"));
   const fixture = openWarmImageStore();
   const seed = (record: Partial<WarmProfileRecord>) =>
     fixture.register("profile", warmRecord(record));

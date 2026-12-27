@@ -11,8 +11,8 @@ import type { DraftEnvironment } from "./discovery.ts";
 const updateIssue = {
   code: "update-required",
   action: "update-and-reconnect",
-  updateCommand: "aurotrone update",
-  headlessReconnectCommand: "aurotrone node restart",
+  updateCommand: "max update",
+  headlessReconnectCommand: "max node restart",
 } as const;
 
 function node(overrides: Partial<DraftEnvironment>): DraftEnvironment {
@@ -56,12 +56,12 @@ describe("device placement projection", () => {
     [
       "connected non-host",
       { sessionHost: false, workerSlots: undefined },
-      "Session hosting is disabled. On the paired device, run aurotrone config set nodeHost.workerRuns.enabled true, then aurotrone node install --force.",
+      "Session hosting is disabled. On the paired device, run max config set nodeHost.workerRuns.enabled true, then max node install --force.",
     ],
     [
       "update required",
       { issues: [updateIssue] },
-      "Update this device: run aurotrone update, then reconnect. For a headless device, run aurotrone node restart.",
+      "Update this device: run max update, then reconnect. For a headless device, run max node restart.",
     ],
   ] satisfies [string, Partial<DraftEnvironment>, string | undefined][])(
     "projects %s with one canonical eligibility decision",
@@ -165,7 +165,7 @@ describe("device placement projection", () => {
   it.each(["undeclared", "invocable"] as const)(
     "uses Gateway command remediation without changing %s eligibility",
     (state) => {
-      const message = "Enable the codex plugin on this node with aurotrone plugins enable codex.";
+      const message = "Enable the codex plugin on this node with max plugins enable codex.";
       const [device] = projectDevicePlacements(
         [node({ requiredNodeCommand: { command, state, message } })],
         requirement,

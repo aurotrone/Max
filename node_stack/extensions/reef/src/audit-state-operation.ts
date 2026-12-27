@@ -1,7 +1,7 @@
 import type {
   PluginStateOperationCommand,
   PluginStateOperationTransaction,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import { createAuditEntry, type AuditEntry } from "../protocol/audit.js";
 import {
   REEF_AUDIT_HEAD_KEY,
@@ -41,7 +41,7 @@ function readAuditHead(
   ]);
   if (migration !== undefined) {
     throw new Error(
-      "Reef audit migration is incomplete; repair audit.jsonl and rerun aurotrone doctor --fix",
+      "Reef audit migration is incomplete; repair audit.jsonl and rerun max doctor --fix",
     );
   }
   return parseReefAuditHead(head);

@@ -26,7 +26,7 @@ type GatewayLogPaths = {
 export function resolveGatewayLogPaths(env: GatewayServiceEnv): GatewayLogPaths {
   const stateDir = resolveGatewayStateDir(env);
   const logDir = path.join(stateDir, "logs");
-  const prefix = env.AUROTRONE_LOG_PREFIX?.trim() || "gateway";
+  const prefix = env.MAX_LOG_PREFIX?.trim() || "gateway";
   return {
     logDir,
     stdoutPath: path.join(logDir, `${prefix}.log`),
@@ -36,10 +36,10 @@ export function resolveGatewayLogPaths(env: GatewayServiceEnv): GatewayLogPaths 
 
 export function resolveGatewaySupervisorLogPaths(env: GatewayServiceEnv): GatewayLogPaths {
   const home = resolveDaemonHomeDir(env).replaceAll("\\", "/");
-  const logDir = path.posix.join(home, "Library", "Logs", "aurotrone");
+  const logDir = path.posix.join(home, "Library", "Logs", "max");
   const prefix =
-    env.AUROTRONE_LOG_PREFIX?.trim() ||
-    `gateway${resolveGatewayProfileSuffix(env.AUROTRONE_PROFILE)}`;
+    env.MAX_LOG_PREFIX?.trim() ||
+    `gateway${resolveGatewayProfileSuffix(env.MAX_PROFILE)}`;
   return {
     logDir,
     stdoutPath: path.posix.join(logDir, `${prefix}.log`),
@@ -67,7 +67,7 @@ export function appendGatewayLifecycleAuditLog(
     ];
     fs.appendFileSync(
       logPath,
-      `[${new Date().toISOString()}] aurotrone gateway lifecycle ${fields.join(" ")}\n`,
+      `[${new Date().toISOString()}] max gateway lifecycle ${fields.join(" ")}\n`,
       "utf8",
     );
   } catch {}
@@ -99,7 +99,7 @@ export function renderCmdRestartLogSetup(env: GatewayServiceEnv): {
     quotedLogPath,
     lines: [
       `if not exist ${quotedLogDir} mkdir ${quotedLogDir} >nul 2>&1`,
-      `>> ${quotedLogPath} 2>&1 echo [%DATE% %TIME%] aurotrone restart log initialized`,
+      `>> ${quotedLogPath} 2>&1 echo [%DATE% %TIME%] max restart log initialized`,
     ],
   };
 }

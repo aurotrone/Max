@@ -1,6 +1,6 @@
 import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { SUPPORTED_NODE_VERSIONS } from "../../../node-version.mjs";
 import { resolveNodeStartupTlsEnvironment } from "../../bootstrap/node-startup-env.js";
 import { buildGatewayInstallPlan } from "../../commands/daemon-install-helpers.js";
@@ -18,7 +18,7 @@ import {
   installDurableServiceCli,
   isDisposableEntrypoint,
 } from "../../daemon/durable-service-entrypoint.js";
-import { AUROTRONE_WRAPPER_ENV_KEY, resolveAurotroneWrapperPath } from "../../daemon/program-args.js";
+import { MAX_WRAPPER_ENV_KEY, resolveMaxWrapperPath } from "../../daemon/program-args.js";
 import { isNodeRuntime } from "../../daemon/runtime-binary.js";
 import {
   resolveRecordedDaemonRuntime,
@@ -70,7 +70,7 @@ import {
   isDangerousHostEnvVarName,
   normalizeEnvVarKey,
 } from "../../infra/host-env-security.js";
-import { resolveAurotronePackageRoot } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../../infra/max-root.js";
 import { parseTcpPort, parseTcpPortFromArgs } from "../../infra/tcp-port.js";
 import { defaultRuntime } from "../../runtime.js";
 import { createLazyPromise } from "../../shared/lazy-promise.js";
@@ -112,7 +112,7 @@ export function mergeInstallInvocationEnv(params: {
       continue;
     }
     const upper = key.toUpperCase();
-    if (upper === AUROTRONE_WRAPPER_ENV_KEY) {
+    if (upper === MAX_WRAPPER_ENV_KEY) {
       const value = rawValue.trim();
       if (value) {
         preservedServiceEnv[normalizeInstallEnvKey(upper)] = value;
@@ -124,7 +124,7 @@ export function mergeInstallInvocationEnv(params: {
       upper === "PATH" ||
       upper === "TMPDIR" ||
       upper === "HOMEBREW_PREFIX" ||
-      upper.startsWith("AUROTRONE_")
+      upper.startsWith("MAX_")
     ) {
       continue;
     }
@@ -334,7 +334,7 @@ export async function runDaemonInstall(opts: DaemonInstallOptions) {
   let wrapperPath: string | undefined;
   if (opts.wrapper !== undefined) {
     try {
-      wrapperPath = await resolveAurotroneWrapperPath(opts.wrapper);
+      wrapperPath = await resolveMaxWrapperPath(opts.wrapper);
     } catch (err) {
       fail(`Invalid --wrapper: ${String(err)}`);
       return;
@@ -346,9 +346,9 @@ export async function runDaemonInstall(opts: DaemonInstallOptions) {
   }
   if (!wrapperPath) {
     try {
-      wrapperPath = await resolveAurotroneWrapperPath(installEnv[AUROTRONE_WRAPPER_ENV_KEY]);
+      wrapperPath = await resolveMaxWrapperPath(installEnv[MAX_WRAPPER_ENV_KEY]);
     } catch (err) {
-      fail(`Invalid ${AUROTRONE_WRAPPER_ENV_KEY}: ${String(err)}`);
+      fail(`Invalid ${MAX_WRAPPER_ENV_KEY}: ${String(err)}`);
       return;
     }
   }
@@ -393,11 +393,11 @@ export async function runDaemonInstall(opts: DaemonInstallOptions) {
         : undefined;
     if (configuredSecret) {
       hints.push(
-        `This config already has gateway.auth.${configuredSecret}; run ${formatCliCommand(`aurotrone config set gateway.auth.mode ${configuredSecret}`)} and then rerun ${formatCliCommand("aurotrone gateway install --force")}.`,
+        `This config already has gateway.auth.${configuredSecret}; run ${formatCliCommand(`max config set gateway.auth.mode ${configuredSecret}`)} and then rerun ${formatCliCommand("max gateway install --force")}.`,
       );
     } else {
       hints.push(
-        `Configure token/password auth, use trusted-proxy auth, or set ${formatCliCommand("aurotrone config set gateway.bind loopback")} before installing the managed service.`,
+        `Configure token/password auth, use trusted-proxy auth, or set ${formatCliCommand("max config set gateway.bind loopback")} before installing the managed service.`,
       );
     }
     return hints.join(" ");
@@ -444,14 +444,14 @@ export async function runDaemonInstall(opts: DaemonInstallOptions) {
       }
       if (!runtimePath) {
         fail(
-          `No supported Node runtime is available. Install Node ${SUPPORTED_NODE_VERSIONS}, then rerun aurotrone gateway install.`,
+          `No supported Node runtime is available. Install Node ${SUPPORTED_NODE_VERSIONS}, then rerun max gateway install.`,
         );
         return;
       }
       autoRefreshMessage = `Replacing ${replacement} with ${runtimePath}; refreshing the install.`;
     } else if (recordedRuntime.status === "probe-failed" && !opts.force) {
       fail(
-        `${recordedRuntime.error.message} Reinstall with: ${formatCliCommand("aurotrone gateway install --force")}.`,
+        `${recordedRuntime.error.message} Reinstall with: ${formatCliCommand("max gateway install --force")}.`,
       );
       return;
     }
@@ -514,14 +514,14 @@ export async function runDaemonInstall(opts: DaemonInstallOptions) {
         if (currentEmbeddedToken) {
           const plannedInstall = await getPlannedInstall();
           const plannedEmbeddedToken = normalizeOptionalString(
-            plannedInstall.environment.AUROTRONE_GATEWAY_TOKEN,
+            plannedInstall.environment.MAX_GATEWAY_TOKEN,
           );
           if (currentEmbeddedToken !== plannedEmbeddedToken) {
-            return "Gateway service AUROTRONE_GATEWAY_TOKEN differs from the current install plan; refreshing the install.";
+            return "Gateway service MAX_GATEWAY_TOKEN differs from the current install plan; refreshing the install.";
           }
         }
         const wrapperRequested = Boolean(
-          wrapperPath || normalizeOptionalString(installEnv[AUROTRONE_WRAPPER_ENV_KEY]),
+          wrapperPath || normalizeOptionalString(installEnv[MAX_WRAPPER_ENV_KEY]),
         );
         if (wrapperRequested || pinnedRuntimePath) {
           const plannedInstall = await getPlannedInstall();
@@ -532,13 +532,13 @@ export async function runDaemonInstall(opts: DaemonInstallOptions) {
             return "Gateway service command differs from the current runtime/wrapper install plan; refreshing the install.";
           }
           const plannedWrapperPath = normalizeOptionalString(
-            plannedInstall.environment[AUROTRONE_WRAPPER_ENV_KEY],
+            plannedInstall.environment[MAX_WRAPPER_ENV_KEY],
           );
           const currentWrapperPath = normalizeOptionalString(
-            currentCommand.environment?.[AUROTRONE_WRAPPER_ENV_KEY],
+            currentCommand.environment?.[MAX_WRAPPER_ENV_KEY],
           );
           if (plannedWrapperPath !== currentWrapperPath) {
-            return `Gateway service ${AUROTRONE_WRAPPER_ENV_KEY} differs from the current wrapper install plan; refreshing the install.`;
+            return `Gateway service ${MAX_WRAPPER_ENV_KEY} differs from the current wrapper install plan; refreshing the install.`;
           }
         }
         const currentExecPath = currentCommand.programArguments[0]?.trim();
@@ -622,7 +622,7 @@ export async function runDaemonInstall(opts: DaemonInstallOptions) {
       service: buildDaemonServiceSnapshot(service, loaded),
     });
     if (!json) {
-      defaultRuntime.log(`Reinstall with: ${formatCliCommand("aurotrone gateway install --force")}`);
+      defaultRuntime.log(`Reinstall with: ${formatCliCommand("max gateway install --force")}`);
     }
     return;
   }
@@ -688,7 +688,7 @@ export async function runDaemonInstall(opts: DaemonInstallOptions) {
     !opts.restoreServiceCli &&
     !wrapperPath &&
     !isUpdateOwnedGatewayServiceCommand() &&
-    !isTruthyEnvValue(process.env.AUROTRONE_UPDATE_IN_PROGRESS)
+    !isTruthyEnvValue(process.env.MAX_UPDATE_IN_PROGRESS)
   ) {
     const { tryAdoptManagedGatewayPackage } = await import("./lifecycle.js");
     if ((await tryAdoptManagedGatewayPackage(service, "start", json)) === false) {
@@ -697,7 +697,7 @@ export async function runDaemonInstall(opts: DaemonInstallOptions) {
   }
   const successMessage = opts.stageOnly
     ? "Gateway service files refreshed without starting the service."
-    : `Gateway service installed. Runtime readiness has not been checked; startup may still be in progress. Run ${formatCliCommand("aurotrone gateway start")} to wait until it is ready.`;
+    : `Gateway service installed. Runtime readiness has not been checked; startup may still be in progress. Run ${formatCliCommand("max gateway start")} to wait until it is ready.`;
   await installDaemonServiceAndEmit({
     serviceNoun: "Gateway",
     service,
@@ -724,11 +724,11 @@ export async function runDaemonInstall(opts: DaemonInstallOptions) {
         install: async (beforeMutation, beforeRecovery) => {
           if (
             isUpdateOwnedGatewayServiceCommand() ||
-            isTruthyEnvValue(process.env.AUROTRONE_UPDATE_IN_PROGRESS)
+            isTruthyEnvValue(process.env.MAX_UPDATE_IN_PROGRESS)
           ) {
             definitionBackup = await reconcileGatewayServiceDefinition({
               env: installEnv,
-              root: (await resolveAurotronePackageRoot({ moduleUrl: import.meta.url })) ?? undefined,
+              root: (await resolveMaxPackageRoot({ moduleUrl: import.meta.url })) ?? undefined,
               command: existingServiceCommand,
               expectedCommand: {
                 programArguments,

@@ -8,12 +8,12 @@ import { resolveOAuthRefreshLockPath } from "./paths.js";
 const lockBasenamePattern = /^lock-[0-9a-f]{32}$/;
 
 describe("resolveOAuthRefreshLockPath", () => {
-  const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+  const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
   let stateDir = "";
 
   beforeEach(async () => {
-    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-auth-lock-path-"));
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-auth-lock-path-"));
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
   });
 
   afterEach(async () => {
@@ -45,11 +45,11 @@ describe("resolveOAuthRefreshLockPath", () => {
   it("anchors the lock to an explicitly targeted state directory", () => {
     const first = resolveOAuthRefreshLockPath("openai", "openai:default", {
       ...process.env,
-      AUROTRONE_STATE_DIR: path.join(stateDir, "first"),
+      MAX_STATE_DIR: path.join(stateDir, "first"),
     });
     const second = resolveOAuthRefreshLockPath("openai", "openai:default", {
       ...process.env,
-      AUROTRONE_STATE_DIR: path.join(stateDir, "second"),
+      MAX_STATE_DIR: path.join(stateDir, "second"),
     });
 
     expect(path.dirname(first)).toBe(path.join(stateDir, "first", "locks", "oauth-refresh"));

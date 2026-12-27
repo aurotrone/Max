@@ -1,5 +1,5 @@
 import { resolveConfiguredAcpSubagentTargetIds } from "../../../agents/agent-roster.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { groupPluginRecords as groupRecords } from "../../../plugins/record-groups.js";
 import { normalizeAgentId } from "../../../routing/session-key.js";
 import { listMutableCodexRouteAgentEntries } from "./codex-route-agent-entries.js";
@@ -10,7 +10,7 @@ type StaleSubagentAllowlistHit = {
   normalizedAgentId: string;
 };
 
-function listSubagentAllowlists(cfg: AurotroneConfig) {
+function listSubagentAllowlists(cfg: MaxConfig) {
   return [
     { agent: cfg.agents?.defaults, path: "agents.defaults" },
     ...listMutableCodexRouteAgentEntries(cfg),
@@ -23,7 +23,7 @@ function listSubagentAllowlists(cfg: AurotroneConfig) {
 }
 
 export function scanStaleSubagentAllowlistReferences(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): StaleSubagentAllowlistHit[] {
   const configuredTargetIds = resolveConfiguredAcpSubagentTargetIds(cfg);
   return listSubagentAllowlists(cfg).flatMap(({ subagents, pathLabel }) => {
@@ -72,8 +72,8 @@ export function collectStaleSubagentAllowlistWarnings(params: {
   ];
 }
 
-export function maybeRepairStaleSubagentAllowlists(cfg: AurotroneConfig): {
-  config: AurotroneConfig;
+export function maybeRepairStaleSubagentAllowlists(cfg: MaxConfig): {
+  config: MaxConfig;
   changes: string[];
 } {
   const hits = scanStaleSubagentAllowlistReferences(cfg);

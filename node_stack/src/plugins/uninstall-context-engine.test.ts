@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { removePluginFromConfig } from "./uninstall-config.js";
 import { planPluginUninstall } from "./uninstall.js";
@@ -14,7 +14,7 @@ describe("context-engine uninstall ownership", () => {
     sourcePath,
     contextEngineIdsByPlugin,
   });
-  const config = (overrides: AurotroneConfig["plugins"] = {}): AurotroneConfig => ({
+  const config = (overrides: MaxConfig["plugins"] = {}): MaxConfig => ({
     plugins: {
       slots: { contextEngine: "canonical-engine", memory: "memory-core" },
       entries: { "vendor-plugin": { enabled: true } },

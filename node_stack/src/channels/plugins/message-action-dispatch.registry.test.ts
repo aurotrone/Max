@@ -484,7 +484,7 @@ describe("scheduled message write declaration", () => {
       },
     };
     await expect(dispatchChannelMessageAction(fixture.context)).rejects.toThrow(
-      "Aurotrone did not edit the configured-reader channel. An agent created this automation in a conversation, so it cannot change channel settings. Ask the Gateway owner to create it in the Control UI or with the aurotrone CLI.",
+      "Max did not edit the configured-reader channel. An agent created this automation in a conversation, so it cannot change channel settings. Ask the Gateway owner to create it in the Control UI or with the max CLI.",
     );
     expect(fixture.handleAction).not.toHaveBeenCalled();
   });

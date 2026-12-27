@@ -249,7 +249,7 @@ function CardDetailsContent(
         label: card().title,
         description: workboardSessionName(lifecycle().session) ?? formatted().detail,
         style:
-          "--aurotrone-modal-width: 620px; --aurotrone-modal-backdrop-filter: none; --aurotrone-modal-backdrop-color: rgba(0, 0, 0, 0.24);",
+          "--max-modal-width: 620px; --max-modal-backdrop-filter: none; --max-modal-backdrop-color: rgba(0, 0, 0, 0.24);",
         onCancel: dismissDetails,
       }}
     >

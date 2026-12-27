@@ -14,7 +14,7 @@ export function controlUiSolidPlugin(include: FilterPattern = /\.[jt]sx$/u): Plu
       performanceTracks: false,
     }),
     {
-      name: "aurotrone:solid-test-runtime",
+      name: "max:solid-test-runtime",
       enforce: "post",
       apply(config, env) {
         return env.command === "serve" && env.mode === "test" && config.test !== undefined;

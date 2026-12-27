@@ -3,9 +3,9 @@ import {
   extractErrorCode,
   formatErrorMessage,
   readErrorName,
-} from "@aurotrone/normalization-core/error-coercion";
+} from "@max/normalization-core/error-coercion";
 import pLimit from "p-limit";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   isWebPushQuietHours,
   normalizeWebPushDisplayLabel,
@@ -70,7 +70,7 @@ export function readNotificationSessionLabel(
 }
 
 export function createWebPushNotificationDestination(
-  getRuntimeConfig: () => AurotroneConfig,
+  getRuntimeConfig: () => MaxConfig,
   viewers?: Pick<SessionViewerPresenceDeclarations, "isViewedOnDevice">,
   getSessionRowProjection?: () => Pick<SessionRowProjection, "readCapabilityEntry"> | undefined,
 ): NotificationDestination {
@@ -160,7 +160,7 @@ export function createWebPushNotificationDestination(
                 preferences: (typeof targets)[number]["preferences"];
                 sessionLabel?: string;
                 subscription: BoundWebPushSubscription;
-                viaAurotroneId: boolean;
+                viaMaxId: boolean;
               }> = [];
               for (const target of targets) {
                 if (recipient && target.userProfileId !== recipientProfileId) {
@@ -212,7 +212,7 @@ export function createWebPushNotificationDestination(
                   preferences,
                   sessionLabel: sessionLabel?.value,
                   subscription: target.subscription,
-                  viaAurotroneId: Boolean(target.principal),
+                  viaMaxId: Boolean(target.principal),
                 });
               }
               if (
@@ -249,7 +249,7 @@ export function createWebPushNotificationDestination(
                     preferences,
                     sessionLabel: label,
                     subscription,
-                    viaAurotroneId,
+                    viaMaxId,
                   } of recipients) {
                     const copy = renderNotificationCopy(
                       intent,
@@ -261,7 +261,7 @@ export function createWebPushNotificationDestination(
                     const title = `${prefix}${copy.title}`;
                     const body = copy.body;
                     const icon = preferences.detailLevel === "private" ? undefined : agentIcon;
-                    const url = resolveControlUiWebPushUrl(cfg, path, viaAurotroneId);
+                    const url = resolveControlUiWebPushUrl(cfg, path, viaMaxId);
                     const key = JSON.stringify({ title, body, icon, url });
                     const group = groups.get(key) ?? {
                       title,

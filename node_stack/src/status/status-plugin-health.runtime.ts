@@ -1,6 +1,6 @@
 import { listPersistedRuntimeToolSchemaQuarantines } from "../agents/tool-schema-quarantine-health.js";
 import { resolveReadOnlyChannelPluginsForConfig } from "../channels/plugins/read-only.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { listContextEngineQuarantines } from "../context-engine/registry.js";
 import {
   getActiveRuntimePluginRegistry,
@@ -52,7 +52,7 @@ function normalizeCompatibilityNotice(
 }
 
 function collectChannelPluginFailures(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   diagnostics?: readonly PluginDiagnosticRecord[];
   workspaceDir?: string;
 }): ChannelPluginFailureRecord[] {
@@ -140,7 +140,7 @@ export async function collectRuntimePluginHealthSnapshot(): Promise<StatusPlugin
 }
 
 export async function collectInstalledPluginHealthSnapshot(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
 }): Promise<StatusPluginHealthSnapshot> {
   const { buildPluginCompatibilityNotices, buildPluginSnapshotReport } =
@@ -191,7 +191,7 @@ export async function collectInstalledPluginHealthSnapshot(params: {
 }
 
 async function resolveUnregisteredMemoryEmbeddingProviders(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   registry: ReturnType<typeof getActiveRuntimePluginRegistry>;
 }): Promise<Array<{ configuredId: string; source: "provider" | "fallback" }> | undefined> {
   if (!params.config || !params.registry) {
@@ -213,7 +213,7 @@ async function resolveUnregisteredMemoryEmbeddingProviders(params: {
 }
 
 async function resolveShouldRunPluginIds(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
 }): Promise<string[] | undefined> {
   if (!params.config) {

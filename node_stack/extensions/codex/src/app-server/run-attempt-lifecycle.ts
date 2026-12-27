@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { emitAgentHarnessAttemptEvent } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+import { emitAgentHarnessAttemptEvent } from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   awaitAgentEndSideEffects,
   embeddedAgentLog,
   formatErrorMessage,
   runAgentEndSideEffectsAsync,
   runAgentCleanupStep,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { attemptTerminal, type EmbeddedRunAttemptResult } from "./attempt-terminal.js";
 import type { CodexAppServerRuntimeOptions } from "./config.js";

@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { replaceFileAtomicSync } from "@aurotrone/fs-safe/atomic";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { replaceFileAtomicSync } from "@max/fs-safe/atomic";
+import { expectDefined } from "@max/normalization-core";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { resolveStateDir } from "../config/paths.js";
 import {
   DIAGNOSTIC_MEMORY_PRESSURE_METRICS,
@@ -44,7 +44,7 @@ const DIAGNOSTIC_STABILITY_BUNDLE_VERSION = 1;
 const DIAGNOSTIC_STABILITY_BUNDLE_RETENTION = 20;
 export const MAX_DIAGNOSTIC_STABILITY_BUNDLE_BYTES = 5 * 1024 * 1024;
 
-const BUNDLE_PREFIX = "aurotrone-stability-";
+const BUNDLE_PREFIX = "max-stability-";
 const BUNDLE_SUFFIX = ".json";
 const REDACTED_HOSTNAME = "<redacted-hostname>";
 const MAX_SAFE_ERROR_MESSAGE_LENGTH = 500;
@@ -113,7 +113,7 @@ export type DiagnosticStabilityBundle = {
     arch: string;
     node: string;
     uptimeMs: number;
-    aurotroneVersion?: string;
+    maxVersion?: string;
     buildId?: string;
     commit?: string;
   };
@@ -236,10 +236,10 @@ function isBundleFile(name: string): boolean {
 function readProcessBuildIdentity(source: Record<string, unknown>) {
   const identity: Pick<
     DiagnosticStabilityBundle["process"],
-    "aurotroneVersion" | "buildId" | "commit"
+    "maxVersion" | "buildId" | "commit"
   > = {};
   for (const [field, pattern] of [
-    ["aurotroneVersion", /^[A-Za-z0-9.+_-]{1,256}$/u],
+    ["maxVersion", /^[A-Za-z0-9.+_-]{1,256}$/u],
     ["buildId", /^[A-Za-z0-9._-]{1,96}$/u],
     ["commit", /^[0-9a-f]{7,40}$/iu],
   ] as const) {
@@ -805,7 +805,7 @@ export function writeDiagnosticStabilityBundleForFailureSync(
         node: process.versions.node,
         uptimeMs: Math.round(process.uptime() * 1000),
         ...readProcessBuildIdentity({
-          aurotroneVersion: VERSION,
+          maxVersion: VERSION,
           buildId: resolveRuntimeServiceBuildId(),
           commit: resolveRuntimeServiceCommit(),
         }),
@@ -829,7 +829,7 @@ export function writeDiagnosticStabilityBundleForFailureSync(
       content: `${JSON.stringify(bundle, null, 2)}\n`,
       dirMode: 0o700,
       mode: 0o600,
-      tempPrefix: ".aurotrone-stability",
+      tempPrefix: ".max-stability",
     });
     pruneOldBundles(dir, file);
     return { status: "written", path: file, message: `wrote stability bundle: ${file}` };

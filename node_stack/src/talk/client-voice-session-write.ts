@@ -31,13 +31,13 @@ import {
   resolveDatabasePathKeyAsync,
 } from "../infra/sqlite-worker-identity.js";
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import type { AurotroneAgentDatabase } from "../state/aurotrone-agent-db-contract.js";
-import { retainAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import type { AgentDatabaseRequestExecutionSource } from "../state/aurotrone-agent-execution-admission-contract.js";
+import type { MaxAgentDatabase } from "../state/max-agent-db-contract.js";
+import { retainMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import type { AgentDatabaseRequestExecutionSource } from "../state/max-agent-execution-admission-contract.js";
 import {
-  runAurotroneAgentPreparedWriteAdmission,
-  runAurotroneAgentWriteAdmission,
-} from "../state/aurotrone-agent-write-admission.js";
+  runMaxAgentPreparedWriteAdmission,
+  runMaxAgentWriteAdmission,
+} from "../state/max-agent-write-admission.js";
 import { ensureMemoryVoiceEntry, prepareMemoryVoiceSource } from "./client-voice-memory-entry.js";
 import {
   withClientVoiceSessionSettlement,
@@ -130,7 +130,7 @@ export async function ensureClientVoiceAgentSessionEntry(params: {
   assertLifetimeCurrent();
   const resources: Array<Pick<PreparedSessionSourceAuthority, "release">> = [];
   return withClientVoiceSessionResources(resources, async () => {
-    return await runAurotroneAgentPreparedWriteAdmission(
+    return await runMaxAgentPreparedWriteAdmission(
       async () => {
         const selected = await captureClientVoiceEntrySource(
           params,
@@ -248,8 +248,8 @@ export async function ensureClientVoiceAgentSessionEntry(params: {
         if (!requester.opaqueCommitGuard) {
           return apply();
         }
-        const { withAurotroneAgentDatabaseAsync } = await import("../state/aurotrone-agent-db.js");
-        return withAurotroneAgentDatabaseAsync(
+        const { withMaxAgentDatabaseAsync } = await import("../state/max-agent-db.js");
+        return withMaxAgentDatabaseAsync(
           selected.options,
           async (database) => {
             await execution.adoptNativeDatabase(database);
@@ -296,7 +296,7 @@ export async function mutateAuthorizedClientVoiceSession<T>(
         ? prepareSessionStoreCandidatesInWorker({ storePath: params.source.storePath })
         : Promise.resolve({ candidates: [] });
     void pendingCandidates.catch(() => {});
-    return await runAurotroneAgentWriteAdmission(
+    return await runMaxAgentWriteAdmission(
       writer.options,
       async () => {
         await writer.prepare();
@@ -390,7 +390,7 @@ export async function mutateAuthorizedClientVoiceSession<T>(
               authority.opaqueCommitGuard ||
               authority.checks.length === 0)
           ) {
-            const native = retainAurotroneAgentDatabaseReadOnly({
+            const native = retainMaxAgentDatabaseReadOnly({
               ...writer.options,
               agentId: sourceTarget.agentId,
               path: sourcePath,
@@ -419,15 +419,15 @@ export async function mutateAuthorizedClientVoiceSession<T>(
           authority?.opaqueCommitGuard
         ) {
           const [
-            { withAurotroneAgentDatabaseAsync, withAurotroneAgentDatabaseRuntimeFromExecution },
-            { runAurotroneAgentWriteWithYieldingAdmission },
+            { withMaxAgentDatabaseAsync, withMaxAgentDatabaseRuntimeFromExecution },
+            { runMaxAgentWriteWithYieldingAdmission },
             { hasSqliteSessionOwnerColumns },
             { readSessionSourceValidation },
             { readSessionPendingInputAuthorityFactsInTransaction },
             kernel,
           ] = await Promise.all([
-            import("../state/aurotrone-agent-db.js"),
-            import("../state/aurotrone-agent-db-transaction.js"),
+            import("../state/max-agent-db.js"),
+            import("../state/max-agent-db-transaction.js"),
             import("../config/sessions/session-accessor.sqlite-owner-projection.js"),
             import("../config/sessions/session-source-predicate.worker.js"),
             import("../config/sessions/session-pending-input-authority.kernel.js"),
@@ -442,7 +442,7 @@ export async function mutateAuthorizedClientVoiceSession<T>(
             params.assertCurrent?.();
             assertPreparedSessionSourceCurrent(requester);
           };
-          const assertNativeCurrent = (transaction?: AurotroneAgentDatabase) => {
+          const assertNativeCurrent = (transaction?: MaxAgentDatabase) => {
             assertPreparationCurrent();
             if (transaction) {
               acceptSessionSourceValidation(
@@ -464,18 +464,18 @@ export async function mutateAuthorizedClientVoiceSession<T>(
             }
             assertSourceIdentityCurrent?.();
           };
-          committed = await runAurotroneAgentWriteAdmission(
+          committed = await runMaxAgentWriteAdmission(
             writer.options,
             async () => {
               assertDatabasePathIdentity(writer.options.path, writer.identity);
-              const mutate = async (database: AurotroneAgentDatabase) => {
+              const mutate = async (database: MaxAgentDatabase) => {
                 assertNativeCurrent();
                 await writer.adoptNativeDatabase(database);
                 assertNativeCurrent();
                 if (predicates.length > 0 || authority?.transaction) {
                   hasSqliteSessionOwnerColumns(database.db);
                 }
-                return runAurotroneAgentWriteWithYieldingAdmission(
+                return runMaxAgentWriteWithYieldingAdmission(
                   (transaction) => {
                     assertNativeCurrent(transaction);
                     const committedRecord = kernel.mutateVoiceSessionInDatabase(
@@ -490,8 +490,8 @@ export async function mutateAuthorizedClientVoiceSession<T>(
                 );
               };
               const record = opaqueGuard
-                ? await withAurotroneAgentDatabaseAsync(writer.options, mutate, assertNativeCurrent)
-                : await withAurotroneAgentDatabaseRuntimeFromExecution(
+                ? await withMaxAgentDatabaseAsync(writer.options, mutate, assertNativeCurrent)
+                : await withMaxAgentDatabaseRuntimeFromExecution(
                     writer.options,
                     writer.admissionExecution,
                     mutate,

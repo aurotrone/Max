@@ -4,8 +4,8 @@ import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { withServer } from "max/plugin-sdk/test-env";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import type { QaLabServerHandle } from "./lab-server.types.js";
@@ -229,11 +229,11 @@ async function reproduce(
           };
         },
       };
-      vi.stubEnv("AUROTRONE_QA_CONVEX_SITE_URL", baseUrl);
-      vi.stubEnv("AUROTRONE_QA_CONVEX_SECRET_CI", "synthetic-only");
-      vi.stubEnv("AUROTRONE_QA_ALLOW_INSECURE_HTTP", "1");
-      vi.stubEnv("AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN", undefined);
-      vi.stubEnv("AUROTRONE_LIVE_SETUP_TOKEN_VALUE", undefined);
+      vi.stubEnv("MAX_QA_CONVEX_SITE_URL", baseUrl);
+      vi.stubEnv("MAX_QA_CONVEX_SECRET_CI", "synthetic-only");
+      vi.stubEnv("MAX_QA_ALLOW_INSECURE_HTTP", "1");
+      vi.stubEnv("MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN", undefined);
+      vi.stubEnv("MAX_LIVE_SETUP_TOKEN_VALUE", undefined);
       const killSpy = vi.spyOn(process, "kill").mockImplementation((pid, signal) => {
         const identity = readIdentity(root);
         if (identity && pid === -identity.pgid) {
@@ -277,7 +277,7 @@ async function reproduce(
               channelDriver: "live",
               channelId: "startup-lease-fixture",
               adapterFactories: [factory],
-              sutAurotroneCommand: {
+              sutMaxCommand: {
                 executablePath: process.execPath,
                 argsPrefix: [fixturePath, root, surface],
                 tempParentDir,
@@ -398,7 +398,7 @@ it.skipIf(process.platform === "win32").for([
     expect(errorText).toContain(
       surface === "gateway"
         ? "gateway exited before listening (exitCode=17"
-        : "Aurotrone CLI exited 17",
+        : "Max CLI exited 17",
     );
     expect(
       releases.every((release) => !release.descendantAlive),

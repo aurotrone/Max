@@ -15,8 +15,8 @@ vi.mock("./browser/client.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./browser/client.js")>()),
   ...browserClientMocks,
 }));
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: () => ({ browser: {}, gateway: { nodes: { browser: { mode: "off" } } } }),
 }));
 vi.mock("./browser/config.js", async (importOriginal) => ({
@@ -25,7 +25,7 @@ vi.mock("./browser/config.js", async (importOriginal) => ({
     enabled: true,
     controlPort: 18791,
     profiles: {},
-    defaultProfile: "aurotrone",
+    defaultProfile: "max",
     actionTimeoutMs: 60_000,
   }),
   resolveProfile: () => null,

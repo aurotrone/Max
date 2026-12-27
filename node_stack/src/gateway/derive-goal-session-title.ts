@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   resolveSessionTitleSource,
   resolveTaskTitleSource,
@@ -14,8 +14,8 @@ const HOST_ENVELOPE_PREFIXES = [
   "<apps_instructions>",
   "<plugins_instructions>",
   "<recommended_plugins>",
-  "<external_aurotrone_",
-  "aurotrone runtime context",
+  "<external_max_",
+  "max runtime context",
 ] as const;
 
 const TASK_VERBS = new Set([

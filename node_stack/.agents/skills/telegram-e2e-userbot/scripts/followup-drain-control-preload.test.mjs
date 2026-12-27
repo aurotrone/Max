@@ -41,8 +41,8 @@ test(
       let calls = 0;
       const callbacks = new Map([[key, async () => { calls += 1; }]]);
       const run = { run: { sessionId: "session" } };
-      globalThis[Symbol.for("aurotrone.followupDrainCallbacks")] = callbacks;
-      globalThis[Symbol.for("aurotrone.followupQueues")] = new Map([[key, {
+      globalThis[Symbol.for("max.followupDrainCallbacks")] = callbacks;
+      globalThis[Symbol.for("max.followupQueues")] = new Map([[key, {
         draining: true, items: [run], inFlight: new Set([run]),
       }]]);
       write({ seq: 1, command: "arm", sessionKey: key });

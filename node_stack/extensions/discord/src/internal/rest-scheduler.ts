@@ -1,4 +1,4 @@
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
 import { RateLimitError, readDiscordRateLimitBucket, readRetryAfter } from "./rest-errors.js";
 import {
   createBucketKey,

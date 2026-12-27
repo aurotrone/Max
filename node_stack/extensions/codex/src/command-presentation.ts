@@ -1,8 +1,8 @@
 import {
   renderMessagePresentationFallbackText,
   type MessagePresentation,
-} from "aurotrone/plugin-sdk/interactive-runtime";
-import type { PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/interactive-runtime";
+import type { PluginCommandResult } from "max/plugin-sdk/plugin-entry";
 
 export type CodexCommandPickerButton = { label: string; command: string };
 

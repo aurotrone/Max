@@ -23,7 +23,7 @@ import {
 } from "../agents/prepared-model-runtime.js";
 import { createModelSelectionState } from "../auto-reply/reply/model-selection.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { PluginInstance } from "../plugins/plugin-instance.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { quiescePluginRegistry } from "../plugins/registry-lifecycle.js";
@@ -35,9 +35,9 @@ import {
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { publishOperatorRoleConfigChange } from "./operator-role-policy.js";
 import {
   configureAuthFixture,
@@ -70,7 +70,7 @@ const nativeRow = (id: string, name = id) => ({
   name,
   nativeRuntime: "native-test",
 });
-function nativeConfig(refs: string[], primary?: string): AurotroneConfig {
+function nativeConfig(refs: string[], primary?: string): MaxConfig {
   return {
     agents: {
       entries: { main: {} },
@@ -84,7 +84,7 @@ function nativeConfig(refs: string[], primary?: string): AurotroneConfig {
     },
   };
 }
-let state: AurotroneTestState;
+let state: MaxTestState;
 const config = createMetadataConfig();
 const context = {
   broadcast: vi.fn(),
@@ -95,7 +95,7 @@ let sidecars = createGatewaySidecarStopOwner();
 
 beforeEach(async () => {
   vi.stubEnv("OPENAI_API_KEY", "");
-  state = await createAurotroneTestState({ label: "prepared-model-runtime" });
+  state = await createMaxTestState({ label: "prepared-model-runtime" });
   await resetPreparedModelRuntimeHarness(state);
   mocks.configuredAgentIds = ["main"];
   mocks.authStorage.getAll.mockReturnValue({
@@ -119,7 +119,7 @@ afterEach(async ({ task }) => {
   vi.unstubAllEnvs();
 });
 
-async function createLifecycle(getConfig: () => AurotroneConfig = () => config) {
+async function createLifecycle(getConfig: () => MaxConfig = () => config) {
   const lifecycle = await createGatewayChatMetadataLifecycle({
     getConfig,
     log: { warn: vi.fn() } as never,
@@ -170,7 +170,7 @@ function installNativeHarness(
   return { previousRegistry, authStore };
 }
 
-async function publishOwner(ownerConfig: AurotroneConfig = config): Promise<void> {
+async function publishOwner(ownerConfig: MaxConfig = config): Promise<void> {
   await refreshPreparedModelRuntimeSnapshots(ownerConfig, {
     gatewayLifecycle: true,
     catalogMode: "live",
@@ -178,7 +178,7 @@ async function publishOwner(ownerConfig: AurotroneConfig = config): Promise<void
   });
 }
 
-function createCatalogContext(getConfig: () => AurotroneConfig) {
+function createCatalogContext(getConfig: () => MaxConfig) {
   const loader: GatewayRequestContext["loadGatewayModelCatalogSnapshot"] = (params) =>
     loadGatewayModelCatalogSnapshot({ ...params, getConfig });
   registerGatewayModelCatalogPrivateAccess(loader, {
@@ -192,7 +192,7 @@ function createCatalogContext(getConfig: () => AurotroneConfig) {
 async function expectAvailable(
   lifecycle: Awaited<ReturnType<typeof createGatewayChatMetadataLifecycle>>,
   expectedAvailable: boolean | undefined,
-  activeConfig: AurotroneConfig = config,
+  activeConfig: MaxConfig = config,
   activeContext: GatewayRequestContext = context,
 ): Promise<void> {
   const owner = readOwner(activeConfig);
@@ -550,7 +550,7 @@ describe("gateway chat metadata lifecycle composition", () => {
           expect(retained.read()).toMatchObject({ models: expectedModels(true) });
           const entered = createDeferredCore();
           const release = createDeferredCore<{ agentDir: string; wrote: false }>();
-          mocks.ensureAurotroneModelsJson.mockImplementationOnce(async () => {
+          mocks.ensureMaxModelsJson.mockImplementationOnce(async () => {
             entered.resolve();
             return await release.promise;
           });
@@ -708,7 +708,7 @@ describe("gateway chat metadata lifecycle composition", () => {
           }
           return prepare(params);
         });
-      const rosterConfig: AurotroneConfig = {
+      const rosterConfig: MaxConfig = {
         ...config,
         agents: { ...config.agents, entries: { main: {}, healthy: {} } },
       };
@@ -756,13 +756,13 @@ describe("gateway chat metadata lifecycle composition", () => {
   );
 
   it("announces retained-owner model projection changes but not display-only commits", async () => {
-    let currentConfig: AurotroneConfig = {
+    let currentConfig: MaxConfig = {
       ...config,
       agents: {
         ...config.agents,
         defaults: {
           ...config.agents?.defaults,
-          models: { "openai/gpt-5.4": { agentRuntime: { id: "aurotrone" } } },
+          models: { "openai/gpt-5.4": { agentRuntime: { id: "max" } } },
         },
       },
       ui: { prefs: { chatShowThinking: true } },
@@ -928,7 +928,7 @@ describe("gateway chat metadata lifecycle composition", () => {
         config: activeConfig,
       });
       if (!apiKey) {
-        expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledOnce();
+        expect(mocks.ensureMaxModelsJson).toHaveBeenCalledOnce();
       }
       expect(mocks.preparedAuthMaterializations).toEqual([
         expect.objectContaining({
@@ -968,7 +968,7 @@ describe("gateway chat metadata lifecycle composition", () => {
     try {
       await lifecycle.attachContext(context, ownedSidecars.publish);
       await expectAvailable(lifecycle, true);
-      mocks.ensureAurotroneModelsJson.mockRejectedValueOnce(failure);
+      mocks.ensureMaxModelsJson.mockRejectedValueOnce(failure);
       expect(mocks.mutationListener).toBeTypeOf("function");
       mocks.mutationListener!({
         agentDir: state.agentDir("worker"),

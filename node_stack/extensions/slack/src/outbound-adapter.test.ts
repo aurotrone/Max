@@ -1,7 +1,7 @@
 import {
   presentationToInteractiveControlsReply,
   renderPresentationForDelivery,
-} from "aurotrone/plugin-sdk/interactive-runtime";
+} from "max/plugin-sdk/interactive-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sendMessageSlackMock = vi.hoisted(() => vi.fn());
@@ -250,8 +250,8 @@ describe("slackOutbound", () => {
     expect(sendMessageSlackMock.mock.calls[0]?.[2]?.blocks).toHaveLength(50);
     expect(sendMessageSlackMock.mock.calls[0]?.[2]?.blocks.at(-1)).toMatchObject({
       elements: [
-        { action_id: "aurotrone:question_button:1:1", value: `slq1:${questionId}:1` },
-        { action_id: "aurotrone:question_button:1:2", value: `slq1:${questionId}:0` },
+        { action_id: "max:question_button:1:1", value: `slq1:${questionId}:1` },
+        { action_id: "max:question_button:1:2", value: `slq1:${questionId}:0` },
       ],
     });
   });

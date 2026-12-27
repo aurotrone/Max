@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { createChangedNodeTestShards } from "../../scripts/lib/ci-changed-node-test-plan.mts";
 import * as testTimings from "../../scripts/lib/ci-test-timings.mts";
@@ -26,7 +26,7 @@ describe.each([
       });
     try {
       const rows = expectDefined(
-        withEnv({ AUROTRONE_CI_TEST_RUNTIME_POLICY: "node" }, () =>
+        withEnv({ MAX_CI_TEST_RUNTIME_POLICY: "node" }, () =>
           createChangedNodeTestShards(changedPaths, {
             selectedTestTargets: targets,
             runnerBackend: "github",

@@ -559,7 +559,7 @@ export class HovercardOwner {
     const card =
       existing ??
       createPortaledHovercard(
-        "aurotrone-link-reader-hovercard-" + ++nextHovercardId,
+        "max-link-reader-hovercard-" + ++nextHovercardId,
         "link-reader-hovercard",
       );
     if (preview) {
@@ -705,7 +705,7 @@ export class HovercardOwner {
     const existing = this.hovercard.card;
     const card =
       existing ??
-      createPortaledHovercard("aurotrone-link-preview-" + ++nextHovercardId, "link-hovercard");
+      createPortaledHovercard("max-link-preview-" + ++nextHovercardId, "link-hovercard");
     renderPagePreview(
       card,
       page.href,

@@ -1,7 +1,7 @@
 import "../agents/prepared-model-runtime.js";
 import "./server-start.js";
 import { setTimeout as delay } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
@@ -10,10 +10,10 @@ import * as events from "../auto-reply/reply/session-event-handoff.js";
 import * as entries from "../config/sessions/session-accessor.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { createDiagnosticLogRecordCapture } from "../logging/test-helpers/diagnostic-log-capture.js";
-import { runAurotroneAgentWriteTransaction } from "../state/aurotrone-agent-db.js";
+import { runMaxAgentWriteTransaction } from "../state/max-agent-db.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
 import { decideChannelOwnerPrincipal } from "./operator-admission.js";
 import { captureChannelOperatorRunAuthority } from "./operator-run-authority.js";
@@ -31,8 +31,8 @@ import {
   buildOpenAiResponsesTestModel,
 } from "./test-openai-responses-model.js";
 
-const scratch = process.env.AUROTRONE_RESTART_WORKLOAD_SCRATCH;
-const mode = process.env.AUROTRONE_RESTART_WORKLOAD_PHASE ?? "concurrent";
+const scratch = process.env.MAX_RESTART_WORKLOAD_SCRATCH;
+const mode = process.env.MAX_RESTART_WORKLOAD_PHASE ?? "concurrent";
 const liveCount = 60;
 const phaseHolds = [60_000, 10_000, 10_000];
 
@@ -151,7 +151,7 @@ it.skipIf(!scratch)(
         24_000_000,
       );
       const model = productModelConfig(state.workspaceDir, fixtureModel);
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           ownership: "explicit",
           entries: { main: {} },
@@ -177,7 +177,7 @@ it.skipIf(!scratch)(
       );
       expect(operatorSource?.kind).toBe("channel-owner");
       const now = Date.now();
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         ({ db }) => {
           const node = db.prepare(
             "INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at, archived_at, entry_valid) VALUES (?, ?, ?, ?, ?, 1)",
@@ -258,7 +258,7 @@ it.skipIf(!scratch)(
         replaceSessionEntrySync(target, { sessionId, updatedAt: now });
         if (kind === "archived" || entry.resumeAfterRestart?.admittedSource) {
           const saved = { ...entry, ...(kind === "archived" ? { resumeAfterRestart: {} } : {}) };
-          runAurotroneAgentWriteTransaction(
+          runMaxAgentWriteTransaction(
             ({ db }) => {
               db.prepare(
                 "UPDATE session_nodes SET entry_json = json_patch(entry_json, ?), archived_at = ?, status = ?, entry_valid = 1 WHERE session_key = ?",

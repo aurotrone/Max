@@ -1,6 +1,6 @@
 import { note } from "../../packages/terminal-core/src/note.js";
 import type { ConfigSnapshotReadMeasure } from "../config/io.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { DeferredPluginMigration } from "../infra/deferred-plugin-migrations.js";
 import { resolveUpdateRehearsalRoot } from "../infra/update-rehearsal-paths.js";
@@ -27,7 +27,7 @@ type StartupPluginConvergenceResult = {
 };
 
 async function planStartupPluginVerification(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   measure?: ConfigSnapshotReadMeasure;
 }) {
@@ -48,7 +48,7 @@ async function planStartupPluginVerification(params: {
 }
 
 function buildStartupPluginQuarantine(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   failures: readonly PluginPayloadSmokeFailure[];
 }): DegradedPlugin[] {
   return buildDegradedPluginsFromVerificationFailures(
@@ -65,7 +65,7 @@ function buildStartupPluginQuarantine(params: {
 }
 
 export async function runDoctorPluginConvergence(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   retainedPluginIds?: readonly string[];
   measure?: ConfigSnapshotReadMeasure;
@@ -118,7 +118,7 @@ export async function runDoctorPluginConvergence(params: {
         ...new Map(
           [...(payloads.deferredPlugins ?? []), ...pending].map((entry) => [
             entry.pluginId,
-            deferredToUpdate ? entry : { ...entry, command: "aurotrone doctor --fix" },
+            deferredToUpdate ? entry : { ...entry, command: "max doctor --fix" },
           ]),
         ).values(),
       ],
@@ -173,7 +173,7 @@ export async function runDoctorPluginConvergence(params: {
       ...deferredPlugins.get(pluginId),
       pluginId,
       reason,
-      command: "aurotrone update repair",
+      command: "max update repair",
     });
   };
   for (const warning of convergence.warnings) {
@@ -198,7 +198,7 @@ export async function runDoctorPluginConvergence(params: {
 }
 
 export async function refreshStartupPluginQuarantine(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   measure?: ConfigSnapshotReadMeasure;
   beforePersistentEffect?: () => void | Promise<void>;
@@ -214,10 +214,10 @@ export async function refreshStartupPluginQuarantine(params: {
     return verifyStartupPluginPayloads(params, plan.installRecords);
   }
   const warnings: string[] = [];
-  const { maybeRepairPluginAurotroneHostLinks } = await import("./doctor-plugin-host-links.js");
+  const { maybeRepairPluginMaxHostLinks } = await import("./doctor-plugin-host-links.js");
   let effectFailure: { error: unknown } | undefined;
   try {
-    await maybeRepairPluginAurotroneHostLinks({
+    await maybeRepairPluginMaxHostLinks({
       env: params.env,
       installRecords: plan.installRecords,
       prompter: { shouldRepair: true },
@@ -239,7 +239,7 @@ export async function refreshStartupPluginQuarantine(params: {
       throw effectFailure.error;
     }
     warnings.push(
-      `Could not repair Aurotrone host links: ${String(error)}. Run aurotrone doctor --fix.`,
+      `Could not repair Max host links: ${String(error)}. Run max doctor --fix.`,
     );
   }
   const verification = await verifyStartupPluginPayloads(params, plan.installRecords);
@@ -293,7 +293,7 @@ async function verifyStartupPluginPayloads(
     deferredPlugins: quarantinedPlugins.map((plugin) => ({
       pluginId: plugin.pluginId,
       reason: plugin.diagnostic.detail,
-      command: "aurotrone update repair",
+      command: "max update repair",
     })),
   };
 }

@@ -6,8 +6,8 @@ import {
   buildGroupEntrySchema,
   buildMultiAccountChannelSchema,
   requireOpenAllowFrom,
-} from "aurotrone/plugin-sdk/channel-config-schema";
-import { requireChannelOpenAllowFrom } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/channel-config-schema";
+import { requireChannelOpenAllowFrom } from "max/plugin-sdk/extension-shared";
 import { z } from "zod";
 
 const ThreadBindingsSchema = z

@@ -2,9 +2,9 @@ import {
   extractBalancedJsonPrefix,
   safeParseJson,
   safeParseJsonRecord,
-} from "@aurotrone/normalization-core";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { classifyOAuthRefreshFailureReason } from "../../agents/auth-profiles/oauth-refresh-failure.js";
 import { readGatewayLogTailLines } from "../../daemon/diagnostics.js";
 import { hasErrnoCode } from "../../infra/errno.js";

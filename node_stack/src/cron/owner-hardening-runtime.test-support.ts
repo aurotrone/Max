@@ -18,8 +18,8 @@ export const cronOwnerHardeningEntrypoints = {
   },
   stateDatabase: {
     currentModuleUrl,
-    sourceWorkerName: "../state/aurotrone-state-db",
-    distWorkerPath: "state/aurotrone-state-db.js",
+    sourceWorkerName: "../state/max-state-db",
+    distWorkerPath: "state/max-state-db.js",
   },
   commandQueue: {
     currentModuleUrl,

@@ -5,13 +5,13 @@ import {
   type RemoteModelCatalogBundle,
   type RemoteModelCatalogBundleV2,
   type RemoteModelCatalogBundleV3,
-} from "@aurotrone/model-catalog-core";
-import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+} from "@max/model-catalog-core";
+import { buildModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
 import type {
   ModelCatalogCost,
   ModelCatalogProvider,
-} from "@aurotrone/model-catalog-core/model-catalog-types";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/model-catalog-core/model-catalog-types";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 
 const log = createSubsystemLogger("model-catalog");

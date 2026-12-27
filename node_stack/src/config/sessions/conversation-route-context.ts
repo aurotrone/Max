@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { MsgContext } from "../../auto-reply/templating.js";
 
 const MAX_ROUTE_CONTEXT_ID_LENGTH = 512;

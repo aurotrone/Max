@@ -9,7 +9,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearBundledDiscoveryModeMemo } from "../plugins/bundled-discovery-state.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { prepareConfigRuntimeEnv } from "./config-env-vars.js";
 import { readConfigHealthStateFromStore } from "./io.health-state.js";
@@ -31,7 +31,7 @@ import {
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetConfigRuntimeState();
     setRuntimeConfigSnapshotRefreshHandler(null);
     clearBundledDiscoveryModeMemo();
@@ -45,25 +45,25 @@ const localConfig = (port = 18789, vars?: Record<string, string>) => ({
   ...(vars ? { env: { vars } } : {}),
 });
 function fixture(config: unknown = localConfig()) {
-  const home = dirs.make("aurotrone-runtime-config-async-");
+  const home = dirs.make("max-runtime-config-async-");
   const state = path.join(home, "state");
   const workspace = path.join(home, "workspace");
   const bundled = path.join(home, "bundled");
   for (const directory of [state, workspace, bundled]) {
     fs.mkdirSync(directory);
   }
-  const configPath = path.join(state, "aurotrone.json");
+  const configPath = path.join(state, "max.json");
   fs.writeFileSync(configPath, JSON.stringify(config));
   fs.writeFileSync(path.join(workspace, ".env"), "CONFIG_ASYNC_WORKSPACE=workspace\n");
   fs.writeFileSync(path.join(state, ".env"), "CONFIG_ASYNC_GLOBAL=global\n");
   for (const [key, value] of Object.entries({
     HOME: home,
-    AUROTRONE_HOME: undefined,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: undefined,
-    AUROTRONE_PROFILE: undefined,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundled,
-    AUROTRONE_LOAD_SHELL_ENV: undefined,
+    MAX_HOME: undefined,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: undefined,
+    MAX_PROFILE: undefined,
+    MAX_BUNDLED_PLUGINS_DIR: bundled,
+    MAX_LOAD_SHELL_ENV: undefined,
     CONFIG_ASYNC_WORKSPACE: undefined,
     CONFIG_ASYNC_GLOBAL: undefined,
     CONFIG_ASYNC_CONFIG: undefined,
@@ -100,7 +100,7 @@ it("preserves SDK config writes and load authority inside a native worker", asyn
     new URL("./io.runtime-async.worker.test-support.mjs", import.meta.url),
     {
       execArgv: [],
-      env: { ...process.env, AUROTRONE_CONFIG_PATH: configPath },
+      env: { ...process.env, MAX_CONFIG_PATH: configPath },
       workerData: { configPath, sourceLoaderUrl: import.meta.resolve("tsx/esm/api") },
     },
   );
@@ -136,7 +136,7 @@ it.each(["config environment", "dotenv selector"] as const)(
     const other = path.join(state, "other.json");
     if (mode === "dotenv selector") {
       fs.writeFileSync(other, JSON.stringify({ gateway: { mode: "local", port: 19001 } }));
-      fs.writeFileSync(path.join(state, ".env"), `AUROTRONE_CONFIG_PATH=${other}\n`);
+      fs.writeFileSync(path.join(state, ".env"), `MAX_CONFIG_PATH=${other}\n`);
     }
     await isolated(async () => {
       const read = captureRuntimeConfigAsyncReader();
@@ -149,7 +149,7 @@ it.each(["config environment", "dotenv selector"] as const)(
       expect(await read()).toBe(config);
       if (mode === "dotenv selector") {
         expect(config.gateway?.port).toBe(18789);
-        expect(process.env.AUROTRONE_CONFIG_PATH).toBe(other);
+        expect(process.env.MAX_CONFIG_PATH).toBe(other);
       } else {
         expect(config.gateway?.auth?.token).toBe("global");
         expect(process.env.CONFIG_ASYNC_WORKSPACE).toBe("workspace");
@@ -193,9 +193,9 @@ it("keeps a pinned runtime readable when the captured launch directory is unavai
 
 it("publishes a config write's fallback reload without main-thread health SQL", async () => {
   const { configPath, state } = fixture();
-  const initial = localConfig(18789, { CONFIG_ASYNC_CONFIG: "initial", AUROTRONE_STATE_DIR: state });
+  const initial = localConfig(18789, { CONFIG_ASYNC_CONFIG: "initial", MAX_STATE_DIR: state });
   fs.writeFileSync(configPath, JSON.stringify(initial));
-  vi.stubEnv("AUROTRONE_STATE_DIR", undefined);
+  vi.stubEnv("MAX_STATE_DIR", undefined);
   prepareConfigRuntimeEnv({ previousConfig: {}, nextConfig: initial }).publish().commit();
   setRuntimeConfigSnapshot(initial, initial);
   const listener = vi.fn();
@@ -210,7 +210,7 @@ it("publishes a config write's fallback reload without main-thread health SQL", 
     expect(getRuntimeConfigSnapshot()?.gateway?.port).toBe(19001);
     expect(getRuntimeConfigSourceSnapshot()?.gateway?.port).toBe(19001);
     expect(process.env.CONFIG_ASYNC_CONFIG).toBe("committed");
-    expect(process.env.AUROTRONE_STATE_DIR).toBe(state);
+    expect(process.env.MAX_STATE_DIR).toBe(state);
     expect(process.env.CONFIG_ASYNC_ADDED).toBe("introduced");
     expect(createManagedRuntimeEnvBase().CONFIG_ASYNC_ADDED).toBeUndefined();
     expect(JSON.parse(fs.readFileSync(configPath, "utf8")).gateway.port).toBe(19001);

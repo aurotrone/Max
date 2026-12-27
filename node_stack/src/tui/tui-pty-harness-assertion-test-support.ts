@@ -236,16 +236,16 @@ async function exerciseSelectorOutputSafety(
   const selectedSessionKey = `agent:main:${sessionKey.text}`;
   const fixture = await startFixture({
     env: {
-      AUROTRONE_TUI_PTY_COLS: "240",
-      AUROTRONE_TUI_PTY_ROWS: "24",
-      AUROTRONE_TUI_PTY_MODEL: "fixture-provider/fixture-model",
-      AUROTRONE_TUI_PTY_PICKER_FIXTURE: "1",
-      AUROTRONE_TUI_PTY_PICKER_MODEL_VALUE: selectedModel,
-      AUROTRONE_TUI_PTY_PICKER_MODEL_NAME: modelName.text,
-      AUROTRONE_TUI_PTY_PICKER_SESSION_KEY: selectedSessionKey,
-      AUROTRONE_TUI_PTY_PICKER_SESSION_TITLE: sessionTitle.text,
-      AUROTRONE_TUI_PTY_PICKER_SESSION_PREVIEW: sessionPreview.text,
-      AUROTRONE_TUI_PTY_PICKER_SESSION_DISPLAY_NAME: sessionDisplay.text,
+      MAX_TUI_PTY_COLS: "240",
+      MAX_TUI_PTY_ROWS: "24",
+      MAX_TUI_PTY_MODEL: "fixture-provider/fixture-model",
+      MAX_TUI_PTY_PICKER_FIXTURE: "1",
+      MAX_TUI_PTY_PICKER_MODEL_VALUE: selectedModel,
+      MAX_TUI_PTY_PICKER_MODEL_NAME: modelName.text,
+      MAX_TUI_PTY_PICKER_SESSION_KEY: selectedSessionKey,
+      MAX_TUI_PTY_PICKER_SESSION_TITLE: sessionTitle.text,
+      MAX_TUI_PTY_PICKER_SESSION_PREVIEW: sessionPreview.text,
+      MAX_TUI_PTY_PICKER_SESSION_DISPLAY_NAME: sessionDisplay.text,
     },
   });
 
@@ -297,7 +297,7 @@ async function exerciseSelectorOutputSafety(
     const expectedSessionLabel = `${sessionKey.text} (${sessionDisplay.text})`;
     await fixture.run.waitForOutput(
       sanitizeRenderableLine(
-        `aurotrone tui pty fixture - pty-fixture://local - agent ${expectedAgentLabel} - session ${sessionKey.text}`,
+        `max tui pty fixture - pty-fixture://local - agent ${expectedAgentLabel} - session ${sessionKey.text}`,
       ),
       5_000,
     );
@@ -328,9 +328,9 @@ export async function exerciseNarrowTerminalRendering(
     `losing text. Unicode stays intact: café 東京 👩🏽‍💻. Copy this URL exactly: ${url}`;
   const fixture = await startFixture({
     env: {
-      AUROTRONE_TUI_PTY_COLS: "28",
-      AUROTRONE_TUI_PTY_ROWS: "18",
-      AUROTRONE_TUI_PTY_INITIAL_MESSAGE: message,
+      MAX_TUI_PTY_COLS: "28",
+      MAX_TUI_PTY_ROWS: "18",
+      MAX_TUI_PTY_INITIAL_MESSAGE: message,
     },
   });
 
@@ -374,10 +374,10 @@ async function exerciseGatewayOutputSafety(
   const fixture = await startFixture({
     holdReconnect: true,
     env: {
-      AUROTRONE_TUI_PTY_COLS: "120",
-      AUROTRONE_TUI_PTY_ROWS: "18",
-      AUROTRONE_TUI_PTY_GATEWAY_STATUS: systemAttacks.join(""),
-      AUROTRONE_TUI_PTY_DISCONNECT_REASON: idlePayload.text,
+      MAX_TUI_PTY_COLS: "120",
+      MAX_TUI_PTY_ROWS: "18",
+      MAX_TUI_PTY_GATEWAY_STATUS: systemAttacks.join(""),
+      MAX_TUI_PTY_DISCONNECT_REASON: idlePayload.text,
     },
   });
 
@@ -433,12 +433,12 @@ async function exerciseMarkdownAndAutocompleteOutputSafety(
   const thinking = buildCompactTerminalAttackPayload("T08L", "\x1b[777;886H");
   const fixture = await startFixture({
     env: {
-      AUROTRONE_TUI_PTY_COLS: "140",
-      AUROTRONE_TUI_PTY_DYNAMIC_COMMAND_DESCRIPTION: command.text,
-      AUROTRONE_TUI_PTY_IN_FLIGHT_TEXT: `**${inFlight.text}** [copy-safe](https://example.test/t08-inflight)`,
-      AUROTRONE_TUI_PTY_ROWS: "22",
-      AUROTRONE_TUI_PTY_SAFE_THINKING_LABEL: "T08_SAFE_THINKING",
-      AUROTRONE_TUI_PTY_THINKING_LABEL: thinking.text,
+      MAX_TUI_PTY_COLS: "140",
+      MAX_TUI_PTY_DYNAMIC_COMMAND_DESCRIPTION: command.text,
+      MAX_TUI_PTY_IN_FLIGHT_TEXT: `**${inFlight.text}** [copy-safe](https://example.test/t08-inflight)`,
+      MAX_TUI_PTY_ROWS: "22",
+      MAX_TUI_PTY_SAFE_THINKING_LABEL: "T08_SAFE_THINKING",
+      MAX_TUI_PTY_THINKING_LABEL: thinking.text,
     },
   });
 
@@ -487,12 +487,12 @@ async function exerciseInteractiveOutputSafety(
   };
   const fixture = await startFixture({
     env: {
-      AUROTRONE_TUI_PTY_BTW_QUESTION: btwPayload.text,
-      AUROTRONE_TUI_PTY_COLS: "120",
-      AUROTRONE_TUI_PTY_MODEL: "fixture-provider/fixture-model",
-      AUROTRONE_TUI_PTY_ROWS: "20",
-      AUROTRONE_TUI_PTY_TOOL_NAME: toolPayload.text,
-      AUROTRONE_TUI_PTY_VERBOSE_LEVEL: "on",
+      MAX_TUI_PTY_BTW_QUESTION: btwPayload.text,
+      MAX_TUI_PTY_COLS: "120",
+      MAX_TUI_PTY_MODEL: "fixture-provider/fixture-model",
+      MAX_TUI_PTY_ROWS: "20",
+      MAX_TUI_PTY_TOOL_NAME: toolPayload.text,
+      MAX_TUI_PTY_VERBOSE_LEVEL: "on",
     },
   });
 
@@ -535,7 +535,7 @@ export async function exerciseFragmentedUnicodePrompt(
   startupTimeoutMs: number,
 ) {
   const fixture = await startFixture({
-    env: { AUROTRONE_TUI_PTY_TYPE_CHUNK_SIZE: "1", AUROTRONE_TUI_PTY_TYPE_DELAY_MS: "1" },
+    env: { MAX_TUI_PTY_TYPE_CHUNK_SIZE: "1", MAX_TUI_PTY_TYPE_DELAY_MS: "1" },
   });
   const message = "hello 👋 from pty";
 

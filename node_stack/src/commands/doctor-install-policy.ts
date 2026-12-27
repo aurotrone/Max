@@ -4,7 +4,7 @@ import path from "node:path";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { probeInstallPolicy, validateInstallPolicyStatic } from "../security/install-policy.js";
@@ -16,7 +16,7 @@ type InstallPolicyHealthOptions = {
 };
 
 async function collectInstallPolicyHealthLines(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: InstallPolicyHealthOptions = {},
 ): Promise<string[]> {
   const validation = await validateInstallPolicyStatic(cfg);
@@ -32,7 +32,7 @@ async function collectInstallPolicyHealthLines(
       category: severity === "error" ? "fix-now" : "recommended",
       path: "security.installPolicy.exec",
       fixHint,
-      docsUrl: "https://docs.aurotrone.ai/gateway/security/tool-permissions#plugins",
+      docsUrl: "https://docs.max.ai/gateway/security/tool-permissions#plugins",
     };
     if (options.onFinding) {
       options.onFinding(finding);
@@ -41,7 +41,7 @@ async function collectInstallPolicyHealthLines(
     }
   };
   const repairHint =
-    "Correct security.installPolicy.exec and its command permissions, then run aurotrone doctor --deep. Covered installs and updates remain blocked until the policy check succeeds.";
+    "Correct security.installPolicy.exec and its command permissions, then run max doctor --deep. Covered installs and updates remain blocked until the policy check succeeds.";
   const lines: string[] = [
     `- Install policy enabled for: ${validation.targets.length > 0 ? validation.targets.join(", ") : "none"}`,
   ];
@@ -57,12 +57,12 @@ async function collectInstallPolicyHealthLines(
 
   if (!options.deep) {
     lines.push(
-      `- Static checks passed. Run ${formatCliCommand("aurotrone doctor --deep")} to execute a synthetic policy check.`,
+      `- Static checks passed. Run ${formatCliCommand("max doctor --deep")} to execute a synthetic policy check.`,
     );
     return lines;
   }
 
-  const probeDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-install-policy-probe-"));
+  const probeDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-install-policy-probe-"));
   try {
     const result = await probeInstallPolicy({
       config: cfg,
@@ -109,7 +109,7 @@ async function collectInstallPolicyHealthLines(
 }
 
 export async function noteInstallPolicyHealth(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: InstallPolicyHealthOptions = {},
 ): Promise<void> {
   const lines = await collectInstallPolicyHealthLines(cfg, options);

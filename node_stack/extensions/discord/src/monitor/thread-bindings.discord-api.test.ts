@@ -72,7 +72,7 @@ it.each([
   mocks.post.mockResolvedValueOnce(response);
   expect(await createWebhookForChannel({ ...account, channelId: "c1" })).toEqual(expected);
   expect(mocks.post).toHaveBeenCalledExactlyOnceWith("/channels/c1/webhooks", {
-    body: { name: "Aurotrone Agents" },
+    body: { name: "Max Agents" },
   });
 });
 

@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   readSessionMessageIdentity,
   sameTranscriptIdentity,
@@ -117,7 +117,7 @@ export function userInput(message: unknown): HistoryItem | undefined {
   if (!text?.trim()) {
     return undefined;
   }
-  return asOptionalRecord(entry["__aurotrone"])?.truncated === true
+  return asOptionalRecord(entry["__max"])?.truncated === true
     ? { messageId: nativeHistoryMessageSourceId(message) }
     : text.replace(/\r\n?/g, "\n");
 }

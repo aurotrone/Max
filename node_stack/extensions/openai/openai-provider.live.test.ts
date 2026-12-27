@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderRuntimeModel } from "max/plugin-sdk/plugin-entry";
 import { describe, expect, it } from "vitest";
 import { buildOpenAIProvider } from "./openai-provider.js";
 
@@ -11,7 +11,7 @@ const DEFAULT_LIVE_MODEL_IDS = [
   "gpt-5.4-mini",
   "gpt-5.4-nano",
 ] as const;
-const liveEnabled = OPENAI_API_KEY.trim().length > 0 && process.env.AUROTRONE_LIVE_TEST === "1";
+const liveEnabled = OPENAI_API_KEY.trim().length > 0 && process.env.MAX_LIVE_TEST === "1";
 const describeLive = liveEnabled ? describe : describe.skip;
 
 type LiveModelCase = {
@@ -139,7 +139,7 @@ function resolveLiveModelCases(raw?: string): LiveModelCase[] {
 }
 
 describeLive("buildOpenAIProvider live", () => {
-  it.each(resolveLiveModelCases(process.env.AUROTRONE_LIVE_OPENAI_MODELS))(
+  it.each(resolveLiveModelCases(process.env.MAX_LIVE_OPENAI_MODELS))(
     "resolves %s and completes through the OpenAI responses API",
     async (liveCase) => {
       const provider = buildOpenAIProvider();

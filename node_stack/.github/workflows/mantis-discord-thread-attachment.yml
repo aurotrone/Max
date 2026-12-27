@@ -29,8 +29,8 @@ concurrency:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   NODE_VERSION: "24.24.0"
-  AUROTRONE_BUILD_PRIVATE_QA: "1"
-  AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1"
+  MAX_BUILD_PRIVATE_QA: "1"
+  MAX_ENABLE_PRIVATE_QA_CLI: "1"
 
 jobs:
   authorize_actor:
@@ -42,8 +42,8 @@ jobs:
           github.event_name == 'issue_comment' &&
           github.event.issue.pull_request &&
           (
-            contains(github.event.comment.body, '@aurotrone-mantis') ||
-            contains(github.event.comment.body, '/aurotrone-mantis')
+            contains(github.event.comment.body, '@max-mantis') ||
+            contains(github.event.comment.body, '/max-mantis')
           )
         )
       }}
@@ -131,7 +131,7 @@ jobs:
           fetch-depth: 0
 
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Setup Node environment
         uses: ./.github/actions/setup-node-env
@@ -145,7 +145,7 @@ jobs:
 
       - name: Install Crabbox CLI
         env:
-          AUROTRONE_STATE_DIR: ${{ runner.temp }}/aurotrone-crabbox-setup
+          MAX_STATE_DIR: ${{ runner.temp }}/max-crabbox-setup
         run: node scripts/crabbox-setup.mjs
 
       - name: Prepare baseline and candidate worktrees
@@ -206,15 +206,15 @@ jobs:
         id: run_mantis
         shell: bash
         env:
-          AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}
-          AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}
-          AUROTRONE_QA_REDACT_PUBLIC_METADATA: "1"
+          MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}
+          MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}
+          MAX_QA_REDACT_PUBLIC_METADATA: "1"
           MANTIS_DISCORD_VIEWER_CHROME_PROFILE_TGZ_B64: ${{ secrets.MANTIS_DISCORD_VIEWER_CHROME_PROFILE_TGZ_B64 }}
           MANTIS_DISCORD_VIEWER_CHROME_PROFILE_DIR: ${{ vars.MANTIS_DISCORD_VIEWER_CHROME_PROFILE_DIR }}
           CRABBOX_COORDINATOR: ${{ secrets.CRABBOX_COORDINATOR }}
           CRABBOX_COORDINATOR_TOKEN: ${{ secrets.CRABBOX_COORDINATOR_TOKEN }}
-          AUROTRONE_QA_MANTIS_CRABBOX_COORDINATOR: ${{ secrets.AUROTRONE_QA_MANTIS_CRABBOX_COORDINATOR }}
-          AUROTRONE_QA_MANTIS_CRABBOX_COORDINATOR_TOKEN: ${{ secrets.AUROTRONE_QA_MANTIS_CRABBOX_COORDINATOR_TOKEN }}
+          MAX_QA_MANTIS_CRABBOX_COORDINATOR: ${{ secrets.MAX_QA_MANTIS_CRABBOX_COORDINATOR }}
+          MAX_QA_MANTIS_CRABBOX_COORDINATOR_TOKEN: ${{ secrets.MAX_QA_MANTIS_CRABBOX_COORDINATOR_TOKEN }}
           CRABBOX_ACCESS_CLIENT_ID: ${{ secrets.CRABBOX_ACCESS_CLIENT_ID }}
           CRABBOX_ACCESS_CLIENT_SECRET: ${{ secrets.CRABBOX_ACCESS_CLIENT_SECRET }}
           CANDIDATE_SHA: ${{ needs.validate_candidate.outputs.candidate_revision }}
@@ -229,8 +229,8 @@ jobs:
               exit 1
             fi
           }
-          require_var AUROTRONE_QA_CONVEX_SITE_URL
-          require_var AUROTRONE_QA_CONVEX_SECRET_CI
+          require_var MAX_QA_CONVEX_SITE_URL
+          require_var MAX_QA_CONVEX_SECRET_CI
 
           root=".artifacts/qa-e2e/mantis/discord-thread-attachment"
           worktree_root=".artifacts/qa-e2e/mantis/discord-thread-attachment-worktrees"
@@ -244,11 +244,11 @@ jobs:
             local lane_env=()
             if [[ "$lane" == "candidate" ]]; then
               lane_env=(
-                AUROTRONE_QA_DISCORD_CAPTURE_UI_METADATA=1
-                AUROTRONE_QA_DISCORD_KEEP_THREADS=1
+                MAX_QA_DISCORD_CAPTURE_UI_METADATA=1
+                MAX_QA_DISCORD_KEEP_THREADS=1
               )
             fi
-            env "${lane_env[@]}" pnpm --dir "$repo_root" aurotrone qa discord \
+            env "${lane_env[@]}" pnpm --dir "$repo_root" max qa discord \
               --repo-root "$repo_root" \
               --output-dir "$output_dir" \
               --provider-mode mock-openai \
@@ -269,8 +269,8 @@ jobs:
               echo "::notice::No Mantis Discord viewer browser profile is configured; skipping logged-in Discord Web video."
               return 0
             fi
-            CRABBOX_COORDINATOR="${CRABBOX_COORDINATOR:-${AUROTRONE_QA_MANTIS_CRABBOX_COORDINATOR:-}}"
-            CRABBOX_COORDINATOR_TOKEN="${CRABBOX_COORDINATOR_TOKEN:-${AUROTRONE_QA_MANTIS_CRABBOX_COORDINATOR_TOKEN:-}}"
+            CRABBOX_COORDINATOR="${CRABBOX_COORDINATOR:-${MAX_QA_MANTIS_CRABBOX_COORDINATOR:-}}"
+            CRABBOX_COORDINATOR_TOKEN="${CRABBOX_COORDINATOR_TOKEN:-${MAX_QA_MANTIS_CRABBOX_COORDINATOR_TOKEN:-}}"
             export CRABBOX_COORDINATOR CRABBOX_COORDINATOR_TOKEN
             if [[ -z "${CRABBOX_COORDINATOR_TOKEN:-}" ]]; then
               echo "::warning::Crabbox coordinator token missing; skipping logged-in Discord Web video."
@@ -297,7 +297,7 @@ jobs:
             if [[ -n "${MANTIS_DISCORD_VIEWER_CHROME_PROFILE_DIR:-}" ]]; then
               profile_args+=(--browser-profile-dir "$MANTIS_DISCORD_VIEWER_CHROME_PROFILE_DIR")
             fi
-            pnpm aurotrone qa mantis desktop-browser-smoke \
+            pnpm max qa mantis desktop-browser-smoke \
               --browser-url "$discord_url" \
               "${profile_args[@]}" \
               --video-duration 24 \
@@ -473,9 +473,9 @@ jobs:
           GH_TOKEN: ${{ steps.mantis_app_token.outputs.token }}
           ARTIFACT_URL: ${{ steps.upload_artifact.outputs.artifact-url }}
           MANTIS_ARTIFACT_R2_ACCESS_KEY_ID: ${{ secrets.MANTIS_ARTIFACT_R2_ACCESS_KEY_ID }}
-          MANTIS_ARTIFACT_R2_BUCKET: aurotrone-crabbox-artifacts
+          MANTIS_ARTIFACT_R2_BUCKET: max-crabbox-artifacts
           MANTIS_ARTIFACT_R2_ENDPOINT: ${{ vars.MANTIS_ARTIFACT_R2_ENDPOINT }}
-          MANTIS_ARTIFACT_R2_PUBLIC_BASE_URL: https://artifacts.aurotrone.ai
+          MANTIS_ARTIFACT_R2_PUBLIC_BASE_URL: https://artifacts.max.ai
           MANTIS_ARTIFACT_R2_REGION: auto
           MANTIS_ARTIFACT_R2_SECRET_ACCESS_KEY: ${{ secrets.MANTIS_ARTIFACT_R2_SECRET_ACCESS_KEY }}
           REQUEST_SOURCE: ${{ needs.resolve_request.outputs.request_source }}

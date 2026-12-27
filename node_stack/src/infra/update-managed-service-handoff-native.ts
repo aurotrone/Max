@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { hasErrnoCode } from "./errno.js";
 
-type IdentityModule = typeof import("@aurotrone/proc-safe/identity");
+type IdentityModule = typeof import("@max/proc-safe/identity");
 
 function packageMetadata(
   root: string,
@@ -69,8 +69,8 @@ export function stageManagedHandoffNativeRuntime(directory: string): string[] {
   }
 
   const require = createRequire(import.meta.url);
-  const sourceRoot = path.dirname(require.resolve("@aurotrone/proc-safe/package.json"));
-  const entry = require.resolve("@aurotrone/proc-safe/identity");
+  const sourceRoot = path.dirname(require.resolve("@max/proc-safe/package.json"));
+  const entry = require.resolve("@max/proc-safe/identity");
   if (entry !== path.join(sourceRoot, "dist", "identity.js") || fs.realpathSync(entry) !== entry) {
     throw new Error("Managed handoff identity entry has an unexpected package path");
   }
@@ -82,8 +82,8 @@ export function stageManagedHandoffNativeRuntime(directory: string): string[] {
   }
   const sourceRequire = createRequire(entry);
   const platformName = windows
-    ? `@aurotrone/proc-safe-win32-${process.arch}-msvc`
-    : `@aurotrone/proc-safe-freebsd-${process.arch}`;
+    ? `@max/proc-safe-win32-${process.arch}-msvc`
+    : `@max/proc-safe-freebsd-${process.arch}`;
   let nativeFile: string;
   try {
     nativeFile = sourceRequire.resolve(platformName);
@@ -100,7 +100,7 @@ export function stageManagedHandoffNativeRuntime(directory: string): string[] {
   ) {
     throw new Error("Managed handoff native runtime has an unexpected package path");
   }
-  const metadata = packageMetadata(sourceRoot, "@aurotrone/proc-safe");
+  const metadata = packageMetadata(sourceRoot, "@max/proc-safe");
   const nativeMetadata = packageMetadata(nativeRoot, platformName);
   if (metadata.optionalDependencies?.[platformName] !== nativeMetadata.version) {
     throw new Error("Managed handoff native runtime version does not match its package");
@@ -129,7 +129,7 @@ export function stageManagedHandoffNativeRuntime(directory: string): string[] {
   const files = [
     ...relativeFiles.map((relative) => ({
       source: path.join(sourceRoot, relative),
-      destination: path.join(privateModules, "@aurotrone", "proc-safe", relative),
+      destination: path.join(privateModules, "@max", "proc-safe", relative),
     })),
     ...["package.json", "proc-safe-native.node"].map((relative) => ({
       source: path.join(nativeRoot, relative),
@@ -145,7 +145,7 @@ export function stageManagedHandoffNativeRuntime(directory: string): string[] {
     return destination;
   });
 
-  const privateEntry = path.join(privateModules, "@aurotrone", "proc-safe", "dist", "identity.js");
+  const privateEntry = path.join(privateModules, "@max", "proc-safe", "dist", "identity.js");
   const privateRequire = createRequire(privateEntry);
   // SAFETY: This is the copied public entry, resolved only inside the private package tree.
   const privateIdentity = privateRequire(privateEntry) as IdentityModule;

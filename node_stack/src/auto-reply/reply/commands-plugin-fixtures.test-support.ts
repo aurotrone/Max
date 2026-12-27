@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect } from "vitest";
 import { loadTranscriptEvents } from "../../config/sessions/session-accessor.js";
 import { resetGlobalHookRunner } from "../../plugins/hook-runner-global.js";
@@ -23,7 +23,7 @@ export async function writeCommandPlugin(options: {
   await fs.mkdir(dir);
   const pluginFile = path.join(dir, "index.cjs");
   await fs.writeFile(
-    path.join(dir, "aurotrone.plugin.json"),
+    path.join(dir, "max.plugin.json"),
     JSON.stringify({
       id: pluginId,
       configSchema: { type: "object", additionalProperties: false, properties: {} },

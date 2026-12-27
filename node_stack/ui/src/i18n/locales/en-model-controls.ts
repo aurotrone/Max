@@ -17,9 +17,9 @@ const enModelControls = {
             "Uses Claude CLI with its native login or selected account. API-key accounts have separate API charges.",
         },
         anthropicApi: {
-          label: "API · Aurotrone",
+          label: "API · Max",
           detail:
-            "Uses the Anthropic API through Aurotrone. API charges are separate from Claude subscriptions.",
+            "Uses the Anthropic API through Max. API charges are separate from Claude subscriptions.",
         },
         anthropicConfigured: {
           label: "Configured route",
@@ -29,9 +29,9 @@ const enModelControls = {
       },
       completionRoutes: {
         api: {
-          label: "API · Aurotrone",
+          label: "API · Max",
           detail:
-            "Uses the provider’s API connection with Aurotrone’s runtime. API usage is billed to that provider account.",
+            "Uses the provider’s API connection with Max’s runtime. API usage is billed to that provider account.",
         },
         cli: {
           label: "{runtime} · native",
@@ -111,7 +111,7 @@ const enModelControls = {
       updateFailed:
         "Couldn’t confirm the permissions change. Check the selection before trying again.",
       refreshFailed:
-        "Aurotrone saved your permissions change but couldn’t refresh this session. Reload to see the saved permissions.",
+        "Max saved your permissions change but couldn’t refresh this session. Reload to see the saved permissions.",
       appliesNextTurn: "Applies from the next turn.",
       modes: {
         "read-only": {

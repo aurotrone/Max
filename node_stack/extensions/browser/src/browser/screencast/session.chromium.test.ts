@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+import { expectDefined } from "@max/normalization-core";
+import type { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import type { Browser, Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getPlaywrightCore } from "../playwright-core.runtime.js";
@@ -19,7 +19,7 @@ vi.mock("../pw-ai-module.js", () => ({
   }),
 }));
 
-describe.runIf(process.env.AUROTRONE_BROWSER_SCREENCAST_E2E === "1")(
+describe.runIf(process.env.MAX_BROWSER_SCREENCAST_E2E === "1")(
   "browser screencast in Chromium",
   () => {
     let browser: Browser;

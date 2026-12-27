@@ -26,11 +26,11 @@ describe("boundary vitest config", () => {
       "node",
       "vitest",
       "run",
-      "src/infra/aurotrone-root.test.ts",
+      "src/infra/max-root.test.ts",
     ]);
     const testConfig = requireTestConfig(config);
 
-    expect(testConfig.include).toEqual(["src/infra/aurotrone-root.test.ts"]);
+    expect(testConfig.include).toEqual(["src/infra/max-root.test.ts"]);
     expect(testConfig.passWithNoTests).toBeUndefined();
   });
 

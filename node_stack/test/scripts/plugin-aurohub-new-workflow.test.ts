@@ -164,17 +164,17 @@ esac
           WORKFLOW_SHA: head,
         });
 
-      const recovery = run("aurotrone", approved);
+      const recovery = run("max", approved);
       expect(recovery.status, recovery.stderr).toBe(0);
       const parentDispatch = run("github-actions[bot]", head);
       expect(parentDispatch.status, parentDispatch.stderr).toBe(0);
       expect(run("github-actions[bot]", approved).stderr).toContain(
         "does not match the parent-approved trusted-main SHA",
       );
-      expect(run("aurotrone", "f".repeat(40)).stderr).toContain(
+      expect(run("max", "f".repeat(40)).stderr).toContain(
         "requires trusted main to contain the parent-approved SHA",
       );
-      expect(run("aurotrone", approved, "refs/heads/release/2026.9.6").stderr).toContain(
+      expect(run("max", approved, "refs/heads/release/2026.9.6").stderr).toContain(
         "requires trusted main or the protected SHA-pinned release-publish tag",
       );
     } finally {
@@ -388,16 +388,16 @@ esac
       "verify_release_tag_target",
     );
     expect(step(publish, "Publish exact AuroHub bootstrap artifacts").run).toContain(
-      "AUROTRONE_AUROHUB_RELEASE_GIT_DIR",
+      "MAX_AUROHUB_RELEASE_GIT_DIR",
     );
     expect(step(publish, "Publish exact AuroHub bootstrap artifacts").run).toContain(
-      "AUROTRONE_AUROHUB_RELEASE_TAG",
+      "MAX_AUROHUB_RELEASE_TAG",
     );
     expect(step(publish, "Publish exact AuroHub bootstrap artifacts").run).toContain(
-      "AUROTRONE_AUROHUB_TARGET_SHA",
+      "MAX_AUROHUB_TARGET_SHA",
     );
     expect(step(publish, "Publish exact AuroHub bootstrap artifacts").run).toContain(
-      "AUROTRONE_AUROHUB_PACKAGE_FAMILY",
+      "MAX_AUROHUB_PACKAGE_FAMILY",
     );
   });
 
@@ -421,7 +421,7 @@ esac
     expect(source).not.toContain("npm exec");
     expect(source).not.toMatch(/\bnpm\s+install\b/u);
     expect(source).not.toContain("AUROHUB_CLI_PACKAGE");
-    expect(source).toContain("AUROTRONE_AUROHUB_CLI: ${{ steps.aurohub_cli.outputs.cli }}");
-    expect(source).toContain('"${AUROTRONE_AUROHUB_CLI}" package trusted-publisher set');
+    expect(source).toContain("MAX_AUROHUB_CLI: ${{ steps.aurohub_cli.outputs.cli }}");
+    expect(source).toContain('"${MAX_AUROHUB_CLI}" package trusted-publisher set');
   });
 });

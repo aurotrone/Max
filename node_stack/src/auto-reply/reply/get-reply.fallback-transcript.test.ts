@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { bindSessionMcpRuntimeTestScheduler } from "../../agents/agent-bundle-mcp-manager.test-support.js";
 import { createApiKeyCredential } from "../../agents/auth-profiles/credential-fixtures.test-support.js";
@@ -16,7 +16,7 @@ import { loadAndActivateRootPluginRegistry } from "../../plugins/loader.js";
 import { clearActivePluginRegistry } from "../../plugins/runtime.js";
 import { readModelPromptProjection } from "../../sessions/user-turn-transcript.message.js";
 import { readTranscriptMessages } from "../../sessions/user-turn-transcript.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
 import { getReplyFromConfig } from "./get-reply.js";
 
@@ -33,7 +33,7 @@ it.each(["openai-responses", "openai-completions"] as const)(
   "preserves the admitted user and new plugin context on %s fallback",
   { timeout: 120_000 },
   (primaryApi) =>
-    withAurotroneTestState({ label: "reply-fallback-transcript" }, async (state) => {
+    withMaxTestState({ label: "reply-fallback-transcript" }, async (state) => {
       await mkdir(state.agentDir(), { recursive: true });
       await writeFile(
         path.join(state.agentDir(), "settings.json"),
@@ -63,7 +63,7 @@ it.each(["openai-responses", "openai-completions"] as const)(
         order: { "mock-openai": ["mock-openai:fixture"] },
       };
       const modelConfig = (): AgentModelEntryConfig => ({
-        agentRuntime: { id: "aurotrone" },
+        agentRuntime: { id: "max" },
         params: { transport: "sse", openaiWsWarmup: false },
       });
       config.agents = {
@@ -170,7 +170,7 @@ it.each(["openai-responses", "openai-completions"] as const)(
         expect(backupInput).toContain(message);
         expect(backupInput).toContain("Primary context.");
         expect(backupInput).toContain("Backup context.");
-        const storePath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
+        const storePath = path.join(state.agentDir(), "max-agent.sqlite");
         const session = expectDefined(
           loadExactSessionEntry({ agentId: "main", storePath, sessionKey }),
           "reply session",

@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 
 const STANDARD_MESSAGE_ACTION_PARAM_KEYS = new Set([
   "accountId",

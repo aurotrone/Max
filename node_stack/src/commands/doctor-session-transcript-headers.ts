@@ -1,5 +1,5 @@
-import { timestampMsToIsoString } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { timestampMsToIsoString } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { isIndexedSessionEntry } from "../agents/sessions/session-manager-codec.js";
@@ -16,14 +16,14 @@ import {
   isSessionTranscriptLeafControl,
 } from "../config/sessions/transcript-tree.js";
 import { MIN_READABLE_SESSION_VERSION } from "../config/sessions/version.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { executeSqliteQueryTakeFirstSync } from "../infra/kysely-sync.js";
 import { backupDoctorSqliteRepair } from "../infra/sqlite-index-recovery.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import {
-  runAurotroneAgentWriteTransaction,
-  type AurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  runMaxAgentWriteTransaction,
+  type MaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 import type { ReadOnlySqliteTranscriptReader } from "./doctor-session-sqlite-transcript-readers.js";
 import {
@@ -78,7 +78,7 @@ function createCanonicalHeaderlessEventParser(sessionId: string) {
 }
 
 function readHeaderRepairContext(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
 ): HeaderRepairContext | undefined {
   const db = getSessionKysely(database.db);
@@ -118,7 +118,7 @@ function readHeaderRepairContext(
 }
 
 type SessionTranscriptHeaderParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   shouldRepair: boolean;
   integrityCheck?: "quick" | "full";
@@ -227,7 +227,7 @@ export async function noteSessionTranscriptHeaderHealth(
           preserved.add(sqlitePath);
           note(`- Saved pre-repair SQLite backup: ${backup}`, NOTE_TITLE);
         }
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           (database) => {
             const current = readTranscriptStorageRowsDigest(database, sessionId);
             if (
@@ -303,7 +303,7 @@ export async function noteSessionTranscriptHeaderHealth(
     note(
       [
         `- Found ${countLabel(found, "stored chat history file")} without a header.`,
-        `- Run "aurotrone doctor --fix" to repair ${found === 1 ? "it" : "them"} before resuming the session.`,
+        `- Run "max doctor --fix" to repair ${found === 1 ? "it" : "them"} before resuming the session.`,
       ].join("\n"),
       NOTE_TITLE,
     );

@@ -133,7 +133,7 @@ it.each([
     initializeGlobalHookRunner(registry);
     const stateDir = tempDirs.make("pairing-notification-");
     try {
-      await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+      await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
         pinRuntimePaths();
         const notification = notifyPairingApproved({
           channelId: "whatsapp",
@@ -154,7 +154,7 @@ it.each([
           accountId: "work",
           to: "+15551234567",
           [gatewayOwnedDelivery ? "text" : "message"]:
-            "✅ Aurotrone access approved. Send a message to start chatting.",
+            "✅ Max access approved. Send a message to start chatting.",
         };
         if (gatewayOwnedDelivery) {
           expect(sendText).toHaveBeenCalledExactlyOnceWith(expect.objectContaining(expected));
@@ -175,9 +175,9 @@ it.each([
 );
 
 it("keeps ephemeral-authority sends out of recovery after revocation", async () => {
-  const stateDir = tempDirs.make("aurotrone-live-only-delivery-");
+  const stateDir = tempDirs.make("max-live-only-delivery-");
   try {
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       pinRuntimePaths();
       let authorityActive = true;
       const sendText = vi.fn(async (ctx: { onPlatformSendDispatch?: () => Promise<void> }) => {
@@ -347,8 +347,8 @@ it("preserves unrelated Gateway send failures", async () => {
 describe("disabled channel delivery", () => {
   beforeEach(() => {
     setRuntimeConfigSnapshot({});
-    vi.stubEnv("AUROTRONE_GATEWAY_URL", undefined);
-    vi.stubEnv("AUROTRONE_GATEWAY_PORT", undefined);
+    vi.stubEnv("MAX_GATEWAY_URL", undefined);
+    vi.stubEnv("MAX_GATEWAY_PORT", undefined);
   });
   afterEach(() => {
     clearRuntimeConfigSnapshot();
@@ -482,17 +482,17 @@ describe("disabled channel delivery", () => {
       setDemoPollRegistry({ deliveryMode: "gateway" });
       const dispatch = (gateway?: OutboundMessageGatewayOptionsInput) =>
         dispatchDisabled(method, gateway);
-      vi.stubEnv("AUROTRONE_GATEWAY_PORT", "invalid");
+      vi.stubEnv("MAX_GATEWAY_PORT", "invalid");
       await expect(dispatch()).rejects.toThrow("Channel demo-alias-channel is disabled");
-      vi.stubEnv("AUROTRONE_GATEWAY_URL", "wss://gateway.example");
+      vi.stubEnv("MAX_GATEWAY_URL", "wss://gateway.example");
       await expect(dispatch({ ignoreEnvUrlOverride: true })).rejects.toThrow(
         "Channel demo-alias-channel is disabled",
       );
       expect(callGatewayMock).not.toHaveBeenCalled();
       callGatewayMock.mockResolvedValueOnce({ messageId: "url" });
       await expect(dispatch()).resolves.toMatchObject({ result: { messageId: "url" } });
-      vi.stubEnv("AUROTRONE_GATEWAY_URL", undefined);
-      vi.stubEnv("AUROTRONE_GATEWAY_PORT", "18789");
+      vi.stubEnv("MAX_GATEWAY_URL", undefined);
+      vi.stubEnv("MAX_GATEWAY_PORT", "18789");
       callGatewayMock.mockResolvedValueOnce({ messageId: "port" });
       await expect(dispatch()).resolves.toMatchObject({ result: { messageId: "port" } });
       expect(callGatewayMock).toHaveBeenCalledTimes(2);

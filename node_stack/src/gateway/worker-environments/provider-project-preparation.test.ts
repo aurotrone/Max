@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { requireGit } from "../../agents/worktrees/git.js";
 import { ManagedWorktreeService } from "../../agents/worktrees/service.js";
@@ -91,7 +91,7 @@ describe("worker provider project preparation ownership", () => {
 
   it("keeps separate empty session workspaces on the same project-free allocation profile", async () => {
     const worktrees = new ManagedWorktreeService({
-      env: { ...process.env, AUROTRONE_STATE_DIR: support.testState.root },
+      env: { ...process.env, MAX_STATE_DIR: support.testState.root },
       getConfig: () => ({ worktreeAcceleration: false }),
     });
     const provision = vi.fn<WorkerProvider["provision"]>(async (_profile, operationId) => ({
@@ -143,7 +143,7 @@ describe("worker provider project preparation ownership", () => {
           } else {
             const project = expectDefined(options?.project, "project preparation");
             const preparation = expectDefined(project.preparation, "prepared identity");
-            const directory = `/worker/.aurotrone-worker/prepared/gateway/${preparation.cacheKey}`;
+            const directory = `/worker/.max-worker/prepared/gateway/${preparation.cacheKey}`;
             await project.prepare({
               runScript: async () => JSON.stringify({ ready: true, retainedWorkspace: null }),
               upload: async () => {
@@ -244,7 +244,7 @@ describe("worker provider project preparation ownership", () => {
         mode: "resume",
         deviceId: "runtime-node",
         displayName: "Runtime node",
-        aurotroneVersion: support.NODE_BOOTSTRAP.aurotroneVersion,
+        maxVersion: support.NODE_BOOTSTRAP.maxVersion,
         nodeBootstrap: changedBootstrap,
         waitForDeviceId: async () => "runtime-node",
       };

@@ -30,13 +30,13 @@ export async function prepareCandidateAuthorityRuntime(root: string) {
       );
     await fs.promises.mkdir(fixtureDependencies);
     for (const entry of await fs.promises.readdir(dependencies, { withFileTypes: true })) {
-      if (entry.name === "aurotrone" || (!entry.isDirectory() && !entry.isSymbolicLink())) {
+      if (entry.name === "max" || (!entry.isDirectory() && !entry.isSymbolicLink())) {
         continue;
       }
       const source = path.join(dependencies, entry.name);
       await link(source, entry.name, (await fs.promises.stat(source)).isDirectory());
     }
-    await link(root, "aurotrone", true);
+    await link(root, "max", true);
     await fs.promises.copyFile(path.resolve("package.json"), path.join(root, "package.json"));
     installedRoot = root;
   }
@@ -94,11 +94,11 @@ export function writeCandidateAuthorityEntrypoints(params: {
     let announced=false;
     fsp.open=async(...args)=>{
       const handle=await open(...args);
-      if(!announced && String(args[0]).includes('aurotrone-config-backup')) {
+      if(!announced && String(args[0]).includes('max-config-backup')) {
         announced=true;
         const {getUpdateDoctorConfigWriteAuthority}=await import(${JSON.stringify(doctorResult.href)});
         const observation={event:'config-backup',role,pid:process.pid,ppid:process.ppid,source,
-          doctorAuthority:!!getUpdateDoctorConfigWriteAuthority(process.env.AUROTRONE_CONFIG_PATH)};
+          doctorAuthority:!!getUpdateDoctorConfigWriteAuthority(process.env.MAX_CONFIG_PATH)};
         if(role===${JSON.stringify(params.boundary)}) {
           const {readPersistedInstalledPluginIndexRowSync}=await import(${JSON.stringify(installedIndexReader.href)});
           const boundaryObservation={...observation,

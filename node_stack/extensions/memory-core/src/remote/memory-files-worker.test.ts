@@ -4,9 +4,9 @@ import { PassThrough, Readable, Writable } from "node:stream";
 import {
   createWorkspaceMemoryFileClient,
   registerAgentWorkspaceAccess,
-} from "aurotrone/plugin-sdk/agent-workspace-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { readAgentMemoryFile } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
+} from "max/plugin-sdk/agent-workspace-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { readAgentMemoryFile } from "max/plugin-sdk/memory-core-host-runtime-files";
 import { expect, it, vi } from "vitest";
 import {
   commitMemoryContent,
@@ -23,8 +23,8 @@ const observer = await vi.hoisted(async () => {
   const { createMemoryObservationHarness } = await import("../memory/watcher-test-support.js");
   return createMemoryObservationHarness();
 });
-vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/file-access-runtime")>()),
+vi.mock("max/plugin-sdk/file-access-runtime", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/file-access-runtime")>()),
   watch: observer.watch,
 }));
 const fixture = memoryWatchFixture(() => observer.reset(), "memory-files-watch");

@@ -82,7 +82,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await receipts.close();
 });
-const LIVE_E2E_WORKFLOW = ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml";
+const LIVE_E2E_WORKFLOW = ".github/workflows/max-live-and-e2e-checks-reusable.yml";
 type DockerCandidatePlan = Parameters<typeof validateDockerCandidateEnvironment>[1];
 
 function candidatePlan({
@@ -161,25 +161,25 @@ function sha256(file: string) {
   return createHash("sha256").update(readFileSync(file)).digest("hex");
 }
 
-function candidateFixture(packageName = "aurotrone", packageVersion = "2026.8.1") {
-  const root = tempDirs.make("aurotrone-docker-candidate-");
+function candidateFixture(packageName = "max", packageVersion = "2026.8.1") {
+  const root = tempDirs.make("max-docker-candidate-");
   const version = "2026.8.1";
   const packagePath = writePackageTarball(
-    tempDirs.make("aurotrone-docker-package-"),
+    tempDirs.make("max-docker-package-"),
     packageName,
     packageVersion,
   );
   writeFileSync(
     path.join(root, "package.json"),
     JSON.stringify({
-      name: "aurotrone",
+      name: "max",
       version,
       scripts: { "test:docker:gateway-network": "true" },
     }),
   );
   writeFakePackScript(root, packagePath);
   execFileSync("git", ["init", "-q"], { cwd: root });
-  execFileSync("git", ["add", "package.json", "scripts/package-aurotrone-for-docker.mjs"], {
+  execFileSync("git", ["add", "package.json", "scripts/package-max-for-docker.mjs"], {
     cwd: root,
   });
   execFileSync(
@@ -197,16 +197,16 @@ function candidateFixture(packageName = "aurotrone", packageVersion = "2026.8.1"
     version,
     packagePath,
     env: {
-      AUROTRONE_DOCKER_E2E_SELECTED_SHA: sourceSha,
-      AUROTRONE_CURRENT_PACKAGE_TGZ: packagePath,
-      AUROTRONE_CURRENT_PACKAGE_VERSION: version,
-      AUROTRONE_CURRENT_PACKAGE_SHA256: sha256(packagePath),
+      MAX_DOCKER_E2E_SELECTED_SHA: sourceSha,
+      MAX_CURRENT_PACKAGE_TGZ: packagePath,
+      MAX_CURRENT_PACKAGE_VERSION: version,
+      MAX_CURRENT_PACKAGE_SHA256: sha256(packagePath),
     },
   };
 }
 
 function frozenSweepFixture(packagedIds: string[]) {
-  const root = tempDirs.make("aurotrone-frozen-sweep-");
+  const root = tempDirs.make("max-frozen-sweep-");
   const target = path.join(root, "frozen target");
   const staging = path.join(root, "staging");
   const packaged = path.join(staging, "package");
@@ -215,7 +215,7 @@ function frozenSweepFixture(packagedIds: string[]) {
   mkdirSync(target, { recursive: true });
   mkdirSync(packaged, { recursive: true });
   const packageJson = {
-    name: "aurotrone",
+    name: "max",
     version: "2026.9.2",
     files: ["dist/"],
   };
@@ -225,7 +225,7 @@ function frozenSweepFixture(packagedIds: string[]) {
   for (const id of ["alpha", "beta"]) {
     const dir = path.join(target, "extensions", id);
     mkdirSync(dir, { recursive: true });
-    writeFileSync(path.join(dir, "aurotrone.plugin.json"), JSON.stringify({ id }));
+    writeFileSync(path.join(dir, "max.plugin.json"), JSON.stringify({ id }));
   }
   const poison = path.join(target, "scripts/lib");
   mkdirSync(poison, { recursive: true });
@@ -236,7 +236,7 @@ function frozenSweepFixture(packagedIds: string[]) {
   for (const id of packagedIds) {
     const dir = path.join(packaged, "dist/extensions", id);
     mkdirSync(dir, { recursive: true });
-    writeFileSync(path.join(dir, "aurotrone.plugin.json"), JSON.stringify({ id }));
+    writeFileSync(path.join(dir, "max.plugin.json"), JSON.stringify({ id }));
   }
   const cli = path.join(packaged, "plugins-list.mjs");
   writeFileSync(
@@ -274,10 +274,10 @@ function frozenSweepFixture(packagedIds: string[]) {
     [
       "#!/usr/bin/env node",
       'const fs = require("node:fs"); const { spawnSync } = require("node:child_process");',
-      "const lane = process.env.AUROTRONE_DOCKER_ALL_LANE_NAME;",
-      `fs.appendFileSync(${JSON.stringify(observations)}, JSON.stringify({ lane, ids: process.env.AUROTRONE_BUNDLED_PLUGIN_SWEEP_IDS ?? null }) + "\\n");`,
+      "const lane = process.env.MAX_DOCKER_ALL_LANE_NAME;",
+      `fs.appendFileSync(${JSON.stringify(observations)}, JSON.stringify({ lane, ids: process.env.MAX_BUNDLED_PLUGIN_SWEEP_IDS ?? null }) + "\\n");`,
       'if (!lane.startsWith("bundled-plugin-install-uninstall-")) process.exit(0);',
-      `const result = spawnSync(process.execPath, [${JSON.stringify(probe)}, "select"], { encoding: "utf8", env: { ...process.env, AUROTRONE_ENTRY: ${JSON.stringify(cli)} } });`,
+      `const result = spawnSync(process.execPath, [${JSON.stringify(probe)}, "select"], { encoding: "utf8", env: { ...process.env, MAX_ENTRY: ${JSON.stringify(cli)} } });`,
       'process.stdout.write(result.stdout || ""); process.stderr.write(result.stderr || "");',
       "process.exit(result.status ?? 1);",
     ].join("\n"),
@@ -296,30 +296,30 @@ function runFrozenSweep(
     timeout: 30_000,
     env: {
       ...process.env,
-      AUROTRONE_DOCKER_E2E_REPO_ROOT: fixture.target,
-      AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR: process.cwd(),
-      AUROTRONE_DOCKER_E2E_SELECTED_SHA: fixture.selectedSha,
-      AUROTRONE_CURRENT_PACKAGE_TGZ: fixture.packagePath,
-      AUROTRONE_CURRENT_PACKAGE_VERSION: "2026.9.2",
-      AUROTRONE_CURRENT_PACKAGE_SHA256: sha256(fixture.packagePath),
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: undefined,
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: undefined,
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: undefined,
-      AUROTRONE_DOCKER_ALL_LANES: "bundled-plugin-install-uninstall-0,plugin-binding-command-escape",
-      AUROTRONE_DOCKER_ALL_BUILD: "0",
-      AUROTRONE_DOCKER_ALL_PREFLIGHT: "0",
-      AUROTRONE_DOCKER_ALL_TIMINGS: "0",
-      AUROTRONE_DOCKER_ALL_START_STAGGER_MS: "0",
-      AUROTRONE_DOCKER_ALL_STATUS_INTERVAL_MS: "0",
-      AUROTRONE_DOCKER_ALL_PARALLELISM: "1",
-      AUROTRONE_DOCKER_ALL_TAIL_PARALLELISM: "1",
-      AUROTRONE_DOCKER_ALL_DRY_RUN: "0",
-      AUROTRONE_DOCKER_ALL_LOG_DIR: path.join(fixture.root, "logs"),
-      AUROTRONE_DOCKER_ALL_PNPM_COMMAND: fixture.runner,
-      AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS: "alpha",
-      AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: "alpha",
-      AUROTRONE_INCLUDE_OPTIONAL_BUNDLED: "0",
-      AUROTRONE_BUNDLED_PLUGIN_SWEEP_IDS: undefined,
+      MAX_DOCKER_E2E_REPO_ROOT: fixture.target,
+      MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR: process.cwd(),
+      MAX_DOCKER_E2E_SELECTED_SHA: fixture.selectedSha,
+      MAX_CURRENT_PACKAGE_TGZ: fixture.packagePath,
+      MAX_CURRENT_PACKAGE_VERSION: "2026.9.2",
+      MAX_CURRENT_PACKAGE_SHA256: sha256(fixture.packagePath),
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: undefined,
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: undefined,
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: undefined,
+      MAX_DOCKER_ALL_LANES: "bundled-plugin-install-uninstall-0,plugin-binding-command-escape",
+      MAX_DOCKER_ALL_BUILD: "0",
+      MAX_DOCKER_ALL_PREFLIGHT: "0",
+      MAX_DOCKER_ALL_TIMINGS: "0",
+      MAX_DOCKER_ALL_START_STAGGER_MS: "0",
+      MAX_DOCKER_ALL_STATUS_INTERVAL_MS: "0",
+      MAX_DOCKER_ALL_PARALLELISM: "1",
+      MAX_DOCKER_ALL_TAIL_PARALLELISM: "1",
+      MAX_DOCKER_ALL_DRY_RUN: "0",
+      MAX_DOCKER_ALL_LOG_DIR: path.join(fixture.root, "logs"),
+      MAX_DOCKER_ALL_PNPM_COMMAND: fixture.runner,
+      MAX_BUNDLED_PLUGIN_BUILD_IDS: "alpha",
+      MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: "alpha",
+      MAX_INCLUDE_OPTIONAL_BUNDLED: "0",
+      MAX_BUNDLED_PLUGIN_SWEEP_IDS: undefined,
       ...overrides,
     },
   });
@@ -333,7 +333,7 @@ function sweepObservations(fixture: ReturnType<typeof frozenSweepFixture>) {
 }
 
 function writeFakePackScript(root: string, sourceTarball: string) {
-  const script = path.join(root, "scripts/package-aurotrone-for-docker.mjs");
+  const script = path.join(root, "scripts/package-max-for-docker.mjs");
   mkdirSync(path.dirname(script), { recursive: true });
   writeFileSync(
     script,
@@ -355,11 +355,11 @@ function runCandidatePrep(fixture: ReturnType<typeof candidateFixture>) {
       encoding: "utf8",
       env: {
         ...process.env,
-        AUROTRONE_DOCKER_ALL_LANES: "gateway-network",
-        AUROTRONE_DOCKER_ALL_LOG_DIR: path.join(fixture.root, "logs"),
-        AUROTRONE_DOCKER_ALL_TIMINGS: "0",
-        AUROTRONE_DOCKER_E2E_REPO_ROOT: fixture.root,
-        AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR: fixture.root,
+        MAX_DOCKER_ALL_LANES: "gateway-network",
+        MAX_DOCKER_ALL_LOG_DIR: path.join(fixture.root, "logs"),
+        MAX_DOCKER_ALL_TIMINGS: "0",
+        MAX_DOCKER_E2E_REPO_ROOT: fixture.root,
+        MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR: fixture.root,
       },
     },
   );
@@ -368,7 +368,7 @@ function runCandidatePrep(fixture: ReturnType<typeof candidateFixture>) {
 
 function addRegistry(
   fixture: ReturnType<typeof candidateFixture>,
-  packageNames = ["@aurotrone/discord", "@aurotrone/feishu"],
+  packageNames = ["@max/discord", "@max/feishu"],
 ) {
   const registryDir = path.join(fixture.root, "registry");
   mkdirSync(registryDir);
@@ -383,7 +383,7 @@ function addRegistry(
     manifestPath,
     `${JSON.stringify(
       {
-        schema: "aurotrone.prepublish-plugin-registry/v1",
+        schema: "max.prepublish-plugin-registry/v1",
         schemaVersion: 1,
         sourceSha: fixture.sourceSha,
         candidateVersion: fixture.version,
@@ -395,9 +395,9 @@ function addRegistry(
   );
   return {
     ...fixture.env,
-    AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: registryDir,
-    AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: fixture.version,
-    AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: sha256(manifestPath),
+    MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: registryDir,
+    MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: fixture.version,
+    MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: sha256(manifestPath),
   };
 }
 
@@ -471,7 +471,7 @@ describe("scripts/test-docker-all scheduler", () => {
 
   posixIt("preserves an explicit supported subset without leaking it to another lane", () => {
     const fixture = frozenSweepFixture(["alpha"]);
-    const result = runFrozenSweep(fixture, { AUROTRONE_BUNDLED_PLUGIN_SWEEP_IDS: "alpha" });
+    const result = runFrozenSweep(fixture, { MAX_BUNDLED_PLUGIN_SWEEP_IDS: "alpha" });
     expect(result.status, result.stderr || result.stdout).toBe(0);
     expect(sweepObservations(fixture)).toEqual([
       { lane: "bundled-plugin-install-uninstall-0", ids: "alpha" },
@@ -507,10 +507,10 @@ describe("scripts/test-docker-all scheduler", () => {
       expect(executable).toBe("node");
       const env = {
         ...process.env,
-        AUROTRONE_DOCKER_ALL_LANES: "gateway-network",
+        MAX_DOCKER_ALL_LANES: "gateway-network",
         DOCKER_E2E_LANES: "gateway-concurrency",
-        AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: "base",
-        AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "aurotrone@2026.7.1-2",
+        MAX_UPGRADE_SURVIVOR_SCENARIOS: "base",
+        MAX_UPGRADE_SURVIVOR_BASELINE_SPECS: "max@2026.7.1-2",
       };
       const run = (argv: string[], selectedEnv = env) =>
         spawnSync(process.execPath, [...argv, "--plan-json"], {
@@ -522,7 +522,7 @@ describe("scripts/test-docker-all scheduler", () => {
       const explicit = run(args);
       const inherited = run(["scripts/test-docker-all.mjs"], {
         ...env,
-        AUROTRONE_DOCKER_ALL_LANES: family,
+        MAX_DOCKER_ALL_LANES: family,
       });
       expect(explicit.status, explicit.stderr).toBe(0);
       expect(inherited.status, inherited.stderr).toBe(0);
@@ -534,7 +534,7 @@ describe("scripts/test-docker-all scheduler", () => {
   );
 
   it("passes the exact planner-selected survivor packages to registry preparation", () => {
-    const root = tempDirs.make("aurotrone-standalone-survivor-registry-");
+    const root = tempDirs.make("max-standalone-survivor-registry-");
     const plan = resolveDockerE2ePlan({
       allowFrozenTargetScenarioOmissions: true,
       includeOpenWebUI: false,
@@ -545,7 +545,7 @@ describe("scripts/test-docker-all scheduler", () => {
       releaseChunk: "core",
       selectedLaneNames: ["published-upgrade-survivor"],
       timingStore: undefined,
-      upgradeSurvivorBaselines: "aurotrone@2026.7.1-2",
+      upgradeSurvivorBaselines: "max@2026.7.1-2",
       upgradeSurvivorScenarios: "configured-plugin-installs",
     }).plan;
     createPrepublishPluginRegistryArtifact.mockReturnValue({
@@ -559,10 +559,10 @@ describe("scripts/test-docker-all scheduler", () => {
       outputDir: path.join(root, "prepublish-plugin-registry"),
       repoRoot: process.cwd(),
       requiredPackages: [
-        "@aurotrone/codex",
-        "@aurotrone/discord",
-        "@aurotrone/matrix",
-        "@aurotrone/whatsapp",
+        "@max/codex",
+        "@max/discord",
+        "@max/matrix",
+        "@max/whatsapp",
       ],
       sourceSha: "a".repeat(40),
     });
@@ -581,7 +581,7 @@ describe("scripts/test-docker-all scheduler", () => {
       sourceSha: fixture.sourceSha,
       candidate: {
         package: {
-          name: "aurotrone",
+          name: "max",
           version: fixture.version,
           sha256: sha256(fixture.packagePath),
         },
@@ -594,7 +594,7 @@ describe("scripts/test-docker-all scheduler", () => {
     writeFileSync(
       path.join(fixture.root, "package.json"),
       JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         version: "dirty",
         scripts: { "test:docker:gateway-network": "true" },
       }),
@@ -626,14 +626,14 @@ describe("scripts/test-docker-all scheduler", () => {
     expect(() => validateDockerCandidateEnvironment(fixture.env, plan, fixture.root)).not.toThrow();
     expect(() =>
       validateDockerCandidateEnvironment(
-        { AUROTRONE_CURRENT_PACKAGE_TGZ: fixture.packagePath },
+        { MAX_CURRENT_PACKAGE_TGZ: fixture.packagePath },
         plan,
         fixture.root,
       ),
     ).not.toThrow();
     for (const field of [
-      "AUROTRONE_CURRENT_PACKAGE_VERSION",
-      "AUROTRONE_CURRENT_PACKAGE_SHA256",
+      "MAX_CURRENT_PACKAGE_VERSION",
+      "MAX_CURRENT_PACKAGE_SHA256",
     ] as const) {
       const env: NodeJS.ProcessEnv = { ...fixture.env };
       delete env[field];
@@ -642,10 +642,10 @@ describe("scripts/test-docker-all scheduler", () => {
       );
     }
     for (const env of [
-      { ...fixture.env, AUROTRONE_CURRENT_PACKAGE_TGZ: "relative.tgz" },
-      { ...fixture.env, AUROTRONE_DOCKER_E2E_SELECTED_SHA: "a".repeat(40) },
-      { ...fixture.env, AUROTRONE_CURRENT_PACKAGE_SHA256: "b".repeat(64) },
-      { ...fixture.env, AUROTRONE_CURRENT_PACKAGE_VERSION: "0.0.0" },
+      { ...fixture.env, MAX_CURRENT_PACKAGE_TGZ: "relative.tgz" },
+      { ...fixture.env, MAX_DOCKER_E2E_SELECTED_SHA: "a".repeat(40) },
+      { ...fixture.env, MAX_CURRENT_PACKAGE_SHA256: "b".repeat(64) },
+      { ...fixture.env, MAX_CURRENT_PACKAGE_VERSION: "0.0.0" },
     ]) {
       expect(() => validateDockerCandidateEnvironment(env, plan, fixture.root)).toThrow();
     }
@@ -655,20 +655,20 @@ describe("scripts/test-docker-all scheduler", () => {
     const fixture = candidateFixture();
     const registryDir = path.join(fixture.root, "registry");
     const env: NodeJS.ProcessEnv = addRegistry(fixture);
-    delete env.AUROTRONE_CURRENT_PACKAGE_VERSION;
-    delete env.AUROTRONE_CURRENT_PACKAGE_SHA256;
-    env.AUROTRONE_CURRENT_PACKAGE_TGZ = path.relative(process.cwd(), fixture.packagePath);
-    env.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR = path.relative(process.cwd(), registryDir);
+    delete env.MAX_CURRENT_PACKAGE_VERSION;
+    delete env.MAX_CURRENT_PACKAGE_SHA256;
+    env.MAX_CURRENT_PACKAGE_TGZ = path.relative(process.cwd(), fixture.packagePath);
+    env.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR = path.relative(process.cwd(), registryDir);
 
     expect(() =>
       validateDockerCandidateEnvironment(
         env,
-        candidatePlan({ requiredPackages: ["@aurotrone/discord"] }),
+        candidatePlan({ requiredPackages: ["@max/discord"] }),
         fixture.root,
       ),
     ).not.toThrow();
-    expect(env.AUROTRONE_CURRENT_PACKAGE_TGZ).toBe(fixture.packagePath);
-    expect(env.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR).toBe(registryDir);
+    expect(env.MAX_CURRENT_PACKAGE_TGZ).toBe(fixture.packagePath);
+    expect(env.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR).toBe(registryDir);
   });
 
   it("validates complete registry tuples as plan-specific subsets", () => {
@@ -677,7 +677,7 @@ describe("scripts/test-docker-all scheduler", () => {
     expect(() =>
       validateDockerCandidateEnvironment(
         env,
-        candidatePlan({ requiredPackages: ["@aurotrone/discord"] }),
+        candidatePlan({ requiredPackages: ["@max/discord"] }),
         fixture.root,
       ),
     ).not.toThrow();
@@ -687,18 +687,18 @@ describe("scripts/test-docker-all scheduler", () => {
     expect(() =>
       validateDockerCandidateEnvironment(
         fixture.env,
-        candidatePlan({ requiredPackages: ["@aurotrone/discord"] }),
+        candidatePlan({ requiredPackages: ["@max/discord"] }),
         fixture.root,
       ),
     ).toThrow("requires a prepublish plugin registry tuple");
     expect(() =>
       validateDockerCandidateEnvironment(
-        { ...fixture.env, AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: "/tmp/partial" },
+        { ...fixture.env, MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: "/tmp/partial" },
         candidatePlan(),
         fixture.root,
       ),
     ).toThrow("must be complete");
-    writeFileSync(path.join(env.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR, "extra"), "extra");
+    writeFileSync(path.join(env.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR, "extra"), "extra");
     expect(() => validateDockerCandidateEnvironment(env, candidatePlan(), fixture.root)).toThrow(
       "missing, extra, or non-file",
     );
@@ -708,22 +708,22 @@ describe("scripts/test-docker-all scheduler", () => {
     const fixture = candidateFixture();
     const env = {
       ...addRegistry(fixture),
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@2026.5.3",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "aurotrone@2026.5.3 aurotrone@2026.5.2",
-      AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: "plugin-dependency-cleanup",
+      MAX_UPGRADE_SURVIVOR_BASELINE_SPEC: "max@2026.5.3",
+      MAX_UPGRADE_SURVIVOR_BASELINE_SPECS: "max@2026.5.3 max@2026.5.2",
+      MAX_UPGRADE_SURVIVOR_SCENARIOS: "plugin-dependency-cleanup",
     };
     const command = buildLaneRerunCommand("gateway-network", env);
     for (const key of [
-      "AUROTRONE_DOCKER_E2E_SELECTED_SHA",
-      "AUROTRONE_CURRENT_PACKAGE_TGZ",
-      "AUROTRONE_CURRENT_PACKAGE_VERSION",
-      "AUROTRONE_CURRENT_PACKAGE_SHA256",
-      "AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR",
-      "AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION",
-      "AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256",
-      "AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC",
-      "AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS",
-      "AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS",
+      "MAX_DOCKER_E2E_SELECTED_SHA",
+      "MAX_CURRENT_PACKAGE_TGZ",
+      "MAX_CURRENT_PACKAGE_VERSION",
+      "MAX_CURRENT_PACKAGE_SHA256",
+      "MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR",
+      "MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION",
+      "MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256",
+      "MAX_UPGRADE_SURVIVOR_BASELINE_SPEC",
+      "MAX_UPGRADE_SURVIVOR_BASELINE_SPECS",
+      "MAX_UPGRADE_SURVIVOR_SCENARIOS",
     ] as const) {
       expect(command).toContain(`${key}='${env[key]}'`);
     }
@@ -732,7 +732,7 @@ describe("scripts/test-docker-all scheduler", () => {
   it("plans from an isolated release harness with source-checkout TypeScript support", () => {
     const artifactRoot = path.resolve(".artifacts");
     mkdirSync(artifactRoot, { recursive: true });
-    const root = tempDirs.make("aurotrone-docker-plan-isolated-harness-", artifactRoot);
+    const root = tempDirs.make("max-docker-plan-isolated-harness-", artifactRoot);
     const scriptsDir = copyDockerSchedulerHarness(root);
 
     const result = spawnSync(
@@ -743,10 +743,10 @@ describe("scripts/test-docker-all scheduler", () => {
         encoding: "utf8",
         env: {
           ...process.env,
-          AUROTRONE_DOCKER_ALL_PLAN_RELEASE_ALL: "1",
-          AUROTRONE_DOCKER_ALL_PROFILE: "release-path",
-          AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: "base legacy-operator-state",
-          AUROTRONE_UPGRADE_SURVIVOR_TARGET_ROOT: process.cwd(),
+          MAX_DOCKER_ALL_PLAN_RELEASE_ALL: "1",
+          MAX_DOCKER_ALL_PROFILE: "release-path",
+          MAX_UPGRADE_SURVIVOR_SCENARIOS: "base legacy-operator-state",
+          MAX_UPGRADE_SURVIVOR_TARGET_ROOT: process.cwd(),
         },
       },
     );
@@ -766,13 +766,13 @@ describe("scripts/test-docker-all scheduler", () => {
       encoding: "utf8",
       env: {
         ...process.env,
-        AUROTRONE_DOCKER_ALL_PARALLELISM: "1e3",
+        MAX_DOCKER_ALL_PARALLELISM: "1e3",
       },
     });
 
     expect(result.status).toBe(1);
     expect(result.stdout).toBe("");
-    expect(result.stderr).toContain("AUROTRONE_DOCKER_ALL_PARALLELISM must be a positive integer");
+    expect(result.stderr).toContain("MAX_DOCKER_ALL_PARALLELISM must be a positive integer");
     expect(result.stderr).not.toContain("at ");
   });
 
@@ -780,9 +780,9 @@ describe("scripts/test-docker-all scheduler", () => {
     const localCommand = githubWorkflowRerunCommand(["install-e2e"], "a".repeat(40), {
       GITHUB_REF_NAME: "full-release-validation-temp-deleted",
       GITHUB_RUN_ID: "12345",
-      AUROTRONE_DOCKER_E2E_BARE_IMAGE: "aurotrone-docker-e2e-bare:local",
-      AUROTRONE_DOCKER_E2E_FUNCTIONAL_IMAGE: "aurotrone-docker-e2e-functional:local",
-      AUROTRONE_DOCKER_E2E_PACKAGE_ARTIFACT_NAME: "docker-e2e-package",
+      MAX_DOCKER_E2E_BARE_IMAGE: "max-docker-e2e-bare:local",
+      MAX_DOCKER_E2E_FUNCTIONAL_IMAGE: "max-docker-e2e-functional:local",
+      MAX_DOCKER_E2E_PACKAGE_ARTIFACT_NAME: "docker-e2e-package",
     });
     expect(localCommand).not.toContain("--ref 'full-release-validation-temp-deleted'");
     expect(localCommand).not.toContain("package_artifact_run_id=");
@@ -793,17 +793,17 @@ describe("scripts/test-docker-all scheduler", () => {
     expectDeclaredDispatchInputs(localCommand);
 
     const registryCommand = githubWorkflowRerunCommand(["install-e2e"], "b".repeat(40), {
-      AUROTRONE_DOCKER_E2E_BARE_IMAGE: "ghcr.io/aurotrone/aurotrone-docker-e2e-bare:test",
-      AUROTRONE_DOCKER_E2E_FUNCTIONAL_IMAGE: "ghcr.io/aurotrone/aurotrone-docker-e2e-functional:test",
-      AUROTRONE_DOCKER_E2E_ALLOW_UNRELEASED_CHANGELOG: "true",
-      AUROTRONE_DOCKER_E2E_WORKFLOW_REF: "main",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@2026.5.3",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "aurotrone@2026.5.3 aurotrone@2026.5.2",
-      AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: "plugin-dependency-cleanup",
+      MAX_DOCKER_E2E_BARE_IMAGE: "ghcr.io/max/Max-docker-e2e-bare:test",
+      MAX_DOCKER_E2E_FUNCTIONAL_IMAGE: "ghcr.io/max/Max-docker-e2e-functional:test",
+      MAX_DOCKER_E2E_ALLOW_UNRELEASED_CHANGELOG: "true",
+      MAX_DOCKER_E2E_WORKFLOW_REF: "main",
+      MAX_UPGRADE_SURVIVOR_BASELINE_SPEC: "max@2026.5.3",
+      MAX_UPGRADE_SURVIVOR_BASELINE_SPECS: "max@2026.5.3 max@2026.5.2",
+      MAX_UPGRADE_SURVIVOR_SCENARIOS: "plugin-dependency-cleanup",
     });
     expect(registryCommand).toBe(
       [
-        "gh workflow run 'aurotrone-live-and-e2e-checks-reusable.yml' --ref 'main'",
+        "gh workflow run 'max-live-and-e2e-checks-reusable.yml' --ref 'main'",
         `-f ref='${"b".repeat(40)}'`,
         "-f include_repo_e2e=false",
         "-f include_release_path_suites=false",
@@ -812,11 +812,11 @@ describe("scripts/test-docker-all scheduler", () => {
         "-f include_live_suites=false",
         "-f live_models_only=false",
         "-f allow_unreleased_changelog=true",
-        "-f published_upgrade_survivor_baseline='aurotrone@2026.5.3'",
-        "-f published_upgrade_survivor_baselines='aurotrone@2026.5.3 aurotrone@2026.5.2'",
+        "-f published_upgrade_survivor_baseline='max@2026.5.3'",
+        "-f published_upgrade_survivor_baselines='max@2026.5.3 max@2026.5.2'",
         "-f published_upgrade_survivor_scenarios='plugin-dependency-cleanup'",
-        "-f docker_e2e_bare_image='ghcr.io/aurotrone/aurotrone-docker-e2e-bare:test'",
-        "-f docker_e2e_functional_image='ghcr.io/aurotrone/aurotrone-docker-e2e-functional:test'",
+        "-f docker_e2e_bare_image='ghcr.io/max/Max-docker-e2e-bare:test'",
+        "-f docker_e2e_functional_image='ghcr.io/max/Max-docker-e2e-functional:test'",
         "-f shared_image_policy=existing-only",
       ].join(" "),
     );
@@ -824,7 +824,7 @@ describe("scripts/test-docker-all scheduler", () => {
   });
 
   it("preserves ephemeral package intent in generated summary and failure reruns", async () => {
-    const logDir = createTempDir("aurotrone-docker-all-rerun-intent-");
+    const logDir = createTempDir("max-docker-all-rerun-intent-");
     try {
       const selectedSha = "c".repeat(40);
       await writeRunSummary(
@@ -836,8 +836,8 @@ describe("scripts/test-docker-all scheduler", () => {
         },
         {
           ...process.env,
-          AUROTRONE_DOCKER_E2E_ALLOW_UNRELEASED_CHANGELOG: "true",
-          AUROTRONE_DOCKER_E2E_SELECTED_SHA: selectedSha,
+          MAX_DOCKER_E2E_ALLOW_UNRELEASED_CHANGELOG: "true",
+          MAX_DOCKER_E2E_SELECTED_SHA: selectedSha,
         },
       );
 
@@ -874,20 +874,20 @@ describe("scripts/test-docker-all scheduler", () => {
   });
 
   it("rejects release-path configs that schedule zero Docker lanes", () => {
-    const logDir = mkdtempSync(`${tmpdir()}/aurotrone-docker-all-`);
+    const logDir = mkdtempSync(`${tmpdir()}/max-docker-all-`);
     try {
       const result = spawnSync(process.execPath, ["scripts/test-docker-all.mjs"], {
         cwd: process.cwd(),
         encoding: "utf8",
         env: {
           ...process.env,
-          AUROTRONE_DOCKER_ALL_CHUNK: "openwebui",
-          AUROTRONE_DOCKER_ALL_DRY_RUN: "1",
-          AUROTRONE_DOCKER_ALL_INCLUDE_OPENWEBUI: "0",
-          AUROTRONE_DOCKER_ALL_LOG_DIR: logDir,
-          AUROTRONE_DOCKER_ALL_PREFLIGHT: "0",
-          AUROTRONE_DOCKER_ALL_PROFILE: "release-path",
-          AUROTRONE_DOCKER_ALL_TIMINGS: "0",
+          MAX_DOCKER_ALL_CHUNK: "openwebui",
+          MAX_DOCKER_ALL_DRY_RUN: "1",
+          MAX_DOCKER_ALL_INCLUDE_OPENWEBUI: "0",
+          MAX_DOCKER_ALL_LOG_DIR: logDir,
+          MAX_DOCKER_ALL_PREFLIGHT: "0",
+          MAX_DOCKER_ALL_PROFILE: "release-path",
+          MAX_DOCKER_ALL_TIMINGS: "0",
         },
       });
 
@@ -904,7 +904,7 @@ describe("scripts/test-docker-all scheduler", () => {
   });
 
   it("rejects candidate-controlled survivor omissions without trusted opt-in", () => {
-    const root = tempDirs.make("aurotrone-docker-all-untrusted-filter-");
+    const root = tempDirs.make("max-docker-all-untrusted-filter-");
     try {
       const assertionsFile = writeFrozenScenarioContract(root, ["unrelated"]);
       const executionMarker = path.join(root, "candidate-contract-executed");
@@ -921,11 +921,11 @@ describe("scripts/test-docker-all scheduler", () => {
         encoding: "utf8",
         env: {
           ...process.env,
-          AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "0",
-          AUROTRONE_DOCKER_ALL_DRY_RUN: "1",
-          AUROTRONE_DOCKER_ALL_LANES: "published-upgrade-survivor",
-          AUROTRONE_DOCKER_ALL_TIMINGS: "0",
-          AUROTRONE_UPGRADE_SURVIVOR_TARGET_ROOT: root,
+          MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "0",
+          MAX_DOCKER_ALL_DRY_RUN: "1",
+          MAX_DOCKER_ALL_LANES: "published-upgrade-survivor",
+          MAX_DOCKER_ALL_TIMINGS: "0",
+          MAX_UPGRADE_SURVIVOR_TARGET_ROOT: root,
         },
       });
 
@@ -939,7 +939,7 @@ describe("scripts/test-docker-all scheduler", () => {
   });
 
   it("records a successful no-op when an authorized frozen target cannot run selected lanes", () => {
-    const root = tempDirs.make("aurotrone-docker-all-filtered-");
+    const root = tempDirs.make("max-docker-all-filtered-");
     const logDir = path.join(root, "logs");
     try {
       writeFrozenScenarioContract(root, ["unrelated"]);
@@ -948,13 +948,13 @@ describe("scripts/test-docker-all scheduler", () => {
         encoding: "utf8",
         env: {
           ...process.env,
-          AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "1",
-          AUROTRONE_DOCKER_ALL_BUILD: "0",
-          AUROTRONE_DOCKER_ALL_LANES: "published-upgrade-survivor",
-          AUROTRONE_DOCKER_ALL_LOG_DIR: logDir,
-          AUROTRONE_DOCKER_ALL_TIMINGS: "0",
-          AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: "reported-issues",
-          AUROTRONE_UPGRADE_SURVIVOR_TARGET_ROOT: root,
+          MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "1",
+          MAX_DOCKER_ALL_BUILD: "0",
+          MAX_DOCKER_ALL_LANES: "published-upgrade-survivor",
+          MAX_DOCKER_ALL_LOG_DIR: logDir,
+          MAX_DOCKER_ALL_TIMINGS: "0",
+          MAX_UPGRADE_SURVIVOR_SCENARIOS: "reported-issues",
+          MAX_UPGRADE_SURVIVOR_TARGET_ROOT: root,
         },
       });
 
@@ -986,7 +986,7 @@ describe("scripts/test-docker-all scheduler", () => {
   });
 
   posixIt("writes Docker run artifacts when cleanup smoke fails", async () => {
-    const root = mkdtempSync(`${tmpdir()}/aurotrone-docker-all-cleanup-`);
+    const root = mkdtempSync(`${tmpdir()}/max-docker-all-cleanup-`);
     const logDir = path.join(root, "logs");
     const fakePnpm = path.join(root, "pnpm");
     const phases: Array<Record<string, unknown>> = [];
@@ -1008,7 +1008,7 @@ process.exit(0);
     try {
       const baseEnv = {
         ...process.env,
-        AUROTRONE_DOCKER_E2E_IMAGE: "aurotrone-test-image",
+        MAX_DOCKER_E2E_IMAGE: "max-test-image",
         PATH: `${root}${path.delimiter}${process.env.PATH ?? ""}`,
       };
       const cleanupFailure = await runCleanupSmokePhase(baseEnv, logDir, phases);
@@ -1018,10 +1018,10 @@ process.exit(0);
       }
       await writeRunSummary(logDir, {
         failures: [cleanupFailure],
-        image: baseEnv.AUROTRONE_DOCKER_E2E_IMAGE,
+        image: baseEnv.MAX_DOCKER_E2E_IMAGE,
         images: {
-          bare: "aurotrone-test-bare",
-          functional: "aurotrone-test-image",
+          bare: "max-test-bare",
+          functional: "max-test-image",
         },
         lanes: [],
         phases,
@@ -1138,22 +1138,22 @@ process.exit(0);
   it("cleans stale stopped containers from all named Docker E2E lanes", () => {
     expect(
       dockerPreflightContainerNames(`
-aurotrone-gateway-e2e-123 Exited (1) 2 minutes ago
-aurotrone-config-reload-e2e-234 Created
-aurotrone-plugin-binding-command-escape-e2e-345 Dead
-aurotrone-kitchen-sink-rpc-e2e-456 Exited (137) 10 seconds ago
-aurotrone-openwebui-gateway-567 Exited (1) 3 minutes ago
-aurotrone-openwebui-678 Created
-aurotrone-not-an-e2e-container Exited (1) 2 minutes ago
+max-gateway-e2e-123 Exited (1) 2 minutes ago
+max-config-reload-e2e-234 Created
+max-plugin-binding-command-escape-e2e-345 Dead
+max-kitchen-sink-rpc-e2e-456 Exited (137) 10 seconds ago
+max-openwebui-gateway-567 Exited (1) 3 minutes ago
+max-openwebui-678 Created
+max-not-an-e2e-container Exited (1) 2 minutes ago
 postgres Created
 `),
     ).toEqual([
-      "aurotrone-gateway-e2e-123",
-      "aurotrone-config-reload-e2e-234",
-      "aurotrone-plugin-binding-command-escape-e2e-345",
-      "aurotrone-kitchen-sink-rpc-e2e-456",
-      "aurotrone-openwebui-gateway-567",
-      "aurotrone-openwebui-678",
+      "max-gateway-e2e-123",
+      "max-config-reload-e2e-234",
+      "max-plugin-binding-command-escape-e2e-345",
+      "max-kitchen-sink-rpc-e2e-456",
+      "max-openwebui-gateway-567",
+      "max-openwebui-678",
     ]);
   });
 
@@ -1178,7 +1178,7 @@ postgres Created
   });
 
   it("reads bounded lane log tails instead of full noisy logs", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "aurotrone-docker-all-log-tail-"));
+    const root = mkdtempSync(path.join(tmpdir(), "max-docker-all-log-tail-"));
     try {
       const logPath = path.join(root, "lane.log");
       writeFileSync(
@@ -1310,7 +1310,7 @@ postgres Created
   posixIt(
     "kills timed-out shell command groups when the leader exits first",
     async ({ signal }) => {
-      const root = createTempDir("aurotrone-docker-all-timeout-");
+      const root = createTempDir("max-docker-all-timeout-");
       const scriptPath = path.join(root, "leader-exits.mjs");
       const grandchildPidPath = path.join(root, "grandchild.pid");
       const readyPath = path.join(root, "ready");
@@ -1379,7 +1379,7 @@ setInterval(() => {}, 1000);
       grace: 500,
     },
   ])("$title", async ({ run, grace }, { signal }) => {
-    const root = createTempDir("aurotrone-docker-all-grace-");
+    const root = createTempDir("max-docker-all-grace-");
     const scriptPath = path.join(root, "leader-exits.mjs");
     const donePath = path.join(root, "done");
     const readyPath = path.join(root, "ready");
@@ -1425,7 +1425,7 @@ setInterval(() => {}, 1000);
   });
 
   posixIt("cleans active shell command groups before parent signal exit", async ({ signal }) => {
-    const root = createTempDir("aurotrone-docker-all-parent-signal-");
+    const root = createTempDir("max-docker-all-parent-signal-");
     const leaderPath = path.join(root, "leader-exits.mjs");
     const runnerPath = path.join(root, "runner.mjs");
     const grandchildPidPath = path.join(root, "grandchild.pid");

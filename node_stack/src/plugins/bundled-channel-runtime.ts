@@ -5,7 +5,7 @@ import {
   type BundledPluginPathPair,
 } from "./bundled-plugin-scan.js";
 import type { PluginManifestRecord } from "./manifest-registry.js";
-import type { AurotronePackageManifest } from "./manifest.js";
+import type { MaxPackageManifest } from "./manifest.js";
 import { pluginCacheExistsSync } from "./plugin-cache-files.js";
 import { resolvePluginMetadataSnapshot } from "./plugin-metadata-snapshot.js";
 
@@ -19,7 +19,7 @@ export type BundledChannelPluginMetadata = {
     id: string;
     channels?: readonly string[];
   };
-  packageManifest?: AurotronePackageManifest;
+  packageManifest?: MaxPackageManifest;
   rootDir: string;
 };
 
@@ -66,8 +66,8 @@ function readBundledPluginRecords(params?: BundledChannelMetadataRoots) {
     env: overrideDir
       ? {
           ...process.env,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: overrideDir,
-          ...(isVitestRuntimeEnv() ? { AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1" } : {}),
+          MAX_BUNDLED_PLUGINS_DIR: overrideDir,
+          ...(isVitestRuntimeEnv() ? { MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1" } : {}),
         }
       : undefined,
   }).plugins;

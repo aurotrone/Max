@@ -216,8 +216,8 @@ export function buildBuiltinChatCommands(
       args: [defineCommandArgument("provider", "Provider or connection method")],
     }),
     defineBuiltinCommand(
-      "aurotrone",
-      "Run the Aurotrone setup and repair helper.",
+      "max",
+      "Run the Max setup and repair helper.",
       "management",
       "essential",
       {
@@ -448,7 +448,7 @@ export function buildBuiltinChatCommands(
     ),
     definePathCommand(
       "mcp",
-      "Show or set Aurotrone MCP servers.",
+      "Show or set Max MCP servers.",
       ["show", "get", "set", "unset"],
       "MCP server name",
       "JSON config for set",
@@ -482,10 +482,10 @@ export function buildBuiltinChatCommands(
       activeRunSafe: true,
       modelIndependent: "no-args",
     }),
-    defineBuiltinCommand("restart", "Restart Aurotrone.", "tools", "power", {
+    defineBuiltinCommand("restart", "Restart Max.", "tools", "power", {
       modelIndependent: "no-args",
     }),
-    defineBuiltinCommand("update", "Update Aurotrone and restart.", "tools", "power", {
+    defineBuiltinCommand("update", "Update Max and restart.", "tools", "power", {
       modelIndependent: "no-args",
     }),
     defineBuiltinCommand("activation", "Set group activation mode.", "management", "power", {

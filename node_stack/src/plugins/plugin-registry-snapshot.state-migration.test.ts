@@ -3,9 +3,9 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveConfigWidePluginMetadataSnapshot } from "../config/io.plugin-metadata.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { autoMigrateLegacyPluginDoctorState } from "../infra/state-migrations.plugin-doctor.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { clearPluginDoctorContractRegistryCache } from "./doctor-contract-registry.test-fixtures.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { readPersistedInstalledPluginIndexSync } from "./installed-plugin-index-store.js";
@@ -25,23 +25,23 @@ beforeEach(clearPluginMetadataLifecycleCaches);
 afterEach(() => {
   clearPluginDoctorContractRegistryCache();
   clearPluginMetadataLifecycleCaches();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
 function migrationEnv(rootDir: string): NodeJS.ProcessEnv {
   return {
     HOME: rootDir,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_STATE_DIR: path.join(rootDir, "state"),
-    AUROTRONE_VERSION: "2026.7.1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: path.join(rootDir, "state"),
+    MAX_VERSION: "2026.7.1",
     VITEST: "true",
   };
 }
 
 describe("persisted plugin registry Doctor contract freshness", () => {
   it("persists a workspace registry without losing config-wide plugins or diagnostics", async () => {
-    const rootDir = tempDirs.make("aurotrone-plugin-registry-migration");
+    const rootDir = tempDirs.make("max-plugin-registry-migration");
     const stateDir = path.join(rootDir, "state");
     const primaryWorkspace = path.join(rootDir, "primary");
     const secondaryWorkspace = path.join(rootDir, "secondary");
@@ -51,7 +51,7 @@ describe("persisted plugin registry Doctor contract freshness", () => {
       ["shared-plugin", configuredPluginDir],
       [
         "secondary-plugin",
-        path.join(secondaryWorkspace, ".aurotrone", "extensions", "secondary-plugin"),
+        path.join(secondaryWorkspace, ".max", "extensions", "secondary-plugin"),
       ],
     ] as const) {
       mkdirSafeDir(pluginRoot);
@@ -61,8 +61,8 @@ describe("persisted plugin registry Doctor contract freshness", () => {
         manifest: { channels: [], channelConfigs: {}, providers: [], providerAuthChoices: [] },
       });
     }
-    const env = { ...migrationEnv(rootDir), AUROTRONE_HOME: rootDir };
-    const config: AurotroneConfig = {
+    const env = { ...migrationEnv(rootDir), MAX_HOME: rootDir };
+    const config: MaxConfig = {
       agents: {
         ownership: "explicit",
         entries: {
@@ -113,17 +113,17 @@ describe("persisted plugin registry Doctor contract freshness", () => {
   });
 
   it("replays state migrations after a Doctor-only contract change", async () => {
-    const rootDir = tempDirs.make("aurotrone-plugin-registry-migration");
+    const rootDir = tempDirs.make("max-plugin-registry-migration");
     const stateDir = path.join(rootDir, "state");
     const env = {
       ...migrationEnv(rootDir),
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(rootDir, "bundled"),
+      MAX_BUNDLED_PLUGINS_DIR: path.join(rootDir, "bundled"),
     };
     const loadSnapshot = () => loadPluginMetadataSnapshot({ config: {}, env, stateDir });
     const pluginId = "doctor-replay";
     const pluginDir = writeManagedNpmPlugin({
       stateDir,
-      packageName: "@aurotrone/doctor-replay",
+      packageName: "@max/doctor-replay",
       pluginId,
       version: "1.0.0",
     });

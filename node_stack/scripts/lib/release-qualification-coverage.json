@@ -1,5 +1,5 @@
 {
-  "schema": "aurotrone.release-qualification-policy/v1",
+  "schema": "max.release-qualification-policy/v1",
   "children": [
     {
       "key": "normalCi",
@@ -9,7 +9,7 @@
       "dispatchName": "Dispatch CI",
       "suffix": "-ci",
       "requiredJobs": [
-        "aurotrone/ci-gate"
+        "max/ci-gate"
       ]
     },
     {
@@ -51,8 +51,8 @@
     },
     {
       "key": "releaseChecksIndependent",
-      "workflow": "aurotrone-release-checks.yml",
-      "name": "Aurotrone Release Checks",
+      "workflow": "max-release-checks.yml",
+      "name": "Max Release Checks",
       "parentJobName": "Run release checks independent validation",
       "dispatchName": "Dispatch release checks independent phase",
       "suffix": "-release-checks-independent",
@@ -62,8 +62,8 @@
     },
     {
       "key": "releaseChecksCandidate",
-      "workflow": "aurotrone-release-checks.yml",
-      "name": "Aurotrone Release Checks",
+      "workflow": "max-release-checks.yml",
+      "name": "Max Release Checks",
       "parentJobName": "Run release checks candidate validation",
       "dispatchName": "Dispatch release checks candidate phase",
       "suffix": "-release-checks-candidate",
@@ -73,14 +73,14 @@
     },
     {
       "key": "productPerformance",
-      "workflow": "aurotrone-performance.yml",
-      "name": "Aurotrone Performance",
+      "workflow": "max-performance.yml",
+      "name": "Max Performance",
       "parentJobName": "Run product performance evidence",
-      "dispatchName": "Dispatch Aurotrone Performance",
+      "dispatchName": "Dispatch Max Performance",
       "suffix": "",
       "requiredJobs": [
         "Resolve target ref",
-        "Aurotrone source performance probes",
+        "Max source performance probes",
         "QA Lab mock provider performance",
         "QA Lab mock provider deep profile",
         "QA Lab live OpenAI agent turn",

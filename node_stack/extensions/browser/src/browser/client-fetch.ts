@@ -1,14 +1,14 @@
-import { parseBrowserHttpUrl } from "aurotrone/plugin-sdk/browser-cdp";
-import { extractErrorCode, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { formatCliCommand } from "aurotrone/plugin-sdk/setup-tools";
-import { fetchWithSsrFGuard, isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { parseBrowserHttpUrl } from "max/plugin-sdk/browser-cdp";
+import { extractErrorCode, formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
+import { formatCliCommand } from "max/plugin-sdk/setup-tools";
+import { fetchWithSsrFGuard, isLoopbackHost } from "max/plugin-sdk/ssrf-runtime";
 import {
   normalizeOptionalString,
   normalizeLowercaseStringOrEmpty,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { withTimeout } from "../sdk-node-runtime.js";
 import { getBridgeAuthForPort } from "./bridge-auth-registry.js";
 import { resolveBrowserConfig, resolveProfile } from "./config.js";
@@ -70,7 +70,7 @@ function withLoopbackBrowserAuth(
   const headers = new Headers(init?.headers ?? {});
   if (
     headers.has("authorization") ||
-    headers.has("x-aurotrone-password") ||
+    headers.has("x-max-password") ||
     !isLoopbackHost(URL.parse(url)?.hostname ?? "")
   ) {
     return { ...init, headers };
@@ -85,7 +85,7 @@ function withLoopbackBrowserAuth(
       if (auth?.token) {
         headers.set("Authorization", `Bearer ${auth.token}`);
       } else if (auth?.password) {
-        headers.set("x-aurotrone-password", auth.password);
+        headers.set("x-max-password", auth.password);
       } else {
         continue;
       }
@@ -136,15 +136,15 @@ function resolveBrowserFetchOperatorHint(url: string): string {
     const profile = resolveProfile(resolved, requestedProfile || resolved.defaultProfile);
     if (
       profile &&
-      (profile.driver !== "aurotrone" || !profile.cdpIsLoopback || profile.attachOnly)
+      (profile.driver !== "max" || !profile.cdpIsLoopback || profile.attachOnly)
     ) {
       return (
-        "The browser profile is external to Aurotrone; make sure its browser/CDP endpoint " +
-        "is running and reachable. Restarting the Aurotrone gateway will not launch it."
+        "The browser profile is external to Max; make sure its browser/CDP endpoint " +
+        "is running and reachable. Restarting the Max gateway will not launch it."
       );
     }
   } catch {}
-  return `Run \`${formatCliCommand("aurotrone browser doctor")}\` and check the Gateway logs.`;
+  return `Run \`${formatCliCommand("max browser doctor")}\` and check the Gateway logs.`;
 }
 
 function normalizeErrorMessage(err: unknown): string {
@@ -261,14 +261,14 @@ function enhanceBrowserFetchError(
   const kind = unavailableKind ?? classifyBrowserFetchFailure(err);
   let message: string;
   if (kind === "timeout") {
-    message = `Can't reach the Aurotrone browser control service (timed out after ${timeoutMs}ms). ${operatorHint} ${BROWSER_TOOL_TRANSIENT_MODEL_HINT}`;
+    message = `Can't reach the Max browser control service (timed out after ${timeoutMs}ms). ${operatorHint} ${BROWSER_TOOL_TRANSIENT_MODEL_HINT}`;
   } else if (kind === "aborted") {
     message = `Browser control request was cancelled. ${operatorHint}`;
   } else if (kind === "transient-network") {
-    message = `Can't reach the Aurotrone browser control service. ${operatorHint} (${msg}) ${BROWSER_TOOL_TRANSIENT_MODEL_HINT}`;
+    message = `Can't reach the Max browser control service. ${operatorHint} (${msg}) ${BROWSER_TOOL_TRANSIENT_MODEL_HINT}`;
   } else {
     message = appendBrowserToolModelHint(
-      `Can't reach the Aurotrone browser control service. ${operatorHint} (${msg})`,
+      `Can't reach the Max browser control service. ${operatorHint} (${msg})`,
       BROWSER_TOOL_PERSISTENT_MODEL_HINT,
     );
   }

@@ -68,9 +68,9 @@ updates:
           - patch
     open-pull-requests-limit: 5
 
-  # Swift Package Manager - shared AurotroneKit
+  # Swift Package Manager - shared MaxKit
   - package-ecosystem: swift
-    directory: /apps/shared/AurotroneKit
+    directory: /apps/shared/MaxKit
     schedule:
       interval: daily
     cooldown:

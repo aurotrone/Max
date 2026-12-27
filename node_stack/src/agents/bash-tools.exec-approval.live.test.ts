@@ -2,10 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { saveExecApprovals } from "../infra/exec-approvals-store.test-support.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import { createExecTool } from "./bash-tools.exec-run.js";
@@ -22,7 +22,7 @@ describe.skipIf(!live || process.platform === "win32")("exec approval with a liv
     if (!apiKey) {
       throw new Error("ANTHROPIC_API_KEY is required");
     }
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { defaults: { workspace: root, model: "anthropic/claude-sonnet-4-6" } },
       models: {
         providers: {
@@ -49,14 +49,14 @@ describe.skipIf(!live || process.platform === "win32")("exec approval with a liv
       {
         HOME: root,
         USERPROFILE: root,
-        AUROTRONE_HOME: root,
-        AUROTRONE_STATE_DIR: path.join(root, "state"),
+        MAX_HOME: root,
+        MAX_STATE_DIR: path.join(root, "state"),
         ZDOTDIR: root,
         SHELL: "/bin/bash",
         PATH: "/usr/bin:/bin",
         ANTHROPIC_API_KEY: undefined,
         ANTHROPIC_OAUTH_TOKEN: undefined,
-        AUROTRONE_EXEC_SHELL_SNAPSHOT: "1",
+        MAX_EXEC_SHELL_SNAPSHOT: "1",
       },
       async () => {
         fs.writeFileSync(path.join(root, "approved.txt"), "fixture");
@@ -115,7 +115,7 @@ describe.skipIf(!live || process.platform === "win32")("exec approval with a liv
         } finally {
           await scope.drain();
           resetProcessRegistryForTests();
-          closeAurotroneStateDatabaseForTest();
+          closeMaxStateDatabaseForTest();
         }
       },
     );

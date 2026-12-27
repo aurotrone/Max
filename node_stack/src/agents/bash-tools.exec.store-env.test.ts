@@ -5,7 +5,7 @@ import { withInstallationTarget } from "../infra/installation-target-context.js"
 import { looksLikeSecretSentinel, resolveSecretSentinel } from "../secrets/sentinel.js";
 import * as secretStore from "../secrets/store/secret-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { createWorkerPlacementTools } from "../worker/worker-placement-tools.js";
 import {
   type CapturedEnvironment,
@@ -15,7 +15,7 @@ import {
 import { prepareCoreToolPolicy } from "./prepared-tool-surface.js";
 
 const { mocks, EGRESS_ENV } = vi.hoisted(() => {
-  const proxyUrl = ["http://aurotrone:", "fixture-password", "@127.0.0.1:19090"].join("");
+  const proxyUrl = ["http://max:", "fixture-password", "@127.0.0.1:19090"].join("");
   return {
     EGRESS_ENV: {
       HTTPS_PROXY: proxyUrl,
@@ -117,13 +117,13 @@ it.each(["gateway", "node"] as const)(
     if (host === "gateway") {
       await run;
       expect(mocks.spawnInputs.at(-1)?.env).toMatchObject({
-        AUROTRONE_STATE_DIR: target.stateDir,
-        AUROTRONE_CONFIG_PATH: target.configPath,
-        AUROTRONE_WORKSPACE_DIR: target.defaultWorkspaceDir,
+        MAX_STATE_DIR: target.stateDir,
+        MAX_CONFIG_PATH: target.configPath,
+        MAX_WORKSPACE_DIR: target.defaultWorkspaceDir,
       });
       const ordinary = lazyTool(host);
       await withInstallationTarget(target, () => execute(ordinary, "ordinary-probe"));
-      for (const key of ["AUROTRONE_STATE_DIR", "AUROTRONE_WORKSPACE_DIR"]) {
+      for (const key of ["MAX_STATE_DIR", "MAX_WORKSPACE_DIR"]) {
         expect(mocks.spawnInputs.at(-1)?.env?.[key]).toBe(process.env[key]);
       }
     } else {
@@ -135,7 +135,7 @@ it.each(["gateway", "node"] as const)(
 );
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.unstubAllEnvs();
   tempDirs.cleanup();
 });
@@ -146,7 +146,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   mocks.shellPath.mockReset().mockReturnValue(null);
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-exec-store-env-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-exec-store-env-"));
   vi.stubEnv("AWS_REGION", undefined);
   mocks.egressActive = false;
   mocks.gatewayParams.length = 0;
@@ -163,7 +163,7 @@ const runGateway = (params: ExecParams) =>
   });
 
 it("strips malformed XML arg-value suffixes from exec command and routing options", async () => {
-  const workdir = tempDirs.make("aurotrone-exec-xml-");
+  const workdir = tempDirs.make("max-exec-xml-");
   const tool = createExecTool({ host: "gateway", security: "full", ask: "off" });
   const malformedArgs = {
     command: "echo ok</arg_value>>",
@@ -194,7 +194,7 @@ it("rejects the unsupported cwd alias before command execution", async () => {
 });
 
 it.runIf(process.platform !== "win32")("merges login-shell PATH for host=gateway", async () => {
-  vi.stubEnv("AUROTRONE_EXEC_SHELL_SNAPSHOT", "0");
+  vi.stubEnv("MAX_EXEC_SHELL_SNAPSHOT", "0");
   vi.stubEnv("PATH", "/usr/bin");
   mocks.shellPath.mockReturnValue("/custom/bin:/opt/bin");
   await runGateway({ command: "echo $PATH" });
@@ -235,7 +235,7 @@ it.each([
 it.runIf(process.platform !== "win32")(
   "strips dangerous inherited env vars from host execution",
   async () => {
-    vi.stubEnv("SSLKEYLOGFILE", "/tmp/aurotrone-ssl-keys.log");
+    vi.stubEnv("SSLKEYLOGFILE", "/tmp/max-ssl-keys.log");
     await runGateway({ command: "printf '%s' \"${SSLKEYLOGFILE:-}\"" });
     expect(mocks.spawnInputs[0]?.env).not.toHaveProperty("SSLKEYLOGFILE");
   },
@@ -244,7 +244,7 @@ it.runIf(process.platform !== "win32")(
 it("rejects /approve nested in shell wrappers", async () => {
   await expect(
     runGateway({
-      command: "sudo -u root AUROTRONE_APPROVE=1 bash -lc '/approve abc123 allow-once'",
+      command: "sudo -u root MAX_APPROVE=1 bash -lc '/approve abc123 allow-once'",
     }),
   ).rejects.toThrow(/exec cannot run \/approve commands/);
 });
@@ -369,7 +369,7 @@ it("ignores protected store entries without replacing inherited network settings
 });
 
 it("replaces inherited proxy aliases without changing bypass rules", async () => {
-  vi.stubEnv("AUROTRONE_SECRET_SENTINELS", "false");
+  vi.stubEnv("MAX_SECRET_SENTINELS", "false");
   vi.stubEnv("HTTPS_PROXY", "http://uppercase.example:8080");
   vi.stubEnv("HTTP_PROXY", "http://uppercase.example:8080");
   vi.stubEnv("https_proxy", "http://lowercase.example:8080");
@@ -400,7 +400,7 @@ it("replaces inherited proxy aliases without changing bypass rules", async () =>
 it.each(["gateway", "sandbox"] as const)(
   "applies enabled secret egress only to gateway exec (%s)",
   async (host) => {
-    vi.stubEnv("AUROTRONE_SECRET_SENTINELS", "false");
+    vi.stubEnv("MAX_SECRET_SENTINELS", "false");
     await writeEntries({ AWS_REGION: "us-west-2" }, [
       {
         name: "SERVICE_API_KEY",

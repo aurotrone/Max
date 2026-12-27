@@ -29,24 +29,24 @@ read_nonnegative_int_env() {
   printf "%s\n" "$((10#$value))"
 }
 
-INSTALL_URL="${AUROTRONE_INSTALL_URL:-https://aurotrone.bot/install.sh}"
-SMOKE_MODE="${AUROTRONE_INSTALL_SMOKE_MODE:-install}"
-SMOKE_PREVIOUS_VERSION="${AUROTRONE_INSTALL_SMOKE_PREVIOUS:-}"
-SKIP_PREVIOUS="${AUROTRONE_INSTALL_SMOKE_SKIP_PREVIOUS:-0}"
-DEFAULT_PACKAGE="aurotrone"
-PACKAGE_NAME="${AUROTRONE_INSTALL_PACKAGE:-$DEFAULT_PACKAGE}"
-FRESH_VERSION="${AUROTRONE_INSTALL_FRESH_VERSION:-}"
-FRESH_TAG_URL="${AUROTRONE_INSTALL_FRESH_TAG_URL:-}"
-UPDATE_BASELINE_VERSION="${AUROTRONE_INSTALL_UPDATE_BASELINE:-latest}"
-UPDATE_BASELINE_TAG_URL="${AUROTRONE_INSTALL_UPDATE_BASELINE_TAG_URL:-}"
-UPDATE_EXPECT_VERSION="${AUROTRONE_INSTALL_UPDATE_EXPECT_VERSION:-}"
-UPDATE_TAG_URL="${AUROTRONE_INSTALL_UPDATE_TAG_URL:-}"
-FRESHNESS_VERSION="${AUROTRONE_INSTALL_FRESHNESS_VERSION:-latest}"
+INSTALL_URL="${MAX_INSTALL_URL:-https://max.bot/install.sh}"
+SMOKE_MODE="${MAX_INSTALL_SMOKE_MODE:-install}"
+SMOKE_PREVIOUS_VERSION="${MAX_INSTALL_SMOKE_PREVIOUS:-}"
+SKIP_PREVIOUS="${MAX_INSTALL_SMOKE_SKIP_PREVIOUS:-0}"
+DEFAULT_PACKAGE="max"
+PACKAGE_NAME="${MAX_INSTALL_PACKAGE:-$DEFAULT_PACKAGE}"
+FRESH_VERSION="${MAX_INSTALL_FRESH_VERSION:-}"
+FRESH_TAG_URL="${MAX_INSTALL_FRESH_TAG_URL:-}"
+UPDATE_BASELINE_VERSION="${MAX_INSTALL_UPDATE_BASELINE:-latest}"
+UPDATE_BASELINE_TAG_URL="${MAX_INSTALL_UPDATE_BASELINE_TAG_URL:-}"
+UPDATE_EXPECT_VERSION="${MAX_INSTALL_UPDATE_EXPECT_VERSION:-}"
+UPDATE_TAG_URL="${MAX_INSTALL_UPDATE_TAG_URL:-}"
+FRESHNESS_VERSION="${MAX_INSTALL_FRESHNESS_VERSION:-latest}"
 
-FRESHNESS_MIN_RELEASE_AGE="${AUROTRONE_INSTALL_FRESHNESS_MIN_RELEASE_AGE:-10000}"
-FRESHNESS_NPM_VERSION="${AUROTRONE_INSTALL_FRESHNESS_NPM_VERSION:-11.19.0}"
-HEARTBEAT_INTERVAL="$(read_nonnegative_int_env AUROTRONE_INSTALL_SMOKE_HEARTBEAT_INTERVAL 60)"
-INSTALL_COMMAND_TIMEOUT="$(read_positive_int_env AUROTRONE_INSTALL_SMOKE_COMMAND_TIMEOUT 900)"
+FRESHNESS_MIN_RELEASE_AGE="${MAX_INSTALL_FRESHNESS_MIN_RELEASE_AGE:-10000}"
+FRESHNESS_NPM_VERSION="${MAX_INSTALL_FRESHNESS_NPM_VERSION:-11.19.0}"
+HEARTBEAT_INTERVAL="$(read_nonnegative_int_env MAX_INSTALL_SMOKE_HEARTBEAT_INTERVAL 60)"
+INSTALL_COMMAND_TIMEOUT="$(read_positive_int_env MAX_INSTALL_SMOKE_COMMAND_TIMEOUT 900)"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # shellcheck source=../install-sh-common/cli-verify.sh
@@ -100,7 +100,7 @@ print_install_audit() {
 
 verify_candidate_ai_runtime() {
   echo "==> Verify installed AI runtime"
-  AUROTRONE_ALLOW_ROOT=1 aurotrone infer image providers --json >/dev/null
+  MAX_ALLOW_ROOT=1 max infer image providers --json >/dev/null
 }
 
 run_with_heartbeat() {
@@ -152,9 +152,9 @@ run_with_heartbeat() {
 
 is_self_swapped_package_process_exit() {
   local stderr="$1"
-  [[ "$stderr" == *"[aurotrone] Failed to start CLI:"* ]] &&
+  [[ "$stderr" == *"[max] Failed to start CLI:"* ]] &&
     [[ "$stderr" == *"ERR_MODULE_NOT_FOUND"* ]] &&
-    [[ "$stderr" == *"/node_modules/aurotrone/dist/"* ]]
+    [[ "$stderr" == *"/node_modules/max/dist/"* ]]
 }
 
 npm_install_global() {
@@ -202,7 +202,7 @@ run_install_smoke() {
   if [[ -n "$FRESH_VERSION" && -n "$FRESH_TAG_URL" ]]; then
     echo "package=$PACKAGE_NAME latest=$FRESH_VERSION source=$FRESH_TAG_URL"
     echo "==> Run official installer one-liner for latest release tarball"
-    AUROTRONE_NO_ONBOARD=1 AUROTRONE_NO_PROMPT=1 \
+    MAX_NO_ONBOARD=1 MAX_NO_PROMPT=1 \
       run_with_heartbeat "installer latest release tarball" \
         run_installer_pipeline \
           "$INSTALL_URL" \
@@ -213,15 +213,15 @@ run_install_smoke() {
     print_install_audit "fresh install"
 
     echo "==> Verify installed version"
-    if [[ -n "${AUROTRONE_INSTALL_LATEST_OUT:-}" ]]; then
+    if [[ -n "${MAX_INSTALL_LATEST_OUT:-}" ]]; then
 
 
       local latest_npm_version
       latest_npm_version="$(quiet_npm view "$PACKAGE_NAME" version 2>/dev/null || true)"
       if [[ -n "$latest_npm_version" ]]; then
-        printf "%s" "$latest_npm_version" > "${AUROTRONE_INSTALL_LATEST_OUT:-}"
+        printf "%s" "$latest_npm_version" > "${MAX_INSTALL_LATEST_OUT:-}"
       else
-        printf "%s" "$FRESH_VERSION" > "${AUROTRONE_INSTALL_LATEST_OUT:-}"
+        printf "%s" "$FRESH_VERSION" > "${MAX_INSTALL_LATEST_OUT:-}"
       fi
     fi
     verify_installed_cli "$PACKAGE_NAME" "$FRESH_VERSION"
@@ -246,7 +246,7 @@ run_install_smoke() {
   echo "package=$PACKAGE_NAME latest=$LATEST_VERSION previous=$PREVIOUS_VERSION"
 
   if [[ "$SKIP_PREVIOUS" == "1" ]]; then
-    echo "==> Skip preinstall previous (AUROTRONE_INSTALL_SMOKE_SKIP_PREVIOUS=1)"
+    echo "==> Skip preinstall previous (MAX_INSTALL_SMOKE_SKIP_PREVIOUS=1)"
   else
     echo "==> Preinstall previous (forces installer upgrade path)"
     npm_install_global "preinstall previous release" "${PACKAGE_NAME}@${PREVIOUS_VERSION}"
@@ -257,8 +257,8 @@ run_install_smoke() {
   run_installer_pipeline "$INSTALL_URL" --no-prompt
 
   echo "==> Verify installed version"
-  if [[ -n "${AUROTRONE_INSTALL_LATEST_OUT:-}" ]]; then
-    printf "%s" "$LATEST_VERSION" > "${AUROTRONE_INSTALL_LATEST_OUT:-}"
+  if [[ -n "${MAX_INSTALL_LATEST_OUT:-}" ]]; then
+    printf "%s" "$LATEST_VERSION" > "${MAX_INSTALL_LATEST_OUT:-}"
   fi
   verify_installed_cli "$PACKAGE_NAME" "$LATEST_VERSION"
 
@@ -272,7 +272,7 @@ const os = require("node:os");
 const path = require("node:path");
 const fail = (detail) => { throw new Error(`update smoke requires an idle, service-free container: ${detail}`); };
 if (process.platform !== "linux") fail("Linux process inspection is required");
-for (const name of ["AUROTRONE_PROFILE", "AUROTRONE_SYSTEMD_UNIT", "AUROTRONE_HOME", "AUROTRONE_CONFIG_PATH", "AUROTRONE_STATE_DIR", "DBUS_SESSION_BUS_ADDRESS", "DBUS_SYSTEM_BUS_ADDRESS", "XDG_RUNTIME_DIR", "SYSTEMD_UNIT_PATH"]) {
+for (const name of ["MAX_PROFILE", "MAX_SYSTEMD_UNIT", "MAX_HOME", "MAX_CONFIG_PATH", "MAX_STATE_DIR", "DBUS_SESSION_BUS_ADDRESS", "DBUS_SYSTEM_BUS_ADDRESS", "XDG_RUNTIME_DIR", "SYSTEMD_UNIT_PATH"]) {
   if (process.env[name]) fail(`unexpected ${name}`);
 }
 for (const marker of ["/run/systemd/system", "/run/systemd/private", `/run/user/${process.getuid()}/systemd/private`]) {
@@ -284,7 +284,7 @@ for (const marker of ["/run/systemd/system", "/run/systemd/private", `/run/user/
   }
 }
 const initArgs = fs.readFileSync("/proc/1/cmdline", "utf8").split("\0");
-if (process.ppid !== 1 || !initArgs.includes("/usr/local/bin/aurotrone-install-smoke")) {
+if (process.ppid !== 1 || !initArgs.includes("/usr/local/bin/max-install-smoke")) {
   fail("the smoke runner must own the PID namespace");
 }
 for (const pid of fs.readdirSync("/proc").filter((entry) => /^\d+$/.test(entry))) {
@@ -320,7 +320,7 @@ for (const root of [path.join(os.homedir(), ".config/systemd"), path.join(os.hom
   for (const entry of entries) {
     if (!/\.(service|socket|timer)$/.test(entry.name)) continue;
     const file = path.join(entry.parentPath, entry.name);
-    if (/aurotrone/i.test(entry.name) || /aurotrone/i.test(fs.readFileSync(file, "utf8"))) fail(`service definition exists at ${file}`);
+    if (/max/i.test(entry.name) || /max/i.test(fs.readFileSync(file, "utf8"))) fail(`service definition exists at ${file}`);
   }
 }
 console.log("==> Verified idle container: no Gateway process or service definition");
@@ -329,11 +329,11 @@ NODE
 
 run_update_smoke() {
   if [[ -z "$UPDATE_EXPECT_VERSION" ]]; then
-    echo "ERROR: AUROTRONE_INSTALL_UPDATE_EXPECT_VERSION is required for update mode" >&2
+    echo "ERROR: MAX_INSTALL_UPDATE_EXPECT_VERSION is required for update mode" >&2
     return 1
   fi
   if [[ -z "$UPDATE_TAG_URL" ]]; then
-    echo "ERROR: AUROTRONE_INSTALL_UPDATE_TAG_URL is required for update mode" >&2
+    echo "ERROR: MAX_INSTALL_UPDATE_TAG_URL is required for update mode" >&2
     return 1
   fi
 
@@ -366,7 +366,7 @@ run_update_smoke() {
 
 verify_historical_self_update_warning() {
   local stderr="$1" outcome="$2" updater_status="$3"
-  [[ "$PACKAGE_NAME" == "aurotrone" && "$outcome" == "applied" && "$updater_status" == "0" ]] || return 1
+  [[ "$PACKAGE_NAME" == "max" && "$outcome" == "applied" && "$updater_status" == "0" ]] || return 1
   case "$UPDATE_BASELINE_VERSION:$UPDATE_EXPECT_VERSION" in
     2026.9.4:2026.9.5|2026.11.33:2026.11.34) ;;
     *) return 1 ;;
@@ -374,7 +374,7 @@ verify_historical_self_update_warning() {
   local line warning_count=0
   while IFS= read -r line; do
     [[ "$line" == *"config was written by version"* ]] || continue
-    [[ "$line" == "Your Aurotrone config was written by version ${UPDATE_EXPECT_VERSION}, but this command is running ${UPDATE_BASELINE_VERSION}." ]] || return 1
+    [[ "$line" == "Your Max config was written by version ${UPDATE_EXPECT_VERSION}, but this command is running ${UPDATE_BASELINE_VERSION}." ]] || return 1
     warning_count=$((warning_count + 1))
   done <<<"$stderr"
   [[ "$warning_count" == "1" ]] || return 1
@@ -395,7 +395,7 @@ assert.equal(manifest.version, expected);
 if (expected === "2026.11.34") {
   // The published 11.33 updater reports the post-swap build on a completed apply.
   const result = JSON.parse(process.env.UPDATE_JSON);
-  assert.equal(manifest.name, "aurotrone");
+  assert.equal(manifest.name, "max");
   assert.equal(result.status, "ok");
   assert.ok(typeof result.after.buildId === "string" && result.after.buildId.length > 0);
   const installed = JSON.parse(fs.readFileSync(path.join(root, "dist/build-info.json"), "utf8"));
@@ -406,7 +406,7 @@ assert.equal(fs.realpathSync(command), fs.realpathSync(path.join(root, bin)));
 NODE
   fresh_output="$("$cmd_path" --version 2>&1)" || return 1
   [[ "$fresh_output" != *"config was written by version"* ]] || return 1
-  fresh_version="$(extract_aurotrone_semver "$fresh_output")" || return 1
+  fresh_version="$(extract_max_semver "$fresh_output")" || return 1
   [[ "$fresh_version" == "$UPDATE_EXPECT_VERSION" ]]
 }
 
@@ -421,7 +421,7 @@ activate_prepared_update() {
   gateway_log="$(mktemp)"
   gateway_port="$(node -e 'const s=require("node:net").createServer().listen(0,"127.0.0.1",()=>{process.stdout.write(String(s.address().port));s.close();})')"
   echo "==> Activate prepared release with one Gateway start (run $run_id)"
-  AUROTRONE_GATEWAY_TOKEN="$gateway_token" AUROTRONE_ALLOW_ROOT=1 aurotrone gateway run --allow-unconfigured --bind loopback --port "$gateway_port" \
+  MAX_GATEWAY_TOKEN="$gateway_token" MAX_ALLOW_ROOT=1 max gateway run --allow-unconfigured --bind loopback --port "$gateway_port" \
     >"$gateway_log" 2>&1 &
   gateway_pid=$!
   local attempt
@@ -431,8 +431,8 @@ activate_prepared_update() {
       cat "$gateway_log" >&2
       return 1
     fi
-    status_json="$(AUROTRONE_GATEWAY_PORT="$gateway_port" AUROTRONE_GATEWAY_TOKEN="$gateway_token" \
-      AUROTRONE_ALLOW_ROOT=1 aurotrone update status --json 2>/dev/null || true)"
+    status_json="$(MAX_GATEWAY_PORT="$gateway_port" MAX_GATEWAY_TOKEN="$gateway_token" \
+      MAX_ALLOW_ROOT=1 max update status --json 2>/dev/null || true)"
     settled="$(
       RUN_ID="$run_id" EXPECTED_BUILD="$expected_build" EXPECTED_VERSION="$UPDATE_EXPECT_VERSION" \
         STATUS_JSON="$status_json" node -e '
@@ -457,7 +457,7 @@ if (lastRun?.runId === process.env.RUN_ID && lastRun.phase === "finished") {
 // The launcher restores the baseline before its Gateway records the failure.
 let trial;
 try {
-  trial = JSON.parse(fs.readFileSync(path.join(require("node:os").homedir(), ".aurotrone/git-install/releases/.trial"), "utf8"));
+  trial = JSON.parse(fs.readFileSync(path.join(require("node:os").homedir(), ".max/git-install/releases/.trial"), "utf8"));
 } catch {}
 if (trial?.runId === process.env.RUN_ID && trial.phase === "rolled-back") {
   process.stdout.write(`trial rolled back: ${trial.outcome?.reason ?? "unknown"}`);
@@ -475,7 +475,7 @@ if (trial?.runId === process.env.RUN_ID && trial.phase === "rolled-back") {
   fi
   echo "==> Restart activated release without a pending trial"
   gateway_port="$(node -e 'const s=require("node:net").createServer().listen(0,"127.0.0.1",()=>{process.stdout.write(String(s.address().port));s.close();})')"
-  AUROTRONE_ALLOW_ROOT=1 aurotrone gateway run --allow-unconfigured --bind loopback --port "$gateway_port" \
+  MAX_ALLOW_ROOT=1 max gateway run --allow-unconfigured --bind loopback --port "$gateway_port" \
     >"$gateway_log" 2>&1 &
   gateway_pid=$!
   local ready=0
@@ -504,7 +504,7 @@ run_update_candidate() {
   local UPDATE_BASELINE_VERSION="$1"
   local expected_outcome="$2"
   shift 2
-  echo "==> Run aurotrone update from host-served tgz (from $UPDATE_BASELINE_VERSION)"
+  echo "==> Run max update from host-served tgz (from $UPDATE_BASELINE_VERSION)"
   local update_status
   local update_stderr_file
   local update_stderr
@@ -512,17 +512,17 @@ run_update_candidate() {
   local package_root build_info installed_build_before prepared_run_file
   prepared_run_file="$(mktemp)"
   package_root="$(quiet_npm root -g)/$PACKAGE_NAME"
-  if [[ -f "$package_root/.aurotrone-launcher" ]]; then
-    package_root="$HOME/.aurotrone/git-install/aurotrone"
+  if [[ -f "$package_root/.max-launcher" ]]; then
+    package_root="$HOME/.max/git-install/max"
   fi
   build_info="$package_root/dist/build-info.json"
   installed_build_before="$(node -p 'require(process.argv[1]).buildId' "$build_info" 2>/dev/null || true)"
   set +e
   UPDATE_JSON="$(
-    run_with_heartbeat "aurotrone update" \
-      env npm_config_omit=optional NPM_CONFIG_OMIT=optional AUROTRONE_ALLOW_ROOT=1 \
-      AUROTRONE_UPDATE_PACKAGE_SPEC="$UPDATE_TAG_URL" \
-      aurotrone update --channel stable --tag "$UPDATE_TAG_URL" --yes --json "$@" 2>"$update_stderr_file"
+    run_with_heartbeat "max update" \
+      env npm_config_omit=optional NPM_CONFIG_OMIT=optional MAX_ALLOW_ROOT=1 \
+      MAX_UPDATE_PACKAGE_SPEC="$UPDATE_TAG_URL" \
+      max update --channel stable --tag "$UPDATE_TAG_URL" --yes --json "$@" 2>"$update_stderr_file"
   )"
   update_status=$?
   set -e
@@ -536,7 +536,7 @@ run_update_candidate() {
     if is_self_swapped_package_process_exit "$update_stderr"; then
       echo "WARN: legacy updater process exited after self-swap; validating update JSON and installed CLI" >&2
     else
-      echo "ERROR: aurotrone update failed with exit code $update_status" >&2
+      echo "ERROR: max update failed with exit code $update_status" >&2
       return "$update_status"
     fi
   fi
@@ -590,7 +590,7 @@ const baselineVersion = String(process.env.UPDATE_BASELINE_VERSION || "");
 const expectedUrl = String(process.env.UPDATE_TAG_URL || "");
 const expectedOutcome = process.env.UPDATE_EXPECT_OUTCOME || "applied";
 const allowLegacySameVersionApply =
-  process.env.AUROTRONE_INSTALL_ALLOW_LEGACY_SAME_VERSION_APPLY === "1";
+  process.env.MAX_INSTALL_ALLOW_LEGACY_SAME_VERSION_APPLY === "1";
 if (!["applied", "already-current"].includes(expectedOutcome)) {
   throw new Error(`unknown expected update outcome ${expectedOutcome}`);
 }
@@ -729,11 +729,11 @@ if (noOp && !legacySameVersionApply) {
 if (legacySameVersionApply && baselineVersion !== expectedVersion) {
   throw new Error("legacy same-version update changed the installed version");
 }
-const doctorStep = steps.find((step) => step?.name === "aurotrone doctor");
+const doctorStep = steps.find((step) => step?.name === "max doctor");
 // Every baseline that passes verify_installed_cli implements this contract;
 // the sole earlier npm artifact has no CLI and cannot reach this parser.
 if (!doctorStep) {
-  throw new Error("missing aurotrone doctor step in update JSON");
+  throw new Error("missing max doctor step in update JSON");
 }
 // Exit 86 is the updater's explicit recoverable post-install doctor contract.
 const doctorSucceeded = doctorStep.exitCode === 0;
@@ -741,7 +741,7 @@ const doctorWasAdvisory =
   doctorStep.exitCode === 86 &&
   doctorStep.advisory?.kind === "package-post-install-doctor";
 if (!doctorSucceeded && !doctorWasAdvisory) {
-  throw new Error(`aurotrone doctor step failed: ${JSON.stringify(doctorStep)}`);
+  throw new Error(`max doctor step failed: ${JSON.stringify(doctorStep)}`);
 }
 NODE
 
@@ -760,7 +760,7 @@ NODE
     if verify_historical_self_update_warning "$update_stderr" "$expected_outcome" "$update_status"; then
       echo "WARN: published $UPDATE_BASELINE_VERSION updater emitted its old-process warning; fresh PATH and global install verified as $UPDATE_EXPECT_VERSION" >&2
     else
-      echo "ERROR: aurotrone update emitted a self-update version-skew warning" >&2
+      echo "ERROR: max update emitted a self-update version-skew warning" >&2
       return 1
     fi
   fi
@@ -768,11 +768,11 @@ NODE
 
 run_npm_global_smoke() {
   if [[ -z "$UPDATE_EXPECT_VERSION" ]]; then
-    echo "ERROR: AUROTRONE_INSTALL_UPDATE_EXPECT_VERSION is required for npm-global mode" >&2
+    echo "ERROR: MAX_INSTALL_UPDATE_EXPECT_VERSION is required for npm-global mode" >&2
     return 1
   fi
   if [[ -z "$UPDATE_TAG_URL" ]]; then
-    echo "ERROR: AUROTRONE_INSTALL_UPDATE_TAG_URL is required for npm-global mode" >&2
+    echo "ERROR: MAX_INSTALL_UPDATE_TAG_URL is required for npm-global mode" >&2
     return 1
   fi
 
@@ -857,8 +857,8 @@ run_freshness_smoke() {
   echo "==> Run installer with same npm freshness policy"
   HOME="$policy_home" \
   NPM_CONFIG_USERCONFIG="${policy_home}/.npmrc" \
-  AUROTRONE_NO_ONBOARD=1 \
-  AUROTRONE_NO_PROMPT=1 \
+  MAX_NO_ONBOARD=1 \
+  MAX_NO_PROMPT=1 \
     run_installer_pipeline \
       "$INSTALL_URL" \
       --install-method npm \
@@ -887,7 +887,7 @@ case "$SMOKE_MODE" in
     run_freshness_smoke
     ;;
   *)
-    echo "ERROR: unsupported AUROTRONE_INSTALL_SMOKE_MODE=$SMOKE_MODE" >&2
+    echo "ERROR: unsupported MAX_INSTALL_SMOKE_MODE=$SMOKE_MODE" >&2
     exit 1
     ;;
 esac

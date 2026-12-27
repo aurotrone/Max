@@ -13,21 +13,21 @@ For the full key index and the other top-level config domains, see [Configuratio
 
 ## `worktreeRoot`
 
-Optional global root directory for [managed worktree](/concepts/managed-worktrees) checkouts. Defaults to `<aurotrone-state-dir>/worktrees`.
+Optional global root directory for [managed worktree](/concepts/managed-worktrees) checkouts. Defaults to `<max-state-dir>/worktrees`.
 
 ```json5
 {
-  worktreeRoot: "/mnt/workspaces/aurotrone-worktrees",
+  worktreeRoot: "/mnt/workspaces/max-worktrees",
 }
 ```
 
-Use an absolute Gateway-host path, `~` for the Gateway user's home directory, or `~/` followed by a folder inside it; relative paths are rejected. Aurotrone creates checkouts at `<worktreeRoot>/<repo-fingerprint>/<name>`. This setting applies to all agents and all managed-worktree owners, with no per-agent override. The shared state database and allocation limits remain under the existing state directory.
+Use an absolute Gateway-host path, `~` for the Gateway user's home directory, or `~/` followed by a folder inside it; relative paths are rejected. Max creates checkouts at `<worktreeRoot>/<repo-fingerprint>/<name>`. This setting applies to all agents and all managed-worktree owners, with no per-agent override. The shared state database and allocation limits remain under the existing state directory.
 
 Changes affect new allocations only. Registered worktrees retain their original paths for reuse, cleanup, and snapshot restore; existing checkouts are not moved automatically. Keep their original storage available while those records are still needed.
 
 ## `repositoryBranchPrefix`
 
-Sets the prefix for new remote repository session branches, including forks. The default is `aurotrone`; branches use `<prefix>/<workspace GUID>`. For example, `repositoryBranchPrefix: "auroson"` creates `auroson/<workspace GUID>`.
+Sets the prefix for new remote repository session branches, including forks. The default is `max`; branches use `<prefix>/<workspace GUID>`. For example, `repositoryBranchPrefix: "auroson"` creates `auroson/<workspace GUID>`.
 
 The prefix must be one ASCII component of 1–64 characters: start with a letter or digit, then use letters, digits, underscores, or hyphens. Changing it leaves existing saved branches unchanged. This root setting does not change local worktree branch names.
 
@@ -45,7 +45,7 @@ Set `false` to use normal Git checkout and file copying for new worktrees. This 
 
 ## `worktreeMaxCount`
 
-Optional positive integer limiting live [managed worktrees](/concepts/managed-worktrees#capacity-and-eviction) across all agents, repositories, and owners in the same Aurotrone state directory. Defaults to `4096`. Removed checkouts with retained recovery snapshots do not count toward this limit.
+Optional positive integer limiting live [managed worktrees](/concepts/managed-worktrees#capacity-and-eviction) across all agents, repositories, and owners in the same Max state directory. Defaults to `4096`. Removed checkouts with retained recovery snapshots do not count toward this limit.
 
 ```json5
 {
@@ -69,7 +69,7 @@ The `models` root also owns global model-catalog behavior.
     // Optional. Hosted catalog updates default on.
     catalogRefresh: {
       enabled: true,
-      // url: "https://catalog.example.com/aurotrone/catalog.json",
+      // url: "https://catalog.example.com/max/catalog.json",
     },
   },
 }
@@ -78,7 +78,7 @@ The `models` root also owns global model-catalog behavior.
 - `models.mode`: provider catalog behavior (`merge` or `replace`).
 - `models.providers`: custom provider map keyed by provider id.
 - `models.providers.*.localService`: optional on-demand process manager for
-  local model servers. Aurotrone checks the configured health endpoint, starts
+  local model servers. Max checks the configured health endpoint, starts
   the absolute `command` when needed, waits for readiness, then sends the model
   request. See [Local model services](/gateway/local-model-services).
 - `models.catalogRefresh.enabled`: controls the hosted model catalog refresh
@@ -87,12 +87,12 @@ The `models` root also owns global model-catalog behavior.
   release or declared under `models.providers.*.models[].cost`.
 - `models.catalogRefresh.url`: optional HTTPS mirror override (plain HTTP is
   accepted only for explicit localhost testing). The default is
-  `https://catalog.aurotrone.ai/models/v3/catalog.json`. Mirrors can serve v1, v2, or v3.
+  `https://catalog.max.ai/models/v3/catalog.json`. Mirrors can serve v1, v2, or v3.
   After an upgrade, a catalog downloaded from the earlier v1 or v2 default keeps
   serving, including offline, until the first v3 download succeeds.
   The Gateway checks in the background at startup, every six hours, and when this
   setting changes. On constrained hosts, automatic checks wait for more than 20%
-  available process memory and retry once per minute; manual `aurotrone models refresh` remains immediate. A compatible
+  available process memory and retry once per minute; manual `max models refresh` remains immediate. A compatible
   download is prepared and published as one model-and-pricing generation without a
   Gateway restart. Readers retain the current generation until preparation
   succeeds; a release whose bundled catalog is newer always wins.
@@ -150,8 +150,8 @@ provider route. Missing rates or billable counters, request-based billing, and
 native non-token units leave the cost unknown.
 
 Pricing updates ship in the same hosted catalog file as model metadata. The
-retired `models.pricing` toggle is removed automatically by `aurotrone doctor
---fix`; use `models.catalogRefresh.enabled: false` when Aurotrone must avoid all
+retired `models.pricing` toggle is removed automatically by `max doctor
+--fix`; use `models.catalogRefresh.enabled: false` when Max must avoid all
 hosted catalog traffic.
 
 ## Discovery
@@ -172,22 +172,22 @@ hosted catalog traffic.
 - `full`: include `cliPath` + `sshPort`; LAN multicast advertising still requires the bundled `bonjour` plugin to be enabled.
 - `off`: suppress LAN multicast advertising without changing plugin enablement.
 - The bundled `bonjour` plugin auto-starts on macOS hosts and is opt-in on Linux, Windows, and containerized Gateway deployments.
-- Hostname defaults to the system hostname when it is a valid DNS label, falling back to `aurotrone`. Override with `AUROTRONE_MDNS_HOSTNAME`.
-- `AUROTRONE_DISABLE_BONJOUR=1` disables mDNS advertising outright, overriding `discovery.mdns.mode`.
+- Hostname defaults to the system hostname when it is a valid DNS label, falling back to `max`. Override with `MAX_MDNS_HOSTNAME`.
+- `MAX_DISABLE_BONJOUR=1` disables mDNS advertising outright, overriding `discovery.mdns.mode`.
 
 ### Wide-area (DNS-SD)
 
 ```json5
 {
   discovery: {
-    wideArea: { domain: "aurotrone.internal" },
+    wideArea: { domain: "max.internal" },
   },
 }
 ```
 
-Setting `discovery.wideArea.domain` enables wide-area discovery and writes a unicast DNS-SD zone under `~/.aurotrone/dns/`. For cross-network discovery, pair with a DNS server (CoreDNS recommended) + Tailscale split DNS.
+Setting `discovery.wideArea.domain` enables wide-area discovery and writes a unicast DNS-SD zone under `~/.max/dns/`. For cross-network discovery, pair with a DNS server (CoreDNS recommended) + Tailscale split DNS.
 
-Setup: `aurotrone dns setup --apply`.
+Setup: `max dns setup --apply`.
 
 ---
 
@@ -207,12 +207,12 @@ Setup: `aurotrone dns setup --apply`.
 ```
 
 - `channel`: release channel - `"stable"`, `"extended-stable"`, `"beta"`, or `"dev"`. Extended-stable is package-only: foreground commands own installation, while the Gateway may emit read-only update hints.
-- `checkOnStart`: check for updates through `https://telemetry.aurotrone.ai/api/latest-version` when the Gateway starts and at most once every 24 hours afterward (default: `true`). The default request shares only the Aurotrone version and platform information in its `User-Agent`; anonymous feature statistics are included only when `telemetry.enabled` is `true`. Setting this to `false`, or setting `AUROTRONE_NO_AUTO_UPDATE=1`, prevents all automatic update requests, feature statistics, and update notices, even when `auto.enabled` is `true`. Stored extended-stable selections use the same read-only hint and 24-hour hint schedule.
+- `checkOnStart`: check for updates through `https://telemetry.max.ai/api/latest-version` when the Gateway starts and at most once every 24 hours afterward (default: `true`). The default request shares only the Max version and platform information in its `User-Agent`; anonymous feature statistics are included only when `telemetry.enabled` is `true`. Setting this to `false`, or setting `MAX_NO_AUTO_UPDATE=1`, prevents all automatic update requests, feature statistics, and update notices, even when `auto.enabled` is `true`. Stored extended-stable selections use the same read-only hint and 24-hour hint schedule.
 - `auto.enabled`: enable background auto-update campaigns for stable and beta package installs and dev git installs when `checkOnStart` is also enabled (default: `false`). Extended-stable never applies automatically.
 
 Headless nodes have a separate default-on `nodeHost.autoUpdate.enabled` policy
 with hourly checks and idle-only activation. `update.checkOnStart: false` and
-`AUROTRONE_NO_AUTO_UPDATE=1` disable that policy too. See
+`MAX_NO_AUTO_UPDATE=1` disable that policy too. See
 [Headless node updates](/install/updating/automatic-updates#headless-node-updates).
 
 ---
@@ -277,7 +277,7 @@ Behavior and metadata for CLI guided setup flows (`onboard`, `configure`, `docto
 
 ## Bridge (legacy, removed)
 
-Current builds no longer include the TCP bridge. Nodes connect over the Gateway WebSocket. `bridge.*` keys are no longer part of the config schema (validation fails until removed; `aurotrone doctor --fix` can strip unknown keys).
+Current builds no longer include the TCP bridge. Nodes connect over the Gateway WebSocket. `bridge.*` keys are no longer part of the config schema (validation fails until removed; `max doctor --fix` can strip unknown keys).
 
 <Accordion title="Legacy bridge config (historical reference)">
 

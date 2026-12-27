@@ -1,4 +1,4 @@
-import { encodedModelRequestBodyStream } from "@aurotrone/ai/internal/model-request-body";
+import { encodedModelRequestBodyStream } from "@max/ai/internal/model-request-body";
 
 export function requestBodyHasStreamTrue(
   request: Request | undefined,

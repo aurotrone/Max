@@ -1,25 +1,25 @@
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveLegacyHeartbeatSessionKey } from "./doctor-heartbeat-session.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function createFixture() {
-  const root = tempDirs.make("aurotrone-doctor-heartbeat-session-");
+  const root = tempDirs.make("max-doctor-heartbeat-session-");
   const env = {
     HOME: path.join(root, "home"),
-    AUROTRONE_HOME: path.join(root, "home", ".aurotrone"),
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_HOME: path.join(root, "home", ".max"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
     XDG_CONFIG_HOME: path.join(root, "xdg", "config"),
     XDG_CACHE_HOME: path.join(root, "xdg", "cache"),
     XDG_DATA_HOME: path.join(root, "xdg", "data"),
     XDG_STATE_HOME: path.join(root, "xdg", "state"),
     XDG_RUNTIME_DIR: path.join(root, "xdg", "runtime"),
   };
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { entries: { ops: {} } },
     session: {
       mainKey: "work",

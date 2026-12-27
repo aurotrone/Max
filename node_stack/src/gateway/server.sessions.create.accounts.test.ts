@@ -71,7 +71,7 @@ async function seedAccountSession(
 }
 const { createSessionStoreDir, withSessionTestState } = setupSessionCreateHandlerTestHarness(
   async (makeTempDir) => {
-    gitWorkspaceTemplate = await createGitWorkspace(makeTempDir("aurotrone-session-git-template-"));
+    gitWorkspaceTemplate = await createGitWorkspace(makeTempDir("max-session-git-template-"));
   },
 );
 
@@ -185,7 +185,7 @@ test.each([
         const { ensureAuthProfileStoreWithoutExternalProfiles } =
           await import("../agents/auth-profiles/store-runtime.js");
         const { storePath } = await createSessionStoreDir();
-        const inputConfig: import("../config/types.aurotrone.js").AurotroneConfig = {
+        const inputConfig: import("../config/types.max.js").MaxConfig = {
           plugins: { allow: ["arcee"] },
           agents: { defaults: { workspace: state.workspaceDir }, entries: { main: {} } },
           session: { store: storePath },
@@ -229,8 +229,8 @@ test.each([
           workspaceDir: state.workspaceDir,
           env: {
             ...process.env,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-            AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
+            MAX_DISABLE_BUNDLED_PLUGINS: "0",
+            MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
           },
           allowCurrent: false,
           preferPersisted: false,

@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveChannelAuthorization } from "./monitor/authorization.js";
 import { prepareTlonGroupAdmission } from "./monitor/mentions.js";

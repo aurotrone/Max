@@ -1,6 +1,6 @@
-import { normalizeE164 } from "aurotrone/plugin-sdk/account-resolution";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeStringEntries, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeE164 } from "max/plugin-sdk/account-resolution";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeStringEntries, uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import { buildLiveQaApprovalForwardingConfig } from "../shared/live-approval-config.js";
 import { requireLiveQaEnv } from "../shared/live-credential-env.js";
@@ -43,16 +43,16 @@ export function resolveWhatsAppQaRuntimeEnv(
 ): WhatsAppQaRuntimeEnv {
   return validateWhatsAppQaRuntimeEnv(
     {
-      driverPhoneE164: requireLiveQaEnv(env, "AUROTRONE_QA_WHATSAPP_DRIVER_PHONE_E164"),
-      sutPhoneE164: requireLiveQaEnv(env, "AUROTRONE_QA_WHATSAPP_SUT_PHONE_E164"),
+      driverPhoneE164: requireLiveQaEnv(env, "MAX_QA_WHATSAPP_DRIVER_PHONE_E164"),
+      sutPhoneE164: requireLiveQaEnv(env, "MAX_QA_WHATSAPP_SUT_PHONE_E164"),
       driverAuthArchiveBase64: requireLiveQaEnv(
         env,
-        "AUROTRONE_QA_WHATSAPP_DRIVER_AUTH_ARCHIVE_BASE64",
+        "MAX_QA_WHATSAPP_DRIVER_AUTH_ARCHIVE_BASE64",
       ),
-      sutAuthArchiveBase64: requireLiveQaEnv(env, "AUROTRONE_QA_WHATSAPP_SUT_AUTH_ARCHIVE_BASE64"),
-      groupJid: env.AUROTRONE_QA_WHATSAPP_GROUP_JID?.trim() || undefined,
+      sutAuthArchiveBase64: requireLiveQaEnv(env, "MAX_QA_WHATSAPP_SUT_AUTH_ARCHIVE_BASE64"),
+      groupJid: env.MAX_QA_WHATSAPP_GROUP_JID?.trim() || undefined,
     },
-    "AUROTRONE_QA_WHATSAPP",
+    "MAX_QA_WHATSAPP",
   );
 }
 
@@ -77,9 +77,9 @@ function buildNonMatchingWhatsAppQaAllowFrom(existingAllowFrom: string[]) {
 }
 
 function appendWhatsAppQaAgents(
-  agents: AurotroneConfig["agents"],
+  agents: MaxConfig["agents"],
   agentIds: readonly string[],
-): AurotroneConfig["agents"] {
+): MaxConfig["agents"] {
   const entries = { ...agents?.entries };
   const originalIds = Object.keys(entries);
   for (const agentId of agentIds) {
@@ -118,12 +118,12 @@ function appendWhatsAppQaAgents(
 }
 
 function buildWhatsAppQaBroadcastConfig(
-  baseCfg: AurotroneConfig,
+  baseCfg: MaxConfig,
   params: {
     broadcast?: WhatsAppQaConfigOverrides["broadcast"];
     groupJid?: string;
   },
-): Pick<AurotroneConfig, "agents" | "broadcast"> {
+): Pick<MaxConfig, "agents" | "broadcast"> {
   if (!params.broadcast) {
     return {};
   }
@@ -147,7 +147,7 @@ function buildWhatsAppQaBroadcastConfig(
 }
 
 export function buildWhatsAppQaConfig(
-  baseCfg: AurotroneConfig,
+  baseCfg: MaxConfig,
   params: {
     allowFrom: string[];
     authDir: string;
@@ -157,7 +157,7 @@ export function buildWhatsAppQaConfig(
     overrides?: WhatsAppQaConfigOverrides;
     sutAccountId: string;
   },
-): AurotroneConfig {
+): MaxConfig {
   const pluginAllow = uniqueStrings([...(baseCfg.plugins?.allow ?? []), "whatsapp"]);
   const approvalOverrides = params.overrides?.approvals;
   const groupPolicy = params.overrides?.groupPolicy ?? "open";
@@ -218,7 +218,7 @@ export function buildWhatsAppQaConfig(
             mentionPatterns: [
               ...new Set([
                 ...(baseCfg.messages?.groupChat?.mentionPatterns ?? []),
-                "\\baurotroneqa\\b",
+                "\\bmaxqa\\b",
               ]),
             ],
           },

@@ -136,8 +136,8 @@ const DEFAULT_WARMUP = 1;
 const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_TIMEOUT_KILL_GRACE_MS = 1_000;
 const TIMEOUT_KILL_GRACE_MS = resolveTimeoutKillGraceMs(process.env);
-const DEFAULT_ENTRY = "aurotrone.mjs";
-const MAX_RSS_MARKER = "__AUROTRONE_MAX_RSS_KB__=";
+const DEFAULT_ENTRY = "max.mjs";
+const MAX_RSS_MARKER = "__MAX_MAX_RSS_KB__=";
 
 type SampleTransport = {
   prefix: string[];
@@ -147,7 +147,7 @@ type SampleTransport = {
 };
 
 function sampleTransport(): SampleTransport | undefined {
-  const raw = process.env.AUROTRONE_BENCH_TRANSPORT_JSON;
+  const raw = process.env.MAX_BENCH_TRANSPORT_JSON;
   if (raw === undefined) {
     return undefined;
   }
@@ -233,10 +233,10 @@ function sampleFilesystem(
     "-e",
     `import fs from "node:fs"; import os from "node:os"; import path from "node:path";
 const {operation,root,config,hook} = JSON.parse(fs.readFileSync(0,"utf8"));
-if (operation === "create") process.stdout.write(fs.mkdtempSync(path.join(os.tmpdir(),"aurotrone-cli-bench-home-")));
+if (operation === "create") process.stdout.write(fs.mkdtempSync(path.join(os.tmpdir(),"max-cli-bench-home-")));
 else if (operation === "prepare") {
-  fs.mkdirSync(path.join(root,".aurotrone"),{recursive:true});
-  if (config) fs.writeFileSync(path.join(root,".aurotrone/aurotrone.json"),JSON.stringify(config)+"\\n");
+  fs.mkdirSync(path.join(root,".max"),{recursive:true});
+  if (config) fs.writeFileSync(path.join(root,".max/Max.json"),JSON.stringify(config)+"\\n");
   fs.writeFileSync(path.join(root,"measure-rss.mjs"),hook);
 } else if (operation === "remove") fs.rmSync(root,{recursive:true,force:true});
 else throw new Error("Invalid sample filesystem operation");`,
@@ -252,7 +252,7 @@ else throw new Error("Invalid sample filesystem operation");`,
 
 function createSampleRoot(transport?: SampleTransport): string {
   if (!transport) {
-    return mkdtempSync(path.join(os.tmpdir(), "aurotrone-cli-bench-home-"));
+    return mkdtempSync(path.join(os.tmpdir(), "max-cli-bench-home-"));
   }
   const root = sampleFilesystem(transport, "create");
   if (!path.isAbsolute(root) || /[\0\r\n]/u.test(root)) {
@@ -270,7 +270,7 @@ function removeSampleRoot(root: string, transport?: SampleTransport): void {
 }
 
 function resolveTimeoutKillGraceMs(env: NodeJS.ProcessEnv): number {
-  const raw = env.VITEST ? env.AUROTRONE_TEST_CLI_STARTUP_TIMEOUT_KILL_GRACE_MS : undefined;
+  const raw = env.VITEST ? env.MAX_TEST_CLI_STARTUP_TIMEOUT_KILL_GRACE_MS : undefined;
   if (!raw || !/^\d+$/u.test(raw)) {
     return DEFAULT_TIMEOUT_KILL_GRACE_MS;
   }
@@ -478,7 +478,7 @@ function parseGatewayPortEnv(raw: string | undefined): number {
   }
   const bracketHostMatch = /^\[[^\]]+\]:(\d+)$/u.exec(value);
   if (bracketHostMatch) {
-    return parsePositiveInt(bracketHostMatch[1], 32123, "AUROTRONE_GATEWAY_PORT");
+    return parsePositiveInt(bracketHostMatch[1], 32123, "MAX_GATEWAY_PORT");
   }
   if (value.startsWith("[") && value.endsWith("]")) {
     return 32123;
@@ -488,7 +488,7 @@ function parseGatewayPortEnv(raw: string | undefined): number {
     return 32123;
   }
   const portRaw = colonCount === 1 ? value.split(":")[1] : value;
-  return parsePositiveInt(portRaw, 32123, "AUROTRONE_GATEWAY_PORT");
+  return parsePositiveInt(portRaw, 32123, "MAX_GATEWAY_PORT");
 }
 
 function parsePresets(raw: string | undefined): string[] {
@@ -583,7 +583,7 @@ function buildConfigFixture(commandCase: CommandCase): Record<string, unknown> |
   ) {
     return null;
   }
-  const port = parseGatewayPortEnv(process.env.AUROTRONE_GATEWAY_PORT);
+  const port = parseGatewayPortEnv(process.env.MAX_GATEWAY_PORT);
   return {
     gateway: {
       auth: { mode: usesSharedToken ? "token" : "none" },
@@ -627,7 +627,7 @@ function buildRuntimeRssHook(tmpDir: string): string {
 import { join } from "node:path";
 import { isMainThread } from "node:worker_threads";
 if (isMainThread) {
-  const { directory, entries, args } = JSON.parse(process.env.AUROTRONE_BENCH_MEMORY);
+  const { directory, entries, args } = JSON.parse(process.env.MAX_BENCH_MEMORY);
   let entry;
   try {
     if (process.argv[1]) entry = realpathSync(process.argv[1]);
@@ -748,7 +748,7 @@ function readSampleMemory(directory: string, entryPid: number | undefined): Samp
 function memoryInvocationEntries(entry: string): string[] {
   const resolvedEntry = realpathSync(entry);
   const entries = [resolvedEntry];
-  if (path.basename(resolvedEntry) === "aurotrone.mjs") {
+  if (path.basename(resolvedEntry) === "max.mjs") {
     for (const name of ["entry.js", "entry.mjs"]) {
       try {
         entries.push(realpathSync(path.join(path.dirname(resolvedEntry), "dist", name)));
@@ -779,8 +779,8 @@ async function runSample(params: {
   const transport = sampleTransport();
   const runRoot = params.runRoot ?? createSampleRoot(transport);
   const ownsRunRoot = params.runRoot == null;
-  const stateDir = path.join(runRoot, ".aurotrone");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const stateDir = path.join(runRoot, ".max");
+  const configPath = path.join(stateDir, "max.json");
   const configFixture = buildConfigFixture(params.commandCase);
   let rssHookPath = params.rssHookPath;
   if (transport) {
@@ -827,12 +827,12 @@ async function runSample(params: {
     return await new Promise<Sample>((resolve) => {
       const sampleEnv = {
         ...createBuildSmokeEnv(runRoot, {}),
-        AUROTRONE_HIDE_BANNER: "1",
+        MAX_HIDE_BANNER: "1",
         NO_COLOR: "1",
         FORCE_COLOR: "0",
         ...(memoryDirectory
           ? {
-              AUROTRONE_BENCH_MEMORY: JSON.stringify({
+              MAX_BENCH_MEMORY: JSON.stringify({
                 directory: memoryDirectory,
                 entries: memoryInvocationEntries(params.entry),
                 args: params.commandCase.args,
@@ -846,11 +846,11 @@ async function runSample(params: {
             nodeArgs,
             {
               ...sampleEnv,
-              ...(process.env.AUROTRONE_GATEWAY_TOKEN
-                ? { AUROTRONE_GATEWAY_TOKEN: process.env.AUROTRONE_GATEWAY_TOKEN }
+              ...(process.env.MAX_GATEWAY_TOKEN
+                ? { MAX_GATEWAY_TOKEN: process.env.MAX_GATEWAY_TOKEN }
                 : {}),
-              ...(process.env.AUROTRONE_GATEWAY_PORT
-                ? { AUROTRONE_GATEWAY_PORT: process.env.AUROTRONE_GATEWAY_PORT }
+              ...(process.env.MAX_GATEWAY_PORT
+                ? { MAX_GATEWAY_PORT: process.env.MAX_GATEWAY_PORT }
                 : {}),
             },
             params.timeoutMs,
@@ -1200,7 +1200,7 @@ function parseOptions(flags: Map<string, string[]>): CliOptions {
 }
 
 function printUsage(): void {
-  console.log(`Aurotrone CLI benchmark
+  console.log(`Max CLI benchmark
 
 Usage:
   pnpm tsx scripts/bench-cli-startup.ts [options]
@@ -1209,7 +1209,7 @@ Options:
   --preset <startup|real|response|all>
                                Command preset to run (default: startup)
   --case <id>                  Specific case id to run; repeatable
-  --entry <path>               Primary entry file (default: aurotrone.mjs)
+  --entry <path>               Primary entry file (default: max.mjs)
   --entry-secondary <path>     Secondary entry file for avg delta comparison
   --runs <n>                   Measured runs per case (default: ${DEFAULT_RUNS})
   --warmup <n>                 Warmup runs per case (default: ${DEFAULT_WARMUP})
@@ -1270,7 +1270,7 @@ async function main(): Promise<void> {
     printDelta(baseline, candidate);
     return;
   }
-  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "aurotrone-cli-bench-"));
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "max-cli-bench-"));
   const rssHookPath = options.runtimeRss ? buildRuntimeRssHook(tmpDir) : buildRssHook(tmpDir);
   try {
     const primary = await buildSuiteResult({

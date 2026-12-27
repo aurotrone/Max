@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { collectGatewayConfigFindings } from "./audit-gateway-config.js";
 
 function hasFinding(
@@ -26,7 +26,7 @@ describe("security audit gateway HTTP tool findings", () => {
       expectedTools: "exec, sessions_spawn, gateway",
     },
   ])("reports the HTTP overrides configured as $allow", ({ allow, expectedTools }) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: {
         bind: "lan",
         auth: { token: "secret" },
@@ -50,7 +50,7 @@ describe("security audit gateway HTTP tool findings", () => {
   });
 
   it("does not report entries that leave the default HTTP denies intact", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: { bind: "lan", tools: { allow: ["read", "tool_call", "group:runtime", "*"] } },
     };
     expect(
@@ -70,7 +70,7 @@ describe("security audit gateway HTTP tool findings", () => {
           auth: { token: "secret" },
           tools: { allow: ["sessions_spawn"] },
         },
-      } satisfies AurotroneConfig,
+      } satisfies MaxConfig,
       expectedSeverity: "warn" as const,
     },
     {
@@ -81,7 +81,7 @@ describe("security audit gateway HTTP tool findings", () => {
           auth: { token: "secret" },
           tools: { allow: ["cron"] },
         },
-      } satisfies AurotroneConfig,
+      } satisfies MaxConfig,
       expectedSeverity: "warn" as const,
     },
     {
@@ -93,7 +93,7 @@ describe("security audit gateway HTTP tool findings", () => {
           auth: { token: "secret" },
           tools: { allow: ["bash"] },
         },
-      } satisfies AurotroneConfig,
+      } satisfies MaxConfig,
       expectedSeverity: "critical" as const,
     },
     {
@@ -104,7 +104,7 @@ describe("security audit gateway HTTP tool findings", () => {
           auth: { token: "secret" },
           tools: { allow: ["sessions_spawn", "gateway"] },
         },
-      } satisfies AurotroneConfig,
+      } satisfies MaxConfig,
       expectedSeverity: "critical" as const,
     },
   ])(

@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type { A2aChannelConfig, A2aPeerConfig } from "./config-schema.js";
 
 export type { A2aChannelConfig, A2aPeerConfig };
 
-export type A2aCoreConfig = AurotroneConfig & {
-  channels?: AurotroneConfig["channels"] & {
+export type A2aCoreConfig = MaxConfig & {
+  channels?: MaxConfig["channels"] & {
     a2a?: A2aChannelConfig;
   };
 };

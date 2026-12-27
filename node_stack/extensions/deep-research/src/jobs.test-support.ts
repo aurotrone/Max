@@ -4,16 +4,16 @@ import path from "node:path";
 import type {
   PluginServiceSchedulerV1,
   PluginServiceSessionWorkV1,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
 import {
   createCapturedPluginRegistration,
   createPluginRuntimeMock,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { vi } from "vitest";
 import type { ResearchExecution } from "./execution.js";
 import { ResearchJobs, type ResearchJob } from "./jobs.js";
@@ -35,7 +35,7 @@ export async function createResearchJobsFixture(
     }
     return createPluginStateKeyedStoreV2ForTests(
       "deep-research",
-      { ...options, env: { AUROTRONE_STATE_DIR: directory } },
+      { ...options, env: { MAX_STATE_DIR: directory } },
       authority,
     );
   };

@@ -1,6 +1,6 @@
 import { once } from "node:events";
 import { parentPort } from "node:worker_threads";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { WebSocket, WebSocketServer } from "ws";
 import {
   GATEWAY_CLIENT_IDS,
@@ -19,7 +19,7 @@ const admission = {
   rpcSetVersion: WORKER_RPC_SET_VERSION,
   handshake: {
     bundleHash: "a".repeat(64),
-    aurotroneVersion: "closing-window-test",
+    maxVersion: "closing-window-test",
     protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
   },
   sessionId: "closing-window-session",

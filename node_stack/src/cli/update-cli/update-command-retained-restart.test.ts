@@ -19,7 +19,7 @@ import { mockSystemAccountHome } from "../../daemon/service.test-helpers.js";
 import * as systemdExec from "../../daemon/systemd-exec.js";
 import * as systemdScope from "../../daemon/systemd-scope.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import { runUtf8CommandWithTimeout } from "../../process/exec.js";
 import { restoreMocksAndEnvs } from "../../test-utils/mock-cleanup.js";
@@ -58,19 +58,19 @@ beforeEach(() => {
   for (const root of [a, b, c, control]) {
     fs.mkdirSync(root);
   }
-  env = { HOME: dir, AUROTRONE_STATE_DIR: path.join(dir, ".aurotrone") };
+  env = { HOME: dir, MAX_STATE_DIR: path.join(dir, ".max") };
   vi.stubEnv("HOME", dir);
   mockSystemAccountHome();
   for (const key of [
-    "AUROTRONE_HOME",
-    "AUROTRONE_CONFIG_PATH",
-    "AUROTRONE_PROFILE",
-    "AUROTRONE_SUPERVISOR_MODE",
+    "MAX_HOME",
+    "MAX_CONFIG_PATH",
+    "MAX_PROFILE",
+    "MAX_SUPERVISOR_MODE",
   ]) {
     vi.stubEnv(key, undefined);
   }
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR!);
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR!);
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(control);
   vi.spyOn(systemdScope, "findInstalledSystemdGatewayScope").mockResolvedValue({
     scope: "user",
     unitName: "fixture-A.service",

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { resolveAgentMainSessionKey } from "./main-session.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import { readSessionEntryReadOnlyInWorker } from "./session-entry-read-runtime.js";
@@ -16,7 +16,7 @@ export function assertAgentInitializationComplete(entry: InternalSessionEntry | 
 }
 
 export async function assertAgentInitializationCompleteInWorker(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   assertCurrent: () => void = () => {},
 ): Promise<void> {

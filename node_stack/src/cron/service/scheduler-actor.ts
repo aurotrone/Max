@@ -9,12 +9,12 @@ import {
 } from "../../process/gateway-work-admission.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
-import { registerAurotroneStateDatabaseAsyncResource } from "../../state/aurotrone-state-db-cache.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { registerMaxStateDatabaseAsyncResource } from "../../state/max-state-db-cache.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
-  createAurotroneStateWorkerLease,
-  type AurotroneStateWorkerLease,
-} from "../../state/aurotrone-state-worker-store.js";
+  createMaxStateWorkerLease,
+  type MaxStateWorkerLease,
+} from "../../state/max-state-worker-store.js";
 import { CRON_AGENT_SELECTION_REQUIRED_MESSAGE } from "../agent-id.js";
 import { getCronJobsStoreRevision } from "../store.js";
 import type {
@@ -39,9 +39,9 @@ import { noteLoadedCronStoreCommit, runPostPersistCronNotifications } from "./st
 
 type ActorConnection = {
   assertCurrent: () => void;
-  lease?: AurotroneStateWorkerLease;
-  borrowedLease?: AurotroneStateWorkerLease;
-  acquireLease: () => AurotroneStateWorkerLease;
+  lease?: MaxStateWorkerLease;
+  borrowedLease?: MaxStateWorkerLease;
+  acquireLease: () => MaxStateWorkerLease;
   channel: BroadcastChannel;
   channelName: string;
   unsubscribe: () => void;
@@ -110,7 +110,7 @@ function executeScheduler(
 async function releaseEmptyLease(
   state: CronServiceState,
   connection: ActorConnection,
-  lease: AurotroneStateWorkerLease,
+  lease: MaxStateWorkerLease,
   result: CronSchedulerResult,
 ) {
   if (
@@ -126,7 +126,7 @@ async function releaseEmptyLease(
   }
 }
 
-async function releaseBorrowedLease(connection: ActorConnection, lease: AurotroneStateWorkerLease) {
+async function releaseBorrowedLease(connection: ActorConnection, lease: MaxStateWorkerLease) {
   try {
     await lease.release();
   } finally {
@@ -181,14 +181,14 @@ export async function startCronScheduler(
   if (connections.has(state)) {
     return false;
   }
-  const channelName = `aurotrone.cron.${randomUUID()}`;
+  const channelName = `max.cron.${randomUUID()}`;
   const generation = state.lifecycleGeneration;
   const storeKey = state.deps.storeKey;
   const channel = new BroadcastChannel(channelName);
   channel.unref();
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const acquireLease = () => {
-    const lease = createAurotroneStateWorkerLease(
+    const lease = createMaxStateWorkerLease(
       context,
       async (scope) => {
         await scope.execute({ type: "cron.schedulerStop", input: { storeKey, channelName } });
@@ -219,7 +219,7 @@ export async function startCronScheduler(
     () => refreshCronScheduler(state),
     () => drainCronRunQueue(state),
   );
-  connection.unregister = registerAurotroneStateDatabaseAsyncResource({
+  connection.unregister = registerMaxStateDatabaseAsyncResource({
     async close(identity) {
       if (identity && identity.key !== context.admission.identity.key) {
         return;

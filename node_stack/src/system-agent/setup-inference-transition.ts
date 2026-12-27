@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { readConfigFileSnapshot, transformConfigFileWithRetry } from "../config/config.js";
 import type { ConfigWriteOptions } from "../config/io.js";
 import { applyMergePatch, createMergePatch } from "../config/merge-patch.js";
@@ -8,7 +8,7 @@ import {
   attachRuntimeConfigWriteApplication,
   copyRuntimeConfigWriteApplication,
 } from "../config/runtime-write-application.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { captureGatewayRootWorkAdmissionContinuationScope } from "../process/gateway-work-admission.js";
 import { SetupInferenceOwnerDriftError } from "./setup-inference-core.js";
@@ -16,18 +16,18 @@ import type { SetupCredentialActivationReceipt } from "./setup-inference-credent
 
 export type SetupInferenceConfigUndo = (
   options: ConfigWriteOptions,
-) => Promise<{ config: AurotroneConfig; written: boolean }>;
+) => Promise<{ config: MaxConfig; written: boolean }>;
 export type SetupInferenceConfigWriteOptions = {
   writeOptions: ConfigWriteOptions;
   captureUndo: (undo: SetupInferenceConfigUndo) => void;
 };
 type SetupInferenceConfigWriter = (
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: SetupInferenceConfigWriteOptions,
-) => Promise<AurotroneConfig>;
+) => Promise<MaxConfig>;
 export type SetupInferenceConfigTarget = {
   write: SetupInferenceConfigWriter;
-  read: () => Promise<{ config: AurotroneConfig; write: SetupInferenceConfigWriter }>;
+  read: () => Promise<{ config: MaxConfig; write: SetupInferenceConfigWriter }>;
 };
 
 export function setupConfigPatchConflicts(
@@ -52,9 +52,9 @@ export function setupConfigPatchConflicts(
 }
 
 export function restoreSetupInferenceConfig(
-  current: AurotroneConfig,
-  before: AurotroneConfig,
-  after: AurotroneConfig,
+  current: MaxConfig,
+  before: MaxConfig,
+  after: MaxConfig,
 ) {
   if (!setupConfigPatchConflicts(before, current, createMergePatch(before, after))) {
     return { config: current, written: false };
@@ -66,12 +66,12 @@ export function restoreSetupInferenceConfig(
     );
   }
   // SAFETY: The inverse patch is derived from the writer's typed before/after configs.
-  return { config: applyMergePatch(current, reverse) as AurotroneConfig, written: true };
+  return { config: applyMergePatch(current, reverse) as MaxConfig, written: true };
 }
 
 export function captureSetupInferenceFileUndo(
   snapshot: ConfigFileSnapshot,
-  candidate: AurotroneConfig,
+  candidate: MaxConfig,
 ): SetupInferenceConfigUndo {
   return async (writeOptions) => {
     const current = await readConfigFileSnapshot();
@@ -107,14 +107,14 @@ export async function commitSetupInferenceActivation(params: {
   preserveWorkingConnection?: boolean;
   requireApplied?: true;
   configTarget: SetupInferenceConfigTarget;
-  config: AurotroneConfig;
+  config: MaxConfig;
   activate: (
     assertCurrent: () => void,
-    config: AurotroneConfig,
+    config: MaxConfig,
   ) => Promise<SetupCredentialActivationReceipt | undefined>;
   assertCurrent: () => void;
   deferCompletion?: (complete: () => Promise<boolean>) => void;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const continuation = captureGatewayRootWorkAdmissionContinuationScope()?.run;
   let credential: SetupCredentialActivationReceipt | undefined;
   let undoConfig: SetupInferenceConfigUndo | undefined;

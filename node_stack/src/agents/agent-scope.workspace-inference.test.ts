@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveAgentIdByWorkspacePath } from "./agent-scope.js";
 
 describe("workspace inference for large agent rosters", () => {
@@ -31,7 +31,7 @@ describe("workspace inference for large agent rosters", () => {
           return Reflect.get(target, key, receiver);
         },
       });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         entries: observe(
           Object.fromEntries(entries.map(({ id, workspace }) => [id, { workspace }])),

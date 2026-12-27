@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
-import { resolveAurotronePluginToolsForOptions } from "../agents/aurotrone-plugin-tools.js";
-import { finalizeAurotroneTools } from "../agents/aurotrone-tools.finalize.js";
+import { resolveMaxPluginToolsForOptions } from "../agents/max-plugin-tools.js";
+import { finalizeMaxTools } from "../agents/max-tools.finalize.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { loadAurotronePlugins } from "../plugins/loader.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { loadMaxPlugins } from "../plugins/loader.js";
 import {
   disposePluginRegistryInstances,
   resetPluginRuntimeStateForTest,
@@ -15,12 +15,12 @@ import { closeSkillsWatchers } from "../skills/runtime/refresh.js";
 import { workshopPluginConfig } from "../skills/test-support/workshop-config.test-support.js";
 import { shareCoreWithWorkshopPluginForTest } from "../skills/test-support/workshop-plugin.test-support.js";
 import { historicalWorkshopChangesSchema } from "../skills/test-support/workshop-schema.test-support.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { expectRpcFailure, expectRpcSuccess } from "./rpc-frame.test-support.js";
 import { handleGatewayRequest } from "./server-methods.js";
 import type { GatewayRequestOptions } from "./server-methods/types.js";
@@ -28,10 +28,10 @@ import type { GatewayRequestOptions } from "./server-methods/types.js";
 const skill =
   "---\nname: deploy-notes\ndescription: Prepare a deployment receipt.\n---\nKeep the signed receipt.\n";
 const reviewId = "11111111-1111-4111-8111-111111111111";
-let state: AurotroneTestState;
-let config: AurotroneConfig;
+let state: MaxTestState;
+let config: MaxConfig;
 let root: string;
-let registry: ReturnType<typeof loadAurotronePlugins> | undefined;
+let registry: ReturnType<typeof loadMaxPlugins> | undefined;
 
 type RequestOptions = GatewayRequestOptions;
 async function dispatch(
@@ -67,7 +67,7 @@ async function dispatch(
 }
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ prefix: "workshop-rpc-contract-" });
+  state = await createMaxTestState({ prefix: "workshop-rpc-contract-" });
   config = {
     agents: { ownership: "explicit", entries: { ops: { workspace: state.workspaceDir } } },
     skills: { load: { watch: false } },
@@ -78,7 +78,7 @@ beforeEach(async () => {
   };
   await state.writeConfig(config);
   await shareCoreWithWorkshopPluginForTest();
-  registry = loadAurotronePlugins({ config, cache: false, activate: true });
+  registry = loadMaxPlugins({ config, cache: false, activate: true });
   root = path.join(state.agentDir("ops"), "workshop-skills");
   await fs.mkdir(path.join(root, "deploy-notes"), { recursive: true });
   await fs.writeFile(path.join(root, "deploy-notes", "SKILL.md"), skill);
@@ -261,7 +261,7 @@ describe("Workshop through Gateway authorization and dispatch", () => {
     config = workshopPluginConfig({ autonomous: { mode: "auto" } }, config);
     setRuntimeConfigSnapshot(config);
     const agentSessionKey = "agent:ops:internal-session-effects:review";
-    const tools = resolveAurotronePluginToolsForOptions({
+    const tools = resolveMaxPluginToolsForOptions({
       resolvedConfig: config,
       options: {
         config,
@@ -278,7 +278,7 @@ describe("Workshop through Gateway authorization and dispatch", () => {
         assertInvocationCurrent: () => {},
       },
     });
-    const tool = finalizeAurotroneTools({
+    const tool = finalizeMaxTools({
       tools,
       config,
       hookAgentId: "ops",
@@ -383,9 +383,9 @@ describe("Workshop through Gateway authorization and dispatch", () => {
         skill.replace("Keep the signed receipt.", "Keep the original checklist."),
       );
     }
-    openAurotroneStateDatabase();
+    openMaxStateDatabase();
     await closeStateDatabaseForTest();
-    const db = new DatabaseSync(state.statePath("state", "aurotrone.sqlite"));
+    const db = new DatabaseSync(state.statePath("state", "max.sqlite"));
     try {
       db.exec("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE");
       db.exec(historicalWorkshopChangesSchema);
@@ -543,14 +543,14 @@ describe("Workshop through Gateway authorization and dispatch", () => {
       expectRpcFailure(await dispatch(method, { proposalId: "retired", anything: true }), {
         code: "INVALID_REQUEST",
         message:
-          "Skill Workshop proposals are retired. Workshop changes apply immediately and are undoable: use skills.workshop.list/changes/read/archive/restore (CLI: aurotrone skills workshop ...).",
+          "Skill Workshop proposals are retired. Workshop changes apply immediately and are undoable: use skills.workshop.list/changes/read/archive/restore (CLI: max skills workshop ...).",
       });
     }
     for (const method of curators.map((name) => `skills.curator.${name}`)) {
       expectRpcFailure(await dispatch(method, {}), {
         code: "INVALID_REQUEST",
         message:
-          "Skill curator methods are retired. Use skills.workshop.list for Workshop skills, usage, and saved versions, and skills.workshop.archive/restore to change them (CLI: aurotrone skills workshop ...).",
+          "Skill curator methods are retired. Use skills.workshop.list for Workshop skills, usage, and saved versions, and skills.workshop.archive/restore to change them (CLI: max skills workshop ...).",
       });
     }
   });

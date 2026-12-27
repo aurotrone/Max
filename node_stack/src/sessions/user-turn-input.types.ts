@@ -1,5 +1,5 @@
-import type { HumanMention } from "@aurotrone/gateway-protocol";
-import type { FastMode } from "@aurotrone/normalization-core/string-coerce";
+import type { HumanMention } from "@max/gateway-protocol";
+import type { FastMode } from "@max/normalization-core/string-coerce";
 import type { AgentMessage } from "../../packages/agent-core/src/types.js";
 import type { ChatAppContextAttachment } from "../../packages/gateway-protocol/src/chat-app-context.js";
 import type { RequesterOrigin } from "../agents/requester-origin.js";
@@ -36,7 +36,7 @@ export type PersistedUserTurnMessage = Extract<AgentMessage, { role: "user" }> &
   excludeFromContext?: true;
   idempotencyKey?: string;
   provenance?: InputProvenance;
-  __aurotrone?: Record<string, unknown> & {
+  __max?: Record<string, unknown> & {
     humanMentions?: readonly HumanMention[];
     humanAddressed?: true;
     widgetPrompt?: true;

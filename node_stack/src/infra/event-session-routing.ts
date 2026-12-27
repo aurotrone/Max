@@ -1,10 +1,10 @@
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { SessionScope } from "../config/types.base.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
 import { resolveAgentRoute } from "../routing/resolve-route.js";
 import {
@@ -70,7 +70,7 @@ function parseDirectAgentSessionTarget(
 }
 
 function resolveEventSessionAllowFrom(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   target: DirectSessionTarget | null;
   channel?: string | null;
   accountId?: string | null;
@@ -104,7 +104,7 @@ function resolveEventSessionAllowFrom(params: {
 }
 
 function shouldPreserveDirectSessionKeyFromRoute(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   sessionKey: string;
   target: DirectSessionTarget | null;
 }): boolean {
@@ -132,7 +132,7 @@ function shouldPreserveDirectSessionKeyFromRoute(params: {
 }
 
 export function resolveEventSessionRoutingPolicy(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   sessionKey?: string | null;
   channel?: string | null;
   accountId?: string | null;
@@ -164,7 +164,7 @@ export function resolveEventSessionRoutingPolicy(params: {
 }
 
 export function resolveMainScopedEventSessionKey(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   sessionKey: string;
   agentId?: string | null;
   policy?: EventSessionRoutingPolicy;

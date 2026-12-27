@@ -13,26 +13,26 @@ const colonText = "Use anime style IMPORTANT: Must be kawaii";
 
 it.each<[string, Record<string, string>]>([
   [
-    'metadata:\n  {\n    "aurotrone":\n      {\n        "emoji": "disk",\n        "events": ["command:new"],\n      },\n  }',
-    { metadata: '{"aurotrone":{"emoji":"disk","events":["command:new"]}}' },
+    'metadata:\n  {\n    "max":\n      {\n        "emoji": "disk",\n        "events": ["command:new"],\n      },\n  }',
+    { metadata: '{"max":{"emoji":"disk","events":["command:new"]}}' },
   ],
   [
-    "  metadata: {aurotrone: {emoji: lobster}} # display metadata",
-    { metadata: '{"aurotrone":{"emoji":"lobster"}}' },
+    "  metadata: {max: {emoji: lobster}} # display metadata",
+    { metadata: '{"max":{"emoji":"lobster"}}' },
   ],
   [
-    "metadata: {aurotrone: {emoji: lobster}} # display metadata",
-    { metadata: '{"aurotrone":{"emoji":"lobster"}}' },
+    "metadata: {max: {emoji: lobster}} # display metadata",
+    { metadata: '{"max":{"emoji":"lobster"}}' },
   ],
-  ["metadata: {aurotrone:{emoji:'lobster'}}", { metadata: "{aurotrone:{emoji:'lobster'}}" }],
+  ["metadata: {max:{emoji:'lobster'}}", { metadata: "{max:{emoji:'lobster'}}" }],
   ["metadata: {a: 1,\n  b: 2}", { metadata: '{"a":1,"b":2}' }],
   [
-    "enabled: true\nretries: 3\ntags:\n  - alpha\n  - beta\nmetadata:\n  aurotrone:\n    events:\n      - command:new",
+    "enabled: true\nretries: 3\ntags:\n  - alpha\n  - beta\nmetadata:\n  max:\n    events:\n      - command:new",
     {
       enabled: "true",
       retries: "3",
       tags: '["alpha","beta"]',
-      metadata: '{"aurotrone":{"events":["command:new"]}}',
+      metadata: '{"max":{"events":["command:new"]}}',
     },
   ],
   ["description: " + colonText, { description: colonText }],
@@ -43,8 +43,8 @@ it.each<[string, Record<string, string>]>([
   [
     'description: "line\\n: detail" # note\nread_when: ' +
       task +
-      "\nmetadata:\n  aurotrone:\n    emoji: beaker",
-    { description: "line\n: detail", read_when: task, metadata: '{"aurotrone":{"emoji":"beaker"}}' },
+      "\nmetadata:\n  max:\n    emoji: beaker",
+    { description: "line\n: detail", read_when: task, metadata: '{"max":{"emoji":"beaker"}}' },
   ],
   ["description: text # note\nread_when: " + task, { description: "text", read_when: task }],
   ['"description": ' + task, { description: task }],
@@ -60,8 +60,8 @@ it.each<[string, Record<string, string>]>([
 });
 
 it.each(["", " # display metadata", " #"])("preserves inline JSON before %j", (comment) => {
-  expect(parse('metadata: {"aurotrone": {"events": ["test#tag"]}}' + comment).metadata).toBe(
-    '{"aurotrone": {"events": ["test#tag"]}}',
+  expect(parse('metadata: {"max": {"events": ["test#tag"]}}' + comment).metadata).toBe(
+    '{"max": {"events": ["test#tag"]}}',
   );
 });
 

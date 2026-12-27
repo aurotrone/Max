@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
-import { parseBoolean } from "@aurotrone/normalization-core/boolean-coercion";
+import { parseBoolean } from "@max/normalization-core/boolean-coercion";
 import {
   asOptionalObjectRecord,
   readStringField,
-} from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { AdmittedRunOperatorAuthority } from "../../agents/admitted-run-context.js";
 import { tryResolveAmbientOwnerAgentId } from "../../agents/agent-scope.js";
 import { captureScheduledOperatorSource } from "../../agents/operator-run-recovery-source.js";
 import { resolveIngressWorkspaceOverrideForSessionRun } from "../../agents/spawned-context.js";
 import { attributeDelegatedSessionCreator } from "../../config/sessions/session-entry-provenance.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveCronJobEffectiveAgentId,
   tryResolveCronJobEffectiveAgentId,
@@ -152,7 +152,7 @@ export function normalizeCronUpdateRequest(params: unknown): {
 }
 
 export async function assertValidCronUpdatePatch(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   defaultAgentId?: string;
   currentJob: CronStoredJob;
   patch: CronJobPatch;
@@ -241,7 +241,7 @@ export async function assertValidCronUpdatePatch(params: {
 export async function assertValidCronSessionTarget(
   input: CronJobCreate &
     Partial<Pick<CronStoredJob, "scheduledToolPolicy" | "toolsAllowProvenance">>,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<void> {
   const targetSessionKey =
     resolveCronSessionTargetSessionKey(input.sessionTarget) ??
@@ -312,7 +312,7 @@ export async function captureCronCreatorSession(
     onOperatorAuthority?: (authority: AdmittedRunOperatorAuthority) => void;
     executionParent?: CronStoredJob["owner"];
   },
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ) {
   const inheritedAuthority = caller.client?.internal?.operatorRunAuthority;
   const scriptCopy = job.activationPending || job.requiresOperatorSource;
@@ -373,10 +373,10 @@ export async function captureCronCreatorSession(
       directGatewayRequester ||
       caller.captureIndependentOperatorSource ||
       (admittedToolCaller && job.payload.kind === "agentTurn") ||
-      inheritedAuthority?.aurotroneIdPrincipal ||
-      caller.client?.internal?.aurotroneIdPrincipal ||
+      inheritedAuthority?.maxIdPrincipal ||
+      caller.client?.internal?.maxIdPrincipal ||
       job.operatorSource?.source.kind === "gateway" ||
-      job.operatorSource?.source.snapshot.aurotroneIdPrincipal,
+      job.operatorSource?.source.snapshot.maxIdPrincipal,
     );
   let captured: Awaited<ReturnType<typeof prepareGatewayOperatorRunAuthority>>;
   try {
@@ -520,7 +520,7 @@ export async function captureCronCreatorSession(
 
 export async function cronRunQueuesBehindCaller(params: {
   job: CronStoredJob;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   caller?: { agentId: string; sessionKey: string };
   resolveDefaultAgentId: () => string | undefined;
 }): Promise<boolean> {

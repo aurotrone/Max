@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAgentRunDirectAbortError } from "../agents/run-termination.js";
 import { installSessionPlacementAdmissionProvider } from "../agents/session-placement-admission.js";
@@ -326,7 +326,7 @@ describe("operation-owned watchdog through controller admission", () => {
     await tickAt(operation.watchdog, abortMs);
     expect(operation.abortSignal.reason).toMatchObject({
       name: "AbortError",
-      code: "AUROTRONE_SESSION_WATCHDOG",
+      code: "MAX_SESSION_WATCHDOG",
     });
     expect(recoverStalledModelCall).toHaveBeenCalledOnce();
     expectStalled(operation, cancel);
@@ -691,7 +691,7 @@ describe("operation-owned watchdog through controller admission", () => {
       });
     });
     const rejected = expect(run).rejects.toMatchObject({
-      code: "AUROTRONE_SESSION_WATCHDOG",
+      code: "MAX_SESSION_WATCHDOG",
       staleReason: "no_activity",
       pendingTools,
     });

@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type * as UI from "aurotrone/plugin-sdk/control-ui";
+import type * as UI from "max/plugin-sdk/control-ui";
 import { expect, it, onTestFinished, vi } from "vitest";
 import plugin from "./control-ui.js";
 
@@ -174,7 +174,7 @@ it("keeps pairing actions together while respecting the caller's ceiling", async
   click("Pair with code");
   expect(body()).not.toContain("Full role access");
   const dialog = document.querySelector(".mcp-connected-apps__dialog")!;
-  const actions = () => dialog.querySelector("aurotrone-modal-actions")!;
+  const actions = () => dialog.querySelector("max-modal-actions")!;
   const labels = () => [...actions().querySelectorAll("button")].map((node) => node.textContent);
   expect(actions()).not.toBeNull();
   expect(labels()).toEqual(["Cancel", "Create pairing code"]);
@@ -265,7 +265,7 @@ it("escapes app labels and rejects foreign relay continuations", async () => {
     "View sessions, read chat history, and send messages within your access.",
   );
   click("Allow");
-  await shows("Aurotrone accepted your choice but couldn’t return you to");
+  await shows("Max accepted your choice but couldn’t return you to");
   expect(body()).not.toContain("https://foreign.example");
   expect(request).toHaveBeenLastCalledWith("mcp-relay.authorize.approve", {
     requestId: "one",
@@ -278,13 +278,13 @@ it.each([
     choice: "Allow",
     method: "mcp-relay.authorize.approve",
     params: { requestId: "one", ceiling: caller.ceiling },
-    copy: "Aurotrone couldn’t confirm that it approved Paper Notebook’s connection request.",
+    copy: "Max couldn’t confirm that it approved Paper Notebook’s connection request.",
   },
   {
     choice: "Deny",
     method: "mcp-relay.authorize.deny",
     params: { requestId: "one" },
-    copy: "Aurotrone couldn’t confirm that it denied Paper Notebook’s connection request.",
+    copy: "Max couldn’t confirm that it denied Paper Notebook’s connection request.",
   },
 ])(
   "names an unconfirmed $choice without claiming a decision",
@@ -345,7 +345,7 @@ it("rereads the list without repeating an unconfirmed revocation", async () => {
   click("Revoke");
   await vi.waitFor(() =>
     expect(document.querySelector('[role="alert"]')?.textContent).toBe(
-      "Aurotrone couldn’t confirm it removed this connection for Personal app. Select Refresh to check the list.",
+      "Max couldn’t confirm it removed this connection for Personal app. Select Refresh to check the list.",
     ),
   );
   expect(button("Revoke")).toBeDefined();
@@ -373,7 +373,7 @@ it("keeps keyboard retry on the exact rejected revoke without stealing focus", a
   revoke().focus();
   revoke().click();
   first.reject(new Error("Synthetic rejection"));
-  await shows("Aurotrone couldn’t confirm it removed this connection for Personal app.");
+  await shows("Max couldn’t confirm it removed this connection for Personal app.");
   expect(document.activeElement).toBe(revoke());
 
   revoke().click();
@@ -381,7 +381,7 @@ it("keeps keyboard retry on the exact rejected revoke without stealing focus", a
   document.body.append(outside);
   outside.focus();
   second.reject(new Error("Synthetic rejection"));
-  await shows("Aurotrone couldn’t confirm it removed this connection for Personal app.");
+  await shows("Max couldn’t confirm it removed this connection for Personal app.");
   expect(document.activeElement).toBe(outside);
   expect(request.mock.calls.slice(1)).toEqual([
     ["mcp-relay.revoke", { grantId: "grant-second" }],

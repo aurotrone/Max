@@ -1,12 +1,12 @@
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db-lifecycle.js";
 import {
-  registerAurotroneAgentDatabase,
-  unregisterAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db-registry.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+  registerMaxAgentDatabase,
+  unregisterMaxAgentDatabase,
+} from "../../state/max-agent-db-registry.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
   loadSessionEntry,
   loadSessionEntryReadOnly,
@@ -17,7 +17,7 @@ import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target
 describe("explicit SQLite session target ownership", () => {
   it("keeps scoped rows for multiple agents in one exact SQLite locator", async () => {
     await withTempHome(async (home) => {
-      const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(home, ".aurotrone") };
+      const env = { ...process.env, MAX_STATE_DIR: path.join(home, ".max") };
       const storePath = path.join(home, "shared.sqlite");
       const mainScope = {
         agentId: "main",
@@ -47,15 +47,15 @@ describe("explicit SQLite session target ownership", () => {
     "honors cold durable ownership when registration is %s",
     async (registration) => {
       await withTempHome(async (home) => {
-        const stateDir = path.join(home, ".aurotrone");
-        const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+        const stateDir = path.join(home, ".max");
+        const env = { ...process.env, MAX_STATE_DIR: stateDir };
         const databasePath = path.join(home, "shared.sqlite");
-        openAurotroneAgentDatabase({ agentId: "ops", env, path: databasePath });
-        await closeAurotroneAgentDatabaseByPathAsync(databasePath);
+        openMaxAgentDatabase({ agentId: "ops", env, path: databasePath });
+        await closeMaxAgentDatabaseByPathAsync(databasePath);
         if (registration === "missing") {
-          unregisterAurotroneAgentDatabase({ agentId: "ops", env, path: databasePath });
+          unregisterMaxAgentDatabase({ agentId: "ops", env, path: databasePath });
         } else {
-          registerAurotroneAgentDatabase({ agentId: "main", env, path: databasePath });
+          registerMaxAgentDatabase({ agentId: "main", env, path: databasePath });
         }
 
         expect(resolveSqliteTargetFromSessionStorePath(databasePath, { env })).toMatchObject({
@@ -75,13 +75,13 @@ describe("explicit SQLite session target ownership", () => {
     "rejects a mismatched physical owner for $locator in $database",
     async ({ locator, database, ownerSource }) => {
       await withTempHome(async (home) => {
-        const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(home, ".aurotrone") };
+        const env = { ...process.env, MAX_STATE_DIR: path.join(home, ".max") };
         const storePath = path.join(home, locator);
         const databasePath = path.join(home, database);
-        openAurotroneAgentDatabase({ agentId: "ops", env, path: databasePath });
-        await closeAurotroneAgentDatabaseByPathAsync(databasePath);
-        unregisterAurotroneAgentDatabase({ agentId: "ops", env, path: databasePath });
-        registerAurotroneAgentDatabase({ agentId: "main", env, path: databasePath });
+        openMaxAgentDatabase({ agentId: "ops", env, path: databasePath });
+        await closeMaxAgentDatabaseByPathAsync(databasePath);
+        unregisterMaxAgentDatabase({ agentId: "ops", env, path: databasePath });
+        registerMaxAgentDatabase({ agentId: "main", env, path: databasePath });
 
         expect(resolveSqliteTargetFromSessionStorePath(storePath, { env })).toMatchObject({
           agentId: "main",

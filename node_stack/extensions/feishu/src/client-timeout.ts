@@ -1,12 +1,12 @@
 import {
   asPositiveFiniteNumber,
   parseStrictPositiveInteger,
-} from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/number-runtime";
 import type { FeishuConfig } from "./types.js";
 
 export const FEISHU_HTTP_TIMEOUT_MS = 30_000;
 const FEISHU_HTTP_TIMEOUT_MAX_MS = 300_000;
-const FEISHU_HTTP_TIMEOUT_ENV_VAR = "AUROTRONE_FEISHU_HTTP_TIMEOUT_MS";
+const FEISHU_HTTP_TIMEOUT_ENV_VAR = "MAX_FEISHU_HTTP_TIMEOUT_MS";
 
 type FeishuClientTimeoutConfig = {
   httpTimeoutMs?: number;

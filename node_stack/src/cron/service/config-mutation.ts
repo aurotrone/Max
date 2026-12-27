@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assertSessionEntryCurrentAdmission } from "../../config/sessions/session-entry-current-admission.js";
 import {
   operatorApprovalPublication,
@@ -11,7 +11,7 @@ import {
 } from "../../infra/sqlite-worker-operation-admission.js";
 import { observeSqliteWorkerAdmissionFinish } from "../../infra/sqlite-worker-operation-settlement.js";
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
 import type { CronStreamMutationAdmissionFacts } from "../store/runtime-worker.types.js";
 import {
   cronStreamExecApprovalBinding,
@@ -20,7 +20,7 @@ import {
 import type { CronAddOptions } from "./state.js";
 
 export function prepareCronStreamMutationAdmission(params: {
-  context: AurotroneStateWorkerContext;
+  context: MaxStateWorkerContext;
   authority: Pick<CronAddOptions, "execPolicy" | "sessionEntryCurrent" | "streamExecApproval">;
   assertCurrent: () => void;
 }) {
@@ -117,7 +117,7 @@ export function prepareCronStreamMutationAdmission(params: {
 }
 
 export function createCronStandingGrantAdmission(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   check: () => void,
 ): SqliteWorkerAdmissionFactory {
   return (operation) => {

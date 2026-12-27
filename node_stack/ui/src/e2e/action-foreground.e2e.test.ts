@@ -11,7 +11,7 @@ import { configResponse } from "./appearance-prefs.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Filled action foregrounds" });
-const capture = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const capture = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const themes = [
   { theme: "auro", mode: "dark" },
   { theme: "auro", mode: "light" },
@@ -190,7 +190,7 @@ suite.define(() => {
             await expect
               .poll(() =>
                 page
-                  .locator(`#aurotrone-theme-palette-${theme}`)
+                  .locator(`#max-theme-palette-${theme}`)
                   .evaluate((link) => Boolean((link as HTMLLinkElement).sheet)),
               )
               .toBe(true);
@@ -211,7 +211,7 @@ suite.define(() => {
                 theme: document.documentElement.dataset.theme,
                 links: [
                   ...document.querySelectorAll<HTMLLinkElement>(
-                    'link[id^="aurotrone-theme-palette-"]',
+                    'link[id^="max-theme-palette-"]',
                   ),
                 ].map((link) => ({ href: link.href, loaded: Boolean(link.sheet) })),
                 accent: getComputedStyle(document.documentElement).getPropertyValue("--accent"),

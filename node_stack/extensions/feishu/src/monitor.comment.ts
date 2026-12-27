@@ -1,13 +1,13 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   asBoolean as readBoolean,
   isRecord,
   normalizeOptionalString as normalizeString,
   normalizeTrimmedStringList,
   readStringValue as readString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { sliceUtf16Safe, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
-import type { AurotroneConfig } from "../runtime-api.js";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { sliceUtf16Safe, truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
+import type { MaxConfig } from "../runtime-api.js";
 import { raceWithTimeoutAndAbort, waitForAbortableDelay } from "./async.js";
 import { createFeishuClient } from "./client.js";
 import {
@@ -53,7 +53,7 @@ export type FeishuDriveCommentNoticeEvent = {
 };
 
 type ResolveDriveCommentEventParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   event: FeishuDriveCommentNoticeEvent;
   botOpenId?: string;

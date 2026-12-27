@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { formatErrorMessage as formatError } from "../../../infra/errors.js";
 import { captureSessionTarget } from "../../../sessions/session-controller.lifecycle.js";
 import { getRpcSourceForGateway } from "../../../sessions/session-controller.rpc-sources.js";
@@ -342,7 +342,7 @@ export function submitTalkRealtimeRelayToolResult(params: {
   if (cancelledAgentCall) {
     const cancellationEpoch = session.toolResultEpoch;
     const providerResult = buildRealtimeVoiceAgentCancelProviderResult(
-      "Aurotrone cancelled this consult before completion. Do not restart it.",
+      "Max cancelled this consult before completion. Do not restart it.",
     );
     const submitCancellation = () => {
       if (
@@ -583,7 +583,7 @@ export function prepareTalkRealtimeRelayAgentControl(
         type: "tool.progress",
         turnId,
         payload: {
-          name: "aurotrone_agent_control",
+          name: "max_agent_control",
           phase: finalResult.mode,
           result: finalResult,
         },
@@ -661,7 +661,7 @@ export async function cancelTalkRealtimeRelayTurn(params: {
     session.harness.forcedConsults.markCancelled(handle);
     session.forcedTerminalProviderResults.set(handle.id, {
       result: buildRealtimeVoiceAgentCancelProviderResult(
-        "Aurotrone cancelled this consult before completion. Do not restart it.",
+        "Max cancelled this consult before completion. Do not restart it.",
       ),
       options: suppressedToolResultOptions(session),
       turnId,

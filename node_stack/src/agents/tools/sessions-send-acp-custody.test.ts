@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { upsertAcpSessionMeta } from "../../acp/runtime/session-meta.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createAgentTurnTestContext } from "../../gateway/agent-turn/agent-run-dispatch.test-support.js";
 import {
   captureGatewayDeviceRevocation,
@@ -19,7 +19,7 @@ import { createSessionRowProjection } from "../../gateway/session-row-projection
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createOperationalRunInstanceRef } from "../admitted-run-context.js";
 import { sanitizeAgentRunTerminalReply } from "../agent-run-terminal-reply.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
@@ -48,10 +48,10 @@ afterEach(() => {
 it.each(["allowed", "revoked", "replaced"] as const)(
   "finishes delayed ACP results under admitted policy and fences replaced requesters: %s",
   async (boundary) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", prepareProfileCatalog: true },
       async (state) => {
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: {
             ownership: "explicit",
             entries: { main: { workspace: state.workspaceDir } },

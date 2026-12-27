@@ -5,8 +5,8 @@ import {
   prepareJsonSchemaFormats,
   type JsonSchemaRefinement,
   type JsonSchemaValue,
-} from "@aurotrone/normalization-core/json-schema";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/json-schema";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import fastUri from "fast-uri";
 import { splitResourceRef } from "./json-schema-defaults.js";
 
@@ -60,7 +60,7 @@ export function collectJsonSchemaResources(
   return resources;
 }
 
-const validationResourceBase = "https://schemas.aurotrone.invalid/";
+const validationResourceBase = "https://schemas.max.invalid/";
 
 export function resolveJsonSchemaValidationId(id: string): string {
   return resolveJsonSchemaResourceId(id, validationResourceBase);

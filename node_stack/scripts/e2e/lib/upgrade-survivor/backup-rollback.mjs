@@ -197,16 +197,16 @@ function archiveMembers(archive) {
 
 function runtimeIdentity(packageRoot, entry) {
   const manifest = readJson(path.join(packageRoot, "package.json"));
-  assert.equal(manifest.name, "aurotrone", "retained runtime is not Aurotrone");
+  assert.equal(manifest.name, "max", "retained runtime is not Max");
   assert(
-    Number.isSafeInteger(manifest.aurotrone?.schemaVersions?.agent),
+    Number.isSafeInteger(manifest.max?.schemaVersions?.agent),
     "baseline agent schema missing",
   );
   return {
     packageRoot,
     entry,
     version: manifest.version,
-    schemaVersions: manifest.aurotrone.schemaVersions,
+    schemaVersions: manifest.max.schemaVersions,
     manifestSha256: hashFile(path.join(packageRoot, "package.json")),
     entrySha256: hashFile(entry),
   };
@@ -421,11 +421,11 @@ function verify(resultFile, candidateSchemaFile) {
   fs.mkdirSync(selector, { mode: 0o700 });
   const env = {
     ...createBuildSmokeEnv(selector, process.env),
-    AUROTRONE_STATE_DIR: path.join(selector, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(selector, "state", "aurotrone.json"),
+    MAX_STATE_DIR: path.join(selector, "state"),
+    MAX_CONFIG_PATH: path.join(selector, "state", "max.json"),
   };
-  delete env.AUROTRONE_PROFILE;
-  delete env.AUROTRONE_AGENT_DIR;
+  delete env.MAX_PROFILE;
+  delete env.MAX_AGENT_DIR;
   delete env.PI_CODING_AGENT_DIR;
   const artifacts = path.dirname(resultFile);
   const restored = runBaseline(
@@ -496,7 +496,7 @@ function verify(resultFile, candidateSchemaFile) {
     );
     assert.equal(
       preflight.schema,
-      "aurotrone.agent-schema-preflight.v1",
+      "max.agent-schema-preflight.v1",
       "invalid baseline preflight result",
     );
     assert.equal(preflight.agentId, database.agentId, "baseline preflight owner changed");
@@ -531,8 +531,8 @@ function verify(resultFile, candidateSchemaFile) {
     expected,
     "baseline preflight mutated restored history",
   );
-  fs.mkdirSync(env.AUROTRONE_STATE_DIR, { recursive: true, mode: 0o700 });
-  writeJson(env.AUROTRONE_CONFIG_PATH, {
+  fs.mkdirSync(env.MAX_STATE_DIR, { recursive: true, mode: 0o700 });
+  writeJson(env.MAX_CONFIG_PATH, {
     agents: {
       ownership: "explicit",
       entries: Object.fromEntries(

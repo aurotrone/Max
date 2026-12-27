@@ -6,8 +6,8 @@ import { standaloneManifestFixture } from "../../daemon/standalone-manifest.test
 import { withTempDir } from "../../test-utils/temp-dir.js";
 
 const mocks = vi.hoisted(() => ({ packageRoot: "" }));
-vi.mock("../../infra/aurotrone-root.js", () => ({
-  resolveAurotronePackageRootSync: () => mocks.packageRoot,
+vi.mock("../../infra/max-root.js", () => ({
+  resolveMaxPackageRootSync: () => mocks.packageRoot,
 }));
 import { buildNativeHookRelayCommand } from "./native-hook-relay-command.js";
 import { shellQuoteArgs } from "./native-hook-relay-utils.js";
@@ -22,14 +22,14 @@ const flags =
   "hooks relay --provider codex --relay-id relay-1 --event post_tool_use --timeout 5000";
 it.each([
   { name: "standalone without a loose entry", standalone: true },
-  { name: "isolated packaged relay", entry: worker, extra: "aurotrone.mjs" },
-  { name: "general CLI fallback", entry: "aurotrone.mjs" },
+  { name: "isolated packaged relay", entry: worker, extra: "max.mjs" },
+  { name: "general CLI fallback", entry: "max.mjs" },
   { name: "explicit CLI override", entry: "custom.mjs", extra: worker, env: true },
   { name: "loose override in standalone", entry: "custom.mjs", env: true, standalone: true },
   { name: "relative standalone parameter", entry: "renamed-cli", manifest: true, relative: true },
   { name: "absolute standalone environment", entry: "renamed-cli", manifest: true, env: true },
 ])("resolves $name", async ({ entry, extra, env, standalone, manifest, relative }) => {
-  await withTempDir("aurotrone-relay-command-", async (root) => {
+  await withTempDir("max-relay-command-", async (root) => {
     mocks.packageRoot = root;
     for (const file of [entry, extra]) {
       if (file) {
@@ -45,12 +45,12 @@ it.each([
       );
     }
     if (standalone || manifest) {
-      vi.stubGlobal("__aurotroneStandaloneRootUrl", pathToFileURL("/other/runtime/").href);
+      vi.stubGlobal("__maxStandaloneRootUrl", pathToFileURL("/other/runtime/").href);
     }
     const executable = entry ? path.join(root, entry) : undefined;
     const target = relative && executable ? path.relative(process.cwd(), executable) : executable;
     if (env) {
-      vi.stubEnv("AUROTRONE_CLI_PATH", target);
+      vi.stubEnv("MAX_CLI_PATH", target);
     }
     const nodeExecutable = standalone && entry ? "/explicit/node" : process.execPath;
     const argv = manifest ? [executable!] : [nodeExecutable, ...(executable ? [executable] : [])];

@@ -114,7 +114,7 @@ function installSessionCreateTestMocks() {
 export function setupPersistentSessionCreateTestHarness() {
   let dir: string | undefined;
   const { openClient } = setupSessionCreateTestHarness(async (makeTempDir) => {
-    dir = await fs.realpath(makeTempDir("aurotrone-session-create-persistent-"));
+    dir = await fs.realpath(makeTempDir("max-session-create-persistent-"));
   });
   afterEach(async () => {
     if (dir) {
@@ -165,11 +165,11 @@ export async function withFixedOwnerSessionStore(
     sessionStorePath: testState.sessionStorePath,
   };
   const configPaths = new Set([config.CONFIG_PATH]);
-  if (process.env.AUROTRONE_CONFIG_PATH) {
-    configPaths.add(process.env.AUROTRONE_CONFIG_PATH);
+  if (process.env.MAX_CONFIG_PATH) {
+    configPaths.add(process.env.MAX_CONFIG_PATH);
   }
-  if (process.env.AUROTRONE_STATE_DIR) {
-    configPaths.add(path.join(process.env.AUROTRONE_STATE_DIR, "aurotrone.json"));
+  if (process.env.MAX_STATE_DIR) {
+    configPaths.add(path.join(process.env.MAX_STATE_DIR, "max.json"));
   }
   const files = new Map<string, Buffer | undefined>();
   for (const configPath of configPaths) {

@@ -5,9 +5,9 @@ import { clearNodePendingWork } from "./node-pending-work.js";
 import type { NodeRegistry } from "./node-registry.js";
 import { invalidateNodeWakeState } from "./node-wake-state.js";
 import {
-  isSameAurotroneIdTunnelPrincipal,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  isSameMaxIdTunnelPrincipal,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 
 export type PendingNodeAction = {
   id: string;
@@ -16,11 +16,11 @@ export type PendingNodeAction = {
   paramsJSON?: string;
   idempotencyKey: string;
   enqueuedAtMs: number;
-  aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
+  maxIdPrincipal?: MaxIdTunnelPrincipal;
 };
 
 const pendingNodeActionsById = resolveGlobalMap<string, PendingNodeAction[]>(
-  Symbol.for("aurotrone.pendingNodeActions"),
+  Symbol.for("max.pendingNodeActions"),
   "close-and-restart",
 );
 
@@ -72,7 +72,7 @@ export function enqueuePendingNodeAction(params: {
   command: string;
   paramsJSON?: string;
   idempotencyKey: string;
-  aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
+  maxIdPrincipal?: MaxIdTunnelPrincipal;
   ttlMs: number;
   maxPerNode: number;
 }): { action: PendingNodeAction; created: boolean } {
@@ -86,7 +86,7 @@ export function enqueuePendingNodeAction(params: {
   const existing = queue.find(
     (entry) =>
       entry.idempotencyKey === params.idempotencyKey &&
-      isSameAurotroneIdTunnelPrincipal(entry.aurotroneIdPrincipal, params.aurotroneIdPrincipal),
+      isSameMaxIdTunnelPrincipal(entry.maxIdPrincipal, params.maxIdPrincipal),
   );
   if (existing) {
     return { action: existing, created: false };
@@ -98,7 +98,7 @@ export function enqueuePendingNodeAction(params: {
     paramsJSON: params.paramsJSON,
     idempotencyKey: params.idempotencyKey,
     enqueuedAtMs: nowMs,
-    aurotroneIdPrincipal: params.aurotroneIdPrincipal,
+    maxIdPrincipal: params.maxIdPrincipal,
   };
   queue.push(action);
   if (queue.length > params.maxPerNode) {

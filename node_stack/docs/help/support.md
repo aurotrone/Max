@@ -1,13 +1,13 @@
 ---
-summary: "Official Aurotrone support, safe diagnostics, and separate bug and security reporting routes"
+summary: "Official Max support, safe diagnostics, and separate bug and security reporting routes"
 read_when:
-  - You need help with Aurotrone setup or a problem the docs did not resolve
+  - You need help with Max setup or a problem the docs did not resolve
   - You want to know where to ask for support or report a bug
   - You are preparing diagnostics to share
 title: "Get support"
 ---
 
-For official Aurotrone support, visit [community.aurotrone.ai](https://community.aurotrone.ai/).
+For official Max support, visit [community.max.ai](https://community.max.ai/).
 
 ## Start with self-service help
 
@@ -20,18 +20,18 @@ If those guides do not resolve your problem, use **Support** or **Get support** 
 
 ## What to include
 
-Describe what you were trying to do, what happened, what you expected, and the smallest steps that reproduce the problem. Include your Aurotrone version, operating system, installation method, and relevant error text.
+Describe what you were trying to do, what happened, what you expected, and the smallest steps that reproduce the problem. Include your Max version, operating system, installation method, and relevant error text.
 
 Useful diagnostics include:
 
 ```bash
-aurotrone status --all
-aurotrone gateway status --deep
+max status --all
+max gateway status --deep
 ```
 
-[Aurotrone triage](/cli/triage) can collect a diagnosis and support archive. Review all diagnostics, screenshots, and archives before posting: remove credentials, tokens, private messages, and other personal information. Do not post your full configuration or state directory.
+[Max triage](/cli/triage) can collect a diagnosis and support archive. Review all diagnostics, screenshots, and archives before posting: remove credentials, tokens, private messages, and other personal information. Do not post your full configuration or state directory.
 
 ## Bugs and security reports
 
-- **Reproducible product defects and documentation bugs:** use the [GitHub issue chooser](https://github.com/aurotrone/aurotrone/issues/new/choose), with reproduction steps and relevant evidence. Setup questions belong on the support site rather than in GitHub issues.
-- **Security vulnerabilities:** follow the private reporting instructions in [SECURITY.md](https://github.com/aurotrone/aurotrone/blob/main/SECURITY.md). Do not post vulnerability details in public support topics or public GitHub issues.
+- **Reproducible product defects and documentation bugs:** use the [GitHub issue chooser](https://github.com/max/Max/issues/new/choose), with reproduction steps and relevant evidence. Setup questions belong on the support site rather than in GitHub issues.
+- **Security vulnerabilities:** follow the private reporting instructions in [SECURITY.md](https://github.com/max/Max/blob/main/SECURITY.md). Do not post vulnerability details in public support topics or public GitHub issues.

@@ -1,6 +1,6 @@
 import type { ConfigIncludeOwnership } from "../config/includes.js";
 
-const DOCTOR_CONFIG_TEST_INPUT = Symbol.for("aurotrone.doctorConfigFlow.testInput");
+const DOCTOR_CONFIG_TEST_INPUT = Symbol.for("max.doctorConfigFlow.testInput");
 
 type DoctorConfigTestInput = {
   config: Record<string, unknown>;
@@ -150,7 +150,7 @@ export async function runDoctorConfigWithInput<T>(params: {
       ? { includeProvenance: structuredClone(params.includeProvenance) }
       : {}),
     exists: params.exists ?? true,
-    path: "/virtual/.aurotrone/aurotrone.json",
+    path: "/virtual/.max/Max.json",
     preflightMode: params.preflightMode ?? inferredPreflightMode,
   });
   try {

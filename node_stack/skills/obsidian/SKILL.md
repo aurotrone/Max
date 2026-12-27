@@ -2,7 +2,7 @@
 name: obsidian
 description: "Work with Obsidian vaults using the official obsidian CLI: read/search/create/edit notes, tasks, links, properties, plugins."
 homepage: https://obsidian.md/cli
-metadata: { "aurotrone": { "emoji": "💎", "requires": { "bins": ["obsidian"] } } }
+metadata: { "max": { "emoji": "💎", "requires": { "bins": ["obsidian"] } } }
 ---
 
 # Obsidian

@@ -4,7 +4,7 @@ import type {
   TranscriptTurnAdmission,
   TranscriptTurnBoundary,
 } from "../../config/sessions/transcript-entry-anchor.js";
-import { AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../context-engine/host-compat.js";
+import { MAX_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../context-engine/host-compat.js";
 import { buildContextEngineRuntimeSettings } from "../../context-engine/runtime-settings.js";
 import type {
   ContextEngine,
@@ -205,7 +205,7 @@ async function commitPendingContextEngineTurn(params: {
       },
       ...(payload.runtimeContext ? { runtimeContext: payload.runtimeContext } : {}),
       runtimeSettings: buildContextEngineRuntimeSettings({
-        contextEngineHost: AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+        contextEngineHost: MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
         provider: payload.runtimeContext?.provider,
         resolvedModel: payload.runtimeContext?.modelId,
         promptTokenBudget: payload.runtimeContext?.tokenBudget,

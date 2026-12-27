@@ -1,9 +1,9 @@
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const isProviderApiKeyConfiguredMock = vi.hoisted(() => vi.fn<(p: unknown) => boolean>());
 // mock-isolation: Discovery tests control credential availability without reading host auth state.
-vi.mock("aurotrone/plugin-sdk/provider-auth", () => ({
+vi.mock("max/plugin-sdk/provider-auth", () => ({
   isProviderApiKeyConfiguredAsync: async (params: unknown) =>
     isProviderApiKeyConfiguredMock(params),
 }));
@@ -13,7 +13,7 @@ import { discoverDeepInfraModels, discoverDeepInfraSurfaces } from "./provider-m
 import { DEEPINFRA_MODEL_CATALOG } from "./provider-static-catalog.js";
 
 const DEEPINFRA_MODELS_URL =
-  "https://api.deepinfra.com/v1/openai/models?sort_by=aurotrone&filter=with_meta";
+  "https://api.deepinfra.com/v1/openai/models?sort_by=max&filter=with_meta";
 
 beforeEach(() => {
   clearLiveCatalogCacheForTests();
@@ -99,11 +99,11 @@ describe("DeepInfra pre-auth discovery", () => {
     isProviderApiKeyConfiguredMock.mockReturnValue(true);
     mockProjectionFetch(() => modelResponse(makeAgentModelEntry()));
     expect(
-      await discoverDeepInfraSurfaces({ env: {}, agentDir: "/tmp/aurotrone-agent" }),
+      await discoverDeepInfraSurfaces({ env: {}, agentDir: "/tmp/max-agent" }),
     ).not.toBeNull();
     expect(isProviderApiKeyConfiguredMock).toHaveBeenCalledWith({
       provider: "deepinfra",
-      agentDir: "/tmp/aurotrone-agent",
+      agentDir: "/tmp/max-agent",
     });
   });
 });

@@ -25,7 +25,7 @@ const suite = createControlUiE2eSuite({
   name: "Control UI model provider login mocked Gateway E2E",
   startServerBeforeBrowser: true,
 });
-const recordVisuals = process.env.AUROTRONE_UI_E2E_RECORD === "1";
+const recordVisuals = process.env.MAX_UI_E2E_RECORD === "1";
 
 async function captureProviderProof(fileName: string, content: Locator): Promise<void> {
   if (!recordVisuals) {
@@ -48,11 +48,11 @@ suite.define(() => {
             ...defaultControlUiFeatureMethods,
             "models.authLogin",
             "wizard.next",
-            "aurotrone.setup.detect",
+            "max.setup.detect",
           ],
           methodResponses: {
             "models.list": { models: [] },
-            "aurotrone.setup.detect": {
+            "max.setup.detect": {
               candidates: [],
               manualProviders: [],
               setupComplete: false,
@@ -298,10 +298,10 @@ suite.define(() => {
           const card = await expandProvider(page, "openai");
           await card.getByText("alex@example.invalid", { exact: true }).waitFor();
           expect(await page.locator('[data-provider-id="anthropic"]').count()).toBe(0);
-          expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
+          expect(await page.locator("max-modal-dialog").count()).toBe(0);
           await captureProviderProof(`provider-settings-${origin}.png`, card);
           await page.locator('[data-models-catalog-provider="openai"] button').click();
-          const dialog = page.locator("aurotrone-modal-dialog");
+          const dialog = page.locator("max-modal-dialog");
           await dialog.getByRole("heading", { name: "Add an account", exact: true }).waitFor();
           expect(await gateway.getRequests("models.authLogin")).toHaveLength(0);
         },
@@ -383,7 +383,7 @@ suite.define(() => {
           sessionId: loginParams.sessionId,
           answer: { stepId: "browser-note" },
         });
-        const dialog = page.locator("aurotrone-modal-dialog");
+        const dialog = page.locator("max-modal-dialog");
         await captureProviderProof("login-browser-callback-pending.png", dialog);
         const openSignIn = dialog.getByRole("link", { name: "Reopen browser tab", exact: true });
         await openSignIn.waitFor();
@@ -476,7 +476,7 @@ suite.define(() => {
         },
       });
       await page.goto(`${suite.server.baseUrl}settings/model-providers`);
-      const primary = page.locator(".model-providers__defaults aurotrone-select-picker").first();
+      const primary = page.locator(".model-providers__defaults max-select-picker").first();
       await expect.poll(() => modelPickerValue(primary)).toBe("example/existing");
       await captureProviderProof("login-models-before-native.png", primary);
       await page.locator('[data-models-catalog-provider="example"] button').click();
@@ -488,7 +488,7 @@ suite.define(() => {
         authChoice: "example-device",
         agentId: "main",
       });
-      const dialog = page.locator("aurotrone-modal-dialog");
+      const dialog = page.locator("max-modal-dialog");
       await dialog.getByText("TEST-1234", { exact: true }).waitFor();
       expect(
         await dialog
@@ -566,7 +566,7 @@ suite.define(() => {
       await expect.poll(() => modelPickerValue(primary)).toBe("example/existing");
       expect(new URL(page.url()).pathname).toBe("/settings/model-providers");
       expect(await gateway.getRequests("config.patch")).toHaveLength(0);
-      expect(await gateway.getRequests("aurotrone.setup.activate.start")).toHaveLength(0);
+      expect(await gateway.getRequests("max.setup.activate.start")).toHaveLength(0);
     });
   });
   it("shows a provider's accounts and every connection method before browser sign-in", async () => {
@@ -642,7 +642,7 @@ suite.define(() => {
                       hint: "Sign in with your ChatGPT account using a one-time code",
                       kind: "device-code",
                       featured: true,
-                      docsUrl: "https://docs.aurotrone.ai/providers/openai/authentication",
+                      docsUrl: "https://docs.max.ai/providers/openai/authentication",
                     },
                     {
                       id: "openai-token-sharing",
@@ -705,9 +705,9 @@ suite.define(() => {
           ["Codex login", "Sign in with ChatGPT"],
         );
         expect(await dialog.locator("[data-models-login-api-key]").isVisible()).toBe(true);
-        expect(await dialog.locator("select, aurotrone-select-picker").count()).toBe(0);
+        expect(await dialog.locator("select, max-select-picker").count()).toBe(0);
         await dialog
-          .locator('a[href="https://docs.aurotrone.ai/providers/openai/authentication"]')
+          .locator('a[href="https://docs.max.ai/providers/openai/authentication"]')
           .waitFor();
         expect(await gateway.getRequests("models.authLogin")).toHaveLength(0);
         expect(await gateway.getRequests("models.authSetApiKey")).toHaveLength(0);
@@ -747,7 +747,7 @@ suite.define(() => {
         await captureProviderProof("login-browser-waiting.png", dialog);
         await gateway.resolveDeferred("wizard.next");
         await dialog.getByRole("button", { name: "Close", exact: true }).click();
-        await expect.poll(() => page.locator("aurotrone-modal-dialog").count()).toBe(0);
+        await expect.poll(() => page.locator("max-modal-dialog").count()).toBe(0);
         await popup.close();
       },
     );

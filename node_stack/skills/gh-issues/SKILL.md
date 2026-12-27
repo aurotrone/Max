@@ -4,7 +4,7 @@ description: "Automate issue-to-PR fixes or address review feedback on those PRs
 user-invocable: true
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "requires": { "bins": ["git", "gh"] },
         "primaryEnv": "GH_TOKEN",
@@ -49,7 +49,7 @@ Use for issue-to-PR automation. Prefer `gh` CLI; fall back to `gh api` only when
 ```bash
 git remote get-url origin
 if [ -z "${GH_TOKEN:-}" ]; then
-  CONFIG_PATH="${AUROTRONE_CONFIG_PATH:-${AUROTRONE_STATE_DIR:-$HOME/.aurotrone}/aurotrone.json}"
+  CONFIG_PATH="${MAX_CONFIG_PATH:-${MAX_STATE_DIR:-$HOME/.max}/max.json}"
   GH_TOKEN=$(jq -r '.skills.entries["gh-issues"].apiKey // empty' "$CONFIG_PATH" 2>/dev/null || true)
   if [ -n "$GH_TOKEN" ]; then export GH_TOKEN; fi
 fi

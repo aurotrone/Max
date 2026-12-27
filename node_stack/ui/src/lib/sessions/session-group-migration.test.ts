@@ -13,7 +13,7 @@ import {
 } from "./session-capability.test-support.ts";
 import { sessionChanged } from "./session-rpc.test-support.ts";
 
-const legacyKey = "aurotrone:sessions:custom-groups";
+const legacyKey = "max:sessions:custom-groups";
 const clientGroup = { name: "Client", position: 0 };
 const clientDefaults = { name: "Client", cwd: "/repos/client", worktree: true };
 const expectedClient = [{ ...clientGroup, ...clientDefaults }];

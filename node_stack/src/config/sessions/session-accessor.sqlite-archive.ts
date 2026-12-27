@@ -1,8 +1,8 @@
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { isMainThread, threadId, type Worker } from "node:worker_threads";
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
-import { WorkerTaskError } from "@aurotrone/worker-runtime";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
+import { WorkerTaskError } from "@max/worker-runtime";
 import {
   getDatabaseEngineInput,
   getDatabaseEngineSelection,
@@ -23,8 +23,8 @@ import { retainSqliteWriteAdmissionService } from "../../infra/sqlite-transactio
 import { createSqliteDatabaseAdmissionRelay } from "../../infra/sqlite-worker-operation-admission.js";
 import { createCpuTrackedWorker, receiveWorkerMemoryPort } from "../../infra/worker-cpu.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
-import { resolveQuarantineStorePath } from "../../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { resolveQuarantineStorePath } from "../../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { runExclusiveSqliteTranscriptArchiveWorker } from "./session-accessor.sqlite-archive-queue.js";
 import {
   runScopedSqliteArchiveOperation,
@@ -208,7 +208,7 @@ function runSqliteColdMutation<Result>(
 ): Promise<Result[]> {
   const params = {
     ...input,
-    stateContext: captureAurotroneStateWorkerContext({
+    stateContext: captureMaxStateWorkerContext({
       env: input.workerData.plan.databaseOptions.env,
     }),
   };

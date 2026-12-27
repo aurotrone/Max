@@ -1,5 +1,5 @@
 import path from "node:path";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import JSON5 from "json5";
 import { VERSION } from "../version.js";
 import { formatConfigIssueLine } from "./issue-format.js";
@@ -284,7 +284,7 @@ export function renderConfigValidationIssueLines(
   const sourceFile =
     typeof snapshot.path === "string" && snapshot.path.trim()
       ? path.basename(snapshot.path)
-      : "aurotrone.json";
+      : "max.json";
   const render =
     typeof format === "string"
       ? (issue: ConfigValidationIssue) =>
@@ -314,7 +314,7 @@ export function renderConfigValidationIssueLines(
   return shouldWarnOnTouchedVersion(VERSION, touchedVersion)
     ? [
         ...lines,
-        `Config was last written by Aurotrone ${touchedVersion}, but you are running ${VERSION} — upgrade or re-run setup.`,
+        `Config was last written by Max ${touchedVersion}, but you are running ${VERSION} — upgrade or re-run setup.`,
       ]
     : lines;
 }

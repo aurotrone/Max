@@ -26,7 +26,7 @@ import type { WorkspaceStateGuard } from "./workspace-state-store.worker-contrac
 import { loadWorkspaceTemplate } from "./workspace-template-load.js";
 
 const preparation = resolveGlobalSingleton(
-  Symbol.for("aurotrone.workspacePreparationQueues"),
+  Symbol.for("max.workspacePreparationQueues"),
   () => ({
     queues: new Map<string, StoreWriterQueue>(),
     admissionTail: Promise.resolve(),

@@ -26,12 +26,12 @@ it.each([
 });
 
 it.each([
-  ["the default profile", {}, "aurotrone pair ABCD-EFGH"],
-  ["a named profile", { AUROTRONE_PROFILE: "work" }, "aurotrone pair work:ABCD-EFGH"],
+  ["the default profile", {}, "max pair ABCD-EFGH"],
+  ["a named profile", { MAX_PROFILE: "work" }, "max pair work:ABCD-EFGH"],
   [
     "a container",
-    { AUROTRONE_PROFILE: "work", AUROTRONE_CONTAINER_HINT: "demo" },
-    "aurotrone --container demo pair work:ABCD-EFGH",
+    { MAX_PROFILE: "work", MAX_CONTAINER_HINT: "demo" },
+    "max --container demo pair work:ABCD-EFGH",
   ],
 ])("targets the issuing Gateway on %s", (_name, env, command) => {
   expect(buildBrowserPairCommand("ABCDEFGH", env)).toBe(command);

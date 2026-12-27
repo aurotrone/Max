@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
@@ -9,9 +9,9 @@ import { abortSessionControllerInput } from "../sessions/session-controller.mail
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { createAgentDedupeLifecycle } from "./agent-turn/agent-dedupe-lifecycle.js";
 import { prepareAgentRequestRouting } from "./agent-turn/agent-request-routing.js";
 import { createAgentTurnIo } from "./agent-turn/io.js";
@@ -60,8 +60,8 @@ function ownedEntry(client: ReturnType<typeof roleClient>, sessionId: string) {
   };
 }
 
-const withState = (run: (state: AurotroneTestState) => Promise<void>) =>
-  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, run);
+const withState = (run: (state: MaxTestState) => Promise<void>) =>
+  withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, run);
 
 function ownerFixture(name: string, role: Parameters<typeof roleClient>[0] = "view") {
   const client = roleClient(role, name);

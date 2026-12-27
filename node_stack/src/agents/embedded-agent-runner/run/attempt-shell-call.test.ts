@@ -3,8 +3,8 @@ import { createTestReplyOperation } from "../../../auto-reply/reply/reply-run-re
 import { writeSessionEntry } from "../../../config/sessions/session-accessor.sqlite-entry-store.js";
 import { applySessionEntryOperation } from "../../../config/sessions/session-accessor.sqlite-entry.js";
 import { testing as controllerTesting } from "../../../sessions/session-controller.test-support.js";
-import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../../state/max-agent-db.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { createTestAdmittedRunContext } from "../../admitted-run-context.test-support.js";
 import { createShellCallAdmission } from "./attempt-shell-call.js";
 
@@ -36,7 +36,7 @@ const restartTurn = (
 async function captureNotice(sources: unknown[]) {
   mailbox.sources = sources;
   const runId = "shell-notice-run";
-  const db = openAurotroneAgentDatabase({ agentId: "main" });
+  const db = openMaxAgentDatabase({ agentId: "main" });
   const target = {
     agentId: "main",
     sessionId: "shell-notice-session",
@@ -93,7 +93,7 @@ it.each([
     sources: [restartTurn({ restartRequester: {} }, sourceTool)],
   })),
 ])("saves the reply route only for its own requester: $name", ({ sources, notice }) =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const saved = await captureNotice(sources);
     expect(saved && { ...saved, operatorSource: undefined }).toEqual(
       notice && { ...notice, operatorSource: undefined },

@@ -1,4 +1,4 @@
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
 import { startGatewayClientWhenEventLoopReady } from "../../../packages/gateway-client/src/readiness.js";
 import {
   GATEWAY_CLIENT_MODES,
@@ -217,7 +217,7 @@ async function connectAccount(
       }
     } catch (cancelError) {
       throw new Error(
-        "Could not confirm sign-in cancellation. The connection is closing; run `aurotrone models accounts list` to check whether an account was saved.",
+        "Could not confirm sign-in cancellation. The connection is closing; run `max models accounts list` to check whether an account was saved.",
         { cause: cancelError },
       );
     }
@@ -228,7 +228,7 @@ async function connectAccount(
     ) {
       return cancelled;
     }
-    throw new Error("Sign-in did not complete. Re-run `aurotrone models accounts login`.", {
+    throw new Error("Sign-in did not complete. Re-run `max models accounts login`.", {
       cause: error,
     });
   } finally {
@@ -252,7 +252,7 @@ export async function modelsAccountsListCommand(
     }
     runtime.log("Personal model accounts:");
     if (result.accounts.length === 0) {
-      runtime.log("No saved accounts on this page. Use `aurotrone models accounts login`.");
+      runtime.log("No saved accounts on this page. Use `max models accounts login`.");
     }
     for (const account of result.accounts) {
       runtime.log(
@@ -262,7 +262,7 @@ export async function modelsAccountsListCommand(
     runtime.log(SESSION_DEFAULT_NOTE);
     if (result.nextCursor) {
       runtime.log(
-        `Next page: aurotrone models accounts list --cursor ${sanitizeTerminalText(result.nextCursor)}`,
+        `Next page: max models accounts list --cursor ${sanitizeTerminalText(result.nextCursor)}`,
       );
     }
   });
@@ -443,7 +443,7 @@ async function withModelsAccountsGateway<T>(
     preauthHandshakeTimeoutMs: bootstrap.preauthHandshakeTimeoutMs,
     requestTimeoutMs: timeoutMs,
     clientName: GATEWAY_CLIENT_NAMES.CLI,
-    clientDisplayName: "aurotrone models accounts",
+    clientDisplayName: "max models accounts",
     mode: GATEWAY_CLIENT_MODES.CLI,
     role: "operator",
     scopes: access === "write" ? ["operator.read", "operator.write"] : ["operator.read"],
@@ -504,8 +504,8 @@ async function withModelsAccountsGateway<T>(
           [
             "Personal model accounts require a signed-in person with access to this Gateway.",
             "Use --url with its Tailscale Serve or trusted-proxy WSS address. Omit shared Gateway token/password credentials when using Tailscale identity.",
-            "For proxy client sign-in, see https://docs.aurotrone.ai/gateway/remote#gateway-behind-an-identity-aware-proxy. Browser sign-in and device pairing alone do not identify this CLI; ask an administrator if access is denied.",
-            "For shared or agent-local credentials instead, use `aurotrone models auth login`.",
+            "For proxy client sign-in, see https://docs.max.ai/gateway/remote#gateway-behind-an-identity-aware-proxy. Browser sign-in and device pairing alone do not identify this CLI; ask an administrator if access is denied.",
+            "For shared or agent-local credentials instead, use `max models auth login`.",
           ].join("\n"),
           { cause: error },
         );

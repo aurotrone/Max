@@ -1,4 +1,4 @@
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import {
   appendSessionTranscriptReport,
   readLatestSessionTranscriptReport,
@@ -68,7 +68,7 @@ export function createWorkerWorkspaceConflictTranscriptHandlers(
         (details.totalCount === undefined ||
           (Number.isSafeInteger(details.totalCount) &&
             (details.totalCount as number) >= details.paths.length)) &&
-        /^refs\/aurotrone\/worker-results\/[A-Za-z0-9-]+$/u.test(details.stagedResultRef)
+        /^refs\/max\/worker-results\/[A-Za-z0-9-]+$/u.test(details.stagedResultRef)
       ) {
         return {
           kind: "conflict",

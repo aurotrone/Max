@@ -1,4 +1,4 @@
-import type { ProviderStreamOptions } from "@aurotrone/llm-core";
+import type { ProviderStreamOptions } from "@max/llm-core";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import type { ProviderPlugin } from "../../../src/plugin-sdk/provider-model-shared.js";
 import { loadBundledPluginFacade } from "../../../src/test-utils/bundled-plugin-public-surface.js";
@@ -11,7 +11,7 @@ import {
 import { makeProviderModel } from "./providers/provider-model.test-support.js";
 import { registerBuiltInApiProviders } from "./providers/register-builtins.js";
 
-vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
   ...(await importOriginal()),
   buildGuardedModelFetch: () => globalThis.fetch,
 }));

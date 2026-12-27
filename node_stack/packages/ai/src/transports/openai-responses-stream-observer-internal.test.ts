@@ -49,7 +49,7 @@ describe("Responses stream observation", () => {
   it("starts lazily and reports every event and completion exactly once", async () => {
     const debug = vi.fn<(message: string) => void>();
     for (const suffix of ["MODEL_TRANSPORT", "MODEL_PAYLOAD", "SSE", "CODE_MODE"]) {
-      vi.stubEnv(`AUROTRONE_DEBUG_${suffix}`, undefined);
+      vi.stubEnv(`MAX_DEBUG_${suffix}`, undefined);
     }
     configureAiTransportHost({
       ...initialHost,

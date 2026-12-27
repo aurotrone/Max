@@ -35,7 +35,7 @@ const localDriver = (identity = lease.executor) => ({ ...identity, host: os.host
 beforeEach(async () => {
   root = await fs.realpath(dirs.make("handoff-repair-facts-"));
   vi.spyOn(os, "tmpdir").mockReturnValue(root);
-  env = { HOME: root, USERPROFILE: root, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  env = { HOME: root, USERPROFILE: root, MAX_STATE_DIR: path.join(root, "state") };
   const payload = {
     version: 2 as const,
     executor: { pid: 1001, startIdentity: "executor-start" },
@@ -55,7 +55,7 @@ beforeEach(async () => {
 afterEach(() => vi.restoreAllMocks());
 
 async function helper(name: string, fields: Record<string, unknown> = {}, parent = root) {
-  const directory = path.join(parent, `aurotrone-update-run-handoff-${name}`);
+  const directory = path.join(parent, `max-update-run-handoff-${name}`);
   await fs.mkdir(directory, { mode: 0o700 });
   await fs.writeFile(
     path.join(directory, "handoff.json"),
@@ -113,7 +113,7 @@ describe("managed handoff repair facts", () => {
     await helper("wrong-key", { updateLeaseKey: path.join(root, "other") });
     const context = path.join(root, "failure.json");
     const directory = await helper("matching", { triageContextPath: context });
-    const capture = path.join(`${env.AUROTRONE_STATE_DIR}.update-captures`, "retained-run");
+    const capture = path.join(`${env.MAX_STATE_DIR}.update-captures`, "retained-run");
     await fs.mkdir(capture, { recursive: true });
     history.mockResolvedValue([run("retained-run", {})]);
 
@@ -121,7 +121,7 @@ describe("managed handoff repair facts", () => {
   });
 
   it("finds a Gateway-started macOS helper under the service TMPDIR", async () => {
-    const serviceTmp = path.join(env.AUROTRONE_STATE_DIR!, "tmp");
+    const serviceTmp = path.join(env.MAX_STATE_DIR!, "tmp");
     await fs.mkdir(serviceTmp, { recursive: true, mode: 0o700 });
     const directory = await helper("gateway", {}, serviceTmp);
     history.mockResolvedValue([run("retained-run", {})]);
@@ -221,7 +221,7 @@ describe("managed handoff repair facts", () => {
     ["git-rollback-source", "completed", undefined, true, false],
     ["previous generation restoration", "failed", undefined, true, false],
     ["package rollback", "completed", "succeeded", false, false],
-    ["git rollback delete aurotrone-update-fixture", "failed", "succeeded", false, false],
+    ["git rollback delete max-update-fixture", "failed", "succeeded", false, false],
     ["git rollback checkout", "completed", undefined, false, true],
     ["package rollback", "skipped", undefined, false, false],
     ["rollback-outcome-recording", "failed", undefined, false, false],
@@ -273,8 +273,8 @@ describe("managed handoff repair facts", () => {
         capture.retirement = {
           directory: root,
           installRoot: root,
-          stateDir: env.AUROTRONE_STATE_DIR!,
-          configPath: path.join(root, "aurotrone.json"),
+          stateDir: env.MAX_STATE_DIR!,
+          configPath: path.join(root, "max.json"),
           identity: { dev: 1, ino: 2, birthtimeMs: 3 },
           outcome: "restored",
         };
@@ -288,8 +288,8 @@ describe("managed handoff repair facts", () => {
             candidateSha256: null,
             preparedSha256: null,
             installRoot: root,
-            stateDir: env.AUROTRONE_STATE_DIR!,
-            configPath: path.join(root, "aurotrone.json"),
+            stateDir: env.MAX_STATE_DIR!,
+            configPath: path.join(root, "max.json"),
           },
           repair: {
             root,
@@ -337,7 +337,7 @@ describe("managed handoff repair facts", () => {
             platform: "linux",
             scope: "user",
             uid: 1000,
-            unitName: "aurotrone.service",
+            unitName: "max.service",
             runId: record.runId,
             stateDir: record.source!.stateDir,
             configPath: record.source!.configPath,

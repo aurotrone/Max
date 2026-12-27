@@ -11,13 +11,13 @@ import {
 const gatewayMock = mockBrowserGateway();
 gatewayMock.mockImplementation(async (_method, _opts, request) =>
   request.path === "/wait/download" || request.path === "/download"
-    ? { download: { path: "/tmp/aurotrone/downloads/file.txt" } }
+    ? { download: { path: "/tmp/max/downloads/file.txt" } }
     : { ok: true },
 );
 const browserCliRuntime = mockBrowserCliRuntime();
 vi.spyOn(browserPathsModule, "resolveExistingUploadPaths").mockResolvedValue({
   ok: true,
-  paths: ["/tmp/aurotrone/uploads/a.pdf", "/tmp/aurotrone/uploads/b.pdf"],
+  paths: ["/tmp/max/uploads/a.pdf", "/tmp/max/uploads/b.pdf"],
 });
 
 const { registerBrowserActionInputCommands } = await import("./register.js");
@@ -41,7 +41,7 @@ describe("browser action input file/download commands", () => {
   it("arms uploads with normalized paths and element targeting options", async () => {
     await run(
       "upload",
-      "/tmp/aurotrone/uploads/a.pdf",
+      "/tmp/max/uploads/a.pdf",
       "media://inbound/b",
       "--input-ref=file-input",
       "--element=input[type=file]",
@@ -50,12 +50,12 @@ describe("browser action input file/download commands", () => {
     );
 
     expect(browserPathsModule.resolveExistingUploadPaths).toHaveBeenCalledWith({
-      requestedPaths: ["/tmp/aurotrone/uploads/a.pdf", "media://inbound/b"],
+      requestedPaths: ["/tmp/max/uploads/a.pdf", "media://inbound/b"],
     });
     expect(lastRequest()).toMatchObject({
       path: "/hooks/file-chooser",
       body: {
-        paths: ["/tmp/aurotrone/uploads/a.pdf", "/tmp/aurotrone/uploads/b.pdf"],
+        paths: ["/tmp/max/uploads/a.pdf", "/tmp/max/uploads/b.pdf"],
         inputRef: "file-input",
         element: "input[type=file]",
         targetId: "tab-1",

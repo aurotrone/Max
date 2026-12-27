@@ -1,12 +1,12 @@
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
 import {
   readExistingAgentSchemaMeta,
   type ExistingAgentSchemaMeta,
-} from "../state/aurotrone-agent-db-metadata.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
-import { readStateSchemaMinReader } from "../state/aurotrone-state-db-schema-version.js";
+} from "../state/max-agent-db-metadata.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db-contract.js";
+import { readStateSchemaMinReader } from "../state/max-state-db-schema-version.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { setSqliteBusyTimeout } from "./sqlite-busy-timeout.js";
 import { runWithSqliteCleanup } from "./sqlite-lifecycle-errors.js";
@@ -89,7 +89,7 @@ export function readSqliteSchemaHeaderFromSnapshot(
         { release: () => database.close() },
         "SQLite schema header read",
         () => {
-          setSqliteBusyTimeout(database, AUROTRONE_SQLITE_BUSY_TIMEOUT_MS);
+          setSqliteBusyTimeout(database, MAX_SQLITE_BUSY_TIMEOUT_MS);
           return readSqliteSchemaHeader(database, agentSchemaVersionForOwnership);
         },
       );

@@ -11,7 +11,7 @@ import { withTempDir } from "../test-utils/temp-dir.js";
 import { startRuntimePty } from "./tui-pty-test-support.js";
 
 it("keeps subsystem warnings off a remote terminal while retaining file logs and restoring console output", async () => {
-  await withTempDir("aurotrone-tui-console-", async (dir) => {
+  await withTempDir("max-tui-console-", async (dir) => {
     const server = await reserveTestPortListener({ offsets: [0], createListener: createServer });
     const gateway = new WebSocketServer({ server: server.listener });
     onTestFinished(async () => {
@@ -63,7 +63,7 @@ it("keeps subsystem warnings off a remote terminal while retaining file logs and
       });
     const cli = moduleUrl("../cli/tui-cli");
     const logPath = path.join(dir, "subsystem.log");
-    const configPath = path.join(dir, "aurotrone.json");
+    const configPath = path.join(dir, "max.json");
     await writeFile(
       configPath,
       JSON.stringify({
@@ -89,10 +89,10 @@ it("keeps subsystem warnings off a remote terminal while retaining file logs and
       {
         cwd: process.cwd(),
         env: {
-          AUROTRONE_STATE_DIR: dir,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_HOME: dir,
-          AUROTRONE_LOG_LEVEL: "warn",
+          MAX_STATE_DIR: dir,
+          MAX_CONFIG_PATH: configPath,
+          MAX_HOME: dir,
+          MAX_LOG_LEVEL: "warn",
           PI_PROGRAM_STATUS: "0",
         },
         exitTimeoutMs: 4_000,

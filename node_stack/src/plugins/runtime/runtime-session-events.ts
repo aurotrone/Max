@@ -1,4 +1,4 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import type { SessionEventTarget as HostTarget } from "../../auto-reply/reply/session-event-contract.js";
 import type { enqueueSessionEventForHost } from "../../auto-reply/reply/session-event-handoff.js";
 import type { SessionEventInteraction } from "../../auto-reply/reply/session-event-target.js";
@@ -19,7 +19,7 @@ export type ChannelInteractionOwner = Pick<
 };
 
 const targets = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginSessionEventTargets"),
+  Symbol.for("max.pluginSessionEventTargets"),
   () => new WeakMap<SessionEventTarget, { target: HostTarget; owner?: ChannelInteractionOwner }>(),
 );
 

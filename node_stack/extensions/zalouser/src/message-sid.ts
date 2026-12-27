@@ -1,4 +1,4 @@
-import { normalizeOptionalStringifiedId } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalStringifiedId } from "max/plugin-sdk/string-coerce-runtime";
 
 function parseZalouserMessageSidFull(
   value?: string | number | null,

@@ -14,8 +14,8 @@ import {
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import type { NodeWorkerSupervisorNodeProof } from "../node-registry-private.js";
 import {
@@ -47,7 +47,7 @@ const environmentMethods = await import("./environments.js");
 const dispatchTestMocks = getDispatchTestMocks();
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     await closeStateDatabaseForTest();
     cleanup();
   });
@@ -55,7 +55,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 
 const SLOT_RUNTIME_ID = "slot-runtime";
 
-// Aurotrone device placements run their turn on the Gateway and consume no worker slot; a plugin
+// Max device placements run their turn on the Gateway and consume no worker slot; a plugin
 // harness that declares slot use keeps capacity-aware Auto selection reachable.
 function useSlotDeviceSession(sessionId = dispatchTestSessionId): void {
   registerAgentHarness({
@@ -86,7 +86,7 @@ function useDeviceSession(agentRuntimeOverride?: string, sessionId = dispatchTes
             providerOverride: "openai",
           }
         : {}),
-      worktree: { id: "worktree-1", branch: "aurotrone/device-test", repoRoot: "/repo" },
+      worktree: { id: "worktree-1", branch: "max/device-test", repoRoot: "/repo" },
     }),
   );
   dispatchTestMocks.findLiveByOwner.mockReturnValue({
@@ -408,11 +408,11 @@ describe("sessions.dispatch device targets", () => {
     ])(
       "rotates the first host only after cleanup when it $name",
       async ({ afterAllocation, destroyFails, generation }) => {
-        const root = tempDirs.make("aurotrone-auto-device-retry-");
+        const root = tempDirs.make("max-auto-device-retry-");
         if (afterAllocation) {
-          openAurotroneStateDatabase();
+          openMaxStateDatabase();
         }
-        const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+        const database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
         const placements = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
         const first = await createHarness(database, placements, { destroyFails });
         const second = await createHarness(database, placements, {
@@ -561,7 +561,7 @@ describe("sessions.dispatch device targets", () => {
         declaredCommands: ["system.run"],
         commandPolicy: { allow: ["codex.exec-server.stdio.v1"] },
         expectedMessage:
-          "paired-device command codex.exec-server.stdio.v1 is not advertised by node device-1; enable the plugin or node capability that provides this command on that node, then restart the node (aurotrone node restart) and approve its updated command surface",
+          "paired-device command codex.exec-server.stdio.v1 is not advertised by node device-1; enable the plugin or node capability that provides this command on that node, then restart the node (max node restart) and approve its updated command surface",
       },
       {
         name: "declared but denied",
@@ -666,8 +666,8 @@ describe("sessions.dispatch device targets", () => {
   ])(
     "rejects a $name node before mutating placement or provisioning",
     async ({ nodes, expectedMessage, rejectedMessage }) => {
-      const root = tempDirs.make("aurotrone-session-dispatch-device-");
-      const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+      const root = tempDirs.make("max-session-dispatch-device-");
+      const database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
       const placements = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
       const harness = await createHarness(database, placements);
       const runtime = createDeviceWorkerRuntime({

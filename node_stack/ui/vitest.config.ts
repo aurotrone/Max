@@ -43,13 +43,13 @@ const workspaceSourceAliases = [
   ...sharedVitestConfig.resolve.alias.filter(
     (alias) =>
       alias.replacement.startsWith(`${path.join(repoRoot, "packages")}${path.sep}`) ||
-      (typeof alias.find === "string" && alias.find.startsWith("aurotrone/plugin-sdk/")),
+      (typeof alias.find === "string" && alias.find.startsWith("max/plugin-sdk/")),
   ),
 ];
 function includeUiTests(patterns: string[], env = process.env): string[] {
   const selected = intersectIncludePatterns(
     patterns.map((pattern) => path.posix.normalize(`ui/${pattern}`)),
-    loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", env),
+    loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", env),
     matchesVitestGlob,
   );
   return selected ? selected.map((pattern) => path.posix.relative("ui", pattern)) : patterns;
@@ -187,7 +187,7 @@ export function createUiBrowserVitestConfig(
     ["src/lib/chat/composer-draft-scan.browser.test.ts"],
     env,
   );
-  const runtimeFiles = loadPatternListFromEnv("AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE", env);
+  const runtimeFiles = loadPatternListFromEnv("MAX_VITEST_POST_SHARD_INCLUDE_FILE", env);
   const excludesBrowserFiles =
     runtimeFiles !== null &&
     filterFilesByPatterns(
@@ -231,9 +231,9 @@ export function createUiBrowserVitestConfig(
         "@noble/ed25519",
         "@noble/hashes/sha2.js",
         "@noble/hashes/utils.js",
-        "@aurotrone/normalization-core > libphonenumber-js/min",
-        "@aurotrone/normalization-core > libphonenumber-js/min/metadata",
-        "@aurotrone/uirouter",
+        "@max/normalization-core > libphonenumber-js/min",
+        "@max/normalization-core > libphonenumber-js/min/metadata",
+        "@max/uirouter",
         "@panzoom/panzoom",
         "@solidjs/signals",
         "@solidjs/testing-library",
@@ -326,7 +326,7 @@ export function createUiBrowserVitestConfig(
 function createUiTestSequencerPlugin(): Plugin {
   let partitionedShuffle = false;
   return {
-    name: "aurotrone:ui-test-sequencer",
+    name: "max:ui-test-sequencer",
     config(config) {
       partitionedShuffle = false;
       const sequence = config.test?.sequence;
@@ -337,7 +337,7 @@ function createUiTestSequencerPlugin(): Plugin {
         sequence?.shuffle === true ||
         (typeof sequence?.shuffle === "object" && sequence.shuffle.files);
       if (shuffleFiles) {
-        partitionedShuffle = Boolean(process.env.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE);
+        partitionedShuffle = Boolean(process.env.MAX_VITEST_POST_SHARD_INCLUDE_FILE);
         return undefined;
       }
       return { test: { sequence: { sequencer: UiRuntimePartitionSequencer } } };
@@ -450,7 +450,7 @@ export default defineConfig({
         },
       },
       { ...createUiBrowserVitestConfig(), extends: false },
-      ...(process.env.AUROTRONE_UI_WEBKIT === "1"
+      ...(process.env.MAX_UI_WEBKIT === "1"
         ? [{ ...createUiBrowserVitestConfig(process.env, "webkit"), extends: false }]
         : []),
       {

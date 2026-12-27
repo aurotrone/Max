@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { listDirectoryTreeStrict } from "max/plugin-sdk/file-access-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import * as tar from "tar/raw";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -25,21 +25,21 @@ describe.skipIf(process.platform === "win32")("offline runtime installation", ()
     const metadata = JSON.stringify({
       install: "bundle",
       buildId: "offline-build",
-      aurotroneVersion: "2026.8.1",
+      maxVersion: "2026.8.1",
       platforms: [{ platform: process.platform, arch: process.arch }],
     });
     const inventory = JSON.stringify([{ path: "node-runtime.json", sha256: digest(metadata) }]);
     for (const [name, bytes] of Object.entries({
       "package.json": JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         version: "2026.8.1",
         scripts: { postinstall: "exit 99" },
       }),
       "node-runtime.json": metadata,
       "node-runtime.manifest.json": inventory,
-      "aurotrone.mjs": `if (process.argv[2] !== "--version") throw new Error("Must not enroll or activate plugins");
+      "max.mjs": `if (process.argv[2] !== "--version") throw new Error("Must not enroll or activate plugins");
 if (["CRABBOX_WORKER_BOOTSTRAP_TOKEN", "CRABBOX_WORKER_SETUP_CODE", "CRABBOX_WORKER_CODEX_CONFIG"].some(key => process.env[key])) throw new Error("Forwarded credentials reached runtime probe");
-console.log("Aurotrone 2026.8.1");`,
+console.log("Max 2026.8.1");`,
     })) {
       await fs.writeFile(path.join(packageRoot, name), bytes);
     }
@@ -55,7 +55,7 @@ console.log("Aurotrone 2026.8.1");`,
       bytes: bytes.length,
       manifestSha256: digest(inventory),
       buildId: "offline-build",
-      aurotroneVersion: "2026.8.1",
+      maxVersion: "2026.8.1",
       enabledPluginIds: ["fixture"],
     };
     const workerBundle = {
@@ -64,7 +64,7 @@ console.log("Aurotrone 2026.8.1");`,
       bytes: worker.length,
       packageRelativePath: `worker-artifacts/${digest(worker)}.tgz`,
     };
-    const installedRoot = path.join(home, ".aurotrone-worker/node-runtimes", nodeBootstrap.sha256);
+    const installedRoot = path.join(home, ".max-worker/node-runtimes", nodeBootstrap.sha256);
     const execute = (command: string) =>
       run("bash", ["-c", command], {
         env: {
@@ -90,17 +90,17 @@ console.log("Aurotrone 2026.8.1");`,
     expect(readCrabboxRuntimeInstallation(result.stdout, current.identity).disposition).toBe(
       "installed",
     );
-    const installed = path.join(current.installedRoot, "node_modules/aurotrone");
+    const installed = path.join(current.installedRoot, "node_modules/max");
     expect(
       await fs.readFile(path.join(installed, current.workerBundle.packageRelativePath)),
     ).toEqual(await fs.readFile(current.workerBundle.localPath));
     expect(
       JSON.parse(await fs.readFile(path.join(installed, "package.json"), "utf8")),
     ).toMatchObject({
-      name: "aurotrone",
+      name: "max",
       version: "2026.8.1",
     });
-    await expect(fs.stat(path.join(current.home, ".aurotrone"))).rejects.toMatchObject({
+    await expect(fs.stat(path.join(current.home, ".max"))).rejects.toMatchObject({
       code: "ENOENT",
     });
     await fs.unlink(current.nodeBootstrap.localPath);
@@ -122,11 +122,11 @@ console.log("Aurotrone 2026.8.1");`,
     "verifies %s without repairing, pruning, binding Node or writing state",
     async (scenario, diagnosis) => {
       const current = await fixture();
-      const installed = path.join(current.installedRoot, "node_modules/aurotrone");
+      const installed = path.join(current.installedRoot, "node_modules/max");
       if (scenario !== "absent runtime") {
         const setup = await createCrabboxOfflineRuntimeSetup(current);
         await current.execute(setup.command);
-        await fs.rm(path.join(current.home, ".aurotrone-worker/runtime-node"), { recursive: true });
+        await fs.rm(path.join(current.home, ".max-worker/runtime-node"), { recursive: true });
         const archive = path.join(installed, current.workerBundle.packageRelativePath);
         await fs.writeFile(path.join(path.dirname(archive), `${"d".repeat(64)}.tgz`), "retained");
         if (scenario === "absent worker") {
@@ -139,7 +139,7 @@ console.log("Aurotrone 2026.8.1");`,
           await fs.writeFile(path.join(installed, "node-runtime.manifest.json"), "[]");
         }
         if (scenario === "broken CLI") {
-          await fs.writeFile(path.join(installed, "aurotrone.mjs"), "process.exit(1)");
+          await fs.writeFile(path.join(installed, "max.mjs"), "process.exit(1)");
         }
       }
       const snapshot = async () => {

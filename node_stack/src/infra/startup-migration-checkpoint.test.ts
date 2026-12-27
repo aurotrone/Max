@@ -3,27 +3,27 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { seedNativeVersionZeroState } from "../state/native-version-zero.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-  withAurotroneStateStartupMigrationCheckpointDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
-import { withStateMigrationBackupForTest } from "../state/aurotrone-state-schema.test-support.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+  withMaxStateStartupMigrationCheckpointDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { claimMaxStateOwnership } from "../state/max-state-ownership-operations.js";
+import { withStateMigrationBackupForTest } from "../state/max-state-schema.test-support.js";
 import { runClientCredentialOperation } from "./client-credential-store.js";
 import { generateStoredDeviceIdentity } from "./device-identity-material.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
-import { AurotroneStateOwnershipError } from "./sqlite-lifecycle-errors.js";
+import { MaxStateOwnershipError } from "./sqlite-lifecycle-errors.js";
 import {
   acquireStartupMigrationLeaseWithWait,
   STARTUP_MIGRATION_LEASE_TTL_MS,
 } from "./startup-migration-checkpoint.js";
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -33,8 +33,8 @@ const { DatabaseSync } = requireNodeSqlite();
 let env: NodeJS.ProcessEnv;
 let databasePath: string;
 beforeEach(() => {
-  env = { AUROTRONE_STATE_DIR: startupMigrationTempDirs.make("aurotrone-startup-migration-") };
-  databasePath = resolveAurotroneStateSqlitePath(env);
+  env = { MAX_STATE_DIR: startupMigrationTempDirs.make("max-startup-migration-") };
+  databasePath = resolveMaxStateSqlitePath(env);
 });
 async function acquireLease(
   options: Parameters<typeof acquireStartupMigrationLeaseWithWait>[0] = {},
@@ -73,7 +73,7 @@ async function assertReclaimed(stale: Lease, timeoutMs = 0) {
 }
 
 function overwriteStartupMigrationLeaseOwner(changes: { host?: string; startedAt?: number }): void {
-  withAurotroneStateStartupMigrationCheckpointDatabase(
+  withMaxStateStartupMigrationCheckpointDatabase(
     (db) => {
       for (const [key, value] of Object.entries(changes)) {
         db.prepare("UPDATE state_leases SET payload_json = json_set(payload_json, ?, ?)").run(
@@ -94,8 +94,8 @@ describe("startup migration lease", () => {
       meta: readRow("SELECT role, schema_version FROM schema_meta WHERE meta_key = 'primary'"),
       plugin: readRow("SELECT 1 AS present FROM sqlite_schema WHERE name = 'plugin_state_entries'"),
     }).toEqual({
-      version: { user_version: AUROTRONE_STATE_SCHEMA_VERSION },
-      meta: { role: "global", schema_version: AUROTRONE_STATE_SCHEMA_VERSION },
+      version: { user_version: MAX_STATE_SCHEMA_VERSION },
+      meta: { role: "global", schema_version: MAX_STATE_SCHEMA_VERSION },
       plugin: { present: 1 },
     });
   });
@@ -113,7 +113,7 @@ describe("startup migration lease", () => {
           .run(identity.deviceId, identity.publicKeyPem, identity.privateKeyPem);
       });
 
-      await withStateMigrationBackupForTest({ env }, () => openAurotroneStateDatabase({ env }));
+      await withStateMigrationBackupForTest({ env }, () => openMaxStateDatabase({ env }));
       using _ = await acquireLease({ owner: "native-bootstrap" });
       expect({
         version: readRow("PRAGMA user_version"),
@@ -123,8 +123,8 @@ describe("startup migration lease", () => {
           "SELECT config_key FROM exec_approvals_config WHERE config_key = 'current'",
         ),
       }).toEqual({
-        version: { user_version: AUROTRONE_STATE_SCHEMA_VERSION },
-        meta: { schema_version: AUROTRONE_STATE_SCHEMA_VERSION },
+        version: { user_version: MAX_STATE_SCHEMA_VERSION },
+        meta: { schema_version: MAX_STATE_SCHEMA_VERSION },
         legacy: undefined,
         approvals: { config_key: "current" },
       });
@@ -147,9 +147,9 @@ describe("startup migration lease", () => {
   it.each([false, true])(
     "fences a published ownership claim before the final lease write (cached handle: %s)",
     async (admittedOwner) => {
-      const database = runAurotroneStateWriteTransaction(({ db }) => db, { env });
+      const database = runMaxStateWriteTransaction(({ db }) => db, { env });
       if (!admittedOwner) {
-        closeAurotroneStateDatabaseForTest();
+        closeMaxStateDatabaseForTest();
       }
       const execTarget = admittedOwner ? database : DatabaseSync.prototype;
       const originalExec = execTarget.exec;
@@ -160,8 +160,8 @@ describe("startup migration lease", () => {
       ) {
         if ((sql === "BEGIN" || sql === "BEGIN IMMEDIATE") && !claimed) {
           claimed = true;
-          claimAurotroneStateOwnership("race-manager", {
-            env: { ...env, AUROTRONE_SUPERVISOR_MODE: "external" },
+          claimMaxStateOwnership("race-manager", {
+            env: { ...env, MAX_SUPERVISOR_MODE: "external" },
           });
         }
         return originalExec.call(this, sql);
@@ -169,7 +169,7 @@ describe("startup migration lease", () => {
 
       const acquisition = acquireLease({ owner: "unmarked", now: () => 1 });
       expect(claimed).toBe(true);
-      await expect(acquisition).rejects.toThrow(AurotroneStateOwnershipError);
+      await expect(acquisition).rejects.toThrow(MaxStateOwnershipError);
       exec.mockRestore();
 
       expect({
@@ -220,7 +220,7 @@ describe("startup migration lease", () => {
           ...clock,
         }),
       ).rejects.toThrow(
-        `Aurotrone startup migrations are already running for this state directory; retry after the other Aurotrone process finishes or after 1970-01-01T00:05:01.000Z. (held by pid ${process.pid})`,
+        `Max startup migrations are already running for this state directory; retry after the other Max process finishes or after 1970-01-01T00:05:01.000Z. (held by pid ${process.pid})`,
       );
       expect(clock.monotonicNow()).toBe(500);
       expect(readRow("SELECT owner FROM state_leases")).toEqual({ owner: "first" });
@@ -263,7 +263,7 @@ describe("startup migration lease", () => {
     "renews startup migration leases while the owner is still running (admitted owner: %s)",
     async (admittedOwner) => {
       if (admittedOwner) {
-        runAurotroneStateWriteTransaction(() => undefined, { env });
+        runMaxStateWriteTransaction(() => undefined, { env });
       }
       const lease = await acquireLease({ now: () => 1000, owner: "first" });
 
@@ -271,7 +271,7 @@ describe("startup migration lease", () => {
       expect(readRow("SELECT expires_at FROM state_leases")).toEqual({ expires_at: 600_000 });
 
       await expect(acquireLease({ now: () => 301_001, owner: "second" })).rejects.toThrow(
-        "Aurotrone startup migrations are already running",
+        "Max startup migrations are already running",
       );
 
       lease.release();
@@ -287,7 +287,7 @@ describe("startup migration lease", () => {
       owner: "second",
     });
 
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         expect(() => first.assertOwnedInTransaction(db)).toThrow(
           "startup migration lease was lost",
@@ -329,10 +329,10 @@ describe("startup migration lease", () => {
   });
 
   it("refuses future-version state databases before creating lease tables", async () => {
-    seedDatabase((db) => db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1};`));
+    seedDatabase((db) => db.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1};`));
 
     await expect(acquireLease({ now: () => 1000, owner: "first" })).rejects.toThrow(
-      `newer schema version ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`,
+      `newer schema version ${MAX_STATE_SCHEMA_VERSION + 1}`,
     );
 
     expect(

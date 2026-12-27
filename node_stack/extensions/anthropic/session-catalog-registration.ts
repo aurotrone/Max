@@ -1,16 +1,16 @@
 import { statSync } from "node:fs";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createLazyRuntimeModule,
   createLazyRuntimeSurface,
-} from "aurotrone/plugin-sdk/lazy-runtime";
+} from "max/plugin-sdk/lazy-runtime";
 import type {
-  AurotronePluginApi,
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeInvokePolicy,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import type { SessionCatalogProvider } from "aurotrone/plugin-sdk/session-catalog";
+  MaxPluginApi,
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeInvokePolicy,
+} from "max/plugin-sdk/plugin-entry";
+import type { SessionCatalogProvider } from "max/plugin-sdk/session-catalog";
 import { CLAUDE_CLI_BACKEND_ID, CLAUDE_CLI_ROUTE_PROBE_MODEL_IDS } from "./cli-constants.js";
 import { CLAUDE_LOCAL_SESSION_HOST_ID } from "./session-catalog-adoption.js";
 import { resolveClaudeTerminalExecutable } from "./session-catalog-executable.js";
@@ -53,11 +53,11 @@ function claudeProjectsAvailable(env: NodeJS.ProcessEnv): boolean {
   }
 }
 
-function currentConfig(api: AurotronePluginApi): AurotroneConfig {
-  return api.runtime.config.current() as AurotroneConfig;
+function currentConfig(api: MaxPluginApi): MaxConfig {
+  return api.runtime.config.current() as MaxConfig;
 }
 
-function registerClaudeSessionCatalog(api: AurotronePluginApi): void {
+function registerClaudeSessionCatalog(api: MaxPluginApi): void {
   const loadCatalogRuntime = createLazyRuntimeSurface(
     () => import("./session-catalog.js"),
     (module) => module.createClaudeSessionCatalogRuntime(api),
@@ -98,9 +98,9 @@ function registerClaudeSessionCatalog(api: AurotronePluginApi): void {
   api.registerSessionCatalog(provider);
 }
 
-function createClaudeSessionNodeHostCommands(): AurotronePluginNodeHostCommand[] {
+function createClaudeSessionNodeHostCommands(): MaxPluginNodeHostCommand[] {
   const commands: Array<
-    Pick<AurotronePluginNodeHostCommand, "command" | "duplex" | "isAvailable" | "handle">
+    Pick<MaxPluginNodeHostCommand, "command" | "duplex" | "isAvailable" | "handle">
   > = [
     {
       command: CLAUDE_SESSIONS_LIST_COMMAND,
@@ -139,7 +139,7 @@ function createClaudeSessionNodeHostCommands(): AurotronePluginNodeHostCommand[]
   );
 }
 
-export function createClaudeSessionNodeInvokePolicies(): AurotronePluginNodeInvokePolicy[] {
+export function createClaudeSessionNodeInvokePolicies(): MaxPluginNodeInvokePolicy[] {
   return [
     {
       commands: [
@@ -170,7 +170,7 @@ export function createClaudeSessionNodeInvokePolicies(): AurotronePluginNodeInvo
   ];
 }
 
-export function registerClaudeSessionDiscovery(api: AurotronePluginApi): void {
+export function registerClaudeSessionDiscovery(api: MaxPluginApi): void {
   if (!isClaudeSessionCatalogEnabled(api.pluginConfig)) {
     return;
   }

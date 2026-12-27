@@ -1,14 +1,14 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createEnteredGate, createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
+import { withMaxStateDatabaseReadSnapshot } from "../state/max-state-db-readonly.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   createGatewaySchedulerClock,
@@ -45,17 +45,17 @@ import type { PairedDevice } from "./device-pairing.types.js";
 import { sqliteWorkerOwnerProbe as probe } from "./sqlite-worker-owner-probe.test-support.js";
 
 let baseDir: string;
-let database: ReturnType<typeof openAurotroneStateDatabase>;
+let database: ReturnType<typeof openMaxStateDatabase>;
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    await closeAurotroneStateDatabaseByPathAsync(database.path);
+    await closeMaxStateDatabaseByPathAsync(database.path);
     cleanup();
   }),
 );
 
 beforeAll(() => {
   baseDir = tempDirs.make("pairing-publication-");
-  database = openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } });
+  database = openMaxStateDatabase({ env: { ...process.env, MAX_STATE_DIR: baseDir } });
 });
 
 function persistNodes(
@@ -65,7 +65,7 @@ function persistNodes(
   persistDevicePairingStoreState({ pendingById: {}, pairedByDeviceId }, baseDir, mode);
 }
 
-const inState = <T>(run: () => Promise<T>) => withEnvAsync({ AUROTRONE_STATE_DIR: baseDir }, run);
+const inState = <T>(run: () => Promise<T>) => withEnvAsync({ MAX_STATE_DIR: baseDir }, run);
 async function generationFor(id = "node") {
   return expectDefined(await inState(() => captureNodePairingGeneration(id)), `${id} generation`);
 }
@@ -73,9 +73,9 @@ async function generationFor(id = "node") {
 function holdWorker() {
   const entered = createDeferredCore();
   const release = createDeferredCore();
-  const run = stateWorker.runAurotroneStateWorkerOperation;
+  const run = stateWorker.runMaxStateWorkerOperation;
   const writer = vi
-    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+    .spyOn(stateWorker, "runMaxStateWorkerOperation")
     .mockImplementationOnce(async (...args) => {
       entered.resolve();
       await release.promise;
@@ -153,7 +153,7 @@ beforeEach(() => {
 
 test("keeps committed node bindings across bootstrap writes and caller-owned row edits", async () => {
   const snapshot = await readDevicePairingNodeSnapshot(baseDir);
-  const read = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+  const read = vi.spyOn(stateReads, "executeExistingMaxStateRead");
   try {
     expect(await readDevicePairingNodeSnapshot(baseDir)).toBe(snapshot);
     expect(read).not.toHaveBeenCalled();
@@ -244,7 +244,7 @@ test.for([
     const binding = getPublishedPairedDeviceBinding("node", baseDir);
     if (change === "metadata after a failed read") {
       using _ = vi
-        .spyOn(stateReads, "executeExistingAurotroneStateRead")
+        .spyOn(stateReads, "executeExistingMaxStateRead")
         .mockRejectedValueOnce(new Error("pairing read unavailable"));
       await expect(getPendingDevicePairing("unavailable", baseDir)).rejects.toThrow(
         "pairing read unavailable",
@@ -276,7 +276,7 @@ test.for([
       );
       const committedBinding = change === "token revocation" ? null : binding;
       expect(getPublishedPairedDeviceBinding("node", baseDir)).toEqual(committedBinding);
-      using read = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+      using read = vi.spyOn(stateReads, "executeExistingMaxStateRead");
       using index = vi.spyOn(Object, "fromEntries");
       const updated = await readDevicePairingNodeSnapshot(baseDir);
       expect(updated).not.toBe(snapshot);
@@ -408,13 +408,13 @@ test.each([
 
 test("keeps inspection snapshot bytes without republishing revoked node authority", async () => {
   const nodes = await readDevicePairingNodeSnapshot(baseDir);
-  await withAurotroneStateDatabaseReadSnapshot(
+  await withMaxStateDatabaseReadSnapshot(
     async () => {
       const historical = JSON.stringify(await listDevicePairingReadOnly(baseDir));
       await removePairedDevice("node", baseDir);
       expect(getPublishedPairedDeviceBinding("node", baseDir)).toBeNull();
       expect(JSON.stringify(await listDevicePairingReadOnly(baseDir))).toBe(historical);
-      using read = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+      using read = vi.spyOn(stateReads, "executeExistingMaxStateRead");
       const currentNodes = await readDevicePairingNodeSnapshot(baseDir);
       expect(currentNodes).not.toBe(nodes);
       expect(currentNodes.paired).toEqual([]);
@@ -429,7 +429,7 @@ test("keeps inspection snapshot bytes without republishing revoked node authorit
         })),
       ).toBe(0);
     },
-    { path: database.path, env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } },
+    { path: database.path, env: { ...process.env, MAX_STATE_DIR: baseDir } },
   );
 });
 
@@ -467,11 +467,11 @@ test.each(["worker commit", "native owner commit"] as const)(
     expect(getPublishedPairedDeviceBinding("node", baseDir)).not.toBeNull();
     persistNodes({ node: (await getPairedDevice("node", baseDir))! });
     const releaseRead = createDeferredCore();
-    const originalRead = stateReads.executeExistingAurotroneStateRead;
+    const originalRead = stateReads.executeExistingMaxStateRead;
     const readProduced = createDeferredCore<Awaited<ReturnType<typeof originalRead>>>();
     const { entered: mutationQueued, release: releaseMutation, writer } = holdWorker();
     const read = vi
-      .spyOn(stateReads, "executeExistingAurotroneStateRead")
+      .spyOn(stateReads, "executeExistingMaxStateRead")
       .mockImplementationOnce(async (...args) => {
         try {
           const reply = await originalRead(...args);
@@ -533,8 +533,8 @@ test("retires prepared nodes after a native owner commit and database close", as
   expect(deleted).not.toBe(snapshot);
   expect(deleted.paired).toEqual([]);
   expect(deleted.bindings.size).toBe(0);
-  await closeAurotroneStateDatabaseByPathAsync(database.path);
-  database = openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } });
+  await closeMaxStateDatabaseByPathAsync(database.path);
+  database = openMaxStateDatabase({ env: { ...process.env, MAX_STATE_DIR: baseDir } });
   const reopened = await readDevicePairingNodeSnapshot(baseDir);
   expect(reopened).not.toBe(deleted);
   expect(reopened.paired).toEqual([]);

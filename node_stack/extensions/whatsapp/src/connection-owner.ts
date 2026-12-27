@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   acquireFileLock,
   FILE_LOCK_STALE_ERROR_CODE,
   FILE_LOCK_TIMEOUT_ERROR_CODE,
   type FileLockHandle,
-} from "aurotrone/plugin-sdk/file-lock";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/file-lock";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import { resolveUserPath } from "max/plugin-sdk/text-utility-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 
 const WHATSAPP_CONNECTION_OWNER_BUSY_CODE = "whatsapp_connection_owner_busy";
 
@@ -20,7 +20,7 @@ export class WhatsAppConnectionOwnerBusyError extends Error {
     options?: ErrorOptions,
   ) {
     super(
-      "WhatsApp connection is locked. If no other process is using it, run aurotrone doctor for recovery steps.",
+      "WhatsApp connection is locked. If no other process is using it, run max doctor for recovery steps.",
       options,
     );
     this.name = "WhatsAppConnectionOwnerBusyError";

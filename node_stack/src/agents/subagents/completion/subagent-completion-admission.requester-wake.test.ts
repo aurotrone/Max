@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { observeHostDataSql } from "../../../../test/helpers/sqlite-statement-execution-counter.js";
 import * as sessionAccessor from "../../../config/sessions/session-accessor.js";
@@ -8,8 +8,8 @@ import {
   loadTranscriptEvents,
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
-import { runAurotroneStateWriteTransaction } from "../../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import { runMaxStateWriteTransaction } from "../../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
 import { loadPendingFinalDeliveryPayload } from "../registry/subagent-delivery-state.js";
 import { subagentRuns } from "../registry/subagent-registry-memory.js";
 import { restoreSubagentRunsFromDisk } from "../registry/subagent-registry-persistence.js";
@@ -42,7 +42,7 @@ import type { RequesterWakeCommittedWrite } from "./subagent-completion-mutation
 vi.mock("../registry/subagent-registry.js", () => ({ resumeSubagentRun: vi.fn() }));
 
 describe("persisted subagent requester wakes", () => {
-  const db = useCompletionDatabase("aurotrone-subagent-wake-");
+  const db = useCompletionDatabase("max-subagent-wake-");
 
   const persistOwner = (input: ReturnType<typeof records>) =>
     seedSubagentCompletionOwner({
@@ -92,7 +92,7 @@ describe("persisted subagent requester wakes", () => {
     input.subagent.execution.outcome = { status: "error", error: "Gateway stopped" };
     for (const member of batch) {
       member.subagent.requesterStorePath = path.join(
-        process.env.AUROTRONE_STATE_DIR!,
+        process.env.MAX_STATE_DIR!,
         "sessions.json",
       );
     }
@@ -149,7 +149,7 @@ describe("persisted subagent requester wakes", () => {
       mutateRequesterCompletionBatch({
         entries: [input.subagent],
         operation: { kind: "complete" },
-        context: captureAurotroneStateWorkerContext(),
+        context: captureMaxStateWorkerContext(),
         assertCurrent() {
           if (subagentRuns.get(input.subagent.runId) !== input.subagent) {
             throw new Error("Retirement lost its exact registered owner");
@@ -166,7 +166,7 @@ describe("persisted subagent requester wakes", () => {
     }
     const receipt = committed;
     expect(loadRegistry().has(input.subagent.runId)).toBe(false);
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       () => {
         const sql = observeHostDataSql();
         try {
@@ -485,7 +485,7 @@ describe("persisted subagent requester wakes", () => {
     "retains the known outcome for unchanged siblings when one member is $change (delivered=$delivered, cut=$cut)",
     async ({ change, delivered, cut }) => {
       vi.useFakeTimers();
-      const originalStateDir = process.env.AUROTRONE_STATE_DIR!;
+      const originalStateDir = process.env.MAX_STATE_DIR!;
       const inputs = wakeBatch("run", "second", "third");
       const [first, second, third] = [inputs[0]!, inputs[1]!, inputs[2]!];
       for (const input of inputs) {
@@ -535,7 +535,7 @@ describe("persisted subagent requester wakes", () => {
         expect(finalized).not.toHaveBeenCalled();
         if (cut === "committed") {
           expect(publication.retainedBeforePublication).toBe(true);
-          process.env.AUROTRONE_STATE_DIR = originalStateDir;
+          process.env.MAX_STATE_DIR = originalStateDir;
           expect(stored(first)?.delivery?.status).toBe("delivered");
           expect(currentRun(first).requesterSettleWake).toBeDefined();
           await restoreSubagentRunsFromDisk({ runs: subagentRuns });
@@ -627,7 +627,7 @@ describe("persisted subagent requester wakes", () => {
         );
         expect(systemEvents(db.value)).toEqual([]);
       } finally {
-        process.env.AUROTRONE_STATE_DIR = originalStateDir;
+        process.env.MAX_STATE_DIR = originalStateDir;
         publication.restore();
         db.value.db.exec("DROP TRIGGER IF EXISTS reject_outcome");
         driver.controller.clearRuntimeState();

@@ -1,11 +1,11 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { VERSION } from "../version.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.js";
 import { shouldWarnOnTouchedVersion } from "./version.js";
 
 export const ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV =
-  "AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS";
+  "MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS";
 
 export type FutureConfigActionBlock = {
   action: string;
@@ -18,7 +18,7 @@ export type FutureConfigActionBlock = {
 type FutureConfigGuardParams = {
   action: string;
   snapshot?: Pick<ConfigFileSnapshot, "config" | "sourceConfig"> | null;
-  config?: AurotroneConfig | null;
+  config?: MaxConfig | null;
   currentVersion?: string;
   env?: Record<string, string | undefined>;
   serviceMode?: boolean;
@@ -60,11 +60,11 @@ export function resolveFutureConfigActionBlock(
     action: params.action,
     currentVersion,
     touchedVersion,
-    message: `Refusing to ${params.action} because this Aurotrone binary (${currentVersion}) is older than the config last written by Aurotrone ${touchedVersion}.`,
+    message: `Refusing to ${params.action} because this Max binary (${currentVersion}) is older than the config last written by Max ${touchedVersion}.`,
     hints: [
-      "Run the newer aurotrone binary on PATH, or reinstall the intended gateway service from the newer install.",
+      "Run the newer max binary on PATH, or reinstall the intended gateway service from the newer install.",
       params.serviceMode
-        ? "For an intentional downgrade, restore a verified pre-update backup with its matching Aurotrone release. See https://docs.aurotrone.ai/cli/update/repair-and-recovery#downgrade."
+        ? "For an intentional downgrade, restore a verified pre-update backup with its matching Max release. See https://docs.max.ai/cli/update/repair-and-recovery#downgrade."
         : `Set ${ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV}=1 only for an intentional downgrade or recovery action.`,
     ],
   };

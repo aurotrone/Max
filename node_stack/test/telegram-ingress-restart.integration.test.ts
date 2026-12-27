@@ -1,11 +1,11 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { loadTelegramNativePipelineFixture } from "../extensions/telegram/test-api.js";
 import * as prepared from "../src/agents/prepared-model-runtime.js";
 import { resetInboundDedupe } from "../src/auto-reply/reply/inbound-dedupe.js";
 import { createChannelIngressQueue } from "../src/channels/message/ingress-queue.js";
 import { resolveIngressRetryDelayMs } from "../src/channels/message/ingress-retry-policy.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { waitForAbortSignal } from "../src/infra/abort-signal.js";
 import {
   captureSessionControllerStopCandidates,
@@ -27,7 +27,7 @@ const {
 it.each(["text", "photo", "buffered"])(
   "replays %s once after a controller restart during Telegram preparation",
   async (kind) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       commands: { native: false },
       messages: { inbound: { debounceMs: kind === "buffered" ? 50 : 0 } },
       channels: { telegram: { dmPolicy: "open", allowFrom: ["*"], streaming: { mode: "off" } } },
@@ -69,7 +69,7 @@ it.each(["text", "photo", "buffered"])(
     );
     const telegram = expectDefined(capture.inputs[0]?.sourceAdapter?.signal, "Telegram signal");
     const stopped = stopSession({ source: "restart", capture });
-    expect(signal.reason).toMatchObject({ code: "AUROTRONE_RESTART_ABORT" });
+    expect(signal.reason).toMatchObject({ code: "MAX_RESTART_ABORT" });
     expect(telegram.aborted).toBe(false);
     await first;
     await stopped.settled;

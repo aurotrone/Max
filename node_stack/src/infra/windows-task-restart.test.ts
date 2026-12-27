@@ -2,7 +2,7 @@ import { spawnSync, type SpawnOptions } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { getWindowsCmdExePath } from "./windows-install-roots.js";
@@ -10,20 +10,20 @@ import { decodeWindowsLauncherScript } from "./windows-launcher-encoding.js";
 import { relaunchGatewayScheduledTask } from "./windows-task-restart.js";
 
 const spawnMock = vi.hoisted(() => vi.fn());
-const resolvePreferredAurotroneTmpDirMock = vi.hoisted(() => vi.fn(() => os.tmpdir()));
+const resolvePreferredMaxTmpDirMock = vi.hoisted(() => vi.fn(() => os.tmpdir()));
 const resolveTaskScriptPathMock = vi.hoisted(() => vi.fn<(env: NodeJS.ProcessEnv) => string>());
 const resolveWindowsOemEncodingMock = vi.hoisted(() => vi.fn((): string | null => null));
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("max/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:child_process")>("node:child_process"),
     { spawn: spawnMock },
   );
 });
 // mock-isolation: keep launcher scripts inside the test-owned temporary root.
-vi.mock("./tmp-aurotrone-dir.js", () => ({
-  resolvePreferredAurotroneTmpDir: resolvePreferredAurotroneTmpDirMock,
+vi.mock("./tmp-max-dir.js", () => ({
+  resolvePreferredMaxTmpDir: resolvePreferredMaxTmpDirMock,
 }));
 vi.mock("../daemon/schtasks-layout.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/schtasks-layout.js")>()),
@@ -117,26 +117,26 @@ afterEach(() => {
 });
 
 beforeEach(() => {
-  process.argv = [process.execPath, "C:\\Aurotrone\\dist\\entry.js", "gateway", "--port", "18789"];
+  process.argv = [process.execPath, "C:\\Max\\dist\\entry.js", "gateway", "--port", "18789"];
   unref.mockReset();
   spawnMock
     .mockReset()
     .mockImplementation((_file: string, _args: string[], options: SpawnOptions) => {
-      scriptPath = options.env?.AUROTRONE_RESTART_SCRIPT;
+      scriptPath = options.env?.MAX_RESTART_SCRIPT;
       return { unref };
     });
-  resolvePreferredAurotroneTmpDirMock.mockReset().mockReturnValue(tempDirs.make("task-restart-"));
+  resolvePreferredMaxTmpDirMock.mockReset().mockReturnValue(tempDirs.make("task-restart-"));
   resolveTaskScriptPathMock.mockReset().mockImplementation((env) => {
     const home = env.USERPROFILE || env.HOME || os.homedir();
-    return path.join(home, ".aurotrone", "gateway.cmd");
+    return path.join(home, ".max", "gateway.cmd");
   });
   resolveWindowsOemEncodingMock.mockReset().mockReturnValue(null);
 });
 
 it("writes a detached schtasks relaunch helper", () => {
-  const tmpDir = tempDirs.make("aurotrone &(restart)!%OS%-");
-  resolvePreferredAurotroneTmpDirMock.mockReturnValue(tmpDir);
-  const result = relaunchGatewayScheduledTask({ AUROTRONE_PROFILE: "work" });
+  const tmpDir = tempDirs.make("max &(restart)!%OS%-");
+  resolvePreferredMaxTmpDirMock.mockReturnValue(tmpDir);
+  const result = relaunchGatewayScheduledTask({ MAX_PROFILE: "work" });
   const cmdExePath = getWindowsCmdExePath();
   const spawnCall = expectDefined(spawnMock.mock.calls[0], "restart helper spawn call");
   expect(spawnMock).toHaveBeenCalledOnce();
@@ -152,12 +152,12 @@ it("writes a detached schtasks relaunch helper", () => {
     "$deadline = [DateTime]::UtcNow.AddSeconds(",
     "} while ([DateTime]::UtcNow -lt $deadline)",
     "gateway-restart.log",
-    'aurotrone restart attempt source=windows-task-handoff target="Aurotrone Gateway (work)"',
+    'max restart attempt source=windows-task-handoff target="Max Gateway (work)"',
     "Get-NetTCPConnection -LocalPort 18789 -State Listen",
     `$listener.OwningProcess -eq ${process.pid}`,
     "$candidate.ExecutablePath -eq",
     "$candidate.CommandLine -match ($boundary + $entry + $boundary)",
-    'schtasks /Run /TN "Aurotrone Gateway (work)" >>',
+    'schtasks /Run /TN "Max Gateway (work)" >>',
     'del "%~f0" >nul 2>&1',
   ]) {
     expect(script).toContain(fragment);
@@ -177,7 +177,7 @@ it.each([
 ] as const)("handles restart failure at %s", (failure, profile, finished, launched) => {
   const { commands, output } = executeRestart(
     (line) => (failure && line.includes(failure) ? 1 : 0),
-    { AUROTRONE_PROFILE: profile, AUROTRONE_GATEWAY_PORT: "18789" },
+    { MAX_PROFILE: profile, MAX_GATEWAY_PORT: "18789" },
   );
   expect([
     commands.some((line) => line.startsWith("schtasks /Run")),
@@ -186,11 +186,11 @@ it.each([
     commands.some((line) => line.includes("Get-NetTCPConnection")),
   ]).toEqual([launched, finished, !finished, launched]);
   if (failure === "WaitForExit") {
-    expect(output).toContain("aurotrone --profile work gateway restart --force");
+    expect(output).toContain("max --profile work gateway restart --force");
   }
   if (failure === "Get-NetTCPConnection") {
     expect(output).toContain("restart failed source=windows-task-handoff");
-    expect(output).toContain("aurotrone gateway restart --force");
+    expect(output).toContain("max gateway restart --force");
     expect(commands.filter((line) => line.startsWith("schtasks /Run"))).toHaveLength(1);
   }
   if (failure === "schtasks /Run") {
@@ -200,7 +200,7 @@ it.each([
 });
 
 it("retains an unidentified Gateway", () => {
-  process.argv = [process.execPath, "C:\\Aurotrone\\dist\\entry.js", "gateway"];
+  process.argv = [process.execPath, "C:\\Max\\dist\\entry.js", "gateway"];
   const result = relaunchGatewayScheduledTask({});
   expect(result.ok).toBe(false);
   expect(result.detail).toContain("Cannot identify the Gateway entrypoint and port");
@@ -208,13 +208,13 @@ it("retains an unidentified Gateway", () => {
 });
 
 it("isolates task names from PowerShell observation", () => {
-  process.argv[1] = "C:\\Aurotrone\\Bob's ‘gateway’ ‚‛\\entry.js";
+  process.argv[1] = "C:\\Max\\Bob's ‘gateway’ ‚‛\\entry.js";
   resolveWindowsOemEncodingMock.mockReturnValue("utf8");
   const observations: string[][] = [];
-  for (const taskName of ["Aurotrone Gateway", "Aurotrone Gateway (Bob's work)"]) {
+  for (const taskName of ["Max Gateway", "Max Gateway (Bob's work)"]) {
     const result = relaunchGatewayScheduledTask({
-      AUROTRONE_STATE_DIR: path.join(os.tmpdir(), "Bob-restart-logs"),
-      AUROTRONE_WINDOWS_TASK_NAME: taskName,
+      MAX_STATE_DIR: path.join(os.tmpdir(), "Bob-restart-logs"),
+      MAX_WINDOWS_TASK_NAME: taskName,
     });
     expect(result.ok).toBe(true);
     const script = readScript();
@@ -225,7 +225,7 @@ it("isolates task names from PowerShell observation", () => {
   expect(observations[0]).toHaveLength(2);
   expect(observations[1]).toEqual(observations[0]);
   expect(observations[0]?.[1]).toContain(
-    "$entry = [regex]::Escape('C:\\Aurotrone\\Bob''s ‘‘gateway’’ ‚‚‛‛\\entry.js')",
+    "$entry = [regex]::Escape('C:\\Max\\Bob''s ‘‘gateway’’ ‚‚‛‛\\entry.js')",
   );
 });
 
@@ -234,17 +234,17 @@ it("roundtrips marked CJK task names", () => {
   const result = relaunchGatewayScheduledTask({
     HOME: "C:\\ocw-test",
     USERPROFILE: "C:\\ocw-test",
-    AUROTRONE_STATE_DIR: "C:\\ocw-test\\state",
-    AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Gateway (隆)",
+    MAX_STATE_DIR: "C:\\ocw-test\\state",
+    MAX_WINDOWS_TASK_NAME: "Max Gateway (隆)",
   });
   expect(result.ok).toBe(true);
   const raw = fs.readFileSync(expectDefined(scriptPath, "helper path"));
   expect(
-    raw.toString("latin1").startsWith("@chcp 936 >nul\r\n@rem aurotrone-launcher-encoding=gbk\r\n"),
+    raw.toString("latin1").startsWith("@chcp 936 >nul\r\n@rem max-launcher-encoding=gbk\r\n"),
   ).toBe(true);
   expect(raw.toString("utf8")).not.toContain("隆");
   const script = decodeWindowsLauncherScript({ buffer: raw });
   expect(script.startsWith("@echo off\r\n")).toBe(true);
-  expect(script).toContain('schtasks /Run /TN "Aurotrone Gateway (隆)" >>');
+  expect(script).toContain('schtasks /Run /TN "Max Gateway (隆)" >>');
   expect(script).toContain('del "%~f0" >nul 2>&1');
 });

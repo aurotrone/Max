@@ -1,24 +1,24 @@
-import { toImageDataUrl } from "aurotrone/plugin-sdk/image-generation";
+import { toImageDataUrl } from "max/plugin-sdk/image-generation";
 import {
   readGeneratedVideoAsset,
   resolveGeneratedMediaMaxBytes,
-} from "aurotrone/plugin-sdk/media-generation-runtime";
-import { resolvePositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/media-generation-runtime";
+import { resolvePositiveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { isProviderApiKeyConfiguredAsync } from "max/plugin-sdk/provider-auth";
 import {
   assertOkOrThrowHttpError,
   createProviderOperationDeadline,
   readProviderJsonResponse,
   resolveProviderOperationTimeoutMs,
   type ProviderOperationDeadline,
-} from "aurotrone/plugin-sdk/provider-http";
-import { sleep } from "aurotrone/plugin-sdk/runtime-env";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/provider-http";
+import { sleep } from "max/plugin-sdk/runtime-env";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   formatUnsupportedVideoReferenceInputError,
   normalizeVideoGenerationDuration,
@@ -27,7 +27,7 @@ import {
   type VideoGenerationModeCapabilities,
   type VideoGenerationProviderCapabilities,
   type VideoGenerationRequest,
-} from "aurotrone/plugin-sdk/video-generation";
+} from "max/plugin-sdk/video-generation";
 import { resolveFalHttpRequestConfig } from "./http-config.js";
 
 const DEFAULT_FAL_QUEUE_BASE_URL = "https://queue.fal.run";

@@ -21,10 +21,10 @@ import { CURRENT_SESSION_VERSION } from "../../config/sessions/version.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import { exactToolGrant } from "../../shared/tool-grant.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { prepareCronRunAdmission } from "../run-admission.js";
 import { CronSessionLifecycleClaimError } from "../run-authority.js";
@@ -87,7 +87,7 @@ it.each([
   ],
   [
     "unrelated",
-    "The agent didn’t start because Aurotrone found conflicting session records for this run. Wait a moment, then try running it again.",
+    "The agent didn’t start because Max found conflicting session records for this run. Wait a moment, then try running it again.",
   ],
 ])("explains a preparation conflict with work from the %s run", async (heldId, message) => {
   const storePath = path.join(sessionDirs.make(), "sessions.json");
@@ -126,7 +126,7 @@ describe("syncCronSessionLiveSelection", () => {
     const entry = makeSessionEntry({
       modelProvider: "openai",
       model: "gpt-5.6-luna",
-      agentRuntimeOverride: "aurotrone",
+      agentRuntimeOverride: "max",
       contextTokens: 272_000,
       contextTokensSource: "runtime",
       contextBudgetStatus: {} as NonNullable<SessionEntry["contextBudgetStatus"]>,
@@ -201,9 +201,9 @@ describe("createPersistCronSessionEntry", () => {
       const storePath =
         storage === "file"
           ? path.join(dir, "sessions.json")
-          : resolveIncognitoAurotroneAgentSqlitePath({
+          : resolveIncognitoMaxAgentSqlitePath({
               agentId: target.agentId,
-              env: { AUROTRONE_STATE_DIR: dir },
+              env: { MAX_STATE_DIR: dir },
             });
       const memory =
         storage === "memory"
@@ -336,7 +336,7 @@ describe("createPersistCronSessionEntry", () => {
     if (!target.path) {
       throw new Error("expected SQLite database path");
     }
-    const database = openAurotroneAgentDatabase({
+    const database = openMaxAgentDatabase({
       agentId: target.agentId ?? "main",
       path: target.path,
     });
@@ -350,7 +350,7 @@ describe("createPersistCronSessionEntry", () => {
       expect(events[1]?.type).toBe("reset");
       expect(events).toHaveLength(2);
     } finally {
-      closeAurotroneAgentDatabasesForTest();
+      closeMaxAgentDatabasesForTest();
     }
     expect(cronSession.store[agentSessionKey]?.sessionId).toBe("cron-next-window");
     expect(cronSession.resetBoundaryPending).toBeUndefined();
@@ -881,4 +881,4 @@ describe("createPersistCronSessionEntry", () => {
   });
 });
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cron-session-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-cron-session-");

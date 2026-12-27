@@ -1,12 +1,12 @@
 import crypto from "node:crypto";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { closeActiveMemorySearchManager } from "aurotrone/plugin-sdk/memory-host-search";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import { closeActiveMemorySearchManager } from "max/plugin-sdk/memory-host-search";
 import type {
-  AurotronePluginApi,
-  AurotronePluginToolContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+  MaxPluginApi,
+  MaxPluginToolContext,
+} from "max/plugin-sdk/plugin-entry";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { readActiveMemoryConfig } from "./config.js";
 import {
   CACHE_SWEEP_INTERVAL_MS,
@@ -25,7 +25,7 @@ type ActiveRecallRunEntry = {
 };
 const activeRecallRuns = new Map<string, ActiveRecallRunEntry>();
 const timeoutCircuitBreaker = new Map<string, CircuitBreakerEntry>();
-type MemoryAudience = NonNullable<AurotronePluginToolContext["memoryAudience"]>;
+type MemoryAudience = NonNullable<MaxPluginToolContext["memoryAudience"]>;
 
 export function buildMemoryAudienceCacheIdentity(audience: MemoryAudience | undefined): string {
   if (!audience) {
@@ -69,7 +69,7 @@ export function resetCircuitBreaker(key: string): void {
 }
 
 export function scheduleMemorySearchCleanupAfterTimeout(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   logPrefix: string,
   agentId: string,
 ): Promise<void> {

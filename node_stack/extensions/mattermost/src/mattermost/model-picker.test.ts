@@ -3,11 +3,11 @@ import {
   getSessionEntryAsync,
   type SessionEntry,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/session-store-runtime";
+import { closeMaxAgentDatabasesAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterAll, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../runtime-api.js";
+import type { MaxConfig } from "../../runtime-api.js";
 import {
   parseMattermostModelPickerContext,
   renderMattermostModelSummaryView,
@@ -19,7 +19,7 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterAll(async () => {
-    await closeAurotroneAgentDatabasesAsync(sessionRoot);
+    await closeMaxAgentDatabasesAsync(sessionRoot);
     cleanup();
   });
 });
@@ -107,7 +107,7 @@ describe("Mattermost model picker", () => {
 
   it("falls back to the routed agent default model when no override is stored", async () => {
     const testDir = tempDirs.make("case-", sessionRoot);
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { store: path.join(testDir, "{agentId}.json") },
       agents: {
         defaults: { model: "anthropic/claude-opus-4-5" },

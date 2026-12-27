@@ -1,7 +1,7 @@
 import { isStandaloneRuntimeExecutable } from "../../cli-invocation.mjs";
 import { isTruthyEnvValue } from "../infra/env.js";
 
-const BUNDLED_PLUGIN_DEV_RELOAD_ENV = "AUROTRONE_DEV_RELOAD_BUNDLED_PLUGINS";
+const BUNDLED_PLUGIN_DEV_RELOAD_ENV = "MAX_DEV_RELOAD_BUNDLED_PLUGINS";
 
 export type BundledPluginDevReloadMode = { enabled: boolean; ignoredWarning?: string };
 

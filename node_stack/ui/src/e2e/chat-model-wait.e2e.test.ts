@@ -99,7 +99,7 @@ suite.define(() => {
           phase: "commentary",
           content: "First result.",
           timestamp: Date.now(),
-          __aurotrone: { id: "first-response", seq: 1, runId },
+          __max: { id: "first-response", seq: 1, runId },
         },
       });
       await expect.poll(() => working.count()).toBe(0);

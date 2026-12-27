@@ -8,25 +8,25 @@ import { SQLITE_IDLE_HANDLE_TTL_MS } from "../../infra/sqlite-handle-lifecycle.j
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as workerProbe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { assertNoAurotroneAgentDatabaseLeases } from "../../state/aurotrone-agent-db-lease.js";
-import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { assertNoMaxAgentDatabaseLeases } from "../../state/max-agent-db-lease.js";
+import { closeCachedMaxAgentDatabase } from "../../state/max-agent-db-lifecycle.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabaseByPathAsync as closeDatabase,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  isAurotroneAgentDatabaseOpen,
-  openAurotroneAgentDatabase as openDatabase,
-  resolveAurotroneAgentSqlitePath as databasePathFor,
-  type AurotroneAgentDatabaseOptions,
-} from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabaseByPathAsync as closeDatabase,
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  isMaxAgentDatabaseOpen,
+  openMaxAgentDatabase as openDatabase,
+  resolveMaxAgentSqlitePath as databasePathFor,
+  type MaxAgentDatabaseOptions,
+} from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db-cache.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseForTest,
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { getSessionTranscriptReconcileWorkerPoolSnapshot as poolSnapshot } from "./session-transcript-reconcile-pool.js";
@@ -68,15 +68,15 @@ beforeEach(() => setRuntimeConfigSnapshot({}));
 afterEach(() => clearRuntimeConfigSnapshot());
 
 async function closeDatabases() {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 }
 
 async function withFakeClockState(label: string, run: () => Promise<void>) {
   const stateDir = tempDirs.make(label);
-  await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
     setRuntimeConfigSnapshot({});
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
@@ -91,7 +91,7 @@ async function withFakeClockState(label: string, run: () => Promise<void>) {
   });
 }
 
-function scopeFor(sessionId: string, options: AurotroneAgentDatabaseOptions = { agentId: "main" }) {
+function scopeFor(sessionId: string, options: MaxAgentDatabaseOptions = { agentId: "main" }) {
   return {
     ...options,
     agentId: options.agentId ?? "main",
@@ -119,7 +119,7 @@ type TerminalType = Extract<
 
 function countAgentDatabaseLeases(pathname: string, env?: NodeJS.ProcessEnv): number {
   // SAFETY: SQLite COUNT(*) always returns one row with the numeric alias requested here.
-  const row = openAurotroneStateDatabase({ env })
+  const row = openMaxStateDatabase({ env })
     .db.prepare(
       `SELECT COUNT(*) AS count
        FROM agent_database_leases
@@ -130,7 +130,7 @@ function countAgentDatabaseLeases(pathname: string, env?: NodeJS.ProcessEnv): nu
 }
 
 function createCleanupFenceProbe() {
-  const stateDatabase = openAurotroneStateDatabase();
+  const stateDatabase = openMaxStateDatabase();
   let lockHeld = false;
   let plannerLeaseId: string | undefined;
   const planStarted = createDeferred();
@@ -186,8 +186,8 @@ async function waitForCurrentProjection(databasePath: string, sessionId: string)
 
 describe("session transcript reconcile worker lifecycle", () => {
   it("queues dirty agents behind one reusable fleet worker and releases each database lease", async () => {
-    const stateDir = tempDirs.make("aurotrone-reconcile-fleet-");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const stateDir = tempDirs.make("max-reconcile-fleet-");
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     setRuntimeConfigSnapshot({});
     const agents = Array.from({ length: 8 }, (_, index) => ({ agentId: `fleet-${index}`, env }));
     const sessionId = "fleet-session";
@@ -291,19 +291,19 @@ describe("session transcript reconcile worker lifecycle", () => {
   }, 30_000);
 
   it("drains later fixture owners without waiting for an unrelated state directory", async () => {
-    const root = tempDirs.make("aurotrone-reconcile-scope-");
+    const root = tempDirs.make("max-reconcile-scope-");
     const stateDir = path.join(root, "state");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     setRuntimeConfigSnapshot({});
     const first = { agentId: "main", env };
     const later = { agentId: "later", env };
     const unrelated = {
       agentId: "main",
-      env: { ...env, AUROTRONE_STATE_DIR: `${stateDir}-unrelated` },
+      env: { ...env, MAX_STATE_DIR: `${stateDir}-unrelated` },
     };
     const runOperation = reconcilePool.runSessionTranscriptReconcileOperation;
     const operationSpy = vi.spyOn(reconcilePool, "runSessionTranscriptReconcileOperation");
-    const startDeferred = (options: AurotroneAgentDatabaseOptions) => {
+    const startDeferred = (options: MaxAgentDatabaseOptions) => {
       const release = createDeferred();
       operationSpy.mockImplementationOnce((run, owner) =>
         runOperation(async (operation) => {
@@ -333,7 +333,7 @@ describe("session transcript reconcile worker lifecycle", () => {
       await timers.setImmediate();
       expect(settled).toBe(true);
       expect(isReconciling(unrelated)).toBe(true);
-      expect(isAurotroneAgentDatabaseOpen(databasePathFor(unrelated))).toBe(false);
+      expect(isMaxAgentDatabaseOpen(databasePathFor(unrelated))).toBe(false);
     } finally {
       operationSpy.mockRestore();
       releaseFirst.resolve();
@@ -347,16 +347,16 @@ describe("session transcript reconcile worker lifecycle", () => {
         await closeDatabase(databasePathFor(options));
       }
       for (const options of [first, unrelated]) {
-        await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(options.env));
+        await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(options.env));
       }
     }
   });
 
   it("resolves one session before unrelated projection repair completes", async () => {
-    const stateDir = tempDirs.make("aurotrone-active-transcript-");
+    const stateDir = tempDirs.make("max-active-transcript-");
     const scope = {
       agentId: "main",
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
       sessionId: "active-transcript-test",
       sessionKey: "agent:main:active-transcript-test",
     };
@@ -433,8 +433,8 @@ describe("session transcript reconcile worker lifecycle", () => {
   }, 30_000);
 
   it("awaits pending-pass backoff while coalescing writes and keeping ready sessions available", async () => {
-    const stateDir = tempDirs.make("aurotrone-reconcile-backoff-");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const stateDir = tempDirs.make("max-reconcile-backoff-");
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     setRuntimeConfigSnapshot({});
     const databaseOptions = { agentId: "main", env };
     const scope = scopeFor("reconcile-backoff", databaseOptions);
@@ -515,7 +515,7 @@ describe("session transcript reconcile worker lifecycle", () => {
   it.each([false, true])(
     "keeps canonical publication distinct from parent cache eviction (explicit close: %s)",
     (explicitClose) =>
-      withFakeClockState("aurotrone-reconcile-retained-", async () => {
+      withFakeClockState("max-reconcile-retained-", async () => {
         const databaseOptions = { agentId: "main" };
         const scope = scopeFor("retained-primary", databaseOptions);
         const canonical = observeCanonicalWriterLeases();
@@ -542,13 +542,13 @@ describe("session transcript reconcile worker lifecycle", () => {
             expect(countAgentDatabaseLeases(database.path)).toBe(3);
             expect(database.db.isOpen).toBe(true);
             if (explicitClose) {
-              expect(closeAurotroneAgentDatabaseByPath(database.path)).toBe(true);
+              expect(closeMaxAgentDatabaseByPath(database.path)).toBe(true);
               expect(database.db.isOpen).toBe(false);
-              expect(() => assertNoAurotroneAgentDatabaseLeases("main")).toThrow(
+              expect(() => assertNoMaxAgentDatabaseLeases("main")).toThrow(
                 "still open in another process",
               );
             } else {
-              closeCachedAurotroneAgentDatabase(database);
+              closeCachedMaxAgentDatabase(database);
               expect(database.db.isOpen).toBe(false);
               expectLeases(database.path, canonicalLeaseId, plannerLeaseId);
             }
@@ -583,7 +583,7 @@ describe("session transcript reconcile worker lifecycle", () => {
   it.each(["clean", "worker-create", "preflight-transaction", "preflight-commit"] as const)(
     "releases its handle for idle retirement after %s preflight/worker startup",
     (mode) =>
-      withFakeClockState("aurotrone-reconcile-startup-release-", async () => {
+      withFakeClockState("max-reconcile-startup-release-", async () => {
         const options = { agentId: "main" };
         const scope = scopeFor("startup-release", options);
         await seed(scope, "startup-message", "Startup release");
@@ -645,7 +645,7 @@ describe("session transcript reconcile worker lifecycle", () => {
   ])(
     "keeps the operation pending until lease release after $expectedTerminal",
     ({ expectedTerminal, failAfterFirstPlan }) =>
-      withFakeClockState("aurotrone-transcript-worker-cleanup-", async () => {
+      withFakeClockState("max-transcript-worker-cleanup-", async () => {
         const primarySessionId = "cleanup-primary";
         const primaryScope = scopeFor(primarySessionId);
         const canonical = observeCanonicalWriterLeases();

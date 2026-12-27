@@ -1,12 +1,12 @@
 import {
   runEngineWorkerWrite,
   type DatabaseEngineInput,
-} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+} from "max/plugin-sdk/database-engine-worker-runtime";
 import {
   requestSqliteWorkerOperationAdmission,
   type SqliteWorkerBackend,
   type SqliteWorkerCommand,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import type {
   WorkboardSqliteOperations,
   WorkboardSqliteWorkerOperations,

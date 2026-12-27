@@ -1,17 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import {
   resetConfigRuntimeState,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionAcpMeta, SessionEntry } from "../../config/sessions/types.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { seedCanonicalAcpSessionMeta } from "./session-meta-fixture.test-support.js";
 import { createAcpMeta } from "./session-meta-lifecycle.test-support.js";
 import { listAcpSessionEntries, upsertAcpSessionMeta } from "./session-meta.js";
@@ -39,10 +39,10 @@ async function listWithoutHostSql(scope: Parameters<typeof listAcpSessionEntries
 }
 
 it("lists SQLite ACP rows while joining current session-store entries", () =>
-  withTestDir({ prefix: "aurotrone-acp-meta-" }, async (dir) => {
-    const env = { ...process.env, AUROTRONE_STATE_DIR: dir };
+  withTestDir({ prefix: "max-acp-meta-" }, async (dir) => {
+    const env = { ...process.env, MAX_STATE_DIR: dir };
     const storePath = path.join(dir, "agents", "codex", "sessions", "sessions.json");
-    const databasePath = path.join(dir, "state", "aurotrone.sqlite");
+    const databasePath = path.join(dir, "state", "max.sqlite");
     const scope = { cfg: {}, env, databasePath };
     const sessionKey = "agent:codex:acp:s1";
     const saved = {
@@ -53,8 +53,8 @@ it("lists SQLite ACP rows while joining current session-store entries", () =>
     const acp = meta("codex-s1", { mode: "oneshot", state: "running", lastActivityAt: 321 });
     await seed({ ...scope, storePath }, sessionKey, { ...saved, updatedAt: 100 }, acp);
 
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     const entries = await listWithoutHostSql(scope);
     expect(entries).toMatchObject([
       {
@@ -89,8 +89,8 @@ it("lists SQLite ACP rows while joining current session-store entries", () =>
   }));
 
 it("loads cold runtime config and joins entries without main-thread SQL", () =>
-  withAurotroneTestState({ label: "acp-list-cold-config" }, async (state) => {
-    const cfg: AurotroneConfig = { agents: { ownership: "explicit", entries: { codex: {} } } };
+  withMaxTestState({ label: "acp-list-cold-config" }, async (state) => {
+    const cfg: MaxConfig = { agents: { ownership: "explicit", entries: { codex: {} } } };
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
     const sessionKey = "agent:codex:acp:cold-config";
@@ -100,8 +100,8 @@ it("loads cold runtime config and joins entries without main-thread SQL", () =>
       { sessionId: "cold-config", updatedAt: 100 },
       meta("cold-config"),
     );
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     resetConfigRuntimeState();
     expect(await listWithoutHostSql({})).toMatchObject([
       {
@@ -113,8 +113,8 @@ it("loads cold runtime config and joins entries without main-thread SQL", () =>
   }));
 
 it.each(["state", "agent"] as const)("does not create a missing %s store", (missing) =>
-  withTestDir({ prefix: "aurotrone-acp-list-missing-" }, async (dir) => {
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(dir, "missing") };
+  withTestDir({ prefix: "max-acp-list-missing-" }, async (dir) => {
+    const env = { ...process.env, MAX_STATE_DIR: path.join(dir, "missing") };
     if (missing === "agent") {
       seedCanonicalAcpSessionMeta({
         env,
@@ -122,12 +122,12 @@ it.each(["state", "agent"] as const)("does not create a missing %s store", (miss
         sessionId: "missing",
         meta: meta("missing"),
       });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
     expect(await listWithoutHostSql({ cfg: {}, env })).toEqual([]);
-    expect(fs.existsSync(path.join(env.AUROTRONE_STATE_DIR, "agents"))).toBe(false);
+    expect(fs.existsSync(path.join(env.MAX_STATE_DIR, "agents"))).toBe(false);
     if (missing === "state") {
-      expect(fs.existsSync(env.AUROTRONE_STATE_DIR)).toBe(false);
+      expect(fs.existsSync(env.MAX_STATE_DIR)).toBe(false);
     }
   }),
 );

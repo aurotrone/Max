@@ -1,7 +1,7 @@
-import { classifyAttachmentBytes } from "@aurotrone/media-core/attachment-classify";
-import { inspectBase64 } from "@aurotrone/media-core/base64";
-import { MAX_IMAGE_BYTES } from "@aurotrone/media-core/constants";
-import { mimeTypeFromFilePath, normalizeMimeType } from "@aurotrone/media-core/mime";
+import { classifyAttachmentBytes } from "@max/media-core/attachment-classify";
+import { inspectBase64 } from "@max/media-core/base64";
+import { MAX_IMAGE_BYTES } from "@max/media-core/constants";
+import { mimeTypeFromFilePath, normalizeMimeType } from "@max/media-core/mime";
 import {
   readImageMetadataFromHeader,
   readImageMetadataFromPrefix,

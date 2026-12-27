@@ -1,4 +1,4 @@
-import { createLegacyPrivateNetworkDoctorContract } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { createLegacyPrivateNetworkDoctorContract } from "max/plugin-sdk/runtime-doctor-migrations";
 
 const contract = createLegacyPrivateNetworkDoctorContract({
   channelKey: "tlon",

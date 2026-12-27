@@ -1,5 +1,5 @@
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   captureSessionSharingMemoryFacts,
   SessionMutationFactsUnavailableError,
@@ -8,13 +8,13 @@ import type { SessionFactsRequest } from "./session-sharing-target.types.js";
 
 export function prepareMemorySessionMutationFacts(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentId: string;
     canonicalKey: string;
     allowMissing?: true;
     storageReady?: SessionFactsRequest["storageReady"];
   },
-  assertRoutingCurrent: (cfg: AurotroneConfig) => void,
+  assertRoutingCurrent: (cfg: MaxConfig) => void,
 ) {
   const { agentId, canonicalKey } = params;
   let memoryActive = true;
@@ -40,7 +40,7 @@ export function prepareMemorySessionMutationFacts(
     prepareRead() {
       return undefined;
     },
-    readCurrent(cfg: AurotroneConfig) {
+    readCurrent(cfg: MaxConfig) {
       assertRoutingCurrent(cfg);
       return memory.readCurrent();
     },

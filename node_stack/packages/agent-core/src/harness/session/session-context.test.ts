@@ -1,4 +1,4 @@
-import type { AssistantMessage, ProviderReplayState } from "@aurotrone/llm-core";
+import type { AssistantMessage, ProviderReplayState } from "@max/llm-core";
 import { expect, it } from "vitest";
 import { SYSTEM_PROMPT_UPDATE_HEADER } from "../../operator-messages.js";
 import type { AgentMessage } from "../../types.js";
@@ -23,7 +23,7 @@ import { selectResetKeptMessageFacts } from "./tool-pairing-facts.js";
 import { collectToolPairingMessageFact, selectResetKeptEntries } from "./tool-result-pairing.js";
 
 const timestamp = "2026-07-17T00:00:00.000Z";
-const historyPrelude = Symbol.for("aurotrone.sessionHistoryPrelude");
+const historyPrelude = Symbol.for("max.sessionHistoryPrelude");
 const model = { provider: "test-provider", modelId: "test-model" };
 
 const entryBase = (id: string, parentId: string | null) => ({ id, parentId, timestamp });
@@ -144,7 +144,7 @@ it.each(["reply", "model-change"])(
   "ignores a synthetic %s when selecting the inference model",
   (kind) => {
     const artifact = assistant("artifact", "answer", "Delivered reply");
-    artifact.message.provider = "aurotrone";
+    artifact.message.provider = "max";
     artifact.message.model = "command";
     const context = buildSessionContext([
       assistant("answer", null, "Provider answer"),
@@ -153,7 +153,7 @@ it.each(["reply", "model-change"])(
         : {
             type: "model_change",
             ...entryBase("command-model", "answer"),
-            provider: "aurotrone",
+            provider: "max",
             modelId: "command",
           },
     ]);
@@ -173,7 +173,7 @@ it.each([
   "retires only operators from an earlier prompt series across %s",
   (boundary, expectedOperators) => {
     const operator = (id: string, kind: "prompt-update" | "runtime-context") =>
-      custom(id, "user", "aurotrone.system-update", {
+      custom(id, "user", "max.system-update", {
         kind,
         turnScoped: kind === "runtime-context",
       });
@@ -192,7 +192,7 @@ it.each([
           : {
               type: "custom",
               ...entryBase("boundary", "answer"),
-              customType: "aurotrone.system-prompt",
+              customType: "max.system-prompt",
               data: { restart: boundary === "prompt-restart" },
             },
       operator("new-update", "prompt-update"),
@@ -220,9 +220,9 @@ it.each([true, false])(
       custom(
         id,
         parentId,
-        "aurotrone.runtime-context",
+        "max.runtime-context",
         {
-          source: "aurotrone-runtime-context",
+          source: "max-runtime-context",
           runtimeContextCarrier: true,
           fragments: [
             { kind: "conversation-data", text: "Facts" },
@@ -238,7 +238,7 @@ it.each([true, false])(
       {
         type: "custom",
         ...entryBase("boundary", "answer"),
-        customType: "aurotrone.system-prompt",
+        customType: "max.system-prompt",
         data: { restart },
       },
       user("next", "boundary", "Next"),
@@ -257,11 +257,11 @@ it.each([true, false])(
 it.each([
   ["extension-context", { runtimeContextCarrier: false }, false],
   [
-    "aurotrone.runtime-context",
-    { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
+    "max.runtime-context",
+    { source: "max-runtime-context", runtimeContextCarrier: true },
     true,
   ],
-  ["aurotrone.system-update", { kind: "runtime-context", turnScoped: true }, true],
+  ["max.system-update", { kind: "runtime-context", turnScoped: true }, true],
 ] as const)(
   "keeps runtime carriers with their user at compaction boundaries (carrier=%s)",
   (customType, details, runtimeContextCarrier) => {
@@ -297,13 +297,13 @@ it.each([
 
 it.each(["activity", "shell"])("keeps excluded %s in history but out of model input", (kind) => {
   const activity = customMessage("Context compacted", {
-    customType: "aurotrone.context-compaction",
+    customType: "max.context-compaction",
     excludeFromContext: true,
   });
   const runtimeContext = customMessage("Model-visible runtime context", {
-    customType: "aurotrone.runtime-context",
+    customType: "max.runtime-context",
     display: false,
-    details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
+    details: { source: "max-runtime-context", runtimeContextCarrier: true },
   });
   const hidden =
     kind === "activity"
@@ -424,7 +424,7 @@ it("selects background reset context from detached facts without validating disc
     {
       ...entryBase("invalid", null),
       type: "custom",
-      customType: "aurotrone.background-result-placement",
+      customType: "max.background-result-placement",
       data: {},
     },
     user("kept", "invalid", "USER_PAYLOAD"),
@@ -433,16 +433,16 @@ it("selects background reset context from detached facts without validating disc
       "kept",
       Object.assign(
         assistantMessage("BACKGROUND_PAYLOAD", {
-          provider: "aurotrone",
+          provider: "max",
           model: "automation-result",
         }),
-        { excludeFromContext: true, aurotroneModelPlacement: "pending" },
+        { excludeFromContext: true, maxModelPlacement: "pending" },
       ),
     ),
     {
       ...entryBase("placement", "pending"),
       type: "custom",
-      customType: "aurotrone.background-result-placement",
+      customType: "max.background-result-placement",
       data: { afterEntryId: "kept", resultEntryIds: ["pending"] },
     },
     reset("reset", "placement", "kept"),
@@ -482,7 +482,7 @@ it.each([
       {
         ...entryBase("marker-1", null),
         type: "custom",
-        customType: "aurotrone.background-result-placement",
+        customType: "max.background-result-placement",
         data: data as never,
       } satisfies Entry,
       user("new", "marker-1", "NEW_PAYLOAD"),

@@ -6,14 +6,14 @@ description: "Exact directory observations and synchronous identity assertions f
 # Directory identity
 
 Use `readDirectoryIdentity()` and `assertDirectoryIdentitySync()` from
-`@aurotrone/fs-safe/advanced` when an application owns a staging or recovery flow
+`@max/fs-safe/advanced` when an application owns a staging or recovery flow
 and needs to verify that a pathname still identifies an observed directory.
 
 ```ts
 import {
   readDirectoryIdentity,
   assertDirectoryIdentitySync,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 
 const expected = await readDirectoryIdentity(directoryPath);
 await prepareOutput();

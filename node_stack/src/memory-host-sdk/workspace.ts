@@ -1,11 +1,11 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import {
   listAgentIds,
   resolveAgentWorkspaceDir,
   resolveDefaultAgentId,
 } from "../agents/agent-scope.js";
 import { resolveWorkspaceStateIdentity } from "../agents/workspace-state-identity.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 type MemoryWorkspace = {
   workspaceDir: string;
   agentIds: string[];
@@ -65,7 +65,7 @@ export function isSameMemoryCalendarDay(
 }
 
 export function resolveMemoryWorkspaces(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: MemoryWorkspaceOptions = {},
 ): MemoryWorkspace[] {
   const agentIds = listAgentIds(cfg);
@@ -98,7 +98,7 @@ export function resolveMemoryWorkspaces(
 }
 
 export function resolveMemoryWorkspace(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   workspaceDir: string,
   options: MemoryWorkspaceOptions = {},
 ): MemoryWorkspace | undefined {

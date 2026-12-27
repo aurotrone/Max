@@ -92,7 +92,7 @@ export async function prepareMcpAppExtensionRuntime(options: GatewayRequestHandl
   const workspaceDir = target.entry.spawnedWorkspaceDir ?? resolveAgentWorkspaceDir(cfg, agentId);
   const requesterId = resolveMcpAppRequesterId(options.client);
   const registered = harnessId ? getRegisteredAgentHarness(harnessId) : undefined;
-  if (harnessId !== "aurotrone" && !registered) {
+  if (harnessId !== "max" && !registered) {
     throw new Error("The selected session harness is unavailable");
   }
   const harness = registered?.harness;
@@ -102,7 +102,7 @@ export async function prepareMcpAppExtensionRuntime(options: GatewayRequestHandl
     toolOverrides: target.entry.toolOverrides,
   });
   let lease: SessionMcpRuntimeLease | undefined;
-  if (harnessId !== "aurotrone") {
+  if (harnessId !== "max") {
     if (!harness?.loadMcpToolCatalog || !harness.acquireMcpAppRuntime) {
       throw new Error("The session harness cannot open MCP Apps");
     }

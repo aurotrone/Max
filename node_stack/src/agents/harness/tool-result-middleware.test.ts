@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type {
   AgentToolResultMiddlewareEvent,
-  AurotroneAgentToolResult,
+  MaxAgentToolResult,
 } from "../../plugins/agent-tool-result-middleware-types.js";
 import { createAgentToolResultMiddlewareRunner } from "./tool-result-middleware.js";
 
 type Runner = ReturnType<typeof createAgentToolResultMiddlewareRunner>;
 function apply(
   runner: Runner,
-  result: AurotroneAgentToolResult,
+  result: MaxAgentToolResult,
   event: Partial<Omit<AgentToolResultMiddlewareEvent, "result">> = {},
 ) {
   return runner.applyToolResultMiddleware({
@@ -20,7 +20,7 @@ function apply(
   });
 }
 function applyNative(
-  block: AurotroneAgentToolResult["content"][number],
+  block: MaxAgentToolResult["content"][number],
   details: unknown = {},
   toolName = "message",
 ) {
@@ -28,9 +28,9 @@ function applyNative(
   return apply(runner, resultOf([block], details), { toolName });
 }
 function resultOf(
-  content: AurotroneAgentToolResult["content"],
+  content: MaxAgentToolResult["content"],
   details: unknown,
-): AurotroneAgentToolResult {
+): MaxAgentToolResult {
   return { content, details };
 }
 const text = (value: string) => ({ type: "text" as const, text: value });
@@ -55,7 +55,7 @@ const deliveryFailure = {
 describe("createAgentToolResultMiddlewareRunner", () => {
   it("delivers tool result unchanged when no middleware is registered", async () => {
     const original = textResult("delivered", cyclicDetails({ ok: true, messageId: "abc" }));
-    const runner = createAgentToolResultMiddlewareRunner({ runtime: "aurotrone" }, []);
+    const runner = createAgentToolResultMiddlewareRunner({ runtime: "max" }, []);
 
     expect(await apply(runner, original)).toBe(original);
   });

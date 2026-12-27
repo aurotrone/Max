@@ -1,14 +1,14 @@
-import { createAccountListHelpers, mergeAccountConfig } from "aurotrone/plugin-sdk/account-helpers";
+import { createAccountListHelpers, mergeAccountConfig } from "max/plugin-sdk/account-helpers";
 import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   normalizeOptionalAccountId,
-} from "aurotrone/plugin-sdk/account-id";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/account-id";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { BuzzAccountIdSchema, type BuzzConfig, type BuzzConfigInput } from "./config-schema.js";
 import { parseBuzzTarget } from "./target.js";
 
-function resolveChannelConfig(cfg: AurotroneConfig): BuzzConfigInput | undefined {
+function resolveChannelConfig(cfg: MaxConfig): BuzzConfigInput | undefined {
   return cfg.channels?.buzz;
 }
 
@@ -25,7 +25,7 @@ export const {
 });
 
 export function resolveBuzzAccountConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): { accountId: string; config: BuzzConfig; configPath: string; allowEnv: boolean } {
   const requestedId = params.accountId?.trim();

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { reserveSqliteWorkerInputPreparation } from "../infra/sqlite-worker-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
 import {
   createPluginBlobStoreForTests,
   resetPluginBlobStoreForTests,
@@ -11,7 +11,7 @@ describe("plugin-blob-store.admission", () => {
   const dirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
       try {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         resetPluginBlobStoreForTests();
       } finally {
         cleanup();
@@ -20,7 +20,7 @@ describe("plugin-blob-store.admission", () => {
   );
   const MIB = 1024 * 1024;
   function fixture() {
-    const env = { ...process.env, AUROTRONE_STATE_DIR: dirs.make("blob-input-preparation-") };
+    const env = { ...process.env, MAX_STATE_DIR: dirs.make("blob-input-preparation-") };
     const store = createPluginBlobStoreForTests(
       "blob-admission",
       {

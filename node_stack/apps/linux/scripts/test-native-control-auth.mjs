@@ -11,27 +11,27 @@ function fixture({ origin = config.origin, pathname = "/control/chat", child = f
   window.top = child ? {} : window;
   const location = { origin, pathname };
   new Function("window", "location", `return (${source});`)(window, location)({ ...config, legacyAuth });
-  return { window, location, ready: (token = "document-token") => listeners.get("aurotrone:gateway-ready")?.({detail: {token}}) };
+  return { window, location, ready: (token = "document-token") => listeners.get("max:gateway-ready")?.({detail: {token}}) };
 }
 
 test("bridge only installs in the configured top-level dashboard without bootstrap credentials", () => {
   for (const options of [{ origin: "https://other.example" }, { pathname: "/control-other" }, { child: true }]) {
     const {window} = fixture(options);
-    assert.equal(window.AurotroneNativeGatewayAuth, undefined);
-    assert.equal(window.__AUROTRONE_NATIVE_CONTROL_AUTH__, undefined);
+    assert.equal(window.MaxNativeGatewayAuth, undefined);
+    assert.equal(window.__MAX_NATIVE_CONTROL_AUTH__, undefined);
   }
   const {window} = fixture();
-  assert.deepEqual(window.__AUROTRONE_NATIVE_CONTROL_AUTH__, { gatewayUrl: config.gatewayUrl, nativeConnectAuth: true });
+  assert.deepEqual(window.__MAX_NATIVE_CONTROL_AUTH__, { gatewayUrl: config.gatewayUrl, nativeConnectAuth: true });
 });
 
 test("accepted shared bootstrap fields remain usable by released UIs without replacing native signing", () => {
   for (const legacyAuth of [{token: "accepted-token"}, {password: "accepted-password"}, {}]) {
     const {window} = fixture({legacyAuth});
-    assert.deepEqual(window.__AUROTRONE_NATIVE_CONTROL_AUTH__, {
+    assert.deepEqual(window.__MAX_NATIVE_CONTROL_AUTH__, {
       gatewayUrl: config.gatewayUrl, ...legacyAuth,
       ...("password" in legacyAuth ? {token: null} : {}), nativeConnectAuth: true,
     });
-    assert.equal(typeof window.AurotroneNativeGatewayAuth.postMessage, "function");
+    assert.equal(typeof window.MaxNativeGatewayAuth.postMessage, "function");
   }
 });
 
@@ -44,7 +44,7 @@ test("challenge waits for document readiness and uses its native route token", a
     assert.deepEqual(args, { message: { type:"connectAuth", challenge }, token:"current-document" });
     return expected;
   }});
-  const pending = fixtureValue.window.AurotroneNativeGatewayAuth.postMessage(JSON.stringify(challenge));
+  const pending = fixtureValue.window.MaxNativeGatewayAuth.postMessage(JSON.stringify(challenge));
   await Promise.resolve();
   assert.equal(calls, 0);
   fixtureValue.ready("current-document");
@@ -59,7 +59,7 @@ test("retired document or changed origin discards late native credentials", asyn
     const invoked = new Promise(resolve => { entered = resolve; });
     const value = fixture({ invoke: () => { entered(); return new Promise(resolve => {reply = resolve;}); } });
     value.ready();
-    const pending = value.window.AurotroneNativeGatewayAuth.postMessage(JSON.stringify(challenge));
+    const pending = value.window.MaxNativeGatewayAuth.postMessage(JSON.stringify(challenge));
     await invoked;
     invalidate(value);
     reply({id:challenge.id, result:{auth:{deviceToken:"not-for-retired-document"}}});
@@ -73,7 +73,7 @@ test("retired document or changed origin discards late native credentials", asyn
 test("native failures remain explicit without a browser-identity fallback", async () => {
   const value = fixture({invoke: async () => {throw new Error("Native Gateway grant unavailable");}});
   value.ready();
-  const response = await value.window.AurotroneNativeGatewayAuth.postMessage(JSON.stringify(challenge));
+  const response = await value.window.MaxNativeGatewayAuth.postMessage(JSON.stringify(challenge));
   assert.equal(response.id, challenge.id);
   assert.match(response.error, /grant unavailable/);
   assert.equal(response.result, undefined);

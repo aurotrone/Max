@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { prerelease as parseSemverPrerelease, satisfies as satisfiesSemver } from "semver";
 import { PLUGIN_INSTALL_ERROR_CODE, type PluginInstallFailureResult } from "./install-types.js";
 import { checkMinHostVersion } from "./min-host-version.js";
@@ -15,13 +15,13 @@ function normalizePartialComparableVersion(version: string): {
 }
 
 function normalizePluginApiVersionForComparator(version: string, target: string): string {
-  const normalizedCorrection = AUROTRONE_NUMERIC_CORRECTION_PATTERN.exec(version.trim())?.[1];
+  const normalizedCorrection = MAX_NUMERIC_CORRECTION_PATTERN.exec(version.trim())?.[1];
   if (normalizedCorrection) {
     return normalizedCorrection;
   }
   return parseSemverPrerelease(normalizePartialComparableVersion(target).version)
     ? version
-    : (AUROTRONE_RELEASE_SUFFIX_PATTERN.exec(version.trim())?.[1] ?? version);
+    : (MAX_RELEASE_SUFFIX_PATTERN.exec(version.trim())?.[1] ?? version);
 }
 
 function satisfiesComparator(version: string, token: string): boolean {
@@ -58,9 +58,9 @@ function satisfiesSemverRange(version: string, range: string): boolean {
   return tokens.every((token) => satisfiesComparator(version, token));
 }
 
-const AUROTRONE_RELEASE_SUFFIX_PATTERN =
+const MAX_RELEASE_SUFFIX_PATTERN =
   /^[vV]?(\d{4}\.[1-9]\d?\.[1-9]\d*)(?:-\d+|-(?:alpha|beta|rc)\.\d+)$/i;
-const AUROTRONE_NUMERIC_CORRECTION_PATTERN = /^[vV]?(\d{4}\.[1-9]\d?\.[1-9]\d*)-\d+$/;
+const MAX_NUMERIC_CORRECTION_PATTERN = /^[vV]?(\d{4}\.[1-9]\d?\.[1-9]\d*)-\d+$/;
 
 type PackagePluginApiRangeResult = { ok: true; range?: string } | { ok: false; error: string };
 
@@ -75,18 +75,18 @@ export function resolvePackagePluginApiRange(
     return { ok: true };
   }
   if (!isRecord(compat)) {
-    return { ok: false, error: "package.json aurotrone.compat must be an object" };
+    return { ok: false, error: "package.json max.compat must be an object" };
   }
   if (!("pluginApi" in compat)) {
     return { ok: true };
   }
   const pluginApi = compat.pluginApi;
   if (typeof pluginApi !== "string") {
-    return { ok: false, error: "package.json aurotrone.compat.pluginApi must be a string" };
+    return { ok: false, error: "package.json max.compat.pluginApi must be a string" };
   }
   const range = pluginApi.trim();
   if (!range) {
-    return { ok: false, error: "package.json aurotrone.compat.pluginApi must not be empty" };
+    return { ok: false, error: "package.json max.compat.pluginApi must not be empty" };
   }
   return { ok: true, range };
 }
@@ -107,7 +107,7 @@ type PackageCompatibilityParams = {
   allowLegacyBareSemver?: boolean;
 };
 
-export function checkAurotronePackageCompatibility(params: PackageCompatibilityParams) {
+export function checkMaxPackageCompatibility(params: PackageCompatibilityParams) {
   const { currentHostVersion } = params;
   const installMetadata = isRecord(params.packageMetadata)
     ? params.packageMetadata.install
@@ -132,10 +132,10 @@ export function checkAurotronePackageCompatibility(params: PackageCompatibilityP
   return { ok: true as const };
 }
 
-export function validateAurotronePackageInstallCompatibility(
+export function validateMaxPackageInstallCompatibility(
   params: PackageCompatibilityParams & { pluginId: string },
 ): PluginInstallFailureResult | null {
-  const compatibility = checkAurotronePackageCompatibility(params);
+  const compatibility = checkMaxPackageCompatibility(params);
   if (compatibility.ok) {
     return null;
   }
@@ -143,31 +143,31 @@ export function validateAurotronePackageInstallCompatibility(
     case "invalid":
       return {
         ok: false,
-        error: `invalid package.json aurotrone.install.minHostVersion: ${compatibility.error}`,
+        error: `invalid package.json max.install.minHostVersion: ${compatibility.error}`,
         code: PLUGIN_INSTALL_ERROR_CODE.INVALID_MIN_HOST_VERSION,
       };
     case "unknown_host_version":
       return {
         ok: false,
-        error: `plugin "${params.pluginId}" requires Aurotrone >=${compatibility.requirement.minimumLabel}, but this host version could not be determined. Re-run from a released build or set AUROTRONE_VERSION and retry.`,
+        error: `plugin "${params.pluginId}" requires Max >=${compatibility.requirement.minimumLabel}, but this host version could not be determined. Re-run from a released build or set MAX_VERSION and retry.`,
         code: PLUGIN_INSTALL_ERROR_CODE.UNKNOWN_HOST_VERSION,
       };
     case "incompatible":
       return {
         ok: false,
-        error: `plugin "${params.pluginId}" requires Aurotrone >=${compatibility.requirement.minimumLabel}, but this host is ${compatibility.currentVersion}. Upgrade Aurotrone and retry.`,
+        error: `plugin "${params.pluginId}" requires Max >=${compatibility.requirement.minimumLabel}, but this host is ${compatibility.currentVersion}. Upgrade Max and retry.`,
         code: PLUGIN_INSTALL_ERROR_CODE.INCOMPATIBLE_HOST_VERSION,
       };
     case "invalid_plugin_api":
       return {
         ok: false,
-        error: `invalid package.json aurotrone.compat.pluginApi: ${compatibility.error}`,
+        error: `invalid package.json max.compat.pluginApi: ${compatibility.error}`,
         code: PLUGIN_INSTALL_ERROR_CODE.INVALID_PLUGIN_API,
       };
     default:
       return {
         ok: false,
-        error: `plugin "${params.pluginId}" requires plugin API ${compatibility.range}, but this Aurotrone runtime exposes ${params.currentHostVersion}. Upgrade Aurotrone or install a compatible plugin version and retry.`,
+        error: `plugin "${params.pluginId}" requires plugin API ${compatibility.range}, but this Max runtime exposes ${params.currentHostVersion}. Upgrade Max or install a compatible plugin version and retry.`,
         code: PLUGIN_INSTALL_ERROR_CODE.INCOMPATIBLE_PLUGIN_API,
       };
   }

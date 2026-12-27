@@ -1,17 +1,17 @@
 import path from "node:path";
-import { MODEL_SELECTION_LOCKED_MESSAGE } from "aurotrone/plugin-sdk/model-session-runtime";
-import { upsertAuthProfileAsync } from "aurotrone/plugin-sdk/provider-auth";
+import { MODEL_SELECTION_LOCKED_MESSAGE } from "max/plugin-sdk/model-session-runtime";
+import { upsertAuthProfileAsync } from "max/plugin-sdk/provider-auth";
 import {
   deleteSessionEntry,
   getSessionEntry,
   resolveStorePath,
   upsertSessionEntry,
   type SessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import {
   observeHostDataSql,
   useSessionStoreTempDirs,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   buildCodexSupervisionTestConnectionFingerprint,
@@ -32,7 +32,7 @@ import {
   setCodexConversationPermissions as permissions,
 } from "./conversation-control.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-codex-control-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-codex-control-");
 
 function controlTarget(sessionFile: string) {
   const identity = { kind: "session" as const, agentId: "main", sessionId: sessionFile };
@@ -130,7 +130,7 @@ describe("codex conversation controls", () => {
   beforeEach(() => {
     resetCodexTestBindingStore();
     tempDir = sessionDirs.make();
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
+    vi.stubEnv("MAX_STATE_DIR", tempDir);
     sharedClientMocks.getSharedCodexAppServerClient.mockReset();
   });
 

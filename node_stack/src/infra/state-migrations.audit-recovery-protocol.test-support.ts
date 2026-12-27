@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { root } from "@aurotrone/fs-safe/root";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { root } from "@max/fs-safe/root";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import {
   readLegacyAuditSourceSnapshot,
   restoreInterruptedAuditRecoveryArchive,
@@ -63,6 +63,6 @@ try {
     }
   }
 } finally {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 }
 process.stdout.write(JSON.stringify(results));

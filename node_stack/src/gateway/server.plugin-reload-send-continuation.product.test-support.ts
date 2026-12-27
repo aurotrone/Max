@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
 import { createManagedHandoffTestBinding } from "../../test/helpers/managed-handoff-isolation.js";
@@ -44,7 +44,7 @@ import {
   type SessionControllerInput,
 } from "../sessions/session-controller.contracts.js";
 import * as mailboxSource from "../sessions/session-controller.mailbox-source.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import {
   output,
@@ -133,10 +133,10 @@ it.for(RELOAD_SEND_CONTINUATION_SCENARIOS)(
     );
     const pauseRetirements: Array<Record<string, unknown>> = [];
     const completionOwners = vi.spyOn(SessionFollowupCompletion, "bind");
-    const state = await createAurotroneTestState(
+    const state = await createMaxTestState(
       kernelGatewayTestStateOptions("plugin-reload-send-continuation"),
     );
-    const inheritedHandoff = process.env.AUROTRONE_TEST_PRIVATE_HANDOFF_PATH;
+    const inheritedHandoff = process.env.MAX_TEST_PRIVATE_HANDOFF_PATH;
     assert(inheritedHandoff, "Product entry must bind the handoff store before imports");
     const handoffBinding = createManagedHandoffTestBinding(path.dirname(inheritedHandoff));
     const pluginRoot = state.path("external-plugin");

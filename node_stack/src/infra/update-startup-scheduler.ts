@@ -3,7 +3,7 @@ import type {
   UpdateAvailable,
   UpdateScheduleState,
 } from "../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { computeNextRunAtMs } from "../cron/schedule.js";
 import type { RemoteCatalogPublicationResult } from "../model-catalog/remote-overlay.js";
 import {
@@ -21,7 +21,7 @@ import { getUpdateSchedule } from "./update-status-state.js";
 
 export function createGatewayUpdateCheck(params: {
   lifecycle: UpdateCheckLifecycle;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   applyRemoteCatalogUpdate: (signal: AbortSignal) => Promise<RemoteCatalogPublicationResult>;
   log: { info: (msg: string, meta?: Record<string, unknown>) => void };
   isNixMode: boolean;
@@ -65,7 +65,7 @@ export function createGatewayUpdateCheck(params: {
       cfg.update?.auto?.enabled &&
       cfg.update?.checkOnStart !== false &&
       cfg.update?.channel !== "extended-stable" &&
-      !isTruthyEnvValue(process.env.AUROTRONE_NO_AUTO_UPDATE) &&
+      !isTruthyEnvValue(process.env.MAX_NO_AUTO_UPDATE) &&
       !isGatewayExternallySupervised()
         ? cfg.update.auto.schedule
         : undefined;
@@ -93,7 +93,7 @@ export function createGatewayUpdateCheck(params: {
         result.status === "fresh" ? result.nextCheckInMs : REMOTE_MODEL_CATALOG_TTL_MS;
       if (result.status === "error") {
         params.log.info(
-          "remote model catalog refresh failed; next check in 6 hours, or run aurotrone models refresh",
+          "remote model catalog refresh failed; next check in 6 hours, or run max models refresh",
           { error: result.error },
         );
       } else if (result.status !== "disabled") {

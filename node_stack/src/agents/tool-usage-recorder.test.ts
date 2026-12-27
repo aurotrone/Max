@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import {
   captureActiveAgentToolUsageRuns,
@@ -15,7 +15,7 @@ const storage = vi.hoisted(() => ({
 // mock-isolation: only the recorder's persistence boundary is replaced; no database/runtime boot.
 vi.mock("../config/sessions/tool-usage.js", () => storage);
 
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   agents: { defaults: { experimental: { usageRankedToolIndex: true } } },
 };
 const recorders: RunToolUsageRecorder[] = [];
@@ -83,16 +83,16 @@ describe("run-owned tool usage", () => {
     const recorder = admittedRecorder();
     expect(captureActiveAgentToolUsageRuns("main")).toEqual(["main-synthetic-run"]);
     expect(recorder.takeAppend()).toBeUndefined();
-    recorder.record("aurotrone:notes:lookup");
-    recorder.record("aurotrone:notes:lookup");
-    recorder.record("aurotrone:core:read");
+    recorder.record("max:notes:lookup");
+    recorder.record("max:notes:lookup");
+    recorder.record("max:core:read");
     expect(recorder.takeAppend()).toEqual({
       kind: "flush",
       runId: "main-synthetic-run",
       generation: 1,
       rows: [
-        { toolId: "aurotrone:notes:lookup", score: 2, updatedAt: 1_000 },
-        { toolId: "aurotrone:core:read", score: 1, updatedAt: 1_000 },
+        { toolId: "max:notes:lookup", score: 2, updatedAt: 1_000 },
+        { toolId: "max:core:read", score: 1, updatedAt: 1_000 },
       ],
       now: 1_000,
     });
@@ -101,7 +101,7 @@ describe("run-owned tool usage", () => {
     expect(storage.readAgentToolUsageStatus).not.toHaveBeenCalled();
     expect(storage.flushAgentToolUsage).not.toHaveBeenCalled();
     expect(captureActiveAgentToolUsageRuns("main")).toEqual([]);
-    recorder.record("aurotrone:core:read");
+    recorder.record("max:core:read");
     expect(recorder.takeAppend()).toBeUndefined();
   });
 
@@ -109,12 +109,12 @@ describe("run-owned tool usage", () => {
     const recorder = createRecorder();
     expect(captureActiveAgentToolUsageRuns("main")).toEqual(["main-synthetic-run"]);
     expect(recorder.bindTranscript({ agentId: "main" })).toBeUndefined();
-    recorder.record("aurotrone:core:read");
+    recorder.record("max:core:read");
     expect(recorder.takeAppend()?.kind).toBe("begin");
     recorder.committed(1);
     expect(recorder.takeAppend()).toMatchObject({
       kind: "flush",
-      rows: [{ toolId: "aurotrone:core:read", score: 1 }],
+      rows: [{ toolId: "max:core:read", score: 1 }],
     });
     await recorder.settle();
     expect(storage.flushAgentToolUsage).not.toHaveBeenCalled();
@@ -123,21 +123,21 @@ describe("run-owned tool usage", () => {
   it("fences captured and buffered batches without changing another agent", async () => {
     const main = admittedRecorder();
     const helper = admittedRecorder("helper");
-    main.record("aurotrone:notes:lookup");
+    main.record("max:notes:lookup");
     const submitted = main.takeAppend();
-    main.record("aurotrone:notes:lookup");
-    helper.record("aurotrone:notes:lookup");
+    main.record("max:notes:lookup");
+    helper.record("max:notes:lookup");
     discardPendingAgentToolUsage("main", 2);
     main.committed(1);
-    main.record("aurotrone:core:read");
+    main.record("max:core:read");
     expect(submitted).toMatchObject({ generation: 1 });
     expect(main.takeAppend()).toMatchObject({
       generation: 2,
-      rows: [{ toolId: "aurotrone:core:read", score: 1 }],
+      rows: [{ toolId: "max:core:read", score: 1 }],
     });
     expect(helper.takeAppend()).toMatchObject({
       generation: 1,
-      rows: [{ toolId: "aurotrone:notes:lookup", score: 1 }],
+      rows: [{ toolId: "max:notes:lookup", score: 1 }],
     });
     await Promise.all([main.settle(), helper.settle()]);
     expect(storage.flushAgentToolUsage).not.toHaveBeenCalled();
@@ -145,14 +145,14 @@ describe("run-owned tool usage", () => {
 
   it("keeps late counts in their captured generation when reset races settlement admission", async () => {
     const recorder = admittedRecorder();
-    recorder.record("aurotrone:core:read");
+    recorder.record("max:core:read");
     const settling = recorder.settle();
     discardPendingAgentToolUsage("main", 2);
     await settling;
     expect(storage.flushAgentToolUsage).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         generation: 1,
-        rows: [{ toolId: "aurotrone:core:read", score: 1, updatedAt: 1_000 }],
+        rows: [{ toolId: "max:core:read", score: 1, updatedAt: 1_000 }],
       }),
     );
   });
@@ -162,9 +162,9 @@ describe("run-owned tool usage", () => {
     storage.readAgentToolUsageStatus.mockReturnValueOnce(release.promise);
     const recorder = createRecorder();
     const bound = recorder.bindTranscript({ agentId: "shared-transcript-owner" });
-    recorder.record("aurotrone:notes:lookup");
+    recorder.record("max:notes:lookup");
     discardPendingAgentToolUsage("main", 2);
-    recorder.record("aurotrone:core:read");
+    recorder.record("max:core:read");
     release.resolve({ generation: 1 });
     await bound;
     expect(recorder.takeAppend()).toBeUndefined();
@@ -175,7 +175,7 @@ describe("run-owned tool usage", () => {
       config,
       generation: 2,
       startedAt: 1_000,
-      rows: [{ toolId: "aurotrone:core:read", score: 1, updatedAt: 1_000 }],
+      rows: [{ toolId: "max:core:read", score: 1, updatedAt: 1_000 }],
       now: 1_000,
     });
   });
@@ -185,16 +185,16 @@ describe("run-owned tool usage", () => {
     const release = Promise.withResolvers<boolean>();
     storage.flushAgentToolUsage.mockReturnValueOnce(release.promise);
     const recorder = admittedRecorder();
-    recorder.record("aurotrone:core:read");
+    recorder.record("max:core:read");
     const settling = owner.run(() => recorder.settle());
     const drained = owner.drain();
-    recorder.record("aurotrone:notes:lookup");
+    recorder.record("max:notes:lookup");
     release.resolve(true);
     await settling;
     await drained;
     expect(storage.flushAgentToolUsage).toHaveBeenCalledTimes(1);
     expect(storage.flushAgentToolUsage.mock.calls[0]?.[0].rows).toEqual([
-      { toolId: "aurotrone:core:read", score: 1, updatedAt: 1_000 },
+      { toolId: "max:core:read", score: 1, updatedAt: 1_000 },
     ]);
     expect(warn).not.toHaveBeenCalled();
   });
@@ -210,7 +210,7 @@ describe("run-owned tool usage", () => {
 
   it("warns and drops unavailable or uncertain settlement rather than retrying", async () => {
     const recorder = admittedRecorder();
-    recorder.record("aurotrone:notes:lookup");
+    recorder.record("max:notes:lookup");
     storage.flushAgentToolUsage.mockRejectedValueOnce(new Error("writer unavailable"));
     const settling = recorder.settle();
     expect(recorder.settle()).toBe(settling);
@@ -220,7 +220,7 @@ describe("run-owned tool usage", () => {
     storage.readAgentToolUsageStatus.mockRejectedValueOnce(new Error("reader unavailable"));
     const unavailable = createRecorder();
     await unavailable.bindTranscript();
-    unavailable.record("aurotrone:notes:lookup");
+    unavailable.record("max:notes:lookup");
     await unavailable.settle();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("tool usage recording unavailable"));
     expect(storage.flushAgentToolUsage).toHaveBeenCalledTimes(1);

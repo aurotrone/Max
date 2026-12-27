@@ -320,11 +320,11 @@ it("reuses the worker result until publication metadata changes", async () => {
 it("captures client policy once for a publication options request", async () => {
   mocks.roleScopes = ["operator.read", "operator.write"];
   using read = await prepare();
-  const mode = process.env.AUROTRONE_BENCH_GITHUB_OPTIONS;
+  const mode = process.env.MAX_BENCH_GITHUB_OPTIONS;
   if (mode === "timing" || mode === "allocation" || mode === "both") {
     const iterations = 5_000;
     const expected = JSON.stringify(read.session);
-    const baselinePath = process.env.AUROTRONE_BENCH_GITHUB_OPTIONS_BASE;
+    const baselinePath = process.env.MAX_BENCH_GITHUB_OPTIONS_BASE;
     const baselineModule: typeof import("./github-personal-authorization.js") | undefined =
       baselinePath ? await import(baselinePath) : undefined;
     using baseline = baselineModule

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   attachActiveEmbeddedRun,

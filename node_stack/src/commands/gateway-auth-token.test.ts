@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createNonExitingRuntimeEnv } from "../test-utils/plugin-runtime-env.js";
 import { gatewayAuthTokenCommand } from "./gateway-auth-token.js";
 
@@ -28,10 +28,10 @@ const runtime = vi.mocked(createNonExitingRuntimeEnv());
 
 const tokenRef = { source: "env", provider: "default", id: "GATEWAY_TOKEN" } as const;
 const tokenConfig = { gateway: { auth: { mode: "token", token: tokenRef } } } as const;
-function setConfig(sourceConfig: AurotroneConfig) {
+function setConfig(sourceConfig: MaxConfig) {
   mocks.readConfigFileSnapshot.mockResolvedValue({ valid: true, sourceConfig, config: {} });
 }
-function setResolvedConfig(resolvedConfig: AurotroneConfig) {
+function setResolvedConfig(resolvedConfig: MaxConfig) {
   mocks.resolveCommandSecretRefsViaGateway.mockResolvedValue({
     resolvedConfig,
     diagnostics: [],
@@ -48,14 +48,14 @@ async function expectRefusal(message: string, env: NodeJS.ProcessEnv = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", undefined);
-  vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", undefined);
+  vi.stubEnv("MAX_GATEWAY_TOKEN", undefined);
+  vi.stubEnv("MAX_GATEWAY_PASSWORD", undefined);
   setConfig(tokenConfig);
   setResolvedConfig({ gateway: { auth: { mode: "token", token: "resolved-value" } } });
 });
 
 it("prints only the resolved token for an interactive operator", async () => {
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "environment-value");
+  vi.stubEnv("MAX_GATEWAY_TOKEN", "environment-value");
 
   await gatewayAuthTokenCommand(runtime);
 
@@ -72,20 +72,20 @@ it("prints only the resolved token for an interactive operator", async () => {
 });
 
 it("diagnoses a redaction marker returned by an older Gateway instead of revealing it", async () => {
-  setResolvedConfig({ gateway: { auth: { mode: "token", token: "__AUROTRONE_REDACTED__" } } });
-  await expect(gatewayAuthTokenCommand(runtime)).rejects.toThrow("aurotrone doctor --fix");
+  setResolvedConfig({ gateway: { auth: { mode: "token", token: "__MAX_REDACTED__" } } });
+  await expect(gatewayAuthTokenCommand(runtime)).rejects.toThrow("max doctor --fix");
   expect(runtime.writeStdout).not.toHaveBeenCalled();
 });
 
 it("reports a config read failure instead of calling the config invalid", async () => {
   mocks.readConfigFileSnapshot.mockResolvedValue({
     valid: false,
-    path: "/tmp/aurotrone.json",
+    path: "/tmp/max.json",
     readError: new Error("EACCES"),
     issues: [{ path: "", message: "read failed: EACCES", errorCode: "CONFIG_READ_FAILED" }],
   });
 
-  await expectRefusal("Config could not be read at /tmp/aurotrone.json");
+  await expectRefusal("Config could not be read at /tmp/max.json");
 });
 
 it("refuses non-interactive output before reading config or secrets", async () => {
@@ -102,7 +102,7 @@ it("fails actionably when no configured token is available", async () => {
   setResolvedConfig({ gateway: { auth: { mode: "token" } } });
 
   await expect(gatewayAuthTokenCommand(runtime)).rejects.toThrow(
-    "aurotrone doctor --generate-gateway-token",
+    "max doctor --generate-gateway-token",
   );
 
   expect(runtime.writeStdout).not.toHaveBeenCalled();
@@ -113,7 +113,7 @@ it("does not fall back to ambient env when the configured SecretRef is unresolve
     new Error("gateway.auth.token SecretRef is unresolved"),
   );
 
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "ambient-fallback");
+  vi.stubEnv("MAX_GATEWAY_TOKEN", "ambient-fallback");
   await expect(gatewayAuthTokenCommand(runtime)).rejects.toThrow(
     "gateway.auth.token SecretRef is unresolved",
   );
@@ -138,7 +138,7 @@ it("requires an explicit mode when token and password are both configured", asyn
 it("does not reveal a configured token when an environment password selects password auth", async () => {
   setConfig({ gateway: { auth: { token: "inactive-token" } } });
   await expectRefusal("Gateway auth mode is password", {
-    AUROTRONE_GATEWAY_PASSWORD: "active-password",
+    MAX_GATEWAY_PASSWORD: "active-password",
   });
 });
 

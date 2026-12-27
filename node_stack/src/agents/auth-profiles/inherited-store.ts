@@ -1,10 +1,10 @@
 import path from "node:path";
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import {
   AgentDatabaseAdmissionError,
   readAgentDatabaseReadAdmissionRefusal,
 } from "../../state/agent-database-admission.js";
-import { isSameAurotroneAgentDatabasePath } from "../../state/aurotrone-agent-db.paths.js";
+import { isSameMaxAgentDatabasePath } from "../../state/max-agent-db.paths.js";
 import { resolveSharedAuthStoreOwnership, resolveSharedAuthStorePath } from "./path-resolve.js";
 import { mergeAuthProfileStores } from "./persisted.js";
 import { getRuntimeAuthProfileStoreSnapshotAtDatabasePath } from "./runtime-snapshots.js";
@@ -39,7 +39,7 @@ export function loadInheritedAuthProfileStore(
     const ownerId = resolveAuthProfileDatabaseOwnerId(agentDir ?? path.dirname(databasePath));
     const refusal = readAgentDatabaseReadAdmissionRefusal(ownerId, { env });
     const isOwnerPath = (pathname: string) =>
-      isSameAurotroneAgentDatabasePath(pathname, databasePath);
+      isSameMaxAgentDatabasePath(pathname, databasePath);
     if (
       !failedPaths.some(isOwnerPath) ||
       !refusal?.paths.some(isOwnerPath) ||

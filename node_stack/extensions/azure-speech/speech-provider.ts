@@ -1,19 +1,19 @@
-import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import { normalizeResolvedSecretInputString } from "max/plugin-sdk/secret-input";
 import type {
   SpeechProviderConfig,
   SpeechProviderPlugin,
   SpeechSynthesisRequest,
-} from "aurotrone/plugin-sdk/speech-core";
+} from "max/plugin-sdk/speech-core";
 import {
   createSpeechDirectiveParser,
   resolveSpeechProviderApiKey,
-} from "aurotrone/plugin-sdk/speech-provider";
+} from "max/plugin-sdk/speech-provider";
 import {
   asFiniteNumber,
   asOptionalRecord,
   filterStringRecord,
   normalizeOptionalString as trimToUndefined,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { AZURE_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 
 // Profiles select the file codec. Azure's sample rate and encoding stay provider-owned.
@@ -83,7 +83,7 @@ async function azureSpeechTTS(req: SpeechSynthesisRequest, outputFormatOverride?
     throw new Error("Azure Speech API key missing");
   }
   const { resolveGeneratedMediaMaxBytes } =
-    await import("aurotrone/plugin-sdk/media-generation-runtime");
+    await import("max/plugin-sdk/media-generation-runtime");
   const text = req.text;
   const outputFormat =
     outputFormatOverride ??
@@ -94,9 +94,9 @@ async function azureSpeechTTS(req: SpeechSynthesisRequest, outputFormatOverride?
   const voice = voiceOverride ?? config.voice;
   const url = azureSpeechUrl({ ...config, path: "/cognitiveservices/v1" });
   const { assertOkOrThrowProviderError, readProviderBinaryResponse } =
-    await import("aurotrone/plugin-sdk/provider-http");
+    await import("max/plugin-sdk/provider-http");
   const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-    await import("aurotrone/plugin-sdk/ssrf-runtime");
+    await import("max/plugin-sdk/ssrf-runtime");
   const { response, release } = await fetchWithSsrFGuard({
     url,
     init: {
@@ -105,7 +105,7 @@ async function azureSpeechTTS(req: SpeechSynthesisRequest, outputFormatOverride?
         "Content-Type": "application/ssml+xml",
         "Ocp-Apim-Subscription-Key": apiKey,
         "X-Microsoft-OutputFormat": outputFormat,
-        "User-Agent": "Aurotrone",
+        "User-Agent": "Max",
       },
       body:
         `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" ` +
@@ -282,9 +282,9 @@ export function buildAzureSpeechProvider(): SpeechProviderPlugin {
       });
       const timeoutMs = config?.timeoutMs ?? req.timeoutMs;
       const { assertOkOrThrowProviderError, readProviderJsonResponse } =
-        await import("aurotrone/plugin-sdk/provider-http");
+        await import("max/plugin-sdk/provider-http");
       const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-        await import("aurotrone/plugin-sdk/ssrf-runtime");
+        await import("max/plugin-sdk/ssrf-runtime");
       const { response, release } = await fetchWithSsrFGuard({
         url,
         init: {

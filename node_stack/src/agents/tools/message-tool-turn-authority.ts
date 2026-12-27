@@ -3,7 +3,7 @@ import {
   composeSessionSourceAssertion,
   type SessionSourceAssertion,
 } from "../../config/sessions/session-source-authority.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveCurrentPromptReaction,
   resolveMessageActionTurnAuthorization,
@@ -21,8 +21,8 @@ export function createMessageToolTurnAuthority(params: {
   runId?: string;
   sessionKey?: string;
   sessionId?: string;
-  getConfig: () => AurotroneConfig;
-  admitScheduledInvocation?: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
+  admitScheduledInvocation?: () => MaxConfig;
 }) {
   const { token, agentId, runId, sessionKey, sessionId } = params;
   const caller = getGatewayToolCallerIdentity();

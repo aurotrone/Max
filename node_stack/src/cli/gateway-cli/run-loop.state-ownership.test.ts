@@ -16,7 +16,7 @@ import {
 } from "../../process/gateway-work-admission.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import * as stateDb from "../../state/aurotrone-state-db.js";
+import * as stateDb from "../../state/max-state-db.js";
 import { runGatewayLoop } from "./run-loop.js";
 import {
   createGatewayServer,
@@ -36,7 +36,7 @@ vi.mock("../../infra/gateway-lock.js", async (original) => {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(async () => {
-  await stateDb.closeAurotroneStateDatabaseAsync();
+  await stateDb.closeMaxStateDatabaseAsync();
   resetGatewayRestartStateForInProcessRestart();
   setGatewayRestartPolicy();
   resetGatewayWorkAdmission();
@@ -46,13 +46,13 @@ afterEach(async () => {
 it.each(["none", "automatic", "manual"] as const)(
   "reacquires state after SIGUSR2 closes its scope (config recovery: %s)",
   async (recovery) => {
-    const stateDir = tempDirs.make("aurotrone-restart-state-owner-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", `${stateDir}/aurotrone.json`);
+    const stateDir = tempDirs.make("max-restart-state-owner-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", `${stateDir}/max.json`);
     for (const name of SUPERVISOR_HINT_ENV_VARS) {
       vi.stubEnv(name, undefined);
     }
-    vi.stubEnv("AUROTRONE_NO_RESPAWN", "1");
+    vi.stubEnv("MAX_NO_RESPAWN", "1");
     setGatewayRestartPolicy({ allowExternal: true });
     const context = new AsyncLocalStorage<string>();
     const reloadWork = new AsyncWorkScope();
@@ -88,7 +88,7 @@ it.each(["none", "automatic", "manual"] as const)(
           resolveRestartPort,
           onRestartStartupFailure,
           start: async () => {
-            stateDb.openAurotroneStateDatabase();
+            stateDb.openMaxStateDatabase();
             const lease = readGatewayOwnerLease({ current: true });
             const owner = lease?.owner;
             ownerPorts.push(lease?.port);
@@ -117,7 +117,7 @@ it.each(["none", "automatic", "manual"] as const)(
           starts: 1,
         });
         await expect(acquireGatewayLock({ timeoutMs: 0 })).rejects.toThrow(
-          "Aurotrone state database is busy",
+          "Max state database is busy",
         );
         closing.release();
         if (recovery === "manual") {

@@ -1,10 +1,10 @@
-import { parseModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { floorPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { parseModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { floorPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString as normalizeLowercaseString,
   normalizeOptionalString as normalizeString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 
 export type VoiceModelRef = {
   provider: string;

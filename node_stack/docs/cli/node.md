@@ -1,19 +1,19 @@
 ---
-summary: "CLI reference for `aurotrone node` (headless node host)"
+summary: "CLI reference for `max node` (headless node host)"
 read_when:
   - Running the headless node host
   - Pairing a non-macOS node for system.run
 title: "Node"
 ---
 
-# `aurotrone node`
+# `max node`
 
 Run a **headless node host** that connects to the Gateway WebSocket and exposes
 `system.run` / `system.which` on this machine by default. Use `--commands` to
 restrict the advertised surface, for example to read-only session sharing.
 
 On macOS, the menu bar app already embeds this node-host runtime into its own
-node connection and adds native Mac capabilities. Use `aurotrone node run` on a
+node connection and adds native Mac capabilities. Use `max node run` on a
 Mac only when you intentionally want a headless node without the app. Running
 both creates two node identities for the same machine.
 
@@ -31,7 +31,7 @@ Common use cases:
 Execution is still guarded by **exec approvals** and per-agent allowlists on the
 node host, so you can keep command access scoped and explicit.
 
-`aurotrone node run` can publish plugin or MCP-backed tools after it connects.
+`max node run` can publish plugin or MCP-backed tools after it connects.
 The Gateway trusts descriptors from the paired node by default, while requiring
 each descriptor's command to remain in the node's approved command surface. The
 agent sees each accepted descriptor as a normal plugin tool, but execution still
@@ -40,7 +40,7 @@ agent runs. Gateway operators can disable publication with
 `gateway.nodes.pluginTools.enabled: false`.
 
 For declarative MCP tools, add the normal MCP server shape under
-`nodeHost.mcp.servers` in `aurotrone.json` on the node machine, then restart the
+`nodeHost.mcp.servers` in `max.json` on the node machine, then restart the
 node host. The node declares the approval-gated `mcp.tools.call.v1` command
 family and publishes listed tools after connecting; changing the server list
 later does not require re-pairing. See
@@ -69,13 +69,13 @@ Disable it on the node if needed:
 }
 ```
 
-## Join with Aurotrone ID
+## Join with Max ID
 
-Use an `aurotrone-node://` invitation from the Gateway owner's browser to enroll
+Use an `max-node://` invitation from the Gateway owner's browser to enroll
 without an account on the node or a Gateway token:
 
 ```bash
-aurotrone node join "aurotrone-node://join#<invitation>" --display-name "Build Node"
+max node join "max-node://join#<invitation>" --display-name "Build Node"
 ```
 
 Keep the full link quoted: its fragment contains a single-use secret. The node
@@ -96,9 +96,9 @@ node tools, not open an operator session. If you lose the keys or the owner
 resets remote access, request a new invitation. A v1 enrollment cannot open a
 v2 connection.
 
-After approval, the node verifies and saves the Aurotrone ID target and runs in
+After approval, the node verifies and saves the Max ID target and runs in
 the foreground. Add `--service` to install and run it as a user service instead.
-The invitation is not a reconnect credential: use `aurotrone node run` or the
+The invitation is not a reconnect credential: use `max node run` or the
 installed service for later connections. `node join` refuses a node that is
 still admitted and leaves the new invitation unused; to change its commands,
 the owner removes the node on the Access page and sends a new link.
@@ -114,31 +114,31 @@ Options:
   target's origin. There is no default origin; provide this flag when none of
   those exists. Use HTTPS (HTTP is
   permitted only for localhost testbeds), without credentials, path, query, or
-  fragment. Aurotrone never infers Discovery from the auro hostname or relay URL.
+  fragment. Max never infers Discovery from the auro hostname or relay URL.
 - `--display-name <name>`: Set the self-reported node name shown during approval.
 - `--commands <ids>`: Select exact comma-separated command IDs (repeatable), with
   the same restrictions as `node run`. Omitting it preserves the saved allowlist.
 - `--all-commands`: Forget the saved command allowlist and advertise the full
   default surface. Cannot be combined with `--commands`.
 
-[`aurotrone connect <aurotrone-node-link>`](/cli/connect#aurotrone-id-invitations)
+[`max connect <max-node-link>`](/cli/connect#max-id-invitations)
 uses the same enrollment flow. Neither flow supports `--ephemeral` or
-`--session-host` for Aurotrone ID invitations.
+`--session-host` for Max ID invitations.
 
 ## Run (foreground)
 
-For one-paste onboarding, use [`aurotrone connect`](/cli/connect). It accepts an
-Aurotrone ID invitation, a single-use Gateway join URL, or the same setup code
+For one-paste onboarding, use [`max connect`](/cli/connect). It accepts an
+Max ID invitation, a single-use Gateway join URL, or the same setup code
 forms as `--pair`, then runs this node-host runtime.
 
 ```bash
-aurotrone node run --host <gateway-host> --port 18789
+max node run --host <gateway-host> --port 18789
 ```
 
 Or paste a short-lived node setup link from the Control UI Devices page:
 
 ```bash
-aurotrone node run --pair "oc-pair://<setup-code>"
+max node run --pair "oc-pair://<setup-code>"
 ```
 
 Stopping a foreground node also cancels startup. If termination arrives before
@@ -154,7 +154,7 @@ Options:
   prefer the saved device token when present. A supervisor can restart the same
   command after pairing. Cannot be combined with `--pair`.
 - `--port <port>`: Gateway WebSocket port (default: `18789`)
-- `--context-path <path>`: Gateway WebSocket context path (e.g. `/aurotrone-gw`). Appended to the WebSocket URL.
+- `--context-path <path>`: Gateway WebSocket context path (e.g. `/max-gw`). Appended to the WebSocket URL.
 - `--tls`: Use TLS for the gateway connection
 - `--no-tls`: Force a plaintext Gateway connection even when the local Gateway config enables TLS
 - `--tls-fingerprint <sha256>`: Expected TLS certificate fingerprint (sha256)
@@ -173,7 +173,7 @@ Options:
 After pairing, reconnects use the durable device credential. Administrator-minted
 bootstrap enrollment approves the device and its first declared command surface,
 including `system.run` when declared. Later command, capability, or permission
-expansion still requires `aurotrone nodes approve`. Gateway command policy and
+expansion still requires `max nodes approve`. Gateway command policy and
 the node host's [exec approvals](/tools/exec-approvals) remain separate gates.
 Local exec approvals default to `full` with `ask: "off"`; configure them before
 using a setup link if that access is too broad. `node install --pair` is
@@ -189,9 +189,9 @@ An expired setup code cannot enroll a new state directory or replace a revoked
 device token; provision a fresh code when needed. Explicit `--pair` still rejects
 expired setup codes.
 
-`aurotrone node run` and `aurotrone node install` use the paired device credential
+`max node run` and `max node install` use the paired device credential
 when reconnecting to the saved Gateway endpoint. Ambient credentials from
-`AUROTRONE_GATEWAY_TOKEN` / `AUROTRONE_GATEWAY_PASSWORD`, config `env.vars`,
+`MAX_GATEWAY_TOKEN` / `MAX_GATEWAY_PASSWORD`, config `env.vars`,
 the state-directory `.env`, or a co-located Gateway's `gateway.auth.*` do not
 override that pairing. A paired service install does not save those ambient
 Gateway credentials in its service environment.
@@ -199,11 +199,11 @@ Gateway credentials in its service environment.
 For an intentional shared-token or password connection, use `--auth-from-env`:
 
 ```bash
-aurotrone node run --auth-from-env
-aurotrone node install --auth-from-env --force
+max node run --auth-from-env
+max node install --auth-from-env --force
 ```
 
-Set `AUROTRONE_GATEWAY_TOKEN` or `AUROTRONE_GATEWAY_PASSWORD` for the target
+Set `MAX_GATEWAY_TOKEN` or `MAX_GATEWAY_PASSWORD` for the target
 Gateway before running these commands. The install command saves the selected
 environment credentials and the explicit flag for restarts. Reapply the flag
 when reinstalling if you want to retain this override. When this replaces an
@@ -213,13 +213,13 @@ in a warning without printing its value.
 Without an existing pairing for the selected endpoint, normal config/env
 resolution remains available (there are no `--token`/`--password` flags):
 
-- `AUROTRONE_GATEWAY_TOKEN` / `AUROTRONE_GATEWAY_PASSWORD` are checked first.
+- `MAX_GATEWAY_TOKEN` / `MAX_GATEWAY_PASSWORD` are checked first.
 - Otherwise, local config fallback applies: `gateway.auth.token` / `gateway.auth.password`.
 - In local mode, node host intentionally does not inherit `gateway.remote.token` / `gateway.remote.password`.
 - If config fallback selects an unresolved `gateway.auth.token` / `gateway.auth.password` SecretRef, node authentication stops without falling back to remote credentials.
 - In `gateway.mode=remote`, remote client fields (`gateway.remote.token` / `gateway.remote.password`) are also eligible per remote precedence rules.
-- Node host auth resolution only honors `AUROTRONE_GATEWAY_*` env vars.
-- A CWD `.env` cannot supply `AUROTRONE_*` variables; those are blocked by workspace dotenv policy.
+- Node host auth resolution only honors `MAX_GATEWAY_*` env vars.
+- A CWD `.env` cannot supply `MAX_*` variables; those are blocked by workspace dotenv policy.
 
 The saved endpoint includes its host, port, TLS mode, and context path. Changing
 any of these restores normal config/env auth resolution. A node can therefore
@@ -227,8 +227,8 @@ share its state directory with a local Gateway while reconnecting to a different
 paired Gateway, without sending the local Gateway's password on restart.
 
 For a Gateway behind Cloudflare Access, set `CF_ACCESS_CLIENT_ID` and
-`CF_ACCESS_CLIENT_SECRET` together before `aurotrone connect`, `aurotrone node
-run`, or `aurotrone node install`. The node stores env SecretRefs under its
+`CF_ACCESS_CLIENT_SECRET` together before `max connect`, `max node
+run`, or `max node install`. The node stores env SecretRefs under its
 current `gateway.cloudflareAccess.clientId` and `clientSecret` connection
 keys. Installed services keep the values in the managed service environment
 file, not in service arguments or inline supervisor definitions. Access
@@ -238,11 +238,11 @@ resolution while credential-free plaintext node routes remain unchanged. See
 
 For a node connecting to a plaintext `ws://` Gateway, loopback, private IP
 literals, `.local`, and Tailnet `*.ts.net` hosts are accepted. For other
-trusted private-DNS names, set `AUROTRONE_ALLOW_INSECURE_PRIVATE_WS=1`; without
+trusted private-DNS names, set `MAX_ALLOW_INSECURE_PRIVATE_WS=1`; without
 it, node startup stops and asks you to use `wss://`, an SSH tunnel, or
-Tailscale. This is a process-environment opt-in, not an `aurotrone.json` config
+Tailscale. This is a process-environment opt-in, not an `max.json` config
 key.
-`aurotrone node install` persists it into the supervised node service when it is
+`max node install` persists it into the supervised node service when it is
 present in the install command environment.
 
 ## Service (background)
@@ -251,14 +251,14 @@ Install a headless node host as a user service (launchd on macOS, systemd on
 Linux, Windows Task Scheduler on Windows).
 
 ```bash
-aurotrone node install --host <gateway-host> --port 18789
+max node install --host <gateway-host> --port 18789
 ```
 
 Options:
 
 - `--host <host>`: Gateway WebSocket host (default: `127.0.0.1`)
 - `--port <port>`: Gateway WebSocket port (default: `18789`)
-- `--context-path <path>`: Gateway WebSocket context path (e.g. `/aurotrone-gw`). Appended to the WebSocket URL.
+- `--context-path <path>`: Gateway WebSocket context path (e.g. `/max-gw`). Appended to the WebSocket URL.
 - `--tls`: Use TLS for the gateway connection
 - `--no-tls`: Force a plaintext Gateway connection even when the local Gateway config enables TLS
 - `--tls-fingerprint <sha256>`: Expected TLS certificate fingerprint (sha256)
@@ -275,13 +275,13 @@ Options:
 
 The explicit pin is saved in machine-state metadata and retained
 across restarts and forced reinstalls. Replace it with another `--runtime-path`,
-or use `aurotrone node install --runtime node --force` without `--runtime-path`
+or use `max node install --runtime node --force` without `--runtime-path`
 to return to automatic selection. An unavailable or unsupported pin fails
 instead of silently selecting another runtime. Quote paths containing spaces.
 
-Set `AUROTRONE_WRAPPER` to an executable wrapper file to use it instead of the
+Set `MAX_WRAPPER` to an executable wrapper file to use it instead of the
 selected runtime and CLI entrypoint. The wrapper receives `node run` and the
-connection arguments; it must launch Aurotrone and forward those arguments.
+connection arguments; it must launch Max and forward those arguments.
 
 If installation reports a runtime check failure, check the executable and
 working directory named in the error. For example, when switching users with
@@ -292,33 +292,33 @@ advice is reserved for missing or unsupported runtimes.
 > **Linux (systemd user service):** Run `sudo loginctl enable-linger <user>` after
 > install. Without lingering, `systemd --user` tears down the node service when
 > your last SSH session ends, so the node silently goes offline after logout.
-> `aurotrone node install` prints this warning when it detects lingering is
+> `max node install` prints this warning when it detects lingering is
 > disabled.
 
 Manage the service:
 
 ```bash
-aurotrone node status
-aurotrone node start
-aurotrone node stop
-aurotrone node restart
-aurotrone node uninstall
+max node status
+max node start
+max node stop
+max node restart
+max node uninstall
 ```
 
-Use `aurotrone node run` for a foreground node host (no service).
-To remove a saved command allowlist, run `aurotrone node run --all-commands`
+Use `max node run` for a foreground node host (no service).
+To remove a saved command allowlist, run `max node run --all-commands`
 in the foreground, or reinstall the service with
-`aurotrone node install --force --all-commands`. The reset is durable; the
+`max node install --force --all-commands`. The reset is durable; the
 replacement service arguments no longer carry `--commands`.
 
 Service commands accept `--json` for machine-readable output.
 `node start` and `node restart` print install hints and exit nonzero when no
-managed node service is installed; run `aurotrone node install` first. Stopping
+managed node service is installed; run `max node install` first. Stopping
 an absent service remains a successful no-op.
 
 Profile node commands leave conflicting Gateway service definitions unchanged.
 On Linux, a profile's node name can match another profile's legacy Gateway name
-(for example, profile `work` uses `aurotrone-node-work.service`). If a command
+(for example, profile `work` uses `max-node-work.service`). If a command
 reports that the selected service is not a node service, move the conflicting
 Gateway service to its current name before installing or managing the node.
 
@@ -329,11 +329,11 @@ restart it with fresh config and credentials. While device pairing is pending,
 the node keeps reconnecting with exponential backoff capped at 30 seconds and
 connects automatically after approval. Startup failures, such as an expired
 setup code or an unavailable Gateway credential, print a redacted
-`[aurotrone] Reason:` in terminals and service logs by default.
-Set `AUROTRONE_DEBUG=1` to include stack traces.
+`[max] Reason:` in terminals and service logs by default.
+Set `MAX_DEBUG=1` to include stack traces.
 
 If the database schema is too new, `node run` exits with `78`.
-Aurotrone’s default systemd unit skips retries. Install a compatible build before restarting.
+Max’s default systemd unit skips retries. Install a compatible build before restarting.
 
 ## Automatic updates
 
@@ -348,10 +348,10 @@ there is no deadline that interrupts busy work.
 Disable this on the node machine with:
 
 ```bash
-aurotrone config set nodeHost.autoUpdate.enabled false
+max config set nodeHost.autoUpdate.enabled false
 ```
 
-`update.checkOnStart: false` and `AUROTRONE_NO_AUTO_UPDATE=1` also disable node
+`update.checkOnStart: false` and `MAX_NO_AUTO_UPDATE=1` also disable node
 automatic updates. The Gateway's `update.auto.enabled` preference is separate.
 Source checkouts, native app nodes, private workers, `dev`, and
 `extended-stable` installs do not auto-apply. Releases requiring database
@@ -364,7 +364,7 @@ The first connection creates a pending device pairing request (`role: node`) on 
 
 When the Gateway host can SSH to the node host non-interactively (same user,
 trusted host key), the pending request is approved automatically: the Gateway
-runs `aurotrone node identity --json` on the node host over SSH and approves on
+runs `max node identity --json` on the node host over SSH and approves on
 an exact device-key match. This is on by default; see
 [SSH-verified device auto-approval](/gateway/pairing#ssh-verified-device-auto-approval-default)
 for requirements and how to disable it (`gateway.nodes.pairing.sshVerify: false`).
@@ -372,8 +372,8 @@ for requirements and how to disable it (`gateway.nodes.pairing.sshVerify: false`
 Otherwise approve manually via:
 
 ```bash
-aurotrone devices list
-aurotrone devices approve <deviceRequestId>
+max devices list
+max devices approve <deviceRequestId>
 ```
 
 Device approval admits the connection; the command surface needs separate
@@ -382,14 +382,14 @@ exponential backoff capped at 30 seconds. After approval, its next reconnect
 creates a separate command-surface request on the Gateway:
 
 ```bash
-aurotrone nodes pending
-aurotrone nodes approve <nodeRequestId>
-aurotrone nodes describe --node <idOrNameOrIp>
+max nodes pending
+max nodes approve <nodeRequestId>
+max nodes describe --node <idOrNameOrIp>
 ```
 
 If an older client already reports that reconnect is paused, restart the
-installed node with `aurotrone node restart`, or stop and rerun its foreground
-`aurotrone node run` command once.
+installed node with `max node restart`, or stop and rerun its foreground
+`max node run` command once.
 
 The device and node request IDs are distinct. An initial unapproved surface has
 no effective commands. SSH-verified and bootstrap enrollment can approve the
@@ -400,14 +400,14 @@ expansion waits.
 Inspect the local node identity the Gateway verifies against:
 
 ```bash
-aurotrone node identity --json
+max node identity --json
 ```
 
 It prints the device ID and public key from the `primary` row in
 `client/credentials.sqlite` and never creates the database or a new identity.
 Use `--identity node` or `--identity shareExtension` to inspect the corresponding
 native identity profile. An incomplete credential migration requires
-`aurotrone doctor --fix` from the matching installation.
+`max doctor --fix` from the matching installation.
 
 On tightly controlled node networks, the Gateway operator can explicitly opt in
 to auto-approving first-time node pairing from trusted CIDRs:
@@ -430,19 +430,19 @@ Gateway trusts. Operator/browser clients, Control UI, WebChat, and role,
 scope, metadata, or public-key upgrades still require manual approval.
 
 Trusted-network device approval does not approve the node's command surface.
-Inspect `aurotrone nodes pending` and approve the separate surface request.
+Inspect `max nodes pending` and approve the separate surface request.
 
 If the node retries pairing with changed auth details (role/scopes/public key),
 the previous pending request is superseded and a new `requestId` is created.
-Run `aurotrone devices list` again before approval.
+Run `max devices list` again before approval.
 
 ### Identity and pairing state
 
 The headless node separates its client instance ID from the signed device
 identity that the Gateway uses for pairing and routing. The node saves
 connection metadata in its configured shared-state store. With SQLite, that
-store is `state/aurotrone.sqlite` under `$AUROTRONE_STATE_DIR` (default
-`~/.aurotrone`). Credential paths below are relative to the local client root.
+store is `state/max.sqlite` under `$MAX_STATE_DIR` (default
+`~/.max`). Credential paths below are relative to the local client root.
 
 | State                                                                              | Purpose                                                                                                                          |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -457,29 +457,29 @@ on the same machine. Listing or describing nodes does not create identity creden
 
 `--node-id` changes only the client instance ID in the node's shared-state store. It does
 not change the cryptographic device ID or clear pairing auth. Migrating a retired
-`node.json` with `aurotrone doctor --fix` likewise does not reset pairing. To
+`node.json` with `max doctor --fix` likewise does not reset pairing. To
 revoke and re-pair a node:
 
-1. On the Gateway, run `aurotrone nodes remove --node <id|name|ip>`.
-2. On the node, restart the installed service with `aurotrone node restart`, or
-   stop and rerun the foreground `aurotrone node run` command. This starts the
-   device-pairing flow. If `aurotrone devices list` does not show a request
+1. On the Gateway, run `max nodes remove --node <id|name|ip>`.
+2. On the node, restart the installed service with `max node restart`, or
+   stop and rerun the foreground `max node run` command. This starts the
+   device-pairing flow. If `max devices list` does not show a request
    and the node reports `AUTH_DEVICE_TOKEN_MISMATCH`, restart or rerun it once
    more. The rejected attempt clears the now-revoked local token; the next
    attempt can request pairing.
-3. On the Gateway, run `aurotrone devices list`, then
-   `aurotrone devices approve <deviceRequestId>`.
+3. On the Gateway, run `max devices list`, then
+   `max devices approve <deviceRequestId>`.
 4. Wait for the node's automatic reconnect, which creates the separate
    command-surface request. If an older client already paused for pairing,
    restart or rerun it once.
-5. On the Gateway, run `aurotrone nodes pending`, then
-   `aurotrone nodes approve <nodeRequestId>`.
+5. On the Gateway, run `max nodes pending`, then
+   `max nodes approve <nodeRequestId>`.
 
 The two request IDs are distinct. An applicable trusted-CIDR policy can
 auto-approve the first-time device-pairing step; command-surface approval remains
 a separate check.
 
-Older Aurotrone releases stored node-host state in `node.json`, the signed
+Older Max releases stored node-host state in `node.json`, the signed
 identity in `identity/device.json`, and paired auth in
 `identity/device-auth.json`. Node startup, including the macOS app's worker,
 automatically prepares legacy credentials and exec approvals before capabilities
@@ -489,24 +489,24 @@ even if an older release recreates it; an existing valid stored identity remains
 authoritative. Malformed or conflicting sources remain unchanged and require the
 repair described in the diagnostic. Keep `client/credentials.sqlite` private;
 it contains the device keypair and auth tokens. A retired setting in
-`aurotrone.json` is repaired at node startup when
+`max.json` is repaired at node startup when
 [Doctor's migration](/gateway/doctor/config-migrations) allows it. Other retired
-node state remains part of `aurotrone doctor --fix`.
+node state remains part of `max doctor --fix`.
 
 Retired `node.json` and interrupted Doctor claims must contain valid UTF-8.
 Doctor reports malformed text as a recoverable warning and preserves its bytes
 for repair. Keep a backup, correct the encoding in a copy, replace the affected
-file, then rerun `aurotrone doctor --fix` before starting the node host.
+file, then rerun `max doctor --fix` before starting the node host.
 
 ## Exec approvals
 
 The node enforces its [exec approvals](/tools/exec-approvals) policy from
 `exec_approvals_config` in its configured shared-state store. From the Gateway,
-inspect the policy with `aurotrone approvals get --node <id|name|ip>` or replace
-it with `aurotrone approvals set --node <id|name|ip> --file <path>`. See the
+inspect the policy with `max approvals get --node <id|name|ip>` or replace
+it with `max approvals set --node <id|name|ip> --file <path>`. See the
 [Approvals CLI](/cli/approvals).
 
-For approved async node exec, Aurotrone prepares a `systemRunPlan`
+For approved async node exec, Max prepares a `systemRunPlan`
 before prompting. The later approved `system.run` forward reuses that stored
 plan, so edits to command/cwd/session fields after the approval request was
 created are rejected instead of changing what the node executes.
@@ -517,12 +517,12 @@ created are rejected instead of changing what the node executes.
 - [Connect a device](/cli/connect)
 - [Nodes](/nodes)
 
-## Labs: Aurotrone ID tunnel targets
+## Labs: Max ID tunnel targets
 
-An Aurotrone ID node target connects through `aurotrone/tunnel/1` over iroh instead
+An Max ID node target connects through `max/tunnel/1` over iroh instead
 of a LAN address, Tailscale, or SSH. This is a Labs transport; enroll with
-[`aurotrone node join`](#join-with-aurotrone-id).
-After enrollment has saved an Aurotrone ID target, `aurotrone node run` without
+[`max node join`](#join-with-max-id).
+After enrollment has saved an Max ID target, `max node run` without
 Gateway endpoint flags resumes that target. Explicit `--host` / `--port` options
 continue to select the existing WebSocket transport.
 
@@ -549,7 +549,7 @@ The origin must use HTTPS (HTTP is allowed
 only for localhost testbeds), without credentials, a path, query, or fragment.
 
 The node's iroh secret key is generated locally and stored separately at
-`$AUROTRONE_STATE_DIR/node-aurotrone-id/endpoint.key` (32 bytes, mode `0600`). It is
+`$MAX_STATE_DIR/node-max-id/endpoint.key` (32 bytes, mode `0600`). It is
 not a Gateway token and is never written into configuration or worker descriptors.
 Do not delete or copy that key to another node: a new key requires new enrollment.
 
@@ -559,7 +559,7 @@ worker bundle downloads, and workspace transfers share the authenticated tunnel 
 supports Unix hosts and native-process workers; Windows and container-isolated
 workers require a separate transport integration.
 
-Saved Aurotrone ID targets do not inherit Cloudflare Access or Gateway bearer
+Saved Max ID targets do not inherit Cloudflare Access or Gateway bearer
 credentials from the installing shell; the service resumes its enrolled key.
 
 The transport sends QUIC keep-alives, periodically refreshes authority and probes connections, and backs off

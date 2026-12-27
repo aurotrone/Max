@@ -1,13 +1,13 @@
 import { writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { synthesizeElevenLabsLiveSpeech } from "aurotrone/plugin-sdk/provider-test-contracts";
-import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
-import { MAX_AUDIO_BYTES } from "aurotrone/plugin-sdk/speech-provider";
-import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { synthesizeElevenLabsLiveSpeech } from "max/plugin-sdk/provider-test-contracts";
+import { resolveRequestUrl } from "max/plugin-sdk/request-url";
+import { MAX_AUDIO_BYTES } from "max/plugin-sdk/speech-provider";
+import { installPinnedHostnameTestHooks } from "max/plugin-sdk/test-media-understanding";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createClosedChunkStream,
@@ -81,7 +81,7 @@ describe("elevenlabs tts diagnostics", () => {
   ] as const)(
     "uses the streaming endpoint without buffering the audio body with %s",
     async (_name, apiKey, envKey, profile, expectedKey, profileLookups, talk) => {
-      await withAurotroneTestState(
+      await withMaxTestState(
         { layout: "home", env: { ELEVENLABS_API_KEY: envKey, XI_API_KEY: "xi-key" } },
         async (state) => {
           const home = vi.spyOn(os, "homedir").mockReturnValue(state.home);
@@ -180,7 +180,7 @@ describe("elevenlabs tts diagnostics", () => {
     mockFetch(response);
     await expect(
       synthesizeElevenLabsLiveSpeech({
-        text: "Aurotrone leak check.",
+        text: "Max leak check.",
         apiKey: "x",
         outputFormat: "mp3_44100_128",
         timeoutMs: 1_000,

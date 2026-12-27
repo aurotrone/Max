@@ -61,7 +61,7 @@ const portFile = path.join(proofRoot, "port");
 const registryLogPath = path.join(proofRoot, "registry.log");
 const registryLog = fs.openSync(registryLogPath, "w");
 const registryEnv = process.env;
-const packageName = "@aurotrone/duckduckgo-plugin";
+const packageName = "@max/duckduckgo-plugin";
 const expectedVersion = "2026.10.3";
 const publishedVersion = "2026.8.1";
 const prepublishRoot = proofRoot;
@@ -145,7 +145,7 @@ candidate_version=2026.10.3
 formerly_bundled_doctor_pid=""
 json_event() { printf '%s:%s\\n' "$1" "$2" >>"$FIXTURE_EVENTS"; }
 stop_gateway() { printf 'dependencies:stopped\\n' >>"$FIXTURE_EVENTS"; }
-aurotrone_e2e_stop_process() { :; }
+max_e2e_stop_process() { :; }
 ${functions}
 ${cleanup}
 on_exit() {

@@ -71,19 +71,19 @@ afterEach(() => {
   failLauncherCopy.run = undefined;
 });
 
-const env = () => ({ AUROTRONE_STATE_DIR: path.join(root, "state") });
+const env = () => ({ MAX_STATE_DIR: path.join(root, "state") });
 const durable = () => resolveNpmGlobalPrefixLayoutFromPrefix(path.join(root, "state", "npm"));
-const packageRoot = () => path.join(durable().globalRoot, "aurotrone");
+const packageRoot = () => path.join(durable().globalRoot, "max");
 const liveVersion = () =>
   JSON.parse(fs.readFileSync(path.join(packageRoot(), "package.json"), "utf8")).version;
 
 async function stage(name: string, version: string) {
   const prefix = path.join(root, name);
   const layout = resolveNpmGlobalPrefixLayoutFromPrefix(prefix);
-  const stagedRoot = path.join(layout.globalRoot, "aurotrone");
+  const stagedRoot = path.join(layout.globalRoot, "max");
   await writePackageRoot(stagedRoot, version);
   fs.mkdirSync(layout.binDir, { recursive: true });
-  fs.writeFileSync(path.join(layout.binDir, "aurotrone"), `launcher ${version}\n`);
+  fs.writeFileSync(path.join(layout.binDir, "max"), `launcher ${version}\n`);
   return {
     prefix,
     layout,
@@ -107,7 +107,7 @@ async function publish(
   expect(validation.filter((step) => step.exitCode !== 0)).toEqual([]);
   const result = await swapStagedPackageInstall({
     installTarget: createNpmTarget(durable().globalRoot),
-    packageName: "aurotrone",
+    packageName: "max",
     stage: staged,
     ...(updater.beforeActivate ? { beforeActivate: updater.beforeActivate } : {}),
     ...(updater.onTransaction ? { onTransaction: updater.onTransaction } : {}),
@@ -140,7 +140,7 @@ it.each([
 ] as const)("a failed install %s", async (_name, when, expected) => {
   await writePackageRoot(packageRoot(), "1.0.0");
   fs.mkdirSync(durable().binDir, { recursive: true });
-  fs.writeFileSync(path.join(durable().binDir, "aurotrone"), "launcher 1.0.0\n");
+  fs.writeFileSync(path.join(durable().binDir, "max"), "launcher 1.0.0\n");
   runGlobalPackageUpdateSteps.mockImplementation(async (params: Parameters<typeof publish>[2]) => {
     if (when === "launcher-copy-fails") {
       failLauncherCopy.run = async () => {};
@@ -185,7 +185,7 @@ it.each([
     }),
   ).rejects.toThrow(
     when.includes("launcher-copy-fails")
-      ? "Cannot install durable Aurotrone 2.0.0"
+      ? "Cannot install durable Max 2.0.0"
       : "node activation failed",
   );
 
@@ -211,7 +211,7 @@ it.each([
   async (change, expected) => {
     await writePackageRoot(packageRoot(), "1.0.0");
     fs.mkdirSync(durable().binDir, { recursive: true });
-    fs.writeFileSync(path.join(durable().binDir, "aurotrone"), "launcher 1.0.0\n");
+    fs.writeFileSync(path.join(durable().binDir, "max"), "launcher 1.0.0\n");
     const held = path.join(root, "held-1.0.0");
     runGlobalPackageUpdateSteps.mockImplementation(
       async (params: Parameters<typeof publish>[2] & { beforeActivate: () => Promise<void> }) => {
@@ -223,7 +223,7 @@ it.each([
         await params.validateCandidate?.(staged.packageRoot);
         const result = await swapStagedPackageInstall({
           installTarget: createNpmTarget(durable().globalRoot),
-          packageName: "aurotrone",
+          packageName: "max",
           stage: staged,
           beforeActivate: async () => {
             if (change === "published") {

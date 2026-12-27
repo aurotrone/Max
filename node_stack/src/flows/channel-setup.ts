@@ -29,7 +29,7 @@ import { isChannelConfigured } from "../config/channel-configured.js";
 import { createConfigIO } from "../config/io.factory.js";
 import { createManagedRuntimeEnvBase } from "../config/io.runtime-env.js";
 import { formatConfigIssueSummary } from "../config/issue-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveBundledPluginSources } from "../plugins/bundled-sources.js";
 import { enablePluginWithCapabilityConsent } from "../plugins/enable.js";
@@ -113,7 +113,7 @@ export async function runCollectedChannelOnboardingPostWriteHooks(params: {
               ? formatConfigIssueSummary(snapshot.issues)
               : "file not found";
             throw new Error(
-              `Saved config is unavailable: ${reason}. Run aurotrone doctor --fix, then retry setup.`,
+              `Saved config is unavailable: ${reason}. Run max doctor --fix, then retry setup.`,
             );
           }
           await hook.run({ cfg: snapshot.runtimeConfig, runtime: params.runtime });
@@ -132,7 +132,7 @@ export function createChannelOnboardingPostWriteHook(params: {
   accountId?: string;
   adapter?: Pick<ChannelSetupWizardAdapter, "afterConfigWritten">;
   channel: ChannelChoice;
-  previousCfg: AurotroneConfig;
+  previousCfg: MaxConfig;
 }): ChannelOnboardingPostWriteHook | undefined {
   if (!params.accountId || !params.adapter?.afterConfigWritten) {
     return undefined;
@@ -151,11 +151,11 @@ export function createChannelOnboardingPostWriteHook(params: {
 }
 
 export async function setupChannels(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   runtime: RuntimeEnv,
   prompter: WizardPrompter,
   options?: SetupChannelsOptions,
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   let next = cfg;
   const deferStatusUntilSelection = options?.deferStatusUntilSelection === true;
   const forceAllowFromChannels = new Set(options?.forceAllowFromChannels ?? []);
@@ -238,7 +238,7 @@ export async function setupChannels(
         t("wizard.channels.pluginEnableFailed", {
           channel,
           reason: outcome.reason ?? "plugin disabled",
-          command: formatCliCommand("aurotrone plugins list"),
+          command: formatCliCommand("max plugins list"),
         }),
         t("wizard.channels.setupTitle"),
       );
@@ -395,7 +395,7 @@ export async function setupChannels(
         t("wizard.channels.disabledDuringSetup", {
           channel,
           hint: disabledHint,
-          command: formatCliCommand("aurotrone channels add"),
+          command: formatCliCommand("max channels add"),
         }),
         t("wizard.channels.setupTitle"),
       );
@@ -460,7 +460,7 @@ export async function setupChannels(
         selectionHint: "status unavailable",
       });
       await prompter.note(
-        `Status unavailable (${detail}).\nRetry: ${formatCliCommand(`aurotrone channels status --channel ${channel}`)}`,
+        `Status unavailable (${detail}).\nRetry: ${formatCliCommand(`max channels status --channel ${channel}`)}`,
         t("wizard.channels.statusTitle"),
       );
     }
@@ -513,7 +513,7 @@ export async function setupChannels(
       await prompter.note(
         t("wizard.channels.noInteractiveSetup", {
           channel,
-          command: formatCliCommand(`aurotrone channels add --channel ${channel} --help`),
+          command: formatCliCommand(`max channels add --channel ${channel} --help`),
         }),
         t("wizard.channels.setupTitle"),
       );
@@ -706,7 +706,7 @@ export async function setupChannels(
               enabled: true,
             },
           },
-        } as AurotroneConfig;
+        } as MaxConfig;
       } else if (!(await enableChannelPluginForSetup(channel))) {
         return "done";
       }
@@ -823,7 +823,7 @@ export async function setupChannels(
             value: exitValue,
             label: t("common.skipForNow"),
             hint: t("wizard.channels.skipLaterHint", {
-              command: formatCliCommand("aurotrone channels add"),
+              command: formatCliCommand("max channels add"),
             }),
           }
         : {
@@ -898,7 +898,7 @@ export async function setupChannels(
           }
         } catch (error) {
           await prompter.note(
-            `Status unavailable (${sanitizeTerminalText(formatErrorMessage(error))}).\nRetry: ${formatCliCommand(`aurotrone channels status --channel ${id}`)}`,
+            `Status unavailable (${sanitizeTerminalText(formatErrorMessage(error))}).\nRetry: ${formatCliCommand(`max channels status --channel ${id}`)}`,
             t("wizard.channels.statusTitle"),
           );
         }

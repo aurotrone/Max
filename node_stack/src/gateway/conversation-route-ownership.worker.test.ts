@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeAll, expect, it, vi, onTestFinished } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
@@ -12,7 +12,7 @@ import {
 } from "../config/sessions/conversation-registry.js";
 import { resolveConversationRouteFingerprint } from "../config/sessions/conversation-route-fingerprint.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { createChannelHandler } from "../infra/outbound/deliver-channel.js";
 import { getSessionBindingService } from "../infra/outbound/session-binding-service.js";
@@ -21,17 +21,17 @@ import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js"
 import * as workerStore from "../infra/sqlite-worker-store.js";
 import { setActivePluginRegistry, resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { buildConversationRef } from "../routing/conversation-ref.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../state/max-agent-write-admission.js";
 import {
   createChannelTestPluginBase,
   createOutboundTestPlugin,
   createTestRegistry,
 } from "../test-utils/channel-plugins.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   prepareConversationDeliveryRouteAuthorization,
   prepareConversationRouteEligibilitiesForAgent,
@@ -40,17 +40,17 @@ import {
   withAuthorizedQueuedConversationDelivery,
 } from "./conversation-route-ownership.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let storePath: string;
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   agents: { entries: { main: {} } },
   bindings: [{ type: "route", agentId: "main", match: { channel: "reef" } }],
 };
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal" });
+  state = await createMaxTestState({ scenario: "minimal" });
   storePath = state.statePath("conversation-authority.sqlite");
-  openAurotroneAgentDatabase({ agentId: "main", path: storePath });
+  openMaxAgentDatabase({ agentId: "main", path: storePath });
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -217,7 +217,7 @@ it.each(["final", "queued"] as const)(
         "UPDATE conversations SET native_channel_id = ? WHERE conversation_id = ?",
       );
       const heldGate = createEnteredGate();
-      const blocker = runAurotroneAgentWriteAdmission(
+      const blocker = runMaxAgentWriteAdmission(
         { agentId: "main", path: storePath },
         heldGate.wait,
       );
@@ -343,7 +343,7 @@ it.each(["final", "queued"] as const)(
         expect(sendText).toHaveBeenCalledOnce();
         changeRoute.run("native-revoked", conversationRef);
         release.resolve();
-        await runAurotroneAgentWriteAdmission({ agentId: "main", path: storePath }, async () => {});
+        await runMaxAgentWriteAdmission({ agentId: "main", path: storePath }, async () => {});
         expect(settled).toBe(false);
         effect.resolve({ channel: "reef", messageId: `sent-${phase}` });
         await expect(pending).resolves.toMatchObject({ messageId: `sent-${phase}` });
@@ -366,7 +366,7 @@ it.each(["final", "queued"] as const)(
 );
 
 it("allows owned delivery, rejects another agent's conversation, and fences a retained grant after reassignment", async () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     ...config,
     agents: { entries: { main: {}, other: {} } },
   };

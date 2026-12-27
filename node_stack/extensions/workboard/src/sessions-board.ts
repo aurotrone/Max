@@ -8,10 +8,10 @@ import {
   type WorkboardSessionsBoardRead,
   type WorkboardSessionsBoardView,
   type WorkboardSessionsColumn,
-} from "@aurotrone/workboard-contract";
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { AurotronePluginApi, AurotronePluginService } from "../api.js";
+} from "@max/workboard-contract";
+import { resolveGlobalSingleton } from "max/plugin-sdk/global-singleton";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import type { MaxPluginApi, MaxPluginService } from "../api.js";
 import {
   filterReadableSessionFacts,
   presentWorkboardBoard,
@@ -55,7 +55,7 @@ function sessionsBoardFallback(board: WorkboardSessionsBoard): WorkboardSessions
 }
 
 type Gateway = Pick<
-  AurotronePluginApi["runtime"]["gateway"],
+  MaxPluginApi["runtime"]["gateway"],
   "readSessionFacts" | "subscribeSessionChanges" | "withSessionFacts"
 >;
 type SessionsBoardServiceParams = {
@@ -84,7 +84,7 @@ type Operations = {
     caller?: CallerAuthority,
   ) => Promise<WorkboardSessionsBoardMoveResult>;
 };
-export type WorkboardSessionsBoardService = AurotronePluginService &
+export type WorkboardSessionsBoardService = MaxPluginService &
   Operations & { stop: () => Promise<void> };
 type Owner = Operations & { cancel: () => void; stop: () => Promise<void> };
 type SourceSnapshot = Parameters<Parameters<Gateway["withSessionFacts"]>[1]>[0];
@@ -110,7 +110,7 @@ type PreparedProjection = {
 
 function activeState() {
   return resolveGlobalSingleton<{ owner?: Owner }>(
-    Symbol.for("aurotrone.workboard.sessionsBoardService"),
+    Symbol.for("max.workboard.sessionsBoardService"),
     () => ({}),
     (state) => {
       state.owner?.cancel();
@@ -677,7 +677,7 @@ function createOwner(
   };
 }
 
-type ParametersOfStart = Parameters<AurotronePluginService["start"]>[0];
+type ParametersOfStart = Parameters<MaxPluginService["start"]>[0];
 
 export function createWorkboardSessionsBoardService(
   params: SessionsBoardServiceParams,

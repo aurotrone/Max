@@ -4,8 +4,8 @@ import type {
   SqliteWorkerAdmissionFactory,
   SqliteWorkerOperationAdmission,
 } from "../../../infra/sqlite-worker-operation-admission.js";
-import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import * as stateWorker from "../../../state/max-state-worker-store.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { observeSwarmSchedulerWork } from "../swarm/swarm-scheduler.lifecycle.test-support.js";
 import { createSubagentRegistryListener } from "./subagent-registry-listener.js";
 import { createPendingLifecycleScheduler } from "./subagent-registry-pending-lifecycle.js";
@@ -36,10 +36,10 @@ function createQueuedRegistrationFixture(runs = new Map<string, SubagentRunRecor
     loseNativeReceipt?: boolean;
   }> = [];
   const allHolds: typeof holds = [];
-  const execute = stateWorker.runAurotroneStateWorkerOperation;
+  const execute = stateWorker.runMaxStateWorkerOperation;
   let writes = 0;
   const worker = vi
-    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+    .spyOn(stateWorker, "runMaxStateWorkerOperation")
     .mockImplementation((context, operation, options) => {
       let admission: SqliteWorkerOperationAdmission | undefined;
       const createAdmission = options?.createAdmission;
@@ -213,7 +213,7 @@ export async function withQueuedRegistrationFixture(
   run: (fixture: QueuedRegistrationFixture) => Promise<void>,
   runs?: Map<string, SubagentRunRecord>,
 ): Promise<void> {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const fixture = createQueuedRegistrationFixture(runs);
     try {
       await run(fixture);

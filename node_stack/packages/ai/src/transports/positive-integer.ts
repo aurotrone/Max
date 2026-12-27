@@ -1,7 +1,7 @@
 import {
   floorPositiveFiniteNumber,
   parseStrictPositiveInteger,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 
 export function parsePositiveInteger(value: unknown): number | undefined {
   return typeof value === "string"

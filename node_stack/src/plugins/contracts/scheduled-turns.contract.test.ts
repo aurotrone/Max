@@ -1,8 +1,8 @@
-import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_DATE_TIMESTAMP_MS } from "@max/normalization-core/number-coercion";
 import {
   createPluginRegistryFixture,
   registerTestPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-contracts";
+} from "max/plugin-sdk/plugin-test-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CronJob, CronJobCreate } from "../../cron/types.js";
 import type {
@@ -20,7 +20,7 @@ import {
   schedulePluginSessionTurn,
   unschedulePluginSessionTurnsByTag,
 } from "../host-hook-scheduled-turns.js";
-import { loadAurotronePlugins } from "../loader.js";
+import { loadMaxPlugins } from "../loader.js";
 import {
   clearPluginLoaderCache,
   makePluginLoaderTempDir,
@@ -28,7 +28,7 @@ import {
 } from "../loader.test-fixtures.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../runtime.js";
 import { createPluginRecord } from "../status.test-helpers.js";
-import type { AurotronePluginApi } from "../types.js";
+import type { MaxPluginApi } from "../types.js";
 import { createMockCronService } from "./scheduled-turns.test-support.js";
 
 const workflowMocks = vi.hoisted(() => ({
@@ -155,9 +155,9 @@ function trackRemovedJobs() {
 
 function loadSchedulerPlugin(bundledDir: string, pluginId: string) {
   return withEnv(
-    { AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir, AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined },
+    { MAX_BUNDLED_PLUGINS_DIR: bundledDir, MAX_DISABLE_BUNDLED_PLUGINS: undefined },
     () =>
-      loadAurotronePlugins({
+      loadMaxPlugins({
         cache: false,
         hostServices: { cron },
         config: { plugins: { enabled: true, entries: { [pluginId]: { enabled: true } } } },
@@ -854,7 +854,7 @@ describe("plugin scheduled turns", () => {
       },
     };
     const { config, registry } = createPluginRegistryFixture({}, { hostServices });
-    let capturedApi: AurotronePluginApi | undefined;
+    let capturedApi: MaxPluginApi | undefined;
     registerTestPlugin({
       registry,
       config,

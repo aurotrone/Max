@@ -1,5 +1,5 @@
 import { selectLiveRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig, TtsConfig } from "../config/types.js";
+import type { MaxConfig, TtsConfig } from "../config/types.js";
 import { mergeDeep } from "../infra/deep-merge.js";
 import {
   resolvePluginCapabilityProvider,
@@ -16,12 +16,12 @@ import type { TtsDirectiveOverrides, TtsDirectiveParseResult } from "./tts-runti
 import { resolveTtsConfig, resolveTtsPrefsPath, resolveTtsPrefsPathAsync } from "./tts-settings.js";
 
 type PreparedTtsRequest = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   directives: TtsDirectiveParseResult;
 };
 
 export async function prepareTtsRequest(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   override?: TtsConfig;
   text: string;
 }): Promise<PreparedTtsRequest> {
@@ -64,7 +64,7 @@ export async function prepareTtsRequest(params: {
 }
 
 type ExplicitTtsOverrideParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prefsPath?: string;
   provider?: string;
   modelId?: string;

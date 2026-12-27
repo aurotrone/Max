@@ -23,7 +23,7 @@ const resolveCliBackendConfigMock = vi.hoisted(() => vi.fn());
 const resolveModelAgentRuntimeMetadataMock = vi.hoisted(() =>
   vi
     .fn<typeof import("../agents/agent-runtime-metadata.js").resolveModelAgentRuntimeMetadata>()
-    .mockReturnValue({ id: "aurotrone", source: "implicit" }),
+    .mockReturnValue({ id: "max", source: "implicit" }),
 );
 
 vi.mock("../agents/cli-backends.js", async (importOriginal) => ({
@@ -49,7 +49,7 @@ let workspaceDir: string;
 let commandPath: string;
 beforeEach(() => {
   vi.mocked(childProcess.spawnSync).mockReset().mockImplementation(actualChildProcess.spawnSync);
-  const root = tempDirs.make("aurotrone-doctor-claude-cli-");
+  const root = tempDirs.make("max-doctor-claude-cli-");
   homeDir = path.join(root, "home");
   workspaceDir = path.join(root, "workspace");
   const binDir = path.join(root, "bin");
@@ -57,8 +57,8 @@ beforeEach(() => {
   commandPath = path.join(binDir, "claude");
   fs.writeFileSync(commandPath, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
   vi.stubEnv("HOME", homeDir);
-  vi.stubEnv("AUROTRONE_HOME", homeDir);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(homeDir, ".aurotrone"));
+  vi.stubEnv("MAX_HOME", homeDir);
+  vi.stubEnv("MAX_STATE_DIR", path.join(homeDir, ".max"));
   vi.stubEnv("PATH", binDir);
 });
 
@@ -93,7 +93,7 @@ afterEach(() => {
   resolveCliBackendConfigMock.mockReset();
   resolveModelAgentRuntimeMetadataMock
     .mockReset()
-    .mockReturnValue({ id: "aurotrone", source: "implicit" });
+    .mockReturnValue({ id: "max", source: "implicit" });
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   clearHealthChecksForTest();
@@ -146,7 +146,7 @@ it.each([0, 1])("reports when Claude CLI owns no active login (exit %i)", (statu
   const body = checkHealth();
   expect(body).toContain("Claude auth: not logged in.");
   expect(body).toContain("claude auth login");
-  expect(body).not.toContain("aurotrone models auth login");
+  expect(body).not.toContain("max models auth login");
 });
 
 it.each([
@@ -214,7 +214,7 @@ it.each(["cyclic project", "native installation"])(
   "doctor --lint --only core/doctor/claude-cli reports %s at final output",
   async (scenario) => {
     clearHealthChecksForTest();
-    const configPath = path.join(homeDir, "aurotrone.json");
+    const configPath = path.join(homeDir, "max.json");
     const projectDir = resolveClaudeCliProjectDirForWorkspace({ workspaceDir, homeDir });
     fs.mkdirSync(path.dirname(projectDir), { recursive: true });
     if (scenario === "cyclic project") {
@@ -256,7 +256,7 @@ it.each(["cyclic project", "native installation"])(
       return spawnSync(...args);
     });
     const stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     const { runDoctorLintCli } = await import("./doctor-lint.js");
     const exitCode = await runDoctorLintCli(createTestRuntime(), {
       json: true,
@@ -273,7 +273,7 @@ it.each(["cyclic project", "native installation"])(
             {
               checkId: "core/doctor/claude-cli",
               severity: "warning",
-              message: `Claude project dir: $AUROTRONE_HOME${projectDir.slice(homeDir.length)} is not readable by this user.`,
+              message: `Claude project dir: $MAX_HOME${projectDir.slice(homeDir.length)} is not readable by this user.`,
               fixHint:
                 "- Fix: make the Claude project dir readable, or remove the broken path and let Claude recreate it.",
             },

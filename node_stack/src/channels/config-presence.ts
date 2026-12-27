@@ -3,11 +3,11 @@ import os from "node:os";
 import {
   hasNonEmptyString,
   normalizeOptionalLowercaseString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { hasMeaningfulChannelConfig } from "../config/channel-config-activation.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginDiscoveryResult } from "../plugins/discovery.js";
 import { listOfficialExternalChannelEnvVars } from "../plugins/official-external-plugin-catalog.js";
 import { isRecord } from "../utils.js";
@@ -39,7 +39,7 @@ export type ChannelPresenceSignal = {
   source: ChannelPresenceSignalSource;
 };
 
-export function listExplicitlyDisabledChannelIdsForConfig(cfg: AurotroneConfig): string[] {
+export function listExplicitlyDisabledChannelIdsForConfig(cfg: MaxConfig): string[] {
   const channels = isRecord(cfg.channels) ? cfg.channels : null;
   if (!channels) {
     return [];
@@ -60,7 +60,7 @@ function listChannelEnvPrefixes(channelIds: readonly string[]) {
 }
 
 export function listPotentialConfiguredChannelIds(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
   options: ChannelPresenceOptions = {},
 ): string[] {
@@ -72,7 +72,7 @@ export function listPotentialConfiguredChannelIds(
 }
 
 export function listPotentialConfiguredChannelPresenceSignals(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
   options: ChannelPresenceOptions = {},
 ): ChannelPresenceSignal[] {
@@ -160,7 +160,7 @@ export function listPotentialConfiguredChannelPresenceSignals(
 }
 
 export async function listPotentialConfiguredChannelPresenceSignalsAsync(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
   options: ChannelPresenceOptions = {},
 ): Promise<ChannelPresenceSignal[]> {

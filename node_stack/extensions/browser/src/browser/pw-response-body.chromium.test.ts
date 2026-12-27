@@ -9,11 +9,11 @@ import { responseBodyViaPlaywright } from "./pw-tools-core.responses.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-describe.runIf(process.env.AUROTRONE_BROWSER_RESPONSE_E2E === "1")(
+describe.runIf(process.env.MAX_BROWSER_RESPONSE_E2E === "1")(
   "Chromium response body deadline",
   () => {
     it("settles a streamed response without closing the tab or consuming late body bytes", async () => {
-      const rootDir = tempDirs.make("aurotrone-response-deadline-");
+      const rootDir = tempDirs.make("max-response-deadline-");
       const streams = new Set<ServerResponse>();
       const server = createServer((request, response) => {
         if (request.url === "/api") {

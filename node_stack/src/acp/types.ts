@@ -1,8 +1,8 @@
 import { VERSION } from "../version.js";
-export { normalizeAcpProvenanceMode } from "@aurotrone/acp-core/types";
+export { normalizeAcpProvenanceMode } from "@max/acp-core/types";
 
 export const ACP_AGENT_INFO = {
-  name: "aurotrone-acp",
-  title: "Aurotrone ACP Gateway",
+  name: "max-acp",
+  title: "Max ACP Gateway",
   version: VERSION,
 };

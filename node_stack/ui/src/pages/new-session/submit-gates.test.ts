@@ -140,7 +140,7 @@ describe("DraftSubmissionFlow submit gates", () => {
     const { place, flow, gateway } = deviceFixture(
       "runner",
       {
-        id: "aurotrone",
+        id: "max",
         source: "agent",
         cloudPlacementExecutionMode: "remote-exec",
         devicePlacement: { requiredNodeCommands: [], consumesWorkerSlot: true },
@@ -168,7 +168,7 @@ describe("DraftSubmissionFlow submit gates", () => {
     const { place, flow, gateway } = deviceFixture(
       "runner",
       {
-        id: "aurotrone",
+        id: "max",
         source: "agent",
         cloudPlacementExecutionMode: "remote-exec",
         devicePlacement: { requiredNodeCommands: [], consumesWorkerSlot: true },
@@ -608,7 +608,7 @@ describe("DraftSubmissionFlow submit gates", () => {
         "worktree-unavailable",
         result === "forbidden"
           ? "You need admin access to check Git for this folder. Ask an admin for access."
-          : "Aurotrone can’t use this folder to start the session on a device. Choose New workspace to start without existing files, or pick a repository.",
+          : "Max can’t use this folder to start the session on a device. Choose New workspace to start without existing files, or pick a repository.",
       );
       await fixture.flow.submit();
       expect(fixture.context.sessions.createResult).not.toHaveBeenCalled();

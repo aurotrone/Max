@@ -1,11 +1,11 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import { AsyncContext } from "../../shared/async-context.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
 
 type RequestAuthority = { assertCurrent: () => void; beforeRequest?: () => void };
 
 const requestAuthority = new AsyncContext<RequestAuthority>(
-  Symbol.for("aurotrone.guardedFetchRequestAuthority"),
+  Symbol.for("max.guardedFetchRequestAuthority"),
 );
 
 export function hasGuardedFetchBeforeRequest(): boolean {

@@ -90,7 +90,7 @@ try {
     cwd: root,
     detached: true,
     stdio: ["ignore", mockLog, mockLog],
-    env: createGatewayBenchEnv(output, path.join(output, "aurotrone.json"), {
+    env: createGatewayBenchEnv(output, path.join(output, "max.json"), {
       caseEnv: {
         MOCK_PORT: String(mockPort),
         MOCK_BIND_HOST: "127.0.0.1",
@@ -99,7 +99,7 @@ try {
     }),
   });
   closeSync(mockLog);
-  const configPath = path.join(output, "aurotrone.json");
+  const configPath = path.join(output, "max.json");
   writeFileSync(configPath, JSON.stringify(config, null, 2));
   const log = openSync(path.join(output, "gateway.log"), "wx");
   gateway = spawn(process.execPath, ["dist/index.js", "gateway", "--port", String(port)], {
@@ -111,7 +111,7 @@ try {
       caseEnv: {
         TMPDIR: output,
         OPENAI_API_KEY: "synthetic-knowledge-not-a-real-key",
-        AUROTRONE_PROFILE: `knowledge-proof-${port}`,
+        MAX_PROFILE: `knowledge-proof-${port}`,
       },
     }),
   });
@@ -200,7 +200,7 @@ try {
     assert(status.ok, JSON.stringify(status.error));
     const workers = metrics
       .split("\n")
-      .filter((line) => /^aurotrone_worker_heap_(used|total)_bytes\{/.test(line));
+      .filter((line) => /^max_worker_heap_(used|total)_bytes\{/.test(line));
     report.samples.push({ workers, memory: status.payload?.processMemory });
   }
   const last = report.samples.at(-1).workers.join("\n");

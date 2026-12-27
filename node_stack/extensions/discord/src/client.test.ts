@@ -1,8 +1,8 @@
-import type { DiscordConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { DiscordConfig, MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDiscordClient, createDiscordRestClient } from "./client.js";
 import type { GatewayPlugin } from "./internal/gateway.js";
@@ -16,7 +16,7 @@ afterEach(() => {
   clearGateways();
 });
 
-function config(discord: DiscordConfig): AurotroneConfig {
+function config(discord: DiscordConfig): MaxConfig {
   return { channels: { discord } };
 }
 

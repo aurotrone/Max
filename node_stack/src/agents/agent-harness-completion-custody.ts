@@ -23,7 +23,7 @@ import {
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-maintenance-context.js";
 import {
   assertAgentHarnessCompletionScope,
   type AgentHarnessCompletionScope,
@@ -52,7 +52,7 @@ type CompletionOwner = {
   emit: (run: () => void) => void;
 };
 const owners = resolveGlobalSingleton(
-  Symbol.for("aurotrone.agentHarnessCompletionCustody.registry"),
+  Symbol.for("max.agentHarnessCompletionCustody.registry"),
   () => new WeakMap<AgentHarnessCompletionCustody, CompletionOwner>(),
 );
 
@@ -86,7 +86,7 @@ export function captureAgentHarnessCompletionCustody(
     return Promise.resolve(undefined);
   }
   const drain =
-    context.localEmbedded || getAurotroneDatabaseMaintenanceScope()
+    context.localEmbedded || getMaxDatabaseMaintenanceScope()
       ? undefined
       : getGatewayRestartDrainSignal();
   const root = retainGatewayRootWorkAdmissionContinuationScope();

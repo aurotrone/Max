@@ -27,28 +27,28 @@ if (doctorFunctionStart <= 0 || doctorFunctionEnd < doctorFunctionStart) {
 const doctorAssertion = source.slice(doctorFunctionStart, doctorFunctionEnd);
 const advisory = {
   name: "managed-service-reconciliation",
-  command: "aurotrone gateway install --force",
-  cwd: "/fixture/aurotrone",
+  command: "max gateway install --force",
+  cwd: "/fixture/max",
   durationMs: 0,
   exitCode: 0,
   advisory: {
     kind: "recoverable-maintenance",
     message:
       "service management skipped: non-default state dir or config path. " +
-      "Rerun with HOME set to the OS account home, without AUROTRONE_HOME, and with " +
-      "AUROTRONE_STATE_DIR and AUROTRONE_CONFIG_PATH either unset or pointing at the " +
+      "Rerun with HOME set to the OS account home, without MAX_HOME, and with " +
+      "MAX_STATE_DIR and MAX_CONFIG_PATH either unset or pointing at the " +
       "canonical paths for that account home and profile to manage the gateway service during update.",
   },
 };
 const cleanup = {
   name: "recovery-artifact-cleanup",
-  command: "aurotrone update cleanup",
+  command: "max update cleanup",
   cwd: "",
   durationMs: 12,
   exitCode: 0,
   diagnostics: [
     "Update backup cleanup removed 1 item (400 logical bytes, 0 MiB).",
-    "Removed /fixture/state/state/aurotrone.sqlite.pre-startup-migration-1.bak (400 logical bytes, 0 MiB).",
+    "Removed /fixture/state/state/max.sqlite.pre-startup-migration-1.bak (400 logical bytes, 0 MiB).",
   ],
 };
 const legacyCleanup = {
@@ -60,7 +60,7 @@ const legacyCleanup = {
 const noop = {
   status: "skipped",
   reason: "already-current",
-  root: "/fixture/aurotrone",
+  root: "/fixture/max",
   steps: [],
 };
 const requested = { step: "requested", status: "completed", startedAtMs: 1, endedAtMs: 2 };
@@ -120,7 +120,7 @@ STATUS_JSON="$2"
 candidate_version="$3"
 baseline_version="$4"
 COMMAND_TIMEOUT=1
-aurotrone_e2e_maybe_timeout() {
+max_e2e_maybe_timeout() {
   printf '%s\\n' "$DOCTOR_REPORT" >"$ARTIFACT_ROOT/doctor-lint.json"
   : >"$ARTIFACT_ROOT/doctor-lint.err"
   return "$DOCTOR_STATUS"
@@ -189,7 +189,7 @@ describe("legacy-operator already-current update", () => {
     },
     {
       name: "rejects a release repair request",
-      report: { ...ledgerNoop, origin: { nextAction: "aurotrone update repair" } },
+      report: { ...ledgerNoop, origin: { nextAction: "max update repair" } },
     },
     { name: "accepts no steps", report: noop, accepted: true },
     acceptSteps("accepts verified recovery cleanup", cleanup),
@@ -200,7 +200,7 @@ describe("legacy-operator already-current update", () => {
     rejectSteps("rejects unexplained cleanup", { ...cleanup, diagnostics: [] }),
     rejectSteps("rejects unrelated cleanup commands", {
       ...cleanup,
-      command: "aurotrone gateway restart",
+      command: "max gateway restart",
     }),
     acceptSteps("accepts the non-default service advisory", advisory),
     acceptSteps("accepts reworded service guidance", guidance({ message: "Rerun elsewhere." })),
@@ -212,7 +212,7 @@ describe("legacy-operator already-current update", () => {
     rejectSteps("rejects unrelated maintenance", {
       ...advisory,
       name: "managed-service",
-      command: "aurotrone gateway status --deep",
+      command: "max gateway status --deep",
     }),
     rejectSteps(
       "rejects a different advisory kind",
@@ -224,7 +224,7 @@ describe("legacy-operator already-current update", () => {
     rejectSteps("rejects a failed service receipt", { ...advisory, exitCode: 1 }),
     {
       name: "rejects a repair request",
-      report: { ...noop, steps: [advisory], nextAction: "aurotrone update repair" },
+      report: { ...noop, steps: [advisory], nextAction: "max update repair" },
     },
     { name: "rejects an executed update", report: { ...noop, status: "ok" } },
     { name: "rejects a different skip reason", report: { ...noop, reason: "no-update-root" } },

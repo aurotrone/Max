@@ -1,11 +1,11 @@
-import { AGENT_MODEL_CONFIG_KEYS } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asOptionalRecord as asMutableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString as normalizeString } from "@aurotrone/normalization-core/string-coerce";
+import { AGENT_MODEL_CONFIG_KEYS } from "@max/model-catalog-core/configured-model-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asOptionalRecord as asMutableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString as normalizeString } from "@max/normalization-core/string-coerce";
 import { normalizeOptionalAgentRuntimeId } from "../../../agents/agent-runtime-id.js";
 import { resolveModelRuntimePolicy } from "../../../agents/model-runtime-policy.js";
 import { ensureRecord } from "../../../config/legacy.shared.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { normalizeAgentId } from "../../../routing/session-key.js";
 import { listMutableCodexRouteAgentEntries } from "./codex-route-agent-entries.js";
 import {
@@ -39,7 +39,7 @@ function agentExplicitlyReferencesCanonicalModel(agent: unknown, modelRef: strin
 }
 
 function resolveCurrentRuntimeIdForCanonicalModel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   modelRef: string;
   agentId: string;
   env?: NodeJS.ProcessEnv;
@@ -86,7 +86,7 @@ function setModelRuntimePolicy(params: {
 }
 
 function shieldExplicitListedAgentRefsFromDefaultPolicy(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   modelRef: string;
   targetRuntimeId: string;
   changes: string[];
@@ -151,7 +151,7 @@ function modelIdMatchesProviderModelEntry(params: {
 }
 
 function providerModelExplicitNonDefaultRuntimeId(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   provider: string;
   modelId: string;
 }): string | undefined {
@@ -185,7 +185,7 @@ function providerModelExplicitNonDefaultRuntimeId(params: {
 }
 
 function agentModelMapExactRuntimeId(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   provider: string;
   modelId: string;
   agentId?: string;
@@ -222,7 +222,7 @@ function agentModelMapExactRuntimeId(params: {
 }
 
 function preRepairLegacyModelPolicyExplicitNonDefaultRuntimePin(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   legacyModelRef?: string;
   agentId?: string;
 }) {
@@ -258,13 +258,13 @@ function preRepairLegacyModelPolicyExplicitNonDefaultRuntimePin(params: {
 }
 
 export function ensureCodexRuntimePolicy(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agent: MutableRecord;
   agentPath: string;
   agentId?: string;
   modelRef: string;
   legacyModelRef?: string;
-  preRepairCfg?: AurotroneConfig;
+  preRepairCfg?: MaxConfig;
   changes: string[];
   env?: NodeJS.ProcessEnv;
 }): void {
@@ -308,7 +308,7 @@ export function ensureCodexRuntimePolicy(params: {
 }
 
 type CanonicalCodexSlotRepair = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   hits: CodexRouteHit[];
   container: MutableRecord | undefined;

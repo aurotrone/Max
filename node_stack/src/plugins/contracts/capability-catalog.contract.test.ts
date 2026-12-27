@@ -33,7 +33,7 @@ const families = [
 ] as const;
 const fixtures = fs.readdirSync(extensions).flatMap((dir) => {
   const root = path.join(extensions, dir);
-  const manifestPath = path.join(root, "aurotrone.plugin.json");
+  const manifestPath = path.join(root, "max.plugin.json");
   if (!fs.existsSync(manifestPath)) {
     return [];
   }

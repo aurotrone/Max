@@ -1,4 +1,4 @@
-import { hasOutboundReplyContent } from "aurotrone/plugin-sdk/reply-payload";
+import { hasOutboundReplyContent } from "max/plugin-sdk/reply-payload";
 import { createStructuredOutboundPayloadPlan } from "../../infra/outbound/payloads.js";
 import { buildCaptionedFinalTextFallback } from "../../tts/captioned-final.js";
 import { appendTtsBlockSource } from "../../tts/directive-facts.js";

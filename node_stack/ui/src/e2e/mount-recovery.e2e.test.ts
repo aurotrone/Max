@@ -4,7 +4,7 @@ import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-ar
 import { installMockGateway, startControlUiE2eServer } from "../test-helpers/control-ui-e2e.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const suite = createControlUiE2eSuite({
   name: "Control UI mount recovery E2E",
   startServer: () => startControlUiE2eServer(undefined, { source: true }),
@@ -40,8 +40,8 @@ suite.define(() => {
             const body =
               documentRequests === 1
                 ? documentHtml.replace(
-                    'data-aurotrone-mount-timeout-ms="12000"',
-                    'data-aurotrone-mount-timeout-ms="250"',
+                    'data-max-mount-timeout-ms="12000"',
+                    'data-max-mount-timeout-ms="250"',
                   )
                 : documentHtml;
             await route.fulfill({ response, body });
@@ -61,12 +61,12 @@ suite.define(() => {
             await page.goto(`${suite.server.baseUrl}chat`, { waitUntil: "domcontentloaded" })
           )?.status(),
         ).toBe(200);
-        await page.locator("aurotrone-app-shell").waitFor();
+        await page.locator("max-app-shell").waitFor();
         await page.locator(".agent-chat__empty").waitFor();
 
         expect(documentRequests).toBe(2);
         expect(failedModuleRequests).toBe(1);
-        await expect.poll(() => page.url()).not.toContain("aurotrone_mount_recovery");
+        await expect.poll(() => page.url()).not.toContain("max_mount_recovery");
         if (artifactDir) {
           await page.screenshot({ path: path.join(artifactDir, "recovered-control-ui.png") });
         }

@@ -1,7 +1,7 @@
 /** @jsxImportSource @solidjs/web */
 import { render } from "@solidjs/web";
-import type { ControlUiAccessory } from "aurotrone/plugin-sdk/control-ui";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { ControlUiAccessory } from "max/plugin-sdk/control-ui";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { createMemo, createSignal, Show } from "solid-js";
 import {
   isWorkboardReadRefused,

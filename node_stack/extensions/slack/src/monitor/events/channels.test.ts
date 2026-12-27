@@ -2,7 +2,7 @@ import type { AllMiddlewareArgs } from "@slack/bolt";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { createSlackRuntimeContextReader } from "../runtime-policy.js";
 import { registerSlackChannelEvents, registerSlackChannelIdChangedEvent } from "./channels.js";
@@ -14,17 +14,17 @@ const { enqueueSystemEventMock, mutateConfigFileMock, readConfigSnapshotMock } =
   readConfigSnapshotMock: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/system-event-runtime", () => ({
+vi.mock("max/plugin-sdk/system-event-runtime", () => ({
   enqueueRoutedSystemEvent: (
     text: unknown,
     route: { sessionKey: unknown },
     options: Record<string, unknown>,
   ) => enqueueSystemEventMock(text, { ...options, sessionKey: route.sessionKey }),
 }));
-vi.mock("aurotrone/plugin-sdk/channel-config-writes", () => ({
+vi.mock("max/plugin-sdk/channel-config-writes", () => ({
   resolveChannelConfigWrites: () => true,
 }));
-vi.mock("aurotrone/plugin-sdk/config-mutation", () => ({
+vi.mock("max/plugin-sdk/config-mutation", () => ({
   mutateConfigFile: (...args: unknown[]) => mutateConfigFileMock(...args),
   readConfigFileSnapshotForWrite: (...args: unknown[]) => readConfigSnapshotMock(...args),
 }));
@@ -240,7 +240,7 @@ describe("registerSlackChannelEvents", () => {
         new_channel_id: newChannelId,
       },
       body: {},
-      context: { aurotroneIngressLifecycle: turnAdoptionLifecycle },
+      context: { maxIngressLifecycle: turnAdoptionLifecycle },
     };
 
     await expect(handler(args)).rejects.toBe(persistenceError);

@@ -1,6 +1,6 @@
-import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { recordChannelActivity } from "max/plugin-sdk/channel-activity-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
 import { isTelegramTopicNotModifiedError } from "./network-errors.js";
 import { withTelegramApiContext, type TelegramApiContext } from "./send-context.js";
 import type { TelegramApiCallOpts, TelegramMessageActionOpts } from "./send-message-types.js";

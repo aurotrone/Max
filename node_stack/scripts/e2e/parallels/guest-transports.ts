@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { addTimerTimeoutGraceMs } from "@aurotrone/normalization-core/number-coercion";
+import { addTimerTimeoutGraceMs } from "@max/normalization-core/number-coercion";
 import { sleep } from "../../lib/sleep.mjs";
 import { run } from "./host-command.ts";
 import { runMacosHostCommand, runWindowsHostCommand } from "./macos-exec.ts";
@@ -43,7 +43,7 @@ interface PosixBackgroundShellOptions {
 }
 
 function guestScriptName(extension: string): string {
-  return `aurotrone-parallels-${randomUUID()}.${extension}`;
+  return `max-parallels-${randomUUID()}.${extension}`;
 }
 
 function posixSingleQuote(value: string): string {
@@ -166,7 +166,7 @@ export async function runPosixBackgroundShell(options: PosixBackgroundShellOptio
   const runCommand = options.runCommand ?? run;
   const safeLabel = options.label.replaceAll(/[^A-Za-z0-9_-]/g, "-");
   const nonce = `${safeLabel}-${randomUUID()}`;
-  const runDir = `/tmp/aurotrone-parallels/${nonce}`;
+  const runDir = `/tmp/max-parallels/${nonce}`;
   const scriptPath = `${runDir}/run.sh`;
   const runnerPath = `${runDir}/runner.sh`;
   const launcherPath = `${runDir}/launcher.mjs`;
@@ -361,11 +361,11 @@ export async function runWindowsBackgroundPowerShell(
   const runCommand = options.runCommand ?? runWindowsHostCommand;
   const safeLabel = options.label.replaceAll(/[^A-Za-z0-9_-]/g, "-");
   const nonce = `${safeLabel}-${randomUUID()}`;
-  const guestRunDir = `aurotrone-parallels\\${nonce}`;
+  const guestRunDir = `max-parallels\\${nonce}`;
   const windowsDonePath = `%WINDIR%\\Temp\\${guestRunDir}\\done`;
   const windowsLogPath = `%WINDIR%\\Temp\\${guestRunDir}\\run.log`;
-  const backgroundExitPrefix = `__AUROTRONE_BACKGROUND_EXIT__:${nonce}:`;
-  const backgroundDoneMarker = `__AUROTRONE_BACKGROUND_DONE__:${nonce}`;
+  const backgroundExitPrefix = `__MAX_BACKGROUND_EXIT__:${nonce}:`;
+  const backgroundDoneMarker = `__MAX_BACKGROUND_DONE__:${nonce}`;
   const deadline =
     Date.now() + Math.max(1, options.timeoutMs - WINDOWS_BACKGROUND_CLEANUP_RESERVE_MS);
   let consecutivePollFailures = 0;
@@ -380,26 +380,26 @@ export async function runWindowsBackgroundPowerShell(
       );
     }
   };
-  const pathsScript = `$runDir = Join-Path (Join-Path $env:WINDIR 'Temp\\aurotrone-parallels') ${psSingleQuote(nonce)}
+  const pathsScript = `$runDir = Join-Path (Join-Path $env:WINDIR 'Temp\\max-parallels') ${psSingleQuote(nonce)}
 $scriptPath = Join-Path $runDir 'run.ps1'
 $logPath = Join-Path $runDir 'run.log'
 $donePath = Join-Path $runDir 'done'
 $exitPath = Join-Path $runDir 'exit'
 $pidPath = Join-Path $runDir 'pid'
-function Write-AurotroneUtf8File([string]$Path, [string]$Value) {
+function Write-MaxUtf8File([string]$Path, [string]$Value) {
   [System.IO.File]::WriteAllText($Path, $Value, [System.Text.UTF8Encoding]::new($false))
 }`;
   const payload = `$ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 ${pathsScript}
-Write-AurotroneUtf8File $pidPath ([string]$PID)
-$script:AurotroneBackgroundLogBytes = 0
-function Add-AurotroneBackgroundLog {
+Write-MaxUtf8File $pidPath ([string]$PID)
+$script:MaxBackgroundLogBytes = 0
+function Add-MaxBackgroundLog {
   param([Parameter(ValueFromPipeline=$true)]$InputObject)
   process {
     $text = $InputObject | Out-String
     $bytes = [System.Text.Encoding]::UTF8.GetBytes($text)
-    $remaining = [int64]${WINDOWS_BACKGROUND_LOG_MAX_BYTES} - $script:AurotroneBackgroundLogBytes
+    $remaining = [int64]${WINDOWS_BACKGROUND_LOG_MAX_BYTES} - $script:MaxBackgroundLogBytes
     if ($remaining -le 0) {
       return
     }
@@ -412,11 +412,11 @@ function Add-AurotroneBackgroundLog {
     try {
       if ($count -gt 0) {
         $stream.Write($bytes, 0, $count)
-        $script:AurotroneBackgroundLogBytes += $count
+        $script:MaxBackgroundLogBytes += $count
       }
       if ($needsBoundaryNewline) {
         $stream.WriteByte(10)
-        $script:AurotroneBackgroundLogBytes++
+        $script:MaxBackgroundLogBytes++
       }
     } finally {
       $stream.Dispose()
@@ -427,13 +427,13 @@ try {
   & {
 ${windowsProcessEnvScript(options.env)}
 ${options.script}
-  } *>&1 | Add-AurotroneBackgroundLog
-  Write-AurotroneUtf8File $exitPath '0'
+  } *>&1 | Add-MaxBackgroundLog
+  Write-MaxUtf8File $exitPath '0'
 } catch {
-  $_ | Add-AurotroneBackgroundLog
-  Write-AurotroneUtf8File $exitPath '1'
+  $_ | Add-MaxBackgroundLog
+  Write-MaxUtf8File $exitPath '1'
 } finally {
-  Write-AurotroneUtf8File $donePath 'done'
+  Write-MaxUtf8File $donePath 'done'
 }`;
   const writeArgs = windowsPowerShellArgs(
     options.vmName,
@@ -662,16 +662,16 @@ function cleanupWindowsBackground(
   },
 ): void {
   const stopProcessTree = options.stopProcessTree
-    ? `function Stop-AurotroneBackgroundProcessTree([int]$ProcessId) {
+    ? `function Stop-MaxBackgroundProcessTree([int]$ProcessId) {
   Get-CimInstance Win32_Process -Filter "ParentProcessId=$ProcessId" -ErrorAction SilentlyContinue | ForEach-Object {
-    Stop-AurotroneBackgroundProcessTree ([int]$_.ProcessId)
+    Stop-MaxBackgroundProcessTree ([int]$_.ProcessId)
   }
   Stop-Process -Id $ProcessId -Force -ErrorAction SilentlyContinue
 }
 if (Test-Path $pidPath) {
   $backgroundPid = (Get-Content -Path $pidPath -Raw).Trim()
   if ($backgroundPid) {
-    Stop-AurotroneBackgroundProcessTree ([int]$backgroundPid)
+    Stop-MaxBackgroundProcessTree ([int]$backgroundPid)
   }
 }
 `
@@ -757,7 +757,7 @@ export class LinuxGuest extends ParallelsGuest<PosixGuestOptions> {
   protected transportArgs(args: string[], env: Record<string, string> = {}): string[] {
     const envArgs = Object.entries({
       HOME: "/root",
-      AUROTRONE_ALLOW_ROOT: "1",
+      MAX_ALLOW_ROOT: "1",
       ...this.getEnv(),
       ...env,
     }).map(([key, value]) => `${key}=${value}`);

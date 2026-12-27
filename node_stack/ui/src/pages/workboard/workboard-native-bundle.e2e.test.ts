@@ -1,4 +1,4 @@
-import type { WorkboardCard } from "@aurotrone/workboard-contract";
+import type { WorkboardCard } from "@max/workboard-contract";
 import { webkit, type Browser, type Locator } from "playwright";
 import { expect, it } from "vitest";
 import { createControlUiE2eSuite } from "../../e2e/control-ui-e2e-suite.test-support.ts";
@@ -77,7 +77,7 @@ suite.define(() => {
       });
       for (const view of views) {
         const themes =
-          process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+          process.env.MAX_CAPTURE_UI_PROOF === "1"
             ? (["light", "dark"] as const)
             : ([view.name === "desktop" ? "light" : "dark"] as const);
         for (const theme of themes) {
@@ -99,7 +99,7 @@ suite.define(() => {
             page.on("pageerror", (error) => errors.push(error.message));
             await page.addInitScript(
               ({ key, theme: colorTheme }) => {
-                localStorage.setItem("aurotrone.i18n.locale", "en");
+                localStorage.setItem("max.i18n.locale", "en");
                 localStorage.setItem(key, JSON.stringify({ theme: colorTheme }));
               },
               { key: controlUiBundledSettingsStorageKey(suite.server.baseUrl), theme },
@@ -280,7 +280,7 @@ suite.define(() => {
         page.on("pageerror", (error) => errors.push(error.message));
         await page.addInitScript(
           ({ key }) => {
-            localStorage.setItem("aurotrone.i18n.locale", "en");
+            localStorage.setItem("max.i18n.locale", "en");
             localStorage.setItem(key, JSON.stringify({ theme: "light" }));
           },
           { key: controlUiBundledSettingsStorageKey(suite.server.baseUrl) },
@@ -570,4 +570,4 @@ suite.define(() => {
     120_000,
   );
 });
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import * as catalog from "@aurotrone/model-catalog-core";
-import { LITELLM_PRICING_URL } from "@aurotrone/model-catalog-core/model-catalog-pricing";
+import * as catalog from "@max/model-catalog-core";
+import { LITELLM_PRICING_URL } from "@max/model-catalog-core/model-catalog-pricing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   assembleModelCatalogBundle,
@@ -33,7 +33,7 @@ function fixture(options: {
   standalonePrices?: number;
   withoutV2?: boolean;
 }) {
-  const rootDir = tempDirs.make("aurotrone-catalog-guards-");
+  const rootDir = tempDirs.make("max-catalog-guards-");
   const providers = {
     anthropic: { models: [{ id: "chat-a" }] },
     openai: {
@@ -43,7 +43,7 @@ function fixture(options: {
     },
     ...options.extra,
   };
-  writeJsonFile(path.join(rootDir, "extensions/fixture/aurotrone.plugin.json"), {
+  writeJsonFile(path.join(rootDir, "extensions/fixture/max.plugin.json"), {
     providers: Object.keys(providers),
     ...(options.authChoices ? { providerAuthChoices: options.authChoices } : {}),
     modelCatalog: { providers },

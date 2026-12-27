@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ExtensionRelayBridge } from "../src/browser/extension-relay/relay-bridge.js";
 import {
@@ -255,7 +255,7 @@ describe("created initial target in selected mode", () => {
     if (revoked) {
       await setAccess(h, false, mode);
     }
-    h.tabGroupUpdatedListener?.({ id: 7, title: "Aurotrone" });
+    h.tabGroupUpdatedListener?.({ id: 7, title: "Max" });
     creating.finish();
     expectType(await creating.result, revoked ? "error" : "result");
     expectUnused(h.tabsRemove);
@@ -434,7 +434,7 @@ describe("physical tab creation authority", () => {
     expectType(await h.command({ type: "attach", tabId: 101 }));
     h.debuggerSendCommand.mockImplementationOnce(async () => {
       h.tabGroupUpdatedListener?.({ id: 7, title: "Other" });
-      h.tabGroupUpdatedListener?.({ id: 7, title: "Aurotrone" });
+      h.tabGroupUpdatedListener?.({ id: 7, title: "Max" });
       return { frameId: "main" };
     });
     expectError(
@@ -455,8 +455,8 @@ describe("physical tab creation authority", () => {
       const h = await createHarness("selected");
       h.tabGroupsUpdate.mockImplementationOnce(async () => {
         if (event === "removal") {
-          h.tabGroupUpdatedListener?.({ id: 7, title: "Aurotrone" });
-          h.tabGroupRemovedListener?.({ id: 7, title: "Aurotrone" });
+          h.tabGroupUpdatedListener?.({ id: 7, title: "Max" });
+          h.tabGroupRemovedListener?.({ id: 7, title: "Max" });
         } else {
           h.tabGroupsGet.mockResolvedValue({ id: 7, title: "Other", windowId: 1 });
         }

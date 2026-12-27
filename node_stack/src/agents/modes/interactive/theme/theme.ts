@@ -319,7 +319,7 @@ export function loadThemeFromPath(themePath: string, mode?: ColorMode): Theme {
   return createTheme(themeJson, mode, themePath);
 }
 
-const THEME_KEY = Symbol.for("aurotrone:agent-theme");
+const THEME_KEY = Symbol.for("max:agent-theme");
 
 export const interactiveAgentTheme: Theme = new Proxy({} as Theme, {
   get(_target, prop) {

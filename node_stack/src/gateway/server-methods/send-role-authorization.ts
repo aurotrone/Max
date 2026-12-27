@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   authorizeGatewaySessionCreation,
   resolveOperatorRolePolicy,
@@ -7,7 +7,7 @@ import { resolveRequestedSessionAgentId } from "../session-request-agent.js";
 import type { GatewayClient } from "./shared-types.js";
 
 export function authorizeMessageActionSendAgent(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   client: GatewayClient | null;
   agentId?: string;
 }) {

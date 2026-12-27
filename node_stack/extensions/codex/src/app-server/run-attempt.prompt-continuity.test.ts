@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resetLogger, setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
-import { appendSessionTranscriptMessagesByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { initializeGlobalHookRunner } from "max/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
+import { resetLogger, setLoggerOverride } from "max/plugin-sdk/runtime-env";
+import { appendSessionTranscriptMessagesByIdentity } from "max/plugin-sdk/session-transcript-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   createParams,

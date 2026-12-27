@@ -44,7 +44,7 @@ beforeEach(() => {
 function fixture(name: string) {
   const stored = generateStoredDeviceIdentity();
   const { createdAtMs: _created, ...identity } = stored;
-  const env = { AUROTRONE_STATE_DIR: path.resolve("/synthetic", name) };
+  const env = { MAX_STATE_DIR: path.resolve("/synthetic", name) };
   const result = {
     kind: "identity",
     identity: storedDeviceIdentityToRow("primary", stored),
@@ -88,13 +88,13 @@ describe("async local identity boundary", () => {
       boundary.run.mockReturnValue(completion.promise);
       const options: DeviceIdentityStoreOptions = { env, identityKey: "primary" };
       const loading = mode === "create" ? createIdentity(options) : readIdentity(options);
-      options.env!.AUROTRONE_STATE_DIR = "/synthetic/changed";
+      options.env!.MAX_STATE_DIR = "/synthetic/changed";
       options.identityKey = "node";
       options.path = "/synthetic/replaced/client/credentials.sqlite";
       const [captured] = boundary.run.mock.calls;
       assert.ok(captured);
       expect(captured[0]).toEqual({
-        AUROTRONE_STATE_DIR: path.resolve("/synthetic", `captured-${mode}`),
+        MAX_STATE_DIR: path.resolve("/synthetic", `captured-${mode}`),
       });
       expect(captured[1]).toEqual(
         mode === "create"
@@ -117,7 +117,7 @@ describe("async local identity boundary", () => {
     const key = await loadChatKey({ env });
     expect(key).toEqual(
       Buffer.from(
-        hkdfSync("sha256", raw, "aurotrone.device-identity", "aurotrone.chat.request.v1", 32),
+        hkdfSync("sha256", raw, "max.device-identity", "max.chat.request.v1", 32),
       ),
     );
     expect(key).not.toEqual(raw);
@@ -152,7 +152,7 @@ describe("async local identity boundary", () => {
     const secondLoad = processIdentity(options);
     options.path = "/synthetic/changed-process/client/credentials.sqlite";
     options.identityKey = "changed-key";
-    env.AUROTRONE_STATE_DIR = "/synthetic/changed-process";
+    env.MAX_STATE_DIR = "/synthetic/changed-process";
     second.resolve(result);
     const winner = await secondLoad;
     first.resolve(result);

@@ -1,9 +1,9 @@
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import { publishRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
+import { publishRuntimeToolInputSchema } from "@max/ai/internal/tool-schema";
+import { stableStringify } from "@max/normalization-core";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { bindAgentToolListingScope, bindAgentToolNodeInvocation } from "../agent-tool-metadata.js";
 import type { CodeModeConfig } from "../code-mode-config.types.js";
 import { runUntilCompleted } from "../code-mode.test-support.js";
@@ -57,7 +57,7 @@ it.each(["absent", "restored", "empty", "missing-tools", "malformed", "model-cha
       ...entryMetadata,
       type: "custom",
       id,
-      customType: "aurotrone.system-prompt",
+      customType: "max.system-prompt",
       data,
     });
     const entries: SessionEntry[] =
@@ -108,10 +108,10 @@ it.each([
   };
   const active = { provider: route.provider, modelId: route.model, model: route };
   const append = checkpointWriter(entries);
-  append("aurotrone.system-prompt", { routeKey: buildSystemPromptRouteKey(route), tools: [] });
+  append("max.system-prompt", { routeKey: buildSystemPromptRouteKey(route), tools: [] });
   expect(readSessionSentTools(entries, active)).toEqual([]);
   const routeKey = change ? buildSystemPromptRouteKey({ ...route, ...change }) : "invalid";
-  append("aurotrone.system-prompt", { routeKey, tools: [] });
+  append("max.system-prompt", { routeKey, tools: [] });
   expect(readSessionSentTools(entries, active)).toBeUndefined();
 });
 
@@ -131,7 +131,7 @@ it("restores sent tools only on the original wire model", () => {
   const key = (wireModel: string) => buildSystemPromptRouteKey({ ...route, wireModel });
   const definition = { name: "read", description: "Read a file", parameters: { type: "object" } };
   const append = checkpointWriter(entries);
-  append("aurotrone.system-prompt", { routeKey: key("wire-a"), tools: [definition] });
+  append("max.system-prompt", { routeKey: key("wire-a"), tools: [definition] });
   expect(readSessionSentTools(entries, active("wire-a"))?.map(projectAgentToolDefinition)).toEqual([
     { ...definition, label: "read", executionMode: undefined },
   ]);
@@ -149,7 +149,7 @@ it("restores sent tools only on the original wire model", () => {
       null,
     ]),
   );
-  append("aurotrone.system-prompt", {
+  append("max.system-prompt", {
     routeKey: buildSystemPromptRouteKey(route),
     tools: [definition],
   });
@@ -315,7 +315,7 @@ describe("system prompt series", () => {
     expect(project(base).update?.content).toContain("## Added\n(removed)");
     const temporal = project(`${base}${SYSTEM_PROMPT_CACHE_BOUNDARY}## Temporal Context\nday-1`);
     expect(temporal.update?.content).toContain("day-1");
-    expect(temporal.update?.content).not.toContain("AUROTRONE_CACHE_BOUNDARY");
+    expect(temporal.update?.content).not.toContain("MAX_CACHE_BOUNDARY");
   });
 
   it.each([
@@ -361,7 +361,7 @@ describe("system prompt series", () => {
         api: "anthropic-messages",
         baseUrl: "https://api.anthropic.com",
         personalProfile: "person-a",
-        harness: "aurotrone",
+        harness: "max",
         surface: "direct",
       };
       const storedRoute = JSON.stringify([
@@ -516,7 +516,7 @@ describe("system prompt series", () => {
 
   it("delivers permission guidance changes as section updates without repeating them", async () => {
     const entries: SessionEntry[] = [];
-    const systemPrompt = `${base}\n<!-- aurotrone:attempt:PERMISSION -->\nexample\n<!-- /aurotrone:attempt:PERMISSION -->`;
+    const systemPrompt = `${base}\n<!-- max:attempt:PERMISSION -->\nexample\n<!-- /max:attempt:PERMISSION -->`;
     const notice = (mode: string) =>
       `## Workspace permissions\nThe current workspace permission mode is ${mode}.`;
     const projectNotice = (permissionNotice?: string) => {
@@ -630,10 +630,10 @@ describe("system prompt series", () => {
       id: "worker-carrier",
       timestamp: "2026-10-01T00:00:01Z",
       parentId: entries[0]!.id,
-      customType: "aurotrone.runtime-context",
+      customType: "max.runtime-context",
       content: `Facts\n\n${update.content}`,
       details: {
-        source: "aurotrone-runtime-context",
+        source: "max-runtime-context",
         runtimeContextCarrier: true,
         fragments: [
           { kind: "conversation-data", text: "Facts" },
@@ -1041,7 +1041,7 @@ describe("session tool surface", () => {
     async (offlinePolicy, policy, name) => {
       const entries: SessionEntry[] = [];
       const legacy = tool(name, "Legacy description");
-      checkpointWriter(entries)("aurotrone.system-prompt", {
+      checkpointWriter(entries)("max.system-prompt", {
         prefix: "Base.",
         routeKey,
         historyId: null,
@@ -1152,7 +1152,7 @@ describe("session tool surface", () => {
     await persist(entries);
     expect(entries[0]).not.toHaveProperty("data.tools");
     if (kind === "legacy") {
-      checkpointWriter(entries)("aurotrone.system-prompt", {
+      checkpointWriter(entries)("max.system-prompt", {
         routeKey,
         historyId: null,
         toolPolicy: "policy-a",
@@ -1269,14 +1269,14 @@ describe("session tool surface", () => {
     model: searchModel.id,
     api: searchModel.api,
     baseUrl: searchModel.baseUrl,
-    harness: "aurotrone",
+    harness: "max",
     surface: "tools",
   });
   function searchAttempt(
     lean: boolean,
-    toolSearch?: NonNullable<AurotroneConfig["tools"]>["toolSearch"],
+    toolSearch?: NonNullable<MaxConfig["tools"]>["toolSearch"],
   ) {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { experimental: { localModelLean: lean } } },
       ...(toolSearch === undefined ? {} : { tools: { toolSearch } }),
     };
@@ -1290,12 +1290,12 @@ describe("session tool surface", () => {
   }
   function sizedAttempt(
     parameterCount: number,
-    toolSearch?: NonNullable<AurotroneConfig["tools"]>["toolSearch"],
+    toolSearch?: NonNullable<MaxConfig["tools"]>["toolSearch"],
   ) {
     const input = searchAttempt(false, toolSearch);
     const { modelProfile } = prepareCandidateModelProfile({
       ...input,
-      runtime: "aurotrone",
+      runtime: "max",
       selectedModel: { parameterCount },
     });
     return {
@@ -1307,7 +1307,7 @@ describe("session tool surface", () => {
   function searchTurn(
     lean: boolean,
     entries: SessionEntry[],
-    toolSearch?: NonNullable<AurotroneConfig["tools"]>["toolSearch"],
+    toolSearch?: NonNullable<MaxConfig["tools"]>["toolSearch"],
     parameterCount?: number,
   ) {
     const input = searchAttempt(lean, toolSearch);
@@ -1523,7 +1523,7 @@ describe("session tool surface", () => {
       ...entryMetadata,
       type: "custom" as const,
       id: "pre-limit-checkpoint",
-      customType: "aurotrone.system-prompt",
+      customType: "max.system-prompt",
       data: {
         prefix,
         hash: sha256Hex(prefix),
@@ -1652,7 +1652,7 @@ describe("session tool surface", () => {
     expect(entries).toHaveLength(2);
     expect(JSON.stringify(entries[0])).toBe(serialized);
     expect(entries[1]).toMatchObject({
-      customType: "aurotrone.system-prompt",
+      customType: "max.system-prompt",
       data: {
         prefix: stored.data.prefix,
         hash: stored.data.hash,
@@ -1698,7 +1698,7 @@ describe("session tool surface", () => {
         model: searchModel.id,
         api: searchModel.api,
         baseUrl: searchModel.baseUrl,
-        harness: "aurotrone",
+        harness: "max",
         surface: "direct",
       });
       const built = runtime.compactTools([tool("read"), tool("write")]).tools;
@@ -1756,7 +1756,7 @@ describe("session tool surface", () => {
     },
   );
 
-  function codeModeAttempt(defaults: Partial<CodeModeConfig>, config: AurotroneConfig = {}) {
+  function codeModeAttempt(defaults: Partial<CodeModeConfig>, config: MaxConfig = {}) {
     const base = resolveBuiltInModelProfile({ runtime: "embedded", task: "chat" });
     const modelProfile = { ...base, codeMode: { defaults, origins: {} } };
     return {
@@ -1846,7 +1846,7 @@ describe("session tool surface", () => {
         model: model.id,
         api: model.api,
         baseUrl: model.baseUrl,
-        harness: "aurotrone",
+        harness: "max",
         surface: savedSurface,
       });
       const direct = savedSurface === "direct";
@@ -1866,7 +1866,7 @@ describe("session tool surface", () => {
   );
 
   it("changes the pin only for effective, advertised Code Mode limits", () => {
-    const policy = (defaults: Partial<CodeModeConfig>, config?: AurotroneConfig) => {
+    const policy = (defaults: Partial<CodeModeConfig>, config?: MaxConfig) => {
       const attempt = codeModeAttempt(defaults, config);
       return selectSessionToolPolicyDigest(attempt, "main", undefined, () => false);
     };

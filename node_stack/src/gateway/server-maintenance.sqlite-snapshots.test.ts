@@ -30,9 +30,9 @@ it("reclaims the installation's abandoned snapshots after startup reconnects", a
     {
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_STATE_DIR: path.join(home, "state"),
+      MAX_STATE_DIR: path.join(home, "state"),
       XDG_CACHE_HOME: path.join(home, "cache"),
-      AUROTRONE_GATEWAY_HOST_LIFELINE: undefined,
+      MAX_GATEWAY_HOST_LIFELINE: undefined,
     },
     async () => {
       const root = resolvePrivateSqliteSnapshotStagingRoot();
@@ -48,7 +48,7 @@ it("reclaims the installation's abandoned snapshots after startup reconnects", a
       fs.utimesSync(orphan.directory, old, old);
       const orphans = [orphan.directory];
       const unknown: string[] = [];
-      const prefix = path.join(root, "aurotrone-sqlite-readonly-v2-");
+      const prefix = path.join(root, "max-sqlite-readonly-v2-");
       for (let index = 0; index < 256; index++) {
         const copy = fs.mkdtempSync(prefix);
         fs.cpSync(orphan.directory, copy, { recursive: true, preserveTimestamps: true });
@@ -60,7 +60,7 @@ it("reclaims the installation's abandoned snapshots after startup reconnects", a
       }
       const otherRoot = resolvePrivateSqliteSnapshotStagingRoot({
         ...process.env,
-        AUROTRONE_STATE_DIR: path.join(home, "other-state"),
+        MAX_STATE_DIR: path.join(home, "other-state"),
       });
       const other = createSqliteSnapshotStagingTokenSync(otherRoot);
       other.release();

@@ -6,9 +6,9 @@ import {
   upsertSessionEntryCore,
 } from "../../../../src/config/sessions/session-accessor.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../../src/test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../../src/test-utils/max-test-state.js";
 import { buildSessionEntries, buildSessionEntry, streamSessionEntry } from "./session-files.js";
 
 const MESSAGES = 20_000;
@@ -16,7 +16,7 @@ const MESSAGE_CHARS = 15_000;
 const LINES_PER_MESSAGE = Math.ceil(MESSAGE_CHARS / 800);
 const SEED_BATCH = 250;
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let scope: { agentId: string; sessionId: string; sessionKey: string; storePath: string };
 
 function hashSessionEntrySnapshot(params: {
@@ -45,10 +45,10 @@ const messageText = (index: number) => {
 };
 
 beforeAll(async () => {
-  if (process.env.AUROTRONE_SESSION_EXPORT_STRESS !== "1") {
+  if (process.env.MAX_SESSION_EXPORT_STRESS !== "1") {
     return;
   }
-  state = await createAurotroneTestState({ prefix: "session-large-export-", layout: "state-only" });
+  state = await createMaxTestState({ prefix: "session-large-export-", layout: "state-only" });
   scope = {
     agentId: "main",
     sessionId: "large",
@@ -78,7 +78,7 @@ afterAll(async () => {
   await state?.cleanup();
 });
 
-it.runIf(process.env.AUROTRONE_SESSION_EXPORT_STRESS === "1")(
+it.runIf(process.env.MAX_SESSION_EXPORT_STRESS === "1")(
   "exports a 20,000-message session through the real transcript worker",
   async () => {
     const [batched] = await buildSessionEntries([{ absPath: scope.sessionKey, options: scope }]);

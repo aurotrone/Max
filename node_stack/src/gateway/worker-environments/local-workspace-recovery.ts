@@ -1,6 +1,6 @@
 import path from "node:path";
 import { resolveStateDir } from "../../config/state-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { sha256File } from "../../infra/directory-durability.js";
 import { hasErrnoCode } from "../../infra/errno.js";
 import { root, type Root } from "../../infra/fs-safe.js";
@@ -158,7 +158,7 @@ export async function describeLocalWorkspaceRecovery(
       return new Error(
         error.message +
           "\nPending workspace changes were preserved. Ask a Gateway administrator to run:\n" +
-          "aurotrone sandbox recover --session " +
+          "max sandbox recover --session " +
           shellEscape(owner.sessionKey) +
           " --path " +
           shellEscape(selectedPath) +
@@ -172,7 +172,7 @@ export async function describeLocalWorkspaceRecovery(
 }
 
 export async function recoverLocalWorkspaceFile(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   path: string;
   recoveryId: string;

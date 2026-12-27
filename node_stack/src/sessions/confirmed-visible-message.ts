@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveDefaultAgentId } from "../agents/agent-scope-config.js";
 import type { ReplyPayload } from "../auto-reply/reply-payload.js";
 import type { ChannelId } from "../channels/plugins/types.public.js";
@@ -9,7 +9,7 @@ import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { readSessionEntryInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { runWithoutOwnedSessionTranscriptWrites } from "../config/sessions/transcript-write-context-store.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   bindOutboundSessionEntry,
   resolveOutboundSessionRoute,
@@ -29,7 +29,7 @@ import type { BackgroundPayloadsCommit } from "./background-result-payloads.js";
 import type { BackgroundSessionResultProvenance } from "./background-session-result.js";
 
 export type ConfirmedVisibleMessageParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   channel: ChannelId;
   to: string;
   accountId?: string;

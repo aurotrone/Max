@@ -15,10 +15,10 @@ import { getCompletionScript, registerCompletionCli } from "./completion-cli.js"
 import { quoteCliArg } from "./quote-cli-arg.js";
 
 export function createCompletionProgram(): Command {
-  const program = new Command().name("aurotrone").option("-v, --verbose");
+  const program = new Command().name("max").option("-v, --verbose");
   program.option(
     "--status-json",
-    "Output JSON (alias for `models status --json`) in $AUROTRONE_STATE_DIR",
+    "Output JSON (alias for `models status --json`) in $MAX_STATE_DIR",
   );
   const gateway = program.command("gateway").option("--force").option("-t, --token <token>");
   gateway.command("status").option("--json");
@@ -35,7 +35,7 @@ export function createDocumentedCompletionProgram(): Command {
 }
 
 export function createAliasedCompletionProgram(): Command {
-  const program = new Command().name("aurotrone").option("--profile <name>", "Profile");
+  const program = new Command().name("max").option("--profile <name>", "Profile");
   const infer = program.command("infer").alias("capability").description("Run inference");
   infer.command("embed").description("Embed text").option("--model <id>", "Model id");
   const cron = program.command("cron").description("Cron commands");
@@ -77,7 +77,7 @@ COMP_WORDS=(${words.map(quoteCliArg).join(" ")})
 COMP_CWORD=${input.cword ?? words.length - 1}
 COMP_LINE=${quoteCliArg(input.line ?? words.join(" "))}
 COMP_POINT=${input.point ?? "${#COMP_LINE}"}
-_aurotrone_completion aurotrone ${quoteCliArg(input.word ?? words.at(-1) ?? "")}
+_max_completion max ${quoteCliArg(input.word ?? words.at(-1) ?? "")}
 printf '%s\\n' "\${COMPREPLY[@]}"
 `,
   });
@@ -131,7 +131,7 @@ export function runFishCompletionScript(script: string, commandLine: string): st
   );
 }
 
-const powerShellPath = findShell("pwsh", process.env.AUROTRONE_TEST_PWSH);
+const powerShellPath = findShell("pwsh", process.env.MAX_TEST_PWSH);
 export const itWithPowerShell: TestAPI["skip"] = powerShellPath ? it : it.skip;
 
 type PowerShellCompletionResponse =
@@ -163,7 +163,7 @@ while (($encodedRequest = [Console]::In.ReadLine()) -ne $null) {
     $request = $requestJson | ConvertFrom-Json
     $completionScript = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([string]$request.script))
     $commandLine = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([string]$request.commandLine))
-    Register-ArgumentCompleter -Native -CommandName aurotrone -ScriptBlock $null
+    Register-ArgumentCompleter -Native -CommandName max -ScriptBlock $null
     Invoke-Expression $completionScript | Out-Null
     $completions = @(
       [System.Management.Automation.CommandCompletion]::CompleteInput(
@@ -181,7 +181,7 @@ while (($encodedRequest = [Console]::In.ReadLine()) -ne $null) {
     }
     $response = @{ version = 1; id = $responseId; ok = $false; error = ($_ | Out-String).Trim() }
   } finally {
-    Register-ArgumentCompleter -Native -CommandName aurotrone -ScriptBlock $null
+    Register-ArgumentCompleter -Native -CommandName max -ScriptBlock $null
   }
   $responseJson = $response | ConvertTo-Json -Compress -Depth 5
   $encodedResponse = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($responseJson))
@@ -225,7 +225,7 @@ export class PowerShellCompletionRunner {
   private closing = false;
   private exitPromise: Promise<{ code: number | null; signal: NodeJS.Signals | null }> | undefined;
   private failure: Error | undefined;
-  private readonly framePrefix = `AUROTRONE_PWSH_V1:${randomBytes(8).toString("hex")}:`;
+  private readonly framePrefix = `MAX_PWSH_V1:${randomBytes(8).toString("hex")}:`;
   private pending = new Map<string, PendingPowerShellCompletion>();
   private queue: Promise<void> = Promise.resolve();
   private readyPromise: Promise<void> | undefined;

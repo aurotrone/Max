@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { For, Show } from "solid-js";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { loadStreamingMarkdown } from "../../../components/markdown-live-loader.ts";
@@ -162,7 +162,7 @@ export function createChatMessageHarness() {
     const options = {
       showReasoning: true,
       showToolCalls: true,
-      assistantName: "Aurotrone",
+      assistantName: "Max",
       assistantAvatar: null,
       ...opts,
     };

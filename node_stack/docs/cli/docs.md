@@ -1,21 +1,21 @@
 ---
-summary: "CLI reference for `aurotrone docs` (search the live docs index)"
+summary: "CLI reference for `max docs` (search the live docs index)"
 read_when:
-  - You want to search the live Aurotrone docs from the terminal
+  - You want to search the live Max docs from the terminal
   - You need to know which hosted search API the docs CLI calls
 title: "Docs"
 ---
 
-# `aurotrone docs`
+# `max docs`
 
-Search the live Aurotrone docs index from the terminal.
+Search the live Max docs index from the terminal.
 
 ## Usage
 
 ```bash
-aurotrone docs                              # print docs entrypoint and example search
-aurotrone docs --json                       # print the same guidance as JSON
-aurotrone docs [query...] [--json] [--limit <count>]
+max docs                              # print docs entrypoint and example search
+max docs --json                       # print the same guidance as JSON
+max docs [query...] [--json] [--limit <count>]
 ```
 
 | Argument/option   | Description                                                                        |
@@ -24,23 +24,23 @@ aurotrone docs [query...] [--json] [--limit <count>]
 | `--json`          | Emit one machine-readable JSON object on stdout.                                   |
 | `--limit <count>` | Return at most this many results. The value must be a positive integer.            |
 
-With no query, `aurotrone docs` prints the docs entrypoint URL and a sample search command instead of running a search.
+With no query, `max docs` prints the docs entrypoint URL and a sample search command instead of running a search.
 
 Omit `--limit` to show all results returned by the search service. The limit applies to displayed results and does not reduce the downloaded response size.
 
 ## Examples
 
 ```bash
-aurotrone docs browser existing-session
-aurotrone docs browser existing-session --json
-aurotrone docs plugin --limit 5
-aurotrone docs sandbox allowHostControl
-aurotrone docs gateway token secretref
+max docs browser existing-session
+max docs browser existing-session --json
+max docs plugin --limit 5
+max docs sandbox allowHostControl
+max docs gateway token secretref
 ```
 
 ## How it works
 
-`aurotrone docs` calls `https://docs.aurotrone.ai/api/search` and renders the JSON results. The search request uses a fixed 30 second timeout.
+`max docs` calls `https://docs.max.ai/api/search` and renders the JSON results. The search request uses a fixed 30 second timeout.
 
 Ctrl-C or SIGTERM cancels an in-progress search, including its response download,
 without printing a partial result or a search-failure envelope.
@@ -56,8 +56,8 @@ In non-rich output (piped, `--no-color`, scripts), the same data renders as Mark
 ```markdown
 # Docs search: <query>
 
-- [Title](https://docs.aurotrone.ai/...) - snippet
-- [Title](https://docs.aurotrone.ai/...) - snippet
+- [Title](https://docs.max.ai/...) - snippet
+- [Title](https://docs.max.ai/...) - snippet
 ```
 
 With `--json`, stdout contains one object with the normalized query and result
@@ -78,4 +78,4 @@ while retaining the error message on stderr.
 ## Related
 
 - [CLI reference](/cli)
-- [Live docs](https://docs.aurotrone.ai)
+- [Live docs](https://docs.max.ai)

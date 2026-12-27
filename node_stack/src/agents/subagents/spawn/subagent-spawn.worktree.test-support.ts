@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { captureMethodCall } from "../../../../test/helpers/capture-method-call.js";
 import {
@@ -362,7 +362,7 @@ export function registerManagedWorktreeSpawnCases(
           "child managed worktree",
         );
         expect(checkout).toMatchObject({
-          branch: `aurotrone/hidden-${cleanup}`,
+          branch: `max/hidden-${cleanup}`,
           ownerKind: "session",
         });
         expect(child).toMatchObject({
@@ -381,7 +381,7 @@ export function registerManagedWorktreeSpawnCases(
         if (cleanup === "delete") {
           expect(loadSessionEntry(childScope)).toBeUndefined();
           await expect(fs.stat(checkout.path)).rejects.toMatchObject({ code: "ENOENT" });
-          expect(git("show", `refs/aurotrone/snapshots/${checkout.id}:result.txt`)).toBe(
+          expect(git("show", `refs/max/snapshots/${checkout.id}:result.txt`)).toBe(
             "preserve this result",
           );
         } else {

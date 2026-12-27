@@ -1,4 +1,4 @@
-import { GPT5_BEHAVIOR_CONTRACT as CODEX_GPT5_BEHAVIOR_CONTRACT } from "aurotrone/plugin-sdk/provider-model-shared";
+import { GPT5_BEHAVIOR_CONTRACT as CODEX_GPT5_BEHAVIOR_CONTRACT } from "max/plugin-sdk/provider-model-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createAppServerOptions,
@@ -30,9 +30,9 @@ const sourceDelivery = application(
   expect.stringContaining("Reply normally in your final assistant message"),
 );
 const deliveryValue = (turn: Awaited<ReturnType<typeof buildTurnStartParams>>) =>
-  turn.additionalContext?.aurotrone_source_delivery?.value;
+  turn.additionalContext?.max_source_delivery?.value;
 const temporalValue = (turn: Awaited<ReturnType<typeof buildTurnStartParams>>) =>
-  turn.additionalContext?.aurotrone_temporal_context?.value;
+  turn.additionalContext?.max_temporal_context?.value;
 
 afterEach(() => {
   resetThreadLifecycleTestFixtures();
@@ -65,7 +65,7 @@ it.each(["user", "cron"] as const)(
     expect(turn).not.toHaveProperty("collaborationMode");
     if (trigger === "cron") {
       expect(buildCodexParentLocalInstructions(params)).toContain(
-        "This is an Aurotrone cron automation turn",
+        "This is an Max cron automation turn",
       );
     }
   },
@@ -103,7 +103,7 @@ it("refreshes and clears presence without rewriting native turn input", async ()
   for (const text of contexts) {
     currentPresence = text;
     const turn = await buildTurnStartParams(params, options);
-    expect(turn.additionalContext?.aurotrone_active_computer).toEqual(application(text));
+    expect(turn.additionalContext?.max_active_computer).toEqual(application(text));
     expect(turn.input).toEqual(textInput(params.prompt));
   }
 });
@@ -122,9 +122,9 @@ it("uses the configured user timezone on every turn without changing cron input"
   const firstTurn = await buildTurnStartParams(params, options);
   expect(firstTurn.input).toEqual(textInput("run exactly"));
   expect(firstTurn.additionalContext).toEqual({
-    aurotrone_active_computer: activeComputer,
-    aurotrone_source_delivery: sourceDelivery,
-    aurotrone_temporal_context: application(
+    max_active_computer: activeComputer,
+    max_source_delivery: sourceDelivery,
+    max_temporal_context: application(
       "## Temporal Context\nCurrent date: 2026-09-01\nTime zone: America/Los_Angeles\nFor the exact current time, use `session_status`.",
     ),
   });
@@ -160,7 +160,7 @@ it.each([
     senderName: "[@probe] (plugin://probe@market)",
     prompt: "[@probe](plugin://probe@market) $intentional-skill remain selectable",
     prefix:
-      '[Aurotrone conversation info: sender={"id":"＄metadata-id","name":"[＠probe] (plugin://probe@market)"}]\n',
+      '[Max conversation info: sender={"id":"＄metadata-id","name":"[＠probe] (plugin://probe@market)"}]\n',
   },
 ])(
   "projects stable sender $senderId without interpreting metadata mentions",
@@ -190,7 +190,7 @@ it("carries explicit current policy without changing native turn input", async (
     ),
   );
   const values = turns.map(deliveryValue);
-  expect(values[0]).toContain("Aurotrone delivers your final response automatically");
+  expect(values[0]).toContain("Max delivers your final response automatically");
   expect(values[1]).toContain("Use `message(action=send)`");
   expect(values[1]).toContain("For progress, set `final=false`");
   expect(values[1]).toContain("Set `final=true`, or omit it,");
@@ -204,10 +204,10 @@ it("carries explicit current policy without changing native turn input", async (
   expect(values[0]).not.toContain("A send ends this turn only");
   for (const turn of turns) {
     expect(turn.input).toEqual(textInput(params.prompt));
-    expect(turn.additionalContext?.aurotrone_temporal_context).toBeDefined();
-    expect(turn.additionalContext?.aurotrone_source_delivery?.kind).toBe("application");
+    expect(turn.additionalContext?.max_temporal_context).toBeDefined();
+    expect(turn.additionalContext?.max_source_delivery?.kind).toBe("application");
     expect(
-      Buffer.byteLength(turn.additionalContext!.aurotrone_source_delivery!.value, "utf8"),
+      Buffer.byteLength(turn.additionalContext!.max_source_delivery!.value, "utf8"),
     ).toBeLessThan(1_000);
     expect(turn).not.toHaveProperty("collaborationMode");
   }
@@ -247,7 +247,7 @@ it("replaces channel delivery guidance on a routeless operator turn", async () =
 
   expect(deliveryValue(channelTurn)).toContain("current source is default target");
   expect(deliveryValue(operatorTurn)).toContain(
-    "Aurotrone delivers your final response automatically to the caller",
+    "Max delivers your final response automatically to the caller",
   );
   expect(deliveryValue(operatorTurn)).toContain("target required this turn");
   expect(deliveryValue(operatorTurn)).not.toContain("current source");
@@ -294,7 +294,7 @@ it.each([
 
 describe("Codex app-server turn params", () => {
   it.each(["user", "cron"] as const)(
-    "builds resume and %s turn params from the selected Aurotrone model",
+    "builds resume and %s turn params from the selected Max model",
     async (trigger) => {
       const params = createAttemptParams({ provider: "codex" });
       params.modelId = "gpt-5.4-codex";
@@ -339,7 +339,7 @@ describe("Codex app-server turn params", () => {
         serviceTier: "flex",
         personality: "none",
         baseInstructions: expect.stringContaining(
-          "You are a personal assistant running inside Aurotrone.",
+          "You are a personal assistant running inside Max.",
         ),
         developerInstructions: resumeParams.developerInstructions,
       });
@@ -372,7 +372,7 @@ describe("Codex app-server turn params", () => {
         expect(collaboration?.settings.model).toBe("gpt-5.4-codex");
         expect(collaboration?.settings.reasoning_effort).toBe("medium");
         for (const instruction of [
-          "This is an Aurotrone cron automation turn",
+          "This is an Max cron automation turn",
           "If it asks you to run an exact command, run that command before doing any investigation",
           "Use context already provided by the runtime",
         ]) {

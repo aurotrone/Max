@@ -1,15 +1,15 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: openai-realtime-transcription
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/b63b1e1ee193ce89448550b133dd2cfe26cba503/extensions/openai/realtime-transcription-provider-factory.ts
+    - uri: https://github.com/max/Max/blob/b63b1e1ee193ce89448550b133dd2cfe26cba503/extensions/openai/realtime-transcription-provider-factory.ts
       revision: b63b1e1ee193ce89448550b133dd2cfe26cba503
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [openai]
-  classes: ["aurotrone:openai-realtime-transcription"]
+  classes: ["max:openai-realtime-transcription"]
   runtimes: [embedded]
   tasks: [transcription]
 spec:

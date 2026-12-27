@@ -115,7 +115,7 @@ describe("runPrCiSweeper", () => {
       github: github as never,
       context: context as never,
       core: loggedCore as never,
-      appSlug: "aurotrone-barnacle",
+      appSlug: "max-barnacle",
       now: NOW,
     });
     void operation.catch(() => {});
@@ -123,7 +123,7 @@ describe("runPrCiSweeper", () => {
       await vi.advanceTimersByTimeAsync(0);
       expect(calls.at(-1)).toEqual({
         method: "pulls.update",
-        args: { owner: "aurotrone", repo: "aurotrone", pull_number: 210, state: "closed" },
+        args: { owner: "max", repo: "max", pull_number: 210, state: "closed" },
       });
       await vi.advanceTimersByTimeAsync(4_999);
       expect(
@@ -150,8 +150,8 @@ describe("runPrCiSweeper", () => {
       expect(
         calls.filter((call) => call.method === "pulls.update").map((call) => call.args),
       ).toEqual([
-        { owner: "aurotrone", repo: "aurotrone", pull_number: 210, state: "closed" },
-        { owner: "aurotrone", repo: "aurotrone", pull_number: 210, state: "open" },
+        { owner: "max", repo: "max", pull_number: 210, state: "closed" },
+        { owner: "max", repo: "max", pull_number: 210, state: "open" },
       ]);
       expect(logs.at(-1)).toContain("1 re-fire");
       expect(warnings).toEqual([

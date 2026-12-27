@@ -1,4 +1,4 @@
-import { hasHttpUrlPrefix } from "@aurotrone/net-policy/url-protocol";
+import { hasHttpUrlPrefix } from "@max/net-policy/url-protocol";
 import { truncateUtf16Safe } from "../../utils.js";
 import {
   boundStructuredInputText as boundText,
@@ -74,20 +74,20 @@ export function compileStructuredInputForm(params: {
   const properties = schema ? ownRecord(schema, "properties") : undefined;
   if (!schema || ownString(schema, "type") !== "object" || !properties) {
     return unsupported(
-      `Aurotrone cannot show this ${protocol} form because its schema is not an object with properties.`,
+      `Max cannot show this ${protocol} form because its schema is not an object with properties.`,
     );
   }
   if (!structuredInputEntries(schema, MAX_SCHEMA_KEYS)) {
-    return unsupported(`Aurotrone declined an over-limit ${protocol} form schema.`);
+    return unsupported(`Max declined an over-limit ${protocol} form schema.`);
   }
   const propertyEntries = structuredInputEntries(properties, MAX_FORM_FIELDS);
   if (!propertyEntries) {
     return unsupported(
-      `Aurotrone supports at most ${MAX_FORM_FIELDS} fields in one ${protocol} form.`,
+      `Max supports at most ${MAX_FORM_FIELDS} fields in one ${protocol} form.`,
     );
   }
   if (propertyEntries.length === 0 && options.allowEmptyForm !== true) {
-    return unsupported(`Aurotrone cannot show an empty ${protocol} form.`);
+    return unsupported(`Max cannot show an empty ${protocol} form.`);
   }
   const required = readRequired(schema, properties, protocol);
   if (typeof required === "string") {
@@ -101,7 +101,7 @@ export function compileStructuredInputForm(params: {
   );
   if (!intro) {
     return unsupported(
-      `Aurotrone declined ${protocol} form display text that is invalid or over-limit.`,
+      `Max declined ${protocol} form display text that is invalid or over-limit.`,
     );
   }
 
@@ -119,14 +119,14 @@ export function compileStructuredInputForm(params: {
     if (fieldMetadata.otherAnswer) {
       const target = fieldMetadata.otherQuestionId;
       if (!target || otherFields.has(target)) {
-        return unsupported(`Aurotrone declined invalid ${protocol} Other-field metadata.`);
+        return unsupported(`Max declined invalid ${protocol} Other-field metadata.`);
       }
       otherFields.set(target, { fieldId, secret: fieldMetadata.secret });
     }
   }
   for (const target of otherFields.keys()) {
     if (!Object.hasOwn(properties, target)) {
-      return unsupported(`Aurotrone declined ${protocol} Other-field metadata without its target.`);
+      return unsupported(`Max declined ${protocol} Other-field metadata without its target.`);
     }
   }
 
@@ -154,7 +154,7 @@ export function compileStructuredInputForm(params: {
     fields.push(field);
   }
   if (fields.length === 0 && propertyEntries.length > 0) {
-    return unsupported(`Aurotrone cannot show a ${protocol} form containing only synthetic fields.`);
+    return unsupported(`Max cannot show a ${protocol} form containing only synthetic fields.`);
   }
   return {
     kind: "ready",
@@ -190,21 +190,21 @@ export function compileStructuredInputUrl(params: {
     !message
   ) {
     return unsupported(
-      `Aurotrone declined an invalid or over-limit ${params.protocolName} elicitation URL.`,
+      `Max declined an invalid or over-limit ${params.protocolName} elicitation URL.`,
     );
   }
   const parsed = URL.parse(url);
   if (!parsed) {
-    return unsupported(`Aurotrone declined an invalid ${params.protocolName} elicitation URL.`);
+    return unsupported(`Max declined an invalid ${params.protocolName} elicitation URL.`);
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     return unsupported(
-      `Aurotrone only presents http or https ${params.protocolName} elicitation URLs.`,
+      `Max only presents http or https ${params.protocolName} elicitation URLs.`,
     );
   }
   if (parsed.username || parsed.password) {
     return unsupported(
-      `Aurotrone does not present ${params.protocolName} elicitation URLs containing credentials.`,
+      `Max does not present ${params.protocolName} elicitation URLs containing credentials.`,
     );
   }
   return {
@@ -234,12 +234,12 @@ function readRequired(
     return new Set();
   }
   if (!Array.isArray(value) || value.length > MAX_FORM_FIELDS) {
-    return `Aurotrone declined a ${protocol} form with an invalid required list.`;
+    return `Max declined a ${protocol} form with an invalid required list.`;
   }
   const required = new Set<string>();
   for (const entry of value) {
     if (typeof entry !== "string" || !Object.hasOwn(properties, entry)) {
-      return `Aurotrone declined a ${protocol} form with an invalid required field.`;
+      return `Max declined a ${protocol} form with an invalid required field.`;
     }
     required.add(entry);
   }

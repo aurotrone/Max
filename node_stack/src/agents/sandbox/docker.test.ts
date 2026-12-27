@@ -318,7 +318,7 @@ it.each([
     "docker",
     DEFAULT_SANDBOX_IMAGE,
     "",
-    `Sandbox image not found: ${DEFAULT_SANDBOX_IMAGE}. Run aurotrone doctor --fix to build it before enabling Docker sandboxing. The default image includes python3 for sandbox write/edit helpers; Aurotrone will not substitute plain debian:trixie-slim.`,
+    `Sandbox image not found: ${DEFAULT_SANDBOX_IMAGE}. Run max doctor --fix to build it before enabling Docker sandboxing. The default image includes python3 for sandbox write/edit helpers; Max will not substitute plain debian:trixie-slim.`,
   ],
   [
     "podman",

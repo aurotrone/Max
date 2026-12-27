@@ -1,4 +1,4 @@
-import type { AgentMessage } from "@aurotrone/agent-core";
+import type { AgentMessage } from "@max/agent-core";
 import { expect, it } from "vitest";
 import { makeAgentAssistantMessage } from "../../agents/test-helpers/agent-message-fixtures.js";
 import { projectSessionModelContext } from "./session-model-context-read.js";
@@ -38,7 +38,7 @@ function selectSeqs(requests: ModelContextRequest[], prefixBytes: number) {
 it("retains the last inference model when command history and provider output leave the bounded window", () => {
   const entries = [
     assistant(0, "answer").entry,
-    assistant(1, "Command completed", { provider: "aurotrone", model: "command" }).entry,
+    assistant(1, "Command completed", { provider: "max", model: "command" }).entry,
     user(2, "next turn").entry,
   ];
   const context = projectSessionModelContext(
@@ -64,12 +64,12 @@ it("retains the last inference model when command history and provider output le
 it("reserves pending recovery payload bytes before selecting the visible model suffix", () => {
   const pendingMessage = {
     ...makeAgentAssistantMessage({
-      provider: "aurotrone",
+      provider: "max",
       model: "automation-result",
       content: [{ type: "text", text: "accepted" }],
     }),
     excludeFromContext: true,
-    aurotroneModelPlacement: "pending",
+    maxModelPlacement: "pending",
   };
   const pending = request(0, pendingMessage).entry;
   const entries = [pending, assistant(1, "older").entry, user(2, "latest").entry];

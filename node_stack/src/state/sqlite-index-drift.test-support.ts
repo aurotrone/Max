@@ -1,7 +1,7 @@
 import { expect } from "vitest";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { readSqliteNumberPragma } from "../infra/sqlite-pragma.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
+import { MAX_AGENT_SCHEMA_SQL } from "./max-agent-schema.js";
 import {
   collectSqliteSchemaShape,
   normalizeSqliteSchemaShapeSql,
@@ -111,7 +111,7 @@ export function createCanonicalAgentIndexDrift(databasePath: string): void {
 
 export function createCurrentAgentSqliteSchemaShape() {
   using canonical = open(":memory:");
-  canonical.exec(AUROTRONE_AGENT_SCHEMA_SQL);
+  canonical.exec(MAX_AGENT_SCHEMA_SQL);
   canonical.exec("ALTER TABLE schema_meta ADD COLUMN min_reader INTEGER");
   return collectSqliteSchemaShape(canonical);
 }

@@ -1,14 +1,14 @@
 import {
   validateJsonSchemaValue,
   type JsonSchemaObject,
-} from "aurotrone/plugin-sdk/json-schema-runtime";
+} from "max/plugin-sdk/json-schema-runtime";
 import {
   sessionCatalogPaging,
   type SessionCatalogSession,
   type SessionCatalogSourceProfileRelation,
   type SessionCatalogTranscriptItem,
-} from "aurotrone/plugin-sdk/session-catalog";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-catalog";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 const shortString = { type: "string", minLength: 1, maxLength: 512 };
 const label = { type: "string", minLength: 1, maxLength: 200 };
@@ -208,7 +208,7 @@ export function parseSessionSharePage(
     !isSessionPage(value, includeLinks, query !== undefined) ||
     (value.nextCursor !== undefined && !sessionCatalogPaging.isExactCursor(value.nextCursor, query))
   ) {
-    throw new Error("Invalid Aurotrone session page from paired node");
+    throw new Error("Invalid Max session page from paired node");
   }
   return value;
 }
@@ -219,7 +219,7 @@ export function parseSessionShareTranscriptPage(
 ): SessionShareTranscriptPage {
   const value = unwrapPayload(raw);
   if (!isTranscriptPage(value) || value.threadId !== threadId) {
-    throw new Error("Invalid Aurotrone chat history page from paired node");
+    throw new Error("Invalid Max chat history page from paired node");
   }
   return value;
 }

@@ -1,6 +1,6 @@
 import { ChildProcess } from "node:child_process";
 import { afterEach, beforeEach, expect, it, vi, type MockInstance } from "vitest";
-import { resolveAurotroneCliRespawn } from "../../cli-invocation.mjs";
+import { resolveMaxCliRespawn } from "../../cli-invocation.mjs";
 import { CLI_PARENT_BOUND_PRELOAD } from "../../cli-parent-lifetime.mjs";
 import { runRespawnedChild } from "../../node-runtime-recovery.mjs";
 
@@ -35,13 +35,13 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-function respawn(options: Parameters<typeof resolveAurotroneCliRespawn>[0]) {
-  return (completion = runRespawnedChild(resolveAurotroneCliRespawn(options)));
+function respawn(options: Parameters<typeof resolveMaxCliRespawn>[0]) {
+  return (completion = runRespawnedChild(resolveMaxCliRespawn(options)));
 }
 
 function start(platform: NodeJS.Platform, args: readonly string[], env: NodeJS.ProcessEnv = {}) {
   vi.spyOn(process, "platform", "get").mockReturnValue(platform);
-  vi.spyOn(process, "argv", "get").mockReturnValue(["node", "aurotrone.mjs", ...args]);
+  vi.spyOn(process, "argv", "get").mockReturnValue(["node", "max.mjs", ...args]);
   const previous = process.listeners("SIGTERM");
   const done = respawn({ execPath: "node", entryPath: "child.mjs", execArgv: [], args: [], env });
   return {
@@ -65,7 +65,7 @@ it.each([
   ["linux", ["gateway", "status"], 3_000],
   ["win32", ["gateway", "run"], 3_000],
 ] as const)("bounds %s %j shutdown", async (platform, args, budget) => {
-  const env = { AUROTRONE_LAUNCHD_LABEL: "fixture", XPC_SERVICE_NAME: "fixture" };
+  const env = { MAX_LAUNCHD_LABEL: "fixture", XPC_SERVICE_NAME: "fixture" };
   const { done, previous, forward } = start(platform, ["--profile=fixture", ...args], env);
   const completed = vi.fn();
   void done.then(completed);
@@ -125,10 +125,10 @@ it("records spawn failure only after its close notification", async () => {
 });
 
 it("passes standalone CLI args and parent binding unchanged to the launcher child", async () => {
-  vi.stubGlobal("__aurotroneStandaloneRootUrl", "file:///app/runtime/");
+  vi.stubGlobal("__maxStandaloneRootUrl", "file:///app/runtime/");
   completion = runRespawnedChild(
-    resolveAurotroneCliRespawn({
-      entryPath: "/app/runtime/aurotrone.mjs",
+    resolveMaxCliRespawn({
+      entryPath: "/app/runtime/max.mjs",
       args: ["doctor", "--fix"],
       env: {},
     }),
@@ -137,7 +137,7 @@ it("passes standalone CLI args and parent binding unchanged to the launcher chil
     process.execPath,
     ["doctor", "--fix"],
     expect.objectContaining({
-      env: { AUROTRONE_CLI_RESPAWN_PARENT: String(process.pid) },
+      env: { MAX_CLI_RESPAWN_PARENT: String(process.pid) },
     }),
   );
   await closeChild(0, null, 0);

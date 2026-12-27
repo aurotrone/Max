@@ -1,18 +1,18 @@
 import { createServer } from "node:http";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 import { makeRequest, deferredOperation } from "./browser-request.test-support.js";
 
 const mocks = vi.hoisted(() => ({
-  runtimeConfig: {} as AurotroneConfig,
-  runtimeSourceConfig: null as AurotroneConfig | null,
+  runtimeConfig: {} as MaxConfig,
+  runtimeSourceConfig: null as MaxConfig | null,
   ensureBrowserControlAuth: vi.fn(async () => ({ auth: {} })),
   stopKnownBrowserProfiles: vi.fn(async () => {}),
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: () => mocks.runtimeConfig,
   captureRuntimeConfigAsyncReader: () => async () => mocks.runtimeConfig,
   getRuntimeConfigSourceSnapshot: () => mocks.runtimeSourceConfig,
@@ -40,11 +40,11 @@ vi.mock("../browser/chrome.js", () => ({
   formatChromeCdpDiagnostic: vi.fn(() => "not reachable"),
   isChromeCdpReady: vi.fn(async () => false),
   isChromeReachable: vi.fn(async () => false),
-  launchAurotroneChrome: vi.fn(async () => {
+  launchMaxChrome: vi.fn(async () => {
     throw new Error("launch should not be needed for status");
   }),
-  resolveAurotroneUserDataDir: vi.fn(() => "/tmp/aurotrone-browser"),
-  stopAurotroneChrome: vi.fn(async () => {}),
+  resolveMaxUserDataDir: vi.fn(() => "/tmp/max-browser"),
+  stopMaxChrome: vi.fn(async () => {}),
 }));
 
 const { startBrowserControlServerFromConfig, stopBrowserControlServer } =
@@ -56,20 +56,20 @@ const { browserHandlers } = await import("./browser-request.js");
 
 const controlPort = 18_791;
 const activePlugins = { allow: ["telegram", "browser"], entries: { browser: { enabled: true } } };
-const browserStatus = { enabled: true, profile: "aurotrone" };
-function browserConfig(browser: AurotroneConfig["browser"] = {}): AurotroneConfig {
+const browserStatus = { enabled: true, profile: "max" };
+function browserConfig(browser: MaxConfig["browser"] = {}): MaxConfig {
   return {
     gateway: { port: controlPort - 2 },
     browser: {
       enabled: true,
-      defaultProfile: "aurotrone",
-      profiles: { aurotrone: { cdpPort: controlPort + 9 } },
+      defaultProfile: "max",
+      profiles: { max: { cdpPort: controlPort + 9 } },
       ...browser,
     },
   };
 }
 
-function setConfig(source: AurotroneConfig, runtime = source) {
+function setConfig(source: MaxConfig, runtime = source) {
   mocks.runtimeSourceConfig = source;
   mocks.runtimeConfig = runtime;
 }
@@ -77,7 +77,7 @@ function setConfig(source: AurotroneConfig, runtime = source) {
 async function browserRequestStatus(): Promise<unknown> {
   const respond = vi.fn();
   await browserHandlers["browser.request"](
-    makeRequest({ method: "GET", path: "/", query: { profile: "aurotrone" } }, { respond }),
+    makeRequest({ method: "GET", path: "/", query: { profile: "max" } }, { respond }),
   );
   const [ok, result] = expectDefined(respond.mock.calls[0], "browser response");
   expect(ok).toBe(true);

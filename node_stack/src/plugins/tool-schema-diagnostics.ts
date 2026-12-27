@@ -1,4 +1,4 @@
-import { findCompatClosedObjectPaths } from "@aurotrone/ai/internal/tool-schema";
+import { findCompatClosedObjectPaths } from "@max/ai/internal/tool-schema";
 import type { AnyAgentTool } from "../agents/tools/common.js";
 import type { ProviderToolSchemaDiagnostic } from "./provider-replay.types.js";
 

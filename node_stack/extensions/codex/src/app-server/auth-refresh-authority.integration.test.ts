@@ -10,10 +10,10 @@ import {
   type AuthProfileCredential,
   type AuthProfileStore,
   type OAuthCredential,
-} from "aurotrone/plugin-sdk/agent-runtime";
-import { AsyncWorkScope } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { closeAurotroneStateDatabaseForTest } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/agent-runtime";
+import { AsyncWorkScope } from "max/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { closeMaxStateDatabaseForTest } from "max/plugin-sdk/plugin-state-test-runtime";
 import {
   createPluginRegistry,
   createPluginRecord,
@@ -22,9 +22,9 @@ import {
   loadPluginManifestRegistryCore,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { upsertAuthProfileAsync } from "aurotrone/plugin-sdk/provider-auth";
-import { withEnvAsync, withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { upsertAuthProfileAsync } from "max/plugin-sdk/provider-auth";
+import { withEnvAsync, withStateDirEnv } from "max/plugin-sdk/test-env";
 import { expect, it, vi, type Mock } from "vitest";
 import { fingerprintTokenAuthProfileCacheKey } from "./auth-cache-key.js";
 import {
@@ -135,13 +135,13 @@ async function withAuthRefreshHarness(
   createHarness: () => Harness = createClientHarness,
 ): Promise<void> {
   const refreshOAuth = vi.fn<RefreshOAuth>(async (profile) => oauthProfile("rotated", profile));
-  await withStateDirEnv("aurotrone-codex-auth-refresh-authority-", async ({ stateDir }) => {
+  await withStateDirEnv("max-codex-auth-refresh-authority-", async ({ stateDir }) => {
     const bundledRoot = path.join(stateDir, "bundled");
     for (const id of ["openai", "anthropic"]) {
       const rootDir = path.join(bundledRoot, id);
       fs.mkdirSync(rootDir, { recursive: true });
       fs.writeFileSync(
-        path.join(rootDir, "aurotrone.plugin.json"),
+        path.join(rootDir, "max.plugin.json"),
         JSON.stringify({
           id,
           providers: [id],
@@ -156,8 +156,8 @@ async function withAuthRefreshHarness(
     }
     await withEnvAsync(
       {
-        AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       },
       async () => {
         const previousRegistry = getActivePluginRegistry();
@@ -227,7 +227,7 @@ async function withAuthRefreshHarness(
         } finally {
           await harness.client.closeAndWait();
           clearRuntimeAuthProfileStoreSnapshots();
-          closeAurotroneStateDatabaseForTest();
+          closeMaxStateDatabaseForTest();
           if (previousRegistry) {
             setActivePluginRegistry(previousRegistry);
           } else {
@@ -264,7 +264,7 @@ it.each<[string, AuthProfileCredential | undefined]>([
       const response = await refreshResponse(harness, "refresh-authority-lost");
       expectRefreshError(
         response,
-        `auth profile "${PROFILE_ID}" is no longer an OpenAI OAuth credential in its persisted Aurotrone store.`,
+        `auth profile "${PROFILE_ID}" is no longer an OpenAI OAuth credential in its persisted Max store.`,
       );
       expect(response.error?.message).not.toMatch(/HTTP 401|sign in again|re-authenticate/i);
       expect(refreshOAuth).not.toHaveBeenCalled();
@@ -288,7 +288,7 @@ it("keeps a retained client fenced after a rejected account rotation", () =>
       afterFence,
       `auth profile "${PROFILE_ID}" could not refresh its OpenAI sign-in. Sign in again from Models, then retry.`,
     );
-    expect(afterFence.error?.message).not.toMatch(/HTTP 401|aurotrone doctor/i);
+    expect(afterFence.error?.message).not.toMatch(/HTTP 401|max doctor/i);
     expect(refreshOAuth).toHaveBeenCalledTimes(1);
 
     expect(JSON.stringify([rejected, afterFence])).not.toMatch(

@@ -10,10 +10,10 @@ import {
   setRuntimeConfigSnapshot,
   setRuntimeConfigSnapshotRefreshHandler,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { writeSecretStoreEntryForConfigRefInDatabase } from "../secrets/store/secret-store-config-ref.kernel.js";
 import * as secretStore from "../secrets/store/secret-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
 import { SystemAgentOperationExitError } from "./operations-execution-helpers.js";
 import { executeSystemAgentOperation } from "./operations.js";
 import * as setupInference from "./setup-inference.js";
@@ -24,16 +24,16 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   vi.restoreAllMocks();
   setRuntimeConfigSnapshotRefreshHandler(null);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   clearRuntimeConfigSnapshot();
   vi.unstubAllEnvs();
 });
 
 async function prepareConfig(raw = "{}\n") {
-  const stateDir = tempDirs.make("aurotrone-config-write-");
-  const configPath = path.join(stateDir, "aurotrone.json");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  const stateDir = tempDirs.make("max-config-write-");
+  const configPath = path.join(stateDir, "max.json");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
   await fs.writeFile(configPath, raw);
   return configPath;
 }
@@ -44,7 +44,7 @@ describe("createSystemAgentTool.execute config writes", () => {
     const result = await createSystemAgentTool({ surface: "cli" }).execute("proposal", {
       action: "config_set",
       path: "agents.defaults.models.fixture/primary.agentRuntime.id",
-      value: "aurotrone",
+      value: "max",
     });
     expect(result.details).toMatchObject({ needsApproval: true });
     expect(await fs.readFile(configPath, "utf8")).toBe("{}\n");
@@ -55,10 +55,10 @@ describe("executeSystemAgentOperation approved config writes", () => {
   it.each([
     {
       configKey: "agents.defaults.models.fixture/primary.agentRuntime.id",
-      value: "aurotrone",
+      value: "max",
       saved: {
         agents: {
-          defaults: { models: { "fixture/primary": { agentRuntime: { id: "aurotrone" } } } },
+          defaults: { models: { "fixture/primary": { agentRuntime: { id: "max" } } } },
         },
       },
     },
@@ -84,7 +84,7 @@ describe("executeSystemAgentOperation approved config writes", () => {
       ).resolves.toMatchObject({ applied: true });
       expect(JSON.parse(await fs.readFile(configPath, "utf8"))).toMatchObject(saved);
       expect(verifyInferenceConfig).not.toHaveBeenCalled();
-      expect(lines).toContain("[aurotrone] done: config.set");
+      expect(lines).toContain("[max] done: config.set");
     },
   );
 
@@ -174,7 +174,7 @@ describe("chat secret config-write recovery", () => {
   const team = { kind: "team" } as const;
 
   async function prepareSecretConfig() {
-    const initial: AurotroneConfig = { gateway: { mode: "local", port: 18789 } };
+    const initial: MaxConfig = { gateway: { mode: "local", port: 18789 } };
     const configPath = await prepareConfig(JSON.stringify(initial));
     vi.spyOn(secretStore, "writeSecretStoreEntryForConfigRef").mockImplementation(
       async (params) => {
@@ -213,7 +213,7 @@ describe("chat secret config-write recovery", () => {
     expect(failure.message).not.toContain("unreferenced");
     expect(failure.message).not.toContain(secret);
     expect(lines.join("\n")).not.toContain(secret);
-    expect(lines).not.toContain("[aurotrone] done: config.setRef");
+    expect(lines).not.toContain("[max] done: config.setRef");
     return { failure, name };
   }
 
@@ -231,10 +231,10 @@ describe("chat secret config-write recovery", () => {
     "reconciles %s state after a real postcommit refresh fault",
     async (state) => {
       const configPath = await prepareSecretConfig();
-      let committed: AurotroneConfig | undefined;
+      let committed: MaxConfig | undefined;
       setRuntimeConfigSnapshotRefreshHandler({
         refresh: async () => {
-          committed = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+          committed = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
           expect(committed.gateway?.auth?.token).toMatchObject({ source: "store" });
           if (state !== "restored") {
             const concurrent = structuredClone(committed);
@@ -273,7 +273,7 @@ describe("chat secret config-write recovery", () => {
       }
       expect(failure.message).toContain("other config keys or auth profiles may use it");
       if (state !== "invalid-read") {
-        const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+        const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
         const ref = { source: "store", provider: "default", id: name };
         if (state === "shared") {
           expect(saved.gateway?.remote?.token).toEqual(ref);

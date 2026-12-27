@@ -127,7 +127,7 @@ it.for(["held", "setup-error"] as const)(
     await using fixture = await createFixture({ active: false });
     const runId = `prestart-${outcome}`;
     fixture.params.idempotencyKey = runId;
-    vi.stubEnv("AUROTRONE_GATEWAY_RESTART_RESUME_SCOPE", "token-a");
+    vi.stubEnv("MAX_GATEWAY_RESTART_RESUME_SCOPE", "token-a");
     await sessionWriter.patchSessionEntryCore(fixture.scope, () => ({
       status: "done",
       lifecycleRevision: "prior-lifecycle",

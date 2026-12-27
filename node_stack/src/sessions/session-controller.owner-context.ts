@@ -5,7 +5,7 @@ import type { OwnerContext } from "./session-controller.contracts.js";
 import { sessionTargetOwnersMatch, type SessionTarget } from "./session-controller.target.js";
 
 export const ownerContext = new AsyncContext<OwnerContext>(
-  Symbol.for("aurotrone.sessionControllerOwnerContext"),
+  Symbol.for("max.sessionControllerOwnerContext"),
 );
 bindSessionControllerCleanupContext(ownerContext);
 

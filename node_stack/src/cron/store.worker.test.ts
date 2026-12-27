@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { expectDefined } from "@max/normalization-core";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
 import { afterEach, expect, it, vi } from "vitest";
 import { loseFirstCronMutationReply } from "../../test/helpers/cron/runtime-mutation.js";
 import { createCronRegressionState } from "../../test/helpers/cron/service-regression-fixtures.js";
@@ -7,8 +7,8 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { SqliteCoordinatorError } from "../infra/sqlite-lifecycle-errors.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { clearCronJobActive, markCronJobActive } from "./active-jobs.js";
 import { createCronMutationCompletion } from "./mutation-completion.js";
@@ -138,7 +138,7 @@ it.each([
             ? successfulSave()
             : { ok: false as const, error: serializeCronSaveError(failure, storePath) }),
         };
-    vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementation(
+    vi.spyOn(stateWorker, "runMaxStateWorkerOperation").mockImplementation(
       async (_context, execute) => execute({ execute: vi.fn().mockResolvedValue(result) }),
     );
     if (loading) {
@@ -181,7 +181,7 @@ it.each(["load", "save", "default"])(
   async (operation) => {
     const storePath = `/synthetic/cron-unavailable-${operation}/jobs.json`;
     const failure = new Error("worker result unavailable");
-    vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementation(
+    vi.spyOn(stateWorker, "runMaxStateWorkerOperation").mockImplementation(
       async (_context, execute) => execute({ execute: vi.fn().mockRejectedValue(failure) }),
     );
     if (operation === "default") {
@@ -389,7 +389,7 @@ it.each([true, false])(
       store.jobs.push({ ...store.jobs[0]!, id: "broken", name: "Broken metadata" });
       store.jobs.push({ ...store.jobs[1]!, id: "legacy", name: "Legacy JSON name" });
       await saveCronJobsStore(storePath, store);
-      runAurotroneStateWriteTransaction(({ db }) => {
+      runMaxStateWriteTransaction(({ db }) => {
         db.prepare("UPDATE cron_jobs SET job_json = ? WHERE store_key = ? AND job_id = ?").run(
           "{",
           storePath,
@@ -773,7 +773,7 @@ it.each(["unchanged", "intervening", "evicted before reply", "evicted after repl
     const storePath = `/synthetic/cron-save-revision-${change}/jobs.json`;
     const pending = createDeferred<CronStoreSaveWorkerOperations["cron.save"]["output"]>();
     const admitted = createDeferred();
-    vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementation(
+    vi.spyOn(stateWorker, "runMaxStateWorkerOperation").mockImplementation(
       async (_context, operation) =>
         operation({
           execute: vi.fn().mockImplementation(() => {

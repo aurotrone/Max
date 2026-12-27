@@ -22,7 +22,7 @@ function skipped(
 
 describe("fallback-skip-cache", () => {
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_FALLBACK_SKIP_TTL_MS", undefined);
+    vi.stubEnv("MAX_FALLBACK_SKIP_TTL_MS", undefined);
     resetFallbackSkipCacheForTest();
   });
   afterEach(() => {
@@ -87,13 +87,13 @@ describe("fallback-skip-cache", () => {
   });
 
   it("does not enable the cache for a suffixed TTL value", () => {
-    vi.stubEnv("AUROTRONE_FALLBACK_SKIP_TTL_MS", "1000ms");
+    vi.stubEnv("MAX_FALLBACK_SKIP_TTL_MS", "1000ms");
     mark();
     expect(skipped(1_000)).toBe(false);
   });
 
-  it("uses AUROTRONE_FALLBACK_SKIP_TTL_MS as an opt-in default TTL", () => {
-    vi.stubEnv("AUROTRONE_FALLBACK_SKIP_TTL_MS", "60000");
+  it("uses MAX_FALLBACK_SKIP_TTL_MS as an opt-in default TTL", () => {
+    vi.stubEnv("MAX_FALLBACK_SKIP_TTL_MS", "60000");
     mark();
     expect(skipped(60_000)).toBe(true);
     expect(skipped(61_001)).toBe(false);

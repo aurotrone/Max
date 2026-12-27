@@ -1,4 +1,4 @@
-import { filterStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { filterStringEntries } from "max/plugin-sdk/string-coerce-runtime";
 import { BROWSER_ACT_KIND_FACTS, isActKind } from "../act-kinds.js";
 import {
   ACT_MAX_BATCH_ACTIONS,

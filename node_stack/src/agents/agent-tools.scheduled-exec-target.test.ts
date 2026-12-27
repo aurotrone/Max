@@ -1,12 +1,12 @@
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-aurotrone-tools.js";
-import { expectDefined } from "@aurotrone/normalization-core";
+import "./test-helpers/fast-max-tools.js";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createAurotroneCodingToolsInternal as createAurotroneCodingTools } from "./agent-tools.js";
+import { createMaxCodingToolsInternal as createMaxCodingTools } from "./agent-tools.js";
 import type { ExecToolDefaults } from "./bash-tools.exec-types.js";
 import type { ProcessToolDefaults } from "./bash-tools.process.js";
 import { pinExecToolTarget } from "./exec-tool-target-pinning.js";
-import { createAurotroneTools } from "./aurotrone-tools.js";
+import { createMaxTools } from "./max-tools.js";
 import { requestParticipationToolAccess } from "./participation-access-request.js";
 import { prepareParticipationTestRun } from "./participation-ceiling.test-support.js";
 import { createSandboxTestContext } from "./sandbox/test-fixtures.js";
@@ -62,20 +62,20 @@ const scheduledToolPolicy = {
   mode: "trusted",
   execTarget: { host: "gateway", ask: "always" },
 } as const;
-function scheduledExec(options: Parameters<typeof createAurotroneCodingTools>[0] = {}) {
+function scheduledExec(options: Parameters<typeof createMaxCodingTools>[0] = {}) {
   return expectDefined(
-    createAurotroneCodingTools({ scheduledToolPolicy, ...options }).find(
+    createMaxCodingTools({ scheduledToolPolicy, ...options }).find(
       (tool) => tool.name === "exec",
     ),
     "scheduled exec",
   );
 }
 
-describe("createAurotroneCodingTools scheduled exec target", () => {
+describe("createMaxCodingTools scheduled exec target", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("keeps participation exec approvals in-turn, disables exit wakes, and makes process observational", async () => {
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       ...prepareParticipationTestRun({
         kind: "send",
         profileId: "guest",
@@ -106,7 +106,7 @@ describe("createAurotroneCodingTools scheduled exec target", () => {
   });
 
   it("shows a held participant's scheduled exec call with its pinned host on the first card", async () => {
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       ...prepareParticipationTestRun({
         kind: "send",
         profileId: "guest",
@@ -128,7 +128,7 @@ describe("createAurotroneCodingTools scheduled exec target", () => {
   it("projects participant containment into the verified sandbox workspace", async () => {
     const hostRoot = "/tmp/participant-original";
     const sandboxRoot = "/tmp/participant-sandbox";
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       ...prepareParticipationTestRun({
         kind: "send",
         profileId: "guest",
@@ -250,7 +250,7 @@ describe("createAurotroneCodingTools scheduled exec target", () => {
         bypassHostApprovalFloors: false,
       }),
     );
-    expect(vi.mocked(createAurotroneTools).mock.lastCall?.[0]?.execOverrides).toMatchObject({
+    expect(vi.mocked(createMaxTools).mock.lastCall?.[0]?.execOverrides).toMatchObject({
       host: "gateway",
       mode: undefined,
       security: "full",

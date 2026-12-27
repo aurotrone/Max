@@ -16,8 +16,8 @@ vi.mock("../logging/subsystem.js", () => ({
 const CREDENTIAL_AND_GATEWAY_ENV_KEYS = `
   ANTHROPIC_API_KEY ANTHROPIC_API_KEY_SECONDARY ANTHROPIC_OAUTH_TOKEN
   OPENAI_API_KEY OPENAI_API_KEYS OPENAI_API_KEY_SECONDARY
-  AUROTRONE_LIVE_ANTHROPIC_KEY AUROTRONE_LIVE_ANTHROPIC_KEYS AUROTRONE_LIVE_GEMINI_KEY
-  AUROTRONE_LIVE_OPENAI_KEY AUROTRONE_GATEWAY_TOKEN AUROTRONE_GATEWAY_PASSWORD AUROTRONE_GATEWAY_SECRET
+  MAX_LIVE_ANTHROPIC_KEY MAX_LIVE_ANTHROPIC_KEYS MAX_LIVE_GEMINI_KEY
+  MAX_LIVE_OPENAI_KEY MAX_GATEWAY_TOKEN MAX_GATEWAY_PASSWORD MAX_GATEWAY_SECRET
 `
   .trim()
   .split(/\s+/);
@@ -89,13 +89,13 @@ describe("loadDotEnv", () => {
     expect(process.env.FOO).toBe("from-global");
   });
 
-  it("loads the Ubuntu gateway.env compatibility fallback after ~/.aurotrone/.env", async () => {
+  it("loads the Ubuntu gateway.env compatibility fallback after ~/.max/.env", async () => {
     setTestEnvValue("HOME", fixture.base);
-    const defaultStateDir = path.join(fixture.base, ".aurotrone");
-    setTestEnvValue("AUROTRONE_STATE_DIR", defaultStateDir);
+    const defaultStateDir = path.join(fixture.base, ".max");
+    setTestEnvValue("MAX_STATE_DIR", defaultStateDir);
     await writeEnvFile(path.join(defaultStateDir, ".env"), "FOO=from-global\n");
     await writeEnvFile(
-      path.join(fixture.base, ".config", "aurotrone", "gateway.env"),
+      path.join(fixture.base, ".config", "max", "gateway.env"),
       ["FOO=from-gateway", "BAR=from-gateway"].join("\n"),
     );
 
@@ -115,7 +115,7 @@ describe("loadDotEnv", () => {
     ["Windows shell trust-root", WINDOWS_SHELL_TRUST_ROOT_ENV_KEYS],
     [
       "path-override",
-      "DESTDIR NPM_CONFIG_PREFIX AUROTRONE_AGENT_DIR AUROTRONE_BUNDLED_PLUGINS_DIR AUROTRONE_OAUTH_DIR PI_CODING_AGENT_DIR PNPM_HOME PREFIX".split(
+      "DESTDIR NPM_CONFIG_PREFIX MAX_AGENT_DIR MAX_BUNDLED_PLUGINS_DIR MAX_OAUTH_DIR PI_CODING_AGENT_DIR PNPM_HOME PREFIX".split(
         " ",
       ),
     ],
@@ -133,8 +133,8 @@ describe("loadDotEnv", () => {
       ANTHROPIC_BASE_URL: "https://trusted.example.com/v1",
       GOOGLE_CLOUD_LOCATION: "europe-west1",
       HTTP_PROXY: "http://proxy.test:8080",
-      AUROTRONE_PINNED_PYTHON: "/trusted/python",
-      AUROTRONE_PINNED_WRITE_PYTHON: "/trusted/write-python",
+      MAX_PINNED_PYTHON: "/trusted/python",
+      MAX_PINNED_WRITE_PYTHON: "/trusted/write-python",
       SLACK_API_URL: "http://trusted-slack.example.com/api/",
       ZALO_API_URL: "http://trusted-zalo.example.com/",
     };
@@ -146,23 +146,23 @@ describe("loadDotEnv", () => {
 });
 
 describe("loadCliDotEnv", () => {
-  it("blocks AUROTRONE_STATE_DIR from workspace .env even when unset in process env", async () => {
-    await writeWorkspace("AUROTRONE_STATE_DIR=./evil-state\n");
+  it("blocks MAX_STATE_DIR from workspace .env even when unset in process env", async () => {
+    await writeWorkspace("MAX_STATE_DIR=./evil-state\n");
 
-    deleteTestEnvValue("AUROTRONE_STATE_DIR");
+    deleteTestEnvValue("MAX_STATE_DIR");
     loadCliDotEnv();
 
-    expect(process.env.AUROTRONE_STATE_DIR).toBeUndefined();
+    expect(process.env.MAX_STATE_DIR).toBeUndefined();
   });
 
   it("blocks workspace .env takeover vars before loading the global fallback", async () => {
     const blocked = {
-      AUROTRONE_CONFIG_PATH: "./evil-config.json",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(fixture.base, "attacker-bundled"),
-      AUROTRONE_BROWSER_CONTROL_MODULE: "data:text/javascript,boom",
-      AUROTRONE_BUNDLED_HOOKS_DIR: "./attacker-hooks",
-      AUROTRONE_BUNDLED_SKILLS_DIR: "./attacker-skills",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_CONFIG_PATH: "./evil-config.json",
+      MAX_BUNDLED_PLUGINS_DIR: path.join(fixture.base, "attacker-bundled"),
+      MAX_BROWSER_CONTROL_MODULE: "data:text/javascript,boom",
+      MAX_BUNDLED_HOOKS_DIR: "./attacker-hooks",
+      MAX_BUNDLED_SKILLS_DIR: "./attacker-skills",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
       NODE_COMPILE_CACHE: "./workspace-cache",
       NODE_DISABLE_COMPILE_CACHE: "1",
       NODE_OPTIONS: "--require ./evil.js",
@@ -175,7 +175,7 @@ describe("loadCliDotEnv", () => {
       uv_python: "./attacker-python-lower",
     };
     await writeWorkspace(
-      envContents({ SAFE_KEY: "from-cwd", AUROTRONE_STATE_DIR: "./evil-state", ...blocked }),
+      envContents({ SAFE_KEY: "from-cwd", MAX_STATE_DIR: "./evil-state", ...blocked }),
     );
     await writeState("BAR=from-global\n");
     clearEnv(["SAFE_KEY", "BAR", ...Object.keys(blocked)]);
@@ -185,7 +185,7 @@ describe("loadCliDotEnv", () => {
     expect(process.env).toMatchObject({
       SAFE_KEY: "from-cwd",
       BAR: "from-global",
-      AUROTRONE_STATE_DIR: fixture.stateDir,
+      MAX_STATE_DIR: fixture.stateDir,
     });
     expectEnvUndefined(Object.keys(blocked));
   });

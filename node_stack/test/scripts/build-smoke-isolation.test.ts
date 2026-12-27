@@ -17,9 +17,9 @@ it("isolates built runtime imports from inherited home, state, and config paths"
   const keys = [
     "HOME",
     "USERPROFILE",
-    "AUROTRONE_HOME",
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_CONFIG_PATH",
+    "MAX_HOME",
+    "MAX_STATE_DIR",
+    "MAX_CONFIG_PATH",
     "XDG_CONFIG_HOME",
     "XDG_CACHE_HOME",
     "XDG_DATA_HOME",

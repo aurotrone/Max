@@ -6,9 +6,9 @@ import { loadavg } from "node:os";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { AssistantMessage, Model } from "@aurotrone/llm-core";
-import { normalizeModelCatalog } from "@aurotrone/model-catalog-core/model-catalog-normalize";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { AssistantMessage, Model } from "@max/llm-core";
+import { normalizeModelCatalog } from "@max/model-catalog-core/model-catalog-normalize";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { configureAiTransportHost } from "../../packages/ai/src/host.js";
 import {
   resolveResponsesContinuationRequest,
@@ -27,7 +27,7 @@ assert(globalThis.gc, "Use --expose-gc");
 const rounds = Number(values.rounds);
 assert(Number.isSafeInteger(rounds) && rounds > 0);
 const manifest: unknown = JSON.parse(
-  readFileSync("extensions/openai/aurotrone.plugin.json", "utf8"),
+  readFileSync("extensions/openai/max.plugin.json", "utf8"),
 );
 assert(isRecord(manifest));
 const catalog = normalizeModelCatalog(manifest.modelCatalog, {

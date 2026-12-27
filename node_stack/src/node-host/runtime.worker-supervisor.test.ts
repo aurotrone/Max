@@ -21,7 +21,7 @@ import { NodeWorkerWorkspaceRuntime } from "./node-worker-workspace.js";
 import { prepareNodeHostRuntime } from "./runtime.js";
 
 // mock-isolation: worker lifetime proof must not modify the host PATH.
-vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath: vi.fn() }));
+vi.mock("../infra/path-env.js", () => ({ ensureMaxCliOnPath: vi.fn() }));
 
 vi.mock("./mcp.js", () => ({
   startNodeHostMcpManager: vi.fn(async () => ({
@@ -179,7 +179,7 @@ describe("dedicated worker provider identity transport", () => {
         SSL_CERT_FILE: "/trusted/platform-ca-bundle.pem",
         IDENTITY_ENDPOINT: endpoint,
         IDENTITY_HEADER: header,
-        AUROTRONE_GATEWAY_TOKEN: "synthetic-gateway-secret",
+        MAX_GATEWAY_TOKEN: "synthetic-gateway-secret",
         GITHUB_TOKEN: "synthetic-device-secret",
       };
       const prepared = await prepareNodeHostRuntime({
@@ -231,7 +231,7 @@ describe("dedicated worker provider identity transport", () => {
           "node",
           "-e",
           `
-        if (process.env.AUROTRONE_GATEWAY_TOKEN || process.env.GITHUB_TOKEN) process.exit(31);
+        if (process.env.MAX_GATEWAY_TOKEN || process.env.GITHUB_TOKEN) process.exit(31);
         if (!process.env.IDENTITY_ENDPOINT || !process.env.IDENTITY_HEADER) {
           process.stdout.write("transport-unavailable");
         } else {

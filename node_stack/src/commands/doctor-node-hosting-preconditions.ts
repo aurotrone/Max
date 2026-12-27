@@ -1,9 +1,9 @@
 import os from "node:os";
-import { AUROTRONE_AGENT_RUNTIME_ID } from "../agents/agent-runtime-id.js";
+import { MAX_AGENT_RUNTIME_ID } from "../agents/agent-runtime-id.js";
 import { listAgentIds } from "../agents/agent-scope-config.js";
 import { resolveDefaultModelForAgent } from "../agents/model-selection.js";
 import { resolveEffectiveAgentRuntime } from "../agents/thinking-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { hasConfiguredGatewayAuthSecretInput } from "../gateway/auth-config-utils.js";
 import {
@@ -16,7 +16,7 @@ import { getActivePluginRegistry } from "../plugins/runtime.js";
 
 const CHECK_ID = "core/doctor/node-hosting-preconditions";
 
-function usesIdentityHeadersWithoutMachineCredentials(cfg: AurotroneConfig): boolean {
+function usesIdentityHeadersWithoutMachineCredentials(cfg: MaxConfig): boolean {
   return (
     !hasConfiguredGatewayAuthSecretInput(cfg, "gateway.auth.token") &&
     !hasConfiguredGatewayAuthSecretInput(cfg, "gateway.auth.password") &&
@@ -28,7 +28,7 @@ function usesIdentityHeadersWithoutMachineCredentials(cfg: AurotroneConfig): boo
   );
 }
 
-function hasConfiguredNodeHosting(cfg: AurotroneConfig): boolean {
+function hasConfiguredNodeHosting(cfg: MaxConfig): boolean {
   const nodes = cfg.gateway?.nodes;
   const execConfigs = [
     cfg.tools?.exec,
@@ -49,7 +49,7 @@ function hasConfiguredNodeHosting(cfg: AurotroneConfig): boolean {
   );
 }
 
-function lacksNodeOnboardingPlugin(cfg: AurotroneConfig): boolean {
+function lacksNodeOnboardingPlugin(cfg: MaxConfig): boolean {
   return !resolveEffectiveEnableState({
     id: "device-pair",
     origin: "bundled",
@@ -59,7 +59,7 @@ function lacksNodeOnboardingPlugin(cfg: AurotroneConfig): boolean {
   }).enabled;
 }
 
-function lacksDeviceCapableRuntimeRoute(cfg: AurotroneConfig): boolean {
+function lacksDeviceCapableRuntimeRoute(cfg: MaxConfig): boolean {
   const registry = getActivePluginRegistry();
   return listAgentIds(cfg).every((agentId) => {
     const model = resolveDefaultModelForAgent({ cfg, agentId });
@@ -72,7 +72,7 @@ function lacksDeviceCapableRuntimeRoute(cfg: AurotroneConfig): boolean {
       modelId: model.model,
       agentId,
     });
-    if (runtime === AUROTRONE_AGENT_RUNTIME_ID) {
+    if (runtime === MAX_AGENT_RUNTIME_ID) {
       return false;
     }
     const harness = registry?.agentHarnesses.find((entry) => entry.harness.id === runtime)?.harness;
@@ -81,7 +81,7 @@ function lacksDeviceCapableRuntimeRoute(cfg: AurotroneConfig): boolean {
 }
 
 export async function collectNodeHostingPreconditionFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<readonly HealthFinding[]> {
   if (cfg.gateway?.mode === "remote" || !hasConfiguredNodeHosting(cfg)) {
     return [];
@@ -92,13 +92,13 @@ export async function collectNodeHostingPreconditionFindings(
       checkId: CHECK_ID,
       severity: "warning",
       category: "fix-now",
-      docsUrl: "https://docs.aurotrone.ai/nodes",
+      docsUrl: "https://docs.max.ai/nodes",
       ...finding,
     });
   if (lacksNodeOnboardingPlugin(cfg)) {
     warn({
       message:
-        "The device-pair plugin is not enabled; node onboarding join codes and aurotrone connect are unavailable.",
+        "The device-pair plugin is not enabled; node onboarding join codes and max connect are unavailable.",
       path: "plugins.entries.device-pair.enabled",
       requirement: "node-onboarding-plugin",
       fixHint:
@@ -122,7 +122,7 @@ export async function collectNodeHostingPreconditionFindings(
       path: "gateway.auth",
       requirement: "machine-client-auth",
       fixHint:
-        "Switch gateway.auth.mode to token and configure gateway.auth.token as a SecretRef so machine clients can authenticate as devices. Keep trusted-proxy only if machine clients use a clean loopback/direct gateway.auth.password path. For Access-fronted gateways, configure the node gateway.cloudflareAccess.clientId / clientSecret SecretInputs or set CF_ACCESS_CLIENT_ID / CF_ACCESS_CLIENT_SECRET before aurotrone connect.",
+        "Switch gateway.auth.mode to token and configure gateway.auth.token as a SecretRef so machine clients can authenticate as devices. Keep trusted-proxy only if machine clients use a clean loopback/direct gateway.auth.password path. For Access-fronted gateways, configure the node gateway.cloudflareAccess.clientId / clientSecret SecretInputs or set CF_ACCESS_CLIENT_ID / CF_ACCESS_CLIENT_SECRET before max connect.",
     });
   }
   const bind = cfg.gateway?.bind ?? "loopback";
@@ -141,7 +141,7 @@ export async function collectNodeHostingPreconditionFindings(
       path: "gateway.bind",
       requirement: "node-onboarding-url",
       fixHint:
-        "If an edge proxy fronts node onboarding, allow /j/* and /__aurotrone__/worker without edge identity auth, and preserve WebSocket upgrade on /__aurotrone__/worker. Both routes enforce their own credentials.",
+        "If an edge proxy fronts node onboarding, allow /j/* and /__max__/worker without edge identity auth, and preserve WebSocket upgrade on /__max__/worker. Both routes enforce their own credentials.",
     });
   }
   return findings;

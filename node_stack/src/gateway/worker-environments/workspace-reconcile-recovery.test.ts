@@ -36,7 +36,7 @@ afterEach(async () => {
 });
 
 async function temporaryDirectory(name: string): Promise<string> {
-  return tempDirs.make(`aurotrone-${name}-`);
+  return tempDirs.make(`max-${name}-`);
 }
 
 let local: string;

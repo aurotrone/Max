@@ -2,7 +2,7 @@ import path from "node:path";
 import { resolveStateDir } from "../config/paths.js";
 import { enqueueKeyedTask } from "../plugin-sdk/keyed-async-queue.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-maintenance-context.js";
 import { resolveClientCredentialStorePath } from "./client-credential-paths.js";
 import type {
   ClientCredentialOperation,
@@ -24,12 +24,12 @@ import { resolveDatabasePathKeyAsync } from "./sqlite-worker-identity.js";
 import type { WorkerTaskPool } from "./worker-task-pool.js";
 
 const queues = resolveGlobalSingleton(
-  Symbol.for("aurotrone.clientCredentialOperations"),
+  Symbol.for("max.clientCredentialOperations"),
   () => new Map<string, Promise<void>>(),
 );
 type CredentialPool = WorkerTaskPool<ClientCredentialWorkerInput, ClientCredentialWorkerResult>;
 const runtime = resolveGlobalSingleton(
-  Symbol.for("aurotrone.clientCredentialWorker"),
+  Symbol.for("max.clientCredentialWorker"),
   (): {
     pool?: CredentialPool;
     closing?: Promise<void>;
@@ -97,10 +97,10 @@ async function runClientCredentialTaskAsync(
   const capturedEnv = {
     HOME: env.HOME,
     USERPROFILE: env.USERPROFILE,
-    AUROTRONE_PROFILE: env.AUROTRONE_PROFILE,
-    AUROTRONE_STATE_DIR: root,
+    MAX_PROFILE: env.MAX_PROFILE,
+    MAX_STATE_DIR: root,
   };
-  const databasePath = resolveClientCredentialStorePath({ AUROTRONE_STATE_DIR: root });
+  const databasePath = resolveClientCredentialStorePath({ MAX_STATE_DIR: root });
   const assertCurrent = () => {
     options.signal?.throwIfAborted();
     options.assertCurrent?.();
@@ -112,15 +112,15 @@ async function runClientCredentialTaskAsync(
     task: async () => {
       const offline = async () => {
         const [
-          { registerAurotroneAgentDatabaseReadCandidateResource },
-          { hydrateAurotroneStateWorkerError, retainAurotroneStateWorkerErrorPayload },
+          { registerMaxAgentDatabaseReadCandidateResource },
+          { hydrateMaxStateWorkerError, retainMaxStateWorkerErrorPayload },
           { acquireStateDatabaseSchemaLease, captureStateDatabaseAccess },
           { retainSqliteWriteAdmissionService },
           { createSqliteWorkerOperationAdmission },
           { WorkerTaskPool },
         ] = await Promise.all([
-          import("../state/aurotrone-agent-db-resources.js"),
-          import("../state/aurotrone-state-worker-error.js"),
+          import("../state/max-agent-db-resources.js"),
+          import("../state/max-state-worker-error.js"),
           import("./gateway-state-owner.js"),
           import("./sqlite-transaction.js"),
           import("./sqlite-worker-operation-admission.js"),
@@ -139,7 +139,7 @@ async function runClientCredentialTaskAsync(
           }
           resource = {
             access,
-            unregister: registerAurotroneAgentDatabaseReadCandidateResource({
+            unregister: registerMaxAgentDatabaseReadCandidateResource({
               path: databasePath,
               revoke() {
                 void closeClientCredentialWorker().catch(() => {});
@@ -149,7 +149,7 @@ async function runClientCredentialTaskAsync(
           };
           runtime.resources.set(databasePath, resource);
         }
-        const maintenance = getAurotroneDatabaseMaintenanceScope();
+        const maintenance = getMaxDatabaseMaintenanceScope();
         const access = resource.access;
         const assertStateAccess = await access.prepareAccess({ maintenanceScope: maintenance });
         assertCurrent();
@@ -198,8 +198,8 @@ async function runClientCredentialTaskAsync(
               assertAccess();
               if (result.kind === "error") {
                 const error = new Error("Client credential operation failed");
-                retainAurotroneStateWorkerErrorPayload(error, result.error);
-                throw hydrateAurotroneStateWorkerError(error, { includeOrdinary: true });
+                retainMaxStateWorkerErrorPayload(error, result.error);
+                throw hydrateMaxStateWorkerError(error, { includeOrdinary: true });
               }
               return result;
             } catch (error) {
@@ -216,7 +216,7 @@ async function runClientCredentialTaskAsync(
           "Client credential operation and admission cleanup failed",
         );
       };
-      const maintenance = getAurotroneDatabaseMaintenanceScope();
+      const maintenance = getMaxDatabaseMaintenanceScope();
       if (maintenance?.ownsSchemaMaintenance) {
         maintenance.assertAdmission();
       } else {

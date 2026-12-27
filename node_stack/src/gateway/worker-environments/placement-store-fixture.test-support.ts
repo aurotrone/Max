@@ -1,8 +1,8 @@
 import { beforeEach } from "vitest";
 import {
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import type { WorkerSessionTurnClaim } from "./placement-record.js";
 import {
@@ -12,7 +12,7 @@ import {
 
 function stateDirectories() {
   const directories = useStateDatabaseTempDirs();
-  return () => directories.make("aurotrone-placement-");
+  return () => directories.make("max-placement-");
 }
 
 export function usePlacementStoreFixture(
@@ -21,11 +21,11 @@ export function usePlacementStoreFixture(
   now?: () => number,
 ) {
   let root: string;
-  let database: AurotroneStateDatabase;
+  let database: MaxStateDatabase;
   let store: WorkerSessionPlacementStore;
   let nowMs = 1_000;
   function open() {
-    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
     store = createWorkerSessionPlacementStore({ database, now: now ?? (() => nowMs) });
   }
   setup(() => {

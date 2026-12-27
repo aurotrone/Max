@@ -3,7 +3,7 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import type { FileHandle } from "node:fs/promises";
 import path from "node:path";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { assert, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import {
@@ -25,8 +25,8 @@ const durabilityTestState = vi.hoisted(() => ({
     | undefined,
 }));
 
-vi.mock("@aurotrone/fs-safe/durability", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/durability")>();
+vi.mock("@max/fs-safe/durability", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/durability")>();
   return {
     ...actual,
     publishFileExclusive: async (...args: Parameters<typeof actual.publishFileExclusive>) => {
@@ -111,7 +111,7 @@ function createHotRollbackJournal(sqlitePath: string): void {
       "-e",
       `
         import { DatabaseSync } from "node:sqlite";
-        const database = new DatabaseSync(process.env.AUROTRONE_HOT_JOURNAL_PATH);
+        const database = new DatabaseSync(process.env.MAX_HOT_JOURNAL_PATH);
         database.exec(
           "PRAGMA journal_mode = DELETE; " +
           "PRAGMA synchronous = FULL; " +
@@ -124,7 +124,7 @@ function createHotRollbackJournal(sqlitePath: string): void {
       `,
     ],
     {
-      env: { ...process.env, AUROTRONE_HOT_JOURNAL_PATH: sqlitePath },
+      env: { ...process.env, MAX_HOT_JOURNAL_PATH: sqlitePath },
       encoding: "utf8",
     },
   );

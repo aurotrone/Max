@@ -7,8 +7,8 @@ import { ANCHOR_PREFIX, claimCreatedAnchor, retireAnchorDependencies } from "./c
 // Neither an inherited pathname nor a child process grants deletion authority.
 export function claimMaterializedAnchor(script, creatorPid = process.pid) {
   if (
-    process.env.AUROTRONE_PR_ANCHOR_CREATOR_PID !== String(creatorPid) ||
-    process.env.AUROTRONE_PR_ANCHOR_FD !== "9"
+    process.env.MAX_PR_ANCHOR_CREATOR_PID !== String(creatorPid) ||
+    process.env.MAX_PR_ANCHOR_FD !== "9"
   ) {
     return undefined;
   }

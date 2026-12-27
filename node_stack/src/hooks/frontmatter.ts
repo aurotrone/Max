@@ -1,15 +1,15 @@
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeCsvOrLooseStringList } from "@aurotrone/normalization-core/string-normalization";
+import { readStringValue } from "@max/normalization-core/string-coerce";
+import { normalizeCsvOrLooseStringList } from "@max/normalization-core/string-normalization";
 import {
-  applyAurotroneManifestInstallCommonFields,
-  parseAurotroneManifestInstallBase,
-  resolveAurotroneManifestBlock,
-  resolveAurotroneManifestInstall,
-  resolveAurotroneManifestOs,
-  resolveAurotroneManifestRequires,
+  applyMaxManifestInstallCommonFields,
+  parseMaxManifestInstallBase,
+  resolveMaxManifestBlock,
+  resolveMaxManifestInstall,
+  resolveMaxManifestOs,
+  resolveMaxManifestRequires,
 } from "../shared/frontmatter.js";
 import type {
-  AurotroneHookMetadata,
+  MaxHookMetadata,
   HookEntry,
   HookInstallSpec,
   ParsedHookFrontmatter,
@@ -18,12 +18,12 @@ import type {
 export { parseFrontmatterBlock as parseHookFrontmatter } from "../../packages/markdown-core/src/frontmatter.js";
 
 function parseInstallSpec(input: unknown): HookInstallSpec | undefined {
-  const parsed = parseAurotroneManifestInstallBase(input, ["bundled", "npm", "git"]);
+  const parsed = parseMaxManifestInstallBase(input, ["bundled", "npm", "git"]);
   if (!parsed) {
     return undefined;
   }
   const { raw } = parsed;
-  const spec = applyAurotroneManifestInstallCommonFields<HookInstallSpec>(
+  const spec = applyMaxManifestInstallCommonFields<HookInstallSpec>(
     {
       kind: parsed.kind as HookInstallSpec["kind"],
     },
@@ -41,14 +41,14 @@ function parseInstallSpec(input: unknown): HookInstallSpec | undefined {
 
 export function resolveHookManifestMetadata(
   frontmatter: ParsedHookFrontmatter,
-): AurotroneHookMetadata | undefined {
-  const metadataObj = resolveAurotroneManifestBlock({ frontmatter });
+): MaxHookMetadata | undefined {
+  const metadataObj = resolveMaxManifestBlock({ frontmatter });
   if (!metadataObj) {
     return undefined;
   }
-  const requires = resolveAurotroneManifestRequires(metadataObj);
-  const install = resolveAurotroneManifestInstall(metadataObj, parseInstallSpec);
-  const osRaw = resolveAurotroneManifestOs(metadataObj);
+  const requires = resolveMaxManifestRequires(metadataObj);
+  const install = resolveMaxManifestInstall(metadataObj, parseInstallSpec);
+  const osRaw = resolveMaxManifestOs(metadataObj);
   return {
     always: typeof metadataObj.always === "boolean" ? metadataObj.always : undefined,
     emoji: readStringValue(metadataObj.emoji),

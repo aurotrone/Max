@@ -1,7 +1,7 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { formatCliCommand } from "../cli/command-format.js";
 import { resolveMergedModelProviderConfig } from "../config/model-provider-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -60,12 +60,12 @@ function assertAuthProfileNotRetired(params: {
     return;
   }
   throw new Error(
-    `Auth profile "${params.profileId}" is retired. Run ${formatCliCommand("aurotrone doctor --fix")}.`,
+    `Auth profile "${params.profileId}" is retired. Run ${formatCliCommand("max doctor --fix")}.`,
   );
 }
 
 function shouldDeferSyntheticProfileAuth(params: {
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   provider: string;
   resolvedApiKey: string | undefined;
   modelApi?: string;
@@ -88,7 +88,7 @@ function shouldDeferSyntheticProfileAuth(params: {
 
 /** @deprecated Use resolveScopedAuthProfileStoreAsync to read through the auth owner worker. */
 export function resolveScopedAuthProfileStore(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   provider: string;
 }): AuthProfileStore {
   return ensureAuthProfileStore(undefined, {
@@ -100,7 +100,7 @@ export function resolveScopedAuthProfileStore(params: {
 
 export async function resolveScopedAuthProfileStoreAsync(params: {
   agentDir?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   provider: string;
   profileId?: string;
   preferredProfile?: string;
@@ -115,7 +115,7 @@ export async function resolveScopedAuthProfileStoreAsync(params: {
 
 export async function resolveProviderEntryApiKeyAuth(params: {
   provider: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   store: AuthProfileStore;
   agentDir?: string;
   modelApi?: string;
@@ -177,7 +177,7 @@ export async function resolveProviderEntryApiKeyAuth(params: {
 
 export async function resolveApiKeyForProviderCore(input: {
   provider: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   profileId?: string;
   preferredProfile?: string;
   store?: AuthProfileStore;
@@ -217,7 +217,7 @@ export async function resolveApiKeyForProviderCore(input: {
 
 async function resolveApiKeyForProviderCoreInner(input: {
   provider: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   profileId?: string;
   preferredProfile?: string;
   store?: AuthProfileStore;
@@ -734,7 +734,7 @@ async function resolveApiKeyForProviderCoreInner(input: {
     [
       `No API key found for provider "${provider}".`,
       `Auth store: ${authStorePath}${agentDirContext}.`,
-      `Configure an API key (${formatCliCommand(`aurotrone models auth paste-api-key --provider ${provider}`)}; add --agent <id> for a non-default agent) or copy only portable static auth profiles from the main agentDir.`,
+      `Configure an API key (${formatCliCommand(`max models auth paste-api-key --provider ${provider}`)}; add --agent <id> for a non-default agent) or copy only portable static auth profiles from the main agentDir.`,
     ].join(" "),
   );
 }

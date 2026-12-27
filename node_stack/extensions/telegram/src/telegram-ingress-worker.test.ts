@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import type { WorkerOptions } from "node:worker_threads";
-import { resolveRuntimeProcessEntrypointUrl } from "aurotrone/plugin-sdk/test-env";
+import { resolveRuntimeProcessEntrypointUrl } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const workerHarness = await vi.hoisted(async () => {
@@ -67,7 +67,7 @@ describe("stopTelegramIngressWorker", () => {
     { setting: undefined, enabled: false },
     { setting: "1", enabled: true },
   ])("passes capture=$enabled to the polling worker", ({ setting, enabled }) => {
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", setting);
+    vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", setting);
     const { worker } = createWorker();
     expect(worker.options.workerData).toMatchObject({ debugProxyCapture: enabled });
     worker.emit("exit", 0);

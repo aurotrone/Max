@@ -1,14 +1,14 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
 import {
   consumeChannelAdmissionEvidence,
   readChannelContextAdmissionEvidence,
   withRegisteredChannelIngress,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { resolveChannelGroupRequireMention } from "aurotrone/plugin-sdk/channel-policy";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { isControlCommandMessage } from "aurotrone/plugin-sdk/command-detection";
-import { shouldHandleTextCommands } from "aurotrone/plugin-sdk/command-surface";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import { resolveChannelGroupRequireMention } from "max/plugin-sdk/channel-policy";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { isControlCommandMessage } from "max/plugin-sdk/command-detection";
+import { shouldHandleTextCommands } from "max/plugin-sdk/command-surface";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import { mattermostPlugin } from "../channel.js";
 import { setMattermostRuntime } from "../runtime.js";
@@ -17,7 +17,7 @@ import { resolveMattermostAccount } from "./accounts.js";
 import type { MattermostIngressPost } from "./monitor-ingress.js";
 import { createMattermostPostHandler } from "./monitor-posts.js";
 import type { MattermostMonitorContext } from "./monitor-types.js";
-import type { AurotroneConfig } from "./runtime-api.js";
+import type { MaxConfig } from "./runtime-api.js";
 
 const dispatch = vi.hoisted(() => vi.fn());
 const hasParticipation = vi.hoisted(() => vi.fn());
@@ -32,8 +32,8 @@ vi.mock("./thread-participation.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./thread-participation.js")>()),
   hasMattermostThreadParticipationWithPersistence: hasParticipation,
 }));
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>()),
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>()),
   resolveInboundSessionEnvelopeContextAsync: async () => ({ envelopeOptions: {} }),
 }));
 
@@ -41,7 +41,7 @@ function setup(
   config: Partial<MattermostConfig> = {},
   botUsername = "bot",
   accountId = "default",
-  cfgExtra: AurotroneConfig = {},
+  cfgExtra: MaxConfig = {},
 ) {
   dispatch.mockReset();
   hasParticipation.mockReset().mockResolvedValue(false);
@@ -51,7 +51,7 @@ function setup(
     historyLimit: 0,
     ...config,
   };
-  const cfg: AurotroneConfig = { ...cfgExtra, channels: { ...cfgExtra.channels, mattermost } };
+  const cfg: MaxConfig = { ...cfgExtra, channels: { ...cfgExtra.channels, mattermost } };
   const account = resolveMattermostAccount({ cfg, accountId });
   const core = createPluginRuntimeMock();
   core.channel.inbound.buildContext = buildChannelInboundEventContext;
@@ -93,7 +93,7 @@ function setup(
 }
 
 it("retains host admission for an ordinary post in its final thread session", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const f = setup({
       requireMention: false,
       groupPolicy: "allowlist",

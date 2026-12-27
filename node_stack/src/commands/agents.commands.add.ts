@@ -2,7 +2,7 @@ import path from "node:path";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import {
   checkAgentCreationGate,
@@ -114,7 +114,7 @@ export async function agentsAddCommand(
   const wizardOutput = opts.json ? process.stderr : process.stdout;
   if (!nonInteractive && !isTerminalInteractive(wizardOutput)) {
     throwExpectedCliError(
-      `Agent creation needs an interactive TTY. Use \`${formatCliCommand("aurotrone agents add <id> --non-interactive --workspace <dir>")}\` for automation.`,
+      `Agent creation needs an interactive TTY. Use \`${formatCliCommand("max agents add <id> --non-interactive --workspace <dir>")}\` for automation.`,
     );
   }
 
@@ -124,19 +124,19 @@ export async function agentsAddCommand(
   if (nonInteractive) {
     if (!workspaceFlag && !opts.role) {
       throwExpectedCliError(
-        `Non-interactive agent creation requires --workspace. Re-run ${formatCliCommand("aurotrone agents add <id> --workspace <path>")} or omit flags to use the wizard.`,
+        `Non-interactive agent creation requires --workspace. Re-run ${formatCliCommand("max agents add <id> --workspace <path>")} or omit flags to use the wizard.`,
       );
     }
     if (!nameInput) {
       throwExpectedCliError(
-        `Agent name is required in non-interactive mode. Run ${formatCliCommand("aurotrone agents add <id> --workspace <path>")}.`,
+        `Agent name is required in non-interactive mode. Run ${formatCliCommand("max agents add <id> --workspace <path>")}.`,
       );
     }
     const validation = validateAgentIdInput(nameInput);
     if (!validation.ok) {
       throwExpectedCliError(
         validation.reason === "reserved-id"
-          ? `"${validation.agentId}" is reserved. Choose another name, or run ${formatCliCommand("aurotrone agents list")} to inspect configured agents.`
+          ? `"${validation.agentId}" is reserved. Choose another name, or run ${formatCliCommand("max agents list")} to inspect configured agents.`
           : validation.message,
       );
     }
@@ -158,7 +158,7 @@ export async function agentsAddCommand(
         ...(opts.model ? { model: opts.model } : {}),
       },
       target: agentId,
-      recoveryCommand: "aurotrone agents list",
+      recoveryCommand: "max agents list",
       ...(opts.role || opts.agentDir || opts.bind?.length
         ? { onForeignOwner: "refuse" as const }
         : {}),
@@ -177,7 +177,7 @@ export async function agentsAddCommand(
           if (result.status === "error") {
             throwExpectedCliError(
               result.reason === "reserved-id"
-                ? `"${result.agentId}" is reserved. Choose another name, or run ${formatCliCommand("aurotrone agents list")} to inspect configured agents.`
+                ? `"${result.agentId}" is reserved. Choose another name, or run ${formatCliCommand("max agents list")} to inspect configured agents.`
                 : result.message,
             );
           }
@@ -248,7 +248,7 @@ async function runInteractiveAgentsAdd(opts: AgentsAddOptions, wizardOutput: Nod
     ? { ...runtime, log: (...args) => runtime.error(...args) }
     : runtime;
   try {
-    await prompter.intro("Add Aurotrone agent");
+    await prompter.intro("Add Max agent");
     const name =
       nameInput ??
       (await prompter.text({
@@ -516,7 +516,7 @@ async function runInteractiveAgentsAdd(opts: AgentsAddOptions, wizardOutput: Nod
         await prompter.note(
           [
             "Routing unchanged. Add bindings when you're ready.",
-            "Docs: https://docs.aurotrone.ai/concepts/multi-agent",
+            "Docs: https://docs.max.ai/concepts/multi-agent",
           ].join("\n"),
           "Routing",
         );

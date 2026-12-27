@@ -1,4 +1,4 @@
-import { stableStringify } from "@aurotrone/normalization-core";
+import { stableStringify } from "@max/normalization-core";
 import { buildSystemRunApprovalEnvBinding } from "../infra/system-run-approval-binding.js";
 
 export function buildCronExecOperationBinding(params: {

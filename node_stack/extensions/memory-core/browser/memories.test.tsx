@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { MemorySearchResponse } from "aurotrone/plugin-sdk/control-ui";
+import type { MemorySearchResponse } from "max/plugin-sdk/control-ui";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { memoriesView } from "./memories.tsx";
@@ -281,7 +281,7 @@ it("shows stale guidance alongside empty results and clears it after a fresh sea
   const warning =
     "Memory index is stale: index scope changed (owner: configuration, code: scope). Search results may be incomplete.";
   const action =
-    "Run: aurotrone memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.";
+    "Run: max memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.";
   const fresh = { ...result, snippet: "Freshly indexed Ada prefers careful reviews." };
   request
     .mockResolvedValueOnce(

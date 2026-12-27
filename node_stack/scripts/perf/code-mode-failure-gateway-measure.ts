@@ -9,7 +9,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
+import type { MaxConfig } from "../../src/config/types.max.ts";
 import { applyMockOpenAiModelConfig } from "../e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import {
@@ -58,7 +58,7 @@ assert(Number.isInteger(samples) && samples > 0 && samples <= 20);
 assert(Number.isInteger(delayMs) && delayMs >= 0 && delayMs <= 10000);
 assert(Number.isInteger(holdMs) && holdMs >= 0 && holdMs <= 300000);
 const markerPath = path.join(root, "code-mode-failure-fixture.json");
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const providerPort = port + 1;
 const model = "synthetic-code-mode-failure";
 const code = 'await catalog.search("read"); throw new Error("synthetic repeated failure");';
@@ -77,13 +77,13 @@ if (values.reuse) {
   fixture = JSON.parse(readFileSync(markerPath, "utf8"));
   env = {
     ...createGatewayBenchEnv(path.join(root, "home"), configPath, { startupTrace: false }),
-    AUROTRONE_STATE_DIR: root,
+    MAX_STATE_DIR: root,
     TMPDIR: path.join(root, "tmp"),
     TMP: path.join(root, "tmp"),
     TEMP: path.join(root, "tmp"),
     USERPROFILE: path.join(root, "home"),
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_PROFILE: `failure-fixture-${port}`,
+    MAX_SKIP_CHANNELS: "1",
+    MAX_PROFILE: `failure-fixture-${port}`,
   };
 } else {
   const generated = await generateTeamShapeFixture(
@@ -111,7 +111,7 @@ if (values.reuse) {
   env = generated.env;
   writeFileSync(markerPath, JSON.stringify(fixture, null, 2) + "\n");
 }
-const config = JSON.parse(readFileSync(configPath, "utf8")) as AurotroneConfig;
+const config = JSON.parse(readFileSync(configPath, "utf8")) as MaxConfig;
 applyMockOpenAiModelConfig(config, { mockPort: providerPort, modelRef: `openai/${model}` });
 config.models!.providers!.openai!.api = "openai-completions";
 for (const item of config.models!.providers!.openai!.models) {
@@ -275,7 +275,7 @@ try {
     {
       detached: process.platform !== "win32",
       stdio: ["ignore", "pipe", "pipe", "ipc"],
-      env: { ...env, OPENAI_API_KEY: "synthetic-loopback-only", AUROTRONE_DEBUG_CODE_MODE: "1" },
+      env: { ...env, OPENAI_API_KEY: "synthetic-loopback-only", MAX_DEBUG_CODE_MODE: "1" },
     },
   );
   log = createWriteStream(output + ".gateway.log");
@@ -449,7 +449,7 @@ try {
         memoryAfter: after.memory,
         allocation,
         records,
-        agentDatabaseBytes: statSync(path.join(root, "agents/main/agent/aurotrone-agent.sqlite"))
+        agentDatabaseBytes: statSync(path.join(root, "agents/main/agent/max-agent.sqlite"))
           .size,
       },
       null,

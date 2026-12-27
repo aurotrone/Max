@@ -1,6 +1,6 @@
-import type { MemoryEmbeddingProviderAdapter } from "aurotrone/plugin-sdk/embedding-provider-adapter";
-import { getEmbeddingProvider } from "aurotrone/plugin-sdk/embedding-providers";
-import { findNormalizedProviderKey } from "aurotrone/plugin-sdk/provider-model-metadata";
+import type { MemoryEmbeddingProviderAdapter } from "max/plugin-sdk/embedding-provider-adapter";
+import { getEmbeddingProvider } from "max/plugin-sdk/embedding-providers";
+import { findNormalizedProviderKey } from "max/plugin-sdk/provider-model-metadata";
 import {
   OMLX_API_KEY_ENV_VAR,
   OMLX_DEFAULT_BASE_URL,
@@ -20,7 +20,7 @@ export const omlxEmbeddingProvider: MemoryEmbeddingProviderAdapter = {
     ) ?? model,
   create: async (options) => {
     const { embeddingProviderOwnsDestination } =
-      await import("aurotrone/plugin-sdk/memory-core-host-engine-embeddings");
+      await import("max/plugin-sdk/memory-core-host-engine-embeddings");
     const adapter = getEmbeddingProvider("openai-compatible", options.config);
     if (!adapter) {
       throw new Error("The OpenAI-compatible embedding provider is unavailable.");
@@ -57,7 +57,7 @@ export const omlxEmbeddingProvider: MemoryEmbeddingProviderAdapter = {
         apiKey = process.env[OMLX_API_KEY_ENV_VAR];
         if (!apiKey) {
           const { resolveApiKeyForProvider } =
-            await import("aurotrone/plugin-sdk/provider-auth-runtime");
+            await import("max/plugin-sdk/provider-auth-runtime");
           apiKey = (
             await resolveApiKeyForProvider({
               provider: providerId,

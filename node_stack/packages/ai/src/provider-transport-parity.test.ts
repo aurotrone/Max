@@ -1,6 +1,6 @@
 import path from "node:path";
 import { APIError as AnthropicAPIError } from "@anthropic-ai/sdk/core/error.js";
-import type { AssistantMessageEventStreamLike, Model } from "@aurotrone/llm-core";
+import type { AssistantMessageEventStreamLike, Model } from "@max/llm-core";
 import { describe, expect, it, vi } from "vitest";
 import { configureAiTransportHost, getAiTransportHost } from "./host.js";
 import {
@@ -207,7 +207,7 @@ async function observeStream(stream: AssistantMessageEventStreamLike): Promise<P
     eventTrace,
     terminal: normalizeRecord(
       result,
-      "role content api provider model responseId responseModel aurotroneDelivery usage stopReason diagnostics".split(
+      "role content api provider model responseId responseModel maxDelivery usage stopReason diagnostics".split(
         " ",
       ),
     ),
@@ -566,7 +566,7 @@ describe("provider and transport observable parity fixtures", () => {
       const result = await runOpenAi(implementation, "success", chunks, emitReasoning, model);
       expect(result.terminal.content).toEqual(content);
       if (emitReasoning === false) {
-        expect(result.terminal.aurotroneDelivery).toBeUndefined();
+        expect(result.terminal.maxDelivery).toBeUndefined();
       }
     }
   });

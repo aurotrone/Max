@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import { createExecTool } from "../../agents/bash-tools.js";
 import type { SessionEntry } from "../../config/sessions.js";
@@ -18,7 +18,7 @@ import type { ReplyPayload } from "../types.js";
 import { formatCommandExecResult, formatCommandExecText } from "./command-exec-result.js";
 import { commandReply, defineAuthorizedTextCommand, matchCommandPrefix } from "./command-gates.js";
 import { buildPluginCommandContext } from "./commands-context.js";
-import { buildCurrentAurotroneCliExecRequest } from "./commands-aurotrone-cli.js";
+import { buildCurrentMaxCliExecRequest } from "./commands-max-cli.js";
 import {
   buildCommandExecApprovalDefaults,
   deliverPrivateCommandReply,
@@ -29,18 +29,18 @@ import type { CommandHandler, HandleCommandsParams } from "./commands-types.js";
 
 const DIAGNOSTICS_COMMAND = "/diagnostics";
 const CODEX_DIAGNOSTICS_COMMAND = "/codex diagnostics";
-const DIAGNOSTICS_DOCS_URL = "https://docs.aurotrone.ai/gateway/diagnostics";
-const GATEWAY_DIAGNOSTICS_EXPORT_JSON_LABEL = "aurotrone gateway diagnostics export --json";
+const DIAGNOSTICS_DOCS_URL = "https://docs.max.ai/gateway/diagnostics";
+const GATEWAY_DIAGNOSTICS_EXPORT_JSON_LABEL = "max gateway diagnostics export --json";
 const DIAGNOSTICS_EXEC_SCOPE_KEY = "chat:diagnostics";
 const DIAGNOSTICS_PRIVATE_ROUTE_UNAVAILABLE =
-  "Aurotrone couldn’t find a private chat with an owner for the diagnostics request. If you’re an owner, run /diagnostics in a direct chat with Aurotrone.";
+  "Max couldn’t find a private chat with an owner for the diagnostics request. If you’re an owner, run /diagnostics in a direct chat with Max.";
 const DIAGNOSTICS_PRIVATE_ROUTE_REPLIES = {
   delivered: "Diagnostics are sensitive. I sent the diagnostics details to the owner privately.",
-  pending: "Diagnostics are sensitive. Aurotrone can’t confirm private delivery to the owner yet.",
+  pending: "Diagnostics are sensitive. Max can’t confirm private delivery to the owner yet.",
   suppressed:
     "Diagnostics are sensitive. Private delivery of the diagnostics details was suppressed.",
   failed:
-    "Aurotrone couldn’t send the diagnostics message to an owner privately. If you’re an owner, run /diagnostics in a direct chat with Aurotrone.",
+    "Max couldn’t send the diagnostics message to an owner privately. If you’re an owner, run /diagnostics in a direct chat with Max.",
 };
 
 type CodexDiagnosticsApprovalIntegration = {
@@ -153,7 +153,7 @@ async function resolvePrivateDiagnosticsTargetsForCommand(
 }
 
 function buildGatewayDiagnosticsExportJsonRequest() {
-  return buildCurrentAurotroneCliExecRequest(["gateway", "diagnostics", "export", "--json"]);
+  return buildCurrentMaxCliExecRequest(["gateway", "diagnostics", "export", "--json"]);
 }
 
 async function buildDiagnosticsReply(
@@ -287,9 +287,9 @@ function hasCodexHarnessMetadata(params: HandleCommandsParams): boolean {
 
 function isCodexDiagnosticsUnavailableText(text: string | undefined): boolean {
   return (
-    text?.startsWith("No Codex thread is attached to this Aurotrone session yet.") === true ||
+    text?.startsWith("No Codex thread is attached to this Max session yet.") === true ||
     text?.startsWith(
-      "Cannot send Codex diagnostics because this command did not include an Aurotrone session file.",
+      "Cannot send Codex diagnostics because this command did not include an Max session file.",
     ) === true
   );
 }

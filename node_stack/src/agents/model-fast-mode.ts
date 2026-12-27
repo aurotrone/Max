@@ -1,6 +1,6 @@
-import { supportsNativeOpenAIResponsesEndpoint } from "@aurotrone/ai/internal/openai-responses-payload-policy";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { supportsNativeOpenAIResponsesEndpoint } from "@max/ai/internal/openai-responses-payload-policy";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../config/types.max.js";
 import type { Model } from "../llm/types.js";
 import type { ProviderFastModePolicyContext } from "../plugin-sdk/provider-model-types.js";
 import { getPluginMetadataSnapshotCache, withPluginCache } from "../plugins/plugin-cache.js";
@@ -19,7 +19,7 @@ import {
 import { getModelProviderRequestRouteFacts } from "./provider-request-config.js";
 
 export function createModelSpeedPolicyResolver(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   catalog: readonly ModelCatalogEntry[];
   metadataSnapshot: PluginMetadataSnapshot;
@@ -68,7 +68,7 @@ export function createModelSpeedPolicyResolver(params: {
         supportsFastMode: undefined,
         serviceTiers: undefined,
         supportsServiceTierRecovery:
-          (runtimeId ?? entry.nativeRuntime) === "aurotrone" &&
+          (runtimeId ?? entry.nativeRuntime) === "max" &&
           supportsNativeOpenAIResponsesEndpoint({
             provider: entry.provider,
             api: route.api ?? "",
@@ -104,7 +104,7 @@ export function createModelSpeedPolicyResolver(params: {
       supportsFastMode: policy.resolveFastModeSupport?.(context),
       serviceTiers: policy.resolveServiceTiers?.(context),
       supportsServiceTierRecovery:
-        context.runtimeId === "aurotrone" &&
+        context.runtimeId === "max" &&
         supportsNativeOpenAIResponsesEndpoint({
           provider: entry.provider,
           api: route.api ?? "",
@@ -176,7 +176,7 @@ export function buildModelSpeedPolicyContext(params: {
 }
 
 export function resolveUltrafastFallback(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   model: Model;
   runtimeId: string;
   params: Record<string, unknown>;

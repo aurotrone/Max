@@ -1,7 +1,7 @@
 import { normalizeRelayQuery } from "./relay-url.js";
 import { createSerialQueue } from "./serial-queue.js";
 
-export const AUROTRONE_TAB_GROUP_TITLE = "Aurotrone";
+export const MAX_TAB_GROUP_TITLE = "Max";
 export const ACCESS_MODE_ALL = "all";
 export const ACCESS_MODE_SELECTED = "selected";
 const RELAY_SECRET_PATTERN = /^[0-9a-f]{64}$/;
@@ -10,7 +10,7 @@ const ACCESS_MODE_KEY = "accessMode";
 const PAIRING_STATUS_KEY = "pairingStatus";
 const UNSUPPORTED_PROXY_PREFIX_STATUS = "proxy-prefix-unsupported";
 const UNSUPPORTED_PROXY_PREFIX_HINT =
-  "Stored proxy-prefixed browser relay pairing is no longer supported. Re-run `aurotrone browser extension pair` with a Gateway URL that has no path prefix.";
+  "Stored proxy-prefixed browser relay pairing is no longer supported. Re-run `max browser extension pair` with a Gateway URL that has no path prefix.";
 
 function isLoopbackHost(hostname) {
   const normalized = hostname

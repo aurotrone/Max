@@ -21,7 +21,7 @@ it.each([
 ])("bounds postinstall retry (refused=$refused, stream=$stream)", async (scenario) => {
   const base = dirs.make("package-postinstall-refusal-");
   const globalRoot = path.join(base, "prefix/lib/node_modules");
-  const packageRoot = path.join(globalRoot, "aurotrone");
+  const packageRoot = path.join(globalRoot, "max");
   await writePackageRoot(packageRoot, "1.0.0");
   const message = scenario.refused ? "schema refused" : "optional build failed";
   const result = await runGlobalPackageUpdateSteps({
@@ -33,7 +33,7 @@ it.each([
         stepIndex: 0,
         totalSteps: 1,
         runCommand: async (argv) => {
-          const stagedRoot = path.join(stagedNpmPrefix(argv), "lib/node_modules/aurotrone");
+          const stagedRoot = path.join(stagedNpmPrefix(argv), "lib/node_modules/max");
           await fs.mkdir(path.join(stagedRoot, "scripts/lib"), { recursive: true });
           for (const relativePath of [
             "runtime-process-bootstrap.generated.mjs",
@@ -70,9 +70,9 @@ it.each([
             timeout: 10_000,
             env: {
               ...process.env,
-              AUROTRONE_STATE_DIR: path.join(base, "state"),
-              AUROTRONE_UPDATE_IN_PROGRESS: "1",
-              AUROTRONE_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: "1",
+              MAX_STATE_DIR: path.join(base, "state"),
+              MAX_UPDATE_IN_PROGRESS: "1",
+              MAX_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: "1",
             },
           });
           expect(child.status, child.stderr).toBe(1);

@@ -1,6 +1,6 @@
 import { X509Certificate } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import type { MentionsListResult } from "../../packages/gateway-protocol/src/index.js";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
@@ -12,7 +12,7 @@ import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { extractTextFromChatContent } from "../shared/chat-content.js";
 import { setDisplayName, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
 import type { OperatorScope } from "./operator-scopes.js";
 import { productModelConfig } from "./server.chat-product.test-support.js";
@@ -34,13 +34,13 @@ async function startMentionGateway(params: {
   agentIdentity?: { name: string };
 }) {
   const { label, cleanup } = params;
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label,
     env: {
       ...KERNEL_TEST_ENV,
       VITEST: process.env.VITEST,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
     prepareProfileCatalog: true,
   });
@@ -102,7 +102,7 @@ async function startMentionGateway(params: {
     tlsFingerprint,
     origin,
     edgeAuthHeaders: headers(bobEmail),
-    clientName: "aurotrone-control-ui",
+    clientName: "max-control-ui",
     mode: "webchat",
     scopes,
     onEvent: (event) => bobEvents.forEach((listener) => listener(event)),
@@ -137,7 +137,7 @@ async function startMentionGateway(params: {
     tlsFingerprint,
     origin,
     edgeAuthHeaders: headers(aliceEmail),
-    clientName: "aurotrone-control-ui",
+    clientName: "max-control-ui",
     mode: "webchat",
     scopes,
     deviceIdentity: loadOrCreateDeviceIdentity({
@@ -233,7 +233,7 @@ test("delivers a committed human mention once through authenticated chat.send", 
     status: "ok",
   });
   const history = await sender.request<{
-    messages: Array<{ role: string; content: unknown; __aurotrone?: { seq?: number } }>;
+    messages: Array<{ role: string; content: unknown; __max?: { seq?: number } }>;
   }>("chat.history", { sessionKey: target });
   const users = history.messages.filter((message) => message.role === "user");
   expect(users.map((m) => extractTextFromChatContent(m.content))).toEqual([
@@ -241,10 +241,10 @@ test("delivers a committed human mention once through authenticated chat.send", 
     request.message,
   ]);
   expect(users).toMatchObject([
-    { idempotencyKey: "mention-seed:user", __aurotrone: { seq: seed.messageSeq } },
-    { idempotencyKey: "mention-original:user", __aurotrone: { id: inbox.items[0]?.messageId } },
+    { idempotencyKey: "mention-seed:user", __max: { seq: seed.messageSeq } },
+    { idempotencyKey: "mention-original:user", __max: { id: inbox.items[0]?.messageId } },
   ]);
-  expect(users[1]?.["__aurotrone"]?.seq).toBeGreaterThan(0);
+  expect(users[1]?.["__max"]?.seq).toBeGreaterThan(0);
 });
 
 test("records a message addressed to people without an agent turn", async ({ cleanup, signal }) => {

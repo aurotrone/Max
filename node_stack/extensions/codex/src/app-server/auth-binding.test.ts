@@ -1,4 +1,4 @@
-import type { AuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
+import type { AuthProfileStore } from "max/plugin-sdk/agent-runtime";
 import { expect, it } from "vitest";
 import {
   fingerprintCodexAppServerAuthBinding as fingerprint,
@@ -14,7 +14,7 @@ const storeWith = (credential: AuthProfileStore["profiles"][string]): AuthProfil
 const bindingParams = (credential: AuthProfileStore["profiles"][string]) => ({
   authProfileId: profileId,
   authProfileStore: storeWith(credential),
-  agentDir: "/tmp/aurotrone-codex-auth-binding",
+  agentDir: "/tmp/max-codex-auth-binding",
   config: {},
 });
 const authConfig = (provider: string, mode: "api_key" | "token") => ({

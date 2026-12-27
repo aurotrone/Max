@@ -7,7 +7,7 @@ import type { GatewayClient } from "./server-methods/client-types.js";
 const AUDIENCE = "lobster.github.system-token" as const;
 const PROOF_LIFETIME_MS = 60_000;
 const MAX_PENDING_PROOFS = 128;
-export const FACTORY_GITHUB_PROOF_ENV = "AUROTRONE_FACTORY_GITHUB_PROOF";
+export const FACTORY_GITHUB_PROOF_ENV = "MAX_FACTORY_GITHUB_PROOF";
 
 type SessionBinding = {
   kind: "session";
@@ -201,8 +201,8 @@ export async function withFactoryGitHubProof<T>(
       GH_ENTERPRISE_TOKEN: undefined,
       GITHUB_TOKEN: undefined,
       GITHUB_ENTERPRISE_TOKEN: undefined,
-      AUROTRONE_FACTORY_ACTOR_ID: String(actorId),
-      AUROTRONE_FACTORY_SESSION_KEY: sessionKey,
+      MAX_FACTORY_ACTOR_ID: String(actorId),
+      MAX_FACTORY_SESSION_KEY: sessionKey,
       [FACTORY_GITHUB_PROOF_ENV]: issued.proof,
     };
     assertCurrent();

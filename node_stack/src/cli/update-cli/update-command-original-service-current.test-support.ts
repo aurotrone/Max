@@ -163,12 +163,12 @@ export function registerCurrentF3Controls(fixture: () => OriginalServiceFixture)
       managedDefinition,
       managedOverrides:
         scenario === "own-environment-rebind"
-          ? { environment: { keys: ["AUROTRONE_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS"] } }
+          ? { environment: { keys: ["MAX_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS"] } }
           : {},
       environment: {
         ...managedDefinition.environment,
         ...(scenario === "own-environment-rebind"
-          ? { AUROTRONE_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS: "120000" }
+          ? { MAX_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS: "120000" }
           : {}),
       },
     };
@@ -176,7 +176,7 @@ export function registerCurrentF3Controls(fixture: () => OriginalServiceFixture)
       const dropIn = state.path("operator.conf");
       await fs.writeFile(
         dropIn,
-        "[Service]\nEnvironment=AUROTRONE_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS=120000\n",
+        "[Service]\nEnvironment=MAX_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS=120000\n",
       );
       serviceState.command.definitionPaths = [dropIn];
     }
@@ -287,7 +287,7 @@ export function registerCurrentF3Controls(fixture: () => OriginalServiceFixture)
         root: rootB,
         reason: "B-health-failed",
       });
-      const bytes = await fs.readFile(state.env.AUROTRONE_CONFIG_PATH!);
+      const bytes = await fs.readFile(state.env.MAX_CONFIG_PATH!);
       const readinessBeforeRecovery = mocks.readiness.mock.calls.length;
       const recovery = {
         ...recoveryParams(original, run),
@@ -358,11 +358,11 @@ export function registerCurrentF3Controls(fixture: () => OriginalServiceFixture)
           original.definition.runtimePin?.revision,
         );
       }
-      expect(await fs.readFile(state.env.AUROTRONE_CONFIG_PATH!)).toEqual(bytes);
+      expect(await fs.readFile(state.env.MAX_CONFIG_PATH!)).toEqual(bytes);
       if (scenario === "own-environment-rebind") {
         expect(serviceState.command).toEqual(originalCommand);
         expect(await fs.readFile(state.path("operator.conf"), "utf8")).toBe(
-          "[Service]\nEnvironment=AUROTRONE_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS=120000\n",
+          "[Service]\nEnvironment=MAX_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS=120000\n",
         );
       }
     });
@@ -508,7 +508,7 @@ export function registerCurrentF3Controls(fixture: () => OriginalServiceFixture)
       recovery: { serviceRestartSafe: false, reason: "runtime-verification-failed" },
     });
     await observed(async (original, run) => {
-      const config = await fs.readFile(state.env.AUROTRONE_CONFIG_PATH!);
+      const config = await fs.readFile(state.env.MAX_CONFIG_PATH!);
       const packageB = await fs.readFile(path.join(rootB, "package.json"));
       if (scenario === "scheduled") {
         mocks.nativeRestart.mockResolvedValue({ outcome: "scheduled" });
@@ -554,8 +554,8 @@ export function registerCurrentF3Controls(fixture: () => OriginalServiceFixture)
         if (scenario === "manager-drift") {
           serviceState.env = {
             ...state.env,
-            AUROTRONE_LAUNCHD_LABEL: "different-manager",
-            AUROTRONE_SYSTEMD_UNIT: "different.service",
+            MAX_LAUNCHD_LABEL: "different-manager",
+            MAX_SYSTEMD_UNIT: "different.service",
           };
         }
         if (scenario === "authority-lost") {
@@ -598,7 +598,7 @@ export function registerCurrentF3Controls(fixture: () => OriginalServiceFixture)
         );
         expect(mocks.readiness).toHaveBeenCalledTimes(2);
       }
-      expect(await fs.readFile(state.env.AUROTRONE_CONFIG_PATH!)).toEqual(config);
+      expect(await fs.readFile(state.env.MAX_CONFIG_PATH!)).toEqual(config);
       expect(await fs.readFile(path.join(rootB, "package.json"))).toEqual(packageB);
     }, scenario !== "no-retained-custody");
   });

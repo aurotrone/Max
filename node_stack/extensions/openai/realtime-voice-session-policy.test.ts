@@ -7,13 +7,13 @@ const mocks = await vi.hoisted(async () => {
   return createOpenAIRealtimeMockState();
 });
 
-vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
+vi.mock("max/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/websocket-runtime")>()),
   WebSocket: mocks.FakeWebSocket,
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: mocks.fetchWithSsrFGuardMock,
 }));
 

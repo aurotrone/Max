@@ -10,7 +10,7 @@ import {
 import { withDevicePairingLock } from "../infra/device-pairing-lock.js";
 import { getPairedDevice, requestDevicePairing } from "../infra/device-pairing.js";
 import { buildBrowserPairPayload, type BrowserPairAction } from "../shared/browser-pair.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { CONTROL_UI_OPERATOR_SCOPES } from "./control-ui-bootstrap-contract.js";
 import { loadDeviceIdentity } from "./device-authz.test-helpers.js";
 import {
@@ -71,7 +71,7 @@ function post(
   body: unknown,
   { port = harness.port, headers = { origin: originForPort(port) } as Record<string, string> } = {},
 ) {
-  return fetch(`http://127.0.0.1:${port}/__aurotrone__/browser-pair/${action}`, {
+  return fetch(`http://127.0.0.1:${port}/__max__/browser-pair/${action}`, {
     method: "POST",
     headers: { "content-type": "application/json", ...headers },
     body: JSON.stringify(body),
@@ -130,7 +130,7 @@ function connectBrowser(browser: Browser, deviceToken: string) {
 }
 
 function setExpiry(requestId: string, expiresAtMs: number) {
-  runAurotroneStateWriteTransaction(({ db }) =>
+  runMaxStateWriteTransaction(({ db }) =>
     db
       .prepare("UPDATE device_pairing_browser_requests SET expires_at_ms = ? WHERE request_id = ?")
       .run(expiresAtMs, requestId),
@@ -139,7 +139,7 @@ function setExpiry(requestId: string, expiresAtMs: number) {
 
 function readFinalEffect(requestId: string) {
   const device = "(SELECT device_id FROM device_pairing_browser_requests WHERE request_id = ?)";
-  return runAurotroneStateWriteTransaction(({ db }) => ({
+  return runMaxStateWriteTransaction(({ db }) => ({
     request: db
       .prepare("SELECT status FROM device_pairing_browser_requests WHERE request_id = ?")
       .get(requestId),
@@ -396,7 +396,7 @@ describe("browser device-code pairing", () => {
     const refused = await decide(code, requestId);
     expect(refused.ok).toBe(false);
     expect(refused.error?.message).toContain("does not lift that limit");
-    expect(refused.error?.message).toContain(`aurotrone devices remove ${deviceId}`);
+    expect(refused.error?.message).toContain(`max devices remove ${deviceId}`);
     expect(await getPairedDevice(deviceId)).toEqual(reduced);
     expect(readFinalEffect(requestId).request).toEqual({ status: "pending" });
   });

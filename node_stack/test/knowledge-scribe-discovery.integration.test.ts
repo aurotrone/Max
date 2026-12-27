@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { Type, type Static } from "typebox";
 import { Check } from "typebox/value";
 import { expect, it, onTestFinished, vi } from "vitest";

@@ -1,9 +1,9 @@
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { AgentDefaultsConfig, AgentModelEntryConfig } from "./types.agent-defaults.js";
 import type { AgentRuntimePolicyConfig, AgentToolModelConfig } from "./types.agents-shared.js";
 import type { AgentConfig, AgentEntryConfig, AgentsConfig } from "./types.agents.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 type RetiredAgentEntryFields = {
   default?: boolean;
@@ -26,7 +26,7 @@ type RetiredAgentDefaultsFields = {
 export type LegacyAgentListEntry = AgentConfig & RetiredAgentEntryFields;
 type LegacyAgentEntryConfig = AgentEntryConfig & RetiredAgentEntryFields;
 
-export type AurotroneConfigWithLegacyRoster = Omit<AurotroneConfig, "agents"> & {
+export type MaxConfigWithLegacyRoster = Omit<MaxConfig, "agents"> & {
   agents?: Omit<AgentsConfig, "entries" | "defaults"> & {
     defaults?: AgentDefaultsConfig & RetiredAgentDefaultsFields;
     entries?: Record<string, LegacyAgentEntryConfig>;

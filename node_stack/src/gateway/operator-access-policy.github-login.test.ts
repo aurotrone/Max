@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginGatewayAccessPolicy } from "../plugins/gateway-access-policy.types.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import {
@@ -32,7 +32,7 @@ it("keeps GitHub login private while applying its mapped plugin binding at admis
   });
   const previous = captureActivePluginRegistrySnapshot();
   stageActivePluginRegistry(registry, null, "default");
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     gateway: {
       roles: {
         default: "guest",

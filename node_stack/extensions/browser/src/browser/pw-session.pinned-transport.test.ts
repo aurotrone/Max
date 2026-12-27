@@ -1,8 +1,8 @@
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
-import { type WebSocket, WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
+import { type WebSocket, WebSocketServer } from "max/plugin-sdk/websocket-runtime";
 import { type ConnectOverCDPTransport, chromium } from "playwright-core";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
@@ -16,7 +16,7 @@ const { registerManagedProxyBrowserCdpBypassMock } = vi.hoisted(() => ({
     () => undefined,
   ),
 }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime-internal", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime-internal", () => ({
   registerManagedProxyBrowserCdpBypass: registerManagedProxyBrowserCdpBypassMock,
 }));
 const { closePlaywrightBrowserConnection, listPagesViaPlaywright } = pwAi;

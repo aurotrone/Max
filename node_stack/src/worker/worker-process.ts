@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { enableConsoleCapture, routeLogsToStderr } from "../logging/console.js";
 import { signalProcessTree } from "../process/kill-tree.js";
 import {
@@ -15,7 +15,7 @@ import {
 import { hasExactOwnKeys } from "./protocol-record.js";
 import { runWorkerCommand, type WorkerCommandLifetime } from "./worker-command.runtime.js";
 
-const WORKER_START_MESSAGE_TYPE = "aurotrone-worker-start-v1";
+const WORKER_START_MESSAGE_TYPE = "max-worker-start-v1";
 
 function parseWorkerStartMessage(
   value: unknown,

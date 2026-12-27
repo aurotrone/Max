@@ -2,10 +2,10 @@ import type { IncomingMessage } from "node:http";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { isRedactedSecretValue } from "../config/redact-sentinel.js";
 import type { GatewayAuthConfig, GatewayTrustedProxyConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GatewayIngressPrincipal } from "../plugins/gateway-ingress.types.js";
 import { safeEqualSecret } from "../security/secret-equal.js";
 import { delegatedProfileAuthority } from "../state/user-profile-delegation.js";
@@ -33,10 +33,10 @@ import {
   isTrustedProxyAddress,
 } from "./net.js";
 import {
-  aurotroneIdTunnelUser,
-  resolveAurotroneIdTunnelPrincipal,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  maxIdTunnelUser,
+  resolveMaxIdTunnelPrincipal,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 import { matchesVerifiedIdentity } from "./operator-identity-scopes.js";
 import {
   isNamedOperatorRoleEnforcementEnabled,
@@ -52,8 +52,8 @@ import {
   type GatewayDelegation,
 } from "./trusted-proxy-delegation.js";
 export { resolveGatewayAuth, type ResolvedGatewayAuth } from "./auth-resolve.js";
-const LEGACY_AUROTRONE_ENV_NOTE =
-  " Legacy environment variables are ignored; use AUROTRONE_* names.";
+const LEGACY_MAX_ENV_NOTE =
+  " Legacy environment variables are ignored; use MAX_* names.";
 
 export type GatewayAuthResult = {
   ok: boolean;
@@ -62,7 +62,7 @@ export type GatewayAuthResult = {
   deviceTokenPerson?: import("../infra/device-pairing.types.js").DeviceAuthToken["person"];
   delegation?: GatewayDelegation;
   tailscaleIdentity?: VerifiedTailscaleIngressIdentity;
-  aurotroneId?: AurotroneIdTunnelPrincipal;
+  maxId?: MaxIdTunnelPrincipal;
   reason?: string;
   rateLimited?: boolean;
   retryAfterMs?: number;
@@ -143,7 +143,7 @@ export function assertGatewayAuthConfigured(
   }
   if (auth.mode === "token" && isInvalidGatewaySecret(auth.token)) {
     throw new Error(
-      "Gateway token must not be blank or the literal string undefined/null. Run `aurotrone doctor --fix --generate-gateway-token` for an inline token, or rotate its external secret source.",
+      "Gateway token must not be blank or the literal string undefined/null. Run `max doctor --fix --generate-gateway-token` for an inline token, or rotate its external secret source.",
     );
   }
   if (auth.mode === "token" && !auth.token) {
@@ -151,7 +151,7 @@ export function assertGatewayAuthConfigured(
       return;
     }
     throw new Error(
-      `gateway auth mode is token, but no token was configured (set gateway.auth.token or AUROTRONE_GATEWAY_TOKEN).${LEGACY_AUROTRONE_ENV_NOTE}`,
+      `gateway auth mode is token, but no token was configured (set gateway.auth.token or MAX_GATEWAY_TOKEN).${LEGACY_MAX_ENV_NOTE}`,
     );
   }
   if (auth.mode === "password" && !auth.password) {
@@ -160,11 +160,11 @@ export function assertGatewayAuthConfigured(
       typeof rawAuthConfig.password !== "string" // pragma: allowlist secret
     ) {
       throw new Error(
-        "gateway auth mode is password, but gateway.auth.password contains a provider reference object instead of a resolved string — bootstrap secrets (gateway.auth.password) must be plaintext strings or set via the AUROTRONE_GATEWAY_PASSWORD environment variable because the secrets provider system has not initialised yet at gateway startup", // pragma: allowlist secret
+        "gateway auth mode is password, but gateway.auth.password contains a provider reference object instead of a resolved string — bootstrap secrets (gateway.auth.password) must be plaintext strings or set via the MAX_GATEWAY_PASSWORD environment variable because the secrets provider system has not initialised yet at gateway startup", // pragma: allowlist secret
       );
     }
     throw new Error(
-      `gateway auth mode is password, but no password was configured.${LEGACY_AUROTRONE_ENV_NOTE}`,
+      `gateway auth mode is password, but no password was configured.${LEGACY_MAX_ENV_NOTE}`,
     );
   }
   if (auth.mode === "trusted-proxy") {
@@ -180,7 +180,7 @@ export function assertGatewayAuthConfigured(
     }
     if (auth.token) {
       throw new Error(
-        "gateway auth mode is trusted-proxy, but a shared token is also configured; remove gateway.auth.token / AUROTRONE_GATEWAY_TOKEN because trusted-proxy and token auth are mutually exclusive",
+        "gateway auth mode is trusted-proxy, but a shared token is also configured; remove gateway.auth.token / MAX_GATEWAY_TOKEN because trusted-proxy and token auth are mutually exclusive",
       );
     }
   }
@@ -188,7 +188,7 @@ export function assertGatewayAuthConfigured(
 
 export function gatewayIngressPrincipalAuthError(
   auth: ResolvedGatewayAuth,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   principal: GatewayIngressPrincipal,
 ): string | undefined {
   if (principal.kind === "delegated-person") {
@@ -211,7 +211,7 @@ export function gatewayIngressPrincipalAuthError(
 
 export function gatewayPersonPrincipalAuthError(
   auth: ResolvedGatewayAuth,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   emails?: readonly string[],
   subject?: OperatorRoleSubject,
 ): string | undefined {
@@ -221,7 +221,7 @@ export function gatewayPersonPrincipalAuthError(
     !(subject
       ? isOperatorRoleEnforcedFor(cfg, subject)
       : isNamedOperatorRoleEnforcementEnabled(cfg) ||
-        Boolean(cfg.gateway?.aurotroneId?.enabled && cfg.gateway.roles)) ||
+        Boolean(cfg.gateway?.maxId?.enabled && cfg.gateway.roles)) ||
     proxy?.userHeader.trim().toLowerCase() !== "cf-access-authenticated-user-email" ||
     !proxy.requiredHeaders?.some(
       (header) => header.trim().toLowerCase() === "cf-access-jwt-assertion",
@@ -505,8 +505,8 @@ async function authorizeGatewayConnectCore(
   const allowTailscaleHeaderAuth = shouldAllowTailscaleHeaderAuth(authSurface);
   const explicitSharedSecretAuth = hasExplicitSharedSecretAuth(connectAuth);
 
-  if (ingressAttribution?.kind === "aurotrone-id-tunnel") {
-    return await authorizeAurotroneIdTunnel(ingressAttribution, authSurface === "ws-control-ui");
+  if (ingressAttribution?.kind === "max-id-tunnel") {
+    return await authorizeMaxIdTunnel(ingressAttribution, authSurface === "ws-control-ui");
   }
 
   if (
@@ -644,21 +644,21 @@ async function authorizeGatewayConnectCore(
   return { ok: false, reason: "unauthorized" };
 }
 
-async function authorizeAurotroneIdTunnel(
-  { peerKey, resolveChannel }: Extract<GatewayIngressAttribution, { kind: "aurotrone-id-tunnel" }>,
+async function authorizeMaxIdTunnel(
+  { peerKey, resolveChannel }: Extract<GatewayIngressAttribution, { kind: "max-id-tunnel" }>,
   allowNode: boolean,
 ): Promise<GatewayAuthResult> {
   const principal = resolveChannel
     ? resolveChannel()
-    : await resolveAurotroneIdTunnelPrincipal(peerKey);
+    : await resolveMaxIdTunnelPrincipal(peerKey);
   if (!principal || principal.peerKey !== peerKey) {
-    return { ok: false, reason: "aurotrone_id_not_admitted" };
+    return { ok: false, reason: "max_id_not_admitted" };
   }
   if (principal.kind === "node" && !allowNode) {
-    return { ok: false, reason: "aurotrone_id_node_role_required" };
+    return { ok: false, reason: "max_id_node_role_required" };
   }
-  const user = aurotroneIdTunnelUser(principal);
-  return { ok: true, method: "trusted-proxy", ...(user ? { user } : {}), aurotroneId: principal };
+  const user = maxIdTunnelUser(principal);
+  return { ok: true, method: "trusted-proxy", ...(user ? { user } : {}), maxId: principal };
 }
 
 export async function authorizeHttpGatewayConnect(

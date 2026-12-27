@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { defineChannelAliasMigration } from "./channel-alias-migration.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
-function cfgWith(channelId: string, entry: Record<string, unknown>): AurotroneConfig {
+function cfgWith(channelId: string, entry: Record<string, unknown>): MaxConfig {
   return { channels: { [channelId]: entry } } as never;
 }
 
@@ -14,8 +14,8 @@ describe("defineChannelAliasMigration message generation", () => {
     });
 
     expect(migration.legacyConfigRules.map((rule) => rule.message)).toEqual([
-      'channels.preview.streamMode, channels.preview.streaming (scalar), chunkMode, blockStreaming, draftChunk, and blockStreamingCoalesce are legacy; use channels.preview.streaming.{mode,chunkMode,preview.chunk,block.enabled,block.coalesce}. Run "aurotrone doctor --fix".',
-      'channels.preview.accounts.<id>.streamMode, streaming (scalar), chunkMode, blockStreaming, draftChunk, and blockStreamingCoalesce are legacy; use channels.preview.accounts.<id>.streaming.{mode,chunkMode,preview.chunk,block.enabled,block.coalesce}. Run "aurotrone doctor --fix".',
+      'channels.preview.streamMode, channels.preview.streaming (scalar), chunkMode, blockStreaming, draftChunk, and blockStreamingCoalesce are legacy; use channels.preview.streaming.{mode,chunkMode,preview.chunk,block.enabled,block.coalesce}. Run "max doctor --fix".',
+      'channels.preview.accounts.<id>.streamMode, streaming (scalar), chunkMode, blockStreaming, draftChunk, and blockStreamingCoalesce are legacy; use channels.preview.accounts.<id>.streaming.{mode,chunkMode,preview.chunk,block.enabled,block.coalesce}. Run "max doctor --fix".',
     ]);
     expect(migration.legacyConfigRules.map((rule) => rule.path)).toEqual([
       ["channels", "preview"],

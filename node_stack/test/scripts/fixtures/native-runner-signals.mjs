@@ -5,9 +5,9 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { registerSourceRunnerServiceFixture } from "./source-runner-service.mjs";
 
-const root = process.env.AUROTRONE_TEST_NATIVE_RUNNER_ROOT;
-const sourceRoot = process.env.AUROTRONE_TEST_NATIVE_RUNNER_SOURCE;
-const mode = process.env.AUROTRONE_TEST_NATIVE_RUNNER_MODE;
+const root = process.env.MAX_TEST_NATIVE_RUNNER_ROOT;
+const sourceRoot = process.env.MAX_TEST_NATIVE_RUNNER_SOURCE;
+const mode = process.env.MAX_TEST_NATIVE_RUNNER_MODE;
 if (!root || !sourceRoot || (mode !== "runner" && mode !== "watch")) {
   throw new Error("Native runner signal fixture is missing its private scope");
 }

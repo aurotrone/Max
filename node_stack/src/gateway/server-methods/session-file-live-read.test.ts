@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { afterEach, expect, it, vi } from "vitest";
 import * as engine from "../../agents/sandbox/container-engine.js";
 import { mockStoppedWorkspaceContainer } from "../../agents/sandbox/mount-plan.test-helpers.js";
@@ -9,8 +9,8 @@ import { ManagedWorktreeService } from "../../agents/worktrees/service.js";
 import { initializeManagedWorktreeTestRepository } from "../../agents/worktrees/service.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { resolveAssistantMediaPolicy } from "../assistant-media-policy.js";
 import { openAssistantMedia } from "../control-ui-assistant-media-read.js";
 import { withLocalWorkspaceProjection } from "../worker-environments/local-workspace-projection.js";
@@ -29,7 +29,7 @@ async function withLiveWorkspace(
   run: (fixture: Awaited<ReturnType<typeof prepareFixture>>) => Promise<void>,
   sandboxed = true,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const fixture = await prepareFixture(state.workspaceDir, sandboxed);
     try {
       await run(fixture);
@@ -42,7 +42,7 @@ async function withLiveWorkspace(
 async function prepareFixture(root: string, sandboxed: boolean) {
   const repo = await initializeManagedWorktreeTestRepository(root);
   const sessionKey = "agent:main:live-file-reader";
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { defaults: { sandbox: { mode: sandboxed ? "all" : "off", backend: "docker" } } },
   };
   setRuntimeConfigSnapshot(cfg);

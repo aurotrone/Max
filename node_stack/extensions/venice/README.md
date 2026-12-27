@@ -1,13 +1,13 @@
-# Venice Aurotrone provider
+# Venice Max provider
 
-Official Aurotrone provider plugin for Venice.
+Official Max provider plugin for Venice.
 
 ## Install
 
 ```sh
-aurotrone plugins install @aurotrone/venice-provider
+max plugins install @max/venice-provider
 ```
 
 ## Docs
 
-See `docs/providers/venice.md` in the Aurotrone repository, or the published docs at `https://docs.aurotrone.ai/providers/venice`.
+See `docs/providers/venice.md` in the Max repository, or the published docs at `https://docs.max.ai/providers/venice`.

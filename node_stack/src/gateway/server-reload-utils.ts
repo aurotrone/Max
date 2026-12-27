@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isSecretRef } from "../config/types.secrets.js";
 import { settlesWithin } from "../shared/settle-within.js";
 import { isRecord } from "../utils.js";
@@ -31,10 +31,10 @@ function projectCanonicalSecretRefsOntoRuntime(
 }
 
 export function restoreCanonicalSecretRefs(
-  runtimeConfig: AurotroneConfig,
-  sourceConfig: AurotroneConfig,
-): AurotroneConfig {
-  return projectCanonicalSecretRefsOntoRuntime(sourceConfig, runtimeConfig) as AurotroneConfig;
+  runtimeConfig: MaxConfig,
+  sourceConfig: MaxConfig,
+): MaxConfig {
+  return projectCanonicalSecretRefsOntoRuntime(sourceConfig, runtimeConfig) as MaxConfig;
 }
 
 export function assertIrreversibleReloadPlanHasRecoveryOwner(

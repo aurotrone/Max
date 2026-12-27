@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes } from "node:crypto";
 import { isPromise } from "node:util/types";
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import type {
   BoardOp,
   BoardSnapshot,
@@ -27,12 +27,12 @@ import {
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { assertAgentDatabaseReadAdmitted } from "../state/agent-database-admission.js";
 import { IncognitoSessionMissingError } from "../state/incognito-session-error.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
-import { openAurotroneAgentSqliteWorkerStoreV2 } from "../state/aurotrone-agent-worker-store.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.js";
+import { openMaxAgentSqliteWorkerStoreV2 } from "../state/max-agent-worker-store.js";
 import {
-  runAurotroneAgentBoardReadAdmission,
-  runAurotroneAgentWriteAdmission,
-} from "../state/aurotrone-agent-write-admission.js";
+  runMaxAgentBoardReadAdmission,
+  runMaxAgentWriteAdmission,
+} from "../state/max-agent-write-admission.js";
 import { BoardValidationError } from "./board-layout.js";
 import { hasUnknownBoardWriteOutcome, restoreBoardError } from "./board-store-errors.js";
 import type {
@@ -77,7 +77,7 @@ export class SqliteBoardStore implements BoardStore {
     missing?: () => T | Promise<T>,
   ): Promise<T> {
     const env = cloneEnvWithPlatformSemantics(this.options.env ?? process.env);
-    env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+    env.MAX_STATE_DIR = resolveStateDir(env);
     const resolved = { ...(await this.options.resolveSession({ ...target })), env };
     const assertCurrent = () => resolved.assertCurrent?.();
     const authority = { assertCurrent, authorize: assertCurrent };
@@ -129,11 +129,11 @@ export class SqliteBoardStore implements BoardStore {
     const databaseOptions = {
       agentId: resolved.agentId,
       env,
-      path: resolveAurotroneAgentSqlitePath({ ...resolved, env }),
+      path: resolveMaxAgentSqlitePath({ ...resolved, env }),
     };
     const assertCurrent = () => resolved.assertCurrent?.();
     assertCurrent();
-    return runAurotroneAgentWriteAdmission(
+    return runMaxAgentWriteAdmission(
       databaseOptions,
       async (identity, assertDatabaseCurrent) => {
         const source = await withSessionHistoryWorkerDatabase(
@@ -170,7 +170,7 @@ export class SqliteBoardStore implements BoardStore {
           await prepare();
         }
         assertPreparedCurrent();
-        const publication = await openAurotroneAgentSqliteWorkerStoreV2<BoardWriteOperations>(
+        const publication = await openMaxAgentSqliteWorkerStoreV2<BoardWriteOperations>(
           databaseOptions,
           { version: 2, assertCurrent: assertPreparedCurrent },
           {
@@ -274,7 +274,7 @@ export class SqliteBoardStore implements BoardStore {
       agentId: resolved.agentId,
       sessionKey: resolved.sessionKey,
       env,
-      path: resolveAurotroneAgentSqlitePath({ ...resolved, env }),
+      path: resolveMaxAgentSqlitePath({ ...resolved, env }),
     };
     const runInCallerContext = AsyncLocalStorage.snapshot();
     const accept = (value: Value | undefined) => {
@@ -290,7 +290,7 @@ export class SqliteBoardStore implements BoardStore {
     };
     const identity = readDatabasePathIdentitySync(captured.path);
     if (!identity.key.startsWith("file:")) {
-      const result = await runAurotroneAgentBoardReadAdmission(captured, async () =>
+      const result = await runMaxAgentBoardReadAdmission(captured, async () =>
         accept(undefined),
       );
       return await result.value;
@@ -298,7 +298,7 @@ export class SqliteBoardStore implements BoardStore {
     const result = await withSessionHistoryWorkerDatabase(
       { ...captured, path: identity.canonicalPath, requestedPaths: [captured.path] },
       (reader) =>
-        runAurotroneAgentBoardReadAdmission(
+        runMaxAgentBoardReadAdmission(
           captured,
           async () => {
             resolved.assertCurrent?.();

@@ -9,11 +9,11 @@ import {
   sqliteStringSet,
   sqliteStringSetEntries,
 } from "../kysely-sync.js";
-import { AurotronePostgresDialect, sqliteStringSetFragments } from "../sql-query-compiler.js";
+import { MaxPostgresDialect, sqliteStringSetFragments } from "../sql-query-compiler.js";
 
 type Tables = { items: { id: string; seq: number; name: string } };
 const postgres = new Kysely<Tables>({
-  dialect: new AurotronePostgresDialect({
+  dialect: new MaxPostgresDialect({
     pool: async () => {
       throw new Error("Compile-only test must not connect");
     },

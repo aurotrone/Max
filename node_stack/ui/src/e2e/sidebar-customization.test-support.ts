@@ -27,7 +27,7 @@ export function createSidebarCustomizationSuite(name: string) {
     name,
     trackBrowserContexts: true,
     unavailableMessage: (executablePath) =>
-      `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+      `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
   });
 }
 
@@ -38,7 +38,7 @@ export async function captureSidebarUiProof(
   surface?: Locator,
   content?: readonly Locator[],
 ): Promise<void> {
-  if (process.env.AUROTRONE_CAPTURE_UI_PROOF !== "1") {
+  if (process.env.MAX_CAPTURE_UI_PROOF !== "1") {
     return;
   }
   if (page.video()) {
@@ -67,7 +67,7 @@ export async function openSidebarCustomizationPage(
   const page = await context.newPage();
   await installMockGateway(page);
   await page.goto(`${suite.server.baseUrl}chat`);
-  const sidebar = page.locator("aurotrone-app-sidebar");
+  const sidebar = page.locator("max-app-sidebar");
   await sidebar.waitFor();
   const pages = await openSidebarPages(page);
   for (const label of ["Dashboards", "Systems"]) {
@@ -82,7 +82,7 @@ export async function openSidebarCustomizationPage(
 }
 
 export async function openSidebarPages(page: Page): Promise<Locator> {
-  const sidebar = page.locator("aurotrone-app-sidebar:visible");
+  const sidebar = page.locator("max-app-sidebar:visible");
   const pages = sidebar.locator(".sidebar-pages-menu");
   const more = sidebar.locator("[data-rail-more]");
   if ((await more.getAttribute("aria-expanded")) !== "true") {
@@ -94,7 +94,7 @@ export async function openSidebarPages(page: Page): Promise<Locator> {
 
 export async function openSidebarPinMenu(page: Page, entry = "route:dashboards"): Promise<Locator> {
   const row = page
-    .locator("aurotrone-app-sidebar:visible")
+    .locator("max-app-sidebar:visible")
     .locator(`[data-sidebar-entry="${entry}"]`);
   await row.locator("a, button").first().click({ button: "right" });
   const menu = page.locator(".sidebar-rail-pin-menu");

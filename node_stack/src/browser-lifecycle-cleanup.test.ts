@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "./config/types.aurotrone.js";
+import type { MaxConfig } from "./config/types.max.js";
 
 const closeTrackedBrowserTabsForSessions = vi.hoisted(() => vi.fn(async () => 0));
 
@@ -45,7 +45,7 @@ describe("cleanupBrowserSessionsForLifecycleEnd", () => {
   it("skips cleanup when root browser support is disabled", async () => {
     await expect(
       cleanupBrowserSessionsForLifecycleEnd({
-        cfg: { browser: { enabled: false } } as AurotroneConfig,
+        cfg: { browser: { enabled: false } } as MaxConfig,
         sessionKeys: ["agent:alpha:global"],
       }),
     ).resolves.toBeUndefined();
@@ -56,7 +56,7 @@ describe("cleanupBrowserSessionsForLifecycleEnd", () => {
   it("skips cleanup when the browser plugin entry is disabled", async () => {
     await expect(
       cleanupBrowserSessionsForLifecycleEnd({
-        cfg: { plugins: { entries: { browser: { enabled: false } } } } as AurotroneConfig,
+        cfg: { plugins: { entries: { browser: { enabled: false } } } } as MaxConfig,
         sessionKeys: ["agent:alpha:global"],
       }),
     ).resolves.toBeUndefined();

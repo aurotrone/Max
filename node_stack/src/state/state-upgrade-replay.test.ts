@@ -5,16 +5,16 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as processRole from "../infra/database-engine/admission-scope.js";
 import { withLiveStateReads } from "./artifact-preserving-state-reads.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
-import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
-import { getAurotroneStatePredecessorSchema } from "./aurotrone-state-schema-runtime.js";
+import { MAX_STATE_SCHEMA_VERSION } from "./max-schema-versions.js";
+import { closeMaxStateDatabaseAsync } from "./max-state-db-cache.js";
+import { getMaxStatePredecessorSchema } from "./max-state-schema-runtime.js";
 import { APPLIED_UPGRADE_PREFIX, UPGRADE_WORK_PREFIX } from "./state-upgrade-receipts.js";
 import { replayInterruptedStateUpgrade } from "./state-upgrade-replay.js";
 import { upgradeStateOnGatewayStart } from "./state-upgrade-startup.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     vi.restoreAllMocks();
     cleanup();
   }),
@@ -23,14 +23,14 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
 it("replays a shipped plan replacing SQLite, adding a sidecar, and removing an obsolete file", async () => {
   const stateDir = dirs.make("state-upgrade-replay-historical-");
   const env = {
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   };
   const appVersion = "2026.11.10";
   const workDir = path.join(stateDir, `${UPGRADE_WORK_PREFIX}${appVersion}-123-456`);
   const shadow = path.join(workDir, "state");
-  const live = path.join(stateDir, "state", "aurotrone.sqlite");
-  const next = path.join(shadow, "state", "aurotrone.sqlite");
+  const live = path.join(stateDir, "state", "max.sqlite");
+  const next = path.join(shadow, "state", "max.sqlite");
   const sidecar = path.join(stateDir, "upgrade-summary.json");
   const nextSidecar = path.join(shadow, "upgrade-summary.json");
   const removed = path.join(stateDir, "obsolete.txt");
@@ -78,22 +78,22 @@ it("retains the WAL commit from a shipped interrupted plan before the startup gu
   const root = dirs.make("state-upgrade-replay-");
   const stateDir = path.join(root, "state");
   const env = {
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   };
   const appVersion = "2026.11.10";
   const workDir = path.join(stateDir, `.upgrade-${appVersion}-123-456`);
   const shadow = path.join(workDir, "state");
-  const live = path.join(stateDir, "state", "aurotrone.sqlite");
-  const next = path.join(shadow, "state", "aurotrone.sqlite");
+  const live = path.join(stateDir, "state", "max.sqlite");
+  const next = path.join(shadow, "state", "max.sqlite");
   fs.mkdirSync(path.dirname(live), { recursive: true });
   fs.mkdirSync(path.dirname(next), { recursive: true });
-  fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, JSON.stringify({ gateway: { mode: "local" } }));
+  fs.writeFileSync(env.MAX_CONFIG_PATH, JSON.stringify({ gateway: { mode: "local" } }));
 
   {
     using source = new DatabaseSync(path.join(root, "source.sqlite"));
     source.exec("PRAGMA journal_mode = WAL; PRAGMA wal_autocheckpoint = 0;");
-    source.exec(getAurotroneStatePredecessorSchema(41));
+    source.exec(getMaxStatePredecessorSchema(41));
     source.exec(`PRAGMA user_version = 41;
       INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at)
         VALUES ('primary', 'global', 41, 1, 1);
@@ -155,7 +155,7 @@ it("retains the WAL commit from a shipped interrupted plan before the startup gu
       return false;
     });
   });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   using recovered = new DatabaseSync(live, { readOnly: true });
   expect(
     recovered
@@ -163,11 +163,11 @@ it("retains the WAL commit from a shipped interrupted plan before the startup gu
       .get(),
   ).toEqual({ value_json: '"committed-before-crash"' });
   expect(recovered.prepare("PRAGMA user_version").get()).toEqual({
-    user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+    user_version: MAX_STATE_SCHEMA_VERSION,
   });
   expect(
     recovered.prepare("SELECT schema_version FROM schema_meta WHERE meta_key = 'primary'").get(),
-  ).toEqual({ schema_version: AUROTRONE_STATE_SCHEMA_VERSION });
+  ).toEqual({ schema_version: MAX_STATE_SCHEMA_VERSION });
   expect(recovered.prepare("PRAGMA integrity_check").all()).toEqual([{ integrity_check: "ok" }]);
   expect(fs.readdirSync(stateDir).filter((name) => name.startsWith(".upgrade-"))).toEqual([]);
   expect(
@@ -178,20 +178,20 @@ it("retains the WAL commit from a shipped interrupted plan before the startup gu
 it("settles prior durable config intent before asking a guard that refuses the new start", async () => {
   const stateDir = dirs.make("state-upgrade-replay-guard-");
   const env = {
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   };
   const workDir = path.join(stateDir, ".upgrade-2026.11.10-123-456");
   fs.mkdirSync(workDir);
-  const next = path.join(workDir, "aurotrone.json");
+  const next = path.join(workDir, "max.json");
   const settled = JSON.stringify({ gateway: { mode: "local" } });
-  fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, "{ interrupted config");
+  fs.writeFileSync(env.MAX_CONFIG_PATH, "{ interrupted config");
   fs.writeFileSync(next, settled);
   fs.writeFileSync(
     path.join(workDir, "plan.json"),
     JSON.stringify({
       appVersion: "2026.11.10",
-      ops: [{ kind: "replace", live: env.AUROTRONE_CONFIG_PATH, next }],
+      ops: [{ kind: "replace", live: env.MAX_CONFIG_PATH, next }],
     }),
   );
 
@@ -203,7 +203,7 @@ it("settles prior durable config intent before asking a guard that refuses the n
   });
 
   expect(guarded).toBe(true);
-  expect(fs.readFileSync(env.AUROTRONE_CONFIG_PATH, "utf8")).toBe(settled);
+  expect(fs.readFileSync(env.MAX_CONFIG_PATH, "utf8")).toBe(settled);
   expect(fs.existsSync(workDir)).toBe(false);
-  expect(fs.existsSync(path.join(stateDir, "state", "aurotrone.sqlite"))).toBe(false);
+  expect(fs.existsSync(path.join(stateDir, "state", "max.sqlite"))).toBe(false);
 });

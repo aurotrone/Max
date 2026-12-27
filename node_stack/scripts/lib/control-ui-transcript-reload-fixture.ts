@@ -9,7 +9,7 @@ export function createTranscriptReloadWitness(
   const messages = fixture.scenario.historyMessages ?? [];
   const index = messages.length - 1;
   const message = messages[index];
-  const metadata = message?.["__aurotrone"];
+  const metadata = message?.["__max"];
   if (
     message?.role !== "assistant" ||
     typeof metadata?.id !== "string" ||
@@ -57,7 +57,7 @@ export function createTranscriptReloadWitness(
       }
       variants[source] = messages.map((value, position) =>
         position === index
-          ? { ...message, __aurotrone: { ...metadata, id: witness.messageId }, content }
+          ? { ...message, __max: { ...metadata, id: witness.messageId }, content }
           : value,
       );
     }

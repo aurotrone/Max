@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   appendTranscriptEvent,
@@ -21,10 +21,10 @@ import {
   SESSION_TOTAL_TOKENS_VERSION,
   type InternalSessionEntry,
 } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { readCodexSessionContext } from "../../plugin-sdk/codex-session-transcript-runtime.js";
 import { ModelSelectionLockedError } from "../../sessions/model-selection-error.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
   forkSessionEntryFromParent,
@@ -34,7 +34,7 @@ import {
 } from "./session-fork.js";
 import { prepareReplySessionParentFork } from "./session-parent-fork-prepare.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-fork-boundary-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-session-fork-boundary-");
 
 function replaceParentTranscript(
   root: string,
@@ -132,7 +132,7 @@ describe("forkSessionEntryFromParent", () => {
         updatedAt: 2,
       },
     );
-    const databasePath = resolveAurotroneAgentSqlitePath(
+    const databasePath = resolveMaxAgentSqlitePath(
       toDatabaseOptions(resolveSqliteStoreScope(storePath, { agentId: "main" })),
     );
     const maintained = observeSessionMaintenanceCompletion(databasePath);
@@ -191,7 +191,7 @@ describe("forkSessionEntryFromParent", () => {
     };
     const result = await forkSessionEntryFromParent({
       agentId: "main",
-      config: { session: { store: configStorePath } } as AurotroneConfig,
+      config: { session: { store: configStorePath } } as MaxConfig,
       fallbackEntry,
       parentSessionKey,
       parentStoreKeys: [parentSessionKey],
@@ -451,7 +451,7 @@ describe("forkSessionEntryFromParent", () => {
           message: {
             role: "assistant",
             content: "retained answer",
-            __aurotrone: { upstreamUserText: "private replay ".repeat(35_000) },
+            __max: { upstreamUserText: "private replay ".repeat(35_000) },
             providerReplay: {
               v: 1,
               type: "openai-responses-compaction",
@@ -691,7 +691,7 @@ it("reuses the recorded thread window and its committed fork on retry", async ()
   expect(await loadTranscriptEvents(target)).toEqual(copied);
   await replaceSessionEntry(scope, forked);
   const database = new DatabaseSync(
-    resolveAurotroneAgentSqlitePath(
+    resolveMaxAgentSqlitePath(
       toDatabaseOptions(resolveSqliteStoreScope(storePath, { agentId: "main" })),
     ),
     { readOnly: true },

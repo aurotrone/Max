@@ -17,7 +17,7 @@ import { resolveServiceManagerEnv } from "../daemon/service-process-env.js";
 import { listDirectoryTreeStrictSync } from "./directory-walk.js";
 import * as nodeSqlite from "./node-sqlite.js";
 import { classifySqliteMutation } from "./sqlite-schema-mutation.js";
-import * as tempRoot from "./tmp-aurotrone-dir.js";
+import * as tempRoot from "./tmp-max-dir.js";
 import {
   createManagedHandoffLeaseDatabase,
   type ManagedUpdateLeaseDatabaseIdentity,
@@ -35,7 +35,7 @@ beforeEach(() => {
   directory = path.join(root, "private-tmp");
   databasePath = path.join(directory, "managed-update-handoffs.sqlite");
   fs.mkdirSync(directory, { mode: 0o700 });
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(directory);
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(directory);
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -327,7 +327,7 @@ describe.skipIf(process.platform === "win32")("existing update authority", () =>
           env: {
             PATH: process.env.PATH,
             HOMEBREW_PREFIX: process.env.HOMEBREW_PREFIX,
-            AUROTRONE_SQLITE_LIBRARY: process.env.AUROTRONE_SQLITE_LIBRARY,
+            MAX_SQLITE_LIBRARY: process.env.MAX_SQLITE_LIBRARY,
           },
           encoding: "utf8",
           timeout: 15_000,
@@ -363,7 +363,7 @@ describe.skipIf(process.platform === "win32")("existing update authority", () =>
         db,
         () => {
           expect(probeWriterAdmission()).toEqual({ acquired: false, errcode: 5 });
-          const prefix = `${root}/.aurotrone-update-child-`;
+          const prefix = `${root}/.max-update-child-`;
           const children = withDatabase(false, (reader) =>
             reader
               .prepare(
@@ -448,7 +448,7 @@ describe.skipIf(process.platform === "win32")("existing update authority", () =>
     const existingIdentity = await authority();
     const store = storeFor(existingIdentity);
     const parent = acquire(store, "parent-owner");
-    const childKey = `${root}/.aurotrone-update-child-${randomUUID()}`;
+    const childKey = `${root}/.max-update-child-${randomUUID()}`;
     const recordedChild = acquire(store, "child-owner", childKey);
     const child = spawnNode(
       `

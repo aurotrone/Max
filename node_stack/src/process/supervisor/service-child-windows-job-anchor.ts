@@ -1,5 +1,5 @@
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { WindowsJob, type WindowsJobChild } from "@aurotrone/proc-safe/windows-job";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
+import { WindowsJob, type WindowsJobChild } from "@max/proc-safe/windows-job";
 import { mergeProcessEnv, resolveEnvironmentValue } from "../../infra/process-env.js";
 import { createWindowsOutputDecoder } from "../../infra/windows-encoding.js";
 import { getWindowsCmdExePath } from "../../infra/windows-install-roots.js";

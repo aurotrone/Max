@@ -1,5 +1,5 @@
-import type { AgentMessage, StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream, type AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import type { AgentMessage, StreamFn } from "max/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream, type AssistantMessage } from "max/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
@@ -189,7 +189,7 @@ describe("wrapAnthropicStreamWithRecovery", () => {
   const terminalThinkingSignatureError =
     "ValidationException: invalid signature on thinking block in message history";
   const genericizedProviderError =
-    "The AI service couldn't accept this request. Try a new conversation with /new, or choose another model in the Aurotrone app.";
+    "The AI service couldn't accept this request. Try a new conversation with /new, or choose another model in the Max app.";
   const history = () => [assistant([thinking("secret", "sig")])];
   function message(value = "recovered", errorMessage?: string) {
     return makeAgentAssistantMessage({

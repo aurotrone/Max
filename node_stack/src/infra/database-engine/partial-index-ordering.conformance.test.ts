@@ -9,9 +9,9 @@ import { NodeWorkerJournalWorker } from "../../node-host/node-worker-journal-wor
 import { NodeWorkerLaunchStore } from "../../node-host/node-worker-launch-store.js";
 import { requireNodeWorkerProcessIdentity } from "../../node-host/node-worker-process-identity.js";
 import { NodeWorkerTurnStore } from "../../node-host/node-worker-turn-store.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { buildApprovalResolutionRef } from "../approval-resolution-ref.js";
 import { acquireStateDatabaseSchemaLease } from "../gateway-state-owner.js";
 import { createPostgresPoolEndpoints, postgresPoolTransferList } from "../postgres-sync/pool.js";
@@ -106,10 +106,10 @@ type JournalResult = {
 };
 
 async function readJournalPlans(
-  state: ReturnType<typeof openAurotroneStateDatabase>,
+  state: ReturnType<typeof openMaxStateDatabase>,
   retainCleanup: (cleanup: () => Promise<void>) => void,
 ) {
-  const context = admit(() => captureAurotroneStateWorkerContext({ path: state.path }));
+  const context = admit(() => captureMaxStateWorkerContext({ path: state.path }));
   const admission = createSqliteWorkerOperationAdmission((_request, grant) => {
     context.admission.assertCurrent();
     grant();
@@ -124,7 +124,7 @@ async function readJournalPlans(
     admissions: new URL("../sqlite-database-admission.ts", import.meta.url).href,
     operation: new URL("../sqlite-worker-operation-scope.ts", import.meta.url).href,
     stateContext: new URL("../sqlite-worker-state-context.ts", import.meta.url).href,
-    state: new URL("../../state/aurotrone-state-db.ts", import.meta.url).href,
+    state: new URL("../../state/max-state-db.ts", import.meta.url).href,
     launch: new URL("../../node-host/node-worker-launch-store.kernel.ts", import.meta.url).href,
     turn: new URL("../../node-host/node-worker-turn-store.kernel.ts", import.meta.url).href,
     connection: new URL("../sql-connection.ts", import.meta.url).href,
@@ -143,7 +143,7 @@ async function readJournalPlans(
       const { installSqliteDatabaseAdmissions } = await load("admissions");
       const { withSqliteWorkerOperationAdmission } = await load("operation");
       const { runWithSqliteWorkerStateContext } = await load("stateContext");
-      const { openAurotroneStateDatabase, closeAurotroneStateDatabase } = await load("state");
+      const { openMaxStateDatabase, closeMaxStateDatabase } = await load("state");
       const { NodeWorkerLaunchKernel } = await load("launch");
       const { NodeWorkerTurnKernel } = await load("turn");
       const { isPostgresSqlConnection } = await load("connection");
@@ -152,7 +152,7 @@ async function readJournalPlans(
       const response = runWithSqliteWorkerStateContext(workerData.stateContext, () =>
         withSqliteWorkerOperationAdmission({ port: workerData.port }, () => {
           const options = { path: workerData.path, env: workerData.stateContext.environment };
-          const database = openAurotroneStateDatabase(options);
+          const database = openMaxStateDatabase(options);
           const launches = new NodeWorkerLaunchKernel({ ...options, database });
           const turns = new NodeWorkerTurnKernel({ ...options, database });
           const plans = {};
@@ -176,7 +176,7 @@ async function readJournalPlans(
             return { launchPruned, turnAction, ...plans };
           } finally {
             if (original) database.db.query = original;
-            closeAurotroneStateDatabase();
+            closeMaxStateDatabase();
           }
         }),
       );
@@ -234,8 +234,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     `${engine} partial-index ordering through production owners`,
     () => {
       useMixedAgentPair(engine, engine);
-      let state: ReturnType<typeof openAurotroneStateDatabase>;
-      let agent: ReturnType<typeof openAurotroneAgentDatabase>;
+      let state: ReturnType<typeof openMaxStateDatabase>;
+      let agent: ReturnType<typeof openMaxAgentDatabase>;
       let journalResult: JournalResult;
       let cleanupJournal: (() => Promise<void>) | undefined;
       afterAll(async () => cleanupJournal?.());
@@ -244,8 +244,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       beforeAll(async () => {
         admit(() => {
-          state = openAurotroneStateDatabase();
-          agent = openAurotroneAgentDatabase({ agentId: "main" });
+          state = openMaxStateDatabase();
+          agent = openMaxAgentDatabase({ agentId: "main" });
         });
         const journal = new NodeWorkerJournalWorker({ path: state.path });
         try {

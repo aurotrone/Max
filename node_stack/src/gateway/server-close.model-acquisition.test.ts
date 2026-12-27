@@ -25,7 +25,7 @@ const auditMaintenance = vi.hoisted(() => ({
 
 it("joins managed reload acquisition during Gateway close", async () => {
   const fixture = await createGatewayMetadataCloseFixture("managed-model-close");
-  process.env.AUROTRONE_TEST_MINIMAL_GATEWAY = "0";
+  process.env.MAX_TEST_MINIMAL_GATEWAY = "0";
   fixture.config.gateway = { reload: { mode: "hybrid" } };
   fixture.config.agents = {
     defaults: { workspace: fixture.state.workspaceDir, model: `${fixture.pluginId}/before` },
@@ -68,7 +68,7 @@ it("joins managed reload acquisition during Gateway close", async () => {
     },
   });
   await fs.writeFile(
-    path.join(fixture.rootDir, "aurotrone.plugin.json"),
+    path.join(fixture.rootDir, "max.plugin.json"),
     JSON.stringify({
       id: fixture.pluginId,
       providers: [fixture.pluginId],
@@ -222,7 +222,7 @@ it.each(["static catalog", "synthetic auth"] as const)(
     Object.defineProperty(globalThis, bridgeKey, { configurable: true, value: acquire });
     const provider = fixture.pluginId;
     await fs.writeFile(
-      path.join(fixture.rootDir, "aurotrone.plugin.json"),
+      path.join(fixture.rootDir, "max.plugin.json"),
       JSON.stringify({
         id: provider,
         providers: [provider],

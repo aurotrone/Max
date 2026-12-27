@@ -10,7 +10,7 @@ import { REMOTE_WORKSPACE_MANIFEST_JS } from "./workspace-sync-scripts.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function manifestWorkspace() {
-  const root = await fs.realpath(tempDirs.make("aurotrone-manifest-hashing-"));
+  const root = await fs.realpath(tempDirs.make("max-manifest-hashing-"));
   const home = path.join(root, "home");
   const workspace = path.join(root, "workspace");
   await Promise.all([fs.mkdir(home), fs.mkdir(workspace)]);
@@ -91,7 +91,7 @@ it("hashes concurrently within four readers and preserves manifest and memo orde
       memoTruncatedCount: 0,
     });
     const raw = await fs.readFile(
-      path.join(home, ".aurotrone-worker", "manifests", `${response.manifestRef.slice(7)}.json`),
+      path.join(home, ".max-worker", "manifests", `${response.manifestRef.slice(7)}.json`),
       "utf8",
     );
     expect(JSON.parse(raw)).toEqual({ version: 1, baseCommit: null, entries });
@@ -194,6 +194,6 @@ it.each(["pending-open", "active-reader"] as const)(
     expect(audit).toMatchObject(
       mode === "pending-open" ? { secondStats: 0 } : { streamDestroyed: true },
     );
-    expect(await fs.readdir(path.join(home, ".aurotrone-worker", "manifests"))).toEqual([]);
+    expect(await fs.readdir(path.join(home, ".max-worker", "manifests"))).toEqual([]);
   },
 );

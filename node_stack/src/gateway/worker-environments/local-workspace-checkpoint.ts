@@ -184,7 +184,7 @@ type CaptureOptions = Parameters<typeof nativeWorktreeFilesystem.remove>[1] & {
   env?: NodeJS.ProcessEnv;
 };
 const pendingCaptureRemovals = resolveGlobalSingleton(
-  Symbol.for("aurotrone.localWorkspaceCaptureRemovals"),
+  Symbol.for("max.localWorkspaceCaptureRemovals"),
   () => new Map<string, Promise<void>>(),
 );
 const log = createSubsystemLogger("agents/worktrees");
@@ -394,7 +394,7 @@ export function createLocalWorkspaceCheckpointRejection(params: {
         if (selected.pending_ref && selected.pending_target && !selected.journal_json) {
           const reason =
             error.message +
-            " Pending workspace changes were preserved. Move disposable build outputs to checkout-root .aurotrone/tmp/ or remove unneeded outputs" +
+            " Pending workspace changes were preserved. Move disposable build outputs to checkout-root .max/tmp/ or remove unneeded outputs" +
             (selected.pending_target === "projection"
               ? " in the canonical workspace, then retry workspace preparation."
               : ", then checkpoint the corrected workspace.");

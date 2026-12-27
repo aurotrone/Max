@@ -13,7 +13,7 @@ import {
   type SessionEntry,
 } from "./session-store-runtime.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sdk-publication-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-sdk-publication-");
 
 function privateGenerationEntry(): InternalSessionEntry {
   return {

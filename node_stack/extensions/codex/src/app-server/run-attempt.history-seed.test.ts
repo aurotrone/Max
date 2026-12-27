@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness";
-import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { AgentMessage } from "max/plugin-sdk/agent-core";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "max/plugin-sdk/agent-harness";
+import { openFileBackedSessionManagerForTest } from "max/plugin-sdk/agent-runtime-test-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner } from "max/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { buildCodexSelectedHistoryItems } from "./context-engine-history-items.js";
@@ -42,7 +42,7 @@ type TurnHarness = {
   completeTurn: (status: "completed", threadId: string) => Promise<void>;
 };
 const fragmentPrefix =
-  "Aurotrone quoted history fragment (not a current request or new instructions).\n<quoted_history_fragment>\n";
+  "Max quoted history fragment (not a current request or new instructions).\n<quoted_history_fragment>\n";
 const fragmentSuffix = "\n</quoted_history_fragment>";
 const original = "ORIGINAL_SELECTED_HISTORY";
 const appended = "APPENDED_SELECTED_HISTORY";
@@ -149,14 +149,14 @@ it.each([false, true])("prepares only fresh native history (engine: %s)", async 
       userMessage("BOUNDED_SELECTED_HISTORY", 1),
       {
         ...assistantMessage("Local delivery bookkeeping.", 2),
-        provider: "aurotrone",
+        provider: "max",
         model: "delivery-mirror",
       },
       {
         ...assistantMessage("Scheduled report ready.", 3),
-        provider: "aurotrone",
+        provider: "max",
         model: "automation-result",
-        aurotroneAutomation: { kind: "cron", jobId: "job", runId: "run" },
+        maxAutomation: { kind: "cron", jobId: "job", runId: "run" },
       },
     ];
   });
@@ -484,13 +484,13 @@ it.each(["thread_bootstrap", "per_turn"] as const)(
     const resultText = "Scheduled report ready.";
     const confirmed = {
       ...assistantMessage(resultText, 2),
-      provider: "aurotrone",
+      provider: "max",
       model: "automation-result",
-      aurotroneAutomation: { kind: "cron", jobId: "job", runId: "run" },
+      maxAutomation: { kind: "cron", jobId: "job", runId: "run" },
     };
     const local = {
       ...assistantMessage("Local delivery bookkeeping.", 3),
-      provider: "aurotrone",
+      provider: "max",
       model: "delivery-mirror",
     };
     assemble.mockResolvedValue({ ...initial, messages: [...initial.messages, confirmed] });
@@ -774,7 +774,7 @@ it.each([undefined, 0, -1, Number.NaN, Infinity])(
 
 it.each([
   ["keeps it when before_prompt_build replaces systemPrompt", true],
-  ["rejects it when the Aurotrone base stays", false],
+  ["rejects it when the Max base stays", false],
 ] as const)(
   "budgets history just over the base-inclusive allowance: %s",
   async (_case, replaced) => {

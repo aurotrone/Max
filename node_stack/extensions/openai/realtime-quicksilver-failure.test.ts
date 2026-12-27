@@ -1,4 +1,4 @@
-import { createRealtimeVoiceBridgeSession } from "aurotrone/plugin-sdk/realtime-voice";
+import { createRealtimeVoiceBridgeSession } from "max/plugin-sdk/realtime-voice";
 import { expect, it, vi } from "vitest";
 import { openAIRealtimeHost } from "./realtime-host.js";
 import { OpenAIQuicksilverVoiceBridge } from "./realtime-quicksilver-bridge.js";

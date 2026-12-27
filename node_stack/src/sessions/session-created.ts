@@ -1,10 +1,10 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { sanitizeForPromptLiteral, wrapPromptDataBlock } from "../agents/sanitize-for-prompt.js";
 import { isInternalSessionEffectsKey } from "../config/sessions/internal-session-key.js";
 import { resolveCanonicalMainSessionKey } from "../config/sessions/main-session-key.js";
 import { resolveSessionCreatorActor } from "../config/sessions/session-entry-provenance.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   prepareSystemEventStorePath,
   withSystemEventOwner,
@@ -13,8 +13,8 @@ import { enqueueSystemEvent, peekSystemEventEntries } from "../infra/system-even
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolveAgentIdFromSessionKey } from "../routing/session-key.js";
 import { isIncognitoSessionKey } from "../shared/incognito-session-key.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { SESSION_CREATED_NOTICE_CONTEXT_PREFIX } from "./session-state-event-kinds.js";
 import {
   createSubagentSpawnedEvent,
@@ -32,7 +32,7 @@ function reportCreationSignalFailure(error: unknown): void {
 }
 
 export async function recordSessionCreated(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: {
     sessionKey: string;
     entry: SessionEntry;
@@ -65,10 +65,10 @@ export async function recordSessionCreated(
       }),
     );
   }
-  let context: AurotroneStateWorkerContext | undefined;
+  let context: MaxStateWorkerContext | undefined;
   if (events.length > 0) {
     try {
-      context = captureAurotroneStateWorkerContext();
+      context = captureMaxStateWorkerContext();
     } catch (error) {
       reportCreationSignalFailure(error);
     }
@@ -89,7 +89,7 @@ function noticeLabel(value: string | undefined): string | undefined {
 }
 
 async function enqueueSessionCreatedNotice(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   entry: SessionEntry;

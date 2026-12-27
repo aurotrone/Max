@@ -6,7 +6,7 @@ import { createTestConfigSnapshot } from "../commands/test-runtime-config-helper
 import type {
   ConfigFileSnapshot,
   ConfigWriteNotification,
-  AurotroneConfig,
+  MaxConfig,
 } from "../config/config.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
 import * as backoff from "../infra/backoff.js";
@@ -195,7 +195,7 @@ export async function flushReload(reloader: Pick<Reloader, "isReloading">, delay
   await waitForReloadState(() => !reloader.isReloading());
 }
 
-export function makeGatewayPortConfig(port: number): AurotroneConfig {
+export function makeGatewayPortConfig(port: number): MaxConfig {
   return { gateway: { reload: {}, port } };
 }
 
@@ -261,7 +261,7 @@ export function makeZeroDebounceHookWrite(persistedHash: string): ConfigWriteNot
 }
 
 export function makeWrite(
-  config: AurotroneConfig,
+  config: MaxConfig,
   hash: string,
   overrides: Partial<ConfigWriteNotification> = {},
 ): ConfigWriteNotification {
@@ -335,7 +335,7 @@ export function createReloaderHarness(
     readPluginInstallRecords: options.readPluginInstallRecords ?? (async () => ({})),
     subscribeToWrites,
     log,
-    watchPath: "/tmp/aurotrone.json",
+    watchPath: "/tmp/max.json",
   });
   return {
     watcher,
@@ -357,7 +357,7 @@ export async function flushWatcherChange(harness: ReloaderHarness) {
 
 function onlyReloadCall(
   callback: ReloaderHarness["onRestart"] | ReloaderHarness["onHotReload"],
-): [GatewayReloadPlan, AurotroneConfig] {
+): [GatewayReloadPlan, MaxConfig] {
   expect(callback).toHaveBeenCalledTimes(1);
   const call = callback.mock.calls[0];
   assert.isDefined(call);
@@ -391,11 +391,11 @@ export function registerReverseHotReloadTest() {
     const initialConfig = {
       gateway: { reload: {} },
       hooks: { enabled: true, token: "test-token", path: "/old" },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const configA = {
       ...initialConfig,
       hooks: { ...initialConfig.hooks, path: "/a" },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const readSnapshot = vi
       .fn<() => Promise<ConfigFileSnapshot>>()
       .mockResolvedValueOnce(makeSnapshot({ config: configA, hash: "post-commit-a" }))
@@ -405,7 +405,7 @@ export function registerReverseHotReloadTest() {
     const onHotReload = vi.fn(
       async (
         plan: GatewayReloadPlan,
-        nextConfig: AurotroneConfig,
+        nextConfig: MaxConfig,
         ownership: GatewayConfigReloadTransactionOwnership,
       ) => {
         ownership.markRuntimeCommitted(nextConfig, plan);

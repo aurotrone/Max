@@ -3,7 +3,7 @@ summary: "Use SubQ Snap for typed decisions, not chat completions"
 title: "SubQ"
 read_when:
   - Configuring SubQ Snap as a decision model
-  - Using the SubQ Decisions API from Aurotrone
+  - Using the SubQ Decisions API from Max
 ---
 
 # SubQ
@@ -15,22 +15,22 @@ generation or agent tool calling.
 
 <Warning>
 SubQ retired `subq-snap-preview` on November 11, 2026 and now routes it to another
-Snap model ([SubQ Models page](https://docs.subq.ai/using-the-api/models/)). Aurotrone
+Snap model ([SubQ Models page](https://docs.subq.ai/using-the-api/models/)). Max
 no longer lists or calls it, and currently lists no SubQ Decision model: SubQ
 models will appear in the **Decision** picker once the hosted model catalog
 publishes them. A saved `subq/subq-snap-preview` selection shows as unavailable,
 and its evaluations return `unsupported-input` without contacting SubQ.
-`aurotrone doctor --fix` removes it.
+`max doctor --fix` removes it.
 </Warning>
 
 ## Install and configure
 
 This is an external plugin candidate; package publication is pending. Until a
 supporting release publishes it, use a source checkout containing
-`extensions/subq`, install its dependencies, and build Aurotrone. The packaged
-plugin declares Aurotrone and Plugin API `2026.10.3` or newer.
+`extensions/subq`, install its dependencies, and build Max. The packaged
+plugin declares Max and Plugin API `2026.10.3` or newer.
 
-After publication, install it with `aurotrone plugins install @aurotrone/subq`.
+After publication, install it with `max plugins install @max/subq`.
 Create a SubQ API key at [console.subq.ai](https://console.subq.ai/) and store it
 in **Settings → Secrets**. Merge this configuration with your existing settings;
 preserve other entries in `plugins.allow`:
@@ -94,7 +94,7 @@ Automatic experimental consumers still require the separate
 ## API and limits
 
 The adapter targets `POST https://api.subq.ai/v1/systemone` with Bearer auth and
-sends the selected Decision model ID. It translates Aurotrone's `boolean` questions to
+sends the selected Decision model ID. It translates Max's `boolean` questions to
 the API's `noul` type. It does not route Snap through OpenAI chat completions;
 the separate `subq-preview` chat model is not part of this integration.
 
@@ -136,6 +136,6 @@ limits, errors, cancellation, and secret refresh. Authenticated live inference
 has not been verified; a SubQ account with model access and credits is required.
 Developers can run `pnpm test:live -- extensions/subq/src/runtime.live.test.ts`
 with a protected `SUBQ_API_KEY` and the SubQ model ID in `SUBQ_DECISION_MODEL`. The live runner opts in
-with `AUROTRONE_LIVE_TEST=1`; the test sends only its fixed synthetic example
+with `MAX_LIVE_TEST=1`; the test sends only its fixed synthetic example
 and makes one paid request.
-Vendor benchmark and latency claims are not Aurotrone validation results.
+Vendor benchmark and latency claims are not Max validation results.

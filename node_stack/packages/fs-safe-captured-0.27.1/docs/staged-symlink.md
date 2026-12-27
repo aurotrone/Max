@@ -5,7 +5,7 @@ description: "Admit and retain an identified staged symlink for no-replace publi
 
 # Retained symlink publication
 
-`retainSymlinkInDirectory()` from `@aurotrone/fs-safe/advanced` admits an
+`retainSymlinkInDirectory()` from `@max/fs-safe/advanced` admits an
 **existing** direct-child symlink against caller-captured identity, ownership,
 change time and target. It holds a no-follow descriptor to that inode and its
 parent until cleanup. It does not create a symlink or infer ownership from a
@@ -35,8 +35,8 @@ import {
   retainSymlinkInDirectory,
   type StagedSymlinkExpected,
   type PublishedSymlinkReceipt,
-} from "@aurotrone/fs-safe/advanced";
-import type { DirectoryReceipt } from "@aurotrone/fs-safe/durability";
+} from "@max/fs-safe/advanced";
+import type { DirectoryReceipt } from "@max/fs-safe/durability";
 
 // Application owns stage creation, capture, locking and transaction policy.
 export async function publishInstallerLink(options: {

@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import nodePath from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { resolveStateDir } from "../config/paths.js";
 import { requireDirectorySync, syncDirectorySync } from "../infra/directory-durability.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -48,26 +48,26 @@ import {
 } from "../infra/update-doctor-migration-attribution.js";
 import { hasUpdateDoctorMigrationCapture } from "../infra/update-doctor-migration-context.js";
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { agentEngineInput } from "../state/aurotrone-agent-db-engine.js";
-import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "../state/aurotrone-agent-db-lease.js";
-import { AGENT_FTS_SCHEMAS } from "../state/aurotrone-agent-fts-schema.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { agentEngineInput } from "../state/max-agent-db-engine.js";
+import { invalidateMaxAgentDatabaseIntegrityBeforeMutation } from "../state/max-agent-db-lease.js";
+import { AGENT_FTS_SCHEMAS } from "../state/max-agent-fts-schema.js";
 import {
   hasSessionWindowOrphans,
   sessionWindowOrphansBlockMigration,
-} from "../state/aurotrone-agent-session-window-repair.js";
-import type { AurotroneDatabaseSchemaPreflight } from "../state/aurotrone-database-preflight.types.js";
-import { readAurotroneDatabaseQuarantineFailure } from "../state/aurotrone-quarantine-store.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+} from "../state/max-agent-session-window-repair.js";
+import type { MaxDatabaseSchemaPreflight } from "../state/max-database-preflight.types.js";
+import { readMaxDatabaseQuarantineFailure } from "../state/max-quarantine-store.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
   CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION,
-  AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
-  AUROTRONE_STATE_SCHEMA_VERSION,
-} from "../state/aurotrone-state-db-contract.js";
-import { stateEngineInput } from "../state/aurotrone-state-db-engine-input.js";
-import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
-import { needsAurotroneStateDatabaseSchemaRepair } from "../state/aurotrone-state-db-fast-path.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  MAX_SQLITE_BUSY_TIMEOUT_MS,
+  MAX_STATE_SCHEMA_VERSION,
+} from "../state/max-state-db-contract.js";
+import { stateEngineInput } from "../state/max-state-db-engine-input.js";
+import { isStatePostgres } from "../state/max-state-db-engine.js";
+import { needsMaxStateDatabaseSchemaRepair } from "../state/max-state-db-fast-path.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   resolveSchemaMigrationBackupTables,
   resolveSchemaMigrationIntegrityCheck,
@@ -84,7 +84,7 @@ export function captureFreshDoctorMigrationTables(
   db: DatabaseSync,
   options: { path: string; env: NodeJS.ProcessEnv; tables: readonly string[] },
 ) {
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   if (hasUpdateDoctorMigrationCapture()) {
     throw new Error("Updater migration requires its captured source generation.");
   }
@@ -155,14 +155,14 @@ export async function needsSharedStateMigrationBackup(sharedPath: string): Promi
   return (
     !isStatePostgres() &&
     existsSync(sharedPath) &&
-    (await needsAurotroneStateDatabaseSchemaRepair(sharedPath))
+    (await needsMaxStateDatabaseSchemaRepair(sharedPath))
   );
 }
 
 export async function backupDoctorMigrationDatabases(params: {
   env: NodeJS.ProcessEnv;
   pendingDatabasePaths: readonly string[];
-  pendingMigrations?: AurotroneDatabaseSchemaPreflight["pendingMigrations"];
+  pendingMigrations?: MaxDatabaseSchemaPreflight["pendingMigrations"];
   agentDatabaseTargets?: readonly AgentDatabaseMigrationTarget[];
   databasePaths: readonly string[];
   verifiedSnapshots?: readonly BackupSqliteSnapshotFact[];
@@ -172,11 +172,11 @@ export async function backupDoctorMigrationDatabases(params: {
   sqliteAuthority?: DoctorSqliteMaintenanceAuthority;
 }): Promise<
   MigrationMessages & {
-    versionMigrations?: NonNullable<AurotroneDatabaseSchemaPreflight["pendingMigrations"]>;
+    versionMigrations?: NonNullable<MaxDatabaseSchemaPreflight["pendingMigrations"]>;
     postgresGenerations?: Record<string, string>;
   }
 > {
-  const sharedPath = resolveAurotroneStateSqlitePath(params.env);
+  const sharedPath = resolveMaxStateSqlitePath(params.env);
   const postgresPaths = new Map(
     [
       ...new Set([
@@ -204,7 +204,7 @@ export async function backupDoctorMigrationDatabases(params: {
   if (pending.size === 0) {
     return { changes: [], warnings: [] };
   }
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     throw new Error("Pre-migration SQLite backups require Doctor maintenance ownership.");
   }
@@ -230,7 +230,7 @@ export async function backupDoctorMigrationDatabases(params: {
       migration?.kind === "agent" &&
       params.agentDatabaseTargets?.some((target) => target.path === pathname)
     ) {
-      invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname, {
+      invalidateMaxAgentDatabaseIntegrityBeforeMutation(pathname, {
         keepFullVerification: true,
       });
     }
@@ -315,7 +315,7 @@ export async function backupDoctorMigrationDatabases(params: {
                 integrityChecks.get(pathname),
               ),
               {
-                busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
+                busyTimeoutMs: MAX_SQLITE_BUSY_TIMEOUT_MS,
                 signal,
                 beforeResume: () => maintenance.assertAdmission(),
               },
@@ -345,7 +345,7 @@ export async function backupDoctorMigrationDatabases(params: {
           ...migration,
           versionMigrationOnly: params.versionMigrationsOnly,
         }) ||
-        readAurotroneDatabaseQuarantineFailure("agent", target.path, {
+        readMaxDatabaseQuarantineFailure("agent", target.path, {
           env: params.env,
           fresh: true,
         })
@@ -425,7 +425,7 @@ export async function backupDoctorSqliteDatabases(params: {
   if (pending.size === 0) {
     return { changes: [], warnings: [] };
   }
-  const sharedPath = resolveAurotroneStateSqlitePath(params.env);
+  const sharedPath = resolveMaxStateSqlitePath(params.env);
   if (existsSync(sharedPath)) {
     if (isStatePostgres() && !params.stateFamilyBackedUp) {
       throw new Error(
@@ -454,8 +454,8 @@ export async function backupDoctorSqliteDatabases(params: {
     return { changes: [], warnings: [] };
   }
   const { createVerifiedSqliteSnapshot } = await import("../infra/sqlite-snapshot.js");
-  const { sanitizeAurotroneStateLeaseRows } =
-    await import("../state/aurotrone-state-snapshot-sanitizer.js");
+  const { sanitizeMaxStateLeaseRows } =
+    await import("../state/max-state-snapshot-sanitizer.js");
   authority.assertCurrent();
   disposable?.assertCurrent();
   const sources = [
@@ -492,8 +492,8 @@ export async function backupDoctorSqliteDatabases(params: {
         VERSION,
         resolveRuntimeServiceBuildId(),
         resolveRuntimeServiceCommit(),
-        AUROTRONE_STATE_SCHEMA_VERSION,
-        AUROTRONE_AGENT_SCHEMA_VERSION,
+        MAX_STATE_SCHEMA_VERSION,
+        MAX_AGENT_SCHEMA_VERSION,
         inventory.map(({ path, identity }) => [path, String(identity.dev), String(identity.ino)]),
       ]),
     )
@@ -691,7 +691,7 @@ export async function backupDoctorSqliteDatabases(params: {
           targetPath,
           preserveRowIds: true,
           integrity: backupIntegrity,
-          transform: sanitizeAurotroneStateLeaseRows,
+          transform: sanitizeMaxStateLeaseRows,
           beforePublish: assertCapture,
           afterPublish: (guard) =>
             recordDoctorMigrationFullBackup(sourcePath, {

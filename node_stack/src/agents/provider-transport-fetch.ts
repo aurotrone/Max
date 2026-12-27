@@ -1,15 +1,15 @@
-import type { ModelFetchOptions } from "@aurotrone/ai";
+import type { ModelFetchOptions } from "@max/ai";
 import {
   emitModelTransportDebug,
   emitModelTransportError,
   formatModelTransportDebugUrl,
-} from "@aurotrone/ai/diagnostics";
-import { parseRetryAfterHeadersSeconds as parseRetryAfterSeconds } from "@aurotrone/ai/internal/retry-after";
+} from "@max/ai/diagnostics";
+import { parseRetryAfterHeadersSeconds as parseRetryAfterSeconds } from "@max/ai/internal/retry-after";
 import {
   asFiniteNumberInRange,
   clampPositiveTimerTimeoutMs,
   parseStrictFiniteNumber,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import {
   isManagedProxyActive,
   withTrustedEnvProxyGuardedFetchMode,
@@ -185,7 +185,7 @@ async function normalizeOpenAISdkStreamContentType(params: {
 }
 
 function resolveMaxSdkRetryWaitSeconds(): number | undefined {
-  const raw = process.env.AUROTRONE_SDK_RETRY_MAX_WAIT_SECONDS?.trim();
+  const raw = process.env.MAX_SDK_RETRY_MAX_WAIT_SECONDS?.trim();
   if (!raw) {
     return DEFAULT_MAX_SDK_RETRY_WAIT_SECONDS;
   }

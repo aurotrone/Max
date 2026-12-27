@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
-import { redactCdpUrl } from "aurotrone/plugin-sdk/browser-cdp";
-import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+import { redactCdpUrl } from "max/plugin-sdk/browser-cdp";
+import { redactToolPayloadText } from "max/plugin-sdk/logging-core";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
 import {
   SsrFBlockedError,
   type SsrFPolicy,
   resolvePinnedHostnameWithPolicy,
-} from "aurotrone/plugin-sdk/security-runtime";
-import { fetchWithSsrFGuard, isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/security-runtime";
+import { fetchWithSsrFGuard, isLoopbackHost } from "max/plugin-sdk/ssrf-runtime";
 import { getHeadersWithAuth, stripCdpUrlCredentials } from "./cdp-auth.js";
 import { withManagedProxyForCdpUrl, withNoProxyForCdpUrl } from "./cdp-proxy-bypass.js";
 import { CDP_HTTP_REQUEST_TIMEOUT_MS } from "./cdp-timeouts.js";

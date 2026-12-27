@@ -5,12 +5,12 @@ import {
   resolveClaudeOpus55ModelIdentity,
   resolveClaudeSonnet55ModelIdentity,
   resolveClaudeThinkingProfile,
-} from "aurotrone/plugin-sdk/claude-model-runtime";
-import type { ProviderDefaultThinkingPolicyContext } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/claude-model-runtime";
+import type { ProviderDefaultThinkingPolicyContext } from "max/plugin-sdk/plugin-entry";
 import type {
   ModelProviderConfig,
   ProviderResponseModelEquivalenceContext,
-} from "aurotrone/plugin-sdk/provider-model-types";
+} from "max/plugin-sdk/provider-model-types";
 import { CLAUDE_CLI_OFF_THINKING_PROFILE, CLAUDE_CLI_PROFILE_ID } from "./cli-constants.js";
 import { normalizeAnthropicProviderConfigForProvider } from "./config-defaults.js";
 import { resolveClaudeReleaseProfileName } from "./model-profile-policy.js";
@@ -36,7 +36,7 @@ function matchesReleaseProfile(
   profileId: string | undefined,
 ) {
   const name = resolveClaudeReleaseProfileName(ref);
-  return name !== undefined && profileId === `aurotrone/${name}`;
+  return name !== undefined && profileId === `max/${name}`;
 }
 
 export function resolveThinkingProfile(params: ProviderDefaultThinkingPolicyContext) {
@@ -54,7 +54,7 @@ export function resolveThinkingProfile(params: ProviderDefaultThinkingPolicyCont
       });
       const defaultLevel = params.modelProfileDefaultThinkingLevel;
       return provider === "anthropic" &&
-        params.agentRuntime === "aurotrone" &&
+        params.agentRuntime === "max" &&
         defaultLevel !== undefined &&
         (resolveClaudeOpus55ModelIdentity(modelRef) !== undefined ||
           resolveClaudeSonnet55ModelIdentity(modelRef) !== undefined ||

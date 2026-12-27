@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { flush } from "solid-js";
 import { expect, it, vi } from "vitest";
 import type { GatewayRequestHandler } from "../../../test-helpers/gateway-client.ts";
@@ -46,7 +46,7 @@ function renderMenu(request: GatewayRequestHandler, scope = "operator.write", pr
     null,
   );
   renderPaneHeaderInto(header, container);
-  return expectDefined(container.querySelector("aurotrone-chat-header-session-menu"), "menu");
+  return expectDefined(container.querySelector("max-chat-header-session-menu"), "menu");
 }
 
 const projects = [
@@ -83,7 +83,7 @@ it.each([
       return { available: true, projects };
     }
     return method === "projects.moveSession"
-      ? { status: "moved", projectId: "project-2", branch: "aurotrone/moved" }
+      ? { status: "moved", projectId: "project-2", branch: "max/moved" }
       : {};
   });
   const menu = renderMenu(request, scope, projectId);
@@ -110,7 +110,7 @@ it.each([
   expect(document.body.textContent).toContain("Changes to 2 files will be copied.");
   expect(document.body.textContent).not.toContain("eac9b90e94b1");
   expectDefined(
-    document.body.querySelector<HTMLFormElement>("aurotrone-modal-dialog form"),
+    document.body.querySelector<HTMLFormElement>("max-modal-dialog form"),
     "dialog form",
   ).requestSubmit();
 

@@ -1,5 +1,5 @@
-import { asSafeIntegerInRange } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asSafeIntegerInRange } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { AgentMessage } from "../../runtime/index.js";
 
 export type ImageFactIndex = number | null;
@@ -12,7 +12,7 @@ export type MediaImageLayout = {
 export function readPersistedImageBlockFactIndexes(
   message: AgentMessage,
 ): ImageFactIndex[] | undefined {
-  const value = asOptionalRecord(Reflect.get(message, "__aurotrone"))?.mediaImageBlockFactIndexes;
+  const value = asOptionalRecord(Reflect.get(message, "__max"))?.mediaImageBlockFactIndexes;
   if (!Array.isArray(value)) {
     return undefined;
   }
@@ -21,7 +21,7 @@ export function readPersistedImageBlockFactIndexes(
 
 export function readPersistedMediaImageLayout(message: object): MediaImageLayout | undefined {
   const record = asOptionalRecord(
-    asOptionalRecord(Reflect.get(message, "__aurotrone"))?.mediaImageLayout,
+    asOptionalRecord(Reflect.get(message, "__max"))?.mediaImageLayout,
   );
   if (!record) {
     return undefined;

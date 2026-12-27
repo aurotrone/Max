@@ -28,10 +28,10 @@ const assistant = (text: string, timestamp: number, extra: Record<string, unknow
 
 it("drops an inherited prefix that holds a quoted scheduler notice", () => {
   const notice = assistant("PAUSED_FLEET_JOB was paused.", 1_000, {
-    api: "aurotrone-transcript",
-    provider: "aurotrone",
+    api: "max-transcript",
+    provider: "max",
     model: "delivery-mirror",
-    aurotroneDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
+    maxDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
   });
   const inherited = [
     notice,

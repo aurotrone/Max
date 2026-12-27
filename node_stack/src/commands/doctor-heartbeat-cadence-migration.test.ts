@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as terminalNote from "../../packages/terminal-core/src/note.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { findLegacyConfigIssues } from "../config/legacy.js";
-import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import type { LegacyHeartbeatConfig } from "../config/types.agent-defaults.js";
 import { readDefaultProactiveJobReceiptInDatabase } from "../cron/proactive-job-receipt.js";
 import { readScratchStateFromDatabase } from "../cron/scratch-read.kernel.js";
@@ -34,15 +34,15 @@ import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { updateConfigMachineStateInDatabase } from "../state/config-machine-state-write.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { prepareAutomaticHeartbeatRepair } from "./doctor-automatic-heartbeat-repair.js";
 import {
@@ -62,9 +62,9 @@ import {
 const NOW = Date.parse("2026-10-02T12:00:00Z");
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     cleanup();
@@ -76,11 +76,11 @@ beforeEach(() => {
 });
 
 function fixture(heartbeat: LegacyHeartbeatConfig = { every: "15m" }) {
-  const root = tempDirs.make("aurotrone-heartbeat-cadence-");
-  const env = { ...process.env, HOME: path.join(root, "home"), AUROTRONE_STATE_DIR: root };
+  const root = tempDirs.make("max-heartbeat-cadence-");
+  const env = { ...process.env, HOME: path.join(root, "home"), MAX_STATE_DIR: root };
   vi.stubEnv("HOME", env.HOME);
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  const cfg: AurotroneConfigWithLegacyRoster = {
+  vi.stubEnv("MAX_STATE_DIR", root);
+  const cfg: MaxConfigWithLegacyRoster = {
     agents: {
       defaults: { heartbeat },
       list: [{ id: "main", workspace: path.join(root, "workspace") }],
@@ -92,7 +92,7 @@ function fixture(heartbeat: LegacyHeartbeatConfig = { every: "15m" }) {
 type Fixture = ReturnType<typeof fixture>;
 
 function readState(f: Fixture) {
-  return withExistingAurotroneStateDatabaseReadOnly(
+  return withExistingMaxStateDatabaseReadOnly(
     ({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, f.storePath, f.env);
       const rows = loadCronRows(db, storeKey);
@@ -113,7 +113,7 @@ function readState(f: Fixture) {
 }
 
 function writeJob(f: Fixture, job: CronStoredJob) {
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, f.storePath, f.env);
       upsertCronJobRow(db, storeKey, job, 0);
@@ -124,7 +124,7 @@ function writeJob(f: Fixture, job: CronStoredJob) {
 }
 
 function deleteJob(f: Fixture, jobId: string) {
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, f.storePath, f.env);
       executeSqliteQuerySync(
@@ -169,7 +169,7 @@ function seedLegacyMonitor(f: Fixture, overrides: Partial<Omit<DoctorCronJob, "p
       toolsAllowIsDefault: false,
     },
   };
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, f.storePath, f.env);
       upsertCronJobRow(db, storeKey, placeholder, 0);
@@ -215,7 +215,7 @@ describe("heartbeat cadence Doctor cutover", () => {
     const f = fixture();
     const monitors = await ensureHeartbeatMonitorJobs(f.cfg, f.storePath, f.env);
     const job = monitors.get("main")!;
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) =>
         updateConfigMachineStateInDatabase(
           db,
@@ -233,11 +233,11 @@ describe("heartbeat cadence Doctor cutover", () => {
       shouldRepair: true,
     });
     expect(result.changes).toEqual([]);
-    expect(result.warnings.join("\n")).toContain(`aurotrone automations disable ${job.id}`);
+    expect(result.warnings.join("\n")).toContain(`max automations disable ${job.id}`);
     expect(readState(f)!.receipt?.phase).toBe("pending");
     expect(readState(f)!.jobs[0]?.enabled).toBe(true);
     expect(note).toHaveBeenCalledWith(
-      expect.stringContaining(`aurotrone automations disable ${job.id}`),
+      expect.stringContaining(`max automations disable ${job.id}`),
       "Doctor warnings",
     );
     writeJob(f, { ...job, enabled: false });
@@ -274,7 +274,7 @@ describe("heartbeat cadence Doctor cutover", () => {
       await maybeMigrateHeartbeatCadenceToCron({ cfg: f.cfg, env: f.env, shouldRepair: false }),
     ).toMatchObject({ changes: [] });
     expect(f.cfg).toEqual(input);
-    await expect(fs.access(resolveAurotroneStateSqlitePath(f.env))).rejects.toMatchObject({
+    await expect(fs.access(resolveMaxStateSqlitePath(f.env))).rejects.toMatchObject({
       code: "ENOENT",
     });
     expect(await fs.readdir(f.root)).toEqual([]);
@@ -287,7 +287,7 @@ describe("heartbeat cadence Doctor cutover", () => {
       version: 1,
       jobs: [createReloadCronJob({ id: "retained-job", agentId: "main" })],
     });
-    const db = openAurotroneStateDatabase({ env: f.env }).db;
+    const db = openMaxStateDatabase({ env: f.env }).db;
     db.prepare("DELETE FROM config_machine_state WHERE state_key = 'cron.defaultStoreKey'").run();
     const snapshot = () => ({
       jobs: db
@@ -312,7 +312,7 @@ describe("heartbeat cadence Doctor cutover", () => {
           "Default cron partition selection is unresolved; cron is paused.",
         ),
         fixHint:
-          "Run aurotrone doctor --fix in an interactive terminal and complete Select the default cron partition. --yes does not choose a partition.",
+          "Run max doctor --fix in an interactive terminal and complete Select the default cron partition. --yes does not choose a partition.",
       }),
     ]);
     expect(f.cfg).toEqual(before.config);
@@ -325,7 +325,7 @@ describe("heartbeat cadence Doctor cutover", () => {
       const f = fixture();
       const job = (await ensureHeartbeatMonitorJobs(f.cfg, f.storePath, f.env)).get("main")!;
       if (storedState === "invalid-legacy-row") {
-        runAurotroneStateWriteTransaction(
+        runMaxStateWriteTransaction(
           ({ db }) => {
             db.prepare(
               "UPDATE cron_jobs SET payload_kind = 'heartbeat', job_json = '{' WHERE job_id = ?",
@@ -334,7 +334,7 @@ describe("heartbeat cadence Doctor cutover", () => {
           { env: f.env },
         );
       }
-      const config: AurotroneConfigWithLegacyRoster = {
+      const config: MaxConfigWithLegacyRoster = {
         agents: {
           ownership: "explicit",
           entries: { other: { workspace: path.join(f.root, "other") } },
@@ -342,18 +342,18 @@ describe("heartbeat cadence Doctor cutover", () => {
         gateway: { mode: "local" },
         plugins: { enabled: false },
       };
-      const configPath = path.join(f.root, "aurotrone.json");
+      const configPath = path.join(f.root, "max.json");
       const original = JSON.stringify(config);
       await fs.writeFile(configPath, original);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
       const env = {
         ...f.env,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+        MAX_CONFIG_PATH: configPath,
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
       };
       const readRows = () =>
-        withExistingAurotroneStateDatabaseReadOnly(
+        withExistingMaxStateDatabaseReadOnly(
           ({ db }) => loadCronRows(db, resolveCronStoreKeyInDatabase(db, f.storePath, f.env)),
           { env },
         );
@@ -395,7 +395,7 @@ describe("heartbeat cadence Doctor cutover", () => {
       };
       const legacy = seedLegacyMonitor(f, { enabled, runtimeAuthority: authority });
       const previous = readState(f)!;
-      const scratch = withExistingAurotroneStateDatabaseReadOnly(
+      const scratch = withExistingMaxStateDatabaseReadOnly(
         ({ db }) =>
           readScratchStateFromDatabase(
             db,
@@ -433,8 +433,8 @@ describe("heartbeat cadence Doctor cutover", () => {
       const retired = await retireHeartbeatWithDoctor(f.cfg, f.env);
       expect(retired.agents?.defaults?.heartbeat).toBeUndefined();
       expect(f.cfg.agents?.defaults?.heartbeat).toEqual({ every: "15m" });
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       const reopened = readState(f)!;
       expect(reopened.receipt).toMatchObject({ jobId: legacy.id, phase: "complete" });
       expect(reopened.jobs).toEqual(converted.jobs);
@@ -774,7 +774,7 @@ describe("heartbeat cadence Doctor cutover", () => {
       seedLegacyMonitor(f, { state: { nextRunAtMs: NOW + 123 } });
       const job = (await ensureHeartbeatMonitorJobs(f.cfg, f.storePath, f.env)).get("main")!;
       const pending = readState(f)!;
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         ({ db }) => {
           writeCronJobScratchInDatabase(db, {
             storeKey: resolveCronStoreKeyInDatabase(db, f.storePath, f.env),
@@ -817,7 +817,7 @@ describe("heartbeat cadence Doctor cutover", () => {
         const afterRun = readState(f)!;
         expect(afterRun.jobs[0]!.state).toMatchObject({
           lastRunStatus: "error",
-          lastError: "Automation migration is incomplete; run aurotrone doctor --fix",
+          lastError: "Automation migration is incomplete; run max doctor --fix",
         });
         expect(runSessionEvent).not.toHaveBeenCalled();
         expect(runIsolatedAgentJob).not.toHaveBeenCalled();
@@ -950,7 +950,7 @@ describe("heartbeat cadence Doctor cutover", () => {
       );
       const job = readState(f)!.jobs[0]!;
       expect(job.payload.kind).toBe("agentTurn");
-      vi.spyOn(process, "cwd").mockReturnValue(tempDirs.make("aurotrone-heartbeat-cwd-"));
+      vi.spyOn(process, "cwd").mockReturnValue(tempDirs.make("max-heartbeat-cwd-"));
       expect(await resolveHeartbeatSchedulerSeed(undefined, { env: f.env, readOnly: true })).toBe(
         seed,
       );
@@ -961,14 +961,14 @@ describe("heartbeat cadence Doctor cutover", () => {
 
   it("uses the supplied environment for scheduler identity and storage", async () => {
     const f = fixture();
-    const ambientRoot = tempDirs.make("aurotrone-heartbeat-ambient-");
+    const ambientRoot = tempDirs.make("max-heartbeat-ambient-");
     const ambientEnv = {
       ...f.env,
       HOME: path.join(ambientRoot, "home"),
-      AUROTRONE_STATE_DIR: ambientRoot,
+      MAX_STATE_DIR: ambientRoot,
     };
     vi.stubEnv("HOME", ambientEnv.HOME);
-    vi.stubEnv("AUROTRONE_STATE_DIR", ambientRoot);
+    vi.stubEnv("MAX_STATE_DIR", ambientRoot);
     const ambient = loadOrCreateDeviceIdentity({ env: ambientEnv });
     const supplied = loadOrCreateDeviceIdentity({ env: f.env });
     const phase = (deviceId: string, agentId: string) =>
@@ -987,7 +987,7 @@ describe("heartbeat cadence Doctor cutover", () => {
       anchorMs: phase(supplied.deviceId, agentId),
     });
     expect(
-      withExistingAurotroneStateDatabaseReadOnly(
+      withExistingMaxStateDatabaseReadOnly(
         ({ db }) => loadCronRows(db, resolveCronStoreKeyInDatabase(db, f.storePath, f.env)),
         { env: ambientEnv },
       ),

@@ -1,5 +1,5 @@
 import { channel } from "node:diagnostics_channel";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   readSessionRuntimeOwnershipAsync,
   SessionRuntimeOwnershipChanged,
@@ -10,11 +10,11 @@ import { hasSameSessionRowFactsOwner } from "../config/sessions/session-row-fact
 import { sessionStoreLane } from "../config/sessions/session-transcript-worker-resources.js";
 import { withSessionHistoryWorkerDatabases } from "../config/sessions/session-transcript-worker-runtime.js";
 import { MAX_SESSION_ROW_FACTS_KEYS } from "../config/sessions/session-transcript-worker.types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { capturePluginStateReadDependencies } from "../plugin-state/plugin-state-publication.js";
 import { resolveSessionPinnedHarnessId } from "../sessions/agent-harness-session-key.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateReadWorkerContext } from "../state/max-state-worker-context.js";
 import { isColdArchivedSessionRow } from "./session-row-projection-archive.js";
 import {
   canRetainSessionRowRuntimeOwnership,
@@ -29,7 +29,7 @@ import {
 import { prepareSessionRowSharedFacts } from "./session-row-projection-shared-facts.js";
 import { owesSessionRowTranscriptFacts } from "./session-row-transcript-preview.js";
 
-const projectionWork = channel("aurotrone.session.projection");
+const projectionWork = channel("max.session.projection");
 const noDependencies = Object.freeze([]);
 
 export async function withSessionRowDatabaseFacts(
@@ -39,7 +39,7 @@ export async function withSessionRowDatabaseFacts(
     dirty: Set<string>;
     isActive: () => boolean;
     prepareRegistryFacts: () => Promise<void> | undefined;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     env: NodeJS.ProcessEnv;
     selected?: ReadonlySet<string>;
     transcript?: boolean;
@@ -82,9 +82,9 @@ export async function withSessionRowDatabaseFacts(
   const rowRevisions = new Map(rows.map((row) => [identity(row), row.databaseFactsRevision]));
   const rowEntries = new Map(rows.map((row) => [identity(row), row.storedEntry]));
   const env = owner.env;
-  const shared = captureAurotroneStateReadWorkerContext({
+  const shared = captureMaxStateReadWorkerContext({
     env,
-    path: resolveAurotroneStateSqlitePath(env),
+    path: resolveMaxStateSqlitePath(env),
   });
   const groups = new Map<
     string,

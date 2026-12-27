@@ -4,8 +4,8 @@ import {
   resetSessionAccessorMocks,
   resolveAgentTestConfig,
 } from "./agent.mocks.test-utils.js";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, vi } from "vitest";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
 import { registerExecApprovalFollowupRuntimeHandoff } from "../../agents/bash-tools.exec-approval-followup-state.js";
@@ -52,7 +52,7 @@ export {
 export { getAgentTestMocks } from "./agent.mocks.test-utils.js";
 export { expectRecordFields };
 
-const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
 
 export const REAL_PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
@@ -220,7 +220,7 @@ export function resetTimeConfig() {
 }
 
 export function useTestStateDir(root: string): void {
-  setTestEnvValue("AUROTRONE_STATE_DIR", root);
+  setTestEnvValue("MAX_STATE_DIR", root);
 }
 
 export async function expectResetCall(expectedMessage: string) {
@@ -318,7 +318,7 @@ export function operatorWriteGatewayClient(): AgentHandlerArgs["client"] {
       minProtocol: 1,
       maxProtocol: 1,
       client: {
-        id: "aurotrone-control-ui",
+        id: "max-control-ui",
         version: "test",
         platform: "test",
         mode: "ui",

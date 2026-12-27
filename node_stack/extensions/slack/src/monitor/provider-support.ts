@@ -1,10 +1,10 @@
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { channelBlockedPatch, channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { channelBlockedPatch, channelReadyPatch } from "max/plugin-sdk/gateway-runtime";
 import {
   asOptionalObjectRecord,
   asOptionalRecord as asRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { formatSlackError } from "../errors.js";
 import type { SlackChannelResolution } from "../resolve-channels.js";
 import type { SlackUserResolution } from "../resolve-users.js";
@@ -23,8 +23,8 @@ type SlackSocketModeLogger = SlackSdkLogger & {
 };
 type SlackSocketDisconnect = Awaited<ReturnType<typeof waitForSlackSocketDisconnect>>;
 
-const AUROTRONE_SLACK_CLIENT_PING_TIMEOUT_MS = 15_000;
-const AUROTRONE_SLACK_SOCKET_START_FAILED_EVENT = "unable_to_socket_mode_start";
+const MAX_SLACK_CLIENT_PING_TIMEOUT_MS = 15_000;
+const MAX_SLACK_SOCKET_START_FAILED_EVENT = "unable_to_socket_mode_start";
 const SLACK_SOCKET_PONG_TIMEOUT_WARNING_PREFIX = "A pong wasn't received from the server";
 const SLACK_SOCKET_PING_TIMEOUT_WARNING_PREFIX = "A ping wasn't received from the server";
 const SLACK_SOCKET_LOG_LEVEL_IGNORED_WARNING_RE =
@@ -82,7 +82,7 @@ function installSlackNativeReconnectFailureObserver(
     }
     return attempt.catch((error: unknown) => {
       if (!Reflect.get(this, "shuttingDown")) {
-        this.emit(AUROTRONE_SLACK_SOCKET_START_FAILED_EVENT, error);
+        this.emit(MAX_SLACK_SOCKET_START_FAILED_EVENT, error);
       }
     });
   });
@@ -101,7 +101,7 @@ function installSlackNativeReconnectFailureObserver(
       const delayMs =
         (Number.isFinite(pingTimeoutMs) && pingTimeoutMs >= 0
           ? pingTimeoutMs
-          : AUROTRONE_SLACK_CLIENT_PING_TIMEOUT_MS) * nextFailureCount;
+          : MAX_SLACK_CLIENT_PING_TIMEOUT_MS) * nextFailureCount;
       return new Promise((resolve, reject) => {
         const cancel = () => {
           clearTimeout(Reflect.get(this, "reconnectionTimer"));
@@ -303,7 +303,7 @@ function createSlackSocketModeLogger(): SlackSocketModeLogger {
   };
 }
 
-function shouldSkipAurotroneSlackSelfEvent(args: SlackSelfFilterArgs): boolean {
+function shouldSkipMaxSlackSelfEvent(args: SlackSelfFilterArgs): boolean {
   const botId = args.context?.botId;
   const botUserId = args.context?.botUserId;
   const message = asRecord(args.message);
@@ -354,7 +354,7 @@ export function createSlackBoltApp(params: {
   const socketModeReceiverOptions: SlackSocketModeReceiverOptions = {
     appToken: params.appToken ?? "",
     autoReconnectEnabled: true,
-    clientPingTimeout: AUROTRONE_SLACK_CLIENT_PING_TIMEOUT_MS,
+    clientPingTimeout: MAX_SLACK_CLIENT_PING_TIMEOUT_MS,
     logger: socketModeLogger,
     ...(params.dispatcher ? { dispatcher: params.dispatcher } : {}),
     installerOptions: {
@@ -438,7 +438,7 @@ export function createSlackBoltApp(params: {
       ...args.context,
       apiAppId: normalizeOptionalString(asRecord(args.body)?.api_app_id),
     });
-    if (shouldSkipAurotroneSlackSelfEvent(args)) {
+    if (shouldSkipMaxSlackSelfEvent(args)) {
       return;
     }
     await args.next();

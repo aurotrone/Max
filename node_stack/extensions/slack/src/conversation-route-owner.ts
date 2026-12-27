@@ -1,6 +1,6 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import type { ChannelMessagingAdapter } from "aurotrone/plugin-sdk/core";
-import { resolveAccountEntry, resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/account-id";
+import type { ChannelMessagingAdapter } from "max/plugin-sdk/core";
+import { resolveAccountEntry, resolveAgentRoute } from "max/plugin-sdk/routing";
 import { hasImplicitDefaultSlackAccount } from "./accounts.js";
 import {
   normalizeSlackRouteBindingConfig,

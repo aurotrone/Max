@@ -1,7 +1,7 @@
-import { createPluginConfigParser } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import { buildSecretInputSchema } from "aurotrone/plugin-sdk/secret-input";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { detectWindowsSpawnCommandInlineArgs } from "aurotrone/plugin-sdk/windows-spawn";
+import { createPluginConfigParser } from "max/plugin-sdk/plugin-config-runtime";
+import { buildSecretInputSchema } from "max/plugin-sdk/secret-input";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { detectWindowsSpawnCommandInlineArgs } from "max/plugin-sdk/windows-spawn";
 import { z } from "zod";
 import {
   CODEX_PLUGIN_MARKETPLACE_NAME_PATTERN,
@@ -23,7 +23,7 @@ export const DEFAULT_CODEX_COMPUTER_USE_MARKETPLACE_DISCOVERY_TIMEOUT_MS = 60_00
 export const DEFAULT_CODEX_COMPUTER_USE_LIVE_TEST_TIMEOUT_MS = 60_000;
 export const DEFAULT_CODEX_COMPUTER_USE_TOOL_CALL_TIMEOUT_MS = 60_000;
 export const DEFAULT_CODEX_COMPUTER_USE_HEALTH_CHECK_INTERVAL_MINUTES = 60;
-export const DEFAULT_CODEX_APP_SERVER_NETWORK_PROXY_PROFILE_PREFIX = "aurotrone-network";
+export const DEFAULT_CODEX_APP_SERVER_NETWORK_PROXY_PROFILE_PREFIX = "max-network";
 
 const SecretInputSchema = buildSecretInputSchema();
 const codexAppServerApprovalPolicySchema = z.preprocess(
@@ -215,7 +215,7 @@ function parseCodexPluginConfig(value: unknown): ParsedCodexPluginConfig {
   const appServer = asNullableRecord(asNullableRecord(value)?.appServer);
   if (appServer?.approvalPolicy === "untrusted") {
     throw new Error(
-      'plugins.entries.codex.config.appServer.approvalPolicy="untrusted" is retired; run "aurotrone doctor --fix" to migrate it to "on-request".',
+      'plugins.entries.codex.config.appServer.approvalPolicy="untrusted" is retired; run "max doctor --fix" to migrate it to "on-request".',
     );
   }
   const parsed = codexPluginConfigSchema.safeParse(value);
@@ -241,7 +241,7 @@ function parseCodexPluginConfig(value: unknown): ParsedCodexPluginConfig {
         ".",
       );
       throw new Error(
-        `Invalid ${fieldPath}; fix this field before starting Codex with network restrictions. Run "aurotrone doctor --fix" for supported repairs.`,
+        `Invalid ${fieldPath}; fix this field before starting Codex with network restrictions. Run "max doctor --fix" for supported repairs.`,
       );
     }
     return {};
@@ -294,11 +294,11 @@ export function assertCodexAppServerCommandHasNoInlineArgs(params: {
   }
   const sourceLabel =
     params.source === "env"
-      ? "AUROTRONE_CODEX_APP_SERVER_BIN"
+      ? "MAX_CODEX_APP_SERVER_BIN"
       : "plugins.entries.codex.config.appServer.command";
   const argsLabel =
     params.source === "env"
-      ? "AUROTRONE_CODEX_APP_SERVER_ARGS"
+      ? "MAX_CODEX_APP_SERVER_ARGS"
       : "plugins.entries.codex.config.appServer.args";
   throw new Error(
     `${sourceLabel} must be only the Codex app-server executable path; "${inlineArgs.executable}" was configured with inline arguments "${inlineArgs.arguments}". Move those arguments to ${argsLabel}, or remove the override to use the managed Codex startup path.`,

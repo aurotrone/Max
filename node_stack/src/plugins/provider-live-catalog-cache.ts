@@ -1,4 +1,4 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import type { DiagnosticWorkerRetainedData } from "../infra/diagnostic-process-types.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
@@ -27,7 +27,7 @@ type LiveCatalogCache = {
 
 const LIVE_CATALOG_CACHE_MAX_ENTRIES = 100;
 const cache = resolveGlobalSingleton<LiveCatalogCache>(
-  Symbol.for("aurotrone.providerLiveCatalogCache"),
+  Symbol.for("max.providerLiveCatalogCache"),
   () => ({ entries: new Map() }),
   clearLiveCatalogCache,
   "close-only",

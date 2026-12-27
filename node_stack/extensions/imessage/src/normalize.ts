@@ -1,8 +1,8 @@
-import { normalizeE164 } from "aurotrone/plugin-sdk/account-resolution";
+import { normalizeE164 } from "max/plugin-sdk/account-resolution";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   isIMessagePhoneLikeHandle,
   normalizeBareIMessageChatIdentifier,

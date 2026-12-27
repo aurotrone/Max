@@ -1,13 +1,13 @@
-import type { ProviderAuthContext } from "aurotrone/plugin-sdk/core";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { readResponseTextLimited } from "aurotrone/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import type { ProviderAuthContext } from "max/plugin-sdk/core";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { readResponseTextLimited } from "max/plugin-sdk/provider-http";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import {
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import {
   azLoginDeviceCodeWithOptions,
   execAz,

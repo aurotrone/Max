@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/discord",
+  "name": "@max/discord",
   "version": "2026.12.15",
-  "description": "Aurotrone Discord channel plugin for channels, DMs, commands, and app events.",
+  "description": "Max Discord channel plugin for channels, DMs, commands, and app events.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
@@ -19,18 +19,18 @@
   },
   "devDependencies": {
     "@discord/embedded-app-sdk": "2.5.0",
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -92,8 +92,8 @@
       }
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/discord",
-      "npmSpec": "@aurotrone/discord",
+      "aurohubSpec": "aurohub:@max/discord",
+      "npmSpec": "@max/discord",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.5.26",
       "allowInvalidConfigRecovery": true
@@ -106,7 +106,7 @@
       "workerEntries": [
         "./src/voice/audio-worker.runtime.ts"
       ],
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "staticAssets": [
         {
           "source": "./assets/embedded-app-sdk.mjs",

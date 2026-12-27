@@ -94,7 +94,7 @@ function descendantScript(exitOnTerm = false) {
     fixtureReceiptClientSource(receipts.endpoint),
     "process.on('SIGTERM', () => {});",
     "setInterval(() => {}, 1000);",
-    "const file = process.env.AUROTRONE_TEST_CHILD_PID;",
+    "const file = process.env.MAX_TEST_CHILD_PID;",
     "fs.writeFileSync(file + '.tmp', String(process.pid));",
     "fs.renameSync(file + '.tmp', file);",
     "sendReceipt(file, 'ready');",
@@ -141,7 +141,7 @@ describe("run-additional-boundary-checks", () => {
       coreTestBoundaryOwner: "additional",
     });
     expect(parseCliArgs(["--shard=3/4"], {})).toHaveProperty("shardSpec", "3/4");
-    expect(parseCliArgs([], { AUROTRONE_ADDITIONAL_BOUNDARY_SHARD: "4/4" })).toHaveProperty(
+    expect(parseCliArgs([], { MAX_ADDITIONAL_BOUNDARY_SHARD: "4/4" })).toHaveProperty(
       "shardSpec",
       "4/4",
     );
@@ -237,7 +237,7 @@ describe("run-additional-boundary-checks", () => {
   it.skipIf(process.platform === "win32")(
     "waits for timed-out process groups after the wrapper exits",
     async ({ signal }) => {
-      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-boundary-timeout-"));
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-boundary-timeout-"));
       const childPidPath = path.join(tempDir, "child.pid");
       let childPid: number | undefined;
       let releaseAndWait: (() => ReturnType<typeof runSingleCheck>) | undefined;
@@ -248,7 +248,7 @@ describe("run-additional-boundary-checks", () => {
             () =>
               (completion = runNodeCheck("wrapper-exits", descendantScript(), {
                 checkTimeoutMs: 100,
-                env: { ...process.env, AUROTRONE_TEST_CHILD_PID: childPidPath },
+                env: { ...process.env, MAX_TEST_CHILD_PID: childPidPath },
               })),
           );
 
@@ -275,7 +275,7 @@ describe("run-additional-boundary-checks", () => {
   it.skipIf(process.platform === "win32")(
     "cleans active check descendants on parent signal",
     async ({ signal }) => {
-      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-boundary-signal-"));
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-boundary-signal-"));
       const childPidPath = path.join(tempDir, "child.pid");
       let childPid: number | undefined;
       let runner: ReturnType<typeof spawn> | undefined;
@@ -306,7 +306,7 @@ await completion;
           cwd: process.cwd(),
           env: {
             ...process.env,
-            AUROTRONE_TEST_CHILD_PID: childPidPath,
+            MAX_TEST_CHILD_PID: childPidPath,
           },
           stdio: ["ignore", "ignore", "pipe", "ipc"],
         });

@@ -1,9 +1,9 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import type {
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeInvokePolicy,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeInvokePolicy,
+} from "max/plugin-sdk/plugin-entry";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 const loadNodeExecServerRuntime = createLazyRuntimeModule(
   () => import("./node-exec-server.runtime.js"),
@@ -48,7 +48,7 @@ export function parseCodexNodePlacementWorkspace(value: unknown) {
   };
 }
 
-export function createCodexNodeExecServerCommand(): AurotronePluginNodeHostCommand {
+export function createCodexNodeExecServerCommand(): MaxPluginNodeHostCommand {
   const activeProcesses = new Set<() => Promise<void>>();
   return {
     command: CODEX_NODE_EXEC_SERVER_COMMAND,
@@ -114,7 +114,7 @@ export function createCodexNodeExecServerCommand(): AurotronePluginNodeHostComma
   };
 }
 
-export function createCodexNodeExecServerInvokePolicy(): AurotronePluginNodeInvokePolicy {
+export function createCodexNodeExecServerInvokePolicy(): MaxPluginNodeInvokePolicy {
   return {
     commands: [CODEX_NODE_EXEC_SERVER_COMMAND],
     dangerous: true,

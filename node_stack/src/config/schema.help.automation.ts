@@ -94,7 +94,7 @@ export const AUTOMATION_FIELD_HELP: Record<string, string> = {
   "session.maintenance.pruneAfter":
     "Archives eligible durable conversations and removes disposable automation entries older than this duration (default `30d`; for example `12h`). Archived conversations retain their history and can be restored; protected or routable conversations remain active.",
   "session.maintenance.archiveDashboardAfter":
-    "Archives inactive sessions started in the Aurotrone app after this duration (for example `7d`) so they remain available without crowding the active session list. Set `false` or `0` to disable this automatic archiving.",
+    "Archives inactive sessions started in the Max app after this duration (for example `7d`) so they remain available without crowding the active session list. Set `false` or `0` to disable this automatic archiving.",
   "session.maintenance.maxEntries":
     "Caps unarchived session entries (default 5000). Eligible durable overflow conversations are archived with their history; disposable automation entries are removed. Existing archives do not consume the cap. Protected active entries still count and can keep the store above the limit.",
   "session.maintenance.preserveRecent":
@@ -179,7 +179,7 @@ export const AUTOMATION_FIELD_HELP: Record<string, string> = {
   "transcripts.autoStart[].meetingUrl":
     "Optional meeting URL for providers that join by URL instead of channel id. Use only trusted meeting links because auto-start may join and capture that meeting.",
   hooks:
-    "Inbound webhook automation surface for mapping external events into wake or agent actions in Aurotrone. Keep this locked down with explicit token/session/agent controls before exposing it beyond trusted networks.",
+    "Inbound webhook automation surface for mapping external events into wake or agent actions in Max. Keep this locked down with explicit token/session/agent controls before exposing it beyond trusted networks.",
   "hooks.enabled":
     "Enables the hooks endpoint and mapping execution pipeline for inbound webhook requests. Keep disabled unless you are actively routing external events into the gateway.",
   "hooks.path":

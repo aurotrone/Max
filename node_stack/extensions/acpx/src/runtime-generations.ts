@@ -1,5 +1,5 @@
 import type { AcpxRuntime as BaseAcpxRuntime } from "acpx/runtime";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
 import { AcpRuntimeError } from "../runtime-api.js";
 import {
   acpxOperationScope,

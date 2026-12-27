@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { createApplicationConfigCapability } from "../../app/config.ts";
 import { createConnectionBootstrapCoordinator } from "../../app/connection-bootstrap.ts";
@@ -24,8 +24,8 @@ function click(selector: string) {
 }
 
 const defaults = createApplicationConfigCapability({ resourceBasePath: "" }).current;
-const aurotroneIdEnabled = {
-  current: { ...defaults, aurotroneIdEnabled: true },
+const maxIdEnabled = {
+  current: { ...defaults, maxIdEnabled: true },
   subscribe: () => () => undefined,
 };
 const restore = '[data-test-id="automation-reset-restore"]';
@@ -57,7 +57,7 @@ it("shares the owner review with attention, confirms the exact revisions and rep
     },
   });
   const { page, gateway } = mountCronPage(request);
-  const attention = createStore(gateway, undefined, undefined, aurotroneIdEnabled);
+  const attention = createStore(gateway, undefined, undefined, maxIdEnabled);
   attention.activate(SidebarAttentionStoreOwner);
   try {
     await shown(review);
@@ -266,7 +266,7 @@ it.each(["reply finishes", "explicit review", "access lost"])(
       gateway.emitSnapshot({ phase: "connected", hello: operatorHello(["operator.cron"]) });
       expect(list).toHaveBeenCalledOnce();
       emitEvent(gateway);
-      emitEvent(gateway, "aurotroneId.people.changed");
+      emitEvent(gateway, "maxId.people.changed");
       expect(list).toHaveBeenCalledOnce();
       if (outcome === "explicit review") {
         page.routeSearch = "?paused";
@@ -282,7 +282,7 @@ it.each(["reply finishes", "explicit review", "access lost"])(
       }
       await vi.waitFor(() => expect(owner.state.jobs).toEqual(jobs));
       expect(list).toHaveBeenCalledTimes(2);
-      emitEvent(gateway, "aurotroneId.people.changed", { activityOnly: true });
+      emitEvent(gateway, "maxId.people.changed", { activityOnly: true });
       expect(list).toHaveBeenCalledTimes(2);
     } finally {
       stop();
@@ -301,7 +301,7 @@ it("ignores a delayed list from a previous owner on the same client", async () =
   });
   const { gateway, page } = mountCronPage(request, { render: false });
   gateway.emitSnapshot({ selfUser: { id: "alice", name: "Alice" } });
-  const attention = createStore(gateway, undefined, undefined, aurotroneIdEnabled);
+  const attention = createStore(gateway, undefined, undefined, maxIdEnabled);
   try {
     attention.activate(SidebarAttentionStoreOwner);
     await vi.waitFor(() => expect(list).toHaveBeenCalledOnce());
@@ -348,7 +348,7 @@ it("retries a failed read and reconciles an uncertain restore without repeating 
   expect(list).toHaveBeenCalledTimes(3);
 });
 
-it("keeps reset pauses in attention after Aurotrone ID is turned off", async () => {
+it("keeps reset pauses in attention after Max ID is turned off", async () => {
   const request = cronRpc({
     "cron.list": () => cronListResponse([createCronViewJob("one", { enabled: false })]),
     "cron.listSuspended": () => ({ jobs: jobs.slice(0, 1) }),
@@ -369,7 +369,7 @@ it("keeps reset pauses in attention after Aurotrone ID is turned off", async () 
   }
 });
 
-it("leaves the reset review unloaded while Aurotrone ID is off and no automation is off", async () => {
+it("leaves the reset review unloaded while Max ID is off and no automation is off", async () => {
   const list = vi.fn(() => ({ jobs }));
   const request = cronRpc({
     "cron.listSuspended": list,

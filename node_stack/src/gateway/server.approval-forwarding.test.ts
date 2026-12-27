@@ -1,12 +1,12 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { createDeferred, withinTest, withTestTimeout } from "../../test/helpers/promise.js";
 import type { ChannelOutboundContext } from "../channels/plugins/outbound.types.js";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
 import { writeConfigFile } from "../config/config.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { waitForAbortSignal } from "../infra/abort-signal.js";
 import { getGatewayNativeApprovalRuntime } from "../infra/approval-gateway-runtime-context.js";
 import type { GatewayNativeApprovalRuntime } from "../infra/approval-gateway-runtime.types.js";
@@ -83,7 +83,7 @@ async function checkApprovalForwarding(signal: AbortSignal) {
     },
   };
   setTestPluginRegistry(createTestRegistry([{ pluginId: "telegram", source: "test", plugin }]));
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     gateway: { mode: "local", reload: { mode: "off" } },
     channels: {
       telegram: {
@@ -264,6 +264,6 @@ it("preserves a sole verification or cleanup failure in approval diagnostics", a
 });
 
 it("uses the owning native runtime and destination account for approval forwarding", ({ signal }) =>
-  withEnvAsync({ AUROTRONE_SKIP_CHANNELS: undefined, AUROTRONE_SKIP_PROVIDERS: undefined }, () =>
+  withEnvAsync({ MAX_SKIP_CHANNELS: undefined, MAX_SKIP_PROVIDERS: undefined }, () =>
     checkApprovalForwarding(signal),
   ));

@@ -7,10 +7,10 @@ import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import * as admission from "../../infra/sqlite-database-admission.js";
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges, type SessionRowChange } from "../../sessions/session-row-changes.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { retainCachedAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-scope.js";
-import * as agentDb from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { retainCachedMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly-scope.js";
+import * as agentDb from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config.js";
 import { planSessionStateDeleteIfUnreferenced } from "./session-accessor.sqlite-delete-snapshot.js";
@@ -61,8 +61,8 @@ const transcript = [
 
 function setup(name: string) {
   const stateDir = tempDirs.make(`session-${name}-`);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  const database = agentDb.openAurotroneAgentDatabase({ agentId: "main" });
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  const database = agentDb.openMaxAgentDatabase({ agentId: "main" });
   return {
     stateDir,
     database,
@@ -71,7 +71,7 @@ function setup(name: string) {
 }
 
 function committedCache(
-  database: Pick<ReturnType<typeof agentDb.openAurotroneAgentDatabase>, "db">,
+  database: Pick<ReturnType<typeof agentDb.openMaxAgentDatabase>, "db">,
 ) {
   return readCommittedSessionEntryCache(requireNativeSqliteDatabase(database.db));
 }
@@ -84,8 +84,8 @@ beforeEach(() => {
 
 afterEach(async () => {
   failures.publication = undefined;
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  closeAurotroneStateDatabaseForTest();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   resetConfigRuntimeState();
 });
@@ -257,7 +257,7 @@ it.each(["publication", "writer return", "rollback"] as const)(
 
 it("publishes confirmed removals before identity and row observers without archive intent", async () => {
   const stateDir = tempDirs.make("session-lifecycle-removal-publication-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const storePath = path.join(stateDir, "sessions.json");
   const scope = { sessionId: "session-1", sessionKey: "agent:main:preserve", storePath };
   await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 10 });
@@ -266,11 +266,11 @@ it("publishes confirmed removals before identity and row observers without archi
   await replaceTranscriptEvents(scope, transcript);
 
   const target = resolveSqliteTargetFromSessionStorePath(storePath, { agentId: "main" });
-  const database = agentDb.openAurotroneAgentDatabase({ agentId: "main", path: target.path });
-  const identity = readAurotroneAgentDatabaseIdentity(database).identity;
+  const database = agentDb.openMaxAgentDatabase({ agentId: "main", path: target.path });
+  const identity = readMaxAgentDatabaseIdentity(database).identity;
   const entry = loadSessionEntry(scope);
   assert(typeof identity === "string" && entry, "Expected a persisted lifecycle removal fixture");
-  const reader = retainCachedAurotroneAgentDatabaseReadOnly({ agentId: "main", path: target.path });
+  const reader = retainCachedMaxAgentDatabaseReadOnly({ agentId: "main", path: target.path });
   assert(reader.found, "Expected a retained lifecycle reader");
   const sharingEntry = cache.projectSessionSharingEntry(entry);
   const factScope = { databaseIdentity: `file:${identity}`, sessionKey: scope.sessionKey };

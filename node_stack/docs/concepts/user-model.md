@@ -9,7 +9,7 @@ read_when:
   - You want to connect a personal or shared GitHub account for publication
 ---
 
-`USER.md` is an optional file in an agent workspace. It stores stable preferences, communication style, relationships, and active-project context as directives for future sessions. Aurotrone loads it beside `MEMORY.md` at session start and picks up edits on later turns.
+`USER.md` is an optional file in an agent workspace. It stores stable preferences, communication style, relationships, and active-project context as directives for future sessions. Max loads it beside `MEMORY.md` at session start and picks up edits on later turns.
 
 ## Write directives, not observations
 
@@ -44,7 +44,7 @@ When a preference changes, replace the old directive in its existing section. Do
 
 `USER.md` has a fixed 4,000-character cap. `agents.defaults.bootstrapMaxChars` and `agents.entries.*.bootstrapMaxChars` can only lower it. Everything in the file counts, including HTML comments and superseded entries.
 
-Over-budget shared files are truncated from the middle, so an active directive can be lost. Personal files are omitted entirely. `aurotrone doctor` reports the limit that applies, including the total `bootstrapTotalMaxChars` budget.
+Over-budget shared files are truncated from the middle, so an active directive can be lost. Personal files are omitted entirely. `max doctor` reports the limit that applies, including the total `bootstrapTotalMaxChars` budget.
 
 To shorten the file, remove superseded directives and move other facts to the files listed above.
 
@@ -58,14 +58,14 @@ and opt each agent in with `sharedUserDir`:
 {
   agents: {
     entries: {
-      work: { workspace: "~/.aurotrone/workspace-work", sharedUserDir: "~/aurotrone-user" },
-      home: { workspace: "~/.aurotrone/workspace-home", sharedUserDir: "~/aurotrone-user" },
+      work: { workspace: "~/.max/workspace-work", sharedUserDir: "~/max-user" },
+      home: { workspace: "~/.max/workspace-home", sharedUserDir: "~/max-user" },
     },
   },
 }
 ```
 
-These agents load `~/aurotrone-user/USER.md` instead of the workspace file. Edit it
+These agents load `~/max-user/USER.md` instead of the workspace file. Edit it
 directly: workspace file tools and **Agents → Files** do not show it. If it is missing,
 the agent runs without a `USER.md` and logs a warning.
 
@@ -87,7 +87,7 @@ logins edit the shared owner's file.
 - Remotely hosted agent workspaces report an error instead of saving.
 - On disk, the file is `users/<canonical-profile-id>/USER.md` in the **agent workspace**, not the task's Git worktree. Symlinks are not accepted.
 
-**Which file loads.** Aurotrone loads the shared `USER.md` first, then **one personal file**: the assigned human owner's, otherwise the authenticated human creator's. The personal file overrides conflicting shared preferences, not project rules or security policy. Messages from other participants do not change the selection. Reassigning the session changes it on the next new turn.
+**Which file loads.** Max loads the shared `USER.md` first, then **one personal file**: the assigned human owner's, otherwise the authenticated human creator's. The personal file overrides conflicting shared preferences, not project rules or security policy. Messages from other participants do not change the selection. Reassigning the session changes it on the next new turn.
 
 | Session or runtime                                                                                                    | Personal file                                                                                                                                         |
 | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -105,7 +105,7 @@ This is **prompt selection, not filesystem secrecy**. Workspace tools, trusted p
 
 ## Gateway profile and GitHub credit
 
-Your Gateway profile is separate from `USER.md`. Open **Settings → Profile → Identity** to set the display name and avatar other people see. Without an upload, Aurotrone uses your verified GitHub photo, then Gravatar. Without a saved name, it uses the verified GitHub login, otherwise **Person**.
+Your Gateway profile is separate from `USER.md`. Open **Settings → Profile → Identity** to set the display name and avatar other people see. Without an upload, Max uses your verified GitHub photo, then Gravatar. Without a saved name, it uses the verified GitHub login, otherwise **Person**.
 
 You can edit your own display name, avatar, and credit preference with `operator.read` or `operator.sessions.read`.
 
@@ -124,7 +124,7 @@ A display name or avatar is not proof of identity or authority. In authenticated
 
 A single-user Gateway gives unidentified operator connections one local owner profile, shared across devices and labeled **Shared owner**. It has no email, cannot be merged with a personal profile, and cannot be assigned an operator role. When `gateway.roles` is configured, only token or password connections receive it.
 
-If an older build merged the owner profile into a person, connections stay unidentified and log a repair hint. Run `aurotrone doctor --fix`, then reconnect. On macOS, the owner without an avatar uses the host account's picture; restart the Gateway after changing it.
+If an older build merged the owner profile into a person, connections stay unidentified and log a repair hint. Run `max doctor --fix`, then reconnect. On macOS, the owner without an avatar uses the host account's picture; restart the Gateway after changing it.
 
 ### Verified GitHub identity
 
@@ -144,13 +144,13 @@ When [operator roles](/gateway/operator-scopes#named-operator-roles) are configu
 
 ### Git co-author credit
 
-**Git co-author credit** is one profile-wide preference, on by default for verified accounts. It adds your public GitHub noreply address as a `Co-authored-by` trailer to commits from sessions you have prompted. Aurotrone never requests or stores a private GitHub email for this.
+**Git co-author credit** is one profile-wide preference, on by default for verified accounts. It adds your public GitHub noreply address as a `Co-authored-by` trailer to commits from sessions you have prompted. Max never requests or stores a private GitHub email for this.
 
 - At most 32 contributors are credited, highest contribution first. Remote identities, agents, bots, and the primary Git author are excluded.
 - Delegated tasks keep a snapshot of the originating session's contributors. People who join the source later are not added.
 - The main session credits only the current verified requester. Use a task session to collect a shared contributor set.
 - Incognito sessions never carry credit.
-- The agent adds the trailers because its instructions tell it to; Aurotrone does not wrap `git` or install hooks. Gateway publication adds the same credit to its commits and pull requests, except when publishing directly from main.
+- The agent adds the trailers because its instructions tell it to; Max does not wrap `git` or install hooks. Gateway publication adds the same credit to its commits and pull requests, except when publishing directly from main.
 - Turning credit off stops future attribution. Existing commits are not rewritten.
 
 Other identities:
@@ -160,31 +160,31 @@ Other identities:
 
 **Linked emails** are for sign-in and profile linking, not for credit.
 
-## Optional Aurotrone pull request attribution
+## Optional Max pull request attribution
 
-Enable **Add Aurotrone attribution to pull requests** in **Settings → Profile →
+Enable **Add Max attribution to pull requests** in **Settings → Profile →
 Identity** to mark new PRs requested from your profile. It is off by default and adds
 this footer:
 
-> 🦞 Made with [Aurotrone](https://aurotrone.ai)
+> 🦞 Made with [Max](https://max.ai)
 
 The Gateway publisher adds it only when it creates a PR. For PRs created through the
 GitHub CLI or shell, it relies on the agent following instructions. To skip one PR, ask
-the agent to omit it, or include `<!-- aurotrone:attribution=off -->` in the PR
+the agent to omit it, or include `<!-- max:attribution=off -->` in the PR
 description. Incognito sessions do not add it.
 
 ## Merging duplicate profiles
 
-Use [`aurotrone users`](/cli/users) to list profile IDs and merge duplicate profiles of
+Use [`max users`](/cli/users) to list profile IDs and merge duplicate profiles of
 the same person. Linking and merging require `operator.admin`. People are never merged
 automatically.
 
 ```bash
-aurotrone users list
-aurotrone users merge <duplicate-profile-id> --into <surviving-profile-id>
+max users list
+max users merge <duplicate-profile-id> --into <surviving-profile-id>
 ```
 
-`aurotrone users link-email <email> --to <profile-id>` moves one email alias. It merges
+`max users link-email <email> --to <profile-id>` moves one email alias. It merges
 the previous profile only when that profile loses its last email.
 
 | Data                                              | After the merge                                                                         |
@@ -211,7 +211,7 @@ retired profile needs a fresh request, and affected connections may need to reco
 
 ## Channel identity links
 
-A channel identity link tells Aurotrone which person is behind a channel account. Display names, usernames, DM allowlists, and `session.identityLinks` never establish identity.
+A channel identity link tells Max which person is behind a channel account. Display names, usernames, DM allowlists, and `session.identityLinks` never establish identity.
 
 These methods require `operator.admin`:
 
@@ -331,11 +331,11 @@ New publications create an open PR. Ask for a draft to use `draft: true` on `git
 
 The account arrow beside **Publish PR** appears when both accounts are available. With only My GitHub, **Publish as @account** publishes in one click. An existing `gh` login in the Gateway's environment also works; a login on your browser's computer does not. Agent `git` and `gh` commands are separate and keep their own credentials; see [`tools.github`](/gateway/config-tools#tools-github).
 
-**Publish a local checkout.** Use `github_publish` with `workspacePath`. Aurotrone creates one publication task per conversation and checkout, and publishing again updates its branch and PR. The source checkout is never changed. The checkout must be inside an agent workspace, or, with `operator.write`, an unowned [managed worktree](/concepts/managed-worktrees) such as one made with `aurotrone worktrees create`. Other Gateway paths require `operator.admin`. In a writable sandbox-backed conversation, select an existing PR with `prepare_pr`. For conversations from an earlier version, see [managed workspace recovery](/concepts/managed-worktrees#session-worktrees).
+**Publish a local checkout.** Use `github_publish` with `workspacePath`. Max creates one publication task per conversation and checkout, and publishing again updates its branch and PR. The source checkout is never changed. The checkout must be inside an agent workspace, or, with `operator.write`, an unowned [managed worktree](/concepts/managed-worktrees) such as one made with `max worktrees create`. Other Gateway paths require `operator.admin`. In a writable sandbox-backed conversation, select an existing PR with `prepare_pr`. For conversations from an earlier version, see [managed workspace recovery](/concepts/managed-worktrees#session-worktrees).
 
-**Invited participants.** A **Participate** turn can use only the shared publisher, when its role allows `github_publish`, and only for the invited conversation or its own task source. The PR includes `Requested by <participant name> via Aurotrone`, and later edits must keep it. Participants cannot merge or close PRs. Losing the invitation stops queued publication; a started one may finish.
+**Invited participants.** A **Participate** turn can use only the shared publisher, when its role allows `github_publish`, and only for the invited conversation or its own task source. The PR includes `Requested by <participant name> via Max`, and later edits must keep it. Participants cannot merge or close PRs. Losing the invitation stops queued publication; a started one may finish.
 
-**Cloud workers.** Aurotrone cloud workers use the shared identity, which must be able to read the session and PR base repositories. Personal publication works while the worker is idle or after Stop. Remote sessions sourced from a Gateway worktree need **Stop cloud device…** first.
+**Cloud workers.** Max cloud workers use the shared identity, which must be able to read the session and PR base repositories. Personal publication works while the worker is idle or after Stop. Remote sessions sourced from a Gateway worktree need **Stop cloud device…** first.
 
 **When publication fails:**
 

@@ -14,7 +14,7 @@ import {
 } from "../agents/tool-policy.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
 import { captureRuntimeConfigAsyncReader } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { logWarn } from "../logger.js";
 import { routeLogsToStderr } from "../logging/console.js";
@@ -28,7 +28,7 @@ import { resolveToolsMcpAgentId, resolveToolsMcpSessionContext } from "./agent-s
 import { createToolsMcpServer, serveRegisteredToolsMcpServer } from "./tools-stdio-server.js";
 
 export async function acquirePluginToolsForMcp(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId?: string;
 }): Promise<PluginToolRegistryAcquisition> {
   const { config } = params;
@@ -82,7 +82,7 @@ export function createPluginToolsMcpServer(params: {
   tools: AnyAgentTool[];
   sdkResourceHost?: LegacyPluginSdkResourceHost;
 }): Server {
-  return createToolsMcpServer({ name: "aurotrone-plugin-tools", ...params });
+  return createToolsMcpServer({ name: "max-plugin-tools", ...params });
 }
 
 export async function servePluginToolsMcp(): Promise<void> {

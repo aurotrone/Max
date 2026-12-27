@@ -18,9 +18,9 @@ it("retains only explicit authenticated program metadata and distinguishes empty
       cyber,
     })),
   ).toEqual([
-    { modelId: "blue", runtimeId: "aurotrone", cyber: ["standard", "daybreak_blue"] },
+    { modelId: "blue", runtimeId: "max", cyber: ["standard", "daybreak_blue"] },
     { modelId: "blue", runtimeId: "codex", cyber: ["standard", "daybreak_blue"] },
-    { modelId: "none", runtimeId: "aurotrone", cyber: [] },
+    { modelId: "none", runtimeId: "max", cyber: [] },
     { modelId: "none", runtimeId: "codex", cyber: [] },
   ]);
 });

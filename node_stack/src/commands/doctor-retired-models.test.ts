@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
+import { collectConfiguredModelRefs } from "@max/model-catalog-core/configured-model-refs";
 import { expect, it, vi } from "vitest";
 import { resolveAgentModelFallbacksOverride } from "../agents/agent-scope.js";
 import { loadPersistedAuthProfileStore } from "../agents/auth-profiles/persisted.js";
@@ -181,7 +181,7 @@ it("keeps a shared default and local successor routing policy", async () => {
   };
   main.model = retiredModel;
   main.models = {
-    [retiredModel]: { alias: "local-old", agentRuntime: { id: "aurotrone" } },
+    [retiredModel]: { alias: "local-old", agentRuntime: { id: "max" } },
     [currentModel]: {
       alias: "local-current",
       agentRuntime: { id: "codex" },
@@ -263,7 +263,7 @@ it("repairs persisted cron primary and fallbacks in the existing post-config-wri
   });
   expect(result.changes.join("\n")).toContain("inherit");
   expect(saved.enabled).toBe(false);
-  expect(result.changes.join("\n")).toContain("aurotrone automations enable retired-cron");
+  expect(result.changes.join("\n")).toContain("max automations enable retired-cron");
 });
 
 it.each([

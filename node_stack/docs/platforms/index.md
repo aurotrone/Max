@@ -6,7 +6,7 @@ read_when:
 title: "Platforms"
 ---
 
-Aurotrone core is written in TypeScript. **Node is the primary, default, and
+Max core is written in TypeScript. **Node is the primary, default, and
 recommended runtime**. Bun 1.4.4+ builds with WAL-reset-safe `node:sqlite` can run
 the CLI, Gateway, and managed node host as an explicit opt-in; see
 [Bun](/install/bun).
@@ -43,24 +43,24 @@ WSL2 for the most Linux-compatible Gateway runtime.
 - Install guide: [Getting Started](/start/getting-started)
 - Windows Hub: [Windows](/platforms/windows)
 - Gateway runbook: [Gateway](/gateway)
-- Mobile release evidence: [Mobile store release readiness](https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mobile-store-release-readiness.md)
+- Mobile release evidence: [Mobile store release readiness](https://github.com/max/Max/blob/main/contributing/platforms/mobile-store-release-readiness.md)
 - Gateway configuration: [Configuration](/gateway/configuration)
-- Service status: `aurotrone gateway status`
+- Service status: `max gateway status`
 
 ## Gateway service install (CLI)
 
 Use one of these (all supported):
 
-- Wizard (recommended): `aurotrone onboard --install-daemon`
-- Direct: `aurotrone gateway install`
-- Configure flow: `aurotrone configure` → select **Gateway service**
-- Repair/migrate: `aurotrone doctor` (offers to install or fix the service)
+- Wizard (recommended): `max onboard --install-daemon`
+- Direct: `max gateway install`
+- Configure flow: `max configure` → select **Gateway service**
+- Repair/migrate: `max doctor` (offers to install or fix the service)
 
 The service target depends on OS:
 
-- macOS: LaunchAgent (`ai.aurotrone.gateway`, or `ai.aurotrone.<profile>` for a named profile)
-- Linux/WSL2: systemd user service (`aurotrone-gateway[-<profile>].service`)
-- Native Windows: Scheduled Task (`Aurotrone Gateway` or `Aurotrone Gateway (<profile>)`), with a per-user Startup-folder login item fallback if task creation is denied
+- macOS: LaunchAgent (`ai.max.gateway`, or `ai.max.<profile>` for a named profile)
+- Linux/WSL2: systemd user service (`max-gateway[-<profile>].service`)
+- Native Windows: Scheduled Task (`Max Gateway` or `Max Gateway (<profile>)`), with a per-user Startup-folder login item fallback if task creation is denied
 
 ## Related
 

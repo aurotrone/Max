@@ -3,7 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { settleReplyDispatcher } from "../../auto-reply/dispatch-dispatcher.js";
 import type { ReplyDispatchRuntimeInfo } from "../../auto-reply/reply/reply-dispatcher.types.js";
 import type { ReplyPayload } from "../../auto-reply/types.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { forceFullGc } from "../../test-utils/retention.js";
 import { makeAssistantMessageFixture } from "../test-helpers/assistant-message-fixtures.js";
 import { classifyEmbeddedAgentRunResultForModelFallback } from "./result-fallback-classifier.js";
@@ -34,7 +34,7 @@ function requestPermissionChange(
   return withAuthorizedPermissionChange(change.owner, mode, () => change.request(mode));
 }
 
-function createPluginHarnessRunParams(state: AurotroneTestState) {
+function createPluginHarnessRunParams(state: MaxTestState) {
   return {
     ...createOverflowRunParams(state),
     provider: "openai",
@@ -43,7 +43,7 @@ function createPluginHarnessRunParams(state: AurotroneTestState) {
   } as const;
 }
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 describe("embedded run permissions and timeout delivery", () => {
   let runEmbeddedAgent: TestRunEmbeddedAgent;

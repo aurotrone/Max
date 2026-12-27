@@ -1,6 +1,6 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 import {
   withSessionEntryCreationPublication,
@@ -240,7 +240,7 @@ export async function createSessionActorEntryWithTranscriptInScope<TError>(
     return undefined;
   }
   try {
-    const env = { ...scope.env, AUROTRONE_STATE_DIR: path.resolve(binding.path, "../../../..") };
+    const env = { ...scope.env, MAX_STATE_DIR: path.resolve(binding.path, "../../../..") };
     return await createSessionActorEntryWithTranscript(binding, env, createEntry, options);
   } finally {
     await binding.actor.release();

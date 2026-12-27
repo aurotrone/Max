@@ -1,4 +1,4 @@
-import { safeParseJson } from "@aurotrone/normalization-core";
+import { safeParseJson } from "@max/normalization-core";
 import {
   ErrorCodes,
   missingScopeErrorShape,

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasExplicitChannelConfig } from "./channel-presence-policy.js";
 import {
   resolveEffectivePluginActivationState,
@@ -12,7 +12,7 @@ export function canStartConfiguredChannelPlugin(params: {
   id: string;
   origin: PluginOrigin;
   channelIds?: readonly string[];
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginsConfig: NormalizedPluginsConfig;
   activationSource: PluginActivationConfigSource;
 }): boolean {

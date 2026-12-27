@@ -2,30 +2,30 @@ import {
   extensionForMime,
   getFileExtension,
   normalizeMimeType,
-} from "aurotrone/plugin-sdk/media-mime";
+} from "max/plugin-sdk/media-mime";
 import type {
   AudioTranscriptionConfigContext,
   AudioTranscriptionRequest,
   MediaUnderstandingProvider,
-} from "aurotrone/plugin-sdk/media-understanding";
+} from "max/plugin-sdk/media-understanding";
 import {
   findNormalizedProviderValue,
   hasConfiguredSecretInput,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import {
   collectProviderApiKeysForExecution,
   executeWithApiKeyRotation,
   isProviderAuthError,
   requireApiKey,
   resolveApiKeyForProvider,
-} from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/provider-auth-runtime";
 import {
   postJsonResponse,
   providerOperationRetryConfig,
   resolveProviderHttpRequestConfig,
   transcribeOpenAiCompatibleAudio,
-} from "aurotrone/plugin-sdk/provider-http";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-http";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { classifyOpenAIBaseUrl, OPENAI_API_BASE_URL } from "./base-url.js";
 import { OPENAI_DEFAULT_AUDIO_TRANSCRIPTION_MODEL } from "./default-models.js";
 import { OPENAI_BATCH_TRANSCRIPTION_DEFAULTS } from "./model-profiles/batch-transcription.generated.js";

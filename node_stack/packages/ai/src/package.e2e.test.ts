@@ -20,13 +20,13 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const names = (list: string) => list.trim().split(/\s+/u);
 
 const compatibility = {
-  "@aurotrone/ai/provider-types": {
+  "@max/ai/provider-types": {
     values: ["PROVIDER_CONTEXT_HANDOFF", "PROVIDER_MODEL_INPUT", "resolveProviderContext"],
     types: names(`AudioContent MediaContent ModelInputContent ProviderContext ProviderContextHandoff
       ProviderMessage ProviderModel ProviderStreamFunction ProviderStreamOptions
       ProviderUserMessage VideoContent`),
   },
-  "@aurotrone/ai/providers": {
+  "@max/ai/providers": {
     values: names(`BUILT_IN_API_PROVIDER_SOURCE_ID registerBuiltInApiProviders resetApiProviders
       OPENAI_PROMPT_CACHE_KEY_MAX_LENGTH clampOpenAIPromptCacheKey`),
     types: [],
@@ -95,7 +95,7 @@ function compatibilityTypeSource(specifiers: string[]): string {
   ].join("\n");
 }
 
-it("@aurotrone/ai packed package installs externally with public exports and shared entry state", async () => {
+it("@max/ai packed package installs externally with public exports and shared entry state", async () => {
   const repoRoot = process.cwd();
   const packageRoot = path.join(repoRoot, "packages", "ai");
   const manifest = JSON.parse(
@@ -108,7 +108,7 @@ it("@aurotrone/ai packed package installs externally with public exports and sha
   if (!nodeTypesVersion) {
     throw new Error("root package is missing the @types/node version used by package checks");
   }
-  const tempDir = tempDirs.make("aurotrone-ai-consumer-");
+  const tempDir = tempDirs.make("max-ai-consumer-");
   const writeJson = (name: string, value: unknown) =>
     fs.writeFile(path.join(tempDir, name), JSON.stringify(value));
 
@@ -133,13 +133,13 @@ it("@aurotrone/ai packed package installs externally with public exports and sha
   );
   const importScript = `
       const assert = (await import("node:assert/strict")).default;
-      const runtimeKey = Symbol.for("aurotrone.ai.defaultRuntime");
+      const runtimeKey = Symbol.for("max.ai.defaultRuntime");
       assert.equal(globalThis[runtimeKey], undefined);
-      const resources = await import("@aurotrone/ai/internal/session-resources");
+      const resources = await import("@max/ai/internal/session-resources");
       assert.equal(globalThis[runtimeKey], undefined);
       const specifiers = ${JSON.stringify(specifiers)};
       await Promise.all(specifiers.map((specifier) => import(specifier)));
-      const runtime = await import("@aurotrone/ai/internal/runtime");
+      const runtime = await import("@max/ai/internal/runtime");
       for (const name of ["cleanupSessionResources", "registerSessionResourceCleanup", "getSessionResourceOwnerId"]) {
         assert.equal(resources[name], runtime[name], name + " was split across package entries");
       }
@@ -157,8 +157,8 @@ it("@aurotrone/ai packed package installs externally with public exports and sha
           throw new Error(specifier + " missing runtime exports: " + missing.join(", "));
         }
       }
-      const body = await import("@aurotrone/ai/internal/model-request-body");
-      const legacy = await import("@aurotrone/ai/internal/openai");
+      const body = await import("@max/ai/internal/model-request-body");
+      const legacy = await import("@max/ai/internal/openai");
       const options = {};
       let encodings = 0;
       legacy.modelRequestBodyState(options).encode = async (payload) => {

@@ -354,7 +354,7 @@ function PluginContributionsContent(props: ContributionsProps, host: Contributio
                       </button>
                     }
                   >
-                    <aurotrone-tooltip prop:content={actionLabel(action())}>
+                    <max-tooltip prop:content={actionLabel(action())}>
                       <button
                         class="agent-chat__input-btn agent-chat__composer-action"
                         type="button"
@@ -369,7 +369,7 @@ function PluginContributionsContent(props: ContributionsProps, host: Contributio
                           }
                         />
                       </button>
-                    </aurotrone-tooltip>
+                    </max-tooltip>
                   </Show>
                 )}
               </For>
@@ -449,7 +449,7 @@ function ActionCompletion(props: { promise: Promise<void> }) {
   return <>{completion()}</>;
 }
 
-defineSolidBridge<ContributionsProps>("aurotrone-plugin-contributions", PluginContributionsContent, {
+defineSolidBridge<ContributionsProps>("max-plugin-contributions", PluginContributionsContent, {
   properties: {
     kind: { default: "navigation", attribute: false },
     sessionKey: { default: "", attribute: false },
@@ -467,6 +467,6 @@ defineSolidBridge<ContributionsProps>("aurotrone-plugin-contributions", PluginCo
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-plugin-contributions": ContributionsElement;
+    "max-plugin-contributions": ContributionsElement;
   }
 }

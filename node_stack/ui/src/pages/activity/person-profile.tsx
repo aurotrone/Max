@@ -245,12 +245,12 @@ export function PersonProfileHeader(props: {
   };
   const label = () => presenceViewerLabel(shown());
   const canManage = () =>
-    context.config.current.aurotroneIdEnabled === true &&
+    context.config.current.maxIdEnabled === true &&
     hasOperatorAdminAccess(gateway.read().snapshot.hello?.auth ?? null);
   return (
     <header class="activity-profile__header" data-activity-identity={props.person.id}>
       <span class="activity-profile__avatar">
-        <aurotrone-viewer-avatar
+        <max-viewer-avatar
           prop:identity={{ type: "profile", id: props.person.id }}
           prop:user={shown()}
           prop:markAsViewer={false}

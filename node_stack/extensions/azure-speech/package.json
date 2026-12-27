@@ -1,13 +1,13 @@
 {
-  "name": "@aurotrone/azure-speech",
+  "name": "@max/azure-speech",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone Azure Speech plugin",
+  "description": "Max Azure Speech plugin",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

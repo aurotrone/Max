@@ -56,7 +56,7 @@ export function describeAutomaticCleanup(artifacts: readonly RecoveryCleanupArti
     `Update backup cleanup removed ${removed.length} ${removed.length === 1 ? "item" : "items"} (${sizeOf(removedBytes)}).`,
     kept.length ? `Kept ${kept.length} the updater still needs.` : "",
     unproven.length
-      ? `Kept ${unproven.length} not provably created by the updater (${sizeOf(unprovenBytes)}); to decide about them, ask your agent with aurotrone triage.`
+      ? `Kept ${unproven.length} not provably created by the updater (${sizeOf(unprovenBytes)}); to decide about them, ask your agent with max triage.`
       : "",
   ]
     .filter(Boolean)
@@ -65,9 +65,9 @@ export function describeAutomaticCleanup(artifacts: readonly RecoveryCleanupArti
     ...removed.map((item) => `Removed ${item.path} (${sizeOf(item.removedBytes ?? 0)}).`),
     ...unproven.map(
       (item) =>
-        `Kept: not provably ours: ${item.path} (${sizeOf(item.bytes)}). Ask your agent with aurotrone triage${
+        `Kept: not provably ours: ${item.path} (${sizeOf(item.bytes)}). Ask your agent with max triage${
           item.reason === "unmanifested-recovery-original"
-            ? `, or stop the Gateway (aurotrone gateway stop) and remove it yourself with aurotrone update cleanup --include-unmanifested ${(process.platform === "win32" ? quotePowerShellArg : quoteCliArg)(item.path)}`
+            ? `, or stop the Gateway (max gateway stop) and remove it yourself with max update cleanup --include-unmanifested ${(process.platform === "win32" ? quotePowerShellArg : quoteCliArg)(item.path)}`
             : ""
         }.`,
     ),
@@ -80,7 +80,7 @@ export function describeAutomaticCleanup(artifacts: readonly RecoveryCleanupArti
     lines.length > LISTED_LINES
       ? [
           ...lines.slice(0, LISTED_LINES - 1),
-          `${lines.length - LISTED_LINES + 1} more; see aurotrone update cleanup --dry-run.`,
+          `${lines.length - LISTED_LINES + 1} more; see max update cleanup --dry-run.`,
         ]
       : lines;
   const problems = [
@@ -92,7 +92,7 @@ export function describeAutomaticCleanup(artifacts: readonly RecoveryCleanupArti
       : "",
   ].filter(Boolean);
   const warning = problems.length
-    ? `${problems.join(" ")} The update outcome is unchanged and the next update retries; ask your agent with aurotrone triage, or inspect with aurotrone update cleanup --dry-run.`
+    ? `${problems.join(" ")} The update outcome is unchanged and the next update retries; ask your agent with max triage, or inspect with max update cleanup --dry-run.`
     : undefined;
   return { diagnostics: [summary, ...listed], ...(warning ? { warning } : {}) };
 }

@@ -259,7 +259,7 @@ export async function runMatrixQaE2eeArtifactRedactionScenario(
       return {
         details: [
           "decrypted E2EE payload reached in-memory assertions only",
-          "observed-event artifacts redact body/formatted_body unless AUROTRONE_QA_MATRIX_CAPTURE_CONTENT=1",
+          "observed-event artifacts redact body/formatted_body unless MAX_QA_MATRIX_CAPTURE_CONTENT=1",
           `encrypted room id: ${result.roomId}`,
           `isolated driver user: ${driverUserId}`,
           ...buildMatrixReplyDetails("E2EE reply", result.reply),

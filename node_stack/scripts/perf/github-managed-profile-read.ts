@@ -22,7 +22,7 @@ const iterations = 500;
 const parent = path.resolve(".local/github-profile-read");
 fs.mkdirSync(parent, { recursive: true });
 const root = fs.mkdtempSync(path.join(parent, "synthetic-"));
-process.env.AUROTRONE_STATE_DIR = root;
+process.env.MAX_STATE_DIR = root;
 const current: typeof import("../../src/agents/github-tool-identity.js") = candidateModule
   ? await import(pathToFileURL(path.resolve(candidateModule)).href)
   : await import("../../src/agents/github-tool-identity.js");
@@ -34,7 +34,7 @@ const baselineOwner: typeof current = await import(
   ).href
 );
 const profileId = current.createManagedGitHubProfileId();
-const env = { AUROTRONE_STATE_DIR: root };
+const env = { MAX_STATE_DIR: root };
 const profileDir = current.resolveManagedGitHubProfileDir({
   agentId: "synthetic",
   scope: "system",

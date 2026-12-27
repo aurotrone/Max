@@ -1,5 +1,5 @@
-import { formatCompactTokenCount } from "@aurotrone/normalization-core";
-import { asNonNegativeFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { formatCompactTokenCount } from "@max/normalization-core";
+import { asNonNegativeFiniteNumber } from "@max/normalization-core/number-coercion";
 import { promptCacheHitRate } from "../shared/prompt-cache-hit-rate.js";
 
 export function formatTokenCount(value?: number): string {

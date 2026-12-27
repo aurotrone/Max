@@ -19,16 +19,16 @@ import type { PluginDoctorCronJob } from "../../plugins/doctor-contract-module.j
 import { createDeferredCore } from "../../shared/deferred.js";
 import { resolveGlobalMap } from "../../shared/global-singleton.js";
 import { isLiveStateRead } from "../../state/artifact-preserving-state-reads.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../../state/max-state-db-async-lifecycle.js";
 import {
-  captureAurotroneStateDatabaseReadAdmission,
-  registerAurotroneStateDatabaseAsyncResource,
-  registerAurotroneStatePathAsyncResource,
-} from "../../state/aurotrone-state-db-cache.js";
-import { isStatePostgres } from "../../state/aurotrone-state-db-engine.js";
-import { isArtifactPreservingStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  captureMaxStateDatabaseReadAdmission,
+  registerMaxStateDatabaseAsyncResource,
+  registerMaxStatePathAsyncResource,
+} from "../../state/max-state-db-cache.js";
+import { isStatePostgres } from "../../state/max-state-db-engine.js";
+import { isArtifactPreservingStateRead } from "../../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { restoreCronLoadError } from "./load-error.js";
 import { resolveCronStoreKeyAsync } from "./paths.js";
 import type {
@@ -43,7 +43,7 @@ import type { CronRunRecord } from "./run-history.types.js";
 import type { LoadedCronStore } from "./types.js";
 
 type CronReadPool = WorkerTaskPool<CronReadOnlyRequest, Extract<CronReadOnlyResult, { ok: true }>>;
-const readPools = resolveGlobalMap<string, CronReadPool>(Symbol.for("aurotrone.cronReadPools"));
+const readPools = resolveGlobalMap<string, CronReadPool>(Symbol.for("max.cronReadPools"));
 
 function createReadPool(): CronReadPool {
   ensureSqliteLibrarySelected();
@@ -61,7 +61,7 @@ function createReadPool(): CronReadPool {
 }
 
 function retainedReadPool(
-  admission: ReturnType<typeof captureAurotroneStateDatabaseReadAdmission>,
+  admission: ReturnType<typeof captureMaxStateDatabaseReadAdmission>,
 ): CronReadPool {
   const key = admission.coordinationKey;
   let pool = readPools.get(key);
@@ -69,7 +69,7 @@ function retainedReadPool(
     pool = createReadPool();
     readPools.set(key, pool);
     const retained = pool;
-    const unregister = registerAurotroneStatePathAsyncResource(admission, async () => {
+    const unregister = registerMaxStatePathAsyncResource(admission, async () => {
       await retained.close();
       readPools.delete(key);
       unregister();
@@ -92,7 +92,7 @@ export async function loadCronJobsStoreWithConfigJobsReadOnly(
   storePath: string,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<LoadedCronStore> {
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const storeKey = await resolveCronStoreKeyAsync(storePath, env, context);
   return loadCronJobsStoreWithConfigJobsReadOnlyByKey(storeKey, env);
 }
@@ -108,7 +108,7 @@ export async function readCronJobOwnerRowsReadOnly(
   storePath: string,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<CronOwnerInspectionRow[]> {
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const storeKey = await resolveCronStoreKeyAsync(storePath, env, context);
   return (await readCronState({ storeKey, env, inspect: "owners" })).owners ?? [];
 }
@@ -136,14 +136,14 @@ async function readCronState({
   history?: CronReadOnlyRequest["history"];
   inspect?: CronReadOnlyRequest["inspect"];
 }): Promise<Extract<CronReadOnlyResult, { ok: true }>> {
-  const statePath = resolveAurotroneStateSqlitePath(env);
+  const statePath = resolveMaxStateSqlitePath(env);
   if (!(await canAccess(statePath))) {
     return { ok: true };
   }
-  const admission = captureAurotroneStateDatabaseReadAdmission(statePath);
+  const admission = captureMaxStateDatabaseReadAdmission(statePath);
   const identity = admission.identity;
   const canonicalPath = identity.canonicalPath;
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   const preserveArtifacts =
     !isStatePostgres() &&
     (storeKey === undefined ||
@@ -207,7 +207,7 @@ async function readCronState({
       }
     },
   };
-  const unregister = registerAurotroneStateDatabaseAsyncResource(resource);
+  const unregister = registerMaxStateDatabaseAsyncResource(resource);
   const run = async () => {
     let loaded: Extract<CronReadOnlyResult, { ok: true }> = { ok: true };
     const failures: unknown[] = [];

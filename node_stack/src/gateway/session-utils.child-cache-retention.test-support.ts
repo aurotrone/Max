@@ -3,7 +3,7 @@ import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -18,12 +18,12 @@ await withStateDirEnv("session-row-retention-", async ({ stateDir }) => {
   const retired: WeakRef<SessionEntry>[] = [];
   const control = new WeakRef<SessionEntry>({ sessionId: "uncached", updatedAt: 1 });
   const model = "retention-fixture/model";
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       entries: { main: {} },
       defaults: {
         model,
-        models: { [model]: { agentRuntime: { id: "aurotrone" } } },
+        models: { [model]: { agentRuntime: { id: "max" } } },
       },
     },
   };

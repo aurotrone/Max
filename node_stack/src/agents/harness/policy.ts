@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ProviderRouteOverridePresence } from "../../plugin-sdk/provider-model-types.js";
 import {
   AUTO_AGENT_RUNTIME_ID,
@@ -24,14 +24,14 @@ export function resolveAgentHarnessPolicy(
     modelApi?: string | null;
     modelBaseUrl?: unknown;
     requestTransportOverrides?: ProviderRouteOverridePresence;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     env?: NodeJS.ProcessEnv;
     resolveOpenAIProviderRoutes?: Parameters<typeof resolveOpenAIImplicitAgentRuntime>[1];
   } & AgentRuntimePolicyScope,
   configured = resolveModelRuntimePolicy(params),
 ): AgentHarnessPolicy {
   if (params.config?.cloudWorkers?.requiredProfile) {
-    return { runtime: "aurotrone", runtimeSource: "implicit" };
+    return { runtime: "max", runtimeSource: "implicit" };
   }
   const configuredRuntime = normalizeOptionalAgentRuntimeId(configured.policy?.id);
   const runtime =

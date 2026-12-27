@@ -11,10 +11,10 @@ import {
 } from "../../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { MAX_STATE_SCHEMA_SQL } from "../../state/max-state-schema.js";
 import { createUnsafeIndexDrift } from "../../state/sqlite-index-drift.test-support.js";
 import { admitUpdateCommandRun, completeUpdateCommandRun } from "./update-command-run.js";
 
@@ -24,30 +24,30 @@ vi.mock("../../daemon/service.js", () => ({
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
 function seededOrphans() {
   const root = dirs.make("update-task-delivery-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
   for (const key of [
-    "AUROTRONE_UPDATE_RUN_ID",
-    "AUROTRONE_UPDATE_RUN_HANDOFF",
-    "AUROTRONE_POST_CORE_UPDATE",
-    "AUROTRONE_SUPERVISOR_MODE",
+    "MAX_UPDATE_RUN_ID",
+    "MAX_UPDATE_RUN_HANDOFF",
+    "MAX_POST_CORE_UPDATE",
+    "MAX_SUPERVISOR_MODE",
   ]) {
     vi.stubEnv(key, undefined);
   }
   const env = { ...process.env };
-  const filename = resolveAurotroneStateSqlitePath(env);
+  const filename = resolveMaxStateSqlitePath(env);
   fs.mkdirSync(path.dirname(filename), { recursive: true });
   using db = new DatabaseSync(filename);
-  db.exec(AUROTRONE_STATE_SCHEMA_SQL);
-  db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION}; PRAGMA foreign_keys = OFF;`);
+  db.exec(MAX_STATE_SCHEMA_SQL);
+  db.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION}; PRAGMA foreign_keys = OFF;`);
   db.prepare("INSERT INTO schema_meta VALUES ('primary','global',?,NULL,'2026.9.4',1,1)").run(
-    AUROTRONE_STATE_SCHEMA_VERSION,
+    MAX_STATE_SCHEMA_VERSION,
   );
   db.exec(`INSERT INTO task_runs
     (task_id,runtime,owner_key,scope_kind,task,status,delivery_status,notify_policy,created_at)
@@ -87,7 +87,7 @@ const queryOne = (filename: string, sql: string) =>
 function recoveryDirectories(filename: string) {
   return fs
     .readdirSync(path.dirname(filename))
-    .filter((name) => name.startsWith("aurotrone-task-delivery-recovery-"));
+    .filter((name) => name.startsWith("max-task-delivery-recovery-"));
 }
 
 function expectUnadmitted(f: ReturnType<typeof seededOrphans>) {
@@ -101,7 +101,7 @@ it("keeps repairable task-delivery state unchanged during update preview", async
     admitUpdateCommandRun({ env: process.env, opts: { dryRun: true }, root: f.root }).then(
       () => "admitted",
     ),
-  ).rejects.toThrow(/orphaned task delivery rows[\s\S]*aurotrone doctor --fix/iu);
+  ).rejects.toThrow(/orphaned task delivery rows[\s\S]*max doctor --fix/iu);
   expectUnadmitted(f);
   expect(recoveryDirectories(f.filename)).toEqual([]);
 });
@@ -196,13 +196,13 @@ it("reports repairable orphans and Doctor next action for foreign-gateway admiss
       processNamespace: readGatewayLockProcessNamespace(),
       ownerId: randomUUID(),
       createdAt: new Date().toISOString(),
-      configPath: path.join(f.root, "aurotrone.json"),
+      configPath: path.join(f.root, "max.json"),
       role: "gateway",
     }),
     parsePayload: parseGatewayLockPayload,
   });
   try {
-    expect(f.createRun).toThrow(/orphaned task delivery rows[\s\S]*aurotrone doctor --fix/iu);
+    expect(f.createRun).toThrow(/orphaned task delivery rows[\s\S]*max doctor --fix/iu);
     expectUnadmitted(f);
   } finally {
     owner?.release();

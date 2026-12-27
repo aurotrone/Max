@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { NativeSubagentRuntime } from "../../plugins/runtime/types-native-subagent.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   hasOwedSessionSpawn,
   mergeAcceptedSessionSpawnsForRun,
@@ -24,7 +24,7 @@ const owner = {
   expectedRequester: { sessionId: "parent", lifecycleRevision: "revision-2" },
 };
 const withRegistry = (run: () => Promise<void>) =>
-  withAurotroneTestState({ env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } }, run);
+  withMaxTestState({ env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } }, run);
 
 async function collect({
   signal,
@@ -114,10 +114,10 @@ describe("native collector requester ownership", () => {
 
 describe("collector receipts", () => {
   it("settles terminal results collected by Code Mode and agents_wait on the admitted run", async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "native-collector-receipts",
-        env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" },
+        env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" },
       },
       async () => {
         const done = (id: string) => ({

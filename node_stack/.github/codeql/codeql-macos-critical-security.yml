@@ -1,4 +1,4 @@
-name: aurotrone-codeql-macos-critical-security
+name: max-codeql-macos-critical-security
 
 disable-default-queries: true
 

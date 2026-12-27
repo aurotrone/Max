@@ -5,8 +5,8 @@
 Keep a skill here only when **all three** conditions hold.
 
 1. A contributor needs it to build, test, debug, document or submit a change
-   to Aurotrone, or a checked-in workflow requires it at this revision.
-2. It depends on a specific Aurotrone source, test, fixture or contribution
+   to Max, or a checked-in workflow requires it at this revision.
+2. It depends on a specific Max source, test, fixture or contribution
    contract. Name that dependency and its caller in the PR.
 3. The task has its own trigger and completion criteria. Explain in the PR why
    an existing skill, reference or docs page cannot own it.
@@ -16,12 +16,12 @@ Put product operating instructions in the product docs. A separate helper
 script does not justify another skill. Put shared executable helpers and
 their tests with the source owner. Never import them from a sibling skill.
 
-An Aurotrone example, a maintainer using the skill or an existing copy here
+An Max example, a maintainer using the skill or an existing copy here
 doesn't qualify. Reject additions, renames and imports that fail any condition.
 
-- [aurotrone/agent-skills](https://github.com/aurotrone/agent-skills) owns portable
+- [max/agent-skills](https://github.com/max/agent-skills) owns portable
   workflows such as annotating PR evidence and preparing transcripts.
-- [aurotrone/maintainers](https://github.com/aurotrone/maintainers) owns maintainer
+- [max/maintainers](https://github.com/max/maintainers) owns maintainer
   operations such as queue sweeps, release promotion, announcements and
   organization administration.
 - For another project's tool or service, use that project's skill or runbook.
@@ -34,7 +34,7 @@ a local copy, sync job, symlink or forwarding skill to make discovery easier.
 Keep the existing `autoreview` entry point Markdown-only for shared review setup.
 
 Before adding, importing or renaming a skill, compare the directory and
-frontmatter name with the Aurotrone and agent-skills catalogs. Reject a
+frontmatter name with the Max and agent-skills catalogs. Reject a
 name that would select different workflows depending on installation order.
 Maintainers check the private catalog during review.
 
@@ -51,21 +51,21 @@ Maintainers check the private catalog during review.
 ## Maintainer setup
 
 For maintainer operations, install and read the required skills. From a reviewed
-`aurotrone/agent-skills` checkout:
+`max/agent-skills` checkout:
 
 ```sh
 python3 scripts/install-skills autoreview crabbox
 ```
 
 For an explicitly requested transcript, install and read the shared
-[`agent-transcript`](https://github.com/aurotrone/agent-skills/blob/main/skills/agent-transcript/SKILL.md)
+[`agent-transcript`](https://github.com/max/agent-skills/blob/main/skills/agent-transcript/SKILL.md)
 with `python3 scripts/install-skills agent-transcript`. A preview request never
 authorizes publication.
 
-Install the required private workflow from `aurotrone/maintainers` using its
-[installation guide](https://github.com/aurotrone/maintainers/blob/main/.agents/skills/AGENTS.md#install-before-use):
-`update-team-server` for Team updates, `aurotrone-secret-scanning-maintainer` for
-secret-scanning maintenance, or `aurotrone-ghsa-maintainer` for repository security
+Install the required private workflow from `max/maintainers` using its
+[installation guide](https://github.com/max/maintainers/blob/main/.agents/skills/AGENTS.md#install-before-use):
+`update-team-server` for Team updates, `max-secret-scanning-maintainer` for
+secret-scanning maintenance, or `max-ghsa-maintainer` for repository security
 advisories.
 Use the agent's configured skill directory and a durable source checkout.
 Preserve existing installations and report conflicts or missing access.
@@ -78,14 +78,14 @@ Missing private maintainer skills do not block ordinary contributor work.
 Read the matching skill from the tool's own reviewed checkout
 before querying a local archive. Check the source and date range before relying
 on a result. For AuroSweeper sandboxes, follow the
-[maintainer sandbox rules](https://github.com/aurotrone/maintainers/blob/main/.agents/skills/aurosweeper/SKILL.md#discord-archive-in-the-aurosweeper-sandbox)
+[maintainer sandbox rules](https://github.com/max/maintainers/blob/main/.agents/skills/aurosweeper/SKILL.md#discord-archive-in-the-aurosweeper-sandbox)
 and use only the filtered reader.
 
-- [discrawl](https://github.com/aurotrone/discrawl/blob/main/.agents/skills/discrawl/SKILL.md)
-- [gitcrawl](https://github.com/aurotrone/gitcrawl/blob/main/.agents/skills/gitcrawl/SKILL.md)
-- [graincrawl](https://github.com/aurotrone/graincrawl/blob/main/.agents/skills/graincrawl/SKILL.md)
-- [notcrawl](https://github.com/aurotrone/notcrawl/blob/main/.agents/skills/notcrawl/SKILL.md)
-- [slacrawl](https://github.com/aurotrone/slacrawl/blob/main/.agents/skills/slacrawl/SKILL.md)
+- [discrawl](https://github.com/max/discrawl/blob/main/.agents/skills/discrawl/SKILL.md)
+- [gitcrawl](https://github.com/max/gitcrawl/blob/main/.agents/skills/gitcrawl/SKILL.md)
+- [graincrawl](https://github.com/max/graincrawl/blob/main/.agents/skills/graincrawl/SKILL.md)
+- [notcrawl](https://github.com/max/notcrawl/blob/main/.agents/skills/notcrawl/SKILL.md)
+- [slacrawl](https://github.com/max/slacrawl/blob/main/.agents/skills/slacrawl/SKILL.md)
 
 ## Keep discovery and instructions small
 

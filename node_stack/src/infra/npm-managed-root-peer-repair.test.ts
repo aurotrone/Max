@@ -3,14 +3,14 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as processExec from "../process/exec.js";
 import { expectedNpmCommand } from "../test-utils/npm-command.js";
-import { repairManagedNpmRootAurotronePeer } from "./npm-managed-root.js";
+import { repairManagedNpmRootMaxPeer } from "./npm-managed-root.js";
 import {
   readManifest,
   successfulSpawn,
   useManagedNpmRootFixture,
   writeFixtureJson,
 } from "./npm-managed-root.test-support.js";
-import * as aurotroneRoot from "./aurotrone-root.js";
+import * as maxRoot from "./max-root.js";
 
 const makeTempRoot = useManagedNpmRootFixture();
 afterEach(() => vi.restoreAllMocks());
@@ -27,23 +27,23 @@ async function writeManagedPeerMetadata(
   peerName: string,
   peerVersion: string,
 ): Promise<void> {
-  const dependencies = { aurotrone: version, [peerName]: peerVersion };
+  const dependencies = { max: version, [peerName]: peerVersion };
   await writeFixtureJson(path.join(npmRoot, "package.json"), { private: true, dependencies });
   await writeFixtureJson(path.join(npmRoot, "package-lock.json"), {
     lockfileVersion: 3,
     packages: {
       "": { dependencies },
-      "node_modules/aurotrone": { version },
+      "node_modules/max": { version },
       [`node_modules/${peerName}`]: { version: peerVersion },
     },
-    dependencies: { aurotrone: { version } },
+    dependencies: { max: { version } },
   });
 }
 
 async function writePeerShims(npmRoot: string): Promise<void> {
   const modules = path.join(npmRoot, "node_modules");
   await fs.mkdir(path.join(modules, ".bin"), { recursive: true });
-  for (const name of ["aurotrone", "aurotrone.cmd", "aurotrone.ps1"]) {
+  for (const name of ["max", "max.cmd", "max.ps1"]) {
     await fs.writeFile(path.join(modules, ".bin", name), "shim");
   }
   await fs.writeFile(path.join(modules, ".package-lock.json"), "hidden lockfile");
@@ -67,7 +67,7 @@ async function expectPeerMetadataRemoved(
     },
     dependencies: {},
   });
-  for (const binName of ["aurotrone", "aurotrone.cmd", "aurotrone.ps1"]) {
+  for (const binName of ["max", "max.cmd", "max.ps1"]) {
     await expectPathMissing(path.join(npmRoot, "node_modules", ".bin", binName));
   }
   await expectPathMissing(path.join(npmRoot, "node_modules", ".package-lock.json"));
@@ -82,10 +82,10 @@ describe("managed npm root peer repair", () => {
     "repairs stale managed peer state with work deadline $workTimeoutMs",
     async ({ workTimeoutMs, expectedTimeoutMs }) => {
       const npmRoot = await makeTempRoot();
-      await fs.mkdir(path.join(npmRoot, "node_modules", "aurotrone"), { recursive: true });
-      await writeManagedPeerMetadata(npmRoot, "2026.5.4", "@aurotrone/discord", "2026.5.4");
-      await writeFixtureJson(path.join(npmRoot, "node_modules", "aurotrone", "package.json"), {
-        name: "aurotrone",
+      await fs.mkdir(path.join(npmRoot, "node_modules", "max"), { recursive: true });
+      await writeManagedPeerMetadata(npmRoot, "2026.5.4", "@max/discord", "2026.5.4");
+      await writeFixtureJson(path.join(npmRoot, "node_modules", "max", "package.json"), {
+        name: "max",
         version: "2026.5.4",
       });
       await writePeerShims(npmRoot);
@@ -93,7 +93,7 @@ describe("managed npm root peer repair", () => {
       const runCommand = vi
         .spyOn(processExec, "runCommandWithTimeout")
         .mockResolvedValue(successfulSpawn);
-      await expect(repairManagedNpmRootAurotronePeer({ npmRoot, workTimeoutMs })).resolves.toBe(
+      await expect(repairManagedNpmRootMaxPeer({ npmRoot, workTimeoutMs })).resolves.toBe(
         true,
       );
       expect(runCommand).toHaveBeenCalledExactlyOnceWith(
@@ -104,7 +104,7 @@ describe("managed npm root peer repair", () => {
           "--ignore-scripts",
           "--no-audit",
           "--no-fund",
-          "aurotrone",
+          "max",
         ]),
         expect.objectContaining({
           cwd: npmRoot,
@@ -113,21 +113,21 @@ describe("managed npm root peer repair", () => {
         }),
       );
 
-      await expectPeerMetadataRemoved(npmRoot, "@aurotrone/discord", "2026.5.4");
-      await expectPathMissing(path.join(npmRoot, "node_modules", "aurotrone"));
+      await expectPeerMetadataRemoved(npmRoot, "@max/discord", "2026.5.4");
+      await expectPathMissing(path.join(npmRoot, "node_modules", "max"));
     },
   );
 
   it.each([false, true])("preserves the active host package (linked=%s)", async (linked) => {
     const npmRoot = await makeTempRoot();
-    const managedPackageRoot = path.join(npmRoot, "node_modules", "aurotrone");
+    const managedPackageRoot = path.join(npmRoot, "node_modules", "max");
     const hostPackageRoot = linked ? await makeTempRoot() : managedPackageRoot;
     await fs.mkdir(path.join(hostPackageRoot, "dist"), { recursive: true });
     const version = "2026.5.12-beta.6";
-    const peerName = "@xdarkicex/aurotrone-memory-libravdb";
+    const peerName = "@xdarkicex/max-memory-libravdb";
     await writeManagedPeerMetadata(npmRoot, version, peerName, "1.4.69");
     await writeFixtureJson(path.join(hostPackageRoot, "package.json"), {
-      name: "aurotrone",
+      name: "max",
       version,
     });
     if (linked) {
@@ -137,10 +137,10 @@ describe("managed npm root peer repair", () => {
     const runCommand = vi
       .spyOn(processExec, "runCommandWithTimeout")
       .mockResolvedValue(successfulSpawn);
-    vi.spyOn(aurotroneRoot, "resolveAurotronePackageRootSync").mockReturnValue(hostPackageRoot);
-    await expect(repairManagedNpmRootAurotronePeer({ npmRoot })).resolves.toBe(linked);
+    vi.spyOn(maxRoot, "resolveMaxPackageRootSync").mockReturnValue(hostPackageRoot);
+    await expect(repairManagedNpmRootMaxPeer({ npmRoot })).resolves.toBe(linked);
     expect(runCommand).not.toHaveBeenCalled();
-    await expect(readManifest(hostPackageRoot)).resolves.toEqual({ name: "aurotrone", version });
+    await expect(readManifest(hostPackageRoot)).resolves.toEqual({ name: "max", version });
     if (linked) {
       await expect(fs.realpath(managedPackageRoot)).resolves.toBe(
         await fs.realpath(hostPackageRoot),
@@ -148,7 +148,7 @@ describe("managed npm root peer repair", () => {
       await expectPeerMetadataRemoved(npmRoot, peerName, "1.4.69");
     } else {
       await expect(readManifest(npmRoot)).resolves.toMatchObject({
-        dependencies: { aurotrone: version, [peerName]: "1.4.69" },
+        dependencies: { max: version, [peerName]: "1.4.69" },
       });
     }
   });

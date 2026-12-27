@@ -13,19 +13,19 @@ import {
   supportsModelTools,
   type AgentMessage,
   type RuntimeToolSchemaDiagnostic,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   applyEmbeddedToolGrant,
   applyGatewayToolPolicy,
-} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
-import { resolveCodexScheduledToolProjectionFactory } from "aurotrone/plugin-sdk/codex-mcp-projection";
-import { isToolAllowed } from "aurotrone/plugin-sdk/sandbox";
+} from "max/plugin-sdk/agent-harness-tool-runtime";
+import { resolveAgentDir } from "max/plugin-sdk/agent-runtime";
+import { resolveCodexScheduledToolProjectionFactory } from "max/plugin-sdk/codex-mcp-projection";
+import { isToolAllowed } from "max/plugin-sdk/sandbox";
 import {
   createStageTimingTracker,
   formatStageTimings,
   type StageTimingSummary,
-} from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/time-runtime";
 import { CODEX_NATIVE_TOOL_REQUIREMENTS } from "../../native-tool-policy.js";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import type { CodexComputerContextEpoch } from "./computer-context.js";
@@ -71,28 +71,28 @@ import {
 import { filterCodexVisionTools } from "./vision-tools.js";
 import { resolveCodexWebSearchPlan, type CodexNativeWebSearchSupport } from "./web-search.js";
 
-type AurotroneCodingToolsOptions = NonNullable<
+type MaxCodingToolsOptions = NonNullable<
   Parameters<
-    (typeof import("aurotrone/plugin-sdk/agent-harness"))["createAurotroneCodingToolsAsync"]
+    (typeof import("max/plugin-sdk/agent-harness"))["createMaxCodingToolsAsync"]
   >[0]
 >;
 
-type AurotroneCodingToolsFactory =
-  (typeof import("aurotrone/plugin-sdk/agent-harness"))["createAurotroneCodingToolsAsync"];
-type AurotroneDynamicTool = Awaited<ReturnType<AurotroneCodingToolsFactory>>[number];
-type AurotroneSandboxContext = Awaited<ReturnType<typeof resolveSandboxContext>>;
+type MaxCodingToolsFactory =
+  (typeof import("max/plugin-sdk/agent-harness"))["createMaxCodingToolsAsync"];
+type MaxDynamicTool = Awaited<ReturnType<MaxCodingToolsFactory>>[number];
+type MaxSandboxContext = Awaited<ReturnType<typeof resolveSandboxContext>>;
 type CodexDynamicToolBuildEvent = Parameters<NonNullable<CodexRunAttemptParams["onAgentEvent"]>>[0];
 const CODEX_MEMORY_FLUSH_DYNAMIC_TOOL_ALLOW = new Set(["read", "write"]);
 
 type DynamicToolBuildParams = {
   getConsumedUserMessages?: () => readonly AgentMessage[] | undefined;
-  getToolResultMaxBytes?: AurotroneCodingToolsOptions["getToolResultMaxBytes"];
+  getToolResultMaxBytes?: MaxCodingToolsOptions["getToolResultMaxBytes"];
   params: CodexRunAttemptParams;
   resolvedWorkspace: string;
   effectiveWorkspace: string;
   effectiveCwd?: string;
   sandboxSessionKey: string;
-  sandbox: AurotroneSandboxContext;
+  sandbox: MaxSandboxContext;
   sessionPermissionPolicy?: CodexEffectiveSessionPermissionPolicy;
   nativeToolSurfaceEnabled?: boolean;
   hostedWebSearchSurfaceEnabled?: boolean;
@@ -104,21 +104,21 @@ type DynamicToolBuildParams = {
   policyAgentId: string;
   pluginConfig: CodexPluginConfig;
   profilerEnabled?: boolean;
-  cronCreatorToolAllowlistRef?: AurotroneCodingToolsOptions["cronCreatorToolAllowlistRef"];
-  cronCreatorToolAllowlistCaptureRef?: AurotroneCodingToolsOptions["cronCreatorToolAllowlistCaptureRef"];
+  cronCreatorToolAllowlistRef?: MaxCodingToolsOptions["cronCreatorToolAllowlistRef"];
+  cronCreatorToolAllowlistCaptureRef?: MaxCodingToolsOptions["cronCreatorToolAllowlistCaptureRef"];
   resolveCronCreatorToolAuthority?: Parameters<typeof createCodexHostToolSurface>[3];
-  cronCreatorAuthorityUnavailableReason?: AurotroneCodingToolsOptions["cronCreatorAuthorityUnavailableReason"];
+  cronCreatorAuthorityUnavailableReason?: MaxCodingToolsOptions["cronCreatorAuthorityUnavailableReason"];
   ignoreDisableMessageTool?: boolean;
   ignoreRuntimePlan?: boolean;
   isHostScopedToolActive?: (toolName: string) => boolean;
   onYieldDetected: (message: string, acknowledgment?: string) => void;
-  claimYieldCompletion?: AurotroneCodingToolsOptions["claimYieldCompletion"];
+  claimYieldCompletion?: MaxCodingToolsOptions["claimYieldCompletion"];
   onCodexAppServerEvent?: (event: CodexDynamicToolBuildEvent) => void;
   onPersistentWebSearchPolicyResolved?: (allowed: boolean) => void;
   onWebSearchPolicyResolved?: (allowed: boolean) => void;
   onMessageToolTargetResolved?: (requireExplicitMessageTarget: boolean) => void;
   computerContextEpoch?: CodexComputerContextEpoch;
-  registerRunCleanup?: AurotroneCodingToolsOptions["registerRunCleanup"];
+  registerRunCleanup?: MaxCodingToolsOptions["registerRunCleanup"];
 };
 export function resolveCodexMessageToolProvider(
   params: Pick<CodexRunAttemptParams, "messageChannel" | "messageProvider">,
@@ -152,7 +152,7 @@ export function shouldWarnCodexDynamicToolBuildStageSummary(
 }
 export async function buildDynamicTools(
   input: DynamicToolBuildParams,
-): Promise<AurotroneDynamicTool[]> {
+): Promise<MaxDynamicTool[]> {
   const { params } = input;
   const messagePolicyParams = input.ignoreDisableMessageTool
     ? { ...params, disableMessageTool: false }
@@ -198,7 +198,7 @@ export async function buildDynamicTools(
       input.nativeToolSurfaceEnabled,
       params.requireWorkspaceOnly,
     );
-    const options: AurotroneCodingToolsOptions = {
+    const options: MaxCodingToolsOptions = {
       agentId: input.sessionAgentId,
       policyAgentId: input.policyAgentId,
       ...toolRunContext,
@@ -317,7 +317,7 @@ export async function buildDynamicTools(
       },
       input.resolveCronCreatorToolAuthority,
     );
-    toolBuildStages.mark("create-aurotrone-coding-tools");
+    toolBuildStages.mark("create-max-coding-tools");
     const preNormalizationDiagnostics: RuntimeToolSchemaDiagnostic[] = [];
     const readableAllToolProjection = filterProviderNormalizableTools(allTools);
     preNormalizationDiagnostics.push(...readableAllToolProjection.diagnostics);
@@ -334,15 +334,15 @@ export async function buildDynamicTools(
           : undefined,
     });
     const hostSystemAgentActive =
-      input.isHostScopedToolActive?.("aurotrone") ?? isHostScopedAgentToolActive("aurotrone");
+      input.isHostScopedToolActive?.("max") ?? isHostScopedAgentToolActive("max");
     const systemAgentTool =
       hostSystemAgentActive &&
       isSystemAgentOnlyCodexDynamicToolAllowlist(params.toolsAllow) &&
       readableAllTools.find(
-        (tool) => tool.name === "aurotrone" && tool.catalogMode === "direct-only",
+        (tool) => tool.name === "max" && tool.catalogMode === "direct-only",
       );
     const profileFilteredTools = systemAgentTool
-      ? [systemAgentTool, ...normallyProfiledTools.filter((tool) => tool.name !== "aurotrone")]
+      ? [systemAgentTool, ...normallyProfiledTools.filter((tool) => tool.name !== "max")]
       : normallyProfiledTools;
     const codexFilteredTools = await addShellDynamicTools(
       isCodexMemoryFlushRun(params)
@@ -514,7 +514,7 @@ function isCodexHostExecutionRequired(
 }
 export function shouldEnableCodexAppServerHostedWebSearchSurface(
   params: CodexRunAttemptParams,
-  sandbox: AurotroneSandboxContext | undefined,
+  sandbox: MaxSandboxContext | undefined,
   options: {
     agentId?: string;
     runtimeSessionKey?: string;
@@ -548,7 +548,7 @@ export function shouldEnableCodexAppServerHostedWebSearchSurface(
 }
 export function shouldEnableCodexAppServerNativeToolSurface(
   params: CodexRunAttemptParams,
-  sandbox: AurotroneSandboxContext | undefined,
+  sandbox: MaxSandboxContext | undefined,
   options: {
     agentId?: string;
     runtimeSessionKey?: string;
@@ -562,7 +562,7 @@ export function shouldEnableCodexAppServerNativeToolSurface(
   return shouldEnableCodexAppServerHostedWebSearchSurface(params, sandbox, options);
 }
 function canCodexAppServerNativeToolSurfaceHonorSandbox(
-  sandbox: AurotroneSandboxContext | undefined,
+  sandbox: MaxSandboxContext | undefined,
   options: { sandboxExecServerEnabled?: boolean } = {},
 ): boolean {
   if (!sandbox?.enabled) {
@@ -580,7 +580,7 @@ function isCodexMemoryFlushRun(
   return params?.trigger === "memory" && Boolean(params.memoryFlushWritePath?.trim());
 }
 export function shouldRequireCodexSandboxExecServerEnvironment(params: {
-  sandbox?: AurotroneSandboxContext;
+  sandbox?: MaxSandboxContext;
   nativeToolSurfaceEnabled: boolean;
   sandboxExecServerEnabled: boolean;
   pluginConfig?: CodexPluginConfig;
@@ -619,8 +619,8 @@ export function resolveCodexAppServerExecutionCwd(params: {
     remoteWorkspaceRoot: params.remoteWorkspaceRoot,
   });
 }
-export function resolveCodexExternalSandboxPolicyForAurotroneSandbox(
-  sandbox: AurotroneSandboxContext | undefined,
+export function resolveCodexExternalSandboxPolicyForMaxSandbox(
+  sandbox: MaxSandboxContext | undefined,
 ): CodexSandboxPolicy {
   const backendId = sandbox?.backendId.trim().toLowerCase();
   const dockerNetwork = backendId === "docker" || backendId === "podman";
@@ -640,11 +640,11 @@ export function disableCodexPluginThreadConfig(config: CodexPluginConfig = {}): 
   };
 }
 async function addShellDynamicTools(
-  filteredTools: AurotroneDynamicTool[],
-  allTools: AurotroneDynamicTool[],
+  filteredTools: MaxDynamicTool[],
+  allTools: MaxDynamicTool[],
   input: DynamicToolBuildParams,
   executionPolicy: CodexNativeExecutionPolicy,
-): Promise<AurotroneDynamicTool[]> {
+): Promise<MaxDynamicTool[]> {
   if (isCodexMemoryFlushRun(input.params)) {
     return filteredTools;
   }
@@ -662,7 +662,7 @@ async function addShellDynamicTools(
   const existingNames = new Set(
     filteredTools.map((tool) => normalizeCodexDynamicToolName(tool.name)),
   );
-  const additions: AurotroneDynamicTool[] = [];
+  const additions: MaxDynamicTool[] = [];
   if (
     executionPolicy.nativeToolSurfaceAllowed &&
     input.sandbox?.enabled &&

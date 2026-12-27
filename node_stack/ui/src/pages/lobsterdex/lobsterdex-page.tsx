@@ -29,7 +29,7 @@ function formatLobsterdexDate(timestamp: number): string {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-lobsterdex-page": HTMLAttributes<HTMLElement>;
+      "max-lobsterdex-page": HTMLAttributes<HTMLElement>;
     }
   }
 }
@@ -149,7 +149,7 @@ export function LobsterdexPage() {
   }
 
   return (
-    <aurotrone-lobsterdex-page ref={(element) => (host = element)}>
+    <max-lobsterdex-page ref={(element) => (host = element)}>
       <SettingsPageHeader
         title={t("tabs.lobsterdex")}
         subtitle={branding().read().lobsterdex ? t("subtitles.lobsterdex") : undefined}
@@ -186,6 +186,6 @@ export function LobsterdexPage() {
           )}
         </SettingsPage>
       </SettingsWorkspace>
-    </aurotrone-lobsterdex-page>
+    </max-lobsterdex-page>
   );
 }

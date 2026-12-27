@@ -1,11 +1,11 @@
 import type { AddressInfo } from "node:net";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
   RealtimeVoiceBridgeCreateRequest,
   RealtimeVoiceResponseOutcome,
-} from "aurotrone/plugin-sdk/realtime-voice";
-import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/realtime-voice";
+import { withTimeout } from "max/plugin-sdk/text-utility-runtime";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
 import { expect, it } from "vitest";
 import { type WebSocket, WebSocketServer } from "ws";
 import { buildXaiRealtimeVoiceProvider } from "./realtime-voice-provider.js";

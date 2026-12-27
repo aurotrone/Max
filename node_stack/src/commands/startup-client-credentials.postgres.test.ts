@@ -33,19 +33,19 @@ import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { stateEngineSchema } from "../state/aurotrone-state-db-engine.js";
+import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { stateEngineSchema } from "../state/max-state-db-engine.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import {
   createBuiltRuntime,
   runBuiltRuntime,
 } from "./doctor-config-preflight.process.test-support.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const namespaces = new Set<string>();
 const runtimes = useAutoCleanupTempDirTracker(afterAll);
@@ -92,12 +92,12 @@ describe.skipIf(!connection)("PostgreSQL missing credential Doctor CLI recovery"
       ...process.env,
       HOME: root,
       USERPROFILE: root,
-      AUROTRONE_HOME: root,
-      AUROTRONE_PROFILE: "default",
-      AUROTRONE_STATE_DIR: root,
-      AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-      AUROTRONE_NO_RESPAWN: "1",
-      AUROTRONE_HIDE_BANNER: "1",
+      MAX_HOME: root,
+      MAX_PROFILE: "default",
+      MAX_STATE_DIR: root,
+      MAX_CONFIG_PATH: path.join(root, "max.json"),
+      MAX_NO_RESPAWN: "1",
+      MAX_HIDE_BANNER: "1",
       VITEST: undefined,
       VITEST_POOL_ID: undefined,
       VITEST_WORKER_ID: undefined,
@@ -110,7 +110,7 @@ describe.skipIf(!connection)("PostgreSQL missing credential Doctor CLI recovery"
           : {}),
       },
     };
-    fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
+    fs.writeFileSync(env.MAX_CONFIG_PATH, JSON.stringify(config));
     const identity = loadOrCreateDeviceIdentity({ env });
     let namespace: string | undefined;
     withDatabaseEngineSelection(
@@ -121,7 +121,7 @@ describe.skipIf(!connection)("PostgreSQL missing credential Doctor CLI recovery"
       () =>
         withEngineStoreAdmission(() => {
           if (preCutover) {
-            const anchorPath = path.join(root, "state", "aurotrone.sqlite");
+            const anchorPath = path.join(root, "state", "max.sqlite");
             fs.mkdirSync(path.dirname(anchorPath), { recursive: true });
             using anchor = openNodeSqliteDatabase(anchorPath);
             const version = CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION - 1;
@@ -176,7 +176,7 @@ describe.skipIf(!connection)("PostgreSQL missing credential Doctor CLI recovery"
             }
             return;
           }
-          const state = openAurotroneStateDatabase({ env });
+          const state = openMaxStateDatabase({ env });
           namespace = getPostgresPhysicalFacts(state.db)?.namespace;
           if (namespace) {
             namespaces.add(namespace);
@@ -196,9 +196,9 @@ describe.skipIf(!connection)("PostgreSQL missing credential Doctor CLI recovery"
           });
         }),
     );
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const local = path.join(root, "client", "credentials.sqlite");
-    const anchor = path.join(root, "state", "aurotrone.sqlite");
+    const anchor = path.join(root, "state", "max.sqlite");
     return { root, env, local, anchor, namespace, identity };
   }
   function receipt(env: NodeJS.ProcessEnv) {
@@ -223,10 +223,10 @@ describe.skipIf(!connection)("PostgreSQL missing credential Doctor CLI recovery"
 
   it("prepares native runtime pins without the PostgreSQL secret when credentials are ready", async () => {
     const fixture = await bootstrap();
-    const key = "AUROTRONE_TEST_NATIVE_CREDENTIALS_DSN";
+    const key = "MAX_TEST_NATIVE_CREDENTIALS_DSN";
     const f = { ...fixture, env: { ...fixture.env, [key]: undefined } };
     fs.writeFileSync(
-      f.env.AUROTRONE_CONFIG_PATH,
+      f.env.MAX_CONFIG_PATH,
       JSON.stringify({
         database: {
           families: { state: { engine: "postgres" } },
@@ -342,7 +342,7 @@ describe.skipIf(!connection)("PostgreSQL missing credential Doctor CLI recovery"
     for (const args of [["--non-interactive"], ["--fix", "--non-interactive"]]) {
       const refused = await doctor(f, args);
       expect(refused.code, refused.stderr).not.toBe(0);
-      expect(refused.stdout + refused.stderr).toContain("aurotrone doctor --fix --yes");
+      expect(refused.stdout + refused.stderr).toContain("max doctor --fix --yes");
       expect(fs.existsSync(f.local)).toBe(false);
     }
     const startup = await runBuiltRuntime(
@@ -352,7 +352,7 @@ describe.skipIf(!connection)("PostgreSQL missing credential Doctor CLI recovery"
       60_000,
     );
     expect(startup.code, startup.stderr).not.toBe(0);
-    expect(startup.stdout + startup.stderr).toContain("aurotrone doctor --fix");
+    expect(startup.stdout + startup.stderr).toContain("max doctor --fix");
     expect(fs.existsSync(f.local)).toBe(false);
   }, 300_000);
 
@@ -408,7 +408,7 @@ describe.skipIf(!connection)("PostgreSQL missing credential Doctor CLI recovery"
     const explicit = await doctor(sqlite);
     expect(ordinary.code, ordinary.stderr).toBe(2);
     expect(JSON.parse(ordinary.stdout).error.message).toBe(
-      "Client credential migration is incomplete or stale; run aurotrone doctor --fix before using this client.",
+      "Client credential migration is incomplete or stale; run max doctor --fix before using this client.",
     );
     expect(explicit.code, explicit.stderr).not.toBe(0);
     expect((explicit.stdout + explicit.stderr).replace(/[│\s]+/g, " ")).toContain(missingMessage);

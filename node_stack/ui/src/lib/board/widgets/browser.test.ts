@@ -26,7 +26,7 @@ function response(instanceId = "first", paused = false, targetId = instanceId) {
     paused,
     stopping: false,
     url: "http://status.example",
-    ...(paused ? {} : { browserTab: { target: "host", profile: "aurotrone", targetId } }),
+    ...(paused ? {} : { browserTab: { target: "host", profile: "max", targetId } }),
   };
 }
 type RequestHandler = Parameters<typeof createBrowserClient>[0];
@@ -53,13 +53,13 @@ function mount(
     resourceBasePath: "",
     gateway,
   } as unknown as ApplicationContext);
-  const element = document.createElement("aurotrone-browser-dashboard-widget");
+  const element = document.createElement("max-browser-dashboard-widget");
   element.session = { sessionKey };
   element.widget = widget("first");
   element.active = active;
   provider.append(element);
   document.body.append(provider);
-  const panel = () => element.querySelector("aurotrone-browser-panel");
+  const panel = () => element.querySelector("max-browser-panel");
   const actions = () =>
     handler.mock.calls.map(([entry]) => entry).filter((entry) => entry.path === "/dashboard");
   return {

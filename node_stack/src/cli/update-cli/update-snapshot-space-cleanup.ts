@@ -34,7 +34,7 @@ function retireRecoveryCopies(env: NodeJS.ProcessEnv): Promise<RecoveryCleanupRe
       method: "update.recovery.cleanup",
       params: { dryRun: false },
       target: "retirable update recovery copies",
-      recoveryCommand: "aurotrone update cleanup --dry-run",
+      recoveryCommand: "max update cleanup --dry-run",
       timeoutMs: 10 * 60_000,
       runLocal: async ({ env: selectedEnv, assertCurrent }) => {
         const readConfig = readCleanupConfig(selectedEnv);
@@ -75,7 +75,7 @@ export async function assessSnapshotCapacityOfferingCleanup(
   const summary = `${candidates.length} recovery ${candidates.length === 1 ? "copy" : "copies"} from earlier updates use ${size} and can be removed.`;
   if (options.prompt === false || !canPromptForSpaceCleanup(options)) {
     const removal =
-      "Run aurotrone update in a terminal to be offered their removal, or stop the Gateway and run aurotrone update cleanup";
+      "Run max update in a terminal to be offered their removal, or stop the Gateway and run max update cleanup";
     return result.exitCode === 0
       ? {
           ...result,

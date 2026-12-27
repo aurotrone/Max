@@ -1,7 +1,7 @@
 import path from "node:path";
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
-import { loadUserTurnTranscriptRecorderFactoryForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
+import { loadUserTurnTranscriptRecorderFactoryForTest } from "max/plugin-sdk/plugin-test-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
 import { expect, it, vi } from "vitest";
 import { setCodexTestToolFactory } from "./host-capability.test-support.js";
 import { nativeHookRelayUnregisterQueue } from "./native-hook-relay-state.js";
@@ -143,7 +143,7 @@ it.each([false, true])(
         expect.arrayContaining([
           expect.objectContaining({
             role: "user",
-            __aurotrone: expect.objectContaining({ mirrorOrigin: "codex-app-server" }),
+            __max: expect.objectContaining({ mirrorOrigin: "codex-app-server" }),
           }),
           expect.objectContaining({
             role: "assistant",
@@ -172,7 +172,7 @@ it.each([false, true])(
         if (turn === 3) {
           expect(input).toContain("PONG-QUARTZ-731");
           expect(input).toContain("CHILD_RESULT_RECORDED");
-          expect(input).toContain("Aurotrone assembled context for this turn:");
+          expect(input).toContain("Max assembled context for this turn:");
         } else {
           expect(input).not.toContain("PONG-QUARTZ-731");
           expect(input).not.toContain("CHILD_RESULT_RECORDED");
@@ -207,7 +207,7 @@ it("hands off durable notes once on resume without replaying transient context",
   const manager = SessionManager.open(target);
   const note = {
     role: "custom" as const,
-    customType: "aurotrone.system-note",
+    customType: "max.system-note",
     content: "Imported durable result: inbox cleared",
     display: false,
     timestamp: Date.now(),
@@ -219,8 +219,8 @@ it("hands off durable notes once on resume without replaying transient context",
     {
       idempotencyKey: "transient",
       content: "TRANSIENT_NOTE",
-      customType: "aurotrone.runtime-context",
-      details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
+      customType: "max.runtime-context",
+      details: { source: "max-runtime-context", runtimeContextCarrier: true },
     },
     { idempotencyKey: "covered", content: "ALREADY_COVERED_NOTE", timestamp: cutoff },
     { idempotencyKey: "codex-app-server:thread-existing:synthetic", content: "NATIVE_MIRROR_NOTE" },

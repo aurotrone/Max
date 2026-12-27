@@ -263,11 +263,11 @@ describe("renderUpdates", () => {
       renderUpdates({
         update: {
           updateStatusRefreshing: statusChecking,
-          updateStatusBanner: { tone: "danger", text: "Couldn’t update Aurotrone. build failed" },
+          updateStatusBanner: { tone: "danger", text: "Couldn’t update Max. build failed" },
           updateStatusCheckBanner: statusChecking ? null : checkFailure,
         },
       });
-      expect(now().textContent).toContain("Couldn’t update Aurotrone. build failed");
+      expect(now().textContent).toContain("Couldn’t update Max. build failed");
       if (!statusChecking) {
         expect(now().textContent).toContain(checkFailure.text);
       }
@@ -285,7 +285,7 @@ describe("renderUpdates", () => {
       expect(container.textContent).not.toMatch(
         /This Mac|This iPhone|This device|App version|Check for updates automatically/,
       );
-      expect(text("Running")).toContain("Aurotrone 2026.8.1");
+      expect(text("Running")).toContain("Max 2026.8.1");
       button("Update and restart")!.click();
       expect(props.onUpdateNow).toHaveBeenCalledOnce();
       expect(nativeDeviceSettings.checkForUpdates).not.toHaveBeenCalled();
@@ -341,7 +341,7 @@ describe("renderUpdates", () => {
   it("shows the running build and retains policy controls across a config refresh", () => {
     const onAutomaticUpdatesChange = vi.fn();
     renderUpdates({ onAutomaticUpdatesChange });
-    expect(text("Running")).toContain("Aurotrone 2026.8.1");
+    expect(text("Running")).toContain("Max 2026.8.1");
     expect(row("Running").querySelector("code")?.title).toBe(
       "0123456789abcdef0123456789abcdef01234567",
     );
@@ -421,7 +421,7 @@ describe("renderUpdates", () => {
         status: "failed",
         phase: "finished",
         reason: "runtime-artifact-publication",
-        origin: { nextAction: "Run aurotrone triage to diagnose and repair the failed update." },
+        origin: { nextAction: "Run max triage to diagnose and repair the failed update." },
         steps: [
           {
             step: "runtime-artifact-publication",
@@ -448,7 +448,7 @@ describe("renderUpdates", () => {
         .filter((paragraph) => !paragraph.closest("details"))
         .map((paragraph) => paragraph.textContent)
         .join(" ");
-      expect(primaryText).not.toContain("aurotrone triage");
+      expect(primaryText).not.toContain("max triage");
       const details = entry.querySelector("details")!;
       expect(details.textContent).toContain("Cannot replace [redacted-path]");
       expect(details.open).toBe(false);
@@ -502,7 +502,7 @@ describe("renderUpdates", () => {
   });
 
   it("keeps the full warning available on a successful update", async () => {
-    const detail = "aurotrone: SECURITY WARNING: Node.js 26.12.1 …\nOther diagnostic";
+    const detail = "max: SECURITY WARNING: Node.js 26.12.1 …\nOther diagnostic";
     const entry = await renderHistoryEntry(
       createUpdateRunFixture({
         status: "succeeded",
@@ -521,7 +521,7 @@ describe("renderUpdates", () => {
       status: "succeeded",
       phase: "finished",
       after: { version: "2026.9.2" },
-      origin: { nextAction: "Run aurotrone update plugins." },
+      origin: { nextAction: "Run max update plugins." },
       steps: [
         { step: "requested", status: "completed" },
         {
@@ -532,7 +532,7 @@ describe("renderUpdates", () => {
             {
               check: "plugins",
               code: "plugin-maintenance-retry",
-              message: "Run aurotrone update plugins.",
+              message: "Run max update plugins.",
             },
           ],
         },
@@ -544,9 +544,9 @@ describe("renderUpdates", () => {
       "Updated to 2026.9.2, but some plugins need attention",
     );
     expect(entry.querySelector(".updates-event__body")?.textContent).toBe(
-      "Run aurotrone update plugins.",
+      "Run max update plugins.",
     );
-    expect(entry.textContent!.split("Run aurotrone update plugins.")).toHaveLength(2);
+    expect(entry.textContent!.split("Run max update plugins.")).toHaveLength(2);
     expect(entry.textContent).toContain("discord: install failed");
     expect(container.querySelector('a[href="?tab=history"]')?.textContent).toBe("Show all updates");
   });
@@ -555,7 +555,7 @@ describe("renderUpdates", () => {
     "leads a follow-up with its retry once when the core update %s",
     async (status) => {
       const retry =
-        "enterpret and linear want new permissions: run `aurotrone plugins update enterpret linear` to review and approve.";
+        "enterpret and linear want new permissions: run `max plugins update enterpret linear` to review and approve.";
       const run = createUpdateRunFixture({
         status,
         reason: status === "skipped" ? "already-current" : null,
@@ -633,8 +633,8 @@ describe("renderUpdates", () => {
     const owner = {
       schemaVersion: 1,
       owner: "macos-app",
-      displayName: "Aurotrone.app",
-      updateHint: "Update Aurotrone.app to update this Gateway.",
+      displayName: "Max.app",
+      updateHint: "Update Max.app to update this Gateway.",
     } as const;
     renderUpdates({
       update: {
@@ -646,7 +646,7 @@ describe("renderUpdates", () => {
     expect(installed.textContent).toContain(owner.displayName);
     expect(now().dataset.tone).toBe("quiet");
     expect(now().querySelector(".updates-event__title")?.textContent).toBe(
-      "Managed by Aurotrone.app",
+      "Managed by Max.app",
     );
     expect(now().textContent).toContain(owner.updateHint);
     expect(now().querySelector("button")).toBeNull();
@@ -846,10 +846,10 @@ describe("renderUpdates", () => {
         expect(now().dataset.tone).toBe("danger");
         button("Retry update", now())!.click();
         expect(onUpdateNow).toHaveBeenCalledOnce();
-        expect(now().textContent).toContain("aurotrone triage");
+        expect(now().textContent).toContain("max triage");
       } else {
         expect(container.textContent).not.toContain("Retry update");
-        expect(container.textContent).not.toContain("aurotrone triage");
+        expect(container.textContent).not.toContain("max triage");
       }
     },
   );
@@ -864,7 +864,7 @@ describe("renderUpdates", () => {
         recovery: { serviceRestartSafe: true, service: "healthy", version: "2026.12.1" },
       },
       origin: {
-        nextAction: "Keep the snapshots, then run `aurotrone --profile work update repair`.",
+        nextAction: "Keep the snapshots, then run `max --profile work update repair`.",
       },
       steps: [{ step: "installed gateway recovery admission", status: "completed", exitCode: 0 }],
     });
@@ -873,13 +873,13 @@ describe("renderUpdates", () => {
       /couldn’t restore.*resumed using the retained state/,
     );
     expect(now().querySelector('[role="alert"] > p')?.textContent).toMatch(
-      /Keep the recovery snapshots.*[Ss]top the Gateway through its service owner.*aurotrone --profile work update repair/,
+      /Keep the recovery snapshots.*[Ss]top the Gateway through its service owner.*max --profile work update repair/,
     );
   });
 
   it.each([
-    { cause: "plugin-failed", primary: "Ask Aurotrone", text: "The discord plugin didn’t load" },
-    { cause: "network", primary: "Retry update", text: "Aurotrone couldn’t download the update." },
+    { cause: "plugin-failed", primary: "Ask Max", text: "The discord plugin didn’t load" },
+    { cause: "network", primary: "Retry update", text: "Max couldn’t download the update." },
   ] as const)("leads a $cause failure with $primary", ({ cause, primary, text: sentence }) => {
     const run = createUpdateRunFixture({
       status: "rolled-back",
@@ -907,7 +907,7 @@ describe("renderUpdates", () => {
       update: { updateRun: run, diagnosableUpdateFailureId: run.runId },
     });
     expect(now().textContent).toContain(sentence);
-    expect(now().textContent).toContain("Aurotrone went back to 2026.8.1.");
+    expect(now().textContent).toContain("Max went back to 2026.8.1.");
     const lead = now().querySelector<HTMLButtonElement>(".updates-actions .btn.primary");
     expect(lead?.textContent?.trim()).toBe(primary);
     expect(
@@ -939,7 +939,7 @@ describe("renderUpdates", () => {
 
       expect(container.textContent).toContain(reason);
       expect(container.textContent?.includes("Retry update")).toBe(recovery);
-      expect(container.textContent?.includes("aurotrone triage")).toBe(recovery);
+      expect(container.textContent?.includes("max triage")).toBe(recovery);
     },
   );
 
@@ -960,7 +960,7 @@ describe("renderUpdates", () => {
               status === "fallback"
                 ? {
                     status,
-                    fallbackUrl: "https://github.com/aurotrone/aurotrone/issues/new?title=update",
+                    fallbackUrl: "https://github.com/max/Max/issues/new?title=update",
                     message: "gh is not authenticated",
                   }
                 : { status, message: "GitHub issue submission may have completed." },

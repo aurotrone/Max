@@ -3,23 +3,23 @@ import type { PreparedAgentRunAdmission } from "../agents/admitted-run-context.j
 import { buildCliMcpGrantContext } from "../agents/cli-runner/mcp-grant-context.js";
 import type { RunCliAgentParams } from "../agents/cli-runner/types.js";
 import * as configSnapshot from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import * as testState from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import * as testState from "../test-utils/max-test-state.js";
 import { revokeMcpLoopbackClientGrant } from "./mcp-grant-store.js";
 import * as mcp from "./mcp-http-request.test-support.js";
 import { closeMcpLoopbackServer, ensureMcpLoopbackServer } from "./mcp-http.js";
 
-let state: testState.AurotroneTestState;
-let config: AurotroneConfig;
+let state: testState.MaxTestState;
+let config: MaxConfig;
 const admissions: PreparedAgentRunAdmission[] = [];
 const grants: string[] = [];
 const caller = "+15550001234";
 
 beforeAll(async () => {
-  state = await testState.createAurotroneTestState({
-    prefix: "aurotrone-mcp-voice-consult-",
+  state = await testState.createMaxTestState({
+    prefix: "max-mcp-voice-consult-",
     layout: "state-only",
-    env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+    env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
   });
   config = {
     agents: { defaults: { workspace: state.workspaceDir, skipBootstrap: true } },

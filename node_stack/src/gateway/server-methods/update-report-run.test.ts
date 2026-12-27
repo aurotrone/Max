@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/users.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
@@ -18,9 +18,9 @@ import {
 import { updateRunStepsFromResultStep } from "../../infra/update-run-step.js";
 import { runStep } from "../../infra/update-runner-command.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createTempHomeEnv, type TempHomeEnv } from "../../test-utils/temp-home.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../agent-runtime-approval-authority.js";
@@ -82,7 +82,7 @@ vi.mock("../server-update-sentinel.js", async (importOriginal) => ({
 
 const { updateReportHandler } = await import("./update-report.js");
 const runId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
-const issueUrl = "https://github.com/aurotrone/aurotrone/issues/123";
+const issueUrl = "https://github.com/max/Max/issues/123";
 let home: TempHomeEnv;
 
 type ClientAuthority = Pick<
@@ -249,7 +249,7 @@ async function preview(authority?: ClientAuthority) {
 
 async function reportFiles() {
   return await fs
-    .readdir(path.join(home.home, ".aurotrone", "update-reports"))
+    .readdir(path.join(home.home, ".max", "update-reports"))
     .catch((error: unknown) => {
       if (isRecord(error) && error.code === "ENOENT") {
         return [];
@@ -259,7 +259,7 @@ async function reportFiles() {
 }
 
 beforeEach(async () => {
-  home = await createTempHomeEnv("aurotrone-update-report-run-");
+  home = await createTempHomeEnv("max-update-report-run-");
   mocks.sentinel.mockReset().mockResolvedValue(null);
   mocks.runGh
     .mockReset()
@@ -269,7 +269,7 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await home.restore();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 afterAll(closeStateDatabaseForTest);
 
@@ -616,8 +616,8 @@ describe("Report action from the authoritative update ledger", () => {
     work.beginClose();
     const close = vi.fn(async () => {
       expect(await reportFiles()).toEqual([]);
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     });
     const closeError = vi.fn();
     const noWork = async () => {};
@@ -705,7 +705,7 @@ describe("Report action from the authoritative update ledger", () => {
     const respond = await submit(previewDigest, authority);
     expectPartialReply(respond, {
       status: "fallback",
-      fallbackUrl: expect.stringContaining("github.com/aurotrone/aurotrone/issues/new"),
+      fallbackUrl: expect.stringContaining("github.com/max/Max/issues/new"),
     });
     await expectNoReport();
   });

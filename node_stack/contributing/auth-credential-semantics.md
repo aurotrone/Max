@@ -4,7 +4,7 @@ Contributor notes for official provider plugins. User-facing rules live in [docs
 
 ## Provider-boundary OAuth outcomes
 
-`aurotrone/plugin-sdk/provider-oauth-runtime` exports `OAuthRefreshOutcome`,
+`max/plugin-sdk/provider-oauth-runtime` exports `OAuthRefreshOutcome`,
 `createOAuthRefreshError`, `createOAuthRefreshResponseError`, and
 `isRecoverableOAuthRefreshFailure`. Existing `refreshOAuth` and registered
 `OAuthProviderInterface.refreshToken` signatures are unchanged: return the
@@ -53,7 +53,7 @@ not an already-dispatched owner's settlement.
 
 Vertex `authorized_user` ADC remains read-only external input. Its selected file
 and client/grant identity scope the access cache and in-process refresh coalescing.
-Aurotrone does not persist a claim against that externally owned grant. An
+Max does not persist a claim against that externally owned grant. An
 unexpected replacement refresh token is an actionable unsupported-rotation
 error, never silently discarded or written back to gcloud's file. Other ADC
 kinds continue through GoogleAuth. One-shot Meet grants likewise cannot silently
@@ -64,6 +64,6 @@ Copilot model credentials are a local projection, not a rotating refresh-token
 HTTP route. Anthropic setup tokens, OpenRouter API-key provisioning, static
 channel tokens, and tool-owned Claude/Codex/Muse/MiniMax homes are not native
 refresh grants. Gemini CLI dispatch is tool-owned; historical Gemini profiles
-lack a native Aurotrone refresh adapter with verified original client provenance.
+lack a native Max refresh adapter with verified original client provenance.
 That native route remains explicitly unsupported rather than borrowing a
 different Google client or taking over a CLI home.

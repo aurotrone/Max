@@ -68,12 +68,12 @@ mkdirSync(output);
 const env = {
   PATH: process.env.PATH,
   HOME: path.join(output, "home"),
-  AUROTRONE_HOME: path.join(output, "home"),
-  AUROTRONE_STATE_DIR: path.join(output, "state"),
+  MAX_HOME: path.join(output, "home"),
+  MAX_STATE_DIR: path.join(output, "state"),
   TMPDIR: path.join(output, "tmp"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
 };
-for (const directory of [env.HOME, env.AUROTRONE_STATE_DIR, env.TMPDIR]) {
+for (const directory of [env.HOME, env.MAX_STATE_DIR, env.TMPDIR]) {
   mkdirSync(directory, { recursive: true });
 }
 Object.assign(process.env, env);
@@ -100,13 +100,13 @@ assert(
 );
 const { importSqliteSessionRowsBatch } =
   await import("../../src/config/sessions/session-accessor.sqlite-import.js");
-const { resolveAurotroneAgentSqlitePath, closeAurotroneAgentDatabasesAsync } =
-  await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
-const { withAurotroneAgentDatabaseReadOnly } =
-  await import("../../src/state/aurotrone-agent-db-readonly.js");
+const { resolveMaxAgentSqlitePath, closeMaxAgentDatabasesAsync } =
+  await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
+const { withMaxAgentDatabaseReadOnly } =
+  await import("../../src/state/max-agent-db-readonly.js");
 const { drainGlobalSingletonLifecycleState } = await import("../../src/shared/global-singleton.js");
-const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
+const storePath = resolveMaxAgentSqlitePath({ agentId: "main", env });
 const scopes = Array.from({ length: sessions }, (_, index) => ({
   agentId: "main",
   sessionId: `synthetic-context-${index}`,
@@ -203,7 +203,7 @@ let probe: DatabaseSync | undefined;
 let admissionPort: MessagePort | undefined;
 let measuring = false;
 let statementCount = 0;
-const statements = channel("aurotrone.database.statement");
+const statements = channel("max.database.statement");
 const observeStatement = () => {
   if (measuring) {
     statementCount += 1;
@@ -228,7 +228,7 @@ try {
       },
     })),
   );
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   const admission = new Promise<MessagePort>((resolve) => {
     parentPort!.once("message", resolve);
   });
@@ -269,7 +269,7 @@ try {
       let eventCount = 0;
       for (let index = 0; index < iterations; index++) {
         if (probe) {
-          withAurotroneAgentDatabaseReadOnly(
+          withMaxAgentDatabaseReadOnly(
             ({ db }) => {
               db.exec("PRAGMA mmap_size=0; PRAGMA cache_size=-2048; PRAGMA shrink_memory");
             },
@@ -346,8 +346,8 @@ try {
   probe?.close();
   observer.disconnect();
   inspector.disconnect();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   await drainGlobalSingletonLifecycleState();
   admissionPort?.close();
   parentPort?.close();

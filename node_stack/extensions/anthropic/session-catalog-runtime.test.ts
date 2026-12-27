@@ -1,11 +1,11 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import type { SessionCatalogEntrySnapshot } from "aurotrone/plugin-sdk/session-catalog";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import type { SessionCatalogEntrySnapshot } from "max/plugin-sdk/session-catalog";
 import { expect, it, vi } from "vitest";
 import { adoptedSourceKey } from "./session-catalog-adoption.js";
 import { listBoundClaudeSessions } from "./session-catalog-runtime.js";
 
 type SessionEntry = ReturnType<
-  AurotronePluginApi["runtime"]["agent"]["session"]["listSessionEntries"]
+  MaxPluginApi["runtime"]["agent"]["session"]["listSessionEntries"]
 >[number]["entry"];
 const threadId = "shared-thread";
 function session(sessionKey: string, entry: Partial<SessionEntry> = {}) {
@@ -24,7 +24,7 @@ function apiFor(entries: { sessionKey: string; entry: Partial<SessionEntry> }[] 
       config: { current: () => config },
       agent: { session: { listSessionEntries: () => entries } },
     },
-  } as unknown as AurotronePluginApi;
+  } as unknown as MaxPluginApi;
 }
 
 it("reuses revision-bound projections and reads unversioned entries every time", () => {

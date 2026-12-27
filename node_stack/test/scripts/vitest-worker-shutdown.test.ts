@@ -211,7 +211,7 @@ cp.spawn=(bin,args,options)=>{
   child.once('close',(code,signal)=>{borrowerClosed=true;publish('borrower-closed',{pid:child.pid,code,signal});});
   generation=args[bootstrap+1];
   const owner=${route === "ci" && (phase === "deletion" || phase === "disposal")} ? JSON.parse(fs.readFileSync(path.join(root,'ci-owner.json'),'utf8')).pid : process.pid;
-  publish(process.env.AUROTRONE_VITEST_SHARD_NAME==='ci-held'?'held-owner.json':'owner.json',{owner,borrower:child.pid,generation});
+  publish(process.env.MAX_VITEST_SHARD_NAME==='ci-held'?'held-owner.json':'owner.json',{owner,borrower:child.pid,generation});
   return child;
 };
 // Node can cache process.emit before a preload replaces it. Probe held I/O
@@ -286,7 +286,7 @@ syncFixtureBuiltinExports(["node:child_process", "node:fs", "node:fs/promises"])
           args,
           preparedScriptWrapperEnv(preparedModules, {
             PATH: process.env.PATH,
-            AUROTRONE_VITEST_RUNTIME: "node",
+            MAX_VITEST_RUNTIME: "node",
             HOME: root,
             USERPROFILE: root,
             TMPDIR: root,
@@ -294,23 +294,23 @@ syncFixtureBuiltinExports(["node:child_process", "node:fs", "node:fs/promises"])
             TEMP: root,
             ...(route.startsWith("ci")
               ? {
-                  AUROTRONE_VITEST_MAX_WORKERS: "3",
+                  MAX_VITEST_MAX_WORKERS: "3",
                   RAYON_NUM_THREADS: "",
                   TOKIO_WORKER_THREADS: "",
-                  AUROTRONE_NODE_TEST_GROUPS_JSON: JSON.stringify(
+                  MAX_NODE_TEST_GROUPS_JSON: JSON.stringify(
                     ["ci-shutdown", ...(route === "ci-shared" ? ["ci-held"] : [])].map(
                       (shard_name) => ({
                         configs: ["test/vitest/vitest.tooling.config.ts"],
                         includePatterns: ["test/scripts/vitest-worker-shutdown.test.ts"],
                         shard_name,
-                        env: { AUROTRONE_VITEST_MAX_WORKERS: shard_name === "ci-held" ? "1" : "2" },
+                        env: { MAX_VITEST_MAX_WORKERS: shard_name === "ci-held" ? "1" : "2" },
                       }),
                     ),
                   ),
-                  AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: "",
-                  AUROTRONE_NODE_TEST_TARGETS_JSON: "[]",
-                  AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: "[]",
-                  AUROTRONE_NODE_TEST_PLAN_CONCURRENCY: route === "ci-shared" ? "2" : "1",
+                  MAX_NODE_TEST_GROUPS_GZIP_BASE64: "",
+                  MAX_NODE_TEST_TARGETS_JSON: "[]",
+                  MAX_NODE_TEST_VITEST_ARGS_JSON: "[]",
+                  MAX_NODE_TEST_PLAN_CONCURRENCY: route === "ci-shared" ? "2" : "1",
                 }
               : {}),
             ...fixturePreloadEnv(preload, "node"),

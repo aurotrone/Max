@@ -238,7 +238,7 @@ function admitDaemonRuntimePinStore<T>(
       });
     } else if (version !== DAEMON_RUNTIME_PIN_SCHEMA_VERSION) {
       throw new Error(
-        `Runtime pin store has unsupported schema version ${String(version)}. Use a compatible Aurotrone version.`,
+        `Runtime pin store has unsupported schema version ${String(version)}. Use a compatible Max version.`,
       );
     }
     assertSqliteSchemaContains(db, "Runtime pin store", DAEMON_RUNTIME_PIN_SCHEMA_SQL);

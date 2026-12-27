@@ -1,4 +1,4 @@
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { REDACTED_FIELD_VALUE, type SensitiveSnapshotValues } from "./sensitive-field-values.js";
 
 export type SnapshotUrlEntry = {

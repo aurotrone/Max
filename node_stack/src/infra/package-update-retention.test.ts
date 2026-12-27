@@ -93,7 +93,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
     expect(() => assertNoPendingPackageActivation(f.packageRoot)).not.toThrow();
     await writePackageRoot(f.params.stage.packageRoot, "3.0.0");
     fs.mkdirSync(f.params.stage.layout.binDir, { recursive: true });
-    fs.writeFileSync(path.join(f.params.stage.layout.binDir, "aurotrone"), "next launcher\n");
+    fs.writeFileSync(path.join(f.params.stage.layout.binDir, "max"), "next launcher\n");
     await activate(f);
     expect(
       JSON.parse(fs.readFileSync(path.join(f.packageRoot, "package.json"), "utf8")).version,

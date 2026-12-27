@@ -4,13 +4,13 @@ import type { PluginDiscoveryResult } from "./discovery.js";
 import * as installedPluginIndexRecordReader from "./installed-plugin-index-record-reader.js";
 import { createInstalledPluginIndexCandidate as createCandidate } from "./test-helpers/installed-plugin-index.js";
 
-const discoverAurotronePluginsMock = vi.fn();
+const discoverMaxPluginsMock = vi.fn();
 
 vi.mock("./discovery.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./discovery.js")>();
   return {
     ...actual,
-    discoverAurotronePlugins: (...args: unknown[]) => discoverAurotronePluginsMock(...args),
+    discoverMaxPlugins: (...args: unknown[]) => discoverMaxPluginsMock(...args),
   };
 });
 
@@ -19,12 +19,12 @@ const { loadInstalledPluginIndexWithDiscovery } = await import("./installed-plug
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const candidate = (id: string) =>
-  createCandidate(tempDirs.make("aurotrone-discovery-input-"), { id });
+  createCandidate(tempDirs.make("max-discovery-input-"), { id });
 
 afterEach(() => vi.restoreAllMocks());
 
 describe("plugin discovery inputs", () => {
-  beforeEach(() => discoverAurotronePluginsMock.mockReset());
+  beforeEach(() => discoverMaxPluginsMock.mockReset());
 
   it.each(["manifest registry", "installed index"])(
     "selects inputs for the %s without rescanning supplied inventory",
@@ -41,19 +41,19 @@ describe("plugin discovery inputs", () => {
         candidates: [candidate("captured")],
         diagnostics: [],
       };
-      discoverAurotronePluginsMock.mockReturnValue({
+      discoverMaxPluginsMock.mockReturnValue({
         candidates: [candidate("scanned")],
         diagnostics: [],
       });
 
       expect(loadIds()).toEqual(["scanned"]);
-      expect(discoverAurotronePluginsMock).toHaveBeenCalledOnce();
-      discoverAurotronePluginsMock.mockClear();
+      expect(discoverMaxPluginsMock).toHaveBeenCalledOnce();
+      discoverMaxPluginsMock.mockClear();
 
       expect(loadIds({ discovery })).toEqual(["captured"]);
       expect(loadIds({ candidates: [candidate("explicit")], discovery })).toEqual(["explicit"]);
       expect(loadIds({ candidates: [], discovery })).toEqual([]);
-      expect(discoverAurotronePluginsMock).not.toHaveBeenCalled();
+      expect(discoverMaxPluginsMock).not.toHaveBeenCalled();
     },
   );
 
@@ -73,6 +73,6 @@ describe("plugin discovery inputs", () => {
     expect(result.manifestRegistry.diagnostics).toEqual(diagnostics);
     expect(result.discovery).toBeUndefined();
     expect(readInstallRecords).not.toHaveBeenCalled();
-    expect(discoverAurotronePluginsMock).not.toHaveBeenCalled();
+    expect(discoverMaxPluginsMock).not.toHaveBeenCalled();
   });
 });

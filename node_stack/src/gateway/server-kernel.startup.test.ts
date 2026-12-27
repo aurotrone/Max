@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
@@ -7,7 +7,7 @@ import { resolveCronStoreKeyAsync } from "../cron/store/paths.js";
 import { getPairedDevice, withPairedDeviceRecords } from "../infra/device-pairing.js";
 import { getActiveGatewayRootWorkCount } from "../process/gateway-work-admission.js";
 import { getActiveSecretsRuntimeConfigSnapshot } from "../secrets/runtime-state.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
 import { getDeterministicFreePortBlock } from "../test-utils/ports.js";
 import { CLI_DEFAULT_OPERATOR_SCOPES } from "./method-scopes.js";
 import * as coreRuntime from "./server-core-runtime.js";
@@ -22,7 +22,7 @@ import { reportPlacementTransition } from "./worker-environments/placement-recor
 it("projects current worker placement through registered session reads", async () => {
   const fixture = await createKernelFixture("gateway-kernel-placement-projection", {
     layout: "home",
-    env: { AUROTRONE_TEST_MINIMAL_GATEWAY: "0" },
+    env: { MAX_TEST_MINIMAL_GATEWAY: "0" },
   });
   const { state } = fixture;
   let kernel: Awaited<ReturnType<typeof createGatewayKernel>> | undefined;
@@ -49,7 +49,7 @@ it("projects current worker placement through registered session reads", async (
     kernel.kernel.setDispatchReady(true);
     {
       using _ = vi
-        .spyOn(stateReads, "executeExistingAurotroneStateRead")
+        .spyOn(stateReads, "executeExistingMaxStateRead")
         .mockRejectedValue(new Error("reader busy after startup"));
       expect(await getPairedDevice("startup-device")).toMatchObject({
         publicKey: "synthetic-startup-key",
@@ -158,7 +158,7 @@ it("refreshes health from the cron partition currently published by the kernel",
   });
   const { state } = fixture;
   let kernel: Awaited<ReturnType<typeof createGatewayKernel>> | undefined;
-  const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+  const reads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
   try {
     await fixture.configure({
       agents: {

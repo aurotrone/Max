@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { clampPositiveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { clampPositiveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import { createToolPolicyMatcher } from "../agents/tool-policy-match.js";
 import {
   attachToolAllowlistIntersection,

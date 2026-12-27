@@ -10,7 +10,7 @@ import { withIsolatedTestHome } from "./test-env.js";
 declarePostgresTestRoot();
 installPostgresTestRootGuard();
 
-const openAiCodexTokenRefreshTestHook = "__AUROTRONE_TEST_REFRESH_OPENAI_CODEX_TOKEN__";
+const openAiCodexTokenRefreshTestHook = "__MAX_TEST_REFRESH_OPENAI_CODEX_TOKEN__";
 type GlobalWithOpenAiCodexTokenRefreshTestHook = typeof globalThis & {
   [openAiCodexTokenRefreshTestHook]?: ((...args: unknown[]) => unknown) | undefined;
 };
@@ -48,9 +48,9 @@ vi.mock("@mariozechner/clipboard", () => ({
 }));
 
 process.env.VITEST = "true";
-process.env.AUROTRONE_PROMPT_CACHE_ASSERT ??= "1";
-process.env.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR ??= "1";
-(globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.codexInstalledAppServer")] = {
+process.env.MAX_PROMPT_CACHE_ASSERT ??= "1";
+process.env.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR ??= "1";
+(globalThis as Record<PropertyKey, unknown>)[Symbol.for("max.codexInstalledAppServer")] = {
   selection: Promise.resolve(undefined),
 };
 const TEST_PROCESS_MAX_LISTENERS = 256;
@@ -62,7 +62,7 @@ type SharedTestSetupOptions = {
   loadProfileEnv?: boolean;
 };
 
-const SHARED_TEST_SETUP = Symbol.for("aurotrone.sharedTestSetup");
+const SHARED_TEST_SETUP = Symbol.for("max.sharedTestSetup");
 
 type SharedTestSetupHandle = {
   cleanup: () => void;

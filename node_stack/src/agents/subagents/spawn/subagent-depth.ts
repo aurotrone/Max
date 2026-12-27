@@ -1,5 +1,5 @@
 import { resolveSessionStorePathCore } from "../../../config/sessions/paths.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { normalizeAgentId } from "../../../routing/session-key.js";
 import { parseAgentSessionKey } from "../../../sessions/session-key-utils.js";
 import { resolveSessionAgentId } from "../../agent-scope.js";
@@ -17,7 +17,7 @@ import {
 
 function buildKeyCandidates(
   rawKey: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   explicitAgentId?: string,
 ): string[] {
   if (!cfg || rawKey === "unknown" || parseAgentSessionKey(rawKey)) {
@@ -33,7 +33,7 @@ function buildKeyCandidates(
 
 function resolveEntryForSessionKey(params: {
   sessionKey: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   store?: SessionCapabilityLookup;
   cache: Map<string, SessionCapabilityLookup>;
   agentId?: string;
@@ -85,7 +85,7 @@ function resolveEntryForSessionKey(params: {
 export function getSubagentDepthFromSessionStore(
   sessionKey: string | undefined | null,
   opts?: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     store?: SessionCapabilityStore;
     agentId?: string;
   },

@@ -17,10 +17,10 @@ import { pathToFileURL } from "node:url";
 import {
   MAX_TIMER_TIMEOUT_MS,
   MAX_TIMER_TIMEOUT_SECONDS,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
-  extractLastAurotroneVersionFromLog,
+  extractLastMaxVersionFromLog,
   isLikelyMacosDesktopHome,
   modelProviderConfigBatchJson,
   parseProvider,
@@ -179,26 +179,26 @@ function withFakeHostIpCommands<T>(
   },
   runTest: (callsPath: string) => T,
 ): T {
-  const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-host-ip-");
+  const tempDir = makeTempDir(tempDirs, "max-parallels-host-ip-");
   const callsPath = join(tempDir, "calls.log");
   writeFakeHostIpCommand(
     tempDir,
     "prlsrvctl",
-    'printf "prlsrvctl:%s:%s\\n" "$LC_ALL" "$*" >>"$AUROTRONE_HOST_IP_CALLS"\nprintf "%b" "$AUROTRONE_PRLSRVCTL_OUTPUT"\nexit "$AUROTRONE_PRLSRVCTL_STATUS"',
+    'printf "prlsrvctl:%s:%s\\n" "$LC_ALL" "$*" >>"$MAX_HOST_IP_CALLS"\nprintf "%b" "$MAX_PRLSRVCTL_OUTPUT"\nexit "$MAX_PRLSRVCTL_STATUS"',
   );
   writeFakeHostIpCommand(
     tempDir,
     "ifconfig",
-    'printf "ifconfig:%s\\n" "$*" >>"$AUROTRONE_HOST_IP_CALLS"\nprintf "%b" "$AUROTRONE_IFCONFIG_OUTPUT"\nexit "$AUROTRONE_IFCONFIG_STATUS"',
+    'printf "ifconfig:%s\\n" "$*" >>"$MAX_HOST_IP_CALLS"\nprintf "%b" "$MAX_IFCONFIG_OUTPUT"\nexit "$MAX_IFCONFIG_STATUS"',
   );
   return withEnv(
     {
       LC_ALL: "fixture-locale",
-      AUROTRONE_HOST_IP_CALLS: callsPath,
-      AUROTRONE_IFCONFIG_OUTPUT: input.ifconfigOutput ?? "",
-      AUROTRONE_IFCONFIG_STATUS: String(input.ifconfigStatus ?? 0),
-      AUROTRONE_PRLSRVCTL_OUTPUT: input.prlsrvctlOutput ?? "",
-      AUROTRONE_PRLSRVCTL_STATUS: String(input.prlsrvctlStatus ?? 0),
+      MAX_HOST_IP_CALLS: callsPath,
+      MAX_IFCONFIG_OUTPUT: input.ifconfigOutput ?? "",
+      MAX_IFCONFIG_STATUS: String(input.ifconfigStatus ?? 0),
+      MAX_PRLSRVCTL_OUTPUT: input.prlsrvctlOutput ?? "",
+      MAX_PRLSRVCTL_STATUS: String(input.prlsrvctlStatus ?? 0),
       PATH: `${tempDir}${delimiter}${process.env.PATH ?? ""}`,
     },
     () => runTest(callsPath),
@@ -206,7 +206,7 @@ function withFakeHostIpCommands<T>(
 }
 
 function withJsonFakePrlctl<T>(routes: Record<string, unknown>, runTest: () => T): T {
-  const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-prlctl-");
+  const tempDir = makeTempDir(tempDirs, "max-parallels-prlctl-");
   const routeJson = JSON.stringify(routes);
   writeNodeFakePrlctl(
     tempDir,
@@ -321,7 +321,7 @@ function runSmoke(
       "--latest-version",
       options.version,
       "--api-key-env",
-      "AUROTRONE_PARALLELS_TEST_KEY",
+      "MAX_PARALLELS_TEST_KEY",
       "--json",
     ],
     {
@@ -331,8 +331,8 @@ function runSmoke(
       env: {
         ...process.env,
         ...fakePrlctlEnv(tempDir),
-        AUROTRONE_PARALLELS_ARTIFACT_ROOT: options.artifactRoot,
-        AUROTRONE_PARALLELS_TEST_KEY: "fixture",
+        MAX_PARALLELS_ARTIFACT_ROOT: options.artifactRoot,
+        MAX_PARALLELS_TEST_KEY: "fixture",
         ...options.env,
       },
     },
@@ -420,7 +420,7 @@ function runFakePosixBackground(
 }
 
 async function runFailingHostServer(fakePythonSource: string) {
-  const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-host-server-");
+  const tempDir = makeTempDir(tempDirs, "max-parallels-host-server-");
   const fakePython = join(tempDir, "python3");
   writeFileSync(fakePython, fakePythonSource);
   chmodSync(fakePython, 0o755);
@@ -515,15 +515,15 @@ function deadlineFixture(prefix: string, timeoutMs = 200) {
 const SIGNAL_GRANDCHILD_SCRIPT = `
 const { renameSync, writeFileSync } = require('node:fs');
 process.on('SIGTERM', () => {});
-const pidPath = process.env.AUROTRONE_TEST_GRANDCHILD_PID;
+const pidPath = process.env.MAX_TEST_GRANDCHILD_PID;
 writeFileSync(pidPath + '.tmp', String(process.pid));
 renameSync(pidPath + '.tmp', pidPath);
 setInterval(() => {}, 1000);
 `;
-const SIGNAL_PARENT_SCRIPT = `const { spawn } = require('node:child_process'); const { writeFileSync } = require('node:fs'); spawn(process.execPath, ['-e', ${JSON.stringify(SIGNAL_GRANDCHILD_SCRIPT)}], { env: process.env, stdio: 'ignore' }); writeFileSync(process.env.AUROTRONE_TEST_READY_FILE, 'ready'); process.on('SIGTERM', () => process.exit(0)); setInterval(() => {}, 1000);`;
+const SIGNAL_PARENT_SCRIPT = `const { spawn } = require('node:child_process'); const { writeFileSync } = require('node:fs'); spawn(process.execPath, ['-e', ${JSON.stringify(SIGNAL_GRANDCHILD_SCRIPT)}], { env: process.env, stdio: 'ignore' }); writeFileSync(process.env.MAX_TEST_READY_FILE, 'ready'); process.on('SIGTERM', () => process.exit(0)); setInterval(() => {}, 1000);`;
 
 function createSignaledHostCommandFixture() {
-  const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-host-command-signal-");
+  const tempDir = makeTempDir(tempDirs, "max-parallels-host-command-signal-");
   const runnerPath = join(tempDir, "runner.mjs");
   const readyPath = join(tempDir, "ready");
   const parentPidPath = join(tempDir, "parent.pid");
@@ -539,8 +539,8 @@ const child = spawn(process.execPath, ["-e", ${JSON.stringify(`${SIGNAL_GRANDCHI
   stdio: ["ignore", "ignore", "ignore", "ipc"],
 });
 child.once("message", () => {
-  writeFileSync(process.env.AUROTRONE_TEST_READY_FILE, "ready");
-  sendReceipt(process.env.AUROTRONE_TEST_READY_FILE, "ready");
+  writeFileSync(process.env.MAX_TEST_READY_FILE, "ready");
+  sendReceipt(process.env.MAX_TEST_READY_FILE, "ready");
 });
 setInterval(() => {}, 1000);`;
   writeFileSync(
@@ -548,7 +548,7 @@ setInterval(() => {}, 1000);`;
     `import { run } from ${JSON.stringify(hostCommandUrl.href)};
 run(process.execPath, ['--input-type=module', '-e', ${JSON.stringify(parentScript)}], {
   check: false,
-  env: { ...process.env, AUROTRONE_TEST_GRANDCHILD_PID: ${JSON.stringify(grandchildPidPath)}, AUROTRONE_TEST_READY_FILE: ${JSON.stringify(readyPath)} },
+  env: { ...process.env, MAX_TEST_GRANDCHILD_PID: ${JSON.stringify(grandchildPidPath)}, MAX_TEST_READY_FILE: ${JSON.stringify(readyPath)} },
   timeoutMs: 30_000,
 });`,
   );
@@ -586,7 +586,7 @@ describe("Parallels smoke model selection", () => {
   const snapshots = readScriptSource("snapshots");
   const windowsGit = readScriptSource("windows-git");
   const windowsAgentTurn = windowsAgentTurnScript({
-    command: "Invoke-Aurotrone @args",
+    command: "Invoke-Max @args",
     sessionId: "parallels-windows-smoke",
     retryOnCommandFailure: true,
   });
@@ -610,14 +610,14 @@ describe("Parallels smoke model selection", () => {
     expect(isLikelyMacosDesktopHome("/var/empty")).toBe(false);
   });
 
-  it("extracts the last Aurotrone version from a bounded log tail", async () => {
-    const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-log-tail-");
+  it("extracts the last Max version from a bounded log tail", async () => {
+    const tempDir = makeTempDir(tempDirs, "max-parallels-log-tail-");
     const logPath = join(tempDir, "phase.log");
-    writeFileSync(logPath, ["Aurotrone 0.0.1", "x".repeat(4 * 1024 * 1024)].join("\n"));
-    await expect(extractLastAurotroneVersionFromLog(logPath)).resolves.toBe("");
+    writeFileSync(logPath, ["Max 0.0.1", "x".repeat(4 * 1024 * 1024)].join("\n"));
+    await expect(extractLastMaxVersionFromLog(logPath)).resolves.toBe("");
 
-    writeFileSync(logPath, "\nAurotrone 2026.6.6\nAurotrone 2026.6.7", { flag: "a" });
-    await expect(extractLastAurotroneVersionFromLog(logPath)).resolves.toBe("2026.6.7");
+    writeFileSync(logPath, "\nMax 2026.6.6\nMax 2026.6.7", { flag: "a" });
+    await expect(extractLastMaxVersionFromLog(logPath)).resolves.toBe("2026.6.7");
   });
 
   it("keeps the public shell entrypoints as thin TypeScript launchers", () => {
@@ -634,11 +634,11 @@ describe("Parallels smoke model selection", () => {
     }
   });
 
-  it("owns the reusable Windows VM and Aurotrone baseline lifecycle", () => {
+  it("owns the reusable Windows VM and Max baseline lifecycle", () => {
     const controller = readFileSync(WINDOWS_PREPARE_WRAPPER, "utf8");
     expect(controller).toContain("ensure_wsl_features");
     expect(controller).toContain("resolve_winget_manifest");
-    expect(controller).toContain("pre-aurotrone-native-e2e-");
+    expect(controller).toContain("pre-max-native-e2e-");
     expect(controller).toContain('prlctl stop "$VM_NAME" --acpi');
     expect(controller).toContain("HypervisorPresent");
     expect(controller).toContain("git --version && node --version && npm --version");
@@ -650,11 +650,11 @@ describe("Parallels smoke model selection", () => {
     expect(controller).toContain('run_bounded 1800 prlctl exec "$VM_NAME" powershell.exe');
     expect(controller).not.toContain('run_windows_installer prlctl exec "$VM_NAME"');
     expect(controller).toContain(
-      "if (Test-Path -LiteralPath '${GUEST_PROFILE_PS}/Downloads/AurotronePrereqs')",
+      "if (Test-Path -LiteralPath '${GUEST_PROFILE_PS}/Downloads/MaxPrereqs')",
     );
     expect(controller).toContain("winget.exe download --source winget");
-    expect(controller).toContain("AUROTRONE_PARALLELS_WINDOWS_LIBRARY_ONLY");
-    expect(controller).not.toContain("aurotrone-windows-node");
+    expect(controller).toContain("MAX_PARALLELS_WINDOWS_LIBRARY_ONLY");
+    expect(controller).not.toContain("max-windows-node");
   });
 
   it.each([
@@ -669,7 +669,7 @@ describe("Parallels smoke model selection", () => {
     (command, initialVersion, installedVersion, installs, exitCode) => {
       const result = runWindowsPrepare(
         `set -euo pipefail
-AUROTRONE_PARALLELS_WINDOWS_LIBRARY_ONLY=1 source "$1"
+MAX_PARALLELS_WINDOWS_LIBRARY_ONLY=1 source "$1"
 guest_version="$3"
 guest_user_cmd() {
   case "$1" in
@@ -714,7 +714,7 @@ printf 'verified-node=%s\\n' "$guest_version"`,
   it("rejects a Windows baseline missing the native addon C++ runtime", () => {
     const result = runWindowsPrepare(
       `set -euo pipefail
-AUROTRONE_PARALLELS_WINDOWS_LIBRARY_ONLY=1 source "$1"
+MAX_PARALLELS_WINDOWS_LIBRARY_ONLY=1 source "$1"
 set_guest_paths() { :; }
 guest_node_supported() { :; }
 guest_user_cmd() { [[ "$1" != *vcruntime140.dll* ]]; }
@@ -730,12 +730,12 @@ verify_baseline`,
   });
 
   it("waits for Windows snapshot restoration before starting the guest", () => {
-    const tempDir = makeTempDir(tempDirs, "aurotrone-windows-restore-");
+    const tempDir = makeTempDir(tempDirs, "max-windows-restore-");
     const statePath = join(tempDir, "state");
     writeFileSync(statePath, "restoring");
     const result = runWindowsPrepare(
       `set -euo pipefail
-AUROTRONE_PARALLELS_WINDOWS_LIBRARY_ONLY=1 source "$1"
+MAX_PARALLELS_WINDOWS_LIBRARY_ONLY=1 source "$1"
 vm_state() { cat "$VM_STATE_FILE"; }
 sleep() { printf stopped >"$VM_STATE_FILE"; }
 run_bounded() { printf 'invoked=%s\\n' "$*"; }
@@ -761,13 +761,13 @@ ensure_vm_running`,
       expect(resetIndex).toBeGreaterThan(restoreIndex);
       expect(installIndex).toBeGreaterThan(resetIndex);
     }
-    expect(linux).toContain("npm uninstall -g aurotrone");
-    expect(linux).toContain("rm -rf /root/.aurotrone /root/.npm/_cacache");
+    expect(linux).toContain("npm uninstall -g max");
+    expect(linux).toContain("rm -rf /root/.max /root/.npm/_cacache");
   });
 
   const sourceRegressions: Record<string, [string, string, boolean?][]> = {
     "feature-detects forced Windows gateway stop": [
-      [windows, "Invoke-Aurotrone gateway stop --help"],
+      [windows, "Invoke-Max gateway stop --help"],
     ],
     "retries apt locks during Linux bootstrap": [[linux, "run_apt_with_lock_retry"]],
     "uses collision-resistant guest script names": [
@@ -790,7 +790,7 @@ ensure_vm_running`,
       [discord, "Authorization: Bot"],
     ],
     "resolves macOS commands from guest PATH": [
-      [macos, 'const guestAurotrone = "aurotrone"'],
+      [macos, 'const guestMax = "max"'],
       [macos, 'const guestNode = "node"'],
       [macos, 'const guestNpm = "npm"'],
     ],
@@ -819,9 +819,9 @@ ensure_vm_running`,
         "update --channel dev --yes --json --no-restart --timeout ${this.updateTimeoutSeconds}",
       ],
     ],
-    "resolves Windows Aurotrone without assuming the npm shim": [
-      [windows, "windowsAurotroneResolver"],
-      [powershell, "Resolve-AurotroneCommand"],
+    "resolves Windows Max without assuming the npm shim": [
+      [windows, "windowsMaxResolver"],
+      [powershell, "Resolve-MaxCommand"],
     ],
   };
   it.each(Object.entries(sourceRegressions))("%s", (_name, checks) => {
@@ -835,7 +835,7 @@ ensure_vm_running`,
       "bash",
       [
         "-c",
-        'set -- run-tests --app-option; AUROTRONE_PARALLELS_WINDOWS_LIBRARY_ONLY=1 source "$1"; printf "%s\\n" "$*"',
+        'set -- run-tests --app-option; MAX_PARALLELS_WINDOWS_LIBRARY_ONLY=1 source "$1"; printf "%s\\n" "$*"',
         "bash",
         WINDOWS_PREPARE_WRAPPER,
       ],
@@ -847,7 +847,7 @@ ensure_vm_running`,
 
   it("bounds Windows prerequisite metadata downloads", () => {
     const result = runWindowsPrepare(
-      'AUROTRONE_PARALLELS_WINDOWS_LIBRARY_ONLY=1 source "$1"; curl() { printf "%s\\n" "$@"; }; fetch_host_metadata "https://example.test/metadata"',
+      'MAX_PARALLELS_WINDOWS_LIBRARY_ONLY=1 source "$1"; curl() { printf "%s\\n" "$@"; }; fetch_host_metadata "https://example.test/metadata"',
     );
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout.trim().split("\n")).toEqual([
@@ -859,11 +859,11 @@ ensure_vm_running`,
       "https://example.test/metadata",
     ]);
 
-    const tempDir = makeTempDir(tempDirs, "aurotrone-windows-metadata-retry-");
+    const tempDir = makeTempDir(tempDirs, "max-windows-metadata-retry-");
     const callCount = join(tempDir, "curl-calls");
     writeFileSync(callCount, "0\n");
     const retryResult = runWindowsPrepare(
-      `AUROTRONE_PARALLELS_WINDOWS_LIBRARY_ONLY=1 source "$1"; curl() { count="$(<"$CURL_CALL_COUNT")"; count=$((count + 1)); printf '%s\\n' "$count" >"$CURL_CALL_COUNT"; if [[ "$count" == "1" ]]; then printf 'partial-'; return 28; fi; printf 'complete'; }; sleep() { :; }; fetch_host_metadata "https://example.test/metadata"`,
+      `MAX_PARALLELS_WINDOWS_LIBRARY_ONLY=1 source "$1"; curl() { count="$(<"$CURL_CALL_COUNT")"; count=$((count + 1)); printf '%s\\n' "$count" >"$CURL_CALL_COUNT"; if [[ "$count" == "1" ]]; then printf 'partial-'; return 28; fi; printf 'complete'; }; sleep() { :; }; fetch_host_metadata "https://example.test/metadata"`,
       [],
       { env: { ...process.env, CURL_CALL_COUNT: callCount } },
     );
@@ -879,25 +879,25 @@ ensure_vm_running`,
     }
     expect(parseMacosSmokeArgs([]).vmNameExplicit).toBe(false);
     expect(parseMacosSmokeArgs(["--vm", "macOS"]).vmNameExplicit).toBe(true);
-    expect(parseWindowsSmokeArgs([]).snapshotHint).toBe("pre-aurotrone-native-e2e-");
+    expect(parseWindowsSmokeArgs([]).snapshotHint).toBe("pre-max-native-e2e-");
     for (const parseArgs of [parseMacosSmokeArgs, parseLinuxSmokeArgs, parseWindowsSmokeArgs]) {
       expect(parseArgs(["--host-port", "65535"]).hostPort).toBe(65535);
       expect(parseArgs(["--npm-registry", "http://192.0.2.2:48123"]).npmRegistry).toBe(
         "http://192.0.2.2:48123",
       );
     }
-    expect(parseNpmUpdateSmokeArgs(["--", "--package-spec", "aurotrone@2026.5.1"]).packageSpec).toBe(
-      "aurotrone@2026.5.1",
+    expect(parseNpmUpdateSmokeArgs(["--", "--package-spec", "max@2026.5.1"]).packageSpec).toBe(
+      "max@2026.5.1",
     );
     expect(
       parseNpmUpdateSmokeArgs([
         "--package-spec",
-        "aurotrone@2026.5.1",
+        "max@2026.5.1",
         "--",
         "--package-spec",
-        "aurotrone@latest",
+        "max@latest",
       ]).packageSpec,
-    ).toBe("aurotrone@2026.5.1");
+    ).toBe("max@2026.5.1");
     expect(parseNpmUpdateSmokeArgs(["--macos-vm", "macOS"]).macosVm).toBe("macOS");
     expect(parseWindowsSmokeArgs(["--", "--upgrade-from-packed-main"]).upgradeFromPackedMain).toBe(
       true,
@@ -909,7 +909,7 @@ ensure_vm_running`,
   });
 
   it("starts the default macOS upgrade without host networking or packaging the checkout", () => {
-    const tempDir = makeTempDir(tempDirs, "aurotrone-macos-upgrade-no-pack-");
+    const tempDir = makeTempDir(tempDirs, "max-macos-upgrade-no-pack-");
     writeNodeFakePrlctl(
       tempDir,
       `if (args.includes("list")) {
@@ -935,7 +935,7 @@ ensure_vm_running`,
       artifactRoot: join(tempDir, "artifacts"),
       env: {
         "BASH_FUNC_ifconfig%%": "() { return 1; }",
-        AUROTRONE_PARALLELS_SKIP_SNAPSHOT_RESTORE: "1",
+        MAX_PARALLELS_SKIP_SNAPSHOT_RESTORE: "1",
         TMPDIR: tempDir,
         npm_execpath: fakePnpm,
       },
@@ -950,7 +950,7 @@ ensure_vm_running`,
   it.runIf(process.platform !== "win32")(
     "defers Windows Git preparation until the guest needs it",
     async () => {
-      const tempDir = makeTempDir(tempDirs, "aurotrone-windows-lazy-git-");
+      const tempDir = makeTempDir(tempDirs, "max-windows-lazy-git-");
       writeNodeFakePrlctl(tempDir, "process.exit(73);");
       const fakePython = join(tempDir, "python3");
       writeFileSync(
@@ -975,7 +975,7 @@ process.exit(73);
             "--host-port",
             String(claim.port),
           ],
-          env: { AUROTRONE_PARALLELS_SKIP_SNAPSHOT_RESTORE: "1", TMPDIR: tempDir },
+          env: { MAX_PARALLELS_SKIP_SNAPSHOT_RESTORE: "1", TMPDIR: tempDir },
         });
         expect(result.stderr).toContain("HOST_SERVER_BOUNDARY");
         expect(result.stderr).not.toContain("UNEXPECTED_GIT_DOWNLOAD");
@@ -990,7 +990,7 @@ process.exit(73);
     async (installed) => {
       const guest = new WindowsGuest(
         "Windows VM",
-        new PhaseRunner(makeTempDir(tempDirs, "aurotrone-windows-git-")),
+        new PhaseRunner(makeTempDir(tempDirs, "max-windows-git-")),
       );
       vi.spyOn(guest, "exec").mockReturnValue(installed ? "git version 2.56.0" : "");
       const installGit = vi.spyOn(guest, "powershell").mockReturnValue("");
@@ -1054,7 +1054,7 @@ process.exit(73);
     expect(script).toContain(
       "Remove-Item $isolationScriptPath -Force -ErrorAction SilentlyContinue",
     );
-    expect(script).toContain("Remove-Item Env:AUROTRONE_PARALLELS_PLUGIN_ISOLATION");
+    expect(script).toContain("Remove-Item Env:MAX_PARALLELS_PLUGIN_ISOLATION");
   });
 
   it("writes full model ids as config map keys in provider batches", () => {
@@ -1070,7 +1070,7 @@ process.exit(73);
   it("pins the host-local registry proxy and artifact server", () => {
     expect(packageArtifact).toContain('"--allow-unreleased-changelog"');
     expect(hostServer).toContain("hostUrl: `http://127.0.0.1:${port}`");
-    expect(hostServer).toContain('AUROTRONE_NPM_REGISTRY_UPSTREAM: "https://registry.npmjs.org"');
+    expect(hostServer).toContain('MAX_NPM_REGISTRY_UPSTREAM: "https://registry.npmjs.org"');
   });
 
   describe.skipIf(process.platform === "win32")("Parallels host IP detection", () => {
@@ -1133,8 +1133,8 @@ process.exit(73);
   });
 
   it("accepts npm 10/11 array and npm 12 workspace result shapes", () => {
-    const filename = "aurotrone-2026.6.11.tgz";
-    for (const output of [[{ filename }], { aurotrone: { filename } }]) {
+    const filename = "max-2026.6.11.tgz";
+    for (const output of [[{ filename }], { max: { filename } }]) {
       expect(packageArtifactTesting.resolveNpmPackTarballFilename(output)).toBe(filename);
     }
   });
@@ -1151,7 +1151,7 @@ process.exit(73);
     ["retains fresh", 2 * 60 * 60_000, true],
     ["reclaims stale", 0, false],
   ] as const)("%s package locks with malformed owner pids", async (_name, staleMs, retained) => {
-    const lockDir = makeTempDir(tempDirs, "aurotrone-parallels-package-lock-");
+    const lockDir = makeTempDir(tempDirs, "max-parallels-package-lock-");
     mkdirSync(lockDir, { recursive: true });
     writeFileSync(join(lockDir, "owner.json"), '{"pid":-1,"token":"stale"}\n');
     await expect(packageArtifactTesting.readLockOwner(lockDir)).resolves.toEqual({
@@ -1163,7 +1163,7 @@ process.exit(73);
   });
 
   it("removes a just-created package lock when owner writing fails", async () => {
-    const parentDir = makeTempDir(tempDirs, "aurotrone-parallels-package-lock-parent-");
+    const parentDir = makeTempDir(tempDirs, "max-parallels-package-lock-parent-");
     const lockDir = join(parentDir, "package.lock");
     const error = new Error("failed to write owner");
 
@@ -1220,17 +1220,17 @@ process.exit(73);
   });
 
   it("uses a temporary npmrc file and cleans it after resolving the latest package version", () => {
-    const tempRoot = makeTempDir(tempDirs, "aurotrone-parallels-version-");
+    const tempRoot = makeTempDir(tempDirs, "max-parallels-version-");
     let userConfigPath = "";
     const version = resolveLatestVersion("", {
       createTempDir: (prefix) => {
-        expect(prefix).toBe(join(tmpdir(), "aurotrone-npm-"));
+        expect(prefix).toBe(join(tmpdir(), "max-npm-"));
         return mkdtempSync(join(tempRoot, "npm-"));
       },
       runCommand: (command, args) => {
         userConfigPath = args.at(-1) ?? "";
         expect(command).toBe("npm");
-        expect(args).toEqual(["view", "aurotrone", "version", "--userconfig", userConfigPath]);
+        expect(args).toEqual(["view", "max", "version", "--userconfig", userConfigPath]);
         expect(statSync(userConfigPath).isFile()).toBe(true);
         return { status: 0, stderr: "", stdout: "2026.6.1\n" };
       },
@@ -1279,12 +1279,12 @@ kill -TERM "$$"`,
           "{older}": saved("fresh", "running"),
           "{wanted}": saved("fresh-poweroff-2026-04-01"),
           "{old-e2e}": saved(
-            "pre-aurotrone-native-e2e-2026-03-12",
+            "pre-max-native-e2e-2026-03-12",
             "poweroff",
             "2026-03-12 22:32:24",
           ),
           "{new-e2e}": saved(
-            "pre-aurotrone-native-e2e-2026-07-26",
+            "pre-max-native-e2e-2026-07-26",
             "poweroff",
             "2026-07-26 11:52:02",
           ),
@@ -1296,7 +1296,7 @@ kill -TERM "$$"`,
         },
       },
       () =>
-        ["fresh", "pre-aurotrone-native-e2e-", "undated-family-", "macOS 26.5 latest"].map(
+        ["fresh", "pre-max-native-e2e-", "undated-family-", "macOS 26.5 latest"].map(
           (hint) => {
             const { id, state, name } = resolveSnapshot("vm", hint);
             return [id, state, name];
@@ -1307,7 +1307,7 @@ kill -TERM "$$"`,
     expect(shellQuote("it's ok")).toBe("'it'\"'\"'s ok'");
     expect(output).toEqual([
       ["{wanted}", "poweroff", "fresh-poweroff-2026-04-01"],
-      ["{new-e2e}", "poweroff", "pre-aurotrone-native-e2e-2026-07-26"],
+      ["{new-e2e}", "poweroff", "pre-max-native-e2e-2026-07-26"],
       ["{undated-first}", "poweroff", "undated-family-1"],
       ["{current-macos}", "poweron", "macOS 26.5"],
     ]);
@@ -1316,7 +1316,7 @@ kill -TERM "$$"`,
   it.each(["poweron", "poweroff"] as const)(
     "restores a %s macOS snapshot without discarding its saved desktop session",
     (snapshotState) => {
-      const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-macos-restore-");
+      const tempDir = makeTempDir(tempDirs, "max-parallels-macos-restore-");
       const callsPath = join(tempDir, "prlctl-calls.jsonl");
       const statePath = join(tempDir, "vm-state");
       writeNodeFakePrlctl(
@@ -1387,7 +1387,7 @@ if (commandArgs[0] === "list") {
     );
     expect(invalidSkipBothResult.status).toBe(1);
     expect(invalidSkipBothResult.stderr).toContain(
-      "AUROTRONE_PARALLELS_SKIP_SNAPSHOT_RESTORE=1 requires --mode fresh or --mode upgrade",
+      "MAX_PARALLELS_SKIP_SNAPSHOT_RESTORE=1 requires --mode fresh or --mode upgrade",
     );
     expect(() =>
       withEnv({ [SKIP_SNAPSHOT_RESTORE_ENV]: "1" }, () =>
@@ -1438,7 +1438,7 @@ if (commandArgs[0] === "list") {
   });
 
   it("resumes suspended Parallels VMs", () => {
-    const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-vm-resume-");
+    const tempDir = makeTempDir(tempDirs, "max-parallels-vm-resume-");
     const statePath = join(tempDir, "state");
     writeFileSync(statePath, "suspended");
     writeNodeFakePrlctl(
@@ -1463,7 +1463,7 @@ if (commandArgs[0] === "list") {
       const options = { provider, ...(anthropic ? { apiKeyEnv } : {}) };
       const env = {
         [apiKeyEnv]: apiKeyValue,
-        ...(anthropic ? { AUROTRONE_PARALLELS_ANTHROPIC_MODEL: "  anthropic/custom  " } : {}),
+        ...(anthropic ? { MAX_PARALLELS_ANTHROPIC_MODEL: "  anthropic/custom  " } : {}),
       };
       expect(resolveParallelsProviderAuth(options, env)).toMatchObject({
         auth: { apiKeyEnv, modelId: anthropic ? "  anthropic/custom  " : modelId },
@@ -1504,8 +1504,8 @@ if (commandArgs[0] === "list") {
   it("resolves Windows-specific and explicit models before generic overrides", () => {
     const windowsEnv = {
       OPENAI_API_KEY: "sk-openai",
-      AUROTRONE_PARALLELS_OPENAI_MODEL: "openai/generic",
-      AUROTRONE_PARALLELS_WINDOWS_OPENAI_MODEL: "openai/windows",
+      MAX_PARALLELS_OPENAI_MODEL: "openai/generic",
+      MAX_PARALLELS_WINDOWS_OPENAI_MODEL: "openai/windows",
     };
     const frozenWindows = resolveParallelsProviderAuth(
       { platform: "windows", provider: "openai" },
@@ -1525,7 +1525,7 @@ if (commandArgs[0] === "list") {
         windowsEnv,
       ).auth.modelId,
     ).toBe("openai/explicit");
-    const whitespaceEnv = { OPENAI_API_KEY: "sk-openai", AUROTRONE_PARALLELS_OPENAI_MODEL: "   " };
+    const whitespaceEnv = { OPENAI_API_KEY: "sk-openai", MAX_PARALLELS_OPENAI_MODEL: "   " };
     expect([
       resolveParallelsProviderAuth({ platform: "windows", provider: "openai" }, whitespaceEnv).auth
         .modelId,
@@ -1550,7 +1550,7 @@ if (commandArgs[0] === "list") {
         1,
       );
       expect(output).toEqual([
-        '{"schema":"aurotrone.parallels-prerequisite.v1","status":"blocked","reason":"invalid_arguments"}\n',
+        '{"schema":"max.parallels-prerequisite.v1","status":"blocked","reason":"invalid_arguments"}\n',
       ]);
       expect(output[0]).not.toContain("unsupported-secret");
     }
@@ -1565,13 +1565,13 @@ if (commandArgs[0] === "list") {
         ),
       ).toBe(1);
       expect(output).toEqual([
-        '{"schema":"aurotrone.parallels-prerequisite.v1","status":"blocked","reason":"credential_missing"}\n',
+        '{"schema":"max.parallels-prerequisite.v1","status":"blocked","reason":"credential_missing"}\n',
       ]);
     }
 
     const output: string[] = [];
     const env = { OPENAI_API_KEY: "sk-openai" };
-    Object.defineProperty(env, "AUROTRONE_PARALLELS_WINDOWS_OPENAI_MODEL", {
+    Object.defineProperty(env, "MAX_PARALLELS_WINDOWS_OPENAI_MODEL", {
       get: () => {
         throw new Error("sentinel-secret");
       },
@@ -1585,9 +1585,9 @@ if (commandArgs[0] === "list") {
       ].map((args) => runParallelsPrerequisiteEval(args, env, { write })),
     ).toEqual([1, 1, 0]);
     expect(output).toEqual([
-      '{"schema":"aurotrone.parallels-prerequisite.v1","status":"blocked","reason":"internal_error"}\n',
-      '{"schema":"aurotrone.parallels-prerequisite.v1","status":"blocked","reason":"internal_error"}\n',
-      '{"schema":"aurotrone.parallels-prerequisite.v1","status":"ready","reason":null}\n',
+      '{"schema":"max.parallels-prerequisite.v1","status":"blocked","reason":"internal_error"}\n',
+      '{"schema":"max.parallels-prerequisite.v1","status":"blocked","reason":"internal_error"}\n',
+      '{"schema":"max.parallels-prerequisite.v1","status":"ready","reason":null}\n',
     ]);
     expect(output.join("")).not.toContain("sentinel-secret");
   });
@@ -1645,7 +1645,7 @@ if (commandArgs[0] === "list") {
     expect(npmUpdateScripts).toContain("config set --batch-file");
     expect(
       windowsAgentTurnScript({
-        command: "Invoke-Aurotrone @args",
+        command: "Invoke-Max @args",
         sessionId: "parallels-npm-update-windows",
         retryOnCommandFailure: false,
       }),
@@ -1680,11 +1680,11 @@ if (commandArgs[0] === "list") {
   });
 
   it("cleans POSIX guest scripts after the phase deadline is exhausted", () => {
-    const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-posix-cleanup-");
+    const tempDir = makeTempDir(tempDirs, "max-parallels-posix-cleanup-");
     const logPath = join(tempDir, "prlctl.log");
     writeNodeFakePrlctl(
       tempDir,
-      `const fs = process.getBuiltinModule("node:fs"); const command = \` \${args.join(" ")} \`; fs.appendFileSync(${JSON.stringify(logPath)}, args.join(" ") + "\\n"); if (command.includes(" dd of=/tmp/aurotrone-parallels-") || command.includes(" /bin/dd of=/tmp/aurotrone-parallels-")) fs.readFileSync(0); if (command.includes(" bash /tmp/aurotrone-parallels-") || command.includes(" /bin/bash /tmp/aurotrone-parallels-")) process.exit(1); if (command.includes(" /bin/rm -f /tmp/aurotrone-parallels-")) fs.appendFileSync(${JSON.stringify(logPath)}, "cleanup\\n"); process.exit(0);`,
+      `const fs = process.getBuiltinModule("node:fs"); const command = \` \${args.join(" ")} \`; fs.appendFileSync(${JSON.stringify(logPath)}, args.join(" ") + "\\n"); if (command.includes(" dd of=/tmp/max-parallels-") || command.includes(" /bin/dd of=/tmp/max-parallels-")) fs.readFileSync(0); if (command.includes(" bash /tmp/max-parallels-") || command.includes(" /bin/bash /tmp/max-parallels-")) process.exit(1); if (command.includes(" /bin/rm -f /tmp/max-parallels-")) fs.appendFileSync(${JSON.stringify(logPath)}, "cleanup\\n"); process.exit(0);`,
     );
 
     withEnv(fakePrlctlEnv(tempDir), () => {
@@ -1710,7 +1710,7 @@ if (commandArgs[0] === "list") {
   });
 
   it("rejects Parallels macOS guest session false-success output", () => {
-    const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-session-unavailable-");
+    const tempDir = makeTempDir(tempDirs, "max-parallels-session-unavailable-");
     writeNodeFakePrlctl(
       tempDir,
       `console.error("Unable to open new session in this virtual machine."); process.exit(0);`,
@@ -1730,7 +1730,7 @@ if (commandArgs[0] === "list") {
   });
 
   it("streams full phase logs to disk while bounding the failure tail", async () => {
-    const runDir = makeTempDir(tempDirs, "aurotrone-parallels-phase-");
+    const runDir = makeTempDir(tempDirs, "max-parallels-phase-");
     const logPhaseRunner = new PhaseRunner(runDir, 128);
     const writes: string[] = [];
     vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
@@ -1756,7 +1756,7 @@ if (commandArgs[0] === "list") {
   });
 
   it("clamps oversized phase timers before scheduling", async () => {
-    const runDir = makeTempDir(tempDirs, "aurotrone-parallels-phase-timeout-");
+    const runDir = makeTempDir(tempDirs, "max-parallels-phase-timeout-");
     const timerPhaseRunner = new PhaseRunner(runDir, 128);
     const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
 
@@ -1813,7 +1813,7 @@ if (commandArgs[0] === "list") {
     expect(orchestrator).not.toContain("Remove-FuturePluginEntries");
     expect(updateScripts).toContain("Remove-FuturePluginEntries");
     expect(updateScripts).toContain("scrub_future_plugin_entries");
-    expect(updateScripts).toContain("Invoke-Aurotrone update");
+    expect(updateScripts).toContain("Invoke-Max update");
     expect(updateScripts).toContain("Parallels npm update smoke test assistant.");
   });
 
@@ -1901,7 +1901,7 @@ if (commandArgs[0] === "list") {
     { readOnly: true, status: 7, transport: false, persistent: false, attempts: 1, ok: false },
     { readOnly: true, status: 255, transport: false, persistent: false, attempts: 1, ok: false },
   ])("retries only Windows read transport failures: %j", (scenario) => {
-    const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-windows-read-");
+    const tempDir = makeTempDir(tempDirs, "max-parallels-windows-read-");
     const callsPath = join(tempDir, "calls");
     writeNodeFakePrlctl(
       tempDir,
@@ -1930,7 +1930,7 @@ if (commandArgs[0] === "list") {
   });
 
   it.each([false, true])("bounds Windows script staging recovery (persistent=%s)", (persistent) => {
-    const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-windows-write-");
+    const tempDir = makeTempDir(tempDirs, "max-parallels-windows-write-");
     const callsPath = join(tempDir, "writes");
     const effectsPath = join(tempDir, "effects");
     writeNodeFakePrlctl(
@@ -1965,7 +1965,7 @@ if (commandArgs[0] === "list") {
   });
 
   it("carries refreshed Windows guest environment into every PowerShell script", () => {
-    const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-windows-env-");
+    const tempDir = makeTempDir(tempDirs, "max-parallels-windows-env-");
     const scriptsPath = join(tempDir, "scripts.jsonl");
     writeNodeFakePrlctl(
       tempDir,
@@ -2125,7 +2125,7 @@ if (commandArgs[0] === "list") {
   it.runIf(process.platform !== "win32")(
     "lets timed host command descendants drain before force kill",
     () => {
-      const fixture = deadlineFixture("aurotrone-parallels-host-command-drain-", 100);
+      const fixture = deadlineFixture("max-parallels-host-command-drain-", 100);
       const { tempDir, deadlineFile } = fixture;
       const readyFile = join(tempDir, "ready");
       const drainFile = join(tempDir, "drained");
@@ -2156,7 +2156,7 @@ if (commandArgs[0] === "list") {
   it.runIf(process.platform !== "win32")(
     "kills timed-out host command process groups",
     async ({ signal }) => {
-      const fixture = deadlineFixture("aurotrone-parallels-host-command-");
+      const fixture = deadlineFixture("max-parallels-host-command-");
       const { tempDir, grandchildPidPath, deadlineFile } = fixture;
       let grandchildPid = 0;
 
@@ -2165,8 +2165,8 @@ if (commandArgs[0] === "list") {
           check: false,
           env: {
             ...fixture.env,
-            AUROTRONE_TEST_GRANDCHILD_PID: grandchildPidPath,
-            AUROTRONE_TEST_READY_FILE: join(tempDir, "ready"),
+            MAX_TEST_GRANDCHILD_PID: grandchildPidPath,
+            MAX_TEST_READY_FILE: join(tempDir, "ready"),
           },
           timeoutMs: 200,
         });
@@ -2187,7 +2187,7 @@ if (commandArgs[0] === "list") {
   it.runIf(process.platform !== "win32")(
     "settles timed host commands when an escaped descendant retains child pipes",
     () => {
-      const fixture = deadlineFixture("aurotrone-parallels-host-command-pipes-");
+      const fixture = deadlineFixture("max-parallels-host-command-pipes-");
       const { grandchildPidPath, deadlineFile } = fixture;
       let grandchildPid = 0;
       const grandchildScript = "setTimeout(() => process.exit(0), 3_000);";
@@ -2276,7 +2276,7 @@ if (commandArgs[0] === "list") {
 
   it.runIf(process.platform !== "win32")("preserves timed host command spawn errors", () => {
     expect(() =>
-      run("aurotrone-definitely-missing-host-command", [], {
+      run("max-definitely-missing-host-command", [], {
         check: false,
         timeoutMs: 50,
       }),
@@ -2287,7 +2287,7 @@ if (commandArgs[0] === "list") {
     ["child exit 124", "process.exit(124)", { timeoutMs: 1_000 }, 124, undefined],
     [
       "stderr control-data spoof",
-      "process.stderr.write('__AUROTRONE_HOST_COMMAND_SPAWN_ERROR__{}\\n')",
+      "process.stderr.write('__MAX_HOST_COMMAND_SPAWN_ERROR__{}\\n')",
       { timeoutMs: 500 },
       0,
       undefined,
@@ -2326,13 +2326,13 @@ if (commandArgs[0] === "list") {
     ],
     [
       "npm",
-      ["view", "aurotrone", "version"],
+      ["view", "max", "version"],
       {
         env: { ComSpec: "C:\\Windows\\System32\\cmd.exe" },
         execPath,
         existsSync: (candidate: string) => candidate === npmCmdPath,
       },
-      `${npmCmdPath} view aurotrone version`,
+      `${npmCmdPath} view max version`,
       "C:\\Windows\\System32\\cmd.exe",
     ],
     [
@@ -2374,17 +2374,17 @@ if (commandArgs[0] === "list") {
 
   it("rejects loose Parallels numeric limits before starting smoke lanes", () => {
     const envValue = <T>(name: string, value: string, read: () => T) =>
-      withEnv({ [`AUROTRONE_PARALLELS_${name}`]: value }, read);
+      withEnv({ [`MAX_PARALLELS_${name}`]: value }, read);
     const readRef = (value: string) =>
       envValue("DEV_TARGET_REF", value, () =>
-        readGitCommitEnv("AUROTRONE_PARALLELS_DEV_TARGET_REF"),
+        readGitCommitEnv("MAX_PARALLELS_DEV_TARGET_REF"),
       );
     expect(
       envValue("MODEL_TIMEOUT_S", "1200", () => resolveParallelsModelTimeoutSeconds("linux")),
     ).toBe(1200);
     expect(
       envValue("NUMERIC_TEST", " 42 ", () =>
-        readPositiveIntEnv("AUROTRONE_PARALLELS_NUMERIC_TEST", 7),
+        readPositiveIntEnv("MAX_PARALLELS_NUMERIC_TEST", 7),
       ),
     ).toBe(42);
     expect(readRef(` ${"A".repeat(40)} `)).toBe("a".repeat(40));
@@ -2394,7 +2394,7 @@ if (commandArgs[0] === "list") {
         envValue("MACOS_MODEL_TIMEOUT_S", "1800s", () =>
           resolveParallelsModelTimeoutSeconds("macos"),
         ),
-      "invalid AUROTRONE_PARALLELS_MACOS_MODEL_TIMEOUT_S: 1800s",
+      "invalid MAX_PARALLELS_MACOS_MODEL_TIMEOUT_S: 1800s",
     );
     for (const [parseArgs, value] of [
       [parseMacosSmokeArgs, "18425x"],
@@ -2407,9 +2407,9 @@ if (commandArgs[0] === "list") {
       expectFatalError(() => parseArgs(["--host-port", "65536"]), "invalid --host-port: 65536");
     }
     for (const [name, value, fallback] of [
-      ["AUROTRONE_PARALLELS_LINUX_AGENT_TIMEOUT_S", "1e3", 1500],
-      ["AUROTRONE_PARALLELS_WINDOWS_AGENT_TIMEOUT_S", "2700s", 2700],
-      ["AUROTRONE_PARALLELS_WINDOWS_UPDATE_TIMEOUT_S", "12.5", 7200],
+      ["MAX_PARALLELS_LINUX_AGENT_TIMEOUT_S", "1e3", 1500],
+      ["MAX_PARALLELS_WINDOWS_AGENT_TIMEOUT_S", "2700s", 2700],
+      ["MAX_PARALLELS_WINDOWS_UPDATE_TIMEOUT_S", "12.5", 7200],
     ] as const) {
       expectFatalError(
         () => withEnv({ [name]: value }, () => readPositiveIntEnv(name, fallback)),
@@ -2418,7 +2418,7 @@ if (commandArgs[0] === "list") {
     }
     expectFatalError(
       () => readRef("main"),
-      "invalid AUROTRONE_PARALLELS_DEV_TARGET_REF: expected a full 40-character commit SHA",
+      "invalid MAX_PARALLELS_DEV_TARGET_REF: expected a full 40-character commit SHA",
     );
     expectFatalError(
       () => parseNpmUpdateSmokeArgs(["--platform", "macos,macos"]),
@@ -2491,24 +2491,24 @@ if (commandArgs[0] === "list") {
 
     expect(devUpdateLines).not.toContain(undefined);
     for (const updateLine of devUpdateLines) {
-      expect(updateLine).not.toContain("AUROTRONE_DISABLE_BUNDLED_PLUGINS");
+      expect(updateLine).not.toContain("MAX_DISABLE_BUNDLED_PLUGINS");
     }
     expect(powershell).toContain("windowsScopedEnvFunction");
     expect(windows).toContain(
-      "Invoke-WithScopedEnv @{ AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS",
+      "Invoke-WithScopedEnv @{ MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS",
     );
-    expect(windows).toContain("$script:AurotroneUpdateExit = $LASTEXITCODE");
-    expect(windows).not.toContain("$env:AUROTRONE_DISABLE_BUNDLED_PLUGINS = '1'");
+    expect(windows).toContain("$script:MaxUpdateExit = $LASTEXITCODE");
+    expect(windows).not.toContain("$env:MAX_DISABLE_BUNDLED_PLUGINS = '1'");
     for (const script of [macos, windows]) {
-      expect(script).toContain('readGitCommitEnv("AUROTRONE_PARALLELS_DEV_TARGET_REF")');
-      expect(script).toContain("AUROTRONE_UPDATE_DEV_TARGET_REF");
+      expect(script).toContain('readGitCommitEnv("MAX_PARALLELS_DEV_TARGET_REF")');
+      expect(script).toContain("MAX_UPDATE_DEV_TARGET_REF");
       expect(script).toContain("assertDevChannelUpdate(status, this.devTargetCommit, () =>");
     }
     expect(smokeCommon).toContain('const expectedBranch = targetCommit ? "HEAD" : "main"');
     expect(smokeCommon).toContain("dev update checkout head");
-    expect(macos).toContain("AUROTRONE_UPDATE_DEV_TARGET_REF=${shellQuote(this.devTargetCommit)}");
+    expect(macos).toContain("MAX_UPDATE_DEV_TARGET_REF=${shellQuote(this.devTargetCommit)}");
     expect(windows).toContain(
-      "AUROTRONE_UPDATE_DEV_TARGET_REF = ${psSingleQuote(this.devTargetCommit)}",
+      "MAX_UPDATE_DEV_TARGET_REF = ${psSingleQuote(this.devTargetCommit)}",
     );
   });
 });

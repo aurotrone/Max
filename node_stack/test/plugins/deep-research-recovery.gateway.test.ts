@@ -60,7 +60,7 @@ import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../../src/test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 import {
   interruptPendingResearchCapture,
   prepareResearchRecoveryConfig,
@@ -115,12 +115,12 @@ it.each([
     const queued = scenario.startsWith("queued-") || scenario === "portable-agent-owner";
     const duplicate = scenario === "duplicate-admission-source";
     const refresh = scenario === "refresh-before-work" || scenario === "portable-refresh";
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       clearPluginLoaderCache();
       resetPluginRuntimeStateForTest();
-      const loadSource = pluginLoader.loadAurotronePluginsAsync;
+      const loadSource = pluginLoader.loadMaxPluginsAsync;
       const sourceLoader = vi
-        .spyOn(pluginLoader, "loadAurotronePluginsAsync")
+        .spyOn(pluginLoader, "loadMaxPluginsAsync")
         .mockImplementation((options) =>
           loadSource({ ...options, preferBuiltPluginArtifacts: false, pluginSdkResolution: "src" }),
         );
@@ -473,7 +473,7 @@ it.each([
           resolveGatewayContext: context.resolveGatewayContext,
           env: {
             ...process.env,
-            AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(
+            MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(
               new URL("../../extensions", import.meta.url),
             ),
           },

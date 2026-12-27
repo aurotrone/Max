@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { ConfigWritePostCommitError } from "../../config/io.write-errors.js";
@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { invalidateConfigGetResponseCache, readConfigGetResponse } from "../config-get-response.js";
 import { replyWithBillingRouteWarnings } from "./config-write-reply.js";
 import { configHandlers } from "./config.js";
@@ -27,7 +27,7 @@ vi.mock("./config-write-flow.js", async (importOriginal) => ({
   commitGatewayConfigWrite: write,
 }));
 vi.mock("../../secrets/runtime.js", () => ({
-  prepareSecretsRuntimeSnapshot: async ({ config }: { config: AurotroneConfig }) => ({ config }),
+  prepareSecretsRuntimeSnapshot: async ({ config }: { config: MaxConfig }) => ({ config }),
 }));
 vi.mock("../config-get-response.js", () => ({
   readConfigGetResponse: vi.fn(),
@@ -36,7 +36,7 @@ vi.mock("../config-get-response.js", () => ({
 
 function publicationFailure(rollbackStatus: "unknown" | "restored" | "not-restored") {
   return new ConfigWritePostCommitError({
-    configPath: "/tmp/aurotrone.json",
+    configPath: "/tmp/max.json",
     publication: "partial",
     rollbackStatus,
     cause: new Error("synthetic publication failure"),
@@ -123,7 +123,7 @@ it("reports only the committed config with a projected hash and redacted secrets
   write.mockImplementationOnce(async ({ respond }: { respond?: RespondFn }) => {
     committed.resolve();
     return {
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       config: {
         hooks: { enabled: true },
         gateway: { auth: { token: "synthetic-persisted-token" } },
@@ -153,7 +153,7 @@ it("reports only the committed config with a projected hash and redacted secrets
       hash: "public:committed-hash",
       config: {
         hooks: { enabled: true },
-        gateway: { auth: { token: "__AUROTRONE_REDACTED__" } },
+        gateway: { auth: { token: "__MAX_REDACTED__" } },
       },
     },
   });

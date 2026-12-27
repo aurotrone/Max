@@ -26,16 +26,16 @@ Some helpers and named types need caller changes, not only a new import path.
 
 ### Command, Discord, and Telegram account facades
 
-`command-auth`, `discord`, and `telegram-account` were removed on October 2, 2026. This breaks plugins that still import them, including older published `@aurotrone/discord` packages; upgrade those plugins before the host. See the [per-surface mappings](/plugins/sdk-migration/import-paths#removed-command-and-channel-facades).
+`command-auth`, `discord`, and `telegram-account` were removed on October 2, 2026. This breaks plugins that still import them, including older published `@max/discord` packages; upgrade those plugins before the host. See the [per-surface mappings](/plugins/sdk-migration/import-paths#removed-command-and-channel-facades).
 
 ### Codex app-server extension factories
 
 | Removed                                           | Replacement                                                                                            |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `api.registerCodexAppServerExtensionFactory(...)` | `api.registerAgentToolResultMiddleware(...)`                                                           |
-| `contracts.embeddedExtensionFactories`            | `contracts.agentToolResultMiddleware: ["codex"]` (middleware also supports `aurotrone` and `agentsapi`) |
+| `contracts.embeddedExtensionFactories`            | `contracts.agentToolResultMiddleware: ["codex"]` (middleware also supports `max` and `agentsapi`) |
 
-`createCodexAppServerToolResultExtensionRunner` and its `CodexAppServer*` types stay in `agent-harness` and `agent-harness-runtime`, with no removal date, because published `@aurotrone/codex@2026.10.4` still calls it. Omitting factories returns tool output unchanged.
+`createCodexAppServerToolResultExtensionRunner` and its `CodexAppServer*` types stay in `agent-harness` and `agent-harness-runtime`, with no removal date, because published `@max/codex@2026.10.4` still calls it. Omitting factories returns tool output unchanged.
 
 ### Heartbeat executor and wake helpers
 
@@ -44,7 +44,7 @@ Periodic heartbeat monitoring runs as ordinary Automations jobs. These surfaces 
 | Removed surface                                                                                                                                                                    | Replacement                                                                                                                                                                                               |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `api.runtime.system.requestHeartbeat`, `requestHeartbeatNow`, and `runHeartbeatOnce`                                                                                               | For immediate work, use `captureSessionEventTarget` and `enqueueSessionEvent` on the same runtime namespace. For periodic work, create an ordinary automation job.                                        |
-| `aurotrone/plugin-sdk/heartbeat-runtime`                                                                                                                                            | No replacement subpath. Use the runtime session-event methods for waking work; use `system-event-runtime` for passive event inspection and consumption. This subpath was private-local after July 2026.   |
+| `max/plugin-sdk/heartbeat-runtime`                                                                                                                                            | No replacement subpath. Use the runtime session-event methods for waking work; use `system-event-runtime` for passive event inspection and consumption. This subpath was private-local after July 2026.   |
 | `reply-runtime`: `HEARTBEAT_PROMPT`, `DEFAULT_HEARTBEAT_ACK_MAX_CHARS`, `resolveHeartbeatPromptCore`, `stripHeartbeatToken`, `resolveHeartbeatReplyPayload`, and `HEARTBEAT_TOKEN` | Remove executor-specific prompt and acknowledgment handling. Ordinary jobs use their own prompt, delivery policy, and terminal reply. `SILENT_REPLY_TOKEN` and ordinary silence parsing remain supported. |
 | `agent-harness-runtime`: `HeartbeatToolResponse`, `HEARTBEAT_RESPONSE_TOOL_NAME`, and `normalizeHeartbeatToolResponse`                                                             | Remove the `heartbeat_respond` tool and fallback. Publish the ordinary terminal reply through the harness completion contract.                                                                            |
 | Private `provider-model-shared`: `GPT5_HEARTBEAT_PROMPT_OVERLAY` and `GPT5_FRIENDLY_PROMPT_OVERLAY`                                                                                | Remove heartbeat overlays. `GPT5_FRIENDLY_CHAT_PROMPT_OVERLAY` remains available to its existing consumers.                                                                                               |
@@ -74,7 +74,7 @@ Removed on October 19, 2026, with no deprecation window:
 
 These exports shipped in `v2026.9.8` and were removed without a compatibility window. `removeAfter` is the UTC day before the removal landed, not an offered window.
 
-| Removed export (`aurotrone/plugin-sdk/` prefix)                 | Landed (UTC) | `removeAfter` | Replacement                                                                                           |
+| Removed export (`max/plugin-sdk/` prefix)                 | Landed (UTC) | `removeAfter` | Replacement                                                                                           |
 | -------------------------------------------------------------- | ------------ | ------------- | ----------------------------------------------------------------------------------------------------- |
 | `allow-from.mapBasicAllowlistResolutionEntries`                | 2026-10-05   | 2026-10-04    | None; project `BasicAllowlistResolutionEntry` fields in the consuming plugin.                         |
 | `computer-use.compileComputerUseValidator`                     | 2026-10-05   | 2026-10-04    | `Compile(schema).Check` from `typebox/compile`, using the exported Computer Use schemas.              |
@@ -95,24 +95,24 @@ Third-party plugins must own Copilot token exchange and caching.
 
 ### Reply silence parsing
 
-| Removed from `aurotrone/plugin-sdk/reply-chunking` | Replacement                                                                                |
+| Removed from `max/plugin-sdk/reply-chunking` | Replacement                                                                                |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `isSilentReplyText`, `isSilentReplyPayloadText`   | Whole-reply classifier in `aurotrone/plugin-sdk/reply-runtime`, for raw producer input only |
-| `SILENT_REPLY_TOKEN`                              | `SILENT_REPLY_TOKEN` from `aurotrone/plugin-sdk/reply-runtime`                              |
+| `isSilentReplyText`, `isSilentReplyPayloadText`   | Whole-reply classifier in `max/plugin-sdk/reply-runtime`, for raw producer input only |
+| `SILENT_REPLY_TOKEN`                              | `SILENT_REPLY_TOKEN` from `max/plugin-sdk/reply-runtime`                              |
 
-Delivery plugins must forward prepared text without reclassifying it: a literal `NO_REPLY` can be a visible answer. Harness producers call `prepareAgentRunTerminalReply` from `aurotrone/plugin-sdk/agent-harness-runtime` once on the raw final text, then deliver the full returned text (not the bounded `terminalReply.text`). See [Silent replies](/concepts/messages#silent-replies) for the `NO_REPLY` rules.
+Delivery plugins must forward prepared text without reclassifying it: a literal `NO_REPLY` can be a visible answer. Harness producers call `prepareAgentRunTerminalReply` from `max/plugin-sdk/agent-harness-runtime` once on the raw final text, then deliver the full returned text (not the bounded `terminalReply.text`). See [Silent replies](/concepts/messages#silent-replies) for the `NO_REPLY` rules.
 
 ### Tool argument redaction
 
-`sanitizeToolArgs` was removed from `aurotrone/plugin-sdk/agent-harness-runtime` on October 11, 2026, with automatic tool argument and result masking. Remove the import and pass arguments unchanged; there is no replacement. Logging and diagnostic redaction helpers remain.
+`sanitizeToolArgs` was removed from `max/plugin-sdk/agent-harness-runtime` on October 11, 2026, with automatic tool argument and result masking. Remove the import and pass arguments unchanged; there is no replacement. Logging and diagnostic redaction helpers remain.
 
 ### Gateway tool call connection options
 
-`callGatewayTool` and `listNodes` in `aurotrone/plugin-sdk/agent-harness-runtime` accept only `timeoutMs`; `gatewayUrl` and `gatewayToken` were removed. Calls use the hosting Gateway for an admitted run, otherwise `gateway.mode`, `gateway.remote.*`, and the Gateway environment variables. JavaScript callers that still pass the fields are ignored; TypeScript object literals get a type error. To reach another Gateway, configure `gateway.remote.url` and its credentials.
+`callGatewayTool` and `listNodes` in `max/plugin-sdk/agent-harness-runtime` accept only `timeoutMs`; `gatewayUrl` and `gatewayToken` were removed. Calls use the hosting Gateway for an admitted run, otherwise `gateway.mode`, `gateway.remote.*`, and the Gateway environment variables. JavaScript callers that still pass the fields are ignored; TypeScript object literals get a type error. To reach another Gateway, configure `gateway.remote.url` and its credentials.
 
 ### Process-global API-provider publication
 
-`registerApiProvider(...)` and `unregisterApiProviders(...)` were removed from `aurotrone/plugin-sdk/llm`. Provider plugins register text-inference providers with `api.registerProvider(...)`. Code that constructs an `ApiRegistry` registers directly on that registry.
+`registerApiProvider(...)` and `unregisterApiProviders(...)` were removed from `max/plugin-sdk/llm`. Provider plugins register text-inference providers with `api.registerProvider(...)`. Code that constructs an `ApiRegistry` registers directly on that registry.
 
 ### Deactivate hook alias
 
@@ -133,7 +133,7 @@ api.on("gateway_stop", async (event, ctx) => {
 
 ### Skill Workshop proposal hooks
 
-The `skill_proposal_evaluate` and `skill_proposal_changed` hooks were removed with Skill Workshop proposals; Workshop applies each change immediately and keeps a restorable version. The hook runner methods `runSkillProposalEvaluate` and `runSkillProposalChanged` were removed, and `aurotrone/plugin-sdk/plugin-entry` no longer exports
+The `skill_proposal_evaluate` and `skill_proposal_changed` hooks were removed with Skill Workshop proposals; Workshop applies each change immediately and keeps a restorable version. The hook runner methods `runSkillProposalEvaluate` and `runSkillProposalChanged` were removed, and `max/plugin-sdk/plugin-entry` no longer exports
 `PluginHookSkillProposalEvaluateEvent`, `PluginHookSkillProposalEvaluateResult`,
 `PluginHookSkillProposalEvaluationOutcome`, `PluginHookSkillProposalChangedEvent`,
 `PluginHookSkillProposalKind`, `PluginHookSkillEvaluationFinding`,
@@ -147,20 +147,20 @@ handler never runs.
 
 ### Private testing barrel
 
-`aurotrone/plugin-sdk/testing` (repo-local, never shipped) was removed. Repository tests use focused subpaths such as `plugin-sdk/plugin-test-runtime`,
+`max/plugin-sdk/testing` (repo-local, never shipped) was removed. Repository tests use focused subpaths such as `plugin-sdk/plugin-test-runtime`,
 `plugin-sdk/channel-test-helpers`,
 `plugin-sdk/test-env`, and `plugin-sdk/test-fixtures`.
 
 ### Credential prompt builder
 
-`buildCredentialSafetyPrompt` from `aurotrone/plugin-sdk/agent-harness-runtime` is not deprecated. Pass `{ controlToolsAvailable }`, set from whether the `aurotrone` and `gateway` tools are callable. The legacy string argument (deprecated 2026-09-09) is still accepted but ignored, so the helper returns only the private login-code handoff line. It stays supported past its 2026-11-30 review date until a published-plugin sweep finds no caller.
+`buildCredentialSafetyPrompt` from `max/plugin-sdk/agent-harness-runtime` is not deprecated. Pass `{ controlToolsAvailable }`, set from whether the `max` and `gateway` tools are callable. The legacy string argument (deprecated 2026-09-09) is still accepted but ignored, so the helper returns only the private login-code handoff line. It stays supported past its 2026-11-30 review date until a published-plugin sweep finds no caller.
 
 ### Agent-core compaction summarizer
 
 | Surface                                                         | Status                                                                                       |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `compact`, `generateSummary` (`aurotrone/plugin-sdk/agent-core`) | Importable; calls throw `PluginCapabilityRemovedError` with code `PLUGIN_CAPABILITY_REMOVED` |
-| `generateSummary` (`aurotrone/plugin-sdk/agent-sessions`)        | Removed; importing it fails to load the plugin                                               |
+| `compact`, `generateSummary` (`max/plugin-sdk/agent-core`) | Importable; calls throw `PluginCapabilityRemovedError` with code `PLUGIN_CAPABILITY_REMOVED` |
+| `generateSummary` (`max/plugin-sdk/agent-sessions`)        | Removed; importing it fails to load the plugin                                               |
 | `CompactionSummaryPrompt` type                                  | Removed                                                                                      |
 | `shouldCompact`                                                 | Supported                                                                                    |
 
@@ -168,17 +168,17 @@ Compact through the Gateway `sessions.compact` method, or own compaction in a co
 
 ### Compaction providers
 
-`api.registerCompactionProvider(...)` was removed with the `agents.defaults.compaction.provider` setting. A plugin that still calls it fails registration with `api.registerCompactionProvider is not a function`, and none of its tools, hooks, or engines register. To own compaction, register a context engine with `api.registerContextEngine(...)`: Aurotrone calls its `compact()` for `/compact`, `sessions.compact`, and overflow recovery, and skips its own checkpoint when the engine sets `ownsCompaction`.
+`api.registerCompactionProvider(...)` was removed with the `agents.defaults.compaction.provider` setting. A plugin that still calls it fails registration with `api.registerCompactionProvider is not a function`, and none of its tools, hooks, or engines register. To own compaction, register a context engine with `api.registerContextEngine(...)`: Max calls its `compact()` for `/compact`, `sessions.compact`, and overflow recovery, and skips its own checkpoint when the engine sets `ownsCompaction`.
 
-`aurotrone doctor --fix` deletes `compaction.provider` from existing configs. A
+`max doctor --fix` deletes `compaction.provider` from existing configs. A
 `compaction.provider: "lossless-auro"` setting moves to the context-engine slot.
 
 ### Anthropic server compaction plan
 
 `resolveAnthropicServerCompactionPlan` was removed from
-`aurotrone/plugin-sdk/provider-stream-shared` together with Anthropic server-side
+`max/plugin-sdk/provider-stream-shared` together with Anthropic server-side
 compaction and the `anthropicServerCompaction` model parameter. It has no
-replacement: compaction always runs through the Aurotrone checkpoint.
+replacement: compaction always runs through the Max checkpoint.
 
 ## Migration reference
 
@@ -186,18 +186,18 @@ Mappings for removed surfaces and active deprecations. A mapping does not mean t
 
 <AccordionGroup>
   <Accordion title="command-auth help builders -> command-status">
-    **Old (`aurotrone/plugin-sdk/command-auth`)**: `buildCommandsMessage`,
+    **Old (`max/plugin-sdk/command-auth`)**: `buildCommandsMessage`,
     `buildCommandsMessagePaginated`, `buildHelpMessage`.
 
-    **New (`aurotrone/plugin-sdk/command-status`)**: same signatures. The `command-auth` re-exports are removed.
+    **New (`max/plugin-sdk/command-status`)**: same signatures. The `command-auth` re-exports are removed.
 
   </Accordion>
 
   <Accordion title="Mention gating helpers -> resolveInboundMentionDecision">
     **Old**: `resolveMentionGating(params)` and
     `resolveMentionGatingWithBypass(params)` from
-    `aurotrone/plugin-sdk/channel-inbound` or
-    `aurotrone/plugin-sdk/channel-mention-gating`.
+    `max/plugin-sdk/channel-inbound` or
+    `max/plugin-sdk/channel-mention-gating`.
 
     **New**: `resolveInboundMentionDecision({ facts, policy })` - one decision
     object instead of two split call shapes.
@@ -209,11 +209,11 @@ Mappings for removed surfaces and active deprecations. A mapping does not mean t
   </Accordion>
 
   <Accordion title="Channel runtime shim and channel actions helpers">
-    `aurotrone/plugin-sdk/channel-runtime` has been removed. Use
-    `aurotrone/plugin-sdk/channel-runtime-context` for registering runtime
+    `max/plugin-sdk/channel-runtime` has been removed. Use
+    `max/plugin-sdk/channel-runtime-context` for registering runtime
     objects.
 
-    The native message schema helpers in `aurotrone/plugin-sdk/channel-actions`
+    The native message schema helpers in `max/plugin-sdk/channel-actions`
     were removed alongside raw "actions" channel exports. Expose capabilities
     through the semantic `presentation` surface instead - channel plugins
     declare what they render (cards, buttons, selects) rather than which raw
@@ -222,7 +222,7 @@ Mappings for removed surfaces and active deprecations. A mapping does not mean t
   </Accordion>
 
   <Accordion title="Web search provider tool() helper -> createTool() on the plugin">
-    **Old**: `tool()` factory from `aurotrone/plugin-sdk/provider-web-search`.
+    **Old**: `tool()` factory from `max/plugin-sdk/provider-web-search`.
 
     **New**: implement `createTool(...)` directly on the provider plugin.
 
@@ -285,7 +285,7 @@ Mappings for removed surfaces and active deprecations. A mapping does not mean t
     `isBinaryThinking(ctx)`, `supportsXHighThinking(ctx)`, and
     `resolveDefaultThinkingLevel(ctx)`.
 
-    **New**: one `resolveThinkingProfile(ctx)` that returns a `ProviderThinkingProfile` with `id`, optional `label`, and a ranked level list. Aurotrone clamps unsupported requests by rank and keeps the stored preference across model switches. The context includes `provider`, `modelId`, and optional merged `reasoning` and model `compat` facts. The legacy hooks are removed.
+    **New**: one `resolveThinkingProfile(ctx)` that returns a `ProviderThinkingProfile` with `id`, optional `label`, and a ranked level list. Max clamps unsupported requests by rank and keeps the stored preference across model switches. The context includes `provider`, `modelId`, and optional merged `reasoning` and model `compat` facts. The legacy hooks are removed.
 
   </Accordion>
 
@@ -362,10 +362,10 @@ Mappings for removed surfaces and active deprecations. A mapping does not mean t
 
     | Migrating surface | Replacement |
     | ----------------- | ----------- |
-    | Removed `loadSessionStore(...)` and `resolveSessionStoreEntry(...)`, including package-root `loadSessionStore(...)` | `await getSessionEntryAsync(...)` for one scoped row or `await listSessionEntriesAsync(...)` for scoped metadata iteration from `aurotrone/plugin-sdk/session-store-runtime`. |
-    | Removed `updateSessionStore(...)`, package-root `saveSessionStore(...)`, and SDK file-store writes | Use `aurotrone/plugin-sdk/session-store-runtime` to [patch a single entry](/plugins/sdk-migration/how-to-migrate#prepare-session-entry-changes). Use `await prepareSessionEntryPatch(...)` for a callback or `await applySessionEntryPatch(...)` for prepared data. For upserts and deletes, await `upsertSessionEntry(...)` or `deleteSessionEntry(...)`. |
+    | Removed `loadSessionStore(...)` and `resolveSessionStoreEntry(...)`, including package-root `loadSessionStore(...)` | `await getSessionEntryAsync(...)` for one scoped row or `await listSessionEntriesAsync(...)` for scoped metadata iteration from `max/plugin-sdk/session-store-runtime`. |
+    | Removed `updateSessionStore(...)`, package-root `saveSessionStore(...)`, and SDK file-store writes | Use `max/plugin-sdk/session-store-runtime` to [patch a single entry](/plugins/sdk-migration/how-to-migrate#prepare-session-entry-changes). Use `await prepareSessionEntryPatch(...)` for a callback or `await applySessionEntryPatch(...)` for prepared data. For upserts and deletes, await `upsertSessionEntry(...)` or `deleteSessionEntry(...)`. |
     | Removed `LoadSessionStoreOptions` and `UpdateSessionStoreOptions` | Parameters accepted by the scoped row APIs; the whole-store cache and callback options no longer apply. |
-    | Removed `resolveSessionFilePath(...)` | For raw events, use `await loadTranscriptEvents({ agentId, sessionKey, sessionId, storePath })` from `aurotrone/plugin-sdk/session-store-runtime`. Use Gateway history for visible messages. |
+    | Removed `resolveSessionFilePath(...)` | For raw events, use `await loadTranscriptEvents({ agentId, sessionKey, sessionId, storePath })` from `max/plugin-sdk/session-store-runtime`. Use Gateway history for visible messages. |
     | Removed `resolveSessionTranscriptPathInDir(...)` and `resolveAndPersistSessionFile(...)` | Session identity and Gateway methods that operate on the current session. |
     | `readLatestAssistantTextFromSessionTranscript(...)` | Identity-backed transcript readers exposed by the current runtime context, or Gateway history/session methods when the plugin is outside the transcript owner path. |
     | `SessionTranscriptUpdate.sessionFile` | `SessionTranscriptUpdate.target` with `agentId`, `sessionKey`, and `sessionId`. |
@@ -374,11 +374,11 @@ Mappings for removed surfaces and active deprecations. A mapping does not mean t
 
     JSONL transcript files stay valid for import, archive, export, and support, not as the runtime contract.
 
-    `@aurotrone/codex` and `@aurotrone/feishu` from `v2026.7.1-beta.5` import the retired bridge and are not supported. Upgrade affected plugins to versions that use the replacements before upgrading Aurotrone.
+    `@max/codex` and `@max/feishu` from `v2026.7.1-beta.5` import the retired bridge and are not supported. Upgrade affected plugins to versions that use the replacements before upgrading Max.
 
-    `aurotrone/plugin-sdk/session-store-runtime` and `resolveStorePath(...)` stay supported. Pass `agentId` explicitly to scoped row operations; resolving a path no longer records an agent selection for a later whole-store call.
+    `max/plugin-sdk/session-store-runtime` and `resolveStorePath(...)` stay supported. Pass `agentId` explicitly to scoped row operations; resolving a path no longer records an agent selection for a later whole-store call.
 
-    `aurotrone plugins inspect --all --runtime` reports non-bundled plugins that still reference these APIs. Use `@aurotrone/plugin-inspector` `0.3.17` or newer for external package scans.
+    `max plugins inspect --all --runtime` reports non-bundled plugins that still reference these APIs. Use `@max/plugin-inspector` `0.3.17` or newer for external package scans.
 
   </Accordion>
 
@@ -387,7 +387,7 @@ Mappings for removed surfaces and active deprecations. A mapping does not mean t
     `AgentHarnessAttemptParamsV2`, `EmbeddedRunAttemptParamsV2`, or
     `AgentHarnessSideQuestionParamsV2`. The V2 parameter types require
     `hostCapabilities`, matching what core supplies at the selected-harness
-    boundary. Plugins that adopt V2 must declare `aurotrone.compat.pluginApi: ">=2026.8.1"` (or newer) in the package manifest.
+    boundary. Plugins that adopt V2 must declare `max.compat.pluginApi: ">=2026.8.1"` (or newer) in the package manifest.
 
     The legacy `AgentHarness`, `AgentHarnessAttemptParams`, `EmbeddedRunAttemptParams`, and `AgentHarnessSideQuestionParams` kept the field optional through 2026-10-12 for source compatibility only; there is no capability-free runtime path. Change the imported type name and bind tool or native-action surfaces through `params.hostCapabilities`.
 
@@ -407,15 +407,15 @@ Mappings for removed surfaces and active deprecations. A mapping does not mean t
     `api.registerEmbeddedExtensionFactory(...)` is replaced by `api.registerAgentToolResultMiddleware(...)` with a runtime list in `contracts.agentToolResultMiddleware`. See [How to migrate](/plugins/sdk-migration/how-to-migrate#how-to-migrate).
   </Accordion>
 
-  <Accordion title="AurotroneSchemaType alias -> AurotroneConfig">
-    The `AurotroneSchemaType` root-SDK alias was removed. Use the primary
-    `AurotroneConfig` name.
+  <Accordion title="MaxSchemaType alias -> MaxConfig">
+    The `MaxSchemaType` root-SDK alias was removed. Use the primary
+    `MaxConfig` name.
 
     ```typescript
     // Before
-    import type { AurotroneSchemaType } from "aurotrone/plugin-sdk";
+    import type { MaxSchemaType } from "max/plugin-sdk";
     // After
-    import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+    import type { MaxConfig } from "max/plugin-sdk/config-contracts";
     ```
 
   </Accordion>

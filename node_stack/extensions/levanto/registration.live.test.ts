@@ -3,8 +3,8 @@ import {
   validateDecisionResultV2,
   type DecisionBatchV2,
   type DecisionBatchResultV2,
-} from "aurotrone/plugin-sdk/decisions";
-import { getImageMetadata } from "aurotrone/plugin-sdk/media-runtime";
+} from "max/plugin-sdk/decisions";
+import { getImageMetadata } from "max/plugin-sdk/media-runtime";
 import { expect, it } from "vitest";
 import { registerLevantoTestProvider } from "./registration.test-support.js";
 
@@ -48,7 +48,7 @@ function assertReportedUsage(result: DecisionBatchResultV2) {
   expect(usage).not.toHaveProperty("costUsd");
 }
 
-it.runIf(process.env.AUROTRONE_LIVE_TEST === "1" && Boolean(process.env.LEVANTO_API_KEY))(
+it.runIf(process.env.MAX_LIVE_TEST === "1" && Boolean(process.env.LEVANTO_API_KEY))(
   "evaluates native scalar, Tags, Sort and every advertised image MIME through registered Sage",
   async () => {
     const apiKey = process.env.LEVANTO_API_KEY;

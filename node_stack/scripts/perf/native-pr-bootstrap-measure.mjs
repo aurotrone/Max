@@ -23,7 +23,7 @@ const provisionRef = execFileSync(
     encoding: "utf8",
   },
 ).trim();
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-pr-bootstrap-measure-"));
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "max-pr-bootstrap-measure-"));
 const measure = path.join(scratch, "flows.jsonl");
 const load = os.loadavg();
 const provisionSource = path.join(scratch, "provision-source");
@@ -78,10 +78,10 @@ if (process.argv[1]?.endsWith("/scripts/pr-lib/worktree-provision.mts")) {
     {
       env: {
         ...process.env,
-        AUROTRONE_PR_BOOTSTRAP_MEASURE: measure,
-        AUROTRONE_PR_BOOTSTRAP_TRACE: values.counts ? "1" : "0",
-        AUROTRONE_PR_BOOTSTRAP_PROVISION_SOURCE: provisionSource,
-        AUROTRONE_PR_BOOTSTRAP_PROFILE: values["profile-dir"] ? profilePreload : "",
+        MAX_PR_BOOTSTRAP_MEASURE: measure,
+        MAX_PR_BOOTSTRAP_TRACE: values.counts ? "1" : "0",
+        MAX_PR_BOOTSTRAP_PROVISION_SOURCE: provisionSource,
+        MAX_PR_BOOTSTRAP_PROFILE: values["profile-dir"] ? profilePreload : "",
       },
       stdio: "inherit",
     },

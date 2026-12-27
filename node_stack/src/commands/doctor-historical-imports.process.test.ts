@@ -3,16 +3,16 @@ import path from "node:path";
 import { DatabaseSync, type SQLOutputValue } from "node:sqlite";
 import { expect, it, onTestFinished } from "vitest";
 import { getCliProcessTestTimeout } from "../cli/cli-process-child.test-helpers.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/aurotrone-agent-schema-v24.test-support.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_V24_SQL } from "../state/max-agent-schema-v24.test-support.js";
 import {
   preparation,
   original,
   stateV21Schema,
   seedHistoricalPlacements,
-} from "../state/aurotrone-historical-imports.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+} from "../state/max-historical-imports.test-support.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import {
   createBuiltRuntime,
@@ -26,13 +26,13 @@ it(
   async () => {
     const port = await acquireTestPortBlock({ offsets: [0] });
     onTestFinished(port.release);
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       await state.writeConfig({
         gateway: { mode: "local", port: port.port, controlUi: { enabled: false } },
         agents: { ownership: "explicit", entries: { main: { workspace: state.workspaceDir } } },
         plugins: { enabled: false },
       });
-      const sharedPath = state.statePath("state", "aurotrone.sqlite");
+      const sharedPath = state.statePath("state", "max.sqlite");
       fs.mkdirSync(path.dirname(sharedPath), { recursive: true });
       let originalPlacements: Record<string, SQLOutputValue>[];
       {
@@ -50,13 +50,13 @@ it(
         originalPlacements = seedHistoricalPlacements(db);
         db.exec("COMMIT;");
       }
-      const agentPath = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
+      const agentPath = state.statePath("agents", "main", "agent", "max-agent.sqlite");
       fs.mkdirSync(path.dirname(agentPath), { recursive: true });
       let originalInputs: Record<string, SQLOutputValue>[];
       let expectedInputs: Record<string, SQLOutputValue>[];
       {
         using db = new DatabaseSync(agentPath);
-        db.exec(`BEGIN;\n${AUROTRONE_AGENT_SCHEMA_V24_SQL}`);
+        db.exec(`BEGIN;\n${MAX_AGENT_SCHEMA_V24_SQL}`);
         db.exec(
           "ALTER TABLE session_pending_inputs ADD COLUMN recovery_intent_json TEXT; PRAGMA user_version=24;" +
             "INSERT INTO schema_meta(meta_key,role,schema_version,agent_id,created_at,updated_at) VALUES ('primary','agent',24,'main',1,1);" +
@@ -92,10 +92,10 @@ it(
       const runtime = createBuiltRuntime(state.root);
       const env: NodeJS.ProcessEnv = {
         ...state.env,
-        AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_TEST_FAST: "1",
-        AUROTRONE_NO_RESPAWN: "1",
+        MAX_SERVICE_REPAIR_POLICY: "external",
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_TEST_FAST: "1",
+        MAX_NO_RESPAWN: "1",
         NO_COLOR: "1",
       };
       for (const key of ["NODE_ENV", "VITEST", "VITEST_POOL_ID", "VITEST_WORKER_ID"]) {
@@ -112,8 +112,8 @@ it(
         expect(result.code, output).toBe(0);
         expect(output).toContain("Doctor complete.");
         for (const [pathname, version] of [
-          [sharedPath, AUROTRONE_STATE_SCHEMA_VERSION],
-          [agentPath, AUROTRONE_AGENT_SCHEMA_VERSION],
+          [sharedPath, MAX_STATE_SCHEMA_VERSION],
+          [agentPath, MAX_AGENT_SCHEMA_VERSION],
         ] as const) {
           using database = new DatabaseSync(pathname, { readOnly: true });
           expect(database.prepare("PRAGMA user_version").get()?.user_version).toBe(version);

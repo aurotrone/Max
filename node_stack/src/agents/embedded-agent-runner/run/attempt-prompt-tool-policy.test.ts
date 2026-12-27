@@ -26,7 +26,7 @@ function catalog(tools: { name: string }[]): ToolSearchCatalogRef {
         (tool) =>
           ({
             id: tool.name,
-            source: "aurotrone",
+            source: "max",
             name: tool.name,
             description: "",
             tool,

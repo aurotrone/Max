@@ -1,24 +1,24 @@
 ---
-summary: "CLI reference for `aurotrone daemon` (legacy alias for gateway service management)"
+summary: "CLI reference for `max daemon` (legacy alias for gateway service management)"
 read_when:
-  - You still use `aurotrone daemon ...` in scripts
+  - You still use `max daemon ...` in scripts
   - You need service lifecycle commands (install/start/stop/restart/status)
 title: "Daemon"
 ---
 
-# `aurotrone daemon`
+# `max daemon`
 
-Legacy alias for Gateway service management. `aurotrone daemon ...` maps to the same service-control commands as `aurotrone gateway ...`. Prefer [`aurotrone gateway`](/cli/gateway) for current docs and examples.
+Legacy alias for Gateway service management. `max daemon ...` maps to the same service-control commands as `max gateway ...`. Prefer [`max gateway`](/cli/gateway) for current docs and examples.
 
 ## Usage
 
 ```bash
-aurotrone daemon status
-aurotrone daemon install
-aurotrone daemon start
-aurotrone daemon stop
-aurotrone daemon restart
-aurotrone daemon uninstall
+max daemon status
+max daemon install
+max daemon start
+max daemon stop
+max daemon restart
+max daemon uninstall
 ```
 
 ## Subcommands and options

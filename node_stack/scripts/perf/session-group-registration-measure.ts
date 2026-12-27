@@ -39,7 +39,7 @@ mkdirSync(directory);
 for (const name of ["home", "workspace", "tmp"]) {
   mkdirSync(path.join(directory, name));
 }
-const configPath = path.join(directory, "aurotrone.json");
+const configPath = path.join(directory, "max.json");
 const port = await getFreePort();
 const token = "synthetic-category-registration-token";
 writeFileSync(
@@ -68,18 +68,18 @@ writeFileSync(
 process.env = createGatewayBenchEnv(path.join(directory, "home"), configPath, {
   startupTrace: false,
   caseEnv: {
-    AUROTRONE_STATE_DIR: directory,
-    AUROTRONE_GATEWAY_PORT: String(port),
-    AUROTRONE_PROFILE: `group-measure-${port}`,
+    MAX_STATE_DIR: directory,
+    MAX_GATEWAY_PORT: String(port),
+    MAX_PROFILE: `group-measure-${port}`,
     TMPDIR: path.join(directory, "tmp"),
-    AUROTRONE_SKIP_CHANNELS: "1",
+    MAX_SKIP_CHANNELS: "1",
     ...Object.fromEntries(
       [
         "SQLMEASURE_OUT",
         "NODE_OPTIONS",
         "NODE_DISABLE_COMPILE_CACHE",
         "BUN_RUNTIME_TRANSPILER_CACHE_PATH",
-        "AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT",
+        "MAX_VITEST_FS_MODULE_CACHE_ROOT",
       ].flatMap((name) => (process.env[name] ? [[name, process.env[name]]] : [])),
     ),
   },
@@ -129,7 +129,7 @@ const peer = new GatewayClient({
   url: `ws://127.0.0.1:${port}`,
   token,
   origin: `http://127.0.0.1:${port}`,
-  clientName: "aurotrone-control-ui",
+  clientName: "max-control-ui",
   clientBuildId: entry
     ? (readBuildIdFromBuildInfoForModuleUrl(pathToFileURL(entry).href) ?? undefined)
     : undefined,

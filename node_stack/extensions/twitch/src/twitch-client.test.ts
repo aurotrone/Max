@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { StaticAuthProvider, type AuthProvider } from "@twurple/auth";
 import { LogLevel, type ChatClientOptions } from "@twurple/chat";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as fetchRuntime from "aurotrone/plugin-sdk/fetch-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as fetchRuntime from "max/plugin-sdk/fetch-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getClientManager,
@@ -289,12 +289,12 @@ describe("TwitchClientManager", () => {
     ["stream-team", "channels.twitch.accounts.stream-team.accessToken"],
   ] as const)("reports missing-token config path for %s", async (accountId, path) => {
     const emptyAccount = { ...account, accessToken: "" };
-    const cfg: AurotroneConfig = makeTwitchChannelTestConfig(
+    const cfg: MaxConfig = makeTwitchChannelTestConfig(
       accountId ? { accounts: { [accountId]: emptyAccount } } : emptyAccount,
     );
     token.mockReturnValue({ token: "" });
     await expect(manager.getClient(account, cfg, accountId)).rejects.toThrow(
-      `Missing Twitch token for account ${accountId ?? "default"} (set ${path} or AUROTRONE_TWITCH_ACCESS_TOKEN for default)`,
+      `Missing Twitch token for account ${accountId ?? "default"} (set ${path} or MAX_TWITCH_ACCESS_TOKEN for default)`,
     );
   });
   it.each(["handler", "disconnect"] as const)("%s cleanup stops delivery", async (cleanupKind) => {

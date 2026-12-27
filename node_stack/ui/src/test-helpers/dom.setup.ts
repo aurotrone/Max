@@ -193,9 +193,9 @@ function globalLocalStorageIsUsable(): boolean {
     if (!existing) {
       return false;
     }
-    existing.setItem("__aurotrone_probe__", "1");
-    const roundTrips = existing.getItem("__aurotrone_probe__") === "1";
-    existing.removeItem("__aurotrone_probe__");
+    existing.setItem("__max_probe__", "1");
+    const roundTrips = existing.getItem("__max_probe__") === "1";
+    existing.removeItem("__max_probe__");
     return roundTrips;
   } catch {
     return false;

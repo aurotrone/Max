@@ -10,16 +10,16 @@ describe("isControlUiApprovalDocumentPath", () => {
     ["", "/approve", true],
     ["", "/approve/", true],
     ["", "/approve/plugin%3Arequest.json", true],
-    ["/aurotrone", "/aurotrone/approve/exec%3Aa%2Fb", true],
+    ["/max", "/max/approve/exec%3Aa%2Fb", true],
     ["", "/approvals/id", false],
     ["", "/approve/id/extra", false],
-    ["/aurotrone", "/approve/id", false],
+    ["/max", "/approve/id", false],
   ])("reserves %s %s: %s", (basePath, pathname, expected) => {
     expect(isControlUiApprovalDocumentPath({ basePath, pathname })).toBe(expected);
   });
 });
 
-const mountedChat = { basePath: "/aurotrone", pathname: "/aurotrone/chat", method: "HEAD" };
+const mountedChat = { basePath: "/max", pathname: "/max/chat", method: "HEAD" };
 type Route = Partial<Parameters<typeof classifyControlUiRequest>[0]>;
 const classify = (route: Route) =>
   classifyControlUiRequest({
@@ -98,33 +98,33 @@ describe("classifyControlUiRequest", () => {
       ["plugin routes", "/plugins/webhook", "GET", outside],
       ["marketplace root", "/plugins", "GET", serve],
       ["marketplace root slash", "/plugins/", "GET", serve],
-      ["readable marketplace detail", "/plugins/aurotrone/linear", "GET", serve],
-      ["marketplace detail HEAD", "/plugins/aurotrone/linear", "HEAD", serve],
-      ["plugin nested route", "/plugins/aurotrone/linear/events", "GET", outside],
-      ["plugin write", "/plugins/aurotrone/linear", "POST", outside],
+      ["readable marketplace detail", "/plugins/max/linear", "GET", serve],
+      ["marketplace detail HEAD", "/plugins/max/linear", "HEAD", serve],
+      ["plugin nested route", "/plugins/max/linear/events", "GET", outside],
+      ["plugin write", "/plugins/max/linear", "POST", outside],
       ["API routes", "/api/sessions", "GET", outside],
       ["the device join root", "/j", "GET", outside],
       ["device join codes", `/j/${"a".repeat(22)}`, "GET", outside],
       ["the OpenAI-compatible API root", "/v1", "GET", outside],
       ["the OpenAI-compatible API root slash", "/v1/", "HEAD", outside],
       ["model discovery", "/v1/models", "GET", outside],
-      ["model details", "/v1/models/aurotrone", "GET", outside],
+      ["model details", "/v1/models/max", "GET", outside],
       ["responses", "/v1/responses", "HEAD", outside],
-      ["the standalone MCP App shell", "/__aurotrone__/mcp-app", "GET", outside],
-      ["the standalone MCP App view", "/__aurotrone__/mcp-app/view", "HEAD", outside],
-      ["MCP App lookalike", "/__aurotrone__/mcp-apps", "GET", serve],
-      ["MCP App descendants", "/__aurotrone__/mcp-app/other", "GET", outside],
-      ["worker admission", "/__aurotrone__/worker", "GET", outside],
-      ["worker admission descendants", "/__aurotrone__/worker/other", "GET", outside],
-      ["worker lookalike", "/__aurotrone__/workers", "GET", serve],
+      ["the standalone MCP App shell", "/__max__/mcp-app", "GET", outside],
+      ["the standalone MCP App view", "/__max__/mcp-app/view", "HEAD", outside],
+      ["MCP App lookalike", "/__max__/mcp-apps", "GET", serve],
+      ["MCP App descendants", "/__max__/mcp-app/other", "GET", outside],
+      ["worker admission", "/__max__/worker", "GET", outside],
+      ["worker admission descendants", "/__max__/worker/other", "GET", outside],
+      ["worker lookalike", "/__max__/workers", "GET", serve],
       [
         "workspace transfers",
-        "/__aurotrone__/worker-transfer/v1/environments/worker%3A1/blobs/abc",
+        "/__max__/worker-transfer/v1/environments/worker%3A1/blobs/abc",
         "GET",
         outside,
       ],
-      ["malformed workspace transfer", "/__aurotrone__/worker-transfer/other", "GET", outside],
-      ["transfer lookalike", "/__aurotrone__/worker-transfers", "GET", serve],
+      ["malformed workspace transfer", "/__max__/worker-transfer/other", "GET", outside],
+      ["transfer lookalike", "/__max__/worker-transfers", "GET", serve],
       ["health probe descendants", "/healthz/details", "GET", outside],
       ["readiness probe trailing slashes", "/readyz/", "HEAD", outside],
       ["SPA lookalike: probe paths", "/healthcheck", "GET", serve],
@@ -141,7 +141,7 @@ describe("classifyControlUiRequest", () => {
     it.each([
       ["HTML catalogue root slash", "/plugins/", "text/html", serve],
       ["JSON catalogue", "/plugins", "application/json", outside],
-      ["JSON plugin route", "/plugins/aurotrone/linear", "application/json", outside],
+      ["JSON plugin route", "/plugins/max/linear", "application/json", outside],
       ["JSON catalogue slash", "/plugins/", "application/json", outside],
     ] as const)("%s", (_name, pathname, accept, expected) => {
       expect(classify({ pathname, accept })).toEqual(expected);
@@ -152,20 +152,20 @@ describe("classifyControlUiRequest", () => {
     it.each<[string, string, string, string, ReturnType<typeof classifyControlUiRequest>]>([
       [
         "redirects the basePath entrypoint",
-        "/aurotrone",
+        "/max",
         "?foo=1",
         "GET",
-        { kind: "redirect" as const, location: "/aurotrone/?foo=1" },
+        { kind: "redirect" as const, location: "/max/?foo=1" },
       ],
-      ["serves nested read-only routes", "/aurotrone/chat", "", "HEAD", serve],
-      ["catalogue", "/aurotrone/plugins", "", "GET", serve],
-      ["catalogue slash", "/aurotrone/plugins/", "", "GET", serve],
-      ["plugin manager", "/aurotrone/settings/plugins", "", "GET", serve],
+      ["serves nested read-only routes", "/max/chat", "", "HEAD", serve],
+      ["catalogue", "/max/plugins", "", "GET", serve],
+      ["catalogue slash", "/max/plugins/", "", "GET", serve],
+      ["plugin manager", "/max/settings/plugins", "", "GET", serve],
       ["falls through unmatched paths", "/elsewhere/chat", "", "GET", outside],
-      ["write entrypoint", "/aurotrone", "", "POST", outside],
-      ["write subroute", "/aurotrone/webhook", "", "PATCH", outside],
+      ["write entrypoint", "/max", "", "POST", outside],
+      ["write subroute", "/max/webhook", "", "PATCH", outside],
     ])("%s", (_name, pathname, search, method, expected) => {
-      expect(classify({ basePath: "/aurotrone", pathname, search, method })).toEqual(expected);
+      expect(classify({ basePath: "/max", pathname, search, method })).toEqual(expected);
     });
   });
 });

@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { afterAll, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { withLocalWorkspaceStore } from "./local-workspace-store.js";
 import {
   localWorkspaceProjectionFixture,
@@ -10,16 +10,16 @@ import {
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
 
 it("correlates oversized journal bytes without logging their contents or changing the rate limit", async () => {
   const root = dirs.make("workspace-diagnostics-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+  const env = { ...process.env, MAX_STATE_DIR: root };
   const worktreeId = randomUUID();
-  const pendingRef = "refs/aurotrone/results/private-plan";
+  const pendingRef = "refs/max/results/private-plan";
   const pack = Buffer.alloc(1024 * 1024 + 1, 71);
   const journal = JSON.stringify({
     basePackSha256: createHash("sha256").update(pack).digest("hex"),
@@ -29,7 +29,7 @@ it("correlates oversized journal bytes without logging their contents or changin
   const digest = (value: string | Uint8Array) =>
     createHash("sha256").update(value).digest("hex").slice(0, 16);
   const warnings: string[] = [];
-  vi.stubEnv("AUROTRONE_LOG_LEVEL", "warn");
+  vi.stubEnv("MAX_LOG_LEVEL", "warn");
   const stderr = vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
     const line = String(chunk);
     if (line.includes("Local workspace oversized mutation:")) {
@@ -46,7 +46,7 @@ it("correlates oversized journal bytes without logging their contents or changin
     const persisted = await store.update(created, patch);
     await store.update(persisted, patch);
   });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   stderr.mockRestore();
   vi.unstubAllEnvs();
   expect(warnings).toHaveLength(1);

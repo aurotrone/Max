@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { isRecord as hasRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString as normalizeString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord as hasRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString as normalizeString } from "@max/normalization-core/string-coerce";
 import { collectConfiguredAgentHarnessRuntimes } from "../../../agents/harness-runtimes.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { canAccess, safeStat } from "../../../infra/path-existence.js";
 import { resolveEffectiveEnableState } from "../../../plugins/config-state.js";
 
@@ -71,7 +71,7 @@ async function discoverDirectoryAssets(
   return hits;
 }
 
-function isCodexPluginConfigured(cfg: AurotroneConfig): boolean {
+function isCodexPluginConfigured(cfg: MaxConfig): boolean {
   const plugins = cfg.plugins;
   const named =
     hasRecord(plugins?.entries?.codex) ||
@@ -88,7 +88,7 @@ function isCodexPluginConfigured(cfg: AurotroneConfig): boolean {
 }
 
 async function scanCodexNativeAssets(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<CodexNativeAssetHit[]> {
   const env = params.env ?? process.env;
@@ -125,7 +125,7 @@ async function scanCodexNativeAssets(params: {
 }
 
 export async function collectCodexNativeAssetInfoNotes(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<string[]> {
   const env = params.env ?? process.env;
@@ -147,13 +147,13 @@ export async function collectCodexNativeAssetInfoNotes(params: {
   return [
     [
       `- Personal Codex CLI assets found (${counts.join(", ")}) in ${resolveCodexHome(env)} and ${resolvePersonalAgentSkillsDir(env)}; native Codex-mode agents use isolated per-agent homes and will not load them.`,
-      "- To review or promote them: install the Codex plugin (aurotrone plugins install npm:@aurotrone/codex), then run aurotrone migrate plan codex.",
+      "- To review or promote them: install the Codex plugin (max plugins install npm:@max/codex), then run max migrate plan codex.",
     ].join("\n"),
   ];
 }
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.codexNativeAssetsTestApi")] = {
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("max.codexNativeAssetsTestApi")] = {
     scanCodexNativeAssets,
   };
 }

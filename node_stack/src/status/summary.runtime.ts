@@ -2,7 +2,7 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeOptionalLowercaseString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { readAcpSessionMetaForEntries } from "../acp/runtime/session-meta-readonly.js";
 import { resolveSessionStorePathForAcp } from "../acp/runtime/session-meta.js";
 import { resolveCurrentSessionAgentRuntimeMetadata } from "../agents/agent-runtime-metadata.js";
@@ -21,7 +21,7 @@ import { getPreparedModelCatalogSnapshot } from "../agents/prepared-model-catalo
 import { resolveEffectiveAgentRuntime } from "../agents/thinking-runtime.js";
 import type { SessionEntrySummary } from "../config/sessions/session-accessor.js";
 import type { SessionAcpMeta, SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { resolveStoredSessionKeyForAgentStore } from "../gateway/session-store-key.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
@@ -39,7 +39,7 @@ const staticModelCatalogResolverLoader = createLazyImportLoader(async () => {
   };
 });
 
-async function createStatusModelContextResolver(cfg: AurotroneConfig) {
+async function createStatusModelContextResolver(cfg: MaxConfig) {
   const { resolveManifestModel, createProviderContextResolver } =
     await staticModelCatalogResolverLoader.load();
   const resolveProviderContext = createProviderContextResolver({ cfg });
@@ -51,7 +51,7 @@ async function createStatusModelContextResolver(cfg: AurotroneConfig) {
     provider: string | undefined,
     model: string | undefined,
     agentId?: string,
-    runtimeId = "aurotrone",
+    runtimeId = "max",
     sessionEntry?: SessionEntry,
   ) => {
     if (!provider || !model) {
@@ -83,7 +83,7 @@ async function createStatusModelContextResolver(cfg: AurotroneConfig) {
         modelContextTokens: entry?.contextTokens,
       };
     }
-    if (runtimeId !== "aurotrone" && runtimeId !== "auto" && runtimeId !== provider) {
+    if (runtimeId !== "max" && runtimeId !== "auto" && runtimeId !== provider) {
       return {};
     }
     const key = `${provider}\0${model}`;
@@ -110,7 +110,7 @@ async function createStatusModelContextResolver(cfg: AurotroneConfig) {
 }
 
 function resolveConfiguredStatusModelRef(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   defaultProvider: string;
   agentId?: string;
 }): { provider: string; model: string } | undefined {
@@ -180,7 +180,7 @@ function resolveSessionModelRef(
 }
 
 function resolveStatusAcpSession(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   sessionKey: string;
 }) {
@@ -199,7 +199,7 @@ function resolveStatusAcpSession(params: {
 }
 
 async function readSessionRuntimeMetadata(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   candidates: readonly SessionEntrySummary[],
 ) {
   return readAcpSessionMetaForEntries({
@@ -216,7 +216,7 @@ async function readSessionRuntimeMetadata(
 }
 
 function resolveSessionRuntime(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   entry?: SessionEntry;
   provider: string;
   model: string;
@@ -248,7 +248,7 @@ function resolveSessionRuntime(params: {
         })
       : runtime.id,
   );
-  const resolvedHarness = id && id !== "aurotrone" && id !== "auto" ? id : undefined;
+  const resolvedHarness = id && id !== "max" && id !== "auto" ? id : undefined;
   return {
     id,
     label: resolveAgentRuntimeLabel({

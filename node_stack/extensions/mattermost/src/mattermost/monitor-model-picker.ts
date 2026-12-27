@@ -1,10 +1,10 @@
-import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { getSessionEntryAsync, resolveStorePath } from "max/plugin-sdk/session-store-runtime";
 import {
   recordDeliveredCommandExchange,
   scopeCommandTranscriptId,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { runDetachedWebhookWork } from "aurotrone/plugin-sdk/webhook-request-guards";
+} from "max/plugin-sdk/session-transcript-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { runDetachedWebhookWork } from "max/plugin-sdk/webhook-request-guards";
 import type { MattermostPost } from "./client.js";
 import type {
   MattermostInteractiveButtonInput,

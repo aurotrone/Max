@@ -9,7 +9,7 @@ const script = fs.readFileSync("scripts/restart-mac.sh", "utf8");
 const fail = 'fail() { printf "ERROR: %s\\n" "$*" >&2; exit 1; }';
 const log = 'log() { printf "%s\\n" "$*"; }';
 
-function makeTempRoot(prefix = "aurotrone-restart-mac-test-") {
+function makeTempRoot(prefix = "max-restart-mac-test-") {
   return tempDirs.make(prefix);
 }
 
@@ -68,21 +68,21 @@ function runCleanupFunction(fakePs: string) {
   const result = runHarness(
     root,
     [
-      block("kill_all_aurotrone()", "stop_launch_agent()"),
+      block("kill_all_max()", "stop_launch_agent()"),
       'ROOT_DIR="/worktree"',
       'APP_BUNDLE=""',
-      'APP_EXECUTABLE_RELATIVE_PATH="Contents/MacOS/Aurotrone"',
-      'DEBUG_PROCESS_PATTERN="/worktree/apps/macos/.build/debug/Aurotrone"',
-      'LOCAL_PROCESS_PATTERN="/worktree/apps/macos/.build-local/debug/Aurotrone"',
-      'RELEASE_PROCESS_PATTERN="/worktree/apps/macos/.build/release/Aurotrone"',
+      'APP_EXECUTABLE_RELATIVE_PATH="Contents/MacOS/Max"',
+      'DEBUG_PROCESS_PATTERN="/worktree/apps/macos/.build/debug/Max"',
+      'LOCAL_PROCESS_PATTERN="/worktree/apps/macos/.build-local/debug/Max"',
+      'RELEASE_PROCESS_PATTERN="/worktree/apps/macos/.build/release/Max"',
       "kill() {",
-      '  printf "%s\\n" "$*" >> "$AUROTRONE_TEST_KILL_CALLS"',
+      '  printf "%s\\n" "$*" >> "$MAX_TEST_KILL_CALLS"',
       "  return 0",
       "}",
-      "kill_all_aurotrone",
+      "kill_all_max",
     ],
     {
-      AUROTRONE_TEST_KILL_CALLS: killCallsPath,
+      MAX_TEST_KILL_CALLS: killCallsPath,
       ...fakeTools(root, { ps: fakePs, sleep: "#!/usr/bin/env bash\nexit 0\n" }),
     },
   );
@@ -91,7 +91,7 @@ function runCleanupFunction(fakePs: string) {
 }
 
 function runManagedSupervisorClassifier(records: string[], failEnumeration = false) {
-  const root = makeTempRoot("aurotrone-restart-mac-supervisor-test-");
+  const root = makeTempRoot("max-restart-mac-supervisor-test-");
   const recordsPath = join(root, "loaded-jobs.txt");
   fs.writeFileSync(recordsPath, records.join("\n"));
 
@@ -99,22 +99,22 @@ function runManagedSupervisorClassifier(records: string[], failEnumeration = fal
     root,
     [
       "set -euo pipefail",
-      block("print_managed_aurotrone_supervisor_label()", "kill_managed_aurotrone()"),
+      block("print_managed_max_supervisor_label()", "kill_managed_max()"),
       "loaded_launch_jobs() {",
-      '  [[ "${AUROTRONE_TEST_FAIL_ENUMERATION:-0}" != "1" ]] || return 1',
-      "  cut -d'|' -f1,2 \"$AUROTRONE_TEST_LOADED_JOBS\"",
+      '  [[ "${MAX_TEST_FAIL_ENUMERATION:-0}" != "1" ]] || return 1',
+      "  cut -d'|' -f1,2 \"$MAX_TEST_LOADED_JOBS\"",
       "}",
       "launch_job_snapshot() {",
-      '  grep "^$1|$2|" "$AUROTRONE_TEST_LOADED_JOBS" |',
+      '  grep "^$1|$2|" "$MAX_TEST_LOADED_JOBS" |',
       "    awk -F'|' '{ print \"program = \" $3; print \"properties = \" $4 }'",
       "}",
-      'TARGET_EXECUTABLE="/worktree/dist/Aurotrone.app/Contents/MacOS/Aurotrone"',
-      'INSTALLED_EXECUTABLE="/Applications/Aurotrone.app/Contents/MacOS/Aurotrone"',
-      "managed_aurotrone_supervisor_labels",
+      'TARGET_EXECUTABLE="/worktree/dist/Max.app/Contents/MacOS/Max"',
+      'INSTALLED_EXECUTABLE="/Applications/Max.app/Contents/MacOS/Max"',
+      "managed_max_supervisor_labels",
     ],
     {
-      AUROTRONE_TEST_FAIL_ENUMERATION: failEnumeration ? "1" : "0",
-      AUROTRONE_TEST_LOADED_JOBS: recordsPath,
+      MAX_TEST_FAIL_ENUMERATION: failEnumeration ? "1" : "0",
+      MAX_TEST_LOADED_JOBS: recordsPath,
     },
   );
 }
@@ -163,10 +163,10 @@ function runProfileGuard(profile: string) {
     [
       "set -euo pipefail",
       fail,
-      block('if [[ -n "${AUROTRONE_PROFILE:-}" ]]', "canonicalize_app_bundle"),
+      block('if [[ -n "${MAX_PROFILE:-}" ]]', "canonicalize_app_bundle"),
       'printf "safe\\n"',
     ],
-    { AUROTRONE_PROFILE: profile },
+    { MAX_PROFILE: profile },
     [],
     "/bin/bash",
   );
@@ -192,10 +192,10 @@ function runForeignProcessClassifier(fakePs: string) {
     root,
     [
       block("process_pids_matching()", "stop_launch_agent()"),
-      'APP_EXECUTABLE_RELATIVE_PATH="Contents/MacOS/Aurotrone"',
-      'TARGET_EXECUTABLE="/Users/aurotrone/aurotrone/dist/Aurotrone.app/Contents/MacOS/Aurotrone"',
-      'INSTALLED_EXECUTABLE="/Applications/Aurotrone.app/Contents/MacOS/Aurotrone"',
-      "foreign_aurotrone_process_pids",
+      'APP_EXECUTABLE_RELATIVE_PATH="Contents/MacOS/Max"',
+      'TARGET_EXECUTABLE="/Users/max/Max/dist/Max.app/Contents/MacOS/Max"',
+      'INSTALLED_EXECUTABLE="/Applications/Max.app/Contents/MacOS/Max"',
+      "foreign_max_process_pids",
     ],
     fakeTools(root, { ps: fakePs }),
   );
@@ -203,7 +203,7 @@ function runForeignProcessClassifier(fakePs: string) {
 
 describe("scripts/restart-mac.sh", () => {
   it("preserves an explicit signing identity through signed packaging", () => {
-    const identity = "Developer ID Application: Aurotrone Foundation (FWJYW4S8P8)";
+    const identity = "Developer ID Application: Max Foundation (FWJYW4S8P8)";
     const result = runSigningEnvironmentBlock(identity);
 
     expectSuccess(result, identity);
@@ -251,15 +251,15 @@ describe("scripts/restart-mac.sh", () => {
     ],
     [
       "scopes the restart log to the worktree lock",
-      ['LOG_PATH="${AUROTRONE_RESTART_LOG:-${TMPDIR:-/tmp}/aurotrone-restart-${LOCK_KEY}.log}"'],
-      ['LOG_PATH="${AUROTRONE_RESTART_LOG:-/tmp/aurotrone-restart.log}"'],
+      ['LOG_PATH="${MAX_RESTART_LOG:-${TMPDIR:-/tmp}/max-restart-${LOCK_KEY}.log}"'],
+      ['LOG_PATH="${MAX_RESTART_LOG:-/tmp/max-restart.log}"'],
     ],
   ] satisfies [string, string[], string[]][])("%s", (_name, included, excluded) => {
     expectContents(script, included, excluded);
   });
 
   it("rejects named app profiles before global process or launchd cleanup", () => {
-    expect(script).toContain('if [[ -n "${AUROTRONE_PROFILE:-}"');
+    expect(script).toContain('if [[ -n "${MAX_PROFILE:-}"');
     expect(script).toContain("restart-mac.sh cannot safely target one app profile");
     expect(script.indexOf("cannot safely target one app profile")).toBeLessThan(
       script.indexOf("\nacquire_lock\n"),
@@ -270,8 +270,8 @@ describe("scripts/restart-mac.sh", () => {
   });
 
   it("does not remove a live restart lock it did not acquire", () => {
-    const root = makeTempRoot("aurotrone-restart-mac-test-");
-    const lockDir = join(root, "aurotrone-restart-lock");
+    const root = makeTempRoot("max-restart-mac-test-");
+    const lockDir = join(root, "max-restart-lock");
     fs.mkdirSync(lockDir);
     fs.writeFileSync(join(lockDir, "pid"), String(process.pid), "utf8");
 
@@ -287,13 +287,13 @@ describe("scripts/restart-mac.sh", () => {
 
   it("prefers the freshly packaged app unless an explicit app bundle is set", () => {
     const chooseBlock = block("choose_app_bundle()", "choose_app_bundle");
-    expect(script).toContain('fail "AUROTRONE_APP_BUNDLE does not exist: ${APP_BUNDLE}"');
+    expect(script).toContain('fail "MAX_APP_BUNDLE does not exist: ${APP_BUNDLE}"');
     expect(chooseBlock).toContain("canonicalize_app_bundle");
-    expectBefore("${ROOT_DIR}/dist/Aurotrone.app", "/Applications/Aurotrone.app", chooseBlock);
+    expectBefore("${ROOT_DIR}/dist/Max.app", "/Applications/Max.app", chooseBlock);
   });
 
   it("stops launchd supervision before killing app processes", () => {
-    expectBefore("stop_launch_agent\n  log", "if ! kill_all_aurotrone");
+    expectBefore("stop_launch_agent\n  log", "if ! kill_all_max");
   });
 
   it("target-only mode refuses foreign app processes without broad cleanup", () => {
@@ -309,10 +309,10 @@ describe("scripts/restart-mac.sh", () => {
 
     expectContents(
       initialTargetBlock,
-      ["foreign_aurotrone_process_pids"],
-      ["kill_managed_aurotrone", "stop_launch_agent", "kill_all_aurotrone"],
+      ["foreign_max_process_pids"],
+      ["kill_managed_max", "stop_launch_agent", "kill_all_max"],
     );
-    expectContents(switchTargetBlock, ["foreign_aurotrone_process_pids", "kill_managed_aurotrone"]);
+    expectContents(switchTargetBlock, ["foreign_max_process_pids", "kill_managed_max"]);
     expectContents(script, [
       '[[ "${executable}" == "${TARGET_EXECUTABLE}" ]] && continue',
       'process_pids_for_executable "${TARGET_EXECUTABLE}"',
@@ -322,22 +322,22 @@ describe("scripts/restart-mac.sh", () => {
 
   it("finds persistent launchd supervisors across explicit domains", () => {
     const result = runManagedSupervisorClassifier([
-      "gui/501|ai.aurotrone.mac.custom|/Applications/Aurotrone.app/Contents/MacOS/Aurotrone|keepalive | runatload",
-      "user/501|ai.aurotrone.mac.target|/worktree/dist/Aurotrone.app/Contents/MacOS/Aurotrone|keepalive",
-      "gui/501|application.ai.aurotrone.mac.123|/Applications/Aurotrone.app/Contents/MacOS/Aurotrone|",
+      "gui/501|ai.max.mac.custom|/Applications/Max.app/Contents/MacOS/Max|keepalive | runatload",
+      "user/501|ai.max.mac.target|/worktree/dist/Max.app/Contents/MacOS/Max|keepalive",
+      "gui/501|application.ai.max.mac.123|/Applications/Max.app/Contents/MacOS/Max|",
       "system|com.example.other|/Applications/Other.app/Contents/MacOS/Other|keepalive",
     ]);
 
     expect(result).toMatchObject({ status: 0, stderr: "" });
     expect(result.stdout.trim().split("\n").toSorted()).toEqual([
-      "ai.aurotrone.mac.custom",
-      "ai.aurotrone.mac.target",
+      "ai.max.mac.custom",
+      "ai.max.mac.target",
     ]);
   });
 
   it("checks managed launchd supervisors before starting the Swift package build", () => {
     expectBefore(
-      'managed_supervisors="$(managed_aurotrone_supervisor_labels',
+      'managed_supervisors="$(managed_max_supervisor_labels',
       'run_step "package app"',
     );
     expect(script).toContain("Unable to inspect loaded launchd jobs");
@@ -353,17 +353,17 @@ describe("scripts/restart-mac.sh", () => {
         'ROOT_DIR="$PWD"',
         'run_step() { printf "%s\\n" "$1"; }',
         block(
-          'if [[ "${AUROTRONE_MAC_REUSE_BUILD:-0}" != "1" ]]; then',
+          'if [[ "${MAX_MAC_REUSE_BUILD:-0}" != "1" ]]; then',
           'if [ "$AUTO_DETECT_SIGNING"',
         ),
       ],
-      { AUROTRONE_MAC_REUSE_BUILD: reuse ? "1" : "0" },
+      { MAX_MAC_REUSE_BUILD: reuse ? "1" : "0" },
     );
     expectSuccess(result, reuse ? "" : "bundle plugin assets");
   });
 
   it("keeps the managed app alive until the signed replacement is ready", () => {
-    expect(script).toContain('AUROTRONE_PACKAGE_APP_ROOT="${STAGED_APP_BUNDLE}"');
+    expect(script).toContain('MAX_PACKAGE_APP_ROOT="${STAGED_APP_BUNDLE}"');
     expectBefore('run_step "package app"', 'run_step "verify packaged app"');
     expectBefore('run_step "package app"', 'log "==> Switching managed installed');
     expectBefore('log "==> Switching managed installed', 'run_step "install packaged app"');
@@ -371,10 +371,10 @@ describe("scripts/restart-mac.sh", () => {
   });
 
   it("escalates only exact managed app processes when graceful shutdown stalls", () => {
-    const managedKillBlock = block("kill_managed_aurotrone()", "stop_launch_agent()");
-    const broadKillBlock = block("kill_all_aurotrone()", "known_aurotrone_executables()");
+    const managedKillBlock = block("kill_managed_max()", "stop_launch_agent()");
+    const broadKillBlock = block("kill_all_max()", "known_max_executables()");
 
-    expectContents(managedKillBlock, ['kill -KILL "${pid}"', "managed_aurotrone_process_pids"]);
+    expectContents(managedKillBlock, ['kill -KILL "${pid}"', "managed_max_process_pids"]);
     expectContents(broadKillBlock, [], ["kill -KILL"]);
   });
 
@@ -382,10 +382,10 @@ describe("scripts/restart-mac.sh", () => {
     const result = runForeignProcessClassifier(
       [
         "#!/usr/bin/env bash",
-        "printf '%s\\n' '  101 /Applications/Aurotrone.app/Contents/MacOS/Aurotrone --attach-only'",
-        "printf '%s\\n' '  102 /Users/aurotrone/aurotrone/dist/Aurotrone.app/Contents/MacOS/Aurotrone --attach-only'",
-        "printf '%s\\n' '  103 /tmp/agent/Aurotrone.app/Contents/MacOS/Aurotrone --attach-only'",
-        "printf '%s\\n' '  104 /bin/sh test.sh /Applications/Aurotrone.app/Contents/MacOS/Aurotrone'",
+        "printf '%s\\n' '  101 /Applications/Max.app/Contents/MacOS/Max --attach-only'",
+        "printf '%s\\n' '  102 /Users/max/Max/dist/Max.app/Contents/MacOS/Max --attach-only'",
+        "printf '%s\\n' '  103 /tmp/agent/Max.app/Contents/MacOS/Max --attach-only'",
+        "printf '%s\\n' '  104 /bin/sh test.sh /Applications/Max.app/Contents/MacOS/Max'",
       ].join("\n"),
     );
 
@@ -409,14 +409,14 @@ describe("scripts/restart-mac.sh", () => {
   });
 
   it("normalizes custom app bundle paths before process matching", () => {
-    const root = makeTempRoot("aurotrone-restart-mac-test-");
-    const appBundle = join(root, "dist", "Aurotrone.app");
+    const root = makeTempRoot("max-restart-mac-test-");
+    const appBundle = join(root, "dist", "Max.app");
     fs.mkdirSync(appBundle, { recursive: true });
 
     const result = runHarness(root, [
       "set -euo pipefail",
       block("canonicalize_app_bundle()", "trap cleanup"),
-      `APP_BUNDLE=${shellQuote(`${appBundle}/../Aurotrone.app/`)}`,
+      `APP_BUNDLE=${shellQuote(`${appBundle}/../Max.app/`)}`,
       fail,
       "canonicalize_app_bundle",
       'printf "%s\\n" "$APP_BUNDLE"',
@@ -430,16 +430,16 @@ describe("scripts/restart-mac.sh", () => {
       "waits beyond the app signal failsafe for scoped processes to exit",
       0,
       11,
-      'kill_count="$(wc -l < "$AUROTRONE_TEST_KILL_CALLS" 2>/dev/null || echo 0)"\n[[ "$kill_count" -lt 11 ]] || exit 0',
+      'kill_count="$(wc -l < "$MAX_TEST_KILL_CALLS" 2>/dev/null || echo 0)"\n[[ "$kill_count" -lt 11 ]] || exit 0',
     ],
     ["does not kill unrelated app bundles", 0, 0, ""],
   ])("%s", (_name, exit, kills, until) => {
-    const executable = kills ? "/worktree/dist/Aurotrone.app" : "/tmp/Other/Aurotrone.app";
+    const executable = kills ? "/worktree/dist/Max.app" : "/tmp/Other/Max.app";
     const { killCalls, result } = runCleanupFunction(
       [
         "#!/usr/bin/env bash",
         until,
-        `printf '%s\\n' '  321 ${executable}/Contents/MacOS/Aurotrone --attach-only'`,
+        `printf '%s\\n' '  321 ${executable}/Contents/MacOS/Max --attach-only'`,
       ].join("\n"),
     );
     expect(result).toMatchObject({ status: exit, stdout: "", stderr: "" });
@@ -451,9 +451,9 @@ describe("scripts/restart-mac.sh", () => {
   });
 
   it("keeps the restart grace period longer than the app signal failsafe", () => {
-    const cleanupBlock = block("kill_all_aurotrone()", "stop_launch_agent()");
+    const cleanupBlock = block("kill_all_max()", "stop_launch_agent()");
     const watcher = fs.readFileSync(
-      "apps/macos/Sources/Aurotrone/TerminationSignalWatcher.swift",
+      "apps/macos/Sources/Max/TerminationSignalWatcher.swift",
       "utf8",
     );
     const maxAttempts = Number(cleanupBlock.match(/local max_attempts=(\d+)/u)?.[1]);

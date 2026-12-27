@@ -1,6 +1,6 @@
-import type { ChannelCommandSource } from "aurotrone/plugin-sdk/channel-inbound";
-import type { ChannelMessageSendTextContext } from "aurotrone/plugin-sdk/channel-outbound";
-import type { OutboundMediaAccess } from "aurotrone/plugin-sdk/media-runtime";
+import type { ChannelCommandSource } from "max/plugin-sdk/channel-inbound";
+import type { ChannelMessageSendTextContext } from "max/plugin-sdk/channel-outbound";
+import type { OutboundMediaAccess } from "max/plugin-sdk/media-runtime";
 import type { z } from "zod";
 import type {
   ZalouserAccountSchema,

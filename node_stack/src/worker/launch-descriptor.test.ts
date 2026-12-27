@@ -14,7 +14,7 @@ import { buildWorkerConnectParams, parseWorkerLaunchDescriptor } from "./launch-
 function launchDescriptor(): WorkerLaunchDescriptor {
   return {
     version: 4,
-    connectionEndpoint: { kind: "unix", socketPath: "/tmp/aurotrone-worker/gateway.sock" },
+    connectionEndpoint: { kind: "unix", socketPath: "/tmp/max-worker/gateway.sock" },
     admission: {
       environmentId: "environment-1",
       credential: ["worker", "fixture", "value"].join("-"),
@@ -23,7 +23,7 @@ function launchDescriptor(): WorkerLaunchDescriptor {
       rpcSetVersion: WORKER_RPC_SET_VERSION,
       handshake: {
         bundleHash: "a".repeat(64),
-        aurotroneVersion: "2026.7.12",
+        maxVersion: "2026.7.12",
         protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
       },
     },
@@ -35,9 +35,9 @@ function launchDescriptor(): WorkerLaunchDescriptor {
       turnId: "turn-1",
       prompt: "Inspect the workspace.",
       suppressPromptTranscript: false,
-      workspaceDir: "/tmp/aurotrone-worker/workspace",
+      workspaceDir: "/tmp/max-worker/workspace",
       permissionMode: "workspace",
-      workerContainmentRoot: "/tmp/aurotrone-worker/workspace",
+      workerContainmentRoot: "/tmp/max-worker/workspace",
       modelRef: { provider: "provider-1", model: "model-1" },
       inferenceOptions: { reasoning: "medium", maxTokens: 512 },
       initialMessages: [
@@ -140,7 +140,7 @@ describe("worker launch descriptor", () => {
       identity,
       {
         ...identity,
-        remoteUrl: "https://github.com/aurotrone/aurotrone.git",
+        remoteUrl: "https://github.com/max/Max.git",
         gitAuthor: { name: "Worker Bot", email: "worker@example.test" },
       },
     ]) {
@@ -153,7 +153,7 @@ describe("worker launch descriptor", () => {
       const connectParams = buildWorkerConnectParams(parsed);
       expect(connectParams).toMatchObject({
         role: "worker",
-        client: { id: "aurotrone-worker", mode: "worker", version: "2026.7.12" },
+        client: { id: "max-worker", mode: "worker", version: "2026.7.12" },
         admission: { ...descriptor.admission, runId: descriptor.assignment.runId },
       });
       expect(connectParams).not.toHaveProperty("github");
@@ -192,11 +192,11 @@ describe("worker launch descriptor", () => {
         ...["..", "~", "^", ":", "?", "*", "[", "\\", "@{"].map((part) => `branch${part}name`),
       ].map((branch) => withBinding({ branch })),
       ...[
-        "http://github.com/aurotrone/aurotrone.git",
-        "https://example.com/aurotrone/aurotrone.git",
-        "git@github.com:aurotrone/aurotrone.git",
-        "https://github.com/aurotrone/aurotrone.git?token=x",
-        "https://github.com/aurotrone/aurotrone.git\n",
+        "http://github.com/max/Max.git",
+        "https://example.com/max/Max.git",
+        "git@github.com:max/Max.git",
+        "https://github.com/max/Max.git?token=x",
+        "https://github.com/max/Max.git\n",
       ].map((remoteUrl) => withBinding({ remoteUrl })),
       withBinding({ gitAuthor: { unexpected: true } }),
       withBinding({ remoteUrl: undefined }),
@@ -232,7 +232,7 @@ describe("worker launch descriptor", () => {
 
     for (const assignment of [
       { ...withoutContext, permissionMode: "workspace" },
-      { ...withoutContext, workerContainmentRoot: "/tmp/aurotrone-worker/workspace" },
+      { ...withoutContext, workerContainmentRoot: "/tmp/max-worker/workspace" },
     ]) {
       expectInvalidDescriptor({ ...descriptor, assignment });
     }
@@ -242,7 +242,7 @@ describe("worker launch descriptor", () => {
     const descriptor = launchDescriptor();
     descriptor.connectionEndpoint = {
       kind: "websocket",
-      url: "wss://gateway.example/tenant/__aurotrone__/worker",
+      url: "wss://gateway.example/tenant/__max__/worker",
       tlsFingerprint: "ab:".repeat(31) + "ab",
     };
     expect(parseWorkerLaunchDescriptor(structuredClone(descriptor))).toEqual({
@@ -256,18 +256,18 @@ describe("worker launch descriptor", () => {
     const invalidEndpoints: unknown[] = [
       { kind: "unix", socketPath: "gateway.sock" },
       { kind: "unix", socketPath: "/tmp/gateway:sock" },
-      { kind: "websocket", url: "https://gateway.example/__aurotrone__/worker" },
-      { kind: "websocket", url: "ws://user@gateway.example/__aurotrone__/worker" },
+      { kind: "websocket", url: "https://gateway.example/__max__/worker" },
+      { kind: "websocket", url: "ws://user@gateway.example/__max__/worker" },
       { kind: "websocket", url: "wss://gateway.example/other" },
-      { kind: "websocket", url: "wss://gateway.example/__aurotrone__/worker?token=x" },
+      { kind: "websocket", url: "wss://gateway.example/__max__/worker?token=x" },
       {
         kind: "websocket",
-        url: "ws://127.0.0.1/__aurotrone__/worker",
+        url: "ws://127.0.0.1/__max__/worker",
         tlsFingerprint: "ab".repeat(32),
       },
       {
         kind: "websocket",
-        url: "ws://127.0.0.1/__aurotrone__/worker",
+        url: "ws://127.0.0.1/__max__/worker",
         cloudflareAccess: {
           clientId: "cf-worker-plaintext-id",
           clientSecret: "cf-worker-plaintext-secret",
@@ -275,7 +275,7 @@ describe("worker launch descriptor", () => {
       },
       ...["", "ab:cd:ef", "g".repeat(64)].map((tlsFingerprint) => ({
         kind: "websocket",
-        url: "wss://gateway.example/__aurotrone__/worker",
+        url: "wss://gateway.example/__max__/worker",
         tlsFingerprint,
       })),
       { ...descriptor.connectionEndpoint, unexpected: true },
@@ -430,7 +430,7 @@ describe("worker launch descriptor", () => {
     const descriptor = launchDescriptor();
     descriptor.assignment.browser = {
       cdpUrl: "http://127.0.0.1:9222",
-      launcherPath: "/usr/local/bin/aurotrone-worker-browser",
+      launcherPath: "/usr/local/bin/max-worker-browser",
       launcherArgs: ["literal;$(text)", "arg with spaces"],
     };
     expect(parseWorkerLaunchDescriptor(structuredClone(descriptor))).toEqual(descriptor);
@@ -442,7 +442,7 @@ describe("worker launch descriptor", () => {
       { ...browser, cdpUrl: "http://localhost:9222" },
       { ...browser, cdpUrl: "http://127.0.0.1" },
       { ...browser, cdpUrl: "http://127.0.0.1:9222/json/version" },
-      { ...browser, launcherPath: "aurotrone-worker-browser" },
+      { ...browser, launcherPath: "max-worker-browser" },
       { ...browser, launcherPath: "/app\0" },
       { ...browser, launcherPath: `/${"x".repeat(4096)}` },
       { ...browser, launcherArgs: ["arg\0"] },

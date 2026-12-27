@@ -142,7 +142,7 @@ suite.define(() => {
         models,
         methodResponses: {
           "chat.startup": {
-            agentsList: agentRoster({ main: "Aurotrone" }, "main", "agent"),
+            agentsList: agentRoster({ main: "Max" }, "main", "agent"),
             messages: [],
             sessionId: "session:agent:main:main",
             thinkingLevel: null,
@@ -326,7 +326,7 @@ suite.define(() => {
       expect(await gateway.getRequests("chat.metadata")).toHaveLength(0);
 
       const activeComposer = () =>
-        page.locator('aurotrone-chat-pane[aria-hidden="false"] .agent-chat__input');
+        page.locator('max-chat-pane[aria-hidden="false"] .agent-chat__input');
       await activeComposer().locator('[data-chat-model-select="true"]').click();
       await expect.poll(() => modelOption(activeComposer(), "openai/work-model").count()).toBe(1);
       await activeComposer().locator('[data-chat-model-select="true"]').click();
@@ -502,14 +502,14 @@ suite.define(() => {
       const reopened = await picker.evaluate(
         async (details: HTMLDetailsElement, models) => {
           const pane = details.closest<HTMLElement & { updateComplete: Promise<boolean> }>(
-            "aurotrone-chat-pane",
+            "max-chat-pane",
           );
           const summary = details.querySelector<HTMLElement>(":scope > summary");
           if (!pane || !summary) {
             throw new Error("Expected the native picker and its chat pane");
           }
           // SAFETY: installMockGateway installs this typed browser fixture before navigation.
-          const mockGateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
+          const mockGateway = (window as MockGatewayWindow).maxControlUiE2eGateway;
           if (!mockGateway) {
             throw new Error("Expected the mock Gateway publication owner");
           }

@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   resolveMemorySearchConfig,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import { MEMORY_INDEX_CHUNKS_TABLE } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+  type MaxConfig,
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
+import { MEMORY_INDEX_CHUNKS_TABLE } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { configureMemoryCoreStateForTests, resetMemoryCoreStateForTests } from "../test-helpers.js";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
@@ -41,20 +41,20 @@ const observer = await vi.hoisted(async () => {
   return createMemoryObservationHarness();
 });
 const { activity } = await vi.hoisted(() => import("./agent-activity.test-support.js"));
-vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/file-access-runtime")>()),
+vi.mock("max/plugin-sdk/file-access-runtime", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/file-access-runtime")>()),
   watch: observer.watch,
 }));
 
 describe("Memory watch configuration", () => {
-  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+  let state: Awaited<ReturnType<typeof createMaxTestState>>;
   let manager: MemoryIndexManager | null = null;
   beforeEach(async () => {
     observer.reset();
     settledChanges.mockReset();
     vi.stubEnv("CHOKIDAR_USEPOLLING", "false");
     vi.stubEnv("CHOKIDAR_INTERVAL", undefined);
-    state = await createAurotroneTestState({ label: "memory-watch-config" });
+    state = await createMaxTestState({ label: "memory-watch-config" });
     await fs.mkdir(path.join(state.workspaceDir, "memory"));
     await fs.mkdir(state.path("extra"));
   });
@@ -71,7 +71,7 @@ describe("Memory watch configuration", () => {
     const file = path.join(state.workspaceDir, "memory", "note.md");
     await fs.writeFile(file, text);
     await configureMemoryCoreStateForTests(state.env);
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: { enabled: false },
       agents: { defaults: { workspace: state.workspaceDir }, entries: { main: {} } },
       memory: {

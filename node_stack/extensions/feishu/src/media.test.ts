@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import { Readable } from "node:stream";
-import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { isChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   MEDIA_FFMPEG_MAX_AUDIO_DURATION_SECS,
   type runFfmpeg,
   type runFfprobe,
   type transcodeAudioBufferToOpus,
-} from "aurotrone/plugin-sdk/media-runtime";
-import { withEnvAsync, withTempDir } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/media-runtime";
+import { withEnvAsync, withTempDir } from "max/plugin-sdk/test-env";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { saveMessageResourceFeishu, sendMediaFeishu } from "./media.js";
 import { withFeishuSendContext } from "./send-context.js";
 
@@ -48,7 +48,7 @@ const messageResourceGetMock = vi.hoisted(() =>
 );
 
 const FEISHU_MEDIA_HTTP_TIMEOUT_MS = 120_000;
-const emptyConfig: AurotroneConfig = {};
+const emptyConfig: MaxConfig = {};
 const validPngImage = Buffer.from(
   "89504e470d0a1a0a0000000d4948445200000001000000010802000000907753de",
   "hex",
@@ -78,8 +78,8 @@ vi.mock("./runtime.js", () => ({
   getFeishuRuntime: () => ({ media: { loadWebMedia: loadWebMediaMock } }),
 }));
 
-vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>();
+vi.mock("max/plugin-sdk/media-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/media-runtime")>();
   return {
     ...actual,
     transcodeAudioBufferToOpus: transcodeAudioMock,
@@ -127,7 +127,7 @@ function expectMediaLoad(url: string, localRoots: readonly string[], extra = {})
 }
 
 async function withIsolatedHome<T>(run: () => Promise<T>): Promise<T> {
-  return withTempDir("aurotrone-feishu-media-", (tempHome) => withEnvAsync({ HOME: tempHome }, run));
+  return withTempDir("max-feishu-media-", (tempHome) => withEnvAsync({ HOME: tempHome }, run));
 }
 
 function downloadResource(
@@ -151,7 +151,7 @@ afterAll(() => {
     "./accounts.js",
     "./targets.js",
     "./runtime.js",
-    "aurotrone/plugin-sdk/media-runtime",
+    "max/plugin-sdk/media-runtime",
   ]) {
     vi.doUnmock(id);
   }
@@ -392,7 +392,7 @@ describe("sendMediaFeishu msg_type routing", () => {
       webMedia("报告—详情（2026）.pdf", "application/pdf", "local-file"),
     );
 
-    const roots = ["/allowed/workspace", "/tmp/aurotrone"];
+    const roots = ["/allowed/workspace", "/tmp/max"];
     await sendMedia({ mediaUrl: "/allowed/workspace/file.pdf", mediaLocalRoots: roots });
 
     expectMediaLoad("/allowed/workspace/file.pdf", roots);

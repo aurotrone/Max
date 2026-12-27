@@ -1,4 +1,4 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { registerSignalExitGate } from "../cli/signal-exit-barrier.js";
 import { UpdateCommandRecoveryPendingError } from "../cli/update-cli/update-command-recovery-error.js";
 import type { PreManagedServiceStop } from "../cli/update-cli/update-command-service-context-types.js";
@@ -12,9 +12,9 @@ import { GatewayServiceAuthorityError } from "../daemon/service-update-authority
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { defaultRuntime } from "../runtime.js";
 import {
-  captureAurotroneStateWorkerContext,
-  prepareAurotroneStateReadSource,
-} from "../state/aurotrone-state-worker-context.js";
+  captureMaxStateWorkerContext,
+  prepareMaxStateReadSource,
+} from "../state/max-state-worker-context.js";
 import { GATEWAY_SERVICE_STOP_TIMEOUT_MS } from "./gateway-shutdown-budget.js";
 import {
   createSqliteLifecycleAggregateError,
@@ -119,20 +119,20 @@ async function recordCapturedPredecessorStop(
   try {
     const [
       { acquireDoctorGatewayMaintenanceOwner },
-      { createAurotroneDatabaseMaintenanceScope },
-      { closeAurotroneStateDatabaseWorkersByPathAsync },
-      { resolveAurotroneStateSqlitePath },
+      { createMaxDatabaseMaintenanceScope },
+      { closeMaxStateDatabaseWorkersByPathAsync },
+      { resolveMaxStateSqlitePath },
       { withStateDatabaseSchemaMaintenance },
       { recordUpdateRunStep },
     ] = await Promise.all([
       import("../commands/doctor-maintenance-foreground.js"),
-      import("../state/aurotrone-state-db-async-lifecycle.js"),
-      import("../state/aurotrone-state-db-cache.js"),
-      import("../state/aurotrone-state-db.paths.js"),
+      import("../state/max-state-db-async-lifecycle.js"),
+      import("../state/max-state-db-cache.js"),
+      import("../state/max-state-db.paths.js"),
       import("./state-database-maintenance.js"),
       import("./update-run-ledger.js"),
     ]);
-    const pathname = resolveAurotroneStateSqlitePath(env);
+    const pathname = resolveMaxStateSqlitePath(env);
     const remaining = params.serviceInspectionBudget?.();
     const owner = await acquireDoctorGatewayMaintenanceOwner(pathname, env, {
       options: { repair: true },
@@ -141,17 +141,17 @@ async function recordCapturedPredecessorStop(
       deadlineMs: remaining === undefined ? undefined : performance.now() + remaining,
     });
     const errors: unknown[] = [];
-    let resources: ReturnType<typeof createAurotroneDatabaseMaintenanceScope> | undefined;
+    let resources: ReturnType<typeof createMaxDatabaseMaintenanceScope> | undefined;
     let result: UpdateRunRecord | undefined;
     try {
-      resources = createAurotroneDatabaseMaintenanceScope({
+      resources = createMaxDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent: () => owner.assertCurrent(params.assertCurrent),
         assertDatabaseAccess: owner.assertDatabaseAccess,
       });
       const scope = resources;
       await owner.run(() => scope.run(() => capture.admit("predecessor-stop")));
-      await owner.run(() => closeAurotroneStateDatabaseWorkersByPathAsync(pathname));
+      await owner.run(() => closeMaxStateDatabaseWorkersByPathAsync(pathname));
       result = owner.run(() =>
         withStateDatabaseSchemaMaintenance({ databasePath: pathname }, () =>
           scope.run(() =>
@@ -206,9 +206,9 @@ export async function stopSupervisedPredecessorGateway(
   params.assertCurrent();
   const runId = input.runId;
   const env = cloneEnvWithPlatformSemantics(process.env);
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const source = params.databaseWriteCapture
-    ? prepareAurotroneStateReadSource({ path: context.admission.databasePath, env })
+    ? prepareMaxStateReadSource({ path: context.admission.databasePath, env })
     : undefined;
   let recorded = false;
   let receipt: Promise<void> | undefined;
@@ -363,14 +363,14 @@ export async function adoptCandidateManagedServiceStop(params: {
         throw cause;
       }
       throw new UpdateCommandRecoveryPendingError(
-        "Inspection of the Gateway stopped by update Doctor failed; recovery remains pending. Run aurotrone gateway status --deep before resuming service recovery.",
+        "Inspection of the Gateway stopped by update Doctor failed; recovery remains pending. Run max gateway status --deep before resuming service recovery.",
         { cause },
       );
     }
     params.assertCurrent();
     if (!inspected.inspected || !inspected.runtimeInspected) {
       throw new UpdateCommandRecoveryPendingError(
-        "The Gateway stopped by update Doctor could not be inspected; recovery remains pending. Run aurotrone gateway status --deep before resuming service recovery.",
+        "The Gateway stopped by update Doctor could not be inspected; recovery remains pending. Run max gateway status --deep before resuming service recovery.",
       );
     }
     const current = serviceIdentity(inspected, doctorStop.stoppedAtMs);

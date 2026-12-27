@@ -1,23 +1,23 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
-import type { AurotronePluginServiceContext } from "../runtime-api.js";
+import type { MaxPluginServiceContext } from "../runtime-api.js";
 import { createEmptyAcpxKeyedStore } from "./empty-keyed-store.test-support.js";
 import { fixtureSession, ownerAgentScript } from "./runtime-process.test-support.js";
 import type { CompleteAcpRuntime } from "./runtime-proxy.js";
 import { createAcpxRuntimeService } from "./service.js";
 
 it("probes without a default workspace and launches sessions in their requested cwd", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "acpx-service-cwd",
       env: {
         CODEX_HOME: undefined,
-        AUROTRONE_SKIP_ACPX_RUNTIME: undefined,
-        AUROTRONE_SKIP_ACPX_RUNTIME_PROBE: undefined,
-        AUROTRONE_ACPX_RUNTIME_STARTUP_PROBE: "1",
+        MAX_SKIP_ACPX_RUNTIME: undefined,
+        MAX_SKIP_ACPX_RUNTIME_PROBE: undefined,
+        MAX_ACPX_RUNTIME_STARTUP_PROBE: "1",
       },
     },
     async (state) => {
@@ -35,7 +35,7 @@ await fs.appendFile(${JSON.stringify(launches)}, JSON.stringify(process.cwd()) +
 await import(${JSON.stringify(pathToFileURL(ownerAgentScript).href)});
 `,
       );
-      const ctx: AurotronePluginServiceContext = {
+      const ctx: MaxPluginServiceContext = {
         stateDir: state.stateDir,
         workspaceDir: defaultWorkspace,
         config: { agents: { entries: { main: { workspace } } } },
@@ -83,14 +83,14 @@ await import(${JSON.stringify(pathToFileURL(ownerAgentScript).href)});
 });
 
 it("resolves npx launches without reading the workspace npm config", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "acpx-service-npm-prefix",
       env: {
         CODEX_HOME: undefined,
-        AUROTRONE_SKIP_ACPX_RUNTIME: undefined,
-        AUROTRONE_SKIP_ACPX_RUNTIME_PROBE: "1",
-        AUROTRONE_ACPX_RUNTIME_STARTUP_PROBE: undefined,
+        MAX_SKIP_ACPX_RUNTIME: undefined,
+        MAX_SKIP_ACPX_RUNTIME_PROBE: "1",
+        MAX_ACPX_RUNTIME_STARTUP_PROBE: undefined,
         npm_config_userconfig: undefined,
       },
     },
@@ -128,7 +128,7 @@ await import(${JSON.stringify(pathToFileURL(ownerAgentScript).href)});
       );
       // A user-level npmrc still applies; only the workspace config is skipped.
       process.env.npm_config_userconfig = userConfig;
-      const ctx: AurotronePluginServiceContext = {
+      const ctx: MaxPluginServiceContext = {
         stateDir: state.stateDir,
         workspaceDir: workspace,
         config: {},

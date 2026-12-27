@@ -3,11 +3,11 @@ import {
   resolveScopeRequireMention,
   resolveScopeToolsPolicy,
   type GroupToolPolicyConfig,
-} from "aurotrone/plugin-sdk/channel-policy";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-policy";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 
 type WhatsAppGroupContext = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   groupId?: string | null;
   senderPolicyMode?: "always" | "never";

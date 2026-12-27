@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
+import { getFsSafeNativeConfig } from "@max/fs-safe/config";
 import type {
   GitHubIdentityFacts,
   ToolsGitHubStatusResult,
@@ -12,7 +12,7 @@ import {
   captureExternalSessionCommitGuard,
   composeSessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { AGENT_GIT_CONFIG_PARAMETERS } from "../infra/git-maintenance-env.js";
 import { runGitWorkerOperation } from "../infra/git-worker.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
@@ -325,7 +325,7 @@ export async function preparePersonalGitHubPublicationIdentity(
 }
 
 export function matchesPreparedGitHubPublicationIdentity(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   identity: PreparedGitHubPublicationIdentity;
 }): boolean {

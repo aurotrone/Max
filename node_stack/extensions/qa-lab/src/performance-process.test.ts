@@ -149,8 +149,8 @@ describe("QA performance real process boundaries", () => {
         cwd: dir,
         env: {
           ...process.env,
-          AUROTRONE_QA_PERFORMANCE_PROVIDER_TIMINGS: output,
-          AUROTRONE_QA_PERFORMANCE_PROVIDER_ORIGIN: origin,
+          MAX_QA_PERFORMANCE_PROVIDER_TIMINGS: output,
+          MAX_QA_PERFORMANCE_PROVIDER_ORIGIN: origin,
         },
         argsPrefix: [
           "--import",
@@ -199,7 +199,7 @@ describe("QA performance real process boundaries", () => {
         lifetime,
         executablePath: await resolveQaNodeExecPath(),
         cwd: dir,
-        env: { ...process.env, AUROTRONE_QA_PERFORMANCE_PROFILE_DIR: dir },
+        env: { ...process.env, MAX_QA_PERFORMANCE_PROFILE_DIR: dir },
         argsPrefix: [
           "--trace-events-enabled",
           "--trace-event-categories",
@@ -283,7 +283,7 @@ it(
     await fs.writeFile(
       main,
       `import { Worker } from "node:worker_threads";
-    const worker = new Worker(${JSON.stringify(worker)}, { env: { ...process.env, AUROTRONE_QA_PERFORMANCE_RUNTIME_SAMPLES: ${JSON.stringify(output)} } });
+    const worker = new Worker(${JSON.stringify(worker)}, { env: { ...process.env, MAX_QA_PERFORMANCE_RUNTIME_SAMPLES: ${JSON.stringify(output)} } });
     await new Promise((resolve, reject) => { worker.once("exit", resolve); worker.once("error", reject); });`,
     );
     const lifetime = new QaGatewayChildLifecycle();
@@ -292,7 +292,7 @@ it(
       lifetime,
       executablePath: await resolveQaNodeExecPath(),
       cwd: dir,
-      env: { ...process.env, AUROTRONE_QA_PERFORMANCE_RUNTIME_SAMPLES: undefined },
+      env: { ...process.env, MAX_QA_PERFORMANCE_RUNTIME_SAMPLES: undefined },
       argsPrefix: [
         "--import",
         fileURLToPath(new URL("./performance-observer.mjs", import.meta.url)),
@@ -319,7 +319,7 @@ it(
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
-const directory = process.env.AUROTRONE_QA_PERFORMANCE_PROFILE_DIR;
+const directory = process.env.MAX_QA_PERFORMANCE_PROFILE_DIR;
 process.emit("beforeExit", 0);
 await sleep(250);
 assert.deepEqual(await fs.readdir(directory), []);
@@ -340,7 +340,7 @@ assert.equal(JSON.parse(await fs.readFile(marker,"utf8")).pid,process.pid);
       lifetime,
       executablePath: await resolveQaNodeExecPath(),
       cwd: dir,
-      env: { ...process.env, AUROTRONE_QA_PERFORMANCE_PROFILE_DIR: output },
+      env: { ...process.env, MAX_QA_PERFORMANCE_PROFILE_DIR: output },
       argsPrefix: [
         "--import",
         fileURLToPath(new URL("./performance-profiler.mjs", import.meta.url)),

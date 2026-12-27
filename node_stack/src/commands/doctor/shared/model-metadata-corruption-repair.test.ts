@@ -1,13 +1,13 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import * as audit from "../../../config/io.audit.js";
 import { hashConfigRaw } from "../../../config/io.read-helpers.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { createTestConfigSnapshot } from "../../test-runtime-config-helpers.js";
 import { repairSnapshotModelMetadata } from "./model-metadata-corruption-repair.js";
 
-const configPath = path.resolve("/tmp/aurotrone-model-metadata-corruption.json");
+const configPath = path.resolve("/tmp/max-model-metadata-corruption.json");
 const preservedModel = {
   id: "gpt-5.6-sol",
   name: "gpt-5.6-sol",
@@ -16,7 +16,7 @@ const preservedModel = {
   api: "openai-chatgpt-responses" as const,
 };
 type WriteRecord = Extract<audit.ConfigAuditRecord, { event: "config.write" }>;
-function corruptedConfig(): AurotroneConfig {
+function corruptedConfig(): MaxConfig {
   const model = {
     ...preservedModel,
     reasoning: false,
@@ -47,7 +47,7 @@ function writeRecord(raw: string, overrides?: Partial<WriteRecord>): WriteRecord
     pid: 1,
     ppid: 0,
     cwd: "/tmp",
-    argv: ["aurotrone", "update", "finalize", "--yes", "--channel", "dev"],
+    argv: ["max", "update", "finalize", "--yes", "--channel", "dev"],
     execArgv: [],
     watchMode: false,
     watchSession: null,
@@ -89,7 +89,7 @@ function writeRecord(raw: string, overrides?: Partial<WriteRecord>): WriteRecord
 afterEach(() => vi.restoreAllMocks());
 
 function repair(
-  config: AurotroneConfig,
+  config: MaxConfig,
   {
     parsed = config,
     record,
@@ -97,7 +97,7 @@ function repair(
   }: {
     parsed?: unknown;
     record?: Partial<WriteRecord>;
-    plannedConfig?: AurotroneConfig;
+    plannedConfig?: MaxConfig;
   } = {},
 ) {
   const raw = JSON.stringify(parsed);

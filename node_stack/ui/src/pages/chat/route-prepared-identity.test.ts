@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { ModelsSnapshotEvent, SessionsResolveResult } from "@aurotrone/gateway-protocol";
+import type { ModelsSnapshotEvent, SessionsResolveResult } from "@max/gateway-protocol";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { gatewayHelloForMethods } from "../../test-helpers/gateway-methods.ts";

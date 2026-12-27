@@ -1,10 +1,10 @@
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { ConnectErrorDetailCodes } from "../../../packages/gateway-protocol/src/connect-error-details.js";
 import { readResponseTextWithLimit } from "../lib/response-body.ts";
 import type { ApplicationGateway, ApplicationGatewaySnapshot } from "./gateway.ts";
 
-const BROWSER_BOOTSTRAP_PATH = "/.well-known/aurotrone/browser-bootstrap";
+const BROWSER_BOOTSTRAP_PATH = "/.well-known/max/browser-bootstrap";
 const BROWSER_BOOTSTRAP_TIMEOUT_MS = 45_000;
 
 export function startBrowserBootstrapRecovery(

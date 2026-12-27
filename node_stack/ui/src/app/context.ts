@@ -2,7 +2,7 @@ import type { ApplicationContext } from "./context-types.ts";
 
 export type * from "./context-types.ts";
 
-export const applicationContext = "aurotrone.application";
+export const applicationContext = "max.application";
 
 export type ApplicationContextRequest = Event & {
   context: typeof applicationContext;

@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { Value } from "typebox/value";
 import { assert, expect, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
@@ -73,7 +73,7 @@ async function createPreparedNodeAcknowledgement(root: string, cleanup: AsyncDis
   const cacheKey = "c".repeat(64);
   const seed = path.join(
     home,
-    ".aurotrone-worker",
+    ".max-worker",
     "git-seeds",
     namespace,
     workerProjectSeedKey(project),
@@ -104,7 +104,7 @@ async function createPreparedNodeAcknowledgement(root: string, cleanup: AsyncDis
     cacheKey,
   });
   assert(prepared && preparedWorkspace, "Project setup did not produce a valid workspace");
-  const env = { ...process.env, HOME: home, AUROTRONE_STATE_DIR: path.join(root, "node-state") };
+  const env = { ...process.env, HOME: home, MAX_STATE_DIR: path.join(root, "node-state") };
   const workspace = new NodeWorkerWorkspaceRuntime({ env, ephemeral: true });
   cleanup.defer(async () => {
     for (const record of startup.store.list()) {
@@ -253,7 +253,7 @@ async function createPreparedNodeAcknowledgement(root: string, cleanup: AsyncDis
             enabledPluginIds: [],
             workerBundleHash: "a".repeat(64),
             workerArchiveSha256: "d".repeat(64),
-            aurotroneVersion: "2026.8.1",
+            maxVersion: "2026.8.1",
             protocolFeatures: [],
           },
         },
@@ -279,7 +279,7 @@ async function createPreparedNodeAcknowledgement(root: string, cleanup: AsyncDis
       sharedHost: false,
       bootstrapReceipt: {
         bundleHash: "a".repeat(64),
-        aurotroneVersion: "2026.8.1",
+        maxVersion: "2026.8.1",
         protocolFeatures: [],
         installKind: "bundle",
       },

@@ -51,10 +51,10 @@ async function requireOwnedEnvironment() {
   const root = await fs.realpath(tmp);
   for (const name of [
     "HOME",
-    "AUROTRONE_HOME",
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_CONFIG_PATH",
-    "AUROTRONE_OAUTH_DIR",
+    "MAX_HOME",
+    "MAX_STATE_DIR",
+    "MAX_CONFIG_PATH",
+    "MAX_OAUTH_DIR",
     "XDG_CONFIG_HOME",
     "XDG_DATA_HOME",
     "XDG_CACHE_HOME",
@@ -73,10 +73,10 @@ async function requireOwnedEnvironment() {
 async function loadRuntime() {
   const [qa, sessions, store, transcript, guards, evidence, writer, hostStore] = await Promise.all([
     import("../../../../extensions/qa-lab/api.js"),
-    import("aurotrone/plugin-sdk/agent-sessions"),
-    import("aurotrone/plugin-sdk/session-store-runtime"),
-    import("aurotrone/plugin-sdk/session-transcript-runtime"),
-    import("aurotrone/plugin-sdk/string-coerce-runtime"),
+    import("max/plugin-sdk/agent-sessions"),
+    import("max/plugin-sdk/session-store-runtime"),
+    import("max/plugin-sdk/session-transcript-runtime"),
+    import("max/plugin-sdk/string-coerce-runtime"),
     import("./script-evidence.js"),
     import("../../../../src/agents/embedded-agent-runner/run/session-bootstrap.js"),
     import("../../../../src/config/sessions/session-accessor.js"),
@@ -332,11 +332,11 @@ async function runCase(params: {
       controlUiEnabled: false,
       thinkingDefault: "off",
       runtimeEnvPatch: {
-        AUROTRONE_QA_CODEX_APP_SERVER_VERSION: CODEX_APP_SERVER_VERSION,
-        AUROTRONE_QA_CODEX_HEARTBEAT_LOG: appServerLog,
-        AUROTRONE_QA_CODEX_HEARTBEAT_COMPACT_MODE: "reject",
-        AUROTRONE_QA_CODEX_HEARTBEAT_PROVIDER_BASE_URL: provider.baseUrl,
-        AUROTRONE_QA_CODEX_HEARTBEAT_PROOF_MODE: mode,
+        MAX_QA_CODEX_APP_SERVER_VERSION: CODEX_APP_SERVER_VERSION,
+        MAX_QA_CODEX_HEARTBEAT_LOG: appServerLog,
+        MAX_QA_CODEX_HEARTBEAT_COMPACT_MODE: "reject",
+        MAX_QA_CODEX_HEARTBEAT_PROVIDER_BASE_URL: provider.baseUrl,
+        MAX_QA_CODEX_HEARTBEAT_PROOF_MODE: mode,
       },
       mutateConfig: (config) => {
         const workspaceDir = config.agents?.defaults?.workspace;
@@ -422,7 +422,7 @@ async function runCase(params: {
     if (mode === "heartbeat-upgraded-native-failure" || mode === "heartbeat-upgraded-restart") {
       evidence.upgradedEntry = await patchCompactionSessionOwnership(runtime, gateway, proof, {
         agentRuntimeOverride: "codex",
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
       });
     }
     const before = snapshotCompactionSession(runtime, gateway, proof);
@@ -1079,7 +1079,7 @@ async function runCase(params: {
         const logDir = path.join(caseDir, "gateway-logs");
         await fs.mkdir(logDir, { recursive: true });
         await fs.writeFile(path.join(logDir, "gateway.log"), gateway.logs());
-        const stagedRoot = gateway.runtimeEnv.AUROTRONE_QA_STAGED_RUNTIME_ROOT;
+        const stagedRoot = gateway.runtimeEnv.MAX_QA_STAGED_RUNTIME_ROOT;
         if (stagedRoot) {
           await fs.rm(stagedRoot, { recursive: true, force: true });
         }
@@ -1188,21 +1188,21 @@ async function launch(argv: string[]) {
   }
   const { runManagedCommand } = await import("../../../../scripts/lib/managed-child-process.mts");
   const root = await fs.realpath(
-    // aurotrone-temp-dir: allow outer producer owns child imports and process-tree cleanup.
-    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-heartbeat-proof-")),
+    // max-temp-dir: allow outer producer owns child imports and process-tree cleanup.
+    await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-heartbeat-proof-")),
   );
   const home = path.join(root, "home");
   const state = path.join(root, "state");
-  const config = path.join(root, "aurotrone.json");
+  const config = path.join(root, "max.json");
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
     CI: "1",
     HOME: home,
-    AUROTRONE_HOME: home,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: config,
-    AUROTRONE_OAUTH_DIR: path.join(state, "credentials"),
-    AUROTRONE_BUILD_PRIVATE_QA: "1",
+    MAX_HOME: home,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: config,
+    MAX_OAUTH_DIR: path.join(state, "credentials"),
+    MAX_BUILD_PRIVATE_QA: "1",
     TMPDIR: root,
     TMP: root,
     TEMP: root,
@@ -1213,7 +1213,7 @@ async function launch(argv: string[]) {
   for (const directory of [
     home,
     state,
-    env.AUROTRONE_OAUTH_DIR,
+    env.MAX_OAUTH_DIR,
     env.XDG_CONFIG_HOME,
     env.XDG_DATA_HOME,
     env.XDG_CACHE_HOME,

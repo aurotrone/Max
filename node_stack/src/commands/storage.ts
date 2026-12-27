@@ -89,7 +89,7 @@ export async function storageTestCommand(
     config: await captureRuntimeConfigAsyncReader()(),
   });
   try {
-    const key = `.aurotrone-probe-${randomUUID()}`;
+    const key = `.max-probe-${randomUUID()}`;
     const payload = randomBytes(256);
     await location.putObject(
       key,

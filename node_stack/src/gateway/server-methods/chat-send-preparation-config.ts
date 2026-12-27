@@ -9,13 +9,13 @@ import {
 } from "../../agents/model-selection-normalize.js";
 import { resolveConfiguredModelPolicyAllow } from "../../agents/model-selection-shared.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { sessionDeliveryChannel } from "../../utils/delivery-context.read.js";
 import { resolveSessionModelRef } from "../session-utils.js";
 import type { NormalizedChatSendRequest } from "./chat-send-request.js";
 
 export function chatSendPreparationConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   entry?: SessionEntry,
   request?: Pick<NormalizedChatSendRequest, "explicitOrigin">,

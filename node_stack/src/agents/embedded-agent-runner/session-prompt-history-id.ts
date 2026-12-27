@@ -1,16 +1,16 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { SessionEntry } from "../sessions/session-manager-types.js";
 
 function readHistoryId(entries: SessionEntry[], boundaryCount: number | undefined) {
   const checkpoint = entries.findLast(
     (e) =>
       e.type === "custom" &&
-      e.customType === "aurotrone.system-prompt" &&
+      e.customType === "max.system-prompt" &&
       isRecord(e.data) &&
       "historyId" in e.data,
   );
   const data = checkpoint?.type === "custom" && isRecord(checkpoint.data) ? checkpoint.data : {};
-  // SAFETY: session-prompt-state alone writes aurotrone.system-prompt checkpoints; historyId is string | null.
+  // SAFETY: session-prompt-state alone writes max.system-prompt checkpoints; historyId is string | null.
   const checkpointId = (data.historyId as string | null | undefined) ?? null;
   if (boundaryCount !== undefined && data.boundaryCount === boundaryCount) {
     return checkpointId;

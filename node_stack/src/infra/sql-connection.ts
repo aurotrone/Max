@@ -1,5 +1,5 @@
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from "node:sqlite";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 
 export function assertSyncTransactionResult(value: unknown): void {
   if (isPromiseLike(value)) {
@@ -29,7 +29,7 @@ export interface SqlConnection {
   close(): void;
 }
 
-const postgresConnectionBrand = Symbol.for("aurotrone.postgres-sync-connection");
+const postgresConnectionBrand = Symbol.for("max.postgres-sync-connection");
 
 export type PostgresTransactionOptions = {
   withCommit?: (commit: () => void) => void;

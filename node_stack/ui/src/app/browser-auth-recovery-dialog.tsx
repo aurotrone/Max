@@ -17,7 +17,7 @@ export default function BrowserAuthRecoveryDialog(props: {
     () => props.view.probe?.then(props.readProbeResult) ?? props.view.probeResult,
   );
   return (
-    <aurotrone-modal-dialog
+    <max-modal-dialog
       label={t("connection.browserSignIn.title")}
       description={t("connection.browserSignIn.description")}
       onModal-cancel={() => props.onDismiss()}
@@ -47,7 +47,7 @@ export default function BrowserAuthRecoveryDialog(props: {
             </Loading>
           </Errored>
         </p>
-        <aurotrone-modal-actions class="exec-approval-actions">
+        <max-modal-actions class="exec-approval-actions">
           <button class="btn" onClick={() => props.onDismiss()}>
             {t("connection.browserSignIn.dismiss")}
           </button>
@@ -59,8 +59,8 @@ export default function BrowserAuthRecoveryDialog(props: {
           <button class="btn primary" onClick={() => props.onSignIn()}>
             {t("connection.browserSignIn.action")}
           </button>
-        </aurotrone-modal-actions>
+        </max-modal-actions>
       </div>
-    </aurotrone-modal-dialog>
+    </max-modal-dialog>
   );
 }

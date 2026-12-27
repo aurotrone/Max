@@ -5,9 +5,9 @@ import { expect, it } from "vitest";
 import type { SessionsCreateResult } from "../../../packages/gateway-protocol/src/schema/sessions.ts";
 import config from "../../../test/fixtures/config-corpus/provider-partially-unavailable.json" with { type: "json" };
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { createRequireRecord } from "../../../test/helpers/record.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.ts";
 import type { ModelCatalogResult } from "../api/types.ts";
@@ -19,10 +19,10 @@ import { revealChatModelOption } from "../test-helpers/select-picker-e2e.ts";
 import { connectChatGateway } from "./chat-real-gateway.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const requireRecord = createRequireRecord("record", "expected-object-value");
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let client: Awaited<ReturnType<typeof connectChatGateway>>;
 const tempDirs = createTempDirTracker();
 const suite = createControlUiE2eSuite({
@@ -54,11 +54,11 @@ const suite = createControlUiE2eSuite({
       };
     `,
     );
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       name: "partial-refresh",
       gatewayToken: config.gateway.auth.token,
       env: {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
         VITEST: undefined,
         NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=${mockProvider}`,
       },
@@ -195,7 +195,7 @@ suite.define(() => {
           });
           await page.addInitScript(() => {
             localStorage.setItem(
-              "aurotrone:control-ui:community-invite:v3",
+              "max:control-ui:community-invite:v3",
               JSON.stringify({ dismissedAtMs: 1770000000000 }),
             );
           });
@@ -233,7 +233,7 @@ suite.define(() => {
                   }
                   const view = document.querySelector<
                     HTMLElement & { updateComplete: Promise<boolean> }
-                  >("aurotrone-new-session-page");
+                  >("max-new-session-page");
                   return (await view?.updateComplete) === true;
                 });
                 return (
@@ -289,7 +289,7 @@ suite.define(() => {
                         transcriptReady: boolean;
                         updateComplete: Promise<unknown>;
                       }
-                    >('aurotrone-chat-pane[aria-hidden="false"]');
+                    >('max-chat-pane[aria-hidden="false"]');
                     await pane?.updateComplete;
                     const state = pane?.state;
                     return (

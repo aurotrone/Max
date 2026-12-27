@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeEach, expect, it, vi, type MockInstance } from "vitest";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
 import { createDeferred } from "../../test/helpers/promise.js";
@@ -14,7 +14,7 @@ import {
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import {
   emitAgentEvent,
@@ -39,8 +39,8 @@ import {
 import { createReplyOperation } from "../sessions/session-controller.operation.js";
 import { markReplyOperationExecutionStarted } from "../sessions/session-controller.state.js";
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
-import * as agentDb from "../state/aurotrone-agent-db.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import * as agentDb from "../state/max-agent-db.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { createAgentAdmissionController } from "./agent-turn/agent-admission-controller.js";
 import { createAgentDedupeLifecycle } from "./agent-turn/agent-dedupe-lifecycle.js";
@@ -60,7 +60,7 @@ import * as projection from "./session-row-projection-access.js";
 import { createSessionRowProjection } from "./session-row-projection.js";
 import { createSessionRowProjectionFixture } from "./session-row-projection.test-support.js";
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-restart-terminal-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "max-restart-terminal-");
 
 beforeEach(() => {
   const cfg = {};
@@ -104,8 +104,8 @@ function createTarget(sessionKey: string) {
 }
 
 async function closeStore(root: string) {
-  await agentDb.closeAurotroneAgentDatabasesAsync(root);
-  agentDb.closeAurotroneAgentDatabasesForTest(root);
+  await agentDb.closeMaxAgentDatabasesAsync(root);
+  agentDb.closeMaxAgentDatabasesForTest(root);
 }
 
 type Subscriptions = ReturnType<typeof startGatewayEventSubscriptions>;
@@ -148,7 +148,7 @@ it("does not warn or broadcast an unowned terminal in a multi-agent gateway", as
 it.each(["unowned", "scoped", "sole", "fixed"] as const)(
   "routes run status with %s ownership",
   async (owner) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         ownership: "explicit",
         entries: owner === "sole" ? { ops: {} } : { ops: {}, work: {} },
@@ -302,7 +302,7 @@ it("persists current-run timing after pre-start failure and clears it on the nex
 it.each(["success", "failed-write"])(
   "settles native child cancellation through %s without retry grace",
   async (outcome) => {
-    const state = await createAurotroneTestState({ label: "native-cancel-lifecycle" });
+    const state = await createMaxTestState({ label: "native-cancel-lifecycle" });
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg, cfg);
     const target = {

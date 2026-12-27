@@ -24,7 +24,7 @@ export async function runConsentScenario(entry, coreTarball, options = {}) {
     }
     coreTarballSha256 = coreHash.digest("hex");
   }
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-update-consent-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-update-consent-"));
   const pluginId = "update-consent-fixture";
   const packageName = `@acme/${pluginId}`;
   const capabilityConsentRequired = "PLUGIN_CAPABILITY_CONSENT_REQUIRED";
@@ -63,7 +63,7 @@ export async function runConsentScenario(entry, coreTarball, options = {}) {
   async function cli(label, args, { allowFailure = false } = {}) {
     const tagIndex = args[0] === "update" ? args.indexOf("--tag") : -1;
     const updateTarball = tagIndex === -1 ? undefined : args[tagIndex + 1];
-    const timeout = process.env.AUROTRONE_E2E_COMMAND_TIMEOUT || (updateTarball ? "900s" : "300s");
+    const timeout = process.env.MAX_E2E_COMMAND_TIMEOUT || (updateTarball ? "900s" : "300s");
     const stdout = path.join(root, `${label}.stdout`);
     const stderr = path.join(root, `${label}.stderr`);
     const out = fs.openSync(stdout, "w");
@@ -73,7 +73,7 @@ export async function runConsentScenario(entry, coreTarball, options = {}) {
       [
         "-e",
         "-c",
-        'source scripts/lib/aurotrone-e2e-instance.sh; aurotrone_e2e_run_command "$@"',
+        'source scripts/lib/max-e2e-instance.sh; max_e2e_run_command "$@"',
         "consent-cli",
         process.execPath,
         entry,
@@ -82,8 +82,8 @@ export async function runConsentScenario(entry, coreTarball, options = {}) {
       {
         env: {
           ...process.env,
-          AUROTRONE_E2E_COMMAND_TIMEOUT: timeout,
-          ...(updateTarball ? { AUROTRONE_UPDATE_PACKAGE_SPEC: updateTarball } : {}),
+          MAX_E2E_COMMAND_TIMEOUT: timeout,
+          ...(updateTarball ? { MAX_UPDATE_PACKAGE_SPEC: updateTarball } : {}),
         },
         stdio: ["ignore", out, err],
       },
@@ -154,9 +154,9 @@ export async function runConsentScenario(entry, coreTarball, options = {}) {
       {
         env: {
           ...process.env,
-          AUROTRONE_NPM_REGISTRY_PORT: String(registryPort ?? 0),
-          AUROTRONE_NPM_REGISTRY_UPSTREAM:
-            process.env.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL || "https://registry.npmjs.org",
+          MAX_NPM_REGISTRY_PORT: String(registryPort ?? 0),
+          MAX_NPM_REGISTRY_UPSTREAM:
+            process.env.MAX_PREPUBLISH_PLUGIN_REGISTRY_URL || "https://registry.npmjs.org",
         },
         stdio: ["ignore", "inherit", "inherit"],
       },
@@ -176,7 +176,7 @@ export async function runConsentScenario(entry, coreTarball, options = {}) {
     );
     assert.equal(report.plugin.status, enabled ? "loaded" : "disabled");
     assert.equal(report.plugin.enabled, enabled);
-    const config = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8"));
+    const config = JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8"));
     assert.equal(config.plugins.entries[pluginId].enabled, enabled);
     const record = report.install;
     assert.equal(record.version, `${version}.0.0`);
@@ -218,7 +218,7 @@ export async function runConsentScenario(entry, coreTarball, options = {}) {
     assert.deepEqual(
       pluginStep.failureFacts?.map((fact) => fact.message),
       [
-        `${pluginId} wants new permissions: run \`aurotrone plugins update ${pluginId}\` to review and approve.`,
+        `${pluginId} wants new permissions: run \`max plugins update ${pluginId}\` to review and approve.`,
       ],
       message,
     );
@@ -260,11 +260,11 @@ export async function runConsentScenario(entry, coreTarball, options = {}) {
           JSON.stringify({
             name: packageName,
             version: `${version}.0.0`,
-            aurotrone: { extensions: ["./index.js"] },
+            max: { extensions: ["./index.js"] },
           }),
         );
         fs.writeFileSync(
-          path.join(dir, "aurotrone.plugin.json"),
+          path.join(dir, "max.plugin.json"),
           JSON.stringify({
             id: pluginId,
             contracts: { tools },
@@ -294,13 +294,13 @@ export async function runConsentScenario(entry, coreTarball, options = {}) {
       await cli("disable", ["plugins", "disable", pluginId]);
       await cli("reinstall-unchanged", reinstall(1));
       const disabled = await snapshot("reinstall-unchanged-disabled", 1, false);
-      const configBefore = fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8");
+      const configBefore = fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8");
       const indexBefore = readPluginInstallIndex();
       assert.deepEqual(indexBefore.installRecords[pluginId], disabled.record);
       const rejected = await cli("reinstall-widened-denied", reinstall(2), { allowFailure: true });
       assert.equal(rejected.code, 1, `${rejected.output}\n${rejected.diagnostic}`);
       assert.match(rejected.output + rejected.diagnostic, /requires capability consent/i);
-      assert.equal(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8"), configBefore);
+      assert.equal(fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8"), configBefore);
       assert.deepEqual(readPluginInstallIndex(), indexBefore);
       assert.deepEqual(await snapshot("reinstall-denied-preserved", 1, false), disabled);
       await cli("reinstall-widened-accepted", [...reinstall(2), "--accept-capabilities"]);
@@ -456,7 +456,7 @@ export async function runConsentScenario(entry, coreTarball, options = {}) {
       const final = await snapshot("final-accepted", 3);
       const payload = path.join(final.record.installPath, "index.js");
       assert(
-        final.record.installPath.startsWith(process.env.AUROTRONE_STATE_DIR + path.sep),
+        final.record.installPath.startsWith(process.env.MAX_STATE_DIR + path.sep),
         "fixture payload must belong to isolated state",
       );
       fs.rmSync(final.record.installPath, { recursive: true });

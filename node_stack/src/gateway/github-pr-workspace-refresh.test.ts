@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
 import {
   commandResult,
   installGitHubPublicationTestHarness,
@@ -126,7 +126,7 @@ describe("imported PR source refresh", () => {
         expect(runtime?.isPaused()).toBe(false);
         await fs.writeFile(path.join(f.projection, "during-refresh.txt"), "later guest write\n");
       } else {
-        await closeAurotroneAgentDatabasesAsync();
+        await closeMaxAgentDatabasesAsync();
       }
       expect(await f.invoke()).toMatchObject({
         status: "conflicts",
@@ -240,7 +240,7 @@ describe("imported PR source refresh", () => {
     f.pr.base.repo.private = row.includes("private");
     if (row.endsWith("writer")) {
       overrideCommands((argv) =>
-        argv.at(-1) === "repos/aurotrone/aurotrone/collaborators/contributor/permission"
+        argv.at(-1) === "repos/max/Max/collaborators/contributor/permission"
           ? commandResult(JSON.stringify({ permission: "write", user: { id: 101 } }))
           : undefined,
       );
@@ -305,9 +305,9 @@ describe("imported PR source refresh", () => {
           review: { mode: "local", base: liveBase },
         });
         expect(f.readSession().worktree!.githubPullRequest!.base.commit).toBe(liveBase);
-        expect(await f.guestGit("rev-parse", "refs/aurotrone/review-base")).toBe(liveBase);
+        expect(await f.guestGit("rev-parse", "refs/max/review-base")).toBe(liveBase);
         expect(
-          await f.guestGit("diff", "--cached", "--name-only", "refs/aurotrone/review-base"),
+          await f.guestGit("diff", "--cached", "--name-only", "refs/max/review-base"),
         ).not.toContain("live-base.txt");
       }
     },
@@ -327,10 +327,10 @@ describe("imported PR source refresh", () => {
     await expect(refresh()).rejects.toThrow("index lock");
     await fs.rm(lock);
     await refresh();
-    expect(await f.guestGit("rev-parse", "refs/aurotrone/review-base")).toBe(liveBase);
+    expect(await f.guestGit("rev-parse", "refs/max/review-base")).toBe(liveBase);
     expect(await f.guestGit("show", ":live-base.txt")).toBe("new live target contents");
     expect(
-      await f.guestGit("diff", "--cached", "--name-only", "refs/aurotrone/review-base"),
+      await f.guestGit("diff", "--cached", "--name-only", "refs/max/review-base"),
     ).not.toContain("live-base.txt");
     expect(f.writes).toEqual([]);
   });
@@ -443,7 +443,7 @@ describe("imported PR source refresh", () => {
           { worktree: { ...entry.worktree!, githubPullRequest: binding } },
         );
       }
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       f.pr.base.ref = "new-destination";
       expect(await f.invoke()).toMatchObject({
         status: "prepared",
@@ -607,7 +607,7 @@ describe("imported PR source refresh", () => {
         review: { mode: "local", base: baseCommit },
       });
       expect(await f.guestGit("rev-parse", "HEAD")).toBe(guestHead);
-      expect(await f.guestGit("rev-parse", "refs/aurotrone/review-base")).toBe(baseCommit);
+      expect(await f.guestGit("rev-parse", "refs/max/review-base")).toBe(baseCommit);
       expect(await f.guestGit("diff", "--cached", "--name-only", baseCommit)).not.toContain(
         "base-only.txt",
       );
@@ -623,7 +623,7 @@ describe("imported PR source refresh", () => {
       expect(await upstreamGit("show", `${pushes[1]}:saved.txt`)).toBe("later saved guest work");
       expect(await f.invoke()).toMatchObject({ review: { mode: "local", base: baseCommit } });
       expect(await f.invoke()).toMatchObject({ review: { mode: "local", base: baseCommit } });
-      expect(await f.guestGit("rev-parse", "refs/aurotrone/review-base")).toBe(baseCommit);
+      expect(await f.guestGit("rev-parse", "refs/max/review-base")).toBe(baseCommit);
       expect(await refresh()).toMatchObject({ status: "refreshed", baseCommit: laterBase });
       expect(await fs.readFile(path.join(f.projection, "later-target.txt"), "utf8")).toBe(
         "advanced during conflict\n",

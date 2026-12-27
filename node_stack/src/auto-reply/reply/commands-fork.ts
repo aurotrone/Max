@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import { getLoadedChannelPluginForRead } from "../../channels/plugins/registry-loaded.js";
 import { deliveryContextFromConversation } from "../../channels/route-projection.js";
@@ -22,7 +22,7 @@ import {
   extractFirstTextBlock,
   isSilentAssistantTranscriptMessage,
 } from "../../shared/chat-message-content.js";
-import { isTranscriptOnlyAurotroneAssistantMessage } from "../../shared/transcript-only-aurotrone-assistant.js";
+import { isTranscriptOnlyMaxAssistantMessage } from "../../shared/transcript-only-max-assistant.js";
 import { setReplyPayloadMetadata } from "../reply-payload.js";
 import { commandReply, defineAuthorizedTextCommand, matchCommandPrefix } from "./command-gates.js";
 import { resolveCommandSourceSessionKey } from "./command-source-session-key.js";
@@ -43,7 +43,7 @@ function forkPreview(messages: unknown[]): string {
     if (
       message.role === "assistant" &&
       (isSilentAssistantTranscriptMessage(message) ||
-        isTranscriptOnlyAurotroneAssistantMessage(message))
+        isTranscriptOnlyMaxAssistantMessage(message))
     ) {
       return [];
     }
@@ -77,7 +77,7 @@ export const handleForkCommand: CommandHandler = defineAuthorizedTextCommand(
     const prepareFork = plugin?.conversationBindings?.prepareFork;
     if (!conversation || !plugin || !prepareFork) {
       return commandReply(
-        "/fork is unavailable here. Use a supported channel thread, or Fork conversation in the Aurotrone app.",
+        "/fork is unavailable here. Use a supported channel thread, or Fork conversation in the Max app.",
       );
     }
     const title = rawTitle.trim() || undefined;

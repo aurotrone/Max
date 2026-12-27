@@ -25,7 +25,7 @@ describe.skipIf(process.platform === "win32")("architecture CI Go memory environ
       if (typeof script !== "string") {
         throw new Error("Architecture CI command owner is missing");
       }
-      const root = tempDirs.make("aurotrone-architecture-go-env-");
+      const root = tempDirs.make("max-architecture-go-env-");
       const bin = join(root, "bin");
       const capture = join(root, "command.json");
       mkdirSync(bin);
@@ -42,7 +42,7 @@ describe.skipIf(process.platform === "win32")("architecture CI Go memory environ
       writeExecutable(join(bin, "pnpm"), [
         "#!/usr/bin/env node",
         'const fs = require("node:fs");',
-        "fs.writeFileSync(process.env.ARCHITECTURE_CAPTURE, JSON.stringify({ args: process.argv.slice(2), gogc: process.env.GOGC ?? null, limit: process.env.GOMEMLIMIT ?? null, cpus: process.env.GOMAXPROCS, workers: process.env.AUROTRONE_VITEST_MAX_WORKERS }));",
+        "fs.writeFileSync(process.env.ARCHITECTURE_CAPTURE, JSON.stringify({ args: process.argv.slice(2), gogc: process.env.GOGC ?? null, limit: process.env.GOMEMLIMIT ?? null, cpus: process.env.GOMAXPROCS, workers: process.env.MAX_VITEST_MAX_WORKERS }));",
         "process.exit(Number(process.env.ARCHITECTURE_EXIT));",
       ]);
       const result = runWorkflowShellScript(script, {
@@ -55,7 +55,7 @@ describe.skipIf(process.platform === "win32")("architecture CI Go memory environ
           GOGC: gogc,
           GOMEMLIMIT: limit,
           GOMAXPROCS: "3",
-          AUROTRONE_VITEST_MAX_WORKERS: "8",
+          MAX_VITEST_MAX_WORKERS: "8",
           ARCHITECTURE_CAPTURE: capture,
           ARCHITECTURE_EXIT: String(exit),
         },

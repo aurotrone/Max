@@ -1,8 +1,8 @@
-import { AGENT_MODEL_CONFIG_KEYS } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { asOptionalRecord as asMutableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString as normalizeString } from "@aurotrone/normalization-core/string-coerce";
+import { AGENT_MODEL_CONFIG_KEYS } from "@max/model-catalog-core/configured-model-refs";
+import { asOptionalRecord as asMutableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString as normalizeString } from "@max/normalization-core/string-coerce";
 import { ensureRecord } from "../../../config/legacy.shared.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { listMutableCodexRouteAgentEntries } from "./codex-route-agent-entries.js";
 import {
   modelRefUsesCodexRuntime,
@@ -103,7 +103,7 @@ function collectAgentModelRefs(params: {
 }
 
 export function collectConfigModelRefs(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   blockedModelIdentities?: ReadonlySet<LegacyCodexModelIdentity>,
 ): CodexRouteHit[] {
   const hits: CodexRouteHit[] = [];
@@ -132,14 +132,14 @@ export function collectConfigModelRefs(
 }
 
 export function collectDisabledCodexPluginRouteHits(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env?: NodeJS.ProcessEnv,
 ): CodexRuntimeRouteHit[] {
   return isCodexPluginUnavailableByConfig(cfg) ? collectCodexRuntimeRouteHits(cfg, env) : [];
 }
 
 export function collectCodexRuntimeRouteHits(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env?: NodeJS.ProcessEnv,
 ): CodexRuntimeRouteHit[] {
   const defaults = cfg.agents?.defaults;
@@ -244,7 +244,7 @@ export function collectCodexRuntimeRouteHits(
 }
 
 export function collectDisabledCodexPluginRouteIssues(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env?: NodeJS.ProcessEnv,
 ): DisabledCodexPluginRouteIssue[] {
   const repairBlocked = codexPluginRepairIsBlocked(cfg);
@@ -257,9 +257,9 @@ export function collectDisabledCodexPluginRouteIssues(
 }
 
 export function enableCodexPluginForRequiredRoutes(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   routeHits: CodexRuntimeRouteHit[];
-}): { cfg: AurotroneConfig; changes: string[] } {
+}): { cfg: MaxConfig; changes: string[] } {
   if (params.routeHits.length === 0 || codexPluginRepairIsBlocked(params.cfg)) {
     return { cfg: params.cfg, changes: [] };
   }
@@ -285,7 +285,7 @@ export function enableCodexPluginForRequiredRoutes(params: {
   return { cfg, changes };
 }
 
-export function codexPluginRepairIsBlocked(cfg: AurotroneConfig): boolean {
+export function codexPluginRepairIsBlocked(cfg: MaxConfig): boolean {
   return (
     cfg.plugins?.enabled === false ||
     pluginIdListIncludes(cfg.plugins?.deny, "codex") ||
@@ -293,7 +293,7 @@ export function codexPluginRepairIsBlocked(cfg: AurotroneConfig): boolean {
   );
 }
 
-function isCodexPluginUnavailableByConfig(cfg: AurotroneConfig): boolean {
+function isCodexPluginUnavailableByConfig(cfg: MaxConfig): boolean {
   if (codexPluginRepairIsBlocked(cfg)) {
     return true;
   }
@@ -346,7 +346,7 @@ function hasAgentPrimaryModelConfig(agent: unknown): boolean {
 }
 
 function collectChannelAgentRuntimeModelRefs(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Array<{ path: string; modelRef: string }> {
   const refs: Array<{ path: string; modelRef: string }> = [];
   visitChannelModelSlots(cfg, ({ container, key, path }) => {

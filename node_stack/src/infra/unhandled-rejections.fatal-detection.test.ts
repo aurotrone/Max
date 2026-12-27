@@ -73,7 +73,7 @@ describe("process error handlers", () => {
         resumeStdinIfPaused: false,
       });
       expect(errorSpy).toHaveBeenCalledWith(
-        `[aurotrone] ${label}`,
+        `[max] ${label}`,
         expect.stringContaining("expected failure"),
       );
       expect(warnSpy).not.toHaveBeenCalled();
@@ -103,7 +103,7 @@ describe("process error handlers", () => {
     expect(exitCalls).toEqual([]);
     expect(restoreRuntimeTerminalStateMock).not.toHaveBeenCalled();
     expect(warnSpy).toHaveBeenCalledWith(
-      "[aurotrone] Non-fatal unhandled rejection (continuing):",
+      "[max] Non-fatal unhandled rejection (continuing):",
       expect.stringContaining(error.message),
     );
     expect(errorSpy).not.toHaveBeenCalled();
@@ -114,7 +114,7 @@ describe("process error handlers", () => {
     expect(exitCalls).toEqual([]);
     expect(restoreRuntimeTerminalStateMock).not.toHaveBeenCalled();
     expect(warnSpy).toHaveBeenCalledWith(
-      "[aurotrone] Suppressed AbortError:",
+      "[max] Suppressed AbortError:",
       expect.stringContaining("This operation was aborted"),
     );
   });
@@ -192,15 +192,15 @@ describe("process error handlers", () => {
       expect(calls).toEqual(["false", "throw-0", "throw-1", "throw-2", "throw-3", "handled"]);
       expect(errorSpy.mock.calls).toEqual([
         [
-          "[aurotrone] Unhandled rejection handler failed:",
+          "[max] Unhandled rejection handler failed:",
           expect.stringMatching(/^Error: stack detail\n/),
         ],
-        ["[aurotrone] Unhandled rejection handler failed:", "message fallback"],
+        ["[max] Unhandled rejection handler failed:", "message fallback"],
         [
-          "[aurotrone] Unhandled rejection handler failed:",
+          "[max] Unhandled rejection handler failed:",
           "Error: bare header message\n    at handlerThatThrew (source.js:3)",
         ],
-        ["[aurotrone] Unhandled rejection handler failed:", { detail: "non-Error" }],
+        ["[max] Unhandled rejection handler failed:", { detail: "non-Error" }],
       ]);
       expect(exitCalls).toEqual([]);
     } finally {

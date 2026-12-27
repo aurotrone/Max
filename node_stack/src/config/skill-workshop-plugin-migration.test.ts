@@ -7,12 +7,12 @@ import {
   findSkillWorkshopPolicyWriteRefusal,
   materializeSkillWorkshopPlugin,
 } from "./skill-workshop-plugin-migration.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
-const resolveWorkshopSkillsDir = (config: AurotroneConfig, agentId: string) =>
+const resolveWorkshopSkillsDir = (config: MaxConfig, agentId: string) =>
   resolveAgentSkillsRoot({ config, agentId, dirName: "workshop-skills" });
 
-const builtInEraConfig = (): AurotroneConfig => ({
+const builtInEraConfig = (): MaxConfig => ({
   plugins: {
     allow: ["diffs"],
     deny: ["skill-workshop"],
@@ -50,11 +50,11 @@ describe("materializeSkillWorkshopPlugin", () => {
     ["an entry", { entries: { "skill-workshop": { enabled: false } } }],
     ["a deny", { deny: ["skill-workshop"] }],
   ])("refuses plugins writes while %s from the built-in era is ignored", (_name, plugins) => {
-    const previousConfig: AurotroneConfig = { plugins };
+    const previousConfig: MaxConfig = { plugins };
     const refusal = (writesPlugins: boolean, nextConfig: unknown = previousConfig) =>
       findSkillWorkshopPolicyWriteRefusal({ previousConfig, nextConfig, writesPlugins });
 
-    expect(refusal(true)).toContain("aurotrone doctor --fix");
+    expect(refusal(true)).toContain("max doctor --fix");
     expect(refusal(false)).toBeUndefined();
     expect(refusal(true, materializeSkillWorkshopPlugin(previousConfig).config)).toBeUndefined();
     expect(
@@ -90,7 +90,7 @@ describe("materializeSkillWorkshopPlugin", () => {
 it("keeps the plugin's declared learned skill folder equal to core Workshop's folder", () => {
   const manifest = JSON.parse(
     fs.readFileSync(
-      path.resolve(import.meta.dirname, "../../extensions/skill-workshop/aurotrone.plugin.json"),
+      path.resolve(import.meta.dirname, "../../extensions/skill-workshop/max.plugin.json"),
       "utf8",
     ),
   ) as { agentSkillsDir?: string };

@@ -3,7 +3,7 @@ import type { IncomingMessage } from "node:http";
 import path from "node:path";
 import { expect, onTestFinished, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { DecisionEvaluateOptionsV2 } from "../decisions/execution-types.js";
 import type { DecisionRuntimeV2 } from "../decisions/runtime-types.js";
 import type { DecisionBatchV2 } from "../decisions/types-v2.js";
@@ -23,7 +23,7 @@ import {
   createColdPluginHermeticEnv,
 } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 import { resolveAgentDir, resolveAgentWorkspaceDir, resolveDefaultAgentId } from "./agent-scope.js";
-import { prepareAurotroneModelProfiles } from "./model-profile.js";
+import { prepareMaxModelProfiles } from "./model-profile.js";
 import type { PreparedTaskModelProfile } from "./model-profile.types.js";
 import { acquireAgentRunPreparedModelRuntime } from "./prepared-model-runtime.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "./prepared-model-runtime.test-support.js";
@@ -63,8 +63,8 @@ export function createDecisionConsumer(root: string, id: string, traceKey: symbo
 export function decisionConfig(
   root: string,
   decisionModel: string,
-  plugins: NonNullable<AurotroneConfig["plugins"]>,
-): AurotroneConfig {
+  plugins: NonNullable<MaxConfig["plugins"]>,
+): MaxConfig {
   return {
     agents: {
       defaults: {
@@ -84,19 +84,19 @@ export function decisionEnv(
 ) {
   return {
     ...createColdPluginHermeticEnv(root, { bundledPluginsDir: bundled }),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: path.join(root, "state"),
     ...overrides,
   };
 }
 
 export async function activateDecisionRegistry(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: Omit<
     NonNullable<Parameters<typeof loadAndActivateRootPluginRegistry>[0]>,
     "config"
   > = {},
-  sourceConfig?: AurotroneConfig,
+  sourceConfig?: MaxConfig,
 ) {
   setRuntimeConfigSnapshot(config, sourceConfig);
   const registry = await loadAndActivateRootPluginRegistry({
@@ -110,7 +110,7 @@ export async function activateDecisionRegistry(
 
 export async function warmPreparedDecisionHttp(
   registry: Awaited<ReturnType<typeof activateDecisionRegistry>>,
-  config: AurotroneConfig,
+  config: MaxConfig,
   batch: DecisionBatchV2,
   options: DecisionEvaluateOptionsV2,
 ) {
@@ -181,7 +181,7 @@ export async function warmRegisteredDecisionProvider(
 }
 
 export function prepareDecisionRuntime(
-  config: AurotroneConfig,
+  config: MaxConfig,
   provider: string,
   modelId: string,
   agentId = resolveDefaultAgentId(config),
@@ -213,10 +213,10 @@ export function decisionProfiles(
   const base = {
     apiVersion: "agentprofiles.io/v2",
     kind: "AgentProfile",
-    metadata: { namespace: "aurotrone", name: "base" },
+    metadata: { namespace: "max", name: "base" },
     spec: { common: { behavior: { chat: { defaults: { reasoning: { level: "high" } } } } } },
   };
-  return prepareAurotroneModelProfiles(
+  return prepareMaxModelProfiles(
     {
       schemaVersion: 2,
       profiles: [
@@ -224,7 +224,7 @@ export function decisionProfiles(
         {
           ...base,
           metadata: { namespace: "fixture", name: "defaults" },
-          extends: "aurotrone/base",
+          extends: "max/base",
           spec: { common: { behavior: { decision: behavior } } },
         },
         {
@@ -242,7 +242,7 @@ export function decisionProfiles(
       ],
       bindings: [{ selector: { canonicalModelId: modelId }, profileId: "fixture/decision" }],
     },
-    { fallbackProfileId: "aurotrone/base" },
+    { fallbackProfileId: "max/base" },
   );
 }
 

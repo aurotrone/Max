@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty as normalizeConcreteToolName } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty as normalizeConcreteToolName } from "@max/normalization-core/string-coerce";
 import {
   readAdmittedRunOperatorAuthority,
   type AdmittedRunContext,
@@ -24,7 +24,7 @@ import {
 import type { MemoryScribeWork } from "../agents/knowledge-memory-scribe.js";
 import { isMemoryScribeSelection } from "../agents/knowledge-scribe-scope.js";
 import { loadNodeExecAvailability } from "../agents/node-exec-availability.js";
-import type { AurotroneSharedToolsOptions } from "../agents/aurotrone-tools.types.js";
+import type { MaxSharedToolsOptions } from "../agents/max-tools.types.js";
 import { pickSandboxToolPolicy } from "../agents/sandbox-tool-policy.js";
 import type { SandboxContext } from "../agents/sandbox/types.js";
 import { prepareSessionCapabilityRead } from "../agents/subagents/spawn/subagent-session-store.js";
@@ -43,7 +43,7 @@ import type { AnyAgentTool } from "../agents/tools/common.js";
 import { getInProcessGatewayToolContext } from "../agents/tools/in-process-gateway.js";
 import { hasSessionControlAuthority } from "../agents/tools/sessions-operator-authority.js";
 import type { SessionEventSourcePolicy } from "../auto-reply/reply/session-event-contract.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { MemoryAudience } from "../plugins/memory-provider-types.js";
 import { getPluginToolMeta } from "../plugins/tool-metadata.js";
 import { createExactToolMatcher, exactToolGrant } from "../shared/tool-grant.js";
@@ -82,7 +82,7 @@ type McpLoopbackScopeParams = {
   sessionEventSteerEligible?: true;
   sessionEventSteerNarrowed?: true;
   context: Omit<McpLoopbackRequestContext, "senderIsOwner"> & { senderIsOwner?: boolean };
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   authProfileStore?: AuthProfileStore;
   authProfileStoreAgentDir?: string;
   skillLibraryAuthoring?: SkillLibraryAuthoringCapability;
@@ -93,7 +93,7 @@ type McpLoopbackScopeParams = {
   messageActionTurnCapability?: string;
   memoryAudience?: MemoryAudience;
   observeMemoryImport?: MemoryScribeWork["observe"];
-  getCurrentUserMessages?: AurotroneSharedToolsOptions["getCurrentUserMessages"];
+  getCurrentUserMessages?: MaxSharedToolsOptions["getCurrentUserMessages"];
   isGrantCurrent?: () => boolean;
   onYield?: (message: string, acknowledgment?: string) => Promise<void> | void;
   nodeExecAvailability?: Awaited<ReturnType<typeof loadNodeExecAvailability>>;

@@ -1,5 +1,5 @@
 import type { messagingApi, webhook } from "@line/bot-sdk";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import {
   applyLineQuoteToken,
@@ -11,9 +11,9 @@ import {
 
 const logVerboseMock = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({ logVerbose: logVerboseMock }));
+vi.mock("max/plugin-sdk/runtime-env", () => ({ logVerbose: logVerboseMock }));
 
-const cfg = {} as AurotroneConfig;
+const cfg = {} as MaxConfig;
 const record = (accountId: string, chatId: string, messageId: string, quoteToken?: string) =>
   recordLineQuoteToken({ accountId, chatId, messageId, quoteToken });
 const resolve = (accountId: string | undefined, chatId: string, messageId: string) =>

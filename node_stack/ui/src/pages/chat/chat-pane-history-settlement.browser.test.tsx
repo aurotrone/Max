@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -41,7 +41,7 @@ it("fills an initially short transcript when its first geometry settles without 
   pane.style.cssText = "display: none; width: 800px; height: 600px";
   const style = document.head.appendChild(document.createElement("style"));
   style.textContent = `
-    aurotrone-chat-runtime-test .chat-thread-viewport {
+    max-chat-runtime-test .chat-thread-viewport {
       height: 600px; width: 800px; flex: none;
     }
   `;

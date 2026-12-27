@@ -1,4 +1,4 @@
-import { normalizeSortedUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeSortedUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import chalk from "chalk";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { tryResolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
@@ -11,7 +11,7 @@ import {
 } from "../agents/model-thinking-default-core.js";
 import { resolveThinkingDefault } from "../agents/model-thinking-default.js";
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatGatewayNodePrefixStartupWarning } from "../daemon/node-version-prefix.js";
 import { summarizeGatewayServiceLayout } from "../daemon/service-layout.js";
 import {
@@ -19,7 +19,7 @@ import {
   getSqliteRuntimeCapabilities,
 } from "../infra/bun-sqlite-library.js";
 import { resolveExecutableFromPathEnv } from "../infra/executable-path.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { realpathOrResolve } from "../infra/path-existence.js";
 import { resolveEnvironmentValue } from "../infra/process-env.js";
 import { getTrackedWorkerLifecycleSnapshot } from "../infra/worker-cpu.js";
@@ -30,8 +30,8 @@ import { collectEnabledInsecureOrDangerousFlagsFromCurrentSnapshot } from "../se
 import { VERSION } from "../version.js";
 
 export async function logGatewayStartup(params: {
-  cfg: AurotroneConfig;
-  activationSourceConfig?: AurotroneConfig;
+  cfg: MaxConfig;
+  activationSourceConfig?: MaxConfig;
   env: NodeJS.ProcessEnv;
   manifestRecords: readonly PluginManifestRecord[];
   loadedPluginIds: readonly string[];
@@ -52,7 +52,7 @@ export async function logGatewayStartup(params: {
     });
   } else {
     params.log.info(
-      "agent model: not configured (choose one in Settings → Models or run `aurotrone models set <provider/model>`)",
+      "agent model: not configured (choose one in Settings → Models or run `max models set <provider/model>`)",
     );
   }
   const startupDurationMs =
@@ -68,7 +68,7 @@ export async function logGatewayStartup(params: {
   );
   try {
     const cliPath = resolveExecutableFromPathEnv(
-      "aurotrone",
+      "max",
       resolveEnvironmentValue(params.env, "PATH") ?? "",
       params.env,
       { useCache: false },
@@ -76,7 +76,7 @@ export async function logGatewayStartup(params: {
     if (cliPath) {
       const cliEntry = await realpathOrResolve(cliPath);
       const [gatewayRoot, cli] = await Promise.all([
-        resolveAurotronePackageRoot({ moduleUrl: import.meta.url }),
+        resolveMaxPackageRoot({ moduleUrl: import.meta.url }),
         summarizeGatewayServiceLayout({ programArguments: [cliEntry, "gateway"] }),
       ]);
       if (
@@ -86,13 +86,13 @@ export async function logGatewayStartup(params: {
         cli.packageVersion !== VERSION
       ) {
         params.log.warn(
-          `PATH CLI ${cli.packageVersion} at ${cli.packageRootReal} differs from this Gateway ${VERSION} at ${gatewayRoot}. Run aurotrone update or use the CLI from ${gatewayRoot}.`,
+          `PATH CLI ${cli.packageVersion} at ${cli.packageRootReal} differs from this Gateway ${VERSION} at ${gatewayRoot}. Run max update or use the CLI from ${gatewayRoot}.`,
         );
       }
     }
   } catch {}
   try {
-    const packageRoot = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
+    const packageRoot = await resolveMaxPackageRoot({ moduleUrl: import.meta.url });
     const nodePrefixSkew = packageRoot
       ? formatGatewayNodePrefixStartupWarning({ nodePath: process.execPath, packageRoot })
       : undefined;
@@ -159,7 +159,7 @@ export async function logGatewayStartup(params: {
       const reasons = normalizeSortedUniqueStringEntries(entry.blockedReasons).join(", ");
       return (
         `configured channel warning: channels.${channelId} is configured but no channel plugin ` +
-        `is installed or loadable (${reasons}). Run \`aurotrone doctor --fix\` or install the ` +
+        `is installed or loadable (${reasons}). Run \`max doctor --fix\` or install the ` +
         "channel plugin before relying on this channel."
       );
     });
@@ -189,20 +189,20 @@ export async function logGatewayStartup(params: {
   if (enabledDangerousFlags.length > 0) {
     const warning =
       `security warning: dangerous config flags enabled: ${enabledDangerousFlags.join(", ")}. ` +
-      "Run `aurotrone security audit`.";
+      "Run `max security audit`.";
     params.log.warn(warning);
   }
   const auditSuppressionCount = params.cfg.security?.audit?.suppressions?.length ?? 0;
   if (auditSuppressionCount > 0) {
     params.log.warn(
       `security warning: security.audit.suppressions configured (${auditSuppressionCount}); ` +
-        "audit output is filtered. Run `aurotrone security audit --json` to review suppressedFindings.",
+        "audit output is filtered. Run `max security audit --json` to review suppressedFindings.",
     );
   }
 }
 
 function formatAgentModelStartupLogLine(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   provider: string;
   model: string;
 }): { message: string; consoleMessage: string } {
@@ -215,7 +215,7 @@ function formatAgentModelStartupLogLine(params: {
 }
 
 function formatAgentModelStartupDetails(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   provider: string;
   model: string;
 }): string {
@@ -259,7 +259,7 @@ function formatSuppressedAmbientChannelsStartupWarning(channelIds: readonly stri
   return (
     `gateway suppressed ambient channel auto-configuration for ${safeChannelIds.length} ` +
     `${safeChannelIds.length === 1 ? "channel" : "channels"}: ${safeChannelIds.join(", ")}. ` +
-    "Configure channels.<id> (aurotrone channels add <id>) to enable the channel, or pass " +
+    "Configure channels.<id> (max channels add <id>) to enable the channel, or pass " +
     "--ambient-channels to allow ambient env credentials."
   );
 }

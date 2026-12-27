@@ -1,4 +1,4 @@
-import { withTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { withTimeout } from "max/plugin-sdk/time-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   mocks,
@@ -17,7 +17,7 @@ function consult(itemId: string, callId: string, question: string) {
   return mocks.sessionParams?.onToolCall({
     itemId,
     callId,
-    name: "aurotrone_agent_consult",
+    name: "max_agent_consult",
     args: { question },
   });
 }
@@ -33,7 +33,7 @@ describe("FaceTime talk driver consult delivery", () => {
       void mocks.sessionParams?.onToolCall({
         itemId: `item-${callId}`,
         callId,
-        name: "aurotrone_agent_consult",
+        name: "max_agent_consult",
         args: { question: callId },
       });
 
@@ -153,7 +153,7 @@ describe("FaceTime talk driver consult delivery", () => {
       void mocks.sessionParams?.onToolCall({
         itemId: "item-delivery",
         callId: "call-delivery",
-        name: kind === "unknown tool" ? "unknown" : "aurotrone_agent_consult",
+        name: kind === "unknown tool" ? "unknown" : "max_agent_consult",
         args: { question: "Check my calendar." },
       });
 

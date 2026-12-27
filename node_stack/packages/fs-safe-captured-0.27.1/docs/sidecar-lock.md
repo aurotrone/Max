@@ -19,7 +19,7 @@ use this internal exclusive-create path so racing contenders can retry without
 an ambiguous rename outcome.
 
 ```ts
-import { acquireFileLock } from "@aurotrone/fs-safe/file-lock";
+import { acquireFileLock } from "@max/fs-safe/file-lock";
 
 const handle = await acquireFileLock("/var/lib/app/state.json", {
   managerKey: "snapshot",
@@ -80,7 +80,7 @@ import type {
   FileLockManager,
   FileLockSyncAcquireOptions,
   FileLockSyncHandle,
-} from "@aurotrone/fs-safe/file-lock";
+} from "@max/fs-safe/file-lock";
 
 declare function acquireFileLock<TPayload extends Record<string, unknown>>(
   targetPath: string,
@@ -479,7 +479,7 @@ disables recovery even when the process configuration opts in.
 Always release in a `finally`:
 
 ```ts
-import { acquireFileLockSync } from "@aurotrone/fs-safe/file-lock";
+import { acquireFileLockSync } from "@max/fs-safe/file-lock";
 
 const handle = acquireFileLockSync("/var/lib/app/schema.json", {
   staleMs: 60_000,
@@ -556,7 +556,7 @@ holder still alive":
 
 ```ts
 import { kill } from "node:process";
-import { acquireFileLock } from "@aurotrone/fs-safe/file-lock";
+import { acquireFileLock } from "@max/fs-safe/file-lock";
 
 const handle = await acquireFileLock(targetPath, {
   staleMs: 60_000,
@@ -655,5 +655,5 @@ await withFileLock(
 ## See also
 
 - [Atomic writes](atomic.md) — single-writer atomicity that often replaces the need for a lock entirely.
-- `createAsyncLock` from `@aurotrone/fs-safe/advanced` — in-process serialization for a single Node process.
+- `createAsyncLock` from `@max/fs-safe/advanced` — in-process serialization for a single Node process.
 - [Migrating to 0.5](migrating-to-0.5.md) — choosing sync versus async lock APIs.

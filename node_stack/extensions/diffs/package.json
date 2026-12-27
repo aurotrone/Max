@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/diffs",
+  "name": "@max/diffs",
   "version": "2026.12.15",
-  "description": "Aurotrone read-only diff viewer plugin and file renderer for agents.",
+  "description": "Max read-only diff viewer plugin and file renderer for agents.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
@@ -15,15 +15,15 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "npmSpec": "@aurotrone/diffs",
-      "aurohubSpec": "aurohub:@aurotrone/diffs",
+      "npmSpec": "@max/diffs",
+      "aurohubSpec": "aurohub:@max/diffs",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.4.30"
     },
@@ -35,7 +35,7 @@
     },
     "build": {
       "bundledDist": false,
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "staticAssets": [
         {
           "source": "./assets/viewer-runtime.js",

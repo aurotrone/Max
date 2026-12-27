@@ -37,7 +37,7 @@ const BUILD_CACHE_ROOT_PATHS = [
   ".artifacts/build-all-cache",
   ".artifacts/build-cache-inputs",
 ] as const;
-const PNPM_FALLBACK_STORE_ROOT_PATH = ".aurotrone/.pnpm-store";
+const PNPM_FALLBACK_STORE_ROOT_PATH = ".max/.pnpm-store";
 const TOOL_CACHE_ROOTS = [
   [".npm/_cacache", "npm cache", "npm_config_cache"],
   [".npm/_logs", "npm logs", "npm_config_cache"],
@@ -64,22 +64,22 @@ const DERIVED_WORKSPACE_ROOT_PATHS = [
   ...TOOL_CACHE_ROOTS.map(([root]) => root),
   ".cache/vitest",
   ".cache/bun-transpiler",
-  ".cache/aurotrone/bun",
+  ".cache/max/bun",
   ".cache/ms-playwright",
   ".cache/convex/binaries",
   ".local/share/pnpm/store",
   "artifacts/task-environment/local/share/pnpm/store",
   PNPM_FALLBACK_STORE_ROOT_PATH,
-  ".aurotrone/tools",
+  ".max/tools",
   ".artifacts/vitest-workers",
   ".artifacts/vitest-worker-cache",
   ".artifacts/vitest-shard-timings.json",
 ] as const;
-const RUNTIME_WORKSPACE_ROOT_PATHS = [".artifacts/dist-artifacts.lock", ".aurotrone/tmp"] as const;
+const RUNTIME_WORKSPACE_ROOT_PATHS = [".artifacts/dist-artifacts.lock", ".max/tmp"] as const;
 
 const DERIVED_WORKSPACE_FILE_NAMES = [".DS_Store"] as const;
 const DERIVED_WORKSPACE_FILE_SUFFIXES = [".pyc", ".pyo"] as const;
-export const WORKER_ATTACHMENT_DIRECTORY_PREFIX = "aurotrone-inbound-";
+export const WORKER_ATTACHMENT_DIRECTORY_PREFIX = "max-inbound-";
 const UUID_HEX = "[0-9a-f]";
 export const WORKER_ATTACHMENT_DIRECTORY_PATTERN =
   WORKER_ATTACHMENT_DIRECTORY_PREFIX +
@@ -104,7 +104,7 @@ function derivedWorkspaceSegmentPattern(includeLegacyAgp: boolean, includeLegacy
   ].join("|")})(?![^/])`;
 }
 
-export const IGNORED_WORKSPACE_BUILD_OUTPUT_ROOTS = ["dist", ".cache/aurotrone-bun"] as const;
+export const IGNORED_WORKSPACE_BUILD_OUTPUT_ROOTS = ["dist", ".cache/max-bun"] as const;
 
 export function isWorkspaceBuildOutput(relative: string): boolean {
   return IGNORED_WORKSPACE_BUILD_OUTPUT_ROOTS.some(

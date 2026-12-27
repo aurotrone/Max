@@ -1,5 +1,5 @@
 import { copyFile, rename, stat } from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
   resolveExecApprovalRequestAllowedDecisions,
@@ -7,10 +7,10 @@ import {
 } from "../../infra/exec-approvals.js";
 import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { invalidateGatewayDeviceRevocation } from "../device-revocation.js";
 import { ExecApprovalManager } from "../exec-approval-manager.js";
 import { installTestApprovalClock } from "../exec-approval-manager.test-support.js";
@@ -50,15 +50,15 @@ vi.mock("../../infra/sqlite-worker-operation-admission.js", async (importOrigina
     },
   };
 });
-vi.mock("../../state/aurotrone-state-worker-store.js", async (importOriginal) => {
+vi.mock("../../state/max-state-worker-store.js", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../../state/aurotrone-state-worker-store.js")>();
+    await importOriginal<typeof import("../../state/max-state-worker-store.js")>();
   return {
     ...actual,
-    runAurotroneStateWorkerOperation: (
-      ...[context, operation, options]: Parameters<typeof actual.runAurotroneStateWorkerOperation>
+    runMaxStateWorkerOperation: (
+      ...[context, operation, options]: Parameters<typeof actual.runMaxStateWorkerOperation>
     ) =>
-      actual.runAurotroneStateWorkerOperation(
+      actual.runMaxStateWorkerOperation(
         context,
         (scope) =>
           operation({
@@ -82,9 +82,9 @@ vi.mock("../../state/aurotrone-state-worker-store.js", async (importOriginal) =>
   };
 });
 
-let sharedState: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
+let sharedState: Awaited<ReturnType<typeof createMaxTestState>> | undefined;
 beforeAll(async () => {
-  sharedState = await createAurotroneTestState({ label: "approval-uncertain-settlement" });
+  sharedState = await createMaxTestState({ label: "approval-uncertain-settlement" });
 });
 beforeEach(() => sharedState?.applyEnv());
 afterEach(() => {
@@ -151,7 +151,7 @@ async function createFixture(
     record,
     decision,
     settlement,
-    databasePath: resolveAurotroneStateSqlitePath(state.env),
+    databasePath: resolveMaxStateSqlitePath(state.env),
     read: (nowMs?: number) => getOperatorApproval({ id: record.id, databaseOptions, nowMs }),
     get,
     resolveInvocation: (operation: "resolve" | "deny", signal?: AbortSignal) => {
@@ -213,7 +213,7 @@ function loseResolveReply(afterWrite: () => void | Promise<void>, committed = tr
 
 async function replaceDatabase(databasePath: string) {
   const original = await stat(databasePath);
-  await closeAurotroneStateDatabaseByPathAsync(databasePath);
+  await closeMaxStateDatabaseByPathAsync(databasePath);
   const replacement = `${databasePath}.replacement`;
   await copyFile(databasePath, replacement);
   await rename(replacement, databasePath);
@@ -437,7 +437,7 @@ it.each([
   "auto-review-not-committed",
   "auto-review-not-committed-readback-unavailable",
 ] as const)("preserves uncertain verdict custody for %s", async (variant) => {
-  const originalStateDir = process.env.AUROTRONE_STATE_DIR;
+  const originalStateDir = process.env.MAX_STATE_DIR;
   const autoReview = variant.startsWith("auto-review");
   const uncommitted = variant.startsWith("auto-review-not-committed");
   const unavailable = variant.endsWith("readback-unavailable") || variant === "auto-review-retry";
@@ -449,7 +449,7 @@ it.each([
   const { state, exec, record, settlement } = fixture;
   loseResolveReply(() => {
     if (variant === "target-changed") {
-      process.env.AUROTRONE_STATE_DIR = `${expectDefined(state.env.AUROTRONE_STATE_DIR, "test state directory")}/moved`;
+      process.env.MAX_STATE_DIR = `${expectDefined(state.env.MAX_STATE_DIR, "test state directory")}/moved`;
     }
     if (unavailable) {
       unavailableReadback();
@@ -483,9 +483,9 @@ it.each([
     fixture.expectTerminal(1);
   } finally {
     if (originalStateDir === undefined) {
-      delete process.env.AUROTRONE_STATE_DIR;
+      delete process.env.MAX_STATE_DIR;
     } else {
-      process.env.AUROTRONE_STATE_DIR = originalStateDir;
+      process.env.MAX_STATE_DIR = originalStateDir;
     }
   }
 });

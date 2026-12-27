@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { clearNodeSqliteKyselyCacheForDatabase } from "../../infra/kysely-sync.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { captureRuntimeConfigAsyncReader } from "../io.js";
 import {
   loadTranscriptEventsSync as loadEvents,
@@ -75,7 +75,7 @@ function countMetadata(
   ...terms: string[]
 ) {
   return trackSqliteStatementExecutions(
-    requireNativeSqliteDatabase(openAurotroneAgentDatabase(scope).db),
+    requireNativeSqliteDatabase(openMaxAgentDatabase(scope).db),
     ["metadata"],
     (sql) =>
       [...terms, "serialized_bytes"].every((term) => sql.includes(term)) ? "metadata" : null,
@@ -100,7 +100,7 @@ const readers: Array<
 async function withByteSizeScope(
   run: (scope: SessionTranscriptRuntimeScope & { agentId: string }) => Promise<void>,
 ) {
-  await withAurotroneTestState({ label: "transcript-byte-size" }, async (state) => {
+  await withMaxTestState({ label: "transcript-byte-size" }, async (state) => {
     await captureRuntimeConfigAsyncReader()();
     await run({
       agentId: "main",
@@ -127,7 +127,7 @@ it.each(readers)("sizes %s without reading transcript overflow payloads", async 
       ],
       touchSessionEntry: false,
     });
-    const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase(scope).db);
+    const db = requireNativeSqliteDatabase(openMaxAgentDatabase(scope).db);
     const table = db
       .prepare(
         "SELECT rootpage FROM sqlite_schema WHERE name = 'transcript_events' AND type = 'table'",
@@ -264,7 +264,7 @@ it("admits compressed transcript bytes before decoding and preserves canonical s
       messageEvent("small", "large", "done", "assistant"),
     ];
     await replaceTranscriptEvents(scope, events);
-    const database = openAurotroneAgentDatabase(scope);
+    const database = openMaxAgentDatabase(scope);
     const compressed = database.db
       .prepare("SELECT seq FROM transcript_events WHERE session_id = ? AND event_zstd IS NOT NULL")
       .get(scope.sessionId);

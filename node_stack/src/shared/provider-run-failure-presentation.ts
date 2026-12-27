@@ -1,6 +1,6 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   CONTEXT_OVERFLOW_ERROR_TITLE,
   CONTEXT_OVERFLOW_RECOVERY_GUIDANCE,
@@ -38,10 +38,10 @@ type RequestFailureCopy = ProviderRunFailurePresentation & {
 };
 
 export const ERROR_DETAILS_HINT =
-  "For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow` in your terminal.";
+  "For details, open Settings → Logs in the Max app or run `max logs --follow` in your terminal.";
 export const ERROR_DETAILS_SEPARATOR = "\n\nError details: ";
 export function isProviderErrorDetailsEnabled(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   audience: "direct" | "group" | "history" | "cronWebhooks",
 ): boolean {
   return (
@@ -86,14 +86,14 @@ export function describeRunFailureRecovery(presentation: RunFailurePresentation 
 }
 
 const SIGN_IN_GUIDANCE =
-  "Sign in again under Models in the Aurotrone app or run `aurotrone configure`.";
+  "Sign in again under Models in the Max app or run `max configure`.";
 const FORMAT_REJECTION_COPY = {
   title: "Request not accepted",
   description: "The AI service rejected the format of this request.",
   recoveries: ["start_new_session", "choose_model"],
   legacyTitle: "The AI service couldn't accept this request.",
   legacyDescription:
-    "Try a new conversation with /new, or choose another model in the Aurotrone app.",
+    "Try a new conversation with /new, or choose another model in the Max app.",
 } satisfies RequestFailureCopy;
 
 /** Keep the legacy channel string and the desktop presentation with the same classified cause. */
@@ -159,8 +159,8 @@ const REQUEST_FAILURE_COPY: Record<RequestFailureId, RequestFailureCopy> = {
   },
   model_not_found: {
     title: "This model was not found.",
-    description: "Choose another model in the Aurotrone app.",
-    legacyDescription: "Choose another model in the Aurotrone app or run `aurotrone configure`.",
+    description: "Choose another model in the Max app.",
+    legacyDescription: "Choose another model in the Max app or run `max configure`.",
     recoveries: ["choose_model"],
   },
   session_expired: {
@@ -168,7 +168,7 @@ const REQUEST_FAILURE_COPY: Record<RequestFailureId, RequestFailureCopy> = {
     description: "The AI service can no longer use the session for this conversation.",
     legacyTitle: "Your AI session expired.",
     legacyDescription:
-      "Start a new conversation with /new. If it happens again, sign in under Models in the Aurotrone app.",
+      "Start a new conversation with /new. If it happens again, sign in under Models in the Max app.",
     recoveries: ["start_new_session"],
   },
   empty_response: {
@@ -180,12 +180,12 @@ const REQUEST_FAILURE_COPY: Record<RequestFailureId, RequestFailureCopy> = {
   },
   [API_KEY_EXPIRED_ERROR_CODE]: {
     title: PROVIDER_MODELS_TITLES[API_KEY_EXPIRED_ERROR_CODE],
-    description: "Create a new key with your model provider and replace the one Aurotrone uses.",
+    description: "Create a new key with your model provider and replace the one Max uses.",
     legacyTitle: "Your API key has expired.",
   },
   api_key_rejected: {
     title: PROVIDER_MODELS_TITLES.api_key_rejected,
-    description: "Check or replace the key Aurotrone uses.",
+    description: "Check or replace the key Max uses.",
     legacyTitle: "The model provider rejected your API key.",
   },
   free_tier_client_restricted: {

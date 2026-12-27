@@ -1,20 +1,20 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
 
 installDiscordIngressTestRuntime();
 import { ChannelType, MessageFlags } from "discord-api-types/v10";
-import { resolveCommandAuthorization } from "aurotrone/plugin-sdk/command-auth-native";
-import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveCommandAuthorization } from "max/plugin-sdk/command-auth-native";
+import type { DiscordAccountConfig, MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   buildPluginBindingApprovalCustomId,
   registerSessionBindingAdapter,
   type SessionBindingAdapter,
   type SessionBindingRecord,
   unregisterSessionBindingAdapter,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { registerPluginInteractiveHandler } from "aurotrone/plugin-sdk/plugin-runtime";
-import { getActivePluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/conversation-runtime";
+import { registerPluginInteractiveHandler } from "max/plugin-sdk/plugin-runtime";
+import { getActivePluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearDiscordComponentEntriesForTest } from "../components-registry.test-support.js";
 import type { DiscordInteractiveHandlerContext } from "../interactive-dispatch.js";
@@ -95,7 +95,7 @@ function discordTestSendResult(messageId: string, channelId = "dm-channel") {
 
 describe("discord component interactions", () => {
   let editDiscordComponentMessageMock: ReturnType<typeof vi.spyOn>;
-  const createCfg = (): AurotroneConfig => ({ channels: { discord: { replyToMode: "first" } } });
+  const createCfg = (): MaxConfig => ({ channels: { discord: { replyToMode: "first" } } });
 
   const createDiscordConfig = (overrides?: Partial<DiscordAccountConfig>): DiscordAccountConfig =>
     ({
@@ -325,7 +325,7 @@ describe("discord component interactions", () => {
     });
     recordInboundSessionMock.mockClear().mockResolvedValue(undefined);
     readSessionUpdatedAtMock.mockClear().mockReturnValue(undefined);
-    resolveStorePathMock.mockClear().mockReturnValue("/tmp/aurotrone-sessions-test.json");
+    resolveStorePathMock.mockClear().mockReturnValue("/tmp/max-sessions-test.json");
     dispatchPluginInteractiveHandlerMock.mockReset().mockResolvedValue({
       matched: false,
       handled: false,
@@ -545,7 +545,7 @@ describe("discord component interactions", () => {
       createComponentContext({
         cfg: {
           channels: { discord: { replyToMode: "first", groupPolicy: "allowlist" } },
-        } as AurotroneConfig,
+        } as MaxConfig,
         discordConfig: createDiscordConfig({ groupPolicy: "allowlist" }),
         guildEntries: params.guildEntries,
       }),

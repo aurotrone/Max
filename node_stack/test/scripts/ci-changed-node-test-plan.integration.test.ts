@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   createChangedNodeTestShards,
@@ -69,8 +69,8 @@ it("keeps the aggressive fixed smoke within two Node rows", () => {
 });
 
 it("keeps the hybrid hourly plan within the main-tier cap", () => {
-  vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME_POLICY", "bun-all");
-  vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME", "");
+  vi.stubEnv("MAX_CI_TEST_RUNTIME_POLICY", "bun-all");
+  vi.stubEnv("MAX_CI_TEST_RUNTIME", "");
   const workerRows = createNodeWorkerE2eTestShards();
   const plannerProofPattern = /^test\/scripts\/ci-changed-node-test-plan(?:\.[^/]+)?\.test\.ts$/u;
   const plannerProofSource = plannerProofPattern.source;
@@ -199,7 +199,7 @@ it.each([
 });
 
 it.each(["node", "bun-all"])("keeps exact UI and core owners with %s timings", (runtimePolicy) => {
-  vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME_POLICY", runtimePolicy);
+  vi.stubEnv("MAX_CI_TEST_RUNTIME_POLICY", runtimePolicy);
   const paths = [
     "ui/src/components/markdown-file-links.ts",
     "src/agents/live-provider-owner.ts",
@@ -251,7 +251,7 @@ it.each(["node", "bun-all"])("keeps exact UI and core owners with %s timings", (
 it("keeps new-plugin, core, and manifest changes within the complete PR matrix cap", () => {
   const changedPaths = [
     "package.json",
-    "extensions/slack-huddles/aurotrone.plugin.json",
+    "extensions/slack-huddles/max.plugin.json",
     "extensions/slack-huddles/src/config.test.ts",
     "scripts/lib/official-external-plugin-catalog.json",
     "src/meeting-bot/status-call-source.ts",

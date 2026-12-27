@@ -2,7 +2,7 @@
 summary: "Shared-state compaction plus targeted session SQLite inspection, import, and recovery"
 title: "SQLite maintenance and session migration"
 read_when:
-  - You are compacting or verifying an Aurotrone SQLite database
+  - You are compacting or verifying an Max SQLite database
   - You are importing, validating, or recovering legacy session history
 ---
 
@@ -36,19 +36,19 @@ remaining children (root-owned children may need an administrator) before retryi
 
 See [Database schemas](/reference/database-schemas) for schema versioning, integrity checks, and downgrade recovery.
 
-`aurotrone doctor --state-sqlite compact` compacts the shared state database at
-`<state-dir>/state/aurotrone.sqlite`. It does not accept another path and is not
-part of `aurotrone doctor --fix`. It refuses to run while a Gateway or another
+`max doctor --state-sqlite compact` compacts the shared state database at
+`<state-dir>/state/max.sqlite`. It does not accept another path and is not
+part of `max doctor --fix`. It refuses to run while a Gateway or another
 SQLite maintenance command holds the state lock, including when
-`AUROTRONE_ALLOW_MULTI_GATEWAY=1` is set.
+`MAX_ALLOW_MULTI_GATEWAY=1` is set.
 
 Stop the Gateway and create a verified backup first:
 
 ```bash
-aurotrone gateway stop
-aurotrone backup create --verify
-aurotrone doctor --state-sqlite compact --json
-aurotrone gateway start
+max gateway stop
+max backup create --verify
+max doctor --state-sqlite compact --json
+max gateway start
 ```
 
 The command:
@@ -57,7 +57,7 @@ The command:
    database is reported as `skipped` and exits successfully.
 2. Validates the current supported schema version and
    `schema_meta.role = "global"` before checkpointing or changing the file.
-3. Requires a non-busy `wal_checkpoint(TRUNCATE)`. Stop any remaining Aurotrone
+3. Requires a non-busy `wal_checkpoint(TRUNCATE)`. Stop any remaining Max
    process and retry if the checkpoint is busy.
 4. Sets `auto_vacuum` to `INCREMENTAL`, runs a full `VACUUM`, and checkpoints
    again.
@@ -71,23 +71,23 @@ proceed; it has no separate field. `auto_vacuum` is `0` for none, `1` for full,
 and `2` for incremental.
 
 Compaction fails without changes when the schema is older, newer than the running
-build, or belongs to an agent database. Run `aurotrone doctor --fix` first for an
-older shared-state schema. Restore a compatible backup or upgrade Aurotrone for a
+build, or belongs to an agent database. Run `max doctor --fix` first for an
+older shared-state schema. Restore a compatible backup or upgrade Max for a
 newer one.
 
 ## Session SQLite migration
 
 Runtime session rows and transcripts live in SQLite, by default at
-`~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`. Gateway startup
+`~/.max/agents/<agentId>/agent/max-agent.sqlite`. Gateway startup
 migrates legacy session JSON/JSONL files before checking readiness; runtime reads
 use only SQLite. An unreadable legacy session index stays in place with its
 transcripts, and startup refuses readiness and prints the active profile's
 `doctor --fix` command until it is repaired.
 
 To upgrade history from an older file-backed installation, stop the Gateway
-(`aurotrone gateway stop`), back up its state (`aurotrone backup create --verify`),
-and run `aurotrone doctor --fix` before restarting it with
-`aurotrone gateway start`.
+(`max gateway stop`), back up its state (`max backup create --verify`),
+and run `max doctor --fix` before restarting it with
+`max gateway start`.
 
 Doctor migrates databases at every configured `agents.entries.<id>.agentDir`
 (including custom paths), configured session stores, and retained legacy
@@ -98,7 +98,7 @@ Before an agent schema migration, Doctor checks database integrity read-only and
 prints progress every 10 seconds (size, elapsed time, phase). After Ctrl+C or
 SIGTERM, rerun Doctor to finish; pre-migration backups stay available.
 
-`aurotrone doctor --session-sqlite <mode>` provides targeted inspection, import,
+`max doctor --session-sqlite <mode>` provides targeted inspection, import,
 validation and maintenance (see [Import staging and validation](#import-staging-and-validation)).
 Legacy `sessions.json` files are migration sources. Hot transcript JSONL files
 are archived after a successful import; archive-tier JSONL files are support
@@ -106,7 +106,7 @@ artifacts, not runtime fallbacks.
 
 Archive filenames stay within 255 UTF-8 bytes (a readable prefix plus a stable
 hash); receipts keep the original paths and session keys. After upgrading from an
-update blocked by `ENAMETOOLONG`, rerun `aurotrone update repair`.
+update blocked by `ENAMETOOLONG`, rerun `max update repair`.
 
 ### How Doctor handles retained legacy files
 
@@ -134,7 +134,7 @@ current SQLite state or resurrects deleted sessions. Specifically:
   records its new identity. If the database file was replaced, recovery verifies
   retained content against the current database first. Missing originals are
   named with the database they could not recover into; restore them from a
-  verified backup, then rerun `aurotrone doctor --fix`.
+  verified backup, then rerun `max doctor --fix`.
 - **Zero-byte transcripts.** Recovery verifies the largest
   `.jsonl.bak-<pid>-<timestamp>` sibling (or existing SQLite rows) before
   archiving the empty original. Backups are untouched. If neither proves the
@@ -149,7 +149,7 @@ current SQLite state or resurrects deleted sessions. Specifically:
 - **Duplicate and missing archives.** Identical archived copies of one transcript
   count as one; copies with different bytes stay protected and are named. Keep
   the originals and migration manifests while resolving them, then rerun
-  `aurotrone doctor --fix`. A
+  `max doctor --fix`. A
   missing archive is redirected to an identical survivor when available;
   otherwise history only in that file cannot be recovered.
 - **Plugin migrations.** When a plugin migration is deferred, its inputs stay
@@ -168,11 +168,11 @@ into conversations.
 Recovery reports list every remaining issue code.
 
 Normal Doctor summarizes historical transcript notices with at most five examples;
-`aurotrone update status` shows at most five `historical_transcript_deferred`
+`max update status` shows at most five `historical_transcript_deferred`
 examples per session store and omits findings already resolved. For every finding,
-run `aurotrone doctor --session-sqlite dry-run --session-sqlite-all-agents --json`.
+run `max doctor --session-sqlite dry-run --session-sqlite-all-agents --json`.
 Keep the remaining originals and migration manifests for recovery and
-`aurotrone update cleanup`.
+`max update cleanup`.
 
 ### Changed archived registry
 
@@ -183,7 +183,7 @@ A device-number change after a volume remount is accepted; the rest must match.
 Copying, replacing, touching or editing an archive can invalidate the receipt.
 
 For a byte-identical registry copied back to its recorded path, explicit
-`aurotrone doctor --session-sqlite recover` can record the new inode. The device,
+`max doctor --session-sqlite recover` can record the new inode. The device,
 modification time, size and SHA-256 must still match, and the registry must be an
 unaliased regular file with verified agent ownership.
 
@@ -193,7 +193,7 @@ symlink, import and restore refuse it and there is no automatic CLI recovery.
 Preserve the symlink, relocated archive and
 `<state-dir>/session-sqlite-migration-runs/` unchanged, make a verified backup,
 and contact the maintainers with the Doctor warning and
-`aurotrone doctor --session-sqlite inspect --session-sqlite-all-agents` output.
+`max doctor --session-sqlite inspect --session-sqlite-all-agents` output.
 Keep transcript contents and raw manifests private. Do not delete or rewrite
 archives or receipts to silence the warning.
 
@@ -203,14 +203,14 @@ archive discovery that checks these older receipts.
 A verified archived registry can contain legacy cron summary entries without a
 `sessionId`. Doctor skips them with `entry_invalid` warnings and imports the
 verified transcripts. With the Gateway stopped, run
-`aurotrone doctor --session-sqlite recover --session-sqlite-all-agents` to retry
+`max doctor --session-sqlite recover --session-sqlite-all-agents` to retry
 an earlier deferred import. Unreadable registries, malformed JSON or UTF-8, and
 changed archive identities still defer historical import for the store.
 
 For an unverified registry, Doctor skips historical import for that store and
 keeps the originals. This warning alone does not mean SQLite corruption or require
 a rollback. If all expected conversations are visible, no action is needed; check
-with `aurotrone doctor --session-sqlite inspect --session-sqlite-all-agents`.
+with `max doctor --session-sqlite inspect --session-sqlite-all-agents`.
 
 If history is missing, preserve the named archive and
 `<state-dir>/session-sqlite-migration-runs/`, make a verified backup, and ask for
@@ -232,8 +232,8 @@ After import, Doctor checkpoints and incrementally vacuums databases that alread
 support auto-vacuum. Databases without auto-vacuum still need a full `VACUUM`
 (the `compact` modes) to enable it.
 
-The regular `aurotrone doctor` pass also reports stored SQLite transcripts whose
-initial session header was never saved. `aurotrone doctor --fix` adds a header and
+The regular `max doctor` pass also reports stored SQLite transcripts whose
+initial session header was never saved. `max doctor --fix` adds a header and
 rebuilds transcript indexes, keeping event IDs, parent links, timestamps and
 session-list order. Headerless legacy or malformed transcripts stay rejected until
 their migration can validate them.
@@ -267,10 +267,10 @@ With the Gateway stopped and its state backed up, inspect and import legacy
 history:
 
 ```bash
-aurotrone doctor --session-sqlite inspect --session-sqlite-all-agents
-aurotrone doctor --session-sqlite dry-run --session-sqlite-all-agents --json
-aurotrone doctor --session-sqlite import --session-sqlite-all-agents
-aurotrone doctor --session-sqlite inspect --session-sqlite-all-agents --json
+max doctor --session-sqlite inspect --session-sqlite-all-agents
+max doctor --session-sqlite dry-run --session-sqlite-all-agents --json
+max doctor --session-sqlite import --session-sqlite-all-agents
+max doctor --session-sqlite inspect --session-sqlite-all-agents --json
 ```
 
 `import` validates rows and transcript event counts before archiving legacy
@@ -283,24 +283,24 @@ nonexistent legacy source selects no targets.
 
 SQLite deletes do not shrink the database file immediately. After deleting or
 archiving large transcripts, run
-`aurotrone doctor --session-sqlite compact --session-sqlite-all-agents` to
+`max doctor --session-sqlite compact --session-sqlite-all-agents` to
 checkpoint WAL files, run `VACUUM`, and report before/after sizes. Compaction
 needs a regular file with the current agent schema and owner metadata.
 
 `import`, `compact`, `recover` and `restore` change files: stop the Gateway first;
 they fail instead of racing live writes or other maintenance. `inspect`, `dry-run`
 and `validate` are read-only. A `--session-sqlite-store` target for a changing
-mode must be inside the active state directory; set `AUROTRONE_STATE_DIR` to the
+mode must be inside the active state directory; set `MAX_STATE_DIR` to the
 store's state directory to maintain another installation. Hard-linked targets
 (including WAL, shared-memory and journal sidecars) are rejected.
 
 Each import writes a manifest under
-`~/.aurotrone/session-sqlite-migration-runs/` before moving transcripts into the
+`~/.max/session-sqlite-migration-runs/` before moving transcripts into the
 archive, so an interrupted import stays restorable. If an explicit import fails
 after files moved, keep the Gateway stopped and run recovery:
 
 ```bash
-aurotrone doctor --session-sqlite recover --github-issue
+max doctor --session-sqlite recover --github-issue
 ```
 
 Use `--yes` to authorize issue creation during noninteractive recovery. Without
@@ -322,7 +322,7 @@ owner and I/O errors, and failed index repairs, leave the database in place with
 a diagnostic. Other confirmed corruption or orphaned sidecars renames the DB, WAL,
 SHM and rollback-journal set with one `.corrupt-<timestamp>` suffix.
 
-With `--github-issue --yes`, doctor creates the issue in `aurotrone/aurotrone` with
+With `--github-issue --yes`, doctor creates the issue in `max/Max` with
 the GitHub CLI. If the CLI is unavailable or GitHub rejects the request, doctor
 can open the sanitized report in a browser when its URL is small enough. Without
 confirmation, doctor writes the local report and skips issue creation. The issue
@@ -349,9 +349,9 @@ archived source and retrying Doctor. Keep recovery manifests with their original
 files.
 
 After verifying the migration and current history, use
-`aurotrone update cleanup --dry-run` to inspect retained recovery data without
-stopping the Gateway. Apply with `aurotrone update cleanup` or
-`aurotrone update cleanup --yes --json` only after stopping the Gateway, other
+`max update cleanup --dry-run` to inspect retained recovery data without
+stopping the Gateway. Apply with `max update cleanup` or
+`max update cleanup --yes --json` only after stopping the Gateway, other
 SQLite maintenance, and all database readers (including session-listing watchers)
 for the same profile/state directory. This permanently retires eligible rollback
 originals; it does not remove current SQLite history or operator backups.
@@ -371,19 +371,19 @@ overwrite the source in place or create another hard link.
 
 If an earlier migration was interrupted or the path is an archived recovery
 artifact, keep the files and manifests and run
-`aurotrone doctor --session-sqlite recover` with the same profile and selectors
+`max doctor --session-sqlite recover` with the same profile and selectors
 first. Replacing recorded artifacts with copies can prevent restoration. If
 recovery still refuses, keep the evidence for support.
 
 ### Downgrading after session SQLite migration
 
 Follow [Downgrade](/install/updating#downgrade) before starting an older release.
-With writers stopped, `aurotrone doctor --session-sqlite restore
+With writers stopped, `max doctor --session-sqlite restore
 --session-sqlite-all-agents` restores manifest-recorded legacy transcript
 artifacts to their original paths. This supports recovery from retained originals;
 it does not reverse SQLite schema migrations or replace a pre-update backup.
 
-Run recovery before `aurotrone update cleanup` retires those originals. After
+Run recovery before `max update cleanup` retires those originals. After
 cleanup, restore reports intentional disposal and cannot recreate them. A refused
 restore leaves the shared database and its WAL unchanged. Sessions created only in
 SQLite will not appear to an older file-backed runtime. If you upgrade again, use

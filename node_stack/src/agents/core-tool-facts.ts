@@ -9,7 +9,7 @@ type ToolProfilePolicy = {
   deny?: string[];
 };
 
-export type CoreToolFactoryFamily = "base-coding" | "shell" | "aurotrone";
+export type CoreToolFactoryFamily = "base-coding" | "shell" | "max";
 
 type CoreToolFacts = {
   factoryFamily?: CoreToolFactoryFamily;
@@ -24,7 +24,7 @@ export type CoreToolDefinition = CoreToolFacts & {
   profiles: ToolProfileId[];
   executionLocation?: "placement" | "gateway";
   includeInSectionGroup?: boolean;
-  includeInAurotroneGroup?: boolean;
+  includeInMaxGroup?: boolean;
   alsoInGroups?: string[];
 };
 
@@ -38,14 +38,14 @@ function coreTools<const Id extends string>(
   return tools.map(([id, options]) => ({
     id,
     sectionId,
-    factoryFamily: "aurotrone",
+    factoryFamily: "max",
     ...defaults,
     ...options,
   }));
 }
 
 export const CORE_TOOL_DEFINITIONS = [
-  ...coreTools("agents", { profiles: ["coding", "messaging"], includeInAurotroneGroup: true }, [
+  ...coreTools("agents", { profiles: ["coding", "messaging"], includeInMaxGroup: true }, [
     ["decision_evaluate"],
   ]),
   ...coreTools(
@@ -64,13 +64,13 @@ export const CORE_TOOL_DEFINITIONS = [
     ["process", { executionLocation: "placement", factoryFamily: "shell" }],
     [
       "code_execution",
-      { includeInAurotroneGroup: true, factoryFamily: undefined, pluginBuilt: true },
+      { includeInMaxGroup: true, factoryFamily: undefined, pluginBuilt: true },
     ],
     [
       "secrets",
       {
         profiles: ["coding", "messaging"],
-        includeInAurotroneGroup: true,
+        includeInMaxGroup: true,
       },
     ],
   ]),
@@ -78,21 +78,21 @@ export const CORE_TOOL_DEFINITIONS = [
     "web",
     {
       profiles: ["coding"],
-      includeInAurotroneGroup: true,
+      includeInMaxGroup: true,
       replay: "both",
     },
     [["web_search"], ["web_fetch"], ["x_search", { factoryFamily: undefined, pluginBuilt: true }]],
   ),
   ...coreTools(
     "memory",
-    { profiles: ["coding"], includeInAurotroneGroup: true, factoryFamily: undefined },
+    { profiles: ["coding"], includeInMaxGroup: true, factoryFamily: undefined },
     [
       ["memory_search", { pluginBuilt: true }],
       ["memory_get", { replay: "both", pluginBuilt: true }],
-      ["personal_instructions", { profiles: ["coding", "messaging"], factoryFamily: "aurotrone" }],
+      ["personal_instructions", { profiles: ["coding", "messaging"], factoryFamily: "max" }],
     ],
   ),
-  ...coreTools("sessions", { profiles: ["coding", "messaging"], includeInAurotroneGroup: true }, [
+  ...coreTools("sessions", { profiles: ["coding", "messaging"], includeInMaxGroup: true }, [
     ["presence", { executionLocation: "gateway", profiles: ["minimal", "coding", "messaging"] }],
     ["sessions"],
     ["sessions_create", { factoryFamily: undefined }],
@@ -114,10 +114,10 @@ export const CORE_TOOL_DEFINITIONS = [
   ]),
   ...coreTools(
     "github",
-    { profiles: ["coding"], includeInAurotroneGroup: true, alsoInGroups: ["sessions"] },
+    { profiles: ["coding"], includeInMaxGroup: true, alsoInGroups: ["sessions"] },
     [["github_identity_status"], ["github_publish"]],
   ),
-  ...coreTools("ui", { profiles: ["coding"], includeInAurotroneGroup: true }, [
+  ...coreTools("ui", { profiles: ["coding"], includeInMaxGroup: true }, [
     [
       "browser",
       { executionLocation: "placement", profiles: [], factoryFamily: undefined, pluginBuilt: true },
@@ -129,25 +129,25 @@ export const CORE_TOOL_DEFINITIONS = [
     ["portal", { executionLocation: "gateway" }],
     [
       "canvas",
-      { profiles: [], includeInAurotroneGroup: false, factoryFamily: undefined, pluginBuilt: true },
+      { profiles: [], includeInMaxGroup: false, factoryFamily: undefined, pluginBuilt: true },
     ],
     ["show_widget", { profiles: [] }],
   ]),
-  ...coreTools("messaging", { profiles: ["messaging"], includeInAurotroneGroup: true }, [
+  ...coreTools("messaging", { profiles: ["messaging"], includeInMaxGroup: true }, [
     ["message"],
   ]),
-  ...coreTools("automation", { profiles: [], includeInAurotroneGroup: true }, [
+  ...coreTools("automation", { profiles: [], includeInMaxGroup: true }, [
     [AUTOMATIONS_TOOL_NAME, { profiles: ["coding"] }],
     ["gateway", { profiles: ["minimal", "coding", "messaging"] }],
     ["plugins", { profiles: ["coding"] }],
-    ["aurotrone"],
+    ["max"],
   ]),
-  ...coreTools("nodes", { profiles: [], includeInAurotroneGroup: true }, [
+  ...coreTools("nodes", { profiles: [], includeInMaxGroup: true }, [
     ["nodes"],
     ["computer", { executionLocation: "placement" }],
     ["mobile_ui"],
   ]),
-  ...coreTools("agents", { profiles: ["coding"], includeInAurotroneGroup: true }, [
+  ...coreTools("agents", { profiles: ["coding"], includeInMaxGroup: true }, [
     ["agents_list", { profiles: [], replay: "both" }],
     ["get_goal", { replay: "both" }],
     ["create_goal"],
@@ -162,12 +162,12 @@ export const CORE_TOOL_DEFINITIONS = [
     ["skills_search", { replay: "blind" }],
     ["skills_read", { replay: "blind" }],
   ]),
-  ...coreTools("media", { profiles: ["coding"], includeInAurotroneGroup: true }, [
+  ...coreTools("media", { profiles: ["coding"], includeInMaxGroup: true }, [
     ["view_image", { replay: "both" }],
     ["image_generate"],
     ["music_generate"],
     ["video_generate"],
-    ["transcripts", { profiles: [], includeInSectionGroup: false, includeInAurotroneGroup: false }],
+    ["transcripts", { profiles: [], includeInSectionGroup: false, includeInMaxGroup: false }],
     ["tts", { profiles: [] }],
     ["pdf", { profiles: [], replay: "recorded" }],
   ]),
@@ -185,7 +185,7 @@ const RUNTIME_ONLY_TOOL_FACTS = new Map<string, CoreToolFacts>([
   ),
   ["github_read", { replay: "both" }],
   ["github_search", { replay: "both" }],
-  ["structured_output", { factoryFamily: "aurotrone" }],
+  ["structured_output", { factoryFamily: "max" }],
 ]);
 
 export function resolveCoreToolFacts(toolId: string): Readonly<CoreToolFacts> | undefined {
@@ -199,11 +199,11 @@ export function listReadOnlyCoreToolIds(): string[] {
     .map(([id]) => id);
 }
 
-export type AurotroneCodingToolConstructionPlan = {
+export type MaxCodingToolConstructionPlan = {
   includeBaseCodingTools: boolean;
   includeShellTools: boolean;
   includeChannelTools: boolean;
-  includeAurotroneTools: boolean;
+  includeMaxTools: boolean;
   includePluginTools: boolean;
 };
 
@@ -269,11 +269,11 @@ function buildCoreToolGroupMap() {
       sectionToolMap.set(groupId, list);
     }
   }
-  const aurotroneTools = CORE_TOOL_DEFINITIONS.filter((tool) => tool.includeInAurotroneGroup).map(
+  const maxTools = CORE_TOOL_DEFINITIONS.filter((tool) => tool.includeInMaxGroup).map(
     (tool) => tool.id,
   );
   return {
-    "group:aurotrone": aurotroneTools,
+    "group:max": maxTools,
     ...Object.fromEntries(sectionToolMap.entries()),
   };
 }

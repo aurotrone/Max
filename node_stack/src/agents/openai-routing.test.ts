@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import type { ModelApi } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   modelSelectionShouldEnsureCodexPlugin,
   resolveOpenAIImplicitAgentRuntime,
@@ -11,11 +11,11 @@ function implicit(params: Parameters<typeof resolveOpenAIImplicitAgentRuntime>[0
   return resolveOpenAIImplicitAgentRuntime({ provider: "openai", env: {}, ...params });
 }
 
-function ensure(config?: AurotroneConfigWithLegacyRoster, agentId?: string) {
+function ensure(config?: MaxConfigWithLegacyRoster, agentId?: string) {
   return modelSelectionShouldEnsureCodexPlugin({ model: "openai/gpt-5.5", config, agentId });
 }
 
-function providerConfig(baseUrl: string, api?: ModelApi): AurotroneConfig {
+function providerConfig(baseUrl: string, api?: ModelApi): MaxConfig {
   return { models: { providers: { openai: { baseUrl, api, models: [] } } } };
 }
 
@@ -42,7 +42,7 @@ describe("OpenAI runtime routing policy", () => {
   });
 
   it("keeps Codex for model-scoped thinking controls", () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { models: { "openai/gpt-5.6-sol": { params: { thinking: "xhigh" } } } } },
     };
     expectImplicit({ modelId: "gpt-5.6-sol", config });
@@ -59,15 +59,15 @@ describe("OpenAI runtime routing policy", () => {
         modelId: "gpt-5.5",
         config: providerConfig("https://api.openai.com/v1", "openai-completions"),
       },
-      "aurotrone",
+      "max",
     );
-    expectImplicit({ baseUrl: "https://direct.example.test/v1" }, "aurotrone");
+    expectImplicit({ baseUrl: "https://direct.example.test/v1" }, "max");
   });
 
-  it("fails closed to Aurotrone when the provider artifact is unavailable", () => {
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  it("fails closed to Max when the provider artifact is unavailable", () => {
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
     expect(resolveOpenAIImplicitAgentRuntime({ provider: "openai", modelId: "gpt-5.5" })).toBe(
-      "aurotrone",
+      "max",
     );
     expect(ensure()).toBe(false);
   });
@@ -75,7 +75,7 @@ describe("OpenAI runtime routing policy", () => {
   it("does not force Codex for custom OpenAI-compatible base URLs", () => {
     const config = providerConfig("https://example.test/v1");
 
-    expect(resolveOpenAIImplicitAgentRuntime({ provider: "openai", config })).toBe("aurotrone");
+    expect(resolveOpenAIImplicitAgentRuntime({ provider: "openai", config })).toBe("max");
     expect(ensure(config)).toBe(false);
   });
 
@@ -90,10 +90,10 @@ describe("OpenAI runtime routing policy", () => {
           research: { params: { store: false } },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     const params = { modelId: "gpt-5.5", config, sessionKey: "global" };
-    expectImplicit(params, "aurotrone");
+    expectImplicit(params, "max");
     expect(() => implicit({ ...params, agentId: "ops" })).toThrow(/belongs to "research"/);
   });
 
@@ -107,44 +107,44 @@ describe("OpenAI runtime routing policy", () => {
           },
         },
       },
-    } satisfies AurotroneConfig;
-    const officialAurotroneConfig = {
+    } satisfies MaxConfig;
+    const officialMaxConfig = {
       agents: {
         defaults: {
           models: {
-            "openai/gpt-5.5": { agentRuntime: { id: "aurotrone" } },
+            "openai/gpt-5.5": { agentRuntime: { id: "max" } },
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     expect(ensure(customCodexConfig)).toBe(true);
-    expect(ensure(officialAurotroneConfig)).toBe(false);
+    expect(ensure(officialMaxConfig)).toBe(false);
   });
 
-  it("honors the deprecated whole-agent Aurotrone runtime opt-out", () => {
+  it("honors the deprecated whole-agent Max runtime opt-out", () => {
     const config = {
       agents: {
-        defaults: { agentRuntime: { id: "aurotrone" } },
-        entries: { worker: { agentRuntime: { id: "aurotrone" } } },
+        defaults: { agentRuntime: { id: "max" } },
+        entries: { worker: { agentRuntime: { id: "max" } } },
       },
-    } satisfies AurotroneConfigWithLegacyRoster;
+    } satisfies MaxConfigWithLegacyRoster;
 
     expect(ensure(config)).toBe(false);
     expect(ensure(config, "worker")).toBe(false);
   });
 
-  it("keeps per-model auto policy above the whole-agent Aurotrone opt-out", () => {
+  it("keeps per-model auto policy above the whole-agent Max opt-out", () => {
     const config = {
       agents: {
         defaults: {
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           models: {
             "openai/gpt-5.5": { agentRuntime: { id: "auto" } },
           },
         },
       },
-    } satisfies AurotroneConfigWithLegacyRoster;
+    } satisfies MaxConfigWithLegacyRoster;
 
     expect(ensure(config)).toBe(true);
   });

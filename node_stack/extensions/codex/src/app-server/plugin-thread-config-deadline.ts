@@ -1,7 +1,7 @@
 import {
   AgentHarnessPreflightError,
   type EmbeddedRunAttemptParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   defaultCodexAppInventoryCache,
   resolveCodexPluginThreadAppCacheKey,

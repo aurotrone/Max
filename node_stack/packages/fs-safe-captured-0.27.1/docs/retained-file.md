@@ -5,14 +5,14 @@ description: "Explicit identity-bound retirement of an existing file; resource s
 
 # Retain an existing Windows file
 
-`retainFileInDirectory` from `@aurotrone/fs-safe/advanced` retains **one existing
+`retainFileInDirectory` from `@max/fs-safe/advanced` retains **one existing
 regular direct child**, without creating or deleting anything at admission.
 It requires the matching native package. There is no pathname-unlink fallback.
 The initial implementation supports fixed local NTFS drives only; other systems
 return `unsupported`.
 
 ```ts
-import { retainFileInDirectory } from "@aurotrone/fs-safe/advanced";
+import { retainFileInDirectory } from "@max/fs-safe/advanced";
 
 const admission = retainFileInDirectory({
   directory: producer.directory, // canonical C:\... spelling

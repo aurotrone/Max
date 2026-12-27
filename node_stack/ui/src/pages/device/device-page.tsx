@@ -248,13 +248,13 @@ export function DevicePage() {
                 <NativeChromeSetup />
                 <div class="device-extension-setup__actions">
                   <a
-                    href="https://chromewebstore.google.com/detail/aurotrone/kcdjddhmeafeomebliikmbpblkmkfoig"
+                    href="https://chromewebstore.google.com/detail/max/kcdjddhmeafeomebliikmbpblkmkfoig"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
                     {t("appsPage.ctaChromeWebStore")}
                   </a>
-                  <LearnMoreLink url="https://docs.aurotrone.ai/tools/chrome-extension" />
+                  <LearnMoreLink url="https://docs.max.ai/tools/chrome-extension" />
                 </div>
               </div>
             }
@@ -646,7 +646,7 @@ export function DevicePage() {
     );
   }
   return (
-    <aurotrone-device-page>
+    <max-device-page>
       <SettingsPageHeader
         title={t(deviceSettingsGroupLabelKey(snapshot()))}
         subtitle={
@@ -657,7 +657,7 @@ export function DevicePage() {
                 : "configPage.deviceSettings.introIos",
             )}{" "}
             <LearnMoreLink
-              url={`https://docs.aurotrone.ai/platforms/${snapshot()?.device.platform ?? "macos"}`}
+              url={`https://docs.max.ai/platforms/${snapshot()?.device.platform ?? "macos"}`}
             />
           </>
         }
@@ -681,6 +681,6 @@ export function DevicePage() {
           </Show>
         </SettingsPage>
       </SettingsWorkspace>
-    </aurotrone-device-page>
+    </max-device-page>
   );
 }

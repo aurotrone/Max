@@ -50,9 +50,9 @@ const UPDATE_SIGNAL_EXIT_GRACE_MS = 35 * 60_000;
 // marker is also used by a different respawner, but that one refuses foreground
 // Gateway runs on darwin. Keep this list with the launcher deadline it authorizes.
 const RESPAWN_LAUNCHER_MARKER_ENV_VARS = [
-  "AUROTRONE_NODE_UPDATE_RESPAWNED",
-  "AUROTRONE_COMPILE_CACHE_DISABLED_RESPAWNED",
-  "AUROTRONE_PACKAGED_COMPILE_CACHE_RESPAWNED",
+  "MAX_NODE_UPDATE_RESPAWNED",
+  "MAX_COMPILE_CACHE_DISABLED_RESPAWNED",
+  "MAX_PACKAGED_COMPILE_CACHE_RESPAWNED",
 ];
 
 /** Whether a `runRespawnedChild` parent started this process. */

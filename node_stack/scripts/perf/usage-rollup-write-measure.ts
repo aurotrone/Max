@@ -51,8 +51,8 @@ writeFileSync(sourcePath, source);
 const log = path.join(root, `${values.label}-${values.mode}.jsonl`);
 writeFileSync(log, "");
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_LOG_FILE: path.join(root, "gateway.log"),
+  MAX_STATE_DIR: root,
+  MAX_LOG_FILE: path.join(root, "gateway.log"),
   ROLLUP_MEASURE_SOURCE: sourcePath,
   ROLLUP_MEASURE_LOG: log,
   ROLLUP_MEASURE_MODE: values.mode,
@@ -64,9 +64,9 @@ Object.assign(process.env, {
     .join(" "),
 });
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
-  await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { openMaxAgentDatabase, closeMaxAgentDatabasesAsync } =
+  await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const { prepareSessionCostUsageRefreshLock } =
   await import("../../src/infra/session-cost-usage-cache.sqlite.js");
 const { partitionUsageCostRollup, usageCostPartitionKey, USAGE_COST_PARTITION_SCOPE } =
@@ -107,7 +107,7 @@ const encoded = partitionUsageCostRollup({
   rollup,
 });
 const agentId = "rollup-write";
-const opened = openAurotroneAgentDatabase({ agentId });
+const opened = openMaxAgentDatabase({ agentId });
 const db = opened.db;
 const id = (i: number) =>
   `/synthetic/agents/rollup-write/sessions/session-${String(i).padStart(6, "0")}.jsonl`;
@@ -249,6 +249,6 @@ try {
   }
 } finally {
   await owner.release();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

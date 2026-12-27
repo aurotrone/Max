@@ -22,7 +22,7 @@ import {
 
 beforeEach(installTranscriptDomMocks);
 afterEach(() => {
-  document.documentElement.removeAttribute("data-aurotrone-warm-frame");
+  document.documentElement.removeAttribute("data-max-warm-frame");
   cleanupSolid();
   resetChatViewState();
   resetTranscriptTestDom();
@@ -173,7 +173,7 @@ it("defers hidden transcripts, retains revealed content, and cancels a closed pa
   expect(created.container.querySelector(".chat-conversation-loading")).toBeNull();
   created.unmount();
 
-  document.documentElement.setAttribute("data-aurotrone-warm-frame", "holding");
+  document.documentElement.setAttribute("data-max-warm-frame", "holding");
   const warmYield = Promise.withResolvers<void>();
   vi.stubGlobal("scheduler", { yield: () => warmYield.promise });
   const warm = mountPane("mount-held-warm", true);

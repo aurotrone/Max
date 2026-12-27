@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { createSystemAgentTranscriptStore, readTranscriptTailAsync } from "./transcript-store.js";
 
@@ -7,17 +7,17 @@ const SYSTEM_AGENT_TRANSCRIPT_MAX_ENTRIES = 1_000;
 
 describe("system-agent transcript store", () => {
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   });
 
   it("appends turns and returns a bounded tail oldest-first", async () => {
-    await withTestDir({ prefix: "aurotrone-system-agent-transcript-" }, async (stateDir) => {
-      const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    await withTestDir({ prefix: "max-system-agent-transcript-" }, async (stateDir) => {
+      const env = { ...process.env, MAX_STATE_DIR: stateDir };
       const { appendTurn } = createSystemAgentTranscriptStore({ env });
       await appendTurn({ role: "assistant", text: "welcome", at: 1 });
       await appendTurn({ role: "user", text: "status", at: 2 });
       await appendTurn({ role: "assistant", text: "healthy", at: 2 });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
 
       expect(await readTranscriptTailAsync(2, { env })).toEqual([
         { role: "user", text: "status", at: 2 },
@@ -28,8 +28,8 @@ describe("system-agent transcript store", () => {
   });
 
   it("prunes the oldest rows beyond the rolling retention limit", async () => {
-    await withTestDir({ prefix: "aurotrone-system-agent-transcript-prune-" }, async (stateDir) => {
-      const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    await withTestDir({ prefix: "max-system-agent-transcript-prune-" }, async (stateDir) => {
+      const env = { ...process.env, MAX_STATE_DIR: stateDir };
       const { appendTurn } = createSystemAgentTranscriptStore({ env });
       for (let index = 0; index <= SYSTEM_AGENT_TRANSCRIPT_MAX_ENTRIES; index += 1) {
         await appendTurn({ role: "user", text: `turn-${index}`, at: index });
@@ -43,15 +43,15 @@ describe("system-agent transcript store", () => {
   });
 
   it("hides reset markers and seeds only turns after a marker within the tail window", async () => {
-    await withTestDir({ prefix: "aurotrone-system-agent-transcript-reset-" }, async (stateDir) => {
-      const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    await withTestDir({ prefix: "max-system-agent-transcript-reset-" }, async (stateDir) => {
+      const env = { ...process.env, MAX_STATE_DIR: stateDir };
       const { appendTurn } = createSystemAgentTranscriptStore({ env });
       await appendTurn({ role: "user", text: "before reset", at: 1 });
       await appendTurn({ role: "assistant", text: "old answer", at: 2 });
       await appendTurn({ role: "reset", text: "", at: 3 });
       await appendTurn({ role: "user", text: "after reset", at: 4 });
       await appendTurn({ role: "assistant", text: "new answer", at: 5 });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
 
       expect(await readTranscriptTailAsync(10, { env })).toEqual([
         { role: "user", text: "before reset", at: 1 },
@@ -68,16 +68,16 @@ describe("system-agent transcript store", () => {
 
   it("does not let a reset marker older than the requested tail truncate newer turns", async () => {
     await withTestDir(
-      { prefix: "aurotrone-system-agent-transcript-old-reset-" },
+      { prefix: "max-system-agent-transcript-old-reset-" },
       async (stateDir) => {
-        const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+        const env = { ...process.env, MAX_STATE_DIR: stateDir };
         const { appendTurn } = createSystemAgentTranscriptStore({ env });
         await appendTurn({ role: "user", text: "before reset", at: 1 });
         await appendTurn({ role: "reset", text: "", at: 2 });
         await appendTurn({ role: "user", text: "newer one", at: 3 });
         await appendTurn({ role: "assistant", text: "newer two", at: 4 });
         await appendTurn({ role: "user", text: "newer three", at: 5 });
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
 
         expect(await readTranscriptTailAsync(2, { afterLastReset: true, env })).toEqual([
           { role: "assistant", text: "newer two", at: 4 },

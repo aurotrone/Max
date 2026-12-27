@@ -298,9 +298,9 @@ describe("buildHeadlessExecApprovalDeniedMessage", () => {
       expect(text).toContain(`${label} runs cannot wait for interactive exec approval`);
       expect(text).toContain('tools.exec.mode="full"');
       expect(text).toContain('host approvals to security="full" and ask="off"');
-      expect(text).toContain(`aurotrone approvals get ${target}`);
+      expect(text).toContain(`max approvals get ${target}`);
       expect(text).toContain(surface);
-      expectText(text, [], ["both files", "aurotrone.sqlite", "TUI", "terminal UI"]);
+      expectText(text, [], ["both files", "max.sqlite", "TUI", "terminal UI"]);
       if (standingGrant) {
         expect(text).toContain("standing grant");
       } else {
@@ -355,8 +355,8 @@ describe("buildExecApprovalPendingToolResult", () => {
     });
     const text = result.content.find((part) => part.type === "text")?.text ?? "";
     expectText(text, [
-      "Print the web app URL with `aurotrone dashboard --no-open`, open it in a browser, then use the approval inbox.",
-      "Inspect the node's effective exec policy with `aurotrone approvals get --node node-mac-1`.",
+      "Print the web app URL with `max dashboard --no-open`, open it in a browser, then use the approval inbox.",
+      "Inspect the node's effective exec policy with `max approvals get --node node-mac-1`.",
     ]);
   });
 });

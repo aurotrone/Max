@@ -11,22 +11,22 @@ import {
 } from "../config/sessions/session-transcript-worker-resources.js";
 import { CURRENT_SESSION_VERSION } from "../config/sessions/version.js";
 import {
-  type AurotroneAgentDatabase,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  type MaxAgentDatabase,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { refreshCostUsageCacheForAgent } from "./session-cost-usage-aggregation.js";
 import { createUsageTranscriptEntry } from "./session-cost-usage-fixtures.test-support.js";
 import { observeUsageWorkerReads } from "./session-cost-usage-worker-io.test-support.js";
 import { loadSessionCostSummariesFromCache } from "./session-cost-usage.js";
 
 it("scans each SQLite history once across aliases and worker restarts", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const probe = await observeUsageWorkerReads(state.stateDir, []);
     await probe.run(async () => {
       const agentId = "main";
-      const database = openAurotroneAgentDatabase({ agentId });
+      const database = openMaxAgentDatabase({ agentId });
       const store = path.join(state.stateDir, "agents", agentId, "sessions", "sessions.json");
       const seed = (sessionId: string, tokens: number) => {
         const scope = resolveSqliteTranscriptScope({
@@ -35,7 +35,7 @@ it("scans each SQLite history once across aliases and worker restarts", async ()
           sessionKey: `agent:main:${sessionId}`,
           storePath: database.path,
         });
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           (owner) => {
             writeSessionEntry(owner, scope.sessionKey, { sessionId, updatedAt: 1 });
             appendTranscriptEventsInTransaction(
@@ -97,12 +97,12 @@ it("scans each SQLite history once across aliases and worker restarts", async ()
 }, 30_000);
 
 it("reuses only the untouched statistics prefix when write-through advances or fails", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const probe = await observeUsageWorkerReads(state.stateDir, []);
     await probe.run(async () => {
       const agentId = "main";
       const sessionId = "append";
-      const { db, path: storePath } = openAurotroneAgentDatabase({ agentId });
+      const { db, path: storePath } = openMaxAgentDatabase({ agentId });
       const scope = resolveSqliteTranscriptScope({
         agentId,
         sessionId,
@@ -110,8 +110,8 @@ it("reuses only the untouched statistics prefix when write-through advances or f
         storePath,
       });
       const file = formatSqliteSessionFileMarker({ agentId, sessionId, storePath });
-      const write = (run: (owner: AurotroneAgentDatabase) => void) =>
-        runAurotroneAgentWriteTransaction(run, { agentId, path: storePath });
+      const write = (run: (owner: MaxAgentDatabase) => void) =>
+        runMaxAgentWriteTransaction(run, { agentId, path: storePath });
       const question = (index: number) => ({
         type: "message",
         id: `q-${index}`,
@@ -172,7 +172,7 @@ it("reuses only the untouched statistics prefix when write-through advances or f
             expectedEventJson: JSON.stringify(first),
             event: {
               ...first,
-              message: { ...first.message, __aurotrone: { steerTargetRunId: "steered" } },
+              message: { ...first.message, __max: { steerTargetRunId: "steered" } },
             },
           },
         ]);

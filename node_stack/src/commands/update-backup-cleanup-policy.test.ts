@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { automaticallyCleanUpdateRecovery } from "../cli/update-cli/automatic-cleanup.js";
 import { prepareUpdateCommandTerminalResult } from "../cli/update-cli/update-command-terminal.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatDiskSpaceBytes } from "../infra/disk-space.js";
 import {
   readSessionSqliteMigrationManifest,
@@ -26,17 +26,17 @@ import {
 } from "../infra/update-run-ledger.js";
 import type { UpdateStepResult } from "../infra/update-step-result.js";
 import { defaultRuntime } from "../runtime.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../test-utils/max-test-state.js";
 import { recordDoctorMigrationBackups } from "./doctor-migration-backup-artifacts.js";
 import {
   type DoctorMigrationBackupFormat,
@@ -54,32 +54,32 @@ afterEach(() => {
 const READY = { serviceRunning: true, versionMatch: true, settled: true, readyz: true };
 const VERIFIED = { ...READY, channelsReady: true, coreReady: true, pluginErrors: [] };
 
-function withState(run: (state: AurotroneTestState) => Promise<void>) {
+function withState(run: (state: MaxTestState) => Promise<void>) {
   vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});
   vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});
   vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
-  return withAurotroneTestState(
+  return withMaxTestState(
     { layout: "split", prefix: "update-backup-cleanup-", scenario: "minimal" },
     async (state) => {
       try {
         await run(state);
       } finally {
-        await closeAurotroneAgentDatabasesAsync(state.stateDir);
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxAgentDatabasesAsync(state.stateDir);
+        await closeMaxStateDatabaseAsync();
       }
     },
   );
 }
 
-function agentPath(state: AurotroneTestState) {
-  return path.join(state.agentDir(), "aurotrone-agent.sqlite");
+function agentPath(state: MaxTestState) {
+  return path.join(state.agentDir(), "max-agent.sqlite");
 }
 
-function openAgent(state: AurotroneTestState) {
-  return openAurotroneAgentDatabase({ agentId: "main", path: agentPath(state), env: state.env });
+function openAgent(state: MaxTestState) {
+  return openMaxAgentDatabase({ agentId: "main", path: agentPath(state), env: state.env });
 }
 
-function startRun(state: AurotroneTestState, at: number) {
+function startRun(state: MaxTestState, at: number) {
   openAgent(state);
   using clock = vi.spyOn(Date, "now");
   clock.mockReturnValue(at);
@@ -87,13 +87,13 @@ function startRun(state: AurotroneTestState, at: number) {
 }
 
 async function doctorBackups(
-  state: AurotroneTestState,
+  state: MaxTestState,
   databases: readonly string[],
   updateRunId?: string,
   format: DoctorMigrationBackupFormat = "full",
 ) {
-  await closeAurotroneAgentDatabasesAsync(state.stateDir);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync(state.stateDir);
+  await closeMaxStateDatabaseAsync();
   const backupId = randomUUID();
   const inventory = databases.map((database) => ({
     path: database,
@@ -107,18 +107,18 @@ async function doctorBackups(
       for (const { path: database, archivePath } of inventory) {
         fs.copyFileSync(database, archivePath);
       }
-      const env = updateRunId ? { ...state.env, AUROTRONE_UPDATE_RUN_ID: updateRunId } : state.env;
+      const env = updateRunId ? { ...state.env, MAX_UPDATE_RUN_ID: updateRunId } : state.env;
       recordDoctorMigrationBackups(env, backupId, inventory);
     },
   });
   return inventory.map(({ archivePath }) => archivePath);
 }
-async function doctorBackup(state: AurotroneTestState, database: string, updateRunId?: string) {
+async function doctorBackup(state: MaxTestState, database: string, updateRunId?: string) {
   return (await doctorBackups(state, [database], updateRunId))[0]!;
 }
 
 async function finish(
-  state: AurotroneTestState,
+  state: MaxTestState,
   runId: string,
   at: number,
   outcome: "verified" | "failed",
@@ -139,8 +139,8 @@ async function finish(
   return result.steps.find((step) => step.name === "recovery-artifact-cleanup");
 }
 
-async function rolledBackUpdate(state: AurotroneTestState, at: number) {
-  const shared = openAurotroneStateDatabase({ env: state.env });
+async function rolledBackUpdate(state: MaxTestState, at: number) {
+  const shared = openMaxStateDatabase({ env: state.env });
   const agent = openAgent(state);
   for (const owner of [shared, agent]) {
     owner.db.exec("CREATE TABLE witness(value TEXT); INSERT INTO witness VALUES ('baseline');");
@@ -168,7 +168,7 @@ async function rolledBackUpdate(state: AurotroneTestState, at: number) {
     clock.mockReturnValue(at + 1_000);
     finishUpdateRun(runId, { status: "rolled-back" }, { env: state.env });
   }
-  const displaced = [state.agentDir(), path.dirname(resolveAurotroneStateSqlitePath(state.env))]
+  const displaced = [state.agentDir(), path.dirname(resolveMaxStateSqlitePath(state.env))]
     .flatMap((directory) => fs.readdirSync(directory).map((name) => path.join(directory, name)))
     .filter((file) => file.includes(`.migrated-${runId}`));
   return { runId, doctor, displaced };
@@ -194,7 +194,7 @@ it("removes a rolled-back update's backups after a later verified update and kee
     const removable = [r1.doctor, ...r1.displaced.filter((file) => !file.endsWith(".json"))];
     const freed = bytesOf(removable);
 
-    const stateDb = resolveAurotroneStateSqlitePath(state.env);
+    const stateDb = resolveMaxStateSqlitePath(state.env);
     const userBackup = `${stateDb}.bak`;
     const unmanifested = `${agentPath(state)}.pre-startup-migration-${randomUUID()}.bak`;
     const cron = `${stateDb}.doctor-cron-${now}-${randomUUID()}.bak`;
@@ -241,11 +241,11 @@ it("removes a rolled-back update's backups after a later verified update and kee
     }
     expect(lines).toContainEqual(
       expect.stringContaining(
-        "or stop the Gateway (aurotrone gateway stop) and remove it yourself with aurotrone update cleanup --include-unmanifested",
+        "or stop the Gateway (max gateway stop) and remove it yourself with max update cleanup --include-unmanifested",
       ),
     );
     expect(lines.join("\n")).not.toContain(userBackup + " ");
-    expect(summary).toContain("aurotrone triage");
+    expect(summary).toContain("max triage");
   });
 });
 
@@ -392,7 +392,7 @@ it.each([
   async ({ runs, liveMissing }: { runs: RunSpec[]; liveMissing?: boolean }) => {
     await withState(async (state) => {
       const now = Date.now();
-      const databases = [resolveAurotroneStateSqlitePath(state.env), agentPath(state)];
+      const databases = [resolveMaxStateSqlitePath(state.env), agentPath(state)];
       const made: { run: number; database: number; file: string; copy: Copy }[] = [];
       for (const [index, spec] of runs.entries()) {
         const runId = startRun(state, now + index * 60_000);
@@ -424,7 +424,7 @@ it.each([
         }
       }
       if (liveMissing) {
-        await closeAurotroneAgentDatabasesAsync(state.stateDir);
+        await closeMaxAgentDatabasesAsync(state.stateDir);
         for (const suffix of ["", "-wal", "-shm"]) {
           fs.rmSync(`${databases[1]}${suffix}`, { force: true });
         }
@@ -441,8 +441,8 @@ it.each([
       const intact = (database: number) =>
         made.filter((b) => b.database === database && b.copy.endsWith(":intact"));
       const owed = [0, 1].filter((d) => intact(d).some((b) => !verifiedFrom(b.run)));
-      await closeAurotroneAgentDatabasesAsync(state.stateDir);
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxAgentDatabasesAsync(state.stateDir);
+      await closeMaxStateDatabaseAsync();
       await retireSessionSqliteRecovery({
         env: state.env,
         preview: await inspectSessionSqliteRecovery({ cfg: {}, env: state.env }),
@@ -462,9 +462,9 @@ it.each([
   },
 );
 
-async function cleanUpWith(state: AurotroneTestState, cfg: AurotroneConfig = {}) {
-  await closeAurotroneAgentDatabasesAsync(state.stateDir);
-  await closeAurotroneStateDatabaseAsync();
+async function cleanUpWith(state: MaxTestState, cfg: MaxConfig = {}) {
+  await closeMaxAgentDatabasesAsync(state.stateDir);
+  await closeMaxStateDatabaseAsync();
   return retireSessionSqliteRecovery({
     env: state.env,
     preview: await inspectSessionSqliteRecovery({ cfg, env: state.env }),
@@ -473,7 +473,7 @@ async function cleanUpWith(state: AurotroneTestState, cfg: AurotroneConfig = {})
   });
 }
 
-function verifiedRun(state: AurotroneTestState, at: number) {
+function verifiedRun(state: MaxTestState, at: number) {
   const runId = startRun(state, at);
   using clock = vi.spyOn(Date, "now");
   clock.mockReturnValue(at + 1_000);
@@ -488,7 +488,7 @@ it("releases receipted families that are partial, remounted, or in a configured 
     const r1 = await rolledBackUpdate(state, now);
     fs.unlinkSync(r1.displaced.find((file) => file.endsWith(`agent.sqlite.migrated-${r1.runId}`))!);
     const receipt = r1.displaced.find((file) =>
-      /aurotrone\.sqlite\.migrated-.*\.receipt\.json$/u.test(file),
+      /max\.sqlite\.migrated-.*\.receipt\.json$/u.test(file),
     )!;
     const recorded = JSON.parse(fs.readFileSync(receipt, "utf8"));
     for (const file of recorded.files) {
@@ -497,11 +497,11 @@ it("releases receipted families that are partial, remounted, or in a configured 
     fs.writeFileSync(receipt, JSON.stringify(recorded));
     const agentDir = path.join(state.stateDir, "custom-agents", "work");
     fs.mkdirSync(agentDir, { recursive: true });
-    const custom = path.join(agentDir, "aurotrone-agent.sqlite");
+    const custom = path.join(agentDir, "max-agent.sqlite");
     fs.copyFileSync(agentPath(state), custom);
     const family = await displacedFamily(custom, r1.runId);
     verifiedRun(state, now + 60_000);
-    await cleanUpWith(state, { agents: { list: [{ id: "work", agentDir }] } } as AurotroneConfig);
+    await cleanUpWith(state, { agents: { list: [{ id: "work", agentDir }] } } as MaxConfig);
     const left = [...r1.displaced, family, `${family}-wal`, `${family}.receipt.json`];
     expect(left.filter((file) => fs.existsSync(file))).toEqual([]);
   });
@@ -517,7 +517,7 @@ it("keeps a released backup while its live database is missing", async () => {
     recordUpdateRunVerification(runId, VERIFIED, { env: state.env });
     finishUpdateRun(runId, { status: "succeeded" }, { env: state.env });
     clock.mockRestore();
-    await closeAurotroneAgentDatabasesAsync(state.stateDir);
+    await closeMaxAgentDatabasesAsync(state.stateDir);
     for (const suffix of ["", "-wal", "-shm"]) {
       fs.rmSync(`${agentPath(state)}${suffix}`, { force: true });
     }
@@ -562,8 +562,8 @@ it("leaves content-dependent eligibility unverified in the bounded status scan",
       await doctorBackup(state, agentPath(state), runId);
       finishUpdateRun(runId, { status: "failed" }, { env: state.env });
     }
-    await closeAurotroneAgentDatabasesAsync(state.stateDir);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync(state.stateDir);
+    await closeMaxStateDatabaseAsync();
     using clock = vi.spyOn(performance, "now").mockReturnValue(0);
     const usage = await collectRecoveryDiskUsage({ cfg: {}, env: state.env });
     clock.mockRestore();
@@ -609,7 +609,7 @@ it("does not offer a moved-aside family for removal while its live database is m
     const family = await displacedFamily(agentPath(state), runId);
     finishUpdateRun(runId, { status: "failed" }, { env: state.env });
     verifiedRun(state, now + 60_000);
-    await closeAurotroneAgentDatabasesAsync(state.stateDir);
+    await closeMaxAgentDatabasesAsync(state.stateDir);
     for (const suffix of ["", "-wal", "-shm"]) {
       fs.rmSync(`${agentPath(state)}${suffix}`, { force: true });
     }

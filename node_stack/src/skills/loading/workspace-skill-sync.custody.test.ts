@@ -9,7 +9,7 @@ import { acquireSandboxGatewayOwner } from "../../agents/sandbox/registry.test-s
 import { captureSandboxStateOwner } from "../../agents/sandbox/state-owner.js";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import * as skillsRuntime from "../runtime/refresh.js";
 import { syncWorkspaceSkills } from "./workspace-skill-sync.runtime.js";
@@ -21,7 +21,7 @@ it("refuses mount source creation when custody retires during the worker path lo
   signal,
 }) => {
   const workspace = tempDirs.make("mount-source-retirement-");
-  await withEnvAsync({ AUROTRONE_STATE_DIR: workspace }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: workspace }, async () => {
     using owner = acquireSandboxGatewayOwner(workspace);
     const captured = await captureSandboxStateOwner();
     const entered = filesystemBlock.arm(workspace, 1);
@@ -66,14 +66,14 @@ it.each(["target", "copy"])(
     if (boundary === "target") {
       await fs.writeFile(targetSkills, "preserve-existing-entry");
     }
-    await withEnvAsync({ AUROTRONE_STATE_DIR: sourceWorkspace }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: sourceWorkspace }, async () => {
       const owner = acquireGatewayStateOwner({
-        databasePath: resolveAurotroneStateSqlitePath(),
+        databasePath: resolveMaxStateSqlitePath(),
         payload: {
           pid: process.pid,
           processNamespace: readGatewayLockProcessNamespace(),
           createdAt: new Date().toISOString(),
-          configPath: path.join(sourceWorkspace, "aurotrone.json"),
+          configPath: path.join(sourceWorkspace, "max.json"),
           role: "gateway",
         },
       });
@@ -151,14 +151,14 @@ it.skipIf(process.platform === "win32")(
       "---\nname: alpha\ndescription: Synthetic\n---\nSkill\n",
     );
     await fs.symlink(first, alias, "dir");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: alias }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: alias }, async () => {
       const owner = acquireGatewayStateOwner({
-        databasePath: resolveAurotroneStateSqlitePath(),
+        databasePath: resolveMaxStateSqlitePath(),
         payload: {
           pid: process.pid,
           processNamespace: readGatewayLockProcessNamespace(),
           createdAt: new Date().toISOString(),
-          configPath: path.join(alias, "aurotrone.json"),
+          configPath: path.join(alias, "max.json"),
           role: "gateway",
         },
       });

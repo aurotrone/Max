@@ -243,7 +243,7 @@ export async function sanitizeDiagnosticHeapProfile(
       continue;
     }
     const selfBytes = row.node.selfSize;
-    row.app = row.node.callFrame.url.startsWith("aurotrone:") ? row : row.parent?.app;
+    row.app = row.node.callFrame.url.startsWith("max:") ? row : row.parent?.app;
     row.owner = row.parent?.owner ?? row.app;
     let previous = row.parent;
     for (

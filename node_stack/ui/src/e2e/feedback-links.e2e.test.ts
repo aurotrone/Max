@@ -111,7 +111,7 @@ suite.define(() => {
       await page.locator(".sidebar-identity-card").click();
       await page.getByRole("menuitem", { name: "Help", exact: true }).click();
       await page.getByRole("menuitem", { name: "Docs", exact: true }).waitFor({ state: "visible" });
-      const proofDir = process.env.AUROTRONE_FEEDBACK_PROOF_DIR;
+      const proofDir = process.env.MAX_FEEDBACK_PROOF_DIR;
       if (proofDir) {
         await mkdir(proofDir, { recursive: true });
         await page.screenshot({
@@ -130,7 +130,7 @@ suite.define(() => {
       const popup = await popupPromise;
       await popup.waitForLoadState();
       const url = new URL(popup.url());
-      expect(url.origin + url.pathname).toBe("https://github.com/aurotrone/aurotrone/issues/new");
+      expect(url.origin + url.pathname).toBe("https://github.com/max/Max/issues/new");
       expect(Object.fromEntries(url.searchParams)).toEqual({
         template: "feature_request.yml",
         title: "[Feature]: Control UI: ",
@@ -160,7 +160,7 @@ suite.define(() => {
       const gate = page.locator(".login-gate");
       await gate.getByRole("link", { name: "Learn more", exact: true }).waitFor();
       expect(await gate.getByRole("link", { name: "Report a bug", exact: true }).count()).toBe(0);
-      const proofDir = process.env.AUROTRONE_FEEDBACK_PROOF_DIR;
+      const proofDir = process.env.MAX_FEEDBACK_PROOF_DIR;
       if (proofDir) {
         await mkdir(proofDir, { recursive: true });
         await page.screenshot({

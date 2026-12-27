@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import type { SandboxRegistryEntry } from "./registry.js";
@@ -96,10 +96,10 @@ vi.mock("../../plugin-sdk/browser-bridge.js", () => ({
 }));
 
 const prunePolicy = { idleHours: 1, maxAgeDays: 0 };
-const pruneConfig: AurotroneConfig = {
+const pruneConfig: MaxConfig = {
   agents: { defaults: { sandbox: { mode: "all", prune: prunePolicy } } },
 };
-const browserEntry = (image = "aurotrone-sandbox-browser:trixie-slim") => ({
+const browserEntry = (image = "max-sandbox-browser:trixie-slim") => ({
   ...entry("browser-1", "coder", { image }),
   cdpPort: 9222,
 });
@@ -124,7 +124,7 @@ function entry(
     sessionKey: `agent:${agentId}:main`,
     createdAtMs: Date.now() - 4 * 60 * 60 * 1000,
     lastUsedAtMs: Date.now() - 2 * 60 * 60 * 1000,
-    image: "aurotrone-sandbox:trixie-slim",
+    image: "max-sandbox:trixie-slim",
     ...overrides,
   };
 }
@@ -138,7 +138,7 @@ beforeEach(async () => {
   backendMocks.stopRuntime.mockReset().mockResolvedValue(undefined);
   backendMocks.describeRuntime.mockReset().mockResolvedValue({
     running: true,
-    actualConfigLabel: "aurotrone-sandbox-browser:trixie-slim",
+    actualConfigLabel: "max-sandbox-browser:trixie-slim",
     configLabelMatch: true,
   });
   bridgeMocks.stopBrowserBridgeServer.mockResolvedValue(undefined);
@@ -168,7 +168,7 @@ describe("maybePruneSandboxes", () => {
       const second = roots.make("sandbox-prune-second-");
       const alias = path.join(roots.make("sandbox-prune-alias-"), "selected");
       await fs.symlink(first, alias, "dir");
-      await withEnvAsync({ AUROTRONE_STATE_DIR: alias }, async () => {
+      await withEnvAsync({ MAX_STATE_DIR: alias }, async () => {
         using firstOwner = acquireSandboxGatewayOwner(first);
         const captured = await captureSandboxStateOwner();
         await fs.unlink(alias);
@@ -371,7 +371,7 @@ describe("maybePruneSandboxes", () => {
 
   it("rejects hosted custody released during registry inspection before runtime removal", async () => {
     const root = roots.make("sandbox-prune-custody-");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: root }, async () => {
       const owner = acquireSandboxGatewayOwner(root);
       const { assertCurrent } = await captureSandboxStateOwner();
       const registryRead = createEnteredGate();
@@ -544,7 +544,7 @@ it("lists browser image metadata with the BrowserImage label", async () => {
     entry: { configLabelKind: "BrowserImage" },
   });
   expect(results).toMatchObject([
-    { image: "aurotrone-sandbox-browser:trixie-slim", running: true, imageMatch: true },
+    { image: "max-sandbox-browser:trixie-slim", running: true, imageMatch: true },
   ]);
 });
 
@@ -556,7 +556,7 @@ it.each(["prune", "management"] as const)(
         entry("openshell-1", "coder", {
           backendId: "openshell",
           runtimeLabel: "openshell-1",
-          image: "aurotrone",
+          image: "max",
         }),
       ],
     });

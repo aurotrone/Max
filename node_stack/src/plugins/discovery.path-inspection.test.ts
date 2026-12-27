@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { discoverConfiguredPluginLoadPaths, discoverAurotronePlugins } from "./discovery.js";
+import { discoverConfiguredPluginLoadPaths, discoverMaxPlugins } from "./discovery.js";
 import { resolveRetainedPluginResources } from "./manifest-backup-resources.js";
 import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
 import {
@@ -30,9 +30,9 @@ it.each([
 ] as const)(
   "collects resource declarations only from supported configured file parents (%s)",
   (kind) => {
-    const root = tempDirs.make("aurotrone-declaration-parent-");
+    const root = tempDirs.make("max-declaration-parent-");
     fs.writeFileSync(
-      path.join(root, "aurotrone.plugin.json"),
+      path.join(root, "max.plugin.json"),
       JSON.stringify({
         id: "declaration-owner",
         configSchema: { type: "object" },
@@ -70,11 +70,11 @@ it.each([
 it.skipIf(process.platform === "win32").each(["root", "manifest"] as const)(
   "does not repair bundled %s permissions during retained declaration inspection",
   (kind) => {
-    const root = tempDirs.make("aurotrone-declaration-permissions-");
+    const root = tempDirs.make("max-declaration-permissions-");
     const bundle = path.join(root, "bundle");
     const plugin = path.join(bundle, "declaration-owner");
     fs.mkdirSync(plugin, { recursive: true });
-    const manifest = path.join(plugin, "aurotrone.plugin.json");
+    const manifest = path.join(plugin, "max.plugin.json");
     const bytes = JSON.stringify({
       id: "declaration-owner",
       configSchema: { type: "object" },
@@ -87,7 +87,7 @@ it.skipIf(process.platform === "win32").each(["root", "manifest"] as const)(
     const options = { ...discoveryParams(root), bundledRoot: bundle };
     const result = withPluginCache(
       createPluginCache({ discoveryPermissionPolicy: "preserve" }),
-      () => discoverAurotronePlugins(options),
+      () => discoverMaxPlugins(options),
     );
     expect(result.resourceDeclarations ?? []).toEqual([]);
     expect(result.diagnostics).toContainEqual(
@@ -104,19 +104,19 @@ it.skipIf(process.platform === "win32").each(["root", "manifest"] as const)(
         config: { plugins: { enabled: false, load: { paths: [plugin] } } },
         env: {
           ...options.env,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: bundle,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+          MAX_BUNDLED_PLUGINS_DIR: bundle,
+          MAX_DISABLE_BUNDLED_PLUGINS: "0",
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
         },
-        stateDir: options.env.AUROTRONE_STATE_DIR,
+        stateDir: options.env.MAX_STATE_DIR,
       }),
     ).toThrow("Cannot verify retained plugin resources");
     expect(fs.statSync(target).mode & 0o777).toBe(0o777);
     expect(fs.readFileSync(manifest, "utf8")).toBe(bytes);
-    const artifact = withArtifactPreservingStateReads(() => discoverAurotronePlugins(options));
+    const artifact = withArtifactPreservingStateReads(() => discoverMaxPlugins(options));
     expect(artifact.candidates).toHaveLength(1);
     expect(artifact.diagnostics).toEqual([]);
-    const ordinary = discoverAurotronePlugins(options);
+    const ordinary = discoverMaxPlugins(options);
     expect(ordinary).toBe(artifact);
     expect(ordinary.candidates).toHaveLength(1);
     expect(ordinary.diagnostics).toEqual([]);
@@ -130,8 +130,8 @@ function discoveryParams(root: string) {
     workspaceDir: root,
     env: {
       ...process.env,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
     installRecords: {},
   };
@@ -140,7 +140,7 @@ function discoveryParams(root: string) {
 it.skipIf(process.platform === "win32").each([false, true])(
   "applies ignored names to directories, not supported files (symlink=%s)",
   (linked) => {
-    const root = tempDirs.make("aurotrone-ignored-directory-");
+    const root = tempDirs.make("max-ignored-directory-");
     const directory = path.join(root, "modules");
     fs.mkdirSync(directory);
     const source = path.join(directory, "metrics.disabled.js");
@@ -166,7 +166,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
 it.skipIf(process.platform === "win32")(
   "keeps failed link probes strict even when their names resemble ignored directories",
   () => {
-    const root = tempDirs.make("aurotrone-ignored-probe-");
+    const root = tempDirs.make("max-ignored-probe-");
     const loop = path.join(root, "loop.disabled.js");
     const missing = path.join(root, "missing.disabled.js");
     fs.symlinkSync(path.basename(loop), loop);
@@ -186,8 +186,8 @@ it.skipIf(process.platform === "win32")(
 it.each(["ENOENT", "ENOTDIR", "EACCES", "EPERM", "ELOOP", "EIO"])(
   "preserves shared directory inspection outcome %s through the registry",
   (code) => {
-    const root = tempDirs.make("aurotrone-shared-directory-");
-    const extensions = path.join(root, ".aurotrone", "extensions");
+    const root = tempDirs.make("max-shared-directory-");
+    const extensions = path.join(root, ".max", "extensions");
     fs.mkdirSync(extensions, { recursive: true });
     const readDirectory = fs.readdirSync;
     vi.spyOn(fs, "readdirSync").mockImplementation((target, options) => {
@@ -197,7 +197,7 @@ it.each(["ENOENT", "ENOTDIR", "EACCES", "EPERM", "ELOOP", "EIO"])(
       return readDirectory.call(fs, target, options);
     });
     const params = discoveryParams(root);
-    const discovery = discoverAurotronePlugins(params);
+    const discovery = discoverMaxPlugins(params);
     const registry = loadPluginManifestRegistryCore({ ...params, discovery });
     const incomplete = registry.diagnostics.filter(
       (diagnostic) => diagnostic.code === "plugin-discovery-inspection-failed",
@@ -215,14 +215,14 @@ it.each(["ENOENT", "ENOTDIR", "EACCES", "EPERM", "ELOOP", "EIO"])(
 it.skipIf(process.platform === "win32").each(["child", "install", "source"] as const)(
   "preserves an unreadable %s path that existence checks would hide",
   (kind) => {
-    const root = tempDirs.make("aurotrone-discovery-link-");
-    const extensions = path.join(root, ".aurotrone", "extensions");
+    const root = tempDirs.make("max-discovery-link-");
+    const extensions = path.join(root, ".max", "extensions");
     fs.mkdirSync(extensions, { recursive: true });
     const loop = path.join(kind === "child" ? extensions : root, "loop");
     fs.symlinkSync(loop, loop);
     expect(fs.existsSync(loop)).toBe(false);
     const params = discoveryParams(root);
-    const discovery = discoverAurotronePlugins({
+    const discovery = discoverMaxPlugins({
       ...params,
       installRecords:
         kind === "child"
@@ -247,15 +247,15 @@ it.skipIf(process.platform === "win32").each(["child", "install", "source"] as c
 it.each(["package", "manifest", "entry"] as const)(
   "keeps nonmissing %s read failures when runtime candidate discovery stops",
   (kind) => {
-    const root = tempDirs.make("aurotrone-discovery-read-");
-    const plugin = path.join(root, ".aurotrone", "extensions", "fixture");
+    const root = tempDirs.make("max-discovery-read-");
+    const plugin = path.join(root, ".max", "extensions", "fixture");
     fs.mkdirSync(plugin, { recursive: true });
     fs.writeFileSync(
       path.join(plugin, "package.json"),
-      JSON.stringify({ aurotrone: { extensions: ["./index.js"] } }),
+      JSON.stringify({ max: { extensions: ["./index.js"] } }),
     );
     fs.writeFileSync(
-      path.join(plugin, "aurotrone.plugin.json"),
+      path.join(plugin, "max.plugin.json"),
       JSON.stringify({ id: "fixture", configSchema: { type: "object" } }),
     );
     if (kind !== "manifest") {
@@ -266,7 +266,7 @@ it.each(["package", "manifest", "entry"] as const)(
       kind === "package"
         ? "package.json"
         : kind === "manifest"
-          ? "aurotrone.plugin.json"
+          ? "max.plugin.json"
           : "index.js",
     );
     const open = fs.openSync;
@@ -277,7 +277,7 @@ it.each(["package", "manifest", "entry"] as const)(
       return open(target, flags, mode);
     });
     const params = discoveryParams(root);
-    const discovery = discoverAurotronePlugins(params);
+    const discovery = discoverMaxPlugins(params);
     const registry = loadPluginManifestRegistryCore({ ...params, discovery });
     expect(registry.diagnostics).toContainEqual(
       expect.objectContaining({
@@ -300,14 +300,14 @@ it.skipIf(process.platform === "win32")(
       context.skip("Root bypasses directory access permissions.");
       return;
     }
-    const root = tempDirs.make("aurotrone-unused-archive-");
+    const root = tempDirs.make("max-unused-archive-");
     const plugin = path.join(root, "installed");
     const archives = path.join(root, "old-archives");
     fs.mkdirSync(plugin);
     fs.mkdirSync(archives);
     fs.writeFileSync(path.join(plugin, "index.js"), "throw new Error('must not execute')");
     fs.writeFileSync(
-      path.join(plugin, "aurotrone.plugin.json"),
+      path.join(plugin, "max.plugin.json"),
       JSON.stringify({ id: "fixture", configSchema: { type: "object" } }),
     );
     const sourcePath = path.join(archives, "plugin.zip");
@@ -316,7 +316,7 @@ it.skipIf(process.platform === "win32")(
     fs.chmodSync(archives, 0);
     try {
       await expect(fs.promises.stat(sourcePath)).rejects.toMatchObject({ code: "EACCES" });
-      const discovery = discoverAurotronePlugins({
+      const discovery = discoverMaxPlugins({
         ...discoveryParams(root),
         installRecords: { fixture: { source: "archive", installPath: plugin, sourcePath } },
       });
@@ -333,20 +333,20 @@ it.skipIf(process.platform === "win32")(
 it.skipIf(process.platform === "win32")(
   "reports an uninspectable compiled candidate before treating it as missing output",
   () => {
-    const root = tempDirs.make("aurotrone-compiled-candidate-");
+    const root = tempDirs.make("max-compiled-candidate-");
     fs.mkdirSync(path.join(root, "src"));
     fs.writeFileSync(path.join(root, "src", "entry.ts"), "throw new Error('must not execute')");
     fs.writeFileSync(
-      path.join(root, "aurotrone.plugin.json"),
+      path.join(root, "max.plugin.json"),
       JSON.stringify({ id: "fixture", configSchema: { type: "object" } }),
     );
     fs.writeFileSync(
       path.join(root, "package.json"),
-      JSON.stringify({ aurotrone: { extensions: ["./src/entry.ts"] } }),
+      JSON.stringify({ max: { extensions: ["./src/entry.ts"] } }),
     );
     fs.symlinkSync("dist", path.join(root, "dist"));
     expect(fs.existsSync(path.join(root, "dist", "entry.js"))).toBe(false);
-    const discovery = discoverAurotronePlugins({
+    const discovery = discoverMaxPlugins({
       ...discoveryParams(root),
       installRecords: { fixture: { source: "archive", installPath: root } },
     });
@@ -364,7 +364,7 @@ it.skipIf(process.platform === "win32").each([
   ["runtime", false],
   ["setup", false],
 ] as const)("preserves the %s probe diagnostic with a later candidate: %s", (kind, hasFallback) => {
-  const root = tempDirs.make("aurotrone-runtime-fallback-");
+  const root = tempDirs.make("max-runtime-fallback-");
   const entry = kind === "compiled" ? "src/entry.ts" : "entry.ts";
   const first = kind === "compiled" ? "dist/entry.js" : "runtime.ts";
   const fallback = kind === "compiled" ? "dist/entry.mjs" : "runtime.js";
@@ -383,7 +383,7 @@ it.skipIf(process.platform === "win32").each([
     sourceLabel: root,
     rejectHardlinks: kind === "compiled",
     manifest: {
-      aurotrone:
+      max:
         kind === "setup"
           ? { setupEntry: entry, runtimeSetupEntry: first }
           : kind === "runtime"
@@ -413,8 +413,8 @@ it
   .each(["outside", "directory", "unreadable", "hardlink"] as const)(
   "does not bypass a selected %s entry with a later fallback",
   (kind) => {
-    const root = tempDirs.make("aurotrone-selected-runtime-");
-    const outside = tempDirs.make("aurotrone-outside-runtime-");
+    const root = tempDirs.make("max-selected-runtime-");
+    const outside = tempDirs.make("max-outside-runtime-");
     const entry = "src/entry.ts";
     const first = kind === "hardlink" ? "dist/entry.js" : "runtime.ts";
     const fallback = kind === "hardlink" ? "dist/entry.mjs" : "runtime.js";
@@ -449,7 +449,7 @@ it
       origin: kind === "hardlink" ? "global" : "bundled",
       sourceLabel: root,
       rejectHardlinks: kind === "hardlink",
-      manifest: { aurotrone: kind === "hardlink" ? {} : { runtimeExtensions: [first] } },
+      manifest: { max: kind === "hardlink" ? {} : { runtimeExtensions: [first] } },
       diagnostics: [],
     };
     expect(resolvePackageRuntimeExtensionSources(params)).toEqual([]);
@@ -468,7 +468,7 @@ it.each([
   { code: "EACCES", reason: "configured-plugin-path-inspection-failed" },
   { code: undefined, reason: "configured-plugin-path-inspection-failed" },
 ])("classifies directory inspection by code $code, not message text", ({ code, reason }) => {
-  const root = tempDirs.make("aurotrone-directory-failure-");
+  const root = tempDirs.make("max-directory-failure-");
   const readDirectory = fs.readdirSync;
   vi.spyOn(fs, "readdirSync").mockImplementation((target, options) => {
     if (target === root) {
@@ -492,11 +492,11 @@ it.each([
 it.skipIf(process.platform === "win32").each(["missing", "later", "loop", "loop-only"] as const)(
   "keeps implicit entry outcome %s distinct from failed inspection",
   (kind) => {
-    const root = tempDirs.make("aurotrone-implicit-entry-");
-    const plugin = path.join(root, ".aurotrone", "extensions", "fixture");
+    const root = tempDirs.make("max-implicit-entry-");
+    const plugin = path.join(root, ".max", "extensions", "fixture");
     fs.mkdirSync(plugin, { recursive: true });
     fs.writeFileSync(
-      path.join(plugin, "aurotrone.plugin.json"),
+      path.join(plugin, "max.plugin.json"),
       JSON.stringify({ id: "fixture", configSchema: { type: "object" } }),
     );
     if (kind === "later" || kind === "loop") {
@@ -505,7 +505,7 @@ it.skipIf(process.platform === "win32").each(["missing", "later", "loop", "loop-
     if (kind === "loop" || kind === "loop-only") {
       fs.symlinkSync("index.ts", path.join(plugin, "index.ts"));
     }
-    const discovery = discoverAurotronePlugins(discoveryParams(root));
+    const discovery = discoverMaxPlugins(discoveryParams(root));
     const failures = discovery.diagnostics.filter(
       (item) => item.code === "plugin-discovery-inspection-failed",
     );
@@ -526,7 +526,7 @@ it.skipIf(process.platform === "win32").each(["missing", "later", "loop", "loop-
 );
 
 it.skipIf(process.platform === "win32")("retains a cached stat failure's ELOOP diagnosis", () => {
-  const root = tempDirs.make("aurotrone-stat-failure-");
+  const root = tempDirs.make("max-stat-failure-");
   const loop = path.join(root, "loop");
   fs.symlinkSync(loop, loop);
   expect(pluginCacheStatSync(loop)).toBeNull();

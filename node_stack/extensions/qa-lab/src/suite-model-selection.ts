@@ -64,8 +64,8 @@ export async function resolveQaEfficiencyBenchmarkModels(
     let comparable =
       (id === "openai" || id === "codex") && providers[provider]?.auth !== "native-command";
     if (comparable) {
-      const { isQaAurotroneCodexRouteComparable } = await import("aurotrone/plugin-sdk/qa-runtime");
-      comparable = await isQaAurotroneCodexRouteComparable(
+      const { isQaMaxCodexRouteComparable } = await import("max/plugin-sdk/qa-runtime");
+      comparable = await isQaMaxCodexRouteComparable(
         { models: { providers } },
         provider,
         model,
@@ -73,7 +73,7 @@ export async function resolveQaEfficiencyBenchmarkModels(
     }
     if (!comparable) {
       throw new Error(
-        `--token-efficiency cannot compare ${ref} across Aurotrone and Codex. Select models and provider routes supported by both runtimes with --model and --alt-model.`,
+        `--token-efficiency cannot compare ${ref} across Max and Codex. Select models and provider routes supported by both runtimes with --model and --alt-model.`,
       );
     }
   }

@@ -63,24 +63,24 @@ export function registerBackupCommand(program: Command) {
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone backup create", "Create a timestamped backup in the current directory."],
+          ["max backup create", "Create a timestamped backup in the current directory."],
           [
-            "aurotrone backup create --output ~/Backups",
+            "max backup create --output ~/Backups",
             "Write the archive into an existing backup directory.",
           ],
           [
-            "aurotrone backup create --dry-run --json",
+            "max backup create --dry-run --json",
             "Preview the archive plan without writing any files.",
           ],
           [
-            "aurotrone backup create --verify",
+            "max backup create --verify",
             "Create the archive and immediately validate its manifest and payload layout.",
           ],
           [
-            "aurotrone backup create --no-include-workspace",
+            "max backup create --no-include-workspace",
             "Back up state/config without agent workspace files.",
           ],
-          ["aurotrone backup create --only-config", "Back up only the active JSON config file."],
+          ["max backup create --only-config", "Back up only the active JSON config file."],
         ])}`,
     );
 
@@ -119,25 +119,25 @@ export function registerBackupCommand(program: Command) {
             restore
               ? [
                   [
-                    "aurotrone backup restore ~/Backups/latest.tar.gz --target ./restored-aurotrone",
+                    "max backup restore ~/Backups/latest.tar.gz --target ./restored-max",
                     "Verify, then extract the whole archive into a fresh staging directory.",
                   ],
                   [
-                    "aurotrone backup restore ~/Backups/latest.tar.gz --target ./restored-aurotrone --postgres-connection-env STAGING_PG_DSN",
+                    "max backup restore ~/Backups/latest.tar.gz --target ./restored-max --postgres-connection-env STAGING_PG_DSN",
                     "Rehearse a restore: import PostgreSQL stores into the server in $STAGING_PG_DSN.",
                   ],
                   [
-                    "aurotrone backup restore ~/Backups/latest.tar.gz --target ./restored-aurotrone --json",
+                    "max backup restore ~/Backups/latest.tar.gz --target ./restored-max --json",
                     "Emit machine-readable restore details and rollback warnings.",
                   ],
                 ]
               : [
                   [
-                    "aurotrone backup verify ./2026-03-09T08-00-00.000+08-00-aurotrone-backup.tar.gz",
+                    "max backup verify ./2026-03-09T08-00-00.000+08-00-max-backup.tar.gz",
                     "Check that the archive structure and manifest are intact.",
                   ],
                   [
-                    "aurotrone backup verify ~/Backups/latest.tar.gz --json",
+                    "max backup verify ~/Backups/latest.tar.gz --json",
                     "Emit machine-readable verification output.",
                   ],
                 ],
@@ -198,14 +198,14 @@ export function registerBackupCommand(program: Command) {
 
   sqlite
     .command("create")
-    .description("Create a compact, verified snapshot of an Aurotrone SQLite database")
+    .description("Create a compact, verified snapshot of an Max SQLite database")
     .action(
       backupAction(
         async () => (await import("../../commands/backup-sqlite.js")).backupSqliteCreateCommand,
       ),
     )
-    .option("--global", "Snapshot the shared Aurotrone state database", false)
-    .option("--agent <id>", "Snapshot one per-agent Aurotrone database")
+    .option("--global", "Snapshot the shared Max state database", false)
+    .option("--agent <id>", "Snapshot one per-agent Max database")
     .requiredOption("--repository <path>", "Snapshot repository directory")
     .option("--json", "Output JSON", false)
     .addHelpText(
@@ -213,11 +213,11 @@ export function registerBackupCommand(program: Command) {
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
           [
-            "aurotrone backup sqlite create --global --repository ~/Backups/aurotrone-sqlite",
+            "max backup sqlite create --global --repository ~/Backups/max-sqlite",
             "Snapshot the shared state database.",
           ],
           [
-            "aurotrone backup sqlite create --agent main --repository ~/Backups/aurotrone-sqlite",
+            "max backup sqlite create --agent main --repository ~/Backups/max-sqlite",
             "Snapshot the main agent database.",
           ],
         ])}`,
@@ -282,14 +282,14 @@ export function registerBackupCommand(program: Command) {
 
   git
     .command("create")
-    .description("Dump selected Aurotrone databases and commit one Git revision")
+    .description("Dump selected Max databases and commit one Git revision")
     .requiredOption("--repository <path>", "Git backup repository directory")
     .option(
       "--all",
       "Back up shared state, every configured agent, and discovered PostgreSQL stores",
       false,
     )
-    .option("--global", "Back up the shared Aurotrone state database", false)
+    .option("--global", "Back up the shared Max state database", false)
     .option("--agent <id>", "Back up an agent database (repeatable)", collectOption, [])
     .option("--push", "Push the current branch to origin", false)
     .option("--exclude-secrets", "Omit credential-bearing database tables", false)

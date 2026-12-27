@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect } from "vitest";
-import type { AurotroneConfig } from "../config.js";
+import type { MaxConfig } from "../config.js";
 import { replaceSessionEntry } from "./session-accessor.js";
 import { resolveAllAgentSessionStoreTargetsSync } from "./targets.js";
 
-export const EXPLICIT_MAIN_CONFIG: AurotroneConfig = {
+export const EXPLICIT_MAIN_CONFIG: MaxConfig = {
   agents: { entries: { main: {} } },
 };
 
@@ -31,7 +31,7 @@ export async function createAgentSessionStores(
   return storePaths;
 }
 
-export function createCustomRootCfg(customRoot: string, defaultAgentId = "ops"): AurotroneConfig {
+export function createCustomRootCfg(customRoot: string, defaultAgentId = "ops"): MaxConfig {
   return {
     session: { store: path.join(customRoot, "agents", "{agentId}", "sessions", "sessions.json") },
     agents: { entries: { [defaultAgentId]: {} } },

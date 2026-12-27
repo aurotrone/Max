@@ -1,10 +1,10 @@
 import { afterAll, afterEach, beforeAll, beforeEach, it, vi } from "vitest";
-import * as stateRead from "../state/aurotrone-state-db-readonly.js";
+import * as stateRead from "../state/max-state-db-readonly.js";
 import {
-  createAurotroneTestState,
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import * as namespaceOwner from "./plugin-state-namespace-owner.js";
 import {
   createPluginStateKeyedStore,
@@ -17,7 +17,7 @@ import { clearPluginStateStoreForTests } from "./plugin-state-store.test-helpers
 export function observePluginStateReads(onLoaded?: () => void | Promise<void>) {
   const reads = vi.fn<() => void>();
   const ensureNamespace = namespaceOwner.ensurePluginStateNamespace;
-  const executeRead = stateRead.executeExistingAurotroneStateRead;
+  const executeRead = stateRead.executeExistingMaxStateRead;
   vi.spyOn(namespaceOwner, "ensurePluginStateNamespace").mockImplementation(
     (identity, scope, load) =>
       ensureNamespace(identity, scope, async (maxBytes) => {
@@ -27,7 +27,7 @@ export function observePluginStateReads(onLoaded?: () => void | Promise<void>) {
         return rows;
       }),
   );
-  vi.spyOn(stateRead, "executeExistingAurotroneStateRead").mockImplementation((...args) => {
+  vi.spyOn(stateRead, "executeExistingMaxStateRead").mockImplementation((...args) => {
     reads();
     return executeRead(...args);
   });
@@ -58,17 +58,17 @@ export function syncKeyedStore<T>(
 }
 
 export function stateTest(label: string, applyEnv = true) {
-  return it.extend<{ state: AurotroneTestState }>({
+  return it.extend<{ state: MaxTestState }>({
     state: async ({ task }, use) => {
-      await withAurotroneTestState({ label: `${label}-${task.id}`, applyEnv }, use);
+      await withMaxTestState({ label: `${label}-${task.id}`, applyEnv }, use);
     },
   });
 }
 
 export function useState(label: string, clear = true, closeBetween = false) {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   beforeAll(async () => {
-    state = await createAurotroneTestState({ label });
+    state = await createMaxTestState({ label });
   });
   beforeEach(() => {
     state.applyEnv();

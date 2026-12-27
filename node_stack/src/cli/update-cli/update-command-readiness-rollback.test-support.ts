@@ -28,7 +28,7 @@ export async function createReadinessRollbackFixture(params: {
   packageRoot: string;
   launcher: string;
   env: NodeJS.ProcessEnv &
-    Record<"HOME" | "USERPROFILE" | "AUROTRONE_STATE_DIR" | "AUROTRONE_CONFIG_PATH", string>;
+    Record<"HOME" | "USERPROFILE" | "MAX_STATE_DIR" | "MAX_CONFIG_PATH", string>;
   harness: {
     gatewayCommand: Mock<
       typeof import("./update-command-service-command.js").runUpdatedInstallGatewayCommand
@@ -48,11 +48,11 @@ export async function createReadinessRollbackFixture(params: {
   for (const key of [
     "HOME",
     "USERPROFILE",
-    "AUROTRONE_HOME",
-    "AUROTRONE_PROFILE",
-    "AUROTRONE_SUPERVISOR_MODE",
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_CONFIG_PATH",
+    "MAX_HOME",
+    "MAX_PROFILE",
+    "MAX_SUPERVISOR_MODE",
+    "MAX_STATE_DIR",
+    "MAX_CONFIG_PATH",
   ]) {
     vi.stubEnv(key, env[key]);
   }
@@ -71,7 +71,7 @@ export async function createReadinessRollbackFixture(params: {
   if (!address || typeof address === "string") {
     throw new Error("Missing recovery HTTP listener");
   }
-  const { HOME, USERPROFILE, AUROTRONE_STATE_DIR, AUROTRONE_CONFIG_PATH } = env;
+  const { HOME, USERPROFILE, MAX_STATE_DIR, MAX_CONFIG_PATH } = env;
   const command = {
     programArguments: [
       process.execPath,
@@ -80,7 +80,7 @@ export async function createReadinessRollbackFixture(params: {
       "--port",
       String(address.port),
     ],
-    environment: { HOME, USERPROFILE, AUROTRONE_STATE_DIR, AUROTRONE_CONFIG_PATH },
+    environment: { HOME, USERPROFILE, MAX_STATE_DIR, MAX_CONFIG_PATH },
   };
   const service = createMockGatewayService({
     isLoaded: async () => true,
@@ -110,7 +110,7 @@ export async function createReadinessRollbackFixture(params: {
   const portProbe = vi.spyOn(ports, "inspectPortUsage").mockImplementation(async (port) => ({
     port,
     status: servingVersion ? "busy" : "free",
-    listeners: servingVersion ? [{ pid: 4242, command: "aurotrone-gateway" }] : [],
+    listeners: servingVersion ? [{ pid: 4242, command: "max-gateway" }] : [],
     hints: [],
   }));
   const rpc = vi.spyOn(gatewayCall, "callGateway").mockImplementation(async (options) => {

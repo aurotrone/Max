@@ -1,11 +1,11 @@
-# Aurotrone WhatsApp
+# Max WhatsApp
 
-Official Aurotrone channel plugin for WhatsApp Web chats.
+Official Max channel plugin for WhatsApp Web chats.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/whatsapp
+max plugins install @max/whatsapp
 ```
 
-Link a WhatsApp account through the plugin's setup flow, then configure which chats Aurotrone agents should monitor and reply to.
+Link a WhatsApp account through the plugin's setup flow, then configure which chats Max agents should monitor and reply to.

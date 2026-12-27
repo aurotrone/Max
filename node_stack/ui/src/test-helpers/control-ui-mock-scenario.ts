@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { MessageReactionSummary } from "@aurotrone/gateway-protocol";
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
+import type { MessageReactionSummary } from "@max/gateway-protocol";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
 import { SESSION_ABORT_KEEPS_QUEUE } from "../../../packages/gateway-protocol/src/server-capabilities.js";
 import type { ControlUiBootstrapConfig } from "../../../src/gateway/control-ui-bootstrap-contract.js";
 import type {
@@ -27,7 +27,7 @@ export interface ControlUiMockGatewayScenario
   bootstrapPreferences?: ControlUiBootstrapConfig["preferences"];
   awaitInitialRoster?: boolean;
   pluginAssetsRequireAuth?: boolean;
-  aurotroneIdEnabled?: boolean;
+  maxIdEnabled?: boolean;
   audioRecordingsEnabled?: boolean;
   pluginSurfaceUrls?: Record<string, string>;
   attachmentMaxBytes?: number;
@@ -176,14 +176,14 @@ export function normalizeScenario(
     basePathWithSlash.length > 1 && basePathWithSlash.endsWith("/")
       ? basePathWithSlash.slice(0, -1)
       : basePathWithSlash;
-  const assistantName = scenario.assistantName?.trim() || "Aurotrone";
+  const assistantName = scenario.assistantName?.trim() || "Max";
   const featureMethods = scenario.featureMethods ?? [...defaultControlUiFeatureMethods];
   const assistantAvatar =
-    scenario.assistantAvatar ?? (assistantName === "Aurotrone" ? DEFAULT_MOCK_ASSISTANT_AVATAR : "");
+    scenario.assistantAvatar ?? (assistantName === "Max" ? DEFAULT_MOCK_ASSISTANT_AVATAR : "");
   return {
     bootstrapPreferences: scenario.bootstrapPreferences,
     pluginAssetsRequireAuth: scenario.pluginAssetsRequireAuth ?? true,
-    aurotroneIdEnabled: scenario.aurotroneIdEnabled ?? false,
+    maxIdEnabled: scenario.maxIdEnabled ?? false,
     audioRecordingsEnabled: scenario.audioRecordingsEnabled ?? false,
     attachmentMaxBytes: scenario.attachmentMaxBytes ?? DEFAULT_MOCK_ATTACHMENT_MAX_BYTES,
     automaticallyFetchFavicons: scenario.automaticallyFetchFavicons ?? false,

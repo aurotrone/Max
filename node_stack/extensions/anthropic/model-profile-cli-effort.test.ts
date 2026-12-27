@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { resolveThinkingDefault } from "aurotrone/plugin-sdk/agent-runtime";
-import type { CliBackendThinkingLevel } from "aurotrone/plugin-sdk/cli-backend";
+import { resolveThinkingDefault } from "max/plugin-sdk/agent-runtime";
+import type { CliBackendThinkingLevel } from "max/plugin-sdk/cli-backend";
 import { describe, expect, it } from "vitest";
 import { buildAnthropicCliBackend } from "./cli-backend.js";
 import { prepareClaudeCliTransportArgs } from "./cli-runtime-args.js";
@@ -109,7 +109,7 @@ it.each(["claude-opus-5", "claude-sonnet-5"])(
       provider: "anthropic",
       modelId,
       agentRuntime: backend.id,
-      modelProfileId: "aurotrone/anthropic-opus-sonnet-5",
+      modelProfileId: "max/anthropic-opus-sonnet-5",
       modelProfileDefaultThinkingLevel: "low",
     });
     expect(profile).not.toHaveProperty("requestedDefaultLevel");

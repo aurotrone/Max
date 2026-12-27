@@ -1,5 +1,5 @@
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { isGatewayProtocolResponseError } from "../../../packages/gateway-client/src/protocol-request.js";
 import { DEFAULT_RESTART_HEALTH_TIMEOUT_MS } from "../../cli/daemon-cli/restart-health.constants.js";
 import {

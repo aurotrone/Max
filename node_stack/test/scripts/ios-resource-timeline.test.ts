@@ -23,7 +23,7 @@ function run(
     {
       encoding: "utf8",
       timeout: 5_000,
-      env: { ...process.env, AUROTRONE_IOS_RESOURCE_DIAGNOSTICS: "1", ...env },
+      env: { ...process.env, MAX_IOS_RESOURCE_DIAGNOSTICS: "1", ...env },
     },
   );
 }
@@ -46,7 +46,7 @@ describe("iOS resource timeline workload boundary", () => {
       `
       import { markIosResourcePhase } from ${moduleUrl};
       markIosResourcePhase(${JSON.stringify(phase)});
-      console.log(process.env.AUROTRONE_IOS_RESOURCE_PHASE_PATH);
+      console.log(process.env.MAX_IOS_RESOURCE_PHASE_PATH);
       process.exit(23);
     `,
     );
@@ -55,7 +55,7 @@ describe("iOS resource timeline workload boundary", () => {
     expect(result.stderr).toBe("");
     expect(existsSync(result.stdout.trim())).toBe(false);
     const raw = readFileSync(output, "utf8");
-    expect(raw).not.toMatch(/private-api-token|--input-type|AUROTRONE_IOS_RESOURCE_PHASE_PATH/u);
+    expect(raw).not.toMatch(/private-api-token|--input-type|MAX_IOS_RESOURCE_PHASE_PATH/u);
     const records = recordsAt(output);
     expect(records[0]).toMatchObject({
       type: "start",
@@ -72,10 +72,10 @@ describe("iOS resource timeline workload boundary", () => {
     const output = path.join(parent, "timeline.jsonl");
     const result = run(
       output,
-      `console.log(process.env.AUROTRONE_IOS_RESOURCE_PHASE_PATH ?? "no collector"); process.exit(17);`,
+      `console.log(process.env.MAX_IOS_RESOURCE_PHASE_PATH ?? "no collector"); process.exit(17);`,
       {
-        AUROTRONE_IOS_RESOURCE_DIAGNOSTICS: mode === "disabled" ? "0" : "1",
-        AUROTRONE_IOS_RESOURCE_PHASE_PATH: "/stale/parent/collector",
+        MAX_IOS_RESOURCE_DIAGNOSTICS: mode === "disabled" ? "0" : "1",
+        MAX_IOS_RESOURCE_PHASE_PATH: "/stale/parent/collector",
       },
     );
     expect(result.status).toBe(17);
@@ -173,7 +173,7 @@ describe("iOS resource timeline workload boundary", () => {
         const watcher = watch(${JSON.stringify(root)}, finish);
         finish();
       `,
-        { AUROTRONE_IOS_RESOURCE_DIAGNOSTICS: "1" },
+        { MAX_IOS_RESOURCE_DIAGNOSTICS: "1" },
         preload,
       );
       expect(result.error).toBeUndefined();

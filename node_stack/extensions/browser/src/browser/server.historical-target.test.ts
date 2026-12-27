@@ -11,13 +11,13 @@ import {
 } from "./server.control-server.test-harness.js";
 import { getBrowserTestFetch } from "./test-support/fetch.js";
 
-const { launchAurotroneChrome, stopAurotroneChrome } = await import("./chrome.js");
+const { launchMaxChrome, stopMaxChrome } = await import("./chrome.js");
 
 installBrowserControlServerHooks();
 async function start(reachable = false) {
   await startBrowserControlServerFromConfig();
   setBrowserControlServerReachable(reachable);
-  vi.mocked(launchAurotroneChrome).mockClear();
+  vi.mocked(launchMaxChrome).mockClear();
 }
 
 async function request(path: string, body?: unknown) {
@@ -43,7 +43,7 @@ it.each([
   [true, true],
 ])("preserves historical tabs (running: %s, empty: %s)", async (running, empty) => {
   await start(running);
-  vi.mocked(stopAurotroneChrome).mockClear();
+  vi.mocked(stopMaxChrome).mockClear();
   const fetchCdp = globalThis.fetch;
   const tabRequests: string[] = [];
   vi.stubGlobal(
@@ -59,8 +59,8 @@ it.each([
     error: expect.stringContaining(running ? "not found" : "not running"),
   });
   expect(getCdpMocks().createTargetViaCdp).not.toHaveBeenCalled();
-  expect(launchAurotroneChrome).not.toHaveBeenCalled();
-  expect(stopAurotroneChrome).not.toHaveBeenCalled();
+  expect(launchMaxChrome).not.toHaveBeenCalled();
+  expect(stopMaxChrome).not.toHaveBeenCalled();
   expect(tabRequests.some((url) => url.includes("/json/new"))).toBe(false);
   expect(await (await request("/tabs")).json()).toMatchObject({
     running,
@@ -85,7 +85,7 @@ it("preserves intentional startup when opening a tab", async () => {
   const response = await request("/tabs/open", { url: "about:blank" });
 
   expect(response.status).toBe(200);
-  expect(launchAurotroneChrome).toHaveBeenCalledOnce();
+  expect(launchMaxChrome).toHaveBeenCalledOnce();
 });
 
 it("uses a changed default on the first request through the same HTTP server", async () => {
@@ -93,9 +93,9 @@ it("uses a changed default on the first request through the same HTTP server", a
     ...getBrowserControlServerTestState().cfgProfiles,
     work: { cdpUrl: "http://127.0.0.1:9222", color: "#0066CC" },
   };
-  setBrowserControlServerProfiles(profiles, "aurotrone");
+  setBrowserControlServerProfiles(profiles, "max");
   const server = await startBrowserControlServerFromConfig();
-  for (const defaultProfile of ["aurotrone", "work", "aurotrone"]) {
+  for (const defaultProfile of ["max", "work", "max"]) {
     setBrowserControlServerProfiles(profiles, defaultProfile);
     await expectResponse(await request("/"), 200, { profile: defaultProfile });
     expect(await startBrowserControlServerFromConfig()).toBe(server);

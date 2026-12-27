@@ -1,7 +1,7 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeStringifiedOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { Command } from "commander";
 import type {
   ChannelsPairingCliListResult,
@@ -34,7 +34,7 @@ function parseChannel(raw: unknown, channels: PairingChannel[]): PairingChannel 
   const value = normalizeLowercaseStringOrEmpty(normalizeStringifiedOptionalString(raw) ?? "");
   if (!value) {
     throwExpectedCliError(
-      `Missing channel. Use ${formatCliCommand("aurotrone pairing list --channel <channel>")}.`,
+      `Missing channel. Use ${formatCliCommand("max pairing list --channel <channel>")}.`,
     );
   }
 
@@ -85,7 +85,7 @@ export function registerPairingCli(program: Command) {
         if (channels.length === 0) {
           throwExpectedCliError(
             `No chat DM pairing channels are configured. To approve a TUI or device request, ` +
-              `use ${formatCliCommand("aurotrone devices approve")} instead.`,
+              `use ${formatCliCommand("max devices approve")} instead.`,
           );
         }
         throwExpectedCliError(`Channel required (expected one of: ${channelHint}).`);
@@ -157,12 +157,12 @@ export function registerPairingCli(program: Command) {
       const resolvedCode = usingPositionalChannel ? code : codeOrChannel;
       if (!channelRaw || !resolvedCode) {
         throwExpectedCliError(
-          `Usage: ${formatCliCommand("aurotrone pairing approve <channel> <code>")} (or: ${formatCliCommand("aurotrone pairing approve --channel <channel> <code>")})`,
+          `Usage: ${formatCliCommand("max pairing approve <channel> <code>")} (or: ${formatCliCommand("max pairing approve --channel <channel> <code>")})`,
         );
       }
       if (opts.channel && code != null) {
         throwExpectedCliError(
-          `Too many arguments. Use: ${formatCliCommand("aurotrone pairing approve --channel <channel> <code>")}`,
+          `Too many arguments. Use: ${formatCliCommand("max pairing approve --channel <channel> <code>")}`,
         );
       }
       const channel = parseChannel(channelRaw, channels);
@@ -172,14 +172,14 @@ export function registerPairingCli(program: Command) {
         method: "channels.pairing.approve",
         params,
         target: `${channel} pairing request`,
-        recoveryCommand: `aurotrone pairing list --channel ${channel}`,
+        recoveryCommand: `max pairing list --channel ${channel}`,
         requiredCapabilities: [GATEWAY_SERVER_CAPS.CHANNELS_PAIRING_APPROVE_OWNER],
         runLocal: async ({ env, assertCurrent }) =>
           await approveChannelPairingCode({ ...params, env, assertCurrent }),
       });
       if (!approved) {
         throwExpectedCliError(
-          `No pending pairing request found for code "${String(resolvedCode)}". Run ${formatCliCommand(`aurotrone pairing list --channel ${channel}`)} to list pending requests.`,
+          `No pending pairing request found for code "${String(resolvedCode)}". Run ${formatCliCommand(`max pairing list --channel ${channel}`)} to list pending requests.`,
         );
       }
 

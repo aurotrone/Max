@@ -29,21 +29,21 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 });
 
 async function createLockFixture() {
-  const root = tempDirs.make("aurotrone-doctor-sqlite-lock-");
+  const root = tempDirs.make("max-doctor-sqlite-lock-");
   const stateDir = path.join(root, "state");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   const lockDir = path.join(root, "locks");
   await fs.mkdir(stateDir, { recursive: true });
   await fs.writeFile(configPath, "{}\n", "utf8");
   const env = {
     ...process.env,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: stateDir,
     VITEST: "1",
   };
   const acquireLock = gatewayLockModule.acquireGatewayLock;
   vi.spyOn(gatewayLockProcessModule, "readGatewayLockProcessCmdline").mockImplementation(() => [
-    "aurotrone-gateway",
+    "max-gateway",
   ]);
   vi.spyOn(gatewayLockModule, "acquireGatewayLock").mockImplementation((options) =>
     acquireLock(
@@ -94,7 +94,7 @@ async function createLockFixture() {
 async function expectPathRefused(
   fixture: Awaited<ReturnType<typeof createLockFixture>>,
   target: string,
-  reason = /outside the active Aurotrone state directory/,
+  reason = /outside the active Max state directory/,
 ) {
   const run = vi.fn();
   await expect(fixture.maintain(run, [target])).rejects.toThrow(reason);
@@ -123,13 +123,13 @@ describe("doctor SQLite maintenance lock", () => {
     async (multi) => {
       const fixture = await createLockFixture();
       const gatewayLock = await fixture.gateway({
-        env: { ...fixture.env, AUROTRONE_ALLOW_MULTI_GATEWAY: multi },
+        env: { ...fixture.env, MAX_ALLOW_MULTI_GATEWAY: multi },
       });
       const run = vi.fn();
       try {
         const result = fixture.maintain(run);
         await expect(result).rejects.toBeInstanceOf(DoctorSqliteMaintenanceLockUnavailableError);
-        await expect(result).rejects.toThrow(/Aurotrone state database is busy/);
+        await expect(result).rejects.toThrow(/Max state database is busy/);
         expect(run).not.toHaveBeenCalled();
       } finally {
         await gatewayLock.release();
@@ -163,7 +163,7 @@ describe("doctor SQLite maintenance lock", () => {
     await maintenanceStarted.promise;
 
     vi.spyOn(gatewayLockProcessModule, "readGatewayLockProcessCmdline").mockImplementation(() => [
-      "aurotrone",
+      "max",
       "doctor",
       "--session-sqlite",
       "compact",
@@ -246,7 +246,7 @@ describe("doctor SQLite maintenance lock", () => {
 
     await expect(
       withDoctorSqliteMaintenanceLock({
-        env: { ...fixture.env, AUROTRONE_ALLOW_MULTI_GATEWAY: "1" },
+        env: { ...fixture.env, MAX_ALLOW_MULTI_GATEWAY: "1" },
         operation: "state SQLite compaction",
         run: () => "done",
       }),
@@ -256,7 +256,7 @@ describe("doctor SQLite maintenance lock", () => {
   it("refuses explicit destructive targets outside the locked state directory", async () => {
     const fixture = await createLockFixture();
     const externalPath = path.join(
-      tempDirs.make("aurotrone-external-session-store-"),
+      tempDirs.make("max-external-session-store-"),
       "sessions.json",
     );
     await expectPathRefused(fixture, externalPath);
@@ -273,7 +273,7 @@ describe("doctor SQLite maintenance lock", () => {
     const sessionsDir = fixture.path("agents", "main", "sessions");
     const storePath = path.join(sessionsDir, "sessions.json");
     const outsideTarget = path.join(
-      tempDirs.make("aurotrone-dangling-session-target-"),
+      tempDirs.make("max-dangling-session-target-"),
       "missing.json",
     );
     await fs.mkdir(sessionsDir, { recursive: true });
@@ -287,10 +287,10 @@ describe("doctor SQLite maintenance lock", () => {
     }
     const fixture = await createLockFixture();
     const externalAlias = path.join(
-      path.dirname(fixture.env.AUROTRONE_STATE_DIR),
+      path.dirname(fixture.env.MAX_STATE_DIR),
       "external-state-alias",
     );
-    await fs.symlink(fixture.env.AUROTRONE_STATE_DIR, externalAlias, "dir");
+    await fs.symlink(fixture.env.MAX_STATE_DIR, externalAlias, "dir");
     const storePath = path.join(externalAlias, "agents", "main", "sessions", "sessions.json");
     await expectPathRefused(fixture, storePath);
   });
@@ -299,7 +299,7 @@ describe("doctor SQLite maintenance lock", () => {
     const fixture = await createLockFixture();
     const sessionsDir = fixture.path("agents", "main", "sessions");
     const storePath = path.join(sessionsDir, "sessions.json");
-    const externalDir = path.join(path.dirname(fixture.env.AUROTRONE_STATE_DIR), "external-state");
+    const externalDir = path.join(path.dirname(fixture.env.MAX_STATE_DIR), "external-state");
     const externalPath = path.join(externalDir, "sessions.json");
     await fs.mkdir(sessionsDir, { recursive: true });
     await fs.mkdir(externalDir, { recursive: true });
@@ -315,7 +315,7 @@ describe("doctor SQLite maintenance lock", () => {
       const fixture = await createLockFixture();
       const sessionsDir = fixture.path("agents", "main", "agent");
       const targetPath = path.join(sessionsDir, "sidecar-target");
-      const sidecarPath = path.join(sessionsDir, "aurotrone-agent.sqlite-wal");
+      const sidecarPath = path.join(sessionsDir, "max-agent.sqlite-wal");
       await fs.mkdir(sessionsDir, { recursive: true });
       await fs.writeFile(targetPath, "owned target\n", "utf8");
       await fs.symlink(targetPath, sidecarPath);
@@ -327,7 +327,7 @@ describe("doctor SQLite maintenance lock", () => {
   it.skipIf(process.platform === "win32")(
     "keeps mutation roots when observations include a narrower root",
     async () => {
-      const root = tempDirs.make("aurotrone-doctor-observation-root-");
+      const root = tempDirs.make("max-doctor-observation-root-");
       const physical = path.join(root, "physical");
       const alias = path.join(root, "alias");
       await fs.mkdir(physical);
@@ -355,16 +355,16 @@ describe("doctor SQLite maintenance lock", () => {
       const agentsDir = fixture.path("agents");
       const realAgentDir = fixture.path("real-main");
       const aliasedAgentDir = path.join(agentsDir, "main");
-      const databasePath = path.join(aliasedAgentDir, "agent", "aurotrone-agent.sqlite");
+      const databasePath = path.join(aliasedAgentDir, "agent", "max-agent.sqlite");
       await fs.mkdir(path.dirname(path.join(realAgentDir, "agent", "placeholder")), {
         recursive: true,
       });
       await fs.mkdir(agentsDir, { recursive: true });
-      await fs.writeFile(path.join(realAgentDir, "agent", "aurotrone-agent.sqlite"), "owned\n");
+      await fs.writeFile(path.join(realAgentDir, "agent", "max-agent.sqlite"), "owned\n");
       await fs.symlink(realAgentDir, aliasedAgentDir, "dir");
       await expectPathRefused(fixture, databasePath, /symbolic-link path component/);
       await expect(
-        fs.readFile(path.join(realAgentDir, "agent", "aurotrone-agent.sqlite"), "utf8"),
+        fs.readFile(path.join(realAgentDir, "agent", "max-agent.sqlite"), "utf8"),
       ).resolves.toBe("owned\n");
     },
   );

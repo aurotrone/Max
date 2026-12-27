@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 
 export type ResponsesRequestLifecycle = {
   beforeDispatch(signal?: AbortSignal): Promise<void>;
@@ -7,7 +7,7 @@ export type ResponsesRequestLifecycle = {
   settle(): Promise<void>;
 };
 
-const lifecycleKey = Symbol("aurotrone.responsesRequestLifecycle");
+const lifecycleKey = Symbol("max.responsesRequestLifecycle");
 
 export const responsesRequestLifecycle = {
   set(options: object, lifecycle: ResponsesRequestLifecycle): void {

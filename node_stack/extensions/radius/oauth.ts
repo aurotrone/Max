@@ -2,19 +2,19 @@ import {
   MAX_TIMER_TIMEOUT_MS,
   positiveSecondsToSafeMilliseconds,
   resolveExpiresAtMsFromDurationMs,
-} from "aurotrone/plugin-sdk/number-runtime";
-import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { ProviderAuthFailure, type OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
-import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/number-runtime";
+import type { ProviderAuthContext } from "max/plugin-sdk/plugin-entry";
+import { ProviderAuthFailure, type OAuthCredential } from "max/plugin-sdk/provider-auth";
+import { readProviderJsonObjectResponse } from "max/plugin-sdk/provider-http";
 import {
   createOAuthRefreshError,
   createOAuthRefreshResponseError,
   type OAuthCredentials,
   throwIfOAuthLoginAborted,
-} from "aurotrone/plugin-sdk/provider-oauth-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asFiniteNumberInRange } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { sleep } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/provider-oauth-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { asFiniteNumberInRange } from "max/plugin-sdk/string-coerce-runtime";
+import { sleep } from "max/plugin-sdk/text-utility-runtime";
 
 const OAUTH_BASE_URL = "https://radius.pi.dev/v1/oauth";
 const CLIENT_ID = "pi-gateway";

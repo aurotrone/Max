@@ -1,7 +1,7 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { PluginRuntimeApplicationError } from "../plugins/lifecycle.js";
 import { createServiceRegistration } from "../plugins/services.test-support.js";
 import { createTestRegistry } from "../test-utils/channel-plugins.js";
@@ -26,11 +26,11 @@ export function registerGatewayTargetedServiceReloadTests({
     it("keeps mixed reload state old until the plugin replacement commit", async () => {
       const events: string[] = [];
       const gate = createEnteredGate();
-      const sourceConfig: AurotroneConfig = {
+      const sourceConfig: MaxConfig = {
         plugins: { enabled: true },
         hooks: { enabled: true, token: "token", path: "/next" },
       };
-      const nextConfig: AurotroneConfig = {
+      const nextConfig: MaxConfig = {
         ...sourceConfig,
         plugins: {
           enabled: true,
@@ -155,7 +155,7 @@ export function registerGatewayTargetedServiceReloadTests({
             return makePluginReloadResult({ runtime });
           },
         });
-        const nextConfig: AurotroneConfig = { diagnostics: { otel: { enabled: false } } };
+        const nextConfig: MaxConfig = { diagnostics: { otel: { enabled: false } } };
         try {
           const applying = handlers.applyHotReload(
             createHotTailPlan({

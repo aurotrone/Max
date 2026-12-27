@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { fileURLToPath } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { observeCronJobCommits } from "../../test/helpers/cron/runtime-mutation.js";
 import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
@@ -18,9 +18,9 @@ import {
 import { enqueueCommandInLane, setCommandLaneConcurrency } from "../process/command-queue.js";
 import { CommandLane } from "../process/lanes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { executeAurotroneStateWorker } from "../state/aurotrone-state-worker-store.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { executeMaxStateWorker } from "../state/max-state-worker-store.js";
 import type { CronEventInput, CronEventRunOptions } from "./event-source.js";
 import { cronTestDeps, cronTestInput } from "./service.fixture-builders.test-support.js";
 import { CronService } from "./service.js";
@@ -179,8 +179,8 @@ describe("event automation durable admission", () => {
       runtimeSideEffects: true,
       env: {
         ...process.env,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions", import.meta.url)),
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions", import.meta.url)),
       },
       config: {
         plugins: {
@@ -451,7 +451,7 @@ describe("event automation durable admission", () => {
     expect(getCronRunQueueRequests(f.state, { includePendingEvents: true })).toMatchObject([
       { receiptId: requested[0]!.runReceipt.receiptId, event: { input: event } },
     ]);
-    const scheduled = await executeAurotroneStateWorker(captureAurotroneStateWorkerContext(), {
+    const scheduled = await executeMaxStateWorker(captureMaxStateWorkerContext(), {
       type: "cron.schedulerTick",
       input: {
         storeKey: cronStoreKey(f.storePath),
@@ -609,7 +609,7 @@ describe("event automation durable admission", () => {
     async (boundary) => {
       const f = await fixture();
       const { event, options } = await f.claim("rollback-event");
-      const db = openAurotroneStateDatabase().db;
+      const db = openMaxStateDatabase().db;
       const error =
         boundary === "ingress transfer"
           ? "event transfer blocked"

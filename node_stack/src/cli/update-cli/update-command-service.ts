@@ -1,5 +1,5 @@
 import { confirm, isCancel } from "@clack/prompts";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { stylePromptMessage } from "../../../packages/terminal-core/src/prompt-style.js";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
 import {
@@ -95,7 +95,7 @@ export async function tryInstallShellCompletion(opts: {
   } catch (err) {
     cacheFailed(`Completion cache update failed: ${formatErrorMessage(err)}`);
     if (!opts.jsonMode) {
-      const completionCacheRefreshCommand = formatCliCommand("aurotrone completion --write-state");
+      const completionCacheRefreshCommand = formatCliCommand("max completion --write-state");
       defaultRuntime.log(
         theme.warn(
           `Completion cache update failed: ${formatErrorMessage(err)}. Update will continue; retry with: ${completionCacheRefreshCommand}`,
@@ -131,7 +131,7 @@ export async function tryInstallShellCompletion(opts: {
       if (isCancel(shouldInstall) || !shouldInstall) {
         defaultRuntime.log(
           theme.muted(
-            `Skipped. Run \`${formatCliCommand("aurotrone completion --install")}\` later to enable.`,
+            `Skipped. Run \`${formatCliCommand("max completion --install")}\` later to enable.`,
           ),
         );
         return failure;
@@ -148,7 +148,7 @@ export async function tryInstallShellCompletion(opts: {
     const message = formatErrorMessage(err);
     defaultRuntime.log(
       theme.warn(
-        `Shell completion refresh failed: ${message}. Update will continue. Resolve the reported error before retrying: ${formatCliCommand("aurotrone completion --write-state --install")}`,
+        `Shell completion refresh failed: ${message}. Update will continue. Resolve the reported error before retrying: ${formatCliCommand("max completion --write-state --install")}`,
       ),
     );
     return message;
@@ -269,7 +269,7 @@ export async function maybeRestartService(
       recordServiceReconciliationWarning(
         activation.result,
         activation.serviceEnv,
-        `The previous service installation was not restarted automatically because update state may have changed. Inspect \`${formatCliCommand("aurotrone gateway status --deep", activation.serviceEnv)}\` before choosing a recovery installation.`,
+        `The previous service installation was not restarted automatically because update state may have changed. Inspect \`${formatCliCommand("max gateway status --deep", activation.serviceEnv)}\` before choosing a recovery installation.`,
       );
     }
     await recordFailedUpdateGatewayState(params.opts.run, activation.serviceEnv, assertCurrent);
@@ -281,7 +281,7 @@ export async function maybeRestartService(
     recordServiceReconciliationWarning(
       activation.result,
       activation.serviceEnv,
-      `SERVICE-DEFINITION: ${refusal.message} The updated installation is kept; after resolving the service hold, run \`${formatCliCommand("aurotrone gateway start", activation.serviceEnv)}\`. Gateway readiness remains unverified.`,
+      `SERVICE-DEFINITION: ${refusal.message} The updated installation is kept; after resolving the service hold, run \`${formatCliCommand("max gateway start", activation.serviceEnv)}\`. Gateway readiness remains unverified.`,
     );
     if (!lastVerification) {
       await recordFailedUpdateGatewayState(params.opts.run, activation.serviceEnv, assertCurrent);
@@ -452,7 +452,7 @@ export async function maybeRestartService(
         recordServiceReconciliationWarning(
           activation.result,
           activation.serviceEnv,
-          `Package update installed; Gateway observation unavailable with --no-restart: ${formatErrorMessage(error)}. Run aurotrone gateway status --deep after startup completes.`,
+          `Package update installed; Gateway observation unavailable with --no-restart: ${formatErrorMessage(error)}. Run max gateway status --deep after startup completes.`,
         );
       }
     }
@@ -546,7 +546,7 @@ export async function maybeRestartService(
         }
         const warning =
           `Failed to reconcile gateway service with ${activation.result.root ?? "the updated install"}: ${run?.interrupted ? "the update was interrupted before the service restart finished" : String(err)}. ` +
-          `Run \`${formatCliCommand("aurotrone gateway install --force", activation.serviceEnv)}\`, then \`${formatCliCommand("aurotrone gateway restart", activation.serviceEnv)}\`.`;
+          `Run \`${formatCliCommand("max gateway install --force", activation.serviceEnv)}\`, then \`${formatCliCommand("max gateway restart", activation.serviceEnv)}\`.`;
         recordServiceReconciliationWarning(activation.result, activation.serviceEnv, warning);
         if (activation.serviceRuntimeRefreshRequired) {
           params.onVerificationFailure?.("service-runtime-refresh-failed");
@@ -711,7 +711,7 @@ export async function maybeRestartService(
     }
     defaultRuntime.error(
       `Gateway: restart failed: ${String(err)}. Code update remains installed; a service stopped for update may still be stopped. ` +
-        `Run \`${formatCliCommand("aurotrone gateway status --deep", activation.serviceEnv)}\` and ask its service owner to restart it manually.`,
+        `Run \`${formatCliCommand("max gateway status --deep", activation.serviceEnv)}\` and ask its service owner to restart it manually.`,
     );
     return await failed();
   }

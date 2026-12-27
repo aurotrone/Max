@@ -16,7 +16,7 @@ beforeEach(() => {
     proofDir = createControlUiE2eArtifactDir("chat-startup-progress");
   }
 });
-const capture = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const capture = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 suite.define(() => {
   it("keeps observed run activity separate from the next turn", async () => {
@@ -74,8 +74,8 @@ suite.define(() => {
         phase: "commentary",
         content: progress,
         timestamp: Date.now(),
-        __aurotrone: { id: "workspace-progress-message", seq: 2, runId },
-        aurotroneStreamFallback: {
+        __max: { id: "workspace-progress-message", seq: 2, runId },
+        maxStreamFallback: {
           source: "segment",
           itemId: "workspace-progress",
           replacementText: progress,
@@ -276,7 +276,7 @@ suite.define(() => {
         message: {
           role: "user",
           content: [{ type: "text", text: "Workspace check requested." }],
-          __aurotrone: { id: "synthetic-peer-message", seq: 3 },
+          __max: { id: "synthetic-peer-message", seq: 3 },
         },
         messageId: "synthetic-peer-message",
         messageSeq: 3,

@@ -7,22 +7,22 @@ import {
   createConfigWriteAuditRecordBase,
   finalizeConfigWriteAuditRecord,
 } from "../config/io.audit.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import { createTestModelDefinition } from "./test-runtime-config-helpers.js";
 
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 it("strips an audit-proven generated fallback row and rematerializes catalog capabilities", async () => {
   await withDoctorConfigPreflightHome(async (home) => {
     await withEnvAsync(
       {
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
       },
       async () => {
         const model = createTestModelDefinition("gpt-5.6-sol", {
@@ -36,7 +36,7 @@ it("strips an audit-proven generated fallback row and rematerializes catalog cap
           baseUrl: "https://chatgpt.com/backend-api/codex",
           models: [model],
         };
-        const configPath = await writeAurotroneConfig(home, {
+        const configPath = await writeMaxConfig(home, {
           gateway: { mode: "local" },
           models: { providers: { openai: provider } },
         });
@@ -71,7 +71,7 @@ it("strips an audit-proven generated fallback row and rematerializes catalog cap
             pid: 1,
             ppid: 0,
             cwd: "/tmp",
-            argv: ["aurotrone", "update", "finalize", "--yes", "--channel", "dev"],
+            argv: ["max", "update", "finalize", "--yes", "--channel", "dev"],
             execArgv: [],
           },
         });

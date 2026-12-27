@@ -44,7 +44,7 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "settings/profile");
         await gateway.waitForRequest("users.personalFile.get");
-        const section = page.locator("aurotrone-personal-instructions");
+        const section = page.locator("max-personal-instructions");
         await section.waitFor();
         const editor = section.getByRole("textbox", { name: "Personal instructions", exact: true });
         const saveButton = section.getByRole("button", { name: "Save", exact: true });
@@ -62,7 +62,7 @@ suite.define(() => {
         expect(await error.textContent()).toContain("Could not read personal instructions");
         expect(await editor.count()).toBe(0);
         const needlessRecovery = await copyAdvice.count();
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(page, section, [error], {
             animations: "disabled",
             scrollTo: section,

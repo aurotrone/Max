@@ -15,28 +15,28 @@ assert(
   fs.existsSync("/.dockerenv") || fs.existsSync("/run/.containerenv"),
   "requires an isolated container",
 );
-const sourceTarball = process.env.AUROTRONE_CURRENT_PACKAGE_TGZ;
+const sourceTarball = process.env.MAX_CURRENT_PACKAGE_TGZ;
 assert(sourceTarball, "missing packed current checkout");
-const artifacts = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+const artifacts = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
 assert(artifacts, "missing artifact directory");
-const crash = process.env.AUROTRONE_UPGRADE_SURVIVOR_RELEASE_CASE === "crash";
-const fixtureRoot = "/tmp/aurotrone-release-fixtures";
+const crash = process.env.MAX_UPGRADE_SURVIVOR_RELEASE_CASE === "crash";
+const fixtureRoot = "/tmp/max-release-fixtures";
 const fixture = JSON.parse(fs.readFileSync(path.join(fixtureRoot, "fixture.json"), "utf8"));
 fixture.next.tarball = path.join(fixtureRoot, "next.tgz");
 const expected = crash ? fixture.previous : fixture.next;
 fs.mkdirSync(artifacts, { recursive: true });
-// aurotrone-temp-dir: allow standalone Docker lane owns its runtime until container removal.
+// max-temp-dir: allow standalone Docker lane owns its runtime until container removal.
 
 const root = fs.mkdtempSync(
-  path.join(process.geteuid?.() === 0 ? "/opt" : os.tmpdir(), "aurotrone-release-survivor-"),
+  path.join(process.geteuid?.() === 0 ? "/opt" : os.tmpdir(), "max-release-survivor-"),
 );
-const state = path.join(root, "home", ".aurotrone");
+const state = path.join(root, "home", ".max");
 const prefix = path.join(root, "prefix");
 fs.mkdirSync(state, { recursive: true });
 const env = Object.fromEntries(
   Object.entries(process.env).filter(
     ([key]) =>
-      !key.startsWith("AUROTRONE_") &&
+      !key.startsWith("MAX_") &&
       !/^npm_config_/iu.test(key) &&
       !["DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR"].includes(key),
   ),
@@ -44,11 +44,11 @@ const env = Object.fromEntries(
 Object.assign(env, {
   HOME: path.join(root, "home"),
   PATH: `${prefix}/bin:${process.env.PATH}`,
-  AUROTRONE_STATE_DIR: state,
-  AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
-  AUROTRONE_DISABLE_BONJOUR: "1",
-  AUROTRONE_NO_ONBOARD: "1",
-  AUROTRONE_NO_PROMPT: "1",
+  MAX_STATE_DIR: state,
+  MAX_CONFIG_PATH: path.join(state, "max.json"),
+  MAX_DISABLE_BONJOUR: "1",
+  MAX_NO_ONBOARD: "1",
+  MAX_NO_PROMPT: "1",
   CI: "true",
 });
 const save = (name, value) =>
@@ -90,8 +90,8 @@ const ready = async () => {
     return false;
   }
 };
-const database = path.join(state, "state", "aurotrone.sqlite");
-const agentPath = path.join(state, "agents", "main", "agent", "aurotrone-agent.sqlite");
+const database = path.join(state, "state", "max.sqlite");
+const agentPath = path.join(state, "agents", "main", "agent", "max-agent.sqlite");
 const agentSession = "agent:main:release-survivor";
 const agentIdentity = () => {
   const { dev, ino } = fs.statSync(agentPath);
@@ -136,10 +136,10 @@ const seedConfig = (gatewayPort) => ({
 
 async function reportBackwardRead(previous, previousBuild) {
   const probeHome = path.join(root, "backward-read");
-  const probeState = path.join(probeHome, ".aurotrone");
-  const snapshot = path.join(probeState, "state", "aurotrone.sqlite");
+  const probeState = path.join(probeHome, ".max");
+  const snapshot = path.join(probeState, "state", "max.sqlite");
   const probePort = 28789;
-  const args = [path.join(previous, "aurotrone.mjs"), "gateway", "run", "--port", String(probePort)];
+  const args = [path.join(previous, "max.mjs"), "gateway", "run", "--port", String(probePort)];
   const receipt = {
     scope: "shared-state-database-only",
     result: "unproven",
@@ -171,11 +171,11 @@ async function reportBackwardRead(previous, previousBuild) {
       PATH: env.PATH.split(path.delimiter)
         .filter((entry) => entry !== path.join(prefix, "bin"))
         .join(path.delimiter),
-      AUROTRONE_STATE_DIR: probeState,
-      AUROTRONE_CONFIG_PATH: path.join(probeState, "aurotrone.json"),
-      AUROTRONE_RELEASE_LAUNCHER_FORWARDED: "1",
+      MAX_STATE_DIR: probeState,
+      MAX_CONFIG_PATH: path.join(probeState, "max.json"),
+      MAX_RELEASE_LAUNCHER_FORWARDED: "1",
     };
-    fs.writeFileSync(probeEnv.AUROTRONE_CONFIG_PATH, JSON.stringify(seedConfig(probePort)));
+    fs.writeFileSync(probeEnv.MAX_CONFIG_PATH, JSON.stringify(seedConfig(probePort)));
     const source = new DatabaseSync(database, { readOnly: true });
     const checkpoint = setInterval(() => {}, 100);
     try {
@@ -209,7 +209,7 @@ async function reportBackwardRead(previous, previousBuild) {
       if (receipt.ready) {
         identity = startNodeFixture(
           [
-            path.join(previous, "aurotrone.mjs"),
+            path.join(previous, "max.mjs"),
             "gateway",
             "probe",
             "--url",
@@ -244,7 +244,7 @@ async function reportBackwardRead(previous, previousBuild) {
     receipt.exitCode = gateway.child.exitCode;
     receipt.signal = gateway.child.signalCode;
     const output = gateway.output();
-    const refusal = output.match(/Refused by Aurotrone (\S+)(?: \(([^)\n]+)\))? installed at /u);
+    const refusal = output.match(/Refused by Max (\S+)(?: \(([^)\n]+)\))? installed at /u);
     const refusedByT =
       refusal?.[1] === fixture.previous.version && output.includes(`${refusal[0]}${previous}.`);
     if (refusedByT) {
@@ -325,16 +325,16 @@ try {
     [
       path.resolve("scripts/e2e/lib/plugins/npm-registry-server.mjs"),
       path.join(root, "registry.port"),
-      "aurotrone",
+      "max",
       fixture.previous.version,
       sourceTarball,
-      "aurotrone",
+      "max",
       fixture.next.version,
       fixture.next.tarball,
     ],
     "registry.log",
     {
-      env: { ...env, AUROTRONE_NPM_REGISTRY_UPSTREAM: "https://registry.npmjs.org" },
+      env: { ...env, MAX_NPM_REGISTRY_UPSTREAM: "https://registry.npmjs.org" },
       stdio: ["ignore", "ignore", "inherit", "ipc"],
     },
   );
@@ -348,20 +348,20 @@ try {
     path.join(env.HOME, ".npmrc"),
     `registry=http://127.0.0.1:${registryPort}\nprefix=${prefix}\ncache=${root}/npm-cache\n`,
   );
-  fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, JSON.stringify(seedConfig(port)));
+  fs.writeFileSync(env.MAX_CONFIG_PATH, JSON.stringify(seedConfig(port)));
   await command(
     "npm",
     ["install", "--global", sourceTarball, "--no-audit", "--no-fund"],
     "install.log",
   );
-  await command("npm", ["view", "aurotrone", "dist-tags", "--json"], "registry-dist-tags.json");
+  await command("npm", ["view", "max", "dist-tags", "--json"], "registry-dist-tags.json");
   await command(
     "npm",
-    ["view", "aurotrone", "dist-tags", "--json", "--registry=https://registry.npmjs.org"],
+    ["view", "max", "dist-tags", "--json", "--registry=https://registry.npmjs.org"],
     "public-dist-tags.json",
   );
-  assert(!Object.hasOwn(env, "AUROTRONE_UPDATE_PACKAGE_SPEC"), "CLI target override present");
-  const bootstrap = start("aurotrone", ["gateway", "run"], "gateway.log", { detached: true });
+  assert(!Object.hasOwn(env, "MAX_UPDATE_PACKAGE_SPEC"), "CLI target override present");
+  const bootstrap = start("max", ["gateway", "run"], "gateway.log", { detached: true });
   await waitFor(ready, "T did not initialize its state");
   const stopped = once(bootstrap, "exit");
   assert(bootstrap.pid, "T bootstrap did not start");
@@ -387,12 +387,12 @@ try {
   if (crash) {
     fs.writeFileSync(path.join(path.dirname(database), "crash-after-migration.json"), "{}");
   }
-  const gateway = start("aurotrone", ["gateway", "run"], "gateway.log", { detached: true });
+  const gateway = start("max", ["gateway", "run"], "gateway.log", { detached: true });
   await waitFor(ready, "T did not become ready");
   assert.equal(gateway.exitCode, null, "T exited before the API update");
   let agentBefore;
   if (crash) {
-    const codeRoot = path.join(prefix, "lib", "node_modules", "aurotrone");
+    const codeRoot = path.join(prefix, "lib", "node_modules", "max");
     const created = await gatewayCall(codeRoot, "sessions.create", {
       agentId: "main",
       key: agentSession,
@@ -429,11 +429,11 @@ try {
     !fs
       .readFileSync(`/proc/${gateway.pid}/environ`, "utf8")
       .split("\0")
-      .some((entry) => entry.startsWith("AUROTRONE_UPDATE_PACKAGE_SPEC=")),
+      .some((entry) => entry.startsWith("MAX_UPDATE_PACKAGE_SPEC=")),
     "Gateway target override present",
   );
   const startedAt = Date.now();
-  await command("aurotrone", ["update", "--yes", "--json"], "update-cli.json", crash ? 1 : 0);
+  await command("max", ["update", "--yes", "--json"], "update-cli.json", crash ? 1 : 0);
   const row = await waitFor(
     () => {
       const current = readRun();
@@ -452,7 +452,7 @@ try {
   assert.equal(verification.runningVersion, expected.version);
   assert.equal(verification.booted, true);
   await waitFor(ready, "expected Gateway is not serving");
-  await command("aurotrone", ["gateway", "status", "--json"], "serving.json");
+  await command("max", ["gateway", "status", "--json"], "serving.json");
   assert.equal(
     JSON.parse(fs.readFileSync(path.join(artifacts, "serving.json"), "utf8")).gateway.version,
     expected.version,
@@ -535,12 +535,12 @@ try {
   assert.equal(trial.phase, crash ? "rolled-back" : "committed");
   assert.equal(trial.buildId, fixture.next.buildId);
   const previous = path.resolve(releasePrefix, trial.previous);
-  assert(fs.existsSync(path.join(previous, "aurotrone.mjs")), "previous release was not retained");
+  assert(fs.existsSync(path.join(previous, "max.mjs")), "previous release was not retained");
   const previousBuild = JSON.parse(
     fs.readFileSync(path.join(previous, "dist", "build-info.json"), "utf8"),
   );
   assert.equal(previousBuild.buildId, fixture.previous.buildId);
-  const selected = fs.realpathSync(path.join(releasePrefix, "aurotrone"));
+  const selected = fs.realpathSync(path.join(releasePrefix, "max"));
   assert.equal(
     JSON.parse(fs.readFileSync(path.join(selected, "dist", "build-info.json"), "utf8")).buildId,
     expected.buildId,
@@ -676,7 +676,7 @@ try {
   for (const child of children.toReversed()) {
     if (child.exitCode === null && child.signalCode === null) {
       if (
-        child.spawnargs[0] === "aurotrone" &&
+        child.spawnargs[0] === "max" &&
         child.spawnargs[1] === "gateway" &&
         child.spawnargs[2] === "run"
       ) {

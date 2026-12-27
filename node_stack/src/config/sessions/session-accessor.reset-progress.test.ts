@@ -9,8 +9,8 @@ import {
   writeSessionProgressCard,
 } from "../../session-cards/progress-card-store.js";
 import { onSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import * as sessions from "./session-accessor.js";
 import { appendTranscriptMessageSync } from "./session-accessor.sqlite-transcript-write.kernel.js";
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
@@ -22,7 +22,7 @@ it.each([
   ["batched", "clear", true],
   ["batched", "preserve-tail", false],
 ] as const)("%s %s reset owns the card lifetime (rollback=%s)", (writer, context, rollback) =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     const sessionKey = "agent:main:reset-progress";
     const sessionId = "same-reset-session";
     const storePath = path.join(state.sessionsDir(), "sessions.json");
@@ -34,7 +34,7 @@ it.each([
       eventId: "retained-message",
       message: { role: "user", content: "history" },
     });
-    const database = openAurotroneAgentDatabase({
+    const database = openMaxAgentDatabase({
       agentId: "main",
       path: resolveSqliteTargetFromSessionStorePath(storePath, { agentId: "main" }).path,
     });

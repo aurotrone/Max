@@ -4,8 +4,8 @@ import { createServer } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { coerceErrorMessage, toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import type { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
+import { coerceErrorMessage, toErrorObject } from "@max/normalization-core/error-coercion";
+import type { GatewayClient } from "max/plugin-sdk/gateway-runtime";
 import {
   createQaBusState,
   createQaChannelTransport,
@@ -15,7 +15,7 @@ import {
   startQaMockOpenAiServer,
   type QaEvidenceSummaryJson,
 } from "../../../../extensions/qa-lab/api.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { collectErrorGraphCandidates } from "../../../../src/infra/errors.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import {
@@ -173,13 +173,13 @@ async function waitForConfigPublication(gateway: WireGateway, previousHash: stri
 }
 
 function buildGenerationConfig(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   generation: Generation;
   pluginDir: string;
   tracePath: string;
   barrierPath: string;
   mockProviderBaseUrl: string;
-}): AurotroneConfig {
+}): MaxConfig {
   const { config, generation, pluginDir, tracePath, barrierPath, mockProviderBaseUrl } = params;
   const providerConfig = config.models?.providers?.[PROVIDER_ID];
   return {
@@ -240,7 +240,7 @@ function buildGenerationConfig(params: {
         model: { primary: MODEL_REF, fallbacks: [] },
         models: {
           ...config.agents?.defaults?.models,
-          [MODEL_REF]: { agentRuntime: { id: "aurotrone" } },
+          [MODEL_REF]: { agentRuntime: { id: "max" } },
         },
       },
     },
@@ -258,13 +258,13 @@ async function hotPublishGeneration(params: {
 }): Promise<{ pidBefore: number; pidAfter: number }> {
   const before = (await params.gateway.call("system.info", {})) as { pid?: number };
   const previous = (await params.gateway.call("config.get", {})) as { hash?: string };
-  const config = JSON.parse(await fs.readFile(params.gateway.configPath, "utf8")) as AurotroneConfig;
+  const config = JSON.parse(await fs.readFile(params.gateway.configPath, "utf8")) as MaxConfig;
   const pluginEntry = config.plugins?.entries?.[PLUGIN_ID];
   const providerConfig = config.models?.providers?.[PROVIDER_ID];
   if (!pluginEntry?.config || !providerConfig) {
     throw new Error("generation A config was not installed before hot publish");
   }
-  const next: AurotroneConfig = {
+  const next: MaxConfig = {
     ...config,
     plugins: {
       ...config.plugins,
@@ -310,12 +310,12 @@ async function hotPublishChannelCredential(params: {
 }): Promise<{ pidBefore: number; pidAfter: number }> {
   const before = (await params.gateway.call("system.info", {})) as { pid?: number };
   const previous = (await params.gateway.call("config.get", {})) as { hash?: string };
-  const config = JSON.parse(await fs.readFile(params.gateway.configPath, "utf8")) as AurotroneConfig;
+  const config = JSON.parse(await fs.readFile(params.gateway.configPath, "utf8")) as MaxConfig;
   const providerConfig = config.models?.providers?.[PROVIDER_ID];
   if (!providerConfig) {
     throw new Error("worker generation provider was missing before credential reload");
   }
-  const next: AurotroneConfig = {
+  const next: MaxConfig = {
     ...config,
     models: {
       ...config.models,
@@ -447,8 +447,8 @@ async function readMockRequests(baseUrl: string) {
 }
 
 async function runProof(options: ProducerOptions) {
-  // aurotrone-temp-dir: standalone QA producer owns and removes this fixture root.
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-worker-generation-"));
+  // max-temp-dir: standalone QA producer owns and removes this fixture root.
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-worker-generation-"));
   const tracePath = path.join(options.artifactBase, `${SCENARIO_ID}-trace.jsonl`);
   const barrierPath = path.join(root, "auth-preparation-barrier");
   const pluginDir = path.join(

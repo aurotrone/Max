@@ -255,7 +255,7 @@ function IconPreviews() {
                   src={previews().favicon ?? inferControlUiPublicAssetPath("favicon-32.png")}
                   label={t("configView.appearance.tabIcon.faviconPreview")}
                 />
-                <span class="text-ellipsis">Aurotrone</span>
+                <span class="text-ellipsis">Max</span>
                 <IconButton
                   class="settings-tab-icon__browser-close"
                   label={t("configView.appearance.tabIcon.closePreviewTab")}

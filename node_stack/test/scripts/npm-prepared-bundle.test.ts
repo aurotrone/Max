@@ -44,7 +44,7 @@ afterEach(() => {
   pnpmPack.observer = undefined;
   pnpmPack.calls.length = 0;
 });
-const repository = "aurotrone/aurotrone";
+const repository = "max/Max";
 const sourceSha = "a".repeat(40);
 const toolingSha = "b".repeat(40);
 const workflowPath = ".github/workflows/full-release-validation.yml";
@@ -155,7 +155,7 @@ function packageSourceFixture(
   const git = fixtureGit(sourceDir, "Release fixture", "release-fixture@example.invalid");
   git("init", "--quiet");
   write("package.json", {
-    name: "aurotrone",
+    name: "max",
     version: packageVersion,
     ...(dependencies ? { dependencies } : {}),
   });
@@ -236,14 +236,14 @@ async function bundleFixture(callerWorkflowPath = workflowPath, npmDistTag = "be
     tarballName,
     tarballSha256: hash(bytes),
   });
-  const corePackage = packageEntry("@aurotrone/ai", "aurotrone-ai-2026.8.1.tgz", aiTarball);
+  const corePackage = packageEntry("@max/ai", "max-ai-2026.8.1.tgz", aiTarball);
   const manifest = {
-    schema: "aurotrone.npm-package-bundle/v1",
+    schema: "max.npm-package-bundle/v1",
     producer,
     releaseTag: "v2026.8.1",
     releaseSha: sourceSha,
     npmDistTag,
-    ...packageEntry("aurotrone", "aurotrone-2026.8.1.tgz", tarball),
+    ...packageEntry("max", "max-2026.8.1.tgz", tarball),
     corePackageTarballs: [corePackage],
     dependencyTarballs: [corePackage],
   };
@@ -254,7 +254,7 @@ async function bundleFixture(callerWorkflowPath = workflowPath, npmDistTag = "be
   ]);
   const { archive, artifact, metadata } = await artifactFixture(
     "78",
-    "aurotrone-npm-package-12-2",
+    "max-npm-package-12-2",
     files,
   );
   const descriptor = {
@@ -262,7 +262,7 @@ async function bundleFixture(callerWorkflowPath = workflowPath, npmDistTag = "be
     source: { sha: sourceSha },
     artifact,
     package: {
-      name: "aurotrone",
+      name: "max",
       fileName: manifest.tarballName,
       sha256: hash(tarball),
       version: manifest.packageVersion,
@@ -329,7 +329,7 @@ async function qualificationFixture<
     );
     const { archive, artifact, metadata } = await artifactFixture(
       id,
-      `aurotrone-npm-${kind}-proof-${producer.runId}-${producer.runAttempt}`,
+      `max-npm-${kind}-proof-${producer.runId}-${producer.runAttempt}`,
       entries,
     );
     archives.set(id, { archive, metadata });
@@ -487,7 +487,7 @@ function writeBundleInput(fixture: BundleFixture, prefix: string) {
 }
 
 it("reuses successful preparation and source jobs after parent failure", async () => {
-  const fixture = await bundleFixture(".github/workflows/aurotrone-npm-release.yml");
+  const fixture = await bundleFixture(".github/workflows/max-npm-release.yml");
   Object.assign(fixture.run, { status: "completed", conclusion: "failure" });
   const downloaded = await downloadFixture(fixture, join(tempDirs.make("npm-retry-"), "prepared"), {
     releaseTag: fixture.manifest.releaseTag,
@@ -511,7 +511,7 @@ it.each([
   ["completed", "failure"],
   ["in_progress", null],
 ])("requires a successful parent for publication (%s/%s)", async (status, conclusion) => {
-  const fixture = await bundleFixture(".github/workflows/aurotrone-npm-release.yml");
+  const fixture = await bundleFixture(".github/workflows/max-npm-release.yml");
   Object.assign(fixture.run, { status, conclusion });
   fixture.job.name = "Qualify prepared npm package";
   const options = publicationOptions(fixture);
@@ -607,7 +607,7 @@ it("seals the level 12 gzip for an already ordered core tarball", () => {
     ...fixture,
     runRootPack(directory: string, destination: string) {
       packSourcePackage(directory, destination);
-      const path = join(destination, "aurotrone-2026.8.33.tgz");
+      const path = join(destination, "max-2026.8.33.tgz");
       original = gzipSync(gunzipSync(readFileSync(path)), { level: 0 });
       writeFileSync(path, original);
     },
@@ -623,7 +623,7 @@ it.each(["content", "mode", "link", "duplicate", "malformed", "larger"])(
   "protects the original core tarball when recompression yields %s",
   (scenario) => {
     const fixture = packageSourceFixture("2026.8.33");
-    const path = join(fixture.outputDir, "aurotrone-2026.8.33.tgz");
+    const path = join(fixture.outputDir, "max-2026.8.33.tgz");
     let original = Buffer.alloc(0);
     let candidate: Buffer;
     const prepare = () =>
@@ -690,7 +690,7 @@ it("packs repeated core files together without changing any file", () => {
       for (const [name, contents] of Object.entries(files)) {
         writeFileSync(join(staging, "package", name), contents);
       }
-      const path = join(destination, "aurotrone-2026.8.33.tgz");
+      const path = join(destination, "max-2026.8.33.tgz");
       const names = ["package.json", ...Object.keys(files)].map((name) => `package/${name}`);
       execFileSync("tar", ["-czf", path, "-C", staging, ...names], {
         env: { ...process.env, COPYFILE_DISABLE: "1" },
@@ -745,7 +745,7 @@ it("drops bundled type and map files unless the package inventory lists them", (
         "tar",
         [
           "-czf",
-          join(destination, "aurotrone-2026.8.33.tgz"),
+          join(destination, "max-2026.8.33.tgz"),
           "-C",
           staging,
           ...names.map((name) => `package/${name}`),
@@ -804,7 +804,7 @@ it("sanitizes with trusted tooling before inventory and hoisted packing", () => 
       fixture.outputDir,
     ],
     cwd: fixture.sourceDir,
-    env: expect.objectContaining({ AUROTRONE_PREPACK_PREPARED: "1" }),
+    env: expect.objectContaining({ MAX_PREPACK_PREPARED: "1" }),
   });
 
   expect(existsSync(marker)).toBe(false);
@@ -815,17 +815,17 @@ it.each([true, false])(
   "prepares a legacy root shrinkwrap before sealing (has shrinkwrap=%s)",
   (hasShrinkwrap) => {
     const version = "2026.7.34";
-    const fixture = packageSourceFixture(version, undefined, { "@aurotrone/ai": version });
-    fixture.write("packages/ai/package.json", { name: "@aurotrone/ai", version });
+    const fixture = packageSourceFixture(version, undefined, { "@max/ai": version });
+    fixture.write("packages/ai/package.json", { name: "@max/ai", version });
     if (hasShrinkwrap) {
-      fixture.write("npm-shrinkwrap.json", runtimeLock("@aurotrone/ai", "2026.7.33"));
+      fixture.write("npm-shrinkwrap.json", runtimeLock("@max/ai", "2026.7.33"));
     }
     const prepareRootShrinkwrap = vi.fn(({ aiTarballPath }: { aiTarballPath: string }) => {
       expect(existsSync(aiTarballPath)).toBe(true);
       const shrinkwrapPath = join(fixture.sourceDir, "npm-shrinkwrap.json");
       const shrinkwrap = JSON.parse(readFileSync(shrinkwrapPath, "utf8"));
-      shrinkwrap.packages[""].dependencies["@aurotrone/ai"] = version;
-      shrinkwrap.packages["node_modules/@aurotrone/ai"].version = version;
+      shrinkwrap.packages[""].dependencies["@max/ai"] = version;
+      shrinkwrap.packages["node_modules/@max/ai"].version = version;
       writeJson(shrinkwrapPath, shrinkwrap);
     });
 
@@ -851,7 +851,7 @@ it.each([
       directory: fixture.outputDir,
       artifact: {
         id: "78",
-        name: "aurotrone-npm-package-12-2",
+        name: "max-npm-package-12-2",
         digest: "c".repeat(64),
         runId: "12",
         runAttempt: "2",
@@ -949,7 +949,7 @@ it.each([
     generatedAt: "2026-08-01T00:00:00Z",
     sourceSha: scenario === "wrong source" ? "f".repeat(40) : sourceSha,
     packageVersion: fixture.manifest.packageVersion,
-    packages: [{ name: "@aurotrone/acpx", version: fixture.manifest.packageVersion }],
+    packages: [{ name: "@max/acpx", version: fixture.manifest.packageVersion }],
   };
   const proof = await qualificationFixture(
     fixture.descriptor,
@@ -1040,7 +1040,7 @@ it("qualifies exact package bytes with large SDK and npm lock evidence", async (
       qualified: true,
     }),
   ).toMatchObject({
-    schema: "aurotrone.qualified-npm-preflight/v1",
+    schema: "max.qualified-npm-preflight/v1",
     source: { sha: sourceSha },
     preparedBundle: fixture.descriptor,
   });

@@ -8,7 +8,7 @@ import { getPluginRegistryForContext } from "./runtime/gateway-request-scope.js"
 import { pluginToolMatcherCoversTool } from "./tool-hook-matcher.js";
 
 const AGENT_TOOL_RESULT_MIDDLEWARE_RUNTIMES = [
-  "aurotrone",
+  "max",
   "codex",
   "agentsapi",
 ] as const satisfies AgentToolResultMiddlewareRuntime[];

@@ -16,31 +16,31 @@ function requireEnv(name) {
   return value;
 }
 
-const root = requireEnv("AUROTRONE_E2E_ROOT");
-const hostRoot = requireEnv("AUROTRONE_E2E_HOST_ROOT");
-const workspaceAccess = requireEnv("AUROTRONE_E2E_WORKSPACE_ACCESS");
+const root = requireEnv("MAX_E2E_ROOT");
+const hostRoot = requireEnv("MAX_E2E_HOST_ROOT");
+const workspaceAccess = requireEnv("MAX_E2E_WORKSPACE_ACCESS");
 assert.notEqual(root, hostRoot, "DooD proof requires different Gateway and daemon paths");
 assert(["none", "ro", "rw"].includes(workspaceAccess));
-const sandboxImage = requireEnv("AUROTRONE_E2E_SANDBOX_IMAGE");
-const browserImage = requireEnv("AUROTRONE_E2E_BROWSER_IMAGE");
-const sandboxPrefix = requireEnv("AUROTRONE_E2E_SANDBOX_PREFIX");
-const browserPrefix = requireEnv("AUROTRONE_E2E_BROWSER_PREFIX");
-const browserNetwork = requireEnv("AUROTRONE_E2E_BROWSER_NETWORK");
+const sandboxImage = requireEnv("MAX_E2E_SANDBOX_IMAGE");
+const browserImage = requireEnv("MAX_E2E_BROWSER_IMAGE");
+const sandboxPrefix = requireEnv("MAX_E2E_SANDBOX_PREFIX");
+const browserPrefix = requireEnv("MAX_E2E_BROWSER_PREFIX");
+const browserNetwork = requireEnv("MAX_E2E_BROWSER_NETWORK");
 const stateDir = path.join(root, "state");
 const workspaceDir = path.join(root, "workspace");
 const sandboxRoot = path.join(root, "sandboxes");
-const configPath = path.join(stateDir, "aurotrone.json");
-const sessionKey = requireEnv("AUROTRONE_E2E_SESSION_KEY");
+const configPath = path.join(stateDir, "max.json");
+const sessionKey = requireEnv("MAX_E2E_SESSION_KEY");
 const workspaceHash = createHash("sha256").update(workspaceDir).digest("hex").slice(0, 32);
 const scopeKey = `${sessionKey}:workspace:${workspaceHash}`;
 const browserToken = `sandbox-browser-sidecar-${process.pid}`;
-const marker = `AUROTRONE_SANDBOX_BROWSER_SIDECAR_${process.pid}`;
+const marker = `MAX_SANDBOX_BROWSER_SIDECAR_${process.pid}`;
 const ownedContainerNames = new Set();
 
 process.env.HOME = path.join(root, "home");
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_CONFIG_PATH = configPath;
-const { resolveSandboxContext } = await import("aurotrone/plugin-sdk/agent-harness-runtime");
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_CONFIG_PATH = configPath;
+const { resolveSandboxContext } = await import("max/plugin-sdk/agent-harness-runtime");
 
 const config = {
   skills: { load: { extraDirs: [path.join(root, "skill-source")] } },
@@ -115,7 +115,7 @@ async function listTaskContainers() {
     "ps",
     "-a",
     "--filter",
-    `label=aurotrone.sessionKey=${scopeKey}`,
+    `label=max.sessionKey=${scopeKey}`,
     "--format",
     "{{.Names}}",
   ]);
@@ -235,7 +235,7 @@ try {
 
   const skillPath =
     workspaceAccess === "rw"
-      ? "/workspace/.aurotrone/sandbox-skills/skills/mount-proof/SKILL.md"
+      ? "/workspace/.max/sandbox-skills/skills/mount-proof/SKILL.md"
       : "/workspace/skills/mount-proof/SKILL.md";
   const nestedPath =
     workspaceAccess === "none"
@@ -363,7 +363,7 @@ try {
   assert.equal(snapshot.format, "ai", "bridge returned the wrong snapshot format");
   assert.match(snapshot.snapshot, new RegExp(marker), "snapshot did not contain the HTML marker");
 
-  const { stdout: listStdout } = await run("aurotrone", ["sandbox", "list", "--browser", "--json"]);
+  const { stdout: listStdout } = await run("max", ["sandbox", "list", "--browser", "--json"]);
   const listed = JSON.parse(listStdout);
   const browserEntry = listed.browsers?.find(
     (entry) => entry.containerName === first.browser.containerName,
@@ -372,7 +372,7 @@ try {
   assert.equal(browserEntry.sessionKey, scopeKey);
   assert.equal(browserEntry.running, true);
 
-  await run("aurotrone", [
+  await run("max", [
     "sandbox",
     "recreate",
     "--browser",

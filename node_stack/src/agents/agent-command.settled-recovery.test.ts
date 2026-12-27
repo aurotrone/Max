@@ -43,7 +43,7 @@ it.each(["recovered", "preparation-failure", "later-failure"] as const)(
       updatedAt: Date.now(),
       modelProvider: "openai",
       model: "gpt-5.5",
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
     });
     const receipt = {
       runId,

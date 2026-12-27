@@ -75,7 +75,7 @@ it("keeps an unsent request and opens the same session without creating another"
   askButton.click();
   await vi.waitFor(() =>
     expect(root.querySelector("[role=status]")!.textContent).toContain(
-      "The session started, but Aurotrone couldn’t confirm it received your request.",
+      "The session started, but Max couldn’t confirm it received your request.",
     ),
   );
   expect(open).not.toHaveBeenCalled();

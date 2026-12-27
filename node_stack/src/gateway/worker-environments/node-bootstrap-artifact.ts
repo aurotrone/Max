@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
-import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../../infra/tmp-max-dir.js";
 import type {
   NodeBootstrapArtifact,
   NodeBootstrapArtifactOptions,
@@ -22,7 +22,7 @@ export function createNodeBootstrapArtifactProvider(options: NodeBootstrapArtifa
       prepared ??= Promise.resolve().then(async () => {
         try {
           temporaryRoot = await fs.mkdtemp(
-            path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-node-runtime-"),
+            path.join(resolvePreferredMaxTmpDir(), "max-node-runtime-"),
           );
           const artifact = await prepareNodeArtifactInWorker("bootstrap", {
             options,

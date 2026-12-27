@@ -172,7 +172,7 @@ export async function runMatrixQaE2eeStaleDeviceHygieneScenario(
         baseUrl: context.baseUrl,
       });
       const secondary = await loginClient.loginWithPassword({
-        deviceName: "Aurotrone Matrix QA Stale Device",
+        deviceName: "Max Matrix QA Stale Device",
         password: driverPassword,
         userId: context.driverUserId,
       });

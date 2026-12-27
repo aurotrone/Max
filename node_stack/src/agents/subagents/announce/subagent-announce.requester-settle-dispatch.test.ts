@@ -1,5 +1,5 @@
 import "./subagent-announce.requester-settle-dispatch-mocks.test-support.js";
-import { WorkerTaskError } from "@aurotrone/worker-runtime";
+import { WorkerTaskError } from "@max/worker-runtime";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
@@ -24,7 +24,7 @@ import { getExistingSessionControllerMailbox } from "../../../sessions/session-c
 import { markReplyOperationExecutionStarted } from "../../../sessions/session-controller.state.js";
 import { rpcSourceTesting } from "../../../sessions/session-lifecycle-admission.test-support.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { createAdmittedRunOperatorAuthority } from "../../admitted-run-context.js";
 import { createCodingToolsGatewayCaller } from "../../agent-tools.caller.js";
 import { resolveConversationCapabilityProfile } from "../../conversation-capability-profile.js";
@@ -107,7 +107,7 @@ describe("requester settle dispatch deadline", () => {
   beforeEach(() => setRuntimeConfigSnapshot({}));
 
   it.each(["host", "sandbox"] as const)("resumes a yielded %s requester in its cwd", (kind) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const context = createContext();
       const source = await retainedOperatorFixture("settle-cwd-owner", context);
       const { child, params } = dispatchFixture();
@@ -210,7 +210,7 @@ describe("requester settle dispatch deadline", () => {
   it.each([false, true])(
     "delivers overlapping completions under their own invocations (frozen=%s)",
     (frozen) =>
-      withAurotroneTestState({ scenario: "minimal" }, async () => {
+      withMaxTestState({ scenario: "minimal" }, async () => {
         const context = createContext();
         const source = await retainedOperatorFixture("settle-owner", context);
         const children = ["first", "second"].map((name) => {

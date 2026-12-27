@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { MediaUnderstandingProvider } from "aurotrone/plugin-sdk/media-understanding";
-import type { ProviderAuthContext, ProviderAuthResult } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MediaUnderstandingProvider } from "max/plugin-sdk/media-understanding";
+import type { ProviderAuthContext, ProviderAuthResult } from "max/plugin-sdk/plugin-entry";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   DEFAULT_LLAMA_CPP_EMBEDDING_MODEL,
   LLAMA_CPP_PROVIDER_ID,
@@ -336,7 +336,7 @@ export async function runLlamaCppMediaSetup(
       ctx.signal?.throwIfAborted();
       const passed =
         task === "ocr"
-          ? /\bAUROTRONE\s+OCR\s+4827\b/iu.test(response.text)
+          ? /\bMAX\s+OCR\s+4827\b/iu.test(response.text)
           : /\bred\s+square\b/iu.test(response.text) &&
             !/\b(?:not|no|below)\b/iu.test(response.text);
       if (!passed) {

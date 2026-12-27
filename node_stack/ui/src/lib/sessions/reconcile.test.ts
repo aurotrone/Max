@@ -17,7 +17,7 @@ const key = "agent:main:main";
 const identity = {
   modelProvider: "test-provider",
   model: "reasoning-model",
-  agentRuntime: { id: "aurotrone", source: "model" as const },
+  agentRuntime: { id: "max", source: "model" as const },
 };
 const thinkingLevels = ["max", "ultra"].map((id) => ({ id, label: id }));
 function sessionRow(overrides: Partial<GatewaySessionRow> = {}): GatewaySessionRow {
@@ -554,7 +554,7 @@ it("does not let stale chat history overwrite a newer runtime switch", () => {
     {
       ...current.sessions[0]!,
       updatedAt: 2,
-      agentRuntime: { id: "aurotrone", source: "session-key" },
+      agentRuntime: { id: "max", source: "session-key" },
       thinkingLevels,
     },
     undefined,

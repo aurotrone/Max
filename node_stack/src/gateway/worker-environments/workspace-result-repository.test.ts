@@ -14,8 +14,8 @@ import * as processExec from "../../process/exec.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import { repositoryRow } from "../../state/github-publication.worker.test-support.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import type { DB } from "../../state/max-state-db.generated.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { insertRepositoryGitHubPublicationAsync } from "../github-publication-request-async.js";
@@ -154,7 +154,7 @@ describe("repository workspace result ownership", () => {
       const beforeRefs = await refs();
       const commonDir = await fs.realpath(artifactRoot);
       const queueKey = process.platform === "win32" ? commonDir.toLowerCase() : commonDir;
-      const payloadPrefix = path.join(os.tmpdir(), "aurotrone-publication-payload-");
+      const payloadPrefix = path.join(os.tmpdir(), "max-publication-payload-");
       const editorBytes = "saved by the real repository mutation service\n";
       const entered = createDeferredCore();
       const release = createDeferredCore();
@@ -183,7 +183,7 @@ describe("repository workspace result ownership", () => {
           await requireWorkspaceResultGit(artifactRoot, [
             "for-each-ref",
             "--format=%(refname)",
-            "refs/aurotrone/worker-result-candidates/",
+            "refs/max/worker-result-candidates/",
           ])
         )
           .split("\n")
@@ -208,7 +208,7 @@ describe("repository workspace result ownership", () => {
           });
           await Promise.race([queueHeld.promise, queueOwner, entered.promise]);
           const gitRefMutations = resolveGlobalSingleton<KeyedAsyncQueue>(
-            Symbol.for("aurotrone.gitRefMutations"),
+            Symbol.for("max.gitRefMutations"),
             () => {
               throw new Error("Git ref queue not initialized");
             },
@@ -288,7 +288,7 @@ describe("repository workspace result ownership", () => {
           const result = temporary.mock.results[index];
           if (
             result?.type === "return" &&
-            path.basename(prefix).startsWith("aurotrone-workspace-import-")
+            path.basename(prefix).startsWith("max-workspace-import-")
           ) {
             importRoots.push(String(await result.value));
           }
@@ -832,7 +832,7 @@ describe("repository workspace result ownership", () => {
       ]);
       await fs.rm(f.remote, { recursive: true });
       if (materialized) {
-        const database = openAurotroneStateDatabase();
+        const database = openMaxStateDatabase();
         executeSqliteQuerySync(
           database.db,
           getNodeSqliteKysely<Pick<DB, "worker_environments">>(database.db)
@@ -842,7 +842,7 @@ describe("repository workspace result ownership", () => {
       }
       await closeStateDatabaseForTest();
       const restarted = createWorkerSessionPlacementStore({
-        database: openAurotroneStateDatabase(),
+        database: openMaxStateDatabase(),
       });
       const environments: WorkerDispatchEnvironmentService = {
         ...f.environments,

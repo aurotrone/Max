@@ -1,4 +1,4 @@
-import type { FastMode } from "@aurotrone/normalization-core/string-coerce";
+import type { FastMode } from "@max/normalization-core/string-coerce";
 import type { MediaUnderstandingDecision } from "../../packages/media-understanding-common/src/types.js";
 import type {
   ElevatedLevel,
@@ -8,11 +8,11 @@ import type {
   VerboseLevel,
 } from "../auto-reply/thinking.js";
 import type { SessionEntry, SessionScope } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PreparedTtsPreferences } from "../tts/tts-preferences.js";
 
 export type BuildStatusTextParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   preparedTtsPreferences?: PreparedTtsPreferences;
   agentId?: string;
   sessionEntry?: SessionEntry;

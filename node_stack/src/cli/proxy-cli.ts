@@ -1,4 +1,4 @@
-import { parseStrictInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictInteger } from "@max/normalization-core/number-coercion";
 import { InvalidArgumentError, Option, type Command } from "commander";
 import { captureQueryPresetSchema } from "../proxy-capture/cli-contract.js";
 import type { CaptureQueryPreset } from "../proxy-capture/types.js";
@@ -33,7 +33,7 @@ function parsePositiveIntegerOption(value: string | undefined, flag: string): nu
 export function registerProxyCli(program: Command) {
   const proxy = program
     .command("proxy")
-    .description("Run the Aurotrone debug proxy and inspect captured traffic");
+    .description("Run the Max debug proxy and inspect captured traffic");
   setCommandJsonMode(proxy, "output", ({ argv }) => isProxyMachineOutput(argv));
 
   proxy
@@ -48,7 +48,7 @@ export function registerProxyCli(program: Command) {
 
   proxy
     .command("run")
-    .description("Run a child command with Aurotrone debug proxy capture enabled")
+    .description("Run a child command with Max debug proxy capture enabled")
     .allowUnknownOption(true)
     .allowExcessArguments(true)
     .option("--host <host>", "Bind host", "127.0.0.1")

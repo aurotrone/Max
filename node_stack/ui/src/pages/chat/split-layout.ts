@@ -1,5 +1,5 @@
-import type { UiCommand } from "@aurotrone/gateway-protocol";
-import { expectDefined } from "@aurotrone/normalization-core";
+import type { UiCommand } from "@max/gateway-protocol";
+import { expectDefined } from "@max/normalization-core";
 import {
   normalizeSplitLayoutWeights,
   splitLayoutNumericSuffix,

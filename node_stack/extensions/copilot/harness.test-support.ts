@@ -3,9 +3,9 @@ import type {
   AgentHarnessAttemptParamsV2 as AttemptParams,
   AgentHarnessAttemptResult,
   AgentHarnessCompactParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { runWithAsyncWorkResources } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { createAgentHarnessHostCapabilitiesForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { runWithAsyncWorkResources } from "max/plugin-sdk/agent-harness-tool-runtime";
+import { createAgentHarnessHostCapabilitiesForTest } from "max/plugin-sdk/plugin-test-runtime";
 import { vi } from "vitest";
 import {
   createCopilotAgentHarness as createHarness,

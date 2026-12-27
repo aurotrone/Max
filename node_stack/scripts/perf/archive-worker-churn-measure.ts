@@ -9,8 +9,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import type { SessionLifecycleArchivedTranscript } from "../../src/config/sessions/session-accessor.sqlite-contract.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
-import type { AurotroneAgentDatabase } from "../../src/state/aurotrone-agent-db.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
+import type { MaxAgentDatabase } from "../../src/state/max-agent-db.js";
 import { readSessionArchiveText } from "../../test/helpers/session-archive.ts";
 import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 
@@ -50,24 +50,24 @@ for (const directory of ["home", "tmp", "state", "worker-profiles"]) {
 }
 Object.assign(process.env, {
   HOME: path.join(root, "home"),
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: path.join(root, "state"),
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-  AUROTRONE_SKIP_CHANNELS: "1",
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: path.join(root, "state"),
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
+  MAX_SKIP_CHANNELS: "1",
   TMPDIR: path.join(root, "tmp"),
 });
 const overlay = owner ?? path.join(root, "empty-overlay");
 if (!owner) {
   await mkdir(overlay);
 }
-process.env.AUROTRONE_BENCH_BASELINE_DIR = overlay;
+process.env.MAX_BENCH_BASELINE_DIR = overlay;
 await import("./worker-retained-heap-preload.ts");
 const load = (relative: string) => import(pathToFileURL(path.join(repository, relative)).href);
-const agentDb: typeof import("../../src/state/aurotrone-agent-db.js") = await load(
-  "src/state/aurotrone-agent-db.ts",
+const agentDb: typeof import("../../src/state/max-agent-db.js") = await load(
+  "src/state/max-agent-db.ts",
 );
-const stateDb: typeof import("../../src/state/aurotrone-state-db.js") = await load(
-  "src/state/aurotrone-state-db.ts",
+const stateDb: typeof import("../../src/state/max-state-db.js") = await load(
+  "src/state/max-state-db.ts",
 );
 const cold: typeof import("../../src/config/sessions/session-cold-storage.js") = await load(
   "src/config/sessions/session-cold-storage.ts",
@@ -97,12 +97,12 @@ role.installDatabaseProcessRole("gateway");
 const agentIds = Array.from({ length: stores }, (_, index) =>
   index ? `fixture-${index}` : "main",
 );
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   logging: { file: path.join(root, "gateway.log"), level: "debug", consoleLevel: "warn" },
   agents: { entries: Object.fromEntries(agentIds.map((id) => [id, {}])) },
   session: { maintenance: { mode: "warn", coldStorage: { enabled: true, afterDays: 365000 } } },
 };
-await writeFile(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
+await writeFile(process.env.MAX_CONFIG_PATH!, JSON.stringify(config));
 const oldId = "synthetic-0";
 const oldKey = "agent:main:subagent:synthetic-0";
 const original = [
@@ -111,7 +111,7 @@ const original = [
 ];
 const seededAt = performance.now();
 for (const [agentIndex, agentId] of agentIds.entries()) {
-  agentDb.runAurotroneAgentWriteTransaction(
+  agentDb.runMaxAgentWriteTransaction(
     ({ db }) => {
       const node = db.prepare(`INSERT INTO session_nodes
       (session_key,current_session_id,entry_json,updated_at,status,entry_valid)
@@ -145,12 +145,12 @@ for (const [agentIndex, agentId] of agentIds.entries()) {
     { agentId, env: process.env },
   );
 }
-await agentDb.closeAurotroneAgentDatabasesAsync();
-await stateDb.closeAurotroneStateDatabaseAsync();
+await agentDb.closeMaxAgentDatabasesAsync();
+await stateDb.closeMaxStateDatabaseAsync();
 const seedMs = performance.now() - seededAt;
 if (values.allocations || values.entry) {
   if (values.allocations) {
-    process.env.AUROTRONE_ARCHIVE_CHURN_PROFILE_DIR = path.join(root, "worker-profiles");
+    process.env.MAX_ARCHIVE_CHURN_PROFILE_DIR = path.join(root, "worker-profiles");
   }
   const preload = pathToFileURL(
     path.join(path.dirname(fileURLToPath(import.meta.url)), "archive-worker-churn-preload.mjs"),
@@ -213,9 +213,9 @@ try {
   }
   loop.enable();
   for (let iteration = 0; iteration < iterations; iteration++) {
-    const database: AurotroneAgentDatabase | undefined =
+    const database: MaxAgentDatabase | undefined =
       values.operation === "maintenance"
-        ? agentDb.openAurotroneAgentDatabase({ agentId: "main", env: process.env })
+        ? agentDb.openMaxAgentDatabase({ agentId: "main", env: process.env })
         : undefined;
     const sessionId = `synthetic-${iteration + 1}`;
     const sessionKey = `agent:main:subagent:${sessionId}`;
@@ -306,15 +306,15 @@ try {
       nodes.push(...node.children);
     }
   }
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  await stateDb.closeAurotroneStateDatabaseAsync();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  await stateDb.closeMaxStateDatabaseAsync();
   const workerProfiles = await Promise.all(
     (await readdir(path.join(root, "worker-profiles"))).map(async (file) =>
       JSON.parse(await readFile(path.join(root, "worker-profiles", file), "utf8")),
     ),
   );
-  delete process.env.AUROTRONE_ARCHIVE_CHURN_PROFILE_DIR;
-  const correctnessConfig: AurotroneConfig = {
+  delete process.env.MAX_ARCHIVE_CHURN_PROFILE_DIR;
+  const correctnessConfig: MaxConfig = {
     ...config,
     session: { maintenance: { mode: "warn", coldStorage: { enabled: true, afterDays: 30 } } },
   };
@@ -323,7 +323,7 @@ try {
     externalizedTranscripts: 0,
   });
   const options = { agentId: "main", env: process.env };
-  const database = agentDb.openAurotroneAgentDatabase(options);
+  const database = agentDb.openMaxAgentDatabase(options);
   const archive = coldState.readSessionColdTranscript(database.db, oldId);
   assert(archive);
   assert.equal(archive.storage, "file");
@@ -345,15 +345,15 @@ try {
     sessionId: oldId,
   });
   const restored = agentDb
-    .openAurotroneAgentDatabase(options)
+    .openMaxAgentDatabase(options)
     .db.prepare("SELECT event_json FROM transcript_events WHERE session_id = ? ORDER BY seq")
     .all(oldId);
   assert.deepEqual(
     restored.map((row) => JSON.parse(String(row.event_json))),
     original,
   );
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  await stateDb.closeAurotroneStateDatabaseAsync();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  await stateDb.closeMaxStateDatabaseAsync();
   await lifecycle.drainGlobalSingletonLifecycleState("close");
   const summary = {
     format: "archive-worker-churn-v1",
@@ -387,8 +387,8 @@ try {
   if (values.allocations) {
     inspector.disconnect();
   }
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  await stateDb.closeAurotroneStateDatabaseAsync();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  await stateDb.closeMaxStateDatabaseAsync();
   await lifecycle.drainGlobalSingletonLifecycleState("close");
   await (await import("esbuild")).stop();
 }

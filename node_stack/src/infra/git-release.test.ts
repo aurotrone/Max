@@ -39,7 +39,7 @@ async function release(prefix: string, version: string, entry: string) {
   await fs.mkdir(path.join(root, "dist"), { recursive: true });
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "aurotrone", version }),
+    JSON.stringify({ name: "max", version }),
   );
   await fs.writeFile(path.join(root, "dist", "index.js"), entry);
   return root;
@@ -62,7 +62,7 @@ async function setup() {
 }
 
 const startGateway = (prefix: string, env: NodeJS.ProcessEnv = {}) =>
-  spawnSync(process.execPath, [path.join(prefix, "aurotrone-launcher.mjs"), "gateway"], {
+  spawnSync(process.execPath, [path.join(prefix, "max-launcher.mjs"), "gateway"], {
     encoding: "utf8",
     env: { ...process.env, ...env },
   });
@@ -239,7 +239,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
         const { prefix } = await setup();
         const releaseRoot = (await createGitReleaseDirs(prefix)).releaseRoot;
         const root = underNodeModules
-          ? path.join(path.dirname(releaseRoot), "lib", "node_modules", "aurotrone")
+          ? path.join(path.dirname(releaseRoot), "lib", "node_modules", "max")
           : releaseRoot;
         await fs.cp(
           fileURLToPath(new URL("../../extensions/deepseek", import.meta.url)),
@@ -292,11 +292,11 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
 
     it("keeps listing releases built under node_modules after the link moves out", async () => {
       const { prefix } = await setup();
-      const old = path.join(prefix, "releases", "git-old", "lib", "node_modules", "aurotrone");
+      const old = path.join(prefix, "releases", "git-old", "lib", "node_modules", "max");
       await fs.mkdir(old, { recursive: true });
       await fs.writeFile(
         path.join(old, "package.json"),
-        JSON.stringify({ name: "aurotrone", version: "1.0.0" }),
+        JSON.stringify({ name: "max", version: "1.0.0" }),
       );
       await publishFixture(prefix, "2.0.0", "", false);
 
@@ -337,7 +337,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
 
         const supervisor = spawnSync(
           process.execPath,
-          [path.join(prefix, "aurotrone-launcher.mjs"), "gateway", "--task-supervisor"],
+          [path.join(prefix, "max-launcher.mjs"), "gateway", "--task-supervisor"],
           { encoding: "utf8" },
         );
 
@@ -356,7 +356,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
       const good = await release(prefix, "1.0.0", 'console.log("old " + process.argv[1]);\n');
       await publishGitRelease({ prefix, releaseRoot: good, trial: true });
       const bad = await release(prefix, "2.0.0", 'throw new Error("boot");\n');
-      const db = path.join(stateDir, "state", "aurotrone.sqlite");
+      const db = path.join(stateDir, "state", "max.sqlite");
       await fs.mkdir(path.dirname(db), { recursive: true });
       await publishGitRelease({ prefix, releaseRoot: bad, trial: true });
       await fs.writeFile(`${db}.pre-2.0.0`, "old schema");
@@ -413,7 +413,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
     it("resumes an interrupted rollback before the link moves", async () => {
       const { stateDir, prefix } = await setup();
       await publishFailingTrial(prefix, true);
-      const db = path.join(stateDir, "state", "aurotrone.sqlite");
+      const db = path.join(stateDir, "state", "max.sqlite");
       await fs.mkdir(db, { recursive: true });
       await fs.writeFile(path.join(db, "blocker"), "");
       await fs.writeFile(`${db}.pre-2.0.0`, "old schema");
@@ -438,7 +438,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
     it("keeps a family's restored WAL when a rollback resumes after partial progress", async () => {
       const { stateDir, prefix } = await setup();
       await publishFailingTrial(prefix, true);
-      const db = path.join(stateDir, "state", "aurotrone.sqlite");
+      const db = path.join(stateDir, "state", "max.sqlite");
       await fs.mkdir(path.dirname(db), { recursive: true });
       await fs.writeFile(`${db}-wal`, "old wal");
       await fs.writeFile(`${db}.pre-2.0.0`, "old schema");
@@ -462,15 +462,15 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
     it("restores a symlinked config outside the state directory named with ~", async () => {
       const { prefix } = await setup();
       const home = (await setup()).stateDir;
-      const config = path.join(home, "cfg", "aurotrone.json");
+      const config = path.join(home, "cfg", "max.json");
       await fs.mkdir(path.dirname(config), { recursive: true });
       await fs.writeFile(path.join(home, "dotfile.json"), "old config");
       await new Promise((resolve) => {
         setTimeout(resolve, 1100);
       });
       vi.stubEnv("HOME", home);
-      vi.stubEnv("AUROTRONE_HOME", home);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", "~/cfg/aurotrone.json");
+      vi.stubEnv("MAX_HOME", home);
+      vi.stubEnv("MAX_CONFIG_PATH", "~/cfg/max.json");
       try {
         await publishFailingTrial(prefix, false);
       } finally {
@@ -478,7 +478,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
       }
       await fs.symlink(path.join(home, "dotfile.json"), `${config}.pre-2.0.0`);
       await fs.writeFile(config, "new config");
-      const env = { HOME: home, AUROTRONE_HOME: home, AUROTRONE_CONFIG_PATH: "~/cfg/aurotrone.json" };
+      const env = { HOME: home, MAX_HOME: home, MAX_CONFIG_PATH: "~/cfg/max.json" };
 
       startGateway(prefix, env);
       startGateway(prefix, env);
@@ -541,7 +541,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
       await expect(fs.access(trial)).rejects.toThrow();
     });
 
-    it.each(["aurotrone", "lib/node_modules/aurotrone"])(
+    it.each(["max", "lib/node_modules/max"])(
       "keeps the service on the release launcher for %s",
       async (relativeSlot) => {
         const { stateDir, prefix } = await setup();
@@ -552,11 +552,11 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
         await fs.mkdir(path.dirname(slot), { recursive: true });
         await fs.symlink(path.relative(path.dirname(slot), root), slot);
         const entry = path.join(slot, "dist", "index.js");
-        const launcher = path.join(prefix, "aurotrone-launcher.mjs");
+        const launcher = path.join(prefix, "max-launcher.mjs");
         await fs.writeFile(launcher, "");
         const { resolveGatewayProgramArguments } = await import("../daemon/program-args.js");
         const service = await resolveGatewayProgramArguments({
-          env: { AUROTRONE_STATE_DIR: stateDir },
+          env: { MAX_STATE_DIR: stateDir },
           cliEntrypoint: { planned: entry },
           runtime: "node",
           runtimePath: process.execPath,
@@ -570,8 +570,8 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
         ]);
         expect(resolveGitReleaseLauncherForEntrypoint(entry)).toBe(launcher);
         expect(resolveGitReleaseEntrypointForLauncher(launcher)).toBe(entry);
-        expect(resolveGitReleaseLauncherForEntrypoint("/opt/aurotrone/dist/index.js")).toBeNull();
-        if (relativeSlot === "aurotrone") {
+        expect(resolveGitReleaseLauncherForEntrypoint("/opt/max/dist/index.js")).toBeNull();
+        if (relativeSlot === "max") {
           expect(await writeGitReleaseLauncher(prefix)).toBe(launcher);
         }
       },
@@ -594,7 +594,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
         await import("../cli/update-cli/update-command-service-plan.js");
       const { prefix } = await setup();
       await publishFixture(prefix, "1.0.0", "", false);
-      const launcher = path.join(prefix, "aurotrone-launcher.mjs");
+      const launcher = path.join(prefix, "max-launcher.mjs");
       const verdict = await inspectManagedGatewayServiceBeforeUpdate({
         root: gitReleaseSlot(prefix),
         state: {
@@ -612,7 +612,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
 
     it.each([
       ["forwards dist/index.js to this launcher", "owned"],
-      ["forwards aurotrone.mjs to this launcher", "owned"],
+      ["forwards max.mjs to this launcher", "owned"],
       ["is a linked worktree forwarding to this launcher", "owned"],
       ["has no forwarding marker", "foreign"],
       ["forwards to a missing launcher", "foreign"],
@@ -642,27 +642,27 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
       }
       await fs.writeFile(
         path.join(checkout, "package.json"),
-        JSON.stringify({ name: "aurotrone", version: "1.0.0" }),
+        JSON.stringify({ name: "max", version: "1.0.0" }),
       );
       await fs.writeFile(path.join(checkout, "dist", "index.js"), "");
-      await fs.writeFile(path.join(checkout, "aurotrone.mjs"), "");
+      await fs.writeFile(path.join(checkout, "max.mjs"), "");
       if (layout !== "lacks the forwarder module") {
         await fs.writeFile(path.join(checkout, "release-launcher-forward.mjs"), "");
       }
       if (layout !== "has no forwarding marker") {
         const launcher =
           layout === "forwards to a missing launcher"
-            ? path.join(stateDir, "gone", "aurotrone-launcher.mjs")
-            : path.join(other?.prefix ?? prefix, "aurotrone-launcher.mjs");
+            ? path.join(stateDir, "gone", "max-launcher.mjs")
+            : path.join(other?.prefix ?? prefix, "max-launcher.mjs");
         const marker =
           linked || layout === "is a package forwarding to this launcher"
-            ? path.join(checkout, ".aurotrone-launcher")
-            : path.join(checkout, ".git", "aurotrone-launcher");
+            ? path.join(checkout, ".max-launcher")
+            : path.join(checkout, ".git", "max-launcher");
         await fs.writeFile(marker, `${launcher}\n`);
       }
       const entry = path.join(
         checkout,
-        layout === "forwards aurotrone.mjs to this launcher" ? "aurotrone.mjs" : "dist/index.js",
+        layout === "forwards max.mjs to this launcher" ? "max.mjs" : "dist/index.js",
       );
       const command = { programArguments: [process.execPath, entry, "gateway", "--port", "1"] };
       const verdict = await inspectManagedGatewayServiceBeforeUpdate({
@@ -689,7 +689,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
 
     it("runs a Windows checkout from releases behind an absolute junction link", async () => {
       const { stateDir, prefix } = await setup();
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       try {
         await withMockedWindowsPlatform(async () => {
           const good = await release(prefix, "1.0.0", 'console.log("old");\n');
@@ -718,7 +718,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
       const slot = gitReleaseSlot(prefix);
       await fs.symlink(
         path.relative(prefix, next),
-        path.join(prefix, ".aurotrone.release-link-1-1"),
+        path.join(prefix, ".max.release-link-1-1"),
       );
       await fs.unlink(slot);
 
@@ -728,7 +728,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
 
     it("moves something other than a release link aside instead of refusing the update", async () => {
       const { stateDir, prefix } = await setup();
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       try {
         expect(prepareGitReleaseLayout()).toBeUndefined();
         await fs.mkdir(gitReleaseSlot(prefix), { recursive: true });

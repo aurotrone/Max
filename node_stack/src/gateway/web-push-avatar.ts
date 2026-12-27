@@ -1,8 +1,8 @@
 import { resolveMutableAgentEntry } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { prepareGatewayAvatarDataUrl } from "./assistant-avatar-cache.js";
 
-export async function prepareWebPushAgentIcon(cfg: AurotroneConfig, agentId: string | undefined) {
+export async function prepareWebPushAgentIcon(cfg: MaxConfig, agentId: string | undefined) {
   if (!agentId) {
     return undefined;
   }
@@ -18,7 +18,7 @@ export async function prepareWebPushAgentIcon(cfg: AurotroneConfig, agentId: str
 }
 
 export function currentWebPushAgentIcon(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   prepared: Awaited<ReturnType<typeof prepareWebPushAgentIcon>>,
 ): string | undefined {
   return prepared &&

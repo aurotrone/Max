@@ -3,9 +3,9 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { prepareDoctorContext } from "../../commands/doctor-config-flow.test-support.js";
 import { withDoctorConfigPreflightHome } from "../../commands/doctor-config-preflight.test-support.js";
-import { writeAurotroneConfig } from "../../config/test-helpers.js";
+import { writeMaxConfig } from "../../config/test-helpers.js";
 import { readStartupMigrationWarning } from "../../infra/state-migrations.messages.js";
-import * as stateDb from "../../state/aurotrone-state-db.js";
+import * as stateDb from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { ensureCliExecutionBootstrap } from "../command-execution-startup.js";
 import { resolveCliStartupPolicy } from "../command-startup-policy.js";
@@ -19,21 +19,21 @@ it.each(["message send", "gateway run"])(
     const commandPath = command.split(" ");
     await withDoctorConfigPreflightHome(async (home) => {
       await withEnvAsync(
-        { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_UPDATE_IN_PROGRESS: undefined },
+        { MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_UPDATE_IN_PROGRESS: undefined },
         async () => {
-          const configPath = await writeAurotroneConfig(home, {
+          const configPath = await writeMaxConfig(home, {
             meta: { migrations: { webhookListeners: true } },
             gateway: { mode: "local" },
             plugins: { enabled: false },
           });
-          const sourcePath = path.join(home, ".aurotrone", "settings", "voicewake.json");
+          const sourcePath = path.join(home, ".max", "settings", "voicewake.json");
           const original = '{"triggers":["test wake phrase"]}\n';
           await fs.mkdir(path.dirname(sourcePath), { recursive: true });
           await fs.writeFile(sourcePath, original);
           const originalConfig = await fs.readFile(configPath, "utf8");
-          stateDb.openAurotroneStateDatabase();
+          stateDb.openMaxStateDatabase();
           const expectUnchanged = async () => {
-            const { db } = stateDb.openAurotroneStateDatabase();
+            const { db } = stateDb.openMaxStateDatabase();
             expect(await fs.readFile(sourcePath, "utf8")).toBe(original);
             expect(await fs.readFile(configPath, "utf8")).toBe(originalConfig);
             expect(db.prepare("SELECT count(*) AS count FROM migration_runs").get()).toEqual({
@@ -82,7 +82,7 @@ it.each(["message send", "gateway run"])(
             await bootstrap();
             await expectUnchanged();
           } finally {
-            stateDb.closeAurotroneStateDatabaseForTest();
+            stateDb.closeMaxStateDatabaseForTest();
           }
         },
       );

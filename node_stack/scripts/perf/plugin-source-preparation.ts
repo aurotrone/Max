@@ -21,18 +21,18 @@ assert(global.gc, "Run with --expose-gc");
 await fs.mkdir(".local", { recursive: true });
 const root = await fs.mkdtemp(path.resolve(".local/plugin-source-preparation-"));
 const pluginRoot = shape === "external" ? root : path.join(root, "dist", "extensions");
-process.env.AUROTRONE_STATE_DIR = path.join(root, "state");
-process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+process.env.MAX_STATE_DIR = path.join(root, "state");
+process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
 if (shape === "bundled-operations") {
-  delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+  delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
   await fs.mkdir(pluginRoot, { recursive: true });
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: "0.0.0", bin: { aurotrone: "aurotrone.mjs" } }),
+    JSON.stringify({ name: "max", version: "0.0.0", bin: { max: "max.mjs" } }),
   );
-  await fs.writeFile(path.join(root, "aurotrone.mjs"), "export {};\n");
-  process.argv[1] = path.join(root, "aurotrone.mjs");
-  delete process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
+  await fs.writeFile(path.join(root, "max.mjs"), "export {};\n");
+  process.argv[1] = path.join(root, "max.mjs");
+  delete process.env.MAX_BUNDLED_PLUGINS_DIR;
 }
 const ids = Array.from(
   { length: shape === "external" ? 44 : 40 },
@@ -43,7 +43,7 @@ for (const id of ids) {
   const dir = path.join(pluginRoot, id);
   await fs.mkdir(dir);
   await fs.writeFile(
-    path.join(dir, "aurotrone.plugin.json"),
+    path.join(dir, "max.plugin.json"),
     JSON.stringify({
       id,
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -89,7 +89,7 @@ async function importOwner(name: string): Promise<Record<string, unknown>> {
   }
   return exports;
 }
-const { loadAurotronePluginsAsync } = (await importOwner(
+const { loadMaxPluginsAsync } = (await importOwner(
   "loader-runtime-load",
 )) as typeof import("../../src/plugins/loader-runtime-load.js");
 const { createPluginCache, withPluginCache } = (await importOwner(
@@ -99,7 +99,7 @@ const { withPluginSourceCaptureStorage } = (await importOwner(
   "plugin-source-capture-context",
 )) as typeof import("../../src/plugins/plugin-source-capture-context.js");
 for (const owner of [
-  loadAurotronePluginsAsync,
+  loadMaxPluginsAsync,
   createPluginCache,
   withPluginCache,
   withPluginSourceCaptureStorage,
@@ -134,10 +134,10 @@ try {
     const totalCpu = process.cpuUsage();
     const started = performance.now();
     const registry: PluginRegistry = await withPluginSourceCaptureStorage(
-      { stateDir: process.env.AUROTRONE_STATE_DIR, placement: "state" },
+      { stateDir: process.env.MAX_STATE_DIR, placement: "state" },
       () =>
         withPluginCache(cache, () =>
-          loadAurotronePluginsAsync({
+          loadMaxPluginsAsync({
             activate: false,
             config: {
               plugins: {

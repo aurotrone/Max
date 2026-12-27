@@ -1,32 +1,32 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createPluginStateKeyedStoreForTests,
   getPluginStateCapacityForTests,
   importPluginStateEntriesForDoctorForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginDoctorStateMigrationContext,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach } from "vitest";
 
-type AuthoredAgents = NonNullable<AurotroneConfig["agents"]>;
+type AuthoredAgents = NonNullable<MaxConfig["agents"]>;
 type AuthoredEntry = NonNullable<AuthoredAgents["entries"]>[string];
-type AuthoredMemory = NonNullable<AurotroneConfig["memory"]>;
+type AuthoredMemory = NonNullable<MaxConfig["memory"]>;
 type AuthoredMemorySearch = NonNullable<AuthoredMemory["search"]>;
 type RawLegacyMemorySearch = Omit<AuthoredMemorySearch, "store"> & {
   store?: NonNullable<AuthoredMemorySearch["store"]> & { path?: string };
 };
-export type RawLegacyDoctorConfig = Omit<AurotroneConfig, "agents" | "memory"> & {
+export type RawLegacyDoctorConfig = Omit<MaxConfig, "agents" | "memory"> & {
   agents?: Omit<AuthoredAgents, "entries"> & {
     entries?: Record<string, AuthoredEntry & { default?: boolean }>;
     list?: unknown[];
@@ -53,9 +53,9 @@ export function createDoctorContext(env: NodeJS.ProcessEnv): PluginDoctorStateMi
 }
 
 export async function resetDoctorPluginState() {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
 }
 
@@ -78,7 +78,7 @@ export function useDoctorWorkspace(prefix: string, resetMemoryState?: () => void
     fixture.rootDir = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
     fixture.workspaceDir = path.join(fixture.rootDir, "workspace");
     fixture.stateDir = path.join(fixture.rootDir, "state");
-    fixture.env = { ...process.env, AUROTRONE_STATE_DIR: fixture.stateDir };
+    fixture.env = { ...process.env, MAX_STATE_DIR: fixture.stateDir };
     await fs.mkdir(path.join(fixture.workspaceDir, "memory", ".dreams"), { recursive: true });
   });
   afterEach(async () => {

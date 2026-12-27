@@ -27,7 +27,7 @@ const session = (key: string, label: string, extra: Record<string, unknown> = {}
   ...extra,
 });
 const previewEnabled = () => {
-  localStorage.setItem("aurotrone:sidebar:sessions:show-preview", "true");
+  localStorage.setItem("max:sidebar:sessions:show-preview", "true");
 };
 const mask = (label: Locator) => label.evaluate((element) => getComputedStyle(element).maskImage);
 
@@ -226,7 +226,7 @@ suite.define(() => {
     async ({ locale, direction, title }) => {
       const page = await newChatPage(suite);
       await page.addInitScript((value) => {
-        localStorage.setItem("aurotrone.i18n.locale", value);
+        localStorage.setItem("max.i18n.locale", value);
       }, locale);
       const sessions = chatSessionListResponse();
       const firstSession = expectDefined(sessions.sessions[0], "first chat session fixture");
@@ -385,7 +385,7 @@ suite.define(() => {
     await previewToggle.click();
     await closeSidebarMenu(page);
     await busyRow.locator(".sidebar-recent-session__subtitle").waitFor();
-    const sidebar = page.locator("aurotrone-app-sidebar");
+    const sidebar = page.locator("max-app-sidebar");
     expect(await sidebar.getByRole("img", { name: "Dashboard available" }).count()).toBe(0);
     expect(await sidebar.getByRole("img", { name: "Automation attached" }).count()).toBe(0);
     const ordinaryBadge = busyRow.locator(".session-row-badge--incognito .session-css-icon");
@@ -519,7 +519,7 @@ suite.define(() => {
       methodResponses: {
         "agent.identity.get": {
           agentId: "main",
-          name: "Aurotrone",
+          name: "Max",
           avatar: "/avatar/main?v=fixture",
           avatarStatus: "local",
         },
@@ -530,13 +530,13 @@ suite.define(() => {
     await page.goto(controlUiSessionUrl(suite.server.baseUrl, "agent:main:session-a"));
     const documentMarker = await page.evaluate(() => {
       const marker = crypto.randomUUID();
-      (window as Window & { __aurotroneAvatarTestDocument?: string })[
-        "__aurotroneAvatarTestDocument"
+      (window as Window & { __maxAvatarTestDocument?: string })[
+        "__maxAvatarTestDocument"
       ] = marker;
       return marker;
     });
     const avatar = page.locator(
-      'aurotrone-chat-pane[aria-hidden="false"] .chat-group.assistant img.chat-avatar',
+      'max-chat-pane[aria-hidden="false"] .chat-group.assistant img.chat-avatar',
     );
     await avatar.waitFor({ state: "visible" });
     await expect.poll(() => avatar.getAttribute("src")).toMatch(/^blob:/);
@@ -554,8 +554,8 @@ suite.define(() => {
     expect(
       await page.evaluate(
         () =>
-          (window as Window & { __aurotroneAvatarTestDocument?: string })[
-            "__aurotroneAvatarTestDocument"
+          (window as Window & { __maxAvatarTestDocument?: string })[
+            "__maxAvatarTestDocument"
           ],
       ),
     ).toBe(documentMarker);

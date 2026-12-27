@@ -1,6 +1,6 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { enablePluginInConfig, enablePluginWithCapabilityConsent } from "./enable.js";
@@ -20,7 +20,7 @@ const log = createSubsystemLogger("plugins/provider-setup-availability");
 
 export async function probeSetupProviderChoices<T>(
   params: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     workspaceDir?: string;
     env?: NodeJS.ProcessEnv;
     signal?: AbortSignal;
@@ -90,7 +90,7 @@ export async function probeSetupProviderChoices<T>(
 }
 
 export async function detectAvailableSetupProviderIds(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): Promise<ReadonlySet<string>> {

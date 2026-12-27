@@ -15,15 +15,15 @@ let configPath: string;
 
 beforeEach(() => {
   stateDir = dirs.make("deployment-config-projection-");
-  configPath = path.join(stateDir, "aurotrone.json");
+  configPath = path.join(stateDir, "max.json");
   vi.stubEnv("HOME", stateDir);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  vi.stubEnv("AUROTRONE_HOME", undefined);
-  vi.stubEnv("AUROTRONE_PROFILE", undefined);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", undefined);
-  vi.stubEnv("AUROTRONE_COMPATIBILITY_HOST_VERSION", undefined);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_HOME", undefined);
+  vi.stubEnv("MAX_PROFILE", undefined);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", undefined);
+  vi.stubEnv("MAX_COMPATIBILITY_HOST_VERSION", undefined);
   vi.stubEnv("DEPLOYMENT_FIXTURE_TOKEN", "fixture-value-must-not-be-persisted");
 });
 
@@ -55,7 +55,7 @@ it("does not treat deferred plugin validation as admission for the remaining con
     {
       pluginId: "codex",
       reason: "Fixture migration remains deferred.",
-      command: "aurotrone doctor --fix",
+      command: "max doctor --fix",
     },
   ]);
   const contracts = await readPluginDoctorContracts({
@@ -87,7 +87,7 @@ it("projects the candidate's retired Codex key without touching config or agent 
   fs.writeFileSync(configPath, original);
   const agentDir = path.join(stateDir, "agents", "controller-test-agent", "agent");
   fs.mkdirSync(agentDir, { recursive: true });
-  const agentDatabase = path.join(agentDir, "aurotrone-agent.sqlite");
+  const agentDatabase = path.join(agentDir, "max-agent.sqlite");
   fs.writeFileSync(agentDatabase, "not a database: config projection must not inspect this\n");
   const before = fs.readdirSync(stateDir);
 

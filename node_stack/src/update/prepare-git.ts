@@ -29,7 +29,7 @@ export type PrepareResult =
   | { ok: true; releaseRoot: string; version: string }
   | { ok: false; reason: string; stderrTail: string };
 
-const IROH_CRATE = "crates/aurotrone-iroh-node";
+const IROH_CRATE = "crates/max-iroh-node";
 const IROH_BUILD_STEP = "build:iroh";
 const GIT_STATUS_ARGS = ["status", "--porcelain=v1", "--untracked-files=all", "--"];
 async function hasNativeArtifact(file: string): Promise<boolean> {
@@ -83,12 +83,12 @@ export async function prepareGit(params: {
   timeoutMs: number;
   onStep?: (name: string, status: "in_progress" | "completed") => void | Promise<void>;
 }): Promise<PrepareResult> {
-  const releaseRoot = params.replayedRoot ?? path.join(params.staging, "aurotrone");
+  const releaseRoot = params.replayedRoot ?? path.join(params.staging, "max");
   const deadline = Date.now() + params.timeoutMs;
   let env: NodeJS.ProcessEnv = {
     ...resolveGitUpdateCommandEnv(params.env),
-    AUROTRONE_UPDATE_IN_PROGRESS: "1",
-    AUROTRONE_UPDATE_RESTART_CMD: "",
+    MAX_UPDATE_IN_PROGRESS: "1",
+    MAX_UPDATE_RESTART_CMD: "",
     sourceRuntimePrepared: "false",
     GIT_COMMIT: params.sha,
   };
@@ -207,13 +207,13 @@ export async function prepareGit(params: {
     if (iroh && !iroh.reuse) {
       if (!(await hasPackageScript(releaseRoot, IROH_BUILD_STEP))) {
         throw new Error(
-          "The target Git revision does not define pnpm build:iroh. Select a revision that can build the Aurotrone ID transport.",
+          "The target Git revision does not define pnpm build:iroh. Select a revision that can build the Max ID transport.",
         );
       }
       if (!(await resolveExecutablePathAsync("cargo", { env: irohEnv, useCache: false }))) {
         await params.onStep?.(IROH_BUILD_STEP, "in_progress");
         throw new Error(
-          "Cargo was not found on the update build PATH. To rebuild the Aurotrone ID Iroh binding, make Cargo available to the updater. For a managed Gateway, check the service PATH, not your interactive shell.",
+          "Cargo was not found on the update build PATH. To rebuild the Max ID Iroh binding, make Cargo available to the updater. For a managed Gateway, check the service PATH, not your interactive shell.",
         );
       }
     }
@@ -235,7 +235,7 @@ export async function prepareGit(params: {
         await runPnpm(IROH_BUILD_STEP, irohEnv);
         if (!(await hasNativeArtifact(destination))) {
           throw new Error(
-            "pnpm build:iroh did not produce the expected Aurotrone ID binding: " + binary,
+            "pnpm build:iroh did not produce the expected Max ID binding: " + binary,
           );
         }
       }

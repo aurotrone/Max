@@ -137,7 +137,7 @@ exports.runMain = ([command, ...args]) => {
 
 it("installs verified bytes, reuses them offline, and repairs a damaged installation", () => {
   const f = fixture();
-  const script = `${NODE_TOOLCHAIN_INSTALL_SH}\naurotrone_install_node "22.21.1" "${f.digest}"\n`;
+  const script = `${NODE_TOOLCHAIN_INSTALL_SH}\nmax_install_node "22.21.1" "${f.digest}"\n`;
   const install = () => run("sh", ["-s"], f.env, script);
   const bin = install();
   expect(run(path.join(bin, "node"), ["--version"], process.env)).toBe("v22.21.1");
@@ -206,7 +206,7 @@ it("rejects a default-release archive whose digest differs from the source pin",
   expect(result.stderr).toContain(
     "SHA-256 verification failed; check the download proxy and retry preparation",
   );
-  expect(fs.readdirSync(path.join(f.root, ".aurotrone-worker", "toolchains", "node"))).toEqual([]);
+  expect(fs.readdirSync(path.join(f.root, ".max-worker", "toolchains", "node"))).toEqual([]);
 });
 
 it("resolves a repository .nvmrc=24 declaration and gives session commands its PATH", async () => {
@@ -326,7 +326,7 @@ it.each([
       }
       if (runner === "worker") {
         expect(
-          fs.statSync(path.join(home, ".local/lib/aurotrone-corepack/readonly")).mode & 0o777,
+          fs.statSync(path.join(home, ".local/lib/max-corepack/readonly")).mode & 0o777,
         ).toBe(0o700);
       }
       expect(fs.statSync(path.join(source, "readonly")).mode & 0o777).toBe(0o555);

@@ -1,6 +1,6 @@
 import path from "node:path";
 import { resolveOAuthDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { discoverBackupDatabasePaths } from "../infra/backup-sqlite-snapshot.js";
 import { agentPortProvider } from "../infra/database-engine/agent-port.js";
 import { DatabasePortError } from "../infra/database-engine/port-command.worker.js";
@@ -35,7 +35,7 @@ class DatabasePortReservedIncognitoKeysError extends DatabasePortError {
 
   constructor() {
     super(
-      "Database port found unrepaired reserved-incognito session keys. Run aurotrone doctor --fix on the SQLite installation, then retry adoption.",
+      "Database port found unrepaired reserved-incognito session keys. Run max doctor --fix on the SQLite installation, then retry adoption.",
     );
   }
 }
@@ -66,7 +66,7 @@ function assertDatabasePortReservedIncognitoKeysRepaired(params: {
 
 export function inspectDatabasePortSources(
   ctx: Context,
-  config: AurotroneConfig,
+  config: MaxConfig,
   from: DatabaseEngineId,
   to: DatabaseEngineId,
 ) {
@@ -104,7 +104,7 @@ export function inspectDatabasePortSources(
 }
 
 export async function assertDatabasePortPluginMigrationsComplete(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   to: DatabaseEngineId;
@@ -148,7 +148,7 @@ export async function assertDatabasePortPluginMigrationsComplete(params: {
         const detail =
           error instanceof PluginDoctorStateMigrationDeclarationError ? ` ${error.message}` : "";
         throw new DatabasePortError(
-          `Database port could not inspect registered plugin migrations.${detail} Run aurotrone doctor --fix first, then retry port.`,
+          `Database port could not inspect registered plugin migrations.${detail} Run max doctor --fix first, then retry port.`,
         );
       }
       if (unavailable.length > 0) {
@@ -175,13 +175,13 @@ export async function assertDatabasePortPluginMigrationsComplete(params: {
           }
         } catch {
           throw new DatabasePortError(
-            `Database port could not inspect SQLite migration ${name}. Run aurotrone doctor --fix first, then retry port.`,
+            `Database port could not inspect SQLite migration ${name}. Run max doctor --fix first, then retry port.`,
           );
         }
       }
       if (pending.length > 0) {
         throw new DatabasePortError(
-          `Database port requires pending SQLite migrations: ${pending.join(", ")}. Run aurotrone doctor --fix first, then retry port. If a named plugin is disabled, enable it for repair.`,
+          `Database port requires pending SQLite migrations: ${pending.join(", ")}. Run max doctor --fix first, then retry port. If a named plugin is disabled, enable it for repair.`,
         );
       }
     },

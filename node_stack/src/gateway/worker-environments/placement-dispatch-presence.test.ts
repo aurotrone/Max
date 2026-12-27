@@ -330,7 +330,7 @@ it.each(scenarios)("selects prepared capacity after %s", async (scenario) => {
     const baseManifestRaw = await fs.readFile(
       path.join(
         baseline.homeDir,
-        ".aurotrone-worker",
+        ".max-worker",
         "manifests",
         `${baseline.sourceManifestRef.slice(7)}.json`,
       ),

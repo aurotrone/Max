@@ -22,7 +22,7 @@ const oldTrustRows = () =>
   });
 
 async function doctorOutput(): Promise<string> {
-  vi.stubEnv("AUROTRONE_SUPPRESS_NOTES", undefined);
+  vi.stubEnv("MAX_SUPPRESS_NOTES", undefined);
   let text = "";
   const write = vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
     text += String(chunk);
@@ -36,7 +36,7 @@ async function doctorOutput(): Promise<string> {
 }
 
 it("reports historical quarantine records and that the quarantine was removed, leaving old rows", () =>
-  withStateDirEnv("aurotrone-doctor-memory-quarantine-", async () => {
+  withStateDirEnv("max-doctor-memory-quarantine-", async () => {
     expect(await doctorOutput()).toBe("");
 
     await oldTrustRows().register("workspace-a:MEMORY.md", {

@@ -1,13 +1,13 @@
 ---
-summary: "Install and configure Node.js for Aurotrone - version requirements, install options, and PATH troubleshooting"
+summary: "Install and configure Node.js for Max - version requirements, install options, and PATH troubleshooting"
 title: "Node.js"
 read_when:
-  - "You need to install Node.js before installing Aurotrone"
-  - "You installed Aurotrone but `aurotrone` is command not found"
+  - "You need to install Node.js before installing Max"
+  - "You installed Max but `max` is command not found"
   - "npm install -g fails with permissions or PATH issues"
 ---
 
-Aurotrone requires **Node 24.16.0+ on the 24.x line, or Node 26.1.0+** with a WAL-reset-safe linked SQLite library. **Node 26 is the recommended runtime** — it starts the Gateway noticeably faster and uses less memory than Node 24. The installer provisions Node 26 on macOS and the supported Node 24 LTS line on Linux when Node is missing; CI and release workflows also pin Node 24. On RPM-based Linux, the installer preserves a supported distro-owned Node package that links unsafe SQLite and uses a user-space Node runtime for Aurotrone instead. Node 22, 23, and 25 are unsupported. The [installer script](/install#recommended-installer-script) detects and installs Node automatically — use this page when you want to set up Node yourself (versions, PATH, global installs).
+Max requires **Node 24.16.0+ on the 24.x line, or Node 26.1.0+** with a WAL-reset-safe linked SQLite library. **Node 26 is the recommended runtime** — it starts the Gateway noticeably faster and uses less memory than Node 24. The installer provisions Node 26 on macOS and the supported Node 24 LTS line on Linux when Node is missing; CI and release workflows also pin Node 24. On RPM-based Linux, the installer preserves a supported distro-owned Node package that links unsafe SQLite and uses a user-space Node runtime for Max instead. Node 22, 23, and 25 are unsupported. The [installer script](/install#recommended-installer-script) detects and installs Node automatically — use this page when you want to set up Node yourself (versions, PATH, global installs).
 
 ## Check your version
 
@@ -18,8 +18,8 @@ node -v
 `v26.15.1` or newer is the recommended default. `v24.24.0` or newer 24.x is also supported and is the LTS line used by CI. Node 26 before 26.15.1 is affected by CVE-2026-143945, a critical `JSON.parse` memory corruption; these releases also carry the December 2026 Node.js security fixes and reject the keys compromised in the October 2026 eMudhra incident. Compatible Node 24.16.0+ and 26.1.0+ releases below these recommended security patch levels remain accepted. Startup prefers an already-installed patched Node; otherwise it prints one security warning to stderr and continues without downloading a runtime solely for this recommendation. Doctor, updates, and security audit also report the risk. Node 22, 23, 25, Node 24 before 24.16.0, and Node 26 before 26.1.0 are unsupported. If Node is missing or outside this range, pick an install method below.
 
 In the Control UI, admins can open **Notifications → System** to see a security warning
-for the Node.js version running the Gateway, even when Aurotrone is up to date.
-Expand the alert to review the recommended patch. When Ask Aurotrone is available,
+for the Node.js version running the Gateway, even when Max is up to date.
+Expand the alert to review the recommended patch. When Ask Max is available,
 choose **Investigate** for a read-only check or **Guide me through a fix** for a
 repair plan. Updating Node in your shell alone does not change a running service.
 Restart the Gateway with the patched runtime and reconnect to verify the fix.
@@ -30,12 +30,12 @@ newer than Node 26 use their numeric version for installation and update checks;
 Node 24 and 26 prereleases remain unsupported. Development builds must pass the
 same SQLite safety checks as releases. Node 26 remains the recommended default.
 
-Upgrade Node before updating Aurotrone to avoid SQLite TEXT truncation. See [Node.js compatibility](/install/node-compatibility) for the SQLite safety floors and macOS/ARMv7 support limits.
+Upgrade Node before updating Max to avoid SQLite TEXT truncation. See [Node.js compatibility](/install/node-compatibility) for the SQLite safety floors and macOS/ARMv7 support limits.
 
 ### Update from the CLI
 
-If you run `aurotrone` with an incompatible Node.js, startup first checks for an
-already available compatible runtime: the private Aurotrone runtime, the Node
+If you run `max` with an incompatible Node.js, startup first checks for an
+already available compatible runtime: the private Max runtime, the Node
 recorded in the managed Gateway service, Node on PATH, then nvm, fnm, Volta, and
 Homebrew defaults. Each candidate must pass the same SQLite capability checks as
 normal startup. The first passing runtime retries the original command without
@@ -47,7 +47,7 @@ settings, including `npm_config_node`, are preserved. Commands with an exact
 process-identity requirement cannot use this recovery.
 
 Runtime discovery uses the environment inherited when the CLI starts, before
-Aurotrone loads any `.env` file. Configure version-manager roots in your shell environment;
+Max loads any `.env` file. Configure version-manager roots in your shell environment;
 workspace `.env` values cannot select a Node executable for recovery.
 
 On macOS and Linux, runtime checks use a private directory under `/tmp` if the
@@ -60,20 +60,20 @@ as `"C:\Program Files\nodejs"`, including a trailing semicolon. You do not need
 to remove those quotes to recover the CLI or discover Node when running under Bun.
 
 Home-relative service and version-manager paths expand `~` against inherited
-`HOME` or `USERPROFILE`. Service paths use that home even when `AUROTRONE_HOME`
+`HOME` or `USERPROFILE`. Service paths use that home even when `MAX_HOME`
 selects a different private-runtime home. Bare relative paths and service or
 manager metadata inside the current working directory are rejected.
 
 Recovery ignores relative PATH entries and runtimes that resolve inside the
 current working directory, unless an absolute PATH entry explicitly names their
-directory. Aurotrone's own private recovery directory is also allowed, so cached
+directory. Max's own private recovery directory is also allowed, so cached
 runtime reuse and the installation offer work when you launch from your home
 directory. This exception does not extend to other in-home executables or manager
 roots. The POSIX root directory (`/`), where launchd jobs and system services
 commonly start, is not treated as a workspace. Windows drive and share roots keep
 the workspace checks. On Windows, the service reader honors recorded code pages
 and Unicode byte-order marks. If the current Node build cannot decode a service script safely,
-Aurotrone prints the code page and continues searching other sources. Unsupported
+Max prints the code page and continues searching other sources. Unsupported
 OEM pages such as CP850 are skipped rather than guessed. CP949 is also skipped:
 Node's ICU `euc-kr` decoder silently misdecodes UHC extension characters. Neither
 case checks the service executable; recovery continues with PATH and the other
@@ -85,7 +85,7 @@ If none is available and you are in an interactive terminal, the CLI offers:
 Update NodeJS: Y/N [N]:
 ```
 
-Enter **Y** to download a compatible Node.js for Aurotrone and retry the same command. The download is checksum-verified and stored under `~/.aurotrone/tools/cli-node` (or the home selected by `AUROTRONE_HOME`). The Node.js installation does not replace system Node.js, change shell settings, reinstall Aurotrone, or repair/restart Gateway services. The retried command keeps its normal behavior.
+Enter **Y** to download a compatible Node.js for Max and retry the same command. The download is checksum-verified and stored under `~/.max/tools/cli-node` (or the home selected by `MAX_HOME`). The Node.js installation does not replace system Node.js, change shell settings, reinstall Max, or repair/restart Gateway services. The retried command keeps its normal behavior.
 
 Later CLI invocations reuse that runtime when the active Node.js is incompatible. A supported active Node.js still takes precedence. Enter **N**, press Enter, or cancel to leave your installation unchanged and see manual upgrade instructions.
 
@@ -93,7 +93,7 @@ Automatic installation supports macOS, Windows, and glibc-based Linux on x64/ARM
 
 ### Node requirements during an update
 
-Once `aurotrone update` starts, it checks the requested release's Node requirements
+Once `max update` starts, it checks the requested release's Node requirements
 before replacing the package. If the current runtime cannot run that release, the
 updater selects a compatible installed Node or quietly provisions a verified
 private runtime on the supported platforms above. This target-aware recovery also
@@ -102,7 +102,7 @@ The installer starts only after the updater confirms that the original request
 and installation ownership are still current. A request revoked before that check
 does not install a private runtime.
 
-After a version-manager switch, a restarting update keeps the invoking Aurotrone
+After a version-manager switch, a restarting update keeps the invoking Max
 installation as its target and rebinds its owned Gateway service to that
 installation. This also applies when the CLI package already matches the requested
 version. On Windows, or when the managed service definition cannot be changed or
@@ -140,7 +140,7 @@ External schedulers and pinned crontab paths remain operator-managed.
     sudo dnf install nodejs
     ```
 
-    Some distro Node packages link the system SQLite library. The recommended Aurotrone installer checks the effective Node and SQLite combination and automatically uses a user-space Node runtime when the distro build is unsafe; it does not remove the distro package.
+    Some distro Node packages link the system SQLite library. The recommended Max installer checks the effective Node and SQLite combination and automatically uses a user-space Node runtime when the distro build is unsafe; it does not remove the distro package.
 
     Or use a version manager (see below).
 
@@ -178,7 +178,7 @@ fnm use 26
 ```
 
   <Warning>
-  Initialize your version manager in your shell startup file (`${ZDOTDIR:-$HOME}/.zshrc` for zsh or `~/.bashrc` for Bash). If you skip this, `aurotrone` may not be found in new terminal sessions because PATH won't include Node's bin directory.
+  Initialize your version manager in your shell startup file (`${ZDOTDIR:-$HOME}/.zshrc` for zsh or `~/.bashrc` for Bash). If you skip this, `max` may not be found in new terminal sessions because PATH won't include Node's bin directory.
   </Warning>
 </Accordion>
 
@@ -191,13 +191,13 @@ their process-group anchors, and managed Codex JavaScript launchers use the
 formula's available stable Homebrew path for new launches without searching
 `PATH`. They keep using the original executable while it exists. The
 Gateway-materialized agent CLI launcher records the stable Homebrew path
-whenever one exists, so a Node upgrade cannot strand the `aurotrone` command
+whenever one exists, so a Node upgrade cannot strand the `max` command
 that agents resolve through the Gateway-local `PATH` entry. Workers
 that share native modules or V8 messages, including the spawn broker, keep the
 exact runtime and report a restart action if it is gone. Restart the Gateway
 after upgrading Node to move the Gateway itself onto the new runtime.
 
-### `aurotrone: command not found`
+### `max: command not found`
 
 This almost always means npm's global bin directory isn't on your PATH.
 
@@ -249,5 +249,5 @@ Add the `export PATH=...` line to `~/.bashrc` for Bash or `${ZDOTDIR:-$HOME}/.zs
 ## Related
 
 - [Install Overview](/install) - all installation methods
-- [Updating](/install/updating) - keeping Aurotrone up to date
+- [Updating](/install/updating) - keeping Max up to date
 - [Getting Started](/start/getting-started) - first steps after install

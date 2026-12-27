@@ -25,7 +25,7 @@ change this restriction.
 
 With automation access, you can edit any automation you own or created from any chat.
 You do not need to own the chat, return to the original chat, or recreate the job.
-In a channel or group, use the account linked to your Aurotrone profile.
+In a channel or group, use the account linked to your Max profile.
 
 If an explicit tool policy disables automations in that chat, use **Edit** on the
 **Automations** page. If the job is not yours, ask its owner or creator.
@@ -33,14 +33,14 @@ If an explicit tool policy disables automations in that chat, use **Edit** on th
 ### Command ladder
 
 ```bash
-aurotrone status
-aurotrone gateway status
-aurotrone automations status
-aurotrone automations list
-aurotrone automations runs <jobId> --limit 20
-aurotrone automations show <jobId>
-aurotrone logs --follow
-aurotrone doctor
+max status
+max gateway status
+max automations status
+max automations list
+max automations runs <jobId> --limit 20
+max automations show <jobId>
+max logs --follow
+max doctor
 ```
 
 <AccordionGroup>
@@ -50,22 +50,22 @@ aurotrone doctor
 
   </Accordion>
   <Accordion title="Automations not firing">
-    - `Default cron partition selection is unresolved`: cron waits for an explicit choice. Run `aurotrone doctor --fix` interactively, choose **Select the default cron partition**, then restart the Gateway. `--yes` and noninteractive runs leave the choice unresolved.
-    - Check the `cron.enabled` config setting and `AUROTRONE_SKIP_CRON` in the Gateway's launch environment. Either can disable automatic runs; clear both disable settings and restart the Gateway to enable scheduling.
+    - `Default cron partition selection is unresolved`: cron waits for an explicit choice. Run `max doctor --fix` interactively, choose **Select the default cron partition**, then restart the Gateway. `--yes` and noninteractive runs leave the choice unresolved.
+    - Check the `cron.enabled` config setting and `MAX_SKIP_CRON` in the Gateway's launch environment. Either can disable automatic runs; clear both disable settings and restart the Gateway to enable scheduling.
     - Confirm the Gateway is running continuously.
     - Deleting or rescheduling a job before its queued run starts skips the old run silently.
     - `cron: queue drain delayed` after Gateway resume means a queued run could not be activated, for example after a failed storage write. The request stays queued; fix the storage error shown with it.
-    - Use `aurotrone automations list --all` to find disabled automations. Check run history as well as `aurotrone doctor`: a permanent failure, such as refused operator authority, can disable an automation after one run without recording an auto-disable reason. See [Disabled automations](/automation/cron-jobs/delivery#retired-models-and-disabled-jobs) for causes and recovery.
+    - Use `max automations list --all` to find disabled automations. Check run history as well as `max doctor`: a permanent failure, such as refused operator authority, can disable an automation after one run without recording an auto-disable reason. See [Disabled automations](/automation/cron-jobs/delivery#retired-models-and-disabled-jobs) for causes and recovery.
     - Operator cancellations and restart interruptions show in history but do not count as failures. Enabled, unchanged time-scheduled agent-turn jobs interrupted before delivery retry once, including one-shots; other interrupted one-shots stay disabled, so check their history before continuing manually.
-    - A job disabled without an auto-disable reason may have paused because its creating conversation was removed, archived, or lost its worktree. Run history names the conversation. Restore it, or accept running without it, before `aurotrone automations enable <jobId>`.
+    - A job disabled without an auto-disable reason may have paused because its creating conversation was removed, archived, or lost its worktree. Run history names the conversation. Restore it, or accept running without it, before `max automations enable <jobId>`.
     - For `cron` schedules, verify timezone (`--tz`) vs the host timezone.
-    - `reason: not-due` in run output means the manual run was checked with `aurotrone automations run <jobId> --due` and the job was not due yet.
-    - If the job's execution agent cannot be resolved, automatic and manual attempts record a failed task and a skipped run-history entry with the reason. Select an agent with `aurotrone automations edit <jobId> --agent <id>`.
-    - Scheduled runs use the same account selection as chat turns of their agent. If the provider has no usable account, sign in or configure a provider key. To pin an agent-turn automation to a specific account, use `aurotrone automations edit <jobId> --model <provider/model>@<profileId>`. See [Inference account continuity](/automation/cron-jobs/payloads#inference-account-continuity).
-    - A run can finish `ok` after an exec call fails. Check `diagnostic:` in `aurotrone automations show <jobId>` or `diagnostics` in run history; unresolved `exec`, `node_exec`, `gateway_exec`, or `sandbox_exec` failures produce a warning without command arguments. A recovered final answer replaces a stale shell warning; an unrecovered failure or typed execution denial remains an error.
-    - `Automation migration is incomplete; run aurotrone doctor --fix` means a converted monitor still has pending migration work. Complete Doctor's reported repair before running it.
+    - `reason: not-due` in run output means the manual run was checked with `max automations run <jobId> --due` and the job was not due yet.
+    - If the job's execution agent cannot be resolved, automatic and manual attempts record a failed task and a skipped run-history entry with the reason. Select an agent with `max automations edit <jobId> --agent <id>`.
+    - Scheduled runs use the same account selection as chat turns of their agent. If the provider has no usable account, sign in or configure a provider key. To pin an agent-turn automation to a specific account, use `max automations edit <jobId> --model <provider/model>@<profileId>`. See [Inference account continuity](/automation/cron-jobs/payloads#inference-account-continuity).
+    - A run can finish `ok` after an exec call fails. Check `diagnostic:` in `max automations show <jobId>` or `diagnostics` in run history; unresolved `exec`, `node_exec`, `gateway_exec`, or `sandbox_exec` failures produce a warning without command arguments. A recovered final answer replaces a stale shell warning; an unrecovered failure or typed execution denial remains an error.
+    - `Automation migration is incomplete; run max doctor --fix` means a converted monitor still has pending migration work. Complete Doctor's reported repair before running it.
     - If a capped job's creator account is unavailable, the run fails before model or tool execution and names the channel and account. `plugin not loaded`, `account not listed`, and `no scope` (no scoped registry to check) are different causes; check the named channel. The delivery `--account` does not change creator authority.
-    - `Scheduled account "<account>" is unavailable: the job has no recorded creator channel` means the job's account-scoped tool cap has no creator origin to check, usually because the job predates origin recording or an executable edit (for example, a CLI operator edit) cleared it. `aurotrone automations status` counts these as `reauthorizationRequired`, and affected jobs carry `reauthorizationRequired: true`. Ask the agent in the creator's conversation to update the automation's `tools` to the same cap, or recreate the automation from the intended account.
+    - `Scheduled account "<account>" is unavailable: the job has no recorded creator channel` means the job's account-scoped tool cap has no creator origin to check, usually because the job predates origin recording or an executable edit (for example, a CLI operator edit) cleared it. `max automations status` counts these as `reauthorizationRequired`, and affected jobs carry `reauthorizationRequired: true`. Ask the agent in the creator's conversation to update the automation's `tools` to the same cap, or recreate the automation from the intended account.
 
   </Accordion>
   <Accordion title="Job fired but no delivery">

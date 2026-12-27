@@ -11,7 +11,7 @@ export type RetiredCheckoutBacklog = {
 };
 
 const RETIRED_NAME =
-  /^\.aurotrone-(?:removing-(?:[a-zA-Z0-9_-]{1,128}\.)?|retired-)[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u;
+  /^\.max-(?:removing-(?:[a-zA-Z0-9_-]{1,128}\.)?|retired-)[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u;
 
 export function isRetiredCheckoutName(name: string): boolean {
   return RETIRED_NAME.test(name);

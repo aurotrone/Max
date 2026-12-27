@@ -1,10 +1,10 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import type { AgentHarness } from "../../agents/harness/types.js";
 import { harnessRegistry } from "../../agents/model-catalog-fixtures.test-support.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { runSessionMutation } from "../../sessions/session-controller.lifecycle.js";
 import {
@@ -30,7 +30,7 @@ export const cfg = { agents: { entries: { main: {} } } };
 export function sessionRoleConfig(
   name: string,
   definition: GatewayOperatorRoleDefinition,
-): AurotroneConfig {
+): MaxConfig {
   return { gateway: { roles: { default: name, definitions: { [name]: definition } } } };
 }
 
@@ -70,7 +70,7 @@ type MessageCutMethod =
   | "sessions.fork"
   | "sessions.rewind";
 
-export function messageCutContext(config: AurotroneConfig = cfg): GatewayRequestContext {
+export function messageCutContext(config: MaxConfig = cfg): GatewayRequestContext {
   return {
     broadcastToConnIds: vi.fn(),
     getRuntimeConfig: () => config,

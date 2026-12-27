@@ -1,9 +1,9 @@
 import { getPublicKey } from "nostr-tools";
 import { npubEncode } from "nostr-tools/nip19";
-import type { dispatchInboundDirectDm as DispatchInboundDirectDm } from "aurotrone/plugin-sdk/channel-inbound";
-import { createStartAccountContext } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
+import type { dispatchInboundDirectDm as DispatchInboundDirectDm } from "max/plugin-sdk/channel-inbound";
+import { createStartAccountContext } from "max/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { withTimeout } from "max/plugin-sdk/text-utility-runtime";
 import { expect, it, vi } from "vitest";
 import { getActiveNostrBuses, startNostrGatewayAccount } from "./gateway.js";
 import {
@@ -16,8 +16,8 @@ import type { ResolvedNostrAccount } from "./types.js";
 const agent = vi.hoisted(() => ({
   dispatch: vi.fn<(params: Parameters<typeof DispatchInboundDirectDm>[0]) => Promise<void>>(),
 }));
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>()),
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>()),
   dispatchInboundDirectDm: agent.dispatch,
 }));
 

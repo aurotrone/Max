@@ -17,10 +17,10 @@ import { withSessionActorStorage } from "../config/sessions/session-actor-storag
 import * as sessionMetadataWrites from "../config/sessions/session-metadata-write.async.js";
 import { prepareSessionSourceAuthority } from "../config/sessions/session-source-authority.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import {
   createGatewaySchedulerClock,
@@ -65,7 +65,7 @@ vi.mock("../agents/embedded-agent-runner/run-loop.js", () => ({
 const dirs = useAutoCleanupTempDirTracker(afterAll);
 const authority = { assertCurrent() {}, authorize() {} };
 const lifetime = { assertCurrent() {}, assertReadable() {} };
-let cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+let cfg: MaxConfig = { agents: { entries: { main: {} } } };
 const result = (response: Awaited<ReturnType<typeof invoke>>, ...args: unknown[]) =>
   expect(response).toHaveBeenCalledWith(...args);
 const calls = (response: Awaited<ReturnType<typeof invoke>>, ...args: unknown[]) =>
@@ -85,11 +85,11 @@ const context = {
 } as unknown as GatewayRequestContext;
 
 beforeAll(async () => {
-  env = { AUROTRONE_STATE_DIR: dirs.make("incognito-controls-") };
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  env = { MAX_STATE_DIR: dirs.make("incognito-controls-") };
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   location = {
     agentId: "main",
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
   };
   const profile = ensureProfileForEmail("private-control@example.test");
   client = {
@@ -98,7 +98,7 @@ beforeAll(async () => {
   };
 });
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   setRuntimeConfigSnapshot(cfg);
 });
 afterEach(() => {
@@ -108,7 +108,7 @@ afterEach(() => {
 afterAll(async () => {
   await flushPendingSessionsChangedEvents();
   memorySessionActorOwners.closeDatabase(location);
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   vi.unstubAllEnvs();
 });
 
@@ -218,11 +218,11 @@ it("returns the unchanged memory Goal on retry and serves suggestion mutations w
     const addSpy = vi
       .spyOn(sessionMetadataWrites, "addSessionSuggestionInWorker")
       .mockImplementationOnce(async (...args) => {
-        vi.stubEnv("AUROTRONE_STATE_DIR", otherRoot);
+        vi.stubEnv("MAX_STATE_DIR", otherRoot);
         try {
           return await addSuggestion(...args);
         } finally {
-          vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+          vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
         }
       });
     const added = await suggest("add", { text: "Check this" });
@@ -230,9 +230,9 @@ it("returns the unchanged memory Goal on retry and serves suggestion mutations w
     expect(
       memorySessionActorOwners.read({
         agentId: "main",
-        path: resolveIncognitoAurotroneAgentSqlitePath({
+        path: resolveIncognitoMaxAgentSqlitePath({
           agentId: "main",
-          env: { AUROTRONE_STATE_DIR: otherRoot },
+          env: { MAX_STATE_DIR: otherRoot },
         }),
       }),
     ).toBeUndefined();
@@ -279,10 +279,10 @@ it("retains an unbound memory Side chat source for durable writes and refuses a 
   const entered = createTestCheckpoint();
   const resume = createDeferredCore();
   const originalConfig = cfg;
-  const originalConfigPath = process.env.AUROTRONE_CONFIG_PATH;
-  cfg = companionRuntimeConfig(cfg, path.join(env.AUROTRONE_STATE_DIR!, "workspace"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(env.AUROTRONE_STATE_DIR!, "aurotrone.json"));
-  await publishCompanionRuntime(cfg, process.env.AUROTRONE_CONFIG_PATH);
+  const originalConfigPath = process.env.MAX_CONFIG_PATH;
+  cfg = companionRuntimeConfig(cfg, path.join(env.MAX_STATE_DIR!, "workspace"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(env.MAX_STATE_DIR!, "max.json"));
+  await publishCompanionRuntime(cfg, process.env.MAX_CONFIG_PATH);
   const settleCleanup = observeCompanionCleanup();
   runLoop.mockReset().mockImplementation(async (_refresh, { runParams }) => {
     // The fork runs on a detached copy of the source transcript.
@@ -333,7 +333,7 @@ it("retains an unbound memory Side chat source for durable writes and refuses a 
     runLoop.mockReset();
     await resetPreparedModelRuntimeSnapshotsForTest();
     cfg = originalConfig;
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", originalConfigPath);
+    vi.stubEnv("MAX_CONFIG_PATH", originalConfigPath);
     context.sessionCompanion = undefined;
     client.invalidated = false;
   }

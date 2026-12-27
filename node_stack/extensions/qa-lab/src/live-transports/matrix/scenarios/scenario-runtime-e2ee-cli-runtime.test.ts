@@ -1,6 +1,6 @@
 import * as fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createMatrixQaCliE2eeSetupRuntime,
@@ -16,8 +16,8 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 });
 
 const fixture = vi.hoisted(() => ({ tempRoot: "" }));
-vi.mock("aurotrone/plugin-sdk/temp-path", () => ({
-  resolvePreferredAurotroneTmpDir: () => fixture.tempRoot,
+vi.mock("max/plugin-sdk/temp-path", () => ({
+  resolvePreferredMaxTmpDir: () => fixture.tempRoot,
 }));
 
 const account = {

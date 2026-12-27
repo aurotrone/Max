@@ -86,7 +86,7 @@ entitlements, optimization, delivery splits, and platform services.
 
 For public-mobile-source qualification, first resolve the public store build
 through the existing Fastfile store-query owners, then its immutable
-`refs/aurotrone/mobile-releases/` source mapping. Uploaded refs alone do not prove
+`refs/max/mobile-releases/` source mapping. Uploaded refs alone do not prove
 production availability. The iOS release-notes baseline includes historically
 public versions removed from sale, so it is not current-availability proof.
 

@@ -1,22 +1,22 @@
-import type { StableChannelIngressIdentityParams } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import type { StableChannelIngressIdentityParams } from "max/plugin-sdk/channel-ingress-runtime";
 import {
   bindIngressLifecycleToReplyOptions,
   createChannelIngressError,
   createChannelIngressMonitor,
   DEFAULT_INGRESS_ADOPTION_STALL_MS,
   type ChannelIngressQueue,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { isRecord } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { isRecord } from "max/plugin-sdk/channel-secret-basic-runtime";
 import {
   collectErrorGraphCandidates,
   extractErrorCode,
   formatErrorMessage,
-} from "aurotrone/plugin-sdk/error-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+} from "max/plugin-sdk/error-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime";
 import {
   normalizeNullableString as nonEmptyString,
   normalizeOptionalLowercaseString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { getZalouserRuntime } from "./runtime.js";
 import type { ZaloInboundMessage } from "./types.js";
 import { normalizeZaloInboundMessage } from "./zalo-js.js";

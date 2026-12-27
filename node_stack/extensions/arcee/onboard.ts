@@ -1,7 +1,7 @@
 import {
   createModelCatalogPresetAppliers,
   createProviderConnectionPresetAppliers,
-} from "aurotrone/plugin-sdk/provider-onboard";
+} from "max/plugin-sdk/provider-onboard";
 import { ARCEE_BASE_URL } from "./models.js";
 import {
   buildArceeCatalogModels,

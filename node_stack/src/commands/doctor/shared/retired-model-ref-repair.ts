@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   listAgentIds,
   resolveAgentDir,
@@ -31,7 +31,7 @@ import {
   resolveMergedModelProviderConfig,
 } from "../../../config/model-provider-config.js";
 import { copyConfigResolutionFactsThroughRewrite } from "../../../config/resolution-facts.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { normalizePluginsConfig } from "../../../plugins/config-state.js";
 import { createInstalledPluginEnabledPredicate } from "../../../plugins/installed-plugin-index.js";
 import {
@@ -67,8 +67,8 @@ export type { ModelRefRepair, ModelRefRepairResolver, SessionModelRetirement };
 export { repairModelRefAuthProfile } from "./model-ref-auth-profile-repair.js";
 
 export function createRetiredModelRefRepairResolver(params: {
-  cfg: AurotroneConfig;
-  retiredModelRefConfig?: Pick<AurotroneConfig, "agents" | "models">;
+  cfg: MaxConfig;
+  retiredModelRefConfig?: Pick<MaxConfig, "agents" | "models">;
   env?: NodeJS.ProcessEnv;
   metadataSnapshot?: PluginMetadataSnapshot;
   agentIds?: readonly string[];
@@ -97,11 +97,11 @@ export function createRetiredModelRefRepairResolver(params: {
         params.cfg,
       );
       const authViews = new Map<
-        AurotroneConfig,
+        MaxConfig,
         Map<string | undefined, ReturnType<typeof createModelAuthAvailabilityResolver>>
       >();
-      const successorConfigs = new Map<string, AurotroneConfig>();
-      const prepareModelResolver = (cfg: AurotroneConfig) => {
+      const successorConfigs = new Map<string, MaxConfig>();
+      const prepareModelResolver = (cfg: MaxConfig) => {
         const modelOptions = {
           cfg,
           agentId,
@@ -249,7 +249,7 @@ export function createRetiredModelRefRepairResolver(params: {
         agentId,
       }).repairConfigPath.replace("*", agentId);
       warn(
-        `Retained model reference "${canonical}" for agent "${agentId}": "${replacement}" is not permitted. Allow "${replacement}" in ${policyPath} and rerun aurotrone doctor --fix, or choose an allowed model override.`,
+        `Retained model reference "${canonical}" for agent "${agentId}": "${replacement}" is not permitted. Allow "${replacement}" in ${policyPath} and rerun max doctor --fix, or choose an allowed model override.`,
       );
       return { kind: "unchanged" };
     };
@@ -287,7 +287,7 @@ export function createRetiredModelRefRepairResolver(params: {
     }
     let rule = owner.suppression()({ provider, id, unconditionalOnly: true });
     let retirementScope: ModelRetirementScope = rule?.retirement ? "provider" : "route";
-    let successorSuppressionConfig: AurotroneConfig | undefined;
+    let successorSuppressionConfig: MaxConfig | undefined;
     let successorBaseUrl: string | undefined;
     if (!rule?.retirement) {
       const pinnedProfileId =
@@ -325,7 +325,7 @@ export function createRetiredModelRefRepairResolver(params: {
       const baseUrl = auth.selectedRoute?.baseUrl ?? configuredRoute?.baseUrl;
       if (!baseUrl) {
         warn(
-          `Retained ${canonical} for agent "${agentId}": its exact authentication route is unavailable. Restore that provider account and rerun aurotrone doctor --fix, or choose a current model explicitly.`,
+          `Retained ${canonical} for agent "${agentId}": its exact authentication route is unavailable. Restore that provider account and rerun max doctor --fix, or choose a current model explicitly.`,
         );
         return validatePolicy(preserved);
       }
@@ -465,7 +465,7 @@ function createRetiredModelRefRewriter(params: ModelRefRewriteContext) {
       (path === `${params.path}.model` || path === `${params.path}.model.primary`)
     ) {
       params.warnings?.push(
-        `Retained retired ${path} "${modelRef}": no provider successor is declared and this global default has no agent default to inherit. Choose a supported default with aurotrone models set.`,
+        `Retained retired ${path} "${modelRef}": no provider successor is declared and this global default has no agent default to inherit. Choose a supported default with max models set.`,
       );
       return undefined;
     }
@@ -616,7 +616,7 @@ export function repairRetiredModelSlots(params: RetiredModelSlotRepair): void {
 }
 
 export function repairRetiredConfigModelRefs(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   resolve: ModelRefRepairResolver,
   warnings: string[] = [],
 ) {

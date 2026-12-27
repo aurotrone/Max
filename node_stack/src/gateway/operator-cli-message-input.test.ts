@@ -16,8 +16,8 @@ describe("operator CLI message input", () => {
   });
   beforeEach(() => {
     readConfig.mockClear();
-    vi.stubEnv("AUROTRONE_SHELL", "exec");
-    vi.stubEnv("AUROTRONE_SUBAGENT_EXEC", undefined);
+    vi.stubEnv("MAX_SHELL", "exec");
+    vi.stubEnv("MAX_SUBAGENT_EXEC", undefined);
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -56,8 +56,8 @@ describe("operator CLI message input", () => {
   ] as const)(
     "guards %s before configuration resolution",
     async (_label, call, options, shell, subagent, error, configReads) => {
-      vi.stubEnv("AUROTRONE_SHELL", shell);
-      vi.stubEnv("AUROTRONE_SUBAGENT_EXEC", subagent);
+      vi.stubEnv("MAX_SHELL", shell);
+      vi.stubEnv("MAX_SUBAGENT_EXEC", subagent);
       await expect(call(input(options))).rejects.toThrow(error);
       expect(readConfig).toHaveBeenCalledTimes(configReads);
     },

@@ -18,7 +18,7 @@ import {
   CANCEL_HINT,
   countCancelHints,
   SystemAgentWizardAnswerError,
-  type AurotroneConfig,
+  type MaxConfig,
   type WizardPrompter,
 } from "./chat-engine.test-support.js";
 import * as hostedSetup from "./hosted-setup.runtime.js";
@@ -147,7 +147,7 @@ describe("SystemAgentChatEngine wizard", () => {
     const { engine, prompt: reply } = await startWizard(tokenWizard(true), { surface: "cli" });
     expect(reply.text).toContain("Sensitive input is not accepted");
     expect(reply.text).toContain(
-      "Say `open channel wizard` to open the masked terminal wizard for telegram, or run `aurotrone channels add --channel telegram` later.",
+      "Say `open channel wizard` to open the masked terminal wizard for telegram, or run `max channels add --channel telegram` later.",
     );
     expect(reply.wizardInputPending).toBeUndefined();
     expect(reply.sensitive).toBeUndefined();
@@ -196,7 +196,7 @@ describe("SystemAgentChatEngine wizard", () => {
       const cliReply = await cli.handle(command);
       expect(cliReply.action).toBe("none");
       expect(cliReply.handoff).toBeUndefined();
-      expect(cliReply.text).toContain("run `aurotrone onboard`");
+      expect(cliReply.text).toContain("run `max onboard`");
     }
 
     const gateway = createWizardEngine({ surface: "gateway" });
@@ -205,9 +205,9 @@ describe("SystemAgentChatEngine wizard", () => {
     expect(gatewayReply.handoff).toBeUndefined();
     expect(gatewayReply.text).toContain("Settings");
     expect(gatewayReply.text).toContain("change providers from a shell");
-    expect(gatewayReply.text).toContain("machine running Aurotrone");
+    expect(gatewayReply.text).toContain("machine running Max");
     expect(gatewayReply.text).not.toContain("does the same job");
-    expect(gatewayReply.text).not.toContain("Exit Aurotrone");
+    expect(gatewayReply.text).not.toContain("Exit Max");
   });
 
   it("keeps hosted-wizard validation errors on the current prompt", async () => {
@@ -367,9 +367,9 @@ describe("SystemAgentChatEngine wizard", () => {
     const baseConfig = inferenceConfig();
     const changedConfig = {
       agents: { defaults: { model: "anthropic/claude-opus-4-8" } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const verifiedInference = await createAmbientVerifiedBinding(baseConfig);
-    let currentConfig: AurotroneConfig = baseConfig;
+    let currentConfig: MaxConfig = baseConfig;
     const configModule = await import("../config/config.js");
     vi.mocked(configModule.readConfigFileSnapshot).mockImplementation(async () =>
       configSnapshot(currentConfig),
@@ -451,7 +451,7 @@ describe("SystemAgentChatEngine approval", () => {
         agentDir: "/tmp/agent-researcher",
         bootstrapPending: true,
         config: {},
-        configPath: "/tmp/aurotrone.json",
+        configPath: "/tmp/max.json",
       });
       const engine = createChatEngine(
         {
@@ -490,7 +490,7 @@ describe("SystemAgentChatEngine approval", () => {
       expect(createAgent).toHaveBeenCalledWith({
         entry: { id: "researcher" },
         workspace: "/tmp/researcher",
-        provenance: { createdVia: "agent", creatorAgentId: requesterAgentId ?? "aurotrone" },
+        provenance: { createdVia: "agent", creatorAgentId: requesterAgentId ?? "max" },
       });
       expect(reply.action).toBe("open-tui");
       expect(reply.handoff).toMatchObject({
@@ -551,7 +551,7 @@ describe("SystemAgentChatEngine approval", () => {
           runtime: expect.objectContaining({ exit: expect.any(Function) }),
           throwOnError: false,
         });
-        expect(applied?.text).toContain("[aurotrone] done: config.set");
+        expect(applied?.text).toContain("[max] done: config.set");
         expect(observedInputs[1]).toContain("was approved");
       } else {
         expect(runConfigSet).not.toHaveBeenCalled();
@@ -603,7 +603,7 @@ describe("SystemAgentChatEngine approval", () => {
           agentDraft: "hatch",
         });
         expect(reply.text).toContain("Your agent is hatching");
-        expect(reply.text).toContain("You can return through Settings → Ask Aurotrone.");
+        expect(reply.text).toContain("You can return through Settings → Ask Max.");
       } else {
         expect(reply.action).toBe("none");
         expect(reply.agentDraft).toBeUndefined();
@@ -764,7 +764,7 @@ describe("SystemAgentChatEngine approval", () => {
 
       const applied = await engine.handle("yes");
       expect(runConfigSet).toHaveBeenCalledOnce();
-      expect(applied.text).toContain("[aurotrone] done: config.set");
+      expect(applied.text).toContain("[max] done: config.set");
       expect(JSON.stringify(engine.historySince(0))).not.toContain("very-secret");
       expect(JSON.stringify(engine.historySince(0))).toContain("<redacted secret>");
     },

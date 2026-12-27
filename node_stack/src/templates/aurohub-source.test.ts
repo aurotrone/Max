@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { validateTemplatesCatalogDetailResult } from "@aurotrone/gateway-protocol";
+import { validateTemplatesCatalogDetailResult } from "@max/gateway-protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import { materializeTemplateDependencyDirectory } from "./dependency-directory.js";
@@ -84,10 +84,10 @@ const tempDirs = createTrackedTempDirs();
 let fixtureRoot: string;
 let fixtureStateDir: string;
 const packageJson = (name = packageName, selectedVersion = version, template = "AURO.md") =>
-  JSON.stringify({ name, version: selectedVersion, aurotrone: { template } });
+  JSON.stringify({ name, version: selectedVersion, max: { template } });
 const writePackage = (name = packageName, selectedVersion = version) =>
   fs.writeFile(path.join(fixtureRoot, "package.json"), packageJson(name, selectedVersion));
-const skillRequest = { slug: "citation-check", ownerHandle: "aurotrone", version: "1.1.0" };
+const skillRequest = { slug: "citation-check", ownerHandle: "max", version: "1.1.0" };
 const expectMissing = (file: string) =>
   expect(fs.stat(file)).rejects.toMatchObject({ code: "ENOENT" });
 const expectCode = (attempt: Promise<unknown>, code: string) =>
@@ -161,7 +161,7 @@ async function prepareResolverFixture(
 
 beforeEach(async () => {
   vi.resetAllMocks();
-  const temp = await tempDirs.make("aurotrone-aurohub-catalog-");
+  const temp = await tempDirs.make("max-aurohub-catalog-");
   const extractedRoot = (fixtureRoot = path.join(temp, "extracted"));
   fixtureStateDir = path.join(temp, "state");
   const archivePath = path.join(temp, "catalog.auropack");
@@ -177,8 +177,8 @@ beforeEach(async () => {
       bootstrapFiles: { "SOUL.md": { source: "SOUL.md" } },
       files: [{ source: "USER.md", path: "USER.md" }],
     },
-    skills: [{ ref: "@aurotrone/citation-check", version: "1.1.0" }],
-    plugins: [{ ref: "@aurotrone/source-plugin", version: "2.0.0" }],
+    skills: [{ ref: "@max/citation-check", version: "1.1.0" }],
+    plugins: [{ ref: "@max/source-plugin", version: "2.0.0" }],
     mcpServers: { sources: { command: "source-tool" } },
     automations: [
       {
@@ -202,7 +202,7 @@ beforeEach(async () => {
   mockArchive(archivePath, extractedRoot);
   mocks.detail.mockResolvedValue({
     package: { ...officialPackage(), ownerHandle: undefined, templateManifestSummary: summary },
-    owner: { handle: "aurotrone", official: true },
+    owner: { handle: "max", official: true },
   });
   mocks.version.mockResolvedValue(release());
   mocks.artifact.mockResolvedValue(artifact());
@@ -233,7 +233,7 @@ describe("public AuroHub Template catalog", () => {
       const official = { ...officialPackage(), stats: { installs: 20 } };
       const community = { ...communityPackage(), stats: { installs: 1 } };
       const impostor = officialPackage("@other/impostor");
-      const extra = officialPackage("@aurotrone/extra");
+      const extra = officialPackage("@max/extra");
       const items = [community, impostor, official, extra];
       const fetch = vi.fn(async (_input: unknown) =>
         Response.json({
@@ -272,7 +272,7 @@ describe("public AuroHub Template catalog", () => {
     const older = { ...officialPackage(), stats: { installs: 100 } };
     const current = { ...older, displayName: "Current release", stats: { installs: 7 } };
     const community = { ...communityPackage(), stats: { installs: 20 } };
-    const tie = { ...officialPackage("@aurotrone/zebra"), stats: { installs: 7 } };
+    const tie = { ...officialPackage("@max/zebra"), stats: { installs: 7 } };
     const items = [older, tie, community, current, { ...older, ownerHandle: "impostor" }];
     const fetch = vi.fn(async (_input: unknown) =>
       Response.json({
@@ -299,7 +299,7 @@ describe("public AuroHub Template catalog", () => {
           entries: [{ packageName: personalPackageName }],
           additionalEntries: [
             { packageName, displayName: "Current release", installs: 7 },
-            { packageName: "@aurotrone/zebra", installs: 7 },
+            { packageName: "@max/zebra", installs: 7 },
           ],
         },
         { category: "coding", entries: [{ packageName }], additionalEntries: [] },
@@ -394,7 +394,7 @@ describe("public AuroHub Template catalog", () => {
             );
       const expected = [
         [personalPackageName, "community", false, "alice", 1],
-        [packageName, "official", false, "aurotrone", 20],
+        [packageName, "official", false, "max", 20],
       ];
       expect(
         entries.map((entry) => [
@@ -447,7 +447,7 @@ describe("public AuroHub Template catalog", () => {
   it("reports the exact release's audit, publication date and categories for the detail rail", async () => {
     mocks.detail.mockResolvedValue({
       package: { ...officialPackage(), createdAt: 1, categories: ["research", ""] },
-      owner: { handle: "aurotrone", official: true },
+      owner: { handle: "max", official: true },
     });
     mocks.security.mockResolvedValue(matchingSecurity);
     const detail = await readAuroHubTemplateDetail({ packageName });
@@ -513,7 +513,7 @@ describe("public AuroHub Template catalog", () => {
     mocks.skillCard.mockRejectedValueOnce(new Error("Skill card unavailable"));
 
     await expect(readAuroHubTemplateDetail({ packageName })).resolves.toMatchObject({
-      contents: { skills: [{ name: "@aurotrone/citation-check", version: "1.1.0" }] },
+      contents: { skills: [{ name: "@max/citation-check", version: "1.1.0" }] },
     });
   });
 
@@ -532,10 +532,10 @@ describe("public AuroHub Template catalog", () => {
   it("previews verified workspace files and declared skills", async () => {
     await expectPreview("instruction", "USER.md", "# Reader preferences\n");
     await expectPreview("instruction", "BOOTSTRAP.md", "# First-run setup\n");
-    await expectPreview("skill", "@aurotrone/citation-check", "# Citation check\n");
+    await expectPreview("skill", "@max/citation-check", "# Citation check\n");
     expect(mocks.skillCard).toHaveBeenCalledWith(expect.objectContaining(skillRequest));
     mocks.skillCard.mockRejectedValueOnce(new Error("Skill not found"));
-    await expect(previewContent("skill", "@aurotrone/citation-check")).rejects.toMatchObject({
+    await expect(previewContent("skill", "@max/citation-check")).rejects.toMatchObject({
       code: "aurohub_preview_unavailable",
       message: "This skill's content is unavailable from the configured AuroHub.",
     });
@@ -649,7 +649,7 @@ describe("public AuroHub Template catalog", () => {
       expect(mocks.download).toHaveBeenCalledOnce();
     });
     expect(mocks.extract).not.toHaveBeenCalled();
-    gate.resolve({ package: officialPackage(), owner: { handle: "aurotrone", official: true } });
+    gate.resolve({ package: officialPackage(), owner: { handle: "max", official: true } });
     await pending;
     expect(mocks.artifact).not.toHaveBeenCalled();
     const download = await mocks.download.mock.results[0]!.value;
@@ -726,7 +726,7 @@ describe("public AuroHub Template catalog", () => {
           scanStatus: "clean",
           icon: `/api/v1/skill-icons/${"a".repeat(64)}`,
         },
-        owner: { handle: "aurotrone", official: true },
+        owner: { handle: "max", official: true },
       });
       const selected = release(selectedVersion);
       mocks.version.mockResolvedValue({ ...selected, version: { ...selected.version, icon } });
@@ -775,7 +775,7 @@ describe("public AuroHub Template catalog", () => {
 
 describe("verified AuroHub Template source", () => {
   it("rejects a different per-call registry before resolving dependencies", async () => {
-    vi.stubEnv("AUROTRONE_AUROHUB_URL", "https://configured.example");
+    vi.stubEnv("MAX_AUROHUB_URL", "https://configured.example");
     const { stateDir } = await prepareResolverFixture([
       { kind: "skill", source: "aurohub", ref: "@acme/dependency", version: "1.0.0" },
     ]);
@@ -798,7 +798,7 @@ describe("verified AuroHub Template source", () => {
     ["matching per-call URL", "https://configured.example/aurohub/", true],
     ["another registry without dependencies", "https://other.example", false],
   ] as const)("accepts the %s", async (_name, baseUrl, dependencies) => {
-    vi.stubEnv("AUROTRONE_AUROHUB_URL", "https://configured.example/aurohub");
+    vi.stubEnv("MAX_AUROHUB_URL", "https://configured.example/aurohub");
     await prepareResolverFixture(
       dependencies
         ? [{ kind: "skill", source: "aurohub", ref: "@acme/triage", version: "1.0.0" }]
@@ -823,7 +823,7 @@ describe("verified AuroHub Template source", () => {
       expect(mocks.trust).not.toHaveBeenCalled();
       expect(mocks.download).not.toHaveBeenCalled();
     } finally {
-      detailRead.resolve({ package: officialPackage(), owner: { handle: "aurotrone" } });
+      detailRead.resolve({ package: officialPackage(), owner: { handle: "max" } });
       artifactRead.resolve(artifact());
       await attempt;
     }
@@ -1316,7 +1316,7 @@ describe("verified AuroHub Template source", () => {
 
   it("binds artifact identity, resolver digest, and downloaded bytes before extraction", async () => {
     await prepareResolverFixture();
-    mocks.artifact.mockResolvedValueOnce(artifact(version, "@aurotrone/other-template"));
+    mocks.artifact.mockResolvedValueOnce(artifact(version, "@max/other-template"));
     await expectCode(probeSource(), "aurohub_identity_mismatch");
     expect(mocks.download).not.toHaveBeenCalled();
 
@@ -1426,11 +1426,11 @@ describe("verified AuroHub Template source", () => {
 
   it.each([{ auro: "AURO.md" }, { template: "template.json" }])(
     "rejects an obsolete artifact before apply handoff or persistence: %j",
-    async (aurotrone) => {
+    async (max) => {
       const { stateDir } = await prepareResolverFixture();
       await fs.writeFile(
         path.join(fixtureRoot, "package.json"),
-        JSON.stringify({ name: packageName, version, aurotrone }),
+        JSON.stringify({ name: packageName, version, max }),
       );
       await fs.writeFile(path.join(fixtureRoot, "template.json"), JSON.stringify(emptyManifest));
       const run = vi.fn(async () => undefined);
@@ -1442,7 +1442,7 @@ describe("verified AuroHub Template source", () => {
 
   it("rejects a valid archive when its embedded package identity differs", async () => {
     const { stateDir } = await prepareResolverFixture();
-    await writePackage("@aurotrone/other-template");
+    await writePackage("@max/other-template");
 
     await expectCode(probeSource({ mode: "apply", stateDir }), "aurohub_identity_mismatch");
     await expectMissing(stateDir);

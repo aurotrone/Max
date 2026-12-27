@@ -136,7 +136,7 @@
         "send": "发送请求",
         "notStarted": "无法启动会话。你的请求仍保留在此处。",
         "notConfirmed": "无法确认会话是否已启动。你的请求仍保留在此处。",
-        "notSent": "会话已启动，但 Aurotrone 无法确认是否已收到你的请求。",
+        "notSent": "会话已启动，但 Max 无法确认是否已收到你的请求。",
         "copyAndOpen": "复制请求并打开会话",
         "copyFailed": "无法复制你的请求。请求仍保留在此处。"
       },
@@ -277,7 +277,7 @@
           "created": "新增",
           "updated": "已更新",
           "observed": "在知识库中发现",
-          "external": "在 Aurotrone 外部编辑",
+          "external": "在 Max 外部编辑",
           "corrected": "已更正",
           "withdrawn": "已撤回"
         },
@@ -1238,7 +1238,7 @@
         "send": "詢問",
         "notStarted": "無法啟動工作階段。您的請求仍保留在此處。",
         "notConfirmed": "無法確認工作階段是否已啟動。您的請求仍保留在此處。",
-        "notSent": "工作階段已啟動，但 Aurotrone 無法確認是否已收到您的請求。",
+        "notSent": "工作階段已啟動，但 Max 無法確認是否已收到您的請求。",
         "copyAndOpen": "複製請求並開啟工作階段",
         "copyFailed": "無法複製您的請求。請求仍保留在此處。"
       },
@@ -1379,7 +1379,7 @@
           "created": "新增",
           "updated": "已更新",
           "observed": "在儲存庫中偵測到",
-          "external": "在 Aurotrone 外部編輯",
+          "external": "在 Max 外部編輯",
           "corrected": "已更正",
           "withdrawn": "已撤回"
         },
@@ -2340,7 +2340,7 @@
         "send": "Solicitar",
         "notStarted": "Não foi possível iniciar a sessão. Sua solicitação continua aqui.",
         "notConfirmed": "Não foi possível confirmar o início da sessão. Sua solicitação continua aqui.",
-        "notSent": "A sessão foi iniciada, mas o Aurotrone não conseguiu confirmar o recebimento da sua solicitação.",
+        "notSent": "A sessão foi iniciada, mas o Max não conseguiu confirmar o recebimento da sua solicitação.",
         "copyAndOpen": "Copiar solicitação e abrir sessão",
         "copyFailed": "Não foi possível copiar sua solicitação. Ela continua aqui."
       },
@@ -2481,7 +2481,7 @@
           "created": "Novo",
           "updated": "Atualizado",
           "observed": "Observado no cofre",
-          "external": "Editado fora do Aurotrone",
+          "external": "Editado fora do Max",
           "corrected": "Corrigido",
           "withdrawn": "Retirado"
         },
@@ -3442,7 +3442,7 @@
         "send": "Anfragen",
         "notStarted": "Die Sitzung konnte nicht gestartet werden. Ihre Anfrage ist noch vorhanden.",
         "notConfirmed": "Der Start der Sitzung konnte nicht bestätigt werden. Ihre Anfrage ist noch vorhanden.",
-        "notSent": "Die Sitzung wurde gestartet, aber Aurotrone konnte den Empfang Ihrer Anfrage nicht bestätigen.",
+        "notSent": "Die Sitzung wurde gestartet, aber Max konnte den Empfang Ihrer Anfrage nicht bestätigen.",
         "copyAndOpen": "Anfrage kopieren und Sitzung öffnen",
         "copyFailed": "Ihre Anfrage konnte nicht kopiert werden. Sie ist noch vorhanden."
       },
@@ -3583,7 +3583,7 @@
           "created": "Neu",
           "updated": "Aktualisiert",
           "observed": "Im Tresor beobachtet",
-          "external": "Außerhalb von Aurotrone bearbeitet",
+          "external": "Außerhalb von Max bearbeitet",
           "corrected": "Korrigiert",
           "withdrawn": "Zurückgezogen"
         },
@@ -4544,7 +4544,7 @@
         "send": "Solicitar",
         "notStarted": "No se pudo iniciar la sesión. Tu solicitud sigue aquí.",
         "notConfirmed": "No se pudo confirmar que la sesión se haya iniciado. Tu solicitud sigue aquí.",
-        "notSent": "La sesión se inició, pero Aurotrone no pudo confirmar que hubiera recibido tu solicitud.",
+        "notSent": "La sesión se inició, pero Max no pudo confirmar que hubiera recibido tu solicitud.",
         "copyAndOpen": "Copiar solicitud y abrir sesión",
         "copyFailed": "No se pudo copiar tu solicitud. Sigue aquí."
       },
@@ -4685,7 +4685,7 @@
           "created": "Nuevo",
           "updated": "Actualizado",
           "observed": "Observado en la bóveda",
-          "external": "Editado fuera de Aurotrone",
+          "external": "Editado fuera de Max",
           "corrected": "Corregido",
           "withdrawn": "Retirado"
         },
@@ -5646,7 +5646,7 @@
         "send": "依頼",
         "notStarted": "セッションを開始できませんでした。リクエストはここに保持されています。",
         "notConfirmed": "セッションの開始を確認できませんでした。リクエストはここに保持されています。",
-        "notSent": "セッションは開始されましたが、Aurotroneがリクエストを受信したことを確認できませんでした。",
+        "notSent": "セッションは開始されましたが、Maxがリクエストを受信したことを確認できませんでした。",
         "copyAndOpen": "リクエストをコピーしてセッションを開く",
         "copyFailed": "リクエストをコピーできませんでした。リクエストはここに保持されています。"
       },
@@ -5787,7 +5787,7 @@
           "created": "新規",
           "updated": "更新済み",
           "observed": "保管庫で確認",
-          "external": "Aurotroneの外部で編集",
+          "external": "Maxの外部で編集",
           "corrected": "修正済み",
           "withdrawn": "撤回済み"
         },
@@ -6748,7 +6748,7 @@
         "send": "요청하기",
         "notStarted": "세션을 시작하지 못했습니다. 요청 내용은 그대로 남아 있습니다.",
         "notConfirmed": "세션이 시작되었는지 확인하지 못했습니다. 요청 내용은 그대로 남아 있습니다.",
-        "notSent": "세션이 시작되었지만 Aurotrone에서 요청 수신 여부를 확인하지 못했습니다.",
+        "notSent": "세션이 시작되었지만 Max에서 요청 수신 여부를 확인하지 못했습니다.",
         "copyAndOpen": "요청 복사 및 세션 열기",
         "copyFailed": "요청을 복사하지 못했습니다. 요청 내용은 그대로 남아 있습니다."
       },
@@ -6889,7 +6889,7 @@
           "created": "신규",
           "updated": "업데이트됨",
           "observed": "보관함에서 확인됨",
-          "external": "Aurotrone 외부에서 편집됨",
+          "external": "Max 외부에서 편집됨",
           "corrected": "정정됨",
           "withdrawn": "철회됨"
         },
@@ -7850,7 +7850,7 @@
         "send": "Demander",
         "notStarted": "Impossible de démarrer la session. Votre demande est toujours disponible ici.",
         "notConfirmed": "Impossible de confirmer le démarrage de la session. Votre demande est toujours disponible ici.",
-        "notSent": "La session a démarré, mais Aurotrone n’a pas pu confirmer la réception de votre demande.",
+        "notSent": "La session a démarré, mais Max n’a pas pu confirmer la réception de votre demande.",
         "copyAndOpen": "Copier la demande et ouvrir la session",
         "copyFailed": "Impossible de copier votre demande. Elle est toujours disponible ici."
       },
@@ -7991,7 +7991,7 @@
           "created": "Nouveau",
           "updated": "Mis à jour",
           "observed": "Observé dans le coffre",
-          "external": "Modifié en dehors d’Aurotrone",
+          "external": "Modifié en dehors d’Max",
           "corrected": "Corrigé",
           "withdrawn": "Retiré"
         },
@@ -8952,7 +8952,7 @@
         "send": "पूछें",
         "notStarted": "सत्र शुरू नहीं हो सका। आपका अनुरोध अभी भी यहाँ है।",
         "notConfirmed": "सत्र शुरू होने की पुष्टि नहीं हो सकी। आपका अनुरोध अभी भी यहाँ है।",
-        "notSent": "सत्र शुरू हो गया, लेकिन Aurotrone आपका अनुरोध प्राप्त होने की पुष्टि नहीं कर सका।",
+        "notSent": "सत्र शुरू हो गया, लेकिन Max आपका अनुरोध प्राप्त होने की पुष्टि नहीं कर सका।",
         "copyAndOpen": "अनुरोध कॉपी करें और सत्र खोलें",
         "copyFailed": "आपका अनुरोध कॉपी नहीं हो सका। यह अभी भी यहाँ है।"
       },
@@ -9093,7 +9093,7 @@
           "created": "नया",
           "updated": "अपडेट किया गया",
           "observed": "वॉल्ट में देखा गया",
-          "external": "Aurotrone के बाहर संपादित किया गया",
+          "external": "Max के बाहर संपादित किया गया",
           "corrected": "सुधारा गया",
           "withdrawn": "वापस लिया गया"
         },
@@ -10054,7 +10054,7 @@
         "send": "إرسال الطلب",
         "notStarted": "تعذّر بدء الجلسة. لا يزال طلبك هنا.",
         "notConfirmed": "تعذّر تأكيد بدء الجلسة. لا يزال طلبك هنا.",
-        "notSent": "بدأت الجلسة، لكن تعذّر على Aurotrone تأكيد استلام طلبك.",
+        "notSent": "بدأت الجلسة، لكن تعذّر على Max تأكيد استلام طلبك.",
         "copyAndOpen": "نسخ الطلب وفتح الجلسة",
         "copyFailed": "تعذّر نسخ طلبك. لا يزال هنا."
       },
@@ -10195,7 +10195,7 @@
           "created": "جديد",
           "updated": "محدّث",
           "observed": "رُصد في الخزنة",
-          "external": "عُدّل خارج Aurotrone",
+          "external": "عُدّل خارج Max",
           "corrected": "مصحّح",
           "withdrawn": "مسحوب"
         },
@@ -11156,7 +11156,7 @@
         "send": "Chiedi",
         "notStarted": "Impossibile avviare la sessione. La tua richiesta è ancora qui.",
         "notConfirmed": "Impossibile confermare l’avvio della sessione. La tua richiesta è ancora qui.",
-        "notSent": "La sessione è stata avviata, ma Aurotrone non ha potuto confermare di aver ricevuto la tua richiesta.",
+        "notSent": "La sessione è stata avviata, ma Max non ha potuto confermare di aver ricevuto la tua richiesta.",
         "copyAndOpen": "Copia la richiesta e apri la sessione",
         "copyFailed": "Impossibile copiare la tua richiesta. È ancora qui."
       },
@@ -11297,7 +11297,7 @@
           "created": "Nuovo",
           "updated": "Aggiornato",
           "observed": "Rilevato nell'archivio",
-          "external": "Modificato al di fuori di Aurotrone",
+          "external": "Modificato al di fuori di Max",
           "corrected": "Corretto",
           "withdrawn": "Ritirato"
         },
@@ -12258,7 +12258,7 @@
         "send": "İste",
         "notStarted": "Oturum başlatılamadı. İsteğiniz hâlâ burada.",
         "notConfirmed": "Oturumun başlatıldığı doğrulanamadı. İsteğiniz hâlâ burada.",
-        "notSent": "Oturum başlatıldı, ancak Aurotrone isteğinizi aldığını doğrulayamadı.",
+        "notSent": "Oturum başlatıldı, ancak Max isteğinizi aldığını doğrulayamadı.",
         "copyAndOpen": "İsteği kopyala ve oturumu aç",
         "copyFailed": "İsteğiniz kopyalanamadı. Hâlâ burada."
       },
@@ -12399,7 +12399,7 @@
           "created": "Yeni",
           "updated": "Güncellendi",
           "observed": "Kasada gözlemlendi",
-          "external": "Aurotrone dışında düzenlendi",
+          "external": "Max dışında düzenlendi",
           "corrected": "Düzeltildi",
           "withdrawn": "Geri çekildi"
         },
@@ -13360,7 +13360,7 @@
         "send": "Запитати",
         "notStarted": "Не вдалося почати сеанс. Ваш запит залишається тут.",
         "notConfirmed": "Не вдалося підтвердити початок сеансу. Ваш запит залишається тут.",
-        "notSent": "Сеанс розпочато, але Aurotrone не вдалося підтвердити отримання вашого запиту.",
+        "notSent": "Сеанс розпочато, але Max не вдалося підтвердити отримання вашого запиту.",
         "copyAndOpen": "Скопіювати запит і відкрити сеанс",
         "copyFailed": "Не вдалося скопіювати ваш запит. Він залишається тут."
       },
@@ -13501,7 +13501,7 @@
           "created": "Новий",
           "updated": "Оновлено",
           "observed": "Виявлено у сховищі",
-          "external": "Відредаговано поза Aurotrone",
+          "external": "Відредаговано поза Max",
           "corrected": "Виправлено",
           "withdrawn": "Відкликано"
         },
@@ -14462,7 +14462,7 @@
         "send": "Minta",
         "notStarted": "Tidak dapat memulai sesi. Permintaan Anda masih ada di sini.",
         "notConfirmed": "Tidak dapat memastikan sesi telah dimulai. Permintaan Anda masih ada di sini.",
-        "notSent": "Sesi telah dimulai, tetapi Aurotrone tidak dapat memastikan bahwa permintaan Anda telah diterima.",
+        "notSent": "Sesi telah dimulai, tetapi Max tidak dapat memastikan bahwa permintaan Anda telah diterima.",
         "copyAndOpen": "Salin permintaan dan buka sesi",
         "copyFailed": "Tidak dapat menyalin permintaan Anda. Permintaan Anda masih ada di sini."
       },
@@ -14603,7 +14603,7 @@
           "created": "Baru",
           "updated": "Diperbarui",
           "observed": "Terdeteksi di vault",
-          "external": "Diedit di luar Aurotrone",
+          "external": "Diedit di luar Max",
           "corrected": "Dikoreksi",
           "withdrawn": "Ditarik"
         },
@@ -15564,7 +15564,7 @@
         "send": "Poproś",
         "notStarted": "Nie udało się rozpocząć sesji. Twoja prośba nadal tu jest.",
         "notConfirmed": "Nie udało się potwierdzić rozpoczęcia sesji. Twoja prośba nadal tu jest.",
-        "notSent": "Sesja została rozpoczęta, ale Aurotrone nie zdołał potwierdzić otrzymania Twojej prośby.",
+        "notSent": "Sesja została rozpoczęta, ale Max nie zdołał potwierdzić otrzymania Twojej prośby.",
         "copyAndOpen": "Skopiuj prośbę i otwórz sesję",
         "copyFailed": "Nie udało się skopiować Twojej prośby. Nadal tu jest."
       },
@@ -15705,7 +15705,7 @@
           "created": "Nowy",
           "updated": "Zaktualizowany",
           "observed": "Zaobserwowany w skarbcu",
-          "external": "Edytowany poza Aurotrone",
+          "external": "Edytowany poza Max",
           "corrected": "Poprawiony",
           "withdrawn": "Wycofany"
         },
@@ -16666,7 +16666,7 @@
         "send": "ส่งคำขอ",
         "notStarted": "เริ่มเซสชันไม่ได้ คำขอของคุณยังอยู่ที่นี่",
         "notConfirmed": "ยืนยันไม่ได้ว่าเซสชันเริ่มแล้ว คำขอของคุณยังอยู่ที่นี่",
-        "notSent": "เซสชันเริ่มแล้ว แต่ Aurotrone ยืนยันไม่ได้ว่าได้รับคำขอของคุณ",
+        "notSent": "เซสชันเริ่มแล้ว แต่ Max ยืนยันไม่ได้ว่าได้รับคำขอของคุณ",
         "copyAndOpen": "คัดลอกคำขอและเปิดเซสชัน",
         "copyFailed": "คัดลอกคำขอของคุณไม่ได้ คำขอยังอยู่ที่นี่"
       },
@@ -16807,7 +16807,7 @@
           "created": "ใหม่",
           "updated": "อัปเดตแล้ว",
           "observed": "พบในคลังข้อมูล",
-          "external": "แก้ไขภายนอก Aurotrone",
+          "external": "แก้ไขภายนอก Max",
           "corrected": "แก้ไขให้ถูกต้องแล้ว",
           "withdrawn": "ถอนแล้ว"
         },
@@ -17768,7 +17768,7 @@
         "send": "Gửi yêu cầu",
         "notStarted": "Không thể bắt đầu phiên. Yêu cầu của bạn vẫn còn ở đây.",
         "notConfirmed": "Không thể xác nhận phiên đã bắt đầu. Yêu cầu của bạn vẫn còn ở đây.",
-        "notSent": "Phiên đã bắt đầu, nhưng Aurotrone không thể xác nhận đã nhận được yêu cầu của bạn.",
+        "notSent": "Phiên đã bắt đầu, nhưng Max không thể xác nhận đã nhận được yêu cầu của bạn.",
         "copyAndOpen": "Sao chép yêu cầu và mở phiên",
         "copyFailed": "Không thể sao chép yêu cầu của bạn. Yêu cầu vẫn còn ở đây."
       },
@@ -17909,7 +17909,7 @@
           "created": "Mới",
           "updated": "Đã cập nhật",
           "observed": "Đã ghi nhận trong kho lưu trữ",
-          "external": "Đã chỉnh sửa bên ngoài Aurotrone",
+          "external": "Đã chỉnh sửa bên ngoài Max",
           "corrected": "Đã sửa",
           "withdrawn": "Đã thu hồi"
         },
@@ -18870,7 +18870,7 @@
         "send": "Vragen",
         "notStarted": "De sessie kon niet worden gestart. Je verzoek staat hier nog.",
         "notConfirmed": "Er kon niet worden bevestigd dat de sessie is gestart. Je verzoek staat hier nog.",
-        "notSent": "De sessie is gestart, maar Aurotrone kon niet bevestigen dat je verzoek is ontvangen.",
+        "notSent": "De sessie is gestart, maar Max kon niet bevestigen dat je verzoek is ontvangen.",
         "copyAndOpen": "Verzoek kopiëren en sessie openen",
         "copyFailed": "Je verzoek kon niet worden gekopieerd. Het staat hier nog."
       },
@@ -19011,7 +19011,7 @@
           "created": "Nieuw",
           "updated": "Bijgewerkt",
           "observed": "Waargenomen in kluis",
-          "external": "Buiten Aurotrone bewerkt",
+          "external": "Buiten Max bewerkt",
           "corrected": "Gecorrigeerd",
           "withdrawn": "Ingetrokken"
         },
@@ -19972,7 +19972,7 @@
         "send": "درخواست کنید",
         "notStarted": "آغاز جلسه ممکن نشد. درخواست شما همچنان اینجاست.",
         "notConfirmed": "تأیید آغاز جلسه ممکن نشد. درخواست شما همچنان اینجاست.",
-        "notSent": "جلسه آغاز شد، اما Aurotrone نتوانست دریافت درخواست شما را تأیید کند.",
+        "notSent": "جلسه آغاز شد، اما Max نتوانست دریافت درخواست شما را تأیید کند.",
         "copyAndOpen": "کپی درخواست و باز کردن جلسه",
         "copyFailed": "کپی درخواست شما ممکن نشد. درخواست همچنان اینجاست."
       },
@@ -20113,7 +20113,7 @@
           "created": "جدید",
           "updated": "به‌روزشده",
           "observed": "مشاهده‌شده در مخزن",
-          "external": "ویرایش‌شده خارج از Aurotrone",
+          "external": "ویرایش‌شده خارج از Max",
           "corrected": "اصلاح‌شده",
           "withdrawn": "پس‌گرفته‌شده"
         },
@@ -21074,7 +21074,7 @@
         "send": "Спросить",
         "notStarted": "Не удалось начать сеанс. Ваш запрос сохранён здесь.",
         "notConfirmed": "Не удалось подтвердить начало сеанса. Ваш запрос сохранён здесь.",
-        "notSent": "Сеанс начат, но Aurotrone не удалось подтвердить получение вашего запроса.",
+        "notSent": "Сеанс начат, но Max не удалось подтвердить получение вашего запроса.",
         "copyAndOpen": "Скопировать запрос и открыть сеанс",
         "copyFailed": "Не удалось скопировать ваш запрос. Он сохранён здесь."
       },
@@ -21215,7 +21215,7 @@
           "created": "Новая",
           "updated": "Обновлена",
           "observed": "Обнаружена в хранилище",
-          "external": "Изменена вне Aurotrone",
+          "external": "Изменена вне Max",
           "corrected": "Исправлена",
           "withdrawn": "Отозвана"
         },
@@ -22176,7 +22176,7 @@
         "send": "Fråga",
         "notStarted": "Det gick inte att starta sessionen. Din begäran finns kvar här.",
         "notConfirmed": "Det gick inte att bekräfta att sessionen startade. Din begäran finns kvar här.",
-        "notSent": "Sessionen startade, men Aurotrone kunde inte bekräfta att din begäran togs emot.",
+        "notSent": "Sessionen startade, men Max kunde inte bekräfta att din begäran togs emot.",
         "copyAndOpen": "Kopiera begäran och öppna sessionen",
         "copyFailed": "Det gick inte att kopiera din begäran. Den finns kvar här."
       },
@@ -22317,7 +22317,7 @@
           "created": "Ny",
           "updated": "Uppdaterad",
           "observed": "Observerad i valvet",
-          "external": "Redigerad utanför Aurotrone",
+          "external": "Redigerad utanför Max",
           "corrected": "Korrigerad",
           "withdrawn": "Återkallad"
         },
@@ -23278,7 +23278,7 @@
         "send": "Demana",
         "notStarted": "No s’ha pogut iniciar la sessió. La teva sol·licitud continua aquí.",
         "notConfirmed": "No s’ha pogut confirmar que la sessió s’hagi iniciat. La teva sol·licitud continua aquí.",
-        "notSent": "La sessió s’ha iniciat, però Aurotrone no ha pogut confirmar que hagi rebut la teva sol·licitud.",
+        "notSent": "La sessió s’ha iniciat, però Max no ha pogut confirmar que hagi rebut la teva sol·licitud.",
         "copyAndOpen": "Copia la sol·licitud i obre la sessió",
         "copyFailed": "No s’ha pogut copiar la teva sol·licitud. Continua aquí."
       },
@@ -23419,7 +23419,7 @@
           "created": "Nou",
           "updated": "Actualitzat",
           "observed": "Observat al dipòsit",
-          "external": "Editat fora d'Aurotrone",
+          "external": "Editat fora d'Max",
           "corrected": "Corregit",
           "withdrawn": "Retirat"
         },

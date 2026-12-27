@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { prepareSessionSourceAuthority } from "../../config/sessions/session-source-authority.js";
 import { runGitWorkerOperation } from "../../infra/git-worker.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { openCommandStdinFile } from "../../process/command-stdin-file.js";
 import { runExec } from "../../process/exec.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   getSessionRepositoryWorkspaceStore,
   type SessionRepositoryWorkspaceStore,
@@ -474,9 +474,9 @@ export async function stageRepositoryCheckpointArtifacts(
     root,
     [
       "-c",
-      "user.name=Aurotrone",
+      "user.name=Max",
       "-c",
-      "user.email=aurotrone@localhost",
+      "user.email=max@localhost",
       "-c",
       "commit.gpgSign=false",
       "commit-tree",
@@ -488,10 +488,10 @@ export async function stageRepositoryCheckpointArtifacts(
       ),
       baseEnv: {
         ...process.env,
-        GIT_AUTHOR_NAME: "Aurotrone",
-        GIT_COMMITTER_NAME: "Aurotrone",
-        GIT_AUTHOR_EMAIL: "aurotrone@localhost",
-        GIT_COMMITTER_EMAIL: "aurotrone@localhost",
+        GIT_AUTHOR_NAME: "Max",
+        GIT_COMMITTER_NAME: "Max",
+        GIT_AUTHOR_EMAIL: "max@localhost",
+        GIT_COMMITTER_EMAIL: "max@localhost",
         GIT_AUTHOR_DATE: "@0 +0000",
         GIT_COMMITTER_DATE: "@0 +0000",
       },
@@ -611,7 +611,7 @@ export async function forkSessionRepositoryWorkspace(params: {
   store?: SessionRepositoryWorkspaceStore;
 }): Promise<SessionRepositoryWorkspaceRecord> {
   const store = params.store ?? getSessionRepositoryWorkspaceStore();
-  const sourceContext = captureAurotroneStateWorkerContext({ path: store.path });
+  const sourceContext = captureMaxStateWorkerContext({ path: store.path });
   const source = (await owner({ workspaceId: params.sourceWorkspaceId, store })).workspace;
   if (source.diskAuthority && !params.diskExport) {
     throw new Error(

@@ -13,7 +13,7 @@ import {
 import type { UpdateRunPhase, UpdateRunRecord } from "../infra/update-run-record.js";
 import { getActiveGatewayRootWorkCount } from "../process/gateway-work-admission-state.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { reconcileAurotroneStateSchemaPublicationAsync } from "../state/aurotrone-state-schema-publication.async.js";
+import { reconcileMaxStateSchemaPublicationAsync } from "../state/max-state-schema-publication.async.js";
 import { GATEWAY_EVENT_UPDATE_RUN_CHANGED } from "./events.js";
 import type { GatewayBroadcastFn } from "./server-broadcast-types.js";
 import { schedulePostReadyWorkRelease } from "./server-post-ready-release.js";
@@ -56,7 +56,7 @@ export function startUpdateRunWatcher(params: {
       return;
     }
     try {
-      const blocker = await reconcileAurotroneStateSchemaPublicationAsync({ signal: work.signal });
+      const blocker = await reconcileMaxStateSchemaPublicationAsync({ signal: work.signal });
       if (!work.isClosing && blocker?.publishAfterMs != null) {
         publicationTimer = scheduler.schedule({
           id: "update.schema-publication",

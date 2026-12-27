@@ -15,7 +15,7 @@ export type NodeIdentityProbeResult =
 
 const MAX_PROBE_OUTPUT_BYTES = 64 * 1024;
 
-const REMOTE_IDENTITY_COMMAND = "sh -lc 'aurotrone node identity --json'";
+const REMOTE_IDENTITY_COMMAND = "sh -lc 'max node identity --json'";
 
 export async function runNodeIdentityProbe(
   params: NodeIdentityProbeParams,

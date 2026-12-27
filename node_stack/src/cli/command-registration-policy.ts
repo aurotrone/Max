@@ -24,5 +24,5 @@ export function shouldSkipPluginCommandRegistration(params: {
 }
 
 export function shouldEagerRegisterSubcommands(env: NodeJS.ProcessEnv = process.env): boolean {
-  return isTruthyEnvValue(env.AUROTRONE_DISABLE_LAZY_SUBCOMMANDS);
+  return isTruthyEnvValue(env.MAX_DISABLE_LAZY_SUBCOMMANDS);
 }

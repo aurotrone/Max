@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { hasSessionAutoModelFallbackProvenance } from "../../agents/agent-scope.js";
 import { hasVisibleCommittedMessagingToolDeliveryEvidence } from "../../agents/embedded-agent-runner/delivery-evidence.js";
 import { renderOverloadCause } from "../../agents/failover/user-copy.js";
@@ -11,7 +11,7 @@ import {
   type ReplyDeliveryState,
   type ReplyExpectation,
 } from "../../agents/reply-completion.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntryCohortReader } from "../../config/sessions/session-entry-read-runtime.types.js";
@@ -95,7 +95,7 @@ export function buildSilentFallbackFailurePayload(params: {
   fallbackTransition: ReturnType<typeof resolveFallbackTransition>;
   fallbackFailureKnown: boolean;
   fallbackAttempts: readonly RuntimeFallbackAttempt[];
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   completion: ReplyCompletion;
 }): ReplyPayload | undefined {
   if (
@@ -123,7 +123,7 @@ export function buildSilentFallbackFailurePayload(params: {
     attempts.every((attempt) => attempt.provider.trim() && attempt.model.trim());
   const primary = hasConfirmedOverload
     ? renderOverloadCause(selected)
-    : `Aurotrone couldn’t confirm a usable reply from ${selected}.`;
+    : `Max couldn’t confirm a usable reply from ${selected}.`;
   return markReplyPayloadForSourceSuppressionDelivery({
     text: `⚠️ ${primary} The backup model ${active} returned no visible reply.`,
     isError: true,
@@ -131,7 +131,7 @@ export function buildSilentFallbackFailurePayload(params: {
 }
 
 export function resolveSourceReplyPolicy(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionCtx: TemplateContext;
   sessionEntry?: SessionEntry;
   sessionKey: string;
@@ -332,7 +332,7 @@ export async function handleReplyAgentRunError(
     resolvedVerboseLevel: VerboseLevel;
     returnWithQueuedFollowupDrain: <T>(value: T) => T;
     sessionCtx: TemplateContext;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     audience?: ReplyFailureAudience;
   },
 ): Promise<ReplyPayload | undefined> {

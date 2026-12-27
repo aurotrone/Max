@@ -47,7 +47,7 @@ jobs:
           fi
 
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout selected tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,12 +68,12 @@ jobs:
 
       - name: Build Control UI
         env:
-          AUROTRONE_CONTROL_UI_RELEASE_BUILD: "1"
+          MAX_CONTROL_UI_RELEASE_BUILD: "1"
         run: pnpm ui:build
 
       - name: Validate release tag and package metadata
         env:
-          AUROTRONE_NPM_RELEASE_CHECK_COMMAND_TIMEOUT_MS: "900000"
+          MAX_NPM_RELEASE_CHECK_COMMAND_TIMEOUT_MS: "900000"
           RELEASE_TAG: ${{ inputs.tag }}
           PUBLIC_RELEASE_BRANCH: ${{ inputs.public_release_branch }}
         run: |
@@ -89,7 +89,7 @@ jobs:
           export RELEASE_SHA RELEASE_TAG RELEASE_MAIN_REF
           python3 -I -S "$CI_GIT_OWNER" --checkout-git 120 fetch --no-tags origin \
             "+refs/heads/${PUBLIC_RELEASE_BRANCH}:refs/remotes/origin/${PUBLIC_RELEASE_BRANCH}"
-          pnpm release:aurotrone:npm:check
+          pnpm release:max:npm:check
 
       - name: Summarize next step
         env:
@@ -102,8 +102,8 @@ jobs:
             echo "It does not sign, notarize, or upload macOS assets."
             echo
             echo "Next step:"
-            echo "- Run \`aurotrone/releases/.github/workflows/aurotrone-macos-validate.yml\` with tag \`${RELEASE_TAG}\` and wait for the macOS validation lane to pass."
-            echo "- Run \`aurotrone/releases/.github/workflows/aurotrone-macos-publish.yml\` with tag \`${RELEASE_TAG}\` and \`preflight_only=true\` for the full macOS preflight."
+            echo "- Run \`max/releases/.github/workflows/max-macos-validate.yml\` with tag \`${RELEASE_TAG}\` and wait for the macOS validation lane to pass."
+            echo "- Run \`max/releases/.github/workflows/max-macos-publish.yml\` with tag \`${RELEASE_TAG}\` and \`preflight_only=true\` for the full macOS preflight."
             echo "- For the real publish path, run the same macOS publish workflow from \`main\` with the successful preflight \`preflight_run_id\` so it promotes the prepared artifacts instead of rebuilding them."
             echo "- For stable releases, the publish workflow uploads universal, arm64, and x86_64 assets and publishes their signed Sparkle appcasts to public \`main\`, or opens an appcast PR if direct push is blocked."
           } >> "$GITHUB_STEP_SUMMARY"

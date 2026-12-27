@@ -26,8 +26,8 @@ async function initialize(root: string) {
 }
 
 async function identify(root: string) {
-  await git(root, "config", "user.name", "Aurotrone Test");
-  await git(root, "config", "user.email", "test@aurotrone.invalid");
+  await git(root, "config", "user.name", "Max Test");
+  await git(root, "config", "user.email", "test@max.invalid");
 }
 
 const commit = (root: string, message: string) =>
@@ -46,7 +46,7 @@ const inspect = (root: string, options: Partial<Parameters<typeof checkUpdateSta
 
 function withRemote(run: (source: string, receiver: string, initial: string) => Promise<void>) {
   return () =>
-    withTestDir({ prefix: "aurotrone-status-fetch-" }, async (base) => {
+    withTestDir({ prefix: "max-status-fetch-" }, async (base) => {
       const source = path.join(base, "source");
       await initialize(source);
       await commit(source, "initial");
@@ -161,7 +161,7 @@ it(
 );
 
 it.each(["local", "local-detached", "missing"])("does not fetch for a %s upstream", (upstream) =>
-  withTestDir({ prefix: "aurotrone-status-local-upstream-" }, async (root) => {
+  withTestDir({ prefix: "max-status-local-upstream-" }, async (root) => {
     await initialize(root);
     await commit(root, "initial");
     await git(root, "branch", "base");
@@ -300,7 +300,7 @@ it.each([
 );
 
 it("rejects an ambiguous hexadecimal receipt prefix without interpreting it as a ref", () =>
-  withTestDir({ prefix: "aurotrone-source-hint-ambiguous-sha-" }, async (root) => {
+  withTestDir({ prefix: "max-source-hint-ambiguous-sha-" }, async (root) => {
     await git(root, "init", "--initial-branch=main", "--object-format=sha1");
     const writeObject = async (type: "tree" | "commit", input: string) => {
       const result = await runCommandWithTimeout(
@@ -314,7 +314,7 @@ it("rejects an ambiguous hexadecimal receipt prefix without interpreting it as a
     const commitWithNonce = (nonce: number) =>
       writeObject(
         "commit",
-        `tree ${tree}\nauthor Test <test@aurotrone.invalid> 1 +0000\ncommitter Test <test@aurotrone.invalid> 1 +0000\n\nambiguity fixture ${nonce}\n`,
+        `tree ${tree}\nauthor Test <test@max.invalid> 1 +0000\ncommitter Test <test@max.invalid> 1 +0000\n\nambiguity fixture ${nonce}\n`,
       );
     const sha = await commitWithNonce(2465);
     expect(sha).toBe("4c236745f0e4c2f009c8042ce7e712df871bd0de");

@@ -12,10 +12,10 @@ import { runCliProcessChild } from "./cli-process-child.test-helpers.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("keeps saved credentials on the configured registry when skill metadata selects another", async () => {
-  const root = tempDirs.make("aurotrone-skill-registry-auth-");
+  const root = tempDirs.make("max-skill-registry-auth-");
   const workspace = path.join(root, "workspace");
   const skillDir = path.join(workspace, "skills", "weather");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const tokenPath = path.join(root, "aurohub.json");
   const token = "fixture-registry-token";
   const skill = "---\nname: weather\ndescription: Weather reports\n---\nReport the weather.\n";
@@ -69,11 +69,11 @@ it("keeps saved credentials on the configured registry when skill metadata selec
             HOME: root,
             USERPROFILE: root,
             NODE_DISABLE_COMPILE_CACHE: "1",
-            AUROTRONE_NO_RESPAWN: "1",
-            AUROTRONE_CONFIG_PATH: configPath,
-            AUROTRONE_STATE_DIR: path.join(root, "state"),
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-            AUROTRONE_AUROHUB_URL: baseUrl,
+            MAX_NO_RESPAWN: "1",
+            MAX_CONFIG_PATH: configPath,
+            MAX_STATE_DIR: path.join(root, "state"),
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_AUROHUB_URL: baseUrl,
             AUROHUB_CONFIG_PATH: tokenPath,
             NO_COLOR: "1",
           },
@@ -114,8 +114,8 @@ it("keeps saved credentials on the configured registry when skill metadata selec
 });
 
 it("drains complete scanner reports before a failed verification exits", async () => {
-  const root = tempDirs.make("aurotrone-verify-output-");
-  const configPath = path.join(root, "aurotrone.json");
+  const root = tempDirs.make("max-verify-output-");
+  const configPath = path.join(root, "max.json");
   await fs.writeFile(configPath, JSON.stringify({ agents: { defaults: { workspace: root } } }));
   const scannerReports = {
     aig: {
@@ -166,17 +166,17 @@ it("drains complete scanner reports before a failed verification exits", async (
         HOME: root,
         USERPROFILE: root,
         NODE_DISABLE_COMPILE_CACHE: "1",
-        AUROTRONE_NO_RESPAWN: "1",
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_STATE_DIR: path.join(root, "state"),
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_AUROHUB_URL: `http://127.0.0.1:${port}`,
+        MAX_NO_RESPAWN: "1",
+        MAX_CONFIG_PATH: configPath,
+        MAX_STATE_DIR: path.join(root, "state"),
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_AUROHUB_URL: `http://127.0.0.1:${port}`,
         NO_COLOR: "1",
       },
     });
     expect(result.signal, result.stderr).toBeNull();
     expect(result.code, result.stderr).toBe(1);
-    expect(JSON.parse(result.stdout)).toEqual({ ...verification, aurotrone: expect.any(Object) });
+    expect(JSON.parse(result.stdout)).toEqual({ ...verification, max: expect.any(Object) });
     expect(requests).toEqual([
       "/api/v1/skills/weather/verify?version=2.0.0&ownerHandle=demo-owner",
     ]);

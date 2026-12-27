@@ -39,7 +39,7 @@ const schema = configSchema(
   },
 );
 
-const storedConfig = { logging: { level: "info", apiToken: "__AUROTRONE_REDACTED__" } };
+const storedConfig = { logging: { level: "info", apiToken: "__MAX_REDACTED__" } };
 const storedSnapshot = {
   ...snapshot,
   config: storedConfig,

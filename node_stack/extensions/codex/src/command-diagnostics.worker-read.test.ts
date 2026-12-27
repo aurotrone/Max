@@ -1,9 +1,9 @@
 import path from "node:path";
-import { saveAuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { updateAuthProfileStoreWithLock } from "aurotrone/plugin-sdk/provider-auth";
-import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { saveAuthProfileStore } from "max/plugin-sdk/agent-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { updateAuthProfileStoreWithLock } from "max/plugin-sdk/provider-auth";
+import { observeHostDataSql } from "max/plugin-sdk/sqlite-runtime-testing";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import * as sharedClientRuntime from "./app-server/shared-client.js";
 import { createClientHarness } from "./app-server/test-support.js";

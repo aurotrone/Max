@@ -9,15 +9,15 @@ title: "Mantis Slack desktop runbook"
 ---
 
 [Mantis](/concepts/mantis) Slack desktop QA is the real-UI lane for Slack-class
-bugs that need a Linux desktop, VNC rescue, Slack Web, a real Aurotrone gateway,
+bugs that need a Linux desktop, VNC rescue, Slack Web, a real Max gateway,
 screenshots, videos, and a PR evidence comment. Use it when unit tests or the
 headless Slack live lane cannot prove the bug.
 
 ## Terms
 
-- **Mantis** - the Aurotrone system that runs these scenarios and publishes visual
+- **Mantis** - the Max system that runs these scenarios and publishes visual
   CI evidence and a PR comment.
-- **Crabbox** - the `aurotrone/crabbox` service that supplies warmed Linux
+- **Crabbox** - the `max/crabbox` service that supplies warmed Linux
   machines, leases, and VNC access.
 - **Convex** - the credential broker that leases QA Slack credentials to a run,
   so a workflow needs only the Convex broker secret and never a raw Slack token.
@@ -35,7 +35,7 @@ Mantis uses three storage layers:
 - **Warm lease state** - owned by the current operator session. Can hold a
   logged-in browser profile, `/var/cache/crabbox/pnpm`, and a prepared source
   checkout while the lease is alive.
-- **Mantis artifacts** - owned by the Aurotrone run. Live under
+- **Mantis artifacts** - owned by the Max run. Live under
   `.artifacts/qa-e2e/mantis/...`. GitHub Actions uploads them and the Mantis
   GitHub App comments inline evidence on the PR.
 
@@ -65,7 +65,7 @@ gh workflow run mantis-slack-desktop-smoke.yml \
 
 `candidate_ref` is restricted because the workflow uses live credentials: it
 must resolve to current `main` ancestry, a release tag, or an open PR head in
-`aurotrone/aurotrone`.
+`max/Max`.
 
 The workflow produces:
 
@@ -74,7 +74,7 @@ The workflow produces:
 - `slack-desktop-smoke.png`, `slack-desktop-smoke.mp4`
 - `slack-desktop-smoke-preview.gif`, `slack-desktop-smoke-change.mp4`
 - `mantis-slack-desktop-smoke-summary.json`, `mantis-slack-desktop-smoke-report.md`
-- remote logs: `slack-desktop-command.log`, `aurotrone-gateway.log`, `chrome.log`, `ffmpeg.log`
+- remote logs: `slack-desktop-command.log`, `max-gateway.log`, `chrome.log`, `ffmpeg.log`
 
 The PR comment is updated in place via the hidden `<!-- mantis-slack-desktop-smoke -->` marker.
 
@@ -83,7 +83,7 @@ The PR comment is updated in place via the hidden `<!-- mantis-slack-desktop-smo
 Cold source proof:
 
 ```bash
-pnpm aurotrone qa mantis slack-desktop-smoke \
+pnpm max qa mantis slack-desktop-smoke \
   --provider aws \
   --class standard \
   --gateway-setup \
@@ -99,7 +99,7 @@ pnpm aurotrone qa mantis slack-desktop-smoke \
 Keep the VM for VNC rescue:
 
 ```bash
-pnpm aurotrone qa mantis slack-desktop-smoke \
+pnpm max qa mantis slack-desktop-smoke \
   --provider aws \
   --class standard \
   --gateway-setup \
@@ -116,7 +116,7 @@ crabbox vnc --provider aws --id <cbx_id> --open
 Reuse a warm lease:
 
 ```bash
-pnpm aurotrone qa mantis slack-desktop-smoke \
+pnpm max qa mantis slack-desktop-smoke \
   --provider aws \
   --lease-id <cbx_id-or-slug> \
   --gateway-setup \
@@ -130,7 +130,7 @@ has `node_modules` and a built `dist/`. Mantis refuses to run otherwise.
 Prove native Slack approval UI:
 
 ```bash
-pnpm aurotrone qa mantis slack-desktop-smoke \
+pnpm max qa mantis slack-desktop-smoke \
   --provider aws \
   --class standard \
   --approval-checkpoints \
@@ -175,12 +175,12 @@ also reuses `/var/cache/crabbox/pnpm` when present.
 - `crabbox.warmup` - cloud provider boot, desktop/browser readiness, SSH.
 - `crabbox.inspect` - lease metadata lookup.
 - `credentials.prepare` - Convex credential lease acquisition.
-- `crabbox.remote_run` - sync, browser launch, Aurotrone install/build or
+- `crabbox.remote_run` - sync, browser launch, Max install/build or
   hydrate validation, gateway startup, screenshot, and video capture.
 - `artifacts.copy` - rsync back from the VM.
 
 `crabbox.remote_run` can show `accepted` when Crabbox returns a non-zero
-remote status but Mantis copied metadata proving either the Aurotrone gateway
+remote status but Mantis copied metadata proving either the Max gateway
 setup completed or the Slack QA command itself exited successfully. Treat
 `accepted` as pass-with-explanation, not a failed scenario.
 
@@ -220,7 +220,7 @@ If the VM run fails but screenshots were copied back, inspect:
 cat mantis-slack-desktop-smoke-report.md
 cat mantis-slack-desktop-smoke-summary.json
 cat slack-desktop-command.log
-cat aurotrone-gateway.log
+cat max-gateway.log
 cat chrome.log
 cat ffmpeg.log
 ```
@@ -239,4 +239,4 @@ If Slack login expired, repair it in VNC on a kept lease and rerun with
 
 - [QA overview](/concepts/qa-e2e-automation)
 - [Slack channel](/channels/slack)
-- [Testing](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing.md)
+- [Testing](https://github.com/max/Max/blob/main/contributing/help/testing.md)

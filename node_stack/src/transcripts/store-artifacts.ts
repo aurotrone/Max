@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { tempFile } from "@aurotrone/fs-safe/advanced";
-import { root } from "@aurotrone/fs-safe/root";
+import { tempFile } from "@max/fs-safe/advanced";
+import { root } from "@max/fs-safe/root";
 import { sha256Hex } from "../infra/crypto-digest.js";
 import { ignoreMissingPath } from "../infra/errno.js";
 import { removePathWithinRoot } from "../infra/fs-safe-remove.js";
@@ -108,7 +108,7 @@ export async function writeTranscriptArtifactFile(params: {
   const target = await root(params.rootDir);
   const stage = await tempFile({
     rootDir: params.rootDir,
-    prefix: "aurotrone-transcript",
+    prefix: "max-transcript",
     fileName: params.fileName,
     onCleanupError(error) {
       throw error;
@@ -150,7 +150,7 @@ export async function removeTranscriptArtifact(
 }
 
 export async function isCaseSensitiveDirectory(directory: string): Promise<boolean> {
-  const probeName = `.aurotrone-case-probe-${randomUUID().toLowerCase()}`;
+  const probeName = `.max-case-probe-${randomUUID().toLowerCase()}`;
   const probePath = path.join(directory, probeName);
   const alternatePath = path.join(directory, probeName.toUpperCase());
   const handle = await fs.open(probePath, "wx", 0o600);

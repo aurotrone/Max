@@ -1,9 +1,9 @@
 import {
   splitSystemPromptCacheBoundary,
   SYSTEM_PROMPT_CACHE_BOUNDARY,
-} from "@aurotrone/ai/internal/shared";
-import { getPublishedRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+} from "@max/ai/internal/shared";
+import { getPublishedRuntimeToolInputSchema } from "@max/ai/internal/tool-schema";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import type { SessionSystemPromptReport } from "../config/sessions/types.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { classifyAgentToolSource } from "../plugins/tool-metadata.js";
@@ -126,7 +126,7 @@ function buildDeferredToolsReport(
       const published = getPublishedRuntimeToolInputSchema(entry.parameters);
       const schemaChars =
         published?.json.length ??
-        (entry.source === "aurotrone" ? buildToolSchemaStats(entry.parameters).schemaChars : null);
+        (entry.source === "max" ? buildToolSchemaStats(entry.parameters).schemaChars : null);
       return {
         name: entry.name,
         source: entry.source,

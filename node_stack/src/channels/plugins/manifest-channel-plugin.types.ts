@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ChannelConfigSchema } from "./types.config.js";
 
 type ManifestChannelAccount = {
@@ -26,11 +26,11 @@ export type ManifestChannelPlugin = {
   };
   configSchema?: ChannelConfigSchema;
   config: {
-    listAccountIds: (cfg: AurotroneConfig) => string[];
-    defaultAccountId: (cfg: AurotroneConfig) => string;
-    resolveAccount: (cfg: AurotroneConfig, accountId?: string | null) => ManifestChannelAccount;
-    isEnabled: (account: ManifestChannelAccount, cfg: AurotroneConfig) => boolean;
-    isConfigured: (account: ManifestChannelAccount, cfg: AurotroneConfig) => boolean;
-    hasConfiguredState: (params: { cfg: AurotroneConfig; env?: NodeJS.ProcessEnv }) => boolean;
+    listAccountIds: (cfg: MaxConfig) => string[];
+    defaultAccountId: (cfg: MaxConfig) => string;
+    resolveAccount: (cfg: MaxConfig, accountId?: string | null) => ManifestChannelAccount;
+    isEnabled: (account: ManifestChannelAccount, cfg: MaxConfig) => boolean;
+    isConfigured: (account: ManifestChannelAccount, cfg: MaxConfig) => boolean;
+    hasConfiguredState: (params: { cfg: MaxConfig; env?: NodeJS.ProcessEnv }) => boolean;
   };
 };

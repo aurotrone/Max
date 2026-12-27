@@ -33,7 +33,7 @@ on:
         default: false
         type: boolean
       update_baseline_version:
-        description: Baseline aurotrone version or dist-tag for installer update smoke
+        description: Baseline max version or dist-tag for installer update smoke
         required: false
         default: latest
         type: string
@@ -125,10 +125,10 @@ jobs:
       - name: Build install-smoke CI manifest
         id: manifest
         env:
-          AUROTRONE_CI_WORKFLOW_BUN_GLOBAL_INSTALL_SMOKE: ${{ inputs.run_bun_global_install_smoke || 'false' }}
+          MAX_CI_WORKFLOW_BUN_GLOBAL_INSTALL_SMOKE: ${{ inputs.run_bun_global_install_smoke || 'false' }}
         run: |
           set -euo pipefail
-          workflow_bun_global_install_smoke="${AUROTRONE_CI_WORKFLOW_BUN_GLOBAL_INSTALL_SMOKE:-false}"
+          workflow_bun_global_install_smoke="${MAX_CI_WORKFLOW_BUN_GLOBAL_INSTALL_SMOKE:-false}"
           run_bun_global_install_smoke="$workflow_bun_global_install_smoke"
           target_sha="$(git rev-parse HEAD)"
           if [[ "${{ inputs.allow_frozen_target_scenario_omissions && '1' || '0' }}" == "1" ]]; then
@@ -139,7 +139,7 @@ jobs:
           fs_safe_native_contract="$(node .release-harness/scripts/resolve-fs-safe-native-contract.mjs \
             "$target_sha" "${{ steps.workflow.outputs.workflow_sha }}" \
             "${{ inputs.allow_frozen_target_scenario_omissions && '1' || '0' }}")"
-          dockerfile_image="aurotrone-dockerfile-smoke-local:${target_sha}"
+          dockerfile_image="max-dockerfile-smoke-local:${target_sha}"
           {
             echo "run_bun_global_install_smoke=$run_bun_global_install_smoke"
             echo "fs_safe_native_contract=$fs_safe_native_contract"
@@ -209,7 +209,7 @@ jobs:
 
           const job = JSON.parse(process.env.JOB_CONTEXT ?? "{}");
           const repository = process.env.EXPECTED_WORKFLOW_REPOSITORY ?? "";
-          if (repository !== "aurotrone/aurotrone" || job.workflow_repository !== repository) {
+          if (repository !== "max/Max" || job.workflow_repository !== repository) {
             throw new Error("job.workflow_repository must exactly match github.repository");
           }
           if (typeof job.workflow_sha !== "string" || !/^[0-9a-f]{40}$/u.test(job.workflow_sha)) {
@@ -231,7 +231,7 @@ jobs:
         name: Checkout trusted release harness
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: aurotrone/aurotrone
+          repository: max/Max
           ref: ${{ github.sha }}
           path: .release-harness
           fetch-depth: 1
@@ -254,7 +254,7 @@ jobs:
           const repository = process.env.WORKFLOW_REPOSITORY ?? "";
           const workflowSha = process.env.WORKFLOW_SHA ?? "";
           const harnessPath = process.env.HARNESS_PATH ?? "";
-          if (repository !== "aurotrone/aurotrone" || !/^[0-9a-f]{40}$/u.test(workflowSha)) {
+          if (repository !== "max/Max" || !/^[0-9a-f]{40}$/u.test(workflowSha)) {
             throw new Error("authenticated workflow repository and full SHA are required");
           }
           if (![".release-harness", ".artifacts/build-warning-harness"].includes(harnessPath)) {
@@ -297,7 +297,7 @@ jobs:
           timeout --kill-after=30s 45m docker buildx build \
             --progress=plain \
             --load \
-            --build-arg AUROTRONE_EXTENSIONS=matrix \
+            --build-arg MAX_EXTENSIONS=matrix \
             --build-arg GITHUB_ACTIONS \
             -t "$IMAGE_REF" \
             -f "$CANDIDATE_DIR/Dockerfile" \
@@ -380,7 +380,7 @@ jobs:
     runs-on: *linux_runner_ubuntu
     timeout-minutes: 90
     env:
-      AUROTRONE_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1"
+      MAX_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1"
     steps:
       - name: Setup supported Node runtime
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -400,7 +400,7 @@ jobs:
       - name: Checkout selected source for gateway network provenance
         env:
           CHECKOUT_KIND: preflight
-          CHECKOUT_REPO: aurotrone/aurotrone
+          CHECKOUT_REPO: max/Max
           CHECKOUT_REF: ${{ needs.preflight.outputs.target_sha }}
           CHECKOUT_FALLBACK_REF: ${{ needs.preflight.outputs.target_sha }}
           CHECKOUT_TOKEN: ""
@@ -463,9 +463,9 @@ jobs:
       - name: Verify and load root Dockerfile image artifact
         env:
           IMAGE_REF: ${{ needs.root_dockerfile_image.outputs.image_ref }}
-          AUROTRONE_SHARED_IMAGE_ARCHIVE_SHA256: ${{ needs.root_dockerfile_image.outputs.archive_sha256 }}
-          AUROTRONE_SHARED_IMAGE_RUN_ATTEMPT: ${{ needs.root_dockerfile_image.outputs.artifact_run_attempt }}
-          AUROTRONE_SHARED_IMAGE_RUN_ID: ${{ needs.root_dockerfile_image.outputs.artifact_run_id }}
+          MAX_SHARED_IMAGE_ARCHIVE_SHA256: ${{ needs.root_dockerfile_image.outputs.archive_sha256 }}
+          MAX_SHARED_IMAGE_RUN_ATTEMPT: ${{ needs.root_dockerfile_image.outputs.artifact_run_attempt }}
+          MAX_SHARED_IMAGE_RUN_ID: ${{ needs.root_dockerfile_image.outputs.artifact_run_id }}
           TARGET_SHA: ${{ needs.preflight.outputs.target_sha }}
           WORKFLOW_SHA: ${{ steps.workflow.outputs.sha }}
         run: |
@@ -484,8 +484,8 @@ jobs:
           IMAGE_REF: ${{ needs.root_dockerfile_image.outputs.image_ref }}
         run: |
           timeout --kill-after=30s 20m docker run --rm --entrypoint sh "$IMAGE_REF" -lc '
-            which aurotrone &&
-            aurotrone --version &&
+            which max &&
+            max --version &&
             node -e "
               const fs = require(\"node:fs\");
               const path = require(\"node:path\");
@@ -502,18 +502,18 @@ jobs:
 
       - name: Run agents delete shared workspace Docker CLI smoke
         env:
-          AUROTRONE_AGENTS_DELETE_SHARED_WORKSPACE_E2E_IMAGE: ${{ needs.root_dockerfile_image.outputs.image_ref }}
-          AUROTRONE_AGENTS_DELETE_SHARED_WORKSPACE_E2E_SKIP_BUILD: "1"
+          MAX_AGENTS_DELETE_SHARED_WORKSPACE_E2E_IMAGE: ${{ needs.root_dockerfile_image.outputs.image_ref }}
+          MAX_AGENTS_DELETE_SHARED_WORKSPACE_E2E_SKIP_BUILD: "1"
         run: bash .release-harness/scripts/e2e/agents-delete-shared-workspace-docker.sh
 
       - name: Run Docker gateway network e2e
         env:
-          AUROTRONE_DOCKER_E2E_REPO_ROOT: ${{ github.workspace }}/.release-source
-          AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: ${{ inputs.allow_frozen_target_scenario_omissions && '1' || '0' }}
-          AUROTRONE_GATEWAY_NETWORK_E2E_IMAGE: ${{ needs.root_dockerfile_image.outputs.image_ref }}
-          AUROTRONE_GATEWAY_NETWORK_E2E_SKIP_BUILD: "1"
-          AUROTRONE_SELECTED_SHA: ${{ needs.preflight.outputs.target_sha }}
-          AUROTRONE_TOOLING_SHA: ${{ steps.workflow.outputs.sha }}
+          MAX_DOCKER_E2E_REPO_ROOT: ${{ github.workspace }}/.release-source
+          MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: ${{ inputs.allow_frozen_target_scenario_omissions && '1' || '0' }}
+          MAX_GATEWAY_NETWORK_E2E_IMAGE: ${{ needs.root_dockerfile_image.outputs.image_ref }}
+          MAX_GATEWAY_NETWORK_E2E_SKIP_BUILD: "1"
+          MAX_SELECTED_SHA: ${{ needs.preflight.outputs.target_sha }}
+          MAX_TOOLING_SHA: ${{ steps.workflow.outputs.sha }}
         run: bash .release-harness/scripts/e2e/gateway-network-docker.sh
 
       - name: Smoke test Dockerfile with matrix extension build arg
@@ -521,8 +521,8 @@ jobs:
           IMAGE_REF: ${{ needs.root_dockerfile_image.outputs.image_ref }}
         run: |
           timeout --kill-after=30s 20m docker run --rm --entrypoint sh "$IMAGE_REF" -lc '
-            which aurotrone &&
-            aurotrone --version &&
+            which max &&
+            max --version &&
             node -e "
               const Module = require(\"node:module\");
               const matrixPackage = require(\"/app/extensions/matrix/package.json\");
@@ -537,7 +537,7 @@ jobs:
                 requireFromMatrix.resolve(dep);
               }
               const { spawnSync } = require(\"node:child_process\");
-              const run = spawnSync(\"aurotrone\", [\"plugins\", \"list\", \"--json\"], { encoding: \"utf8\" });
+              const run = spawnSync(\"max\", [\"plugins\", \"list\", \"--json\"], { encoding: \"utf8\" });
               if (run.status !== 0) {
                 process.stderr.write(run.stderr || run.stdout || \"plugins list failed\\n\");
                 process.exit(run.status ?? 1);
@@ -632,7 +632,7 @@ jobs:
           timeout --kill-after=30s 20m docker buildx build \
             --progress=plain \
             --load \
-            -t aurotrone-install-candidate-packager:local \
+            -t max-install-candidate-packager:local \
             -f ./.release-harness/scripts/docker/install-sh-smoke/Dockerfile \
             ./.release-harness/scripts/docker
 
@@ -657,12 +657,12 @@ jobs:
             -e ALLOW_UNRELEASED_CHANGELOG \
             -e CI=1 \
             -e GITHUB_ACTIONS \
-            -e GITHUB_STEP_SUMMARY=/tmp/aurotrone-limit-summary.md \
-            -v "${limit_summary}:/tmp/aurotrone-limit-summary.md" \
+            -e GITHUB_STEP_SUMMARY=/tmp/max-limit-summary.md \
+            -v "${limit_summary}:/tmp/max-limit-summary.md" \
             -v "${RUNNER_TEMP}/candidate.tar.gz:/input/candidate.tar.gz:ro" \
             -v "${package_dir}:/output" \
             -v "$PWD/.release-harness:/harness:ro" \
-            aurotrone-install-candidate-packager:local \
+            max-install-candidate-packager:local \
             -lc '
               set -euo pipefail
               source_dir="$(mktemp -d)"
@@ -689,10 +689,10 @@ jobs:
               # The TypeScript implementation is the capability boundary for this
               # newer option; frozen Node-native packers intentionally omit it.
               if [[ "$ALLOW_UNRELEASED_CHANGELOG" == "true" ]] && \
-                grep -Fq -- '--allow-unreleased-changelog' scripts/package-aurotrone-for-docker.mts; then
+                grep -Fq -- '--allow-unreleased-changelog' scripts/package-max-for-docker.mts; then
                 package_args+=(--allow-unreleased-changelog)
               fi
-              node scripts/package-aurotrone-for-docker.mjs "${package_args[@]}"
+              node scripts/package-max-for-docker.mjs "${package_args[@]}"
             '
 
       - name: Seal candidate payload in clean pinned harness
@@ -716,7 +716,7 @@ jobs:
             -v "${RUNNER_TEMP}/candidate.tar.gz:/input/candidate.tar.gz:ro" \
             -v "${RUNNER_TEMP}/candidate-package:/package:ro" \
             -v "${payload_dir}:/payload" \
-            aurotrone-install-candidate-packager:local \
+            max-install-candidate-packager:local \
             /harness/scripts/install-smoke-candidate-payload.mts seal \
               --archive /input/candidate.tar.gz \
               --package-dir /package \
@@ -793,7 +793,7 @@ jobs:
 
       - name: Build installer smoke image
         env:
-          IMAGE_REF: aurotrone-install-smoke:local
+          IMAGE_REF: max-install-smoke:local
         run: |
           timeout --kill-after=30s 20m docker buildx build \
             --progress=plain \
@@ -805,7 +805,7 @@ jobs:
       - name: Pack installer smoke image artifact
         id: image_artifact
         env:
-          IMAGE_REF: aurotrone-install-smoke:local
+          IMAGE_REF: max-install-smoke:local
           TARGET_SHA: ${{ needs.preflight.outputs.target_sha }}
           WORKFLOW_SHA: ${{ steps.workflow.outputs.sha }}
         run: |
@@ -874,7 +874,7 @@ jobs:
 
       - name: Build installer non-root image
         env:
-          IMAGE_REF: aurotrone-install-nonroot:local
+          IMAGE_REF: max-install-nonroot:local
         run: |
           timeout --kill-after=30s 20m docker buildx build \
             --progress=plain \
@@ -886,7 +886,7 @@ jobs:
       - name: Pack installer non-root image artifact
         id: image_artifact
         env:
-          IMAGE_REF: aurotrone-install-nonroot:local
+          IMAGE_REF: max-install-nonroot:local
           TARGET_SHA: ${{ needs.preflight.outputs.target_sha }}
           WORKFLOW_SHA: ${{ steps.workflow.outputs.sha }}
         run: |
@@ -926,7 +926,7 @@ jobs:
     env:
       DOCKER_BUILD_SUMMARY: "false"
       DOCKER_BUILD_RECORD_UPLOAD: "false"
-      AUROTRONE_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1"
+      MAX_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1"
     steps:
       - name: Setup supported Node runtime
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -1058,10 +1058,10 @@ jobs:
 
       - name: Verify and load installer update image artifact
         env:
-          IMAGE_REF: aurotrone-install-smoke:local
-          AUROTRONE_SHARED_IMAGE_ARCHIVE_SHA256: ${{ needs.installer_smoke_update_image.outputs.archive_sha256 }}
-          AUROTRONE_SHARED_IMAGE_RUN_ATTEMPT: ${{ needs.installer_smoke_update_image.outputs.artifact_run_attempt }}
-          AUROTRONE_SHARED_IMAGE_RUN_ID: ${{ needs.installer_smoke_update_image.outputs.artifact_run_id }}
+          IMAGE_REF: max-install-smoke:local
+          MAX_SHARED_IMAGE_ARCHIVE_SHA256: ${{ needs.installer_smoke_update_image.outputs.archive_sha256 }}
+          MAX_SHARED_IMAGE_RUN_ATTEMPT: ${{ needs.installer_smoke_update_image.outputs.artifact_run_attempt }}
+          MAX_SHARED_IMAGE_RUN_ID: ${{ needs.installer_smoke_update_image.outputs.artifact_run_id }}
           TARGET_SHA: ${{ needs.installer_smoke_update_image.outputs.target_sha }}
           WORKFLOW_SHA: ${{ needs.installer_smoke_update_image.outputs.workflow_sha }}
         run: |
@@ -1071,7 +1071,7 @@ jobs:
             "$TARGET_SHA" "$WORKFLOW_SHA" "$IMAGE_REF"
 
       - name: Require local installer update image
-        run: docker image inspect aurotrone-install-smoke:local >/dev/null
+        run: docker image inspect max-install-smoke:local >/dev/null
 
       - name: Verify candidate payload contents
         env:
@@ -1093,7 +1093,7 @@ jobs:
             --entrypoint node \
             -v "$PWD/.release-harness:/harness:ro" \
             -v "${RUNNER_TEMP}/install-smoke-candidate-payload:/payload:ro" \
-            aurotrone-install-smoke:local \
+            max-install-smoke:local \
             /harness/scripts/install-smoke-candidate-payload.mts verify \
               --payload-dir /payload \
               --repository "$TARGET_REPOSITORY" \
@@ -1108,28 +1108,28 @@ jobs:
 
       - name: Render a QR code from the installed candidate
         env:
-          AUROTRONE_CURRENT_PACKAGE_TGZ: ${{ runner.temp }}/install-smoke-candidate-payload/candidate.tgz
-          AUROTRONE_QR_SMOKE_IMAGE: aurotrone-install-smoke:local
-          AUROTRONE_SKIP_DOCKER_BUILD: "1"
+          MAX_CURRENT_PACKAGE_TGZ: ${{ runner.temp }}/install-smoke-candidate-payload/candidate.tgz
+          MAX_QR_SMOKE_IMAGE: max-install-smoke:local
+          MAX_SKIP_DOCKER_BUILD: "1"
         run: bash .release-harness/scripts/e2e/qr-import-docker.sh
 
       - name: Run installer update docker tests
         env:
-          AUROTRONE_INSTALL_SMOKE_FROZEN_PAYLOAD_DIR: ${{ runner.temp }}/install-smoke-candidate-payload
-          AUROTRONE_INSTALL_SMOKE_NODE_VERSION: ${{ env.NODE_VERSION }}
-          AUROTRONE_INSTALL_SMOKE_GROUP: update
-          AUROTRONE_INSTALL_URL: file:///tmp/aurotrone-install.sh
-          AUROTRONE_INSTALL_CLI_URL: file:///tmp/aurotrone-install-cli.sh
-          AUROTRONE_NO_ONBOARD: "1"
-          AUROTRONE_INSTALL_SMOKE_SKIP_CLI: "0"
-          AUROTRONE_INSTALL_SMOKE_SKIP_IMAGE_BUILD: "1"
-          AUROTRONE_INSTALL_NONROOT_SKIP_IMAGE_BUILD: "1"
-          AUROTRONE_INSTALL_SMOKE_SKIP_NONROOT: "0"
-          AUROTRONE_INSTALL_SMOKE_SKIP_NPM_GLOBAL: "1"
-          AUROTRONE_INSTALL_SMOKE_SKIP_PREVIOUS: "1"
-          AUROTRONE_INSTALL_SMOKE_UPDATE_BASELINE: ${{ inputs.update_baseline_version || 'latest' }}
-          AUROTRONE_INSTALL_SMOKE_UPDATE_EXPECT_VERSION: ${{ needs.installer_smoke_candidate_payload.outputs.package_version }}
-          AUROTRONE_INSTALL_ALLOW_LEGACY_SAME_VERSION_APPLY: ${{ inputs.allow_frozen_target_scenario_omissions && '1' || '0' }}
+          MAX_INSTALL_SMOKE_FROZEN_PAYLOAD_DIR: ${{ runner.temp }}/install-smoke-candidate-payload
+          MAX_INSTALL_SMOKE_NODE_VERSION: ${{ env.NODE_VERSION }}
+          MAX_INSTALL_SMOKE_GROUP: update
+          MAX_INSTALL_URL: file:///tmp/max-install.sh
+          MAX_INSTALL_CLI_URL: file:///tmp/max-install-cli.sh
+          MAX_NO_ONBOARD: "1"
+          MAX_INSTALL_SMOKE_SKIP_CLI: "0"
+          MAX_INSTALL_SMOKE_SKIP_IMAGE_BUILD: "1"
+          MAX_INSTALL_NONROOT_SKIP_IMAGE_BUILD: "1"
+          MAX_INSTALL_SMOKE_SKIP_NONROOT: "0"
+          MAX_INSTALL_SMOKE_SKIP_NPM_GLOBAL: "1"
+          MAX_INSTALL_SMOKE_SKIP_PREVIOUS: "1"
+          MAX_INSTALL_SMOKE_UPDATE_BASELINE: ${{ inputs.update_baseline_version || 'latest' }}
+          MAX_INSTALL_SMOKE_UPDATE_EXPECT_VERSION: ${{ needs.installer_smoke_candidate_payload.outputs.package_version }}
+          MAX_INSTALL_ALLOW_LEGACY_SAME_VERSION_APPLY: ${{ inputs.allow_frozen_target_scenario_omissions && '1' || '0' }}
         run: bash .release-harness/scripts/test-install-sh-docker.sh
 
       - name: Run Rocky Linux installer smoke
@@ -1139,13 +1139,13 @@ jobs:
         run: |
           timeout --kill-after=30s 20m docker run --rm \
             --platform linux/amd64 \
-            -e AUROTRONE_NO_ONBOARD=1 \
-            -e AUROTRONE_NO_PROMPT=1 \
-            -e AUROTRONE_NODE_VERSION="${NODE_VERSION}" \
+            -e MAX_NO_ONBOARD=1 \
+            -e MAX_NO_PROMPT=1 \
+            -e MAX_NODE_VERSION="${NODE_VERSION}" \
             -e BASELINE_VERSION \
             -v "$PAYLOAD_DIR/install.sh:/tmp/install.sh:ro" \
             rockylinux:9@sha256:d644d203142cd5b54ad2a83a203e1dee68af2229f8fe32f52a30c6e1d3c3a9e0 \
-            bash -lc 'dnf install -y -q ca-certificates tar gzip xz findutils which sudo >/dev/null && bash /tmp/install.sh --install-method npm --version "$BASELINE_VERSION" --no-onboard --no-prompt --verify && aurotrone --version'
+            bash -lc 'dnf install -y -q ca-certificates tar gzip xz findutils which sudo >/dev/null && bash /tmp/install.sh --install-method npm --version "$BASELINE_VERSION" --no-onboard --no-prompt --verify && max --version'
 
       - name: Run Rocky Linux CLI installer smoke
         env:
@@ -1154,20 +1154,20 @@ jobs:
         run: |
           timeout --kill-after=30s 20m docker run --rm \
             --platform linux/amd64 \
-            -e AUROTRONE_NO_ONBOARD=1 \
-            -e AUROTRONE_NO_PROMPT=1 \
-            -e AUROTRONE_NODE_VERSION="${NODE_VERSION}" \
+            -e MAX_NO_ONBOARD=1 \
+            -e MAX_NO_PROMPT=1 \
+            -e MAX_NODE_VERSION="${NODE_VERSION}" \
             -e BASELINE_VERSION \
             -v "$PAYLOAD_DIR/install-cli.sh:/tmp/install-cli.sh:ro" \
             rockylinux:9@sha256:d644d203142cd5b54ad2a83a203e1dee68af2229f8fe32f52a30c6e1d3c3a9e0 \
-            bash -lc 'dnf install -y -q ca-certificates tar gzip xz findutils which sudo >/dev/null && bash /tmp/install-cli.sh --prefix /tmp/aurotrone-cli --version "$BASELINE_VERSION" --no-onboard && /tmp/aurotrone-cli/bin/aurotrone --version'
+            bash -lc 'dnf install -y -q ca-certificates tar gzip xz findutils which sudo >/dev/null && bash /tmp/install-cli.sh --prefix /tmp/max-cli --version "$BASELINE_VERSION" --no-onboard && /tmp/max-cli/bin/max --version'
 
   installer_smoke_nonroot:
     needs: [preflight, installer_smoke_candidate_payload, installer_smoke_nonroot_image]
     runs-on: *linux_runner_ubuntu
     timeout-minutes: 60
     env:
-      AUROTRONE_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1"
+      MAX_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1"
     steps:
       - name: Setup supported Node runtime
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -1263,10 +1263,10 @@ jobs:
 
       - name: Verify and load installer non-root image artifact
         env:
-          IMAGE_REF: aurotrone-install-nonroot:local
-          AUROTRONE_SHARED_IMAGE_ARCHIVE_SHA256: ${{ needs.installer_smoke_nonroot_image.outputs.archive_sha256 }}
-          AUROTRONE_SHARED_IMAGE_RUN_ATTEMPT: ${{ needs.installer_smoke_nonroot_image.outputs.artifact_run_attempt }}
-          AUROTRONE_SHARED_IMAGE_RUN_ID: ${{ needs.installer_smoke_nonroot_image.outputs.artifact_run_id }}
+          IMAGE_REF: max-install-nonroot:local
+          MAX_SHARED_IMAGE_ARCHIVE_SHA256: ${{ needs.installer_smoke_nonroot_image.outputs.archive_sha256 }}
+          MAX_SHARED_IMAGE_RUN_ATTEMPT: ${{ needs.installer_smoke_nonroot_image.outputs.artifact_run_attempt }}
+          MAX_SHARED_IMAGE_RUN_ID: ${{ needs.installer_smoke_nonroot_image.outputs.artifact_run_id }}
           TARGET_SHA: ${{ needs.installer_smoke_nonroot_image.outputs.target_sha }}
           WORKFLOW_SHA: ${{ needs.installer_smoke_nonroot_image.outputs.workflow_sha }}
         run: |
@@ -1276,7 +1276,7 @@ jobs:
             "$TARGET_SHA" "$WORKFLOW_SHA" "$IMAGE_REF"
 
       - name: Require local installer non-root image
-        run: docker image inspect aurotrone-install-nonroot:local >/dev/null
+        run: docker image inspect max-install-nonroot:local >/dev/null
 
       - name: Verify candidate payload contents
         env:
@@ -1298,7 +1298,7 @@ jobs:
             --entrypoint node \
             -v "$PWD/.release-harness:/harness:ro" \
             -v "${RUNNER_TEMP}/install-smoke-candidate-payload:/payload:ro" \
-            aurotrone-install-nonroot:local \
+            max-install-nonroot:local \
             /harness/scripts/install-smoke-candidate-payload.mts verify \
               --payload-dir /payload \
               --repository "$TARGET_REPOSITORY" \
@@ -1313,17 +1313,17 @@ jobs:
 
       - name: Run installer non-root docker tests
         env:
-          AUROTRONE_INSTALL_SMOKE_FROZEN_PAYLOAD_DIR: ${{ runner.temp }}/install-smoke-candidate-payload
-          AUROTRONE_INSTALL_SMOKE_NODE_VERSION: ${{ env.NODE_VERSION }}
-          AUROTRONE_INSTALL_SMOKE_GROUP: nonroot
-          AUROTRONE_INSTALL_URL: file:///tmp/aurotrone-install.sh
-          AUROTRONE_INSTALL_CLI_URL: file:///tmp/aurotrone-install-cli.sh
-          AUROTRONE_NO_ONBOARD: "1"
-          AUROTRONE_INSTALL_SMOKE_SKIP_CLI: "0"
-          AUROTRONE_INSTALL_SMOKE_SKIP_IMAGE_BUILD: "1"
-          AUROTRONE_INSTALL_NONROOT_SKIP_IMAGE_BUILD: "1"
-          AUROTRONE_INSTALL_SMOKE_SKIP_NONROOT: "0"
-          AUROTRONE_INSTALL_SMOKE_UPDATE_EXPECT_VERSION: ${{ needs.installer_smoke_candidate_payload.outputs.package_version }}
+          MAX_INSTALL_SMOKE_FROZEN_PAYLOAD_DIR: ${{ runner.temp }}/install-smoke-candidate-payload
+          MAX_INSTALL_SMOKE_NODE_VERSION: ${{ env.NODE_VERSION }}
+          MAX_INSTALL_SMOKE_GROUP: nonroot
+          MAX_INSTALL_URL: file:///tmp/max-install.sh
+          MAX_INSTALL_CLI_URL: file:///tmp/max-install-cli.sh
+          MAX_NO_ONBOARD: "1"
+          MAX_INSTALL_SMOKE_SKIP_CLI: "0"
+          MAX_INSTALL_SMOKE_SKIP_IMAGE_BUILD: "1"
+          MAX_INSTALL_NONROOT_SKIP_IMAGE_BUILD: "1"
+          MAX_INSTALL_SMOKE_SKIP_NONROOT: "0"
+          MAX_INSTALL_SMOKE_UPDATE_EXPECT_VERSION: ${{ needs.installer_smoke_candidate_payload.outputs.package_version }}
         run: bash .release-harness/scripts/test-install-sh-docker.sh
 
   installer_smoke:
@@ -1430,9 +1430,9 @@ jobs:
       - name: Run Bun global install candidate-payload smoke
         working-directory: .release-harness
         env:
-          AUROTRONE_FS_SAFE_NATIVE_CONTRACT: ${{ needs.preflight.outputs.fs_safe_native_contract }}
-          AUROTRONE_BUN_GLOBAL_SMOKE_HOST_BUILD: "0"
-          AUROTRONE_BUN_GLOBAL_SMOKE_PACKAGE_TGZ: ${{ runner.temp }}/install-smoke-candidate-payload/candidate.tgz
+          MAX_FS_SAFE_NATIVE_CONTRACT: ${{ needs.preflight.outputs.fs_safe_native_contract }}
+          MAX_BUN_GLOBAL_SMOKE_HOST_BUILD: "0"
+          MAX_BUN_GLOBAL_SMOKE_PACKAGE_TGZ: ${{ runner.temp }}/install-smoke-candidate-payload/candidate.tgz
         run: bash scripts/e2e/bun-global-install-smoke.sh
 
   bun_only_runtime_smoke:
@@ -1467,9 +1467,9 @@ jobs:
       - name: Run Bun-only runtime smoke
         working-directory: .release-harness
         env:
-          AUROTRONE_BUN_ONLY_SMOKE_PACKAGE_TGZ: ${{ runner.temp }}/install-smoke-candidate-payload/candidate.tgz
-          AUROTRONE_BUN_ONLY_SMOKE_ARTIFACT_DIR: ${{ runner.temp }}/bun-only-runtime-smoke
-          AUROTRONE_BUN_ONLY_SMOKE_HIDE_SYSTEM_NODE: "1"
+          MAX_BUN_ONLY_SMOKE_PACKAGE_TGZ: ${{ runner.temp }}/install-smoke-candidate-payload/candidate.tgz
+          MAX_BUN_ONLY_SMOKE_ARTIFACT_DIR: ${{ runner.temp }}/bun-only-runtime-smoke
+          MAX_BUN_ONLY_SMOKE_HIDE_SYSTEM_NODE: "1"
         run: bash scripts/e2e/bun-only-runtime-smoke.sh
 
       - name: Upload Bun-only runtime smoke artifacts

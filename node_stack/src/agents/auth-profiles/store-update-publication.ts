@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   observeSqliteWorkerCommittedFacts,
   type SqliteWorkerAdmissionFactory,
 } from "../../infra/sqlite-worker-operation-admission.js";
 import { observeSqliteWorkerAdmissionFinish } from "../../infra/sqlite-worker-operation-settlement.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { authProfileCredentialPublication } from "../../state/user-model-account-authority.js";
 import { fenceAuthProfileAuthorizationWrite } from "./authorization-observation.js";
 import { reportCommittedInlineAuthFailure } from "./constants.js";
@@ -124,7 +124,7 @@ export async function publishAuthProfileStoreUpdate(
     const revision = getRuntimeAuthProfileStoreMutationRevisionAtDatabasePath(owner.databasePath);
     let rows;
     if (shared && owner.location === "state-db") {
-      const context = captureAurotroneStateWorkerContext({ env: owner.env });
+      const context = captureMaxStateWorkerContext({ env: owner.env });
       rows = await readSharedAuthProfileRows(context);
       context.admission.assertCurrent();
     } else {

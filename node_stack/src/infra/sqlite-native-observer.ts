@@ -15,12 +15,12 @@ declare module "node:sqlite" {
 export type NativeSqlite = Pick<typeof import("node:sqlite"), "DatabaseSync" | "StatementSync">;
 
 const pending = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteNativeExecution"),
+  Symbol.for("max.sqliteNativeExecution"),
   () => new WeakMap<DatabaseSync, number>(),
 );
 
 const preparedMutations = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqlitePreparedNativeMutation"),
+  Symbol.for("max.sqlitePreparedNativeMutation"),
   () =>
     new WeakMap<
       DatabaseSync,

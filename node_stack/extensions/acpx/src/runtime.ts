@@ -17,13 +17,13 @@ import {
   type AcpRuntimeStatus,
   type AcpRuntimeTurnResult,
 } from "acpx/runtime";
-import { logError } from "aurotrone/plugin-sdk/logging-core";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
+import { logError } from "max/plugin-sdk/logging-core";
+import { redactSensitiveText } from "max/plugin-sdk/security-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalLowercaseString as normalizeAgentName,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import {
   ACPX_STALE_HANDLE,
   AcpRuntimeError,
@@ -31,11 +31,11 @@ import {
   type AcpRuntimeCapabilities,
   type AcpRuntimeErrorCode,
 } from "../runtime-api.js";
-import { AUROTRONE_CODEX_CONFIG_ARG } from "./codex-adapter.js";
+import { MAX_CODEX_CONFIG_ARG } from "./codex-adapter.js";
 import {
   isClaudeAcpCommand,
   isCodexAcpCommand,
-  isAurotroneBridgeCommand,
+  isMaxBridgeCommand,
   resolveAgentCommand,
   splitCommandParts,
   withNpmPackagePrefix,
@@ -44,7 +44,7 @@ import {
 import {
   ensureSessionWithModelRef,
   withAcpxSessionOptions,
-  withAurotroneModelRef,
+  withMaxModelRef,
 } from "./model-ref.js";
 import {
   hasAgentWarning,
@@ -60,9 +60,9 @@ import {
   type AcpxProcessLeaseStore,
 } from "./process-lease.js";
 import {
-  cleanupAurotroneOwnedAcpxPendingLease,
+  cleanupMaxOwnedAcpxPendingLease,
   forceStopAcpxWorker,
-  isAurotroneLeaseAwareAcpxProcessCommand,
+  isMaxLeaseAwareAcpxProcessCommand,
   terminateChildAcpxProcessTree,
 } from "./process-reaper.js";
 import { AcpxGenerationRegistry } from "./runtime-generations.js";
@@ -90,16 +90,16 @@ import {
 } from "./session-owner.js";
 
 type BaseAcpxRuntimeTestOptions = ConstructorParameters<typeof BaseAcpxRuntime>[1];
-type AurotroneAcpxRuntimeOptions = AcpRuntimeOptions & {
+type MaxAcpxRuntimeOptions = AcpRuntimeOptions & {
   getProbeAgent?: () => string | undefined;
-  aurotroneLegacyBareSessionKeys?: ReadonlySet<string>;
-  aurotroneWrapperRoot?: string;
-  aurotroneGatewayInstanceId?: string;
-  aurotroneProcessLeaseStore?: AcpxProcessLeaseStore;
+  maxLegacyBareSessionKeys?: ReadonlySet<string>;
+  maxWrapperRoot?: string;
+  maxGatewayInstanceId?: string;
+  maxProcessLeaseStore?: AcpxProcessLeaseStore;
   pluginToolsMcpBridgeEnabled?: boolean;
-  aurotroneToolsMcpBridgeEnabled?: boolean;
+  maxToolsMcpBridgeEnabled?: boolean;
 };
-type AurotroneRuntimeTurnInput = Parameters<NonNullable<AcpRuntime["startTurn"]>>[0] &
+type MaxRuntimeTurnInput = Parameters<NonNullable<AcpRuntime["startTurn"]>>[0] &
   Pick<Parameters<BaseAcpxRuntime["startTurn"]>[0], "onPermissionRequest" | "assertActive">;
 type BridgeSession = {
   sessionKey: string;
@@ -108,19 +108,19 @@ type BridgeSession = {
   contained?: boolean;
   mcpServers?: readonly AcpxMcpServer[];
 };
-type AurotroneRuntimeEnsureInput = Parameters<CompleteAcpRuntime["ensureSession"]>[0] & {
+type MaxRuntimeEnsureInput = Parameters<CompleteAcpRuntime["ensureSession"]>[0] & {
   agentCommand?: string[];
   bridgeSession?: BridgeSession | null;
 };
-type AurotroneRuntimeHandle = Awaited<ReturnType<AcpRuntime["ensureSession"]>> & {
+type MaxRuntimeHandle = Awaited<ReturnType<AcpRuntime["ensureSession"]>> & {
   bridgeSession?: BridgeSession | null;
 };
 type AcpxMcpServers = Extract<NonNullable<AcpRuntimeOptions["mcpServers"]>, unknown[]>;
 type AcpxMcpServer = AcpxMcpServers[number];
 
-const ACPX_PLUGIN_TOOLS_MCP_SERVER_NAME = "aurotrone-plugin-tools";
-const ACPX_AUROTRONE_TOOLS_MCP_SERVER_NAME = "aurotrone-tools";
-const AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY_ENV = "AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY";
+const ACPX_PLUGIN_TOOLS_MCP_SERVER_NAME = "max-plugin-tools";
+const ACPX_MAX_TOOLS_MCP_SERVER_NAME = "max-tools";
+const MAX_TOOLS_MCP_AGENT_SESSION_KEY_ENV = "MAX_TOOLS_MCP_AGENT_SESSION_KEY";
 const ACPX_IDLE_WORKER_TIMEOUT_MS = 15 * 60_000;
 const ACPX_MAX_IDLE_WORKERS = 4;
 const ACPX_NATIVE_CANCEL_GRACE_MS = 10_000;
@@ -174,8 +174,8 @@ async function readCodexWrapperStderrTail(params: {
 }
 
 const CODEX_ACP_AGENT_ID = "codex";
-const CODEX_ACP_AUROTRONE_PREFIX = "openai/";
-const CLAUDE_ACP_AUROTRONE_PREFIX = /^(?:anthropic|amazon-bedrock)\//i;
+const CODEX_ACP_MAX_PREFIX = "openai/";
+const CLAUDE_ACP_MAX_PREFIX = /^(?:anthropic|amazon-bedrock)\//i;
 const CODEX_ACP_THINKING_ALIASES = new Map<string, string | undefined>([
   ["off", undefined],
   ["minimal", "low"],
@@ -208,7 +208,7 @@ function readAgentFromSessionKey(sessionKey: string | undefined): string | undef
   return normalizeAgentName(match?.groups?.agent);
 }
 
-function readAgentFromHandle(handle: AurotroneRuntimeHandle): string | undefined {
+function readAgentFromHandle(handle: MaxRuntimeHandle): string | undefined {
   const decoded = decodeAcpxRuntimeHandleState(handle.runtimeSessionName);
   return normalizeAgentName(decoded?.agent) ?? readAgentFromSessionKey(handle.sessionKey);
 }
@@ -272,8 +272,8 @@ function classifyCodexAcpModelRequest(
 
   let value = raw;
   let hadOpenAiQualifier = false;
-  if (value.toLowerCase().startsWith(CODEX_ACP_AUROTRONE_PREFIX)) {
-    value = value.slice(CODEX_ACP_AUROTRONE_PREFIX.length);
+  if (value.toLowerCase().startsWith(CODEX_ACP_MAX_PREFIX)) {
+    value = value.slice(CODEX_ACP_MAX_PREFIX.length);
     hadOpenAiQualifier = true;
   }
 
@@ -322,7 +322,7 @@ function normalizeClaudeAcpModelOverride(rawModel: string | undefined): string |
   if (!raw) {
     return undefined;
   }
-  const prefix = raw.match(CLAUDE_ACP_AUROTRONE_PREFIX);
+  const prefix = raw.match(CLAUDE_ACP_MAX_PREFIX);
   if (!prefix) {
     return raw;
   }
@@ -340,7 +340,7 @@ function appendCodexAcpConfigOverrides(
   if (Object.keys(config).length === 0) {
     return command;
   }
-  return [...splitCommandParts(command), AUROTRONE_CODEX_CONFIG_ARG, JSON.stringify(config)];
+  return [...splitCommandParts(command), MAX_CODEX_CONFIG_ARG, JSON.stringify(config)];
 }
 
 function resolveBridgeSession(
@@ -356,7 +356,7 @@ function readBridgeSessionOverride(
 }
 
 function followTurnBackendSession(
-  input: AurotroneRuntimeTurnInput,
+  input: MaxRuntimeTurnInput,
   snapshot: AcpxHandleOperationSnapshot,
 ): ((record: AcpSessionRecord) => void) | undefined {
   const handle = input.handle;
@@ -410,7 +410,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
   private readonly sessionScope = new AsyncLocalStorage<BridgeSession | null>();
   private readonly probe: AcpxRuntimeProbe;
   private readonly pluginToolsMcpBridgeEnabled: boolean;
-  private readonly aurotroneToolsMcpBridgeEnabled: boolean;
+  private readonly maxToolsMcpBridgeEnabled: boolean;
   private readonly managedToolsMcpBridgeEnabled: boolean;
   private readonly wrapperRoot: string | undefined;
   private readonly gatewayInstanceId: string | undefined;
@@ -420,7 +420,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
   private readonly permissionMode: AcpRuntimeOptions["permissionMode"];
   private readonly idleWorkers = new Map<
     string,
-    { handle: AurotroneRuntimeHandle; generation: AcpxGeneration; timer: NodeJS.Timeout }
+    { handle: MaxRuntimeHandle; generation: AcpxGeneration; timer: NodeJS.Timeout }
   >();
   private readonly liveWorkers = new Map<number, AcpProcessStarted>();
   private readonly reapingWorkers = new Map<string, Promise<void>>();
@@ -428,15 +428,15 @@ export class AcpxRuntime implements CompleteAcpRuntime {
   private readonly turnToolAttachments = new Set<string>();
   private readonly exactResumeGenerations = new WeakSet<AcpxGeneration>();
 
-  constructor(options: AurotroneAcpxRuntimeOptions, testOptions?: Record<string, unknown>) {
-    this.legacyBareSessionKeys = new Set(options.aurotroneLegacyBareSessionKeys);
-    this.wrapperRoot = options.aurotroneWrapperRoot;
-    this.gatewayInstanceId = options.aurotroneGatewayInstanceId;
-    this.processLeaseStore = options.aurotroneProcessLeaseStore;
+  constructor(options: MaxAcpxRuntimeOptions, testOptions?: Record<string, unknown>) {
+    this.legacyBareSessionKeys = new Set(options.maxLegacyBareSessionKeys);
+    this.wrapperRoot = options.maxWrapperRoot;
+    this.gatewayInstanceId = options.maxGatewayInstanceId;
+    this.processLeaseStore = options.maxProcessLeaseStore;
     this.pluginToolsMcpBridgeEnabled = options.pluginToolsMcpBridgeEnabled === true;
-    this.aurotroneToolsMcpBridgeEnabled = options.aurotroneToolsMcpBridgeEnabled === true;
+    this.maxToolsMcpBridgeEnabled = options.maxToolsMcpBridgeEnabled === true;
     this.managedToolsMcpBridgeEnabled =
-      this.pluginToolsMcpBridgeEnabled || this.aurotroneToolsMcpBridgeEnabled;
+      this.pluginToolsMcpBridgeEnabled || this.maxToolsMcpBridgeEnabled;
     this.cwd = options.cwd;
     this.permissionMode = options.permissionMode;
     this.sessionStore = createResetAwareSessionStore(options.sessionStore, {
@@ -485,7 +485,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
               typeof options.mcpServers === "function"
                 ? options.mcpServers(context)
                 : (options.mcpServers ?? []);
-            if (isAurotroneBridgeCommand(context.agentArgv ?? context.agentCommand)) {
+            if (isMaxBridgeCommand(context.agentArgv ?? context.agentCommand)) {
               return [];
             }
             const target = this.sessionScope.getStore();
@@ -497,7 +497,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
             }
             const replaced = new Set([
               ...(this.pluginToolsMcpBridgeEnabled ? [ACPX_PLUGIN_TOOLS_MCP_SERVER_NAME] : []),
-              ...(this.aurotroneToolsMcpBridgeEnabled ? [ACPX_AUROTRONE_TOOLS_MCP_SERVER_NAME] : []),
+              ...(this.maxToolsMcpBridgeEnabled ? [ACPX_MAX_TOOLS_MCP_SERVER_NAME] : []),
             ]);
             if (target?.mcpServers) {
               const configured = servers.filter((server) => !replaced.has(server.name));
@@ -507,7 +507,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
               if (collision) {
                 throw new AcpRuntimeError(
                   "ACP_SESSION_INIT_FAILED",
-                  `The acpx mcpServers setting defines "${collision.name}", the name Aurotrone uses for this turn's tools. Rename that server in plugins.entries.acpx.config.mcpServers.`,
+                  `The acpx mcpServers setting defines "${collision.name}", the name Max uses for this turn's tools. Rename that server in plugins.entries.acpx.config.mcpServers.`,
                 );
               }
               return [...configured, ...target.mcpServers];
@@ -527,7 +527,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
             }
             const sessionKey = target.sessionKey.trim();
             if (
-              (!this.pluginToolsMcpBridgeEnabled && !this.aurotroneToolsMcpBridgeEnabled) ||
+              (!this.pluginToolsMcpBridgeEnabled && !this.maxToolsMcpBridgeEnabled) ||
               !sessionKey ||
               !servers?.length
             ) {
@@ -538,19 +538,19 @@ export class AcpxRuntime implements CompleteAcpRuntime {
               const isManagedPluginTools =
                 this.pluginToolsMcpBridgeEnabled &&
                 server.name === ACPX_PLUGIN_TOOLS_MCP_SERVER_NAME;
-              const isManagedAurotroneTools =
-                this.aurotroneToolsMcpBridgeEnabled &&
-                server.name === ACPX_AUROTRONE_TOOLS_MCP_SERVER_NAME;
-              if ((!isManagedPluginTools && !isManagedAurotroneTools) || !("command" in server)) {
+              const isManagedMaxTools =
+                this.maxToolsMcpBridgeEnabled &&
+                server.name === ACPX_MAX_TOOLS_MCP_SERVER_NAME;
+              if ((!isManagedPluginTools && !isManagedMaxTools) || !("command" in server)) {
                 return server;
               }
               changed = true;
               const env = [
                 ...server.env.filter(
-                  (entry) => entry.name !== AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY_ENV,
+                  (entry) => entry.name !== MAX_TOOLS_MCP_AGENT_SESSION_KEY_ENV,
                 ),
                 {
-                  name: AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY_ENV,
+                  name: MAX_TOOLS_MCP_AGENT_SESSION_KEY_ENV,
                   value: sessionKey,
                 },
               ];
@@ -558,7 +558,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
                 ...server,
                 env,
                 args: target.agentId
-                  ? [...server.args, "--aurotrone-agent-id", target.agentId]
+                  ? [...server.args, "--max-agent-id", target.agentId]
                   : server.args,
               };
             });
@@ -639,7 +639,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
     }
   }
 
-  private scheduleIdleReap(handle: AurotroneRuntimeHandle, generation: AcpxGeneration): void {
+  private scheduleIdleReap(handle: MaxRuntimeHandle, generation: AcpxGeneration): void {
     const recordId = handle.acpxRecordId ?? generation.resource;
     if (
       this.generationRegistry.isStopping ||
@@ -685,7 +685,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
   }
 
   private async stopIdleWorker(
-    handle: AurotroneRuntimeHandle,
+    handle: MaxRuntimeHandle,
     generation: AcpxGeneration,
   ): Promise<void> {
     const { record } = await this.loadOperationSnapshotForHandle(handle, generation);
@@ -700,7 +700,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
     await terminateChildAcpxProcessTree(record.pid);
   }
 
-  private generationForHandle(handle: AurotroneRuntimeHandle): AcpxGeneration {
+  private generationForHandle(handle: MaxRuntimeHandle): AcpxGeneration {
     const resource = assertAcpxSessionOwnerLocator(
       { ...handle, persistedHandle: handle },
       this.legacyBareSessionKeys,
@@ -710,7 +710,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
   }
 
   private async loadOperationSnapshotForHandle(
-    handle: AurotroneRuntimeHandle,
+    handle: MaxRuntimeHandle,
     generation: AcpxGeneration,
     allowRetired = false,
   ): Promise<AcpxHandleOperationSnapshot> {
@@ -770,7 +770,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
   }
 
   private async runWithOperationSnapshot<T>(
-    handle: AurotroneRuntimeHandle,
+    handle: MaxRuntimeHandle,
     run: (snapshot: AcpxHandleOperationSnapshot) => Promise<T>,
   ): Promise<T> {
     const generation = this.generationForHandle(handle);
@@ -782,7 +782,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
   }
 
   private resolveDelegateForOperationSnapshot(
-    handle: AurotroneRuntimeHandle,
+    handle: MaxRuntimeHandle,
     snapshot: AcpxHandleOperationSnapshot,
   ): BaseAcpxRuntime {
     return this.generationRegistry.resolveDelegate(
@@ -792,7 +792,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
   }
 
   private async readReusableSession(
-    input: AurotroneRuntimeEnsureInput,
+    input: MaxRuntimeEnsureInput,
     command: AcpxAgentCommand | undefined,
   ): Promise<{ reusableCommand?: AcpxAgentCommand; resumeSessionId?: string } | undefined> {
     const { persistedHandle, sessionKey, resumeSessionId } = input;
@@ -877,7 +877,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
       !this.wrapperRoot ||
       !this.gatewayInstanceId ||
       !this.processLeaseStore ||
-      !isAurotroneLeaseAwareAcpxProcessCommand({
+      !isMaxLeaseAwareAcpxProcessCommand({
         command: params.command,
         wrapperRoot: this.wrapperRoot,
       })
@@ -922,7 +922,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
       ),
     );
     if (params.finalizeCompletedProbe) {
-      await cleanupAurotroneOwnedAcpxPendingLease({
+      await cleanupMaxOwnedAcpxPendingLease({
         leaseId,
         gatewayInstanceId: launch.gatewayInstanceId,
         wrapperRoot: launch.wrapperRoot,
@@ -961,7 +961,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
         "ACP process lease belongs to another owner",
       );
     }
-    if (!isAurotroneLeaseAwareAcpxProcessCommand({ command, wrapperRoot: this.wrapperRoot })) {
+    if (!isMaxLeaseAwareAcpxProcessCommand({ command, wrapperRoot: this.wrapperRoot })) {
       throw new AcpRuntimeError(
         "ACP_SESSION_INIT_FAILED",
         "ACP process lease has no owned wrapper",
@@ -982,7 +982,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
   private async withCodexWrapperDiagnostics<T>(params: {
     command: AcpxAgentCommand | undefined;
     fallbackCode: AcpRuntimeErrorCode;
-    handle?: AurotroneRuntimeHandle;
+    handle?: MaxRuntimeHandle;
     run: () => Promise<T>;
   }): Promise<T> {
     try {
@@ -1007,20 +1007,20 @@ export class AcpxRuntime implements CompleteAcpRuntime {
   }
 
   private async readCodexTurnFailureStderr(params: {
-    handle: AurotroneRuntimeHandle;
+    handle: MaxRuntimeHandle;
   }): Promise<string> {
     const record = await this.sessionStore.load(
       params.handle.acpxRecordId ?? resolveAcpxSessionResource(params.handle),
     );
     return readCodexWrapperStderrTail({
       wrapperRoot: this.wrapperRoot,
-      leaseId: record?.aurotroneLeaseId,
+      leaseId: record?.maxLeaseId,
     });
   }
 
   async findSession(
     input: Parameters<CompleteAcpRuntime["findSession"]>[0],
-  ): Promise<AurotroneRuntimeHandle | undefined> {
+  ): Promise<MaxRuntimeHandle | undefined> {
     const resource = assertAcpxSessionOwnerLocator(input, this.legacyBareSessionKeys);
     const generation = this.generationRegistry.currentGeneration(resource);
     return this.runInGeneration(input, { generation }, async () => {
@@ -1058,7 +1058,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
     return await this.probe.doctor();
   }
 
-  async ensureSession(input: AurotroneRuntimeEnsureInput): Promise<AurotroneRuntimeHandle> {
+  async ensureSession(input: MaxRuntimeEnsureInput): Promise<MaxRuntimeHandle> {
     const resource = assertAcpxSessionOwnerLocator(input, this.legacyBareSessionKeys);
     const { onPreflightRelease, ...target } = input;
     const generation = this.generationRegistry.currentGeneration(resource);
@@ -1119,9 +1119,9 @@ export class AcpxRuntime implements CompleteAcpRuntime {
   }
 
   private async ensureSessionUnlocked(
-    logicalInput: AurotroneRuntimeEnsureInput,
+    logicalInput: MaxRuntimeEnsureInput,
     generation: AcpxGeneration,
-  ): Promise<AurotroneRuntimeHandle> {
+  ): Promise<MaxRuntimeHandle> {
     assertSupportedRuntimeSessionMode(logicalInput.mode);
     const resolvedCommand =
       logicalInput.agentCommand ??
@@ -1171,7 +1171,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
         ? classifiedCodexOverride
         : undefined;
     const requestedModel = effectiveInput.model?.trim();
-    const appliedModel: AurotroneRuntimeHandle["appliedModel"] =
+    const appliedModel: MaxRuntimeHandle["appliedModel"] =
       isCodexAcp && requestedModel
         ? codexModelOverride?.model
           ? { kind: "applied", model: requestedModel }
@@ -1242,7 +1242,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
 
   private createApprovalPermissionHandler(
     approvals: AcpTurnApprovals,
-    input: AurotroneRuntimeTurnInput,
+    input: MaxRuntimeTurnInput,
   ): AcpPermissionHandler | undefined {
     if (this.permissionMode === "approve-all" || this.permissionMode === "deny-all") {
       return undefined;
@@ -1265,7 +1265,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
   }
 
   private async attachTurnTools(
-    input: AurotroneRuntimeTurnInput,
+    input: MaxRuntimeTurnInput,
   ): Promise<BridgeSession | undefined> {
     const open = input.host?.openToolLoopback;
     const bridge = resolveBridgeSession(input.handle);
@@ -1284,8 +1284,8 @@ export class AcpxRuntime implements CompleteAcpRuntime {
     if (!capabilities?.loadSession && !capabilities?.sessionCapabilities?.resume) {
       return undefined;
     }
-    // The Aurotrone ACP bridge discards supplied MCP servers.
-    if (!launchCommand || isAurotroneBridgeCommand(launchCommand)) {
+    // The Max ACP bridge discards supplied MCP servers.
+    if (!launchCommand || isMaxBridgeCommand(launchCommand)) {
       return undefined;
     }
     const http = capabilities.mcpCapabilities?.http === true;
@@ -1293,8 +1293,8 @@ export class AcpxRuntime implements CompleteAcpRuntime {
       ...(this.pluginToolsMcpBridgeEnabled
         ? [{ tools: "plugin" as const, name: ACPX_PLUGIN_TOOLS_MCP_SERVER_NAME }]
         : []),
-      ...(this.aurotroneToolsMcpBridgeEnabled
-        ? [{ tools: "aurotrone" as const, name: ACPX_AUROTRONE_TOOLS_MCP_SERVER_NAME }]
+      ...(this.maxToolsMcpBridgeEnabled
+        ? [{ tools: "max" as const, name: ACPX_MAX_TOOLS_MCP_SERVER_NAME }]
         : []),
     ];
     const mcpServers: AcpxMcpServers = [];
@@ -1352,7 +1352,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
     return turnBridge;
   }
 
-  startTurn(input: AurotroneRuntimeTurnInput): CompleteAcpRuntimeTurn {
+  startTurn(input: MaxRuntimeTurnInput): CompleteAcpRuntimeTurn {
     const withTurnDiagnostics = <T>(command: AcpxAgentCommand | undefined, run: () => Promise<T>) =>
       this.withCodexWrapperDiagnostics({
         command,
@@ -1510,21 +1510,21 @@ export class AcpxRuntime implements CompleteAcpRuntime {
     );
   }
 
-  async advertisesHttpMcp(input: { handle: AurotroneRuntimeHandle }): Promise<boolean> {
+  async advertisesHttpMcp(input: { handle: MaxRuntimeHandle }): Promise<boolean> {
     return await this.runWithOperationSnapshot(
       input.handle,
       async ({ record }) => record?.agentCapabilities?.mcpCapabilities?.http === true,
     );
   }
 
-  async advertisesAntigravity(input: { handle: AurotroneRuntimeHandle }): Promise<boolean> {
+  async advertisesAntigravity(input: { handle: MaxRuntimeHandle }): Promise<boolean> {
     return await this.runWithOperationSnapshot(
       input.handle,
       async ({ record }) => record?.agentCapabilities?._meta?.antigravity != null,
     );
   }
 
-  async advertisesSystemPromptAppend(input: { handle: AurotroneRuntimeHandle }): Promise<boolean> {
+  async advertisesSystemPromptAppend(input: { handle: MaxRuntimeHandle }): Promise<boolean> {
     return await this.runWithOperationSnapshot(input.handle, async ({ record }) => {
       const antigravity = asOptionalRecord(record?.agentCapabilities?._meta?.antigravity);
       return asOptionalRecord(antigravity?.systemPrompt)?.append === true;
@@ -1623,7 +1623,7 @@ export class AcpxRuntime implements CompleteAcpRuntime {
       });
     }
     if (key === "model") {
-      return await withAurotroneModelRef(input.value, (value) => {
+      return await withMaxModelRef(input.value, (value) => {
         this.generationRegistry.assertCurrentGeneration(snapshot.generation);
         return delegate.setConfigOption({ ...input, value });
       });

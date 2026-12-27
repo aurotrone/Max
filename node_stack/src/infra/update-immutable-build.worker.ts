@@ -79,7 +79,7 @@ async function build(): Promise<void> {
   );
   await command(
     "immutable-origin",
-    ["git", "-C", source, "remote", "add", "origin", "https://github.com/aurotrone/aurotrone.git"],
+    ["git", "-C", source, "remote", "add", "origin", "https://github.com/max/Max.git"],
     source,
   );
   await command(

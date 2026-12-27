@@ -5,10 +5,10 @@ import { ClientStoppedError } from "matrix-js-sdk/lib/errors.js";
 import { ClientEvent, EventType, MatrixEvent, Room } from "matrix-js-sdk/lib/matrix.js";
 import { RustCrypto } from "matrix-js-sdk/lib/rust-crypto/rust-crypto.js";
 import { SyncState } from "matrix-js-sdk/lib/sync.js";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { requestUrl, useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { requestUrl, useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { installMatrixTestRuntime } from "../../test-runtime.js";
 import { MatrixClient } from "../sdk.js";
@@ -50,7 +50,7 @@ function encryptionEvent(roomId: string) {
 beforeEach(() => {
   resetPluginStateStoreForTests();
   installMatrixTestRuntime();
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("matrix-recovery-state-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("matrix-recovery-state-"));
   joined = [];
   abort = new AbortController();
   fetchRoom = async () => Response.json(encryption);
@@ -84,7 +84,7 @@ afterEach(async () => {
   if (vi.isFakeTimers()) {
     await vi.runOnlyPendingTimersAsync();
   }
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   vi.useRealTimers();
   vi.restoreAllMocks();

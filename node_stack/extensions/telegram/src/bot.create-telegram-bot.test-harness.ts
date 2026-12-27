@@ -1,19 +1,19 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   useBundledProviderPolicyArtifactsForTest,
   type MockFn,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { GetReplyOptions, MsgContext, ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import type { GetReplyOptions, MsgContext, ReplyPayload } from "max/plugin-sdk/reply-runtime";
 import {
   clearRuntimeConfigSnapshot,
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import {
   readAmbientTranscriptWatermarkAsync,
   resolveAmbientTranscriptWatermarkKey,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import { afterEach, beforeEach, vi } from "vitest";
 import { telegramDirectDeliveryDepsForTest } from "./bot-delivery-deps.test-support.js";
 import type { TelegramBotFixtureMocks } from "./bot-module-mocks.test-support.js";
@@ -33,16 +33,16 @@ type AnyMock = ReturnType<typeof vi.fn>;
 type AnyAsyncMock = ReturnType<typeof vi.fn<(...args: unknown[]) => Promise<unknown>>>;
 type TelegramBotRuntimeForTest = typeof import("./bot.runtime.js");
 type GetRuntimeConfigFn =
-  typeof import("aurotrone/plugin-sdk/runtime-config-snapshot").getRuntimeConfig;
-type GetSessionEntryFn = typeof import("aurotrone/plugin-sdk/session-store-runtime").getSessionEntry;
+  typeof import("max/plugin-sdk/runtime-config-snapshot").getRuntimeConfig;
+type GetSessionEntryFn = typeof import("max/plugin-sdk/session-store-runtime").getSessionEntry;
 type ResolveStorePathFn =
-  typeof import("aurotrone/plugin-sdk/session-store-runtime").resolveStorePath;
+  typeof import("max/plugin-sdk/session-store-runtime").resolveStorePath;
 type ReadSessionUpdatedAtFn =
-  typeof import("aurotrone/plugin-sdk/session-store-runtime").readSessionUpdatedAtAsync;
-type LoadWebMediaFn = typeof import("aurotrone/plugin-sdk/web-media").loadWebMedia;
+  typeof import("max/plugin-sdk/session-store-runtime").readSessionUpdatedAtAsync;
+type LoadWebMediaFn = typeof import("max/plugin-sdk/web-media").loadWebMedia;
 type ResolveTelegramApprovalForTest = NonNullable<TelegramBotFixtureMocks["resolveApproval"]>;
 type DispatchReplyWithBufferedBlockDispatcherFn =
-  typeof import("aurotrone/plugin-sdk/reply-dispatch-runtime").dispatchReplyWithBufferedBlockDispatcher;
+  typeof import("max/plugin-sdk/reply-dispatch-runtime").dispatchReplyWithBufferedBlockDispatcher;
 type DispatchReplyWithBufferedBlockDispatcherResult = Awaited<
   ReturnType<DispatchReplyWithBufferedBlockDispatcherFn>
 >;
@@ -58,7 +58,7 @@ const { sessionStorePath } = vi.hoisted(() => {
       : (process.env.TMPDIR ?? "/tmp");
   const separator = process.platform === "win32" ? "\\" : "/";
   return {
-    sessionStorePath: `${tempRoot.replace(/[\\/]+$/u, "")}${separator}aurotrone-telegram-${
+    sessionStorePath: `${tempRoot.replace(/[\\/]+$/u, "")}${separator}max-telegram-${
       process.pid
     }-${process.env.VITEST_POOL_ID ?? "0"}.json`,
   };
@@ -68,7 +68,7 @@ const { loadWebMedia } = vi.hoisted((): { loadWebMedia: MockFn<LoadWebMediaFn> }
   loadWebMedia: vi.fn<LoadWebMediaFn>(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/web-media", () => ({
+vi.mock("max/plugin-sdk/web-media", () => ({
   loadWebMedia,
 }));
 
@@ -183,8 +183,8 @@ vi.mock("../../../src/auto-reply/reply/provider-dispatcher.js", () => ({
   dispatchReplyWithBufferedBlockDispatcherCore:
     dispatchReplyHoisted.dispatchReplyWithBufferedBlockDispatcher,
 }));
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>();
   return {
     ...actual,
     runChannelInboundEvent: async (params: Parameters<typeof actual.runChannelInboundEvent>[0]) =>
@@ -260,7 +260,7 @@ const grammySpies = vi.hoisted(() => ({
   setMessageReactionSpy: vi.fn(async () => undefined) as AnyAsyncMock,
   setMyCommandsSpy: vi.fn(async () => undefined) as AnyAsyncMock,
   getMeSpy: vi.fn(async () => ({
-    username: "aurotrone_bot",
+    username: "max_bot",
     has_topics_enabled: true,
   })) as AnyAsyncMock,
   getChatSpy: vi.fn(async () => undefined) as AnyAsyncMock,
@@ -374,7 +374,7 @@ const telegramBotRuntimeForTest = {
             next ??
               (async () =>
                 await getOnHandler("message")({
-                  me: { id: 9876543210, username: "aurotrone_bot" },
+                  me: { id: 9876543210, username: "max_bot" },
                   getFile: async () => ({}),
                   ...ctx,
                 })),
@@ -452,22 +452,22 @@ vi.mock("./bot/delivery.js", async (importOriginal) => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/channel-outbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-outbound")>()),
+vi.mock("max/plugin-sdk/channel-outbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-outbound")>()),
   deliverStructuredInboundReplyWithMessageSendContext: async () => ({
     status: "unsupported",
     reason: "missing_outbound_handler",
   }),
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: (...args: Parameters<TelegramBotFixtureMocks["getRuntimeConfig"]>) =>
     telegramBotDepsForTest.getRuntimeConfig(...args),
 }));
 
-vi.mock("aurotrone/plugin-sdk/session-store-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/session-store-runtime")>()),
+vi.mock("max/plugin-sdk/session-store-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/session-store-runtime")>()),
   resolveStorePath: (...args: Parameters<TelegramBotFixtureMocks["resolveStorePath"]>) =>
     telegramBotDepsForTest.resolveStorePath(...args),
   getSessionEntryAsync: (...args: Parameters<TelegramBotFixtureMocks["getSessionEntryAsync"]>) =>
@@ -477,8 +477,8 @@ vi.mock("aurotrone/plugin-sdk/session-store-runtime", async (importOriginal) => 
   ) => telegramBotDepsForTest.readSessionUpdatedAtAsync(...args),
 }));
 
-vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>()),
+vi.mock("max/plugin-sdk/conversation-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/conversation-runtime")>()),
   readChannelAllowFromStore: (
     ...args: Parameters<TelegramBotFixtureMocks["readChannelAllowFromStore"]>
   ) => telegramBotDepsForTest.readChannelAllowFromStore(...args),
@@ -489,42 +489,42 @@ vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => (
   ) => telegramBotDepsForTest.upsertChannelPairingRequest(...args),
 }));
 
-vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-activity-runtime")>()),
+vi.mock("max/plugin-sdk/channel-activity-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-activity-runtime")>()),
   recordChannelActivity: (...args: Parameters<TelegramBotFixtureMocks["recordChannelActivity"]>) =>
     telegramBotDepsForTest.recordChannelActivity(...args),
 }));
 
-vi.mock("aurotrone/plugin-sdk/routing", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/routing")>()),
+vi.mock("max/plugin-sdk/routing", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/routing")>()),
   resolveInboundLastRouteSessionKey: (
     ...args: Parameters<TelegramBotFixtureMocks["resolveInboundLastRouteSessionKey"]>
   ) => telegramBotDepsForTest.resolveInboundLastRouteSessionKey(...args),
 }));
 
-vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>()),
+vi.mock("max/plugin-sdk/security-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/security-runtime")>()),
   resolvePinnedMainDmOwnerFromAllowlist: (
     ...args: Parameters<TelegramBotFixtureMocks["resolvePinnedMainDmOwnerFromAllowlist"]>
   ) => telegramBotDepsForTest.resolvePinnedMainDmOwnerFromAllowlist(...args),
 }));
 
-vi.mock("aurotrone/plugin-sdk/system-event-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/system-event-runtime")>()),
+vi.mock("max/plugin-sdk/system-event-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/system-event-runtime")>()),
   enqueueRoutedSystemEvent: (
     ...args: Parameters<TelegramBotFixtureMocks["enqueueRoutedSystemEvent"]>
   ) => telegramBotDepsForTest.enqueueRoutedSystemEvent(...args),
 }));
 
-vi.mock("aurotrone/plugin-sdk/models-provider-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/models-provider-runtime")>()),
+vi.mock("max/plugin-sdk/models-provider-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/models-provider-runtime")>()),
   buildPreparedModelsProviderData: (
     ...args: Parameters<TelegramBotFixtureMocks["buildModelsProviderData"]>
   ) => telegramBotDepsForTest.buildModelsProviderData(...args),
 }));
 
-vi.mock("aurotrone/plugin-sdk/skill-commands-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/skill-commands-runtime")>()),
+vi.mock("max/plugin-sdk/skill-commands-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/skill-commands-runtime")>()),
   prepareSkillCommandsForAgents: (
     ...args: Parameters<TelegramBotFixtureMocks["prepareSkillCommandsForAgents"]>
   ) => telegramBotDepsForTest.prepareSkillCommandsForAgents(...args),
@@ -543,8 +543,8 @@ vi.mock("./sent-message-cache.js", async (importOriginal) => ({
     telegramBotDepsForTest.wasSentByBot(...args),
 }));
 
-vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/approval-gateway-runtime")>()),
+vi.mock("max/plugin-sdk/approval-gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/approval-gateway-runtime")>()),
   resolveApprovalOverGateway: (...args: Parameters<TelegramBotFixtureMocks["resolveApproval"]>) =>
     telegramBotDepsForTest.resolveApproval(...args),
 }));
@@ -561,7 +561,7 @@ export const getOnHandler = (event: string) => {
   return handler as (ctx: Record<string, unknown>) => Promise<void>;
 };
 
-const DEFAULT_TELEGRAM_TEST_CONFIG: AurotroneConfig = {
+const DEFAULT_TELEGRAM_TEST_CONFIG: MaxConfig = {
   messages: { inbound: { debounceMs: 0 } },
   agents: {
     defaults: {
@@ -655,7 +655,7 @@ beforeEach(() => {
   getChatSpy.mockResolvedValue(undefined);
   grammySpies.getMeSpy.mockReset();
   grammySpies.getMeSpy.mockResolvedValue({
-    username: "aurotrone_bot",
+    username: "max_bot",
     has_topics_enabled: true,
   });
   editMessageTextSpy.mockReset();

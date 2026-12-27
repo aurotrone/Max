@@ -77,7 +77,7 @@ it("keeps composer conflict recovery outside the durable transcript entry", asyn
   const cold = closure("notices", "ChatComposerNoticesContent");
   expect(hot.modules).toContain(normalizePath(entries.transcript));
   expect(hot.code).toContain("chat-workspace-conflict-event");
-  expect(hot.code).toContain("Aurotrone kept the local versions where changes conflicted.");
+  expect(hot.code).toContain("Max kept the local versions where changes conflicted.");
   for (const marker of [
     "chat-workspace-conflict-notice",
     "git show ",

@@ -176,7 +176,7 @@ export function registerManagedSystemdHandoffConvergenceTests(
       systemdPostExitStates: [parkedFailure],
     });
     expect(commands.every((command) => command.startsWith("--user "))).toBe(true);
-    expect(commands[1]).toContain("stop aurotrone-gateway.service");
+    expect(commands[1]).toContain("stop max-gateway.service");
     expect(state).toMatchObject({ parked: true, restored: true });
     expect(state.guardedRestart).toBeUndefined();
     expectHandoff(expect, sentinel, "skipped", "managed-service-handoff-cancelled", 0);
@@ -212,7 +212,7 @@ export function registerManagedSystemdHandoffConvergenceTests(
 
     expect(parentSignal).toBeNull();
     expect(
-      commands.filter((command) => /(?:stop|start) aurotrone-gateway\.service/.test(command)),
+      commands.filter((command) => /(?:stop|start) max-gateway\.service/.test(command)),
     ).toEqual([]);
     expect(state).toEqual({});
     expect(sentinel).toMatchObject({
@@ -273,7 +273,7 @@ void (async () => {
       try {
         const ledger = await import(${JSON.stringify(resolveRuntimeWorkerUrl(triageTestRuntimeEntrypoints.updateRunLedger).href)});
         ledger.recordUpdateRunStep(state.interruptedRunId, { step: "service-start", status: "completed", endedAtMs: Date.now() },
-          { env: { ...process.env, AUROTRONE_STATE_DIR: ${JSON.stringify(path.dirname(params.configPath))} } });
+          { env: { ...process.env, MAX_STATE_DIR: ${JSON.stringify(path.dirname(params.configPath))} } });
         ${update("state.operatorRestarted = true")};
       } catch (error) {
         ${update("state.operatorRestartError = String(error)")};
@@ -327,7 +327,7 @@ if (${JSON.stringify(kind)} === "systemd") {
       : observed === "parked" ? 1 : observed === "cleared" ? 0
       : active || observation?.activeState === "deactivating" ? 1 : 0;
     process.stdout.write([
-      "Id=" + (observation?.id || "aurotrone-gateway.service"),
+      "Id=" + (observation?.id || "max-gateway.service"),
       "LoadState=" + (observation?.loadState || "loaded"),
       "ActiveState=" + (observation?.activeState || (active ? "active" : "inactive")),
       "MainPID=" + observedPid,
@@ -382,7 +382,7 @@ if (${JSON.stringify(kind)} === "systemd") {
     const nested = nestedPid ? "\\tresource coalition = {\\n\\t\\tpid = " + nestedPid + "\\n\\t}\\n" : "";
     const foreign = (!state.parked && fault === "foreign-job") || (state.restored && fault === "foreign-restored-job");
     const duplicate = (!state.parked && fault === "duplicate-pid") || (state.restored && fault === "duplicate-restored-pid");
-    process.stdout.write((foreign ? "gui/501/ai.aurotrone.other" : args[1]) + " = {\\n\\tstate = running\\n" + "\\tenvironment = {\\n\\t\\tPADDING = " + "x".repeat(${options?.launchdOutputPadding ?? 0}) + "\\n\\t}\\n" + nested + pidLine + (duplicate ? pidLine : "") + "}\\n");
+    process.stdout.write((foreign ? "gui/501/ai.max.other" : args[1]) + " = {\\n\\tstate = running\\n" + "\\tenvironment = {\\n\\t\\tPADDING = " + "x".repeat(${options?.launchdOutputPadding ?? 0}) + "\\n\\t}\\n" + nested + pidLine + (duplicate ? pidLine : "") + "}\\n");
   }
 }
   `,

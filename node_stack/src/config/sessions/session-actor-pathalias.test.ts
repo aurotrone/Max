@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { captureRuntimeConfigAsyncReader } from "../io.runtime.js";
 import { upsertSessionEntryCore } from "./session-accessor.sqlite-entry.js";
 import type { SessionActorAuthority } from "./session-actor-contract.js";
@@ -14,22 +14,22 @@ import {
 } from "./session-actor-pathalias.test-support.js";
 
 it("reuses the actor through admitted SQLite path aliases without crossing database identities", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: false },
     async (state) => {
       const alias = await createAliasedSessionStateRoot(state.root, state.stateDir);
       const aliases = {
-        AUROTRONE_STATE_DIR: alias,
-        AUROTRONE_CONFIG_PATH: path.join(alias, "aurotrone.json"),
+        MAX_STATE_DIR: alias,
+        MAX_CONFIG_PATH: path.join(alias, "max.json"),
       };
       Object.assign(state.envVars, aliases);
       Object.assign(state.env, aliases);
       state.applyEnv();
       await captureRuntimeConfigAsyncReader()();
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+      const database = openMaxAgentDatabase({ agentId: "main" });
       await assertSessionActorPathAliasReuse(
         database,
-        openAurotroneAgentDatabase({
+        openMaxAgentDatabase({
           agentId: "main",
           path: path.join(path.dirname(database.path), "other.sqlite"),
         }),
@@ -40,11 +40,11 @@ it("reuses the actor through admitted SQLite path aliases without crossing datab
 });
 
 it("refuses durable actor capture when its lifetime retires during preparation", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: false },
     async (state) => {
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
-      const identity = readAurotroneAgentDatabaseIdentity(database);
+      const database = openMaxAgentDatabase({ agentId: "main" });
+      const identity = readMaxAgentDatabaseIdentity(database);
       let active = true;
       const capture = captureDurableSessionActor({
         database: { agentId: "main", path: database.path, env: state.env },
@@ -82,11 +82,11 @@ it("refuses durable actor capture when its lifetime retires during preparation",
 it.each(["readCustody", "workspaceEvidence"] as const)(
   "refuses durable actor work after its authority %s target changes",
   async (kind) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", prepareProfileCatalog: false },
       async (state) => {
-        const database = openAurotroneAgentDatabase({ agentId: "main" });
-        const identity = readAurotroneAgentDatabaseIdentity(database);
+        const database = openMaxAgentDatabase({ agentId: "main" });
+        const identity = readMaxAgentDatabaseIdentity(database);
         const sessionKey = "agent:main:actor-source";
         const initialEntry = await upsertSessionEntryCore(
           { agentId: "main", storePath: database.path, sessionKey, env: state.env },

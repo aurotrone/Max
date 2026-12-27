@@ -1,6 +1,6 @@
-import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_DATE_TIMESTAMP_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { ConfigWriteOptions } from "../../config/io.js";
 import { createEmptyPluginSetupRegistry } from "../../plugins/setup-registry.test-support.js";
 import type {
@@ -120,13 +120,13 @@ vi.mock("./shared.js", async (importOriginal) => {
 vi.mock("../../plugins/install-record-commit.js", () => ({
   transformConfigWithPendingPluginInstalls: async (params: {
     transform: (
-      current: AurotroneConfig,
+      current: MaxConfig,
       context: { snapshot: { valid: boolean } },
-    ) => { nextConfig: AurotroneConfig };
+    ) => { nextConfig: MaxConfig };
     writeOptions?: ConfigWriteOptions;
   }) => {
     const next = await mocks.updateConfig(
-      (current: AurotroneConfig) =>
+      (current: MaxConfig) =>
         params.transform(current, { snapshot: { valid: true } }).nextConfig,
       undefined,
       params.writeOptions?.beforeCommit,
@@ -261,7 +261,7 @@ function claudeDefaults(provider: string) {
 
 let runtime: RuntimeEnv;
 let restoreStdin: (() => void) | null = null;
-let currentConfig: AurotroneConfig;
+let currentConfig: MaxConfig;
 let runProviderAuth: Mock<ProviderPlugin["auth"][number]["run"]>;
 
 beforeEach(() => {
@@ -288,8 +288,8 @@ beforeEach(() => {
   });
 
   mocks.resolveDefaultAgentId.mockReturnValue("main");
-  mocks.resolveAgentDir.mockReturnValue("/tmp/aurotrone/agents/main");
-  mocks.resolveAgentWorkspaceDir.mockReturnValue("/tmp/aurotrone/workspace");
+  mocks.resolveAgentDir.mockReturnValue("/tmp/max/agents/main");
+  mocks.resolveAgentWorkspaceDir.mockReturnValue("/tmp/max/workspace");
   mocks.isCliProvider.mockReturnValue(false);
   mocks.resolvePluginSetupProviderCore.mockReturnValue(undefined);
   mocks.resolvePluginSetupRegistry.mockReturnValue(createEmptyPluginSetupRegistry());
@@ -299,7 +299,7 @@ beforeEach(() => {
   }));
   mocks.updateConfig.mockImplementation(
     async (
-      mutator: (cfg: AurotroneConfig) => AurotroneConfig | Promise<AurotroneConfig>,
+      mutator: (cfg: MaxConfig) => MaxConfig | Promise<MaxConfig>,
       _selectModelRefs: unknown,
       beforeCommit?: ConfigWriteOptions["beforeCommit"],
       writeOptions?: ConfigWriteOptions,
@@ -403,7 +403,7 @@ describe("model auth effect authority", () => {
         });
         mocks.updateConfig.mockImplementationOnce(
           async (
-            mutator: (cfg: AurotroneConfig) => AurotroneConfig,
+            mutator: (cfg: MaxConfig) => MaxConfig,
             _refs: unknown,
             beforeCommit?: ConfigWriteOptions["beforeCommit"],
             writeOptions?: ConfigWriteOptions,
@@ -438,19 +438,19 @@ function pipeInput(input: string | Buffer) {
 function useCoderAgentConfig() {
   currentConfig = {
     agents: {
-      entries: { main: {}, coder: { workspace: "/tmp/aurotrone/workspaces/coder" } },
+      entries: { main: {}, coder: { workspace: "/tmp/max/workspaces/coder" } },
     },
   };
-  mocks.resolveAgentDir.mockImplementation((_cfg: AurotroneConfig, agentId: string) =>
-    agentId === "coder" ? "/tmp/aurotrone/agents/coder" : "/tmp/aurotrone/agents/main",
+  mocks.resolveAgentDir.mockImplementation((_cfg: MaxConfig, agentId: string) =>
+    agentId === "coder" ? "/tmp/max/agents/coder" : "/tmp/max/agents/main",
   );
-  mocks.resolveAgentWorkspaceDir.mockImplementation((_cfg: AurotroneConfig, agentId: string) =>
-    agentId === "coder" ? "/tmp/aurotrone/workspaces/coder" : "/tmp/aurotrone/workspace",
+  mocks.resolveAgentWorkspaceDir.mockImplementation((_cfg: MaxConfig, agentId: string) =>
+    agentId === "coder" ? "/tmp/max/workspaces/coder" : "/tmp/max/workspace",
   );
   return currentConfig;
 }
 
-function useTokenProvider(configPatch?: AurotroneConfig) {
+function useTokenProvider(configPatch?: MaxConfig) {
   const runTokenAuth = vi.fn().mockResolvedValue({
     ...(configPatch ? { configPatch } : {}),
     profiles: [tokenProfile("moonshot:token", "moonshot", "moonshot-token")],
@@ -464,11 +464,11 @@ function useTokenProvider(configPatch?: AurotroneConfig) {
 function expectCoderStore(runAuth: { mock: { calls: unknown[][] } }) {
   expect(mocks.resolveDefaultAgentId).not.toHaveBeenCalled();
   expect(runAuth.mock.calls[0]?.[0]).toMatchObject({
-    agentDir: "/tmp/aurotrone/agents/coder",
-    workspaceDir: "/tmp/aurotrone/workspaces/coder",
+    agentDir: "/tmp/max/agents/coder",
+    workspaceDir: "/tmp/max/workspaces/coder",
   });
   expect(mocks.persistProviderAuthProfilesAfterLogin.mock.calls[0]?.[0]).toMatchObject({
-    agentDir: "/tmp/aurotrone/agents/coder",
+    agentDir: "/tmp/max/agents/coder",
   });
 }
 
@@ -512,7 +512,7 @@ it.each([
       expectedIds.map((id) => ({ profileId: id, credential: profiles[id] })),
     );
     expect(mocks.loadAuthProfileStoreWithoutExternalProfiles).toHaveBeenCalledWith(
-      "/tmp/aurotrone/agents/main",
+      "/tmp/max/agents/main",
     );
     expect(mocks.persistProviderAuthProfilesAfterLogin).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -576,7 +576,7 @@ it.each([
     expect(mocks.persistProviderAuthProfilesAfterLogin).toHaveBeenCalledOnce();
     expectRefresh();
     expect(runtime.error).toHaveBeenCalledWith(
-      `Warning: Model auth changes were saved, but the ${target} Gateway could not refresh them. Run \`aurotrone gateway restart\` to apply the saved changes.`,
+      `Warning: Model auth changes were saved, but the ${target} Gateway could not refresh them. Run \`max gateway restart\` to apply the saved changes.`,
     );
   },
 );
@@ -670,7 +670,7 @@ it("defaults OpenAI login to ChatGPT OAuth when API key is also available", asyn
   expect(mocks.resolvePluginSetupProviderCore).toHaveBeenCalledWith({
     provider: "openai",
     config: initialConfig,
-    workspaceDir: "/tmp/aurotrone/workspace",
+    workspaceDir: "/tmp/max/workspace",
   });
   expect(runOauthAuth).toHaveBeenCalledOnce();
   expectNoCalls(runApiKeyAuth, select);
@@ -709,7 +709,7 @@ it("routes OAuth login and refresh to the explicit agent", async () => {
     [
       "Scope: System / agent",
       "Agent: coder",
-      "Location: the machine running Aurotrone",
+      "Location: the machine running Max",
       "Personal model accounts are managed in Settings → Profile → Connected accounts.",
     ].join("\n"),
     "Provider sign-in",
@@ -779,8 +779,8 @@ it("keeps workspace plugins untrusted while applying the selected login model", 
   const runClaudeCliMigration = vi.fn().mockImplementation(async (ctx) => {
     expect(ctx.config).toEqual(currentConfig);
     expect(ctx).toMatchObject({
-      agentDir: "/tmp/aurotrone/agents/main",
-      workspaceDir: "/tmp/aurotrone/workspace",
+      agentDir: "/tmp/max/agents/main",
+      workspaceDir: "/tmp/max/workspace",
       allowSecretRefPrompt: false,
       isRemote: false,
     });
@@ -964,7 +964,7 @@ it("--force fails before login when purge cannot update the profile store", asyn
   mocks.removeProviderAuthProfilesWithLock.mockResolvedValueOnce(null);
 
   await expect(loginCommand({ provider: "openai", force: true })).rejects.toThrow(
-    'Could not clear cached profiles for "openai" before re-login: auth store is busy; close other Aurotrone commands using this state directory and retry',
+    'Could not clear cached profiles for "openai" before re-login: auth store is busy; close other Max commands using this state directory and retry',
   );
 
   expectNoCalls(runtime.error, runProviderAuth);
@@ -997,7 +997,7 @@ it("opens an ordered searchable provider picker when a CLI backend has no auth m
   await loginCommand({ provider: "claude-cli" });
 
   expect(prompter.note).toHaveBeenCalledWith(
-    'Provider "claude-cli" uses its own CLI login. Select a provider with an Aurotrone auth flow.',
+    'Provider "claude-cli" uses its own CLI login. Select a provider with an Max auth flow.',
     "Provider auth",
   );
   expect(prompter.select.mock.calls[0]?.[0]).toMatchObject({
@@ -1025,7 +1025,7 @@ it("writes pasted Anthropic setup-tokens to the selected profile", async () => {
       provider: "anthropic",
       token: `sk-ant-oat01-${"a".repeat(80)}`,
     },
-    agentDir: "/tmp/aurotrone/agents/main",
+    agentDir: "/tmp/max/agents/main",
   });
 });
 
@@ -1089,7 +1089,7 @@ it("writes pasted API keys to the requested agent store", async () => {
   expect(mocks.upsertAuthProfileWithLock).toHaveBeenCalledWith({
     profileId: "openai:manual",
     credential: { type: "api_key", provider: "openai", key: "sk-openai-chat-api-key-value" },
-    agentDir: "/tmp/aurotrone/agents/coder",
+    agentDir: "/tmp/max/agents/coder",
     preserveApiKeyMetadata: true,
     resetFailureState: true,
     validateCurrentCredential: expect.any(Function),
@@ -1122,7 +1122,7 @@ it("rejects an unknown agent before prompting for pasted tokens", async () => {
   await expect(
     modelsAuthPasteTokenCommand({ provider: "openai", agent: "missing" }, runtime),
   ).rejects.toThrow(
-    'Unknown agent id "missing". Use "aurotrone agents list" to see configured agents.',
+    'Unknown agent id "missing". Use "max agents list" to see configured agents.',
   );
 
   expectNoCalls(mocks.clackPassword, mocks.upsertAuthProfileWithLock, mocks.updateConfig);
@@ -1162,6 +1162,6 @@ it("keeps the requested agent store when interactive auth add falls back to past
   expect(mocks.upsertAuthProfileWithLock).toHaveBeenCalledWith({
     profileId: "openai:manual",
     credential: { type: "token", provider: "openai", token: "openai-token" },
-    agentDir: "/tmp/aurotrone/agents/coder",
+    agentDir: "/tmp/max/agents/coder",
   });
 });

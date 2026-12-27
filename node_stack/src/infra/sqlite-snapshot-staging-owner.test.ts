@@ -5,15 +5,15 @@ import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { MessagePort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { RetainedWorkerTask } from "@aurotrone/worker-runtime";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { RetainedWorkerTask } from "@max/worker-runtime";
 import {
   createRetainedOperation,
   flatMapRetainedOperation,
   type NativeWorkerEvents,
   type RetainedOperation,
   type RetainedOutcome,
-} from "@aurotrone/worker-runtime/lifecycle";
+} from "@max/worker-runtime/lifecycle";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -407,7 +407,7 @@ it("preserves allocation launch facts while waiting behind another token command
   fs.mkdirSync(changedCwd);
   const originalCwd = process.cwd();
   const cwd = vi.spyOn(process, "cwd");
-  vi.stubEnv("AUROTRONE_SNAPSHOT_HOST_CAPTURE_FIXTURE", "captured");
+  vi.stubEnv("MAX_SNAPSHOT_HOST_CAPTURE_FIXTURE", "captured");
   const gate = holdRelease(1);
   const allocations = [allocateWorkerOwnedSqliteSnapshotDirectory(root, false)];
   try {
@@ -416,7 +416,7 @@ it("preserves allocation launch facts while waiting behind another token command
     expect(observation.tasks).toBe(2);
     expect(observation.admitted).toHaveLength(1);
     cwd.mockReturnValue(changedCwd);
-    vi.stubEnv("AUROTRONE_SNAPSHOT_HOST_CAPTURE_FIXTURE", "changed-while-queued");
+    vi.stubEnv("MAX_SNAPSHOT_HOST_CAPTURE_FIXTURE", "changed-while-queued");
     releaseGate(gate);
     const owned = await Promise.all(allocations);
     expect(observation.admitted).toHaveLength(2);
@@ -425,7 +425,7 @@ it("preserves allocation launch facts while waiting behind another token command
         type: "allocate",
         launch: {
           cwd: originalCwd,
-          env: { AUROTRONE_SNAPSHOT_HOST_CAPTURE_FIXTURE: "captured" },
+          env: { MAX_SNAPSHOT_HOST_CAPTURE_FIXTURE: "captured" },
         },
       });
     }
@@ -447,13 +447,13 @@ it("retains independent snapshot owners across scoped Doctor state environments"
   const { root } = fixture();
   const owned: Awaited<ReturnType<typeof allocateWorkerOwnedSqliteSnapshotDirectory>>[] = [];
   try {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "report-state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "report-state"));
     const report = await allocateWorkerOwnedSqliteSnapshotDirectory(root, false);
     owned.push(report);
     const reportBytes = path.join(report.directory, "retained.txt");
     fs.writeFileSync(reportBytes, "report snapshot");
 
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "inspection-state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "inspection-state"));
     const inspection = await allocateWorkerOwnedSqliteSnapshotDirectory(root, false);
     owned.push(inspection);
     const inspectionBytes = path.join(inspection.directory, "retained.txt");

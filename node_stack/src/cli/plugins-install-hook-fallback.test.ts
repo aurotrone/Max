@@ -3,16 +3,16 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import type { RuntimeEnv } from "../runtime.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { pinConfigDir } from "../utils.js";
 import { runPluginInstallCommand } from "./plugins-install-command.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ label: "hook-fallback-probe", layout: "split" });
+  state = await createMaxTestState({ label: "hook-fallback-probe", layout: "split" });
   pinConfigDir();
   await state.writeConfig({
     agents: { defaults: { workspace: state.workspaceDir } },

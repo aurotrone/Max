@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { listAgentIds } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   createDefaultProactiveJob,
   DEFAULT_PROACTIVE_PROMPT,
@@ -25,8 +25,8 @@ import type { CronStoredJob as CronJob } from "../cron/types.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { prepareProviderModelPolicySurfaces } from "../plugins/provider-model-routes.js";
-import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { decodeDoctorHeartbeatJobRows, type DoctorCronJob } from "./doctor-heartbeat-jobs.js";
 import {
   resolveLegacyHeartbeatAgents,
@@ -72,7 +72,7 @@ function isPendingLegacyHeartbeatRetry(job: DoctorCronJob): job is CronJob & {
   );
 }
 
-function legacyAlertsEnabled(cfg: AurotroneConfig, target: string, accountId?: string): boolean {
+function legacyAlertsEnabled(cfg: MaxConfig, target: string, accountId?: string): boolean {
   const channels =
     target !== "owner" && target !== "last" && target !== "none"
       ? [target]
@@ -114,7 +114,7 @@ function migrateActiveHours(heartbeat: ReturnType<typeof resolveLegacyHeartbeatC
 }
 
 function convertMonitor(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   previous: DoctorCronJob | undefined,
   nowMs: number,
@@ -224,14 +224,14 @@ function convertMonitor(
 }
 
 export async function ensureHeartbeatMonitorJobs(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   storePath: string,
   env: NodeJS.ProcessEnv = process.env,
   legacyFileAgentIds: readonly string[] = [],
 ): Promise<Map<string, CronJob>> {
   validateLegacyHeartbeatConfig(cfg);
   await prepareProviderModelPolicySurfaces();
-  const inspected = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+  const inspected = await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
     ({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
       const loaded = decodeDoctorHeartbeatJobRows(loadCronRows(db, storeKey));
@@ -275,7 +275,7 @@ export async function ensureHeartbeatMonitorJobs(
     }
     return conversions;
   });
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     (database) => {
       const { db } = database;
       const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
@@ -401,7 +401,7 @@ export async function ensureHeartbeatMonitorJobs(
 }
 
 export async function hasPendingHeartbeatCadenceMigration(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<boolean> {
   const storePath = resolveCronJobsStorePathFromConfig(cfg, env);
@@ -411,7 +411,7 @@ export async function hasPendingHeartbeatCadenceMigration(
       .map((agent) => agent.agentId),
   );
   return (
-    (await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+    (await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
       ({ db }) => {
         const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
         const rows = loadCronRows(db, storeKey);
@@ -453,7 +453,7 @@ export async function hasPendingHeartbeatCadenceMigration(
 }
 
 export async function collectHeartbeatCadenceMigrationFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<readonly HealthFinding[]> {
   const storePath = resolveCronJobsStorePathFromConfig(cfg, env);
@@ -468,7 +468,7 @@ export async function collectHeartbeatCadenceMigrationFindings(
         path: storePath,
         message: "Legacy heartbeat state must become ordinary editable automations.",
         requirement: "heartbeat-retirement",
-        fixHint: "Run aurotrone doctor --fix before starting the Gateway.",
+        fixHint: "Run max doctor --fix before starting the Gateway.",
       },
     ];
   } catch (error) {
@@ -481,8 +481,8 @@ export async function collectHeartbeatCadenceMigrationFindings(
         message: formatErrorMessage(error),
         requirement: deferred ? "heartbeat-migration-deferred" : "heartbeat-retirement-inspection",
         fixHint: deferred
-          ? "Run aurotrone doctor --fix in an interactive terminal and complete Select the default cron partition. --yes does not choose a partition."
-          : "Resolve the state error and rerun aurotrone doctor --fix.",
+          ? "Run max doctor --fix in an interactive terminal and complete Select the default cron partition. --yes does not choose a partition."
+          : "Resolve the state error and rerun max doctor --fix.",
       },
     ];
   }

@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { sessionCatalogPaging } from "aurotrone/plugin-sdk/session-catalog";
+} from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { sessionCatalogPaging } from "max/plugin-sdk/session-catalog";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { createSessionShareGatewayCatalog } from "./gateway-catalog.js";
 
@@ -20,8 +20,8 @@ const transport = vi.hoisted(() => ({
     stopAndWait: ReturnType<typeof vi.fn>;
   }>,
 }));
-vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/gateway-runtime")>()),
+vi.mock("max/plugin-sdk/gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/gateway-runtime")>()),
   loadGatewayReaderIdentityV1: async (key: string) => {
     if (transport.identityMissing || !key || key === "primary") {
       throw new Error("missing identity");
@@ -37,8 +37,8 @@ vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
     start() {}
   },
 }));
-vi.mock("aurotrone/plugin-sdk/secret-ref-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/secret-ref-runtime")>()),
+vi.mock("max/plugin-sdk/secret-ref-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/secret-ref-runtime")>()),
   coerceSecretRef: (value: unknown) => value,
   resolveSecretRefValues: async () => {
     await transport.onResolve?.();
@@ -119,7 +119,7 @@ it("polls only selected outbound sources and rejects retired connections without
   expect(client.request).toHaveBeenCalledTimes(calls);
 });
 
-function createSourceConfig(): AurotroneConfig {
+function createSourceConfig(): MaxConfig {
   return {
     secrets: { providers: { fixture: { source: "env", allowlist: ["TOKEN"] } } },
     plugins: {
@@ -145,8 +145,8 @@ function createSourceConfig(): AurotroneConfig {
   };
 }
 
-function catalogFixture(current: () => AurotroneConfig) {
-  const registerService = vi.fn<AurotronePluginApi["registerService"]>();
+function catalogFixture(current: () => MaxConfig) {
+  const registerService = vi.fn<MaxPluginApi["registerService"]>();
   const api = createTestPluginApi({
     registerService,
     runtime: createPluginRuntimeMock({ config: { current } }),
@@ -193,7 +193,7 @@ async function createSource() {
       await service.start({ config, logger: api.logger, stateDir: "/unused", scheduler });
     },
     config: () => config,
-    replace: (next: AurotroneConfig) => {
+    replace: (next: MaxConfig) => {
       config = next;
     },
   };

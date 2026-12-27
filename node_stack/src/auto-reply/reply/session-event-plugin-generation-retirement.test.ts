@@ -13,7 +13,7 @@ import {
 } from "../../agents/prepared-model-runtime.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resetSystemEventsForTest } from "../../infra/system-events.js";
 import { prepareRemoteModelCatalogStartupSnapshot } from "../../model-catalog/remote-overlay.js";
 import { setRemoteModelCatalogOverlaySourcesForTest } from "../../model-catalog/remote-overlay.test-support.js";
@@ -24,8 +24,8 @@ import type { PluginRegistry } from "../../plugins/registry-types.js";
 import { createPluginRecord } from "../../plugins/status.test-helpers.js";
 import { resetGatewayWorkAdmission } from "../../process/gateway-work-admission.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   captureSessionEventTargetForHost,
   enqueueSessionEventForHost,
@@ -92,7 +92,7 @@ registryLoader.load = () => {
 function catalogBundle(generatedAt: number): RemoteModelCatalogStoreRow {
   return {
     id: 1,
-    source_url: "https://catalog.aurotrone.ai/models/v2/catalog.json",
+    source_url: "https://catalog.max.ai/models/v2/catalog.json",
     generated_at: generatedAt,
     min_version: null,
     etag: null,
@@ -111,10 +111,10 @@ function catalogBundle(generatedAt: number): RemoteModelCatalogStoreRow {
 it("settles a queued exec completion after its admitted plugin generation retires", async ({
   signal,
 }) => {
-  await withAurotroneTestState(
-    { label: "plugin-generation-retirement", env: { AUROTRONE_TEST_FAST: "0" } },
+  await withMaxTestState(
+    { label: "plugin-generation-retirement", env: { MAX_TEST_FAST: "0" } },
     async (state) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         ...completionConfig(state.workspaceDir),
         models: {
           providers: {
@@ -133,7 +133,7 @@ it("settles a queued exec completion after its admitted plugin generation retire
       });
       setRuntimeConfigSnapshot(config);
       await state.writeConfig(config);
-      openAurotroneStateDatabase();
+      openMaxStateDatabase();
       await prepareRemoteModelCatalogStartupSnapshot();
       await refreshPreparedModelRuntimeSnapshots(config, {
         gatewayLifecycle: true,

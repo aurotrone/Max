@@ -5,7 +5,7 @@ import { afterEach, expect, it as baseIt, vi } from "vitest";
 import { withUpdateCommandExecutor } from "../../../cli/update-cli/update-command-executor.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { cleanupGatewayRetiredPluginArtifacts } from "../../../gateway/server-retained-plugin-cleanup.js";
-import * as temporaryState from "../../../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../../../infra/tmp-max-dir.js";
 import { createUpdateRun } from "../../../infra/update-run-ledger.js";
 import { commitPluginInstallRecordsWithConfig } from "../../../plugins/install-record-commit.js";
 import * as pluginInstaller from "../../../plugins/install.js";
@@ -24,9 +24,9 @@ import { runPluginUpdateAttempt } from "../../../plugins/update-attempt.js";
 import { runPluginUpdateWithAuroHubLease } from "../../../plugins/update-template-lifecycle.js";
 import * as pluginUpdates from "../../../plugins/update.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import { repairMissingConfiguredPluginInstalls } from "./missing-configured-plugin-install.js";
 import { runPostCorePluginConvergence } from "./post-core-plugin-convergence.js";
 
@@ -35,13 +35,13 @@ afterEach(() => {
   syncBuiltinESMExports();
 });
 
-const it = baseIt.extend<{ state: AurotroneTestState }>({
-  state: async ({ task }, use) => withAurotroneTestState({ label: task.name }, use),
+const it = baseIt.extend<{ state: MaxTestState }>({
+  state: async ({ task }, use) => withMaxTestState({ label: task.name }, use),
 });
 type Layout = "managed" | "registered";
 
 function createPeerPlugin(
-  state: AurotroneTestState,
+  state: MaxTestState,
   layout: Layout,
   contents: "missing-modules" | "stale-link" | "package-copy" = "stale-link",
 ) {
@@ -50,11 +50,11 @@ function createPeerPlugin(
       ? state.statePath("npm", "node_modules", "peer-plugin")
       : state.statePath("extensions", "peer-plugin");
   const nodeModules = path.join(packageDir, "node_modules");
-  const linkPath = path.join(nodeModules, "aurotrone");
+  const linkPath = path.join(nodeModules, "max");
   fs.mkdirSync(packageDir, { recursive: true });
   fs.writeFileSync(
     path.join(packageDir, "package.json"),
-    JSON.stringify({ name: "peer-plugin", version: "1.0.0", peerDependencies: { aurotrone: "*" } }),
+    JSON.stringify({ name: "peer-plugin", version: "1.0.0", peerDependencies: { max: "*" } }),
   );
   const baselineInstallRecords: Record<string, PluginInstallRecord> = {
     "peer-plugin": { source: "npm", spec: "peer-plugin@1.0.0", installPath: packageDir },
@@ -65,7 +65,7 @@ function createPeerPlugin(
       fs.symlinkSync(state.root, linkPath, "junction");
     } else {
       fs.mkdirSync(linkPath);
-      fs.writeFileSync(path.join(linkPath, "package.json"), '{"name":"aurotrone"}');
+      fs.writeFileSync(path.join(linkPath, "package.json"), '{"name":"max"}');
     }
   }
   return {
@@ -83,7 +83,7 @@ it.for(["managed", "registered"] as const)(
     await state.writeConfig(peer.params.cfg);
     const control = state.path("control");
     fs.mkdirSync(control);
-    vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+    vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
     const configBefore = fs.readFileSync(state.configPath, "utf8");
     const run = createUpdateRun({ trigger: "cli" }, { env: state.env });
     await withUpdateCommandExecutor(run.runId, async (executor) => {
@@ -126,7 +126,7 @@ it.for(["managed", "registered"] as const)(
           withPluginLifecycleLease({ env: state.env, signal: controller.signal }, () =>
             runPostCorePluginConvergence(params),
           ),
-        ).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_ABORTED" });
+        ).rejects.toMatchObject({ code: "MAX_STATE_LEASE_ABORTED" });
         expect({ aborted: controller.signal.aborted, revocations }).toEqual({
           aborted: true,
           revocations: 1,
@@ -171,13 +171,13 @@ it("keeps restored indexed packages usable under a fresh owner after marker comp
   for (const pluginId of ["first-retained", "second-retained"]) {
     const installPath = writeManagedNpmPlugin({
       stateDir: state.stateDir,
-      packageName: `@aurotrone/${pluginId}`,
+      packageName: `@max/${pluginId}`,
       pluginId,
       version: "1.0.0",
     });
     records[pluginId] = {
       source: "npm",
-      spec: `@aurotrone/${pluginId}@1.0.0`,
+      spec: `@max/${pluginId}@1.0.0`,
       installPath,
       version: "1.0.0",
       resolvedVersion: "1.0.0",
@@ -390,7 +390,7 @@ it("preserves settings without reporting plugin load failures when a configured 
     version: "2.0.0",
   });
   fs.writeFileSync(
-    path.join(installPath, "aurotrone.plugin.json"),
+    path.join(installPath, "max.plugin.json"),
     JSON.stringify({
       id: "updated",
       doctorContract: { configRepair: true },
@@ -446,13 +446,13 @@ it.for([
   ["one throws", "throws"],
   ["one cannot load", "cannot-load"],
 ] as const)("applies the settings migrations of updated plugins when %s", async ([, failure]) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "convergence-settings-migration",
       env: {
         PROBE_TOKEN: "resolved-token",
         PROBE_PATH: "/resolved-path",
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
       },
     },
     async (state) => {
@@ -494,7 +494,7 @@ it.for([
       };
       if (failure === "cannot-load") {
         fs.writeFileSync(
-          path.join(records.broken.installPath, "aurotrone.plugin.json"),
+          path.join(records.broken.installPath, "max.plugin.json"),
           JSON.stringify({
             id: "broken",
             doctorContract: { configRepair: true },
@@ -557,8 +557,8 @@ it.for([
                 pluginId: "broken",
                 message: expect.stringMatching(
                   failure === "throws"
-                    ? /Plugin "broken" config repair failed: fixture migration refused.*aurotrone doctor --fix/
-                    : /Plugin "broken" config repair could not be loaded.*aurotrone doctor --fix/,
+                    ? /Plugin "broken" config repair failed: fixture migration refused.*max doctor --fix/
+                    : /Plugin "broken" config repair could not be loaded.*max doctor --fix/,
                 ),
               }),
             ]

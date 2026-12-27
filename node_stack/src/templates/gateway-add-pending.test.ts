@@ -13,7 +13,7 @@ import {
 import { readTranscriptEventMessage } from "../config/sessions/session-accessor.sqlite-read.js";
 import { withSessionHistoryWorkerDatabase } from "../config/sessions/session-transcript-worker-runtime.js";
 import { resolveSessionWorkStartError } from "../config/sessions/session-work-start.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { deleteAgentConfigEntry } from "../gateway/server-methods/agents-config-mutations.js";
 import { createDeletionCron } from "../gateway/server-methods/agents-delete.fixture.test-support.js";
 import { deleteGatewayAgent } from "../gateway/server-methods/agents-delete.js";
@@ -23,9 +23,9 @@ import { reviveAgentDatabasesAfterConfigCommit } from "../gateway/server-reload-
 import { createGatewaySession } from "../gateway/session-create-service.js";
 import { beginSessionEffect } from "../sessions/session-controller.lifecycle.js";
 import { readAgentDeletionJournalAsync } from "../state/agent-deletion-journal.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import type { withResolvedAuroHubSource } from "./aurohub-source.js";
 import { createTemplateCronGateway } from "./cron-gateway.js";
 import {
@@ -41,7 +41,7 @@ import { readTemplateManifestFile } from "./reader.js";
 
 const { resolveSource } = vi.hoisted(() => ({ resolveSource: vi.fn() }));
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 });
 // mock-isolation: Fixed registry artifact; planner, leases, workspace, config and canonical session writes remain real.
 vi.mock("./aurohub-source.js", async (original) => ({
@@ -68,7 +68,7 @@ it.each([
 ] as const)(
   "prepares empty ordinary Template chat before runtime publication: %s",
   async (outcome) => {
-    await withAurotroneTestState({ label: "template-agent-first-integration" }, async (state) => {
+    await withMaxTestState({ label: "template-agent-first-integration" }, async (state) => {
       const root = state.path("template-source");
       await fs.mkdir(root);
       await fs.writeFile(
@@ -76,7 +76,7 @@ it.each([
         JSON.stringify({
           name: "@fixture/template-first",
           version: "1.0.0",
-          aurotrone: { template: "AURO.md" },
+          max: { template: "AURO.md" },
         }),
       );
       await fs.writeFile(path.join(root, "SOUL.md"), "A calm fixture personality.\n");
@@ -170,7 +170,7 @@ it.each([
         }
         return sourceImplementation(...args);
       });
-      let config: AurotroneConfig = {
+      let config: MaxConfig = {
         gateway: { controlUi: { experimental: { templates: true } } },
         agents: {
           entries: { main: { workspace: state.path("existing-workspace") } },
@@ -202,7 +202,7 @@ it.each([
       const prepareAgentChat = vi.fn(
         async (
           agentId: string,
-          prospectiveConfig: AurotroneConfig,
+          prospectiveConfig: MaxConfig,
           pending?: { initializationPending: true },
         ) => {
           const options = {
@@ -221,7 +221,7 @@ it.each([
           if (outcome === "admitted-recreated" && recreating) {
             const database = {
               agentId,
-              path: resolveAurotroneAgentSqlitePath({ agentId, env: state.env }),
+              path: resolveMaxAgentSqlitePath({ agentId, env: state.env }),
               env: state.env,
             };
             const read = () =>
@@ -557,8 +557,8 @@ it.each([
 );
 
 it("publishes the ordinary durable agent and empty canonical chat before resolving Template source", async () => {
-  await withAurotroneTestState({ label: "template-before-source" }, async (state) => {
-    const config: AurotroneConfig = {
+  await withMaxTestState({ label: "template-before-source" }, async (state) => {
+    const config: MaxConfig = {
       gateway: { controlUi: { experimental: { templates: true } } },
       agents: {
         ownership: "explicit",
@@ -581,7 +581,7 @@ it("publishes the ordinary durable agent and empty canonical chat before resolvi
     const prepareAgentChat = vi.fn(
       async (
         agentId: string,
-        prospectiveConfig: AurotroneConfig,
+        prospectiveConfig: MaxConfig,
         pending?: { initializationPending: true },
       ) => {
         const prepared = await completeAgentOnboarding(
@@ -698,7 +698,7 @@ it("publishes the ordinary durable agent and empty canonical chat before resolvi
 });
 
 it.each([false, true])("drops a blocked review's agent (chat cleanup fails: %s)", async (fails) => {
-  await withAurotroneTestState({ label: "template-blocked-review" }, async (state) => {
+  await withMaxTestState({ label: "template-blocked-review" }, async (state) => {
     const root = state.path("template-source");
     await fs.mkdir(root);
     await fs.writeFile(
@@ -706,7 +706,7 @@ it.each([false, true])("drops a blocked review's agent (chat cleanup fails: %s)"
       JSON.stringify({
         name: "@fixture/template-blocked",
         version: "1.0.0",
-        aurotrone: { template: "AURO.md" },
+        max: { template: "AURO.md" },
       }),
     );
     await fs.writeFile(
@@ -742,7 +742,7 @@ it.each([false, true])("drops a blocked review's agent (chat cleanup fails: %s)"
         value: await input.run(source, trust, async () => source),
       }),
     );
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       gateway: { controlUi: { experimental: { templates: true } } },
       agents: {
         entries: { main: { workspace: state.path("existing-workspace") } },

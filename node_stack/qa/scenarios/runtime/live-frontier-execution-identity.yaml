@@ -31,7 +31,7 @@ scenario:
     suiteIsolation: isolated
     isolationReason: Enables identity collection in isolated state and replaces its Gateway before exact readback.
     retryCount: 0
-    summary: Run `pnpm aurotrone qa suite --provider-mode live-frontier --scenario live-frontier-execution-identity`; needs authorized provider auth and the source-owned live model selection. Does not require external channel credentials.
+    summary: Run `pnpm max qa suite --provider-mode live-frontier --scenario live-frontier-execution-identity`; needs authorized provider auth and the source-owned live model selection. Does not require external channel credentials.
     config:
       requiredProviderMode: live-frontier
 

@@ -1,5 +1,5 @@
 import type { EventEmitter } from "node:events";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { GatewayOpcodes } from "discord-api-types/v10";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sharedGatewayIdentifyLimiter } from "./gateway-identify-limiter.js";
@@ -10,7 +10,7 @@ const { sockets } = vi.hoisted(() => {
   return { sockets: created };
 });
 
-vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/websocket-runtime", async (importOriginal) => {
   const { EventEmitter } = await import("node:events");
   class MockWebSocket extends EventEmitter {
     readyState = 1;
@@ -22,7 +22,7 @@ vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => {
     }
   }
   return {
-    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
+    ...(await importOriginal<typeof import("max/plugin-sdk/websocket-runtime")>()),
     WebSocket: MockWebSocket,
   };
 });

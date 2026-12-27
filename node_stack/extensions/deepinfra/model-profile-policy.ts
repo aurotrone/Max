@@ -1,6 +1,6 @@
-import type { ProviderModelProfileClassesContext } from "aurotrone/plugin-sdk/provider-model-types";
+import type { ProviderModelProfileClassesContext } from "max/plugin-sdk/provider-model-types";
 
-const ANTHROPIC_CLASS = "aurotrone:deepinfra-anthropic";
+const ANTHROPIC_CLASS = "max:deepinfra-anthropic";
 
 export function isAnthropicModel(modelId: string): boolean {
   return modelId.toLowerCase().startsWith("anthropic/");
@@ -11,7 +11,7 @@ export function resolveModelProfileClasses(ctx: ProviderModelProfileClassesConte
     ctx.provider !== "deepinfra" ||
     ctx.runtime !== "embedded" ||
     !isAnthropicModel(ctx.modelId) ||
-    ctx.classes.includes("aurotrone:gpt-5-prompt")
+    ctx.classes.includes("max:gpt-5-prompt")
   ) {
     return undefined;
   }

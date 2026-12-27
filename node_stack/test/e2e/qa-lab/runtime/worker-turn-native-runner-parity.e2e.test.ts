@@ -259,7 +259,7 @@ it.skipIf(process.platform === "win32")(
 );
 
 const runFile = promisify(execFile);
-const DOCTOR_HINT = "aurotrone doctor --fix";
+const DOCTOR_HINT = "max doctor --fix";
 
 // A placement row written by an older release keeps execution_mode worker-turn. The
 // runtime refuses it with a Doctor hint; Doctor moves it to remote-exec, and the next
@@ -334,7 +334,7 @@ it.skipIf(process.platform === "win32")(
             .filter((m) => m.role === "user" || m.role === "assistant")
             .map((m) => `${m.role}: ${text(m.content).replaceAll(side, "<side>")}`);
         const modeOf = (stateDir: string) => {
-          const db = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
+          const db = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"));
           try {
             return db
               .prepare(
@@ -378,7 +378,7 @@ it.skipIf(process.platform === "win32")(
         // Store the row the way an older release wrote it.
         await gateway.restartAfterStateMutation(async ({ stateDir }) => {
           expect(modeOf(stateDir)).toMatchObject({ mode: "remote-exec", claim: null });
-          const db = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
+          const db = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"));
           try {
             db.prepare(
               "UPDATE worker_session_placements SET execution_mode = 'worker-turn' WHERE session_key = ?",

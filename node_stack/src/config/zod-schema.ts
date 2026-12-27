@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { listAgentEntries } from "../agents/agent-roster.js";
 import { DEFAULT_AGENT_ID, normalizeAgentId } from "../routing/session-key.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
-import { AurotroneSchemaShape } from "./zod-schema.root-shape.js";
+import type { MaxConfig } from "./types.max.js";
+import { MaxSchemaShape } from "./zod-schema.root-shape.js";
 
-export const AurotroneSchema = z.strictObject(AurotroneSchemaShape).superRefine((cfg, ctx) => {
-  const agents = listAgentEntries(cfg as AurotroneConfig);
+export const MaxSchema = z.strictObject(MaxSchemaShape).superRefine((cfg, ctx) => {
+  const agents = listAgentEntries(cfg as MaxConfig);
   const agentIds = new Set(agents.map((agent) => agent.id));
   const effectiveAgentIds = new Set(agents.map((agent) => normalizeAgentId(agent.id)));
   if (agents.length === 0) {

@@ -1,5 +1,5 @@
-import { formatInternationalPhoneNumberForDisplay } from "@aurotrone/normalization-core/phone-presentation";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { formatInternationalPhoneNumberForDisplay } from "@max/normalization-core/phone-presentation";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { render } from "@solidjs/web";
 import { createStore, onSettled } from "solid-js";
 import type {

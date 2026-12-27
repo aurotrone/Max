@@ -8,7 +8,7 @@ import type { ExecAutoReviewer } from "../infra/exec-auto-review.js";
 import { resolveExecutablePath } from "../infra/executable-path.js";
 import { pathLooksMutableForShellPayload } from "../infra/system-run-mutable-file-policy.js";
 import type { ProcessSupervisor } from "../process/supervisor/types.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import { createExecTool } from "./bash-tools.exec-run.js";
 import { runtimeManagedRun } from "./bash-tools.exec-runtime.test-support.js";
@@ -32,13 +32,13 @@ describe.skipIf(process.platform === "win32")("gateway dispatch executable bindi
   beforeEach(() => {
     vi.stubEnv("BASH_ENV", undefined);
     vi.stubEnv("ENV", undefined);
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-dispatch-binding-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "max-dispatch-binding-"));
     binDir = path.join(root, "bin");
     fs.mkdirSync(binDir);
-    for (const name of ["HOME", "USERPROFILE", "AUROTRONE_HOME"]) {
+    for (const name of ["HOME", "USERPROFILE", "MAX_HOME"]) {
       vi.stubEnv(name, root);
     }
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("PATH", `${binDir}:/usr/bin:/bin`);
     vi.stubEnv("SHELL", "/bin/sh");
     resetProcessRegistryForTests();
@@ -58,7 +58,7 @@ describe.skipIf(process.platform === "win32")("gateway dispatch executable bindi
 
   afterEach(() => {
     resetProcessRegistryForTests();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 });
   });

@@ -1,8 +1,8 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { afterEach, describe, expect, it } from "vitest";
 import { createControlUiE2eArtifactDir } from "../../../../ui/src/test-helpers/control-ui-e2e-artifacts.js";
@@ -23,7 +23,7 @@ import {
   extractAssistantPhaseText,
   extractFirstTextBlock,
 } from "../../../shared/chat-message-content.js";
-import type { AurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../../test-utils/max-test-state.js";
 import { getFreePort } from "../../../test-utils/ports.js";
 import { isLiveTestEnabled } from "../../live-test-helpers.js";
 import { listSubagentRunsForRequester } from "../registry/subagent-registry-read.js";
@@ -38,11 +38,11 @@ import {
   type AgentPayload,
 } from "./subagent-announce.live.test-support.js";
 
-const LIVE = isLiveTestEnabled() && isTruthyEnvValue(process.env.AUROTRONE_LIVE_SUBAGENT_E2E);
+const LIVE = isLiveTestEnabled() && isTruthyEnvValue(process.env.MAX_LIVE_SUBAGENT_E2E);
 const describeLive = LIVE ? describe : describe.skip;
 
 describeLive("subagent continuation live", () => {
-  let state: AurotroneTestState | undefined;
+  let state: MaxTestState | undefined;
   let server: GatewayServer | undefined;
   let client: GatewayClient | undefined;
 
@@ -114,7 +114,7 @@ describeLive("subagent continuation live", () => {
         );
       await runParent(
         [
-          "Delegate this fictional release review through native Aurotrone tools.",
+          "Delegate this fictional release review through native Max tools.",
           `Call sessions_spawn exactly once with ${JSON.stringify({
             task: [
               "You are checking fictional release evidence and need approval from your parent.",
@@ -172,7 +172,7 @@ describeLive("subagent continuation live", () => {
         });
         await page.addInitScript(() => {
           localStorage.setItem(
-            "aurotrone:control-ui:community-invite:v3",
+            "max:control-ui:community-invite:v3",
             JSON.stringify({ dismissedAtMs: 1770000000000 }),
           );
         });

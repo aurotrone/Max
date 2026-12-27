@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { assert, beforeEach, expect, onTestFinished, vi } from "vitest";
 import {
   ciAutomationJobSpec,
@@ -27,7 +27,7 @@ import {
   useManagedWorktreeTestRepository,
 } from "../agents/worktrees/service.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { captureGatewayAuthPolicy } from "../gateway/auth-policy.js";
 import { invalidateGatewayDeviceRevocation } from "../gateway/device-revocation.js";
 import { NodeRegistry } from "../gateway/node-registry.js";
@@ -156,7 +156,7 @@ beforeEach(() => {
   vi.mocked(sessionEventTarget.prepareSessionEventTargetForHost).mockImplementation(
     actualSessionEventTarget.prepareSessionEventTargetForHost,
   );
-  vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+  vi.stubEnv("MAX_TEST_FAST", "1");
   resolveCronSessionMock.mockImplementation(session.prepareCronSession);
   loadSessionEntryMock.mockImplementation(session.loadCronSessionEntryLatest);
   patchSessionEntryMock.mockImplementation(accessor.patchSessionEntryCore);
@@ -225,7 +225,7 @@ export async function createFixture(
     branch: ref,
     commit: sha,
   });
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     gateway: direct ? createAdminMemberRoleConfig().gateway : undefined,
     agents: {
       defaults: { skipBootstrap: true, workspace: workspaceDir, model: "openai/gpt-4.1" },
@@ -295,7 +295,7 @@ export async function createFixture(
   const device = pairedOperator();
   if (direct && profile) {
     persistDevices(stateDir, [device], "both");
-    client.connect.client.id = "aurotrone-control-ui";
+    client.connect.client.id = "max-control-ui";
     client.connect.client.mode = "webchat";
     client.authenticatedUserProfile = dispatchProfile(profile.id);
     client.connectionSignal = new AbortController().signal;

@@ -10,9 +10,9 @@ import {
   type MemorySearchRuntimeDebug,
   type MemorySearchResult,
   type MemorySource,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import type { MaxConfig } from "max/plugin-sdk/memory-core-host-runtime-core";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
 import { captureMemoryRebuildNotice } from "./memory-rebuild-notice.js";
 import { filterMemorySearchHitsBySessionVisibility } from "./session-search-visibility.js";
 import { buildMemorySearchUnavailableResult } from "./tools.shared.js";
@@ -49,11 +49,11 @@ type MemorySearchToolQuery = {
   requestedCorpus?: "memory" | "wiki" | "all" | "sessions";
   sessionKey?: string;
   activeProjectKeys?: readonly string[];
-  conversationRecall?: AurotronePluginToolContext["conversationRecall"];
+  conversationRecall?: MaxPluginToolContext["conversationRecall"];
 };
 
 type MemorySearchToolVisibility = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sandboxed: boolean;
 };
@@ -172,7 +172,7 @@ async function finalizeMemorySearchToolQuery(params: {
   const pausedIndexIdentity = resolveMemoryIndexIdentityDiagnostic(status);
   const formatUpgradeKeywordOnly =
     pausedIndexIdentity?.status === "mismatched" &&
-    pausedIndexIdentity.owner === "aurotrone" &&
+    pausedIndexIdentity.owner === "max" &&
     (pausedIndexIdentity.chunkingVersionOnly === true ||
       pausedIndexIdentity.lexicalCompatible === true) &&
     Boolean(status.fts?.enabled && status.fts?.available);

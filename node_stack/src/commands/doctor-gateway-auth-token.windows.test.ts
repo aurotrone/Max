@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 const mocks = vi.hoisted(() => ({
   resolveGatewayAuthToken: vi.fn(),
@@ -19,8 +19,8 @@ describe("resolveGatewayAuthTokenForService Windows diagnostics", () => {
   it("preserves the detailed path-free ACL recovery from the canonical resolver", async () => {
     const privateCommand = String.raw`C:\private\gateway-token-provider.cmd`;
     const recovery =
-      "Windows path security could not be verified. Restore Windows path security verification, or use an existing provider command whose owner and ACLs Aurotrone can verify.";
-    const cfg: AurotroneConfig = {
+      "Windows path security could not be verified. Restore Windows path security verification, or use an existing provider command whose owner and ACLs Max can verify.";
+    const cfg: MaxConfig = {
       gateway: {
         auth: {
           token: {

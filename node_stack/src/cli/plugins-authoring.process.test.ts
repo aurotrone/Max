@@ -13,12 +13,12 @@ async function createAuthoringFixture(root: string) {
   await fs.mkdir(project, { recursive: true });
   const files = {
     "package.json": JSON.stringify({
-      name: "aurotrone-plugin-authoring-proof",
+      name: "max-plugin-authoring-proof",
       version: "1.0.0",
       type: "module",
-      aurotrone: { extensions: ["./index.ts"] },
+      max: { extensions: ["./index.ts"] },
     }),
-    "index.ts": `import { defineToolPlugin } from "aurotrone/plugin-sdk/tool-plugin";
+    "index.ts": `import { defineToolPlugin } from "max/plugin-sdk/tool-plugin";
 export default defineToolPlugin({
   id: "authoring-proof", name: "Authoring Proof", description: "Authoring fixture.",
   tools: (tool) => [tool({
@@ -28,7 +28,7 @@ export default defineToolPlugin({
   })],
 });
 `,
-    "aurotrone.plugin.json": JSON.stringify({
+    "max.plugin.json": JSON.stringify({
       id: pluginId,
       name: "Authoring Proof",
       description: "Authoring fixture.",
@@ -45,7 +45,7 @@ export default defineToolPlugin({
 }
 
 async function runPlugins(root: string, args: string[]) {
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   await fs.writeFile(configPath, invalidConfig);
   const result = await runCliProcessChild({
     nodeArgs: ["--import", "tsx", path.resolve("src", "entry.ts"), "plugins", ...args],
@@ -57,11 +57,11 @@ async function runPlugins(root: string, args: string[]) {
       NODE_ENV: undefined,
       NODE_OPTIONS: undefined,
       NO_COLOR: "1",
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_HIDE_BANNER: "1",
-      AUROTRONE_HOME: root,
-      AUROTRONE_NO_RESPAWN: "1",
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
+      MAX_CONFIG_PATH: configPath,
+      MAX_HIDE_BANNER: "1",
+      MAX_HOME: root,
+      MAX_NO_RESPAWN: "1",
+      MAX_STATE_DIR: path.join(root, "state"),
       VITEST: undefined,
       VITEST_POOL_ID: undefined,
       VITEST_WORKER_ID: undefined,
@@ -74,11 +74,11 @@ async function runPlugins(root: string, args: string[]) {
 it.each(["init", "build", "validate"] as const)(
   "runs plugins %s against its target package",
   async (command) => {
-    const root = tempDirs.make("aurotrone-plugin-authoring-process-");
+    const root = tempDirs.make("max-plugin-authoring-process-");
     const project =
       command === "init" ? path.join(root, "project") : await createAuthoringFixture(root);
     if (command === "build") {
-      await fs.unlink(path.join(project, "aurotrone.plugin.json"));
+      await fs.unlink(path.join(project, "max.plugin.json"));
     }
     const args =
       command === "init"
@@ -89,7 +89,7 @@ it.each(["init", "build", "validate"] as const)(
 
     expect(result.code, result.stderr).toBe(0);
     const manifest = JSON.parse(
-      await fs.readFile(path.join(project, "aurotrone.plugin.json"), "utf8"),
+      await fs.readFile(path.join(project, "max.plugin.json"), "utf8"),
     );
     expect(manifest).toMatchObject({ id: pluginId, contracts: { tools: ["echo"] } });
     if (command === "validate") {
@@ -99,14 +99,14 @@ it.each(["init", "build", "validate"] as const)(
 );
 
 it("still rejects invalid host config for plugin enable", async () => {
-  const root = tempDirs.make("aurotrone-plugin-enable-process-");
+  const root = tempDirs.make("max-plugin-enable-process-");
   const result = await runPlugins(root, ["enable", pluginId]);
   expect(result.code, result.stderr).toBe(1);
-  expect(result.stderr).toContain("Aurotrone config is invalid");
+  expect(result.stderr).toContain("Max config is invalid");
 });
 
 it("lints installed runtime dependencies without executing code or reading host config", async () => {
-  const root = tempDirs.make("aurotrone-plugin-lint-process-");
+  const root = tempDirs.make("max-plugin-lint-process-");
   const project = path.join(root, "project");
   const physical = path.join(project, "node_modules", ".pnpm", "direct@1", "node_modules");
   const direct = path.join(physical, "direct");

@@ -4,8 +4,8 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { getDefaultEnvironment } from "@modelcontextprotocol/client/stdio";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
-import { readProcessIdentity } from "@aurotrone/proc-safe/identity";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
+import { readProcessIdentity } from "@max/proc-safe/identity";
 import { z } from "zod";
 import { resolveStateDir } from "../config/state-dir.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -22,14 +22,14 @@ import { mergeProcessEnv } from "../infra/process-env.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { CommandProcessCleanupError } from "../process/exec-result.js";
 import { runExec, runUtf8CommandWithTimeout } from "../process/exec.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import type { parseMcpDockerCommand } from "./mcp-docker-command.js";
 
 const log = createSubsystemLogger("mcp/docker");
 
-const STATE = "aurotrone.mcp.state";
-const GATEWAY = "aurotrone.mcp.gateway";
-const LAUNCH = "aurotrone.mcp.launch";
+const STATE = "max.mcp.state";
+const GATEWAY = "max.mcp.gateway";
+const LAUNCH = "max.mcp.launch";
 const containerIdPattern = /^[a-f0-9]{64}$/u;
 const ownerSchema = z.object({
   instance: z.string().min(1),
@@ -56,9 +56,9 @@ const containerSchema = z.object({
 type Container = z.infer<typeof containerSchema>;
 
 function custodyContext() {
-  const owner = captureGatewayStateOwner(resolveAurotroneStateSqlitePath());
+  const owner = captureGatewayStateOwner(resolveMaxStateSqlitePath());
   if (!owner?.ownerId) {
-    throw new Error("Docker MCP custody requires exclusive Aurotrone state ownership");
+    throw new Error("Docker MCP custody requires exclusive Max state ownership");
   }
   const namespace = readGatewayLockProcessNamespace();
   const identity = readProcessIdentity(process.pid);
@@ -380,7 +380,7 @@ export async function prepareMcpDockerLaunch(
   cwd?: string,
 ) {
   const current = custodyContext();
-  const retained = tryBorrowGatewayStateOwner(resolveAurotroneStateSqlitePath());
+  const retained = tryBorrowGatewayStateOwner(resolveMaxStateSqlitePath());
   if (!retained) {
     throw new Error("Docker MCP custody could not retain state ownership");
   }
@@ -402,7 +402,7 @@ export async function prepareMcpDockerLaunch(
       }),
       [LAUNCH]: launch,
     };
-    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-mcp-docker-"));
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "max-mcp-docker-"));
     const cidfile = path.join(directory, "container.cid");
     let id: string | undefined;
     let closing: Promise<void> | undefined;
@@ -418,7 +418,7 @@ export async function prepareMcpDockerLaunch(
         ...Object.entries(labels).flatMap(([key, value]) => ["--label", `${key}=${value}`]),
         "--cidfile",
         cidfile,
-        ...(parsed.hasName ? [] : ["--name", `aurotrone-mcp-${launch}`]),
+        ...(parsed.hasName ? [] : ["--name", `max-mcp-${launch}`]),
         ...parsed.args.slice(1),
       ],
       force() {
@@ -496,7 +496,7 @@ export async function prepareMcpDockerLaunch(
             confirmed = true;
           } catch (error) {
             log.warn(
-              `Docker MCP launch ${launch} cleanup is unconfirmed; exclusive state ownership is retained: ${formatErrorMessage(error)}. Inspect Docker and restart this Aurotrone process before retrying.`,
+              `Docker MCP launch ${launch} cleanup is unconfirmed; exclusive state ownership is retained: ${formatErrorMessage(error)}. Inspect Docker and restart this Max process before retrying.`,
             );
             throw error;
           } finally {

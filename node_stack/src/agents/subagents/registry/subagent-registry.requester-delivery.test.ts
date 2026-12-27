@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import * as config from "../../../config/config.js";
 import { upsertSessionEntryCore } from "../../../config/sessions/session-accessor.js";
@@ -11,7 +11,7 @@ import { createContext } from "../../../gateway/server-plugin-in-process-dispatc
 import { onAgentEvent } from "../../../infra/agent-events.js";
 import { publishSystemEventStoreResolver } from "../../../infra/system-event-ownership.js";
 import { withPluginRuntimeGatewayRequestScope } from "../../../plugins/runtime/gateway-request-scope.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import * as delivery from "../announce/subagent-announce-delivery.js";
 import { maybeWakeRequesterAfterAllChildrenSettled } from "../announce/subagent-announce.requester-settle-wake.js";
 import { requesterWakeDriver } from "../completion/subagent-completion-admission.test-helpers.js";
@@ -35,7 +35,7 @@ afterEach(async () => {
 });
 
 it("delivers a finished child to the live requester when the recorded store path differs", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     let cfg = { session: { store: state.path("sessions.json") } };
     config.setRuntimeConfigSnapshot(cfg);
     vi.mocked(config.getRuntimeConfig).mockReturnValue(cfg);

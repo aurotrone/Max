@@ -9,9 +9,9 @@ import {
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { registerAgentRunContext } from "../../infra/agent-run-registry.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import { setCanonicalUserPreferences } from "../../state/user-preferences.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
@@ -36,7 +36,7 @@ describe("SQLite historical session preservation", () => {
     readArchiveNames,
   } = createSessionHistoryBudgetFixture(() => ({ storePath, tempDir }));
 
-  installHistoryBudgetState("aurotrone-session-history-preservation-", (_state, dir, store) => {
+  installHistoryBudgetState("max-session-history-preservation-", (_state, dir, store) => {
     tempDir = dir;
     storePath = store;
   });
@@ -136,8 +136,8 @@ describe("SQLite historical session preservation", () => {
           sessionExists,
         ),
       ).toEqual([true, true, true, false, true]);
-      await closeAurotroneAgentDatabasesAsync();
-      closeAurotroneAgentDatabasesForTest();
+      await closeMaxAgentDatabasesAsync();
+      closeMaxAgentDatabasesForTest();
       const repeated = input(preserveRecentMs);
       expect(await inspectHistoryReads(() => inspect(repeated))).toMatchObject({
         wouldMutate: false,

@@ -11,7 +11,7 @@ import {
 import { chatSessionListResponse } from "./chat-flow.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const suite = createControlUiE2eSuite({
   name: "Control UI native report dashboard widget",
   startServerBeforeBrowser: true,
@@ -108,7 +108,7 @@ suite.define(() => {
 
         const dashboardUrl = controlUiSessionUrl(suite.server.baseUrl, sessionKey, "dashboard");
         await page.goto(dashboardUrl);
-        const report = page.locator("aurotrone-report-widget");
+        const report = page.locator("max-report-widget");
         await report.waitFor();
         await expect.poll(() => report.textContent()).toContain("A welcoming week");
         const details = report.getByRole("link", { name: "Details", exact: true });
@@ -139,7 +139,7 @@ suite.define(() => {
         expect(
           await originalReport.evaluate(
             (element) =>
-              element.isConnected && element === document.querySelector("aurotrone-report-widget"),
+              element.isConnected && element === document.querySelector("max-report-widget"),
           ),
         ).toBe(true);
         await originalReport.dispose();
@@ -184,7 +184,7 @@ suite.define(() => {
       },
     });
     await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey, "dashboard"));
-    const board = page.locator("aurotrone-board-view");
+    const board = page.locator("max-board-view");
     const body = board.locator('[data-widget-name="blockers"] .board-widget__body');
     await body.getByText("Issue 8").waitFor({ state: "attached" });
     return { board, body };

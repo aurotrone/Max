@@ -15,7 +15,7 @@ async function writeSkill(
 ) {
   await fs.mkdir(dir, { recursive: true });
   const metadata = params.skillKey
-    ? `metadata: ${JSON.stringify({ aurotrone: { skillKey: params.skillKey } })}\n`
+    ? `metadata: ${JSON.stringify({ max: { skillKey: params.skillKey } })}\n`
     : "";
   await fs.writeFile(
     path.join(dir, "SKILL.md"),
@@ -85,7 +85,7 @@ async function capturePolicyConfig(capturePath: string) {
 const tempDirs = createTempDirTracker();
 let root: string, workspaceDir: string, sourceDir: string;
 beforeEach(() => {
-  root = tempDirs.make("aurotrone-skill-source-");
+  root = tempDirs.make("max-skill-source-");
   workspaceDir = path.join(root, "workspace");
   sourceDir = path.join(root, "source");
 });
@@ -105,7 +105,7 @@ async function prepareOrigin() {
     source: "path",
     targetDir: skillDir,
   });
-  const metadataDir = path.join(skillDir, ".aurotrone");
+  const metadataDir = path.join(skillDir, ".max");
   return { skillDir, metadataDir, marker: path.join(metadataDir, "source-origin.json") };
 }
 
@@ -257,7 +257,7 @@ describe("installSkillFromSource", () => {
       const { skillDir } = await prepareOrigin();
       if (kind === "hardlink") {
         await fs.link(
-          path.join(skillDir, ".aurotrone", "source-origin.json"),
+          path.join(skillDir, ".max", "source-origin.json"),
           path.join(root, "origin-hardlink.json"),
         );
       } else if (kind === "frontmatter") {

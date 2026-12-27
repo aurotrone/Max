@@ -87,7 +87,7 @@ export function buildUpdateRestartSentinelPayload(params: {
     message: meta.note ?? null,
     doctorHint:
       result.status === "error"
-        ? `If repair requires stopping the Gateway, run \`${formatCliCommand("aurotrone update repair")}\` from a terminal outside the Gateway process tree. Do not run this repair through the Gateway's exec tool.`
+        ? `If repair requires stopping the Gateway, run \`${formatCliCommand("max update repair")}\` from a terminal outside the Gateway process tree. Do not run this repair through the Gateway's exec tool.`
         : formatDoctorNonInteractiveHint(),
     stats: {
       ...(meta.runId || result.runId ? { runId: meta.runId ?? result.runId } : {}),

@@ -26,7 +26,7 @@ import { attachErrorDiagnostic } from "../../infra/error-diagnostics.js";
 import { requestRpcSourceCancellation } from "../../sessions/session-controller.rpc-sources.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
 import { createCanonicalAgentConfigFixture } from "../../test-utils/config-roster.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { waitForAgentJob } from "../agent-turn/agent-job.js";
 import { dispatchAgentRunFromGateway } from "../agent-turn/agent-run-dispatch.js";
@@ -108,7 +108,7 @@ function mockGlobalSessionEntry(
 
 describe("gateway agent handler", () => {
   afterEach(describe0AfterEach0);
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-gateway-agent-sessions-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "max-gateway-agent-sessions-");
 
   it("does not restore elevated defaults from idempotency key suffixes", async () => {
     const { registration } = createElevatedExecApprovalFixture("req-elevated-75832");
@@ -143,7 +143,7 @@ describe("gateway agent handler", () => {
 
   it("disposes resume runtime when task replacement and pending-input cleanup both fail", async () => {
     await withPluginSubagentTestState(
-      "aurotrone-resume-cleanup-failure-",
+      "max-resume-cleanup-failure-",
       async ({ stateDir: root }) => {
         await resetSubagentRegistryForTests({ persist: false });
         const childSessionKey = "agent:main:dashboard:resume-cleanup";
@@ -246,7 +246,7 @@ describe("gateway agent handler", () => {
     signal,
   }) => {
     await withPluginSubagentTestState(
-      "aurotrone-gateway-plugin-subagent-own-requester-",
+      "max-gateway-plugin-subagent-own-requester-",
       async ({ stateDir: root }) => {
         await resetSubagentRegistryForTests({ persist: false });
         const childSessionKey = "agent:work:subagent:plugin-yield-own-requester";
@@ -318,7 +318,7 @@ describe("gateway agent handler", () => {
                 display: true,
                 content: result,
                 stopReason: "stop",
-                __aurotrone: { runId },
+                __max: { runId },
               },
             },
           );
@@ -1087,7 +1087,7 @@ describe("gateway agent handler", () => {
   });
 
   it("uses an agent-scoped to value as the gateway session selector", async () => {
-    const sessionKey = "agent:main:aurotrone-weixin:direct:o9cq802hhmfc@im.wechat";
+    const sessionKey = "agent:main:max-weixin:direct:o9cq802hhmfc@im.wechat";
     mocks.resolveExplicitAgentSessionKey.mockReturnValue("agent:main:main");
     mocks.loadSessionEntry.mockImplementation((key: string) => ({
       cfg: {},
@@ -1658,7 +1658,7 @@ describe("gateway agent handler", () => {
 
   describe("spawned child execution", () => {
     it("registers plugin subagent completion for ACP-shaped child sessions", async () => {
-      await withAurotroneTestState({ label: "acp-plugin", layout: "state-only" }, async (state) => {
+      await withMaxTestState({ label: "acp-plugin", layout: "state-only" }, async (state) => {
         const root = state.stateDir;
         await resetSubagentRegistryForTests({ persist: false });
         const childSessionKey = "agent:main:acp:plugin-child";
@@ -1709,7 +1709,7 @@ describe("gateway agent handler", () => {
 
     it("accepts and completes native subagent child runs", async () => {
       await withPluginSubagentTestState(
-        "aurotrone-gateway-native-subagent-",
+        "max-gateway-native-subagent-",
         async ({ stateDir: root }) => {
           const childSessionKey = "agent:main:subagent:native-child";
           const runId = "native-subagent-run";

@@ -11,12 +11,12 @@ import type {
   ResolveStableChannelMessageIngressParams,
 } from "../../channels/message-access/runtime-types.js";
 import { createHostChannelIngressRuntime } from "../../channels/message-access/runtime.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { GatewayRequestContext } from "../../gateway/server-methods/types.js";
 import type { PluginRuntime } from "../../plugins/runtime/types.js";
 import { resolveAgentRoute } from "../../routing/resolve-route.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { SILENT_REPLY_TOKEN } from "../tokens.js";
 import {
   createFollowupRun,
@@ -48,15 +48,15 @@ const x = await loadBundledPluginFacade<{
   resolveXIngress: (
     accountId: string,
     post: XPost,
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     binding?: ChannelIngressContextBinding,
     publication?: Publication,
   ) => Promise<{ ingress: ResolvedChannelMessageIngress }>;
   createXPublicationPreparation: (params: {
     accountId: string;
     post: XPost;
-    cfg: AurotroneConfig;
-    readConfig: () => AurotroneConfig;
+    cfg: MaxConfig;
+    readConfig: () => MaxConfig;
     route: { agentId: string; sessionKey: string };
     assertActive: () => void;
   }) => () => Promise<(() => void) | null>;
@@ -81,8 +81,8 @@ it.each([
 ] as const)(
   "X %s renews policy or drops without model failover or a public error",
   async (scenario, modelCalls, resolutions) => {
-    await withAurotroneTestState({ label: "x-authorization-runner" }, async (testState) => {
-      const cfg: AurotroneConfig = {
+    await withMaxTestState({ label: "x-authorization-runner" }, async (testState) => {
+      const cfg: MaxConfig = {
         agents: { entries: { main: {} } },
         channels: {
           x: {

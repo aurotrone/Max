@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { restoreEnvVarRefsFromResolved } from "../config/env-preserve.js";
 import type { ConfigReplaceResult } from "../config/mutate.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ConfigSetOperation } from "./config-cli-input.js";
 import { runConfigOperations } from "./config-cli-runner.js";
 
@@ -38,12 +38,12 @@ vi.mock("../config/io.meta.js", () => ({ AUTO_MANAGED_CONFIG_META_PATHS: [] }));
 // mock-isolation: Keep the supplied synthetic snapshot intact at the reader boundary.
 vi.mock("../config/io.read-helpers.js", () => ({ coerceConfig: (value: unknown) => value }));
 vi.mock("../config/paths.js", () => ({
-  resolveConfigPath: () => "/test/aurotrone.json",
+  resolveConfigPath: () => "/test/max.json",
   resolveStateDir: vi.fn(),
 }));
 // mock-isolation: Reject unexpected redacted input without loading secret discovery.
 vi.mock("../config/redact-snapshot.js", () => ({
-  REDACTED_SENTINEL: "__AUROTRONE_REDACTED__",
+  REDACTED_SENTINEL: "__MAX_REDACTED__",
   restoreRedactedValues: () => state.unexpected("redacted input"),
 }));
 vi.mock("../config/runtime-schema.js", () => ({
@@ -110,7 +110,7 @@ const editModelName = (index: number, name: string) => op("set", modelPath(index
 const deleteModel = (index: number) => op("delete", modelPath(index));
 function loadSnapshot(resolved: unknown, authored: unknown = resolved): void {
   state.snapshot = {
-    path: "/test/aurotrone.json",
+    path: "/test/max.json",
     resolved: structuredClone(resolved),
     sourceConfig: structuredClone(resolved),
     sourceConfigBeforeMigrations: structuredClone(resolved),
@@ -142,7 +142,7 @@ async function apply(
   }
   return {
     paths: prepared.explicitSetPaths as string[][],
-    config: replaced.sourceConfig as AurotroneConfig,
+    config: replaced.sourceConfig as MaxConfig,
     policyPaths: replaced.writeOptions?.explicitSetPaths as string[][],
   };
 }

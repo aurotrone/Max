@@ -6,7 +6,7 @@ read_when:
 title: "Usage tracking"
 ---
 
-Aurotrone reads usage and quota directly from each provider's usage endpoint: plan names, quota windows, balances, spend, and budgets. It never estimates provider billing. Session token counts and estimated costs are separate and come from your local session logs.
+Max reads usage and quota directly from each provider's usage endpoint: plan names, quota windows, balances, spend, and budgets. It never estimates provider billing. Session token counts and estimated costs are separate and come from your local session logs.
 
 <a id="what-it-is" />
 
@@ -19,14 +19,14 @@ Quota windows show as `X% left`. Providers without resettable windows show a sum
 | `/status` in chats                  | Session tokens, estimated cost (API key models only), and usage for the **current model provider** when available. Missing live counters are filled from the transcript.           |
 | `/usage off\|tokens\|full` in chats | Per-response [usage footer](#default-usage-footer-mode).                                                                                                                           |
 | `/usage cost` in chats              | One local cost report. It waits up to ten seconds for pending records. **stale** marks an older count, and **Session n/a** an unavailable one.                                     |
-| `aurotrone status --usage`           | Full per-provider usage/quota breakdown.                                                                                                                                           |
-| `aurotrone models status`            | OAuth/token auth profiles with a usage summary per provider.                                                                                                                       |
-| `aurotrone gateway usage-cost`       | Recorded cache state and totals.                                                                                                                                                   |
+| `max status --usage`           | Full per-provider usage/quota breakdown.                                                                                                                                           |
+| `max models status`            | OAuth/token auth profiles with a usage summary per provider.                                                                                                                       |
+| `max gateway usage-cost`       | Recorded cache state and totals.                                                                                                                                                   |
 | Control UI **Usage**                | Provider plan and billing cards, plus session tokens and estimated cost. See [Usage page](#control-ui-usage-page).                                                                 |
 | Control UI context ring             | **Plan usage** for subscription providers: 5-hour, weekly, and model-scoped windows with reset times, plan, and extra-usage credits. API-billed sessions show `Est. cost` instead. |
 | macOS menu bar                      | A "Usage" section below Context. See [Menu bar](/platforms/mac/menu-bar).                                                                                                          |
 
-Since v2026.5.7, `aurotrone channels list` no longer prints provider usage.
+Since v2026.5.7, `max channels list` no longer prints provider usage.
 
 ## Account-scoped quotas
 
@@ -37,7 +37,7 @@ subscription credential, even if quota data is unavailable.
 
 In a Claude CLI chat, `/status` follows an explicit account pin, otherwise the account
 recorded for the conversation. A chat on a setup token reports quota as unavailable.
-Host-wide `aurotrone status --usage` can still use the native login.
+Host-wide `max status --usage` can still use the native login.
 
 The `models.authStatus` response includes an optional `usage.authProfileId` that names
 the saved credential behind a measurement. `usage.status` omits it.
@@ -46,7 +46,7 @@ the saved credential behind a measurement. `usage.status` omits it.
 
 **Usage** opens with the last 30 calendar days. Use **Today**, **7d**, **30d**, **90d**, **1y**, **All**, or the date inputs to change the range. Filter by provider, model, channel, tool, creator, or `key:value` terms. Filters and totals cover every matching session, not only the 50 rows loaded at a time. Exports require complete usage data.
 
-- **Partial totals.** The page shows committed totals at once and updates in the background. Session reports and `usage.cost` read for at most 15 seconds; after that, the report is marked partial. Partial totals are not complete billing totals. Narrow the date range or select one session, then select **Refresh**. Do the same if Aurotrone reaches its memory limit. `usage.cost` returns an unavailable error when no summary is ready in time.
+- **Partial totals.** The page shows committed totals at once and updates in the background. Session reports and `usage.cost` read for at most 15 seconds; after that, the report is marked partial. Partial totals are not complete billing totals. Narrow the date range or select one session, then select **Refresh**. Do the same if Max reaches its memory limit. `usage.cost` returns an unavailable error when no summary is ready in time.
 - **Empty values.** **—** means a session has no usage summary yet. **Unpriced** means the usage has no known price; a recorded zero cost still shows as zero.
 - **Started by** groups usage by session creator, not by turn participant or provider account. Sessions without a recorded creator appear as **Unattributed**.
 - **Mixed-provider sessions.** `modelProvider` and `model` in `sessions.usage` rows are representative metadata. Missing values come from the `usage.modelUsage` entry with the most total tokens. Use the provider breakdown for attribution.
@@ -86,7 +86,7 @@ Subscription credentials show plan quota windows. Admin credentials show organiz
 | Anthropic | `ANTHROPIC_ADMIN_KEY` or `ANTHROPIC_ADMIN_API_KEY`. A provider credential beginning with `sk-ant-admin` is detected automatically. |
 | OpenAI    | `OPENAI_ADMIN_KEY` with Usage Dashboard access, and optional `OPENAI_PROJECT_ID` for one project.                                  |
 
-Aurotrone never sends inference credentials from `OPENAI_API_KEY`, provider config, or auth profiles to organization APIs. Provider-reported totals are not combined with local session estimates.
+Max never sends inference credentials from `OPENAI_API_KEY`, provider config, or auth profiles to organization APIs. Provider-reported totals are not combined with local session estimates.
 
 OpenAI Admin token totals already include text, audio, and images. See the
 [OpenAI Completions Usage API](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/usage/methods/completions).
@@ -143,7 +143,7 @@ an inline object. It replaces the built-in footer. A file is reloaded live on ch
 ```json
 {
   "messages": {
-    "usageTemplate": "~/.aurotrone/usage-footer.json"
+    "usageTemplate": "~/.max/usage-footer.json"
   }
 }
 ```
@@ -155,7 +155,7 @@ Start from the built-in shape, then edit the parts you want to change:
 
 ```jsonc
 {
-  "schema": "aurotrone.usageBar.v1",
+  "schema": "max.usageBar.v1",
   "scales": {
     "braille": "⠐⡀⡄⡆⡇⣇⣧⣷⣿",
     "block": "░▏▎▍▌▋▊▉█",
@@ -220,7 +220,7 @@ Start from the built-in shape, then edit the parts you want to change:
 
 ```jsonc
 {
-  "schema": "aurotrone.usageBar.v1",
+  "schema": "max.usageBar.v1",
   "scales": { "<name>": "low-to-high glyphs" }, // string (1 glyph/char) or array
   "aliases": { "<table>": { "<value>": "<label>" } },
   "output": {
@@ -312,14 +312,14 @@ and `fetchUsageSnapshot`.
 | **GitHub Copilot**                                      | OAuth tokens in auth profiles                                                                                                                                                                                                                                                         | Quota                                                                                                                                        |
 | **MiniMax** (`minimax`, `minimax-cn`, `minimax-portal`) | MiniMax OAuth profile first, then `MINIMAX_CODE_PLAN_KEY`, `MINIMAX_CODING_API_KEY`, or `MINIMAX_API_KEY`                                                                                                                                                                             | Coding Plan quota                                                                                                                            |
 | **OpenAI (Codex/ChatGPT plan)**                         | OAuth tokens in auth profiles                                                                                                                                                                                                                                                         | Plan, Codex windows, and a credit balance (not dollars)                                                                                      |
-| **OpenRouter**                                          | `OPENROUTER_API_KEY` or an auth profile                                                                                                                                                                                                                                               | Account balance/spend, key budget, and daily/weekly/monthly usage. `aurotrone status --usage --json` includes the cause of transport failures |
+| **OpenRouter**                                          | `OPENROUTER_API_KEY` or an auth profile                                                                                                                                                                                                                                               | Account balance/spend, key budget, and daily/weekly/monthly usage. `max status --usage --json` includes the cause of transport failures |
 | **Venice**                                              | `VENICE_API_KEY` via env/config/auth store                                                                                                                                                                                                                                            | USD and DIEM balances, plus DIEM epoch usage when reported                                                                                   |
 | **Xiaomi MiMo**                                         | `XIAOMI_API_KEY` (pay-as-you-go) or `XIAOMI_TOKEN_PLAN_API_KEY` (Token Plan)                                                                                                                                                                                                          | No quota windows today                                                                                                                       |
 | **z.ai**                                                | `ZAI_API_KEY` or `Z_AI_API_KEY` via env/config/auth store                                                                                                                                                                                                                             | Token periods, including weekly windows, and monthly tool quotas                                                                             |
 
-MiniMax usage polling uses the host from `models.providers.minimax-portal.baseUrl` or `models.providers.minimax.baseUrl`, otherwise the MiniMax CN host. MiniMax's raw `usage_percent` / `usagePercent` fields mean **remaining** quota; Aurotrone converts them.
+MiniMax usage polling uses the host from `models.providers.minimax-portal.baseUrl` or `models.providers.minimax.baseUrl`, otherwise the MiniMax CN host. MiniMax's raw `usage_percent` / `usagePercent` fields mean **remaining** quota; Max converts them.
 
-Native Claude CLI quota is read only on demand (`/status`, `aurotrone status --usage`, Control UI Usage).
+Native Claude CLI quota is read only on demand (`/status`, `max status --usage`, Control UI Usage).
 
 ## Related
 

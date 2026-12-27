@@ -1,6 +1,6 @@
 import "../shared/detached-async-context.js";
 import { MessagePort, parentPort, workerData } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { routeLogsToStderr } from "../logging/state.js";
 import { installDatabaseEngineSelection } from "./database-engine/context.js";
 import {
@@ -18,7 +18,7 @@ import { serveWorkerMemorySamples } from "./worker-memory.js";
 const hostedModules: Record<SharedWorkerHostKind, () => Promise<unknown>> = {
   "sqlite-store": () => import("./sqlite-store.worker.js"),
   "session-transcript": () => import("../config/sessions/session-transcript.worker.js"),
-  "state-read": () => import("../state/aurotrone-state-read.worker.js"),
+  "state-read": () => import("../state/max-state-read.worker.js"),
   "plugin-model-catalog-read": () => import("../agents/plugin-model-catalog-read.worker.js"),
 };
 

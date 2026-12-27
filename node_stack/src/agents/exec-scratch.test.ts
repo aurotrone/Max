@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import * as fsSafe from "@aurotrone/fs-safe/root";
+import { FsSafeError } from "@max/fs-safe/errors";
+import * as fsSafe from "@max/fs-safe/root";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareExecScratchDirectory } from "../infra/exec-scratch-filesystem.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { prepareAgentExecScratch } from "./exec-scratch.js";
 
-vi.mock("@aurotrone/fs-safe/root", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/root")>();
+vi.mock("@max/fs-safe/root", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/root")>();
   return { ...actual, root: vi.fn(actual.root) };
 });
 
@@ -20,12 +20,12 @@ let fallback: string;
 beforeEach(() => {
   workspace = tempDirs.make("exec-scratch-workspace-");
   fallback = path.join(tempDirs.make("exec-scratch-private-"), "tmp");
-  vi.stubEnv("AUROTRONE_INTERNAL_WORKER_TMPDIR", fallback);
+  vi.stubEnv("MAX_INTERNAL_WORKER_TMPDIR", fallback);
 });
 afterEach(restoreMocksAndEnvs);
 
 it("keeps writable workspace scratch on the workspace filesystem", async () => {
-  const scratch = path.join(await fs.realpath(workspace), ".aurotrone", "tmp");
+  const scratch = path.join(await fs.realpath(workspace), ".max", "tmp");
   await expect(prepareAgentExecScratch(workspace)).resolves.toEqual({
     TMPDIR: scratch,
     TMP: scratch,
@@ -57,7 +57,7 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
 
 it.skipIf(process.platform === "win32")("preserves workspace symlink rejection", async () => {
   const outside = tempDirs.make("exec-scratch-outside-");
-  await fs.symlink(outside, path.join(workspace, ".aurotrone"), "dir");
+  await fs.symlink(outside, path.join(workspace, ".max"), "dir");
   await expect(prepareAgentExecScratch(workspace)).rejects.toThrow();
   expect(await fs.readdir(outside)).toEqual([]);
   await expect(fs.stat(fallback)).rejects.toMatchObject({ code: "ENOENT" });

@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { isRecord } from "../utils.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 const SKILL_WORKSHOP_PLUGIN_ID = "skill-workshop";
 
@@ -21,9 +21,9 @@ function allowlistOmitsWorkshop(allow: unknown): allow is unknown[] {
 }
 
 export function materializeSkillWorkshopPlugin(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   previousConfig: unknown = cfg,
-): { config: AurotroneConfig; changes: string[] } {
+): { config: MaxConfig; changes: string[] } {
   if (hasSkillWorkshopPluginMigrationMarker(previousConfig)) {
     return { config: cfg, changes: [] };
   }
@@ -74,7 +74,7 @@ export function materializeSkillWorkshopPlugin(
   };
 }
 
-export function projectSkillWorkshopPluginPolicy<T extends AurotroneConfig>(
+export function projectSkillWorkshopPluginPolicy<T extends MaxConfig>(
   cfg: T,
 ): { config: T; ignored: boolean } {
   const plugins = cfg.plugins;
@@ -107,22 +107,22 @@ export function projectSkillWorkshopPluginPolicy<T extends AurotroneConfig>(
 }
 
 export function stampSkillWorkshopPluginMigration(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   previousConfig: unknown,
-): AurotroneConfig {
+): MaxConfig {
   const migrated = materializeSkillWorkshopPlugin(cfg, previousConfig);
   return migrated.changes.length === 0 ? migrated.config : cfg;
 }
 
 export function findSkillWorkshopPolicyWriteRefusal(params: {
-  previousConfig: AurotroneConfig;
+  previousConfig: MaxConfig;
   nextConfig: unknown;
   writesPlugins: boolean;
 }): string | undefined {
   return params.writesPlugins &&
     !hasSkillWorkshopPluginMigrationMarker(params.nextConfig) &&
     projectSkillWorkshopPluginPolicy(params.previousConfig).ignored
-    ? 'skill-workshop plugin policy written while Skill Workshop was built in must be migrated first. Run "aurotrone doctor --fix", then retry.'
+    ? 'skill-workshop plugin policy written while Skill Workshop was built in must be migrated first. Run "max doctor --fix", then retry.'
     : undefined;
 }
 

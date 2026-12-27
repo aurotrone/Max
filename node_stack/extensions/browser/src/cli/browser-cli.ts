@@ -7,50 +7,50 @@ import {
   formatCliCommand,
   formatHelpExamples,
   theme,
-} from "aurotrone/plugin-sdk/cli-runtime";
-import { addGatewayClientOptions } from "aurotrone/plugin-sdk/gateway-runtime";
-import { danger, defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
-import { formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
+} from "max/plugin-sdk/cli-runtime";
+import { addGatewayClientOptions } from "max/plugin-sdk/gateway-runtime";
+import { danger, defaultRuntime } from "max/plugin-sdk/runtime-env";
+import { formatDocsLink } from "max/plugin-sdk/setup-tools";
 import { resolveBrowserLazySubcommand } from "../../cli-output-mode.js";
 import type { BrowserParentOpts } from "./browser-cli-shared.js";
 
 const browserExamples = [
-  "aurotrone browser status",
-  "aurotrone browser start",
-  "aurotrone browser start --headless",
-  "aurotrone browser stop",
-  "aurotrone browser tabs",
-  "aurotrone browser open https://example.com",
-  "aurotrone browser focus abcd1234",
-  "aurotrone browser close abcd1234",
-  "aurotrone browser screenshot",
-  "aurotrone browser screenshot --full-page",
-  "aurotrone browser screenshot --ref 12",
-  "aurotrone browser snapshot",
-  "aurotrone browser snapshot --format aria --limit 200",
-  "aurotrone browser snapshot --efficient",
-  "aurotrone browser snapshot --labels",
-  "aurotrone browser navigate https://example.com",
-  "aurotrone browser resize 1280 720",
-  "aurotrone browser click 12 --double",
-  "aurotrone browser click-coords 120 340",
-  'aurotrone browser type 23 "hello" --submit',
-  "aurotrone browser press Enter",
-  "aurotrone browser hover 44",
-  "aurotrone browser drag 10 11",
-  "aurotrone browser select 9 OptionA OptionB",
-  "aurotrone browser upload /tmp/aurotrone/uploads/file.pdf",
-  "aurotrone browser upload media://inbound/file.pdf",
-  'aurotrone browser fill --fields \'[{"ref":"1","value":"Ada"}]\'',
-  "aurotrone browser dialog --accept",
-  'aurotrone browser wait --text "Done"',
-  "aurotrone browser evaluate --fn '(el) => el.textContent' --ref 7",
-  "aurotrone browser evaluate --fn 'const title = document.title; return title;'",
-  "aurotrone browser console --level error",
-  "aurotrone browser pdf",
-  "aurotrone browser batch --actions-file plan.json",
-  'aurotrone browser batch --actions \'[{"kind":"wait","timeMs":500},{"kind":"click","ref":"12"},{"kind":"type","ref":"23","text":"hello"}]\'',
-  "aurotrone browser batch --actions-file plan.json --continue",
+  "max browser status",
+  "max browser start",
+  "max browser start --headless",
+  "max browser stop",
+  "max browser tabs",
+  "max browser open https://example.com",
+  "max browser focus abcd1234",
+  "max browser close abcd1234",
+  "max browser screenshot",
+  "max browser screenshot --full-page",
+  "max browser screenshot --ref 12",
+  "max browser snapshot",
+  "max browser snapshot --format aria --limit 200",
+  "max browser snapshot --efficient",
+  "max browser snapshot --labels",
+  "max browser navigate https://example.com",
+  "max browser resize 1280 720",
+  "max browser click 12 --double",
+  "max browser click-coords 120 340",
+  'max browser type 23 "hello" --submit',
+  "max browser press Enter",
+  "max browser hover 44",
+  "max browser drag 10 11",
+  "max browser select 9 OptionA OptionB",
+  "max browser upload /tmp/max/uploads/file.pdf",
+  "max browser upload media://inbound/file.pdf",
+  'max browser fill --fields \'[{"ref":"1","value":"Ada"}]\'',
+  "max browser dialog --accept",
+  'max browser wait --text "Done"',
+  "max browser evaluate --fn '(el) => el.textContent' --ref 7",
+  "max browser evaluate --fn 'const title = document.title; return title;'",
+  "max browser console --level error",
+  "max browser pdf",
+  "max browser batch --actions-file plan.json",
+  'max browser batch --actions \'[{"kind":"wait","timeMs":500},{"kind":"click","ref":"12"},{"kind":"type","ref":"23","text":"hello"}]\'',
+  "max browser batch --actions-file plan.json --continue",
 ];
 
 const command = (
@@ -190,7 +190,7 @@ export function registerBrowserCli(
 ) {
   const browser = program
     .command("browser")
-    .description("Manage Aurotrone's dedicated browser (Chrome/Chromium)")
+    .description("Manage Max's dedicated browser (Chrome/Chromium)")
     .option("--browser-profile <name>", "Browser profile name (default from config)")
     .option("--json", "Output machine-readable JSON", false)
     .addHelpText(
@@ -201,11 +201,11 @@ export function registerBrowserCli(
           true,
         )}\n\n${theme.muted("Docs:")} ${formatDocsLink(
           "/cli/browser",
-          "docs.aurotrone.ai/cli/browser",
+          "docs.max.ai/cli/browser",
         )}\n`,
     )
     .action(() => {
-      const message = `Missing subcommand. Try: "${formatCliCommand("aurotrone browser status")}"`;
+      const message = `Missing subcommand. Try: "${formatCliCommand("max browser status")}"`;
       if (browser.opts<BrowserParentOpts>().json) {
         throw new Error(message);
       }

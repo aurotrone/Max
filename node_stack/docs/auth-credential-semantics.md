@@ -8,7 +8,7 @@ read_when:
 
 These rules decide which credential a model request uses and whether a saved
 profile is usable. Profile ordering, runtime credential resolution,
-`aurotrone models status --probe`, and `aurotrone doctor` auth checks all apply the
+`max models status --probe`, and `max doctor` auth checks all apply the
 same rules.
 
 For where credentials are stored and how OAuth sign-in and refresh work, see
@@ -108,9 +108,9 @@ provider. Putting a new key in an environment variable or `env.vars` does not
 replace an old saved key: requests still try the saved key first, so a stale
 saved key keeps failing. To rotate a key, update the saved profile as described
 in [Replace an API key](/cli/models#replace-an-api-key). To use the environment
-key instead, remove the saved profile with `aurotrone models auth logout <profileId>`.
+key instead, remove the saved profile with `max models auth logout <profileId>`.
 
-With the Gateway running, `aurotrone models auth list --provider <id>` notes when a
+With the Gateway running, `max models auth list --provider <id>` notes when a
 saved profile hides an environment key. Media generation failures with HTTP 401
 or 403 name the credential source they used, such as
 `auth source: profile openrouter:default`.
@@ -137,7 +137,7 @@ another login. If activation needs a Gateway restart, the replacement stays
 inactive until setup is retried. Ordinary login is still immediate.
 
 Noninteractive setup saves the replacement and prints
-`aurotrone models auth activate <profileId> --agent <id>` to test and activate it.
+`max models auth activate <profileId> --agent <id>` to test and activate it.
 Interactive setup activates by default after a successful test.
 
 Older runtimes do not enforce the inactive state. Before downgrading, remove
@@ -147,24 +147,24 @@ saved inactive replacements or restore the state from before setup.
 
 Agents read credentials through the shared auth store. An agent without its own
 profile uses the shared profile at runtime; secrets are not copied into its
-store (`agents/<agentId>/agent/aurotrone-agent.sqlite`). The shared store is
-`state/aurotrone.sqlite` after `aurotrone doctor --fix` relocates it. Until then,
-Doctor reports the legacy `agents/main/agent/aurotrone-agent.sqlite` owner and
+store (`agents/<agentId>/agent/max-agent.sqlite`). The shared store is
+`state/max.sqlite` after `max doctor --fix` relocates it. Until then,
+Doctor reports the legacy `agents/main/agent/max-agent.sqlite` owner and
 that agent cannot be deleted.
 
 When `agents.defaults.authInheritance.agentId` names another agent, Doctor
 relocates that agent's credentials if `main` has none. If both stores contain
 credentials, Doctor changes neither and warns: keep shared credentials in one
-store, then rerun `aurotrone doctor --fix`. Agent-private credentials stay local.
+store, then rerun `max doctor --fix`. Agent-private credentials stay local.
 
 When `main` is no longer in the agent roster and
 `agents.defaults.authInheritance.agentId` still names `main`,
-`aurotrone models auth login --agent main --provider <id>` signs in to the shared
+`max models auth login --agent main --provider <id>` signs in to the shared
 store. Every agent without its own profile for that provider uses the new
 sign-in. This changes no agent's model, rejects `--set-default`, and keeps
 agent-private credentials. Other unknown agent IDs are rejected.
 
-Explicit copy flows, such as `aurotrone agents add`, follow this policy:
+Explicit copy flows, such as `max agents add`, follow this policy:
 
 | Profile type | Copied by default | Notes                                                                                                                                              |
 | ------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -180,7 +180,7 @@ it, the account is ineligible and you must sign in again.
 Profiles that are not copied stay available from the shared store unless the
 target agent signs in and creates its own local profile.
 
-`aurotrone agent exec` keeps reading portable `api_key` and `token` profiles from
+`max agent exec` keeps reading portable `api_key` and `token` profiles from
 the shared store while it runs with temporary state, without saving copies. The
 configured agent's local profiles still win. Shared OAuth profiles are excluded,
 even with `copyToAgents: true`. `--auth-env-only` disables stored credentials.
@@ -215,10 +215,10 @@ sign-in, sign in through the credential's owner:
 
 - System or agent model profiles: select **Sign in again** on the account in
   **Models** (shown for `refresh_failed`), or run
-  `aurotrone models auth login --provider <id>` for the affected agent or profile.
+  `max models auth login --provider <id>` for the affected agent or profile.
   Personal model accounts reconnect from **Settings → Profile → Connected accounts**.
 - Shared MCP OAuth: ask the agent to connect `<name>` in a direct chat, or run
-  `aurotrone mcp login <name>`. Saved tokens stay until the new sign-in completes.
+  `max mcp login <name>`. Saved tokens stay until the new sign-in completes.
   Per-requester MCP users use their own sign-in flow.
 - GitHub accounts: reconnect the affected shared or personal connection through
   its account setup.
@@ -235,7 +235,7 @@ prove the new credential belongs to the same account. A different or ambiguous
 account gets a new profile id, so session pins never cross accounts. Pins to an
 unavailable profile stay strict and emit a session warning. To recover, select a
 configured account with `model@profile`, or reconnect the intended account with
-`aurotrone models auth login --provider <provider> --profile-id <selected-profile-id>`.
+`max models auth login --provider <provider> --profile-id <selected-profile-id>`.
 
 ## Personal model accounts
 
@@ -253,7 +253,7 @@ your own credential. See [Per-person model accounts](/concepts/multi-user#per-pe
 
 `auth.profiles` entries with `mode: "aws-sdk"` are routing metadata, not stored credentials. They are valid when the target provider uses `models.providers.<id>.auth: "aws-sdk"`, the route the plugin-owned Amazon Bedrock setup writes. These profile ids may appear in `auth.order` and session overrides even when no matching entry exists in the credential store.
 
-Do not write `type: "aws-sdk"` into the credential store; stored credentials are only `api_key`, `token`, or `oauth`. If a legacy `auth-profiles.json` has such a marker, `aurotrone doctor --fix` moves it to `auth.profiles` and removes the marker from the store.
+Do not write `type: "aws-sdk"` into the credential store; stored credentials are only `api_key`, `token`, or `oauth`. If a legacy `auth-profiles.json` has such a marker, `max doctor --fix` moves it to `auth.profiles` and removes the marker from the store.
 
 ## Model catalog discovery
 
@@ -262,7 +262,7 @@ rules. A cooldown on one model does not stop account-wide discovery.
 
 - When a selected stored profile is removed, discovery reports `selected_auth_profile_unavailable`. Restore the credential or select another profile; registering the model does not fix missing authentication. Chat and agent commands keep an explicit same-provider selection so the error can show recovery steps.
 - A configured SecretRef with a matching credential in the active runtime snapshot keeps discovered models available. Unresolved references do not.
-- An environment-backed profile whose value is missing reports `unavailable` before any catalog request. On a Gateway, restore the secret and run `aurotrone secrets reload` before retrying.
+- An environment-backed profile whose value is missing reports `unavailable` before any catalog request. On a Gateway, restore the secret and run `max secrets reload` before retrying.
 - When every eligible OAuth candidate fails, discovery reports `unavailable` with the attempted profiles instead of treating the provider as unconfigured. A usable fallback credential still supplies its own result.
 
 Catalog failure and recovery follow the
@@ -274,18 +274,18 @@ they do not change profile rotation or session pins.
 ## Check target resolution
 
 - Check targets can come from auth profiles, environment credentials, or `models.json` (result `source`: `profile`, `env`, `models.json`).
-- If a provider has credentials but Aurotrone cannot resolve a model candidate that can be tested for it, `models status --probe` reports `status: no_model` with `reasonCode: no_model`.
+- If a provider has credentials but Max cannot resolve a model candidate that can be tested for it, `models status --probe` reports `status: no_model` with `reasonCode: no_model`.
 
 ## External CLI credential discovery
 
 - External CLI credentials are discovered only when the provider, runtime, or auth profile is in scope for the current operation, or when a stored local profile for that source already exists.
 - Auth-store callers choose an external-CLI discovery mode: `none` (persisted and plugin auth only), `existing` (refresh stored external CLI profiles), or `scoped` (a concrete provider or profile set).
 - Read-only and status paths pass `allowKeychainPrompt: false`: they use file-backed external CLI credentials only and never read macOS Keychain.
-- `/models` reuses external login evidence prepared with its catalog, so those providers stay visible without a second Aurotrone login.
+- `/models` reuses external login evidence prepared with its catalog, so those providers stay visible without a second Max login.
 
 Codex owns its native login. Status and model reads do not import its
 credentials. A configured `openai:default` OAuth profile needs an explicit import:
-`aurotrone models auth login --provider openai --method oauth` (add
+`max models auth login --provider openai --method oauth` (add
 `--agent <id>` for a specific agent). When that profile is declared in
 `auth.profiles`, the source is the current native Codex home, and no other
 managed OpenAI OAuth profile exists, import keeps the profile ID and its model
@@ -294,7 +294,7 @@ reported profile explicitly.
 
 Since 2026.9.5, native Codex login no longer supplies a runtime-only
 `openai:default` profile. If the declared `openai:default` profile is missing from an agent's store,
-`aurotrone doctor --fix`, Doctor lint, and Gateway startup warn with the import
+`max doctor --fix`, Doctor lint, and Gateway startup warn with the import
 command. The warning does not copy credentials or block the update. The
 missing-profile error is a local lookup failure, not a provider HTTP 401.
 
@@ -316,7 +316,7 @@ When an agent's SQLite auth store is empty and a retired `auth-profiles.json` is
 beside it, providers named in that file fail with
 `AUTH_PROFILE_MIGRATION_REQUIRED`; unrelated providers keep working. Unreadable
 or unrecognized legacy data blocks the whole agent. The refusal stays until
-`aurotrone doctor --fix` imports and archives the file; editing or removing the
+`max doctor --fix` imports and archives the file; editing or removing the
 file does not clear it. See [Storage](/concepts/oauth#storage-where-tokens-live).
 
 ## Client identities and paired tokens

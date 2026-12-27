@@ -5,7 +5,7 @@ import { installPluginDirectoryIntoExtensions as installDirectory } from "./inst
 import { PLUGIN_INSTALL_ERROR_CODE } from "./install-types.js";
 import { createSyncSuiteTempRootTracker } from "./test-helpers/fs-fixtures.js";
 
-const tempRoots = createSyncSuiteTempRootTracker("aurotrone-install-shared");
+const tempRoots = createSyncSuiteTempRootTracker("max-install-shared");
 afterAll(() => tempRoots.cleanup());
 const read = (dir: string) => fs.readFileSync(path.join(dir, "index.js"), "utf8");
 

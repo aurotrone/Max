@@ -8,7 +8,7 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { captureAgentLifecycleBinding } from "../../agents/agent-lifecycle-binding.js";
 import { CONFIG_AUDIT_STORE_LABEL } from "../../config/io.audit.js";
 import type { ConfigSnapshotReadOptions } from "../../config/io.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../config/types.js";
 import { GATEWAY_SERVICE_RUNTIME_PID_ENV } from "../../daemon/constants.js";
 import type { GatewayServerOptions } from "../../gateway/server-public.js";
 import { createNewerSqliteSchemaVersionError } from "../../infra/sqlite-user-version.js";
@@ -20,15 +20,15 @@ import {
   databaseFixture,
   execSql,
 } from "../../state/database-preflight-fixtures.test-support.js";
-import { openAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
-import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../../state/aurotrone-agent-schema-v25.test-support.js";
-import { AurotroneDatabaseSchemaPreflightError } from "../../state/aurotrone-database-preflight.js";
-import { AurotroneStateDatabaseSchemaMigrationRequiredError } from "../../state/aurotrone-state-db-schema-migration-required.js";
+import { openMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly-open.js";
+import { MAX_AGENT_SCHEMA_V25_SQL } from "../../state/max-agent-schema-v25.test-support.js";
+import { MaxDatabaseSchemaPreflightError } from "../../state/max-database-preflight.js";
+import { MaxStateDatabaseSchemaMigrationRequiredError } from "../../state/max-state-db-schema-migration-required.js";
 import {
-  encodeAurotroneStateWorkerError,
-  hydrateAurotroneStateWorkerError,
-  retainAurotroneStateWorkerErrorPayload,
-} from "../../state/aurotrone-state-worker-error.js";
+  encodeMaxStateWorkerError,
+  hydrateMaxStateWorkerError,
+  retainMaxStateWorkerErrorPayload,
+} from "../../state/max-state-worker-error.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
   captureEnv,
@@ -93,8 +93,8 @@ const mocks = vi.hoisted(() => ({
   refreshManagedProxy: vi.fn(async () => {}),
   loadShellEnvFallback: vi.fn((_opts?: unknown) => {}),
   clearShellEnvAppliedKeys: vi.fn((_keys: readonly string[]) => undefined),
-  resolveShellEnvExpectedKeys: vi.fn((_env?: NodeJS.ProcessEnv, _config?: AurotroneConfig) => [
-    "AUROTRONE_GATEWAY_TOKEN",
+  resolveShellEnvExpectedKeys: vi.fn((_env?: NodeJS.ProcessEnv, _config?: MaxConfig) => [
+    "MAX_GATEWAY_TOKEN",
   ]),
   shouldDeferShellEnvFallback: vi.fn((_env?: NodeJS.ProcessEnv) => false),
   shouldEnableShellEnvFallback: vi.fn((_env?: NodeJS.ProcessEnv) => false),
@@ -129,8 +129,8 @@ const readConfigFileSnapshotWithPluginMetadata = vi.hoisted(() =>
 const writeDiagnosticStabilityBundleForFailureSync = vi.hoisted(() =>
   vi.fn((_reason: string, _error: unknown) => ({
     status: "written" as const,
-    message: "wrote stability bundle: /tmp/aurotrone-stability.json",
-    path: "/tmp/aurotrone-stability.json",
+    message: "wrote stability bundle: /tmp/max-stability.json",
+    path: "/tmp/max-stability.json",
   })),
 );
 function bootDecision(tripped = false, recovered = false) {
@@ -143,7 +143,7 @@ function bootDecision(tripped = false, recovered = false) {
   };
 }
 const bootLifecycle = vi.hoisted(() => ({
-  manualChannelStartHint: `Start a channel manually with: aurotrone gateway call channels.start --params '{"channel":"<id>"}'`,
+  manualChannelStartHint: `Start a channel manually with: max gateway call channels.start --params '{"channel":"<id>"}'`,
   decisions: [] as ReturnType<typeof bootDecision>[],
   inspect: vi.fn(
     (_env?: NodeJS.ProcessEnv, _nowMs?: number) =>
@@ -172,22 +172,22 @@ const withoutSupervisorEnv = Object.fromEntries(
   SUPERVISOR_HINT_ENV_VARS.map((key) => [key, undefined]),
 ) as Record<string, string | undefined>;
 const withoutGatewayAuthEnv = {
-  AUROTRONE_GATEWAY_TOKEN: undefined,
-  AUROTRONE_GATEWAY_PASSWORD: undefined,
+  MAX_GATEWAY_TOKEN: undefined,
+  MAX_GATEWAY_PASSWORD: undefined,
 };
 
 const { runtimeErrors, defaultRuntime, resetRuntimeCapture } = createCliRuntimeCapture();
 const serviceEnvSnapshot = captureEnv([
-  "AUROTRONE_SERVICE_MARKER",
-  "AUROTRONE_SERVICE_KIND",
+  "MAX_SERVICE_MARKER",
+  "MAX_SERVICE_KIND",
   GATEWAY_SERVICE_RUNTIME_PID_ENV,
-  "AUROTRONE_GATEWAY_TOKEN",
-  "AUROTRONE_GATEWAY_PASSWORD",
+  "MAX_GATEWAY_TOKEN",
+  "MAX_GATEWAY_PASSWORD",
 ]);
 
 // mock-isolation: Use the synthetic config snapshot without reading operator config.
 vi.mock("../../config/config.js", () => ({
-  getConfigPath: () => "/tmp/aurotrone-test-missing-config.json",
+  getConfigPath: () => "/tmp/max-test-missing-config.json",
   readBestEffortConfig: () => readBestEffortConfig(),
   readConfigFileSnapshot: async () => configState.snapshot,
   readConfigFileSnapshotWithPluginMetadata,
@@ -203,11 +203,11 @@ vi.mock("../../config/io.factory.js", () => ({
 
 vi.mock("../../config/paths.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../config/paths.js")>()),
-  CONFIG_PATH: "/tmp/aurotrone-test-missing-config.json",
+  CONFIG_PATH: "/tmp/max-test-missing-config.json",
   normalizeStateDirEnv: mocks.normalizeStateDirEnv,
   pinRuntimePaths: mocks.pinRuntimePaths,
-  resolveConfigPath: () => "/tmp/aurotrone-test-missing-config.json",
-  resolveStateDir: (env?: NodeJS.ProcessEnv) => env?.AUROTRONE_STATE_DIR ?? "/tmp",
+  resolveConfigPath: () => "/tmp/max-test-missing-config.json",
+  resolveStateDir: (env?: NodeJS.ProcessEnv) => env?.MAX_STATE_DIR ?? "/tmp",
 }));
 
 vi.mock("../../utils.js", async (importOriginal) => ({
@@ -371,7 +371,7 @@ vi.mock("../command-format.js", () => ({
 vi.mock("../terminal-interactivity.js", () => ({
   isTerminalInteractive: mocks.isTerminalInteractive,
   NON_INTERACTIVE_GATEWAY_RUN_FORCE_MESSAGE:
-    "Refusing to kill the operator's running gateway service from a non-interactive shell. Use an isolated dev gateway (aurotrone gateway run --dev, or --profile <name> with a free port) for testing.",
+    "Refusing to kill the operator's running gateway service from a non-interactive shell. Use an isolated dev gateway (max gateway run --dev, or --profile <name> with a free port) for testing.",
 }));
 
 // mock-isolation: Control repair prompts without modifying operator config.
@@ -409,10 +409,10 @@ describe("gateway run option collisions", () => {
   });
 
   beforeEach(() => {
-    delete process.env.AUROTRONE_SERVICE_MARKER;
-    delete process.env.AUROTRONE_SERVICE_KIND;
-    delete process.env.AUROTRONE_GATEWAY_TOKEN;
-    delete process.env.AUROTRONE_GATEWAY_PASSWORD;
+    delete process.env.MAX_SERVICE_MARKER;
+    delete process.env.MAX_SERVICE_KIND;
+    delete process.env.MAX_GATEWAY_TOKEN;
+    delete process.env.MAX_GATEWAY_PASSWORD;
     deleteTestEnvValue(GATEWAY_SERVICE_RUNTIME_PID_ENV);
     vi.clearAllMocks();
     resetRuntimeCapture();
@@ -450,7 +450,7 @@ describe("gateway run option collisions", () => {
   const configSnapshot = (
     config: Record<string, unknown>,
     overrides: Record<string, unknown> = {},
-  ) => runtimeSnapshot(config, { path: "/tmp/aurotrone.json", ...overrides });
+  ) => runtimeSnapshot(config, { path: "/tmp/max.json", ...overrides });
 
   function localConfig(envVars?: Record<string, string>) {
     return { gateway: { mode: "local" }, ...(envVars ? { env: { vars: envVars } } : {}) };
@@ -504,14 +504,14 @@ describe("gateway run option collisions", () => {
   });
 
   it.each([false, true])("prepares shell env fallback (%s)", async (changed) => {
-    await withEnvAsync({ AUROTRONE_GATEWAY_TOKEN: undefined }, async () => {
+    await withEnvAsync({ MAX_GATEWAY_TOKEN: undefined }, async () => {
       const finalConfig = {
         env: {
           shellEnv: { enabled: true, timeoutMs: 1234 },
-          vars: { AUROTRONE_GATEWAY_TOKEN: "config-token" },
+          vars: { MAX_GATEWAY_TOKEN: "config-token" },
         },
         gateway: {
-          auth: { mode: "token", token: "${AUROTRONE_GATEWAY_TOKEN}" },
+          auth: { mode: "token", token: "${MAX_GATEWAY_TOKEN}" },
           mode: "local",
         },
         proxy: { enabled: true, proxyUrl: "http://127.0.0.1:29876" },
@@ -520,17 +520,17 @@ describe("gateway run option collisions", () => {
       let startupSnapshot = configState.snapshot;
       readConfigFileSnapshotWithPluginMetadata.mockImplementationOnce(async (options) => {
         expect(options?.lowerPrecedenceEnv).toBeUndefined();
-        expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBeUndefined();
+        expect(process.env.MAX_GATEWAY_TOKEN).toBeUndefined();
         return { snapshot: startupSnapshot };
       });
       loadShellEnvFallback.mockImplementationOnce(() => {
         if (changed) {
-          process.env.AUROTRONE_GATEWAY_TOKEN = "shell-token";
+          process.env.MAX_GATEWAY_TOKEN = "shell-token";
           readConfigFileSnapshotWithPluginMetadata.mockImplementationOnce(async (options) => {
             expect(options?.lowerPrecedenceEnv).toEqual({
-              AUROTRONE_GATEWAY_TOKEN: "shell-token",
+              MAX_GATEWAY_TOKEN: "shell-token",
             });
-            expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBe("shell-token");
+            expect(process.env.MAX_GATEWAY_TOKEN).toBe("shell-token");
             startupSnapshot = {
               ...configState.snapshot,
               config: {
@@ -551,17 +551,17 @@ describe("gateway run option collisions", () => {
 
       expect(loadShellEnvFallback).toHaveBeenCalledWith({
         env: process.env,
-        expectedKeys: ["AUROTRONE_GATEWAY_TOKEN"],
+        expectedKeys: ["MAX_GATEWAY_TOKEN"],
         logger: expect.any(Object),
         timeoutMs: 1234,
       });
       expect(readConfigFileSnapshotWithPluginMetadata).toHaveBeenCalledTimes(changed ? 2 : 1);
       expect(gatewayStartOptions().startupConfigSnapshotRead?.snapshot).toEqual(startupSnapshot);
-      expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBe("config-token");
+      expect(process.env.MAX_GATEWAY_TOKEN).toBe("config-token");
       const shellOrder = callOrder(loadShellEnvFallback);
       expect(shellOrder).toBeGreaterThan(callOrder(readConfigFileSnapshotWithPluginMetadata));
       if (changed) {
-        expect(clearShellEnvAppliedKeys).toHaveBeenCalledWith(["AUROTRONE_GATEWAY_TOKEN"]);
+        expect(clearShellEnvAppliedKeys).toHaveBeenCalledWith(["MAX_GATEWAY_TOKEN"]);
         expect(callOrder(readConfigFileSnapshotWithPluginMetadata, 1)).toBeGreaterThan(shellOrder);
       }
       expect(callOrder(refreshManagedProxy)).toBeGreaterThan(shellOrder);
@@ -574,12 +574,12 @@ describe("gateway run option collisions", () => {
     clearGatewayRunConfigEnvironment();
     await withEnvAsync(
       {
-        AUROTRONE_DEFER_SHELL_ENV_FALLBACK: undefined,
-        AUROTRONE_LOAD_SHELL_ENV: "1",
+        MAX_DEFER_SHELL_ENV_FALLBACK: undefined,
+        MAX_LOAD_SHELL_ENV: "1",
       },
       async () => {
         const invalidConfig = {
-          env: { vars: { AUROTRONE_DEFER_SHELL_ENV_FALLBACK: "1" } },
+          env: { vars: { MAX_DEFER_SHELL_ENV_FALLBACK: "1" } },
           gateway: { mode: "local" },
         };
         configState.snapshot = configSnapshot(invalidConfig, {
@@ -588,10 +588,10 @@ describe("gateway run option collisions", () => {
           valid: false,
         });
         shouldEnableShellEnvFallback.mockImplementation(
-          (env?: NodeJS.ProcessEnv) => env?.AUROTRONE_LOAD_SHELL_ENV === "1",
+          (env?: NodeJS.ProcessEnv) => env?.MAX_LOAD_SHELL_ENV === "1",
         );
         shouldDeferShellEnvFallback.mockImplementation(
-          (env?: NodeJS.ProcessEnv) => env?.AUROTRONE_DEFER_SHELL_ENV_FALLBACK === "1",
+          (env?: NodeJS.ProcessEnv) => env?.MAX_DEFER_SHELL_ENV_FALLBACK === "1",
         );
 
         await runGatewayCli(["gateway", "--allow-unconfigured"]);
@@ -603,11 +603,11 @@ describe("gateway run option collisions", () => {
   });
 
   it("leaves legacy config environment inactive and requires fresh selection after repair", async () => {
-    const selectedStateDir = "/tmp/aurotrone-stable-upgrade-state";
-    await withEnvAsync({ AUROTRONE_STATE_DIR: undefined }, async () => {
-      const stableConfig: AurotroneConfig = {
+    const selectedStateDir = "/tmp/max-stable-upgrade-state";
+    await withEnvAsync({ MAX_STATE_DIR: undefined }, async () => {
+      const stableConfig: MaxConfig = {
         meta: { lastTouchedVersion: "2026.7.1-2" },
-        env: { vars: { AUROTRONE_STATE_DIR: selectedStateDir } },
+        env: { vars: { MAX_STATE_DIR: selectedStateDir } },
         gateway: { mode: "local" },
       };
       configState.snapshot = completeSnapshot(stableConfig, {
@@ -617,7 +617,7 @@ describe("gateway run option collisions", () => {
       });
       const { recheckGatewayRunBootstrap } = await import("./pre-bootstrap.js");
       await selectAndPrepareConfig();
-      expect(process.env.AUROTRONE_STATE_DIR).toBeUndefined();
+      expect(process.env.MAX_STATE_DIR).toBeUndefined();
 
       const repairedConfig = {
         env: stableConfig.env,
@@ -630,7 +630,7 @@ describe("gateway run option collisions", () => {
       ).rejects.toMatchObject({ code: 1 });
       configState.snapshot = repairedSnapshot;
       await selectAndPrepareConfig();
-      expect(process.env.AUROTRONE_STATE_DIR).toBe(selectedStateDir);
+      expect(process.env.MAX_STATE_DIR).toBe(selectedStateDir);
       expect(
         await recheckGatewayRunBootstrap({ ...bootstrapParams, snapshot: repairedSnapshot }),
       ).toBe(true);
@@ -647,13 +647,13 @@ describe("gateway run option collisions", () => {
   });
 
   it("rejects an invalid final config after a prepared config selected runtime paths", async () => {
-    const selectedStateDir = "/tmp/aurotrone-prepared-selected-state";
-    await withEnvAsync({ AUROTRONE_STATE_DIR: undefined }, async () => {
-      const selectedConfig = localConfig({ AUROTRONE_STATE_DIR: selectedStateDir });
+    const selectedStateDir = "/tmp/max-prepared-selected-state";
+    await withEnvAsync({ MAX_STATE_DIR: undefined }, async () => {
+      const selectedConfig = localConfig({ MAX_STATE_DIR: selectedStateDir });
       configState.snapshot = configSnapshot(selectedConfig, { parsed: selectedConfig });
       const { applyFinalGatewayRunConfigEnv } = await import("./pre-bootstrap.js");
       await selectAndPrepareConfig();
-      expect(process.env.AUROTRONE_STATE_DIR).toBe(selectedStateDir);
+      expect(process.env.MAX_STATE_DIR).toBe(selectedStateDir);
 
       const invalidSnapshot = {
         ...configState.snapshot,
@@ -675,35 +675,35 @@ describe("gateway run option collisions", () => {
   it("rereads changed config and replaces its env", async () => {
     await withEnvAsync(
       {
-        AUROTRONE_GATEWAY_TOKEN: undefined,
-        AUROTRONE_PROXY_URL: undefined,
-        AUROTRONE_RAW_STREAM: undefined,
+        MAX_GATEWAY_TOKEN: undefined,
+        MAX_PROXY_URL: undefined,
+        MAX_RAW_STREAM: undefined,
       },
       async () => {
         const oldConfig = localConfig({
-          AUROTRONE_GATEWAY_TOKEN: "old-token",
-          AUROTRONE_PROXY_URL: "http://127.0.0.1:19876",
-          AUROTRONE_RAW_STREAM: "1",
+          MAX_GATEWAY_TOKEN: "old-token",
+          MAX_PROXY_URL: "http://127.0.0.1:19876",
+          MAX_RAW_STREAM: "1",
         });
-        const newConfig = localConfig({ AUROTRONE_GATEWAY_TOKEN: "new-token" });
+        const newConfig = localConfig({ MAX_GATEWAY_TOKEN: "new-token" });
         configState.snapshot = configSnapshot(oldConfig, { hash: "old" });
         await selectAndPrepareConfig();
         expect(pinRuntimePaths).toHaveBeenCalledWith(process.env);
         expect(pinConfigDir).toHaveBeenCalledWith(process.env);
-        expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBe("old-token");
-        expect(process.env.AUROTRONE_PROXY_URL).toBe("http://127.0.0.1:19876");
+        expect(process.env.MAX_GATEWAY_TOKEN).toBe("old-token");
+        expect(process.env.MAX_PROXY_URL).toBe("http://127.0.0.1:19876");
 
         configState.snapshot = configSnapshot(newConfig, { hash: "new" });
         readConfigFileSnapshotWithPluginMetadata.mockImplementationOnce(async () => {
-          expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBeUndefined();
-          expect(process.env.AUROTRONE_PROXY_URL).toBeUndefined();
+          expect(process.env.MAX_GATEWAY_TOKEN).toBeUndefined();
+          expect(process.env.MAX_PROXY_URL).toBeUndefined();
           return { snapshot: configState.snapshot };
         });
         await runGatewayCli(["gateway", "--raw-stream"]);
 
-        expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBe("new-token");
-        expect(process.env.AUROTRONE_PROXY_URL).toBeUndefined();
-        expect(process.env.AUROTRONE_RAW_STREAM).toBe("1");
+        expect(process.env.MAX_GATEWAY_TOKEN).toBe("new-token");
+        expect(process.env.MAX_PROXY_URL).toBeUndefined();
+        expect(process.env.MAX_RAW_STREAM).toBe("1");
       },
     );
   });
@@ -786,12 +786,12 @@ describe("gateway run option collisions", () => {
     expect(findVerifiedGatewayListenerPidsOnPortSync).toHaveBeenCalledWith(18789);
     expect(forceFreePortAndWait).toHaveBeenCalledTimes(1);
     expect(startGatewayServer).not.toHaveBeenCalled();
-    expect(runtimeErrors.join("\n")).toContain("aurotrone gateway run --dev");
+    expect(runtimeErrors.join("\n")).toContain("max gateway run --dev");
     expect(runtimeErrors.join("\n")).toContain("--profile <name> with a free port");
   });
 
   it("reports restart storms before managed macOS Gateway startup", async () => {
-    const warning = "Gateway restart storm: inspect launchd jobs with aurotrone gateway status.";
+    const warning = "Gateway restart storm: inspect launchd jobs with max gateway status.";
     warnAboutGatewayRestartStorm.mockImplementation(async (_env, warn) => warn(warning));
     startGatewayServer.mockImplementationOnce(async () => {
       expect(gatewayLogMessages).toContain(warning);
@@ -800,7 +800,7 @@ describe("gateway run option collisions", () => {
     await withMockedPlatform("darwin", () =>
       withEnvAsync(
         {
-          AUROTRONE_SERVICE_MARKER: "aurotrone",
+          MAX_SERVICE_MARKER: "max",
           [GATEWAY_SERVICE_RUNTIME_PID_ENV]: "4242",
         },
         async () => {
@@ -819,12 +819,12 @@ describe("gateway run option collisions", () => {
   it("rechecks future config after the final config enters service mode", async () => {
     await withEnvAsync(
       {
-        AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: "1",
-        AUROTRONE_SERVICE_MARKER: undefined,
+        MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: "1",
+        MAX_SERVICE_MARKER: undefined,
       },
       async () => {
         const finalConfig = {
-          env: { vars: { AUROTRONE_SERVICE_MARKER: "aurotrone" } },
+          env: { vars: { MAX_SERVICE_MARKER: "max" } },
           gateway: { mode: "local" },
           meta: { lastTouchedVersion: "9999.1.1" },
         };
@@ -833,8 +833,8 @@ describe("gateway run option collisions", () => {
 
         await expect(runGatewayCli(["gateway"])).rejects.toThrow("__exit__:78");
 
-        expect(process.env.AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS).toBeUndefined();
-        expect(process.env.AUROTRONE_SERVICE_MARKER).toBeUndefined();
+        expect(process.env.MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS).toBeUndefined();
+        expect(process.env.MAX_SERVICE_MARKER).toBeUndefined();
         expect(startGatewayServer).not.toHaveBeenCalled();
         expect(runtimeErrors.join("\n")).toContain("start the gateway service");
       },
@@ -848,7 +848,7 @@ describe("gateway run option collisions", () => {
     configState.snapshot = runtimeSnapshot({ meta: { lastTouchedVersion: "9999.1.1" } });
 
     await withEnvAsync(
-      { AUROTRONE_SERVICE_MARKER: mode === "service" ? "gateway" : undefined },
+      { MAX_SERVICE_MARKER: mode === "service" ? "gateway" : undefined },
       () => expectExit(code, ...(mode === "service" ? [] : [mode])),
     );
     expect(forceFreePortAndWait).not.toHaveBeenCalled();
@@ -879,36 +879,36 @@ describe("gateway run option collisions", () => {
   it("does not retain targets or credentials from the config deleted by dev reset", async () => {
     await withEnvAsync(
       {
-        AUROTRONE_CONFIG_PATH: undefined,
-        AUROTRONE_GATEWAY_TOKEN: undefined,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_STATE_DIR: undefined,
-        AUROTRONE_WORKSPACE_DIR: undefined,
+        MAX_CONFIG_PATH: undefined,
+        MAX_GATEWAY_TOKEN: undefined,
+        MAX_HOME: undefined,
+        MAX_PROFILE: undefined,
+        MAX_STATE_DIR: undefined,
+        MAX_WORKSPACE_DIR: undefined,
       },
       async () => {
         configState.snapshot = runtimeSnapshot(localConfig(), {
           sourceConfig: localConfig({
-            AUROTRONE_CONFIG_PATH: "/tmp/aurotrone-reset/aurotrone.json",
-            AUROTRONE_GATEWAY_TOKEN: "old-token",
-            AUROTRONE_HOME: "/tmp/aurotrone-reset-home",
-            AUROTRONE_STATE_DIR: "/tmp/aurotrone-reset",
+            MAX_CONFIG_PATH: "/tmp/max-reset/max.json",
+            MAX_GATEWAY_TOKEN: "old-token",
+            MAX_HOME: "/tmp/max-reset-home",
+            MAX_STATE_DIR: "/tmp/max-reset",
           }),
         });
         ensureDevGatewayConfig.mockImplementationOnce(async () => {
-          expect(process.env.AUROTRONE_CONFIG_PATH).toBeUndefined();
-          expect(process.env.AUROTRONE_HOME).toBeUndefined();
-          expect(process.env.AUROTRONE_PROFILE).toBe("dev");
-          expect(process.env.AUROTRONE_STATE_DIR).toBeUndefined();
-          expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBeUndefined();
-          expect(process.env.AUROTRONE_WORKSPACE_DIR).toBe("/tmp/aurotrone-reset-workspace");
+          expect(process.env.MAX_CONFIG_PATH).toBeUndefined();
+          expect(process.env.MAX_HOME).toBeUndefined();
+          expect(process.env.MAX_PROFILE).toBe("dev");
+          expect(process.env.MAX_STATE_DIR).toBeUndefined();
+          expect(process.env.MAX_GATEWAY_TOKEN).toBeUndefined();
+          expect(process.env.MAX_WORKSPACE_DIR).toBe("/tmp/max-reset-workspace");
           configState.snapshot = runtimeSnapshot(localConfig());
         });
         loadGlobalRuntimeDotEnvFiles.mockImplementation(() => {
-          process.env.AUROTRONE_GATEWAY_TOKEN ??= "trusted-token";
-          process.env.AUROTRONE_PROFILE ??= "dev";
-          if (process.env.AUROTRONE_WORKSPACE_DIR === undefined) {
-            setTestEnvValue("AUROTRONE_WORKSPACE_DIR", "/tmp/aurotrone-reset-workspace");
+          process.env.MAX_GATEWAY_TOKEN ??= "trusted-token";
+          process.env.MAX_PROFILE ??= "dev";
+          if (process.env.MAX_WORKSPACE_DIR === undefined) {
+            setTestEnvValue("MAX_WORKSPACE_DIR", "/tmp/max-reset-workspace");
           }
         });
 
@@ -917,32 +917,32 @@ describe("gateway run option collisions", () => {
 
         expect(ensureDevGatewayConfig).toHaveBeenCalledWith({ reset: true });
         expect(gatewayStartOptions(0, 19001).ambientEnvTriggers).toBe("suppress");
-        expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBe("trusted-token");
+        expect(process.env.MAX_GATEWAY_TOKEN).toBe("trusted-token");
         expect(loadGlobalRuntimeDotEnvFiles).toHaveBeenCalled();
       },
     );
   });
 
   it("refuses dev reset if trusted dotenv retargets after pre-bootstrap", async () => {
-    await withEnvAsync({ AUROTRONE_STATE_DIR: "/tmp/aurotrone-reset-original" }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: "/tmp/max-reset-original" }, async () => {
       configState.snapshot = configSnapshot(
         { gateway: { mode: "local" } },
-        { path: "/tmp/aurotrone-reset-original/aurotrone.json" },
+        { path: "/tmp/max-reset-original/max.json" },
       );
       await prepareGatewayReset();
       loadGlobalRuntimeDotEnvFiles.mockImplementation(() => {
-        setTestEnvValue("AUROTRONE_STATE_DIR", "/tmp/aurotrone-reset-retargeted");
+        setTestEnvValue("MAX_STATE_DIR", "/tmp/max-reset-retargeted");
         return {
-          dotenvPresentKeys: ["AUROTRONE_STATE_DIR"],
+          dotenvPresentKeys: ["MAX_STATE_DIR"],
           gatewayEnvAppliedKeys: [],
-          stateEnvAppliedKeys: ["AUROTRONE_STATE_DIR"],
+          stateEnvAppliedKeys: ["MAX_STATE_DIR"],
         };
       });
 
       await expectExit(1, "--dev", "--reset");
 
       expect(ensureDevGatewayConfig).not.toHaveBeenCalled();
-      expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/aurotrone-reset-original");
+      expect(process.env.MAX_STATE_DIR).toBe("/tmp/max-reset-original");
       expect(runtimeErrors.join("\n")).toContain(
         "selected config or state target changed during startup",
       );
@@ -950,15 +950,15 @@ describe("gateway run option collisions", () => {
   });
 
   it("blocks trusted dotenv selector drift after startup mutations", async () => {
-    await withEnvAsync({ AUROTRONE_STATE_DIR: "/tmp/aurotrone-reset-value" }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: "/tmp/max-reset-value" }, async () => {
       loadGlobalRuntimeDotEnvFiles.mockImplementation(() => {
-        setTestEnvValue("AUROTRONE_STATE_DIR", "/tmp/aurotrone-reset-retargeted");
+        setTestEnvValue("MAX_STATE_DIR", "/tmp/max-reset-retargeted");
       });
       const { reloadTrustedGatewayRunEnvironment } = await import("./pre-bootstrap.js");
       await expect(reloadTrustedGatewayRunEnvironment({ runtime: defaultRuntime })).rejects.toThrow(
         "__exit__:1",
       );
-      expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/aurotrone-reset-value");
+      expect(process.env.MAX_STATE_DIR).toBe("/tmp/max-reset-value");
       expect(runtimeErrors.join("\n")).toContain(
         "trusted dotenv reload after startup mutations changed config or state selection",
       );
@@ -968,24 +968,24 @@ describe("gateway run option collisions", () => {
   it.each([false, true])(
     "blocks final config selector drift with prior selection=%s",
     async (selected) => {
-      await withEnvAsync({ AUROTRONE_STATE_DIR: undefined }, async () => {
+      await withEnvAsync({ MAX_STATE_DIR: undefined }, async () => {
         if (selected) {
-          const guardedConfig = localConfig({ AUROTRONE_STATE_DIR: "/tmp/aurotrone-guarded-state" });
+          const guardedConfig = localConfig({ MAX_STATE_DIR: "/tmp/max-guarded-state" });
           configState.snapshot = configSnapshot(guardedConfig, { hash: "guarded" });
           await selectAndPrepareConfig();
-          expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/aurotrone-guarded-state");
+          expect(process.env.MAX_STATE_DIR).toBe("/tmp/max-guarded-state");
         }
         const finalConfig = localConfig({
-          AUROTRONE_STATE_DIR: selected
-            ? "/tmp/aurotrone-final-state"
-            : "/tmp/aurotrone-late-selection",
+          MAX_STATE_DIR: selected
+            ? "/tmp/max-final-state"
+            : "/tmp/max-late-selection",
         });
         configState.snapshot = selected
           ? configSnapshot(finalConfig, { hash: "final" })
           : runtimeSnapshot(localConfig(), { sourceConfig: finalConfig });
         await expect(runGatewayCli(["gateway", "run"])).rejects.toThrow("__exit__:1");
-        expect(process.env.AUROTRONE_STATE_DIR).toBe(
-          selected ? "/tmp/aurotrone-guarded-state" : undefined,
+        expect(process.env.MAX_STATE_DIR).toBe(
+          selected ? "/tmp/max-guarded-state" : undefined,
         );
         expect(startGatewayServer).not.toHaveBeenCalled();
         expect(runtimeErrors.join("\n")).toContain(
@@ -996,10 +996,10 @@ describe("gateway run option collisions", () => {
   );
 
   it("enables CLI backend log filtering", async () => {
-    delete process.env.AUROTRONE_CLI_BACKEND_LOG_OUTPUT;
+    delete process.env.MAX_CLI_BACKEND_LOG_OUTPUT;
     await runUnconfigured("--cli-backend-logs");
     expect(setConsoleSubsystemFilter).toHaveBeenCalledWith(["agent/cli-backend"]);
-    expect(process.env.AUROTRONE_CLI_BACKEND_LOG_OUTPUT).toBe("1");
+    expect(process.env.MAX_CLI_BACKEND_LOG_OUTPUT).toBe("1");
   });
 
   it.each(["auto", "lan"])("blocks %s startup without explicit gateway auth", async (bind) => {
@@ -1050,7 +1050,7 @@ describe("gateway run option collisions", () => {
       expect(refusal).toBeInstanceOf(Error);
       const message = (refusal as Error).message;
       expect(message).toBe(
-        `Legacy session store requires migration: ${storePath}. Run "aurotrone doctor --fix" against the same state/config before starting Aurotrone.`,
+        `Legacy session store requires migration: ${storePath}. Run "max doctor --fix" against the same state/config before starting Max.`,
       );
       const failure = refusal;
       runGatewayLoop.mockImplementationOnce(async (params: GatewayLoopParams) => {
@@ -1090,9 +1090,9 @@ describe("gateway run option collisions", () => {
       }
     });
     startGatewayServer.mockRejectedValueOnce(
-      new AurotroneStateDatabaseSchemaMigrationRequiredError(
+      new MaxStateDatabaseSchemaMigrationRequiredError(
         "audit-events-v2",
-        "/tmp/aurotrone.sqlite",
+        "/tmp/max.sqlite",
       ),
     );
     parkCurrentLaunchAgentForMaintenance.mockResolvedValueOnce(true);
@@ -1117,12 +1117,12 @@ describe("gateway run option collisions", () => {
   it.each(["bootstrap", "server"] as const)(
     "parks an older agent schema refused during %s after worker transport",
     async (phase) => {
-      const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-old-agent-schema-"));
-      const pathname = path.join(root, "aurotrone-agent.sqlite");
+      const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-old-agent-schema-"));
+      const pathname = path.join(root, "max-agent.sqlite");
       try {
         {
           using database = new DatabaseSync(pathname);
-          database.exec(AUROTRONE_AGENT_SCHEMA_V25_SQL);
+          database.exec(MAX_AGENT_SCHEMA_V25_SQL);
           database.exec("PRAGMA user_version = 25");
           database.exec(
             "INSERT INTO schema_meta VALUES ('primary', 'agent', 25, 'main', '2026.10.9', 1, 1)",
@@ -1131,10 +1131,10 @@ describe("gateway run option collisions", () => {
         const original = await fs.readFile(pathname);
         let refusal: unknown;
         try {
-          const opened = openAurotroneAgentDatabaseReadOnly({
+          const opened = openMaxAgentDatabaseReadOnly({
             agentId: "main",
             path: pathname,
-            env: { AUROTRONE_STATE_DIR: root },
+            env: { MAX_STATE_DIR: root },
           });
           if (opened.found) {
             opened.database.close();
@@ -1146,11 +1146,11 @@ describe("gateway run option collisions", () => {
         expect(String(refusal)).toContain("uses schema version 25");
         const wrapped = new Error("agent startup failed", { cause: refusal });
         const received = new Error("worker failed");
-        retainAurotroneStateWorkerErrorPayload(
+        retainMaxStateWorkerErrorPayload(
           received,
-          structuredClone(encodeAurotroneStateWorkerError(wrapped, { includeOrdinary: true })),
+          structuredClone(encodeMaxStateWorkerError(wrapped, { includeOrdinary: true })),
         );
-        const failure = hydrateAurotroneStateWorkerError(received, { includeOrdinary: true });
+        const failure = hydrateMaxStateWorkerError(received, { includeOrdinary: true });
         if (phase === "bootstrap") {
           beforeRun.mockRejectedValueOnce(failure);
         } else {
@@ -1166,7 +1166,7 @@ describe("gateway run option collisions", () => {
         expect(startGatewayServer).toHaveBeenCalledTimes(phase === "server" ? 1 : 0);
         expect(runtimeErrors.join("\n")).toContain("uses schema version 25");
         expect(runtimeErrors.join("\n")).toMatch(
-          /Stop the service.*then run aurotrone doctor --fix, then start it again/s,
+          /Stop the service.*then run max doctor --fix, then start it again/s,
         );
         expect(await fs.readFile(pathname)).toEqual(original);
       } finally {
@@ -1187,7 +1187,7 @@ describe("gateway run option collisions", () => {
     );
     const error =
       kind === "state"
-        ? new AurotroneDatabaseSchemaPreflightError([
+        ? new MaxDatabaseSchemaPreflightError([
             {
               kind,
               path: "/tmp/newer.sqlite",
@@ -1216,12 +1216,12 @@ describe("gateway run option collisions", () => {
 
     expect(parkCurrentLaunchAgentForMaintenance).toHaveBeenCalledOnce();
     expect(offerInvalidConfigRecovery).not.toHaveBeenCalled();
-    if (error instanceof AurotroneDatabaseSchemaPreflightError) {
+    if (error instanceof MaxDatabaseSchemaPreflightError) {
       expect(runtimeErrors).toEqual([
         `Gateway failed to start: ${error.message} Parked the managed LaunchAgent.`,
       ]);
       expect(runtimeErrors[0]).toMatch(
-        /schema 999;.*was written by Aurotrone 9999\.1\.1;.*aurotrone update/s,
+        /schema 999;.*was written by Max 9999\.1\.1;.*max update/s,
       );
     } else {
       expect(runtimeErrors).toContain(
@@ -1230,7 +1230,7 @@ describe("gateway run option collisions", () => {
       expect(runtimeErrors.join("\n")).toContain("newer");
       expect(runtimeErrors.join("\n")).toContain("restore your pre-update backup");
       expect(runtimeErrors.join("\n")).toMatch(
-        /Stop the service.*then restore your pre-update backup created with aurotrone backup create, then start it again/s,
+        /Stop the service.*then restore your pre-update backup created with max backup create, then start it again/s,
       );
     }
     expect(triageAfterFailure).not.toHaveBeenCalled();
@@ -1241,7 +1241,7 @@ describe("gateway run option collisions", () => {
     configState.snapshot = failedGatewayRunConfigSnapshot();
     await expect(runGatewayCli(["gateway", "run"])).rejects.toThrow("__exit__:78");
     expect(runtimeErrors).toContain(
-      "Gateway start blocked: existing config is missing gateway.mode. Treat this as suspicious or clobbered config. Re-run `aurotrone onboard --mode local` or `aurotrone setup`, set gateway.mode=local manually, or pass --allow-unconfigured.",
+      "Gateway start blocked: existing config is missing gateway.mode. Treat this as suspicious or clobbered config. Re-run `max onboard --mode local` or `max setup`, set gateway.mode=local manually, or pass --allow-unconfigured.",
     );
     expect(runtimeErrors).toContain(`Config write audit: ${CONFIG_AUDIT_STORE_LABEL}`);
     expect(readConfigFileSnapshotWithPluginMetadata).toHaveBeenCalledOnce();
@@ -1251,7 +1251,7 @@ describe("gateway run option collisions", () => {
 
   it.each(gatewayRunReadFailures())("preserves $label", async (fixture) => {
     if (fixture.stage === "runtime") {
-      const config: AurotroneConfig = { gateway: { mode: "local", auth: { mode: "none" } } };
+      const config: MaxConfig = { gateway: { mode: "local", auth: { mode: "none" } } };
       configState.snapshot = runtimeSnapshot(config);
       runGatewayLoop.mockImplementationOnce(async ({ start }: GatewayLoopParams) => {
         await start();
@@ -1280,7 +1280,7 @@ describe("gateway run option collisions", () => {
   it("does not offer doctor repair after --allow-unconfigured reaches startup", async () => {
     const { createInvalidConfigError } = await import("../../config/io.invalid-config.js");
     startGatewayServer.mockRejectedValueOnce(
-      createInvalidConfigError("/tmp/aurotrone.json", "gateway.mode: invalid"),
+      createInvalidConfigError("/tmp/max.json", "gateway.mode: invalid"),
     );
 
     await expectExit(78);
@@ -1302,7 +1302,7 @@ describe("gateway run option collisions", () => {
       gateway: {
         auth: {
           mode: "password",
-          password: { source: "env", provider: "default", id: "AUROTRONE_GATEWAY_PASSWORD" },
+          password: { source: "env", provider: "default", id: "MAX_GATEWAY_PASSWORD" },
         },
       },
       secrets: { defaults: { env: "default" } },
@@ -1321,7 +1321,7 @@ describe("gateway run option collisions", () => {
 
   it("reads gateway password from --password-file", async () => {
     await withTempSecretFiles(
-      "aurotrone-gateway-run-",
+      "max-gateway-run-",
       { password: "pw_from_file\n" },
       async ({ passwordFile }) => {
         await runUnconfigured("--auth", "password", "--password-file", passwordFile ?? "");
@@ -1332,7 +1332,7 @@ describe("gateway run option collisions", () => {
     expect(options.auth?.mode).toBe("password");
     expect(options.auth?.password).toBe("pw_from_file"); // pragma: allowlist secret
     expect(runtimeErrors).not.toContain(
-      "Warning: --password can be exposed via process listings. Prefer --password-file or AUROTRONE_GATEWAY_PASSWORD.",
+      "Warning: --password can be exposed via process listings. Prefer --password-file or MAX_GATEWAY_PASSWORD.",
     );
   });
 
@@ -1340,13 +1340,13 @@ describe("gateway run option collisions", () => {
     await runUnconfigured("--auth", "password", "--password", "pw_inline");
 
     expect(runtimeErrors).toContain(
-      "Warning: --password can be exposed via process listings. Prefer --password-file or AUROTRONE_GATEWAY_PASSWORD.",
+      "Warning: --password can be exposed via process listings. Prefer --password-file or MAX_GATEWAY_PASSWORD.",
     );
   });
 
   it("rejects using both --password and --password-file", async () => {
     await withTempSecretFiles(
-      "aurotrone-gateway-run-",
+      "max-gateway-run-",
       { password: "pw_from_file\n" },
       async ({ passwordFile }) => {
         await expectExit(1, "--password", "pw_inline", "--password-file", passwordFile ?? "");

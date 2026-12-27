@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createPluginStateKeyedStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { runBoundedCodexAppServerTurn } from "./app-server/bounded-turn.js";
 import * as turns from "./app-server/bounded-turn.test-harness.js";
@@ -108,7 +108,7 @@ it.each([false, true])(
       await harness.client.closeAndWait();
       await index.close();
     }
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     readNative.mockClear();
     const restarted = createIndex();
     try {

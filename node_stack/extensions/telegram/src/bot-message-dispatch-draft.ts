@@ -1,10 +1,10 @@
 import {
   resolveChannelDraftStreamingChunking,
   resolveChannelStreamingBlockEnabled,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
-import type { BlockReplyContext } from "aurotrone/plugin-sdk/reply-runtime";
-import { createSubsystemLogger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/channel-outbound";
+import type { ReplyPayload } from "max/plugin-sdk/reply-payload";
+import type { BlockReplyContext } from "max/plugin-sdk/reply-runtime";
+import { createSubsystemLogger, logVerbose } from "max/plugin-sdk/runtime-env";
 import type {
   TelegramDispatchTurn as Turn,
   TelegramDispatchTurnConfig as TurnConfig,

@@ -1,7 +1,7 @@
-import { resolveHomeRelativePath } from "@aurotrone/fs-safe/advanced";
-import { getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import type { SecretFileReadOptions } from "@aurotrone/fs-safe/secret";
+import { resolveHomeRelativePath } from "@max/fs-safe/advanced";
+import { getFsSafeNativeConfig } from "@max/fs-safe/config";
+import { FsSafeError } from "@max/fs-safe/errors";
+import type { SecretFileReadOptions } from "@max/fs-safe/secret";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { resolveRuntimeProcessEntrypointUrl } from "./runtime-process-url.js";
 import type { SecretFileReadRequest, SecretFileReadReply } from "./secret-file-read.worker.js";
@@ -16,7 +16,7 @@ export async function readSecretFileInWorker(
   const state = resolveGlobalSingleton<{
     pool?: WorkerTaskPool<SecretFileReadRequest, SecretFileReadReply>;
   }>(
-    Symbol.for("aurotrone.secretFileReads"),
+    Symbol.for("max.secretFileReads"),
     () => ({}),
     async (owned) => {
       await owned.pool?.close();

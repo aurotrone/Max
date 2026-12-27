@@ -1,11 +1,11 @@
-import type { DecisionBatchV2, DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
-import { fetchWithProviderHttpGuard } from "aurotrone/plugin-sdk/provider-http";
+import type { DecisionBatchV2, DecisionProviderContextV2 } from "max/plugin-sdk/decisions";
+import { fetchWithProviderHttpGuard } from "max/plugin-sdk/provider-http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildLiquidDecisionProvider } from "./decision-provider.js";
 
 // mock-isolation: synthetic native responses exercise adapter policy without billed inference.
-vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>()),
+vi.mock("max/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-http")>()),
   fetchWithProviderHttpGuard: vi.fn(),
 }));
 

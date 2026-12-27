@@ -8,7 +8,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { createOAuthRefreshCredential } from "../auth-profiles/credential-fixtures.test-support.js";
@@ -52,7 +52,7 @@ function expectMockArgFields(
 
 vi.mock("../model-selection.js", async () => ({
   ...(await vi.importActual<typeof import("../model-selection.js")>("../model-selection.js")),
-  isCliProvider: (provider: string, _cfg?: AurotroneConfig) => {
+  isCliProvider: (provider: string, _cfg?: MaxConfig) => {
     const normalized = provider.trim().toLowerCase();
     return (
       normalized === "claude-cli" ||
@@ -79,7 +79,7 @@ describe("embedded attempt harness pinning", () => {
   let tmpDir: string;
 
   beforeEach(async () => {
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-embedded-attempt-"));
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-embedded-attempt-"));
     runCliAgentMock.mockReset();
     runEmbeddedAgentMock
       .mockReset()
@@ -127,7 +127,7 @@ describe("embedded attempt harness pinning", () => {
   });
 
   it("renders the user turn's configured owners on a subagent completion turn", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       commands: { ownerAllowFrom: ["telegram:111", "discord:222", "333"] },
     };
     const userTurn = await resolveCommandAuthorizationAsync({
@@ -167,7 +167,7 @@ describe("embedded attempt harness pinning", () => {
   it.each(["webchat", "discord"])(
     "renders the stored route's owners on a %s turn",
     async (channel) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         commands: { ownerAllowFrom: ["telegram:111", "discord:222", "333"] },
       };
       const delivery = normalizeSessionDeliveryState({
@@ -237,7 +237,7 @@ describe("embedded attempt harness pinning", () => {
     expect(runCliAgentMock).toHaveBeenCalledOnce();
   });
 
-  it.each(["aurotrone", "codex"] as const)(
+  it.each(["max", "codex"] as const)(
     "forwards persisted Access choices to %s command turns",
     async (runtime) => {
       for (const program of ["standard", "daybreak_blue"] as const) {
@@ -337,8 +337,8 @@ describe("embedded attempt harness pinning", () => {
   });
 
   it("honors a runtime request without promoting observations to a pin (owner model-owner)", async () => {
-    const sessionEntry = makeSessionEntry("explicit-aurotrone-session", {
-      agentRuntimeOverride: "aurotrone",
+    const sessionEntry = makeSessionEntry("explicit-max-session", {
+      agentRuntimeOverride: "max",
       agentHarnessId: "codex",
       modelSelectionLocked: true,
       pluginOwnerId: "model-owner",
@@ -346,7 +346,7 @@ describe("embedded attempt harness pinning", () => {
     const modelThinkingCapability = {
       provider: "openai",
       modelId: "gpt-5.6-sol",
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       route: {
         api: "openai-responses",
         baseUrl: "https://api.openai.com/v1",
@@ -360,9 +360,9 @@ describe("embedded attempt harness pinning", () => {
       modelOverride: "gpt-5.6-sol",
       modelThinkingCapability,
       sessionEntry,
-      agentHarnessRuntimeOverride: "aurotrone",
+      agentHarnessRuntimeOverride: "max",
       resolvedThinkLevel: "max",
-      runId: "run-explicit-aurotrone-runtime",
+      runId: "run-explicit-max-runtime",
     });
 
     expectMockArgFields(runEmbeddedAgentMock, {
@@ -370,7 +370,7 @@ describe("embedded attempt harness pinning", () => {
       model: "gpt-5.6-sol",
       modelThinkingCapability,
       agentHarnessId: undefined,
-      agentHarnessRuntimeOverride: "aurotrone",
+      agentHarnessRuntimeOverride: "max",
       thinkLevel: "max",
     });
   });

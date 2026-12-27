@@ -767,7 +767,7 @@ prepare_validate_commit() {
   local subject
   subject=$(pr_git log -1 --pretty=%s)
 
-  if echo "$subject" | rg -qi "(^|[[:space:]])aurotrone#$pr_number([[:space:]]|$)|\\(#$pr_number\\)"; then
+  if echo "$subject" | rg -qi "(^|[[:space:]])max#$pr_number([[:space:]]|$)|\\(#$pr_number\\)"; then
     echo "ERROR: prep commit subject should not include PR number metadata"
     exit 1
   fi
@@ -1011,8 +1011,8 @@ prepare_publish_for_proof() {
   PREP_PROOF_PENDING_FINDINGS=$(printf '%s\n' "$proof" | jq -er '[.pendingFindings[].id] | sort | join(",")') || return 1
   # Exact commit identity is the artifact producer's input. Neither an unsigned
   # override nor GitHub's same-tree GraphQL alias can satisfy this purpose.
-  case "${AUROTRONE_PR_PUSH_MODE:-auto}" in auto|git) ;; *) echo "Proof publication requires exact Git transport." >&2; return 1 ;; esac
-  [ "${AUROTRONE_ALLOW_UNSIGNED_GIT_PUSH:-}" != 1 ] || { echo "Unsigned publication is unavailable for proof." >&2; return 1; }
+  case "${MAX_PR_PUSH_MODE:-auto}" in auto|git) ;; *) echo "Proof publication requires exact Git transport." >&2; return 1 ;; esac
+  [ "${MAX_ALLOW_UNSIGNED_GIT_PUSH:-}" != 1 ] || { echo "Unsigned publication is unavailable for proof." >&2; return 1; }
   pr_git verify-commit "$head" >/dev/null 2>&1 || return 1
   # Reconciliation may advance the transport lease to HEAD. Keep signature
   # admission anchored to the review's original lease, including on a no-op.

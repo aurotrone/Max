@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core";
 import { Value } from "typebox/value";
 import type { AgentMessage } from "../../packages/agent-core/src/types.js";
 import {
@@ -193,8 +193,8 @@ export function toWorkerTranscriptMessage(
 ): WorkerMessageProjection<WorkerTranscriptMessage> | undefined {
   if (
     message.role === "custom" &&
-    (message.customType === "aurotrone.runtime-context" ||
-      message.customType === "aurotrone.system-update") &&
+    (message.customType === "max.runtime-context" ||
+      message.customType === "max.system-update") &&
     purpose !== "inference"
   ) {
     const { role, customType, content, display, details, timestamp } = message;

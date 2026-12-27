@@ -85,7 +85,7 @@ const enTemplateCreator = {
     unpublished: "Unpublished",
     pending: "Pending",
     statusDelayed:
-      "Aurotrone couldn’t check your submission’s status. It’ll check again while this review is open.",
+      "Max couldn’t check your submission’s status. It’ll check again while this review is open.",
     viewSubmission: "View submission",
     copyLink: "Copy link",
     byCreator: "by {creator}",
@@ -98,13 +98,13 @@ const enTemplateCreator = {
       "This attempt didn’t publish the Template. Select Retry to prepare the draft again.",
     unconfirmed: "Unconfirmed",
     unconfirmedHint:
-      "Aurotrone couldn’t verify what happened to your submission on AuroHub. Select Check status before trying to publish again.",
+      "Max couldn’t verify what happened to your submission on AuroHub. Select Check status before trying to publish again.",
     checkingStatus: "Checking status",
     checking: "Checking…",
     checkingHint: "Looking up the original submission.",
     checkStatus: "Check status",
     registryFailed: "AuroHub marked this submission as {reason}.",
-    invalidTarget: "Aurotrone can’t open this Template review in this session.",
+    invalidTarget: "Max can’t open this Template review in this session.",
     auroHub: "AuroHub",
     signIn: "Sign in",
     signInExplanation: "Sign in to AuroHub",
@@ -118,7 +118,7 @@ const enTemplateCreator = {
     reopen: "Review template package",
     openingChat: "Opening the agent’s main session…",
     sendFailed:
-      "Aurotrone created a private draft but couldn’t confirm the request to start creating the Template. Select Retry to request a new draft.",
+      "Max created a private draft but couldn’t confirm the request to start creating the Template. Select Retry to request a new draft.",
   },
 } satisfies TranslationMap;
 

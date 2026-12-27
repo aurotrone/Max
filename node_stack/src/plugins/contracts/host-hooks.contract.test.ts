@@ -1,10 +1,10 @@
 import path from "node:path";
 import { setImmediate as waitForPluginEventHandlers } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   createPluginRegistryFixture,
   registerTestPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-contracts";
+} from "max/plugin-sdk/plugin-test-contracts";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import {
   PROTOCOL_VERSION,
@@ -68,7 +68,7 @@ import {
   getTrustedToolPolicyMatcherScope,
   runTrustedToolPolicies,
 } from "../trusted-tool-policy.js";
-import type { AurotronePluginApi } from "../types.js";
+import type { MaxPluginApi } from "../types.js";
 import { registerHostHookFixture } from "./host-hook-fixture.js";
 import { hostHookUiProjection } from "./test-helpers/host-hook-ui-projection.js";
 
@@ -126,7 +126,7 @@ const sharedJob = { id: "shared-job", sessionKey: "agent:main:main", kind: "moni
 function schedulerFixture(
   id: string,
   name: string,
-  cleanup?: Parameters<AurotronePluginApi["registerSessionSchedulerJob"]>[0]["cleanup"],
+  cleanup?: Parameters<MaxPluginApi["registerSessionSchedulerJob"]>[0]["cleanup"],
 ) {
   return registerFixture({ id, name }, (api) => {
     api.registerSessionSchedulerJob({ ...sharedJob, cleanup });
@@ -161,7 +161,7 @@ function makePolicy(
 }
 
 function sessionExtension(
-  overrides: Partial<Parameters<AurotronePluginApi["registerSessionExtension"]>[0]> = {},
+  overrides: Partial<Parameters<MaxPluginApi["registerSessionExtension"]>[0]> = {},
 ) {
   return { namespace: "workflow", description: "Fixture workflow state", ...overrides };
 }
@@ -206,7 +206,7 @@ type HostHookStateFixture = {
   tempConfig: { session: { store: string } } & Record<string, unknown>;
 };
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-host-hooks-scope-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-host-hooks-scope-");
 
 async function withHostHookState(
   run: (fixture: HostHookStateFixture) => Promise<void>,
@@ -218,7 +218,7 @@ async function withHostHookState(
   const stateDir = sessionDirs.make();
   const storePath = path.join(stateDir, "sessions.json");
   const tempConfig = createTempConfig(storePath);
-  await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
     await withTempConfig({
       cfg: tempConfig,
       run: async () => await run({ storePath, tempConfig }),
@@ -303,7 +303,7 @@ describe("host-hook fixture plugin contract", () => {
         id: "scoped-middleware",
         name: "Scoped Middleware",
         origin: "bundled",
-        contracts: { agentToolResultMiddleware: ["aurotrone", "codex"] },
+        contracts: { agentToolResultMiddleware: ["max", "codex"] },
       },
       (api) => {
         api.registerAgentToolResultMiddleware(handler, {
@@ -311,7 +311,7 @@ describe("host-hook fixture plugin contract", () => {
           matcher: ["exec"],
         });
         api.registerAgentToolResultMiddleware(handler, {
-          runtimes: ["aurotrone"],
+          runtimes: ["max"],
           matcher: ["apply_patch"],
         });
       },
@@ -328,14 +328,14 @@ describe("host-hook fixture plugin contract", () => {
     };
     await registration.handler({ ...event, toolName: "exec" }, { runtime: "codex" });
     await registration.handler({ ...event, toolName: "apply_patch" }, { runtime: "codex" });
-    await registration.handler({ ...event, toolName: "apply_patch" }, { runtime: "aurotrone" });
-    await registration.handler({ ...event, toolName: "exec" }, { runtime: "aurotrone" });
+    await registration.handler({ ...event, toolName: "apply_patch" }, { runtime: "max" });
+    await registration.handler({ ...event, toolName: "exec" }, { runtime: "max" });
 
     expect(registry.registry.agentToolResultMiddlewares).toHaveLength(1);
     expect(handler).toHaveBeenCalledTimes(2);
     expect(handler.mock.calls.map(([call, ctx]) => [call.toolName, ctx.runtime])).toEqual([
       ["exec", "codex"],
-      ["apply_patch", "aurotrone"],
+      ["apply_patch", "max"],
     ]);
   });
 
@@ -432,10 +432,10 @@ describe("host-hook fixture plugin contract", () => {
   });
 
   it.each([
-    ["official npm", "global", undefined, "/tmp/.aurotrone/npm/node_modules/@aurotrone/codex", true],
-    ["official AuroHub", "global", "@aurotrone/codex", "/tmp/.aurotrone/extensions/codex", true],
-    ["unofficial global", "global", undefined, "/tmp/.aurotrone/extensions/codex", false],
-    ["workspace spoof", "workspace", "@aurotrone/codex", "/tmp/workspace/codex", false],
+    ["official npm", "global", undefined, "/tmp/.max/npm/node_modules/@max/codex", true],
+    ["official AuroHub", "global", "@max/codex", "/tmp/.max/extensions/codex", true],
+    ["unofficial global", "global", undefined, "/tmp/.max/extensions/codex", false],
+    ["workspace spoof", "workspace", "@max/codex", "/tmp/workspace/codex", false],
   ] as const)(
     "checks reserved /codex ownership for %s plugins",
     (_label, origin, packageName, rootDir, allowed) => {
@@ -496,7 +496,7 @@ describe("host-hook fixture plugin contract", () => {
     );
   });
 
-  it("scopes trusted policies through canonical Aurotrone tool ids", async () => {
+  it("scopes trusted policies through canonical Max tool ids", async () => {
     const evaluate = vi.fn(() => ({ block: true, blockReason: "covered" }));
     const registry = policyRegistry(evaluate);
     expectDefined(registry.trustedToolPolicies[0], "trusted policy").policy.matcher = ["exec"];
@@ -1633,8 +1633,8 @@ describe("host-hook fixture plugin contract", () => {
     const config = { plugins: { entries: { [id]: { hooks: { allowConversationAccess: true } } } } };
     const root = createPluginRegistryFixture(config);
     const scoped = inspectionRegistry();
-    let rootApi!: AurotronePluginApi;
-    let scopedApi!: AurotronePluginApi;
+    let rootApi!: MaxPluginApi;
+    let scopedApi!: MaxPluginApi;
     let observing = false;
     const observations: unknown[] = [];
     const writes: boolean[] = [];
@@ -1727,7 +1727,7 @@ describe("host-hook fixture plugin contract", () => {
     const registry = inspectionRegistry();
     const config = {};
     const job = { id: "snapshot-job", sessionKey: "agent:main:main", kind: "monitor" };
-    let handle: ReturnType<AurotronePluginApi["registerSessionSchedulerJob"]> | undefined;
+    let handle: ReturnType<MaxPluginApi["registerSessionSchedulerJob"]> | undefined;
     registerInto({ registry, config }, { id: "snapshot-fixture" }, (api) => {
       handle = api.registerSessionSchedulerJob(job);
     });

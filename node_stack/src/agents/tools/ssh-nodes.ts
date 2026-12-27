@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { readAgentConfigEntry, tryResolveSoleAgentId } from "../agent-scope-config.js";
 
-export function resolveAgentSshNodes(config?: AurotroneConfig, agentId?: string) {
+export function resolveAgentSshNodes(config?: MaxConfig, agentId?: string) {
   const nodes = config?.gateway?.nodes?.ssh;
   if (!nodes || !config?.agents?.entries) {
     return nodes;

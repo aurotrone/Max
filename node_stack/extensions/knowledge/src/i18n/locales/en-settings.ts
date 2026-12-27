@@ -80,7 +80,7 @@ export default {
     },
     useShared: {
       title: "Use a shared store for {agent}",
-      blocked: "Aurotrone can’t open this store. It needs recovery before you can select it.",
+      blocked: "Max can’t open this store. It needs recovery before you can select it.",
       unassigned: "No agents assigned",
       effect: "{agent} will use {store}.",
       effectMoved: "{agent} will use {store}. Nothing from {current} will be moved or merged.",
@@ -96,7 +96,7 @@ export default {
       title: "Use own store for {agent}",
       needsRecovery: "{agent}’s previous store needs recovery",
       needsRecoveryBody:
-        "Aurotrone can’t open the previous store. You can’t switch back to it or replace it here.",
+        "Max can’t open the previous store. You can’t switch back to it or replace it here.",
       asLeft: "{store}, as it was left.",
       newBody: "Created on first authorized use. Viewing it here doesn’t create it.",
       keptOne: "Nothing in {store} is copied or removed; {agents} keeps using it.",
@@ -118,7 +118,7 @@ export default {
       changesValue: "Made by {agents} in chat. These pages only read.",
       live: "Live",
       watching: "Watching for changes · checked {time}",
-      watchUnavailable: "Aurotrone can’t watch for store changes. Status checked at {time}.",
+      watchUnavailable: "Max can’t watch for store changes. Status checked at {time}.",
       notWatching: "Not watching · checked {time}",
       records: "Records",
       recordsValue: "{count} current",
@@ -246,7 +246,7 @@ export default {
     },
     unavailable: "Couldn’t load this store’s vocabulary",
     unavailableBody:
-      "You can still read your records, but Aurotrone can’t check their types. Select Review issues for details.",
+      "You can still read your records, but Max can’t check their types. Select Review issues for details.",
     reviewIssues: "Review issues",
     issueOne: "{count} issue needs attention in this vault.",
     issues: "{count} issues need attention in this vault.",
@@ -310,6 +310,6 @@ export default {
     noSession: "Session details aren’t available yet.",
     noStore: "No Knowledge store is available for this agent.",
     empty: "No activity yet.",
-    refreshFailed: "Aurotrone couldn’t load the requested session activity.",
+    refreshFailed: "Max couldn’t load the requested session activity.",
   },
 };

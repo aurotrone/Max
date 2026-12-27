@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { getFileExtension } from "aurotrone/plugin-sdk/media-mime";
-import { createChannelPreflightAudio } from "aurotrone/plugin-sdk/media-understanding-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { getFileExtension } from "max/plugin-sdk/media-mime";
+import { createChannelPreflightAudio } from "max/plugin-sdk/media-understanding-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 type DiscordAudioAttachment = {
   content_type?: string;
@@ -58,7 +58,7 @@ export async function resolveDiscordPreflightAudioMentionContext(params: {
   sessionKey: string;
   shouldRequireMention: boolean;
   mentionRegexes: RegExp[];
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   abortSignal?: AbortSignal;
 }) {
   const audioAttachments = Array.isArray(params.message.attachments)

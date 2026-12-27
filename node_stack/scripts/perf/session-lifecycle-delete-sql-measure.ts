@@ -44,9 +44,9 @@ const indexes = [
     sql: "CREATE INDEX IF NOT EXISTS idx_agent_conversation_deliveries_source_session ON conversation_deliveries(source_session_key, operation_id)",
   },
 ];
-const schemaUrl = new URL("../../src/state/aurotrone-agent-schema.ts", import.meta.url);
+const schemaUrl = new URL("../../src/state/max-agent-schema.ts", import.meta.url);
 const schema = readFileSync(
-  new URL("../../src/state/aurotrone-agent-schema.sql", import.meta.url),
+  new URL("../../src/state/max-agent-schema.sql", import.meta.url),
   "utf8",
 );
 const baselineSchema = indexes.reduce(
@@ -59,7 +59,7 @@ registerHooks({
     return url === schemaUrl.href
       ? {
           format: "module",
-          source: `export const AUROTRONE_AGENT_SCHEMA_SQL = ${JSON.stringify(baselineSchema)};`,
+          source: `export const MAX_AGENT_SCHEMA_SQL = ${JSON.stringify(baselineSchema)};`,
           shortCircuit: true,
         }
       : nextLoad(url, context);
@@ -70,27 +70,27 @@ const options = {
   path: path.join(root, "agent.sqlite"),
   env: {
     ...process.env,
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_STATE_DIR: root,
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
   },
 };
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_CONFIG_PATH: options.env.AUROTRONE_CONFIG_PATH,
+  MAX_STATE_DIR: root,
+  MAX_CONFIG_PATH: options.env.MAX_CONFIG_PATH,
 });
-writeFileSync(options.env.AUROTRONE_CONFIG_PATH, "{}\n");
+writeFileSync(options.env.MAX_CONFIG_PATH, "{}\n");
 const {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-  closeAurotroneAgentDatabasesAsync,
-} = await import("../../src/state/aurotrone-agent-db.js");
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+  closeMaxAgentDatabasesAsync,
+} = await import("../../src/state/max-agent-db.js");
 const { readLifecycleTargetSnapshot } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { readSessionStateDeleteSnapshot } =
   await import("../../src/config/sessions/session-accessor.sqlite-delete-snapshot.js");
 const { reclaimSqliteSessionInTransaction, resolveSessionReclamationDatabaseOptions } =
   await import("../../src/config/sessions/session-accessor.sqlite-reclamation.js");
-const database = openAurotroneAgentDatabase(options);
+const database = openMaxAgentDatabase(options);
 const { db } = database;
 const outputs: unknown[] = [];
 const record = (value: unknown) => {
@@ -110,7 +110,7 @@ const node = db.prepare(
 const window = db.prepare(
   "INSERT INTO session_windows(session_id,session_key,created_at,updated_at) VALUES(?,?,1,1)",
 );
-runAurotroneAgentWriteTransaction(() => {
+runMaxAgentWriteTransaction(() => {
   for (let index = 0; index < sessionCount; index++) {
     node.run(key(index), id(index), JSON.stringify({ sessionId: id(index), updatedAt: 1 }));
     window.run(id(index), key(index));
@@ -161,7 +161,7 @@ const payload = JSON.stringify({
   },
 });
 for (let offset = 0; offset < transcriptRows; offset += 2000) {
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     () => {
       for (let index = offset; index < Math.min(offset + 2000, transcriptRows); index++) {
         transcript.run(id(index % sessionCount), Math.floor(index / sessionCount) + 1, payload);
@@ -266,7 +266,7 @@ const plan: Extract<SqliteSessionReclamationPlan, { kind: "entry" }> = {
 };
 function remove(deletionPlan = plan, removedNode = true) {
   try {
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       () => {
         const result = reclaimSqliteSessionInTransaction(deletionPlan);
         assert(result.kind === "entry" && result.value.deleted);
@@ -384,7 +384,7 @@ try {
       "Native owner/kernel with rollback; no worker transport, production tail attribution, native allocation, or btrfs/workspace proof. Transcript payload digest samples one untouched session; exact row counts cover all transcripts.",
   });
   indexArm(true);
-  runAurotroneAgentWriteTransaction(() => {
+  runMaxAgentWriteTransaction(() => {
     db.prepare(
       "INSERT INTO board_tabs(session_key,tab_id,title,position,created_by,revision) VALUES(?,'synthetic','Synthetic',0,'user',1)",
     ).run(targetKey);
@@ -421,5 +421,5 @@ try {
   assert.equal(scalar("SELECT count(*) AS n FROM board_widgets"), 48);
 } finally {
   inspector.disconnect();
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
 }

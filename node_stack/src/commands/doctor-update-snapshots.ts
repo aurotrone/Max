@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { formatByteSize } from "@aurotrone/normalization-core";
+import { formatByteSize } from "@max/normalization-core";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { hasErrnoCode } from "../infra/errno.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { formatUpdateCleanupCommand } from "../infra/update-maintenance.js";
 import { resolveNpmGlobalPrefixLayoutFromGlobalRoot } from "../infra/update-npm-prefix.js";
 import { isUpdateDoctorLintPass } from "./doctor/shared/update-phase.js";
 
-const SNAPSHOT_NAME = /^\.aurotrone[.-]package-backup-.*\.databases$/u;
+const SNAPSHOT_NAME = /^\.max[.-]package-backup-.*\.databases$/u;
 const MAX_ROOT_ENTRIES = 1024;
 const MAX_SIZE_ENTRIES = 4096;
 const MAX_DEPTH = 32;
@@ -20,7 +20,7 @@ export async function collectUpdateSnapshotHealthFindings(
   if (isUpdateDoctorLintPass(env)) {
     return [];
   }
-  const packageRoot = await resolveAurotronePackageRoot({
+  const packageRoot = await resolveMaxPackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
   });
@@ -58,7 +58,7 @@ export async function collectUpdateSnapshotHealthFindings(
           {
             checkId: "core/doctor/update-snapshots",
             severity: "warning",
-            message: `Inspection was incomplete; retained pre-migration database snapshots may remain. Manually list the npm global root ${layout.globalRoot}, including hidden entries, and check for .aurotrone.package-backup-*.databases and .aurotrone-package-backup-*.databases directories.`,
+            message: `Inspection was incomplete; retained pre-migration database snapshots may remain. Manually list the npm global root ${layout.globalRoot}, including hidden entries, and check for .max.package-backup-*.databases and .max-package-backup-*.databases directories.`,
           },
         ]
       : [];

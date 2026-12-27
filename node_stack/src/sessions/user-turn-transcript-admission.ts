@@ -233,14 +233,14 @@ export function projectUserTurnRequesterOrigin<T extends PersistedUserTurnMessag
   if (!candidate) {
     return candidate;
   }
-  const { requesterOrigin: _previousOrigin, ...metadata } = candidate["__aurotrone"] ?? {};
+  const { requesterOrigin: _previousOrigin, ...metadata } = candidate["__max"] ?? {};
   if (requesterOrigin) {
     metadata.requesterOrigin = requesterOrigin;
   }
   const next = { ...candidate };
-  delete next["__aurotrone"];
+  delete next["__max"];
   if (Object.keys(metadata).length > 0) {
-    next["__aurotrone"] = metadata;
+    next["__max"] = metadata;
   }
   return next;
 }

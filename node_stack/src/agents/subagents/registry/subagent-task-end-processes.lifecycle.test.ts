@@ -87,8 +87,8 @@ async function startChildProcesses(childKey: string, runId?: string): Promise<nu
   const pidOf = (text: string | undefined) => Number(/PID=(\d+)/.exec(text ?? "")?.[1]);
   return withEnvAsync(
     {
-      AUROTRONE_SERVICE_MARKER: "task-end-test",
-      AUROTRONE_EXEC_SHELL_SNAPSHOT: "0",
+      MAX_SERVICE_MARKER: "task-end-test",
+      MAX_EXEC_SHELL_SNAPSHOT: "0",
       SHELL: "/bin/sh",
     },
     async () => {

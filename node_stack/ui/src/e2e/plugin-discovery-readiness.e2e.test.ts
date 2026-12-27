@@ -68,7 +68,7 @@ suite.define(() => {
         await gateway.waitForRequest("plugins.catalog.browse", { match: { query: "matrix" } });
         const error = results.getByRole("status").filter({ hasText: remoteError });
         await error.waitFor();
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const artifacts = createControlUiE2eArtifactDir("plugin-discovery-readiness");
           const frame = await takeControlUiScreenshotFrame(page, results, [query, error], {
             elements: [results],

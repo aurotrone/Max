@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { AgentModelConfig } from "../../../src/config/types.agents-shared.js";
 
 export function readModelSetting(value: unknown): AgentModelConfig | null {

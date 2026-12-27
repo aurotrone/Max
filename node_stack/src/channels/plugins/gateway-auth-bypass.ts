@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { tryLoadActivatedBundledPluginPublicSurfaceModule } from "../../plugin-sdk/facade-runtime.js";
 
 type GatewayAuthBypassApi = {
-  resolveGatewayAuthBypassPaths?: (params: { cfg: AurotroneConfig }) => readonly unknown[];
+  resolveGatewayAuthBypassPaths?: (params: { cfg: MaxConfig }) => readonly unknown[];
 };
 
 const GATEWAY_AUTH_API_ARTIFACT_BASENAME = "gateway-auth-api.js";
@@ -24,7 +24,7 @@ async function loadChannelGatewayAuthApi(channelId: string): Promise<GatewayAuth
 
 export async function resolveBundledChannelGatewayAuthBypassPaths(params: {
   channelId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): Promise<string[]> {
   const api = await loadChannelGatewayAuthApi(params.channelId);
   const paths = api?.resolveGatewayAuthBypassPaths?.({ cfg: params.cfg }) ?? [];

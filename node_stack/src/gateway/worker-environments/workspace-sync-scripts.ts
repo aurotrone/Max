@@ -46,8 +46,8 @@ if [ "$actual" != "$base" ]; then
   printf '%s\n' 'worker git base does not match the synced pack' >&2
   exit 2
 fi
-git update-ref refs/heads/aurotrone-worker "$base"
-git symbolic-ref HEAD refs/heads/aurotrone-worker
+git update-ref refs/heads/max-worker "$base"
+git symbolic-ref HEAD refs/heads/max-worker
 git read-tree "$base"
 git ls-files --stage -z | node -e '
 const childProcess = require("node:child_process");
@@ -73,7 +73,7 @@ if [ -n "$author_email" ]; then git config user.email "$author_email"; fi
 
 export const WORKSPACE_MANIFEST_PROGRAM = String.raw`const crypto = require("node:crypto");
 const fs = manifestFilesystem;
-const captureDiagnostics = require("node:diagnostics_channel").channel("aurotrone.workspace.capture.step");
+const captureDiagnostics = require("node:diagnostics_channel").channel("max.workspace.capture.step");
 const path = require("node:path");
 ${WORKSPACE_PATH_EXCLUSIONS_JS}
 ${WORKSPACE_HASH_MEMO_JS}
@@ -134,7 +134,7 @@ const hashMemo = readHashMemo();
 // Block-level forks preserve inode/timestamps; a changed device or stat fact misses.
 // Accept same-size, same-mtime, same-ctime edits, as with the in-process memo.
 const memoFiles = [
-  ...priorManifestDigests.map((digest) => path.join(process.env.HOME, ".aurotrone-worker", "manifests", digest + ".memo")),
+  ...priorManifestDigests.map((digest) => path.join(process.env.HOME, ".max-worker", "manifests", digest + ".memo")),
   ...process.argv.slice(4).filter((value) => value.startsWith("memo:")).map((value) => value.slice(5)),
 ];
 for (const memoFile of memoFiles) {
@@ -335,7 +335,7 @@ async function initializeBuildCacheInputs() {
   for (const relative of await nulPaths(["--full-name", "--cached"])) {
     retainBuildCacheInput(relative);
   }
-  const manifestRoot = path.join(process.env.HOME, ".aurotrone-worker", "manifests");
+  const manifestRoot = path.join(process.env.HOME, ".max-worker", "manifests");
   for (const digest of priorManifestDigests) {
     for (const entry of readPriorManifestEntries(manifestRoot, digest)) {
       if (!entry || typeof entry.path !== "string") fail("invalid prior workspace manifest entry");
@@ -352,7 +352,7 @@ async function eligiblePaths(ignoredPaths) {
   const selected = new Set();
   let selectedPathBytes = 0;
   function addSelected(relative) {
-    if (relative === ".aurotrone-base.pack" || selected.has(relative)) return;
+    if (relative === ".max-base.pack" || selected.has(relative)) return;
     if (selected.size + 1 > MAX_WORKSPACE_GIT_CANDIDATES) {
       fail("worker workspace has too many Git path candidates");
     }
@@ -377,7 +377,7 @@ async function eligiblePaths(ignoredPaths) {
   }
   for (const candidate of included) addSelected(candidate);
   for (const priorManifestDigest of priorManifestDigests) {
-    const manifestRoot = path.join(process.env.HOME, ".aurotrone-worker", "manifests");
+    const manifestRoot = path.join(process.env.HOME, ".max-worker", "manifests");
     const priorEntries = readPriorManifestEntries(manifestRoot, priorManifestDigest);
     for (const entry of priorEntries) {
       if (!entry || typeof entry.path !== "string") fail("invalid prior workspace manifest entry");
@@ -538,7 +538,7 @@ function preserveWindowsFileModes(entries, manifestRoot) {
 }
 async function main() {
   assertManifestCurrent();
-  const workerRoot = path.join(process.env.HOME, ".aurotrone-worker");
+  const workerRoot = path.join(process.env.HOME, ".max-worker");
   const manifestRoot = path.join(workerRoot, "manifests");
   ensurePrivateDirectory(workerRoot);
   ensurePrivateDirectory(manifestRoot);

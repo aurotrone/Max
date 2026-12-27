@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord, readStringField } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord, readStringField } from "@max/normalization-core/record-coerce";
 import {
   hasAgentRosterProperty,
   listAgentEntries,
@@ -31,7 +31,7 @@ import {
   hasUnresolvedConfigPathInSubtree,
 } from "./resolution-facts.js";
 import { projectRuntimeChangesOntoSource } from "./source-value-projection.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 const getPathValue = (root: unknown, path: readonly string[]) =>
   readObjectPath(root, path, "bounded");
@@ -875,12 +875,12 @@ function shouldPersistCanonicalAgentRoster(params: {
     return true;
   }
   const runtimeRoster = toAgentEntriesRecord(
-    listAgentEntries(params.runtimeConfig as AurotroneConfig),
+    listAgentEntries(params.runtimeConfig as MaxConfig),
   );
   const sourceRoster = toAgentEntriesRecord(
-    listAgentEntries(params.sourceConfig as AurotroneConfig),
+    listAgentEntries(params.sourceConfig as MaxConfig),
   );
-  const nextRoster = toAgentEntriesRecord(listAgentEntries(params.nextConfig as AurotroneConfig));
+  const nextRoster = toAgentEntriesRecord(listAgentEntries(params.nextConfig as MaxConfig));
   return (
     !isDeepStrictEqual(runtimeRoster, nextRoster) && !isDeepStrictEqual(sourceRoster, nextRoster)
   );
@@ -895,7 +895,7 @@ function assertCanonicalAgentRosterRetainsEntries(params: {
     (params.allowedRemovals ?? []).map((agentId) => normalizeAgentId(agentId)),
   );
   const canonicalIds = new Set(
-    listAgentEntries(params.canonicalConfig as AurotroneConfig).map((entry) =>
+    listAgentEntries(params.canonicalConfig as MaxConfig).map((entry) =>
       normalizeAgentId(entry.id),
     ),
   );
@@ -903,7 +903,7 @@ function assertCanonicalAgentRosterRetainsEntries(params: {
   const currentEntries =
     currentRoster?.kind === "list" && Array.isArray(currentRoster.value)
       ? projectLegacyAgentRosterEntries(currentRoster.value).entries
-      : listAgentEntries(params.currentConfig as AurotroneConfig);
+      : listAgentEntries(params.currentConfig as MaxConfig);
   const droppedIds = currentEntries
     .filter((entry) => {
       const agentId = normalizeAgentId(entry.id);
@@ -936,7 +936,7 @@ function containsAuthoredRosterReference(value: unknown, includeEnvStrings: bool
 }
 
 function indexAgentRosterSourcePaths(
-  config: AurotroneConfig,
+  config: MaxConfig,
   legacyIdsByIndex: ReadonlyMap<number, string>,
 ): Map<string, string> {
   return new Map(
@@ -1073,7 +1073,7 @@ function readLegacyAgentList(config: unknown): unknown[] | undefined {
 function indexAgentRosterForWrite(config: unknown, legacyIdsByIndex: ReadonlyMap<number, string>) {
   const list = readLegacyAgentList(config);
   if (!list) {
-    return toAgentEntriesRecord(listAgentEntries(config as AurotroneConfig)) as Record<
+    return toAgentEntriesRecord(listAgentEntries(config as MaxConfig)) as Record<
       string,
       unknown
     >;
@@ -1111,7 +1111,7 @@ function canonicalizeAgentRosterForExplicitWrite(params: {
   const runtimeEntries = indexAgentRosterForWrite(params.runtimeConfig, legacyIdsByIndex);
   const sourceEntries = indexAgentRosterForWrite(params.sourceConfig, legacyIdsByIndex);
   const nextEntries = toAgentEntriesRecord(
-    listAgentEntries(params.nextConfig as AurotroneConfig),
+    listAgentEntries(params.nextConfig as MaxConfig),
   ) as Record<string, unknown>;
   const explicitList = readLegacyAgentList(params.valueSource);
   const rosterFactOwner = coerceConfig(
@@ -1203,7 +1203,7 @@ function canonicalizeAgentRosterForExplicitWrite(params: {
           return [[id, config]];
         }),
       )
-    : (toAgentEntriesRecord(listAgentEntries(params.valueSource as AurotroneConfig)) as Record<
+    : (toAgentEntriesRecord(listAgentEntries(params.valueSource as MaxConfig)) as Record<
         string,
         unknown
       >);
@@ -1511,7 +1511,7 @@ export function resolvePersistCandidateForWrite(
       ? setPathValue(
           projectedAuthoredRoster,
           ["agents", "entries"],
-          toAgentEntriesRecord(listAgentEntries(params.sourceConfig as AurotroneConfig)),
+          toAgentEntriesRecord(listAgentEntries(params.sourceConfig as MaxConfig)),
           true,
         )
       : projectedAuthoredRoster;

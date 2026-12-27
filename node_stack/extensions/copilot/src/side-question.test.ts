@@ -1,8 +1,8 @@
 import {
   buildAgentRuntimePlan,
   type AgentHarnessSideQuestionParamsV2,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { AuthStorage, ModelRegistry } from "max/plugin-sdk/agent-sessions";
 import { expect, it } from "vitest";
 import { asAttemptParams } from "../harness.test-support.js";
 import {

@@ -7,7 +7,7 @@ import * as channelPresence from "../plugins/channel-presence-policy.js";
 import * as pluginIndexState from "../plugins/installed-plugin-index-record-state.js";
 import * as manifestRegistry from "../plugins/manifest-registry.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createConfigIoContext } from "./io.context.js";
 import { createConfigIO } from "./io.factory.js";
@@ -29,15 +29,15 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
   vi.restoreAllMocks();
   clearPluginMetadataLifecycleCaches();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 function fixture(
   config?: unknown,
   options: { root?: string; configPath?: string; pluginValidation?: "core-only" | "full" } = {},
 ) {
-  const root = options.root ?? tempDirs.make("aurotrone-config-snapshot-");
-  const configPath = options.configPath ?? path.join(root, "aurotrone.json");
+  const root = options.root ?? tempDirs.make("max-config-snapshot-");
+  const configPath = options.configPath ?? path.join(root, "max.json");
   if (config !== undefined) {
     fs.writeFileSync(configPath, JSON.stringify(config));
   }
@@ -53,7 +53,7 @@ function fixture(
 it.skipIf(process.platform === "win32")(
   "reads captured root bytes with relative includes without following the live config alias",
   async () => {
-    const root = tempDirs.make("aurotrone-captured-config-");
+    const root = tempDirs.make("max-captured-config-");
     const context = fixture(undefined, { root });
     fs.symlinkSync(path.join(root, "missing-live-config.json"), context.configPath);
     fs.writeFileSync(path.join(root, "settings.json5"), '{ gateway: { mode: "local" } }');
@@ -101,10 +101,10 @@ it.each(["file", "includes", "validate"])("keeps %s errors private", async (phas
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "retains an inaccessible config parent as a read failure rather than a missing config",
   async () => {
-    const root = tempDirs.make("aurotrone-config-inaccessible-parent-");
+    const root = tempDirs.make("max-config-inaccessible-parent-");
     const parent = path.join(root, "restricted");
     fs.mkdirSync(parent);
-    const configPath = path.join(parent, "aurotrone.json");
+    const configPath = path.join(parent, "max.json");
     const source = '{"gateway":{"mode":"local"}}';
     fs.writeFileSync(configPath, source);
     const context = fixture(undefined, { root, configPath, pluginValidation: "core-only" });
@@ -138,7 +138,7 @@ it("preserves source paths across core-only and prepared plugin reads with a Win
   context.pathResolution = { env: {}, homedir: () => windowsHome };
   const plugins = {
     enabled: false,
-    entries: { wiki: { config: { store: { path: "~/.aurotrone/wiki" } } } },
+    entries: { wiki: { config: { store: { path: "~/.max/wiki" } } } },
   };
   fs.writeFileSync(context.configPath, JSON.stringify({ plugins }));
   context.options.pluginValidation = "core-only";
@@ -154,7 +154,7 @@ it("preserves source paths across core-only and prepared plugin reads with a Win
     expect(snapshot.sourceConfig.plugins).toEqual(plugins);
     expect(snapshot.sourceConfigBeforeMigrations?.plugins).toEqual(plugins);
     expect(snapshot.runtimeConfig.plugins?.entries?.wiki?.config).toEqual({
-      store: { path: "C:\\Users\\fixture\\.aurotrone\\wiki" },
+      store: { path: "C:\\Users\\fixture\\.max\\wiki" },
     });
   }
 });

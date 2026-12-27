@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { createAbortError } from "../../infra/abort-signal.js";
 import { installAgentGitShim } from "../../infra/agent-git-shim-install.js";
 import { resolveGatewayServiceCgroupDirectory } from "../../process/linux-exec-cgroup.js";
@@ -59,20 +59,20 @@ const {
 const containerId = "a".repeat(64);
 const scopeKey = `agent:coder:workspace:${"a".repeat(32)}`;
 const readOnlyResourceMounts = [
-  { hostPath: "/host/attachments", containerPath: "/aurotrone/attachments" },
+  { hostPath: "/host/attachments", containerPath: "/max/attachments" },
 ];
 const completed = { status: "completed", exitCode: 0, timedOut: false } as const;
 const localTarget: SandboxContainerEngineTarget = { key: "local", globalArgs: [] };
 
-function createConfig(backend?: "docker" | "podman", browserEnabled = true): AurotroneConfig {
+function createConfig(backend?: "docker" | "podman", browserEnabled = true): MaxConfig {
   const sandbox = {
     mode: "all",
     scope: "session",
     workspaceAccess: "none",
     backend,
-    docker: { image: "aurotrone-sandbox:trixie-slim" },
-    browser: { enabled: browserEnabled, image: "aurotrone-sandbox-browser:trixie-slim" },
-  } satisfies NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["sandbox"];
+    docker: { image: "max-sandbox:trixie-slim" },
+    browser: { enabled: browserEnabled, image: "max-sandbox-browser:trixie-slim" },
+  } satisfies NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>["sandbox"];
   return { agents: { defaults: { sandbox }, entries: {} } };
 }
 
@@ -195,7 +195,7 @@ function runtimeEntry(backendId = "docker") {
     sessionKey: "agent:coder:main",
     createdAtMs: 1,
     lastUsedAtMs: 1,
-    image: "aurotrone-sandbox:trixie-slim",
+    image: "max-sandbox:trixie-slim",
     ...(backendId === "podman" ? { backendTarget: localTarget } : {}),
   };
 }
@@ -458,10 +458,10 @@ it("binds Podman provisioning and later execs to the resolved target", async () 
   expect(execSpec.stdinMode).toBe("pipe-closed");
   expect(execSpec.argv.slice(-2)).toEqual([
     "-lc",
-    'eval "unset AUROTRONE_EXEC_SCRIPT; ${AUROTRONE_EXEC_SCRIPT}"',
+    'eval "unset MAX_EXEC_SCRIPT; ${MAX_EXEC_SCRIPT}"',
   ]);
-  expect(execSpec.env?.AUROTRONE_EXEC_SCRIPT).toMatch(/mkdir -p -- "\$TMPDIR" \|\| exit; true$/u);
-  expect(fs.readFileSync(envFile(execSpec), "utf8")).not.toContain("AUROTRONE_PREPEND_PATH=");
+  expect(execSpec.env?.MAX_EXEC_SCRIPT).toMatch(/mkdir -p -- "\$TMPDIR" \|\| exit; true$/u);
+  expect(fs.readFileSync(envFile(execSpec), "utf8")).not.toContain("MAX_PREPEND_PATH=");
   await finalize(backend, execSpec.finalizeToken);
 });
 
@@ -502,7 +502,7 @@ it.skipIf(process.platform === "win32").each(["docker", "podman"] as const)(
         env: {
           PATH: "/usr/bin:/bin",
           ...staged,
-          AUROTRONE_EXEC_SCRIPT: spec.env?.AUROTRONE_EXEC_SCRIPT,
+          MAX_EXEC_SCRIPT: spec.env?.MAX_EXEC_SCRIPT,
         },
         encoding: "utf8",
       });
@@ -537,8 +537,8 @@ it.skipIf(process.platform === "win32").each([
     expect(fs.statSync(hostBin).mode & 0o777).toBe(0o755);
     const translate = (script: string) =>
       script
-        .replaceAll("/aurotrone/git-tools", hostBin)
-        .replaceAll("/tmp/aurotrone-agent-git", preparedBin);
+        .replaceAll("/max/git-tools", hostBin)
+        .replaceAll("/tmp/max-agent-git", preparedBin);
     const launcher = path.join(hostBin, "container/git");
     fs.writeFileSync(launcher, translate(fs.readFileSync(launcher, "utf8")));
     mocks.execContainerRaw.mockImplementationOnce(async (_engine, args) => {
@@ -553,7 +553,7 @@ it.skipIf(process.platform === "win32").each([
       backendParams({
         cfg,
         readOnlyResourceMounts: [
-          { hostPath: "/host/git-tools", containerPath: "/aurotrone/git-tools" },
+          { hostPath: "/host/git-tools", containerPath: "/max/git-tools" },
         ],
       }),
     );
@@ -575,8 +575,8 @@ it.skipIf(process.platform === "win32").each([
         env: {
           PATH: "/usr/bin:/bin",
           ...staged,
-          AUROTRONE_EXEC_SCRIPT: spec.env?.AUROTRONE_EXEC_SCRIPT,
-          AUROTRONE_PREPEND_PATH: translate(staged.AUROTRONE_PREPEND_PATH!),
+          MAX_EXEC_SCRIPT: spec.env?.MAX_EXEC_SCRIPT,
+          MAX_PREPEND_PATH: translate(staged.MAX_PREPEND_PATH!),
           ...(workspaceAccess === "ro" ? { TMPDIR: temporaryDir } : {}),
         },
         encoding: "utf8",
@@ -584,7 +584,7 @@ it.skipIf(process.platform === "win32").each([
       expect(child.status).toBe(0);
       const [toolPath, temporary, gitCommand, gitVersion] = child.stdout.trim().split("\n");
       const containerTemp =
-        workspaceAccess === "ro" ? "/tmp" : path.join(cfg.docker.workdir, ".aurotrone/tmp");
+        workspaceAccess === "ro" ? "/tmp" : path.join(cfg.docker.workdir, ".max/tmp");
       expect(path.dirname(temporary!)).toBe(
         workspaceAccess === "ro" ? temporaryDir : containerTemp,
       );
@@ -611,14 +611,14 @@ it.skipIf(process.platform === "win32").each([
   async ({ engine, host }) => {
     mockProcessPlatform("linux");
     vi.mocked(resolveGatewayServiceCgroupDirectory).mockReturnValue(
-      "/sys/fs/cgroup/system.slice/aurotrone.service",
+      "/sys/fs/cgroup/system.slice/max.service",
     );
     vi.stubEnv("INVOCATION_ID", "gateway-invocation");
     vi.stubEnv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/run/user/1000/bus");
-    vi.stubEnv("AUROTRONE_TEST_USER_SCOPE", undefined);
+    vi.stubEnv("MAX_TEST_USER_SCOPE", undefined);
     vi.stubEnv("LD_PRELOAD", "/synthetic/libjemalloc.so.2");
     vi.stubEnv("MALLOC_CONF", "background_thread:true");
-    const requestedPath = "$(touch /tmp/aurotrone-path-injection)";
+    const requestedPath = "$(touch /tmp/max-path-injection)";
     const root = tempDirs.make("github-sandbox-launch-");
     writeFakeSystemdScope(root);
     const profile = path.join(root, "profile");
@@ -635,12 +635,12 @@ const fs = require("node:fs");
 const args = process.argv.slice(2);
 process.stdout.write(JSON.stringify({
   args,
-  scoped: process.env.AUROTRONE_TEST_USER_SCOPE === "true",
+  scoped: process.env.MAX_TEST_USER_SCOPE === "true",
   invocation: process.env.INVOCATION_ID,
   userBus: process.env.DBUS_SESSION_BUS_ADDRESS,
   preload: process.env.LD_PRELOAD ?? null,
   allocator: process.env.MALLOC_CONF ?? null,
-  script: process.env.AUROTRONE_EXEC_SCRIPT ?? null,
+  script: process.env.MAX_EXEC_SCRIPT ?? null,
   selected: process.env[${JSON.stringify(host === "ghe.example.test" ? "GH_ENTERPRISE_TOKEN" : "GH_TOKEN")}] === "synthetic-after-preparation",
   cleared: !process.env.GITHUB_TOKEN && !process.env.GITHUB_ENTERPRISE_TOKEN && !process.env[${JSON.stringify(host === "ghe.example.test" ? "GH_TOKEN" : "GH_ENTERPRISE_TOKEN")}],
   staged: fs.readFileSync(args[args.indexOf("--env-file") + 1], "utf8"),
@@ -709,10 +709,10 @@ process.stdout.write(JSON.stringify({
       expect(delivered.args).toEqual(expect.arrayContaining(["-t", "-w", "/workspace/project"]));
       expect(delivered.args.slice(-4, -1)).toEqual([containerId, "/bin/sh", "-lc"]);
       expect(delivered.args.at(-1)).toBe(
-        'eval "unset AUROTRONE_EXEC_SCRIPT; ${AUROTRONE_EXEC_SCRIPT}"',
+        'eval "unset MAX_EXEC_SCRIPT; ${MAX_EXEC_SCRIPT}"',
       );
       expect(delivered.script).toMatch(
-        /^export PATH="\$\{AUROTRONE_PREPEND_PATH\}:\$PATH"; unset AUROTRONE_PREPEND_PATH; /u,
+        /^export PATH="\$\{MAX_PREPEND_PATH\}:\$PATH"; unset MAX_PREPEND_PATH; /u,
       );
       expect(delivered.script).toEqual(
         expect.stringContaining(
@@ -725,13 +725,13 @@ process.stdout.write(JSON.stringify({
           "GH_ENTERPRISE_TOKEN",
           "GITHUB_TOKEN",
           "GITHUB_ENTERPRISE_TOKEN",
-          "AUROTRONE_EXEC_SCRIPT",
+          "MAX_EXEC_SCRIPT",
         ].flatMap((name) => ["--env", name]),
       );
       assertStaged(delivered.staged, {
         CONFIGURED_VALUE: "configured-value",
-        AUROTRONE_PREPEND_PATH: requestedPath,
-        GH_CONFIG_DIR: "/aurotrone/github",
+        MAX_PREPEND_PATH: requestedPath,
+        GH_CONFIG_DIR: "/max/github",
         GH_HOST: host,
         GIT_AUTHOR_NAME: "Release Agent",
         GIT_AUTHOR_EMAIL: "release@example.test",
@@ -758,9 +758,9 @@ process.stdout.write(JSON.stringify({
 );
 
 it.each([
-  { backend: "docker", kind: "BrowserImage", image: "aurotrone-sandbox-browser:trixie-slim" },
-  { backend: "docker", kind: undefined, image: "aurotrone-sandbox:trixie-slim" },
-  { backend: "podman", kind: "Image", image: "localhost/aurotrone-sandbox:trixie-slim" },
+  { backend: "docker", kind: "BrowserImage", image: "max-sandbox-browser:trixie-slim" },
+  { backend: "docker", kind: undefined, image: "max-sandbox:trixie-slim" },
+  { backend: "podman", kind: "Image", image: "localhost/max-sandbox:trixie-slim" },
 ])("matches $backend $kind image identity", async ({ backend, kind, image }) => {
   mocks.execContainer.mockResolvedValueOnce(
     engineResult(backend === "podman" ? `${image}\tsha256:abc123\n` : `${image}\n`),
@@ -897,7 +897,7 @@ it("rejects browser sandboxing on the explicit Podman backend", async () => {
   await expect(
     createPodmanSandboxBackend(
       backendParams({
-        skillsWorkspaceDir: "/workspace/.aurotrone/sandbox-skills",
+        skillsWorkspaceDir: "/workspace/.max/sandbox-skills",
         cfg: resolveSandboxConfigForAgent(createConfig("podman")),
       }),
     ),

@@ -9,7 +9,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { stopChildProcess } from "../../../test/helpers/stop-child-process.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createConfigIO } from "../../config/io.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as serviceMembership from "../../daemon/service-process-membership.js";
 import { capturePackageActivationRuntime } from "../../infra/package-update-activation-paths.js";
 import { swapStagedPackageInstall } from "../../infra/package-update-swap.js";
@@ -28,8 +28,8 @@ import { renderUpdateRunSummary } from "../../infra/update-run-notice.js";
 import { loadPluginCohortRecovery } from "../../infra/update-run-recovery-store.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../../test-utils/port-claims.js";
 import {
   candidateRows,
@@ -136,7 +136,7 @@ afterEach(async () => {
     await stopChildProcess(service, 5_000);
     service = undefined;
   }
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await portClaim?.release();
   portClaim = undefined;
   vi.unstubAllEnvs();
@@ -196,7 +196,7 @@ it.each([
   async (scenario) => {
     const independentPlugin = scenario.startsWith("independent-");
     const newerSchema = scenario === "newer-schema";
-    const sharedVersion = independentPlugin || newerSchema ? AUROTRONE_STATE_SCHEMA_VERSION : 15;
+    const sharedVersion = independentPlugin || newerSchema ? MAX_STATE_SCHEMA_VERSION : 15;
     const outsideWrite = ["intervening", "post-migration-write", "schema-neutral-write"].includes(
       scenario,
     );
@@ -206,9 +206,9 @@ it.each([
         ? { state: 15, agent: 21 }
         : {
             state: newerSchema
-              ? AUROTRONE_STATE_SCHEMA_VERSION + 1
+              ? MAX_STATE_SCHEMA_VERSION + 1
               : independentPlugin
-                ? AUROTRONE_STATE_SCHEMA_VERSION
+                ? MAX_STATE_SCHEMA_VERSION
                 : 18,
             agent: 23,
           };
@@ -228,9 +228,9 @@ it.each([
     packageRoot = swapFixture.packageRoot;
     const stateDir = path.join(base, "service-state");
     const controlDir = path.join(base, "control-state");
-    const shared = path.join(stateDir, "state/aurotrone.sqlite");
-    const agent = path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite");
-    const missing = path.join(stateDir, "agents/unused/agent/aurotrone-agent.sqlite");
+    const shared = path.join(stateDir, "state/max.sqlite");
+    const agent = path.join(stateDir, "agents/main/agent/max-agent.sqlite");
+    const missing = path.join(stateDir, "agents/unused/agent/max-agent.sqlite");
     const files = [shared, agent];
     const readState = () => ({ shared: readDatabase(shared), agent: readDatabase(agent) });
     const expectSnapshot = async (file: string) => {
@@ -251,19 +251,19 @@ it.each([
       ...process.env,
       HOME: base,
       USERPROFILE: base,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-      AUROTRONE_PROFILE: undefined,
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_AGENT_DIR: undefined,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+      MAX_PROFILE: undefined,
+      MAX_HOME: undefined,
+      MAX_AGENT_DIR: undefined,
       PI_CODING_AGENT_DIR: undefined,
     };
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       gateway: { mode: "local" },
       plugins: { enabled: false },
       agents: { entries: { unused: {} } },
     };
-    await writeJson(serviceEnv.AUROTRONE_CONFIG_PATH!, config);
+    await writeJson(serviceEnv.MAX_CONFIG_PATH!, config);
     const configSnapshot = await createConfigIO({
       env: serviceEnv,
       observe: false,
@@ -310,11 +310,11 @@ it.each([
     ] as const) {
       const actualWorker = await prepareRollbackRuntime(root);
       await writeJson(path.join(root, "package.json"), {
-        name: "aurotrone",
+        name: "max",
         packageManager: "pnpm@12.0.0",
         type: "module",
         version,
-        aurotrone: { schemaVersions: versions },
+        max: { schemaVersions: versions },
       });
       await fs.writeFile(path.join(root, "dist/index.js"), source);
       const worker = path.join(
@@ -438,7 +438,7 @@ it.each([
           postVerifyStep: async (root) => {
             const step = await runPackageUpdateDoctor({ ...params, root });
             if (scenario === "config-refused") {
-              await writeJson(serviceEnv.AUROTRONE_CONFIG_PATH!, {
+              await writeJson(serviceEnv.MAX_CONFIG_PATH!, {
                 ...config,
                 gateway: { ...config.gateway, port },
               });
@@ -476,8 +476,8 @@ it.each([
     );
     const env = {
       ...serviceEnv,
-      AUROTRONE_STATE_DIR: controlDir,
-      AUROTRONE_CONFIG_PATH: path.join(controlDir, "aurotrone.json"),
+      MAX_STATE_DIR: controlDir,
+      MAX_CONFIG_PATH: path.join(controlDir, "max.json"),
     };
     const run = { runId: createUpdateRun({ trigger: "cli" }, { env }).runId, env };
     const opts: import("./shared.js").UpdateCommandOptions = { json: true, run };
@@ -763,7 +763,7 @@ it.each([
                 files.map((file) => readDatabase(`${file}.migrated-${run.runId}`).version),
               ).toEqual(migratedVersions);
               expect(
-                JSON.parse(await fs.readFile(serviceEnv.AUROTRONE_CONFIG_PATH!, "utf8")),
+                JSON.parse(await fs.readFile(serviceEnv.MAX_CONFIG_PATH!, "utf8")),
               ).toEqual({
                 ...config,
                 gateway: { ...config.gateway, port },

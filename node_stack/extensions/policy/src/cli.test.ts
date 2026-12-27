@@ -2,9 +2,9 @@ import { promises as fs } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { Command } from "commander";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
-import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
+import { awaitGateBeforeSettlement } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerPolicyCli } from "./cli.js";
 import { createPolicyAttestation } from "./policy-state.js";
@@ -45,7 +45,7 @@ async function runPolicyCli(args: readonly string[]) {
   const previousExitCode = process.exitCode;
   process.exitCode = undefined;
   try {
-    const program = new Command().name("aurotrone");
+    const program = new Command().name("max");
     registerPolicyCli(program);
     await program.parseAsync(["policy", ...args], { from: "user" });
     const lastOutput = stdout.at(-1) ?? "";
@@ -91,8 +91,8 @@ async function runPolicyCompareJson(options: { baseline: string; policy?: string
 }
 
 async function writeConfig(config: object, policyConfig: object = {}) {
-  const configPath = join(workspaceDir, "aurotrone.jsonc");
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  const configPath = join(workspaceDir, "max.jsonc");
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
   await writeFixture(configPath, {
     plugins: {
       entries: { policy: { enabled: true, config: { enabled: true, ...policyConfig } } },
@@ -203,7 +203,7 @@ describe("policy commands", () => {
     watchMocks.beforeRead.mockReset().mockResolvedValue(undefined);
     watchMocks.delay.mockReset().mockRejectedValue(new Error("stop watch fixture"));
     workspaceDir = await fs.mkdtemp(join(tmpdir(), "policy-cli-"));
-    vi.stubEnv("AUROTRONE_WORKSPACE_DIR", workspaceDir);
+    vi.stubEnv("MAX_WORKSPACE_DIR", workspaceDir);
   });
 
   afterEach(async () => {
@@ -282,15 +282,15 @@ describe("policy commands", () => {
         channels: [
           {
             id: "telegram",
-            source: "oc://aurotrone.config/channels/telegram",
+            source: "oc://max.config/channels/telegram",
           },
         ],
       },
       findings: [
         {
           checkId: "policy/channels-denied-provider",
-          ocPath: "oc://aurotrone.config/channels/telegram",
-          target: "oc://aurotrone.config/channels/telegram",
+          ocPath: "oc://max.config/channels/telegram",
+          target: "oc://max.config/channels/telegram",
           requirement: "oc://policy.jsonc/channels/denyRules/#0",
           policy: {
             fixRecommendation: {
@@ -459,9 +459,9 @@ describe("policy commands", () => {
     );
   });
 
-  it("fails closed when the Aurotrone config is invalid", async () => {
-    const configPath = join(workspaceDir, "aurotrone.jsonc");
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  it("fails closed when the Max config is invalid", async () => {
+    const configPath = join(workspaceDir, "max.jsonc");
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     await writeFixture(configPath, "{");
     const { exitCode, parsed } = await runPolicyCheckJson();
     expect(exitCode).toBe(1);
@@ -754,13 +754,13 @@ describe("policy commands", () => {
 
   it("rejects an unknown explicit owner with profile-aware guidance", async () => {
     await writeExplicitFleetConfig();
-    vi.stubEnv("AUROTRONE_PROFILE", "testprof");
-    vi.stubEnv("AUROTRONE_CONTAINER_HINT", "");
+    vi.stubEnv("MAX_PROFILE", "testprof");
+    vi.stubEnv("MAX_CONTAINER_HINT", "");
     const id = "ghost\u0007\u0085\u202e\nFORGED";
     const { exitCode, stderr } = await runPolicyCli(["check", "--agent", id, "--json"]);
     expect(exitCode).toBe(2);
     expect(stderr).toContain(
-      'Unknown agent id "ghost\\nFORGED". Run aurotrone --profile testprof agents list to see configured agents.',
+      'Unknown agent id "ghost\\nFORGED". Run max --profile testprof agents list to see configured agents.',
     );
   });
 });

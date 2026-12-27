@@ -20,7 +20,7 @@ vi.mock("../agents/agent-bundle-mcp-manager-cleanup.js", () => ({
   releaseSessionMcpRuntime: mcp.release,
 }));
 vi.mock("../agents/thinking-runtime.js", () => ({
-  resolveEffectiveAgentRuntime: () => "aurotrone",
+  resolveEffectiveAgentRuntime: () => "max",
 }));
 
 const { createSessionStoreDir } = setupSessionCreateHandlerTestHarness();

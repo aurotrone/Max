@@ -96,7 +96,7 @@ function installColdLoadProbes(
   const chatProbe = {
     installed: false,
     matches(host: unknown, owner: unknown): owner is ProbeInit.ChatProbeOwner {
-      return matchesOwner(host, owner, "aurotrone-chat-pane", "element", ["render"]);
+      return matchesOwner(host, owner, "max-chat-pane", "element", ["render"]);
     },
     record(tag: string, method: string, ms = 0) {
       const kinds = chatLifecycle.get(tag) ?? new Map();
@@ -139,9 +139,9 @@ function installColdLoadProbes(
       }
     },
     install() {
-      for (const host of document.querySelectorAll("aurotrone-chat-pane")) {
+      for (const host of document.querySelectorAll("max-chat-pane")) {
         if (host instanceof HTMLElement && !chatOwners.has(host)) {
-          throw new Error("Solid aurotrone-chat-pane owner registration was not captured");
+          throw new Error("Solid max-chat-pane owner registration was not captured");
         }
       }
       for (const record of chatOwners.values()) {
@@ -180,10 +180,10 @@ function installColdLoadProbes(
       }
       previousChatHookDescriptor = Object.getOwnPropertyDescriptor(
         globalThis,
-        "aurotroneRenderLifecycleTestHook",
+        "maxRenderLifecycleTestHook",
       );
-      previousChatHook = Reflect.get(globalThis, "aurotroneRenderLifecycleTestHook");
-      Object.defineProperty(globalThis, "aurotroneRenderLifecycleTestHook", {
+      previousChatHook = Reflect.get(globalThis, "maxRenderLifecycleTestHook");
+      Object.defineProperty(globalThis, "maxRenderLifecycleTestHook", {
         configurable: true,
         writable: true,
         value: chatProbe.hook,
@@ -199,14 +199,14 @@ function installColdLoadProbes(
       }
       if (
         chatProbe.installed &&
-        Reflect.get(globalThis, "aurotroneRenderLifecycleTestHook") === chatProbe.hook
+        Reflect.get(globalThis, "maxRenderLifecycleTestHook") === chatProbe.hook
       ) {
         if (previousChatHookDescriptor === undefined) {
-          Reflect.deleteProperty(globalThis, "aurotroneRenderLifecycleTestHook");
+          Reflect.deleteProperty(globalThis, "maxRenderLifecycleTestHook");
         } else {
           Object.defineProperty(
             globalThis,
-            "aurotroneRenderLifecycleTestHook",
+            "maxRenderLifecycleTestHook",
             previousChatHookDescriptor,
           );
         }
@@ -262,7 +262,7 @@ function installColdLoadProbes(
   const sidebarRegistration = {
     matches(host: unknown, owner: unknown): owner is ProbeInit.SolidSidebarProbeOwner {
       return (
-        matchesOwner(host, owner, "aurotrone-app-sidebar", "hostElement", [
+        matchesOwner(host, owner, "max-app-sidebar", "hostElement", [
           "invalidate",
           "prepareRender",
           "commitRender",
@@ -304,7 +304,7 @@ function installColdLoadProbes(
       }
       if (
         solidSidebarOwner &&
-        [...chatOwners.keys()].some((chatHost) => chatHost.localName === "aurotrone-chat-pane")
+        [...chatOwners.keys()].some((chatHost) => chatHost.localName === "max-chat-pane")
       ) {
         sidebarRegistration.restore();
       }
@@ -567,7 +567,7 @@ function installColdLoadProbes(
         frameProbe.install();
         chatProbe.install();
       }
-      const sidebar = document.querySelector("aurotrone-app-sidebar");
+      const sidebar = document.querySelector("max-app-sidebar");
       sidebarRegistration.restore();
       if (sidebar && !solidSidebarOwner) {
         throw new Error("Solid sidebar owner registration was not captured");

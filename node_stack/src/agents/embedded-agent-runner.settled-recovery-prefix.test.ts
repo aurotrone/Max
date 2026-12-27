@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import { cleanupSessionResources } from "@aurotrone/ai/internal/runtime";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
+import { cleanupSessionResources } from "@max/ai/internal/runtime";
 import { expect, it } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/io.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { clearActivePluginRegistry } from "../plugins/runtime.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { runEmbeddedAgent } from "./embedded-agent-runner.js";
 import {
@@ -68,11 +68,11 @@ async function runSettledTurn(params: {
   replies: Reply[];
 }) {
   const { api, provider, model } = params;
-  return await withAurotroneTestState({ label: `recovery-prefix-${api}` }, async (state) => {
+  return await withMaxTestState({ label: `recovery-prefix-${api}` }, async (state) => {
     const pluginDir = state.path("recovery-plugin");
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.writeFile(
-      path.join(pluginDir, "aurotrone.plugin.json"),
+      path.join(pluginDir, "max.plugin.json"),
       JSON.stringify({
         id: "recovery-proof",
         activation: { onStartup: true },
@@ -111,7 +111,7 @@ async function runSettledTurn(params: {
       agentId: "main",
       sessionId,
       sessionKey,
-      storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+      storePath: path.join(state.agentDir(), "max-agent.sqlite"),
     };
     await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
     const host = getAiTransportHost();
@@ -170,7 +170,7 @@ async function runSettledTurn(params: {
         config,
         provider,
         model,
-        agentHarnessRuntimeOverride: "aurotrone",
+        agentHarnessRuntimeOverride: "max",
         modelSelectionLocked: true,
         codeModeOverride: false,
         thinkLevel: "off",

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { prepareInternalGetReplyOptions } from "../../auto-reply/reply/get-reply.types.js";
 import { getRequesterProfile } from "../../auto-reply/requester-profile.js";

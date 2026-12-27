@@ -10,7 +10,7 @@ import {
 } from "../../infra/package-update-steps.test-support.js";
 import type { PackageUpdateTransaction } from "../../infra/package-update-swap-contract.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import { resolveGlobalInstallTarget } from "../../infra/update-global.js";
 import { packToArchive } from "../../plugins/test-helpers/archive-fixtures.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
@@ -57,17 +57,17 @@ it.each([
     const base = dirs.make("fresh-artifact-lifecycle-");
     const home = path.join(base, "home");
     const canonicalState = path.join(home, "state");
-    const canonicalConfig = path.join(canonicalState, "aurotrone.json");
+    const canonicalConfig = path.join(canonicalState, "max.json");
     const canonicalTmp = path.join(base, "inherited-tmp");
     const control = path.join(base, "control");
     await fs.mkdir(home, { mode: 0o700 });
     await fs.mkdir(canonicalState, { mode: 0o700 });
     await fs.mkdir(canonicalTmp);
     await fs.mkdir(control, { mode: 0o700 });
-    const resolveTempRoot = tempRoot.resolvePreferredAurotroneTmpDir;
-    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockImplementation(() =>
+    const resolveTempRoot = tempRoot.resolvePreferredMaxTmpDir;
+    vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockImplementation(() =>
       action === "unsafe-temp"
-        ? resolveTempRoot({ preferredDir: path.join(control, "aurotrone"), tmpdir: () => control })
+        ? resolveTempRoot({ preferredDir: path.join(control, "max"), tmpdir: () => control })
         : control,
     );
     if (action === "unsafe-temp") {
@@ -75,13 +75,13 @@ it.each([
     }
     await fs.writeFile(canonicalConfig, "{}\n");
     vi.stubEnv("HOME", home);
-    vi.stubEnv("AUROTRONE_STATE_DIR", canonicalState);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", canonicalConfig);
+    vi.stubEnv("MAX_STATE_DIR", canonicalState);
+    vi.stubEnv("MAX_CONFIG_PATH", canonicalConfig);
     vi.stubEnv("STATE_DIRECTORY", canonicalState);
     vi.stubEnv("NODE_COMPILE_CACHE", canonicalTmp);
-    vi.stubEnv("AUROTRONE_AGENT_DIR", canonicalState);
-    vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", path.join(canonicalState, "continuation"));
-    const root = path.join(base, "prefix", "lib", "node_modules", "aurotrone");
+    vi.stubEnv("MAX_AGENT_DIR", canonicalState);
+    vi.stubEnv("MAX_UPDATE_POST_CORE_RESULT_PATH", path.join(canonicalState, "continuation"));
+    const root = path.join(base, "prefix", "lib", "node_modules", "max");
     await writePackageRoot(root, "1.0.0");
     const target = await resolveGlobalInstallTarget({
       manager: "npm",
@@ -102,31 +102,31 @@ it.each([
     const source = path.join(base, "package");
     await writePackageRoot(source, "1.0.1");
     await writeFixtureJson(path.join(source, "package.json"), {
-      name: "aurotrone",
+      name: "max",
       version: "1.0.1",
       type: "module",
-      bin: { aurotrone: "dist/index.js" },
-      aurotrone: { schemaVersions: { state: 17, agent: 19 } },
+      bin: { max: "dist/index.js" },
+      max: { schemaVersions: { state: 17, agent: 19 } },
       scripts: { postinstall: "node lifecycle.cjs" },
     });
     await fs.writeFile(
       path.join(source, "lifecycle.cjs"),
       `const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-      fs.mkdirSync(process.env.AUROTRONE_STATE_DIR,{recursive:true});
-      fs.writeFileSync(path.join(process.env.AUROTRONE_STATE_DIR,'lifecycle'),'private');
+      fs.mkdirSync(process.env.MAX_STATE_DIR,{recursive:true});
+      fs.writeFileSync(path.join(process.env.MAX_STATE_DIR,'lifecycle'),'private');
       fs.writeFileSync(path.join(os.tmpdir(),'lifecycle'),'private');
-      fs.writeFileSync('lifecycle-paths.json',JSON.stringify({home:process.env.HOME,aurotroneHome:process.env.AUROTRONE_HOME,state:process.env.AUROTRONE_STATE_DIR,tmp:os.tmpdir()}));
-      for(const key of ['STATE_DIRECTORY','AUROTRONE_AGENT_DIR','NODE_COMPILE_CACHE']) {
+      fs.writeFileSync('lifecycle-paths.json',JSON.stringify({home:process.env.HOME,maxHome:process.env.MAX_HOME,state:process.env.MAX_STATE_DIR,tmp:os.tmpdir()}));
+      for(const key of ['STATE_DIRECTORY','MAX_AGENT_DIR','NODE_COMPILE_CACHE']) {
         if(process.env[key]) fs.writeFileSync(path.join(process.env[key],'leaked'),'bad');
       }
-      if(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH) fs.writeFileSync(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH,'bad');
+      if(process.env.MAX_UPDATE_POST_CORE_RESULT_PATH) fs.writeFileSync(process.env.MAX_UPDATE_POST_CORE_RESULT_PATH,'bad');
     `,
     );
     await fs.writeFile(
       path.join(source, "dist", "index.js"),
       `#!/usr/bin/env node
       import fs from 'node:fs';
-      if(process.argv.includes('doctor')) fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify({doctorState:process.env.AUROTRONE_STATE_DIR}));
+      if(process.argv.includes('doctor')) fs.writeFileSync(process.env.MAX_CONFIG_PATH, JSON.stringify({doctorState:process.env.MAX_STATE_DIR}));
     `,
     );
     await fs.chmod(path.join(source, "dist", "index.js"), 0o755);
@@ -153,8 +153,8 @@ it.each([
       },
       managedServiceEnv: {
         HOME: home,
-        AUROTRONE_STATE_DIR: canonicalState,
-        AUROTRONE_CONFIG_PATH: canonicalConfig,
+        MAX_STATE_DIR: canonicalState,
+        MAX_CONFIG_PATH: canonicalConfig,
       },
     };
     if (action === "uncertain") {
@@ -163,7 +163,7 @@ it.each([
           import fs from 'node:fs';
           import path from 'node:path';
           import JSON5 from 'json5';
-          import {resolveSecureTempRoot} from '@aurotrone/fs-safe/temp';
+          import {resolveSecureTempRoot} from '@max/fs-safe/temp';
           import {registerSealedRuntime} from ${JSON.stringify(childUrl("sealedRuntime"))};
           import {CommandProcessCleanupError,hasCommandProcessCleanupError} from ${JSON.stringify(childUrl("commandCleanup"))};
           registerSealedRuntime({json5:JSON5,resolveSecureTempRoot:options=>resolveSecureTempRoot({...options,preferredDir:${JSON.stringify(control)},tmpdir:()=>${JSON.stringify(control)}})});
@@ -177,7 +177,7 @@ it.each([
             await runFreshUpdateArtifact({initialization,stageParams:()=>params,json:true},async()=>{
               const stage=initialization.stagedPackage;
               const paths=JSON.parse(fs.readFileSync(path.join(stage.root,'lifecycle-paths.json'),'utf8'));
-              const identity=fs.statSync(paths.aurotroneHome,{bigint:true});
+              const identity=fs.statSync(paths.maxHome,{bigint:true});
               observed={paths,stageRoot:stage.root,dev:String(identity.dev),ino:String(identity.ino)};
               try {
                 await stage.run({...params,nodeRunner:process.execPath,validateCandidate:async()=>[],beforeActivate:async()=>{throw new CommandProcessCleanupError();},onTransaction:()=>{throw new Error('Unexpected publication');}});
@@ -186,7 +186,7 @@ it.each([
             throw new Error('Expected canonical cleanup uncertainty');
           } catch(error) { assert(hasCommandProcessCleanupError(error)); }
           assert(observed);
-          observed.retainedBeforeExit=fs.existsSync(observed.paths.aurotroneHome);
+          observed.retainedBeforeExit=fs.existsSync(observed.paths.maxHome);
           fs.writeFileSync(${JSON.stringify(receipt)},JSON.stringify(observed));
           process.exit(0);`;
       try {
@@ -207,7 +207,7 @@ it.each([
       }
       const observed = JSON.parse(await fs.readFile(receipt, "utf8"));
       expect(observed.retainedBeforeExit).toBe(true);
-      expect(await fs.stat(observed.paths.aurotroneHome, { bigint: true })).toMatchObject({
+      expect(await fs.stat(observed.paths.maxHome, { bigint: true })).toMatchObject({
         dev: BigInt(observed.dev),
         ino: BigInt(observed.ino),
       });
@@ -258,10 +258,10 @@ it.each([
         const paths = JSON.parse(
           await fs.readFile(path.join(stage.root, "lifecycle-paths.json"), "utf8"),
         );
-        isolatedHome = paths.aurotroneHome;
+        isolatedHome = paths.maxHome;
         if (action === "unsafe-temp") {
-          expect(path.relative(canonicalState, paths.aurotroneHome).split(path.sep)[0]).toBe("tmp");
-          expect((await fs.stat(paths.aurotroneHome)).mode & 0o7777).toBe(0o700);
+          expect(path.relative(canonicalState, paths.maxHome).split(path.sep)[0]).toBe("tmp");
+          expect((await fs.stat(paths.maxHome)).mode & 0o7777).toBe(0o700);
         }
         expect(paths.home).toBe(home);
         expect(paths.state).not.toBe(canonicalState);
@@ -269,14 +269,14 @@ it.each([
         expect(await fs.readFile(path.join(paths.tmp, "lifecycle"), "utf8")).toBe("private");
         expect(initialization.target.targetVersion).toBe("1.0.1");
         expect((await fs.readdir(canonicalState)).toSorted()).toEqual(
-          action === "unsafe-temp" ? ["aurotrone.json", "tmp"] : ["aurotrone.json"],
+          action === "unsafe-temp" ? ["max.json", "tmp"] : ["max.json"],
         );
         expect(await fs.readdir(canonicalTmp)).toEqual([]);
         expect(await fs.readFile(canonicalConfig, "utf8")).toBe("{}\n");
         if (action === "replace-workspace") {
-          await fs.rename(paths.aurotroneHome, `${paths.aurotroneHome}.displaced`);
-          await fs.mkdir(paths.aurotroneHome, { mode: 0o700 });
-          await fs.writeFile(path.join(paths.aurotroneHome, "replacement"), "must remain");
+          await fs.rename(paths.maxHome, `${paths.maxHome}.displaced`);
+          await fs.mkdir(paths.maxHome, { mode: 0o700 });
+          await fs.writeFile(path.join(paths.maxHome, "replacement"), "must remain");
           return;
         }
         if (action === "refuse") {
@@ -332,10 +332,10 @@ it.each([
     expect(await fs.readdir(canonicalTmp)).toEqual([]);
     expect((await fs.readdir(canonicalState)).toSorted()).toEqual(
       action === "unsafe-temp"
-        ? ["aurotrone.json", "aurotrone.json.pre-update", "tmp"]
+        ? ["max.json", "max.json.pre-update", "tmp"]
         : activated
-          ? ["aurotrone.json", "aurotrone.json.pre-update"]
-          : ["aurotrone.json"],
+          ? ["max.json", "max.json.pre-update"]
+          : ["max.json"],
     );
     expect(isolatedHome).toBeDefined();
     await expect(fs.stat(isolatedHome!)).rejects.toMatchObject({ code: "ENOENT" });
@@ -352,13 +352,13 @@ it("preserves an artifact refusal when private workspace cleanup also fails", as
   await withTestDir({ prefix: "artifact-cleanup-refusal-" }, async (base) => {
     const control = path.join(base, "control");
     await fs.mkdir(control, { mode: 0o700 });
-    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+    vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(control);
     const root = path.join(base, "candidate");
     await writePackageRoot(root, "1.0.1");
     await writeFixtureJson(path.join(root, "package.json"), {
-      name: "aurotrone",
+      name: "max",
       version: "1.0.1",
-      aurotrone: { schemaVersions: { state: 17, agent: 19 } },
+      max: { schemaVersions: { state: 17, agent: 19 } },
     });
     const stage = { root, run: vi.fn(), close: vi.fn().mockResolvedValue(undefined) };
     vi.spyOn(packageUpdate, "stagePackageInstallUpdate").mockResolvedValue(stage);

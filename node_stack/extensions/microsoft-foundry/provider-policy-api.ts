@@ -1,7 +1,7 @@
-import type { ProviderModelProfileClassesContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { isGpt5ModelId } from "aurotrone/plugin-sdk/provider-model-metadata";
+import type { ProviderModelProfileClassesContext } from "max/plugin-sdk/plugin-entry";
+import { isGpt5ModelId } from "max/plugin-sdk/provider-model-metadata";
 
-const GPT5_PROMPT_CLASS = "aurotrone:gpt-5-prompt";
+const GPT5_PROMPT_CLASS = "max:gpt-5-prompt";
 
 export function resolveFoundryBackingModel(id: string, name?: string): string | undefined {
   // A configured name can be a display label. Manual setup also uses bare gpt-5

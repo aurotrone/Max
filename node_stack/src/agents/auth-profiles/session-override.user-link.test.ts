@@ -13,9 +13,9 @@ import {
 } from "../../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../../test-utils/max-test-state.js";
 import {
   createApiKeyCredential,
   createOAuthRefreshCredential,
@@ -52,7 +52,7 @@ function personal(label: string) {
   return { id: owner.id, authProfileId: connectAccount(owner.id) };
 }
 
-function writeSharedAuth(state: AurotroneTestState) {
+function writeSharedAuth(state: MaxTestState) {
   return state.writeAuthProfiles({
     version: 1,
     profiles: { [SHARED]: createApiKeyCredential("openai", "synthetic-shared-key") },
@@ -68,7 +68,7 @@ function connectAccount(profileId: string): string {
 }
 
 async function select(
-  state: AurotroneTestState,
+  state: MaxTestState,
   sessionEntry: SessionEntry,
   requesterProfileId?: string,
   isNewSession = true,
@@ -91,7 +91,7 @@ async function select(
   });
 }
 
-function selectionParams(state: AurotroneTestState, sessionEntry: SessionEntry) {
+function selectionParams(state: MaxTestState, sessionEntry: SessionEntry) {
   return {
     ...modelSelection(),
     agentDir: state.agentDir(),
@@ -101,8 +101,8 @@ function selectionParams(state: AurotroneTestState, sessionEntry: SessionEntry) 
   };
 }
 
-function withAuthState(run: (state: AurotroneTestState) => Promise<void>) {
-  return withAurotroneTestState({ layout: "state-only", prefix: "personal-session-auth-" }, run);
+function withAuthState(run: (state: MaxTestState) => Promise<void>) {
+  return withMaxTestState({ layout: "state-only", prefix: "personal-session-auth-" }, run);
 }
 
 describe("person-linked session auth", () => {

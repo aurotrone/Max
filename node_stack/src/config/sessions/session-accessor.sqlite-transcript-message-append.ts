@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { resolveTimestampMsToIsoString } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { resolveTimestampMsToIsoString } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { decodeQueuedOperatorRecoverySource } from "../../gateway/operator-run-recovery-source.codec.js";
 import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import type { AssistantHistoryMessage } from "../../llm/types.js";
 import { canonicalizePersistedUserMessageMedia } from "../../media/media-facts.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import type {
   TranscriptMessageAppendOptions,
   TranscriptMessageAppendResult,
@@ -109,7 +109,7 @@ function serializePreparedMessageEvent(envelope: TranscriptMessageEnvelope, mess
 }
 
 function persistRequesterSettleRecovery(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   scope: ResolvedTranscriptScope,
   recovery: NonNullable<SessionPendingInputAppend["requesterSettleRecovery"]>,
 ): void {
@@ -222,7 +222,7 @@ export function prepareInitialAssistantTranscript(params: {
 }
 
 export function appendFreshLinearTranscriptMessagesInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   resolved: ResolvedTranscriptScope,
   messages: readonly SessionTranscriptTurnMessageAppend[],
   projection?: Parameters<typeof appendTranscriptMessageInTransaction>[4],
@@ -381,7 +381,7 @@ export function appendFreshLinearTranscriptMessagesInTransaction(
 }
 
 export function appendTranscriptMessageInTransaction<TMessage>(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   resolved: ResolvedTranscriptScope,
   options: TranscriptMessageAppendOptions<TMessage> & {
     mentionInvitation?: SessionMentionInvitation;

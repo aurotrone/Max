@@ -3,9 +3,9 @@ import { afterEach, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { requireGitCommand } from "../infra/git-exec.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { restoreGitBackupDirectory } from "./git-backup-codec.js";
 import { createGitBackupRowTransform } from "./git-backup-sanitizer.js";
 import { createGitBackup } from "./git-backup.js";
@@ -19,8 +19,8 @@ import { withDatabase } from "./local-repository.test-support.js";
 
 const roots = createTempDirTracker();
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   roots.cleanup();
 });
 
@@ -101,7 +101,7 @@ it.each([true, false])(
     const remote = path.join(root, "remote.git");
     await requireGitCommand(root, ["init", "--bare", remote]);
     await repository.init(remote);
-    const result = await withBackupStateEnv({ AUROTRONE_STATE_DIR: stateDir }, () =>
+    const result = await withBackupStateEnv({ MAX_STATE_DIR: stateDir }, () =>
       createGitBackup({ ...repository.options, databases: [database], excludeSecrets, push: true }),
     );
     expect(result.pushed).toBe(true);

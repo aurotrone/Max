@@ -1,6 +1,6 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 
-export const NATIVE_HISTORY_STATE_EVENT = "aurotrone:native-history-state";
+export const NATIVE_HISTORY_STATE_EVENT = "max:native-history-state";
 
 export type NativeHistoryState = {
   canGoBack: boolean;
@@ -8,23 +8,23 @@ export type NativeHistoryState = {
 };
 
 type NativeWebChromeWindow = Window & {
-  __AUROTRONE_NATIVE_EMBED__?: unknown;
-  __AUROTRONE_NATIVE_WEB_CHROME__?: boolean;
-  __AUROTRONE_NATIVE_HISTORY__?: NativeHistoryState;
+  __MAX_NATIVE_EMBED__?: unknown;
+  __MAX_NATIVE_WEB_CHROME__?: boolean;
+  __MAX_NATIVE_HISTORY__?: NativeHistoryState;
 };
 
 if (typeof window !== "undefined") {
-  window.dispatchEvent(new Event("aurotrone:native-window-chrome-available"));
+  window.dispatchEvent(new Event("max:native-window-chrome-available"));
 }
 
 export function isNativeWebChromeHost(): boolean {
-  return (window as NativeWebChromeWindow)["__AUROTRONE_NATIVE_WEB_CHROME__"] === true;
+  return (window as NativeWebChromeWindow)["__MAX_NATIVE_WEB_CHROME__"] === true;
 }
 
 export function isNativeMacWebChromeHost(): boolean {
   return (
     isNativeWebChromeHost() &&
-    document.documentElement.classList.contains("aurotrone-native-macos") &&
+    document.documentElement.classList.contains("max-native-macos") &&
     !isNativeEmbedHost()
   );
 }
@@ -35,7 +35,7 @@ export function nativeEmbedHost(): {
   surface?: "conversation";
 } | null {
   // SAFETY: the host adds this optional document-start value; its shape is validated below.
-  const host = (window as NativeWebChromeWindow)["__AUROTRONE_NATIVE_EMBED__"];
+  const host = (window as NativeWebChromeWindow)["__MAX_NATIVE_EMBED__"];
   if (!isRecord(host)) {
     return null;
   }
@@ -73,7 +73,7 @@ export function isNativeEmbedHost(): boolean {
 }
 
 export function readNativeHistoryState(): NativeHistoryState {
-  const state = (window as NativeWebChromeWindow)["__AUROTRONE_NATIVE_HISTORY__"];
+  const state = (window as NativeWebChromeWindow)["__MAX_NATIVE_HISTORY__"];
   return state && typeof state.canGoBack === "boolean" && typeof state.canGoForward === "boolean"
     ? state
     : { canGoBack: false, canGoForward: false };

@@ -4,7 +4,7 @@ import { threadId } from "node:worker_threads";
 import { expect } from "vitest";
 import { fixtureReceiptWorkerClientSource } from "../../test/helpers/fixture-receipts.js";
 import type { AgentModelEntryConfig } from "../config/types.agent-defaults.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginEntryConfig } from "../config/types.plugins.js";
 import { prepareSharedAuthStoreOwnership } from "./auth-profiles/path-resolve.async.js";
 import { replaceRuntimeAuthProfileStoreSnapshots } from "./auth-profiles/runtime-snapshots.js";
@@ -44,15 +44,15 @@ export const PROFILE_ID = `${SHARED_AUTH_PROVIDER_ID}:named`;
 export const MATERIALIZED_SECRET = "materialized-worker-secret-not-real";
 const UNRELATED_SECRET = "unrelated-worker-secret-not-real";
 export const REF_ONLY_API_PROVIDER_ID = `${PROVIDER_ID}-ref-api`;
-export const REF_ONLY_API_ENV = "AUROTRONE_WORKER_REF_ONLY_API_KEY";
+export const REF_ONLY_API_ENV = "MAX_WORKER_REF_ONLY_API_KEY";
 export const REF_ONLY_TOKEN_PROVIDER_ID = `${PROVIDER_ID}-ref-token`;
-export const REF_ONLY_TOKEN_ENV = "AUROTRONE_WORKER_REF_ONLY_TOKEN";
+export const REF_ONLY_TOKEN_ENV = "MAX_WORKER_REF_ONLY_TOKEN";
 export const DURABLE_AUTH_PROVIDER_ID = `${PROVIDER_ID}-durable-auth`;
 export const DURABLE_AUTH_KEY = "post-startup-durable-key-not-real";
 export const EXTERNAL_AUTH_PROFILE_ID = `${PROVIDER_ID}:external`;
-export const EXTERNAL_AUTH_PATH_ENV = "AUROTRONE_WORKER_EXTERNAL_AUTH_PATH";
+export const EXTERNAL_AUTH_PATH_ENV = "MAX_WORKER_EXTERNAL_AUTH_PATH";
 export const UNRELATED_PLUGIN_ID = "worker-catalog-unrelated";
-export const UNRELATED_PLUGIN_WORKER_MARKER_ENV = "AUROTRONE_WORKER_UNRELATED_PLUGIN_MARKER";
+export const UNRELATED_PLUGIN_WORKER_MARKER_ENV = "MAX_WORKER_UNRELATED_PLUGIN_MARKER";
 
 export function catalogEntry(
   id: string,
@@ -150,7 +150,7 @@ if (!isMainThread) {
 }
 module.exports = { id: ${JSON.stringify(UNRELATED_PLUGIN_ID)}, register() {} };
 `,
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: UNRELATED_PLUGIN_ID,
       ...(kind ? { kind } : {}),
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -282,11 +282,11 @@ module.exports = {
       },
       async augmentModelCatalog(context) {
         ${params.receiptBroadcastName ? `const { sendReceipt } = await import(${JSON.stringify("data:text/javascript," + encodeURIComponent(fixtureReceiptWorkerClientSource(params.receiptBroadcastName) + "\nexport { sendReceipt };"))});` : ""}
-        const marker = process.env.AUROTRONE_WORKER_CATALOG_MARKER;
+        const marker = process.env.MAX_WORKER_CATALOG_MARKER;
         const invocation = fs.existsSync(marker)
           ? fs.readFileSync(marker, "utf8").split("start\\n").length
           : 1;
-        fs.appendFileSync(process.env.AUROTRONE_WORKER_CATALOG_MARKER, "start\\n");
+        fs.appendFileSync(process.env.MAX_WORKER_CATALOG_MARKER, "start\\n");
         ${params.receiptBroadcastName ? 'sendReceipt(marker, "start");' : ""}
         const barrier = marker + ".hold";
         if (fs.existsSync(barrier)) {
@@ -305,7 +305,7 @@ module.exports = {
           entry.provider === ${JSON.stringify(PROVIDER_ID)} && entry.id === "sqlite-model");
         const hasShared = context.resolveProviderApiKey(${JSON.stringify(SHARED_AUTH_PROVIDER_ID)}).apiKey === ${JSON.stringify(MATERIALIZED_SECRET)};
         const hasUnrelated = context.resolveProviderApiKey("unrelated-provider").apiKey === ${JSON.stringify(UNRELATED_SECRET)};
-        fs.appendFileSync(process.env.AUROTRONE_WORKER_CATALOG_MARKER, "done\\n");
+        fs.appendFileSync(process.env.MAX_WORKER_CATALOG_MARKER, "done\\n");
         return [
           ${params.catalogControl ? `model("configured-row", "Configured-only model", { provider: ${JSON.stringify(PROVIDER_ID)}, ...route, status: "available", statusReason: "refresh-" + invocation }),` : ""}
           model(\`proof-refresh-\${invocation}-sqlite-\${hasSqlite}-shared-\${hasShared}-unrelated-\${hasUnrelated}\`, "Worker boundary proof", { provider: ${JSON.stringify(PROVIDER_ID)} }),
@@ -346,7 +346,7 @@ module.exports = {
     UNRELATED_SYNTHETIC_AUTH_ID,
   ];
   writeFixtureFiles(pluginDir, {
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: PLUGIN_ID,
       providers: [
         PROVIDER_ID,
@@ -386,7 +386,7 @@ export async function createCatalogFixture(
     codexNativeHomeScope?: "agent" | "user";
   },
 ) {
-  const root = makeTempDir("aurotrone-model-catalog-worker-");
+  const root = makeTempDir("max-model-catalog-worker-");
   const stateDir = path.join(root, "state");
   const agentDir = path.join(stateDir, "agents", "main", "agent");
   const workspaceDir = path.join(root, "workspace");
@@ -398,9 +398,9 @@ export async function createCatalogFixture(
   fs.writeFileSync(externalAuthPath, "A", "utf8");
   const env = {
     ...process.env,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: options?.codexNativeOwner ? undefined : "1",
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_WORKER_CATALOG_MARKER: marker,
+    MAX_DISABLE_BUNDLED_PLUGINS: options?.codexNativeOwner ? undefined : "1",
+    MAX_STATE_DIR: stateDir,
+    MAX_WORKER_CATALOG_MARKER: marker,
     [EXTERNAL_AUTH_PATH_ENV]: externalAuthPath,
     ...envOverride,
     [REF_ONLY_API_ENV]: "ref-only-api-secret-not-real",
@@ -413,8 +413,8 @@ export async function createCatalogFixture(
   if (options?.nativeCatalog) {
     for (const [id, runtime] of [
       ["account-scoped-model", HARNESS_ID],
-      ["configured-dynamic-model", "aurotrone"],
-      ["unresolved-configured-model", "aurotrone"],
+      ["configured-dynamic-model", "max"],
+      ["unresolved-configured-model", "max"],
     ] as const) {
       models[`${PROVIDER_ID}/${id}`] = { agentRuntime: { id: runtime } };
     }
@@ -436,7 +436,7 @@ export async function createCatalogFixture(
   const config = {
     agents: { defaults: { model: `${PROVIDER_ID}/sqlite-model`, models } },
     plugins: { allow: Object.keys(entries), load: { paths: [pluginFile] }, entries },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   await seedFixturePluginModelCatalog(agentDir, env, PLUGIN_ID, PROVIDER_ID);
   const profiles: AuthProfileStore["profiles"] = {
     [PROFILE_ID]: {

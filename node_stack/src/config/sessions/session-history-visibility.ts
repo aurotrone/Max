@@ -1,4 +1,4 @@
-import { AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE } from "../../agents/internal-runtime-context.js";
+import { MAX_RUNTIME_CONTEXT_CUSTOM_TYPE } from "../../agents/internal-runtime-context.js";
 
 export function isVisibleHistoryNonMessageEvent(event: Record<string, unknown>): boolean {
   return (
@@ -6,6 +6,6 @@ export function isVisibleHistoryNonMessageEvent(event: Record<string, unknown>):
     event.type === "compaction" ||
     (event.type === "custom_message" &&
       event.display === true &&
-      event.customType !== AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE)
+      event.customType !== MAX_RUNTIME_CONTEXT_CUSTOM_TYPE)
   );
 }

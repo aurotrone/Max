@@ -28,7 +28,7 @@ function parseArgs(argv) {
   return { mode, packageRoot: fs.realpathSync(packageRoot) };
 }
 
-const fsSafeNativeContract = process.env.AUROTRONE_FS_SAFE_NATIVE_CONTRACT ?? "required";
+const fsSafeNativeContract = process.env.MAX_FS_SAFE_NATIVE_CONTRACT ?? "required";
 assert.ok(
   ["required", "bundled", "not-applicable"].includes(fsSafeNativeContract),
   `unknown fs-safe native contract: ${fsSafeNativeContract}`,
@@ -42,12 +42,12 @@ if (fsSafeNativeContract === "not-applicable") {
 
 const { mode, packageRoot } = parseArgs(process.argv.slice(2));
 const requireFromPackage = createRequire(path.join(packageRoot, "package.json"));
-const fsSafeEntryPath = requireFromPackage.resolve("@aurotrone/fs-safe");
+const fsSafeEntryPath = requireFromPackage.resolve("@max/fs-safe");
 const fsSafeManifestPath = path.resolve(fsSafeEntryPath, "..", "..", "package.json");
 const fsSafeManifest = JSON.parse(await fsPromises.readFile(fsSafeManifestPath, "utf8"));
 const requireFromFsSafe = createRequire(fsSafeManifestPath);
 const platformPackageNames = Object.keys(fsSafeManifest.optionalDependencies ?? {}).filter((name) =>
-  name.startsWith("@aurotrone/fs-safe-"),
+  name.startsWith("@max/fs-safe-"),
 );
 const installedPlatformPackages = platformPackageNames.flatMap((name) => {
   try {
@@ -58,13 +58,13 @@ const installedPlatformPackages = platformPackageNames.flatMap((name) => {
   }
 });
 
-const configPath = requireFromPackage.resolve("@aurotrone/fs-safe/config");
-const durabilityPath = requireFromPackage.resolve("@aurotrone/fs-safe/durability");
+const configPath = requireFromPackage.resolve("@max/fs-safe/config");
+const durabilityPath = requireFromPackage.resolve("@max/fs-safe/durability");
 const { configureFsSafeNative } = await import(pathToFileURL(configPath).href);
 const { sha256File } = await import(pathToFileURL(durabilityPath).href);
 configureFsSafeNative({ mode: mode === "require" ? "require" : "off" });
 
-const temporaryRoot = await fsPromises.mkdtemp(path.join(os.tmpdir(), "aurotrone-fs-safe-proof-"));
+const temporaryRoot = await fsPromises.mkdtemp(path.join(os.tmpdir(), "max-fs-safe-proof-"));
 try {
   const fixture = path.join(temporaryRoot, "fixture.txt");
   await fsPromises.writeFile(fixture, "fs-safe native package proof");

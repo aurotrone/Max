@@ -5,7 +5,7 @@ import {
   getOwnedSessionTranscriptActor,
   SessionTranscriptWriterClaimReboundError,
 } from "../../config/sessions/transcript-write-context.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db.js";
 import type { RunToolUsageRecorder } from "../tool-usage-recorder.js";
 import type { SessionManagerCore } from "./session-manager-core.js";
 import {
@@ -18,7 +18,7 @@ import {
 type SessionManagerActorAppendAdmission = {
   actor: SessionActor;
   toolUsageRecorder?: RunToolUsageRecorder;
-  options: AurotroneAgentDatabaseOptions;
+  options: MaxAgentDatabaseOptions;
   assertCurrent(): void;
 };
 

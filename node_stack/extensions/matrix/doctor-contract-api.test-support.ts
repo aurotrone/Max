@@ -2,14 +2,14 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateSyncKeyedStoreForTests,
   createChannelIngressQueueForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import type { PluginDoctorStateMigrationContext } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import type { PluginDoctorStateMigrationContext } from "max/plugin-sdk/runtime-doctor-migrations";
 import type { MatrixStoredCredentialRecord } from "./src/matrix/credentials-state.js";
 
 export const MATRIX_INBOUND_DEDUPE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -24,7 +24,7 @@ export function createContext(
     createChannelIngressQueueForTests<TPayload, TMetadata, TCompletedMetadata>({
       channelId: "matrix",
       accountId,
-      stateDir: env?.AUROTRONE_STATE_DIR,
+      stateDir: env?.MAX_STATE_DIR,
     });
   return {
     readPluginStateEntriesInKeyRange(namespace, range) {
@@ -62,9 +62,9 @@ export function createContext(
 }
 
 export function createMigrationParams(stateDir: string, inheritStoreEnv = true) {
-  const env: NodeJS.ProcessEnv = { AUROTRONE_STATE_DIR: stateDir };
+  const env: NodeJS.ProcessEnv = { MAX_STATE_DIR: stateDir };
   return {
-    config: {} as AurotroneConfig,
+    config: {} as MaxConfig,
     env,
     stateDir,
     oauthDir: path.join(stateDir, "oauth"),
@@ -161,7 +161,7 @@ export function writeSqliteDedupeSource(
   eventId: string,
   ts: number,
 ): string {
-  const databasePath = path.join(storageRootDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(storageRootDir, "state", "max.sqlite");
   const roomId = "!room:example.org";
   const key = `${accountId}:${createHash("sha256")
     .update(`${accountId}\0${roomId}\0${eventId}`)

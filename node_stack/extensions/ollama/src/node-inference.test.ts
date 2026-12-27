@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { text } from "node:stream/consumers";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { withServer } from "max/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import { createOllamaNodeInvokePolicy } from "./node-inference-registration.js";
 import { createOllamaNodeHostCommands, createOllamaNodeInferenceTool } from "./node-inference.js";
@@ -11,7 +11,7 @@ import { createOllamaNodeHostCommands, createOllamaNodeInferenceTool } from "./n
 const MODELS = "ollama.models";
 const CHAT = "ollama.chat";
 
-type NodeRuntime = AurotronePluginApi["runtime"]["nodes"];
+type NodeRuntime = MaxPluginApi["runtime"]["nodes"];
 type NodeRow = Awaited<ReturnType<NodeRuntime["list"]>>["nodes"][number];
 function nodeApi(nodes: NodeRow[], invoke: NodeRuntime["invoke"]) {
   return createTestPluginApi({

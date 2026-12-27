@@ -5,36 +5,36 @@ if [[ ${OSTYPE:-} == darwin* && $BASH != /bin/bash ]] && ((BASH_VERSINFO[0] > 5 
 fi
 set -euo pipefail
 
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 source scripts/e2e/lib/upgrade-survivor/update-restart-auth.sh
 source scripts/e2e/lib/prepublish-plugin-registry.sh
 source scripts/lib/docker-e2e-logs.sh
 
-if [ "${AUROTRONE_QA_ALLOW_UPDATE_FIRST_HOP:-0}" != "1" ]; then
-  echo "blocked destructive package self-update; set AUROTRONE_QA_ALLOW_UPDATE_FIRST_HOP=1 to run" >&2
+if [ "${MAX_QA_ALLOW_UPDATE_FIRST_HOP:-0}" != "1" ]; then
+  echo "blocked destructive package self-update; set MAX_QA_ALLOW_UPDATE_FIRST_HOP=1 to run" >&2
   exit 2
 fi
 
-SOURCE_PACKAGE=/tmp/aurotrone-update-first-hop-source.tgz
-CANDIDATE_PACKAGE=/tmp/aurotrone-update-first-hop-candidate.tgz
-ORIGINAL_CANDIDATE_PACKAGE=/tmp/aurotrone-update-first-hop-original.tgz
-NEGATIVE_PACKAGE=/tmp/aurotrone-update-first-hop-negative.tgz
-FUTURE_PACKAGE=/tmp/aurotrone-update-first-hop-future.tgz
-UNSUPPORTED_ADMISSION_PACKAGE=/tmp/aurotrone-update-first-hop-unsupported-admission.tgz
-ARTIFACT_DIR="${AUROTRONE_UPDATE_FIRST_HOP_ARTIFACT_DIR:-/tmp/aurotrone-update-first-hop-artifacts}"
-EXPECTED_MISSING_CHUNK="${AUROTRONE_UPDATE_FIRST_HOP_EXPECTED_MISSING_CHUNK-}"
-ADMISSION_PROTOCOL="${AUROTRONE_UPDATE_FIRST_HOP_ADMISSION_PROTOCOL-}"
-SCENARIO="${AUROTRONE_UPDATE_FIRST_HOP_SCENARIO:-all}"
+SOURCE_PACKAGE=/tmp/max-update-first-hop-source.tgz
+CANDIDATE_PACKAGE=/tmp/max-update-first-hop-candidate.tgz
+ORIGINAL_CANDIDATE_PACKAGE=/tmp/max-update-first-hop-original.tgz
+NEGATIVE_PACKAGE=/tmp/max-update-first-hop-negative.tgz
+FUTURE_PACKAGE=/tmp/max-update-first-hop-future.tgz
+UNSUPPORTED_ADMISSION_PACKAGE=/tmp/max-update-first-hop-unsupported-admission.tgz
+ARTIFACT_DIR="${MAX_UPDATE_FIRST_HOP_ARTIFACT_DIR:-/tmp/max-update-first-hop-artifacts}"
+EXPECTED_MISSING_CHUNK="${MAX_UPDATE_FIRST_HOP_EXPECTED_MISSING_CHUNK-}"
+ADMISSION_PROTOCOL="${MAX_UPDATE_FIRST_HOP_ADMISSION_PROTOCOL-}"
+SCENARIO="${MAX_UPDATE_FIRST_HOP_SCENARIO:-all}"
 BASE_PATH="$PATH"
 ACCOUNT_HOME="$HOME"
 mock_pid=""
-trap 'aurotrone_e2e_stop_process "${mock_pid:-}"' EXIT
+trap 'max_e2e_stop_process "${mock_pid:-}"' EXIT
 
 export CI=true
-export AUROTRONE_ALLOW_ROOT=1
-export AUROTRONE_NO_ONBOARD=1
-export AUROTRONE_NO_PROMPT=1
-export AUROTRONE_SKIP_PROVIDERS=1
+export MAX_ALLOW_ROOT=1
+export MAX_NO_ONBOARD=1
+export MAX_NO_PROMPT=1
+export MAX_SKIP_PROVIDERS=1
 export npm_config_audit=false
 export npm_config_fund=false
 export npm_config_loglevel=error
@@ -54,12 +54,12 @@ source_version="$(tar -xOf "$SOURCE_PACKAGE" package/package.json | node -pe 'JS
 candidate_source_version="$(tar -xOf "$ORIGINAL_CANDIDATE_PACKAGE" package/package.json | node -pe 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).version')"
 
 package_root() {
-  local resident="$AUROTRONE_STATE_DIR/git-install/aurotrone"
+  local resident="$MAX_STATE_DIR/git-install/max"
   if [ -f "$resident/package.json" ]; then
     printf '%s\n' "$resident"
     return
   fi
-  printf '%s/lib/node_modules/aurotrone\n' "$npm_config_prefix"
+  printf '%s/lib/node_modules/max\n' "$npm_config_prefix"
 }
 
 first_hop_timing() {
@@ -85,11 +85,11 @@ run_update() {
   done < <(update_channel_args)
   cp "$(package_root)/package.json" "$output-source-package.json"
   printf '%q ' env "PATH=$PATH" "npm_config_prefix=$npm_config_prefix" \
-    "AUROTRONE_UPDATE_PACKAGE_SPEC=$target" aurotrone \
+    "MAX_UPDATE_PACKAGE_SPEC=$target" max \
     update "${update_args[@]}" "--tag=$target" --json >"$output-command.txt"
   printf '\n' >>"$output-command.txt"
-  AUROTRONE_UPDATE_PACKAGE_SPEC="$target" \
-    aurotrone update "${update_args[@]}" "--tag=$target" --json \
+  MAX_UPDATE_PACKAGE_SPEC="$target" \
+    max update "${update_args[@]}" "--tag=$target" --json \
     >"$output.stdout" 2>"$output.stderr" || update_status="$?"
   printf '%s\n' "$update_status" >"$output.exit"
   node - "$output.stdout" <<'TIMINGS'
@@ -127,7 +127,7 @@ const [output, owner, warning] = process.argv.slice(2);
 const raw = fs.readFileSync(`${output}.stdout`, "utf8");
 const result = JSON.parse(raw.slice(raw.indexOf("{")));
 const source = JSON.parse(fs.readFileSync(`${output}-source-package.json`, "utf8"));
-assert.equal(source.aurotrone?.updateAdmissionProtocol, 1, "Source must support candidate admission");
+assert.equal(source.max?.updateAdmissionProtocol, 1, "Source must support candidate admission");
 if (result.phase !== undefined) {
   const admission = result.origin?.releaseAdmission;
   const checks = result.steps.filter(({ step }) => step === "candidate-release-check");
@@ -203,8 +203,8 @@ UPDATE_RESTART_ROUTE
 record_residue() {
   local output="$1"
   find "$npm_config_prefix/lib/node_modules" -maxdepth 2 \
-    \( -name '.aurotrone-update-*' -o -name '.aurotrone.update-stage-*' \
-      -o -name '.aurotrone.package-backup-*' -o -name 'aurotrone.backup-*' -o -name '*.rollback-*' \) \
+    \( -name '.max-update-*' -o -name '.max.update-stage-*' \
+      -o -name '.max.package-backup-*' -o -name 'max.backup-*' -o -name '*.rollback-*' \) \
     -print | sort >"$output"
 }
 
@@ -219,7 +219,7 @@ assert_no_residue() {
     cat "$file" >&2
     return 1
   fi
-  aurotrone update cleanup --dry-run --json >"$file-cleanup.json" 2>"$file-cleanup.stderr" || return "$?"
+  max update cleanup --dry-run --json >"$file-cleanup.json" 2>"$file-cleanup.stderr" || return "$?"
   node --input-type=module - "$file" "$@" <<'RESIDUE'
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -249,7 +249,7 @@ RESIDUE
 
 wait_service_active() {
   for _ in $(seq 1 300); do
-    if systemctl --user is-active aurotrone-gateway.service >/dev/null 2>&1; then
+    if systemctl --user is-active max-gateway.service >/dev/null 2>&1; then
       return 0
     fi
     sleep 0.1
@@ -262,7 +262,7 @@ record_service_state() {
   local output="$1"
   systemctl --user show \
     --property=Id,LoadState,ActiveState,SubState,Result,NRestarts,StartLimitBurst,MainPID,ExecMainStatus,ExecMainCode,KillMode,TasksCurrent,MemoryCurrent \
-    aurotrone-gateway.service >"$output"
+    max-gateway.service >"$output"
 }
 
 assert_installed_build() {
@@ -280,44 +280,44 @@ assert_installed_build() {
 setup_lane() {
   local started=$SECONDS install_started=$SECONDS
   local lane="$1" port="$2" source_package="${3:-$SOURCE_PACKAGE}" missing_path="${4:-0}"
-  local runtime_root="/tmp/aurotrone-update-first-hop-runtime/$lane"
+  local runtime_root="/tmp/max-update-first-hop-runtime/$lane"
   export HOME="$ACCOUNT_HOME"
-  export AUROTRONE_STATE_DIR="$HOME/.aurotrone"
-  export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
+  export MAX_STATE_DIR="$HOME/.max"
+  export MAX_CONFIG_PATH="$MAX_STATE_DIR/max.json"
   export npm_config_prefix="$runtime_root/npm-prefix"
   export NPM_CONFIG_PREFIX="$npm_config_prefix"
   export npm_config_cache="$runtime_root/npm-cache"
   export NPM_CONFIG_CACHE="$npm_config_cache"
   export PATH="$npm_config_prefix/bin:$BASE_PATH"
-  export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG="$ARTIFACT_DIR/$lane-systemctl.log"
-  export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE="$ARTIFACT_DIR/$lane-systemctl.pid"
-  export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG="$ARTIFACT_DIR/$lane-gateway.log"
+  export MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG="$ARTIFACT_DIR/$lane-systemctl.log"
+  export MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE="$ARTIFACT_DIR/$lane-systemctl.pid"
+  export MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG="$ARTIFACT_DIR/$lane-gateway.log"
 
-  mkdir -p "$AUROTRONE_STATE_DIR" "$npm_config_prefix" "$npm_config_cache"
+  mkdir -p "$MAX_STATE_DIR" "$npm_config_prefix" "$npm_config_cache"
   npm install -g --prefix "$npm_config_prefix" "$source_package" --no-fund --no-audit \
     >"$ARTIFACT_DIR/$lane-install-source.log" 2>&1 || {
       docker_e2e_print_log "$ARTIFACT_DIR/$lane-install-source.log" >&2
       return 1
     }
   first_hop_timing "$lane install" "$install_started"
-  aurotrone --version >"$ARTIFACT_DIR/$lane-source-version.txt"
+  max --version >"$ARTIFACT_DIR/$lane-source-version.txt"
   assert_installed_build "$source_package" "$ARTIFACT_DIR/$lane-source-build-info.json"
 
 
   install_update_restart_systemctl_shim absent
-  aurotrone config set gateway.mode local >"$ARTIFACT_DIR/$lane-config.log" 2>&1
-  aurotrone config set gateway.port "$port" >>"$ARTIFACT_DIR/$lane-config.log" 2>&1
-  aurotrone config set gateway.reload.mode off >>"$ARTIFACT_DIR/$lane-config.log" 2>&1
+  max config set gateway.mode local >"$ARTIFACT_DIR/$lane-config.log" 2>&1
+  max config set gateway.port "$port" >>"$ARTIFACT_DIR/$lane-config.log" 2>&1
+  max config set gateway.reload.mode off >>"$ARTIFACT_DIR/$lane-config.log" 2>&1
   case "$source_version" in
     2026.9.2 | 2026.9.3)
       node scripts/e2e/lib/release-scenarios/assertions.mjs configure-mock-openai 44212
       ;;
   esac
   if [ "$missing_path" = "1" ]; then
-    export AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT="$runtime_root"
-    export AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_DIR/$lane"
+    export MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT="$runtime_root"
+    export MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_DIR/$lane"
     node scripts/e2e/lib/release-scenarios/assertions.mjs configure-mock-openai 44212
-    node - "$AUROTRONE_CONFIG_PATH" <<'PLUGIN_CONFIG'
+    node - "$MAX_CONFIG_PATH" <<'PLUGIN_CONFIG'
 const fs = require("node:fs"), file = process.argv[2];
 const config = JSON.parse(fs.readFileSync(file, "utf8"));
 config.plugins.allow ??= [];
@@ -326,7 +326,7 @@ fs.writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
 PLUGIN_CONFIG
     node scripts/e2e/lib/upgrade-survivor/missing-load-path.mjs missing-load-path seed
   fi
-  aurotrone gateway install --force --json \
+  max gateway install --force --json \
     >"$ARTIFACT_DIR/$lane-service-install.json" \
     2>"$ARTIFACT_DIR/$lane-service-install.err" || {
       docker_e2e_print_log "$ARTIFACT_DIR/$lane-service-install.json" >&2
@@ -334,11 +334,11 @@ PLUGIN_CONFIG
       return 1
     }
   wait_service_active
-  cp "$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE" "$ARTIFACT_DIR/$lane-before.pid"
+  cp "$MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE" "$ARTIFACT_DIR/$lane-before.pid"
   record_service_state "$ARTIFACT_DIR/$lane-service-before.txt"
-  aurotrone_e2e_wait_gateway_ready \
-    "$(cat "$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE")" \
-    "$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG" 300 "$port"
+  max_e2e_wait_gateway_ready \
+    "$(cat "$MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE")" \
+    "$MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG" 300 "$port"
   if [ "$missing_path" = "1" ]; then
     node scripts/e2e/lib/upgrade-survivor/missing-load-path.mjs missing-load-path unavailable
   fi
@@ -346,26 +346,26 @@ PLUGIN_CONFIG
 }
 
 stop_lane() {
-  systemctl --user stop aurotrone-gateway.service >/dev/null 2>&1 || true
+  systemctl --user stop max-gateway.service >/dev/null 2>&1 || true
 }
 
 reset_lane() {
   local started=$SECONDS
   local lane="${1:-negative}"
-  aurotrone gateway uninstall --json \
+  max gateway uninstall --json \
     >"$ARTIFACT_DIR/$lane-service-uninstall.json" \
     2>"$ARTIFACT_DIR/$lane-service-uninstall.err" || true
   rm -rf \
-    "$HOME/.aurotrone" \
-    "$HOME/.config/systemd/user/aurotrone-gateway.service" \
-    "$HOME/.config/systemd/user/default.target.wants/aurotrone-gateway.service"
+    "$HOME/.max" \
+    "$HOME/.config/systemd/user/max-gateway.service" \
+    "$HOME/.config/systemd/user/default.target.wants/max-gateway.service"
   systemctl --user daemon-reload || return "$?"
   first_hop_timing "$lane reset" "$started"
 }
 
 run_negative_control() {
   local lane=negative
-  aurotrone_prepublish_plugin_registry_run_published setup_lane "$lane" 18791
+  max_prepublish_plugin_registry_run_published setup_lane "$lane" 18791
   local update_status=0
   run_update "$lane-update" "$NEGATIVE_PACKAGE" || update_status="$?"
   local assert_started=$SECONDS
@@ -382,7 +382,7 @@ run_negative_control() {
     echo "negative control did not reproduce missing $EXPECTED_MISSING_CHUNK" >&2
     return 1
   fi
-  if systemctl --user is-active aurotrone-gateway.service >/dev/null 2>&1; then
+  if systemctl --user is-active max-gateway.service >/dev/null 2>&1; then
     echo "negative control unexpectedly preserved the stopped service" >&2
     return 1
   fi
@@ -394,7 +394,7 @@ run_negative_control() {
 
 run_positive_hops() {
   local lane=positive
-  aurotrone_prepublish_plugin_registry_run_published setup_lane "$lane" 18792
+  max_prepublish_plugin_registry_run_published setup_lane "$lane" 18792
   local previous_pid current_pid hop target assert_started route=""
   local completed_receipts=()
   local service_pids
@@ -422,7 +422,7 @@ run_positive_hops() {
       assert_admission "$lane-$hop" installed
       assert_installed_build "$FUTURE_PACKAGE" "$ARTIFACT_DIR/$lane-$hop-build-info.json"
       wait_service_active
-      [ "$(cat "$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE")" = "$previous_pid" ] || return 1
+      [ "$(cat "$MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE")" = "$previous_pid" ] || return 1
       record_residue "$ARTIFACT_DIR/$lane-$hop-transaction-residue.txt"
       assert_no_residue "$ARTIFACT_DIR/$lane-$hop-transaction-residue.txt" "${completed_receipts[@]}"
       record_service_state "$ARTIFACT_DIR/$lane-service-after-$hop.txt"
@@ -443,7 +443,7 @@ run_positive_hops() {
         >"$ARTIFACT_DIR/$lane-first-shared-schema.json"
     fi
     wait_service_active
-    current_pid="$(cat "$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE")"
+    current_pid="$(cat "$MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE")"
     if [ "$route" = legacy ] && [ "$current_pid" = "$previous_pid" ]; then
       echo "$hop hop did not replace the managed service process" >&2
       return 1
@@ -480,24 +480,24 @@ run_missing_path_admission() {
   local assert_started=$SECONDS
   assert_admission "$lane-update" candidate configured-plugin-path-unavailable
   assert_installed_build "$FUTURE_PACKAGE" "$ARTIFACT_DIR/$lane-build-info.json"
-  cp "$ARTIFACT_DIR/$lane-update.stdout" "$AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT/update.json"
+  cp "$ARTIFACT_DIR/$lane-update.stdout" "$MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT/update.json"
   node scripts/e2e/lib/upgrade-survivor/missing-load-path.mjs missing-load-path post-update
   wait_service_active
-  aurotrone_e2e_wait_gateway_ready \
-    "$(cat "$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE")" \
-    "$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG" 300 18793
+  max_e2e_wait_gateway_ready \
+    "$(cat "$MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE")" \
+    "$MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG" 300 18793
   stop_lane
-  aurotrone doctor --fix --non-interactive \
+  max doctor --fix --non-interactive \
     >"$ARTIFACT_DIR/$lane-doctor.log" 2>&1
   local lint_exit=0
-  aurotrone doctor --lint --json --severity-min warning \
+  max doctor --lint --json --severity-min warning \
     --only core/doctor/final-config-validation \
-    >"$AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT/missing-load-path/doctor-lint.json" \
-    2>"$AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT/missing-load-path/doctor-lint.err" || lint_exit=$?
+    >"$MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT/missing-load-path/doctor-lint.json" \
+    2>"$MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT/missing-load-path/doctor-lint.err" || lint_exit=$?
   [ "$lint_exit" -eq 1 ]
   node scripts/e2e/lib/upgrade-survivor/missing-load-path.mjs missing-load-path post-doctor
 
-  systemctl --user stop aurotrone-gateway.service
+  systemctl --user stop max-gateway.service
   node scripts/e2e/lib/upgrade-survivor/update-admission-entry-probe.mjs \
     "$(package_root)" "$ARTIFACT_DIR/$lane-entry-probe.json" "$route"
   record_residue "$ARTIFACT_DIR/$lane-transaction-residue.txt"
@@ -507,10 +507,10 @@ run_missing_path_admission() {
   first_hop_timing "$lane total" "$started"
 }
 
-export OPENAI_API_KEY="sk-aurotrone-first-hop"
+export OPENAI_API_KEY="sk-max-first-hop"
 export MOCK_REQUEST_LOG="$ARTIFACT_DIR/openai-requests.jsonl"
-mock_pid="$(aurotrone_e2e_start_mock_openai 44212 "$ARTIFACT_DIR/mock-openai.log")"
-aurotrone_e2e_wait_mock_openai 44212
+mock_pid="$(max_e2e_start_mock_openai 44212 "$ARTIFACT_DIR/mock-openai.log")"
+max_e2e_wait_mock_openai 44212
 if [ "$SCENARIO" != "missing-load-path" ]; then
   if [ -n "$EXPECTED_MISSING_CHUNK" ]; then
     run_negative_control
@@ -543,13 +543,13 @@ node -e '
         : source.negativeControl,
       firstHop: { exit: 0, method: "in-process-self-update", selfUpdatePassed: true, serviceIntent: "active", residueCount: 0, build: read("positive-first-build-info.json"), beforePid: sourcePid, afterPid: candidatePid },
       secondHop: { exit: 0, method: "in-process-self-update", legacyCompatibilityChunksPresent: retainedLegacyCompatibilityChunks.length > 0, retainedLegacyCompatibilityChunks, removedCompatibilityChunks: secondHopFixture.removedCompatibilityChunks ?? [], serviceIntent: "active", residueCount: 0, build: read("positive-second-build-info.json"), beforePid: candidatePid, afterPid: futurePid },
-      admission: process.env.AUROTRONE_UPDATE_FIRST_HOP_ADMISSION_PROTOCOL === "1" ? {
+      admission: process.env.MAX_UPDATE_FIRST_HOP_ADMISSION_PROTOCOL === "1" ? {
         supportedTarget: read("positive-second-admission.json"),
         unsupportedTarget: read("positive-unsupported-admission-admission.json"),
       } : { status: "not-supported-by-candidate" },
     });
   }
-  if (scenario !== "source" && process.env.AUROTRONE_UPDATE_FIRST_HOP_ADMISSION_PROTOCOL === "1") {
+  if (scenario !== "source" && process.env.MAX_UPDATE_FIRST_HOP_ADMISSION_PROTOCOL === "1") {
     summary.admission ??= {};
     summary.admission.missingLoadPath = {
       ...read("admission-missing-load-path-update-admission.json"),

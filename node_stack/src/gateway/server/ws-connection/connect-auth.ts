@@ -24,8 +24,8 @@ import type { GatewayAuthResult } from "../../auth.js";
 import { getRemoteControlUiIngressContext } from "../../ingress-attribution.js";
 import {
   checkDeviceTokenPeer,
-  aurotroneIdPeerKeyOf,
-} from "../../aurotrone-id/device-token-binding.js";
+  maxIdPeerKeyOf,
+} from "../../max-id/device-token-binding.js";
 import { verifyGatewayDeviceToken } from "../../person-device-token.js";
 import { isPublicationTransportScope } from "../../publication-reader.js";
 import { withSerializedCredentialFallbackAttempt } from "../../rate-limit-attempt-serialization.js";
@@ -453,7 +453,7 @@ async function authenticateGatewayConnectCore(
           const peer = await checkDeviceTokenPeer({
             deviceId: paramsLocal.deviceId,
             role: paramsLocal.role,
-            peerKey: aurotroneIdPeerKeyOf(context.handler.ingressAttribution),
+            peerKey: maxIdPeerKeyOf(context.handler.ingressAttribution),
           });
           return peer.ok ? verified : { ok: false, reason: peer.reason };
         },
@@ -481,10 +481,10 @@ async function authenticateGatewayConnectCore(
     rejectUnauthorized(authResult);
     return undefined;
   }
-  if (authResult.aurotroneId?.kind === "node") {
+  if (authResult.maxId?.kind === "node") {
     if (role !== "node" || connectParams.client.mode !== "node") {
-      const message = 'Aurotrone ID node keys require role "node" and client mode "node"';
-      markHandshakeFailure("aurotrone-id-node-role-required");
+      const message = 'Max ID node keys require role "node" and client mode "node"';
+      markHandshakeFailure("max-id-node-role-required");
       sendHandshakeErrorResponse(ErrorCodes.INVALID_REQUEST, message);
       close(1008, message);
       return undefined;
@@ -583,7 +583,7 @@ async function authenticateGatewayConnectCore(
     requestOrigin: context.handler.requestOrigin,
   });
   if (controlUiBuildMismatch) {
-    const message = "protocol mismatch: Aurotrone updated; reload this page to continue";
+    const message = "protocol mismatch: Max updated; reload this page to continue";
     markHandshakeFailure("control-ui-build-mismatch", {
       clientBuildId: controlUiBuildMismatch.clientBuildId ?? "legacy",
       gatewayBuildId: controlUiBuildMismatch.gatewayBuildId,

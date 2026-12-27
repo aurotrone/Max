@@ -4,11 +4,11 @@ import fs from "node:fs/promises";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { SUPERVISOR_HINT_ENV_VARS } from "aurotrone/plugin-sdk/process-runtime";
-import { closeQaRuntimeStores } from "aurotrone/plugin-sdk/qa-runtime";
-import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { SUPERVISOR_HINT_ENV_VARS } from "max/plugin-sdk/process-runtime";
+import { closeQaRuntimeStores } from "max/plugin-sdk/qa-runtime";
+import { uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import {
   createQaBundledPluginsDir,
   resolveQaOwnerPluginIdsForProviderIds,
@@ -93,7 +93,7 @@ export type QaGatewayChildParams = {
   forwardHostHome?: boolean;
   mockAuthAgentIds?: readonly string[];
   onListening?: (context: QaGatewayChildListeningContext) => Promise<void> | void;
-  mutateConfig?: (cfg: AurotroneConfig) => AurotroneConfig;
+  mutateConfig?: (cfg: MaxConfig) => MaxConfig;
   runtimeEnvPatch?: NodeJS.ProcessEnv;
   rpcPassword?: string;
   onProcessSpawn?: (process: { kind: "gateway" | "cli"; pid: number }) => void;
@@ -104,7 +104,7 @@ export type QaGatewayChildParams = {
   runtimePreloads?: readonly string[];
 };
 
-const AUROTRONE_QA_CODEX_API_KEY_HANDOFF = "AUROTRONE_QA_CODEX_API_KEY_HANDOFF";
+const MAX_QA_CODEX_API_KEY_HANDOFF = "MAX_QA_CODEX_API_KEY_HANDOFF";
 
 const QA_GATEWAY_CHILD_BLOCKED_ENV_VARS: readonly string[] = [
   ...SUPERVISOR_HINT_ENV_VARS,
@@ -114,13 +114,13 @@ const QA_GATEWAY_CHILD_BLOCKED_ENV_VARS: readonly string[] = [
   "BASH_ENV",
   "BASHOPTS",
   "ENV",
-  AUROTRONE_QA_CODEX_API_KEY_HANDOFF,
-  "AUROTRONE_QA_CONVEX_SECRET_CI",
-  "AUROTRONE_QA_CONVEX_SECRET_MAINTAINER",
-  "AUROTRONE_QA_SUT_FORBIDDEN_SENTINEL",
-  "AUROTRONE_QA_TELEGRAM_GROUP_ID",
-  "AUROTRONE_QA_TELEGRAM_DRIVER_BOT_TOKEN",
-  "AUROTRONE_QA_TELEGRAM_SUT_BOT_TOKEN",
+  MAX_QA_CODEX_API_KEY_HANDOFF,
+  "MAX_QA_CONVEX_SECRET_CI",
+  "MAX_QA_CONVEX_SECRET_MAINTAINER",
+  "MAX_QA_SUT_FORBIDDEN_SENTINEL",
+  "MAX_QA_TELEGRAM_GROUP_ID",
+  "MAX_QA_TELEGRAM_DRIVER_BOT_TOKEN",
+  "MAX_QA_TELEGRAM_SUT_BOT_TOKEN",
   "SHELLOPTS",
 ];
 
@@ -149,8 +149,8 @@ async function runQaPackagedBootstrap<T>(
 function createQaPackagedBootstrapEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const bootstrapEnv = { ...env };
   const gatewayOnlyKeys = new Set([
-    "AUROTRONE_BUILD_PRIVATE_QA",
-    "AUROTRONE_ENABLE_PRIVATE_QA_CLI",
+    "MAX_BUILD_PRIVATE_QA",
+    "MAX_ENABLE_PRIVATE_QA_CLI",
     "NODE_OPTIONS",
   ]);
   for (const envKey of Object.keys(bootstrapEnv)) {
@@ -165,8 +165,8 @@ export async function prepareQaGatewayChild(
   params: QaGatewayChildParams,
   lifetime: QaGatewayChildLifecycle,
 ) {
-  const tempParentDir = params.command?.tempParentDir ?? resolvePreferredAurotroneTmpDir();
-  lifetime.tempRoot = await fs.mkdtemp(path.join(tempParentDir, "aurotrone-qa-suite-"));
+  const tempParentDir = params.command?.tempParentDir ?? resolvePreferredMaxTmpDir();
+  lifetime.tempRoot = await fs.mkdtemp(path.join(tempParentDir, "max-qa-suite-"));
   const tempRoot = await fs.realpath(lifetime.tempRoot);
   lifetime.tempRoot = tempRoot;
   const runtimeCwd = tempRoot;
@@ -182,7 +182,7 @@ export async function prepareQaGatewayChild(
     ? path.resolve(gatewayCommand?.cwd ?? runtimeCwd, runtimeEntry)
     : undefined;
   const usesCurrentRuntime = [
-    "aurotrone.mjs",
+    "max.mjs",
     "scripts/run-node.mjs",
     "src/entry.ts",
     "dist/index.mjs",
@@ -202,8 +202,8 @@ export async function prepareQaGatewayChild(
   const xdgConfigHome = path.join(tempRoot, "xdg-config");
   const xdgDataHome = path.join(tempRoot, "xdg-data");
   const xdgCacheHome = path.join(tempRoot, "xdg-cache");
-  const configPath = path.join(tempRoot, "aurotrone.json");
-  const packagedAuthConfigPath = path.join(stateDir, "qa-auth-bootstrap", "aurotrone.json");
+  const configPath = path.join(tempRoot, "max.json");
+  const packagedAuthConfigPath = path.join(stateDir, "qa-auth-bootstrap", "max.json");
   const gatewayToken = `qa-suite-${randomUUID()}`;
   const transport = params.transport;
   await seedQaAgentWorkspace({
@@ -329,7 +329,7 @@ export async function prepareQaGatewayChild(
   let gatewayPort = 0;
   let baseUrl = "";
   let wsUrl = "";
-  let cfg!: AurotroneConfig;
+  let cfg!: MaxConfig;
   let env: NodeJS.ProcessEnv | null = null;
 
   const nodeExecPath = gatewayExecutablePath ?? process.execPath;
@@ -404,22 +404,22 @@ export async function prepareQaGatewayChild(
       let forcedRuntimeEnvPatch: NodeJS.ProcessEnv | undefined;
       if (params.forcedRuntime) {
         forcedRuntimeEnvPatch = {
-          AUROTRONE_BUILD_PRIVATE_QA: "1",
-          AUROTRONE_QA_FORCE_RUNTIME: params.forcedRuntime,
+          MAX_BUILD_PRIVATE_QA: "1",
+          MAX_QA_FORCE_RUNTIME: params.forcedRuntime,
         };
         if (params.forcedRuntime === "codex") {
           if (providerMode !== "mock-openai") {
-            forcedRuntimeEnvPatch.AUROTRONE_CODEX_APP_SERVER_ARGS = buildQaCodexAppServerArgs({
+            forcedRuntimeEnvPatch.MAX_CODEX_APP_SERVER_ARGS = buildQaCodexAppServerArgs({
               existingArgs:
-                params.runtimeEnvPatch?.AUROTRONE_CODEX_APP_SERVER_ARGS ??
-                process.env.AUROTRONE_CODEX_APP_SERVER_ARGS,
+                params.runtimeEnvPatch?.MAX_CODEX_APP_SERVER_ARGS ??
+                process.env.MAX_CODEX_APP_SERVER_ARGS,
             });
           } else {
             const providerBaseUrl = params.providerBaseUrl?.trim().replace(/\/+$/u, "");
             if (!providerBaseUrl) {
               throw new Error("forced Codex mock QA requires the managed mock provider URL");
             }
-            forcedRuntimeEnvPatch.AUROTRONE_CODEX_APP_SERVER_ARGS = buildQaCodexAppServerArgs({
+            forcedRuntimeEnvPatch.MAX_CODEX_APP_SERVER_ARGS = buildQaCodexAppServerArgs({
               providerBaseUrl,
               modelCatalogPath: codexModelCatalogPath,
             });
@@ -439,46 +439,46 @@ export async function prepareQaGatewayChild(
               claudeCliAuthMode: params.claudeCliAuthMode,
             })
           : {}),
-        AUROTRONE_HOME: homeDir,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_AGENT_DIR: undefined,
-        AUROTRONE_OAUTH_DIR: path.join(stateDir, "credentials"),
-        AUROTRONE_GATEWAY_TOKEN: gatewayToken,
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_STARTUP_MODEL_PREWARM: "1",
-        AUROTRONE_NO_RESPAWN: "1",
-        AUROTRONE_TEST_FAST: "1",
-        AUROTRONE_EMBEDDED_ABORT_SETTLE_TIMEOUT_MS: "2000",
-        AUROTRONE_QA_TEMP_ROOT: tempRoot,
+        MAX_HOME: homeDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_STATE_DIR: stateDir,
+        MAX_AGENT_DIR: undefined,
+        MAX_OAUTH_DIR: path.join(stateDir, "credentials"),
+        MAX_GATEWAY_TOKEN: gatewayToken,
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_STARTUP_MODEL_PREWARM: "1",
+        MAX_NO_RESPAWN: "1",
+        MAX_TEST_FAST: "1",
+        MAX_EMBEDDED_ABORT_SETTLE_TIMEOUT_MS: "2000",
+        MAX_QA_TEMP_ROOT: tempRoot,
         ...(lifetime.stagedBundledPluginsRoot
-          ? { AUROTRONE_QA_STAGED_RUNTIME_ROOT: lifetime.stagedBundledPluginsRoot }
+          ? { MAX_QA_STAGED_RUNTIME_ROOT: lifetime.stagedBundledPluginsRoot }
           : {}),
-        AUROTRONE_QA_ALLOW_LOCAL_IMAGE_PROVIDER: "1",
-        AUROTRONE_ALLOW_SLOW_REPLY_TESTS: "1",
+        MAX_QA_ALLOW_LOCAL_IMAGE_PROVIDER: "1",
+        MAX_ALLOW_SLOW_REPLY_TESTS: "1",
         XDG_CONFIG_HOME: xdgConfigHome,
         XDG_DATA_HOME: xdgDataHome,
         XDG_CACHE_HOME: xdgCacheHome,
         ...(stagedPluginRuntime.bundledPluginsDir
-          ? { AUROTRONE_BUNDLED_PLUGINS_DIR: stagedPluginRuntime.bundledPluginsDir }
+          ? { MAX_BUNDLED_PLUGINS_DIR: stagedPluginRuntime.bundledPluginsDir }
           : {}),
         ...(stagedPluginRuntime.runtimeHostVersion
-          ? { AUROTRONE_COMPATIBILITY_HOST_VERSION: stagedPluginRuntime.runtimeHostVersion }
+          ? { MAX_COMPATIBILITY_HOST_VERSION: stagedPluginRuntime.runtimeHostVersion }
           : {}),
       };
       env = normalizeQaProviderModeEnv(env, providerMode);
-      delete env.AUROTRONE_SKIP_CHANNELS;
-      delete env.AUROTRONE_SKIP_PROVIDERS;
-      delete env.AUROTRONE_SKIP_CRON;
+      delete env.MAX_SKIP_CHANNELS;
+      delete env.MAX_SKIP_PROVIDERS;
+      delete env.MAX_SKIP_CRON;
       Object.assign(env, params.runtimeEnvPatch, forcedRuntimeEnvPatch);
       if (params.runtimeSelection === "configured") {
-        delete env.AUROTRONE_QA_FORCE_RUNTIME;
+        delete env.MAX_QA_FORCE_RUNTIME;
       }
       const codexApiKeyHandoff =
         providerMode === "live-frontier"
-          ? env[AUROTRONE_QA_CODEX_API_KEY_HANDOFF]?.trim()
+          ? env[MAX_QA_CODEX_API_KEY_HANDOFF]?.trim()
           : undefined;
       if (codexApiKeyHandoff && !env.CODEX_API_KEY?.trim()) {
         env.CODEX_API_KEY = codexApiKeyHandoff;
@@ -486,18 +486,18 @@ export async function prepareQaGatewayChild(
       env.TMPDIR = tempRoot;
       env.TMP = tempRoot;
       env.TEMP = tempRoot;
-      env.AUROTRONE_PROFILE = `qa-${createHash("sha256")
+      env.MAX_PROFILE = `qa-${createHash("sha256")
         .update(tempRoot)
         .digest("hex")
         .slice(0, 24)}`;
       if (usesPackagedCandidate) {
-        delete env.AUROTRONE_DEV_SOURCE_ROOT;
+        delete env.MAX_DEV_SOURCE_ROOT;
       } else {
-        env.AUROTRONE_DEV_SOURCE_ROOT = params.repoRoot;
+        env.MAX_DEV_SOURCE_ROOT = params.repoRoot;
       }
-      env.AUROTRONE_BUILD_PRIVATE_QA = "1";
-      env.AUROTRONE_ENABLE_PRIVATE_QA_CLI = "1";
-      env.AUROTRONE_GATEWAY_HOST_LIFELINE = "stdin";
+      env.MAX_BUILD_PRIVATE_QA = "1";
+      env.MAX_ENABLE_PRIVATE_QA_CLI = "1";
+      env.MAX_GATEWAY_HOST_LIFELINE = "stdin";
       delete env[QA_LIVE_ANTHROPIC_SETUP_TOKEN_ENV];
       delete env[QA_LIVE_SETUP_TOKEN_VALUE_ENV];
       for (const envKey of QA_GATEWAY_CHILD_BLOCKED_ENV_VARS) {
@@ -520,7 +520,7 @@ export async function prepareQaGatewayChild(
         encoding: "utf8",
         mode: 0o600,
       });
-      env.AUROTRONE_GATEWAY_PORT = String(gatewayPort);
+      env.MAX_GATEWAY_PORT = String(gatewayPort);
       await lifetime.portReservation?.release();
       lifetime.portReservation = null;
       const mockAuthProviders = resolvedProvider.mockAuthProviders;
@@ -553,7 +553,7 @@ export async function prepareQaGatewayChild(
                   buildQaMockProfileId(provider),
                 ],
                 cwd: gatewayCommand.cwd ?? gatewayCwd,
-                env: { ...bootstrapEnv, AUROTRONE_CONFIG_PATH: packagedAuthConfigPath },
+                env: { ...bootstrapEnv, MAX_CONFIG_PATH: packagedAuthConfigPath },
                 stdin: `${prefix}-${["qa", "mock", randomUUID().replaceAll("-", "")].join("-")}\n`,
                 bootstrapPhase: "mock-auth",
               });

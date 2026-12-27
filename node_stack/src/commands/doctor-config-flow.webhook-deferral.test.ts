@@ -14,14 +14,14 @@ import {
 } from "../plugins/doctor-contract-registry.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { runStartupConfigPreflight } from "./startup-config-preflight.js";
 
 afterEach(closeStateDatabaseForTest);
 
 it("publishes deferred official Teams listener pins before candidate startup", async () => {
-  await withAurotroneTestState(
-    { prefix: "aurotrone-deferred-teams-", layout: "home" },
+  await withMaxTestState(
+    { prefix: "max-deferred-teams-", layout: "home" },
     async (state) => {
       const { home, stateDir, configPath } = state;
       const bundledRoot = path.join(home, "bundled");
@@ -35,15 +35,15 @@ it("publishes deferred official Teams listener pins before candidate startup", a
       for (const entry of ["config-doctor-api.js", "doctor-contract-api.js"]) {
         await write(bundledTeams, entry, contract);
       }
-      await write(bundledTeams, "aurotrone.plugin.json", manifest);
+      await write(bundledTeams, "max.plugin.json", manifest);
       Object.assign(state.envVars, {
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
-        AUROTRONE_PLUGIN_CATALOG_PATHS: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-        AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: undefined,
+        MAX_HOME: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
+        MAX_PLUGIN_CATALOG_PATHS: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+        MAX_UPDATE_POST_CORE_CONVERGENCE: undefined,
       });
       state.applyEnv();
       const config = {
@@ -54,15 +54,15 @@ it("publishes deferred official Teams listener pins before candidate startup", a
       const original = JSON.stringify(config);
       await fs.mkdir(stateDir, { recursive: true });
       await fs.writeFile(configPath, original);
-      const root = path.join(home, ".aurotrone", "extensions", "msteams");
+      const root = path.join(home, ".max", "extensions", "msteams");
       await fs.mkdir(root, { recursive: true });
       await write(root, "package.json", {
-        name: "@aurotrone/msteams",
+        name: "@max/msteams",
         version: "2026.9.9",
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       });
       await write(root, "index.cjs", "module.exports = {};\n");
-      await write(root, "aurotrone.plugin.json", {
+      await write(root, "max.plugin.json", {
         ...manifest,
         channelConfigs: { msteams: { schema: { type: "object" } } },
         doctorContract: { configRepair: true },
@@ -76,8 +76,8 @@ it("publishes deferred official Teams listener pins before candidate startup", a
         {
           msteams: {
             source: "npm",
-            spec: "@aurotrone/msteams@2026.9.9",
-            resolvedName: "@aurotrone/msteams",
+            spec: "@max/msteams@2026.9.9",
+            resolvedName: "@max/msteams",
             version: "2026.9.9",
             installPath: root,
           },
@@ -85,7 +85,7 @@ it("publishes deferred official Teams listener pins before candidate startup", a
         { config },
       );
       await recordDeferredPluginMigrations({
-        pending: [{ pluginId: "msteams", reason: "pending", command: "aurotrone doctor --fix" }],
+        pending: [{ pluginId: "msteams", reason: "pending", command: "max doctor --fix" }],
       });
       const io = createConfigIO({ configPath, observe: false, shellEnvFallback: "defer" });
       const { snapshot, writeOptions } = await io.readConfigFileSnapshotForWrite();

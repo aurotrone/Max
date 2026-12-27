@@ -108,10 +108,10 @@ async function runScheduler(options: ProducerOptions, appendLog: (chunk: unknown
   const dockerRunDir = path.join(options.artifactBase, "docker-run");
   const identityPath = path.join(options.artifactBase, "artifact-identities.json");
   await fs.mkdir(dockerRunDir, { recursive: true });
-  let packageTgz = process.env.AUROTRONE_CURRENT_PACKAGE_TGZ;
+  let packageTgz = process.env.MAX_CURRENT_PACKAGE_TGZ;
   if (packageTgz) {
-    const packageDir = path.join(dockerRunDir, "aurotrone-package");
-    const evidencePackageTgz = path.join(packageDir, "aurotrone-current.tgz");
+    const packageDir = path.join(dockerRunDir, "max-package");
+    const evidencePackageTgz = path.join(packageDir, "max-current.tgz");
     const sourcePackageTgz = path.resolve(packageTgz);
     await fs.mkdir(packageDir, { recursive: true });
     if (sourcePackageTgz !== evidencePackageTgz) {
@@ -128,15 +128,15 @@ async function runScheduler(options: ProducerOptions, appendLog: (chunk: unknown
       cwd: options.repoRoot,
       env: {
         ...process.env,
-        AUROTRONE_DOCKER_ALL_BUILD: "1",
-        AUROTRONE_DOCKER_ALL_DRY_RUN: "0",
-        AUROTRONE_DOCKER_ALL_LANES: options.lane,
-        AUROTRONE_DOCKER_ALL_LOG_DIR: dockerRunDir,
-        AUROTRONE_DOCKER_ALL_PARALLELISM: "1",
-        AUROTRONE_DOCKER_ALL_PREFLIGHT: "1",
-        AUROTRONE_DOCKER_ALL_TIMINGS_FILE: path.join(dockerRunDir, "lane-timings.json"),
-        AUROTRONE_DOCKER_ARTIFACT_IDENTITY_PATH: identityPath,
-        ...(packageTgz ? { AUROTRONE_CURRENT_PACKAGE_TGZ: packageTgz } : {}),
+        MAX_DOCKER_ALL_BUILD: "1",
+        MAX_DOCKER_ALL_DRY_RUN: "0",
+        MAX_DOCKER_ALL_LANES: options.lane,
+        MAX_DOCKER_ALL_LOG_DIR: dockerRunDir,
+        MAX_DOCKER_ALL_PARALLELISM: "1",
+        MAX_DOCKER_ALL_PREFLIGHT: "1",
+        MAX_DOCKER_ALL_TIMINGS_FILE: path.join(dockerRunDir, "lane-timings.json"),
+        MAX_DOCKER_ARTIFACT_IDENTITY_PATH: identityPath,
+        ...(packageTgz ? { MAX_CURRENT_PACKAGE_TGZ: packageTgz } : {}),
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -169,7 +169,7 @@ async function runDockerArtifactProofProducer(
         "scripts/test-docker-all.mjs",
         "scripts/lib/docker-e2e-plan.mts",
         "scripts/lib/docker-e2e-scenarios.mts",
-        "scripts/package-aurotrone-for-docker.mts",
+        "scripts/package-max-for-docker.mts",
       ],
       docsRefs: ["docs/install/docker.md", "contributing/help/testing.md"],
       id: options.lane,
@@ -187,7 +187,7 @@ async function runDockerArtifactProofProducer(
     }
     const identity = JSON.parse(await fs.readFile(result.identityPath, "utf8")) as ArtifactIdentity;
     assertIdentity(identity, options.lane);
-    const packagePath = path.join("docker-run", "aurotrone-package", "aurotrone-current.tgz");
+    const packagePath = path.join("docker-run", "max-package", "max-current.tgz");
     return await writer.write({
       artifacts: [
         { kind: "identity", filePath: "artifact-identities.json" },

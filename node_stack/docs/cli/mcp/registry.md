@@ -1,28 +1,28 @@
 ---
-summary: "Manage Aurotrone-saved MCP server definitions with the mcp registry subcommands"
+summary: "Manage Max-saved MCP server definitions with the mcp registry subcommands"
 title: "Manage saved MCP servers"
 read_when:
-  - Saving a third-party MCP server for Aurotrone-managed agent runs
+  - Saving a third-party MCP server for Max-managed agent runs
   - Looking up what `list`, `show`, `status`, `doctor`, `probe`, `add`, `set`, `configure`, `tools`, `login`, `logout`, `reload`, or `unset` does
   - Setting the Codex tool approval mode for a saved server
 ---
 
-This page covers the Aurotrone MCP client-side registry: the subcommands that
+This page covers the Max MCP client-side registry: the subcommands that
 read and write `mcp.servers` definitions, their Codex approval behavior, and
 ready-made server recipes.
 
-## Aurotrone as an MCP client registry
+## Max as an MCP client registry
 
-This is the `aurotrone mcp list`, `show`, `status`, `doctor`, `probe`, `add`, `set`,
+This is the `max mcp list`, `show`, `status`, `doctor`, `probe`, `add`, `set`,
 `configure`, `tools`, `login`, `logout`, `reload`, and `unset` path.
 
-These commands do not expose Aurotrone over MCP. They manage Aurotrone-managed MCP server definitions under `mcp.servers` in Aurotrone config. They do not read mcporter servers from `config/mcporter.json`.
+These commands do not expose Max over MCP. They manage Max-managed MCP server definitions under `mcp.servers` in Max config. They do not read mcporter servers from `config/mcporter.json`.
 
-Those saved definitions are for runtimes that Aurotrone launches or configures later, such as embedded Aurotrone and other runtime adapters. Aurotrone stores the definitions centrally so those runtimes do not need to keep their own duplicate MCP server lists.
+Those saved definitions are for runtimes that Max launches or configures later, such as embedded Max and other runtime adapters. Max stores the definitions centrally so those runtimes do not need to keep their own duplicate MCP server lists.
 
 <AccordionGroup>
   <Accordion title="Important behavior">
-    - these commands manage Aurotrone config and OAuth credential state
+    - these commands manage Max config and OAuth credential state
     - `status`, `list`, `show`, `doctor` without `--probe`, `set`, `configure`, `tools`, `logout`, `reload`, and `unset` do not connect to the target MCP server
     - `login` performs the MCP OAuth network flow for the configured HTTP server and saves the resulting local credentials
     - `status --verbose` prints resolved transport, auth, timeout, filter, and parallel-tool-call hints without connecting
@@ -35,9 +35,9 @@ Those saved definitions are for runtimes that Aurotrone launches or configures l
     - `requestTimeoutMs` and `connectionTimeoutMs` set per-server request and connection timeouts in milliseconds
     - `supportsParallelToolCalls: true` marks servers that adapters can call concurrently
     - HTTP servers can use static headers, OAuth login, TLS verification control, and mTLS certificate/key paths
-    - embedded Aurotrone exposes configured MCP tools in normal `coding` and `messaging` tool profiles; `minimal` still hides them, and `tools.deny: ["bundle-mcp"]` disables them explicitly
+    - embedded Max exposes configured MCP tools in normal `coding` and `messaging` tool profiles; `minimal` still hides them, and `tools.deny: ["bundle-mcp"]` disables them explicitly
     - whole-server tool denials such as `tools.deny: ["bundle-mcp"]` or `tools.deny: ["docs__*"]` exclude those servers before connecting; individual tool denials still apply to the discovered catalog
-    - per-server `toolFilter.include` and `toolFilter.exclude` filter discovered MCP tools before they become Aurotrone tools
+    - per-server `toolFilter.include` and `toolFilter.exclude` filter discovered MCP tools before they become Max tools
     - servers that advertise resources or prompts also expose utility tools for listing/reading resources and listing/fetching prompts; those generated utility names (`resources_list`, `resources_read`, `prompts_list`, `prompts_get`) use the same include/exclude filter
     - fetched prompts present their description and role-labeled messages to the agent, including native image blocks for vision-capable models; Code Mode keeps the original prompt JSON shape
     - dynamic MCP tool-list changes invalidate the cached catalog for that session; the next discovery/use refreshes from the server
@@ -47,12 +47,12 @@ Those saved definitions are for runtimes that Aurotrone launches or configures l
     - native harness preparation retains the final bundle's server connections and OAuth context until the session closes; unused discovery servers outside that bundle can be retired after preparation when no other lease needs them
     - canceling compaction closes MCP runtimes created for that compaction, including pending startup and tool discovery
     - `mcp.sessionIdleTtlMs` is an opt-in idle timeout in milliseconds: unset or `0` keeps runtimes alive, and positive finite values enable idle eviction (fractions round down)
-    - a Gateway admits at most 256 Aurotrone-managed runtimes with server connections across sessions and requester partitions; sessions without available servers and sign-in-only catalogs do not consume this limit. Reaching the limit rejects new admissions until you stop or reset unused sessions. See [MCP configuration](/gateway/config-extensions#mcp) for details
+    - a Gateway admits at most 256 Max-managed runtimes with server connections across sessions and requester partitions; sessions without available servers and sign-in-only catalogs do not consume this limit. Reaching the limit rejects new admissions until you stop or reset unused sessions. See [MCP configuration](/gateway/config-extensions#mcp) for details
 
   </Accordion>
 </AccordionGroup>
 
-Runtime adapters may normalize this shared registry into the shape their downstream client expects. For example, embedded Aurotrone consumes Aurotrone `transport` values directly, while Claude Code and Gemini receive CLI-native `type` values such as `http`, `sse`, or `stdio`.
+Runtime adapters may normalize this shared registry into the shape their downstream client expects. For example, embedded Max consumes Max `transport` values directly, while Claude Code and Gemini receive CLI-native `type` values such as `http`, `sse`, or `stdio`.
 
 Saved-server mutations (`add`, `set`, `configure`, `tools`, `unset`) work while the
 local Gateway runs. The CLI sends the change to that Gateway, which owns config
@@ -69,25 +69,25 @@ running, `add` refuses until you pass `--no-probe`; stop the Gateway to probe. `
 
 Commands:
 
-- `aurotrone mcp list [--json]`
-- `aurotrone mcp show [name] [--json]`
-- `aurotrone mcp status [--verbose] [--json]`
-- `aurotrone mcp doctor [name] [--probe] [--json]`
-- `aurotrone mcp probe [name] [--json]`
-- `aurotrone mcp add <name> [flags]`
-- `aurotrone mcp set <name> <json>`
-- `aurotrone mcp configure <name> [flags]`
-- `aurotrone mcp tools <name> [--include csv] [--exclude csv] [--clear]`
-- `aurotrone mcp login <name> [--code code]`
-- `aurotrone mcp logout <name>`
-- `aurotrone mcp reload`
-- `aurotrone mcp unset <name>`
+- `max mcp list [--json]`
+- `max mcp show [name] [--json]`
+- `max mcp status [--verbose] [--json]`
+- `max mcp doctor [name] [--probe] [--json]`
+- `max mcp probe [name] [--json]`
+- `max mcp add <name> [flags]`
+- `max mcp set <name> <json>`
+- `max mcp configure <name> [flags]`
+- `max mcp tools <name> [--include csv] [--exclude csv] [--clear]`
+- `max mcp login <name> [--code code]`
+- `max mcp logout <name>`
+- `max mcp reload`
+- `max mcp unset <name>`
 
 Notes:
 
 - Human-readable reports escape control characters in displayed fields. Saved definitions and JSON values retain their existing contents and credential-redaction behavior.
 - `list` sorts server names.
-- `list --json` and `show` redact sensitive headers, environment values, and recognized credential-bearing stdio arguments with `__AUROTRONE_REDACTED__`. `show` without a name prints every saved server with the same redaction. These are inspection views, not credential exports; saved configuration is unchanged. Passing a redacted server back to `set` preserves its existing credentials.
+- `list --json` and `show` redact sensitive headers, environment values, and recognized credential-bearing stdio arguments with `__MAX_REDACTED__`. `show` without a name prints every saved server with the same redaction. These are inspection views, not credential exports; saved configuration is unchanged. Passing a redacted server back to `set` preserves its existing credentials.
 - `status` classifies configured transports without connecting. `--verbose` includes resolved launch, timeout, OAuth, filter, and parallel-call details, including when stored OAuth tokens require additional authorization. Credential-bearing stdio arguments are redacted in text and JSON output.
 - `doctor` performs static checks without connecting. Add `--probe` when the command should also verify that enabled servers connect.
 - `probe` connects to enabled saved servers and reports tool counts, resources/prompts support, list-change support, and diagnostics. If none are enabled, plain output explains that no servers can be checked and shows add/enable commands; `--json` keeps its empty result envelope. A named disabled server is rejected with an enable hint.
@@ -101,32 +101,32 @@ Notes:
 - For HTTP servers, `add` and `configure` accept `--ssl-verify true|false` to control HTTPS certificate verification, and `--oauth-redirect-url <url>` and `--oauth-client-metadata-url <url>` to set the OAuth redirect URL and client metadata URL.
 - To remove saved settings, use `configure --clear-timeouts` for request and connection timeouts, `--clear-auth` for auth and OAuth settings, or `--clear-tls` for the certificate verification setting, client certificate, and client key.
 - `tools` updates per-server tool filters. Include/exclude entries accept raw MCP tool names, unambiguous unsuffixed tool names copied from `probe` (such as `docs__search`), and simple `*` globs. Globs match raw MCP tool names only; exact raw names take precedence over probe aliases. Use raw names for tools whose probe names collide or receive a collision suffix such as `-2`; such a probe name selects nothing in `include` and hides every tool that could carry it in `exclude`. An exact `include` entry the server does not offer logs a warning with up to three similar hidden tools; suggestions are skipped above 1,024 hidden tools or for entries longer than a 128-character tool name with its `<server>__` prefix, and tool names over 128 characters are never suggested.
-- `login` runs the OAuth flow for HTTP servers configured with `auth: "oauth"`. For a loopback redirect, Aurotrone listens for the browser callback and completes login automatically. The printed `--code` command remains the fallback for remote, headless, or unreachable callbacks.
+- `login` runs the OAuth flow for HTTP servers configured with `auth: "oauth"`. For a loopback redirect, Max listens for the browser callback and completes login automatically. The printed `--code` command remains the fallback for remote, headless, or unreachable callbacks.
 - `logout` clears stored OAuth credentials for the named server without removing the saved server definition.
 - `reload` disposes cached in-process MCP runtimes for the current CLI process only. Gateway or agent processes in another process still need their own reload or restart path.
-- Use `transport: "streamable-http"` for Streamable HTTP MCP servers. `aurotrone mcp set` also normalizes CLI-native `type: "http"` to the same current config format for compatibility.
+- Use `transport: "streamable-http"` for Streamable HTTP MCP servers. `max mcp set` also normalizes CLI-native `type: "http"` to the same current config format for compatibility.
 - `unset` fails if the named server does not exist.
 
 Examples:
 
 ```bash
-aurotrone mcp list
-aurotrone mcp show context7 --json
-aurotrone mcp status --verbose
-aurotrone mcp doctor --probe
-aurotrone mcp probe context7 --json
-aurotrone mcp add memory --command npx --arg -y --arg @modelcontextprotocol/server-memory
-aurotrone mcp add staged-docs --url https://mcp.example.com/mcp --disabled
-aurotrone mcp set context7 '{"command":"uvx","args":["context7-mcp"]}'
-aurotrone mcp tools context7 --include 'resolve-library-id,get-library-docs'
-aurotrone mcp set docs '{"url":"https://mcp.example.com","transport":"streamable-http"}'
-aurotrone mcp configure docs --timeout 20 --connect-timeout 5 --include 'search,read_*'
-aurotrone mcp configure docs --auth oauth --oauth-scope 'docs.read'
-aurotrone mcp configure docs --ssl-verify true --parallel
-aurotrone mcp configure docs --clear-tls --no-parallel
-aurotrone mcp login docs
-aurotrone mcp logout docs
-aurotrone mcp unset context7
+max mcp list
+max mcp show context7 --json
+max mcp status --verbose
+max mcp doctor --probe
+max mcp probe context7 --json
+max mcp add memory --command npx --arg -y --arg @modelcontextprotocol/server-memory
+max mcp add staged-docs --url https://mcp.example.com/mcp --disabled
+max mcp set context7 '{"command":"uvx","args":["context7-mcp"]}'
+max mcp tools context7 --include 'resolve-library-id,get-library-docs'
+max mcp set docs '{"url":"https://mcp.example.com","transport":"streamable-http"}'
+max mcp configure docs --timeout 20 --connect-timeout 5 --include 'search,read_*'
+max mcp configure docs --auth oauth --oauth-scope 'docs.read'
+max mcp configure docs --ssl-verify true --parallel
+max mcp configure docs --clear-tls --no-parallel
+max mcp login docs
+max mcp logout docs
+max mcp unset context7
 ```
 
 #### `add` and `configure` options
@@ -145,7 +145,7 @@ aurotrone mcp unset context7
 | `configure` | `--clear-tls`                       | Remove HTTPS verification and mTLS client certificate and key overrides.                           |
 
 When you supply a replacement in the same `configure` command as `--clear-auth`,
-`--clear-timeouts`, or `--clear-tls`, Aurotrone clears that group first, then
+`--clear-timeouts`, or `--clear-tls`, Max clears that group first, then
 applies the new values. For example, `--clear-timeouts --timeout 20` sets a
 20-second request timeout and leaves the connection timeout at its default.
 
@@ -161,7 +161,7 @@ Interactive turns can approve those calls in the Control UI.
 For a server you trust, set the mode while adding it:
 
 ```bash
-aurotrone mcp add memory \
+max mcp add memory \
   --command npx \
   --arg -y \
   --arg @modelcontextprotocol/server-memory \
@@ -171,11 +171,11 @@ aurotrone mcp add memory \
 For an existing saved server, update only its approval mode:
 
 ```bash
-aurotrone mcp configure memory --approval approve
+max mcp configure memory --approval approve
 ```
 
 The flag writes `codex.defaultToolsApprovalMode`. An explicit
-`aurotrone mcp configure <server> --approval approve|prompt|auto` overrides the
+`max mcp configure <server> --approval approve|prompt|auto` overrides the
 posture-derived default for that server: `approve` bypasses per-call approval,
 `prompt` asks for every call, and `auto` uses the tool's safety annotations.
 Use `approve` only for trusted servers. `mcp probe` and `mcp doctor --probe`
@@ -183,7 +183,7 @@ warn when a server uses `auto` and none of its tools has safety annotations;
 that warning describes calls under prompting postures.
 
 When offered, **Allow Always** approves the tool, not just the current arguments.
-For Gateway-hosted Codex runs on servers configured in `mcp.servers`, Aurotrone
+For Gateway-hosted Codex runs on servers configured in `mcp.servers`, Max
 saves a durable, per-agent server/tool grant in the host approvals document
 when durable persistence is offered and the approval matches one live Gateway-owned
 tool call unambiguously. Missing or ambiguous matches and requests
@@ -196,8 +196,8 @@ approval. A new grant is picked up at the next thread configuration and hook
 registration, such as a new session or restart. The current session continues
 on Codex's remembered decision.
 
-Use `aurotrone approvals get --gateway` to inspect grants and
-`aurotrone approvals set --gateway --file <file>` to revoke them by editing
+Use `max approvals get --gateway` to inspect grants and
+`max approvals set --gateway --file <file>` to revoke them by editing
 `agents.<agentId>.mcpTools`. Revocation also takes effect on the next
 preparation/registration. Codex can additionally persist its own approval
 when the server is saved in native config; revoke that separately if present.
@@ -211,28 +211,28 @@ When an operator denies an MCP tool approval, Codex reports only its generic
 "user rejected MCP tool call" to the model; the remedy is shown on the operator
 card, not to the model.
 
-The optional `codex` block is Aurotrone projection metadata for Codex app-server
+The optional `codex` block is Max projection metadata for Codex app-server
 threads only; it does not change ACP sessions, generic Codex harness config, or
 other runtime adapters. Use non-empty `codex.agents` to project a server only
-into specific Aurotrone agent ids. Empty, blank, or invalid agent lists are
+into specific Max agent ids. Empty, blank, or invalid agent lists are
 rejected by config validation and omitted by the runtime projection path
-instead of becoming global. Aurotrone strips the `codex` metadata before handing
+instead of becoming global. Max strips the `codex` metadata before handing
 the native `mcp_servers` config to Codex.
 
 ### Common server recipes
 
-These examples save server definitions only. Run `aurotrone mcp doctor --probe` afterward to prove that the server starts and exposes tools.
+These examples save server definitions only. Run `max mcp doctor --probe` afterward to prove that the server starts and exposes tools.
 
 <Tabs>
   <Tab title="Filesystem">
     ```bash
-    aurotrone mcp add files \
+    max mcp add files \
       --command npx \
       --arg -y \
       --arg @modelcontextprotocol/server-filesystem \
       --arg "$HOME/Documents" \
       --include 'read_file,list_directory,search_files'
-    aurotrone mcp doctor files --probe
+    max mcp doctor files --probe
     ```
 
     Scope filesystem servers to the smallest directory tree that the agent should read or edit.
@@ -240,11 +240,11 @@ These examples save server definitions only. Run `aurotrone mcp doctor --probe` 
   </Tab>
   <Tab title="Memory">
     ```bash
-    aurotrone mcp add memory \
+    max mcp add memory \
       --command npx \
       --arg -y \
       --arg @modelcontextprotocol/server-memory
-    aurotrone mcp probe memory --json
+    max mcp probe memory --json
     ```
 
     Use a tool filter if the server exposes write tools that should not be available to normal agents.
@@ -252,12 +252,12 @@ These examples save server definitions only. Run `aurotrone mcp doctor --probe` 
   </Tab>
   <Tab title="Local script">
     ```bash
-    aurotrone mcp add local-tools \
+    max mcp add local-tools \
       --command node \
       --arg ./dist/mcp-server.js \
-      --cwd /srv/aurotrone-tools \
+      --cwd /srv/max-tools \
       --env API_BASE=https://internal.example
-    aurotrone mcp status --verbose
+    max mcp status --verbose
     ```
 
     `doctor` checks that `cwd` exists and that the command resolves from the configured environment.
@@ -265,7 +265,7 @@ These examples save server definitions only. Run `aurotrone mcp doctor --probe` 
   </Tab>
   <Tab title="Remote HTTP">
     ```bash
-    aurotrone mcp add docs \
+    max mcp add docs \
       --url https://mcp.example.com/mcp \
       --transport streamable-http \
       --auth oauth \
@@ -273,7 +273,7 @@ These examples save server definitions only. Run `aurotrone mcp doctor --probe` 
       --timeout 20 \
       --connect-timeout 5 \
       --include 'search,read_*'
-    aurotrone mcp doctor docs --probe
+    max mcp doctor docs --probe
     ```
 
     Use OAuth when the remote server supports it. If the server requires static headers, avoid committing literal bearer tokens.
@@ -281,9 +281,9 @@ These examples save server definitions only. Run `aurotrone mcp doctor --probe` 
   </Tab>
   <Tab title="Desktop/CUA">
     ```bash
-    aurotrone mcp set cua-driver '{"command":"cua-driver","args":["mcp"]}'
-    aurotrone mcp tools cua-driver --include 'list_apps,get_window_state,click,type_text'
-    aurotrone mcp doctor cua-driver --probe
+    max mcp set cua-driver '{"command":"cua-driver","args":["mcp"]}'
+    max mcp tools cua-driver --include 'list_apps,get_window_state,click,type_text'
+    max mcp doctor cua-driver --probe
     ```
 
     Direct desktop-control servers inherit the permissions of the process they launch. Use narrow tool filters and OS-level permission prompts.
@@ -295,7 +295,7 @@ These examples save server definitions only. Run `aurotrone mcp doctor --probe` 
 
 [OpenCode Browse](https://github.com/anomalyco/browse) connects an MCP client to
 Chrome through the Browse extension. It is a third-party MCP server, not an
-Aurotrone `browser` profile. Aurotrone's browser profile settings do not apply to
+Max `browser` profile. Max's browser profile settings do not apply to
 Browse tools.
 
 1. Follow Browse's [installation and pairing instructions](https://github.com/anomalyco/browse#install)
@@ -306,21 +306,21 @@ Browse tools.
 2. With the Gateway stopped, register the server and check what it exposes:
 
    ```bash
-   aurotrone mcp add browse --command browse --arg mcp
-   aurotrone mcp probe browse
+   max mcp add browse --command browse --arg mcp
+   max mcp probe browse
    ```
 
    If `browse` isn't on the Gateway process's `PATH`, use its full path for
    `--command`. To add the server while the Gateway is running, pass `--no-probe`
    and verify it in an agent turn instead.
 
-3. Start a fresh embedded Aurotrone chat with the `coding` or `messaging` tool
+3. Start a fresh embedded Max chat with the `coding` or `messaging` tool
    profile. Ask the agent to use the **Browse MCP status tool**, then to open and
    read a test page that contains no private data. A successful probe lists MCP
    tools; it does not prove Chrome is paired or that the chat can use them.
 
 Pair only a profile whose data the agent may access. Browse drives that Chrome
-profile, not the isolated `aurotrone` profile, and can act with its site logins.
-Use Aurotrone's [MCP tool access controls](/tools/mcp#add-a-server-from-the-composer)
+profile, not the isolated `max` profile, and can act with its site logins.
+Use Max's [MCP tool access controls](/tools/mcp#add-a-server-from-the-composer)
 to limit which chats can call Browse. To disconnect Chrome, revoke the pairing in
-Browse; to remove the definition from Aurotrone, run `aurotrone mcp unset browse`.
+Browse; to remove the definition from Max, run `max mcp unset browse`.

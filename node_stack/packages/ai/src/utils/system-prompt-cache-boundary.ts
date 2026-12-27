@@ -1,11 +1,11 @@
-import type { Context, PreparedSystemPrompt } from "@aurotrone/llm-core";
+import type { Context, PreparedSystemPrompt } from "@max/llm-core";
 import { normalizeStructuredPromptSection } from "./prompt-cache-stability.js";
 import { sanitizeSurrogates } from "./sanitize-unicode.js";
 
-export const SYSTEM_PROMPT_CACHE_BOUNDARY = "\n<!-- AUROTRONE_CACHE_BOUNDARY -->\n";
+export const SYSTEM_PROMPT_CACHE_BOUNDARY = "\n<!-- MAX_CACHE_BOUNDARY -->\n";
 
-export const SYSTEM_PROMPT_RELOCATABLE_BOUNDARY = "\n<!-- AUROTRONE-RELOCATABLE-BOUNDARY -->\n";
-export const SYSTEM_PROMPT_RELOCATABLE_BOUNDARY_END = "\n<!-- /AUROTRONE-RELOCATABLE-BOUNDARY -->";
+export const SYSTEM_PROMPT_RELOCATABLE_BOUNDARY = "\n<!-- MAX-RELOCATABLE-BOUNDARY -->\n";
+export const SYSTEM_PROMPT_RELOCATABLE_BOUNDARY_END = "\n<!-- /MAX-RELOCATABLE-BOUNDARY -->";
 
 const strippedSystemPrompts = new Map<string, string>();
 const MAX_STRIPPED_SYSTEM_PROMPTS = 32;
@@ -66,7 +66,7 @@ export function stripSystemPromptCacheBoundary(text: string): string {
   let stripped = strippedSystemPrompts.get(text);
   if (
     stripped === undefined &&
-    /<!-- (?:AUROTRONE_CACHE_BOUNDARY|\/?AUROTRONE-RELOCATABLE-BOUNDARY) -->/.test(text)
+    /<!-- (?:MAX_CACHE_BOUNDARY|\/?MAX-RELOCATABLE-BOUNDARY) -->/.test(text)
   ) {
     stripped = stripSystemPromptRelocatableBoundary(
       text

@@ -7,18 +7,18 @@ import { createPluginDoctorConfigContractsFixture } from "../plugins/doctor-cont
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { createConfigIO } from "./io.factory.js";
 
-const roots = createSuiteTempRootTracker({ prefix: "aurotrone-skill-library-split-" });
+const roots = createSuiteTempRootTracker({ prefix: "max-skill-library-split-" });
 beforeAll(() => roots.setup());
 afterEach(async () => {
-  const { closeAurotroneStateDatabaseForTest } = await import("../state/aurotrone-state-db.js");
-  closeAurotroneStateDatabaseForTest();
+  const { closeMaxStateDatabaseForTest } = await import("../state/max-state-db.js");
+  closeMaxStateDatabaseForTest();
 });
 afterAll(() => roots.cleanup());
 
 it("a fresh config write records the split without repair, and later post-split policy survives Doctor", async () => {
   const home = await roots.make();
-  const configPath = path.join(home, "aurotrone.json");
-  const env = { HOME: home, AUROTRONE_STATE_DIR: home, AUROTRONE_CONFIG_PATH: configPath };
+  const configPath = path.join(home, "max.json");
+  const env = { HOME: home, MAX_STATE_DIR: home, MAX_CONFIG_PATH: configPath };
   const io = createConfigIO({
     env,
     homedir: () => home,

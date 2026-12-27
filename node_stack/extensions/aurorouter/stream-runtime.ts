@@ -1,20 +1,20 @@
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import type { ModelRequestHeaders } from "aurotrone/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { buildProviderStreamFamilyHooks } from "aurotrone/plugin-sdk/provider-stream-family";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import type { ModelRequestHeaders } from "max/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "max/plugin-sdk/plugin-entry";
+import { buildProviderStreamFamilyHooks } from "max/plugin-sdk/provider-stream-family";
 import {
   createAnthropicThinkingPrefillPayloadWrapper,
   createOpenAIHostedWebSearchWrapper,
   wrapProviderPayloadHook,
-} from "aurotrone/plugin-sdk/provider-stream-shared";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/provider-stream-shared";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import {
   asOptionalRecord as readRecord,
   normalizeFastMode,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { containsAsciiControlCharacter } from "aurotrone/plugin-sdk/string-normalization-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { containsAsciiControlCharacter } from "max/plugin-sdk/string-normalization-runtime";
 import {
   bridgeOpenCodeProxySession,
   restoreAuroRouterResponseModel,
@@ -176,7 +176,7 @@ export function wrapAuroRouterStream(
         headers[name] = value;
       }
     }
-    setHeaderDefault(headers, CLIENT_HEADER, "aurotrone");
+    setHeaderDefault(headers, CLIENT_HEADER, "max");
     setHeaderDefault(headers, AGENT_HEADER, sanitizeBoundedId(ctx.agentId, ATTRIBUTION_ID_POLICY));
     setHeaderDefault(
       headers,

@@ -18,14 +18,14 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts"
 
 export { controlUiSessionPath, controlUiSessionUrl, installMockGateway, waitForConfirmModal };
 
-export const captureUiProofEnabled = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+export const captureUiProofEnabled = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 export function createSessionManagementE2eSuite(source = false) {
   return createControlUiE2eSuite({
     name: "Control UI session management mocked Gateway E2E",
     ...(source ? { startServer: () => startControlUiE2eServer(undefined, { source: true }) } : {}),
     unavailableMessage: (executablePath) =>
-      `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+      `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
   });
 }
 
@@ -165,7 +165,7 @@ export async function openSessionMenuSubmenu(page: Page, name: string): Promise<
 }
 
 export async function submitInputDialog(page: Page, value: string): Promise<void> {
-  const field = page.locator("aurotrone-modal-dialog input");
+  const field = page.locator("max-modal-dialog input");
   await field.waitFor({ state: "visible" });
   await field.fill(value);
   await field.press("Enter");

@@ -1,15 +1,15 @@
 import {
   collectErrorGraphCandidates,
   extractErrorCode,
-} from "@aurotrone/normalization-core/error-coercion";
-import { WorkerTaskError } from "@aurotrone/worker-runtime";
+} from "@max/normalization-core/error-coercion";
+import { WorkerTaskError } from "@max/worker-runtime";
 import {
   expressionBuilder,
   type Expression,
   type ExpressionWrapper,
   type ExtractTypeFromReferenceExpression,
 } from "kysely";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import type { DB } from "../state/max-agent-db.generated.js";
 
 const cacheExpressions = expressionBuilder<Pick<DB, "cache_entries">, "cache_entries">();
 

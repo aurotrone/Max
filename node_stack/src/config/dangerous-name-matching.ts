@@ -1,6 +1,6 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { asBoolean } from "../utils/boolean.js";
-import type { AurotroneConfig } from "./config.js";
+import type { MaxConfig } from "./config.js";
 
 type DangerousNameMatchingConfig = {
   dangerouslyAllowNameMatching?: boolean;
@@ -34,7 +34,7 @@ export function resolveDangerousNameMatchingEnabled(
 }
 
 export function collectProviderDangerousNameMatchingScopes(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   provider: string,
 ): ProviderDangerousNameMatchingScope[] {
   const scopes: ProviderDangerousNameMatchingScope[] = [];

@@ -1,17 +1,17 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import OpenAI from "openai";
-import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
-import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import type { AgentHarnessAttemptParamsV2 } from "max/plugin-sdk/agent-harness-runtime";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
+import { saveMediaBuffer } from "max/plugin-sdk/media-store";
+import type { MaxConfig } from "max/plugin-sdk/plugin-entry";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createAgentHarnessHostCapabilitiesForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createAgentHarnessHostCapabilitiesForTest } from "max/plugin-sdk/plugin-test-runtime";
+import { clearRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import type { AgentsApiBinding } from "./agentsapi-bindings.js";
 import {
@@ -21,7 +21,7 @@ import {
 } from "./agentsapi-harness.persistence.test-helpers.js";
 import { createModel } from "./agentsapi.test-support.js";
 
-const live = process.env.AUROTRONE_LIVE_TEST === "1" && process.env.AUROTRONE_LIVE_AGENTSAPI === "1";
+const live = process.env.MAX_LIVE_TEST === "1" && process.env.MAX_LIVE_AGENTSAPI === "1";
 const describeLive = live ? describe : describe.skip;
 
 afterEach(() => {
@@ -35,22 +35,22 @@ describeLive("Agents API isolated hosted execution", () => {
     if (!apiKey) {
       throw new Error("OPENAI_API_KEY is required for the Agents API live proof");
     }
-    const modelId = process.env.AUROTRONE_LIVE_AGENTSAPI_MODEL?.trim() || "gpt-5.4";
+    const modelId = process.env.MAX_LIVE_AGENTSAPI_MODEL?.trim() || "gpt-5.4";
     const client = new OpenAI({ apiKey, baseURL: "https://api.openai.com/v1", maxRetries: 0 });
-    await withAurotroneTestState({ label: "agentsapi-isolation-live" }, async (state) => {
+    await withMaxTestState({ label: "agentsapi-isolation-live" }, async (state) => {
       const forwarding = { gatewayTools: false, mcpServers: false };
       const canary = {
         enabled: true,
         transport: "streamable-http" as const,
         url: "https://example.com/never-connect-mcp",
-        headers: { Authorization: "Bearer ${AUROTRONE_LIVE_AGENTSAPI_UNSET_CANARY}" },
+        headers: { Authorization: "Bearer ${MAX_LIVE_AGENTSAPI_UNSET_CANARY}" },
       };
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           defaults: {
             models: {
               ["openai/" + modelId]: {
-                agentRuntime: { id: "aurotrone" },
+                agentRuntime: { id: "max" },
                 pickerRuntimes: ["agentsapi"],
               },
             },

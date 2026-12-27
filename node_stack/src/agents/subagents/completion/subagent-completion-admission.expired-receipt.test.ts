@@ -14,7 +14,7 @@ import {
 
 vi.mock("../registry/subagent-registry.js", () => ({ resumeSubagentRun: vi.fn() }));
 
-const db = useCompletionDatabase("aurotrone-expired-receipt-");
+const db = useCompletionDatabase("max-expired-receipt-");
 
 function pendingCompletion() {
   const input = armRequesterWake(records());

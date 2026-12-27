@@ -13,7 +13,7 @@ import { tuiPtyTestFiles } from "./vitest.test-shards.mjs";
 import { controlUiE2eTestGlobs, getUiE2eRealGatewayTestFiles } from "./vitest.ui-paths.mjs";
 
 function resolveE2EWorkerCount(env: Record<string, string | undefined>): number {
-  const requestedWorkers = Number.parseInt(env.AUROTRONE_E2E_WORKERS ?? "", 10);
+  const requestedWorkers = Number.parseInt(env.MAX_E2E_WORKERS ?? "", 10);
   return Number.isFinite(requestedWorkers) && requestedWorkers > 0
     ? Math.min(16, requestedWorkers)
     : 1;
@@ -40,7 +40,7 @@ export function createE2EVitestConfig(
   includePatterns?: string[],
 ) {
   const e2eWorkers = resolveE2EWorkerCount(env);
-  const verboseE2E = env.AUROTRONE_E2E_VERBOSE === "1";
+  const verboseE2E = env.MAX_E2E_VERBOSE === "1";
   const include = includePatterns ?? [
     "test/**/*.e2e.test.ts",
     "src/**/*.e2e.test.ts",
@@ -62,7 +62,7 @@ export function createE2EVitestConfig(
       globalSetup: [resolveRepoRootPath("test/vitest/vitest.e2e.global-setup.ts")],
       setupFiles: [
         ...new Set(
-          [...(baseTest.setupFiles ?? []), "test/setup-aurotrone-runtime.ts"].map(
+          [...(baseTest.setupFiles ?? []), "test/setup-max-runtime.ts"].map(
             resolveRepoRootPath,
           ),
         ),
@@ -70,7 +70,7 @@ export function createE2EVitestConfig(
       include:
         intersectIncludePatterns(
           include,
-          loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", env),
+          loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", env),
           matchesVitestGlob,
           repoRoot,
         ) ?? include,

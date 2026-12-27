@@ -36,7 +36,7 @@ const [
   import("../../plugins/provider-runtime.js"),
   import("../../config/runtime-snapshot.js"),
 ]);
-const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-compaction-auth-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "max-compaction-auth-");
 
 async function prepareCompactionParams() {
   const workspaceDir = tempDirs.make();
@@ -259,7 +259,7 @@ it.each(["cross-provider", "same-model", "user-pin"])("compacts with %s", async 
     ? prepareAgentRuntimeAuth({
         provider: "primary",
         modelId: "model",
-        harnessId: "aurotrone",
+        harnessId: "max",
         sessionAuthProfileId: sessionPin ? "primary:default" : undefined,
         sessionAuthProfileSource: sessionPin ? "user" : undefined,
         authProfileStore: { ...authStore, usageStats: {} },

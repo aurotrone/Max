@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { acquireGatewayLock } from "../../infra/gateway-lock.js";
@@ -30,8 +30,8 @@ it("rejects queued placement mutations after session participation is revoked", 
   mocks.resolveTarget.mockReturnValue(
     makeSessionTarget({
       sessionId,
-      agentRuntimeOverride: "aurotrone",
-      worktree: { id: "worktree-1", branch: "aurotrone/cloud-test", repoRoot: "/repo" },
+      agentRuntimeOverride: "max",
+      worktree: { id: "worktree-1", branch: "max/cloud-test", repoRoot: "/repo" },
     }),
   );
   mocks.findLiveByOwner.mockReturnValue({

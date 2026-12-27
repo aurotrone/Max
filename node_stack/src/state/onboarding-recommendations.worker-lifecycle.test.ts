@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { createMockStateReadSource } from "./aurotrone-state-read-mock.test-support.js";
-import type { AurotroneStateReadOutcome } from "./aurotrone-state-read.types.js";
+import { createMockStateReadSource } from "./max-state-read-mock.test-support.js";
+import type { MaxStateReadOutcome } from "./max-state-read.types.js";
 
 const mocks = vi.hoisted(() => {
   const writableClosed = new Error("Writable SQLite actor admission is closed");
@@ -12,16 +12,16 @@ const mocks = vi.hoisted(() => {
     write: vi.fn(async () => {
       throw writableClosed;
     }),
-    read: vi.fn<() => Promise<AurotroneStateReadOutcome>>(),
+    read: vi.fn<() => Promise<MaxStateReadOutcome>>(),
     close: vi.fn(async () => undefined),
   };
 });
-vi.mock("./aurotrone-state-worker-store.js", () => ({
-  executeAurotroneStateWorker: mocks.write,
-  runAurotroneStateWorkerOperation: mocks.write,
+vi.mock("./max-state-worker-store.js", () => ({
+  executeMaxStateWorker: mocks.write,
+  runMaxStateWorkerOperation: mocks.write,
 }));
-vi.mock("./aurotrone-state-read-worker.js", () => ({
-  captureAurotroneStateReadSource: () =>
+vi.mock("./max-state-read-worker.js", () => ({
+  captureMaxStateReadSource: () =>
     createMockStateReadSource({
       read: mocks.read,
       close: mocks.close,
@@ -29,11 +29,11 @@ vi.mock("./aurotrone-state-read-worker.js", () => ({
 }));
 
 import { createOnboardingRecommendationsStore } from "./onboarding-recommendations.js";
-import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "./max-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -54,7 +54,7 @@ it("reads independently while writable actor admission is closed", async () => {
   });
   const store = createOnboardingRecommendationsStore({
     workspaceDir: root,
-    database: { path: pathname, env: { AUROTRONE_STATE_DIR: root } },
+    database: { path: pathname, env: { MAX_STATE_DIR: root } },
   });
 
   await expect(store.clear()).rejects.toBe(mocks.writableClosed);

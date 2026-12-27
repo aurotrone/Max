@@ -1,5 +1,5 @@
 ---
-summary: "Use Synthetic's Anthropic-compatible API in Aurotrone"
+summary: "Use Synthetic's Anthropic-compatible API in Max"
 read_when:
   - You want to use Synthetic as a model provider
   - You need a Synthetic API key or base URL setup
@@ -7,7 +7,7 @@ title: "Synthetic"
 ---
 
 [Synthetic](https://synthetic.new) exposes Anthropic-compatible endpoints.
-Aurotrone provides it through the official `@aurotrone/synthetic-provider`
+Max provides it through the official `@max/synthetic-provider`
 plugin and uses the Anthropic Messages API.
 
 | Property | Value                                 |
@@ -22,7 +22,7 @@ plugin and uses the Anthropic Messages API.
 <Steps>
   <Step title="Install the plugin">
     ```bash
-    aurotrone plugins install @aurotrone/synthetic-provider
+    max plugins install @max/synthetic-provider
     ```
 
     Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -35,7 +35,7 @@ plugin and uses the Anthropic Messages API.
   </Step>
   <Step title="Run onboarding">
     ```bash
-    aurotrone onboard --auth-choice synthetic-api-key
+    max onboard --auth-choice synthetic-api-key
     ```
   </Step>
   <Step title="Verify the default model">
@@ -43,14 +43,14 @@ plugin and uses the Anthropic Messages API.
     Confirm it is registered:
 
     ```bash
-    aurotrone models list --provider synthetic
+    max models list --provider synthetic
     ```
 
   </Step>
 </Steps>
 
 <Warning>
-Aurotrone's Anthropic client appends `/v1` to the base URL automatically, so use
+Max's Anthropic client appends `/v1` to the base URL automatically, so use
 `https://api.synthetic.new/anthropic` (not `/anthropic/v1`). If Synthetic
 changes its base URL, override `models.providers.synthetic.baseUrl`.
 </Warning>
@@ -92,10 +92,10 @@ changes its base URL, override `models.providers.synthetic.baseUrl`.
 
 ## Model discovery
 
-With a Synthetic credential, Aurotrone discovers current text models from
+With a Synthetic credential, Max discovers current text models from
 Synthetic's [`/openai/v1/models` API](https://dev.synthetic.new/docs/openai/models).
 Inference still uses the Anthropic Messages API. Newly advertised models, including
-small models and `syn:` aliases, do not need an Aurotrone catalog update.
+small models and `syn:` aliases, do not need an Max catalog update.
 
 The live catalog supplies context and output limits, image input, reasoning,
 tool support, and usage-based token prices. Those prices are estimates, not a
@@ -104,12 +104,12 @@ for availability and its recommended aliases.
 
 Offline catalog generation and unavailable or unusable discovery responses use
 the bundled seed models. Your selected model is not changed automatically.
-When you override the inference base URL, Aurotrone skips Synthetic's fixed
+When you override the inference base URL, Max skips Synthetic's fixed
 discovery URL so a proxy credential is not sent to Synthetic.
 
 <Tip>
 Model refs use the form `synthetic/<modelId>`. Use
-`aurotrone models list --provider synthetic` to inspect your configured models.
+`max models list --provider synthetic` to inspect your configured models.
 </Tip>
 
 <AccordionGroup>
@@ -134,7 +134,7 @@ Model refs use the form `synthetic/<modelId>`. Use
     }
     ```
 
-    Aurotrone still appends `/v1` automatically.
+    Max still appends `/v1` automatically.
 
   </Accordion>
 </AccordionGroup>

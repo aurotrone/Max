@@ -47,8 +47,8 @@ export function buildGatewayRuntimeRecoveryHints(params: {
   systemd?: GatewayServiceRuntime["systemd"];
 }): string[] {
   const windowsTaskName =
-    params.env.AUROTRONE_WINDOWS_TASK_NAME?.trim() ||
-    resolveGatewayWindowsTaskName(params.env.AUROTRONE_PROFILE);
+    params.env.MAX_WINDOWS_TASK_NAME?.trim() ||
+    resolveGatewayWindowsTaskName(params.env.MAX_PROFILE);
   const hints =
     params.kind === "gui-session"
       ? [
@@ -59,7 +59,7 @@ export function buildGatewayRuntimeRecoveryHints(params: {
       : [];
   if (params.kind === "disabled-task") {
     hints.push(
-      terminalText`Scheduled Task '${windowsTaskName}' is registered but DISABLED; run \`${formatCliCommand("aurotrone gateway start", params.env)}\` (or \`${formatCliCommand("aurotrone doctor --fix", params.env)}\`) to re-enable it.`,
+      terminalText`Scheduled Task '${windowsTaskName}' is registered but DISABLED; run \`${formatCliCommand("max gateway start", params.env)}\` (or \`${formatCliCommand("max doctor --fix", params.env)}\`) to re-enable it.`,
     );
   }
   if (params.logFile) {
@@ -70,7 +70,7 @@ export function buildGatewayRuntimeRecoveryHints(params: {
       ...buildPlatformRuntimeLogHints({
         platform: params.platform,
         env: params.env,
-        systemdServiceName: resolveGatewaySystemdServiceName(params.env.AUROTRONE_PROFILE),
+        systemdServiceName: resolveGatewaySystemdServiceName(params.env.MAX_PROFILE),
         systemd: params.systemd,
         windowsTaskName,
       }),

@@ -33,14 +33,14 @@ read_when:
 
   </Step>
   <Step title="Try it in chat">
-    `/tts status` shows the current state. `/tts audio Hello from Aurotrone`
+    `/tts status` shows the current state. `/tts audio Hello from Max`
     sends a one-off audio reply.
   </Step>
 </Steps>
 
 <Note>
 Auto-TTS is **off** by default. When `tts.provider` is unset,
-Aurotrone picks the first configured provider in registry auto-select order.
+Max picks the first configured provider in registry auto-select order.
 The built-in `tts` agent tool is explicit-intent only: ordinary chat stays
 text unless the user asks for audio, uses `/tts`, or enables Auto-TTS/directive
 speech.
@@ -54,40 +54,40 @@ audio as a file attachment; the WhatsApp send fails. See
 
 ## Supported providers
 
-<!-- aurotrone-plugin-inventory:speech-start -->
+<!-- max-plugin-inventory:speech-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
 These repository plugins serve text-to-speech, and availability on your host depends on installation, configuration, and credentials.
-Run `aurotrone infer tts providers` to see providers on this host.
+Run `max infer tts providers` to see providers on this host.
 
 | Provider id     | Plugin                                                    | Availability                                                            |
 | --------------- | --------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `azure`         | [azure-speech](/plugins/reference/azure-speech)           | Included in Aurotrone                                                    |
-| `azure-speech`  | [azure-speech](/plugins/reference/azure-speech)           | Included in Aurotrone                                                    |
+| `azure`         | [azure-speech](/plugins/reference/azure-speech)           | Included in Max                                                    |
+| `azure-speech`  | [azure-speech](/plugins/reference/azure-speech)           | Included in Max                                                    |
 | `bytedance`     | [volcengine](/plugins/reference/volcengine)               | [Install separately](/plugins/reference/volcengine#distribution)        |
-| `aurorouter`    | [aurorouter](/plugins/reference/aurorouter)               | Included in Aurotrone                                                    |
-| `cli`           | [tts-local-cli](/plugins/reference/tts-local-cli)         | Included in Aurotrone                                                    |
+| `aurorouter`    | [aurorouter](/plugins/reference/aurorouter)               | Included in Max                                                    |
+| `cli`           | [tts-local-cli](/plugins/reference/tts-local-cli)         | Included in Max                                                    |
 | `deepinfra`     | [deepinfra](/plugins/reference/deepinfra)                 | [Install separately](/plugins/reference/deepinfra#distribution)         |
 | `doubao`        | [volcengine](/plugins/reference/volcengine)               | [Install separately](/plugins/reference/volcengine#distribution)        |
-| `edge`          | [microsoft](/plugins/reference/microsoft)                 | Included in Aurotrone                                                    |
-| `elevenlabs`    | [elevenlabs](/plugins/reference/elevenlabs)               | Included in Aurotrone                                                    |
+| `edge`          | [microsoft](/plugins/reference/microsoft)                 | Included in Max                                                    |
+| `elevenlabs`    | [elevenlabs](/plugins/reference/elevenlabs)               | Included in Max                                                    |
 | `fish-audio`    | [fish-audio-speech](/plugins/reference/fish-audio-speech) | [Install separately](/plugins/reference/fish-audio-speech#distribution) |
-| `google`        | [google](/plugins/reference/google)                       | Included in Aurotrone                                                    |
+| `google`        | [google](/plugins/reference/google)                       | Included in Max                                                    |
 | `gradium`       | [gradium](/plugins/reference/gradium)                     | [Install separately](/plugins/reference/gradium#distribution)           |
 | `inworld`       | [inworld](/plugins/reference/inworld)                     | [Install separately](/plugins/reference/inworld#distribution)           |
-| `microsoft`     | [microsoft](/plugins/reference/microsoft)                 | Included in Aurotrone                                                    |
+| `microsoft`     | [microsoft](/plugins/reference/microsoft)                 | Included in Max                                                    |
 | `mimo`          | [xiaomi](/plugins/reference/xiaomi)                       | [Install separately](/plugins/reference/xiaomi#distribution)            |
-| `minimax`       | [minimax](/plugins/reference/minimax)                     | Included in Aurotrone                                                    |
-| `openai`        | [openai](/plugins/reference/openai)                       | Included in Aurotrone                                                    |
-| `openrouter`    | [openrouter](/plugins/reference/openrouter)               | Included in Aurotrone                                                    |
-| `tts-local-cli` | [tts-local-cli](/plugins/reference/tts-local-cli)         | Included in Aurotrone                                                    |
+| `minimax`       | [minimax](/plugins/reference/minimax)                     | Included in Max                                                    |
+| `openai`        | [openai](/plugins/reference/openai)                       | Included in Max                                                    |
+| `openrouter`    | [openrouter](/plugins/reference/openrouter)               | Included in Max                                                    |
+| `tts-local-cli` | [tts-local-cli](/plugins/reference/tts-local-cli)         | Included in Max                                                    |
 | `volcengine`    | [volcengine](/plugins/reference/volcengine)               | [Install separately](/plugins/reference/volcengine#distribution)        |
 | `vydra`         | [vydra](/plugins/reference/vydra)                         | [Install separately](/plugins/reference/vydra#distribution)             |
-| `xai`           | [xai](/plugins/reference/xai)                             | Included in Aurotrone                                                    |
+| `xai`           | [xai](/plugins/reference/xai)                             | Included in Max                                                    |
 | `xiaomi`        | [xiaomi](/plugins/reference/xiaomi)                       | [Install separately](/plugins/reference/xiaomi#distribution)            |
 
-<!-- aurotrone-plugin-inventory:speech-end -->
+<!-- max-plugin-inventory:speech-end -->
 
 Authentication requirements vary by provider. See the linked plugin reference
 and [TTS configuration](/tools/tts/configuration) for setup.
@@ -101,7 +101,7 @@ if you keep summaries enabled.
 The bundled **Microsoft** provider uses Microsoft Edge's online neural TTS
 service via `node-edge-tts`. It is a public web service without a published
 SLA or quota — treat it as best-effort. The legacy provider id `edge` is
-normalized to `microsoft` and `aurotrone doctor --fix` rewrites persisted
+normalized to `microsoft` and `max doctor --fix` rewrites persisted
 config; new configs should always use `microsoft`. Speech synthesis connects to
 `api.msedgeservices.com`, and voice discovery uses `speech.platform.bing.com`;
 deployments with an outbound hostname allowlist must permit both.

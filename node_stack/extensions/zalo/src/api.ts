@@ -1,11 +1,11 @@
-import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { captureEffectAuthority } from "max/plugin-sdk/fetch-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
 import {
   assertOkOrThrowProviderError,
   readProviderJsonResponse,
-} from "aurotrone/plugin-sdk/provider-http";
-import { resolvePinnedHostnameWithPolicy, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/provider-http";
+import { resolvePinnedHostnameWithPolicy, type SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import type { z } from "zod";
 import type { webhookMessageSchema, webhookUpdateSchema } from "./message-schema.js";
 import { ZALO_DEFAULT_REQUEST_TIMEOUT_MS, ZALO_SEND_PHOTO_REQUEST_TIMEOUT_MS } from "./timeouts.js";

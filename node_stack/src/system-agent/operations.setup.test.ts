@@ -2,10 +2,10 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { applyLocalSetupWorkspaceConfig } from "../commands/onboard-config.js";
 import { createSnapshot } from "../config/mutate.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import type { LocalOnboardingState } from "../state/local-onboarding-state.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { SystemAgentInferenceUnavailableError } from "./inference-error.js";
 import { executeSystemAgentOperation as executeOperation } from "./operations.js";
 import { createSystemAgentOverviewFixture } from "./overview.fixture.test-support.js";
@@ -26,7 +26,7 @@ import {
 const model = "openai/gpt-5.5";
 const previousModel = "anthropic/claude-sonnet-4-6";
 const workspace = "/tmp/approved-workspace";
-const configPath = "/tmp/aurotrone.json";
+const configPath = "/tmp/max.json";
 vi.mock("./setup-apply.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./setup-apply.js")>()),
   applySystemAgentSetup: vi.fn(),
@@ -39,7 +39,7 @@ const localOnboarding = vi.hoisted(() => {
   const states = new Map<string, LocalOnboardingState>();
   return {
     states,
-    readForConfig: vi.fn((file: string, config: AurotroneConfig) => {
+    readForConfig: vi.fn((file: string, config: MaxConfig) => {
       const state = states.get(file);
       return state?.securityAcknowledgedAt === config.wizard?.securityAcknowledgedAt
         ? state
@@ -56,10 +56,10 @@ const localOnboarding = vi.hoisted(() => {
   };
 });
 const mockConfig = vi.hoisted(() => {
-  let config: AurotroneConfig = {};
+  let config: MaxConfig = {};
   let exists = true;
   let hash = "mock-hash-0";
-  let bind = (_config: AurotroneConfig) => {};
+  let bind = (_config: MaxConfig) => {};
   const snapshot = () => {
     const copy = structuredClone(config);
     bind(copy);
@@ -73,14 +73,14 @@ const mockConfig = vi.hoisted(() => {
     };
   };
   const read = vi.fn(async () => snapshot());
-  const exclusive = vi.fn(async (effect: (source: AurotroneConfig) => Promise<unknown>) =>
+  const exclusive = vi.fn(async (effect: (source: MaxConfig) => Promise<unknown>) =>
     effect(snapshot().sourceConfig),
   );
   const mutate = vi.fn(
     async (params: {
-      writeOptions?: { preCommitRuntimePreflight?: (source: AurotroneConfig) => Promise<unknown> };
+      writeOptions?: { preCommitRuntimePreflight?: (source: MaxConfig) => Promise<unknown> };
       mutate: (
-        draft: AurotroneConfig,
+        draft: MaxConfig,
         context: { snapshot: ReturnType<typeof snapshot> },
       ) => Promise<void> | void;
     }) => {
@@ -100,7 +100,7 @@ const mockConfig = vi.hoisted(() => {
     read,
     exclusive,
     mutate,
-    set: (value: AurotroneConfig) => {
+    set: (value: MaxConfig) => {
       config = structuredClone(value);
       bind(config);
     },
@@ -162,10 +162,10 @@ function setModel(verify: Verify, options: Options = {}) {
 async function expectRejectedSetup(result: ReturnType<typeof setup>, error: string) {
   await expect(result).rejects.toThrow(error);
   expect(applySetup).not.toHaveBeenCalled();
-  expectNoAudit("aurotrone.setup");
+  expectNoAudit("max.setup");
 }
 const verified = () => ({ ok: true as const, modelRef: model, latencyMs: 5 });
-const withModel = (primary = model): AurotroneConfig => ({
+const withModel = (primary = model): MaxConfig => ({
   agents: { defaults: { model: { primary } }, entries: { main: {} } },
 });
 const overview = (defaultModel: string | undefined = model) =>
@@ -189,7 +189,7 @@ function afterSetup(effect: () => void) {
   });
 }
 function expectNoAudit(operation: string) {
-  expect(lines.join("\n")).not.toContain(`[aurotrone] done: ${operation}`);
+  expect(lines.join("\n")).not.toContain(`[max] done: ${operation}`);
   expect(readLastAuditEntry()).toBeUndefined();
 }
 async function rejectsModel(
@@ -258,12 +258,12 @@ function teamConfig(pending: LocalOnboardingState, coordinator = "coordinator") 
     },
     gateway: { mode: "local" as const },
     wizard: { securityAcknowledgedAt: pending.securityAcknowledgedAt },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }
 function expectPending(pending: LocalOnboardingState) {
   expect(localOnboarding.complete).not.toHaveBeenCalled();
   expect(localOnboarding.states.get(configPath)).toEqual(pending);
-  expect(lines.join("\n")).not.toContain("[aurotrone] done: aurotrone.setup");
+  expect(lines.join("\n")).not.toContain("[max] done: max.setup");
 }
 function expectApplied(options: Partial<Parameters<ApplySetup>[0]>) {
   expect(applySetup.mock.calls[0]?.[0]).toMatchObject(options);
@@ -310,11 +310,11 @@ beforeEach(() => {
   localOnboarding.readForConfig.mockClear();
   localOnboarding.complete.mockClear();
   ({ runtime, lines } = createSystemAgentTestRuntime());
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-operations-setup-"));
-  vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-operations-setup-"));
+  vi.stubEnv("MAX_TEST_FAST", "1");
 });
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   vi.unstubAllEnvs();
 });
@@ -358,7 +358,7 @@ describe("setup inference", () => {
     });
     expectAuditRecord(
       readLastAuditEntry(),
-      { operation: "aurotrone.setup", summary: "Bootstrapped setup workspace" },
+      { operation: "max.setup", summary: "Bootstrapped setup workspace" },
       {
         rescue: true,
         workspace,
@@ -373,7 +373,7 @@ describe("setup inference", () => {
     ["missing model", "requires working inference first"],
     ["failed inference", "failed a live check"],
     ["route drift", "changed during setup verification"],
-    ["model switch", "`aurotrone onboard` on the machine running Aurotrone"],
+    ["model switch", "`max onboard` on the machine running Max"],
   ])("rejects %s before setup writes", async (failure, error) => {
     const missing = failure === "missing model";
     if (missing) {
@@ -421,12 +421,12 @@ describe("model changes", () => {
         defaults: {
           model: oldModel,
           systemAgent: { agentId: "main" },
-          models: { "google/unrelated": { agentRuntime: { id: "aurotrone" } } },
+          models: { "google/unrelated": { agentRuntime: { id: "max" } } },
         },
         entries: { main: { workspace: "/tmp/main" }, work: { workspace: "/tmp/work" } },
       },
       channels: { telegram: { enabled: true } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const reboundBinding = { execution: { agentId: "main" } } as never;
     const onVerifiedInferenceChanged = vi.fn();
     mockConfig.set(concurrent);
@@ -511,7 +511,7 @@ describe("local setup recovery", () => {
     const main = {
       models: { "anthropic/claude-opus-5": { agentRuntime: { id: "claude-cli" } } },
     };
-    const released: AurotroneConfig = {
+    const released: MaxConfig = {
       agents: { defaults: { model: { primary: "anthropic/claude-opus-5" } }, entries: { main } },
       wizard: { securityAcknowledgedAt: pending.securityAcknowledgedAt },
     };
@@ -633,7 +633,7 @@ describe("local setup recovery", () => {
       runId: pending.runId,
     });
     expect(localOnboarding.states.get(configPath)).toEqual(replacement);
-    expect(lines.join("\n")).not.toContain("[aurotrone] done: aurotrone.setup");
+    expect(lines.join("\n")).not.toContain("[max] done: max.setup");
   });
 
   it("rejects a replaced config identity at the setup config-write boundary", async () => {

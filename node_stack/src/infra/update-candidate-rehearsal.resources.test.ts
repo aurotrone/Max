@@ -7,12 +7,12 @@ import { z } from "zod";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveOwnedManagedUpdateEnv } from "../cli/update-cli/update-command-service-env.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { validateConfigObject } from "../config/validation.js";
 import { exitCodeFromFindings, runDoctorLintChecks } from "../flows/doctor-lint-flow.js";
 import type { HealthCheck } from "../flows/health-checks.js";
 import * as exec from "../process/exec.js";
-import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../state/aurotrone-agent-schema-v25.test-support.js";
+import { MAX_AGENT_SCHEMA_V25_SQL } from "../state/max-agent-schema-v25.test-support.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import * as diskSpace from "./disk-space.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
@@ -72,7 +72,7 @@ function capacity(available: (target: string) => number | null, totalBytes = 102
 async function expectSize(file: string, size: number) {
   expect((await fs.stat(file)).size).toBe(size);
 }
-const readConfig = async (file: string): Promise<AurotroneConfig> =>
+const readConfig = async (file: string): Promise<MaxConfig> =>
   JSON.parse(await fs.readFile(file, "utf8"));
 const readFiles = (files: string[]) => Promise.all(files.map((file) => fs.readFile(file)));
 function readDatabase(file: string, query: string) {
@@ -87,7 +87,7 @@ async function fixture(sizeMiB = 0, ids = ["main"], worker = true) {
   }
   const stateDir = path.join(root, "source");
   const files = ids.map((id) =>
-    path.join(stateDir, "agents", id, "agent", "aurotrone-agent.sqlite"),
+    path.join(stateDir, "agents", id, "agent", "max-agent.sqlite"),
   );
   for (const file of files) {
     await fs.mkdir(path.dirname(file), { recursive: true });
@@ -100,7 +100,7 @@ async function fixture(sizeMiB = 0, ids = ["main"], worker = true) {
 
 it("records deferred credential availability in the snapshot receipt", async () => {
   const f = await fixture();
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     secrets: {
       providers: { vault: { source: "exec", command: path.join(f.root, "missing-resolver") } },
     },
@@ -124,7 +124,7 @@ it.each([
   async ({ table, index, fullIntegrityCheck, rejects }) => {
     const input = await fixture();
     const file =
-      table === "retained" ? input.file : path.join(input.stateDir, "state/aurotrone.sqlite");
+      table === "retained" ? input.file : path.join(input.stateDir, "state/max.sqlite");
     await fs.mkdir(path.dirname(file), { recursive: true });
     {
       using db = openNodeSqliteDatabase(file);
@@ -274,7 +274,7 @@ it.each([
     prepare(f, {
       env: resolveOwnedManagedUpdateEnv({
         processEnv: { TMPDIR: nominated },
-        serviceEnv: { TMPDIR: "/tmp", AUROTRONE_STATE_DIR: f.stateDir },
+        serviceEnv: { TMPDIR: "/tmp", MAX_STATE_DIR: f.stateDir },
       }),
     }),
     async (rehearsal) => {
@@ -496,7 +496,7 @@ it.each(["global", "mixed-workboard", "global with SQLite built-in overrides"] a
   "keeps the larger allowance for %s PostgreSQL portable exports",
   async (selection) => {
     const f = await capacityFixture(100);
-    const database: AurotroneConfig["database"] =
+    const database: MaxConfig["database"] =
       selection === "mixed-workboard"
         ? { families: { workboard: { engine: "postgres" } } }
         : { engine: "postgres" };
@@ -543,7 +543,7 @@ it.each(["token", "password"] as const)(
       }),
     );
     const user = "operator@example.invalid";
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         entries: {
           policy: {
@@ -583,11 +583,11 @@ it.each(["token", "password"] as const)(
     };
     const original = structuredClone(config);
     const source = path.join(root, "source");
-    const database = path.join(source, "agents/main/agent/aurotrone-agent.sqlite");
+    const database = path.join(source, "agents/main/agent/max-agent.sqlite");
     await fs.mkdir(path.dirname(database), { recursive: true });
     {
       using db = openNodeSqliteDatabase(database);
-      db.exec(AUROTRONE_AGENT_SCHEMA_V25_SQL);
+      db.exec(MAX_AGENT_SCHEMA_V25_SQL);
       db.exec(`PRAGMA user_version = 25;
         INSERT INTO schema_meta (meta_key, role, schema_version, agent_id, app_version, created_at, updated_at)
         VALUES ('primary', 'agent', 25, 'main', '2026.10.5', 1, 1);
@@ -597,12 +597,12 @@ it.each(["token", "password"] as const)(
     const sourceBytes = await fs.readFile(database);
     const checks: HealthCheck[] = [];
     registerPolicyDoctorChecks({ registerHealthCheck: (check) => checks.push(check) });
-    const lint = (cfg: AurotroneConfig, configPath: string) =>
+    const lint = (cfg: MaxConfig, configPath: string) =>
       runDoctorLintChecks(
         { mode: "lint", cfg, configPath, cwd: root, runtime: { log() {}, error() {}, exit() {} } },
         { checks },
       );
-    expect((await lint(config, path.join(root, "aurotrone.json"))).findings).toEqual([]);
+    expect((await lint(config, path.join(root, "max.json"))).findings).toEqual([]);
 
     const rehearsal = await prepare(
       { root, stateDir: source },
@@ -610,8 +610,8 @@ it.each(["token", "password"] as const)(
         config,
         env: {
           ...process.env,
-          AUROTRONE_GATEWAY_TOKEN: "synthetic-environment-token",
-          AUROTRONE_GATEWAY_PASSWORD: "synthetic-environment-password",
+          MAX_GATEWAY_TOKEN: "synthetic-environment-token",
+          MAX_GATEWAY_PASSWORD: "synthetic-environment-password",
         },
       },
     );
@@ -633,8 +633,8 @@ it.each(["token", "password"] as const)(
         readDatabase(copiedDatabase, "SELECT value_json FROM cache_entries WHERE key = 'retained'"),
       ).toEqual({ value_json: '{"keep":true}' });
       expect(await fs.readFile(database)).toEqual(sourceBytes);
-      expect(rehearsal.env.AUROTRONE_GATEWAY_TOKEN).toBeUndefined();
-      expect(rehearsal.env.AUROTRONE_GATEWAY_PASSWORD).toBeUndefined();
+      expect(rehearsal.env.MAX_GATEWAY_TOKEN).toBeUndefined();
+      expect(rehearsal.env.MAX_GATEWAY_PASSWORD).toBeUndefined();
       expect(config).toEqual(original);
       const refused = new Error("cleanup authority retired");
       await expect(
@@ -661,7 +661,7 @@ it("keeps workspace-confined avatars as valid as the serving config", async () =
     workspace: workspace(id),
     identity: { avatar: value },
   });
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       ownership: "explicit",
       entries: {

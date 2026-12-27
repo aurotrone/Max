@@ -21,21 +21,21 @@ async function seedTrajectorySession(tempHome: string, sessionKey: string) {
     ...process.env,
     HOME: tempHome,
     USERPROFILE: tempHome,
-    AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-aurotrone.json"),
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(tempHome, "missing-max.json"),
+    MAX_STATE_DIR: stateDir,
   };
-  delete env.AUROTRONE_HOME;
-  const [{ upsertSessionEntryCore }, { closeAurotroneAgentDatabaseByPath }] = await Promise.all([
+  delete env.MAX_HOME;
+  const [{ upsertSessionEntryCore }, { closeMaxAgentDatabaseByPath }] = await Promise.all([
     import("../src/config/sessions/session-accessor.js"),
-    import("../src/state/aurotrone-agent-db.js"),
+    import("../src/state/max-agent-db.js"),
   ]);
   setRuntimeConfigSnapshot({});
   await upsertSessionEntryCore(
     { agentId: "main", env, sessionKey },
     { sessionId: "trajectory-process-session", updatedAt: 1 },
   );
-  closeAurotroneAgentDatabaseByPath(
-    path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
+  closeMaxAgentDatabaseByPath(
+    path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite"),
   );
 }
 
@@ -67,7 +67,7 @@ it.each([
     const args = testCase.args.map((arg) => (arg === "$TRAJECTORY_WORKSPACE" ? tempHome : arg));
     const result = runIsolatedCli(tempHome, args, {
       ...testCase,
-      env: { AUROTRONE_GATEWAY_PORT: "29791" },
+      env: { MAX_GATEWAY_PORT: "29791" },
       source: [
         'import net from "node:net";',
         'net.Socket.prototype.connect = function () { throw new Error("AUTOQA_NETWORK_FORBIDDEN"); };',
@@ -119,21 +119,21 @@ it.each([
       args.push("--json");
     }
 
-    const result = runIsolatedCli(tempHome, args, { env: { AUROTRONE_GATEWAY_PORT: "29791" } });
+    const result = runIsolatedCli(tempHome, args, { env: { MAX_GATEWAY_PORT: "29791" } });
 
     expect(result.status, result.stderr).toBe(0);
     if (testCase.json) {
       expect(JSON.parse(result.stdout)).toMatchObject({
-        displayPath: `.aurotrone/trajectory-exports/${output}`,
+        displayPath: `.max/trajectory-exports/${output}`,
         sessionId: "trajectory-process-session",
       });
     } else {
       expect(result.stdout).toContain("✅ Trajectory exported!");
-      expect(result.stdout).toContain(`.aurotrone/trajectory-exports/${output}`);
+      expect(result.stdout).toContain(`.max/trajectory-exports/${output}`);
       expect(result.stdout).toContain("trajectory-process-session");
     }
     await fs.access(
-      path.join(tempHome, ".aurotrone", "trajectory-exports", output, "manifest.json"),
+      path.join(tempHome, ".max", "trajectory-exports", output, "manifest.json"),
     );
   });
 });

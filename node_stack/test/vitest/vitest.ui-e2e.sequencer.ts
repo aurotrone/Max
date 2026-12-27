@@ -142,7 +142,7 @@ export class UiE2eSequencer extends BaseSequencer {
 
   override async shard(files: TestSpecification[]): Promise<TestSpecification[]> {
     const shard = this.ctx.config.shard!;
-    const overflow = process.env.AUROTRONE_FRV_UI_E2E_OVERFLOW === "1";
+    const overflow = process.env.MAX_FRV_UI_E2E_OVERFLOW === "1";
     const isOverflow = (file: TestSpecification) =>
       file.project.config.sequence.groupOrder === 1 &&
       FRV_UI_OVERFLOW.has(relative(repoRoot, file.moduleId).replaceAll("\\", "/"));
@@ -150,7 +150,7 @@ export class UiE2eSequencer extends BaseSequencer {
       return files.filter(isOverflow);
     }
     const webkitFiles = new Set(
-      (process.env.AUROTRONE_UI_E2E_WEBKIT_FILES ?? "")
+      (process.env.MAX_UI_E2E_WEBKIT_FILES ?? "")
         .split("\n")
         .filter(Boolean)
         .map((file) => resolve(file)),

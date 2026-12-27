@@ -1,15 +1,15 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { readConfigMachineStateAsync } from "../state/config-machine-state-async.js";
 import {
-  captureAurotroneStateReadContext,
-  captureAurotroneStateWorkerContext,
-} from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+  captureMaxStateReadContext,
+  captureMaxStateWorkerContext,
+} from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import {
-  executeAurotroneStateWorker,
-  runAurotroneStateWorkerOperation,
-} from "../state/aurotrone-state-worker-store.js";
+  executeMaxStateWorker,
+  runMaxStateWorkerOperation,
+} from "../state/max-state-worker-store.js";
 import { normalizeWebPushDevicePreferences } from "./push-web-preferences.js";
 import { boundWebPushSubscriptionsAdmission } from "./push-web-store.cache.js";
 import {
@@ -44,22 +44,22 @@ export {
 function databaseOptions(stateDir?: string) {
   const env = cloneEnvWithPlatformSemantics(process.env);
   if (stateDir) {
-    env.AUROTRONE_STATE_DIR = stateDir;
+    env.MAX_STATE_DIR = stateDir;
   }
   return { env };
 }
 
 function context(stateDir?: string) {
-  return captureAurotroneStateWorkerContext(databaseOptions(stateDir));
+  return captureMaxStateWorkerContext(databaseOptions(stateDir));
 }
 
 function executeWebPushCommand<Type extends keyof WebPushWorkerOperations>(
   type: Type,
   input: WebPushWorkerOperations[Type]["input"],
-  target: string | AurotroneStateWorkerContext | undefined,
+  target: string | MaxStateWorkerContext | undefined,
 ) {
   const captured = target && typeof target === "object" ? target : context(target);
-  return executeAurotroneStateWorker(captured, { type, input });
+  return executeMaxStateWorker(captured, { type, input });
 }
 
 function executeWorkerWebPushMutation<
@@ -70,10 +70,10 @@ function executeWorkerWebPushMutation<
 >(
   type: Type,
   input: WebPushWorkerOperations[Type]["input"],
-  captured: AurotroneStateWorkerContext,
+  captured: MaxStateWorkerContext,
   guard: WebPushMutationGuard | undefined,
 ) {
-  return runAurotroneStateWorkerOperation(
+  return runMaxStateWorkerOperation(
     captured,
     (scope) =>
       scope.execute({
@@ -148,7 +148,7 @@ export function getWebPushEventBindings(
   mayNotify: (subscription: BoundWebPushSubscription) => boolean,
 ) {
   return readWebPushEventBindings(
-    captureAurotroneStateReadContext().admission,
+    captureMaxStateReadContext().admission,
     context,
     (captured) =>
       executeWebPushCommand("webPush.listBoundWebPushSubscriptions", undefined, captured),

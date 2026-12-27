@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -15,7 +15,7 @@ import {
 import { listAgentIds } from "../agents/agent-scope.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { resolveSessionPublicShare } from "../config/sessions/session-public-share.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   isIncognitoSessionKey,
   normalizeAgentId,
@@ -71,7 +71,7 @@ function resolveSessionVisibilityFilterOptions(p: SessionsResolveParams) {
 }
 
 function validateSessionAgentExists(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   key: string,
   acpMeta?: SessionEntry["acp"] | null,
 ): SessionsResolveResult | null {
@@ -97,7 +97,7 @@ function sessionResolveCandidate(
   };
 }
 
-function sessionReferenceKey(cfg: AurotroneConfig, p: SessionsResolveParams) {
+function sessionReferenceKey(cfg: MaxConfig, p: SessionsResolveParams) {
   const referenceKey = normalizeSessionKeyPreservingOpaquePeerIds(p.reference!.key);
   const parsed = parseAgentSessionKey(referenceKey);
   const sameAgent = !p.agentId || !parsed || parsed.agentId === normalizeAgentId(p.agentId);

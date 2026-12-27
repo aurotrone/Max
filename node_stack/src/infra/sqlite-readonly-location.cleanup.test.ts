@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createRetainedOperation } from "@aurotrone/worker-runtime/lifecycle";
+import { createRetainedOperation } from "@max/worker-runtime/lifecycle";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
@@ -101,7 +101,7 @@ it.each([false, true])(
     fs.mkdirSync(modules, { recursive: true });
     fs.writeFileSync(path.join(ownedRoot, "owner.sqlite"), "");
     fs.writeFileSync(sentinel, "host bytes");
-    fs.symlinkSync(host, path.join(modules, "aurotrone"), "junction");
+    fs.symlinkSync(host, path.join(modules, "max"), "junction");
     fs.symlinkSync(ownedRoot, path.join(host, "captures"), "junction");
     const reads = vi.spyOn(fs, "readdirSync");
 
@@ -199,7 +199,7 @@ it("keeps synchronous and asynchronous token cleanup in separate snapshot flight
     expect(syncSnapshot.cleanupRoot).not.toBe(asyncSnapshot.cleanupRoot);
     const nestedLocation = path.join(
       asyncSnapshot.cleanupRoot!,
-      "aurotrone-state/state/aurotrone.sqlite",
+      "max-state/state/max.sqlite",
     );
     fs.mkdirSync(path.dirname(nestedLocation), { recursive: true });
     createDatabase(nestedLocation, "CREATE TABLE probe(value TEXT)");

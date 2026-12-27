@@ -7,15 +7,15 @@ import { collectDiskSpaceHealthFindings, formatBytes, noteDiskSpace } from "./do
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: vi.fn() }));
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", "/home/test/.aurotrone");
-  vi.stubEnv("AUROTRONE_HOME", undefined);
+  vi.stubEnv("MAX_STATE_DIR", "/home/test/.max");
+  vi.stubEnv("MAX_HOME", undefined);
 });
 afterEach(restoreMocksAndEnvs);
 
 function mockDiskSpace(availableBytes: number) {
   vi.spyOn(diskSpace, "tryReadDiskSpace").mockReturnValue({
     availableBytes,
-    targetPath: "/home/test/.aurotrone",
+    targetPath: "/home/test/.max",
     checkedPath: "/home/test",
     totalBytes: null,
   });
@@ -38,7 +38,7 @@ describe("formatBytes", () => {
 describe("collectDiskSpaceHealthFindings", () => {
   it("uses an explicit state environment at the 100 MB warning boundary", () => {
     mockDiskSpace(100 * 1024 * 1024);
-    expect(collectDiskSpaceHealthFindings({ AUROTRONE_STATE_DIR: "/operator/state" })).toEqual([
+    expect(collectDiskSpaceHealthFindings({ MAX_STATE_DIR: "/operator/state" })).toEqual([
       expect.objectContaining({
         path: "/operator/state",
         severity: "warning",
@@ -63,8 +63,8 @@ describe("collectDiskSpaceHealthFindings", () => {
       expect.objectContaining({
         checkId: "core/doctor/disk-space",
         severity: "warning",
-        message: "Low disk space: 499 MB free on the partition containing /home/test/.aurotrone.",
-        path: "/home/test/.aurotrone",
+        message: "Low disk space: 499 MB free on the partition containing /home/test/.max.",
+        path: "/home/test/.max",
         target: "499 MB",
         requirement: "low-free-space",
         fixHint: expect.stringContaining("prevent future config/session write failures"),

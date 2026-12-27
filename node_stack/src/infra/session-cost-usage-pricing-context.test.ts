@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as modelPricing from "../model-catalog/pricing.js";
 import { setRemoteModelCatalogOverlaySourcesForTest } from "../model-catalog/remote-overlay.test-support.js";
 import * as pluginMetadata from "../plugins/plugin-metadata-snapshot.js";
@@ -19,12 +19,12 @@ afterEach(() => {
 });
 
 it("keeps one usage operation's prices and fingerprint when pricing is republished", async () => {
-  const agentDir = tempDirs.make("aurotrone-operation-pricing-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", agentDir);
+  const agentDir = tempDirs.make("max-operation-pricing-");
+  vi.stubEnv("MAX_STATE_DIR", agentDir);
   vi.spyOn(pluginMetadata, "resolvePluginMetadataSnapshotAsync").mockResolvedValue(
     createPluginMetadataSnapshotFixture(),
   );
-  const prepareContext = async (config: AurotroneConfig, multiplier: number) => {
+  const prepareContext = async (config: MaxConfig, multiplier: number) => {
     const generatedAt = 200 + multiplier;
     setRemoteModelCatalogOverlaySourcesForTest({
       bundledGeneratedAt: () => 100,
@@ -32,7 +32,7 @@ it("keeps one usage operation's prices and fingerprint when pricing is republish
         id: 1,
         generated_at: generatedAt,
         min_version: null,
-        source_url: "https://catalog.aurotrone.ai/models/v2/catalog.json",
+        source_url: "https://catalog.max.ai/models/v2/catalog.json",
         etag: null,
         last_modified: null,
         checked_at: generatedAt,
@@ -50,7 +50,7 @@ it("keeps one usage operation's prices and fingerprint when pricing is republish
     });
     return await modelPricing.prepareModelPricingContext(config);
   };
-  const config: AurotroneConfig = {};
+  const config: MaxConfig = {};
   const original = await prepareContext(config, 1);
   const next = await prepareContext({}, 10);
   const publication = vi

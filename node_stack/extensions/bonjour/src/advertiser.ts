@@ -3,14 +3,14 @@ import net from "node:net";
 import os from "node:os";
 import { format } from "node:util";
 import type { CiaoLogger, CiaoService } from "@homebridge/ciao/native.js";
-import { collectErrorGraphCandidates } from "aurotrone/plugin-sdk/error-runtime";
-import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
+import { collectErrorGraphCandidates } from "max/plugin-sdk/error-runtime";
+import type { PluginLogger } from "max/plugin-sdk/plugin-entry";
 import {
   registerUncaughtExceptionHandler,
   registerUnhandledRejectionHandler,
-} from "aurotrone/plugin-sdk/runtime";
-import { parseBooleanValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/runtime";
+import { parseBooleanValue } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf8Prefix } from "max/plugin-sdk/text-utility-runtime";
 
 function formatBonjourError(err: unknown): string {
   if (err instanceof Error) {
@@ -116,7 +116,7 @@ function resolveSystemMdnsHostname(): string | null {
 }
 
 const MAX_DNS_LABEL_BYTES = 63;
-function truncateToDnsLabel(name: string, fallback = "Aurotrone"): string {
+function truncateToDnsLabel(name: string, fallback = "Max"): string {
   if (Buffer.byteLength(name) <= MAX_DNS_LABEL_BYTES) {
     return name;
   }
@@ -176,7 +176,7 @@ export async function startGatewayBonjourAdvertiser(
   if (
     process.env.NODE_ENV === "test" ||
     process.env.VITEST ||
-    (parseBooleanValue(process.env.AUROTRONE_DISABLE_BONJOUR) ?? isContainerEnvironment())
+    (parseBooleanValue(process.env.MAX_DISABLE_BONJOUR) ?? isContainerEnvironment())
   ) {
     return { stop: async () => {} };
   }
@@ -220,16 +220,16 @@ export async function startGatewayBonjourAdvertiser(
     cleanupUncaughtException = registerUncaughtExceptionHandler(handleCiaoProcessError);
 
     const hostnameRaw =
-      process.env.AUROTRONE_MDNS_HOSTNAME?.trim() || resolveSystemMdnsHostname() || "aurotrone";
+      process.env.MAX_MDNS_HOSTNAME?.trim() || resolveSystemMdnsHostname() || "max";
     const hostnameWithoutLocal = hostnameRaw.replace(/\.local$/i, "");
     const dotIndex = hostnameWithoutLocal.indexOf(".");
     const labelEnd = dotIndex === -1 ? hostnameWithoutLocal.length : dotIndex;
-    const hostnameLabel = hostnameWithoutLocal.slice(0, labelEnd).trim() || "aurotrone";
-    const hostname = truncateToDnsLabel(hostnameLabel, "aurotrone");
-    const instanceName = opts.instanceName?.trim() || `${hostname} (Aurotrone)`;
+    const hostnameLabel = hostnameWithoutLocal.slice(0, labelEnd).trim() || "max";
+    const hostname = truncateToDnsLabel(hostnameLabel, "max");
+    const instanceName = opts.instanceName?.trim() || `${hostname} (Max)`;
     const normalizedInstanceName = instanceName.trim().replace(/\s+/g, " ");
     const displayName =
-      normalizedInstanceName.replace(/\s+\(Aurotrone\)\s*$/i, "").trim() || normalizedInstanceName;
+      normalizedInstanceName.replace(/\s+\(Max\)\s*$/i, "").trim() || normalizedInstanceName;
 
     const gatewayTxt: Record<string, string> = {
       role: "gateway",
@@ -283,7 +283,7 @@ export async function startGatewayBonjourAdvertiser(
 
     const gateway = responder.createService({
       name: truncateToDnsLabel(instanceName),
-      type: "aurotrone-gw",
+      type: "max-gw",
       port: opts.gatewayPort,
       domain: "local",
       hostname,

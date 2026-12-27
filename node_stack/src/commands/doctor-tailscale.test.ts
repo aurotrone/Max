@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as exec from "../process/exec.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
 import { collectTailscaleConfigWarnings } from "./doctor-tailscale.js";
@@ -28,14 +28,14 @@ function serveStatus(
   });
 }
 
-async function inspect(stdout: string | Error, gateway: AurotroneConfig["gateway"] = {}) {
+async function inspect(stdout: string | Error, gateway: MaxConfig["gateway"] = {}) {
   const runner = vi.spyOn(exec, "runUtf8CommandWithTimeout");
   if (stdout instanceof Error) {
     runner.mockRejectedValue(stdout);
   } else {
     runner.mockResolvedValue(createCommandResult({ stdout }));
   }
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     gateway: {
       mode: "local",
       bind: "lan",
@@ -61,7 +61,7 @@ describe("collectTailscaleConfigWarnings", () => {
     });
 
     const warning = warnings.join("\n");
-    expect(warning).toContain("cannot prove that Aurotrone owns");
+    expect(warning).toContain("cannot prove that Max owns");
     expect(warning).toContain("confirm the route belongs to the current Tailscale hostname");
     expect(warning).toContain("leave managed Tailscale ingress off");
   });

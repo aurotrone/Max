@@ -23,11 +23,11 @@ import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plug
 import { writeManagedNpmPlugin } from "../plugins/test-helpers/managed-npm-plugin.js";
 import { updateNpmInstalledPlugins } from "../plugins/update.js";
 import { defaultRuntime } from "../runtime.js";
-import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import * as leaseStore from "../state/aurotrone-state-lease-store.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openAuroStateDatabaseCache } from "../state/max-state-db-cache.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import * as leaseStore from "../state/max-state-lease-store.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { runPluginUpdateCommand } from "./plugins-update-command.js";
 
 vi.mock("../plugins/update.js", async (importOriginal) => ({
@@ -51,10 +51,10 @@ const schema = (properties: Record<string, unknown>, additionalProperties?: bool
   additionalProperties,
 });
 function interceptLeaseRead(
-  check: (...args: Parameters<typeof leaseStore.readAurotroneStateLeaseExpiry>) => void,
+  check: (...args: Parameters<typeof leaseStore.readMaxStateLeaseExpiry>) => void,
 ) {
-  const read = leaseStore.readAurotroneStateLeaseExpiry;
-  vi.spyOn(leaseStore, "readAurotroneStateLeaseExpiry").mockImplementation((...args) => {
+  const read = leaseStore.readMaxStateLeaseExpiry;
+  vi.spyOn(leaseStore, "readMaxStateLeaseExpiry").mockImplementation((...args) => {
     check(...args);
     return read(...args);
   });
@@ -101,10 +101,10 @@ it.each([
   "write-failure",
   "revoked",
 ] as const)("preserves listener settings and completion authority: %s", async (scenario) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "plugin-update-migration",
-      env: { LISTENER_HOST: "127.0.0.1", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+      env: { LISTENER_HOST: "127.0.0.1", MAX_DISABLE_BUNDLED_PLUGINS: "1" },
     },
     async (state) => {
       const env = state.env;
@@ -183,7 +183,7 @@ it.each([
         );
         const packagePath = path.join(root, "package.json");
         const manifest = readJson(packagePath);
-        manifest.aurotrone.setupEntry = "./setup-entry.mjs";
+        manifest.max.setupEntry = "./setup-entry.mjs";
         writeJson(packagePath, manifest);
         fs.writeFileSync(
           path.join(root, "setup-entry.mjs"),
@@ -192,7 +192,7 @@ it.each([
           ${inactive && version === "2.0.0" ? 'loadLegacyStateMigrationDetector() { throw new Error("disabled state work must not run"); },' : pendingState && version === "2.0.0" ? 'loadLegacyStateMigrationDetector() { return () => { throw new Error("data migration must use Doctor maintenance"); }; },' : ""}
         };`,
         );
-        writeJson(path.join(root, "aurotrone.plugin.json"), {
+        writeJson(path.join(root, "max.plugin.json"), {
           id: pluginId,
           channels: scenario === "non-channel-config-repair" ? [] : [pluginId],
           doctorContract:
@@ -252,7 +252,7 @@ it.each([
       const otherRecords: Record<string, PluginInstallRecord> = {};
       if (scenario === "partial-update") {
         const installPath = managedPlugin("unavailable-owner", "1.0.0");
-        writeJson(path.join(installPath, "aurotrone.plugin.json"), {
+        writeJson(path.join(installPath, "max.plugin.json"), {
           id: "unavailable-owner",
           doctorContract: { configRepair: true },
           configSchema: { type: "object" },
@@ -295,7 +295,7 @@ it.each([
             {
               pluginId,
               reason: "The previous updater retained the installed package.",
-              command: "aurotrone doctor --fix",
+              command: "max doctor --fix",
               ...(inactive || pendingState ? { requiresStateMigration: true as const } : {}),
               configPaths: [legacyPath],
               validationExcludedPaths: [legacyPath],
@@ -306,7 +306,7 @@ it.each([
       const unrelated = {
         pluginId: "unavailable-owner",
         reason: "Its data migration remains unresolved.",
-        command: "aurotrone doctor --fix",
+        command: "max doctor --fix",
         requiresStateMigration: true as const,
         configPaths: [
           ["plugins", "entries", "unavailable-owner", "config"],
@@ -327,7 +327,7 @@ it.each([
       const newerPending = {
         pluginId,
         reason: "A newer inspection retained more inputs.",
-        command: "aurotrone doctor --fix",
+        command: "max doctor --fix",
         requiresStateMigration: true as const,
         configPaths: [["plugins", "entries", pluginId, "config"]],
       };
@@ -441,8 +441,8 @@ it.each([
       if (afterCompletion) {
         let inspectingCompletion = false;
         interceptLeaseRead((...args) => {
-          const database = openAuroStateDatabaseCache.getAurotroneStateDatabaseIfOpenAtPath(
-            resolveAurotroneStateSqlitePath(state.env),
+          const database = openAuroStateDatabaseCache.getMaxStateDatabaseIfOpenAtPath(
+            resolveMaxStateSqlitePath(state.env),
           );
           if (
             !refusedAfterCompletion &&
@@ -460,7 +460,7 @@ it.each([
               ) {
                 refusedAfterCompletion = true;
                 if (scenario === "rollback-generation-conflict") {
-                  runAurotroneStateWriteTransaction(
+                  runMaxStateWriteTransaction(
                     ({ db }) =>
                       recordDeferredPluginMigrationsInTransaction(db, {
                         pending: [newerPending],
@@ -676,7 +676,7 @@ it.each([
       }
       if (pendingState) {
         expect(applyRuntime).not.toHaveBeenCalled();
-        expect(log.mock.calls.flat().join("\n")).toContain("aurotrone doctor --fix");
+        expect(log.mock.calls.flat().join("\n")).toContain("max doctor --fix");
         expect(fs.existsSync(previousPath)).toBe(true);
       } else if (settled) {
         expect(configText()).toBe(beforeConfig);

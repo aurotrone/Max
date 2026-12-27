@@ -98,7 +98,7 @@ flow:
                     {
                       expr: "turn.forum ? String(telegramIdentityFixture.forumTopicId) : undefined",
                     }
-                  text: { expr: "`${turn.forum ? '@aurotrone ' : ''}Reply exactly: ${marker}`" }
+                  text: { expr: "`${turn.forum ? '@max ' : ''}Reply exactly: ${marker}`" }
                 saveAs: inbound
               - waitForOutbound:
                   conversation: { ref: turn.conversation }

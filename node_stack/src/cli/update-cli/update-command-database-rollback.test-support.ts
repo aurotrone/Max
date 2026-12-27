@@ -6,7 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { expect } from "vitest";
 import { withPluginCohortConfigCapture } from "../../config/plugin-cohort-recovery.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { recordDeferredPluginMigrations } from "../../infra/deferred-plugin-migrations.js";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
@@ -18,11 +18,11 @@ import {
   readPersistedInstalledPluginIndexRowSync,
   seedInstalledPluginIndex,
 } from "../../plugins/test-helpers/installed-plugin-index.js";
-import { registerAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
+import { registerMaxAgentDatabase } from "../../state/max-agent-db-registry.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import { updateExecutorNativeEntrypoints } from "./update-command-executor-native-runtime.test-support.js";
 
@@ -72,9 +72,9 @@ export function buildRollbackPackageSource(p: {
       finally { db.close(); }
     };
     if (process.argv[2] === '--check') {
-      process.stdout.write(JSON.stringify({...manifest.aurotrone.schemaVersions,doctorConfigWrites:'pid-start-v1'}));
+      process.stdout.write(JSON.stringify({...manifest.max.schemaVersions,doctorConfigWrites:'pid-start-v1'}));
     } else if (process.argv[2] === '--doctor') {
-      assert.equal(process.env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION,'0');
+      assert.equal(process.env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION,'0');
       const input=JSON.parse(fs.readFileSync(0,'utf8'));
       assert(input.executor && input.runId && input.root);
       assert.equal(fs.realpathSync(input.root),fs.realpathSync(new URL('../',import.meta.url)));
@@ -107,7 +107,7 @@ export function buildRollbackPackageSource(p: {
           process.exitCode=${p.doctorSucceeds ? 0 : 1};
         }
         if(expected) result.databaseWrites={unchanged,fromGenerations,generations:await readUpdatePhysicalDatabaseGenerations(Object.keys(expected))};
-        fs.writeFileSync(process.env.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH,JSON.stringify(result));
+        fs.writeFileSync(process.env.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH,JSON.stringify(result));
       } finally {
         await custody.release();
       }
@@ -171,8 +171,8 @@ export async function createRollbackDatabases(params: {
   agent: string;
   sharedVersion?: number;
 }): Promise<void> {
-  openAurotroneStateDatabase({ env: params.env });
-  await closeAurotroneStateDatabaseAsync();
+  openMaxStateDatabase({ env: params.env });
+  await closeMaxStateDatabaseAsync();
   for (const [file, version] of [
     [params.shared, params.sharedVersion ?? 15],
     [params.agent, 21],
@@ -185,13 +185,13 @@ export async function createRollbackDatabases(params: {
       db.prepare("UPDATE schema_meta SET schema_version=? WHERE meta_key='primary'").run(version);
     }
   }
-  registerAurotroneAgentDatabase({
+  registerMaxAgentDatabase({
     agentId: "main",
     path: params.agent,
     schemaVersion: 21,
     env: params.env,
   });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 }
 
 export async function leaveExitedWriterWalFamily(database: string, scratch: string) {
@@ -237,7 +237,7 @@ export function createIndependentPluginRollbackWitness({
 }: {
   stateDir: string;
   env: NodeJS.ProcessEnv;
-  config: AurotroneConfig;
+  config: MaxConfig;
   mode?: "index" | "migration";
 }) {
   const independentPath = path.join(stateDir, "extensions/independent");
@@ -258,11 +258,11 @@ export function createIndependentPluginRollbackWitness({
   const obligation = {
     pluginId: "independent",
     reason: "baseline decision A",
-    command: "aurotrone doctor --fix",
+    command: "max doctor --fix",
     requiresStateMigration: true as const,
   };
   const readMigration = () => {
-    using db = new DatabaseSync(path.join(stateDir, "state/aurotrone.sqlite"), { readOnly: true });
+    using db = new DatabaseSync(path.join(stateDir, "state/max.sqlite"), { readOnly: true });
     return db
       .prepare("SELECT id,started_at,finished_at,status,report_json FROM migration_runs WHERE id=?")
       .get("deferred-plugin-migration:independent");
@@ -331,9 +331,9 @@ export function createIndependentPluginRollbackWitness({
       await writeJson(path.join(independentPath, "package.json"), {
         name: "@example/independent",
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.js"] },
+        max: { extensions: ["./index.js"] },
       });
-      await writeJson(path.join(independentPath, "aurotrone.plugin.json"), {
+      await writeJson(path.join(independentPath, "max.plugin.json"), {
         id: "independent",
         configSchema: { type: "object" },
       });

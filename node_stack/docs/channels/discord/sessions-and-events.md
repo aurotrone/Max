@@ -4,12 +4,12 @@ read_when:
   - Mapping Discord threads or channels to sessions
   - Waking an agent on Discord reactions or presence changes
   - Setting bot presence, a gateway proxy, or PluralKit support
-  - Receiving Aurotrone notifications as Discord DMs
+  - Receiving Max notifications as Discord DMs
 title: "Discord sessions and events"
 sidebarTitle: "Sessions and events"
 ---
 
-How Discord threads map to sessions, which events wake an agent, and how Aurotrone notifications reach you by DM. For message flow, components, and approvals, see [Discord messaging](/channels/discord/messaging).
+How Discord threads map to sessions, which events wake an agent, and how Max notifications reach you by DM. For message flow, components, and approvals, see [Discord messaging](/channels/discord/messaging).
 
 ## Session and thread behavior
 
@@ -27,7 +27,7 @@ How Discord threads map to sessions, which events wake an agent, and how Aurotro
 
     Human replies carry their parent message even with `allowBots: false`. If the parent is deleted or unavailable, its reply ID stays in context. `contextVisibility` controls which reply content is included.
 
-    Discord owns the history: Aurotrone keeps no separate archive, and reads reflect current content, deletions, and permissions. If a history read fails, Aurotrone logs it and continues the turn. Old attachments without local media are marked unavailable.
+    Discord owns the history: Max keeps no separate archive, and reads reflect current content, deletions, and permissions. If a history read fails, Max logs it and continues the turn. Old attachments without local media are marked unavailable.
 
     `message(action="read")` keeps native pagination and exact message lookup, also after restart or `/new`. It needs the **Read Message History** permission.
 
@@ -77,7 +77,7 @@ How Discord threads map to sessions, which events wake an agent, and how Aurotro
     - `session.threadBindings.*` is the shared policy for Discord and Telegram. If thread bindings are off, thread-bound spawns are unavailable.
     - `spawnSessions` (default `true`) creates and binds threads for `sessions_spawn({ thread: true })` and ACP thread spawns.
     - `defaultSpawnContext` (default `"fork"`) sets native subagent context for thread-bound spawns.
-    - `aurotrone doctor --fix` migrates the deprecated `spawnSubagentSessions` and `spawnAcpSessions` keys.
+    - `max doctor --fix` migrates the deprecated `spawnSubagentSessions` and `spawnAcpSessions` keys.
     - Bindings to ordinary sessions survive reload and restart. Idle and maximum-age expiry still apply.
 
     See [Sub-agents](/tools/subagents), [ACP Agents](/tools/acp-agents), and [Configuration Reference](/gateway/configuration-reference).
@@ -98,7 +98,7 @@ How Discord threads map to sessions, which events wake an agent, and how Aurotro
             agent: "codex",
             backend: "acpx",
             mode: "persistent",
-            cwd: "/workspace/aurotrone",
+            cwd: "/workspace/max",
           },
         },
       },
@@ -192,7 +192,7 @@ How Discord threads map to sessions, which events wake an agent, and how Aurotro
   </Accordion>
 
   <Accordion title="Presence configuration">
-    Aurotrone updates bot presence when you set a status or activity field, or turn on auto presence.
+    Max updates bot presence when you set a status or activity field, or turn on auto presence.
 
     Status only:
 
@@ -227,7 +227,7 @@ How Discord threads map to sessions, which events wake an agent, and how Aurotro
     discord: {
       activity: "Live coding",
       activityType: 1,
-      activityUrl: "https://twitch.tv/aurotrone",
+      activityUrl: "https://twitch.tv/max",
     },
   },
 }
@@ -332,9 +332,9 @@ How Discord threads map to sessions, which events wake an agent, and how Aurotro
   </Accordion>
 </AccordionGroup>
 
-## Receive Aurotrone notifications
+## Receive Max notifications
 
-Aurotrone can send its [inbox notifications](/web/notifications#receive-notifications-in-chat-apps) (agent finished, questions, approval requests, mentions, Aurotrone ID owner alerts) as Discord DMs from your bot. Notifications only go to your DM with the bot, never to a server channel or thread.
+Max can send its [inbox notifications](/web/notifications#receive-notifications-in-chat-apps) (agent finished, questions, approval requests, mentions, Max ID owner alerts) as Discord DMs from your bot. Notifications only go to your DM with the bot, never to a server channel or thread.
 
 1. **Share a server with the bot.** Discord lets a bot message only people who share a server with it and allow DMs from that server's members (**Server settings → Privacy settings → Direct Messages**, on by default).
 2. **Link your Discord account to your profile.** Any of these works:

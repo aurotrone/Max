@@ -4,7 +4,7 @@ import { expect, vi } from "vitest";
 import { withEnvAsync } from "../test-utils/env.js";
 import { setRuntimeConfigSnapshotRefreshHandler as setRefresh, writeConfigFile } from "./io.js";
 import type { createConfigIO as CreateConfigIO } from "./io.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 export function registerConfigWritePreflightTests({
   itWithHome,
@@ -37,12 +37,12 @@ export function registerConfigWritePreflightTests({
       await fs.writeFile(configPath, initialRaw, "utf-8");
       const env = {
         ...process.env,
-        AUROTRONE_CONFIG_PATH: configPath,
+        MAX_CONFIG_PATH: configPath,
         FINAL_WRITE_PREFIX: undefined,
       };
       const io = createConfigIO({ configPath, env, logger: silentLogger });
       try {
-        await withEnvAsync(ambient ? { AUROTRONE_CONFIG_PATH: configPath } : {}, () =>
+        await withEnvAsync(ambient ? { MAX_CONFIG_PATH: configPath } : {}, () =>
           run(configPath, initialRaw, io),
         );
       } finally {
@@ -55,7 +55,7 @@ export function registerConfigWritePreflightTests({
     preflightTest(
       `blocks runtime preflight failures before ${direct ? "direct config IO" : "runtime"} commits root writes`,
       async (configPath, initialRaw, io) => {
-        let observedSource: AurotroneConfig | undefined;
+        let observedSource: MaxConfig | undefined;
         const beforeCommit = vi.fn();
         const message = direct ? "missing direct IO secret" : "missing included secret";
         setPreflight(async ({ sourceConfig }) => {
@@ -110,7 +110,7 @@ export function registerConfigWritePreflightTests({
         }
         const snapshot = await io.readConfigFileSnapshot();
         expect(snapshot.valid).toBe(true);
-        let observedSource: AurotroneConfig | undefined;
+        let observedSource: MaxConfig | undefined;
         setPreflight(({ sourceConfig }) => {
           observedSource = sourceConfig;
         });

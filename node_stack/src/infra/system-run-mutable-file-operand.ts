@@ -1,9 +1,9 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeNullableString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { splitShellArgs } from "../utils/shell-argv.js";
 import { detectInlineEvalInSegments } from "./command-analysis/risks.js";
 import { isEnvAssignmentToken } from "./command-carriers.js";

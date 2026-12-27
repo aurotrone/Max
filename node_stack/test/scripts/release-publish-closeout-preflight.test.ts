@@ -20,7 +20,7 @@ function evaluate(
 import { inspectPublishReleasePage, inspectStableCloseoutPreflight } from ${JSON.stringify(moduleUrl("release-publish-closeout-preflight"))};
 import { createPublishPreflightGh } from ${JSON.stringify(moduleUrl("release-publish-preflight-evidence"))};
 import { observeReleaseGitHubState } from ${JSON.stringify(moduleUrl("release-publish-state"))};
-const input = {repo: 'aurotrone/aurotrone', tag: 'v2026.9.5', sourceSha: ${JSON.stringify(sha)}, toolingSha: ${JSON.stringify(toolingSha)}, runGh: createPublishPreflightGh()};
+const input = {repo: 'max/Max', tag: 'v2026.9.5', sourceSha: ${JSON.stringify(sha)}, toolingSha: ${JSON.stringify(toolingSha)}, runGh: createPublishPreflightGh()};
 const closeoutInput = {...input, attempt: '1', runId: '123'};
 const admit = async (changes = {}) => {
   try { return {admitted: true, release: await inspectPublishReleasePage({...input, ...changes})}; }
@@ -64,7 +64,7 @@ it.skipIf(process.platform === "win32").each([
   { state: "draft", body: null, admitted: true, status: "WARN" },
   {
     state: "draft",
-    body: "<!-- aurotrone-release-publication:docs-v1 -->",
+    body: "<!-- max-release-publication:docs-v1 -->",
     admitted: false,
     status: "WARN",
   },
@@ -90,12 +90,12 @@ if (args[0] === 'api') {
     if (${JSON.stringify(state)} === 'forbidden') fail('HTTP 403: Forbidden');
     const page = Number(new URL('https://api.github.com/' + endpoint).searchParams.get('page'));
     const release = {id: 7, draft: true, prerelease: false, tag_name: 'v2026.9.5',
-      html_url: 'https://github.com/aurotrone/aurotrone/releases/tag/v2026.9.5',
+      html_url: 'https://github.com/max/Max/releases/tag/v2026.9.5',
       target_commitish: ${JSON.stringify(sha)}, body: ${JSON.stringify(body)}, assets: []};
     console.log(JSON.stringify(${JSON.stringify(state)} !== 'draft' ? [] : page === 1
       ? Array.from({length: 100}, (_, index) => ({tag_name: 'other-' + index})) : [release]));
   }
-  else if (endpoint === 'repos/aurotrone/aurotrone') console.log(JSON.stringify({permissions: ${JSON.stringify(state)} === 'limited' ? null : {push: true}}));
+  else if (endpoint === 'repos/max/Max') console.log(JSON.stringify({permissions: ${JSON.stringify(state)} === 'limited' ? null : {push: true}}));
   else if (endpoint.includes('/actions/workflows/')) console.log(JSON.stringify({total_count: 0, workflow_runs: []}));
   else if (endpoint.endsWith('git/ref/heads/main')) console.log(JSON.stringify({object: {sha: ${JSON.stringify(sha)}}}));
   else if (endpoint.endsWith('RELEASE_ROLLBACK_DRILL_ID')) console.log(JSON.stringify({value: 'fixture-drill'}));
@@ -176,8 +176,8 @@ it("admits the shipped notes and leaves publisher-note drift for main closeout",
         const endpoint = args[1];
         if (endpoint.includes('/releases/tags/')) return JSON.stringify({
           id: 7, tag_name: input.tag, draft: false, prerelease: false,
-          html_url: "https://github.com/aurotrone/aurotrone/releases/tag/v2026.9.5", target_commitish: input.sourceSha,
-          body, assets: [{name: 'aurotrone-2026.9.5-dependency-evidence.zip'}],
+          html_url: "https://github.com/max/Max/releases/tag/v2026.9.5", target_commitish: input.sourceSha,
+          body, assets: [{name: 'max-2026.9.5-dependency-evidence.zip'}],
         });
         if (endpoint.endsWith('git/ref/heads/main')) return JSON.stringify({object:{sha:input.toolingSha}});
         if (endpoint.endsWith('RELEASE_ROLLBACK_DRILL_ID')) return JSON.stringify({value:'fixture-drill'});
@@ -227,7 +227,7 @@ it.each([
       latest,
     );
     const body =
-      "This is a gateway-only `extended-stable` release, published from a retired maintenance line by explicit maintainer decision. This release is Aurotrone from the end of September 2026, plus critical security updates, reliability and performance fixes, and features like new model support. The latest version of Aurotrone at the time of this release is [2026.10.9](https://github.com/aurotrone/aurotrone/releases#release-v2026.10.9)\n\n## 2026.9.37\n\n### Fixes\n\n- Correct release behavior.";
+      "This is a gateway-only `extended-stable` release, published from a retired maintenance line by explicit maintainer decision. This release is Max from the end of September 2026, plus critical security updates, reliability and performance fixes, and features like new model support. The latest version of Max at the time of this release is [2026.10.9](https://github.com/max/Max/releases#release-v2026.10.9)\n\n## 2026.9.37\n\n### Fixes\n\n- Correct release behavior.";
     const result = evaluate(
       fixture,
       [
@@ -241,9 +241,9 @@ it.each([
           ") throw new Error('Public readback must not follow moving Latest'); return JSON.stringify({tag_name:'v2026.10.9'}); }",
         "if (args[1].includes('/releases/tags/')) {",
         "if (!" + publicPage + ") throw new Error('HTTP 404: Not Found');",
-        "return JSON.stringify({id:1, tag_name:'v2026.9.37', draft:false, prerelease:false, html_url:'https://github.com/aurotrone/aurotrone/releases/tag/v2026.9.37', target_commitish:input.sourceSha, body:" +
+        "return JSON.stringify({id:1, tag_name:'v2026.9.37', draft:false, prerelease:false, html_url:'https://github.com/max/Max/releases/tag/v2026.9.37', target_commitish:input.sourceSha, body:" +
           JSON.stringify(body) +
-          ", assets:[{name:'aurotrone-2026.9.37-dependency-evidence.zip'}]});}",
+          ", assets:[{name:'max-2026.9.37-dependency-evidence.zip'}]});}",
         "if(args[1].includes('/releases?')) return '[]';",
         "return JSON.stringify({permissions:{push:true}});}});})()",
       ].join("\n"),

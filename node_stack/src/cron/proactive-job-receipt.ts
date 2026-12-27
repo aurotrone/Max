@@ -1,8 +1,8 @@
 import { normalizeAgentId } from "../routing/session-key.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
-import type { AurotroneStateReadOptions } from "../state/aurotrone-state-read.types.js";
-import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
+import type { MaxStateReadOptions } from "../state/max-state-read.types.js";
+import { captureMaxStateReadWorkerContext } from "../state/max-state-worker-context.js";
 import type { DefaultProactiveJobReceipt } from "./proactive-job-receipt.types.js";
 import { resolveCronStoreKeyAsync } from "./store/paths.js";
 import type { CronStoredJob } from "./types.js";
@@ -17,13 +17,13 @@ export type { DefaultProactiveJobReceipt } from "./proactive-job-receipt.types.j
 export async function readDefaultProactiveJobReceiptsAsync(
   storePath: string | undefined,
   agentIds: readonly string[],
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
-  readOptions: Pick<AurotroneStateReadOptions, "context" | "current" | "signal"> = {},
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> = {},
+  readOptions: Pick<MaxStateReadOptions, "context" | "current" | "signal"> = {},
 ): Promise<Record<string, DefaultProactiveJobReceipt>> {
   if (agentIds.length === 0) {
     return {};
   }
-  const context = readOptions.context ?? captureAurotroneStateReadWorkerContext(options);
+  const context = readOptions.context ?? captureMaxStateReadWorkerContext(options);
   const ids = [...new Set(agentIds.map(normalizeAgentId))];
   const storeKey = await resolveCronStoreKeyAsync(storePath, options.env, context);
   return readDefaultProactiveJobReceiptsByKeyAsync(storeKey, ids, options, readOptions);
@@ -32,13 +32,13 @@ export async function readDefaultProactiveJobReceiptsAsync(
 export async function readDefaultProactiveJobReceiptsByKeyAsync(
   storeKey: string,
   agentIds: readonly string[],
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
-  readOptions: Pick<AurotroneStateReadOptions, "context" | "current" | "signal"> = {},
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> = {},
+  readOptions: Pick<MaxStateReadOptions, "context" | "current" | "signal"> = {},
 ): Promise<Record<string, DefaultProactiveJobReceipt>> {
   if (agentIds.length === 0) {
     return {};
   }
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     options,
     {
       type: "automationProactive.receipts",
@@ -61,12 +61,12 @@ export async function readDefaultProactiveJobReceiptsByKeyAsync(
 export async function readDefaultProactiveJobsAsync(
   storePath: string | undefined,
   agentIds: readonly string[],
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<CronStoredJob[]> {
   if (agentIds.length === 0) {
     return [];
   }
-  const context = captureAurotroneStateReadWorkerContext(options);
+  const context = captureMaxStateReadWorkerContext(options);
   const storeKey = await resolveCronStoreKeyAsync(storePath, options.env, context);
   return readDefaultProactiveJobsByKeyAsync(storeKey, agentIds, options);
 }
@@ -74,12 +74,12 @@ export async function readDefaultProactiveJobsAsync(
 export async function readDefaultProactiveJobsByKeyAsync(
   storeKey: string,
   agentIds: readonly string[],
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<CronStoredJob[]> {
   if (agentIds.length === 0) {
     return [];
   }
-  const reply = await executeExistingAurotroneStateRead(options, {
+  const reply = await executeExistingMaxStateRead(options, {
     type: "automationProactive.jobs",
     input: {
       storeKey,

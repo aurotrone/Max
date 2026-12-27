@@ -1,7 +1,7 @@
 # Logging diagnostic record reference
 
 Field-level reference for Gateway diagnostic, timing and performance log records.
-The published user guide is [Gateway logging](https://docs.aurotrone.ai/gateway/logging);
+The published user guide is [Gateway logging](https://docs.max.ai/gateway/logging);
 it lists each record by message and links here for field meanings. Keep this file in
 sync when a record's message, fields or thresholds change.
 
@@ -14,7 +14,7 @@ When the reply watchdog stops a run, the existing `lane task error` record inclu
 at most the first five pending tools in start order, each with `toolName`,
 `toolCallId`, and `elapsedMs` measured at the stop decision, before recovery or
 abort cleanup can settle the tools. Code Mode entries can also include the bounded
-`awaiting` bridge details described in [Code Mode internals](https://docs.aurotrone.ai/tools/code-mode/internals#nested-tool-execution).
+`awaiting` bridge details described in [Code Mode internals](https://docs.max.ai/tools/code-mode/internals#nested-tool-execution).
 Tool arguments, results, and message content are excluded. Code Mode
 host calls carry their own tool name and call ID, including on worker turns.
 Automation run history appends these pending-tool details to its recovery cause;
@@ -144,7 +144,7 @@ levels, including from diagnostic subscribers and telemetry exports.
 
 To collect that cause in the events' `error` field, enable `diagnostics.enabled`
 and set the effective **file** `logging.level` to `debug` or `trace`. The existing
-`AUROTRONE_LOG_LEVEL` and `--log-level` overrides apply; `logging.consoleLevel` or
+`MAX_LOG_LEVEL` and `--log-level` overrides apply; `logging.consoleLevel` or
 `--verbose` alone do not enable it. Chat notices stay generic.
 
 The cause uses mandatory built-in credential redaction plus
@@ -155,7 +155,7 @@ debug logs and telemetry as sensitive, and return to `info` after diagnosis.
 
 Responses output-identity conflicts record the event type, output position,
 expected and observed item types, and whether a tool call completed, without
-recording item IDs or response content. Aurotrone uses the existing bounded session
+recording item IDs or response content. Max uses the existing bounded session
 retry policy when the failing response produced no visible text or completed tool
 calls and its request enabled only client-executed function tools. Continuation
 keeps earlier tool results, so those completed actions are not replayed. Conflicts
@@ -187,7 +187,7 @@ results before repeating them.
 
 OpenAI Responses transport failures retain structured status, code, type, and
 error/cause names. When the active request signal was aborted, `abortReason`
-identifies Aurotrone-owned causes with fixed labels: `idle_timeout`, `no_progress`,
+identifies Max-owned causes with fixed labels: `idle_timeout`, `no_progress`,
 `first_event_timeout`, `request_deadline`, `session_watchdog`, `restart`,
 `superseded`, or `caller_abort`. Unclassified caller cancellation uses
 `caller_abort`. Provider error messages and arbitrary abort-reason text are never
@@ -244,7 +244,7 @@ debug flag is required.
 `[anthropic] server-side context edit: cleared N tool results (M input tokens)`
 is an info-level line when Anthropic reports applying server-side tool-result
 clearing. It contains counts only, without tool arguments or result content, and
-requires no debug flag. See [Session pruning](https://docs.aurotrone.ai/concepts/session-pruning#direct-anthropic-api-key-requests)
+requires no debug flag. See [Session pruning](https://docs.max.ai/concepts/session-pruning#direct-anthropic-api-key-requests)
 for the routes and thresholds that enable clearing.
 
 ### Chat-send startup
@@ -519,9 +519,9 @@ The records contain fixed labels, counts, timings and diagnostic operation
 identity. They omit connection fingerprints, queries, cursors, homes, paths,
 session/thread identifiers, titles, credentials and raw errors. Existing trace
 context may accompany the log; no trace or audit identity is created. These are
-ordinary performance logs and do not change [audit collection](https://docs.aurotrone.ai/gateway/audit),
+ordinary performance logs and do not change [audit collection](https://docs.max.ai/gateway/audit),
 authorization, cache behavior or deadlines. Their sanitized attributes may flow
-through an already-enabled [OpenTelemetry log exporter](https://docs.aurotrone.ai/gateway/opentelemetry/privacy-and-trace-context)
+through an already-enabled [OpenTelemetry log exporter](https://docs.max.ai/gateway/opentelemetry/privacy-and-trace-context)
 even when content capture is off. Missing logs do not prove an absence of stalls.
 
 ### Lifecycle queue waits
@@ -604,7 +604,7 @@ Work before lifecycle admission, including request preflight, is outside these i
 A holder sample identifies
 who owns that queue at the sampled instant, not every predecessor responsible
 for the entire wait or which work consumed CPU. These are ordinary performance
-logs. They do not use or change [audit identity](https://docs.aurotrone.ai/gateway/audit), decisions,
+logs. They do not use or change [audit identity](https://docs.max.ai/gateway/audit), decisions,
 retention, principal attribution or admission authority.
 
 ### Worker pool capacity
@@ -735,7 +735,7 @@ Plugin service starts taking at least 250 ms always log one compact
 `sidecars.plugin-services.<plugin>.<service>` span with elapsed time and a
 `success` or `failure` outcome, even without opt-in tracing. Plugin and service IDs
 use encoded diagnostic segments; the record contains no service payload or error text.
-Set `AUROTRONE_GATEWAY_STARTUP_TRACE=1` for the complete breakdown and per-plugin
+Set `MAX_GATEWAY_STARTUP_TRACE=1` for the complete breakdown and per-plugin
 import and registration timings. `cli.main.gateway-run-select-environment-imports`
 separates the environment selector's module imports from its work;
 `cli.environment.*` breaks down trusted dotenv loading, config reads, validation,
@@ -754,7 +754,7 @@ not change stored formats or require an update migration.
 Each CLI admission pass shares one read-only state snapshot and releases it before
 live guards and writes; acquiring a preparation lease still starts a fresh pass.
 
-The `slow Aurotrone agent database open` warning includes `phaseDurationsMs` when
+The `slow Max agent database open` warning includes `phaseDurationsMs` when
 a persistent database open takes at least one second:
 
 | Phase           | Work included                                                                                           |
@@ -771,7 +771,7 @@ are elapsed durations, including asynchronous waits, rather than CPU time or
 proof that the main event loop was blocked for the whole interval.
 
 The structured warning also includes `pid`, Node's `threadId`, and `isMainThread`
-for the opener emitting it. Inspect each `aurotrone logs --json` event's original
+for the opener emitting it. Inspect each `max logs --json` event's original
 `raw` record; warn-level console text also carries these fields as `key=value` pairs.
 An opener on the main thread may have awaited an integrity Worker, so these
 fields do not identify the thread performing every phase. `admissionMode` records
@@ -837,7 +837,7 @@ the thread executing the transaction. Explicit labels take precedence; otherwise
 diagnostics use the native database path and the current Worker operation.
 An in-memory database is `:memory:`, a retired handle is `unavailable`, and a
 caller without operation context is `unlabeled`. Hold warnings also include
-`mode` (`deferred` or `immediate`). Inspect the original `raw` record in `aurotrone logs --json` to
+`mode` (`deferred` or `immediate`). Inspect the original `raw` record in `max logs --json` to
 distinguish the main thread from Workers sharing the same process. `async: false`
 describes the synchronous transaction helper; it does not identify the thread.
 
@@ -852,7 +852,7 @@ errors. These elapsed durations do not measure SQL CPU time or establish a
 causal link to a nearby request.
 
 Hold warnings label the callback as `callbackKind: "application-transaction"`:
-Aurotrone's transaction body, not a SQLite busy handler or SQL function.
+Max's transaction body, not a SQLite busy handler or SQL function.
 `phases.databaseAdmissionWaitMs` measures synchronous metadata exchanges with the
 host, separately from authority waits in `hostAdmissionWaitMs`. Metadata waits
 during COMMIT belong to this field and are excluded from the hold's `commitMs`.
@@ -905,7 +905,7 @@ The timing fields separate the elapsed interval into:
 
 These fields are available when the queued callback started and finished;
 `elapsedMs` records the total duration. The warning's console line carries the
-same fields as `key=value` pairs; `aurotrone logs --json` shows the original `raw` record.
+same fields as `key=value` pairs; `max logs --json` shows the original `raw` record.
 
 `slow agent database reservation` covers direct, Worker, and ordered-read
 reservations when `queueWaitMs + writerExecutionMs` reaches 1000 ms, even when
@@ -916,7 +916,7 @@ Worker operation labels. This is the holder observed at enqueue, not a breakdown
 of every writer ahead in the queue. Reentrant borrowing does not emit a second
 reservation warning. No reservation warning is emitted below the threshold.
 
-Prometheus already exposes `aurotrone_worker_queue_wait_seconds` with
+Prometheus already exposes `max_worker_queue_wait_seconds` with
 `kind="sqlite_writer"` and bounded `request_class` labels. It measures Worker
 request enqueue-to-dispatch time; an outer reservation wait before that enqueue
 is visible in the reservation warning, not in this Worker histogram.
@@ -927,7 +927,7 @@ RPC caused the delay. Older records may lack `operation`; do not infer it from
 adjacent log messages.
 
 For `session-entry.patch` and `session-entry-target.patch`, the warning and the
-`aurotrone.session.write` diagnostics channel also include `caller`: up to four
+`max.session.write` diagnostics channel also include `caller`: up to four
 frames from where the entry write was queued, nearest first, joined by `<`.
 Named functions appear by name; anonymous functions appear as a file name and
 line, without directories. Frames of the session entry write functions and Node
@@ -1041,7 +1041,7 @@ commit, rather than slow startup of a new turn. Nested totals overlap.
 When a reply spends a long time preparing, inspect the normal Gateway logs:
 
 ```bash
-aurotrone logs --follow --plain | rg 'timings|agent turn milestone|liveness warning'
+max logs --follow --plain | rg 'timings|agent turn milestone|liveness warning'
 ```
 
 Reply resolver, dispatch, and agent-turn preparation milestones include stage
@@ -1074,7 +1074,7 @@ stages before attributing a long turn to Gateway startup. A simultaneous
 `liveness warning` with high event-loop delay
 can explain delays across several sessions.
 
-For shorter delays, [profiler flags](https://docs.aurotrone.ai/diagnostics/flags#profiler-flags) lower the
+For shorter delays, [profiler flags](https://docs.max.ai/diagnostics/flags#profiler-flags) lower the
 warning thresholds. They are not required to diagnose a multi-second startup
 stall.
 
@@ -1092,22 +1092,22 @@ On Node 26, the CPU recorder samples every 25 ms and reports samples within the
 stall interval. Counts can include idle samples whose frames `inclusive` omits.
 On Node 24, `sampleMode=interrupt` reports up to three point-in-time stacks.
 `cpuProfile=unavailable` can accompany Linux kernel evidence.
-See [CPU pressure and event-loop delay](https://docs.aurotrone.ai/gateway/health#cpu-pressure-and-event-loop-delay) for runtime limits.
+See [CPU pressure and event-loop delay](https://docs.max.ai/gateway/health#cpu-pressure-and-event-loop-delay) for runtime limits.
 
 For Linux `state=D` stalls, `postReturnStack` shows up to 32 redacted frames,
-including async callers V8 can recover. The report prioritizes the first Aurotrone
+including async callers V8 can recover. The report prioritizes the first Max
 frame. `postReturnStackMode=interrupt-may-be-next-tick` means the inspector may
 capture a later callback. CPU counts and durations describe the CPU profile.
 
 The report also includes `self`, up to ten sampled leaf frames as
 `[frame, samples, sampledMs, nearestAppFrame]`. The `nearestAppFrame` is the
-nearest Aurotrone frame on that stack, or `null` when none is visible. For CPU
+nearest Max frame on that stack, or `null` when none is visible. For CPU
 profiles, `sampledMs` is an estimate from the profile time deltas clipped to
 the start of the stall. For interrupt samples, `sampledMs` is `null`.
 `deepest` contains up to three sampled stack tails as `[samples, frames]`,
-ordered from caller to sampled leaf. Each tail keeps up to three Aurotrone frames
-among its 16 nearest frames, counting the leaf if it belongs to Aurotrone. If the
-nearest Aurotrone frame is farther out, `[...]` separates it from the other frames.
+ordered from caller to sampled leaf. Each tail keeps up to three Max frames
+among its 16 nearest frames, counting the leaf if it belongs to Max. If the
+nearest Max frame is farther out, `[...]` separates it from the other frames.
 
 The report payload has a hard 2 KiB limit. `reportTruncated=true` means lower
 priority entries were omitted to fit, starting with inclusive ancestors, then
@@ -1169,7 +1169,7 @@ response-wait wording.
 
 Completed llama.cpp and Ollama calls also report `providerProcessingMs` and
 `providerWaitEstimateMs` in model-call diagnostics, provider request timeline
-events, and Gateway stability snapshots and bundles. `aurotrone gateway stability`
+events, and Gateway stability snapshots and bundles. `max gateway stability`
 shows these as `processing` and `wait~`, alongside total `wall` time.
 
 Processing is the server-reported prompt evaluation plus token generation time.
@@ -1238,7 +1238,7 @@ pool worker starts caused by that plugin's preparation, module evaluation, and r
 excluded, as are unmanaged workers created directly by plugins. These are starts,
 not live-worker or retained-memory counts; background
 work that starts after the plugin's load detail is emitted is not included.
-`AUROTRONE_GATEWAY_STARTUP_TRACE=1` also logs the faster, worker-free plugin loads.
+`MAX_GATEWAY_STARTUP_TRACE=1` also logs the faster, worker-free plugin loads.
 
 Environment selection reports imports, config reading, recovery (including its
 config-health database read), guarding, and runtime-path pinning separately.
@@ -1296,7 +1296,7 @@ Subsystem file logs omit call-site metadata (`_meta.path`) for `trace`, `debug`,
 `info`, and `warn` records, including `raw()` lines, to avoid capturing and parsing
 a stack on every routine message. `error` and `fatal` records retain it. Other than
 `info`, all levels retain call-site metadata while diagnostics are enabled and an
-internal log-record consumer is subscribed, preserving [OTLP code locations](https://docs.aurotrone.ai/gateway/opentelemetry/privacy-and-trace-context).
+internal log-record consumer is subscribed, preserving [OTLP code locations](https://docs.max.ai/gateway/opentelemetry/privacy-and-trace-context).
 `info` records, including `raw()` lines, remain stack-free with diagnostic consumers;
 their severity, message, structured attributes, and trace context are still exported.
 This follows diagnostic enablement and subscriptions on the next record, including
@@ -1309,15 +1309,15 @@ Discord realtime voice keeps session lifecycle transitions at `info`; audio chun
 and transcript deltas use `debug`. Model-fetch starts and successful responses
 also use `debug`, regardless of duration. Non-2xx responses remain at `info`;
 transport failures remain warnings. The existing
-[model transport diagnostic flags](https://docs.aurotrone.ai/gateway/logging#targeted-model-transport-diagnostics)
+[model transport diagnostic flags](https://docs.max.ai/gateway/logging#targeted-model-transport-diagnostics)
 promote transport details to `info` when enabled.
 
 Successful secret egress forwarding, including credential substitution, uses
 `debug`. Refusals remain at `info`, and certificate failures remain
 warnings. Their structured fields record the proxy outcome without request
-payloads or credentials; see [secret egress proxy](https://docs.aurotrone.ai/gateway/secrets/secret-store-and-egress#secret-egress-proxy).
+payloads or credentials; see [secret egress proxy](https://docs.max.ai/gateway/secrets/secret-store-and-egress#secret-egress-proxy).
 Code Mode and Tool Search catalog preparation summaries also use `debug`.
-[Prometheus metrics](https://docs.aurotrone.ai/gateway/prometheus) count egress outcomes, catalog
+[Prometheus metrics](https://docs.max.ai/gateway/prometheus) count egress outcomes, catalog
 preparations, and model calls independently of log levels.
 
 Per-request GitHub API timing records also use `debug`, including fetches over
@@ -1354,7 +1354,7 @@ it uses the current redaction patterns and registered secrets for each request.
 ### Level decisions
 
 - Embedded-run `continue_normal` decisions log at `debug`. Retry, profile-rotation, model-fallback, and error decisions remain warnings.
-- Trace logging also includes diagnostic timing summaries for selected hot paths, such as plugin tool factory preparation. See [/tools/plugin#slow-plugin-tool-setup](https://docs.aurotrone.ai/tools/plugin#slow-plugin-tool-setup).
+- Trace logging also includes diagnostic timing summaries for selected hot paths, such as plugin tool factory preparation. See [/tools/plugin#slow-plugin-tool-setup](https://docs.max.ai/tools/plugin#slow-plugin-tool-setup).
 
 ### SQLite session write errors
 
@@ -1401,7 +1401,7 @@ remain errors.
 ### Agent database open validation
 
 A completed physical agent-database open taking at least one second emits
-`slow Aurotrone agent database open`. The record retains total elapsed time and
+`slow Max agent database open`. The record retains total elapsed time and
 the `open`, `validation`, `configuration`, `schema`, and `registration` phases.
 For a yielded integrity check, it also includes `integrityGateMs` and
 `integrityGateOutcome` (`healthy` or `failed`). The gate includes the check plus
@@ -1675,12 +1675,12 @@ they are not startup latency. Rejected steering that starts a new run retains
 `stage=startup`.
 These records do not contain message text or session identifiers. Nested phases
 can overlap; their sum is not the request duration. The
-[Prometheus exporter](https://docs.aurotrone.ai/gateway/prometheus) records the same fixed phases for fast
+[Prometheus exporter](https://docs.max.ai/gateway/prometheus) records the same fixed phases for fast
 and slow sends when diagnostics are enabled.
 Message formatting is deferred until the one-second threshold is reached.
 
 Catalog lists additionally expose fixed request-stage observations through the
-existing diagnostic event stream and [Prometheus exporter](https://docs.aurotrone.ai/gateway/prometheus#catalog-list-stages).
+existing diagnostic event stream and [Prometheus exporter](https://docs.max.ai/gateway/prometheus#catalog-list-stages).
 These include initial/final projection readiness, provider or coalesced waits,
 and synchronous planning/final-delivery thread CPU. Unlike slow logs, these
 observations include requests below one second when an interested trusted
@@ -1704,11 +1704,11 @@ caller-declared, so it identifies the claimed client kind, not a verified proces
 For external pollers, reuse an authenticated Gateway connection for repeated
 requests. Gateway-hosted plugins should use `api.runtime.gateway.request` or
 `api.runtime.nodes`, which dispatch in-process; see
-[Gateway and node runtime](https://docs.aurotrone.ai/plugins/sdk-runtime/gateway-and-nodes).
+[Gateway and node runtime](https://docs.max.ai/plugins/sdk-runtime/gateway-and-nodes).
 
 ### Console startup notices and worker output
 
-Gateway startup notices for `AUROTRONE_RAW_STREAM` and `AUROTRONE_RAW_STREAM_PATH`
+Gateway startup notices for `MAX_RAW_STREAM` and `MAX_RAW_STREAM_PATH`
 identify configured flags without printing their values. Successful LSP startup,
 native web-search activation, and web-search provider auto-detection stay quiet.
 Video generation retains the first skipped-candidate warning and all returned

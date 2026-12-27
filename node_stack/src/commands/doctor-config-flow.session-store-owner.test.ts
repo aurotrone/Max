@@ -2,14 +2,14 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot } from "../config/config.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginEntryConfig } from "../config/types.plugins.js";
 import {
   runInitialConfigWriteHealth,
   runWriteConfigHealth,
 } from "../flows/doctor-health-contribution-runners.config.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { setTestEnvValue, withEnvAsync } from "../test-utils/env.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { useDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -19,7 +19,7 @@ const readText = (file: string) => fs.readFile(file, "utf8");
 async function expectBytes(file: string, expected: string) {
   await expect(fs.readFile(file, "utf8")).resolves.toBe(expected);
 }
-const writeBackup = (file: string, cfg: AurotroneConfig | string, suffix = "") =>
+const writeBackup = (file: string, cfg: MaxConfig | string, suffix = "") =>
   fs.writeFile(`${file}.bak${suffix}`, typeof cfg === "string" ? cfg : JSON.stringify(cfg));
 function repairConfirmation(effect: () => Promise<boolean>) {
   return vi.fn(async ({ message }: { message: string }) => {
@@ -33,7 +33,7 @@ vi.mock("../../packages/terminal-core/src/note.js", () => ({ note }));
 const withDoctorConfigPreflightHome = useDoctorConfigPreflightHome();
 afterEach(() => {
   note.mockClear();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -46,7 +46,7 @@ function warningMessages(fragment = "") {
     .map(([message]) => message);
 }
 
-function fixture(owner?: string, store?: string): AurotroneConfig {
+function fixture(owner?: string, store?: string): MaxConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -76,7 +76,7 @@ it.each(["accepted", "declined", "noninteractive update"] as const)(
   "recovers the backed-up owner only with current consent: %s",
   (scenario) =>
     withDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeAurotroneConfig(home, fixture());
+      const configPath = await writeMaxConfig(home, fixture());
       const original = await readText(configPath);
       const reviewingHistory = scenario === "accepted" || scenario === "declined";
       await writeBackup(configPath, reviewingHistory ? original : fixture("ops"));
@@ -86,7 +86,7 @@ it.each(["accepted", "declined", "noninteractive update"] as const)(
       }
       const prompter = recoveryPrompter(async () => scenario !== "declined");
       await withEnvAsync(
-        { AUROTRONE_UPDATE_IN_PROGRESS: scenario === "noninteractive update" ? "1" : undefined },
+        { MAX_UPDATE_IN_PROGRESS: scenario === "noninteractive update" ? "1" : undefined },
         async () => {
           await using ctx = await prepareDoctorContext(
             configPath,
@@ -118,7 +118,7 @@ it.each(["accepted", "declined", "noninteractive update"] as const)(
           expectNote(
             scenario === "accepted"
               ? "Restored agents.defaults.sessionStore.agentId"
-              : "aurotrone config set agents.defaults.sessionStore.agentId ops",
+              : "max config set agents.defaults.sessionStore.agentId ops",
           );
         },
       );
@@ -127,7 +127,7 @@ it.each(["accepted", "declined", "noninteractive update"] as const)(
 
 it.each(["store-roundtrip", "retired-agent"])("never invents ownership from %s", (scenario) =>
   withDoctorConfigPreflightHome(async (home) => {
-    const configPath = await writeAurotroneConfig(home, fixture());
+    const configPath = await writeMaxConfig(home, fixture());
     const retired = scenario === "retired-agent";
     await writeBackup(
       configPath,
@@ -162,7 +162,7 @@ function expectConflictWarning() {
   const warnings = warningMessages().join("\n");
   expect(warnings).toContain("changed");
   expect(warnings).toContain("These config fixes were not written.");
-  expect(warnings).toMatch(/rerun "aurotrone doctor"/i);
+  expect(warnings).toMatch(/rerun "max doctor"/i);
   expect(note.mock.calls.some(([, title]) => title === "Doctor changes")).toBe(false);
 }
 async function expectRepairedSettings(file: string, bind?: string) {
@@ -182,7 +182,7 @@ it.each([
 ] as const)("preserves saved settings when %s", (_name, saveEdit, accept, switchPath) =>
   withDoctorConfigPreflightHome(async (home) => {
     const config = createRepairableConfig(home);
-    const configPath = await writeAurotroneConfig(home, config);
+    const configPath = await writeMaxConfig(home, config);
     const original = await readText(configPath);
     const edited = JSON.stringify({ ...config, logging: { ...config.logging, level: "debug" } });
     const otherPath = path.join(path.dirname(configPath), "other.json");
@@ -190,11 +190,11 @@ it.each([
       await fs.writeFile(otherPath, original);
     }
     await withEnvAsync(
-      { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_CONFIG_PATH: configPath },
+      { MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_CONFIG_PATH: configPath },
       async () => {
         const confirm = repairConfirmation(async () => {
           if (switchPath) {
-            setTestEnvValue("AUROTRONE_CONFIG_PATH", otherPath);
+            setTestEnvValue("MAX_CONFIG_PATH", otherPath);
           } else if (saveEdit) {
             await fs.writeFile(configPath, edited);
           }
@@ -252,7 +252,7 @@ it.each<ActivationCase>([
   ["a restrictive allowlist without Codex", enabledEntry, ["anthropic"], false, bothProviders],
 ])("preserves plugin choices and reports %s", (_name, entry, allow, warning, persistedAllow) =>
   withDoctorConfigPreflightHome(async (home) => {
-    const configPath = await writeAurotroneConfig(home, {
+    const configPath = await writeMaxConfig(home, {
       meta: { migrations: { skillWorkshopPlugin: true } },
       gateway: { mode: "local" },
       agents: { defaults: { model: "anthropic/claude-sonnet-4-6" } },

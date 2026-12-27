@@ -70,7 +70,7 @@ async function fixture() {
     updatedAt: Date.now(),
     modelProvider: "openai",
     model: "gpt-5.5",
-    agentHarnessId: "aurotrone",
+    agentHarnessId: "max",
     contextTokens: 64000,
     contextTokensSource: "runtime",
   });
@@ -112,7 +112,7 @@ it.each(["sent", "failed"] as const)(
         const payload = params.payloads?.[0];
         assert.isDefined(payload);
         expect(payload.text).toBe(
-          "⚠️ Aurotrone couldn't finish this request. Check the conversation before trying again. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+          "⚠️ Max couldn't finish this request. Check the conversation before trying again. For details, open Settings → Logs in the Max app or run `max logs --follow`.",
         );
         expect(getReplyPayloadMetadata(payload)).toMatchObject({
           deliverDespiteSourceReplySuppression: true,
@@ -144,7 +144,7 @@ it.each(["sent", "failed"] as const)(
     });
     const settled = compactionTestRuntime.loadSessionEntry(target);
     expect(settled).toMatchObject({
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
       contextTokens: 64000,
       contextTokensSource: "runtime",
     });

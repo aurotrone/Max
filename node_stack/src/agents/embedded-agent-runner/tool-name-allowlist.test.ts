@@ -67,7 +67,7 @@ describe("tool name allowlists", () => {
     ).toEqual(["exec"]);
   });
 
-  it("pins the reserved Aurotrone built-in tool namespace used by client conflict checks", () => {
+  it("pins the reserved Max built-in tool namespace used by client conflict checks", () => {
     expect(AGENT_RESERVED_TOOL_NAMES).toEqual([
       "bash",
       "edit",

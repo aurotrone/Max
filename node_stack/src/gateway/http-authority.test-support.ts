@@ -31,8 +31,8 @@ async function expectOwner(params: OwnerIdentityRequests, owner: boolean, header
 export async function expectDeclaredHttpOwnerIdentity(params: OwnerIdentityRequests) {
   for (const owner of [false, true]) {
     await expectOwner(params, owner, {
-      "x-aurotrone-scopes": owner ? "operator.admin, operator.write" : "operator.write",
-      "x-aurotrone-sender-is-owner": "true",
+      "x-max-scopes": owner ? "operator.admin, operator.write" : "operator.write",
+      "x-max-sender-is-owner": "true",
     });
   }
 }
@@ -40,13 +40,13 @@ export async function expectDeclaredHttpOwnerIdentity(params: OwnerIdentityReque
 export async function expectSharedSecretHttpOwnerIdentity(params: OwnerIdentityRequests) {
   await expectOwner(params, true, {
     authorization: "Bearer secret",
-    "x-aurotrone-scopes": "operator.approvals",
-    "x-aurotrone-sender-is-owner": "false",
+    "x-max-scopes": "operator.approvals",
+    "x-max-sender-is-owner": "false",
   });
   agentCommandMock.mockClear();
   const unauthorized = await params.post(undefined, {
     authorization: "Bearer wrong",
-    "x-aurotrone-sender-is-owner": "true",
+    "x-max-sender-is-owner": "true",
   });
   expect(unauthorized.status).toBe(401);
   await params.consume(unauthorized, false);
@@ -65,7 +65,7 @@ export async function expectHttpForeignSessionAuthority(params: {
 }) {
   const sharedSecretOwner = params.authMethod === "token";
   await withEnvAsync(
-    { AUROTRONE_GATEWAY_TOKEN: undefined, AUROTRONE_GATEWAY_PASSWORD: undefined },
+    { MAX_GATEWAY_TOKEN: undefined, MAX_GATEWAY_PASSWORD: undefined },
     async () => {
       let server: GatewayServer | undefined;
       const previousGatewayAuth = testState.gatewayAuth;
@@ -114,7 +114,7 @@ export async function expectHttpForeignSessionAuthority(params: {
                 "x-forwarded-proto": "https",
                 "x-forwarded-user": "guest@example.test",
               }),
-          "x-aurotrone-session-key": sessionKey,
+          "x-max-session-key": sessionKey,
         });
 
         expect(response.status).toBe(sharedSecretOwner ? 200 : 403);

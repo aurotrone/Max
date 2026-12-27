@@ -7,9 +7,9 @@ describe("buildEmbeddedRunPayloads GLM arg_key", () => {
       assistantTexts: [
         [
           "Visible",
-          "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+          "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
           "[[reply_to:123]]",
-          "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+          "<<<END_MAX_INTERNAL_CONTEXT>>>",
         ].join("\n"),
       ],
     });

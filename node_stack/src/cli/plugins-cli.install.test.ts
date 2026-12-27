@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { installedPluginRoot } from "aurotrone/plugin-sdk/test-fixtures";
+import { installedPluginRoot } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { theme } from "../../packages/terminal-core/src/theme.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resolveStateDir } from "../config/paths.js";
 import { pluginLifecycleError } from "../gateway/server-methods/plugins-lifecycle-error.js";
 import type { InstallSafetyOverrides } from "../plugins/install-security-scan.types.js";
@@ -94,11 +94,11 @@ function cliInstallPath(pluginId: string): string {
 }
 
 function useProfileExtensionsDir(): string {
-  vi.stubEnv("AUROTRONE_STATE_DIR", PROFILE_STATE_ROOT);
+  vi.stubEnv("MAX_STATE_DIR", PROFILE_STATE_ROOT);
   return path.resolve(PROFILE_STATE_ROOT, "extensions");
 }
 
-function createEmptyPluginConfig(): AurotroneConfig {
+function createEmptyPluginConfig(): MaxConfig {
   return { plugins: { entries: {} } };
 }
 
@@ -131,7 +131,7 @@ function createAuroHubInstallResult({
 
 function primeSuccessfulPluginPersistence(pluginId = "demo") {
   const cfg = createEmptyPluginConfig();
-  const enabledCfg: AurotroneConfig = { plugins: { entries: { [pluginId]: { enabled: true } } } };
+  const enabledCfg: MaxConfig = { plugins: { entries: { [pluginId]: { enabled: true } } } };
 
   configMock.mockReturnValue(cfg);
   enablePluginInConfigMock.mockReturnValue({ config: enabledCfg });
@@ -164,7 +164,7 @@ function primeSuccessfulAuroHubPluginInstall() {
   installAuroHub.mockResolvedValue(createAuroHubInstallResult());
 }
 
-function createEnabledHookConfig(): AurotroneConfig {
+function createEnabledHookConfig(): MaxConfig {
   return {
     hooks: { internal: { enabled: true, entries: { "command-audit": { enabled: true } } } },
   };
@@ -223,10 +223,10 @@ function installAccepted(raw: string, ...flags: string[]) {
 
 function blockConfigMutation(...sections: Array<"plugins" | "hooks">) {
   const config = {};
-  const configPath = path.join(process.cwd(), "aurotrone.json5");
+  const configPath = path.join(process.cwd(), "max.json5");
   const paths = sections.map((section) => [
     section,
-    path.join(path.parse(process.cwd()).root, "external-aurotrone", `${section}.json5`),
+    path.join(path.parse(process.cwd()).root, "external-max", `${section}.json5`),
   ]);
   const parsed = Object.fromEntries(
     paths.map(([section, target]) => [section, { $include: target }]),
@@ -279,9 +279,9 @@ describe("plugins cli install", () => {
   });
 
   it("refuses plugin installs in Nix mode before installer side effects", async () => {
-    vi.stubEnv("AUROTRONE_NIX_MODE", "1");
+    vi.stubEnv("MAX_NIX_MODE", "1");
 
-    await expect(installAcknowledged("@acme/demo")).rejects.toThrow("AUROTRONE_NIX_MODE=1");
+    await expect(installAcknowledged("@acme/demo")).rejects.toThrow("MAX_NIX_MODE=1");
 
     expectNoCalls(installNpm, installPath, installPluginFromMarketplaceMock, configWriteMock);
   });
@@ -375,7 +375,7 @@ describe("plugins cli install", () => {
   });
 
   it("blocks a proven local hook pack before plugin installer side effects when only hooks config is include-owned", async () => {
-    const localPath = createTempDirectory("aurotrone-hook-pack-");
+    const localPath = createTempDirectory("max-hook-pack-");
     blockConfigMutation("hooks");
     installPathHooks.mockResolvedValue(createHookPackInstallResult(localPath));
 
@@ -436,7 +436,7 @@ describe("plugins cli install", () => {
     findBundledPluginSourceMock.mockReturnValue(undefined);
     await expect(install("brave")).rejects.toThrow("__exit__:1");
     expect(mockCallArg(installNpmHooks)).toMatchObject({
-      spec: "@aurotrone/brave-plugin",
+      spec: "@max/brave-plugin",
       inspection: "package-kind",
     });
     expectNoCalls(installNpm, configWriteMock);
@@ -452,7 +452,7 @@ describe("plugins cli install", () => {
     });
     const invalidConfig = { models: { default: 123 } };
     readConfigFileSnapshotMock.mockResolvedValue({
-      path: "/tmp/aurotrone-config.json5",
+      path: "/tmp/max-config.json5",
       exists: true,
       raw: JSON.stringify(invalidConfig),
       parsed: invalidConfig,
@@ -468,7 +468,7 @@ describe("plugins cli install", () => {
     await expect(installAcknowledged("alpha")).rejects.toThrow("__exit__:1");
 
     expect(runtimeErrors.at(-1)).toContain(
-      "Config invalid; run `aurotrone doctor --fix` before installing plugins.",
+      "Config invalid; run `max doctor --fix` before installing plugins.",
     );
     expectNoCalls(installPluginFromMarketplaceMock, installNpm, configWriteMock);
   });
@@ -518,13 +518,13 @@ describe("plugins cli install", () => {
     ["@acme/plugin.js", "@acme/plugin.js", undefined],
     ["owner/plugin.js", "owner/plugin.js", undefined],
     ["@composio/composio", "@composio/composio", undefined],
-    ["@aurotrone/diffs", "@aurotrone/diffs", undefined],
+    ["@max/diffs", "@max/diffs", undefined],
     ["brave@latest", "brave", "latest"],
     ["@composio/composio@beta", "@composio/composio", "beta"],
     ["community/demo@1.2.3", "community/demo", "1.2.3"],
   ])("installs %s from AuroHub by default and records its source", async (raw, name, version) => {
     setTty(false);
-    const pluginId = name === "@aurotrone/diffs" ? "diffs" : "demo";
+    const pluginId = name === "@max/diffs" ? "diffs" : "demo";
     primeSuccessfulPluginPersistence(pluginId);
     installAuroHub.mockResolvedValue(
       createAuroHubInstallResult({
@@ -537,9 +537,9 @@ describe("plugins cli install", () => {
 
     await installAccepted(raw);
 
-    if (name === "@aurotrone/diffs") {
+    if (name === "@max/diffs") {
       expect(mockCallArg(installAuroHub)).toMatchObject({
-        spec: expect.stringMatching(/^aurohub:@aurotrone\/diffs@\d/),
+        spec: expect.stringMatching(/^aurohub:@max\/diffs@\d/),
       });
     } else {
       expect(mockCallArg(installAuroHub)).toMatchObject({
@@ -607,24 +607,24 @@ describe("plugins cli install", () => {
     configMock.mockReturnValue({
       ...createEmptyPluginConfig(),
       update: { channel: "beta" },
-    } as AurotroneConfig);
+    } as MaxConfig);
     findBundledPluginSourceMock.mockReturnValue(undefined);
-    mockNpmChannelMetadata("@aurotrone/brave-plugin", "2026.8.2-beta.1", "2026.8.1");
+    mockNpmChannelMetadata("@max/brave-plugin", "2026.8.2-beta.1", "2026.8.1");
     mockInstallFailure(
       installNpm,
-      "npm error code ETARGET No matching version found for @aurotrone/brave-plugin@2026.8.2-beta.1",
+      "npm error code ETARGET No matching version found for @max/brave-plugin@2026.8.2-beta.1",
       "npm_package_not_found",
     );
 
-    await expect(install("npm:@aurotrone/brave-plugin")).rejects.toThrow("__exit__:1");
+    await expect(install("npm:@max/brave-plugin")).rejects.toThrow("__exit__:1");
 
     expect(mockCallArg(installNpm)).toMatchObject({
-      spec: "@aurotrone/brave-plugin@2026.8.2-beta.1",
+      spec: "@max/brave-plugin@2026.8.2-beta.1",
     });
     expect(installNpm).toHaveBeenCalledTimes(1);
     expectNoCalls(installAuroHub, installNpmHooks, configWriteMock);
     expect(runtimeErrors.at(-1)).toContain(
-      "No @aurotrone/brave-plugin@2026.8.2-beta.1 release is published for this gateway",
+      "No @max/brave-plugin@2026.8.2-beta.1 release is published for this gateway",
     );
   });
 
@@ -643,19 +643,19 @@ describe("plugins cli install", () => {
     findBundledPluginSourceMock.mockReturnValue(undefined);
     mockInstallFailure(
       installNpm,
-      "package.json missing aurotrone.extensions",
-      "missing_aurotrone_extensions",
+      "package.json missing max.extensions",
+      "missing_max_extensions",
     );
     mockInstallFailure(
       installNpmHooks,
-      "aborted: npm package integrity drift detected for @wecom/wecom-aurotrone-plugin@2026.7.2",
+      "aborted: npm package integrity drift detected for @wecom/wecom-max-plugin@2026.7.2",
     );
 
-    await expect(install("wecom-aurotrone-plugin")).rejects.toThrow("__exit__:1");
+    await expect(install("wecom-max-plugin")).rejects.toThrow("__exit__:1");
 
     expect(mockCallArg(installNpm)).toMatchObject({ trustedSourceLinkedOfficialInstall: true });
     expect(mockCallArg(installNpmHooks)).toMatchObject({
-      spec: "@wecom/wecom-aurotrone-plugin@2026.7.2",
+      spec: "@wecom/wecom-max-plugin@2026.7.2",
       expectedIntegrity:
         "sha512-7kqdBIOF3SgDDoBoFtO6jxnxofbYSgbKdxZDNabD0y0jg2xKcVqlXZOOJ9+XQho/QOtIFrnRH2IRnPukFEYwJg==",
     });
@@ -710,12 +710,12 @@ describe("plugins cli install", () => {
       const { lookup } = params as {
         lookup: { kind: "pluginId" | "npmSpec"; value: string };
       };
-      return (lookup.kind === "npmSpec" && lookup.value === "@aurotrone/discord") ||
+      return (lookup.kind === "npmSpec" && lookup.value === "@max/discord") ||
         (lookup.kind === "pluginId" && lookup.value === "discord")
         ? {
             pluginId: "discord",
             localPath: bundledPath,
-            npmSpec: "@aurotrone/discord",
+            npmSpec: "@max/discord",
             version: "2026.5.24-beta.2",
           }
         : undefined;
@@ -723,21 +723,21 @@ describe("plugins cli install", () => {
     installAuroHub.mockResolvedValue(
       createAuroHubInstallResult({
         pluginId: "discord",
-        packageName: "@aurotrone/discord",
+        packageName: "@max/discord",
         version: "2026.5.20",
         channel: "official",
       }),
     );
-    await installAccepted("@aurotrone/discord@2026.5.20");
+    await installAccepted("@max/discord@2026.5.20");
 
     expect(mockCallArg(installAuroHub)).toMatchObject({
-      spec: "aurohub:@aurotrone/discord@2026.5.20",
+      spec: "aurohub:@max/discord@2026.5.20",
     });
     expect(installNpm).not.toHaveBeenCalled();
     expect(persistedInstallRecord("discord")).toMatchObject({
       source: "aurohub",
-      aurohubPackage: "@aurotrone/discord",
-      spec: "aurohub:@aurotrone/discord@2026.5.20",
+      aurohubPackage: "@max/discord",
+      spec: "aurohub:@max/discord@2026.5.20",
     });
   });
 
@@ -767,7 +767,7 @@ describe("plugins cli install", () => {
   });
 
   it("adds a Git PATH hint when npm plugin dependency install cannot spawn git", async () => {
-    configMock.mockReturnValue({} as AurotroneConfig);
+    configMock.mockReturnValue({} as MaxConfig);
     installNpm.mockResolvedValue({
       ok: false,
       error: [
@@ -779,11 +779,11 @@ describe("plugins cli install", () => {
     });
     mockInstallFailure(
       installNpmHooks,
-      "package.json missing aurotrone.hooks",
-      "missing_aurotrone_hooks",
+      "package.json missing max.hooks",
+      "missing_max_hooks",
     );
 
-    await expect(installAcknowledged("npm:@aurotrone/whatsapp")).rejects.toThrow("__exit__:1");
+    await expect(installAcknowledged("npm:@max/whatsapp")).rejects.toThrow("__exit__:1");
 
     expect(installAuroHub).not.toHaveBeenCalled();
     expect(runtimeErrors.at(-1)).toContain(
@@ -794,7 +794,7 @@ describe("plugins cli install", () => {
   });
 
   it("preserves linked hook-pack fallback with the deprecated unsafe flag", async () => {
-    const tmpRoot = createTempDirectory("aurotrone-hook-link-");
+    const tmpRoot = createTempDirectory("max-hook-link-");
     mockInstallFailure(installPath, "plugin install probe failed", undefined, true);
     installPathHooks.mockResolvedValueOnce(createHookPackInstallResult(tmpRoot));
 
@@ -804,20 +804,20 @@ describe("plugins cli install", () => {
   });
 
   it.each([
-    ["profile", "work", undefined, "aurotrone --profile work"],
-    ["container before profile", "work", "demo", "aurotrone --container demo"],
+    ["profile", "work", undefined, "max --profile work"],
+    ["container before profile", "work", "demo", "max --container demo"],
   ] as const)(
     "preserves %s context in duplicate-install recovery guidance",
     async (_name, profile, container, prefix) => {
       await withEnvAsync(
-        { AUROTRONE_PROFILE: profile, AUROTRONE_CONTAINER_HINT: container },
+        { MAX_PROFILE: profile, MAX_CONTAINER_HINT: container },
         async () => {
-          configMock.mockReturnValue({} as AurotroneConfig);
+          configMock.mockReturnValue({} as MaxConfig);
           mockInstallFailure(
             installNpm,
-            "plugin already exists: /home/aurotrone/.aurotrone/extensions/lossless-auro (delete it first)",
+            "plugin already exists: /home/max/.max/extensions/lossless-auro (delete it first)",
           );
-          mockInstallFailure(installNpmHooks, "package.json missing aurotrone.hooks");
+          mockInstallFailure(installNpmHooks, "package.json missing max.hooks");
 
           await expect(installAcknowledged("npm:@example/lossless-auro")).rejects.toThrow(
             "__exit__:1",
@@ -835,7 +835,7 @@ describe("plugins cli install", () => {
 
   it("passes the install logger to the --link dry-run probe", async () => {
     const extensionsDir = useProfileExtensionsDir();
-    const localPluginDir = createTempDirectory("aurotrone-link-plugin-");
+    const localPluginDir = createTempDirectory("max-link-plugin-");
     createColdPluginFixture({ rootDir: localPluginDir, pluginId: "demo" });
     primeSuccessfulPluginPersistence("demo");
     configMock.mockReturnValue({ plugins: { entries: {}, load: { paths: [] } } });
@@ -878,7 +878,7 @@ describe("plugins cli install", () => {
     "does not bypass a %s security refusal or fall back to hooks",
     async (source, installer, hooks, error, code) => {
       mockInstallFailure(installer, error, code);
-      const raw = source === "local" ? createTempDirectory("aurotrone-local-plugin-") : "npm:demo";
+      const raw = source === "local" ? createTempDirectory("max-local-plugin-") : "npm:demo";
       const flags = source === "npm" ? ["--dangerously-force-unsafe-install"] : [];
       await expect(installAcknowledged(raw, ...flags)).rejects.toThrow("__exit__:1");
       expect(hooks).not.toHaveBeenCalled();
@@ -917,7 +917,7 @@ describe("plugins cli install", () => {
   });
 
   it("rejects --no-enable for hook-only fallback before installing hooks", async () => {
-    mockInstallFailure(installNpm, "package.json missing aurotrone.plugin.json");
+    mockInstallFailure(installNpm, "package.json missing max.plugin.json");
     await expect(
       install("npm:@acme/demo-hooks", "--no-enable", "--force", "--accept-capabilities"),
     ).rejects.toThrow("__exit__:1");
@@ -926,7 +926,7 @@ describe("plugins cli install", () => {
   });
 
   describe("npm hook-pack install records", () => {
-    const ALPHA_INSTALL_PATH = installedPluginRoot("/tmp/aurotrone", "alpha");
+    const ALPHA_INSTALL_PATH = installedPluginRoot("/tmp/max", "alpha");
     const resolution = {
       name: "@acme/plugin-alpha",
       version: "1.2.3",
@@ -984,8 +984,8 @@ describe("plugins cli install", () => {
     ])("$name", async ({ raw, pin, resolution: npmResolution, spec, fields, message }) => {
       installNpm.mockResolvedValue({
         ok: false,
-        error: "package.json missing aurotrone.extensions",
-        code: "missing_aurotrone_extensions",
+        error: "package.json missing max.extensions",
+        code: "missing_max_extensions",
       });
       installNpmHooks.mockResolvedValue({
         ok: true,
@@ -1029,7 +1029,7 @@ describe("plugins cli install", () => {
       async (phase) => {
         const cause = new ManagedPluginLifecycleError("source rejected", {
           installRejected: true,
-          code: "missing_aurotrone_extensions",
+          code: "missing_max_extensions",
         });
         const error =
           phase === "lost reply"
@@ -1066,17 +1066,17 @@ describe("plugins cli install", () => {
         wireError(
           new ManagedPluginLifecycleError("not a plugin", {
             installRejected: true,
-            code: "missing_aurotrone_extensions",
+            code: "missing_max_extensions",
             installSource: source,
           }),
         ),
       );
 
-      await expect(installAcknowledged("wecom-aurotrone-plugin")).rejects.toThrow("__exit__:1");
+      await expect(installAcknowledged("wecom-max-plugin")).rejects.toThrow("__exit__:1");
 
       expect(pluginLifecycleGatewayMock).toHaveBeenCalledExactlyOnceWith(
         "plugins.install",
-        expect.objectContaining({ source: "official", pluginId: "wecom-aurotrone-plugin" }),
+        expect.objectContaining({ source: "official", pluginId: "wecom-max-plugin" }),
         expect.any(Function),
       );
       expect(installNpmHooks).toHaveBeenCalledExactlyOnceWith(

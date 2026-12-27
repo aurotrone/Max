@@ -1,11 +1,11 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPluginRuntimeStore } from "../plugin-sdk/runtime-store.js";
 import { createHookRunner } from "./hooks.js";
 import { runPluginRegisterSyncInRegistry } from "./loader-module-runtime.js";
 import { createPluginRecord } from "./loader-records.js";
 import { PluginInstance } from "./plugin-instance.js";
-import type { AurotronePluginServiceContextV3 } from "./plugin-registration.types.js";
+import type { MaxPluginServiceContextV3 } from "./plugin-registration.types.js";
 import { createTestPluginRegistry } from "./registry-runtime.test-helpers.js";
 import {
   clearActivePluginRegistry,
@@ -13,7 +13,7 @@ import {
   setActivePluginRegistry,
 } from "./runtime.js";
 import { startPluginServices } from "./services.test-support.js";
-import type { AurotronePluginApi } from "./types.js";
+import type { MaxPluginApi } from "./types.js";
 
 const registries: ReturnType<typeof createTestPluginRegistry>["registry"][] = [];
 
@@ -171,7 +171,7 @@ describe("plugin registration diagnostics", () => {
         fileExtension: ".wav",
         voiceCompatible: false,
       })),
-    } satisfies Parameters<AurotronePluginApi["registerSpeechProvider"]>[0];
+    } satisfies Parameters<MaxPluginApi["registerSpeechProvider"]>[0];
     const media = { id: "shared-media" };
     alphaApi.registerSpeechProvider(speech);
     alphaApi.registerMediaUnderstandingProvider(media);
@@ -251,7 +251,7 @@ describe("plugin registration diagnostics", () => {
   it("keeps reentrant diagnostics host-owned and stops coercion after registration throws", () => {
     const { registry, createPlugin } = createRegistrationFixture();
     const { record, api: ownerApi } = createPlugin("owner");
-    let captured: AurotronePluginApi | undefined;
+    let captured: MaxPluginApi | undefined;
     let coercions = 0;
     const hookName = {
       toString() {
@@ -363,7 +363,7 @@ describe("plugin service registration identity", () => {
     const { builder, createRecord } = createRegistrationFixture();
     const record = createRecord("session-work-owner");
     const instance = new PluginInstance(record.id, { record, registry: builder.registry });
-    let received: AurotronePluginServiceContextV3 | undefined;
+    let received: MaxPluginServiceContextV3 | undefined;
     instance.run(() =>
       builder.createApi(record, { config: {} }).registerService({
         apiVersion: 3,

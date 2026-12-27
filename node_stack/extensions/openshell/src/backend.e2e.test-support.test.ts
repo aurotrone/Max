@@ -2,8 +2,8 @@ import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { runUtf8CommandWithTimeout } from "max/plugin-sdk/process-runtime";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { parse } from "yaml";
 import {
@@ -173,14 +173,14 @@ it.runIf(process.platform !== "win32").each([
 it("rejects raw/missing credentials before launch and carries broker auth, CA, and private pairing to the node", async () => {
   await withTempHome(async (tempHome) => {
     const home = await fs.realpath(tempHome);
-    const executable = path.join(home, "aurotrone-fixture");
+    const executable = path.join(home, "max-fixture");
     await fs.writeFile(
       executable,
       `#!${process.execPath}
 const fs = require("node:fs");
 const args = process.argv.slice(2);
 const target = args.includes("--target-file") ? fs.readFileSync(args[args.indexOf("--target-file") + 1], "utf8") : undefined;
-console.log(JSON.stringify({args, target, placeholder: process.env.OPENAI_API_KEY?.startsWith("openshell:resolve:env:"), ca: process.env.NODE_EXTRA_CA_CERTS, unsafe: process.env.AUROTRONE_GATEWAY_TOKEN, config: JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8"))}));
+console.log(JSON.stringify({args, target, placeholder: process.env.OPENAI_API_KEY?.startsWith("openshell:resolve:env:"), ca: process.env.NODE_EXTRA_CA_CERTS, unsafe: process.env.MAX_GATEWAY_TOKEN, config: JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8"))}));
 `,
       { mode: 0o700 },
     );
@@ -200,7 +200,7 @@ console.log(JSON.stringify({args, target, placeholder: process.env.OPENAI_API_KE
         env: {
           OPENAI_API_KEY: credential,
           SSL_CERT_FILE: "/nonexistent-synthetic-ca",
-          AUROTRONE_GATEWAY_TOKEN: "must-not-inherit",
+          MAX_GATEWAY_TOKEN: "must-not-inherit",
         },
       });
     for (const credential of [undefined, "synthetic-raw-api-key"]) {

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import {
   createPluginStateKeyedStore,
   createPluginStateKeyedStoreV2,
@@ -46,9 +46,9 @@ function resolveFixtureOperationModule(
     return cached;
   }
   fixturePackageRoot ??=
-    resolveAurotronePackageRootSync({ moduleUrl: import.meta.url }) ?? undefined;
+    resolveMaxPackageRootSync({ moduleUrl: import.meta.url }) ?? undefined;
   if (!fixturePackageRoot) {
-    throw new Error("Unable to locate the fixture's Aurotrone package");
+    throw new Error("Unable to locate the fixture's Max package");
   }
   const roots = [
     path.join(fixturePackageRoot, "extensions", pluginId),
@@ -145,13 +145,13 @@ export {
   resetPluginBlobStoreForTests,
 } from "../plugin-state/plugin-blob-store.js";
 export {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   createChannelIngressQueueForTests,
   listChannelIngressQueueAccountIdsForTests,
 } from "./channel-ingress-test-runtime.js";
 export { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-export type { DB as AurotroneStateKyselyDatabaseForTests } from "../state/aurotrone-state-db.generated.js";
-export { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+export type { DB as MaxStateKyselyDatabaseForTests } from "../state/max-state-db.generated.js";
+export { openMaxStateDatabase } from "../state/max-state-db.js";
 export {
   INGRESS_CLAIM_LEASE_MS,
   isIngressClaimOwnedByOtherLiveProcess,

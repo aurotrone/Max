@@ -3,9 +3,9 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { detectMime } from "@aurotrone/media-core/mime";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { detectMime } from "@max/media-core/mime";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { Minimatch, type MinimatchOptions } from "minimatch";
 import { runWithConcurrency } from "./concurrency.js";
 import { MEMORY_HOST_ROOT_FILENAME, normalizeConfiguredMemoryExtraPaths } from "./config-utils.js";
@@ -29,7 +29,7 @@ import {
 import {
   resolveCanonicalRootMemoryFile,
   shouldSkipRootMemoryAuxiliaryPath,
-} from "./aurotrone-runtime-paths.js";
+} from "./max-runtime-paths.js";
 import { retryTransientMemoryRead } from "./read-retry.js";
 import type { MemoryExtraPath } from "./types.js";
 import type { MemoryWorkspaceMaintenance } from "./workspace-files.js";
@@ -292,7 +292,7 @@ async function collectMemoryFilesFromDir(
   const descend = (entry: { path: string; name: string; kind: string }) =>
     !shouldSkipPath?.(entry.path) &&
     entry.kind === "directory" &&
-    entry.name !== ".aurotrone-repair" &&
+    entry.name !== ".max-repair" &&
     (!extraPathEntries ||
       extraPathEntries.some((extraPathEntry) =>
         matchesExtraMemoryPathEntry(extraPathEntry, entry.path, { directory: true }),

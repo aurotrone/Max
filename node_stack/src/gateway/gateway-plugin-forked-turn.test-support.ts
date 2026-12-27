@@ -15,7 +15,7 @@ import { createReplyDispatcher } from "../auto-reply/reply/reply-dispatcher.js";
 import { getRuntimeConfig } from "../config/config.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { loadSessionEntry, loadTranscriptEventsSync } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import type { Deferred } from "../shared/deferred.js";
 import {
@@ -24,7 +24,7 @@ import {
   createDirectOutboundTestAdapter,
   createTestRegistry,
 } from "../test-utils/channel-plugins.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import type { GatewayClient } from "./client.js";
 import type { OperatorScope } from "./operator-scopes.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
@@ -157,10 +157,10 @@ async function writePlugin(root: string, id: string, tools: string[], source: st
   await fs.mkdir(dir, { recursive: true });
   await fs.writeFile(
     path.join(dir, "package.json"),
-    JSON.stringify({ name: id, version: "1.0.0", aurotrone: { extensions: ["./index.cjs"] } }),
+    JSON.stringify({ name: id, version: "1.0.0", max: { extensions: ["./index.cjs"] } }),
   );
   await fs.writeFile(
-    path.join(dir, "aurotrone.plugin.json"),
+    path.join(dir, "max.plugin.json"),
     JSON.stringify({
       id,
       activation: { onStartup: true },
@@ -243,22 +243,22 @@ export type Turn = {
 };
 
 export async function withForkGateway(
-  configure: (config: AurotroneConfig) => AurotroneConfig,
+  configure: (config: MaxConfig) => MaxConfig,
   run: (fixture: Fixture) => Promise<void>,
   options: { claimPlugin?: boolean; proxyScopes?: OperatorScope[] } = {},
 ) {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     layout: "home",
-    prefix: "aurotrone-plugin-forked-turn-",
+    prefix: "max-plugin-forked-turn-",
     env: {
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
   });
   const proof: ForkProofState = { toolCalls: [], settled: [], agentEnds: [], runtimes: [] };
@@ -409,7 +409,7 @@ export async function withForkGateway(
             auth,
             secure: true,
             tlsFingerprint: new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256,
-            clientName: "aurotrone-control-ui",
+            clientName: "max-control-ui",
             mode: "webchat",
             origin,
             scopes,

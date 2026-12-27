@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { join } from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sandboxExecServerRegistry } from "./sandbox-exec-server-registry.js";
 import {
@@ -170,7 +170,7 @@ socket.socket.connect = connect`,
   };
 }
 
-describe("Aurotrone Codex sandbox exec-server HTTP", () => {
+describe("Max Codex sandbox exec-server HTTP", () => {
   it("cancels an outstanding nonstreaming HTTP response when its exec-server socket closes", async () => {
     const responseClosed = vi.fn();
     const responseReceived = createDeferred<ServerResponse>();

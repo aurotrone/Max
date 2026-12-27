@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { normalizeChatChannelId } from "../channels/ids.js";
 import { resolveReadOnlyChannelPluginsForConfig } from "../channels/plugins/read-only.js";
@@ -8,13 +8,13 @@ import {
   resolveChannelPluginRegistration,
 } from "../channels/plugins/registry.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PairingChannel } from "../pairing/pairing-store.types.js";
 import { PluginSetupPreparationRequiredError } from "../plugins/plugin-setup-module.js";
 import { normalizeAccountId } from "../routing/account-id.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../utils/message-channel-constants.js";
 
-export function createCommandOwnerChannelResolver(cfg: AurotroneConfig) {
+export function createCommandOwnerChannelResolver(cfg: MaxConfig) {
   let plugins: ReturnType<typeof resolveReadOnlyChannelPluginsForConfig>["plugins"] | undefined;
   return (channel: string) => {
     const loaded = resolveChannelPluginRegistration(channel, { loadedOnly: true })?.plugin;
@@ -39,7 +39,7 @@ export function createCommandOwnerChannelResolver(cfg: AurotroneConfig) {
   };
 }
 
-export function migrateLegacyCommandOwners(cfg: AurotroneConfig, changes: string[]): AurotroneConfig {
+export function migrateLegacyCommandOwners(cfg: MaxConfig, changes: string[]): MaxConfig {
   const owners = cfg.commands?.ownerAllowFrom;
   if (!Array.isArray(owners)) {
     return cfg;
@@ -66,7 +66,7 @@ export function migrateLegacyCommandOwners(cfg: AurotroneConfig, changes: string
   return changed ? { ...cfg, commands: { ...cfg.commands, ownerAllowFrom } } : cfg;
 }
 
-function resolveConfiguredCommandOwners(cfg: AurotroneConfig): string[] {
+function resolveConfiguredCommandOwners(cfg: MaxConfig): string[] {
   const owners = cfg.commands?.ownerAllowFrom;
   if (!Array.isArray(owners)) {
     return [];
@@ -76,7 +76,7 @@ function resolveConfiguredCommandOwners(cfg: AurotroneConfig): string[] {
   );
 }
 
-export function hasConfiguredCommandOwners(cfg: AurotroneConfig): boolean {
+export function hasConfiguredCommandOwners(cfg: MaxConfig): boolean {
   return resolveConfiguredCommandOwners(cfg).length > 0;
 }
 
@@ -104,7 +104,7 @@ export function formatCommandOwnerFromChannelSender(params: {
 }
 
 export function formatCommandOwnerHint(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   channel?: string | null;
   accountId?: string | null;
   id?: string | null;
@@ -129,24 +129,24 @@ export function formatCommandOwnerHint(params: {
   const owners = JSON.stringify([
     ...new Set([...resolveConfiguredCommandOwners(params.cfg), owner]),
   ]).replaceAll("'", process.platform === "win32" ? "''" : "'\\''");
-  const command = formatCliCommand("aurotrone config set commands.ownerAllowFrom");
+  const command = formatCliCommand("max config set commands.ownerAllowFrom");
   return `Ask the operator to run \`${command} '${owners}'\` in a terminal to make this sender a command owner.`;
 }
 
-export function noteCommandOwnerHealth(cfg: AurotroneConfig): void {
+export function noteCommandOwnerHealth(cfg: MaxConfig): void {
   if (hasConfiguredCommandOwners(cfg)) {
     return;
   }
   note(
     [
       "No channel command owner is configured.",
-      "A command owner is your trusted human operator account, allowed to update Aurotrone with /update, restart the Gateway, change configuration, and approve commands. Chat allowlists do not grant this authority.",
-      `Local Control UI/WebChat clients with operator.admin already have owner authority; no channel is required. Run ${formatCliCommand("aurotrone dashboard")} on the Gateway host and open its link in your browser (use ${formatCliCommand("aurotrone dashboard --json --browser-only")} on a headless host).`,
-      `If this browser needs administrator access, open Settings > Profile > Your access > Request admin, then run its displayed ${formatCliCommand("aurotrone devices approve <requestId>")} command on the Gateway host.`,
-      `For external channels, run ${formatCliCommand("aurotrone channels add")} and complete a channel's setup to choose your operator account, including servers and groups without DM pairing.`,
-      `For CLI channel pairing, run ${formatCliCommand("aurotrone pairing approve <channel> <code> --owner")} to set the first owner, only when no command owner is configured.`,
+      "A command owner is your trusted human operator account, allowed to update Max with /update, restart the Gateway, change configuration, and approve commands. Chat allowlists do not grant this authority.",
+      `Local Control UI/WebChat clients with operator.admin already have owner authority; no channel is required. Run ${formatCliCommand("max dashboard")} on the Gateway host and open its link in your browser (use ${formatCliCommand("max dashboard --json --browser-only")} on a headless host).`,
+      `If this browser needs administrator access, open Settings > Profile > Your access > Request admin, then run its displayed ${formatCliCommand("max devices approve <requestId>")} command on the Gateway host.`,
+      `For external channels, run ${formatCliCommand("max channels add")} and complete a channel's setup to choose your operator account, including servers and groups without DM pairing.`,
+      `For CLI channel pairing, run ${formatCliCommand("max pairing approve <channel> <code> --owner")} to set the first owner, only when no command owner is configured.`,
       "Without --owner, approval grants DM access only. Control UI channel-sender approval has a separate owner checkbox.",
-      `For an existing channel sender, set commands.ownerAllowFrom to your channel user id, for example ${formatCliCommand("aurotrone config set commands.ownerAllowFrom '[\"telegram:123456789\"]'")}`,
+      `For an existing channel sender, set commands.ownerAllowFrom to your channel user id, for example ${formatCliCommand("max config set commands.ownerAllowFrom '[\"telegram:123456789\"]'")}`,
       "Restart the Gateway after changing commands.ownerAllowFrom if it is already running.",
     ].join("\n"),
     "Command owner",

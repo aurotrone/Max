@@ -1,9 +1,9 @@
 import {
-  encodeAurotroneStateWorkerError,
-  hydrateAurotroneStateWorkerError,
-  retainAurotroneStateWorkerErrorPayload,
-  type AurotroneStateWorkerErrorPayload,
-} from "../state/aurotrone-state-worker-error.js";
+  encodeMaxStateWorkerError,
+  hydrateMaxStateWorkerError,
+  retainMaxStateWorkerErrorPayload,
+  type MaxStateWorkerErrorPayload,
+} from "../state/max-state-worker-error.js";
 import {
   capturePluginStateErrorCause,
   type PluginStateErrorCause,
@@ -20,7 +20,7 @@ export type PluginStateWorkerFailure = {
   operation: PluginStateStoreOperation;
   path?: string;
   owner: PluginStateStoreError["owner"];
-  cause?: PluginStateErrorCause<AurotroneStateWorkerErrorPayload>;
+  cause?: PluginStateErrorCause<MaxStateWorkerErrorPayload>;
 };
 
 const errorConstructors = new Map<string, ErrorConstructor>([
@@ -34,12 +34,12 @@ const errorConstructors = new Map<string, ErrorConstructor>([
 ]);
 
 function restoreCause(
-  value: PluginStateErrorCause<AurotroneStateWorkerErrorPayload> | undefined,
+  value: PluginStateErrorCause<MaxStateWorkerErrorPayload> | undefined,
 ): Error | undefined {
   if (value && "canonical" in value) {
     const retained = new Error("SQLite worker error cause");
-    retainAurotroneStateWorkerErrorPayload(retained, value.canonical);
-    return hydrateAurotroneStateWorkerError(retained, { includeOrdinary: true });
+    retainMaxStateWorkerErrorPayload(retained, value.canonical);
+    return hydrateMaxStateWorkerError(retained, { includeOrdinary: true });
   }
   const Constructor = value ? (errorConstructors.get(value.name) ?? Error) : Error;
   return value
@@ -56,7 +56,7 @@ export function capturePluginStateWorkerFailure(
   error: PluginStateStoreError,
 ): PluginStateWorkerFailure {
   const cause = capturePluginStateErrorCause(error.cause, (value) =>
-    encodeAurotroneStateWorkerError(value, { includeOrdinary: value instanceof AggregateError }),
+    encodeMaxStateWorkerError(value, { includeOrdinary: value instanceof AggregateError }),
   );
   return {
     message: error.message,

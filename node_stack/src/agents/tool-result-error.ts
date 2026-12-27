@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 
 const TOOL_RESULT_FAILURE_STATUSES = new Map<string, ToolResultFailureKind>([
   ["error", "failed"],

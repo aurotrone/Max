@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { readPersistedInstalledPluginIndex } from "./installed-plugin-index-store.js";
@@ -13,7 +13,7 @@ import { createIndex } from "./manifest-registry-installed.test-helpers.js";
 import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 
-const makeTempDir = usePluginTempDir(afterEach, "aurotrone-installed-manifest-registry", () => {
+const makeTempDir = usePluginTempDir(afterEach, "max-installed-manifest-registry", () => {
   clearPluginMetadataLifecycleCaches();
 });
 
@@ -24,7 +24,7 @@ function writePlugin(rootDir: string, pluginId: string, modelPrefix: string) {
     "utf8",
   );
   fs.writeFileSync(
-    path.join(rootDir, "aurotrone.plugin.json"),
+    path.join(rootDir, "max.plugin.json"),
     JSON.stringify({
       id: pluginId,
       configSchema: { type: "object" },
@@ -55,7 +55,7 @@ function packageIndex(rootDir: string, packagePath = "package.json") {
 function writeChannelPackage(rootDir: string, channel: object, packagePath = "package.json") {
   const target = path.join(rootDir, packagePath);
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, JSON.stringify({ aurotrone: { channel } }), "utf8");
+  fs.writeFileSync(target, JSON.stringify({ max: { channel } }), "utf8");
 }
 
 function fileSignature(filePath: string) {
@@ -98,12 +98,12 @@ function writePackageManifest(rootDir: string, channelLabel: string, selectionDo
   fs.writeFileSync(
     packageJsonPath,
     JSON.stringify({
-      name: "@aurotrone/installed",
+      name: "@max/installed",
       version: "1.0.0",
       dependencies: {
         "runtime-dep": "1.0.0",
       },
-      aurotrone: {
+      max: {
         channel: {
           id: "installed",
           label: channelLabel,
@@ -146,9 +146,9 @@ describe("loadPluginManifestRegistryForInstalledIndex", () => {
       fs.writeFileSync(
         path.join(root, "package.json"),
         JSON.stringify({
-          name: "@aurotrone/installed",
+          name: "@max/installed",
           version: "1.0.0",
-          aurotrone: {
+          max: {
             channel: {
               id: "installed",
               persistedAuthState: {
@@ -187,7 +187,7 @@ describe("loadPluginManifestRegistryForInstalledIndex", () => {
       const stateDir = makeTempDir();
       writePlugin(rootDir, "installed", "installed-");
       fs.writeFileSync(
-        path.join(rootDir, "aurotrone.plugin.json"),
+        path.join(rootDir, "max.plugin.json"),
         JSON.stringify({
           id: "installed",
           configSchema: { type: "object" },
@@ -209,7 +209,7 @@ describe("loadPluginManifestRegistryForInstalledIndex", () => {
     loadPluginManifestRegistryForInstalledIndex({
       index,
       env: {
-        AUROTRONE_VERSION: "2026.4.25",
+        MAX_VERSION: "2026.4.25",
         VITEST: "true",
       },
       includeDisabled: true,
@@ -220,7 +220,7 @@ describe("loadPluginManifestRegistryForInstalledIndex", () => {
     const index = deepFreeze(createIndex(rootDir));
     const first = resolveInstalledManifestRegistryIndexFingerprint(index);
 
-    const manifestPath = path.join(rootDir, "aurotrone.plugin.json");
+    const manifestPath = path.join(rootDir, "max.plugin.json");
     const nextMtime = new Date(Date.now() + 5000);
     fs.utimesSync(manifestPath, nextMtime, nextMtime);
     const second = resolveInstalledManifestRegistryIndexFingerprint(index);
@@ -255,13 +255,13 @@ describe("loadPluginManifestRegistryForInstalledIndex", () => {
 
   it("reuses a prepared manifest graph without reopening plugin manifests", () => {
     const { rootDir, index } = installedFixture();
-    const env = { AUROTRONE_VERSION: "2026.4.25", VITEST: "true" };
+    const env = { MAX_VERSION: "2026.4.25", VITEST: "true" };
     const manifestRegistry = loadPluginManifestRegistryForInstalledIndex({
       index,
       env,
       includeDisabled: true,
     });
-    fs.unlinkSync(path.join(rootDir, "aurotrone.plugin.json"));
+    fs.unlinkSync(path.join(rootDir, "max.plugin.json"));
 
     const reused = loadPluginManifestRegistryForInstalledIndex({
       index,

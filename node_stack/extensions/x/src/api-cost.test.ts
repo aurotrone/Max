@@ -1,11 +1,11 @@
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { XBudgetExceededError } from "./spend.js";
 import { createXTestApi as createXApiClient, type XFetch } from "./test-support/api-client.js";
 import { createXTestSpend } from "./test-support/spend.js";
 
 const post = { id: "11", text: "Hello", author_id: "7", conversation_id: "11" };
-const notDispatched = { code: "AUROTRONE_PLATFORM_MESSAGE_NOT_DISPATCHED", retryable: false };
+const notDispatched = { code: "MAX_PLATFORM_MESSAGE_NOT_DISPATCHED", retryable: false };
 const reply = (api: ReturnType<typeof client>, text = "Reply") =>
   api.reply({ text, inReplyToId: "11" });
 const refused = (call: Promise<unknown>) =>

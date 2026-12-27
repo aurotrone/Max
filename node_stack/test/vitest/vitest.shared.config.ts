@@ -50,7 +50,7 @@ export const sharedVitestConfig = {
       "test/setup.env.ts",
       "test/setup.shared.ts",
       "test/setup.extensions.ts",
-      "test/setup-aurotrone-runtime.ts",
+      "test/setup-max-runtime.ts",
       ...vitestConfigFiles,
       "test/vitest/**/*.{ts,mts,mjs}",
     ].map(resolveRepoRootPath),

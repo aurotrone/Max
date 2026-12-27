@@ -1,5 +1,5 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { WebSearchProviderPlugin } from "aurotrone/plugin-sdk/provider-web-search-config-contract";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { WebSearchProviderPlugin } from "max/plugin-sdk/provider-web-search-config-contract";
 import { buildXaiWebSearchProviderBase } from "./web-search-provider-shared.js";
 
 const loadXaiWebSearchProviderRuntime = createLazyRuntimeModule(

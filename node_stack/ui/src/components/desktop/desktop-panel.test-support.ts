@@ -1,12 +1,12 @@
-import type { EnvironmentSummary } from "@aurotrone/gateway-protocol";
-import { expectDefined } from "@aurotrone/normalization-core";
+import type { EnvironmentSummary } from "@max/gateway-protocol";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
 import type { GatewayBrowserClient, GatewayEventListener } from "../../api/gateway.ts";
 import { flush } from "../../test-helpers/solid-settle.ts";
 import type { DesktopConnectionHandle } from "./desktop-client.ts";
 import "./desktop-panel-solid.tsx";
 
-type Panel = HTMLElementTagNameMap["aurotrone-desktop-panel"];
+type Panel = HTMLElementTagNameMap["max-desktop-panel"];
 
 export const desktopEnvironment = {
   id: "worker-desktop-1",
@@ -23,7 +23,7 @@ export const desktopEnvironment = {
 } satisfies EnvironmentSummary;
 
 export function createPanel() {
-  const panel = document.createElement("aurotrone-desktop-panel");
+  const panel = document.createElement("max-desktop-panel");
   panel.sessions = {
     describe: (params, options) =>
       expectDefined(options?.client ?? panel.client, "Desktop fixture Gateway client").request(

@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { deserialize } from "node:v8";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { CronJob } from "../../src/cron/types.js";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
@@ -38,7 +38,7 @@ const iterations = parseStrictIntegerOption({
 const output = path.resolve(values.output);
 await mkdir(path.dirname(output), { recursive: true });
 const stateDir = await mkdtemp(path.join(path.dirname(output), "synthetic-state-"));
-const configPath = path.join(stateDir, "aurotrone.json");
+const configPath = path.join(stateDir, "max.json");
 await mkdir(path.join(stateDir, "home"));
 await mkdir(path.join(stateDir, "tmp"));
 await writeFile(
@@ -47,7 +47,7 @@ await writeFile(
 );
 process.env = {
   ...createGatewayBenchEnv(path.join(stateDir, "home"), configPath, { startupTrace: false }),
-  AUROTRONE_STATE_DIR: stateDir,
+  MAX_STATE_DIR: stateDir,
   TMPDIR: path.join(stateDir, "tmp"),
 };
 const ownerUrl = values.owner
@@ -68,8 +68,8 @@ const { ensureLoaded } = await import("../../src/cron/service/store.js");
 const { run } = await import("../../src/cron/service/ops-run.js");
 const { waitForCronRunQueue } = await import("../../src/cron/service/run-queue.js");
 const { saveCronStore, loadCronStore } = await import("../../src/cron/store.js");
-const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { closeMaxAgentDatabasesAsync } = await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 let nowMs = Date.now();
 const storePath = path.join(stateDir, "cron", "jobs.json");
 const jobs: CronJob[] = Array.from({ length: 40 }, (_, index) => ({
@@ -308,7 +308,7 @@ try {
   state.stopped = true;
   await owner.stopCronScheduler(state);
   await scheduler.stop();
-  await closeAurotroneAgentDatabasesAsync(stateDir);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync(stateDir);
+  await closeMaxStateDatabaseAsync();
   await rm(stateDir, { recursive: true, force: true });
 }

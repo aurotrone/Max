@@ -55,7 +55,7 @@ it("joins accepted workspace retention before sealing journals on close", async 
     return await release.promise;
   });
   const supervisor = createNodeWorkerSupervisor({
-    env: { AUROTRONE_STATE_DIR: "/synthetic/state" },
+    env: { MAX_STATE_DIR: "/synthetic/state" },
   });
   const input = {
     version: 1 as const,
@@ -141,7 +141,7 @@ it.each(["cancelled", "cleanup-failure"] as const)(
       return receipt;
     });
     const supervisor = createNodeWorkerSupervisor({
-      env: { AUROTRONE_STATE_DIR: "/synthetic/state" },
+      env: { MAX_STATE_DIR: "/synthetic/state" },
       capacity: 1,
       onCapacityChanged: (snapshot) => snapshots.push(snapshot.available),
     });

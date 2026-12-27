@@ -6,9 +6,9 @@ import type {
   WorkboardLink,
   WorkboardMetadata,
   WorkboardStatus,
-} from "@aurotrone/workboard-contract";
-import { resolveNonNegativeIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "@max/workboard-contract";
+import { resolveNonNegativeIntegerOption } from "max/plugin-sdk/number-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { definedFields } from "../record-fields.js";
 import type { PersistedWorkboardCard } from "./persistence-types.js";
 import { normalizeAutomationPatch, normalizeCardAutomation } from "./store-automation.js";
@@ -430,7 +430,7 @@ export class WorkboardCoreStore extends WorkboardBoardStore {
         return restored.card;
       }
       const digest = createHash("sha256")
-        .update("aurotrone.workboard.session-capture.v1\0")
+        .update("max.workboard.session-capture.v1\0")
         .update(sessionKey)
         .digest();
       digest.writeUInt8((digest.readUInt8(6) & 0x0f) | 0x80, 6);

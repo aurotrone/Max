@@ -6,7 +6,7 @@ import path from "node:path";
 import { expect, it as baseIt, vi } from "vitest";
 import { CONFIG_AUDIT_MAX_ENTRIES, CONFIG_AUDIT_SCOPE } from "../config/io.audit.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { SYSTEM_AGENT_AUDIT_SCOPE } from "../system-agent/audit.js";
 import * as fsSafe from "./fs-safe.js";
 import { createSqliteAuditRecordStore } from "./sqlite-audit-record-store.js";
@@ -289,7 +289,7 @@ it("imports and redacts audits only during Doctor repair", async ({ audit }) => 
     expect((await fs.stat(raw)).mode & 0o777).toBe(0o600);
   }
   expect(JSON.parse(sanitizedContent.trim())).toMatchObject({
-    argv: ["aurotrone", "config", "set", "token", "***"],
+    argv: ["max", "config", "set", "token", "***"],
   });
   expect(audit.systemOperations()).toEqual(["config.set", "gateway.restart"]);
   await expectMissing(configPath, systemPath, crestodianPath);
@@ -500,13 +500,13 @@ it("leaves rows from an old config writer at the recreated source path", async (
   const records = Array.from({ length: 10_000 }, (_, index) =>
     configAuditRecord("value", {
       ts: new Date(Date.UTC(2026, 6, 1, 0, 0, index)).toISOString(),
-      argv: ["aurotrone", "config", "set", `key-${index}`, "value"],
+      argv: ["max", "config", "set", `key-${index}`, "value"],
     }),
   );
   await audit.writeJsonLines(source, records);
   const retainedRecord = configAuditRecord("value", {
     ts: at("02"),
-    argv: ["aurotrone", "config", "set", "later", "value"],
+    argv: ["max", "config", "set", "later", "value"],
   });
   const recreateSource = vi.fn(() => audit.appendJsonLines(source, [retainedRecord]));
   const openRoot = fsSafe.root;
@@ -542,7 +542,7 @@ it.runIf(process.platform !== "win32")(
   "rejects audit sources beneath symlinked state parents",
   async ({ audit }) => {
     const externalAuditDir = await fs.mkdtemp(
-      path.join(os.tmpdir(), "aurotrone-audit-migration-external-"),
+      path.join(os.tmpdir(), "max-audit-migration-external-"),
     );
     try {
       const externalSource = path.join(externalAuditDir, "system-agent.jsonl");
@@ -726,7 +726,7 @@ it("keeps identical appends and refuses ambiguous whitespace", async ({ audit })
   expect(audit.systemSummaries()).toEqual(Array(3).fill("Repeated operation"));
   const sanitizedRows = (await readText(sanitized)).trim().split("\n");
   expect(sanitizedRows).toHaveLength(3);
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     (database) => {
       database.db
         .prepare("DELETE FROM diagnostic_events WHERE scope = ?")

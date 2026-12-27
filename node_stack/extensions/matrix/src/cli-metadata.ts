@@ -1,6 +1,6 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/channel-plugin-common";
+import type { MaxPluginApi } from "max/plugin-sdk/channel-plugin-common";
 
-export function registerMatrixCliMetadata(api: AurotronePluginApi) {
+export function registerMatrixCliMetadata(api: MaxPluginApi) {
   api.registerCli(
     async ({ program }) => {
       const { registerMatrixCli } = await import("./cli.js");

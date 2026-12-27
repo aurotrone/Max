@@ -11,7 +11,7 @@ import type { readRuntimeProbeInfo } from "../../infra/daemon-runtime-probe.js";
 import { DEFAULT_UPDATE_STEP_TIMEOUT_MS } from "../../infra/update-run-timeouts.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 
-const describeLive = process.env.AUROTRONE_LIVE_TEST === "1" ? describe : describe.skip;
+const describeLive = process.env.MAX_LIVE_TEST === "1" ? describe : describe.skip;
 const nodeVersion = "24.22.1";
 
 describeLive("private Node provisioning live", () => {
@@ -27,7 +27,7 @@ describeLive("private Node provisioning live", () => {
           const control = path.join(base, "control");
           const home = path.join(base, "home");
           const temporary = path.join(base, "tmp");
-          const recoveryRoot = path.join(home, ".aurotrone");
+          const recoveryRoot = path.join(home, ".max");
           for (const directory of [root, serviceRoot, control, home, temporary, recoveryRoot]) {
             fs.mkdirSync(directory, { mode: 0o700 });
           }
@@ -49,10 +49,10 @@ describeLive("private Node provisioning live", () => {
           await withEnvAsync(
             {
               ...env,
-              AUROTRONE_HOME: home,
-              AUROTRONE_STATE_DIR: recoveryRoot,
-              AUROTRONE_CONFIG_PATH: path.join(recoveryRoot, "aurotrone.json"),
-              AUROTRONE_PROFILE: undefined,
+              MAX_HOME: home,
+              MAX_STATE_DIR: recoveryRoot,
+              MAX_CONFIG_PATH: path.join(recoveryRoot, "max.json"),
+              MAX_PROFILE: undefined,
               HOMEDRIVE: undefined,
               HOMEPATH: undefined,
             },
@@ -65,7 +65,7 @@ describeLive("private Node provisioning live", () => {
                 { releaseUpdateCommandPreflightForHandoff, withUpdateCommandExecutor },
                 { createPackageRuntimeRecovery },
               ] = await Promise.all([
-                import("../../infra/tmp-aurotrone-dir.js"),
+                import("../../infra/tmp-max-dir.js"),
                 import("../../../node-runtime-update.mjs"),
                 import("../../infra/update-managed-service-handoff-lease.js"),
                 import("../../process/exec.js"),
@@ -73,7 +73,7 @@ describeLive("private Node provisioning live", () => {
                 import("./update-command-node-runtime.js"),
               ]);
               const tempOwner = vi
-                .spyOn(tempRoot, "resolvePreferredAurotroneTmpDir")
+                .spyOn(tempRoot, "resolvePreferredMaxTmpDir")
                 .mockReturnValue(control);
               try {
                 expect(fs.readdirSync(recoveryRoot)).toEqual([]);

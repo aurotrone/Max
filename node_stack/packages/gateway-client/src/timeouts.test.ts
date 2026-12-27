@@ -65,7 +65,7 @@ describe("gateway client handshake timeouts", () => {
   it("caps preauth handshake timeout env and config values to the safe timer range", () => {
     expect(
       resolvePreauthHandshakeTimeoutMs({
-        env: { AUROTRONE_HANDSHAKE_TIMEOUT_MS: "3000000000" },
+        env: { MAX_HANDSHAKE_TIMEOUT_MS: "3000000000" },
       }),
     ).toBe(MAX_SAFE_TIMEOUT_DELAY_MS);
     expect(
@@ -79,7 +79,7 @@ describe("gateway client handshake timeouts", () => {
   it("caps gateway connect challenge env and explicit timeouts to the safe timer range", () => {
     expect(
       getConnectChallengeTimeoutMsFromEnv({
-        AUROTRONE_CONNECT_CHALLENGE_TIMEOUT_MS: "3000000000",
+        MAX_CONNECT_CHALLENGE_TIMEOUT_MS: "3000000000",
       }),
     ).toBe(MAX_SAFE_TIMEOUT_DELAY_MS);
     expect(
@@ -90,7 +90,7 @@ describe("gateway client handshake timeouts", () => {
     ).toBe(MAX_SAFE_TIMEOUT_DELAY_MS);
     expect(
       resolveConnectChallengeTimeoutMs(undefined, {
-        env: { AUROTRONE_CONNECT_CHALLENGE_TIMEOUT_MS: "3000000000" },
+        env: { MAX_CONNECT_CHALLENGE_TIMEOUT_MS: "3000000000" },
       }),
     ).toBe(MAX_SAFE_TIMEOUT_DELAY_MS);
   });

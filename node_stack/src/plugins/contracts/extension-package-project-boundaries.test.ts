@@ -9,13 +9,13 @@ const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 const PATHS_CONFIG = "extensions/tsconfig.package-boundary.paths.json";
 const BASE_CONFIG = "extensions/tsconfig.package-boundary.base.json";
 const XAI_OMITTED_BOUNDARY_PATHS = {
-  "aurotrone/plugin-sdk/browser-maintenance": [
+  "max/plugin-sdk/browser-maintenance": [
     "../packages/plugin-sdk/dist/extensions/browser/browser-maintenance.d.ts",
   ],
   ...Object.fromEntries(
     ["matrix/test-api", "discord/api", "slack/test-api", "telegram/api", "whatsapp/api"].map(
       (name) => [
-        `@aurotrone/${name}.js`,
+        `@max/${name}.js`,
         [`../.artifacts/extension-package-boundary/plugins/${name}.d.ts`],
       ],
     ),
@@ -50,7 +50,7 @@ const MEMORY_CORE_BRIDGES = [
   "error-utils",
   ..."agent auth config io kysely memory network paths session sqlite workspace"
     .split(" ")
-    .map((name) => `aurotrone-runtime-${name}`),
+    .map((name) => `max-runtime-${name}`),
   ...(
     "search-deadline-control session-entry-render session-memory-authority " +
     "session-reset-recall-read.worker session-transcript-corpus.worker session-transcript-stats-read"
@@ -103,7 +103,7 @@ function collectCoreReferenceFiles(relativeDir: string): string[] {
 
 function collectCombinedRuntimeImportFiles(relativeDir: string): string[] {
   return collectCodeFiles(relativeDir).filter((file) =>
-    /["'][^"']*\/aurotrone-runtime\.[cm]?[jt]s["']/u.test(readSource(file)),
+    /["'][^"']*\/max-runtime\.[cm]?[jt]s["']/u.test(readSource(file)),
   );
 }
 
@@ -115,17 +115,17 @@ describe("opt-in extension package boundaries", () => {
     if (!paths) {
       throw new Error("Missing shared extension package boundary aliases");
     }
-    expect(paths["aurotrone/plugin-sdk/*"]).toEqual([
+    expect(paths["max/plugin-sdk/*"]).toEqual([
       "../packages/plugin-sdk/dist/src/plugin-sdk/*.d.ts",
     ]);
     for (const [specifier, targets] of Object.entries(XAI_OMITTED_BOUNDARY_PATHS)) {
       expect(paths[specifier], specifier).toEqual(targets);
     }
     for (const entrypoint of privateLocalOnlyPluginSdkEntrypoints) {
-      const specifier = `aurotrone/plugin-sdk/${entrypoint}`;
+      const specifier = `max/plugin-sdk/${entrypoint}`;
       const targets =
         paths[specifier] ??
-        paths["aurotrone/plugin-sdk/*"]?.map((target) => target.replace("*", entrypoint));
+        paths["max/plugin-sdk/*"]?.map((target) => target.replace("*", entrypoint));
       expect(targets, specifier).toEqual([
         `../packages/plugin-sdk/dist/src/plugin-sdk/${entrypoint}.d.ts`,
       ]);
@@ -139,7 +139,7 @@ describe("opt-in extension package boundaries", () => {
         continue;
       }
       const subpath = exportKey === "." ? "" : exportKey.slice(2);
-      const specifier = subpath ? `@aurotrone/acp-core/${subpath}` : "@aurotrone/acp-core";
+      const specifier = subpath ? `@max/acp-core/${subpath}` : "@max/acp-core";
       expect(paths[specifier], specifier).toEqual([
         `../packages/plugin-sdk/dist/packages/acp-core/src/${subpath || "index"}.d.ts`,
       ]);
@@ -169,13 +169,13 @@ describe("opt-in extension package boundaries", () => {
     ]);
   });
 
-  it("maps every public @aurotrone/ai subpath to its declaration in the package boundary", () => {
+  it("maps every public @max/ai subpath to its declaration in the package boundary", () => {
     const rootPaths = readJsonFile<TsConfigJson>("tsconfig.json").compilerOptions?.paths ?? {};
     const boundaryPaths = readJsonFile<TsConfigJson>(PATHS_CONFIG).compilerOptions?.paths ?? {};
     const publicAiAliases = Object.entries(rootPaths).filter(
       ([specifier]) =>
-        (specifier === "@aurotrone/ai" || specifier.startsWith("@aurotrone/ai/")) &&
-        !specifier.startsWith("@aurotrone/ai/internal/"),
+        (specifier === "@max/ai" || specifier.startsWith("@max/ai/")) &&
+        !specifier.startsWith("@max/ai/internal/"),
     );
     expect(publicAiAliases.length).toBeGreaterThan(0);
     for (const [specifier, [source]] of publicAiAliases) {
@@ -211,7 +211,7 @@ describe("opt-in extension package boundaries", () => {
       }
 
       const packageJson = readJsonFile<PackageJson>(`extensions/${extensionName}/package.json`);
-      expect(packageJson.devDependencies?.["@aurotrone/plugin-sdk"]).toBe("workspace:*");
+      expect(packageJson.devDependencies?.["@max/plugin-sdk"]).toBe("workspace:*");
     }
   });
 
@@ -231,15 +231,15 @@ describe("opt-in extension package boundaries", () => {
         ]),
     );
     Object.assign(expectedPaths, {
-      "@aurotrone/qa-channel/api.js": [
+      "@max/qa-channel/api.js": [
         "../../.artifacts/extension-package-boundary/plugins/qa-channel/api.d.ts",
       ],
-      "@aurotrone/*.js": ["../../packages/plugin-sdk/dist/extensions/*.d.ts", "../*"],
-      "@aurotrone/*": ["../*"],
-      "@aurotrone/plugin-sdk/*": ["../../packages/plugin-sdk/dist/src/plugin-sdk/*.d.ts"],
-      "@aurotrone/anthropic-vertex/api.js": ["./.boundary-stubs/anthropic-vertex-api.d.ts"],
-      "@aurotrone/ollama/api.js": ["./.boundary-stubs/ollama-api.d.ts"],
-      "@aurotrone/ollama/runtime-api.js": ["./.boundary-stubs/ollama-runtime-api.d.ts"],
+      "@max/*.js": ["../../packages/plugin-sdk/dist/extensions/*.d.ts", "../*"],
+      "@max/*": ["../*"],
+      "@max/plugin-sdk/*": ["../../packages/plugin-sdk/dist/src/plugin-sdk/*.d.ts"],
+      "@max/anthropic-vertex/api.js": ["./.boundary-stubs/anthropic-vertex-api.d.ts"],
+      "@max/ollama/api.js": ["./.boundary-stubs/ollama-api.d.ts"],
+      "@max/ollama/runtime-api.js": ["./.boundary-stubs/ollama-runtime-api.d.ts"],
     });
     expect(readExtensionTsconfig("xai").compilerOptions?.paths).toEqual(expectedPaths);
   });
@@ -260,7 +260,7 @@ describe("opt-in extension package boundaries", () => {
     );
 
     const packageJson = readJsonFile<PackageJson>("packages/plugin-sdk/package.json");
-    expect(packageJson.name).toBe("@aurotrone/plugin-sdk");
+    expect(packageJson.name).toBe("@max/plugin-sdk");
     for (const entry of (
       "account-id acp-runtime cli-runtime core error-runtime exec-approvals-runtime " +
       "plugin-entry plugin-runtime provider-env-vars provider-http provider-usage " +
@@ -285,7 +285,7 @@ describe("opt-in extension package boundaries", () => {
     const packageExports = packageJson.exports as unknown as Record<string, string>;
 
     expect(packageJson).toMatchObject({
-      name: "@aurotrone/memory-host-sdk",
+      name: "@max/memory-host-sdk",
       version: "0.0.0-private",
       private: true,
       type: "module",
@@ -305,12 +305,12 @@ describe("opt-in extension package boundaries", () => {
     expect(collectCoreReferenceFiles("packages/memory-host-sdk/src")).toEqual(MEMORY_CORE_BRIDGES);
     expect(collectCombinedRuntimeImportFiles("packages/memory-host-sdk/src")).toEqual([]);
     expect(
-      fs.existsSync(resolve(REPO_ROOT, "packages/memory-host-sdk/src/host/aurotrone-runtime.ts")),
+      fs.existsSync(resolve(REPO_ROOT, "packages/memory-host-sdk/src/host/max-runtime.ts")),
     ).toBe(false);
   });
 
   it("keeps memory config values independent from config IO and runtime facades", () => {
-    const source = readSource("packages/memory-host-sdk/src/host/aurotrone-runtime-config.ts");
+    const source = readSource("packages/memory-host-sdk/src/host/max-runtime-config.ts");
     const sources = [...source.matchAll(/\bfrom\s+["']([^"']+)["']/gu)].map(
       (match) => match[1] ?? "",
     );
@@ -318,7 +318,7 @@ describe("opt-in extension package boundaries", () => {
     expect([...new Set(sources)].toSorted()).toEqual(
       (
         "cli/parse-duration config/byte-size config/paths config/sessions/paths " +
-        "config/types.memory config/types.aurotrone config/types.secrets config/types.tools"
+        "config/types.memory config/types.max config/types.secrets config/types.tools"
       )
         .split(" ")
         .map((file) => `../../../../src/${file}.js`),

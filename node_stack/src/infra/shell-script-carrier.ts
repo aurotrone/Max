@@ -1,6 +1,6 @@
 import path from "node:path";
 
-export const SHELL_SCRIPT_ENV = "AUROTRONE_EXEC_SCRIPT";
+export const SHELL_SCRIPT_ENV = "MAX_EXEC_SCRIPT";
 
 const POSIX_EVAL_SHELLS = new Set(["sh", "bash", "zsh", "dash", "ksh", "mksh", "ash"]);
 

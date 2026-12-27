@@ -1,8 +1,8 @@
-import { createContractToolTerminalObserver } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { memoryRecallResult } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { createContractToolTerminalObserver } from "max/plugin-sdk/agent-runtime-test-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { memoryRecallResult } from "max/plugin-sdk/memory-core-host-runtime-core";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { readSessionTranscriptEvents } from "max/plugin-sdk/session-transcript-runtime";
 import { Type } from "typebox";
 import {
   handleDynamicToolCallWithTimeout,
@@ -58,7 +58,7 @@ async function discoverTools(
     {
       type: "tool_search_output",
       status: "completed",
-      tools: [{ type: "namespace", name: "aurotrone", tools, ...namespace }],
+      tools: [{ type: "namespace", name: "max", tools, ...namespace }],
     },
   ]) {
     await events.raw({ call_id: "search-call-1", execution: "client", ...item });
@@ -76,7 +76,7 @@ function settleSearch(projector: Projector, namespace: string) {
 }
 
 async function discoveryProjector() {
-  vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", "1");
+  vi.stubEnv("MAX_BUILD_PRIVATE_QA", "1");
   const recordEvent = vi.fn();
   return {
     recordEvent,
@@ -139,7 +139,7 @@ describe("CodexAppServerEventProjector dynamic tool projection", () => {
     },
   );
 
-  it("records dynamic Aurotrone tool calls in mirrored transcript snapshots", async () => {
+  it("records dynamic Max tool calls in mirrored transcript snapshots", async () => {
     const { projector, events } = await createProjection(undefined, {
       resolveDynamicToolResultContentSource: (toolName) =>
         toolName === "browser" ? "network" : undefined,
@@ -166,9 +166,9 @@ describe("CodexAppServerEventProjector dynamic tool projection", () => {
         toolName: "browser",
         isError: false,
         content: [{ type: "text", text: "opened" }],
-        __aurotrone: { resultContentSource: "network" },
+        __max: { resultContentSource: "network" },
       },
-      { role: "assistant", __aurotrone: { turnTainted: true } },
+      { role: "assistant", __max: { turnTainted: true } },
     ]);
   });
 
@@ -206,8 +206,8 @@ describe("CodexAppServerEventProjector dynamic tool projection", () => {
       await events.delta("done");
       const rows = events.result().messagesSnapshot;
       expect(rows.map((row) => row.role)).toEqual(["user", "assistant", "toolResult", "assistant"]);
-      expect(rows[2]).not.toHaveProperty("__aurotrone.resultContentSource");
-      expect(rows.filter((row) => Reflect.get(row, "__aurotrone")?.turnTainted === true)).toEqual(
+      expect(rows[2]).not.toHaveProperty("__max.resultContentSource");
+      expect(rows.filter((row) => Reflect.get(row, "__max")?.turnTainted === true)).toEqual(
         quarantined ? [rows[2], rows[3]] : [],
       );
     },
@@ -234,7 +234,7 @@ describe("CodexAppServerEventProjector dynamic tool projection", () => {
       { arguments: { query: "private-query-marker" } },
       { description: "private-namespace-marker" },
     );
-    settleSearch(projector, "aurotrone");
+    settleSearch(projector, "max");
 
     const evidenceCall = recordEvent.mock.calls.find(([type]) => type === "tool.search.discovery");
     expect(evidenceCall?.[1]).toEqual({
@@ -246,9 +246,9 @@ describe("CodexAppServerEventProjector dynamic tool projection", () => {
         outputExecution: "client",
         outputStatus: "completed",
         tools: [
-          { namespace: "aurotrone", name: "web_search" },
+          { namespace: "max", name: "web_search" },
           ...Array.from({ length: 31 }, (_value, index) => ({
-            namespace: "aurotrone",
+            namespace: "max",
             name: `result_${index}`,
           })),
         ],
@@ -256,7 +256,7 @@ describe("CodexAppServerEventProjector dynamic tool projection", () => {
       },
       target: {
         callId: "dynamic-call-1",
-        namespace: "aurotrone",
+        namespace: "max",
         name: "web_search",
         success: true,
       },
@@ -388,9 +388,9 @@ describe("CodexAppServerEventProjector dynamic tool projection", () => {
       {
         role: "toolResult",
         toolName: "web_search",
-        __aurotrone: { resultContentSource: "network" },
+        __max: { resultContentSource: "network" },
       },
-      { __aurotrone: { turnTainted: true } },
+      { __max: { turnTainted: true } },
     ]);
   });
 
@@ -463,11 +463,11 @@ describe("CodexAppServerEventProjector dynamic tool projection", () => {
         arguments: call.arguments,
         executionStarted: false,
         outcome: "failure",
-        failure: { error: "Unknown Aurotrone tool: message" },
+        failure: { error: "Unknown Max tool: message" },
       }),
       success: false,
       terminalType: "error",
-      contentItems: [{ type: "inputText", text: "Unknown Aurotrone tool: message" }],
+      contentItems: [{ type: "inputText", text: "Unknown Max tool: message" }],
     });
 
     const result = events.result();

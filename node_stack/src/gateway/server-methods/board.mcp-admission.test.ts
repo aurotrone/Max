@@ -13,17 +13,17 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.native.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabaseByPathAsync,
-  getAurotroneAgentDatabaseIfOpen,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabaseByPathAsync,
+  getMaxAgentDatabaseIfOpen,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
 import { ensureCanonicalGatewayOwnerProfile } from "../../state/user-profile-writes.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { captureGatewayAuthPolicy } from "../auth-policy.js";
 import { boardStore } from "../board-store.js";
 import {
@@ -61,7 +61,7 @@ it.for([
 ] as const)(
   "preserves source authority through board pins (%s)",
   (outcome, { signal: testSignal }) =>
-    withAurotroneTestState(profileState, async ({ workspaceDir }) => {
+    withMaxTestState(profileState, async ({ workspaceDir }) => {
       const revoke = outcome === "revoke";
       const cancel = outcome === "cancel";
       const retire = outcome === "retire";
@@ -69,7 +69,7 @@ it.for([
       const foreignRequester = outcome === "foreign-requester";
       const sharedSecret = outcome === "shared-secret";
       const target = { agentId: "main", sessionKey: "agent:main:mcp-admission" };
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         ...rolePolicyConfig(),
         agents: { entries: { main: {} } },
         mcp: {
@@ -280,7 +280,7 @@ it.for([
       };
       const controller = new AbortController();
       board.broadcast.mockClear();
-      const database = openAurotroneAgentDatabase({ agentId: target.agentId });
+      const database = openMaxAgentDatabase({ agentId: target.agentId });
       const enteredGate = createEnteredGate();
       const putEntered = createDeferredCore();
       const resumePut = createDeferredCore();
@@ -306,7 +306,7 @@ it.for([
           });
           expect(revocation.mock.calls[0]?.[0]).toBe(true);
         }
-        reservation = runAurotroneAgentWorkerWrite(database, enteredGate.wait);
+        reservation = runMaxAgentWorkerWrite(database, enteredGate.wait);
         await withinTest(enteredGate.entered, testSignal);
         destinationBefore = boardStore.readWidgetMcpApp(target, "destination");
         void destinationBefore.catch(() => {});
@@ -328,7 +328,7 @@ it.for([
             } else if (sharing) {
               expect(removeSessionMember(target, clientProfileId)).not.toBeNull();
             } else {
-              expect(closeAurotroneAgentDatabaseByPath(database.path)).toBe(true);
+              expect(closeMaxAgentDatabaseByPath(database.path)).toBe(true);
               expect(database.db.isOpen).toBe(false);
             }
           }
@@ -342,13 +342,13 @@ it.for([
       if (cancel || retire || sharing) {
         expect((await pin)!.mock.calls.some(([ok]) => ok)).toBe(false);
         if (retire) {
-          await closeAurotroneAgentDatabaseByPathAsync(database.path);
+          await closeMaxAgentDatabaseByPathAsync(database.path);
         }
         expect(await boardStore.readWidgetMcpApp(target, "destination")).toBeUndefined();
         expect(board.broadcast).not.toHaveBeenCalled();
         expect(callTool).not.toHaveBeenCalled();
         if (retire) {
-          expect(getAurotroneAgentDatabaseIfOpen(database)).toBeUndefined();
+          expect(getMaxAgentDatabaseIfOpen(database)).toBeUndefined();
         }
         return;
       }

@@ -3,10 +3,10 @@ import { setImmediate } from "node:timers/promises";
 import {
   implicitMentionKindWhen,
   resolveInboundMentionDecision,
-} from "aurotrone/plugin-sdk/channel-mention-gating";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/channel-mention-gating";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoreConfig } from "../../types.js";
 import { getMatrixMonitorIndexTestHarness } from "./index.test-helpers.js";
@@ -32,7 +32,7 @@ describe("Matrix monitor credential discovery", () => {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
       vi.restoreAllMocks();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       vi.unstubAllEnvs();
       cleanup();
     }),
@@ -47,7 +47,7 @@ describe("Matrix monitor credential discovery", () => {
     harness.client.removeAllListeners();
     Object.assign(harness.client, { getUserId: async () => "@bot:example.org" });
     const stateDir = tempDirs.make("matrix-monitor-credentials-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     cfg = {
       channels: {
         matrix: {
@@ -107,7 +107,7 @@ describe("Matrix monitor credential discovery", () => {
             : { homeserver: "https://other.example.org" }),
         });
       }
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       const started = createDeferred<void>();
       harness.resolveSharedMatrixClient.mockImplementationOnce(async () => {
         const client = await harness.resolveSharedMatrixClientImpl();

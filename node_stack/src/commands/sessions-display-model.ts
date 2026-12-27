@@ -10,10 +10,10 @@ import {
   type CliProviderClassifier,
 } from "../agents/model-selection.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export function resolveSessionDisplayModelRef(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   row: Pick<SessionEntry, "model" | "modelProvider" | "modelOverride" | "providerOverride"> & {
     key: string;
   },

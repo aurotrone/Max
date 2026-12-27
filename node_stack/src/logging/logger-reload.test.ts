@@ -13,7 +13,7 @@ import {
   toPinoLikeLogger,
 } from "./logger.js";
 
-const paths = createSuiteLogPathTracker("aurotrone-logger-reload-");
+const paths = createSuiteLogPathTracker("max-logger-reload-");
 const child = (module = "retained", level?: LogLevel) => getChildLogger({ module }, { level });
 const read = (file: string) => fs.readFileSync(file, "utf8");
 function expectLog(file: string, visible: string, hidden?: string) {
@@ -27,8 +27,8 @@ function expectLog(file: string, visible: string, hidden?: string) {
 beforeAll(() => paths.setup());
 beforeEach(() => {
   resetLogger();
-  vi.stubEnv("AUROTRONE_TEST_FILE_LOG", "1");
-  vi.stubEnv("AUROTRONE_LOG_LEVEL", "");
+  vi.stubEnv("MAX_TEST_FILE_LOG", "1");
+  vi.stubEnv("MAX_LOG_LEVEL", "");
 });
 afterEach(async () => {
   await flushLogger();

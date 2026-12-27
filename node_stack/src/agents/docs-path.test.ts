@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { resolveAurotroneReferencePaths } from "./docs-path.js";
+import { resolveMaxReferencePaths } from "./docs-path.js";
 import { createSandboxFsBridge } from "./sandbox/fs-bridge.js";
 import { createRemoteShellSandboxFsBridge } from "./sandbox/remote-fs-bridge.js";
 import { createSandboxTestContext } from "./sandbox/test-fixtures.js";
@@ -11,8 +11,8 @@ import { createSandboxTestContext } from "./sandbox/test-fixtures.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function makePackageRoot(hasDocs = false, git = false): Promise<string> {
-  const root = tempDirs.make("aurotrone-reference-");
-  await fs.writeFile(path.join(root, "package.json"), '{"name":"aurotrone"}\n');
+  const root = tempDirs.make("max-reference-");
+  await fs.writeFile(path.join(root, "package.json"), '{"name":"max"}\n');
   if (hasDocs) {
     await writeDocsJson(root);
   }
@@ -30,14 +30,14 @@ async function writeDocsJson(root: string) {
 const rejectShell = () =>
   Promise.reject(new Error("Reference discovery must not execute shell commands"));
 
-describe("resolveAurotroneReferencePaths", () => {
+describe("resolveMaxReferencePaths", () => {
   it.each([true, false])("requires local reference markers (complete=%s)", async (complete) => {
     const root = await makePackageRoot(complete, complete);
     if (!complete) {
       await fs.mkdir(path.join(root, "docs", "reference", "templates"), { recursive: true });
     }
     using exists = vi.spyOn(syncFs, "existsSync");
-    expect(await resolveAurotroneReferencePaths({ cwd: root })).toEqual({
+    expect(await resolveMaxReferencePaths({ cwd: root })).toEqual({
       docsPath: complete ? path.join(root, "docs") : null,
       sourcePath: complete ? root : null,
     });
@@ -56,7 +56,7 @@ describe("resolveAurotroneReferencePaths", () => {
     ["no-bridge", null, null],
   ])("advertises only readable sandbox references: %s", async (scenario, docsPath, sourcePath) => {
     const root = await makePackageRoot(true, true);
-    const workspace = tempDirs.make("aurotrone-reference-workspace-");
+    const workspace = tempDirs.make("max-reference-workspace-");
     if (scenario === "symlink") {
       await fs.symlink(path.join(root, "docs"), path.join(workspace, "docs"), "dir");
     }
@@ -103,7 +103,7 @@ describe("resolveAurotroneReferencePaths", () => {
     }
     using realpath = vi.spyOn(syncFs.realpathSync, "native");
     using exists = vi.spyOn(syncFs, "existsSync");
-    const references = await resolveAurotroneReferencePaths({
+    const references = await resolveMaxReferencePaths({
       workspaceDir: sandbox.workspaceDir,
       cwd: scenario === "remote-alias" ? workspaceDir : root,
       sandbox,

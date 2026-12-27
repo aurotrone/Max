@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 
-const BUILTIN_MARKER = "__AUROTRONE_STANDALONE_BUILTIN_REQUIRES__";
+const BUILTIN_MARKER = "__MAX_STANDALONE_BUILTIN_REQUIRES__";
 
 /**
  * Capture native filename selection without resolving image-owned JavaScript at runtime.
@@ -58,7 +58,7 @@ export function createStandaloneRequireAdapter({ runtimeRoot, embeddedPaths, plu
           "}",
       };
     },
-    bootstrap: `globalThis.__aurotroneStandaloneCreateRequire = (() => {
+    bootstrap: `globalThis.__maxStandaloneCreateRequire = (() => {
   const resolutions = ${JSON.stringify(resolutions)};
   const builtinRequires = ${JSON.stringify(BUILTIN_MARKER)};
   return (create, ...args) => {
@@ -79,11 +79,11 @@ export function createStandaloneRequireAdapter({ runtimeRoot, embeddedPaths, plu
     const resolve = new Proxy(require.resolve, {
       get(target, property, receiver) {
         if (property === "paths") return (specifier) =>
-          globalThis.__aurotroneStandaloneNativeResolvePaths(parent, specifier) ?? target.paths(specifier);
+          globalThis.__maxStandaloneNativeResolvePaths(parent, specifier) ?? target.paths(specifier);
         return Reflect.get(target, property, receiver);
       },
       apply(target, receiver, [specifier, ...rest]) {
-        return (rest[0] === undefined ? globalThis.__aurotroneStandaloneNativeResolve(parent, specifier) ?? imageFilename(specifier) : undefined)
+        return (rest[0] === undefined ? globalThis.__maxStandaloneNativeResolve(parent, specifier) ?? imageFilename(specifier) : undefined)
           ?? Reflect.apply(target, receiver, [specifier, ...rest]);
       }
     });
@@ -94,7 +94,7 @@ export function createStandaloneRequireAdapter({ runtimeRoot, embeddedPaths, plu
       apply(target, receiver, [specifier, ...rest]) {
         if (typeof specifier !== "string") return Reflect.apply(target, receiver, [specifier, ...rest]);
         if (Object.hasOwn(builtinRequires, specifier)) return builtinRequires[specifier]();
-        const resolved = globalThis.__aurotroneStandaloneNativeResolve(parent, specifier);
+        const resolved = globalThis.__maxStandaloneNativeResolve(parent, specifier);
         // Admitted native addons keep their physical paths and use the native loader.
         if (resolved?.endsWith(".node")) {
           if (require.cache[resolved]) return require.cache[resolved].exports;
@@ -126,22 +126,22 @@ ${
     return runtime ??= createRequire(path.join(root, "package.json"))(${JSON.stringify(pluginLoader.specifier)});
   };
 })();
-globalThis.aurotroneStandaloneLoadJitiFactory = () => loadStandalonePluginRuntime().createJiti;\n`
+globalThis.maxStandaloneLoadJitiFactory = () => loadStandalonePluginRuntime().createJiti;\n`
     : ""
 }`,
   };
 }
 
 export function createStandaloneExternalModuleBootstrap() {
-  return `const imageNamespace = "aurotrone-image";
-globalThis.__aurotroneStandaloneExternalModulePath = (filename) => {
+  return `const imageNamespace = "max-image";
+globalThis.__maxStandaloneExternalModulePath = (filename) => {
   // The compiled require adapter already passes image paths to the native loader.
   if (filename.startsWith("/$bunfs/")) return undefined;
   const entry = embedded(filename);
   if (entry) ensureImageExports();
   return entry ? imageNamespace + ":" + entry : undefined;
 };
-globalThis.__aurotroneStandaloneExternalModuleResolution = (filename) => {
+globalThis.__maxStandaloneExternalModuleResolution = (filename) => {
   const entry = embedded(filename);
   if (entry) ensureImageExports();
   return { path: entry ?? filename, namespace: entry ? imageNamespace : "file" };
@@ -151,9 +151,9 @@ let requireImageModule;
 // Keep the onLoad hook inactive until a disk import needs image exports.
 function ensureImageExports() {
   if (imageExportsRegistered) return;
-  Bun.plugin({ name: "aurotrone-image-exports", setup(build) {
+  Bun.plugin({ name: "max-image-exports", setup(build) {
     build.onLoad({ filter: /.*/, namespace: imageNamespace }, ({ path: filename }) => {
-      requireImageModule ??= globalThis.__aurotroneStandaloneCreateRequire(createRequire, path.join(root, "package.json"));
+      requireImageModule ??= globalThis.__maxStandaloneCreateRequire(createRequire, path.join(root, "package.json"));
       const loaded = requireImageModule(filename);
       if (commonJsEntries.has(filename)) {
         return { exports: { ...loaded, __esModule: true, default: loaded }, loader: "object" };
@@ -169,7 +169,7 @@ function ensureImageExports() {
 
 export function createStandaloneModuleResolverBootstrap() {
   return `let resolving = false;
-if (isMainThread) Bun.plugin({ name: "aurotrone-embedded-modules", setup(build) {
+if (isMainThread) Bun.plugin({ name: "max-embedded-modules", setup(build) {
   // Bun checks the filter against the compiled entry before invoking callbacks.
   const filter = new RegExp("^(?!" + RegExp.escape(Bun.main) + "(?![\\\\s\\\\S]))");
   build.onResolve({ filter }, ({path: specifier, importer, kind}) => {
@@ -179,7 +179,7 @@ if (isMainThread) Bun.plugin({ name: "aurotrone-embedded-modules", setup(build) 
     let target;
     try {
       resolving = true;
-      target = globalThis.__aurotroneStandaloneNativeResolve(importer || path.join(root, "aurotrone.mjs"), specifier)
+      target = globalThis.__maxStandaloneNativeResolve(importer || path.join(root, "max.mjs"), specifier)
         ?? (specifier.startsWith("file:") ? fileURLToPath(specifier)
         : path.isAbsolute(specifier) ? specifier
         : (() => {
@@ -188,7 +188,7 @@ if (isMainThread) Bun.plugin({ name: "aurotrone-embedded-modules", setup(build) 
         })());
     } catch { return; } finally { resolving = false; }
     const entry = embedded(target);
-    if (entry) return globalThis.__aurotroneStandaloneExternalModuleResolution(entry);
+    if (entry) return globalThis.__maxStandaloneExternalModuleResolution(entry);
   });
 }});`;
 }

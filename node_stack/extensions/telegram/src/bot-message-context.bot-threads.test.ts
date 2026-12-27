@@ -2,10 +2,10 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Bot } from "grammy";
 import type { Message, Update } from "grammy/types";
-import type { AurotroneConfig, TelegramGroupConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import type { MaxConfig, TelegramGroupConfig } from "max/plugin-sdk/config-contracts";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { defaultRuntime } from "max/plugin-sdk/runtime-env";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import {
   apiCalls,
@@ -41,7 +41,7 @@ afterEach(() => {
   runtimeError.mockRestore();
 });
 
-function config(group: TelegramGroupConfig): AurotroneConfig {
+function config(group: TelegramGroupConfig): MaxConfig {
   const telegram = {
     dmPolicy: "open" as const,
     allowFrom: ["*"],
@@ -69,7 +69,7 @@ async function receive(bot: Bot, message: NonNullable<Update["message"]>) {
   expect(runtimeError).not.toHaveBeenCalled();
 }
 
-async function createTopic(cfg: AurotroneConfig, creatorToken?: string) {
+async function createTopic(cfg: MaxConfig, creatorToken?: string) {
   apiResponses.set("createForumTopic", {
     ok: true,
     result: { message_thread_id: 99, name: "Bot topic", icon_color: 7322096 },
@@ -160,7 +160,7 @@ describe("Telegram bot-created topic mention policy", () => {
     expect(apiCalls).not.toHaveBeenCalledWith("getFile", expect.anything());
 
     await receive(bot, {
-      ...topicMessage("@aurotrone_bot follow-up"),
+      ...topicMessage("@max_bot follow-up"),
       entities: [{ type: "mention", offset: 0, length: 13 }],
     });
     expect(harness.replySpy).toHaveBeenCalledTimes(1);

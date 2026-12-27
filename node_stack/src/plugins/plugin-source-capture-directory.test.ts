@@ -125,12 +125,12 @@ it("keeps a capture claimed while its last owner retires", async () => {
 });
 
 it("keeps update source copies in TMPDIR without relocating retained native captures", () => {
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const artifact = artifactFixture();
   expectArtifactBytes(artifact);
   expect(
-    artifact.boundaryRoot.startsWith(path.join(process.env.TMPDIR!, "aurotrone-plugin-captures-")),
+    artifact.boundaryRoot.startsWith(path.join(process.env.TMPDIR!, "max-plugin-captures-")),
   ).toBe(true);
   const native = createPluginNativeCaptureRoot(stateDir);
   cleanups.push(() => native.disposeAsync());
@@ -152,7 +152,7 @@ function metadataFixture(scheduler = createTestGatewayScheduler()) {
 }
 
 it("keeps update plugin captures on the selected temporary volume", async () => {
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
   const { capture, root } = captureFixture();
   expect(root.startsWith(`${process.env.TMPDIR}${path.sep}`)).toBe(true);
   const artifact = artifactFixture(capture);
@@ -184,7 +184,7 @@ function runChild(
   const result = spawnSync(
     execPath,
     [...execArgv, ...childRuntimeArgs, "--input-type=module", "-e", script, ...args],
-    { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir }, encoding: "utf8", timeout: 15_000 },
+    { env: { ...process.env, MAX_STATE_DIR: stateDir }, encoding: "utf8", timeout: 15_000 },
   );
   expect(result.error).toBeUndefined();
   expect(result.status, result.stderr).toBe(exitCode);
@@ -194,7 +194,7 @@ function runChild(
 it("retains a loaded addon token after completed source and cache close until host exit", async () => {
   const result = runChild(`
     const { captureLoadedAddonThroughSourceClose } = await import(${moduleSpecifier("loadedAddon")});
-    console.log(JSON.stringify(await captureLoadedAddonThroughSourceClose(process.env.AUROTRONE_STATE_DIR)));
+    console.log(JSON.stringify(await captureLoadedAddonThroughSourceClose(process.env.MAX_STATE_DIR)));
   `);
   const { instance, captured } = JSON.parse(result.stdout.trim());
   await expect
@@ -319,7 +319,7 @@ const childCapture = `
   import { withPluginSourceCaptureDirectory } from ${moduleSpecifier("metadataCapture")};
   const source = process.argv[1];
   const worker = process.argv[2] === "worker"
-    ? createPluginSourceCaptureRoot(process.env.AUROTRONE_STATE_DIR, "aurotrone-model-catalog-")
+    ? createPluginSourceCaptureRoot(process.env.MAX_STATE_DIR, "max-model-catalog-")
     : undefined;
   const artifact = worker
     ? withPluginSourceCaptureDirectory(worker.directory, () => capturePluginGenerationArtifact(source))
@@ -332,14 +332,14 @@ const legacyChildCapture = `
   import fs from "node:fs";
   import path from "node:path";
   import { DatabaseSync } from "node:sqlite";
-  const parent = path.join(process.env.AUROTRONE_STATE_DIR, "tmp", "plugin-captures");
+  const parent = path.join(process.env.MAX_STATE_DIR, "tmp", "plugin-captures");
   fs.mkdirSync(parent, { recursive: true });
   const instance = fs.mkdtempSync(path.join(parent, "legacy-"));
   const owner = new DatabaseSync(path.join(instance, "owner.sqlite"));
   owner.exec("PRAGMA busy_timeout=0; PRAGMA journal_mode=MEMORY; BEGIN EXCLUSIVE;");
   process.on("exit", () => owner.close());
   fs.mkdirSync(path.join(instance, "captures"));
-  const boundaryRoot = fs.mkdtempSync(path.join(instance, "captures", "aurotrone-plugin-build-"));
+  const boundaryRoot = fs.mkdtempSync(path.join(instance, "captures", "max-plugin-build-"));
   const capturedFile = path.join(boundaryRoot, "index.cjs");
   fs.copyFileSync(path.join(process.argv[1], "index.cjs"), capturedFile);
   fs.writeSync(1, boundaryRoot + "\\n" + capturedFile + "\\n");
@@ -437,8 +437,8 @@ it("retains mapped addons through exit; reclaims at startup", async () => {
   const warning = vi.spyOn(process, "emitWarning").mockImplementation(() => {});
   await cleanupStartupPluginSourceCaptures({
     ...process.env,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   });
   expect(warning).not.toHaveBeenCalled();
   expect(fs.readdirSync(path.join(stateDir, "tmp", "plugin-captures"))).toEqual([]);
@@ -541,7 +541,7 @@ async function startCliCapture(worker: boolean, legacy = false, signal = false) 
     {
       env: {
         ...process.env,
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_STATE_DIR: stateDir,
         ...(signal ? {} : { TMPDIR: stateDir, TMP: stateDir, TEMP: stateDir }),
       },
       stdio: ["pipe", "pipe", "pipe"],
@@ -590,14 +590,14 @@ async function startCliCapture(worker: boolean, legacy = false, signal = false) 
 }
 
 it("metadata boot reclaims old captures and preserves recent and legacy files", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const active = artifactFixture();
   cleanups.unshift(() => sweepPluginSourceCapturesForTest(stateDir));
   await sweepPluginSourceCapturesForTest(stateDir);
   const old = await abandonCapture();
   const recent = await abandonCapture();
   age(old.instanceRoot);
-  const legacy = path.join(temp.make("plugin-capture-legacy-"), "aurotrone-plugin-build-legacy");
+  const legacy = path.join(temp.make("plugin-capture-legacy-"), "max-plugin-build-legacy");
   fs.mkdirSync(legacy);
   fs.writeFileSync(path.join(legacy, "sentinel"), "legacy files have no custody token");
   age(legacy);
@@ -630,7 +630,7 @@ it.each([
   async ({ worker, legacy }) => {
     const child = await startCliCapture(worker, legacy);
     cleanups.push(child.stop);
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     age(child.instanceRoot);
     metadataFixture();
     await sweepPluginSourceCapturesForTest(stateDir);
@@ -714,7 +714,7 @@ it.each(["payload", "instance"])(
 
 it("metadata retirement joins its sweep, not sibling schedules", async () => {
   const root = path.join(stateDir, "tmp", "plugin-captures");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const time = createGatewaySchedulerClock();
   const scheduler = createTestGatewayScheduler(time.clock);
   const metadata = retainGatewayPluginMetadata(scheduler);
@@ -827,7 +827,7 @@ it.each(["before command", "inside command"])(
 );
 
 it("retains bytes until metadata and artifact release", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const first = metadataFixture();
   const artifact = artifactFixture();
   const { instanceRoot } = capturePaths(
@@ -922,7 +922,7 @@ it.skipIf(process.platform === "win32").each(["directory", "token"] as const)(
 it("leaves worker directories under caller custody", async () => {
   const workerRoot = temp.make("plugin-capture-worker-");
   fs.writeFileSync(path.join(workerRoot, "sentinel"), "worker owns this directory");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const artifact = artifactFixture(workerRoot);
   age(artifact.boundaryRoot);
   const metadata = metadataFixture();
@@ -936,7 +936,7 @@ it("leaves worker directories under caller custody", async () => {
 });
 
 it("excludes worker output when state is also source", async () => {
-  const root = createPluginSourceCaptureRoot(source, "aurotrone-model-catalog-");
+  const root = createPluginSourceCaptureRoot(source, "max-model-catalog-");
   cleanups.push(() => root.release());
   const artifact = artifactFixture(root.directory, root.managedRoot);
   expectArtifactBytes(artifact);
@@ -947,7 +947,7 @@ it("boots metadata and captures when the state path is a file", async () => {
   const parent = temp.make("plugin-capture-malformed-state-");
   stateDir = path.join(parent, "state");
   fs.writeFileSync(stateDir, "not a directory");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   vi.spyOn(process, "emitWarning").mockImplementation(() => {});
   const metadata = metadataFixture();
   await sweepPluginSourceCapturesForTest(stateDir);

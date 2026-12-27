@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ToolAccessDiagnostics } from "../../packages/gateway-protocol/src/schema/tools-catalog.js";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
 import { ConfigReadOnlyError } from "../config/config-write-guard.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { AgentEntryConfig } from "../config/types.agents.js";
 import { SESSION_EXEC_OVERRIDES_NOTE } from "../infra/exec-approvals-effective.js";
 import type { ExecApprovalsFile, ExecApprovalsSnapshot } from "../infra/exec-approvals.js";
@@ -27,7 +27,7 @@ function approvalsSnapshot(overrides: Partial<ExecApprovalsSnapshot> = {}): Exec
   };
 }
 
-function configSnapshot(path = "/tmp/aurotrone.json") {
+function configSnapshot(path = "/tmp/max.json") {
   return { path, hash: "config-hash-1", config: mocks.state.config };
 }
 
@@ -66,7 +66,7 @@ function readLastJsonWrite(): Record<string, unknown> {
 const mocks = await vi.hoisted(async () => {
   const { createCliRuntimeMock } = await import("./test-runtime-mock.js");
   const { defaultRuntime, runtimeErrors } = createCliRuntimeMock(vi);
-  const state: { config: AurotroneConfig; approvals: ExecApprovalsFile; hash: string } = {
+  const state: { config: MaxConfig; approvals: ExecApprovalsFile; hash: string } = {
     config: {},
     approvals: { version: 1 },
     hash: "approvals-hash",
@@ -74,7 +74,7 @@ const mocks = await vi.hoisted(async () => {
   const replaceConfig = async ({
     nextConfig,
   }: {
-    nextConfig: AurotroneConfig;
+    nextConfig: MaxConfig;
     baseHash?: string;
   }) => {
     state.config = structuredClone(nextConfig);
@@ -87,7 +87,7 @@ const mocks = await vi.hoisted(async () => {
     callGateway: vi.fn(),
     replaceConfigFile: vi.fn(replaceConfig),
     readConfigFileSnapshot:
-      vi.fn<() => Promise<{ path: string; hash: string; config: AurotroneConfig }>>(),
+      vi.fn<() => Promise<{ path: string; hash: string; config: MaxConfig }>>(),
     readExecApprovalsSnapshot: vi.fn<() => ExecApprovalsSnapshot>(),
     restoreExecApprovalsSnapshot:
       vi.fn<(snapshot: ExecApprovalsSnapshot, baseHash: string) => Promise<boolean>>(),
@@ -187,7 +187,7 @@ describe("exec-policy CLI", () => {
   });
 
   it("explains offline tool policy when the agent profile excludes terminal tools", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       tools: { profile: "full", exec: { host: "gateway", mode: "ask" } },
       agents: { entries: { main: { tools: { profile: "messaging" } } } },
     };
@@ -391,7 +391,7 @@ describe("exec-policy CLI", () => {
         ["agent:work", ["node", "unknown", "fallback unknown"]],
       ],
     ],
-    [{}, "NO AGENT CONFIGURED", "aurotrone agents add", []],
+    [{}, "NO AGENT CONFIGURED", "max agents add", []],
   ])(
     "keeps compact approval facts in an untargeted %s report",
     async (entries, status, hint, scopes) => {
@@ -436,7 +436,7 @@ describe("exec-policy CLI", () => {
   it("renders an unstored fresh-install policy as defaults instead of missing", async () => {
     mocks.readExecApprovalsSnapshot.mockReturnValueOnce(
       approvalsSnapshot({
-        path: "~/.aurotrone/state/aurotrone.sqlite#exec_approvals_config",
+        path: "~/.max/state/max.sqlite#exec_approvals_config",
         exists: false,
         raw: null,
         hash: "missing-hash",
@@ -467,7 +467,7 @@ describe("exec-policy CLI", () => {
     expect(mocks.replaceConfigFile.mock.calls[0]?.[0]).toMatchObject({ baseHash: "config-hash-1" });
   });
 
-  it.each<[string[], NonNullable<NonNullable<AurotroneConfig["tools"]>["exec"]>, "full"?]>([
+  it.each<[string[], NonNullable<NonNullable<MaxConfig["tools"]>["exec"]>, "full"?]>([
     [["set", "--ask", "on-miss"], { mode: "auto" }],
     [["set", "--security", "allowlist"], { mode: "auto" }],
     [["set", "--security", "allowlist", "--ask", "on-miss"], { mode: "auto" }],
@@ -485,7 +485,7 @@ describe("exec-policy CLI", () => {
 
   it("sanitizes terminal control content before rendering the text table", async () => {
     mocks.readConfigFileSnapshot.mockImplementationOnce(async () =>
-      configSnapshot("/tmp/aurotrone.json\u001B[2J\nforged"),
+      configSnapshot("/tmp/max.json\u001B[2J\nforged"),
     );
     mocks.readExecApprovalsSnapshot.mockImplementationOnce(() =>
       approvalsSnapshot({
@@ -501,13 +501,13 @@ describe("exec-policy CLI", () => {
     await runExecPolicyCommand(["show", "--verbose"]);
 
     const output = readOutput();
-    expect(output).toContain("/tmp/aurotrone.json");
+    expect(output).toContain("/tmp/max.json");
     expect(output).toContain("/tmp/exec-approvals.json");
     expect(output).toContain("scope\\u{200B}name");
     expect(output).toContain(SESSION_EXEC_OVERRIDES_NOTE);
     expect(output).toContain("\\nforged");
     expect(output).not.toMatch(/\\n(?:security|ask|askFallback)=/u);
-    expect(output).not.toContain("/tmp/aurotrone.json\nforged");
+    expect(output).not.toContain("/tmp/max.json\nforged");
     expect([output.includes("\u001B[2J"), output.includes("\u0007")]).toEqual([false, false]);
   });
 
@@ -536,7 +536,7 @@ describe("exec-policy CLI", () => {
   });
 
   it("preserves expected JSON failure identity and recovery guidance after rollback", async () => {
-    const error = new ConfigReadOnlyError({ configPath: "/tmp/aurotrone.json" });
+    const error = new ConfigReadOnlyError({ configPath: "/tmp/max.json" });
     const originalApprovals = structuredClone(mocks.state.approvals);
     mocks.replaceConfigFile.mockRejectedValueOnce(error);
 

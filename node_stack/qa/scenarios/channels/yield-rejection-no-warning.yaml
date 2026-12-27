@@ -34,7 +34,7 @@ scenario:
       requiredProviderMode: mock-openai
       conversationId: qa-yield-rejection-group
       promptSnippet: yield rejection qa check
-      prompt: "@aurotrone yield rejection qa check: generate a QA lighthouse image and let me know when it is ready."
+      prompt: "@max yield rejection qa check: generate a QA lighthouse image and let me know when it is ready."
       ackMarker: QA-YIELD-REJECTION-ACK
       settleMs: 10000
 

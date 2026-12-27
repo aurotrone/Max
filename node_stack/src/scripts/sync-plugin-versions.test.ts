@@ -8,8 +8,8 @@ import { writeJsonFile as writeJson } from "../../test/helpers/temp-repo.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function makeRoot(version: string) {
-  const root = tempDirs.make("aurotrone-sync-plugin-versions-");
-  writeJson(path.join(root, "package.json"), { name: "aurotrone", version });
+  const root = tempDirs.make("max-sync-plugin-versions-");
+  writeJson(path.join(root, "package.json"), { name: "max", version });
   return root;
 }
 
@@ -19,28 +19,28 @@ function readPackage(root: string, directory: string): unknown {
 
 function pluginPackage(version: string, floor: string) {
   return {
-    name: "@aurotrone/example",
+    name: "@max/example",
     version,
-    peerDependencies: { aurotrone: floor },
-    aurotrone: { compat: { pluginApi: floor } },
+    peerDependencies: { max: floor },
+    max: { compat: { pluginApi: floor } },
   };
 }
 
 describe("syncPluginVersions", () => {
-  it("aligns workspace versions while preserving workspace aurotrone devDependencies", () => {
+  it("aligns workspace versions while preserving workspace max devDependencies", () => {
     const rootDir = makeRoot("2026.4.1");
-    const privatePackage = { name: "@aurotrone/llm-core", version: "0.0.0-private", private: true };
+    const privatePackage = { name: "@max/llm-core", version: "0.0.0-private", private: true };
     const plugin = {
       ...pluginPackage("2026.3.30", ">=2026.3.30"),
-      devDependencies: { aurotrone: "workspace:*" },
+      devDependencies: { max: "workspace:*" },
     };
     writeJson(path.join(rootDir, "packages/ai/package.json"), {
-      name: "@aurotrone/ai",
+      name: "@max/ai",
       version: "2026.3.30",
     });
     writeJson(path.join(rootDir, "packages/llm-core/package.json"), privatePackage);
     writeJson(path.join(rootDir, "extensions/example/package.json"), plugin);
-    const updated = ["@aurotrone/ai", plugin.name];
+    const updated = ["@max/ai", plugin.name];
     expect(syncPluginVersions(rootDir, { write: false }).updated).toEqual(updated);
     expect(readPackage(rootDir, "packages/ai")).toMatchObject({ version: "2026.3.30" });
     expect(readPackage(rootDir, "extensions/example")).toEqual(plugin);
@@ -92,7 +92,7 @@ describe("syncPluginVersions", () => {
     const summary = syncPluginVersions(rootDir);
     const changelog = fs.readFileSync(changelogPath, "utf8");
 
-    expect(summary.changelogged).toEqual(["@aurotrone/example"]);
+    expect(summary.changelogged).toEqual(["@max/example"]);
     expect(changelog).toContain("## 2026.5.3\n\n### Changes\n- Version alignment");
     expect(changelog).not.toContain("## 2026.5.3-beta.1");
 

@@ -19,7 +19,7 @@ import {
 import type { InstalledPluginIndex } from "../plugins/installed-plugin-index.js";
 import { pluginCacheExistsSync } from "../plugins/plugin-cache-files.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
 import { VERSION } from "../version.js";
 import { createCurrentIndex } from "./doctor-plugin-registry.test-support.js";
 import { runPostUpgradeProbes } from "./doctor-post-upgrade.js";
@@ -37,14 +37,14 @@ vi.mock("../infra/aurohub-packages.js", async (importOriginal) => ({
 let root: string;
 beforeEach(async () => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), "doctor-post-upgrade-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
 });
 afterEach(async () => {
   vi.restoreAllMocks();
   resetLogger();
   const databasePath = resolveInstalledPluginIndexStorePath({ stateDir: root });
   clearPluginMetadataLifecycleCaches();
-  await closeAurotroneStateDatabaseByPathAsync(databasePath);
+  await closeMaxStateDatabaseByPathAsync(databasePath);
   retireSqliteDatabaseAdmissionForPath(databasePath);
   await fs.rm(root, { recursive: true, force: true });
   expect(captureSqliteDatabaseAdmissions().map(({ location }) => location)).not.toContain(
@@ -75,9 +75,9 @@ async function writePluginFixture(params: {
         ? params.packageJson
         : JSON.stringify(params.packageJson);
   }
-  const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
+  const manifestPath = path.join(pluginDir, "max.plugin.json");
   if (params.manifest !== false) {
-    files["aurotrone.plugin.json"] = JSON.stringify(params.manifest ?? { id: params.id });
+    files["max.plugin.json"] = JSON.stringify(params.manifest ?? { id: params.id });
   }
   for (const [relativePath, contents] of Object.entries(files)) {
     const pathname = path.join(pluginDir, relativePath);
@@ -119,7 +119,7 @@ function expectFinding(
 }
 
 function packageManifest(name: string, entry = "./dist/index.js") {
-  return { name, version: "0.0.1", type: "module", aurotrone: { extensions: [entry] } };
+  return { name, version: "0.0.1", type: "module", max: { extensions: [entry] } };
 }
 
 it("returns a structured finding when the installed plugin index is missing", async () => {
@@ -131,7 +131,7 @@ it("returns a structured finding when the installed plugin index is missing", as
 it("accepts bundled runtime entries compiled into the standalone image", async () => {
   const entryPath = path.join(root, "extensions", "embedded", "index.js");
   vi.stubGlobal(
-    "__aurotroneStandaloneIsEmbeddedModule",
+    "__maxStandaloneIsEmbeddedModule",
     (filename: string) => filename === entryPath,
   );
   await writePluginFixture({
@@ -147,7 +147,7 @@ it("accepts bundled runtime entries compiled into the standalone image", async (
 it("rejects embedded runtime entries outside the plugin package", async () => {
   const entryPath = path.join(root, "extensions", "other.js");
   vi.stubGlobal(
-    "__aurotroneStandaloneIsEmbeddedModule",
+    "__maxStandaloneIsEmbeddedModule",
     (filename: string) => filename === entryPath,
   );
   await writePluginFixture({
@@ -180,7 +180,7 @@ it("reports unreadable plugin packages as structured errors without losing JSON 
     code: "plugin.entry_unresolved",
     plugin: "broken",
     entry: "missing-package.json",
-    message: expect.stringContaining("aurotrone plugins registry --refresh"),
+    message: expect.stringContaining("max plugins registry --refresh"),
   });
   const line = stderrSpy.mock.calls.map(([value]) => String(value)).join("");
   expect(JSON.parse(line)).toMatchObject({
@@ -193,8 +193,8 @@ it.each([
   ["non-object manifest", "null", "package.json must contain a JSON object"],
   [
     "invalid extensions",
-    JSON.stringify({ name: "broken", aurotrone: { extensions: "./dist/index.js" } }),
-    "package.json aurotrone.extensions must be an array",
+    JSON.stringify({ name: "broken", max: { extensions: "./dist/index.js" } }),
+    "package.json max.extensions must be an array",
   ],
 ])("rejects %s", async (_name, packageJson, message) => {
   vi.spyOn(process.stderr, "write").mockImplementation(() => true);
@@ -244,7 +244,7 @@ describe("runPostUpgradeProbes — plugin.version_drift", () => {
     vi.mocked(fetchAuroHubPackageDetail).mockReset();
     vi.mocked(fetchAuroHubPackageDetail).mockResolvedValue({
       package: {
-        name: "@aurotrone/whatsapp",
+        name: "@max/whatsapp",
         displayName: "WhatsApp",
         family: "code-plugin",
         channel: "official",
@@ -268,8 +268,8 @@ describe("runPostUpgradeProbes — plugin.version_drift", () => {
         installOwner: "whatsapp",
         installRecord: {
           source: "aurohub",
-          spec: "aurohub:@aurotrone/whatsapp",
-          aurohubPackage: "@aurotrone/whatsapp",
+          spec: "aurohub:@max/whatsapp",
+          aurohubPackage: "@max/whatsapp",
           resolvedVersion: "2026.9.3",
         },
       });
@@ -294,7 +294,7 @@ describe("runPostUpgradeProbes — plugin.version_drift", () => {
         record: { origin },
         installRecord: {
           source: "npm",
-          spec: "@aurotrone/brave-plugin",
+          spec: "@max/brave-plugin",
           resolvedVersion: "2026.9.6",
         },
       });
@@ -310,12 +310,12 @@ describe("runPostUpgradeProbes — plugin.version_drift", () => {
       id,
       installOwner: id,
       record: { origin: "config" },
-      packageJson: { name: `@aurotrone/${id}`, version, aurotrone: { extensions: ["./index.js"] } },
+      packageJson: { name: `@max/${id}`, version, max: { extensions: ["./index.js"] } },
       files: { "index.js": "export default {};" },
       installRecord: {
         source: "npm",
-        spec: `@aurotrone/${id}@latest`,
-        resolvedName: `@aurotrone/${id}`,
+        spec: `@max/${id}@latest`,
+        resolvedName: `@max/${id}`,
         resolvedVersion: version,
       },
     });
@@ -325,7 +325,7 @@ describe("runPostUpgradeProbes — plugin.version_drift", () => {
       code: "plugin.version_drift",
       level: "warn",
       plugin: id,
-      message: expect.stringContaining(`aurotrone plugins update ${id}`),
+      message: expect.stringContaining(`max plugins update ${id}`),
     });
     expect(report.findings[0]?.message).toContain(version);
     expect(report.findings[0]?.message).toContain(VERSION);
@@ -346,7 +346,7 @@ it("reports a missing required manifest without a hash or changing the index", a
     message: expect.stringContaining(manifestPath),
   });
   expect(report.findings[0]?.message).toContain("Reinstall the plugin");
-  expect(report.findings[0]?.message).toContain("aurotrone plugins registry --refresh");
+  expect(report.findings[0]?.message).toContain("max plugins registry --refresh");
   expect(await readPersistedInstalledPluginIndex({ stateDir: root })).toEqual(before);
 });
 

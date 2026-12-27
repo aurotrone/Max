@@ -11,7 +11,7 @@ import {
   getPublishedRuntimeToolInputSchema,
   publishRuntimeToolInputSchema,
   wasToolSchemaTruncated,
-} from "@aurotrone/ai/internal/tool-schema";
+} from "@max/ai/internal/tool-schema";
 
 type McpToolResultValidator = (result: CallToolResult) => void;
 

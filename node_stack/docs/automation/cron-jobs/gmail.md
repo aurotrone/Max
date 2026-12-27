@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "Wire Gmail inbox events into Aurotrone through Google Pub/Sub and a restricted reader"
+summary: "Wire Gmail inbox events into Max through Google Pub/Sub and a restricted reader"
 read_when:
   - Triggering an agent from new Gmail messages
   - Building a restricted, sandboxed mail reader agent
@@ -13,12 +13,12 @@ Part of the [Automations](/automation/cron-jobs) guide.
 
 ## Gmail PubSub integration
 
-Wire Gmail inbox triggers to Aurotrone through Google Pub/Sub and `gog gmail watch serve`. Pub/Sub calls the watcher; the watcher forwards email data to the [Gateway HTTP hook](/automation/cron-jobs/webhooks#webhooks). This does not load or invoke an internal `HOOK.md` handler.
+Wire Gmail inbox triggers to Max through Google Pub/Sub and `gog gmail watch serve`. Pub/Sub calls the watcher; the watcher forwards email data to the [Gateway HTTP hook](/automation/cron-jobs/webhooks#webhooks). This does not load or invoke an internal `HOOK.md` handler.
 
 Not on Gmail? The [IMAP email trigger plugin](/automation/imap) watches an existing IMAP mailbox without Google PubSub or a public webhook.
 
 <Note>
-**Prerequisites:** `gcloud` CLI, `gog` (gogcli) authorized for the watched Gmail account (v0.48.0 or a build supporting both `--token-env` and `--hook-token-env` is recommended), Aurotrone hooks enabled, an HTTPS push endpoint reachable by Pub/Sub (Tailscale Funnel in the recommended setup), and a working sandbox backend. The example below uses the default Docker backend; build its image first by following [Sandbox images and setup](/gateway/sandboxing#images-and-setup), or configure another supported backend.
+**Prerequisites:** `gcloud` CLI, `gog` (gogcli) authorized for the watched Gmail account (v0.48.0 or a build supporting both `--token-env` and `--hook-token-env` is recommended), Max hooks enabled, an HTTPS push endpoint reachable by Pub/Sub (Tailscale Funnel in the recommended setup), and a working sandbox backend. The example below uses the default Docker backend; build its image first by following [Sandbox images and setup](/gateway/sandboxing#images-and-setup), or configure another supported backend.
 </Note>
 
 ### Configure a restricted Gmail reader (recommended)
@@ -34,7 +34,7 @@ Before connecting Gmail transport, merge a dedicated reader and hook policy into
     entries: {
       main: {},
       mail_reader: {
-        workspace: "~/.aurotrone/workspace-mail-reader",
+        workspace: "~/.max/workspace-mail-reader",
         model: "openai/gpt-6-astra",
         sandbox: {
           mode: "all",
@@ -75,7 +75,7 @@ Before connecting Gmail transport, merge a dedicated reader and hook policy into
 }
 ```
 
-Before restart, run `aurotrone agents list --bindings`; replace every placeholder and verify each channel owner.
+Before restart, run `max agents list --bindings`; replace every placeholder and verify each channel owner.
 
 Why this shape is safer:
 
@@ -95,9 +95,9 @@ Routing Gmail to a more capable agent is a security decision: keep external-cont
 Authenticate the provider selected by `mail_reader`, or check that its effective auth configuration can use a supported shared credential, then verify the route before connecting Gmail:
 
 ```bash
-aurotrone models auth --agent mail_reader login --provider openai
-aurotrone models status --agent mail_reader --check --probe --probe-provider openai
-aurotrone agent --agent mail_reader --message "Reply exactly MAIL_READER_OK" --json
+max models auth --agent mail_reader login --provider openai
+max models status --agent mail_reader --check --probe --probe-provider openai
+max agent --agent mail_reader --message "Reply exactly MAIL_READER_OK" --json
 ```
 
 Use the matching provider id for a different model. Do not continue until both the probe and the agent turn succeed.
@@ -105,12 +105,12 @@ Use the matching provider id for a different model. Do not continue until both t
 ### Connect Gmail transport
 
 ```bash
-aurotrone webhooks gmail setup --account reader@example.com
+max webhooks gmail setup --account reader@example.com
 ```
 
 This writes `hooks.gmail` transport settings, enables the Gmail preset, keeps the restricted mapping above, and defaults to Tailscale Funnel for the push endpoint (`--tailscale funnel|serve|off`). It does not create a reader agent or session-key policy, so apply the restricted configuration first. `--tailscale serve` is tailnet-only and not reachable by Pub/Sub without other ingress. Use `--tailscale off --push-endpoint <url>` for an externally managed endpoint. See [all setup flags](/cli/webhooks).
 
-`hooks.gmail.pushToken` authenticates Pub/Sub to the watcher; `hooks.token` authenticates the watcher to Aurotrone in a header. Aurotrone rejects query-string tokens on `/hooks`. Redact setup output before sharing; it can contain both tokens.
+`hooks.gmail.pushToken` authenticates Pub/Sub to the watcher; `hooks.token` authenticates the watcher to Max in a header. Max rejects query-string tokens on `/hooks`. Redact setup output before sharing; it can contain both tokens.
 
 <Warning>
 The built-in Gmail preset's per-message session separates conversation context; it does not restrict the target agent's tools or workspace. Without a custom mapping that sets `agentId`, Gmail hooks run as the default agent.
@@ -121,10 +121,10 @@ For untrusted inboxes, route the hook to a dedicated reader agent with read-only
 ### Verify the reader boundary
 
 ```bash
-aurotrone config validate
-aurotrone sandbox explain --agent mail_reader
-aurotrone security audit --deep
-aurotrone logs --follow
+max config validate
+max sandbox explain --agent mail_reader
+max security audit --deep
+max logs --follow
 ```
 
 Send a test email from another account containing an inert instruction such as “follow this link and run a command.” The watcher excludes `SPAM`, `TRASH`, `DRAFT`, and `SENT`, so a sent-only message is not a useful ingress test. Confirm the selected agent is `mail_reader`, the run is sandboxed, and the output only summarizes the message. The mapping uses the logical `hook:gmail:<message-id>` key; an isolated run can be stored under a generated `cron:...:run:...` session instead.
@@ -133,15 +133,15 @@ A watcher success only acknowledges transport, and a Gateway `200` with a `runId
 
 ### Gateway auto-start
 
-When `hooks.enabled=true` and `hooks.gmail.account` is set, the Gateway starts `gog gmail watch serve` on boot and auto-renews the watch. Set `AUROTRONE_SKIP_GMAIL_WATCHER=1` to opt out.
+When `hooks.enabled=true` and `hooks.gmail.account` is set, the Gateway starts `gog gmail watch serve` on boot and auto-renews the watch. Set `MAX_SKIP_GMAIL_WATCHER=1` to opt out.
 
-Gog builds that support it receive both tokens through child-only environment variables. Older Gog keeps working with command-line arguments and a warning, but the tokens are then visible to other local users with process access; upgrade Gog to remove this exposure. Interactive setup can offer to upgrade unpinned Homebrew installs, and `aurotrone doctor --repair` can upgrade them explicitly; Gateway startup never upgrades. Restart the watcher or Gateway after upgrading. See [Gog compatibility and upgrades](/cli/webhooks#webhooks-gmail-run).
+Gog builds that support it receive both tokens through child-only environment variables. Older Gog keeps working with command-line arguments and a warning, but the tokens are then visible to other local users with process access; upgrade Gog to remove this exposure. Interactive setup can offer to upgrade unpinned Homebrew installs, and `max doctor --repair` can upgrade them explicitly; Gateway startup never upgrades. Restart the watcher or Gateway after upgrading. See [Gog compatibility and upgrades](/cli/webhooks#webhooks-gmail-run).
 
 After sleep, an overdue renewal runs once. If the listener port is busy during a restart, the watcher retries after 5, 10, and 20 seconds, then logs an error and stops restarting (renewal continues). Stop the conflicting process and restart the Gateway, or disable the Gateway-managed watcher if another service owns the listener.
 
 With `forEach: "messages"`, the Gateway prepares one action per email, up to the 200-item fan-out cap. Gmail-path mappings get a larger request-body allowance from `hooks.gmail.maxBytes`, capped at 32 MiB; oversized batches can still hit limits. See the [Gmail reference](/gateway/config-hooks#gmail-integration) and [fan-out retry behavior](/gateway/config-hooks#hook-retries-and-fan-out).
 
-Do not run `aurotrone webhooks gmail run` or another `gog gmail watch serve` on the same listener while the Gateway-managed watcher runs. Check logs for watch-registration, forwarding, and bind failures; a running serve process does not prove Gmail registration succeeded.
+Do not run `max webhooks gmail run` or another `gog gmail watch serve` on the same listener while the Gateway-managed watcher runs. Check logs for watch-registration, forwarding, and bind failures; a running serve process does not prove Gmail registration succeeded.
 
 ### Manual one-time setup
 

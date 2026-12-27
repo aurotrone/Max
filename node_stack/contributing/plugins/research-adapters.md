@@ -58,7 +58,7 @@ including when the initial `describe` probe receives a retryable refusal.
 The in-process dispatcher preserves canonical authority refusals from its own
 source preparation as structured RPC errors before method work begins. It does
 not reclassify errors from already-entered method work as proof of non-submission.
-`isSessionAccessRefreshingError` from `aurotrone/plugin-sdk/gateway-runtime`
+`isSessionAccessRefreshingError` from `max/plugin-sdk/gateway-runtime`
 recognizes only the canonical temporary session-preparation error. It is a bounded
 retry hint, not a grant. Permanent session revocation remains blocked.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createOwnedTestInstance } from "../plugins/plugin-instance.test-support.js";
 import {
   prepareCandidateModelProfile,
@@ -11,29 +11,29 @@ const selected = {
   provider: "openai",
   modelId: "gpt-5.4",
   wireModelId: "gpt-5.4",
-  runtime: "aurotrone",
+  runtime: "max",
 };
 
 describe("candidate model profile preparation", () => {
   it.each([
-    { defaults: undefined, agent: undefined, id: "aurotrone/gpt-5", source: "class" },
-    { defaults: "auto", agent: undefined, id: "aurotrone/gpt-5", source: "class" },
+    { defaults: undefined, agent: undefined, id: "max/gpt-5", source: "class" },
+    { defaults: "auto", agent: undefined, id: "max/gpt-5", source: "class" },
     {
-      defaults: "aurotrone/base",
+      defaults: "max/base",
       agent: undefined,
-      id: "aurotrone/base",
+      id: "max/base",
       source: "defaults-explicit",
     },
-    { defaults: "aurotrone/base", agent: "auto", id: "aurotrone/gpt-5", source: "class" },
-    { defaults: "auto", agent: "aurotrone/base", id: "aurotrone/base", source: "agent-explicit" },
+    { defaults: "max/base", agent: "auto", id: "max/gpt-5", source: "class" },
+    { defaults: "auto", agent: "max/base", id: "max/base", source: "agent-explicit" },
     {
-      defaults: "aurotrone/gpt-5",
-      agent: "aurotrone/base",
-      id: "aurotrone/base",
+      defaults: "max/gpt-5",
+      agent: "max/base",
+      id: "max/base",
       source: "agent-explicit",
     },
   ])("selects $id from agent=$agent/defaults=$defaults", ({ defaults, agent, id, source }) => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { modelProfile: defaults }, entries: { main: { modelProfile: agent } } },
     };
     const prepared = prepareCandidateModelProfile({ ...selected, config, agentId: "MAIN" });
@@ -56,7 +56,7 @@ describe("candidate model profile preparation", () => {
     });
     expect(modelProfile.resolved.context.modelSizeClass).toBe(modelSizeClass);
     expect(modelProfile.resolved.selection.source).toBe("class");
-    expect(modelProfile.resolved.profileId).toBe("aurotrone/gpt-5");
+    expect(modelProfile.resolved.profileId).toBe("max/gpt-5");
   });
 
   it.each([
@@ -80,7 +80,7 @@ describe("candidate model profile preparation", () => {
   });
 
   it.each([
-    { runtime: "aurotrone", nativeRuntime: "fixture-native" },
+    { runtime: "max", nativeRuntime: "fixture-native" },
     { runtime: "fixture-native", nativeRuntime: undefined },
   ])("does not classify native routes for embedded profiles: %j", ({ runtime, nativeRuntime }) => {
     const { modelProfile } = prepareCandidateModelProfile({
@@ -94,12 +94,12 @@ describe("candidate model profile preparation", () => {
   it.each([
     [1, undefined, undefined, "small", "size"],
     [1_000_000_000, "auto", undefined, "small", "size"],
-    [1_000_000_001, "aurotrone/base", "auto", "small", "size"],
+    [1_000_000_001, "max/base", "auto", "small", "size"],
     [20_000_000_000, undefined, undefined, "small", "size"],
     [20_000_000_001, undefined, undefined, "base", "baseline"],
-    [596_049_920, "aurotrone/base", undefined, "base", "defaults-explicit"],
-    [596_049_920, "aurotrone/small", "aurotrone/base", "base", "agent-explicit"],
-    [undefined, "aurotrone/small", undefined, "small", "defaults-explicit"],
+    [596_049_920, "max/base", undefined, "base", "defaults-explicit"],
+    [596_049_920, "max/small", "max/base", "base", "agent-explicit"],
+    [undefined, "max/small", undefined, "small", "defaults-explicit"],
   ] as const)(
     "selects by trusted total %s and overrides %s / %s",
     (parameterCount, defaults, agent, id, source) => {
@@ -113,21 +113,21 @@ describe("candidate model profile preparation", () => {
         agentId: "main",
         provider: "fixture",
         modelId: "unnamed",
-        runtime: "aurotrone",
+        runtime: "max",
         selectedModel: { parameterCount },
       });
       expect(modelProfile.resolved).toMatchObject({
-        profileId: "aurotrone/" + id,
+        profileId: "max/" + id,
         selection: { source },
       });
       if (id === "small") {
         expect(modelProfile.toolCatalog).toMatchObject({
           mode: "compact",
-          origin: { profileId: "aurotrone/small" },
+          origin: { profileId: "max/small" },
         });
-        expect(modelProfile.workspaceContext?.origin.profileId).toBe("aurotrone/small");
+        expect(modelProfile.workspaceContext?.origin.profileId).toBe("max/small");
         expect(Object.isFrozen(modelProfile.workspaceContext?.defaults.files)).toBe(true);
-        expect(modelProfile.codeMode?.origins.enabled?.profileId).toBe("aurotrone/base");
+        expect(modelProfile.codeMode?.origins.enabled?.profileId).toBe("max/base");
       } else {
         expect(modelProfile.toolCatalog).toBeUndefined();
         expect(modelProfile.workspaceContext).toBeUndefined();
@@ -146,10 +146,10 @@ describe("candidate model profile preparation", () => {
       previous: large,
       selectedModel: { parameterCount: 596_049_920 },
     });
-    expect(tiny.modelProfile.resolved.profileId).toBe("aurotrone/small");
+    expect(tiny.modelProfile.resolved.profileId).toBe("max/small");
     expect(
       prepareCandidateModelProfile({ ...route, previous: tiny }).modelProfile.resolved.profileId,
-    ).toBe("aurotrone/base");
+    ).toBe("max/base");
     expect(
       prepareCandidateModelProfile({
         ...route,
@@ -161,15 +161,15 @@ describe("candidate model profile preparation", () => {
       prepareCandidateModelProfile({
         ...route,
         runtime: "fixture-native",
-        config: { agents: { defaults: { modelProfile: "aurotrone/small" } } },
+        config: { agents: { defaults: { modelProfile: "max/small" } } },
       }),
     ).toThrow("Explicit profile does not apply");
   });
 
   it("invalidates captured selection values and preserves the prior profile", () => {
     const agent: { modelProfile?: string } = {};
-    const config: AurotroneConfig = {
-      agents: { defaults: { modelProfile: "aurotrone/base" }, entries: { main: agent } },
+    const config: MaxConfig = {
+      agents: { defaults: { modelProfile: "max/base" }, entries: { main: agent } },
     };
     const first = prepareCandidateModelProfile({ ...selected, config, agentId: "main" });
     expect(
@@ -183,10 +183,10 @@ describe("candidate model profile preparation", () => {
       previous: first,
     });
     expect(automatic).not.toBe(first);
-    expect(automatic.modelProfile.resolved.profileId).toBe("aurotrone/gpt-5");
-    expect(first.selection).toEqual({ defaults: "aurotrone/base", agent: undefined });
+    expect(automatic.modelProfile.resolved.profileId).toBe("max/gpt-5");
+    expect(first.selection).toEqual({ defaults: "max/base", agent: undefined });
     expect(first.modelProfile.resolved.selection.source).toBe("defaults-explicit");
-    agent.modelProfile = "aurotrone/base";
+    agent.modelProfile = "max/base";
     const authored = prepareCandidateModelProfile({
       ...selected,
       config,
@@ -199,7 +199,7 @@ describe("candidate model profile preparation", () => {
 
   it.each([
     ["unknown/missing", "Unknown profile: unknown/missing"],
-    ["aurotrone/google-gemini-3-5-flash", "Explicit profile does not apply"],
+    ["max/google-gemini-3-5-flash", "Explicit profile does not apply"],
   ])("keeps canonical missing/incompatible errors for %s", (modelProfile, message) => {
     expect(() =>
       prepareCandidateModelProfile({
@@ -232,7 +232,7 @@ describe("candidate model profile preparation", () => {
       wireModelId: "gpt-5.4",
       runtime: "embedded",
       task: "chat",
-      classes: ["aurotrone:gpt-5-prompt"],
+      classes: ["max:gpt-5-prompt"],
     });
   });
 
@@ -291,8 +291,8 @@ describe("candidate model profile preparation", () => {
       policy: { resolveModelProfileClasses: () => [] },
     });
     expect(next).not.toBe(first);
-    expect(next.modelProfile.resolved.profileId).toBe("aurotrone/base");
-    expect(first.modelProfile.resolved.profileId).toBe("aurotrone/gpt-5");
+    expect(next.modelProfile.resolved.profileId).toBe("max/base");
+    expect(first.modelProfile.resolved.profileId).toBe("max/gpt-5");
   });
 
   it("keeps the prepared policy identity when its input object is later changed", () => {
@@ -303,8 +303,8 @@ describe("candidate model profile preparation", () => {
     policy.resolveModelProfileClasses = () => [];
     const next = prepareCandidateModelProfile({ ...selected, policy, previous: first });
     expect(next).not.toBe(first);
-    expect(first.modelProfile.resolved.profileId).toBe("aurotrone/gpt-5");
-    expect(next.modelProfile.resolved.profileId).toBe("aurotrone/base");
+    expect(first.modelProfile.resolved.profileId).toBe("max/gpt-5");
+    expect(next.modelProfile.resolved.profileId).toBe("max/base");
   });
 
   it("replaces a managed artifact binding and reuses the captured runtime binding", () => {
@@ -341,8 +341,8 @@ describe("candidate model profile preparation", () => {
 });
 
 describe("provisional model profile preparation", () => {
-  const config: AurotroneConfig = {
-    agents: { defaults: { modelProfile: "aurotrone/openai-gpt-5" } },
+  const config: MaxConfig = {
+    agents: { defaults: { modelProfile: "max/openai-gpt-5" } },
   };
   const outer = { provider: "anthropic", modelId: "claude-opus-4-1", runtime: "codex" };
 
@@ -381,7 +381,7 @@ describe("provisional model profile preparation", () => {
     expect(
       prepareCandidateModelProfile({ ...selected, runtime: "codex", config }).modelProfile.resolved
         .profileId,
-    ).toBe("aurotrone/openai-gpt-5");
+    ).toBe("max/openai-gpt-5");
     expect(() => prepareCandidateModelProfile({ ...outer, config })).toThrow(
       "Explicit profile does not apply",
     );

@@ -1,5 +1,5 @@
-import { getRootOptionAwareCommandPath } from "aurotrone/plugin-sdk/cli-argv";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { getRootOptionAwareCommandPath } from "max/plugin-sdk/cli-argv";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 
 const descriptor = {
   name: "slackhuddles",
@@ -14,7 +14,7 @@ export const SLACK_HUDDLES_CLI_METADATA = {
   name: "Slack huddles",
   description: "Slack huddles CLI metadata",
   descriptor,
-  register(api: AurotronePluginApi) {
+  register(api: MaxPluginApi) {
     api.registerCli(() => {}, { descriptors: [descriptor] });
   },
 };

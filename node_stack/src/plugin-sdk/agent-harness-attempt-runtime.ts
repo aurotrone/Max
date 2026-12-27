@@ -2,8 +2,8 @@ import path from "node:path";
 import {
   MAX_TIMER_TIMEOUT_MS,
   resolveTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/number-coercion";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
 import { projectChatErrorDetail } from "../../packages/gateway-protocol/src/schema/logs-chat.js";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import {
@@ -23,7 +23,7 @@ import type { AgentHarnessAttemptParamsV2 } from "../agents/harness/types.js";
 import { makeZeroUsageSnapshot } from "../agents/usage.js";
 import type { NormalizedUsage } from "../agents/usage.js";
 import type { SessionModelContextLimits } from "../config/sessions/session-accessor.sqlite-model-context.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { emitAgentEvent } from "../infra/agent-events.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { AssistantMessage, ToolResultMessage, Usage } from "../llm/types.js";
@@ -332,7 +332,7 @@ export function shouldIncludeAgentHarnessRuntimeContext(
 }
 
 export function resolveAgentWorkspaceMemoryRouting(params: {
-  config: AurotroneConfig | undefined;
+  config: MaxConfig | undefined;
   agentId: string | undefined;
   workspaceDir: string;
   toolNames: ReadonlySet<string>;

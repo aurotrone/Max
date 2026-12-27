@@ -1,5 +1,5 @@
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Insertable } from "kysely";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
@@ -8,7 +8,7 @@ import {
   publishSqliteDatabaseAdmission,
   type SqliteDatabaseAdmissionKey,
 } from "../infra/sqlite-database-admission.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import type {
   ConfigHealthEntry,

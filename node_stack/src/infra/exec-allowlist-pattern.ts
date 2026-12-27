@@ -1,6 +1,6 @@
 import path from "node:path";
-import { safeRealpathSync } from "@aurotrone/fs-safe/path";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { safeRealpathSync } from "@max/fs-safe/path";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { escapeRegExp as escapeRegExpLiteral } from "../shared/regexp.js";
 import { expandHomePrefix } from "./home-dir.js";
 

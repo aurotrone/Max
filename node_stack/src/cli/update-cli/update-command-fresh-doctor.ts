@@ -1,7 +1,7 @@
 import os from "node:os";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { resolveAurotroneCliInvocation } from "../../../cli-invocation.mjs";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { resolveMaxCliInvocation } from "../../../cli-invocation.mjs";
 import {
   isUpdateDoctorInspectionReportMode,
   UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR_ENV,
@@ -10,7 +10,7 @@ import {
 } from "../../commands/doctor/shared/update-phase.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
 import { resolveConfigPath, resolveStateDir } from "../../config/paths.js";
-import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot } from "../../config/types.max.js";
 import { resolveGatewayInstallEntrypoint } from "../../daemon/gateway-entrypoint.js";
 import {
   formatDeferredPluginMigration,
@@ -98,7 +98,7 @@ import {
 export async function withPrePluginUpdateDoctorEnv<T>(run: () => Promise<T>): Promise<T> {
   return await withUpdateEnv(
     {
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
+      MAX_UPDATE_IN_PROGRESS: "1",
       [UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR_ENV]: "1",
       [UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE_ENV]: "1",
       [UPDATE_POST_CORE_CONVERGENCE_ENV]: undefined,
@@ -108,7 +108,7 @@ export async function withPrePluginUpdateDoctorEnv<T>(run: () => Promise<T>): Pr
 }
 
 const servesOlderUpdater = () =>
-  Reflect.get(globalThis, Symbol.for("aurotrone.updateCompat.olderUpdater")) === true;
+  Reflect.get(globalThis, Symbol.for("max.updateCompat.olderUpdater")) === true;
 
 export async function runUpdateFinalizationDoctorInFreshProcess(params: {
   phase: "pre-plugin" | "post-plugin";
@@ -147,7 +147,7 @@ export async function runUpdateFinalizationDoctorInFreshProcess(params: {
   assertCurrent();
   const entryPath = params.entryPath ?? (await resolveGatewayInstallEntrypoint(params.root));
   if (!entryPath) {
-    throw new Error("Updated Aurotrone entrypoint not found for post-plugin doctor");
+    throw new Error("Updated Max entrypoint not found for post-plugin doctor");
   }
   assertCurrent();
   const args = [
@@ -253,7 +253,7 @@ export async function runUpdateFinalizationDoctorInFreshProcess(params: {
       ) {
         args.push("--full-integrity-check");
       }
-      const invocation = resolveAurotroneCliInvocation({
+      const invocation = resolveMaxCliInvocation({
         execPath: params.nodeRunner ?? resolveNodeRunner(),
         entryPath,
         execArgv: [],
@@ -459,8 +459,8 @@ export async function runUpdateFinalizationDoctorInFreshProcess(params: {
         ) {
           warning = {
             reason: "doctor-advisory",
-            message: `Post-update plugin Doctor did not complete${exitCode == null ? "" : ` (exit ${exitCode})`}. Run \`aurotrone update repair\` to retry post-update plugin repair.\n${message}`,
-            guidance: ["Run `aurotrone update repair` to retry post-update plugin repair."],
+            message: `Post-update plugin Doctor did not complete${exitCode == null ? "" : ` (exit ${exitCode})`}. Run \`max update repair\` to retry post-update plugin repair.\n${message}`,
+            guidance: ["Run `max update repair` to retry post-update plugin repair."],
           };
           if (doctorStep) {
             doctorStep.advisory = { kind: "recoverable-maintenance", message: warning.message };
@@ -480,7 +480,7 @@ export async function runUpdateFinalizationDoctorInFreshProcess(params: {
     if (doctorResult?.status === "ok" && doctorResult.maintenanceRefusal) {
       const refusal = new DoctorMaintenanceRefusalError(
         doctorResult.warnings?.[0] ??
-          "Doctor maintenance remains pending; run aurotrone doctor --fix.",
+          "Doctor maintenance remains pending; run max doctor --fix.",
         doctorResult.maintenanceRefusal,
         { cause: commandFailure?.error, failureFacts: doctorResult.failureFacts },
       );
@@ -569,7 +569,7 @@ export async function completePostCorePluginUpdate(
       entryPath = await resolveGatewayInstallEntrypoint(params.root);
       assertCurrent();
       if (!entryPath) {
-        throw new Error("Updated Aurotrone entrypoint not found for post-plugin doctor");
+        throw new Error("Updated Max entrypoint not found for post-plugin doctor");
       }
       const freshDoctorRequired =
         pluginUpdate.changed ||
@@ -657,7 +657,7 @@ export async function completePostCorePluginUpdate(
             : {
                 reason,
                 message: `Post-update plugin Doctor did not complete: ${reason}`,
-                guidance: ["Run `aurotrone update repair` to retry post-update plugin repair."],
+                guidance: ["Run `max update repair` to retry post-update plugin repair."],
               },
         ],
       };
@@ -665,7 +665,7 @@ export async function completePostCorePluginUpdate(
   }
 
   assertCurrent();
-  const configSnapshot = await withUpdateEnv({ AUROTRONE_UPDATE_IN_PROGRESS: "0" }, () =>
+  const configSnapshot = await withUpdateEnv({ MAX_UPDATE_IN_PROGRESS: "0" }, () =>
     readConfigFileSnapshot({ observe: false, suppressFutureVersionWarning: true }),
   );
   assertCurrent();

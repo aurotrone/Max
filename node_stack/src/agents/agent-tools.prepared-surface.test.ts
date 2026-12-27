@@ -1,17 +1,17 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import "./test-helpers/fast-bash-tools.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-aurotrone-tools.js";
+import "./test-helpers/fast-max-tools.js";
 import { createWorkerPlacementTools } from "../worker/worker-placement-tools.js";
-import { createAurotroneCodingToolsInternalAsync } from "./agent-tools.async.js";
-import { createAurotroneCodingToolsInternal as buildTools } from "./agent-tools.js";
+import { createMaxCodingToolsInternalAsync } from "./agent-tools.async.js";
+import { createMaxCodingToolsInternal as buildTools } from "./agent-tools.js";
 import { runWithAgentRingZeroTools } from "./agent-tools.ring-zero-context.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
 import * as coreCodingTools from "./core-coding-tools.js";
-import * as pluginTools from "./aurotrone-plugin-tools.js";
-import { createAurotroneTools } from "./aurotrone-tools.js";
+import * as pluginTools from "./max-plugin-tools.js";
+import { createMaxTools } from "./max-tools.js";
 import { projectAgentToolDefinition } from "./prepared-tool-definition.js";
 import { prepareCoreToolPolicy } from "./prepared-tool-surface.js";
 import { createStubTool } from "./test-helpers/agent-tool-stubs.js";
@@ -26,22 +26,22 @@ const baseOptions = (openAuro = false, deny: string[] = []) => ({
     includeBaseCodingTools: !openAuro,
     includeShellTools: !openAuro,
     includeChannelTools: false,
-    includeAurotroneTools: openAuro,
+    includeMaxTools: openAuro,
     includePluginTools: false,
   },
 });
 
-it.each([buildTools, createAurotroneCodingToolsInternalAsync])(
+it.each([buildTools, createMaxCodingToolsInternalAsync])(
   "does not construct globally denied tools and retains host-owned tools (%#)",
   async (build) => {
     const core = vi.spyOn(coreCodingTools, "createCoreCodingTools");
     const plugin = vi
-      .spyOn(pluginTools, "resolveAurotronePluginToolsForOptions")
+      .spyOn(pluginTools, "resolveMaxPluginToolsForOptions")
       .mockReturnValue([]);
     const pluginAsync = vi
-      .spyOn(pluginTools, "resolveAurotronePluginToolsForOptionsAsync")
+      .spyOn(pluginTools, "resolveMaxPluginToolsForOptionsAsync")
       .mockResolvedValue([]);
-    vi.mocked(createAurotroneTools).mockClear();
+    vi.mocked(createMaxTools).mockClear();
     const host = createStubTool("host_ping");
     const options = {
       workspaceDir: tempDirs.make("denied-tools-"),
@@ -52,7 +52,7 @@ it.each([buildTools, createAurotroneCodingToolsInternalAsync])(
     expect(tools.map((tool) => tool.name)).toEqual([host.name]);
     expect(await build({ ...options, includeCoreTools: false })).toEqual([]);
     expect(core.mock.calls.length).toBe(0);
-    expect(vi.mocked(createAurotroneTools).mock.calls.length).toBe(0);
+    expect(vi.mocked(createMaxTools).mock.calls.length).toBe(0);
     expect(plugin.mock.calls.length).toBe(0);
     expect(pluginAsync.mock.calls.length).toBe(0);
   },

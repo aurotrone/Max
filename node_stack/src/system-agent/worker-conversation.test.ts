@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as embedded from "../agents/embedded-agent.js";
 import type { SandboxContext } from "../agents/sandbox/types.js";
@@ -9,20 +9,20 @@ import {
   type SessionPlacementSandboxParams,
 } from "../agents/session-placement-admission.js";
 import * as config from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as selection from "./inference-route.js";
 import { runSystemAgentWorkerConversation } from "./worker-conversation.js";
 
-const cfg: AurotroneConfig = { cloudWorkers: { requiredProfile: "native" } };
+const cfg: MaxConfig = { cloudWorkers: { requiredProfile: "native" } };
 const target = {
   sessionId: "worker-session",
-  sessionKey: "agent:aurotrone:incognito-worker-session",
-  agentId: "aurotrone",
+  sessionKey: "agent:max:incognito-worker-session",
+  agentId: "max",
   sessionFile: "/synthetic/worker-session",
   sessionTarget: {
     sessionId: "worker-session",
-    sessionKey: "agent:aurotrone:incognito-worker-session",
-    agentId: "aurotrone",
+    sessionKey: "agent:max:incognito-worker-session",
+    agentId: "max",
     storePath: "/synthetic/store",
   },
 };
@@ -127,7 +127,7 @@ it("uses the pinned Gateway account for Gateway inference", async () => {
 });
 
 it("uses the configured setup owner when the Gateway has several agents", async () => {
-  const configWithOwner: AurotroneConfig = {
+  const configWithOwner: MaxConfig = {
     ...cfg,
     agents: {
       defaults: { systemAgent: { agentId: "setup" } },

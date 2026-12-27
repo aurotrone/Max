@@ -28,7 +28,7 @@ function captureEvent(
     sourceProcess,
     flowId,
     ts: 1,
-    sourceScope: "aurotrone",
+    sourceScope: "max",
     protocol: "http",
     direction: "outbound",
     kind: "request",
@@ -66,7 +66,7 @@ vi.mock("../proxy-capture/proxy-server.js", async (importOriginal) => ({
       throw new Error("Expected parent-owned capture store");
     }
     await captureStore.recordEvent({
-      ...captureEvent(settings.sessionId, "aurotrone", "flow"),
+      ...captureEvent(settings.sessionId, "max", "flow"),
       path: "/fixture",
     });
     return {
@@ -118,7 +118,7 @@ it.each(["online", "offline"])(
     if (mode === "online") {
       await startOwner();
     }
-    const childRoot = roots.make("aurotrone-capture-child-");
+    const childRoot = roots.make("max-capture-child-");
     const { startDebugProxyServer } = await vi.importActual<
       typeof import("../proxy-capture/proxy-server.js")
     >("../proxy-capture/proxy-server.js");
@@ -132,8 +132,8 @@ it.each(["online", "offline"])(
           type: "capture.recordEvent",
           input: captureEvent(settings.sessionId, "child", "rejected"),
         };
-        const endpoint = `${server.proxyUrl}/.aurotrone/debug-proxy-capture`;
-        const captureEndpoint = new URL(server.captureEnv.AUROTRONE_DEBUG_PROXY_URL);
+        const endpoint = `${server.proxyUrl}/.max/debug-proxy-capture`;
+        const captureEndpoint = new URL(server.captureEnv.MAX_DEBUG_PROXY_URL);
         const token = captureEndpoint.password;
         for (const [authorization, command] of [
           ["Bearer wrong", body],
@@ -161,7 +161,7 @@ it.each(["online", "offline"])(
             HOME: childRoot,
             USERPROFILE: childRoot,
             SystemRoot: process.env.SystemRoot,
-            AUROTRONE_STATE_DIR: childRoot,
+            MAX_STATE_DIR: childRoot,
           },
           {
             proxyUrl: server.proxyUrl,
@@ -173,7 +173,7 @@ it.each(["online", "offline"])(
         const runChild = (env = childEnv, ...args: string[]) =>
           promisify(execFile)(process.execPath, [...entrypoint, ...args], { env });
         const expectNoChildDatabase = () =>
-          expect(fs.stat(path.join(childRoot, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
+          expect(fs.stat(path.join(childRoot, "state", "max.sqlite"))).rejects.toMatchObject({
             code: "ENOENT",
           });
         expect(resolveDebugProxySettings(childEnv).proxyUrl).toBe(server.proxyUrl);
@@ -187,7 +187,7 @@ it.each(["online", "offline"])(
         await expect(
           runChild({
             ...childEnv,
-            AUROTRONE_DEBUG_PROXY_URL: invalidEndpoint.toString(),
+            MAX_DEBUG_PROXY_URL: invalidEndpoint.toString(),
           }),
         ).rejects.toThrow(/refused capture|credentials are missing/);
         await expectNoChildDatabase();

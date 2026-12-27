@@ -15,7 +15,7 @@ const report = {
 };
 function classify(left: Cell, right: Cell) {
   const cell = (overrides: Cell): HarnessRuntimeParityCell => ({
-    runtime: "aurotrone",
+    runtime: "max",
     transcriptBytes: text,
     toolCalls: [],
     finalText: "same",

@@ -1,14 +1,14 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { OutboundMediaAccess } from "aurotrone/plugin-sdk/media-runtime";
-import { resolveExpiresAtMsFromDurationMs } from "aurotrone/plugin-sdk/number-runtime";
+import type { OutboundMediaAccess } from "max/plugin-sdk/media-runtime";
+import { resolveExpiresAtMsFromDurationMs } from "max/plugin-sdk/number-runtime";
 import {
   createHostedOutboundMediaStore,
   type HostedOutboundMediaChunkRecord,
   type HostedOutboundMediaMetaRecord,
   type HostedOutboundMediaStore,
-} from "aurotrone/plugin-sdk/outbound-media";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
-import { resolveWebhookPath } from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/outbound-media";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
+import { resolveWebhookPath } from "max/plugin-sdk/webhook-ingress";
 import { getZaloRuntime } from "./runtime.js";
 import { ZALO_OUTBOUND_MEDIA_TTL_MS } from "./timeouts.js";
 

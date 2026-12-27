@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate, setTimeout } from "node:timers/promises";
-import { filterStringRecord } from "@aurotrone/normalization-core/record-coerce";
+import { filterStringRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as temporaryState from "../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../infra/tmp-max-dir.js";
 import { mergeGatewayServiceEnv } from "./service-env-merge.js";
 import { buildServiceEnvironment } from "./service-env.js";
 import {
@@ -17,7 +17,7 @@ import type { GatewayServiceEnv, SystemdServiceReadBinding } from "./service-typ
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
-let env: { HOME: string; AUROTRONE_PROFILE: string };
+let env: { HOME: string; MAX_PROFILE: string };
 let entered: ReturnType<typeof createDeferred<void>>;
 let release: ReturnType<typeof createDeferred<void>>;
 let binding: ReturnType<typeof readBinding>;
@@ -26,8 +26,8 @@ beforeEach(async () => {
   const root = await fs.realpath(dirs.make("native-operation-"));
   const control = path.join(root, "control");
   await fs.mkdir(control, { mode: 0o700 });
-  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
-  env = { HOME: root, AUROTRONE_PROFILE: path.basename(root).toLowerCase() };
+  vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
+  env = { HOME: root, MAX_PROFILE: path.basename(root).toLowerCase() };
   entered = createDeferred();
   release = createDeferred();
   binding = readBinding();
@@ -109,7 +109,7 @@ it("serializes the same systemd unit across alternate definition homes", async (
 });
 
 const readBinding = () => ({
-  unit: "aurotrone-gateway.service",
+  unit: "max-gateway.service",
   managerUid: 1000,
   destination: ":1.0",
   verify: vi.fn(),
@@ -119,12 +119,12 @@ const readBinding = () => ({
 
 it.each([false, true])("retains nested reads: installed=%s", async (installed) => {
   if (installed) {
-    env.AUROTRONE_PROFILE = "personal";
+    env.MAX_PROFILE = "personal";
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
   }
   const inspectionEnv = installed
     ? mergeGatewayServiceEnv(env, {
-        programArguments: [process.execPath, "/opt/aurotrone/aurotrone.mjs", "gateway"],
+        programArguments: [process.execPath, "/opt/max/Max.mjs", "gateway"],
         environment: filterStringRecord(
           buildServiceEnvironment({ env, port: 18789, platform: "linux" }),
         ),

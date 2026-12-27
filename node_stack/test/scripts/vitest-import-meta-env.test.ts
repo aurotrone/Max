@@ -2,7 +2,7 @@
 
 import { expect, it, vi } from "vitest";
 
-it.each(["AUROTRONE_VITEST_ENV_DELETE", "DEV", "PROD", "SSR"])(
+it.each(["MAX_VITEST_ENV_DELETE", "DEV", "PROD", "SSR"])(
   "deletes %s from the current environment through stubEnv",
   (key) => {
     const original = process.env;
@@ -11,7 +11,7 @@ it.each(["AUROTRONE_VITEST_ENV_DELETE", "DEV", "PROD", "SSR"])(
       vi.stubEnv(key, undefined);
       expect(process.env[key]).toBeUndefined();
       expect(key in import.meta.env).toBe(false);
-      if (key !== "AUROTRONE_VITEST_ENV_DELETE") {
+      if (key !== "MAX_VITEST_ENV_DELETE") {
         expect(import.meta.env[key]).toBe(false);
       }
     } finally {
@@ -23,7 +23,7 @@ it.each(["AUROTRONE_VITEST_ENV_DELETE", "DEV", "PROD", "SSR"])(
 
 it("unstubs an originally absent key from the current environment", () => {
   const original = process.env;
-  const key = "AUROTRONE_VITEST_ENV_RESTORE";
+  const key = "MAX_VITEST_ENV_RESTORE";
   try {
     process.env = { ...original };
     delete process.env[key];

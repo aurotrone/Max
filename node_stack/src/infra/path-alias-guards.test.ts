@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { assertNoPathAliasEscape } from "@aurotrone/fs-safe/advanced";
+import { assertNoPathAliasEscape } from "@max/fs-safe/advanced";
 import { describe, expect, it } from "vitest";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 
 async function withAliasRoot(cb: (root: string) => Promise<void>): Promise<void> {
-  await withTestDir({ prefix: "aurotrone-path-alias-", subdir: "root" }, cb);
+  await withTestDir({ prefix: "max-path-alias-", subdir: "root" }, cb);
 }
 
 describe("assertNoPathAliasEscape", () => {

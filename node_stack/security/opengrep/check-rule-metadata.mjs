@@ -86,7 +86,7 @@ export function validateRuleMetadata(rules) {
 
     const advisoryUrl = String(metadata["advisory-url"] ?? "");
     const expectedGhsaUrl = GHSA_RE.test(advisoryId)
-      ? `https://github.com/aurotrone/aurotrone/security/advisories/${advisoryId}`
+      ? `https://github.com/max/Max/security/advisories/${advisoryId}`
       : "";
     if (!hasRuleMetadataText(advisoryUrl)) {
       violations.push(`${label}: missing metadata.advisory-url`);

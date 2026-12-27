@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/config.js";
+import type { MaxConfig } from "../../../config/config.js";
 import * as gatewayWork from "../../../process/gateway-work-admission.js";
 import type {
   GatewayClient,
@@ -13,7 +13,7 @@ import { resolveSessionMutationAuthorizationAsync } from "../../session-sharing-
 type TalkHandlerCallOptions = {
   params: Record<string, unknown>;
   respond: RespondFn;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   context?: unknown;
   client?: unknown;
   id?: string;

@@ -1,4 +1,4 @@
-import { formatByteSize } from "@aurotrone/normalization-core";
+import { formatByteSize } from "@max/normalization-core";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import type { SqliteWalHealth } from "../infra/sqlite-wal.js";
 
@@ -26,6 +26,6 @@ export function formatSqliteWalHealthWarning(
     `${health.consecutiveBlocked} consecutive blocked observations`,
     `observed ${new Date(health.observedAtMs).toISOString()}`,
     ...(health.error ? [sanitizeTerminalText(health.error)] : []),
-    "Restart the Gateway with aurotrone gateway restart; report with aurotrone status --deep output.",
+    "Restart the Gateway with max gateway restart; report with max status --deep output.",
   ].join(" · ");
 }

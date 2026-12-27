@@ -34,7 +34,7 @@ async function runScenario(
         for (const [key, entry, file] of [
           ["startup", "scripts/bench-gateway-startup.ts", "gateway-startup-bench.json"],
           ["concurrency", "scripts/bench-gateway-concurrency.ts", "gateway-concurrency-bench.json"],
-          ["qa", "aurotrone qa", "qa-suite/qa-suite-summary.json"],
+          ["qa", "max qa", "qa-suite/qa-suite-summary.json"],
         ] as const) {
           if (key in reports && entry.split(" ").every((arg) => args.includes(arg))) {
             const target = path.join(outputDir, file);
@@ -181,9 +181,9 @@ it("does not prebuild private QA dist when the required entries already exist", 
       cwd,
       env: {
         HOME: "/real/user/home",
-        AUROTRONE_CONFIG_PATH: "/real/user/.aurotrone/aurotrone.json",
-        AUROTRONE_HOME: "/real/user/home",
-        AUROTRONE_STATE_DIR: "/real/user/.aurotrone",
+        MAX_CONFIG_PATH: "/real/user/.max/Max.json",
+        MAX_HOME: "/real/user/home",
+        MAX_STATE_DIR: "/real/user/.max",
       },
       reports: { qa: qaSummary() },
     },
@@ -198,9 +198,9 @@ it("does not prebuild private QA dist when the required entries already exist", 
   expect(calls.some((call) => call.args[0] === "scripts/build-all.mts")).toBe(false);
   expect(calls[0]?.env).toMatchObject({
     HOME: path.join(outputDir, "qa-state-root", "home"),
-    AUROTRONE_CONFIG_PATH: path.join(outputDir, "qa-state-root", "state", "aurotrone.json"),
-    AUROTRONE_HOME: path.join(outputDir, "qa-state-root", "home"),
-    AUROTRONE_STATE_DIR: path.join(outputDir, "qa-state-root", "state"),
+    MAX_CONFIG_PATH: path.join(outputDir, "qa-state-root", "state", "max.json"),
+    MAX_HOME: path.join(outputDir, "qa-state-root", "home"),
+    MAX_STATE_DIR: path.join(outputDir, "qa-state-root", "state"),
     PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: "false",
     USERPROFILE: path.join(outputDir, "qa-state-root", "home"),
   });

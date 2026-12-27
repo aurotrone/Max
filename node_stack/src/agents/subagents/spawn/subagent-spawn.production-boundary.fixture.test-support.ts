@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, vi } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "../../../config/config.js";
 import {
   loadSessionEntry,
@@ -34,9 +34,9 @@ import { prepareUserProfileCatalog } from "../../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../../state/user-profiles.js";
 import { createTestRegistry } from "../../../test-utils/channel-plugins.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import type { AdmittedRunOperatorAuthority } from "../../admitted-run-context.js";
 import { prepareOperatorModelPolicy } from "../../operator-model-policy.js";
 import { refreshPreparedModelRuntimeSnapshots } from "../../prepared-model-runtime.js";
@@ -79,9 +79,9 @@ vi.mock("../../embedded-agent.js", async () => {
 export function installSpawnBoundaryFixture() {
   const parentSessionKey = "agent:main:subagent:production-boundary-parent";
   const parentRunId = "production-boundary-parent";
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let stateDir = "";
-  let runtimeConfig: AurotroneConfig;
+  let runtimeConfig: MaxConfig;
   let settleRootWork: ReturnType<typeof observeRootWork>;
   let releaseProfileCatalog: (() => void) | undefined;
   const gatewayResources: LegacyPluginSdkResourceHost[] = [];
@@ -255,7 +255,7 @@ export function installSpawnBoundaryFixture() {
   }
 
   async function configure(
-    next: AurotroneConfig | ((config: AurotroneConfig) => AurotroneConfig),
+    next: MaxConfig | ((config: MaxConfig) => MaxConfig),
     useSnapshot = true,
   ) {
     runtimeConfig = typeof next === "function" ? next(runtimeConfig) : next;
@@ -268,7 +268,7 @@ export function installSpawnBoundaryFixture() {
   }
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       label: "spawn-production-boundary",
       prepareProfileCatalog: true,
     });

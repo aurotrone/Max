@@ -3,9 +3,9 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { loadExecApprovalsReadOnly } from "./exec-approvals-store.js";
 import { openLegacyAuditRawCheckpointStore } from "./state-migrations.audit-checkpoints.js";
 import {
@@ -25,12 +25,12 @@ type MigrationResult = Awaited<ReturnType<typeof autoMigrateLegacyState>>;
 
 async function withDoctorAudit(
   run: (
-    state: AurotroneTestState,
+    state: MaxTestState,
     audit: AuditMigrationFixture,
     migrate: () => ReturnType<typeof autoMigrateLegacyState>,
   ) => Promise<void>,
 ) {
-  await withAurotroneTestState({ label: "audit-skip" }, async (state) => {
+  await withMaxTestState({ label: "audit-skip" }, async (state) => {
     const cfg = { plugins: { enabled: false } };
     await state.writeConfig(cfg);
     await run(state, new AuditMigrationFixture(state.stateDir), () =>
@@ -45,7 +45,7 @@ async function withDoctorAudit(
   });
 }
 
-const seedApprovals = (state: AurotroneTestState) =>
+const seedApprovals = (state: MaxTestState) =>
   state.writeJson("exec-approvals.json", {
     version: 1,
     defaults: { security: "allowlist", ask: "on-miss" },
@@ -127,8 +127,8 @@ it.each([
     });
     const guidance =
       shape === "hard links unavailable"
-        ? [source, "AUROTRONE_STATE_DIR=", state.stateDir, "aurotrone doctor --fix"]
-        : ["https://docs.aurotrone.ai/cli/update/repair-and-recovery"];
+        ? [source, "MAX_STATE_DIR=", state.stateDir, "max doctor --fix"]
+        : ["https://docs.max.ai/cli/update/repair-and-recovery"];
     for (const part of guidance) {
       expect(result.warnings.join("\n")).toContain(part);
     }

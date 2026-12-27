@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, vi } from "vitest";
 import { configureMemoryCoreStateForTests, resetMemoryCoreStateForTests } from "../test-helpers.js";
 
-vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (original) => {
+vi.mock("max/plugin-sdk/file-access-runtime", async (original) => {
   const { createMemoryObservationHarness } = await import("./watcher-test-support.js");
   return {
-    ...(await original<typeof import("aurotrone/plugin-sdk/file-access-runtime")>()),
+    ...(await original<typeof import("max/plugin-sdk/file-access-runtime")>()),
     watch: createMemoryObservationHarness().watch,
   };
 });

@@ -157,9 +157,9 @@ describe("agents skills panel (browser)", () => {
     const onClear = vi.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(retry.promise);
     const view = mountSkills(
       [
-        createSkill({ name: "github", source: "aurotrone-managed" }),
-        createSkill({ name: "weather", source: "aurotrone-managed" }),
-        createSkill({ name: "learned", source: "aurotrone-workshop" }),
+        createSkill({ name: "github", source: "max-managed" }),
+        createSkill({ name: "weather", source: "max-managed" }),
+        createSkill({ name: "learned", source: "max-workshop" }),
       ],
       {
         onClear,
@@ -338,8 +338,8 @@ describe("agents skills panel (browser)", () => {
 
   it("retains Unicode matching controls and restores raw skills after clearing", async () => {
     const view = mountSkills([
-      createSkill({ name: "Cafe\u0301 match", source: "aurotrone-bundled", bundled: true }),
-      createSkill({ name: "Installed Distractor", source: "aurotrone-managed" }),
+      createSkill({ name: "Cafe\u0301 match", source: "max-bundled", bundled: true }),
+      createSkill({ name: "Installed Distractor", source: "max-managed" }),
     ]);
     const { container, params } = view;
     await waitForSolid(() =>
@@ -381,8 +381,8 @@ describe("agents skills panel (browser)", () => {
     async (scope) => {
       const view = mountSkills(
         [
-          createSkill({ name: "Café skill", source: "aurotrone-managed" }),
-          createSkill({ name: "Unrelated skill", source: "aurotrone-managed" }),
+          createSkill({ name: "Café skill", source: "max-managed" }),
+          createSkill({ name: "Unrelated skill", source: "max-managed" }),
         ],
         { filter: scope === "initial" ? "Cafe\u0301" : "" },
       );
@@ -421,7 +421,7 @@ describe("agents skills panel (browser)", () => {
 
   it("retires optimistic reset presentation when the selected agent changes", async () => {
     const completion = deferred();
-    const view = mountSkills([createSkill({ name: "github", source: "aurotrone-managed" })], {
+    const view = mountSkills([createSkill({ name: "github", source: "max-managed" })], {
       configForm: { agents: { entries: { main: { skills: [] }, research: { skills: [] } } } },
       onClear: () => completion.promise,
     });
@@ -450,10 +450,10 @@ describe("agents skills panel (browser)", () => {
       const inherited = mode === "inherited";
       const skills = inherited
         ? [
-            createSkill({ name: "github", source: "aurotrone-managed" }),
+            createSkill({ name: "github", source: "max-managed" }),
             createSkill({
               name: "weather",
-              source: "aurotrone-managed",
+              source: "max-managed",
               blockedByAgentFilter: true,
               modelVisible: false,
               commandVisible: false,

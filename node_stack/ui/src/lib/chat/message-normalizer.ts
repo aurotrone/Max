@@ -1,11 +1,11 @@
-import { mediaKindFromMime } from "@aurotrone/media-core/constants";
+import { mediaKindFromMime } from "@max/media-core/constants";
 import {
   asFiniteNumber,
   asNonNegativeFiniteNumber,
-} from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord, readStringField } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { parseAgentSessionKeyParts } from "@aurotrone/session-url-contract";
+} from "@max/normalization-core/number-coercion";
+import { asOptionalRecord, readStringField } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { parseAgentSessionKeyParts } from "@max/session-url-contract";
 import { stripInboundMetadata } from "../../../../src/auto-reply/reply/strip-inbound-meta.js";
 import { stripUserEnvelopeForDisplay } from "../../../../src/auto-reply/reply/user-envelope-display.js";
 import {
@@ -97,7 +97,7 @@ function normalizeImageContentBlock(
       ],
     };
   }
-  if (item.type === "aurotrone_pairing_qr") {
+  if (item.type === "max_pairing_qr") {
     return {
       type: "image",
       sources: [
@@ -445,7 +445,7 @@ export function normalizeMessage(message: unknown): NormalizedMessage {
         : undefined;
   const contentItems = Array.isArray(contentRaw) ? contentRaw : null;
   const isAssistantMessage = role === "assistant";
-  const delivery = isAssistantMessage ? readMessageDelivery(m.aurotroneDelivery) : undefined;
+  const delivery = isAssistantMessage ? readMessageDelivery(m.maxDelivery) : undefined;
   const projectedCanvasPreviews = (contentItems ?? []).flatMap((value) => {
     const preview = readCanvasContentPreview(value);
     return preview ? [preview] : [];
@@ -455,7 +455,7 @@ export function normalizeMessage(message: unknown): NormalizedMessage {
   let audioAsVoice = false;
   let replyTarget = resolveDeliveryReplyTarget(delivery);
   const normalizeText = (text: string, block = false): MessageContentItem[] => {
-    if (!isAssistantMessage || asOptionalRecord(m["__aurotrone"])?.catalogSource === true) {
+    if (!isAssistantMessage || asOptionalRecord(m["__max"])?.catalogSource === true) {
       return [{ type: "text", text, ...(block ? { name: undefined, args: undefined } : {}) }];
     }
     audioAsVoice = delivery?.audioAsVoice === true;
@@ -595,7 +595,7 @@ export function normalizeMessage(message: unknown): NormalizedMessage {
           (type === "input_text" && (role === "user" || isAssistantMessage)) ||
           (type === "output_text" && isAssistantMessage))
       ) {
-        return isAssistantMessage && item.aurotroneFallback === true
+        return isAssistantMessage && item.maxFallback === true
           ? []
           : normalizeText(text, true);
       }
@@ -616,7 +616,7 @@ export function normalizeMessage(message: unknown): NormalizedMessage {
 
   const timestamp = asFiniteNumber(m.timestamp) ?? Date.now();
   const id = readStringField(m, "id");
-  const openAuroMeta = asOptionalRecord(m["__aurotrone"]);
+  const openAuroMeta = asOptionalRecord(m["__max"]);
   const structuredReplyToId = readStringField(openAuroMeta, "replyToId")?.trim() ?? "";
   if (structuredReplyToId) {
     replyTarget = { kind: "id", id: structuredReplyToId };

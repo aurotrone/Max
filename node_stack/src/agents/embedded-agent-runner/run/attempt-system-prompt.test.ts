@@ -3,7 +3,7 @@ import {
   prependSystemPromptAdditionAfterCacheBoundary,
   splitSystemPromptRelocatableBoundary,
   stripSystemPromptCacheBoundary,
-} from "@aurotrone/ai/internal/shared";
+} from "@max/ai/internal/shared";
 import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   captureAnthropicRequest,
@@ -25,7 +25,7 @@ import {
   registerMainSessionGroupWatch,
   handleSessionStateSessionReset,
 } from "../../../sessions/session-state-events.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { expectText } from "../../../test-utils/text-assertions.js";
 import { normalizeSessionDeliveryState } from "../../../utils/delivery-context.shared.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
@@ -155,7 +155,7 @@ async function preparePermissionPrompt({
     sessionId: "permission-prompt",
     sessionKey: "agent:main:permission-prompt",
     ...session,
-    workspaceDir: "/tmp/aurotrone",
+    workspaceDir: "/tmp/max",
     config: {},
     admittedRunContext: await admitPrompt(),
     toolsAllow: skills?.toolsAllow,
@@ -212,8 +212,8 @@ async function preparePermissionPrompt({
     capabilityToolNames,
     effectiveTools,
     setup: createAttemptSetupFixture({
-      effectiveCwd: "/tmp/aurotrone",
-      effectiveWorkspace: "/tmp/aurotrone",
+      effectiveCwd: "/tmp/max",
+      effectiveWorkspace: "/tmp/max",
       getProviderRuntimeHandle,
       sandboxSessionKey: attempt.sandboxSessionKey ?? attempt.sessionKey ?? attempt.sessionId,
     }),
@@ -256,16 +256,16 @@ describe("buildAttemptSystemPrompt", () => {
   registerParityHostLifecycle();
 
   it("keeps the admitted profile on permission refresh after a config change", async () => {
-    const config = { agents: { defaults: { modelProfile: "aurotrone/base" } } };
+    const config = { agents: { defaults: { modelProfile: "max/base" } } };
     const runtimePlan = buildAgentRuntimePlan({
       config,
       provider: "openai",
       modelId: "gpt-5.6-luna",
-      workspaceDir: "/tmp/aurotrone",
+      workspaceDir: "/tmp/max",
       providerRuntimeHandle: {
         provider: "openai",
         modelId: "gpt-5.6-luna",
-        workspaceDir: "/tmp/aurotrone",
+        workspaceDir: "/tmp/max",
         prepared: true,
       },
     });
@@ -273,7 +273,7 @@ describe("buildAttemptSystemPrompt", () => {
     const result = await preparePermissionPrompt({ attemptOverrides: { runtimePlan, config } });
     const expected = {
       status: "resolved",
-      profileId: "aurotrone/base",
+      profileId: "max/base",
       selectionSource: "defaults-explicit",
     };
     expect(result.prepared.systemPromptReport?.modelProfile).toMatchObject(expected);
@@ -282,7 +282,7 @@ describe("buildAttemptSystemPrompt", () => {
   });
 
   it("prepares current public links without materializing saved prompt snapshots", async () => {
-    await withAurotroneTestState({ label: "prompt-link-projection" }, async ({ env }) => {
+    await withMaxTestState({ label: "prompt-link-projection" }, async ({ env }) => {
       const config = { gateway: { publicOrigin: "https://gateway.example" } };
       setRuntimeConfigSnapshot(config);
       const store = entryFixture(env, "dashboard:public-link");
@@ -341,7 +341,7 @@ describe("buildAttemptSystemPrompt", () => {
   it.each(["conversation", "ephemeral", "persistent", "leaf"] as const)(
     "preserves the provider prefix and standing policy across %s follow-ups",
     async (kind) =>
-      withAurotroneTestState({ label: `suffix-${kind}` }, async () => {
+      withMaxTestState({ label: `suffix-${kind}` }, async () => {
         const config = { agents: { defaults: { subagents: { maxSpawnDepth: 2 } } } };
         setRuntimeConfigSnapshot(config);
         const childSessionKey = `agent:main:subagent:prefix-${kind}`;
@@ -458,7 +458,7 @@ describe("buildAttemptSystemPrompt", () => {
   );
 
   it("keeps watched membership and titles out of the system prefix across turns and refresh", async () => {
-    await withAurotroneTestState({ label: "watched-turn-context" }, async () => {
+    await withMaxTestState({ label: "watched-turn-context" }, async () => {
       setRuntimeConfigSnapshot({});
       const sessionKey = "agent:main:main";
       const groupKey = "agent:main:telegram:group:fixture";
@@ -557,7 +557,7 @@ describe("buildAttemptSystemPrompt", () => {
     expectText(prepared.systemPromptText, [
       "Current model identity: openai/gpt-5.6-luna.",
       "`web_search` is unavailable until web search is configured",
-      "aurotrone configure --section web",
+      "max configure --section web",
     ]);
     missing = false;
     expect(await refreshSystemPrompt(prepared.systemPromptText, [read])).not.toContain(
@@ -902,7 +902,7 @@ describe("buildAttemptSystemPrompt", () => {
   });
 
   it("keeps literal workspace examples byte-stable across permission refreshes", async () => {
-    const content = "<!-- aurotrone:attempt:STABLE -->\nexample\n<!-- /aurotrone:attempt:STABLE -->";
+    const content = "<!-- max:attempt:STABLE -->\nexample\n<!-- /max:attempt:STABLE -->";
     const { prepared, read, refreshSystemPrompt } = await preparePermissionPrompt({
       contextFiles: [{ path: "AGENTS.md", content }],
     });
@@ -911,14 +911,14 @@ describe("buildAttemptSystemPrompt", () => {
     expect(Buffer.byteLength(second) - Buffer.byteLength(first)).toBe(0);
     expect(second).toBe(first);
     expect(second).toContain(content);
-    expect(second.replace(content, "")).not.toContain("aurotrone:attempt:");
+    expect(second.replace(content, "")).not.toContain("max:attempt:");
     const { payload } = await captureAnthropicRequest("transport", {
       context: {
         systemPrompt: second,
         messages: [{ role: "user", content: "Hello", timestamp: 1 }],
       },
     });
-    expect(JSON.stringify(payload.system).match(/aurotrone:attempt:/g)).toHaveLength(2);
+    expect(JSON.stringify(payload.system).match(/max:attempt:/g)).toHaveLength(2);
   });
 
   it.each(["replace", "append"] as const)(
@@ -1091,7 +1091,7 @@ describe("buildAttemptSystemPrompt", () => {
     expect(split?.relocatable).not.toContain("## Workspace permissions");
     expect(split?.remainingPrompt).toContain("## Workspace permissions");
     expect(stripSystemPromptCacheBoundary(refreshed)).not.toContain(
-      "AUROTRONE-RELOCATABLE-BOUNDARY",
+      "MAX-RELOCATABLE-BOUNDARY",
     );
   });
 
@@ -1130,7 +1130,7 @@ describe("buildAttemptSystemPrompt", () => {
     "prepares only the required ambient context for %s",
     async (_label, modelRun, promptMode, detached, disableTools, ambient) => {
       const resolveRuntime = vi.spyOn(runtimePrompt, "resolveAgentRuntimePrompt");
-      const resolveReferences = vi.spyOn(referencePaths, "resolveAurotroneReferencePaths");
+      const resolveReferences = vi.spyOn(referencePaths, "resolveMaxReferencePaths");
       const { prepared, getProviderRuntimeHandle } = await preparePermissionPrompt({
         suppliedTools: [],
         isRawModelRun: modelRun === true || promptMode === "none",

@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { chromium, type CDPSession, type Page } from "playwright";
 import { buildSandboxHostPath } from "../src/agents/sandbox-host.ts";
 import { createControlUiE2eArtifactDir } from "../ui/src/test-helpers/control-ui-e2e-artifacts.ts";
@@ -513,7 +513,7 @@ try {
     const resolved = path.resolve(directory);
     const html = await readFile(path.join(resolved, "index.html"), "utf8");
     const raw = html.match(
-      /globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
+      /globalThis\.MAX_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
     )?.[1];
     if (!raw) {
       throw new Error(`Missing build identity: ${directory}`);
@@ -899,7 +899,7 @@ try {
                 values["projection-counts"],
               );
               if (scenario.route !== "/instance-resource-fixture.html") {
-                await page.waitForFunction(() => window.aurotroneControlUi !== undefined);
+                await page.waitForFunction(() => window.maxControlUi !== undefined);
                 await settleSidebarBackgroundWork(page);
               }
             }
@@ -910,7 +910,7 @@ try {
             await page.evaluate(() => document.fonts.ready.then(() => undefined));
             await settle(page);
             const activePet = await page.evaluate(
-              () => document.querySelector("aurotrone-lobster-pet .lobster-pet__body") !== null,
+              () => document.querySelector("max-lobster-pet .lobster-pet__body") !== null,
             );
             if (activePet) {
               throw new Error("Warm interaction fixture must disable unrelated pet visits");
@@ -1159,7 +1159,7 @@ try {
             await page.evaluate(() => performance.mark("interaction:start"));
             if (values["graph-counts"]) {
               await page.evaluate((label) => {
-                const graph = Reflect.get(window, "__aurotroneReactiveGraph");
+                const graph = Reflect.get(window, "__maxReactiveGraph");
                 if (!graph) {
                   throw new Error("--graph-counts requires the explicit reactive graph build");
                 }
@@ -1175,7 +1175,7 @@ try {
             await page.evaluate(() => performance.mark("interaction:end"));
             if (values["graph-counts"]) {
               const graph = await page.evaluate(() =>
-                Reflect.get(window, "__aurotroneReactiveGraph").stop(),
+                Reflect.get(window, "__maxReactiveGraph").stop(),
               );
               const artifact = `${artifactPrefix}.reactive-graph.json`;
               await writeFile(path.join(artifactDir, artifact), JSON.stringify(graph, null, 2));

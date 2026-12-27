@@ -13,12 +13,12 @@ import { RESOLVE_AGENT_GIT } from "./agent-git-shim.js";
 import {
   createSourceCliFixture,
   withSourceCliParent,
-} from "./aurotrone-cli-invocation.test-support.js";
+} from "./max-cli-invocation.test-support.js";
 import {
   clearGatewayAgentCliShim,
   mergeGatewayAgentCliPath,
   prepareGatewayAgentCliShim,
-} from "./aurotrone-cli-shim.js";
+} from "./max-cli-shim.js";
 
 afterEach(clearGatewayAgentCliShim);
 
@@ -64,7 +64,7 @@ it.skipIf(process.platform === "win32")(
       expect(result.stdout).toMatch(/^git version /);
       expect((await fs.stat(agent)).mode & 0o777).toBe(0o755);
       expect(await fs.readFile(path.join(agent, "container", "git"), "utf8")).toBe(
-        "#!/bin/sh\n. /tmp/aurotrone-agent-git/git\n",
+        "#!/bin/sh\n. /tmp/max-agent-git/git\n",
       );
     }),
 );
@@ -113,7 +113,7 @@ it.skipIf(process.platform === "win32")("selects the same native Git as the shel
 
 async function createGitExecTool(root: string, cwd: string) {
   const fixture = await createSourceCliFixture(root);
-  await withEnvAsync({ AUROTRONE_STATE_DIR: path.join(root, "state") }, () =>
+  await withEnvAsync({ MAX_STATE_DIR: path.join(root, "state") }, () =>
     withSourceCliParent(fixture, prepareGatewayAgentCliShim),
   );
   return createExecTool({
@@ -425,7 +425,7 @@ PY`,
       expect(await fs.readFile(packet, "utf8")).toBe("");
       const rejected = invoke("show", `${"a".repeat(40)}:file.txt`);
       expect(rejected.status).not.toBe(0);
-      expect(rejected.stderr).toContain("Aurotrone:");
+      expect(rejected.stderr).toContain("Max:");
       expect((await fs.readFile(packet, "utf8")).match(/fetch> want /g)).toHaveLength(1);
     }),
 );
@@ -481,7 +481,7 @@ it.skipIf(process.platform === "win32")(
       expect((await command(["cat-file", "-t", "HEAD"])).aggregated).toBe("commit\n");
       const negative = await command(["merge-base", "--is-ancestor", "HEAD", old]);
       expect(negative.exitCode).toBe(1);
-      expect(negative.aggregated).not.toContain("Aurotrone:");
+      expect(negative.aggregated).not.toContain("Max:");
       for (const [index, args] of [
         ["show", `${old}:file.txt`],
         ["log", "-p", "-1", "HEAD~1"],
@@ -693,7 +693,7 @@ it.skipIf(process.platform === "win32")(
         if (index === 0) {
           const rejected = await command(["fetch", "--no-filter", "peer", "contributor-pr"], base);
           expect(rejected.exitCode, rejected.aggregated).toBe(2);
-          expect(rejected.aggregated).toContain("Aurotrone:");
+          expect(rejected.aggregated).toContain("Max:");
         }
       }
       const shallowFlags = [
@@ -778,7 +778,7 @@ it.skipIf(process.platform === "win32")(
           standalone,
         );
         expect(result.exitCode, result.aggregated).toBe(0);
-        expect(result.aggregated).not.toContain("Aurotrone:");
+        expect(result.aggregated).not.toContain("Max:");
         expect(git(standalone, "rev-list", "--count", "HEAD")).toBe(
           ["2", "3", "85", "84", "85", "1"][index],
         );

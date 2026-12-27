@@ -1,16 +1,16 @@
 {
-  "name": "@aurotrone/memory-host-sdk",
+  "name": "@max/memory-host-sdk",
   "version": "0.0.0-private",
   "private": true,
   "type": "module",
   "dependencies": {
-    "@aurotrone/normalization-core": "workspace:*",
-    "@aurotrone/retry": "workspace:*",
+    "@max/normalization-core": "workspace:*",
+    "@max/retry": "workspace:*",
     "minimatch": "10.2.6",
     "p-map": "7.1.1"
   },
   "devDependencies": {
-    "aurotrone": "workspace:*"
+    "max": "workspace:*"
   },
   "exports": {
     "./runtime-core": "./src/runtime-core.ts",

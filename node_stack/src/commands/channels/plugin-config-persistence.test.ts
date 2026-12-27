@@ -1,30 +1,30 @@
 import fs from "node:fs/promises";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { coerceSecretRef } from "../../config/types.secrets.js";
 import { readSecretStoreValue } from "../../secrets/store/secret-store.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createRuntimeEnv } from "../../test-utils/plugin-runtime-env.js";
 import { persistChannelPluginConfig } from "./plugin-config-persistence.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ prefix: "channel-setup-secrets-", applyEnv: true });
+  state = await createMaxTestState({ prefix: "channel-setup-secrets-", applyEnv: true });
 });
 afterEach(async () => {
   await state.cleanup();
 });
 
 it("saves new channel credentials as resolvable protected refs without migrating other settings", async () => {
-  const previousConfig: AurotroneConfig = {
+  const previousConfig: MaxConfig = {
     secrets: { providers: { protected: { source: "store" } } },
     channels: { discord: { token: "existing-discord-token" } },
   };
   await state.writeConfig(previousConfig);
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     ...previousConfig,
     channels: {
       ...previousConfig.channels,
@@ -40,7 +40,7 @@ it("saves new channel credentials as resolvable protected refs without migrating
   });
 
   const raw = await fs.readFile(state.configPath, "utf8");
-  const saved: AurotroneConfig = JSON.parse(raw);
+  const saved: MaxConfig = JSON.parse(raw);
   const ref = coerceSecretRef(saved.channels?.telegram?.botToken);
   expect(ref).toEqual({ source: "store", provider: "protected", id: expect.any(String) });
   expect(raw).not.toContain("new-telegram-token");

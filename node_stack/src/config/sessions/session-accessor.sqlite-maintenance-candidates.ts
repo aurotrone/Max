@@ -4,7 +4,7 @@ import { engineIndexHint } from "../../infra/database-engine/index-hint.js";
 import { jsonNativeFieldsValid, jsonPickObject } from "../../infra/database-engine/json-values.js";
 import { iterateSqliteQuerySync, sqliteStringSet } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 import { parseSessionEntryJson } from "./session-accessor.sqlite-status.js";
 import { normalizeStoreSessionKey } from "./store-entry.js";
@@ -31,7 +31,7 @@ const maintenanceFields = [
   "delivery",
 ];
 
-function maintenanceCandidates(database: Pick<AurotroneAgentDatabase, "db">) {
+function maintenanceCandidates(database: Pick<MaxAgentDatabase, "db">) {
   const entryJson =
     /* kysely-allow-raw: Fixed column shared by the JSON projections. */ sql.ref("entry_json");
   const projection = (
@@ -76,7 +76,7 @@ export function collectSqliteSessionMaintenanceBaseKeys(
 }
 
 export function readSessionMaintenanceKeyProjection(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionKeys?: readonly string[],
 ): Record<string, SessionEntry> {
   const db = getSessionKysely(database.db);
@@ -102,7 +102,7 @@ export function readSessionMaintenanceKeyProjection(
 }
 
 export function readSessionMaintenanceAgeCandidates(params: {
-  database: Pick<AurotroneAgentDatabase, "db">;
+  database: Pick<MaxAgentDatabase, "db">;
   minimumAgeMs: number | null;
   pruneAfterMs: number;
   archiveDashboardAfterMs: number | null;
@@ -171,7 +171,7 @@ export function readSessionMaintenanceAgeCandidates(params: {
 }
 
 export function readSessionMaintenanceCapCandidates(params: {
-  database: Pick<AurotroneAgentDatabase, "db">;
+  database: Pick<MaxAgentDatabase, "db">;
   activeSessionKeys: readonly string[];
   excludedKeys: ReadonlySet<string>;
   overflow: number;

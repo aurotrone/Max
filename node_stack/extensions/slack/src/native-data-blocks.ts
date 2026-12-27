@@ -1,5 +1,5 @@
-import { readResponseTextLimited } from "aurotrone/plugin-sdk/provider-http";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { readResponseTextLimited } from "max/plugin-sdk/provider-http";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 const SLACK_RESPONSE_URL_BODY_LIMIT_BYTES = 16 * 1024;
 const SLACK_RESPONSE_URL_BODY_TIMEOUT_MS = 30_000;

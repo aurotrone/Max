@@ -27,8 +27,8 @@ for provider examples and precedence.
     entries: {
       main: {
         name: "Main Agent",
-        workspace: "~/.aurotrone/workspace",
-        agentDir: "~/.aurotrone/agents/main/agent",
+        workspace: "~/.max/workspace",
+        agentDir: "~/.max/agents/main/agent",
         model: "anthropic/claude-opus-4-6", // or { primary, fallbacks }
         utilityModel: "openai/gpt-5.4-mini",
         thinkingDefault: "high", // per-agent thinking level override
@@ -47,7 +47,7 @@ for provider examples and precedence.
           emoji: "🦥",
           avatar: "avatars/samantha.png",
         },
-        groupChat: { mentionPatterns: ["@aurotrone"] },
+        groupChat: { mentionPatterns: ["@max"] },
         sandbox: { mode: "off" },
         runtime: {
           type: "acp",
@@ -55,7 +55,7 @@ for provider examples and precedence.
             agent: "codex",
             backend: "acpx",
             mode: "persistent", // persistent | oneshot
-            cwd: "/workspace/aurotrone",
+            cwd: "/workspace/max",
           },
         },
         subagents: { allowAgents: ["*"] },
@@ -91,7 +91,7 @@ for provider examples and precedence.
 - Local workspace-relative `identity.avatar` image files are limited to 2 MB. `http(s)` URLs and `data:` URIs are not checked against the local file-size limit.
 - `identity` derives defaults: `ackReaction` from `emoji`, `mentionPatterns` from `name`/`emoji`.
 - The assistant name shown in chat (Control UI composer, run status, session rows, quoted-reply sender, and `agent.identity.get`) is `identity.name`, then the workspace `IDENTITY.md` name, then the agent's `name`, and only then the default `Assistant`.
-- `subagents.allowAgents`: allowlist of configured agent ids for explicit `sessions_spawn.agentId` targets (`["*"]` = any configured target; default: same agent only). Include the requester id when self-targeted `agentId` calls should be allowed. Stale entries whose agent config was deleted are rejected by `sessions_spawn` and omitted from `agents_list`; run `aurotrone doctor --fix` to clean them up, or add a minimal `agents.entries.*` entry if that target should remain spawnable while inheriting defaults.
+- `subagents.allowAgents`: allowlist of configured agent ids for explicit `sessions_spawn.agentId` targets (`["*"]` = any configured target; default: same agent only). Include the requester id when self-targeted `agentId` calls should be allowed. Stale entries whose agent config was deleted are rejected by `sessions_spawn` and omitted from `agents_list`; run `max doctor --fix` to clean them up, or add a minimal `agents.entries.*` entry if that target should remain spawnable while inheriting defaults.
 - `tools.agentToAgent.send`: optional outgoing target agent IDs or `*` patterns for `sessions_send`. Omit to keep global policy and visibility checks; `[]` denies ordinary cross-agent sends. Matches permit send-only access under narrow visibility without granting history, search, list, status, or session controls. Global agent-to-agent policy and sandbox clamps still apply; same-agent and requester-owned child rules are unchanged. See [send-only configuration](/gateway/config-tools/sessions-and-subagents#per-agent-send-only-access).
 - Sandbox inheritance guard: if the requester session is sandboxed, `sessions_spawn` rejects targets that would run unsandboxed.
 - `subagents.requireAgentId`: when true, block `sessions_spawn` calls that omit `agentId` (forces explicit profile selection; default: false).
@@ -154,8 +154,8 @@ Run multiple isolated agents inside one Gateway. See [Multi-Agent](/concepts/mul
     ownership: "explicit",
     defaults: { systemAgent: { agentId: "home" } },
     entries: {
-      home: { workspace: "~/.aurotrone/workspace-home" },
-      work: { workspace: "~/.aurotrone/workspace-work" },
+      home: { workspace: "~/.max/workspace-home" },
+      work: { workspace: "~/.max/workspace-work" },
     },
   },
   bindings: [
@@ -187,7 +187,7 @@ Run multiple isolated agents inside one Gateway. See [Multi-Agent](/concepts/mul
 
 Within each tier, the first matching `bindings` entry wins.
 
-For `type: "acp"` entries, Aurotrone resolves by exact conversation identity (`match.channel` + account + `match.peer.id`) and does not use the route binding tier order above.
+For `type: "acp"` entries, Max resolves by exact conversation identity (`match.channel` + account + `match.peer.id`) and does not use the route binding tier order above.
 
 ### Per-agent access profiles
 
@@ -198,7 +198,7 @@ For `type: "acp"` entries, Aurotrone resolves by exact conversation identity (`m
   agents: {
     entries: {
       personal: {
-        workspace: "~/.aurotrone/workspace-personal",
+        workspace: "~/.max/workspace-personal",
         sandbox: { mode: "off" },
       },
     },
@@ -215,7 +215,7 @@ For `type: "acp"` entries, Aurotrone resolves by exact conversation identity (`m
   agents: {
     entries: {
       family: {
-        workspace: "~/.aurotrone/workspace-family",
+        workspace: "~/.max/workspace-family",
         sandbox: { mode: "all", scope: "agent", workspaceAccess: "ro" },
         tools: {
           allow: [
@@ -243,7 +243,7 @@ For `type: "acp"` entries, Aurotrone resolves by exact conversation identity (`m
   agents: {
     entries: {
       public: {
-        workspace: "~/.aurotrone/workspace-public",
+        workspace: "~/.max/workspace-public",
         sandbox: { mode: "all", scope: "agent", workspaceAccess: "none" },
         tools: {
           allow: [

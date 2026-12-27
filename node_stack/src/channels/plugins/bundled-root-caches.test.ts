@@ -1,4 +1,4 @@
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 
 vi.mock("../../plugins/bundled-dir.js", async (importOriginal) => {
@@ -6,7 +6,7 @@ vi.mock("../../plugins/bundled-dir.js", async (importOriginal) => {
   return {
     ...actual,
     resolveBundledPluginsDir: (env: NodeJS.ProcessEnv = process.env) =>
-      env.AUROTRONE_BUNDLED_PLUGINS_DIR ?? actual.resolveBundledPluginsDir(env),
+      env.MAX_BUNDLED_PLUGINS_DIR ?? actual.resolveBundledPluginsDir(env),
   };
 });
 
@@ -35,7 +35,7 @@ it("reads bundled channel ids from the active bundled root without re-importing"
   // mock-isolation: Synthetic catalog rows isolate root-cache invalidation from plugin discovery.
   vi.doMock("../../plugins/channel-catalog-registry.js", () => ({
     listChannelCatalogEntries: (params?: { env?: NodeJS.ProcessEnv }) => {
-      const activeRoot = params?.env?.AUROTRONE_BUNDLED_PLUGINS_DIR;
+      const activeRoot = params?.env?.MAX_BUNDLED_PLUGINS_DIR;
       if (activeRoot === rootA) {
         return [{ pluginId: "alpha", channel: { id: "alpha-chat" } }];
       }
@@ -51,10 +51,10 @@ it("reads bundled channel ids from the active bundled root without re-importing"
     "./bundled-ids.js?scope=root-aware-id-cache",
   );
 
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", rootA);
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", rootA);
   expect(bundledIds.listBundledChannelIds()).toEqual(["alpha-chat"]);
 
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", rootB);
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", rootB);
   expect(bundledIds.listBundledChannelIds()).toEqual(["beta-chat"]);
 });
 
@@ -62,7 +62,7 @@ it("reads bootstrap plugins from the active bundled root without re-importing", 
   const rootA = "bootstrap-a";
   const rootB = "bootstrap-b";
   const suffix = () => {
-    const activeRoot = process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
+    const activeRoot = process.env.MAX_BUNDLED_PLUGINS_DIR;
     return activeRoot === rootA ? "A" : activeRoot === rootB ? "B" : "unknown";
   };
 
@@ -80,13 +80,13 @@ it("reads bootstrap plugins from the active bundled root without re-importing", 
 
   const bootstrapRegistry = await loadBootstrap("root-aware-bootstrap-cache");
 
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", rootA);
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", rootA);
   expect(bootstrapRegistry.getBootstrapChannelPlugin("alpha")?.meta.label).toBe("setup-A");
   expect(
     bootstrapRegistry.getBootstrapChannelSecrets("alpha")?.secretTargetRegistryEntries?.[0]?.id,
   ).toBe("setup-alpha-A");
 
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", rootB);
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", rootB);
   expect(bootstrapRegistry.getBootstrapChannelPlugin("beta")?.meta.label).toBe("setup-B");
   expect(
     bootstrapRegistry.getBootstrapChannelSecrets("beta")?.secretTargetRegistryEntries?.[0]?.id,

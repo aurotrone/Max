@@ -1,6 +1,6 @@
 import path from "node:path";
-import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
+import { AgentHarnessPreflightError } from "max/plugin-sdk/agent-harness-runtime";
+import { isIncognitoSessionKey } from "max/plugin-sdk/session-key-runtime";
 import { readCodexSessionMeta } from "../session-catalog-provenance.js";
 import { CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS } from "./attempt-client-cleanup.js";
 import {
@@ -198,7 +198,7 @@ async function preparePendingCodexThreadResume(
   const fail = (reason: string) =>
     new Error(
       `Cannot configure resumed Codex thread ${binding.threadId}: ${reason}. ` +
-        "The thread is preserved; continue it in native Codex or use /new for the current Aurotrone tools.",
+        "The thread is preserved; continue it in native Codex or use /new for the current Max tools.",
     );
   const agentDir = resolveCodexThreadAgentDir(params);
   const localHome = resolveCodexAppServerLocalHomeDir(params.appServer.start, agentDir);
@@ -209,7 +209,7 @@ async function preparePendingCodexThreadResume(
     binding.connectionScope === "supervision" ||
     binding.preserveNativeModel === true
   ) {
-    throw fail("configuration adoption requires an Aurotrone-owned local Codex home");
+    throw fail("configuration adoption requires an Max-owned local Codex home");
   }
   const assertCurrent = captureCodexThreadResumeAuthority(params, binding, "native-process");
   assertCurrent();
@@ -235,7 +235,7 @@ async function preparePendingCodexThreadResume(
     try {
       parseCodexNativeToolCatalog(metadata, binding.threadId, dynamicToolsFingerprint);
     } catch {
-      throw fail("its immutable native tool catalog does not match the current Aurotrone tools");
+      throw fail("its immutable native tool catalog does not match the current Max tools");
     }
     assertCurrent();
     return { ...observation, assertCurrent };

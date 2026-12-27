@@ -1,5 +1,5 @@
 import { constants as zlibConstants, deflateRawSync } from "node:zlib";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { composeTranscriptDisplay } from "../chat/transcript-display-position.js";
 import { readLegacyCompactionMetrics } from "../config/sessions/legacy-compaction-history.js";
 import type {
@@ -8,7 +8,7 @@ import type {
   ChatHistoryResponsePage,
 } from "../config/sessions/session-history-types.js";
 import { jsonUtf8Bytes } from "../infra/json-utf8-bytes.js";
-import { isTranscriptOnlyAurotroneAssistantModel } from "../shared/transcript-only-aurotrone-assistant.js";
+import { isTranscriptOnlyMaxAssistantModel } from "../shared/transcript-only-max-assistant.js";
 import { isNormalizedMessageChannel } from "../utils/message-channel-core.js";
 import { mapChatDisplayMessages } from "./chat-display-projection.map.js";
 import {
@@ -48,7 +48,7 @@ export function enrichChatHistoryCompactionMarkers(
   const checkpointByEntryId = new Map(metrics.map((metric) => [metric.entryId, metric]));
   return mapChatDisplayMessages(messages, (message) => {
     const record = asOptionalRecord(message);
-    const metadata = asOptionalRecord(record?.["__aurotrone"]);
+    const metadata = asOptionalRecord(record?.["__max"]);
     if (metadata?.kind !== "compaction" || typeof metadata.id !== "string") {
       return message;
     }
@@ -63,7 +63,7 @@ export function enrichChatHistoryCompactionMarkers(
     }
     return {
       ...record,
-      __aurotrone: {
+      __max: {
         ...metadata,
         ...(tokensBefore !== undefined ? { tokensBefore } : {}),
         ...(tokensAfter !== undefined ? { tokensAfter } : {}),
@@ -371,7 +371,7 @@ export function encodeChatHistoryResponsePage(
     params.deferChannelUserDisplay &&
     page.messages.some((value) => {
       const message = asOptionalRecord(value);
-      const transport = asOptionalRecord(asOptionalRecord(message?.["__aurotrone"])?.transport);
+      const transport = asOptionalRecord(asOptionalRecord(message?.["__max"])?.transport);
       return (
         message?.role === "user" &&
         typeof transport?.channel === "string" &&
@@ -418,7 +418,7 @@ export function encodeChatHistoryResponsePage(
         modelRanges &&
         row?.role === "assistant" &&
         (row.provider != null || row.model != null) &&
-        !isTranscriptOnlyAurotroneAssistantModel(row.provider, row.model)
+        !isTranscriptOnlyMaxAssistantModel(row.provider, row.model)
       ) {
         modelRanges[modelRangeCount++] = start;
         modelRanges[modelRangeCount++] = offset;

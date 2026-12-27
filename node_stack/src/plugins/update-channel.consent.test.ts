@@ -39,16 +39,16 @@ it.each([
 ] as const)(
   "$source with $review consent protects payload and acceptance",
   async ({ source, review }) => {
-    const root = makeTrackedTempDir("aurotrone-channel-consent", tempDirs);
+    const root = makeTrackedTempDir("max-channel-consent", tempDirs);
     const pluginId = "channel-consent-fixture";
-    const packageName = `@aurotrone/${pluginId}`;
+    const packageName = `@max/${pluginId}`;
     const installedDir = path.join(root, "extensions", pluginId);
     const stagedDir = path.join(root, "stage");
     function writeArtifact(dir: string, version: string, providers: string[]) {
       writeArtifacts(dir, {
-        "package.json": { name: packageName, version, aurotrone: { extensions: ["./index.js"] } },
+        "package.json": { name: packageName, version, max: { extensions: ["./index.js"] } },
         "index.js": `export default () => ${JSON.stringify(version)};`,
-        "aurotrone.plugin.json": {
+        "max.plugin.json": {
           id: pluginId,
           providers,
           kind: "context-engine",
@@ -61,10 +61,10 @@ it.each([
     writeArtifact(stagedDir, "2.0.0", ["existing-provider", "new-provider"]);
     const env = {
       ...process.env,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
+      MAX_STATE_DIR: path.join(root, "state"),
       HOME: root,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
     };
     const previousSurface = resolvePluginArtifactDeclaredSurface(installedDir, env);
     const config = singleInstallConfig(
@@ -174,7 +174,7 @@ it.each([
         const message = result.summary.errors[0]?.message;
         expect(message).not.toContain("payload is missing");
         expect(message).toContain("did not install the replacement plugin payload");
-        expect(message).toContain("aurotrone update repair");
+        expect(message).toContain("max update repair");
         if (source !== "npm") {
           expect(message).toContain(`(AuroHub aurohub:${pluginId}).`);
         }

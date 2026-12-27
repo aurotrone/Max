@@ -3,21 +3,21 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
-import { createAurotroneTestProcess } from "../../test/helpers/aurotrone-test-process.js";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.js";
+import { createMaxTestProcess } from "../../test/helpers/max-test-process.js";
 import {
   readMcpFixtureMessage,
   replyMcpFixtureResult,
   startMcpHttpFixture,
 } from "../agents/agent-bundle-mcp-lifecycle.test-support.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { validateConfigObject } from "../config/validation.js";
 import { NODE_MCP_TOOLS_CALL_COMMAND } from "../infra/node-commands.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
 import { extractAssistantPhaseText } from "../shared/chat-message-content.js";
 import type { NodeListNode } from "../shared/node-list-types.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import {
   connectTestGatewayClient,
   ensurePairedTestGatewayClientIdentity,
@@ -25,7 +25,7 @@ import {
 
 const enabled =
   isLiveTestEnabled() &&
-  process.env.AUROTRONE_LIVE_NODE_INVENTORY === "1" &&
+  process.env.MAX_LIVE_NODE_INVENTORY === "1" &&
   Boolean(process.env.OPENAI_API_KEY);
 const model = "openai/gpt-5.4";
 const displayName = "Inventory Proof Node";
@@ -35,7 +35,7 @@ it.skipIf(!enabled)(
   "discovers and calls tool_129 through a real node daemon and model turn",
   async ({ signal, onTestFinished }) => {
     const evidenceDir = path.resolve(
-      process.env.AUROTRONE_NODE_PROOF_EVIDENCE_DIR ?? ".artifacts/node-inventory-live",
+      process.env.MAX_NODE_PROOF_EVIDENCE_DIR ?? ".artifacts/node-inventory-live",
     );
     await fs.mkdir(evidenceDir, { recursive: true });
     const marker = "NODE_INVENTORY_" + randomUUID();
@@ -87,28 +87,28 @@ it.skipIf(!enabled)(
     const authEnv = Object.fromEntries(
       listKnownProviderAuthEnvVarNamesCore().map((name) => [name, undefined]),
     );
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: profile,
       signal,
       entrypoint: ["dist/index.js", "--profile", profile],
       env: {
         ...authEnv,
         OPENAI_API_KEY: process.env.OPENAI_API_KEY,
-        AUROTRONE_PROFILE: profile,
+        MAX_PROFILE: profile,
         OPENAI_BASE_URL: undefined,
         OPENAI_API_BASE: undefined,
-        AUROTRONE_AGENT_RUNTIME: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_AGENT_RUNTIME: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: "0",
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
       },
       startTimeoutMs: 90_000,
       gracefulShutdownTimeoutMs: 5_000,
     });
     onTestFinished(() => instance.cleanup());
     instance.state.applyEnv();
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       logging: { file: path.join(evidenceDir, "gateway-file.private.log") },
       gateway: {
         mode: "local",
@@ -141,7 +141,7 @@ it.skipIf(!enabled)(
             api: "openai-responses",
             baseUrl: "https://api.openai.com/v1",
             apiKey: { source: "env", provider: "default", id: "OPENAI_API_KEY" },
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             models: [],
           },
         },
@@ -150,7 +150,7 @@ it.skipIf(!enabled)(
     const validation = validateConfigObject(config);
     expect(validation.ok, JSON.stringify(validation)).toBe(true);
     await instance.state.writeConfig(config);
-    instance.env.AUROTRONE_GATEWAY_PORT = String(instance.port);
+    instance.env.MAX_GATEWAY_PORT = String(instance.port);
     const operatorIdentity = await ensurePairedTestGatewayClientIdentity({
       displayName: "Inventory proof operator",
     });
@@ -165,9 +165,9 @@ it.skipIf(!enabled)(
       requestTimeoutMs: 200_000,
     });
     onTestFinished(() => client.stopAndWait());
-    const nodeState = await createAurotroneTestState({
+    const nodeState = await createMaxTestState({
       label: "inventory-node",
-      env: { ...authEnv, AUROTRONE_PROFILE: profile },
+      env: { ...authEnv, MAX_PROFILE: profile },
     });
     onTestFinished(() => nodeState.cleanup());
     await nodeState.writeConfig({
@@ -181,7 +181,7 @@ it.skipIf(!enabled)(
       },
     });
     const nodeLogs: string[] = [];
-    const node = await createAurotroneTestProcess({
+    const node = await createMaxTestProcess({
       argv: [
         process.execPath,
         "dist/index.js",
@@ -200,8 +200,8 @@ it.skipIf(!enabled)(
       cwd: process.cwd(),
       env: {
         ...nodeState.env,
-        AUROTRONE_GATEWAY_TOKEN: instance.gatewayToken,
-        AUROTRONE_GATEWAY_PORT: String(instance.port),
+        MAX_GATEWAY_TOKEN: instance.gatewayToken,
+        MAX_GATEWAY_PORT: String(instance.port),
       },
       signal,
       onError: (error) => nodeLogs.push(error.message),
@@ -280,7 +280,7 @@ it.skipIf(!enabled)(
         { mode: 0o600 },
       );
       expect(waited.status).toBe("ok");
-      expect(history.sessionInfo.agentRuntime?.id).toBe("aurotrone");
+      expect(history.sessionInfo.agentRuntime?.id).toBe("max");
       const assistant = history.messages.filter((message) => message.role === "assistant");
       const encoded = JSON.stringify(assistant);
       expect(encoded).toContain("catalog.search");
@@ -315,7 +315,7 @@ it.skipIf(!enabled)(
       await client.stopAndWait();
       await instance.stopGateway();
       const evidence = {
-        sourceHead: process.env.AUROTRONE_NODE_PROOF_HEAD,
+        sourceHead: process.env.MAX_NODE_PROOF_HEAD,
         realGatewayProcess: typeof gatewayPid === "number" && gatewayPid > 0,
         realNodeHostProcess: typeof nodePid === "number" && nodePid > 0,
         distinctForegroundProcesses: gatewayPid !== nodePid,

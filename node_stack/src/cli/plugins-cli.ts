@@ -41,11 +41,11 @@ const authoringAction = createLazyRuntimeMethodBinder(
 export function registerPluginsCli(program: Command) {
   const plugins = program
     .command("plugins")
-    .description("Manage Aurotrone plugins and extensions")
+    .description("Manage Max plugins and extensions")
     .addHelpText(
       "after",
       () =>
-        `\n${theme.muted("Docs:")} ${formatDocsLink("/cli/plugins", "docs.aurotrone.ai/cli/plugins")}\n`,
+        `\n${theme.muted("Docs:")} ${formatDocsLink("/cli/plugins", "docs.max.ai/cli/plugins")}\n`,
     );
 
   plugins
@@ -148,7 +148,7 @@ export function registerPluginsCli(program: Command) {
       "AuroHub package (optional @version/tag), npm:package, path/archive, or marketplace plugin name",
     )
     .option("-l, --link", "Link a local path instead of copying", false)
-    .option("--bundled", "Install the copy included with Aurotrone")
+    .option("--bundled", "Install the copy included with Max")
     .option(
       "--force",
       "Confirm non-AuroHub sources and overwrite an existing plugin or hook pack",
@@ -261,7 +261,7 @@ export function registerPluginsCli(program: Command) {
 
   marketplace
     .command("entries")
-    .description("List entries from the configured Aurotrone marketplace feed")
+    .description("List entries from the configured Max marketplace feed")
     .option("--feed-profile <name>", "Configured marketplace feed profile to list")
     .option("--feed-url <url>", "Explicit hosted marketplace feed URL")
     .option("--offline", "Read the latest accepted snapshot without fetching the feed", false)
@@ -270,7 +270,7 @@ export function registerPluginsCli(program: Command) {
 
   marketplace
     .command("refresh")
-    .description("Refresh the configured Aurotrone marketplace feed snapshot")
+    .description("Refresh the configured Max marketplace feed snapshot")
     .option("--feed-profile <name>", "Configured marketplace feed profile to refresh")
     .option("--feed-url <url>", "Explicit hosted marketplace feed URL")
     .option("--expected-sha256 <hash>", "Expected hosted feed SHA-256 payload checksum")

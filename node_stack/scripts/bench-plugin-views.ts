@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { WORKBOARD_STATUSES, type WorkboardLink } from "@aurotrone/workboard-contract";
+import { WORKBOARD_STATUSES, type WorkboardLink } from "@max/workboard-contract";
 import { chromium, expect, type CDPSession } from "playwright/test";
 import { controlUiPluginAssetPrefix } from "../src/gateway/control-ui-plugin-assets-contract.js";
 import { readPluginControlUiAssets } from "../src/plugins/control-ui-assets.js";
@@ -298,7 +298,7 @@ function domCounts() {
 async function loadPlugin(root: string, pluginId: string) {
   const rootDir = path.resolve(root, pluginId);
   const manifest = JSON.parse(
-    await readFile(path.join(rootDir, "dist/aurotrone.plugin.json"), "utf8"),
+    await readFile(path.join(rootDir, "dist/max.plugin.json"), "utf8"),
   ) as { controlUi: PluginManifestControlUi };
   const declaration = manifest.controlUi;
   const revision = path.basename(path.dirname(declaration.entry));
@@ -486,7 +486,7 @@ const server = values["build-host"]
   : await startBuiltControlUiE2eServer(path.resolve(values["bundle-dir"]));
 const build = await (async () => {
   const html = await readFile(path.join(values["bundle-dir"], "index.html"), "utf8");
-  const raw = html.match(/globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su)?.[1];
+  const raw = html.match(/globalThis\.MAX_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su)?.[1];
   if (!raw) {
     throw new Error("Built UI is missing its build identity");
   }
@@ -656,7 +656,7 @@ try {
                 };
               });
             }
-            await page.route("**/__aurotrone__/plugins/control-ui/**", async (route) => {
+            await page.route("**/__max__/plugins/control-ui/**", async (route) => {
               const resource = asset.assets.get(new URL(route.request().url()).pathname);
               if (!resource) {
                 return route.fulfill({ status: 404 });
@@ -681,7 +681,7 @@ try {
             });
             if (profile === "remote") {
               await page.route("**/*", async (route) => {
-                if (!route.request().url().includes("/__aurotrone__/plugins/control-ui/")) {
+                if (!route.request().url().includes("/__max__/plugins/control-ui/")) {
                   await new Promise((resolve) => {
                     setTimeout(resolve, 100);
                   });
@@ -990,20 +990,20 @@ try {
             await navigate("/new");
             await expect(
               page.locator(
-                ".workboard-board--page, .memory-memories, aurotrone-channels-page, .x-replies, .aurorouter-pool, .knowledge-page, .mcp-connected-apps",
+                ".workboard-board--page, .memory-memories, max-channels-page, .x-replies, .aurorouter-pool, .knowledge-page, .mcp-connected-apps",
               ),
             ).toHaveCount(0);
             await expect(page.locator(".new-session-page__message")).toBeVisible();
             await expect(page.locator(".new-session-page__message")).toBeEditable();
             await page.waitForFunction(() => {
-              const readiness = window.aurotroneControlUi?.snapshot();
+              const readiness = window.maxControlUi?.snapshot();
               return (
                 readiness?.ready &&
                 readiness.route?.matches.some((match) => match.routeId === "new-session")
               );
             });
             await expect(
-              page.locator("aurotrone-new-session-page aurotrone-lobster-pet"),
+              page.locator("max-new-session-page max-lobster-pet"),
             ).toHaveCount(1);
             await frames(page);
             if (values.coverage) {
@@ -1054,9 +1054,9 @@ try {
                         (payload) => {
                           const fixtureGateway = (
                             window as Window & {
-                              aurotroneControlUiE2eGateway?: ControlUiMockGateway;
+                              maxControlUiE2eGateway?: ControlUiMockGateway;
                             }
-                          ).aurotroneControlUiE2eGateway!;
+                          ).maxControlUiE2eGateway!;
                           fixtureGateway.setRequestHandler("workboard.cards.list", ({ respond }) =>
                             respond(payload),
                           );
@@ -1079,9 +1079,9 @@ try {
                       await page.evaluate((payload) => {
                         const fixtureGateway = (
                           window as Window & {
-                            aurotroneControlUiE2eGateway?: ControlUiMockGateway;
+                            maxControlUiE2eGateway?: ControlUiMockGateway;
                           }
-                        ).aurotroneControlUiE2eGateway!;
+                        ).maxControlUiE2eGateway!;
                         fixtureGateway.setRequestHandler("mcp-relay.grants", ({ respond }) =>
                           respond(payload),
                         );
@@ -1288,8 +1288,8 @@ try {
                 await page.evaluate(
                   (payload) => {
                     const browserGateway = (
-                      window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway }
-                    ).aurotroneControlUiE2eGateway;
+                      window as Window & { maxControlUiE2eGateway?: ControlUiMockGateway }
+                    ).maxControlUiE2eGateway;
                     if (!browserGateway) {
                       throw new Error("Missing synthetic Gateway");
                     }
@@ -1489,7 +1489,7 @@ try {
                       name: entry.name,
                       responseEnd: (entry as PerformanceResourceTiming).responseEnd,
                     }));
-                  const readiness = window.aurotroneControlUi?.snapshot();
+                  const readiness = window.maxControlUi?.snapshot();
                   return {
                     url: location.href,
                     readiness,

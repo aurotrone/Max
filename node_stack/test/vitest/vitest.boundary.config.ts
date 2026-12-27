@@ -16,7 +16,7 @@ export function createBoundaryVitestConfig(
       isolate: false,
       runner: nonIsolatedRunnerPath,
       include:
-        loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", env) ??
+        loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", env) ??
         cliIncludePatterns ??
         boundaryTestFiles,
       ...(cliIncludePatterns?.length === 0 ? { passWithNoTests: true } : {}),

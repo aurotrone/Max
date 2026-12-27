@@ -14,7 +14,7 @@ it("keeps the 10.1 updater's pending cleanup ahead of shared-state shutdown afte
   const root = createTempDir("update-compat-cleanup-");
   const files = fixtureFiles(root);
   const { write, load, file } = fixtureFiles(files.file("dist"));
-  files.json("package.json", { name: "aurotrone", version: "2026.10.1", type: "module" });
+  files.json("package.json", { name: "max", version: "2026.10.1", type: "module" });
   files.json("dist/build-info.json", {
     version: "2026.10.1",
     buildId: "fixture",

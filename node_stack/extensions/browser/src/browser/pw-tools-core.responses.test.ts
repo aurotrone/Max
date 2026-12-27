@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runWithBrowserObservationSource } from "./cdp-observation-source.js";
 import { responseBodyViaPlaywright } from "./pw-tools-core.responses.js";
@@ -77,7 +77,7 @@ it.each([false, true])("cleans up an interrupted body (cancel: %s)", async (canc
 it("preserves the missing-response recovery hint and removes its listeners", async () => {
   const result = responseBodyViaPlaywright(options).catch((error: unknown) => error);
   await vi.advanceTimersByTimeAsync(500);
-  expect(String(await result)).toContain("aurotrone browser requests");
+  expect(String(await result)).toContain("max browser requests");
 });
 
 it("selects only the first matching response and clears its deadline", async () => {

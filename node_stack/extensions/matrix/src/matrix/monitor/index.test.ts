@@ -1,6 +1,6 @@
 import { setImmediate } from "node:timers/promises";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MatrixConfig, MatrixStreamingMode } from "../../types.js";
 import {

@@ -6,12 +6,12 @@ import { withEnv, withEnvAsync } from "../test-utils/env.js";
 
 const BUNDLED_PLUGINS_DIR = fileURLToPath(new URL("../../extensions/", import.meta.url));
 const PLUGIN_MANIFEST_ENV_KEYS = [
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
-  "AUROTRONE_SKIP_PROVIDERS",
-  "AUROTRONE_SKIP_CHANNELS",
-  "AUROTRONE_SKIP_CRON",
-  "AUROTRONE_TEST_MINIMAL_GATEWAY",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_DISABLE_BUNDLED_PLUGINS",
+  "MAX_SKIP_PROVIDERS",
+  "MAX_SKIP_CHANNELS",
+  "MAX_SKIP_CRON",
+  "MAX_TEST_MINIMAL_GATEWAY",
 ] as const;
 
 function cleanPluginManifestEnv(): Record<
@@ -19,12 +19,12 @@ function cleanPluginManifestEnv(): Record<
   string | undefined
 > {
   return {
-    AUROTRONE_BUNDLED_PLUGINS_DIR: BUNDLED_PLUGINS_DIR,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-    AUROTRONE_SKIP_PROVIDERS: undefined,
-    AUROTRONE_SKIP_CHANNELS: undefined,
-    AUROTRONE_SKIP_CRON: undefined,
-    AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+    MAX_BUNDLED_PLUGINS_DIR: BUNDLED_PLUGINS_DIR,
+    MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+    MAX_SKIP_PROVIDERS: undefined,
+    MAX_SKIP_CHANNELS: undefined,
+    MAX_SKIP_CRON: undefined,
+    MAX_TEST_MINIMAL_GATEWAY: undefined,
   };
 }
 
@@ -65,7 +65,7 @@ describe("model auth markers", () => {
   });
 
   it("recognizes the Codex app-server marker without bundled plugin discovery", async () => {
-    await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+    await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
       await loadMarkerModules();
       expect(isNonSecretApiKeyMarker(CODEX_APP_SERVER_AUTH_MARKER)).toBe(true);
     });

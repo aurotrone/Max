@@ -22,9 +22,9 @@ describe("update failure triage diagnostics", () => {
   let stateDir: string;
   let env: NodeJS.ProcessEnv;
   beforeEach(() => {
-    home = tempDirs.make("aurotrone-update-triage-");
-    stateDir = path.join(home, ".aurotrone");
-    env = { HOME: home, AUROTRONE_STATE_DIR: stateDir };
+    home = tempDirs.make("max-update-triage-");
+    stateDir = path.join(home, ".max");
+    env = { HOME: home, MAX_STATE_DIR: stateDir };
   });
   const write = async (result: Partial<Result>, error?: string) => {
     const outputPath = await writeTriageUpdateFailure(
@@ -74,7 +74,7 @@ describe("update failure triage diagnostics", () => {
   });
 
   it.runIf(process.platform !== "win32")("rejects a writerless FIFO without blocking", async () => {
-    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-triage-fifo-"));
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "max-triage-fifo-"));
     const inputPath = path.join(directory, "failure.fifo");
     execFileSync("mkfifo", [inputPath]);
     const reading = readTriageUpdateArtifact(inputPath, { env, stateDir });
@@ -109,7 +109,7 @@ describe("update failure triage diagnostics", () => {
       runId: "10000000-0000-4000-8000-000000000001",
       status: "error",
       mode: "npm",
-      root: path.join(home, "npm", "aurotrone"),
+      root: path.join(home, "npm", "max"),
       reason: "Package install failed",
       before: { version: "2026.8.1" },
       recovery: {
@@ -178,7 +178,7 @@ describe("update failure triage diagnostics", () => {
 
   const failedStep = (name: string, details: Partial<Result["steps"][number]> = {}) => ({
     name,
-    command: "aurotrone update",
+    command: "max update",
     cwd: home,
     durationMs: 1,
     exitCode: 1,
@@ -205,7 +205,7 @@ describe("update failure triage diagnostics", () => {
       "Installation recovery is unverified; preserve backups.",
     ].join("\n");
     const { raw, failure } = await write({
-      steps: [failedStep("aurotrone doctor", { stderrTail, termination: "exit" })],
+      steps: [failedStep("max doctor", { stderrTail, termination: "exit" })],
     });
     const prompt = sanitizeTriageUpdateFailure(failure, { env, stateDir });
 
@@ -250,7 +250,7 @@ describe("update failure triage diagnostics", () => {
       "    at laterFrame (state.mjs:53:128)",
     ].join("\n");
     const { raw, failure } = await write({
-      steps: [failedStep("aurotrone doctor", { stderrTail })],
+      steps: [failedStep("max doctor", { stderrTail })],
     });
     const prompt = sanitizeTriageUpdateFailure(failure, { env, stateDir });
     if (!("result" in prompt)) {

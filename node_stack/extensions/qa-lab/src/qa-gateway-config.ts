@@ -1,11 +1,11 @@
-import { AUROTRONE_VERSION } from "aurotrone/plugin-sdk/agent-harness-registration";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { MAX_VERSION } from "max/plugin-sdk/agent-harness-registration";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
 import {
   normalizeStringEntries,
   normalizeUniqueStringEntries,
   uniqueStrings,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   remapModelRefForForcedRuntime,
   splitQaModelRef,
@@ -69,7 +69,7 @@ export function buildQaGatewayConfig(params: {
   thinkingDefault?: QaThinkingLevel;
   forcedRuntime?: RuntimeId;
   runtimeSelection?: QaRuntimeSelection;
-}): AurotroneConfig {
+}): MaxConfig {
   const providerBaseUrl = params.providerBaseUrl ?? "http://127.0.0.1:44080/v1";
   const mockSessionObserverUrl =
     params.mockSessionObserverUrl ?? resolveQaSessionObserverUrl(providerBaseUrl);
@@ -220,9 +220,9 @@ export function buildQaGatewayConfig(params: {
   return {
     ...(params.stampCurrentVersion === false
       ? {}
-      : { meta: { lastTouchedVersion: AUROTRONE_VERSION } }),
+      : { meta: { lastTouchedVersion: MAX_VERSION } }),
     logging: {
-      file: `${params.workspaceDir}/logs/aurotrone-YYYY-MM-DD.log`,
+      file: `${params.workspaceDir}/logs/max-YYYY-MM-DD.log`,
     },
     memory: {
       search: {
@@ -334,5 +334,5 @@ export function buildQaGatewayConfig(params: {
     },
     ...(params.transportConfig?.channels ? { channels: params.transportConfig.channels } : {}),
     ...(params.transportConfig?.messages ? { messages: params.transportConfig.messages } : {}),
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }

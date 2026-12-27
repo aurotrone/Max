@@ -18,7 +18,7 @@ it("snapshots and retains only canonical local project content without claiming 
     JSON.stringify({
       name: "@fixture/local-template",
       version: "1.0.0",
-      aurotrone: { template: "AURO.md" },
+      max: { template: "AURO.md" },
     }),
   );
   const manifest =
@@ -65,7 +65,7 @@ async function uploadFixture(extra = "") {
     JSON.stringify({
       name: "@fixture/upload-template",
       version: "1.0.0",
-      aurotrone: { template: "AURO.md" },
+      max: { template: "AURO.md" },
     }),
   );
   await writeFile(

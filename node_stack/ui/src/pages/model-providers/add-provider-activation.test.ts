@@ -22,14 +22,14 @@ it.each([
     status: "auth",
     kind: "error",
     reason: "The provider rejected this credential.",
-    feedback: "Aurotrone couldn’t verify access with this key. Check the key and its permissions.",
+    feedback: "Max couldn’t verify access with this key. Check the key and its permissions.",
   },
   {
     status: "auth",
     kind: "error",
     reason:
       'The inference run used profile "xai:other" instead of the configured profile "xai:manual-api-key".',
-    feedback: "Aurotrone couldn’t verify access with this key. Check the key and its permissions.",
+    feedback: "Max couldn’t verify access with this key. Check the key and its permissions.",
   },
   {
     status: "timeout",

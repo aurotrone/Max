@@ -147,7 +147,7 @@ it.each(["inspection", "config"])(
     expect(showConfirmChoiceDialog).toHaveBeenCalledWith(
       expect.objectContaining({
         message: expect.stringContaining(
-          "Aurotrone couldn’t check if your default model will still work after removal. Your saved selection won’t change. Select Choose another model to review it in Models.",
+          "Max couldn’t check if your default model will still work after removal. Your saved selection won’t change. Select Choose another model to review it in Models.",
         ),
         alternativeLabel: "Choose another model",
       }),

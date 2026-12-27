@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, expect, it } from "vitest";
 import {
   readSqliteDatabasePendingScopedWriteToken,
@@ -16,7 +16,7 @@ import {
 
 const now = Date.UTC(2026, 9, 1);
 const runId = "co-committed-run";
-const row = { toolId: "aurotrone:core:read", score: 1, updatedAt: now };
+const row = { toolId: "max:core:read", score: 1, updatedAt: now };
 const begin = { kind: "begin", runId, now } as const;
 const flush = (generation: number) => ({
   kind: "flush" as const,

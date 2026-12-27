@@ -1,5 +1,5 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { bindTestChannelParticipantAdmissionEvidence } from "../../../test/helpers/channel-admission-evidence.js";
 import { getAcpSessionManager, testing } from "../../acp/control-plane/manager.js";
@@ -58,9 +58,9 @@ import {
   type UserTurnTranscriptRecorder,
 } from "../../sessions/user-turn-transcript.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { bindCommandOwnerAuthority } from "../command-owner-authority.js";
 import { tryDispatchAcpReplyCore } from "./dispatch-acp.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
@@ -95,7 +95,7 @@ vi.mock("../../agents/tools/in-process-gateway.js", async (importOriginal) => {
 });
 
 async function installAcpDispatch(
-  state: AurotroneTestState,
+  state: MaxTestState,
   backendId: string,
   denyAutomations = false,
 ) {
@@ -110,7 +110,7 @@ async function installAcpDispatch(
         workspace: state.workspaceDir,
         skipBootstrap: true,
         model: { primary: "mock-openai/gpt-5.6-luna" },
-        models: { "mock-openai/gpt-5.6-luna": { agentRuntime: { id: "aurotrone" } } },
+        models: { "mock-openai/gpt-5.6-luna": { agentRuntime: { id: "max" } } },
       },
     },
     acp: { enabled: true, dispatch: { enabled: true }, backend: backendId },
@@ -161,7 +161,7 @@ const scenarios: Array<
 it.each(scenarios)(
   "preserves ACP target %s and input ownership (question=%s, binding=%s, fallback=%s)",
   async (sessionKey, question, bindingChange, fallbackAgentId) => {
-    await withAurotroneTestState({ label: "acp-dispatch-owner" }, async (state) => {
+    await withMaxTestState({ label: "acp-dispatch-owner" }, async (state) => {
       const cfg = {
         agents: {
           ownership: "explicit" as const,
@@ -401,8 +401,8 @@ it.each(scenarios)(
 );
 
 it.each(["acp", "ordinary"] as const)("resets the explicit %s target", async (targetKind) => {
-  await withAurotroneTestState(
-    { label: "public-acp-reset-tail", env: { AUROTRONE_TEST_FAST: "0" } },
+  await withMaxTestState(
+    { label: "public-acp-reset-tail", env: { MAX_TEST_FAST: "0" } },
     async (state) => {
       const agentId = "work";
       const ordinaryTarget = targetKind === "ordinary";
@@ -802,8 +802,8 @@ const loopbackOwnerScenarios: Array<[string, LoopbackOwnerScenario]> = [
 it.each(loopbackOwnerScenarios)(
   "runs owner-only loopback tools for %s only with verified same-chat authority",
   async (_name, scenario) => {
-    await withAurotroneTestState(
-      { label: "acp-loopback-owner", env: { AUROTRONE_TEST_FAST: "0" } },
+    await withMaxTestState(
+      { label: "acp-loopback-owner", env: { MAX_TEST_FAST: "0" } },
       async (state) => {
         const agentId = "work";
         const sessionKey = "agent:work:acp:loopback-owner";
@@ -850,7 +850,7 @@ it.each(loopbackOwnerScenarios)(
               },
               async *runTurn({ handle, host, text: prompt }) {
                 let outcome = "not-offered";
-                const loopback = await host?.openToolLoopback?.({ tools: "aurotrone" });
+                const loopback = await host?.openToolLoopback?.({ tools: "max" });
                 if (loopback) {
                   const client = new Client({ name: "acp-loopback-owner", version: "1" });
                   try {
@@ -864,7 +864,7 @@ it.each(loopbackOwnerScenarios)(
                       arguments: { id: "automations", args: { action: "status" } },
                     });
                     const text = JSON.stringify(result.content);
-                    outcome = text.includes("Aurotrone did not run automations")
+                    outcome = text.includes("Max did not run automations")
                       ? "refused"
                       : text.includes("Tool not available")
                         ? "unavailable"

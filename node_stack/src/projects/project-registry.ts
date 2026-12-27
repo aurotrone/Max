@@ -4,10 +4,10 @@ import { withAgentRosterFactsBatch } from "../agents/agent-scope-config.js";
 import { listAgentIds, resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { resolveConfiguredGitHubHost } from "../agents/github-host.js";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import type { MaxConfig } from "../config/types.max.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { withProjectCheckoutLifecycle } from "./project-checkout.js";
 import { parseProjectGitUrl } from "./project-git-url.js";
 import {
@@ -27,7 +27,7 @@ export {
   resolveProjectDirectory,
 } from "./project-checkout.js";
 
-function workspaceProject(cfg: AurotroneConfig, agentId: string): ProjectRegistryRecord {
+function workspaceProject(cfg: MaxConfig, agentId: string): ProjectRegistryRecord {
   const repoRoot = resolveAgentWorkspaceDir(cfg, agentId);
   return {
     id: `${WORKSPACE_PROJECT_ID_PREFIX}${agentId}`,
@@ -49,17 +49,17 @@ function compareProjects(left: ProjectRegistryRecord, right: ProjectRegistryReco
 
 export async function registerProjectRegistry(
   input: { path: string; name?: string },
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<ProjectRegistryRecord> {
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
-  const context = captureAurotroneStateWorkerContext({ path: options.path, env });
+  const context = captureMaxStateWorkerContext({ path: options.path, env });
   const prepared = await prepareProjectRegistration({ ...input, source: "registered" });
   return await withProjectCheckoutLifecycle(prepared.project.repoRoot, { context }, (lease) =>
     registerPreparedProjectRegistry(prepared, [lease], context),
   );
 }
 
-export function listWorkspaceProjects(cfg: AurotroneConfig): ProjectRegistryRecord[] {
+export function listWorkspaceProjects(cfg: MaxConfig): ProjectRegistryRecord[] {
   return withAgentRosterFactsBatch(cfg, () =>
     listAgentIds(cfg)
       .map((agentId) => workspaceProject(cfg, agentId))
@@ -68,14 +68,14 @@ export function listWorkspaceProjects(cfg: AurotroneConfig): ProjectRegistryReco
 }
 
 export async function listProjectRegistry(
-  cfg: AurotroneConfig,
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
+  cfg: MaxConfig,
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<ProjectRegistryRecord[]> {
-  const context = captureAurotroneStateWorkerContext(options);
+  const context = captureMaxStateWorkerContext(options);
   const workspaces = listWorkspaceProjects(cfg);
-  const { executeExistingAurotroneStateRead } =
-    await import("../state/aurotrone-state-db-readonly.js");
-  const stored = await executeExistingAurotroneStateRead(
+  const { executeExistingMaxStateRead } =
+    await import("../state/max-state-db-readonly.js");
+  const stored = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "projects.list", input: undefined },
     { context, current: true },
@@ -84,9 +84,9 @@ export async function listProjectRegistry(
 }
 
 export async function findProjectsByCanonicalGitUrl(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   canonicalUrl: string,
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<ProjectRegistryRecord[]> {
   const githubHost = resolveConfiguredGitHubHost(cfg);
   return (await listProjectRegistry(cfg, options)).filter(
@@ -97,7 +97,7 @@ export async function findProjectsByCanonicalGitUrl(
 }
 
 export function resolveWorkspaceProject(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   id: string,
 ): ProjectRegistryRecord | undefined {
   if (!isWorkspaceProjectId(id)) {
@@ -108,23 +108,23 @@ export function resolveWorkspaceProject(
 }
 
 export async function resolveProjectRegistry(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   id: string,
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<ProjectRegistryRecord | undefined> {
   if (isWorkspaceProjectId(id)) {
     return resolveWorkspaceProject(cfg, id);
   }
-  const context = captureAurotroneStateWorkerContext(options);
+  const context = captureMaxStateWorkerContext(options);
   return await readStoredProjectRegistry(context, id);
 }
 
 async function readStoredProjectRegistry(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   id: string,
 ): Promise<ProjectRegistryRecord | undefined> {
-  const { executeAurotroneStateWorker } = await import("../state/aurotrone-state-worker-store.js");
-  return await executeAurotroneStateWorker(context, { type: "projects.resolve", input: { id } });
+  const { executeMaxStateWorker } = await import("../state/max-state-worker-store.js");
+  return await executeMaxStateWorker(context, { type: "projects.resolve", input: { id } });
 }
 
 type ProjectRegistrySelection = {
@@ -143,10 +143,10 @@ type ProjectRegistrySelection = {
 
 export async function selectStoredProjectRegistry(
   id: string,
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> & { signal?: AbortSignal } = {},
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> & { signal?: AbortSignal } = {},
 ): Promise<ProjectRegistrySelection | undefined> {
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
-  const context = captureAurotroneStateWorkerContext({ path: options.path, env });
+  const context = captureMaxStateWorkerContext({ path: options.path, env });
   const signal = options.signal;
   const project = await readStoredProjectRegistry(context, id);
   if (!project) {
@@ -157,9 +157,9 @@ export async function selectStoredProjectRegistry(
     project,
     withRollback: async (run) =>
       await withProjectCheckoutLifecycle(repoRoot, { context }, async (lease) => {
-        const { withAurotroneStateLeaseWorkerAdmission } =
-          await import("../state/aurotrone-state-lease-worker-owner.js");
-        return await withAurotroneStateLeaseWorkerAdmission(
+        const { withMaxStateLeaseWorkerAdmission } =
+          await import("../state/max-state-lease-worker-owner.js");
+        return await withMaxStateLeaseWorkerAdmission(
           lease,
           context.admission.databasePath,
           async (admission) =>
@@ -188,11 +188,11 @@ export async function selectStoredProjectRegistry(
             signal?.removeEventListener("abort", abortAcquisition);
             const operationSignal = signal ? AbortSignal.any([signal, lease.signal]) : lease.signal;
             try {
-              const { withAurotroneStateLeaseWorkerAdmission } =
-                await import("../state/aurotrone-state-lease-worker-owner.js");
-              const { runAurotroneStateWorkerOperation } =
-                await import("../state/aurotrone-state-worker-store.js");
-              return await withAurotroneStateLeaseWorkerAdmission(
+              const { withMaxStateLeaseWorkerAdmission } =
+                await import("../state/max-state-lease-worker-owner.js");
+              const { runMaxStateWorkerOperation } =
+                await import("../state/max-state-worker-store.js");
+              return await withMaxStateLeaseWorkerAdmission(
                 lease,
                 context.admission.databasePath,
                 async (admission) => {
@@ -204,7 +204,7 @@ export async function selectStoredProjectRegistry(
                     assertCheckoutCurrent();
                     operationSignal.throwIfAborted();
                   };
-                  return await runAurotroneStateWorkerOperation(
+                  return await runMaxStateWorkerOperation(
                     context,
                     async (scope) => {
                       const current = await scope.execute({
@@ -240,17 +240,17 @@ export async function selectStoredProjectRegistry(
 
 export async function resolveRecordedProjectByRoot(
   projectPath: string,
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> & {
     source?: ProjectRegistryInsert["source"];
   } = {},
 ): Promise<ProjectRegistryRecord | undefined> {
-  const context = captureAurotroneStateWorkerContext(options);
+  const context = captureMaxStateWorkerContext(options);
   const repoRoot = await fs.realpath(projectPath).catch(() => undefined);
   if (!repoRoot) {
     return undefined;
   }
-  const { executeAurotroneStateWorker } = await import("../state/aurotrone-state-worker-store.js");
-  return await executeAurotroneStateWorker(context, {
+  const { executeMaxStateWorker } = await import("../state/max-state-worker-store.js");
+  return await executeMaxStateWorker(context, {
     type: "projects.findByRoot",
     input: { repoRoot, source: options.source },
   });
@@ -259,14 +259,14 @@ export async function resolveRecordedProjectByRoot(
 export async function renameProjectRegistry(
   project: ProjectRegistryRecord,
   displayName: string,
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<ProjectRegistryRecord | undefined> {
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
-  const context = captureAurotroneStateWorkerContext({ path: options.path, env });
+  const context = captureMaxStateWorkerContext({ path: options.path, env });
   return await withProjectCheckoutLifecycle(project.repoRoot, { context }, async (lease) => {
-    const { runWithAurotroneStateLeasesWorker } =
-      await import("../state/aurotrone-state-lease-worker-operation.js");
-    return await runWithAurotroneStateLeasesWorker([lease], context, (scope, identities) =>
+    const { runWithMaxStateLeasesWorker } =
+      await import("../state/max-state-lease-worker-operation.js");
+    return await runWithMaxStateLeasesWorker([lease], context, (scope, identities) =>
       scope.execute({
         type: "projects.rename",
         input: {
@@ -286,7 +286,7 @@ export async function renameProjectRegistry(
 
 export async function removeProjectRegistry(
   project: ProjectRegistryRecord,
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<boolean> {
   const selectedProject: ProjectRegistryIdentity = {
     id: project.id,
@@ -295,14 +295,14 @@ export async function removeProjectRegistry(
     originUrl: project.originUrl,
   };
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
-  const context = captureAurotroneStateWorkerContext({ path: options.path, env });
+  const context = captureMaxStateWorkerContext({ path: options.path, env });
   return await withProjectCheckoutLifecycle(
     selectedProject.repoRoot,
     { context },
     async (lease) => {
-      const { runWithAurotroneStateLeasesWorker } =
-        await import("../state/aurotrone-state-lease-worker-operation.js");
-      return await runWithAurotroneStateLeasesWorker([lease], context, (scope, identities) =>
+      const { runWithMaxStateLeasesWorker } =
+        await import("../state/max-state-lease-worker-operation.js");
+      return await runWithMaxStateLeasesWorker([lease], context, (scope, identities) =>
         scope.execute({
           type: "projects.remove",
           input: { project: selectedProject, leases: identities },

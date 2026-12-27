@@ -13,11 +13,11 @@ read_when:
 Use when the service is installed but the process does not stay up.
 
 ```bash
-aurotrone gateway status
-aurotrone status
-aurotrone logs --follow
-aurotrone doctor
-aurotrone gateway status --deep   # also scan system-level services
+max gateway status
+max status
+max logs --follow
+max doctor
+max gateway status --deep   # also scan system-level services
 ```
 
 Look for:
@@ -30,12 +30,12 @@ Look for:
 
 <AccordionGroup>
   <Accordion title="Common signatures">
-    - `Gateway start blocked: set gateway.mode=local` or `existing config is missing gateway.mode` → local gateway mode is not enabled, or the config file was clobbered and lost `gateway.mode`. Fix: set `gateway.mode="local"` in your config, or re-run `aurotrone onboard --mode local` / `aurotrone setup` to restamp the expected local-mode config. If you are running Aurotrone via Podman, the default config path is `~/.aurotrone/aurotrone.json`.
+    - `Gateway start blocked: set gateway.mode=local` or `existing config is missing gateway.mode` → local gateway mode is not enabled, or the config file was clobbered and lost `gateway.mode`. Fix: set `gateway.mode="local"` in your config, or re-run `max onboard --mode local` / `max setup` to restamp the expected local-mode config. If you are running Max via Podman, the default config path is `~/.max/Max.json`.
     - `refusing to bind gateway ... without auth` → non-loopback bind without a valid gateway auth path (token/password, or trusted-proxy where configured).
     - `another gateway instance is already listening` / `EADDRINUSE` → port conflict.
     - `Other gateway-like services detected (best effort)` → stale or parallel launchd/systemd/schtasks units exist. Most setups should keep one gateway per machine; if you do need more than one, isolate ports + config/state/workspace. See [/gateway#multiple-gateways-same-host](/gateway#multiple-gateways-same-host).
-    - `System-level Aurotrone gateway service detected` from doctor → a systemd system unit exists while the user-level service is missing. Remove or disable the duplicate before allowing doctor to install a user service, or set `AUROTRONE_SERVICE_REPAIR_POLICY=external` if the system unit is the intended supervisor.
-    - `Gateway service port does not match current gateway config` → the installed supervisor still pins the old `--port`. Run `aurotrone doctor --fix` or `aurotrone gateway install --force`, then restart the gateway service.
+    - `System-level Max gateway service detected` from doctor → a systemd system unit exists while the user-level service is missing. Remove or disable the duplicate before allowing doctor to install a user service, or set `MAX_SERVICE_REPAIR_POLICY=external` if the system unit is the intended supervisor.
+    - `Gateway service port does not match current gateway config` → the installed supervisor still pins the old `--port`. Run `max doctor --fix` or `max gateway install --force`, then restart the gateway service.
 
   </Accordion>
 </AccordionGroup>
@@ -49,12 +49,12 @@ Related:
 ## Older Gateway still running after an npm upgrade
 
 If you install a newer package while an older Gateway, such as 2026.9.37, is still
-running, `aurotrone gateway restart` can ask you to stop and start it instead. Run
+running, `max gateway restart` can ask you to stop and start it instead. Run
 these commands under the same account and with any profile option you normally use:
 
 ```bash
-aurotrone gateway stop --force
-aurotrone gateway start
+max gateway stop --force
+max gateway start
 ```
 
 This briefly takes the Gateway offline. `--force` allows the stop from a
@@ -64,8 +64,8 @@ start reports a configuration problem, follow its repair hint before retrying.
 ## Unexpected Gateway exits
 
 A supervisor can restart a crashed Gateway so quickly that current health looks
-normal. Run `aurotrone gateway status` to inspect its last ten recorded crashes,
-or `aurotrone doctor` for recent and repeated-crash findings. The next startup
+normal. Run `max gateway status` to inspect its last ten recorded crashes,
+or `max doctor` for recent and repeated-crash findings. The next startup
 also logs `previous Gateway run ended unexpectedly`, with any known signal or
 exit status, last-known uptime, and previous version.
 
@@ -85,26 +85,26 @@ for retention and readiness behavior.
 
 ## macOS gateway silently stops responding, then resumes when you touch the dashboard
 
-Use when channels (Telegram, WhatsApp, etc.) on a macOS host go quiet for minutes to hours at a time, and the gateway appears to come back the moment you open the Control UI, SSH in, or otherwise interact with the host. There is usually no obvious symptom in `aurotrone status` because by the time you look the gateway is alive again.
+Use when channels (Telegram, WhatsApp, etc.) on a macOS host go quiet for minutes to hours at a time, and the gateway appears to come back the moment you open the Control UI, SSH in, or otherwise interact with the host. There is usually no obvious symptom in `max status` because by the time you look the gateway is alive again.
 
 ```bash
-ls ~/.aurotrone/logs/stability/ | tail -5
-aurotrone gateway stability --bundle latest
+ls ~/.max/logs/stability/ | tail -5
+max gateway stability --bundle latest
 pmset -g log | grep -iE "sleep|wake|maintenance" | tail -50
-launchctl print gui/$UID/ai.aurotrone.gateway | grep -E "state|last exit|runs"
+launchctl print gui/$UID/ai.max.gateway | grep -E "state|last exit|runs"
 ```
 
 Look for:
 
-- One or more `*-uncaught_exception.json` bundles in `~/.aurotrone/logs/stability/` with `error.code` set to a transient network code such as `ENETDOWN`, `ENETUNREACH`, `EHOSTUNREACH`, or `ECONNREFUSED`.
+- One or more `*-uncaught_exception.json` bundles in `~/.max/logs/stability/` with `error.code` set to a transient network code such as `ENETDOWN`, `ENETUNREACH`, `EHOSTUNREACH`, or `ECONNREFUSED`.
 - `pmset -g log` lines like `Entering Sleep state due to 'Maintenance Sleep'` or `en0 driver is slow (msg: WillChangeState to 0)` aligned with the crash timestamps. Power Nap / Maintenance Sleep briefly puts the Wi-Fi driver into state 0; any outbound `connect()` that lands in that window can fail with `ENETDOWN` even on a host that otherwise has full network connectivity.
 - `launchctl print` output showing `state = not running` with multiple recent `runs` and an exit code, especially when the gap between crash and the next launch is on the order of an hour rather than seconds. macOS launchd applies an undocumented respawn-protection gate after a crash burst that can stop honoring `KeepAlive=true` until an external trigger such as interactive login, dashboard connection, or `launchctl kickstart` re-arms it.
 
 Common signatures:
 
-- A stability bundle whose `error.code` is `ENETDOWN` or a sibling code, with the call stack pointing into Node `net` `lookupAndConnect` / `Socket.connect`. Aurotrone `2026.5.26` and newer classify these as benign transient network errors so they no longer propagate to the top-level uncaught handler; if you are on an older release, upgrade first.
+- A stability bundle whose `error.code` is `ENETDOWN` or a sibling code, with the call stack pointing into Node `net` `lookupAndConnect` / `Socket.connect`. Max `2026.5.26` and newer classify these as benign transient network errors so they no longer propagate to the top-level uncaught handler; if you are on an older release, upgrade first.
 - Long quiet periods that end the instant you connect to the Control UI or SSH into the host: the user-visible activity is what re-arms launchd's respawn gate, not anything the dashboard does to the gateway.
-- `runs` count incrementing across the day with no corresponding `received SIG*; shutting down` line in `~/Library/Logs/aurotrone/gateway.log`: clean shutdowns log a signal; transient crashes do not.
+- `runs` count incrementing across the day with no corresponding `received SIG*; shutting down` line in `~/Library/Logs/max/gateway.log`: clean shutdowns log a signal; transient crashes do not.
 
 What to do:
 
@@ -121,9 +121,9 @@ What to do:
 
    ```bash
    # Example launchd-aware liveness check, suitable for a 5-minute cron or LaunchAgent
-   state=$(launchctl print gui/$UID/ai.aurotrone.gateway 2>/dev/null | awk -F'= ' '/state =/ {print $2; exit}')
+   state=$(launchctl print gui/$UID/ai.max.gateway 2>/dev/null | awk -F'= ' '/state =/ {print $2; exit}')
    if [ "$state" != "running" ]; then
-     launchctl kickstart -k gui/$UID/ai.aurotrone.gateway
+     launchctl kickstart -k gui/$UID/ai.max.gateway
    fi
    ```
 
@@ -147,26 +147,26 @@ the same error.
 
 ## macOS launchd supervisor loop with duplicate gateway/node LaunchAgents
 
-Use this when a macOS install keeps restarting every few seconds, `aurotrone`
+Use this when a macOS install keeps restarting every few seconds, `max`
 health checks flap between healthy and unavailable, and channel dispatch stalls
 even though the service appears to be running.
 
-This happens when both `ai.aurotrone.gateway` and
-`ai.aurotrone.node` LaunchAgents are active and each injects
-`AUROTRONE_LAUNCHD_LABEL`. In that state Aurotrone can detect launchd
+This happens when both `ai.max.gateway` and
+`ai.max.node` LaunchAgents are active and each injects
+`MAX_LAUNCHD_LABEL`. In that state Max can detect launchd
 supervision, try to hand restart back to launchd, and fall into a fast
 `EADDRINUSE`/respawn loop instead of one stable gateway process.
 
 ```bash
 for i in 1 2 3 4; do
-  ps aux | grep 'aurotrone.*index.js' | grep -v grep | awk '{print $2}'
+  ps aux | grep 'max.*index.js' | grep -v grep | awk '{print $2}'
   sleep 10
 done
 
-aurotrone gateway status --deep
-aurotrone node status
-launchctl print gui/$UID/ai.aurotrone.gateway | grep -E 'state|last exit|runs'
-tail -n 80 ~/Library/Logs/aurotrone/gateway.log
+max gateway status --deep
+max node status
+launchctl print gui/$UID/ai.max.gateway | grep -E 'state|last exit|runs'
+tail -n 80 ~/Library/Logs/max/gateway.log
 ```
 
 Look for:
@@ -175,38 +175,38 @@ Look for:
   process.
 - `EADDRINUSE`, `another gateway instance is already listening`, or repeated
   restart/handoff lines in `gateway.log`.
-- Both `~/Library/LaunchAgents/ai.aurotrone.gateway.plist` and
-  `~/Library/LaunchAgents/ai.aurotrone.node.plist` loaded at the same time on a
+- Both `~/Library/LaunchAgents/ai.max.gateway.plist` and
+  `~/Library/LaunchAgents/ai.max.node.plist` loaded at the same time on a
   host that should only run one managed gateway service.
 
 What to do:
 
 1. If this host should only run the Gateway service, remove the managed node
-   service through Aurotrone. **Skip this step** if you actively rely on the node
+   service through Max. **Skip this step** if you actively rely on the node
    service for remote node features; uninstalling it stops those features on
    this host:
 
    ```bash
-   aurotrone node uninstall
+   max node uninstall
    ```
 
 2. Install a persistent Gateway wrapper that clears the inherited launchd
-   markers before starting Aurotrone. Use the supported `--wrapper` option; do
-   not edit the generated file under `~/.aurotrone/service-env/`, because service
+   markers before starting Max. Use the supported `--wrapper` option; do
+   not edit the generated file under `~/.max/service-env/`, because service
    reinstall, update, and doctor repair regenerate that file:
 
    ```bash
    mkdir -p ~/.local/bin
-   cat >~/.local/bin/aurotrone-launchd-workaround <<'EOF'
+   cat >~/.local/bin/max-launchd-workaround <<'EOF'
    #!/bin/sh
    set -eu
-   unset AUROTRONE_LAUNCHD_LABEL LAUNCH_JOB_LABEL LAUNCH_JOB_NAME XPC_SERVICE_NAME || true
-   exec aurotrone "$@"
+   unset MAX_LAUNCHD_LABEL LAUNCH_JOB_LABEL LAUNCH_JOB_NAME XPC_SERVICE_NAME || true
+   exec max "$@"
    EOF
-   chmod 700 ~/.local/bin/aurotrone-launchd-workaround
+   chmod 700 ~/.local/bin/max-launchd-workaround
 
-   aurotrone gateway install \
-     --wrapper ~/.local/bin/aurotrone-launchd-workaround \
+   max gateway install \
+     --wrapper ~/.local/bin/max-launchd-workaround \
      --force
    ```
 
@@ -216,10 +216,10 @@ What to do:
 3. Verify that the Gateway is stable and serving RPC, not merely listening:
 
    ```bash
-   aurotrone gateway status --deep --require-rpc
+   max gateway status --deep --require-rpc
 
    for i in 1 2 3 4; do
-     ps aux | grep 'aurotrone.*index.js' | grep -v grep | awk '{print $2}'
+     ps aux | grep 'max.*index.js' | grep -v grep | awk '{print $2}'
      sleep 10
    done
    ```
@@ -231,8 +231,8 @@ What to do:
    fixed, remove the workaround and reinstall the normal managed service:
 
    ```bash
-   AUROTRONE_WRAPPER= aurotrone gateway install --force
-   rm ~/.local/bin/aurotrone-launchd-workaround
+   MAX_WRAPPER= max gateway install --force
+   rm ~/.local/bin/max-launchd-workaround
    ```
 
 Related:
@@ -253,20 +253,20 @@ Startup logs include `native runtime` (PID, platform, architecture, Node, V8,
 libuv, OpenSSL and SQLite versions) and `worker startup state` (tracked Worker
 count, starts/retirements by script, and shared compute admission counters).
 These are startup facts, not a snapshot of the moment of failure. Retain them
-with the crash timestamp, journal, exact Aurotrone build and Node executable.
+with the crash timestamp, journal, exact Max build and Node executable.
 
 For a systemd system service, substitute the installed unit name below. For a
 user service, use `systemctl --user` without `sudo`; its hard core limit cannot
 exceed the user manager's inherited limit.
 
 ```bash
-sudo systemctl edit aurotrone-gateway.service
+sudo systemctl edit max-gateway.service
 # Add this drop-in:
 # [Service]
 # LimitCORE=infinity
 
 sudo systemctl daemon-reload
-sudo systemctl show aurotrone-gateway.service -p LimitCORE -p MainPID
+sudo systemctl show max-gateway.service -p LimitCORE -p MainPID
 sysctl kernel.core_pattern
 ```
 
@@ -294,8 +294,8 @@ Choose the capture backend indicated by `kernel.core_pattern`:
   ```bash
   # Record the old value so it can be restored after the investigation.
   sysctl kernel.core_pattern
-  sudo install -d -m 0700 -o <gateway-user> -g <gateway-group> /var/lib/aurotrone-cores
-  sudo sysctl -w 'kernel.core_pattern=/var/lib/aurotrone-cores/core.%e.%p.%t'
+  sudo install -d -m 0700 -o <gateway-user> -g <gateway-group> /var/lib/max-cores
+  sudo sysctl -w 'kernel.core_pattern=/var/lib/max-cores/core.%e.%p.%t'
   ```
 
   `core_pattern` is host-wide: this replaces capture for other processes too.
@@ -316,10 +316,10 @@ keep them private and share only reviewed, redacted evidence.
 Use when the Gateway disappears under load, the supervisor reports an OOM-style restart, or logs show `memory pressure: level=critical`.
 
 ```bash
-aurotrone gateway status --deep
-aurotrone logs --follow
-aurotrone gateway stability --bundle latest
-aurotrone gateway diagnostics export
+max gateway status --deep
+max logs --follow
+max gateway stability --bundle latest
+max gateway diagnostics export
 ```
 
 Look for:
@@ -330,12 +330,12 @@ Look for:
 
 Common signatures:
 
-- `memory pressure: level=critical` appears in gateway logs → Aurotrone detected critical memory pressure and recorded the available in-process memory facts.
-- `reason=heap_threshold` → lower prompt/session pressure or reduce concurrent work first. For a managed service, compare the configured controls and install-time recommendation in `Gateway heap:` from `aurotrone gateway status` with the runtime measurement. Reinstalling preserves existing stored heap settings; it does not automatically replace an older value with the current recommendation.
+- `memory pressure: level=critical` appears in gateway logs → Max detected critical memory pressure and recorded the available in-process memory facts.
+- `reason=heap_threshold` → lower prompt/session pressure or reduce concurrent work first. For a managed service, compare the configured controls and install-time recommendation in `Gateway heap:` from `max gateway status` with the runtime measurement. Reinstalling preserves existing stored heap settings; it does not automatically replace an older value with the current recommendation.
 - `reason=rss_growth` → the RSS floor kept rising across consecutive sampling windows. Check the latest logs for a large import, runaway tool output, repeated retries, or a batch of queued agent work.
-- Critical memory pressure appears in logs but no bundle exists → capture `aurotrone gateway diagnostics export` after the event for the available operational evidence. Pressure events do not automatically write bundles.
+- Critical memory pressure appears in logs but no bundle exists → capture `max gateway diagnostics export` after the event for the available operational evidence. Pressure events do not automatically write bundles.
 
-An administrator can also [sample allocations](/gateway/diagnostics#sampling-heap-profile) with `aurotrone gateway call diagnostics.heapProfile --timeout 30000` on Node or Aurotrone's Bun runtime. This captures current allocation activity, not a past spike or all native memory. Older bundles remain readable with `aurotrone gateway stability --bundle latest`.
+An administrator can also [sample allocations](/gateway/diagnostics#sampling-heap-profile) with `max gateway call diagnostics.heapProfile --timeout 30000` on Node or Max's Bun runtime. This captures current allocation activity, not a past spike or all native memory. Older bundles remain readable with `max gateway stability --bundle latest`.
 
 Review the sanitized diagnostics export before attaching it to a bug report; avoid copying raw logs.
 
@@ -346,10 +346,10 @@ On Linux, newly installed or regenerated managed Gateway services and the Docker
 For a foreground Node Gateway, set a native heap flag before Node starts, for example on a host with sufficient capacity:
 
 ```bash
-NODE_OPTIONS="--max-old-space-size=16384" aurotrone gateway run
+NODE_OPTIONS="--max-old-space-size=16384" max gateway run
 ```
 
-For a custom supervisor or Docker runtime command, place `--max-old-space-size=16384` immediately after `node`, before the Aurotrone entry script, or set `NODE_OPTIONS` in that process or container's launch environment. Docker image build-time heap options do not configure the runtime Gateway. An Aurotrone config or dotenv value loaded after Node starts cannot resize its heap. `NODE_OPTIONS` can also reach spawned Node children, so prefer a direct Node argument when only the Gateway should receive the budget.
+For a custom supervisor or Docker runtime command, place `--max-old-space-size=16384` immediately after `node`, before the Max entry script, or set `NODE_OPTIONS` in that process or container's launch environment. Docker image build-time heap options do not configure the runtime Gateway. An Max config or dotenv value loaded after Node starts cannot resize its heap. `NODE_OPTIONS` can also reach spawned Node children, so prefer a direct Node argument when only the Gateway should receive the budget.
 
 For managed Node services, use the [managed Gateway heap policy](/cli/gateway#manage-the-gateway-service) and inspect both managed launch arguments and operator-owned environment overrides before changing them. Native argv overrides the same option in `NODE_OPTIONS`; percentage old-space sizing takes precedence over absolute old-space sizing. Regeneration preserves stored argv but does not add an automatic heap flag when an operator override owns `NODE_OPTIONS`. Installer-shell `NODE_OPTIONS` does not become a service override. Runtime pressure diagnostics use the effective V8 heap ceiling and physical/reported constraint headroom; an oversized explicit heap setting does not raise the RSS alert threshold above physical capacity. Pressure warnings are diagnostic evidence, not heap limits or automatic restart triggers.
 

@@ -15,7 +15,7 @@ const write = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, n
 function packageDigest(root) {
   const hash = createHash("sha256");
   const visit = (relative) => {
-    if (relative === ".aurotrone-launcher") {
+    if (relative === ".max-launcher") {
       return;
     }
     const file = path.join(root, relative);
@@ -37,7 +37,7 @@ function packageDigest(root) {
 }
 
 export function snapshotServingPackage(root, stateDir) {
-  const database = path.join(stateDir, "state/aurotrone.sqlite");
+  const database = path.join(stateDir, "state/max.sqlite");
   const runIds = fs.existsSync(database)
     ? readDatabase(database, (db) => {
         if (
@@ -90,7 +90,7 @@ export function assertPreparedFirstHop(before, run, expectedVersion, trial) {
 }
 
 export async function waitForUpdateActivation(stateDir, runId, settledFile) {
-  const database = path.join(stateDir, "state/aurotrone.sqlite");
+  const database = path.join(stateDir, "state/max.sqlite");
   const trialPath = path.join(stateDir, "git-install/releases/.trial");
   for (const deadline = Date.now() + 12 * 60_000; Date.now() < deadline;) {
     const trial = read(trialPath);

@@ -1,8 +1,8 @@
 import path from "node:path";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { Minimatch } from "minimatch";
 import type { SessionSystemPromptReport } from "../config/sessions/session-system-prompt-report.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveHookConfig } from "../hooks/policy.js";
 import { resolveUserPath } from "../infra/home-dir.js";
 import { isPathInside } from "../infra/path-guards.js";
@@ -79,7 +79,7 @@ export function createBootstrapPatternMatcher(pattern: string): Minimatch {
   });
 }
 
-export function resolveExtraBootstrapPatterns(cfg: AurotroneConfig | undefined): string[] {
+export function resolveExtraBootstrapPatterns(cfg: MaxConfig | undefined): string[] {
   const hookConfig = resolveHookConfig(cfg, "bootstrap-extra-files");
   if (!hookConfig || hookConfig.enabled === false) {
     return [];
@@ -95,7 +95,7 @@ export function resolveExtraBootstrapPatterns(cfg: AurotroneConfig | undefined):
 
 export function createWorkspaceBootstrapFilePolicy(params: {
   workspaceDir: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): {
   canRead: (relativePath: string) => boolean;
   canList: (relativePath: string) => boolean;

@@ -35,13 +35,13 @@ describe("screen tool", () => {
     expect(result.details).toMatchObject({
       ok: true,
       pluginInlineView: {
-        pluginId: "aurotrone",
+        pluginId: "max",
         viewId: "template-review",
         version: 1,
         payload: { agentId: "research", sessionKey, draftId },
       },
       pluginInlineViewInvocation: {
-        pluginId: "aurotrone",
+        pluginId: "max",
         toolName: "screen",
         toolCallId: "review",
       },

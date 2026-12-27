@@ -91,7 +91,7 @@ it.each([false, true])("provisions Linux audio with existing modules=%s", async 
   expect(result).toEqual({
     ok: true,
     audioBackend: "pipewire-pulse",
-    audioDeviceLabel: "Aurotrone Meeting Audio",
+    audioDeviceLabel: "Max Meeting Audio",
   });
   expect(
     spawnSync.mock.calls

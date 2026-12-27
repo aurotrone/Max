@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Type, type TSchema } from "typebox";
 import { readOperatorToolRunAuthority } from "../../gateway/operator-invocation-authority.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";

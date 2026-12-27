@@ -1,5 +1,5 @@
-import type { ApprovalResolveResult } from "aurotrone/plugin-sdk/approval-gateway-runtime";
-import type { PendingApprovalView } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import type { ApprovalResolveResult } from "max/plugin-sdk/approval-gateway-runtime";
+import type { PendingApprovalView } from "max/plugin-sdk/approval-handler-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { msTeamsApprovalControls } from "./approval-card-actions.js";
 import {
@@ -13,7 +13,7 @@ const view = {
   approvalId: "system-agent:change-1",
   approvalKind: "system-agent",
   phase: "pending",
-  title: "Aurotrone change",
+  title: "Max change",
   commandText: "npm run deploy",
   operationSummary: "restart the Gateway",
   metadata: [
@@ -29,7 +29,7 @@ const view = {
 
 afterEach(() => vi.restoreAllMocks());
 
-it("preserves complete Aurotrone Change cards across phases", () => {
+it("preserves complete Max Change cards across phases", () => {
   const { actions, ...common } = view;
   const tokens = actions.map((_, index) => `approval-token-${index}`);
   const createToken = vi.spyOn(msTeamsApprovalControls, "createToken");
@@ -56,11 +56,11 @@ it("preserves complete Aurotrone Change cards across phases", () => {
   });
   expect(buildMSTeamsPendingApprovalCard({ view, nowMs: 1_000 })).toEqual({
     card: {
-      ...card("Aurotrone Change Approval Required", "Expires in 60s"),
+      ...card("Max Change Approval Required", "Expires in 60s"),
       actions: actions.map(({ label: actionLabel }, index) => ({
         type: "Action.Submit",
         title: actionLabel,
-        data: { aurotroneAction: "approval", token: tokens[index] },
+        data: { maxAction: "approval", token: tokens[index] },
       })),
     },
     actionTokens: actions.map(({ decision: actionDecision }, index) => ({
@@ -80,11 +80,11 @@ it("preserves complete Aurotrone Change cards across phases", () => {
         decision: "allow-once",
         resolvedBy,
       }),
-    ).toEqual(card("Aurotrone Change Approval: Allowed once", text));
+    ).toEqual(card("Max Change Approval: Allowed once", text));
   }
   expect(buildMSTeamsExpiredApprovalCard({ ...common, phase: "expired" })).toEqual(
     card(
-      "Aurotrone Change Approval Expired",
+      "Max Change Approval Expired",
       "This approval request expired before it was resolved.",
     ),
   );
@@ -136,7 +136,7 @@ it("displays the canonical winning decision when another surface resolved the ap
       ...result.approval,
       presentation: {
         kind: "system-agent",
-        title: "Aurotrone change",
+        title: "Max change",
         description: "restart the Gateway",
         proposalHash: "a".repeat(64),
         allowedDecisions: ["allow-once", "deny"],

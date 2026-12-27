@@ -1,8 +1,8 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.js";
+} from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.js";
 import { defaultSlotIdForKey } from "../plugins/slots.js";
 
 export type MemoryPluginStatus = {
@@ -11,7 +11,7 @@ export type MemoryPluginStatus = {
   reason?: string;
 };
 
-export function resolveMemoryPluginStatus(cfg: AurotroneConfig): MemoryPluginStatus {
+export function resolveMemoryPluginStatus(cfg: MaxConfig): MemoryPluginStatus {
   const pluginsEnabled = cfg.plugins?.enabled !== false;
   if (!pluginsEnabled) {
     return { enabled: false, slot: null, reason: "plugins disabled" };

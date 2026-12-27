@@ -1,13 +1,13 @@
 ---
-summary: "How Aurotrone remembers things across sessions"
+summary: "How Max remembers things across sessions"
 title: "Memory overview"
 read_when:
   - You want to understand how memory works
   - You want to know what memory files to write
 ---
 
-Aurotrone remembers things by writing plain Markdown files in your agent's
-workspace (default `~/.aurotrone/workspace`). The model only remembers what gets
+Max remembers things by writing plain Markdown files in your agent's
+workspace (default `~/.max/workspace`). The model only remembers what gets
 saved to disk; there is no hidden state.
 
 ## How it works
@@ -52,11 +52,11 @@ UTF-8 before retrying.
 
 Ask the agent to move useful details from daily notes into `MEMORY.md` when they should persist. The default heartbeat prompt performs no memory maintenance on its own.
 
-If `MEMORY.md` grows past the bootstrap file budget, Aurotrone keeps the file on
+If `MEMORY.md` grows past the bootstrap file budget, Max keeps the file on
 disk intact but truncates the copy injected into context. Treat that as a
 signal to move detailed material into `memory/*.md`, keep only a durable
 summary in `MEMORY.md`, or raise the bootstrap limits if you want to spend more
-prompt budget. Use `/context list`, `/context detail`, or `aurotrone doctor` to
+prompt budget. Use `/context list`, `/context detail`, or `max doctor` to
 see raw vs. injected sizes and truncation status.
 
 ## Import from coding assistants
@@ -65,9 +65,9 @@ The Control UI can import existing local memory from Codex, Claude Code, and
 Hermes.
 Open **Settings** → **Import Memory**, choose the destination agent, review the
 detected files, and confirm the import. For the existing default agent, you can
-instead open **Settings → Ask Aurotrone** and say `import memory`; this narrower
+instead open **Settings → Ask Max** and say `import memory`; this narrower
 chat wizard requires completed onboarding, copies only new detected memory, and
-reports per-source failures or possible partial copies. Aurotrone copies only
+reports per-source failures or possible partial copies. Max copies only
 Markdown memory:
 
 - Codex: the consolidated `MEMORY.md` and `memory_summary.md` files under
@@ -115,7 +115,7 @@ A useful action-sensitive memory makes clear:
 - who is the source or owner, if that affects trust or authority.
 
 Memory can preserve approval context, but it does not enforce policy. Use
-Aurotrone approval settings, sandboxing, and scheduled tasks for hard
+Max approval settings, sandboxing, and scheduled tasks for hard
 operational controls.
 
 Example:
@@ -164,8 +164,8 @@ This mode needs no `vector` extension and appears in memory status as provider
 `DATABASE_SEARCH_CAPABILITY_UNAVAILABLE` and an actionable next step.
 
 Forgetting removes indexed text and vectors together with their source rows.
-`aurotrone memory reset` clears derived memory data while preserving memory files,
-sessions, and the admitted search schema; run `aurotrone memory index` to rebuild.
+`max memory reset` clears derived memory data while preserving memory files,
+sessions, and the admitted search schema; run `max memory index` to rebuild.
 See [PostgreSQL operator guide](/gateway/postgresql#search-on-postgresql) for setup,
 permissions, storage diagnostics, and PostgreSQL limitations.
 
@@ -214,7 +214,7 @@ Cold or busy stores can therefore omit automatic recall on consecutive turns;
 explicit retrieval uses the memory tool's own lifetime rather than this budget.
 
 If `memory_search` reports that its storage scope closed, run
-`aurotrone plugins reload memory-core`, or restart the Gateway, then retry.
+`max plugins reload memory-core`, or restart the Gateway, then retry.
 This is a storage lifecycle failure, not an embedding provider error. See
 [Plugin reload](/cli/plugins/uninstall-and-update#reload) for reload behavior.
 
@@ -245,7 +245,7 @@ terms like IDs and code symbols). This works out of the box with an API key
 for any supported provider.
 
 <Info>
-Aurotrone uses OpenAI embeddings by default. Set
+Max uses OpenAI embeddings by default. Set
 `memory.search.provider` explicitly to use Gemini, Voyage,
 Mistral, Bedrock, DeepInfra, local GGUF, Ollama, LM Studio, GitHub Copilot, or
 a generic OpenAI-compatible endpoint.
@@ -296,16 +296,16 @@ dashboards, bridge mode, and Obsidian-friendly workflows.
 ## Automatic memory flush
 
 Before [compaction](/concepts/compaction) summarizes your conversation,
-Aurotrone runs a silent turn that reminds the agent to save important context
+Max runs a silent turn that reminds the agent to save important context
 to durable memory. Memory Core saves to a workspace memory file. A selected
 memory plugin can supply its own persistence tools. This is on by default; set
 `agents.defaults.compaction.memoryFlush.enabled: false` to turn it off.
-Aurotrone resolves when the flush runs from that host config and the active
+Max resolves when the flush runs from that host config and the active
 context window. The selected memory provider supplies the prompts and
 persistence target or tools. It inherits host timing unless it deliberately
 overrides an optional timing field.
 
-When a model server omits usage data, Aurotrone estimates context pressure from
+When a model server omits usage data, Max estimates context pressure from
 the active conversation so the memory checkpoint can still run. These estimates
 do not replace provider-reported token usage in session status.
 
@@ -351,7 +351,7 @@ or records when you need to confirm that a fact was retained.
 
 ## Import past sessions
 
-Use **Import memory → From past sessions** or [`aurotrone memory session-backfill`](/cli/memory#memory-session-backfill) to preview and import trusted excerpts. This is an explicit action, not a scheduled sweep. Memory Core indexes the imported Markdown even with transcript search off. Providers that don’t index workspace files, including Knowledge, won’t find these excerpts in their own search.
+Use **Import memory → From past sessions** or [`max memory session-backfill`](/cli/memory#memory-session-backfill) to preview and import trusted excerpts. This is an explicit action, not a scheduled sweep. Memory Core indexes the imported Markdown even with transcript search off. Providers that don’t index workspace files, including Knowledge, won’t find these excerpts in their own search.
 
 ## Existing Dreaming data
 
@@ -359,25 +359,25 @@ Dreaming is removed after stable `2026.12.15` and beta `2026.12.18-beta.1`. Thos
 
 Use these direct links for release-specific setup and reference details.
 
-- Dreaming: [stable](https://github.com/aurotrone/aurotrone/blob/v2026.12.15/docs/concepts/dreaming.md) or [beta](https://github.com/aurotrone/aurotrone/blob/v2026.12.18-beta.1/docs/concepts/dreaming.md).
-- Configuration: [stable](https://github.com/aurotrone/aurotrone/blob/v2026.12.15/docs/reference/memory-config.md) or [beta](https://github.com/aurotrone/aurotrone/blob/v2026.12.18-beta.1/docs/reference/memory-config.md).
-- Memory commands: [stable](https://github.com/aurotrone/aurotrone/blob/v2026.12.15/docs/cli/memory.md) or [beta](https://github.com/aurotrone/aurotrone/blob/v2026.12.18-beta.1/docs/cli/memory.md).
-- File permissions: [stable](https://github.com/aurotrone/aurotrone/blob/v2026.12.15/docs/gateway/config-agents/workspace-and-bootstrap.md#agentsdefaultsworkspacefilemode) or [beta](https://github.com/aurotrone/aurotrone/blob/v2026.12.18-beta.1/docs/gateway/config-agents/workspace-and-bootstrap.md#agentsdefaultsworkspacefilemode).
+- Dreaming: [stable](https://github.com/max/Max/blob/v2026.12.15/docs/concepts/dreaming.md) or [beta](https://github.com/max/Max/blob/v2026.12.18-beta.1/docs/concepts/dreaming.md).
+- Configuration: [stable](https://github.com/max/Max/blob/v2026.12.15/docs/reference/memory-config.md) or [beta](https://github.com/max/Max/blob/v2026.12.18-beta.1/docs/reference/memory-config.md).
+- Memory commands: [stable](https://github.com/max/Max/blob/v2026.12.15/docs/cli/memory.md) or [beta](https://github.com/max/Max/blob/v2026.12.18-beta.1/docs/cli/memory.md).
+- File permissions: [stable](https://github.com/max/Max/blob/v2026.12.15/docs/gateway/config-agents/workspace-and-bootstrap.md#agentsdefaultsworkspacefilemode) or [beta](https://github.com/max/Max/blob/v2026.12.18-beta.1/docs/gateway/config-agents/workspace-and-bootstrap.md#agentsdefaultsworkspacefilemode).
 
-The retirement and cleanup below apply only to builds with the removal. Aurotrone ignores `dreaming` in Memory Core and LanceDB and `bridge.indexDreamReports` in Memory Wiki. It retires recognized scheduled sweeps and removes the old Memory Core and LanceDB settings when it can safely update the file. Read-only files and shared includes can keep those settings. It does not install a replacement plugin. Your `MEMORY.md`, including earlier promotions, daily notes, editable `DREAMS.md`, and original session transcripts stay in place.
+The retirement and cleanup below apply only to builds with the removal. Max ignores `dreaming` in Memory Core and LanceDB and `bridge.indexDreamReports` in Memory Wiki. It retires recognized scheduled sweeps and removes the old Memory Core and LanceDB settings when it can safely update the file. Read-only files and shared includes can keep those settings. It does not install a replacement plugin. Your `MEMORY.md`, including earlier promotions, daily notes, editable `DREAMS.md`, and original session transcripts stay in place.
 
 Upgrade also removes recognized machine files under `memory/.dreams/`, including obsolete JSON stores, generated session excerpts and Dreaming-only event logs. It removes retired ingestion, recall, phase, event and rewrite-backup records from SQLite. It does not create a separate Dreaming archive. Normal upgrade recovery backups are unaffected.
 
-Manual session imports, rollback records, Forget exclusions and ordinary recall history stay available. Where needed, Aurotrone keeps source references and hashes instead of copied transcript text so Forget can still identify exact quotations. Unrecognized or mixed files stay in place.
+Manual session imports, rollback records, Forget exclusions and ordinary recall history stay available. Where needed, Max keeps source references and hashes instead of copied transcript text so Forget can still identify exact quotations. Unrecognized or mixed files stay in place.
 
 Existing reports stay in place and out of search. Forget can still remove matching session quotations.
 
 ## CLI
 
 ```bash
-aurotrone memory status          # Check index status and provider
-aurotrone memory search "query"  # Search from the command line
-aurotrone memory index --force   # Rebuild the index
+max memory status          # Check index status and provider
+max memory search "query"  # Search from the command line
+max memory index --force   # Rebuild the index
 ```
 
 ## Further reading
@@ -397,4 +397,4 @@ aurotrone memory index --force   # Rebuild the index
 
 ## Related
 
-- [`aurotrone memory`](/cli/memory) — command reference for inspecting and editing memory
+- [`max memory`](/cli/memory) — command reference for inspecting and editing memory

@@ -24,7 +24,7 @@ export type QaLabRunSelection = {
   primaryModel: string;
   alternateModel: string;
   fastMode: boolean;
-  runtimePair: ["aurotrone", "codex"] | null;
+  runtimePair: ["max", "codex"] | null;
   runtimePairLane: QaRuntimePairLane | null;
   scenarioIds: string[] | null;
 };

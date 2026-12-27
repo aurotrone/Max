@@ -1,5 +1,5 @@
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { expect, test } from "vitest";
 import type { WebSocket } from "ws";
 import type { GatewayOperatorRolesConfig } from "../config/types.gateway.js";
@@ -42,9 +42,9 @@ async function connect(port: number, user: string, scope = "operator.sessions.wr
   const ws = await openWs(port, {
     ...TRUSTED_BROWSER_HEADERS,
     "x-forwarded-user": user,
-    "x-aurotrone-scopes": scope,
+    "x-max-scopes": scope,
   });
-  const root = path.join(process.env.AUROTRONE_STATE_DIR!, user);
+  const root = path.join(process.env.MAX_STATE_DIR!, user);
   const connected = await connectReq(ws, {
     prePairDevice: true,
     client: CONTROL_UI_CLIENT,
@@ -71,7 +71,7 @@ async function configure(roles?: GatewayOperatorRolesConfig) {
       identityScopes: { [IDENTITY]: ["operator.admin"] },
       trustedProxy: {
         userHeader: "x-forwarded-user",
-        requiredHeaders: ["x-forwarded-proto", "x-aurotrone-scopes"],
+        requiredHeaders: ["x-forwarded-proto", "x-max-scopes"],
         allowUsers: [IDENTITY, MEMBER, OWNER],
         allowLoopback: true,
       },

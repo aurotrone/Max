@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { agentCommandFromIngress } from "../../commands/agent.js";
 import { getRuntimeConfig } from "../../config/io.js";
 import {
@@ -6,7 +6,7 @@ import {
   resolveAgentMainSessionKey,
   type SessionEntry,
 } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveAgentDeliveryPlanWithSessionRoute } from "../../infra/outbound/agent-delivery.js";
 import { defaultRuntime, withoutRuntimeOutput } from "../../runtime.js";
 import { resolveSendPolicy } from "../../sessions/send-policy.js";
@@ -55,7 +55,7 @@ export function buildBareSessionResetResponse(params: {
 }
 
 export async function resolveBareSessionResetResult(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   context: GatewayRequestHandlerOptions["context"];
   reason: "new" | "reset";
   sessionId?: string;
@@ -176,7 +176,7 @@ export async function loadBareSessionResetDeliverySession(params: {
   sessionKey: string;
   agentId?: string;
 }): Promise<{
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   entry?: SessionEntry;
   agentId: string;
 }> {

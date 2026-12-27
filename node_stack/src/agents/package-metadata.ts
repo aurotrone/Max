@@ -12,7 +12,7 @@ const isBunBinary =
   import.meta.url.includes("%7EBUN");
 
 function getPackageDir(): string {
-  const envDir = process.env.AUROTRONE_PACKAGE_DIR;
+  const envDir = process.env.MAX_PACKAGE_DIR;
   if (envDir) {
     if (envDir === "~") {
       return homedir();
@@ -45,7 +45,7 @@ export function getDocsPath(): string {
 }
 
 interface PackageJson {
-  aurotroneConfig?: {
+  maxConfig?: {
     name?: string;
     configDir?: string;
   };
@@ -56,5 +56,5 @@ const pkg: PackageJson = workerVersion
   ? {}
   : (JSON.parse(readFileSync(join(getPackageDir(), "package.json"), "utf-8")) as PackageJson); // SAFETY: The package owns this metadata contract.
 
-export const APP_NAME: string = pkg.aurotroneConfig?.name || "aurotrone";
-export const CONFIG_DIR_NAME: string = pkg.aurotroneConfig?.configDir || ".aurotrone";
+export const APP_NAME: string = pkg.maxConfig?.name || "max";
+export const CONFIG_DIR_NAME: string = pkg.maxConfig?.configDir || ".max";

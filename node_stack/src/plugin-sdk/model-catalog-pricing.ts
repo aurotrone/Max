@@ -1,4 +1,4 @@
 export {
   normalizeModelPricingCatalog,
   normalizeOpenRouterModelPricing,
-} from "@aurotrone/model-catalog-core/model-catalog-pricing";
+} from "@max/model-catalog-core/model-catalog-pricing";

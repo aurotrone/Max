@@ -1,5 +1,5 @@
 ---
-summary: "Aurotrone QQ Bot channel plugin for group and direct-message workflows."
+summary: "Max QQ Bot channel plugin for group and direct-message workflows."
 read_when:
   - You are installing, configuring, or auditing the qqbot plugin
 title: "QQ Bot plugin reference"
@@ -7,14 +7,14 @@ title: "QQ Bot plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Aurotrone QQ Bot channel plugin for group and direct-message workflows.
+Max QQ Bot channel plugin for group and direct-message workflows.
 
 ## Distribution
 
-- Package: `@tencent-connect/aurotrone-qqbot`
+- Package: `@tencent-connect/max-qqbot`
 - Install route: npm
 
 ## Surface

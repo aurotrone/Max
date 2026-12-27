@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  openAurotroneAgentDatabase,
-} from "../../src/state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseByPath } from "../../src/state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../../src/state/aurotrone-state-db.js";
+  closeMaxAgentDatabaseByPath,
+  openMaxAgentDatabase,
+} from "../../src/state/max-agent-db.js";
+import { closeMaxStateDatabaseByPath } from "../../src/state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../../src/state/max-state-db.js";
 import { captureFullEnv } from "../../src/test-utils/env.js";
 import { setupAuthTestEnv } from "./auth-wizard.js";
 
@@ -28,9 +28,9 @@ it.for([undefined, "custom-agent"])(
     expect(fixture.agentDir).toBe(path.join(fixture.stateDir, agentSubdir ?? "agent"));
     expect((await fs.stat(fixture.agentDir)).isDirectory()).toBe(true);
     expect(process.env).toMatchObject({
-      AUROTRONE_AGENT_DIR: fixture.agentDir,
-      AUROTRONE_STATE_DIR: fixture.stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(fixture.stateDir, "aurotrone.json"),
+      MAX_AGENT_DIR: fixture.agentDir,
+      MAX_STATE_DIR: fixture.stateDir,
+      MAX_CONFIG_PATH: path.join(fixture.stateDir, "max.json"),
       HOME: previousEnv.HOME,
     });
     await fixture.cleanup();
@@ -45,22 +45,22 @@ it.for(["absent", "set"])(
   "releases state after agent mkdir fails with agent override %s",
   async (prior, { onTestFinished }) => {
     vi.stubEnv(
-      "AUROTRONE_AGENT_DIR",
+      "MAX_AGENT_DIR",
       prior === "set" ? path.join(process.env.HOME!, "prior-agent") : undefined,
     );
     const previousEnv = { ...process.env };
     const failure = new Error("agent mkdir failed");
     let root: string | undefined;
-    let shared: ReturnType<typeof openAurotroneStateDatabase> | undefined;
-    let agent: ReturnType<typeof openAurotroneAgentDatabase> | undefined;
+    let shared: ReturnType<typeof openMaxStateDatabase> | undefined;
+    let agent: ReturnType<typeof openMaxAgentDatabase> | undefined;
     const mkdir = fs.mkdir;
     onTestFinished(async () => {
       try {
         if (agent) {
-          closeAurotroneAgentDatabaseByPath(agent.path);
+          closeMaxAgentDatabaseByPath(agent.path);
         }
         if (shared) {
-          closeAurotroneStateDatabaseByPath(shared.path);
+          closeMaxStateDatabaseByPath(shared.path);
         }
       } finally {
         if (root) {
@@ -71,15 +71,15 @@ it.for(["absent", "set"])(
     vi.spyOn(fs, "mkdir").mockImplementation(async (...args) => {
       if (
         typeof args[0] === "string" &&
-        args[0] === process.env.AUROTRONE_AGENT_DIR &&
+        args[0] === process.env.MAX_AGENT_DIR &&
         path.basename(args[0]) === "faulting-agent"
       ) {
         const stateDir = path.dirname(args[0]);
         root = path.dirname(stateDir);
         expect((await fs.stat(stateDir)).isDirectory()).toBe(true);
-        const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-        shared = openAurotroneStateDatabase({ env });
-        agent = openAurotroneAgentDatabase({ agentId: "main", env });
+        const env = { ...process.env, MAX_STATE_DIR: stateDir };
+        shared = openMaxStateDatabase({ env });
+        agent = openMaxAgentDatabase({ agentId: "main", env });
         throw failure;
       }
       return mkdir(...args);

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { MessagePort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { Result } from "@aurotrone/normalization-core/result";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { Result } from "@max/normalization-core/result";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { createSqliteLifecycleAggregateError } from "../../infra/sqlite-lifecycle-errors.js";
@@ -11,15 +11,15 @@ import {
   createSqliteWorkerOperationAdmission,
   type SqliteWorkerAdmissionRequest,
 } from "../../infra/sqlite-worker-operation-admission.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
-import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
-import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { executeAurotroneAgentWorkerPublication } from "../../state/aurotrone-agent-worker-store.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/max-agent-execution-admission-contract.js";
+import type { MaxAgentDatabaseExecution } from "../../state/max-agent-execution-contract.js";
+import { toAgentExecutionConstraints } from "../../state/max-agent-execution-scope.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { executeMaxAgentWorkerPublication } from "../../state/max-agent-worker-store.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import { takeAuthProfileAuthorizationWriteIntents } from "./authorization-lifetime.js";
 import { reportCommittedInlineAuthFailure } from "./constants.js";
 import { readAuthProfileDatabaseIdentityAsync } from "./file-state.js";
@@ -114,7 +114,7 @@ export function createAuthProfileStoreUpdatePublisher(
 export function runAuthProfileStoreUpdate(params: AuthProfileStoreUpdate): Promise<void> {
   const env = prepareAuthProfileWriteEnvironment(params.options);
   return runAuthProfileUsage(async () => {
-    const context = captureAurotroneStateWorkerContext({ env });
+    const context = captureMaxStateWorkerContext({ env });
     const sharedWrite = isSharedAuthProfileWrite({
       agentDir: params.agentDir,
       allowExplicitMain: params.options.sharedStoreWrite === true,
@@ -136,7 +136,7 @@ export function runAuthProfileStoreUpdate(params: AuthProfileStoreUpdate): Promi
           }
         : undefined);
     const captured = target
-      ? captureAurotroneAgentDatabaseExecutionAsync(
+      ? captureMaxAgentDatabaseExecutionAsync(
           { ...target, env },
           params.existingDatabaseTarget?.identity.key.startsWith("file:")
             ? toAgentExecutionConstraints(params.existingDatabaseTarget.identity)
@@ -146,7 +146,7 @@ export function runAuthProfileStoreUpdate(params: AuthProfileStoreUpdate): Promi
           (error: unknown) => ({ ok: false, error }) as const,
         )
       : undefined;
-    let execution: AurotroneAgentDatabaseExecution | undefined;
+    let execution: MaxAgentDatabaseExecution | undefined;
     let transferred = false;
     const assertCurrent = () => {
       context.admission.assertCurrent();
@@ -155,7 +155,7 @@ export function runAuthProfileStoreUpdate(params: AuthProfileStoreUpdate): Promi
       params.assertCurrent?.();
     };
     const reservation = reserveAuthProfileUsagePreparation([
-      resolveAurotroneStateSqlitePath(env),
+      resolveMaxStateSqlitePath(env),
       ...(params.agentDir
         ? [params.existingDatabaseTarget?.path ?? resolveAuthProfileDatabasePath(params.agentDir)]
         : []),
@@ -219,7 +219,7 @@ async function runPreparedAuthProfileStoreUpdate(
   }: ReturnType<typeof prepareAuthProfileWriteTransaction> & {
     sharedIdentity: DatabasePathIdentity | undefined;
   },
-  capturedExecution?: AurotroneAgentDatabaseExecution,
+  capturedExecution?: MaxAgentDatabaseExecution,
 ): Promise<void> {
   const owner: PreparedAuthProfileStoreOwner = {
     ...sharedOwner,
@@ -376,7 +376,7 @@ async function runPreparedAuthProfileStoreUpdate(
       return params.publish(committed, owner, assertAuthority, nativeCommits!, committedIsCurrent);
     };
     if (databaseTarget.kind === "shared-state") {
-      const context = captureAurotroneStateWorkerContext({ env: owner.env });
+      const context = captureMaxStateWorkerContext({ env: owner.env });
       if (context.admission.databasePath !== owner.databasePath) {
         throw new Error("Auth profile worker differs from its captured owner");
       }
@@ -386,7 +386,7 @@ async function runPreparedAuthProfileStoreUpdate(
         owner.databaseIdentity = context.admission.identity;
         assertOwner();
       };
-      return runAurotroneStateWorkerOperation(
+      return runMaxStateWorkerOperation(
         context,
         async (scope) => {
           await scope.execute({ type: "authProfiles.update", input });
@@ -425,7 +425,7 @@ async function runPreparedAuthProfileStoreUpdate(
       );
     }
     const execution =
-      capturedExecution ?? (await captureAurotroneAgentDatabaseExecutionAsync(databaseTarget));
+      capturedExecution ?? (await captureMaxAgentDatabaseExecutionAsync(databaseTarget));
     const assertCurrent = () => {
       execution.assertCurrent();
       owner.databaseIdentity = execution.fileIdentity;
@@ -479,14 +479,14 @@ async function runPreparedAuthProfileStoreUpdate(
     };
     let outcome: Result<void, unknown>;
     try {
-      const value = await runAurotroneAgentWriteAdmission(
+      const value = await runMaxAgentWriteAdmission(
         databaseTarget,
         async () => {
           if (!params.existingDatabaseTarget) {
             await execution.prepare(source);
           }
           const result = await execution.runExisting(source, async (scope) => {
-            const invoked = await executeAurotroneAgentWorkerPublication<
+            const invoked = await executeMaxAgentWorkerPublication<
               InlineAuthFailureOperations,
               "authProfiles.update"
             >(scope, {

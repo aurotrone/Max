@@ -2,7 +2,7 @@ import { channel } from "node:diagnostics_channel";
 import { addAbortListener } from "node:events";
 import { performance } from "node:perf_hooks";
 import { isDeepStrictEqual } from "node:util";
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
 import {
   getDatabaseEngineSelection,
   withDatabaseEngineSelection,
@@ -15,24 +15,24 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { getGatewayRestartDrainSignal } from "../../process/gateway-work-admission.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
-import type { AurotroneAgentDatabaseClaim } from "../../state/aurotrone-agent-db-identity.js";
-import type { AurotroneAgentDatabaseWorkerLeaseReceipt } from "../../state/aurotrone-agent-db-lease.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-lifecycle.js";
+import type { MaxAgentDatabaseClaim } from "../../state/max-agent-db-identity.js";
+import type { MaxAgentDatabaseWorkerLeaseReceipt } from "../../state/max-agent-db-lease.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-lifecycle.js";
 import {
-  getAurotroneAgentDatabaseValidationForTransfer,
-  type AurotroneAgentDatabaseValidation,
-} from "../../state/aurotrone-agent-db-validation-cache.js";
-import { cleanupRetiredAgentDatabaseLease } from "../../state/aurotrone-agent-execution-cleanup.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+  getMaxAgentDatabaseValidationForTransfer,
+  type MaxAgentDatabaseValidation,
+} from "../../state/max-agent-db-validation-cache.js";
+import { cleanupRetiredAgentDatabaseLease } from "../../state/max-agent-execution-cleanup.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
 import {
-  publishAurotroneStateDatabaseWorkerAdmission,
-  registerAurotroneStateDatabaseAsyncResource,
-} from "../../state/aurotrone-state-db-cache.js";
+  publishMaxStateDatabaseWorkerAdmission,
+  registerMaxStateDatabaseAsyncResource,
+} from "../../state/max-state-db-cache.js";
 import {
-  resolveAurotroneStateSqlitePath,
+  resolveMaxStateSqlitePath,
   resolveQuarantineStorePath,
-} from "../../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+} from "../../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { createSqliteTranscriptArchiveWorker } from "./session-accessor.sqlite-archive.js";
 import {
   startCanonicalValidationTask,
@@ -84,7 +84,7 @@ type MutationRunParams<Result> = {
   onResultReceived?: (result: Result) => void;
 };
 const log = createSubsystemLogger("session-sqlite");
-const memoryPressure = channel("aurotrone.memory.critical");
+const memoryPressure = channel("max.memory.critical");
 
 export class SqliteReclamationWorker {
   private transport?: SqliteMutationWorkerTransport;
@@ -93,7 +93,7 @@ export class SqliteReclamationWorker {
   private readonly nativeStopped = createDeferredCore();
   private failure?: Error;
   private cleanup?: WorkerCleanup;
-  private lease?: AurotroneAgentDatabaseWorkerLeaseReceipt;
+  private lease?: MaxAgentDatabaseWorkerLeaseReceipt;
   private closing?: Promise<void>;
   private active?: Promise<unknown>;
   private revoked = false;
@@ -115,20 +115,20 @@ export class SqliteReclamationWorker {
 
   constructor(
     private readonly options: DatabaseOptions,
-    private readonly identity: AurotroneAgentDatabaseClaim["identity"],
+    private readonly identity: MaxAgentDatabaseClaim["identity"],
     private readonly execution?: CanonicalWorkerPool,
     private readonly onRetired?: (worker: SqliteReclamationWorker) => void,
   ) {
     this.options = structuredClone(options);
-    this.stateContext = captureAurotroneStateWorkerContext({ env: options.env });
-    this.unregisterAgent = registerAurotroneAgentDatabaseAsyncResource({
+    this.stateContext = captureMaxStateWorkerContext({ env: options.env });
+    this.unregisterAgent = registerMaxAgentDatabaseAsyncResource({
       agentId: options.agentId,
       path: options.path,
       revoke: () => this.revoke(),
       close: () => this.close(),
     });
     try {
-      this.unregisterState = registerAurotroneStateDatabaseAsyncResource({
+      this.unregisterState = registerMaxStateDatabaseAsyncResource({
         admission: this.stateContext.admission,
         close: () => this.close(),
       });
@@ -141,14 +141,14 @@ export class SqliteReclamationWorker {
 
   matches(
     options: DatabaseOptions,
-    expectedIdentity: AurotroneAgentDatabaseClaim["identity"],
+    expectedIdentity: MaxAgentDatabaseClaim["identity"],
   ): boolean {
     return (
       !this.revoked &&
       !this.failure &&
       isDeepStrictEqual(this.options, options) &&
       this.identity === expectedIdentity &&
-      resolveAurotroneStateSqlitePath(options.env) === this.stateContext.admission.databasePath
+      resolveMaxStateSqlitePath(options.env) === this.stateContext.admission.databasePath
     );
   }
 
@@ -159,7 +159,7 @@ export class SqliteReclamationWorker {
 
   assertSourceCurrent(
     options: DatabaseOptions,
-    expectedIdentity: AurotroneAgentDatabaseClaim["identity"],
+    expectedIdentity: MaxAgentDatabaseClaim["identity"],
   ): void {
     this.stateContext.admission.assertCurrent();
     if (this.failure) {
@@ -231,7 +231,7 @@ export class SqliteReclamationWorker {
       sessionId:
         params.plan.kind === "canonical-validation" ? undefined : reclamationSessionId(params.plan),
       readOpeningValidation: () => {
-        const openingValidation = getAurotroneAgentDatabaseValidationForTransfer(this.options);
+        const openingValidation = getMaxAgentDatabaseValidationForTransfer(this.options);
         return openingValidation?.identity === params.expectedSource.key.slice(5)
           ? openingValidation
           : undefined;
@@ -305,7 +305,7 @@ export class SqliteReclamationWorker {
     params: Omit<MutationRunParams<Result>, "claim"> & {
       assertCurrent: () => void;
       kind: string;
-      readOpeningValidation?: () => AurotroneAgentDatabaseValidation | undefined;
+      readOpeningValidation?: () => MaxAgentDatabaseValidation | undefined;
       sessionId?: string;
       request: (
         operationId: number,
@@ -443,7 +443,7 @@ export class SqliteReclamationWorker {
           this.cleanup = message;
         } else if (message.type === "lease") {
           try {
-            publishAurotroneStateDatabaseWorkerAdmission(this.stateContext.admission);
+            publishMaxStateDatabaseWorkerAdmission(this.stateContext.admission);
           } catch (error) {
             this.failure ??= toStringifiedError(error);
           }
@@ -522,7 +522,7 @@ export class SqliteReclamationWorker {
       if (transport) {
         const worker = transport.channel;
         worker.ref();
-        await runAurotroneAgentWorkerWrite(
+        await runMaxAgentWorkerWrite(
           this.options,
           async () => {
             const operationId = ++this.operationId;
@@ -579,7 +579,7 @@ export class SqliteReclamationWorker {
         });
       } else if (transport && !this.cleanup?.settled) {
         throw new Error(
-          "SQLite reclamation Worker cleanup is uncertain; restart Aurotrone before deleting the owning agent",
+          "SQLite reclamation Worker cleanup is uncertain; restart Max before deleting the owning agent",
         );
       }
       if (this.cleanup?.cleanupWarnings.length) {

@@ -70,7 +70,7 @@ suite.define(() => {
         const runId = (send.params as { idempotencyKey: string }).idempotencyKey;
         await waitForCommittedChatRoute(page);
         await page.evaluate(() => {
-          const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
+          const mock = (window as MockGatewayWindow).maxControlUiE2eGateway!;
           for (const method of [
             "chat.history",
             "chat.startup",
@@ -87,7 +87,7 @@ suite.define(() => {
             messageId: "published-first-message",
             messageSeq: 1,
             message: chatMessage("user", message, {
-              __aurotrone: {
+              __max: {
                 id: "published-first-message",
                 idempotencyKey: `${runId}:user`,
               },
@@ -182,7 +182,7 @@ suite.define(() => {
           .locator('[data-value="cloud:aws"]'),
       ).toBe(true);
       await page.keyboard.press("Escape");
-      const agentPicker = page.locator(".new-session-page__select--agent aurotrone-agent-select");
+      const agentPicker = page.locator(".new-session-page__select--agent max-agent-select");
       await agentPicker.locator(".agent-select__trigger").click();
       await agentPicker
         .locator(".agent-select__option[data-agent-option]")
@@ -286,7 +286,7 @@ suite.define(() => {
               source: { type: "base64", media_type: "image/png", data: ONE_PIXEL_PNG_B64 },
             },
           ],
-          __aurotrone: { idempotencyKey: `${messageId}:user` },
+          __max: { idempotencyKey: `${messageId}:user` },
         },
       ]);
       await gateway.resolveDeferred("chat.send", { runId: messageId, status: "ok" });
@@ -308,7 +308,7 @@ suite.define(() => {
             {
               role: "user",
               content: [{ type: "text", text: "restore after reconnect" }],
-              __aurotrone: { idempotencyKey: "message-offline-recovery:user" },
+              __max: { idempotencyKey: "message-offline-recovery:user" },
             },
           ],
           sessionId: "session-offline-recovery",
@@ -326,7 +326,7 @@ suite.define(() => {
         const sessionKey = "agent:cloud:offline-recovery";
         const frame = (value: string) => `${value.length}:${value}`;
         const storageKey =
-          `aurotrone.new-session.session-placement-recovery.v1:${frame(gatewayUrl)}:` +
+          `max.new-session.session-placement-recovery.v1:${frame(gatewayUrl)}:` +
           `${frame(legacyScope)}:${frame(sessionKey)}`;
         return { gatewayUrl, legacyScope, storageKey };
       });
@@ -369,7 +369,7 @@ suite.define(() => {
         .poll(() =>
           page.evaluate(() =>
             Object.keys(sessionStorage).filter((key) =>
-              key.startsWith("aurotrone.new-session.session-placement-recovery.v1:"),
+              key.startsWith("max.new-session.session-placement-recovery.v1:"),
             ),
           ),
         )

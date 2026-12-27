@@ -1,8 +1,8 @@
 import type { DatabaseSync } from "node:sqlite";
 import {
-  getAurotroneDatabaseMaintenanceScope,
-  type AurotroneDatabaseMaintenanceScope,
-} from "../state/aurotrone-state-maintenance-context.js";
+  getMaxDatabaseMaintenanceScope,
+  type MaxDatabaseMaintenanceScope,
+} from "../state/max-state-maintenance-context.js";
 import {
   readSqliteDatabaseWriteRevision,
   readSqliteDatabaseWriteTokenForPath,
@@ -14,12 +14,12 @@ import {
 
 type TableChecks = { token: string; tables: Set<string> };
 const maintenanceChecks = new WeakMap<
-  AurotroneDatabaseMaintenanceScope,
+  MaxDatabaseMaintenanceScope,
   { committed: Map<string, Set<string>>; transactions: WeakMap<DatabaseSync, TableChecks> }
 >();
 
 export function getMaintenanceSqliteTableChecks(database: DatabaseSync): Set<string> | undefined {
-  const scope = getAurotroneDatabaseMaintenanceScope();
+  const scope = getMaxDatabaseMaintenanceScope();
   if (!scope?.ownsSchemaMaintenance || scope.sqliteIntegrityCheck !== "quick") {
     return undefined;
   }

@@ -21,11 +21,11 @@ import {
 } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { isSessionMutationActive } from "../sessions/session-controller.lifecycle.js";
 import { listSessionStateEventsSince } from "../sessions/session-state-events.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../state/aurotrone-agent-write-admission-state.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../state/max-agent-write-admission-state.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import {
   attachGatewayLocalUserIngress,
   prepareGatewayLocalUserIngress,
@@ -61,12 +61,12 @@ function worktreeEntry({ id, path: cwd, branch, repoRoot }: Worktree & { repoRoo
 }
 
 async function createDeletionFixture(agentsConfig?: typeof testState.agentsConfig) {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     layout: "state-only",
-    prefix: "aurotrone-delete-worktree-",
+    prefix: "max-delete-worktree-",
   });
   const workspace = await initializeRemoteBackedGitWorkspace(state.root);
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   testState.agentConfig = { workspace };
   if (agentsConfig) {
     testState.agentsConfig = agentsConfig;
@@ -172,7 +172,7 @@ test.each(["removed", "placement-changed"] as const)(
     const worktreeLifecycle = await import("../agents/worktrees/session-lifecycle.js");
     const synchronize = worktreeLifecycle.resolveSessionWorktree;
     const sqliteScope = resolveSqliteScope({ storePath, sessionKey: key });
-    const writerQueuePath = resolveAurotroneAgentSqlitePath(toDatabaseOptions(sqliteScope));
+    const writerQueuePath = resolveMaxAgentSqlitePath(toDatabaseOptions(sqliteScope));
     const writer = createStartupGate();
     let heldWriter: Promise<void> | undefined;
     let admission: ReturnType<typeof coordinator.ensureDispatchReplyOperation> | undefined;
@@ -350,7 +350,7 @@ test("archived deletion replies before snapshotting while fencing same-key succe
     const removedPredecessor = getRegistryWorktree(process.env, predecessorWorktree.id);
     expect(removedPredecessor).toMatchObject({
       removedAt: expect.any(Number),
-      snapshotRef: expect.stringMatching(/^refs\/aurotrone\/snapshots\//),
+      snapshotRef: expect.stringMatching(/^refs\/max\/snapshots\//),
     });
     expect(
       await requireGit(workspace, ["show", `${removedPredecessor!.snapshotRef}:dirty.txt`]),

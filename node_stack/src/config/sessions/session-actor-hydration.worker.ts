@@ -7,9 +7,9 @@ import {
   sqliteStringSet,
 } from "../../infra/kysely-sync.js";
 import { getAdmittedSqliteSchemaFacts } from "../../infra/sqlite-schema-facts.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
-import { tableHasColumn } from "../../state/aurotrone-state-db-schema-helpers.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
+import { tableHasColumn } from "../../state/max-state-db-schema-helpers.js";
 import { parseReadableSessionEntryData } from "./session-accessor.sqlite-entry-read.js";
 import {
   readParticipantRecord,
@@ -64,14 +64,14 @@ function decodeJsonProjection<T>(value: T | string): T {
 }
 
 export function hydrateSessionActorState(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   target: SessionActorTarget,
   version: SessionActorVersion,
   writeToken: string,
   previous?: SessionActorStoredState,
 ): SessionActorStoredState {
   const keys = collectSessionEntryLookupKeys(target.sessionKey);
-  const db = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db);
+  const db = getNodeSqliteKysely<MaxAgentKyselyDatabase>(database.db);
   const tables =
     getAdmittedSqliteSchemaFacts(database.db)?.tables ??
     new Set(
@@ -79,7 +79,7 @@ export function hydrateSessionActorState(
         ?.catalog.filter((fact) => fact.kind === "table")
         .map((fact) => fact.table),
     );
-  const predicate = expressionBuilder<AurotroneAgentKyselyDatabase, "session_nodes">();
+  const predicate = expressionBuilder<MaxAgentKyselyDatabase, "session_nodes">();
   const prior = previous?.hot.transcript.version;
   const priorProjection = previous?.transcript.projection;
   const reuse =

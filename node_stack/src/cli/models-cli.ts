@@ -211,7 +211,7 @@ export function registerModelsCli(program: Command) {
     .option("--json", "Output JSON (alias for `models status --json`)", false)
     .option("--status-json", "Output JSON (alias for `models status --json`)", false)
     .option("--status-plain", "Plain output (alias for `models status --plain`)", false)
-    .option("--agent <id>", "Agent id to inspect (overrides AUROTRONE_AGENT_DIR)")
+    .option("--agent <id>", "Agent id to inspect (overrides MAX_AGENT_DIR)")
     .addHelpText("after", () => formatDocsHelp("/cli/models"));
   const hasJsonOutput = (opts?: { json?: boolean }): boolean =>
     Boolean(opts?.json || models.opts<{ json?: boolean }>().json);
@@ -314,7 +314,7 @@ export function registerModelsCli(program: Command) {
     .option("--all", "Show full model catalog", false)
     .option("--local", "Filter to local models", false)
     .option("--provider <id>", "Filter by provider id")
-    .option("--agent <id>", "Agent id to inspect (overrides AUROTRONE_AGENT_DIR)")
+    .option("--agent <id>", "Agent id to inspect (overrides MAX_AGENT_DIR)")
     .option("--json", "Output JSON", false)
     .option("--plain", "Plain line output", false)
     .action(async (opts, command) => {
@@ -355,7 +355,7 @@ export function registerModelsCli(program: Command) {
     .option("--probe-timeout <ms>", "Timeout per check in ms")
     .option("--probe-concurrency <n>", "Concurrent checks")
     .option("--probe-max-tokens <n>", "Maximum tokens per check (best-effort)")
-    .option("--agent <id>", "Agent id to inspect (overrides AUROTRONE_AGENT_DIR)")
+    .option("--agent <id>", "Agent id to inspect (overrides MAX_AGENT_DIR)")
     .action((opts: ModelsStatusOptions, command) =>
       withModelsRuntime(async ({ defaultRuntime, resolveModelAgentOption }) => {
         const agent = resolveModelAgentOption(command);

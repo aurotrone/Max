@@ -1,13 +1,13 @@
-import type { AurotronePluginNodeInvokePolicy } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginNodeInvokePolicy } from "max/plugin-sdk/plugin-entry";
 import { FILE_TRANSFER_NODE_INVOKE_COMMANDS } from "./node-invoke-policy-commands.js";
 
-export function createLazyFileTransferNodeInvokePolicy(): AurotronePluginNodeInvokePolicy {
-  let policyPromise: Promise<AurotronePluginNodeInvokePolicy> | undefined;
+export function createLazyFileTransferNodeInvokePolicy(): MaxPluginNodeInvokePolicy {
+  let policyPromise: Promise<MaxPluginNodeInvokePolicy> | undefined;
 
   return {
     commands: [...FILE_TRANSFER_NODE_INVOKE_COMMANDS],
     async handle(ctx) {
-      let policy: AurotronePluginNodeInvokePolicy;
+      let policy: MaxPluginNodeInvokePolicy;
       try {
         policyPromise ??= import("./node-invoke-policy.js").then(
           ({ createFileTransferNodeInvokePolicy }) => createFileTransferNodeInvokePolicy(),

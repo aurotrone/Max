@@ -13,7 +13,7 @@ import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions.js";
 import { resolveProjectedSessionContextTokens } from "../../config/sessions/context-token-provenance.js";
 import { isExplicitChatFork } from "../../config/sessions/session-entry-lineage.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { MemoryFlushRunParams } from "./agent-runner-memory.types.js";
 import type { FollowupRun } from "./queue.js";
 
@@ -26,7 +26,7 @@ export function shouldEstimatePreflightTranscript(
   return (
     freshTokens === undefined &&
     !(
-      runtimeId === "aurotrone" &&
+      runtimeId === "max" &&
       key !== undefined &&
       entry.forkSource !== undefined &&
       entry.forkSource.entryId === undefined &&
@@ -36,7 +36,7 @@ export function shouldEstimatePreflightTranscript(
 }
 
 type FollowupRuntimeParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   followupRun: FollowupRun;
   sessionEntry?: Pick<
     SessionEntry,
@@ -140,7 +140,7 @@ export function resolveFollowupContextTokens(
   const model = followupRun.run.model ?? defaultModel;
   const catalogModel = findModelInCatalog(
     (followupRun.run.thinkingCatalog ?? []).filter((entry) =>
-      runtimeId === "aurotrone" ? !entry.nativeRuntime : entry.nativeRuntime === runtimeId,
+      runtimeId === "max" ? !entry.nativeRuntime : entry.nativeRuntime === runtimeId,
     ),
     provider,
     model,

@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
@@ -17,7 +17,7 @@ export type PreparedSessionRun = Readonly<{
 }>;
 
 const runs = resolveGlobalSingleton<WeakMap<object, PreparedSessionRun>>(
-  Symbol.for("aurotrone.inProcessSessionRuns"),
+  Symbol.for("max.inProcessSessionRuns"),
   () => new WeakMap(),
 );
 

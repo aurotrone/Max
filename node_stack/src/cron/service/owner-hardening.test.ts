@@ -15,10 +15,10 @@ import {
   resolveRuntimeWorkerUrl,
 } from "../../infra/runtime-worker-url.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateDirForDatabasePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateDirForDatabasePath } from "../../state/max-state-db.paths.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { cronOwnerHardeningEntrypoints } from "../owner-hardening-runtime.test-support.js";
 import { CronService } from "../service.js";
@@ -127,7 +127,7 @@ function spawnRunner(params: {
   mode: "crash-activation" | "manual-postcommit-crash";
   outputPath: string;
 }): ChildProcess {
-  const stateDir = resolveAurotroneStateDirForDatabasePath(openAurotroneStateDatabase().path);
+  const stateDir = resolveMaxStateDirForDatabasePath(openMaxStateDatabase().path);
   const child = spawn(
     process.execPath,
     [
@@ -139,7 +139,7 @@ function spawnRunner(params: {
       params.outputPath,
     ],
     {
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
       stdio: ["ignore", "pipe", "pipe"],
     },
   );
@@ -170,7 +170,7 @@ function makeParentService(storePath: string, runCommandJob = vi.fn()) {
 }
 
 function receipts(storePath: string, jobId: string) {
-  return openAurotroneStateDatabase()
+  return openMaxStateDatabase()
     .db.prepare(
       `SELECT receipt_id AS receiptId, status, agent_id AS agentId,
               started_at_ms AS startedAtMs
@@ -194,7 +194,7 @@ describe("cron durable run ownership", () => {
     const job = makeCommandJob("atomic-activation-crash", now + 60_000);
     await saveCronStore(storePath, { version: 1, jobs: [job] });
     const outputPath = path.join(scriptRoot, `activation-output-${now}`);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const child = spawnRunner({
       storePath,
       jobId: job.id,
@@ -352,7 +352,7 @@ describe("cron durable run ownership", () => {
     });
     expect(receipts(storePath, job.id)[0]).toMatchObject({ status: "error" });
     const recovered = findCronRunRecoveryInDatabase({
-      database: openAurotroneStateDatabase().db,
+      database: openMaxStateDatabase().db,
       jobId: job.id,
       startedAt: persisted!.state.lastRunAtMs!,
       storeKey: cronStoreKey(storePath),

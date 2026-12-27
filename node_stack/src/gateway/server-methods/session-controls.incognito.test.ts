@@ -35,11 +35,11 @@ import { preparePluginMetadataMachineStateAsync } from "../../plugins/installed-
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { tryBeginGatewayRootWorkAdmission } from "../../process/gateway-work-admission.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db-lifecycle.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { resolveApprovalSessionAudienceWithFallback } from "../approval-session-audience.js";
 import { prepareNodeClaudeSkillRuntime } from "../node-claude-skill-runtime.js";
 import { NodeRegistry } from "../node-registry.js";
@@ -125,20 +125,20 @@ function request(method: string, params: Record<string, unknown>): GatewayReques
 }
 
 beforeAll(async () => {
-  env = { AUROTRONE_STATE_DIR: dirs.make("incognito-session-controls-") };
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
-  const configPath = path.join(env.AUROTRONE_STATE_DIR!, "aurotrone.json");
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  const completion = completionConfig(path.join(env.AUROTRONE_STATE_DIR!, "workspace"));
+  env = { MAX_STATE_DIR: dirs.make("incognito-session-controls-") };
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
+  const configPath = path.join(env.MAX_STATE_DIR!, "max.json");
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  const completion = completionConfig(path.join(env.MAX_STATE_DIR!, "workspace"));
   Object.assign(cfg, {
     ...completion,
     agents: { ...completion.agents, entries: cfg.agents.entries },
   });
   await fs.writeFile(configPath, JSON.stringify(cfg));
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
 });
 beforeEach(async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   setRuntimeConfigSnapshot(cfg);
   await preparePluginMetadataMachineStateAsync({ env: process.env });
   const enqueue = sessionEventHandoff.enqueueSessionEventForHost;
@@ -163,8 +163,8 @@ afterEach(async () => {
 });
 afterAll(async () => {
   memorySessionActorOwners.reset();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   vi.unstubAllEnvs();
 });
 
@@ -468,7 +468,7 @@ it.each(["actor", "native"] as const)(
     await replaceSessionEntry({ agentId, sessionKey }, entry);
     const registry = new NodeRegistry();
     const nodeClient = makeClient("skill-connection", "skill-node", [], {
-      clientId: "aurotrone-node-host",
+      clientId: "max-node-host",
       caps: [NODE_CLAUDE_SKILLS_CAPABILITY],
       commands: [NODE_AGENT_CLI_CLAUDE_RUN_COMMAND],
     });

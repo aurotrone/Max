@@ -3,9 +3,9 @@ import { useSubagentControlFixture } from "./subagent-control.test-support.js";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../../../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import { closeMaxStateDatabaseAsync } from "../../../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
 import { setTestEnvValue } from "../../../test-utils/env.js";
 import { isSubagentRegistryWriteCommand } from "../../subagent-test-fixtures.test-helpers.js";
 import {
@@ -29,7 +29,7 @@ import { resumeSubagentRun, prepareSubagentSessionCleanupRevocation } from "./su
 import { rowToSubagentRunRecord } from "./subagent-registry.store.codec.js";
 import { testing } from "./subagent-registry.test-helpers.js";
 
-vi.mock("../../../state/aurotrone-state-worker-store.js", { spy: true });
+vi.mock("../../../state/max-state-worker-store.js", { spy: true });
 
 vi.mock("./subagent-registry-lifecycle-announce-cleanup.js", { spy: true });
 
@@ -165,7 +165,7 @@ it("refuses cleanup before capture when its database is closed", async () => {
   const start = vi
     .spyOn(announceCleanup, "startSubagentAnnounceCleanupFlow")
     .mockImplementation((...args) => {
-      closing ??= closeAurotroneStateDatabaseAsync();
+      closing ??= closeMaxStateDatabaseAsync();
       return nativeCleanup.startSubagentAnnounceCleanupFlow(...args);
     });
   try {
@@ -222,10 +222,10 @@ it.each(["current", "revoked", "source switched", "yielded"] as const)(
 
     await fixture.settle();
 
-    const originalSource = captureAurotroneStateWorkerContext();
+    const originalSource = captureMaxStateWorkerContext();
     const replacementDir = path.join(fixture.stateDir, "replacement-state");
     if (change === "source switched") {
-      openAurotroneStateDatabase({
+      openMaxStateDatabase({
         path: path.join(replacementDir, path.basename(originalSource.admission.databasePath)),
       });
     }
@@ -257,7 +257,7 @@ it.each(["current", "revoked", "source switched", "yielded"] as const)(
         expect(storedAnnouncement(runId)?.execution.suppressSessionEffects).toBe(true);
       }
       if (change === "source switched") {
-        setTestEnvValue("AUROTRONE_STATE_DIR", replacementDir);
+        setTestEnvValue("MAX_STATE_DIR", replacementDir);
         expect(() => originalSource.admission.assertCurrent()).not.toThrow();
       }
       if (change === "yielded") {
@@ -320,7 +320,7 @@ it.each(["current", "revoked", "source switched", "yielded"] as const)(
       try {
         await Promise.allSettled([sweeping]);
       } finally {
-        setTestEnvValue("AUROTRONE_STATE_DIR", fixture.stateDir);
+        setTestEnvValue("MAX_STATE_DIR", fixture.stateDir);
       }
     }
   },

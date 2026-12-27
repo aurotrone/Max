@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { tempWorkspace } from "@aurotrone/fs-safe/temp";
+import { tempWorkspace } from "@max/fs-safe/temp";
 import {
   MAX_TEMPLATE_UPLOAD_ARCHIVE_BYTES,
   MAX_TEMPLATE_UPLOAD_BASE64_LENGTH,
@@ -9,7 +9,7 @@ import {
   MAX_TEMPLATE_UPLOAD_ENTRIES,
 } from "../../packages/gateway-protocol/src/template-source-limits.js";
 import { withExtractedArchiveRoot } from "../infra/install-flow.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import {
   AuroHubSourceError,
   persistExtractedSource,
@@ -69,8 +69,8 @@ export async function withResolvedTemplateAddSource<T>(
       throw invalidUpload();
     }
     await using staging = await tempWorkspace({
-      rootDir: resolvePreferredAurotroneTmpDir(),
-      prefix: "aurotrone-template-upload-",
+      rootDir: resolvePreferredMaxTmpDir(),
+      prefix: "max-template-upload-",
     });
     const archivePath = staging.path("template.tgz");
     await writeFile(archivePath, bytes, { mode: 0o600 });
@@ -78,7 +78,7 @@ export async function withResolvedTemplateAddSource<T>(
     params.onStage?.("upload_extraction");
     const resolved = await withExtractedArchiveRoot({
       archivePath,
-      tempDirPrefix: "aurotrone-template-upload-extract-",
+      tempDirPrefix: "max-template-upload-extract-",
       timeoutMs: 30_000,
       rootMarkers: ["package.json", "AURO.md"],
       limits: {
@@ -142,8 +142,8 @@ export async function withResolvedTemplateAddSource<T>(
     throw new Error("Local Template project paths must be absolute paths on the Gateway host.");
   }
   await using staging = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-template-local-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-template-local-",
   });
   const built = await buildTemplateProject(params.coordinate.path, staging.path("template.tgz"));
   await using extracted = await extractBuiltTemplateArtifact(built.artifact);

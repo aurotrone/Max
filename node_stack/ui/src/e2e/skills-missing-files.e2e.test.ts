@@ -11,7 +11,7 @@ const skill = (name: string, description: string, emoji: string, extra = {}) => 
     name,
     description,
     emoji,
-    source: "aurotrone-workspace",
+    source: "max-workspace",
     bundled: false,
     filePath: `/synthetic/workspace/skills/${key}/SKILL.md`,
     baseDir: `/synthetic/workspace/skills/${key}`,
@@ -38,7 +38,7 @@ const skills = [
   }),
   skill("Meeting notes", "Writes tidy notes and action items from a call.", "📝"),
   skill("Slide deck", "Builds a short slide deck from an outline.", "🎞️", {
-    source: "aurotrone-managed",
+    source: "max-managed",
     missingFiles: { count: 1, first: { target: "./themes/dark.css", line: 9 } },
   }),
   skill("Translate", "Translates text while keeping names and formatting.", "🌐"),
@@ -91,7 +91,7 @@ suite.define(() => {
       expect(await header.textContent()).toContain("Missing files");
       const notice = page.locator(".callout", {
         hasText:
-          "Line 6 of SKILL.md refers to ./templates/brief.md, which Aurotrone can’t find. Other unresolved references: 2",
+          "Line 6 of SKILL.md refers to ./templates/brief.md, which Max can’t find. Other unresolved references: 2",
       });
       await notice.waitFor();
       const fix = notice.getByRole("button", { name: "Fix in chat", exact: true });
@@ -128,7 +128,7 @@ suite.define(() => {
       await page.getByRole("link", { name: "Open Slide deck details", exact: true }).click();
       await page
         .locator(".callout", {
-          hasText: "Line 9 of SKILL.md refers to ./themes/dark.css, which Aurotrone can’t find.",
+          hasText: "Line 9 of SKILL.md refers to ./themes/dark.css, which Max can’t find.",
         })
         .waitFor();
       expect(await page.getByRole("button", { name: "Fix in chat", exact: true }).count()).toBe(0);

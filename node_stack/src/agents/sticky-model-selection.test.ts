@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createOwnedTestInstance } from "../plugins/plugin-instance.test-support.js";
 import { PluginInvocationScope } from "../plugins/plugin-invocation-scope.js";
 import { createEnteredGate } from "./entered-gate.test-support.js";
 
 const mocks = vi.hoisted(() => ({
-  cfg: {} as AurotroneConfig,
+  cfg: {} as MaxConfig,
   info: vi.fn(),
   isConfigReadOnly: false,
   isNixMode: false,
@@ -34,7 +34,7 @@ const model = (primary: string, fallback = "openai/gpt-5.6-luna") => ({
 });
 const defaultModel = model("anthropic/claude-opus-4-6");
 const agentModel = model("anthropic/claude-sonnet-4-6", "google/gemini-3-pro");
-function config(defaults = defaultModel, work = agentModel): AurotroneConfig {
+function config(defaults = defaultModel, work = agentModel): MaxConfig {
   return { agents: { defaults: { model: defaults }, entries: { work: { model: work } } } };
 }
 function select(
@@ -146,7 +146,7 @@ describe("persistStickyModelSelection", () => {
     expect(mocks.mutateConfigFileWithRetry).not.toHaveBeenCalled();
     expect(mocks.warn).toHaveBeenCalledOnce();
     expect(mocks.warn).toHaveBeenCalledWith(
-      "skipped sticky model persistence agentId=main model=openai/gpt-5.6-sol reason=config is immutable in AUROTRONE_NIX_MODE",
+      "skipped sticky model persistence agentId=main model=openai/gpt-5.6-sol reason=config is immutable in MAX_NIX_MODE",
     );
   });
 });

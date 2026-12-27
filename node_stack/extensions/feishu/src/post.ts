@@ -3,11 +3,11 @@ import {
   joinChannelCommandSources,
   trimChannelCommandSource,
   type ChannelCommandSource,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeFeishuExternalKey } from "./external-keys.js";
 
 const FALLBACK_POST_TEXT = "[Rich text message]";

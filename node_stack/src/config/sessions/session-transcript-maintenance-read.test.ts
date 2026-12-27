@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { serialize } from "node:v8";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";
@@ -15,7 +15,7 @@ import { SessionManager } from "../../agents/sessions/session-manager.js";
 import type { ToolSearchCatalogRef } from "../../agents/tool-search-types.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { createNestedToolActivity } from "../../sessions/nested-tool-activity.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 import { readActiveTranscriptEntryAnchor } from "./session-accessor.sqlite-transcript-admitted-read.js";
@@ -30,7 +30,7 @@ import { runWithSessionTranscriptReadFence } from "./session-transcript-read-fen
 import { messageEvent } from "./transcript-message.test-support.js";
 import { createTranscriptPayloadUpdater, prepareTranscriptPayload } from "./transcript-payload.js";
 
-const customType = "aurotrone.code-mode-store";
+const customType = "max.code-mode-store";
 const storeWrite = (value: unknown) => ({
   set: { key: value },
   delete: [],
@@ -71,7 +71,7 @@ it("reads only nested activity candidates while preserving selected corruption f
       nestedActivity("other-scope", "other"),
       last,
     ]);
-    const database = openAurotroneAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
+    const database = openMaxAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
     const db = getSessionKysely(database.db);
     const read = () =>
       readSessionTranscriptMaintenance(database, scope, {
@@ -121,7 +121,7 @@ it.each(["message", "type", "customType", "inline", "role"] as const)(
         middle,
         last,
       ]);
-      const database = openAurotroneAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
+      const database = openMaxAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
       let raw = JSON.stringify(middle);
       if (kind === "message") {
         raw = raw.replace(
@@ -178,7 +178,7 @@ it("replays matching custom bodies and skips unrelated entries on the selected b
       leaf,
       escaped,
     ]);
-    const database = openAurotroneAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
+    const database = openMaxAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
     const update = createTranscriptPayloadUpdater(database.db, scope.sessionId);
     const raw = JSON.stringify(compressed).replace(
       '"customType":',
@@ -242,7 +242,7 @@ it("streams consecutive Code Mode bodies and folds each before decoding the next
       unrelated,
       isolated,
     ]);
-    const database = openAurotroneAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
+    const database = openMaxAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
     const update = createTranscriptPayloadUpdater(database.db, scope.sessionId);
     const prepare = (event: unknown) => {
       const payload = prepareTranscriptPayload(database.db, JSON.stringify(event));
@@ -259,7 +259,7 @@ it("streams consecutive Code Mode bodies and folds each before decoding the next
     const reads = trackSqliteStatementExecutions(
       requireNativeSqliteDatabase(database.db),
       ["bodies"],
-      (sql) => (sql.includes("aurotrone_transcript_payload_decode") ? "bodies" : null),
+      (sql) => (sql.includes("max_transcript_payload_decode") ? "bodies" : null),
     );
     try {
       expect(replay()).toEqual({
@@ -377,7 +377,7 @@ it("reads only append work and rejects later checkpoints across branches and adm
       customType,
       storeWrite("before admission"),
     );
-    const database = openAurotroneAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
+    const database = openMaxAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
     const read = (leafEntryId: string | null, previous?: SessionTranscriptMaintenanceCheckpoint) =>
       readSessionTranscriptMaintenance(database, scope, {
         operation: "code-mode-store",

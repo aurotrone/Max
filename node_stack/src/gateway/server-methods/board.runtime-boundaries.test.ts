@@ -15,15 +15,15 @@ import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gate
 import { resetGatewayWorkAdmission } from "../../process/gateway-work-admission.js";
 import { runWithGatewayRootWorkAdmissionForTest } from "../../process/gateway-work-admission.test-helpers.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { resolveCoreOperatorGatewayMethodScope } from "../methods/core-method-policy.js";
 import {
   createCoreGatewayMethodDescriptors,
@@ -85,7 +85,7 @@ async function grantTools(tools: string[], harness = createHarness()) {
 }
 
 function sessionBoard(sessionKey: string, sessionId: string, permissionMode?: "guarded") {
-  const database = openAurotroneAgentDatabase({ agentId: "main" });
+  const database = openMaxAgentDatabase({ agentId: "main" });
   replaceSessionEntrySync(
     { agentId: "main", sessionKey, storePath: database.path },
     { sessionId, updatedAt: 1, ...(permissionMode ? { permissionMode } : {}) },
@@ -121,10 +121,10 @@ describe("board gateway runtime boundaries", () => {
 
   afterEach(async () => {
     resetGatewayWorkAdmission();
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   });
 
   it("serves board.data.read while a transcript-only database writer is held", async ({
@@ -139,7 +139,7 @@ describe("board gateway runtime boundaries", () => {
     sessionList.mockImplementation(({ respond }) => respond(true, { sessions: [] }));
     const entered = createDeferred();
     const release = createDeferred();
-    const writer = runAurotroneAgentWorkerWrite(
+    const writer = runMaxAgentWorkerWrite(
       { agentId: "main", path: database.path },
       async () => {
         database.db.exec("BEGIN IMMEDIATE");

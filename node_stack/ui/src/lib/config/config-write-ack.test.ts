@@ -211,14 +211,14 @@ describe("acknowledged config revision", () => {
     },
     {
       name: "external secret replaced a null value",
-      canonical: { count: 2, secret: "__AUROTRONE_REDACTED__" },
+      canonical: { count: 2, secret: "__MAX_REDACTED__" },
       raw: { count: 3, secret: null },
       form: false,
       saved: false,
     },
     {
       name: "own redacted secret array",
-      canonical: { count: 2, secret: ["__AUROTRONE_REDACTED__"] },
+      canonical: { count: 2, secret: ["__MAX_REDACTED__"] },
       raw: { count: 3, secret: ["synthetic-secret", "new-secret"] },
       form: false,
       saved: true,

@@ -1,11 +1,11 @@
 import fsSync from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { replaceFileAtomicSync } from "@aurotrone/fs-safe/atomic";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { replaceFileAtomicSync } from "@max/fs-safe/atomic";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { createLazyPromise } from "../shared/lazy-runtime.js";
 import { resolveRepoBundledPluginEnv } from "./repo-bundled-plugin-env.js";
 import type { ConfigSchemaResponse } from "./schema.js";
@@ -96,7 +96,7 @@ function compareBaselineStrings(left: string, right: string): number {
 }
 
 function resolveRepoRoot(): string {
-  const fromPackage = resolveAurotronePackageRootSync({
+  const fromPackage = resolveMaxPackageRootSync({
     cwd: path.dirname(fileURLToPath(import.meta.url)),
     moduleUrl: import.meta.url,
   });

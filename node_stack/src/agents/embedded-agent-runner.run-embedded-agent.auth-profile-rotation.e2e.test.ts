@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import type { AssistantMessage } from "max/plugin-sdk/llm";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { wrapRunWithTestPreparedAdmission } from "./admitted-run-context.test-support.js";
 import { resolveInlineProviderApiKeyUsageId } from "./auth-profiles.js";
 import {
@@ -83,8 +83,8 @@ async function loadRuntime() {
       (await import("./embedded-agent-runner/run.js")).runEmbeddedAgent,
     ),
     auth: await import("./auth-profiles/store-runtime.js"),
-    maintenance: (await import("../state/aurotrone-state-db-async-lifecycle.js"))
-      .createAurotroneDatabaseMaintenanceScope,
+    maintenance: (await import("../state/max-state-db-async-lifecycle.js"))
+      .createMaxDatabaseMaintenanceScope,
   };
 }
 beforeAll(async () => {
@@ -138,8 +138,8 @@ beforeEach(async () => {
   }) as unknown as typeof fetch;
   computeBackoffMock.mockClear();
   sleepWithAbortMock.mockClear();
-  agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-agent-"));
-  workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-workspace-"));
+  agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-agent-"));
+  workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-workspace-"));
 });
 
 afterEach(async () => {
@@ -161,7 +161,7 @@ const makeConfig = (opts?: {
   fallbacks?: string[];
   apiKey?: string;
   copilot?: boolean;
-}): AurotroneConfig => {
+}): MaxConfig => {
   const provider = opts?.copilot ? "github-copilot" : "openai";
   return {
     agents: {
@@ -185,7 +185,7 @@ const makeConfig = (opts?: {
   };
 };
 
-const makeAgentOverrideOnlyFallbackConfig = (agentId: string): AurotroneConfig => ({
+const makeAgentOverrideOnlyFallbackConfig = (agentId: string): MaxConfig => ({
   ...makeConfig(),
   agents: {
     defaults: { model: { fallbacks: [] } },

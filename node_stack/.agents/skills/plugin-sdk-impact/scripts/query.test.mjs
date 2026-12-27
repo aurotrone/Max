@@ -35,20 +35,20 @@ async function bundledFixture(t, unnamed = false) {
   t.after(() => rm(root, { recursive: true, force: true }));
   const json = (file, value) => writeFile(path.join(root, file), JSON.stringify(value));
   for (const [pluginId, packageName] of [
-    ["local", "@aurotrone/local"],
+    ["local", "@max/local"],
     ["published", "example"],
   ]) {
     const relativeRoot = `extensions/${pluginId}`;
     await mkdir(path.join(root, relativeRoot), { recursive: true });
-    await json(`${relativeRoot}/aurotrone.plugin.json`, { id: pluginId });
+    await json(`${relativeRoot}/max.plugin.json`, { id: pluginId });
     if (!unnamed || pluginId !== "local") {
       await json(`${relativeRoot}/package.json`, {
         name: packageName,
-        aurotrone: { extensions: ["./index.ts"] },
+        max: { extensions: ["./index.ts"] },
       });
     }
   }
-  await json("package.json", { name: "aurotrone" });
+  await json("package.json", { name: "max" });
   await exec("git", ["init", "-q", root]);
   await exec("git", ["-C", root, "add", "."]);
   await exec("git", [

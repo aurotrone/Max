@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import * as fs from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import type { PluginHookRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import type { PluginHookRegistration } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 type Hook = PluginHookRegistration<"before_prompt_build">["handler"];
 const promptEvent: Parameters<Hook>[0] = { prompt: "Synthetic request.", messages: [] };
@@ -29,11 +29,11 @@ function config(extra: Record<string, unknown> = {}) {
   return { directory, agents: ["main"], append: ["instructions.md"], ...extra };
 }
 
-function register(pluginConfig: AurotronePluginApi["pluginConfig"], on: AurotronePluginApi["on"]) {
+function register(pluginConfig: MaxPluginApi["pluginConfig"], on: MaxPluginApi["on"]) {
   plugin.register(createTestPluginApi({ pluginConfig, on }));
 }
 
-function registerGuidance(pluginConfig: AurotronePluginApi["pluginConfig"]) {
+function registerGuidance(pluginConfig: MaxPluginApi["pluginConfig"]) {
   const hooks: PluginHookRegistration[] = [];
   register(pluginConfig, (hookName, handler) => {
     hooks.push({ pluginId: "agent-guidance", source: "test", hookName, handler });
@@ -163,7 +163,7 @@ it.each([
 });
 
 it("does not register a partial contribution when a later file fails", () => {
-  const on = vi.fn<AurotronePluginApi["on"]>();
+  const on = vi.fn<MaxPluginApi["on"]>();
   const value = config({ prepend: ["instructions.md"], append: ["missing.md"] });
   expect(() => register(value, on)).toThrow("instruction file 2");
   expect(on).not.toHaveBeenCalled();

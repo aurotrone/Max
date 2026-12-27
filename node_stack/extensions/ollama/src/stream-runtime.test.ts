@@ -1,17 +1,17 @@
 /// <reference lib="esnext.array" />
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
-import type { AssistantMessage, AssistantMessageEvent, Model } from "aurotrone/plugin-sdk/llm";
-import { withProviderAcceptanceObserver } from "aurotrone/plugin-sdk/provider-transport-runtime";
-import type { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { createRequireRecord, makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
+import type { AssistantMessage, AssistantMessageEvent, Model } from "max/plugin-sdk/llm";
+import { withProviderAcceptanceObserver } from "max/plugin-sdk/provider-transport-runtime";
+import type { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { createRequireRecord, makeAgentAssistantMessage } from "max/plugin-sdk/test-fixtures";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { createModel } from "../model.test-support.js";
 
 const guardedFetch = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: guardedFetch,
 }));
 
@@ -381,7 +381,7 @@ it("attributes only a pre-header refusal by the original unmanaged local daemon"
     "timeout",
   ]) {
     const abort = new AbortController();
-    vi.stubEnv("AUROTRONE_PROXY_ACTIVE", scenario === "proxy" ? "1" : "0");
+    vi.stubEnv("MAX_PROXY_ACTIVE", scenario === "proxy" ? "1" : "0");
     guardedFetch.mockImplementation(async (request: GuardedFetchCall) => {
       if (scenario === "redirect") {
         request.onResponse?.(302);

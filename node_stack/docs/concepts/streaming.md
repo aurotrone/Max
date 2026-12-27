@@ -7,7 +7,7 @@ read_when:
 title: "Streaming and chunking"
 ---
 
-Aurotrone has two independent streaming layers, and there is **no true
+Max has two independent streaming layers, and there is **no true
 token-delta streaming** to channel messages:
 
 - **Block streaming (channels):** emit completed **blocks** as the assistant
@@ -78,7 +78,7 @@ exceeds the limit.
 Bundled channels spell these overrides as
 `channels.<id>.streaming.{chunkMode,block.enabled,block.coalesce}`. The flat
 `*.chunkMode` / `*.blockStreaming` / `*.blockStreamingCoalesce` spellings are
-rejected by validation. Run `aurotrone doctor --fix` to migrate legacy configs into
+rejected by validation. Run `max doctor --fix` to migrate legacy configs into
 the nested shape before starting the Gateway. See the
 [Doctor migration guidance](/gateway/doctor#detailed-behavior-and-rationale).
 
@@ -116,7 +116,7 @@ block streaming on, durable blocks follow the configured chunking and flush
 boundaries.
 
 If a successfully settled tool batch intentionally ends the turn, any unphased
-narration remains the reply. Aurotrone does not replace that narration with a
+narration remains the reply. Max does not replace that narration with a
 missing-answer error or require another model response.
 
 Pausing to wait for a child is different: earlier tool narration stays in the
@@ -136,7 +136,7 @@ the existing tag handling, including tags split across provider chunks.
 Answers containing only whitespace or invisible formatting characters stay empty,
 including when a character is split across provider chunks.
 
-Provider plugins should omit `aurotroneDelivery.textPhaseRequiresTerminal`.
+Provider plugins should omit `maxDelivery.textPhaseRequiresTerminal`.
 This field, shipped in `v2026.10.1`, is now ignored. Its optional SDK type remains
 source-compatible until the next Plugin SDK major; removal also requires explicit
 breaking-release approval. It cannot enable retroactive phase inference.
@@ -159,12 +159,12 @@ as separately delivered captions.
 
 Streaming media must use structured payload fields such as `mediaUrl` or
 `mediaUrls`; streamed text is not parsed as an attachment command. When block
-streaming sends media early, Aurotrone remembers that delivery for the turn. If
+streaming sends media early, Max remembers that delivery for the turn. If
 the final assistant payload repeats the same media URL, final delivery strips
 the duplicate media instead of sending the attachment again.
 
 Exact duplicate final payloads are suppressed. If the final payload adds
-distinct text around media that was already streamed, Aurotrone still sends the
+distinct text around media that was already streamed, Max still sends the
 new text while keeping the media single-delivery. This prevents duplicate voice
 notes or files on channels such as Telegram.
 
@@ -192,7 +192,7 @@ per-channel caps.
 
 ## Coalescing (merge streamed blocks)
 
-When block streaming is enabled, Aurotrone can **merge consecutive block
+When block streaming is enabled, Max can **merge consecutive block
 chunks** before sending them, reducing single-line spam while still providing
 progressive output.
 
@@ -253,7 +253,7 @@ other turns without a preview, they retain the configured block delivery policy.
 ## Preview streaming modes
 
 Current key: `channels.<channel>.streaming` (nested `{ mode, ... }`; legacy
-top-level boolean/string spellings are rewritten by `aurotrone doctor --fix`).
+top-level boolean/string spellings are rewritten by `max doctor --fix`).
 
 | Mode       | Behavior                                                              |
 | ---------- | --------------------------------------------------------------------- |
@@ -305,12 +305,12 @@ Slack-only:
 
 | Channel  | Legacy keys                                                 | Status                                                                                                                                               |
 | -------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Telegram | `streamMode`, scalar/boolean `streaming`                    | Rewritten to `streaming.mode` by `aurotrone doctor --fix`; not read at runtime                                                                        |
-| Discord  | `streamMode`, boolean `streaming`                           | Rewritten to `streaming.mode` by `aurotrone doctor --fix`; not read at runtime                                                                        |
-| Slack    | `streamMode`; boolean `streaming`; legacy `nativeStreaming` | Rewritten to `streaming.mode` (and `streaming.nativeTransport` for the boolean/legacy forms) by `aurotrone doctor --fix`; not read at runtime         |
-| Matrix   | scalar/boolean `streaming`                                  | Rewritten to `streaming.mode` (including Matrix's `"quiet"` mode) by `aurotrone doctor --fix`; not read at runtime                                    |
-| Feishu   | boolean `streaming`                                         | Rewritten to `streaming.mode` by `aurotrone doctor --fix`; not read at runtime                                                                        |
-| QQ Bot   | boolean `streaming`; `streaming.c2cStreamApi`               | Rewritten to `streaming.mode` (and `streaming.nativeTransport` for the boolean/`c2cStreamApi` forms) by `aurotrone doctor --fix`; not read at runtime |
+| Telegram | `streamMode`, scalar/boolean `streaming`                    | Rewritten to `streaming.mode` by `max doctor --fix`; not read at runtime                                                                        |
+| Discord  | `streamMode`, boolean `streaming`                           | Rewritten to `streaming.mode` by `max doctor --fix`; not read at runtime                                                                        |
+| Slack    | `streamMode`; boolean `streaming`; legacy `nativeStreaming` | Rewritten to `streaming.mode` (and `streaming.nativeTransport` for the boolean/legacy forms) by `max doctor --fix`; not read at runtime         |
+| Matrix   | scalar/boolean `streaming`                                  | Rewritten to `streaming.mode` (including Matrix's `"quiet"` mode) by `max doctor --fix`; not read at runtime                                    |
+| Feishu   | boolean `streaming`                                         | Rewritten to `streaming.mode` by `max doctor --fix`; not read at runtime                                                                        |
+| QQ Bot   | boolean `streaming`; `streaming.c2cStreamApi`               | Rewritten to `streaming.mode` (and `streaming.nativeTransport` for the boolean/`c2cStreamApi` forms) by `max doctor --fix`; not read at runtime |
 
 ## Runtime behavior
 
@@ -332,18 +332,18 @@ Slack-only:
   available yet, clears the draft at completion, and sends the final answer
   through normal delivery. When the parent yields to accepted subagents, the
   same draft keeps updating until they settle; see
-  [Subagent yield handoff](https://github.com/aurotrone/aurotrone/blob/main/contributing/concepts/subagent-yield-handoff.md#progress-after-yield).
+  [Subagent yield handoff](https://github.com/max/Max/blob/main/contributing/concepts/subagent-yield-handoff.md#progress-after-yield).
 - Plan previews use native checkboxes when `channels.telegram.richMessages`
   is `true`; otherwise they use readable HTML checklists. Completed steps are
   checked, and the active step is marked "in progress".
-- If the final edit fails before the completed text is confirmed, Aurotrone uses
+- If the final edit fails before the completed text is confirmed, Max uses
   normal final delivery and cleans up the stale preview.
 - Preview streaming is skipped when Telegram block streaming is explicitly
   enabled, to avoid double-streaming.
 - `/reasoning stream` can write reasoning to a transient preview that is
   deleted after final delivery.
 - Telegram selected quote replies are an exception: when `replyToMode` is not
-  `"off"` and selected quote text is present, Aurotrone skips the answer preview
+  `"off"` and selected quote text is present, Max skips the answer preview
   stream for that turn (the final answer must go through the native quote-reply
   path) so tool-progress preview lines cannot render. Current-message replies
   without selected quote text still keep preview streaming. See
@@ -395,7 +395,7 @@ Slack-only:
   `streaming.progress.nativeTaskCards: false` falls back to the Block Kit
   session card. By default, it shows commentary and text, including italic
   narration and reasoning, actionable approval requests, and a plain title only
-  when explicitly configured. Finished cards keep the **Open in Aurotrone** or
+  when explicitly configured. Finished cards keep the **Open in Max** or
   **Open work session** link when available. `streaming.progress.toolProgress: true`
   adds tool activity, the plan checklist, intermediate error and recovery rows,
   and tool/file/time totals while working; finished detailed cards retain only
@@ -406,7 +406,7 @@ Slack-only:
   resolved approval, is deleted. The assistant's final text and error replies
   use normal delivery; failed turns keep their card marked Failed even without
   a reply.
-- Cards include **Open in Aurotrone** only when the session is actually openable:
+- Cards include **Open in Max** only when the session is actually openable:
   `gateway.publicOrigin` is set and `gateway.controlUi.enabled` is not `false`.
 - Without a reply thread, default `progress` turns leave only the final answer
   and use a temporary `hourglass_flowing_sand` typing reaction during work.
@@ -492,7 +492,7 @@ Supported surfaces:
   set `streaming.preview.commandText` or `streaming.progress.commandText` to
   `"status"` (the default). Set either option to `"raw"` to opt into command
   text. This policy is shared by draft/progress channels
-  that use Aurotrone's compact progress renderer, including Discord, Matrix,
+  that use Max's compact progress renderer, including Discord, Matrix,
   Microsoft Teams, Mattermost, Slack session cards, and Telegram. To disable
   preview edits entirely, set `streaming.mode` to `off`.
 

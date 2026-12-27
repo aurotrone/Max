@@ -25,9 +25,9 @@ vi.mock("../../src/gateway/call.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../src/gateway/call.js")>()),
   callGateway: mocks.rpc,
 }));
-vi.mock("../helpers/aurotrone-test-instance.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../helpers/aurotrone-test-instance.js")>()),
-  createAurotroneTestInstance: async () => ({
+vi.mock("../helpers/max-test-instance.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../helpers/max-test-instance.js")>()),
+  createMaxTestInstance: async () => ({
     readiness: [],
     startGateway: async () => {},
     cleanup: async () => {},
@@ -45,11 +45,11 @@ let main: typeof import("../../scripts/android-release-e2e.js").main;
 let candidateSha: string;
 const originalExitCode = process.exitCode;
 const uiHelper =
-  "apps/android/release-validation/src/main/java/ai/aurotrone/releasevalidation/ReleaseValidationUi.kt";
+  "apps/android/release-validation/src/main/java/ai/max/releasevalidation/ReleaseValidationUi.kt";
 const phoneTest =
-  "apps/android/app/src/androidTest/java/ai/aurotrone/app/AndroidReleasePhoneTest.kt";
+  "apps/android/app/src/androidTest/java/ai/max/app/AndroidReleasePhoneTest.kt";
 const wearTest =
-  "apps/android/wear/src/androidTest/java/ai/aurotrone/wear/AndroidReleaseWearTest.kt";
+  "apps/android/wear/src/androidTest/java/ai/max/wear/AndroidReleaseWearTest.kt";
 function checkout(root: string) {
   initGit(root, { name: "Fixture", email: "fixture@example.invalid" });
   for (const fixture of [uiHelper, phoneTest, wearTest]) {
@@ -188,7 +188,7 @@ it.each([
       }
       return {
         cwd: options.candidateDir ?? "/synthetic/published-gateway",
-        entrypoint: ["aurotrone.mjs"],
+        entrypoint: ["max.mjs"],
         identity: { targetSha: options.targetSha },
       };
     });
@@ -215,7 +215,7 @@ it.each([
     let failWearLongReply: (() => void) | undefined;
     let wearContinueCount = 0;
     const traffic = Object.fromEntries(
-      ["request", "response", "event"].map((kind) => ["/aurotrone/wear/v1/" + kind, 1]),
+      ["request", "response", "event"].map((kind) => ["/max/wear/v1/" + kind, 1]),
     );
     vi.stubGlobal(
       "fetch",
@@ -294,7 +294,7 @@ it.each([
         apkPaths.push(apk);
         emit(
           args.includes("badging")
-            ? "package: name='ai.aurotrone.app.debug' versionCode='" +
+            ? "package: name='ai.max.app.debug' versionCode='" +
                 (apk.includes("/wear/") ? 2 : 1) +
                 "' versionName='fixture'"
             : "WearProxyListenerService",
@@ -327,7 +327,7 @@ it.each([
                         {
                           type: "input_text",
                           text:
-                            "This is Android release validation. Reply with exactly: AUROTRONE_E2E_ANDROID_" +
+                            "This is Android release validation. Reply with exactly: MAX_E2E_ANDROID_" +
                             marker,
                         },
                       ],
@@ -384,7 +384,7 @@ it.each([
           ["initial", "relaunch", "phone-restart", "long-reply", "reader"]
             .filter((phase) => !failsReader || phase !== "reader")
             .filter((phase) => !failsLongReply || phase !== "long-reply")
-            .map((phase) => "AUROTRONE_ANDROID_PHASE_READY " + phase)
+            .map((phase) => "MAX_ANDROID_PHASE_READY " + phase)
             .join("\n"),
         );
         return new Promise<number>((resolve) => {

@@ -10,8 +10,8 @@ import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { getFileLockProcessStartTime } from "../../shared/pid-alive.js";
-import { AurotroneStateLeaseError } from "../../state/aurotrone-state-lease-error.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { MaxStateLeaseError } from "../../state/max-state-lease-error.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   withWorktreeMutationLease,
   startWorktreeWait,
@@ -66,7 +66,7 @@ export async function retainWorktreeTemplate(
   unpublish?: true,
   workerAuthority?: WorktreeWorkerAuthority,
 ): Promise<PreparedWorktreeTemplate | undefined> {
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const key = randomUUID();
   const owner = {
     pid: process.pid,
@@ -525,7 +525,7 @@ export async function prepareWorktreeTemplate(params: {
         return retained;
       }
       preparationKey ??= JSON.stringify([
-        captureAurotroneStateWorkerContext({ env: params.env }).admission.coordinationKey,
+        captureMaxStateWorkerContext({ env: params.env }).admission.coordinationKey,
         params.cacheKey,
         params.contentKey,
         params.backend,
@@ -552,10 +552,10 @@ export async function prepareWorktreeTemplate(params: {
       } catch (error) {
         assertCallerCurrent();
         if (deadline.aborted) {
-          const timeout = new AurotroneStateLeaseError(
+          const timeout = new MaxStateLeaseError(
             "managed worktree template preparation wait expired",
             {
-              code: "AUROTRONE_STATE_LEASE_HELD",
+              code: "MAX_STATE_LEASE_HELD",
               cause: error,
             },
           );
@@ -852,11 +852,11 @@ export async function prepareWorktreeTemplate(params: {
     await retained?.release(error);
     if (
       params.options.signal?.aborted &&
-      !(error instanceof AurotroneStateLeaseError) &&
+      !(error instanceof MaxStateLeaseError) &&
       !hasWorktreeUnknownOutcome(error)
     ) {
-      throw new AurotroneStateLeaseError("managed worktree template operation was aborted", {
-        code: "AUROTRONE_STATE_LEASE_ABORTED",
+      throw new MaxStateLeaseError("managed worktree template operation was aborted", {
+        code: "MAX_STATE_LEASE_ABORTED",
         cause: error,
       });
     }

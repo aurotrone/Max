@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import {
   ErrorCodes,
   errorShape,
@@ -16,7 +16,7 @@ import {
   captureSessionEntryMetadataRead,
   captureSessionEntrySourceAssertion,
 } from "../../config/sessions/session-entry-source-authority.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { resolveMissingAgentHarnessSessionError } from "../../sessions/agent-harness-session-key.js";
 import { restoreSessionWorktree } from "../../sessions/session-worktree-lifecycle.js";
@@ -137,7 +137,7 @@ function archiveTargetChanged(params: {
 type SessionPatchArchiveParams = {
   assertDrainStartAllowed?: () => void;
   commitGuard: () => ErrorShape | undefined;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   context: GatewayRequestContext;
   loadGatewayModelCatalogSnapshot: () => Promise<ModelCatalogSnapshot>;
   personalModelSelection?: UserModelAccountSelection;
@@ -464,7 +464,7 @@ async function prepareSessionPatchArchiveFromSource(
 }
 
 export function validateSessionPatchArchiveProjection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   existingEntry: SessionEntry | undefined;
   fullPatch: SessionsPatchParams;
   key: string;

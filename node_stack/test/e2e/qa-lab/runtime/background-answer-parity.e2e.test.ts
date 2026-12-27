@@ -1,8 +1,8 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../../../../src/infra/device-identity.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { runQaGatewayTestFixture } from "../../../helpers/qa-gateway-test-lifetime.js";
@@ -167,11 +167,11 @@ it.skipIf(process.platform === "win32")(
           baseUrl,
           models: [nativeModel(modelId!)],
         };
-        const nodeConfig: AurotroneConfig = {
+        const nodeConfig: MaxConfig = {
           models: { providers: { [providerId!]: providerConfig } },
         };
         const identity = loadOrCreateDeviceIdentity({
-          env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "node-state") },
+          env: { ...process.env, MAX_STATE_DIR: path.join(root, "node-state") },
         });
         const gateway = await startPairedNodeWorkerGateway({
           owner,

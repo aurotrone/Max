@@ -28,11 +28,11 @@ import { downloadReleaseApprovalReceipt } from "./release-approval-receipt.mjs";
 import { verifyReleaseToolingIdentity } from "./release-tooling-identity.mjs";
 import { verifyPublishedAuroHubPackage } from "./verify-aurohub-published-artifact.mjs";
 
-const REPOSITORY = "aurotrone/aurotrone";
-const PARENT_WORKFLOW = ".github/workflows/aurotrone-release-publish.yml";
+const REPOSITORY = "max/Max";
+const PARENT_WORKFLOW = ".github/workflows/max-release-publish.yml";
 const CHILD_WORKFLOW = ".github/workflows/plugin-aurohub-release.yml";
 const MAX_RECEIPT_BYTES = 64 * 1024;
-const DISPATCH_JOBS = new Set(["Publish plugins, then Aurotrone", "record_docker_only_scope"]);
+const DISPATCH_JOBS = new Set(["Publish plugins, then Max", "record_docker_only_scope"]);
 const DISPATCH_UPLOAD_STEP = "Upload exact release child dispatch record";
 const MAX_DISPATCH_RECORDS = 32;
 
@@ -197,7 +197,7 @@ async function downloadArtifact(artifact, run, context, maxArchiveBytes, produce
                 consumerRunAttempt: structuredProducer?.consumerRunAttempt ?? run.run_attempt,
               }
             : {}),
-          producerJobName: structuredProducer?.jobName ?? "Publish plugins, then Aurotrone",
+          producerJobName: structuredProducer?.jobName ?? "Publish plugins, then Max",
           ...(producerStepName ? { producerStepName } : {}),
         }
       : {}),
@@ -273,7 +273,7 @@ function dispatchProducer(jobs, run) {
 }
 
 async function resolveDispatchRecord(parent, expectedParent, artifacts, context) {
-  const prefix = `aurotrone-release-children-${parent.id}-`;
+  const prefix = `max-release-children-${parent.id}-`;
   const exact = artifacts.filter((artifact) => artifact.name === `${prefix}${parent.run_attempt}`);
   if (exact.length === 1) {
     return { artifact: exact[0], run: parent };
@@ -509,7 +509,7 @@ export async function verifyAuroHubPostpublish({
   }
   positiveId(dispatch.normalAuroHubRunId, "dispatched child run");
   positiveId(dispatch.normalAuroHubRunAttempt, "dispatched child attempt");
-  const prefix = `aurotrone-aurohub-parent-authorization-v2-${runId}-${dispatchRunAttempt}-`;
+  const prefix = `max-aurohub-parent-authorization-v2-${runId}-${dispatchRunAttempt}-`;
   const receipts = artifacts.filter((artifact) => artifact.name?.startsWith(prefix));
   if (receipts.length !== 1) {
     throw new Error("Expected exactly one AuroHub parent authorization artifact for this attempt.");
@@ -522,7 +522,7 @@ export async function verifyAuroHubPostpublish({
       : await listRunJobs(dispatchRecord.run, context);
   const originalUpload = parentJobs?.jobs.some(
     (job) =>
-      job.name === "Publish plugins, then Aurotrone" &&
+      job.name === "Publish plugins, then Max" &&
       job.steps?.some(
         (step) =>
           step.name === originalUploadStep &&
@@ -613,7 +613,7 @@ export async function verifyAuroHubPostpublish({
   const childArtifacts = await listRunArtifacts(child.id, context);
   let originalManifest;
   {
-    const manifestName = `aurotrone-aurohub-recovery-manifest-${child.id}-${child.run_attempt}`;
+    const manifestName = `max-aurohub-recovery-manifest-${child.id}-${child.run_attempt}`;
     const manifests = childArtifacts.filter((artifact) => artifact.name === manifestName);
     if (
       manifests.length > 1 ||
@@ -974,7 +974,7 @@ async function authenticateAuroHubParentRequest({
         : {}),
     });
   const { receipt: currentApproval } = await approval();
-  const name = `aurotrone-aurohub-recovery-request-${current.id}-${current.run_attempt}`;
+  const name = `max-aurohub-recovery-request-${current.id}-${current.run_attempt}`;
   const artifacts = (await listRunArtifacts(current.id, context)).filter(
     (item) => item.name === name,
   );
@@ -999,12 +999,12 @@ async function authenticateAuroHubParentRequest({
       workflowPath: PARENT_WORKFLOW,
       runStatePolicy: "same-run-producer-success",
       consumerRunAttempt: current.run_attempt,
-      producerJobName: "Publish plugins, then Aurotrone",
+      producerJobName: "Publish plugins, then Max",
       producerStepName: "Upload AuroHub recovery request",
     },
   });
   const jobs = (await listRunJobs(current, context)).jobs.filter(
-    (job) => job.name === "Publish plugins, then Aurotrone",
+    (job) => job.name === "Publish plugins, then Max",
   );
   const job = jobs[0];
   const steps = job?.steps?.filter((step) => step.name === "Upload AuroHub recovery request");
@@ -1061,7 +1061,7 @@ async function authenticateAuroHubParentRequest({
     },
     "recovery-producer",
   );
-  const sealName = `aurotrone-aurohub-recovery-manifest-${child.id}-${child.run_attempt}`;
+  const sealName = `max-aurohub-recovery-manifest-${child.id}-${child.run_attempt}`;
   const seals = (await listRunArtifacts(child.id, context)).filter(
     (item) => item.name === sealName,
   );

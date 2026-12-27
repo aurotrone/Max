@@ -23,9 +23,9 @@ type Snapshot = NativeDeviceSettingsSnapshot;
 type Capability = NativeDeviceSettingsCapability;
 type MacSnapshot = ReturnType<typeof createNativeDeviceSettingsSnapshot>;
 type CookieSync = MacSnapshot["browser"]["cookieSync"];
-const deviceTag = "aurotrone-device-page";
-const permissionsTag = "aurotrone-device-permissions-page";
-const hostingTitle = "Keep Aurotrone running when the app is closed";
+const deviceTag = "max-device-page";
+const permissionsTag = "max-device-permissions-page";
+const hostingTitle = "Keep Max running when the app is closed";
 const unmounts = new WeakMap<HTMLElement, () => void>();
 
 function createCapability(snapshot: Snapshot | null = createNativeDeviceSettingsSnapshot()) {
@@ -185,12 +185,12 @@ it("displays desktop worker failures without unsupported controls", async () => 
   const snapshot = createTauriDeviceSettingsSnapshot("windows");
   const { capability, page } = await setup({
     ...snapshot,
-    desktopSharing: { state: "error", detail: "Install the Aurotrone CLI to share this desktop." },
+    desktopSharing: { state: "error", detail: "Install the Max CLI to share this desktop." },
   });
   expect(row(page, "Desktop sharing").textContent).toContain("authenticated local VNC server");
   expect(page.textContent).not.toContain("Computer Control");
   expect(row(page, "Desktop sharing status").textContent).toContain("Unavailable");
-  expect(page.textContent).toContain("Install the Aurotrone CLI");
+  expect(page.textContent).toContain("Install the Max CLI");
   const permissions = await mount(permissionsTag, capability);
   expect(permissions.querySelector("input.settings-toggle__input")).toBeNull();
   expect(permissions.textContent).not.toContain("Location access");
@@ -223,7 +223,7 @@ it("reconciles failed Launch at Login changes and shows native recovery guidance
   settle(
     0,
     unchanged,
-    new Error("Check Aurotrone in System Settings → General → Login Items and try again."),
+    new Error("Check Max in System Settings → General → Login Items and try again."),
   );
   await waitForSolid(() =>
     expect(login.querySelector('[role="alert"]')?.textContent).toContain("Login Items"),
@@ -375,7 +375,7 @@ it("renders new native snapshots and removes controls whose native capabilities 
   expect(page.textContent).not.toContain("Import browser logins…");
   expect(page.querySelector('[aria-label="Target profile"]')).toBeNull();
   expect(row(page, "Cookie sync").textContent).toContain(
-    "Cookie sync requires a remote Gateway connection and the Aurotrone CLI on this Mac.",
+    "Cookie sync requires a remote Gateway connection and the Max CLI on this Mac.",
   );
   expect(page.textContent).not.toContain("Open Debug window…");
 });

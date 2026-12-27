@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessAttemptParamsV2 } from "max/plugin-sdk/agent-harness-runtime";
 import type { AgentsApiBinding, LegacyAgentsApiBinding } from "./agentsapi-binding-record.js";
 import { AgentsApiClient } from "./agentsapi-client.js";
 import { resolveAgentsApiSessionAccessError } from "./agentsapi-errors.js";
@@ -25,7 +25,7 @@ export async function migrateAgentsApiBinding(
   const config = agentsApiConfigSchema.parse(readPluginConfig() ?? {});
   if (!config.forwarding.gatewayTools || !config.forwarding.mcpServers) {
     throw new Error(
-      "Agents API legacy binding cannot adopt forwarding restrictions; restore the original configuration and API key and retry, or reset the Aurotrone session to settle the saved native session with a currently authorized key. The saved binding has been retained.",
+      "Agents API legacy binding cannot adopt forwarding restrictions; restore the original configuration and API key and retry, or reset the Max session to settle the saved native session with a currently authorized key. The saved binding has been retained.",
     );
   }
   const environment = resolveAgentsApiEnvironment(config, params.workspaceDir);
@@ -41,7 +41,7 @@ export async function migrateAgentsApiBinding(
   const fingerprint = createHash("sha256").update(JSON.stringify(identity)).digest("hex");
   if (binding.authFingerprint !== fingerprint || !webSearchEnabled) {
     throw new Error(
-      "Agents API legacy binding cannot verify the original model, API key, environment, MCP, or web-search policy; restore the original configuration and API key and retry, or reset the Aurotrone session to settle the saved native session with a currently authorized key. The saved binding has been retained.",
+      "Agents API legacy binding cannot verify the original model, API key, environment, MCP, or web-search policy; restore the original configuration and API key and retry, or reset the Max session to settle the saved native session with a currently authorized key. The saved binding has been retained.",
     );
   }
   try {

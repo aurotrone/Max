@@ -6,7 +6,7 @@ import { StreamGroupParts } from "./chat-message-stream-view.tsx";
 import { SidebarPanel } from "./chat-sidebar-content.tsx";
 
 const text =
-  "PR aurotrone/aurosweeper#1558; PR aurotrone/aurosweeper#1576; PR aurotrone/aurotrone#1576; PR #1576.";
+  "PR max/aurosweeper#1558; PR max/aurosweeper#1576; PR max/Max#1576; PR #1576.";
 
 describe("GitHub reference presentation parity", () => {
   it.each(["persisted", "streaming", "sidebar"] as const)(
@@ -61,9 +61,9 @@ describe("GitHub reference presentation parity", () => {
           (a) => a.href,
         ),
       ).toEqual([
-        "https://github.com/aurotrone/aurosweeper/pull/1558",
-        "https://github.com/aurotrone/aurosweeper/pull/1576",
-        "https://github.com/aurotrone/aurotrone/pull/1576",
+        "https://github.com/max/aurosweeper/pull/1558",
+        "https://github.com/max/aurosweeper/pull/1576",
+        "https://github.com/max/Max/pull/1576",
       ]);
     },
   );

@@ -30,12 +30,12 @@ async function runGit(cwd: string, ...args: string[]): Promise<string> {
 async function initGitRepo(root: string): Promise<void> {
   await fs.mkdir(root, { recursive: true });
   await runGit(root, "init", "--initial-branch=main");
-  await runGit(root, "config", "user.name", "Aurotrone Test");
-  await runGit(root, "config", "user.email", "test@aurotrone.invalid");
+  await runGit(root, "config", "user.name", "Max Test");
+  await runGit(root, "config", "user.email", "test@max.invalid");
 }
 
 const it = baseIt.extend<{ base: string; repo: string }>({
-  base: ({ task: _task }, use) => withTestDir({ prefix: "aurotrone-update-check-" }, use),
+  base: ({ task: _task }, use) => withTestDir({ prefix: "max-update-check-" }, use),
   repo: async ({ base }, use) => {
     await initGitRepo(base);
     await runGit(base, "commit", "--allow-empty", "--message", "initial");
@@ -69,7 +69,7 @@ function holdGit(matches: (argv: string[]) => boolean) {
 
 async function install(root: string, manager = "pnpm@12.0.0", lockfiles: readonly string[] = []) {
   await fs.mkdir(root, { recursive: true });
-  await writeJson(path.join(root, "package.json"), { name: "aurotrone", packageManager: manager });
+  await writeJson(path.join(root, "package.json"), { name: "max", packageManager: manager });
   for (const lockfile of lockfiles) {
     await fs.writeFile(path.join(root, lockfile), "lock");
   }
@@ -82,17 +82,17 @@ async function createNpmInstallRoot(base: string): Promise<string> {
   const prefix = path.join(base, ".npm-global");
   const binDir = process.platform === "win32" ? prefix : path.join(prefix, "bin");
   const modules = process.platform === "win32" ? "node_modules" : "lib/node_modules";
-  const root = path.join(prefix, modules, "aurotrone");
+  const root = path.join(prefix, modules, "max");
   await fs.mkdir(root, { recursive: true });
   await fs.mkdir(binDir, { recursive: true });
-  await fs.writeFile(path.join(root, "aurotrone.mjs"), "#!/usr/bin/env node\n");
+  await fs.writeFile(path.join(root, "max.mjs"), "#!/usr/bin/env node\n");
   if (process.platform === "win32") {
     await fs.writeFile(
-      path.join(binDir, "aurotrone.cmd"),
-      '@node "%~dp0\\node_modules\\aurotrone\\aurotrone.mjs" %*\r\n',
+      path.join(binDir, "max.cmd"),
+      '@node "%~dp0\\node_modules\\max\\max.mjs" %*\r\n',
     );
   } else {
-    await fs.symlink("../lib/node_modules/aurotrone/aurotrone.mjs", path.join(binDir, "aurotrone"));
+    await fs.symlink("../lib/node_modules/max/Max.mjs", path.join(binDir, "max"));
   }
   return root;
 }
@@ -104,7 +104,7 @@ afterEach(() => {
 it("reports verified Git artifacts independently of target freshness", async ({ base: root }) => {
   await initGitRepo(root);
   const manifest = (version: string) =>
-    writeJson(path.join(root, "package.json"), { name: "aurotrone", version });
+    writeJson(path.join(root, "package.json"), { name: "max", version });
   await manifest("2026.9.1");
   await fs.writeFile(path.join(root, ".gitignore"), "dist/\n");
   await runGit(root, "add", ".");
@@ -179,10 +179,10 @@ it("reports verified Git artifacts independently of target freshness", async ({ 
 
 it.for([
   {
-    remoteUrl: "https://example-user:example-password@github.com/example/aurotrone.git",
-    expected: "https://github.com/example/aurotrone",
+    remoteUrl: "https://example-user:example-password@github.com/example/max.git",
+    expected: "https://github.com/example/max",
   },
-  { remoteUrl: "repos/aurotrone", expected: undefined },
+  { remoteUrl: "repos/max", expected: undefined },
 ])(
   "reports a credential-free GitHub repository for $remoteUrl",
   async ({ remoteUrl, expected }, { repo: root }) => {
@@ -368,9 +368,9 @@ it.for([
 ] as const)("reports $kind with $lockfiles", async ({ kind, lockfiles }, { base }) => {
   const root =
     kind === "bun"
-      ? path.join(base, ".bun", "install", "global", "node_modules", "aurotrone")
+      ? path.join(base, ".bun", "install", "global", "node_modules", "max")
       : kind === "unmanaged"
-        ? path.join(base, "copied", "node_modules", "aurotrone")
+        ? path.join(base, "copied", "node_modules", "max")
         : await createNpmInstallRoot(base);
   const manager = kind === "bun" ? "bun" : kind === "unmanaged" ? "unknown" : "npm";
   await install(
@@ -415,7 +415,7 @@ it.for([
 it("reports a missing dependency marker and accepts an older valid marker", async ({ base }) => {
   const globalProject = path.join(base, "pnpm", "global", "5");
   const globalRoot = path.join(globalProject, "node_modules");
-  const root = path.join(globalRoot, "aurotrone");
+  const root = path.join(globalRoot, "max");
   await install(root);
   await fs.writeFile(path.join(globalProject, "pnpm-lock.yaml"), "lock");
   await fs.writeFile(path.join(globalRoot, ".modules.yaml"), "marker");

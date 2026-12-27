@@ -1,5 +1,5 @@
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { SkillInstallResult } from "./install-types.js";
 
 function summarizeInstallOutput(text: string): string | undefined {

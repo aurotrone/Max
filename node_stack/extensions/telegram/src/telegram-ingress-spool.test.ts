@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   createChannelIngressQueueForTests as createChannelIngressQueue,
   createPluginStateKeyedStoreForTests,
   createPluginStateSyncKeyedStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { describe, expect, it, vi } from "vitest";
 import { beginTelegramPollRegistration } from "./poll-answer-context.js";
 import { recordTelegramPollRegistryEntry } from "./poll-registry.js";
@@ -22,7 +22,7 @@ import { getPreparedTelegramWidgetQuery } from "./widgets/widget-query-context.j
 import { recordTelegramSentWidget } from "./widgets/widget-store.js";
 
 async function withTempState<T>(fn: (stateDir: string) => Promise<T>): Promise<T> {
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-tg-spool-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-tg-spool-"));
   setTelegramRuntime({
     channel: { inbound: { ingress: createPluginRuntimeMock().channel.inbound.ingress } },
     state: {
@@ -45,8 +45,8 @@ async function withTempState<T>(fn: (stateDir: string) => Promise<T>): Promise<T
     return await fn(stateDir);
   } finally {
     clearTelegramRuntimeForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     await fs.rm(stateDir, { recursive: true, force: true });
   }
 }
@@ -90,7 +90,7 @@ function createMonitor(stateDir: string, voteReleased?: Promise<void>) {
   const queue = openTelegramIngressQueue({ accountId: "acct", stateDir });
   const monitor = createTelegramIngressMonitor({
     queue,
-    getConfig: () => ({ channels: { telegram: { groupPolicy: "open" } } }) as AurotroneConfig,
+    getConfig: () => ({ channels: { telegram: { groupPolicy: "open" } } }) as MaxConfig,
     accountId: "acct",
     ...(voteReleased ? { onError } : {}),
     dispatch: async (update) => {
@@ -195,7 +195,7 @@ describe("telegram ingress spool ordering", () => {
       const queue = openTelegramIngressQueue({ accountId: "acct", stateDir });
       const monitor = createTelegramIngressMonitor({
         queue,
-        getConfig: () => ({}) as AurotroneConfig,
+        getConfig: () => ({}) as MaxConfig,
         accountId: "acct",
         botInfo: { id: 1, is_bot: true, first_name: "Bot", has_topics_enabled: true } as never,
         dispatch: async (update) => {
@@ -268,7 +268,7 @@ describe("telegram ingress spool ordering", () => {
       ) =>
         createTelegramIngressMonitor({
           queue: openTelegramIngressQueue({ accountId: "acct", stateDir }),
-          getConfig: () => ({}) as AurotroneConfig,
+          getConfig: () => ({}) as MaxConfig,
           accountId: "acct",
           botInfo,
           dispatch,

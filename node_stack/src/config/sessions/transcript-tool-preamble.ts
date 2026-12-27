@@ -1,5 +1,5 @@
-import { readSessionMessageIdentity } from "@aurotrone/gateway-client/browser";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readSessionMessageIdentity } from "@max/gateway-client/browser";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { isToolCallContentType, resolveToolUseId } from "../../chat/tool-content.js";
 import type { AgentEventPayload } from "../../infra/agent-events.js";
 import { extractAssistantPhaseText } from "../../shared/chat-message-content.js";

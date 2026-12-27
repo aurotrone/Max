@@ -11,9 +11,9 @@ import {
   type GatewaySendPayload,
   type GatewayVoiceStateUpdateData,
 } from "discord-api-types/v10";
-import { asSafeIntegerInRange, MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+import { asSafeIntegerInRange, MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import type * as ws from "ws";
 import type { Client } from "./client.js";
 import { canResumeAfterGatewayClose, isFatalGatewayCloseCode } from "./gateway-close-codes.js";
@@ -327,7 +327,7 @@ export class GatewayPlugin implements GatewayPluginContract {
           d: {
             token: this.client?.options.token ?? "",
             intents: this.options.intents ?? 0,
-            properties: { os: process.platform, browser: "aurotrone", device: "aurotrone" },
+            properties: { os: process.platform, browser: "max", device: "max" },
           },
         },
         true,

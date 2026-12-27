@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../../test/helpers/wizard-prompter.js";
 import { hasRememberedNativeRuntimeConsent } from "../../config/native-runtime-consent.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { WizardCancelledError } from "../../wizard/prompts.js";
 import { requestNativeRuntimeConsent } from "./setup-consent.js";
 
@@ -13,7 +13,7 @@ const harness = {
 
 describe("native runtime setup consent", () => {
   it("stages only the chosen agent's consent and skips a repeated setup", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { entries: { main: { nativeRuntimeConsent: ["previous"] }, other: {} } },
     };
     const prompter = createWizardPrompter();
@@ -28,7 +28,7 @@ describe("native runtime setup consent", () => {
   });
 
   it("preserves an authored agent key while using its normalized identity", async () => {
-    const config: AurotroneConfig = { agents: { entries: { MAIN: {} } } };
+    const config: MaxConfig = { agents: { entries: { MAIN: {} } } };
     const prompter = createWizardPrompter();
     const next = await requestNativeRuntimeConsent({ config, agentId: "main", harness, prompter });
     expect(Object.keys(next.agents!.entries!)).toEqual(["MAIN"]);

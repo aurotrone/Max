@@ -89,7 +89,7 @@ test.each([
     fs.mkdirSync(first.packageRoot, { mode: 0o700 });
     fs.writeFileSync(
       path.join(first.packageRoot, "package.json"),
-      '{"name":"aurotrone","version":"3.0.0"}',
+      '{"name":"max","version":"3.0.0"}',
     );
     await expect(
       settlePendingPackageActivation(first.packageRoot, () => {
@@ -188,7 +188,7 @@ test.each([
 ] as const)("settles only verified remounted preparation: %s", async (scenario) => {
   const f = await remounted("different-files", "previous");
   if (scenario === "candidate") {
-    fs.appendFileSync(path.join(f.anchor, "candidate/aurotrone.mjs"), "damaged unused candidate");
+    fs.appendFileSync(path.join(f.anchor, "candidate/max.mjs"), "damaged unused candidate");
   } else if (scenario === "content") {
     fs.appendFileSync(path.join(f.packageRoot, "package.json"), " ");
   } else if (scenario === "launcher") {
@@ -200,7 +200,7 @@ test.each([
       scenario === "publishing-intent" ? JSON.stringify({ kind: "displace" }) : "null",
       scenario === "publishing-launcher"
         ? JSON.stringify([
-            { name: "aurotrone", identity: f.historical.launchers[0]!.candidateIdentity },
+            { name: "max", identity: f.historical.launchers[0]!.candidateIdentity },
           ])
         : "[]",
     );
@@ -301,7 +301,7 @@ test.each(["settle", "archive-interrupted", "journal-mode"] as const)(
       return `${name} (recorded ${recorded}; current ${current.dev}:${current.ino}; device number changed only)`;
     });
     expect(() => readPackageActivationReceipt(f.packageRoot)).toThrow(
-      `Package publication journal does not match its installation: ${bindings.join("; ")}. Run aurotrone update repair.`,
+      `Package publication journal does not match its installation: ${bindings.join("; ")}. Run max update repair.`,
     );
     await expect(readPackageActivationStatus(f.anchor, f.operationId)).rejects.toThrow(
       "does not match its installation",
@@ -460,19 +460,19 @@ test.each([
   );
   if (scenario === "rewritten-original-launcher") {
     const before = fs.lstatSync(f.launcher, { bigint: true });
-    fs.writeFileSync(f.launcher, bytes(f.anchor, "launchers/aurotrone"));
+    fs.writeFileSync(f.launcher, bytes(f.anchor, "launchers/max"));
     expect(fs.lstatSync(f.launcher, { bigint: true }).ino).toBe(before.ino);
   }
   if (scenario === "content") {
-    fs.appendFileSync(path.join(f.packageRoot, "aurotrone.mjs"), "changed");
+    fs.appendFileSync(path.join(f.packageRoot, "max.mjs"), "changed");
   }
   if (scenario === "metadata") {
-    const target = path.join(f.packageRoot, "aurotrone.mjs");
+    const target = path.join(f.packageRoot, "max.mjs");
     fs.chmodSync(target, (fs.statSync(target).mode & 0o777) ^ 0o100);
   }
   if (scenario === "after-verification") {
     afterLauncherSync(f.launcher, () => {
-      fs.appendFileSync(path.join(f.packageRoot, "aurotrone.mjs"), "changed after verification");
+      fs.appendFileSync(path.join(f.packageRoot, "max.mjs"), "changed after verification");
     });
   }
   if (scenario === "launcher") {

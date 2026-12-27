@@ -36,7 +36,7 @@ try {
   await fs.writeFile(
     fixtureReceipt,
     JSON.stringify({
-      kind: "aurotrone-turn-preparation-fixture",
+      kind: "max-turn-preparation-fixture",
       version: 1,
       fileCount,
       ready: false,
@@ -49,7 +49,7 @@ try {
   existingFixture = JSON.parse(await fs.readFile(fixtureReceipt, "utf8"));
   assert.equal(
     existingFixture.kind,
-    "aurotrone-turn-preparation-fixture",
+    "max-turn-preparation-fixture",
     "Refusing an unowned root",
   );
   assert.equal(existingFixture.version, 1);
@@ -60,10 +60,10 @@ const stateDir = path.join(root, "state"),
 await fs.rm(stateDir, { recursive: true, force: true });
 await fs.mkdir(stateDir, { recursive: true });
 await fs.mkdir(workspace, { recursive: true });
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
-process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
-process.env.AUROTRONE_LOG_LEVEL = "trace";
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_CONFIG_PATH = path.join(stateDir, "max.json");
+process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
+process.env.MAX_LOG_LEVEL = "trace";
 const payload = "Synthetic workspace payload; no private source or user data.\n".repeat(320);
 if (!existingFixture?.ready) {
   for (let offset = 0; offset < fileCount; offset += 16) {
@@ -107,7 +107,7 @@ for (const id of ids) {
   const directory = path.join(root, "plugins", id);
   await fs.mkdir(directory, { recursive: true });
   await fs.writeFile(
-    path.join(directory, "aurotrone.plugin.json"),
+    path.join(directory, "max.plugin.json"),
     JSON.stringify({
       id,
       contracts: { tools: [`${id}_read`] },
@@ -155,7 +155,7 @@ createInterface({input:process.stdin,crlfDelay:Infinity}).on('line',line=>{
 );
 await fs.writeFile(
   fixtureReceipt,
-  JSON.stringify({ kind: "aurotrone-turn-preparation-fixture", version: 1, fileCount, ready: true }),
+  JSON.stringify({ kind: "max-turn-preparation-fixture", version: 1, fileCount, ready: true }),
 );
 const { createSandboxFsBridge } = await import("../../src/agents/sandbox/fs-bridge.js");
 const config = {
@@ -175,7 +175,7 @@ const config = {
   tools: { profile: "full" },
   gateway: { publicOrigin: "https://synthetic.invalid" },
 };
-await fs.writeFile(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
+await fs.writeFile(process.env.MAX_CONFIG_PATH, JSON.stringify(config));
 console.error(`Fixture ready: ${workspace}`);
 if (values["fixture-only"]) {
   process.exit(0);
@@ -216,7 +216,7 @@ const schemaOwnerUrl = new URL(
   import.meta.url,
 );
 const schemaOwner = await import(schemaOwnerUrl.href);
-const schemaAlias = await import("@aurotrone/ai/internal/tool-schema");
+const schemaAlias = await import("@max/ai/internal/tool-schema");
 assert.equal(
   schemaAlias.normalizeToolParameterSchema,
   schemaOwner.normalizeToolParameterSchema,
@@ -254,7 +254,7 @@ const model = {
   maxTokens: 256,
   cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 };
-const { runAurotroneAgentWriteTransaction } = await import("../../src/state/aurotrone-agent-db.js");
+const { runMaxAgentWriteTransaction } = await import("../../src/state/max-agent-db.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { SessionManager } = await import("../../src/agents/sessions/session-manager.js");
@@ -264,7 +264,7 @@ const { createReplyOperation } = await import("../../src/sessions/session-contro
 const { bindReplyAdmissionRelease } =
   await import("../../src/auto-reply/reply/reply-turn-admission-lifecycle.js");
 let storePath;
-runAurotroneAgentWriteTransaction(
+runMaxAgentWriteTransaction(
   (database) => {
     storePath = database.path;
     for (let i = 0; i < sessionCount; i++) {

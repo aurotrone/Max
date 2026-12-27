@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { AcpRuntimeTurnInput as AcpxRuntimeTurnInput } from "acpx/runtime";
-import { consumeAcpTurnStream } from "aurotrone/plugin-sdk/acp-runtime";
-import type { AgentHarnessCompactResult } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { consumeAcpTurnStream } from "max/plugin-sdk/acp-runtime";
+import type { AgentHarnessCompactResult } from "max/plugin-sdk/agent-harness-runtime";
 import type { AcpRuntimeHandle, AcpRuntimeTurnInput } from "../runtime-api.js";
 import type { CompleteAcpRuntime } from "./runtime-proxy.js";
 
@@ -95,7 +95,7 @@ export async function sendAcpCompact(params: {
     return {
       ok: false,
       compacted: false,
-      reason: `${label} asked for a tool permission while compacting; Aurotrone refused it.`,
+      reason: `${label} asked for a tool permission while compacting; Max refused it.`,
     };
   }
   return {

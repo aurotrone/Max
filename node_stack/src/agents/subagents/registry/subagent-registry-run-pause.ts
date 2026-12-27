@@ -1,5 +1,5 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import {
   matchesSubagentChildSessionOwner,
   resolveSubagentChildAgentId,
@@ -97,7 +97,7 @@ export async function claimSubagentYieldInRuns(params: {
   hasPendingWork: () => boolean;
   hasArmedEarlierChildren: () => boolean;
   runs: Map<string, SubagentRunRecord>;
-  context: AurotroneStateWorkerContext;
+  context: MaxStateWorkerContext;
   assertCurrent: () => void;
 }): Promise<SubagentYieldClaim> {
   const expected = params.runs.get(params.runId);

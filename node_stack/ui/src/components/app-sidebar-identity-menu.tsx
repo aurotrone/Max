@@ -45,8 +45,8 @@ function ThemeModeToggle(props: {
     t(`common.${props.mode === "system" ? "system" : props.mode === "light" ? "light" : "dark"}`);
   const tooltip = () => t("common.colorModeOption", { mode: label() });
   return (
-    <aurotrone-theme-mode-toggle style={{ display: "contents" }}>
-      <aurotrone-tooltip prop:content={tooltip()}>
+    <max-theme-mode-toggle style={{ display: "contents" }}>
+      <max-tooltip prop:content={tooltip()}>
         <button
           {...props.menuAttributes}
           type="button"
@@ -67,15 +67,15 @@ function ThemeModeToggle(props: {
             name={props.mode === "system" ? "monitor" : props.mode === "light" ? "sun" : "moon"}
           />
         </button>
-      </aurotrone-tooltip>
-    </aurotrone-theme-mode-toggle>
+      </max-tooltip>
+    </max-theme-mode-toggle>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-theme-mode-toggle": HTMLAttributes<HTMLElement>;
+      "max-theme-mode-toggle": HTMLAttributes<HTMLElement>;
     }
   }
 }
@@ -284,9 +284,9 @@ export function renderSidebarIdentityMenu(params: SidebarIdentityMenuParams): So
     id: "footer-separator",
     content: <div class="sidebar-customize-menu__separator" role="separator" />,
   };
-  const aurotroneIdentity = () => params.extension?.identity;
+  const maxIdentity = () => params.extension?.identity;
   const profileName = () =>
-    aurotroneIdentity()?.name ??
+    maxIdentity()?.name ??
     params.profileViewer?.name ??
     params.profileViewer?.email ??
     t("nav.owner");
@@ -298,15 +298,15 @@ export function renderSidebarIdentityMenu(params: SidebarIdentityMenuParams): So
   }));
   const profileAvatar = (
     <span class="sidebar-identity-menu__avatar" aria-hidden="true">
-      {aurotroneIdentity() ? (
-        <span class="sidebar-aurotrone-id__initial">{profileName().slice(0, 1).toUpperCase()}</span>
+      {maxIdentity() ? (
+        <span class="sidebar-max-id__initial">{profileName().slice(0, 1).toUpperCase()}</span>
       ) : (
-        <aurotrone-viewer-avatar prop:user={avatarUser()} variant="footer" />
+        <max-viewer-avatar prop:user={avatarUser()} variant="footer" />
       )}
     </span>
   );
   const profileEmail = () =>
-    aurotroneIdentity()?.detail ??
+    maxIdentity()?.detail ??
     (params.profileViewer?.email && params.profileViewer.email !== profileName()
       ? params.profileViewer.email
       : null);
@@ -334,7 +334,7 @@ export function renderSidebarIdentityMenu(params: SidebarIdentityMenuParams): So
       },
       ...(params.extension?.entries ?? []),
       ...(gateways ? [gatewayTitle, gateways, gatewaySeparator] : []),
-      ...(!document.documentElement.classList.contains("aurotrone-native-macos")
+      ...(!document.documentElement.classList.contains("max-native-macos")
         ? [renderSidebarMenuAction("command:apps", t("agentChip.getApps"), "layoutGrid")]
         : []),
       appSeparator,

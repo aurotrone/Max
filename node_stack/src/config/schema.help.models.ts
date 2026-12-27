@@ -43,7 +43,7 @@ export const MODEL_FIELD_HELP: Record<string, string> = {
   "models.providers.*.region":
     "Optional provider deployment/API region interpreted by providers that expose regional endpoints. Use provider docs for supported values; baseUrl overrides usually take precedence when both are set.",
   "models.providers.*.injectNumCtxForOpenAICompat":
-    "Controls whether Aurotrone injects `options.num_ctx` for Ollama providers configured with the OpenAI-compatible adapter (`openai-completions`). Default is true. Set false only if your proxy/upstream rejects unknown `options` payload fields.",
+    "Controls whether Max injects `options.num_ctx` for Ollama providers configured with the OpenAI-compatible adapter (`openai-completions`). Default is true. Set false only if your proxy/upstream rejects unknown `options` payload fields.",
   "models.providers.*.params":
     "Provider-specific runtime parameters interpreted by provider plugins. Keep keys documented by the provider, and prefer explicit provider docs over ad hoc shared assumptions.",
   "models.providers.*.headers":
@@ -51,13 +51,13 @@ export const MODEL_FIELD_HELP: Record<string, string> = {
   "models.providers.*.authHeader":
     "When true, credentials are sent via the HTTP Authorization header even if alternate auth is possible. Use this only when your provider or proxy explicitly requires Authorization forwarding.",
   "models.providers.*.agentRuntime":
-    "Optional low-level agent runtime policy for this provider. Use provider/model runtime policy instead of agent-wide runtime pins; omitted/default lets Aurotrone choose the runtime for the selected provider.",
+    "Optional low-level agent runtime policy for this provider. Use provider/model runtime policy instead of agent-wide runtime pins; omitted/default lets Max choose the runtime for the selected provider.",
   "models.providers.*.agentRuntime.id":
-    'Provider agent runtime id: "aurotrone", "auto", a registered plugin harness id such as "codex", or a supported CLI backend alias such as "claude-cli". OpenAI on the official endpoint defaults to the Codex harness when omitted.',
+    'Provider agent runtime id: "max", "auto", a registered plugin harness id such as "codex", or a supported CLI backend alias such as "claude-cli". OpenAI on the official endpoint defaults to the Codex harness when omitted.',
   "models.providers.*.nativeCodexRouting":
     "For the codex provider only: preserve an explicitly configured native app-server catalog and its model references during Doctor and startup migrations. Enable only when the native provider is configured in Codex. Does not configure the endpoint or grant access.",
   "models.providers.*.localService":
-    "Optional on-demand local model server process for this provider. Aurotrone checks healthUrl, starts the command when needed, waits for readiness, and then sends the model request.",
+    "Optional on-demand local model server process for this provider. Max checks healthUrl, starts the command when needed, waits for readiness, and then sends the model request.",
   "models.providers.*.remote":
     "Marks a local relay as a hosted provider. Chat reply details omit generation speed for this provider. When true, the LLM idle and first-event watchdogs use hosted timing even with a local baseUrl, provider ID, localService, or local auth marker. Absent or false preserves locality detection. Explicit timeoutSeconds and run or agent budgets keep their precedence.",
   "models.providers.*.localService.command":
@@ -68,11 +68,11 @@ export const MODEL_FIELD_HELP: Record<string, string> = {
   "models.providers.*.localService.env":
     "Additional environment variables for the local model server process. Values that look secret are redacted from config snapshots.",
   "models.providers.*.localService.healthUrl":
-    "Readiness URL checked before model requests. If omitted, Aurotrone uses the provider baseUrl with /models appended.",
+    "Readiness URL checked before model requests. If omitted, Max uses the provider baseUrl with /models appended.",
   "models.providers.*.localService.readyTimeoutMs":
     "Maximum milliseconds to wait for the local model server readiness check after starting the process.",
   "models.providers.*.localService.idleStopMs":
-    "Milliseconds to keep an Aurotrone-started local model server alive after the last request finishes. Set 0 to keep it alive until Aurotrone exits.",
+    "Milliseconds to keep an Max-started local model server alive after the last request finishes. Set 0 to keep it alive until Max exits.",
   "models.providers.*.request":
     "Optional request overrides for model-provider requests, including extra headers, auth overrides, proxy routing, TLS client settings, and optional allowPrivateNetwork for trusted self-hosted endpoints. Use these only when your upstream or enterprise network path requires transport customization.",
   "models.providers.*.request.headers":
@@ -110,7 +110,7 @@ export const MODEL_FIELD_HELP: Record<string, string> = {
   "models.providers.*.request.proxy.tls.insecureSkipVerify":
     "Skips proxy TLS certificate verification. Use only for controlled development environments.",
   proxy:
-    "Operator-managed forward proxy routing for Aurotrone runtime HTTP, HTTPS, WebSocket, and supported raw-egress paths. Use this when central egress control is part of the deployment boundary.",
+    "Operator-managed forward proxy routing for Max runtime HTTP, HTTPS, WebSocket, and supported raw-egress paths. Use this when central egress control is part of the deployment boundary.",
   "proxy.enabled":
     "Explicit managed-proxy override. URL presence enables routing by default; set false to ignore configured or environment proxy URLs without deleting them.",
   "proxy.proxyUrl":
@@ -142,7 +142,7 @@ export const MODEL_FIELD_HELP: Record<string, string> = {
   "models.providers.*.models[].agentRuntime":
     "Optional low-level agent runtime policy for this specific model. Model runtime policy overrides the provider runtime policy.",
   "models.providers.*.models[].agentRuntime.id":
-    'Model agent runtime id: "aurotrone", "auto", a registered plugin harness id such as "codex", or a supported CLI backend alias such as "claude-cli".',
+    'Model agent runtime id: "max", "auto", a registered plugin harness id such as "codex", or a supported CLI backend alias such as "claude-cli".',
   "models.providers.*.models[].mediaInput":
     "Optional model media capability metadata used by tools to choose conservative image compression defaults.",
   "models.providers.*.models[].mediaInput.image":
@@ -154,11 +154,11 @@ export const MODEL_FIELD_HELP: Record<string, string> = {
   "models.providers.*.models[].mediaInput.image.maxSidePx":
     "Maximum image width or height accepted by the provider for this model.",
   "models.providers.*.models[].mediaInput.image.preferredSidePx":
-    "Preferred image resize side for balanced compression. Leave unset to use Aurotrone's conservative default.",
+    "Preferred image resize side for balanced compression. Leave unset to use Max's conservative default.",
   "models.providers.*.models[].mediaInput.image.tokenMode":
     'Provider image token accounting style: "tile", "detail", or "provider".',
   "models.providers.*.models[].responseModelEquivalent":
-    "Set true on a user-authored custom-provider row when a router or broker resolves this model id itself. Any endpoint-reported response id is then equivalent, including endpoint-internal substitutions. The served id and usage remain recorded; Aurotrone fallback and override notices remain. Bundled/official policy cannot be overridden. Plugin/catalog rows, agent models.json rows, and models-add rows cannot grant equivalence. Omitted or false preserves normal route detection.",
+    "Set true on a user-authored custom-provider row when a router or broker resolves this model id itself. Any endpoint-reported response id is then equivalent, including endpoint-internal substitutions. The served id and usage remain recorded; Max fallback and override notices remain. Bundled/official policy cannot be overridden. Plugin/catalog rows, agent models.json rows, and models-add rows cannot grant equivalence. Omitted or false preserves normal route detection.",
   auth: "Authentication profile root used for multi-profile provider credentials and cooldown-based failover ordering. Keep profiles minimal and explicit so automatic failover behavior stays auditable.",
   "auth.profiles": "Named auth profiles (provider + mode + optional email).",
   "auth.order": "Ordered auth profile IDs per provider (used for automatic failover).",
@@ -185,7 +185,7 @@ export const MODEL_FIELD_HELP: Record<string, string> = {
   "agents.defaults.experimental.decisionAssistance":
     "Global opt-in for experimental assistance from the owning agent’s configured Decision model (default: false; requires explicit true). The effective decisionModel can be inherited from global defaults or selected per agent; an empty per-agent value disables assistance. Supported uses may send selected data to that provider and incur provider charges. See the Decision assistance documentation for supported uses, setup, and data handling. This setting does not gate explicit decision_evaluate calls, select providers, or grant actions.",
   "agents.defaults.experimental.usageRankedToolIndex":
-    "Opt in to usage-ranked Code Mode, Tool Search, and MCP tool directory prompt indexes in the embedded Aurotrone runtime (default: false). Stores only tool IDs, decayed scores, and timestamps in operator-owned agent storage for 90 days; excludes incognito sessions. Rankings stay frozen until a prompt-prefix boundary. Does not change tool permissions or Codex. Inspect, import past usage, or reset with aurotrone tools usage.",
+    "Opt in to usage-ranked Code Mode, Tool Search, and MCP tool directory prompt indexes in the embedded Max runtime (default: false). Stores only tool IDs, decayed scores, and timestamps in operator-owned agent storage for 90 days; excludes incognito sessions. Rankings stay frozen until a prompt-prefix boundary. Does not change tool permissions or Codex. Inspect, import past usage, or reset with max tools usage.",
   "agents.defaults.experimental.localModelLean":
     "Advanced troubleshooting override that restricts optional tools such as browser, automations, and message. Off by default; supported local runtimes use automatic Tool Search without this restriction. Explicit tool allows and required delivery tools are preserved.",
   "agents.defaults.startupContext":
@@ -217,9 +217,9 @@ export const MODEL_FIELD_HELP: Record<string, string> = {
   "agents.defaults.models.*.agentRuntime":
     "Optional per-model runtime policy for the default agent. Use this for model-specific runtime exceptions instead of setting a whole-agent runtime.",
   "agents.defaults.models.*.agentRuntime.id":
-    'Default-agent model runtime id: "aurotrone", "auto", a registered plugin harness id such as "codex", or a supported CLI backend alias such as "claude-cli".',
+    'Default-agent model runtime id: "max", "auto", a registered plugin harness id such as "codex", or a supported CLI backend alias such as "claude-cli".',
   "agents.defaults.models.*.codeMode":
-    "Aurotrone Code Mode for this exact provider/model: On forces it on, Off disables it, and Default inherits tools.codeMode.enabled. Agent-specific activation settings take precedence. This does not change the selected runtime or Codex native Code Mode.",
+    "Max Code Mode for this exact provider/model: On forces it on, Off disables it, and Default inherits tools.codeMode.enabled. Agent-specific activation settings take precedence. This does not change the selected runtime or Codex native Code Mode.",
   "memory.search": "Vector search over MEMORY.md and memory/*.md (per-agent overrides supported).",
   "memory.search.enabled":
     "Master toggle for memory search indexing and retrieval behavior on this agent profile. Keep enabled for semantic recall, and disable when you want fully stateless responses.",
@@ -230,7 +230,7 @@ export const MODEL_FIELD_HELP: Record<string, string> = {
   "memory.search.extraPaths":
     "Adds extra directories or .md files to the memory index beyond default memory files. Entries may be path strings or objects with a root-relative glob pattern. When multimodal memory is enabled, matching image/audio files under these paths are also eligible for indexing.",
   "memory.search.excludePaths":
-    'Optional workspace-relative globs excluded from memory indexing and file watching, for example ["memory/archive/**"]. Historical reports under memory/dreaming/ are always excluded. Changing the list changes the index scope: the next memory search or sync rebuilds the index and drops rows for excluded files, which can re-embed content; aurotrone memory index rebuilds on demand.',
+    'Optional workspace-relative globs excluded from memory indexing and file watching, for example ["memory/archive/**"]. Historical reports under memory/dreaming/ are always excluded. Changing the list changes the index scope: the next memory search or sync rebuilds the index and drops rows for excluded files, which can re-embed content; max memory index rebuilds on demand.',
   "memory.search.extraPaths.*.path":
     "Sets the extra memory directory or file. Relative paths resolve from the agent workspace; direct file entries are indexed exactly.",
   "memory.search.extraPaths.*.pattern":

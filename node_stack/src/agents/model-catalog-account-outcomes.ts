@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { ProviderCatalogOutcome } from "../plugins/provider-catalog-outcome.js";
 
 const normalizedListings = new WeakMap<readonly string[], ReadonlySet<string>>();

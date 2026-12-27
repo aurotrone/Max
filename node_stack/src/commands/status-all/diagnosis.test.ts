@@ -141,7 +141,7 @@ describe("statusAllCommand diagnosis", () => {
       listeners: [[5001, "0.0.0.0:18789"]],
       status: "busy",
       icon: "✓",
-      contains: ["Detected Aurotrone Gateway listener on the configured port."],
+      contains: ["Detected Max Gateway listener on the configured port."],
       excludes: ["Port 18789 is already in use."],
     },
     {
@@ -153,7 +153,7 @@ describe("statusAllCommand diagnosis", () => {
       status: "busy",
       icon: "!",
       contains: [
-        "2 Aurotrone gateway processes appear to be listening on port 18789",
+        "2 Max gateway processes appear to be listening on port 18789",
         "Port 18789 is already in use.",
       ],
       excludes: [],
@@ -164,7 +164,7 @@ describe("statusAllCommand diagnosis", () => {
       status: "unknown",
       icon: "!",
       contains: ["Port 18789 availability could not be determined."],
-      excludes: ["Detected Aurotrone Gateway listener"],
+      excludes: ["Detected Max Gateway listener"],
     },
   ] as const)("diagnoses $name", async ({ listeners, status, icon, contains, excludes }) => {
     mocks.inspectPortUsage.mockResolvedValueOnce({
@@ -174,7 +174,7 @@ describe("statusAllCommand diagnosis", () => {
       listeners: listeners.map(([pid, address]) => ({
         pid,
         address,
-        commandLine: "aurotrone-gateway",
+        commandLine: "max-gateway",
       })),
     });
     expectReport(await reportText(), [`${icon} Port 18789`, ...contains], excludes);
@@ -204,7 +204,7 @@ describe("statusAllCommand diagnosis", () => {
       expectReport(
         output,
         [`Update restart: Gateway restart update ${status} (npm)`, `Reason: ${reason}`],
-        ["run aurotrone gateway restart"],
+        ["run max gateway restart"],
       );
     },
   );
@@ -341,10 +341,10 @@ describe("statusAllCommand diagnosis", () => {
       [
         "! Telemetry exporters: unavailable",
         "Exporter diagnostics failed: Error: diagnostics probe timed out at wss://***:***@gateway.example/socket?token=***",
-        "Retry: aurotrone gateway stability --type telemetry.exporter",
+        "Retry: max gateway stability --type telemetry.exporter",
         "! Inbound delivery telemetry: unavailable",
         "Delivery diagnostics failed: Error: diagnostics probe timed out at wss://***:***@gateway.example/socket?token=***",
-        "Retry: aurotrone gateway stability",
+        "Retry: max gateway stability",
       ],
       [
         "received 0 · dispatch 0/0 · turns 0 · processed 0",
@@ -385,7 +385,7 @@ describe("statusAllCommand diagnosis", () => {
         "Gateway health:",
         "Inbound delivery telemetry: unavailable",
         "Telemetry exporters: unavailable",
-        "Retry: aurotrone gateway stability",
+        "Retry: max gateway stability",
       ],
     );
   });
@@ -434,11 +434,11 @@ describe("statusAllCommand diagnosis", () => {
     Object.defineProperty(process, "platform", { value: "darwin" });
     try {
       mocks.resolveGatewaySupervisorLogPaths.mockReturnValue({
-        logDir: "/Users/test/Library/Logs/aurotrone",
-        stdoutPath: "/Users/test/Library/Logs/aurotrone/gateway.log",
-        stderrPath: "/Users/test/Library/Logs/aurotrone/gateway.err.log",
+        logDir: "/Users/test/Library/Logs/max",
+        stdoutPath: "/Users/test/Library/Logs/max/gateway.log",
+        stderrPath: "/Users/test/Library/Logs/max/gateway.err.log",
       });
-      mocks.resolveGatewayRestartLogPath.mockReturnValue("/tmp/aurotrone/logs/gateway-restart.log");
+      mocks.resolveGatewayRestartLogPath.mockReturnValue("/tmp/max/logs/gateway-restart.log");
       mocks.readFileTailLines.mockImplementation(async (filePath: string) => {
         if (filePath.endsWith("gateway.log")) {
           return ["gateway stdout current"];
@@ -451,12 +451,12 @@ describe("statusAllCommand diagnosis", () => {
 
       const output = await reportText();
       expect(mocks.readFileTailLines).not.toHaveBeenCalledWith(
-        "/Users/test/Library/Logs/aurotrone/gateway.err.log",
+        "/Users/test/Library/Logs/max/gateway.err.log",
         40,
       );
       expectReport(
         output,
-        ["# stdout: /Users/test/Library/Logs/aurotrone/gateway.log", "gateway stdout current"],
+        ["# stdout: /Users/test/Library/Logs/max/gateway.log", "gateway stdout current"],
         ["# stderr:", "failed to bind gateway socket stale"],
       );
     } finally {

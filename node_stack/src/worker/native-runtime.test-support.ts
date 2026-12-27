@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { createLlmRuntime } from "@aurotrone/ai";
+import { createLlmRuntime } from "@max/ai";
 import { NativeRuntimeConfigSchema } from "./native-runtime-config.js";
 import { createNativeRuntime } from "./native-runtime.js";
 const config = NativeRuntimeConfigSchema.parse(

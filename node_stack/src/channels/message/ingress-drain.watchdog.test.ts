@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createInboundDebouncer } from "../../auto-reply/inbound-debounce.js";
 import { enqueueFollowupRun, scheduleFollowupDrain } from "../../auto-reply/reply/queue.js";
@@ -11,7 +11,7 @@ import {
 } from "../../process/gateway-work-admission.js";
 import { getAsyncWorkSignal, trackAsyncWork } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import type { ChannelIngressDispatchLifecycle } from "./ingress-drain-lifecycle.js";
 import {
   createChannelIngressDrain,
@@ -58,7 +58,7 @@ describe("channel ingress drain watchdog", () => {
   afterEach(() => {
     vi.clearAllTimers();
     vi.useRealTimers();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
   });
 
   it("retries pre-adoption stalls in lane order and fences late adoption", async () => {
@@ -358,7 +358,7 @@ describe("channel ingress drain watchdog", () => {
 });
 
 describe("channel ingress drain reclaimed claims", () => {
-  afterEach(() => closeAurotroneStateDatabaseForTest());
+  afterEach(() => closeMaxStateDatabaseForTest());
 
   it("does not report a retry after the claim was reclaimed", async () => {
     await withTempState(async (stateDir) => {
@@ -395,7 +395,7 @@ describe("channel ingress drain reclaimed claims", () => {
 describe("channel ingress drain debounce failures", () => {
   afterEach(() => {
     vi.useRealTimers();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
   });
 
   it("retries a pre-admission failure without waiting for the watchdog", async () => {

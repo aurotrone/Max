@@ -1,14 +1,14 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Type } from "typebox";
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { createCapturedPluginRegistration } from "../plugins/captured-registration.js";
 import { isPluginJsonValue } from "../plugins/host-hooks.js";
 import type {
   PluginCommandContext,
-  AurotronePluginCommandDefinition,
+  MaxPluginCommandDefinition,
 } from "../plugins/plugin-command.types.js";
 import { startPluginServices } from "../plugins/services.test-support.js";
-import type { AurotronePluginToolFactory } from "../plugins/tool-types.js";
+import type { MaxPluginToolFactory } from "../plugins/tool-types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
   createFeatureClient,
@@ -51,8 +51,8 @@ const definition = { contract, name: "Feature fixture", description: "Fixture op
 
 describe("typed feature plugins", () => {
   let captured: ReturnType<typeof createCapturedPluginRegistration>;
-  let factory: AurotronePluginToolFactory | undefined;
-  let command: AurotronePluginCommandDefinition | undefined;
+  let factory: MaxPluginToolFactory | undefined;
+  let command: MaxPluginCommandDefinition | undefined;
   beforeEach(() => {
     captured = createCapturedPluginRegistration({ id: contract.pluginId });
     factory = undefined;
@@ -70,7 +70,7 @@ describe("typed feature plugins", () => {
     defineFeaturePlugin({ ...definition, setup }).register(captured.api);
     return expectDefined(captured.sessionActions[0], "registered feature action");
   }
-  function createTool(context: Parameters<AurotronePluginToolFactory>[0] = {}) {
+  function createTool(context: Parameters<MaxPluginToolFactory>[0] = {}) {
     const tool = expectDefined(factory, "registered feature tool factory")(context);
     if (!tool || Array.isArray(tool)) {
       throw new Error("Expected one feature tool");

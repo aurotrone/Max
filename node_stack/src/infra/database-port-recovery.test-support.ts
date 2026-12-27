@@ -14,7 +14,7 @@ export function makeDatabasePortManifest(stateDir: string): DatabasePortManifest
     state: "preparing",
     root: { stateDir, dev: String(root.dev), ino: String(root.ino) },
     direction: { from: "sqlite", to: "postgres" },
-    originalConfig: [{ path: path.join(stateDir, "aurotrone.json"), sha256, size: 2 }],
+    originalConfig: [{ path: path.join(stateDir, "max.json"), sha256, size: 2 }],
     artifacts: [],
     targets: [
       {

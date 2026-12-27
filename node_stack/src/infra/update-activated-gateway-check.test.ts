@@ -65,8 +65,8 @@ it("keeps an activated release whose Gateway becomes ready", async () => {
   expect(result.status).toBe("ok");
   expect(result.steps.at(-1)).toMatchObject({ name: "activated-gateway-startup", exitCode: 0 });
   expect(mocks.launch.mock.calls[0]?.[0].env).toMatchObject({
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_CRON: "1",
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_CRON: "1",
   });
   expect(mocks.stop).toHaveBeenCalledOnce();
 });

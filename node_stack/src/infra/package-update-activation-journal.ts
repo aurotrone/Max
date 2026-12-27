@@ -189,7 +189,7 @@ function openJournal(anchor: string, settlementOnly: boolean, readOnly = false) 
         `${name} (recorded ${recorded}; current ${current}${deviceOnly ? "; device number changed only" : ""})`,
       ];
     });
-    return `Package publication journal does not match its installation${changes.length ? `: ${changes.join("; ")}` : ""}. Run ${formatCliCommand("aurotrone update repair")}.`;
+    return `Package publication journal does not match its installation${changes.length ? `: ${changes.join("; ")}` : ""}. Run ${formatCliCommand("max update repair")}.`;
   };
   const inspectRemount = (descriptor: PackageActivationDescriptor) => {
     const historicalDevices = new Map<string, string>();

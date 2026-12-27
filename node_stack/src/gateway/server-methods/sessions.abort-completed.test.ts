@@ -1,6 +1,6 @@
 // oxfmt-ignore
 import { useChatAbortRegistryFixture } from "./chat.abort-registry.test-support.js";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createTestCheckpoint, createEnteredGate } from "../../agents/entered-gate.test-support.js";
@@ -14,7 +14,7 @@ import type { SqliteWorkerOperations } from "../../infra/sqlite-worker-contract.
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import * as workerStore from "../../infra/sqlite-worker-store.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
-import * as agentWorkers from "../../state/aurotrone-agent-worker-store.js";
+import * as agentWorkers from "../../state/max-agent-worker-store.js";
 import { gatewayRequest } from "../request-frame.test-support.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { handleGatewayRequest } from "../server-methods.js";
@@ -105,7 +105,7 @@ it.each([
               }),
             ),
         );
-        const open = agentWorkers.openAurotroneAgentSqliteWorkerStore;
+        const open = agentWorkers.openMaxAgentSqliteWorkerStore;
         const holdPublication = async <Operations extends SqliteWorkerOperations>(
           ...args: Parameters<typeof open>
         ) => {
@@ -122,7 +122,7 @@ it.each([
         };
         publications.push(
           vi
-            .spyOn(agentWorkers, "openAurotroneAgentSqliteWorkerStore")
+            .spyOn(agentWorkers, "openMaxAgentSqliteWorkerStore")
             .mockImplementation(holdPublication),
         );
       } else if (pending) {

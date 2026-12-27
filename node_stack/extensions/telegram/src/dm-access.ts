@@ -1,9 +1,9 @@
 import type { Bot } from "grammy";
 import type { Message } from "grammy/types";
-import { createChannelPairingChallengeIssuer } from "aurotrone/plugin-sdk/channel-pairing";
-import type { DmPolicy } from "aurotrone/plugin-sdk/config-contracts";
-import { upsertChannelPairingRequest } from "aurotrone/plugin-sdk/conversation-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { createChannelPairingChallengeIssuer } from "max/plugin-sdk/channel-pairing";
+import type { DmPolicy } from "max/plugin-sdk/config-contracts";
+import { upsertChannelPairingRequest } from "max/plugin-sdk/conversation-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import { withTelegramApiErrorLogging } from "./api-logging.js";
 import type { NormalizedAllowFrom } from "./bot-access.js";
 import type { TelegramLogger } from "./bot-message-context.types.js";

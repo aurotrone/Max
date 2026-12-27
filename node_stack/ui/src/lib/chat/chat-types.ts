@@ -1,5 +1,5 @@
-import type { HumanMention, SessionPermissionMode } from "@aurotrone/gateway-protocol";
-import type { MediaKind } from "@aurotrone/media-core/constants";
+import type { HumanMention, SessionPermissionMode } from "@max/gateway-protocol";
+import type { MediaKind } from "@max/media-core/constants";
 import type { ChatAppContextAttachment } from "../../../../packages/gateway-protocol/src/chat-app-context.js";
 import type { ChatWorkContext } from "../../../../packages/gateway-protocol/src/chat-work-context.js";
 import type { NodePermissionRequest } from "../../../../packages/gateway-protocol/src/node-permissions.js";

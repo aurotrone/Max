@@ -17,18 +17,18 @@ it.each([
 ])(
   "checks native absence before building: default=$defaultState siblingOverlap=$overlap",
   async ({ defaultState, overlap, refuse }) => {
-    const directory = tempDirs.make("aurotrone-fence-native-absence-");
+    const directory = tempDirs.make("max-fence-native-absence-");
     const checkout = path.join(directory, "checkout");
     const other = path.join(directory, "other");
     const home = path.join(directory, "home");
     for (const root of [checkout, other]) {
       await fs.mkdir(path.join(root, "dist"), { recursive: true });
-      await fs.writeFile(path.join(root, "package.json"), '{"name":"aurotrone"}\n');
+      await fs.writeFile(path.join(root, "package.json"), '{"name":"max"}\n');
       await fs.writeFile(path.join(root, "dist", "index.js"), "// synthetic Gateway\n");
     }
     const label = "org.example.fence-sibling";
     const plist = path.join(home, "Library", "LaunchAgents", `${label}.plist`);
-    vi.spyOn(inventory, "listManagedAurotroneGatewayServices").mockResolvedValue({
+    vi.spyOn(inventory, "listManagedMaxGatewayServices").mockResolvedValue({
       services: [
         { platform: "darwin", scope: "user", label, detail: `plist: ${plist}`, sourcePath: plist },
       ],

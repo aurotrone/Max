@@ -1,4 +1,4 @@
-import { buildControlUiSessionPath } from "@aurotrone/session-url-contract";
+import { buildControlUiSessionPath } from "@max/session-url-contract";
 import type { Page } from "playwright";
 import type { ControlUiReadiness } from "../app/control-ui-readiness.ts";
 
@@ -37,9 +37,9 @@ export function controlUiSessionUrl(
 }
 
 export async function navigateToControlUiSession(page: Page, sessionKey: string): Promise<void> {
-  await page.waitForFunction(() => window.aurotroneControlUi !== undefined);
+  await page.waitForFunction(() => window.maxControlUi !== undefined);
   const expectedPathname = await page.evaluate((sessionPath) => {
-    const app: ControlUiReadiness["hook"] | undefined = window.aurotroneControlUi;
+    const app: ControlUiReadiness["hook"] | undefined = window.maxControlUi;
     if (!app) {
       throw new Error("Control UI readiness hook is unavailable");
     }
@@ -52,8 +52,8 @@ export async function navigateToControlUiSession(page: Page, sessionKey: string)
   await page.waitForURL((url) => url.pathname === expectedPathname);
   await page.waitForFunction(
     (targetSessionKey) =>
-      window.aurotroneControlUi?.snapshot().routeReady === true &&
-      window.aurotroneControlUi.snapshot().sessionKey === targetSessionKey,
+      window.maxControlUi?.snapshot().routeReady === true &&
+      window.maxControlUi.snapshot().sessionKey === targetSessionKey,
     sessionKey,
   );
 }
@@ -65,5 +65,5 @@ export function controlUiBundledGatewayUrl(baseUrl: string): string {
 }
 
 export function controlUiBundledSettingsStorageKey(baseUrl: string): string {
-  return `aurotrone.control.settings.v1:${controlUiBundledGatewayUrl(baseUrl)}`;
+  return `max.control.settings.v1:${controlUiBundledGatewayUrl(baseUrl)}`;
 }

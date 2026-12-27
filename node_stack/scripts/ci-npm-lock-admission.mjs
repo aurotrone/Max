@@ -10,8 +10,8 @@ export function canSkipNpmLockSetup({ cwd = process.cwd(), base = "", historical
   if (
     !base ||
     historical ||
-    process.env.AUROTRONE_NPM_LOCK_JOBS !== undefined ||
-    process.env.AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT !== undefined
+    process.env.MAX_NPM_LOCK_JOBS !== undefined ||
+    process.env.MAX_NPM_PACKAGE_LOCK_REPO_ROOT !== undefined
   ) {
     return false;
   }

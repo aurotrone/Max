@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanupTempDirs, makeTempDir } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import * as channelCatalog from "../plugins/channel-catalog-registry.js";
 import * as externalCatalog from "../plugins/official-external-plugin-catalog.js";
 import { isChannelConfigMetadataKey } from "./config-metadata.js";
@@ -14,9 +14,9 @@ import * as state from "./plugins/package-state-probes.js";
 
 const tempDirs: string[] = [];
 const configAndEnvOnly = { includePersistedAuthState: false };
-const configured = (channels: Record<string, unknown>) => ({ channels }) as AurotroneConfig;
+const configured = (channels: Record<string, unknown>) => ({ channels }) as MaxConfig;
 const persistedEnv = () => ({
-  AUROTRONE_STATE_DIR: makeTempDir(tempDirs, "persisted-matrix-"),
+  MAX_STATE_DIR: makeTempDir(tempDirs, "persisted-matrix-"),
   MATTERMOST_BOT_TOKEN: "test-token",
 });
 
@@ -27,7 +27,7 @@ beforeEach(() => {
   const hasState: typeof state.hasBundledChannelPackageState = (params) =>
     params.metadataKey === "persistedAuthState" &&
     params.channelId === "matrix" &&
-    Boolean(params.env?.AUROTRONE_STATE_DIR?.includes("persisted-matrix"));
+    Boolean(params.env?.MAX_STATE_DIR?.includes("persisted-matrix"));
   vi.spyOn(state, "hasBundledChannelPackageState").mockImplementation(hasState);
   vi.spyOn(state, "hasBundledChannelPackageStateAsync").mockImplementation(async (p) =>
     hasState(p),

@@ -41,7 +41,7 @@ describe("withCachedMigrationConfigRuntime", () => {
         });
         runtimeConfig = structuredClone(draft);
         return {
-          path: "/tmp/aurotrone.json",
+          path: "/tmp/max.json",
           previousHash: null,
           persistedHash: "test-persisted-hash",
           snapshot: {} as never,
@@ -56,7 +56,7 @@ describe("withCachedMigrationConfigRuntime", () => {
       async (params: ReplaceConfigFileParams): Promise<ReplaceConfigFileResult> => {
         runtimeConfig = structuredClone(params.nextConfig);
         return {
-          path: "/tmp/aurotrone.json",
+          path: "/tmp/max.json",
           previousHash: null,
           persistedHash: "test-persisted-hash",
           snapshot: {} as never,
@@ -115,7 +115,7 @@ describe("copyMigrationFileItem", () => {
   });
 
   it("reports the completed backup when copying the source fails", async () => {
-    const root = tempDirs.make("aurotrone-migration-runtime-");
+    const root = tempDirs.make("max-migration-runtime-");
     const reportDir = path.join(root, "report");
     const source = path.join(root, "source", "SKILL.md");
     const target = path.join(root, "target", "SKILL.md");
@@ -153,7 +153,7 @@ describe("copyMigrationFileItem", () => {
 
   it("uses unique backup paths for same-basename targets in the same millisecond", async () => {
     vi.spyOn(Date, "now").mockReturnValue(123);
-    const root = tempDirs.make("aurotrone-migration-runtime-");
+    const root = tempDirs.make("max-migration-runtime-");
     const reportDir = path.join(root, "report");
     const sourceOne = path.join(root, "source-one", "AGENTS.md");
     const sourceTwo = path.join(root, "source-two", "AGENTS.md");
@@ -204,7 +204,7 @@ describe("copyMigrationFileItem", () => {
 });
 
 function memoryCopyFixture() {
-  const root = tempDirs.make("aurotrone-memory-copy-");
+  const root = tempDirs.make("max-memory-copy-");
   const workspaceDir = path.join(root, "workspace");
   const source = path.join(root, "source", "MEMORY.md");
   const target = path.join(workspaceDir, "memory", "imports", "codex", "MEMORY.md");
@@ -272,7 +272,7 @@ describe("copyMemoryMigrationFileItem", () => {
   );
 
   it("does not read source paths for non-actionable memory items", async () => {
-    const missingSource = path.join(tempDirs.make("aurotrone-memory-copy-"), "missing.md");
+    const missingSource = path.join(tempDirs.make("max-memory-copy-"), "missing.md");
     const item = createMigrationItem({
       id: "memory:missing",
       kind: "memory",
@@ -338,7 +338,7 @@ describe("copyMemoryMigrationFileItem", () => {
     }
     await expect(fs.readFile(backupPath, "utf8")).resolves.toBe("old memory");
     await expect(
-      fs.access(path.join(workspaceDir, ".aurotrone-memory-import-staging")),
+      fs.access(path.join(workspaceDir, ".max-memory-import-staging")),
     ).rejects.toThrow();
   });
 
@@ -358,7 +358,7 @@ describe("copyMemoryMigrationFileItem", () => {
 
 describe("writeMigrationReport", () => {
   it("redacts nested secret-looking config values in JSON reports", async () => {
-    const root = tempDirs.make("aurotrone-migration-report-");
+    const root = tempDirs.make("max-migration-report-");
     const reportDir = path.join(root, "report");
 
     await writeMigrationReport({

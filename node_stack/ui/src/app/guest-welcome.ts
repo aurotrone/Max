@@ -1,5 +1,5 @@
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { GatewayBrowserClient } from "../api/gateway.ts";
 import { isGatewayMethodAdvertised } from "../lib/gateway-methods.ts";
 import { getSafeLocalStorage } from "../local-storage.ts";
@@ -18,7 +18,7 @@ type GuestWelcomeEnsureResult =
 
 const POLL_MIN_MS = 500;
 const POLL_MAX_MS = 5_000;
-const VISITED_KEY_PREFIX = "aurotrone.guestWelcome.visited.v1:";
+const VISITED_KEY_PREFIX = "max.guestWelcome.visited.v1:";
 
 function parseEnsureResult(value: unknown): GuestWelcomeEnsureResult | null {
   const result = asOptionalRecord(value);

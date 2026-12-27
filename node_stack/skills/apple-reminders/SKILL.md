@@ -1,10 +1,10 @@
 ---
 name: apple-reminders
 description: "List, add, edit, complete, or delete Apple Reminders and reminder lists via remindctl."
-homepage: https://github.com/aurotrone/remindctl
+homepage: https://github.com/max/remindctl
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "⏰",
         "os": ["darwin"],
@@ -14,7 +14,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aurotrone/tap/remindctl",
+              "formula": "max/tap/remindctl",
               "bins": ["remindctl"],
               "label": "Install remindctl via Homebrew",
             },
@@ -40,15 +40,15 @@ Use when:
 
 Do not use when:
 
-- Scheduling Aurotrone tasks or alerts -> use `cron` tool with systemEvent instead
+- Scheduling Max tasks or alerts -> use `cron` tool with systemEvent instead
 - Calendar events or appointments -> use Apple Calendar
 - Project/work task management -> use Notion, GitHub Issues, or task queue
 - One-time notifications -> use `cron` tool for timed alerts
-- User says "remind me" but means an Aurotrone alert -> clarify first
+- User says "remind me" but means an Max alert -> clarify first
 
 ## Setup
 
-- Install: `brew install aurotrone/tap/remindctl`
+- Install: `brew install max/tap/remindctl`
 - macOS-only; grant Reminders permission when prompted
 - Check status: `remindctl status`
 - Request access: `remindctl authorize`
@@ -112,7 +112,7 @@ Accepted by `--due` and date filters:
 
 User: "Remind me to check on the deploy in 2 hours"
 
-**Ask:** "Do you want this in Apple Reminders (syncs to your phone) or as an Aurotrone alert (I'll message you here)?"
+**Ask:** "Do you want this in Apple Reminders (syncs to your phone) or as an Max alert (I'll message you here)?"
 
 - Apple Reminders -> use this skill
-- Aurotrone alert -> use `cron` tool with systemEvent
+- Max alert -> use `cron` tool with systemEvent

@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 
 const LIVE_OK_PROMPT = "Reply with the word ok.";
 
-export async function readLiveTestConfig(): Promise<AurotroneConfig> {
+export async function readLiveTestConfig(): Promise<MaxConfig> {
   const { readBestEffortConfig } = await import("../config/io.js");
   return await readBestEffortConfig({ isolateEnv: true, observe: false });
 }
@@ -12,13 +12,13 @@ export function isLiveTestEnabled(
   extraEnvVars: readonly string[] = [],
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
-  return [...extraEnvVars, "LIVE", "AUROTRONE_LIVE_TEST"].some((name) =>
+  return [...extraEnvVars, "LIVE", "MAX_LIVE_TEST"].some((name) =>
     isTruthyEnvValue(env[name]),
   );
 }
 
 export function isLiveProfileKeyModeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return isTruthyEnvValue(env.AUROTRONE_LIVE_REQUIRE_PROFILE_KEYS);
+  return isTruthyEnvValue(env.MAX_LIVE_REQUIRE_PROFILE_KEYS);
 }
 
 export function createSingleUserPromptMessage(content = LIVE_OK_PROMPT) {

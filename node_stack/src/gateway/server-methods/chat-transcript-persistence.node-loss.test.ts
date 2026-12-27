@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, it, expect } from "vitest";
 import { makeTextToolResult } from "../../../test/helpers/text-tool-result.js";
 import { makeAgentAssistantMessage } from "../../agents/test-helpers/agent-message-fixtures.js";
@@ -16,7 +16,7 @@ import {
   persistAbortedPartials,
 } from "./chat-transcript-persistence.runtime.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-node-loss-transcript-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-node-loss-transcript-");
 
 it.each(["", "Partial reply"])(
   "saves outcome-unknown results for each unfinished tool with partial text %j",

@@ -2,7 +2,7 @@ import {
   createNativeOpenAIResponsesModel,
   createParameterFreeTool,
   normalizedParameterFreeSchema,
-} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+} from "max/plugin-sdk/agent-runtime-test-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resetConfigRuntimeState } from "../../config/config.js";
 import {
@@ -21,7 +21,7 @@ import {
 } from "../gpt5-prompt-overlay.js";
 import * as profilePrompts from "../model-profile-prompt.js";
 import { prepareCandidateModelProfile } from "../model-profile-selection.js";
-import { prepareAurotroneModelProfiles } from "../model-profile.js";
+import { prepareMaxModelProfiles } from "../model-profile.js";
 import type { PreparedModelProfile } from "../model-profile.types.js";
 import * as modelProfiles from "../model-profiles/built-in.js";
 import { buildSystemPromptReport } from "../system-prompt-report.js";
@@ -59,7 +59,7 @@ function buildPlan(overrides: Partial<Parameters<typeof buildAgentRuntimePlan>[0
     modelId: "gpt-5.4",
     modelApi: "openai-responses",
     config: {},
-    workspaceDir: "/tmp/aurotrone-runtime-plan",
+    workspaceDir: "/tmp/max-runtime-plan",
     model: gpt54Model,
     ...overrides,
   });
@@ -74,7 +74,7 @@ function preparedHandle(
     provider: "openai",
     modelId: "gpt-5.4",
     prepared: true,
-    workspaceDir: "/tmp/aurotrone-runtime-plan",
+    workspaceDir: "/tmp/max-runtime-plan",
     plugin,
     ...overrides,
   };
@@ -104,7 +104,7 @@ describe("AgentRuntimePlan", () => {
 
       expect(() => deferred.transport.extraParams).toThrow("Unknown profile: fixture/missing");
       const selected = buildPlan({ config, agentId: "worker", harnessRuntime: "codex" });
-      expect(selected.modelProfile?.resolved.profileId).toBe("aurotrone/openai-gpt-5");
+      expect(selected.modelProfile?.resolved.profileId).toBe("max/openai-gpt-5");
       expect(selected.modelProfile?.resolved.selection.source).toBe("class");
       expect(() => buildPlan({ config, harnessRuntime: "codex" })).toThrow(
         "Unknown profile: fixture/missing",
@@ -119,17 +119,17 @@ describe("AgentRuntimePlan", () => {
       provider: "openai",
       modelId: "gpt-5.4",
       wireModelId: gpt54Model.id,
-      runtime: "aurotrone",
+      runtime: "max",
     });
     const plan = buildPlan({
-      config: { agents: { defaults: { modelProfile: "aurotrone/base" } } },
+      config: { agents: { defaults: { modelProfile: "max/base" } } },
       preparedModelProfile: original,
     });
-    expect(plan.modelProfile?.resolved.profileId).toBe("aurotrone/base");
+    expect(plan.modelProfile?.resolved.profileId).toBe("max/base");
     expect(plan.modelProfile?.resolved.selection.source).toBe("defaults-explicit");
-    expect(original.modelProfile.resolved.profileId).toBe("aurotrone/gpt-5");
+    expect(original.modelProfile.resolved.profileId).toBe("max/gpt-5");
     const deferred = buildPlan({
-      config: { agents: { defaults: { modelProfile: "aurotrone/base" } } },
+      config: { agents: { defaults: { modelProfile: "max/base" } } },
       preparedModelProfile: original,
       modelProfile: undefined,
     });
@@ -151,7 +151,7 @@ describe("AgentRuntimePlan", () => {
       modelId: "gpt-5.4",
       wireModelId: gpt54Model.id,
       selectedModel: { parameterCount: 10_000_000_000 },
-      runtime: "aurotrone",
+      runtime: "max",
     });
     const select = (parameterCount?: number) => {
       const model = { ...gpt54Model, parameterCount };
@@ -168,7 +168,7 @@ describe("AgentRuntimePlan", () => {
       provider: "openai",
       modelId: "gpt-5.4",
       wireModelId: gpt54Model.id,
-      runtime: "aurotrone",
+      runtime: "max",
     });
     const resolve = vi.spyOn(modelProfiles, "resolveBuiltInModelProfile");
     try {
@@ -192,7 +192,7 @@ describe("AgentRuntimePlan", () => {
         tools: [],
       });
       expect(report.modelProfile).toMatchObject({
-        profileId: "aurotrone/gpt-5",
+        profileId: "max/gpt-5",
         selectionSource: "class",
       });
       expect(JSON.stringify(report)).not.toContain("<persona_latch>");
@@ -211,7 +211,7 @@ describe("AgentRuntimePlan", () => {
       const prepared = prepareCandidateModelProfile({
         provider: "openai",
         modelId: "gpt-5.4",
-        runtime: "aurotrone",
+        runtime: "max",
         policy: present ? { prepareModelProfileExtraParams: capturedLowerer } : undefined,
       });
       const plan = buildPlan({
@@ -239,7 +239,7 @@ describe("AgentRuntimePlan", () => {
   it("prepares one immutable model profile per selected attempt", () => {
     const resolve = vi.spyOn(modelProfiles, "resolveBuiltInModelProfile");
     try {
-      const first = buildPlan({ harnessRuntime: "aurotrone" });
+      const first = buildPlan({ harnessRuntime: "max" });
       void first.transport.extraParams;
       void first.transcript.policy;
       const firstPrompt = first.prompt.resolveSystemPromptContribution({
@@ -331,7 +331,7 @@ describe("AgentRuntimePlan", () => {
   it.each([false, true])(
     "renders a supplied resolved profile without derived metadata (null: %s)",
     (cleared) => {
-      const resolve = prepareAurotroneModelProfiles(
+      const resolve = prepareMaxModelProfiles(
         {
           schemaVersion: 2,
           profiles: [
@@ -426,7 +426,7 @@ describe("AgentRuntimePlan", () => {
     const plan = buildPlan({ providerRuntimeHandle: handle });
     const instructions = plan.prompt.formatModelProfileInstructions?.("Caller");
     const nativeProfile = modelProfiles.resolveBuiltInModelProfile({
-      providerId: "aurotrone_token_sharing",
+      providerId: "max_token_sharing",
       canonicalModelId: "gpt-5.4",
       runtime: "codex",
       task: "chat",
@@ -493,7 +493,7 @@ describe("AgentRuntimePlan", () => {
         runtime: "acp-opencode",
         task: "chat",
       },
-      { agent: "aurotrone/gpt-5" },
+      { agent: "max/gpt-5" },
     );
     const plan = buildPlan({
       config: { plugins: { entries: { openai: { config: { personality: "off" } } } } },
@@ -553,7 +553,7 @@ describe("AgentRuntimePlan", () => {
     });
     const profile = plan.modelProfile;
     const original = structuredClone(profile);
-    expect(profile?.resolved.profileId).toBe("aurotrone/openai-gpt-5");
+    expect(profile?.resolved.profileId).toBe("max/openai-gpt-5");
     expect(Object.isFrozen(profile)).toBe(true);
     expect(Object.isFrozen(profile?.resolved.common?.behavior?.chat?.prompt)).toBe(true);
     const personalities = ["friendly", "off", "friendly"];
@@ -578,8 +578,8 @@ describe("AgentRuntimePlan", () => {
         sectionOverrides: { ...style, execution_bias: "Provider-owned execution policy." },
       });
       expect(contribution.mock.calls[index]?.[0].profilePromptOrigins).toEqual({
-        instructions: "aurotrone/gpt-5",
-        sectionReplacements: { interaction_style: "aurotrone/gpt-5" },
+        instructions: "max/gpt-5",
+        sectionReplacements: { interaction_style: "max/gpt-5" },
       });
     }
     expect(outputs[2]).not.toBe(outputs[0]);
@@ -650,7 +650,7 @@ describe("AgentRuntimePlan", () => {
     expect(first.transport.extraParams).toEqual({ temperature: 0.1, owner: "first" });
   });
 
-  it.each(["aurotrone", "codex"])(
+  it.each(["max", "codex"])(
     "resolves Access defaults for existing sessions in %s",
     (runtime) => {
       const config = (accessPrograms?: Record<string, unknown>) => ({

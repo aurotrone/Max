@@ -56,7 +56,7 @@ suite.define(() => {
         expect(await page.locator("[data-chat-model-option]").count()).toBe(0);
         const frame = await takeControlUiScreenshotFrame(
           page,
-          page.locator("aurotrone-app"),
+          page.locator("max-app"),
           [setup],
           { animations: "disabled" },
         );
@@ -71,7 +71,7 @@ suite.define(() => {
         await setup.waitFor();
         const sendFrame = await takeControlUiScreenshotFrame(
           page,
-          page.locator("aurotrone-app"),
+          page.locator("max-app"),
           [setup, composer],
           { animations: "disabled" },
         );

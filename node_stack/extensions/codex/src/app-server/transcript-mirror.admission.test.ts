@@ -1,16 +1,16 @@
 import path from "node:path";
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
 import {
   createAdmittedHostCapabilityTestFixture,
   loadUserTurnTranscriptRecorderFactoryForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { readSessionTranscriptEvents } from "max/plugin-sdk/session-transcript-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { CodexAppServerEventProjector } from "./event-projector.js";
 import {
@@ -49,7 +49,7 @@ it.each([
     const promptMetadata = {
       content: admittedContent,
       ...(idempotencyKey ? { idempotencyKey } : {}),
-      __aurotrone: {
+      __max: {
         mirrorIdentity: `${turnId}:prompt`,
         mirrorOrigin: "codex-app-server",
         upstreamUserText,
@@ -61,7 +61,7 @@ it.each([
       agentId: "main",
       sessionId: base.sessionId,
       sessionKey: "agent:main:monitor",
-      storePath: path.join(base.workspaceDir, "aurotrone-agent.sqlite"),
+      storePath: path.join(base.workspaceDir, "max-agent.sqlite"),
     };
     await upsertSessionEntry({ ...target, entry: { sessionId: target.sessionId, updatedAt: 1 } });
     const recorder = createUserTurnTranscriptRecorder({
@@ -119,7 +119,7 @@ it.each([
           upstreamUserText: "Check the monitor.",
         });
         expect(recorder.getPersistedMessage?.()).toMatchObject({
-          __aurotrone: { mirrorIdentity: "turn-1:prompt", upstreamUserText: "Check the monitor." },
+          __max: { mirrorIdentity: "turn-1:prompt", upstreamUserText: "Check the monitor." },
         });
         mirror.notifyUserMessagePersisted =
           createCodexAppServerUserMessagePersistenceNotifier(params);

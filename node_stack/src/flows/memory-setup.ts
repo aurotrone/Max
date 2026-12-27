@@ -1,5 +1,5 @@
 import type { SecretInputMode } from "../commands/onboard-types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SecretInput } from "../config/types.secrets.js";
 import { withTimeout } from "../infra/fs-safe.js";
 import type { EmbeddingProvider } from "../plugins/embedding-provider-runtime-types.js";
@@ -14,7 +14,7 @@ import {
 const PROBE_TIMEOUT_MS = 150_000;
 const CLOSE_TIMEOUT_MS = 1_000;
 
-type Search = NonNullable<NonNullable<AurotroneConfig["memory"]>["search"]>;
+type Search = NonNullable<NonNullable<MaxConfig["memory"]>["search"]>;
 type Remote = NonNullable<Search["remote"]>;
 
 async function closeProvider(provider: EmbeddingProvider): Promise<void> {
@@ -27,10 +27,10 @@ async function closeProvider(provider: EmbeddingProvider): Promise<void> {
 }
 
 export async function runMemorySetupFlow(
-  config: AurotroneConfig,
+  config: MaxConfig,
   prompter: WizardPrompter,
   opts: { agentDir?: string; secretInputMode?: SecretInputMode } = {},
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   await prompter.note(
     "Embeddings add semantic memory search. Choose a cloud provider or a running local Ollama/LM Studio server. This check sends only synthetic text, does not index memory or download models, and may load an already-downloaded model. Stored OAuth access depends on the account and model. Skipping keeps your current settings.",
     "Memory search",
@@ -205,7 +205,7 @@ export async function runMemorySetupFlow(
     enabled: true,
     remote: remoteForSave,
   };
-  let candidateConfig: AurotroneConfig = {
+  let candidateConfig: MaxConfig = {
     ...config,
     memory: { ...config.memory, search: candidateSearch },
   };
@@ -285,7 +285,7 @@ export async function runMemorySetupFlow(
     );
     return config;
   }
-  let probeConfig: AurotroneConfig;
+  let probeConfig: MaxConfig;
   try {
     const { resolveSetupSecretInputString } = await import("../wizard/setup.secret-input.js");
     if (remoteForProbe.apiKey !== undefined) {
@@ -399,7 +399,7 @@ export async function runMemorySetupFlow(
     return config;
   }
   await prompter.note(
-    `Embedding readiness passed in this CLI session. The Gateway daemon must also be able to resolve any environment-based SecretRef. This changes shared memory defaults. On a provider change, agents with remote overrides retain their previous embedding destination and model. If the provider or model changes, rebuild the index explicitly with \`aurotrone memory index --force\` before vector search resumes.${
+    `Embedding readiness passed in this CLI session. The Gateway daemon must also be able to resolve any environment-based SecretRef. This changes shared memory defaults. On a provider change, agents with remote overrides retain their previous embedding destination and model. If the provider or model changes, rebuild the index explicitly with \`max memory index --force\` before vector search resumes.${
       skippedMedia.length
         ? ` For agents whose embedding model does not support ${skippedMedia.join(" or ")} files, memory will skip those files. See each agent’s memory status for details.`
         : ""

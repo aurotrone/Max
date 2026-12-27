@@ -47,10 +47,10 @@ describe("tool media and operation receipts", () => {
       const report = makeMessage("late-report", 3, {
         role: "assistant",
         runId: "publish-run",
-        provider: "aurotrone",
+        provider: "max",
         model: "gateway-publication",
         responseId: "github-publication:late-request",
-        aurotroneGitHubPublicationStatus: status,
+        maxGitHubPublicationStatus: status,
         stopReason: "stop",
         content: text,
       });
@@ -137,7 +137,7 @@ describe("tool media and operation receipts", () => {
           role: "assistant",
           stopReason: "stop",
           content: "Published preview.",
-          provider: "aurotrone",
+          provider: "max",
           model: "gateway-publication",
         }),
         ...inspect("after"),
@@ -257,7 +257,7 @@ describe("PR preparation handoff", () => {
               },
               {
                 role: "custom",
-                customType: "aurotrone.nested-tool.v1",
+                customType: "max.nested-tool.v1",
                 runId: "prepare-run",
                 timestamp: 2_001,
                 content: [
@@ -279,8 +279,8 @@ describe("PR preparation handoff", () => {
           ? [
               {
                 ...entries[2],
-                __aurotroneToolStreamLive: true,
-                __aurotroneToolStreamResultReceived: true,
+                __maxToolStreamLive: true,
+                __maxToolStreamResultReceived: true,
               },
             ]
           : [];
@@ -422,7 +422,7 @@ describe("workspace publication handoff", () => {
       role: "assistant",
       timestamp: 3_000,
       stopReason: "stop",
-      provider: "aurotrone",
+      provider: "max",
       model: "gateway-publication",
       responseId: "github-publication:workspace-request",
       content: [{ type: "text", text: report }],
@@ -493,8 +493,8 @@ describe("background media handoff", () => {
           ? [
               {
                 ...messages[2],
-                __aurotroneToolStreamLive: true,
-                __aurotroneToolStreamResultReceived: true,
+                __maxToolStreamLive: true,
+                __maxToolStreamResultReceived: true,
               },
             ]
           : [];

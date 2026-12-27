@@ -1,4 +1,4 @@
-const rootsKey = Symbol.for("aurotrone.testSolidRoots");
+const rootsKey = Symbol.for("max.testSolidRoots");
 
 function roots(): Set<() => void> {
   const state = globalThis as typeof globalThis & { [rootsKey]?: Set<() => void> };

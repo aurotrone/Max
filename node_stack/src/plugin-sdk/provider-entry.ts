@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   normalizeStringEntries,
   uniqueStrings,
@@ -29,9 +29,9 @@ import type {
 import { createLazyRuntimeMethod, createLazyRuntimeModule } from "./lazy-runtime.js";
 import { definePluginEntry } from "./plugin-entry.js";
 import type {
-  AurotronePluginApi,
-  AurotronePluginConfigSchema,
-  AurotronePluginDefinition,
+  MaxPluginApi,
+  MaxPluginConfigSchema,
+  MaxPluginDefinition,
 } from "./plugin-entry.js";
 import type { OpenAICompatibleModelDiscoveryOptions } from "./provider-catalog-live-runtime.js";
 
@@ -140,16 +140,16 @@ export type SingleProviderPluginOptions = {
   description: string;
   manifest?: SingleProviderPluginManifest;
   /**
-   * @deprecated Declare exclusive plugin kind in `aurotrone.plugin.json` via
+   * @deprecated Declare exclusive plugin kind in `max.plugin.json` via
    * manifest `kind`. Runtime-entry `kind` remains only as a compatibility
    * fallback for older plugins.
    */
-  kind?: AurotronePluginDefinition["kind"];
-  configSchema?: AurotronePluginConfigSchema | (() => AurotronePluginConfigSchema);
+  kind?: MaxPluginDefinition["kind"];
+  configSchema?: MaxPluginConfigSchema | (() => MaxPluginConfigSchema);
   provider?:
     | SingleProviderPluginDefinition
-    | ((api: AurotronePluginApi) => SingleProviderPluginDefinition);
-  register?: (api: AurotronePluginApi) => void;
+    | ((api: MaxPluginApi) => SingleProviderPluginDefinition);
+  register?: (api: MaxPluginApi) => void;
 };
 
 function resolveManifestProviderAuth(params: {

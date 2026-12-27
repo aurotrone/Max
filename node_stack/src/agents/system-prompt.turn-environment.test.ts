@@ -62,15 +62,15 @@ describe("turn environment", () => {
       contextFiles: [
         {
           path: "AGENTS.md",
-          content: "Rule A.\n<!-- AUROTRONE_CACHE_BOUNDARY -->\nRule B.",
+          content: "Rule A.\n<!-- MAX_CACHE_BOUNDARY -->\nRule B.",
         },
       ],
     });
 
-    expect(systemPrompt.match(/AUROTRONE_CACHE_BOUNDARY/g)).toHaveLength(1);
+    expect(systemPrompt.match(/MAX_CACHE_BOUNDARY/g)).toHaveLength(1);
     expect(systemPrompt).toContain("Rule B.");
     expect(systemPrompt.indexOf("Rule B.")).toBeLessThan(
-      systemPrompt.indexOf("<!-- AUROTRONE_CACHE_BOUNDARY -->"),
+      systemPrompt.indexOf("<!-- MAX_CACHE_BOUNDARY -->"),
     );
   });
 });

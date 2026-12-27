@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";
@@ -13,7 +13,7 @@ import { rewritePreparedTranscriptMessageAtAnchor } from "../../config/sessions/
 import { SqliteTranscriptMutationConflictError } from "../../config/sessions/session-mutation-conflict-error.js";
 import { readActiveTranscriptEntryAnchorAsync } from "../../config/sessions/session-transcript-anchor-read.js";
 import { captureSessionTranscriptTargetBinding } from "../../config/sessions/transcript-target-binding.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { createRequestBoundaryCompaction } from "../embedded-agent-runner/run/request-boundary-compaction.js";
 import {
@@ -39,7 +39,7 @@ import { SessionEntryCommittedError } from "./session-manager-persistence-error.
 import { SessionManager } from "./session-manager.js";
 
 registerAgentSessionLoopTestLifecycle();
-const dirs = useSessionStoreTempDirs(afterAll, "aurotrone-concurrent-compaction-");
+const dirs = useSessionStoreTempDirs(afterAll, "max-concurrent-compaction-");
 
 it.each([
   { change: "append", incognito: false },
@@ -59,7 +59,7 @@ it.each([
       onTestFinished(() =>
         memorySessionActorOwners.closeDatabase({
           agentId: scope.agentId,
-          path: resolveIncognitoAurotroneAgentSqlitePath(scope),
+          path: resolveIncognitoMaxAgentSqlitePath(scope),
         }),
       );
     }
@@ -196,7 +196,7 @@ it.each([
       onTestFinished(() =>
         memorySessionActorOwners.closeDatabase({
           agentId: scope.agentId,
-          path: resolveIncognitoAurotroneAgentSqlitePath(scope),
+          path: resolveIncognitoMaxAgentSqlitePath(scope),
         }),
       );
     }

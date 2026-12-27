@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { normalizeUserBackgroundImage } from "../../state/user-background-image.js";
 import { getUserBackground } from "../../state/user-background.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
@@ -22,7 +22,7 @@ let context: GatewayRequestContext;
 let connected: boolean;
 let broadcast: ReturnType<typeof vi.fn>;
 beforeEach(async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("background-rpc-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("background-rpc-"));
   const profile = ensureProfileForEmail("reader@example.test");
   const releaseProfileCatalog = (await prepareUserProfileCatalog()).release;
   client = createSessionMutationTestClient(profile.id);
@@ -40,7 +40,7 @@ beforeEach(async () => {
   vi.mocked(normalizeUserBackgroundImage).mockReset().mockResolvedValue(normalized);
   return () => {
     releaseProfileCatalog();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
   };
 });

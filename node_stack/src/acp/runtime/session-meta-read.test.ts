@@ -1,25 +1,25 @@
 import fs from "node:fs";
 import path from "node:path";
-import { WorkerTaskPoolCore } from "@aurotrone/worker-runtime";
+import { WorkerTaskPoolCore } from "@max/worker-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { captureRuntimeConfigAsyncReader } from "../../config/io.runtime.js";
 import { resetConfigRuntimeState } from "../../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../../config/runtime-source-projection.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  resolveIncognitoAurotroneAgentSqlitePath,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  resolveIncognitoMaxAgentSqlitePath,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { seedCanonicalAcpSessionMeta } from "./session-meta-fixture.test-support.js";
 import { buildAcpDatabaseSessionKey } from "./session-meta-keys.js";
 import { createAcpMeta } from "./session-meta-lifecycle.test-support.js";
@@ -51,7 +51,7 @@ it("reuses a captured config across ACP read contexts without cloning it again",
 it.each(["cold-file", "incognito"] as const)(
   "joins the %s session with its current metadata through the owning storage route",
   (storage) =>
-    withAurotroneTestState({ label: `acp-singular-${storage}` }, async (state) => {
+    withMaxTestState({ label: `acp-singular-${storage}` }, async (state) => {
       const incognito = storage === "incognito";
       const storePath = incognito ? undefined : state.path("custom.sqlite");
       const sessionKey = incognito ? "agent:main:dashboard:incognito-private" : "agent:main:main";
@@ -64,8 +64,8 @@ it.each(["cold-file", "incognito"] as const)(
       await replaceSessionEntry({ agentId: "main", storePath, sessionKey, env: state.env }, entry);
       seed(state.env, buildAcpDatabaseSessionKey(sessionKey, "main"), "original");
       if (!incognito) {
-        await closeAurotroneAgentDatabasesAsync();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxAgentDatabasesAsync();
+        await closeMaxStateDatabaseAsync();
         resetConfigRuntimeState();
       }
       const sql = observeMainThreadSql();
@@ -82,7 +82,7 @@ it.each(["cold-file", "incognito"] as const)(
       });
       if (incognito) {
         expect(
-          [resolveIncognitoAurotroneAgentSqlitePath, resolveAurotroneAgentSqlitePath].map((resolve) =>
+          [resolveIncognitoMaxAgentSqlitePath, resolveMaxAgentSqlitePath].map((resolve) =>
             fs.existsSync(resolve({ agentId: "main", env: state.env })),
           ),
         ).toEqual([false, false]);
@@ -110,14 +110,14 @@ it.each(["cold-file", "incognito"] as const)(
 );
 
 it("retains absent ACP metadata across async reads and follows in-process set and clear", () =>
-  withAurotroneTestState({ label: "acp-absent-receipt" }, async (state) => {
+  withMaxTestState({ label: "acp-absent-receipt" }, async (state) => {
     const sessionKey = "agent:main:acp:absent";
     const entry = baseEntry;
     const cfg = baseConfig;
     await state.writeConfig(cfg);
     await captureRuntimeConfigAsyncReader()();
     await replaceSessionEntry({ agentId: "main", sessionKey, env: state.env }, entry);
-    openAurotroneStateDatabase({ env: state.env });
+    openMaxStateDatabase({ env: state.env });
     const requests = vi.spyOn(WorkerTaskPoolCore.prototype, "runTask");
     const input = { sessionKey, agentId: "main", entry, env: state.env };
     const expectRead = async (expected: typeof meta | undefined, calls = 0) => {
@@ -142,7 +142,7 @@ it("retains absent ACP metadata across async reads and follows in-process set an
   }));
 
 it("preserves missing-entry binding fences and unreadable-store results without creating stores", () =>
-  withAurotroneTestState({ label: "acp-singular-missing" }, async (state) => {
+  withMaxTestState({ label: "acp-singular-missing" }, async (state) => {
     const storePath = state.path("absent", "custom.sqlite");
     const sessionKey = "agent:main:acp:missing";
     const input = { cfg: { session: { store: storePath } }, env: state.env, sessionKey };
@@ -175,7 +175,7 @@ it("preserves missing-entry binding fences and unreadable-store results without 
 it.each(["caller", "store"] as const)(
   "rejects a retired %s while the metadata join is held",
   (retired) =>
-    withAurotroneTestState({ label: "acp-singular-retirement" }, async (state) => {
+    withMaxTestState({ label: "acp-singular-retirement" }, async (state) => {
       const storePath = state.path("custom.sqlite");
       const sessionKey = "agent:main:acp:held";
       const cfg = { session: { store: storePath } };
@@ -217,13 +217,13 @@ it.each(["caller", "store"] as const)(
           current = false;
         } else {
           const revoked = createDeferredCore();
-          unregister = registerAurotroneAgentDatabaseAsyncResource({
+          unregister = registerMaxAgentDatabaseAsyncResource({
             agentId: "main",
             path: storePath,
             revoke: () => revoked.resolve(),
             close: async () => {},
           });
-          closing = closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
+          closing = closeMaxAgentDatabaseByPathAsync(storePath, "main");
           await revoked.promise;
         }
         release.resolve();

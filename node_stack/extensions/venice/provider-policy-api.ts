@@ -1,6 +1,6 @@
-import type { ProviderModelProfileClassesContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderModelProfileClassesContext } from "max/plugin-sdk/plugin-entry";
 
-const GPT5_PROMPT_CLASS = "aurotrone:gpt-5-prompt";
+const GPT5_PROMPT_CLASS = "max:gpt-5-prompt";
 
 export function resolveModelProfileClasses(ctx: ProviderModelProfileClassesContext) {
   // Venice lists GPT-5.6 Sol under an opaque ID. Share the GPT-5 prompt

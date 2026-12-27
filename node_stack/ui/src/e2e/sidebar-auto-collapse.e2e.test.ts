@@ -178,7 +178,7 @@ suite.define(() => {
       async ({ page }) => {
         await openChatBesideHome(page);
         await page
-          .locator("aurotrone-app-sidebar")
+          .locator("max-app-sidebar")
           .getByRole("button", { name: "Collapse sidebar", exact: true })
           .click();
         await expectSidebar(page, "collapsed");

@@ -1,4 +1,4 @@
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
 import { PLUGIN_DECLARED_SURFACE_GROUPS } from "../../packages/gateway-protocol/src/schema/plugin-declared-surface-groups.js";
 import type {
   PluginDeclaredSurface,
@@ -8,7 +8,7 @@ import type {
   PluginInstallTrust,
   PluginsInspectResult,
 } from "../../packages/gateway-protocol/src/schema/plugins.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   PluginAcceptedDeclaredSurface,
   PluginEntryConfig,
@@ -132,7 +132,7 @@ export function resolveAcceptedSurfaceCurrent(
 }
 
 export function formatPluginCapabilityConsentRequired(pluginId: string): string {
-  return `Plugin "${pluginId}" requires capability consent; disable and re-enable it or run \`aurotrone plugins enable ${pluginId} --accept-capabilities\`.`;
+  return `Plugin "${pluginId}" requires capability consent; disable and re-enable it or run \`max plugins enable ${pluginId} --accept-capabilities\`.`;
 }
 
 function buildHookGrant(effective: boolean, configured: boolean | undefined): PluginHookGrant {
@@ -280,7 +280,7 @@ export function buildPluginCapabilityConsentReview(params: {
     version?: string;
   };
   record: PluginInstallRecord;
-  config: AurotroneConfig;
+  config: MaxConfig;
   declared?: PluginAcceptedDeclaredSurface;
   previousDeclared?: PluginAcceptedDeclaredSurface;
   widened?: Partial<PluginAcceptedDeclaredSurface>;

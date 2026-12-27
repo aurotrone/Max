@@ -1,11 +1,11 @@
 import fsp from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import { requireGit } from "../../agents/worktrees/git.js";
 import { normalizeCloudRepo } from "../../config/cloud-worker-project-profiles.js";
 import { sha256File } from "../../infra/directory-durability.js";
-import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../../infra/tmp-max-dir.js";
 import type { WorkerRecipePreparation } from "../../plugins/capability-provider.types.js";
 import type { WorkerProvider } from "../../plugins/types.js";
 import { resolveEnvironmentRecipe, type EnvironmentRecipe } from "./environment-recipe.js";
@@ -189,7 +189,7 @@ export function createWorkerProjectPreparation(params: {
     if (!preparation) {
       throw new Error("Project preparation did not request a prepared workspace");
     }
-    const suffix = `/.aurotrone-worker/prepared/${params.namespace}/${preparation.cacheKey}`;
+    const suffix = `/.max-worker/prepared/${params.namespace}/${preparation.cacheKey}`;
     if (
       !isRecord(prepared) ||
       typeof prepared.workspaceDir !== "string" ||
@@ -298,7 +298,7 @@ export function createWorkerProjectPreparation(params: {
       typeof directory !== "string" ||
       directory.length > 4096 ||
       !path.posix.isAbsolute(directory) ||
-      !directory.includes(`/.aurotrone-worker/git-seeds/${params.namespace}/`) ||
+      !directory.includes(`/.max-worker/git-seeds/${params.namespace}/`) ||
       path.posix.normalize(directory) !== directory ||
       path.posix.basename(path.posix.dirname(directory)) !== params.namespace ||
       !path.posix.basename(directory).startsWith(`.tmp-${seedKey}-`)
@@ -306,7 +306,7 @@ export function createWorkerProjectPreparation(params: {
       throw new Error("Project preparation returned an invalid staging directory");
     }
     const temporaryRoot = await fsp.mkdtemp(
-      path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-project-base-"),
+      path.join(resolvePreferredMaxTmpDir(), "max-project-base-"),
     );
     try {
       requireCurrent();

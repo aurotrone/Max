@@ -1,13 +1,13 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asOptionalRecord as asMutableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString as normalizeString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asOptionalRecord as asMutableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString as normalizeString } from "@max/normalization-core/string-coerce";
 import { DEFAULT_PROVIDER } from "../../../agents/defaults.js";
 import { splitTrailingAuthProfile } from "../../../agents/model-ref-profile.js";
 import { normalizeConfiguredProviderCatalogModelId } from "../../../agents/model-selection-normalize.js";
 import { resolveConfiguredPrimaryProviderFallback } from "../../../agents/model-selection-shared.js";
 import { configuredModelRouteNeedsCodex } from "../../../config/codex-plugin-diagnostics.js";
 import { isLegacyCodexProviderId } from "../../../config/legacy-codex-provider.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { LEGACY_IMPLICIT_PRIMARY_MODEL_REF } from "../../../config/utility-model-separation-migration.js";
 import { normalizeAgentId } from "../../../routing/session-key.js";
 import { listMutableCodexRouteAgentEntries } from "./codex-route-agent-entries.js";
@@ -132,7 +132,7 @@ export function readAgentPrimaryModelRef(agent: unknown, fallback?: string): str
 }
 
 export function modelRefUsesCodexRuntime(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   modelRef: string | undefined;
   agentId?: string;
   env?: NodeJS.ProcessEnv;
@@ -154,7 +154,7 @@ export function modelRefUsesCodexRuntime(params: {
 }
 
 export function resolveRuntimeModelRef(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   modelRef: string;
   agentId?: string;
 }): string {
@@ -200,7 +200,7 @@ function resolveKnownCompatModelAliasRef(modelRef: string): string | undefined {
 }
 
 function resolveConfiguredModelAliasRef(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   modelRef: string;
   agentId?: string;
 }): string | undefined {
@@ -220,7 +220,7 @@ function resolveConfiguredModelAliasRef(params: {
 }
 
 function resolveDefaultProviderForAliasContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
 }): string {
   const primaryModelRef =
@@ -255,7 +255,7 @@ function resolveDefaultProviderForAliasContext(params: {
 }
 
 function findAgentById(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string | undefined,
 ): MutableRecord | undefined {
   if (!agentId) {
@@ -287,7 +287,7 @@ function resolveAliasFromModelsMap(
 }
 
 function resolveConfiguredBareModelRef(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   modelRef: string;
 }): string | undefined {
   const modelId = params.modelRef.trim();
@@ -348,7 +348,7 @@ function normalizeProviderModelRef(provider: string, modelId: string): string {
   return `${normalizedProvider}/${normalizedModelId}`;
 }
 
-export function resolveImplicitDefaultAgentModelRef(cfg: AurotroneConfig, agentId?: string): string {
+export function resolveImplicitDefaultAgentModelRef(cfg: MaxConfig, agentId?: string): string {
   const fallbackProvider = resolveConfiguredPrimaryProviderFallback({
     cfg,
     agentId,
@@ -375,7 +375,7 @@ export function parseCodexRouteModelRef(
 }
 
 export function canonicalOpenAIModelUsesCodexRuntime(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   modelRef: string;
   agentId?: string;
   env?: NodeJS.ProcessEnv;

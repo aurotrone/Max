@@ -79,7 +79,7 @@ function reconnect(pane: TestChatPane, client: GatewayBrowserClient) {
 }
 
 function annotationEvent(minimal = false) {
-  return new CustomEvent<BrowserAnnotationDraft>("aurotrone:browser-annotation", {
+  return new CustomEvent<BrowserAnnotationDraft>("max:browser-annotation", {
     detail: {
       modelContext: minimal ? "Context" : "Generated page context",
       dataUrl: "data:image/png;base64,aGVsbG8=",
@@ -118,7 +118,7 @@ function composerFallback(attachments: ReturnType<typeof storedAttachment>[]) {
 }
 
 function toastAction() {
-  const host = document.createElement("aurotrone-toast-host");
+  const host = document.createElement("max-toast-host");
   document.body.append(host);
   onTestFinished(() => host.remove());
   return async () => {
@@ -134,7 +134,7 @@ function mountedPanes(session = "current") {
   const context = createSessionContext(owner, createSessionCapabilityFixture());
   const mount = (key = session) => {
     const pane = createPaneTestHost(
-      "aurotrone-chat-runtime-test",
+      "max-chat-runtime-test",
       ChatPaneRuntime,
     ) as unknown as TestChatPane;
     onTestFinished(() => pane.disconnectedCallback());

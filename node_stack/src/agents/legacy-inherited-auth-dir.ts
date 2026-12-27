@@ -1,12 +1,12 @@
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { resolveAgentDir, tryResolveLegacyDataOwnerAgentId } from "./agent-scope-config.js";
 import { getPreparedSharedAuthStoreOwnership } from "./auth-profiles/path-resolve.js";
 
-export function resolveLegacyInheritedAuthAgentId(config: AurotroneConfig): string {
+export function resolveLegacyInheritedAuthAgentId(config: MaxConfig): string {
   return (
     normalizeOptionalString(config.agents?.defaults?.authInheritance?.agentId) ??
     tryResolveLegacyDataOwnerAgentId(config) ??
@@ -15,14 +15,14 @@ export function resolveLegacyInheritedAuthAgentId(config: AurotroneConfig): stri
 }
 
 export function resolveLegacyInheritedAuthAgentDir(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): string {
   return resolveAgentDir(config, resolveLegacyInheritedAuthAgentId(config), env);
 }
 
 export function resolveLegacyInheritedAuthDir(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
   preparedLegacyAgentDir?: () => string | undefined,
 ): string | undefined {
@@ -32,9 +32,9 @@ export function resolveLegacyInheritedAuthDir(
 }
 
 export function pinLegacyInheritedAuthOwnerForRosterTransition(
-  sourceConfig: AurotroneConfig,
-  targetConfig: AurotroneConfig,
-): AurotroneConfig {
+  sourceConfig: MaxConfig,
+  targetConfig: MaxConfig,
+): MaxConfig {
   const sourceOwner = resolveLegacyInheritedAuthAgentId(sourceConfig);
   if (sourceOwner === resolveLegacyInheritedAuthAgentId(targetConfig)) {
     return targetConfig;
@@ -55,8 +55,8 @@ export function pinLegacyInheritedAuthOwnerForRosterTransition(
 }
 
 export function assertSafeLegacyInheritedAuthDirTransition(
-  sourceConfig: AurotroneConfig,
-  targetConfig: AurotroneConfig,
+  sourceConfig: MaxConfig,
+  targetConfig: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): void {
   const sourceOwner = resolveLegacyInheritedAuthAgentId(sourceConfig);

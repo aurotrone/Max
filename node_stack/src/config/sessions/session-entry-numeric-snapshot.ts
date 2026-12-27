@@ -1,4 +1,4 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
 import { SessionStoreMigrationRequiredError } from "./migration-required.js";
 import type { SessionEntry } from "./types.js";
 
@@ -49,7 +49,7 @@ export function projectSessionEntryNumericSnapshot(value: {
     const number = asFiniteNumber(candidate);
     if (candidate !== undefined && number === undefined) {
       throw new SessionStoreMigrationRequiredError(
-        `Session field "${field}" must be a finite number; stop the Gateway and run aurotrone doctor --fix to repair legacy numeric strings. Unusable values require offline repair or restoration.`,
+        `Session field "${field}" must be a finite number; stop the Gateway and run max doctor --fix to repair legacy numeric strings. Unusable values require offline repair or restoration.`,
       );
     }
     snapshot[field] = number;

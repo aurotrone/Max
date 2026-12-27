@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveSelectedAndActiveModel } from "../auto-reply/model-runtime.js";
 import type { SessionTranscriptReadScope } from "../config/sessions/session-accessor.types.js";
 import {
@@ -6,7 +6,7 @@ import {
   SessionTranscriptStorageUnavailableError,
 } from "../config/sessions/session-transcript-projection-error.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readSessionTranscriptTerminalModelFromTail } from "../sessions/transcript-terminal-model.js";
 import { resolveActiveFallbackState } from "./fallback-notice-state.js";
 
@@ -20,7 +20,7 @@ type SessionFallbackParams = SessionFallbackSource & {
   selectedProvider: string;
   selectedModel: string;
   parseSelectedProvider?: boolean;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 };
 
 function resolveCompletedFallbackEntry(params: SessionFallbackParams) {

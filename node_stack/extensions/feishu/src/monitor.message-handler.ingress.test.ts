@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createInboundDebouncer } from "aurotrone/plugin-sdk/channel-inbound-debounce";
+import { createInboundDebouncer } from "max/plugin-sdk/channel-inbound-debounce";
 import {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { DEFAULT_INGRESS_RETRY_MAX_ATTEMPTS } from "aurotrone/plugin-sdk/channel-outbound";
-import { createTestInboundDebounceFlush } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { isControlCommandMessage } from "aurotrone/plugin-sdk/command-detection";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import { DEFAULT_INGRESS_RETRY_MAX_ATTEMPTS } from "max/plugin-sdk/channel-outbound";
+import { createTestInboundDebounceFlush } from "max/plugin-sdk/channel-test-helpers";
+import { isControlCommandMessage } from "max/plugin-sdk/command-detection";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createNonExitingRuntimeEnv,
   createPluginRuntimeMock,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PluginRuntime, RuntimeEnv } from "../runtime-api.js";
 import { createFeishuTestEvent } from "./bot.test-support.js";
@@ -186,7 +186,7 @@ function createBatch(names: [string, string]) {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
 it("drops the current bot before debounce and processing claims", async () => {
@@ -354,7 +354,7 @@ describe("Feishu durable ingress debounce lifecycle", () => {
 
     event.message.chat_type = "private";
     event.message.content = "";
-    event.message.mentions = [{ key: "@_bot_1", id: { open_id: "ou-bot" }, name: "Aurotrone" }];
+    event.message.mentions = [{ key: "@_bot_1", id: { open_id: "ou-bot" }, name: "Max" }];
 
     await expect(harness.handler(event)).resolves.toEqual({ kind: "deferred" });
     await harness.flush();
@@ -474,7 +474,7 @@ describe("Feishu durable ingress debounce lifecycle", () => {
     vi.useFakeTimers();
     const now = Date.UTC(2026, 0, 2);
     vi.setSystemTime(now);
-    const created = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-feishu-abandon-"));
+    const created = await fs.mkdtemp(path.join(os.tmpdir(), "max-feishu-abandon-"));
     const stateDir = await fs.realpath(created);
     type Queue = NonNullable<Parameters<typeof createFeishuDurableIngress>[0]["queue"]>;
     type Payload = Parameters<Queue["enqueue"]>[1];
@@ -588,7 +588,7 @@ describe("Feishu durable ingress debounce lifecycle", () => {
       vi.setSystemTime(beyondAttempt.lastAttemptAt + 1_000);
       await expectBackoff(4);
     } finally {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       await fs.rm(stateDir, { recursive: true, force: true });
       vi.useRealTimers();
     }

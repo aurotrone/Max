@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { listAgentIds } from "../agent-scope-config.js";
 import type { SpawnedToolContext } from "../spawned-context.js";
 import { describeAcpSpawnTargetParameter } from "../subagents/spawn/acp-spawn-target.js";
@@ -8,7 +8,7 @@ import {
 } from "../subagents/spawn/subagent-target-policy.js";
 
 export function describeSessionsSpawnAgentId(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   requesterAgentId?: string;
   requesterIsSubagent: boolean;
   acpAvailable: boolean;

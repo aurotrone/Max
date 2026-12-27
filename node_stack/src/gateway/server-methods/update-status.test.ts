@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { UpdateCheckLifecycle } from "../../infra/update-check-lifecycle.js";
 import {
@@ -29,9 +29,9 @@ let {
   tryBeginGatewaySuspendAdmission,
 } = await import("../../process/gateway-work-admission.js");
 let { createDeferredCore } = await import("../../shared/deferred.js");
-let { openAurotroneStateDatabase } = await import("../../state/aurotrone-state-db.js");
-let { claimAurotroneStateOwnership } =
-  await import("../../state/aurotrone-state-ownership-operations.js");
+let { openMaxStateDatabase } = await import("../../state/max-state-db.js");
+let { claimMaxStateOwnership } =
+  await import("../../state/max-state-ownership-operations.js");
 let { createTestGatewayScheduler } = await import("../../test-utils/gateway-scheduler-clock.js");
 let { observeMainThreadSql } =
   await import("../../test-utils/main-thread-sql-spies.test-support.js");
@@ -65,9 +65,9 @@ async function importUpdateFixtureModules() {
     tryBeginGatewaySuspendAdmission,
   } = await import("../../process/gateway-work-admission.js"));
   ({ createDeferredCore } = await import("../../shared/deferred.js"));
-  ({ openAurotroneStateDatabase } = await import("../../state/aurotrone-state-db.js"));
-  ({ claimAurotroneStateOwnership } =
-    await import("../../state/aurotrone-state-ownership-operations.js"));
+  ({ openMaxStateDatabase } = await import("../../state/max-state-db.js"));
+  ({ claimMaxStateOwnership } =
+    await import("../../state/max-state-ownership-operations.js"));
   ({ createTestGatewayScheduler } = await import("../../test-utils/gateway-scheduler-clock.js"));
   ({ observeMainThreadSql } =
     await import("../../test-utils/main-thread-sql-spies.test-support.js"));
@@ -190,7 +190,7 @@ function announceCampaign(version = "2026.9.6") {
 beforeEach(async () => {
   await resetUpdateFixtureModules();
   await importUpdateFixtureModules();
-  home = await createTempHomeEnv("aurotrone-update-status-");
+  home = await createTempHomeEnv("max-update-status-");
   lifecycle = createGatewayUpdateLifecycle(createTestGatewayScheduler());
   owner = new UpdateCampaignController(lifecycle.scheduler);
   lifecycle.campaign = owner;
@@ -436,10 +436,10 @@ it.each(
     ...(kind === "expired legacy" ? { before: { version: "2026.9.2" } } : {}),
   });
   if (kind === "refused") {
-    claimAurotroneStateOwnership("test-supervisor", {
-      env: { ...process.env, AUROTRONE_SUPERVISOR_MODE: "external" },
+    claimMaxStateOwnership("test-supervisor", {
+      env: { ...process.env, MAX_SUPERVISOR_MODE: "external" },
     });
-    vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "");
+    vi.stubEnv("MAX_SUPERVISOR_MODE", "");
   }
   const respond = await read(method, method === "update.runs.get" ? { runId: run.runId } : {});
   if (kind === "refused") {
@@ -537,7 +537,7 @@ it("watches a valid active update when newer terminal history is malformed", asy
     status: "succeeded",
   });
   clock.mockRestore();
-  const { db } = openAurotroneStateDatabase();
+  const { db } = openMaxStateDatabase();
   db.prepare("UPDATE update_runs SET origin_json = ? WHERE run_id = ?").run(
     "not-json",
     latest.runId,

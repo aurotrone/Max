@@ -1,6 +1,6 @@
 import type { Event } from "nostr-tools";
-import { isStateDatabaseAdmissionClosedError, retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { isStateDatabaseAdmissionClosedError, retryAsync } from "max/plugin-sdk/retry-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
 
 const CURSOR_WRITE_RETRY_MS = [0, 100, 300] as const;
 const CURSOR_RECOVERY_RETRY_MS = 1_000;

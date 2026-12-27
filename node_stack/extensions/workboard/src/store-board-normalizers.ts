@@ -2,9 +2,9 @@ import {
   createDefaultWorkboardSessionsBoardSpec,
   type WorkboardBoardMetadata,
   type WorkboardOrchestrationSettings,
-} from "@aurotrone/workboard-contract";
-import { resolveOptionalIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "@max/workboard-contract";
+import { resolveOptionalIntegerOption } from "max/plugin-sdk/number-runtime";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { WorkboardBoardInput } from "./store-inputs.js";
 import {
   normalizeBoardId,

@@ -1,14 +1,14 @@
 import { statSync } from "node:fs";
 import path from "node:path";
-import { createAccountListHelpers } from "aurotrone/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import { createAccountListHelpers } from "max/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
 import {
   normalizeAccountId,
   resolveAccountEntry,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/account-resolution";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  type MaxConfig,
+} from "max/plugin-sdk/account-resolution";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { IMessageAccountConfig } from "./account-types.js";
 import {
   expandIMessageUserPath,
@@ -68,7 +68,7 @@ function mergeIMessageStreamingConfig(
   };
 }
 
-function mergeIMessageAccountConfig(cfg: AurotroneConfig, accountId: string): IMessageAccountConfig {
+function mergeIMessageAccountConfig(cfg: MaxConfig, accountId: string): IMessageAccountConfig {
   const accountConfig = resolveAccountEntry(cfg.channels?.imessage?.accounts, accountId);
   const merged = resolveMergedIMessageAccountConfig(cfg, accountId);
   const streaming = mergeIMessageStreamingConfig(
@@ -79,7 +79,7 @@ function mergeIMessageAccountConfig(cfg: AurotroneConfig, accountId: string): IM
 }
 
 export function resolveIMessageAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): ResolvedIMessageAccount {
   const accountId = normalizeAccountId(
@@ -142,7 +142,7 @@ function resolveIMessageAccountSourceSignature(account: ResolvedIMessageAccount)
   return JSON.stringify([cliPath, localDbPath ? path.resolve(localDbPath) : "", ""]);
 }
 
-function groupIMessageAccountsBySource(cfg: AurotroneConfig) {
+function groupIMessageAccountsBySource(cfg: MaxConfig) {
   const groups = new Map<string, ResolvedIMessageAccount[]>();
   for (const accountId of listIMessageAccountIds(cfg)) {
     const account = resolveIMessageAccount({ cfg, accountId });
@@ -171,7 +171,7 @@ function resolveIMessageDatabaseFileIdentity(dbPath: string): string | undefined
 }
 
 export function resolveIMessageDuplicateSourceOwner(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedIMessageAccount;
 }): string | undefined {
   if (!params.account.enabled || !params.account.configured) {
@@ -184,14 +184,14 @@ export function resolveIMessageDuplicateSourceOwner(params: {
   return owner && owner.accountId !== params.account.accountId ? owner.accountId : undefined;
 }
 
-export function listEnabledIMessageAccounts(cfg: AurotroneConfig): ResolvedIMessageAccount[] {
+export function listEnabledIMessageAccounts(cfg: MaxConfig): ResolvedIMessageAccount[] {
   return listIMessageAccountIds(cfg)
     .map((accountId) => resolveIMessageAccount({ cfg, accountId }))
     .filter((account) => account.enabled);
 }
 
 export function hasExclusiveIMessageLocalDatabase(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedIMessageAccount;
   cliPath: string;
   dbPath?: string;
@@ -241,7 +241,7 @@ export function hasExclusiveIMessageLocalDatabase(params: {
 }
 
 export function collectIMessageDuplicateAccountSourceWarnings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): string[] {
   const groups = groupIMessageAccountsBySource(params.cfg);
   const warnings: string[] = [];
@@ -259,7 +259,7 @@ export function collectIMessageDuplicateAccountSourceWarnings(params: {
     const dbPath = normalizeIMessageDbPath(owner.config.dbPath);
     const where = dbPath ? `cliPath=${cliPath}, dbPath=${dbPath}` : `cliPath=${cliPath}`;
     warnings.push(
-      `- channels.imessage: accounts "${owner.accountId}" and ${dupIds} watch the same local Messages source (${where}). Aurotrone runs one watcher (owner: "${owner.accountId}") and idles the duplicate; the other accounts stay enabled for outbound sends and status. Inbound messages arrive tagged with accountId="${owner.accountId}", so bindings pinned to ${dupIds} should be re-pointed at "${owner.accountId}" (or set "enabled": false on "${owner.accountId}" to flip ownership). Set "enabled": false on the unused duplicates to silence this warning.`,
+      `- channels.imessage: accounts "${owner.accountId}" and ${dupIds} watch the same local Messages source (${where}). Max runs one watcher (owner: "${owner.accountId}") and idles the duplicate; the other accounts stay enabled for outbound sends and status. Inbound messages arrive tagged with accountId="${owner.accountId}", so bindings pinned to ${dupIds} should be re-pointed at "${owner.accountId}" (or set "enabled": false on "${owner.accountId}" to flip ownership). Set "enabled": false on the unused duplicates to silence this warning.`,
     );
   }
   return warnings;

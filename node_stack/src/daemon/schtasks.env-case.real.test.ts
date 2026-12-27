@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { withinTest, withTestTimeout } from "../../test/helpers/promise.js";
 import { getWindowsCmdExePath } from "../infra/windows-install-roots.js";
@@ -58,15 +58,15 @@ vi.mock("node:child_process", async (importOriginal) => {
 describe.skipIf(process.platform !== "win32")("Windows launcher redirection ownership", () => {
   it.each([
     ["a >b & c", true],
-    ["C:\\Program Files\\Aurotrone\\", true],
+    ["C:\\Program Files\\Max\\", true],
     ["quoted expansion", true, "", '"%CD%\\gateway output.log"'],
     ['a "q" >b', false],
     ["comma target", false, ",extra"],
-    ["unquoted expansion", false, "output.log", "%AUROTRONE_TEST_LOG_PATH%"],
+    ["unquoted expansion", false, "output.log", "%MAX_TEST_LOG_PATH%"],
   ] satisfies [string, boolean, string?, string?][])(
     "checks real cmd and CIM argv for %s",
     async (message, normalized, extraArgument = "", target = "") => {
-      const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone launcher proof "));
+      const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max launcher proof "));
       const scriptPath = path.join(dir, "gateway.cmd");
       const childPath = path.join(dir, "gateway-child.cjs");
       const reportPath = path.join(dir, "child.json");
@@ -107,7 +107,7 @@ server.listen(port, "127.0.0.1", () => {
   console.error("launcher-stderr");
   fs.writeFileSync(report + ".tmp", JSON.stringify({
     pid: process.pid, argv: process.argv, cwd: process.cwd(),
-    value: process.env.AUROTRONE_TEST_LAUNCHER_VALUE, port: server.address().port,
+    value: process.env.MAX_TEST_LAUNCHER_VALUE, port: server.address().port,
   }));
   fs.renameSync(report + ".tmp", report);
 });
@@ -130,19 +130,19 @@ server.listen(port, "127.0.0.1", () => {
           programArguments,
           workingDirectory: dir,
           environment: {
-            AUROTRONE_STATE_DIR: path.join(dir, ".aurotrone"),
-            AUROTRONE_TEST_LAUNCHER_VALUE: "retained",
-            AUROTRONE_TEST_LOG_PATH: "gateway.log output.log",
+            MAX_STATE_DIR: path.join(dir, ".max"),
+            MAX_TEST_LAUNCHER_VALUE: "retained",
+            MAX_TEST_LOG_PATH: "gateway.log output.log",
             NODE_OPTIONS: "",
           },
         }).trimEnd() + ` >> ${redirectTarget} 2>&1\r\n`;
       const originalBytes = encodeCmd(content);
       await fs.writeFile(scriptPath, originalBytes);
-      const env = { AUROTRONE_TASK_SCRIPT: scriptPath, HOME: dir, USERPROFILE: dir };
+      const env = { MAX_TASK_SCRIPT: scriptPath, HOME: dir, USERPROFILE: dir };
       const launch = (): LaunchedChild => {
         const child = spawn(
           getWindowsCmdExePath(),
-          ["/d", "/s", "/v:off", "/c", '""%AUROTRONE_TASK_SCRIPT%""'],
+          ["/d", "/s", "/v:off", "/c", '""%MAX_TASK_SCRIPT%""'],
           {
             env: { ...process.env, ...env },
             windowsHide: true,
@@ -185,7 +185,7 @@ server.listen(port, "127.0.0.1", () => {
         requireEffective: normalized,
       });
       expect(installed?.workingDirectory).toBe(dir);
-      expect(installed?.environment?.AUROTRONE_TEST_LAUNCHER_VALUE).toBe("retained");
+      expect(installed?.environment?.MAX_TEST_LAUNCHER_VALUE).toBe("retained");
       if (normalized) {
         expect(installed?.programArguments).toEqual(programArguments);
       } else {
@@ -207,7 +207,7 @@ server.listen(port, "127.0.0.1", () => {
         await fs.writeFile(
           scriptPath,
           encodeCmd(
-            content.replace(`>> ${redirectTarget} 2>&1`, ">> %AUROTRONE_TEST_LOG_PATH% 2>&1"),
+            content.replace(`>> ${redirectTarget} 2>&1`, ">> %MAX_TEST_LOG_PATH% 2>&1"),
           ),
         );
         await expect(
@@ -249,15 +249,15 @@ server.listen(port, "127.0.0.1", () => {
 });
 
 it.for([
-  { name: "different casing", key: "aurotrone_test_fallback_case" },
-  { name: "matching casing", key: "AUROTRONE_TEST_FALLBACK_CASE" },
+  { name: "different casing", key: "max_test_fallback_case" },
+  { name: "matching casing", key: "MAX_TEST_FALLBACK_CASE" },
 ])(
   "Windows Startup fallback environment preserves the saved override with $name",
   async ({ key }, context) => {
     if (process.platform !== "win32" && key !== key.toUpperCase()) {
       context.skip("Case-insensitive environment names require Windows");
     }
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone fallback env "));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max fallback env "));
     const output = new PassThrough();
     output.resume();
     const children: LaunchedChild[] = [];
@@ -281,8 +281,8 @@ const fs = require("node:fs");
 const file = process.argv[2];
 fs.writeFileSync(file + ".tmp", JSON.stringify({
   pid: process.pid,
-  value: process.env.AUROTRONE_TEST_FALLBACK_CASE,
-  control: process.env.AUROTRONE_TEST_FALLBACK_CONTROL,
+  value: process.env.MAX_TEST_FALLBACK_CASE,
+  control: process.env.MAX_TEST_FALLBACK_CONTROL,
 }));
 fs.renameSync(file + ".tmp", file);
 `,
@@ -297,19 +297,19 @@ fs.renameSync(file + ".tmp", file);
           workingDirectory: dir,
           environment: {
             [key]: "configured",
-            AUROTRONE_TEST_FALLBACK_CONTROL: "control",
+            MAX_TEST_FALLBACK_CONTROL: "control",
           },
         }),
       }),
     );
     launchCapture.observe = (child, options) => {
-      if (options?.cwd !== dir && options?.env?.AUROTRONE_TASK_SCRIPT !== scriptPath) {
+      if (options?.cwd !== dir && options?.env?.MAX_TASK_SCRIPT !== scriptPath) {
         return;
       }
       observeChild(child, children);
     };
-    await withEnvAsync({ AUROTRONE_TEST_FALLBACK_CASE: "inherited" }, async () => {
-      await startStartupEntry({ AUROTRONE_TASK_SCRIPT: scriptPath }, output);
+    await withEnvAsync({ MAX_TEST_FALLBACK_CASE: "inherited" }, async () => {
+      await startStartupEntry({ MAX_TASK_SCRIPT: scriptPath }, output);
       expect(children).toHaveLength(1);
       const { child, closed } = expectDefined(children[0], "Startup fixture child");
       expect(await withinTest(closed, context.signal)).toEqual({ code: 0, signal: null });

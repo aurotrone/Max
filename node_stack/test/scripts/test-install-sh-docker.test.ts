@@ -11,7 +11,7 @@ import {
 import { createRequire } from "node:module";
 import path, { join } from "node:path";
 import { runInNewContext } from "node:vm";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it, type TestContext } from "vitest";
 import { resolveTestNodeExecPath } from "../../src/test-utils/node-process.js";
 import {
@@ -29,15 +29,15 @@ const INSTALL_E2E_DOCKER_PATH = "scripts/test-install-sh-e2e-docker.sh";
 const INSTALL_E2E_RUNNER_PATH = "scripts/docker/install-sh-e2e/run.sh";
 const DOCKER_SETUP_PATH = "scripts/docker/setup.sh";
 const PODMAN_SETUP_PATH = "scripts/podman/setup.sh";
-const PODMAN_QUADLET_TEMPLATE_PATH = "scripts/podman/aurotrone.container.in";
-const PODMAN_RUN_PATH = "scripts/run-aurotrone-podman.sh";
+const PODMAN_QUADLET_TEMPLATE_PATH = "scripts/podman/max.container.in";
+const PODMAN_RUN_PATH = "scripts/run-max-podman.sh";
 const SMOKE_RUNNER_PATH = "scripts/docker/install-sh-smoke/run.sh";
 const NONROOT_DOCKERFILE_PATH = "scripts/docker/install-sh-nonroot/Dockerfile";
 const NONROOT_RUNNER_PATH = "scripts/docker/install-sh-nonroot/run.sh";
 const BUN_GLOBAL_SMOKE_PATH = "scripts/e2e/bun-global-install-smoke.sh";
 const BUN_GLOBAL_ASSERTIONS_PATH = "scripts/e2e/lib/bun-global-install/assertions.mjs";
 const DOCKER_E2E_PACKAGE_HELPER_PATH = "scripts/lib/docker-e2e-package.sh";
-const LIVE_E2E_WORKFLOW_PATH = ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml";
+const LIVE_E2E_WORKFLOW_PATH = ".github/workflows/max-live-and-e2e-checks-reusable.yml";
 const tempDirs = createTempDirTracker();
 let fixtureReceipts: FixtureReceiptChannel;
 beforeAll(async () => {
@@ -111,7 +111,7 @@ function childFixture(onTestFinished: TestContext["onTestFinished"]) {
 }
 
 function fixturePaths(prefix: string) {
-  const root = tempDirs.make(`aurotrone-${prefix}-`);
+  const root = tempDirs.make(`max-${prefix}-`);
   const bin = join(root, "bin");
   mkdirSync(bin);
   return { root, bin };
@@ -155,7 +155,7 @@ function extractBetween(file: string, startMarker: string, endMarker: string): s
 }
 
 function scanInstallE2eTranscript(text: string, limits: Record<string, string> = {}) {
-  const root = tempDirs.make("aurotrone-install-e2e-transcript-");
+  const root = tempDirs.make("max-install-e2e-transcript-");
   const file = join(root, "session.jsonl");
   writeFileSync(file, text);
   const script = readFileSync(INSTALL_E2E_RUNNER_PATH, "utf8");
@@ -200,7 +200,7 @@ exec "$HOST_NODE" "$@"
     `${extractScript(
       DOCKER_SETUP_PATH,
       /(is_valid_timezone_in_image\(\) \{[\s\S]*?\n\})\n\nvalidate_mount_path_value/u,
-    )}\nIMAGE_NAME=aurotrone:test\nis_valid_timezone_in_image "$TIMEZONE"`,
+    )}\nIMAGE_NAME=max:test\nis_valid_timezone_in_image "$TIMEZONE"`,
     {
       HOME: root,
       HOST_NODE: testNodeExecPath,
@@ -247,8 +247,8 @@ exit "$FAKE_CURL_EXIT"
     PATH: `${bin}:${process.env.PATH ?? ""}`,
   };
   if (!nonroot) {
-    delete env.AUROTRONE_BETA;
-    delete env.AUROTRONE_VERSION;
+    delete env.MAX_BETA;
+    delete env.MAX_VERSION;
   }
 
   const result = runCommand(
@@ -322,7 +322,7 @@ function runNonrootNodePreflight(
 }
 
 function normalizeInstallE2eAgentOutput(output: string) {
-  const root = tempDirs.make("aurotrone-install-e2e-agent-output-");
+  const root = tempDirs.make("max-install-e2e-agent-output-");
   const outputPath = join(root, "agent.json");
   writeFileSync(outputPath, output, "utf8");
   const result = runCommand(testNodeExecPath, ["-", outputPath], {
@@ -334,7 +334,7 @@ function normalizeInstallE2eAgentOutput(output: string) {
   return { output: readFileSync(outputPath, "utf8"), status: result.status, stderr: result.stderr };
 }
 
-const UPDATE_URL = "http://candidate.invalid/aurotrone.tgz";
+const UPDATE_URL = "http://candidate.invalid/max.tgz";
 
 function runUpdateJson(
   payload: {
@@ -466,7 +466,7 @@ function extractInstallSmokePackHelper(name: string, nextName: string) {
 }
 
 function runInstallSmokePackHelpers(packJson: unknown, budgetBytes?: number) {
-  const root = tempDirs.make("aurotrone-install-pack-helper-");
+  const root = tempDirs.make("max-install-pack-helper-");
   const packJsonPath = join(root, "pack.json");
   writeFileSync(packJsonPath, JSON.stringify(packJson), "utf8");
   const env: NodeJS.ProcessEnv = {
@@ -475,9 +475,9 @@ function runInstallSmokePackHelpers(packJson: unknown, budgetBytes?: number) {
     HARNESS_ROOT: process.cwd(),
     GITHUB_ACTIONS: "false",
   };
-  delete env.AUROTRONE_INSTALL_SMOKE_PACK_UNPACKED_BUDGET_BYTES;
+  delete env.MAX_INSTALL_SMOKE_PACK_UNPACKED_BUDGET_BYTES;
   if (budgetBytes !== undefined) {
-    env.AUROTRONE_INSTALL_SMOKE_PACK_UNPACKED_BUDGET_BYTES = String(budgetBytes);
+    env.MAX_INSTALL_SMOKE_PACK_UNPACKED_BUDGET_BYTES = String(budgetBytes);
   }
   const result = runBash(
     `set -euo pipefail
@@ -516,8 +516,8 @@ type RestorePathEscape = "packages" | "ai";
 function runRestoreLocalDistFixture(
   options: { failAiSwap?: boolean; symlinkEscape?: RestorePathEscape } = {},
 ) {
-  const fixtureRoot = tempDirs.make("aurotrone-install-restore-root-");
-  const imageRoot = tempDirs.make("aurotrone-install-restore-image-");
+  const fixtureRoot = tempDirs.make("max-install-restore-root-");
+  const imageRoot = tempDirs.make("max-install-restore-image-");
   let externalSentinel = "";
   writeFiles(fixtureRoot, {
     "dist/root.txt": "old-root",
@@ -526,11 +526,11 @@ function runRestoreLocalDistFixture(
   });
   writeFiles(imageRoot, {
     "app/dist/root.txt": "new-root",
-    "app/node_modules/@aurotrone/ai/dist/ai.txt": "new-ai",
+    "app/node_modules/@max/ai/dist/ai.txt": "new-ai",
   });
 
   if (options.symlinkEscape) {
-    const escapeRoot = tempDirs.make("aurotrone-install-restore-escape-");
+    const escapeRoot = tempDirs.make("max-install-restore-escape-");
     const externalAiRoot =
       options.symlinkEscape === "packages" ? join(escapeRoot, "packages", "ai") : escapeRoot;
     externalSentinel = join(externalAiRoot, "dist", "ai.txt");
@@ -618,10 +618,10 @@ const args = process.argv.slice(2);
 const pack = args.indexOf("pack");
 if (pack >= 0) {
   const dir = args[args.indexOf("--pack-destination") + 1];
-  const filename = "aurotrone-2026.9.6.tgz";
-  const bytes = args[pack + 1].startsWith("aurotrone@") ? "published baseline" : "candidate build";
+  const filename = "max-2026.9.6.tgz";
+  const bytes = args[pack + 1].startsWith("max@") ? "published baseline" : "candidate build";
   fs.writeFileSync(path.join(dir, filename), bytes);
-  console.log(JSON.stringify([{ name: "aurotrone", version: "2026.9.6", filename, size: bytes.length, unpackedSize: bytes.length }]));
+  console.log(JSON.stringify([{ name: "max", version: "2026.9.6", filename, size: bytes.length, unpackedSize: bytes.length }]));
 } else if (args.includes("view")) {
   console.log("2026.9.6");
 } else {
@@ -658,9 +658,9 @@ for (let index = 0; index < args.length; index++) {
 fs.appendFileSync(process.env.CONTAINER_RECEIPTS, JSON.stringify({ args, env: Object.fromEntries(env) }) + "\\n");
 (async () => {
   for (const [key, kind] of [
-    ["AUROTRONE_INSTALL_FRESH_TAG_URL", "fresh"],
-    ["AUROTRONE_INSTALL_UPDATE_BASELINE_TAG_URL", "baseline"],
-    ["AUROTRONE_INSTALL_UPDATE_TAG_URL", "update"],
+    ["MAX_INSTALL_FRESH_TAG_URL", "fresh"],
+    ["MAX_INSTALL_UPDATE_BASELINE_TAG_URL", "baseline"],
+    ["MAX_INSTALL_UPDATE_TAG_URL", "update"],
   ]) {
     const url = env.get(key);
     if (!url) continue;
@@ -683,23 +683,23 @@ fs.appendFileSync(process.env.CONTAINER_RECEIPTS, JSON.stringify({ args, env: Ob
           SERVED_RECEIPTS: receipts,
           CONTAINER_RECEIPTS: containerReceipts,
           TIMEOUT_RECEIPTS: timeoutReceipts,
-          AUROTRONE_INSTALL_SMOKE_DOCKER_RUN_TIMEOUT: "17s",
-          AUROTRONE_INSTALL_ALLOW_LEGACY_SAME_VERSION_APPLY: "1",
-          AUROTRONE_INSTALL_SMOKE_COMMAND_TIMEOUT: "19",
-          AUROTRONE_INSTALL_SMOKE_HEARTBEAT_INTERVAL: "0",
-          AUROTRONE_INSTALL_SMOKE_PREVIOUS: "2026.8.2",
-          AUROTRONE_INSTALL_SMOKE_SKIP_PREVIOUS: "1",
+          MAX_INSTALL_SMOKE_DOCKER_RUN_TIMEOUT: "17s",
+          MAX_INSTALL_ALLOW_LEGACY_SAME_VERSION_APPLY: "1",
+          MAX_INSTALL_SMOKE_COMMAND_TIMEOUT: "19",
+          MAX_INSTALL_SMOKE_HEARTBEAT_INTERVAL: "0",
+          MAX_INSTALL_SMOKE_PREVIOUS: "2026.8.2",
+          MAX_INSTALL_SMOKE_SKIP_PREVIOUS: "1",
           npm_config_userconfig: "/dev/null",
           npm_config_globalconfig: "/dev/null",
-          AUROTRONE_DOCKER_E2E_DISABLE_RESOURCE_LIMITS: "1",
-          AUROTRONE_INSTALL_SMOKE_GROUP: "all",
-          AUROTRONE_INSTALL_SMOKE_SKIP_IMAGE_BUILD: "1",
-          AUROTRONE_INSTALL_NONROOT_SKIP_IMAGE_BUILD: "1",
-          AUROTRONE_INSTALL_SMOKE_SKIP_NPM_GLOBAL: "0",
-          AUROTRONE_INSTALL_SMOKE_SKIP_FRESHNESS: "0",
-          AUROTRONE_INSTALL_SMOKE_UPDATE_BASELINE: "2026.9.6",
-          AUROTRONE_INSTALL_SMOKE_UPDATE_PACKAGE_SPEC: "candidate-fixture",
-          AUROTRONE_INSTALL_SMOKE_UPDATE_HOST: "127.0.0.1",
+          MAX_DOCKER_E2E_DISABLE_RESOURCE_LIMITS: "1",
+          MAX_INSTALL_SMOKE_GROUP: "all",
+          MAX_INSTALL_SMOKE_SKIP_IMAGE_BUILD: "1",
+          MAX_INSTALL_NONROOT_SKIP_IMAGE_BUILD: "1",
+          MAX_INSTALL_SMOKE_SKIP_NPM_GLOBAL: "0",
+          MAX_INSTALL_SMOKE_SKIP_FRESHNESS: "0",
+          MAX_INSTALL_SMOKE_UPDATE_BASELINE: "2026.9.6",
+          MAX_INSTALL_SMOKE_UPDATE_PACKAGE_SPEC: "candidate-fixture",
+          MAX_INSTALL_SMOKE_UPDATE_HOST: "127.0.0.1",
         },
       });
       expect(result.error, result.stderr).toBeUndefined();
@@ -723,15 +723,15 @@ fs.appendFileSync(process.env.CONTAINER_RECEIPTS, JSON.stringify({ args, env: Ob
         .map((line) => JSON.parse(line) as { args: string[]; env: Record<string, string> });
       expect(containers).toHaveLength(6);
       expect(
-        containers.slice(0, 4).map((entry) => entry.env.AUROTRONE_INSTALL_SMOKE_MODE ?? "fresh"),
+        containers.slice(0, 4).map((entry) => entry.env.MAX_INSTALL_SMOKE_MODE ?? "fresh"),
       ).toEqual(["fresh", "update", "npm-global", "freshness"]);
       for (const container of containers.slice(0, 4)) {
         expect(container.env).toMatchObject({
-          AUROTRONE_INSTALL_ALLOW_LEGACY_SAME_VERSION_APPLY: "1",
-          AUROTRONE_INSTALL_SMOKE_COMMAND_TIMEOUT: "19",
-          AUROTRONE_INSTALL_SMOKE_HEARTBEAT_INTERVAL: "0",
-          AUROTRONE_INSTALL_SMOKE_PREVIOUS: "2026.8.2",
-          AUROTRONE_INSTALL_SMOKE_SKIP_PREVIOUS: "1",
+          MAX_INSTALL_ALLOW_LEGACY_SAME_VERSION_APPLY: "1",
+          MAX_INSTALL_SMOKE_COMMAND_TIMEOUT: "19",
+          MAX_INSTALL_SMOKE_HEARTBEAT_INTERVAL: "0",
+          MAX_INSTALL_SMOKE_PREVIOUS: "2026.8.2",
+          MAX_INSTALL_SMOKE_SKIP_PREVIOUS: "1",
         });
       }
       const timeouts = readFileSync(timeoutReceipts, "utf8")
@@ -829,7 +829,7 @@ fs.appendFileSync(process.env.CONTAINER_RECEIPTS, JSON.stringify({ args, env: Ob
     expect(noHomeResult.stdout).toBe(join(nativeHomeResult.stdout, ".npmrc"));
 
     const result = runNpmFixture(
-      "source scripts/docker/install-sh-common/version-parse.sh; quiet_npm view aurotrone@2026.8.32 version",
+      "source scripts/docker/install-sh-common/version-parse.sh; quiet_npm view max@2026.8.32 version",
       {
         ...process.env,
         NPM_CONFIG_BEFORE: "2026-09-17T23:07:28.000Z",
@@ -865,7 +865,7 @@ fs.appendFileSync(process.env.CONTAINER_RECEIPTS, JSON.stringify({ args, env: Ob
         "--no-audit",
         "--no-progress",
         "view",
-        "aurotrone@2026.8.32",
+        "max@2026.8.32",
         "version",
       ],
       policy: {},
@@ -1059,7 +1059,7 @@ printf 'status=%s\\n' "$status"
   ])("ships %s %s wired to the host timeout owner (static packaging contract)", (file, helper) => {
     // This guards packaged adapter ownership; it does not measure timeout enforcement.
     const body = extractScript(file, new RegExp("(" + helper + "\\(\\) \\{[\\s\\S]*?\\n\\})", "u"));
-    expect(body).toMatch(/aurotrone_host_timeout_cmd "\$[A-Z_]+" (?:docker|podman) /u);
+    expect(body).toMatch(/max_host_timeout_cmd "\$[A-Z_]+" (?:docker|podman) /u);
   });
 
   it("validates Docker timezones against the selected image runtime", () => {
@@ -1085,8 +1085,8 @@ printf 'status=%s\\n' "$status"
   });
 
   it("normalizes npm 12 pack output and enforces the budget without tsx", () => {
-    const pack = { filename: "aurotrone-2026.8.1.tgz", unpackedSize: 100, version: "2026.8.1" };
-    const withinBudget = runInstallSmokePackHelpers({ aurotrone: pack });
+    const pack = { filename: "max-2026.8.1.tgz", unpackedSize: 100, version: "2026.8.1" };
+    const withinBudget = runInstallSmokePackHelpers({ max: pack });
     expect(withinBudget.result).toMatchObject({ status: 0, stderr: "" });
     expect(withinBudget.normalized).toEqual([pack]);
 
@@ -1101,12 +1101,12 @@ printf 'status=%s\\n' "$status"
   });
 
   it("rejects path-like npm pack tarball filenames in update smoke metadata", () => {
-    expect(runReadPackTarballFilename("aurotrone-2026.6.17.tgz")).toMatchObject({
+    expect(runReadPackTarballFilename("max-2026.6.17.tgz")).toMatchObject({
       status: 0,
-      stdout: "aurotrone-2026.6.17.tgz",
+      stdout: "max-2026.6.17.tgz",
     });
 
-    const unsafeFilenames = ["../aurotrone.tgz", "nested\\aurotrone.tgz", "aurotrone.tar.gz"];
+    const unsafeFilenames = ["../max.tgz", "nested\\max.tgz", "max.tar.gz"];
 
     for (const filename of unsafeFilenames) {
       const result = runReadPackTarballFilename(filename);
@@ -1119,8 +1119,8 @@ printf 'status=%s\\n' "$status"
   it("lets the candidate restore staged bundles from the served tarball", () => {
     const { bin } = fixturePaths("install-smoke-update-spec");
     writeCommands(bin, {
-      aurotrone: `#!/usr/bin/env bash
-printf '%s|%s\\n' "\${AUROTRONE_UPDATE_PACKAGE_SPEC-unset}" "$*"
+      max: `#!/usr/bin/env bash
+printf '%s|%s\\n' "\${MAX_UPDATE_PACKAGE_SPEC-unset}" "$*"
 `,
     });
     const invocation = extractScript(
@@ -1140,9 +1140,9 @@ printf '%s|%s\\n' "\${AUROTRONE_UPDATE_PACKAGE_SPEC-unset}" "$*"
 
   it("packages and validates local updates through the trusted harness", () => {
     const script = readFileSync(SCRIPT_PATH, "utf8");
-    expect(script).toContain('node "$HARNESS_ROOT/scripts/package-aurotrone-for-docker.mjs"');
+    expect(script).toContain('node "$HARNESS_ROOT/scripts/package-max-for-docker.mjs"');
     expect(script).toMatch(
-      /node "\$HARNESS_ROOT\/scripts\/check-aurotrone-package-tarball\.mjs"[\s\S]*?--require-bundled-workspace-deps/u,
+      /node "\$HARNESS_ROOT\/scripts\/check-max-package-tarball\.mjs"[\s\S]*?--require-bundled-workspace-deps/u,
     );
   });
 
@@ -1155,7 +1155,7 @@ printf '%s|%s\\n' "\${AUROTRONE_UPDATE_PACKAGE_SPEC-unset}" "$*"
       /cp "\$FROZEN_PAYLOAD_DIR\/candidate\.tgz"[\s\S]*?cp "\$FROZEN_PAYLOAD_DIR\/candidate-pack\.json"/u,
     );
     expect(branch).not.toMatch(
-      /pnpm build|package-aurotrone-for-docker|normalize_npm_pack_json_file/u,
+      /pnpm build|package-max-for-docker|normalize_npm_pack_json_file/u,
     );
     expect(readFileSync(SCRIPT_PATH, "utf8")).toMatch(
       /require_regular_payload_file "\$FROZEN_PAYLOAD_DIR\/install(?:-cli)?\.sh"/u,
@@ -1259,13 +1259,13 @@ describe("install-sh E2E runner", () => {
     expect(scanInstallE2eTranscript(`unparseable\n${tool}\n`).code).toBe(0);
     expect(scanInstallE2eTranscript(tool).code).toBe(0);
     expect(
-      scanInstallE2eTranscript(tool, { AUROTRONE_INSTALL_E2E_SESSION_SCAN_BYTES: "20" }),
+      scanInstallE2eTranscript(tool, { MAX_INSTALL_E2E_SESSION_SCAN_BYTES: "20" }),
     ).toMatchObject({
       code: 1,
       errors: expect.arrayContaining(["Transcript scan stopped after 20 bytes"]),
     });
     expect(
-      scanInstallE2eTranscript(`${tool}\n`, { AUROTRONE_INSTALL_E2E_SESSION_LINE_BYTES: "20" }),
+      scanInstallE2eTranscript(`${tool}\n`, { MAX_INSTALL_E2E_SESSION_LINE_BYTES: "20" }),
     ).toMatchObject({
       code: 1,
       errors: expect.arrayContaining(["Skipped 1 oversized transcript line(s)"]),
@@ -1284,14 +1284,14 @@ describe("install-sh E2E runner", () => {
   });
 
   it.each([
-    [INSTALL_E2E_DOCKER_PATH, "AUROTRONE_INSTALL_E2E_AGENT_TURN_TIMEOUT_SECONDS", "300s"],
-    [INSTALL_E2E_DOCKER_PATH, "AUROTRONE_INSTALL_E2E_AGENT_TURNS_PARALLEL", "2"],
-    [INSTALL_E2E_DOCKER_PATH, "AUROTRONE_INSTALL_E2E_SESSION_SCAN_DEPTH", "0"],
-    [INSTALL_E2E_RUNNER_PATH, "AUROTRONE_INSTALL_E2E_AGENT_TURN_TIMEOUT_SECONDS", "300s"],
-    [INSTALL_E2E_RUNNER_PATH, "AUROTRONE_INSTALL_E2E_AGENT_TURNS_PARALLEL", "2"],
-    [SMOKE_RUNNER_PATH, "AUROTRONE_INSTALL_SMOKE_COMMAND_TIMEOUT", "900s"],
-    [SMOKE_RUNNER_PATH, "AUROTRONE_INSTALL_SMOKE_HEARTBEAT_INTERVAL", "60s"],
-    [BUN_GLOBAL_SMOKE_PATH, "AUROTRONE_BUN_GLOBAL_SMOKE_TIMEOUT_MS", "180000ms"],
+    [INSTALL_E2E_DOCKER_PATH, "MAX_INSTALL_E2E_AGENT_TURN_TIMEOUT_SECONDS", "300s"],
+    [INSTALL_E2E_DOCKER_PATH, "MAX_INSTALL_E2E_AGENT_TURNS_PARALLEL", "2"],
+    [INSTALL_E2E_DOCKER_PATH, "MAX_INSTALL_E2E_SESSION_SCAN_DEPTH", "0"],
+    [INSTALL_E2E_RUNNER_PATH, "MAX_INSTALL_E2E_AGENT_TURN_TIMEOUT_SECONDS", "300s"],
+    [INSTALL_E2E_RUNNER_PATH, "MAX_INSTALL_E2E_AGENT_TURNS_PARALLEL", "2"],
+    [SMOKE_RUNNER_PATH, "MAX_INSTALL_SMOKE_COMMAND_TIMEOUT", "900s"],
+    [SMOKE_RUNNER_PATH, "MAX_INSTALL_SMOKE_HEARTBEAT_INTERVAL", "60s"],
+    [BUN_GLOBAL_SMOKE_PATH, "MAX_BUN_GLOBAL_SMOKE_TIMEOUT_MS", "180000ms"],
   ] as const)("%s rejects invalid %s before setup", (script, envName, value) => {
     const result = runCommand("bash", [script], {
       env: {
@@ -1306,8 +1306,8 @@ describe("install-sh E2E runner", () => {
       expect(result.stdout).not.toContain("==> Build image:");
     } else {
       const setupDiagnostic = {
-        [INSTALL_E2E_RUNNER_PATH]: "AUROTRONE_E2E_MODELS=both requires",
-        [SMOKE_RUNNER_PATH]: "unsupported AUROTRONE_INSTALL_SMOKE_MODE",
+        [INSTALL_E2E_RUNNER_PATH]: "MAX_E2E_MODELS=both requires",
+        [SMOKE_RUNNER_PATH]: "unsupported MAX_INSTALL_SMOKE_MODE",
         [BUN_GLOBAL_SMOKE_PATH]: "Bun is required",
       }[script];
       expect(result.stderr).not.toContain(setupDiagnostic);
@@ -1335,7 +1335,7 @@ describe("install-sh smoke runner", () => {
     "reaps the heartbeat timer and preserves command exit %i",
     async (exitCode, { signal, onTestFinished }) => {
       const fixtureDirs = childFixture(onTestFinished);
-      const root = fixtureDirs.make("aurotrone-smoke-heartbeat-");
+      const root = fixtureDirs.make("max-smoke-heartbeat-");
       const bin = join(root, "bin");
       const pidFile = join(root, "timer.pid");
       const readyPipe = join(root, "timer-ready");
@@ -1429,33 +1429,33 @@ printf 'command-status=%s\\n' "$command_result"
       if (scenario === "linked service definition") {
         const outside = join(root, "outside-systemd");
         mkdirSync(outside);
-        writeFileSync(join(outside, "aurotrone-gateway.service"), "outside service");
+        writeFileSync(join(outside, "max-gateway.service"), "outside service");
         symlinkSync(outside, join(systemd, "linked"), "dir");
         symlinkSync(systemd, join(systemd, "loop"), "dir");
       }
       if (scenario === "service definition") {
-        writeFileSync(join(systemd, "aurotrone-gateway.service"), "fixture service");
+        writeFileSync(join(systemd, "max-gateway.service"), "fixture service");
       }
-      mkdirSync(join(globalRoot, "aurotrone/dist"), { recursive: true });
-      writeFileSync(join(globalRoot, "aurotrone", "package.json"), '{"version":"2026.8.2"}');
-      writeFileSync(join(globalRoot, "aurotrone/dist/build-info.json"), '{"buildId":"old-build"}');
+      mkdirSync(join(globalRoot, "max/dist"), { recursive: true });
+      writeFileSync(join(globalRoot, "max", "package.json"), '{"version":"2026.8.2"}');
+      writeFileSync(join(globalRoot, "max/dist/build-info.json"), '{"buildId":"old-build"}');
       writeFileSync(versionFile, "2026.8.2");
       writeFileSync(callsFile, "");
       symlinkSync(testNodeExecPath, join(bin, "node"));
       writeCommands(bin, {
         npm: '#!/bin/bash\nif [[ " $* " == *" root -g "* ]]; then printf "%s\\n" "$FAKE_GLOBAL_ROOT"; fi\n',
         timeout: '#!/bin/bash\nshift 2\nexec "$@"\n',
-        aurotrone: `#!${testNodeExecPath}
+        max: `#!${testNodeExecPath}
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 const args = process.argv.slice(2);
 const scenario = process.env.FAKE_SCENARIO;
 const resident = scenario.startsWith("resident ");
-const releaseDir = path.join(process.env.HOME, ".aurotrone/git-install");
+const releaseDir = path.join(process.env.HOME, ".max/git-install");
 const runId = "fixture-update";
 if (args[0] === "--version") {
-  console.log("Aurotrone " + fs.readFileSync(process.env.FAKE_VERSION_FILE, "utf8"));
+  console.log("Max " + fs.readFileSync(process.env.FAKE_VERSION_FILE, "utf8"));
 } else if (resident && args[0] === "gateway") {
   fs.appendFileSync(process.env.FAKE_GATEWAY_EVENTS, JSON.stringify(args) + "\\n");
   process.on("SIGTERM", () => {
@@ -1472,9 +1472,9 @@ if (args[0] === "--version") {
       runId, phase: "rolled-back", outcome: { reason: "fixture failed to start" },
     }));
   } else {
-    fs.mkdirSync(path.join(releaseDir, "aurotrone/dist"), { recursive: true });
-    fs.writeFileSync(path.join(releaseDir, "aurotrone/dist/build-info.json"), '{"buildId":"candidate-build"}');
-    fs.writeFileSync(path.join(process.env.FAKE_GLOBAL_ROOT, "aurotrone/.aurotrone-launcher"), "resident launcher");
+    fs.mkdirSync(path.join(releaseDir, "max/dist"), { recursive: true });
+    fs.writeFileSync(path.join(releaseDir, "max/dist/build-info.json"), '{"buildId":"candidate-build"}');
+    fs.writeFileSync(path.join(process.env.FAKE_GLOBAL_ROOT, "max/.max-launcher"), "resident launcher");
     fs.writeFileSync(process.env.FAKE_VERSION_FILE, "2026.9.1");
   }
 } else if (resident && args[0] === "update" && args[1] === "status") {
@@ -1518,7 +1518,7 @@ if (args[0] === "--version") {
     before: { version: before, buildId: "candidate-build" }, after: { version: "2026.9.1", buildId: "candidate-build" },
     steps: [
       { name: before === "2026.9.1" ? "package-install" : "global update", exitCode: 0, command: "npm install " + args[args.indexOf("--tag") + 1] },
-      ...(before === "2026.9.1" ? [] : [{ name: "aurotrone doctor", exitCode: 0 }]),
+      ...(before === "2026.9.1" ? [] : [{ name: "max doctor", exitCode: 0 }]),
     ],
   }));
 }
@@ -1553,8 +1553,8 @@ fs.opendirSync = (file, ...args) => {
   return realOpen(file, ...args);
 };
 fs.readFileSync = (file, ...args) => {
-  if (file === "/proc/1/cmdline") return "bash\\0/usr/local/bin/aurotrone-install-smoke\\0";
-  if (file === "/proc/42/cmdline") return "aurotrone-gateway\\0";
+  if (file === "/proc/1/cmdline") return "bash\\0/usr/local/bin/max-install-smoke\\0";
+  if (file === "/proc/42/cmdline") return "max-gateway\\0";
   return realRead(file, ...args);
 };
 `,
@@ -1570,12 +1570,12 @@ fs.readFileSync = (file, ...args) => {
           FAKE_VERSION_FILE: versionFile,
           FAKE_CALLS_FILE: callsFile,
           FAKE_GATEWAY_EVENTS: gatewayEvents,
-          AUROTRONE_INSTALL_SMOKE_MODE: "update",
-          AUROTRONE_INSTALL_UPDATE_BASELINE: "2026.8.2",
-          AUROTRONE_INSTALL_UPDATE_BASELINE_TAG_URL: "http://baseline.invalid/aurotrone.tgz",
-          AUROTRONE_INSTALL_UPDATE_EXPECT_VERSION: "2026.9.1",
-          AUROTRONE_INSTALL_UPDATE_TAG_URL: "http://candidate.invalid/aurotrone.tgz",
-          AUROTRONE_INSTALL_SMOKE_HEARTBEAT_INTERVAL: "0",
+          MAX_INSTALL_SMOKE_MODE: "update",
+          MAX_INSTALL_UPDATE_BASELINE: "2026.8.2",
+          MAX_INSTALL_UPDATE_BASELINE_TAG_URL: "http://baseline.invalid/max.tgz",
+          MAX_INSTALL_UPDATE_EXPECT_VERSION: "2026.9.1",
+          MAX_INSTALL_UPDATE_TAG_URL: "http://candidate.invalid/max.tgz",
+          MAX_INSTALL_SMOKE_HEARTBEAT_INTERVAL: "0",
         },
       });
       const calls = readFileSync(callsFile, "utf8")
@@ -1641,7 +1641,7 @@ fs.readFileSync = (file, ...args) => {
       "--install-method",
       "npm",
       "--version",
-      "https://packages.example.test/aurotrone.tgz?x=1&y=2",
+      "https://packages.example.test/max.tgz?x=1&y=2",
       "--no-prompt",
     ];
     const fixture = runInstallSmokeInstallerPipelineFixture({ installerArgs, curlExitCode });
@@ -1671,7 +1671,7 @@ fs.readFileSync = (file, ...args) => {
           {
             name: "package-install",
             exitCode: 0,
-            command: "npm install http://candidate.invalid/aurotrone.tgz",
+            command: "npm install http://candidate.invalid/max.tgz",
           },
           { name: "global install swap", exitCode: 0 },
         ],
@@ -1686,7 +1686,7 @@ fs.readFileSync = (file, ...args) => {
           {
             name: "package-install",
             exitCode: 0,
-            command: "npm install http://candidate.invalid/aurotrone.tgz",
+            command: "npm install http://candidate.invalid/max.tgz",
           },
           { name: "recovery-artifact-cleanup", exitCode: 1 },
         ],
@@ -1831,13 +1831,13 @@ fs.readFileSync = (file, ...args) => {
       steps: [
         { name: "global update", exitCode: 0, command: `npm install ${UPDATE_URL}` },
         { name: "global install swap", exitCode: 0 },
-        { name: "aurotrone doctor", exitCode: 0 },
+        { name: "max doctor", exitCode: 0 },
       ],
     };
     const run = (allowLegacy: boolean) =>
       runUpdateJson(payload, {
         UPDATE_EXPECT_OUTCOME: "already-current",
-        ...(allowLegacy ? { AUROTRONE_INSTALL_ALLOW_LEGACY_SAME_VERSION_APPLY: "1" } : {}),
+        ...(allowLegacy ? { MAX_INSTALL_ALLOW_LEGACY_SAME_VERSION_APPLY: "1" } : {}),
       });
 
     expect(run(false).status).toBe(1);
@@ -1848,14 +1848,14 @@ fs.readFileSync = (file, ...args) => {
     [
       "recoverable advisory",
       {
-        name: "aurotrone doctor",
+        name: "max doctor",
         exitCode: 86,
         advisory: { kind: "package-post-install-doctor", message: "repair deferred" },
       },
       undefined,
     ],
-    ["missing", undefined, "missing aurotrone doctor step"],
-    ["untyped advisory", { name: "aurotrone doctor", exitCode: 86 }, "aurotrone doctor step failed"],
+    ["missing", undefined, "missing max doctor step"],
+    ["untyped advisory", { name: "max doctor", exitCode: 86 }, "max doctor step failed"],
   ])("validates a %s package post-install doctor result", (_label, doctorStep, error) => {
     const result = validateInstallSmokeUpdateJson(doctorStep);
     if (error) {
@@ -1884,7 +1884,7 @@ describe("bun global install smoke", () => {
         ...command,
       ],
       {
-        env: { ...process.env, AUROTRONE_BUN_GLOBAL_SMOKE_TIMEOUT_KILL_GRACE_MS: grace },
+        env: { ...process.env, MAX_BUN_GLOBAL_SMOKE_TIMEOUT_KILL_GRACE_MS: grace },
         timeout: options.timeout,
       },
     );
@@ -1896,7 +1896,7 @@ describe("bun global install smoke", () => {
     first: "timer" | "drain",
     failure?: "permission" | "uncleared",
   ) => {
-    const tempDir = tempDirs.make("aurotrone-bun-global-force-kill-");
+    const tempDir = tempDirs.make("max-bun-global-force-kill-");
     const preloadPath = path.join(tempDir, "lifecycle.mjs");
     writeFileSync(
       preloadPath,
@@ -1987,19 +1987,19 @@ syncBuiltinESMExports();
     },
   );
 
-  it("requires Bun to trust and execute Aurotrone lifecycle scripts", () => {
-    const tempDir = tempDirs.make("aurotrone-bun-trusted-lifecycle-");
-    const packageRoot = join(tempDir, "node_modules", "aurotrone");
+  it("requires Bun to trust and execute Max lifecycle scripts", () => {
+    const tempDir = tempDirs.make("max-bun-trusted-lifecycle-");
+    const packageRoot = join(tempDir, "node_modules", "max");
     const globalManifestPath = join(tempDir, "package.json");
     const untrustedOutputPath = join(tempDir, "untrusted.txt");
     mkdirSync(join(packageRoot, "dist"), { recursive: true });
-    writeFileSync(globalManifestPath, JSON.stringify({ trustedDependencies: ["aurotrone"] }));
+    writeFileSync(globalManifestPath, JSON.stringify({ trustedDependencies: ["max"] }));
     writeFileSync(untrustedOutputPath, "./node_modules/koffi [install]\n");
 
     const assertTrusted = () =>
       runCommand(testNodeExecPath, [
         BUN_GLOBAL_ASSERTIONS_PATH,
-        "assert-aurotrone-trusted",
+        "assert-max-trusted",
         packageRoot,
         globalManifestPath,
         untrustedOutputPath,
@@ -2007,16 +2007,16 @@ syncBuiltinESMExports();
     const trusted = assertTrusted();
     expect(trusted.status, trusted.stderr).toBe(0);
 
-    writeFileSync(untrustedOutputPath, "./node_modules/aurotrone [preinstall, postinstall]\n");
+    writeFileSync(untrustedOutputPath, "./node_modules/max [preinstall, postinstall]\n");
     const blocked = assertTrusted();
     expect(blocked.status).not.toBe(0);
-    expect(blocked.stderr).toContain("Aurotrone lifecycle scripts remain blocked by Bun");
+    expect(blocked.stderr).toContain("Max lifecycle scripts remain blocked by Bun");
 
     writeFileSync(untrustedOutputPath, "");
-    writeFileSync(join(packageRoot, ".aurotrone-lifecycle-pending"), "pending\n");
+    writeFileSync(join(packageRoot, ".max-lifecycle-pending"), "pending\n");
     const skipped = assertTrusted();
     expect(skipped.status).not.toBe(0);
-    expect(skipped.stderr).toContain("Aurotrone package lifecycle did not complete");
+    expect(skipped.stderr).toContain("Max package lifecycle did not complete");
   });
 
   it.runIf(process.platform !== "win32").each([
@@ -2032,21 +2032,21 @@ syncBuiltinESMExports();
       bunRuntime: "unexpected-failure",
     }),
   ])("$name", ({ bunRuntime, statusExit, aiVersion }) => {
-    const tempDir = tempDirs.make("aurotrone-bun-prebuilt-");
+    const tempDir = tempDirs.make("max-bun-prebuilt-");
     const packageDir = join(tempDir, "fixture", "package");
-    const packageTgz = join(tempDir, "aurotrone-prebuilt.tgz");
+    const packageTgz = join(tempDir, "max-prebuilt.tgz");
     const bunPath = join(tempDir, "bun");
     const statePath = join(tempDir, "state-path");
     const aiTarballPath = join(tempDir, "ai-tarball-path");
     writeFiles(packageDir, {
       "package.json": JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         version: "2026.6.17",
-        dependencies: { "@aurotrone/ai": "2026.6.17" },
-        bundleDependencies: ["@aurotrone/ai"],
+        dependencies: { "@max/ai": "2026.6.17" },
+        bundleDependencies: ["@max/ai"],
       }),
-      "node_modules/@aurotrone/ai/package.json": JSON.stringify({
-        name: "@aurotrone/ai",
+      "node_modules/@max/ai/package.json": JSON.stringify({
+        name: "@max/ai",
         version: aiVersion,
       }),
     });
@@ -2071,7 +2071,7 @@ if [ "\${1:-}" = "pm" ] && [ "\${2:-}" = "-g" ] && [ "\${3:-}" = "untrusted" ]; 
   exit 0
 fi
 if [ "\${1:-}" = "run" ] && [ "\${2:-}" = "--bun" ]; then
-  echo "Aurotrone 2026.6.17"
+  echo "Max 2026.6.17"
   exit 0
 fi
 if [[ "\${1:-}" == */verify-fs-safe-native.mjs ]]; then
@@ -2081,9 +2081,9 @@ if [[ "\${1:-}" == */verify-fs-safe-native.mjs ]]; then
   test "\${5:-}" = "require"
   exit 0
 fi
-if [[ "\${1:-}" == */aurotrone.mjs ]]; then
+if [[ "\${1:-}" == */max.mjs ]]; then
   if [ "$FAKE_BUN_RUNTIME" = "unsupported" ]; then
-    echo 'aurotrone: the Bun runtime is unsupported because Aurotrone requires node:sqlite.' >&2
+    echo 'max: the Bun runtime is unsupported because Max requires node:sqlite.' >&2
     exit 1
   fi
   if [ "$FAKE_BUN_RUNTIME" = "unexpected-failure" ]; then
@@ -2091,7 +2091,7 @@ if [[ "\${1:-}" == */aurotrone.mjs ]]; then
     exit 42
   fi
   shift
-  exec node "$BUN_INSTALL/install/global/node_modules/aurotrone/aurotrone.mjs" "$@"
+  exec node "$BUN_INSTALL/install/global/node_modules/max/Max.mjs" "$@"
 fi
 test "\${1:-}" = "install"
 case " $* " in
@@ -2102,30 +2102,30 @@ mkdir -p "$BUN_INSTALL/install/global"
 if [ ! -f "$BUN_INSTALL/install/global/package.json" ]; then
   echo '{}' >"$BUN_INSTALL/install/global/package.json"
 fi
-override="$(node -e 'const p=require(process.argv[1]);process.stdout.write(p.overrides["@aurotrone/ai"])' "$BUN_INSTALL/install/global/package.json")"
+override="$(node -e 'const p=require(process.argv[1]);process.stdout.write(p.overrides["@max/ai"])' "$BUN_INSTALL/install/global/package.json")"
 case "\${override#file:}" in
   *.tgz) ;;
   *) exit 1 ;;
 esac
 test -f "\${override#file:}"
-package_root="$BUN_INSTALL/install/global/node_modules/aurotrone"
+package_root="$BUN_INSTALL/install/global/node_modules/max"
 mkdir -p "$BUN_INSTALL/bin" "$package_root/dist/plugin-sdk"
-printf '%s\\n' "$AUROTRONE_STATE_DIR" >"$FAKE_STATE_PATH"
+printf '%s\\n' "$MAX_STATE_DIR" >"$FAKE_STATE_PATH"
 printf '%s\\n' "\${override#file:}" >"$FAKE_AI_TARBALL_PATH"
 # Synthetic package redactor isolates stderr routing; canonical redaction has separate proof.
 cat >"$package_root/dist/plugin-sdk/logging-core.js" <<'REDACTOR'
 exports.redactSensitiveText = (text) => text;
 REDACTOR
-cat >"$package_root/aurotrone.mjs" <<'AUROTRONE'
+cat >"$package_root/max.mjs" <<'MAX'
 #!/usr/bin/env node
 import fs from "node:fs";
 import http from "node:http";
 
 const args = process.argv.slice(2);
 if (args[0] === "--version") {
-  console.log("Aurotrone 2026.6.17");
+  console.log("Max 2026.6.17");
 } else if (args[0] === "--help") {
-  console.log("Usage: aurotrone");
+  console.log("Usage: max");
 } else if (args[0] === "infer") {
   console.log(JSON.stringify([{ id: "google" }, { id: "openai" }, { id: "xai" }]));
 } else if (args[0] === "status" && process.env.FAKE_STATUS_EXIT !== "0") {
@@ -2157,10 +2157,10 @@ if (args[0] === "--version") {
 } else {
   process.exit(1);
 }
-AUROTRONE
-chmod +x "$package_root/aurotrone.mjs"
-ln -s "$package_root/aurotrone.mjs" "$BUN_INSTALL/bin/aurotrone"
-node -e 'const fs=require("node:fs");const p=process.argv[1];const value=JSON.parse(fs.readFileSync(p,"utf8"));value.trustedDependencies=["aurotrone"];fs.writeFileSync(p,JSON.stringify(value))' "$BUN_INSTALL/install/global/package.json"
+MAX
+chmod +x "$package_root/max.mjs"
+ln -s "$package_root/max.mjs" "$BUN_INSTALL/bin/max"
+node -e 'const fs=require("node:fs");const p=process.argv[1];const value=JSON.parse(fs.readFileSync(p,"utf8"));value.trustedDependencies=["max"];fs.writeFileSync(p,JSON.stringify(value))' "$BUN_INSTALL/install/global/package.json"
 `,
     );
     chmodSync(bunPath, 0o755);
@@ -2173,9 +2173,9 @@ node -e 'const fs=require("node:fs");const p=process.argv[1];const value=JSON.pa
         FAKE_STATUS_EXIT: String(statusExit),
         FAKE_STATE_PATH: statePath,
         FAKE_AI_TARBALL_PATH: aiTarballPath,
-        AUROTRONE_BUN_GLOBAL_SMOKE_HOST_BUILD: "0",
-        AUROTRONE_BUN_GLOBAL_SMOKE_PACKAGE_TGZ: packageTgz,
-        AUROTRONE_BUN_GLOBAL_SMOKE_TIMEOUT_MS: "10000",
+        MAX_BUN_GLOBAL_SMOKE_HOST_BUILD: "0",
+        MAX_BUN_GLOBAL_SMOKE_PACKAGE_TGZ: packageTgz,
+        MAX_BUN_GLOBAL_SMOKE_TIMEOUT_MS: "10000",
       },
     });
 
@@ -2183,7 +2183,7 @@ node -e 'const fs=require("node:fs");const p=process.argv[1];const value=JSON.pa
       expect(result).toMatchObject({
         status: 1,
         stderr: expect.stringContaining(
-          "candidate version mismatch: aurotrone=2026.6.17, dependency=2026.6.17, @aurotrone/ai=2026.6.18",
+          "candidate version mismatch: max=2026.6.17, dependency=2026.6.17, @max/ai=2026.6.18",
         ),
       });
       expect(existsSync(statePath)).toBe(false);
@@ -2218,7 +2218,7 @@ node -e 'const fs=require("node:fs");const p=process.argv[1];const value=JSON.pa
   it.runIf(process.platform !== "win32" && existsSync("/usr/bin/time"))(
     "preserves Bun global timeout kill grace after the leader exits",
     () => {
-      const tempDir = tempDirs.make("aurotrone-bun-global-timeout-grace-");
+      const tempDir = tempDirs.make("max-bun-global-timeout-grace-");
       const readyPath = path.join(tempDir, "ready");
       const drainedPath = path.join(tempDir, "drained");
       const childScript = `const fs = require('node:fs');
@@ -2251,7 +2251,7 @@ setInterval(() => {}, 1000);`;
     "cleans Bun global smoke descendants on parent signal",
     async ({ signal, onTestFinished }) => {
       const fixtureDirs = childFixture(onTestFinished);
-      const tempDir = fixtureDirs.make("aurotrone-bun-global-parent-signal-");
+      const tempDir = fixtureDirs.make("max-bun-global-parent-signal-");
       const readyPath = path.join(tempDir, "ready");
       const descendantPidPath = path.join(tempDir, "descendant.pid");
       const descendantScript = [
@@ -2286,7 +2286,7 @@ setInterval(() => {}, 1000);`;
         {
           env: {
             ...process.env,
-            AUROTRONE_BUN_GLOBAL_SMOKE_TIMEOUT_KILL_GRACE_MS: "100",
+            MAX_BUN_GLOBAL_SMOKE_TIMEOUT_KILL_GRACE_MS: "100",
           },
           stdio: ["ignore", "pipe", "pipe"],
         },

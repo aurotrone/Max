@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, onTestFinished, vi, type Mock } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../../test/helpers/promise.js";
 import { loadExactSessionEntryReadOnly } from "../../../config/sessions/session-accessor.js";
@@ -9,7 +9,7 @@ import {
   bindGatewayContextResolver,
   getGatewayContextResolver,
 } from "../../../plugins/runtime/gateway-request-scope.js";
-import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../../state/max-agent-db.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import { createSubagentRunParams } from "../../subagent-test-fixtures.test-helpers.js";
 import {
@@ -163,7 +163,7 @@ export function registerRequesterWakeSettlementBoundaryTests<Response>({
       if (binding === "restored") {
         expect(unbound).toBeUndefined();
         const statuses = readTranscriptEventRows(
-          openAurotroneAgentDatabase({ agentId: "main" }),
+          openMaxAgentDatabase({ agentId: "main" }),
           "sess-main",
         )
           .map((row) => JSON.parse(row.eventJson))

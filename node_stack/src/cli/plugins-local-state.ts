@@ -7,7 +7,7 @@ export async function runWithLocalPluginState<T>(
   return await runWithLocalStateOwner({
     method: `plugins.${command}`,
     params: {},
-    target: `aurotrone plugins ${command}`,
+    target: `max plugins ${command}`,
     onForeignOwner: "refuse",
     runLocal: ({ assertCurrent }) => run(assertCurrent),
   });

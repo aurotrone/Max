@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { parse as parseSemver, type SemVer } from "semver";
 import { compareSemverStrings } from "./npm-registry-spec.js";
 import { normalizeLegacyDotBetaVersion } from "./semver.js";
@@ -11,7 +11,7 @@ type UpdateChannelSource = "config" | "git-tag" | "git-branch" | "installed-vers
 
 export const DEFAULT_PACKAGE_CHANNEL: UpdateChannel = "stable";
 export const DEFAULT_GIT_CHANNEL: UpdateChannel = "dev";
-export const UPDATE_EFFECTIVE_CHANNEL_ENV = "AUROTRONE_UPDATE_EFFECTIVE_CHANNEL";
+export const UPDATE_EFFECTIVE_CHANNEL_ENV = "MAX_UPDATE_EFFECTIVE_CHANNEL";
 export const DEV_BRANCH = "main";
 
 export function normalizeUpdateChannel(value?: string | null): UpdateChannel | null {

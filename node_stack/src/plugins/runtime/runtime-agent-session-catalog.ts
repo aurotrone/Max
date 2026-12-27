@@ -3,11 +3,11 @@ import { DEFAULT_PROVIDER } from "../../agents/defaults.js";
 import { resolveDefaultModelForAgent } from "../../agents/model-selection-config.js";
 import { resolveAllowedModelRefCore as resolveAllowedModelRef } from "../../agents/model-selection-resolve.js";
 import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { SessionCatalogCreateTarget } from "../session-catalog.js";
 
 type RuntimeSessionCatalogCreateTargetParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   requestedAgentId?: string;
   provider: string;
   modelIds: readonly string[];

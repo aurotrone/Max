@@ -17,7 +17,7 @@ const { killProcessTreeMock, spawnMock, getAgentExecCgroupMock } = vi.hoisted(()
 }));
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("max/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:child_process")>("node:child_process"),
     { spawn: spawnMock },
@@ -33,8 +33,8 @@ vi.mock("../process/linux-exec-cgroup.js", async (importOriginal) => {
   return { ...actual, getAgentExecCgroup: getAgentExecCgroupMock };
 });
 
-const CAPTURE_MARKER = "__AUROTRONE_SHELL_SNAPSHOT_CAPTURE__";
-const ENV_MARKER = "__AUROTRONE_SHELL_SNAPSHOT_ENV__";
+const CAPTURE_MARKER = "__MAX_SHELL_SNAPSHOT_CAPTURE__";
+const ENV_MARKER = "__MAX_SHELL_SNAPSHOT_ENV__";
 
 function fakeChild(pid: number): ChildProcess {
   const child = Object.assign(new EventEmitter(), {
@@ -58,7 +58,7 @@ describe.skipIf(process.platform === "win32")("shell snapshot subprocesses", () 
   let envSnapshot: ReturnType<typeof captureEnv>;
 
   beforeEach(() => {
-    envSnapshot = captureEnv(["HOME", "AUROTRONE_EXEC_SHELL_SNAPSHOT", "AUROTRONE_STATE_DIR"]);
+    envSnapshot = captureEnv(["HOME", "MAX_EXEC_SHELL_SNAPSHOT", "MAX_STATE_DIR"]);
     spawnMock.mockReset();
     killProcessTreeMock.mockReset();
     getAgentExecCgroupMock.mockReset();
@@ -76,10 +76,10 @@ describe.skipIf(process.platform === "win32")("shell snapshot subprocesses", () 
       return child;
     });
 
-    const home = tempDirs.make("aurotrone-snapshot-spawn-home-");
-    const stateDir = tempDirs.make("aurotrone-snapshot-spawn-state-");
+    const home = tempDirs.make("max-snapshot-spawn-home-");
+    const stateDir = tempDirs.make("max-snapshot-spawn-state-");
     setTestEnvValue("HOME", home);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
 
     const command = "echo unchanged";
     await expect(
@@ -98,7 +98,7 @@ describe.skipIf(process.platform === "win32")("shell snapshot subprocesses", () 
   });
 
   it("places a shell it starts itself in the agent exec cgroup when no broker is running", async () => {
-    const agentExecCgroup = tempDirs.make("aurotrone-snapshot-agent-exec-");
+    const agentExecCgroup = tempDirs.make("max-snapshot-agent-exec-");
     const cgroupProcs = path.join(agentExecCgroup, "cgroup.procs");
     fs.writeFileSync(cgroupProcs, "");
     getAgentExecCgroupMock.mockReturnValue(agentExecCgroup);
@@ -109,10 +109,10 @@ describe.skipIf(process.platform === "win32")("shell snapshot subprocesses", () 
     const realSpawn = spawn as SpawnFunction;
     spawnMock.mockImplementation((...args: Parameters<SpawnFunction>) => realSpawn(...args));
 
-    const home = tempDirs.make("aurotrone-snapshot-self-home-");
-    const stateDir = tempDirs.make("aurotrone-snapshot-self-state-");
+    const home = tempDirs.make("max-snapshot-self-home-");
+    const stateDir = tempDirs.make("max-snapshot-self-state-");
     setTestEnvValue("HOME", home);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
 
     const wrapped = await maybeWrapCommandWithShellSnapshot({
       command: "echo captured",
@@ -134,7 +134,7 @@ describe.skipIf(process.platform === "win32")("shell snapshot subprocesses", () 
   });
 
   it("places capture and validation shells in the agent exec cgroup via the broker", async () => {
-    const agentExecCgroup = "/sys/fs/cgroup/aurotrone-test.service/agent-exec";
+    const agentExecCgroup = "/sys/fs/cgroup/max-test.service/agent-exec";
     getAgentExecCgroupMock.mockReturnValue(agentExecCgroup);
 
     let nextPid = 5000;
@@ -146,10 +146,10 @@ describe.skipIf(process.platform === "win32")("shell snapshot subprocesses", () 
       return child;
     });
 
-    const home = tempDirs.make("aurotrone-snapshot-broker-home-");
-    const stateDir = tempDirs.make("aurotrone-snapshot-broker-state-");
+    const home = tempDirs.make("max-snapshot-broker-home-");
+    const stateDir = tempDirs.make("max-snapshot-broker-state-");
     setTestEnvValue("HOME", home);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
 
     const wrapped = await runWithSpawnBroker(
       { spawn: brokerSpawn } as unknown as SpawnBrokerHost,

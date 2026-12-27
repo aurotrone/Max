@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
-import type { StorageObjectInfo } from "aurotrone/plugin-sdk/plugin-entry";
-import { isSecretRef } from "aurotrone/plugin-sdk/secret-input";
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+import type { StorageObjectInfo } from "max/plugin-sdk/plugin-entry";
+import { isSecretRef } from "max/plugin-sdk/secret-input";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { r2StorageProvider } from "./api.js";
 
-const accountId = process.env.AUROTRONE_LIVE_R2_ACCOUNT_ID?.trim() ?? "";
-const bucket = process.env.AUROTRONE_LIVE_R2_BUCKET?.trim() ?? "";
-const accessKeyId = process.env.AUROTRONE_LIVE_R2_ACCESS_KEY_ID?.trim() ?? "";
-const secretAccessKey = process.env.AUROTRONE_LIVE_R2_SECRET_ACCESS_KEY?.trim() ?? "";
-const sessionToken = process.env.AUROTRONE_LIVE_R2_SESSION_TOKEN?.trim() ?? "";
+const accountId = process.env.MAX_LIVE_R2_ACCOUNT_ID?.trim() ?? "";
+const bucket = process.env.MAX_LIVE_R2_BUCKET?.trim() ?? "";
+const accessKeyId = process.env.MAX_LIVE_R2_ACCESS_KEY_ID?.trim() ?? "";
+const secretAccessKey = process.env.MAX_LIVE_R2_SECRET_ACCESS_KEY?.trim() ?? "";
+const sessionToken = process.env.MAX_LIVE_R2_SESSION_TOKEN?.trim() ?? "";
 const describeLive =
   isLiveTestEnabled() && accountId && bucket && accessKeyId && secretAccessKey
     ? describe
@@ -22,11 +22,11 @@ async function* bytes(value: Uint8Array): AsyncIterable<Uint8Array> {
 
 describeLive("Cloudflare R2 storage live", () => {
   it("round-trips single and multipart objects without overwriting existing keys", async () => {
-    const prefix = `aurotrone-live/${randomUUID()}`;
+    const prefix = `max-live/${randomUUID()}`;
     const credentials = new Map([
-      ["AUROTRONE_LIVE_R2_ACCESS_KEY_ID", accessKeyId],
-      ["AUROTRONE_LIVE_R2_SECRET_ACCESS_KEY", secretAccessKey],
-      ["AUROTRONE_LIVE_R2_SESSION_TOKEN", sessionToken],
+      ["MAX_LIVE_R2_ACCESS_KEY_ID", accessKeyId],
+      ["MAX_LIVE_R2_SECRET_ACCESS_KEY", secretAccessKey],
+      ["MAX_LIVE_R2_SESSION_TOKEN", sessionToken],
     ]);
     const backend = await r2StorageProvider.open({
       locationName: "r2-live",
@@ -34,18 +34,18 @@ describeLive("Cloudflare R2 storage live", () => {
         accountId,
         bucket,
         prefix,
-        accessKeyId: { source: "env", provider: "default", id: "AUROTRONE_LIVE_R2_ACCESS_KEY_ID" },
+        accessKeyId: { source: "env", provider: "default", id: "MAX_LIVE_R2_ACCESS_KEY_ID" },
         secretAccessKey: {
           source: "env",
           provider: "default",
-          id: "AUROTRONE_LIVE_R2_SECRET_ACCESS_KEY",
+          id: "MAX_LIVE_R2_SECRET_ACCESS_KEY",
         },
         ...(sessionToken
           ? {
               sessionToken: {
                 source: "env",
                 provider: "default",
-                id: "AUROTRONE_LIVE_R2_SESSION_TOKEN",
+                id: "MAX_LIVE_R2_SESSION_TOKEN",
               },
             }
           : {}),
@@ -59,10 +59,10 @@ describeLive("Cloudflare R2 storage live", () => {
       },
     });
     const objects = [
-      { key: "known-size.txt", body: Buffer.from("Aurotrone R2 single upload"), knownSize: true },
+      { key: "known-size.txt", body: Buffer.from("Max R2 single upload"), knownSize: true },
       {
         key: "unknown-size.txt",
-        body: Buffer.from("Aurotrone R2 multipart upload"),
+        body: Buffer.from("Max R2 multipart upload"),
         knownSize: false,
       },
     ];

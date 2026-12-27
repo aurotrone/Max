@@ -96,7 +96,7 @@ function nativeDebugger(h: Background, targetIdFor: (tab: number) => string) {
 }
 
 async function replacementSocket(h: Background) {
-  h.alarmListener({ name: "aurotrone-relay-watchdog" });
+  h.alarmListener({ name: "max-relay-watchdog" });
   await vi.waitFor(() => expect(h.relaySockets).toHaveLength(2));
   const socket = h.relaySockets[1]!;
   await h.authenticate(socket);
@@ -287,14 +287,14 @@ describe("authenticated relay debugger lifetime", () => {
     const gate = deferred(undefined);
     holdNext(f.h.debuggerDetach, gate.promise);
     f.old.close();
-    f.h.alarmListener({ name: "aurotrone-relay-watchdog" });
+    f.h.alarmListener({ name: "max-relay-watchdog" });
     await vi.waitFor(() => expect(f.h.relaySockets).toHaveLength(2));
     const expired = f.h.relaySockets[1]!;
     const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 10_001);
-    f.h.alarmListener({ name: "aurotrone-relay-opening-deadline" });
+    f.h.alarmListener({ name: "max-relay-opening-deadline" });
     clock.mockRestore();
     expect(expired.close).toHaveBeenCalledWith(4001, "relay authentication timed out");
-    f.h.alarmListener({ name: "aurotrone-relay-watchdog" });
+    f.h.alarmListener({ name: "max-relay-watchdog" });
     await vi.waitFor(() => expect(f.h.relaySockets).toHaveLength(3));
     const next = f.h.relaySockets[2]!;
     await f.h.authenticate(next);

@@ -2,9 +2,9 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { exportTranscriptLibrary, getTranscriptLibrary } from "./library.js";
 import {
   createTranscriptLibraryStoreFixture,
@@ -17,8 +17,8 @@ import { summarizeTranscriptTurns } from "./summary.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 });
 
 it("presents overlapping speech by its start time while cursors follow appends", async () => {

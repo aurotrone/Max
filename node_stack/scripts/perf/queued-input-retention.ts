@@ -32,8 +32,8 @@ assert(Number.isSafeInteger(payloadBytes) && payloadBytes >= 4096);
 assert(values.mode === "timing" || values.mode === "allocation");
 const stateDir = path.resolve(values["state-dir"]);
 await mkdir(stateDir, { recursive: true });
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_HOME = stateDir;
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_HOME = stateDir;
 const { prepareSystemAgentRunAdmission } = await import("../../src/agents/admitted-run-context.js");
 const { getGatewayContextBindingSlot } =
   await import("../../src/plugins/runtime/gateway-context-binding-owner.js");

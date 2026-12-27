@@ -55,7 +55,7 @@ describe("chat welcome starter prompts", () => {
 
     expect(buttons.map((button) => button.textContent?.trim())).toEqual([
       starters.whatCanYouDo,
-      starters.exploreAurotrone,
+      starters.exploreMax,
       starters.investigateInSandbox,
       starters.openDraftPullRequest,
     ]);

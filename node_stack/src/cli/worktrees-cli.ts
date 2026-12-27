@@ -1,6 +1,6 @@
 import { realpathSync, statSync } from "node:fs";
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Option, type Command } from "commander";
 import { GATEWAY_SERVER_CAPS } from "../../packages/gateway-protocol/src/server-capabilities.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
@@ -17,7 +17,7 @@ import type {
   ManagedWorktreeRunEndCleanup,
   RemoveManagedWorktreeResult,
 } from "../agents/worktrees/types.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { collectNestedErrorCandidates } from "../infra/error-graph-internal.js";
 import { defaultRuntime } from "../runtime.js";
 import { ExpectedCliError, throwExpectedCliError } from "./expected-cli-error.js";
@@ -33,7 +33,7 @@ function mutateWorktree<T>(
   run: (
     service: ManagedWorktreeService,
     guard: Pick<CreateManagedWorktreeParams, "signal" | "commitGuard">,
-    config: AurotroneConfig,
+    config: MaxConfig,
   ) => Promise<T>,
 ): Promise<T> {
   return runWithLocalStateOwner({
@@ -41,7 +41,7 @@ function mutateWorktree<T>(
     params: input,
     target: typeof input.id === "string" ? input.id : "managed worktrees",
     requiredCapabilities: [capability],
-    recoveryCommand: "aurotrone worktrees list --json",
+    recoveryCommand: "max worktrees list --json",
     runLocal: async ({ env, config, signal, assertCurrent }) => {
       const { ManagedWorktreeService } = await import("../agents/worktrees/service.js");
       assertCurrent();
@@ -72,7 +72,7 @@ function mutateWorktree<T>(
           humanOutput:
             "A file or folder name prevents removal. Your pending changes are kept.\n" +
             "Rename the unsupported entry in the workspace, then retry removal.\n" +
-            "Learn more: https://docs.aurotrone.ai/concepts/managed-worktrees#snapshots-cleanup-and-restore",
+            "Learn more: https://docs.max.ai/concepts/managed-worktrees#snapshots-cleanup-and-restore",
           machineOutput: message,
           cause: error,
         });
@@ -123,7 +123,7 @@ export function registerWorktreesCli(program: Command): void {
         method: "worktrees.list",
         params: {},
         target: "managed worktrees",
-        recoveryCommand: "aurotrone worktrees list --json",
+        recoveryCommand: "max worktrees list --json",
         onForeignOwner: async ({ env, signal, assertCurrent }) => {
           const [{ readExistingRegistryWorktrees }, { worktreePathExists }] = await Promise.all([
             import("../agents/worktrees/registry-read.js"),
@@ -218,7 +218,7 @@ export function registerWorktreesCli(program: Command): void {
             method: "worktrees.create",
             params: { ...input, expectedRepoIdentity: `${identity.dev}:${identity.ino}` },
             target,
-            recoveryCommand: "aurotrone worktrees list --json",
+            recoveryCommand: "max worktrees list --json",
             assertTargetCurrent: () => {
               const current = statSync(target, { bigint: true });
               if (current.dev !== identity.dev || current.ino !== identity.ino) {
@@ -506,7 +506,7 @@ export function registerWorktreesCli(program: Command): void {
       } else {
         defaultRuntime.log(
           "jobId" in result
-            ? terminalText`Worktree cleanup ${result.state}: ${result.jobId}. ${formatWorktreeGcResult(result)}\nProgress: aurotrone worktrees gc --job ${result.jobId}` +
+            ? terminalText`Worktree cleanup ${result.state}: ${result.jobId}. ${formatWorktreeGcResult(result)}\nProgress: max worktrees gc --job ${result.jobId}` +
                 (result.error ? terminalText`\n${result.error}` : "")
             : terminalText`${formatWorktreeGcResult(result)}`,
         );

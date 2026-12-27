@@ -6,9 +6,9 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   githubJson,
   loadTestSessionPullRequests,
@@ -19,7 +19,7 @@ import {
 function mergedPull(number: number, ref: string, sha: string) {
   return pullListItem({
     number,
-    html_url: `https://github.com/aurotrone/aurotrone/pull/${number}`,
+    html_url: `https://github.com/max/Max/pull/${number}`,
     state: "closed",
     merged_at: "2026-09-01T00:00:00Z",
     head: { ref, sha: sha.repeat(40) },
@@ -27,12 +27,12 @@ function mergedPull(number: number, ref: string, sha: string) {
 }
 
 describe("session PR mention isolation", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   const sessionKey = "agent:main:pr-mentions";
   const scope = { agentId: "main", sessionKey, sessionId: "pr-mentions" };
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({ scenario: "minimal" });
+    state = await createMaxTestState({ scenario: "minimal" });
     const cfg = { agents: { entries: { main: { workspace: state.workspaceDir } } } };
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
@@ -64,8 +64,8 @@ describe("session PR mention isolation", () => {
           { sessionKey, refresh: true },
           {
             resolveGitContext: async () => ({
-              owner: "aurotrone",
-              repo: "aurotrone",
+              owner: "max",
+              repo: "max",
               branch,
               defaultBranch: "main",
             }),
@@ -77,7 +77,7 @@ describe("session PR mention isolation", () => {
       );
 
       await appendTranscriptMessage(scope, {
-        message: textAssistant("For comparison only: https://github.com/aurotrone/aurotrone/pull/42"),
+        message: textAssistant("For comparison only: https://github.com/max/Max/pull/42"),
       });
       const afterMention = await load();
       expect(afterMention.pullRequests).toEqual(initial.pullRequests);

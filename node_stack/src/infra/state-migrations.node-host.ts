@@ -1,6 +1,6 @@
 import path from "node:path";
-import { root } from "@aurotrone/fs-safe";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { root } from "@max/fs-safe";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   LEGACY_NODE_HOST_CONFIG_CLAIM_SUFFIX,
   LEGACY_NODE_HOST_CONFIG_FILE,
@@ -9,8 +9,8 @@ import {
   type NodeHostGatewayConfig,
 } from "../node-host/config.js";
 import { normalizeNodeHostCloudflareAccessConfig } from "../node-host/gateway-cloudflare-access.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -30,7 +30,7 @@ const LEGACY_NODE_HOST_MAX_BYTES = 64 * 1024;
 const CONFIG_KEYS = new Set(["version", "nodeId", "token", "displayName", "gateway"]);
 const GATEWAY_KEYS = new Set(["host", "port", "tls", "tlsFingerprint", "contextPath"]);
 
-type NodeHostConfigDatabase = Pick<AurotroneStateKyselyDatabase, "config_machine_state">;
+type NodeHostConfigDatabase = Pick<MaxStateKyselyDatabase, "config_machine_state">;
 
 type CanonicalNodeHostState = {
   config: NodeHostConfig;
@@ -218,7 +218,7 @@ function migrateIntoDatabase(params: { env: NodeJS.ProcessEnv; legacy: Canonical
 } {
   let imported = false;
   let preservedCanonical = false;
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       const stateDb = getNodeSqliteKysely<NodeHostConfigDatabase>(db);
       const row = executeSqliteQueryTakeFirstSync(
@@ -296,7 +296,7 @@ export async function migrateLegacyNodeHostConfig(params: {
     label: "legacy node-host state",
     releaseLabel: "Node-host",
     errorLabel: "Failed reading legacy node-host state",
-    retryGuidance: "Stop the Gateway and node host, then run `aurotrone doctor --fix` again.",
+    retryGuidance: "Stop the Gateway and node host, then run `max doctor --fix` again.",
     run: async (env) => {
       const stateRoot = await root(params.stateDir, {
         hardlinks: "reject",

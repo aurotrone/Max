@@ -17,14 +17,14 @@ import {
 describe("resolveEffectiveHomeDir", () => {
   it.each([
     {
-      name: "prefers AUROTRONE_HOME over HOME and USERPROFILE",
+      name: "prefers MAX_HOME over HOME and USERPROFILE",
       env: {
-        AUROTRONE_HOME: " /srv/aurotrone-home ",
+        MAX_HOME: " /srv/max-home ",
         HOME: "/home/other",
         USERPROFILE: "C:/Users/other",
       } as NodeJS.ProcessEnv,
       homedir: () => "/fallback",
-      expected: "/srv/aurotrone-home",
+      expected: "/srv/max-home",
     },
     {
       name: "falls back to HOME",
@@ -42,7 +42,7 @@ describe("resolveEffectiveHomeDir", () => {
     {
       name: "falls back to homedir when env values are blank",
       env: {
-        AUROTRONE_HOME: " ",
+        MAX_HOME: " ",
         HOME: " ",
         USERPROFILE: "\t",
       } as NodeJS.ProcessEnv,
@@ -52,7 +52,7 @@ describe("resolveEffectiveHomeDir", () => {
     {
       name: "treats literal undefined env values as unset",
       env: {
-        AUROTRONE_HOME: "undefined",
+        MAX_HOME: "undefined",
         HOME: "undefined",
         USERPROFILE: "null",
       } as NodeJS.ProcessEnv,
@@ -67,7 +67,7 @@ describe("resolveEffectiveHomeDir", () => {
     {
       name: "expands ~/ using HOME",
       env: {
-        AUROTRONE_HOME: "~/svc",
+        MAX_HOME: "~/svc",
         HOME: "/home/alice",
       } as NodeJS.ProcessEnv,
       expected: "/home/alice/svc",
@@ -75,7 +75,7 @@ describe("resolveEffectiveHomeDir", () => {
     {
       name: "expands ~\\\\ using USERPROFILE",
       env: {
-        AUROTRONE_HOME: "~\\svc",
+        MAX_HOME: "~\\svc",
         HOME: " ",
         USERPROFILE: "C:/Users/alice",
       } as NodeJS.ProcessEnv,
@@ -122,7 +122,7 @@ describe("resolveEffectiveHomeDir", () => {
 
   it("uses Termux PREFIX for tilde expansion when HOME is unset", () => {
     const env = {
-      AUROTRONE_HOME: "~/workspace",
+      MAX_HOME: "~/workspace",
       PREFIX: "/data/data/com.termux/files/usr",
       ANDROID_DATA: "/data",
     } as NodeJS.ProcessEnv;
@@ -133,9 +133,9 @@ describe("resolveEffectiveHomeDir", () => {
     ).toBe(path.resolve("/data/data/com.termux/files/home/workspace"));
   });
 
-  it("does not interpret $ patterns in HOME when expanding AUROTRONE_HOME tilde", () => {
+  it("does not interpret $ patterns in HOME when expanding MAX_HOME tilde", () => {
     const env = {
-      AUROTRONE_HOME: "~/state",
+      MAX_HOME: "~/state",
       HOME: "/home/$&user",
     } as NodeJS.ProcessEnv;
 
@@ -146,8 +146,8 @@ describe("resolveEffectiveHomeDir", () => {
 describe("resolveRequiredHomeDir", () => {
   it.each([
     ["no home source", {}, process.cwd()],
-    ["an explicit home", { AUROTRONE_HOME: "/custom/home" }, path.resolve("/custom/home")],
-    ["tilde without a fallback home", { AUROTRONE_HOME: "~" }, process.cwd()],
+    ["an explicit home", { MAX_HOME: "/custom/home" }, path.resolve("/custom/home")],
+    ["tilde without a fallback home", { MAX_HOME: "~" }, process.cwd()],
   ] as const)("resolves required home with %s", (_name, env, expected) => {
     expect(
       resolveRequiredHomeDir(env, () => {
@@ -165,7 +165,7 @@ describe("resolveRequiredHomeDir", () => {
     };
 
     try {
-      expect(() => resolveRequiredHomeDir({}, noHome)).toThrow(/set AUROTRONE_HOME/i);
+      expect(() => resolveRequiredHomeDir({}, noHome)).toThrow(/set MAX_HOME/i);
       expect(() => resolveRequiredOsHomeDir({}, noHome)).toThrow(/set HOME/i);
     } finally {
       cwdSpy.mockRestore();
@@ -174,11 +174,11 @@ describe("resolveRequiredHomeDir", () => {
 });
 
 describe("resolveOsHomeDir", () => {
-  it("ignores AUROTRONE_HOME and uses HOME", () => {
+  it("ignores MAX_HOME and uses HOME", () => {
     expect(
       resolveOsHomeDir(
         {
-          AUROTRONE_HOME: "/srv/aurotrone-home",
+          MAX_HOME: "/srv/max-home",
           HOME: "/home/alice",
           USERPROFILE: "C:/Users/alice",
         } as NodeJS.ProcessEnv,
@@ -194,15 +194,15 @@ describe("expandHomePrefix", () => {
       name: "expands ~/ using effective home",
       input: "~/x",
       opts: {
-        env: { AUROTRONE_HOME: "/srv/aurotrone-home" } as NodeJS.ProcessEnv,
+        env: { MAX_HOME: "/srv/max-home" } as NodeJS.ProcessEnv,
       },
-      expected: `${path.resolve("/srv/aurotrone-home")}/x`,
+      expected: `${path.resolve("/srv/max-home")}/x`,
     },
     {
       name: "expands exact ~ using explicit home",
       input: "~",
-      opts: { home: " /srv/aurotrone-home " },
-      expected: "/srv/aurotrone-home",
+      opts: { home: " /srv/max-home " },
+      expected: "/srv/max-home",
     },
     {
       name: "expands ~\\\\ using resolved env home",
@@ -249,9 +249,9 @@ describe("resolveHomeRelativePath", () => {
       name: "expands tilde paths using the resolved home directory",
       input: "~/docs",
       opts: {
-        env: { AUROTRONE_HOME: "/srv/aurotrone-home" } as NodeJS.ProcessEnv,
+        env: { MAX_HOME: "/srv/max-home" } as NodeJS.ProcessEnv,
       },
-      expected: path.resolve("/srv/aurotrone-home/docs"),
+      expected: path.resolve("/srv/max-home/docs"),
     },
     {
       name: "falls back to cwd when tilde paths have no home source",
@@ -277,11 +277,11 @@ describe("resolveUserPath", () => {
 });
 
 describe("resolveOsHomeRelativePath", () => {
-  it("expands tilde paths using the OS home instead of AUROTRONE_HOME", () => {
+  it("expands tilde paths using the OS home instead of MAX_HOME", () => {
     expect(
       resolveOsHomeRelativePath("~/docs", {
         env: {
-          AUROTRONE_HOME: "/srv/aurotrone-home",
+          MAX_HOME: "/srv/max-home",
           HOME: "/home/alice",
         } as NodeJS.ProcessEnv,
       }),

@@ -7,7 +7,7 @@ read_when:
 title: "Markdown formatting"
 ---
 
-Aurotrone converts outbound Markdown into a shared intermediate representation
+Max converts outbound Markdown into a shared intermediate representation
 (IR) before rendering channel-specific output. The IR keeps plain text plus
 style/link spans, so one parse step feeds every channel and chunking never
 splits formatting mid-span.
@@ -58,7 +58,7 @@ Fenced code contents keep their literal lines rather than receiving quote marker
 Input Markdown:
 
 ```markdown
-Hello **world** - see [docs](https://docs.aurotrone.ai).
+Hello **world** - see [docs](https://docs.max.ai).
 ```
 
 IR (schematic):
@@ -67,7 +67,7 @@ IR (schematic):
 {
   "text": "Hello world - see docs.",
   "styles": [{ "start": 6, "end": 11, "style": "bold" }],
-  "links": [{ "start": 19, "end": 23, "href": "https://docs.aurotrone.ai" }]
+  "links": [{ "start": 19, "end": 23, "href": "https://docs.max.ai" }]
 }
 ```
 
@@ -141,7 +141,7 @@ style ranges) and Telegram (mapped to `<tg-spoiler>`). Other channels treat
 
 The Control UI and Telegram accounts with `richMessages: true` render
 `<details><summary>Label</summary>` disclosures as native collapsible sections.
-Aurotrone tells the model about this option only when the current reply surface
+Max tells the model about this option only when the current reply surface
 supports it. Other channels, including Telegram accounts without rich messages,
 flatten each disclosure to `**Summary**` followed by the visible body so no
 content is hidden or lost.
@@ -164,7 +164,7 @@ and `<code>` for inline code.
 5. **Test** with format tests plus an outbound delivery test if the channel
    chunks.
 
-For disjoint text replacements and insertions, `aurotrone/plugin-sdk/text-chunking`
+For disjoint text replacements and insertions, `max/plugin-sdk/text-chunking`
 exports `applyMarkdownTextEdits(text, edits)`. Edits use UTF-16 source coordinates;
 the result contains the edited `text` and `mapOffset` for boundaries outside
 replaced interiors. Each edit shifts offsets at and after its end. Insertions at

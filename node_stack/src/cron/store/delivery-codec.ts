@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { CronDelivery } from "../types.js";
 
 const FAILURE_DESTINATION_FIELDS = ["channel", "to", "threadId", "accountId", "mode"] as const;
 
 export const CRON_DELIVERY_REPAIR_REQUIRED_MESSAGE =
-  'cron delivery requires an explicit mode: "none", "announce", or "webhook"; run aurotrone doctor --fix for legacy settings or explicitly edit delivery.mode';
+  'cron delivery requires an explicit mode: "none", "announce", or "webhook"; run max doctor --fix for legacy settings or explicitly edit delivery.mode';
 
 export function hasCanonicalCronDeliveryMode(delivery: unknown): boolean {
   return (

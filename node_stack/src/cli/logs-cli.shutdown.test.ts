@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { Command } from "commander";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
@@ -45,7 +45,7 @@ vi.mock("../logging/log-tail.js", () => ({ readConfiguredLogTail: mocks.readTail
 vi.mock("./logs-cli.runtime.js", () => ({
   readSystemdServiceRuntime: mocks.readService,
   execFileUtf8Tail: mocks.readJournal,
-  resolveGatewaySystemdServiceName: () => "aurotrone-gateway",
+  resolveGatewaySystemdServiceName: () => "max-gateway",
 }));
 
 vi.mock("./gateway-rpc.js", async (importOriginal) => ({

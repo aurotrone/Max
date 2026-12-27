@@ -1,11 +1,11 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import {
   deliveryContextFromSession,
   rethrowIncognitoSessionError,
   sessionDeliveryOrigin,
   type SessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { normalizeOptionalString, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-store-runtime";
+import { normalizeOptionalString, uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import {
   ACTIVE_MEMORY_DEBUG_PREFIX,
   ACTIVE_MEMORY_STATUS_PREFIX,
@@ -21,7 +21,7 @@ export type ActiveMemorySessionSnapshot = {
 };
 
 export async function prepareActiveMemorySession(params: {
-  api: AurotronePluginApi;
+  api: MaxPluginApi;
   agentId: string;
   sessionKey?: string;
   sessionId?: string;
@@ -190,7 +190,7 @@ function sanitizeDebugText(text: string): string {
 }
 
 export async function persistPluginStatusLines(params: {
-  api: AurotronePluginApi;
+  api: MaxPluginApi;
   agentId: string;
   sessionKey?: string;
   statusLine?: string;

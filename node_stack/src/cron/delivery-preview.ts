@@ -1,6 +1,6 @@
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import { tryResolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { getRuntimeVisibleChannelPlugin } from "../infra/outbound/runtime-visible-channels.js";
 import { readAgentDatabaseAdmissionRefusal } from "../state/agent-database-admission.js";
@@ -51,7 +51,7 @@ function formatTarget(channel?: string, to?: string | null, threadId?: string | 
 type CronDeliveryPreviewResolution = CronDeliveryPreview & { failed?: true };
 
 type CronDeliveryPreviewParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   defaultAgentId?: string;
   job: CronDeliveryPreviewJob;
 };
@@ -118,7 +118,7 @@ function prepareCronDeliveryPreview(params: CronDeliveryPreviewParams) {
 }
 
 async function resolvePreparedCronDeliveryPreview(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   prepared: ReturnType<typeof prepareCronDeliveryPreview>,
   sessionContext?: Result<CronDeliveryTargetContext, unknown>,
   sourceGeneration?: CronDeliverySourceGeneration,
@@ -218,7 +218,7 @@ export async function resolveCronDeliveryFailurePreview(
 }
 
 export async function resolveCronDeliveryPreviews(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   defaultAgentId?: string;
   jobs: CronStoredJob[];
 }): Promise<Record<string, CronDeliveryPreview>> {

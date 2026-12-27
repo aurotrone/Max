@@ -4,15 +4,15 @@ import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/sc
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
-import { tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
-import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
-import type { AurotroneStateReadCommand } from "./aurotrone-state-read.types.js";
+import { tableExists, tableHasColumn } from "./max-state-db-schema-helpers.js";
+import type { MaxStateDatabaseOptions } from "./max-state-db.js";
+import { resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
+import type { MaxStateReadCommand } from "./max-state-read.types.js";
 import {
   selectProfileAccessEntries,
   selectUserProfileGitHubIdentities,
 } from "./user-profile-github-identity.js";
-import { readAurotroneIdProfileLinksInDatabase } from "./user-profile-aurotrone-id.read.js";
+import { readMaxIdProfileLinksInDatabase } from "./user-profile-max-id.read.js";
 import {
   matchUserProfileReference,
   resolveCatalogProfile,
@@ -31,8 +31,8 @@ import type {
   UserProfileEmailBindingIndex,
 } from "./user-profiles.types.js";
 
-export const profileCatalogPath = (options: AurotroneStateDatabaseOptions) =>
-  path.resolve(options.path ?? resolveAurotroneStateSqlitePath(options.env ?? process.env));
+export const profileCatalogPath = (options: MaxStateDatabaseOptions) =>
+  path.resolve(options.path ?? resolveMaxStateSqlitePath(options.env ?? process.env));
 
 export function readUserProfileEmailBindings(
   db: EngineConnection,
@@ -70,7 +70,7 @@ export function readUserProfileEmailBindings(
 export function readUserProfileSnapshotCommand(
   db: EngineConnection,
   command: Extract<
-    AurotroneStateReadCommand,
+    MaxStateReadCommand,
     { type: "userProfiles.reconcile" | "userProfiles.catalog" }
   >,
 ) {
@@ -174,13 +174,13 @@ export function selectUserProfileIdentityInDatabase(
   profileId: string,
 ): UserProfileIdentity | undefined {
   const profile = selectResolvedUserProfileMetadataById(db, profileId);
-  const aurotroneIdAccountIds = profile
-    ? readAurotroneIdProfileLinksInDatabase(db, [profile.id]).map((link) => link.accountId)
+  const maxIdAccountIds = profile
+    ? readMaxIdProfileLinksInDatabase(db, [profile.id]).map((link) => link.accountId)
     : [];
   return (
     profile && {
       profileId: profile.id,
-      ...(aurotroneIdAccountIds.length ? { aurotroneIdAccountIds } : {}),
+      ...(maxIdAccountIds.length ? { maxIdAccountIds } : {}),
       role: profile.role ?? null,
       aliases: new Set(
         executeSqliteQuerySync(

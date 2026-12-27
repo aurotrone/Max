@@ -26,8 +26,8 @@ export const toolingTsEntrypoints = {
   },
   prepack: {
     currentModuleUrl: import.meta.url,
-    sourceWorkerName: "../../scripts/aurotrone-prepack",
-    distWorkerPath: "legacy-finalizer/scripts/aurotrone-prepack.js",
+    sourceWorkerName: "../../scripts/max-prepack",
+    distWorkerPath: "legacy-finalizer/scripts/max-prepack.js",
   },
   benchCli: {
     currentModuleUrl: import.meta.url,

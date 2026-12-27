@@ -1,12 +1,12 @@
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { FEISHU_HTTP_TIMEOUT_MS } from "./client-timeout.js";
 import { FeishuConfigSchema } from "./config-schema.js";
 import type { ResolvedFeishuAccount } from "./types.js";
 
 const effectGate = vi.hoisted(() => ({ prepare: undefined as (() => Promise<void>) | undefined }));
-vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>();
+vi.mock("max/plugin-sdk/fetch-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/fetch-runtime")>();
   return {
     ...actual,
     captureEffectAuthority: () => {
@@ -26,7 +26,7 @@ vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => {
   };
 });
 
-const FEISHU_HTTP_TIMEOUT_ENV_VAR = "AUROTRONE_FEISHU_HTTP_TIMEOUT_MS";
+const FEISHU_HTTP_TIMEOUT_ENV_VAR = "MAX_FEISHU_HTTP_TIMEOUT_MS";
 const sdkOrigin = "https://open.feishu.cn";
 
 type ClientModule = typeof import("./client.js");
@@ -98,8 +98,8 @@ beforeAll(() => {
     EventDispatcher: vi.fn(),
     defaultHttpInstance: mockBaseHttpInstance,
   }));
-  vi.doMock("aurotrone/plugin-sdk/extension-shared", async (importOriginal) => ({
-    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/extension-shared")>()),
+  vi.doMock("max/plugin-sdk/extension-shared", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("max/plugin-sdk/extension-shared")>()),
     resolveAmbientNodeProxyAgent: resolveProxyAgent,
   }));
 });
@@ -107,7 +107,7 @@ beforeAll(() => {
 beforeEach(async () => {
   resolveProxyAgent.mockReset().mockResolvedValue(undefined);
   vi.stubEnv(FEISHU_HTTP_TIMEOUT_ENV_VAR, undefined);
-  vi.stubEnv("AUROTRONE_PROXY_ACTIVE", undefined);
+  vi.stubEnv("MAX_PROXY_ACTIVE", undefined);
   vi.clearAllMocks();
   vi.resetModules();
   ({ createFeishuClient, createFeishuWSClient } = await import("./client.js"));
@@ -118,7 +118,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 afterAll(() => {
   vi.doUnmock("@larksuiteoapi/node-sdk");
-  vi.doUnmock("aurotrone/plugin-sdk/extension-shared");
+  vi.doUnmock("max/plugin-sdk/extension-shared");
   vi.resetModules();
 });
 
@@ -312,7 +312,7 @@ describe("createFeishuClient HTTP timeout", () => {
 
   it("overrides request-level agents while managed proxy mode is active", async () => {
     resolveProxyAgent.mockResolvedValueOnce(proxyAgentInstance);
-    process.env.AUROTRONE_PROXY_ACTIVE = "1";
+    process.env.MAX_PROXY_ACTIVE = "1";
     const httpInstance = createHttpInstance("http-proxy-managed-agent");
     await httpInstance.request({
       url: "https://example.com/api",
@@ -323,7 +323,7 @@ describe("createFeishuClient HTTP timeout", () => {
   });
 
   it("fails closed when the managed proxy resolver returns no agent", async () => {
-    process.env.AUROTRONE_PROXY_ACTIVE = "1";
+    process.env.MAX_PROXY_ACTIVE = "1";
 
     const httpInstance = createHttpInstance("http-proxy-managed-failure");
     await expect(httpInstance.request({ url: "https://example.com/api" })).rejects.toThrow(

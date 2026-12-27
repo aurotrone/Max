@@ -3,7 +3,7 @@ import type {
   DecisionBatchResult,
   DecisionEntry,
   DecisionQuestion,
-} from "aurotrone/plugin-sdk/decisions";
+} from "max/plugin-sdk/decisions";
 import {
   UnsupportedInputError,
   type ClassificationInput,

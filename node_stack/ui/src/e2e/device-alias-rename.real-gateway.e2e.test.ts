@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { validateDevicePairRenameParams } from "@aurotrone/gateway-protocol";
+import { validateDevicePairRenameParams } from "@max/gateway-protocol";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { listDevicePairing } from "../../../src/infra/device-pairing.js";
@@ -16,14 +16,14 @@ const suite = createControlUiE2eSuite({
   name: "Control UI device alias rename with a real Gateway",
   startServerBeforeBrowser: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not available at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not available at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
 const DISPLAY_NAME = "office-workstation.example.test";
 const NEW_ALIAS = "🙂".repeat(33);
 
 async function confirmGatewayUrl(page: Page, options: { required: boolean }) {
-  const confirmation = page.locator("aurotrone-gateway-url-confirmation");
+  const confirmation = page.locator("max-gateway-url-confirmation");
   const confirmationWait = confirmation.waitFor({
     state: "visible",
     timeout: options.required ? 10_000 : 3_000,
@@ -104,7 +104,7 @@ suite.define(() => {
 
           await row.locator(":scope > summary").click();
           await row.getByRole("button", { name: "Edit alias", exact: true }).click();
-          const dialog = page.locator("aurotrone-modal-dialog").last();
+          const dialog = page.locator("max-modal-dialog").last();
           await dialog.locator('input[name="value"]').waitFor();
 
           const protocolAccepted = validateDevicePairRenameParams({
@@ -130,7 +130,7 @@ suite.define(() => {
           await waitForAlias(page, true);
           const afterRestart = await readPairing(identity.deviceId);
           expect(afterRestart?.operatorLabel).toBe(NEW_ALIAS);
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             await page.screenshot({
               animations: "disabled",
               path: path.join(suite.artifactDir, "06-real-gateway-alias-after-restart.png"),

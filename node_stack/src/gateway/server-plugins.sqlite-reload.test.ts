@@ -23,7 +23,7 @@ it(
   "reports SQLite worker code freshness after a canonical file URL reload",
   { timeout: 120_000 },
   async () => {
-    const root = tempDirs.make("aurotrone-sqlite-reload-");
+    const root = tempDirs.make("max-sqlite-reload-");
     const bundled = path.join(root, "bundled");
     await fs.mkdir(bundled);
     const ids = ["worker-keeper", "worker-probe"];
@@ -33,9 +33,9 @@ it(
       await writeJson(path.join(dir, "package.json"), {
         name: id,
         type: "module",
-        aurotrone: { extensions: ["./index.js"] },
+        max: { extensions: ["./index.js"] },
       });
-      await writeJson(path.join(dir, "aurotrone.plugin.json"), {
+      await writeJson(path.join(dir, "max.plugin.json"), {
         id,
         activation: { onStartup: true },
         configSchema: { type: "object" },
@@ -43,7 +43,7 @@ it(
       await fs.writeFile(
         path.join(dir, "index.js"),
         `
-import { openSqliteWorkerStore } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { openSqliteWorkerStore } from "max/plugin-sdk/sqlite-runtime";
 import { pathToFileURL } from "node:url";
 export default { id: ${JSON.stringify(id)}, register(api) {
   const stores = [];

@@ -1,10 +1,10 @@
-import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { asOptionalObjectRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString as normalizeString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeStringEntriesLower } from "@aurotrone/normalization-core/string-normalization";
+import { buildModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { asOptionalObjectRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString as normalizeString } from "@max/normalization-core/string-coerce";
+import { normalizeStringEntriesLower } from "@max/normalization-core/string-normalization";
 import {
   normalizeOptionalAgentRuntimeId,
-  AUROTRONE_AGENT_RUNTIME_ID,
+  MAX_AGENT_RUNTIME_ID,
 } from "../agents/agent-runtime-id.js";
 import {
   resolveAgentModelFallbacksOverride,
@@ -32,7 +32,7 @@ import {
   resolveSessionModelOverrideRouteResolution,
 } from "../config/sessions/model-override-provenance.js";
 import { applySessionEntryReplacements } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { updateLegacySessionStore } from "../infra/state-migrations.legacy-session-store.js";
 import { readPluginDoctorContracts } from "../plugins/doctor-contract-registry.js";
 import type { DoctorSessionRouteStateOwner } from "../plugins/doctor-session-route-state-owner-types.js";
@@ -57,7 +57,7 @@ function repairExample(repair: DoctorSessionRouteStateRepair): string {
 }
 
 function resolveSessionAgentId(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   sessionKey: string,
   storeAgentId?: string,
 ): string | undefined {
@@ -66,7 +66,7 @@ function resolveSessionAgentId(
 
 function resolveConfiguredDoctorSessionStateRoute(params: {
   agentId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
 }) {
   const { agentId } = params;
@@ -99,7 +99,7 @@ function resolveConfiguredDoctorSessionStateRoute(params: {
         agentId,
         sessionKey: params.sessionKey,
       }).runtime
-    : AUROTRONE_AGENT_RUNTIME_ID;
+    : MAX_AGENT_RUNTIME_ID;
   return {
     defaultProvider,
     configuredModelRefs: [...configuredModelRefs],
@@ -310,7 +310,7 @@ function scanEntryForOwner(params: {
 }
 
 export async function preparePluginSessionStateDoctorScan(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): Promise<DoctorSessionRouteStateOwner[]> {
   const owners = await readPluginDoctorContracts({
@@ -324,7 +324,7 @@ export async function preparePluginSessionStateDoctorScan(params: {
 
 export function createPluginSessionStateDoctorScanner(params: {
   agentId?: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   owners: readonly DoctorSessionRouteStateOwner[];
 }) {

@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { prepareProviderSyntheticAuthWithPlugin } from "../plugins/provider-runtime.js";
 
 export async function describeClaudeCliAuthFailure(
-  config: AurotroneConfig,
+  config: MaxConfig,
   error: string,
   signal: AbortSignal | undefined,
 ): Promise<{ error: string; activationRecovery?: "claude-code-sign-in" }> {

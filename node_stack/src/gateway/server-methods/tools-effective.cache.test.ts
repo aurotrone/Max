@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { commandResult } from "../../agents/github-identity.test-support.js";
 import {
@@ -22,7 +22,7 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-it.each(["aurotrone", "codex"])(
+it.each(["max", "codex"])(
   "invalidates inventory only for its owning runtime: %s",
   async (runtime) => {
     const clock = vi.spyOn(Date, "now").mockReturnValue(1_000);
@@ -111,7 +111,7 @@ it.each(["aurotrone", "codex"])(
     await invoke();
     await invoke();
     expect(inventoryMocks.resolveEffectiveToolInventory).toHaveBeenCalledTimes(
-      runtime === "aurotrone" ? 3 : 2,
+      runtime === "max" ? 3 : 2,
     );
     expect(native).toHaveBeenCalledTimes(2);
   },

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 type ColdPluginFixtureOptions = {
   rootDir: string;
@@ -27,15 +27,15 @@ export function createColdPluginFixture(options: ColdPluginFixtureOptions) {
   const writeJson = (name: string, value: object) =>
     fs.writeFileSync(path.join(rootDir, name), JSON.stringify(value, null, 2), "utf8");
   writeJson("package.json", {
-    name: options.packageName ?? "@example/aurotrone-cold-control-plane",
+    name: options.packageName ?? "@example/max-cold-control-plane",
     version: options.packageVersion ?? "1.0.0",
     ...options.packageJson,
-    aurotrone: {
+    max: {
       extensions: ["./index.cjs"],
       ...(options.setupEntrySource !== undefined ? { setupEntry: "./setup-entry.cjs" } : {}),
     },
   });
-  writeJson("aurotrone.plugin.json", {
+  writeJson("max.plugin.json", {
     id: pluginId,
     name: "Cold Control Plane",
     configSchema: { type: "object" },
@@ -69,7 +69,7 @@ export function createColdPluginFixture(options: ColdPluginFixtureOptions) {
   return { authChoiceId, channelId, pluginId, providerId, rootDir, runtimeMarker, runtimeSource };
 }
 
-export function createColdPluginConfig(pluginDir: string, pluginId: string): AurotroneConfig {
+export function createColdPluginConfig(pluginDir: string, pluginId: string): MaxConfig {
   return {
     plugins: {
       load: { paths: [pluginDir] },
@@ -84,9 +84,9 @@ export function createColdPluginHermeticEnv(
 ): NodeJS.ProcessEnv {
   return {
     ...process.env,
-    AUROTRONE_HOME: path.join(homeDir, "home"),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: options.bundledPluginsDir,
-    AUROTRONE_VERSION: "2026.4.25",
+    MAX_HOME: path.join(homeDir, "home"),
+    MAX_BUNDLED_PLUGINS_DIR: options.bundledPluginsDir,
+    MAX_VERSION: "2026.4.25",
     VITEST: "true",
   };
 }

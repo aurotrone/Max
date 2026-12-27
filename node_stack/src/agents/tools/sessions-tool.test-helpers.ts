@@ -25,7 +25,7 @@ function resolvedFixture(escaped = false) {
     model: text("模", 96),
     agentRuntime: {
       id: text("運", 48),
-      fallback: escaped ? ("none" as const) : ("aurotrone" as const),
+      fallback: escaped ? ("none" as const) : ("max" as const),
       source: escaped ? ("provider" as const) : ("session-key" as const),
     },
     thinkingLevel: text("考", 16),

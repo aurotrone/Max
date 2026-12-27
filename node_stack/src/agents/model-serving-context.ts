@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import type { Model } from "../llm/types.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { modelTransportRoutesPhysicallyMatch } from "./model-compat-catalog.js";
@@ -24,7 +24,7 @@ type RuntimeServingContextLimit = ModelServingContextLimit & { observedAt: numbe
 const OVERFLOW_OBSERVATION_TTL_MS = 5 * 60_000;
 
 const runtimeServingLimits = resolveGlobalSingleton(
-  Symbol.for("aurotrone.runtimeServingContextLimits"),
+  Symbol.for("max.runtimeServingContextLimits"),
   () => new Map<string, RuntimeServingContextLimit[]>(),
   (limits) => limits.clear(),
   "close-only",

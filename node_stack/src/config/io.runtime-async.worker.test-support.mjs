@@ -8,7 +8,7 @@ register();
 const { replaceConfigFile } = await import("../plugin-sdk/config-mutation.ts");
 const { createConfigIO } = await import("./io.factory.ts");
 const { loadDotEnv } = await import("../infra/dotenv.ts");
-const { closeAurotroneStateDatabaseAsync } = await import("../state/aurotrone-state-db.ts");
+const { closeMaxStateDatabaseAsync } = await import("../state/max-state-db.ts");
 
 try {
   await replaceConfigFile({
@@ -59,6 +59,6 @@ try {
     [],
   );
 } finally {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   parentPort.close();
 }

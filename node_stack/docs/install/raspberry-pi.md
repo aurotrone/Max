@@ -1,13 +1,13 @@
 ---
-summary: "Host Aurotrone on a Raspberry Pi for always-on self-hosting"
+summary: "Host Max on a Raspberry Pi for always-on self-hosting"
 read_when:
-  - Setting up Aurotrone on a Raspberry Pi
-  - Running Aurotrone on ARM devices
+  - Setting up Max on a Raspberry Pi
+  - Running Max on ARM devices
   - Building a cheap always-on personal AI
 title: "Raspberry Pi"
 ---
 
-Run a persistent, always-on Aurotrone Gateway on a Raspberry Pi. Since the Pi is just the gateway (models run in the cloud via API), even a modest Pi handles the workload well -- typical hardware cost is **$35-80 one-time**, no monthly fees.
+Run a persistent, always-on Max Gateway on a Raspberry Pi. Since the Pi is just the gateway (models run in the cloud via API), even a modest Pi handles the workload well -- typical hardware cost is **$35-80 one-time**, no monthly fees.
 
 ## Hardware compatibility
 
@@ -90,15 +90,15 @@ Run a persistent, always-on Aurotrone Gateway on a Raspberry Pi. Since the Pi is
 
   </Step>
 
-  <Step title="Install Aurotrone">
+  <Step title="Install Max">
     ```bash
-    curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --no-onboard
+    curl -fsSL https://max.ai/install.sh | bash -s -- --no-onboard
     ```
   </Step>
 
   <Step title="Run onboarding">
     ```bash
-    aurotrone onboard --install-daemon
+    max onboard --install-daemon
     ```
 
     Follow the wizard. API keys are recommended over OAuth for headless devices. Telegram is the easiest channel to start with.
@@ -107,9 +107,9 @@ Run a persistent, always-on Aurotrone Gateway on a Raspberry Pi. Since the Pi is
 
   <Step title="Verify">
     ```bash
-    aurotrone status
-    systemctl --user status aurotrone-gateway.service
-    journalctl --user -u aurotrone-gateway.service -f
+    max status
+    systemctl --user status max-gateway.service
+    journalctl --user -u max-gateway.service -f
     ```
   </Step>
 
@@ -124,7 +124,7 @@ Run a persistent, always-on Aurotrone Gateway on a Raspberry Pi. Since the Pi is
     In a second terminal on your computer, get a one-time pairing link from the Pi:
 
     ```bash
-    ssh user@gateway-host 'aurotrone dashboard --json --browser-only'
+    ssh user@gateway-host 'max dashboard --json --browser-only'
     ```
 
     Open the full `browserUrl` from the JSON output in your local browser within ten minutes.
@@ -139,14 +139,14 @@ Run a persistent, always-on Aurotrone Gateway on a Raspberry Pi. Since the Pi is
 
 ## Performance tips
 
-**Use a USB SSD** -- SD cards are slow and wear out. A USB SSD dramatically improves performance and survives more write cycles; use it for `AUROTRONE_STATE_DIR` if you keep the OS on SD. See the [Pi USB boot guide](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#usb-mass-storage-boot).
+**Use a USB SSD** -- SD cards are slow and wear out. A USB SSD dramatically improves performance and survives more write cycles; use it for `MAX_STATE_DIR` if you keep the OS on SD. See the [Pi USB boot guide](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#usb-mass-storage-boot).
 
 **Optional CLI-only compile cache** -- For repeated packaged CLI commands on
 lower-power Pi hosts, scope the cache to that command, not the Gateway service:
 
 ```bash
-mkdir -p /var/tmp/aurotrone-compile-cache
-NODE_COMPILE_CACHE=/var/tmp/aurotrone-compile-cache aurotrone status
+mkdir -p /var/tmp/max-compile-cache
+NODE_COMPILE_CACHE=/var/tmp/max-compile-cache max status
 ```
 
 Use `/var/tmp`, not `/tmp` -- some distros clear `/tmp` on boot, which drops the warmed cache.
@@ -159,10 +159,10 @@ echo 'gpu_mem=16' | sudo tee -a /boot/config.txt
 sudo systemctl disable bluetooth
 ```
 
-**systemd drop-in for host-specific startup tuning** -- The managed unit owns the generic restart policy (`Restart=always`, `RestartSec=5`). If this Pi is mostly running Aurotrone, add a service drop-in for host-specific startup settings only:
+**systemd drop-in for host-specific startup tuning** -- The managed unit owns the generic restart policy (`Restart=always`, `RestartSec=5`). If this Pi is mostly running Max, add a service drop-in for host-specific startup settings only:
 
 ```bash
-systemctl --user edit aurotrone-gateway.service
+systemctl --user edit max-gateway.service
 ```
 
 ```ini
@@ -170,9 +170,9 @@ systemctl --user edit aurotrone-gateway.service
 TimeoutStartSec=90
 ```
 
-Then `systemctl --user daemon-reload && systemctl --user restart aurotrone-gateway.service`. On a headless Pi, also enable lingering once so the user service survives logout: `sudo loginctl enable-linger "$(whoami)"`.
+Then `systemctl --user daemon-reload && systemctl --user restart max-gateway.service`. On a headless Pi, also enable lingering once so the user service survives logout: `sudo loginctl enable-linger "$(whoami)"`.
 
-Keep `AUROTRONE_NO_RESPAWN` and `NODE_COMPILE_CACHE` out of a launcher-managed
+Keep `MAX_NO_RESPAWN` and `NODE_COMPILE_CACHE` out of a launcher-managed
 Gateway service environment. On affected builds, these settings can leave an
 update unfinished or make it roll back after 20 minutes. If you added them
 earlier, remove their exports from shell startup files and follow
@@ -198,20 +198,20 @@ Since the Pi only runs the gateway, use cloud-hosted API models -- do not run lo
 
 ## ARM binary notes
 
-Most Aurotrone features work on ARM64 without changes (Node.js, Telegram, WhatsApp/Baileys, Chromium). The binaries that occasionally lack ARM builds are typically optional Go/Rust CLI tools shipped by skills. Verify architecture with `uname -m` (should show `aarch64`), then check a missing binary's release page for `linux-arm64` / `aarch64` artifacts before falling back to building from source.
+Most Max features work on ARM64 without changes (Node.js, Telegram, WhatsApp/Baileys, Chromium). The binaries that occasionally lack ARM builds are typically optional Go/Rust CLI tools shipped by skills. Verify architecture with `uname -m` (should show `aarch64`), then check a missing binary's release page for `linux-arm64` / `aarch64` artifacts before falling back to building from source.
 
 ## Persistence and backups
 
-Aurotrone state lives under:
+Max state lives under:
 
-- `~/.aurotrone/` -- `aurotrone.json`, shared and per-agent SQLite auth stores, channel/provider state, sessions.
-- `~/.aurotrone/workspace/` -- agent workspace (SOUL.md, memory, artifacts).
+- `~/.max/` -- `max.json`, shared and per-agent SQLite auth stores, channel/provider state, sessions.
+- `~/.max/workspace/` -- agent workspace (SOUL.md, memory, artifacts).
 
 These survive reboots and benefit from SSD over SD card for both performance and longevity. Create a backup archive with:
 
 ```bash
-aurotrone backup create
-aurotrone backup restore <archive.tar.gz> --target <fresh-directory>
+max backup create
+max backup restore <archive.tar.gz> --target <fresh-directory>
 ```
 
 Absolute symbolic links keep their original target locations, including links
@@ -228,7 +228,7 @@ for the rollback warnings and activation sequence.
 
 **Slow performance** -- Use a USB SSD instead of an SD card. Check for CPU throttling with `vcgencmd get_throttled` (should return `0x0`).
 
-**Service will not start** -- Check logs with `journalctl --user -u aurotrone-gateway.service --no-pager -n 100` and run `aurotrone doctor --non-interactive`. If this is a headless Pi, also verify lingering is enabled: `sudo loginctl enable-linger "$(whoami)"`.
+**Service will not start** -- Check logs with `journalctl --user -u max-gateway.service --no-pager -n 100` and run `max doctor --non-interactive`. If this is a headless Pi, also verify lingering is enabled: `sudo loginctl enable-linger "$(whoami)"`.
 
 **ARM binary issues** -- If a skill fails with "exec format error", check whether the binary has an ARM64 build. Verify architecture with `uname -m` (should show `aarch64`).
 
@@ -238,7 +238,7 @@ for the rollback warnings and activation sequence.
 
 - [Channels](/channels) -- connect Telegram, WhatsApp, Discord, and more
 - [Gateway configuration](/gateway/configuration) -- all config options
-- [Updating](/install/updating) -- keep Aurotrone up to date
+- [Updating](/install/updating) -- keep Max up to date
 
 ## Related
 

@@ -11,7 +11,7 @@ describe("config form primitive union integrity", () => {
   it.each(
     [false, true].flatMap((maskSensitive) => [
       { maskSensitive, initial: undefined },
-      { maskSensitive, initial: "~/.aurotrone/usage-footer.json" },
+      { maskSensitive, initial: "~/.max/usage-footer.json" },
     ]),
   )(
     "renderNode preserves inline objects in ordinary unions (maskSensitive=$maskSensitive, initial=$initial)",

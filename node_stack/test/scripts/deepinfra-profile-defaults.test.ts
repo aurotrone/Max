@@ -1,7 +1,7 @@
-import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
+import { createOpenAICompletionsTransportStreamFn } from "@max/ai/transports";
 import { afterEach, expect, it, vi } from "vitest";
 import { applyExtraParamsToAgent } from "../../src/agents/embedded-agent-runner/extra-params.js";
-import { prepareAurotroneModelProfiles } from "../../src/agents/model-profile.js";
+import { prepareMaxModelProfiles } from "../../src/agents/model-profile.js";
 import { resolveBuiltInModelProfile } from "../../src/agents/model-profiles/built-in.js";
 import { buildAgentRuntimePlan } from "../../src/agents/runtime-plan/build.js";
 import { makeProviderModelFixture } from "../../src/agents/test-helpers/provider-model-fixture.js";
@@ -12,7 +12,7 @@ import { loadBundledPluginFacade } from "../../src/test-utils/bundled-plugin-pub
 const target = { provider: "deepinfra", modelId: "Anthropic/Claude-Sonnet-4-6" };
 const baseUrl = "https://api.deepinfra.com/v1/openai";
 const proxyUrl = "https://proxy.example/v1";
-const profileId = "aurotrone/deepinfra-anthropic";
+const profileId = "max/deepinfra-anthropic";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -34,13 +34,13 @@ it("limits the DeepInfra cache class to embedded Anthropic chat", async () => {
   for (const [overrides, expected] of [
     [{}, profileId],
     [{ canonicalModelId: "anthropic/future-model" }, profileId],
-    [{ canonicalModelId: "other/anthropic/claude" }, "aurotrone/base"],
-    [{ canonicalModelId: "alias", catalogCanonicalModelId: target.modelId }, "aurotrone/base"],
+    [{ canonicalModelId: "other/anthropic/claude" }, "max/base"],
+    [{ canonicalModelId: "alias", catalogCanonicalModelId: target.modelId }, "max/base"],
     [{ catalogCanonicalModelId: "other/alias" }, profileId],
-    [{ canonicalModelId: "x-ai/grok-4" }, "aurotrone/base"],
-    [{ canonicalModelId: "anthropic/gpt-5" }, "aurotrone/gpt-5"],
-    [{ providerId: "custom" }, "aurotrone/base"],
-    [{ runtime: "external" }, "aurotrone/base"],
+    [{ canonicalModelId: "x-ai/grok-4" }, "max/base"],
+    [{ canonicalModelId: "anthropic/gpt-5" }, "max/gpt-5"],
+    [{ providerId: "custom" }, "max/base"],
+    [{ runtime: "external" }, "max/base"],
   ] as const) {
     const selected = resolveBuiltInModelProfile({ ...context, ...overrides }, undefined, plugin);
     expect(selected.resolved.profileId).toBe(expected);
@@ -178,7 +178,7 @@ it.each([
 );
 
 function alternateProfile() {
-  return prepareAurotroneModelProfiles(
+  return prepareMaxModelProfiles(
     {
       schemaVersion: 2,
       profiles: [

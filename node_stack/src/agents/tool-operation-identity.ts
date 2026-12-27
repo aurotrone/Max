@@ -1,8 +1,8 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
-const operationSet = Symbol.for("aurotrone.toolPolicyOperations");
-const operationResolver = Symbol.for("aurotrone.toolPolicyOperationResolver");
+const operationSet = Symbol.for("max.toolPolicyOperations");
+const operationResolver = Symbol.for("max.toolPolicyOperationResolver");
 type ToolOperationResolver = (input: unknown) => string | undefined;
 type Named = {
   name: string;
@@ -10,7 +10,7 @@ type Named = {
   [operationResolver]?: ToolOperationResolver;
 };
 const sets = resolveGlobalSingleton(
-  Symbol.for("aurotrone.toolPolicyOperationSets"),
+  Symbol.for("max.toolPolicyOperationSets"),
   () => new WeakMap<symbol, readonly string[]>(),
 );
 export function boundToolOperations(tool: Named): readonly string[] | undefined {

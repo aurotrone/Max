@@ -9,7 +9,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.unstubAllEnvs());
 
 it("propagates a bundled channel doctor artifact's own initialization failure", async () => {
-  const bundledPluginsDir = tempDirs.make("aurotrone-channel-doctor-artifact-");
+  const bundledPluginsDir = tempDirs.make("max-channel-doctor-artifact-");
   const pluginId = "fixture-doctor-contract-failure";
   const pluginDir = path.join(bundledPluginsDir, pluginId);
   const message = "Unable to resolve bundled plugin public surface synthetic dependency failure";
@@ -19,9 +19,9 @@ it("propagates a bundled channel doctor artifact's own initialization failure", 
     path.join(pluginDir, "doctor-contract-api.cjs"),
     `throw new Error(${JSON.stringify(message)});\n`,
   );
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledPluginsDir);
-  vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "0");
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledPluginsDir);
+  vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "0");
 
   await using cache = createPluginCache();
   withPluginCache(cache, () => {

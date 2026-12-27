@@ -22,7 +22,7 @@ export type TemplatesAddOptions = TemplatesDevOptions & {
 export type TemplatesReleaseOptions = { yes?: boolean };
 
 export function registerTemplatesCli(program: Command) {
-  const templates = program.command("templates").description("Author and add Aurotrone Templates");
+  const templates = program.command("templates").description("Author and add Max Templates");
 
   templates
     .command("create")

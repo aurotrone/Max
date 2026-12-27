@@ -41,8 +41,8 @@ export const LAB_FEATURES = (
     },
     {
       ...BOOLEAN_GATE,
-      id: "aurotroneId",
-      configPath: ["gateway", "aurotroneId", "enabled"],
+      id: "maxId",
+      configPath: ["gateway", "maxId", "enabled"],
       resetScope: null,
     },
     {

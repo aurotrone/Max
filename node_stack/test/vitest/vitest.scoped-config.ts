@@ -183,7 +183,7 @@ export function createScopedVitestConfig(
     exclude?: string[];
     execArgv?: string[];
     argv?: string[];
-    includeAurotroneRuntimeSetup?: boolean;
+    includeMaxRuntimeSetup?: boolean;
     isolate?: boolean;
     name?: string;
     fileParallelism?: boolean;
@@ -202,7 +202,7 @@ export function createScopedVitestConfig(
   const scopedDir = options?.dir;
   const resolvedScopedDir = scopedDir ? path.join(repoRoot, scopedDir) : undefined;
   const env = options?.env;
-  const externalIncludePatterns = loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", env);
+  const externalIncludePatterns = loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", env);
   const includeFromEnv = options?.intersectIncludeFile
     ? intersectIncludePatterns(include, externalIncludePatterns, matchesVitestGlob)
     : externalIncludePatterns;
@@ -228,7 +228,7 @@ export function createScopedVitestConfig(
     ...new Set([
       ...(baseTest.setupFiles ?? []),
       ...(options?.setupFiles ?? []),
-      ...(options?.includeAurotroneRuntimeSetup === false ? [] : ["test/setup-aurotrone-runtime.ts"]),
+      ...(options?.includeMaxRuntimeSetup === false ? [] : ["test/setup-max-runtime.ts"]),
     ]),
   ].map(resolveRepoRootPath);
   const useNonIsolatedRunner = options?.useNonIsolatedRunner ?? !isolate;

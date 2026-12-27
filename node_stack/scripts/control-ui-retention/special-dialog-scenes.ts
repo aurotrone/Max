@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { expect } from "vitest";
 import { controlUiE2eBuiltModuleRequest } from "../../ui/src/e2e/control-ui-built-module.test-support.ts";
@@ -9,12 +9,12 @@ import { baseScenario, type Scene } from "../control-ui-parity/scenarios.ts";
 const chat = {
   route: "chat",
   path: `/chat?session=${sessionKey}`,
-  ready: "aurotrone-chat-pane",
+  ready: "max-chat-pane",
 } as const;
 const newSession = {
   route: "new-session",
   path: "/new",
-  ready: "aurotrone-new-session-page",
+  ready: "max-new-session-page",
 } as const;
 const usageSeeded = new WeakSet<Page>();
 const privateSeeded = new WeakSet<Page>();
@@ -25,7 +25,7 @@ export const specialDialogScenes: Scene[] = [
   {
     route: "skills",
     path: "/skills?aurohub=%40fixture%2Fguide",
-    ready: "aurotrone-skills-page",
+    ready: "max-skills-page",
     id: "dialog-aurohub-skill-detail",
     label: "AuroHub skill details",
     scenario: {
@@ -66,7 +66,7 @@ export const specialDialogScenes: Scene[] = [
     prepare: async (page, gateway) => {
       if (!usageSeeded.has(page)) {
         const sentBefore = (await gateway.getRequests("chat.send")).length;
-        const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
+        const pane = page.locator("max-chat-pane.chat-pane-cache__pane--active");
         await pane
           .locator(".agent-chat__composer-combobox textarea")
           .fill("Synthetic usage-limit request.");
@@ -153,7 +153,7 @@ export const specialDialogScenes: Scene[] = [
       if (!paletteIntercepted.has(page)) {
         const moduleRequest = controlUiE2eBuiltModuleRequest(
           "ui/src/components/command-palette.tsx",
-          path.resolve(process.env.AUROTRONE_RETENTION_BUNDLE ?? "dist/control-ui"),
+          path.resolve(process.env.MAX_RETENTION_BUNDLE ?? "dist/control-ui"),
         );
         await page.route("**/*", async (route) => {
           if (route.request().method() === "HEAD") {
@@ -166,7 +166,7 @@ export const specialDialogScenes: Scene[] = [
         paletteIntercepted.add(page);
       }
       await page.keyboard.press("ControlOrMeta+K");
-      const error = page.locator("aurotrone-modal-dialog .lazy-view-error");
+      const error = page.locator("max-modal-dialog .lazy-view-error");
       await error.waitFor();
       await expect
         .poll(() => error.textContent())

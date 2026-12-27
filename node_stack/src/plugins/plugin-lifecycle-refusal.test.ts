@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { writePersistedInstalledPluginIndexInstallRecordsWithLease } from "./installed-plugin-index-records.js";
 import { readPersistedInstalledPluginIndex } from "./installed-plugin-index-store.js";
 import { withPluginLifecycleLease } from "./plugin-lifecycle-lease.js";
@@ -8,7 +8,7 @@ describe("shared plugin lifecycle authority refusal", () => {
   it.each([new Error("one-shot caller refusal"), undefined])(
     "keeps the first nested caller refusal across outer effects (%s)",
     async (failure) => {
-      await withAurotroneTestState({ label: "shared-plugin-refusal" }, async (state) => {
+      await withMaxTestState({ label: "shared-plugin-refusal" }, async (state) => {
         let checks = 0;
         await withPluginLifecycleLease({ env: state.env }, async (outer) => {
           await expect(
@@ -50,7 +50,7 @@ describe("shared plugin lifecycle authority refusal", () => {
   );
 
   it("does not turn an ordinary nested operation error into authority refusal", async () => {
-    await withAurotroneTestState({ label: "plugin-operation-error" }, async (state) => {
+    await withMaxTestState({ label: "plugin-operation-error" }, async (state) => {
       const failure = new Error("download failed");
       await withPluginLifecycleLease({ env: state.env }, async (outer) => {
         await expect(

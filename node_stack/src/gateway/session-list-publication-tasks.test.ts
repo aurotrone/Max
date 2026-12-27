@@ -4,7 +4,7 @@ import {
   replaceSessionEntrySync,
 } from "../config/sessions/session-accessor.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import {
   disposeSessionReadContexts,
@@ -14,7 +14,7 @@ import {
 import { roleClient, rolePolicyConfig } from "./session-sharing.test-utils.js";
 
 it("classifies deployed publication tasks across cold reads without hiding ordinary spawns", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const parent = "agent:main:dashboard:publication-parent";
     const suffixes = [
       "github-00000000-0000-8000-8000-000000000001",

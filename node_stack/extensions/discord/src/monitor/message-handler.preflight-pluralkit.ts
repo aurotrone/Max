@@ -1,4 +1,4 @@
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import type { DiscordPluralKitConfig, PluralKitMessageInfo } from "../pluralkit.js";
 import { loadPluralKitRuntime } from "./message-handler.preflight-runtime.js";
 import type { DiscordMessageEvent } from "./message-handler.preflight.types.js";

@@ -21,8 +21,8 @@ import {
 
 function recoveryCommands(env: NodeJS.ProcessEnv) {
   return [
-    formatCliCommand("aurotrone gateway install --force", env),
-    formatCliCommand("aurotrone gateway restart", env),
+    formatCliCommand("max gateway install --force", env),
+    formatCliCommand("max gateway restart", env),
   ] as const;
 }
 
@@ -40,7 +40,7 @@ type ServiceFacts = { packageRoot?: string; owned: boolean; writable: boolean; r
 type InspectService = (root: string) => Promise<ServiceFacts | undefined>;
 
 function parsePnpmPackageHome(root: string) {
-  const match = /^(.+)[/\\](?:store|global)[/\\](v\d+)[/\\].+[/\\]node_modules[/\\]aurotrone$/u.exec(
+  const match = /^(.+)[/\\](?:store|global)[/\\](v\d+)[/\\].+[/\\]node_modules[/\\]max$/u.exec(
     root,
   );
   return match ? { home: match[1]!, layout: match[2]! } : undefined;
@@ -59,7 +59,7 @@ async function inspectPnpmSwitch(
   const service = await inspectService(realRoot);
   const previous = service?.packageRoot ? parsePnpmPackageHome(service.packageRoot) : undefined;
   const previousVersion =
-    service?.packageRoot && (await readPackageName(service.packageRoot)) === "aurotrone"
+    service?.packageRoot && (await readPackageName(service.packageRoot)) === "max"
       ? await readPackageVersion(service.packageRoot)
       : null;
   if (
@@ -112,9 +112,9 @@ async function inspectShippedRestartGate(params: {
 }): Promise<{ runId: string } | { skip: string } | undefined> {
   const { env } = params;
   if (
-    !isTruthyEnvValue(env.AUROTRONE_UPDATE_IN_PROGRESS) ||
-    env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR !== "0" ||
-    env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION !== "0"
+    !isTruthyEnvValue(env.MAX_UPDATE_IN_PROGRESS) ||
+    env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR !== "0" ||
+    env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION !== "0"
   ) {
     return undefined;
   }
@@ -154,10 +154,10 @@ function withoutUpdaterMarkers(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return Object.fromEntries(
     Object.entries(env).filter(
       ([key]) =>
-        !key.startsWith("AUROTRONE_UPDATE_") &&
-        key !== "AUROTRONE_SERVICE_REPAIR_POLICY" &&
-        key !== "AUROTRONE_COMPATIBILITY_HOST_VERSION" &&
-        key !== "AUROTRONE_CONTROL_PLANE_UPDATE_SENTINEL_META",
+        !key.startsWith("MAX_UPDATE_") &&
+        key !== "MAX_SERVICE_REPAIR_POLICY" &&
+        key !== "MAX_COMPATIBILITY_HOST_VERSION" &&
+        key !== "MAX_CONTROL_PLANE_UPDATE_SENTINEL_META",
     ),
   );
 }

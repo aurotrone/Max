@@ -1,6 +1,6 @@
 import path from "node:path";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import type { PluginDoctorRecoveryCliContext } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
+import type { PluginDoctorRecoveryCliContext } from "max/plugin-sdk/runtime-doctor-migrations";
 import {
   listMatrixCryptoUnsafeState,
   recoverMatrixCryptoUnsafeState,
@@ -67,7 +67,7 @@ export function registerMatrixDoctorCommands(
         stateRuntime,
       });
       console.log(
-        `Matrix crypto refusal cleared for account ${account}. Run aurotrone update repair (or aurotrone doctor --fix) to finish pending migrations, then restart the Gateway.`,
+        `Matrix crypto refusal cleared for account ${account}. Run max update repair (or max doctor --fix) to finish pending migrations, then restart the Gateway.`,
       );
     });
 }

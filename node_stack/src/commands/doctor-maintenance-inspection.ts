@@ -1,7 +1,7 @@
 import { formatCliCommand } from "../cli/command-format.js";
 import type { PreManagedServiceStop } from "../cli/update-cli/update-command-service-maintenance.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasGatewayServiceStopUnsafeError } from "../daemon/service-inspection-error.js";
 import { isErrno } from "../infra/errno.js";
 import { collectNestedErrorCandidates } from "../infra/error-graph-internal.js";
@@ -21,11 +21,11 @@ import {
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import type { RuntimeEnv } from "../runtime.js";
 import {
-  executeExistingAurotroneStateRead,
+  executeExistingMaxStateRead,
   withArtifactPreservingStateReads,
-} from "../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { UpdateSchemaRefusalError } from "../state/aurotrone-update-schema-refusal.js";
+} from "../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { UpdateSchemaRefusalError } from "../state/max-update-schema-refusal.js";
 
 export async function readOfflineAppOwnedDoctorInspection(
   error: unknown,
@@ -80,9 +80,9 @@ export async function readDoctorGatewayOwnerLease(
   env: NodeJS.ProcessEnv,
   signal: AbortSignal,
 ): Promise<GatewayOwnerLeaseIdentity | undefined> {
-  const options = { env: { ...env }, path: resolveAurotroneStateSqlitePath(env) };
+  const options = { env: { ...env }, path: resolveMaxStateSqlitePath(env) };
   const reply = await withArtifactPreservingStateReads(() =>
-    executeExistingAurotroneStateRead(
+    executeExistingMaxStateRead(
       options,
       { type: "gatewayOwnerLease.read", schemaMaintenance: true },
       { current: true, signal },
@@ -168,12 +168,12 @@ export async function reportDoctorReadOnlyFilesystemError(
     typeof failure.path === "string" ? quote(failure.path) : "an unreported target path";
   const outputRuntime = runtime ?? (await import("../runtime.js")).defaultRuntime;
   outputRuntime.error(
-    `Doctor encountered a read-only filesystem (EROFS): ${quote(operation)} at ${target}.\nProvide a writable mount covering the affected path; changing ownership or file modes alone cannot fix a read-only mount. Docker writable-storage layout: https://docs.aurotrone.ai/install/docker#read-only-container-root`,
+    `Doctor encountered a read-only filesystem (EROFS): ${quote(operation)} at ${target}.\nProvide a writable mount covering the affected path; changing ownership or file modes alone cannot fix a read-only mount. Docker writable-storage layout: https://docs.max.ai/install/docker#read-only-container-root`,
   );
 }
 
 export async function assertDoctorMaintenanceReady(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
   log: (message: string) => void,
   databaseTargets?: readonly { path: string; realPath?: string }[],
@@ -183,10 +183,10 @@ export async function assertDoctorMaintenanceReady(
   const { assertSessionStoreMigrationComplete } =
     await import("../config/sessions/startup-migration.js");
   assertSessionStoreMigrationComplete({ cfg, env, operation: "doctor" });
-  const { assertAurotroneDatabasesReady } = await import("../state/aurotrone-database-preflight.js");
+  const { assertMaxDatabasesReady } = await import("../state/max-database-preflight.js");
   const { resolveConfiguredAgentDatabaseTargets } = await import("../config/sessions/targets.js");
   try {
-    await assertAurotroneDatabasesReady({
+    await assertMaxDatabasesReady({
       env,
       config: cfg,
       operation: "doctor",
@@ -246,11 +246,11 @@ export function assertDoctorMaintenanceInspection(
   const detail =
     inspection.blockMessage ??
     inspection.serviceMutationSkipMessage ??
-    `Gateway service ownership or shutdown could not be verified. Run ${formatCliCommand("aurotrone gateway status --deep", env)} and stop it through its service owner before retrying.`;
+    `Gateway service ownership or shutdown could not be verified. Run ${formatCliCommand("max gateway status --deep", env)} and stop it through its service owner before retrying.`;
   const guidance =
     kind === "foreign"
-      ? `Run ${formatCliCommand("aurotrone gateway status --deep", env)} to find the Gateway installation. If an operator-owned launcher override points there, update or remove that override; reinstalling alone will not fix it. Inspect systemd overrides with systemctl cat (--user for user services). The service was left unchanged.`
-      : `Stop the Gateway service and other Aurotrone processes using this state, then run ${formatCliCommand("aurotrone doctor --fix", env)} from an independent shell.`;
+      ? `Run ${formatCliCommand("max gateway status --deep", env)} to find the Gateway installation. If an operator-owned launcher override points there, update or remove that override; reinstalling alone will not fix it. Inspect systemd overrides with systemctl cat (--user for user services). The service was left unchanged.`
+      : `Stop the Gateway service and other Max processes using this state, then run ${formatCliCommand("max doctor --fix", env)} from an independent shell.`;
   throw new DoctorMaintenanceRefusalError(
     `Doctor could not enter maintenance. Error: ${detail} ${guidance}`,
     { kind: "data-at-risk", reason: "gateway-state-unverified" },

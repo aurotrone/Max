@@ -1,11 +1,11 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it } from "vitest";
 import {
   buildAgentRunTerminalOutcome,
   type AgentRunTerminalOutcome,
 } from "../../agents/agent-run-terminal-outcome.js";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
 import { migrateLegacyMainSessionKeys } from "./legacy-main-session-migration.js";
 import {
   databasePath,
@@ -68,7 +68,7 @@ function createInputHandoff(sharedStore = false) {
     path: target.databasePath,
   });
   const rows = (target: ClaimTarget) =>
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       ({ db }) => ({
         pending: db
           .prepare("SELECT * FROM session_pending_inputs WHERE session_key = ? ORDER BY seq")
@@ -130,7 +130,7 @@ function createInputHandoff(sharedStore = false) {
     return receipt;
   };
   const setCompletedAt = (target: ClaimTarget, completedAt: number) =>
-    runAurotroneAgentWriteTransaction(({ db }) => {
+    runMaxAgentWriteTransaction(({ db }) => {
       db.prepare("UPDATE session_input_completions SET completed_at = ? WHERE session_key = ?").run(
         completedAt,
         target.key,
@@ -161,7 +161,7 @@ describe("legacy main session input handoff", () => {
     const queued = await f.accept(f.source, "queued");
     const cancelled = await f.accept(f.source, "cancelled", { disposition: "cancelled" });
     const consumed = await f.accept(f.source, "consumed", { collected: true });
-    runAurotroneAgentWriteTransaction(({ db }) => {
+    runMaxAgentWriteTransaction(({ db }) => {
       db.prepare("UPDATE session_pending_inputs SET state = 'queued' WHERE input_id = ?").run(
         queued.inputId,
       );

@@ -4,21 +4,21 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { createEmbeddedLobsterRunner } from "./lobster-runner.js";
 
 const profile = vi.hoisted(() => ({ value: "dynamic-execution" }));
-vi.mock("aurotrone/plugin-sdk/runtime-profile", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-profile")>()),
+vi.mock("max/plugin-sdk/runtime-profile", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-profile")>()),
   getRuntimeExecutionProfile: () => profile.value,
 }));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.unstubAllEnvs());
 
 it("validates fixed contracts and Unicode lengths without runtime code generation", () => {
-  const core = createRequire(import.meta.url).resolve("@aurotrone/lobster/core");
+  const core = createRequire(import.meta.url).resolve("@max/lobster/core");
   execFileSync(
     process.execPath,
     [

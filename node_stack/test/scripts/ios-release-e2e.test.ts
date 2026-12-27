@@ -128,8 +128,8 @@ vi.mock("../../scripts/lib/ios-simulator-headroom.js", async (importOriginal) =>
   ...(await importOriginal<typeof import("../../scripts/lib/ios-simulator-headroom.js")>()),
   waitForIOSSimulatorHeadroom: nativeMocks.headroom,
 }));
-vi.mock("../helpers/aurotrone-test-instance.js", () => ({
-  createAurotroneTestInstance: nativeMocks.gateway,
+vi.mock("../helpers/max-test-instance.js", () => ({
+  createMaxTestInstance: nativeMocks.gateway,
 }));
 vi.mock("../../src/gateway/call.js", () => ({ callGateway: nativeMocks.rpc }));
 
@@ -251,7 +251,7 @@ it.each([false, true])(
     const args = compatibility
       ? [
           "--candidate-root",
-          ".aurotrone/tmp/missing-candidate",
+          ".max/tmp/missing-candidate",
           "--harness-sha",
           "1".repeat(40),
           ...clientSourceArgs,
@@ -619,7 +619,7 @@ describe("release qualification workflow authority", () => {
         : vi.fn().mockResolvedValue(artifacts);
       const execution: unknown = runInNewContext(`(async () => { ${step.with.script} })()`, {
         github: { rest: { actions: { listWorkflowRunArtifacts } }, paginate },
-        context: { repo: { owner: "aurotrone", repo: "aurotrone" }, runId: 123 },
+        context: { repo: { owner: "max", repo: "max" }, runId: 123 },
         core: { setOutput: (name: string, value: string) => outputs.set(name, value) },
         process: {
           env: {
@@ -631,8 +631,8 @@ describe("release qualification workflow authority", () => {
       });
       await execution;
       expect(paginate).toHaveBeenCalledWith(listWorkflowRunArtifacts, {
-        owner: "aurotrone",
-        repo: "aurotrone",
+        owner: "max",
+        repo: "max",
         run_id: 123,
         name: selectionArtifact.name,
         per_page: 100,
@@ -774,7 +774,7 @@ describe("release qualification workflow authority", () => {
     const output = path.join(root, "outputs");
     const sha = "a".repeat(40);
     const target = "target" in options ? options.target : sha;
-    const repository = "aurotrone/aurotrone";
+    const repository = "max/Max";
     const ref = "refs/heads/main";
     const first = qualificationSteps[0];
     expect(first.id).toBe("start");
@@ -913,7 +913,7 @@ describe("release qualification workflow authority", () => {
     expect(verify.run).toContain('[[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]');
     expect(verify.run).toContain("test -f scripts/ios-release-e2e.ts");
     expect(verify.if).toBeUndefined();
-    expect(workflow.jobs.qualify.env.AUROTRONE_CI_SIMSLIM_BINARY).toBeUndefined();
+    expect(workflow.jobs.qualify.env.MAX_CI_SIMSLIM_BINARY).toBeUndefined();
     const upload = requiredWorkflowStep(steps, "Upload sanitized proof only");
     expect(upload.if).toBe("always()");
     expect(upload.with.path.trim().split(/\r?\n/u)).toEqual([
@@ -972,12 +972,12 @@ fs.writeFileSync(process.env.FIXTURE_RECORD, JSON.stringify({
   pid: process.pid,
   stepPid: Number(process.env.FIXTURE_STEP_PID),
   args: process.argv.slice(2),
-  diagnostics: process.env.AUROTRONE_IOS_RESOURCE_DIAGNOSTICS,
-  snapshots: process.env.AUROTRONE_SNAPSHOT_DIAGNOSTICS,
-  startupProbe: process.env.AUROTRONE_SNAPSHOT_STARTUP_PROBE,
-  deviceFamily: process.env.AUROTRONE_SNAPSHOT_DEVICE_FAMILY,
-  skipWatch: process.env.AUROTRONE_SNAPSHOT_SKIP_WATCH,
-  phasePath: process.env.AUROTRONE_IOS_RESOURCE_PHASE_PATH,
+  diagnostics: process.env.MAX_IOS_RESOURCE_DIAGNOSTICS,
+  snapshots: process.env.MAX_SNAPSHOT_DIAGNOSTICS,
+  startupProbe: process.env.MAX_SNAPSHOT_STARTUP_PROBE,
+  deviceFamily: process.env.MAX_SNAPSHOT_DEVICE_FAMILY,
+  skipWatch: process.env.MAX_SNAPSHOT_SKIP_WATCH,
+  phasePath: process.env.MAX_IOS_RESOURCE_PHASE_PATH,
 }));
 process.exitCode = 23;
 `,
@@ -1130,16 +1130,16 @@ it("preserves exact capability phases without retaining surrounding native text"
   ]) {
     expect(
       summarizeXcodeFailure(
-        `private-host.internal: AUROTRONE_CAPABILITY_RESULT notifications failed:${phase} 2001:db8::19`,
+        `private-host.internal: MAX_CAPABILITY_RESULT notifications failed:${phase} 2001:db8::19`,
       ),
-    ).toEqual([`xcode-message:AUROTRONE_CAPABILITY_RESULT notifications failed:${phase}`]);
+    ).toEqual([`xcode-message:MAX_CAPABILITY_RESULT notifications failed:${phase}`]);
   }
   expect(
-    summarizeXcodeFailure("AUROTRONE_CAPABILITY_RESULT notifications failed:private-value"),
+    summarizeXcodeFailure("MAX_CAPABILITY_RESULT notifications failed:private-value"),
   ).toEqual([]);
   expect(
-    summarizeXcodeFailure("AUROTRONE_CAPABILITY_RESULT notifications failed:delivery secret"),
-  ).toEqual(["xcode-message:AUROTRONE_CAPABILITY_RESULT notifications failed:delivery"]);
+    summarizeXcodeFailure("MAX_CAPABILITY_RESULT notifications failed:delivery secret"),
+  ).toEqual(["xcode-message:MAX_CAPABILITY_RESULT notifications failed:delivery"]);
   expect(
     summarizeXcodeFailure(
       "** BUILD FAILED ** private-host.internal\n** BUILD FAILED ** 2001:db8::19",
@@ -1187,7 +1187,7 @@ it.each(
               prepare: async () => {},
               testCapabilities: async () => ({ testNodes: [{
                 nodeType: "UI test bundle",
-                name: "AurotroneUITests",
+                name: "MaxUITests",
                 children: ["testNetworkPathAndLoopback", "testNotificationCenterDeliveryAndRemoval"]
                   .map(name => ({ nodeType: "Test Case",
                     nodeIdentifier: "SimulatorCapabilityFidelityUITests/" + name + "()",
@@ -1374,7 +1374,7 @@ it.each([
   const simulatorTiming = scenario.startsWith("simulator-timing");
   const capabilitySuite = scenario.startsWith("capability-");
   vi.stubEnv(
-    "AUROTRONE_CI_SIMSLIM_BINARY",
+    "MAX_CI_SIMSLIM_BINARY",
     simulatorTiming || capabilitySuite ? "/fixture/simslim" : "",
   );
   const instances: { cleanup: ReturnType<typeof vi.fn> }[] = [];
@@ -1412,8 +1412,8 @@ it.each([
       installedGatewayPath = isolatedGateway.cwd;
       return isolatedGateway;
     }
-    installedGatewayPath = path.join(options.installDir, "node_modules/aurotrone");
-    return { cwd: installedGatewayPath, entrypoint: ["aurotrone.mjs"], identity: gatewayIdentity };
+    installedGatewayPath = path.join(options.installDir, "node_modules/max");
+    return { cwd: installedGatewayPath, entrypoint: ["max.mjs"], identity: gatewayIdentity };
   });
   const preflightCleanup = vi.fn(async () => {
     lifecycle.push("gateway-preflight-cleanup");
@@ -1437,7 +1437,7 @@ it.each([
       throw new Error("native-build-products-incomplete");
     }
     const derivedDataPath = path.join(options.buildDir, "DerivedData");
-    xctestrunPath = path.join(derivedDataPath, "Build/Products/AurotroneUITests.xctestrun");
+    xctestrunPath = path.join(derivedDataPath, "Build/Products/MaxUITests.xctestrun");
     await options.build(derivedDataPath);
     return { derivedDataPath, xctestrunPath, reused: false };
   });
@@ -1510,8 +1510,8 @@ it.each([
       }
       return {
         messages: [
-          { role: "user", content: [{ type: "text", text: "AUROTRONE_E2E_RELAUNCH" }] },
-          { role: "assistant", content: [{ type: "text", text: "AUROTRONE_E2E_FIRST" }] },
+          { role: "user", content: [{ type: "text", text: "MAX_E2E_RELAUNCH" }] },
+          { role: "assistant", content: [{ type: "text", text: "MAX_E2E_FIRST" }] },
         ],
       };
     }
@@ -1615,7 +1615,7 @@ it.each([
   nativeMocks.gateway.mockImplementation(async (options) => {
     expect(options).toMatchObject({
       cwd: installedGatewayPath,
-      entrypoint: separateCandidate ? isolatedGateway.entrypoint : ["aurotrone.mjs"],
+      entrypoint: separateCandidate ? isolatedGateway.entrypoint : ["max.mjs"],
     });
     if (options.name === "ios-release-e2e-preflight") {
       lifecycle.push("gateway-preflight-create");
@@ -1728,16 +1728,16 @@ it.each([
     } else if (args.includes("--version")) {
       stdout.write("simslim 0.11.0");
     } else if (args.includes("scripts/ios-simulator-prepare.sh")) {
-      stderr.write("private simulator output\nAUROTRONE_SIMULATOR_TIM");
+      stderr.write("private simulator output\nMAX_SIMULATOR_TIM");
       stderr.write("ING phase=cold-boot seconds=1.250 exit=0\n");
       stderr.write(
-        `AUROTRONE_SIMULATOR_TIMING phase=configure seconds=2.500 exit=${scenario === "simulator-timing-failure" ? 23 : 0}\n`,
+        `MAX_SIMULATOR_TIMING phase=configure seconds=2.500 exit=${scenario === "simulator-timing-failure" ? 23 : 0}\n`,
       );
       if (scenario === "simulator-timing-failure") {
         return 23;
       }
-      stderr.write("AUROTRONE_SIMULATOR_TIMING phase=ready seconds=3.000 exit=0\n");
-      stderr.write("AUROTRONE_SIMULATOR_TIMING phase=verify seconds=0.125 exit=0\n");
+      stderr.write("MAX_SIMULATOR_TIMING phase=ready seconds=3.000 exit=0\n");
+      stderr.write("MAX_SIMULATOR_TIMING phase=verify seconds=0.125 exit=0\n");
       stderr.write("private simulator output".repeat(1000));
       simulatorReady = true;
     } else if (args.includes("-version")) {
@@ -1825,7 +1825,7 @@ it.each([
       if (capabilitySuite) {
         const products = path.join(args[args.indexOf("-derivedDataPath") + 1]!, "Build/Products");
         mkdirSync(products, { recursive: true });
-        writeFileSync(path.join(products, "AurotroneUITests.xctestrun"), "synthetic test run");
+        writeFileSync(path.join(products, "MaxUITests.xctestrun"), "synthetic test run");
       }
       lifecycle.push("native-build-complete");
     } else if (args.includes("test-without-building")) {
@@ -1837,7 +1837,7 @@ it.each([
       if (scenario.startsWith("capability-test-")) {
         stdout.write(
           "SimulatorCapabilityFidelityUITests.swift:15: Expectation failed: synthetic check\n" +
-            "AUROTRONE_CAPABILITY_RESULT notifications failed:schedule-control\n",
+            "MAX_CAPABILITY_RESULT notifications failed:schedule-control\n",
         );
         stderr.write("fatal: Authorization: Bearer private-native-token\n");
         if (scenario === "capability-test-timeout") {
@@ -1853,8 +1853,8 @@ it.each([
       if (reader) {
         expect(instances[0]?.cleanup).toHaveBeenCalledOnce();
         expect(joinedMocks).toBe(1);
-        expect(options.env.TEST_RUNNER_AUROTRONE_IOS_LIVE_SETUP_CODE).toBe("");
-        expect(options.env.TEST_RUNNER_AUROTRONE_IOS_LIVE_GATEWAY).not.toBe("1");
+        expect(options.env.TEST_RUNNER_MAX_IOS_LIVE_SETUP_CODE).toBe("");
+        expect(options.env.TEST_RUNNER_MAX_IOS_LIVE_GATEWAY).not.toBe("1");
         if (scenario === "reader-failure") {
           return 65;
         }
@@ -1877,15 +1877,15 @@ it.each([
                 input: [
                   {
                     role: "user",
-                    content: prompt("AUROTRONE_E2E_RELAUNCH"),
+                    content: prompt("MAX_E2E_RELAUNCH"),
                   },
                 ],
-                metadata: { title: "AUROTRONE_E2E_FIRST" },
+                metadata: { title: "MAX_E2E_FIRST" },
               },
               { model: "ios-e2e" },
             ]
           : stages.map((stage) => {
-              const marker = `AUROTRONE_E2E_${stage.toUpperCase()}`;
+              const marker = `MAX_E2E_${stage.toUpperCase()}`;
               const missing = scenario === `missing-${stage}`;
               return {
                 model: "ios-e2e",
@@ -1894,14 +1894,14 @@ it.each([
                   { role: "assistant", content: marker },
                   userInput(
                     "[Sun 2026-09-27 21:02 CDT] " +
-                      "Conversation info: ⟦aurotrone:ctx⟧\n```json\n" +
+                      "Conversation info: ⟦max:ctx⟧\n```json\n" +
                       JSON.stringify({ sender: { id: "fixture-owner", name: marker } }) +
                       "\n```\n\n" +
                       (missing ? "No requested marker here." : prompt(marker)),
                   ),
                   userInput(
-                    "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\n" +
-                      "AUROTRONE_E2E_FIRST\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+                    "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\n" +
+                      "MAX_E2E_FIRST\n<<<END_MAX_INTERNAL_CONTEXT>>>",
                   ),
                 ],
                 metadata: { title: marker },
@@ -1940,11 +1940,11 @@ it.each([
               ? "IOS_RELEASE_CHAT_FAILURE second reply draft=true keyboard=true reply=false working=false jump=true foreground=true input=true transcript=true send=false"
               : "IOS_RELEASE_CHAT_FAILURE relaunch reply draft=false keyboard=true reply=false writing=false jump=true foreground=true input=true transcript=true send=false";
         stdout.write(
-          "Test Case '-[AurotroneUITests.AurotroneSnapshotUITests testLiveGatewayPairChatAndRelaunch]' started.\n" +
+          "Test Case '-[MaxUITests.MaxSnapshotUITests testLiveGatewayPairChatAndRelaunch]' started.\n" +
             (failureMessage
-              ? `/private/checkout/AurotroneSnapshotUITests+Chat.swift:1913: error: private ${failureMessage}\n`
-              : "/private/checkout/AurotroneSnapshotUITests+Helpers.swift:350: error: private\n") +
-            "Test Case '-[AurotroneUITests.AurotroneSnapshotUITests testLiveGatewayPairChatAndRelaunch]' failed (99 seconds).\n",
+              ? `/private/checkout/MaxSnapshotUITests+Chat.swift:1913: error: private ${failureMessage}\n`
+              : "/private/checkout/MaxSnapshotUITests+Helpers.swift:350: error: private\n") +
+            "Test Case '-[MaxUITests.MaxSnapshotUITests testLiveGatewayPairChatAndRelaunch]' failed (99 seconds).\n",
         );
         await Promise.resolve();
         nativeCommandActive = false;
@@ -1952,11 +1952,11 @@ it.each([
       }
       if (scenario === "test-timeout-output") {
         stdout.write(
-          "Test Case '-[AurotroneUITests.AurotroneSnapshotUITests testLiveGatewayPairChatAndRelaunch]' started.\n" +
-            "/private/checkout/AurotroneSnapshotUITests.swift:1904: error: private assertion details\n" +
-            "/private/checkout/AurotroneSnapshotUITests.swift:1904: error: repeated private details\n" +
+          "Test Case '-[MaxUITests.MaxSnapshotUITests testLiveGatewayPairChatAndRelaunch]' started.\n" +
+            "/private/checkout/MaxSnapshotUITests.swift:1904: error: private assertion details\n" +
+            "/private/checkout/MaxSnapshotUITests.swift:1904: error: repeated private details\n" +
             "/private/Other.swift:42: error: private details\n" +
-            "Test Case '-[AurotroneUITests.AurotroneSnapshotUITests testLiveGatewayPairChatAndRelaunch]' failed (39.615 seconds).\n",
+            "Test Case '-[MaxUITests.MaxSnapshotUITests testLiveGatewayPairChatAndRelaunch]' failed (39.615 seconds).\n",
         );
         throw commandFailure("ETIMEDOUT");
       }
@@ -1970,9 +1970,9 @@ it.each([
         stdout.write("IOS_RELEASE_CHECKPOINT private-credential\n");
         nativeCommandActive = true;
         stdout.write(
-          "/private/checkout/AurotroneSnapshotUITests+Helpers.swift:401: error: private assertion details\n" +
-            "/private/checkout/AurotroneSnapshotUITests+Helpers.swift:401: error: repeated private details\n" +
-            "/private/checkout/AurotroneSnapshotUITests+Private.swift:42: error: private details\n" +
+          "/private/checkout/MaxSnapshotUITests+Helpers.swift:401: error: private assertion details\n" +
+            "/private/checkout/MaxSnapshotUITests+Helpers.swift:401: error: repeated private details\n" +
+            "/private/checkout/MaxSnapshotUITests+Private.swift:42: error: private details\n" +
             "private teardown details\n".repeat(256),
         );
         stderr.write("TEST FAILED: private setup code and private path\n");
@@ -1999,7 +1999,7 @@ it.each([
       }
       mkdirSync(path.join(appContainer, "Library/Caches"), { recursive: true });
       writeFileSync(
-        path.join(appContainer, "Library/Caches/aurotrone-gateway.log"),
+        path.join(appContainer, "Library/Caches/max-gateway.log"),
         "[2026-09-26T00:00:00.000Z] connect attempt epochMs=123 url=private\n" +
           "[2026-09-26T00:00:00.000Z] gateway connect error: private ] gateway disconnected reason: private\n" +
           "[2026-09-26T00:00:00.000Z] operator gateway connected host=private scheme=private\n" +
@@ -2172,7 +2172,7 @@ it.each([
         expect(nativeMocks.build).toHaveBeenCalledOnce();
         expect(nativeMocks.build.mock.calls[0]?.[0].buildDir).toMatch(/capability-build$/u);
         expect(nativeMocks.build.mock.calls[0]?.[0].identity.buildArgs).toContain(
-          "-only-testing:AurotroneUITests/SimulatorCapabilityFidelityUITests",
+          "-only-testing:MaxUITests/SimulatorCapabilityFidelityUITests",
         );
         expect(proof.nativeBuildKind).toBe("uncached-capabilities");
         expect(proof.gateway).toEqual({
@@ -2181,9 +2181,9 @@ it.each([
         });
         const [build] = commandsWith("build-for-testing");
         expect(build?.args.filter((arg: string) => arg.startsWith("-only-testing:"))).toEqual([
-          "-only-testing:AurotroneUITests/SimulatorCapabilityFidelityUITests",
+          "-only-testing:MaxUITests/SimulatorCapabilityFidelityUITests",
         ]);
-        expect(build?.args[build.args.indexOf("-scheme") + 1]).toBe("AurotroneUITests");
+        expect(build?.args[build.args.indexOf("-scheme") + 1]).toBe("MaxUITests");
         if (!interrupted) {
           expect(proof.fixtures).toEqual(
             containing([
@@ -2219,7 +2219,7 @@ it.each([
               ...(scenario === "capability-test-timeout" ? {} : { exitCode: 65 }),
               context: containing([
                 "xcode-output-unclassified",
-                "xcode-message:AUROTRONE_CAPABILITY_RESULT notifications failed:schedule-control",
+                "xcode-message:MAX_CAPABILITY_RESULT notifications failed:schedule-control",
               ]),
             },
           });
@@ -2301,7 +2301,7 @@ it.each([
       ...(compatibility
         ? { candidateDir: candidateRoot }
         : { selectionDir: path.join(temp, "selection") }),
-      installDir: expect.stringMatching(/\/aurotrone-ios-release-e2e-[^/]+\/gateway$/u),
+      installDir: expect.stringMatching(/\/max-ios-release-e2e-[^/]+\/gateway$/u),
       targetSha: (separateCandidate ? "3" : "1").repeat(40),
       signal: abort.signal,
     });
@@ -2472,9 +2472,9 @@ it.each([
         );
       }
     }
-    expect(JSON.stringify(proof)).not.toMatch(/private|synthetic|AUROTRONE_E2E_|metadata/);
+    expect(JSON.stringify(proof)).not.toMatch(/private|synthetic|MAX_E2E_|metadata/);
     expect(progressSnapshots.length).toBeGreaterThan(0);
-    expect(progressSnapshots.join("\n")).not.toMatch(/private|synthetic|AUROTRONE_E2E_|metadata/);
+    expect(progressSnapshots.join("\n")).not.toMatch(/private|synthetic|MAX_E2E_|metadata/);
     if (
       scenario === "setup-code-join-failure" ||
       scenario === "setup-code-join-cancel" ||
@@ -2493,7 +2493,7 @@ it.each([
       expect(context).toEqual(
         containing([
           ...(scenario === "reply-failure-source-only"
-            ? ["xctest-location:AurotroneSnapshotUITests+Helpers.swift:350"]
+            ? ["xctest-location:MaxSnapshotUITests+Helpers.swift:350"]
             : [
                 scenario === "reply-failure-stable-client"
                   ? "chat-stage:second"
@@ -2548,7 +2548,7 @@ it.each([
       expect(context).not.toContain("app-send-stage:transport-accepted");
       expect(context).not.toContain("app-send-rpc-error:UNKNOWN_CODE");
       expect(historyReadBeforeCommandExit).toBe(true);
-      expect(JSON.stringify(report)).not.toMatch(/private|AUROTRONE_E2E_|metadata/);
+      expect(JSON.stringify(report)).not.toMatch(/private|MAX_E2E_|metadata/);
       return;
     }
     if (scenario === "test-timeout-output") {
@@ -2562,7 +2562,7 @@ it.each([
             context: containing([
               "xctest-started",
               "xctest-failed",
-              "xctest-location:AurotroneSnapshotUITests.swift:1904",
+              "xctest-location:MaxSnapshotUITests.swift:1904",
             ]),
           }),
         ],
@@ -2707,14 +2707,14 @@ it.each([
           exitCode: 65,
           context: containing([
             "test-failed",
-            "xctest-location:AurotroneSnapshotUITests+Helpers.swift:401",
+            "xctest-location:MaxSnapshotUITests+Helpers.swift:401",
             expect.stringMatching(/^failure-evidence-at-ms:\d+$/),
           ]),
         },
       ]);
       const context = report.trials[0]?.diagnostics[0]?.context ?? [];
       expect(context.filter((fact) => fact.startsWith("xctest-location:"))).toEqual([
-        "xctest-location:AurotroneSnapshotUITests+Helpers.swift:401",
+        "xctest-location:MaxSnapshotUITests+Helpers.swift:401",
       ]);
       expect(proof.phases).toEqual(
         containing([matching({ operation: "native-test", checkpoint: "second" })]),
@@ -2723,7 +2723,7 @@ it.each([
         true,
       );
       expect(historyReadBeforeCommandExit).toBe(true);
-      expect(JSON.stringify(report)).not.toMatch(/private|AUROTRONE_E2E_|metadata/);
+      expect(JSON.stringify(report)).not.toMatch(/private|MAX_E2E_|metadata/);
       return;
     }
     if (
@@ -2863,7 +2863,7 @@ it.each([
       expect(commandsWith("scripts/e2e/mock-openai-server.mjs")[0]?.cwd).toBe(process.cwd());
     }
     const tests = commandsWith("test-without-building");
-    expect(tests.map(({ env }) => env.TEST_RUNNER_AUROTRONE_IOS_LIVE_SETUP_CODE)).toEqual([
+    expect(tests.map(({ env }) => env.TEST_RUNNER_MAX_IOS_LIVE_SETUP_CODE)).toEqual([
       "synthetic-code-1",
       "",
     ]);

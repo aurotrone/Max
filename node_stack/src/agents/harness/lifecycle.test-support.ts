@@ -1,4 +1,4 @@
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { Model } from "max/plugin-sdk/llm";
 import {
   onTrustedInternalDiagnosticEvent,
   type DiagnosticEventMetadata as Metadata,

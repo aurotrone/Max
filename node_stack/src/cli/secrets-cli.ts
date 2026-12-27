@@ -88,7 +88,7 @@ async function readPlanFile(pathname: string): Promise<SecretsApplyPlan> {
   }
   if (!isSecretsApplyPlan(parsed)) {
     throw new Error(
-      `Invalid secrets plan file: ${pathname}. Scrub settings must be booleans inside plan.options. Generate a fresh plan with ${formatCliCommand("aurotrone secrets configure --plan-out <path>")}.`,
+      `Invalid secrets plan file: ${pathname}. Scrub settings must be booleans inside plan.options. Generate a fresh plan with ${formatCliCommand("max secrets configure --plan-out <path>")}.`,
     );
   }
   return parsed;
@@ -118,7 +118,7 @@ export function registerSecretsCli(program: Command): void {
         rethrowExpectedCliError(err);
         const raw = err instanceof Error ? err.message : String(err);
         const message = raw
-          .replace(/\s*Run [`"]?aurotrone doctor[`"]? for diagnostics\.?/gi, "")
+          .replace(/\s*Run [`"]?max doctor[`"]? for diagnostics\.?/gi, "")
           .replace(/\s+Gateway target:\s+.*$/isu, "")
           .replace(/\s+/g, " ")
           .trim()
@@ -127,7 +127,7 @@ export function registerSecretsCli(program: Command): void {
         defaultRuntime.error(
           danger(
             terminalText`Could not reload secrets because the Gateway did not respond${detail}. Run \`${formatCliCommand(
-              "aurotrone gateway status --deep",
+              "max gateway status --deep",
             )}\` to inspect the active Gateway.`,
           ),
         );
@@ -174,7 +174,7 @@ export function registerSecretsCli(program: Command): void {
         (err) => {
           defaultRuntime.error(
             danger(
-              terminalText`Secrets audit failed: ${formatErrorMessage(err)}. Run ${formatCliCommand("aurotrone doctor")} to inspect config and credential state.`,
+              terminalText`Secrets audit failed: ${formatErrorMessage(err)}. Run ${formatCliCommand("max doctor")} to inspect config and credential state.`,
             ),
           );
         },
@@ -322,7 +322,7 @@ export function registerSecretsCli(program: Command): void {
           (err) => {
             defaultRuntime.error(
               danger(
-                terminalText`Secrets configure failed: ${formatErrorMessage(err)}. Re-run ${formatCliCommand("aurotrone secrets audit")} before applying changes.`,
+                terminalText`Secrets configure failed: ${formatErrorMessage(err)}. Re-run ${formatCliCommand("max secrets audit")} before applying changes.`,
               ),
             );
           },
@@ -359,7 +359,7 @@ export function registerSecretsCli(program: Command): void {
               err instanceof SecretsPlanFileNotFoundError ? err.message : formatErrorMessage(err);
             defaultRuntime.error(
               danger(
-                terminalText`Secrets apply failed: ${message}. Re-run ${formatCliCommand("aurotrone secrets apply --from <path> --dry-run")} to inspect the plan without writing.`,
+                terminalText`Secrets apply failed: ${message}. Re-run ${formatCliCommand("max secrets apply --from <path> --dry-run")} to inspect the plan without writing.`,
               ),
             );
           },

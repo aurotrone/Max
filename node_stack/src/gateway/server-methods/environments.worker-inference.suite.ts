@@ -1,8 +1,8 @@
 import { expect, it, vi } from "vitest";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { gatewayHandlerRequest } from "../request-frame.test-support.js";
 import { createDeviceWorkerRuntime } from "../worker-environments/device-provider.js";
@@ -53,8 +53,8 @@ export function registerWorkerInferenceEnvironmentTests(
   });
 
   it("advertises a named worker-inference device profile using the core provider without allocating", async () => {
-    const root = makeTempDir("aurotrone-environments-named-device-");
-    const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    const root = makeTempDir("max-environments-named-device-");
+    const database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
     const store = await createWorkerEnvironmentStore({ database });
     const config = {
       cloudWorkers: {
@@ -110,7 +110,7 @@ export function registerWorkerInferenceEnvironmentTests(
       expect(store.list()).toEqual([]);
     } finally {
       await service.stop();
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
     }
   });
 }

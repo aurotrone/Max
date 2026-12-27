@@ -1,9 +1,9 @@
 import { App } from "@slack/bolt";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { expect, it, vi } from "vitest";
 import type { SlackMessageEvent } from "../types.js";
 import { createSlackMessageHandler } from "./message-handler.js";
@@ -16,7 +16,7 @@ vi.mock("./message-handler/pipeline.runtime.js", () => ({
 }));
 
 it("updates Slack delay and flushes newly buffered top-level keys before immediate work", async () => {
-  const cfg: AurotroneConfig = { messages: { inbound: { debounceMs: 0 } } };
+  const cfg: MaxConfig = { messages: { inbound: { debounceMs: 0 } } };
   setRuntimeConfigSnapshot(cfg, cfg);
   prepare.mockClear();
   const app = new App({
@@ -38,7 +38,7 @@ it("updates Slack delay and flushes newly buffered top-level keys before immedia
       groupPolicy: "open",
       slashCommand: {
         enabled: false,
-        name: "aurotrone",
+        name: "max",
         ephemeral: true,
         sessionPrefix: "slack:slash",
       },

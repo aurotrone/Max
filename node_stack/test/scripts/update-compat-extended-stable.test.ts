@@ -16,7 +16,7 @@ const deferredOwner = "src/infra/deferred-plugin-migrations.ts";
 
 it("records and bridges a deferred migration first imported after package replacement", async () => {
   const f = fixtureFiles(createTempDir("update-compat-deferred-"));
-  f.json("package.json", { name: "aurotrone", version: "2026.9.36", type: "module" });
+  f.json("package.json", { name: "max", version: "2026.9.36", type: "module" });
   f.json("dist/build-info.json", {
     version: "2026.9.36",
     buildId: "fixture",
@@ -69,8 +69,8 @@ it("records and bridges a deferred migration first imported after package replac
 it("resolves the historical lease dispatch without restoring the storage export", async () => {
   const f = fixtureFiles(createTempDir("update-compat-lease-operation-"));
   f.json("package.json", { type: "module" });
-  const owner = "src/state/aurotrone-state-lease-worker-operation.ts";
-  const previous = "src/state/aurotrone-state-lease-worker-storage.ts";
+  const owner = "src/state/max-state-lease-worker-operation.ts";
+  const previous = "src/state/max-state-lease-worker-storage.ts";
   for (const file of [owner, previous]) {
     f.write(file, fs.readFileSync(new URL("../../" + file, import.meta.url), "utf8"));
   }
@@ -78,7 +78,7 @@ it("resolves the historical lease dispatch without restoring the storage export"
     "dist/current.mjs",
     [
       "//#region " + owner,
-      'export function runWithAurotroneStateLeaseWorker() { return "current lease owner"; }',
+      'export function runWithMaxStateLeaseWorker() { return "current lease owner"; }',
     ].join("\n"),
   );
   writeUpdateCompatibilityChunks({
@@ -99,13 +99,13 @@ it("resolves the historical lease dispatch without restoring the storage export"
                 {
                   importer: "deferred.mjs",
                   owner: deferredOwner,
-                  exports: ["runWithAurotroneStateLeaseWorker"],
+                  exports: ["runWithMaxStateLeaseWorker"],
                 },
               ],
               exports: [
                 {
-                  exported: "runWithAurotroneStateLeaseWorker",
-                  origin: { module: previous, symbol: "runWithAurotroneStateLeaseWorker" },
+                  exported: "runWithMaxStateLeaseWorker",
+                  origin: { module: previous, symbol: "runWithMaxStateLeaseWorker" },
                 },
               ],
             },
@@ -115,24 +115,24 @@ it("resolves the historical lease dispatch without restoring the storage export"
     },
   });
   const legacy = await f.load("dist/lease-abcdefgh.mjs");
-  expect(legacy.runWithAurotroneStateLeaseWorker()).toBe("current lease owner");
+  expect(legacy.runWithMaxStateLeaseWorker()).toBe("current lease owner");
 });
 
 it.each<[string, string[]]>([
-  ["2026.9.36", ["aurotrone-state-worker-store-BZtiP8dt.mjs"]],
+  ["2026.9.36", ["max-state-worker-store-BZtiP8dt.mjs"]],
   [
     "2026.10.33",
     [
-      "aurotrone-state-lease-worker-operation-B_XyhbNh.mjs",
-      "aurotrone-state-worker-store-B3uQGpcH.mjs",
+      "max-state-lease-worker-operation-B_XyhbNh.mjs",
+      "max-state-worker-store-B3uQGpcH.mjs",
       "plugin-lifecycle-lease-D1DZ0UMr.mjs",
     ],
   ],
   [
     "2026.11.6",
     [
-      "aurotrone-state-lease-worker-operation-BhGpcgHT.mjs",
-      "aurotrone-state-worker-store-B_SHxTga.mjs",
+      "max-state-lease-worker-operation-BhGpcgHT.mjs",
+      "max-state-worker-store-B_SHxTga.mjs",
       "plugin-lifecycle-lease-SmNg_dIh.mjs",
     ],
   ],
@@ -186,7 +186,7 @@ it.each([
 ])("bounds the historical worker preload correction: %s", (variant) => {
   const release = previousReleaseInventory.releases.find(({ version }) => version === "2026.10.5")!;
   const f = fixtureFiles(createTempDir("update-compat-preload-"));
-  f.json("package.json", { name: "aurotrone", version: release.version });
+  f.json("package.json", { name: "max", version: release.version });
   f.json("dist/build-info.json", {
     version: release.version,
     buildId: variant === "other build" ? "fixture" : release.buildId,
@@ -194,19 +194,19 @@ it.each([
   });
   const worker =
     variant === "other worker"
-      ? "aurotrone-state-worker-store-abcdefgh.mjs"
-      : "aurotrone-state-worker-store-DyxE_4hz.mjs";
+      ? "max-state-worker-store-abcdefgh.mjs"
+      : "max-state-worker-store-DyxE_4hz.mjs";
   const importer =
     variant === "other importer"
       ? "deferred-plugin-migrations-abcdefgh.mjs"
       : "deferred-plugin-migrations-oPAOg6Gs.mjs";
   const owner = variant === "other owner" ? "src/daemon/other.ts" : deferredOwner;
   const origin =
-    variant === "other origin" ? "src/state/other.ts" : "src/state/aurotrone-state-worker-store.ts";
+    variant === "other origin" ? "src/state/other.ts" : "src/state/max-state-worker-store.ts";
   const fn = variant === "other function" ? "other" : "prepareDeferredPluginMigrationRuntime";
   const prefix: Record<string, string> = {
     assigned: "const result = ",
-    destructured: "const [{ prepareAurotroneStateWorkerRuntime }] = ",
+    destructured: "const [{ prepareMaxStateWorkerRuntime }] = ",
     returned: "return ",
   };
   f.write(
@@ -217,10 +217,10 @@ it.each([
       `\t${prefix[variant] ?? ""}await Promise.all${variant === "optional" ? "?." : ""}([`,
       `\t\timport("./${worker}"),`,
       '\t\timport("./plugin-lifecycle-lease-C4cgpNrr.mjs"),',
-      "\t\tprepareAurotroneStateLeaseWorkerRuntime()",
+      "\t\tprepareMaxStateLeaseWorkerRuntime()",
       "\t]);",
       variant === "also consumed"
-        ? `const { prepareAurotroneStateWorkerRuntime } = await import("./${worker}");`
+        ? `const { prepareMaxStateWorkerRuntime } = await import("./${worker}");`
         : "",
       "}",
     ].join("\n"),
@@ -229,11 +229,11 @@ it.each([
     "dist/plugin-lifecycle-lease-C4cgpNrr.mjs",
     "//#region src/plugins/lease.ts\nexport function lease() {}\n",
   );
-  const retained = ["runAurotroneStateWorkerOperation", "unrelated"];
+  const retained = ["runMaxStateWorkerOperation", "unrelated"];
   const retired = [
-    "inspectAurotroneStateDatabase",
-    "inspectAurotroneStateDatabaseGeneration",
-    "prepareAurotroneStateWorkerRuntime",
+    "inspectMaxStateDatabase",
+    "inspectMaxStateDatabaseGeneration",
+    "prepareMaxStateWorkerRuntime",
   ];
   const all = [...retained, ...retired].toSorted();
   f.write(
@@ -247,7 +247,7 @@ it.each([
   const chunk = recorded.chunks.find((entry) => entry.path === worker);
   const warmup = variant === "discarded" || variant === "also consumed" ? retained : all;
   const requests =
-    variant === "also consumed" ? [warmup, ["prepareAurotroneStateWorkerRuntime"]] : [warmup];
+    variant === "also consumed" ? [warmup, ["prepareMaxStateWorkerRuntime"]] : [warmup];
   expect(chunk?.imports.map((entry) => entry.exports)).toEqual(requests);
   expect(chunk?.exports).toEqual(
     requests

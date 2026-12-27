@@ -4,8 +4,8 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import tls from "node:tls";
 import { pathToFileURL } from "node:url";
-import { GatewayClient, GatewayClientRequestError } from "@aurotrone/gateway-client";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { GatewayClient, GatewayClientRequestError } from "@max/gateway-client";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   QA_EVIDENCE_FILENAME,
   type QaEvidenceSummaryJson,
@@ -20,8 +20,8 @@ import { startClaimedGateway } from "../../../../src/gateway/test-helpers.listen
 import { formatErrorMessage } from "../../../../src/infra/errors.js";
 import { loadGatewayTlsServerRuntime } from "../../../../src/infra/tls/gateway.js";
 import { flushLogger, resetLogger } from "../../../../src/logging/logger.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../../../src/state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../../../src/state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../../../src/state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../../../src/state/max-state-db.paths.js";
 import { captureEnv } from "../../../../src/test-utils/env.js";
 import { acquireTestPortBlock } from "../../../../src/test-utils/port-claims.js";
 import { getFreePort } from "../../../../src/test-utils/ports.js";
@@ -38,19 +38,19 @@ const ENV_KEYS = [
   "HOME",
   ...GATEWAY_STARTUP_MUTATED_ENV_KEYS,
   "NODE_ENV",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_DISABLE_BONJOUR",
-  "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
-  "AUROTRONE_TEST_MINIMAL_GATEWAY",
-  "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
-  "AUROTRONE_SKIP_CANVAS_HOST",
-  "AUROTRONE_SKIP_CHANNELS",
-  "AUROTRONE_SKIP_CRON",
-  "AUROTRONE_SKIP_GMAIL_WATCHER",
-  "AUROTRONE_SKIP_PROVIDERS",
+  "MAX_CONFIG_PATH",
+  "MAX_STATE_DIR",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_DISABLE_BONJOUR",
+  "MAX_DISABLE_BUNDLED_PLUGINS",
+  "MAX_TEST_MINIMAL_GATEWAY",
+  "MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR",
+  "MAX_SKIP_BROWSER_CONTROL_SERVER",
+  "MAX_SKIP_CANVAS_HOST",
+  "MAX_SKIP_CHANNELS",
+  "MAX_SKIP_CRON",
+  "MAX_SKIP_GMAIL_WATCHER",
+  "MAX_SKIP_PROVIDERS",
   "VITEST",
 ] as const;
 
@@ -87,7 +87,7 @@ async function writeDiscoveryProbePlugin(
   await fs.mkdir(pluginDir, { recursive: true });
   await Promise.all([
     fs.writeFile(
-      path.join(pluginDir, "aurotrone.plugin.json"),
+      path.join(pluginDir, "max.plugin.json"),
       `${JSON.stringify(
         {
           id: DISCOVERY_PLUGIN_ID,
@@ -299,10 +299,10 @@ export async function runGatewayTlsPinningProof(
   signal?: AbortSignal,
 ): Promise<GatewayTlsPinningProof> {
   const environment = captureEnv([...ENV_KEYS]);
-  const runtimeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-tls-pinning-"));
+  const runtimeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-gateway-tls-pinning-"));
   const stateDir = path.join(runtimeRoot, "state");
-  const databasePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const databasePath = resolveMaxStateSqlitePath({ MAX_STATE_DIR: stateDir });
+  const configPath = path.join(stateDir, "max.json");
   const certPath = path.join(runtimeRoot, "tls", "gateway-cert.pem");
   const keyPath = path.join(runtimeRoot, "tls", "gateway-key.pem");
   const pluginDir = path.join(runtimeRoot, "discovery-plugin");
@@ -316,20 +316,20 @@ export async function runGatewayTlsPinningProof(
   async function runProof(): Promise<GatewayTlsPinningProof> {
     process.once(advertisementReadyEvent, advertisementReady.resolve);
     process.env.HOME = runtimeRoot;
-    process.env.AUROTRONE_CONFIG_PATH = configPath;
-    process.env.AUROTRONE_STATE_DIR = stateDir;
-    delete process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
-    process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
-    delete process.env.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR;
-    delete process.env.AUROTRONE_TEST_MINIMAL_GATEWAY;
-    process.env.AUROTRONE_SKIP_BROWSER_CONTROL_SERVER = "1";
-    process.env.AUROTRONE_SKIP_CANVAS_HOST = "1";
-    process.env.AUROTRONE_SKIP_CHANNELS = "1";
-    process.env.AUROTRONE_SKIP_CRON = "1";
-    process.env.AUROTRONE_SKIP_GMAIL_WATCHER = "1";
-    process.env.AUROTRONE_SKIP_PROVIDERS = "1";
+    process.env.MAX_CONFIG_PATH = configPath;
+    process.env.MAX_STATE_DIR = stateDir;
+    delete process.env.MAX_BUNDLED_PLUGINS_DIR;
+    process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
+    delete process.env.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR;
+    delete process.env.MAX_TEST_MINIMAL_GATEWAY;
+    process.env.MAX_SKIP_BROWSER_CONTROL_SERVER = "1";
+    process.env.MAX_SKIP_CANVAS_HOST = "1";
+    process.env.MAX_SKIP_CHANNELS = "1";
+    process.env.MAX_SKIP_CRON = "1";
+    process.env.MAX_SKIP_GMAIL_WATCHER = "1";
+    process.env.MAX_SKIP_PROVIDERS = "1";
     delete process.env.NODE_ENV;
-    delete process.env.AUROTRONE_DISABLE_BONJOUR;
+    delete process.env.MAX_DISABLE_BONJOUR;
     delete process.env.VITEST;
     await writeDiscoveryProbePlugin(pluginDir, advertisementPath, advertisementReadyEvent);
 
@@ -669,7 +669,7 @@ export async function runGatewayTlsPinningProof(
     runProof,
     async () => {
       await server?.close({ reason: "Gateway TLS pinning proof complete" });
-      await closeAurotroneStateDatabaseByPathAsync(databasePath);
+      await closeMaxStateDatabaseByPathAsync(databasePath);
       await flushLogger();
       resetLogger();
       await fs.rm(runtimeRoot, { force: true, recursive: true });

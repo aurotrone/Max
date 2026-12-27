@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { isValidBase64 } from "@aurotrone/media-core/base64";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isValidBase64 } from "@max/media-core/base64";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { AdmittedRunOperatorAuthority } from "../agents/admitted-run-context.js";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { resolveAgentHarnessSelectionDecision } from "../agents/harness/selection-decision.js";
@@ -18,7 +18,7 @@ import {
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withTimeout } from "../infra/fs-safe.js";
 import { parseAgentSessionKey } from "../sessions/session-key-utils.js";
 import {
@@ -103,7 +103,7 @@ export function buildDashboardSessionTitleSource(params: {
 }
 
 type SessionTitleParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   entry?: SessionEntry;
   sessionId: string;
@@ -228,7 +228,7 @@ function normalizeDashboardSessionTitle(raw: string): string | null {
 }
 
 async function prepareTitleSkillCommands(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   entry?: SessionEntry;
   sessionKey?: string;
@@ -248,7 +248,7 @@ async function prepareTitleSkillCommands(params: {
 }
 
 function runsChatsOnly(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   primary: { primaryProvider: string; primaryModelId: string },
   agentHarnessRuntimeOverride?: string,
@@ -272,7 +272,7 @@ function runsChatsOnly(
 }
 
 async function generateDashboardSessionTitle(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   entry?: DashboardSessionTitleModelEntry;
   sourceText: string;
@@ -357,7 +357,7 @@ async function generateDashboardSessionTitle(params: {
 }
 
 export async function prepareDashboardSessionTitle(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   entry?: DashboardSessionTitleModelEntry;
   userMessage: string;
@@ -392,7 +392,7 @@ export async function prepareDashboardSessionTitle(params: {
 }
 
 export async function generateAutomationName(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   message: string;
   abortSignal?: AbortSignal;

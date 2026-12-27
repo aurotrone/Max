@@ -1,6 +1,6 @@
 import { runInNewContext } from "node:vm";
 import { parseHTML } from "linkedom";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { describe, expect, it } from "vitest";
 import { readQaScenarioById } from "./scenario-catalog.js";
 import { runLoadedScenarioFlow } from "./scenario-flow-runner.test-support.js";
@@ -16,7 +16,7 @@ function message(role: "user" | "assistant", text: string) {
 }
 
 function pane(contents: string, hidden = false, active = true) {
-  return `<aurotrone-chat-pane class="${active ? "chat-pane-cache__pane--active" : ""}" aria-hidden="${hidden}"><div class="chat-thread" role="log">${contents}</div></aurotrone-chat-pane>`;
+  return `<max-chat-pane class="${active ? "chat-pane-cache__pane--active" : ""}" aria-hidden="${hidden}"><div class="chat-thread" role="log">${contents}</div></max-chat-pane>`;
 }
 
 function runTranscriptStep(kind: "text" | "image", pages: string[]) {
@@ -33,7 +33,7 @@ function runTranscriptStep(kind: "text" | "image", pages: string[]) {
       `<html><body>${pages[Math.min(readCount++, pages.length - 1)]}</body></html>`,
     );
     const activePane = document.querySelector(
-      'aurotrone-chat-pane.chat-pane-cache__pane--active[aria-hidden="false"]',
+      'max-chat-pane.chat-pane-cache__pane--active[aria-hidden="false"]',
     );
     if (activePane) {
       Object.assign(activePane, { transcriptLoading: false });
@@ -69,7 +69,7 @@ describe.each(transcriptCases)("%s transcript", (kind, prompt, reply, replyFlag)
   it("waits for the active thread beyond a 12K shell without exposing transcript text", async () => {
     const proof = run(
       pane(transcript, true),
-      '<aurotrone-chat-pane class="chat-pane-cache__pane--active" aria-hidden="false"></aurotrone-chat-pane>',
+      '<max-chat-pane class="chat-pane-cache__pane--active" aria-hidden="false"></max-chat-pane>',
       `<nav>${"x".repeat(12_001)}</nav>${pane("", false, false)}${pane(transcript)}`,
     );
     const result = await proof.result;

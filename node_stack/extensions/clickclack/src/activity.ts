@@ -1,7 +1,7 @@
 import {
   formatChannelProgressDraftLineForEntry,
   isCompleteAgentPreamble,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import type { ClickClackClient } from "./http-client.js";
 import type { ClickClackItemEventPayload } from "./progress.js";
 import type { ClickClackMessageProvenance } from "./types.js";

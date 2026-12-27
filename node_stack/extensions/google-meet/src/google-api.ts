@@ -1,7 +1,7 @@
-import { readResponseTextLimited } from "aurotrone/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { readResponseTextLimited } from "max/plugin-sdk/provider-http";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 
-const REAUTH_HINT = "Re-run `aurotrone googlemeet auth login` and store the refreshed oauth block.";
+const REAUTH_HINT = "Re-run `max googlemeet auth login` and store the refreshed oauth block.";
 const GOOGLE_API_ERROR_BODY_LIMIT_BYTES = 8 * 1024;
 
 export async function readGoogleApiErrorDetail(response: Response): Promise<string> {

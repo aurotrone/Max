@@ -1,6 +1,6 @@
-import { createApiRegistry } from "@aurotrone/ai";
-import { prepareModelForSimpleCompletion } from "@aurotrone/ai/transports";
-import { createAssistantMessageEventStream, type Model, type StreamFn } from "@aurotrone/llm-core";
+import { createApiRegistry } from "@max/ai";
+import { prepareModelForSimpleCompletion } from "@max/ai/transports";
+import { createAssistantMessageEventStream, type Model, type StreamFn } from "@max/llm-core";
 import OpenAI from "openai";
 import { afterEach, expect, it, vi } from "vitest";
 import "../agents/ai-transport-runtime-host.js";

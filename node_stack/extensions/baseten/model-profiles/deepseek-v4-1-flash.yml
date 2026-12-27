@@ -1,19 +1,19 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: baseten-deepseek-v4-1-flash
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/46caad7fd1239950954803dac9c7d37105ea86ab/extensions/baseten/index.ts#L106-L113
+    - uri: https://github.com/max/Max/blob/46caad7fd1239950954803dac9c7d37105ea86ab/extensions/baseten/index.ts#L106-L113
       revision: 46caad7fd1239950954803dac9c7d37105ea86ab
-    - uri: https://github.com/aurotrone/aurotrone/blob/46caad7fd1239950954803dac9c7d37105ea86ab/docs/providers/baseten.md#L85-L86
+    - uri: https://github.com/max/Max/blob/46caad7fd1239950954803dac9c7d37105ea86ab/docs/providers/baseten.md#L85-L86
       revision: 46caad7fd1239950954803dac9c7d37105ea86ab
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [baseten]
   runtimes: [embedded]
   tasks: [chat]
-  classes: ["aurotrone:baseten-deepseek-v4-1-flash"]
+  classes: ["max:baseten-deepseek-v4-1-flash"]
 spec:
   common:
     behavior:

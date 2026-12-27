@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { ProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import type { ProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
 import type { AgentToolSurfacePresentation } from "../../packages/gateway-protocol/src/schema/worker-gateway-tool.js";
 import {
   getAdmittedRunDelegatedAuthority,
@@ -11,7 +11,7 @@ import type { DelegationCapability } from "../agents/delegation-capability.js";
 import type { ExecPolicyOverrides, ExecSessionDefaults } from "../agents/exec-defaults.js";
 import type { PreparedQuestionAnswerAuthority } from "../agents/harness/host-private-capabilities.js";
 import type { MemoryScribeWork } from "../agents/knowledge-memory-scribe.js";
-import type { AurotroneSharedToolsOptions } from "../agents/aurotrone-tools.types.js";
+import type { MaxSharedToolsOptions } from "../agents/max-tools.types.js";
 import type { RequesterOrigin } from "../agents/requester-origin.js";
 import type { SandboxContext } from "../agents/sandbox/types.js";
 import type { ScheduledToolPolicyContext } from "../agents/scheduled-tool-policy.js";
@@ -27,7 +27,7 @@ import type { ChatType } from "../channels/chat-type.js";
 import type { InboundEventKind } from "../channels/inbound-event/kind.js";
 import { readRuntimeConfig } from "../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GroupToolPolicyConfig } from "../config/types.tools.js";
 import type { CronScheduledToolCallerOrigin } from "../cron/scheduled-tool-policy.js";
 import type { AgentRunDelegatedAuthority } from "../infra/agent-run-registry.js";
@@ -145,7 +145,7 @@ type McpLoopbackToolAuth = {
 
 type McpLoopbackClientGrantOwner = { bearerToken: string };
 
-export const MCP_WORKSPACE_BINDING_ARGUMENT = "__aurotrone_workspace_binding";
+export const MCP_WORKSPACE_BINDING_ARGUMENT = "__max_workspace_binding";
 
 type McpWorkspace = Readonly<{ workspaceDir: string; cwd: string; isCurrent: () => boolean }>;
 type McpWorkspaceBinding = McpWorkspace & { rows: WeakMap<object, object> };
@@ -157,7 +157,7 @@ const mintedClientGrantOwners = new WeakMap<McpLoopbackClientGrant, McpLoopbackC
 type StoredMcpLoopbackClientGrant = McpLoopbackClientGrant & {
   owner: McpLoopbackClientGrantOwner;
   runtimeOwnerToken: string;
-  toolPolicyConfig: AurotroneConfig;
+  toolPolicyConfig: MaxConfig;
   sessionEventSourcePolicy?: SessionEventSourcePolicy;
   sessionEventSteerEligible?: true;
   sessionEventSteerNarrowed?: true;
@@ -184,7 +184,7 @@ type StoredMcpLoopbackClientGrant = McpLoopbackClientGrant & {
   activeCaptureKey?: string;
   workspaceBindings?: Map<string, McpWorkspaceBinding>;
   userTurnEntryId?: string;
-  getCurrentUserMessages?: AurotroneSharedToolsOptions["getCurrentUserMessages"];
+  getCurrentUserMessages?: MaxSharedToolsOptions["getCurrentUserMessages"];
   assertCaptureCurrent?: () => void;
   admissionClosed?: AbortSignal;
   toolAuth?: McpLoopbackToolAuth;
@@ -194,11 +194,11 @@ const DEFAULT_TTL_MS = 60 * 60 * 1000;
 const MAX_TTL_MS = 12 * 60 * 60 * 1000;
 
 const grantsByToken = resolveGlobalMap<string, McpAttachGrant>(
-  Symbol.for("aurotrone.mcpAttachGrants"),
+  Symbol.for("max.mcpAttachGrants"),
   "close-and-restart",
 );
 const clientGrantsByToken = resolveGlobalMap<string, StoredMcpLoopbackClientGrant>(
-  Symbol.for("aurotrone.mcpLoopbackClientGrants"),
+  Symbol.for("max.mcpLoopbackClientGrants"),
   "close-and-restart",
 );
 
@@ -284,7 +284,7 @@ export function mintMcpLoopbackClientGrant(
     | "toolPolicyConfig"
     | "withExecRequestTurn"
     | "skillsSnapshot"
-  > & { toolPolicyConfig?: AurotroneConfig },
+  > & { toolPolicyConfig?: MaxConfig },
 ): McpLoopbackClientGrant {
   const sessionKey = params.context.sessionKey.trim();
   if (!sessionKey) {
@@ -378,7 +378,7 @@ export function activateMcpLoopbackClientGrantCapture(params: {
   runtimeOwnerToken: string;
   captureKey: string;
   userTurnEntryId?: string;
-  getCurrentUserMessages?: AurotroneSharedToolsOptions["getCurrentUserMessages"];
+  getCurrentUserMessages?: MaxSharedToolsOptions["getCurrentUserMessages"];
   admissionClosed?: AbortSignal;
   assertCurrent?: () => void;
 }):
@@ -419,7 +419,7 @@ export function activateMcpLoopbackClientGrantCapture(params: {
     }
     if (activeGrant.preparedSandbox) {
       throw new Error(
-        "This task’s sandbox cannot use a host worktree. Use Aurotrone’s managed worktree action.",
+        "This task’s sandbox cannot use a host worktree. Use Max’s managed worktree action.",
       );
     }
   };
@@ -521,10 +521,10 @@ export function resolveMcpLoopbackClientGrant(params: {
 }):
   | {
       context: McpLoopbackRequestContext;
-      toolPolicyConfig: AurotroneConfig;
+      toolPolicyConfig: MaxConfig;
       captureKey: string;
       userTurnEntryId?: string;
-      getCurrentUserMessages?: AurotroneSharedToolsOptions["getCurrentUserMessages"];
+      getCurrentUserMessages?: MaxSharedToolsOptions["getCurrentUserMessages"];
       sessionEventSourcePolicy?: SessionEventSourcePolicy;
       sessionEventSteerEligible?: true;
       sessionEventSteerNarrowed?: true;

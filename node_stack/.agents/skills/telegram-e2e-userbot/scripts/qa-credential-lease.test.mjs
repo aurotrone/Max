@@ -4,8 +4,8 @@ import test from "node:test";
 import { acquireQaLease, resumeQaLease, QaCredentialBrokerError } from "./qa-credential-lease.mjs";
 
 const env = {
-  AUROTRONE_QA_CONVEX_SITE_URL: "https://broker.example.test/",
-  AUROTRONE_QA_CONVEX_SECRET_CI: "ci-secret",
+  MAX_QA_CONVEX_SITE_URL: "https://broker.example.test/",
+  MAX_QA_CONVEX_SECRET_CI: "ci-secret",
 };
 
 function acquiredResponse(payload = { schemaVersion: 1 }) {
@@ -75,12 +75,12 @@ test("rejects a partial explicit broker configuration instead of mixing sources"
   await assert.rejects(
     acquireQaLease({
       kind: "telegram-test-userbot",
-      env: { AUROTRONE_QA_CONVEX_SITE_URL: "https://broker.example.test" },
+      env: { MAX_QA_CONVEX_SITE_URL: "https://broker.example.test" },
       runConvexCliImpl: async () => {
         cliCalls += 1;
       },
     }),
-    /Set both AUROTRONE_QA_CONVEX_SITE_URL and AUROTRONE_QA_CONVEX_SECRET_CI/u,
+    /Set both MAX_QA_CONVEX_SITE_URL and MAX_QA_CONVEX_SECRET_CI/u,
   );
   assert.equal(cliCalls, 0);
 });
@@ -90,7 +90,7 @@ test("rejects remote cleartext broker URLs before fetch", async () => {
   await assert.rejects(
     acquireQaLease({
       kind: "telegram-test-userbot",
-      env: { ...env, AUROTRONE_QA_CONVEX_SITE_URL: "http://broker.example.test" },
+      env: { ...env, MAX_QA_CONVEX_SITE_URL: "http://broker.example.test" },
       fetchImpl: async () => {
         fetchCalls += 1;
         return Response.json({ status: "ok" });
@@ -113,8 +113,8 @@ test("allows explicit IPv4 and IPv6 loopback HTTP for local broker development",
       kind: "telegram-test-userbot",
       env: {
         ...env,
-        AUROTRONE_QA_ALLOW_INSECURE_HTTP: "1",
-        AUROTRONE_QA_CONVEX_SITE_URL: siteUrl,
+        MAX_QA_ALLOW_INSECURE_HTTP: "1",
+        MAX_QA_CONVEX_SITE_URL: siteUrl,
       },
       fetchImpl,
     });
@@ -297,7 +297,7 @@ test("hydrates an authenticated broker payload above the inline threshold", asyn
         credentialId: "credential-chunked",
         leaseToken: "lease-token-chunked",
         payload: {
-          __aurotroneQaCredentialPayloadChunksV1: true,
+          __maxQaCredentialPayloadChunksV1: true,
           chunkCount: chunks.length,
           byteLength: Buffer.byteLength(serialized, "utf8"),
         },
@@ -353,7 +353,7 @@ test("heartbeat loss stops delayed chunk hydration before returning credentials"
         credentialId: "credential-delayed-chunk",
         leaseToken: "lease-token-delayed-chunk",
         payload: {
-          __aurotroneQaCredentialPayloadChunksV1: true,
+          __maxQaCredentialPayloadChunksV1: true,
           chunkCount: 2,
           byteLength: 4,
         },
@@ -620,7 +620,7 @@ async function launcherFixture(context, scripts) {
 
 const authenticatedLauncher = `
 const request = args.slice(args.indexOf('env'));
-if (JSON.stringify(request) !== JSON.stringify(['env', '--deployment', 'reminiscent-ibex-847', 'get', 'AUROTRONE_QA_CONVEX_SECRET_CI'])) {
+if (JSON.stringify(request) !== JSON.stringify(['env', '--deployment', 'reminiscent-ibex-847', 'get', 'MAX_QA_CONVEX_SECRET_CI'])) {
   console.error('No CONVEX_DEPLOYMENT set; local project selection is unavailable');
   process.exitCode = 1;
 } else console.log('synthetic-ci-secret');

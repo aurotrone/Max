@@ -1,9 +1,9 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { getLoadedChannelPlugin, normalizeChannelId } from "../channels/plugins/index.js";
 import { resolveReadOnlyChannelCommandDefaults } from "../channels/plugins/read-only-command-defaults.js";
 import type { ChannelId } from "../channels/plugins/types.public.js";
 import type { NativeCommandsSetting } from "./types.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 type NativeCommandSettingParams = {
   providerId: ChannelId;
@@ -12,7 +12,7 @@ type NativeCommandSettingParams = {
   env?: NodeJS.ProcessEnv;
   stateDir?: string;
   workspaceDir?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   autoDefault?: boolean;
 };
 

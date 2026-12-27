@@ -11,8 +11,8 @@ import {
 } from "../infra/deferred-plugin-migrations.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import * as leaseAcquisition from "../state/aurotrone-state-lease-acquisition.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import * as leaseAcquisition from "../state/max-state-lease-acquisition.js";
 import { runTemplatePluginBatch } from "../templates/plugin-runtime.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { observeMainThreadReads } from "../test-utils/main-thread-sql-spies.test-support.js";
@@ -41,7 +41,7 @@ import {
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -81,10 +81,10 @@ async function whileReadHeld<T>(
 async function stateFixture(prefix: string) {
   const root = dirs.make(prefix);
   const env = {
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_STATE_DIR: root,
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
   };
-  await fs.writeFile(env.AUROTRONE_CONFIG_PATH, "{}");
+  await fs.writeFile(env.MAX_CONFIG_PATH, "{}");
   return { root, env };
 }
 
@@ -245,15 +245,15 @@ it.each(handoffFailures)(
       const includePath = path.join(root, "plugin-policy.json");
       if (failure === "include-during-policy-read") {
         await writeJson(includePath, { load: { paths: [source] } });
-        await writeJson(env.AUROTRONE_CONFIG_PATH, {
+        await writeJson(env.MAX_CONFIG_PATH, {
           plugins: { $include: "./plugin-policy.json" },
         });
       } else if (failure === "env-during-policy-read") {
-        await writeJson(env.AUROTRONE_CONFIG_PATH, {
+        await writeJson(env.MAX_CONFIG_PATH, {
           plugins: { load: { paths: ["${RETIRED_PATH}"] } },
         });
       }
-      const configBeforePolicyRead = await readText(env.AUROTRONE_CONFIG_PATH);
+      const configBeforePolicyRead = await readText(env.MAX_CONFIG_PATH);
       const gate =
         failure === "loadpath-during-read"
           ? holdIndexRead()
@@ -269,7 +269,7 @@ it.each(handoffFailures)(
           } else if (failure === "env-during-policy-read") {
             env.RETIRED_PATH = previousSource;
           } else {
-            await writeJson(env.AUROTRONE_CONFIG_PATH, {
+            await writeJson(env.MAX_CONFIG_PATH, {
               plugins: { load: { paths: [previousSource] } },
             });
           }
@@ -285,7 +285,7 @@ it.each(handoffFailures)(
       expect(cleanup).not.toHaveBeenCalled();
       await expect(readText(retainedFile)).resolves.toBe("Retain committed source bytes.\n");
       if (policyRead) {
-        await expect(readText(env.AUROTRONE_CONFIG_PATH)).resolves.toBe(configBeforePolicyRead);
+        await expect(readText(env.MAX_CONFIG_PATH)).resolves.toBe(configBeforePolicyRead);
       }
     });
   },
@@ -370,7 +370,7 @@ it("holds the original batch lease until preparation settles before calling the 
 
 it("refuses batch publication when source inspection returns after authority is revoked", async () => {
   const { env, reload, batch } = await preparationFixture();
-  const fixture = createFixture(path.join(env.AUROTRONE_STATE_DIR, "plugin"), false);
+  const fixture = createFixture(path.join(env.MAX_STATE_DIR, "plugin"), false);
   const index = { ...fixture.index, installRecords: recordsAt(fixture.root) };
   writeConfigMachineState("plugins.installedIndex", { revision: 2, index }, { env });
   batch.retain("fixture");
@@ -425,7 +425,7 @@ it.each(["index", "deferred obligation"] as const)(
       const pendingMigration = (pluginId: string) => ({
         pluginId,
         reason: "Plugin migration pending",
-        command: "aurotrone doctor --fix",
+        command: "max doctor --fix",
         requiresStateMigration: true as const,
       });
       await recordDeferredPluginMigrations({
@@ -448,7 +448,7 @@ it.each(["index", "deferred obligation"] as const)(
           },
         },
       });
-      await fs.writeFile(env.AUROTRONE_CONFIG_PATH, configWithHeldObligation);
+      await fs.writeFile(env.MAX_CONFIG_PATH, configWithHeldObligation);
       const index = await readPersistedInstalledPluginIndex({ env });
       if (!index) {
         throw new Error("Cleanup fixture has no installed index");
@@ -461,8 +461,8 @@ it.each(["index", "deferred obligation"] as const)(
       expect(before.pending).toMatchObject([
         { pluginId: "held-owner", validationExcludedPaths: heldPaths },
       ]);
-      const acquire = leaseAcquisition.acquireAurotroneStateLease;
-      vi.spyOn(leaseAcquisition, "acquireAurotroneStateLease").mockImplementation((params) =>
+      const acquire = leaseAcquisition.acquireMaxStateLease;
+      vi.spyOn(leaseAcquisition, "acquireMaxStateLease").mockImplementation((params) =>
         acquire({
           ...params,
           acquire: async (...args) => {
@@ -503,7 +503,7 @@ it.each(["index", "deferred obligation"] as const)(
           ]),
         ).toBe("held");
         expect(readRows()).toEqual(before);
-        await expect(readText(env.AUROTRONE_CONFIG_PATH)).resolves.toBe(configWithHeldObligation);
+        await expect(readText(env.MAX_CONFIG_PATH)).resolves.toBe(configWithHeldObligation);
         await expect(fs.stat(retired)).resolves.toBeDefined();
         expect(order).toEqual([]);
       } finally {
@@ -514,7 +514,7 @@ it.each(["index", "deferred obligation"] as const)(
       await producer;
       expect(order).toEqual(["deleted", "committed"]);
       await expect(fs.stat(retired)).rejects.toMatchObject({ code: "ENOENT" });
-      await expect(readText(env.AUROTRONE_CONFIG_PATH)).resolves.toBe(configWithHeldObligation);
+      await expect(readText(env.MAX_CONFIG_PATH)).resolves.toBe(configWithHeldObligation);
       if (producerKind === "index") {
         expect(readRows().index).not.toBe(before.index);
         expect(readRows().pending).toEqual(before.pending);

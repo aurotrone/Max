@@ -5,7 +5,7 @@ import {
   listWorkSessions,
 } from "../../extensions/team-reports/api.js";
 import { upsertSessionEntryCore } from "../../src/config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { ResolvedGatewayAuth } from "../../src/gateway/auth.js";
 import { setControlUiPluginAuthCookie } from "../../src/gateway/control-ui-plugin-auth-cookie.js";
 import { resolveControlUiPluginAuthCookieGeneration } from "../../src/gateway/http-auth-plugin-cookie.js";
@@ -25,7 +25,7 @@ import {
   syncGitHubIdentity,
 } from "../../src/state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../src/state/user-profiles.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 import { closeHttpServer, listenLoopback } from "../helpers/gateway-integration-fixtures.js";
 
 const reportRoute = { pluginId: "team-reports", path: "/reports", match: "prefix" as const };
@@ -57,8 +57,8 @@ async function withReports(
     blockViewer: () => void;
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+  await withMaxTestState({ scenario: "minimal" }, async () => {
+    const cfg: MaxConfig = { agents: { entries: { main: {} } } };
     if (roles) {
       cfg.gateway = {
         roles: {

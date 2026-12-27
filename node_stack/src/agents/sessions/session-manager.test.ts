@@ -1,6 +1,6 @@
 import path from "node:path";
 import { serialize } from "node:v8";
-import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
+import { redactIdentifier } from "@max/normalization-core/node-crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -22,7 +22,7 @@ import {
 import { replaceTranscriptEventsSync } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { createNestedToolActivity } from "../../sessions/nested-tool-activity.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { withMockedPlatform } from "../../test-utils/vitest-spies.js";
 import { makeAgentAssistantMessage } from "../test-helpers/agent-message-fixtures.js";
@@ -40,7 +40,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 function createScope(sessionId: string) {
-  const dir = tempDirs.make("aurotrone-session-manager-");
+  const dir = tempDirs.make("max-session-manager-");
   return { dir, scope: sessionScope(path.join(dir, "sessions.json"), sessionId) };
 }
 
@@ -77,16 +77,16 @@ async function expectRejectedAppend(
 describe("SessionManager.open", () => {
   it("commits ordered metadata and custom messages with Windows environment semantics off-thread", async () => {
     const { dir, scope: target } = createScope("metadata-worker");
-    target.storePath = path.join(dir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    target.storePath = path.join(dir, "agents", "main", "agent", "max-agent.sqlite");
     const manager = SessionManager.open(target, dir);
     const sql = observeHostDataSql();
     const cloneEnv = configEnv.cloneEnvWithPlatformSemantics;
     const clone = vi.spyOn(configEnv, "cloneEnvWithPlatformSemantics").mockImplementation((env) => {
-      const { AUROTRONE_STATE_DIR, ...rest } = env;
+      const { MAX_STATE_DIR, ...rest } = env;
       const captured = withMockedPlatform("win32", () =>
         cloneEnv({
           ...rest,
-          Aurotrone_State_Dir: AUROTRONE_STATE_DIR,
+          Max_State_Dir: MAX_STATE_DIR,
         }),
       );
       expect(() => serialize(captured)).toThrow(
@@ -439,7 +439,7 @@ describe("SessionManager stale-parent rebase", () => {
 
   it("continues a prepared assistant across a visible context-free command pair without replaying it", async () => {
     const { dir, target, manager, persist, events } = await setup();
-    const metadata = { excludeFromContext: true, __aurotrone: { contextFreeCommand: true } };
+    const metadata = { excludeFromContext: true, __max: { contextFreeCommand: true } };
     await persist("status-user", { ...makeUserMessage("/status", 2), ...metadata });
     await persist(
       "status-assistant",
@@ -469,12 +469,12 @@ describe("SessionManager stale-parent rebase", () => {
     {
       name: "marked-only",
       kind: "assistant",
-      metadata: { __aurotrone: { contextFreeCommand: true } },
+      metadata: { __max: { contextFreeCommand: true } },
     },
     {
       name: "nonboolean-marker",
       kind: "nested-tool",
-      metadata: { excludeFromContext: true, __aurotrone: { contextFreeCommand: "true" } },
+      metadata: { excludeFromContext: true, __max: { contextFreeCommand: "true" } },
     },
   ])(
     "rejects a stale prepared $kind after a newer user turn ($name)",
@@ -521,7 +521,7 @@ describe("SessionManager stale-parent rebase", () => {
     const { target, manager, persist, events } = await setup();
     await persist("intermediate-assistant", rebaseAssistant("late"));
     const beforeBranch = branchIds(manager);
-    const { db } = openAurotroneAgentDatabase({
+    const { db } = openMaxAgentDatabase({
       agentId: target.agentId,
       path: resolveSessionTranscriptDatabasePath(target),
     });

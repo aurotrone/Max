@@ -1,9 +1,9 @@
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
-import { sleepWithAbort } from "@aurotrone/retry";
+import { withTimeout } from "@max/fs-safe/advanced";
+import { sleepWithAbort } from "@max/retry";
 import { sendDurableMessageBatchCore } from "../channels/message/runtime.js";
 import { getChannelPlugin, normalizeChannelId } from "../channels/plugins/index.js";
 import type { CliDeps } from "../cli/deps.types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   captureDeliveryQueueStateContext,
   type DeliveryQueueStateContext,
@@ -65,13 +65,13 @@ type RestartSentinelNoticeRoute = {
 };
 
 type GatewayLifecycleNotice = RestartSentinelNoticeRoute & {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   message: string;
   sessionKey?: string;
 };
 
 export async function resolveGatewayLifecycleNoticeRoute(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   deliveryContext?: DeliveryContext;
   threadId?: string;
 }): Promise<RestartSentinelNoticeRoute | undefined> {
@@ -256,7 +256,7 @@ async function enqueueRestartSentinelNoticeClaimed(
 
 async function drainFailedRestartSentinelNotice(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     queueId: string;
     sessionKey: string;
     summary: string;

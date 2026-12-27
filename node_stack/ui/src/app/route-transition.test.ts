@@ -1,4 +1,4 @@
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferredCore } from "../../../src/shared/deferred.js";
 import type { RouteId } from "../app-routes.ts";
@@ -17,7 +17,7 @@ function testDocumentWithOutlet(animate = vi.fn()) {
     ],
   });
   void router.navigate("chat", undefined);
-  const outlet = Object.assign(document.createElement("aurotrone-router-outlet"), {
+  const outlet = Object.assign(document.createElement("max-router-outlet"), {
     presentationSettled: true,
     settlePresentation: async () => true,
   }) satisfies ControlUiReadinessOutlet;

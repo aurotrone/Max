@@ -1,5 +1,5 @@
 import net from "node:net";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { mockIpv4OnlyLocalhostLookup } from "../../test/helpers/loopback-dns.js";
 import { NODE_WORKER_PORTAL_STREAM_COMMAND } from "../infra/node-commands.js";
@@ -59,8 +59,8 @@ it.each([
 it.for([
   ["127.0.0.1", ""],
   ["::1", ""],
-  ["127.0.0.1", "/aurotrone-gw"],
-  ["127.0.0.1", "/aurotrone-gw/"],
+  ["127.0.0.1", "/max-gw"],
+  ["127.0.0.1", "/max-gw/"],
 ] as const)(
   "attaches %s loopback through Gateway context %j and closes on cancellation",
   async ([host, contextPath], { skip }) => {

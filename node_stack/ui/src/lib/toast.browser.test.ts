@@ -73,7 +73,7 @@ async function settleAnimations(host: HTMLElement) {
 }
 async function renderToast(
   options: Partial<ToastOptions> = {},
-  host = document.createElement("aurotrone-toast-host"),
+  host = document.createElement("max-toast-host"),
 ) {
   if (!host.isConnected) {
     document.body.append(host);
@@ -187,7 +187,7 @@ describe.skipIf(navigator.userAgent.toLowerCase().includes("jsdom"))("toast brow
     await useViewport(width, width === 390 ? 844 : 1050);
     const shell = document.body.appendChild(document.createElement("div"));
     shell.className = "shell shell--settings";
-    const host = shell.appendChild(document.createElement("aurotrone-toast-host"));
+    const host = shell.appendChild(document.createElement("max-toast-host"));
     for (const [message, wraps] of [
       ["Saved", false],
       ["Synthetic microphone settings request refused.", undefined],
@@ -356,10 +356,10 @@ describe.skipIf(navigator.userAgent.toLowerCase().includes("jsdom"))("toast brow
 
   it("keeps both toast lanes over a native tab without suspending it, then clears its cutouts", async () => {
     await useViewport(1280);
-    const host = document.body.appendChild(document.createElement("aurotrone-toast-host"));
+    const host = document.body.appendChild(document.createElement("max-toast-host"));
     const postMessage = vi.fn().mockResolvedValue({ ok: true });
-    vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage } } });
-    vi.stubGlobal("__AUROTRONE_NATIVE_BROWSER_CUTOUTS__", true);
+    vi.stubGlobal("webkit", { messageHandlers: { maxBrowser: { postMessage } } });
+    vi.stubGlobal("__MAX_NATIVE_BROWSER_CUTOUTS__", true);
     const occlusion = vi.fn();
     const stop = subscribeNativeOverlayOcclusion(occlusion, () => new DOMRect(0, 36, 1280, 700));
     try {
@@ -404,7 +404,7 @@ describe.skipIf(navigator.userAgent.toLowerCase().includes("jsdom"))("toast brow
   it("keeps a toast usable inside a native modal and returns it to the shell on dismissal", async () => {
     const shell = document.body.appendChild(document.createElement("div"));
     shell.className = "shell shell--chat shell--session";
-    const host = shell.appendChild(document.createElement("aurotrone-toast-host"));
+    const host = shell.appendChild(document.createElement("max-toast-host"));
     await useViewport(1280);
     const { toast: restingToast } = await renderToast({ message: "Saved" }, host);
     const restingBounds = rect(restingToast);

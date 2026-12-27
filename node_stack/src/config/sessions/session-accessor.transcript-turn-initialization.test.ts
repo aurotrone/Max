@@ -4,9 +4,9 @@ import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js"
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { onSessionTranscriptUpdate } from "../../sessions/transcript-events.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { buildCreatedSessionGoal } from "./goals-transitions.js";
 import {
@@ -22,7 +22,7 @@ import { useTempSessionsFixture } from "./test-helpers.js";
 import type { SessionEntry } from "./types.js";
 
 describe("first transcript turn initialization", () => {
-  const fixture = useTempSessionsFixture("aurotrone-first-goal-turn-");
+  const fixture = useTempSessionsFixture("max-first-goal-turn-");
   const now = Date.now();
   const sessionId = "first-goal-session";
   const scope = () => ({
@@ -54,7 +54,7 @@ describe("first transcript turn initialization", () => {
   const preparingMessage = (shouldAppend: ShouldAppend) => [
     { message: userMessage(), shouldAppend },
   ];
-  const database = () => openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope())));
+  const database = () => openMaxAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope())));
   const counts = () =>
     database()
       .db.prepare(
@@ -83,7 +83,7 @@ describe("first transcript turn initialization", () => {
   beforeEach(() => setRuntimeConfigSnapshot({ session: { store: fixture.storePath() } }));
   afterEach(() => {
     vi.restoreAllMocks();
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     clearRuntimeConfigSnapshot();
   });
 

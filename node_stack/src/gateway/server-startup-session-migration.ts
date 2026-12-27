@@ -7,22 +7,22 @@ import {
   runSessionStartupMigration,
   type SessionStartupMigrationLogger,
 } from "../config/sessions/startup-migration-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { getSqliteDatabaseAdmissionSourceForPath } from "../infra/sqlite-database-admission.js";
 import { assertExistingDatabaseIdentity } from "../infra/sqlite-worker-identity.js";
 import { getCommandLaneSnapshot } from "../process/command-queue.js";
 import { CommandLane } from "../process/lanes.js";
 import { captureAgentDatabaseAdmission } from "../state/agent-database-admission.js";
-import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateReadContext } from "../state/aurotrone-state-worker-context.js";
+import type { MaxAgentDatabaseOptions } from "../state/max-agent-db-contract.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateReadContext } from "../state/max-state-worker-context.js";
 import { scheduleGatewayIdleTask } from "./server-idle-task.js";
 import { measureStartup, type GatewayStartupTrace } from "./server-startup-trace.js";
 
 export type PreparedStartupSessionDatabase = {
-  database: AurotroneAgentDatabaseOptions & { path: string };
+  database: MaxAgentDatabaseOptions & { path: string };
   assertCurrent: () => void;
   backfillSource: Pick<
     Parameters<typeof createSessionTranscriptFactsBackfill>[0],
@@ -98,7 +98,7 @@ export function createGatewaySessionFactsBackfillScheduler(params: {
 }
 
 export async function prepareGatewayStartupSessions(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   agentIds?: ReadonlySet<string>;
   assertCurrent?: () => void;
@@ -110,13 +110,13 @@ export async function prepareGatewayStartupSessions(params: {
     handoffDatabase: async (database) => {
       params.assertCurrent?.();
       const source = getSqliteDatabaseAdmissionSourceForPath(
-        resolveAurotroneAgentSqlitePath(database),
+        resolveMaxAgentSqlitePath(database),
       );
       if (!source) {
         throw new Error("Startup session database admission was not retained");
       }
       const identity = { ...source.identity, canonicalPath: source.canonicalPath };
-      const state = captureAurotroneStateReadContext(resolveAurotroneStateSqlitePath(database.env));
+      const state = captureMaxStateReadContext(resolveMaxStateSqlitePath(database.env));
       const assertAdmitted = captureAgentDatabaseAdmission(database.agentId, { env: database.env });
       const assertCurrent = () => {
         state.admission.assertCurrent();

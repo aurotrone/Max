@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createSignal, flush } from "solid-js";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.ts";
@@ -179,7 +179,7 @@ describe("DirectDictationControl", () => {
 
     expect(microphone).not.toBeNull();
     expect(
-      (microphone?.closest("aurotrone-tooltip") as (HTMLElement & { content?: string }) | null)
+      (microphone?.closest("max-tooltip") as (HTMLElement & { content?: string }) | null)
         ?.content,
     ).toBe("Dictate");
     expect(captureSelection).toHaveBeenCalledOnce();

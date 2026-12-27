@@ -11,15 +11,15 @@ it("keeps an owner action on the connection and page it started on", async () =>
   const host = createAccessHost({ gateway } as unknown as ApplicationContext, lifetime.signal);
 
   const request = host.bindRequest();
-  await request("aurotroneId.people");
+  await request("maxId.people");
   gateway.snapshot.client = second;
-  await expect(request("aurotroneId.authority", { action: "submit" })).rejects.toThrow(
+  await expect(request("maxId.authority", { action: "submit" })).rejects.toThrow(
     "The Gateway connection changed",
   );
 
   const current = host.bindRequest();
   lifetime.abort();
-  await expect(current("aurotroneId.authority", { action: "submit" })).rejects.toThrow(
+  await expect(current("maxId.authority", { action: "submit" })).rejects.toThrow(
     "The Gateway connection changed",
   );
   expect(first.request).toHaveBeenCalledOnce();

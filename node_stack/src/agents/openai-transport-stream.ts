@@ -1,9 +1,9 @@
-import { buildOpenAICompletionsParams as buildOpenAICompletionsParamsImpl } from "@aurotrone/ai/transports";
-import type { OpenAICompletionsOptions, OpenAIModeModel } from "@aurotrone/ai/transports";
+import { buildOpenAICompletionsParams as buildOpenAICompletionsParamsImpl } from "@max/ai/transports";
+import type { OpenAICompletionsOptions, OpenAIModeModel } from "@max/ai/transports";
 import type { Context } from "../llm/types.js";
 import { configureAiTransportRuntimeHost } from "./ai-transport-runtime-host.js";
 
-export { createOpenAIResponsesTransportStreamFn } from "@aurotrone/ai/transports";
+export { createOpenAIResponsesTransportStreamFn } from "@max/ai/transports";
 
 export function buildOpenAICompletionsParams(
   model: OpenAIModeModel,

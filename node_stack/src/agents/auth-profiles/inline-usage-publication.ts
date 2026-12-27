@@ -1,5 +1,5 @@
 import path from "node:path";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { reportCommittedInlineAuthFailure } from "./constants.js";
 import { observeCanonicalAuthProfileCredentials } from "./credential-observation.js";
 import type { InlineAuthFailureReceipt } from "./inline-usage-kernel.js";
@@ -88,7 +88,7 @@ export async function publishInlineAuthFailure(
           : await readTarget();
       assertCurrent = assertOwner;
     } else if (kind === "shared-state") {
-      const context = captureAurotroneStateWorkerContext({ env: owner.env });
+      const context = captureMaxStateWorkerContext({ env: owner.env });
       if (context.admission.databasePath !== databasePath) {
         throw new Error("Auth snapshot changed its captured shared database");
       }

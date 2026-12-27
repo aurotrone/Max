@@ -10,9 +10,9 @@ import type { windowsNativePlatform } from "./extension-windows-platform.js";
 export function windowsFixture() {
   const context: win.NativeWindowsContext = {
     nodePath: "C:\\Program Files\\nodejs\\node.exe",
-    cliPath: "C:\\Aurotrone\\aurotrone.mjs",
-    stateDir: "C:\\Users\\Fixture\\.aurotrone",
-    configPath: "C:\\Users\\Fixture\\.aurotrone\\aurotrone.json",
+    cliPath: "C:\\Max\\max.mjs",
+    stateDir: "C:\\Users\\Fixture\\.max",
+    configPath: "C:\\Users\\Fixture\\.max\\max.json",
     browserProfile: "chrome",
   };
   const identity = {
@@ -22,7 +22,7 @@ export function windowsFixture() {
   const generation = "12345678-1234-4234-8234-123456789abc";
   const dir = path.win32.join(
     identity.localAppData,
-    "AurotroneTray/browser-native/generations",
+    "MaxTray/browser-native/generations",
     generation,
   );
   const installed = (name: string) => path.win32.join(dir, name);
@@ -33,7 +33,7 @@ export function windowsFixture() {
     bindingPath: installed(win.WINDOWS_BINDING),
     receiptPath: installed(win.WINDOWS_RECEIPT),
   };
-  const executable = "C:\\Aurotrone\\" + win.WINDOWS_NATIVE_EXE;
+  const executable = "C:\\Max\\" + win.WINDOWS_NATIVE_EXE;
   const files = new Map<string, Buffer>();
   const hash = (bytes: Buffer) => crypto.createHash("sha256").update(bytes).digest("hex");
   const json = (value: unknown) => Buffer.from(JSON.stringify(value));
@@ -64,7 +64,7 @@ export function windowsFixture() {
     files.set(
       installation.receiptPath,
       json({
-        owner: "aurotrone-browser-native-host",
+        owner: "max-browser-native-host",
         version: 1,
         generation,
         ownerSid: identity.sid,

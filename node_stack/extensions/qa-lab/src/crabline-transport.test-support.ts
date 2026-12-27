@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import type { AurotroneCrablineChannelDriverSelection } from "@aurotrone/crabline";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import type { MaxCrablineChannelDriverSelection } from "@max/crabline";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { expect } from "vitest";
 import { createQaBusState, type QaBusState } from "./bus-state.js";
 import { createQaCrablineTransportAdapter } from "./crabline-transport.js";
@@ -52,7 +52,7 @@ export async function expectOutbound(
 }
 
 export function createSelection(
-  channel: AurotroneCrablineChannelDriverSelection["channel"] = "telegram",
+  channel: MaxCrablineChannelDriverSelection["channel"] = "telegram",
 ) {
   return {
     capabilityMatrixPath: "crabline-channel-driver-capabilities.json",
@@ -118,7 +118,7 @@ export async function postJson<T = unknown>(
 }
 
 export async function withTransport<T>(
-  channel: AurotroneCrablineChannelDriverSelection["channel"],
+  channel: MaxCrablineChannelDriverSelection["channel"],
   run: (transport: CrablineTransport, outputDir: string, state: QaBusState) => Promise<T>,
   transportPolicy?: Parameters<typeof createQaCrablineTransportAdapter>[0]["transportPolicy"],
   state = createQaBusState(),

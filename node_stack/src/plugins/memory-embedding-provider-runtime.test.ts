@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { EmbeddingProviderRuntime } from "./embedding-provider-runtime-types.js";
 import type { EmbeddingProviderAdapter } from "./embedding-provider-types.js";
 import { clearEmbeddingProviders, registerEmbeddingProvider } from "./embedding-providers.js";
@@ -25,11 +25,11 @@ function createCapabilityAdapter(id: string): EmbeddingProviderAdapter {
   return { id, create: async () => ({ provider: null }) };
 }
 
-function configuredOllama(id: string, baseUrl: string): AurotroneConfig {
+function configuredOllama(id: string, baseUrl: string): MaxConfig {
   return { models: { providers: { [id]: { api: "ollama", baseUrl, models: [] } } } };
 }
 
-function expectCapabilityLookup(providerId: string, cfg?: AurotroneConfig) {
+function expectCapabilityLookup(providerId: string, cfg?: MaxConfig) {
   expect(mocks.resolvePluginCapabilityProvider).toHaveBeenCalledWith({
     key: "embeddingProviders",
     providerId,
@@ -69,7 +69,7 @@ it("returns generic provider, runtime, and identity objects unchanged", async ()
     id: "generic",
     batchEmbed: async (options) => options.chunks.map(() => [5, 6]),
   } satisfies EmbeddingProviderRuntime;
-  const runtimeFactsKey = Symbol.for("aurotrone.localEmbeddingRuntimeFacts");
+  const runtimeFactsKey = Symbol.for("max.localEmbeddingRuntimeFacts");
   const provider = {
     id: "generic",
     model: "generic-model",

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createTestModelDefinition } from "../test-runtime-config-helpers.js";
 import { inspectModelReference } from "./model-reference-validation.js";
 
-function inspect(cfg: AurotroneConfig, provider: string, model: string) {
+function inspect(cfg: MaxConfig, provider: string, model: string) {
   return inspectModelReference({ cfg, env: {}, ref: { provider, model } }).status;
 }
 
@@ -21,7 +21,7 @@ describe("inspectModelReference", () => {
   });
 
   it("uses models.providers.<id>.models as the catalog baseline when present", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       models: {
         providers: {
           openrouter: {

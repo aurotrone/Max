@@ -30,7 +30,7 @@ type LegacyLaunchAgent = { label: string; plistPath: string };
 
 export async function matchesLegacyLaunchAgent({ label, plistPath }: LegacyLaunchAgent) {
   try {
-    const env = { ...process.env, AUROTRONE_LAUNCHD_LABEL: label };
+    const env = { ...process.env, MAX_LAUNCHD_LABEL: label };
     const { launchAgent, loadState, command } = await readLoadedLaunchAgentState(env, {
       plistPath,
     });
@@ -45,7 +45,7 @@ export async function matchesLegacyLaunchAgent({ label, plistPath }: LegacyLaunc
         "darwin",
         command.programArguments,
         command.workingDirectory,
-      )) === "aurotrone" &&
+      )) === "max" &&
       (await readCorrespondingLaunchAgentCommand(env, launchAgent, 5_000, plistPath)),
     );
   } catch (error) {
@@ -96,7 +96,7 @@ async function legacyUnitAction(
     const { programArguments, workingDirectory } = command;
     if (
       (await detectGatewayLauncherMarker("linux", programArguments, workingDirectory)) !==
-      "aurotrone"
+      "max"
     ) {
       return undefined;
     }
@@ -122,12 +122,12 @@ async function legacyUnitAction(
     const env = command.environment;
     if (
       argv?.length !== 1 ||
-      (argv[0] !== "aurotrone" && argv[0] !== "aurotrone-gateway") ||
+      (argv[0] !== "max" && argv[0] !== "max-gateway") ||
       !port ||
-      env?.AUROTRONE_SERVICE_MARKER !== "aurotrone" ||
-      env.AUROTRONE_SERVICE_KIND !== "gateway" ||
-      env.AUROTRONE_SYSTEMD_UNIT !== target.unitName ||
-      env.AUROTRONE_GATEWAY_PORT !== String(port)
+      env?.MAX_SERVICE_MARKER !== "max" ||
+      env.MAX_SERVICE_KIND !== "gateway" ||
+      env.MAX_SYSTEMD_UNIT !== target.unitName ||
+      env.MAX_GATEWAY_PORT !== String(port)
     ) {
       return undefined;
     }
@@ -178,7 +178,7 @@ export async function classifyLegacyServices(services: DoctorGatewayService[]) {
       backups.push(svc.sourcePath);
     } else {
       const target = { scope: svc.scope, unitName: svc.label, unitPath: svc.sourcePath ?? "" };
-      const requireHost = svc.marker === "aurotrone";
+      const requireHost = svc.marker === "max";
       const action =
         svc.verifiedAction ?? (target.unitPath && (await legacyUnitAction(target, requireHost)));
       if (action) {
@@ -216,7 +216,7 @@ export async function cleanupLegacyLinuxUserServices(
     try {
       if (action === "service") {
         await uninstallUserSystemdGatewayUnit({
-          env: { ...process.env, AUROTRONE_SYSTEMD_UNIT: target.unitName },
+          env: { ...process.env, MAX_SYSTEMD_UNIT: target.unitName },
           stdout: process.stdout,
           target,
         });

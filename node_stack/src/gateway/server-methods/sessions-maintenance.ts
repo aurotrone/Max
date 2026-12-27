@@ -6,7 +6,7 @@ import {
 } from "../../../packages/gateway-protocol/src/index.js";
 import { runSessionsCleanup, serializeSessionCleanupResult } from "../../config/sessions.js";
 import { getSessionColdStorageStatus } from "../../config/sessions/session-cold-storage-status.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import {
   getSessionColdStorageNextStart,
@@ -20,21 +20,21 @@ import { defineValidatedGatewayHandler } from "./validation.js";
 const maintenanceError = (error: unknown) =>
   errorShape(ErrorCodes.INVALID_REQUEST, formatErrorMessage(error));
 
-async function readStorageWarnings(config: AurotroneConfig, signal?: AbortSignal) {
+async function readStorageWarnings(config: MaxConfig, signal?: AbortSignal) {
   const { readSessionMaintenanceWarnings } =
     await import("../../config/sessions/session-maintenance-warnings.js");
   return readSessionMaintenanceWarnings(config, signal);
 }
 
 type StorageInventory = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agents?: Awaited<ReturnType<typeof getSessionColdStorageStatus>>;
   warnings?: Awaited<ReturnType<typeof readStorageWarnings>>;
 };
-const inventories = new WeakMap<() => AurotroneConfig, StorageInventory>();
+const inventories = new WeakMap<() => MaxConfig, StorageInventory>();
 
 async function readSessionStorageReport(
-  getRuntimeConfig: () => AurotroneConfig,
+  getRuntimeConfig: () => MaxConfig,
   includeWarnings: boolean,
   signal?: AbortSignal,
 ) {

@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { McpServerConfig } from "../../config/types.mcp.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveBundlePluginRoot,
   writeBundleTextFiles,
@@ -42,7 +42,7 @@ const writeServers = (filePath: string, mcpServers: Record<string, McpServerConf
 async function preparePolicy(
   sessionId: string,
   options: {
-    tools?: AurotroneConfig["tools"];
+    tools?: MaxConfig["tools"];
     server?: McpServerConfig;
     runtimeToolsAllow?: string[];
   } & Partial<CliMcpParams> = {},
@@ -69,7 +69,7 @@ describe("prepareCliBundleMcpConfig", () => {
       enabled: false,
       mode: "claude-config-file",
       backend: { command: "claude", args: ["--print"] },
-      workspaceDir: "/tmp/aurotrone-cli-web-search-disabled",
+      workspaceDir: "/tmp/max-cli-web-search-disabled",
       toolOverrides: { webSearch: false },
     });
 
@@ -89,13 +89,13 @@ describe("prepareCliBundleMcpConfig", () => {
       },
       workspaceDir,
       config: { plugins: { enabled: false } },
-      exclusiveConfig: { mcpServers: { aurotrone: nodeServer("aurotrone.mjs") } },
+      exclusiveConfig: { mcpServers: { max: nodeServer("max.mjs") } },
     });
 
     expect(prepared.backend.args).toContain("--strict-mcp-config");
     const raw = await readConfig(prepared);
-    expect(Object.keys(raw.mcpServers ?? {})).toEqual(["aurotrone"]);
-    expect(raw.mcpServers?.aurotrone?.args).toEqual(["aurotrone.mjs"]);
+    expect(Object.keys(raw.mcpServers ?? {})).toEqual(["max"]);
+    expect(raw.mcpServers?.max?.args).toEqual(["max.mjs"]);
     expect(prepared.mcpConfigHash).toMatch(/^[0-9a-f]{64}$/);
   });
 
@@ -117,7 +117,7 @@ describe("prepareCliBundleMcpConfig", () => {
       }),
     });
     const home = cliBundleMcpHarness.bundleProbeHomeDir;
-    const agentDataDir = path.join(home, ".aurotrone/plugin-data", pluginId);
+    const agentDataDir = path.join(home, ".max/plugin-data", pluginId);
     const userDataPath = path.join(home, "user-data-must-not-exist");
     clearPluginMetadataLifecycleCaches();
 
@@ -180,13 +180,13 @@ describe("prepareCliBundleMcpConfig", () => {
     const prepared = await preparePolicy("claude-policy", {
       tools: { allow: ["docs__*"], deny: ["docs__delete_docs"] },
       additionalConfig: loopbackConfig(),
-      toolOverrides: { mcpToolsDeny: { aurotrone: ["message"] } },
+      toolOverrides: { mcpToolsDeny: { max: ["message"] } },
     });
 
     expectDocsDenied(prepared.backend.args);
-    expect(prepared.backend.args?.join(",")).toContain("mcp__aurotrone__message");
+    expect(prepared.backend.args?.join(",")).toContain("mcp__max__message");
     const raw = await readConfig(prepared);
-    expect(Object.keys(raw.mcpServers ?? {})).toEqual(["docs", "aurotrone"]);
+    expect(Object.keys(raw.mcpServers ?? {})).toEqual(["docs", "max"]);
     expect(raw.mcpServers?.docs?.toolFilter).toBeUndefined();
   });
 
@@ -216,9 +216,9 @@ describe("prepareCliBundleMcpConfig", () => {
   it("applies server disables to exclusive CLI MCP configs", async () => {
     const prepared = await prepareClaudeConfig({
       backend: { command: "claude" },
-      workspaceDir: "/tmp/aurotrone-cli-bundle-mcp-exclusive-disable",
-      exclusiveConfig: { mcpServers: { aurotrone: { command: "node" } } },
-      toolOverrides: { mcpServers: { aurotrone: false } },
+      workspaceDir: "/tmp/max-cli-bundle-mcp-exclusive-disable",
+      exclusiveConfig: { mcpServers: { max: { command: "node" } } },
+      toolOverrides: { mcpServers: { max: false } },
     });
 
     expect((await readConfig(prepared)).mcpServers).toEqual({});
@@ -264,14 +264,14 @@ describe("prepareCliBundleMcpConfig", () => {
   it("merges loopback overlay config with bundle MCP servers", async () => {
     const additionalConfig = loopbackConfig({
       headers: {
-        Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}",
-        "x-aurotrone-cli-capture-key": "${AUROTRONE_MCP_CLI_CAPTURE_KEY}",
+        Authorization: "Bearer ${MAX_MCP_TOKEN}",
+        "x-max-cli-capture-key": "${MAX_MCP_CLI_CAPTURE_KEY}",
       },
     });
     const prepare = (token: string) =>
       prepareBundleProbeCliConfig({
         additionalConfig,
-        env: { AUROTRONE_MCP_TOKEN: token, AUROTRONE_MCP_CLI_CAPTURE_KEY: "" },
+        env: { MAX_MCP_TOKEN: token, MAX_MCP_CLI_CAPTURE_KEY: "" },
       });
     const prepared = await prepare("lb-tk-123");
     const otherEnvPrepared = await prepare("other-loopback-token");
@@ -283,17 +283,17 @@ describe("prepareCliBundleMcpConfig", () => {
     ]);
     expect(prepared.mcpConfigHash).toMatch(/^[0-9a-f]{64}$/);
     expect(prepared.mcpResumeHash).toMatch(/^[0-9a-f]{64}$/);
-    expect(Object.keys(raw.mcpServers ?? {}).toSorted()).toEqual(["bundleProbe", "aurotrone"]);
-    expect(raw.mcpServers?.aurotrone?.url).toBe("http://127.0.0.1:23119/mcp");
-    expect(raw.mcpServers?.aurotrone?.headers?.Authorization).toBe("Bearer lb-tk-123");
-    expect(raw.mcpServers?.aurotrone?.headers?.["x-aurotrone-cli-capture-key"]).toBe("");
+    expect(Object.keys(raw.mcpServers ?? {}).toSorted()).toEqual(["bundleProbe", "max"]);
+    expect(raw.mcpServers?.max?.url).toBe("http://127.0.0.1:23119/mcp");
+    expect(raw.mcpServers?.max?.headers?.Authorization).toBe("Bearer lb-tk-123");
+    expect(raw.mcpServers?.max?.headers?.["x-max-cli-capture-key"]).toBe("");
     await prepareCliBundleMcpCaptureAttempt({
       preparedBackend: prepared,
       captureKey: "attempt-123",
     });
     const attemptRaw = await readConfig(prepared);
-    expect(attemptRaw.mcpServers?.aurotrone?.headers?.Authorization).toBe("Bearer lb-tk-123");
-    expect(attemptRaw.mcpServers?.aurotrone?.headers?.["x-aurotrone-cli-capture-key"]).toBe(
+    expect(attemptRaw.mcpServers?.max?.headers?.Authorization).toBe("Bearer lb-tk-123");
+    expect(attemptRaw.mcpServers?.max?.headers?.["x-max-cli-capture-key"]).toBe(
       "attempt-123",
     );
     expect(prepared.mcpConfigHash).toBe(otherEnvPrepared.mcpConfigHash);
@@ -304,7 +304,7 @@ describe("prepareCliBundleMcpConfig", () => {
     const prepared = await prepareCliBundleMcpConfig({
       enabled: false,
       backend: { command: "node", args: ["./fake-cli.mjs"] },
-      workspaceDir: "/tmp/aurotrone-bundle-mcp-disabled",
+      workspaceDir: "/tmp/max-bundle-mcp-disabled",
     });
 
     expect(prepared.backend.args).toEqual(["./fake-cli.mjs"]);
@@ -312,7 +312,7 @@ describe("prepareCliBundleMcpConfig", () => {
   });
 });
 
-type SearchConfig = NonNullable<NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>["search"]>;
+type SearchConfig = NonNullable<NonNullable<NonNullable<MaxConfig["tools"]>["web"]>["search"]>;
 
 async function prepareSearchConfig(
   mode: "claude-config-file" | "codex-config-overrides",
@@ -326,7 +326,7 @@ async function prepareSearchConfig(
     workspaceDir: "/synthetic/cli-search",
     config: { plugins: { enabled: false }, tools: { web: { search } } },
     exclusiveConfig: {
-      mcpServers: { aurotrone: { type: "http", url: "http://127.0.0.1:12345/mcp" } },
+      mcpServers: { max: { type: "http", url: "http://127.0.0.1:12345/mcp" } },
     },
     env: { GEMINI_CLI_SYSTEM_SETTINGS_PATH: "" },
   });
@@ -340,7 +340,7 @@ it("disables pinned Codex search while preserving the managed MCP server", async
   expect(prepared.backend.args).toContain('web_search="disabled"');
   expect(prepared.backend.resumeArgs).toContain('web_search="disabled"');
   const servers = prepared.backend.args?.find((arg) => arg.startsWith("mcp_servers="));
-  expect(servers).toContain("aurotrone");
+  expect(servers).toContain("max");
   expect(servers).not.toContain("disabled_tools");
 });
 

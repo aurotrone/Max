@@ -61,7 +61,7 @@ export function withMockedWindowsPlatform<T>(run: () => T | Promise<T>): T | Pro
 
 const WINDOWS_ACL_ENV_KEYS = new Set([
   "fs_safe_native_mode",
-  "aurotrone_fs_safe_native_mode",
+  "max_fs_safe_native_mode",
   "systemroot",
   "windir",
 ]);
@@ -83,12 +83,12 @@ function clearWindowsAclEnv(env: NodeJS.ProcessEnv): void {
 function forceFsSafeNativeFallback(env: NodeJS.ProcessEnv): void {
   for (const key of Object.keys(env)) {
     const normalized = key.toLowerCase();
-    if (normalized === "fs_safe_native_mode" || normalized === "aurotrone_fs_safe_native_mode") {
+    if (normalized === "fs_safe_native_mode" || normalized === "max_fs_safe_native_mode") {
       delete env[key];
     }
   }
   env.FS_SAFE_NATIVE_MODE = "off";
-  env.AUROTRONE_FS_SAFE_NATIVE_MODE = "off";
+  env.MAX_FS_SAFE_NATIVE_MODE = "off";
 }
 
 function forceWindowsAclVerificationUnavailable(

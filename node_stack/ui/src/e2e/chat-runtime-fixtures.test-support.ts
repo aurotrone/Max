@@ -20,7 +20,7 @@ export function runtimeModel(
     provider,
     name,
     available: true,
-    agentRuntime: { id: "aurotrone", source: "model" },
+    agentRuntime: { id: "max", source: "model" },
     runtimeChoices: choices.map((runtimeId) => ({
       agentRuntime: { id: runtimeId, source: "model" },
       available: true,

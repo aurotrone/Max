@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { threadId, workerData } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { getDatabaseEngineSelection } from "./database-engine/context.js";
 import { serveWorkerTasks, type WorkerTaskChannel } from "./worker-task-server.js";
 

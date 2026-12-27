@@ -30,7 +30,7 @@ import { runQaGatewayFixture, stopQaGatewayFixture } from "../../../helpers/qa-g
 import { startLocalOtlpReceiver } from "./otel-test-support.js";
 
 const execFileAsync = promisify(execFile);
-const PACKAGE_NAME = "@aurotrone/diagnostics-otel";
+const PACKAGE_NAME = "@max/diagnostics-otel";
 
 type MutableConfig = {
   diagnostics?: unknown;
@@ -144,7 +144,7 @@ async function packPlugin(repoRoot: string, scratch: string) {
       cwd: repoRoot,
       env: {
         ...process.env,
-        AUROTRONE_PLUGIN_NPM_BUNDLE_DEPENDENCIES: "1",
+        MAX_PLUGIN_NPM_BUNDLE_DEPENDENCIES: "1",
       },
       maxBuffer: 16 * 1024 * 1024,
       timeout: 120_000,
@@ -181,7 +181,7 @@ async function startRegistry(
       cwd: repoRoot,
       env: {
         ...process.env,
-        AUROTRONE_NPM_REGISTRY_UPSTREAM: "https://registry.npmjs.org",
+        MAX_NPM_REGISTRY_UPSTREAM: "https://registry.npmjs.org",
       },
       stdio: ["ignore", "pipe", "pipe", "ipc"],
     },
@@ -289,10 +289,10 @@ async function startInstallGateway(params: {
     }),
     runtimeEnvPatch: {
       NPM_CONFIG_REGISTRY: params.registryBaseUrl,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: `${params.envTraceEndpoint}/v1/traces`,
       ...(params.nodeOptions ? { NODE_OPTIONS: params.nodeOptions } : {}),
-      ...(params.nodeOptions ? { AUROTRONE_OTEL_PRELOADED: "1" } : {}),
+      ...(params.nodeOptions ? { MAX_OTEL_PRELOADED: "1" } : {}),
     },
   });
 }
@@ -301,7 +301,7 @@ async function installPlugin(params: { gateway: QaGatewayChild; packageVersion: 
   const { gateway } = params;
   const spec = `npm:${PACKAGE_NAME}@${params.packageVersion}`;
   await gateway.runCli(["plugins", "install", spec, "--force", "--accept-capabilities"]);
-  const stateDir = gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+  const stateDir = gateway.runtimeEnv.MAX_STATE_DIR;
   if (!stateDir) {
     throw new Error("qa gateway state directory was not configured");
   }
@@ -358,7 +358,7 @@ describe("managed diagnostics-otel install runtime", () => {
 
   async function copyPackedPlugin(repoRoot: string, scratch: string) {
     packedPlugin ??= (async () => {
-      seedDir = await mkdtemp(path.join(tmpdir(), "aurotrone-otel-install-seed-"));
+      seedDir = await mkdtemp(path.join(tmpdir(), "max-otel-install-seed-"));
       return await packPlugin(repoRoot, seedDir);
     })();
     const packed = await packedPlugin;
@@ -372,7 +372,7 @@ describe("managed diagnostics-otel install runtime", () => {
   test("installs the exact package and exports with config precedence, sampling, and flush", async (context) => {
     const { signal } = context;
     const repoRoot = path.resolve(import.meta.dirname, "../../../..");
-    const scratch = await mkdtemp(path.join(tmpdir(), "aurotrone-otel-install-"));
+    const scratch = await mkdtemp(path.join(tmpdir(), "max-otel-install-"));
     const configured = await startReceiver();
     const envOnly = await startReceiver();
     let registry: Awaited<ReturnType<typeof startRegistry>> | undefined;
@@ -419,7 +419,7 @@ describe("managed diagnostics-otel install runtime", () => {
           spanOffset += request.spanCount;
           if (
             request.path === "/v1/traces" &&
-            requestSpans.some((span) => span.name === "aurotrone.run")
+            requestSpans.some((span) => span.name === "max.run")
           ) {
             return { request, spans: requestSpans };
           }
@@ -466,7 +466,7 @@ describe("managed diagnostics-otel install runtime", () => {
     expect(rootPackage.devDependencies?.["@opentelemetry/sdk-node"]).toBe("0.223.2");
     expect(sourcePluginPackage.dependencies?.["@opentelemetry/sdk-node"]).toBeUndefined();
     expect(sourcePluginPackage.devDependencies?.["@opentelemetry/sdk-node"]).toBeUndefined();
-    const scratch = await mkdtemp(path.join(tmpdir(), "aurotrone-otel-preloaded-"));
+    const scratch = await mkdtemp(path.join(tmpdir(), "max-otel-preloaded-"));
     const receiver = await startReceiver();
     const ignoredConfig = await startReceiver();
     let registry: Awaited<ReturnType<typeof startRegistry>> | undefined;
@@ -500,7 +500,7 @@ describe("managed diagnostics-otel install runtime", () => {
           'import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";',
           `const sdk = new NodeSDK({ traceExporter: new OTLPTraceExporter({ url: ${JSON.stringify(`${receiver.baseUrl}/v1/traces`)} }) });`,
           "sdk.start();",
-          "globalThis.__aurotroneQaPreloadedOtelSdk = sdk;",
+          "globalThis.__maxQaPreloadedOtelSdk = sdk;",
         ].join("\n"),
       );
       gateway = await startInstallGateway({
@@ -522,7 +522,7 @@ describe("managed diagnostics-otel install runtime", () => {
         gateway,
         configTraceEndpoint: ignoredConfig.baseUrl,
       });
-      const stateDir = gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+      const stateDir = gateway.runtimeEnv.MAX_STATE_DIR;
       if (!stateDir) {
         throw new Error("qa gateway state directory was not configured");
       }
@@ -544,7 +544,7 @@ describe("managed diagnostics-otel install runtime", () => {
       expect(gateway.logs()).toContain("diagnostics-otel: using preloaded OpenTelemetry SDK");
       await runTurn(gateway, "OTEL-PRELOADED-INSTALL-OK");
       const runSpan = await waitFor(
-        () => receiver.capturedSpans.find((span) => span.name === "aurotrone.run"),
+        () => receiver.capturedSpans.find((span) => span.name === "max.run"),
         20_000,
       );
       expect(runSpan.traceId).toBeTruthy();

@@ -4,8 +4,8 @@ import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import * as terminalSignals from "../../sessions/subagent-terminal-state.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { withMaxStateDatabaseReadSnapshot } from "../../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { applyAcpSessionMutation } from "../runtime/session-meta-write.kernel.js";
 import { readAcpSessionEntry, upsertAcpSessionMeta } from "../runtime/session-meta.js";
 import {
@@ -64,14 +64,14 @@ it("does not admit durable runtime cancellation from an inherited discovery snap
   await withAcpCancellationFixture(async (f) => {
     const ensureGate = createGate("Cancellation ended before runtime preparation.");
     holdEnsure(f, ensureGate, "retained-runtime");
-    const cancellation = withAurotroneStateDatabaseReadSnapshot(
+    const cancellation = withMaxStateDatabaseReadSnapshot(
       () => f.manager.cancelSession(f.target),
       { env: f.state.env },
     );
     const result = Promise.allSettled([cancellation]);
     try {
       await ensureGate.reached(result);
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         ({ db }) =>
           applyAcpSessionMutation(db, {
             agentId: "main",

@@ -5,7 +5,7 @@ import WebSocket from "ws";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as configFileSource from "../config/source-file.js";
-import * as packageRoots from "../infra/aurotrone-root.js";
+import * as packageRoots from "../infra/max-root.js";
 import { markGatewayRestartHandled } from "../infra/restart.js";
 import { getGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
@@ -48,7 +48,7 @@ let restoreChannelRuntimeLoader: (() => void) | undefined;
 
 async function prepareBinding(options?: Parameters<typeof prepareInstanceBindingFixture>[1]) {
   const fixture = await prepareInstanceBindingFixture(
-    tempDirs.make("aurotrone-instance-binding-"),
+    tempDirs.make("max-instance-binding-"),
     options,
   );
   restoreChannelRuntimeLoader = fixture.restoreChannelRuntimeLoader;
@@ -142,10 +142,10 @@ describe("gateway plugin instance bindings", () => {
     { timeout: 600_000 },
     async (hostOwned) => {
       await prepareBinding();
-      const root = tempDirs.make("aurotrone-update-owner-");
+      const root = tempDirs.make("max-update-owner-");
       if (hostOwned) {
         await fs.writeFile(
-          path.join(root, "aurotrone-install-owner.json"),
+          path.join(root, "max-install-owner.json"),
           JSON.stringify({
             schemaVersion: 1,
             owner: "macos-app",
@@ -155,7 +155,7 @@ describe("gateway plugin instance bindings", () => {
         );
       }
       const rootProbe = vi
-        .spyOn(packageRoots, "resolveAurotronePackageRootSync")
+        .spyOn(packageRoots, "resolveMaxPackageRootSync")
         .mockReturnValue(root);
       registerTestCleanup(() => rootProbe.mockRestore());
       const maintenance = await observePostReadyStartupMaintenance();
@@ -207,7 +207,7 @@ describe("gateway plugin instance bindings", () => {
       const { bundledRoot, configPath } = await prepareBinding();
       controlRpcOwnedConfigWatcher(configPath);
       const pluginDir = path.join(bundledRoot, "instance-binding-probe");
-      const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
+      const manifestPath = path.join(pluginDir, "max.plugin.json");
       const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
       const writeSettings = (properties: Record<string, unknown>) =>
         fs.writeFile(
@@ -302,9 +302,9 @@ describe("gateway plugin instance bindings", () => {
       throw new Error("channel binding fixture was not installed");
     }
     channelProof = proof;
-    channelEnv = captureEnv(["AUROTRONE_SKIP_CHANNELS", "AUROTRONE_SKIP_PROVIDERS"]);
-    delete process.env.AUROTRONE_SKIP_CHANNELS;
-    delete process.env.AUROTRONE_SKIP_PROVIDERS;
+    channelEnv = captureEnv(["MAX_SKIP_CHANNELS", "MAX_SKIP_PROVIDERS"]);
+    delete process.env.MAX_SKIP_CHANNELS;
+    delete process.env.MAX_SKIP_PROVIDERS;
     const hotReloadRecovery = vi.fn(() => ({ status: "emitted" as const }));
     const maintenance = await observePostReadyStartupMaintenance();
     const { server, port } = await startServer({ hotReloadRecovery, sidecarStartup: "start" });
@@ -322,7 +322,7 @@ describe("gateway plugin instance bindings", () => {
     const { runtime: initialProbeRuntime } = await requireBoundRuntime(coordinator);
     const startupMetadata = getGatewayPluginMetadataSnapshot();
     expect(startupMetadata?.byPluginId.get("instance-binding-probe")?.name).toBe("Startup plugin");
-    const manifestPath = path.join(bundledRoot, "instance-binding-probe", "aurotrone.plugin.json");
+    const manifestPath = path.join(bundledRoot, "instance-binding-probe", "max.plugin.json");
     const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
     await fs.writeFile(manifestPath, JSON.stringify({ ...manifest, name: "Changed plugin" }));
     expect(getGatewayPluginMetadataSnapshot()).toBe(startupMetadata);

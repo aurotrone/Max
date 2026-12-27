@@ -1,11 +1,11 @@
 import type {
   createChannelProgressWorkCounter,
   ChannelProgressDraftCompositorSnapshot,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { resolveGatewayPublicOrigin } from "aurotrone/plugin-sdk/config-contracts";
-import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { buildControlUiSessionPath } from "aurotrone/plugin-sdk/session-discussion";
+} from "max/plugin-sdk/channel-outbound";
+import { resolveGatewayPublicOrigin } from "max/plugin-sdk/config-contracts";
+import type { GetReplyOptions } from "max/plugin-sdk/reply-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { buildControlUiSessionPath } from "max/plugin-sdk/session-discussion";
 import { buildSlackCompleteBlocksFallbackText } from "../../blocks-fallback.js";
 import { createSlackDraftStream } from "../../draft-stream.js";
 import { formatSlackError } from "../../errors.js";
@@ -75,7 +75,7 @@ export function createSlackDraftProgressCardRuntime(params: {
       return [];
     }
     url.pathname = path;
-    return [{ url: url.toString(), text: "Open in Aurotrone" }];
+    return [{ url: url.toString(), text: "Open in Max" }];
   };
 
   const resolvePresentation = (

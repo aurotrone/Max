@@ -1,5 +1,5 @@
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 
 export function seedSharingSession(
   sessionKey: string,
@@ -28,8 +28,8 @@ export function seedSharedProfileSession(
 }
 
 export function createSharingState(initialize: () => unknown) {
-  return (run: Parameters<typeof withAurotroneTestState>[1]) =>
-    withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
+  return (run: Parameters<typeof withMaxTestState>[1]) =>
+    withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
       await initialize();
       await run(state);
     });

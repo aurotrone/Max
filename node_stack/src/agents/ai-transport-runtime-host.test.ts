@@ -4,7 +4,7 @@ import {
   configureAiTransportHost,
   getAiTransportHost,
   getDefaultAiTransportHost,
-} from "@aurotrone/ai";
+} from "@max/ai";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createPluginModuleLoader } from "../plugins/loader-module-runtime.js";
@@ -76,7 +76,7 @@ it("retains guarded defaults and configured observers across native SDK loading"
 
     configureAiTransportHost({ ...originalHost, buildModelFetch });
     const plugin = path.join(temp.make("native-fetch-observer-"), "index.cjs");
-    fs.writeFileSync(plugin, `module.exports = require("aurotrone/plugin-sdk/llm");`);
+    fs.writeFileSync(plugin, `module.exports = require("max/plugin-sdk/llm");`);
     const load = createPluginModuleLoader({ tryNative: true, pluginSdkResolution: "src" });
     const sdk = load(plugin) as typeof import("../plugin-sdk/llm.js");
     expect(getDefaultAiTransportHost().buildModelFetch).toBe(buildModelFetch);
@@ -128,7 +128,7 @@ it("keeps prepared metadata for headers, SSRF posture, and projected routes", ()
   const routeFacts = getModelProviderRequestRouteFacts(model);
   const requestPolicy = resolveProviderRequestPolicyConfig({ ...request, routeFacts });
 
-  expect(host.resolveProviderRequestHeaders(route)).toMatchObject({ originator: "aurotrone" });
+  expect(host.resolveProviderRequestHeaders(route)).toMatchObject({ originator: "max" });
   expect(capabilities).toMatchObject({
     endpointClass: "openai-public",
     knownProviderFamily: "prepared-openai-family",

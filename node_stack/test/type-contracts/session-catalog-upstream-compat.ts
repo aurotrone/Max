@@ -5,9 +5,9 @@ import type {
   upsertSessionUpstreamLinkAsync,
   SessionUpstreamJsonValue,
   SessionUpstreamKind,
-} from "aurotrone/plugin-sdk/session-catalog";
+} from "max/plugin-sdk/session-catalog";
 import { expectTypeOf } from "vitest";
-import type { AurotroneStateDatabaseOptions } from "../../src/state/aurotrone-state-db.js";
+import type { MaxStateDatabaseOptions } from "../../src/state/max-state-db.js";
 
 type ReleasedInput = {
   sessionKey: string;
@@ -26,7 +26,7 @@ type ReleasedLink = ReleasedInput & {
 };
 type ReleasedUpsert = (
   input: ReleasedInput,
-  options?: AurotroneStateDatabaseOptions & {
+  options?: MaxStateDatabaseOptions & {
     now?: number;
     ifAbsent?: true;
     assertCommitAllowed?: () => void;
@@ -35,7 +35,7 @@ type ReleasedUpsert = (
 type ReleasedDelete = (
   sessionKey: string,
   agentId: string,
-  options?: AurotroneStateDatabaseOptions & {
+  options?: MaxStateDatabaseOptions & {
     expected?: ReleasedLink;
     assertCommitAllowed?: () => void;
   },

@@ -1,4 +1,4 @@
-import { parseDateFirstTimestampMs } from "@aurotrone/normalization-core/number-coercion";
+import { parseDateFirstTimestampMs } from "@max/normalization-core/number-coercion";
 import {
   normalizeOpenAIResponsesFunctionCallId,
   shouldNormalizeOpenAIResponsesToolCallId,

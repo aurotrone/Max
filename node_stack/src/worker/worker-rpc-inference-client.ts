@@ -1,4 +1,4 @@
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
 import type {
   WorkerInferenceCancelParams,
   WorkerInferenceCancelResult,

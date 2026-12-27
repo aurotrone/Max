@@ -6,7 +6,7 @@ import { expect, it, vi } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { settlesWithin } from "../shared/settle-within.js";
-import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
+import { runMaxAgentWorkerWrite } from "../state/max-agent-write-admission.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
 import {
   createProductState,
@@ -54,7 +54,7 @@ it(
     let reservations = 0;
     const reserve = () =>
       pressureScope.runInAsyncScope(() => {
-        const reservation = runAurotroneAgentWorkerWrite({ agentId: "main" }, async () => {
+        const reservation = runMaxAgentWorkerWrite({ agentId: "main" }, async () => {
           if (pressureRunning) {
             reservations += 1;
             reserve();

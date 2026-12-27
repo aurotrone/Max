@@ -16,7 +16,7 @@ const card = (day: string, title: string) =>
 
 async function openLogbook(page: Page) {
   await page.evaluate(() =>
-    window.aurotroneControlUi!.navigate("plugin", { search: "?plugin=logbook&id=logbook" }),
+    window.maxControlUi!.navigate("plugin", { search: "?plugin=logbook&id=logbook" }),
   );
 }
 

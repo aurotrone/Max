@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   loadTranscriptEvents,
   upsertSessionEntryCore,
@@ -71,7 +71,7 @@ export async function seed(
                 : [],
               stopReason: hasPriorOutput ? "stop" : "error",
               errorMessage: hasPriorOutput ? undefined : "Provider failed",
-              __aurotrone: { runId: assistantBranch === "other-run" ? "previous-run" : runId },
+              __max: { runId: assistantBranch === "other-run" ? "previous-run" : runId },
             },
           },
         ]

@@ -8,8 +8,8 @@ import {
 } from "../../../test/helpers/promise.js";
 import { prepareSystemAgentRunAdmission } from "../../agents/admitted-run-context.js";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
-import { createAurotroneCodingToolsInternalAsync } from "../../agents/agent-tools.js";
-import { createAurotroneOnlyToolConstructionPlan } from "../../agents/test-helpers/tool-construction-plan.js";
+import { createMaxCodingToolsInternalAsync } from "../../agents/agent-tools.js";
+import { createMaxOnlyToolConstructionPlan } from "../../agents/test-helpers/tool-construction-plan.js";
 import {
   createAdmittedGatewayToolCallerIdentity,
   withGatewayToolCallerIdentity,
@@ -18,7 +18,7 @@ import { getAtPath, parseConfigSetPath } from "../../cli/config-cli-path.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { validateAgentRunDelegatedAuthority } from "../../infra/agent-run-registry.js";
 import { prepareExecApprovalPresentation } from "../../infra/approval-presentation.js";
 import { buildPendingApprovalView } from "../../infra/approval-view-model.js";
@@ -35,7 +35,7 @@ import {
   createSystemAgentVerifiedInferenceTestFixture,
 } from "../../system-agent/system-agent.test-helpers.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createTestApprovalManager } from "../exec-approval-manager.test-support.js";
 import {
   createContext,
@@ -45,7 +45,7 @@ import { systemAgentApprovalHandlers } from "./system-agent-approvals.js";
 import { systemAgentHandlers } from "./system-agent.js";
 
 type ConfigChange = {
-  initial: AurotroneConfig;
+  initial: MaxConfig;
   path: string;
   command: string;
   expected?: unknown;
@@ -64,7 +64,7 @@ type ConfigApprovalCase = {
 function configSet(
   path: string,
   value: unknown,
-  initial: AurotroneConfig = {},
+  initial: MaxConfig = {},
   options: Partial<Omit<ConfigChange, "path" | "command" | "initial">> = {},
 ): ConfigChange {
   return {
@@ -93,7 +93,7 @@ const reviewedServer = {
 };
 const longValue = "x".repeat(650) + "\u202E_COMPLETE_PROPOSAL_END";
 const fileRef = { source: "file" as const, provider: "mounted", id: "/synthetic/original" };
-const referenceConfig: AurotroneConfig = {
+const referenceConfig: MaxConfig = {
   gateway: { auth: { token: fileRef } },
   secrets: {
     providers: {
@@ -122,7 +122,7 @@ const cases: ConfigApprovalCase[] = [
   ...(["mcp", "nodeHost.mcp"] as const).flatMap((root) => {
     const path = `${root}.servers.docs`;
     const mcp = { servers: { docs: originalServer } };
-    const initial: AurotroneConfig = root === "mcp" ? { mcp } : { nodeHost: { mcp } };
+    const initial: MaxConfig = root === "mcp" ? { mcp } : { nodeHost: { mcp } };
     const hidden = ["synthetic-argv-secret", "synthetic-env-secret"];
     return [
       fixedCase(
@@ -199,7 +199,7 @@ const cases: ConfigApprovalCase[] = [
           initial,
           {
             outcome: "refuse",
-            guidance: "aurotrone config set locally",
+            guidance: "max config set locally",
             hidden: ["synthetic-header-secret", "synthetic-header-value"],
           },
         ),
@@ -213,7 +213,7 @@ const cases: ConfigApprovalCase[] = [
         command: "/usr/bin/true",
         args: ["--token", "synthetic-service-original"],
       };
-      const initial: AurotroneConfig = {
+      const initial: MaxConfig = {
         models: {
           providers: {
             local: { baseUrl: "http://127.0.0.1:9/v1", models: [], localService: service },
@@ -264,7 +264,7 @@ const cases: ConfigApprovalCase[] = [
       (kind) => {
         const path = `plugins.entries.${id}.config.appServer`;
         const server = { command: "/usr/bin/true", args: ["--token", "synthetic-plugin-original"] };
-        const initial: AurotroneConfig = {
+        const initial: MaxConfig = {
           plugins: { entries: { [id]: { enabled: false, config: { appServer: server } } } },
         };
         const next = {
@@ -314,7 +314,7 @@ const cases: ConfigApprovalCase[] = [
       const path = `plugins.entries.${id}.config.appServer.authToken`;
       const original = { source: "env", provider: "default", id: "OCF_SYNTHETIC_REVIEW_B" };
       const next = { ...original, id: "OCF_SYNTHETIC_FLAG" };
-      const initial: AurotroneConfig = {
+      const initial: MaxConfig = {
         plugins: {
           entries: { [id]: { enabled: false, config: { appServer: { authToken: original } } } },
         },
@@ -439,7 +439,7 @@ const cases: ConfigApprovalCase[] = [
       referenceConfig,
       {
         outcome: "refuse",
-        guidance: "aurotrone config set locally",
+        guidance: "max config set locally",
         hidden: ["/synthetic/replacement"],
       },
     ),
@@ -457,7 +457,7 @@ const cases: ConfigApprovalCase[] = [
     path: "secrets.providers.mounted",
     command: "config unset secrets.providers.mounted",
     outcome: "refuse",
-    guidance: "aurotrone config unset locally",
+    guidance: "max config unset locally",
     hidden: ["secrets.providers.mounted"],
   }),
   fixedCase("literal target removal", {
@@ -475,7 +475,7 @@ const cases: ConfigApprovalCase[] = [
         const command = `${workspaceDir}/synthetic-disabled-install-policy.sh`;
         const marker = `${command}.invoked`;
         await fs.writeFile(command, '#!/bin/sh\n: > "$0.invoked"\nexit 0\n', { mode: 0o700 });
-        const initial: AurotroneConfig = {
+        const initial: MaxConfig = {
           security: {
             installPolicy: {
               enabled: false,
@@ -521,16 +521,16 @@ it.for(cases)("preserves approval and completion ownership: $name", async (scena
   await withEnvAsync(
     { OCF_SYNTHETIC_FLAG: "--token", OCF_SYNTHETIC_REVIEW_B: "synthetic-env-value" },
     () =>
-      withAurotroneTestState({ scenario: "minimal" }, async (fixture) => {
+      withMaxTestState({ scenario: "minimal" }, async (fixture) => {
         const change = await scenario.build(fixture.workspaceDir);
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           agents: {
             defaults: {
               model: "openai/gpt-5.5",
-              models: { "openai/gpt-5.5": { agentRuntime: { id: "aurotrone" } } },
+              models: { "openai/gpt-5.5": { agentRuntime: { id: "max" } } },
             },
           },
-          tools: { profile: "full", allow: ["aurotrone"], aurotrone: { autoApproveChanges: false } },
+          tools: { profile: "full", allow: ["max"], max: { autoApproveChanges: false } },
           ...change.initial,
         };
         await fixture.writeConfig(config);
@@ -574,13 +574,13 @@ it.for(cases)("preserves approval and completion ownership: $name", async (scena
           const context = createContext(
             [
               [
-                "aurotrone.chat",
+                "max.chat",
                 "operator.admin",
                 "system-agent",
                 (options) =>
                   withPluginMetadataSnapshotScope(
                     metadataSnapshot,
-                    () => systemAgentHandlers["aurotrone.chat"]!(options),
+                    () => systemAgentHandlers["max.chat"]!(options),
                     { config, trustConfigIdentity: true },
                   ),
               ],
@@ -605,14 +605,14 @@ it.for(cases)("preserves approval and completion ownership: $name", async (scena
           const resolved = vi.fn();
           let applied = false;
           context.broadcast = (event, payload) => {
-            if (event === "aurotrone.approval.requested") {
+            if (event === "max.approval.requested") {
               requested.resolve();
             }
-            if (event === "aurotrone.approval.resolved") {
+            if (event === "max.approval.resolved") {
               resolved(payload);
             }
             if (
-              event === "aurotrone.approval.resolved" &&
+              event === "max.approval.resolved" &&
               expect.objectContaining({ applicationStatus: "applied" }).asymmetricMatch(payload)
             ) {
               applied = true;
@@ -629,7 +629,7 @@ it.for(cases)("preserves approval and completion ownership: $name", async (scena
                   sessionKey,
                 });
                 await withGatewayToolCallerIdentity(caller, async () => {
-                  const tools = await createAurotroneCodingToolsInternalAsync({
+                  const tools = await createMaxCodingToolsInternalAsync({
                     config,
                     agentId: "main",
                     sessionKey,
@@ -637,9 +637,9 @@ it.for(cases)("preserves approval and completion ownership: $name", async (scena
                     workspaceDir: fixture.workspaceDir,
                     senderIsOwner: true,
                     pluginExecutionAuthority: operator,
-                    toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+                    toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
                   });
-                  const tool = tools.find((entry) => entry.name === "aurotrone");
+                  const tool = tools.find((entry) => entry.name === "max");
                   assert(tool);
                   const readValue = async () =>
                     getAtPath(
@@ -694,8 +694,8 @@ it.for(cases)("preserves approval and completion ownership: $name", async (scena
                       expect(JSON.stringify(engine.historySince(0))).not.toContain(secret);
                     }
                     const respond = vi.fn();
-                    await systemAgentApprovalHandlers["aurotrone.approval.list"]!({
-                      req: { type: "req", id: "review", method: "aurotrone.approval.list" },
+                    await systemAgentApprovalHandlers["max.approval.list"]!({
+                      req: { type: "req", id: "review", method: "max.approval.list" },
                       params: {},
                       respond,
                       client: createOperatorClient({

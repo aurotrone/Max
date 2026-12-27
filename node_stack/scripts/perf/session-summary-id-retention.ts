@@ -8,7 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { applyMockOpenAiModelConfig } from "../e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import {
@@ -43,7 +43,7 @@ for (const value of [port, mockPort]) {
   assert(Number.isInteger(value) && value >= 40000 && value <= 65535, "Ports must be 40000–65535");
 }
 assert.notEqual(port, mockPort, "Gateway and mock provider need distinct ports");
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const manifestPath = path.join(root, "team-shape-summary.json");
 
 if (values.prepare) {
@@ -68,13 +68,13 @@ if (values.prepare) {
   ]);
   const { summary, env } = await generateTeamShapeFixture(options);
   process.env = env;
-  const { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync } =
-    await import("../../src/state/aurotrone-agent-db.js");
-  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+  const { runMaxAgentWriteTransaction, closeMaxAgentDatabasesAsync } =
+    await import("../../src/state/max-agent-db.js");
+  const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
   const { readSessionEntryStore, writeSessionEntry } =
     await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
   try {
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) => {
         for (const [sessionKey, entry] of Object.entries(readSessionEntryStore(database))) {
           const runId = `synthetic-summary-run-${entry.sessionId}`;
@@ -97,10 +97,10 @@ if (values.prepare) {
       { agentId: "main" },
     );
   } finally {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
   }
-  const config: AurotroneConfig = JSON.parse(readFileSync(configPath, "utf8"));
+  const config: MaxConfig = JSON.parse(readFileSync(configPath, "utf8"));
   const fixtures = writePluginFixtures(root, { count: 40 });
   applyMockOpenAiModelConfig(config, { mockPort, modelRef: "openai/gpt-4.1" });
   assert(config.models?.providers?.openai && config.agents?.defaults);
@@ -125,7 +125,7 @@ if (values.prepare) {
   const manifest: unknown = JSON.parse(readFileSync(manifestPath, "utf8"));
   assert(
     isRecord(manifest) &&
-      manifest.format === "aurotrone-team-shape-v1" &&
+      manifest.format === "max-team-shape-v1" &&
       manifest.sessionCount === 10000,
   );
   assert(
@@ -153,12 +153,12 @@ if (values.prepare) {
   const env = createGatewayBenchEnv(path.join(root, "home"), configPath, {
     startupTrace: false,
     caseEnv: {
-      AUROTRONE_STATE_DIR: root,
+      MAX_STATE_DIR: root,
       TMPDIR: path.join(root, "tmp"),
-      AUROTRONE_PROFILE: profile,
-      AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.${profile}`,
-      AUROTRONE_SYSTEMD_UNIT: `aurotrone-gateway-${profile}`,
-      AUROTRONE_SKIP_CHANNELS: "1",
+      MAX_PROFILE: profile,
+      MAX_LAUNCHD_LABEL: `ai.max.${profile}`,
+      MAX_SYSTEMD_UNIT: `max-gateway-${profile}`,
+      MAX_SKIP_CHANNELS: "1",
     },
   });
   const children: ChildProcess[] = [];

@@ -1,4 +1,4 @@
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   clearMemoryPluginState,
@@ -16,7 +16,7 @@ const SKILLS =
   "<available_skills>\n  <skill>\n    <name>demo</name>\n    <location>/skills/demo/SKILL.md</location>\n  </skill>\n</available_skills>";
 
 function renderPrompt(params: Partial<PromptParams>) {
-  return buildAgentSystemPrompt({ workspaceDir: "/tmp/aurotrone", ...params });
+  return buildAgentSystemPrompt({ workspaceDir: "/tmp/max", ...params });
 }
 
 type PromptCase = [
@@ -89,8 +89,8 @@ describe("buildAgentSystemPrompt", () => {
   it("resolves helper session keys to scoped prompt surfaces", () => {
     expect(resolveAgentPromptSurfaceForSessionKey("agent:main:subagent:child")).toBe("subagent");
     expect(resolveAgentPromptSurfaceForSessionKey("agent:codex:acp:child")).toBe("acp_backend");
-    expect(resolveAgentPromptSurfaceForSessionKey("agent:main")).toBe("aurotrone_main");
-    expect(resolveAgentPromptSurfaceForSessionKey(undefined)).toBe("aurotrone_main");
+    expect(resolveAgentPromptSurfaceForSessionKey("agent:main")).toBe("max_main");
+    expect(resolveAgentPromptSurfaceForSessionKey(undefined)).toBe("max_main");
   });
 
   it("keeps a verified current owner visible when other long owners exhaust the byte budget", () => {
@@ -152,7 +152,7 @@ describe("buildAgentSystemPrompt", () => {
         ownerNumbers: ["+123"],
         skillsPrompt: SKILLS,
         toolNames: ["message", "memory_search", "read", "exec", "process"],
-        docsPath: "/tmp/aurotrone/docs",
+        docsPath: "/tmp/max/docs",
         extraSystemPrompt: "Subagent details",
         ttsHint: "Voice (TTS) is enabled.",
       },
@@ -175,19 +175,19 @@ describe("buildAgentSystemPrompt", () => {
     [
       "includes docs guidance when docsPath is provided",
       {
-        docsPath: "/tmp/aurotrone/docs",
-        sourcePath: "/tmp/aurotrone",
+        docsPath: "/tmp/max/docs",
+        sourcePath: "/tmp/max",
         toolNames: ["read"],
       },
-      ["## Documentation", "Docs: /tmp/aurotrone/docs", "Source: /tmp/aurotrone"],
+      ["## Documentation", "Docs: /tmp/max/docs", "Source: /tmp/max"],
     ],
     [
       "points can't-do claims at session capabilities and the docs index",
       { toolNames: ["read", "session_status", "web_fetch"] },
       [
-        "this session's limit, not Aurotrone's",
+        "this session's limit, not Max's",
         "`session_status` with `capabilities=true`",
-        "https://docs.aurotrone.ai/llms.txt",
+        "https://docs.max.ai/llms.txt",
       ],
     ],
     [
@@ -204,9 +204,9 @@ describe("buildAgentSystemPrompt", () => {
       "acknowledges unavailable capability and docs routes in a sandbox without web tools",
       { toolNames: ["read"], sandboxInfo: { enabled: true } },
       [
-        "this session's limit, not Aurotrone's",
+        "this session's limit, not Max's",
         "what could not be checked",
-        "Docs: https://docs.aurotrone.ai",
+        "Docs: https://docs.max.ai",
         "say the docs could not be checked and mark recall as unverified",
       ],
       [
@@ -223,7 +223,7 @@ describe("buildAgentSystemPrompt", () => {
         capabilityToolNames: ["web_fetch"],
         sandboxInfo: { enabled: true },
       },
-      ["Docs: https://docs.aurotrone.ai", "read the docs mirror first when a web tool exists"],
+      ["Docs: https://docs.max.ai", "read the docs mirror first when a web tool exists"],
       ["mark recalled behavior as unverified"],
     ],
     [
@@ -366,7 +366,7 @@ describe("buildAgentSystemPrompt", () => {
     [
       "keeps guidance for callable tools with deferred schemas",
       {
-        docsPath: "/tmp/aurotrone/docs",
+        docsPath: "/tmp/max/docs",
         toolNames: ["tool_search"],
         capabilityToolNames: ["exec", "process", "gateway"],
       },
@@ -403,13 +403,13 @@ describe("buildAgentSystemPrompt", () => {
     ],
     [
       "keeps update and delegated controls distinct when both tools are present",
-      { toolNames: ["aurotrone", "gateway"] },
+      { toolNames: ["max", "gateway"] },
       [
-        "This Gateway's config writes, channels, plugins, agents, and models/providers go through `aurotrone`.",
+        "This Gateway's config writes, channels, plugins, agents, and models/providers go through `max`.",
         "`gateway` runs `update.run` (built-in-updater installs), `restart`, and `update.cleanup`",
         "which deletes rollback copies (`dryRun` previews)",
       ],
-      ["models/providers, updates: ask `aurotrone`"],
+      ["models/providers, updates: ask `max`"],
     ],
     [
       "does not advertise /elevated full when auto-approved full access is unavailable",
@@ -503,13 +503,13 @@ describe("buildAgentSystemPrompt", () => {
   it("includes bootstrap instructions in system prompt when bootstrap is pending", () => {
     const prompt = renderPrompt({
       bootstrapMode: "full",
-      contextFiles: [{ path: "/tmp/aurotrone/BOOTSTRAP.md", content: "Ask who I am." }],
+      contextFiles: [{ path: "/tmp/max/BOOTSTRAP.md", content: "Ask who I am." }],
     });
 
     expect(prompt).toContain("## Bootstrap Pending");
     expect(prompt).toContain("sourceTool=template_add_setup");
     expect(prompt).toContain("BOOTSTRAP.md last in that same turn");
-    expect(prompt.match(/## \/tmp\/aurotrone\/BOOTSTRAP\.md/g)).toHaveLength(1);
+    expect(prompt.match(/## \/tmp\/max\/BOOTSTRAP\.md/g)).toHaveLength(1);
     expect(prompt.match(/Ask who I am\./g)).toHaveLength(1);
   });
 
@@ -599,9 +599,9 @@ describe("buildAgentSystemPrompt", () => {
         { path: "dir\\SOUL.md", content: "Windows persona" },
         { path: "./SOUL.md", content: "Persona" },
         { path: "AGENTS.md", content: "Alpha" },
-        { path: "/tmp/aurotrone/USER.md", content: "Shared preferences" },
+        { path: "/tmp/max/USER.md", content: "Shared preferences" },
         {
-          path: "/tmp/aurotrone/users/person/USER.md",
+          path: "/tmp/max/users/person/USER.md",
           content: "Personal preferences",
           personalUser: true,
         },
@@ -738,14 +738,14 @@ describe("buildAgentSystemPrompt", () => {
   });
 
   it("keys the stable directory roles by runtime cwd without moving agent files", () => {
-    const params = { workspaceDir: "/tmp/aurotrone", fsWorkspaceOnly: true };
+    const params = { workspaceDir: "/tmp/max", fsWorkspaceOnly: true };
     const prompts = ["/tmp/repo-a", "/tmp/repo-b", "/tmp/repo-a"].map((runtimeCwd) =>
       renderPrompt({ ...params, runtimeCwd }),
     );
     for (const [index, cwd] of ["/tmp/repo-a", "/tmp/repo-b"].entries()) {
       const prefix = prompts[index]!.split(SYSTEM_PROMPT_CACHE_BOUNDARY)[0];
       expect(prefix).toContain(`## Directory Roles\nWorking directory: ${cwd} (`);
-      expect(prefix).toContain("Agent workspace: /tmp/aurotrone");
+      expect(prefix).toContain("Agent workspace: /tmp/max");
       expect(prefix).not.toContain("## Workspace\n");
     }
     expect(prompts[2]).toBe(prompts[0]);
@@ -1056,14 +1056,14 @@ describe("system prompt memory and runtime cache boundary", () => {
       headless,
       ["## Tooling", "## Care", "## Exec Approvals", "## Runtime"],
       [
-        "## Aurotrone Control",
+        "## Max Control",
         "## Messaging",
         "## Assistant Output Directives",
         "## UI Presentation",
         "## Session routing",
         "suggest_task",
         "Group login or pairing",
-        "aurotrone channels add",
+        "max channels add",
       ],
     );
   });
@@ -1072,12 +1072,12 @@ describe("system prompt memory and runtime cache boundary", () => {
     "preserves channel sections for interactive %s sessions",
     (channel) => {
       const prompt = renderPrompt({
-        toolNames: ["read", "exec", "message", "aurotrone", "sessions_spawn"],
+        toolNames: ["read", "exec", "message", "max", "sessions_spawn"],
         runtimeInfo: { agentId: "main", channel },
       });
 
       expectPromptText(prompt, [
-        "## Aurotrone Control",
+        "## Max Control",
         "## Messaging",
         "## Assistant Output Directives",
         "## Session routing",
@@ -1094,10 +1094,10 @@ describe("system prompt memory and runtime cache boundary", () => {
     });
 
     expectPromptText(restrictedGroup, [
-      "## Aurotrone Control",
+      "## Max Control",
       "Config recovery:",
       "Group login or pairing:",
-      "aurotrone channels add <channel>",
+      "max channels add <channel>",
     ]);
   });
 });

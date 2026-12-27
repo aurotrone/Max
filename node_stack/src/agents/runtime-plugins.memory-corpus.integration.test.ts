@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterAll, afterEach, expect, it } from "vitest";
 import { applyPluginAutoEnable } from "../config/plugin-auto-enable.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { writeFixtureJson } from "../plugins/loader-fixture-builders.test-support.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import {
@@ -22,8 +22,8 @@ afterAll(cleanupPluginLoaderFixturesForTest);
 
 it("keeps auto-enabled bundled root-owned memory sidecars in a direct agent registry", async () => {
   const bundledRoot = makePluginLoaderTempDir();
-  delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
-  process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledRoot;
+  delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
+  process.env.MAX_BUNDLED_PLUGINS_DIR = bundledRoot;
   const pluginId = "memory-corpus-sidecar";
   const configSchema = {
     type: "object",
@@ -46,7 +46,7 @@ it("keeps auto-enabled bundled root-owned memory sidecars in a direct agent regi
     });
 `,
   });
-  writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
+  writeFixtureJson(plugin.dir, "max.plugin.json", {
     id: pluginId,
     configSchema,
     contracts: { tools: ["corpus_probe"] },
@@ -56,7 +56,7 @@ it("keeps auto-enabled bundled root-owned memory sidecars in a direct agent regi
     plugins: {
       entries: { [pluginId]: { config: { source: "runtime" } } },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const workspaceDir = makePluginLoaderTempDir();
   const scope = {
     config,

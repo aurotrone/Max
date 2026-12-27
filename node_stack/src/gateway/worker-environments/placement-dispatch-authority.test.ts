@@ -14,13 +14,13 @@ import {
 } from "../../config/sessions/session-sharing-store.native.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { NodeWorkerSupervisorNodeProof } from "../node-registry-private.js";
 import {
   identifiedClient,
@@ -64,7 +64,7 @@ async function waitForEntry(entered: Promise<unknown>, running: Promise<unknown>
 
 describe("worker placement cancellation and reclaim authority", () => {
   let root: string;
-  let database: AurotroneStateDatabase;
+  let database: MaxStateDatabase;
   let placementStore: PlacementStore;
 
   const createTestHarness = async (options: Parameters<typeof createHarness>[2] = {}) =>
@@ -75,14 +75,14 @@ describe("worker placement cancellation and reclaim authority", () => {
 
   beforeEach(async () => {
     setRuntimeConfigSnapshot(cfg);
-    root = tempDirs.make("aurotrone-reclaim-auth-");
-    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    root = tempDirs.make("max-reclaim-auth-");
+    database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
     placementStore = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
   });
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     await fs.rm(root, { recursive: true, force: true });
   });
 
@@ -334,11 +334,11 @@ describe("worker placement cancellation and reclaim authority", () => {
 describe("worker placement dispatch authority", () => {
   type Harness = Awaited<ReturnType<typeof createHarness>>;
   async function withHarness(run: (harness: Harness, store: PlacementStore) => Promise<void>) {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", prepareProfileCatalog: true },
       async (state) => {
         setRuntimeConfigSnapshot(cfg);
-        const database = openAurotroneStateDatabase({ env: state.env });
+        const database = openMaxStateDatabase({ env: state.env });
         const store = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
         await run(
           await createHarness(database, store, { workspacePath: state.workspaceDir }),

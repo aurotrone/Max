@@ -2,7 +2,7 @@ import type {
   MemorySessionSyncTarget,
   MemorySyncParams,
   MemorySyncProgressUpdate,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 
 export class MemoryBackgroundRebuildInterruptedError extends Error {
   constructor() {

@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfig } from "../../../config/types.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { parseRegistryNpmSpec } from "../../../infra/npm-registry-spec.js";
 import {
@@ -65,8 +65,8 @@ const oldVersion = "2026.9.3";
 const coreVersion = "2026.9.5";
 const packageRuntime = { extensions: ["./index.js"] };
 const defaultPackages: Record<string, string> = {
-  discord: "@aurotrone/discord",
-  exa: "@aurotrone/exa-plugin",
+  discord: "@max/discord",
+  exa: "@max/exa-plugin",
   community: "@example/community",
 };
 const registryUnavailable = {
@@ -76,7 +76,7 @@ const registryUnavailable = {
 };
 
 function writePackage(root: string, name: string, version: string) {
-  writePluginJson(root, "package.json", { name, version, aurotrone: packageRuntime });
+  writePluginJson(root, "package.json", { name, version, max: packageRuntime });
 }
 
 function npmTarget(spec: string) {
@@ -93,11 +93,11 @@ function createDriftedInstalls({
   installedVersion = oldVersion,
   packages = defaultPackages,
 }) {
-  const stateDir = tempDirs.make("aurotrone-doctor-plugin-version-drift-");
+  const stateDir = tempDirs.make("max-doctor-plugin-version-drift-");
   const env = {
     ...testEnv,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_COMPATIBILITY_HOST_VERSION: hostVersion,
+    MAX_STATE_DIR: stateDir,
+    MAX_COMPATIBILITY_HOST_VERSION: hostVersion,
   };
   const records: Record<string, PluginInstallRecord> = {};
   for (const [id, packageName] of Object.entries(packages)) {
@@ -105,7 +105,7 @@ function createDriftedInstalls({
     fs.mkdirSync(installPath, { recursive: true });
     writePackage(installPath, packageName, installedVersion);
     fs.writeFileSync(path.join(installPath, "index.js"), "export default function register() {}\n");
-    writePluginJson(installPath, "aurotrone.plugin.json", { id, configSchema: { type: "object" } });
+    writePluginJson(installPath, "max.plugin.json", { id, configSchema: { type: "object" } });
     records[id] = {
       source: "npm",
       spec: `${packageName}@${installedVersion}`,
@@ -116,7 +116,7 @@ function createDriftedInstalls({
       installPath,
     };
   }
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     update: { channel: hostVersion.includes("-beta.") ? "beta" : "stable" },
     plugins: {
       allow: Object.keys(records),
@@ -177,7 +177,7 @@ it.each([true, false])(
   "converges the app-owned post-core cohort or reports pending repair (available=%s)",
   async (available) => {
     const { cfg, env, records } = createDriftedInstalls({
-      packages: { discord: "@aurotrone/discord" },
+      packages: { discord: "@max/discord" },
     });
     if (!available) {
       mocks.resolveNpmSpecMetadata.mockResolvedValue(registryUnavailable);
@@ -187,11 +187,11 @@ it.each([true, false])(
         cfg,
         env: {
           ...env,
-          AUROTRONE_UPDATE_IN_PROGRESS: "1",
-          AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1",
-          AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-          AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-          AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+          MAX_UPDATE_IN_PROGRESS: "1",
+          MAX_UPDATE_POST_CORE_CONVERGENCE: "1",
+          MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+          MAX_SERVICE_REPAIR_POLICY: "external",
+          MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
         },
         baselineInstallRecords: records,
         compatibilityHostVersion: coreVersion,
@@ -208,7 +208,7 @@ it.each([true, false])(
         expect.objectContaining({
           pluginId: "discord",
           message: expect.stringContaining(oldVersion),
-          guidance: ["Run `aurotrone update repair` to retry plugin repair."],
+          guidance: ["Run `max update repair` to retry plugin repair."],
         }),
       );
     }
@@ -216,14 +216,14 @@ it.each([true, false])(
 );
 
 it.each([
-  ["codex", "@aurotrone/codex", coreVersion, oldVersion, coreVersion, "stable", true],
-  ["codex", "@aurotrone/codex@next", coreVersion, "2026.9.6", "2026.9.6", "extended-stable", true],
-  ["codex", "@aurotrone/codex@latest", "2026.9.5-1", "2026.9.5-2", coreVersion, "stable", true],
-  ["discord", "@aurotrone/discord@2026.9.6", coreVersion, "2026.9.6", "2026.9.6", "stable", false],
+  ["codex", "@max/codex", coreVersion, oldVersion, coreVersion, "stable", true],
+  ["codex", "@max/codex@next", coreVersion, "2026.9.6", "2026.9.6", "extended-stable", true],
+  ["codex", "@max/codex@latest", "2026.9.5-1", "2026.9.5-2", coreVersion, "stable", true],
+  ["discord", "@max/discord@2026.9.6", coreVersion, "2026.9.6", "2026.9.6", "stable", false],
 ] as const)(
   "preserves %s selector %s at host %s (installed=%s, target=%s, channel=%s, incomplete=%s)",
   async (pluginId, spec, hostVersion, installedVersion, expectedVersion, channel, incomplete) => {
-    const packageName = `@aurotrone/${pluginId}`;
+    const packageName = `@max/${pluginId}`;
     const { cfg, records, repair } = createDriftedInstalls({
       hostVersion,
       installedVersion,
@@ -259,7 +259,7 @@ it.each([false, true])(
     const { records, repair, driftIds } = createDriftedInstalls({ hostVersion });
     if (unavailable) {
       mocks.resolveNpmSpecMetadata.mockImplementation(async ({ spec }: { spec: string }) =>
-        spec.startsWith("@aurotrone/discord")
+        spec.startsWith("@max/discord")
           ? registryUnavailable
           : { ok: true, metadata: npmTarget(spec) },
       );
@@ -275,7 +275,7 @@ it.each([false, true])(
     if (unavailable) {
       expect(result.records.discord).toEqual(records.discord);
       expect(result.warnings.join("\n")).toContain("ECONNREFUSED registry unreachable");
-      expect(result.warnings.join("\n")).toContain("@aurotrone/discord@2026.9.5");
+      expect(result.warnings.join("\n")).toContain("@max/discord@2026.9.5");
       expect(onWarning).toHaveBeenCalledWith(
         expect.objectContaining({ message: expect.stringContaining("ECONNREFUSED") }),
       );
@@ -284,8 +284,8 @@ it.each([false, true])(
       expect(result.warnings).toEqual([]);
     }
     expect(mocks.installPluginFromNpmSpec.mock.calls.map(([request]) => request.spec)).toEqual([
-      ...(unavailable ? [] : [`@aurotrone/discord@${hostVersion}`]),
-      `@aurotrone/exa-plugin@${hostVersion}`,
+      ...(unavailable ? [] : [`@max/discord@${hostVersion}`]),
+      `@max/exa-plugin@${hostVersion}`,
     ]);
     expect(driftIds(result.records, hostVersion)).toEqual(unavailable ? ["discord"] : []);
   },
@@ -293,13 +293,13 @@ it.each([false, true])(
 
 it.each(["core swap", "legacy id"])("retains installs for %s", async (reason) => {
   const { env, records, repair } = createDriftedInstalls(
-    reason === "legacy id" ? { packages: { "fish-audio": "@aurotrone/fish-audio-speech" } } : {},
+    reason === "legacy id" ? { packages: { "fish-audio": "@max/fish-audio-speech" } } : {},
   );
 
   if (reason === "core swap") {
     Object.assign(env, {
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
-      AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
+      MAX_UPDATE_IN_PROGRESS: "1",
+      MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
     });
   }
   const result = await repair();
@@ -307,7 +307,7 @@ it.each(["core swap", "legacy id"])("retains installs for %s", async (reason) =>
   expect(result.records).toEqual(records);
   expect(result.warnings).toEqual(
     reason === "legacy id"
-      ? [expect.stringContaining("aurotrone plugins update @aurotrone/fish-audio-speech@2026.9.5")]
+      ? [expect.stringContaining("max plugins update @max/fish-audio-speech@2026.9.5")]
       : [],
   );
   expect(mocks.installPluginFromNpmSpec).not.toHaveBeenCalled();

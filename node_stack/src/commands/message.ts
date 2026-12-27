@@ -1,9 +1,9 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   GATEWAY_CLIENT_MODES,
   GATEWAY_CLIENT_NAMES,
@@ -20,7 +20,7 @@ import { resolveMessageSecretScope } from "../cli/message-secret-scope.js";
 import { createOutboundSendDeps, type CliDeps } from "../cli/outbound-send-deps.js";
 import { withProgress } from "../cli/progress.js";
 import { captureRuntimeConfigAsyncReader } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { LOCAL_HOST } from "../gateway/operator-admission.js";
 import type { OutboundSendDeps } from "../infra/outbound/deliver.js";
 import {
@@ -48,13 +48,13 @@ import { resolveUserPath } from "../utils.js";
 import { normalizeMessageChannel } from "../utils/message-channel.js";
 
 export type MessageSendOwner =
-  | { config: AurotroneConfig; requestOwner: OwnerRequest; allowedChannels?: readonly string[] }
+  | { config: MaxConfig; requestOwner: OwnerRequest; allowedChannels?: readonly string[] }
   | { assertCurrent: () => void; signal: AbortSignal; localGatewayAbsent?: true };
 
-function resolveMessageCommandAgentId(cfg: AurotroneConfig) {
+function resolveMessageCommandAgentId(cfg: MaxConfig) {
   return resolveAmbientOwnerAgentId(cfg, undefined, {
     surface: "message CLI",
-    hint: `Run ${formatCliCommand("aurotrone config set agents.defaults.systemAgent.agentId <id>")} with a configured agent ID.`,
+    hint: `Run ${formatCliCommand("max config set agents.defaults.systemAgent.agentId <id>")} with a configured agent ID.`,
   });
 }
 
@@ -70,7 +70,7 @@ async function resolveGatewaySendChannel(requestOwner: OwnerRequest) {
   throw new Error(
     channels.length
       ? `Channel is required when multiple channels are configured: ${channels.join(", ")}. Pass --channel <channel> to choose one.`
-      : "Channel is required (no configured channels detected). Run aurotrone channels add to configure one.",
+      : "Channel is required (no configured channels detected). Run max channels add to configure one.",
   );
 }
 
@@ -217,7 +217,7 @@ export async function messageCommand(
     throw new Error(
       `Unknown message action "${actionInput}". Use one of ${CHANNEL_MESSAGE_ACTION_NAMES.join(
         ", ",
-      )}. Example: ${formatCliCommand("aurotrone message send --channel <channel> --target <id> --text <message>")}.`,
+      )}. Example: ${formatCliCommand("max message send --channel <channel> --target <id> --text <message>")}.`,
     );
   }
   if (collectTemplateToolPolicyCandidates(cfg).length > 0) {

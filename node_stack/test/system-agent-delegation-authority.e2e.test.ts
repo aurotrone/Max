@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import type { ServerResponse } from "node:http";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../packages/gateway-protocol/src/client-info.js";
 import { createTrackedProvider } from "../src/gateway/test-helpers.tracked-provider.js";
@@ -13,9 +13,9 @@ import {
   writeOpenAiResponsesText,
 } from "./helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 import { awaitGateBeforeSettlement, createDeferred, withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -45,7 +45,7 @@ type Scenario = {
 type PersistedConfig = {
   logging: { level: string };
   agents: {
-    entries: Record<"grant" | "off", { tools: { aurotrone: { autoApproveChanges: boolean } } }>;
+    entries: Record<"grant" | "off", { tools: { max: { autoApproveChanges: boolean } } }>;
   };
 };
 
@@ -64,7 +64,7 @@ function call(response: ServerResponse, args: Record<string, unknown>) {
     type: "function_call",
     id: `fc_${id}`,
     call_id: `call_${id}`,
-    name: "aurotrone",
+    name: "max",
     arguments: JSON.stringify(args),
     status: "completed",
   };
@@ -117,7 +117,7 @@ it(
     let requested = createDeferred<string>();
     const approvals: Record<string, unknown>[] = [];
     const observations: unknown[] = [];
-    let instance: AurotroneTestInstance | undefined;
+    let instance: MaxTestInstance | undefined;
     let client: Awaited<ReturnType<typeof connectProofClient>> | undefined;
     const provider = createTrackedProvider(
       (raw, response, request) => {
@@ -127,7 +127,7 @@ it(
           throw new Error("Expected a Responses request object");
         }
         const tools = (Array.isArray(body.tools) ? body.tools : []).filter(isRecord);
-        const tool = tools.find((entry) => entry.name === "aurotrone");
+        const tool = tools.find((entry) => entry.name === "max");
         const parameters = isRecord(tool?.parameters) ? tool.parameters : {};
         const properties = isRecord(parameters.properties) ? parameters.properties : {};
         const regular = "message" in properties;
@@ -147,7 +147,7 @@ it(
         }
         const input = (Array.isArray(body.input) ? body.input : []).filter(isRecord);
         const previous = input.findLast(
-          (item) => item.type === "function_call" && item.name === "aurotrone",
+          (item) => item.type === "function_call" && item.name === "max",
         );
         const output = previous
           ? input.find(
@@ -201,15 +201,15 @@ it(
     await runQaGatewayFixture(
       async () => {
         const baseUrl = await provider.listen();
-        instance = await createAurotroneTestInstance({
+        instance = await createMaxTestInstance({
           name: "delegation-authority",
           signal,
           env: {
-            AUROTRONE_SKIP_PROVIDERS: undefined,
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-            AUROTRONE_AGENT_RUNTIME: undefined,
-            AUROTRONE_TEST_FAST: "1",
-            AUROTRONE_SECRET_SENTINELS: "1",
+            MAX_SKIP_PROVIDERS: undefined,
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_AGENT_RUNTIME: undefined,
+            MAX_TEST_FAST: "1",
+            MAX_SECRET_SENTINELS: "1",
             OPENAI_API_KEY: undefined,
             OPENAI_OAUTH_TOKEN: undefined,
             ANTHROPIC_API_KEY: undefined,
@@ -228,11 +228,11 @@ it(
                 restricted: { tools: { deny: deniedTools } },
                 allowed: { tools: { deny: ["write", "edit", "apply_patch"] } },
                 full: { tools: { deny: deniedTools } },
-                grant: { tools: { deny: deniedTools, aurotrone: { autoApproveChanges: true } } },
+                grant: { tools: { deny: deniedTools, max: { autoApproveChanges: true } } },
                 off: {
                   tools: {
                     deny: ["write", "edit", "apply_patch"],
-                    aurotrone: { autoApproveChanges: false },
+                    max: { autoApproveChanges: false },
                   },
                 },
                 node: {
@@ -285,7 +285,7 @@ it(
             path: instance.state.statePath("delegation-client", "client", "credentials.sqlite"),
           }),
           onEvent(event) {
-            if (event.event === "aurotrone.approval.requested" && isRecord(event.payload)) {
+            if (event.event === "max.approval.requested" && isRecord(event.payload)) {
               approvals.push(event.payload);
               if (typeof event.payload.id === "string") {
                 requested.resolve(event.payload.id);
@@ -374,7 +374,7 @@ it(
             execAvailable: false,
             exactConfig: true,
             operation: {
-              path: "agents.entries.off.tools.aurotrone.autoApproveChanges",
+              path: "agents.entries.off.tools.max.autoApproveChanges",
               value: "true",
             },
             approval: "deny",
@@ -386,7 +386,7 @@ it(
             execAvailable: false,
             exactConfig: true,
             operation: {
-              path: "agents.entries.off.tools.aurotrone",
+              path: "agents.entries.off.tools.max",
               value: '{"autoApproveChanges":true}',
             },
             approval: "allow-once",
@@ -398,7 +398,7 @@ it(
             execAvailable: false,
             exactConfig: true,
             operation: {
-              path: "agents.entries.grant.tools.aurotrone.autoApproveChanges",
+              path: "agents.entries.grant.tools.max.autoApproveChanges",
               value: "false",
             },
             logging: "info",
@@ -444,7 +444,7 @@ it(
             );
             const pending = await readConfig();
             expect(pending.logging.level).toBe(before.logging.level);
-            expect(pending.agents.entries.off.tools.aurotrone.autoApproveChanges).toBe(false);
+            expect(pending.agents.entries.off.tools.max.autoApproveChanges).toBe(false);
             expect(approvals).toHaveLength(approvalCount + 1);
             await client.request("approval.resolve", {
               id,
@@ -467,10 +467,10 @@ it(
           );
           expect(provider.errors).toEqual([]);
         }
-        expect((await readConfig()).agents.entries.off.tools.aurotrone.autoApproveChanges).toBe(
+        expect((await readConfig()).agents.entries.off.tools.max.autoApproveChanges).toBe(
           true,
         );
-        expect((await readConfig()).agents.entries.grant.tools.aurotrone.autoApproveChanges).toBe(
+        expect((await readConfig()).agents.entries.grant.tools.max.autoApproveChanges).toBe(
           false,
         );
       },

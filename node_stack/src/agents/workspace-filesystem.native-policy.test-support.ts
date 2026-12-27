@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { configureFsSafeNative, getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
+import { configureFsSafeNative, getFsSafeNativeConfig } from "@max/fs-safe/config";
+import { FsSafeError } from "@max/fs-safe/errors";
 
 assert.ok(process.versions.bun, "native cleanup policy must execute in Bun");
 const root = await fs.realpath(process.argv[2]!);
-process.env.AUROTRONE_HOME = root;
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+process.env.MAX_HOME = root;
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
 const {
   prepareLegacyWorkspaceStateReset,
   removeLegacyWorkspaceStateForReset,

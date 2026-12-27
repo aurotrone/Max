@@ -1,6 +1,6 @@
-import { createAurotroneStateSchemaEnsurer } from "./aurotrone-state-feature-schema-ensure.js";
+import { createMaxStateSchemaEnsurer } from "./max-state-feature-schema-ensure.js";
 
-export const ensureAgentProvenanceSchema = createAurotroneStateSchemaEnsurer({
+export const ensureAgentProvenanceSchema = createMaxStateSchemaEnsurer({
   table: "agent_provenance",
   operationLabel: "agent-provenance.schema.ensure",
 });

@@ -288,7 +288,7 @@ function parsePositiveIntegerEnv(name, fallback) {
 function resolveBulkAdvisoryRequestTimeoutMs() {
   return clampBulkAdvisoryTimeoutMs(
     parsePositiveIntegerEnv(
-      "AUROTRONE_PNPM_AUDIT_BULK_TIMEOUT_MS",
+      "MAX_PNPM_AUDIT_BULK_TIMEOUT_MS",
       BULK_ADVISORY_REQUEST_TIMEOUT_MS,
     ),
   );
@@ -296,7 +296,7 @@ function resolveBulkAdvisoryRequestTimeoutMs() {
 
 function resolveBulkAdvisoryResponseBodyMaxBytes() {
   return parsePositiveIntegerEnv(
-    "AUROTRONE_PNPM_AUDIT_BULK_RESPONSE_MAX_BYTES",
+    "MAX_PNPM_AUDIT_BULK_RESPONSE_MAX_BYTES",
     BULK_ADVISORY_RESPONSE_BODY_MAX_BYTES,
   );
 }

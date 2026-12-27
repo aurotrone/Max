@@ -1,18 +1,18 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { gatewayCredentialScope } from "../../packages/gateway-client/src/gateway-origin-scope.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { ConfigMutationConflictError, replaceConfigFile } from "../config/config.js";
 import { readConfigFileSnapshot } from "../config/io.js";
 import { logConfigUpdated } from "../config/logging.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { preserveGatewaySshRemotePort } from "../gateway/connection-details.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { defaultRuntime, writeRuntimeJson } from "../runtime.js";
 import { createGatewayEnvSecretRef } from "../secrets/ref-contract.js";
-import { withAurotroneStateLease } from "../state/aurotrone-state-lease.js";
+import { withMaxStateLease } from "../state/max-state-lease.js";
 import { withSetupMigrationTargetLock } from "../wizard/setup.migration-snapshot.js";
 import { createNonInteractiveLoggingPrompter } from "./non-interactive-prompter.js";
 import { applySkipBootstrapConfig } from "./onboard-config.js";
@@ -34,12 +34,12 @@ async function runNonInteractiveSetupExclusive(opts: OnboardOptions, runtime: Ru
     rejectOnboardingOption(
       opts,
       runtime,
-      `Config invalid. Run \`${formatCliCommand("aurotrone doctor --fix")}\` to apply supported repairs, then re-run setup.`,
+      `Config invalid. Run \`${formatCliCommand("max doctor --fix")}\` to apply supported repairs, then re-run setup.`,
     );
     return;
   }
 
-  const baseConfig: AurotroneConfig =
+  const baseConfig: MaxConfig =
     snapshot.valid && snapshot.exists ? (snapshot.sourceConfig ?? snapshot.config) : {};
   const mode = opts.mode ?? "local";
 
@@ -49,7 +49,7 @@ async function runNonInteractiveSetupExclusive(opts: OnboardOptions, runtime: Ru
       rejectOnboardingOption(
         opts,
         runtime,
-        `--import-from is required for non-interactive migration import. Run ${formatCliCommand("aurotrone migrate list")} to choose a provider.`,
+        `--import-from is required for non-interactive migration import. Run ${formatCliCommand("max migrate list")} to choose a provider.`,
       );
       return;
     }
@@ -60,7 +60,7 @@ async function runNonInteractiveSetupExclusive(opts: OnboardOptions, runtime: Ru
       const currentSnapshot = await readConfigFileSnapshot();
       if (!currentSnapshot.valid) {
         throw new Error(
-          "Migration target config became invalid. Run `aurotrone doctor --fix` to apply supported repairs.",
+          "Migration target config became invalid. Run `max doctor --fix` to apply supported repairs.",
         );
       }
       return currentSnapshot;
@@ -124,16 +124,16 @@ async function runNonInteractiveSetupExclusive(opts: OnboardOptions, runtime: Ru
     if (remoteToken) {
       remote.token =
         opts.secretInputMode === "ref"
-          ? createGatewayEnvSecretRef(baseConfig, "AUROTRONE_GATEWAY_TOKEN")
+          ? createGatewayEnvSecretRef(baseConfig, "MAX_GATEWAY_TOKEN")
           : remoteToken;
     }
     if (remotePassword) {
       remote.password =
         opts.secretInputMode === "ref"
-          ? createGatewayEnvSecretRef(baseConfig, "AUROTRONE_GATEWAY_PASSWORD")
+          ? createGatewayEnvSecretRef(baseConfig, "MAX_GATEWAY_PASSWORD")
           : remotePassword;
     }
-    let nextConfig: AurotroneConfig = {
+    let nextConfig: MaxConfig = {
       ...baseConfig,
       gateway: {
         ...baseConfig.gateway,
@@ -168,7 +168,7 @@ async function runNonInteractiveSetupExclusive(opts: OnboardOptions, runtime: Ru
       runtime.log(`Remote gateway: ${remoteUrl}`);
       runtime.log(`Auth: ${payload.auth}`);
       runtime.log(
-        `Tip: run \`${formatCliCommand("aurotrone configure --section web")}\` to store your Brave API key for web_search. Docs: https://docs.aurotrone.ai/tools/web`,
+        `Tip: run \`${formatCliCommand("max configure --section web")}\` to store your Brave API key for web_search. Docs: https://docs.max.ai/tools/web`,
       );
     }
     return;
@@ -192,7 +192,7 @@ export async function runNonInteractiveSetup(
       await runNonInteractiveSetupExclusive(opts, runtime);
       return;
     }
-    await withAurotroneStateLease(
+    await withMaxStateLease(
       {
         scope: "core:onboarding",
         key: "global",

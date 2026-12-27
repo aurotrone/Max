@@ -5,7 +5,7 @@ import { join } from "node:path";
 import {
   parseStrictPositiveInteger,
   timestampMsToIsoString,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import type { Command } from "commander";
 import { captureRuntimeConfigAsyncReader } from "../config/io.js";
 import { defaultRuntime } from "../runtime.js";
@@ -26,7 +26,7 @@ type AttachGrant = {
 };
 
 export function writeClaudeMcpConfig(mcpConfig: AttachGrant["mcpConfig"]) {
-  const dir = mkdtempSync(join(tmpdir(), "aurotrone-attach-"));
+  const dir = mkdtempSync(join(tmpdir(), "max-attach-"));
   const path = join(dir, ".mcp.json");
   try {
     writeFileSync(path, JSON.stringify(mcpConfig, null, 2), { encoding: "utf8", mode: 0o600 });
@@ -59,7 +59,7 @@ export async function registerAttachCli(program: Command) {
     )
     .addHelpText(
       "after",
-      "\nExamples:\n  aurotrone attach                       Attach Claude Code to the main session\n  aurotrone attach movies-a1166b81       Attach to a short session reference\n  aurotrone attach --session agent:main:telegram:123 --ttl 600000\n  aurotrone attach --print-config        Set up the grant + config and print how to launch it yourself\n",
+      "\nExamples:\n  max attach                       Attach Claude Code to the main session\n  max attach movies-a1166b81       Attach to a short session reference\n  max attach --session agent:main:telegram:123 --ttl 600000\n  max attach --print-config        Set up the grant + config and print how to launch it yourself\n",
     )
     .action(
       async (

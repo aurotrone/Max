@@ -8,9 +8,9 @@ import type { SessionEntry } from "../config/sessions/types.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { chatRef } from "../sessions/chat-ref.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
@@ -29,8 +29,8 @@ const parentKey = "agent:main:visible-parent";
 let storePath: string;
 
 beforeEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   testState.sessionConfig = {
     sendPolicy: {
       default: "allow",
@@ -50,9 +50,9 @@ beforeEach(async () => {
 afterEach(async () => {
   testState.sessionConfig = undefined;
   await disposeSessionReadContexts();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.restoreAllMocks();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 function adminControlUiClient(): GatewayClient {
@@ -77,7 +77,7 @@ function writeOnlyOperatorClient(): GatewayClient {
     connect: {
       minProtocol: 1,
       maxProtocol: 1,
-      client: { id: "aurotrone-android", version: "test", platform: "android", mode: "node" },
+      client: { id: "max-android", version: "test", platform: "android", mode: "node" },
       role: "operator",
       scopes: ["operator.approvals", "operator.questions", "operator.read", "operator.write"],
     },

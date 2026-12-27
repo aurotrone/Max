@@ -9,7 +9,7 @@ scenario:
       - agent-runtime.failure-recovery-retry-policy
       - channels.qa-channel-final-reply
   regressionRefs:
-    - aurotrone/aurotrone#118274
+    - max/Max#118274
   gatewayConfigPatch:
     tools:
       codeMode:

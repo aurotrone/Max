@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
 import bundledProviderNames from "../shared/provider-names.generated.js";
 import type { UsageProviderId } from "./provider-usage.types.js";
 

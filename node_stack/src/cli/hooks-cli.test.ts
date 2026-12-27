@@ -5,13 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withContendedConfigMutation } from "../../test/helpers/config-mutation-lock.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as config from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as gateway from "../gateway/call.js";
 import type { HookStatusEntry, HookStatusReport } from "../hooks/hooks-status.js";
 import { buildWorkspaceHookStatus } from "../hooks/hooks-status.js";
 import { defaultRuntime } from "../runtime.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { makeHookStatusEntry } from "./cli-fixtures.test-support.js";
 import { registerHooksCli } from "./hooks-cli.js";
 import * as oneShotExit from "./one-shot-exit.js";
@@ -33,7 +33,7 @@ vi.mock("./plugins-update-command.js", () => ({
 
 const hook = makeHookStatusEntry({
   emoji: "💾",
-  homepage: "https://docs.aurotrone.ai/automation/hooks#session-memory",
+  homepage: "https://docs.max.ai/automation/hooks#session-memory",
 });
 function withHook(overrides: Partial<HookStatusEntry> = {}): HookStatusReport {
   return {
@@ -66,7 +66,7 @@ beforeEach(() => {
 });
 
 async function runHooksReport(statusReport: HookStatusReport, args: string[]): Promise<string> {
-  const fixtureConfig: AurotroneConfig = {
+  const fixtureConfig: MaxConfig = {
     agents: hookAgent(statusReport.workspaceDir),
   };
   const output: string[] = [];
@@ -101,7 +101,7 @@ it("retains raw hook descriptor metadata in JSON", async () => {
     path.join(directory, "HOOK.md"),
     `---\nname: terminal-fixture\ndescription: ${JSON.stringify(untrusted("Readable description\nsecond\tline"))}\nmetadata: ${JSON.stringify(
       {
-        aurotrone: {
+        max: {
           emoji: untrusted("🔗"),
           homepage: untrusted("https://example.com/hook"),
           events: ["command:new", untrusted("unknown:event")],
@@ -138,7 +138,7 @@ describe("hooks cli formatting", () => {
     ],
     [
       "list",
-      { source: "aurotrone-plugin", pluginId: "voice-call", managedByPlugin: true },
+      { source: "max-plugin", pluginId: "voice-call", managedByPlugin: true },
       ["plugin:voice-call"],
     ],
     [
@@ -219,21 +219,21 @@ describe("hooks cli formatting", () => {
 });
 
 it("preserves env references while disable waits for the write lock", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "hook-write-env",
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_TEST_HOOK_PREFIX: "before-lock" },
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_TEST_HOOK_PREFIX: "before-lock" },
     },
     async (state) => {
       const hookDir = path.join(state.workspaceDir, "hooks", "fixture-hook");
       await fs.mkdir(hookDir, { recursive: true });
       await fs.writeFile(
         path.join(hookDir, "HOOK.md"),
-        '---\nname: fixture-hook\ndescription: Fixture hook\nmetadata: {"aurotrone":{"events":["command:new"]}}\n---\n',
+        '---\nname: fixture-hook\ndescription: Fixture hook\nmetadata: {"max":{"events":["command:new"]}}\n---\n',
       );
       await fs.writeFile(path.join(hookDir, "handler.js"), "export default async function () {}\n");
       await state.writeConfig({
-        messages: { responsePrefix: "${AUROTRONE_TEST_HOOK_PREFIX}" },
+        messages: { responsePrefix: "${MAX_TEST_HOOK_PREFIX}" },
         agents: hookAgent(state.workspaceDir),
         hooks: { internal: { enabled: true, entries: { "fixture-hook": { enabled: true } } } },
       });
@@ -247,11 +247,11 @@ it("preserves env references while disable waits for the write lock", async () =
           }),
         async () => {
           expect(await fs.readFile(state.configPath, "utf8")).toBe(raw);
-          process.env.AUROTRONE_TEST_HOOK_PREFIX = "after-lock";
+          process.env.MAX_TEST_HOOK_PREFIX = "after-lock";
         },
       );
       expect(JSON.parse(await fs.readFile(state.configPath, "utf8"))).toMatchObject({
-        messages: { responsePrefix: "${AUROTRONE_TEST_HOOK_PREFIX}" },
+        messages: { responsePrefix: "${MAX_TEST_HOOK_PREFIX}" },
         hooks: { internal: { entries: { "fixture-hook": { enabled: false } } } },
       });
       expect(await config.readConfigFileSnapshot()).toMatchObject({

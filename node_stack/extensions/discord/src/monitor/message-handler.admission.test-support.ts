@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/core";
 import { onTestFinished, vi } from "vitest";
 import { setDiscordRuntime } from "../runtime.js";
 import { createDiscordLivePolicyReader } from "./live-policy.js";
@@ -14,7 +14,7 @@ import {
 
 export async function prepareDiscordQueuedAdmission(params: {
   runtime: PluginRuntime;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   messageId: string;
   thread?: boolean;

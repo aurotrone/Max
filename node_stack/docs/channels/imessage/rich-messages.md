@@ -12,7 +12,7 @@ The action surface a checked private API bridge adds on top of plain text sends.
 
 ## Private API actions
 
-When `imsg launch` is running and `aurotrone channels status --probe` reports `privateApi.available: true`, the message tool can use iMessage-native actions in addition to normal text sends.
+When `imsg launch` is running and `max channels status --probe` reports `privateApi.available: true`, the message tool can use iMessage-native actions in addition to normal text sends.
 
 All actions are enabled by default; use `channels.imessage.actions` to turn individual actions off:
 
@@ -63,7 +63,7 @@ All actions are enabled by default; use `channels.imessage.actions` to turn indi
   </Accordion>
 
   <Accordion title="Capability detection">
-    Aurotrone hides private API actions only when the cached check status says the bridge is unavailable. If the status is unknown, actions remain visible and dispatch checks lazily so the first action can succeed after `imsg launch` without a separate manual status refresh.
+    Max hides private API actions only when the cached check status says the bridge is unavailable. If the status is unknown, actions remain visible and dispatch checks lazily so the first action can succeed after `imsg launch` without a separate manual status refresh.
 
   </Accordion>
 
@@ -80,12 +80,12 @@ All actions are enabled by default; use `channels.imessage.actions` to turn indi
     }
     ```
 
-    Older `imsg` builds that pre-date the per-method capability list gate off typing/read silently; Aurotrone logs a one-time warning per restart so the missing receipt is attributable.
+    Older `imsg` builds that pre-date the per-method capability list gate off typing/read silently; Max logs a one-time warning per restart so the missing receipt is attributable.
 
   </Accordion>
 
   <Accordion title="Inbound tapbacks">
-    Aurotrone subscribes to iMessage tapbacks and routes accepted reactions as system events instead of normal message text, so a user tapback does not trigger an ordinary reply loop.
+    Max subscribes to iMessage tapbacks and routes accepted reactions as system events instead of normal message text, so a user tapback does not trigger an ordinary reply loop.
 
     Notification mode is controlled by `channels.imessage.reactionNotifications`:
 

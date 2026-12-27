@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { rewriteConfigModelRefs } from "./codex-route-config-repair.js";
 import { collectConfigModelRefs } from "./codex-route-config-scan.js";
 
-type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+type Defaults = NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>;
 const musicPath = "agents.defaults.mediaModels.music";
 const authoredFallbacks = ["custom/team/song@authored:backup", "openai/codex/team/music"];
 const legacyMusic = {
@@ -14,13 +14,13 @@ const canonicalMusic = {
   primary: "openai/gpt-5.4@authored:music",
   fallbacks: ["openai/gpt-5.5", ...authoredFallbacks],
 };
-function config(mediaModels: Defaults["mediaModels"], models?: Defaults["models"]): AurotroneConfig {
+function config(mediaModels: Defaults["mediaModels"], models?: Defaults["models"]): MaxConfig {
   return {
     plugins: { enabled: false },
     agents: { defaults: { model: "openai/current-model", mediaModels, models } },
   };
 }
-function repair(cfg: AurotroneConfig, blockedModelIdentities?: ReadonlySet<string>) {
+function repair(cfg: MaxConfig, blockedModelIdentities?: ReadonlySet<string>) {
   const result = rewriteConfigModelRefs({ cfg, blockedModelIdentities });
   expect(result.changes).toEqual(collectConfigModelRefs(cfg, blockedModelIdentities));
   expect(collectConfigModelRefs(result.cfg, blockedModelIdentities)).toEqual([]);
@@ -41,7 +41,7 @@ it.each(["codex", "openai-codex"])("repairs a scalar %s music reference", (provi
 
 it("preserves fallback order, suffixes and explicit canonical settings", () => {
   const models = {
-    [canonicalMusic.primary]: { alias: "Authored music choice", agentRuntime: { id: "aurotrone" } },
+    [canonicalMusic.primary]: { alias: "Authored music choice", agentRuntime: { id: "max" } },
   };
   const cfg = config({ music: legacyMusic }, models);
   const result = repair(cfg);

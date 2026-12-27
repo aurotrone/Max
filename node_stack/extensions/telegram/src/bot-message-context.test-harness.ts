@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import { recordInboundSession } from "aurotrone/plugin-sdk/conversation-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { resolveInboundLastRouteSessionKey } from "aurotrone/plugin-sdk/routing";
-import { resolvePinnedMainDmOwnerFromAllowlist } from "aurotrone/plugin-sdk/security-runtime";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import { recordInboundSession } from "max/plugin-sdk/conversation-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { resolveInboundLastRouteSessionKey } from "max/plugin-sdk/routing";
+import { resolvePinnedMainDmOwnerFromAllowlist } from "max/plugin-sdk/security-runtime";
 import {
   readAmbientTranscriptWatermarkAsync,
   readSessionUpdatedAtAsync,
   resolveAmbientTranscriptWatermarkKey,
   resolveStorePath,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import type {
   BuildTelegramMessageContextParams,
   TelegramMediaRef,
@@ -19,7 +19,7 @@ import { setTelegramPluginStateRuntimeForTests } from "./runtime-state.test-supp
 import { getOptionalTelegramRuntime } from "./runtime.js";
 
 const baseTelegramMessageContextConfig = {
-  agents: { defaults: { model: "anthropic/claude-opus-4-5", workspace: "/tmp/aurotrone" } },
+  agents: { defaults: { model: "anthropic/claude-opus-4-5", workspace: "/tmp/max" } },
   channels: { telegram: { dmPolicy: "open", allowFrom: ["*"] } },
   messages: { groupChat: { mentionPatterns: [] } },
 } as never;
@@ -48,7 +48,7 @@ function resolveSessionStorePathForTest(testName: string | undefined): string {
     .update(`${process.pid}:${testName ?? "unknown"}`)
     .digest("hex")
     .slice(0, 16);
-  return `/tmp/aurotrone/session-store-${hash}.json`;
+  return `/tmp/max/session-store-${hash}.json`;
 }
 
 function createTelegramMessageContextSessionRuntimeForTest(

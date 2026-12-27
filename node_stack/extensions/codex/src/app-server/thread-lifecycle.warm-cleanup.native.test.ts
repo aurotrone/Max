@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   claimCodexAppServerLiveThread,
@@ -58,13 +58,13 @@ describe.skipIf(process.platform === "win32")("native Codex warm cleanup", () =>
       const publicationFailure = scenario !== "protected rotation" && !contextRefresh;
       const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
         context.onTestFinished(async () => {
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
           cleanup();
         }),
       );
       const root = await fs.realpath(tempDirs.make("codex-warm-proof-"));
       const native = await createCodexNativeTestState(root);
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
       vi.stubEnv("HOME", native.env.HOME);
       vi.stubEnv("CODEX_HOME", native.codexHome);
       let backgroundRequested = false;
@@ -168,7 +168,7 @@ describe.skipIf(process.platform === "win32")("native Codex warm cleanup", () =>
         createCodexSqliteTestBindingStateStore({
           namespace: "native-warm-proof",
           maxEntries: 32,
-          env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") },
+          env: { ...process.env, MAX_STATE_DIR: path.join(root, "state") },
         }),
       );
       let pluginFingerprint = "original-policy";

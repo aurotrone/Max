@@ -1,12 +1,12 @@
-# Aurotrone Exa Plugin
+# Max Exa Plugin
 
-Official Aurotrone plugin for Exa.
+Official Max plugin for Exa.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/exa-plugin
-aurotrone gateway restart
+max plugins install @max/exa-plugin
+max gateway restart
 ```
 
-See <https://docs.aurotrone.ai/tools/exa-search> for setup and configuration.
+See <https://docs.max.ai/tools/exa-search> for setup and configuration.

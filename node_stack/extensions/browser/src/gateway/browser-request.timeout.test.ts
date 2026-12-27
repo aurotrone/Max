@@ -1,5 +1,5 @@
-import type { GatewayRequestHandlers } from "aurotrone/plugin-sdk/gateway-runtime";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import type { GatewayRequestHandlers } from "max/plugin-sdk/gateway-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { createBrowserRouteContext, type BrowserRouteContext } from "../browser/server-context.js";
 import { makeBrowserServerState } from "../browser/server-context.test-harness.js";
@@ -16,8 +16,8 @@ const m = vi.hoisted(() => ({
 vi.mock("../browser-control-state.js", () => ({ createBrowserControlContext: m.context }));
 // mock-isolation: Timeout and revocation tests use fixture-owned browser state without starting a real browser service.
 vi.mock("../browser/routes/dispatcher.js", () => ({ createBrowserRouteDispatcher: m.dispatcher }));
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: m.config,
 }));
 // mock-isolation: Timeout and revocation tests use fixture-owned browser state without starting a real browser service.
@@ -59,7 +59,7 @@ it.each([
 ] as const)("rechecks %s revocation", async (revocation, timeoutMs) => {
   const state = makeBrowserServerState();
   const context = createBrowserRouteContext({ getState: () => state });
-  const profile = context.forProfile("aurotrone");
+  const profile = context.forProfile("max");
   vi.spyOn(context, "forProfile").mockReturnValue(profile);
   const admission = deferredOperation<void>();
   vi.spyOn(profile, "ensureBrowserAvailable").mockImplementation(admission.run);

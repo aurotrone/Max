@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { DB } from "../state/max-agent-db.generated.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import {
   encodeUsageCostRollup,

@@ -1,6 +1,6 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type {
   AgentActivityItem,
   ChatHistoryActivity,
@@ -24,7 +24,7 @@ import {
 } from "../../shared/tool-block-contract.js";
 import { parsePatchText } from "../apply-patch-parse.js";
 import { collectTextContentBlocks } from "../content-blocks.js";
-import { stripAurotroneMcpToolPrefix } from "../tool-display-call.js";
+import { stripMaxMcpToolPrefix } from "../tool-display-call.js";
 import { isShellToolDisplayName } from "../tool-display.js";
 import { ToolInputError } from "../tool-input-error.js";
 
@@ -118,7 +118,7 @@ function fileTargets(name: string, args: Block, maxBytes: number): FileTarget[] 
 }
 
 function clippedAtSource(source: Block, result = false) {
-  const meta = asOptionalRecord(source["__aurotrone"]);
+  const meta = asOptionalRecord(source["__max"]);
   return (
     (meta?.truncated === true && meta.truncatedField !== "details") ||
     (result && meta?.catalogTruncated === true)
@@ -134,7 +134,7 @@ function resultStatus(
   const details = asOptionalRecord(block.details);
   if (
     receipt?.unpairedCall ||
-    asOptionalRecord(asOptionalRecord(block["__aurotrone"])?.toolOutput)?.outcome === "unknown"
+    asOptionalRecord(asOptionalRecord(block["__max"])?.toolOutput)?.outcome === "unknown"
   ) {
     return undefined;
   }
@@ -235,7 +235,7 @@ export function projectActivityHistory(
           item.phase === "end" &&
           item.kind === "tool" &&
           item.toolCallId === toolCallId &&
-          (!name || (item.name && stripAurotroneMcpToolPrefix(item.name) === name)),
+          (!name || (item.name && stripMaxMcpToolPrefix(item.name) === name)),
       );
   }
 
@@ -243,7 +243,7 @@ export function projectActivityHistory(
     const ids = collectToolCallIds(kind === "call" ? block : { ...block, id: undefined });
     const [toolCallId] = ids;
     const rawName = readToolCallName(block);
-    const name = rawName && stripAurotroneMcpToolPrefix(rawName);
+    const name = rawName && stripMaxMcpToolPrefix(rawName);
     const displayName = name?.toLowerCase();
     const runId =
       normalizeOptionalString(block.runId) ??
@@ -333,7 +333,7 @@ export function projectActivityHistory(
       continue;
     }
     const { role, content } = source;
-    const meta = asOptionalRecord(source["__aurotrone"]);
+    const meta = asOptionalRecord(source["__max"]);
     if (
       meta?.truncated === true &&
       meta.reason === "oversized" &&
@@ -436,7 +436,7 @@ export function projectActivityHistory(
     }
     const { source, block, toolCallId } = result;
     const messageId = readChatHistoryMessageId(source);
-    const oversized = asOptionalRecord(source["__aurotrone"])?.reason === "oversized";
+    const oversized = asOptionalRecord(source["__max"])?.reason === "oversized";
     incomplete ||= oversized;
     const receipt = resultReceipt(result, group.name);
     const exitCode =

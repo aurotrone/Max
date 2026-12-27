@@ -8,11 +8,11 @@ title: "Hooks CLI"
 doc-schema-version: 1
 ---
 
-# `aurotrone hooks`
+# `max hooks`
 
 Inspect and configure [internal hooks](/automation/hooks): handlers for command,
-message, session, and Gateway events. Bare `aurotrone hooks` runs the same report
-as `aurotrone hooks list`. These commands do not manage HTTP
+message, session, and Gateway events. Bare `max hooks` runs the same report
+as `max hooks list`. These commands do not manage HTTP
 [Webhooks](/automation/cron-jobs#webhooks) or the typed `api.on(...)` hook catalog in
 [Plugin hooks](/plugins/hooks).
 
@@ -20,7 +20,7 @@ as `aurotrone hooks list`. These commands do not manage HTTP
 
 Read-only reports (`hooks`, `list`, `info`, `check`) first call `hooks.status` on
 the selected Gateway. Configured remote Gateways and explicit
-`AUROTRONE_GATEWAY_URL` targets are authoritative: missing remote URLs,
+`MAX_GATEWAY_URL` targets are authoritative: missing remote URLs,
 connection/authentication failures, and unsupported methods fail instead of
 showing client-local hooks. An implicitly selected local Gateway can fall back
 to local discovery when unavailable or when its hook-report method/agent
@@ -50,8 +50,8 @@ envelope is unchanged.
 ## List hooks
 
 ```bash
-aurotrone hooks [--agent <id>] [--json]
-aurotrone hooks list [--agent <id>] [--eligible] [--json] [-v|--verbose]
+max hooks [--agent <id>] [--json]
+max hooks list [--agent <id>] [--eligible] [--json] [-v|--verbose]
 ```
 
 Discovery includes bundled hooks, active plugin hooks, managed hooks, extra
@@ -102,7 +102,7 @@ advisory: they do not by themselves make a hook unloadable.
 ## Get hook info
 
 ```bash
-aurotrone hooks info <name> [--agent <id>] [--json]
+max hooks info <name> [--agent <id>] [--json]
 ```
 
 Accepts a hook name or its metadata `hookKey`. Exact hook names take precedence
@@ -120,7 +120,7 @@ a command to install dependencies automatically.
 ## Check eligibility
 
 ```bash
-aurotrone hooks check [--agent <id>] [--json]
+max hooks check [--agent <id>] [--json]
 ```
 
 Prints totals for ready/not-ready hooks and lists blocking reasons. JSON has
@@ -134,7 +134,7 @@ exit code as an all-hooks-ready result. This still does not test actual loading.
 ## Enable a hook
 
 ```bash
-aurotrone hooks enable <name> [--agent <id>]
+max hooks enable <name> [--agent <id>]
 ```
 
 Discovers the hook locally, then writes
@@ -163,7 +163,7 @@ not replay `gateway:startup`, so `boot-md` runs on the next Gateway start.
 ## Disable a hook
 
 ```bash
-aurotrone hooks disable <name> [--agent <id>]
+max hooks disable <name> [--agent <id>]
 ```
 
 Writes `hooks.internal.entries.<hookKey>.enabled = false`. It does not remove the
@@ -173,28 +173,28 @@ In `hybrid` mode, subsequent events use the updated selection. An event already
 running finishes with its original handlers.
 
 Plugin-managed hooks cannot be toggled by these commands. Enable or disable the
-owning plugin through [`aurotrone plugins`](/cli/plugins).
+owning plugin through [`max plugins`](/cli/plugins).
 
 ## Install and update hook packs
 
 Use the unified plugin installer for reviewed hook packs:
 
 ```bash
-aurotrone plugins install npm:<package>
-aurotrone plugins install npm:<package>@<version> --pin
-aurotrone plugins install ./my-hook-pack
-aurotrone plugins install ./my-hook-pack.tgz
+max plugins install npm:<package>
+max plugins install npm:<package>@<version> --pin
+max plugins install ./my-hook-pack
+max plugins install ./my-hook-pack.tgz
 
-aurotrone plugins update <id> --dry-run
-aurotrone plugins update <id>
+max plugins update <id> --dry-run
+max plugins update <id>
 ```
 
-A pack declares hook directories in `package.json` under `aurotrone.hooks`.
+A pack declares hook directories in `package.json` under `max.hooks`.
 A local directory without `package.json` can contain a single `HOOK.md` and
 handler. Copied hook packs are installed into `<stateDir>/hooks/<id>`. Their
 hooks are enabled in config and install provenance is recorded in shared SQLite
 state. That config can activate the hooks immediately in `hybrid` mode. Do not author
-`hooks.internal.installs` in `aurotrone.json`.
+`hooks.internal.installs` in `max.json`.
 
 For the npm hook-pack path, specs are registry-only: package name with an
 optional exact version or dist-tag. Git/URL/file specs, npm aliases, and semver
@@ -202,14 +202,14 @@ ranges are not npm registry specs. Bare specs and `@latest` stay on the stable
 track. A prerelease resolution requires an explicit prerelease version or a
 non-latest tag such as `@beta` or `@rc`. Use `npm:` to select npm explicitly. The
 unified installer supports other plugin sources described in
-[`aurotrone plugins`](/cli/plugins).
+[`max plugins`](/cli/plugins).
 
 Supported local archives are `.zip`, `.tgz`, `.tar.gz`, and `.tar`. Copied hook
 packs resolve runtime packages from `dependencies` and `optionalDependencies`,
 including packs with only optional dependencies. Packages listed only in
 `devDependencies` are omitted. npm pack and dependency installation use
 `--ignore-scripts`. This does not sandbox the installed handler.
-The download always creates an archive in Aurotrone's temporary workspace,
+The download always creates an archive in Max's temporary workspace,
 regardless of npm's `dry-run` or `pack-destination` settings.
 
 ### Install options and trust
@@ -230,7 +230,7 @@ either acknowledgement.
 <Warning>
 A linked hook runs directly from the supplied path. Linking does not copy it
 or create a symlink. A single-hook root loads its own `HOOK.md` and handler.
-A pack loads only the hook directories listed in `aurotrone.hooks`, including
+A pack loads only the hook directories listed in `max.hooks`, including
 nested paths such as `./hooks/my-hook`. Declared paths must stay inside the
 pack and point directly to hooks. Discovery does not recurse into nested packs
 or collections, or scan unlisted children, even when all declared paths are rejected.
@@ -263,8 +263,8 @@ warnings. `--dry-run` reports the drift without prompting.
 These commands print a deprecation warning and forward to the unified owners:
 
 ```bash
-aurotrone hooks install <path-or-spec> [-l|--link] [--pin] [--force] [--acknowledge-install-policy-warning]
-aurotrone hooks update [id] [--all] [--dry-run] [--acknowledge-install-policy-warning]
+max hooks install <path-or-spec> [-l|--link] [--pin] [--force] [--acknowledge-install-policy-warning]
+max hooks update [id] [--all] [--dry-run] [--acknowledge-install-policy-warning]
 ```
 
 For update, provide `id` or `--all`. The aliases do not accept `--agent` and are
@@ -282,9 +282,9 @@ are in [Bundled hooks](/automation/hooks/bundled-hooks). This includes
 On the Gateway host, with the default state directory:
 
 ```bash
-tail -n 20 ~/.aurotrone/logs/commands.log
-jq . ~/.aurotrone/logs/commands.log
-jq 'select(.action == "new")' ~/.aurotrone/logs/commands.log
+tail -n 20 ~/.max/logs/commands.log
+jq . ~/.max/logs/commands.log
+jq 'select(.action == "new")' ~/.max/logs/commands.log
 ```
 
 Use `<stateDir>/logs/commands.log` for a custom state directory. These records

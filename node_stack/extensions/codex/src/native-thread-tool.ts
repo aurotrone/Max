@@ -1,16 +1,16 @@
 import { isDeepStrictEqual } from "node:util";
-import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AnyAgentTool, PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { readStringParam } from "aurotrone/plugin-sdk/param-readers";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import type { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
+import { resolveSessionAgentIdsStrict } from "max/plugin-sdk/agent-scope-runtime";
+import type { AnyAgentTool, PluginRuntime } from "max/plugin-sdk/core";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { readStringParam } from "max/plugin-sdk/param-readers";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import type { captureSessionEntryCurrentCheckAsync } from "max/plugin-sdk/session-binding-runtime";
 import {
   asBoolean,
   asOptionalRecord,
   asSafeIntegerInRange,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { jsonResult } from "max/plugin-sdk/tool-results";
 import { Type, type TProperties } from "typebox";
 import { CODEX_CONTROL_METHODS, type CodexControlMethod } from "./app-server/capabilities.js";
 import { readCodexPluginConfig } from "./app-server/config-parsing.js";
@@ -33,12 +33,12 @@ import { readCodexThreadForTool } from "./app-server/thread-history.js";
 import type { codexControlRequest, CodexControlRequestOptions } from "./command-rpc.js";
 
 const loadSessionBindingRuntime = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/session-binding-runtime"),
+  () => import("max/plugin-sdk/session-binding-runtime"),
 );
 const loadCommandRpc = createLazyRuntimeModule(() => import("./command-rpc.js"));
 const loadAppServerRequest = createLazyRuntimeModule(() => import("./app-server/request.js"));
 const loadModelSessionRuntime = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/model-session-runtime"),
+  () => import("max/plugin-sdk/model-session-runtime"),
 );
 const loadBindingConnection = createLazyRuntimeModule(
   () => import("./app-server/binding-connection.js"),
@@ -77,7 +77,7 @@ const CodexThreadsParamsSchema = Type.Union([
     attach: Type.Optional(
       Type.Boolean({
         default: true,
-        description: "Attach the fork to this Aurotrone session for its next turn.",
+        description: "Attach the fork to this Max session for its next turn.",
       }),
     ),
   }),
@@ -98,7 +98,7 @@ const CodexThreadsParamsSchema = Type.Union([
 
 type CodexThreadsToolOptions = {
   bindingStore: CodexAppServerBindingStore;
-  context: AurotronePluginToolContext;
+  context: MaxPluginToolContext;
   runtime: PluginRuntime;
   getPluginConfig: () => unknown;
   request?: typeof codexControlRequest;
@@ -434,7 +434,7 @@ export function createCodexThreadsTool(options: CodexThreadsToolOptions): AnyAge
           await assertArchiveThreadIdle(threadId);
           if (await options.bindingStore.hasOtherThreadOwner(threadId, identity)) {
             throw new Error(
-              "cannot archive a native Codex thread owned by another Aurotrone session",
+              "cannot archive a native Codex thread owned by another Max session",
             );
           }
           await assertCodexArchiveDescendantsUnowned({
@@ -463,7 +463,7 @@ export function createCodexThreadsTool(options: CodexThreadsToolOptions): AnyAge
 
         const attach = asBoolean(params.attach) ?? true;
         if (attach && !session) {
-          throw new Error("cannot attach a Codex fork without an active Aurotrone session");
+          throw new Error("cannot attach a Codex fork without an active Max session");
         }
         if (attach && isModelSelectionLocked(session?.entry)) {
           throw new ModelSelectionLockedError();

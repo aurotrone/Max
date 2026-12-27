@@ -46,7 +46,7 @@ vi.mock("./installed-plugin-index-records.js", async (importOriginal) => ({
 }));
 vi.mock("./discovery.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./discovery.js")>()),
-  discoverAurotronePlugins: () => ({ candidates: [], diagnostics: [] }),
+  discoverMaxPlugins: () => ({ candidates: [], diagnostics: [] }),
 }));
 vi.mock("./manifest-registry.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./manifest-registry.js")>();
@@ -69,7 +69,7 @@ vi.mock("./manifest-registry.js", async (importOriginal) => {
                   hooks: [],
                   origin: "global",
                   rootDir: record.installPath,
-                  manifestPath: `${record.installPath}/aurotrone.plugin.json`,
+                  manifestPath: `${record.installPath}/max.plugin.json`,
                 },
                 id,
               ),
@@ -125,7 +125,7 @@ describe("managed plugin install transactions", () => {
     mocks.install.mockReset();
     mocks.commit.mockReset().mockImplementation(async ({ nextConfig }) => ({
       configWrite: {
-        path: "/tmp/aurotrone.json",
+        path: "/tmp/max.json",
         nextConfig,
         persistedHash: "committed",
         persistedSourceConfig: nextConfig,
@@ -183,7 +183,7 @@ describe("managed plugin install transactions", () => {
   it.each(settlements)(
     "settles $request.source payloads after $failure",
     async ({ request, failure }) => {
-      const home = await fs.realpath(tempDirs.make("aurotrone-managed-upgrade-"));
+      const home = await fs.realpath(tempDirs.make("max-managed-upgrade-"));
       const sourceDir = path.join(home, "incoming");
       const targetDir = path.join(home, "extensions", "demo");
       await fs.mkdir(sourceDir, { recursive: true });
@@ -242,7 +242,7 @@ describe("managed plugin install transactions", () => {
       const installed = installManagedPluginSource({
         request,
         snapshot,
-        env: { HOME: home, AUROTRONE_STATE_DIR: path.join(home, "state") },
+        env: { HOME: home, MAX_STATE_DIR: path.join(home, "state") },
         ...(failure === "runtime-apply"
           ? {
               applyRuntime: async () => {
@@ -297,14 +297,14 @@ describe("managed plugin install transactions", () => {
       expect(await fs.readFile(path.join(targetDir, "version"), "utf8"), failure).toBe(
         failure === "before-commit" || failure === "authority-closed" ? "1.0.0" : "2.0.0",
       );
-      expect(await fs.readdir(path.join(home, "extensions", ".aurotrone-install-backups"))).toEqual(
+      expect(await fs.readdir(path.join(home, "extensions", ".max-install-backups"))).toEqual(
         [],
       );
     },
   );
 
   it("leaves linked operator source untouched when persistence fails", async () => {
-    const sourcePath = tempDirs.make("aurotrone-managed-link-");
+    const sourcePath = tempDirs.make("max-managed-link-");
     createColdPluginFixture({ rootDir: sourcePath, pluginId: "demo" });
     await fs.writeFile(path.join(sourcePath, "version"), "operator-owned");
     const conflict = new Error("config changed during plugin link");
@@ -332,7 +332,7 @@ describe("managed plugin install transactions", () => {
   it.each(["rollback", "commit"] as const)(
     "reports %s failure without reversing committed state",
     async (settlement) => {
-      const targetDir = await fs.realpath(tempDirs.make("aurotrone-managed-settlement-"));
+      const targetDir = await fs.realpath(tempDirs.make("max-managed-settlement-"));
       createColdPluginFixture({ rootDir: targetDir, pluginId: "demo" });
       const conflict = new Error("config write rejected");
       const settlementError = new Error(`${settlement} failed`);

@@ -1,11 +1,11 @@
 import type { SessionActorReducer } from "../config/sessions/session-actor-contract.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { EmbeddedAgentMeta } from "./embedded-agent-runner/result.types.js";
 import { resolveSessionModelRef } from "./session-model-ref.js";
 
 export function prepareSessionAccessProgramRepair(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId?: string;
   entry: SessionEntry | undefined;
   meta: EmbeddedAgentMeta | undefined;

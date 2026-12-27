@@ -9,8 +9,8 @@ import {
 describe("plugin SDK declaration budget", () => {
   it("selects private QA mode only for the explicit build flag", () => {
     expect(isPrivateQaPluginSdkBuild({})).toBe(false);
-    expect(isPrivateQaPluginSdkBuild({ AUROTRONE_BUILD_PRIVATE_QA: "0" })).toBe(false);
-    expect(isPrivateQaPluginSdkBuild({ AUROTRONE_BUILD_PRIVATE_QA: "1" })).toBe(true);
+    expect(isPrivateQaPluginSdkBuild({ MAX_BUILD_PRIVATE_QA: "0" })).toBe(false);
+    expect(isPrivateQaPluginSdkBuild({ MAX_BUILD_PRIVATE_QA: "1" })).toBe(true);
   });
 
   it("enforces the publication budget at its exact boundary", () => {

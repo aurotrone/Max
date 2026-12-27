@@ -1,4 +1,4 @@
-import { bundledPluginRootAt } from "aurotrone/plugin-sdk/test-fixtures";
+import { bundledPluginRootAt } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   findBundledPluginSource,
@@ -15,11 +15,11 @@ function appBundledPluginRoot(pluginId: string): string {
   return bundledPluginRootAt(APP_ROOT, pluginId);
 }
 
-const discoverAurotronePluginsMock = vi.fn();
+const discoverMaxPluginsMock = vi.fn();
 const loadPluginManifestMock = vi.fn();
 
 vi.mock("./discovery.js", () => ({
-  discoverAurotronePlugins: (...args: unknown[]) => discoverAurotronePluginsMock(...args),
+  discoverMaxPlugins: (...args: unknown[]) => discoverMaxPluginsMock(...args),
 }));
 
 vi.mock("./manifest.js", async (importOriginal) => ({
@@ -32,7 +32,7 @@ function createBundledCandidate(
   origin: "bundled" | "global" = "bundled",
   rootDir = appBundledPluginRoot(id),
 ) {
-  const packageName = `@aurotrone/${id}`;
+  const packageName = `@max/${id}`;
   return {
     origin,
     rootDir,
@@ -42,7 +42,7 @@ function createBundledCandidate(
 }
 
 function setBundledDiscoveryCandidates(candidates: unknown[]) {
-  discoverAurotronePluginsMock.mockReturnValue({
+  discoverMaxPluginsMock.mockReturnValue({
     candidates,
     diagnostics: [],
   });
@@ -54,7 +54,7 @@ function setBundledManifestIdsByRoot(
   loadPluginManifestMock.mockImplementation((rootDir: string) => {
     const value = manifestIds[rootDir];
     return value === undefined
-      ? { ok: false, error: "invalid manifest", manifestPath: `${rootDir}/aurotrone.plugin.json` }
+      ? { ok: false, error: "invalid manifest", manifestPath: `${rootDir}/max.plugin.json` }
       : {
           ok: true,
           manifest:
@@ -83,7 +83,7 @@ function expectedSource(pluginId: string, configSchema?: Record<string, unknown>
   return {
     pluginId,
     localPath: appBundledPluginRoot(pluginId),
-    npmSpec: `@aurotrone/${pluginId}`,
+    npmSpec: `@max/${pluginId}`,
     ...(configSchema ? { configSchema } : {}),
     requiresConfig: Boolean(configSchema),
   };
@@ -92,7 +92,7 @@ function expectedSource(pluginId: string, configSchema?: Record<string, unknown>
 describe("bundled plugin sources", () => {
   beforeEach(() => {
     resetPluginCache();
-    discoverAurotronePluginsMock.mockReset();
+    discoverMaxPluginsMock.mockReset();
     loadPluginManifestMock.mockReset();
   });
   afterEach(() => resetPluginCache());
@@ -111,7 +111,7 @@ describe("bundled plugin sources", () => {
       { pluginId: "feishu", localPath: appBundledPluginRoot("feishu"), requiresConfig: false },
     ]);
     expect(second).toEqual(first);
-    expect(discoverAurotronePluginsMock).not.toHaveBeenCalled();
+    expect(discoverMaxPluginsMock).not.toHaveBeenCalled();
     expect(loadPluginManifestMock).not.toHaveBeenCalled();
   });
 
@@ -134,8 +134,8 @@ describe("bundled plugin sources", () => {
   });
 
   it.each([
-    ["npmSpec", "@aurotrone/feishu", "feishu"],
-    ["npmSpec", "@aurotrone/not-found", undefined],
+    ["npmSpec", "@max/feishu", "feishu"],
+    ["npmSpec", "@max/not-found", undefined],
     ["pluginId", "diffs", "diffs"],
     ["localPath", appBundledPluginRoot("diffs"), "diffs"],
     ["pluginId", "not-found", undefined],

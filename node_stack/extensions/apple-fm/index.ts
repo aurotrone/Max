@@ -1,10 +1,10 @@
 import path from "node:path";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { MaxConfig } from "max/plugin-sdk/plugin-entry";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
 import { APPLE_FM_LOCAL_AUTH_MARKER, APPLE_FM_PROVIDER_ID } from "./defaults.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const loadSetup = createLazyRuntimeModule(() => import("./setup.js"));
 const loadStream = createLazyRuntimeModule(() => import("./stream.js"));
@@ -12,7 +12,7 @@ const loadStream = createLazyRuntimeModule(() => import("./stream.js"));
 export default defineSingleProviderPluginEntry({
   id: APPLE_FM_PROVIDER_ID,
   name: "Apple Foundation Models",
-  description: "On-device Apple Intelligence inference for lightweight Aurotrone setup",
+  description: "On-device Apple Intelligence inference for lightweight Max setup",
   manifest,
   provider: (api) => {
     const pluginRoot = api.rootDir ?? path.dirname(api.source);
@@ -32,7 +32,7 @@ export default defineSingleProviderPluginEntry({
           run: async () => {
             const native = await loadNative();
             await native.repairStaleHelper({
-              env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+              env: { ...process.env, MAX_STATE_DIR: stateDir },
               signal: scheduler.signal,
             });
           },
@@ -40,7 +40,7 @@ export default defineSingleProviderPluginEntry({
       },
     });
     const nativeStream =
-      ({ config }: { config?: AurotroneConfig }): StreamFn =>
+      ({ config }: { config?: MaxConfig }): StreamFn =>
       async (...args) =>
         (await loadStream()).createAppleFmStream(
           await loadNative(),
@@ -85,7 +85,7 @@ export default defineSingleProviderPluginEntry({
             }
           : undefined,
       buildMissingAuthMessage: () =>
-        "Run aurotrone onboard and select Apple Foundation Models on a supported Mac to prepare local inference. No API key is required.",
+        "Run max onboard and select Apple Foundation Models on a supported Mac to prepare local inference. No API key is required.",
       resolveRequestOutputTokens: (model, options) => options.maxTokens ?? model.maxTokens,
       createStreamFn: nativeStream,
       transportIgnoresBaseUrl: true,

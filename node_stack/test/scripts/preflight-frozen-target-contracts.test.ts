@@ -52,7 +52,7 @@ function fixture(
   support = false,
   layout: "siblings" | "nested-tooling" | "nested-selected" = "siblings",
 ) {
-  const root = temps.make("aurotrone-frozen-admission-");
+  const root = temps.make("max-frozen-admission-");
   const toolingRoot = join(root, ".release-harness");
   const selectedRoot =
     layout === "nested-tooling"
@@ -71,7 +71,7 @@ function fixture(
     cpSync(join(repo, "scripts/e2e/lib"), join(toolingRoot, "scripts/e2e/lib"), {
       recursive: true,
     });
-    for (const file of ["aurotrone-e2e-instance.sh", "docker-e2e-watchdog.mjs", "direct-run.mjs"]) {
+    for (const file of ["max-e2e-instance.sh", "docker-e2e-watchdog.mjs", "direct-run.mjs"]) {
       copyFileSync(join(repo, "scripts/lib", file), join(toolingRoot, "scripts/lib", file));
     }
   }
@@ -101,7 +101,7 @@ function fixture(
   }
   const request = {
     version: 1,
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     selected: { root: selected.root, sha: selected.sha },
     tooling: { root: tooling.root, sha: tooling.sha },
     allowFrozenTargetScenarioOmissions: true,
@@ -227,8 +227,8 @@ describe("update-channel switch contracts", () => {
           ADMISSION_TOOLING_ROOT: f.tooling.root,
           ADMISSION_TOOLING_SHA: f.tooling.sha,
           ADMISSION_WORKFLOW: "reusable",
-          ADMISSION_WORKFLOW_REF: "aurotrone/aurotrone/.github/workflows/full-release-validation.yml",
-          GITHUB_REPOSITORY: "aurotrone/aurotrone",
+          ADMISSION_WORKFLOW_REF: "max/Max/.github/workflows/full-release-validation.yml",
+          GITHUB_REPOSITORY: "max/Max",
           GITHUB_RUN_ID: "1",
           GITHUB_RUN_ATTEMPT: "1",
         });
@@ -254,9 +254,9 @@ describe("update-channel switch contracts", () => {
         consumer: "update-channel-switch",
         status: "ADMITTED",
         modes: {
-          AUROTRONE_FROZEN_TARGET_UPDATE_MAIN_TAG: tag,
-          AUROTRONE_FROZEN_TARGET_PACKAGE_TO_GIT_MODE: gitMode,
-          AUROTRONE_FROZEN_TARGET_GIT_TO_PACKAGE_MODE: packageMode,
+          MAX_FROZEN_TARGET_UPDATE_MAIN_TAG: tag,
+          MAX_FROZEN_TARGET_PACKAGE_TO_GIT_MODE: gitMode,
+          MAX_FROZEN_TARGET_GIT_TO_PACKAGE_MODE: packageMode,
         },
         files: [],
       });
@@ -292,7 +292,7 @@ describe("frozen admission Docker consumer aliases", () => {
     path: pluginAssertions,
     current: "export function assertPluginUninstallConfigState() {}",
     legacy: "export function assertPluginTgzRemoved() {}",
-    mode: "AUROTRONE_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE",
+    mode: "MAX_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE",
   }));
   const executionSentinel = [
     'import { writeFileSync } from "node:fs";',
@@ -440,7 +440,7 @@ describe("frozen admission skill library contract", () => {
     );
     expect(result.status, result.stderr).toBe(0);
     const record = JSON.parse(result.stdout);
-    expect(record.contracts[0].modes.AUROTRONE_FROZEN_UPGRADE_SURVIVOR_SKILL_LIBRARY_MODE).toBe(
+    expect(record.contracts[0].modes.MAX_FROZEN_UPGRADE_SURVIVOR_SKILL_LIBRARY_MODE).toBe(
       split ? "current" : "preserve",
     );
     expect(record.sources.selected.map((file: { path: string }) => file.path)).toContain(doctor);
@@ -482,7 +482,7 @@ describe("frozen admission bootstrap repairs", () => {
     const f = fixture();
     f.tooling.git("commit", "--allow-empty", "-qm", "different HEAD");
     const result = f.run({});
-    expectRejected(result, "checkout does not match AUROTRONE_SELECTED_SHA");
+    expectRejected(result, "checkout does not match MAX_SELECTED_SHA");
   });
 
   it("rejects a missing committed bootstrap object without hydration", () => {
@@ -510,7 +510,7 @@ describe("frozen admission entry", () => {
     },
   );
 
-  it.each([{ scenarios: "base acpx-aurotrone-tools-bridge", allow: false }])(
+  it.each([{ scenarios: "base acpx-max-tools-bridge", allow: false }])(
     "preserves inert-only survivor coverage for $scenarios with omissions $allow",
     ({ scenarios, allow }) => {
       const catalog = [
@@ -587,7 +587,7 @@ describe("frozen admission entry", () => {
     (shape) => {
       const manifest = "extensions/codex/package.json";
       const f = fixture(
-        shape === "absent" ? {} : { [manifest]: '{"name":"@aurotrone/codex"}' },
+        shape === "absent" ? {} : { [manifest]: '{"name":"@max/codex"}' },
         true,
       );
       if (shape === "missing object") {

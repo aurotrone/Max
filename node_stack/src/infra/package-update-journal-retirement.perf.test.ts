@@ -16,7 +16,7 @@ import {
 } from "./package-update-publication.test-support.js";
 
 const fixture = createPublicationTestFixture();
-it.skipIf(process.platform === "win32" || process.env.AUROTRONE_BENCH_RETIREMENT !== "1")(
+it.skipIf(process.platform === "win32" || process.env.MAX_BENCH_RETIREMENT !== "1")(
   "measures verified retirement of a 2000-file previous package",
   fixture.withFixture(async (f) => {
     for (let directory = 0; directory < 40; directory++) {
@@ -76,7 +76,7 @@ it.skipIf(process.platform === "win32" || process.env.AUROTRONE_BENCH_RETIREMENT
         }
         return db;
       });
-      const profiler = process.env.AUROTRONE_RETIREMENT_PROFILE ? new Session() : undefined;
+      const profiler = process.env.MAX_RETIREMENT_PROFILE ? new Session() : undefined;
       if (profiler) {
         profiler.connect();
         await profiler.post("Profiler.enable");
@@ -96,7 +96,7 @@ it.skipIf(process.platform === "win32" || process.env.AUROTRONE_BENCH_RETIREMENT
       if (profiler) {
         const { profile } = await profiler.post("Profiler.stop");
         profiler.disconnect();
-        fs.writeFileSync(process.env.AUROTRONE_RETIREMENT_PROFILE!, JSON.stringify(profile));
+        fs.writeFileSync(process.env.MAX_RETIREMENT_PROFILE!, JSON.stringify(profile));
       }
       const measurements = {
         workload: { files: 2000, directories: 40 },

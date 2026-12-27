@@ -18,7 +18,7 @@ const { runRegisteredConfigCommand: run, withConfigFileHarness: withConfig } =
 const set = (key: string, value: string) => run(["config", "set", key, value]);
 const loggingRoot = '{"gateway":{"mode":"local"},"logging":{"$include":"logging.json"}}\n';
 const withLoggingConfig = (body: Parameters<typeof withConfig>[2]) =>
-  withConfig("aurotrone-config-include-backup-", loggingRoot, body);
+  withConfig("max-config-include-backup-", loggingRoot, body);
 function afterCall<A extends unknown[], R>(
   call: (...args: A) => R,
   after: (value: R, ...args: A) => void,
@@ -68,9 +68,9 @@ const createSnapshot = (
   });
 
 describe("config backup rotation", () => {
-  it("aurotrone config set keeps five recovery points and preserves manual and pre-update backups", async () => {
+  it("max config set keeps five recovery points and preserves manual and pre-update backups", async () => {
     const original = '{"gateway":{"mode":"local","port":19000}}\n';
-    await withConfig("aurotrone-config-backup-ring-", original, async ({ configPath }) => {
+    await withConfig("max-config-backup-ring-", original, async ({ configPath }) => {
       const readPort = async (suffix = "") => {
         const raw = await fs.readFile(`${configPath}${suffix}`, "utf-8");
         return (JSON.parse(raw) as { gateway: { port: number } }).gateway.port;
@@ -96,7 +96,7 @@ describe("config backup rotation", () => {
     });
   });
 
-  it("aurotrone config set preserves original include bytes in private recovery backups", async () => {
+  it("max config set preserves original include bytes in private recovery backups", async () => {
     const original = '{"level":"info"}\n';
     await withLoggingConfig(async ({ configPath, tempDir }) => {
       const target = path.join(tempDir, "logging.json");
@@ -117,7 +117,7 @@ describe("config backup rotation", () => {
     const root = owner === "root";
     const original = root ? '{"gateway":{"mode":"local","port":19000}}\n' : '{"level":"info"}\n';
     await withConfig(
-      "aurotrone-config-backup-warning-",
+      "max-config-backup-warning-",
       root ? original : loggingRoot,
       async ({ configPath, tempDir }) => {
         const target = root ? configPath : path.join(tempDir, "logging.json");
@@ -134,7 +134,7 @@ describe("config backup rotation", () => {
         expect(warn).toHaveBeenCalledOnce();
         const message = warn.mock.calls[0]?.[0];
         expect(message).toContain("Config backup rotation failed");
-        expect(message).toContain("aurotrone backup create --verify");
+        expect(message).toContain("max backup create --verify");
         expect(message).not.toContain(target);
         expect(message).not.toContain(original);
       },
@@ -142,7 +142,7 @@ describe("config backup rotation", () => {
   });
 
   it.skipIf(IS_WINDOWS).each(["symlink", "hardlink"])(
-    "aurotrone config set leaves an external file unchanged through an include backup %s",
+    "max config set leaves an external file unchanged through an include backup %s",
     async (linkKind) => {
       await withLoggingConfig(async ({ configPath, tempDir }) => {
         const includePath = path.join(tempDir, "logging.json");
@@ -202,7 +202,7 @@ describe("config backup rotation", () => {
             }
           };
           const io = createConfigIO({
-            env: { ...process.env, AUROTRONE_CONFIG_PATH: configPath },
+            env: { ...process.env, MAX_CONFIG_PATH: configPath },
             homedir: () => home,
             observe: false,
             pluginValidation: "skip",

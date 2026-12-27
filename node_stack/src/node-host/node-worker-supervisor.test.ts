@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import * as secretRegistry from "../logging/secret-redaction-registry.js";
 import { resetSecretRedactionRegistryForTest } from "../logging/secret-redaction-registry.test-support.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import { NodeWorkerJournalWorker } from "./node-worker-journal-worker.js";
@@ -130,7 +130,7 @@ describe("node worker supervisor", () => {
       }),
     ).rejects.toThrow("replayed with a different plan");
 
-    const row = openAurotroneStateDatabase({ env })
+    const row = openMaxStateDatabase({ env })
       .db.prepare("SELECT * FROM node_worker_launches WHERE launch_id = ?")
       .get(input.launchId);
     expect(JSON.stringify(row)).not.toContain(TEST_WORKER_CREDENTIAL);
@@ -214,7 +214,7 @@ describe("node worker supervisor", () => {
 
   it("launches a downloaded worker through the standalone executable's generic runtime", async () => {
     await using f = fixture();
-    vi.stubGlobal("__aurotroneStandaloneRootUrl", pathToFileURL(f.workspaceDir).href);
+    vi.stubGlobal("__maxStandaloneRootUrl", pathToFileURL(f.workspaceDir).href);
     try {
       const input = launchInput(f.workspaceDir, "generic-worker-env", "env");
       await f.launch(input);
@@ -239,18 +239,18 @@ describe("node worker supervisor", () => {
       XDG_RUNTIME_DIR: path.join(root, "desktop-runtime"),
       NODE_EXTRA_CA_CERTS: path.join(root, "private-ca.pem"),
       NODE_USE_SYSTEM_CA: "1",
-      AUROTRONE_ALLOW_INSECURE_PRIVATE_WS: "1",
+      MAX_ALLOW_INSECURE_PRIVATE_WS: "1",
     };
     const nodeExecution = { toolData: { catalog: "node-selected" } };
     const suppliedEnv: NodeJS.ProcessEnv = {
-      AUROTRONE_NODE_WORKER_EXECUTION: JSON.stringify({ toolData: { catalog: "ambient" } }),
+      MAX_NODE_WORKER_EXECUTION: JSON.stringify({ toolData: { catalog: "ambient" } }),
       ...env,
       ...allowedEnv,
       NODE_COMPILE_CACHE: path.join(root, "host-compile-cache"),
       NODE_DISABLE_COMPILE_CACHE: "1",
-      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.node",
-      AUROTRONE_SERVICE_KIND: "node",
-      AUROTRONE_SUPPLIED_SECRET: "supplied-aurotrone-secret",
+      MAX_LAUNCHD_LABEL: "ai.max.node",
+      MAX_SERVICE_KIND: "node",
+      MAX_SUPPLIED_SECRET: "supplied-max-secret",
       NODE_OPTIONS: "--title=forbidden-worker-title",
       BASH_ENV: path.join(root, "forbidden-shell-init"),
       DYLD_INSERT_LIBRARIES: path.join(root, "forbidden-runtime-injection"),
@@ -261,16 +261,16 @@ describe("node worker supervisor", () => {
     await withEnvAsync(
       {
         AMBIENT_SECRET: "ambient-secret",
-        AUROTRONE_AMBIENT_SECRET: "ambient-aurotrone-secret",
+        MAX_AMBIENT_SECRET: "ambient-max-secret",
         HTTP_PROXY: "http://ambient-proxy.invalid",
         NODE_OPTIONS: undefined,
       },
       async () => {
         const expectedWorkerEnv: NodeJS.ProcessEnv = {
           ...allowedEnv,
-          AUROTRONE_NODE_WORKER_EXECUTION: JSON.stringify(nodeExecution),
+          MAX_NODE_WORKER_EXECUTION: JSON.stringify(nodeExecution),
           NODE_COMPILE_CACHE: expect.stringContaining("node-worker-compile-cache"),
-          AUROTRONE_NO_RESPAWN: "1",
+          MAX_NO_RESPAWN: "1",
         };
         const supervisor = createNodeWorkerSupervisor({
           bundleRoot,

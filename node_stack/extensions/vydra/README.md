@@ -1,16 +1,16 @@
-# Aurotrone Vydra Provider
+# Max Vydra Provider
 
-Official Aurotrone provider plugin for Vydra image, video, and speech generation.
+Official Max provider plugin for Vydra image, video, and speech generation.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/vydra-provider
-aurotrone gateway restart
+max plugins install @max/vydra-provider
+max gateway restart
 ```
 
 Set `VYDRA_API_KEY`, then configure an image, video, or speech model. See
-<https://docs.aurotrone.ai/providers/vydra> for capability details and examples.
+<https://docs.max.ai/providers/vydra> for capability details and examples.
 
 `veo3` accepts text-to-video requests. `kling` motion control requires exactly
 one remote HTTPS character image in `inputImages` and one distinct remote HTTPS

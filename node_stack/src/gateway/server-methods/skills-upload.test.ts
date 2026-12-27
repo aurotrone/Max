@@ -6,12 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { closeSkillsWatchers } from "../../skills/runtime/refresh.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import type { GatewayRequestHandlers, RespondFn } from "./types.js";
 
 const agentScopeState = vi.hoisted(() => ({
@@ -41,8 +41,8 @@ vi.mock("../../plugins/install-security-scan.js", () => ({
   evaluateSkillInstallPolicy: installSecurityScanState.evaluateSkillInstallPolicy,
 }));
 
-vi.mock("@aurotrone/fs-safe/atomic", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/atomic")>();
+vi.mock("@max/fs-safe/atomic", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/atomic")>();
   return {
     ...actual,
     movePathWithCopyFallback: async (
@@ -51,7 +51,7 @@ vi.mock("@aurotrone/fs-safe/atomic", async (importOriginal) => {
       if (
         replaceFileState.publishFailures === 0 &&
         replaceFileState.publishFailureTarget &&
-        options.from.includes(".aurotrone-install-stage-") &&
+        options.from.includes(".max-install-stage-") &&
         options.to === replaceFileState.publishFailureTarget
       ) {
         replaceFileState.publishFailures += 1;
@@ -62,7 +62,7 @@ vi.mock("@aurotrone/fs-safe/atomic", async (importOriginal) => {
   };
 });
 
-let testStates: AurotroneTestState[] = [];
+let testStates: MaxTestState[] = [];
 
 type CallResult = {
   ok: boolean;
@@ -71,10 +71,10 @@ type CallResult = {
 };
 
 async function makeHarness(uploadOnly = false) {
-  const { createAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
-  const testState = await createAurotroneTestState({
+  const { createMaxTestState } = await import("../../test-utils/max-test-state.js");
+  const testState = await createMaxTestState({
     layout: "state-only",
-    prefix: "aurotrone-skill-upload-handler-",
+    prefix: "max-skill-upload-handler-",
   });
   testStates.push(testState);
   const stateDir = testState.stateDir;
@@ -126,8 +126,8 @@ const beginUpload = (handlers: GatewayRequestHandlers, slug: string, archive: Bu
     ...extra,
   });
 const uploadDb = (stateDir?: string) =>
-  openAurotroneStateDatabase(
-    stateDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } } : undefined,
+  openMaxStateDatabase(
+    stateDir ? { env: { ...process.env, MAX_STATE_DIR: stateDir } } : undefined,
   ).db;
 
 async function call(
@@ -262,7 +262,7 @@ describe("skill upload gateway handlers", () => {
 
   afterEach(async () => {
     vi.restoreAllMocks();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await closeSkillsWatchers(true);
     await Promise.all(testStates.splice(0).map((state) => state.cleanup()));
   });
@@ -273,7 +273,7 @@ describe("skill upload gateway handlers", () => {
       const { begin, chunk, commit, stateDir } = await makeHarness(uploadOnly);
       const archive = Buffer.from("worker-owned archive commit");
       const digest = sha256(archive);
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       let uploadId: string;
       {
         using sql = observeCommitSql();
@@ -283,7 +283,7 @@ describe("skill upload gateway handlers", () => {
         uploadId = (started.payload as { uploadId: string }).uploadId;
         expect(await chunk(uploadId, archive)).toMatchObject({ ok: true });
         if (!uploadOnly) {
-          closeAurotroneStateDatabaseForTest();
+          closeMaxStateDatabaseForTest();
         }
         const committed = await commit(uploadId, uploadOnly ? {} : { sha256: digest });
         expect(committed).toMatchObject({
@@ -295,7 +295,7 @@ describe("skill upload gateway handlers", () => {
           const mismatch = await commit(uploadId, { sha256: "0".repeat(64) });
           expectError(mismatch, "INVALID_REQUEST", "upload sha256 mismatch");
         }
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         sql.expectIdle();
       }
       if (uploadOnly) {
@@ -339,12 +339,12 @@ describe("skill upload gateway handlers", () => {
           "INSERT INTO state_leases (scope, lease_key, owner, expires_at, heartbeat_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
         ).run("skill-upload-install", uploadId, "external-install", now + 60_000, now, now, now);
       }
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       {
         using sql = observeCommitSql();
         const result = await commit(uploadId);
         expectError(result, "INVALID_REQUEST", "upload has expired");
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         sql.expectIdle();
       }
       expect(skillUploadExists(stateDir, uploadId)).toBe(leased);

@@ -1,6 +1,6 @@
-# @aurotrone/teams-meetings
+# @max/teams-meetings
 
-Official Microsoft Teams browser meeting participant plugin for Aurotrone.
+Official Microsoft Teams browser meeting participant plugin for Max.
 
 This plugin registers the `teams_meetings` tool so agents can join Microsoft
 Teams meetings as a Chrome browser guest.
@@ -8,7 +8,7 @@ Teams meetings as a Chrome browser guest.
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/teams-meetings
+max plugins install @max/teams-meetings
 ```
 
 Restart the Gateway after installing or updating the plugin.
@@ -18,11 +18,11 @@ Restart the Gateway after installing or updating the plugin.
 Follow the Teams meetings guide for Chrome profiles, paired nodes, audio
 routing, and guest join setup:
 
-- https://docs.aurotrone.ai/plugins/teams-meetings
+- https://docs.max.ai/plugins/teams-meetings
 
 ## Package
 
 - Plugin id: `teams-meetings`
 - Tool: `teams_meetings`
-- Package: `@aurotrone/teams-meetings`
-- Minimum Aurotrone host: `2026.7.2`
+- Package: `@max/teams-meetings`
+- Minimum Max host: `2026.7.2`

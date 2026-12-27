@@ -7,7 +7,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { GatewayBenchWorkerProfiler } from "../lib/gateway-bench-worker-profile.ts";
 import { startConnectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { registerPerfOwnerReplacement } from "../lib/perf-owner-replacement.ts";
@@ -31,7 +31,7 @@ const { values } = parseArgs({
 assert(values.root, "--root must name an offline synthetic fixture");
 const root = path.resolve(values.root);
 const fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-assert.equal(fixture.format, "aurotrone-team-shape-v1");
+assert.equal(fixture.format, "max-team-shape-v1");
 assert(fixture.sessionCount >= 10000);
 const cold = Boolean(values.cold || values["cold-summary"]);
 assert(!cold || !values.steady, "--cold and --steady select different workloads");
@@ -47,9 +47,9 @@ const offset = parseStrictIntegerOption({
   min: 0,
   label: "offset",
 });
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_HOME = path.join(root, "home");
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_HOME = path.join(root, "home");
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
 const owner = new URL(
   "../../src/config/sessions/session-accessor.sqlite-branches.ts",
   import.meta.url,
@@ -93,10 +93,10 @@ const observeWorker = (message: unknown) => {
 workerChannel.subscribe(observeWorker);
 const { listSessionBranches, upsertSessionEntryCore } =
   await import("../../src/config/sessions/session-accessor.js");
-const agentDb = await import("../../src/state/aurotrone-agent-db.js");
-const stateDb = await import("../../src/state/aurotrone-state-db.js");
+const agentDb = await import("../../src/state/max-agent-db.js");
+const stateDb = await import("../../src/state/max-state-db.js");
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-setRuntimeConfigSnapshot(JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8")));
+setRuntimeConfigSnapshot(JSON.parse(readFileSync(process.env.MAX_CONFIG_PATH, "utf8")));
 assert(!values["base-file"] || wasOwnerReplaced(), "Baseline owner was not substituted");
 assert(
   !values["base-list-file"] || wasListOwnerReplaced(),
@@ -106,7 +106,7 @@ const coldSummary = values["cold-summary"]
   ? JSON.parse(readFileSync(path.join(root, "worker-cold-summary.json"), "utf8"))
   : undefined;
 if (coldSummary) {
-  assert.equal(coldSummary.format, "aurotrone-worker-cold-fixture-v1");
+  assert.equal(coldSummary.format, "max-worker-cold-fixture-v1");
   assert(offset + iterations <= coldSummary.sessionKeys.length, "cold cohort exceeds archive keys");
 }
 assert(offset + (cold ? iterations : 32) < fixture.sessionCount, "cohort exceeds fixture sessions");
@@ -234,6 +234,6 @@ try {
   for (const worker of workers) {
     worker.off("message", observeReply);
   }
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  await stateDb.closeAurotroneStateDatabaseAsync();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  await stateDb.closeMaxStateDatabaseAsync();
 }

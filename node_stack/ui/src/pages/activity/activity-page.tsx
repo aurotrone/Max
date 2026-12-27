@@ -1,4 +1,4 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
 import { createEffect } from "solid-js";
 import { useApplication } from "../../lib/reactive/context.ts";
 import { createActivityPageState } from "./activity-page-state.ts";
@@ -11,8 +11,8 @@ export function ActivityPage(props: { routeLocation?: RouteLocation }) {
     (location) => page.setRouteLocation(location),
   );
   return (
-    <aurotrone-activity-page>
+    <max-activity-page>
       <ActivityPageView page={page} />
-    </aurotrone-activity-page>
+    </max-activity-page>
   );
 }

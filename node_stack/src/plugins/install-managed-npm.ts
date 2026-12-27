@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { tempWorkspace, type TempWorkspace } from "@aurotrone/fs-safe/temp";
+import { tempWorkspace, type TempWorkspace } from "@max/fs-safe/temp";
 import { clean as cleanSemver } from "semver";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { resolveInstallWorkTimeoutMs } from "../infra/install-mode-options.js";
@@ -14,8 +14,8 @@ import { resolveNpmCommand } from "../infra/npm-command.js";
 import {
   listMissingRequiredPlatformPackages,
   readManagedNpmRootInstalledDependency,
-  readAurotroneManagedNpmRootOverrides,
-  repairManagedNpmRootAurotronePeer,
+  readMaxManagedNpmRootOverrides,
+  repairManagedNpmRootMaxPeer,
   syncManagedNpmRootPeerDependencies,
   upsertManagedNpmRootDependency,
   type ManagedNpmRootInstalledDependency,
@@ -25,7 +25,7 @@ import {
   createSafeNpmInstallArgs,
   createSafeNpmInstallEnv,
 } from "../infra/safe-package-install.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import { resolveUserPath } from "../utils.js";
 import { installPluginFromInstalledPackageDir } from "./install-installed-package.js";
@@ -46,7 +46,7 @@ import { preflightPluginNpmInstallPolicy } from "./install-security-scan.js";
 import {
   defaultLogger,
   ensureInstallTargetAvailableForMode,
-  formatUnresolvedAurotronePeerLinkError,
+  formatUnresolvedMaxPeerLinkError,
   loadPluginInstallRuntime,
   readOptionalPackageManifest,
   runInstallSourceScan,
@@ -63,8 +63,8 @@ import type {
 } from "./install-types.js";
 import { isOfficialCatalogLookupPluginIdReplacement } from "./official-external-install-records.js";
 import {
-  auditDeclaredAurotroneHostDependency,
-  relinkAurotronePeerDependenciesInManagedNpmRoot,
+  auditDeclaredMaxHostDependency,
+  relinkMaxPeerDependenciesInManagedNpmRoot,
 } from "./plugin-peer-link.js";
 import {
   buildManagedPluginDependencyStatus,
@@ -207,23 +207,23 @@ export async function installPluginFromManagedNpmRoot(
       return { ok: false, error: error instanceof Error ? error.message : String(error) };
     }
     logger.info?.(terminalText`Installing ${params.displaySpec} into ${npmRoot}…`);
-    const repairAurotronePeer = async (phase: "" | " after npm install") => {
-      if (params.packageName === "aurotrone") {
+    const repairMaxPeer = async (phase: "" | " after npm install") => {
+      if (params.packageName === "max") {
         return;
       }
-      const repairedAurotronePeer = await repairManagedNpmRootAurotronePeer({
+      const repairedMaxPeer = await repairManagedNpmRootMaxPeer({
         npmRoot,
         timeoutMs,
         workTimeoutMs,
         signal: params.signal,
         logger,
       });
-      if (repairedAurotronePeer) {
-        logger.info?.(terminalText`Repaired stale aurotrone peer dependency in ${npmRoot}${phase}`);
+      if (repairedMaxPeer) {
+        logger.info?.(terminalText`Repaired stale max peer dependency in ${npmRoot}${phase}`);
       }
     };
-    await repairAurotronePeer("");
-    const managedOverrides = await readAurotroneManagedNpmRootOverrides();
+    await repairMaxPeer("");
+    const managedOverrides = await readMaxManagedNpmRootOverrides();
     const quarantineForRecovery = async (
       cause: NonNullable<typeof recovery>["cause"],
     ): Promise<Extract<InstallPluginResult, { ok: false }> | null> => {
@@ -233,7 +233,7 @@ export async function installPluginFromManagedNpmRoot(
       } catch (error) {
         return {
           ok: false,
-          error: `${cause.error}, but Aurotrone could not quarantine ${npmRoot} for rebuild: ${String(error)}`,
+          error: `${cause.error}, but Max could not quarantine ${npmRoot} for rebuild: ${String(error)}`,
         };
       }
       logger.warn?.(
@@ -393,8 +393,8 @@ export async function installPluginFromManagedNpmRoot(
           ),
         );
         freshCache = await tempWorkspace({
-          rootDir: resolvePreferredAurotroneTmpDir(),
-          prefix: "aurotrone-npm-cache-",
+          rootDir: resolvePreferredMaxTmpDir(),
+          prefix: "max-npm-cache-",
         });
         install = await runCommandWithTimeout(npmInstallArgs, {
           ...npmInstallOptions,
@@ -441,22 +441,22 @@ export async function installPluginFromManagedNpmRoot(
         };
       }
     }
-    await repairAurotronePeer(" after npm install");
+    await repairMaxPeer(" after npm install");
     try {
-      await relinkAurotronePeerDependenciesInManagedNpmRoot({
+      await relinkMaxPeerDependenciesInManagedNpmRoot({
         npmRoot,
         logger,
       });
     } catch (error) {
       return {
         ok: false,
-        error: `Failed to repair aurotrone peer links after npm install: ${String(error)}`,
+        error: `Failed to repair max peer links after npm install: ${String(error)}`,
       };
     }
-    if (await auditDeclaredAurotroneHostDependency({ packageDir: installRoot })) {
+    if (await auditDeclaredMaxHostDependency({ packageDir: installRoot })) {
       return {
         ok: false,
-        error: formatUnresolvedAurotronePeerLinkError(params.packageName),
+        error: formatUnresolvedMaxPeerLinkError(params.packageName),
       };
     }
 

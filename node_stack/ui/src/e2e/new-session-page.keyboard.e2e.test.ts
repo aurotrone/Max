@@ -19,13 +19,13 @@ suite.define(() => {
       colorScheme: "light",
     });
     await installMockGateway(page, {
-      workspace: "/workspace/aurotrone",
+      workspace: "/workspace/max",
       workspaceGit: true,
       featureMethods: ["projects.list", "sessions.create", "worktrees.branches"],
       methodResponses: {
         "agents.list": {
           agents: [
-            { id: "main", name: "Roboauro", workspace: "/workspace/aurotrone", workspaceGit: true },
+            { id: "main", name: "Roboauro", workspace: "/workspace/max", workspaceGit: true },
             { id: "research", name: "Research", workspace: "/workspace/research" },
           ],
           defaultId: "main",

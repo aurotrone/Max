@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type {
   PluginStateOperationHandler,
   PluginStateOperationTransaction,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import { snapshotBytes } from "./src/packet-state.js";
 import {
   BEAM_MAX_GUEST_SESSIONS,

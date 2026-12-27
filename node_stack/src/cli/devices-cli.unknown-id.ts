@@ -1,5 +1,5 @@
-import { coerceErrorMessage as normalizeErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { coerceErrorMessage as normalizeErrorMessage } from "@max/normalization-core/error-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 
 export function isUnknownRequestIdError(
   error: unknown,

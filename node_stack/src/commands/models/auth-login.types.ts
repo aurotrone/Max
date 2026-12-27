@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ProviderAuthContext } from "../../plugins/provider-authentication.types.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import type { WizardPrompter } from "../../wizard/prompts.js";
@@ -35,7 +35,7 @@ export type ModelsAuthLoginFlowResult = {
 export type ModelsAuthLoginFlowOptions = ModelsAuthLoginOptions & {
   ownerPluginId?: string;
   credentialOnly?: boolean;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   runtime: RuntimeEnv;
   prompter: WizardPrompter;
   env?: NodeJS.ProcessEnv;

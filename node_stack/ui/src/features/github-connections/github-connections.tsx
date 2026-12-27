@@ -449,7 +449,7 @@ export function GitHubConnections() {
         : t("githubConnections.changeSystemForMany", { count: String(count) });
   };
   return (
-    <aurotrone-github-connections>
+    <max-github-connections>
       <div id={PROFILE_SETTINGS_TARGET_IDS.githubConnections} class="settings-stack">
         <SettingsSection
           title={t("githubConnections.title")}
@@ -606,14 +606,14 @@ export function GitHubConnections() {
           </Show>
         </SettingsSection>
       </div>
-    </aurotrone-github-connections>
+    </max-github-connections>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-github-connections": HTMLAttributes<HTMLElement>;
+      "max-github-connections": HTMLAttributes<HTMLElement>;
     }
   }
 }

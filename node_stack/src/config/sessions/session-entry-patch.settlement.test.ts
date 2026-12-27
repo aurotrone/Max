@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   applySessionEntryOperation,
   applySessionEntryTargetOperation,
@@ -19,15 +19,15 @@ import { executeSessionMessageRewriteOperation } from "./session-message-rewrite
 import type { SessionTranscriptEventCommitted } from "./session-transcript-mutation.types.js";
 
 it("patches an admitted store without copying unrelated environment values", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const key = "agent:main:env-capture";
     const scope = { agentId: "main", sessionKey: key, storePath: database.path, env };
     replaceSessionEntrySync(scope, { sessionId: "env-capture", updatedAt: 1 });
     let unrelatedReads = 0;
     const supplied = {
       ...env,
-      get AUROTRONE_TEST_UNRELATED() {
+      get MAX_TEST_UNRELATED() {
         unrelatedReads++;
         return "padding";
       },
@@ -74,8 +74,8 @@ it("patches an admitted store without copying unrelated environment values", () 
   }));
 
 it("acknowledges each independent commit in one retained worker operation", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const target = {
       agentId: "main",
       sessionId: "multi-commit",

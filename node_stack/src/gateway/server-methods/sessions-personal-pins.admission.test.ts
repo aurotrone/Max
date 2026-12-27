@@ -6,10 +6,10 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as preferences from "../../state/user-preferences.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { sessionMutationHandlers } from "./sessions-mutations.js";
@@ -26,7 +26,7 @@ const unseen = "agent:main:unseen";
 const scope = (sessionKey: string) => ({ agentId: "main", sessionKey });
 
 async function fixture() {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { entries: { main: {} } },
     gateway: {
       roles: {
@@ -109,7 +109,7 @@ async function fixture() {
 it.each(["routed", "direct"] as const)(
   "%s personal pin batch keeps the admitted invitations, not later membership changes",
   (route) =>
-    withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const f = await fixture();
       const direct = route === "direct";
       const read = preferences.getCanonicalUserPreferences;
@@ -148,7 +148,7 @@ it.each(["routed", "direct"] as const)(
 it.each(["read", "write"] as const)(
   "a target archived during preference %s does not block its sibling",
   (stage) =>
-    withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const f = await fixture();
       const archive = () => upsertSessionEntryCore(scope(invited), { archivedAt: Date.now() });
       const read = preferences.getCanonicalUserPreferences;
@@ -186,7 +186,7 @@ it.each(["read", "write"] as const)(
 it.each(["Stop", "snooze", "replacement"] as const)(
   "%s before preference write still prevents an admitted pin",
   (change) =>
-    withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const f = await fixture();
       const stop = new AbortController();
       const write = preferences.setCanonicalUserPreferences;
@@ -219,7 +219,7 @@ it.each(["Stop", "snooze", "replacement"] as const)(
 );
 
 it("an admitted pin commits for its original requester after the connection switches profile", () =>
-  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const f = await fixture();
     const write = preferences.setCanonicalUserPreferences;
     using intercept = vi

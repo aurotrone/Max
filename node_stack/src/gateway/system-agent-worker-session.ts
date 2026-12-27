@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { InternalSessionEffectsTarget } from "../agents/internal-session-effects.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { SYSTEM_AGENT_ID } from "../system-agent/agent-id.js";
 import type { SystemAgentWorkerSession } from "../system-agent/worker-session.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
@@ -22,12 +22,12 @@ export function createSystemAgentWorkerSession(
         assertRequestCurrent();
         signal?.throwIfAborted();
         if (disposed) {
-          throw new Error("This Ask Aurotrone session has ended.");
+          throw new Error("This Ask Max session has ended.");
         }
       };
       if (!profileConfig) {
         throw new Error(
-          "Ask Aurotrone needs the required worker profile to be configured to answer setup questions.",
+          "Ask Max needs the required worker profile to be configured to answer setup questions.",
         );
       }
       const preparing = (target ??= (async () => {
@@ -36,7 +36,7 @@ export function createSystemAgentWorkerSession(
         return prepareInternalSessionEffectsSession({
           agentId: SYSTEM_AGENT_ID,
           runId: randomUUID(),
-          storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: SYSTEM_AGENT_ID }),
+          storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: SYSTEM_AGENT_ID }),
           commitGuard: assertRequestActive,
         });
       })());
@@ -64,7 +64,7 @@ export function createSystemAgentWorkerSession(
             !isDeepStrictEqual(workers.profiles?.[profile], profileConfig)
           ) {
             throw new Error(
-              "The required worker profile changed. Start a new Ask Aurotrone session.",
+              "The required worker profile changed. Start a new Ask Max session.",
             );
           }
         },

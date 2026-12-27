@@ -42,18 +42,18 @@ describe("runCommand", () => {
   it.runIf(process.platform === "linux")(
     "restores the service PATH after login startup and resolves service-only tools",
     async () => {
-      const home = tempDirs.make("aurotrone-node-service-path-");
+      const home = tempDirs.make("max-node-service-path-");
       fs.writeFileSync(path.join(home, ".profile"), "export PATH=/usr/bin:/bin\n");
       const serviceBin = path.join(home, "service bin");
       fs.mkdirSync(serviceBin);
-      fs.writeFileSync(path.join(serviceBin, "aurotrone-path-probe"), "#!/bin/sh\nprintf service", {
+      fs.writeFileSync(path.join(serviceBin, "max-path-probe"), "#!/bin/sh\nprintf service", {
         mode: 0o755,
       });
       const servicePath = `${serviceBin}:/usr/bin:/bin`;
       const result = await runCommand(
-        buildNodeShellCommand('printf "%s\\n" "$PATH"; aurotrone-path-probe', "linux"),
+        buildNodeShellCommand('printf "%s\\n" "$PATH"; max-path-probe', "linux"),
         undefined,
-        { HOME: home, PATH: servicePath, AUROTRONE_PREPEND_PATH: "/request-override" },
+        { HOME: home, PATH: servicePath, MAX_PREPEND_PATH: "/request-override" },
         undefined,
       );
       expect(result).toMatchObject({ success: true, stderr: "" });
@@ -68,7 +68,7 @@ describe("runCommand", () => {
     async () => {
       const result = await runCommand(
         buildNodeShellCommand(
-          "pgrep -f nodeselfmatch4k >/dev/null && echo found || echo clear; sh -c 'echo ${AUROTRONE_EXEC_SCRIPT-unset}'",
+          "pgrep -f nodeselfmatch4k >/dev/null && echo found || echo clear; sh -c 'echo ${MAX_EXEC_SCRIPT-unset}'",
           process.platform,
         ),
         undefined,
@@ -173,7 +173,7 @@ describe("runCommand", () => {
     const errno = (message: string, code = "ENOENT") => Object.assign(new Error(message), { code });
 
     it.each(["is not a directory", "does not exist"])("clarifies a cwd that %s", async (reason) => {
-      const cwd = path.join(tempDirs.make("aurotrone-node-cwd-"), "cwd");
+      const cwd = path.join(tempDirs.make("max-node-cwd-"), "cwd");
       if (reason === "is not a directory") {
         fs.writeFileSync(cwd, "x");
       }

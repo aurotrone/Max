@@ -3,7 +3,7 @@ import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer as createHttpServer, type ServerResponse } from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { chromium, webkit, type Browser, type Page } from "playwright";
 import { beforeEach, afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { CONTROL_UI_BOOTSTRAP_CONFIG_PATH } from "../../../src/gateway/control-ui-contract.js";
@@ -24,7 +24,7 @@ import {
   type ControlUiE2eProductionServer,
 } from "../test-helpers/control-ui-e2e.ts";
 
-const useWebKit = process.env.AUROTRONE_CONTROL_UI_E2E_BROWSER === "webkit";
+const useWebKit = process.env.MAX_CONTROL_UI_E2E_BROWSER === "webkit";
 const {
   executablePath: chromiumExecutablePath,
   available: chromiumAvailable,
@@ -36,7 +36,7 @@ beforeEach(() => {
     artifactDir = createControlUiE2eArtifactDir("service-worker-update");
   }
 });
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 const buildA = "service-worker-build-a";
 const buildB = "service-worker-build-b";
@@ -97,7 +97,7 @@ async function readBuildCacheName(buildId: string, buildDir = outDir): Promise<s
   ) {
     throw new Error(`Staged service worker has no offline boot digest for ${buildId}`);
   }
-  return `aurotrone-control-${buildId}-${manifest.id}`;
+  return `max-control-${buildId}-${manifest.id}`;
 }
 
 async function prepareOnlineLoopback(page: Page): Promise<void> {
@@ -316,7 +316,7 @@ describe("Control UI service-worker production update E2E", () => {
     if (!useWebKit && !chromiumAvailable) {
       throw new Error(`Playwright Chromium is unavailable at ${chromiumExecutablePath}`);
     }
-    outDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-service-worker-update-"));
+    outDir = await mkdtemp(path.join(os.tmpdir(), "max-service-worker-update-"));
     const bootstrap = createControlUiMockBootstrapConfig({
       assistantAgentId: "research",
       defaultAgentId: "research",
@@ -594,7 +594,7 @@ describe("Control UI service-worker production update E2E", () => {
       await waitForControlUiTerminalReady(page);
       await page.evaluate(() => {
         window.dispatchEvent(
-          new CustomEvent("aurotrone:terminal-toggle", {
+          new CustomEvent("max:terminal-toggle", {
             detail: {
               open: true,
               terminalSessionId: "terminal-after-worker-refresh",
@@ -603,7 +603,7 @@ describe("Control UI service-worker production update E2E", () => {
         );
       });
       await expect
-        .poll(() => page.evaluate(() => sessionStorage.getItem("aurotrone.terminal.actions.v1")))
+        .poll(() => page.evaluate(() => sessionStorage.getItem("max.terminal.actions.v1")))
         .toContain("terminal-after-worker-refresh");
       await page.waitForTimeout(300);
       const attachesBeforeWorkerActivation = await getTerminalAttaches();
@@ -619,7 +619,7 @@ describe("Control UI service-worker production update E2E", () => {
         .poll(async () => (await gateway.getRequests("connect")).at(-1)?.params)
         .toMatchObject({ client: { buildId: buildB } });
 
-      const terminal = page.locator("aurotrone-terminal-panel[embedded]");
+      const terminal = page.locator("max-terminal-panel[embedded]");
       await terminal.waitFor({ state: "attached" });
       await expect
         .poll(() =>
@@ -639,7 +639,7 @@ describe("Control UI service-worker production update E2E", () => {
         .toEqual({ agentId: "research", available: true, open: true });
       await expect.poll(getTerminalAttaches).toHaveLength(1);
       await expect
-        .poll(() => page.evaluate(() => sessionStorage.getItem("aurotrone.terminal.actions.v1")))
+        .poll(() => page.evaluate(() => sessionStorage.getItem("max.terminal.actions.v1")))
         .toBeNull();
       const terminalAttaches = await getTerminalAttaches();
       expect(terminalAttaches).toHaveLength(1);

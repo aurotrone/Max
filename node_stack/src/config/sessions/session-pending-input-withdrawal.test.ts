@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { executeSqliteQueryTakeFirstSync } from "../../infra/kysely-sync.js";
@@ -6,10 +6,10 @@ import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import {
-  openAurotroneAgentDatabase,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  openMaxAgentDatabase,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   bindSessionPendingInputSources,
   stageSessionPendingInput,
@@ -39,15 +39,15 @@ const message = (runId: string): PersistedUserTurnMessage => ({
   content: `Synthetic queued prompt ${runId}`,
   timestamp: 100,
   idempotencyKey: `${runId}:user`,
-  __aurotrone: { transport: { clients: [{ id: "aurotrone-control-ui", mode: "webchat" }] } },
+  __max: { transport: { clients: [{ id: "max-control-ui", mode: "webchat" }] } },
 });
 
 async function withInputs(
   run: (inputs: ReturnType<typeof createInputs>) => Promise<void>,
   store: "default" | "shared" = "default",
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const database = openAurotroneAgentDatabase({
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const database = openMaxAgentDatabase({
       agentId: target.agentId,
       ...(store === "shared" ? { path: state.statePath("shared-withdrawal.sqlite") } : {}),
     });
@@ -63,7 +63,7 @@ async function withInputs(
   });
 }
 
-function createInputs(database: AurotroneAgentDatabase, scope: WithdrawalScope) {
+function createInputs(database: MaxAgentDatabase, scope: WithdrawalScope) {
   const receipts: SessionPendingInputReceipt[] = [];
   const rows = getSessionKysely(database.db).selectFrom("session_pending_inputs").selectAll();
   const write = (inputScope = scope, updatedAt = 1) =>

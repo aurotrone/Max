@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
-import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
-import { danger } from "aurotrone/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { isDangerousNameMatchingEnabled } from "max/plugin-sdk/dangerous-name-runtime";
+import type { PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
+import { danger } from "max/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { DiscordCommandDeployHashStore } from "../command-deploy-store.js";
 import {
   Client,
@@ -176,7 +176,7 @@ export async function fetchDiscordBotIdentity(params: {
 
 export function registerDiscordMonitorListeners(params: {
   readPolicy?: DiscordLivePolicyReader;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   client: Pick<Client, "listeners">;
   accountId: string;
   discordConfig: DiscordListenerConfig;

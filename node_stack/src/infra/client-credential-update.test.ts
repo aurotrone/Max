@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { getEnvironmentData } from "node:worker_threads";
 import { inflateSync } from "node:zlib";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { Client } from "pg";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -24,18 +24,18 @@ import { backupDoctorMigrationDatabases } from "../commands/doctor-migration-bac
 import { prepareDoctorDatabaseMigrations } from "../commands/doctor-schema-migrations.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import { readBackupEngine, verifyMatchedPostgresBackup } from "../snapshot/database-backup.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { stateEngineSchema } from "../state/aurotrone-state-db-engine.js";
-import { withLegacyStateHeadLayout } from "../state/aurotrone-state-db-schema-v26-layout.js";
-import { withLegacyStateWriteIndexes } from "../state/aurotrone-state-db-schema-v27-indexes.js";
-import { withLegacyPublicationDraft } from "../state/aurotrone-state-db-schema-v28-publication.js";
-import { withLegacyTemplateStateSchema } from "../state/aurotrone-state-db-schema-v36-template-names.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { stateEngineSchema } from "../state/max-state-db-engine.js";
+import { withLegacyStateHeadLayout } from "../state/max-state-db-schema-v26-layout.js";
+import { withLegacyStateWriteIndexes } from "../state/max-state-db-schema-v27-indexes.js";
+import { withLegacyPublicationDraft } from "../state/max-state-db-schema-v28-publication.js";
+import { withLegacyTemplateStateSchema } from "../state/max-state-db-schema-v36-template-names.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  prepareAurotroneStateDatabaseSchema,
-} from "../state/aurotrone-state-db.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  prepareMaxStateDatabaseSchema,
+} from "../state/max-state-db.js";
+import { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
 import { resolveSchemaMigrationBackupTables } from "../state/schema-migration-backup-scope.js";
 import { spawnNodeEvalSync } from "../test-utils/node-process.js";
 import { resolveClientCredentialStorePath } from "./client-credential-paths.js";
@@ -69,7 +69,7 @@ import { createUpdateRun, getUpdateRun } from "./update-run-ledger.js";
 import { loadPluginCohortRecovery } from "./update-run-recovery-store.js";
 import type { UpdateRunResult } from "./update-runner-types.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const directories = useAutoCleanupTempDirTracker(afterAll);
 const namespaces = new Set<string>();
@@ -86,7 +86,7 @@ const credentialTables = [
 ] as const;
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetDatabaseEngineSelectionForTest();
   vi.unstubAllEnvs();
 });
@@ -114,7 +114,7 @@ async function fixture(
 ) {
   const root = fs.realpathSync(directories.make("client-update-"));
   const stateDir = path.join(root, "state-root");
-  const pathname = path.join(stateDir, "state", "aurotrone.sqlite");
+  const pathname = path.join(stateDir, "state", "max.sqlite");
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   if (initialState === "legacy-statistics") {
     fs.writeFileSync(
@@ -135,17 +135,17 @@ async function fixture(
     ...process.env,
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_HOME: root,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   };
   for (const [key, value] of Object.entries(env)) {
-    if (key.startsWith("AUROTRONE_") || key === "HOME" || key === "USERPROFILE") {
+    if (key.startsWith("MAX_") || key === "HOME" || key === "USERPROFILE") {
       vi.stubEnv(key, value);
     }
   }
-  fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
+  fs.writeFileSync(env.MAX_CONFIG_PATH, JSON.stringify(config));
   if (engine === "postgres") {
     installDatabaseEngineSelection({
       effectiveEngines: resolveDatabaseFamilyEngines({ database: { engine: "postgres" } }),
@@ -194,7 +194,7 @@ async function fixture(
         ),
       );
     } else {
-      const templateSchema = withLegacyTemplateStateSchema(AUROTRONE_STATE_SCHEMA_SQL);
+      const templateSchema = withLegacyTemplateStateSchema(MAX_STATE_SCHEMA_SQL);
       const publicationSchema =
         sourceVersion < 28 ? withLegacyPublicationDraft(templateSchema) : templateSchema;
       const indexedSchema =
@@ -260,7 +260,7 @@ async function capture(f: Fixture, fresh = false, reservePlugins = false) {
     expect((await f.readShared()).version).toBe(f.native ? 0 : f.sourceVersion);
   }
   expect(fs.existsSync(resolveClientCredentialStorePath(f.env))).toBe(fresh);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const unexpected = () => {
     throw new Error("Database capture attempted unrelated update orchestration");
   };
@@ -304,7 +304,7 @@ async function capture(f: Fixture, fresh = false, reservePlugins = false) {
     ? await withUpdateCommandExecutor(run.runId, async (executor) => {
         fs.writeFileSync(
           path.join(f.root, "package.json"),
-          JSON.stringify({ name: "aurotrone", version: "2026.11.2" }),
+          JSON.stringify({ name: "max", version: "2026.11.2" }),
         );
         execution.packageTargetVersion = "2026.11.5";
         execution.opts.run!.executorFence = await executor.enter(f.root);
@@ -343,7 +343,7 @@ async function migrate(
   try {
     const outcome = await maintenance!.run(() =>
       f.native || fresh
-        ? prepareAurotroneStateDatabaseSchema({ env: f.env }, "doctor")
+        ? prepareMaxStateDatabaseSchema({ env: f.env }, "doctor")
         : prepareDoctorDatabaseMigrations({
             env: f.env,
             databasePaths: [f.pathname],
@@ -353,7 +353,7 @@ async function migrate(
                 kind: "state",
                 path: f.pathname,
                 foundVersion: f.native ? 0 : f.sourceVersion,
-                supportedVersion: AUROTRONE_STATE_SCHEMA_VERSION,
+                supportedVersion: MAX_STATE_SCHEMA_VERSION,
               },
             ],
           }),
@@ -386,7 +386,7 @@ async function migrate(
     }
   } finally {
     await maintenance!.release();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
   if (fresh) {
     using local = openClientCredentialCustody(f.env, { migration: true })!;
@@ -418,7 +418,7 @@ async function rollback(f: Fixture, captured: Awaited<ReturnType<typeof capture>
   if (fresh) {
     using shared = openNodeSqliteDatabase(f.pathname, { readOnly: true });
     expect(shared.prepare("PRAGMA user_version").get()?.user_version).toBe(
-      AUROTRONE_STATE_SCHEMA_VERSION,
+      MAX_STATE_SCHEMA_VERSION,
     );
   } else {
     expect(await f.readShared()).toEqual({
@@ -476,7 +476,7 @@ describe("client credential public update custody", () => {
     async (damage) => {
       const f = await fixture("sqlite", false, 26);
       const retainedIdentity = generateStoredDeviceIdentity(19);
-      const legacyPath = path.join(f.env.AUROTRONE_STATE_DIR, "identity", "device.json");
+      const legacyPath = path.join(f.env.MAX_STATE_DIR, "identity", "device.json");
       fs.mkdirSync(path.dirname(legacyPath), { recursive: true });
       const legacyBytes = Buffer.from(`${JSON.stringify({ version: 1, ...retainedIdentity })}\n`);
       fs.writeFileSync(legacyPath, legacyBytes);
@@ -587,7 +587,7 @@ describe("client credential public update custody", () => {
         expect(captured.backup.restoreRefusal).toBeUndefined();
       } finally {
         await maintenance!.release();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
       await rollback(f, captured);
       {
@@ -682,7 +682,7 @@ describe("client credential public update custody", () => {
         resolveSchemaMigrationBackupTables({
           kind: "state",
           foundVersion: 28,
-          supportedVersion: AUROTRONE_STATE_SCHEMA_VERSION,
+          supportedVersion: MAX_STATE_SCHEMA_VERSION,
         }),
         "Every executed credential migration step must declare its bounded scope",
       ),
@@ -773,7 +773,7 @@ describe("client credential public update custody", () => {
                 kind: "state",
                 path: f.pathname,
                 foundVersion: 28,
-                supportedVersion: AUROTRONE_STATE_SCHEMA_VERSION,
+                supportedVersion: MAX_STATE_SCHEMA_VERSION,
               },
             ],
             versionMigrationsOnly: true,
@@ -841,7 +841,7 @@ describe("client credential public update custody", () => {
       .readdirSync(path.dirname(f.pathname))
       .filter(
         (name) =>
-          name.startsWith("aurotrone.sqlite.pre-startup-migration-") && name.endsWith(".scoped.bak"),
+          name.startsWith("max.sqlite.pre-startup-migration-") && name.endsWith(".scoped.bak"),
       );
     expect(backups).toHaveLength(1);
     const backupPath = path.join(path.dirname(f.pathname), backups[0]!);
@@ -851,7 +851,7 @@ describe("client credential public update custody", () => {
     {
       using shared = openNodeSqliteDatabase(f.pathname, { readOnly: true });
       expect(shared.prepare("PRAGMA user_version").get()).toEqual({
-        user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+        user_version: MAX_STATE_SCHEMA_VERSION,
       });
       expect(
         shared.prepare("SELECT name FROM sqlite_schema WHERE name='device_identities'").get(),
@@ -926,12 +926,12 @@ describe.skipIf(!connection)("client credential PostgreSQL public update custody
         const { resolveDatabaseFamilyEngines } = await import(${moduleUrl("../../infra/database-engine/registry.js")});
         const { beginDoctorMaintenance } = await import(${moduleUrl("../../commands/doctor-maintenance.js")});
         const { prepareDoctorDatabaseMigrations } = await import(${moduleUrl("../../commands/doctor-schema-migrations.js")});
-        const { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } = await import(${moduleUrl("../../state/aurotrone-state-db.js")});
+        const { closeMaxStateDatabaseAsync, openMaxStateDatabase } = await import(${moduleUrl("../../state/max-state-db.js")});
         const { withEngineStoreAdmission } = await import(${moduleUrl("../../infra/database-engine/admission-scope.js")});
         const { assertDoctorAgentLeaseAdmission } = await import(${moduleUrl("../../commands/doctor-agent-lease-refusal.js")});
         installDatabaseEngineSelection({
           effectiveEngines: resolveDatabaseFamilyEngines({ database: { engine: "postgres" } }),
-          postgres: { connection: process.env.AUROTRONE_TEST_POSTGRES_CONNECTION, schemaPrefix: "client_update" },
+          postgres: { connection: process.env.MAX_TEST_POSTGRES_CONNECTION, schemaPrefix: "client_update" },
         });
         const maintenance = await beginDoctorMaintenance({
           root: null, options: { repair: true, nonInteractive: true },
@@ -944,16 +944,16 @@ describe.skipIf(!connection)("client credential PostgreSQL public update custody
             databasePaths: [${JSON.stringify(f.pathname)}],
             pendingDatabasePaths: [${JSON.stringify(f.pathname)}],
             pendingMigrations: [{ kind: "state", path: ${JSON.stringify(f.pathname)}, foundVersion: 25,
-              supportedVersion: ${AUROTRONE_STATE_SCHEMA_VERSION} }],
+              supportedVersion: ${MAX_STATE_SCHEMA_VERSION} }],
           }));
           if (outcome.warnings.length) throw new Error(outcome.warnings.join("\\n"));
           maintenance.run(() =>
-            withEngineStoreAdmission(() => openAurotroneStateDatabase({ env: process.env })),
+            withEngineStoreAdmission(() => openMaxStateDatabase({ env: process.env })),
           );
           await maintenance.run(() => assertDoctorAgentLeaseAdmission(process.env));
         } finally {
           await maintenance.release();
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
         }
       `,
       {
@@ -963,7 +963,7 @@ describe.skipIf(!connection)("client credential PostgreSQL public update custody
           VITEST: undefined,
           VITEST_POOL_ID: undefined,
           VITEST_WORKER_ID: undefined,
-          AUROTRONE_TEST_POSTGRES_CONNECTION: connection,
+          MAX_TEST_POSTGRES_CONNECTION: connection,
         },
         timeout: 60_000,
       },
@@ -996,8 +996,8 @@ describe.skipIf(!connection)("client credential PostgreSQL public update custody
   it("refuses native bootstrap before selecting PostgreSQL and gives the SQLite recovery path", async () => {
     const f = await fixture("postgres", true);
     const before = fs.readFileSync(f.pathname);
-    expect(() => withEngineStoreAdmission(() => openAurotroneStateDatabase({ env: f.env }))).toThrow(
-      /Start the Gateway once on SQLite and run aurotrone doctor --fix, then use aurotrone database port/,
+    expect(() => withEngineStoreAdmission(() => openMaxStateDatabase({ env: f.env }))).toThrow(
+      /Start the Gateway once on SQLite and run max doctor --fix, then use max database port/,
     );
     expect(fs.readFileSync(f.pathname)).toEqual(before);
     expect(readBackupEngine(f.pathname).engine).toBe("sqlite");

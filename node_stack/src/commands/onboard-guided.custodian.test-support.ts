@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSuiteLogPathTracker } from "../logging/log-test-helpers.js";
 import { resetLogger } from "../logging/logger.js";
 import { loggingState } from "../logging/state.js";
@@ -52,19 +52,19 @@ const readConfigFileSnapshot = vi.hoisted(() =>
   vi.fn(async () => ({
     exists: false,
     valid: true,
-    path: "/tmp/aurotrone.json",
+    path: "/tmp/max.json",
     issues: [] as Array<{ path?: string; message: string }>,
     config: {},
   })),
 );
 const localOnboarding = vi.hoisted(() => {
   const states = new Map<string, LocalOnboardingState>();
-  const persisted = { config: undefined as AurotroneConfig | undefined };
+  const persisted = { config: undefined as MaxConfig | undefined };
   return {
     states,
     persisted,
     read: vi.fn((configPath: string) => states.get(configPath)),
-    readForConfig: vi.fn((configPath: string, config: AurotroneConfig) => {
+    readForConfig: vi.fn((configPath: string, config: MaxConfig) => {
       const state = states.get(configPath);
       return state?.securityAcknowledgedAt === config.wizard?.securityAcknowledgedAt
         ? state
@@ -121,17 +121,17 @@ const localOnboarding = vi.hoisted(() => {
 });
 const withConfigMutationExclusive = vi.hoisted(() =>
   vi.fn(
-    async (effect: (config: AurotroneConfig) => Promise<unknown>) =>
+    async (effect: (config: MaxConfig) => Promise<unknown>) =>
       await effect(localOnboarding.persisted.config ?? {}),
   ),
 );
 
-const logPathTracker = createSuiteLogPathTracker("aurotrone-guided-onboard-log-");
+const logPathTracker = createSuiteLogPathTracker("max-guided-onboard-log-");
 
 vi.mock("../config/config.js", () => ({ readConfigFileSnapshot, withConfigMutationExclusive }));
 vi.mock("../wizard/setup.shared.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../wizard/setup.shared.js")>()),
-  writeWizardConfigFile: vi.fn(async (config: AurotroneConfig) => {
+  writeWizardConfigFile: vi.fn(async (config: MaxConfig) => {
     localOnboarding.persisted.config = config;
     return { nextConfig: config };
   }),
@@ -143,7 +143,7 @@ vi.mock("../state/local-onboarding-state.js", () => ({
   completeLocalOnboarding: localOnboarding.complete,
 }));
 vi.mock("./onboard-agent.js", () => ({
-  ensureOnboardingAgent: async ({ config }: { config: AurotroneConfig }) => ({
+  ensureOnboardingAgent: async ({ config }: { config: MaxConfig }) => ({
     config: {
       ...config,
       agents: { ...config.agents, entries: { main: {} } },
@@ -155,7 +155,7 @@ vi.mock("./onboard-agent.js", () => ({
 }));
 
 vi.mock("./onboard-helpers.js", () => ({
-  DEFAULT_WORKSPACE: "/tmp/aurotrone-workspace",
+  DEFAULT_WORKSPACE: "/tmp/max-workspace",
   printWizardHeader: vi.fn(),
 }));
 
@@ -198,7 +198,7 @@ function detection(
     manualProviders: [],
     authOptions: [],
     recommendedInstalls: [],
-    workspace: "/tmp/aurotrone-workspace",
+    workspace: "/tmp/max-workspace",
     setupComplete: false,
     ...overrides,
   };
@@ -206,7 +206,7 @@ function detection(
 
 function setupApplyResult() {
   return {
-    configPath: "/tmp/aurotrone.json",
+    configPath: "/tmp/max.json",
     bootstrapPending: false,
     workspaceReady: true,
     gateway: { status: "ready" as const, action: "installed" as const },
@@ -222,7 +222,7 @@ function pendingLocalSetup(params: {
   const pending: LocalOnboardingState = {
     version: 1,
     status: "pending",
-    configPath: "/tmp/aurotrone.json",
+    configPath: "/tmp/max.json",
     runId: params.runId,
     workspace: params.workspace,
     securityAcknowledgedAt: params.securityAcknowledgedAt ?? "2026-01-01T00:00:00.000Z",
@@ -236,7 +236,7 @@ function pendingLocalSetup(params: {
 function acceptGatewayService() {
   return vi.fn(
     async ({ message }: Parameters<WizardPrompter["confirm"]>[0]) =>
-      message === "Keep Aurotrone running in the background?",
+      message === "Keep Max running in the background?",
   );
 }
 
@@ -273,7 +273,7 @@ function setupDeps(params: {
       recommendedInstalls: [],
       manualProviders: [],
       authOptions: [],
-      workspace: "/tmp/aurotrone-workspace",
+      workspace: "/tmp/max-workspace",
       setupComplete: false,
     })),
     detect: params.detect ?? vi.fn(async () => detection()),
@@ -290,13 +290,13 @@ function setupDeps(params: {
       }),
     persistRiskAcknowledgement:
       params.persistRiskAcknowledgement ??
-      vi.fn(async (config: AurotroneConfig) => {
+      vi.fn(async (config: MaxConfig) => {
         localOnboarding.persisted.config = config;
         return config.wizard?.securityAcknowledgedAt;
       }),
     runSetupMemoryImportStep,
     runMemorySetupFlow:
-      params.runMemorySetupFlow ?? vi.fn(async (config: AurotroneConfig) => config),
+      params.runMemorySetupFlow ?? vi.fn(async (config: MaxConfig) => config),
     runAppRecommendations:
       params.runAppRecommendations ??
       vi.fn(async ({ config }) => ({ config, commitResult: vi.fn(async () => undefined) })),
@@ -338,7 +338,7 @@ export function setupGuidedCustodianTestSuite() {
       return {
         exists: localOnboarding.persisted.config !== undefined,
         valid: true,
-        path: "/tmp/aurotrone.json",
+        path: "/tmp/max.json",
         issues: [],
         config: localOnboarding.persisted.config ?? {},
       };

@@ -38,11 +38,11 @@ export type SessionIdentityMutationListener = (mutation: SessionIdentityMutation
 type SessionLifecycleListener = (event: SessionLifecycleEvent) => void;
 
 const SESSION_LIFECYCLE_LISTENERS = resolveGlobalSet<SessionLifecycleListener>(
-  Symbol.for("aurotrone.sessionLifecycleEventListeners"),
+  Symbol.for("max.sessionLifecycleEventListeners"),
   "close-and-restart",
 );
 const SESSION_IDENTITY_MUTATION_LISTENERS = resolveGlobalSet<SessionIdentityMutationListener>(
-  Symbol.for("aurotrone.sessionIdentityMutationListeners"),
+  Symbol.for("max.sessionIdentityMutationListeners"),
   "close-and-restart",
 );
 export function onSessionLifecycleEvent(listener: SessionLifecycleListener): () => void {
@@ -67,7 +67,7 @@ type MaintenanceArchiveListener = (event: {
   store?: MaintenanceArchiveStore;
 }) => Promise<boolean> | boolean;
 const worktreeArchiveListeners = resolveGlobalSet<MaintenanceArchiveListener>(
-  Symbol.for("aurotrone.sessionMaintenanceWorktreeArchiveListeners"),
+  Symbol.for("max.sessionMaintenanceWorktreeArchiveListeners"),
   "close-and-restart",
 );
 export function onMaintenanceWorktreeArchive(

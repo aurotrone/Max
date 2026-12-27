@@ -2,15 +2,15 @@ import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-info.js";
 import { buildCommandExecApprovalDefaults } from "../auto-reply/reply/commands-private-route.js";
 import { buildCommandTestParams } from "../auto-reply/reply/commands.test-harness.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { ADMIN_SCOPE, APPROVALS_SCOPE } from "../gateway/method-scopes.js";
 import { startGatewayServer } from "../gateway/server.js";
 import { connectGatewayClient, disconnectGatewayClient } from "../gateway/test-helpers.e2e.js";
@@ -26,7 +26,7 @@ import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
-import { createAurotroneCodingTools } from "./agent-tools.js";
+import { createMaxCodingTools } from "./agent-tools.js";
 import { getFinishedSession } from "./bash-process-registry.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import type { ExecApprovalFollowupOutcome } from "./bash-tools.exec-result.types.js";
@@ -36,16 +36,16 @@ import { createExecTool } from "./bash-tools.js";
 const TEST_ENV_KEYS = [
   "HOME",
   ...GATEWAY_STARTUP_MUTATED_ENV_KEYS,
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_GATEWAY_TOKEN",
-  "AUROTRONE_SKIP_CHANNELS",
-  "AUROTRONE_SKIP_GMAIL_WATCHER",
-  "AUROTRONE_SKIP_CRON",
-  "AUROTRONE_SKIP_CANVAS_HOST",
-  "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
-  "AUROTRONE_SKIP_PROVIDERS",
-  "AUROTRONE_TEST_MINIMAL_GATEWAY",
+  "MAX_STATE_DIR",
+  "MAX_CONFIG_PATH",
+  "MAX_GATEWAY_TOKEN",
+  "MAX_SKIP_CHANNELS",
+  "MAX_SKIP_GMAIL_WATCHER",
+  "MAX_SKIP_CRON",
+  "MAX_SKIP_CANVAS_HOST",
+  "MAX_SKIP_BROWSER_CONTROL_SERVER",
+  "MAX_SKIP_PROVIDERS",
+  "MAX_TEST_MINIMAL_GATEWAY",
 ];
 const GATEWAY_CONNECT_TIMEOUT_MS = 120_000;
 const EXEC_APPROVAL_E2E_TIMEOUT_MS = 180_000;
@@ -61,12 +61,12 @@ function requireApprovalId(details: unknown): string {
 }
 
 function scheduledExec(
-  config: AurotroneConfig,
+  config: MaxConfig,
   workspaceDir: string,
   approvalFollowup: ExecApprovalFollowupFactory,
 ) {
   return expectDefined(
-    createAurotroneCodingTools({
+    createMaxCodingTools({
       agentId: "main",
       config,
       workspaceDir,
@@ -99,25 +99,25 @@ describe("gateway-hosted exec approvals", () => {
   });
 
   async function startApprovalGateway(
-    buildConfig: (workspaceDir: string) => Partial<AurotroneConfig>,
+    buildConfig: (workspaceDir: string) => Partial<MaxConfig>,
     options: { extraEnvKeys?: string[]; configReload?: boolean } = {},
   ) {
     const extraEnvKeys = options.extraEnvKeys ?? [];
     const envSnapshot = captureEnv([...TEST_ENV_KEYS, ...extraEnvKeys]);
     cleanup.push(() => envSnapshot.restore());
 
-    const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-exec-approval-e2e-"));
+    const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "max-exec-approval-e2e-"));
     cleanup.push(() => fs.rm(tempHome, { recursive: true, force: true, maxRetries: 5 }));
 
-    const stateDir = path.join(tempHome, ".aurotrone");
+    const stateDir = path.join(tempHome, ".max");
     const workspaceDir = path.join(tempHome, "workspace");
     await fs.mkdir(workspaceDir, { recursive: true });
 
     const token = "exec-approval-e2e-token";
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await fs.mkdir(stateDir, { recursive: true });
     const claim = await acquireGatewayE2ePortBlock();
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         ownership: "explicit",
         defaults: { workspace: workspaceDir },
@@ -131,17 +131,17 @@ describe("gateway-hosted exec approvals", () => {
       await fs.writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
 
       setTestEnvValue("HOME", tempHome);
-      setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
-      setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
-      setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", token);
-      setTestEnvValue("AUROTRONE_GATEWAY_PORT", String(claim.port));
-      setTestEnvValue("AUROTRONE_SKIP_CHANNELS", "1");
-      setTestEnvValue("AUROTRONE_SKIP_GMAIL_WATCHER", "1");
-      setTestEnvValue("AUROTRONE_SKIP_CRON", "1");
-      setTestEnvValue("AUROTRONE_SKIP_CANVAS_HOST", "1");
-      setTestEnvValue("AUROTRONE_SKIP_BROWSER_CONTROL_SERVER", "1");
-      setTestEnvValue("AUROTRONE_SKIP_PROVIDERS", "1");
-      setTestEnvValue("AUROTRONE_TEST_MINIMAL_GATEWAY", options.configReload ? "0" : "1");
+      setTestEnvValue("MAX_STATE_DIR", stateDir);
+      setTestEnvValue("MAX_CONFIG_PATH", configPath);
+      setTestEnvValue("MAX_GATEWAY_TOKEN", token);
+      setTestEnvValue("MAX_GATEWAY_PORT", String(claim.port));
+      setTestEnvValue("MAX_SKIP_CHANNELS", "1");
+      setTestEnvValue("MAX_SKIP_GMAIL_WATCHER", "1");
+      setTestEnvValue("MAX_SKIP_CRON", "1");
+      setTestEnvValue("MAX_SKIP_CANVAS_HOST", "1");
+      setTestEnvValue("MAX_SKIP_BROWSER_CONTROL_SERVER", "1");
+      setTestEnvValue("MAX_SKIP_PROVIDERS", "1");
+      setTestEnvValue("MAX_TEST_MINIMAL_GATEWAY", options.configReload ? "0" : "1");
       clearRuntimeConfigSnapshot();
       clearSessionStoreCacheForTest();
 
@@ -360,7 +360,7 @@ describe("gateway-hosted exec approvals", () => {
       });
       const approvalId = requireApprovalId(pending.details);
 
-      const helperTools = createAurotroneCodingTools({ agentId: "helper", config, workspaceDir });
+      const helperTools = createMaxCodingTools({ agentId: "helper", config, workspaceDir });
       const helperProcess = expectDefined(
         helperTools.find((candidate) => candidate.name === "process"),
         "helper process tool",
@@ -460,8 +460,8 @@ describe("gateway-hosted exec approvals", () => {
   it(
     "withholds the active hook token source from exec children at startup and across reload",
     async () => {
-      const oldName = "AUROTRONE_E2E_HOOK_SOURCE_OLD";
-      const newName = "AUROTRONE_E2E_HOOK_SOURCE_NEW";
+      const oldName = "MAX_E2E_HOOK_SOURCE_OLD";
+      const newName = "MAX_E2E_HOOK_SOURCE_NEW";
       const oldValue = "synthetic-old-hook-ingress-value";
       const newValue = "synthetic-new-hook-ingress-value";
       const { config, operator, port, workspaceDir } = await startApprovalGateway(

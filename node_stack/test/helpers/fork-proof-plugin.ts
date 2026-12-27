@@ -44,11 +44,11 @@ export async function writeForkProofPlugin(root: string) {
     JSON.stringify({
       name: FORK_PLUGIN_ID,
       version: "1.0.0",
-      aurotrone: { extensions: ["./index.cjs"] },
+      max: { extensions: ["./index.cjs"] },
     }),
   );
   await fs.writeFile(
-    path.join(dir, "aurotrone.plugin.json"),
+    path.join(dir, "max.plugin.json"),
     JSON.stringify({
       id: FORK_PLUGIN_ID,
       activation: { onStartup: true },

@@ -3,10 +3,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import JSON5 from "json5";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
-import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import type { AgentEntryConfig } from "../config/types.agents.js";
 import { coerceSecretRef } from "../config/types.secrets.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { resolveDatabaseFamilyEngines } from "./database-engine/registry.js";
 import { resolveUserPath } from "./home-dir.js";
 import { tryListenOnPort } from "./ports-probe.js";
@@ -53,13 +53,13 @@ export type UpdateCandidateRehearsal = {
 };
 
 function isolatedConfig(
-  config: AurotroneConfigWithLegacyRoster,
+  config: MaxConfigWithLegacyRoster,
   sourceRoot: string,
   stateDir: string,
   sourceEnv: NodeJS.ProcessEnv,
   pluginPaths: Record<string, string>,
   migrationPolicy?: "rehearse" | "startup-only",
-): AurotroneConfigWithLegacyRoster {
+): MaxConfigWithLegacyRoster {
   const copied = structuredClone(config);
   if (Object.values(resolveDatabaseFamilyEngines(copied)).includes("postgres")) {
     copied.database = { engine: "sqlite" };
@@ -147,9 +147,9 @@ function isolatedConfig(
 }
 
 function isolatedRuntimeConfig(
-  config: AurotroneConfigWithLegacyRoster,
+  config: MaxConfigWithLegacyRoster,
   port: number,
-): AurotroneConfigWithLegacyRoster {
+): MaxConfigWithLegacyRoster {
   delete config.diagnostics;
   config.gateway = {
     ...config.gateway,
@@ -178,7 +178,7 @@ function isolatedRuntimeConfig(
 }
 
 export async function prepareUpdateCandidateRehearsal(params: {
-  config: AurotroneConfigWithLegacyRoster;
+  config: MaxConfigWithLegacyRoster;
   candidateRoot: string;
   sourceBundledPlugins?: UpdateCandidateBundledSource;
   stateDir: string;
@@ -204,19 +204,19 @@ export async function prepareUpdateCandidateRehearsal(params: {
     const env: NodeJS.ProcessEnv = {
       ...sourceEnv,
       ...buildUpdateRehearsalPathEnv(tempDir),
-      AUROTRONE_DEV_SOURCE_ROOT: params.candidateRoot,
-      AUROTRONE_AGENT_DIR: copiedAgentDir(sourceEnv.AUROTRONE_AGENT_DIR),
+      MAX_DEV_SOURCE_ROOT: params.candidateRoot,
+      MAX_AGENT_DIR: copiedAgentDir(sourceEnv.MAX_AGENT_DIR),
       PI_CODING_AGENT_DIR: copiedAgentDir(sourceEnv.PI_CODING_AGENT_DIR),
-      AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-      AUROTRONE_GATEWAY_SERVICE_PID: undefined,
-      AUROTRONE_GATEWAY_PORT: undefined,
-      AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
-      AUROTRONE_PROFILE: undefined,
-      AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_GATEWAY_SERVICE_PID: undefined,
+      MAX_GATEWAY_PORT: undefined,
+      MAX_COMPATIBILITY_HOST_VERSION: undefined,
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_PASSWORD: undefined,
+      MAX_PROFILE: undefined,
+      MAX_DIAGNOSTICS_TIMELINE_PATH: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
       ...buildUpdateDoctorEnv({
         allowGatewayServiceRepair: false,
         allowGatewayActivation: false,
@@ -229,7 +229,7 @@ export async function prepareUpdateCandidateRehearsal(params: {
       CONTROL_PLANE_UPDATE_SENTINEL_META_ENV,
       UPDATE_RUN_ID_ENV,
       UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV,
-      "AUROTRONE_UPDATE_RUN_HANDOFF",
+      "MAX_UPDATE_RUN_HANDOFF",
       POST_CORE_UPDATE_ENV,
       POST_CORE_UPDATE_CHANNEL_ENV,
       POST_CORE_UPDATE_RESULT_PATH_ENV,
@@ -256,14 +256,14 @@ export async function prepareUpdateCandidateRehearsal(params: {
     workerEnv,
   });
   const env = workerEnv(tempDir);
-  const configPath = path.join(tempDir, "aurotrone.json");
+  const configPath = path.join(tempDir, "max.json");
   const workspaceDir = path.join(tempDir, "workspace");
-  const databasePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: tempDir });
+  const databasePath = resolveMaxStateSqlitePath({ MAX_STATE_DIR: tempDir });
   const cleanup = async (assertDirectoryCurrent?: (directory: string) => void) => {
-    const { closeAurotroneStateDatabaseByPathAsync } =
-      await import("../state/aurotrone-state-db-cache.js");
+    const { closeMaxStateDatabaseByPathAsync } =
+      await import("../state/max-state-db-cache.js");
     assertDirectoryCurrent?.(tempDir);
-    await closeAurotroneStateDatabaseByPathAsync(databasePath);
+    await closeMaxStateDatabaseByPathAsync(databasePath);
     for (const directory of cleanupDirectories) {
       assertDirectoryCurrent?.(directory);
       await fs.rm(directory, { recursive: true, force: true });
@@ -317,7 +317,7 @@ export async function prepareUpdateCandidateRehearsal(params: {
       cleanupDirectories,
       pluginCodeLinks,
       prepareRuntime: async (assertCurrent) => {
-        const config: AurotroneConfigWithLegacyRoster = JSON5.parse(
+        const config: MaxConfigWithLegacyRoster = JSON5.parse(
           await fs.readFile(configPath, "utf8"),
         );
         assertCurrent();

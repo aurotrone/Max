@@ -1,8 +1,8 @@
 ---
-summary: "How Aurotrone discovers, gates, loads, and registers plugins, and what the plugin cache holds"
+summary: "How Max discovers, gates, loads, and registers plugins, and what the plugin cache holds"
 read_when:
   - Debugging plugin load order or registry state
-  - You need to know when Aurotrone reads manifests instead of loading plugin runtime
+  - You need to know when Max reads manifests instead of loading plugin runtime
   - You are reasoning about plugin cache generations and what they retain
 title: "Plugin load pipeline and registry"
 sidebarTitle: "Load pipeline and registry"
@@ -14,7 +14,7 @@ internals](/plugins/architecture-internals) guide.
 
 ## Load pipeline
 
-At startup, Aurotrone does roughly this:
+At startup, Max does roughly this:
 
 1. discover candidate plugin roots
 2. read native or compatible bundle manifests and package metadata
@@ -68,7 +68,7 @@ or ownership before retrying.
 
 ### Manifest-first behavior
 
-The manifest is the control-plane source of truth. Aurotrone uses it to:
+The manifest is the control-plane source of truth. Max uses it to:
 
 - identify the plugin
 - discover declared channels/skills/config schema or bundle capabilities
@@ -107,7 +107,7 @@ Request-time runtime preloads that ask for the broad `all` scope still derive
 an explicit effective plugin id set from config, startup planning, configured
 channels, slots, and auto-enable rules
 (`resolveEffectivePluginIds` in `src/plugins/effective-plugin-ids.ts`). If that
-derived set is empty, Aurotrone keeps the scope empty instead of widening to
+derived set is empty, Max keeps the scope empty instead of widening to
 every discoverable plugin.
 
 Setup discovery prefers descriptor-owned ids such as `setup.providers` and

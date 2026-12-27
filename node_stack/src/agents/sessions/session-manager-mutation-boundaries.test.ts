@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { makeUserMessage as userMessage } from "../../../test/helpers/user-message.js";
@@ -12,10 +12,10 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { replaceTranscriptEventsSync } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import {
-  deferAurotroneAgentPostCommitPublication,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  deferMaxAgentPostCommitPublication,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { rewriteTranscriptEntriesInSessionManager } from "../embedded-agent-runner/transcript-rewrite.js";
 import { assistantText, sessionScope } from "./session-manager-fixtures.test-support.js";
@@ -25,7 +25,7 @@ import { cleanupTrackedSessionState } from "./session-state-cleanup.test-support
 const tempDirs = createTempDirTracker();
 
 async function openSession(label: string) {
-  const dir = tempDirs.make(`aurotrone-${label}-`);
+  const dir = tempDirs.make(`max-${label}-`);
   const scope = sessionScope(path.join(dir, "sessions.json"), label);
   await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
   return { dir, scope, manager: SessionManager.open(scope, dir) };
@@ -58,13 +58,13 @@ it("keeps deprecated sync rewrite publication ahead of synchronous commit observ
   const { scope, manager } = await openSession("rewrite-observer");
   const first = manager.appendMessage(userMessage("first", 1));
   const tail = manager.appendMessage(userMessage("tail", 2));
-  const database = openAurotroneAgentDatabase({
+  const database = openMaxAgentDatabase({
     agentId: scope.agentId,
     path: resolveSessionTranscriptDatabasePath(scope),
   });
   requireNativeSqliteDatabase(database.db).function("queue_observer_append", () => {
     expect(
-      deferAurotroneAgentPostCommitPublication(database, () => {
+      deferMaxAgentPostCommitPublication(database, () => {
         manager.appendMessage(userMessage("observer", 3));
       }),
     ).toBe(true);
@@ -103,10 +103,10 @@ it("does not certify stale navigation with a post-commit replacement version", a
   const kept = manager.appendMessage(userMessage("kept-after-trim", 3));
   manager.appendMessage(userMessage("remove-tail", 4));
   let published = false;
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) => {
       expect(
-        deferAurotroneAgentPostCommitPublication(database, () => {
+        deferMaxAgentPostCommitPublication(database, () => {
           published = true;
           const events = loadTranscriptEventsSync(scope);
           for (const event of events) {
@@ -174,7 +174,7 @@ it.each(["compaction", "reset"] as const)(
 );
 
 it("appends an assistant without parsing transcript rows outside the bounded context", async () => {
-  const dir = tempDirs.make("aurotrone-session-manager-bounded-assistant-");
+  const dir = tempDirs.make("max-session-manager-bounded-assistant-");
   const scope = sessionScope(path.join(dir, "sessions.json"), "bounded-assistant-append");
   await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
   for (const event of [{ eventId: "excluded" }, { eventId: "retained", parentId: "excluded" }]) {
@@ -189,7 +189,7 @@ it("appends an assistant without parsing transcript rows outside the bounded con
     maxBytes: 4096,
     maxEvents: 1,
   });
-  const database = openAurotroneAgentDatabase({
+  const database = openMaxAgentDatabase({
     agentId: scope.agentId,
     path: resolveSessionTranscriptDatabasePath(scope),
   });

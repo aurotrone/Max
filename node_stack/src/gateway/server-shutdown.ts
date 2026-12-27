@@ -1,5 +1,5 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { PluginRuntimeCloseRetainedError } from "../plugins/runtime-close-error.js";

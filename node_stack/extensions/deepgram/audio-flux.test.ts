@@ -1,12 +1,12 @@
 import { writeFile } from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { expectDefined } from "@max/normalization-core";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
   AudioTranscriptionRequest,
   MediaUnderstandingProvider,
-} from "aurotrone/plugin-sdk/media-understanding";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/media-understanding";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { commandResult } from "../test-support/command-result.test-support.js";
@@ -15,17 +15,17 @@ import plugin from "./index.js";
 import { createSocketServer } from "./websocket.test-support.js";
 
 const runCommandBuffered = vi.hoisted(() =>
-  vi.fn<typeof import("aurotrone/plugin-sdk/process-runtime").runCommandBuffered>(),
+  vi.fn<typeof import("max/plugin-sdk/process-runtime").runCommandBuffered>(),
 );
 const prepareWebSocket = vi.hoisted(() => vi.fn<() => Promise<void>>());
 
-vi.mock("aurotrone/plugin-sdk/media-ffmpeg", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-ffmpeg")>()),
+vi.mock("max/plugin-sdk/media-ffmpeg", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/media-ffmpeg")>()),
   resolveFfmpegBin: () => "/usr/bin/ffmpeg",
 }));
-vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({ runCommandBuffered }));
-vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>();
+vi.mock("max/plugin-sdk/process-runtime", () => ({ runCommandBuffered }));
+vi.mock("max/plugin-sdk/provider-http", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/provider-http")>();
   return {
     ...actual,
     openProviderWebSocket: async (params: Parameters<typeof actual.openProviderWebSocket>[0]) => {
@@ -141,7 +141,7 @@ it.each([
     socket.close();
   });
 
-  const keyterm = ["Aurotrone", "Deepgram"];
+  const keyterm = ["Max", "Deepgram"];
   const formatting = { numerals: true, profanity_filter: true, smart_format: true };
   const result = await server.transcribe({
     model,

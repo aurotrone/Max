@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
@@ -28,7 +28,7 @@ import {
 } from "../config/io.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import { getRuntimeConfigWriteApplication } from "../config/runtime-write-application.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { whenAdmittedWizardSessionSettled } from "../gateway/server-methods/setup-admission.js";
 import * as setupExecution from "../gateway/server-methods/system-agent-execution.js";
@@ -37,12 +37,12 @@ import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-l
 import * as providerChoices from "../plugins/provider-auth-choices.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { WizardCancelledError } from "../wizard/prompts.js";
 import { activateSetupInference } from "./setup-inference-activate.js";
 import {
@@ -68,9 +68,9 @@ vi.mock("../commands/onboarding-plugin-install.js", async (importOriginal) => ({
 }));
 
 afterEach(async () => {
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   tempDirs.cleanup();
   clearPluginMetadataLifecycleCaches();
   vi.unstubAllEnvs();
@@ -79,15 +79,15 @@ afterEach(async () => {
 
 describe("setup inference credential provider lifetime", () => {
   it("uses the bundled provider without persisting its default enablement", async () => {
-    await withAurotroneTestState({ label: "setup-provider-default" }, async (state) => {
+    await withMaxTestState({ label: "setup-provider-default" }, async (state) => {
       const id = "setup-default-provider";
       const dir = `bundled-fixture/${id}`;
       await state.writeJson(dir + "/package.json", {
         name: id,
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       });
-      await state.writeJson(dir + "/aurotrone.plugin.json", {
+      await state.writeJson(dir + "/max.plugin.json", {
         id,
         enabledByDefault: true,
         providers: [id],
@@ -101,9 +101,9 @@ describe("setup inference credential provider lifetime", () => {
         }] });
       } };`,
       );
-      vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", state.statePath("bundled-fixture"));
+      vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", state.statePath("bundled-fixture"));
       try {
-        const run = (cfg: AurotroneConfig) =>
+        const run = (cfg: MaxConfig) =>
           withSetupProviderAuthMethod(
             {
               cfg,
@@ -138,7 +138,7 @@ describe("setup inference credential provider lifetime", () => {
   });
 
   it("lets a declined provider setup reach the wizard as a cancel", async () => {
-    await withAurotroneTestState({ label: "setup-provider-declined" }, async (state) => {
+    await withMaxTestState({ label: "setup-provider-declined" }, async (state) => {
       const id = "declined-setup";
       const pluginDir = state.path(id);
       const pluginPath = path.relative(state.stateDir, pluginDir);
@@ -146,9 +146,9 @@ describe("setup inference credential provider lifetime", () => {
         name: `@example/${id}`,
         version: "1.0.0",
         type: "commonjs",
-        aurotrone: { extensions: ["./index.cjs"], setupEntry: "./index.cjs" },
+        max: { extensions: ["./index.cjs"], setupEntry: "./index.cjs" },
       });
-      await state.writeJson(`${pluginPath}/aurotrone.plugin.json`, {
+      await state.writeJson(`${pluginPath}/max.plugin.json`, {
         id,
         providers: [id],
         configSchema: { type: "object", properties: {} },
@@ -175,7 +175,7 @@ describe("setup inference credential provider lifetime", () => {
           }] });
         } };`,
       );
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         plugins: {
           allow: [id],
           load: { paths: [pluginDir] },
@@ -220,7 +220,7 @@ describe("setup inference credential provider lifetime", () => {
   ] as const)(
     "materializes $flow model normalization with $profileCase profiles before retiring the provider",
     async ({ flow, profileCase }) => {
-      await withAurotroneTestState({ label: "setup-plan-lifetime" }, async (state) => {
+      await withMaxTestState({ label: "setup-plan-lifetime" }, async (state) => {
         const id = flow === "managed wizard" ? "managed-plan" : "guided-plan";
         const pluginDir = state.path(id);
         const pluginPath = path.relative(state.stateDir, pluginDir);
@@ -243,9 +243,9 @@ describe("setup inference credential provider lifetime", () => {
           name: `@example/${id}`,
           version: "1.0.0",
           type: "commonjs",
-          aurotrone: { extensions: ["./index.cjs"], setupEntry: "./index.cjs" },
+          max: { extensions: ["./index.cjs"], setupEntry: "./index.cjs" },
         });
-        await state.writeJson(`${pluginPath}/aurotrone.plugin.json`, {
+        await state.writeJson(`${pluginPath}/max.plugin.json`, {
           id,
           providers: [id],
           configSchema: { type: "object", properties: {} },
@@ -294,7 +294,7 @@ describe("setup inference credential provider lifetime", () => {
           } };
           `,
         );
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: { defaults: { model: { primary: "existing/model" } } },
           plugins: {
             allow: [id],
@@ -401,7 +401,7 @@ describe("setup inference credential provider lifetime", () => {
 });
 
 it("activates and restores setup credentials off-thread while preserving later neighboring writes", async () => {
-  await withAurotroneTestState({ label: "setup-auth-publication" }, async (state) => {
+  await withMaxTestState({ label: "setup-auth-publication" }, async (state) => {
     const profileId = "fixture:setup";
     const source: AuthProfileCredential = {
       type: "api_key",
@@ -484,7 +484,7 @@ it.each([
   async ({ selectedModel, modelName, selectModel, outcome }) => {
     const setup = await fixture({ codex: true, primaryModel: modelRef });
     const starter = "meta/muse-spark-1.3";
-    const original = { alias: "Existing Meta API model", agentRuntime: { id: "aurotrone" } };
+    const original = { alias: "Existing Meta API model", agentRuntime: { id: "max" } };
     const config = structuredClone(setup.config);
     const { agents, plugins, models } = config;
     assert(agents?.defaults?.models && plugins?.entries && models?.providers?.openai);
@@ -514,7 +514,7 @@ it.each([
     });
     const record: PluginInstallRecord = {
       source: "npm",
-      spec: "@aurotrone/muse",
+      spec: "@max/muse",
       installPath: path.join(path.dirname(setup.configPath), "extensions/muse"),
     };
     installRuntime.mockImplementation(async ({ cfg, beforePersistentEffect }) => {
@@ -666,7 +666,7 @@ it.each([
     expect(
       resolveModelRuntimePolicy({ config: selected, modelId: starter, agentId: "other" }).policy
         ?.id,
-    ).toBe("aurotrone");
+    ).toBe("max");
     expect(selected.plugins?.entries?.muse?.enabled).toBe(true);
     expect(selected.agents?.defaults?.models?.[starter]).toEqual(original);
     expect(selected.models?.providers?.meta?.apiKey).toBe("synthetic-existing-meta-api-key");

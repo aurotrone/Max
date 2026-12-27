@@ -14,13 +14,13 @@ import { registerSecretValueForRedaction } from "./secret-redaction-registry.js"
 import { resetSecretRedactionRegistryForTest } from "./secret-redaction-registry.test-support.js";
 import { loggingState } from "./state.js";
 
-const paths = createSuiteLogPathTracker("aurotrone-plugin-jsonl-");
+const paths = createSuiteLogPathTracker("max-plugin-jsonl-");
 let rawConsole: typeof loggingState.rawConsole;
 beforeAll(async () => await paths.setup());
 beforeEach(() => {
   rawConsole = loggingState.rawConsole;
-  vi.stubEnv("AUROTRONE_TEST_FILE_LOG", "1");
-  vi.stubEnv("AUROTRONE_TEST_CONSOLE", "1");
+  vi.stubEnv("MAX_TEST_FILE_LOG", "1");
+  vi.stubEnv("MAX_TEST_CONSOLE", "1");
 });
 afterEach(async () => {
   await flushLogger();

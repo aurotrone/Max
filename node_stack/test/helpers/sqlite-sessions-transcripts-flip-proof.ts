@@ -8,9 +8,9 @@ import { createInterface } from "node:readline";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import type { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { withTimeout } from "@max/fs-safe/advanced";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord as asRecord } from "@max/normalization-core/record-coerce";
 import { formatCliCommand } from "../../src/cli/command-format.js";
 import { formatSqliteSessionFileMarker } from "../../src/config/sessions/legacy-sqlite-marker.js";
 import {
@@ -27,17 +27,17 @@ import {
 import { readLockPayload, resolveGatewayLockPaths } from "../../src/infra/gateway-lock.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../../src/secrets/provider-env-vars.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../src/state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../src/state/aurotrone-state-db.js";
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabasesForTest,
+} from "../../src/state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../src/state/max-state-db.js";
 import { readTrajectoryLogRows } from "../../src/trajectory/runtime-log.js";
 import { sleep } from "../../src/utils.js";
 import {
-  createAurotroneTestInstance,
+  createMaxTestInstance,
   GatewayAgentAdmissionError,
   GatewayStartupRefusedError,
-} from "./aurotrone-test-instance.js";
+} from "./max-test-instance.js";
 import { withinTest } from "./promise.js";
 import { runQaGatewayFixture } from "./qa-gateway-cleanup.js";
 import { readSessionArchiveText } from "./session-archive.js";
@@ -68,7 +68,7 @@ type AbruptRestartEvidence = Awaited<ReturnType<typeof runAbruptRestartProof>>;
 
 type ProofContext = ReturnType<typeof buildProofContext>;
 type GatewayClient = Awaited<ReturnType<typeof connectGatewayClient>>;
-type AurotroneTestInstance = Awaited<ReturnType<typeof createAurotroneTestInstance>>;
+type MaxTestInstance = Awaited<ReturnType<typeof createMaxTestInstance>>;
 
 type RunOptions = {
   print?: boolean;
@@ -84,7 +84,7 @@ const CONCURRENT_RESET_SESSION_KEY = "agent:main:dashboard:sqlite-concurrent-res
 const CONCURRENT_DELETE_SESSION_KEY = "agent:main:dashboard:sqlite-concurrent-delete";
 const CONCURRENT_SEND_TEXT = "sqlite concurrent send history reset";
 const CONCURRENT_DELETE_TEXT = "sqlite concurrent delete while send is active";
-const FULL_TURN_ASSISTANT_TEXT = "AUROTRONE_E2E_OK_12";
+const FULL_TURN_ASSISTANT_TEXT = "MAX_E2E_OK_12";
 const FULL_TURN_SESSION_KEY = "agent:main:sqlite-full-turn";
 const DOWNGRADE_REUPGRADE_SESSION_ID = "sqlite-downgrade-reupgrade";
 const DOWNGRADE_REUPGRADE_SESSION_KEY = "agent:main:dashboard:sqlite-downgrade-reupgrade";
@@ -111,7 +111,7 @@ const OLD_STATE_SESSION_KEYS = [
 
 export async function runSqliteSessionsTranscriptsFlipProof(options: RunOptions = {}) {
   const print = options.print ?? false;
-  const inst = await createAurotroneTestInstance({
+  const inst = await createMaxTestInstance({
     name: `sqlite-sessions-transcripts-flip-${randomUUID()}`,
     env: {
       ...Object.fromEntries(
@@ -123,12 +123,12 @@ export async function runSqliteSessionsTranscriptsFlipProof(options: RunOptions 
       NO_PROXY: "127.0.0.1,localhost",
       ...(options.requireBuiltCli !== true
         ? {
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
           }
         : {}),
-      OPENAI_API_KEY: "sk-aurotrone-e2e-mock",
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_SKIP_PROVIDERS: undefined,
+      OPENAI_API_KEY: "sk-max-e2e-mock",
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_SKIP_PROVIDERS: undefined,
       no_proxy: "127.0.0.1,localhost",
     },
     startTimeoutMs: 90_000,
@@ -357,8 +357,8 @@ export async function runSqliteSessionsTranscriptsFlipProof(options: RunOptions 
     () => inst.stopGateway(),
     async () => {
       await runQaGatewayFixture(
-        async () => closeAurotroneAgentDatabasesForTest(),
-        () => closeAurotroneStateDatabaseForTest(),
+        async () => closeMaxAgentDatabasesForTest(),
+        () => closeMaxStateDatabaseForTest(),
       );
       databasesClosed = true;
     },
@@ -420,7 +420,7 @@ function buildProofContext(stateDir: string, signal?: AbortSignal) {
   return {
     activeSessionsDir,
     cleanups: new Set<ProofCleanup>(),
-    agentDbPath: path.join(agentDir, "agent", "aurotrone-agent.sqlite"),
+    agentDbPath: path.join(agentDir, "agent", "max-agent.sqlite"),
     agentId: AGENT_ID,
     archiveRoots: [path.join(agentDir, "session-sqlite-import-archive"), activeSessionsDir],
     concurrentDeleteSessionKey: CONCURRENT_DELETE_SESSION_KEY,
@@ -464,7 +464,7 @@ function buildMockOpenAiConfig(mockPort: number) {
         modelPolicy: { allow: [modelRef] },
         models: {
           [modelRef]: {
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             params: { openaiWsWarmup: false, transport: "sse" },
           },
         },
@@ -477,13 +477,13 @@ function buildMockOpenAiConfig(mockPort: number) {
       catalogRefresh: { enabled: false },
       providers: {
         openai: {
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           api: "openai-responses",
           apiKey: { source: "env", provider: "default", id: "OPENAI_API_KEY" },
           baseUrl: `http://127.0.0.1:${mockPort}/v1`,
           models: [
             {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               api: "openai-responses",
               contextTokens: 96_000,
               contextWindow: 128_000,
@@ -504,7 +504,7 @@ function buildMockOpenAiConfig(mockPort: number) {
 }
 
 async function connectProofClient(
-  inst: AurotroneTestInstance,
+  inst: MaxTestInstance,
   context: ProofContext,
   clientDisplayName: string,
 ) {
@@ -845,11 +845,11 @@ async function importProofSession(
       storePath: context.storePath,
     });
   } finally {
-    closeAurotroneAgentDatabaseByPath(context.agentDbPath);
+    closeMaxAgentDatabaseByPath(context.agentDbPath);
   }
 }
 
-async function requireLegacyStartupRefusal(inst: AurotroneTestInstance, context: ProofContext) {
+async function requireLegacyStartupRefusal(inst: MaxTestInstance, context: ProofContext) {
   const legacyStorePath = context.storePath;
   const validStore = await fs.readFile(legacyStorePath);
   await fs.writeFile(legacyStorePath, `${validStore.toString("utf8")}\n<<<invalid legacy store>>>`);
@@ -883,7 +883,7 @@ async function requireLegacyStartupRefusal(inst: AurotroneTestInstance, context:
           Array.isArray(entry.paths) &&
           entry.paths.includes(context.agentDbPath) &&
           entry.reason ===
-            `Legacy session store requires migration: ${legacyStorePath}. Run "${formatCliCommand("aurotrone doctor --fix", inst.env)}" against the same state/config before starting Aurotrone.` &&
+            `Legacy session store requires migration: ${legacyStorePath}. Run "${formatCliCommand("max doctor --fix", inst.env)}" against the same state/config before starting Max.` &&
           typeof entry.repairHint === "string" &&
           entry.repairHint.includes("doctor --fix"),
       );
@@ -907,7 +907,7 @@ async function requireLegacyStartupRefusal(inst: AurotroneTestInstance, context:
   };
 }
 
-async function runDoctor(inst: AurotroneTestInstance, mode: DoctorMode, storePath: string) {
+async function runDoctor(inst: MaxTestInstance, mode: DoctorMode, storePath: string) {
   const result = await inst.cli(
     mode === "fix"
       ? ["doctor", "--fix", "--non-interactive"]
@@ -967,13 +967,13 @@ function parseDoctorRestore(parsed: Record<string, unknown>) {
   };
 }
 
-async function runRollbackRestoreProof(inst: AurotroneTestInstance, context: ProofContext) {
+async function runRollbackRestoreProof(inst: MaxTestInstance, context: ProofContext) {
   const drillDir = path.join(context.stateDir, "rollback-drill");
   const storePath = path.join(drillDir, "sessions.json");
   const sessionId = "sqlite-rollback-restore";
   const sessionKey = "agent:main:rollback-restore";
   const sourcePath = path.join(drillDir, `${sessionId}.jsonl`);
-  const sqlitePath = path.join(drillDir, "aurotrone-agent.sqlite");
+  const sqlitePath = path.join(drillDir, "max-agent.sqlite");
   await fs.mkdir(drillDir, { recursive: true });
   await writeJsonFile(storePath, { [sessionKey]: legacyEntry(sessionId, Date.now()) }, 2);
   await writeMessageTranscript(
@@ -1135,7 +1135,7 @@ async function appendProofMessage(
       throw new Error(`appendTranscriptMessage failed for ${sessionKey}`);
     }
   } finally {
-    closeAurotroneAgentDatabaseByPath(context.agentDbPath);
+    closeMaxAgentDatabaseByPath(context.agentDbPath);
   }
 }
 
@@ -1149,7 +1149,7 @@ function sessionArtifactPaths(sessionsDir: string, sessionId: string) {
 }
 
 async function runDoctorIdempotenceProof(
-  inst: AurotroneTestInstance,
+  inst: MaxTestInstance,
   context: ProofContext,
 ): Promise<DoctorCommandEvidence> {
   const before = readSqliteEvidence(context.agentDbPath, context.trackedSessionKeys);
@@ -1201,7 +1201,7 @@ function requireScaleMigrationProof(context: ProofContext, doctorImportElapsedMs
   };
 }
 
-async function runDowngradeReupgradeProof(inst: AurotroneTestInstance, context: ProofContext) {
+async function runDowngradeReupgradeProof(inst: MaxTestInstance, context: ProofContext) {
   await fs.mkdir(context.activeSessionsDir, { recursive: true });
   await writeJsonFile(
     context.storePath,
@@ -1226,7 +1226,7 @@ async function runDowngradeReupgradeProof(inst: AurotroneTestInstance, context: 
     sessionId: DOWNGRADE_REUPGRADE_SESSION_ID,
   });
   await writeJsonFile(trajectoryPointerPath, {
-    traceSchema: "aurotrone-trajectory-pointer",
+    traceSchema: "max-trajectory-pointer",
     schemaVersion: 1,
     sessionId: DOWNGRADE_REUPGRADE_SESSION_ID,
     runtimeFile: trajectoryPath,
@@ -1299,23 +1299,23 @@ async function runSqliteBusyContentionProof(context: ProofContext) {
       `
         import fs from "node:fs";
         import { DatabaseSync } from "node:sqlite";
-        const db = new DatabaseSync(process.env.AUROTRONE_E2E_BUSY_DB_PATH);
+        const db = new DatabaseSync(process.env.MAX_E2E_BUSY_DB_PATH);
         db.exec("PRAGMA busy_timeout = 30000; BEGIN IMMEDIATE;");
-        fs.writeFileSync(process.env.AUROTRONE_E2E_BUSY_READY_PATH, "ready");
+        fs.writeFileSync(process.env.MAX_E2E_BUSY_READY_PATH, "ready");
         process.stdout.write("lock-acquired\\n");
         setTimeout(() => {
           db.exec("COMMIT");
           db.close();
-        }, Number(process.env.AUROTRONE_E2E_BUSY_HOLD_MS));
+        }, Number(process.env.MAX_E2E_BUSY_HOLD_MS));
       `,
     ],
     {
       cwd: process.cwd(),
       env: {
         ...process.env,
-        AUROTRONE_E2E_BUSY_DB_PATH: context.agentDbPath,
-        AUROTRONE_E2E_BUSY_HOLD_MS: String(holdMs),
-        AUROTRONE_E2E_BUSY_READY_PATH: readyPath,
+        MAX_E2E_BUSY_DB_PATH: context.agentDbPath,
+        MAX_E2E_BUSY_HOLD_MS: String(holdMs),
+        MAX_E2E_BUSY_READY_PATH: readyPath,
       },
       stdio: ["ignore", "pipe", "pipe"],
     },
@@ -1397,7 +1397,7 @@ async function runSqliteBusyContentionProof(context: ProofContext) {
 }
 
 async function runAbruptRestartProof(
-  inst: AurotroneTestInstance,
+  inst: MaxTestInstance,
   context: ProofContext,
   client: GatewayClient,
   disconnect: () => Promise<void>,
@@ -1445,7 +1445,7 @@ async function runAbruptRestartProof(
   return await proof;
 }
 
-async function forceGatewayExit(instance: AurotroneTestInstance, abortSignal?: AbortSignal) {
+async function forceGatewayExit(instance: MaxTestInstance, abortSignal?: AbortSignal) {
   const child = expectDefined(instance.child, "running Gateway before abrupt restart");
   if (child.exitCode !== null || child.signalCode !== null) {
     throw new Error("Gateway already exited before the abrupt-restart proof");
@@ -1553,7 +1553,7 @@ async function runSecondStartupAfterResetProof(
 }
 
 async function runConcurrentMultiClientLifecycle(
-  inst: AurotroneTestInstance,
+  inst: MaxTestInstance,
   context: ProofContext,
   primaryClient: GatewayClient,
 ): Promise<void> {
@@ -1625,7 +1625,7 @@ async function runConcurrentMultiClientLifecycle(
       const resetBoundaryId = afterReset.events
         .map(({ eventJson }) => parseJsonObject(eventJson))
         .findLast((event) => event?.type === "reset")?.id;
-      const resetMarker = asRecord(asRecord(afterReset.history.messages[0])?.["__aurotrone"]);
+      const resetMarker = asRecord(asRecord(afterReset.history.messages[0])?.["__max"]);
       if (
         afterReset.sessionId !== resetSessionId ||
         afterReset.history.sessionId !== resetSessionId ||

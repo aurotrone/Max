@@ -9,7 +9,7 @@ import { validateCorrectionReview } from "./correction-review-policy.mjs";
 import { incomingReview } from "./incoming-review.mjs";
 import { createReviewArtifactTemplate, renderReviewMarkdown } from "./review-artifacts.mjs";
 
-const gitExecutable = process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git";
+const gitExecutable = process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git";
 const git = (...args) => execFileSync(gitExecutable, args, { encoding: "utf8" }).trim();
 
 function readRegular(path) {
@@ -50,7 +50,7 @@ async function candidateMetadata(
     head,
     anchor,
     bindingOid,
-    main: process.env.AUROTRONE_PR_CAPTURED_MAIN,
+    main: process.env.MAX_PR_CAPTURED_MAIN,
     localPreflight,
   });
   const paths = new Set([...prMeta.files.map((file) => file.path), ...baseline.paths]);

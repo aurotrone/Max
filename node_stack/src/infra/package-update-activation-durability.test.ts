@@ -59,8 +59,8 @@ describe.skipIf(process.platform === "win32")("package fingerprint bounds", () =
   beforeEach(() => {
     const state = path.join(root, "state");
     fs.mkdirSync(state, { mode: 0o700 });
-    vi.stubEnv("AUROTRONE_STATE_DIR", state);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(state, "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", state);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(state, "max.json"));
   });
   function oversizedFile(payload: string, firstRegularOnly = false) {
     const lstat = fsp.lstat.bind(fsp);
@@ -112,7 +112,7 @@ describe.skipIf(process.platform === "win32")("package fingerprint bounds", () =
       fs.unlinkSync(manifest);
       fs.rmdirSync(f.packageRoot);
       fs.renameSync(retained, f.packageRoot);
-      fs.writeFileSync(manifest, '{"name":"aurotrone","version":"3.0.0"}');
+      fs.writeFileSync(manifest, '{"name":"max","version":"3.0.0"}');
       await expect(retire()).rejects.toThrow("Package publication object changed");
       fs.writeFileSync(manifest, originalManifest);
       fs.writeFileSync(f.launcher, "changed launcher\n");
@@ -438,8 +438,8 @@ describe.skipIf(process.platform === "win32")("package preparation durability", 
 
 it("refuses foreign or aliased handoff and state paths before opening any store", () => {
   for (const livePath of [
-    "/tmp/aurotrone/managed-update-handoffs.sqlite",
-    "/private/tmp/aurotrone/managed-update-handoffs.sqlite",
+    "/tmp/max/managed-update-handoffs.sqlite",
+    "/private/tmp/max/managed-update-handoffs.sqlite",
   ]) {
     expect(() => assertDatabasePath(livePath)).toThrow();
   }
@@ -449,7 +449,7 @@ it("refuses foreign or aliased handoff and state paths before opening any store"
   const foreignDirectory = fs.realpathSync(
     fixture.lifetime.createTempDir("package-activation-foreign-state-"),
   );
-  const foreignState = path.join(foreignDirectory, "aurotrone-state.sqlite");
+  const foreignState = path.join(foreignDirectory, "max-state.sqlite");
   const alias = path.join(root, "foreign-state");
   fs.symlinkSync(foreignDirectory, alias, "junction");
   const danglingTarget = path.join(foreignDirectory, "dangling-state.sqlite");
@@ -463,16 +463,16 @@ it("refuses foreign or aliased handoff and state paths before opening any store"
   fs.symlinkSync(foreignNested, nestedAlias, "junction");
   const traversedState = `${nestedAlias}${path.sep}..${path.sep}traversed-state.sqlite`;
   const refusedPaths = [
-    "/tmp/aurotrone/managed-update-handoffs.sqlite",
-    "/private/tmp/aurotrone/managed-update-handoffs.sqlite",
+    "/tmp/max/managed-update-handoffs.sqlite",
+    "/private/tmp/max/managed-update-handoffs.sqlite",
     foreignState,
-    path.join(alias, "aurotrone-state.sqlite"),
+    path.join(alias, "max-state.sqlite"),
     ...(process.platform !== "win32" ? [danglingAlias] : []),
     traversedState,
     `file:${traversedState}`,
     `file:${traversedState.replace(`${path.sep}..${path.sep}`, `${path.sep}%2e%2e${path.sep}`)}`,
   ];
-  const requireGuard = `require('node:assert/strict').equal(globalThis[Symbol.for('aurotrone.test.privateHandoffGuard')], ${JSON.stringify(privatePath)});`;
+  const requireGuard = `require('node:assert/strict').equal(globalThis[Symbol.for('max.test.privateHandoffGuard')], ${JSON.stringify(privatePath)});`;
   const probe = (file: string, close = false) =>
     spawnSync(
       process.execPath,
@@ -495,7 +495,7 @@ it("refuses foreign or aliased handoff and state paths before opening any store"
   ]) {
     expect(fs.existsSync(foreignPath)).toBe(false);
   }
-  for (const privateDatabase of [privatePath, path.join(root, "aurotrone-state.sqlite")]) {
+  for (const privateDatabase of [privatePath, path.join(root, "max-state.sqlite")]) {
     const accepted = probe(privateDatabase, true);
     expect(accepted.error).toBeUndefined();
     expect(accepted.status, accepted.stderr).toBe(0);
@@ -619,7 +619,7 @@ describe.skipIf(process.platform === "win32")("package activation journal", () =
       `nlink=${observed.nlink}`,
       `uid=${observed.uid}`,
       "expected nlink=1",
-      "aurotrone doctor --fix",
+      "max doctor --fix",
     ];
     for (const text of expected) {
       expect(failure).toMatchObject({ message: expect.stringContaining(text) });
@@ -766,7 +766,7 @@ describe.skipIf(process.platform === "win32")("package activation journal", () =
     [
       "invalid publication identity",
       "publications_json",
-      () => JSON.stringify([{ name: "aurotrone", identity: "not-an-inode" }]),
+      () => JSON.stringify([{ name: "max", identity: "not-an-inode" }]),
     ],
     [
       "too many launchers",

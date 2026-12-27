@@ -12,10 +12,10 @@ import {
   runUtilityCompletion,
 } from "../agents/utility-completion.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export async function completeComposerPrediction(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
   entry: SessionEntry;

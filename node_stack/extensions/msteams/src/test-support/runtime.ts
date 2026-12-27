@@ -3,11 +3,11 @@ import path from "node:path";
 import type {
   OpenKeyedStoreOptions,
   PluginStateActionAuthority,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateKeyedStoreV2ForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import type { PluginRuntime } from "../../runtime-api.js";
 
 export const msteamsRuntimeStub = {
@@ -21,12 +21,12 @@ export const msteamsRuntimeStub = {
         authority ?? { assertCurrent() {} },
       ),
     resolveStateDir: (env: NodeJS.ProcessEnv = process.env, homedir?: () => string) => {
-      const override = env.AUROTRONE_STATE_DIR?.trim() || env.AUROTRONE_STATE_DIR?.trim();
+      const override = env.MAX_STATE_DIR?.trim() || env.MAX_STATE_DIR?.trim();
       if (override) {
         return override;
       }
       const resolvedHome = homedir ? homedir() : os.homedir();
-      return path.join(resolvedHome, ".aurotrone");
+      return path.join(resolvedHome, ".max");
     },
   },
 } as unknown as PluginRuntime;

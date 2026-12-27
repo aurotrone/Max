@@ -27,11 +27,11 @@ import { NodeWorkerLaunchStore } from "../../node-host/node-worker-launch-store.
 import { requireNodeWorkerProcessIdentity } from "../../node-host/node-worker-process-identity.js";
 import { NodeWorkerTurnStore } from "../../node-host/node-worker-turn-store.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { executeMaxStateWorker } from "../../state/max-state-worker-store.js";
 import { withEngineStoreAdmission as admit } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
 
@@ -52,7 +52,7 @@ function approval(id: string, now: number): NewOperatorApproval {
 }
 
 function rows(sql: string) {
-  return admit(() => openAurotroneStateDatabase().db.prepare(sql).all());
+  return admit(() => openMaxStateDatabase().db.prepare(sql).all());
 }
 
 function launchClaim(prefix: string) {
@@ -117,7 +117,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
           nowMs: now + 2,
         });
         admit(() =>
-          runAurotroneStateWriteTransaction(({ db }) =>
+          runMaxStateWriteTransaction(({ db }) =>
             db
               .prepare(`UPDATE node_worker_launches SET state = 'failed',
               error_text = 'synthetic predecessor', completed_at_ms = ?, updated_at_ms = ?
@@ -188,7 +188,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
         });
         const bootId = (await launches.get(claim.launchId))?.bootId;
         admit(() =>
-          runAurotroneStateWriteTransaction(({ db }) => {
+          runMaxStateWriteTransaction(({ db }) => {
             db.prepare(`UPDATE node_worker_launches SET supervisor_pid = ?,
               supervisor_start_time = ? WHERE launch_id = ?`).run(
               predecessor.pid,
@@ -229,7 +229,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
     });
 
     it("persists a placement move and reads the same pending intent", async () => {
-      const database = admit(() => openAurotroneStateDatabase());
+      const database = admit(() => openMaxStateDatabase());
       const store = createWorkerSessionPlacementStore();
       admit(() =>
         seedAttachedPlacementEnvironment(database, {
@@ -325,7 +325,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
 
     it("persists outbound progress and terminal execution bindings through the audit worker", async () => {
       const now = Date.now();
-      const context = captureAurotroneStateWorkerContext();
+      const context = captureMaxStateWorkerContext();
       const envelope = captureExecutionIdentityAdmissionEnvelope(
         executionIdentityFacts("pgfacts-outbound-run"),
         { now, contextId: "pgfacts-context", executionId: "pgfacts-execution" },
@@ -365,7 +365,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
         outcome: "sent",
       };
       expect(
-        await executeAurotroneStateWorker(context, {
+        await executeMaxStateWorker(context, {
           type: "audit.writer.process",
           input: [
             { type: "record-execution-identity", work: { kind: "capture", envelope } },
@@ -387,9 +387,9 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
     });
 
     it("retains cron execution metadata through its production state command", async () => {
-      const context = captureAurotroneStateWorkerContext();
+      const context = captureMaxStateWorkerContext();
       expect(
-        await executeAurotroneStateWorker(context, {
+        await executeMaxStateWorker(context, {
           type: "cron.bindReceiptExecution",
           input: {
             receiptId: "pgfacts-receipt",

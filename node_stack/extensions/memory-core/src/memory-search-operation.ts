@@ -1,12 +1,12 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   resolveMemorySearchStaleness,
   readMemorySearchManagerStatus,
   type MemoryCliSearchParams,
   type MemoryCliSearchResult,
   type MemorySearchResult,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { buildAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { buildAgentSessionKey } from "max/plugin-sdk/routing";
 import { captureMemoryRebuildNotice } from "./memory-rebuild-notice.js";
 
 export async function searchMemoryForCli(

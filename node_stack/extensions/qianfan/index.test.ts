@@ -1,8 +1,8 @@
 import {
   registerSingleProviderPlugin,
   resolveProviderPluginChoice,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { resolveAgentModelPrimaryValue } from "max/plugin-sdk/provider-onboard";
 import { describe, expect, it } from "vitest";
 import qianfanPlugin from "./index.js";
 import { applyQianfanConfig, QIANFAN_DEFAULT_MODEL_REF } from "./onboard.js";

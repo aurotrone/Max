@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveRealtimeVoiceAgentContextInstructions } from "aurotrone/plugin-sdk/realtime-bootstrap-context";
-import type { RealtimeVoiceSelectionHandle } from "aurotrone/plugin-sdk/realtime-voice";
-import { createSubsystemLogger, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { DiscordAccountConfig, MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveRealtimeVoiceAgentContextInstructions } from "max/plugin-sdk/realtime-bootstrap-context";
+import type { RealtimeVoiceSelectionHandle } from "max/plugin-sdk/realtime-voice";
+import { createSubsystemLogger, type RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/ssrf-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { Client } from "../internal/discord.js";
 import { normalizeDiscordSlug } from "../monitor/allow-list.js";
 import { buildDiscordGroupSystemPrompt } from "../monitor/inbound-context.js";
@@ -44,7 +44,7 @@ export async function resolveDiscordVoiceIngressContext(params: {
   accountId: string;
   entry: VoiceSessionEntry;
   userId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   discordConfig: DiscordAccountConfig;
   admissionAllowFrom?: string[];
   client: Client;
@@ -196,7 +196,7 @@ export async function runDiscordVoiceAgentTurn(params: {
 
 export async function resolveDiscordVoiceRealtimeAgentContext(params: {
   entry: { route: Pick<VoiceSessionEntry["route"], "agentId" | "sessionKey"> };
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   discordConfig: DiscordAccountConfig;
 }): Promise<string | undefined> {
   const contextParams = {

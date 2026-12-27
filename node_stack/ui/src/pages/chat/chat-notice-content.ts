@@ -1,5 +1,5 @@
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
 import type { AgentActivityItem } from "../../../../packages/gateway-protocol/src/schema/logs-chat.js";
 import { t } from "../../i18n/index.ts";
 import { registerChatNoticeContentEnglish } from "../../i18n/locales/en-chat-notice-content.ts";
@@ -45,7 +45,7 @@ export function automationAlert(text: string, jobId?: unknown): Notice {
     );
   }
   if (
-    outcome.startsWith("finished, but Aurotrone couldn’t deliver the result.") ||
+    outcome.startsWith("finished, but Max couldn’t deliver the result.") ||
     outcome === "delivery failed"
   ) {
     return failure(
@@ -86,11 +86,11 @@ export function automationAlert(text: string, jobId?: unknown): Notice {
       line.includes("needs a new login")
     ) {
       guidance.add(t("chat.systemNotice.modelSignIn"));
-    } else if (line.startsWith("Aurotrone couldn't confirm whether a message")) {
+    } else if (line.startsWith("Max couldn't confirm whether a message")) {
       guidance.add(t("chat.systemNotice.checkDelivery"));
     } else if (line.startsWith("This run sent a message")) {
       guidance.add(t("chat.systemNotice.alreadyDelivered"));
-    } else if (line && !/\bGateway\b|\baurotrone |\/login |\bAPI key\b/u.test(line)) {
+    } else if (line && !/\bGateway\b|\bmax |\/login |\bAPI key\b/u.test(line)) {
       guidance.add(line);
     }
   }
@@ -143,7 +143,7 @@ export function customNotice(raw: Record<string, unknown>, text: string, key: un
         ),
       );
     }
-    case "aurotrone.access-program-fallback": {
+    case "max.access-program-fallback": {
       const level =
         typeof details?.program === "string"
           ? details.program.replace(/^daybreak_/u, "")
@@ -153,7 +153,7 @@ export function customNotice(raw: Record<string, unknown>, text: string, key: un
       }
       break;
     }
-    case "aurotrone.system-note":
+    case "max.system-note":
       if (
         details?.source === "prompt-image-hydration" ||
         /^System note: \d+ image attachments? could not be loaded/u.test(text)
@@ -168,7 +168,7 @@ export function customNotice(raw: Record<string, unknown>, text: string, key: un
       }
       if (
         details?.source === "restart-completion-refused" ||
-        /^(?:Aurotrone|I) did not deliver a background task's result/u.test(text)
+        /^(?:Max|I) did not deliver a background task's result/u.test(text)
       ) {
         return failure(
           t("chat.systemNotice.backgroundResult"),
@@ -225,7 +225,7 @@ export function restartNotice(text: string): Notice | undefined {
     return { text: t("chat.systemNotice.restartRequired") };
   }
   const note = text
-    .split(/\n(?:Reason:|Run .*aurotrone |Recommended follow-up: run )/u)[0]
+    .split(/\n(?:Reason:|Run .*max |Recommended follow-up: run )/u)[0]
     ?.replace(/^Gateway restart(?: config-(?:apply|patch))? ok(?: \(.*\))?(?:\n|$)/u, "")
     .trim();
   return note && note !== "Gateway restarted. The conversation has been restored."

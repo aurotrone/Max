@@ -5,8 +5,8 @@ import { createEnteredGate as gate } from "../agents/entered-gate.test-support.j
 import { createAgentRunDirectAbortError } from "../agents/run-termination.js";
 import { runExclusiveSqliteSessionWrite as writeSession } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { readAgentDeletionJournalStatusInWorker } from "../state/agent-deletion-journal.read.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   beginSessionEffect,
   closeAgentWorkAdmissions as closeAgent,
@@ -22,7 +22,7 @@ vi.mock("../state/agent-deletion-journal.read.js", () => ({
 }));
 
 function fixture(state: string, scope = "agent:worker") {
-  const target = { agentId: "worker", env: { AUROTRONE_STATE_DIR: state } };
+  const target = { agentId: "worker", env: { MAX_STATE_DIR: state } };
   const session = (id: string) => ({ ...target, scope, identities: [id] });
   const begin = (id: string, overrides: Partial<Parameters<typeof beginSessionEffect>[0]> = {}) =>
     beginSessionEffect({ ...session(id), assertAllowed: () => {}, ...overrides });
@@ -83,7 +83,7 @@ it("fences unseen agent sessions and joins exact admitted work without blocking 
     ).rejects.toBe(reason);
     expect(onInterrupt).not.toHaveBeenCalled();
     other = await begin("same-agent-other-state", {
-      env: { AUROTRONE_STATE_DIR: "/agent-admission-state-b" },
+      env: { MAX_STATE_DIR: "/agent-admission-state-b" },
     });
     expect(collectActiveAgentSessionWorkAdmissions(target).get(scope)).toEqual(
       new Set(["sessionless-run"]),
@@ -151,8 +151,8 @@ it.each(["session-first", "agent-first"] as const)(
 );
 
 it("refuses deletion from the target agent's own admitted turn before closing ingress", async () => {
-  await withAurotroneTestState({ label: "agent-admission-self-delete" }, async (state) => {
-    const database = openAurotroneStateDatabase({ env: state.env });
+  await withMaxTestState({ label: "agent-admission-self-delete" }, async (state) => {
+    const database = openMaxStateDatabase({ env: state.env });
     const statePath = fs.realpathSync.native(database.path);
     const { target, begin } = fixture(state.stateDir);
     using stat = vi.spyOn(fs, "statSync");

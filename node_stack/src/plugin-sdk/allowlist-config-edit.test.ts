@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as sdk from "./allowlist-config-edit.js";
 
 const options = {
@@ -39,7 +39,7 @@ function edit(
   scope: "dm" | "group" = "dm",
 ) {
   return adapter.applyConfigEdit?.({
-    cfg: parsedConfig as AurotroneConfig,
+    cfg: parsedConfig as MaxConfig,
     parsedConfig,
     accountId,
     scope,

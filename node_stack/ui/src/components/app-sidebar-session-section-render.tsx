@@ -172,7 +172,7 @@ function SessionSection(params: {
     const owner = personOwner();
     return owner ? (
       <span class="sidebar-session-group-toggle__person">
-        <aurotrone-viewer-avatar
+        <max-viewer-avatar
           prop:identity={owner.identity}
           prop:user={{
             id: owner.id,

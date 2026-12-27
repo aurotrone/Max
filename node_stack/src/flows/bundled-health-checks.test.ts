@@ -2,7 +2,7 @@ import { mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { loadPluginManifest } from "../plugins/manifest.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -87,7 +87,7 @@ function manifests(...plugins: PluginManifestRegistry["plugins"]) {
 
 let workspaceDir: string;
 function register(
-  cfg: AurotroneConfig = {},
+  cfg: MaxConfig = {},
   options: Omit<Parameters<typeof registerBundledHealthChecks>[0], "cfg" | "cwd"> = {},
 ) {
   return registerBundledHealthChecks({ cfg, cwd: workspaceDir, ...options });
@@ -146,10 +146,10 @@ it("returns no inspector when the selected provider exposes no policy surface", 
 });
 
 it("scopes plugin state only while the selected provider setup is inspected", async () => {
-  const sourceEnv = { ...process.env, AUROTRONE_STATE_DIR: "/operator/state" };
+  const sourceEnv = { ...process.env, MAX_STATE_DIR: "/operator/state" };
   const pluginMetadataEnv = {
     ...sourceEnv,
-    AUROTRONE_STATE_DIR: "/private/read-only-state",
+    MAX_STATE_DIR: "/private/read-only-state",
   };
   let snapshotRuns = 0;
   const runWithPluginStateSnapshot = async <T>(
@@ -208,7 +208,7 @@ it("loads configured worker-provider health through its bundled manifest owner",
   });
 });
 
-const codexConfig: AurotroneConfig = {
+const codexConfig: MaxConfig = {
   agents: {
     defaults: {
       model: { primary: "openai/gpt-5.6-sol" },
@@ -217,7 +217,7 @@ const codexConfig: AurotroneConfig = {
   },
 };
 
-const implicitCodexConfig: AurotroneConfig = {
+const implicitCodexConfig: MaxConfig = {
   agents: { defaults: { model: { primary: "openai/gpt-5.6-luna" } } },
   plugins: { entries: { codex: { enabled: true }, policy: { enabled: true } } },
 };
@@ -233,7 +233,7 @@ function codexRecord(
   trustedOfficialInstall?: boolean,
   healthChecks = true,
 ) {
-  const manifestPath = join(workspaceDir, "aurotrone.plugin.json");
+  const manifestPath = join(workspaceDir, "max.plugin.json");
   writeFileSync(
     manifestPath,
     JSON.stringify({
@@ -276,7 +276,7 @@ it("runs the selected bundled Codex health artifact with implicit routing", asyn
   mocks.loadPluginManifestRegistryForPluginRegistry.mockReturnValue(
     manifests(codexRecord("bundled", false)),
   );
-  const env = { ...process.env, AUROTRONE_STATE_DIR: join(workspaceDir, "state") };
+  const env = { ...process.env, MAX_STATE_DIR: join(workspaceDir, "state") };
   for (let attempt = 0; attempt < 2; attempt += 1) {
     register(cfg, { env });
   }
@@ -341,12 +341,12 @@ it.each([
           severity: "warning",
         },
       ]);
-      expect(findings[0]?.message).toContain("aurotrone doctor --fix");
+      expect(findings[0]?.message).toContain("max doctor --fix");
       expect(findings[0]?.message).toContain(warning);
       expect(findings[0]?.message).toContain(
         state === "missing" || state === "untrusted"
-          ? "aurotrone plugins install @aurotrone/codex"
-          : "aurotrone plugins inspect codex --runtime --json",
+          ? "max plugins install @max/codex"
+          : "max plugins inspect codex --runtime --json",
       );
     } else {
       expect(findings).toEqual([]);

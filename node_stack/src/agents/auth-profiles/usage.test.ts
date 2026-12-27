@@ -1,6 +1,6 @@
-import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_DATE_TIMESTAMP_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { setLoggerOverride } from "../../logging/logger.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
@@ -530,7 +530,7 @@ describe("markAuthProfileFailure — WHAM-aware Codex cooldowns", () => {
         throw failure;
       });
       mockLockedUpdatesForStore(store);
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         models: {
           providers: { openai: { apiKey: "configured-platform-key", baseUrl: "", models: [] } },
         },
@@ -699,8 +699,8 @@ describe("markAuthProfileFailure — WHAM-aware Codex cooldowns", () => {
         headers: {
           Authorization: "Bearer codex-access-token",
           "ChatGPT-Account-Id": "acct_test_123",
-          originator: "aurotrone",
-          "User-Agent": expect.stringMatching(/^aurotrone\//),
+          originator: "max",
+          "User-Agent": expect.stringMatching(/^max\//),
         },
       },
     ]);

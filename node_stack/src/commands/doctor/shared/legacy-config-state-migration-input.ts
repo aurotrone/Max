@@ -1,23 +1,23 @@
 import { coerceConfig } from "../../../config/io.read-helpers.js";
 import type { ConfigFileSnapshot } from "../../../config/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { readPluginDoctorContracts } from "../../../plugins/doctor-contract-registry.js";
 import { migrateLegacyConfig } from "./legacy-config-migrate.js";
 
 type StateMigrationConfigInput = {
-  cfg?: AurotroneConfig;
-  pluginDoctorConfig?: AurotroneConfig;
-  sourceConfigBeforeMigrations?: AurotroneConfig;
+  cfg?: MaxConfig;
+  pluginDoctorConfig?: MaxConfig;
+  sourceConfigBeforeMigrations?: MaxConfig;
 };
 
 export async function resolveStateMigrationConfigInput(params: {
   snapshot: ConfigFileSnapshot;
-  baseConfig: AurotroneConfig;
-  postConvergenceConfig?: AurotroneConfig;
+  baseConfig: MaxConfig;
+  postConvergenceConfig?: MaxConfig;
 }): Promise<StateMigrationConfigInput | null> {
   const pluginDoctorConfig = (params.snapshot.sourceConfig ??
     params.snapshot.config ??
-    params.snapshot.parsed) as AurotroneConfig | undefined;
+    params.snapshot.parsed) as MaxConfig | undefined;
   const sourceConfigBeforeMigrations =
     params.snapshot.sourceConfigBeforeMigrations ?? pluginDoctorConfig;
   const context = {
@@ -45,7 +45,7 @@ export async function resolveStateMigrationConfigInput(params: {
   });
   if (!migrated.config || migrated.partiallyValid) {
     return {
-      pluginDoctorConfig: (pluginDoctorConfig ?? migrationSource) as AurotroneConfig,
+      pluginDoctorConfig: (pluginDoctorConfig ?? migrationSource) as MaxConfig,
     };
   }
   return { cfg: migrated.config, ...context };

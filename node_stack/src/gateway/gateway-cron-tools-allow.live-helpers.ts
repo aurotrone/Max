@@ -4,12 +4,12 @@ import { extractAssistantPhaseText } from "../shared/chat-message-content.js";
 import { isProjectedForwardedMessage } from "./chat-display-projection.helpers.js";
 
 export type CronHistoryMessage = (Message | { role: "assistant"; content: string }) & {
-  aurotroneStreamFallback?: { source?: string };
+  maxStreamFallback?: { source?: string };
 };
 
 export function expectCronToolHistory(
   history: { messages: CronHistoryMessage[] },
-  runtime: "aurotrone" | "codex",
+  runtime: "max" | "codex",
   cap: string,
   marker: string,
 ) {
@@ -31,7 +31,7 @@ export function expectCronToolHistory(
     expect(JSON.stringify(assistants)).not.toContain(marker);
     // Keep all phases in the leak checks above; only the answer must match exactly.
     const assistantText = assistants
-      .filter((message) => message.aurotroneStreamFallback?.source !== "segment")
+      .filter((message) => message.maxStreamFallback?.source !== "segment")
       .map((message) => extractAssistantPhaseText(message)?.trim())
       .filter(Boolean)
       .join(" ");

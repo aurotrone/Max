@@ -1,15 +1,15 @@
 import path from "node:path";
-import { normalizeHomeDirValue } from "@aurotrone/normalization-core/home-dir";
+import { normalizeHomeDirValue } from "@max/normalization-core/home-dir";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
 import type { SessionEntryCohortReader } from "../config/sessions/session-entry-read-runtime.types.js";
 import { captureSessionTranscriptStorageEnvironment } from "../config/sessions/transcript-target-binding.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ExecApprovalsFile } from "../infra/exec-approvals-core.js";
 import { loadExecApprovalsReadOnlyAsync } from "../infra/exec-approvals-store.js";
 import { resolveRequiredHomeDir } from "../infra/home-dir.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
   captureTemplateInstallSchemaVersionFacts,
   prepareTemplateInstallSchemaVersions,
@@ -25,7 +25,7 @@ export type ToolConstructionPreparationOptions = {
 };
 
 type CapturedToolConstruction = {
-  config: AurotroneConfig | undefined;
+  config: MaxConfig | undefined;
   env: NodeJS.ProcessEnv;
   cwd: string;
   statePath: string;
@@ -42,7 +42,7 @@ export type PreparedToolConstruction = Omit<
 };
 
 function captureToolConstructionScope(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   options: ToolConstructionPreparationOptions,
 ): CapturedToolConstruction {
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
@@ -53,18 +53,18 @@ function captureToolConstructionScope(
       env[key] = path.resolve(cwd, value);
     }
   }
-  const explicitHome = normalizeHomeDirValue(env.AUROTRONE_HOME);
+  const explicitHome = normalizeHomeDirValue(env.MAX_HOME);
   if (explicitHome && !/^~(?:[\\/]|$)/u.test(explicitHome)) {
-    env.AUROTRONE_HOME = path.resolve(cwd, explicitHome);
+    env.MAX_HOME = path.resolve(cwd, explicitHome);
   }
-  env.AUROTRONE_HOME = resolveRequiredHomeDir(env);
-  const stateDir = env.AUROTRONE_STATE_DIR?.trim();
+  env.MAX_HOME = resolveRequiredHomeDir(env);
+  const stateDir = env.MAX_STATE_DIR?.trim();
   if (stateDir && !/^~(?:[\\/]|$)/u.test(stateDir)) {
-    env.AUROTRONE_STATE_DIR = path.resolve(cwd, stateDir);
+    env.MAX_STATE_DIR = path.resolve(cwd, stateDir);
   }
   Object.assign(env, captureSessionTranscriptStorageEnvironment(env));
   const capturedConfig = config ? captureRuntimeConfig(config) : undefined;
-  const statePath = path.resolve(cwd, resolveAurotroneStateSqlitePath(env));
+  const statePath = path.resolve(cwd, resolveMaxStateSqlitePath(env));
   let assertStateCurrent: (() => void) | undefined;
   const assertCurrent = () => {
     options.signal?.throwIfAborted();
@@ -80,7 +80,7 @@ function captureToolConstructionScope(
     statePath,
     admitStateRead: () => {
       assertCurrent();
-      assertStateCurrent ??= captureAurotroneStateWorkerContext({ path: statePath, env }).admission
+      assertStateCurrent ??= captureMaxStateWorkerContext({ path: statePath, env }).admission
         .assertCurrent;
       assertCurrent();
     },
@@ -99,7 +99,7 @@ async function loadToolConstructionExecApprovals(
 }
 
 export async function withPreparedToolConstruction<T>(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   options: ToolConstructionPreparationOptions,
   consume: (facts: PreparedToolConstruction) => T | Promise<T>,
 ): Promise<T> {

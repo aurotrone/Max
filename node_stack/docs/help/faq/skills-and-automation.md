@@ -10,11 +10,11 @@ read_when:
 
 <AccordionGroup>
   <Accordion title="How do I customize skills without keeping the repo dirty?">
-    Use managed overrides instead of editing the repo copy. Put changes in `~/.aurotrone/skills/<name>/SKILL.md` (or add a folder via `skills.load.extraDirs` in `~/.aurotrone/aurotrone.json`). Precedence: `<workspace>/skills` -> `<workspace>/.agents/skills` -> `~/.agents/skills` -> `~/.aurotrone/skills` -> bundled -> `skills.load.extraDirs`, so managed overrides win over bundled skills without touching git. To install globally but limit visibility to some agents, keep the shared copy in `~/.aurotrone/skills` and control visibility with `agents.defaults.skills` / `agents.entries.*.skills`. Only upstream-worthy edits should go out as PRs against the repo copy.
+    Use managed overrides instead of editing the repo copy. Put changes in `~/.max/skills/<name>/SKILL.md` (or add a folder via `skills.load.extraDirs` in `~/.max/Max.json`). Precedence: `<workspace>/skills` -> `<workspace>/.agents/skills` -> `~/.agents/skills` -> `~/.max/skills` -> bundled -> `skills.load.extraDirs`, so managed overrides win over bundled skills without touching git. To install globally but limit visibility to some agents, keep the shared copy in `~/.max/skills` and control visibility with `agents.defaults.skills` / `agents.entries.*.skills`. Only upstream-worthy edits should go out as PRs against the repo copy.
   </Accordion>
 
   <Accordion title="Can I load skills from a custom folder?">
-    Yes: add directories via `skills.load.extraDirs` in `~/.aurotrone/aurotrone.json` (lowest precedence in the order above). `aurohub` installs into `./skills` by default, which Aurotrone treats as `<workspace>/skills` on the next session. To limit visibility to certain agents, pair with `agents.defaults.skills` or `agents.entries.*.skills`.
+    Yes: add directories via `skills.load.extraDirs` in `~/.max/Max.json` (lowest precedence in the order above). `aurohub` installs into `./skills` by default, which Max treats as `<workspace>/skills` on the next session. To limit visibility to certain agents, pair with `agents.defaults.skills` or `agents.entries.*.skills`.
   </Accordion>
 
   <Accordion title="How can I use different models or settings for different tasks?">
@@ -84,7 +84,7 @@ read_when:
     Check the resolved requester route:
 
     - Completion-mode subagent delivery prefers a bound thread or conversation route when one exists.
-    - If the completion origin only carries a channel, Aurotrone falls back to the requester session's stored route (`lastChannel` / `lastTo` / `lastAccountId`) so direct delivery can still succeed.
+    - If the completion origin only carries a channel, Max falls back to the requester session's stored route (`lastChannel` / `lastTo` / `lastAccountId`) so direct delivery can still succeed.
     - No bound route and no usable stored route: direct delivery can fail and the result falls back to queued session delivery instead of posting immediately.
     - Invalid or stale targets can also force queue fallback or final delivery failure.
     - For a completion-required child, `NO_REPLY` or empty output is a missing deliverable passed to the parent as `(no output)` for visible handling or retry. Recorded completion and source-delivery facts suppress duplicate delivery; a completed final result, not stale earlier progress, satisfies the obligation.
@@ -98,14 +98,14 @@ read_when:
   <Accordion title="Cron or reminders do not fire. What should I check?">
     Cron runs inside the Gateway process; it does not fire if the Gateway is not running continuously.
 
-    - Confirm cron is enabled (`cron.enabled`) and `AUROTRONE_SKIP_CRON` is not set.
+    - Confirm cron is enabled (`cron.enabled`) and `MAX_SKIP_CRON` is not set.
     - Confirm the Gateway is running 24/7 (no sleep/restarts).
     - Verify job timezone (`--tz` vs host timezone).
 
     Debug:
     ```bash
-    aurotrone automations run <jobId>
-    aurotrone automations runs <jobId> --limit 50
+    max automations run <jobId>
+    max automations runs <jobId> --limit 50
     ```
 
     Docs: [Cron jobs](/automation/cron-jobs), [Automation](/automation).
@@ -124,7 +124,7 @@ read_when:
 
     Debug:
     ```bash
-    aurotrone automations runs <jobId> --limit 50
+    max automations runs <jobId> --limit 50
     ```
 
     Docs: [Cron jobs](/automation/cron-jobs).
@@ -140,7 +140,7 @@ read_when:
 
     Debug:
     ```bash
-    aurotrone automations runs <jobId> --limit 50
+    max automations runs <jobId> --limit 50
     ```
 
     Docs: [Cron jobs](/automation/cron-jobs), [cron CLI](/cli/cron).
@@ -148,26 +148,26 @@ read_when:
   </Accordion>
 
   <Accordion title="How do I install skills on Linux?">
-    Use native `aurotrone skills` commands or drop skills into your workspace; the macOS Skills UI is not available on Linux. Browse skills at [https://aurohub.ai](https://aurohub.ai).
+    Use native `max skills` commands or drop skills into your workspace; the macOS Skills UI is not available on Linux. Browse skills at [https://aurohub.ai](https://aurohub.ai).
 
     ```bash
-    aurotrone skills search "calendar"
-    aurotrone skills search --limit 20
-    aurotrone skills install @owner/<skill-slug>
-    aurotrone skills install @owner/<skill-slug> --version <version>
-    aurotrone skills install @owner/<skill-slug> --force
-    aurotrone skills install @owner/<skill-slug> --global
-    aurotrone skills update --all
-    aurotrone skills update --all --global
-    aurotrone skills list --eligible
-    aurotrone skills check
+    max skills search "calendar"
+    max skills search --limit 20
+    max skills install @owner/<skill-slug>
+    max skills install @owner/<skill-slug> --version <version>
+    max skills install @owner/<skill-slug> --force
+    max skills install @owner/<skill-slug> --global
+    max skills update --all
+    max skills update --all --global
+    max skills list --eligible
+    max skills check
     ```
 
-    Native `aurotrone skills install` writes into the active workspace `skills/` directory by default. Add `--global` to install into the shared managed skills directory for all local agents. Install the separate `aurohub` CLI only to publish or sync your own skills. Use `agents.defaults.skills` or `agents.entries.*.skills` to narrow which agents see shared skills.
+    Native `max skills install` writes into the active workspace `skills/` directory by default. Add `--global` to install into the shared managed skills directory for all local agents. Install the separate `aurohub` CLI only to publish or sync your own skills. Use `agents.defaults.skills` or `agents.entries.*.skills` to narrow which agents see shared skills.
 
   </Accordion>
 
-  <Accordion title="Can Aurotrone run tasks on a schedule or continuously in the background?">
+  <Accordion title="Can Max run tasks on a schedule or continuously in the background?">
     Yes, via the Gateway scheduler:
 
     - **Cron jobs** for scheduled or recurring tasks (persist across restarts).
@@ -179,13 +179,13 @@ read_when:
   </Accordion>
 
   <Accordion title="Can I run Apple macOS-only skills from Linux?">
-    Not directly. macOS skills are gated by `metadata.aurotrone.os` plus required binaries, and only load when eligible on the **Gateway host**. On Linux, `darwin`-only skills (`apple-notes`, `apple-reminders`, `things-mac`) will not load unless you override the gating.
+    Not directly. macOS skills are gated by `metadata.max.os` plus required binaries, and only load when eligible on the **Gateway host**. On Linux, `darwin`-only skills (`apple-notes`, `apple-reminders`, `things-mac`) will not load unless you override the gating.
 
     Three supported patterns:
 
     **Option A - run the Gateway on a Mac (simplest)**. Run the Gateway where the macOS binaries exist, then connect from Linux in [remote mode](/help/faq/gateway-ports-and-remote-mode#gateway-ports-already-running-and-remote-mode) or over Tailscale. Skills load normally because the Gateway host is macOS.
 
-    **Option B - use a macOS node (no SSH)**. Run the Gateway on Linux, pair a macOS node (menubar app), and set **Node Run Commands** to "Always Ask" or "Always Allow" on the Mac. Aurotrone treats macOS-only skills as eligible when required binaries exist on the node; the agent runs them via the `nodes` tool. With "Always Ask," approving "Always Allow" in the prompt adds that command to the allowlist.
+    **Option B - use a macOS node (no SSH)**. Run the Gateway on Linux, pair a macOS node (menubar app), and set **Node Run Commands** to "Always Ask" or "Always Allow" on the Mac. Max treats macOS-only skills as eligible when required binaries exist on the node; the agent runs them via the `nodes` tool. With "Always Ask," approving "Always Allow" in the prompt adds that command to the allowlist.
 
     **Option C - proxy macOS binaries over SSH (advanced)**. Keep the Gateway on Linux, but make the required CLI binaries resolve to SSH wrappers that run on a Mac, then override the skill to allow Linux so it stays eligible.
 
@@ -196,12 +196,12 @@ read_when:
        exec ssh -T user@mac-host /opt/homebrew/bin/memo "$@"
        ```
     2. Put the wrapper on `PATH` on the Linux host (for example `~/bin/memo`).
-    3. Override the skill metadata (workspace or `~/.aurotrone/skills`) to allow Linux:
+    3. Override the skill metadata (workspace or `~/.max/skills`) to allow Linux:
        ```markdown
        ---
        name: apple-notes
        description: Manage Apple Notes via the memo CLI on macOS.
-       metadata: { "aurotrone": { "os": ["darwin", "linux"], "requires": { "bins": ["memo"] } } }
+       metadata: { "max": { "os": ["darwin", "linux"], "requires": { "bins": ["memo"] } } }
        ---
        ```
     4. Start a new session so the skills snapshot refreshes.
@@ -219,8 +219,8 @@ read_when:
     For a native integration, open a feature request or build a skill against those APIs.
 
     ```bash
-    aurotrone skills install @owner/<skill-slug>
-    aurotrone skills update --all
+    max skills install @owner/<skill-slug>
+    max skills update --all
     ```
 
     Native installs land in the active workspace `skills/` directory; use `--global` for all local agents, or configure `agents.defaults.skills` / `agents.entries.*.skills` to limit visibility. Some skills expect Homebrew-installed binaries; on Linux that means Linuxbrew.
@@ -229,24 +229,24 @@ read_when:
 
   </Accordion>
 
-  <Accordion title="How do I use my existing signed-in Chrome with Aurotrone?">
+  <Accordion title="How do I use my existing signed-in Chrome with Max?">
     Use the built-in `user` browser profile, which attaches through Chrome DevTools MCP:
 
     ```bash
-    aurotrone browser --browser-profile user tabs
-    aurotrone browser --browser-profile user snapshot
+    max browser --browser-profile user tabs
+    max browser --browser-profile user snapshot
     ```
 
     For a custom name, create an explicit MCP profile:
 
     ```bash
-    aurotrone browser create-profile --name chrome-live --driver existing-session
-    aurotrone browser --browser-profile chrome-live tabs
+    max browser create-profile --name chrome-live --driver existing-session
+    max browser --browser-profile chrome-live tabs
     ```
 
     This can use the local host browser or a connected browser node. If the Gateway runs elsewhere, run a node host on the browser machine, or use remote CDP instead.
 
-    Current limits on `existing-session` / `user` profiles versus the managed `aurotrone` profile:
+    Current limits on `existing-session` / `user` profiles versus the managed `max` profile:
 
     - `click`, `type`, `hover`, `scrollIntoView`, `drag`, and `select` require snapshot refs, not CSS selectors.
     - Upload hooks require `ref` or `inputRef`, one file at a time, no CSS `element`.

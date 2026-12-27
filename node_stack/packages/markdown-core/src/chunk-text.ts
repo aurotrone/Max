@@ -1,11 +1,11 @@
 import {
   createGraphemeChunkEndFinder,
   skipWhitespaceGraphemes,
-} from "@aurotrone/normalization-core/grapheme";
-import { resolveIntegerOption } from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/grapheme";
+import { resolveIntegerOption } from "@max/normalization-core/number-coercion";
 import { scanParenAwareBreakpoints } from "./text-breakpoints.js";
 
-export { avoidTrailingHighSurrogateBreak } from "@aurotrone/normalization-core/utf16-slice";
+export { avoidTrailingHighSurrogateBreak } from "@max/normalization-core/utf16-slice";
 
 export function normalizeChunkLimit(limit: number): number {
   if (Number.isNaN(limit)) {

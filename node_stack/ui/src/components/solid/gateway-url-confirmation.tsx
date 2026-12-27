@@ -1,5 +1,5 @@
 import "../../styles/connection-surfaces.css";
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
 import {
   children,
   createSignal,
@@ -83,7 +83,7 @@ function renderConfirmation(props: () => ConfirmationProps) {
           </div>
           <p class="gateway-switch__note">{notes()}</p>
         </div>
-        <aurotrone-modal-actions class="oc-dialog__footer gateway-switch__actions">
+        <max-modal-actions class="oc-dialog__footer gateway-switch__actions">
           <button type="button" class="btn" onClick={() => props().onCancel()}>
             {t("connection.switchGateway.cancel")}
           </button>
@@ -92,7 +92,7 @@ function renderConfirmation(props: () => ConfirmationProps) {
               host: formatGatewayHost(props().pendingGatewayUrl ?? ""),
             })}
           </button>
-        </aurotrone-modal-actions>
+        </max-modal-actions>
       </div>
     </ModalDialog>
   ));
@@ -142,10 +142,10 @@ function renderConfirmation(props: () => ConfirmationProps) {
 
 export function GatewayUrlConfirmation(input: { props?: ConfirmationProps }) {
   return (
-    <aurotrone-gateway-url-confirmation style="display: contents">
+    <max-gateway-url-confirmation style="display: contents">
       <Show when={input.props?.pendingGatewayUrl ? input.props : undefined}>
         {(confirmation) => renderConfirmation(confirmation)}
       </Show>
-    </aurotrone-gateway-url-confirmation>
+    </max-gateway-url-confirmation>
   );
 }

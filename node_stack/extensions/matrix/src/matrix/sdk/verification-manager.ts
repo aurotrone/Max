@@ -9,8 +9,8 @@ import {
   type Verifier,
 } from "matrix-js-sdk/lib/crypto-api/verification.js";
 import { VerificationMethod } from "matrix-js-sdk/lib/types.js";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 
 export type MatrixVerificationMethod = "sas" | "show-qr" | "scan-qr";
 export type MatrixVerificationSummary = {

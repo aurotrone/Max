@@ -19,16 +19,16 @@ import {
 } from "../infra/update-doctor-result.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
 import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import type { DB } from "../state/max-agent-db.generated.js";
 import {
   readPersistedQuarantineRow,
-  seedAurotroneDatabaseQuarantine,
-} from "../state/aurotrone-quarantine-store.test-support.js";
+  seedMaxDatabaseQuarantine,
+} from "../state/max-quarantine-store.test-support.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import {
   createBuiltRuntime,
@@ -46,7 +46,7 @@ const CHILD_TIMEOUT_MS = 60_000;
 function seedHistoricalDatabase(pathname: string, agentId?: string): void {
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   using database = new DatabaseSync(pathname);
-  const fixture = `../../test/fixtures/sqlite/aurotrone-${agentId ? "agent" : "state"}-schema-v1.sql`;
+  const fixture = `../../test/fixtures/sqlite/max-${agentId ? "agent" : "state"}-schema-v1.sql`;
   const schema = fs.readFileSync(new URL(fixture, import.meta.url), "utf8");
   database.exec(`BEGIN;\n${schema}\nPRAGMA user_version = 1;`);
   database
@@ -75,38 +75,38 @@ it.for(["current", "historical-v1", "lost-journal"] as const)(
   async (sharedState, { expect, onTestFinished }) => {
     const root = fs.realpathSync(fixtures.createTempDir("doctor-agent-database-order-"));
     const stateDir = path.join(root, "state");
-    const configPath = path.join(stateDir, "aurotrone.json");
-    const sharedDatabasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const configPath = path.join(stateDir, "max.json");
+    const sharedDatabasePath = path.join(stateDir, "state", "max.sqlite");
     const sessionDir = path.join(
       sharedState === "lost-journal" ? stateDir : root,
       "custom-sessions",
     );
-    const customDatabasePath = path.join(sessionDir, "aurotrone-agent.sqlite");
+    const customDatabasePath = path.join(sessionDir, "max-agent.sqlite");
     const agentIds = ["main", "worker"];
     const agentDatabasePaths = agentIds.map((agentId) =>
-      path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
+      path.join(stateDir, "agents", agentId, "agent", "max-agent.sqlite"),
     );
     const databasePaths = [...agentDatabasePaths, customDatabasePath];
     const env: NodeJS.ProcessEnv = {
       ...process.env,
       HOME: root,
       USERPROFILE: root,
-      AUROTRONE_HOME: root,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_TEST_FAST: "1",
-      AUROTRONE_TEST_RUNTIME_LOG: "1",
-      AUROTRONE_TEST_CONSOLE: "1",
+      MAX_HOME: root,
+      MAX_CONFIG_PATH: configPath,
+      MAX_STATE_DIR: stateDir,
+      MAX_SERVICE_REPAIR_POLICY: "external",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_TEST_FAST: "1",
+      MAX_TEST_RUNTIME_LOG: "1",
+      MAX_TEST_CONSOLE: "1",
       NO_COLOR: "1",
     };
     for (const key of [
-      "AUROTRONE_AGENT_DIR",
+      "MAX_AGENT_DIR",
       "PI_CODING_AGENT_DIR",
-      "AUROTRONE_GATEWAY_URL",
-      "AUROTRONE_GATEWAY_TOKEN",
-      "AUROTRONE_GATEWAY_PASSWORD",
+      "MAX_GATEWAY_URL",
+      "MAX_GATEWAY_TOKEN",
+      "MAX_GATEWAY_PASSWORD",
     ]) {
       delete env[key];
     }
@@ -123,28 +123,28 @@ it.for(["current", "historical-v1", "lost-journal"] as const)(
           serviceRepairPolicy: "external",
           deferConfiguredPluginInstallRepair: true,
         }),
-        { AUROTRONE_DEV_SOURCE_ROOT: runtimeRoot },
+        { MAX_DEV_SOURCE_ROOT: runtimeRoot },
       );
       for (const key of [
         ...SUPERVISOR_HINT_ENV_VARS,
-        "AUROTRONE_CONTROL_PLANE_UPDATE_SENTINEL_META",
-        "AUROTRONE_UPDATE_RUN_ID",
-        "AUROTRONE_UPDATE_RUN_HANDOFF",
-        "AUROTRONE_UPDATE_POST_CORE",
-        "AUROTRONE_UPDATE_POST_CORE_CHANNEL",
-        "AUROTRONE_UPDATE_POST_CORE_RESULT_PATH",
-        "AUROTRONE_UPDATE_POST_CORE_INSTALL_RECORDS_PATH",
-        "AUROTRONE_UPDATE_POST_CORE_STARTED_AT_MS",
-        "AUROTRONE_UPDATE_POST_CORE_REQUESTED_CHANNEL",
-        "AUROTRONE_UPDATE_POST_CORE_SOURCE_CONFIG_PATH",
-        "AUROTRONE_BUNDLED_PLUGINS_DIR",
-        "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
-        "AUROTRONE_GATEWAY_SERVICE_PID",
-        "AUROTRONE_GATEWAY_PORT",
-        "AUROTRONE_COMPATIBILITY_HOST_VERSION",
-        "AUROTRONE_PROFILE",
-        "AUROTRONE_DIAGNOSTICS_TIMELINE_PATH",
-        "AUROTRONE_TEST_MINIMAL_GATEWAY",
+        "MAX_CONTROL_PLANE_UPDATE_SENTINEL_META",
+        "MAX_UPDATE_RUN_ID",
+        "MAX_UPDATE_RUN_HANDOFF",
+        "MAX_UPDATE_POST_CORE",
+        "MAX_UPDATE_POST_CORE_CHANNEL",
+        "MAX_UPDATE_POST_CORE_RESULT_PATH",
+        "MAX_UPDATE_POST_CORE_INSTALL_RECORDS_PATH",
+        "MAX_UPDATE_POST_CORE_STARTED_AT_MS",
+        "MAX_UPDATE_POST_CORE_REQUESTED_CHANNEL",
+        "MAX_UPDATE_POST_CORE_SOURCE_CONFIG_PATH",
+        "MAX_BUNDLED_PLUGINS_DIR",
+        "MAX_DISABLE_BUNDLED_PLUGINS",
+        "MAX_GATEWAY_SERVICE_PID",
+        "MAX_GATEWAY_PORT",
+        "MAX_COMPATIBILITY_HOST_VERSION",
+        "MAX_PROFILE",
+        "MAX_DIAGNOSTICS_TIMELINE_PATH",
+        "MAX_TEST_MINIMAL_GATEWAY",
       ]) {
         delete env[key];
       }
@@ -154,8 +154,8 @@ it.for(["current", "historical-v1", "lost-journal"] as const)(
     if (sharedState === "historical-v1") {
       seedHistoricalDatabase(sharedDatabasePath);
     } else {
-      openAurotroneStateDatabase({ env });
-      closeAurotroneStateDatabaseForTest();
+      openMaxStateDatabase({ env });
+      closeMaxStateDatabaseForTest();
       if (sharedState === "lost-journal") {
         using database = new DatabaseSync(sharedDatabasePath);
         database.exec("DROP TABLE agent_deletion_journal;");
@@ -240,7 +240,7 @@ it.for(["current", "historical-v1", "lost-journal"] as const)(
       }
       expect(first.code, output).toBe(0);
       expect(output).not.toMatch(
-        /MediaMigrationRequiredError|run aurotrone doctor --fix to migrate persisted media/u,
+        /MediaMigrationRequiredError|run max doctor --fix to migrate persisted media/u,
       );
       for (const pathname of databasePaths) {
         expect(
@@ -248,7 +248,7 @@ it.for(["current", "historical-v1", "lost-journal"] as const)(
             pathname,
             (database) => database.prepare("PRAGMA user_version").get()?.user_version,
           ),
-        ).toBe(AUROTRONE_AGENT_SCHEMA_VERSION);
+        ).toBe(MAX_AGENT_SCHEMA_VERSION);
       }
       const authMigration = output.indexOf("Migrated auth profile JSON");
       const sessionMigration = output.indexOf("Transcript events: imported=");
@@ -309,7 +309,7 @@ it.for(["current", "historical-v1", "lost-journal"] as const)(
       );
 
       if (sharedState === "current") {
-        seedAurotroneDatabaseQuarantine({
+        seedMaxDatabaseQuarantine({
           env,
           kind: "agent",
           path: customDatabasePath,

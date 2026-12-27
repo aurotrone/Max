@@ -4,7 +4,7 @@ import { normalizeDiffViewerPayloadLanguages } from "./language-hints.js";
 import type { DiffViewerPayload, DiffLayout, DiffTheme } from "./types.js";
 
 // oxlint-disable-next-line eslint/no-underscore-dangle -- Bundled builds replace this compile-time define identifier.
-declare const __AUROTRONE_DIFFS_LANGUAGE_PACK__: boolean | undefined;
+declare const __MAX_DIFFS_LANGUAGE_PACK__: boolean | undefined;
 
 type ViewerState = {
   theme: DiffTheme;
@@ -42,8 +42,8 @@ function parsePayload(element: HTMLScriptElement): DiffViewerPayload {
 function getCards(): Array<{ host: HTMLElement; payload: DiffViewerPayload }> {
   const cards: Array<{ host: HTMLElement; payload: DiffViewerPayload }> = [];
   for (const card of document.querySelectorAll<HTMLElement>(".oc-diff-card")) {
-    const host = card.querySelector<HTMLElement>("[data-aurotrone-diff-host]");
-    const payloadNode = card.querySelector<HTMLScriptElement>("[data-aurotrone-diff-payload]");
+    const host = card.querySelector<HTMLElement>("[data-max-diff-host]");
+    const payloadNode = card.querySelector<HTMLScriptElement>("[data-max-diff-payload]");
     if (!host || !payloadNode) {
       continue;
     }
@@ -254,7 +254,7 @@ function syncAllControllers(): void {
 
 export async function hydrateViewer(): Promise<void> {
   const languagePackAvailable =
-    typeof __AUROTRONE_DIFFS_LANGUAGE_PACK__ === "boolean" && __AUROTRONE_DIFFS_LANGUAGE_PACK__;
+    typeof __MAX_DIFFS_LANGUAGE_PACK__ === "boolean" && __MAX_DIFFS_LANGUAGE_PACK__;
   const cards = await Promise.all(
     getCards().map(async ({ host, payload }) => ({
       host,
@@ -305,14 +305,14 @@ export async function hydrateViewer(): Promise<void> {
 async function main(): Promise<void> {
   try {
     await hydrateViewer();
-    document.documentElement.dataset.aurotroneDiffsReady = "true";
+    document.documentElement.dataset.maxDiffsReady = "true";
   } catch (error) {
-    document.documentElement.dataset.aurotroneDiffsError = "true";
+    document.documentElement.dataset.maxDiffsError = "true";
     console.error("Failed to hydrate diff viewer", error);
   }
 }
 
-const disableAutoStartKey = Symbol.for("aurotrone.diffs.disableAutoStart");
+const disableAutoStartKey = Symbol.for("max.diffs.disableAutoStart");
 
 const autoStartDisabled = Boolean(
   (globalThis as typeof globalThis & Record<symbol, unknown>)[disableAutoStartKey],

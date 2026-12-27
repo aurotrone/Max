@@ -1,11 +1,11 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import { createChannelApprovalAuth } from "aurotrone/plugin-sdk/approval-auth-runtime";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import { createChannelApprovalAuth } from "max/plugin-sdk/approval-auth-runtime";
 import {
   createHybridChannelConfigAdapter,
   createScopedDmSecurityResolver,
-} from "aurotrone/plugin-sdk/channel-config-helpers";
-import type { ChannelGatewayContext } from "aurotrone/plugin-sdk/channel-contract";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+} from "max/plugin-sdk/channel-config-helpers";
+import type { ChannelGatewayContext } from "max/plugin-sdk/channel-contract";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
 import {
   waitUntilAbort,
   createMessageReceiptFromOutboundResults,
@@ -14,30 +14,30 @@ import {
   type ChannelMessageSendTextContext,
   type ChannelMessageSendMediaContext,
   type MessageReceiptPartKind,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createConditionalWarningCollector } from "aurotrone/plugin-sdk/channel-policy";
-import { createEmptyChannelDirectoryAdapter } from "aurotrone/plugin-sdk/directory-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { createConditionalWarningCollector } from "max/plugin-sdk/channel-policy";
+import { createEmptyChannelDirectoryAdapter } from "max/plugin-sdk/directory-runtime";
 import {
   channelBlockedPatch,
   channelReadyPatch,
   channelStoppedPatch,
-} from "aurotrone/plugin-sdk/gateway-runtime";
-import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { buildAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/gateway-runtime";
+import { parseStrictNonNegativeInteger } from "max/plugin-sdk/number-runtime";
+import { buildAgentSessionKey } from "max/plugin-sdk/routing";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
+} from "max/plugin-sdk/status-helpers";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeStringEntriesLower,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   chunkTextForOutbound,
   findCodeRegions,
   isInsideCode,
   sanitizeAssistantVisibleText,
-} from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/text-chunking";
 import { listAccountIds, resolveAccount } from "./accounts.js";
 import { SYNOLOGY_CHAT_TEXT_CHUNK_LIMIT, sendHostedFileUrl, sendMessage } from "./client.js";
 import {
@@ -315,7 +315,7 @@ export const synologyChatPlugin = {
     selectionLabel: "Synology Chat (Webhook)",
     detailLabel: "Synology Chat (Webhook)",
     docsPath: "/channels/synology-chat",
-    blurb: "Connect your Synology NAS Chat to Aurotrone",
+    blurb: "Connect your Synology NAS Chat to Max",
     order: 90,
   },
   capabilities: {
@@ -432,7 +432,7 @@ export const synologyChatPlugin = {
       "  Example: `<https://example.com|Click here>` renders as a clickable link.",
       "",
       "**File sharing**: Send files through the media attachment field.",
-      "  Aurotrone freezes the bytes and gives the NAS a short-lived download capability (max 32 MB).",
+      "  Max freezes the bytes and gives the NAS a short-lived download capability (max 32 MB).",
       "",
       "**Limitations**:",
       "- No markdown, bold, italic, or code blocks",

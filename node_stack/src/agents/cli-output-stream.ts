@@ -1,7 +1,7 @@
-import { safeParseJson } from "@aurotrone/normalization-core";
-import { parseDateStringTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { safeParseJson } from "@max/normalization-core";
+import { parseDateStringTimestampMs } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { CliBackendParsedJsonlEvent } from "../plugins/cli-backend.types.js";
 import { prepareAgentRunTerminalReply } from "./agent-run-terminal-reply.js";
@@ -350,7 +350,7 @@ export function createCliJsonlStreamingParser(params: CliJsonlStreamingParserOpt
         return;
       }
     }
-    const interim = parsed.aurotrone_interim_result === true;
+    const interim = parsed.max_interim_result === true;
     if (parsed.type === "result" && !interim && supportsToolEvents) {
       terminalResultCount++;
     }

@@ -1,6 +1,6 @@
-import { collectConfiguredModelRefValues } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { parseModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { collectConfiguredModelRefValues } from "@max/model-catalog-core/configured-model-refs";
+import { parseModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import {
   dedupeProfileIds,
   ensureAuthProfileStore,
@@ -17,7 +17,7 @@ import { resolveEnvApiKey } from "../agents/model-auth-env.js";
 import { isNonSecretApiKeyMarker } from "../agents/model-auth-markers.js";
 import { resolveUsableCustomProviderApiKey } from "../agents/model-auth.js";
 import { normalizeProviderId } from "../agents/model-selection.js";
-import { getRuntimeConfig, type AurotroneConfig } from "../config/config.js";
+import { getRuntimeConfig, type MaxConfig } from "../config/config.js";
 import { normalizePluginsConfig } from "../plugins/config-state.js";
 import { loadManifestMetadataSnapshot } from "../plugins/manifest-contract-eligibility.js";
 import {
@@ -55,7 +55,7 @@ function projectUsageAuthToken(auth: ProviderUsageAuthToken): ProviderUsageAuthT
 type UsageAuthState = {
   signal?: AbortSignal;
   requiredAuthProfileId?: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   agentDir?: string;
   allowAuthProfileStore: boolean;
@@ -233,7 +233,7 @@ function isUsageProviderManifestEligible(params: {
   });
 }
 
-function collectConfiguredCliRuntimeIds(cfg: AurotroneConfig): ReadonlySet<string> {
+function collectConfiguredCliRuntimeIds(cfg: MaxConfig): ReadonlySet<string> {
   const ids = new Set(normalizeProviderIds(collectConfiguredAgentHarnessRuntimes(cfg)));
   for (const ref of collectConfiguredModelRefValues(cfg)) {
     const parsed = parseModelCatalogRef(ref);
@@ -312,7 +312,7 @@ export async function resolveProviderAuths(params: {
   getStore?: () => AuthStore | Promise<AuthStore>;
   store?: AuthStore;
   agentDir?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   onError?: (provider: UsageProviderId, error: unknown) => void;
 }): Promise<ProviderAuth[]> {

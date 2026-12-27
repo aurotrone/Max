@@ -8,8 +8,8 @@ import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import { scanInstalledApps } from "./installed-apps.js";
 
 const redirectedRoots = vi.hoisted(() => new Map<string, string>());
-vi.mock("@aurotrone/fs-safe/walk", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/walk")>();
+vi.mock("@max/fs-safe/walk", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/walk")>();
   return {
     ...actual,
     walkDirectory: ((root, options) => {
@@ -33,7 +33,7 @@ afterEach(() => {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function makeFixtureRoot() {
-  const root = await fs.realpath(tempDirs.make("aurotrone-installed-apps-"));
+  const root = await fs.realpath(tempDirs.make("max-installed-apps-"));
   const applications = path.join(root, "Applications");
   const userApplications = path.join(root, "UserApplications");
   const systemApplications = path.join(root, "SystemApplications");

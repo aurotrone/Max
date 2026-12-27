@@ -43,7 +43,7 @@ describe("media store outside-workspace mapping", () => {
   beforeAll(async () => {
     vi.resetModules();
     ({ saveMediaSource } = await import("./store.js"));
-    tempHome = await createTempHomeEnv("aurotrone-media-store-test-home-");
+    tempHome = await createTempHomeEnv("max-media-store-test-home-");
     home = tempHome.home;
   });
 

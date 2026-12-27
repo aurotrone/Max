@@ -1,9 +1,9 @@
-import type { AgentHarnessSessionForkFailureCode } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessSessionForkFailureCode } from "max/plugin-sdk/agent-harness-runtime";
 import {
   readVisibleSessionTranscriptMessageEntries,
   type SessionTranscriptMessageEntry,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexSessionCatalogControl } from "../session-catalog-types.js";
 import { assertCodexThreadAcceptsDirectInput } from "./protocol-validators.js";
 import type { CodexThread, CodexTurn } from "./protocol.js";
@@ -88,7 +88,7 @@ function resolveCodexUpstreamForkBoundaryFromTurns(params: {
       if (nativeText === undefined) {
         return failure(
           "drift-mismatch",
-          "A message before the fork point contains images or attachments that cannot be verified across Aurotrone and Codex. Fork from a text-only span instead.",
+          "A message before the fork point contains images or attachments that cannot be verified across Max and Codex. Fork from a text-only span instead.",
         );
       }
       const upstreamText = local && readUpstreamUserText(local.message);
@@ -232,7 +232,7 @@ export async function resolveCodexUpstreamForkBoundary(params: {
       if (isOriginal(entry)) {
         return false;
       }
-      const meta = "__aurotrone" in entry.message ? entry.message["__aurotrone"] : undefined;
+      const meta = "__max" in entry.message ? entry.message["__max"] : undefined;
       const blocked = isRecord(meta) ? meta.beforeAgentRunBlocked : undefined;
       return !(
         entry !== target &&

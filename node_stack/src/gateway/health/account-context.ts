@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { inspectChannelAccount } from "../../channels/account-inspection.js";
 import { resolveChannelAccount } from "../../channels/account-resolution.js";
 import { hasConfiguredUnavailableCredentialStatus } from "../../channels/account-snapshot-fields.js";
@@ -7,7 +7,7 @@ import {
   resolveChannelAccountEnabled,
 } from "../../channels/account-summary.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { asBoolean } from "../../utils/boolean.js";
 
@@ -41,7 +41,7 @@ export function buildNonSensitiveProbeFailure(
 
 export async function resolveHealthAccountContext(params: {
   plugin: ChannelPlugin;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
 }): Promise<{
   probeAccount: unknown;

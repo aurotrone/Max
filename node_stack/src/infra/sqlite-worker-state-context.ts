@@ -4,8 +4,8 @@ import {
   withArtifactPreservingStateReads,
   withLiveStateReads,
 } from "../state/artifact-preserving-state-reads.js";
-import type { AurotroneStateIntegrityAdmission } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { withExistingAurotroneStateSchema } from "../state/aurotrone-state-db-schema-policy.js";
+import type { MaxStateIntegrityAdmission } from "../state/max-state-db-async-lifecycle.js";
+import { withExistingMaxStateSchema } from "../state/max-state-db-schema-policy.js";
 import {
   getDatabaseEngineSelection,
   type DatabaseEngineSelection,
@@ -18,15 +18,15 @@ import {
 export type SqliteWorkerStateContext = {
   databaseEngineSelection?: DatabaseEngineSelection;
   environment: NodeJS.ProcessEnv & {
-    AUROTRONE_STATE_DIR: string;
-    AUROTRONE_SUPERVISOR_MODE?: "external";
+    MAX_STATE_DIR: string;
+    MAX_SUPERVISOR_MODE?: "external";
   };
   initializationEnvironment?: NodeJS.ProcessEnv;
   initializationCronDefaultStoreKey?: string;
   initializationAgentPaths?: readonly string[];
   existingSchemaPath?: string;
   gatewayServiceInstallation?: GatewayServiceInstallation;
-  stateIntegrity?: AurotroneStateIntegrityAdmission;
+  stateIntegrity?: MaxStateIntegrityAdmission;
   artifactPreservingReads?: true;
   liveStateReads?: true;
   scheduledMaintenanceSuspension?: SharedArrayBuffer;
@@ -84,7 +84,7 @@ export function sqliteWorkerRequestBytes(
 }
 
 const stateContexts = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteWorkerStateContext"),
+  Symbol.for("max.sqliteWorkerStateContext"),
   () =>
     new AsyncLocalStorage<
       SqliteWorkerStateContext & {
@@ -126,7 +126,7 @@ export function getSqliteWorkerExistingDatabaseIdentity(databasePath: string): s
 }
 
 export function getSqliteWorkerStateIntegrityAdmission():
-  | AurotroneStateIntegrityAdmission
+  | MaxStateIntegrityAdmission
   | undefined {
   return stateContexts.getStore()?.stateIntegrity;
 }
@@ -140,7 +140,7 @@ export function runWithSqliteWorkerStateContext<T>(
       stateContexts.run(context, () =>
         context.existingSchemaPath === undefined
           ? operation()
-          : withExistingAurotroneStateSchema({ path: context.existingSchemaPath }, operation),
+          : withExistingMaxStateSchema({ path: context.existingSchemaPath }, operation),
       ),
     );
   const inspect = () =>

@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import type { GatewaySessionRow } from "../api/types.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -76,7 +76,7 @@ suite.define(() => {
         const after = await gateway.deferNext("sessions.list", finishedQuery);
         const started = await page.evaluate(() => performance.now());
         await openChatSidePanelType(page, "Subagents");
-        const panel = pane.locator("aurotrone-chat-subagents-panel .subagents-desktop");
+        const panel = pane.locator("max-chat-subagents-panel .subagents-desktop");
         const working = panel.locator(".subagents-desktop__row[data-group=active]");
         await gateway.waitForRequest("sessions.list", { match: finishedQuery, after });
         await working.first().waitFor();

@@ -14,7 +14,7 @@ import {
 import { resolveLegacyInheritedAuthAgentId } from "../../agents/legacy-inherited-auth-dir.js";
 import { resolveEnvApiKey } from "../../agents/model-auth-env.js";
 import { resolveUsableCustomProviderApiKey } from "../../agents/model-auth.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { UsageProviderId } from "../../infra/provider-usage.types.js";
 import { listProviderUsagePluginDescriptors } from "../../plugins/provider-runtime.js";
 import { getActivePluginRegistryVersion } from "../../plugins/runtime.js";
@@ -24,7 +24,7 @@ type ResolvedDirectApiKey = { apiKey: string; source: string };
 type ProviderUsageRuntimeSnapshot = {
   agentDir: string;
   agentId: string;
-  configRef: AurotroneConfig;
+  configRef: MaxConfig;
   credentialKey: string;
   providerIds: UsageProviderId[];
   store: AuthProfileStore;
@@ -42,7 +42,7 @@ function sortedRecordEntries<T>(value: Record<string, T> | undefined) {
 }
 
 function fingerprintProviderUsageCredentials(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   directApiKeys: ReadonlyMap<string, ResolvedDirectApiKey>;
   providerIds: readonly UsageProviderId[];
   store: AuthProfileStore;
@@ -73,7 +73,7 @@ function fingerprintProviderUsageCredentials(params: {
 }
 
 function resolveDirectApiKeys(
-  config: AurotroneConfig,
+  config: MaxConfig,
   providerIds: readonly UsageProviderId[],
 ): Map<string, ResolvedDirectApiKey> {
   const directApiKeys = new Map<string, ResolvedDirectApiKey>();
@@ -94,7 +94,7 @@ export function clearProviderUsageRuntimeSnapshot(): void {
 }
 
 export async function getProviderUsageRuntimeSnapshot(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentDir?: string;
   agentId?: string;
   store?: AuthProfileStore;

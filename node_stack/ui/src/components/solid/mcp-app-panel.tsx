@@ -336,7 +336,7 @@ export function McpAppPanel(props: McpAppPanelProps) {
     }
   });
   return (
-    <aurotrone-mcp-app-panel ref={(element) => (host = element)}>
+    <max-mcp-app-panel ref={(element) => (host = element)}>
       <Show when={props.launch}>
         {(launch) => (
           <section class="mcp-app-panel">
@@ -395,6 +395,6 @@ export function McpAppPanel(props: McpAppPanelProps) {
           </section>
         )}
       </Show>
-    </aurotrone-mcp-app-panel>
+    </max-mcp-app-panel>
   );
 }

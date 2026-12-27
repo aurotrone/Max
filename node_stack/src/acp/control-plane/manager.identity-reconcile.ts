@@ -5,8 +5,8 @@ import {
   mergeSessionIdentity,
   resolveRuntimeHandleIdentifiersFromIdentity,
   resolveSessionIdentityFromMeta,
-} from "@aurotrone/acp-core/runtime/session-identity";
-import type { AcpRuntimeHandle } from "@aurotrone/acp-core/runtime/types";
+} from "@max/acp-core/runtime/session-identity";
+import type { AcpRuntimeHandle } from "@max/acp-core/runtime/types";
 import { logVerbose } from "../../globals.js";
 import { withAcpRuntimeErrorBoundary } from "../runtime/errors.js";
 import { isAcpOwnerRepairRequired } from "./manager.runtime-owner.js";

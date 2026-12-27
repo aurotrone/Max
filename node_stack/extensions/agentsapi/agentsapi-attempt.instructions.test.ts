@@ -1,20 +1,20 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { AgentHarnessPreflightError } from "max/plugin-sdk/agent-harness-registration";
 import {
   buildAgentRuntimePlan,
   type AgentHarnessAttemptParamsV2,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { prepareAgentWorkspaceAttachments } from "aurotrone/plugin-sdk/agent-workspace-runtime";
-import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { prepareAgentWorkspaceAttachments } from "max/plugin-sdk/agent-workspace-runtime";
+import { saveMediaBuffer } from "max/plugin-sdk/media-store";
 import {
   loadUserTurnTranscriptRecorderFactoryForTest,
   createMockPluginRegistry,
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { runAgentsApiAttempt } from "./agentsapi-attempt.js";
 import {
@@ -26,7 +26,7 @@ import type { AgentsApiInputFile } from "./agentsapi-client.js";
 import type { AgentsApiToolSurface } from "./agentsapi-tools.js";
 import { createModel } from "./agentsapi.test-support.js";
 
-type HarnessRuntime = typeof import("aurotrone/plugin-sdk/agent-harness-runtime");
+type HarnessRuntime = typeof import("max/plugin-sdk/agent-harness-runtime");
 const {
   fetchWithSsrFGuardMock,
   prepareAgentWorkspaceContextMock,
@@ -37,7 +37,7 @@ const {
   fileMocks,
 } = vi.hoisted(() => ({
   fetchWithSsrFGuardMock:
-    vi.fn<typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
+    vi.fn<typeof import("max/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
   prepareAgentWorkspaceContextMock: vi.fn<HarnessRuntime["prepareAgentWorkspaceContext"]>(),
   watchedSessionsContextMock: vi.fn<HarnessRuntime["prepareWatchedSessionsHarnessContext"]>(),
   openModelContextAsyncMock: vi.fn(async () => ({
@@ -55,14 +55,14 @@ const {
   },
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async () => {
+vi.mock("max/plugin-sdk/agent-harness-runtime", async () => {
   const bootstrap = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/agent-harness-runtime")
-  >("aurotrone/plugin-sdk/agent-harness-runtime");
+    typeof import("max/plugin-sdk/agent-harness-runtime")
+  >("max/plugin-sdk/agent-harness-runtime");
   prepareAgentWorkspaceContextMock.mockImplementation(bootstrap.prepareAgentWorkspaceContext);
   watchedSessionsContextMock.mockImplementation(bootstrap.prepareWatchedSessionsHarnessContext);
   resolvePromptMock.mockImplementation(bootstrap.resolveAgentHarnessBeforePromptBuildResult);
@@ -83,8 +83,8 @@ vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async () => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/agent-sessions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-sessions")>()),
+vi.mock("max/plugin-sdk/agent-sessions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/agent-sessions")>()),
   SessionManager: {
     openAsync: async () => ({ buildSessionContext: () => ({ messages: [] }) }),
     openModelContextAsync: openModelContextAsyncMock,
@@ -151,7 +151,7 @@ vi.mock("./agentsapi-session.js", () => ({
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(async () => {
   const runtime = await vi.importActual<HarnessRuntime>(
-    "aurotrone/plugin-sdk/agent-harness-runtime",
+    "max/plugin-sdk/agent-harness-runtime",
   );
   const files =
     await vi.importActual<typeof import("./agentsapi-files.js")>("./agentsapi-files.js");
@@ -277,7 +277,7 @@ it.each([
   {
     environment: "openai_hosted",
     personality: "friendly",
-    modelProfile: "aurotrone/base",
+    modelProfile: "max/base",
     style: false,
   },
   { environment: "self_hosted", personality: "off", modelProfile: "auto", style: false },
@@ -420,7 +420,7 @@ it.each([false, true])(
     const firstInstructions = fixture.requests[0]?.agent.instructions;
     expect(firstInstructions).toContain("Extra fixture instructions");
     if (blank) {
-      expect(firstInstructions).not.toContain("Aurotrone Agent Workspace Instructions");
+      expect(firstInstructions).not.toContain("Max Agent Workspace Instructions");
     } else {
       expect(firstInstructions).toContain(`### ${instructionsPath}\n\n${original}`);
       expect(
@@ -519,7 +519,7 @@ it("refreshes temporal, delivery, and watched-session context on resumed turns",
   expect(promptFixture.turnInputs[0]).toContain("Current date: 2026-09-25");
   expect(promptFixture.turnInputs[0]).toContain("Time zone: America/Los_Angeles");
   expect(promptFixture.turnInputs[0]).toContain(
-    "Aurotrone delivers your final response automatically to the caller.",
+    "Max delivers your final response automatically to the caller.",
   );
   expect(promptFixture.turnInputs[0]).toContain("Watched fixture session: fixture-one");
   expect(promptFixture.turnInputs[0]).toContain("Fixture prompt");
@@ -588,7 +588,7 @@ async function createFixture(
   overrides: Partial<AgentHarnessAttemptParamsV2> = {},
   pluginConfig: Record<string, unknown> = {},
 ) {
-  const root = tempDirs.make("aurotrone-agentsapi-instructions-");
+  const root = tempDirs.make("max-agentsapi-instructions-");
   const workspace = path.join(root, "gateway-workspace");
   const executionWorkspace = path.join(root, "execution-workspace");
   await fs.mkdir(workspace);

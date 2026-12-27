@@ -1,4 +1,4 @@
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
 import { normalizeEnvVarKey } from "../infra/host-env-security.js";
 import { detectRespawnSupervisor } from "../infra/supervisor-markers.js";
 import { isSecretEgressProxyEnv } from "../secrets/egress-proxy/environment.js";
@@ -8,7 +8,7 @@ import type {
   GatewayServiceEnvironmentValueSource,
 } from "./service-types.js";
 
-const MANAGED_SERVICE_ENV_KEYS_VAR = "AUROTRONE_SERVICE_MANAGED_ENV_KEYS";
+const MANAGED_SERVICE_ENV_KEYS_VAR = "MAX_SERVICE_MANAGED_ENV_KEYS";
 
 type ServiceEnvCommand = Pick<
   GatewayServiceInstallArgs,

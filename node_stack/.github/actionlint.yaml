@@ -39,7 +39,7 @@ paths:
   .github/workflows/ios-release-e2e.yml:
     ignore:
       - '^unexpected key "cache-mode" for "job" section\.'
-  .github/workflows/aurotrone-live-and-e2e-checks-reusable.yml:
+  .github/workflows/max-live-and-e2e-checks-reusable.yml:
     ignore:
       - '^unexpected key "cache-mode" for "job" section\.'
   .github/workflows/package-acceptance.yml:
@@ -49,7 +49,7 @@ paths:
   .github/workflows/control-ui-locale-refresh.yml:
     ignore:
       - 'unexpected key "queue" for "concurrency" section'
-  .github/workflows/aurotrone-performance.yml:
+  .github/workflows/max-performance.yml:
     ignore:
       - '^unexpected key "cache-mode" for "job" section\.'
       - 'unexpected key "queue" for "concurrency" section'
@@ -81,10 +81,10 @@ paths:
   .github/workflows/linux-app-release.yml:
     ignore:
       - 'unexpected key "queue" for "concurrency" section'
-  .github/workflows/aurotrone-release-publish.yml:
+  .github/workflows/max-release-publish.yml:
     ignore:
       - 'unexpected key "queue" for "concurrency" section'
-  .github/workflows/aurotrone-release-promote.yml:
+  .github/workflows/max-release-promote.yml:
     ignore:
       - 'unexpected key "queue" for "concurrency" section'
   .github/workflows/ci-check-testbox.yml:
@@ -111,10 +111,10 @@ paths:
   .github/workflows/ci-check-routine-testbox.yml:
     ignore:
       - 'unexpected key "queue" for "concurrency" section'
-  .github/workflows/aurotrone-release-checks.yml:
+  .github/workflows/max-release-checks.yml:
     ignore:
       - '^unexpected key "cache-mode" for "job" section\.'
-  .github/workflows/aurotrone-release-telegram-qa.yml:
+  .github/workflows/max-release-telegram-qa.yml:
     ignore:
       - '^unexpected key "cache-mode" for "job" section\.'
   .github/workflows/plugin-aurohub-release.yml:
@@ -123,6 +123,6 @@ paths:
   .github/workflows/plugin-npm-release.yml:
     ignore:
       - '^unexpected key "cache-mode" for "job" section\.'
-  .github/workflows/aurotrone-repo-e2e-reusable.yml:
+  .github/workflows/max-repo-e2e-reusable.yml:
     ignore:
       - '^unexpected key "cache-mode" for "job" section\.'

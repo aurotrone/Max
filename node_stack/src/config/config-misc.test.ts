@@ -4,9 +4,9 @@ import { withEnvAsync } from "../test-utils/env.js";
 import { parseConfigPath } from "./config-paths.js";
 import { readConfigFileSnapshot } from "./config.js";
 import { findLegacyConfigIssues } from "./legacy.js";
-import { buildWebSearchProviderConfig, withTempHome, writeAurotroneConfig } from "./test-helpers.js";
+import { buildWebSearchProviderConfig, withTempHome, writeMaxConfig } from "./test-helpers.js";
 import { validateConfigObject, validateConfigObjectRaw } from "./validation.js";
-import { AurotroneSchema } from "./zod-schema.js";
+import { MaxSchema } from "./zod-schema.js";
 
 function issuePaths(issues: Array<{ path: string }>): string[] {
   return issues.map((issue) => issue.path);
@@ -24,7 +24,7 @@ function invalid(result: ReturnType<typeof validateConfigObjectRaw>) {
   return result.issues;
 }
 
-const accepts = (config: unknown) => AurotroneSchema.safeParse(config).success;
+const accepts = (config: unknown) => MaxSchema.safeParse(config).success;
 function validated(config: unknown, raw = false) {
   const result = (raw ? validateConfigObjectRaw : validateConfigObject)(config);
   assert(result.ok);
@@ -39,7 +39,7 @@ async function withSnapshot(
   check: (snapshot: Awaited<ReturnType<typeof readConfigFileSnapshot>>) => void,
 ) {
   await withTempHome(async (home) => {
-    await writeAurotroneConfig(home, config);
+    await writeMaxConfig(home, config);
     check(await readConfigFileSnapshot());
   });
 }
@@ -427,28 +427,28 @@ describe("config strict validation", () => {
       {
         agents: {
           defaults: { sandbox: { perSession: true } },
-          entries: { aurotrone: { sandbox: { perSession: false } } },
+          entries: { max: { sandbox: { perSession: false } } },
         },
       },
       (snap) => {
         expect(snap.valid).toBe(false);
         expect(issuePaths(snap.issues)).toContain("agents.defaults.sandbox");
-        expect(issuePaths(snap.issues)).toContain("agents.entries.aurotrone.sandbox");
+        expect(issuePaths(snap.issues)).toContain("agents.entries.max.sandbox");
         expect(issuePaths(snap.legacyIssues)).not.toContain("agents.defaults.sandbox");
         expect(snap.sourceConfigBeforeMigrations?.agents?.defaults?.sandbox).toEqual({
           perSession: true,
         });
-        expect(snap.sourceConfigBeforeMigrations?.agents?.entries?.aurotrone?.sandbox).toEqual({
+        expect(snap.sourceConfigBeforeMigrations?.agents?.entries?.max?.sandbox).toEqual({
           perSession: false,
         });
-        expect(snap.sourceConfig.agents?.entries?.aurotrone?.sandbox).toEqual({ perSession: false });
+        expect(snap.sourceConfig.agents?.entries?.max?.sandbox).toEqual({ perSession: false });
       },
     );
   });
 
   it("rejects resolved-only gateway.bind aliases as invalid schema values, not legacy", async () => {
-    await withEnvAsync({ AUROTRONE_BIND: "0.0.0.0" }, () =>
-      withSnapshot({ gateway: { bind: "${AUROTRONE_BIND}" } }, (snap) => {
+    await withEnvAsync({ MAX_BIND: "0.0.0.0" }, () =>
+      withSnapshot({ gateway: { bind: "${MAX_BIND}" } }, (snap) => {
         expect(snap.valid).toBe(false);
         expect(snap.legacyIssues).toHaveLength(0);
         expect(issuePaths(snap.issues)).toContain("gateway.bind");

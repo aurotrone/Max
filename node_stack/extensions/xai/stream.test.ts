@@ -1,5 +1,5 @@
-import { streamSimple, type Model } from "aurotrone/plugin-sdk/llm";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { streamSimple, type Model } from "max/plugin-sdk/llm";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { describe, expect, it } from "vitest";
 import { XAI_BASE_URL } from "./model-definitions.js";
 import { resolveFastModeSupport } from "./provider-policy-api.js";
@@ -53,7 +53,7 @@ it.each([
       modelId,
       provider: "xai",
       api: "openai-responses",
-      runtimeId: "aurotrone",
+      runtimeId: "max",
       requestCapabilities: { endpointClass: "xai-native", allowsAnthropicServiceTier: false },
     }),
   ).toBe(supported);

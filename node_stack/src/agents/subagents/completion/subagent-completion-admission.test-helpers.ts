@@ -1,17 +1,17 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, vi } from "vitest";
 import { sha256Hex } from "../../../infra/crypto-digest.js";
 import { loadPendingSessionDeliveries } from "../../../infra/session-delivery-queue-storage.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-  type AurotroneStateDatabase,
-} from "../../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+  type MaxStateDatabase,
+} from "../../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import type { SubagentAnnounceDeliveryResult } from "../announce/subagent-announce-dispatch.js";
 import { SubagentLifecycleController } from "../registry/subagent-registry-lifecycle.js";
@@ -27,10 +27,10 @@ import type { SubagentRunRecord } from "../registry/subagent-registry.types.js";
 import { mutateRequesterCompletionBatch } from "./subagent-completion-admission.store.js";
 
 export async function admitCompletionFixtureDatabase(): Promise<void> {
-  await loadPendingSessionDeliveries(captureAurotroneStateWorkerContext());
+  await loadPendingSessionDeliveries(captureMaxStateWorkerContext());
 }
 
-export function readCompletionSystemEvents(database: AurotroneStateDatabase) {
+export function readCompletionSystemEvents(database: MaxStateDatabase) {
   return database.db
     .prepare("SELECT id FROM delivery_queue_entries WHERE entry_kind = 'systemEvent'")
     .all();
@@ -38,9 +38,9 @@ export function readCompletionSystemEvents(database: AurotroneStateDatabase) {
 
 export function seedSubagentCompletionDelivery(params: {
   subagent: SubagentRunRecord;
-  databaseOptions?: AurotroneStateDatabaseOptions;
+  databaseOptions?: MaxStateDatabaseOptions;
 }): void {
-  runAurotroneStateWriteTransaction((database) => {
+  runMaxStateWriteTransaction((database) => {
     writeSubagentRunValuesInDatabase(database, [bindSubagentRunRecord(params.subagent)], []);
   }, params.databaseOptions);
 }
@@ -53,10 +53,10 @@ export function seedSubagentCompletionOwner(
 }
 
 export async function withSubagentCompletionWorkerState(
-  run: (database: AurotroneStateDatabase) => Promise<void>,
+  run: (database: MaxStateDatabase) => Promise<void>,
 ): Promise<void> {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const database = openAurotroneStateDatabase();
+  await withMaxTestState({ scenario: "minimal" }, async () => {
+    const database = openMaxStateDatabase();
     await admitCompletionFixtureDatabase();
     try {
       await run(database);
@@ -204,7 +204,7 @@ export async function observeRequesterOutcomePublication(
           params.onCommitted?.(receipt);
           if (cut === "committed" && !retainedBeforePublication) {
             retainedBeforePublication = true;
-            process.env.AUROTRONE_STATE_DIR = `${originalStateDir}/replacement-source`;
+            process.env.MAX_STATE_DIR = `${originalStateDir}/replacement-source`;
           }
         },
       });
@@ -244,10 +244,10 @@ export function failedRecords(
 }
 
 export async function reopenCompletionFixtureOwners() {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   subagentRuns.clear();
-  const database = openAurotroneStateDatabase();
+  const database = openMaxStateDatabase();
   for (const [runId, entry] of loadSubagentRegistryFromSqlite()) {
     subagentRuns.set(runId, entry);
   }

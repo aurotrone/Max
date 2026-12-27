@@ -17,11 +17,11 @@ import { useChatSendBrowserFixture } from "./outbox-browser.test-support.ts";
 import { setChatHistoryCursor } from "./session-message-cache.ts";
 
 const runId = "train";
-const seed = { role: "assistant", content: "Earlier answer", __aurotrone: { id: "start", seq: 1 } };
+const seed = { role: "assistant", content: "Earlier answer", __max: { id: "start", seq: 1 } };
 const user = {
   role: "user",
   content: "Which train?",
-  __aurotrone: { id: "input", seq: 2, idempotencyKey: runId + ":user" },
+  __max: { id: "input", seq: 2, idempotencyKey: runId + ":user" },
 };
 useChatSendBrowserFixture();
 
@@ -139,7 +139,7 @@ it("folds the local echo, same-run start and repeated echo into terminal catch-u
   const answer = {
     role: "assistant",
     content: "The train leaves now.",
-    __aurotrone: { id: "answer", seq: 3, runId },
+    __max: { id: "answer", seq: 3, runId },
   };
   host.request.mockResolvedValue({
     sessionId,
@@ -181,7 +181,7 @@ it.each([
 ])("reads fresh history for %s instead of trusting a similar user row", async (variant) => {
   const { host, deliver, reads, settle } = await live();
   const fields: Record<string, unknown> = {};
-  const meta: Record<string, unknown> = { ...user["__aurotrone"] };
+  const meta: Record<string, unknown> = { ...user["__max"] };
   switch (variant) {
     case "cursor":
       setChatHistoryCursor(host, undefined);
@@ -222,7 +222,7 @@ it.each([
       fields.activeRunIds = undefined;
       break;
   }
-  deliver({ ...user, __aurotrone: meta }, fields);
+  deliver({ ...user, __max: meta }, fields);
   await settle();
   expect(reads()).toHaveLength(1);
 });

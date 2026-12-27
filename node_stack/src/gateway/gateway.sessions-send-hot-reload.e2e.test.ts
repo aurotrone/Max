@@ -6,7 +6,7 @@ import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-ss
 import { createDeferred, withTestTimeout } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { readSessionStoreSummaryReadOnly } from "../config/sessions/session-accessor.sqlite-summary.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getActiveGatewayRootWorkHolders } from "../process/gateway-work-admission.js";
 import { deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
@@ -158,15 +158,15 @@ describe("sessions_send across prepared runtime reload", () => {
         workspaceDir: workspace,
         envSnapshot,
       } = await setupGatewayTempHome({
-        prefix: "aurotrone-sessions-reload-",
+        prefix: "max-sessions-reload-",
       });
       cleanups.push(() => fs.rm(home, { recursive: true, force: true }));
       cleanups.push(async () => envSnapshot.restore());
       const configPath = await createGatewayConfigPath(home);
       const token = `reload-proof-${randomUUID()}`;
-      setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", token);
-      deleteTestEnvValue("AUROTRONE_TEST_GATEWAY_OVERRIDE_TOKEN");
-      deleteTestEnvValue("AUROTRONE_TEST_RUNTIME_OVERRIDE_TOKEN");
+      setTestEnvValue("MAX_GATEWAY_TOKEN", token);
+      deleteTestEnvValue("MAX_TEST_GATEWAY_OVERRIDE_TOKEN");
+      deleteTestEnvValue("MAX_TEST_RUNTIME_OVERRIDE_TOKEN");
       const providerConfig = {
         baseUrl: provider.baseUrl,
         apiKey: "test-token-placeholder",
@@ -199,7 +199,7 @@ describe("sessions_send across prepared runtime reload", () => {
           sessions: { visibility: "all" },
           agentToAgent: { enabled: true, allow: ["*"] },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const gateway = await startGatewayWithClient({
         cfg,
         configPath,

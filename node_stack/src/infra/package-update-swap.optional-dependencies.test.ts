@@ -23,20 +23,20 @@ it.each(["absent", "optional-link", "required-link"] as const)(
     const base = dirs.make("native-optional-swap-");
     const project = path.join(base, "global");
     const globalRoot = path.join(project, "5", "node_modules");
-    const packageRoot = path.join(globalRoot, "aurotrone");
+    const packageRoot = path.join(globalRoot, "max");
     const binDir = path.join(base, "bin");
     await writePackageRoot(packageRoot, "1.0.0");
     await fs.mkdir(binDir);
     const installTarget = createPnpmTarget(globalRoot, packageRoot);
     const native = await prepareNativePackageStage({
       installTarget,
-      packageName: "aurotrone",
-      installSpec: "aurotrone@2.0.0",
+      packageName: "max",
+      installSpec: "max@2.0.0",
       globalBinDir: binDir,
       env: {},
     });
     assert.ok(native, "missing native stage");
-    const candidate = path.join(native.projectRoot, "5", "node_modules", "aurotrone");
+    const candidate = path.join(native.projectRoot, "5", "node_modules", "max");
     await writePackageRoot(candidate, "2.0.0");
     const store = path.join(native.projectRoot, "5", ".pnpm");
     const modules = path.join(store, "@p+pty@1.0.0", "node_modules");
@@ -59,7 +59,7 @@ it.each(["absent", "optional-link", "required-link"] as const)(
     await fs.mkdir(imports, { recursive: true });
     await fs.symlink(owner, path.join(imports, "pty"));
     await write(
-      path.join(candidate, "aurotrone.mjs"),
+      path.join(candidate, "max.mjs"),
       'import native from "./node_modules/@p/pty/index.mjs"; console.log(native);',
     );
     if (missing !== "absent") {
@@ -75,7 +75,7 @@ it.each(["absent", "optional-link", "required-link"] as const)(
       () =>
         swapStagedPackageInstall({
           installTarget,
-          packageName: "aurotrone",
+          packageName: "max",
           stage: {
             prefix: native.projectRoot,
             layout: {
@@ -98,7 +98,7 @@ it.each(["absent", "optional-link", "required-link"] as const)(
     } else {
       expect(result).toMatchObject({ status: "committed", step: { exitCode: 0 } });
       expect(
-        (await runFile(process.execPath, [path.join(packageRoot, "aurotrone.mjs")])).stdout.trim(),
+        (await runFile(process.execPath, [path.join(packageRoot, "max.mjs")])).stdout.trim(),
       ).toBe("win32-x64");
       if (missing === "optional-link") {
         const installedModules = path.join(project, path.relative(native.projectRoot, modules));

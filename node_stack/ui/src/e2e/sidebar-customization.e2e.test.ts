@@ -1,5 +1,5 @@
 import path from "node:path";
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
+import { withTimeout } from "@max/fs-safe/advanced";
 import type { Locator } from "playwright";
 import { expect, it } from "vitest";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
@@ -28,10 +28,10 @@ const suite = createControlUiE2eSuite({
     args: ["--disable-features=OverlayScrollbar,OverlayScrollbars"],
   },
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
-const hiddenSessionCatalogsStorageKey = "aurotrone:sidebar:sessions:hidden-catalogs";
+const hiddenSessionCatalogsStorageKey = "max:sidebar:sessions:hidden-catalogs";
 
 async function trimmedTextContents(locator: Locator): Promise<string[]> {
   return (await locator.allTextContents()).map((text) => text.trim());
@@ -165,7 +165,7 @@ suite.define(() => {
           if (width < 900) {
             await navigationDrawerToggle(page).click();
           }
-          const sidebar = page.locator("aurotrone-app-sidebar");
+          const sidebar = page.locator("max-app-sidebar");
           for (const { entry, label } of [
             { entry: "route:systems", label: "Systems" },
             { entry: "plugin:workboard/workboard", label: "Workboard" },
@@ -389,7 +389,7 @@ suite.define(() => {
         try {
           const dir = createControlUiE2eArtifactDir(
             `failure-sidebar-pinning-${visit}`,
-            process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR,
+            process.env.MAX_UI_E2E_DIAGNOSTIC_DIR,
           );
           await withTimeout(
             context.tracing.stop({ path: path.join(dir, "sidebar-pinning.trace.zip") }),
@@ -407,7 +407,7 @@ suite.define(() => {
     try {
       await visitChat("initial");
 
-      const sidebar = page.locator("aurotrone-app-sidebar");
+      const sidebar = page.locator("max-app-sidebar");
       const pinnedItems = sidebar.locator(
         '.sidebar-rail__pin[data-sidebar-entry^="route:"] .nav-item',
       );
@@ -591,7 +591,7 @@ suite.define(() => {
       await openSettingsFromIdentity();
       await expect.poll(() => settingsSidebar.isVisible()).toBe(true);
       await expect.poll(() => settingsSearch.inputValue()).toBe("");
-      await settingsSidebar.getByRole("link", { name: "Ask Aurotrone" }).click();
+      await settingsSidebar.getByRole("link", { name: "Ask Max" }).click();
       await expect.poll(() => new URL(page.url()).pathname).toBe("/custodian");
       await expect
         .poll(() => page.locator(".shell").getAttribute("class"))
@@ -611,7 +611,7 @@ suite.define(() => {
       );
       await expect.poll(() => trimmedTextContents(pinnedItems)).not.toContain("Logbook");
       expect(await pages.getByRole("link", { name: "Workboard", exact: true }).count()).toBe(0);
-      expect(await pages.getByRole("link", { name: "Aurotrone", exact: true }).count()).toBe(0);
+      expect(await pages.getByRole("link", { name: "Max", exact: true }).count()).toBe(0);
       const usage = pages
         .locator(".sidebar-pages__entry")
         .filter({ has: page.getByRole("link", { name: "Usage", exact: true }) });
@@ -753,7 +753,7 @@ suite.define(() => {
           const recoveryScope = "e2e-recovery-scope";
           const sessionKey = "agent:main:main";
           sessionStorage.setItem(
-            `aurotrone.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`,
+            `max.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`,
             JSON.stringify({
               version: 4,
               gatewayOwner,
@@ -779,7 +779,7 @@ suite.define(() => {
         }, controlUiBundledGatewayUrl(suite.server.baseUrl));
 
         await page.goto(`${suite.server.baseUrl}chat`);
-        const sidebar = page.locator("aurotrone-app-sidebar");
+        const sidebar = page.locator("max-app-sidebar");
         await sidebar.locator('[data-navigation-view="sessions"]').click();
         const home = sidebar.locator(".sidebar-footer-bar__home");
         await expect.poll(() => home.isVisible()).toBe(true);
@@ -889,9 +889,9 @@ suite.define(() => {
           },
         });
 
-        const sidebar = page.locator("aurotrone-app-sidebar");
+        const sidebar = page.locator("max-app-sidebar");
         const sidebarUpdate = sidebar.locator(
-          'aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]',
+          'max-sidebar-update-card[data-attention-kind="updateAvailable"]',
         );
         const automationDot = sidebar.locator(".sidebar-rail .sidebar-automations__failed");
         await expect.poll(() => sidebar.locator(".sidebar-issues-button__count").count()).toBe(1);

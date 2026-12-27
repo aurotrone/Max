@@ -6,7 +6,7 @@ read_when:
   - You need the rules behind `--force`, `--pin`, or an install-policy warning
 ---
 
-This page covers `aurotrone plugins install`: every supported source locator,
+This page covers `max plugins install`: every supported source locator,
 the trust and install-policy rules that gate an install, and the marketplace
 surfaces it accepts. It also explains how to enable installed plugins.
 
@@ -38,25 +38,25 @@ Plugin dependencies installed by `templates add` retain the Template batch lease
 live activation of that batch is separate from this single-plugin command.
 
 ```bash
-aurotrone plugins search "calendar"                           # search AuroHub plugins
-aurotrone plugins install @aurotrone/<package>                 # official package from AuroHub
-aurotrone plugins install discord                             # official plugin-id shortcut
-aurotrone plugins install --bundled memory-core               # use the copy included with Aurotrone
-aurotrone plugins install <package>                           # AuroHub by default
-aurotrone plugins install @composio/composio                  # scoped AuroHub package
-aurotrone plugins install aurohub:<package>                   # explicit AuroHub source
-aurotrone plugins install npm:<package>                       # npm only
-aurotrone plugins install npm-pack:<path.tgz>                 # local npm-pack tarball
-aurotrone plugins install git:github.com/<owner>/<repo>       # git repo
-aurotrone plugins install git:github.com/<owner>/<repo>@<ref>
-aurotrone plugins install <path>                              # local path or archive
-aurotrone plugins install -l <path>                           # link instead of copy
-aurotrone plugins install <plugin>@<marketplace>              # marketplace shorthand
-aurotrone plugins install <plugin> --marketplace <name>       # marketplace (explicit)
-aurotrone plugins install <package> --force                   # confirm source / overwrite existing
-aurotrone plugins install npm:<package> --pin                 # pin resolved npm version
-aurotrone plugins install <package> --no-enable               # preserve activation policy
-aurotrone plugins install <package> --acknowledge-install-policy-warning
+max plugins search "calendar"                           # search AuroHub plugins
+max plugins install @max/<package>                 # official package from AuroHub
+max plugins install discord                             # official plugin-id shortcut
+max plugins install --bundled memory-core               # use the copy included with Max
+max plugins install <package>                           # AuroHub by default
+max plugins install @composio/composio                  # scoped AuroHub package
+max plugins install aurohub:<package>                   # explicit AuroHub source
+max plugins install npm:<package>                       # npm only
+max plugins install npm-pack:<path.tgz>                 # local npm-pack tarball
+max plugins install git:github.com/<owner>/<repo>       # git repo
+max plugins install git:github.com/<owner>/<repo>@<ref>
+max plugins install <path>                              # local path or archive
+max plugins install -l <path>                           # link instead of copy
+max plugins install <plugin>@<marketplace>              # marketplace shorthand
+max plugins install <plugin> --marketplace <name>       # marketplace (explicit)
+max plugins install <package> --force                   # confirm source / overwrite existing
+max plugins install npm:<package> --pin                 # pin resolved npm version
+max plugins install <package> --no-enable               # preserve activation policy
+max plugins install <package> --acknowledge-install-policy-warning
 ```
 
 Maintainers testing setup-time installs can override automatic plugin install
@@ -71,11 +71,11 @@ matching host SDK. Use `npm:<package>` to explicitly select the registry instead
 Release builds keep the published plugin layout.
 
 <Warning>
-Package names, including `@aurotrone/*`, scoped names, owner/name forms, and version or tag selectors, install from AuroHub by default without falling back to npm. The only shortcuts are bare plugin ids without a version or tag: bundled ids select the bundled copy, and official ids follow their catalog's declared source order, switching only when a target is unpublished. AuroHub-only plugins stay on AuroHub. Integrity, compatibility, trust, install-policy, and capability-consent failures stop the install without switching sources. Use `npm:<package>` when you deliberately want an external npm package instead. The explicit `aurohub:<package>` form remains available. Treat plugin installs like running code; prefer pinned versions.
+Package names, including `@max/*`, scoped names, owner/name forms, and version or tag selectors, install from AuroHub by default without falling back to npm. The only shortcuts are bare plugin ids without a version or tag: bundled ids select the bundled copy, and official ids follow their catalog's declared source order, switching only when a target is unpublished. AuroHub-only plugins stay on AuroHub. Integrity, compatibility, trust, install-policy, and capability-consent failures stop the install without switching sources. Use `npm:<package>` when you deliberately want an external npm package instead. The explicit `aurohub:<package>` form remains available. Treat plugin installs like running code; prefer pinned versions.
 </Warning>
 
 <Warning>
-AuroHub packages and Aurotrone's bundled/official catalog are trusted install
+AuroHub packages and Max's bundled/official catalog are trusted install
 sources. A new arbitrary npm, `npm-pack:`, git, local path/archive, or
 marketplace source warns and asks before continuing. Noninteractive arbitrary
 installs must pass `--force` after you review and trust the source. The same
@@ -96,30 +96,30 @@ Local copies selected through `plugins.load.paths`, including `--link` installs,
 do not inherit official package trust. `--force` does not change that boundary.
 If a channel requires trusted plugin state, such as its durable ingress queue,
 startup records the refusal and leaves the channel blocked without automatic
-retries. Doctor and `aurotrone update status` show the running Gateway's recorded
+retries. Doctor and `max update status` show the running Gateway's recorded
 failure, including the source and remedy. Install the official npm package or
 AuroHub listing and remove the local override from `plugins.load.paths`, then
 restart the channel.
 
 `plugins search` queries AuroHub for installable `code-plugin` and
-`bundle-plugin` packages (not skills; use `aurotrone skills search` for those).
+`bundle-plugin` packages (not skills; use `max skills search` for those).
 Default `--limit` is 20, capped at 100. It only reads the remote catalog: no
 local state inspection, config mutation, package install, or plugin runtime
 load. Results include the AuroHub package name, family, channel, version,
-summary, and an install hint such as `aurotrone plugins install <package>`.
+summary, and an install hint such as `max plugins install <package>`.
 Unscoped search results include `@latest` so they cannot resolve as bare plugin-id shortcuts.
 Human output adds `v` only to numeric version labels, preserving existing prefixes
 and build names. JSON output keeps the original version values.
 
 <Note>
-Official plugin-id shortcuts and automatic setup installs follow the catalog's declared source order. Package names such as `@aurotrone/discord` select AuroHub directly.
-AuroHub also provides plugin discovery. Aurotrone-owned
-`@aurotrone/*` plugin packages are published on npm again; see the current list
-on [npmjs.com/org/aurotrone](https://www.npmjs.com/org/aurotrone) or the
+Official plugin-id shortcuts and automatic setup installs follow the catalog's declared source order. Package names such as `@max/discord` select AuroHub directly.
+AuroHub also provides plugin discovery. Max-owned
+`@max/*` plugin packages are published on npm again; see the current list
+on [npmjs.com/org/max](https://www.npmjs.com/org/max) or the
 [plugin inventory](/plugins/plugin-inventory). Stable official AuroHub installs
-first try the running Aurotrone version. If that build is unpublished, installation
+first try the running Max version. If that build is unpublished, installation
 falls back to the original catalog candidate and retains its integrity pin. An
-incompatible fallback names the required plugin API or Aurotrone version and asks
+incompatible fallback names the required plugin API or Max version and asks
 you to upgrade or choose an explicit compatible plugin version.
 Fresh beta-channel installs with bare/default or `@latest` intent target the
 installed core's exact beta version for eligible official npm and trusted
@@ -134,7 +134,7 @@ for version-bound plugins).
 The install record retains the requested selector. Exact pins and explicit
 non-`latest` tags keep their targets. Unrelated third-party packages are not pinned
 to the core version. Doctor separately refreshes stale official runtime plugins
-that are bound to the current Aurotrone release cohort; an existing exact npm
+that are bound to the current Max release cohort; an existing exact npm
 pin becomes the exact replacement version on the same registry.
 </Note>
 
@@ -144,21 +144,21 @@ A scoped AuroHub name such as `@scope/plugin` selects the package even if a
 matching local directory exists. AuroHub package names are case-insensitive.
 The same rule applies with a version or tag,
 such as `@scope/plugin@1.2.3` or `@scope/plugin@beta`. To install the local
-directory instead, use `aurotrone plugins install ./@scope/plugin` or
-`aurotrone plugins install file:./@scope/plugin`.
+directory instead, use `max plugins install ./@scope/plugin` or
+`max plugins install file:./@scope/plugin`.
 
 For an unscoped bare name such as `discord`, an existing local file or directory
-still takes precedence. Use `aurotrone plugins install --bundled <id>` to select
-the copy included with Aurotrone from any directory.
+still takes precedence. Use `max plugins install --bundled <id>` to select
+the copy included with Max from any directory.
 
 AuroHub is the default for package specs, including scoped names and optional
 version or tag selectors:
 
 ```bash
-aurotrone plugins install @composio/composio
-aurotrone plugins install aurotrone-codex-app-server
-aurotrone plugins install aurotrone-codex-app-server@1.2.3
-aurotrone plugins install @scope/plugin-name@beta
+max plugins install @composio/composio
+max plugins install max-codex-app-server
+max plugins install max-codex-app-server@1.2.3
+max plugins install @scope/plugin-name@beta
 ```
 
 The explicit `aurohub:<package>` form also works. Bundled and official catalog
@@ -168,15 +168,15 @@ package is missing from AuroHub, installation stops; it does not silently try np
 Use `npm:` to install directly from npm:
 
 ```bash
-aurotrone plugins install npm:aurotrone-codex-app-server
-aurotrone plugins install npm:@aurotrone/discord@2026.5.20
-aurotrone plugins install npm:@scope/plugin-name@1.0.1
+max plugins install npm:max-codex-app-server
+max plugins install npm:@max/discord@2026.5.20
+max plugins install npm:@scope/plugin-name@1.0.1
 ```
 
-Aurotrone checks the advertised plugin API / minimum gateway compatibility before install. When the selected AuroHub version publishes a AuroPack artifact, Aurotrone downloads the versioned npm-pack `.tgz`, verifies the AuroHub digest header and the artifact digest, then installs it through the normal archive path. Older AuroHub versions without AuroPack metadata still install through the legacy package archive verification path. Recorded installs keep their AuroHub source metadata, artifact kind, npm integrity, npm shasum, tarball name, and AuroPack digest facts for later updates.
-Unversioned AuroHub installs keep an unversioned recorded spec so `aurotrone plugins update` can follow newer AuroHub releases; explicit version or tag selectors such as `pkg@1.2.3` and `pkg@beta` remain pinned to that selector.
+Max checks the advertised plugin API / minimum gateway compatibility before install. When the selected AuroHub version publishes a AuroPack artifact, Max downloads the versioned npm-pack `.tgz`, verifies the AuroHub digest header and the artifact digest, then installs it through the normal archive path. Older AuroHub versions without AuroPack metadata still install through the legacy package archive verification path. Recorded installs keep their AuroHub source metadata, artifact kind, npm integrity, npm shasum, tarball name, and AuroPack digest facts for later updates.
+Unversioned AuroHub installs keep an unversioned recorded spec so `max plugins update` can follow newer AuroHub releases; explicit version or tag selectors such as `pkg@1.2.3` and `pkg@beta` remain pinned to that selector.
 
-When legacy metadata supplies `files[]` without an archive digest, Aurotrone verifies the normalized extracted paths and SHA-256 hashes before installing. Harmless archive spellings such as backslash separators may normalize to those paths; missing, changed, or extra files and named unsupported records still fail verification. Root-only records that create no output are ignored. Server-provided paths and generated `_meta.json` metadata remain strictly validated.
+When legacy metadata supplies `files[]` without an archive digest, Max verifies the normalized extracted paths and SHA-256 hashes before installing. Harmless archive spellings such as backslash separators may normalize to those paths; missing, changed, or extra files and named unsupported records still fail verification. Root-only records that create no output are ignored. Server-provided paths and generated `_meta.json` metadata remain strictly validated.
 
 ZIP archives with entry names that differ only by case or Unicode normalization
 are rejected on every platform. AuroHub fallback verification reports the archive
@@ -185,69 +185,69 @@ corrected archive before installation can continue.
 
 ### Config includes and invalid-config repair
 
-If your `plugins` section, or the `plugins.entries.<id>` entry being changed, is backed by a single-file `$include`, `plugins install/update/enable/disable/uninstall` write through to the deepest included file that owns the change and leave `aurotrone.json` untouched. Root includes (every section of a config whose root object authors `$include`), include arrays, includes with sibling overrides, changes spanning several include files, and an include whose own file still authors a nested `$include` are rejected instead of flattening. See [Config includes](/gateway/configuration) for the supported shapes.
+If your `plugins` section, or the `plugins.entries.<id>` entry being changed, is backed by a single-file `$include`, `plugins install/update/enable/disable/uninstall` write through to the deepest included file that owns the change and leave `max.json` untouched. Root includes (every section of a config whose root object authors `$include`), include arrays, includes with sibling overrides, changes spanning several include files, and an include whose own file still authors a nested `$include` are rejected instead of flattening. See [Config includes](/gateway/configuration) for the supported shapes.
 
-If config is invalid before install, `plugins install` normally refuses to proceed and tells you to run `aurotrone doctor --fix` first. Doctor owns [legacy-key migrations](/gateway/doctor#detailed-behavior-and-rationale) and can quarantine invalid plugin entries. Gateway startup and hot reload reject invalid plugin config without running that repair. The only pre-existing-config exception for plugin installation is a narrow bundled-plugin recovery path for plugins that explicitly opt into `aurotrone.install.allowInvalidConfigRecovery`.
+If config is invalid before install, `plugins install` normally refuses to proceed and tells you to run `max doctor --fix` first. Doctor owns [legacy-key migrations](/gateway/doctor#detailed-behavior-and-rationale) and can quarantine invalid plugin entries. Gateway startup and hot reload reject invalid plugin config without running that repair. The only pre-existing-config exception for plugin installation is a narrow bundled-plugin recovery path for plugins that explicitly opt into `max.install.allowInvalidConfigRecovery`.
 
-When the existing host config is valid but the newly installed plugin's own config is absent, Aurotrone records the install disabled instead of writing an invalid enabled entry. Configure `plugins.entries.<id>.config`, then run `aurotrone plugins enable <id>`. If an existing plugin config entry is present but invalid, install fails without rewriting it.
+When the existing host config is valid but the newly installed plugin's own config is absent, Max records the install disabled instead of writing an invalid enabled entry. Configure `plugins.entries.<id>.config`, then run `max plugins enable <id>`. If an existing plugin config entry is present but invalid, install fails without rewriting it.
 
 ### --force confirmation and reinstall vs update
 
-`--force` confirms a non-AuroHub source without prompting. It does not bypass `security.installPolicy` or remaining install safety checks. When the plugin or hook pack is already installed, it also permits replacing the existing install. Use it after reviewing an arbitrary npm, local, archive, git, or marketplace source, or when intentionally reinstalling the same id. For routine upgrades of an already tracked npm plugin, prefer `aurotrone plugins update <id-or-npm-spec>`.
+`--force` confirms a non-AuroHub source without prompting. It does not bypass `security.installPolicy` or remaining install safety checks. When the plugin or hook pack is already installed, it also permits replacing the existing install. Use it after reviewing an arbitrary npm, local, archive, git, or marketplace source, or when intentionally reinstalling the same id. For routine upgrades of an already tracked npm plugin, prefer `max plugins update <id-or-npm-spec>`.
 
 Managed npm installs prepare the package and its dependencies in a private staging directory. Integrity and platform-package checks, install policy, and artifact consent finish before the installed directory is replaced. Rejection or cancellation before publication leaves the previous project unchanged. Upgrades retain generation paths that running plugins may still need for later imports.
 
 When a managed npm plugin lacks package metadata or required dependencies, status
 and management report **install incomplete**. The finding and Doctor give
-`aurotrone plugins install npm:<package-selector> --force`, using the recorded package
+`max plugins install npm:<package-selector> --force`, using the recorded package
 selector when available. A complete plugin can still require consent for
 capabilities you have not accepted. Add
 `--accept-capabilities` only after reviewing that consent request.
 
 If installation ownership ends during a backup copy, cleanup stops and preserves the complete backup and remaining original files. Failed restoration reports the recovery path. Keep those files until you have checked the current install; an older transaction cannot restore over a newer install or use a substituted backup.
 
-For recognized npm project corruption or incomplete install metadata, Aurotrone quarantines the affected `node_modules`, lockfile, and shrinkwrap files outside the staging directory and attempts one rebuild. The reported quarantine path remains available after failure; failed recovery leaves the previous project unchanged.
+For recognized npm project corruption or incomplete install metadata, Max quarantines the affected `node_modules`, lockfile, and shrinkwrap files outside the staging directory and attempts one rebuild. The reported quarantine path remains available after failure; failed recovery leaves the previous project unchanged.
 
-Installing a previously removed plugin replaces its uninstall marker and enables it by default. Reinstalling over an existing disabled installation preserves its `enabled: false`; `--no-enable` also preserves that choice. `--force` does not approve capabilities: when no valid prior acceptance can be reused, review and accept them before the install commits. Use `aurotrone plugins enable <id>` to activate the plugin afterward. See [Capability consent](/plugins/manage-plugins#capability-consent).
+Installing a previously removed plugin replaces its uninstall marker and enables it by default. Reinstalling over an existing disabled installation preserves its `enabled: false`; `--no-enable` also preserves that choice. `--force` does not approve capabilities: when no valid prior acceptance can be reused, review and accept them before the install commits. Use `max plugins enable <id>` to activate the plugin afterward. See [Capability consent](/plugins/manage-plugins#capability-consent).
 
-If you run `plugins install` for a plugin id that is already installed, Aurotrone stops and points you at `plugins update <id-or-npm-spec>` for a normal upgrade, or at `plugins install <package> --force` when you genuinely want to overwrite the current install from a different source. Arbitrary sources still show the interactive provenance warning; noninteractive installs must pass `--force` after review. Trusted AuroHub and Aurotrone-catalog sources do not need it. With `--link`, `--force` confirms the source but does not change the linked-path install mode.
+If you run `plugins install` for a plugin id that is already installed, Max stops and points you at `plugins update <id-or-npm-spec>` for a normal upgrade, or at `plugins install <package> --force` when you genuinely want to overwrite the current install from a different source. Arbitrary sources still show the interactive provenance warning; noninteractive installs must pass `--force` after review. Trusted AuroHub and Max-catalog sources do not need it. With `--link`, `--force` confirms the source but does not change the linked-path install mode.
 
 ### --pin scope
 
 `--pin` applies to npm installs only and records the resolved exact `<name>@<version>`. It is not supported with `git:` installs (pin the ref in the spec instead, e.g. `git:github.com/acme/plugin@v1.2.3`) or with `--marketplace` (marketplace installs persist marketplace source metadata instead of an npm spec).
 
-Later updates of Aurotrone-owned release plugins can restore automatic tracking for
+Later updates of Max-owned release plugins can restore automatic tracking for
 recorded versions no newer than core. This applies to old manual and automatic
 pins; an explicit version supplied to the current update command still wins. See
 [plugin update behavior](/cli/plugins/uninstall-and-update).
 
 ### --acknowledge-install-policy-warning
 
-When `security.installPolicy` returns `warn` in an interactive terminal, Aurotrone prints the reason and findings, then uses the same acknowledgement copy as a suspicious AuroHub release: `type: '<plugin>' to install anyway`. If the fully rendered review exceeds 4,000 characters, Aurotrone stops before prompting; reduce or coalesce the policy output first. A matching answer re-evaluates the staged source before continuing. A declined or non-interactive direct CLI install stops before commit; after review, `--acknowledge-install-policy-warning` explicitly approves every warning for that command invocation. Control UI installs offer **Install anyway** after showing the warning; Gateway API clients can acknowledge the reviewed request with `acknowledgeInstallPolicyWarning: true`. Automatic installs do not approve policy warnings themselves. For a managed surface without an explicit acknowledgment step, rerun the equivalent direct CLI command when one exists, or change `security.installPolicy` to return `allow` for the reviewed request before retrying the managed flow. Every approved warning is re-evaluated before continuing. Neither acknowledgement nor `--force` overrides `block` or a policy failure.
+When `security.installPolicy` returns `warn` in an interactive terminal, Max prints the reason and findings, then uses the same acknowledgement copy as a suspicious AuroHub release: `type: '<plugin>' to install anyway`. If the fully rendered review exceeds 4,000 characters, Max stops before prompting; reduce or coalesce the policy output first. A matching answer re-evaluates the staged source before continuing. A declined or non-interactive direct CLI install stops before commit; after review, `--acknowledge-install-policy-warning` explicitly approves every warning for that command invocation. Control UI installs offer **Install anyway** after showing the warning; Gateway API clients can acknowledge the reviewed request with `acknowledgeInstallPolicyWarning: true`. Automatic installs do not approve policy warnings themselves. For a managed surface without an explicit acknowledgment step, rerun the equivalent direct CLI command when one exists, or change `security.installPolicy` to return `allow` for the reviewed request before retrying the managed flow. Every approved warning is re-evaluated before continuing. Neither acknowledgement nor `--force` overrides `block` or a policy failure.
 
 If a plugin you published on AuroHub is hidden or blocked by a registry scan, use the publisher steps in [AuroHub publishing](/aurohub/publishing). This flag does not ask AuroHub to rescan the plugin or make a blocked release public. The deprecated `--dangerously-force-unsafe-install` flag remains a no-op.
 
 ### AuroHub security audit
 
-Community AuroHub installs check the selected release's trust record before downloading. Aurotrone prints the outcome, exact audit overview, and details link. A Review outcome is informational and installation continues. If AuroHub disables download or returns a blocking moderation outcome, Aurotrone refuses the release. Direct official AuroHub plugin installs and bundled Aurotrone plugin sources bypass this release-trust check. When a Template installs a plugin, the Template flow checks release trust for official packages too and requires separate acknowledgement for Review outcomes.
+Community AuroHub installs check the selected release's trust record before downloading. Max prints the outcome, exact audit overview, and details link. A Review outcome is informational and installation continues. If AuroHub disables download or returns a blocking moderation outcome, Max refuses the release. Direct official AuroHub plugin installs and bundled Max plugin sources bypass this release-trust check. When a Template installs a plugin, the Template flow checks release trust for official packages too and requires separate acknowledgement for Review outcomes.
 
 ### Hook packs and npm specs
 
-`plugins install` is also the install surface for hook packs that expose `aurotrone.hooks` in `package.json`. Use `aurotrone hooks` for filtered hook visibility and per-hook enablement, not package installation.
+`plugins install` is also the install surface for hook packs that expose `max.hooks` in `package.json`. Use `max hooks` for filtered hook visibility and per-hook enablement, not package installation.
 
-Npm specs are **registry-only** (package name plus optional **exact version** or **dist-tag**). Git/URL/file specs and semver ranges are rejected. Dependency installs run in one managed npm project per plugin with `--ignore-scripts` for safety, even when your shell has global npm install settings. Registry lookups and installs use Aurotrone-owned directories. Configure your registry through user or global npm settings, or through environment variables. A project `.npmrc` in the directory where you run the command isn't used. Managed plugin npm projects inherit the npm-compatible parts of Aurotrone's dependency overrides. pnpm parent-child selectors are skipped; npm aliases remain unless the installed npm version rejects them.
+Npm specs are **registry-only** (package name plus optional **exact version** or **dist-tag**). Git/URL/file specs and semver ranges are rejected. Dependency installs run in one managed npm project per plugin with `--ignore-scripts` for safety, even when your shell has global npm install settings. Registry lookups and installs use Max-owned directories. Configure your registry through user or global npm settings, or through environment variables. A project `.npmrc` in the directory where you run the command isn't used. Managed plugin npm projects inherit the npm-compatible parts of Max's dependency overrides. pnpm parent-child selectors are skipped; npm aliases remain unless the installed npm version rejects them.
 
 Use `npm:<package>` for npm resolution. Package specs without a source prefix
 default to AuroHub. Bare plugin ids without a version or tag can select a bundled
 plugin or official catalog entry.
 
-Package names such as `@aurotrone/discord` and `@aurotrone/discord@2026.5.20` install from AuroHub even when a bundled plugin has the same package name. Use `aurotrone plugins install npm:@aurotrone/discord@2026.5.20 --pin` for an exact npm install.
+Package names such as `@max/discord` and `@max/discord@2026.5.20` install from AuroHub even when a bundled plugin has the same package name. Use `max plugins install npm:@max/discord@2026.5.20 --pin` for an exact npm install.
 
-Unversioned npm specs and `@latest` stay on the stable track. Aurotrone date-stamped correction versions such as `2026.5.3-1` count as stable for this check. If npm resolves either form to a prerelease, Aurotrone stops and asks you to opt in explicitly with a prerelease tag (`@beta`/`@rc`) or an exact prerelease version (`@1.2.3-beta.4`).
+Unversioned npm specs and `@latest` stay on the stable track. Max date-stamped correction versions such as `2026.5.3-1` count as stable for this check. If npm resolves either form to a prerelease, Max stops and asks you to opt in explicitly with a prerelease tag (`@beta`/`@rc`) or an exact prerelease version (`@1.2.3-beta.4`).
 
-For npm installs without an exact version (`npm:<package>` or `npm:<package>@latest`), Aurotrone checks the resolved package metadata before install. If the latest stable package requires a newer Aurotrone plugin API or minimum host version, Aurotrone inspects older stable versions and installs the newest compatible release instead. Exact versions and explicit non-`latest` dist-tags stay strict: an incompatible selection fails and asks you to upgrade Aurotrone or choose a compatible version.
+For npm installs without an exact version (`npm:<package>` or `npm:<package>@latest`), Max checks the resolved package metadata before install. If the latest stable package requires a newer Max plugin API or minimum host version, Max inspects older stable versions and installs the newest compatible release instead. Exact versions and explicit non-`latest` dist-tags stay strict: an incompatible selection fails and asks you to upgrade Max or choose a compatible version.
 
-If a bare install spec without a version or tag matches an official plugin id (for example `diffs`), Aurotrone installs the catalog entry directly. To install a package with the same name from a specific registry, use
+If a bare install spec without a version or tag matches an official plugin id (for example `diffs`), Max installs the catalog entry directly. To install a package with the same name from a specific registry, use
 `npm:diffs` or `aurohub:diffs`. A scoped npm package also needs the prefix,
 for example `npm:@scope/diffs`.
 
@@ -255,23 +255,23 @@ for example `npm:@scope/diffs`.
 
 Use `git:<repo>` to install directly from a git repository. Supported forms: `git:github.com/owner/repo`, `git:owner/repo`, full `https://`, `ssh://`, `git://`, `file://`, and `git@host:owner/repo.git` clone URLs. Add `@<ref>` or `#<ref>` to check out a branch, tag, or commit before install.
 
-For a local checkout, run `aurotrone plugins install git:./my-plugin --force` from its parent directory. Use `git:../my-plugin` from a sibling directory.
+For a local checkout, run `max plugins install git:./my-plugin --force` from its parent directory. Use `git:../my-plugin` from a sibling directory.
 In `git:./checkouts/@acme/demo@v1`, `@acme` is a directory and `v1` is the ref. Omit `@v1` to install the default branch.
-If the tag itself contains `@`, put `#` before it: `aurotrone plugins install 'git:./demo#demo@1.2.3' --force`.
+If the tag itself contains `@`, put `#` before it: `max plugins install 'git:./demo#demo@1.2.3' --force`.
 
-Git installs clone into a temporary directory, check out the requested ref when present, then use the normal plugin directory installer, so manifest validation, operator install policy, package-manager install work, and install records behave like npm installs. Recorded git installs include the source URL/ref plus the resolved commit so `aurotrone plugins update` can re-resolve the source later.
+Git installs clone into a temporary directory, check out the requested ref when present, then use the normal plugin directory installer, so manifest validation, operator install policy, package-manager install work, and install records behave like npm installs. Recorded git installs include the source URL/ref plus the resolved commit so `max plugins update` can re-resolve the source later.
 
 A Git install with consistent recorded provenance is reported as `third-party-git`, not `provenance-invalid`. Pinning a commit identifies the selected revision; it does not grant official-plugin authority or permit hook agent turns.
 
-Reinstalling the same Git source and ref without `--force` refuses an existing managed checkout, even if the repository now declares a different plugin id. Use `aurotrone plugins update <id>` for a tracked upgrade, or `aurotrone plugins install git:<repo>@<ref> --force` to intentionally reinstall the same plugin id. `--force` does not migrate an existing install record to a different plugin id.
+Reinstalling the same Git source and ref without `--force` refuses an existing managed checkout, even if the repository now declares a different plugin id. Use `max plugins update <id>` for a tracked upgrade, or `max plugins install git:<repo>@<ref> --force` to intentionally reinstall the same plugin id. `--force` does not migrate an existing install record to a different plugin id.
 
-After a managed host switches releases, Aurotrone refreshes Git plugin host links in the active profile and keeps each checkout and commit. Managed hosts are Git releases and Aurotrone.app's runtime builds in the same state directory; links to any other folder stay unchanged. A Gateway started from an Aurotrone.app build moves these links to that build; Doctor run from the app's terminal command leaves them unchanged, because the app's service can still run an older build. Run `aurotrone doctor --fix` for the affected profile from the current release, then restart its Gateway.
+After a managed host switches releases, Max refreshes Git plugin host links in the active profile and keeps each checkout and commit. Managed hosts are Git releases and Max.app's runtime builds in the same state directory; links to any other folder stay unchanged. A Gateway started from an Max.app build moves these links to that build; Doctor run from the app's terminal command leaves them unchanged, because the app's service can still run an older build. Run `max doctor --fix` for the affected profile from the current release, then restart its Gateway.
 
-After installing from git, use `aurotrone plugins inspect <id> --runtime --json` to verify runtime registrations such as gateway methods and CLI commands. If the plugin registered a CLI root with `api.registerCli`, run that command directly through the Aurotrone root CLI, for example `aurotrone demo-plugin ping`.
+After installing from git, use `max plugins inspect <id> --runtime --json` to verify runtime registrations such as gateway methods and CLI commands. If the plugin registered a CLI root with `api.registerCli`, run that command directly through the Max root CLI, for example `max demo-plugin ping`.
 
 ### Archives
 
-Supported archives: `.zip`, `.tgz`, `.tar.gz`, `.tar`. Native Aurotrone plugin archives must contain a valid `aurotrone.plugin.json` at the extracted plugin root; archives that only contain `package.json` are rejected before Aurotrone writes install records.
+Supported archives: `.zip`, `.tgz`, `.tar.gz`, `.tar`. Native Max plugin archives must contain a valid `max.plugin.json` at the extracted plugin root; archives that only contain `package.json` are rejected before Max writes install records.
 
 Use `npm-pack:<path.tgz>` when the file is an npm-pack tarball and you want
 the same per-plugin managed npm project path used by registry installs,
@@ -279,8 +279,8 @@ including `package-lock.json` verification, hoisted dependency scanning,
 and npm install records. Plain archive paths still install as local
 archives under the plugin extensions root.
 
-For registered archive plugins in the extensions root, `aurotrone doctor --fix`
-repairs stale or dangling `node_modules/aurotrone` host links using the installed
+For registered archive plugins in the extensions root, `max doctor --fix`
+repairs stale or dangling `node_modules/max` host links using the installed
 package. This repair does not require the original archive or reinstall the plugin.
 
 Claude marketplace installs are also supported.
@@ -290,17 +290,17 @@ Claude marketplace installs are also supported.
 Use `plugin@marketplace` shorthand when the marketplace name exists in Claude's local registry cache at `~/.claude/plugins/known_marketplaces.json`:
 
 ```bash
-aurotrone plugins marketplace list <marketplace-name>
-aurotrone plugins install <plugin-name>@<marketplace-name>
+max plugins marketplace list <marketplace-name>
+max plugins install <plugin-name>@<marketplace-name>
 ```
 
 Use `--marketplace` to pass the marketplace source explicitly:
 
 ```bash
-aurotrone plugins install <plugin-name> --marketplace <marketplace-name>
-aurotrone plugins install <plugin-name> --marketplace <owner/repo>
-aurotrone plugins install <plugin-name> --marketplace https://github.com/<owner>/<repo>
-aurotrone plugins install <plugin-name> --marketplace ./my-marketplace
+max plugins install <plugin-name> --marketplace <marketplace-name>
+max plugins install <plugin-name> --marketplace <owner/repo>
+max plugins install <plugin-name> --marketplace https://github.com/<owner>/<repo>
+max plugins install <plugin-name> --marketplace ./my-marketplace
 ```
 
 Marketplace plugin names are case-sensitive after trimming surrounding whitespace.
@@ -318,7 +318,7 @@ listing and operations on uniquely named plugins remain available.
 
   </Tab>
   <Tab title="Remote marketplace rules">
-    For remote marketplaces loaded from GitHub or git, plugin entries must stay inside the cloned marketplace repo. Aurotrone accepts relative path sources from that repo and rejects HTTP(S), absolute-path, git, GitHub, and other non-path plugin sources from remote manifests.
+    For remote marketplaces loaded from GitHub or git, plugin entries must stay inside the cloned marketplace repo. Max accepts relative path sources from that repo and rejects HTTP(S), absolute-path, git, GitHub, and other non-path plugin sources from remote manifests.
   </Tab>
 </Tabs>
 
@@ -329,9 +329,9 @@ source. To install a local directory or archive whose name starts with one of
 these prefixes, use an explicit path such as `./npm:my-plugin` or
 `file:./npm:my-plugin`.
 
-For local paths and archives, Aurotrone auto-detects:
+For local paths and archives, Max auto-detects:
 
-- native Aurotrone plugins (`aurotrone.plugin.json`)
+- native Max plugins (`max.plugin.json`)
 - Agent Plugins bundles (root `plugin.json` declaring the [Agent Plugins](https://agent-plugins.org) `$schema`)
 - Codex-compatible bundles (`.codex-plugin/plugin.json`)
 - Claude-compatible bundles (`.claude-plugin/plugin.json`, or the default Claude component layout when that manifest file is absent)
@@ -340,7 +340,7 @@ For local paths and archives, Aurotrone auto-detects:
 Managed local installs must be plugin directories or archives. Standalone `.js`,
 `.mjs`, `.cjs`, and `.ts` plugin files are not copied into the managed plugin
 root by `plugins install`, nor loaded by placing them directly in
-`~/.aurotrone/extensions` or `<workspace>/.aurotrone/extensions`; those
+`~/.max/extensions` or `<workspace>/.max/extensions`; those
 auto-discovered roots load plugin package or bundle directories, and skip
 top-level script files as local helpers. List standalone files explicitly in
 `plugins.load.paths` instead.
@@ -353,7 +353,7 @@ Use `-l`/`--link` to point at a local plugin directory without copying it (adds
 to `plugins.load.paths`):
 
 ```bash
-aurotrone plugins install -l ./my-plugin
+max plugins install -l ./my-plugin
 ```
 
 `--link` is not supported with `--marketplace` or `git:` installs, and it
@@ -370,7 +370,7 @@ as typed.
 <Note>
 Workspace-origin plugins discovered from a workspace extensions root are not
 imported or executed until they are explicitly enabled. For local development,
-run `aurotrone plugins enable <plugin-id>` or set
+run `max plugins enable <plugin-id>` or set
 `plugins.entries.<plugin-id>.enabled: true`; if your config uses
 `plugins.allow`, include the same plugin id there too. This rule
 also applies when channel setup explicitly targets a workspace-origin plugin for
@@ -389,8 +389,8 @@ Use `--pin` on npm installs to save the resolved exact spec (`name@version`) in 
 Enable one or more installed plugins in the order supplied:
 
 ```bash
-aurotrone plugins enable codex cua-computer
-aurotrone plugins enable <ids...> --accept-capabilities
+max plugins enable codex cua-computer
+max plugins enable <ids...> --accept-capabilities
 ```
 
 Each plugin keeps its own policy and capability-consent checks. The command stops
@@ -398,7 +398,7 @@ at the first failure; earlier successful enables remain committed, and later IDs
 are not processed. With a local Gateway running, it applies each change through
 that Gateway. Otherwise, changes are saved for the next Gateway start.
 
-`aurotrone plugins disable <ids...>` follows the same input order and stops at
+`max plugins disable <ids...>` follows the same input order and stops at
 the first failure, keeping earlier changes. Both commands preserve repeated IDs;
 each operation sees the config committed by the previous one.
 

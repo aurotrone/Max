@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import {
   isSessionEntryDataSql,
@@ -17,7 +17,7 @@ import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import { createReplyOperation } from "../../sessions/session-controller.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { buildAgentSessionPatch } from "../server-methods/agent-session-patch.js";
 import { persistAgentSessionPhase } from "./agent-session-persist.js";
 
@@ -26,7 +26,7 @@ const withPersistFixture = (
   role: GatewayOperatorRoleDefinition,
   body: (params: PersistParams, profileId: string) => Promise<void>,
 ) =>
-  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
+  withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
     const profile = ensureProfileForEmail("session-creator@example.com");
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
     const storePath = state.statePath("agents", "main", "sessions", "sessions.json");

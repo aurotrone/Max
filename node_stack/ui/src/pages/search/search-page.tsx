@@ -1,6 +1,6 @@
-import { isGatewayProtocolResponseError } from "@aurotrone/gateway-client/browser";
-import { parseModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isGatewayProtocolResponseError } from "@max/gateway-client/browser";
+import { parseModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import {
   Errored,
   For,
@@ -486,7 +486,7 @@ export function SearchPage() {
   const disabled = () => !canEdit() || busy() || !configState().configSnapshot;
 
   return (
-    <aurotrone-search-page>
+    <max-search-page>
       <SettingsPageHeader title={t("tabs.search")} subtitle={t("subtitles.search")} />
       <SettingsWorkspace>
         <SettingsPage>
@@ -773,14 +773,14 @@ export function SearchPage() {
           </Loading>
         </SettingsPage>
       </SettingsWorkspace>
-    </aurotrone-search-page>
+    </max-search-page>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-search-page": HTMLAttributes<HTMLElement>;
+      "max-search-page": HTMLAttributes<HTMLElement>;
     }
   }
 }

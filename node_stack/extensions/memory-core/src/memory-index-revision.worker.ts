@@ -1,8 +1,8 @@
-import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+import type { EngineConnection } from "max/plugin-sdk/database-engine-worker-runtime";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 
 export function advanceMemoryIndexRevision(db: EngineConnection): void {
   executeSqliteQuerySync(

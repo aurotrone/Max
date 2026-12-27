@@ -1,18 +1,18 @@
 import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import {
   appendTranscriptEvent,
   loadSessionEntry,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { deriveGatewaySessionLifecycleSnapshot } from "../../gateway/session-lifecycle-projection.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { resolveSession } from "./session.js";
 
 describe("resolveSession with a yielded parent", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-yielded-parent-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "max-yielded-parent-");
   let stateDir: string;
   let storePath: string;
 
@@ -25,7 +25,7 @@ describe("resolveSession with a yielded parent", () => {
     const agentId = "main";
     const sessionKey = "agent:main:main";
     const parentSessionId = "parent-session-0001";
-    const cfg = { session: { store: storePath } } as AurotroneConfig;
+    const cfg = { session: { store: storePath } } as MaxConfig;
     const startedAt = Date.now() - 60_000;
     const yieldedAt = startedAt + 20_000;
 
@@ -59,9 +59,9 @@ describe("resolveSession with a yielded parent", () => {
       { agentId, sessionKey, storePath },
       {
         sessionId: parentSessionId,
-        sessionFile: `sqlite:main:${parentSessionId}:${resolveAurotroneAgentSqlitePath({
+        sessionFile: `sqlite:main:${parentSessionId}:${resolveMaxAgentSqlitePath({
           agentId,
-          env: { AUROTRONE_STATE_DIR: stateDir },
+          env: { MAX_STATE_DIR: stateDir },
         })}`,
         updatedAt: yieldedAt,
         startedAt,

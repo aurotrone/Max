@@ -1,13 +1,13 @@
-# SearXNG Aurotrone plugin
+# SearXNG Max plugin
 
-Official Aurotrone plugin for SearXNG.
+Official Max plugin for SearXNG.
 
 ## Install
 
 ```sh
-aurotrone plugins install @aurotrone/searxng-plugin
+max plugins install @max/searxng-plugin
 ```
 
 ## Docs
 
-See `docs/tools/searxng-search.md` in the Aurotrone repository, or the published docs at `https://docs.aurotrone.ai/tools/searxng-search`.
+See `docs/tools/searxng-search.md` in the Max repository, or the published docs at `https://docs.max.ai/tools/searxng-search`.

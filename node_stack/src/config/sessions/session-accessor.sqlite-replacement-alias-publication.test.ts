@@ -2,12 +2,12 @@ import "./session-accessor.sqlite-replacement-publication.test-support.js";
 import { expect, it } from "vitest";
 import { createSessionRowProjection } from "../../gateway/session-row-projection.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { readPreparedSessionEntryChange } from "./session-accessor.sqlite-entry-cache-publication.js";
 import {
   projectSessionSharingEntry,
@@ -32,8 +32,8 @@ const { getReplacementPublicationDelivery } =
 const delivery = getReplacementPublicationDelivery();
 
 it("persists and publishes a snapshot restored by a later canonical replacement", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
+  await withMaxTestState({ scenario: "minimal" }, async () => {
+    const database = openMaxAgentDatabase({ agentId: "main" });
     const sessionKey = "agent:main:replacement-restored-snapshot";
     const entry = {
       sessionId: "replacement-restored-snapshot",
@@ -69,8 +69,8 @@ it("persists and publishes a snapshot restored by a later canonical replacement"
         label: "final",
         skillsSnapshot: { prompt: "old" },
       });
-      await closeAurotroneAgentDatabaseByPathAsync(database.path);
-      const reopened = openAurotroneAgentDatabase({ agentId: "main", path: database.path });
+      await closeMaxAgentDatabaseByPathAsync(database.path);
+      const reopened = openMaxAgentDatabase({ agentId: "main", path: database.path });
       expect(readExactSessionEntryRow(reopened, sessionKey)?.entry).toMatchObject({
         label: "final",
         skillsSnapshot: { prompt: "old" },
@@ -82,8 +82,8 @@ it("persists and publishes a snapshot restored by a later canonical replacement"
 });
 
 it("preserves shared-window exclusion provenance across canonical replacements", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
+  await withMaxTestState({ scenario: "minimal" }, async () => {
+    const database = openMaxAgentDatabase({ agentId: "main" });
     const a = "agent:main:replacement-window-a";
     const b = "agent:main:replacement-window-b";
     const entry = { sessionId: "shared", updatedAt: 1 };
@@ -124,8 +124,8 @@ it("preserves shared-window exclusion provenance across canonical replacements",
 it.each([false, true])(
   "publishes rehomed membership while preserving newer native metadata (%s)",
   async (newerNative) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+    await withMaxTestState({ scenario: "minimal" }, async () => {
+      const database = openMaxAgentDatabase({ agentId: "main" });
       const sessionKey = "agent:main:replacement-member-target";
       const aliasKey = "agent:main:replacement-member-alias";
       const entry = {
@@ -158,7 +158,7 @@ it.each([false, true])(
           },
         );
       }
-      const identity = readAurotroneAgentDatabaseIdentity(database).identity;
+      const identity = readMaxAgentDatabaseIdentity(database).identity;
       if (typeof identity !== "string") {
         throw new Error("Expected durable fixture");
       }
@@ -236,8 +236,8 @@ it.each([false, true])(
 it.each([false, true])(
   "retires a removed alias before observers without replacing a newer alias (%s)",
   async (recreated) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+    await withMaxTestState({ scenario: "minimal" }, async () => {
+      const database = openMaxAgentDatabase({ agentId: "main" });
       const key = "agent:main:alias-survivor";
       const alias = "agent:main:alias-retired";
       const entry = { sessionId: "alias-generation", updatedAt: 1 };

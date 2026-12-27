@@ -1,12 +1,12 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, test } from "vitest";
 import { SqliteBoardStore } from "../boards/sqlite-board-store.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.entry.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../state/max-agent-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { boardStore } from "./board-store.js";
 import { onceMessage, rpcReq, testState, writeSessionStore } from "./test-helpers.js";
@@ -67,7 +67,7 @@ test("dashboard defaults persist for another client and clear without changing t
   });
 
   const target = resolveSqliteTargetFromSessionStorePath(storePath, { agentId: "main" });
-  await closeAurotroneAgentDatabaseByPathAsync(target.path);
+  await closeMaxAgentDatabaseByPathAsync(target.path);
   await withClient(["operator.read"], async (ws) => {
     const described = await request<{ session: BoardSession }>(ws, "sessions.describe", { key });
     expect(described.session.boardPresentation).toBe("expanded");
@@ -93,7 +93,7 @@ test("dashboard defaults persist for another client and clear without changing t
     });
     expect(cleared.entry.boardFace).toBe("dashboard");
     expect(cleared.entry.boardPresentation).toBeUndefined();
-    await closeAurotroneAgentDatabaseByPathAsync(target.path);
+    await closeMaxAgentDatabaseByPathAsync(target.path);
     const entry = loadSessionEntry({ agentId: "main", sessionKey: key, storePath });
     expect(entry?.boardFace).toBe("dashboard");
     expect(entry).not.toHaveProperty("boardPresentation");
@@ -151,9 +151,9 @@ test("sessions.list filters dashboard sessions by board existence instead of sav
 });
 
 test("sessions.list ignores a same-owner sentinel board in an unselected store", async () => {
-  const rootStateDir = expectDefined(process.env.AUROTRONE_STATE_DIR, "gateway state directory");
+  const rootStateDir = expectDefined(process.env.MAX_STATE_DIR, "gateway state directory");
   const stateDir = path.join(rootStateDir, "board-selected-store-later");
-  await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
     const firstPath = path.join(stateDir, "a-first.sqlite");
     const laterPath = path.join(stateDir, "z-later.sqlite");
     for (const [storePath, sessionId] of [

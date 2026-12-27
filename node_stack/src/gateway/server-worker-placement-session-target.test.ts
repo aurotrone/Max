@@ -6,7 +6,7 @@ import {
   resetConfigRuntimeState,
   setRuntimeConfigSnapshot,
 } from "../config/config.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resolveSessionStorePathCore } from "../config/sessions.js";
 import {
   loadExactSessionEntryReadOnly,
@@ -17,8 +17,8 @@ import { memorySessionActorOwners } from "../config/sessions/session-actor-memor
 import { createSessionActorReplica } from "../config/sessions/session-actor-replica.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import * as publications from "../state/session-repository-workspaces.publication.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
@@ -63,7 +63,7 @@ const createWorktree = (name: string, ownerId: string) =>
 async function createActor(sessionKey: string, entry: InternalSessionEntry) {
   const owner = memorySessionActorOwners.get({
     agentId: "main",
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main" }),
   });
   const actor = await owner.acquire(
     { database: owner.identity, sessionKey },
@@ -117,7 +117,7 @@ const syntheticWorktree = (id: string) => ({ id, branch: "synthetic", repoRoot: 
 function withTargetState(
   name: string,
   run: () => Promise<void>,
-  config: AurotroneConfig = { agents: { entries: { main: {} } } },
+  config: MaxConfig = { agents: { entries: { main: {} } } },
 ) {
   return withStateDirEnv(name, () => {
     setRuntimeConfigSnapshot(config, config);
@@ -236,7 +236,7 @@ test("refreshes stale repository selection after checkpoint drain", () =>
     const created = await repositories.create({
       agentId: REQUEST.agentId,
       sessionKey: REQUEST.sessionKey,
-      url: "https://github.com/aurotrone/fixture.git",
+      url: "https://github.com/max/fixture.git",
       assertCurrent: () => {},
     });
     const bound = await repositories.bindBase({
@@ -257,7 +257,7 @@ test("refreshes stale repository selection after checkpoint drain", () =>
     const accepted = await repositories.acceptCheckpoint({
       workspaceId: bound.workspaceId,
       expectedRevision: bound.revision,
-      checkpointRef: "refs/aurotrone/worker-results/selected-next",
+      checkpointRef: "refs/max/worker-results/selected-next",
       manifestHash: `sha256:${"c".repeat(64)}`,
       assertCurrent: () => {},
     });
@@ -268,7 +268,7 @@ test("refreshes stale repository selection after checkpoint drain", () =>
     refreshed.assertCurrent();
     expect(refreshed.workspace).toEqual({ kind: "repository", repository: accepted });
 
-    const database = openAurotroneStateDatabase();
+    const database = openMaxStateDatabase();
     const placements = createWorkerSessionPlacementStore({ database });
     const environment = { environmentId: "repository-selection-worker", ownerEpoch: 1 };
     seedAttachedPlacementEnvironment(database, { ...environment, sessionId: REQUEST.sessionId });
@@ -294,7 +294,7 @@ test("refreshes stale repository selection after checkpoint drain", () =>
           drained = await repositories.acceptCheckpoint({
             workspaceId: accepted.workspaceId,
             expectedRevision: accepted.revision,
-            checkpointRef: "refs/aurotrone/worker-results/drained-next",
+            checkpointRef: "refs/max/worker-results/drained-next",
             manifestHash: `sha256:${"d".repeat(64)}`,
             assertCurrent: request.assertCurrent,
           });

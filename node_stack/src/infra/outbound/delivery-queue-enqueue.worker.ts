@@ -1,6 +1,6 @@
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
-import { encodeAurotroneStateWorkerError } from "../../state/aurotrone-state-worker-error.js";
+import type { MaxStateDatabase } from "../../state/max-state-db-contract.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
+import { encodeMaxStateWorkerError } from "../../state/max-state-worker-error.js";
 import {
   commitStagedDeliveryQueueEntryOnceAcrossNamespacesInDatabase,
   movePendingDeliveryQueueEntryNamespaceInDatabase,
@@ -26,7 +26,7 @@ export function executeDeliveryQueueEnqueue(
     | { kind: "random" | "stable" }
     | { kind: "prepared"; preparationJson: string }
   ),
-  writeOptions: { database: AurotroneStateDatabase; env: NodeJS.ProcessEnv },
+  writeOptions: { database: MaxStateDatabase; env: NodeJS.ProcessEnv },
 ) {
   // SAFETY: Only the host enqueue owner supplies this canonical, typed queue-entry JSON.
   const entry = JSON.parse(input.entryJson) as QueuedDelivery;
@@ -39,7 +39,7 @@ export function executeDeliveryQueueEnqueue(
   ];
   let rolledBack = false;
   try {
-    return runAurotroneStateWriteTransaction(
+    return runMaxStateWriteTransaction(
       (database) => {
         deferSqliteWorkerCommitReceipt(database.db, true);
         stageSqliteTransactionState(database.db, {
@@ -97,7 +97,7 @@ export function executeDeliveryQueueEnqueue(
     );
   } catch (cause) {
     if (rolledBack) {
-      const error = encodeAurotroneStateWorkerError(cause, { includeOrdinary: true });
+      const error = encodeMaxStateWorkerError(cause, { includeOrdinary: true });
       if (error) {
         return { status: "not-published" as const, error };
       }

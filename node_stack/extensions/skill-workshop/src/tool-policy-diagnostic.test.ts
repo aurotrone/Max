@@ -1,20 +1,20 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { explainToolAvailability } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { explainToolAvailability } from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import { detectSkillWorkshopToolPolicyDiagnostic } from "./tool-policy-diagnostic.js";
 
-type AgentEntryConfig = NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string];
+type AgentEntryConfig = NonNullable<NonNullable<MaxConfig["agents"]>["entries"]>[string];
 type AgentToolsConfig = NonNullable<AgentEntryConfig["tools"]>;
 
 const agent = (
   entry: AgentEntryConfig,
-  defaults?: NonNullable<AurotroneConfig["agents"]>["defaults"],
-): AurotroneConfig => ({ agents: { entries: { main: entry }, ...(defaults ? { defaults } : {}) } });
+  defaults?: NonNullable<MaxConfig["agents"]>["defaults"],
+): MaxConfig => ({ agents: { entries: { main: entry }, ...(defaults ? { defaults } : {}) } });
 const agentTools = (tools: AgentToolsConfig) => agent({ tools });
 const byProvider = (tools: NonNullable<AgentToolsConfig["byProvider"]>[string]) => ({
   byProvider: { openai: tools },
 });
-const withModel = (config: AurotroneConfig): AurotroneConfig => ({
+const withModel = (config: MaxConfig): MaxConfig => ({
   ...config,
   agents: { ...config.agents, defaults: { model: { primary: "openai/gpt-5.5" } } },
 });
@@ -24,7 +24,7 @@ const grant = (owner: string) => `Add ${owner}.alsoAllow: ["skill_workshop"].`;
 const allow = (owner: string) => `Add "skill_workshop" to ${owner}.allow.`;
 const additiveGrant: AgentToolsConfig = { profile: "minimal", alsoAllow: ["skill_workshop"] };
 
-function detect(config: AurotroneConfig, workshopEnabled = true) {
+function detect(config: MaxConfig, workshopEnabled = true) {
   return detectSkillWorkshopToolPolicyDiagnostic({
     explainToolAvailability,
     config: { ...config, agents: { entries: { main: {} }, ...config.agents } },
@@ -49,7 +49,7 @@ describe("detectSkillWorkshopToolPolicyDiagnostic", () => {
     expect(diagnostic).toMatchObject({ source: `agents.${owner}.sandbox.mode` });
     expect(diagnostic?.detail).toContain(detail);
     expect(diagnostic?.fix).toContain("non-sandboxed session");
-    expect(diagnostic?.fix).toContain("aurotrone skills workshop CLI");
+    expect(diagnostic?.fix).toContain("max skills workshop CLI");
     expect(diagnostic?.fix).not.toContain("alsoAllow");
   });
 
@@ -93,7 +93,7 @@ describe("detectSkillWorkshopToolPolicyDiagnostic", () => {
       `agents.entries.main.${providerPath}.allow`,
       allow(`agents.entries.main.${providerPath}`),
     ],
-  ] satisfies [AurotroneConfig, string, string][])(
+  ] satisfies [MaxConfig, string, string][])(
     "targets %s with source %s",
     async (config, source, fix) => {
       expect(await detect(config)).toMatchObject({ source, fix });
@@ -107,7 +107,7 @@ describe("detectSkillWorkshopToolPolicyDiagnostic", () => {
     agentTools({ profile: "minimal", deny: ["group:agents"] }),
     agentTools(byProvider({ deny: ["skill_workshop"] })),
     agent({ sandbox: { mode: "all" }, tools: { deny: ["skill_workshop"] } }),
-  ] satisfies AurotroneConfig[])(
+  ] satisfies MaxConfig[])(
     "treats a matching deny as an intentional opt-out: %j",
     async (cfg) => {
       expect(await detect(withModel(cfg))).toBeNull();

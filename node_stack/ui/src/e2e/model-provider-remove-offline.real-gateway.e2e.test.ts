@@ -1,25 +1,25 @@
 import fs from "node:fs/promises";
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../src/config/types.max.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.js";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.js";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.js";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.js";
 import { createProviderProofCapture, expandProvider } from "./model-providers.test-support.ts";
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 const suite = createControlUiE2eSuite({
   name: "Remove an offline configured provider",
   startServerBeforeBrowser: true,
   async startServer() {
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       name: "model-provider-remove-offline",
       reserveIdlePort: false,
       env: {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
         VITEST: undefined,
         NODE_ENV: undefined,
         ...Object.fromEntries(
@@ -75,7 +75,7 @@ const suite = createControlUiE2eSuite({
   },
 });
 
-async function persistedConfig(): Promise<AurotroneConfig> {
+async function persistedConfig(): Promise<MaxConfig> {
   return JSON.parse(await fs.readFile(instance.configPath, "utf8"));
 }
 
@@ -100,7 +100,7 @@ suite.define(() => {
         await capture("before-click.png", card);
 
         await card.getByRole("button", { name: "Remove provider: Ollama", exact: true }).click();
-        const dialog = page.locator("aurotrone-modal-dialog");
+        const dialog = page.locator("max-modal-dialog");
         const confirm = dialog.getByRole("button", { name: "Remove provider", exact: true });
         await confirm.click();
         await expect

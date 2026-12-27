@@ -7,12 +7,12 @@ import type { Model } from "../llm/types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 
 const harness: AgentHarness = {
-  id: "aurotrone",
+  id: "max",
   label: "Synthetic scheduled auth",
   supports: () => ({ supported: true }),
   runAttempt: async () => {
@@ -30,7 +30,7 @@ const model = makeProviderModelFixture<"openai-responses">({
 afterEach(() => vi.restoreAllMocks());
 
 function prepareAuth(
-  state: AurotroneTestState,
+  state: MaxTestState,
   stores: ReturnType<typeof modelRuntime.createEmptyAgentDiscoveryStores>,
   runParams: Partial<Parameters<typeof prepareEmbeddedRunAuthPlan>[0]["runParams"]>,
   selectedModel: FixtureModel = model,
@@ -71,8 +71,8 @@ function prepareAuth(
   );
 }
 
-function withAuthState(callback: (state: AurotroneTestState) => Promise<void>, ambientKey?: string) {
-  return withAurotroneTestState(
+function withAuthState(callback: (state: MaxTestState) => Promise<void>, ambientKey?: string) {
+  return withMaxTestState(
     { label: "scheduled-auth", env: { OPENAI_API_KEY: ambientKey } },
     async (state) => {
       await state.writeAuthProfiles({ version: 1, profiles: {} });

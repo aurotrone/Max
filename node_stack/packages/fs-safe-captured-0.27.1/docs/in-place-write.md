@@ -12,7 +12,7 @@ cannot create a sibling temporary file.
 
 ```ts
 import { open } from "node:fs/promises";
-import { overwriteFileHandle } from "@aurotrone/fs-safe/advanced";
+import { overwriteFileHandle } from "@max/fs-safe/advanced";
 
 const handle = await open(filePath, "r+");
 try {
@@ -65,7 +65,7 @@ It must not change the file, handle, or payload. There is no cancellation option
 
 ## Awaited authority preparation
 
-Use `overwriteFileHandleWithAuthority()` from `@aurotrone/fs-safe/advanced` when
+Use `overwriteFileHandleWithAuthority()` from `@max/fs-safe/advanced` when
 source validation requires awaited work immediately before admission:
 
 ```ts

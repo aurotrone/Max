@@ -175,7 +175,7 @@ it.skipIf(process.platform === "win32")(
         const home = path.join(nodeRoot, "home");
         const state = path.join(nodeRoot, "state");
         const tmp = path.join(nodeRoot, "tmp");
-        const nodeConfig = path.join(nodeRoot, "aurotrone.json");
+        const nodeConfig = path.join(nodeRoot, "max.json");
         await Promise.all([home, state, tmp].map((dir) => mkdir(dir, { recursive: true })));
         writeJsonFile(nodeConfig, {
           gateway: { mode: "local" },
@@ -186,12 +186,12 @@ it.skipIf(process.platform === "win32")(
           home,
           tempDir: tmp,
           extra: {
-            AUROTRONE_HOME: home,
-            AUROTRONE_STATE_DIR: state,
-            AUROTRONE_CONFIG_PATH: nodeConfig,
-            AUROTRONE_GATEWAY_TOKEN: gateway.token,
-            AUROTRONE_SKIP_CHANNELS: "1",
-            AUROTRONE_SKIP_PROVIDERS: "1",
+            MAX_HOME: home,
+            MAX_STATE_DIR: state,
+            MAX_CONFIG_PATH: nodeConfig,
+            MAX_GATEWAY_TOKEN: gateway.token,
+            MAX_SKIP_CHANNELS: "1",
+            MAX_SKIP_PROVIDERS: "1",
           },
         });
         const port = Number(new URL(gateway.baseUrl).port);

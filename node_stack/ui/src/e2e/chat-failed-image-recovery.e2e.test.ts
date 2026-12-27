@@ -79,7 +79,7 @@ async function failFiveImages(page: Page) {
         })),
       ],
       timestamp: now,
-      __aurotrone: { id: "persisted-failed-five-image-input", seq: 1, runId: params.idempotencyKey },
+      __max: { id: "persisted-failed-five-image-input", seq: 1, runId: params.idempotencyKey },
     },
     {
       role: "custom",
@@ -89,8 +89,8 @@ async function failFiveImages(page: Page) {
       display: true,
       excludeFromContext: true,
       details: { runId: params.idempotencyKey, error: failure },
-      aurotroneRunError: { runId: params.idempotencyKey, summary: failure },
-      __aurotrone: { id: "failed-five-image-run", seq: 2, runId: params.idempotencyKey },
+      maxRunError: { runId: params.idempotencyKey, summary: failure },
+      __max: { id: "failed-five-image-run", seq: 2, runId: params.idempotencyKey },
     },
   ]);
   await gateway.setSessionsListResponse({

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelOutboundAdapter } from "../../channels/plugins/types.adapters.js";
 import { createDefaultDeps } from "../../cli/deps.js";
@@ -64,7 +64,7 @@ describe("queued lazy outbound adapter availability", () => {
   });
 
   it("retries adapter lookup failures without preserving false send evidence", async () => {
-    process.env.AUROTRONE_STATE_DIR = tmpDir;
+    process.env.MAX_STATE_DIR = tmpDir;
     const emptyRegistry = createEmptyPluginRegistry();
     const outerRegistry = matrixRegistry("test-outer", matrixOutboundForQueueTest);
     const restoredRegistry = matrixRegistry("test-restored", {
@@ -127,7 +127,7 @@ describe("queued lazy outbound adapter availability", () => {
   });
 
   it("retains recovery custody when no outbound adapter can be resolved", async () => {
-    process.env.AUROTRONE_STATE_DIR = tmpDir;
+    process.env.MAX_STATE_DIR = tmpDir;
     setActivePluginRegistry(createEmptyPluginRegistry());
     const id = await enqueueDelivery(
       {

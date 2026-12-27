@@ -6,7 +6,7 @@ import {
   withSecureTestNodeCommand,
   withSecureTestNodeExecPath,
 } from "../secrets/test-node-command.test-support.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import type { WizardPrompter, WizardSelectParams } from "./prompts.js";
 
@@ -32,7 +32,7 @@ import { configureGatewayForSetup } from "./setup.gateway-config.js";
 import { resolveQuickstartGatewayDefaults } from "./setup.shared.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeAurotroneStateDatabaseAsync());
+afterEach(() => closeMaxStateDatabaseAsync());
 
 describe("configureGatewayForSetup", () => {
   function createPrompter(params: { selectQueue: string[]; textQueue: Array<string | undefined> }) {
@@ -87,8 +87,8 @@ describe("configureGatewayForSetup", () => {
   it("provisions a store ref when reference mode has no token to point at", async () => {
     await withEnvAsync(
       {
-        AUROTRONE_STATE_DIR: fs.realpathSync(tempDirs.make("wizard-gateway-ref-")),
-        AUROTRONE_GATEWAY_TOKEN: undefined,
+        MAX_STATE_DIR: fs.realpathSync(tempDirs.make("wizard-gateway-ref-")),
+        MAX_GATEWAY_TOKEN: undefined,
       },
       async () => {
         const result = await configure({ flow: "quickstart", secretInputMode: "ref" });
@@ -96,12 +96,12 @@ describe("configureGatewayForSetup", () => {
         expect(result.nextConfig.gateway?.auth?.token).toEqual({
           source: "store",
           provider: "default",
-          id: "AUROTRONE_GATEWAY_TOKEN",
+          id: "MAX_GATEWAY_TOKEN",
         });
         const { readSecretStoreValue } = await import("../secrets/store/secret-store.js");
         const stored = await readSecretStoreValue({
           scope: { kind: "team" },
-          name: "AUROTRONE_GATEWAY_TOKEN",
+          name: "MAX_GATEWAY_TOKEN",
         });
         expect(stored.ok && stored.value).toBe(result.settings.gatewayToken);
       },
@@ -111,7 +111,7 @@ describe("configureGatewayForSetup", () => {
   it("quickstart generates a Gateway secret without an auth or secret text prompt", async () => {
     mocks.randomToken.mockReturnValue("generated-token");
     const prompter = createPrompter({ selectQueue: [], textQueue: [] });
-    const result = await withEnvAsync({ AUROTRONE_GATEWAY_TOKEN: undefined }, () =>
+    const result = await withEnvAsync({ MAX_GATEWAY_TOKEN: undefined }, () =>
       configure({
         flow: "quickstart",
         quickstartGateway: resolveQuickstartGatewayDefaults({}),
@@ -161,7 +161,7 @@ describe("configureGatewayForSetup", () => {
         },
       };
       const prompter = createPrompter({ selectQueue: [], textQueue: [] });
-      const result = await withEnvAsync({ AUROTRONE_GATEWAY_TOKEN: undefined }, () =>
+      const result = await withEnvAsync({ MAX_GATEWAY_TOKEN: undefined }, () =>
         configureGatewayForSetup({
           flow,
           baseConfig,
@@ -211,7 +211,7 @@ describe("configureGatewayForSetup", () => {
         auth: { mode: "token" as const, token: "existing-token" },
       },
     };
-    const result = await withEnvAsync({ AUROTRONE_GATEWAY_TOKEN: undefined }, () =>
+    const result = await withEnvAsync({ MAX_GATEWAY_TOKEN: undefined }, () =>
       configure({
         flow: "quickstart",
         baseConfig,
@@ -283,11 +283,11 @@ describe("configureGatewayForSetup", () => {
     ).rejects.toThrow("Use a port number from 1 to 65535");
   });
 
-  it("keeps AUROTRONE_GATEWAY_TOKEN in advanced flow without a credential prompt", async () => {
+  it("keeps MAX_GATEWAY_TOKEN in advanced flow without a credential prompt", async () => {
     mocks.randomToken.mockReturnValue("should-not-be-used");
     mocks.randomToken.mockClear();
 
-    await withEnvAsync({ AUROTRONE_GATEWAY_TOKEN: "advanced-env-token" }, async () => {
+    await withEnvAsync({ MAX_GATEWAY_TOKEN: "advanced-env-token" }, async () => {
       const result = await configure({
         prompter: createPrompter({ selectQueue: ["loopback", "off"], textQueue: ["18789"] }),
       });
@@ -323,7 +323,7 @@ describe("configureGatewayForSetup", () => {
   });
 
   it("replaces a saved plaintext password with the selected SecretRef", async () => {
-    await withEnvAsync({ AUROTRONE_GATEWAY_PASSWORD: "gateway-secret" }, async () => {
+    await withEnvAsync({ MAX_GATEWAY_PASSWORD: "gateway-secret" }, async () => {
       const baseConfig = {
         gateway: { auth: { mode: "password" as const, password: "gateway-secret" } },
       };
@@ -334,12 +334,12 @@ describe("configureGatewayForSetup", () => {
         secretInputMode: "ref",
         prompter: createPrompter({
           selectQueue: ["loopback", "off", "env"],
-          textQueue: ["18789", "AUROTRONE_GATEWAY_PASSWORD"],
+          textQueue: ["18789", "MAX_GATEWAY_PASSWORD"],
         }),
       });
       expect(result.nextConfig.gateway?.auth).toEqual({
         mode: "password",
-        password: { source: "env", provider: "default", id: "AUROTRONE_GATEWAY_PASSWORD" },
+        password: { source: "env", provider: "default", id: "MAX_GATEWAY_PASSWORD" },
       });
     });
   });
@@ -356,7 +356,7 @@ describe("configureGatewayForSetup", () => {
     });
 
     const result = await withSecureTestNodeCommand(async (command) =>
-      withEnvAsync({ AUROTRONE_GATEWAY_PASSWORD: undefined }, async () =>
+      withEnvAsync({ MAX_GATEWAY_PASSWORD: undefined }, async () =>
         configure({
           flow: "quickstart",
           nextConfig: {
@@ -391,10 +391,10 @@ describe("configureGatewayForSetup", () => {
   });
 
   it("stores gateway token as SecretRef when secretInputMode=ref", async () => {
-    await withEnvAsync({ AUROTRONE_GATEWAY_TOKEN: "token-from-env" }, async () => {
+    await withEnvAsync({ MAX_GATEWAY_TOKEN: "token-from-env" }, async () => {
       const prompter = createPrompter({
         selectQueue: ["loopback", "off", "env"],
-        textQueue: ["18789", "AUROTRONE_GATEWAY_TOKEN"],
+        textQueue: ["18789", "MAX_GATEWAY_TOKEN"],
       });
 
       const result = await configure({
@@ -408,7 +408,7 @@ describe("configureGatewayForSetup", () => {
       expect(result.nextConfig.gateway?.auth?.token).toEqual({
         source: "env",
         provider: "default",
-        id: "AUROTRONE_GATEWAY_TOKEN",
+        id: "MAX_GATEWAY_TOKEN",
       });
       expect(result.settings.gatewayToken).toBe("token-from-env");
     });
@@ -456,10 +456,10 @@ describe("configureGatewayForSetup", () => {
   });
 
   it("seeds an explicit env token ref into advanced gateway setup", async () => {
-    await withEnvAsync({ AUROTRONE_GATEWAY_TOKEN: "token-from-env-ref" }, async () => {
+    await withEnvAsync({ MAX_GATEWAY_TOKEN: "token-from-env-ref" }, async () => {
       const gatewayDefaults = resolveQuickstartGatewayDefaults(
         {},
-        { gatewayPort: 19511, gatewayTokenRefEnv: "AUROTRONE_GATEWAY_TOKEN" },
+        { gatewayPort: 19511, gatewayTokenRefEnv: "MAX_GATEWAY_TOKEN" },
       );
       const result = await configure({
         flow: "advanced",
@@ -472,7 +472,7 @@ describe("configureGatewayForSetup", () => {
         token: {
           source: "env",
           provider: "default",
-          id: "AUROTRONE_GATEWAY_TOKEN",
+          id: "MAX_GATEWAY_TOKEN",
         },
       });
       expect(result.settings.gatewayToken).toBe("token-from-env-ref");

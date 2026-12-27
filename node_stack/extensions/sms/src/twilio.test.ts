@@ -1,10 +1,10 @@
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { createMockIncomingRequest } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { createMockIncomingRequest } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { waitForEffectPreparation } from "../../test-support/effect-preparation.test-support.js";
 import { cancelTrackedTextResponse } from "../../test-support/streaming-error-response.js";
@@ -33,8 +33,8 @@ const WEBHOOK = "https://gateway.example.com/webhooks/sms";
 const RETRIES = "rp=ct,rt,5xx&rt=5000&rc=1";
 
 const effectGate = vi.hoisted(() => ({ prepare: undefined as (() => Promise<void>) | undefined }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: (...args: unknown[]) => fetchWithSsrFGuardMock(...args),
@@ -364,7 +364,7 @@ describe("Twilio SMS helpers", () => {
     expect(resolveTwilioStatusCallbackUrl("   ")).toBe("");
   });
 
-  it("enforces Aurotrone's defensive 4,000-character status callback cap", () => {
+  it("enforces Max's defensive 4,000-character status callback cap", () => {
     const prefix = "https://gateway.example.com/webhooks/sms?x=";
     const suffix = "#rp=ct,rt,5xx&rt=5000&rc=1";
     const paddingLength = 4_000 - prefix.length - suffix.length;

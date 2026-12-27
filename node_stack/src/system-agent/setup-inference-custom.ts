@@ -1,13 +1,13 @@
 import { buildAuthProfileId } from "../agents/auth-profiles/identity.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { applyProviderPluginAuthMethodResultConfig } from "../plugins/provider-auth-choice.js";
 import { buildApiKeyCredential } from "../plugins/provider-auth-helpers.js";
 import type { ProviderAuthResult } from "../plugins/types.js";
 
 export function prepareCustomSetupCredentials(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   providerId: string;
-}): { config: AurotroneConfig; profiles: ProviderAuthResult["profiles"] } {
+}): { config: MaxConfig; profiles: ProviderAuthResult["profiles"] } {
   const provider = params.config.models?.providers?.[params.providerId];
   const key = provider?.apiKey;
   const profiles: ProviderAuthResult["profiles"] = key

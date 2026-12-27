@@ -1,5 +1,5 @@
 import { getEnvironmentData, isMainThread, setEnvironmentData } from "node:worker_threads";
-import type { WorkerPoolMemoryBudget } from "@aurotrone/worker-runtime";
+import type { WorkerPoolMemoryBudget } from "@max/worker-runtime";
 import { setFutureWorkerSemiSpaceMiB } from "../../worker-heap-flag.mjs";
 import type { GatewayConfig } from "../config/types.gateway.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -18,7 +18,7 @@ import {
 const CGROUP_BUDGET_SHARE = 0.85;
 const HOST_BUDGET_SHARE = 0.4;
 
-const FLOOR_ONLY_KEY = "aurotrone.workerMemoryBudget.floorOnly";
+const FLOOR_ONLY_KEY = "max.workerMemoryBudget.floorOnly";
 const MiB = 1024 ** 2;
 const LEAN_WORKER_SEMI_SPACE_MIB = 4;
 const log = createSubsystemLogger("gateway/resources");
@@ -29,7 +29,7 @@ const state = resolveGlobalSingleton<{
   floorOnlyPublished?: true;
   youngGenerationBounded?: true;
 }>(
-  Symbol.for("aurotrone.workerMemoryBudget"),
+  Symbol.for("max.workerMemoryBudget"),
   () => ({ hosted: () => false, hasSharedHost: () => false }),
   (current) => {
     current.budget?.retire();

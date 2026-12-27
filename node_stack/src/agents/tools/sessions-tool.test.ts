@@ -12,7 +12,7 @@ import {
   advancePendingModelFallback,
   promoteValidatedModelFallback,
 } from "../../config/sessions/session-model-fallback.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { GatewayClientRequestError } from "../../gateway/client.js";
 import {
   isAgentSessionModelPatchOrigin,
@@ -39,7 +39,7 @@ import {
   makeAgentPatchFallback,
 } from "./sessions-tool.test-helpers.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sessions-tool-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-sessions-tool-");
 
 const gatewayMocks = vi.hoisted(() => ({ callGateway: vi.fn() }));
 vi.mock("../../gateway/call.js", async (importOriginal) => ({
@@ -57,7 +57,7 @@ function captureSessionDecisionWork<T>(run: () => Promise<T>) {
   return captureDecisionWork(run, "sessions-tool");
 }
 
-function globalSessionConfig(): AurotroneConfig {
+function globalSessionConfig(): MaxConfig {
   return {
     session: { store: "/tmp/shared-sessions.sqlite", scope: "global" },
     agents: {
@@ -109,7 +109,7 @@ function archiveThenDelete(entry: Record<string, unknown>, deleted = true) {
 
 async function modelSession(
   entry: Parameters<typeof upsertSessionEntryCore>[1],
-  cfg: AurotroneConfig = {},
+  cfg: MaxConfig = {},
 ) {
   const scope = {
     agentId: "main",
@@ -563,7 +563,7 @@ describe("sessions tool", () => {
     expect(events).toContainEqual(
       expect.objectContaining({
         message: expect.objectContaining({
-          customType: "aurotrone.system-note",
+          customType: "max.system-note",
           content: "System note: model broken/bad failed; reverted to openai/good.",
         }),
       }),
@@ -571,7 +571,7 @@ describe("sessions tool", () => {
     expect(events).not.toContainEqual(
       expect.objectContaining({
         message: expect.objectContaining({
-          customType: "aurotrone.system-note",
+          customType: "max.system-note",
           excludeFromContext: expect.anything(),
         }),
       }),
@@ -717,7 +717,7 @@ describe("sessions tool", () => {
   );
 
   it("promotes the newest validated model across overlapping patches", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { defaults: { model: { primary: "openai/a" } } },
     };
     const session = await modelSession(

@@ -10,7 +10,7 @@ import {
 import { quoteCliArg } from "../../cli/quote-cli-arg.js";
 import { readDevicePairSetupCompletion } from "../../infra/device-bootstrap.js";
 import { registerDevicePairingJoinCode } from "../../infra/device-pairing-join-code.js";
-import { resolveAurotronePackageRoot } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../../infra/max-root.js";
 import { channelToNpmTag, resolveEffectiveUpdateChannel } from "../../infra/update-channels.js";
 import { currentUpdateCheckLifecycle } from "../../infra/update-check-lifecycle.js";
 import { fetchNpmPackageTargetStatus } from "../../infra/update-check-package-target.js";
@@ -28,7 +28,7 @@ import {
   PAIRING_SETUP_BOOTSTRAP_PROFILE,
   VOICE_NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE,
 } from "../../shared/device-bootstrap-profile.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { VERSION } from "../../version.js";
 import { respondUnavailableOnThrow } from "./response.js";
 import { readGatewayRequestMutationAuthority } from "./session-mutation-guards.js";
@@ -40,7 +40,7 @@ const MAX_QR_DATA_URL_LENGTH = 16_384;
 async function resolveJoinPackage(): Promise<{ packageSpec: string; versionNote?: string }> {
   const status = currentUpdateCheckLifecycle().installStatus?.status ?? {
     installKind: await resolveUpdateInstallKind(
-      await resolveAurotronePackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] }),
+      await resolveMaxPackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] }),
       { timeoutMs: 1_000 },
     ).catch(() => "unknown" as const),
   };
@@ -49,7 +49,7 @@ async function resolveJoinPackage(): Promise<{ packageSpec: string; versionNote?
   if (status.installKind === "package" || status.installKind === "host") {
     const exact = await fetchNpmPackageTargetStatus({ target: VERSION, timeoutMs: 1_000 });
     if (exact.version === VERSION) {
-      return { packageSpec: `aurotrone@${VERSION}` };
+      return { packageSpec: `max@${VERSION}` };
     }
   }
   const channel = resolveEffectiveUpdateChannel({
@@ -59,7 +59,7 @@ async function resolveJoinPackage(): Promise<{ packageSpec: string; versionNote?
   const tag = channelToNpmTag(channel);
   const fallback = await fetchNpmPackageTargetStatus({ target: tag, timeoutMs: 1_000 });
   return {
-    packageSpec: fallback.version ? `aurotrone@${tag}` : "aurotrone",
+    packageSpec: fallback.version ? `max@${tag}` : "max",
     versionNote,
   };
 }
@@ -85,7 +85,7 @@ export const devicePairSetupHandlers: GatewayRequestHandlers = {
         }
         const config = context.getRuntimeConfig();
         const joinContext =
-          params.joinUrl === true ? captureAurotroneStateWorkerContext() : undefined;
+          params.joinUrl === true ? captureMaxStateWorkerContext() : undefined;
         const authority = readGatewayRequestMutationAuthority(options);
         const assertJoinCurrent = joinContext
           ? () => {
@@ -160,7 +160,7 @@ export const devicePairSetupHandlers: GatewayRequestHandlers = {
           joinCommands = {
             command: `${serviceCommand} --session-host`,
             serviceCommand,
-            installedCommand: `aurotrone connect ${target} --service --session-host`,
+            installedCommand: `max connect ${target} --service --session-host`,
             ...(versionNote ? { versionNote } : {}),
           };
         }

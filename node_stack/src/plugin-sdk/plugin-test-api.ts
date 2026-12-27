@@ -2,13 +2,13 @@ import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { pluginApiDefaultHandlers } from "../plugins/api-builder.js";
 import {
   attachPluginApiFacades,
-  type AurotronePluginApiWithoutFacades,
+  type MaxPluginApiWithoutFacades,
 } from "../plugins/api-facades.js";
 import { createPluginInlineViewResult } from "../plugins/inline-view.js";
 import { createPluginServiceScheduler } from "../plugins/service-scheduler.js";
 import type { PluginServiceSchedulerV1 } from "../plugins/service-scheduler.types.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import type { AurotronePluginApi } from "./plugin-runtime.js";
+import type { MaxPluginApi } from "./plugin-runtime.js";
 
 export function createTestPluginServiceScheduler(
   scheduler: GatewayScheduler = createTestGatewayScheduler("fake-timers"),
@@ -16,9 +16,9 @@ export function createTestPluginServiceScheduler(
   return createPluginServiceScheduler(scheduler).scheduler;
 }
 
-export type TestPluginApiInput = Partial<AurotronePluginApi>;
+export type TestPluginApiInput = Partial<MaxPluginApi>;
 
-export function createTestPluginApi(api: TestPluginApiInput = {}): AurotronePluginApi {
+export function createTestPluginApi(api: TestPluginApiInput = {}): MaxPluginApi {
   const { agent, lifecycle, runContext, session, ...flatApi } = api;
   const mergedApi = {
     id: "test-plugin",
@@ -28,7 +28,7 @@ export function createTestPluginApi(api: TestPluginApiInput = {}): AurotronePlug
     source: "test",
     registrationMode: "full",
     config: {},
-    runtime: {} as AurotronePluginApi["runtime"],
+    runtime: {} as MaxPluginApi["runtime"],
     logger: { info() {}, warn() {}, error() {}, debug() {} },
     ...pluginApiDefaultHandlers,
     registerNodeCliFeature() {},
@@ -39,7 +39,7 @@ export function createTestPluginApi(api: TestPluginApiInput = {}): AurotronePlug
       return input;
     },
     ...flatApi,
-  } satisfies AurotronePluginApiWithoutFacades;
+  } satisfies MaxPluginApiWithoutFacades;
   const withFacades = attachPluginApiFacades(mergedApi);
   return {
     ...withFacades,

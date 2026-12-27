@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
-export function createFixtureRouteModels(): AurotroneConfig["models"] {
+export function createFixtureRouteModels(): MaxConfig["models"] {
   return {
     providers: {
       "fixture-route": {
@@ -12,7 +12,7 @@ export function createFixtureRouteModels(): AurotroneConfig["models"] {
   };
 }
 
-export function makeModelFallbackCfg(overrides: Partial<AurotroneConfig> = {}): AurotroneConfig {
+export function makeModelFallbackCfg(overrides: Partial<MaxConfig> = {}): MaxConfig {
   return {
     agents: {
       defaults: {
@@ -23,10 +23,10 @@ export function makeModelFallbackCfg(overrides: Partial<AurotroneConfig> = {}): 
       },
     },
     ...overrides,
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
-export function createModelFallbackConfig(primary: string, fallbacks: string[]): AurotroneConfig {
+export function createModelFallbackConfig(primary: string, fallbacks: string[]): MaxConfig {
   return {
     agents: {
       defaults: {
@@ -36,6 +36,6 @@ export function createModelFallbackConfig(primary: string, fallbacks: string[]):
   };
 }
 
-export function createFixtureProviderModels(baseUrl: string): AurotroneConfig["models"] {
+export function createFixtureProviderModels(baseUrl: string): MaxConfig["models"] {
   return { providers: { fixture: { api: "openai-completions", baseUrl, models: [] } } };
 }

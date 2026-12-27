@@ -1,5 +1,5 @@
-import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
-import type { ResolvedMemorySearchConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import type { MemoryEmbeddingProvider } from "max/plugin-sdk/memory-core-host-engine-embeddings";
+import type { ResolvedMemorySearchConfig } from "max/plugin-sdk/memory-core-host-engine-foundation";
 import { describe, expect, it, vi } from "vitest";
 import {
   resolveMemoryFallbackProviderRequest,

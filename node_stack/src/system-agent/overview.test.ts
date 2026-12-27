@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { makeProviderModelsConfigFixture } from "../agents/test-helpers/provider-model-fixture.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { createSnapshot } from "../config/mutate.test-support.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
@@ -11,12 +11,12 @@ import {
 } from "./overview.js";
 import { withSystemAgentOverviewSources } from "./overview.test-support.js";
 
-function createConfigSnapshot(config: AurotroneConfig) {
+function createConfigSnapshot(config: MaxConfig) {
   return { ...createSnapshot({ sourceConfig: config, hash: "test-hash" }), raw: "{}" };
 }
 
 it("summarizes config, agents, model, tools, and gateway", async () => {
-  const runtimeConfig: AurotroneConfig = {
+  const runtimeConfig: MaxConfig = {
     agents: {
       ownership: "explicit",
       defaults: { model: { primary: "openai/gpt-5.2" }, systemAgent: { agentId: "main" } },
@@ -26,10 +26,10 @@ it("summarizes config, agents, model, tools, and gateway", async () => {
   };
   const overview = await withEnvAsync(
     {
-      AUROTRONE_CONFIG_PATH: "/tmp/ambient-config.json",
-      AUROTRONE_GATEWAY_URL: "wss://ambient.example.invalid",
-      AUROTRONE_GATEWAY_PORT: "19876",
-      AUROTRONE_PROFILE: "ambient-profile",
+      MAX_CONFIG_PATH: "/tmp/ambient-config.json",
+      MAX_GATEWAY_URL: "wss://ambient.example.invalid",
+      MAX_GATEWAY_PORT: "19876",
+      MAX_PROFILE: "ambient-profile",
       OPENAI_API_KEY: "fixture-present",
       ANTHROPIC_API_KEY: "fixture-present",
     },
@@ -46,14 +46,14 @@ it("summarizes config, agents, model, tools, and gateway", async () => {
           probeGatewayUrl: async (url) => ({ reachable: false, url, error: "offline" }),
         },
       );
-      expect(process.env.AUROTRONE_GATEWAY_URL).toBe("wss://ambient.example.invalid");
-      expect(process.env.AUROTRONE_CONFIG_PATH).toBe("/tmp/ambient-config.json");
+      expect(process.env.MAX_GATEWAY_URL).toBe("wss://ambient.example.invalid");
+      expect(process.env.MAX_CONFIG_PATH).toBe("/tmp/ambient-config.json");
       return result;
     },
   );
 
   expect(overview).toMatchObject({
-    config: { path: "/tmp/aurotrone.json", exists: true, valid: true },
+    config: { path: "/tmp/max.json", exists: true, valid: true },
     defaultAgentId: "main",
     defaultModel: "openai/gpt-5.2",
     tools: { codex: { found: true }, claude: { found: false }, gemini: { found: false } },
@@ -62,10 +62,10 @@ it("summarizes config, agents, model, tools, and gateway", async () => {
   expect(overview.agents.map((agent) => agent.id)).toEqual(["main", "work"]);
   expect(overview.tools.apiKeys).toEqual({ openai: false, anthropic: false });
   expect(overview.references.docsPath).toMatch(/docs$/);
-  expect(overview.references.sourceUrl).toBe("https://github.com/aurotrone/aurotrone");
+  expect(overview.references.sourceUrl).toBe("https://github.com/max/Max");
   expect(formatOverview(overview)).toContain('Next: run "gateway status" or "restart gateway"');
   const startup = formatSystemAgentStartupMessage(overview);
-  expect(startup).toContain("Hi, I'm Aurotrone — caretaker");
+  expect(startup).toContain("Hi, I'm Max — caretaker");
   expect(startup).toContain("Model: openai/gpt-5.2");
   expect(startup.split("\n")).toContain("Gateway: not reachable at ws://127.0.0.1:19001.");
   expect(startup).not.toContain("`gateway status`");
@@ -82,7 +82,7 @@ it("summarizes config, agents, model, tools, and gateway", async () => {
 it.each([false, true])(
   "reports primary readiness for a sole configured utility model with separation %s",
   async (separated) => {
-    const runtimeConfig: AurotroneConfig = {
+    const runtimeConfig: MaxConfig = {
       ...(separated ? { meta: { migrations: { utilityModelSeparation: true as const } } } : {}),
       agents: {
         defaults: {
@@ -135,10 +135,10 @@ it.each([false, true])(
 
 it("fails closed in startup copy when inference is unavailable", () => {
   const overview = {
-    config: { path: "/tmp/aurotrone.json", exists: true, valid: true, issues: [], hash: null },
+    config: { path: "/tmp/max.json", exists: true, valid: true, issues: [], hash: null },
     references: {
-      docsUrl: "https://docs.aurotrone.ai",
-      sourceUrl: "https://github.com/aurotrone/aurotrone",
+      docsUrl: "https://docs.max.ai",
+      sourceUrl: "https://github.com/max/Max",
     },
     agents: [{ id: "main", isDefault: true }],
     defaultAgentId: "main",
@@ -152,10 +152,10 @@ it("fails closed in startup copy when inference is unavailable", () => {
   };
 
   const startup = formatSystemAgentStartupMessage(overview);
-  expect(formatOverview(overview)).toContain('Next: run "aurotrone onboard" to establish inference');
+  expect(formatOverview(overview)).toContain('Next: run "max onboard" to establish inference');
   expect(startup).toContain("Inference is unavailable");
-  expect(startup).toContain("Run `aurotrone onboard`");
-  expect(startup.match(/`[^`]+`/g)).toEqual(["`aurotrone onboard`"]);
+  expect(startup).toContain("Run `max onboard`");
+  expect(startup.match(/`[^`]+`/g)).toEqual(["`max onboard`"]);
   expect(startup).not.toContain("local Claude Code/Codex/Gemini login");
   expect(startup).not.toContain("typed commands as last resort");
 });

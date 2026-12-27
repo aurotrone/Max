@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { cp, mkdir, readFile, readdir, realpath, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BUNDLED_PLUGIN_ROOT_DIR } from "aurotrone/plugin-sdk/test-fixtures";
+import { BUNDLED_PLUGIN_ROOT_DIR } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it } from "vitest";
 import { isMap, parseAllDocuments } from "yaml";
 import { useAutoCleanupTempDirTracker } from "../test/helpers/temp-dir.js";
@@ -43,7 +43,7 @@ function expectContains(text: string, ...fragments: string[]) {
 
 async function stageManifests(body: string, fixture: string, stage: string) {
   const stageRoot = join(fixture, stage);
-  const expanded = body.replaceAll("${AUROTRONE_BUNDLED_PLUGIN_DIR}", BUNDLED_PLUGIN_ROOT_DIR);
+  const expanded = body.replaceAll("${MAX_BUNDLED_PLUGIN_DIR}", BUNDLED_PLUGIN_ROOT_DIR);
   for (const [, from, inputs, destination] of expanded.matchAll(
     /^COPY (?:--from=(\S+) )?(.+) (\S+)$/gm,
   )) {
@@ -66,7 +66,7 @@ async function stageManifests(body: string, fixture: string, stage: string) {
       for (const entry of entries.filter((item) => item.isDirectory())) {
         const files = await readdir(join(source, entry.name));
         for (const file of files.filter(
-          (name) => name === "package.json" || name === "aurotrone.plugin.json",
+          (name) => name === "package.json" || name === "max.plugin.json",
         )) {
           await copyTo(join(source, entry.name, file), join(target, entry.name, file));
         }
@@ -89,7 +89,7 @@ describe("Dockerfile", () => {
       const workspaceBody = stages.get("workspace-deps");
       const dependencyBody = stages.get("dependency-inputs");
       assert(workspaceBody && dependencyBody, "Docker dependency input stages are missing");
-      const fixture = tempDirs.make("aurotrone-docker-workspace-manifests-");
+      const fixture = tempDirs.make("max-docker-workspace-manifests-");
       const workspaceRoot = await stageManifests(workspaceBody, fixture, "workspace-deps");
       const extraction = [...workspaceBody.matchAll(/^RUN (.+)$/gm)]
         .map(([, command]) => command)
@@ -97,8 +97,8 @@ describe("Dockerfile", () => {
         .replace(/\/(tmp|out)(?=\/|["\s]|$)/g, `${workspaceRoot}/$1`);
       expect(extraction).not.toBe("");
       run("/bin/sh", ["-eu", "-c", extraction], {
-        AUROTRONE_EXTENSIONS: selection,
-        AUROTRONE_BUNDLED_PLUGIN_DIR: BUNDLED_PLUGIN_ROOT_DIR,
+        MAX_EXTENSIONS: selection,
+        MAX_BUNDLED_PLUGIN_DIR: BUNDLED_PLUGIN_ROOT_DIR,
       });
       const inputsRoot = await stageManifests(dependencyBody, fixture, "dependency-inputs");
       const appRoot = join(inputsRoot, "app");
@@ -116,7 +116,7 @@ describe("Dockerfile", () => {
       }
 
       const readPluginDirs = (kind: string) =>
-        readFile(join(inputsRoot, `tmp/aurotrone-${kind}-plugin-dirs`), "utf8");
+        readFile(join(inputsRoot, `tmp/max-${kind}-plugin-dirs`), "utf8");
       expect(await readPluginDirs("selected")).toBe(selection ? "amazon-bedrock\nmatrix\n" : "");
       const installed = (await readPluginDirs("workspace")).trim().split("\n");
       expect(installed).toContain("telegram");
@@ -129,14 +129,14 @@ describe("Dockerfile", () => {
         join(example, "package.json"),
         JSON.stringify({
           name: "shared-consumer",
-          dependencies: { "@aurotrone/onnx": "workspace:*" },
+          dependencies: { "@max/onnx": "workspace:*" },
         }),
       );
       const build = stages.get("build");
       assert(build, "Docker build stage is missing");
       const install = build.match(/^RUN --mount=\S+ (.*pnpm install --frozen-lockfile .*)$/m)?.[1];
       assert(install, "Docker build install is missing");
-      expect(build.slice(0, build.indexOf(install))).toMatch(/^ARG AUROTRONE_BUNDLED_PLUGIN_DIR$/m);
+      expect(build.slice(0, build.indexOf(install))).toMatch(/^ARG MAX_BUNDLED_PLUGIN_DIR$/m);
       const command = install
         .replace("pnpm install --frozen-lockfile", "pnpm -r list --depth -1 --parseable")
         .replaceAll("/tmp/", `${inputsRoot}/tmp/`);
@@ -147,7 +147,7 @@ describe("Dockerfile", () => {
           PATH: process.env.PATH,
           COREPACK_HOME: process.env.COREPACK_HOME,
           COREPACK_ENABLE_NETWORK: "0",
-          AUROTRONE_BUNDLED_PLUGIN_DIR: BUNDLED_PLUGIN_ROOT_DIR,
+          MAX_BUNDLED_PLUGIN_DIR: BUNDLED_PLUGIN_ROOT_DIR,
         },
       });
       const root = await realpath(appRoot);
@@ -193,8 +193,8 @@ describe("Dockerfile", () => {
 
       const script = commands
         .join(" && ")
-        .replaceAll("/tmp/aurotrone-selected-plugin-dirs", "selected-plugin-dirs");
-      run("/bin/sh", ["-eu", "-c", script], { AUROTRONE_BUNDLED_PLUGIN_DIR: pluginRoot }, fixture);
+        .replaceAll("/tmp/max-selected-plugin-dirs", "selected-plugin-dirs");
+      run("/bin/sh", ["-eu", "-c", script], { MAX_BUNDLED_PLUGIN_DIR: pluginRoot }, fixture);
 
       const expected = privateQa ? ["index.test.ts", "index.ts"] : ["index.ts"];
       expect((await readdir(plugin)).toSorted()).toEqual(expected);
@@ -206,15 +206,15 @@ describe("Dockerfile", () => {
     const dockerfile = await readDockerfile();
     expectInOrder(
       dockerfile,
-      "COPY --from=workspace-deps /out/aurotrone-selected-plugin-dirs /tmp/aurotrone-selected-plugin-dirs",
+      "COPY --from=workspace-deps /out/max-selected-plugin-dirs /tmp/max-selected-plugin-dirs",
       "COPY . .",
     );
-    expect(dockerfile).not.toContain("/app/.aurotrone-selected-plugin-dirs");
-    expect(dockerfile).not.toContain("./.aurotrone-selected-plugin-dirs");
+    expect(dockerfile).not.toContain("/app/.max-selected-plugin-dirs");
+    expect(dockerfile).not.toContain("./.max-selected-plugin-dirs");
     expectContains(
       dockerfile,
-      'selected_plugin_dirs="$(cat /tmp/aurotrone-selected-plugin-dirs)"',
-      'AUROTRONE_EXTENSIONS="$(cat /tmp/aurotrone-selected-plugin-dirs)"',
+      'selected_plugin_dirs="$(cat /tmp/max-selected-plugin-dirs)"',
+      'MAX_EXTENSIONS="$(cat /tmp/max-selected-plugin-dirs)"',
     );
   });
 
@@ -224,7 +224,7 @@ describe("Dockerfile", () => {
       const dockerfile = await readDockerfile(dockerfileName, true);
       const installIndex = dockerfile.indexOf("pnpm install --frozen-lockfile");
       expect(installIndex).toBeGreaterThan(-1);
-      const fixture = tempDirs.make("aurotrone-docker-lifecycle-");
+      const fixture = tempDirs.make("max-docker-lifecycle-");
       for (const [, sources, destination] of dockerfile
         .slice(0, installIndex)
         .matchAll(/^COPY (?!-{2})([^\n]+) (\.\/\S*)$/gm)) {
@@ -262,7 +262,7 @@ describe("Dockerfile", () => {
     const dockerfile = await readDockerfile();
     expectContains(
       dockerfile,
-      "RUN for dir in /app/${AUROTRONE_BUNDLED_PLUGIN_DIR} /app/.agent /app/.agents; do \\",
+      "RUN for dir in /app/${MAX_BUNDLED_PLUGIN_DIR} /app/.agent /app/.agents; do \\",
       'find "$dir" -type d -exec chmod 755 {} +',
       'find "$dir" -type f -exec chmod 644 {} +',
     );
@@ -296,13 +296,13 @@ describe("Dockerfile", () => {
       "USER node",
     );
     expect(runtime).not.toMatch(/chmod\s+(?:-R\s+0755|0755\s+-R)\s+\/home\/node/u);
-    expect(dockerfile).not.toContain("mkdir -p /home/node/.aurotrone");
+    expect(dockerfile).not.toContain("mkdir -p /home/node/.max");
     expectContains(
       dockerfile,
-      "stat -c '%U:%G %a' /home/node/.aurotrone | grep -qx 'node:node 700'",
-      "stat -c '%U:%G %a' /home/node/.aurotrone/workspace | grep -qx 'node:node 700'",
+      "stat -c '%U:%G %a' /home/node/.max | grep -qx 'node:node 700'",
+      "stat -c '%U:%G %a' /home/node/.max/workspace | grep -qx 'node:node 700'",
       "stat -c '%U:%G %a' /home/node/.config | grep -qx 'node:node 755'",
-      "stat -c '%U:%G %a' /home/node/.config/aurotrone | grep -qx 'node:node 700'",
+      "stat -c '%U:%G %a' /home/node/.config/max | grep -qx 'node:node 700'",
     );
   });
 });

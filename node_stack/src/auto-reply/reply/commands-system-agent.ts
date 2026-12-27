@@ -19,7 +19,7 @@ export const handleSystemAgentCommand: CommandHandler = async (params, allowText
   }
   if (!params.command.isAuthorizedSender) {
     logVerbose(
-      `Ignoring /aurotrone from unauthorized sender: ${params.command.senderId || "<unknown>"}`,
+      `Ignoring /max from unauthorized sender: ${params.command.senderId || "<unknown>"}`,
     );
     return { shouldContinue: false };
   }
@@ -41,6 +41,6 @@ export const handleSystemAgentCommand: CommandHandler = async (params, allowText
             }),
         },
       },
-    })) ?? "Aurotrone did not find a rescue request.",
+    })) ?? "Max did not find a rescue request.",
   );
 };

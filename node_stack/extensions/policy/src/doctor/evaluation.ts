@@ -1,9 +1,9 @@
-import { resolveExecApprovalsDisplayPath } from "aurotrone/plugin-sdk/exec-approvals-runtime";
-import type { HealthCheckContext, HealthFinding } from "aurotrone/plugin-sdk/health";
+import { resolveExecApprovalsDisplayPath } from "max/plugin-sdk/exec-approvals-runtime";
+import type { HealthCheckContext, HealthFinding } from "max/plugin-sdk/health";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty as normalizePolicyChannelId,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { policyRoutingRules } from "../policy-routing.js";
 import {
   collectPolicyEvidence,
@@ -123,7 +123,7 @@ async function evaluatePolicyUncached(ctx: HealthCheckContext): Promise<PolicyEv
       source: "policy",
       path: policyFile.displayName,
       target: `oc://${policyFile.ocDocName}`,
-      requirement: "oc://aurotrone.config/plugins/entries/policy/config/expectedHash",
+      requirement: "oc://max.config/plugins/entries/policy/config/expectedHash",
       fixHint: `Restore the approved policy artifact or update plugins.entries.policy.config.expectedHash after review.`,
     });
     return {
@@ -198,13 +198,13 @@ async function evaluatePolicyUncached(ctx: HealthCheckContext): Promise<PolicyEv
         checkId: CHECK_IDS.policyUnmigratedToolsFile,
         severity: "error",
         message:
-          "TOOLS.md contains unmigrated governed tool declarations; run `aurotrone doctor --fix` to migrate them into the AGENTS.md `## Tools` section before policy evaluation can pass.",
+          "TOOLS.md contains unmigrated governed tool declarations; run `max doctor --fix` to migrate them into the AGENTS.md `## Tools` section before policy evaluation can pass.",
         source: "policy",
         path: "TOOLS.md",
         target: "oc://TOOLS.md/tools",
         requirement: `oc://${policyFile.ocDocName}/tools/requireMetadata`,
         fixHint:
-          "Run `aurotrone doctor --fix` to migrate TOOLS.md into the AGENTS.md `## Tools` section.",
+          "Run `max doctor --fix` to migrate TOOLS.md into the AGENTS.md `## Tools` section.",
       };
     }
     evidence = collectPolicyEvidence(ctx.cfg as Record<string, unknown>, {
@@ -397,7 +397,7 @@ async function evaluatePolicyUncached(ctx: HealthCheckContext): Promise<PolicyEv
         source: "policy",
         path: "policy attestation",
         target: "oc://policy/attestation/current",
-        requirement: "oc://aurotrone.config/plugins/entries/policy/config/expectedAttestationHash",
+        requirement: "oc://max.config/plugins/entries/policy/config/expectedAttestationHash",
         fixHint: `Run policy check, review attestation ${current.attestationHash}, then update plugins.entries.policy.config.expectedAttestationHash and the supervisor/gateway accepted attestation.`,
       });
     }
@@ -561,7 +561,7 @@ function isGroupIngressDisabled(
   groupPolicies: readonly PolicyIngressEvidence[],
 ): boolean {
   const entryParent = ocPathParent(entry.source);
-  const channelDefaultsParent = "oc://aurotrone.config/channels/defaults";
+  const channelDefaultsParent = "oc://max.config/channels/defaults";
   const matches = groupPolicies
     .filter((candidate) => {
       const candidateParent = ocPathParent(candidate.source);

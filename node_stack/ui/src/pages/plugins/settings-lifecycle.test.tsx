@@ -148,8 +148,8 @@ it("omits SDK notices from plugin details while retaining actionable errors and 
       {
         code: "deprecated-sdk-api",
         severity: "info",
-        message: "Uses older Aurotrone APIs.",
-        migrationGuideUrl: "https://docs.aurotrone.ai/plugins/sdk-migration",
+        message: "Uses older Max APIs.",
+        migrationGuideUrl: "https://docs.max.ai/plugins/sdk-migration",
         apis: [],
       },
     ],
@@ -159,7 +159,7 @@ it("omits SDK notices from plugin details while retaining actionable errors and 
     error: "Could not refresh plugins.",
     messages: { "plugin:workboard": { kind: "warning", text: "Plugin action needs attention." } },
   });
-  expect(container.textContent).not.toContain("Uses older Aurotrone APIs");
+  expect(container.textContent).not.toContain("Uses older Max APIs");
   expect(container.textContent).toContain("Plugin could not load.");
   expect(container.textContent).toContain("Could not refresh plugins.");
   expect(container.querySelector('.callout.warn[role="status"]')?.textContent).toContain(
@@ -354,7 +354,7 @@ it.each([false, true])(
       },
     });
     await waitForSolid(() =>
-      expect(container.querySelector("aurotrone-plugin-settings-editor")).not.toBeNull(),
+      expect(container.querySelector("max-plugin-settings-editor")).not.toBeNull(),
     );
     expect(container.textContent?.includes("This plugin has no configurable settings.")).toBe(
       known,

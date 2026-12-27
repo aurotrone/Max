@@ -1,5 +1,5 @@
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   readMigrationConfigPatchDetails,
@@ -10,7 +10,7 @@ import type { RuntimeEnv } from "../runtime.js";
 import type { WizardPrompter } from "./prompts.js";
 
 type PostInstallMigrationOptions = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   runtime: RuntimeEnv;
   prompter?: WizardPrompter;
   installedPluginIds: readonly string[];
@@ -27,14 +27,14 @@ function describeCandidate(candidate: ResolvedProviderCandidate): string {
 }
 
 function logMigrationHint(runtime: RuntimeEnv, candidate: ResolvedProviderCandidate): void {
-  const command = formatCliCommand(`aurotrone migrate ${candidate.provider.id} --dry-run`);
+  const command = formatCliCommand(`max migrate ${candidate.provider.id} --dry-run`);
   runtime.log(`Detected ${describeCandidate(candidate)}. Preview migration with ${command}.`);
 }
 
 function applyMigrationConfigPatches(
-  config: AurotroneConfig,
+  config: MaxConfig,
   result: MigrationPlan | undefined,
-): AurotroneConfig {
+): MaxConfig {
   let nextConfig = config;
   for (const item of result?.items ?? []) {
     if (item?.kind !== "config" || item.action !== "merge" || item.status !== "migrated") {
@@ -54,7 +54,7 @@ function applyMigrationConfigPatches(
 
 export async function offerPostInstallMigrations(
   params: PostInstallMigrationOptions,
-): Promise<{ config: AurotroneConfig }> {
+): Promise<{ config: MaxConfig }> {
   if (params.installedPluginIds.length === 0) {
     return { config: params.config };
   }
@@ -152,7 +152,7 @@ export async function offerPostInstallMigrations(
         const logFailure = (error: unknown) => {
           params.runtime.log(
             `${candidate.provider.label} migration failed: ${formatErrorMessage(error)}. ` +
-              `Re-run with ${formatCliCommand(`aurotrone migrate ${candidate.provider.id} --dry-run`)} to inspect.`,
+              `Re-run with ${formatCliCommand(`max migrate ${candidate.provider.id} --dry-run`)} to inspect.`,
           );
         };
         let disposingPreparation = false;

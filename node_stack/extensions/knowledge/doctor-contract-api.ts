@@ -1,18 +1,18 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { asObjectRecord } from "max/plugin-sdk/runtime-doctor-migrations";
 
 const REVIEW_JOB_PATH = "plugins.entries.knowledge.config.maintenance.reviewJobId";
 
 export const legacyConfigRules = [
   {
     path: ["plugins", "entries", "knowledge", "config", "maintenance"],
-    message: `${REVIEW_JOB_PATH} is retired: maintenance no longer queues the review, which runs on its own schedule. Run "aurotrone doctor --fix" to remove it.`,
+    message: `${REVIEW_JOB_PATH} is retired: maintenance no longer queues the review, which runs on its own schedule. Run "max doctor --fix" to remove it.`,
     match: (value: unknown) => asObjectRecord(value)?.reviewJobId !== undefined,
   },
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
-  config: AurotroneConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: MaxConfig }): {
+  config: MaxConfig;
   changes: string[];
 } {
   const entry = cfg.plugins?.entries?.knowledge;

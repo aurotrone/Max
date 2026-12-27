@@ -1,4 +1,4 @@
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
 import { GatewayMaintenanceResidentChangedError } from "../../daemon/service-inspection-error.js";
 import type { GatewayServiceState } from "../../daemon/service-types.js";
 import { GatewayServiceUpdateOwnershipError } from "./update-command-service-plan.js";

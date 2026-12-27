@@ -108,9 +108,9 @@ export function sanitizeDiagnosticCpuProfile(
       node = byId.get(parents.get(node.id)!);
     }
     let elidedFrameCount = 0;
-    if (!stack.some((frame) => frame.url.startsWith("aurotrone:"))) {
+    if (!stack.some((frame) => frame.url.startsWith("max:"))) {
       let skipped = 0;
-      while (node && !node.callFrame.url.startsWith("aurotrone:")) {
+      while (node && !node.callFrame.url.startsWith("max:")) {
         skipped++;
         node = byId.get(parents.get(node.id)!);
       }

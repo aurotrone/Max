@@ -49,7 +49,7 @@ assert(
 );
 const stateDir = path.resolve(values["state-dir"]);
 mkdirSync(stateDir, { mode: 0o700 });
-process.env.AUROTRONE_STATE_DIR = stateDir;
+process.env.MAX_STATE_DIR = stateDir;
 const operations = integer("operations", 1);
 const warmup = integer("warmup", 0);
 const deviceCount = integer("devices", 1);
@@ -100,7 +100,7 @@ const hooks =
     : undefined;
 
 const [database, store, publication, reads, pairing] = await Promise.all([
-  import("../../src/state/aurotrone-state-db.js"),
+  import("../../src/state/max-state-db.js"),
   import("../../src/infra/device-pairing-store.js"),
   import("../../src/infra/device-pairing-publication.js"),
   import("../../src/infra/device-pairing-store-readonly.js"),
@@ -126,7 +126,7 @@ const devices: PairedDevice[] = Array.from({ length: deviceCount }, (_, index) =
   createdAtMs: 1,
   approvedAtMs: index + 1,
 }));
-const db = database.openAurotroneStateDatabase();
+const db = database.openMaxStateDatabase();
 store.persistDevicePairingStoreState(
   { pendingById: {}, pairedByDeviceId: Object.fromEntries(devices.map((d) => [d.deviceId, d])) },
   stateDir,
@@ -392,6 +392,6 @@ try {
   inspector.disconnect();
   observer.disconnect();
   loop.disable();
-  await database.closeAurotroneStateDatabaseAsync();
+  await database.closeMaxStateDatabaseAsync();
   hooks?.deregister();
 }

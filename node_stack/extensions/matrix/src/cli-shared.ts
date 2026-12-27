@@ -1,15 +1,15 @@
 import { isDeepStrictEqual } from "node:util";
 import type { Command } from "commander";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import { runWithLocalStateOwner } from "aurotrone/plugin-sdk/cli-state-owner";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { parseStrictInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { readByteStreamWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
+import { runWithLocalStateOwner } from "max/plugin-sdk/cli-state-owner";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { parseStrictInteger } from "max/plugin-sdk/number-runtime";
+import { readByteStreamWithLimit } from "max/plugin-sdk/response-limit-runtime";
 import {
   getRuntimeConfigSnapshot,
   getRuntimeConfigSourceSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { formatZonedTimestamp } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { formatZonedTimestamp } from "max/plugin-sdk/time-runtime";
 import {
   hasExplicitMatrixAccountConfig,
   resolveMatrixAccountConfig,
@@ -167,7 +167,7 @@ function formatMatrixCliRecoveryKeyStdinCommand(command: string, accountId?: str
 
 export function formatMatrixCliCommandParts(parts: string[], accountId?: string): string {
   const normalizedAccountId = normalizeAccountId(accountId);
-  const command = ["aurotrone", "matrix", ...parts];
+  const command = ["max", "matrix", ...parts];
   if (normalizedAccountId !== "default") {
     const optionTerminatorIndex = command.indexOf("--");
     if (optionTerminatorIndex >= 0) {
@@ -427,7 +427,7 @@ export function printMatrixVerificationSummary(summary: MatrixVerificationSummar
   console.log(`Other user: ${sanitizeMatrixCliText(summary.otherUserId)}`);
   console.log(`Other device: ${sanitizeMatrixCliText(summary.otherDeviceId ?? "unknown")}`);
   console.log(`Self-verification: ${summary.isSelfVerification ? "yes" : "no"}`);
-  console.log(`Initiated by Aurotrone: ${summary.initiatedByMe ? "yes" : "no"}`);
+  console.log(`Initiated by Max: ${summary.initiatedByMe ? "yes" : "no"}`);
   console.log(`Phase: ${sanitizeMatrixCliText(summary.phaseName)}`);
   console.log(`Pending: ${summary.pending ? "yes" : "no"}`);
   console.log(`Completed: ${summary.completed ? "yes" : "no"}`);
@@ -515,7 +515,7 @@ function buildVerificationGuidance(
   }
   if (status.serverDeviceKnown === false) {
     nextSteps.add(
-      `This Matrix device is no longer listed on the homeserver. Create a new Aurotrone Matrix device with ${formatMatrixCliCommand("account add --homeserver <url> --user-id <@user:server> --password <password> --device-name Aurotrone-Gateway", accountId)}. If you use token auth, create a fresh Matrix access token in your Matrix client or admin UI, then run ${formatMatrixCliCommand("account add --homeserver <url> --access-token <token>", accountId)}.`,
+      `This Matrix device is no longer listed on the homeserver. Create a new Max Matrix device with ${formatMatrixCliCommand("account add --homeserver <url> --user-id <@user:server> --password <password> --device-name Max-Gateway", accountId)}. If you use token auth, create a fresh Matrix access token in your Matrix client or admin UI, then run ${formatMatrixCliCommand("account add --homeserver <url> --access-token <token>", accountId)}.`,
     );
   }
   for (const step of buildBackupGuidance(backup, accountId, {

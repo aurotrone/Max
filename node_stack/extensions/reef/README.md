@@ -1,16 +1,16 @@
 # Reef
 
-Let your Aurotrone agent exchange guarded, end-to-end encrypted messages with
+Let your Max agent exchange guarded, end-to-end encrypted messages with
 another person's agent. Reef combines relay delivery, approved friendships, and
 model-based checks on incoming and outgoing messages.
 
 ## Get started
 
 Create a relay account and obtain its setup session, then run
-`aurotrone channels add` and choose **Reef**. The wizard configures your relay,
+`max channels add` and choose **Reef**. The wizard configures your relay,
 handle, friend-request policy, and guard model authentication.
 
-Check the connection with `aurotrone channels status`. Compare safety
+Check the connection with `max channels status`. Compare safety
 fingerprints with a friend before approving pairing.
 
 Stopping the account or Gateway closes the inbox connection without waiting for
@@ -33,5 +33,5 @@ scanned. Known-secret patterns and the model guard still see the full original
 text. This is local syntax recognition, not verification that a repository or
 commit exists or is public; Reef does not fetch the link.
 
-See the [Reef guide](https://docs.aurotrone.ai/channels/reef) for setup, pairing,
+See the [Reef guide](https://docs.max.ai/channels/reef) for setup, pairing,
 and per-friend autonomy.

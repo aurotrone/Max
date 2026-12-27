@@ -1,11 +1,11 @@
-import { raceWithTimeout } from "@aurotrone/retry";
+import { raceWithTimeout } from "@max/retry";
 import {
   extractProjectKeysFromCuratedEntry,
   normalizeProjectAnnotationKey,
   splitCuratedMarkdownEntries,
   stripMemoryAnnotationCarriers,
 } from "../../packages/memory-host-sdk/src/engine-storage.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { emitTrustedDiagnosticEvent } from "../infra/diagnostic-events.js";
 import { observeDiagnosticsTimelinePhases } from "../infra/diagnostics-timeline.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -216,7 +216,7 @@ async function prepareLegacyProjectMemoryBootstrap(
 }
 
 type ProjectMemoryBootstrapParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   activeProjectKeys: readonly string[];
   contextFiles?: readonly EmbeddedContextFile[];

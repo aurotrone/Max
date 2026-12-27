@@ -1,5 +1,5 @@
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString as toOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString as toOptionalString } from "@max/normalization-core/string-coerce";
 import { sanitizeTerminalText, terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import {
   buildAgentRunTerminalOutcomeFromLifecycleEvent,
@@ -330,7 +330,7 @@ export async function sessionsTailCommand(
   if (selected.length === 0) {
     if (requestedKey) {
       runtime.error(
-        `Session not found: ${terminalText`${requestedKey}`}. Run ${formatCliCommand("aurotrone sessions list --all-agents --json")} to choose a valid key.`,
+        `Session not found: ${terminalText`${requestedKey}`}. Run ${formatCliCommand("max sessions list --all-agents --json")} to choose a valid key.`,
       );
       runtime.exit(1);
     } else {

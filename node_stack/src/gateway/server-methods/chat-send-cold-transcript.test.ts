@@ -7,7 +7,7 @@ import {
 } from "../../config/sessions/session-accessor.sqlite-scope.js";
 import { runSessionColdStorageMaintenance } from "../../config/sessions/session-cold-storage.js";
 import { SessionTranscriptColdError } from "../../config/sessions/session-transcript-cold-error.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { dispatchInboundMessageMock, installGatewayTestHooks } from "../test-helpers.js";
 import { useBrowserFollowupFixture } from "./chat-send-pending-inputs.test-support.js";
 
@@ -27,7 +27,7 @@ it.each(["current-leaf", "obsolete-leaf", "incomplete-navigation"])(
       message: { role: "assistant", content: "A reply to keep.", timestamp: 2 },
     });
     const before = fixture.readTranscript();
-    const database = openAurotroneAgentDatabase(
+    const database = openMaxAgentDatabase(
       toDatabaseOptions(resolveSqliteScope(fixture.scope)),
     ).db;
     const readArchive = () =>

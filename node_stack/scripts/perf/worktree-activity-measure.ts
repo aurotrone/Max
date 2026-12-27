@@ -21,9 +21,9 @@ const stateDir = path.join(root, "state");
 const seed = JSON.parse(
   fs.readFileSync(path.join(stateDir, ".agent-startup-inspection.json"), "utf8"),
 );
-assert.equal(seed.marker, "aurotrone-agent-startup-inspection-v1");
+assert.equal(seed.marker, "max-agent-startup-inspection-v1");
 assert(!seed.seedIncomplete, "Complete the synthetic agent DB seed first");
-const baseline = process.env.AUROTRONE_BENCH_BASELINE_DIR;
+const baseline = process.env.MAX_BENCH_BASELINE_DIR;
 if (baseline) {
   await import("./worker-retained-heap-preload.js");
 }
@@ -31,8 +31,8 @@ const configPath = path.join(root, "activity-config.json");
 process.env = createGatewayBenchEnv(path.join(root, "home"), configPath, {
   startupTrace: false,
   caseEnv: {
-    AUROTRONE_STATE_DIR: stateDir,
-    ...(baseline ? { AUROTRONE_BENCH_BASELINE_DIR: baseline } : {}),
+    MAX_STATE_DIR: stateDir,
+    ...(baseline ? { MAX_BENCH_BASELINE_DIR: baseline } : {}),
     GIT_CONFIG_NOSYSTEM: "1",
     GIT_CONFIG_GLOBAL: os.devNull,
     GIT_CONFIG_SYSTEM: os.devNull,
@@ -136,7 +136,7 @@ try {
       assert((await service.remove({ id, reason: "synthetic-explicit-restore" })).removed);
       const parent = path.dirname(workspaceDir);
       const deletionDeadline = Date.now() + 120_000;
-      while (fs.readdirSync(parent).some((name) => name.startsWith(".aurotrone-removing-"))) {
+      while (fs.readdirSync(parent).some((name) => name.startsWith(".max-removing-"))) {
         assert(Date.now() < deletionDeadline, "Synthetic retired checkout cleanup did not settle");
         await delay(100);
       }

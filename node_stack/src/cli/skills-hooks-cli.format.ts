@@ -1,4 +1,4 @@
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import {
@@ -30,7 +30,7 @@ export function formatInventoryListCommand(
   agentId?: string,
 ): string {
   const scope = agentId === undefined ? "" : ` --agent ${normalizeAgentId(agentId)}`;
-  return formatCliCommand(`aurotrone ${inventory} list${scope}`);
+  return formatCliCommand(`max ${inventory} list${scope}`);
 }
 
 export function formatCliStatusTable(params: {

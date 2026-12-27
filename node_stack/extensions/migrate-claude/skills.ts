@@ -1,19 +1,19 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { walkDirectory } from "@aurotrone/fs-safe/walk";
+import { walkDirectory } from "@max/fs-safe/walk";
 import {
   createMigrationItem,
   markMigrationItemConflict,
   markMigrationItemError,
   MIGRATION_REASON_MISSING_SOURCE_OR_TARGET,
   MIGRATION_REASON_TARGET_EXISTS,
-} from "aurotrone/plugin-sdk/migration";
-import { backupMigrationItemTarget } from "aurotrone/plugin-sdk/migration-runtime";
-import type { PlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
-import type { MigrationItem } from "aurotrone/plugin-sdk/plugin-entry";
-import { decodeUtf8Input } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { readRegularFile } from "aurotrone/plugin-sdk/security-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/migration";
+import { backupMigrationItemTarget } from "max/plugin-sdk/migration-runtime";
+import type { PlannedMigrationTargets } from "max/plugin-sdk/migration-runtime";
+import type { MigrationItem } from "max/plugin-sdk/plugin-entry";
+import { decodeUtf8Input } from "max/plugin-sdk/runtime-doctor-migrations";
+import { readRegularFile } from "max/plugin-sdk/security-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { exists, sanitizeName } from "./helpers.js";
 import type { ClaudeSource } from "./source.js";
 

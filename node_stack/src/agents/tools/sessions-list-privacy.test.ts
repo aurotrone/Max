@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
@@ -8,7 +8,7 @@ import {
   patchSessionEntryCore,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { coreGatewayHandlers } from "../../gateway/server-methods/core-handlers.js";
 import { prepareGatewayRequestHandler } from "../../gateway/server-methods/lazy-core-handlers.js";
 import {
@@ -25,10 +25,10 @@ import {
   withPluginRuntimeGatewayRequestScope,
   withPluginRuntimeGatewayContextResolver,
 } from "../../plugins/runtime/gateway-request-scope.js";
-import { registerAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
+import { registerMaxAgentDatabase } from "../../state/max-agent-db-registry.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   bindEmbeddedSessionRowProjection,
   createEmbeddedCallGateway,
@@ -55,7 +55,7 @@ const enrichment = (enabled = true) => ({
   includeDerivedTitles: enabled,
   includeLastMessage: enabled,
 });
-function list(config: AurotroneConfig, args = {}, options: ListOptions = {}, signal?: AbortSignal) {
+function list(config: MaxConfig, args = {}, options: ListOptions = {}, signal?: AbortSignal) {
   return createSessionsListTool({ config, ...options }).execute("inventory", args, signal);
 }
 function append(
@@ -112,19 +112,19 @@ afterEach(() => vi.restoreAllMocks());
 
 async function withInventory(
   run: (fixture: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     viewerId: string;
     ownerId: string;
     context: ReturnType<typeof requestContext>;
     asReader: <T>(operation: () => Promise<T>) => Promise<T>;
-    setConfig: (config: AurotroneConfig) => void;
+    setConfig: (config: MaxConfig) => void;
     statePath: (name: string) => string;
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const owner = ensureProfileForEmail("inventory-owner@example.test");
     const viewer = ensureProfileForEmail("inventory-reader@example.test");
-    let cfg: AurotroneConfig = {
+    let cfg: MaxConfig = {
       agents: { entries: { main: {} } },
       gateway: {
         roles: {
@@ -387,10 +387,10 @@ test("does not authorize a buffered global transcript with another physical stor
       [newPath, "new-global", 100],
     ] as const) {
       seed({ agentId: "main", sessionKey: "global", storePath }, ownerId, sessionId, updatedAt);
-      registerAurotroneAgentDatabase({ agentId: "main", path: storePath });
+      registerMaxAgentDatabase({ agentId: "main", path: storePath });
     }
     append(original, bufferedText);
-    const originalConfig: AurotroneConfig = { ...cfg, session: { scope: "global", store: oldPath } };
+    const originalConfig: MaxConfig = { ...cfg, session: { scope: "global", store: oldPath } };
     setConfig(originalConfig);
     let changed = false;
     const callGateway = interceptGateway(async (request, response) => {

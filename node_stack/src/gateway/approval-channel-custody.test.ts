@@ -1,11 +1,11 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { beforeEach, expect, it, vi } from "vitest";
 import type * as CommandOwnerFacts from "../auto-reply/command-owner-facts.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { readSessionActorStorageResult } from "../config/sessions/session-actor-storage-result.js";
 import type { SessionDeliveryState } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { prepareApprovalChannelCustody } from "./approval-channel-custody.js";
 
 const mocks = vi.hoisted(() => ({
@@ -34,7 +34,7 @@ vi.mock("../channels/plugins/index.js", () => ({
 vi.mock("../auto-reply/command-owner-facts.js", async (importOriginal) => ({
   ...(await importOriginal<typeof CommandOwnerFacts>()),
   prepareCommandOwnerAuthority: async (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     actor: { channel?: string; accountId?: string; senderId?: string },
   ) => {
     const key = `${actor.channel}:${actor.senderId}`;
@@ -45,7 +45,7 @@ vi.mock("../auto-reply/command-owner-facts.js", async (importOriginal) => ({
     if (configured) {
       return Object.freeze({
         source: "configured-owner",
-        isCurrent: (currentCfg: AurotroneConfig) =>
+        isCurrent: (currentCfg: MaxConfig) =>
           currentCfg.commands?.ownerAllowFrom?.includes(key) === true,
       });
     }
@@ -85,7 +85,7 @@ type CustodyParams = Parameters<typeof prepareApprovalChannelCustody>[0];
 const prepare = (
   approvalKind: CustodyParams["approvalKind"],
   actor: CustodyParams["reviewer"],
-  cfg: AurotroneConfig = {},
+  cfg: MaxConfig = {},
 ) => prepareApprovalChannelCustody({ cfg, approvalKind, reviewer: actor });
 
 beforeEach(() => {
@@ -123,7 +123,7 @@ it("authorizes an explicit target using its delivered conversation", async () =>
 it("selects source-bound, targeted, and uniquely authorized accounts", async () => {
   const check = async (
     expected: Record<string, boolean>,
-    cfg: AurotroneConfig = {},
+    cfg: MaxConfig = {},
     source: { turnSourceChannel?: string; turnSourceAccountId?: string } = {},
     accounts = ["default", "ops"],
     eligible = accounts,
@@ -162,9 +162,9 @@ it("invalidates unbound incognito custody after the memory delivery account chan
   const sessionId = "incognito-custody";
   const location = {
     agentId: "main",
-    path: resolveIncognitoAurotroneAgentSqlitePath({
+    path: resolveIncognitoMaxAgentSqlitePath({
       agentId: "main",
-      env: { AUROTRONE_STATE_DIR: "/synthetic/approval-channel-custody" },
+      env: { MAX_STATE_DIR: "/synthetic/approval-channel-custody" },
     }),
   };
   const owner = memorySessionActorOwners.get(location);
@@ -220,7 +220,7 @@ it("checks plugin reviewer custody against the pending request", async () => {
 });
 
 it("requires a channel capability to enforce configured plugin reviewers", async () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     approvals: { plugin: { slack: { approvers: ["team:T11111111:user:U11111111"] } } },
   };
   const slackReviewer = { channel: "slack", accountId: "default", senderId: "U22222222" };
@@ -235,7 +235,7 @@ it("requires a channel capability to enforce configured plugin reviewers", async
 
 it("enforces owner and channel-account custody on channels without approver settings", async () => {
   const ircSender = { channel: "irc", accountId: "default", senderId: "alice" };
-  const cfg: AurotroneConfig = { commands: { ownerAllowFrom: ["irc:alice"] } };
+  const cfg: MaxConfig = { commands: { ownerAllowFrom: ["irc:alice"] } };
   const change = request({ command: "set config logging.level to info" });
   const sameChannelExec = request({
     command: "printf approval",
@@ -252,7 +252,7 @@ it("enforces owner and channel-account custody on channels without approver sett
     turnSourceChannel: "irc",
     turnSourceAccountId: "ops",
   });
-  const forwardedCfg: AurotroneConfig = {
+  const forwardedCfg: MaxConfig = {
     ...cfg,
     approvals: {
       exec: {

@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { createReadStream } from "node:fs";
 import path from "node:path";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/core";
-import { saveMediaStream } from "aurotrone/plugin-sdk/media-store";
+import type { MaxPluginApi } from "max/plugin-sdk/core";
+import { saveMediaStream } from "max/plugin-sdk/media-store";
 import {
   getReplyFromConfig,
   dispatchInboundMessageWithBufferedDispatcher,
-} from "aurotrone/plugin-sdk/reply-runtime";
-import { getChildLogger } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/reply-runtime";
+import { getChildLogger } from "max/plugin-sdk/runtime-env";
 import {
   createInboundDecisionParams,
   buildIMessageInboundContext,
@@ -21,12 +21,12 @@ import {
   setWhatsAppRuntime,
 } from "../../../../../../extensions/whatsapp/test-api.js";
 
-const root = process.env.AUROTRONE_DEV_SOURCE_ROOT;
+const root = process.env.MAX_DEV_SOURCE_ROOT;
 assert(root, "The fixture runs with the prepared repo CLI");
 const clip = path.join(root, "ui/src/e2e/fixtures/video-poster.mp4");
 export default {
   id: "channel-video-ingress",
-  register(api: AurotronePluginApi) {
+  register(api: MaxPluginApi) {
     api.registerGatewayMethod(
       "channel-video-ingress.receive",
       async ({ params, respond }) => {

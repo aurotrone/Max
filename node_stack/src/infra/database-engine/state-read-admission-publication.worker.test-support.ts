@@ -2,9 +2,9 @@ import { channel } from "node:diagnostics_channel";
 import { once } from "node:events";
 import { MessagePort, parentPort, workerData } from "node:worker_threads";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { ensureUserBackgroundSchema } from "../../state/user-background.store.js";
 import { ensureUserProfilesSchema } from "../../state/user-profiles-schema.js";
 import { withSqliteDatabaseAdmissionExchange } from "../sqlite-database-admission-context.js";
@@ -21,7 +21,7 @@ import { withEngineStoreAdmission } from "./admission-scope.js";
 import { installDatabaseEngineSelection, type DatabaseEngineSelection } from "./context.js";
 
 const input = workerData as {
-  environment: NodeJS.ProcessEnv & { AUROTRONE_STATE_DIR: string };
+  environment: NodeJS.ProcessEnv & { MAX_STATE_DIR: string };
   selection: DatabaseEngineSelection;
   admissions: SqliteDatabaseAdmissions;
   gate: SharedArrayBuffer;
@@ -48,7 +48,7 @@ let committed = false;
 let publication = 0;
 let held = -1;
 let physicalPublished = false;
-const statements = channel("aurotrone.database.statement");
+const statements = channel("max.database.statement");
 const listener = (message: unknown) => {
   const event = message as { engine?: string; sql?: string; outcome?: string };
   if (event.engine === "postgres" && event.sql === "COMMIT" && event.outcome === "ok") {
@@ -86,7 +86,7 @@ try {
     () =>
       withEngineStoreAdmission(() =>
         runWithSqliteWorkerStateContext({ environment: input.environment }, () => {
-          openAurotroneStateDatabase({ env: input.environment });
+          openMaxStateDatabase({ env: input.environment });
           port.postMessage({ phase: "publisher-ready" });
           wait(0);
           statements.subscribe(listener);
@@ -103,7 +103,7 @@ try {
             ensureUserBackgroundSchema({ env: input.environment });
           }
           port.postMessage({ phase: "published" });
-          closeAurotroneStateDatabaseForTest();
+          closeMaxStateDatabaseForTest();
         }),
       ),
   );

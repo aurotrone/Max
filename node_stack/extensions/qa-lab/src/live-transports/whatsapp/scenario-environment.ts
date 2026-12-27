@@ -1,6 +1,6 @@
-import type { WhatsAppQaDriverSession } from "@aurotrone/whatsapp/api.js";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import type { WhatsAppQaDriverSession } from "@max/whatsapp/api.js";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { QaRunnerCliRegistration } from "max/plugin-sdk/qa-runner-runtime";
 import { QaSuiteScenarioSkipError } from "../../errors.js";
 import {
   patchLiveQaGatewayConfig,
@@ -80,7 +80,7 @@ export function createWhatsAppQaScenarioEnvironment(params: {
               ? ["+15550000000"]
               : [params.runtimeEnv.driverPhoneE164];
       const snapshot = await readLiveQaGatewayConfig(input.gateway);
-      const cfg = buildWhatsAppQaConfig(snapshot.config as AurotroneConfig, {
+      const cfg = buildWhatsAppQaConfig(snapshot.config as MaxConfig, {
         allowFrom,
         authDir: params.sutAuthDir,
         dmPolicy: run.kind === "approval" ? "allowlist" : run.configMode,

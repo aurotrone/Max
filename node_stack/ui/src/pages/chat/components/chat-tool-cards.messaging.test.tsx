@@ -97,7 +97,7 @@ it.each([
   async (_case, params, facts, label) => {
     const args = { action: "react", ...params };
     const direct = jsonResult({ ok: true, ...facts });
-    const tool = { id: "message", name: "message", source: "aurotrone" };
+    const tool = { id: "message", name: "message", source: "max" };
     const dispatch = jsonResult({ tool, result: { content: direct.content } });
     for (const [name, input, result, rawDetails] of [
       ["message", args, direct, direct.details],
@@ -119,7 +119,7 @@ it.each([
 
 it.each(["structured", "serialized"])("keeps %s captions out of collapsed rows", async (shape) => {
   const privateCaption =
-    "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nPrivate synthetic caption.\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>";
+    "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nPrivate synthetic caption.\n<<<END_MAX_INTERNAL_CONTEXT>>>";
   const args = { action: "send", to: "fixture-room", message: privateCaption };
   const card = {
     id: "message-caption",
@@ -141,13 +141,13 @@ it.each(["structured", "serialized"])("keeps %s captions out of collapsed rows",
   expect(query(summary, ".chat-tool-msg-summary__icon")?.getAttribute("aria-label")).toBe(
     "message",
   );
-  expect(summary?.textContent).not.toContain("BEGIN_AUROTRONE_INTERNAL_CONTEXT");
+  expect(summary?.textContent).not.toContain("BEGIN_MAX_INTERNAL_CONTEXT");
   expect(container.textContent).not.toContain("Private synthetic caption.");
   expect(query(container, ".chat-tool-msg-body")).toBeNull();
 
   await mountCard(card, { ...options }, container);
   const diagnostics = query(container, ".chat-tool-msg-body");
   expect(diagnostics?.textContent).toContain("fixture-room");
-  expect(diagnostics?.textContent).toContain("BEGIN_AUROTRONE_INTERNAL_CONTEXT");
+  expect(diagnostics?.textContent).toContain("BEGIN_MAX_INTERNAL_CONTEXT");
   expect(diagnostics?.textContent).toContain("Private synthetic caption.");
 });

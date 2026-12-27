@@ -30,7 +30,7 @@ describe("buildCliAgentSystemPrompt", () => {
   });
 
   it("prepares repository and session credit before rendering the CLI system prompt", async () => {
-    const workspaceDir = tempDirs.make("aurotrone-cli-prompt-repo-");
+    const workspaceDir = tempDirs.make("max-cli-prompt-repo-");
     await fs.mkdir(path.join(workspaceDir, ".git"));
     const gitCoauthorPrompt =
       "Git co-authors: add these exact trailers to every commit you make from this session.\n" +
@@ -102,7 +102,7 @@ describe("buildCliAgentSystemPrompt", () => {
         available ? { aurohub: Type.Object({ query: Type.String() }) } : {},
       );
       const prompt = await buildCliAgentSystemPrompt({
-        workspaceDir: "/tmp/aurotrone",
+        workspaceDir: "/tmp/max",
         tools: [message],
         runtimeChannel: "webchat",
         modelDisplay: "test/model",
@@ -112,38 +112,38 @@ describe("buildCliAgentSystemPrompt", () => {
     },
   );
 
-  it("uses CLI backend tool fallback instead of Aurotrone tool assumptions", async () => {
+  it("uses CLI backend tool fallback instead of Max tool assumptions", async () => {
     const prompt = await buildCliAgentSystemPrompt({
-      workspaceDir: "/tmp/aurotrone",
-      docsPath: "/tmp/aurotrone/docs",
+      workspaceDir: "/tmp/max",
+      docsPath: "/tmp/max/docs",
       tools: [],
       modelDisplay: "test/model",
     });
 
-    expect(prompt).toContain("No Aurotrone tool list is injected");
+    expect(prompt).toContain("No Max tool list is injected");
     expect(prompt).not.toContain("## Exec Approvals");
   });
 
   it("distinguishes the CLI working directory from the agent workspace", async () => {
     const prompt = await buildCliAgentSystemPrompt({
-      workspaceDir: "/tmp/aurotrone-agent",
+      workspaceDir: "/tmp/max-agent",
       cwd: "/tmp/task-repo",
       tools: [],
       modelDisplay: "test/model",
     });
 
     expect(prompt).toContain("Working directory: /tmp/task-repo");
-    expect(prompt).toContain("Agent workspace: /tmp/aurotrone-agent");
-    expect(prompt).not.toContain("Working directory: /tmp/aurotrone-agent");
+    expect(prompt).toContain("Agent workspace: /tmp/max-agent");
+    expect(prompt).not.toContain("Working directory: /tmp/max-agent");
   });
 
   it("renders the Bootstrap Pending gate for full bootstrap mode", async () => {
     const prompt = await buildCliAgentSystemPrompt({
-      workspaceDir: "/tmp/aurotrone",
+      workspaceDir: "/tmp/max",
       tools: [],
       contextFiles: [
         {
-          path: "/tmp/aurotrone/BOOTSTRAP.md",
+          path: "/tmp/max/BOOTSTRAP.md",
           content: "Figure out who you are, then delete this file.",
         },
       ],
@@ -157,7 +157,7 @@ describe("buildCliAgentSystemPrompt", () => {
 
   it("renders limited bootstrap guidance when the run cannot complete bootstrap", async () => {
     const prompt = await buildCliAgentSystemPrompt({
-      workspaceDir: "/tmp/aurotrone",
+      workspaceDir: "/tmp/max",
       tools: [],
       bootstrap: { bootstrapMode: "limited", bootstrapCompleted: false },
       modelDisplay: "test/model",
@@ -176,26 +176,26 @@ describe("buildCliAgentSystemPrompt", () => {
           surfaces: ["cli_backend"],
         },
         {
-          text: "Aurotrone-only command guidance.",
-          surfaces: ["aurotrone_main"],
+          text: "Max-only command guidance.",
+          surfaces: ["max_main"],
         },
       ],
       handler: async () => ({ text: "ok" }),
     });
 
     const prompt = await buildCliAgentSystemPrompt({
-      workspaceDir: "/tmp/aurotrone",
+      workspaceDir: "/tmp/max",
       tools: [{ name: "exec" } as never],
       modelDisplay: "test/model",
     });
 
     expect(prompt).toContain("CLI-only command guidance.");
-    expect(prompt).not.toContain("Aurotrone-only command guidance.");
+    expect(prompt).not.toContain("Max-only command guidance.");
   });
 
   it("includes Telegram channel context for CLI final replies without core rich guidance", async () => {
     const prompt = await buildCliAgentSystemPrompt({
-      workspaceDir: "/tmp/aurotrone",
+      workspaceDir: "/tmp/max",
       tools: [],
       modelDisplay: "anthropic/claude-opus-4-8",
       runtimeChannel: "telegram",
@@ -211,7 +211,7 @@ describe("buildCliAgentSystemPrompt", () => {
     "preserves %s channel-owned button guidance",
     async (channel) => {
       const prompt = await buildCliAgentSystemPrompt({
-        workspaceDir: "/tmp/aurotrone",
+        workspaceDir: "/tmp/max",
         tools: [createStubTool("message")],
         modelDisplay: "test/model",
         runtimeChannel: channel,
@@ -228,7 +228,7 @@ describe("buildCliAgentSystemPrompt", () => {
 
   it("requires an explicit message target when the CLI turn policy requires one", async () => {
     const prompt = await buildCliAgentSystemPrompt({
-      workspaceDir: "/tmp/aurotrone",
+      workspaceDir: "/tmp/max",
       tools: [{ name: "message" } as never],
       modelDisplay: "test/model",
       sourceReplyDeliveryMode: "message_tool_only",

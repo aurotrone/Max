@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import * as mediaStore from "aurotrone/plugin-sdk/media-store";
-import * as runtimeEnv from "aurotrone/plugin-sdk/runtime-env";
-import * as securityRuntime from "aurotrone/plugin-sdk/security-runtime";
-import * as webMedia from "aurotrone/plugin-sdk/web-media";
+import * as mediaStore from "max/plugin-sdk/media-store";
+import * as runtimeEnv from "max/plugin-sdk/runtime-env";
+import * as securityRuntime from "max/plugin-sdk/security-runtime";
+import * as webMedia from "max/plugin-sdk/web-media";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createIMessageAttachmentMediaFact, stageIMessageAttachments } from "./media-staging.js";
 
@@ -19,7 +19,7 @@ async function writeTempFile(name: string, contents: Buffer | string): Promise<s
 
 describe("stageIMessageAttachments", () => {
   beforeEach(async () => {
-    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-imessage-media-"));
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-imessage-media-"));
   });
 
   afterEach(async () => {

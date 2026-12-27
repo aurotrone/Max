@@ -17,7 +17,7 @@ import * as commandExec from "../../process/exec.js";
 import type { SpawnResult } from "../../process/exec.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { isPidAlive } from "../../shared/pid-alive.js";
-import * as stateLease from "../../state/aurotrone-state-lease.js";
+import * as stateLease from "../../state/max-state-lease.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { killPidIfAlive } from "../../test-utils/process-tree.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
@@ -73,10 +73,10 @@ describe("ManagedWorktreeService diagnostics", () => {
     (await service.listRegistryRecords()).find((record) => record.id === id);
 
   beforeEach(async () => {
-    root = tempDirs.make("aurotrone-worktree-errors-");
+    root = tempDirs.make("max-worktree-errors-");
     repo = await initializeRepository(root);
     service = new ManagedWorktreeService({
-      env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") },
+      env: { ...process.env, MAX_STATE_DIR: path.join(root, "state") },
       getConfig: () => ({ worktreeAcceleration: false }),
     });
   });
@@ -84,13 +84,13 @@ describe("ManagedWorktreeService diagnostics", () => {
   it.each(["create", "restore"] as const)("reports %s cleanup failures", async (phase) => {
     const removeFails = phase === "restore";
     const name = "cleanup-failure";
-    const branch = `aurotrone/${name}`;
+    const branch = `max/${name}`;
     let record;
     if (phase === "restore") {
       record = await create(name);
       await service.remove({ id: record.id, reason: "test" });
     } else {
-      const script = path.join(repo, ".aurotrone", "worktree-setup.sh");
+      const script = path.join(repo, ".max", "worktree-setup.sh");
       await fs.mkdir(path.dirname(script));
       await fs.writeFile(script, "#!/bin/sh\nprintf 'fatal: setup failed\\n' >&2\nexit 9\n", {
         mode: 0o755,
@@ -211,7 +211,7 @@ describe("ManagedWorktreeService diagnostics", () => {
         snapshotRef,
       });
       await expect(
-        git(repo, "show-ref", "--verify", `refs/aurotrone/removals/${created.id}`),
+        git(repo, "show-ref", "--verify", `refs/max/removals/${created.id}`),
       ).rejects.toThrow();
       const restored = await service.restore({ id: created.id });
       expect(await fs.readFile(readme(restored.path), "utf8")).toBe(contents);
@@ -227,7 +227,7 @@ describe("ManagedWorktreeService diagnostics", () => {
     await git(path.join(root, "remote.git"), "symbolic-ref", "HEAD", "refs/heads/main");
     await git(repo, "remote", "set-head", "origin", "-a");
     const name = "retry-evidence";
-    const branch = `aurotrone/${name}`;
+    const branch = `max/${name}`;
     let allocatedPath: string | undefined;
     let checkoutFailed = false;
     vi.spyOn(commandExec, "runCommandWithTimeout").mockImplementation(async (argv, options) => {
@@ -269,7 +269,7 @@ describe("ManagedWorktreeService diagnostics", () => {
     async function materialize(name: string) {
       const stateDir = path.join(root, "private-state");
       return materializeManagedWorktreeFixture({
-        env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+        env: { ...process.env, MAX_STATE_DIR: stateDir },
         stateDir,
         repoRoot: repo,
         name,
@@ -299,7 +299,7 @@ describe("ManagedWorktreeService diagnostics", () => {
 
     beforeEach(() => {
       service = new ManagedWorktreeService({
-        env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "private-state") },
+        env: { ...process.env, MAX_STATE_DIR: path.join(root, "private-state") },
         getConfig: () => ({ worktreeAcceleration: false }),
       });
       diagnosticsWereEnabled = areDiagnosticsEnabledForProcess();
@@ -328,8 +328,8 @@ describe("ManagedWorktreeService diagnostics", () => {
       const worktree = await materialize("private-removal");
       const finalizeGate = createEnteredGate();
       let callbackResult: unknown;
-      const acquire = stateLease.withAurotroneStateLeaseAsync;
-      vi.spyOn(stateLease, "withAurotroneStateLeaseAsync").mockImplementation(async (...args) => {
+      const acquire = stateLease.withMaxStateLeaseAsync;
+      vi.spyOn(stateLease, "withMaxStateLeaseAsync").mockImplementation(async (...args) => {
         if (args[0].scope !== WORKTREE_MUTATION_LEASE_SCOPE) {
           return await acquire(...args);
         }
@@ -419,7 +419,7 @@ describe("ManagedWorktreeService diagnostics", () => {
           signal: controller.signal,
         });
         if (source === "caller") {
-          await expect(removal).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_ABORTED" });
+          await expect(removal).rejects.toMatchObject({ code: "MAX_STATE_LEASE_ABORTED" });
         } else {
           await expect(removal).rejects.toBe(failure);
         }
@@ -507,14 +507,14 @@ describe("ManagedWorktreeService diagnostics", () => {
       });
       expect(records()[0]?.message).not.toContain(worktree.path);
       expect(records()[0]?.message).not.toContain("customer");
-      const snapshotRef = `refs/aurotrone/snapshots/${worktree.id}`;
+      const snapshotRef = `refs/max/snapshots/${worktree.id}`;
       expect((await findRecord(worktree.id))?.snapshotRef).toBe(snapshotRef);
       expect(await git(repo, "show", `${snapshotRef}:README.md`)).toBe("recover this edit");
       fault.mockRestore();
       await fs.writeFile(readme(worktree.path), "latest edit\n");
       await service.remove({ id: worktree.id, reason: "retry" });
       expect(
-        await git(repo, "for-each-ref", "--format=%(refname)", "refs/aurotrone/snapshots/"),
+        await git(repo, "for-each-ref", "--format=%(refname)", "refs/max/snapshots/"),
       ).toBe(snapshotRef);
       const restored = await service.restore({ id: worktree.id });
       expect(await fs.readFile(readme(restored.path), "utf8")).toBe("latest edit\n");

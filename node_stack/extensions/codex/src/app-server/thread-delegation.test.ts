@@ -39,7 +39,7 @@ it("leaves Codex native delegation to Codex and user config on default threads",
 });
 
 it.each(["sessions_spawn", "subagents", "sessions_send", "conversations_turn"])(
-  "keeps native delegation when only the Aurotrone %s tool is denied",
+  "keeps native delegation when only the Max %s tool is denied",
   async (tool) => {
     const config = await startConfig({ pluginHarnessToolPolicySafeDeniedTools: [tool] });
     for (const key of DELEGATION_KEYS) {
@@ -104,7 +104,7 @@ it("never advertises unavailable delegation tools", () => {
     Object.assign(createAttemptParams({ provider: "openai" }), {
       delegationCapability: "report_only" as const,
     }),
-    Object.assign(createAttemptParams({ provider: "openai" }), { toolsAllow: ["aurotrone"] }),
+    Object.assign(createAttemptParams({ provider: "openai" }), { toolsAllow: ["max"] }),
     Object.assign(createAttemptParams({ provider: "openai" }), { disableTools: true }),
   ]) {
     expect(buildDeveloperInstructions(params)).not.toContain("`sessions_spawn`");

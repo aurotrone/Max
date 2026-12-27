@@ -177,7 +177,7 @@ export async function handleUserProfileAvatarHttpRequest(
     res.setHeader("Access-Control-Allow-Methods", "GET, HEAD");
     res.setHeader(
       "Access-Control-Allow-Headers",
-      "Authorization, X-Aurotrone-Gateway-Authorization",
+      "Authorization, X-Max-Gateway-Authorization",
     );
     res.setHeader("Access-Control-Max-Age", "600");
     res.writeHead(204);

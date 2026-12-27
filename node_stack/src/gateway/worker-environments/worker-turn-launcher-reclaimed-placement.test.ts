@@ -131,7 +131,7 @@ describe("worker turn launcher reclaimed placement", () => {
     const error = await provider
       .executeTurn(runIdentity(runId), turn(runId), vi.fn())
       .catch((caught: unknown) => caught);
-    expect(renderAgentHarnessPreflightUserMessage(error)).toContain("aurotrone doctor --fix");
+    expect(renderAgentHarnessPreflightUserMessage(error)).toContain("max doctor --fix");
     expect(redispatchPlacement).not.toHaveBeenCalled();
     expectPlacement(null, "reclaimed");
   });
@@ -251,7 +251,7 @@ describe("worker turn launcher reclaimed placement", () => {
     const pending = queued.enqueue(local);
     const outcome = expect(pending).rejects.toMatchObject({
       name: "AbortError",
-      code: "AUROTRONE_RESTART_ABORT",
+      code: "MAX_RESTART_ABORT",
     });
     try {
       await waiting;

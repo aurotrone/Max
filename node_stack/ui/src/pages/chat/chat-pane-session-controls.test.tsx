@@ -527,7 +527,7 @@ describe("chat pane composer controls", () => {
     );
     const docsLink = container.querySelector<HTMLElement>("a.chat-controls__permission-learn-more");
     expect(docsLink?.getAttribute("href")).toBe(
-      "https://docs.aurotrone.ai/gateway/permission-modes",
+      "https://docs.max.ai/gateway/permission-modes",
     );
     expect(docsLink?.getAttribute("target")).toBe("_blank");
     const rel = docsLink?.getAttribute("rel")?.split(/\s+/).toSorted();
@@ -924,7 +924,7 @@ it.each([
   { runtime: "codex", hasActiveRun: true, appliesNextTurn: true },
   { runtime: "claude-cli", hasActiveRun: true, appliesNextTurn: true },
   { runtime: "codex", hasActiveRun: false, appliesNextTurn: false },
-  { runtime: "aurotrone", hasActiveRun: true, appliesNextTurn: false },
+  { runtime: "max", hasActiveRun: true, appliesNextTurn: false },
 ])(
   "notes the next turn only while a $runtime run that keeps its mode is active ($hasActiveRun)",
   ({ runtime, hasActiveRun, appliesNextTurn }) => {

@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback as listenLoopbackServer } from "../../../test-support/hanging-loopback-server.js";
 import { createRuntimeSpies } from "../../../test-support/runtime-spies.js";
@@ -18,16 +18,16 @@ const { mockFetchWithSsrFGuard } = vi.hoisted(() => ({
   mockFetchWithSsrFGuard: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: mockFetchWithSsrFGuard,
 }));
 
 const captureHost = vi.hoisted(() => ({
-  capture: vi.fn<typeof import("aurotrone/plugin-sdk/proxy-capture").captureHttpExchangeAsync>(),
+  capture: vi.fn<typeof import("max/plugin-sdk/proxy-capture").captureHttpExchangeAsync>(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/proxy-capture", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/proxy-capture")>()),
+vi.mock("max/plugin-sdk/proxy-capture", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/proxy-capture")>()),
   captureHttpExchangeAsync: captureHost.capture,
 }));
 
@@ -45,7 +45,7 @@ describe("Discord gateway metadata", () => {
     expect(
       ["90000", "0x1000", "1e3"].map((value) =>
         resolveDiscordGatewayInfoTimeoutMs({
-          env: { AUROTRONE_DISCORD_GATEWAY_INFO_TIMEOUT_MS: value },
+          env: { MAX_DISCORD_GATEWAY_INFO_TIMEOUT_MS: value },
         }),
       ),
     ).toEqual([90_000, 30_000, 30_000]);
@@ -119,8 +119,8 @@ describe("fetchDiscordGatewayMetadataGuarded bounded reads", () => {
   );
 
   it("aborts stalled DNS preflight through the gateway metadata deadline", async () => {
-    const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>(
-      "aurotrone/plugin-sdk/ssrf-runtime",
+    const actual = await vi.importActual<typeof import("max/plugin-sdk/ssrf-runtime")>(
+      "max/plugin-sdk/ssrf-runtime",
     );
     const lookup = createDeferred<Array<{ address: string; family: 4 }>>();
     const lookupFn = vi.fn(async () => await lookup.promise);

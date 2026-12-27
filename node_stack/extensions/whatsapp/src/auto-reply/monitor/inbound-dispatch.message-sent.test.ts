@@ -2,16 +2,16 @@ import type { WAMessage } from "baileys";
 import {
   dispatchChannelInboundReply,
   isChannelPartialDeliveryError,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   addTestHook,
   createEmptyPluginRegistry,
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
   type PluginHookRegistration,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { clearInternalHooks, registerInternalHook } from "aurotrone/plugin-sdk/hook-runtime";
-import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
+} from "max/plugin-sdk/channel-test-helpers";
+import { clearInternalHooks, registerInternalHook } from "max/plugin-sdk/hook-runtime";
+import { loadWebMedia } from "max/plugin-sdk/web-media";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createWebSendApi } from "../../inbound/send-api.js";
 import { normalizeWhatsAppSendResult } from "../../inbound/send-result.js";
@@ -24,12 +24,12 @@ import {
 } from "./inbound-dispatch.js";
 
 const recordChannelActivity = vi.hoisted(() => vi.fn());
-vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-activity-runtime")>()),
+vi.mock("max/plugin-sdk/channel-activity-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-activity-runtime")>()),
   recordChannelActivity,
 }));
-vi.mock("aurotrone/plugin-sdk/web-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/web-media")>()),
+vi.mock("max/plugin-sdk/web-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/web-media")>()),
   loadWebMedia: vi.fn(),
 }));
 

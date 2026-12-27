@@ -1,6 +1,6 @@
 export const MANIFEST_RESTORE_SOURCE = String.raw`
 function invalidRestore(file) {
-  return new Error("Invalid update restore manifest " + file + ". Preserve it and run aurotrone triage before retrying.");
+  return new Error("Invalid update restore manifest " + file + ". Preserve it and run max triage before retrying.");
 }
 function readRestoreManifest(trial, replay) {
   const file = path.join(path.dirname(linked(trial.target)), ".restore");
@@ -38,7 +38,7 @@ function restoreManifestFiles(files) {
     if (fs.lstatSync(entry.preimage, { throwIfNoEntry: false })) {
       fs.renameSync(entry.preimage, entry.live);
     } else if (!fs.lstatSync(entry.live, { throwIfNoEntry: false })) {
-      throw new Error("Update restore lost both " + entry.live + " and " + entry.preimage + ". Preserve the manifest and run aurotrone triage.");
+      throw new Error("Update restore lost both " + entry.live + " and " + entry.preimage + ". Preserve the manifest and run max triage.");
     }
   }
 }

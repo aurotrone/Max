@@ -13,7 +13,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const temporary = useAutoCleanupTempDirTracker(afterEach);
 
 it("checks an unpublished staged package offline after its original archive was discarded", async () => {
-  const directory = temporary.make("aurotrone-release-check-bundled-");
+  const directory = temporary.make("max-release-check-bundled-");
   const source = path.join(directory, "source");
   const native = "node_modules/dep/lib/native.js";
   const index = "node_modules/dep/index.js";
@@ -24,7 +24,7 @@ it("checks an unpublished staged package offline after its original archive was 
   await fs.writeFile(
     path.join(source, "package.json"),
     JSON.stringify({
-      name: "aurotrone",
+      name: "max",
       version: "2099.1.1-unpublished-bundled-fixture",
       type: "module",
       files: ["dist"],
@@ -71,19 +71,19 @@ it("checks an unpublished staged package offline after its original archive was 
       },
     ],
   });
-  for (const name of ["aurotrone-agent-schema.sql", "aurotrone-state-schema.sql"]) {
+  for (const name of ["max-agent-schema.sql", "max-state-schema.sql"]) {
     await fs.copyFile(path.join("src/state", name), path.join(source, "dist", name));
   }
   await writePackageDistInventory(source);
   const env = {
     ...process.env,
-    AUROTRONE_UPDATE_PACKAGE_SPEC: "",
+    MAX_UPDATE_PACKAGE_SPEC: "",
     npm_config_cache: path.join(directory, "npm-cache"),
     npm_config_offline: "true",
     npm_config_registry: "https://fixture.invalid/",
     npm_config_userconfig: path.join(directory, "empty-npmrc"),
-    AUROTRONE_STATE_DIR: path.join(directory, "state"),
-    AUROTRONE_HOME: path.join(directory, "state"),
+    MAX_STATE_DIR: path.join(directory, "state"),
+    MAX_HOME: path.join(directory, "state"),
     HOME: path.join(directory, "state"),
     USERPROFILE: path.join(directory, "state"),
   };
@@ -100,13 +100,13 @@ it("checks an unpublished staged package offline after its original archive was 
   const candidate = path.join(staging, "package");
   await fs.rm(path.join(candidate, native));
   await fs.writeFile(path.join(candidate, index), "export {};\n");
-  await fs.mkdir(env.AUROTRONE_STATE_DIR);
-  const configPath = path.join(env.AUROTRONE_STATE_DIR, "aurotrone.json");
+  await fs.mkdir(env.MAX_STATE_DIR);
+  const configPath = path.join(env.MAX_STATE_DIR, "max.json");
   await fs.writeFile(configPath, "{}");
   const result = spawnNodeEvalSync(
     `import { checkRelease } from ${JSON.stringify(pathToFileURL(path.join(candidate, "dist/check-release.mjs")).href)};
      console.log(JSON.stringify(await checkRelease()));`,
-    { cwd: candidate, env: { ...env, AUROTRONE_CONFIG_PATH: configPath }, timeout: 20_000 },
+    { cwd: candidate, env: { ...env, MAX_CONFIG_PATH: configPath }, timeout: 20_000 },
   );
   expect(result.status, result.stderr).toBe(0);
   expect(JSON.parse(result.stdout), result.stdout).toMatchObject({ ok: true });

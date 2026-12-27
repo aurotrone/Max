@@ -3,7 +3,7 @@ import { resolveRealpathOrAbsolute } from "../infra/boundary-path.js";
 export const PLUGIN_AVAILABILITY_POLICY = {
   state: "configured-unavailable",
   severity: "warning",
-  repairCommand: "aurotrone doctor --fix",
+  repairCommand: "max doctor --fix",
 } as const;
 
 export function describePluginAvailabilityFailure(pluginId: string, detail: string) {
@@ -24,7 +24,7 @@ export type PluginVerificationFailureReason =
   | "invalid-bundle-manifest"
   | "missing-main-entry"
   | "missing-extension-entry"
-  | "missing-aurotrone-peer-link";
+  | "missing-max-peer-link";
 
 type PluginVerificationDiagnostic = {
   readonly kind: "plugin-verification";
@@ -109,8 +109,8 @@ export function toPublicPluginVerificationDiagnostic(
   diagnostic: PluginVerificationDiagnostic,
 ): PublicPluginVerificationDiagnostic {
   const detail =
-    diagnostic.reason === "missing-aurotrone-peer-link"
-      ? 'Plugin declares peerDependency "aurotrone", but its host peer link is missing or invalid.'
+    diagnostic.reason === "missing-max-peer-link"
+      ? 'Plugin declares peerDependency "max", but its host peer link is missing or invalid.'
       : diagnostic.installPath
         ? diagnostic.detail.replaceAll(diagnostic.installPath, "<plugin-install>")
         : diagnostic.detail;

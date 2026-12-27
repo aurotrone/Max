@@ -230,7 +230,7 @@ describe("materializePreparedRuntimeModel", () => {
       } else {
         await result.rejects.toMatchObject({
           reason: "model_not_found",
-          message: expect.stringContaining("aurotrone doctor --fix"),
+          message: expect.stringContaining("max doctor --fix"),
         });
       }
       expect(resolveModel).toHaveBeenCalledTimes(

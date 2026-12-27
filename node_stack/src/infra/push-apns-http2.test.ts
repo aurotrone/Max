@@ -1,5 +1,5 @@
 import type http2 from "node:http2";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { restoreTimersAndEnvs } from "../test-utils/mock-cleanup.js";
 import {
@@ -9,7 +9,7 @@ import {
 import { connectApnsHttp2Session, probeApnsHttp2ReachabilityViaProxy } from "./push-apns-http2.js";
 
 type ProxyConnectTunnelParams = Parameters<
-  typeof import("@aurotrone/proxyline").openProxyConnectTunnel
+  typeof import("@max/proxyline").openProxyConnectTunnel
 >[0];
 
 const {
@@ -91,7 +91,7 @@ vi.mock("node:tls", () => ({
   connect: tlsConnectSpy,
 }));
 
-vi.mock("@aurotrone/proxyline", () => ({
+vi.mock("@max/proxyline", () => ({
   openProxyConnectTunnel: tunnelSpy,
 }));
 
@@ -268,8 +268,8 @@ describe("connectApnsHttp2Session", () => {
       expect(fakeSession.request).toHaveBeenCalledWith({
         ":method": "POST",
         ":path": `/3/device/${"0".repeat(64)}`,
-        authorization: "bearer intentionally.invalid.aurotrone.proxy.validation",
-        "apns-topic": "ai.aurotrone.ios",
+        authorization: "bearer intentionally.invalid.max.proxy.validation",
+        "apns-topic": "ai.max.ios",
         "apns-push-type": "alert",
         "apns-priority": "10",
       });

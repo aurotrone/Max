@@ -9,9 +9,9 @@ import {
   isSafeScpRemoteHost,
   isValidInboundPathRootPattern,
   refineChannelDmPolicy,
-} from "aurotrone/plugin-sdk/channel-config-schema";
-import { createChannelConfigUiHints } from "aurotrone/plugin-sdk/channel-config-ui-hints";
-import type { ChannelConfigUiHint } from "aurotrone/plugin-sdk/core";
+} from "max/plugin-sdk/channel-config-schema";
+import { createChannelConfigUiHints } from "max/plugin-sdk/channel-config-ui-hints";
+import type { ChannelConfigUiHint } from "max/plugin-sdk/core";
 import { z } from "zod";
 
 const iMessageChannelConfigUiHints = {
@@ -29,7 +29,7 @@ const iMessageChannelConfigUiHints = {
   groupAllowFrom: { presentation: "phone-number" },
   "groups.*.requireMentionInBotThreads": {
     label: "iMessage Bot Thread Mention Requirement",
-    help: "Override mention gating in native reply threads started by this account. False allows unmentioned replies; true requires a mention and keeps threads quiet when mention patterns are disabled. Omit to preserve normal gating. Ownership uses the bounded cache of messages Aurotrone sent; sender restrictions still apply.",
+    help: "Override mention gating in native reply threads started by this account. False allows unmentioned replies; true requires a mention and keeps threads quiet when mention patterns are disabled. Omit to preserve normal gating. Ownership uses the bounded cache of messages Max sent; sender restrictions still apply.",
   },
   "accounts.*.groups.*.requireMentionInBotThreads": {
     label: "iMessage Account Bot Thread Mention Requirement",

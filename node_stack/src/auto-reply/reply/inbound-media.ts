@@ -1,4 +1,4 @@
-import { normalizeMimeType } from "@aurotrone/media-core/mime";
+import { normalizeMimeType } from "@max/media-core/mime";
 import { isMeaningfulMediaFact, normalizeMediaFacts } from "../../media/media-facts.js";
 import type { RuntimeMsgContext as MsgContext } from "../templating.js";
 

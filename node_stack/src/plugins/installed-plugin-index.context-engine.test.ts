@@ -13,7 +13,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 describe("installed plugin index context engine ownership", () => {
   it("projects engine ownership from manifests without importing runtime code", () => {
     const fixture = createColdPluginFixture({
-      rootDir: tempDirs.make("aurotrone-installed-plugin-index-engine-"),
+      rootDir: tempDirs.make("max-installed-plugin-index-engine-"),
       pluginId: "vendor-plugin",
       manifest: {
         kind: "context-engine",
@@ -32,9 +32,9 @@ describe("installed plugin index context engine ownership", () => {
       ],
       installRecords: {},
       env: {
-        AUROTRONE_HOME: fixture.rootDir,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-        AUROTRONE_VERSION: "2026.4.25",
+        MAX_HOME: fixture.rootDir,
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_VERSION: "2026.4.25",
         VITEST: "true",
       },
     });

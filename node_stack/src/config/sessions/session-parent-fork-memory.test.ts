@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, expect, it, vi } from "vitest";
 import { sessionChanges, type SessionRowChange } from "../../sessions/session-row-changes.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { upsertSessionEntryCore } from "./session-accessor.sqlite-entry.js";
 import {
   forkSessionEntryFromParentTargetWithPatch,
@@ -24,7 +24,7 @@ vi.mock("node:sqlite", memoryIO.sqlite("Memory parent fork opened SQLite"));
 vi.mock("node:worker_threads", memoryIO.worker("Memory parent fork allocated a worker"));
 
 const parentKey = "agent:main:dashboard:incognito-parent-fork";
-const env = { AUROTRONE_STATE_DIR: "/synthetic/memory-parent-fork" };
+const env = { MAX_STATE_DIR: "/synthetic/memory-parent-fork" };
 const authority = { assertCurrent() {}, authorize() {} };
 const answer = (content = "First answer") => ({ role: "assistant", content, stopReason: "stop" });
 const history = (events: unknown) => ({ kind: "full", snapshot: { events } });
@@ -37,7 +37,7 @@ afterEach(async () => {
 async function acquire(agentId: string, sessionKey: string) {
   const owner = memorySessionActorOwners.get({
     agentId,
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId, env }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId, env }),
   });
   const actor = await owner.acquire(
     { sessionKey, database: owner.identity },
@@ -189,7 +189,7 @@ it("does not create a missing cross-agent source while preparing a child", async
   const prepared = await child.run(() =>
     prepareSessionForkTranscript({
       agentId: "main",
-      storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+      storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
       parentSessionKey: parentKey,
       parentEntry: { sessionId: "missing", updatedAt: 1 },
       sessionKey: child.actor.target.sessionKey,

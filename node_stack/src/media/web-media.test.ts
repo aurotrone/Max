@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createSolidPngBuffer, createTinyJpegBuffer } from "../../test/helpers/image-fixtures.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { parseReplyDirectives } from "../auto-reply/reply/reply-directives.js";
 import { resolveStateDir } from "../config/paths.js";
 import { hasErrnoCode } from "../infra/errors.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { readImageMetadataFromHeader } from "./image-header-metadata.js";
 import {
@@ -74,7 +74,7 @@ async function expectAccessError(promise: Promise<unknown>, code = "path-not-all
 
 async function inState(run: (root: string) => Promise<void>, parent?: string) {
   const root = tempDirs.make("web-media-state-", parent);
-  await withEnvAsync({ AUROTRONE_STATE_DIR: root }, () => run(root));
+  await withEnvAsync({ MAX_STATE_DIR: root }, () => run(root));
 }
 async function stageHtml(body = Buffer.from("<!doctype html><h1>report</h1>")) {
   const { saveMediaBuffer } = await import("./store.js");
@@ -84,7 +84,7 @@ async function stageHtml(body = Buffer.from("<!doctype html><h1>report</h1>")) {
 
 beforeAll(async () => {
   media = await import("./web-media.js");
-  fixtureRoot = suiteDirs.make("web-media-core-", resolvePreferredAurotroneTmpDir());
+  fixtureRoot = suiteDirs.make("web-media-core-", resolvePreferredMaxTmpDir());
   tinyPngFile = await writeFile("tiny.png", TINY_PNG);
   workspaceDir = path.join(fixtureRoot, "workspace");
   await writeFile("chart.png", TINY_PNG, workspaceDir);
@@ -115,7 +115,7 @@ describe("loadWebMedia", () => {
     ["FILE://attacker/share/evil.png", "invalid-file-url", true, false],
     ["\\\\attacker\\share\\evil.png", "network-path-not-allowed", true, true],
     [
-      "/__aurotrone__/canvas/documents/../collection.media/tiny.png",
+      "/__max__/canvas/documents/../collection.media/tiny.png",
       "path-not-allowed",
       false,
       false,
@@ -411,7 +411,7 @@ describe("loadWebMedia", () => {
   );
 
   it("resolves home-relative paths through allowed local roots", async () => {
-    await withEnvAsync({ AUROTRONE_HOME: fixtureRoot }, async () => {
+    await withEnvAsync({ MAX_HOME: fixtureRoot }, async () => {
       const result = await loadLocal("~/workspace/chart.png", { localRoots: [workspaceDir] });
       expect([result.kind, result.buffer]).toEqual(["image", TINY_PNG]);
     });
@@ -483,7 +483,7 @@ describe("loadWebMedia", () => {
       const replacement = Buffer.from("<!doctype html><h1>B</h1>");
       expect(replacement.length).toBe(original.length);
       const saved = await stageHtml(original);
-      expect(path.resolve(saved.path)).toContain(path.resolve(resolvePreferredAurotroneTmpDir()));
+      expect(path.resolve(saved.path)).toContain(path.resolve(resolvePreferredMaxTmpDir()));
       await expectAccessError(loadWithHostRead(saved.path));
       await media.markTrustedGeneratedHtmlPath(saved.path, original);
       const allowed = await loadWithHostRead(saved.path);
@@ -492,7 +492,7 @@ describe("loadWebMedia", () => {
       expect(allowed.trustedGeneratedHtmlSource).toBe(true);
       await fs.writeFile(saved.path, replacement);
       await expectAccessError(loadWithHostRead(saved.path));
-    }, resolvePreferredAurotroneTmpDir());
+    }, resolvePreferredMaxTmpDir());
   });
 
   it("keeps HTML provenance when filesystem inspection fails transiently", async () => {
@@ -515,10 +515,10 @@ describe("loadWebMedia", () => {
     await inState(async (root) => {
       const { executeSqliteQuerySync, executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } =
         await import("../infra/kysely-sync.js");
-      const { openAurotroneStateDatabase, runAurotroneStateWriteTransaction } =
-        await import("../state/aurotrone-state-db.js");
+      const { openMaxStateDatabase, runMaxStateWriteTransaction } =
+        await import("../state/max-state-db.js");
       type ProvenanceDb = Pick<DB, "outbound_media_provenance">;
-      runAurotroneStateWriteTransaction(({ db }) => {
+      runMaxStateWriteTransaction(({ db }) => {
         executeSqliteQuerySync(
           db,
           getNodeSqliteKysely<ProvenanceDb>(db)
@@ -536,7 +536,7 @@ describe("loadWebMedia", () => {
         );
       });
       await media.pruneStaleTrustedGeneratedHtmlMarkers();
-      const { db } = openAurotroneStateDatabase();
+      const { db } = openMaxStateDatabase();
       const count = executeSqliteQueryTakeFirstSync(
         db,
         getNodeSqliteKysely<ProvenanceDb>(db)
@@ -564,7 +564,7 @@ describe("loadWebMedia", () => {
   ] as const)(
     "rejects a trusted HTML %s to an outside file",
     async (_kind, linkFile, unavailableCode) => {
-      const root = tempDirs.make("html-outside-", path.dirname(resolvePreferredAurotroneTmpDir()));
+      const root = tempDirs.make("html-outside-", path.dirname(resolvePreferredMaxTmpDir()));
       const outside = await writeFile(
         "report.html",
         "<!doctype html><title>Outside</title><body>secret</body>\n",

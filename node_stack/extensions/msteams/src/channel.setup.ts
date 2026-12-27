@@ -1,5 +1,5 @@
-import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { describeAccountSnapshot } from "max/plugin-sdk/account-helpers";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
 import {
   msteamsConfigAdapter,
   msteamsMeta,

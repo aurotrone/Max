@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
@@ -17,11 +17,11 @@ import {
 } from "../../config/sessions/session-accessor.sqlite-scope.js";
 import * as historyWorker from "../../config/sessions/session-history-worker-runtime.js";
 import { clearSessionStoreCacheForTest } from "../../config/sessions/store-writer-state.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
 import { MAX_PAYLOAD_BYTES } from "../payload-limits.js";
 import * as transcriptReaders from "../session-transcript-readers.js";
 import {
@@ -64,7 +64,7 @@ it("uses indexed reads across hidden announce chunks while retaining recovered a
       content: [],
       stopReason: "error",
       errorMessage: "model unavailable",
-      __aurotrone: { runId: "run-recovery" },
+      __max: { runId: "run-recovery" },
     };
     const messages = [
       { id: "question", role: "user", timestamp: 1000, content: "Previous question" },
@@ -113,7 +113,7 @@ it("uses indexed reads across hidden announce chunks while retaining recovered a
     expectNotFound(await lookup("old-announce"));
     expectNotFound(await lookup("old-pair"));
     for (const id of ["question", "previous-answer"]) {
-      expectHistoryMessage(await lookup(id), { __aurotrone: expect.objectContaining({ id }) });
+      expectHistoryMessage(await lookup(id), { __max: expect.objectContaining({ id }) });
     }
 
     await appendTranscriptMessage(scope, {
@@ -147,7 +147,7 @@ it("uses indexed reads across hidden announce chunks while retaining recovered a
     });
     expectNotFound(await lookup("old-pair"));
     expectHistoryMessage(await lookup("previous-answer"), {
-      __aurotrone: expect.objectContaining({ id: "previous-answer" }),
+      __max: expect.objectContaining({ id: "previous-answer" }),
     });
   });
 });
@@ -241,7 +241,7 @@ it("reopens SQLite with bounded history previews and exact recoverable tool text
     });
     const fixtures = [
       tool("provider-output", output, {
-        __aurotrone: { toolOutput, upstreamUserText: "PRIVATE_PROMPT" },
+        __max: { toolOutput, upstreamUserText: "PRIVATE_PROMPT" },
         isError: true,
         details: { private: "PRIVATE_DETAILS" },
         providerReplay: { private: "PRIVATE_REPLAY" },
@@ -249,7 +249,7 @@ it("reopens SQLite with bounded history previews and exact recoverable tool text
       tool("execution-output", largeOutput, {
         toolName: "exec",
         isError: false,
-        __aurotrone: { toolOutput: { ...toolOutput, source: "execution" } },
+        __max: { toolOutput: { ...toolOutput, source: "execution" } },
       }),
       tool("legacy-output", literal + "legacy short result  \n"),
     ];
@@ -257,10 +257,10 @@ it("reopens SQLite with bounded history previews and exact recoverable tool text
       await appendTranscriptMessage(scope, { eventId: fixture.id, message: fixture.message });
     }
     const persisted = await loadTranscriptEvents(scope);
-    const databasePath = resolveAurotroneAgentSqlitePath(
+    const databasePath = resolveMaxAgentSqlitePath(
       toDatabaseOptions(resolveSqliteTranscriptReadScope(scope)),
     );
-    await closeAurotroneAgentDatabaseByPathAsync(databasePath);
+    await closeMaxAgentDatabaseByPathAsync(databasePath);
     clearSessionStoreCacheForTest();
     expect(await loadTranscriptEvents(scope)).toEqual(persisted);
 
@@ -272,7 +272,7 @@ it("reopens SQLite with bounded history previews and exact recoverable tool text
     const messages = history.messages as Array<Record<string, unknown>>;
     for (const fixture of fixtures) {
       const preview = expectDefined(
-        messages.find((message) => asOptionalRecord(message["__aurotrone"])?.id === fixture.id),
+        messages.find((message) => asOptionalRecord(message["__max"])?.id === fixture.id),
         "tool history preview",
       );
       expect(preview).toMatchObject({
@@ -282,10 +282,10 @@ it("reopens SQLite with bounded history previews and exact recoverable tool text
         content: [{ type: "text", text: fixture.text.slice(0, 8_000) }],
       });
       expect(Buffer.byteLength(JSON.stringify(preview))).toBeLessThan(128 * 1024);
-      const metadata = asOptionalRecord(preview["__aurotrone"]);
+      const metadata = asOptionalRecord(preview["__max"]);
       expect(metadata?.truncated).toBe(fixture.text.length > 8_000 ? true : undefined);
       expect(metadata?.toolOutput).toEqual(
-        asOptionalRecord(asOptionalRecord(fixture.message)?.["__aurotrone"])?.toolOutput,
+        asOptionalRecord(asOptionalRecord(fixture.message)?.["__max"])?.toolOutput,
       );
       const response = await request("chat.message.get", {
         messageId: fixture.id,
@@ -299,7 +299,7 @@ it("reopens SQLite with bounded history previews and exact recoverable tool text
         },
       });
       const full = expectDefined(asOptionalRecord(response.message), "full message");
-      expect(asOptionalRecord(full["__aurotrone"])?.truncated).toBeUndefined();
+      expect(asOptionalRecord(full["__max"])?.truncated).toBeUndefined();
       for (const visible of [preview, full]) {
         for (const marker of ["PRIVATE_REPLAY", "PRIVATE_PROMPT", "PRIVATE_DETAILS"]) {
           expect(JSON.stringify(visible)).not.toContain(marker);
@@ -311,7 +311,7 @@ it("reopens SQLite with bounded history previews and exact recoverable tool text
       ok: true,
       message: {
         content: [{ type: "text", text: largeOutput.slice(0, 1_000_000) }],
-        __aurotrone: {
+        __max: {
           truncated: true,
           reason: "display-cap",
           toolOutput: { source: "execution", modelInput: "unverified" },
@@ -327,7 +327,7 @@ it("reopens SQLite with bounded history previews and exact recoverable tool text
       message: {
         isError: true,
         content: [{ type: "text", text: output.slice(0, 32) }],
-        __aurotrone: { truncated: true, reason: "display-cap", toolOutput },
+        __max: { truncated: true, reason: "display-cap", toolOutput },
       },
     });
     expect(await loadTranscriptEvents(scope)).toEqual(persisted);
@@ -375,7 +375,7 @@ it.each([
   "reads $sessionKey and validates explicit $agentId selection",
   async ({ agentId, sessionKey, explicitOwnerAllowed }) => {
     await withHistoryState(async (state) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: { ownership: "explicit", entries: { main: {}, work: {} } },
         session: { scope: "global" },
       };

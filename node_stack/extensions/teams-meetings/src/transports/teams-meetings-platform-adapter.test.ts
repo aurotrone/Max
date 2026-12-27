@@ -53,7 +53,7 @@ it.each([true, false])("admits capture only for its session (owner=%s)", async (
     URL,
     location: { href: CONSUMER_URL },
     window: {
-      __aurotroneTeamsMeeting: { sessionId: owns ? "session-1" : "session-2", identity: owner },
+      __maxTeamsMeeting: { sessionId: owns ? "session-1" : "session-2", identity: owner },
     },
     AudioContext: function AudioContext() {
       throw new Error("capture admitted");
@@ -121,7 +121,7 @@ it.each(["missing control", "speaker selection", "unsupported device"])(
   async (kind) => {
     const missing = kind === "missing control";
     const speaker = kind === "speaker selection";
-    const label = speaker ? "BlackHole 2ch" : "Aurotrone Meeting Audio (Virtual)";
+    const label = speaker ? "BlackHole 2ch" : "Max Meeting Audio (Virtual)";
     const params = prejoin({
       allowMicrophone: true,
       microphone: missing ? undefined : control({ label: "Turn microphone on", pressed: false }),
@@ -151,7 +151,7 @@ it("does not stamp meeting identity onto unrelated Teams pages", async () => {
   const { result, window } = await runStatusScript({ currentUrl: appUrl, leave });
 
   expect(result.inCall).toBe(false);
-  expect(window).not.toHaveProperty("__aurotroneTeamsMeeting");
+  expect(window).not.toHaveProperty("__maxTeamsMeeting");
 });
 
 it.each([

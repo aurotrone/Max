@@ -15,9 +15,9 @@ function createIndex(
     plugins: [
       {
         pluginId,
-        manifestPath: `/plugins/${pluginId}/aurotrone.plugin.json`,
+        manifestPath: `/plugins/${pluginId}/max.plugin.json`,
         manifestHash: `${pluginId}-manifest-hash`,
-        packageBuild: { aurotroneVersion: "test", bundledDist: false },
+        packageBuild: { maxVersion: "test", bundledDist: false },
         rootDir: `/plugins/${pluginId}`,
         origin: "global",
         enabled: true,
@@ -32,7 +32,7 @@ function createIndex(
 it("includes policy, inventory, and activation in one control-plane fingerprint", () => {
   const params = {
     config: { plugins: { allow: ["demo"] } },
-    env: { HOME: "/home/a", AUROTRONE_HOME: "/aurotrone/a" },
+    env: { HOME: "/home/a", MAX_HOME: "/max/a" },
     index: createIndex("demo"),
     activationFingerprint: "activation-a",
   };
@@ -49,7 +49,7 @@ it("tracks doctor contract content but ignores index generation time", () => {
   const makeIndex = (plugin: Parameters<typeof createIndex>[1] = {}, time = 1) =>
     createIndex("demo", { doctorContractHash: "contract-a", ...plugin }, time);
   const baseIndex = makeIndex();
-  const buildOnlyIndex = makeIndex({ packageBuild: { aurotroneVersion: "test" } });
+  const buildOnlyIndex = makeIndex({ packageBuild: { maxVersion: "test" } });
   const withoutBuildIndex: InstalledPluginIndex = {
     ...buildOnlyIndex,
     plugins: buildOnlyIndex.plugins.map(({ packageBuild: _packageBuild, ...plugin }) => plugin),
@@ -63,7 +63,7 @@ it("tracks doctor contract content but ignores index generation time", () => {
   const resolveControlPlaneFingerprint = (index: InstalledPluginIndex) =>
     resolvePluginControlPlaneFingerprint({
       config: { plugins: { allow: ["demo"] } },
-      env: { HOME: "/home/a", AUROTRONE_HOME: "/aurotrone/a" },
+      env: { HOME: "/home/a", MAX_HOME: "/max/a" },
       index,
       activationFingerprint: "activation-a",
     });
@@ -77,8 +77,8 @@ it("tracks doctor contract content but ignores index generation time", () => {
     [makeIndex({ doctorContractHash: "contract-b" }), false],
     [makeIndex({}, 2), true],
     [makeIndex({ doctorContractFile: { size: 10, mtimeMs: 20, ctimeMs: 30 } }), true],
-    [makeIndex({ packageBuild: { aurotroneVersion: "next", bundledDist: false } }), true],
-    [makeIndex({ packageBuild: { aurotroneVersion: "test", bundledDist: true } }), false],
+    [makeIndex({ packageBuild: { maxVersion: "next", bundledDist: false } }), true],
+    [makeIndex({ packageBuild: { maxVersion: "test", bundledDist: true } }), false],
     [reorderedIndex, true],
   ] as const) {
     expect(fingerprints(candidate).map((value, i) => value === base[i])).toEqual([equal, equal]);

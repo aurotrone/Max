@@ -68,7 +68,7 @@ function createContext(
       customModelId: params.modelId,
     },
     runtime: { error: vi.fn(), exit: vi.fn(), log: vi.fn() } as never,
-    agentDir: "/tmp/aurotrone-self-hosted-test-agent",
+    agentDir: "/tmp/max-self-hosted-test-agent",
     resolveApiKey: vi.fn<ProviderAuthMethodNonInteractiveContext["resolveApiKey"]>(
       async () => resolved,
     ),

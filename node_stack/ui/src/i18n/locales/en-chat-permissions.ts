@@ -5,29 +5,29 @@ const catalog = {
   chat: {
     permissions: {
       title: "Grant {permissions}",
-      neededOn: "Aurotrone needs access on {node} to continue this action.",
+      neededOn: "Max needs access on {node} to continue this action.",
       openApp:
-        "Grant access in the Aurotrone Mac app on that device: Settings → This Mac → Permissions. Then tell the agent to try again.",
+        "Grant access in the Max Mac app on that device: Settings → This Mac → Permissions. Then tell the agent to try again.",
       ready: "Access is available. You can ask the agent to try again.",
       following: "Then grant the remaining permissions: {permissions}.",
       actions: {
         "not-determined": "Grant {permissions}",
         denied: "Open System Settings",
-        "restart-required": "Relaunch Aurotrone",
+        "restart-required": "Relaunch Max",
         "stale-grant": "Open System Settings",
-        "disabled-in-aurotrone": "Enable {permissions}",
+        "disabled-in-max": "Enable {permissions}",
       },
       tryAgain: "Try again",
       retryMessage: "I granted {permissions}, try again.",
       states: {
         "not-determined": "Choose Grant to review the permission request.",
         denied:
-          "Aurotrone doesn’t have the required access on this Mac. Open System Settings to allow it.",
+          "Max doesn’t have the required access on this Mac. Open System Settings to allow it.",
         "restart-required":
-          "If you enabled access in System Settings, relaunch Aurotrone to make it available.",
+          "If you enabled access in System Settings, relaunch Max to make it available.",
         "stale-grant":
-          "Aurotrone can’t use Accessibility. In System Settings, remove and re-add Aurotrone if it’s already allowed.",
-        "disabled-in-aurotrone": "Choose Enable to review and enable this capability in Aurotrone.",
+          "Max can’t use Accessibility. In System Settings, remove and re-add Max if it’s already allowed.",
+        "disabled-in-max": "Choose Enable to review and enable this capability in Max.",
       },
       capabilities: {
         notifications: "Notifications",
@@ -37,7 +37,7 @@ const catalog = {
         microphone: "Microphone",
         speechRecognition: "Speech Recognition",
         camera: "Camera",
-        cameraEnabled: "Camera in Aurotrone",
+        cameraEnabled: "Camera in Max",
         location: "Location",
         computerControl: "Computer control",
         canvas: "Canvas",

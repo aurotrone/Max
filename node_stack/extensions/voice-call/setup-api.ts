@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { migrateVoiceCallLegacyConfigInput } from "./src/config-migration.js";
 
-function migrateVoiceCallPluginConfig(config: AurotroneConfig): {
-  config: AurotroneConfig;
+function migrateVoiceCallPluginConfig(config: MaxConfig): {
+  config: MaxConfig;
   changes: string[];
 } | null {
   const rawVoiceCallConfig = config.plugins?.entries?.["voice-call"]?.config;

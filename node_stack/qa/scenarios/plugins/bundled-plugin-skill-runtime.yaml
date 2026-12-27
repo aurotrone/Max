@@ -10,7 +10,7 @@ scenario:
       - plugins.activation-runtime
   objective: Verify packaged bundled plugin skills load from dist-runtime instead of being skipped by path-containment checks.
   successCriteria:
-    - The runtime-packaged bundled plugin tree is used as AUROTRONE_BUNDLED_PLUGINS_DIR.
+    - The runtime-packaged bundled plugin tree is used as MAX_BUNDLED_PLUGINS_DIR.
     - The enabled bundled plugin skill is reported as eligible by the skills CLI.
     - The check fails on SKILL.md symlink escapes and passes when runtime staging copies SKILL.md as a real file.
   docsRefs:
@@ -57,7 +57,7 @@ flow:
                     fs.mkdir(dir, { recursive: true }),
                   ),
                 );
-                const configPath = path.join(tempRoot, "aurotrone.json");
+                const configPath = path.join(tempRoot, "max.json");
                 await fs.writeFile(
                   configPath,
                   `${JSON.stringify(
@@ -83,15 +83,15 @@ flow:
                 const cliEnv = {
                   ...env.gateway.runtimeEnv,
                   HOME: homeDir,
-                  AUROTRONE_HOME: homeDir,
-                  AUROTRONE_CONFIG_PATH: configPath,
-                  AUROTRONE_STATE_DIR: stateDir,
-                  AUROTRONE_OAUTH_DIR: path.join(stateDir, "credentials"),
-                  AUROTRONE_BUNDLED_PLUGINS_DIR: distRuntimeExtensions,
-                  AUROTRONE_GATEWAY_PORT: undefined,
-                  AUROTRONE_GATEWAY_URL: undefined,
-                  AUROTRONE_GATEWAY_TOKEN: undefined,
-                  AUROTRONE_GATEWAY_PASSWORD: undefined,
+                  MAX_HOME: homeDir,
+                  MAX_CONFIG_PATH: configPath,
+                  MAX_STATE_DIR: stateDir,
+                  MAX_OAUTH_DIR: path.join(stateDir, "credentials"),
+                  MAX_BUNDLED_PLUGINS_DIR: distRuntimeExtensions,
+                  MAX_GATEWAY_PORT: undefined,
+                  MAX_GATEWAY_URL: undefined,
+                  MAX_GATEWAY_TOKEN: undefined,
+                  MAX_GATEWAY_PASSWORD: undefined,
                   XDG_CONFIG_HOME: xdgConfigHome,
                   XDG_DATA_HOME: xdgDataHome,
                   XDG_CACHE_HOME: xdgCacheHome,

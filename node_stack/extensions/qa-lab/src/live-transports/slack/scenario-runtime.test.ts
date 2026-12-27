@@ -167,7 +167,7 @@ it.each([
 });
 
 const actionValue =
-  'aurotrone:approval:v1:{"approvalId":"plugin:owned","approvalKind":"plugin","decision":"allow-once"}';
+  'max:approval:v1:{"approvalId":"plugin:owned","approvalKind":"plugin","decision":"allow-once"}';
 const buttons: NonNullable<SlackMessage["blocks"]> = [
   {
     type: "actions",
@@ -367,7 +367,7 @@ it("waits for native approval identity/actions and records RTT with the longer R
       ? { id: "plugin:owned", status: "accepted" }
       : { decision: "allow-once" };
   });
-  vi.stubEnv("AUROTRONE_QA_SLACK_APPROVAL_CHECKPOINT_DIR", "");
+  vi.stubEnv("MAX_QA_SLACK_APPROVAL_CHECKPOINT_DIR", "");
   const result = runApproval(
     {
       kind: "approval",

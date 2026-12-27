@@ -1,4 +1,4 @@
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import * as z from "zod";
 import { definedFields } from "../../../record-fields.js";
 import { t } from "../../i18n/index.ts";

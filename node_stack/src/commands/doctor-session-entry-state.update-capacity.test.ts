@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createRetainedOperation } from "@aurotrone/worker-runtime/lifecycle";
+import { createRetainedOperation } from "@max/worker-runtime/lifecycle";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { expectBytesEqual } from "../../test/helpers/file-snapshots.js";
 import type { RetainedPreparedSqliteReadOnlyLocation } from "../infra/sqlite-readonly-location.types.js";
@@ -14,24 +14,24 @@ import { readUpdateDatabaseGenerations } from "../infra/update-database-generati
 import { createUpdateDoctorDatabaseWriteCapture } from "../infra/update-doctor-result.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { repairLegacySessionEntryStates } from "./doctor-session-delivery-state.js";
 import {
   type DoctorSqliteMaintenanceAuthority,
   withDoctorSqliteMaintenanceLock,
 } from "./doctor-sqlite-maintenance-lock.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal" });
+  state = await createMaxTestState({ scenario: "minimal" });
 });
 
 afterEach(async () => {
@@ -41,7 +41,7 @@ afterEach(async () => {
 });
 
 function seedLegacyEntry() {
-  const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+  const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
   const entry = { sessionId: "session-legacy", updatedAt: 42, pendingFinalDelivery: true };
   database.db
     .prepare(
@@ -58,7 +58,7 @@ function seedLegacyEntry() {
     return { file, bytes: fs.readFileSync(file) };
   });
   expect(sidecars[0]!.bytes.length).toBeGreaterThan(0);
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   for (const { file, bytes } of sidecars) {
     fs.writeFileSync(file, bytes);
   }
@@ -82,7 +82,7 @@ async function runDuringCapture<T>(
     env: state.env,
     operation: "session entry capacity test",
     run: async (authority) => {
-      const scope = createAurotroneDatabaseMaintenanceScope({
+      const scope = createMaxDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent: () => authority.assertCurrent(),
       });
@@ -121,7 +121,7 @@ const capacityFailure = () =>
 it("defers an update's entry-state inspection when snapshot space runs out", async () => {
   const databasePath = seedLegacyEntry();
   const original = fs.readFileSync(databasePath);
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
   const staging = failSnapshotStaging(capacityFailure());
 
   const outcome = await runDuringCapture(databasePath, repairEntryStates);
@@ -131,7 +131,7 @@ it("defers an update's entry-state inspection when snapshot space runs out", asy
   expect(outcome.report).toMatchObject({ found: 0, repaired: 0 });
   expect(outcome.report?.warnings).toEqual([
     expect.stringMatching(
-      /^Session entry state inspection deferred for agent main: .*needs 21 GiB.*aurotrone.* doctor --fix/su,
+      /^Session entry state inspection deferred for agent main: .*needs 21 GiB.*max.* doctor --fix/su,
     ),
   ]);
   expect(outcome.receipt).toMatchObject({ unchanged: true });
@@ -144,7 +144,7 @@ it.each([
 ])("keeps the entry-state inspection blocking $case", async ({ update, failure }) => {
   const databasePath = seedLegacyEntry();
   const original = fs.readFileSync(databasePath);
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", update);
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", update);
   const injected = failure();
   failSnapshotStaging(injected);
 
@@ -158,13 +158,13 @@ it.each([
 
 it("records the deferred inspection and continues the activation migration", async () => {
   const databasePath = seedLegacyEntry();
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
   failSnapshotStaging(capacityFailure());
   const steps = buildLegacyStateMigrationPreludeSteps({
     mode: "doctor",
     invocationPurpose: "doctor",
     config: {},
-    configPath: path.join(state.stateDir, "aurotrone.json"),
+    configPath: path.join(state.stateDir, "max.json"),
     configIncludedPaths: [],
     stateDir: state.stateDir,
     env: state.env,

@@ -3,13 +3,13 @@ import {
   DEFAULT_GEMINI_EMBEDDING_MODEL,
   isGeminiEmbedding2Model,
   normalizeGeminiModel,
-} from "aurotrone/plugin-sdk/embedding-native-runtime";
+} from "max/plugin-sdk/embedding-native-runtime";
 import {
   hasNonTextEmbeddingParts,
   mapBatchEmbeddingsByIndex,
   sanitizeEmbeddingCacheHeaders,
   type MemoryEmbeddingProviderAdapter,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+} from "max/plugin-sdk/memory-core-host-engine-embeddings";
 import { runGeminiEmbeddingBatches } from "./embedding-batch.js";
 import { buildGeminiDocumentRequest, createGeminiEmbeddingProvider } from "./embedding-provider.js";
 

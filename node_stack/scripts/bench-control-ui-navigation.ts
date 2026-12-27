@@ -4,7 +4,7 @@ import { mkdir, readdir, readFile, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { chromium, type CDPSession, type Locator, type Page } from "playwright";
 import { selectControlUiRoutePreloads } from "../src/gateway/control-ui-route-preloads.ts";
 import { createEmptyCostUsageTotals } from "../src/infra/session-cost-usage-totals.ts";
@@ -177,33 +177,33 @@ const allScenarios: Scenario[] = [
     routeId,
     selector:
       routeId === "dashboards"
-        ? "aurotrone-dashboards-page .dashboard-preview aurotrone-board-document .board-document__content"
-        : `aurotrone-${routeId}-page`,
+        ? "max-dashboards-page .dashboard-preview max-board-document .board-document__content"
+        : `max-${routeId}-page`,
   })),
   {
     id: "new-session",
     routeId: "new-session",
-    selector: "aurotrone-new-session-page .new-session-page__message",
+    selector: "max-new-session-page .new-session-page__message",
   },
   {
     id: "appearance",
     routeId: "appearance",
-    selector: "aurotrone-config-page .settings-theme-grid [data-theme-id]",
+    selector: "max-config-page .settings-theme-grid [data-theme-id]",
     shortcut: "ControlOrMeta+Shift+Comma",
   },
   {
     id: "command-palette",
-    selector: "aurotrone-command-palette .cmd-palette__input",
+    selector: "max-command-palette .cmd-palette__input",
     shortcut: "ControlOrMeta+K",
   },
   {
     id: "debug-overlay",
-    selector: "aurotrone-debug-overlay .debug-overlay__body",
+    selector: "max-debug-overlay .debug-overlay__body",
     shortcut: "ControlOrMeta+Shift+D",
   },
   {
     id: "keyboard-shortcuts",
-    selector: "aurotrone-keyboard-shortcuts-dialog .shortcut-row",
+    selector: "max-keyboard-shortcuts-dialog .shortcut-row",
     shortcut: "ControlOrMeta+/",
   },
   {
@@ -369,7 +369,7 @@ async function rpcCounts(page: Page) {
     const counts: Record<string, number> = {};
     for (const request of (
       window as MockGatewayWindow
-    ).aurotroneControlUiE2eGateway?.findRequests() ?? []) {
+    ).maxControlUiE2eGateway?.findRequests() ?? []) {
       counts[request.method] = (counts[request.method] ?? 0) + 1;
     }
     return counts;
@@ -393,7 +393,7 @@ async function prepareTarget(
   const target = page.locator(`.sidebar-pages [data-sidebar-entry="route:${scenario.routeId}"] a`);
   if (!(await target.isVisible())) {
     await page
-      .locator("aurotrone-app-sidebar")
+      .locator("max-app-sidebar")
       .getByRole("button", { name: "Pages", exact: true })
       .click();
   }
@@ -424,7 +424,7 @@ try {
     const resolved = path.resolve(directory);
     const html = await readFile(path.join(resolved, "index.html"), "utf8");
     const raw = html.match(
-      /globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
+      /globalThis\.MAX_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
     )?.[1];
     if (!raw) {
       throw new Error(`Missing production build identity: ${resolved}`);
@@ -550,7 +550,7 @@ try {
             !["hidden", "collapse"].includes(getComputedStyle(element).visibility);
           let readyFrame = false;
           const observe = () => {
-            const snapshot = window.aurotroneControlUi?.snapshot();
+            const snapshot = window.maxControlUi?.snapshot();
             const route = snapshot?.route;
             const bubbles = document.querySelectorAll(
               ".chat-pane-cache__pane--active .chat-bubble",
@@ -686,7 +686,7 @@ try {
                     performance.mark("navigation:start");
                     const ready = () => {
                       const element = document.querySelector(selector);
-                      const snapshot = window.aurotroneControlUi?.snapshot();
+                      const snapshot = window.maxControlUi?.snapshot();
                       const route = snapshot?.route;
                       if (
                         (!routeId ||

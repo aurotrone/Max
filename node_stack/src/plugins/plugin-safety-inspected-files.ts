@@ -1,6 +1,6 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { isPathInside } from "../infra/path-guards.js";
 import { createRuntimePathLookup } from "../infra/update-runtime-path-index.js";
 import { collectBundledPluginPublicSurfaceArtifacts } from "./bundled-plugin-scan.js";
@@ -34,7 +34,7 @@ export function collectPluginSafetyInspectedFiles(
   const skillScopes: Array<readonly [string, string]> = [];
   withPluginCache(createPluginCache({ kind: "operation" }), () => {
     for (const entry of entries) {
-      if (path.basename(entry.path) !== "aurotrone.plugin.json") {
+      if (path.basename(entry.path) !== "max.plugin.json") {
         continue;
       }
       const rootDir = path.dirname(entry.path);
@@ -55,8 +55,8 @@ export function collectPluginSafetyInspectedFiles(
       });
       const parsed = packageFile.ok ? parsePluginCacheJson(packageFile) : undefined;
       const metadata =
-        parsed?.ok && isRecord(parsed.value) && isRecord(parsed.value.aurotrone)
-          ? parsed.value.aurotrone
+        parsed?.ok && isRecord(parsed.value) && isRecord(parsed.value.max)
+          ? parsed.value.max
           : {};
       const sources = normalizeTrimmedStringList([
         ...(Array.isArray(metadata.extensions)
@@ -87,7 +87,7 @@ export function collectPluginSafetyInspectedFiles(
         }
       }
       [
-        "aurotrone.plugin.json",
+        "max.plugin.json",
         "package.json",
         PORTABLE_PLUGIN_ICON_PATH,
         PLUGIN_ACTIVITY_ICON_PATH,

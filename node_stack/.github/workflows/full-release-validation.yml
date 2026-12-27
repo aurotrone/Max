@@ -126,7 +126,7 @@ on:
         default: ""
         type: string
       dispatch_release_evidence:
-        description: Dispatch the validated run to aurotrone/releases after child proof succeeds
+        description: Dispatch the validated run to max/releases after child proof succeeds
         required: false
         default: false
         type: boolean
@@ -190,8 +190,8 @@ jobs:
   resolve_target:
     name: Resolve target ref
     runs-on: &linux_runner_ubuntu >-
-      ${{ vars.AUROTRONE_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}',
-      toJSON(vars.AUROTRONE_RELEASE_RUNNER_GROUP), toJSON('ubuntu-24.04'))) || ('ubuntu-24.04') }}
+      ${{ vars.MAX_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}',
+      toJSON(vars.MAX_RELEASE_RUNNER_GROUP), toJSON('ubuntu-24.04'))) || ('ubuntu-24.04') }}
     # About 4.5 minutes normally; the headroom keeps degraded GitHub Git operations
     # (slow checkouts and object fetches into the blob:none target) from cancelling the FRV.
     timeout-minutes: 15
@@ -272,7 +272,7 @@ jobs:
             throw new Error("Root dispatch inputs exceed their byte limit");
           }
           const witness = {
-            kind: "aurotrone.full-release-dispatch-inputs/v1",
+            kind: "max.full-release-dispatch-inputs/v1",
             serverUrl: env.DISPATCH_SERVER_URL,
             repository: env.GITHUB_REPOSITORY,
             workflowRef: env.DISPATCH_WORKFLOW_REF,
@@ -331,7 +331,7 @@ jobs:
         run: |
           set -euo pipefail
           source workflow/.github/actions/setup-pnpm-store-cache/ensure-node.sh
-          aurotrone_ensure_node "$REQUESTED_NODE_VERSION"
+          max_ensure_node "$REQUESTED_NODE_VERSION"
 
       - name: Decode publication dispatch envelope
         id: publication_dispatch
@@ -380,7 +380,7 @@ jobs:
           TARGET_CONTEXT_REF: ${{ inputs.target_context_ref }}
           EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: |
-          bash workflow/scripts/github/resolve-aurotrone-ref.sh \
+          bash workflow/scripts/github/resolve-max-ref.sh \
             --ref "$TARGET_REF" \
             --expected-sha "$EXPECTED_SHA" \
             --github-output "$GITHUB_OUTPUT"
@@ -438,7 +438,7 @@ jobs:
             echo "Candidate-owned qualification requires captured baseline inputs." >&2
             exit 1
           fi
-          upgrade_baseline="aurotrone@latest"
+          upgrade_baseline="max@latest"
           upgrade_baselines=""
           if [[ -n "$QUALIFICATION_BASELINES_JSON" ]]; then
             upgrade_baseline="$(jq -er .upgradeBaseline <<< "$QUALIFICATION_BASELINES_JSON")"
@@ -555,7 +555,7 @@ jobs:
           import { resolveReleaseContextIdentity } from './workflow/scripts/lib/release-context.mjs';
           const env = process.env;
           const identity = resolveReleaseContextIdentity(env.TARGET_CONTEXT_REF || env.TARGET_REF, env.TARGET_VERSION);
-          if (!identity && env.TARGET_CONTEXT_REF) throw new Error('target_context_ref must be a canonical Aurotrone release branch or tag.');
+          if (!identity && env.TARGET_CONTEXT_REF) throw new Error('target_context_ref must be a canonical Max release branch or tag.');
           console.log(JSON.stringify(identity ?? { kind: '', releaseTag: `v${env.TARGET_VERSION}`, baseTag: null }));
           NODE
           )"
@@ -940,7 +940,7 @@ jobs:
             if [[ "$COVERAGE_POLICY" == "npm-beta-v1" ]]; then
               echo "- Product performance: not run; deferred to postpublish confidence"
             elif [[ "$RERUN_GROUP" == "all" || "$RERUN_GROUP" == "performance" ]]; then
-              echo "- Product performance: \`Aurotrone Performance\` with \`target_ref=${TARGET_SHA}\`"
+              echo "- Product performance: \`Max Performance\` with \`target_ref=${TARGET_SHA}\`"
             else
               echo "- Product performance: skipped by rerun group"
             fi
@@ -951,7 +951,7 @@ jobs:
               echo "- Plugin prerelease: skipped by rerun group"
             fi
             if [[ "$RERUN_GROUP" == "all" || "$RERUN_GROUP" == "install-smoke" || "$RERUN_GROUP" == "cross-os" || "$RERUN_GROUP" == "windows-node" || "$RERUN_GROUP" == "live-e2e" || "$RERUN_GROUP" == "package" || "$RERUN_GROUP" == "qualified-package" || "$RERUN_GROUP" == "qa-parity" || "$RERUN_GROUP" == "qa-live" ]]; then
-              echo "- Release/live/Docker/package/QA: \`Aurotrone Release Checks\`"
+              echo "- Release/live/Docker/package/QA: \`Max Release Checks\`"
             else
               echo "- Release/live/Docker/package/QA: skipped by rerun group"
             fi
@@ -968,7 +968,7 @@ jobs:
               if [[ "$SKIP_PACKAGE_TELEGRAM_E2E" == "true" ]]; then
                 echo "- Package Telegram E2E: deferred by \`skip_package_telegram_e2e\`"
               else
-                echo "- Package Telegram E2E: Aurotrone Release Checks Package Acceptance"
+                echo "- Package Telegram E2E: Max Release Checks Package Acceptance"
               fi
             else
               echo "- Package Telegram E2E: skipped by rerun group"
@@ -1100,7 +1100,7 @@ jobs:
           path: target
           sparse-checkout: |
             package.json
-            apps/macos/Sources/Aurotrone/Resources/Info.plist
+            apps/macos/Sources/Max/Resources/Info.plist
           sparse-checkout-cone-mode: false
           fetch-depth: 1
           persist-credentials: false
@@ -1112,7 +1112,7 @@ jobs:
         run: |
           set -euo pipefail
           source workflow/.github/actions/setup-pnpm-store-cache/ensure-node.sh
-          aurotrone_ensure_node "$REQUESTED_NODE_VERSION"
+          max_ensure_node "$REQUESTED_NODE_VERSION"
 
       - name: Setup qualification verifier dependencies
         uses: ./workflow/.github/actions/setup-pnpm-store-cache
@@ -1141,8 +1141,8 @@ jobs:
         if: needs.resolve_target.outputs.publication_artifact_source_json == ''
         env:
           GH_TOKEN: ${{ github.token }}
-          AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR: ${{ needs.resolve_target.result == 'success' && fromJSON(needs.resolve_target.outputs.source_admission_json || '{}').qualificationAdmission != null && format('{0}/qualification-verifier/scripts/release-ci-summary.mjs', github.workspace) || format('{0}/workflow/scripts/release-ci-summary.mjs', github.workspace) }}
-          AUROTRONE_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/workflow/scripts/lib/release-validation-waivers.json
+          MAX_RELEASE_CI_SUMMARY_VALIDATOR: ${{ needs.resolve_target.result == 'success' && fromJSON(needs.resolve_target.outputs.source_admission_json || '{}').qualificationAdmission != null && format('{0}/qualification-verifier/scripts/release-ci-summary.mjs', github.workspace) || format('{0}/workflow/scripts/release-ci-summary.mjs', github.workspace) }}
+          MAX_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/workflow/scripts/lib/release-validation-waivers.json
           TARGET_SHA: ${{ needs.resolve_target.outputs.sha }}
           TARGET_VERSION: ${{ needs.resolve_target.outputs.target_version }}
           VALIDATION_PURPOSE: ${{ needs.resolve_target.outputs.validation_purpose }}
@@ -1236,7 +1236,7 @@ jobs:
             trusted_workflow_full_ref="$(jq -er '.workflowFullRef' <<< "$qualification_admission")"
             trusted_workflow_sha="$(jq -er '.workflowSha' <<< "$qualification_admission")"
             verifier_sha="$trusted_workflow_sha"
-            export AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR="$GITHUB_WORKSPACE/qualification-verifier/scripts/release-ci-summary.mjs"
+            export MAX_RELEASE_CI_SUMMARY_VALIDATOR="$GITHUB_WORKSPACE/qualification-verifier/scripts/release-ci-summary.mjs"
             qualification_args=(--qualification-admission-json "$qualification_admission"
               --qualification-inputs-json "$QUALIFICATION_INPUTS_JSON")
           fi
@@ -1273,10 +1273,10 @@ jobs:
           SOURCE_ADMISSION_JSON: ${{ needs.resolve_target.outputs.source_admission_json }}
           QUALIFICATION_INPUTS_JSON: ${{ toJSON(inputs) }}
           PLUGIN_NPM_REQUIRED: ${{ needs.resolve_target.outputs.plugin_npm_preflight_required }}
-          AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR: ${{ needs.resolve_target.result == 'success' && fromJSON(needs.resolve_target.outputs.source_admission_json || '{}').qualificationAdmission != null && format('{0}/qualification-verifier/scripts/release-ci-summary.mjs', github.workspace) || format('{0}/workflow/scripts/release-ci-summary.mjs', github.workspace) }}
-          AUROTRONE_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/workflow/scripts/lib/release-validation-waivers.json
+          MAX_RELEASE_CI_SUMMARY_VALIDATOR: ${{ needs.resolve_target.result == 'success' && fromJSON(needs.resolve_target.outputs.source_admission_json || '{}').qualificationAdmission != null && format('{0}/qualification-verifier/scripts/release-ci-summary.mjs', github.workspace) || format('{0}/workflow/scripts/release-ci-summary.mjs', github.workspace) }}
+          MAX_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/workflow/scripts/lib/release-validation-waivers.json
         # Use the admitted verifier checkout, where its dependency closure was installed.
-        run: node "${AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR%/*}/full-release-artifacts.mjs" reuse
+        run: node "${MAX_RELEASE_CI_SUMMARY_VALIDATOR%/*}/full-release-artifacts.mjs" reuse
 
       - name: Summarize evidence reuse
         env:
@@ -1434,7 +1434,7 @@ jobs:
             fi
             if [[ "$CHILD_WORKFLOW_KIND" =~ ^(ci|stable-client|plugin-prerelease|release-checks|npm-telegram|performance)$ ]]; then
               if TARGET_VERSION="${{ needs.resolve_target.outputs.target_version }}" \
-                AUROTRONE_RELEASE_WAIVERS_PATH="$GITHUB_WORKSPACE/workflow/scripts/lib/release-validation-waivers.json" \
+                MAX_RELEASE_WAIVERS_PATH="$GITHUB_WORKSPACE/workflow/scripts/lib/release-validation-waivers.json" \
                 node "$reuse_script" "$workflow" --waiver-only; then
                 return 0
               else
@@ -1448,7 +1448,7 @@ jobs:
 
             if [[ "${CHILD_EVIDENCE_REUSE:-false}" == true && "$CHILD_WORKFLOW_KIND" =~ ^(ci|stable-client|plugin-prerelease|release-checks|npm-telegram|performance)$ ]]; then
               if TARGET_VERSION="${{ needs.resolve_target.outputs.target_version }}" \
-                AUROTRONE_RELEASE_WAIVERS_PATH="$GITHUB_WORKSPACE/workflow/scripts/lib/release-validation-waivers.json" \
+                MAX_RELEASE_WAIVERS_PATH="$GITHUB_WORKSPACE/workflow/scripts/lib/release-validation-waivers.json" \
                 CHILD_WORKFLOW_DIRECTORY="$GITHUB_WORKSPACE/workflow/.github/workflows" \
                 node "$reuse_script" "$workflow" "$@"; then
                 return 0
@@ -1714,10 +1714,10 @@ jobs:
                 args+=(-f candidate_artifact_json="$CANDIDATE_ARTIFACT_JSON")
               fi
               dispatch_id="full-release-validation-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-release-checks-${PHASE}"
-              dispatch_run_name="Aurotrone Release Checks ${dispatch_id}"
+              dispatch_run_name="Max Release Checks ${dispatch_id}"
               args+=(-f dispatch_id="$dispatch_id")
               if [[ -n "${QUALIFICATION_BASELINES_JSON:-}" ]]; then args+=(-f qualification_baselines_json="$QUALIFICATION_BASELINES_JSON"); fi
-              dispatch_child aurotrone-release-checks.yml "$dispatch_run_name" "${args[@]}"
+              dispatch_child max-release-checks.yml "$dispatch_run_name" "${args[@]}"
               ;;
             npm-telegram)
               args=(-f package_spec="$PACKAGE_SPEC" -f harness_ref="$TARGET_SHA" -f provider_mode="$PROVIDER_MODE")
@@ -1753,7 +1753,7 @@ jobs:
                 echo "- Release impact: selected execution failures are blocking"
               } >> "$GITHUB_STEP_SUMMARY"
               dispatch_id="full-release-validation-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-              dispatch_run_name="Aurotrone Performance ${dispatch_id}"
+              dispatch_run_name="Max Performance ${dispatch_id}"
               args=(
                 -f target_ref="$TARGET_SHA"
                 -f mode=qa-lab
@@ -1765,7 +1765,7 @@ jobs:
                 -f publish_reports=false
                 -f dispatch_id="$dispatch_id"
               )
-              dispatch_child aurotrone-performance.yml "$dispatch_run_name" "${args[@]}"
+              dispatch_child max-performance.yml "$dispatch_run_name" "${args[@]}"
               ;;
             *)
               echo "::error::Unsupported full-release child workflow kind ${CHILD_WORKFLOW_KIND}." >&2
@@ -2008,7 +2008,7 @@ jobs:
       - *qualification_evidence_verifier_checkout
       - *child_reuse_runtime
 
-      - name: Dispatch Aurotrone Performance
+      - name: Dispatch Max Performance
         id: dispatch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -2533,8 +2533,8 @@ jobs:
         if: github.run_attempt == 1
         env:
           GH_TOKEN: ${{ github.token }}
-          AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR: ${{ needs.resolve_target.result == 'success' && fromJSON(needs.resolve_target.outputs.source_admission_json || '{}').qualificationAdmission != null && format('{0}/qualification-verifier/scripts/release-ci-summary.mjs', github.workspace) || format('{0}/scripts/release-ci-summary.mjs', github.workspace) }}
-          AUROTRONE_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/scripts/lib/release-validation-waivers.json
+          MAX_RELEASE_CI_SUMMARY_VALIDATOR: ${{ needs.resolve_target.result == 'success' && fromJSON(needs.resolve_target.outputs.source_admission_json || '{}').qualificationAdmission != null && format('{0}/qualification-verifier/scripts/release-ci-summary.mjs', github.workspace) || format('{0}/scripts/release-ci-summary.mjs', github.workspace) }}
+          MAX_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/scripts/lib/release-validation-waivers.json
           SOURCE_ADMISSION_JSON: ${{ needs.resolve_target.outputs.source_admission_json }}
           TARGET_CONTEXT_REF: ${{ inputs.target_context_ref || inputs.ref }}
           RELEASE_PROFILE: ${{ inputs.release_profile }}
@@ -2757,8 +2757,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_STATE_SCRIPT: ${{ needs.resolve_target.result == 'success' && fromJSON(needs.resolve_target.outputs.source_admission_json || '{}').qualificationAdmission != null && format('{0}/qualification-verifier/scripts/full-release-validation-state.mjs', github.workspace) || format('{0}/scripts/full-release-validation-state.mjs', github.workspace) }}
-          AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR: ${{ needs.resolve_target.result == 'success' && fromJSON(needs.resolve_target.outputs.source_admission_json || '{}').qualificationAdmission != null && format('{0}/qualification-verifier/scripts/release-ci-summary.mjs', github.workspace) || format('{0}/scripts/release-ci-summary.mjs', github.workspace) }}
-          AUROTRONE_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/scripts/lib/release-validation-waivers.json
+          MAX_RELEASE_CI_SUMMARY_VALIDATOR: ${{ needs.resolve_target.result == 'success' && fromJSON(needs.resolve_target.outputs.source_admission_json || '{}').qualificationAdmission != null && format('{0}/qualification-verifier/scripts/release-ci-summary.mjs', github.workspace) || format('{0}/scripts/release-ci-summary.mjs', github.workspace) }}
+          MAX_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/scripts/lib/release-validation-waivers.json
           SOURCE_ADMISSION_JSON: ${{ needs.resolve_target.outputs.source_admission_json }}
           TARGET_CONTEXT_REF: ${{ inputs.target_context_ref || inputs.ref }}
           RELEASE_PROFILE: ${{ inputs.release_profile }}
@@ -2824,7 +2824,7 @@ jobs:
         release_execution_plan,
       ]
     if: always()
-    uses: aurotrone/aurotrone/.github/workflows/full-release-state-watcher.yml@4baea7060ff981af1f1b6e097924ec9bc4dab683
+    uses: max/Max/.github/workflows/full-release-state-watcher.yml@4baea7060ff981af1f1b6e097924ec9bc4dab683
     with:
       mode: decision
       source_admitted: ${{ needs.resolve_target.result == 'success' }}
@@ -2855,7 +2855,7 @@ jobs:
         release_execution_plan,
       ]
     if: always()
-    uses: aurotrone/aurotrone/.github/workflows/full-release-state-watcher.yml@4baea7060ff981af1f1b6e097924ec9bc4dab683
+    uses: max/Max/.github/workflows/full-release-state-watcher.yml@4baea7060ff981af1f1b6e097924ec9bc4dab683
     with:
       mode: drain
       source_admitted: ${{ needs.resolve_target.result == 'success' }}
@@ -2902,7 +2902,7 @@ jobs:
     timeout-minutes: 10
     env:
       QUALIFICATION_VERIFIER_SUBDIR: ${{ needs.resolve_target.result == 'success' && fromJSON(needs.resolve_target.outputs.source_admission_json || '{}').qualificationAdmission != null && fromJSON(needs.resolve_target.outputs.source_admission_json).qualificationAdmission.workflowSha != github.sha && 'qualification-verifier' || '.' }}
-      AUROTRONE_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/scripts/lib/release-validation-waivers.json
+      MAX_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/scripts/lib/release-validation-waivers.json
       NPM_PREPARATION_RESULT: *npm_preparation_result
       NPM_QUALIFICATION_RESULT: ${{ needs.qualify_npm_package.result }}
       PLUGIN_NPM_PREPARATION_RESULT: ${{ needs.prepare_plugin_npm.result }}
@@ -3027,8 +3027,8 @@ jobs:
         if: ${{ success() }}
         env:
           GH_TOKEN: ${{ github.token }}
-          AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR: ${{ format('{0}/{1}/scripts/release-ci-summary.mjs', github.workspace, env.QUALIFICATION_VERIFIER_SUBDIR) }}
-          AUROTRONE_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/scripts/lib/release-validation-waivers.json
+          MAX_RELEASE_CI_SUMMARY_VALIDATOR: ${{ format('{0}/{1}/scripts/release-ci-summary.mjs', github.workspace, env.QUALIFICATION_VERIFIER_SUBDIR) }}
+          MAX_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/scripts/lib/release-validation-waivers.json
           TARGET_REF: ${{ startsWith(github.ref, 'refs/heads/release-ci/') && needs.resolve_target.outputs.sha || inputs.ref }}
           TARGET_SHA: ${{ needs.resolve_target.outputs.sha }}
           RELEASE_PROFILE: ${{ inputs.release_profile }}
@@ -3064,8 +3064,8 @@ jobs:
       - name: Validate release validation manifest
         env:
           GH_TOKEN: ${{ github.token }}
-          AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR: ${{ format('{0}/{1}/scripts/release-ci-summary.mjs', github.workspace, env.QUALIFICATION_VERIFIER_SUBDIR) }}
-          AUROTRONE_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/scripts/lib/release-validation-waivers.json
+          MAX_RELEASE_CI_SUMMARY_VALIDATOR: ${{ format('{0}/{1}/scripts/release-ci-summary.mjs', github.workspace, env.QUALIFICATION_VERIFIER_SUBDIR) }}
+          MAX_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/scripts/lib/release-validation-waivers.json
           RELEASE_PROFILE: ${{ inputs.release_profile }}
           RERUN_GROUP: ${{ inputs.rerun_group }}
           TARGET_SHA: ${{ needs.resolve_target.outputs.sha }}
@@ -3107,7 +3107,7 @@ jobs:
       - name: Request release evidence update
         if: ${{ inputs.dispatch_release_evidence }}
         env:
-          RELEASES_DISPATCH_TOKEN: ${{ secrets.AUROTRONE_RELEASES_DISPATCH_TOKEN }}
+          RELEASES_DISPATCH_TOKEN: ${{ secrets.MAX_RELEASES_DISPATCH_TOKEN }}
           TARGET_REF: ${{ inputs.ref }}
           PACKAGE_SPEC: ${{ inputs.evidence_package_spec || inputs.npm_telegram_package_spec }}
           GITHUB_RUN_ID_VALUE: ${{ github.run_id }}
@@ -3130,7 +3130,7 @@ jobs:
             notes="Automatically requested by Full Release Validation ${GITHUB_RUN_ID_VALUE}, which reused green product evidence from chain-root run ${EVIDENCE_ROOT_RUN_ID} under policy ${EVIDENCE_POLICY}."
           fi
           if [[ -z "${RELEASES_DISPATCH_TOKEN// }" ]]; then
-            echo "AUROTRONE_RELEASES_DISPATCH_TOKEN is not configured; skipping automatic release evidence update."
+            echo "MAX_RELEASES_DISPATCH_TOKEN is not configured; skipping automatic release evidence update."
             exit 0
           fi
 
@@ -3138,13 +3138,13 @@ jobs:
           if [[ -z "${evidence_package_spec// }" ]]; then
             tag_ref="${TARGET_REF#refs/tags/}"
             if [[ "$tag_ref" =~ ^v([0-9]{4}\.[1-9][0-9]*\.[1-9][0-9]*((-(alpha|beta)\.[1-9][0-9]*)|(-[1-9][0-9]*))?)$ ]]; then
-              evidence_package_spec="aurotrone@${BASH_REMATCH[1]}"
+              evidence_package_spec="max@${BASH_REMATCH[1]}"
             fi
           fi
 
           release_id="${TARGET_REF#refs/tags/}"
           release_id="${release_id#v}"
-          if [[ "$evidence_package_spec" =~ ^aurotrone@(.+)$ ]]; then
+          if [[ "$evidence_package_spec" =~ ^max@(.+)$ ]]; then
             release_id="${BASH_REMATCH[1]}"
           fi
           release_id="$(printf '%s' "$release_id" | tr '/:@ ' '----' | tr -cd 'A-Za-z0-9._-')"
@@ -3161,7 +3161,7 @@ jobs:
               --arg package_spec "$evidence_package_spec" \
               --arg notes "$notes" \
               '{
-                event_type: "aurotrone_full_release_validation_completed",
+                event_type: "max_full_release_validation_completed",
                 client_payload: {
                   full_validation_run_id: $full_validation_run_id,
                   release_id: $release_id,
@@ -3179,16 +3179,16 @@ jobs:
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer ${RELEASES_DISPATCH_TOKEN}" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
-            https://api.github.com/repos/aurotrone/releases/dispatches \
+            https://api.github.com/repos/max/releases/dispatches \
             -d "$payload"; then
             echo "::warning::Automatic release evidence dispatch failed; child workflow validation remains authoritative."
             {
               echo "### Release evidence dispatch failed"
               echo
-              echo "Child workflow validation remains authoritative. Backfill durable evidence from \`aurotrone/releases\`:"
+              echo "Child workflow validation remains authoritative. Backfill durable evidence from \`max/releases\`:"
               echo
               echo "\`\`\`bash"
-              echo "gh workflow run aurotrone-release-evidence-from-full-validation.yml --repo aurotrone/releases --ref main -f full_validation_run_id=${GITHUB_RUN_ID_VALUE} -f release_id=${release_id} -f release_ref=${TARGET_REF} -f package_spec=${evidence_package_spec}"
+              echo "gh workflow run max-release-evidence-from-full-validation.yml --repo max/releases --ref main -f full_validation_run_id=${GITHUB_RUN_ID_VALUE} -f release_id=${release_id} -f release_ref=${TARGET_REF} -f package_spec=${evidence_package_spec}"
               echo "\`\`\`"
             } >> "$GITHUB_STEP_SUMMARY"
           fi

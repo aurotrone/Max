@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   normalizeChatSendShortcut,
   patchSettings,
@@ -138,7 +138,7 @@ export function createChatComposerContext(
   if (state.composerTextarea?.isConnected && state.composerTextarea.value !== visibleDraft) {
     scheduleTextareaHeightAdjustment(state.composerTextarea);
   }
-  const assistantName = props.assistantName || "Aurotrone";
+  const assistantName = props.assistantName || "Max";
   const inProgressLabel = props.waitingApproval
     ? t("chat.waitingForApproval")
     : submittedProgress?.sendState === "waiting-model"

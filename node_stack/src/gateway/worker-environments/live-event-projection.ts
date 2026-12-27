@@ -43,7 +43,7 @@ export function createWorkerLiveTrajectoryRecorder(params: {
 }): WorkerLiveTrajectoryRecorder {
   const target = params.source.sessionTarget;
   return createTrajectoryRuntimeRecorder({
-    env: { ...target.env, AUROTRONE_TRAJECTORY: process.env.AUROTRONE_TRAJECTORY },
+    env: { ...target.env, MAX_TRAJECTORY: process.env.MAX_TRAJECTORY },
     runId: params.runId,
     sessionId: target.sessionId,
     sessionKey: target.sessionKey,

@@ -18,7 +18,7 @@ export const MANAGED_HANDOFF_SQLITE_SOURCE = String.raw`function assertStateData
     if (ownsDatabase) {
       db.exec("PRAGMA query_only = ON; PRAGMA trusted_schema = OFF;");
     }
-    assertAurotroneStateWriteAllowed({ database: db, databasePath: params.stateDatabasePath });
+    assertMaxStateWriteAllowed({ database: db, databasePath: params.stateDatabasePath });
   } finally {
     if (ownsDatabase) {
       db.close();
@@ -39,7 +39,7 @@ function openStateDatabase() {
     db.exec("PRAGMA busy_timeout = 5000;");
     leaseStore.transact(db, () => {
       assertStateDatabaseWriteAllowed(db);
-      db.exec(extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, "gateway_restart_sentinel", {
+      db.exec(extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, "gateway_restart_sentinel", {
         endMarker: "ON gateway_restart_sentinel(ts DESC, sentinel_key);",
       }));
       const columns = new Set(

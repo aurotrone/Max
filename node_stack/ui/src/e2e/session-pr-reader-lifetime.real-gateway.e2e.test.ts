@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import type { ViteDevServer } from "vite";
 import { expect, it, vi } from "vitest";
@@ -22,9 +22,9 @@ import {
   createTestGatewayScheduler,
 } from "../../../src/test-utils/gateway-scheduler-clock.ts";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../src/test-utils/aurotrone-test-state.ts";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../src/test-utils/max-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
@@ -62,7 +62,7 @@ function expectedDelivery({ number, repo, branch, additions }: Repository): Deli
 }
 
 async function createRepository(
-  state: AurotroneTestState,
+  state: MaxTestState,
   repo: string,
   number: number,
 ): Promise<Repository> {
@@ -150,7 +150,7 @@ async function refreshFromBrowser(page: Page) {
 
 suite.define(() => {
   it("keeps session PR and CI results with the current workspace and reader", async (test) => {
-    let state: AurotroneTestState | undefined;
+    let state: MaxTestState | undefined;
     let gateway: GatewayServer | undefined;
     let proxy: ViteDevServer | undefined;
     let retiringReader: GatewayClient | undefined;
@@ -171,21 +171,21 @@ suite.define(() => {
       async run(signal) {
         const waitFor = <T>(deferred: { promise: Promise<T> }) =>
           racePromiseWithAbortSignal(deferred.promise, signal);
-        state = await createAurotroneTestState({
+        state = await createMaxTestState({
           label: "session-pr-reader-lifetime",
           layout: "home",
           env: {
             GH_TOKEN: undefined,
             GITHUB_TOKEN: undefined,
-            AUROTRONE_GATEWAY_PASSWORD: undefined,
-            AUROTRONE_GATEWAY_TOKEN: undefined,
-            AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-            AUROTRONE_SKIP_CANVAS_HOST: "1",
-            AUROTRONE_SKIP_CHANNELS: "1",
-            AUROTRONE_SKIP_CRON: "1",
-            AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-            AUROTRONE_SKIP_PROVIDERS: "1",
-            AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+            MAX_GATEWAY_PASSWORD: undefined,
+            MAX_GATEWAY_TOKEN: undefined,
+            MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+            MAX_SKIP_CANVAS_HOST: "1",
+            MAX_SKIP_CHANNELS: "1",
+            MAX_SKIP_CRON: "1",
+            MAX_SKIP_GMAIL_WATCHER: "1",
+            MAX_SKIP_PROVIDERS: "1",
+            MAX_TEST_MINIMAL_GATEWAY: "1",
             VITEST: "1",
           },
         });
@@ -340,7 +340,7 @@ suite.define(() => {
         retiringReader = new GatewayClient({
           url: new URL("retiring", browserGatewayUrl).href,
           origin,
-          clientName: "aurotrone-control-ui",
+          clientName: "max-control-ui",
           mode: "webchat",
           role: "operator",
           scopes: ["operator.read"],
@@ -381,7 +381,7 @@ suite.define(() => {
           async ({ page }) => {
             await page.addInitScript(() =>
               localStorage.setItem(
-                "aurotrone:control-ui:community-invite:v3",
+                "max:control-ui:community-invite:v3",
                 JSON.stringify({ dismissedAtMs: 1770000000000 }),
               ),
             );
@@ -434,11 +434,11 @@ suite.define(() => {
             url.hash = new URLSearchParams({ gatewayUrl: browserGatewayUrl.href }).toString();
             await page.goto(url.href);
             await page
-              .locator("aurotrone-gateway-url-confirmation")
+              .locator("max-gateway-url-confirmation")
               .getByRole("button", { name: `Switch to ${browserGatewayUrl.host}`, exact: true })
               .click();
             expect(await waitFor(initialDelivery)).toEqual(expectedDelivery(original));
-            const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
+            const pane = page.locator("max-chat-pane.chat-pane-cache__pane--active");
             await openDetailsPullRequests(pane);
             const chip = pane.locator(".chat-pr").first();
             const prLink = (repository: Repository) =>

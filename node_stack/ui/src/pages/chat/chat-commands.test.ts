@@ -276,7 +276,7 @@ describe("local command dispatch", () => {
 
     await expect(dispatchChatSlashCommand(host, "help", "")).resolves.toBe("failed");
     expect(host.chatMessages).toMatchObject([
-      { role: "system", content: "Aurotrone couldn’t finish `/help`." },
+      { role: "system", content: "Max couldn’t finish `/help`." },
     ]);
     expect(host.chatError).toBe("Example command exception");
   });

@@ -29,10 +29,10 @@ describe("backupCreateCommand atomic archive write", () => {
     return isolatedBackupCase({
       layout: "home",
       scenario: "empty",
-      prefix: "aurotrone-backup-atomic-test-",
-      env: { AUROTRONE_CONFIG_PATH: undefined },
+      prefix: "max-backup-atomic-test-",
+      env: { MAX_CONFIG_PATH: undefined },
     })(async (state) => {
-      state.envVars.AUROTRONE_HOME = undefined;
+      state.envVars.MAX_HOME = undefined;
       state.applyEnv();
       home = state.home;
       archiveDir = state.path("archives");
@@ -68,7 +68,7 @@ describe("backupCreateCommand atomic archive write", () => {
   it(
     "cleans intermediate retry archives after a later attempt succeeds",
     archiveCase(async () => {
-      const volatilePath = path.join(home, ".aurotrone", "logs", "gateway.log");
+      const volatilePath = path.join(home, ".max", "logs", "gateway.log");
       await fs.mkdir(path.dirname(volatilePath), { recursive: true });
       await fs.writeFile(volatilePath, "volatile log\n", "utf8");
       const originalUnlinkSync = fsSync.unlinkSync.bind(fsSync);
@@ -99,7 +99,7 @@ describe("backupCreateCommand atomic archive write", () => {
             ? {
                 error: Object.assign(new Error("encountered unexpected EOF"), {
                   code: "EOF",
-                  path: path.join(home, ".aurotrone", "state.txt"),
+                  path: path.join(home, ".max", "state.txt"),
                 }),
               }
             : {}),

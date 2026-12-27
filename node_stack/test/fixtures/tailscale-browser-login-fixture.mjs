@@ -4,7 +4,7 @@ import { request } from "node:http";
 import { createServer } from "node:https";
 import { connect } from "node:net";
 
-const configPath = process.env.AUROTRONE_TEST_TAILSCALE_FIXTURE_MARKER;
+const configPath = process.env.MAX_TEST_TAILSCALE_FIXTURE_MARKER;
 if (!configPath) throw new Error("Missing browser-login edge fixture configuration");
 const config = JSON.parse(readFileSync(configPath, "utf8"));
 const args = process.argv.slice(2);

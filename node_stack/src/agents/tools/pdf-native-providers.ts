@@ -2,8 +2,8 @@ import {
   buildAnthropicClaudeCodeIdentity,
   buildAnthropicSystemBlocks,
   isAnthropicOAuthApiKey,
-} from "@aurotrone/ai/internal/anthropic";
-import { resolveAnthropicMessagesUrl } from "@aurotrone/ai/transports";
+} from "@max/ai/internal/anthropic";
+import { resolveAnthropicMessagesUrl } from "@max/ai/transports";
 import "../../llm/ai-transport-host.js";
 import { readResponseBodySnippet } from "../../infra/http-error-body.js";
 import type { Model } from "../../llm/types.js";

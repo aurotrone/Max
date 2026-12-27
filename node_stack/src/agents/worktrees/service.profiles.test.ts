@@ -40,7 +40,7 @@ describe("repository source profile creation", () => {
   const create = (name: string, profiles: string[], baseRef = "HEAD") =>
     service.create({ repoRoot: repo, name, baseRef, profiles });
   async function expectUnregistered(name: string) {
-    expect(await git(repo, "branch", "--list", `aurotrone/${name}`)).toBe("");
+    expect(await git(repo, "branch", "--list", `max/${name}`)).toBe("");
     expect(await service.listRegistryRecords()).toEqual([]);
   }
   async function profileTarget(destination: string) {
@@ -62,15 +62,15 @@ describe("repository source profile creation", () => {
   }
 
   beforeEach(async () => {
-    const root = roots.make("aurotrone-source-profiles-");
+    const root = roots.make("max-source-profiles-");
     repo = await initializeRepository(root);
     await write("alpha/source.txt", "alpha\n");
     await write("beta/source.txt", "beta\n");
     await write("excluded/source.txt", "full-only\n");
-    await write(".aurotrone/worktree-profiles/alpha", "alpha\n");
-    await write(".aurotrone/worktree-profiles/both", "beta\nalpha\n");
+    await write(".max/worktree-profiles/alpha", "alpha\n");
+    await write(".max/worktree-profiles/both", "beta\nalpha\n");
     commit = await save();
-    env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+    env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
     service = new ManagedWorktreeService({
       env,
       getConfig: () => ({ worktreeAcceleration: false }),
@@ -80,7 +80,7 @@ describe("repository source profile creation", () => {
   it.each(["../excluded\n", "alpha/source.txt\n"])(
     "rejects invalid cone data before target or branch registration: %j",
     async (definition) => {
-      await write(".aurotrone/worktree-profiles/bad", definition);
+      await write(".max/worktree-profiles/bad", definition);
       await save();
       await expect(create("invalid", ["bad"])).rejects.toThrow(/directory/);
       await expectUnregistered("invalid");
@@ -91,22 +91,22 @@ describe("repository source profile creation", () => {
   it("does not reshrink a partially provisioned target after failed setup and failed cleanup", async () => {
     await write(".gitignore", "excluded/sentinel\nexcluded/setup-state\n");
     await write(".worktreeinclude", "excluded/sentinel\n");
-    await write(".aurotrone/worktree-setup.sh", "#!/bin/sh\nexit 0\n");
-    await fs.chmod(path.join(repo, ".aurotrone/worktree-setup.sh"), 0o755);
+    await write(".max/worktree-setup.sh", "#!/bin/sh\nexit 0\n");
+    await fs.chmod(path.join(repo, ".max/worktree-setup.sh"), 0o755);
     await save();
     await write("excluded/sentinel", "retained provisioning\n");
     let target = "";
     let sparseCalls = 0;
     let setupCalls = 0;
     vi.spyOn(commandExec, "runCommandWithTimeout").mockImplementation(async (argv, options) => {
-      if (argv[0] === path.join(repo, ".aurotrone/worktree-setup.sh")) {
+      if (argv[0] === path.join(repo, ".max/worktree-setup.sh")) {
         setupCalls++;
         if (typeof options === "number" || !options.cwd) {
           throw new Error("setup command must name its working directory");
         }
         target = options.cwd;
         expect(await git(target, "sparse-checkout", "list")).toBe(
-          ".aurotrone/worktree-profiles\nalpha",
+          ".max/worktree-profiles\nalpha",
         );
         expect(await read(target, "excluded/sentinel")).toBe("retained provisioning\n");
         await expect(fs.access(path.join(target, "excluded/source.txt"))).rejects.toMatchObject({
@@ -130,7 +130,7 @@ describe("repository source profile creation", () => {
     await expect(service.create({ ...params, profiles: ["both"] })).rejects.toThrow();
     expect(sparseCalls).toBe(1);
     expect(setupCalls).toBe(1);
-    expect(await git(target, "sparse-checkout", "list")).toBe(".aurotrone/worktree-profiles\nalpha");
+    expect(await git(target, "sparse-checkout", "list")).toBe(".max/worktree-profiles\nalpha");
     expect(await read(target, "excluded/sentinel")).toBe("retained provisioning\n");
     expect(await read(target, "excluded/setup-state")).toBe("partial setup\n");
   });
@@ -166,7 +166,7 @@ describe("repository source profile creation", () => {
   });
 
   it("rejects an existing low-level profile target before registration", async () => {
-    const destination = path.join(roots.make("aurotrone-profile-target-"), "target");
+    const destination = path.join(roots.make("max-profile-target-"), "target");
     await fs.mkdir(destination);
     await fs.writeFile(path.join(destination, "sentinel"), "preserve\n");
     const input = await profileTarget(destination);
@@ -177,7 +177,7 @@ describe("repository source profile creation", () => {
   });
 
   it("preserves unexpected content appearing after registration instead of shrinking or rolling it back", async () => {
-    const destination = path.join(roots.make("aurotrone-profile-race-"), "target");
+    const destination = path.join(roots.make("max-profile-race-"), "target");
     const input = await profileTarget(destination);
     let sparseCalls = 0;
     vi.spyOn(commandExec, "runCommandWithTimeout").mockImplementation(async (argv, options) => {
@@ -244,7 +244,7 @@ describe("repository source profile creation", () => {
 
   it("rejects invalid UTF-8 and oversized definitions instead of reading a valid prefix", async () => {
     for (const contents of [Buffer.from([0xff]), Buffer.from("alpha\n" + "\n".repeat(64 * 1024))]) {
-      await fs.writeFile(path.join(repo, ".aurotrone/worktree-profiles/bad"), contents);
+      await fs.writeFile(path.join(repo, ".max/worktree-profiles/bad"), contents);
       const pinned = await save();
       await expect(
         resolveWorktreeSourceProfile(repo, pinned, ["bad"], {
@@ -256,7 +256,7 @@ describe("repository source profile creation", () => {
 
   it("reports a failed remote checkout without retrying from local HEAD", async () => {
     await git(repo, "push", "origin", `${commit}:refs/heads/main`);
-    await write(".aurotrone/worktree-profiles/alpha", "beta\n");
+    await write(".max/worktree-profiles/alpha", "beta\n");
     await save();
     const attemptedBases: string[] = [];
     vi.spyOn(commandExec, "runCommandWithTimeout").mockImplementation(async (argv, options) => {

@@ -1,30 +1,30 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { ProviderStreamOptions } from "aurotrone/plugin-sdk/llm";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { ProviderStreamOptions } from "max/plugin-sdk/llm";
 import type {
   MediaUnderstandingProviderPlugin,
   ProviderAuthContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   buildOauthProviderAuthResult,
   resolveOAuthApiKeyMarker,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { resolveFirstProviderCatalogAuth } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+} from "max/plugin-sdk/provider-auth";
+import { runLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { resolveFirstProviderCatalogAuth } from "max/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
 import {
   describeImageWithModelPayloadTransform,
   describeImagesWithModelPayloadTransform,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   buildProviderReplayFamilyHooks,
   matchesExactOrPrefix,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { applyOpencodeZenProviderConfig, OPENCODE_ZEN_DEFAULT_MODEL_REF } from "./onboard.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import {
   buildOpencodeZenLiveProviderConfig,
   buildStaticOpencodeZenProviderConfig,
@@ -44,7 +44,7 @@ const loadConsoleOAuth = createLazyRuntimeModule(() => import("./console-oauth.j
 async function signInWithOpencodeConsole(ctx: ProviderAuthContext) {
   const credentials = await (await loadConsoleOAuth()).loginOpencodeConsole(ctx);
   const notes = [
-    "Aurotrone is signed in to the OpenCode Console workspace you picked. Tokens refresh automatically.",
+    "Max is signed in to the OpenCode Console workspace you picked. Tokens refresh automatically.",
   ];
   ctx.assertCurrent?.();
   const credentialOnly = {

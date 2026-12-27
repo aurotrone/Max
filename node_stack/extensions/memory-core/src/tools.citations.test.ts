@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
-import { MEMORY_SEARCH_DEADLINE_CONTROL } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { MEMORY_SEARCH_DEADLINE_CONTROL } from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
   clearMemoryPluginState,
   registerMemoryCorpusSupplement,
-} from "aurotrone/plugin-sdk/memory-host-core";
+} from "max/plugin-sdk/memory-host-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getMemorySearchManagerMockCalls,
@@ -20,7 +20,7 @@ import {
   testing as memoryToolsTesting,
 } from "./tools.js";
 import {
-  asAurotroneConfig,
+  asMaxConfig,
   createMemoryGetToolOrThrow,
   createMemorySearchToolOrThrow,
 } from "./tools.test-helpers.js";
@@ -68,7 +68,7 @@ describe("memory tools", () => {
   });
 
   it("revokes retained memory tools when live config disables memory", async () => {
-    const startupConfig = asAurotroneConfig({
+    const startupConfig = asMaxConfig({
       agents: { entries: { main: {} } },
     });
     let liveConfig = startupConfig;
@@ -79,7 +79,7 @@ describe("memory tools", () => {
       throw new Error("memory tools missing");
     }
 
-    liveConfig = asAurotroneConfig({
+    liveConfig = asMaxConfig({
       agents: {
         entries: { main: { memory: { search: { enabled: false } } } },
       },
@@ -118,7 +118,7 @@ describe("memory tools", () => {
       });
 
       const tool = createMemorySearchToolOrThrow({
-        config: asAurotroneConfig({
+        config: asMaxConfig({
           memory: { citations: "on" },
           agents: { entries: { main: {} } },
         }),
@@ -150,7 +150,7 @@ describe("memory tools", () => {
       search,
       get: async () => null,
     });
-    const config = asAurotroneConfig({
+    const config = asMaxConfig({
       agents: { entries: { "marketing-agent": {} } },
     });
     const tool = createMemorySearchTool({

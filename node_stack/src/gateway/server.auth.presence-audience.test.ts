@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -141,7 +141,7 @@ describe("gateway presence audience", () => {
     const missingKey = "agent:main:presence-missing";
     const watchedKeys = [sharedKey, draftKey, incognitoKey, restrictedKey, missingKey].toSorted();
     const watcherInstanceId = `presence-watcher-${randomUUID()}`;
-    const identityDir = tempDirs.make("aurotrone-presence-identities-");
+    const identityDir = tempDirs.make("max-presence-identities-");
 
     await withGatewayServer(async ({ port }) => {
       for (const [sessionKey, profileId, visibility, incognito] of [
@@ -467,7 +467,7 @@ describe("gateway presence audience", () => {
               expect(watcherPeople?.[0]).toMatchObject({
                 activity: {
                   at: person.connectionLastActivityAt,
-                  source: "aurotrone-interaction",
+                  source: "max-interaction",
                 },
                 deviceCount: 1,
                 devices: [

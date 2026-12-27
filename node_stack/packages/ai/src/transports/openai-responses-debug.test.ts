@@ -53,7 +53,7 @@ afterEach(() => {
 it.each(["summary", "tools", "full-redacted"])(
   "redacts %s prompt, tool and provider-error content",
   (mode) => {
-    vi.stubEnv("AUROTRONE_DEBUG_MODEL_PAYLOAD", mode);
+    vi.stubEnv("MAX_DEBUG_MODEL_PAYLOAD", mode);
     const summary = summarizePayload({
       apiKey: privateText,
       instructions: privateText,
@@ -109,11 +109,11 @@ it.each([
   [{ name: "LlmNoProgressError" }, "no_progress"],
   [{ name: "FirstStreamEventTimeoutError" }, "first_event_timeout"],
   [new DOMException("private timeout text", "TimeoutError"), "request_deadline"],
-  [{ code: "AUROTRONE_SESSION_WATCHDOG" }, "session_watchdog"],
-  [{ code: "AUROTRONE_RESTART_ABORT" }, "restart"],
+  [{ code: "MAX_SESSION_WATCHDOG" }, "session_watchdog"],
+  [{ code: "MAX_RESTART_ABORT" }, "restart"],
   [{ code: "ERR_STALE_GATEWAY_LIFECYCLE" }, "restart"],
   [{ code: "AGENT_RUN_SUPERSEDED_ABORT" }, "superseded"],
-  [{ code: "AUROTRONE_DIRECT_ABORT" }, "caller_abort"],
+  [{ code: "MAX_DIRECT_ABORT" }, "caller_abort"],
   ["private caller text", "caller_abort"],
 ])("classifies %j as %s without exposing reason text", (reason, expected) => {
   const controller = new AbortController();

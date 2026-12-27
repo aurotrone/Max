@@ -12,9 +12,9 @@ import { writeTarball } from "./prepublish-plugin-registry.fixture.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const IDENTITY = {
-  harnessRepository: "aurotrone/aurotrone",
+  harnessRepository: "max/Max",
   harnessSha: "1".repeat(40),
-  repository: "aurotrone/aurotrone",
+  repository: "max/Max",
   runAttempt: "2",
   runId: "12345",
   targetSha: "2".repeat(40),
@@ -58,7 +58,7 @@ async function createFixture(options: FixtureOptions = {}) {
   const archivePath = await createTarball(root);
 
   const packagePath = path.join(packageDir, "candidate.tgz");
-  writeTarball(root, packagePath, "aurotrone", PACKAGE_VERSION);
+  writeTarball(root, packagePath, "max", PACKAGE_VERSION);
   if (options.symlinkPackage) {
     fs.unlinkSync(packagePath);
     fs.symlinkSync(path.join(root, "candidate.tar.gz"), packagePath);
@@ -132,17 +132,17 @@ describe("install smoke candidate payload", () => {
     expect(verified).toMatchObject({
       ...IDENTITY,
       packageVersion: PACKAGE_VERSION,
-      schema: "aurotrone.install-smoke-candidate-payload/v1",
+      schema: "max.install-smoke-candidate-payload/v1",
       sourceArchiveSha256: sha256(fixture.archivePath),
     });
     expect(JSON.parse(read(fixture.payloadDir, "candidate-pack.json"))).toEqual([
       {
         entryCount: 1,
         filename: "candidate.tgz",
-        name: "aurotrone",
+        name: "max",
         size: fs.statSync(fixture.packagePath).size,
         unpackedSize: Buffer.byteLength(
-          JSON.stringify({ name: "aurotrone", version: PACKAGE_VERSION }) + "\n",
+          JSON.stringify({ name: "max", version: PACKAGE_VERSION }) + "\n",
         ),
         version: PACKAGE_VERSION,
       },

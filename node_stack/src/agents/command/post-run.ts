@@ -1,4 +1,4 @@
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
 import type { ReplyPayload } from "../../auto-reply/reply-payload.js";
 import { getReplyPayloadMetadata } from "../../auto-reply/reply-payload.js";
 import { recordGoalCommandSettlement } from "../../auto-reply/reply/goal-continuation.js";
@@ -25,7 +25,7 @@ import {
   classifyAgentRunTerminalOutcome,
   mergeAgentRunTerminalOutcome,
 } from "../agent-run-terminal-outcome.js";
-import { AUROTRONE_AGENT_RUNTIME_ID } from "../agent-runtime-id.js";
+import { MAX_AGENT_RUNTIME_ID } from "../agent-runtime-id.js";
 import type { AcceptedCompactionSuccessor } from "../embedded-agent-runner/compaction-successor.js";
 import { hasRunEntryGoalUsage } from "../embedded-agent-runner/run-entry-goal-usage.js";
 import {
@@ -337,7 +337,7 @@ export async function finalizeEmbeddedAgentCommand(params: {
     const maintenanceProfiles = params.attempt.maintenanceProfiles;
     const embeddedMaintenance =
       transcriptPersistenceRunner === "embedded" &&
-      agentMeta?.agentHarnessId === AUROTRONE_AGENT_RUNTIME_ID &&
+      agentMeta?.agentHarnessId === MAX_AGENT_RUNTIME_ID &&
       maintenanceProfiles !== undefined &&
       !fallbackExhausted &&
       terminal.outcome.status === "ok" &&

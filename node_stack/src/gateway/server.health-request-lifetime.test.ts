@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { resolveStateDir } from "../config/paths.js";
@@ -25,7 +25,7 @@ it("joins coalesced post-connect health before concurrent closes restore fixture
   const originalCollect = expectDefined(collect.getMockImplementation(), "health collector mock");
   const collectionGate = createRequestGate();
   const initialRoot = path.join(os.tmpdir(), "gateway-health-lifetime", "fixture");
-  const selection = { AUROTRONE_STATE_DIR: initialRoot };
+  const selection = { MAX_STATE_DIR: initialRoot };
   const selectedRoots: string[] = [];
   const collections: ReturnType<typeof collect>[] = [];
   let healthSignal: AbortSignal | undefined;
@@ -72,7 +72,7 @@ it("joins coalesced post-connect health before concurrent closes restore fixture
     for (let index = 0; index < 2; index++) {
       closing.push(
         gateway.server.close({ reason: "health lifetime proof" }).then(() => {
-          selection.AUROTRONE_STATE_DIR = path.join(initialRoot, "restored");
+          selection.MAX_STATE_DIR = path.join(initialRoot, "restored");
           unblock();
         }),
       );

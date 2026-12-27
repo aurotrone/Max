@@ -1,22 +1,22 @@
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { buildTimeoutAbortSignal } from "max/plugin-sdk/extension-shared";
 import {
   captureChannelReadAuthority,
   captureEffectAuthority,
-} from "aurotrone/plugin-sdk/fetch-runtime";
-import { parseMediaContentLength } from "aurotrone/plugin-sdk/media-runtime";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+} from "max/plugin-sdk/fetch-runtime";
+import { parseMediaContentLength } from "max/plugin-sdk/media-runtime";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
 import {
   fetchWithRuntimeDispatcherOrMockedGlobal,
   type DispatcherAwareRequestInit,
-} from "aurotrone/plugin-sdk/runtime-fetch";
+} from "max/plugin-sdk/runtime-fetch";
 import {
   closeDispatcher,
   createPinnedDispatcher,
   resolvePinnedHostnameWithPolicy,
   type SsrFPolicy,
   type PinnedDispatcherPolicy,
-} from "aurotrone/plugin-sdk/ssrf-dispatcher";
+} from "max/plugin-sdk/ssrf-dispatcher";
 import { MatrixMediaSizeLimitError } from "../media-errors.js";
 
 class MatrixSdkAuthorityError extends Error {

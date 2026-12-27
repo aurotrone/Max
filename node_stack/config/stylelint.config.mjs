@@ -17,7 +17,7 @@ export default {
   extends: "stylelint-config-recommended",
   plugins: ["./stylelint-selector-indexing.mjs"],
   rules: {
-    "aurotrone/no-unindexed-selector-list": [true, { allowances: selectorIndexingAllowances }],
+    "max/no-unindexed-selector-list": [true, { allowances: selectorIndexingAllowances }],
     // Chromium builds one invalidation set for every non-subject :has(). A universal
     // selector or pseudo-element after one widens it to whole subtrees (~9 ms per
     // insertion with 534 messages), ::placeholder on the :has() compound cost ~8 ms, and

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { AgentsSchema } from "./zod-schema.agents.js";
-import { AurotroneSchema } from "./zod-schema.js";
+import { MaxSchema } from "./zod-schema.js";
 
 describe("model profile selection", () => {
-  it.each(["auto", "aurotrone/base", "vendor.example/profile-2.0"])(
+  it.each(["auto", "max/base", "vendor.example/profile-2.0"])(
     "preserves %s at both config scopes",
     (modelProfile) => {
       const agents = { defaults: { modelProfile }, entries: { main: { modelProfile } } };
@@ -12,7 +12,7 @@ describe("model profile selection", () => {
     },
   );
 
-  it.each(["", "Auto", " base ", "aurotrone", "/base", "aurotrone/base/extra", "../base", false])(
+  it.each(["", "Auto", " base ", "max", "/base", "max/base/extra", "../base", false])(
     "rejects noncanonical profile selection %j at either scope",
     (modelProfile) => {
       for (const agents of [
@@ -89,23 +89,23 @@ describe("delegated persistent change approval", () => {
   it.each([true, false, undefined])(
     "preserves %s at global and agent scope",
     (autoApproveChanges) => {
-      const aurotrone = autoApproveChanges === undefined ? {} : { autoApproveChanges };
+      const max = autoApproveChanges === undefined ? {} : { autoApproveChanges };
       const config = {
-        tools: { aurotrone },
-        agents: { entries: { main: { tools: { aurotrone } } } },
+        tools: { max },
+        agents: { entries: { main: { tools: { max } } } },
       };
-      const result = AurotroneSchema.safeParse(config);
+      const result = MaxSchema.safeParse(config);
       expect(result.success).toBe(true);
       if (result.success) {
-        expect(result.data.tools?.aurotrone).toEqual(aurotrone);
-        expect(result.data.agents?.entries?.main?.tools?.aurotrone).toEqual(aurotrone);
+        expect(result.data.tools?.max).toEqual(max);
+        expect(result.data.agents?.entries?.main?.tools?.max).toEqual(max);
       }
     },
   );
 
   it.each(["true", 1, null])("rejects non-boolean authorization %j", (autoApproveChanges) => {
-    const tools = { aurotrone: { autoApproveChanges } };
-    expect(AurotroneSchema.safeParse({ tools }).success).toBe(false);
+    const tools = { max: { autoApproveChanges } };
+    expect(MaxSchema.safeParse({ tools }).success).toBe(false);
     expect(AgentsSchema.safeParse({ entries: { main: { tools } } }).success).toBe(false);
   });
 });
@@ -121,7 +121,7 @@ describe("agent roster ownership", () => {
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.error.issues[0]?.message).toContain('agents.ownership="explicit"');
-      expect(result.error.issues[0]?.message).toContain("run aurotrone doctor");
+      expect(result.error.issues[0]?.message).toContain("run max doctor");
     }
   });
 
@@ -175,7 +175,7 @@ describe("agent roster ownership", () => {
 
 describe("explicit ambient agent targets", () => {
   it("rejects an unknown explicit target", () => {
-    const result = AurotroneSchema.safeParse({
+    const result = MaxSchema.safeParse({
       agents: { defaults: { systemAgent: { agentId: "missing" } }, entries: { main: {} } },
     });
     expect(result.success).toBe(false);
@@ -186,7 +186,7 @@ describe("explicit ambient agent targets", () => {
 
   it("accepts configured system-agent, compatibility, and Talk targets", () => {
     expect(
-      AurotroneSchema.safeParse({
+      MaxSchema.safeParse({
         agents: {
           defaults: {
             systemAgent: { agentId: "ops" },
@@ -228,7 +228,7 @@ describe("agent GitHub sandbox identity", () => {
   });
 
   it("rejects a global sandbox identity opt-in", () => {
-    const result = AurotroneSchema.safeParse({
+    const result = MaxSchema.safeParse({
       tools: { github: { profileId, allowInSandbox: true } },
     });
     expect(result.success).toBe(false);

@@ -342,8 +342,8 @@ export async function executeWorkspaceManifestComputation(
     }
     case "workspace.reconcile.temporary": {
       const { join } = await import("node:path");
-      const { resolvePreferredAurotroneTmpDir } = await import("../../infra/tmp-aurotrone-dir.js");
-      return join(resolvePreferredAurotroneTmpDir(), command.input.prefix);
+      const { resolvePreferredMaxTmpDir } = await import("../../infra/tmp-max-dir.js");
+      return join(resolvePreferredMaxTmpDir(), command.input.prefix);
     }
     case "workspace.reconcile.ownership": {
       const { assertWorkspaceInputOwnership } = await import("./workspace-reconcile-core.js");

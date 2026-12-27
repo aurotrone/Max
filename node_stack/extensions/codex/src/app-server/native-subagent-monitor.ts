@@ -1,10 +1,10 @@
-import type { AgentHarnessCompletionCustody } from "aurotrone/plugin-sdk/agent-harness-completion";
-import { embeddedAgentLog, formatErrorMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { AgentHarnessCompletionCustody } from "max/plugin-sdk/agent-harness-completion";
+import { embeddedAgentLog, formatErrorMessage } from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   normalizeOptionalString,
   readStringField as readString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { CODEX_APP_SERVER_INTERRUPT_TIMEOUT_MS } from "./attempt-client-cleanup.js";
 import {
   CodexNativeSubagentAdmissionCustody,

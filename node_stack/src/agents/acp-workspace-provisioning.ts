@@ -1,6 +1,6 @@
-import { resolveAcpSessionCwd } from "@aurotrone/acp-core/runtime/session-identifiers";
+import { resolveAcpSessionCwd } from "@max/acp-core/runtime/session-identifiers";
 import type { SessionAcpMeta } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import {
   isImplicitAcpWorkspaceCandidate,
   resolveAgentWorkspaceProvisioning,
@@ -8,7 +8,7 @@ import {
 } from "./agent-scope-config.js";
 
 export async function resolveAcpAgentWorkspaceProvisioningForTurn(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   workspaceDir?: string;
   cwd?: string;

@@ -9,10 +9,10 @@ import { createWorkerEnvironmentStore } from "../../src/gateway/worker-environme
 import type { WorkerProvider } from "../../src/plugins/types.js";
 import * as processExec from "../../src/process/exec.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseByPath,
-} from "../../src/state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../../src/state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseByPath,
+} from "../../src/state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../../src/state/max-state-db.js";
 import { withEnvAsync } from "../../src/test-utils/env.js";
 import { reserveTestPortListener } from "../../src/test-utils/port-claims.js";
 import * as ports from "../../src/test-utils/ports.js";
@@ -34,7 +34,7 @@ function fixture(carrier: DesktopResizeFixture["carrier"] = "ssh"): DesktopResiz
     carrier,
     bootstrapReceipt: {
       bundleHash: "b".repeat(64),
-      aurotroneVersion: "2026.9.21",
+      maxVersion: "2026.9.21",
       protocolFeatures: ["fixture-runtime"],
     },
     ssh: {
@@ -123,18 +123,18 @@ describe("desktop resize fixture provenance and carrier", () => {
     "persists a ready %s worker and synthetic receipt across reopen",
     async (carrier) => {
       const root = tempDirs.make("desktop-resize-store-");
-      await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
-        const database = openAurotroneStateDatabase();
+      await withEnvAsync({ MAX_STATE_DIR: root }, async () => {
+        const database = openMaxStateDatabase();
         try {
-          expect(database.path).toBe(path.join(root, "state", "aurotrone.sqlite"));
+          expect(database.path).toBe(path.join(root, "state", "max.sqlite"));
           const value = fixture(carrier);
           if (carrier === "node") {
             await expect(seedDesktopResizeSources(value)).rejects.toThrow("prepared node device");
             expect((await createWorkerEnvironmentStore()).list()).toEqual([]);
           }
           await seedDesktopResizeSources(value, carrier === "node" ? "admitted-device" : undefined);
-          await closeAurotroneStateDatabaseAsync();
-          closeAurotroneStateDatabaseByPath(database.path);
+          await closeMaxStateDatabaseAsync();
+          closeMaxStateDatabaseByPath(database.path);
           expect(database.db.isOpen).toBe(false);
           const reopened = await createWorkerEnvironmentStore();
           expect(reopened.list()).toHaveLength(Object.keys(resizeSources).length);
@@ -150,8 +150,8 @@ describe("desktop resize fixture provenance and carrier", () => {
             });
           }
         } finally {
-          await closeAurotroneStateDatabaseAsync();
-          closeAurotroneStateDatabaseByPath(database.path);
+          await closeMaxStateDatabaseAsync();
+          closeMaxStateDatabaseByPath(database.path);
         }
       });
     },

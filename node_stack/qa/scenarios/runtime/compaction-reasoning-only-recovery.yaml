@@ -35,8 +35,8 @@ flow:
     - name: retries a reasoning-only compaction summary at the compaction owner
       actions:
         - assert:
-            expr: "env.providerMode === 'mock-openai' && env.runtimeId === 'aurotrone' && Boolean(env.mock)"
-            message: compaction output recovery requires the mock-openai Aurotrone runtime
+            expr: "env.providerMode === 'mock-openai' && env.runtimeId === 'max' && Boolean(env.mock)"
+            message: compaction output recovery requires the mock-openai Max runtime
         - call: waitForGatewayHealthy
           args:
             - ref: env

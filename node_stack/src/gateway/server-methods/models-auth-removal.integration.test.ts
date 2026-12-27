@@ -1,4 +1,4 @@
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
+import { withTimeout } from "@max/fs-safe/advanced";
 import { Command } from "commander";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { resolveAgentDir } from "../../agents/agent-scope.js";
@@ -70,7 +70,7 @@ describe("models.authLogout with a concurrent registered config set", () => {
     }) => {
       await using state = await createModelsTestState("models-auth-removal", {
         env: {
-          AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
+          MAX_TEST_MINIMAL_GATEWAY: "0",
           INLINE_REMOVAL_TEST_KEY: "synthetic-secret-B",
           INLINE_REMOVAL_SAME_KEY: "synthetic-inline-A",
         },

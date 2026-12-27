@@ -32,7 +32,7 @@ function faultFixture(
   });
   const run = (code: string, ...args: string[]) =>
     runNode([...preload, "--import", faultImport, "--input-type=module", "-e", code, ...args], {
-      AUROTRONE_SURVIVOR_PACKAGE_FAULT: spec,
+      MAX_SURVIVOR_PACKAGE_FAULT: spec,
     });
   return { evidence, journal, previousRoot, run };
 }
@@ -47,11 +47,11 @@ it.each([
   ["package-verification-recovery", "/tmp/package-recovery-paths/runtime/npm-prefix"],
   ["package-stranded-first-hop", "/tmp/package-recovery-paths/runtime/npm-prefix"],
   ["auth-profile-v2026-7-2-beta-5", "/tmp/package-recovery-paths/runtime/npm-prefix"],
-  ["projects-doctor", "/tmp/aurotrone-upgrade-survivor-package"],
-  ["projects-startup-migration", "/tmp/aurotrone-upgrade-survivor-package"],
+  ["projects-doctor", "/tmp/max-upgrade-survivor-package"],
+  ["projects-startup-migration", "/tmp/max-upgrade-survivor-package"],
 ])("keeps %s live package journals on native storage", (scenario, expectedPrefix) => {
   const paths = readUpgradeSurvivorPaths("/tmp/package-recovery-paths", {
-    AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: scenario,
+    MAX_UPGRADE_SURVIVOR_SCENARIO: scenario,
   });
   expect(paths.npmPrefix).toBe(expectedPrefix);
   expect(paths.summaryJson).toBe(path.join(paths.artifactRoot, "summary.json"));
@@ -143,7 +143,7 @@ it("rejects repair receipts after non-manifest bytes change in either package tr
   const anchor = path.join(artifacts, "activation");
   const previous = path.join(anchor, "previous");
   const candidate = { version: "2026.9.10", build: { buildId: "candidate" } };
-  const configPath = path.join(artifacts, "aurotrone.json");
+  const configPath = path.join(artifacts, "max.json");
   const gateway = {
     mode: "local",
     port: 18789,

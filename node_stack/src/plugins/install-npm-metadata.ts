@@ -12,7 +12,7 @@ import {
   type PluginInstallFailureResult,
   type PluginInstallLogger,
 } from "./install-types.js";
-import { validateAurotronePackageInstallCompatibility } from "./package-compat.js";
+import { validateMaxPackageInstallCompatibility } from "./package-compat.js";
 
 export function isNpmPackageNotFoundMessage(error: string): boolean {
   const normalized = error.trim();
@@ -38,7 +38,7 @@ export async function resolveTrustedOfficialPrereleaseResolution(params: {
   signal?: AbortSignal;
   killProcessTree?: boolean;
 }): Promise<TrustedOfficialPrereleaseResolution | null> {
-  if (!params.spec.name.startsWith("@aurotrone/")) {
+  if (!params.spec.name.startsWith("@max/")) {
     return null;
   }
   const semverVersions = await loadNpmPackageVersions({
@@ -64,7 +64,7 @@ export async function resolveTrustedOfficialPrereleaseResolution(params: {
       return {
         kind: "allow-prerelease-only",
         resolvedPrereleaseVersion: params.resolvedPrereleaseVersion,
-        warning: `Resolved ${params.spec.raw} to prerelease version ${params.resolvedPrereleaseVersion}; allowing it because this trusted official Aurotrone package has no stable npm versions yet.`,
+        warning: `Resolved ${params.spec.raw} to prerelease version ${params.resolvedPrereleaseVersion}; allowing it because this trusted official Max package has no stable npm versions yet.`,
       };
     }
     version = prereleaseVersion;
@@ -84,8 +84,8 @@ export async function resolveTrustedOfficialPrereleaseResolution(params: {
     resolution: metadataResult.metadata,
     resolvedPrereleaseVersion: params.resolvedPrereleaseVersion,
     warning: stableVersion
-      ? `Resolved ${params.spec.raw} to prerelease version ${params.resolvedPrereleaseVersion}; falling back to stable ${spec} for this trusted official Aurotrone install.`
-      : `Resolved ${params.spec.raw} to prerelease version ${params.resolvedPrereleaseVersion}; using newest prerelease ${spec} because this trusted official Aurotrone package has no stable npm versions yet.`,
+      ? `Resolved ${params.spec.raw} to prerelease version ${params.resolvedPrereleaseVersion}; falling back to stable ${spec} for this trusted official Max install.`
+      : `Resolved ${params.spec.raw} to prerelease version ${params.resolvedPrereleaseVersion}; using newest prerelease ${spec} because this trusted official Max package has no stable npm versions yet.`,
   };
 }
 
@@ -132,10 +132,10 @@ export function validateNpmResolutionCompatibility(params: {
   expectedPluginId?: string;
   resolution: NpmSpecResolution;
 }): PluginInstallFailureResult | null {
-  return validateAurotronePackageInstallCompatibility({
+  return validateMaxPackageInstallCompatibility({
     currentHostVersion: params.runtime.resolveCompatibilityHostVersion(),
     pluginId: params.expectedPluginId ?? params.resolution.name ?? params.parsedSpec.name,
-    packageMetadata: params.resolution.packageAurotrone,
+    packageMetadata: params.resolution.packageMax,
   });
 }
 
@@ -186,7 +186,7 @@ export async function resolveLatestCompatibleNpmResolution(params: {
   });
   if (compatible) {
     params.logger.warn?.(
-      terminalText`Resolved ${params.parsedSpec.raw} to ${params.currentResolution.resolvedSpec ?? currentVersion}, but that version is incompatible with this Aurotrone runtime; using newest compatible ${compatible.resolvedSpec ?? `${params.parsedSpec.name}@${compatible.version}`}.`,
+      terminalText`Resolved ${params.parsedSpec.raw} to ${params.currentResolution.resolvedSpec ?? currentVersion}, but that version is incompatible with this Max runtime; using newest compatible ${compatible.resolvedSpec ?? `${params.parsedSpec.name}@${compatible.version}`}.`,
     );
   }
   return compatible;

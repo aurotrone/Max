@@ -12,14 +12,14 @@ type WebFetchProvidersRuntimeModule = typeof import("./web-fetch-providers.runti
 let createPluginManifestRecordFixture: (typeof import("./plugin-metadata.test-support.js"))["createPluginManifestRecordFixture"];
 let loaderModule: LoaderModule;
 let manifestRegistryModule: ManifestRegistryModule;
-let loadAurotronePluginsMock: ReturnType<typeof vi.fn>;
+let loadMaxPluginsMock: ReturnType<typeof vi.fn>;
 let setActivePluginRegistry: RuntimeModule["setActivePluginRegistry"];
 let resetPluginRuntimeStateForTest: RuntimeModule["resetPluginRuntimeStateForTest"];
 let resolvePluginWebFetchProviders: WebFetchProvidersRuntimeModule["resolvePluginWebFetchProviders"];
 
 function createWebFetchEnv() {
   return {
-    AUROTRONE_HOME: "/tmp/aurotrone-home",
+    MAX_HOME: "/tmp/max-home",
   } as NodeJS.ProcessEnv;
 }
 
@@ -52,7 +52,7 @@ function createManifestRegistryFixture(
         id: "noise",
         rootDir: "/tmp/noise",
         source: "/tmp/noise/index.js",
-        manifestPath: "/tmp/noise/aurotrone.plugin.json",
+        manifestPath: "/tmp/noise/max.plugin.json",
         syntheticAuthRefs: [],
         nonSecretAuthMarkers: [],
         configUiHints: { unrelated: { label: "nope" } },
@@ -112,8 +112,8 @@ describe("resolvePluginWebFetchProviders", () => {
     vi.spyOn(manifestRegistryModule, "loadPluginManifestRegistryCore").mockReturnValue(
       createManifestRegistryFixture(),
     );
-    loadAurotronePluginsMock = vi
-      .spyOn(loaderModule, "loadAurotronePlugins")
+    loadMaxPluginsMock = vi
+      .spyOn(loaderModule, "loadMaxPlugins")
       .mockImplementation(() => {
         const registry = createEmptyPluginRegistry();
         registry.webFetchProviders = [createRuntimeWebFetchProvider()];
@@ -137,7 +137,7 @@ describe("resolvePluginWebFetchProviders", () => {
     expect(providers.map((provider) => `${provider.pluginId}:${provider.id}`)).toEqual([
       "firecrawl:firecrawl",
     ]);
-    expect(loadAurotronePluginsMock).toHaveBeenCalledTimes(1);
+    expect(loadMaxPluginsMock).toHaveBeenCalledTimes(1);
   });
 
   it("discovers an undeclared provider missing from the request registry", () => {
@@ -159,7 +159,7 @@ describe("resolvePluginWebFetchProviders", () => {
     expect(providers.map((provider) => `${provider.pluginId}:${provider.id}`)).toEqual([
       "firecrawl:firecrawl",
     ]);
-    expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
+    expect(loadMaxPluginsMock).not.toHaveBeenCalled();
   });
 
   it("uses the active registry workspace for candidate discovery when workspaceDir is omitted", () => {
@@ -188,9 +188,9 @@ describe("resolvePluginWebFetchProviders", () => {
       candidates: [],
       diagnostics: [],
       installRecords: {},
-      registryPath: "/tmp/aurotrone-home/.aurotrone/state/aurotrone.sqlite",
+      registryPath: "/tmp/max-home/.max/state/max.sqlite",
     });
-    const { logger, ...loadOptions } = (loadAurotronePluginsMock.mock.calls[0]?.[0] ?? {}) as {
+    const { logger, ...loadOptions } = (loadMaxPluginsMock.mock.calls[0]?.[0] ?? {}) as {
       logger?: Record<string, unknown>;
     } & Record<string, unknown>;
     expect(Object.keys(logger ?? {}).toSorted()).toEqual(["debug", "error", "info", "warn"]);
@@ -225,6 +225,6 @@ describe("resolvePluginWebFetchProviders", () => {
       env,
     });
 
-    expect(loadAurotronePluginsMock).toHaveBeenCalledTimes(2);
+    expect(loadMaxPluginsMock).toHaveBeenCalledTimes(2);
   });
 });

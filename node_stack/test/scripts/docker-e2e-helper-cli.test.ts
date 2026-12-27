@@ -13,12 +13,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
-const LIVE_E2E_WORKFLOW = ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml";
+const LIVE_E2E_WORKFLOW = ".github/workflows/max-live-and-e2e-checks-reusable.yml";
 const EXACT_TARGET_REF = "1".repeat(40);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function writeArtifact(fileName: string, payload: unknown) {
-  const root = tempDirs.make("aurotrone-docker-e2e-helper-");
+  const root = tempDirs.make("max-docker-e2e-helper-");
   const file = path.join(root, fileName);
   writeFileSync(file, `${JSON.stringify(payload)}\n`, "utf8");
   return file;
@@ -131,7 +131,7 @@ if (args[0] === 'run' && args[1] === 'view') {
 }
 
 function rerunGitHub(env: Record<string, string>, ...args: string[]) {
-  return rerun("12345", "--repo", "aurotrone/aurotrone", ...args, env);
+  return rerun("12345", "--repo", "max/Max", ...args, env);
 }
 
 function downloadedDir(stdout: string) {
@@ -190,7 +190,7 @@ describe("Docker E2E helper CLIs", () => {
     const file = writeArtifact("summary.json", { filler: "x".repeat(128) });
 
     const result = runHelper("scripts/docker-e2e.mjs", "failed-reruns", file, {
-      AUROTRONE_DOCKER_E2E_JSON_ARTIFACT_MAX_BYTES: "64",
+      MAX_DOCKER_E2E_JSON_ARTIFACT_MAX_BYTES: "64",
     });
 
     expectUsageError(result, "JSON artifact exceeded 64 bytes");
@@ -271,7 +271,7 @@ describe("Docker E2E helper CLIs", () => {
     const artifactRef = "a".repeat(40);
     const explicitRef = "c".repeat(40);
     const file = writeFailures({
-      images: { bare: "ghcr.io/aurotrone/aurotrone-bare:artifact-a" },
+      images: { bare: "ghcr.io/max/Max-bare:artifact-a" },
       ref: artifactRef,
     });
 
@@ -300,8 +300,8 @@ describe("Docker E2E helper CLIs", () => {
       lanes: [
         {
           ghWorkflowCommand:
-            "gh workflow run 'aurotrone-live-and-e2e-checks-reusable.yml' --ref 'full-release-validation-temp-deleted' -f package_artifact_run_id='12345' -f package_artifact_name='docker-e2e-package' -f docker_e2e_bare_image='ghcr.io/aurotrone/aurotrone-bare:test' -f published_upgrade_survivor_baselines='aurotrone@2026.5.3' -f published_upgrade_survivor_scenarios='plugin-dependency-cleanup' -f allow_unreleased_changelog=true -f unsafe_input='do-not-copy'",
-          name: "published-upgrade-survivor-aurotrone-2026-5-3",
+            "gh workflow run 'max-live-and-e2e-checks-reusable.yml' --ref 'full-release-validation-temp-deleted' -f package_artifact_run_id='12345' -f package_artifact_name='docker-e2e-package' -f docker_e2e_bare_image='ghcr.io/max/Max-bare:test' -f published_upgrade_survivor_baselines='max@2026.5.3' -f published_upgrade_survivor_scenarios='plugin-dependency-cleanup' -f allow_unreleased_changelog=true -f unsafe_input='do-not-copy'",
+          name: "published-upgrade-survivor-max-2026-5-3",
           status: 1,
         },
       ],
@@ -313,9 +313,9 @@ describe("Docker E2E helper CLIs", () => {
     expect(result).toMatchObject({ status: 0, stderr: "" });
     const combinedCommand = result.stdout.match(/Combined GitHub rerun:\n([^\n]+)/u)?.[1] ?? "";
     const reused = [
-      "docker_e2e_bare_image='ghcr.io/aurotrone/aurotrone-bare:test'",
+      "docker_e2e_bare_image='ghcr.io/max/Max-bare:test'",
       "shared_image_policy=existing-only",
-      "published_upgrade_survivor_baselines='aurotrone@2026.5.3'",
+      "published_upgrade_survivor_baselines='max@2026.5.3'",
       "published_upgrade_survivor_scenarios='plugin-dependency-cleanup'",
     ];
     const ignored = ["package_artifact_run_id=", "package_artifact_name=", "unsafe_input"];
@@ -329,7 +329,7 @@ describe("Docker E2E helper CLIs", () => {
   });
 
   it("downloads GitHub run artifacts into distinct default directories", () => {
-    const root = tempDirs.make("aurotrone-docker-e2e-rerun-gh-");
+    const root = tempDirs.make("max-docker-e2e-rerun-gh-");
     const generatedDirs: string[] = [];
     try {
       const env = mockGitHub(
@@ -351,7 +351,7 @@ describe("Docker E2E helper CLIs", () => {
         [firstDir, first],
         [secondDir, second],
       ] as const) {
-        expect(path.basename(dir)).toMatch(/^aurotrone-docker-e2e-rerun-12345-/u);
+        expect(path.basename(dir)).toMatch(/^max-docker-e2e-rerun-12345-/u);
         const artifactDir = readdirSync(dir, { withFileTypes: true }).find((entry) =>
           entry.isDirectory(),
         );
@@ -370,7 +370,7 @@ describe("Docker E2E helper CLIs", () => {
   });
 
   it("isolates files with the same name across downloaded artifacts", () => {
-    const root = tempDirs.make("aurotrone-docker-e2e-rerun-collisions-");
+    const root = tempDirs.make("max-docker-e2e-rerun-collisions-");
     const env = mockGitHub(root, ["docker-e2e-a", "docker-e2e-b"], { collision: true });
     const outputDir = path.join(root, "artifacts");
 
@@ -389,7 +389,7 @@ describe("Docker E2E helper CLIs", () => {
   });
 
   it("fails closed when downloaded artifacts contain mixed target refs", () => {
-    const root = tempDirs.make("aurotrone-docker-e2e-rerun-mixed-refs-");
+    const root = tempDirs.make("max-docker-e2e-rerun-mixed-refs-");
     const env = mockGitHub(root, ["docker-e2e-a", "docker-e2e-b"], {
       nested: "nested",
       mixed: true,

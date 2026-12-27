@@ -2,11 +2,11 @@ import { MessagePort } from "node:worker_threads";
 import { assertExistingDatabaseIdentity } from "../../infra/sqlite-worker-identity.js";
 import { serveWorkerTasks } from "../../infra/worker-task-server.js";
 import {
-  claimAurotroneAgentDatabaseLease,
-  releaseAurotroneAgentDatabaseLease,
-} from "../../state/aurotrone-agent-db-lease.js";
-import { openAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
-import { closeAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+  claimMaxAgentDatabaseLease,
+  releaseMaxAgentDatabaseLease,
+} from "../../state/max-agent-db-lease.js";
+import { openMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly-open.js";
+import { closeMaxStateDatabase } from "../../state/max-state-db.js";
 import {
   runWithSqliteMutationWorkerCoordination,
   type SqliteMutationWorkerCoordination,
@@ -77,8 +77,8 @@ type SessionTranscriptReconcileWorkerCommand = {
 
 function resolveLeaseEnvironment(owner: ReconcileWorkerOwner) {
   return {
-    AUROTRONE_STATE_DIR: owner.stateDir,
-    ...(owner.externallySupervised ? { AUROTRONE_SUPERVISOR_MODE: "external" } : {}),
+    MAX_STATE_DIR: owner.stateDir,
+    ...(owner.externallySupervised ? { MAX_SUPERVISOR_MODE: "external" } : {}),
   };
 }
 
@@ -89,7 +89,7 @@ function releaseLease(
 ): void {
   let failure: Error | undefined;
   try {
-    releaseAurotroneAgentDatabaseLease(
+    releaseMaxAgentDatabaseLease(
       owner.leaseId,
       { env: resolveLeaseEnvironment(owner), initializationAgentPaths: [owner.path] },
       readOnlyClosed ? "read-only" : undefined,
@@ -97,7 +97,7 @@ function releaseLease(
   } catch (error) {
     failure = error instanceof Error ? error : new Error(String(error));
   } finally {
-    closeAurotroneStateDatabase();
+    closeMaxStateDatabase();
   }
   if (failure) {
     port.postMessage({
@@ -237,8 +237,8 @@ async function run(
           coordination.reconciliation.identity,
         );
       }
-      claimAurotroneAgentDatabaseLease(options, reconcileInput.leaseId);
-      const opened = openAurotroneAgentDatabaseReadOnly(options);
+      claimMaxAgentDatabaseLease(options, reconcileInput.leaseId);
+      const opened = openMaxAgentDatabaseReadOnly(options);
       if (!opened.found) {
         throw new Error(`Cannot prepare transcript indexes: ${opened.reason}`);
       }

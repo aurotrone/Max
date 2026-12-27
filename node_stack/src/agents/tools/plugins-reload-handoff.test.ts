@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/user-profile-constants.js";
 import { withinTest } from "../../../test/helpers/promise.js";
@@ -46,7 +46,7 @@ import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import {
   prepareSystemAgentRunAdmission,
@@ -104,7 +104,7 @@ it.each([
   ["personal permission denied", "operator.admin"],
   ["cron run", "Plugin reload did not start. This automation run ends when this turn ends"],
 ])("ends the turn before reload and resumes once: %s", async (outcome, expectedText) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const sessionKey = outcome === "cron run" ? "agent:main:cron:j:run:s" : "agent:main:reload";
     const sessionId = "reload-session";
     const runId = "reload-run";
@@ -358,9 +358,9 @@ it.for([
         await state.writeJson("owner-probe/package.json", {
           name: "owner-probe",
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         });
-        await state.writeJson("owner-probe/aurotrone.plugin.json", {
+        await state.writeJson("owner-probe/max.plugin.json", {
           id: "owner-probe",
           contracts: { tools: ["owner_probe"] },
           configSchema: { type: "object", additionalProperties: false },
@@ -502,7 +502,7 @@ it.for([
               runtimePluginToolGrant: params.runtimePluginToolGrant,
               trigger: params.trigger,
             },
-            pluginId: "aurotrone",
+            pluginId: "max",
           });
           try {
             const tools = await expectDefined(
@@ -897,7 +897,7 @@ it.for([
         messageProvider = params.messageProvider;
         messageTo = params.messageTo;
         const { tools, close } = await openEventToolHost(params, "reload resume", {
-          includeAurotroneTools: true,
+          includeMaxTools: true,
         });
         try {
           const message = expectDefined(

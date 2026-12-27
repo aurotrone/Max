@@ -33,11 +33,11 @@ describe("Mcp", () => {
   it("leads with the server list and keeps reference commands on demand", () => {
     const container = mountMcp();
 
-    expect(container.querySelector("aurotrone-mcp-servers-card")).not.toBeNull();
+    expect(container.querySelector("max-mcp-servers-card")).not.toBeNull();
     expect(container.querySelector(".test-editor")).not.toBeNull();
     const commands = container.querySelector<HTMLDetailsElement>("details.mcp-page__commands");
     expect(commands?.open).toBe(false);
-    expect(commands?.textContent).toContain("aurotrone mcp doctor --probe");
+    expect(commands?.textContent).toContain("max mcp doctor --probe");
     expect(commands?.querySelectorAll(".chat-copy-btn")).toHaveLength(3);
   });
 

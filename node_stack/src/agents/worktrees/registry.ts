@@ -7,16 +7,16 @@ import {
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { withStateDatabaseSchemaMaintenance } from "../../infra/state-database-maintenance.js";
 import {
-  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly,
-  withExistingAurotroneStateDatabaseReadOnly,
-} from "../../state/aurotrone-state-db-readonly.js";
-import { tableExists, tableHasColumn } from "../../state/aurotrone-state-db-schema-helpers.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
+  withExistingMaxStateDatabaseArtifactPreservingReadOnly,
+  withExistingMaxStateDatabaseReadOnly,
+} from "../../state/max-state-db-readonly.js";
+import { tableExists, tableHasColumn } from "../../state/max-state-db-schema-helpers.js";
+import type { DB as MaxStateKyselyDatabase } from "../../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { WorktreeRemovalContentionError } from "./errors.js";
 import { worktreeRegistryPublication } from "./registry-publication.js";
 import { rowToRecord, WORKTREE_RECORD_COLUMNS } from "./registry-read.kernel.js";
@@ -47,12 +47,12 @@ export {
 } from "./registry-read.js";
 
 type WorktreeRegistryDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "worktrees" | "worktree_provisioned_file_chunks" | "state_leases"
 >;
 
 function dbFor(env: NodeJS.ProcessEnv): EngineConnection {
-  return openAurotroneStateDatabase({ env }).db;
+  return openMaxStateDatabase({ env }).db;
 }
 
 function kyselyFor(db: EngineConnection) {
@@ -98,8 +98,8 @@ function readRegistry<T>(
   const operation = ({ db }: { db: EngineConnection }) =>
     tableExists(db, "worktrees") ? read(db) : undefined;
   return behavior.artifactPreservingReadOnly
-    ? withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(operation, { env })
-    : withExistingAurotroneStateDatabaseReadOnly(operation, { env });
+    ? withExistingMaxStateDatabaseArtifactPreservingReadOnly(operation, { env })
+    : withExistingMaxStateDatabaseReadOnly(operation, { env });
 }
 
 function runRegistryMigration(
@@ -107,8 +107,8 @@ function runRegistryMigration(
   { env }: { env: NodeJS.ProcessEnv },
 ): number {
   return withStateDatabaseSchemaMaintenance(
-    { databasePath: resolveAurotroneStateSqlitePath(env) },
-    () => runAurotroneStateWriteTransaction(({ db }) => write(db), { env }),
+    { databasePath: resolveMaxStateSqlitePath(env) },
+    () => runMaxStateWriteTransaction(({ db }) => write(db), { env }),
   );
 }
 
@@ -295,7 +295,7 @@ export function releaseWorktreeRunLeaseRow(
   );
   mutation.observeTransaction();
   try {
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => releaseWorktreeRunLeaseInDatabase(db, worktreeId, token),
       { env },
       { operationLabel: "worktrees.releaseRunLease" },

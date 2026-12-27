@@ -2,8 +2,8 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isStringArray, isStringRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { isStringArray, isStringRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { throwCollectedErrors } from "../infra/error-graph-internal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { parseTcpPort, parseTcpPortFromArgs } from "../infra/tcp-port.js";
@@ -372,7 +372,7 @@ export async function resolveLaunchAgentGatewayContext(env: GatewayServiceEnv): 
   port: number | null;
   probeHosts: readonly string[];
 }> {
-  const serviceKind = env.AUROTRONE_SERVICE_KIND?.trim();
+  const serviceKind = env.MAX_SERVICE_KIND?.trim();
   if (serviceKind && serviceKind !== GATEWAY_SERVICE_KIND) {
     return { env, port: null, probeHosts: [] };
   }
@@ -381,8 +381,8 @@ export async function resolveLaunchAgentGatewayContext(env: GatewayServiceEnv): 
     env: mergeGatewayServiceEnv(env, command),
     port:
       parseTcpPortFromArgs(command?.programArguments) ??
-      parseTcpPort(command?.environment?.AUROTRONE_GATEWAY_PORT ?? "") ??
-      parseTcpPort(env.AUROTRONE_GATEWAY_PORT ?? ""),
+      parseTcpPort(command?.environment?.MAX_GATEWAY_PORT ?? "") ??
+      parseTcpPort(env.MAX_GATEWAY_PORT ?? ""),
     probeHosts: await resolveGatewayServiceProbeHosts({ env, command }),
   };
 }
@@ -405,7 +405,7 @@ export function formatLaunchAgentGuiSessionError(params: {
     "This usually means you are running from SSH/headless context or as the wrong user (including sudo).",
     `Fix: sign in to the macOS desktop as the target user and rerun \`${params.actionHint}\`.`,
     "For headless VM setups, enable auto-login for the target user so macOS creates the GUI session after boot.",
-    "Headless deployments should use a dedicated logged-in user session or a custom LaunchDaemon (not shipped): https://docs.aurotrone.ai/gateway",
+    "Headless deployments should use a dedicated logged-in user session or a custom LaunchDaemon (not shipped): https://docs.max.ai/gateway",
   ].join("\n");
 }
 

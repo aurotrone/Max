@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   listEnabledSlackAccounts,
@@ -9,8 +9,8 @@ import {
   resolveSlackAccountDmPolicy,
 } from "./accounts.js";
 
-type SlackConfig = NonNullable<AurotroneConfig["channels"]>["slack"];
-const slackConfig = (slack: SlackConfig): AurotroneConfig => ({ channels: { slack } });
+type SlackConfig = NonNullable<MaxConfig["channels"]>["slack"];
+const slackConfig = (slack: SlackConfig): MaxConfig => ({ channels: { slack } });
 const workCredentials = { botToken: "xoxb-work", appToken: "xapp-work" };
 const defaultCredentials = { botToken: "xoxb-default", appToken: "xapp-default" };
 const noCredentials = {

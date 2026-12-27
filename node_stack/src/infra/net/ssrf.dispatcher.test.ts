@@ -1,8 +1,8 @@
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import type { Dispatcher } from "undici";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const TEST_UNDICI_RUNTIME_DEPS_KEY = "__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__";
+const TEST_UNDICI_RUNTIME_DEPS_KEY = "__MAX_TEST_UNDICI_RUNTIME_DEPS__";
 
 const { agentCtor, envHttpProxyAgentCtor, proxyAgentCtor } = vi.hoisted(() => {
   function createMockDispatcher(

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { canAccess } from "../../infra/path-existence.js";
 import {
   assertDatabasePathIdentityAsync,
@@ -10,8 +10,8 @@ import {
   createSqliteWorkerOperationAdmission,
   observeSqliteWorkerCommittedFacts,
 } from "../../infra/sqlite-worker-operation-admission.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import { reportCommittedInlineAuthFailure } from "./constants.js";
 import { resolveLegacyAuthProfileSourceCandidates } from "./legacy-source-files.js";
 import { resolveSharedAuthStoreOwnershipAsync } from "./path-resolve.async.js";
@@ -48,13 +48,13 @@ export async function prepareFreshSharedAuthStoreWriteAsync(params: {
     params.assertCurrent?.();
     return sharedWrite;
   }
-  const context = captureAurotroneStateWorkerContext({ env: params.env });
+  const context = captureMaxStateWorkerContext({ env: params.env });
   if (!sharedWrite) {
     await resolveSharedAuthStoreOwnershipAsync(context);
     params.assertCurrent?.();
     return false;
   }
-  const sourcePath = path.join(resolveSharedMainAuthAgentDir(params.env), "aurotrone-agent.sqlite");
+  const sourcePath = path.join(resolveSharedMainAuthAgentDir(params.env), "max-agent.sqlite");
   let sourceIdentity: DatabasePathIdentity | undefined;
   try {
     sourceIdentity = await inspectDatabasePathIdentity(sourcePath);
@@ -99,7 +99,7 @@ export async function prepareFreshSharedAuthStoreWriteAsync(params: {
   };
   try {
     let acknowledged: AuthProfileBootstrapResult | undefined;
-    const result = await runAurotroneStateWorkerOperation(
+    const result = await runMaxStateWorkerOperation(
       context,
       (scope) =>
         scope.execute({

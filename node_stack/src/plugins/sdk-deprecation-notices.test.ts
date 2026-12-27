@@ -15,9 +15,9 @@ it("presents recorded members, replacement hints, and their approved final compa
     {
       code: "deprecated-sdk-api",
       severity: "info",
-      message: "Uses older Aurotrone APIs. Migration date: Oct 1, 2026. Check for a plugin update.",
+      message: "Uses older Max APIs. Migration date: Oct 1, 2026. Check for a plugin update.",
       removalDate: "2026-10-01",
-      migrationGuideUrl: "https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate",
+      migrationGuideUrl: "https://docs.max.ai/plugins/sdk-migration/how-to-migrate",
       apis: [
         {
           id: "session-store:getSessionEntry",
@@ -32,7 +32,7 @@ it("presents recorded members, replacement hints, and their approved final compa
 });
 
 it("keeps the earliest announced retirement visible alongside undated APIs", () => {
-  const pending = "aurotrone/plugin-sdk/agent-runtime";
+  const pending = "max/plugin-sdk/agent-runtime";
   recordPluginSdkDeprecatedImport("notice-mixed", pending);
   const [notice] = buildPluginSdkDeprecationNotices("notice-mixed");
   expect(notice).not.toHaveProperty("removalDate");
@@ -49,20 +49,20 @@ it("keeps the earliest announced retirement visible alongside undated APIs", () 
 });
 
 it("uses registry metadata only for deprecated subpaths and does not invent an undated deadline", () => {
-  recordPluginSdkDeprecatedImport("notice-subpaths", "aurotrone/plugin-sdk/session-store-runtime");
+  recordPluginSdkDeprecatedImport("notice-subpaths", "max/plugin-sdk/session-store-runtime");
   expect(buildPluginSdkDeprecationNotices("notice-subpaths")).toEqual([]);
-  recordPluginSdkDeprecatedImport("notice-subpaths", "@aurotrone/plugin-sdk/tool-plugin.js");
-  recordPluginSdkDeprecatedImport("notice-subpaths", "aurotrone/plugin-sdk/tool-plugin");
+  recordPluginSdkDeprecatedImport("notice-subpaths", "@max/plugin-sdk/tool-plugin.js");
+  recordPluginSdkDeprecatedImport("notice-subpaths", "max/plugin-sdk/tool-plugin");
   expect(buildPluginSdkDeprecationNotices("notice-subpaths")).toEqual([
     {
       code: "deprecated-sdk-api",
       severity: "info",
-      message: "Uses older Aurotrone APIs. Check for a plugin update.",
-      migrationGuideUrl: "https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate",
+      message: "Uses older Max APIs. Check for a plugin update.",
+      migrationGuideUrl: "https://docs.max.ai/plugins/sdk-migration/how-to-migrate",
       apis: [
         {
-          id: "aurotrone/plugin-sdk/tool-plugin",
-          displayName: "aurotrone/plugin-sdk/tool-plugin",
+          id: "max/plugin-sdk/tool-plugin",
+          displayName: "max/plugin-sdk/tool-plugin",
           replacement: expect.stringContaining("nonexecuting static metadata replacement"),
         },
       ],

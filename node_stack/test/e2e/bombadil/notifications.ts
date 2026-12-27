@@ -7,11 +7,11 @@ import {
   createOAuthRefreshFence,
 } from "../../../src/agents/auth-profiles/oauth-refresh-marker.js";
 import { registerSealedRuntimeProcessEntrypoints } from "../../../src/infra/runtime-process-url.js";
-import { createAurotroneTestInstance } from "../../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../helpers/max-test-instance.js";
 
-const gateway = await createAurotroneTestInstance({
+const gateway = await createMaxTestInstance({
   name: "bombadil-notifications",
-  env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined, NODE_ENV: undefined },
+  env: { MAX_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined, NODE_ENV: undefined },
   config: {
     gateway: { controlUi: { enabled: true, root: "dist/control-ui" } },
     agents: { defaults: { model: "openai/fixture" }, entries: { main: {} } },

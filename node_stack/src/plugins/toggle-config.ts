@@ -1,17 +1,17 @@
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
 import { normalizeChatChannelId } from "../channels/ids.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginEntryConfig } from "../config/types.plugins.js";
 import { mergeDeep } from "../infra/deep-merge.js";
 import { normalizePluginConfigList } from "./config-normalization-shared.js";
 import { normalizePluginId } from "./config-state.js";
 
 export function setPluginEnabledInConfig(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginId: string,
   enabled: boolean,
   options: { updateChannelConfig?: boolean } = {},
-): AurotroneConfig {
+): MaxConfig {
   const builtInChannelId = normalizeChatChannelId(pluginId);
   const resolvedId = normalizePluginId(builtInChannelId ?? pluginId);
   const rawEntries = Object.entries(config.plugins?.entries ?? {});
@@ -31,7 +31,7 @@ export function setPluginEnabledInConfig(
     existingEntry = mergeDeep(existingEntry, entry) as PluginEntryConfig;
   }
 
-  const next: AurotroneConfig = {
+  const next: MaxConfig = {
     ...config,
     plugins: {
       ...config.plugins,

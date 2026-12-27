@@ -4,8 +4,8 @@ import {
   preparePluginStateGuard,
   preparePluginStateRead,
 } from "../plugin-sdk/plugin-state-runtime.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { stateTest } from "./plugin-state-fixtures.test-support.js";
 import { pluginStatePublication } from "./plugin-state-publication.js";
 import {
@@ -22,7 +22,7 @@ afterEach(async () => {
     cleanup();
   }
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
 });
 
@@ -103,7 +103,7 @@ it("denies a queued replacement behind an ownership-preserving update", async ({
 }) => {
   const { store, guard } = await fixture(env);
   const observed = await store.observe("key");
-  const foreign = holdForeignWriter(captureAurotroneStateWorkerContext({ env }));
+  const foreign = holdForeignWriter(captureMaxStateWorkerContext({ env }));
   const first = store.compareAndApply("key", observed.comparison, {
     operation: "update",
     action: "set",
@@ -129,7 +129,7 @@ it.for(["delete", "register", "clear", "ttl"] as const)(
   async (kind, { state: { env } }) => {
     const { store, guard } = await fixture(env);
     const observed = await store.observe("key");
-    const foreign = holdForeignWriter(captureAurotroneStateWorkerContext({ env }));
+    const foreign = holdForeignWriter(captureMaxStateWorkerContext({ env }));
     const writing =
       kind === "delete"
         ? store.delete("key")

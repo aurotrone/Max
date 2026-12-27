@@ -74,7 +74,7 @@ function attachOwner(shell: DeletedSessionShell, owner = recoveryOwner) {
 }
 
 function toastHost() {
-  return document.body.appendChild(document.createElement("aurotrone-toast-host"));
+  return document.body.appendChild(document.createElement("max-toast-host"));
 }
 
 function expectCleanupWarning(toast: HTMLElement) {
@@ -128,7 +128,7 @@ function draftStorage() {
   const indexedDb = new IDBFactory();
   vi.stubGlobal("sessionStorage", storage);
   vi.stubGlobal("indexedDB", indexedDb);
-  cleanups.push(() => requestResult(indexedDb.deleteDatabase("aurotrone-control-ui")));
+  cleanups.push(() => requestResult(indexedDb.deleteDatabase("max-control-ui")));
   return storage;
 }
 
@@ -224,7 +224,7 @@ afterEach(async () => {
   }
 });
 
-describe("Aurotrone shell deleted-session recovery", () => {
+describe("Max shell deleted-session recovery", () => {
   it.each([
     "initial readiness",
     "late readiness",
@@ -567,7 +567,7 @@ describe("Aurotrone shell deleted-session recovery", () => {
 
     await vi.waitFor(() => {
       expect(
-        storage.getItem(`aurotrone.control.chatComposer.v2:${encodeURIComponent(gatewayUrl)}`),
+        storage.getItem(`max.control.chatComposer.v2:${encodeURIComponent(gatewayUrl)}`),
       ).toBeNull();
       drafts.expectRetired(state.deletedSessions[0]!.retireBeforeRevision);
       expect(toast.textContent).toContain(cleanupWarning);

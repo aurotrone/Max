@@ -1,9 +1,9 @@
 import { resolveAgentConfig } from "../agents/agent-scope-config.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export function resolveExecCommandHighlighting(params: {
-  config?: AurotroneConfig | null;
+  config?: MaxConfig | null;
   agentId?: string | null;
 }): boolean {
   const config = params.config ?? {};

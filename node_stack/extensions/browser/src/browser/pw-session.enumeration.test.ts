@@ -1,5 +1,5 @@
 import { EventEmitter, getEventListeners } from "node:events";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setupPwSessionConnectionTest } from "./pw-session.connection.test-support.js";
 

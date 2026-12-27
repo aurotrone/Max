@@ -13,8 +13,8 @@ const state = vi.hoisted(() => ({
   transfer: undefined as PublicationFixture | undefined,
   finalTransfer: undefined as PublicationFixture | undefined,
 }));
-vi.mock("@aurotrone/fs-safe/durability", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/durability")>();
+vi.mock("@max/fs-safe/durability", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/durability")>();
   return {
     ...actual,
     publishFileExclusive: async (...args: Parameters<typeof actual.publishFileExclusive>) => {

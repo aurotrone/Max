@@ -34,11 +34,11 @@ export function configAuditScrubToHealthFinding(
     checkId: CONFIG_AUDIT_SCRUB_CHECK_ID,
     severity: "warning",
     category: "fix-now",
-    docsUrl: "https://docs.aurotrone.ai/gateway/audit",
+    docsUrl: "https://docs.max.ai/gateway/audit",
     message: `${formatEntryCount(result.rewritten)} in config-audit.jsonl still contain pre-redactor argv values.`,
     path: result.auditPath,
     fixHint:
-      "Run `aurotrone doctor --fix` to rewrite argv/execArgv fields through the current redactor.",
+      "Run `max doctor --fix` to rewrite argv/execArgv fields through the current redactor.",
   };
 }
 
@@ -66,7 +66,7 @@ export async function maybeScrubConfigAuditLog(params: {
     });
     if (params.shouldRepair && result.aborted) {
       note(
-        "Config audit scrub was aborted because new entries were appended to config-audit.jsonl during the rewrite. No records were modified. Stop the gateway (or wait until it is idle) and rerun `aurotrone doctor --fix`.",
+        "Config audit scrub was aborted because new entries were appended to config-audit.jsonl during the rewrite. No records were modified. Stop the gateway (or wait until it is idle) and rerun `max doctor --fix`.",
         NOTE_TITLE,
       );
       return;
@@ -76,7 +76,7 @@ export async function maybeScrubConfigAuditLog(params: {
       note(
         params.shouldRepair
           ? `Scrubbed ${count} in config-audit.jsonl that still contained pre-redactor argv values. Rotate any credentials that may have been written to the log before the forward redactor shipped.`
-          : `${count} in config-audit.jsonl still contain pre-redactor argv values (likely plaintext credentials at rest). Run \`aurotrone doctor --fix\` to rewrite the argv/execArgv fields through the same redactor used for new entries.`,
+          : `${count} in config-audit.jsonl still contain pre-redactor argv values (likely plaintext credentials at rest). Run \`max doctor --fix\` to rewrite the argv/execArgv fields through the same redactor used for new entries.`,
         NOTE_TITLE,
       );
     }

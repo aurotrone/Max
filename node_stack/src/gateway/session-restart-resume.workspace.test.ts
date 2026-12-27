@@ -19,7 +19,7 @@ import {
   withSessionEntryReadOnlyInWorker,
 } from "../config/sessions/session-entry-read-runtime.js";
 import * as storeCandidates from "../config/sessions/session-store-read-candidates.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as cloneRuntime from "../projects/project-clone-runtime.js";
 import * as projectClone from "../projects/project-clone.js";
 import {
@@ -28,7 +28,7 @@ import {
 } from "../projects/project-registry.js";
 import { registerClonedProjectRegistry } from "../projects/project-registry.test-support.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
 import { decideChannelOwnerPrincipal } from "./operator-admission.js";
 import { captureChannelOperatorRunAuthority } from "./operator-run-authority.js";
@@ -67,7 +67,7 @@ it(
       await requireGit(root, ["init", "-b", "main"]);
       await requireGit(root, [
         "-c",
-        "user.name=Aurotrone Test",
+        "user.name=Max Test",
         "-c",
         "user.email=test@example.invalid",
         "commit",
@@ -171,7 +171,7 @@ async function prepareRestartSetup(store: string, stateDir: string, workspaceDir
   await requireGit(selected, ["init", "-b", "main"]);
   await requireGit(selected, [
     "-c",
-    "user.name=Aurotrone Test",
+    "user.name=Max Test",
     "-c",
     "user.email=test@example.invalid",
     "commit",
@@ -212,7 +212,7 @@ it.for(
 )(
   "resumes only the original fresh clone ($store store, $source)",
   ({ store, source }, { signal }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir, workspaceDir }) => {
+    withMaxTestState({ scenario: "minimal" }, async ({ stateDir, workspaceDir }) => {
       const { client, setup, cfg, target, entry, operatorSource, selected, setupDatabaseIdentity } =
         await prepareRestartSetup(store, stateDir, workspaceDir);
       const gitUrl = "https://github.com/example/restart.git";
@@ -304,7 +304,7 @@ it.for(
         .mockImplementation(async ({ target: destination }) => {
           await fs.cp(selected, destination, { recursive: true });
         });
-      let currentConfig: AurotroneConfig = cfg;
+      let currentConfig: MaxConfig = cfg;
       const starts: boolean[] = [];
       let pinned: typeof workspace.pendingWorktree;
       using checkout = vi
@@ -429,7 +429,7 @@ it.for(
 it.for(["default", "shared"])(
   "restart rejects setup saved for a redirected local registration (%s store)",
   (store, { signal }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir, workspaceDir }) => {
+    withMaxTestState({ scenario: "minimal" }, async ({ stateDir, workspaceDir }) => {
       const { setup, cfg, target, entry, operatorSource, selected, setupDatabaseIdentity } =
         await prepareRestartSetup(store, stateDir, workspaceDir);
       const project = await registerProjectRegistry({ path: selected });
@@ -472,7 +472,7 @@ it.for(
 )(
   "resumes setup only for the admitted opening request after restart ($store store, $source)",
   ({ store, source }, { signal }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir, workspaceDir }) => {
+    withMaxTestState({ scenario: "minimal" }, async ({ stateDir, workspaceDir }) => {
       const {
         setup,
         cfg,
@@ -622,7 +622,7 @@ it(
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
     try {
       await requireGit(state.workspaceDir, ["init", "-b", "main"]);
-      await requireGit(state.workspaceDir, ["config", "user.name", "Aurotrone Test"]);
+      await requireGit(state.workspaceDir, ["config", "user.name", "Max Test"]);
       await requireGit(state.workspaceDir, ["config", "user.email", "test@example.invalid"]);
       await fs.writeFile(path.join(state.workspaceDir, "marker.txt"), "prepared workspace\n");
       await requireGit(state.workspaceDir, ["add", "."]);
@@ -631,7 +631,7 @@ it(
         state.workspaceDir,
         buildMockOpenAiResponsesProvider(await listenProvider(provider), "restart-workspace"),
       );
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           ownership: "explicit",
           entries: { main: {} },

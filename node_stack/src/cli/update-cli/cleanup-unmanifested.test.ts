@@ -10,7 +10,7 @@ import {
 } from "../../commands/doctor-session-sqlite-recovery-inventory.js";
 import { retireSessionSqliteRecovery } from "../../commands/doctor-session-sqlite-retirement.js";
 import { selectUnmanifestedRecovery } from "../../commands/update-cleanup-unmanifested.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { acquireGatewayLock } from "../../infra/gateway-lock.js";
 import { resolveUpdateCaptureRoot } from "../../infra/update-capture-paths.js";
 import {
@@ -26,9 +26,9 @@ import {
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { defaultRuntime, ExitError } from "../../runtime.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
@@ -40,7 +40,7 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(() => {
   const handoff = fs.realpathSync(path.dirname(resolveManagedUpdateLeaseDatabasePath()));
   expect(handoff.startsWith(fs.realpathSync(os.tmpdir()) + path.sep)).toBe(true);
-  expect(handoff).not.toBe("/private/tmp/aurotrone");
+  expect(handoff).not.toBe("/private/tmp/max");
   vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});
   vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});
   vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
@@ -48,25 +48,25 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await cleanupSessionStateForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
 function fixture() {
   const home = dirs.make("cleanup-unmanifested-");
-  const stateDir = path.join(home, ".aurotrone");
+  const stateDir = path.join(home, ".max");
   const state = path.join(stateDir, "state");
   fs.mkdirSync(state, { recursive: true });
-  const original = path.join(state, "aurotrone.sqlite.pre-startup-migration-old.bak");
-  const other = path.join(state, "aurotrone.sqlite.pre-doctor-other.bak");
+  const original = path.join(state, "max.sqlite.pre-startup-migration-old.bak");
+  const other = path.join(state, "max.sqlite.pre-doctor-other.bak");
   fs.writeFileSync(original, "retained original");
   fs.writeFileSync(other, "other retained original");
   const env = {
     HOME: home,
-    AUROTRONE_HOME: undefined,
-    AUROTRONE_PROFILE: undefined,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+    MAX_HOME: undefined,
+    MAX_PROFILE: undefined,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   };
   return { home, stateDir, original, other, env };
 }
@@ -89,18 +89,18 @@ function orphan(f: Fixture) {
     runId,
     installRoot: f.home,
     stateDir: f.stateDir,
-    configPath: f.env.AUROTRONE_CONFIG_PATH,
-    configPaths: [f.env.AUROTRONE_CONFIG_PATH],
+    configPath: f.env.MAX_CONFIG_PATH,
+    configPaths: [f.env.MAX_CONFIG_PATH],
     creator: { host: "fixture", pid: 1, startIdentity: "1" },
     drivers: [],
     createdAt: "2026-01-01T00:00:00.000Z",
-    roots: [f.env.AUROTRONE_CONFIG_PATH],
+    roots: [f.env.MAX_CONFIG_PATH],
     excludedRoots: [],
-    protectedPaths: [f.env.AUROTRONE_CONFIG_PATH],
+    protectedPaths: [f.env.MAX_CONFIG_PATH],
     entries: [
       {
         kind: "missing",
-        sourcePath: f.env.AUROTRONE_CONFIG_PATH,
+        sourcePath: f.env.MAX_CONFIG_PATH,
         sqlite: false,
         directory: false,
       },
@@ -153,7 +153,7 @@ function pendingRecovery(f: Fixture, manifestPath: string) {
   record.checkpoint = retainedCheckpointBinding(record);
   record.checkpoint.ref.manifestPath = manifestPath;
   storeRetainedUpdateRecovery(record, options);
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   return runId;
 }
 
@@ -271,7 +271,7 @@ it.each([
     selected += "-wal";
     fs.writeFileSync(selected, "active WAL");
   } else if (kind === "live-database") {
-    selected = path.join(f.stateDir, "state", "aurotrone.sqlite");
+    selected = path.join(f.stateDir, "state", "max.sqlite");
   } else {
     const alias = path.join(f.home, "alias-state");
     fs.symlinkSync(path.dirname(selected), alias);
@@ -372,7 +372,7 @@ it.each(["file replacement", "configured live store"])(
     const f = fixture();
     const restoreTimestamp =
       change === "file replacement" ? preserveOriginalTimestamps(f.original) : undefined;
-    let cfg: AurotroneConfig = {};
+    let cfg: MaxConfig = {};
     const result = await retireSessionSqliteRecovery({
       env: f.env,
       preview: await preview(f, [f.original]),
@@ -434,10 +434,10 @@ it("retains a configured live store even when its name is classified as a recove
 it("refuses explicit retirement if stored recovery references cannot be decoded", async () => {
   const f = fixture();
   const runId = pendingRecovery(f, path.join(f.home, "unrelated", "manifest.json"));
-  openAurotroneStateDatabase({ env: f.env })
+  openMaxStateDatabase({ env: f.env })
     .db.prepare("UPDATE config_machine_state SET value_json=? WHERE state_key=?")
     .run("unreadable", "update.recovery." + runId);
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   await expect(preview(f, [f.original])).rejects.toThrow();
   expect(fs.readFileSync(f.original, "utf8")).toBe("retained original");
 });
@@ -447,7 +447,7 @@ it.each(["selection", "removal"] as const)(
   async (phase) => {
     const f = fixture();
     const include = path.join(f.stateDir, "selection.json");
-    writeFixtureJsonSync(f.env.AUROTRONE_CONFIG_PATH, { $include: "selection.json" });
+    writeFixtureJsonSync(f.env.MAX_CONFIG_PATH, { $include: "selection.json" });
     writeFixtureJsonSync(include, phase === "selection" ? { session: { store: f.original } } : {});
     const hideInclude = () => fs.renameSync(include, `${include}.saved`);
     if (phase === "selection") {

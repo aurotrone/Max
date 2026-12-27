@@ -87,7 +87,7 @@ import {
 } from "./release-ci-summary.mjs";
 
 const execFileAsync = promisify(childProcess.execFile);
-const DEFAULT_REPOSITORY = "aurotrone/aurotrone";
+const DEFAULT_REPOSITORY = "max/Max";
 const DEFAULT_POLL_MS = 30_000;
 const DEFAULT_TIMEOUT_MS = 12 * 60 * 60_000;
 const DEFAULT_RECONCILE_TIMEOUT_MS = 60_000;
@@ -131,7 +131,7 @@ function configuredTimeout(name, fallback) {
 }
 
 function createOperationDeadline() {
-  const deadline = Date.now() + configuredTimeout("AUROTRONE_FRV_TIMEOUT_MS", DEFAULT_TIMEOUT_MS);
+  const deadline = Date.now() + configuredTimeout("MAX_FRV_TIMEOUT_MS", DEFAULT_TIMEOUT_MS);
   if (!Number.isSafeInteger(deadline)) {
     throw new Error("FRV operation deadline is invalid");
   }
@@ -405,7 +405,7 @@ async function ghJson(repository, path, options, fresh) {
 }
 
 async function downloadExecutionPlan(repository, runId, options = {}) {
-  const directory = mkdtempSync(join(tmpdir(), "aurotrone-frv-plan-"));
+  const directory = mkdtempSync(join(tmpdir(), "max-frv-plan-"));
   try {
     try {
       await execGhRead(
@@ -1186,13 +1186,13 @@ async function readChildAttemptEvidence(child, client, options) {
       materializationDeadline ??= Math.min(
         options.operationDeadline ?? Number.MAX_SAFE_INTEGER,
         Date.now() +
-          configuredTimeout("AUROTRONE_FRV_RECONCILE_TIMEOUT_MS", DEFAULT_RECONCILE_TIMEOUT_MS),
+          configuredTimeout("MAX_FRV_RECONCILE_TIMEOUT_MS", DEFAULT_RECONCILE_TIMEOUT_MS),
       );
       const remaining = materializationDeadline - Date.now();
       if (remaining <= 0) {
         throw error;
       }
-      await sleep(Math.min(configuredTimeout("AUROTRONE_FRV_POLL_MS", DEFAULT_POLL_MS), remaining));
+      await sleep(Math.min(configuredTimeout("MAX_FRV_POLL_MS", DEFAULT_POLL_MS), remaining));
     }
   }
 }
@@ -1618,7 +1618,7 @@ function controllerRunAttempt(run, sourceAttempt, expectedAttempt) {
 }
 
 async function waitForTerminal(runIds, client, operationDeadline, expectedAttempts = new Map()) {
-  const pollMs = configuredTimeout("AUROTRONE_FRV_POLL_MS", DEFAULT_POLL_MS);
+  const pollMs = configuredTimeout("MAX_FRV_POLL_MS", DEFAULT_POLL_MS);
   while (Date.now() < operationDeadline) {
     const runs = await Promise.all(
       runIds.map((runId) => client.getRun(runId, { operationDeadline })),
@@ -1655,7 +1655,7 @@ async function reconcileAttemptStarts(
   const reconcileDeadline = Math.min(
     operationDeadline,
     Date.now() +
-      configuredTimeout("AUROTRONE_FRV_RECONCILE_TIMEOUT_MS", DEFAULT_RECONCILE_TIMEOUT_MS),
+      configuredTimeout("MAX_FRV_RECONCILE_TIMEOUT_MS", DEFAULT_RECONCILE_TIMEOUT_MS),
   );
   const hardFailures = mutationResults.filter(
     (result) =>
@@ -1691,7 +1691,7 @@ async function reconcileAttemptStarts(
       }
       await sleep(
         Math.min(
-          configuredTimeout("AUROTRONE_FRV_POLL_MS", DEFAULT_POLL_MS),
+          configuredTimeout("MAX_FRV_POLL_MS", DEFAULT_POLL_MS),
           remainingReconcileTime,
         ),
       );
@@ -2047,7 +2047,7 @@ async function planChildRerun(child, target, client, operationDeadline) {
     };
   });
   const runnerBackend = client.getVariable
-    ? await client.getVariable("AUROTRONE_CI_RUNNER_BACKEND").catch(() => "unknown")
+    ? await client.getVariable("MAX_CI_RUNNER_BACKEND").catch(() => "unknown")
     : "unknown";
   const jobName = plan.producer ?? plan.jobName;
   const job = jobName
@@ -2136,11 +2136,11 @@ function reportChildRerun(child, rerun, log) {
       job.labels.some((label) => label.startsWith("blacksmith-"))
     ) {
       log(
-        `[frv]   warning: AUROTRONE_CI_RUNNER_BACKEND=github may move ${job.name} off ${job.labels.join(",")}`,
+        `[frv]   warning: MAX_CI_RUNNER_BACKEND=github may move ${job.name} off ${job.labels.join(",")}`,
       );
     }
   }
-  log(`[frv]   AUROTRONE_CI_RUNNER_BACKEND=${rerun.runnerBackend || "(unset)"}`);
+  log(`[frv]   MAX_CI_RUNNER_BACKEND=${rerun.runnerBackend || "(unset)"}`);
 }
 
 function duplicateJobNames(jobs, runAttempt, allowRunning = false) {
@@ -2159,7 +2159,7 @@ async function verifyRerunAttemptJobs(child, runAttempt, client, operationDeadli
   const deadline = Math.min(
     operationDeadline,
     Date.now() +
-      configuredTimeout("AUROTRONE_FRV_RECONCILE_TIMEOUT_MS", DEFAULT_RECONCILE_TIMEOUT_MS),
+      configuredTimeout("MAX_FRV_RECONCILE_TIMEOUT_MS", DEFAULT_RECONCILE_TIMEOUT_MS),
   );
   while (true) {
     const jobs = await client.getAttemptJobs(child.runId, runAttempt, { operationDeadline });
@@ -2175,7 +2175,7 @@ async function verifyRerunAttemptJobs(child, runAttempt, client, operationDeadli
           : `${child.key} run ${child.runId} attempt ${runAttempt} exposed no jobs; inspect it before another rerun`,
       );
     }
-    await sleep(Math.min(configuredTimeout("AUROTRONE_FRV_POLL_MS", DEFAULT_POLL_MS), remaining));
+    await sleep(Math.min(configuredTimeout("MAX_FRV_POLL_MS", DEFAULT_POLL_MS), remaining));
   }
 }
 
@@ -2482,7 +2482,7 @@ export async function continueFailed(plan, rootRunId, reader, options = {}) {
     }
     await sleep(
       Math.min(
-        configuredTimeout("AUROTRONE_FRV_POLL_MS", DEFAULT_POLL_MS),
+        configuredTimeout("MAX_FRV_POLL_MS", DEFAULT_POLL_MS),
         remainingOperationTime(operationDeadline),
       ),
     );
@@ -2742,7 +2742,7 @@ export async function loadPlanForCommand(
 ) {
   const waitDeadline = options.waitForSeal
     ? (options.operationDeadline ??
-      Date.now() + configuredTimeout("AUROTRONE_FRV_PLAN_SEAL_WAIT_MS", DEFAULT_PLAN_SEAL_WAIT_MS))
+      Date.now() + configuredTimeout("MAX_FRV_PLAN_SEAL_WAIT_MS", DEFAULT_PLAN_SEAL_WAIT_MS))
     : undefined;
   let pending;
   const throwSealWaitTimeout = (cause) => {
@@ -2792,7 +2792,7 @@ export async function loadPlanForCommand(
           { cause: error },
         );
       }
-      await sleep(Math.min(configuredTimeout("AUROTRONE_FRV_POLL_MS", DEFAULT_POLL_MS), remaining));
+      await sleep(Math.min(configuredTimeout("MAX_FRV_POLL_MS", DEFAULT_POLL_MS), remaining));
     }
   }
 }
@@ -3147,7 +3147,7 @@ async function inspectPublicationStatus(options) {
     observePublicationJobs(publication, publisher, jobs);
     const evidence = await reader.readArtifact(
       publisher,
-      `aurotrone-release-postpublish-diagnostics-${publisher.id}-${publisher.run_attempt}`,
+      `max-release-postpublish-diagnostics-${publisher.id}-${publisher.run_attempt}`,
       PUBLICATION_DIAGNOSTIC,
       PUBLICATION_LIMITS.diagnosticBytes,
     );
@@ -3156,7 +3156,7 @@ async function inspectPublicationStatus(options) {
     if (evidence.state === "available") {
       requireArtifactUploadJob(
         jobs,
-        "Publish plugins, then Aurotrone",
+        "Publish plugins, then Max",
         "Upload postpublish diagnostics",
       );
       diagnostic = parsePublicationDiagnostic(evidence.value, publisher);
@@ -3220,7 +3220,7 @@ async function inspectPublicationStatus(options) {
     } else if (evidence.state === "missing") {
       const artifacts = await reader.listArtifacts(String(publisher.id));
       if (
-        artifacts.some((item) => item.name?.startsWith("aurotrone-release-postpublish-evidence-"))
+        artifacts.some((item) => item.name?.startsWith("max-release-postpublish-evidence-"))
       ) {
         publication.diagnostics.state = "legacy-only";
       }
@@ -3228,7 +3228,7 @@ async function inspectPublicationStatus(options) {
     authenticatingRelationship = false;
     const auroHub = await reader.readArtifact(
       publisher,
-      `aurotrone-release-children-${publisher.id}-${publisher.run_attempt}`,
+      `max-release-children-${publisher.id}-${publisher.run_attempt}`,
       "dispatch.json",
       PUBLICATION_LIMITS.diagnosticBytes,
     );
@@ -3497,7 +3497,7 @@ const FAILED_JOB_CONCLUSIONS = new Set([
 ]);
 
 function frvStatePath(repository, runId, suffix) {
-  return join(tmpdir(), "aurotrone-frv", `${repository.replace("/", "-")}-${runId}-${suffix}`);
+  return join(tmpdir(), "max-frv", `${repository.replace("/", "-")}-${runId}-${suffix}`);
 }
 
 function readWatchState(path, repository, parentRunId) {
@@ -3928,7 +3928,7 @@ export async function watchRelease(parentRunId, client, options = {}) {
   const operationDeadline = options.operationDeadline ?? createOperationDeadline();
   const statePath = options.statePath ?? frvStatePath(repository, parentRunId, "watch.json");
   const intervalMs =
-    options.intervalMs ?? configuredTimeout("AUROTRONE_FRV_WATCH_POLL_MS", DEFAULT_WATCH_POLL_MS);
+    options.intervalMs ?? configuredTimeout("MAX_FRV_WATCH_POLL_MS", DEFAULT_WATCH_POLL_MS);
   const emit = options.emit ?? ((event) => console.log(event.message));
   const state = readWatchState(statePath, repository, String(parentRunId));
   const pending = new Set();
@@ -4085,7 +4085,7 @@ function print(value, json) {
     );
   }
   if (value.finalRunId) {
-    console.log(`final run: https://github.com/aurotrone/aurotrone/actions/runs/${value.finalRunId}`);
+    console.log(`final run: https://github.com/max/Max/actions/runs/${value.finalRunId}`);
   }
 }
 

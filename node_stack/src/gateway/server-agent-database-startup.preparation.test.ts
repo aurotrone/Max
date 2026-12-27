@@ -7,7 +7,7 @@ import {
   PreparedModelRuntimePluginGenerationRetiredError,
   PreparedModelRuntimePublicationSupersededError,
 } from "../agents/prepared-model-runtime.errors.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { AgentDatabaseSchemaAdmissionChangedError } from "../state/agent-database-admission-error.js";
 import {
@@ -17,7 +17,7 @@ import {
   retainAgentDatabaseStartupWorker,
 } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { activateGatewayAgentDatabaseStartup } from "./server-agent-database-startup.js";
 import { createContext } from "./server-plugin-in-process-dispatch.test-support.js";
 
@@ -42,8 +42,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Native execution transport must not open the synthetic identity files.
-vi.mock("../state/aurotrone-agent-execution.js", () => ({
-  captureAurotroneAgentDatabaseExecutionAsync: async () => ({
+vi.mock("../state/max-agent-execution.js", () => ({
+  captureMaxAgentDatabaseExecutionAsync: async () => ({
     onTerminal: () => () => {},
     release: async () => {},
     runExisting: async (
@@ -56,8 +56,8 @@ vi.mock("../state/aurotrone-agent-execution.js", () => ({
   }),
 }));
 // mock-isolation: Observe corruption revocation without retiring unrelated database handles.
-vi.mock("../state/aurotrone-agent-db-lifecycle.js", () => ({
-  recordAurotroneAgentDatabaseOpenFailure: mocks.corruption,
+vi.mock("../state/max-agent-db-lifecycle.js", () => ({
+  recordMaxAgentDatabaseOpenFailure: mocks.corruption,
 }));
 
 // mock-isolation: This suite owns startup timers; filesystem observation has separate coverage.
@@ -68,7 +68,7 @@ vi.mock("../infra/owned-directory-observation.js", () => ({
 // mock-isolation: Path resolution needs no auth database or credential loaders.
 vi.mock("../agents/auth-profiles/sqlite.js", () => ({
   resolveAuthProfileDatabasePath: (agentDir: string) =>
-    path.join(agentDir, "aurotrone-agent.sqlite"),
+    path.join(agentDir, "max-agent.sqlite"),
 }));
 // mock-isolation: Exercise admission and Gateway sequencing without native worker processes.
 vi.mock("../infra/sqlite-readonly-worker.js", () => ({
@@ -109,7 +109,7 @@ vi.mock("../agents/auth-profiles/runtime-snapshots.js", async (importOriginal) =
 }));
 // mock-isolation: Configured model inputs are not the behavior under test.
 vi.mock("../agents/prepared-model-runtime.configured.js", () => ({
-  listConfiguredOwnerInputs: (cfg: AurotroneConfig) =>
+  listConfiguredOwnerInputs: (cfg: MaxConfig) =>
     Object.keys(cfg.agents!.entries!).map((agentId) => ({ agentId })),
 }));
 // mock-isolation: Track global revision/config publication without credentials or providers.
@@ -149,11 +149,11 @@ function createFleet(
   openAgent?: Parameters<StartupAdmission["activate"]>[0]["openAgent"],
 ) {
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("startup-preparation-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("startup-preparation-") };
   const acpOnly = new Set(acpOnlyAgentIds);
   const nativeAgentIds = agentIds.filter((agentId) => !acpOnly.has(agentId));
   const nativeEntries = nativeAgentIds.length > 0 ? nativeAgentIds : ["main"];
-  let cfg: AurotroneConfig = {
+  let cfg: MaxConfig = {
     gateway: { auth: { mode: "token", token: "synthetic-before-refresh" } },
     agents: {
       entries: Object.fromEntries(nativeEntries.map((id) => [id, {}])),
@@ -161,7 +161,7 @@ function createFleet(
     },
     ...(acpOnlyAgentIds.length > 0 ? { acp: { allowedAgents: [...acpOnlyAgentIds] } } : {}),
   };
-  const paths = agentIds.map((agentId) => resolveAurotroneAgentSqlitePath({ agentId, env }));
+  const paths = agentIds.map((agentId) => resolveMaxAgentSqlitePath({ agentId, env }));
   for (const pathname of paths) {
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     fs.writeFileSync(pathname, "synthetic file identity; native admission is mocked");
@@ -212,9 +212,9 @@ function createFleet(
       if (change === "agent removal") {
         delete cfg.agents!.entries![agentId];
       } else {
-        const agentDir = path.join(env.AUROTRONE_STATE_DIR, "moved-agent");
+        const agentDir = path.join(env.MAX_STATE_DIR, "moved-agent");
         cfg.agents!.entries![agentId]!.agentDir = agentDir;
-        cfg.session = { ...cfg.session, store: path.join(agentDir, "aurotrone-agent.sqlite") };
+        cfg.session = { ...cfg.session, store: path.join(agentDir, "max-agent.sqlite") };
       }
     },
     reloadConfig: () => {
@@ -257,7 +257,7 @@ function createFleet(
         activateGatewayAgentDatabaseStartup({
           admission,
           context,
-          defaultWorkspaceDir: path.join(env.AUROTRONE_STATE_DIR, "workspace"),
+          defaultWorkspaceDir: path.join(env.MAX_STATE_DIR, "workspace"),
           preparationReady,
           waitForPostReadyWork: () => postReadyWork,
           scheduleSessionFactsBackfill: mocks.scheduleFacts,
@@ -736,7 +736,7 @@ it.for(["initial", "successor"] as const)(
       expect(readAgentDatabaseAdmissionRefusal("main", fleet)).toMatchObject({
         code: "agent-database-inspection-failed",
         reason: error.message,
-        repairHint: expect.stringContaining("aurotrone doctor --fix"),
+        repairHint: expect.stringContaining("max doctor --fix"),
       });
       expect(mocks.refreshModels).toHaveBeenCalledTimes(1);
       expect(mocks.info).not.toHaveBeenCalledWith(recoveredMessage, expect.anything());

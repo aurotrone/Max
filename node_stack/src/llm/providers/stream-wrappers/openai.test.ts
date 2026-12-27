@@ -1,6 +1,6 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import type { Model } from "aurotrone/plugin-sdk/llm";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import type { Model } from "max/plugin-sdk/llm";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const logger = vi.hoisted(() => ({ debug: vi.fn(), info: vi.fn() }));
@@ -31,8 +31,8 @@ function createPayloadCapture(opts?: {
   const payloads: Array<Record<string, unknown>> = [];
   const observedOptions: Array<
     NonNullable<Parameters<StreamFn>[2]> & {
-      aurotroneCodeModeToolSurface?: boolean;
-      aurotroneCodeModeAllowedHostedToolTypes?: Set<string>;
+      maxCodeModeToolSurface?: boolean;
+      maxCodeModeAllowedHostedToolTypes?: Set<string>;
     }
   > = [];
   const baseStreamFn: StreamFn = (model, context, options) => {
@@ -160,7 +160,7 @@ it.each([false, undefined])("respects explicit tool opt-out %s", (supportsTools)
 });
 describe("createCodexNativeWebSearchWrapper", () => {
   it("keeps native_active web_search alongside the code mode tool surface", () => {
-    vi.stubEnv("AUROTRONE_DEBUG_CODE_MODE", "1");
+    vi.stubEnv("MAX_DEBUG_CODE_MODE", "1");
     const secretFixture = `sk-${"fixture".repeat(6)}`;
     const { baseStreamFn, payloads, observedOptions, run } = createPayloadCapture({
       payload: () => ({
@@ -194,7 +194,7 @@ describe("createCodexNativeWebSearchWrapper", () => {
     });
 
     expect(payloads[0]?.tools).toEqual([...functionTools("exec", "wait"), { type: "web_search" }]);
-    expect(observedOptions.at(-1)?.aurotroneCodeModeAllowedHostedToolTypes).toEqual(
+    expect(observedOptions.at(-1)?.maxCodeModeAllowedHostedToolTypes).toEqual(
       new Set(["web_search"]),
     );
     expect(logger.info).toHaveBeenCalledOnce();
@@ -205,7 +205,7 @@ describe("createCodexNativeWebSearchWrapper", () => {
   });
 
   it("emits one complete diagnostic through composed wrappers after async replacement", async () => {
-    vi.stubEnv("AUROTRONE_DEBUG_CODE_MODE", "1");
+    vi.stubEnv("MAX_DEBUG_CODE_MODE", "1");
     let payloadResult: unknown;
     const baseStreamFn: StreamFn = (model, _context, options) => {
       payloadResult = options?.onPayload?.(
@@ -244,7 +244,7 @@ describe("createCodexNativeWebSearchWrapper", () => {
   });
 
   it.each(["", "false"])("does not emit dedicated diagnostics for false-like flag %j", (flag) => {
-    vi.stubEnv("AUROTRONE_DEBUG_CODE_MODE", flag);
+    vi.stubEnv("MAX_DEBUG_CODE_MODE", flag);
     const { baseStreamFn } = createPayloadCapture({
       payload: () => ({ tools: [...functionTools("exec", "wait"), { type: "file_search" }] }),
     });
@@ -301,8 +301,8 @@ describe("createCodexNativeWebSearchWrapper", () => {
       ],
     });
     expect(
-      (observedOptions as { aurotroneCodeModeAllowedHostedToolTypes?: Set<string> } | undefined)
-        ?.aurotroneCodeModeAllowedHostedToolTypes,
+      (observedOptions as { maxCodeModeAllowedHostedToolTypes?: Set<string> } | undefined)
+        ?.maxCodeModeAllowedHostedToolTypes,
     ).toEqual(new Set(["web_search"]));
   });
 
@@ -321,7 +321,7 @@ describe("createCodexNativeWebSearchWrapper", () => {
     void wrapped(codexModel, codeModeContext(), {});
 
     expect(payloads[0]?.tools).toEqual(functionTools("exec", "wait"));
-    expect(observedOptions.at(-1)?.aurotroneCodeModeAllowedHostedToolTypes).toEqual(new Set());
+    expect(observedOptions.at(-1)?.maxCodeModeAllowedHostedToolTypes).toEqual(new Set());
   });
 
   it("does not enable code-mode transport enforcement when config is on but controls are inactive", () => {
@@ -336,7 +336,7 @@ describe("createCodexNativeWebSearchWrapper", () => {
 
     run(wrapped);
 
-    expect(observedOptions[0]?.aurotroneCodeModeToolSurface).toBeUndefined();
+    expect(observedOptions[0]?.maxCodeModeToolSurface).toBeUndefined();
     expect(payloads[0]).toEqual({ model: "gpt-5.5" });
   });
 
@@ -361,7 +361,7 @@ describe("createCodexNativeWebSearchWrapper", () => {
 
     run(wrapped, gatewayModel, codeModeContext("sessions_yield", "structured_output"));
 
-    expect(observedOptions[0]?.aurotroneCodeModeToolSurface).toBe(true);
+    expect(observedOptions[0]?.maxCodeModeToolSurface).toBe(true);
     expect(payloads[0]?.tools).toEqual(
       functionTools("exec", "wait", "sessions_yield", "structured_output"),
     );
@@ -585,8 +585,8 @@ describe("createOpenAIThinkingLevelWrapper", () => {
 
 describe("createOpenAIAttributionHeadersWrapper", () => {
   const model = { ...codexModel, baseUrl: "https://chatgpt.com/backend-api" };
-  const headers = { originator: "aurotrone", "User-Agent": "aurotrone" };
-  it("routes native Codex traffic through the Aurotrone transport so attribution survives Aurotrone defaults", () => {
+  const headers = { originator: "max", "User-Agent": "max" };
+  it("routes native Codex traffic through the Max transport so attribution survives Max defaults", () => {
     const { baseStreamFn, observedOptions } = createPayloadCapture();
     const wrapped = createOpenAIAttributionHeadersWrapper(undefined, {
       codexNativeTransportStreamFn: baseStreamFn,
@@ -594,8 +594,8 @@ describe("createOpenAIAttributionHeadersWrapper", () => {
     void wrapped(model, { messages: [] }, { headers });
     expect(observedOptions).toHaveLength(1);
     expect(observedOptions[0]?.headers).toMatchObject({
-      originator: "aurotrone",
-      "User-Agent": expect.stringMatching(/^aurotrone\//),
+      originator: "max",
+      "User-Agent": expect.stringMatching(/^max\//),
     });
   });
 
@@ -611,7 +611,7 @@ describe("createOpenAIAttributionHeadersWrapper", () => {
     expect(codexTransport).not.toHaveBeenCalled();
     expect(observedOptions[0]).toMatchObject({
       apiKey: "oauth-bearer-token",
-      headers: { originator: "aurotrone", "User-Agent": expect.stringMatching(/^aurotrone\//) },
+      headers: { originator: "max", "User-Agent": expect.stringMatching(/^max\//) },
     });
   });
 });

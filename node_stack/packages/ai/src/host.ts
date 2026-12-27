@@ -1,4 +1,4 @@
-import type { Api, Context, Model, ModelRequestHeaders, StreamFn } from "@aurotrone/llm-core";
+import type { Api, Context, Model, ModelRequestHeaders, StreamFn } from "@max/llm-core";
 import type { ApiRegistry } from "./api-registry.js";
 import { transformMessages } from "./transcript-transform.js";
 
@@ -267,7 +267,7 @@ type AiTransportHostState = {
   pendingRegistrations: PendingCustomApiRegistration[];
 };
 
-const HOST_STATE_KEY = Symbol.for("aurotrone.ai.transportHost");
+const HOST_STATE_KEY = Symbol.for("max.ai.transportHost");
 
 function resolveAiTransportHostState(): AiTransportHostState {
   // SAFETY: globalThis is an object; this view only accesses our symbol-owned state.

@@ -1,10 +1,10 @@
 import path from "node:path";
-import type { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import type { SessionManager } from "max/plugin-sdk/agent-sessions";
 import { createFixtureLifetime } from "../../../test/helpers/fixture-lifetime.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { waitForSessionTranscriptIndexReconcilesInStateDir } from "../../config/sessions/session-transcript-reconcile.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
 
 type AppendMessage = Parameters<SessionManager["appendMessage"]>[0];
 
@@ -34,7 +34,7 @@ export function useTranscriptRewriteTargets(
         for (const directory of tempDirs.dirs) {
           for (const settle of [
             () => waitForSessionTranscriptIndexReconcilesInStateDir(directory),
-            () => closeAurotroneAgentDatabasesAsync(directory),
+            () => closeMaxAgentDatabasesAsync(directory),
           ]) {
             try {
               await settle();
@@ -52,7 +52,7 @@ export function useTranscriptRewriteTargets(
     });
   });
   return async (sessionId: string) => {
-    const directory = tempDirs.make(`aurotrone-${sessionId}-`);
+    const directory = tempDirs.make(`max-${sessionId}-`);
     const target = {
       agentId: "main",
       sessionId,

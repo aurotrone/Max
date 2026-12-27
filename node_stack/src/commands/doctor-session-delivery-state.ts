@@ -9,7 +9,7 @@ import {
 import { stripRuntimeOnlySessionSkillsFields } from "../config/sessions/store-entry-shape.js";
 import { resolveAllAgentSessionStoreCandidateTargetsSync } from "../config/sessions/targets.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
@@ -31,13 +31,13 @@ import {
   createLegacyStateMigrationStepReceipt,
   DoctorStateMigrationRefusalError,
 } from "../infra/state-migrations.messages.js";
-import { AgentDatabaseMaintenanceRequiredError } from "../state/aurotrone-agent-db-maintenance-authority.js";
-import { AurotroneAgentDatabaseMediaMigrationRequiredError } from "../state/aurotrone-agent-db-migration-required.js";
+import { AgentDatabaseMaintenanceRequiredError } from "../state/max-agent-db-maintenance-authority.js";
+import { MaxAgentDatabaseMediaMigrationRequiredError } from "../state/max-agent-db-migration-required.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  isAurotroneAgentDatabaseOpen,
-} from "../state/aurotrone-agent-db.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+  closeMaxAgentDatabaseByPathAsync,
+  isMaxAgentDatabaseOpen,
+} from "../state/max-agent-db.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import { runDoctorAgentDatabaseOperationAsync } from "./doctor-agent-database-operation.js";
 import { backupDoctorMigrationDatabases } from "./doctor-migration-backup.js";
 import type { DoctorSqliteMaintenanceAuthority } from "./doctor-sqlite-maintenance-lock.js";
@@ -77,7 +77,7 @@ export function repairCanonicalSessionResolvedSkills(params: CanonicalSessionRep
 }
 
 type SessionEntryRepairParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   targets?: readonly ExistingAgentDatabaseTarget[];
   registeredDatabases?: readonly { agentId: string; path: string }[];
@@ -186,7 +186,7 @@ async function prepareSessionEntryRepairs(params: PreparedSessionEntryRepairPara
               (error instanceof StartupMaintenanceRequiredError &&
                 error.kind === "state-migrations") ||
               error instanceof AgentDatabaseMaintenanceRequiredError ||
-              error instanceof AurotroneAgentDatabaseMediaMigrationRequiredError)))
+              error instanceof MaxAgentDatabaseMediaMigrationRequiredError)))
       ) {
         const owner = params.deferToMediaPreparation
           ? "media database preparation"
@@ -199,10 +199,10 @@ async function prepareSessionEntryRepairs(params: PreparedSessionEntryRepairPara
       }
       if (
         params.source === "raw" &&
-        isTruthyEnvValue(process.env.AUROTRONE_UPDATE_IN_PROGRESS) &&
+        isTruthyEnvValue(process.env.MAX_UPDATE_IN_PROGRESS) &&
         isSqliteSnapshotCapacityError(error)
       ) {
-        const warning = `Session entry state inspection deferred for agent ${target.agentId}: ${formatErrorMessage(error)}. Free temporary snapshot space, then run ${formatCliCommand("aurotrone doctor --fix")} after the update.`;
+        const warning = `Session entry state inspection deferred for agent ${target.agentId}: ${formatErrorMessage(error)}. Free temporary snapshot space, then run ${formatCliCommand("max doctor --fix")} after the update.`;
         note(warning, "Doctor warning");
         deferredWarnings.push(warning);
         continue;
@@ -220,7 +220,7 @@ async function prepareSessionEntryRepairs(params: PreparedSessionEntryRepairPara
     async apply(assertCurrent?: (target: ExistingAgentDatabaseTarget) => void): Promise<number> {
       let repaired = 0;
       for (const { target, scope, sessionKeys, identity } of pending) {
-        const wasOpen = isAurotroneAgentDatabaseOpen(target.sqlitePath);
+        const wasOpen = isMaxAgentDatabaseOpen(target.sqlitePath);
         try {
           repaired += rewriteDoctorSessionEntries({
             scope,
@@ -238,7 +238,7 @@ async function prepareSessionEntryRepairs(params: PreparedSessionEntryRepairPara
           });
         } finally {
           if (!wasOpen) {
-            await closeAurotroneAgentDatabaseByPathAsync(target.sqlitePath);
+            await closeMaxAgentDatabaseByPathAsync(target.sqlitePath);
           }
         }
       }
@@ -269,7 +269,7 @@ function needsLegacySessionEntryRepair(entry: Record<string, unknown>): boolean 
 
 export async function repairLegacySessionEntryStates(params: {
   apply: boolean;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   authority?: DoctorSqliteMaintenanceAuthority;
   targets?: readonly ExistingAgentDatabaseTarget[];
@@ -384,7 +384,7 @@ export async function repairLegacySessionEntryStates(params: {
       );
       return report;
     };
-    const maintenance = getAurotroneDatabaseMaintenanceScope();
+    const maintenance = getMaxDatabaseMaintenanceScope();
     const authority =
       params.authority ??
       (maintenance?.ownsSchemaMaintenance

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DecisionProviderHost } from "../decisions/provider-host.js";
 import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.js";
@@ -42,7 +42,7 @@ vi.mock("../config/io.plugin-metadata.js", () => ({
 }));
 vi.mock("../config/plugin-auto-enable.js", () => ({ applyPluginAutoEnable: mocks.autoEnable }));
 vi.mock("./loader.js", () => ({
-  loadAurotronePlugins: mocks.load,
+  loadMaxPlugins: mocks.load,
   loadPluginRegistryHandle: (options: Record<string, unknown> = {}) =>
     mocks.load({ ...options, activate: false }),
   resolveCompatibleRuntimePluginRegistry: mocks.runtimeRegistry,
@@ -232,7 +232,7 @@ describe("plugin status reports", () => {
       ["cold-plugin", false],
     ]);
     await status.withPluginDiagnosticsReport(
-      { config: {}, env: { AUROTRONE_VERSION: "2026.3.23-1" } },
+      { config: {}, env: { MAX_VERSION: "2026.3.23-1" } },
       (report) => {
         expect(report.plugins[0]?.version).toBe("2026.3.23");
         expect(importedState(report)).toEqual([...imports, ["cold-plugin", true]]);

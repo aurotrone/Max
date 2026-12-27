@@ -28,7 +28,7 @@ ready so it can tell the user and attach the finished audio. The completion
 agent follows the session's visible-reply contract: automatic final reply
 when configured, or `message(action="send")` when the session requires the
 message tool. If the requester session is inactive or its wake fails and
-generated audio is still missing from the reply, Aurotrone sends a
+generated audio is still missing from the reply, Max sends a
 direct fallback with just the missing audio. Retries do not post the same audio
 again.
 
@@ -118,23 +118,23 @@ new work.
 
 ## Supported providers
 
-<!-- aurotrone-plugin-inventory:music-start -->
+<!-- max-plugin-inventory:music-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
 These repository plugins serve music generation, and availability on your host depends on installation, configuration, and credentials.
-Run `aurotrone infer music providers` to see providers on this host.
+Run `max infer music providers` to see providers on this host.
 
 | Provider id      | Plugin                                      | Availability                                                |
 | ---------------- | ------------------------------------------- | ----------------------------------------------------------- |
 | `comfy`          | [comfy](/plugins/reference/comfy)           | [Install separately](/plugins/reference/comfy#distribution) |
-| `fal`            | [fal](/plugins/reference/fal)               | Included in Aurotrone                                        |
-| `google`         | [google](/plugins/reference/google)         | Included in Aurotrone                                        |
-| `minimax`        | [minimax](/plugins/reference/minimax)       | Included in Aurotrone                                        |
-| `minimax-portal` | [minimax](/plugins/reference/minimax)       | Included in Aurotrone                                        |
-| `openrouter`     | [openrouter](/plugins/reference/openrouter) | Included in Aurotrone                                        |
+| `fal`            | [fal](/plugins/reference/fal)               | Included in Max                                        |
+| `google`         | [google](/plugins/reference/google)         | Included in Max                                        |
+| `minimax`        | [minimax](/plugins/reference/minimax)       | Included in Max                                        |
+| `minimax-portal` | [minimax](/plugins/reference/minimax)       | Included in Max                                        |
+| `openrouter`     | [openrouter](/plugins/reference/openrouter) | Included in Max                                        |
 
-<!-- aurotrone-plugin-inventory:music-end -->
+<!-- max-plugin-inventory:music-end -->
 
 MiniMax registers two provider ids sharing the same models: `minimax` for
 API-key auth and `minimax-portal` for OAuth. Model refs follow the auth path
@@ -187,16 +187,16 @@ Use `music_generate action=list` to inspect runtime capabilities.
 <ParamField path="filename" type="string">Output filename hint.</ParamField>
 
 <Note>
-Not all providers support all parameters. Aurotrone still validates hard
+Not all providers support all parameters. Max still validates hard
 limits such as input counts before submission. When a provider supports
-duration but uses a shorter maximum than the requested value, Aurotrone
+duration but uses a shorter maximum than the requested value, Max
 clamps to the closest supported duration. Truly unsupported optional hints
 are ignored with a warning when the selected provider or model cannot honor
 them. Tool results report applied settings; `details.normalization`
 captures any requested-to-applied mapping.
 </Note>
 
-Provider request timeouts are operator configuration only. Aurotrone uses
+Provider request timeouts are operator configuration only. Max uses
 `agents.defaults.mediaModels.music.timeoutMs` when configured, raises
 values below 120000ms to 120000ms, and otherwise defaults provider requests
 to 300000ms.
@@ -215,7 +215,7 @@ Session-backed music generation runs as a background task:
   Direct chats keep separate tasks even when they share the main session
   transcript; completion returns to the requesting peer.
 - **Status lookup:** use `music_generate` with `action: "status"`.
-- **Completion wake:** Aurotrone injects an internal completion event back
+- **Completion wake:** Max injects an internal completion event back
   into the same session so the model can write the user-facing follow-up
   itself.
 - **Prompt hint:** later user/manual turns in the same session get a small
@@ -256,7 +256,7 @@ The media runtime reports generation progress:
 
 ### Provider selection order
 
-For `music_generate`, Aurotrone tries providers in this order:
+For `music_generate`, Max tries providers in this order:
 
 1. `model` parameter from the tool call. When set, only this model is tried.
 2. `agents.defaults.mediaModels.music.primary` from config.
@@ -275,7 +275,7 @@ For reference-image requests, candidates that cannot use images or accept
 the supplied reference count are skipped.
 
 Explicit music model configuration limits fallback to the configured list;
-Aurotrone does not append auto-detected providers.
+Max does not append auto-detected providers.
 
 ## Provider notes
 
@@ -362,7 +362,7 @@ Opt-in live coverage for the shared bundled providers (fal, Google, MiniMax,
 OpenRouter):
 
 ```bash
-AUROTRONE_LIVE_TEST=1 pnpm test:live -- extensions/music-generation-providers.live.test.ts
+MAX_LIVE_TEST=1 pnpm test:live -- extensions/music-generation-providers.live.test.ts
 ```
 
 Equivalent repo wrapper, which drives the same test file:
@@ -384,7 +384,7 @@ the provider enables edit mode. Coverage today:
 Opt-in live coverage for the bundled ComfyUI music path:
 
 ```bash
-AUROTRONE_LIVE_TEST=1 COMFY_LIVE_TEST=1 pnpm test:live -- extensions/comfy/comfy.live.test.ts
+MAX_LIVE_TEST=1 COMFY_LIVE_TEST=1 pnpm test:live -- extensions/comfy/comfy.live.test.ts
 ```
 
 The Comfy live file also covers comfy image and video workflows when those

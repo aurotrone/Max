@@ -25,7 +25,7 @@ const suite = createControlUiE2eSuite({
   name: "Control UI Appearance defaults mocked Gateway E2E",
   startServerBeforeBrowser: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not available at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not available at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 const pageOptions = {
   locale: "en-US",
@@ -61,7 +61,7 @@ function appearanceGateway(
 function seedSettings(context: BrowserContext, values: Record<string, unknown>, seedOnce = false) {
   return context.addInitScript(
     ({ key, settings, once }) => {
-      const seedKey = "aurotrone.control-ui-e2e.appearance-defaults-seeded";
+      const seedKey = "max.control-ui-e2e.appearance-defaults-seeded";
       if (once && sessionStorage.getItem(seedKey) === "1") {
         return;
       }
@@ -101,7 +101,7 @@ function themeCard(page: Page, theme: string) {
 
 async function expectDefaults(page: Page) {
   await expect
-    .poll(() => pickerValue(settingsRow(page, "Language").locator("aurotrone-select-picker")))
+    .poll(() => pickerValue(settingsRow(page, "Language").locator("max-select-picker")))
     .toBe("system");
   await expectPressed(themeCard(page, "auro"));
   await expect
@@ -178,7 +178,7 @@ suite.define(() => {
       const themeSection = page.locator("#settings-appearance-theme");
       const colorModeRow = settingsRow(page, "Color mode");
       const textSizeSection = page.locator("#settings-appearance-text-size");
-      const languageSelect = languageRow.locator("aurotrone-select-picker");
+      const languageSelect = languageRow.locator("max-select-picker");
       const colorModeGroup = colorModeRow.getByRole("radiogroup");
       await expect.poll(() => pickerValue(languageSelect)).toBe("en");
       await expectPressed(themeCard(page, "knot"));
@@ -351,7 +351,7 @@ suite.define(() => {
       const viewMenuTrigger = page.locator(".chat-header-session-menu__trigger");
       await viewMenuTrigger.click();
       const viewMenu = page.locator(
-        "aurotrone-chat-header-session-menu > .chat-header-session-menu",
+        "max-chat-header-session-menu > .chat-header-session-menu",
       );
       const viewItem = viewMenu.getByRole("menuitem", { name: "View", exact: true });
       await viewItem.hover();
@@ -362,7 +362,7 @@ suite.define(() => {
       await expectAttribute(reasoning, "aria-checked", "false");
       await page.keyboard.press("Escape");
       await page.keyboard.press("Escape");
-      const sidebar = page.locator("aurotrone-app-sidebar");
+      const sidebar = page.locator("max-app-sidebar");
       await sidebar.getByRole("button", { name: "Pages", exact: true }).click();
       const dashboards = sidebar.locator(".sidebar-pages__entry").filter({
         has: page.locator('[data-sidebar-entry="route:dashboards"]'),
@@ -476,7 +476,7 @@ suite.define(() => {
         );
         await gateway.emitGatewayEvent("config.changed", {
           hash: "custom-theme-server-race-2",
-          path: "/tmp/aurotrone.json",
+          path: "/tmp/max.json",
           ts: Date.now(),
         });
         await waitForRequestCount(gateway, "config.get", configGetCount + 1);
@@ -525,7 +525,7 @@ suite.define(() => {
         await gateway.waitForRequest("config.get");
 
         const languageRow = settingsRow(page, "Language");
-        await expect.poll(() => languageRow.locator("aurotrone-select-picker").count()).toBe(1);
+        await expect.poll(() => languageRow.locator("max-select-picker").count()).toBe(1);
 
         await page.getByRole("tab", { name: "UI", exact: true }).click();
         const panel = page.locator("#config-section-panel");

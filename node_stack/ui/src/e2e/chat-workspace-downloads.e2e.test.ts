@@ -172,7 +172,7 @@ suite.define(() => {
         const button = downloadButton(
           file === files[0]
             ? preview.locator(".sidebar-file-view__path-bar")
-            : preview.locator("aurotrone-panel-empty-state"),
+            : preview.locator("max-panel-empty-state"),
         );
         const beforeDownloadReads = (await gateway.getRequests("sessions.files.get")).length;
         if (file === files[0]) {
@@ -221,7 +221,7 @@ suite.define(() => {
         .locator('[data-catalog-session-key^="catalog:claude:"]')
         .filter({ hasText: "Native Claude terminal" })
         .click();
-      const catalogPane = page.locator("aurotrone-chat-pane").filter({
+      const catalogPane = page.locator("max-chat-pane").filter({
         has: page.locator(
           `[data-chat-session-key=${JSON.stringify(buildCatalogSessionKey(catalog, "main"))}]`,
         ),

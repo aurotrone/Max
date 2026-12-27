@@ -10,14 +10,14 @@ import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import { enforceSqliteSessionHistoryDiskBudget } from "../config/sessions/session-history-eviction.js";
 import { resolveMaintenanceConfig } from "../config/sessions/store-maintenance-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { GatewayClient } from "../gateway/client.js";
 import { waitForCatalogPublication } from "../gateway/server-methods/models-auth-catalog.test-support.js";
 import { startGatewayServer } from "../gateway/server.js";
 import { GATEWAY_TEST_ENV_KEYS } from "../gateway/test-helpers.env.js";
 import { acquireGatewayLock, type GatewayLockHandle } from "../infra/gateway-lock.js";
 import { resetGatewayRestartStateForInProcessRestart } from "../infra/restart.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { captureEnv } from "../test-utils/env.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { prepareUserProfileCatalogForTest } from "../test-utils/user-profile-catalog.js";
@@ -50,18 +50,18 @@ const token = "synthetic-sessions-catalog-token";
 const model = "gpt-5.3-codex";
 const modelProvider = "openai";
 const modelRef = `${modelProvider}/${model}`;
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: {
     ownership: "explicit",
     entries: { copilot: {}, reviewer: {} },
     defaults: {
       model: { primary: modelRef },
-      models: { [modelRef]: { agentRuntime: { id: "aurotrone" } } },
+      models: { [modelRef]: { agentRuntime: { id: "max" } } },
       systemAgent: { agentId: "reviewer" },
     },
   },
 };
-const runtimeCfg: AurotroneConfig = {
+const runtimeCfg: MaxConfig = {
   ...cfg,
   models: {
     providers: {
@@ -100,16 +100,16 @@ describe("sessions catalog reads against a running Gateway", () => {
   let client: GatewayClient | undefined;
   const restoreEnv = captureEnv([
     ...GATEWAY_TEST_ENV_KEYS,
-    "AUROTRONE_HOME",
-    "AUROTRONE_PATH_BOOTSTRAPPED",
+    "MAX_HOME",
+    "MAX_PATH_BOOTSTRAPPED",
   ]);
 
   beforeAll(async () => {
-    root = await fs.realpath(roots.make("aurotrone-sessions-acp-catalog-"));
+    root = await fs.realpath(roots.make("max-sessions-acp-catalog-"));
     claim = await acquireTestPortBlock({ offsets: [0] });
-    env = stateOwnerEnv(root, { AUROTRONE_GATEWAY_TOKEN: token });
-    await fs.mkdir(env.AUROTRONE_STATE_DIR!, { recursive: true });
-    await writeFixtureJson(env.AUROTRONE_CONFIG_PATH!, {
+    env = stateOwnerEnv(root, { MAX_GATEWAY_TOKEN: token });
+    await fs.mkdir(env.MAX_STATE_DIR!, { recursive: true });
+    await writeFixtureJson(env.MAX_CONFIG_PATH!, {
       gateway: {
         mode: "local",
         port: claim.port,
@@ -121,18 +121,18 @@ describe("sessions catalog reads against a running Gateway", () => {
     Object.assign(process.env, {
       HOME: env.HOME,
       USERPROFILE: env.USERPROFILE,
-      AUROTRONE_HOME: env.AUROTRONE_HOME,
-      AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR,
-      AUROTRONE_CONFIG_PATH: env.AUROTRONE_CONFIG_PATH,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-      AUROTRONE_GATEWAY_TOKEN: token,
+      MAX_HOME: env.MAX_HOME,
+      MAX_STATE_DIR: env.MAX_STATE_DIR,
+      MAX_CONFIG_PATH: env.MAX_CONFIG_PATH,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_TEST_MINIMAL_GATEWAY: "0",
+      MAX_GATEWAY_TOKEN: token,
     });
     lock = await acquireGatewayLock({ port: claim.port, allowInTests: true, timeoutMs: 0 });
     expect(lock).not.toBeNull();
@@ -165,12 +165,12 @@ describe("sessions catalog reads against a running Gateway", () => {
     const acpOwner = {
       agentId: "copilot",
       sessionKey: "agent:copilot:acp:current-session",
-      storePath: path.join(root, "state", "agents", "copilot", "agent", "aurotrone-agent.sqlite"),
+      storePath: path.join(root, "state", "agents", "copilot", "agent", "max-agent.sqlite"),
     };
     const ordinaryOwner = {
       agentId: "reviewer",
       sessionKey: "agent:reviewer:main",
-      storePath: path.join(root, "state", "agents", "reviewer", "agent", "aurotrone-agent.sqlite"),
+      storePath: path.join(root, "state", "agents", "reviewer", "agent", "max-agent.sqlite"),
     };
     replaceSessionEntrySync(acpOwner, { sessionId: "copilot-session", updatedAt: Date.now() });
     replaceSessionEntrySync(ordinaryOwner, {
@@ -224,7 +224,7 @@ describe("sessions catalog reads against a running Gateway", () => {
       ["copilot", "reviewer"].map((agentId) =>
         enforceSqliteSessionHistoryDiskBudget({
           agentId,
-          storePath: path.join(root, "state", "agents", agentId, "agent", "aurotrone-agent.sqlite"),
+          storePath: path.join(root, "state", "agents", agentId, "agent", "max-agent.sqlite"),
           mode: maintenance.mode,
           maintenance,
         }),
@@ -235,7 +235,7 @@ describe("sessions catalog reads against a running Gateway", () => {
     releaseProfiles?.();
     await server?.close();
     resetGatewayRestartStateForInProcessRestart();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await lock?.release();
     await claim?.release();
     restoreEnv.restore();

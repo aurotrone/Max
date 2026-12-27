@@ -100,7 +100,7 @@ export function projectBundleMcpServerCatalog({
     !selectsUtility
   ) {
     logWarn(
-      `bundle-mcp: server "${serverName}" toolFilter selected none of its ${listedTools.length} advertised tools; check include/exclude entries and use raw MCP tool names or unambiguous names from "aurotrone mcp probe".`,
+      `bundle-mcp: server "${serverName}" toolFilter selected none of its ${listedTools.length} advertised tools; check include/exclude entries and use raw MCP tool names or unambiguous names from "max mcp probe".`,
     );
   }
   const offeredNames = [
@@ -159,7 +159,7 @@ export function projectBundleMcpServerCatalog({
   };
   const toolEntries: McpCatalogTool[] = [];
   const policyToolEntries: McpCatalogTool[] = [];
-  for (const [tool, excludedFromAurotroneCatalog, deniedBySession] of [
+  for (const [tool, excludedFromMaxCatalog, deniedBySession] of [
     ...normalizedTools.tools.map((entry) => [entry, false, false] as const),
     ...normalizedTools.deniedTools.map((entry) => [entry, false, true] as const),
     ...normalizedTools.excludedTools.map(
@@ -176,7 +176,7 @@ export function projectBundleMcpServerCatalog({
       inputSchema: tool.inputSchema,
       fallbackDescription: `Provided by bundle MCP server "${serverName}" (${launchDescription}).`,
       ...readMcpToolUiMetadata(tool),
-      ...(excludedFromAurotroneCatalog ? { excludedFromAurotroneCatalog: true as const } : {}),
+      ...(excludedFromMaxCatalog ? { excludedFromMaxCatalog: true as const } : {}),
       ...(deniedBySession ? { deniedBySession: true } : {}),
       codexAnnotations: normalizeMcpCodexToolAnnotations(tool.annotations),
       ...(connection.transportType === "stdio" && tool.annotations?.openWorldHint === false
@@ -184,7 +184,7 @@ export function projectBundleMcpServerCatalog({
         : {}),
     };
     policyToolEntries.push(entry);
-    if (!entry.excludedFromAurotroneCatalog) {
+    if (!entry.excludedFromMaxCatalog) {
       toolEntries.push(entry);
     }
   }

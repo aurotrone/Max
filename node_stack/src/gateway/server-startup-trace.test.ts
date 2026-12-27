@@ -45,7 +45,7 @@ describe("gateway startup trace", () => {
   });
 
   it("reports plugin worker starts for a completed startup step", () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", "0");
+    vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", "0");
     const info = vi.fn();
     const trace = createGatewayStartupTrace({ info } as never);
     const name = "plugins.gateway-load.plugin.first";
@@ -73,7 +73,7 @@ describe("gateway startup trace", () => {
   ])(
     "reports slow service startup once without payloads ($trace, $duration ms, failure=$fail, nested=$nested)",
     async ({ trace: enabled, duration, fail, nested, visible }) => {
-      vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", enabled);
+      vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", enabled);
       let now = 0;
       vi.spyOn(performance, "now").mockImplementation(() => now);
       const log = createSubsystemLogger("gateway-startup-test");
@@ -120,10 +120,10 @@ describe("gateway startup trace", () => {
   ])(
     "reports completed Gateway milestones only to a supporting updater ($updateCanary, $markers)",
     async ({ updateCanary, markers }) => {
-      vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", "0");
+      vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", "0");
       process.argv = [
         "node",
-        "aurotrone",
+        "max",
         "gateway",
         "run",
         ...Array.from({ length: markers }, () => "--update-canary"),
@@ -145,12 +145,12 @@ describe("gateway startup trace", () => {
 
       const progress = stderr.mock.calls
         .map(([line]) => String(line))
-        .filter((line) => line.startsWith("aurotrone-update-canary-progress: "));
+        .filter((line) => line.startsWith("max-update-canary-progress: "));
       expect(progress).toEqual(
         updateCanary && markers >= 2
           ? [
-              "aurotrone-update-canary-progress: config.snapshot\n",
-              "aurotrone-update-canary-progress: http.bound\n",
+              "max-update-canary-progress: config.snapshot\n",
+              "max-update-canary-progress: http.bound\n",
             ]
           : [],
       );
@@ -158,7 +158,7 @@ describe("gateway startup trace", () => {
   );
 
   it("closes the event-loop monitor once without allowing it to reopen", () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", "1");
+    vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", "1");
     const trace = createGatewayStartupTrace({ info: vi.fn() } as never);
 
     trace.close();
@@ -172,7 +172,7 @@ describe("gateway startup trace", () => {
   });
 
   it("keeps tracing after a measured error until startup reaches a terminal outcome", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", "1");
+    vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", "1");
     const trace = createGatewayStartupTrace({ info: vi.fn() } as never);
 
     await expect(

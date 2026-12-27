@@ -65,7 +65,7 @@ type AuditLogMigrationResult = Pick<MigrationMessages, "changes" | "warnings"> &
 };
 
 const AUDIT_SKIP_RECOVERY_GUIDANCE =
-  "Preserve the legacy source and any sanitized companion for recovery; see https://docs.aurotrone.ai/cli/update/repair-and-recovery#skipped-legacy-audit-recovery. Other repairs can continue; this warning repeats until the archive is resolved.";
+  "Preserve the legacy source and any sanitized companion for recovery; see https://docs.max.ai/cli/update/repair-and-recovery#skipped-legacy-audit-recovery. Other repairs can continue; this warning repeats until the archive is resolved.";
 
 async function archiveLegacyAuditClaim(params: {
   source: LegacyAuditLogSource;
@@ -384,7 +384,7 @@ async function migrateLegacyAuditLogSource(params: {
     if (previousCheckpoint && prepared.records.length < previousCheckpoint.recordCount) {
       return await quarantine("fewer records than the raw archive checkpoint");
     }
-    const env = { ...process.env, AUROTRONE_STATE_DIR: params.stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: params.stateDir };
     const maxEntries =
       params.source.kind === "config" ? CONFIG_AUDIT_MAX_ENTRIES : SYSTEM_AGENT_AUDIT_MAX_ENTRIES;
     const store = createSqliteAuditRecordStore<ConfigAuditRecord | SystemAgentAuditEntry>({
@@ -420,7 +420,7 @@ async function migrateLegacyAuditLogSource(params: {
         warnings.push(
           alreadyImported
             ? `Skipped ${params.source.label} recovery because its sanitized companion is ${companionState} and no records remain to import; left ${params.source.sourcePath} in place. ${AUDIT_SKIP_RECOVERY_GUIDANCE}`
-            : `Refused ${params.source.label} recovery because its sanitized companion is ${companionState} and the raw archive contains unimported records; left ${params.source.sourcePath} in place. Restore ${params.source.sanitizedArchivePath} from a verified backup, then rerun aurotrone doctor --fix against the same state directory.`,
+            : `Refused ${params.source.label} recovery because its sanitized companion is ${companionState} and the raw archive contains unimported records; left ${params.source.sourcePath} in place. Restore ${params.source.sanitizedArchivePath} from a verified backup, then rerun max doctor --fix against the same state directory.`,
         );
         return result(alreadyImported ? "skipped" : "refused");
       }
@@ -537,13 +537,13 @@ async function migrateLegacyAuditLogSource(params: {
     if (!scrubbedRecords.ok) {
       warnings.push(...scrubbedRecords.warnings);
       warnings.push(
-        `Retained uncheckpointed ${params.source.label} recovery archive; rerun aurotrone doctor --fix`,
+        `Retained uncheckpointed ${params.source.label} recovery archive; rerun max doctor --fix`,
       );
       return result("refused");
     }
     if (scrubbedRecords.records.length !== 0) {
       warnings.push(
-        `A legacy ${params.source.label} writer appended during ${params.source.storage === "raw-archive" ? "recovery" : "migration"}; rerun aurotrone doctor --fix to import the retained rows`,
+        `A legacy ${params.source.label} writer appended during ${params.source.storage === "raw-archive" ? "recovery" : "migration"}; rerun max doctor --fix to import the retained rows`,
       );
       return result("refused");
     }
@@ -575,7 +575,7 @@ async function migrateLegacyAuditLogSource(params: {
       !params.recreatedSourceScheduled
     ) {
       warnings.push(
-        `An old writer recreated ${params.source.label} at ${params.source.logicalSourcePath}; rerun aurotrone doctor --fix to import the retained rows`,
+        `An old writer recreated ${params.source.label} at ${params.source.logicalSourcePath}; rerun max doctor --fix to import the retained rows`,
       );
     }
     return result(checkpointed ? "completed" : "refused");
@@ -613,7 +613,7 @@ export async function migrateLegacyAuditLogs(params: {
   if (params.detected.sources.length === 0) {
     return { changes, warnings };
   }
-  const env = { ...process.env, AUROTRONE_STATE_DIR: params.stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: params.stateDir };
   let lock: Awaited<ReturnType<typeof acquireGatewayLock>>;
   try {
     lock = await acquireGatewayLock({

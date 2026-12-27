@@ -1,10 +1,10 @@
-import { streamSimple, type Context, type Model } from "aurotrone/plugin-sdk/llm";
-import { createSolidPngBuffer, createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
+import { streamSimple, type Context, type Model } from "max/plugin-sdk/llm";
+import { createSolidPngBuffer, createZeroUsageFixture } from "max/plugin-sdk/test-fixtures";
 import {
   createSingleUserPromptMessage,
   extractNonEmptyAssistantText,
   isLiveTestEnabled,
-} from "aurotrone/plugin-sdk/test-live";
+} from "max/plugin-sdk/test-live";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import {
@@ -15,7 +15,7 @@ import { buildDeepSeekProvider } from "./provider-catalog.js";
 import { createDeepSeekV4ThinkingWrapper } from "./stream.js";
 
 const DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY ?? "";
-const DEEPSEEK_LIVE_MODEL = process.env.AUROTRONE_LIVE_DEEPSEEK_MODEL?.trim() || "deepseek-v4-flash";
+const DEEPSEEK_LIVE_MODEL = process.env.MAX_LIVE_DEEPSEEK_MODEL?.trim() || "deepseek-v4-flash";
 const LIVE = isLiveTestEnabled(["DEEPSEEK_LIVE_TEST"]);
 
 const describeLive = LIVE && DEEPSEEK_KEY ? describe : describe.skip;

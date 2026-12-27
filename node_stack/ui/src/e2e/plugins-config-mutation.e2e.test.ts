@@ -15,7 +15,7 @@ const suite = createControlUiE2eSuite({
   name: "Control UI plugin config mutation mocked Gateway E2E",
   startServerBeforeBrowser: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not available at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not available at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
 function configResponse(fallback: string | undefined, workboardEnabled: boolean, hash: string) {
@@ -104,7 +104,7 @@ suite.define(() => {
       const response = await page.goto(`${suite.server.baseUrl}settings/agents/main/overview`);
       expect(response?.status()).toBe(200);
 
-      const chain = await openAgentFallbackChain(page.locator("aurotrone-agents-page"));
+      const chain = await openAgentFallbackChain(page.locator("max-agents-page"));
       const fallbackInput = chain.getByRole("combobox", { name: "Fallback model", exact: true });
       await fallbackInput.waitFor();
       await gateway.deferNext("config.set");

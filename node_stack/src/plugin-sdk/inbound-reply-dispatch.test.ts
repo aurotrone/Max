@@ -45,7 +45,7 @@ it("records and dispatches through dispatchInboundReplyWithBase", async () => {
     channel: "test",
     accountId: "default",
     route: { agentId: "main", sessionKey: "agent:main:test:peer" },
-    storePath: `${tempDirs.make("aurotrone-inbound-reply-dispatch-")}/sessions.json`,
+    storePath: `${tempDirs.make("max-inbound-reply-dispatch-")}/sessions.json`,
     ctxPayload: { Body: "body", CommandAuthorized: false },
     core: {
       channel: {

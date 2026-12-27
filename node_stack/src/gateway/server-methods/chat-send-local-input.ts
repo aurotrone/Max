@@ -1,4 +1,4 @@
-import { AUROTRONE_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
+import { MAX_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
 import { isVisibleSpawnedSession } from "../../agents/subagents/spawn/subagent-capabilities.js";
 import { resolveChannelResetConfig, resolveSessionResetType } from "../../config/sessions.js";
 import {
@@ -82,7 +82,7 @@ export function isLocalChatInputAdmission(
       sessionKey: current.canonicalKey,
       requestedSessionId: session.requestedSessionId,
     }) ||
-    (entry.agentHarnessId !== undefined && entry.agentHarnessId !== AUROTRONE_AGENT_RUNTIME_ID)
+    (entry.agentHarnessId !== undefined && entry.agentHarnessId !== MAX_AGENT_RUNTIME_ID)
   ) {
     return false;
   }

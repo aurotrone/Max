@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createAurotroneCodingTools, type AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness";
-import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
-import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import { createMaxCodingTools, type AnyAgentTool } from "max/plugin-sdk/agent-harness";
+import { resolvePreferredMaxTmpDir, tempWorkspace } from "max/plugin-sdk/temp-path";
+import { createSandboxTestContext } from "max/plugin-sdk/test-fixtures";
 import { expect, test } from "vitest";
 import { MxcFsBridge } from "../src/fs-bridge.js";
 
@@ -13,7 +13,7 @@ async function writeFile(root: string, relative: string, content: string) {
   await fs.writeFile(file, content);
 }
 
-const skillRelative = path.join(".aurotrone", "sandbox-skills", "skills", "demo", "SKILL.md");
+const skillRelative = path.join(".max", "sandbox-skills", "skills", "demo", "SKILL.md");
 const materializedSkill = path.join("skills", "demo", "SKILL.md");
 const entry = (name: string, isDirectory = false) => ({ name, isDirectory });
 const patch = (...lines: string[]) => ["*** Begin Patch", ...lines, "*** End Patch"].join("\n");
@@ -39,8 +39,8 @@ async function denyMutations(run: RunTool, file: string, oldText: string, error:
 
 test.each([true, false])("native tool paths (workspaceOnly=%s)", async (workspaceOnly) => {
   await using workspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-mxc-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-mxc-",
   });
   const root = await fs.realpath(workspace.dir);
   const workspaceDir = path.join(root, "sandbox");
@@ -64,7 +64,7 @@ test.each([true, false])("native tool paths (workspaceOnly=%s)", async (workspac
     });
     const bridge = new MxcFsBridge(sandbox);
     sandbox.fsBridge = bridge;
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       sandbox,
       workspaceDir,
       cwd: workspaceDir,
@@ -73,7 +73,7 @@ test.each([true, false])("native tool paths (workspaceOnly=%s)", async (workspac
         includeBaseCodingTools: true,
         includeShellTools: true,
         includeChannelTools: false,
-        includeAurotroneTools: false,
+        includeMaxTools: false,
         includePluginTools: false,
       },
       config: {

@@ -15,7 +15,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { diffConfigPaths } from "../gateway/config-diff.js";
 import { buildGatewayReloadPlan } from "../gateway/config-reload-plan.js";
 import {
@@ -72,11 +72,11 @@ it("rejects descriptors captured before auth reload rebinds the retained plugin 
   });
   const registry = createEmptyPluginRegistry();
   registry.plugins.push(createPluginRecord({ id }));
-  const before: AurotroneConfig = {
+  const before: MaxConfig = {
     agents: { defaults: { model: `${id}/configured` } },
     plugins: { allow: [id] },
   };
-  const after: AurotroneConfig = {
+  const after: MaxConfig = {
     ...before,
     auth: { profiles: { [`${id}:manual`]: { provider: id, mode: "api_key" } } },
   };
@@ -96,7 +96,7 @@ it("rejects descriptors captured before auth reload rebinds the retained plugin 
   const binding = getPluginRuntimeLoadContextState(registry);
   expect(generation.pluginRegistry).toBe(registry);
   expect(prepared.providers).toHaveLength(1);
-  const read = (config: AurotroneConfig) =>
+  const read = (config: MaxConfig) =>
     withPluginRuntimeGenerationScope(
       {
         metadataSnapshot: generation.pluginMetadataSnapshot,
@@ -145,7 +145,7 @@ it("rebinds a retained generation only while its activation, metadata and enviro
     plugins: [{ id: "custom", activation: { onConfigPaths: ["agents.defaults.fastModeDefault"] } }],
   });
   const ref = "custom/configured";
-  let config: AurotroneConfig = { agents: { defaults: { models: { [ref]: { alias: "old" } } } } };
+  let config: MaxConfig = { agents: { defaults: { models: { [ref]: { alias: "old" } } } } };
   fixture.mocks.configuredAgentIds = ["default"];
   const load = fixture.mocks.loadAgentRuntimePluginRegistryHandle.mockImplementation(
     (params) => params.reusableRegistry ?? createEmptyPluginRegistry(),
@@ -160,7 +160,7 @@ it("rebinds a retained generation only while its activation, metadata and enviro
   const dispatch = async () => (await loadDispatch({ agentId: "default" }))!.pluginGeneration!;
   const first = await dispatch();
   const reload = async (alias: string, active: boolean, snapshot = metadata) => {
-    const next: AurotroneConfig = {
+    const next: MaxConfig = {
       agents: {
         defaults: {
           models: { [ref]: { alias, streaming: true } },
@@ -193,7 +193,7 @@ it("rebinds a retained generation only while its activation, metadata and enviro
   const replacement = createPluginMetadataSnapshotFixture();
   const replaced = await reload("fourth", true, replacement);
   expect(replaced.pluginRegistry).not.toBe(activated.pluginRegistry);
-  vi.stubEnv("AUROTRONE_TEST_GENERATION_CHANGE", "changed");
+  vi.stubEnv("MAX_TEST_GENERATION_CHANGE", "changed");
   try {
     expect(await reload("fifth", true, replacement)).not.toBe(replaced);
   } finally {
@@ -246,7 +246,7 @@ describe("prepared reply fallback authority", () => {
     reply.context.mockResolvedValue({
       kind: "ready",
       workspaceDir: captured.workspaceDir,
-      thinkingRuntime: "aurotrone",
+      thinkingRuntime: "max",
     });
     reply.execute.mockImplementation(async () => {
       const pluginGeneration = getPreparedModelRuntimePluginGeneration()!;
@@ -282,7 +282,7 @@ describe("prepared reply fallback authority", () => {
     expect(reply.execute).toHaveBeenCalledOnce();
   });
   it("admits a nested reply after its configured context engine falls back to legacy", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { model: "initial/model" } },
       plugins: {
         allow: ["initial", "selected", "unavailable-context"],
@@ -308,7 +308,7 @@ describe("prepared reply fallback authority", () => {
     reply.context.mockResolvedValue({
       kind: "ready",
       workspaceDir: dispatch.workspaceDir,
-      thinkingRuntime: "aurotrone",
+      thinkingRuntime: "max",
     });
     using warning = vi.spyOn(console, "warn").mockImplementation(() => {});
     reply.execute.mockImplementation(async () => {
@@ -333,7 +333,7 @@ describe("prepared reply fallback authority", () => {
             workspaceDir: dispatch.workspaceDir,
             allowGatewaySubagentBinding: true,
             runtimePluginSelections: [
-              { provider: "selected", modelId: "model", runtime: "aurotrone" },
+              { provider: "selected", modelId: "model", runtime: "max" },
             ],
           },
           { pluginGeneration },
@@ -372,7 +372,7 @@ describe("prepared reply fallback authority", () => {
   ] as const)(
     "keeps explicit subagent execution policy (source=$source, locked=$locked)",
     async ({ source, locked }) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           entries: { default: {} },
           defaults: {
@@ -393,7 +393,7 @@ describe("prepared reply fallback authority", () => {
         hooks: [],
         rootDir: `/plugins/${id}`,
         source: `/plugins/${id}/index.js`,
-        manifestPath: `/plugins/${id}/aurotrone.plugin.json`,
+        manifestPath: `/plugins/${id}/max.plugin.json`,
         activation: { onStartup: false, onProviders: [id] },
       }));
       const metadata = createPluginMetadataSnapshot({
@@ -440,7 +440,7 @@ describe("prepared reply fallback authority", () => {
       reply.context.mockResolvedValue({
         kind: "ready",
         workspaceDir: dispatch.workspaceDir,
-        thinkingRuntime: "aurotrone",
+        thinkingRuntime: "max",
       });
       reply.execute.mockImplementation(async () => {
         const pluginGeneration = getPreparedModelRuntimePluginGeneration()!;

@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { activateContextEngineRegistrations } from "../context-engine/registry.js";
 import { recordPluginCandidateInstallOwner } from "./candidate-install-owner.js";
 import { omitRetiredDreamingConfig } from "./config-normalization-shared.js";
@@ -181,8 +181,8 @@ function createManifestPluginRecord(params: {
     nativeSessionCatalog:
       manifestRecord.setup?.nativeSessionCatalog ??
       shippedNativeSessionCatalogs.find(({ pluginId }) => pluginId === manifestRecord.id),
-    builtWithAurotroneVersion: normalizeOptionalString(
-      candidate.packageManifest?.build?.aurotroneVersion,
+    builtWithMaxVersion: normalizeOptionalString(
+      candidate.packageManifest?.build?.maxVersion,
     ),
     source: candidate.source,
     rootDir: candidate.rootDir,

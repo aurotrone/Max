@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
@@ -202,7 +202,7 @@ describe("cron project: runCronIsolatedAgentTurn CLI ownership", () => {
 
     expect(result).toMatchObject({
       status: "error",
-      error: "agent run aborted | AUROTRONE_DIRECT_ABORT",
+      error: "agent run aborted | MAX_DIRECT_ABORT",
     });
     expect(isEmbeddedAgentRunHandleActive(sessionId)).toBe(false);
   });

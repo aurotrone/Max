@@ -31,7 +31,7 @@ async function withComposer(
     },
     async ({ page, context }) => {
       const gateway = await installMockGateway(page, {
-        assistantName: "Aurotrone",
+        assistantName: "Max",
         ...(deferred ? { deferredMethods: ["chat.send"] } : {}),
       });
       await page.goto(`${suite.server.baseUrl}chat`);
@@ -140,8 +140,8 @@ async function installPointerTrace(button: Locator): Promise<void> {
   await button.evaluate((element) => {
     const target = element as HTMLButtonElement;
     const trace: PointerTraceEntry[] = [];
-    const traceWindow = window as Window & { aurotronePointerTrace?: PointerTraceEntry[] };
-    traceWindow.aurotronePointerTrace = trace;
+    const traceWindow = window as Window & { maxPointerTrace?: PointerTraceEntry[] };
+    traceWindow.maxPointerTrace = trace;
     const record = (event: Event) => {
       const pointerEvent = event as PointerEvent;
       const bounds = target.getBoundingClientRect();
@@ -174,7 +174,7 @@ async function installPointerTrace(button: Locator): Promise<void> {
 async function readPointerTrace(page: Page): Promise<PointerTraceEntry[]> {
   return page.evaluate(
     () =>
-      (window as Window & { aurotronePointerTrace?: PointerTraceEntry[] }).aurotronePointerTrace ??
+      (window as Window & { maxPointerTrace?: PointerTraceEntry[] }).maxPointerTrace ??
       [],
   );
 }

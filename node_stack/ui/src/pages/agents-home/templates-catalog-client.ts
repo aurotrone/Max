@@ -3,7 +3,7 @@ import type {
   TemplateLifecyclePlanResult,
   TemplatePluginAcknowledgement,
   TemplateSkillAcknowledgement,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import type {
   AuroHubTemplateCatalogDetail,
   AuroHubTemplateCatalogEntry,

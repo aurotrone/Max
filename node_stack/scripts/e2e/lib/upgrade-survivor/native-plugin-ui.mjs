@@ -8,12 +8,12 @@ import { readBoundedResponseText } from "../../../lib/bounded-response.mjs";
 import { readJson, write, writeJson } from "../fixtures/common.mjs";
 import { readPluginInstallRecords } from "../plugin-index-sqlite.mjs";
 
-const PLUGIN_ID = "aurotrone-survivor-native-ui";
+const PLUGIN_ID = "max-survivor-native-ui";
 const PACKAGE_NAME = PLUGIN_ID;
 const SETTINGS = { label: "Existing operator setting", retained: 177869 };
 const DATA = "Existing native plugin operator data.\n";
 const BROWSER_ASSETS = {
-  "index.js": `export default { id: "aurotrone-survivor-native-ui", activate() {} };\n`,
+  "index.js": `export default { id: "max-survivor-native-ui", activate() {} };\n`,
   "style.css": ".survivor-native-ui { color: rgb(17, 78, 69); }\n",
 };
 const MANIFEST = {
@@ -32,14 +32,14 @@ function required(name) {
   assert(process.env[name], `Missing isolated proof path: ${name}`);
   return process.env[name];
 }
-const artifact = (name) => path.join(required("AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT"), name);
+const artifact = (name) => path.join(required("MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT"), name);
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const config = () => readJson(required("AUROTRONE_CONFIG_PATH"));
+const config = () => readJson(required("MAX_CONFIG_PATH"));
 const dataPath = () =>
-  path.join(required("AUROTRONE_STATE_DIR"), "native-ui-proof", "operator-data.txt");
+  path.join(required("MAX_STATE_DIR"), "native-ui-proof", "operator-data.txt");
 
 function cli(args, label, json = false) {
-  const result = spawnSync("aurotrone", args, {
+  const result = spawnSync("max", args, {
     encoding: "utf8",
     timeout: 120_000,
     maxBuffer: 4 * 1024 * 1024,
@@ -61,10 +61,10 @@ function writeNativeUiFixture(directory) {
     name: PACKAGE_NAME,
     version: "1.0.0",
     type: "module",
-    files: ["index.mjs", "aurotrone.plugin.json", "dist"],
-    aurotrone: { extensions: ["./index.mjs"] },
+    files: ["index.mjs", "max.plugin.json", "dist"],
+    max: { extensions: ["./index.mjs"] },
   });
-  writeJson(path.join(directory, "aurotrone.plugin.json"), MANIFEST);
+  writeJson(path.join(directory, "max.plugin.json"), MANIFEST);
   write(
     path.join(directory, "index.mjs"),
     `export default { id: "${PLUGIN_ID}", register() {} };\n`,
@@ -90,7 +90,7 @@ function configure(policy) {
       },
       controlUi: { enabled: true, experimental: { customPlugins: false } },
     });
-    set("agents.defaults.workspace", path.join(required("AUROTRONE_STATE_DIR"), "workspace"));
+    set("agents.defaults.workspace", path.join(required("MAX_STATE_DIR"), "workspace"));
   } else {
     assert.equal(
       Object.hasOwn(config().gateway?.controlUi?.experimental ?? {}, "customPlugins"),
@@ -141,7 +141,7 @@ function installedFiles() {
     integrity,
     "Managed npm lockfile differs from the installed fixture archive",
   );
-  const manifest = readJson(path.join(packageRoot, "aurotrone.plugin.json"));
+  const manifest = readJson(path.join(packageRoot, "max.plugin.json"));
   assert.deepEqual(
     manifest.controlUi,
     MANIFEST.controlUi,
@@ -150,7 +150,7 @@ function installedFiles() {
   const files = Object.fromEntries(
     [
       "index.mjs",
-      "aurotrone.plugin.json",
+      "max.plugin.json",
       ...Object.keys(BROWSER_ASSETS).map((name) => `dist/control-ui/${name}`),
     ].map((name) => [name, hash(fs.readFileSync(path.join(packageRoot, name)))]),
   );
@@ -204,7 +204,7 @@ function assertNativeUiCatalog(catalog, enabled) {
   assert.deepEqual(diagnostics, [], "Native UI upgrade has an asset or policy diagnostic");
   const module = modules[0];
   assert.match(module.revision, /^[a-f0-9]{64}$/u);
-  const prefix = `/__aurotrone__/plugins/control-ui/${PLUGIN_ID}/${module.revision}/`;
+  const prefix = `/__max__/plugins/control-ui/${PLUGIN_ID}/${module.revision}/`;
   assert.equal(module.entryUrl, `${prefix}index.js`);
   assert.deepEqual(module.styles, [`${prefix}style.css`]);
   return module;
@@ -228,7 +228,7 @@ function rpc(method, label) {
 
 async function asset(url, authenticated) {
   assert(
-    url.startsWith(`/__aurotrone__/plugins/control-ui/${PLUGIN_ID}/`),
+    url.startsWith(`/__max__/plugins/control-ui/${PLUGIN_ID}/`),
     "Unexpected fixture asset path",
   );
   const response = await fetch(new URL(url, "http://127.0.0.1:18789"), {

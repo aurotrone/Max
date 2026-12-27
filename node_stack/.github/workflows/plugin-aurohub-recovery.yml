@@ -81,7 +81,7 @@ jobs:
         if: ${{ !(inputs.release_publish_run_id || inputs.release_publish_run_attempt || inputs.full_release_validation_run_id || inputs.full_release_validation_run_attempt || inputs.plugins) }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: aurotrone-aurohub-recovery-manifest-${{ inputs.original_child_run_id }}-${{ inputs.original_child_run_attempt }}
+          name: max-aurohub-recovery-manifest-${{ inputs.original_child_run_id }}-${{ inputs.original_child_run_attempt }}
           path: ${{ runner.temp }}/aurohub-recovery
           github-token: ${{ github.token }}
           run-id: ${{ inputs.original_child_run_id }}

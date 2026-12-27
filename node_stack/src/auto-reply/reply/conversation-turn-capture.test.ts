@@ -20,20 +20,20 @@ import {
 } from "../../config/sessions/session-accessor.sqlite-scope.js";
 import * as transcriptEvent from "../../config/sessions/session-transcript-event.js";
 import { resolveStateDir } from "../../config/state-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { readConversationDeliveryStateForTest } from "../../gateway/conversation-delivery.test-support.js";
 import { buildConversationRef } from "../../routing/conversation-ref.js";
 import { registerPendingConversationTurn } from "../../sessions/conversation-turns.js";
 import * as conversationTurns from "../../sessions/conversation-turns.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { recordAgentDatabaseAdmissions } from "../../state/agent-database-admission.js";
-import { unregisterAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
+import { unregisterMaxAgentDatabase } from "../../state/max-agent-db-registry.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import type { FinalizedRuntimeMsgContext } from "../templating.js";
@@ -43,8 +43,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
     vi.restoreAllMocks();
     vi.useRealTimers();
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
     await closeStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
@@ -52,12 +52,12 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 });
 
 async function setupReefConversation(options: { agentId?: string; storePath?: string } = {}) {
-  const stateDir = tempDirs.make("aurotrone-conversation-capture-");
+  const stateDir = tempDirs.make("max-conversation-capture-");
   const agentId = options.agentId ?? "main";
   const storePath = options.storePath ?? path.join(stateDir, "sessions.json");
   const sessionKey = `agent:${agentId}:reef:direct:peer-agent`;
   const sessionId = "reef-session";
-  const cfg = { session: { store: storePath } } as AurotroneConfig;
+  const cfg = { session: { store: storePath } } as MaxConfig;
   await sessionAccessor.upsertSessionEntryCore(
     { agentId, sessionKey, storePath },
     {
@@ -200,7 +200,7 @@ describe("conversation turn capture", () => {
         prepared.resolve();
         return message;
       });
-      const blocker = runAurotroneAgentWriteAdmission(
+      const blocker = runMaxAgentWriteAdmission(
         toDatabaseOptions(resolveSqliteReadScope(setup.scope)),
         enteredGate.wait,
       );
@@ -335,7 +335,7 @@ describe("conversation turn capture", () => {
     });
     await markConversationDeliveryQueued(setup.scope, id, `queue-${id}`);
     const release = createDeferredCore();
-    const blocker = runAurotroneAgentWriteAdmission(
+    const blocker = runMaxAgentWriteAdmission(
       toDatabaseOptions(resolveSqliteReadScope(setup.scope)),
       () => release.promise,
     );
@@ -365,13 +365,13 @@ describe("conversation turn capture", () => {
     async (refused) => {
       const sourceEnv = {
         ...process.env,
-        AUROTRONE_STATE_DIR: tempDirs.make("capture-source-state-"),
+        MAX_STATE_DIR: tempDirs.make("capture-source-state-"),
       };
       const ambientEnv = {
         ...process.env,
-        AUROTRONE_STATE_DIR: tempDirs.make("capture-other-state-"),
+        MAX_STATE_DIR: tempDirs.make("capture-other-state-"),
       };
-      vi.stubEnv("AUROTRONE_STATE_DIR", sourceEnv.AUROTRONE_STATE_DIR);
+      vi.stubEnv("MAX_STATE_DIR", sourceEnv.MAX_STATE_DIR);
       const setup = await setupReefConversation();
       vi.useFakeTimers();
       const id = `state-${refused}`;
@@ -392,7 +392,7 @@ describe("conversation turn capture", () => {
           ],
           { env: refusalEnv },
         );
-        vi.stubEnv("AUROTRONE_STATE_DIR", ambientEnv.AUROTRONE_STATE_DIR);
+        vi.stubEnv("MAX_STATE_DIR", ambientEnv.MAX_STATE_DIR);
         pending.markReady();
         await expect(capture).resolves.toBe(refused !== "source");
         recordAgentDatabaseAdmissions([], { env: refusalEnv });
@@ -412,7 +412,7 @@ describe("conversation turn capture", () => {
 
   it("keeps the logical agent on a shared physical store across admission", async () => {
     const storePath = path.join(tempDirs.make("capture-shared-store-"), "shared.sqlite");
-    const physical = openAurotroneAgentDatabase({ agentId: "schema-owner", path: storePath });
+    const physical = openMaxAgentDatabase({ agentId: "schema-owner", path: storePath });
     const setup = await setupReefConversation({ agentId: "logical-agent", storePath });
     vi.useFakeTimers();
     const id = "shared-store-capture";
@@ -436,7 +436,7 @@ describe("conversation turn capture", () => {
     const setup = await setupReefConversation();
     const cfg = {
       session: { store: path.relative(resolveStateDir(), setup.storePath) },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const movedDirectory = tempDirs.make("capture-moved-cwd-");
     vi.useFakeTimers();
     const id = "relative-store-capture";
@@ -458,18 +458,18 @@ describe("conversation turn capture", () => {
 
   it("does not capture into a replacement shared-store owner with matching logical identities", async () => {
     const storePath = path.join(tempDirs.make("capture-replaced-store-"), "shared.sqlite");
-    openAurotroneAgentDatabase({ agentId: "original-owner", path: storePath });
+    openMaxAgentDatabase({ agentId: "original-owner", path: storePath });
     const setup = await setupReefConversation({ agentId: "logical-agent", storePath });
     vi.useFakeTimers();
     const id = "replaced-owner-capture";
     const pending = await registerCapture(setup, id);
     const capture = captureReply(setup, id);
     try {
-      await closeAurotroneAgentDatabasesAsync();
-      closeAurotroneAgentDatabasesForTest();
+      await closeMaxAgentDatabasesAsync();
+      closeMaxAgentDatabasesForTest();
       fs.renameSync(storePath, `${storePath}.retired`);
-      unregisterAurotroneAgentDatabase({ agentId: "original-owner", path: storePath });
-      openAurotroneAgentDatabase({ agentId: "replacement-owner", path: storePath });
+      unregisterMaxAgentDatabase({ agentId: "original-owner", path: storePath });
+      openMaxAgentDatabase({ agentId: "replacement-owner", path: storePath });
       const replacement = await setupReefConversation({ agentId: "logical-agent", storePath });
       await persistSentOperation({ ...replacement, operationId: id, outboundMessageId: id });
       pending.markReady();
@@ -501,7 +501,7 @@ describe("conversation turn capture", () => {
 
     await expect(
       capturePendingConversationTurnReply({
-        cfg: {} as AurotroneConfig,
+        cfg: {} as MaxConfig,
         ctx: {
           SessionKey: "agent:main:reef:direct:untrusted",
           ChatType: "direct",
@@ -570,7 +570,7 @@ describe("conversation turn capture", () => {
     expect(events).toContainEqual(
       expect.objectContaining({
         type: "custom",
-        customType: "aurotrone.conversation-turn-reply",
+        customType: "max.conversation-turn-reply",
         appendMode: "side",
         data: expect.objectContaining({
           turnId: operationId,
@@ -655,7 +655,7 @@ describe("conversation turn capture", () => {
       expect.objectContaining({ sessionId: setup.sessionId, sessionKey: setup.sessionKey }),
       expect.objectContaining({
         id: `conversation-turn-reply-${operationId}`,
-        customType: "aurotrone.conversation-turn-reply",
+        customType: "max.conversation-turn-reply",
         appendMode: "side",
       }),
       expect.any(Function),
@@ -763,12 +763,12 @@ describe("conversation turn capture", () => {
   });
 
   it("captures a threaded reply only for the exact conversation and message", async () => {
-    const stateDir = tempDirs.make("aurotrone-conversation-capture-");
+    const stateDir = tempDirs.make("max-conversation-capture-");
     const storePath = path.join(stateDir, "sessions.json");
     const scope = { agentId: "main", storePath };
     const sessionKey = "agent:main:discord:channel:ops-room:thread:user-context";
     const sessionId = "discord-thread-session";
-    const cfg = { session: { store: storePath } } as AurotroneConfig;
+    const cfg = { session: { store: storePath } } as MaxConfig;
     await sessionAccessor.upsertSessionEntryCore(
       { ...scope, sessionKey },
       {
@@ -845,7 +845,7 @@ describe("conversation turn capture", () => {
   });
 
   it("falls through without claiming when the inbound session cannot be resolved", async () => {
-    const stateDir = tempDirs.make("aurotrone-conversation-capture-");
+    const stateDir = tempDirs.make("max-conversation-capture-");
     const pending = registerPendingConversationTurn({
       agentId: "main",
       id: "turn-missing",
@@ -863,7 +863,7 @@ describe("conversation turn capture", () => {
 
     await expect(
       capturePendingConversationTurnReply({
-        cfg: { session: { store: path.join(stateDir, "sessions.json") } } as AurotroneConfig,
+        cfg: { session: { store: path.join(stateDir, "sessions.json") } } as MaxConfig,
         ctx: {
           SessionKey: "agent:main:reef:direct:missing",
           ChatType: "direct",

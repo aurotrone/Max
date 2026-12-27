@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import { redactSnapshotTestHints as mainSchemaHints } from "../../test/helpers/config/redact-snapshot-test-hints.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
@@ -12,7 +12,7 @@ import {
 import { replaceSensitiveValuesInRaw } from "./redact-snapshot.raw.js";
 import { makeSnapshot, restoreRedactedValues } from "./redact-snapshot.test-helpers.js";
 import { buildConfigSchemaCore } from "./schema.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 const apiKeyConfig = (apiKey: Record<string, unknown>, provider = "default") => ({
   models: { providers: { [provider]: { apiKey } } },
@@ -132,7 +132,7 @@ describe("redactConfigSnapshot", () => {
   });
 
   it("keeps raw text when runtime materialization adds undefined safe-bin fields", () => {
-    const sourceConfig = { tools: { exec: { mode: "full" } } } satisfies AurotroneConfig;
+    const sourceConfig = { tools: { exec: { mode: "full" } } } satisfies MaxConfig;
     const raw = JSON.stringify(sourceConfig);
     const runtimeConfig = materializeRuntimeConfig(structuredClone(sourceConfig));
     const snapshot = { ...makeSnapshot(sourceConfig, raw), config: runtimeConfig, runtimeConfig };
@@ -398,7 +398,7 @@ describe("restoreRedactedValues", () => {
   it("warns when a write restores a truncated array", async () => {
     const incoming = { plugins: { allow: ["source"] } };
     const original = { plugins: { allow: ["source", "second"] } };
-    const warnLogs = createWarnLogCapture("aurotrone-config-redaction-array-test");
+    const warnLogs = createWarnLogCapture("max-config-redaction-array-test");
     try {
       expect(restoreRedactedValues(incoming, original)).toEqual(incoming);
       expect(await warnLogs.findText("Redacted config array key plugins.allow[]")).toContain(

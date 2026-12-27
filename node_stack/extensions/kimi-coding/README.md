@@ -1,19 +1,19 @@
-# Aurotrone Kimi Coding Provider
+# Max Kimi Coding Provider
 
-Official Aurotrone provider plugin for Kimi Coding.
+Official Max provider plugin for Kimi Coding.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/kimi-provider
-aurotrone gateway restart
+max plugins install @max/kimi-provider
+max gateway restart
 ```
 
-See <https://docs.aurotrone.ai/providers/moonshot> for setup and configuration.
+See <https://docs.max.ai/providers/moonshot> for setup and configuration.
 
 ## Quota errors
 
-Kimi can return HTTP 403 when a weekly usage limit is exhausted. Aurotrone treats
+Kimi can return HTTP 403 when a weekly usage limit is exhausted. Max treats
 explicit weekly, seven-day, or quota-reset errors as rate limits. Wait for the
 provider's quota window to reset or use another configured provider; replacing a
 valid API key does not restore quota. Invalid keys and access restrictions keep
@@ -21,7 +21,7 @@ their authentication error handling.
 
 ## Catalog notes
 
-Model rows live in `aurotrone.plugin.json` under `modelCatalog.providers.kimi`.
+Model rows live in `max.plugin.json` under `modelCatalog.providers.kimi`.
 
 - `k3` serves up to 1M context, tier-gated server-side; `k3-256k` is the cheaper
   256K variant of the same weights. Both point at `moonshot/kimi-k3` through

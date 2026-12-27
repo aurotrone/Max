@@ -66,8 +66,8 @@ describe("BrowserPanel take control", () => {
   });
 
   it.each([
-    [{ target: "host", profile: "aurotrone" } as const, true],
-    [{ target: "node", node: "browser-node", profile: "aurotrone" } as const, false],
+    [{ target: "host", profile: "max" } as const, true],
+    [{ target: "node", node: "browser-node", profile: "max" } as const, false],
   ])("offers Take control after following a preferred tab on %o: %s", async (route, available) => {
     stubScreenshotMedia();
     const { controller } = panelScenario(undefined, undefined, {

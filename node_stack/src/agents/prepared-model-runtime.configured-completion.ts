@@ -1,8 +1,8 @@
 import {
   buildModelCatalogMergeKey,
   buildModelCatalogRef,
-} from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { findNormalizedProviderValue } from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/model-catalog-core/model-catalog-refs";
+import { findNormalizedProviderValue } from "@max/model-catalog-core/provider-id";
 import { isAbortError } from "../infra/abort-signal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";

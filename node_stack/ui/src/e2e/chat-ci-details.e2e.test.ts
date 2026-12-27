@@ -23,7 +23,7 @@ const DETAILS_METHOD = "controlUi.sessionPullRequests.checks";
 const headSha = "a".repeat(40);
 const automationSessionKey = "agent:main:dashboard:ci-proof";
 const automationSessionId = "ci-proof-incarnation";
-const prTarget = { owner: "aurotrone", repo: "aurotrone", number: 123456 };
+const prTarget = { owner: "max", repo: "max", number: 123456 };
 const automationTarget = {
   ...prTarget,
   agentId: "main",
@@ -56,13 +56,13 @@ const pullRequest: ControlUiSessionPullRequest = {
   ...prTarget,
   branch: "feature/ci-details",
   title: "Show CI jobs and steps in the chat popover",
-  url: "https://github.com/aurotrone/aurotrone/pull/123456",
+  url: "https://github.com/max/Max/pull/123456",
   state: "open",
   headSha,
   additions: 210,
   deletions: 30,
   checks: { state: "pending", passed: 6, failed: 0, running: 1, skipped: 17 },
-  checksUrl: "https://github.com/aurotrone/aurotrone/pull/123456/checks",
+  checksUrl: "https://github.com/max/Max/pull/123456/checks",
 };
 
 function detailFixture(
@@ -99,7 +99,7 @@ function detailFixture(
     conclusion: completed ? "failure" : undefined,
     completedAt: completed ? stamp(142) : undefined,
     startedAt: stamp(0),
-    detailsUrl: "https://github.com/aurotrone/aurotrone/actions/runs/100/job/11",
+    detailsUrl: "https://github.com/max/Max/actions/runs/100/job/11",
     steps: steps.map(({ name, start, end }, index) => ({
       number: index + 1,
       name,
@@ -126,7 +126,7 @@ function detailFixture(
       source: index === 5 ? "check" : "actions",
       startedAt: stamp(0),
       completedAt: stamp(42 + index * 10),
-      detailsUrl: "https://github.com/aurotrone/aurotrone/actions/runs/100/job/" + (20 + index),
+      detailsUrl: "https://github.com/max/Max/actions/runs/100/job/" + (20 + index),
       steps:
         index === 5
           ? undefined
@@ -238,7 +238,7 @@ async function setup(
 
 async function expandLinuxJob(page: Page) {
   const job = page
-    .locator("aurotrone-chat-ci-details details")
+    .locator("max-chat-ci-details details")
     .filter({ visible: true })
     .filter({ has: page.locator("summary", { hasText: "Tests — Linux" }) })
     .first();
@@ -324,7 +324,7 @@ suite.define(() => {
     const other = {
       ...pullRequest,
       number: 123457,
-      url: "https://github.com/aurotrone/aurotrone/pull/123457",
+      url: "https://github.com/max/Max/pull/123457",
     };
     await gateway.emitGatewayEvent(CONTROL_UI_SESSION_PULL_REQUESTS_CHANGED_EVENT, {
       sessions: {
@@ -369,7 +369,7 @@ suite.define(() => {
     const menu = await openDesktopPullRequestPage(row, "monitoring");
     await gateway.waitForRequest("cron.list", { match });
 
-    const monitoring = menu.locator("aurotrone-chat-ci-automation");
+    const monitoring = menu.locator("max-chat-ci-automation");
     const loading = monitoring.getByRole("status").filter({ hasText: /^Loading…$/ });
     const switches = monitoring.getByRole("switch");
     const shimmering = monitoring.locator(".chat-ci__automation-label.text-shimmer");
@@ -549,7 +549,7 @@ suite.define(() => {
     const jobLink = linuxJob.locator(".chat-ci__job-link");
     await jobLink.click({ trial: true });
     await jobLink.focus();
-    await polledCount(page.locator("aurotrone-tooltip[open]")).toBe(0);
+    await polledCount(page.locator("max-tooltip[open]")).toBe(0);
     if (mobile) {
       await page
         .locator(".chat-mobile-host__header")

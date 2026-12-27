@@ -27,23 +27,23 @@ describe("Claude CLI tool naming guidance", () => {
     const prompt = transformPrompt(TOOLING_PROMPT, ["message"]);
 
     expect(prompt?.startsWith(TOOLING_PROMPT)).toBe(true);
-    expect(prompt).toContain("`mcp__aurotrone__<name>`");
-    expect(prompt).toContain("ToolSearch `select:mcp__aurotrone__<name>`");
-    expect(prompt).toContain("`mcp__aurotrone__message(action=send)`");
+    expect(prompt).toContain("`mcp__max__<name>`");
+    expect(prompt).toContain("ToolSearch `select:mcp__max__<name>`");
+    expect(prompt).toContain("`mcp__max__message(action=send)`");
   });
 
   it.each([{ tools: undefined }, { tools: [] }])(
-    "leaves prompts unchanged without Aurotrone MCP tools (%j)",
+    "leaves prompts unchanged without Max MCP tools (%j)",
     ({ tools }) => {
       expect(transformPrompt(TOOLING_PROMPT, tools)).toBe(TOOLING_PROMPT);
     },
   );
 
-  it("omits message delivery guidance when only other Aurotrone MCP tools are exposed", () => {
+  it("omits message delivery guidance when only other Max MCP tools are exposed", () => {
     const prompt = transformPrompt(TOOLING_PROMPT, ["read"]);
 
-    expect(prompt).toContain("ToolSearch `select:mcp__aurotrone__<name>`");
-    expect(prompt).not.toContain("mcp__aurotrone__message");
+    expect(prompt).toContain("ToolSearch `select:mcp__max__<name>`");
+    expect(prompt).not.toContain("mcp__max__message");
     expect(prompt).not.toContain("SendMessage");
   });
 

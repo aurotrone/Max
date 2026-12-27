@@ -7,7 +7,7 @@ read_when:
   - You need to satisfy or configure security-sensitive pull request review
 ---
 
-Aurotrone CI runs on pushes to `main` that change a path outside `**/*.md` and
+Max CI runs on pushes to `main` that change a path outside `**/*.md` and
 `docs/**`, on every non-draft pull request, and on manual dispatch. Docs-only
 main pushes skip CI; mixed docs and code pushes still run it. Pull-request docs
 scoping is unchanged.
@@ -61,7 +61,7 @@ isolated owner.
 Every CI manual dispatch includes the full tooling family. Full Release
 Validation's `normal_ci` child dispatches CI on the frozen candidate, where
 `Run Node test shard` executes those unchanged tests before the regular release
-publication gate accepts the campaign. Aurotrone Release Checks and Plugin
+publication gate accepts the campaign. Max Release Checks and Plugin
 Prerelease are separate proof owners. This is candidate validation, not a test
 deferred until promotion. Direct human beta publication with approved
 preflight-only evidence remains an explicit existing exception to full-campaign
@@ -113,14 +113,14 @@ the job's uploaded artifacts.
 | `skills-python`                  | Ruff + pytest for Python-backed skills                                                                                                                                                                                                                                                                   | Python-skill-relevant changes                        |
 | `checks-windows`                 | Windows-specific process/path tests plus shared runtime import specifier regressions                                                                                                                                                                                                                     | Windows-relevant changes                             |
 | `macos-node`                     | Focused macOS TypeScript tests: launchd, Homebrew, runtime paths, packaging scripts, process-group wrapper                                                                                                                                                                                               | macOS-relevant changes                               |
-| `macos-swift`                    | Swift lint and build for the macOS app, plus tests for the app, shared AurotroneKit, and standalone Swabble package                                                                                                                                                                                       | macOS-relevant changes                               |
+| `macos-swift`                    | Swift lint and build for the macOS app, plus tests for the app, shared MaxKit, and standalone Swabble package                                                                                                                                                                                       | macOS-relevant changes                               |
 | `ios-build`                      | Debug build and Swift lint smoke; hourly main runs native tests; full manual CI also adds a Release device phase                                                                                                                                                                                         | iOS/capture changes and full manual CI               |
 | `ios-screenshot-capture`         | One simulator build with the locked Ruby/Fastlane bundle, followed by all four iPhone captures, four 13-inch iPad captures, and one Watch capture. Phase timings and hardware diagnostics remain available.                                                                                              | Screenshot-input changes and full manual CI          |
-| `ios-screenshot-evidence`        | Hosted reducer that verifies exact artifact/family topology, digests, one successful Aurotrone-managed capture per screenshot, and run provenance before publishing the release screenshot artifact; replacement attempts cannot turn failed captures into passing evidence                               | After the combined screenshot capture                |
+| `ios-screenshot-evidence`        | Hosted reducer that verifies exact artifact/family topology, digests, one successful Max-managed capture per screenshot, and run provenance before publishing the release screenshot artifact; replacement attempts cannot turn failed captures into passing evidence                               | After the combined screenshot capture                |
 | `android`                        | Phone and Wear unit tests, debug builds, Android lint, and Kotlin lint                                                                                                                                                                                                                                   | Android-relevant changes                             |
 | `android-screenshots`            | Phone and Wear emulator captures using the same script as Play Store releases, with scene readiness and JPEG validation; retains images and synthetic fixture diagnostics                                                                                                                                | Screenshot-input PRs and full manual CI              |
-| `aurotrone/ci-gate`               | Final aggregate: requires preflight and security; rejects selected skips and every downstream failure or cancellation                                                                                                                                                                                    | Every non-draft CI run                               |
-| `aurotrone-performance`           | Separate workflow: daily/on-demand QA Lab runtime performance reports with mock-provider, deep-profile, and GPT 5.6 live lanes                                                                                                                                                                           | Scheduled and manual dispatch                        |
+| `max/ci-gate`               | Final aggregate: requires preflight and security; rejects selected skips and every downstream failure or cancellation                                                                                                                                                                                    | Every non-draft CI run                               |
+| `max-performance`           | Separate workflow: daily/on-demand QA Lab runtime performance reports with mock-provider, deep-profile, and GPT 5.6 live lanes                                                                                                                                                                           | Scheduled and manual dispatch                        |
 | `docs-external-links`            | Separate workflow: Docs External Link Audit checks external documentation links with lychee and uploads a report; it reports findings without failing, so it never blocks a pull request                                                                                                                 | Scheduled and manual dispatch                        |
 
 A reducer-only rerun can reuse the successful combined screenshot capture from an earlier attempt of the same run. The reducer still requires matching source and workflow SHAs, run ID, pinned tooling, artifact digests, and successful captures. All three families must come from one capture attempt. The final manifest preserves that producer attempt and records the reducer attempt separately; future-attempt artifacts remain invalid.
@@ -129,7 +129,7 @@ Android screenshot capture runs phone and Wear serially on `ubuntu-24.04`, using
 the shared Android toolchain action's API 36 phone and API 34 Wear images and KVM
 setup. It calls `pnpm android:screenshots`, the script also invoked by the Android
 Fastlane release lane, without signing or store credentials. Capture failures,
-cancellations, and selected skips fail `aurotrone/ci-gate`. Artifacts retain JPEGs,
+cancellations, and selected skips fail `max/ci-gate`. Artifacts retain JPEGs,
 source/hash manifests, UI dumps, activity starts, and emulator/app diagnostics for
 14 days, including available evidence from failed captures.
 
@@ -167,7 +167,7 @@ Native Bun test-runner qualification remains limited to its verified inventory;
 other files use Vitest on Bun.
 
 Every selected Bun process checks its revision against
-`scripts/lib/aurotrone-bun.json` before launch. Missing or upstream Bun fails with
+`scripts/lib/max-bun.json` before launch. Missing or upstream Bun fails with
 the job identity and setup instruction. The existing `setup-test-bun` action
 installs the pinned fork for jobs that need it.
 
@@ -205,7 +205,7 @@ The following direct-entrypoint lanes still use Node and remain follow-up work:
 | `docker-seed-e2e`                                            | Install the fork inside the test images and thread selection through container entrypoints.                                      |
 | Plugin prerelease Node/static shards                         | Route test commands individually; keep compiler, package, and static checks with their existing owners.                          |
 | `node-runtime-compat` / `node-runtime-conformance`           | Preserve the intentional Node/Rust compatibility matrix; define separate Bun proof rather than replacing it.                     |
-| `aurotrone-performance`                                       | Add runtime identity to benchmark artifacts, isolate runs, and compare matching workloads before changing performance baselines. |
+| `max-performance`                                       | Add runtime identity to benchmark artifacts, isolate runs, and compare matching workloads before changing performance baselines. |
 
 The protected cache warmer continues to publish its existing Node/Bun inventory.
 Timing learning, refit, and refresh distinguish runtime jobs from legacy
@@ -221,11 +221,11 @@ selected; the shared full-dispatch plan continues to use combined-policy costs.
 The complete `dual-all` Node pass continues to share ordinary Node history.
 
 Five paired main trials established the switch: runs
-[38870726251](https://github.com/aurotrone/aurotrone/actions/runs/38870726251),
-[38902779924](https://github.com/aurotrone/aurotrone/actions/runs/38902779924),
-[38989076752](https://github.com/aurotrone/aurotrone/actions/runs/38989076752),
-[39034539771](https://github.com/aurotrone/aurotrone/actions/runs/39034539771), and
-[39042099307](https://github.com/aurotrone/aurotrone/actions/runs/39042099307).
+[38870726251](https://github.com/max/Max/actions/runs/38870726251),
+[38902779924](https://github.com/max/Max/actions/runs/38902779924),
+[38989076752](https://github.com/max/Max/actions/runs/38989076752),
+[39034539771](https://github.com/max/Max/actions/runs/39034539771), and
+[39042099307](https://github.com/max/Max/actions/runs/39042099307).
 Bun/Node aggregate wall-time ratios ranged from 0.727 to 0.752 across roughly
 400 paired Linux shards; the fifth trial had no incomplete shards. Individual
 families can still be slower on Bun, so comparisons retain per-shard results.
@@ -242,15 +242,15 @@ use independent runtime jobs; UI and historical combined jobs retain their seria
 interpretation. A silence-watchdog failure or exhausted budget remains failed or
 incomplete evidence and is never treated as a timing sample.
 
-CI's `setup-test-bun` action consumes `scripts/lib/aurotrone-bun.json` through
-`scripts/stage-aurotrone-bun.sh`, the same owner used by the macOS and Tauri apps.
+CI's `setup-test-bun` action consumes `scripts/lib/max-bun.json` through
+`scripts/stage-max-bun.sh`, the same owner used by the macOS and Tauri apps.
 Every pin bump requires **both** the paired CI Bun-lane replay and Bun-only smoke,
 and the macOS runtime checks plus two-binary test set, against the same published
 fork tag. Neither app nor CI advances if either gate fails; Linux-only runtime
 regressions stop the shared repin too. Preserve the last jointly admitted tag
 and attach exact-tag evidence to the repin PR. Publication alone is not admission.
 Shared pin/stager changes select macOS, Linux companion, and Bun test lanes.
-See [the shared pin schema and regeneration](https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mac/dev-setup.md#shared-bun-pin-and-repin-gate).
+See [the shared pin schema and regeneration](https://github.com/max/Max/blob/main/contributing/platforms/mac/dev-setup.md#shared-bun-pin-and-repin-gate).
 
 Linux test shards select Bun through `scripts/lib/ci-test-runtime.mts`. The
 ordinary unit-fast lane partitions its existing file inventory: Node diagnostic
@@ -339,9 +339,9 @@ Node seed, with separate transform-cache leaves.
 The same owner sets `MIMALLOC_PURGE_HOLES_MIN_INTERVAL=1000` to reduce allocator
 scavenger work between short UI updates; normal reclamation and default heaps remain enabled.
 
-The test-runtime setup action installs a checksum-pinned prerelease of `aurotrone/bun`
+The test-runtime setup action installs a checksum-pinned prerelease of `max/bun`
 only for jobs that need it. The source commit, archive checksum, and executable
-checksum live together in `scripts/lib/aurotrone-bun.json`, shared by CI and the apps.
+checksum live together in `scripts/lib/max-bun.json`, shared by CI and the apps.
 The shared stager checks the release zip and manifest against `SHA256SUMS`, then checks
 the extracted executable against the manifest. Independent archive and executable
 pins keep the selected bytes fixed even if release metadata changes.
@@ -352,25 +352,25 @@ retaining the idle handoff for polls that can block.
 
 The pinned build pairs Bun `d55c6cad7db88362d72d904b45f0208a876788dc` with WebKit
 `3357f9d63e6dd87a53f2aade723482130a55c0cd` in prerelease
-`aurotrone-v1.4.5-20261204-d55c6cad7d-webkit-3357f9d63e`.
+`max-v1.4.5-20261204-d55c6cad7d-webkit-3357f9d63e`.
 
 It includes the eMudhra compromised-key blocklist and checks current trust before
 accepting saved TLS sessions. QUIC clients recheck saved-session authorization,
 and QUIC servers defer early application data until current client-certificate
-authorization succeeds ([fork change #213](https://github.com/aurotrone/bun/pull/213)).
+authorization succeeds ([fork change #213](https://github.com/max/bun/pull/213)).
 These checks retain rejection when an affected certificate is added as an extra
 or explicit CA. Stock Bun 1.4.4's full-handshake blocklist alone does not provide
 these session and early-data repairs. Native macOS ARM64 incident, session, and
 product verification was performed on the October build that introduced the
-repair. The [December release run](https://github.com/aurotrone/bun/actions/runs/47277867250)
+repair. The [December release run](https://github.com/max/bun/actions/runs/47277867250)
 covers build and smoke checks on all six targets and Windows compatibility
 checks on x64 and ARM64.
 
 It restores SNI set with `tlsSocket.setServername()` before connecting, including
-with `autoSelectFamily` ([fork change #197](https://github.com/aurotrone/bun/pull/197)).
+with `autoSelectFamily` ([fork change #197](https://github.com/max/bun/pull/197)).
 Large single-recipient Worker Buffer messages avoid redundant serialized copies
 while preserving ordinary cloning and multi-recipient behavior
-([fork change #211](https://github.com/aurotrone/bun/pull/211)).
+([fork change #211](https://github.com/max/bun/pull/211)).
 
 It includes the upstream Bun sync through `a8fcd319`, including native
 lint/format performance improvements and `--no-script` to bypass package scripts.
@@ -409,7 +409,7 @@ It retains deferred VM bytecode generation, integral heap-sampling byte sizes,
 inspector snapshot cleanup, and the previous worker heap-cap, module-resolution,
 test-deadline, GC cadence, and idle-worker fixes. The release publishes
 Darwin/Linux targets and Authenticode-signed Windows x64/arm64 targets from the
-Aurotrone Foundation. Darwin executables remain Developer ID signed and notarized;
+Max Foundation. Darwin executables remain Developer ID signed and notarized;
 the shared pin records Windows targets as signed and not test-only.
 
 The build adds an adaptive, bounded `node:vm` compilation cache for large module
@@ -484,7 +484,7 @@ measure setup separately from the test body.
 
 Preflight's manifest bootstrap uses the exact `NODE_VERSION` pin in `ci.yml`
 (24.24.0). Unlike the repository helper, `actions/setup-node` can satisfy a
-`24.x` request from an older cached patch below Aurotrone's support floor.
+`24.x` request from an older cached patch below Max's support floor.
 
 CI's execution version does not define the supported user runtime matrix.
 `package.json` accepts Node 24.16.0+ on 24.x and Node 26.1.0+; CI exercises the recommended
@@ -518,7 +518,7 @@ and failure; test timeouts, assertions, and diagnostic collection stay unchanged
 
 `macos-swift (tests)` builds and runs the app's complete default- and named-profile
 test partitions with coverage. `macos-swift (packages)` independently runs the
-AurotroneKit Talk-trait opt-out build, AurotroneKit tests, and Swabble tests. These
+MaxKit Talk-trait opt-out build, MaxKit tests, and Swabble tests. These
 separate package graphs previously ran before the app build in one job; a hosted
 baseline spent 7m57s on them in a 21m48s job. Separating them gives app compilation
 and tests their own budget without removing coverage or increasing
@@ -672,10 +672,10 @@ selected Docker scenarios, runner, and timeout do not change. The same final CI
 gate remains required for both paths.
 
 Main, including hourly `validation_tier=main` dispatches, prepares its smoke tarball with `pnpm build:ci-artifacts` followed by
-`scripts/package-aurotrone-for-docker.mjs --skip-build`. This retains all runtime
+`scripts/package-max-for-docker.mjs --skip-build`. This retains all runtime
 JavaScript, plugin assets, Control UI, metadata, and public SDK declarations;
 the shared packer still runs its complete tarball integrity check. The
-scheduler consumes that tarball through `AUROTRONE_CURRENT_PACKAGE_TGZ` without
+scheduler consumes that tarball through `MAX_CURRENT_PACKAGE_TGZ` without
 rebuilding it. Full Release Validation children use the same smoke package;
 ordinary full-tier manual CI retains the declaration-complete full package build.
 
@@ -693,11 +693,11 @@ Main, release, and ordinary manual CI retain serial weighted admission. Pull req
 exact-head fallback dispatches do not select this proof. Installed-driver
 upgrade coverage remains required on every admitted upstream main run and
 ordinary manual/release CI; the existing infrastructure timeout stays unchanged.
-The job is part of `aurotrone/ci-gate`. It uses at most one runner registration per
+The job is part of `max/ci-gate`. It uses at most one runner registration per
 selected run; widening survivor selection does not increase the full-inventory
 registration cap, job count, or matrix fanout.
 
-The combined macOS Periphery workflow owns automatic iOS and macOS dead-code checks. Each selected platform builds one Swift index for separate app and shared AurotroneKit scans, with independent reports and enforcement. App scans enforce zero findings; a shared declaration is reported only when Periphery emits the same Swift USR from both consumers. The iOS and shared AurotroneKit workflows remain manual entrypoints for their respective scans. The generated `GenerateGatewayProtocol/GatewayModels.swift` build-plugin output is retained as generator-owned code rather than treated as app-local dead code. The shared scan and native CI jobs install the filtered gateway-protocol generator dependencies alongside their existing native asset dependencies; CodeQL installs the same generator dependencies before its Swift build.
+The combined macOS Periphery workflow owns automatic iOS and macOS dead-code checks. Each selected platform builds one Swift index for separate app and shared MaxKit scans, with independent reports and enforcement. App scans enforce zero findings; a shared declaration is reported only when Periphery emits the same Swift USR from both consumers. The iOS and shared MaxKit workflows remain manual entrypoints for their respective scans. The generated `GenerateGatewayProtocol/GatewayModels.swift` build-plugin output is retained as generator-owned code rather than treated as app-local dead code. The shared scan and native CI jobs install the filtered gateway-protocol generator dependencies alongside their existing native asset dependencies; CodeQL installs the same generator dependencies before its Swift build.
 
 All four scans use `scripts/install-periphery.sh` to install the checksum-pinned Periphery 3.8.0 OSS release, including its adjacent `libIndexStore.dylib`, in a dedicated runner-temporary directory. The installer rejects download, checksum, and version failures without falling back to Homebrew. Installer changes automatically select the iOS and combined macOS workflows, including both shared consumers.
 
@@ -715,7 +715,7 @@ small set of security policy and enforcement files that require SecOps approval.
 | SecOps-owned files in `.github/CODEOWNERS` | Independent SecOps code-owner approval                                   | Independent SecOps code-owner approval                                                              |
 
 The **Security Review** workflow runs both guards from trusted repository code.
-It publishes a commit status named `aurotrone/ci-gate` that requires both the
+It publishes a commit status named `max/ci-gate` that requires both the
 applicable approvals and a successful native CI gate from the latest applicable
 CI run for the current PR head. Completed, wholly skipped pull-request runs do
 not replace substantive CI runs. Newer running, failed, or canceled runs still
@@ -761,7 +761,7 @@ three hours before the window relies on its own completion delivery; if that is
 lost, a new push or a Security Review rerun recovers it.
 
 The resolver reads each head's status history in reverse chronological order and
-uses only the newest `aurotrone/ci-gate` status from `github-actions[bot]` with creator
+uses only the newest `max/ci-gate` status from `github-actions[bot]` with creator
 type `Bot`. Other publishers are ignored. It schedules normal review when that
 Actions-owned status is missing, older than CI completion, or pending. Only a
 non-pending status created at or after CI completion is settled and stops
@@ -843,7 +843,7 @@ Security Review first reads the selected CI attempt's jobs at page sizes of 100,
 then 50, then 25 when larger pages fail. Complete, consistent attempt evidence determines
 the result without consulting the Checks API, including a failed or missing gate.
 If enumeration cannot complete, the review refreshes the run before looking up
-checks named `aurotrone/ci-gate` in its check suite and reading their native Actions
+checks named `max/ci-gate` in its check suite and reading their native Actions
 jobs. Exactly one job must belong to the selected attempt and have completed
 successfully. An incomplete list, an unreadable historical job, an unrelated job,
 or a same-named commit status cannot authorize success. The review rereads the
@@ -890,7 +890,7 @@ output skips enforcement and omits the unused CI handoff. Otherwise, preparation
 accumulates verified CI observations across retries, then writes exactly one
 `ci_observations` snapshot to `GITHUB_OUTPUT` after the entire evaluation settles,
 including failure or recovery exhaustion. Final
-enforcement receives that output as `AUROTRONE_SECURITY_REVIEW_CI_OBSERVATIONS`, so
+enforcement receives that output as `MAX_SECURITY_REVIEW_CI_OBSERVATIONS`, so
 it cannot forget a newer run or attempt after preparation fails. The same trusted
 checkout produces and consumes this job-local, current-head handoff: it contains
 only numeric run identities and attempt floors plus verified wholly skipped
@@ -908,7 +908,7 @@ so a recovered mismatch does not leave an earlier step red.
 A persistent mismatch fails the review and reports the expected, returned, and
 current file counts.
 
-The **Security Sensitive Guard** publishes `aurotrone/security-sensitive-review`.
+The **Security Sensitive Guard** publishes `max/security-sensitive-review`.
 Its inventory in `.github/security-review-policy.yml` covers Gateway
 authentication, pairing and permissions; credentials, secrets and redaction;
 sandbox and execution policies; product security checks; and `.gitignore`.
@@ -916,7 +916,7 @@ Ordinary documentation, tests, and test support do not trigger this inventory.
 Renames inspect both the old and new paths so moving a sensitive file does not
 remove its review requirement.
 
-The **Dependency Guard** publishes `aurotrone/dependency-review` and retains its
+The **Dependency Guard** publishes `max/dependency-review` and retains its
 dependency classification and lockfile autoscrub behavior. Dependency removals
 that already qualify as informational remain informational.
 Maintain authors need no additional dependency approval when every dependency-sensitive
@@ -950,7 +950,7 @@ edit qualifies:
   `packages/{ai,gateway-client,gateway-protocol}/package.json`, or
   `extensions/*/package.json` files (exactly one extension directory).
 
-Old and new release versions must satisfy the Aurotrone release-version parser,
+Old and new release versions must satisfy the Max release-version parser,
 including alpha, beta, and correction forms; decreases and divergence are allowed.
 Unrelated source and unprotected metadata edits may coexist.
 
@@ -962,12 +962,12 @@ also requires approval. Existing removal-only behavior and broader Admin/SecOps
 author exemptions remain. Workflow and native merge admission share this classification
 against the PR merge base.
 
-All versions of controlled `@aurotrone/*` packages and the exact names
-`@aurotrone/lobster`, `acpx`, `auropdf`, `libopus-wasm`, `aurotrone`, and `rastermill`
+All versions of controlled `@max/*` packages and the exact names
+`@max/lobster`, `acpx`, `auropdf`, `libopus-wasm`, `max`, and `rastermill`
 bypass the release-age cooldown, regardless of PR author. The exemptions live in
 `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. Other internally developed
 packages outside the controlled scope need a reviewed exact-name exemption after
-verifying Aurotrone project ownership and npm publishing control. A maintainer's
+verifying Max project ownership and npm publishing control. A maintainer's
 unrelated packages do not qualify automatically. New packages still require
 approval. Existing third-party exemptions remain; other third-party dependencies,
 including dependencies of internal packages, retain their cooldown.
@@ -999,7 +999,7 @@ change. Approval decisions and dependency graph analysis remain in JavaScript.
 
 Both guards use current GitHub authority. Sensitive product changes retain the
 `maintain` or `admin` author exemption and command approval. Dependency changes
-require repository `admin` access or active membership in `@aurotrone/aurotrone-secops`,
+require repository `admin` access or active membership in `@max/max-secops`,
 except for the Maintain-author routine-update exemption above. Maintain commenters
 cannot approve another author's dependency changes; organization membership alone
 is insufficient.
@@ -1080,7 +1080,7 @@ manual dispatches or manual reruns.
 Merging workflow files does not enable GitHub merge protection. After the
 workflow and the reviewed CODEOWNERS inventory are on the default branch:
 
-1. Keep `aurotrone/ci-gate` required and bound to the GitHub Actions app. Preserve
+1. Keep `max/ci-gate` required and bound to the GitHub Actions app. Preserve
    the existing maintainer bypass and leave **Require branches to be up to date**
    disabled. The two review statuses remain visible without separate required-check entries.
 2. Verify the native CI check and security review commit status on a PR's current
@@ -1088,7 +1088,7 @@ workflow and the reviewed CODEOWNERS inventory are on the default branch:
    Confirm approval updates do not start another test run.
 3. In a separate ruleset with no bypass actors, enable **Require a pull request**,
    **Require review from Code Owners**, and **Dismiss stale pull request
-   approvals when new commits are pushed**. Verify that `aurotrone-secops` is
+   approvals when new commits are pushed**. Verify that `max-secops` is
    eligible for code ownership and that its approval is required for the hard
    inventory. Keep the general required approval count at zero if ordinary
    unowned changes should retain their existing review policy; code-owner review
@@ -1108,8 +1108,8 @@ automation account, and SecOps-owned-path cases before declaring enforcement act
 3. `build-artifacts` and the locale checks overlap with the fast Linux lanes. Control UI and native app source PRs exclude generated locale snapshots/resources; their serialized refresh workflows repair and auto-merge isolated generated PRs in the background. Control UI refreshes run daily at 04:23 UTC, after a release is published, or on manual dispatch. Relevant pushes to `main` check whether to disarm auto-merge on an outdated translation PR. Translations on `main` can lag behind English until a generated PR merges. The exact release candidate must pass the generated-artifact checks in npm preflight before publication. Source CI still blocks stale source inventories and unsafe localization calls. Generated PRs, manual CI, and release prep enforce full translated/platform-generated parity. Upstream `release/YYYY.M.PATCH` branches may include release-prep locale repairs with the other generated release output.
 4. Baseline ratchets and selected Node test shards start independently after preflight. Node rows consume the manifest, not ratchet outputs. `ci-gate` still requires every selected ratchet to pass; a failed ratchet leaves sibling jobs running. Frozen targets retain their existing ratchet selection.
 5. Current plans with guards run `check:coercion-helpers` there once; fast-only plans retain its standalone row. Other platform and runtime lanes fan out independently: `checks-fast-core` (including startup corpus), `checks-fast-contracts-plugins`, `checks-fast-contracts-channels`, `checks-windows`, `macos-node`, `macos-swift`, `ios-build`, `ios-screenshot-capture`, and `android`.
-6. PR jobs and independent check steps keep running after failures, including forks and reruns. `check-plan` materializes its outputs before running required global guards; consumers need those outputs rather than a green guard result. Prepared SDK and candidate-package consumers likewise need the uploaded artifact, rather than every check in the producer job passing. Independent shell checks collect every exit and then fail together. Node projects, static compiler groups, lint, documentation checks, and Docker seed lanes finish their selected inventory. Setup/build/plan failures still prevent consumers of missing data, and contract envelopes stop after failure to avoid admitting another envelope before safe cleanup. Cancellation, watchdogs, and timeouts remain deliberate stops. Failing runs take longer and consume more runner time; selection, names, runner counts, and concurrency stay unchanged. `pr-failure-report` waits for the planned jobs, then uses `ci-known-main-red.mjs` to compare every failed or timed-out job with the same name/shard in the newest completed scheduled `ci.yml` run on main. A matching failed job is **pre-existing**, with matching signatures required wherever the existing Node or static evidence helpers support comparison. Other jobs identify their job-name-only match in the reason; check the failing tests against main before attributing those failures. A main pass or different failure signature is **new**. A missing, canceled, unplanned, or otherwise incomparable main job is **unknown**; unavailable supported evidence never implies a match. Detected build-verifier or lint-mode scope differences are **unknown**; the reason notes when selected scope was not compared. The compact summary links the main run and job and is copied into `aurotrone/ci-gate`'s summary and log. JSON output exposes `job`, `conclusion`, `class`, `mainRunId`, `mainJobId`, and `reason` for scripts and agents. Reporting keeps the existing runner routes and fanout budget; it never cancels work.
-7. `aurotrone/ci-gate` waits for every selected lane and the failure report. Preflight and security must succeed; downstream jobs may skip only when unselected by the manifest and existing event, runner, and compatibility conditions. Unexpected selected skips, failures, and cancellations retain their existing gate semantics, including the known-main-red allowance below. Classification alone does not make a failed gate pass. Superseded runs keep their existing concurrency behavior.
+6. PR jobs and independent check steps keep running after failures, including forks and reruns. `check-plan` materializes its outputs before running required global guards; consumers need those outputs rather than a green guard result. Prepared SDK and candidate-package consumers likewise need the uploaded artifact, rather than every check in the producer job passing. Independent shell checks collect every exit and then fail together. Node projects, static compiler groups, lint, documentation checks, and Docker seed lanes finish their selected inventory. Setup/build/plan failures still prevent consumers of missing data, and contract envelopes stop after failure to avoid admitting another envelope before safe cleanup. Cancellation, watchdogs, and timeouts remain deliberate stops. Failing runs take longer and consume more runner time; selection, names, runner counts, and concurrency stay unchanged. `pr-failure-report` waits for the planned jobs, then uses `ci-known-main-red.mjs` to compare every failed or timed-out job with the same name/shard in the newest completed scheduled `ci.yml` run on main. A matching failed job is **pre-existing**, with matching signatures required wherever the existing Node or static evidence helpers support comparison. Other jobs identify their job-name-only match in the reason; check the failing tests against main before attributing those failures. A main pass or different failure signature is **new**. A missing, canceled, unplanned, or otherwise incomparable main job is **unknown**; unavailable supported evidence never implies a match. Detected build-verifier or lint-mode scope differences are **unknown**; the reason notes when selected scope was not compared. The compact summary links the main run and job and is copied into `max/ci-gate`'s summary and log. JSON output exposes `job`, `conclusion`, `class`, `mainRunId`, `mainJobId`, and `reason` for scripts and agents. Reporting keeps the existing runner routes and fanout budget; it never cancels work.
+7. `max/ci-gate` waits for every selected lane and the failure report. Preflight and security must succeed; downstream jobs may skip only when unselected by the manifest and existing event, runner, and compatibility conditions. Unexpected selected skips, failures, and cancellations retain their existing gate semantics, including the known-main-red allowance below. Classification alone does not make a failed gate pass. Superseded runs keep their existing concurrency behavior.
 
 Ordinary PR behavior jobs follow test ownership independently of the static,
 compiler, and build gates. When a production module has a named test family,
@@ -1163,9 +1163,9 @@ merge tree may have changed. Per-PR concurrency coalesces pending work and cance
 superseded work; CI does not turn a previous head-only success into skipped tests
 on a different merge tree.
 
-To retranslate every Control UI or native app string, dispatch **Control UI Locale Refresh** or **Native App Locale Refresh** from `main` with `full_refresh=true`. Ordinary runs remain incremental. Both workflows read the primary and fallback models from the `AUROTRONE_I18N_MODEL` and `AUROTRONE_I18N_FALLBACK_MODEL` GitHub secrets, using the existing translation OpenAI API key. Only an explicit `model_not_found` provider error selects the fallback; authentication, quota, and network failures do not. Generated metadata and public diagnostics omit model identifiers.
+To retranslate every Control UI or native app string, dispatch **Control UI Locale Refresh** or **Native App Locale Refresh** from `main` with `full_refresh=true`. Ordinary runs remain incremental. Both workflows read the primary and fallback models from the `MAX_I18N_MODEL` and `MAX_I18N_FALLBACK_MODEL` GitHub secrets, using the existing translation OpenAI API key. Only an explicit `model_not_found` provider error selects the fallback; authentication, quota, and network failures do not. Generated metadata and public diagnostics omit model identifiers.
 
-The merge coordinator may reuse an authenticated successful `aurotrone/ci-gate`
+The merge coordinator may reuse an authenticated successful `max/ci-gate`
 for the same pull-request head for up to 24 hours. This avoids rewriting a
 contributor branch after unrelated `main` changes. The reusable result does not
 replace the separate strict, App-owned test-merge check against current `main`.
@@ -1173,7 +1173,7 @@ A later pending or failed rerun does not erase an earlier successful result for
 that unchanged head during the freshness window.
 Reusing a CI check does not replace the current security review commit status.
 
-The default-branch ruleset requires the GitHub Actions-owned `aurotrone/ci-gate`
+The default-branch ruleset requires the GitHub Actions-owned `max/ci-gate`
 context. Repository maintainers and admins retain their CI bypass, including
 for missing command approvals. Normal pull-request merges use the gate. The
 separate code-owner ruleset requires a PR and the applicable owner approval even
@@ -1213,7 +1213,7 @@ Gradle writes XML can leave no artifact; the upload warns without replacing the
 original failure. The artifact contains only phone and Wear unit-test XML, not
 dependency caches or application build outputs.
 
-In `aurotrone/aurotrone`, current-target QA smoke parts on PRs, pushes, and schedules share one
+In `max/Max`, current-target QA smoke parts on PRs, pushes, and schedules share one
 `qa-smoke-runtime` producer within the same workflow attempt. The private archive carries runtime outputs, generated
 assets, and original build stamps, without installed dependencies. Consumers
 verify the checkout, private build mode, Node/platform, and native input
@@ -1294,7 +1294,7 @@ builds. The orchestrator passes the resolved heap budget to every child process,
 including the SDK declaration writer, so local builds do not depend on CI's
 `NODE_OPTIONS` setting. The existing policy accounts for host and cgroup limits
 and reserves native-memory headroom. If the default budget cannot fit the build,
-it stops before build steps or cache restoration; `AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB`
+it stops before build steps or cache restoration; `MAX_TSDOWN_MAX_OLD_SPACE_MB`
 remains the explicit operator override for attempting a different budget.
 
 ## Control UI size budgets
@@ -1365,5 +1365,5 @@ artifacts remain errors in report-only mode.
 
 ## Related
 
-- [Install overview](https://docs.aurotrone.ai/install)
-- [Release channels](https://docs.aurotrone.ai/install/development-channels)
+- [Install overview](https://docs.max.ai/install)
+- [Release channels](https://docs.max.ai/install/development-channels)

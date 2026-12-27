@@ -1,4 +1,4 @@
-import type { ToolRepeatableTarget } from "@aurotrone/agent-core";
+import type { ToolRepeatableTarget } from "@max/agent-core";
 import { classifyAgentToolSource } from "../plugins/tool-metadata.js";
 import type { ToolSearchCatalogEntry } from "./tool-search-types.js";
 import type { AnyAgentTool } from "./tools/common.js";
@@ -19,7 +19,7 @@ export function createFamilyVisibility(params: {
 }): (tool: AnyAgentTool) => boolean {
   const coreFamily = (tool: AnyAgentTool) => {
     const { source, sourceName } = classifyAgentToolSource(tool);
-    return source === "aurotrone" && sourceName === "core"
+    return source === "max" && sourceName === "core"
       ? CORE_TOOL_CATALOG_FAMILY.get(tool.name)
       : undefined;
   };
@@ -51,7 +51,7 @@ export function dispatchRepeatable(
   const targets: Record<string, ToolRepeatableTarget> = {};
   const aliases: Record<string, string> = {};
   for (const { id, name, source, tool } of entries) {
-    const repeatable = source === "aurotrone" && "repeatable" in tool ? tool.repeatable : undefined;
+    const repeatable = source === "max" && "repeatable" in tool ? tool.repeatable : undefined;
     if (repeatable === undefined) {
       continue;
     }

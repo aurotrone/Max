@@ -17,15 +17,15 @@ import * as migrationRun from "../infra/session-sqlite-migration-manifest.js";
 import { resolveTargetSqlitePath } from "../infra/session-sqlite-migration-readers.js";
 import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   collectRecoveryInventory,
   protectRecoveryDependencies,
@@ -48,7 +48,7 @@ function recoveryGraph(transcripts: number) {
   const target: SessionSqliteMigrationTargetManifest = {
     agentId: "main",
     storePath: "/synthetic/sessions/sessions.json",
-    sqlitePath: "/synthetic/agent/aurotrone-agent.sqlite",
+    sqlitePath: "/synthetic/agent/max-agent.sqlite",
     issues: [],
     validationBeforeArchive: "passed",
     completedMoves: [],
@@ -87,7 +87,7 @@ function recoveryGraph(transcripts: number) {
   return { target, refs, artifacts };
 }
 
-function createRetainedDuplicateArchives(state: AurotroneTestState) {
+function createRetainedDuplicateArchives(state: MaxTestState) {
   const sessions = state.sessionsDir();
   fs.mkdirSync(sessions, { recursive: true });
   const storePath = path.join(sessions, "sessions.json");
@@ -128,36 +128,36 @@ function createRetainedDuplicateArchives(state: AurotroneTestState) {
   };
 }
 
-async function retainDatabase(state: AurotroneTestState, agentId: string) {
+async function retainDatabase(state: MaxTestState, agentId: string) {
   const { env } = state;
-  const sqlitePath = path.join(state.agentDir(agentId), "aurotrone-agent.sqlite");
-  openAurotroneAgentDatabase({ agentId, path: sqlitePath, env });
+  const sqlitePath = path.join(state.agentDir(agentId), "max-agent.sqlite");
+  openMaxAgentDatabase({ agentId, path: sqlitePath, env });
   const operationId = `retain-${agentId}`;
   beginAgentDeletionJournal(
     {
       agentId,
       operationId,
       agentDir: path.dirname(sqlitePath),
-      workspaceDir: path.join(env.AUROTRONE_STATE_DIR!, `workspace-${agentId}`),
+      workspaceDir: path.join(env.MAX_STATE_DIR!, `workspace-${agentId}`),
       sessionsDir: state.sessionsDir(agentId),
       deleteFiles: false,
     },
     { env },
   );
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     (database) => completeAgentDeletionJournalInDatabase(database, agentId, operationId),
     { env },
   );
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
 }
 
 it.skipIf(process.platform === "win32").each(["import", "publication"] as const)(
   "refuses a held database symlink into selected sidecars before %s",
   async (entrypoint) => {
-    await withAurotroneTestState({ label: "doctor-held-sidecar-symlink" }, async (state) => {
+    await withMaxTestState({ label: "doctor-held-sidecar-symlink" }, async (state) => {
       const { target, archives } = createRetainedDuplicateArchives(state);
-      openAurotroneAgentDatabase({ agentId: "main", path: target.sqlitePath, env: state.env });
-      const held = path.join(state.agentDir("retired"), "aurotrone-agent.sqlite");
+      openMaxAgentDatabase({ agentId: "main", path: target.sqlitePath, env: state.env });
+      const held = path.join(state.agentDir("retired"), "max-agent.sqlite");
       await retainDatabase(state, "retired");
       const sidecar = `${target.sqlitePath}-journal`;
       fs.writeFileSync(sidecar, Buffer.alloc(512));
@@ -191,7 +191,7 @@ it.skipIf(process.platform === "win32").each(["import", "publication"] as const)
 );
 
 it("preserves the latest failed run's rollback when duplicate references are coalesced", async () => {
-  await withAurotroneTestState({ label: "doctor-duplicate-restore-first" }, async (state) => {
+  await withMaxTestState({ label: "doctor-duplicate-restore-first" }, async (state) => {
     const { bytes, moves, recordRun, doctor, inventory } = createRetainedDuplicateArchives(state);
     const failed = recordRun([moves[1]!], true);
 
@@ -221,7 +221,7 @@ it("preserves the latest failed run's rollback when duplicate references are coa
 it.each(["disposal", "manifest-publication"] as const)(
   "recovers duplicate retirement interrupted during %s",
   async (phase) => {
-    await withAurotroneTestState({ label: `doctor-duplicate-${phase}-recovery` }, async (state) => {
+    await withMaxTestState({ label: `doctor-duplicate-${phase}-recovery` }, async (state) => {
       const { archiveDir, bytes, archives, moves, recordRun, doctor, inventory } =
         createRetainedDuplicateArchives(state);
       if (phase === "manifest-publication") {
@@ -317,7 +317,7 @@ it.each(["disposal", "manifest-publication"] as const)(
 it.each([0, 1])(
   "settles missing retained duplicate %i without losing rollback bytes",
   async (index) => {
-    await withAurotroneTestState({ label: "doctor-missing-duplicate" }, async (state) => {
+    await withMaxTestState({ label: "doctor-missing-duplicate" }, async (state) => {
       const { archives, bytes, doctor, inventory } = createRetainedDuplicateArchives(state);
       const before = inventory();
       const ordered = [...before.references.keys()].filter((file) => archives.includes(file));

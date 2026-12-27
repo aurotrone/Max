@@ -6,7 +6,7 @@ import {
 } from "../gateway/node-plugin-tool-snapshot.js";
 import { makeNodeSession } from "../gateway/node-registry.test-helpers.js";
 import { getPluginToolMeta } from "../plugins/tool-metadata.js";
-import { createAurotroneCodingToolsInternal } from "./agent-tools.js";
+import { createMaxCodingToolsInternal } from "./agent-tools.js";
 import { createStubTool } from "./test-helpers/agent-tool-stubs.js";
 
 vi.mock("./channel-tools.js", async (importOriginal) => ({
@@ -19,8 +19,8 @@ afterEach(() => removeConnectedNodePluginTools("assembly-node"));
 
 describe("node tools in coding-tool assembly", () => {
   it.each([true, false])(
-    "preserves earlier channel tools when Aurotrone tools are %s",
-    (includeAurotroneTools) => {
+    "preserves earlier channel tools when Max tools are %s",
+    (includeMaxTools) => {
       const node = makeNodeSession("assembly-node", {
         commands: ["remote.echo"],
         declaredNodePluginTools: [
@@ -34,7 +34,7 @@ describe("node tools in coding-tool assembly", () => {
       });
       publishNodeSessionPluginTools(node, undefined, []);
 
-      const tools = createAurotroneCodingToolsInternal({
+      const tools = createMaxCodingToolsInternal({
         config: { plugins: { enabled: false }, tools: { toolSearch: false } },
         cwd: tempDirs.make("node-tool-assembly-"),
         senderIsOwner: true,
@@ -42,7 +42,7 @@ describe("node tools in coding-tool assembly", () => {
           includeBaseCodingTools: false,
           includeShellTools: false,
           includeChannelTools: true,
-          includeAurotroneTools,
+          includeMaxTools,
           includePluginTools: true,
         },
       });

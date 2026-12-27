@@ -3,7 +3,7 @@ import path from "node:path";
 import { finished } from "node:stream/promises";
 import { expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { createDeferred } from "../../../test/helpers/promise.ts";
 import { GatewaySessionRowEvents } from "../api/gateway-session-row-events.ts";
 import type { SessionsListResult } from "../api/types.ts";
@@ -57,7 +57,7 @@ type Frame = {
   payload?: EventPayload;
 };
 let artifactDir: string;
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 let provider: Awaited<ReturnType<typeof startProvider>>;
 async function startProvider() {
@@ -256,7 +256,7 @@ suite.define(() => {
             recordControlUiE2eFailureFacts(page, { dispatchMs: provider.dispatchMs });
             await page.addInitScript(() => {
               localStorage.setItem(
-                "aurotrone:control-ui:community-invite:v3",
+                "max:control-ui:community-invite:v3",
                 JSON.stringify({ dismissedAtMs: 1770000000000 }),
               );
             });
@@ -367,7 +367,7 @@ suite.define(() => {
                 }
               });
             });
-            const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+            const pane = page.locator('max-chat-pane[aria-hidden="false"]');
             const browserState = () =>
               pane.evaluate((element) => {
                 const state = (element as HTMLElement & { state: ChatPageHost }).state;
@@ -556,7 +556,7 @@ suite.define(() => {
               )
               .toBe(true);
             expect(
-              await page.evaluate(() => window.aurotroneControlUi?.snapshot().gatewayPhase),
+              await page.evaluate(() => window.maxControlUi?.snapshot().gatewayPhase),
             ).toBe("connected");
             expect(sockets).toBe(logins.length);
             expect(sent.filter((frame) => frame.method === "connect")).toHaveLength(logins.length);

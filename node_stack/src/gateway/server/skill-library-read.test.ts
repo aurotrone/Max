@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { text as readText } from "node:stream/consumers";
 import { isDeepStrictEqual } from "node:util";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
 import { buildDeviceAuthPayloadV3 } from "../../../packages/gateway-client/src/device-auth.js";
@@ -30,7 +30,7 @@ import {
   loadSessionEntry,
   loadTranscriptEventsSync,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getAgentRunContext } from "../../infra/agent-run-registry.js";
 import {
   loadOrCreateDeviceIdentity,
@@ -48,7 +48,7 @@ import {
 } from "../../skills/test-support/manual-library.test-support.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { setTestEnvValue } from "../../test-utils/env.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { acquireTestPortBlock } from "../../test-utils/port-claims.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../../utils/message-channel.js";
 import { writeToolCallResponse } from "../gateway-provider-fixture.test-support.js";
@@ -185,29 +185,29 @@ describe("Gateway pinned manual library read", () => {
     "serves R1 after R2 publication without unrelated capabilities (%s)",
     { timeout: 120_000 },
     async (proof) => {
-      const state = await createAurotroneTestState({
+      const state = await createMaxTestState({
         layout: "home",
         prefix: "gateway-manual-library-",
         env: {
-          AUROTRONE_TEST_FAST: undefined,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_TEST_FAST: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
           NO_PROXY: "127.0.0.1,localhost,::1",
           no_proxy: "127.0.0.1,localhost,::1",
-          AUROTRONE_GATEWAY_TOKEN: undefined,
-          AUROTRONE_GATEWAY_PASSWORD: undefined,
-          AUROTRONE_SKIP_CHANNELS: "1",
-          AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-          AUROTRONE_SKIP_CRON: "1",
-          AUROTRONE_SKIP_CANVAS_HOST: "1",
-          AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-          AUROTRONE_SKIP_PROVIDERS: "1",
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
+          MAX_GATEWAY_TOKEN: undefined,
+          MAX_GATEWAY_PASSWORD: undefined,
+          MAX_SKIP_CHANNELS: "1",
+          MAX_SKIP_GMAIL_WATCHER: "1",
+          MAX_SKIP_CRON: "1",
+          MAX_SKIP_CANVAS_HOST: "1",
+          MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+          MAX_SKIP_PROVIDERS: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_BUNDLED_PLUGINS_DIR: undefined,
         },
       });
       const emptyPlugins = state.path("empty-bundled-plugins");
       await fs.mkdir(emptyPlugins);
-      setTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR", emptyPlugins);
+      setTestEnvValue("MAX_BUNDLED_PLUGINS_DIR", emptyPlugins);
       execFileSync("git", ["init", "--quiet", state.workspaceDir]);
       let gateway: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
       const sockets: WebSocket[] = [];
@@ -271,7 +271,7 @@ describe("Gateway pinned manual library read", () => {
               `${baseUrl}/v1`,
               "manual-library-test",
             );
-            const cfg: AurotroneConfig = {
+            const cfg: MaxConfig = {
               agents: {
                 defaults: {
                   workspace: state.workspaceDir,

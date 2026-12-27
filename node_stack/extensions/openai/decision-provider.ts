@@ -1,5 +1,5 @@
-import type { DecisionProviderV2 } from "aurotrone/plugin-sdk/decisions";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { DecisionProviderV2 } from "max/plugin-sdk/decisions";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 
 const loadRuntime = createLazyRuntimeModule(() => import("./decision-provider.runtime.js"));
 

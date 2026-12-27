@@ -24,7 +24,7 @@ describe("Kitchen Sink npm fixture", () => {
             "--input-type=module",
             "--eval",
             `const {resolveKitchenSinkNpmSpec} = await import(${JSON.stringify(pathToFileURL(modulePath).href)});
-        console.log(resolveKitchenSinkNpmSpec({AUROTRONE_KITCHEN_SINK_NPM_SPEC: ${JSON.stringify(override)}}));`,
+        console.log(resolveKitchenSinkNpmSpec({MAX_KITCHEN_SINK_NPM_SPEC: ${JSON.stringify(override)}}));`,
           ],
           { encoding: "utf8" },
         );
@@ -34,7 +34,7 @@ describe("Kitchen Sink npm fixture", () => {
       const recorded = run("");
       if (version === "1.2.3-beta.4") {
         expect(recorded.status, recorded.stderr).toBe(0);
-        expect(recorded.stdout.trim()).toBe("npm:@aurotrone/kitchen-sink@1.2.3-beta.4");
+        expect(recorded.stdout.trim()).toBe("npm:@max/kitchen-sink@1.2.3-beta.4");
       } else {
         expect(recorded.status).not.toBe(0);
         expect(recorded.stderr).toContain(

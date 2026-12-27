@@ -307,7 +307,7 @@ describe("createBlockReplyDeliveryHandler", () => {
       const blockReplyPipeline = {
         enqueue: vi.fn(),
       } as unknown as BlockReplyPipelineLike;
-      const absPath = path.join("/tmp/home", "aurotrone", "survived.png");
+      const absPath = path.join("/tmp/home", "max", "survived.png");
       const warning = "Media failed.";
 
       const handler = createHandler({

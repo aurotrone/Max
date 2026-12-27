@@ -10,7 +10,7 @@ import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../../utils/message-channel.js";
 import {
   createAlwaysConfiguredPluginConfig,
@@ -481,7 +481,7 @@ describe("runMessageAction plugin dispatch", () => {
       const retiredResult = await retired;
       expect(requests).toEqual(["Beta"]);
       expect(retiredResult).toMatchObject({
-        code: "AUROTRONE_PLATFORM_MESSAGE_NOT_DISPATCHED",
+        code: "MAX_PLATFORM_MESSAGE_NOT_DISPATCHED",
         cause: canceled,
       });
       expect(await active).toMatchObject({
@@ -511,7 +511,7 @@ describe("runMessageAction plugin dispatch", () => {
         caller.abort(canceled);
         release.resolve();
         expect(await pending).toMatchObject({
-          code: "AUROTRONE_PLATFORM_MESSAGE_NOT_DISPATCHED",
+          code: "MAX_PLATFORM_MESSAGE_NOT_DISPATCHED",
           cause: canceled,
         });
         expectUncalled(nextLookup, handleAction);
@@ -696,7 +696,7 @@ describe("runMessageAction plugin dispatch", () => {
     it("validates targets before staging send buffers", async () => {
       setTestPlugin(workspacePlugin, "workspace");
 
-      await withAurotroneTestState(
+      await withMaxTestState(
         { layout: "state-only", prefix: "msg-runner-state-" },
         async ({ stateDir }) => {
           await expect(

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
@@ -14,10 +14,10 @@ import {
   attachSessionTranscriptRunId,
   readSessionTranscriptRunId,
 } from "../../sessions/transcript-events.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
-import { captureAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
-import { openAurotroneAgentSqliteWorkerStore } from "../../state/aurotrone-agent-worker-store.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { toAgentExecutionConstraints } from "../../state/max-agent-execution-scope.js";
+import { captureMaxAgentDatabaseExecution } from "../../state/max-agent-execution.js";
+import { openMaxAgentSqliteWorkerStore } from "../../state/max-agent-worker-store.js";
 import type {
   SessionTranscriptWriteScope,
   TranscriptAppendRefusal,
@@ -194,7 +194,7 @@ async function withReportWorker<T>(
   const source = sessionEntryCurrent?.source;
   const storePath =
     fenced.storePath ??
-    resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(fenced)));
+    resolveMaxAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(fenced)));
   const candidates = captureSessionStoreReadCandidates(storePath);
   const identities = captureSessionStoreCandidateIdentities(candidates);
   const sourceIdentity = source ? readDatabasePathIdentitySync(source.path) : undefined;
@@ -220,7 +220,7 @@ async function withReportWorker<T>(
       throw new Error("Transcript report preparation changed its reserved database path");
     }
     const databaseOptions = toDatabaseOptions(resolved);
-    const options = { ...databaseOptions, path: resolveAurotroneAgentSqlitePath(databaseOptions) };
+    const options = { ...databaseOptions, path: resolveMaxAgentSqlitePath(databaseOptions) };
     const physicalPath = assertSessionStoreReadCandidate(options.path, candidates);
     if (
       source &&
@@ -265,7 +265,7 @@ async function withReportWorker<T>(
     }
     const operate = async () => {
       assertTargetCurrent();
-      const execution = captureAurotroneAgentDatabaseExecution(
+      const execution = captureMaxAgentDatabaseExecution(
         options,
         toAgentExecutionConstraints(identity),
       );
@@ -288,7 +288,7 @@ async function withReportWorker<T>(
               throw new Error("Transcript report has no prepared native database identity");
             }
             const worker =
-              await openAurotroneAgentSqliteWorkerStore<TranscriptReportWorkerOperations>(
+              await openMaxAgentSqliteWorkerStore<TranscriptReportWorkerOperations>(
                 options,
                 { execution },
                 {
@@ -398,7 +398,7 @@ async function withReportWorker<T>(
 export async function appendAbortedSessionTranscriptPartial(
   scope: SessionTranscriptWriteScope & { sessionId: string },
   partial: AbortedSessionTranscriptPartial & {
-    config?: import("../types.aurotrone.js").AurotroneConfig;
+    config?: import("../types.max.js").MaxConfig;
   },
 ): Promise<Result<AbortedSessionTranscriptPartialResult, TranscriptAppendRefusal>> {
   const publicationScope = {

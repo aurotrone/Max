@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import JSZip from "jszip";
 import { onTestFinished, afterEach, beforeEach, assert, expect, it, vi } from "vitest";
 import { buildEmbeddedRunPayloads } from "../../agents/embedded-agent-runner/run/payloads.js";
@@ -8,15 +8,15 @@ import { consumePendingToolMediaIntoReply } from "../../agents/embedded-agent-su
 import { parseReplyDirectives } from "../../auto-reply/reply/reply-directives.js";
 import { createReplyMediaPathNormalizer } from "../../auto-reply/reply/reply-media-paths.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createStructuredOutboundPayloadPlan } from "../../infra/outbound/payloads.js";
 import { getAgentScopedMediaLocalRoots } from "../../media/local-roots.js";
 import { saveMediaBuffer } from "../../media/store.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createManagedOutgoingMediaBlocks as createManagedOutgoingImageBlocks } from "../managed-image-attachments.js";
 import {
   buildAssistantReplyContent as buildReplyContent,
@@ -40,12 +40,12 @@ type ReplyMediaPayloads = Parameters<
 >[0]["payloads"];
 type ReplyMediaPayload = ReplyMediaPayloads[number];
 
-let testState: AurotroneTestState;
+let testState: MaxTestState;
 
 beforeEach(async () => {
-  testState = await createAurotroneTestState({
+  testState = await createMaxTestState({
     layout: "state-only",
-    prefix: "aurotrone-webchat-reply-media-",
+    prefix: "max-webchat-reply-media-",
   });
 });
 
@@ -58,7 +58,7 @@ function createMediaTestContext() {
   const stateDir = testState.stateDir;
   const agentDir = path.join(stateDir, "agents", "main", "agent");
   const workspaceDir = path.join(stateDir, "workspace");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     tools: { allow: ["read"] },
     agents: { entries: { main: { agentDir, workspace: workspaceDir } } },
   };
@@ -78,7 +78,7 @@ async function createAudioFile(audioPath: string): Promise<void> {
 
 const dataImageUrl = `data:image/png;base64,${PNG_BYTES.toString("base64")}`;
 
-async function normalizeReplyMedia(cfg: AurotroneConfig, payloads: ReplyMediaPayloads) {
+async function normalizeReplyMedia(cfg: MaxConfig, payloads: ReplyMediaPayloads) {
   const scope = await captureWebchatReplyMediaScope({
     cfg,
     sessionKey: TEST_SESSION_KEY,

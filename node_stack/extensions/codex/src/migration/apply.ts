@@ -1,5 +1,5 @@
 import path from "node:path";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   applyMigrationManualItem,
   markMigrationItemConflict,
@@ -9,7 +9,7 @@ import {
   resolveMigrationConfigRuntime,
   summarizeMigrationItems,
   writeMigrationConfigPath,
-} from "aurotrone/plugin-sdk/migration";
+} from "max/plugin-sdk/migration";
 import {
   archiveMigrationItem,
   copyMemoryMigrationFileItem,
@@ -17,16 +17,16 @@ import {
   resolvePlannedMigrationTargets,
   withCachedMigrationConfigRuntime,
   writeMigrationReport,
-} from "aurotrone/plugin-sdk/migration-runtime";
-import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/migration-runtime";
+import { parseStrictNonNegativeInteger } from "max/plugin-sdk/number-runtime";
 import type {
   MigrationApplyResult,
   MigrationItem,
   MigrationPlan,
   MigrationProviderContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { sleep } from "aurotrone/plugin-sdk/runtime-env";
-import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { sleep } from "max/plugin-sdk/runtime-env";
+import { uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import { defaultCodexAppInventoryCache } from "../app-server/app-inventory-cache.js";
 import { resolveCodexAppServerAuthAccountCacheKey } from "../app-server/auth-bridge.js";
 import { resolveCodexAppServerFallbackApiKeyCacheKey } from "../app-server/auth-cache-key.js";
@@ -68,11 +68,11 @@ import {
 const CODEX_PLUGIN_AUTH_REQUIRED_REASON = "auth_required";
 const CODEX_PLUGIN_NOT_SELECTED_REASON = "not selected for migration";
 const CODEX_PLUGIN_LOAD_WARNING =
-  "Some Codex plugins could not be migrated. Run `aurotrone migrate codex` after onboarding.";
+  "Some Codex plugins could not be migrated. Run `max migrate codex` after onboarding.";
 const TARGET_CODEX_MARKETPLACE_DISCOVERY_POLL_MS = 250;
 const TARGET_CODEX_MARKETPLACE_DISCOVERY_TIMEOUT_MS = 30_000;
 const TARGET_CODEX_MARKETPLACE_DISCOVERY_TIMEOUT_ENV =
-  "AUROTRONE_CODEX_MIGRATION_PLUGIN_LIST_TIMEOUT_MS";
+  "MAX_CODEX_MIGRATION_PLUGIN_LIST_TIMEOUT_MS";
 const PLUGIN_ACTIVATION_REPORT_STATE = {
   already_active: { installed: true, enabled: true },
   installed: { installed: true, enabled: true },

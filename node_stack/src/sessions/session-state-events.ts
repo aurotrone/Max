@@ -16,17 +16,17 @@ import {
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { buildAgentMainSessionKey, resolveAgentIdFromSessionKey } from "../routing/session-key.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
 import {
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
 import {
-  captureAurotroneStateReadWorkerContext,
-  captureAurotroneStateWorkerContext,
-} from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+  captureMaxStateReadWorkerContext,
+  captureMaxStateWorkerContext,
+} from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import {
   SESSION_WATCH_PROVENANCE_AMBIENT_GROUP,
   SESSION_WATCH_PROVENANCE_EXPLICIT,
@@ -92,7 +92,7 @@ export function classifySessionStateActor(opts: {
 export async function getSessionStateVersion(
   sessionKey: string,
   agentId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<number> {
   return (
     (await getSessionStateVersions([{ sessionKey, agentId }], options))[agentId]?.[sessionKey] ?? 0
@@ -101,14 +101,14 @@ export async function getSessionStateVersion(
 
 export async function getSessionStateVersions(
   refs: ReadonlyArray<{ sessionKey: string; agentId: string }>,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<Record<string, Record<string, number>>> {
   if (refs.length === 0) {
     return {};
   }
   try {
-    const context = captureAurotroneStateReadWorkerContext(options);
-    const result = await executeExistingAurotroneStateRead(
+    const context = captureMaxStateReadWorkerContext(options);
+    const result = await executeExistingMaxStateRead(
       options,
       {
         type: "sessionState.versions",
@@ -129,11 +129,11 @@ export async function listSessionStateEventsSince(
   agentId: string,
   afterSequence: number,
   limit = 200,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<SessionStateReadOperations["sessionState.events"]["output"]["page"]> {
   try {
-    const context = captureAurotroneStateReadWorkerContext(options);
-    const result = await executeExistingAurotroneStateRead(
+    const context = captureMaxStateReadWorkerContext(options);
+    const result = await executeExistingMaxStateRead(
       options,
       {
         type: "sessionState.events",
@@ -166,7 +166,7 @@ export function acknowledgeSessionStateNotices(
 
 export async function handleSessionStateSessionReset(
   sessionKey: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<void> {
   try {
     await clearSessionState({ kind: "reset", sessionKey }, options);
@@ -178,7 +178,7 @@ export async function handleSessionStateSessionReset(
 export async function handleSessionStateSessionDeleted(
   sessionKey: string,
   agentId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<void> {
   try {
     await clearSessionState({ kind: "delete", sessionKey, agentId }, options);
@@ -189,12 +189,12 @@ export async function handleSessionStateSessionDeleted(
 
 async function clearSessionState(
   input: SessionStateWorkerOperations["sessionState.cleanup"]["input"],
-  options: AurotroneStateDatabaseOptions,
+  options: MaxStateDatabaseOptions,
 ): Promise<void> {
-  const context = captureAurotroneStateWorkerContext(options);
+  const context = captureMaxStateWorkerContext(options);
   const finish = beginAmbientWatchPrune(context.admission.identity.key);
   try {
-    await runAurotroneStateWorkerOperation(
+    await runMaxStateWorkerOperation(
       context,
       (scope) => scope.execute({ type: "sessionState.cleanup", input }),
       {
@@ -234,8 +234,8 @@ export function recordSessionCompacted(params: {
   }).then(() => {});
 }
 
-type AsyncSessionStateEventOptions = Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
-  context?: AurotroneStateWorkerContext;
+type AsyncSessionStateEventOptions = Pick<MaxStateDatabaseOptions, "path" | "env"> & {
+  context?: MaxStateWorkerContext;
   now?: number;
   assertCurrent?: () => void;
   sessionEntryCurrent?: SessionEntryCurrentCheck;
@@ -260,14 +260,14 @@ export async function recordSessionStateEventsAsync(
   }
   const sessionEntryCurrent = options.sessionEntryCurrent;
   try {
-    const context = options.context ?? captureAurotroneStateWorkerContext(options);
+    const context = options.context ?? captureMaxStateWorkerContext(options);
     const now = options.now ?? Date.now();
     let preparedWatchers: PreparedSessionWatcherStorePaths | undefined;
     const assertCurrent = () => {
       options.assertCurrent?.();
       preparedWatchers?.assertCurrent();
     };
-    return await runAurotroneStateWorkerOperation(
+    return await runMaxStateWorkerOperation(
       context,
       async (scope) => {
         const prepared = await prepareSessionWatcherStorePaths(
@@ -357,7 +357,7 @@ export async function recordSessionGoalChanged(params: {
 /** @deprecated Retained for prepareWatchedSessionsPrompt; use its async replacement. */
 export function listAmbientGroupWatchTargets(
   watcherSessionKey: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Set<string> {
   warnPluginSdkDeprecation({
     family: "watched-sessions-prompt",
@@ -366,7 +366,7 @@ export function listAmbientGroupWatchTargets(
     code: "DEP_SESSION_PERSISTENCE",
   });
   try {
-    const { db } = openAurotroneStateDatabase(options);
+    const { db } = openMaxStateDatabase(options);
     const rows = executeSqliteQuerySync(
       db,
       getSessionStateKysely(db)
@@ -397,7 +397,7 @@ async function registerWatch(
     return false;
   }
   try {
-    const context = captureAurotroneStateWorkerContext(options);
+    const context = captureMaxStateWorkerContext(options);
     const isStoreCurrent = captureSystemEventStoreCurrentCheck(params.watcherSessionKey);
     const input = {
       ...params,

@@ -32,7 +32,7 @@ export const {
   record: recordPluginCandidateInstallOwner,
   resolve: resolvePluginCandidateInstallOwner,
   isAmbiguous: isPluginCandidateInstallOwnerAmbiguous,
-} = createPluginInstallOwnerMetadata("aurotrone.pluginCandidateInstallOwner", true);
+} = createPluginInstallOwnerMetadata("max.pluginCandidateInstallOwner", true);
 
 export function resolveImmutableInstallIdentity(
   origin: PluginOrigin,

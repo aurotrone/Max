@@ -79,7 +79,7 @@ describe("codex MCP projection", () => {
     const applyPatchTool = {
       name: "apply_patch",
       label: "apply_patch",
-      description: "Aurotrone-owned apply_patch bridged into the Codex session.",
+      description: "Max-owned apply_patch bridged into the Codex session.",
       parameters: Type.Object({}),
       execute: async () => ({ content: [], details: {} }),
     } satisfies AnyAgentTool;

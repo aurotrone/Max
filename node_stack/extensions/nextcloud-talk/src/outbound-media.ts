@@ -1,23 +1,23 @@
 import { createHmac, randomUUID } from "node:crypto";
 import path from "node:path";
-import { resolveChannelMediaMaxBytes } from "aurotrone/plugin-sdk/account-helpers";
+import { resolveChannelMediaMaxBytes } from "max/plugin-sdk/account-helpers";
 import {
   createMessageReceiptFromOutboundResults,
   isRecentOutboundMessageIdentity,
   recordOutboundMessageIdentity,
   type ChannelMessageSendMediaContext,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
-import { loadOutboundMediaFromUrl } from "aurotrone/plugin-sdk/outbound-media";
+} from "max/plugin-sdk/channel-outbound";
+import { resolveMarkdownTableMode } from "max/plugin-sdk/markdown-table-runtime";
+import { loadOutboundMediaFromUrl } from "max/plugin-sdk/outbound-media";
 import {
   readProviderJsonResponse,
   readProviderTextResponse,
-} from "aurotrone/plugin-sdk/provider-http";
-import { sanitizeUntrustedFileName } from "aurotrone/plugin-sdk/security-runtime";
-import { ssrfPolicyFromPrivateNetworkOptIn } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { convertMarkdownTables } from "aurotrone/plugin-sdk/text-chunking";
-import { truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/provider-http";
+import { sanitizeUntrustedFileName } from "max/plugin-sdk/security-runtime";
+import { ssrfPolicyFromPrivateNetworkOptIn } from "max/plugin-sdk/ssrf-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { convertMarkdownTables } from "max/plugin-sdk/text-chunking";
+import { truncateUtf8Prefix } from "max/plugin-sdk/text-utility-runtime";
 import { fetchWithSsrFGuard } from "../runtime-api.js";
 import type { ResolvedNextcloudTalkAccount } from "./accounts.js";
 import { resolveNextcloudTalkAccount } from "./accounts.js";
@@ -28,7 +28,7 @@ import { getOptionalNextcloudTalkRuntime } from "./runtime.js";
 import type { NextcloudTalkInboundMessage, NextcloudTalkSendResult } from "./types.js";
 import { parseWebDavFileId } from "./webdav.js";
 
-const OUTBOUND_FILE_PREFIX = /^aurotrone-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-/u;
+const OUTBOUND_FILE_PREFIX = /^max-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-/u;
 const FILE_ID_REQUEST =
   '<d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>';
 
@@ -295,7 +295,7 @@ export async function sendMediaNextcloudTalk(
     (media.contentType === "audio/mpeg" || media.contentType === "audio/wav");
   const uid = await client.user(options);
   const uploadId = randomUUID();
-  const prefix = `aurotrone-${uploadId}-`;
+  const prefix = `max-${uploadId}-`;
   const filename = sanitizeUntrustedFileName(media.fileName ?? "attachment.bin", "attachment.bin");
   const nameBudget = 250 - Buffer.byteLength(prefix);
   const extension = truncateUtf8Prefix(path.extname(filename), nameBudget - 4);
@@ -303,7 +303,7 @@ export async function sendMediaNextcloudTalk(
     filename.slice(0, filename.length - path.extname(filename).length),
     nameBudget - Buffer.byteLength(extension),
   );
-  const uploadFolderPath = `/Aurotrone/aurotrone-${uploadId}`;
+  const uploadFolderPath = `/Max/max-${uploadId}`;
   const filePath = `${uploadFolderPath}/${prefix}${stem}${extension}`;
   const davRoot = `/remote.php/dav/files/${encodeURIComponent(uid)}`;
   const uploadFolder = `${davRoot}${uploadFolderPath}`;
@@ -312,7 +312,7 @@ export async function sendMediaNextcloudTalk(
   let publicationAttempted = false;
   try {
     await client.request(
-      `${davRoot}/Aurotrone`,
+      `${davRoot}/Max`,
       { method: "MKCOL" },
       async (response) => {
         if (response.status !== 201 && response.status !== 405) {

@@ -1,11 +1,11 @@
 # Guest filesystem source
 
-`@aurotrone/fs-safe/guest` exports Python 3 source for filesystem operations in
+`@max/fs-safe/guest` exports Python 3 source for filesystem operations in
 Linux and macOS guests that do not have Node installed. The host imports a
 string and passes it to its existing container, SSH, or process transport.
 Importing this subpath performs no I/O and launches no process.
 
-This is the filesystem engine extracted from Aurotrone's sandbox bridge. The
+This is the filesystem engine extracted from Max's sandbox bridge. The
 caller still owns root admission, mount selection, read-only policy, canonical
 path authorization, live authority, argument framing, and process lifetime.
 Use [Root](root.md) for ordinary filesystem operations in the Node process.
@@ -20,7 +20,7 @@ import {
   GUEST_FILESYSTEM_CREATE_EXISTS_EXIT_CODE,
   GUEST_FILESYSTEM_READ_NOT_FOUND_EXIT_CODE,
   GUEST_FILESYSTEM_RENAME_NO_REPLACE_PYTHON,
-} from "@aurotrone/fs-safe/guest";
+} from "@max/fs-safe/guest";
 ```
 
 `GUEST_FILESYSTEM_PYTHON` is the complete single-invocation program. The two
@@ -35,7 +35,7 @@ or WASM. Native mode configuration in the host does not configure this program.
 
 `GUEST_FILESYSTEM_RENAME_NO_REPLACE_PYTHON` contains just the
 `rename_no_replace(src_parent_fd, src_basename, dst_parent_fd, dst_basename)`
-definition. Aurotrone's workspace bootstrap consumes this same fragment when
+definition. Max's workspace bootstrap consumes this same fragment when
 publishing a prepared workspace; exporting it avoids a second source owner.
 Its embedding program must import `ctypes`, `errno`, `os`, and `sys`, admit
 the descriptors and single-component names, and own cleanup and syncing.
@@ -75,7 +75,7 @@ The following example uses an already admitted guest root and parent path:
 
 ```ts
 import { spawnSync } from "node:child_process";
-import { GUEST_FILESYSTEM_PYTHON } from "@aurotrone/fs-safe/guest";
+import { GUEST_FILESYSTEM_PYTHON } from "@max/fs-safe/guest";
 
 const result = spawnSync("python3", [
   "-c", GUEST_FILESYSTEM_PYTHON,
@@ -127,7 +127,7 @@ a missing leaf but does not suppress failure to open its parent.
 
 Write preserves an existing regular file's mode and otherwise creates private
 files. Copy and cross-device file moves preserve the admitted source descriptor's mode. Exclusive create publishes a mode-0600
-file from a private staging directory. Staging names retain the `.aurotrone-*`
+file from a private staging directory. Staging names retain the `.max-*`
 prefixes and use short random suffixes independent of the destination basename,
 so legal names near the filesystem's component limit also work for writes and
 cross-device moves.

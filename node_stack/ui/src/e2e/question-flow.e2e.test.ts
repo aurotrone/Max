@@ -1,4 +1,4 @@
-import type { Question, QuestionResolveResult } from "@aurotrone/gateway-protocol";
+import type { Question, QuestionResolveResult } from "@max/gateway-protocol";
 import type { BrowserContext, Locator, Page } from "playwright";
 import { afterEach, expect, it } from "vitest";
 import { SESSION_PULL_REQUESTS_SUBSCRIBE_METHOD } from "../../../src/gateway/control-ui-contract.js";
@@ -24,7 +24,7 @@ const suite = createControlUiE2eSuite({
 });
 
 const composerSelector = ".agent-chat__composer-combobox textarea";
-const tooltipSelector = "aurotrone-tooltip .tooltip-surface[popover]:popover-open";
+const tooltipSelector = "max-tooltip .tooltip-surface[popover]:popover-open";
 const mainSessionKey = "agent:main:main";
 const questionSessionKey = "agent:main:question-proof";
 
@@ -198,7 +198,7 @@ async function expectSecretNotEchoed(page: Page, secret: string, markup = false)
 }
 
 function panelFor(page: Page, prompt: string) {
-  return page.locator("aurotrone-chat-question-panel").filter({ hasText: prompt });
+  return page.locator("max-chat-question-panel").filter({ hasText: prompt });
 }
 
 async function showQuestion(
@@ -231,7 +231,7 @@ async function expectQuestionAttention(page: Page, preview: string | null): Prom
         questionAttention.evaluate(
           (element) =>
             element
-              .closest("aurotrone-tooltip")
+              .closest("max-tooltip")
               ?.querySelector(".sidebar-session-attention-tooltip__preview")?.textContent,
         ),
       )
@@ -436,12 +436,12 @@ suite.define(() => {
         await panel.locator(".chat-question-panel__source a").click();
         panel = page
           .getByRole("region", { name: "Chat", exact: true })
-          .locator("aurotrone-chat-question-panel")
+          .locator("max-chat-question-panel")
           .filter({ hasText: childPrompt });
         await page.waitForFunction(
           (key) =>
-            window.aurotroneControlUi?.snapshot().sessionKey === key &&
-            window.aurotroneControlUi.snapshot().routeReady,
+            window.maxControlUi?.snapshot().sessionKey === key &&
+            window.maxControlUi.snapshot().routeReady,
           childKey,
         );
         await panel.waitFor();
@@ -472,8 +472,8 @@ suite.define(() => {
           .click();
         await page.waitForFunction(
           (key) =>
-            window.aurotroneControlUi?.snapshot().sessionKey === key &&
-            window.aurotroneControlUi.snapshot().routeReady,
+            window.maxControlUi?.snapshot().sessionKey === key &&
+            window.maxControlUi.snapshot().routeReady,
           questionSessionKey,
         );
         await page.getByRole("textbox", { name: "Chat composer", exact: true }).waitFor();
@@ -481,7 +481,7 @@ suite.define(() => {
       await expectCount(
         page
           .getByRole("region", { name: "Chat", exact: true })
-          .locator("aurotrone-chat-question-panel")
+          .locator("max-chat-question-panel")
           .filter({ hasText: childPrompt }),
         0,
       );
@@ -636,7 +636,7 @@ suite.define(() => {
 
     const panel = await showQuestion(page, gateway, request);
     await expectQuestionAttention(page, request.questions[0]!.question);
-    await expectCount(page.locator(".chat-thread aurotrone-chat-question-panel"), 0);
+    await expectCount(page.locator(".chat-thread max-chat-question-panel"), 0);
     await expectCount(panel.getByText("1/1", { exact: true }), 1);
     await expectCount(panel.getByPlaceholder("Type your own answer here"), 1);
     await expectCount(page.locator(".agent-chat__input"), 1);
@@ -715,7 +715,7 @@ suite.define(() => {
 
     await gateway.emitGatewayEvent("question.requested", first);
     await gateway.emitGatewayEvent("question.requested", second);
-    const pendingPanel = page.locator("aurotrone-chat-question-panel");
+    const pendingPanel = page.locator("max-chat-question-panel");
     await pendingPanel.getByRole("textbox", { name: "Your own answer for Format" }).fill("Compact");
     await button(pendingPanel, "Next").click();
     await pendingPanel.getByText("Who should read it?", { exact: true }).waitFor();
@@ -818,15 +818,15 @@ suite.define(() => {
     await page.goto(documentUrl.toString());
     expect((await gateway.waitForRequest("question.get")).params).toEqual({ id: request.id });
 
-    const document = page.locator("aurotrone-question-page");
+    const document = page.locator("max-question-page");
     await document.waitFor();
-    expect(await page.locator("aurotrone-app-shell, aurotrone-app-sidebar").count()).toBe(0);
-    const panel = document.locator("aurotrone-chat-question-panel");
+    expect(await page.locator("max-app-shell, max-app-sidebar").count()).toBe(0);
+    const panel = document.locator("max-chat-question-panel");
     await panel.waitFor();
     expect(await document.getByRole("heading", { level: 1 }).textContent()).toContain(
       "Waiting for your answer",
     );
-    expect(await page.title()).toBe("Waiting for your answer — Aurotrone");
+    expect(await page.title()).toBe("Waiting for your answer — Max");
     const secretInput = panel.getByLabel("API key", { exact: true });
     expect(await secretInput.getAttribute("type")).toBe("password");
     await secretInput.fill(fakeSecret);
@@ -853,12 +853,12 @@ suite.define(() => {
       .locator(".chat-question-summary__line strong")
       .evaluate((label) => label.getBoundingClientRect().left);
     expect(Math.abs(promptLeft - labelLeft)).toBeLessThan(1);
-    expect(await page.title()).toBe("Answered — Aurotrone");
+    expect(await page.title()).toBe("Answered — Max");
     expect(await document.textContent()).not.toContain(fakeSecret);
     expect(await document.textContent()).not.toContain("stored");
-    await document.getByRole("link", { name: "Open Aurotrone", exact: true }).click();
+    await document.getByRole("link", { name: "Open Max", exact: true }).click();
     await page.waitForURL((url) => url.pathname === "/operator/chat/main/question-proof");
-    await page.locator("aurotrone-app-shell").waitFor();
+    await page.locator("max-app-shell").waitFor();
   });
 
   it("keeps the file field and question actions inside the phone panel before and after selection", async () => {
@@ -922,7 +922,7 @@ suite.define(() => {
       methodResponses: { "question.get": { question: request } },
     });
     await page.goto(new URL(`ask/${request.id}`, suite.server.baseUrl).toString());
-    const document = page.locator("aurotrone-question-page");
+    const document = page.locator("max-question-page");
     const panel = document.locator(".chat-question-panel");
     await panel.waitFor();
 
@@ -956,7 +956,7 @@ suite.define(() => {
     async (status, closeSubmittingPane) => {
       const { gateway, page } = await openQuestionPage();
       await selectChatLayoutAction(page, "Open split view");
-      const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
+      const panes = page.locator("max-chat-pane.chat-split-view__pane");
       await expectCount(panes, 2);
       await expectCount(panes.locator(composerSelector), 2);
       expect(await gateway.getRequests("question.list")).toHaveLength(1);
@@ -990,7 +990,7 @@ suite.define(() => {
         status === "answered" ? { id: request.id, answers } : { id: request.id, cancel: true },
       );
       expect(await gateway.getRequests("question.resolve")).toHaveLength(1);
-      const remainingPanes = page.locator("aurotrone-chat-pane");
+      const remainingPanes = page.locator("max-chat-pane");
       if (closeSubmittingPane) {
         await selectChatLayoutAction(submittingPane, "Close pane");
         await expectCount(remainingPanes, 1);

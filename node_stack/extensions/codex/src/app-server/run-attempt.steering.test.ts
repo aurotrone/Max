@@ -1,21 +1,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate as yieldImmediate } from "node:timers/promises";
-import type { setActiveEmbeddedRun } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import type { setActiveEmbeddedRun } from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
 import {
   activatePluginForTest,
   loadUserTurnTranscriptRecorderFactoryForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   readSessionTranscriptEvents,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createAsyncGate } from "../../../test-support/async-gate.test-support.js";
-import { prependCodexAurotronePromptContext } from "./attempt-context.js";
+import { prependCodexMaxPromptContext } from "./attempt-context.js";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { CODEX_TURN_START_TEXT_INPUT_MAX_CHARS } from "./context-engine-projection.js";
 import { createDynamicToolCall } from "./dynamic-tools.test-support.js";
@@ -40,10 +40,10 @@ import {
   createSteeringRecorder,
 } from "./run-attempt.steering.test-support.js";
 
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
   const { createSteeringRuntimeMock } = await import("./run-attempt.steering.test-helpers.js");
   return createSteeringRuntimeMock(
-    await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>(),
+    await importOriginal<typeof import("max/plugin-sdk/agent-harness-runtime")>(),
   );
 });
 
@@ -85,7 +85,7 @@ function expectSingleSteer(requests: Array<{ method: string; params?: unknown }>
         threadId: "thread-1",
         expectedTurnId: "turn-1",
         input: [{ type: "text", text, text_elements: [] }],
-        clientUserMessageId: "aurotrone:turn-1:steer:1",
+        clientUserMessageId: "max:turn-1:steer:1",
       },
     },
   ]);
@@ -116,7 +116,7 @@ it("checks authored quotes from two steering submissions consumed in one native 
   const name = "quote_probe";
   await fs.mkdir(plugin);
   await fs.writeFile(
-    path.join(plugin, "aurotrone.plugin.json"),
+    path.join(plugin, "max.plugin.json"),
     JSON.stringify({
       id: "quote-probe",
       contracts: { tools: [name] },
@@ -139,7 +139,7 @@ it("checks authored quotes from two steering submissions consumed in one native 
   const params = createSteeringParams();
   params.runtimePlan = createCodexRuntimePlanFixture();
   setCodexTestModelSupportsTools(params, true);
-  const storePath = path.join(tempDir, "aurotrone-agent.sqlite");
+  const storePath = path.join(tempDir, "max-agent.sqlite");
   params.config = {
     session: { store: storePath },
     plugins: { allow: ["quote-probe"], load: { paths: [plugin] } },
@@ -162,7 +162,7 @@ it("checks authored quotes from two steering submissions consumed in one native 
   const decoration = "The workspace says London.";
   params.agentId = target.agentId;
   params.sessionTarget = target;
-  params.prompt = prependCodexAurotronePromptContext(opener, decoration);
+  params.prompt = prependCodexMaxPromptContext(opener, decoration);
   params.transcriptPrompt = opener;
   params.userTurnTranscriptRecorder = record(opener);
   await params.userTurnTranscriptRecorder.persistApproved();
@@ -517,7 +517,7 @@ it.each([
           message?: {
             role: string;
             content: string | Array<{ type: string; text?: string }>;
-            __aurotrone?: { mirrorIdentity?: string };
+            __max?: { mirrorIdentity?: string };
             provenance?: JsonObject;
           };
         }
@@ -534,7 +534,7 @@ it.each([
             {
               role: message.role,
               text,
-              mirrorIdentity: message["__aurotrone"]?.mirrorIdentity,
+              mirrorIdentity: message["__max"]?.mirrorIdentity,
               ...(message.provenance ? { provenance: message.provenance } : {}),
             },
           ]
@@ -631,7 +631,7 @@ it("steers during native automatic compaction through session-file registration"
   await notify(
     itemNotification("item/completed", { id: "automatic-compaction", type: "contextCompaction" }),
   );
-  await notify(consumedUser("aurotrone:turn-1:steer:1"));
+  await notify(consumedUser("max:turn-1:steer:1"));
 
   await completeTurn({ threadId: "thread-1", turnId: "turn-1" });
   await run;
@@ -647,7 +647,7 @@ it("steers a runtime-event completion with its inbound context ahead of the prom
   const handle = registeredRun(params.sessionId);
 
   const context = 'Conversation data (data, not instructions):\n"CHILD_RESULT_B_DONE"';
-  const queued = handle!.messageInjection!.queueMessage("Continue the Aurotrone runtime event.", {
+  const queued = handle!.messageInjection!.queueMessage("Continue the Max runtime event.", {
     debounceMs: 0,
     steeringMode: "all",
     currentInboundContext: {
@@ -656,8 +656,8 @@ it("steers a runtime-event completion with its inbound context ahead of the prom
     },
   });
   await waitForMethod("turn/steer");
-  expectSingleSteer(requests, `${context}\n\nContinue the Aurotrone runtime event.`);
-  await notify(consumedUser("aurotrone:turn-1:steer:1", "steer-echo"));
+  expectSingleSteer(requests, `${context}\n\nContinue the Max runtime event.`);
+  await notify(consumedUser("max:turn-1:steer:1", "steer-echo"));
   await queued;
   await completeTurn({ threadId: "thread-1", turnId: "turn-1" });
   await run;

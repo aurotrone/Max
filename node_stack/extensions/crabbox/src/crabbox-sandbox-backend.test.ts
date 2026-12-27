@@ -1,23 +1,23 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
-import { runCommandWithTimeout, type SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
+import { validateJsonSchemaValue } from "max/plugin-sdk/json-schema-runtime";
+import { runCommandWithTimeout, type SpawnResult } from "max/plugin-sdk/process-runtime";
 import type {
   CreateReservedSandboxBackendParamsV1,
   RemoteShellCommandSpec,
   RemoteShellSandboxBackendOptions,
   RemoteShellSessionOptions,
   SandboxBackendCommandParams,
-} from "aurotrone/plugin-sdk/sandbox";
+} from "max/plugin-sdk/sandbox";
 import {
   createSandboxBrowserConfig,
   createSandboxPruneConfig,
   createSandboxSshConfig,
   createSandboxTestContext,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import manifest from "../aurotrone.plugin.json" with { type: "json" };
+import manifest from "../max.plugin.json" with { type: "json" };
 import { CRABBOX_MIN_VERSION, resolveManagedCrabboxBinaryPath } from "./crabbox-managed-binary.js";
 import {
   createCrabboxSandboxBackendFactory,
@@ -26,12 +26,12 @@ import {
 import { resolveCrabboxSandboxConfig } from "./crabbox-sandbox-config.js";
 
 const commands = vi.hoisted(() => [] as RemoteShellCommandSpec[]);
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/process-runtime")>()),
   runCommandWithTimeout: vi.fn(),
 }));
 // mock-isolation: Exercise command construction with synthetic sessions, not a live sandbox backend.
-vi.mock("aurotrone/plugin-sdk/sandbox", () => ({
+vi.mock("max/plugin-sdk/sandbox", () => ({
   createRemoteShellSandboxBackend: async (
     _params: CreateReservedSandboxBackendParamsV1,
     options: RemoteShellSandboxBackendOptions,
@@ -57,7 +57,7 @@ vi.mock("aurotrone/plugin-sdk/sandbox", () => ({
 }));
 
 const LEASE_ID = "cbx_0123456789ab";
-const temporaryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-crabbox-test-"));
+const temporaryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-crabbox-test-"));
 afterAll(async () => await fs.rm(temporaryRoot, { recursive: true, force: true }));
 afterEach(() => vi.unstubAllEnvs());
 
@@ -101,7 +101,7 @@ function params(
       workspaceRoot: temporaryRoot,
       dockerTmpfsSource: "default",
       docker: context.docker,
-      ssh: createSandboxSshConfig("/tmp/aurotrone-sandboxes"),
+      ssh: createSandboxSshConfig("/tmp/max-sandboxes"),
       browser: createSandboxBrowserConfig(),
       tools: context.tools,
       prune: createSandboxPruneConfig(),
@@ -116,7 +116,7 @@ function setup(handler: (argv: string[]) => SpawnResult | Promise<SpawnResult> =
       argv[1] === "--version" ? result(CRABBOX_MIN_VERSION) : await handler(argv),
     );
   const dependencies = {
-    aurotroneRoot: temporaryRoot,
+    maxRoot: temporaryRoot,
     pluginConfig: {
       binary: "/fixture/crabbox",
       provider: "daytona",
@@ -155,7 +155,7 @@ describe("Crabbox sandbox provider lifecycle", () => {
   });
 
   it("uses a supported managed binary for an outdated sandbox executable", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(temporaryRoot, "managed-state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(temporaryRoot, "managed-state"));
     const binary = resolveManagedCrabboxBinaryPath();
     await fs.mkdir(path.dirname(binary), { recursive: true });
     await fs.writeFile(binary, CRABBOX_MIN_VERSION);

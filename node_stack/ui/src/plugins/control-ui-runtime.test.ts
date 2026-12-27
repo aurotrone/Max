@@ -24,12 +24,12 @@ vi.mock("./control-ui-distribution.ts", async (importOriginal) => ({
 const catalogMethods = ["plugins.controlUi.list", "plugins.controlUi.report"];
 const localGateway = () => location.origin.replace(/^http/u, "ws");
 const assetPath = (revision = "one", base = "") =>
-  `${base}/__aurotrone__/plugins/control-ui/review/${revision}/`;
+  `${base}/__max__/plugins/control-ui/review/${revision}/`;
 const grants = (base = "") => [
   {
     pluginId: "review",
     match: "prefix" as const,
-    path: `${base}/__aurotrone__/plugins/control-ui/review/`,
+    path: `${base}/__max__/plugins/control-ui/review/`,
   },
 ];
 const catalog = (plugins: PluginsControlUiCatalog["plugins"], revision = "catalog") => ({
@@ -390,7 +390,7 @@ it.each(["bundled first", "reversed catalog", "gateway first", "bundled failed"]
     const gateway = pluginDescriptor("two");
     const bundled = {
       ...gateway,
-      bundledDistribution: { packageName: "@aurotrone/review", packageVersion: "1.0.0" },
+      bundledDistribution: { packageName: "@max/review", packageVersion: "1.0.0" },
     };
     packaged.push({ ...bundled, entry: "/assets/review.js", imports: [] });
     request.mockResolvedValueOnce(
@@ -610,7 +610,7 @@ it.each(["cross-origin", "authenticated HTTP", "pending import"])(
       pluginId: "workboard",
       name: "Workboard",
       revision: "same-bytes",
-      bundledDistribution: { packageName: "@aurotrone/workboard", packageVersion: "1.0.0" },
+      bundledDistribution: { packageName: "@max/workboard", packageVersion: "1.0.0" },
       entry: new URL("/assets/plugins/workboard/same-bytes/index.js", location.href).href,
       styles: [new URL("/assets/plugins/workboard/same-bytes/index.css", location.href).href],
       imports: [],
@@ -1100,7 +1100,7 @@ it.each(["plugins.changed", "plugins.controlUi.changed"] as const)(
       const removePanel = first.host.ui.registerPanel(view("undeclared"));
       expect(runtime.registrations("panels")).toHaveLength(1);
       const warning = diagnostic(
-        'Registered UI capability "panel" is missing from uiCapabilities in aurotrone.plugin.json.',
+        'Registered UI capability "panel" is missing from uiCapabilities in max.plugin.json.',
       );
       expect(runtime.errors).toContainEqual(warning);
       runtime.reportError("review", "Activation receipt unavailable");

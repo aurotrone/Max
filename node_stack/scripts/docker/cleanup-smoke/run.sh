@@ -3,8 +3,8 @@ set -euo pipefail
 
 cd /repo
 
-export AUROTRONE_STATE_DIR="/tmp/aurotrone-test"
-export AUROTRONE_CONFIG_PATH="${AUROTRONE_STATE_DIR}/aurotrone.json"
+export MAX_STATE_DIR="/tmp/max-test"
+export MAX_CONFIG_PATH="${MAX_STATE_DIR}/max.json"
 
 read_positive_int_env() {
   local name="${1:?missing environment variable name}"
@@ -23,7 +23,7 @@ read_positive_int_env() {
 print_log_tail() {
   local log_file="$1"
   local max_bytes
-  max_bytes="$(read_positive_int_env AUROTRONE_CLEANUP_SMOKE_LOG_PRINT_BYTES 65536)" || return $?
+  max_bytes="$(read_positive_int_env MAX_CLEANUP_SMOKE_LOG_PRINT_BYTES 65536)" || return $?
   if [ ! -f "$log_file" ]; then
     return 0
   fi
@@ -41,7 +41,7 @@ print_log_tail() {
   tail -c "$max_bytes" "$log_file"
 }
 
-read_positive_int_env AUROTRONE_CLEANUP_SMOKE_LOG_PRINT_BYTES 65536 >/dev/null
+read_positive_int_env MAX_CLEANUP_SMOKE_LOG_PRINT_BYTES 65536 >/dev/null
 
 ensure_cleanup_smoke_node_options() {
   local current="${NODE_OPTIONS:-}"
@@ -58,40 +58,40 @@ ensure_cleanup_smoke_node_options
 
 echo "==> Build"
 build_exit=0
-pnpm build >/tmp/aurotrone-cleanup-build.log 2>&1 || build_exit="$?"
-grep '^::warning ' /tmp/aurotrone-cleanup-build.log || true
+pnpm build >/tmp/max-cleanup-build.log 2>&1 || build_exit="$?"
+grep '^::warning ' /tmp/max-cleanup-build.log || true
 if [[ "$build_exit" -ne 0 ]]; then
-  print_log_tail /tmp/aurotrone-cleanup-build.log
+  print_log_tail /tmp/max-cleanup-build.log
   exit "$build_exit"
 fi
 
 echo "==> Seed state"
-mkdir -p "${AUROTRONE_STATE_DIR}/credentials"
-mkdir -p "${AUROTRONE_STATE_DIR}/agents/main/sessions"
-echo '{}' >"${AUROTRONE_CONFIG_PATH}"
-echo 'creds' >"${AUROTRONE_STATE_DIR}/credentials/marker.txt"
-echo 'session' >"${AUROTRONE_STATE_DIR}/agents/main/sessions/sessions.json"
+mkdir -p "${MAX_STATE_DIR}/credentials"
+mkdir -p "${MAX_STATE_DIR}/agents/main/sessions"
+echo '{}' >"${MAX_CONFIG_PATH}"
+echo 'creds' >"${MAX_STATE_DIR}/credentials/marker.txt"
+echo 'session' >"${MAX_STATE_DIR}/agents/main/sessions/sessions.json"
 
 echo "==> Reset (config+creds+sessions)"
-if ! pnpm aurotrone reset --scope config+creds+sessions --yes --non-interactive >/tmp/aurotrone-cleanup-reset.log 2>&1; then
-  print_log_tail /tmp/aurotrone-cleanup-reset.log
+if ! pnpm max reset --scope config+creds+sessions --yes --non-interactive >/tmp/max-cleanup-reset.log 2>&1; then
+  print_log_tail /tmp/max-cleanup-reset.log
   exit 1
 fi
 
-test ! -f "${AUROTRONE_CONFIG_PATH}"
-test ! -d "${AUROTRONE_STATE_DIR}/credentials"
-test ! -d "${AUROTRONE_STATE_DIR}/agents/main/sessions"
+test ! -f "${MAX_CONFIG_PATH}"
+test ! -d "${MAX_STATE_DIR}/credentials"
+test ! -d "${MAX_STATE_DIR}/agents/main/sessions"
 
 echo "==> Recreate minimal config"
-mkdir -p "${AUROTRONE_STATE_DIR}/credentials"
-echo '{}' >"${AUROTRONE_CONFIG_PATH}"
+mkdir -p "${MAX_STATE_DIR}/credentials"
+echo '{}' >"${MAX_CONFIG_PATH}"
 
 echo "==> Uninstall (state only)"
-if ! pnpm aurotrone uninstall --state --yes --non-interactive >/tmp/aurotrone-cleanup-uninstall.log 2>&1; then
-  print_log_tail /tmp/aurotrone-cleanup-uninstall.log
+if ! pnpm max uninstall --state --yes --non-interactive >/tmp/max-cleanup-uninstall.log 2>&1; then
+  print_log_tail /tmp/max-cleanup-uninstall.log
   exit 1
 fi
 
-test ! -d "${AUROTRONE_STATE_DIR}"
+test ! -d "${MAX_STATE_DIR}"
 
 echo "OK"

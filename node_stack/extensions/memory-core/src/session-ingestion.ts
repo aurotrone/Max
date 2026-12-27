@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { truncateUtf16Safe } from "max/plugin-sdk/memory-core-host-engine-foundation";
 import {
   loadMemorySessionMetadataBatchAsync,
   sessionPathForFile,
@@ -9,13 +9,13 @@ import {
   streamSessionEntry,
   type SessionEntryPage,
   type SessionTranscriptCorpusEntry,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
-import type { MemorySearchResult } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
-import { formatMemoryCalendarDay } from "aurotrone/plugin-sdk/memory-core-host-status";
+} from "max/plugin-sdk/memory-core-host-engine-sessions";
+import type { MemorySearchResult } from "max/plugin-sdk/memory-core-host-runtime-files";
+import { formatMemoryCalendarDay } from "max/plugin-sdk/memory-core-host-status";
 import {
   asNullableRecord,
   normalizeTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   SESSION_INGESTION_MAX_TRACKED_MESSAGES_PER_SESSION,
   type SessionIngestionFileState,

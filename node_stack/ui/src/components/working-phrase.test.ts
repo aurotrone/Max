@@ -7,7 +7,7 @@ const WORKING_PHRASE_ROTATE_EVERY_MS = 45_000;
 
 const NOW = 2_000_000_000;
 const PHRASE_TEXT = /^·\s\S+$/;
-type WorkingPhraseElement = HTMLElementTagNameMap["aurotrone-working-phrase"];
+type WorkingPhraseElement = HTMLElementTagNameMap["max-working-phrase"];
 const text = (element: Element) => element.textContent?.replace(/\s+/g, " ").trim() ?? "";
 
 async function atBucket(element: WorkingPhraseElement, bucket = 0): Promise<string> {
@@ -19,13 +19,13 @@ async function atBucket(element: WorkingPhraseElement, bucket = 0): Promise<stri
   return text(element);
 }
 
-describe("aurotrone-working-phrase", () => {
+describe("max-working-phrase", () => {
   let element: WorkingPhraseElement;
 
   beforeEach(() => {
     vi.useFakeTimers({ now: NOW });
     vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
-    element = document.createElement("aurotrone-working-phrase");
+    element = document.createElement("max-working-phrase");
     element.seed = "stream-working:test";
     element.startMs = NOW;
     document.body.appendChild(element);

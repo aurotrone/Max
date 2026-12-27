@@ -9,7 +9,7 @@ import * as io from "./upgrade-survivor-shard.test-support.js";
 const temps = useAutoCleanupTempDirTracker(afterEach);
 const repo = resolve(".");
 const specimen = "scripts/e2e/lib/upgrade-survivor/config-recipe/tools-tool-search.json";
-const flag = "AUROTRONE_FROZEN_UPGRADE_SURVIVOR_TOOL_SEARCH_RECIPE";
+const flag = "MAX_FROZEN_UPGRADE_SURVIVOR_TOOL_SEARCH_RECIPE";
 afterEach(() => vi.unstubAllEnvs());
 const source = readFileSync("scripts/e2e/upgrade-survivor-docker.sh", "utf8");
 const policy = source.slice(
@@ -59,9 +59,9 @@ function fixture(present: boolean, skillSplit = false) {
   const env = {
     HARNESS_ROOT_DIR: repo,
     ROOT_DIR: target,
-    AUROTRONE_SELECTED_SHA: sha,
-    AUROTRONE_TOOLING_SHA: "a".repeat(40),
-    AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "1",
+    MAX_SELECTED_SHA: sha,
+    MAX_TOOLING_SHA: "a".repeat(40),
+    MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "1",
   };
   const select = (extra = {}) => run(root, "bash", ["-c", selection], { ...env, ...extra });
   return { root, target, select };
@@ -69,7 +69,7 @@ function fixture(present: boolean, skillSplit = false) {
 
 function recipe(mode: string) {
   vi.stubEnv(flag, mode);
-  vi.stubEnv("AUROTRONE_UPGRADE_SURVIVOR_UPDATE_CHANNEL", "stable");
+  vi.stubEnv("MAX_UPGRADE_SURVIVOR_UPDATE_CHANNEL", "stable");
   return resolveUpgradeSurvivorConfigStepsForBaseline("base", "2026.9.6");
 }
 
@@ -83,10 +83,10 @@ function checkSearch(root: string, toolSearch: unknown, stage = "survival") {
     process.execPath,
     ["scripts/e2e/lib/upgrade-survivor/assertions.mjs", "assert-config"],
     {
-      AUROTRONE_CONFIG_PATH: config,
-      AUROTRONE_UPGRADE_SURVIVOR_CONFIG_COVERAGE_JSON: coverage,
-      AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE: stage,
-      AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "base",
+      MAX_CONFIG_PATH: config,
+      MAX_UPGRADE_SURVIVOR_CONFIG_COVERAGE_JSON: coverage,
+      MAX_UPGRADE_SURVIVOR_ASSERT_STAGE: stage,
+      MAX_UPGRADE_SURVIVOR_SCENARIO: "base",
     },
   );
 }
@@ -102,10 +102,10 @@ describe.skipIf(process.platform === "win32")("frozen survivor Tool Search recip
         mkdirSync(join(f.target, path, ".."), { recursive: true });
         writeFileSync(join(f.target, path), readFileSync(path));
       }
-      const selected = f.select({ AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "0" });
+      const selected = f.select({ MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "0" });
       expect(selected.status, selected.stderr).toBe(0);
       expect(selected.stdout).toContain(
-        "AUROTRONE_FROZEN_UPGRADE_SURVIVOR_SKILL_LIBRARY_MODE=" + mode,
+        "MAX_FROZEN_UPGRADE_SURVIVOR_SKILL_LIBRARY_MODE=" + mode,
       );
       const config = join(f.root, "skill-config.json");
       const coverage = join(f.root, "skill-coverage.json");
@@ -118,10 +118,10 @@ describe.skipIf(process.platform === "win32")("frozen survivor Tool Search recip
         ...(split ? { meta: { migrations: { skillLibraryToolSplit: true } } } : {}),
       });
       const env = {
-        AUROTRONE_CONFIG_PATH: config,
-        AUROTRONE_UPGRADE_SURVIVOR_CONFIG_COVERAGE_JSON: coverage,
-        AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "base",
-        AUROTRONE_FROZEN_UPGRADE_SURVIVOR_SKILL_LIBRARY_MODE: mode,
+        MAX_CONFIG_PATH: config,
+        MAX_UPGRADE_SURVIVOR_CONFIG_COVERAGE_JSON: coverage,
+        MAX_UPGRADE_SURVIVOR_SCENARIO: "base",
+        MAX_FROZEN_UPGRADE_SURVIVOR_SKILL_LIBRARY_MODE: mode,
       };
       const args = ["scripts/e2e/lib/upgrade-survivor/assertions.mjs", "assert-config"];
       const checked = run(f.root, process.execPath, args, env);
@@ -154,12 +154,12 @@ describe.skipIf(process.platform === "win32")("frozen survivor Tool Search recip
 
   it("refuses mismatched selected identity and keeps unqualified runs strict", () => {
     const f = fixture(false);
-    const mismatch = f.select({ AUROTRONE_SELECTED_SHA: "b".repeat(40) });
+    const mismatch = f.select({ MAX_SELECTED_SHA: "b".repeat(40) });
     expect(mismatch.status).not.toBe(0);
     expect(mismatch.stdout).toBe("");
     expect(mismatch.stderr).toContain("does not match");
     const current = f.select({
-      AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "0",
+      MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "0",
       [flag]: "absent",
     });
     expect(current.status, current.stderr).toBe(0);

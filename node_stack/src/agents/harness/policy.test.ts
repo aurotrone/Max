@@ -5,8 +5,8 @@ import { modelDefinition } from "../model-auth.fixtures.test-support.js";
 import { resolveAgentHarnessPolicy } from "./policy.js";
 
 it("preserves an explicit prepared provider runtime", () => {
-  expect(resolveAgentHarnessPolicy({}, { policy: { id: "aurotrone" }, source: "provider" })).toEqual(
-    { runtime: "aurotrone", runtimeSource: "provider" },
+  expect(resolveAgentHarnessPolicy({}, { policy: { id: "max" }, source: "provider" })).toEqual(
+    { runtime: "max", runtimeSource: "provider" },
   );
 });
 
@@ -18,7 +18,7 @@ it.each(["default", "auto"])("treats prepared %s policy as implicit selection", 
   });
 });
 
-it("keeps prepared request overrides on Aurotrone", () => {
+it("keeps prepared request overrides on Max", () => {
   expect(
     resolveAgentHarnessPolicy({
       provider: "openai",
@@ -28,7 +28,7 @@ it("keeps prepared request overrides on Aurotrone", () => {
       modelBaseUrl: "https://api.openai.com/v1",
       requestTransportOverrides: "present",
     }),
-  ).toEqual({ runtime: "aurotrone", runtimeSource: "implicit" });
+  ).toEqual({ runtime: "max", runtimeSource: "implicit" });
 });
 
 it("applies global request params before a concrete model is selected", () => {
@@ -36,7 +36,7 @@ it("applies global request params before a concrete model is selected", () => {
     agents: { defaults: { params: { temperature: 0.2 } } },
   }).config;
   expect(resolveAgentHarnessPolicy({ provider: "openai", config, env: {} })).toEqual({
-    runtime: "aurotrone",
+    runtime: "max",
     runtimeSource: "implicit",
   });
 });
@@ -68,9 +68,9 @@ it("keeps model and agent request params per selection with shared provider inde
   });
   for (const [agentId, modelId, runtime] of [
     ["main", "gpt-5.5", "codex"],
-    ["main", "gpt-5.4", "aurotrone"],
-    ["main", "gpt-5.4-mini", "aurotrone"],
-    ["custom", "gpt-5.5", "aurotrone"],
+    ["main", "gpt-5.4", "max"],
+    ["main", "gpt-5.4-mini", "max"],
+    ["custom", "gpt-5.5", "max"],
     ["main", "gpt-5.5", "codex"],
   ] as const) {
     expect(

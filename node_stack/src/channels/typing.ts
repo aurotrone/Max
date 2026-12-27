@@ -1,7 +1,7 @@
 import {
   parseFiniteNumber,
   resolveTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { createTypingKeepaliveLoop } from "./typing-lifecycle.js";
 
 export type TypingCallbacks = {

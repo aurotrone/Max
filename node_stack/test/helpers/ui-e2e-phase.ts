@@ -17,7 +17,7 @@ type UiE2ePhase =
 const noTiming = () => {};
 
 export function beginUiE2ePhase(phase: UiE2ePhase | undefined): () => void {
-  if (!phase || !process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR?.trim()) {
+  if (!phase || !process.env.MAX_UI_E2E_DIAGNOSTIC_DIR?.trim()) {
     return noTiming;
   }
   const startMs = performance.timeOrigin + performance.now();

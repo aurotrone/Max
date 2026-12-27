@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { delimiter, join } from "node:path";
 import { runInNewContext } from "node:vm";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { parse } from "yaml";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
@@ -117,7 +117,7 @@ function scenarioEvaluator(scenario: Scenario, variables: Record<string, string>
       event_name: scenario.event ?? "schedule",
       event: { schedule: scenario.schedule ?? "0 7 * * *" },
       ref: scenario.ref ?? "refs/heads/main",
-      repository: scenario.repository ?? "aurotrone/aurotrone",
+      repository: scenario.repository ?? "max/Max",
     },
     inputs: { operation: scenario.operation ?? "" },
     vars: variables,
@@ -202,7 +202,7 @@ it.each(["ios", "android"])("routes %s daily and qualified weekly/manual release
     for (const backend of ["boat", "blacksmith", "hybrid", ""]) {
       const runner = scenarioEvaluator(
         {},
-        { AUROTRONE_CI_RUNNER_BACKEND: backend },
+        { MAX_CI_RUNNER_BACKEND: backend },
       )(release["runs-on"]);
       expect(runner).toBe(backend === "boat" ? "boat-xlarge" : "blacksmith-8vcpu-ubuntu-2404");
     }
@@ -247,7 +247,7 @@ it.each(["ios", "android"])("routes %s daily and qualified weekly/manual release
       scenario,
       {
         [ios ? "IOS_TESTFLIGHT_ENABLED" : "ANDROID_INTERNAL_ENABLED"]: scenario.enabled ?? "true",
-        AUROTRONE_TESTFLIGHT_GROUP_ID: "external-group-id",
+        MAX_TESTFLIGHT_GROUP_ID: "external-group-id",
       },
       ios,
     );
@@ -273,7 +273,7 @@ it.each(["ios", "android"])("routes %s daily and qualified weekly/manual release
     );
     if (ios) {
       const group = expectDefined(
-        upload.env?.AUROTRONE_TESTFLIGHT_GROUP_ID,
+        upload.env?.MAX_TESTFLIGHT_GROUP_ID,
         "TestFlight group expression",
       );
       expect(evaluate(group)).toBe("external-group-id");

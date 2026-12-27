@@ -1,5 +1,5 @@
-import { buildOpenAICompletionsParams } from "@aurotrone/ai/transports";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { buildOpenAICompletionsParams } from "@max/ai/transports";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   streamOpenAIResponses,
@@ -9,7 +9,7 @@ import { createOpenAIResponsesTransportStreamFn } from "../../../packages/ai/src
 import { buildOpenAIResponsesParams } from "../../../packages/ai/src/transports/openai-responses-params-internal.js";
 import type { SdkResponse } from "../../../packages/ai/src/transports/openai-responses-sdk.test-support.js";
 import { completedResponse } from "../../../packages/ai/src/transports/openai-stream-cases.test-support.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { CacheRetention, Model, StreamOptions } from "../../llm/types.js";
 import { createAssistantMessageEventStream } from "../../llm/utils/event-stream.js";
 import {
@@ -17,7 +17,7 @@ import {
   type ProviderRuntimePluginHandle,
 } from "../../plugins/provider-hook-runtime.js";
 import type { ProviderPlugin } from "../../plugins/types.js";
-import { prepareAurotroneModelProfiles } from "../model-profile.js";
+import { prepareMaxModelProfiles } from "../model-profile.js";
 import type { PreparedModelProfile } from "../model-profile.types.js";
 import { buildAgentRuntimePlan } from "../runtime-plan/build.js";
 import { makeProviderModelFixture } from "../test-helpers/provider-model-fixture.js";
@@ -51,7 +51,7 @@ function cacheProfile(
   runtime = "embedded",
   model: Model = openaiModel,
 ): PreparedModelProfile {
-  return prepareAurotroneModelProfiles(
+  return prepareMaxModelProfiles(
     {
       schemaVersion: 2,
       profiles: [
@@ -85,7 +85,7 @@ function prepare(
     retention?: CacheRetention;
     model?: Model;
     modelProfile?: PreparedModelProfile;
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     override?: Record<string, unknown>;
     plugin?: Partial<ProviderPlugin>;
   } = {},
@@ -114,7 +114,7 @@ function prepare(
   return { prepared, handle };
 }
 
-beforeEach(() => vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined));
+beforeEach(() => vi.stubEnv("MAX_CACHE_RETENTION", undefined));
 afterEach(() => vi.unstubAllEnvs());
 
 describe("post-review cache origin", () => {

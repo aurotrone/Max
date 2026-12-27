@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { notifyListeners, registerListener } from "../shared/listeners.js";
 import { captureGatewayAuthPolicy, isGatewayAuthGrantCurrent } from "./auth-policy.js";
 import type { GatewayAuthPolicy } from "./auth-policy.types.js";
@@ -15,8 +15,8 @@ export type SharedGatewayAuthClient = GatewayPolicyClient & {
 };
 
 type SharedAuthConfigTransition = {
-  previous: AurotroneConfig;
-  next: AurotroneConfig;
+  previous: MaxConfig;
+  next: MaxConfig;
 };
 
 export type SharedGatewaySessionGenerationOwnership = {
@@ -27,7 +27,7 @@ export type SharedGatewaySessionGenerationOwnership = {
 
 type SharedAuthInvalidation =
   | { kind: "generation"; generation: string | undefined }
-  | { kind: "policy"; config: AurotroneConfig }
+  | { kind: "policy"; config: MaxConfig }
   | { kind: "all" };
 
 function isProxyPolicyTransition(transition: SharedAuthConfigTransition | undefined): boolean {
@@ -47,9 +47,9 @@ function resolveSharedAuthInvalidation(
     return { kind: "all" };
   }
   if (transition && isProxyPolicyTransition(transition)) {
-    const allowUsers = (config: AurotroneConfig) =>
+    const allowUsers = (config: MaxConfig) =>
       JSON.stringify([...new Set(config.gateway?.auth?.trustedProxy?.allowUsers ?? [])].toSorted());
-    const fallbackGrant = (config: AurotroneConfig) =>
+    const fallbackGrant = (config: MaxConfig) =>
       captureGatewayAuthPolicy(config, { role: "operator", authMethod: "password" })
         .grantGeneration;
     return allowUsers(transition.previous) === allowUsers(transition.next) &&
@@ -277,7 +277,7 @@ export function disconnectStaleSharedGatewayAuthClients(params: {
 
 export function enforceSharedGatewaySessionGenerationForConfigWrite(params: {
   state: SharedGatewaySessionGenerationState;
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   resolveRuntimeSnapshotGeneration: () => string | undefined;
   clients: Iterable<SharedGatewayAuthClient>;
   transition?: SharedAuthConfigTransition;

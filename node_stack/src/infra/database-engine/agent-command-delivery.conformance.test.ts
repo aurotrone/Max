@@ -10,26 +10,26 @@ import {
   readRequestText,
 } from "../../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../../test/helpers/max-test-instance.js";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
 import { cliRecoveryEntrypoints } from "../../cli/cli-entrypoint.test-support.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { writeSinkPlugin } from "../../gateway/gateway.sessions-send-provenance.transport.test-support.js";
 import { connectGatewayClient, disconnectGatewayClient } from "../../gateway/test-helpers.e2e.js";
 import { buildMockOpenAiResponsesProvider } from "../../gateway/test-openai-responses-model.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import type { QueuedDelivery } from "../outbound/delivery-queue-types.js";
 import { dropPostgresTestSchemas } from "../postgres-sync/schema-cleanup.test-support.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../runtime-worker-url.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
-const DSN_ENV = "AUROTRONE_RPC_WRITER_HANDOFF_DSN";
+const DSN_ENV = "MAX_RPC_WRITER_HANDOFF_DSN";
 
 function quoteIdentifier(value: string): string {
   return `"${value.replaceAll('"', '""')}"`;
@@ -56,7 +56,7 @@ it("keeps RPC final-delivery custody after the runner claims an existing session
     using db = openNodeSqliteDatabase(filename, { readOnly: true });
     const rows = client
       ? await (async () => {
-          const anchor = db.prepare("SELECT schema FROM aurotrone_engine_anchor").get();
+          const anchor = db.prepare("SELECT schema FROM max_engine_anchor").get();
           if (typeof anchor?.schema !== "string") {
             throw new Error("Gateway did not persist its PostgreSQL anchor");
           }
@@ -105,7 +105,7 @@ it("keeps RPC final-delivery custody after the runner claims an existing session
   const url = await listenLoopback(server);
   resources.defer(() => closeHttpServer(server));
   const nodeExecutable = resolveTestNodeExecPath();
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "rpc-writer-handoff",
     signal,
     entrypoint: resolveRuntimeWorkerArgv(
@@ -115,10 +115,10 @@ it("keeps RPC final-delivery custody after the runner claims an existing session
     gatewayCommandPrefix: [nodeExecutable],
     env: {
       [DSN_ENV]: connection,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_GATEWAY_RESTART_TRACE: "0",
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_NO_RESPAWN: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_GATEWAY_RESTART_TRACE: "0",
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_NO_RESPAWN: "1",
       NODE_DISABLE_COMPILE_CACHE: "1",
     },
     config: {
@@ -139,7 +139,7 @@ it("keeps RPC final-delivery custody after the runner claims an existing session
   });
   resources.defer(() => instance.cleanup());
   const provider = buildMockOpenAiResponsesProvider(`${url}/v1`);
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     ...JSON.parse(await fs.readFile(instance.state.configPath, "utf8")),
     agents: {
       defaults: {
@@ -182,7 +182,7 @@ it("keeps RPC final-delivery custody after the runner claims an existing session
   resources.defer(() => release.resolve());
   const key = "agent:main:rpc-writer-handoff";
   const target = "provenance-rpc-writer-handoff";
-  const agentPath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: instance.state.env });
+  const agentPath = resolveMaxAgentSqlitePath({ agentId: "main", env: instance.state.env });
   const readSession = () =>
     readJsonRows<InternalSessionEntry>(agentPath, "session_nodes", "session_key", key);
   await gateway.request("sessions.create", { agentId: "main", key });
@@ -211,7 +211,7 @@ it("keeps RPC final-delivery custody after the runner claims an existing session
     context: { channel: "telegram", to: target },
   });
   const queued = await readJsonRows<QueuedDelivery>(
-    resolveAurotroneStateSqlitePath(instance.state.env),
+    resolveMaxStateSqlitePath(instance.state.env),
     "delivery_queue_entries",
     "target",
     target,
@@ -230,7 +230,7 @@ it("keeps RPC final-delivery custody after the runner claims an existing session
   expect((await readSession())[0]?.pendingFinalDelivery).toBeUndefined();
   expect(
     await readJsonRows(
-      resolveAurotroneStateSqlitePath(instance.state.env),
+      resolveMaxStateSqlitePath(instance.state.env),
       "delivery_queue_entries",
       "target",
       target,

@@ -19,7 +19,7 @@ import {
 import { navigationAgents } from "./new-session-page.navigation-fixtures.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "model catalog dashboard" });
-const durationMs = Number(process.env.AUROTRONE_CATALOG_DASHBOARD_MS ?? 0);
+const durationMs = Number(process.env.MAX_CATALOG_DASHBOARD_MS ?? 0);
 const compact = durationMs === 0;
 const expectedCounts: Record<string, number> = {
   "startup-new": 1,
@@ -117,7 +117,7 @@ suite.define(() => {
         let configGeneration = 0;
         let surfaceGeneration = 0;
         const surfaceUrl = () =>
-          `${suite.server.baseUrl}__aurotrone__/cap/synthetic-${surfaceGeneration++}`;
+          `${suite.server.baseUrl}__max__/cap/synthetic-${surfaceGeneration++}`;
         const config = () => ({ ui: { assistant: { name: `Dashboard ${configGeneration}` } } });
         const configResponse = () => ({
           raw: JSON.stringify(config()),
@@ -217,7 +217,7 @@ suite.define(() => {
             await gateway.setMethodResponse("config.get", configResponse());
           }
           await gateway.emitGatewayEvent("config.changed", {
-            path: "/synthetic/aurotrone.json",
+            path: "/synthetic/max.json",
             hash: `config-${configGeneration}`,
             ts: await page.evaluate(() => Date.now()),
           });
@@ -286,7 +286,7 @@ suite.define(() => {
             async () => {
               await page.keyboard.press("ControlOrMeta+K");
               await page
-                .locator("aurotrone-command-palette .cmd-palette__input")
+                .locator("max-command-palette .cmd-palette__input")
                 .fill("Dashboard model");
               await page.evaluate(
                 () =>
@@ -342,11 +342,11 @@ suite.define(() => {
                 () =>
                   page.evaluate(
                     (minimum) => ({
-                      ready: window.aurotroneControlUi?.snapshot().ready === true,
+                      ready: window.maxControlUi?.snapshot().ready === true,
                       requests: window.catalogDashboardWork.requests.size,
                       idleCallbacks: window.catalogDashboardWork.idleCallbacks.size,
                       catalogReady:
-                        ((window as MockGatewayWindow).aurotroneControlUiE2eGateway?.findRequests(
+                        ((window as MockGatewayWindow).maxControlUiE2eGateway?.findRequests(
                           "models.list",
                         ).length ?? 0) >= minimum,
                     }),

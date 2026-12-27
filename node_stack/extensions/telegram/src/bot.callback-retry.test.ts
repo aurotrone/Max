@@ -1,9 +1,9 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
 import {
   clearPluginInteractiveHandlers,
   registerPluginInteractiveHandler,
-} from "aurotrone/plugin-sdk/plugin-runtime";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/plugin-runtime";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { makeTelegramConfig } from "./bot.config.test-support.js";
 import { telegramBotInfoForTest } from "./bot.create-telegram-bot.test-support.js";
@@ -24,7 +24,7 @@ const makeConfig = () => makeTelegramConfig({ dmPolicy: "open", allowFrom: ["*"]
 
 beforeEach(async ({ onTestFinished }) => {
   vi.spyOn(Date, "now").mockReturnValue(1_700_000_000_000);
-  const state = await createAurotroneTestState({ layout: "state-only" });
+  const state = await createMaxTestState({ layout: "state-only" });
   onTestFinished(() => state.cleanup());
   clearPluginInteractiveHandlers();
   getLoadConfigMock().mockReturnValue(makeConfig());

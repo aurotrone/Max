@@ -87,9 +87,9 @@ export function hasFailedUpdateFollowUp(run: UpdateRunRecord) {
 function recordedCommand(run: UpdateRunRecord, command: string) {
   const action = run.origin.nextAction ?? "";
   for (const match of action.matchAll(
-    /`aurotrone (--profile [a-z0-9][a-z0-9_-]{0,63}|--container [a-z0-9][a-z0-9_.-]{0,127}) ([a-z -]+)`/giu,
+    /`max (--profile [a-z0-9][a-z0-9_-]{0,63}|--container [a-z0-9][a-z0-9_.-]{0,127}) ([a-z -]+)`/giu,
   )) {
-    if ("aurotrone " + match[2] === command) {
+    if ("max " + match[2] === command) {
       return match[0].slice(1, -1);
     }
   }
@@ -119,20 +119,20 @@ export function updateCompletionGuidance(run: UpdateRunRecord) {
   }
   if (run.reason === "manual-gateway-start") {
     return t("updates.run.startGateway", {
-      command: recordedCommand(run, "aurotrone gateway start"),
+      command: recordedCommand(run, "max gateway start"),
     });
   }
   const { recovery } = run.verification;
   if (recovery?.serviceRestartSafe && recovery.service === "healthy") {
     return t("updates.run.finishRepair", {
-      command: recordedCommand(run, "aurotrone update repair"),
+      command: recordedCommand(run, "max update repair"),
     });
   }
   if (
     run.origin.nextAction?.startsWith("Plugins updated; Gateway restart skipped (--no-restart).")
   ) {
     return t("updates.run.activatePlugins", {
-      command: recordedCommand(run, "aurotrone gateway restart"),
+      command: recordedCommand(run, "max gateway restart"),
     });
   }
   return undefined;
@@ -240,7 +240,7 @@ function recoveryMessage(
 function failureGuidance(run: UpdateRunRecord, cause: UpdateRunCause) {
   if (admittedInstalledGateway(run)) {
     return t("updates.run.stopBeforeRepair", {
-      command: recordedCommand(run, "aurotrone update repair"),
+      command: recordedCommand(run, "max update repair"),
     });
   }
   if (run.reason === UPDATE_ACTIVATION_TIMEOUT_REASON) {
@@ -271,7 +271,7 @@ function failureGuidance(run: UpdateRunRecord, cause: UpdateRunCause) {
       : undefined;
   if (run.steps.some((step) => step.step === "reconcile:abandoned" && step.status === "failed")) {
     const repair = t("updates.run.repairBeforeRetry", {
-      command: recordedCommand(run, "aurotrone update repair"),
+      command: recordedCommand(run, "max update repair"),
     });
     return [checkService, repair].filter(Boolean).join(" ");
   }

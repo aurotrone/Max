@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SessionGitHubStatusResult } from "../../../packages/gateway-protocol/src/schema/session-github-publication.js";
 import { awaitGateBeforeSettlement, withinTest } from "../../../test/helpers/promise.js";
@@ -6,7 +6,7 @@ import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { clearGitHubCredentialVerificationCache } from "../../agents/github-oauth-client.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import * as stateWriter from "../../state/aurotrone-state-worker-owner.js";
+import * as stateWriter from "../../state/max-state-worker-owner.js";
 import type { UserGitHubConnection } from "../../state/user-github-connections.js";
 import { updateUserGitHubConnection } from "../../state/user-github-connections.test-support.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
@@ -100,7 +100,7 @@ const withPersonalReadFixture = (run: Parameters<typeof withReadFixture>[0]) =>
 it("reads cold personal options while writer dispatch is unavailable", async () => {
   await withPersonalReadFixture(async (fixture) => {
     fixture.personalConnectionStatus.mockImplementation(fixture.personalLifecycle.status);
-    const writer = vi.spyOn(stateWriter, "getAurotroneStateWorkerOwner").mockImplementation(() => {
+    const writer = vi.spyOn(stateWriter, "getMaxStateWorkerOwner").mockImplementation(() => {
       throw new Error("Writer dispatch unavailable");
     });
     try {

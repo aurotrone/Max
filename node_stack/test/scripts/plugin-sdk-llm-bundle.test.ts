@@ -10,7 +10,7 @@ import { withFixtureBuild } from "./tsdown-build.test-support.js";
 const { createTempDir } = createScriptTestHarness();
 
 describe("plugin-sdk/llm bundle", () => {
-  it("keeps provider option symbols owned by the external @aurotrone/ai package", async () => {
+  it("keeps provider option symbols owned by the external @max/ai package", async () => {
     const configs = Array.isArray(buildConfigs) ? buildConfigs : [buildConfigs];
     const selected = configs.find(
       (config) =>
@@ -22,7 +22,7 @@ describe("plugin-sdk/llm bundle", () => {
     if (!selected) {
       throw new Error("Missing unified runtime build config");
     }
-    const root = fs.realpathSync(createTempDir("aurotrone-plugin-sdk-llm-"));
+    const root = fs.realpathSync(createTempDir("max-plugin-sdk-llm-"));
     const buildOptions: InlineConfig = {
       ...selected,
       entry: { "plugin-sdk/llm": "src/plugin-sdk/llm.ts" },

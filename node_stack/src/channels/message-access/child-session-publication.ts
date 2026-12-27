@@ -3,7 +3,7 @@ import type { SessionEntry } from "../../config/sessions/types.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
 import { ChannelRunAuthorizationError } from "./run-authorization-error.js";
 
-const PUBLICATION = Symbol("aurotrone.childSessionPublication");
+const PUBLICATION = Symbol("max.childSessionPublication");
 const runs = new WeakMap<OperationalRunInstanceRef, ChildSessionPublication>();
 
 export class ChildSessionPublication {

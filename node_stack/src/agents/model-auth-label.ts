@@ -1,8 +1,8 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import type { SessionEntry } from "../config/sessions.js";
 import { resolveCollapsedSessionAuthPinSource } from "../config/sessions/auth-profile-override-provenance.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isUserModelAuthProfileId } from "../state/user-model-account-id.js";
 import {
   externalCliDiscoveryForProviderAuth,
@@ -29,7 +29,7 @@ import {
 
 type ModelAuthLabelParams = {
   provider?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   sessionEntry?: Partial<
     Pick<
       SessionEntry,

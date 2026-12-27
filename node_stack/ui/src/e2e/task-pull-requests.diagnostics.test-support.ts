@@ -1,5 +1,5 @@
 import { channel } from "node:diagnostics_channel";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import {
   recordControlUiE2eFailureFacts,
@@ -53,9 +53,9 @@ export function recordTaskPrDiagnostics(sessionKeys: string[]) {
     record(facts);
   };
   const channels = [
-    "aurotrone.gateway.session-pr",
-    "aurotrone.gateway.rpc",
-    "aurotrone.git.operation",
+    "max.gateway.session-pr",
+    "max.gateway.rpc",
+    "max.git.operation",
   ].map(channel);
   channels.forEach((source) => source.subscribe(recordGateway));
   return {

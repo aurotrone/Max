@@ -17,14 +17,14 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}new`);
       await page.locator(".agent-chat__composer-combobox > textarea").waitFor();
       await page.keyboard.press("ControlOrMeta+K");
-      const input = page.locator("aurotrone-command-palette .cmd-palette__input");
+      const input = page.locator("max-command-palette .cmd-palette__input");
       await input.fill("a".repeat(1000));
       await input.press("Control+Home");
       await expect.poll(() => input.evaluate((element) => element.clientHeight)).toBe(168);
       await expect
         .poll(() => input.evaluate((element) => element.scrollHeight > element.clientHeight))
         .toBe(true);
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         await writeFile(
           path.join(suite.artifactDir, "palette.png"),
           await takeControlUiElementScreenshot(page, page.locator(".cmd-palette"), [input]),

@@ -61,7 +61,7 @@ if (port >= 65535 || proxyPort > 65535 || proxyPort === port || proxyPort === po
 }
 const email = "reload-fixture@example.test";
 const origin = `http://127.0.0.1:${proxyPort}`;
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const selectedKey = "agent:main:team-shape-session-1";
 const pinKeys = [2, 3, 4, 6, 11, 12, 13, 16].map(
   (index) => `agent:main:team-shape-session-${index}`,
@@ -96,7 +96,7 @@ if (values.prepare) {
       path.join(directory, entry),
       `export default {id:${JSON.stringify(id)},activate(host){host.ui.registerPage({id:"overview",label:"Fixture plugin ${index + 1}",mount(container){container.textContent="Synthetic plugin ${index + 1}"}});host.ui.registerNavigation({id:"overview",label:"Fixture plugin ${index + 1}",page:{id:"overview"},icon:"chart"});}};\n`,
     );
-    const manifestPath = path.join(directory, "aurotrone.plugin.json");
+    const manifestPath = path.join(directory, "max.plugin.json");
     const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
     await json(manifestPath, {
       ...manifest,
@@ -146,7 +146,7 @@ if (values.prepare) {
     origins: [
       {
         origin,
-        localStorage: [{ name: "aurotrone:sidebar:sessions:collapsed-sections", value: "[]" }],
+        localStorage: [{ name: "max:sidebar:sessions:collapsed-sections", value: "[]" }],
       },
     ],
   });
@@ -155,7 +155,7 @@ if (values.prepare) {
 }
 
 const fixture = JSON.parse(await readFile(path.join(root, "team-shape-summary.json"), "utf8"));
-if (fixture.format !== "aurotrone-team-shape-v1") {
+if (fixture.format !== "max-team-shape-v1") {
   throw new Error("Expected a generated team-shape fixture; never use live state");
 }
 await mkdir(path.join(root, "tmp"), { recursive: true });
@@ -348,12 +348,12 @@ const gateway = spawn(
     env: createGatewayBenchEnv(path.join(root, "home"), configPath, {
       startupTrace: false,
       caseEnv: {
-        AUROTRONE_STATE_DIR: root,
+        MAX_STATE_DIR: root,
         TMPDIR: path.join(root, "tmp"),
-        AUROTRONE_SKIP_CHANNELS: "1",
+        MAX_SKIP_CHANNELS: "1",
         ...(serviceTierPort ? { OPENAI_API_KEY: "synthetic-loopback-only" } : {}),
-        AUROTRONE_PROFILE: `reload-${port}`,
-        AUROTRONE_SYSTEMD_UNIT: `reload-${port}`,
+        MAX_PROFILE: `reload-${port}`,
+        MAX_SYSTEMD_UNIT: `reload-${port}`,
       },
     }),
   },
@@ -430,7 +430,7 @@ try {
     await rpc("connect", {
       minProtocol: PROTOCOL_VERSION,
       maxProtocol: PROTOCOL_VERSION,
-      client: { id: "aurotrone-control-ui", version: "1.0.0", platform: "web", mode: "webchat" },
+      client: { id: "max-control-ui", version: "1.0.0", platform: "web", mode: "webchat" },
       role: "operator",
       scopes: ["operator.admin", "operator.read", "operator.write"],
       caps: [],

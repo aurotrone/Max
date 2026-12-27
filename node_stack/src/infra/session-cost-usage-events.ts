@@ -3,7 +3,7 @@ import { notifyListeners } from "../shared/listeners.js";
 import type { SessionCostUsagePublication } from "../shared/usage-types.js";
 
 const publications = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionCostUsagePublications"),
+  Symbol.for("max.sessionCostUsagePublications"),
   () => ({
     updatedAt: 0,
     notifications: { onUpdated: (_event: SessionCostUsagePublication) => {} },

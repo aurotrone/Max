@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { err, ok } from "@aurotrone/normalization-core/result";
+import { err, ok } from "@max/normalization-core/result";
 import { captureRuntimeConfig } from "../../config/runtime-source-projection.js";
 import {
   resolveSqliteReadScope,
@@ -28,19 +28,19 @@ import { runInDetachedAsyncContext } from "../../shared/detached-async-context.j
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import { runQueuedStoreWrite, type StoreWriterQueue } from "../../shared/store-writer-queue.js";
 import {
-  registerAurotroneAgentDatabaseAsyncResource,
-  registerAurotroneAgentDatabaseReadCandidateResource,
-} from "../../state/aurotrone-agent-db-resources.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+  registerMaxAgentDatabaseAsyncResource,
+  registerMaxAgentDatabaseReadCandidateResource,
+} from "../../state/max-agent-db-resources.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import type { MaxAgentDatabaseExecution } from "../../state/max-agent-execution-contract.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import {
-  captureAurotroneStateDatabaseReadAdmission,
-  registerAurotroneStateDatabaseAsyncResource,
-} from "../../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  captureMaxStateDatabaseReadAdmission,
+  registerMaxStateDatabaseAsyncResource,
+} from "../../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import type { BashExecutionMessage, CustomMessage } from "./messages.js";
 import type { SessionManagerCore } from "./session-manager-core.js";
 import {
@@ -56,12 +56,12 @@ import { receiveSessionManagerCommit } from "./session-manager-persistence-error
 import type { AppendPersistenceOptions } from "./session-manager-types.js";
 
 const managerWriterQueues = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionManagerDetachedWriterQueues"),
+  Symbol.for("max.sessionManagerDetachedWriterQueues"),
   () => new WeakMap<object, Map<string, StoreWriterQueue>>(),
 );
 
 const managerWriteAssertions = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionManagerWriteAssertions"),
+  Symbol.for("max.sessionManagerWriteAssertions"),
   () => new AsyncLocalStorage<ReadonlyMap<object, () => void>>(),
 );
 
@@ -86,8 +86,8 @@ export function captureSessionManagerWriteAssertion(manager: object): (() => voi
 }
 
 export type SessionManagerWriteAdmission = {
-  database: AurotroneAgentDatabaseExecution | SessionManagerIncognitoDatabase;
-  options: AurotroneAgentDatabaseOptions;
+  database: MaxAgentDatabaseExecution | SessionManagerIncognitoDatabase;
+  options: MaxAgentDatabaseOptions;
   assertCurrent(): void;
 };
 
@@ -187,14 +187,14 @@ async function withSessionManagerDatabaseWrite<T>(
   }
   const options = toDatabaseOptions(resolveSqliteReadScope(identity));
   options.env = captureSessionTranscriptStorageEnvironment(options.env ?? process.env);
-  options.path = resolveAurotroneAgentSqlitePath(options);
-  const captured = captureAurotroneAgentDatabaseExecutionAsync(options).then(
+  options.path = resolveMaxAgentSqlitePath(options);
+  const captured = captureMaxAgentDatabaseExecutionAsync(options).then(
     (database) => ok(database),
     (error: unknown) => err<never, unknown>(error),
   );
   try {
     return await runSessionManagerWrite(manager, () =>
-      runAurotroneAgentWriteAdmission(
+      runMaxAgentWriteAdmission(
         options,
         async () => {
           const acquired = await captured;
@@ -331,8 +331,8 @@ export async function appendSessionTranscriptNote(
     unresolved.path,
     unresolved.agentId || captured.storePath.endsWith(".sqlite") ? undefined : "sibling-family",
   );
-  const state = captureAurotroneStateDatabaseReadAdmission(
-    resolveAurotroneStateSqlitePath(captured.env),
+  const state = captureMaxStateDatabaseReadAdmission(
+    resolveMaxStateSqlitePath(captured.env),
   );
   const assertOwned = captureOwnedTranscriptWriteAssertion(captured);
   const completion = createDeferredCore();
@@ -365,18 +365,18 @@ export async function appendSessionTranscriptNote(
       const resource = { path: pathname, revoke, close: () => completion.promise };
       releases.push(
         unresolved.agentId
-          ? registerAurotroneAgentDatabaseAsyncResource({
+          ? registerMaxAgentDatabaseAsyncResource({
               ...resource,
               agentId: unresolved.agentId,
             })
-          : registerAurotroneAgentDatabaseReadCandidateResource({
+          : registerMaxAgentDatabaseReadCandidateResource({
               ...resource,
               scope: candidate.scope,
             }),
       );
     }
     releases.push(
-      registerAurotroneStateDatabaseAsyncResource({
+      registerMaxStateDatabaseAsyncResource({
         admission: state,
         close: async () => {
           revoke();
@@ -386,7 +386,7 @@ export async function appendSessionTranscriptNote(
     );
     assertCurrent();
     return await trackAsyncWork(() =>
-      runAurotroneAgentWriteAdmission(
+      runMaxAgentWriteAdmission(
         { agentId: captured.agentId, path: unresolved.path, env: captured.env },
         async () => {
           assertCurrent();

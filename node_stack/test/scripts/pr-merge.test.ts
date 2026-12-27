@@ -60,7 +60,7 @@ const source = (
   extra: Partial<SourceCommit> = {},
 ): SourceCommit => ({ message, ...(author ? { author } : {}), ...extra });
 function prepareBody(scenario: BodyScenario = {}, parentEnv: NodeJS.ProcessEnv = process.env) {
-  const root = tempDirs.make("aurotrone-merge-attribution-");
+  const root = tempDirs.make("max-merge-attribution-");
   const sourceRepo = join(root, "source");
   const authorTrace = join(root, "author-requests");
   const failureTrace = join(root, "injected-failures");
@@ -218,7 +218,7 @@ file=$(prepare_squash_merge_body 123 "$snapshot")
     encoding: "utf8",
     env: {
       ...createIndependentPrFixtureEnv(parentEnv),
-      AUROTRONE_GH_BIN: join(root, "gh"),
+      MAX_GH_BIN: join(root, "gh"),
       PATH: `${root}:${process.env.PATH}`,
       ...(scenario.configuredTrailer
         ? {
@@ -227,7 +227,7 @@ file=$(prepare_squash_merge_body 123 "$snapshot")
             GIT_CONFIG_VALUE_0: "Unrequested-Metadata",
             GIT_CONFIG_KEY_1: "trailer.audit.command",
             GIT_CONFIG_VALUE_1:
-              'printf invoked > "$AUROTRONE_TEST_TRAILER_MARKER"; printf "unrequested value"',
+              'printf invoked > "$MAX_TEST_TRAILER_MARKER"; printf "unrequested value"',
           }
         : {}),
       ...(scenario.trailerSeparators
@@ -237,7 +237,7 @@ file=$(prepare_squash_merge_body 123 "$snapshot")
             GIT_CONFIG_VALUE_0: scenario.trailerSeparators,
           }
         : {}),
-      AUROTRONE_TEST_TRAILER_MARKER: trailerMarker,
+      MAX_TEST_TRAILER_MARKER: trailerMarker,
       BODY_MERGE_SCRIPT: mergeScript,
       BODY_HEAD: publishedHead,
       BODY_LOCAL_HEAD: localHead,
@@ -396,9 +396,9 @@ describePosix("native squash attribution", () => {
       {},
       {
         ...process.env,
-        AUROTRONE_PR_GITHUB_SNAPSHOT_ROOT: tempDirs.make("unrelated-merge-snapshot-"),
-        AUROTRONE_PR_LOCK_NOTIFY_FD: "3",
-        AUROTRONE_GH_BIN: join(tempDirs.make("unrelated-gh-selector-"), "must-not-run"),
+        MAX_PR_GITHUB_SNAPSHOT_ROOT: tempDirs.make("unrelated-merge-snapshot-"),
+        MAX_PR_LOCK_NOTIFY_FD: "3",
+        MAX_GH_BIN: join(tempDirs.make("unrelated-gh-selector-"), "must-not-run"),
       },
     );
     expect(result.status, result.stderr).toBe(0);
@@ -505,17 +505,17 @@ describePosix("native squash attribution", () => {
         sourceCommits: [
           source(
             "Repair\n\nCo-authored-by: Contributor <123+contributor@users.noreply.github.com>",
-            person("local-agent", "local-agent@aurotrone.local"),
+            person("local-agent", "local-agent@max.local"),
             { githubAuthor: null },
           ),
         ],
         previewBody:
-          "Repair\n\nCo-authored-by: Contributor <123+contributor@users.noreply.github.com>\nCo-authored-by: local-agent <local-agent@aurotrone.local>",
+          "Repair\n\nCo-authored-by: Contributor <123+contributor@users.noreply.github.com>\nCo-authored-by: local-agent <local-agent@max.local>",
       },
       "Repair\n\nCo-authored-by: Contributor <123+contributor@users.noreply.github.com>\n",
       {
         dropped:
-          'Dropped squash co-author credit: ["Co-authored-by: local-agent <local-agent@aurotrone.local>"]',
+          'Dropped squash co-author credit: ["Co-authored-by: local-agent <local-agent@max.local>"]',
       },
     ],
     [
@@ -877,7 +877,7 @@ describePosix("native squash attribution", () => {
   it.each([
     { name: "Codex", email: "codex@openai.com" },
     { name: "roboauro-bot", email: "309084314+roboauro-bot@users.noreply.github.com" },
-    { name: "RoboAuro", email: "services+roboauro@aurotrone.org" },
+    { name: "RoboAuro", email: "services+roboauro@max.org" },
     { name: "aurosweeper", email: "274271284+aurosweeper[bot]@users.noreply.github.com" },
   ])(
     "omits machine author preview credit from a reviewed body while retaining human authors: %j",
@@ -901,7 +901,7 @@ describePosix("native squash attribution", () => {
     "Co-authored-by: Codex <codex@openai.com>",
     "Co-authored-by: Trae Solo <solo-agent@trae.ai>",
     "Co-authored-by: roboauro-bot <309084314+roboauro-bot@users.noreply.github.com>",
-    "Co-authored-by: RoboAuro <services+roboauro@aurotrone.org>",
+    "Co-authored-by: RoboAuro <services+roboauro@max.org>",
     "Co-authored-by: aurosweeper <274271284+aurosweeper[bot]@users.noreply.github.com>",
     "Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",
     "Co-authored-by: Copilot <198982749+Copilot@users.noreply.github.com>",
@@ -926,8 +926,8 @@ describePosix("native squash attribution", () => {
       "Co-authored-by: Human <person@trae.ai>",
       "Co-authored-by: Other <solo-agent@trae.ai.example.org>",
       "Co-authored-by: roboauro-bot <human@example.com>",
-      "Co-authored-by: RoboAuro <person@aurotrone.org>",
-      "Co-authored-by: Other <services+roboauro@aurotrone.org.example.org>",
+      "Co-authored-by: RoboAuro <person@max.org>",
+      "Co-authored-by: Other <services+roboauro@max.org.example.org>",
       "Co-authored-by: Human <781889+Takhoffman@users.noreply.github.com>",
       "Co-authored-by: Other <309084314+roboauro-bot@users.noreply.github.com.example.org>",
       "Co-authored-by: Other <1309084314+roboauro-bot@users.noreply.github.com>",
@@ -965,7 +965,7 @@ describePosix("native squash attribution", () => {
     "Reviewed correction.\n\nCo-authored-by: Codex <codex@openai.com>\n",
     "Reviewed correction.\n\nCo-authored-by: Trae Solo <solo-agent@trae.ai>\n",
     "Reviewed correction.\n\nCo-authored-by: roboauro-bot <309084314+roboauro-bot@users.noreply.github.com>\n",
-    "Reviewed correction.\n\nCo-authored-by: RoboAuro <services+roboauro@aurotrone.org>\n",
+    "Reviewed correction.\n\nCo-authored-by: RoboAuro <services+roboauro@max.org>\n",
     "Reviewed correction.\n\nCo-authored-by: aurosweeper <274271284+aurosweeper[bot]@users.noreply.github.com>\n",
   ])("rejects a reviewed body that contains machine credit: %j", (overrideBody) => {
     const machineCredit = "Co-authored-by: Claude <noreply@anthropic.com>";

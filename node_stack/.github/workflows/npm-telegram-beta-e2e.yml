@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       package_spec:
-        description: Published Aurotrone package spec to test when no artifact is supplied
+        description: Published Max package spec to test when no artifact is supplied
         required: true
-        default: aurotrone@beta
+        default: max@beta
         type: string
       package_label:
         description: Optional display label for an artifact-backed package candidate
@@ -31,7 +31,7 @@ on:
         default: ""
         type: string
       package_sha256:
-        description: Expected SHA-256 for the Aurotrone package tarball
+        description: Expected SHA-256 for the Max package tarball
         required: false
         default: ""
         type: string
@@ -46,7 +46,7 @@ on:
         default: ""
         type: string
       package_file_name:
-        description: Exact Aurotrone tarball filename inside package_artifact_name
+        description: Exact Max tarball filename inside package_artifact_name
         required: false
         default: ""
         type: string
@@ -56,7 +56,7 @@ on:
         default: ""
         type: string
       package_version:
-        description: Exact Aurotrone package version
+        description: Exact Max package version
         required: false
         default: ""
         type: string
@@ -140,7 +140,7 @@ on:
         default: false
         type: boolean
       package_spec:
-        description: Published Aurotrone package spec to test when no artifact is supplied
+        description: Published Max package spec to test when no artifact is supplied
         required: true
         type: string
       package_artifact_name:
@@ -169,12 +169,12 @@ on:
         default: ""
         type: string
       package_sha256:
-        description: Expected SHA-256 for the Aurotrone package tarball
+        description: Expected SHA-256 for the Max package tarball
         required: false
         default: ""
         type: string
       package_file_name:
-        description: Exact Aurotrone tarball filename inside package_artifact_name
+        description: Exact Max tarball filename inside package_artifact_name
         required: false
         default: ""
         type: string
@@ -184,7 +184,7 @@ on:
         default: ""
         type: string
       package_version:
-        description: Exact Aurotrone package version
+        description: Exact Max package version
         required: false
         default: ""
         type: string
@@ -256,9 +256,9 @@ on:
     secrets:
       OPENAI_API_KEY:
         required: false
-      AUROTRONE_QA_CONVEX_SITE_URL:
+      MAX_QA_CONVEX_SITE_URL:
         required: false
-      AUROTRONE_QA_CONVEX_SECRET_CI:
+      MAX_QA_CONVEX_SECRET_CI:
         required: false
 
 permissions:
@@ -275,7 +275,7 @@ env:
 jobs:
   run_package_telegram_e2e:
     name: Run package Telegram E2E
-    runs-on: ${{ (inputs.runner_group || (github.event_name == 'workflow_dispatch' && startsWith(inputs.dispatch_id, 'full-release-validation-') && vars.AUROTRONE_RELEASE_RUNNER_GROUP) || '') != '' && fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON((inputs.runner_group || (github.event_name == 'workflow_dispatch' && startsWith(inputs.dispatch_id, 'full-release-validation-') && vars.AUROTRONE_RELEASE_RUNNER_GROUP) || '')), toJSON(vars.AUROTRONE_CI_RUNNER_BACKEND == 'github' && 'ubuntu-24.04' || vars.AUROTRONE_CI_RUNNER_BACKEND == 'boat' && 'boat-large' || 'blacksmith-8vcpu-ubuntu-2404'))) || (vars.AUROTRONE_CI_RUNNER_BACKEND == 'github' && 'ubuntu-24.04' || vars.AUROTRONE_CI_RUNNER_BACKEND == 'boat' && 'boat-large' || 'blacksmith-8vcpu-ubuntu-2404') }}
+    runs-on: ${{ (inputs.runner_group || (github.event_name == 'workflow_dispatch' && startsWith(inputs.dispatch_id, 'full-release-validation-') && vars.MAX_RELEASE_RUNNER_GROUP) || '') != '' && fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON((inputs.runner_group || (github.event_name == 'workflow_dispatch' && startsWith(inputs.dispatch_id, 'full-release-validation-') && vars.MAX_RELEASE_RUNNER_GROUP) || '')), toJSON(vars.MAX_CI_RUNNER_BACKEND == 'github' && 'ubuntu-24.04' || vars.MAX_CI_RUNNER_BACKEND == 'boat' && 'boat-large' || 'blacksmith-8vcpu-ubuntu-2404'))) || (vars.MAX_CI_RUNNER_BACKEND == 'github' && 'ubuntu-24.04' || vars.MAX_CI_RUNNER_BACKEND == 'boat' && 'boat-large' || 'blacksmith-8vcpu-ubuntu-2404') }}
     timeout-minutes: 60
     environment: qa-live-shared
     permissions:
@@ -304,7 +304,7 @@ jobs:
           file: ./scripts/e2e/Dockerfile
           target: build
           platforms: linux/amd64
-          tags: aurotrone-docker-e2e:local
+          tags: max-docker-e2e:local
           load: true
           push: false
           provenance: false
@@ -319,7 +319,7 @@ jobs:
       - name: Build private QA harness runtime
         env:
           NODE_OPTIONS: --max-old-space-size=8192
-          AUROTRONE_BUILD_PRIVATE_QA: "1"
+          MAX_BUILD_PRIVATE_QA: "1"
         run: |
           set -euo pipefail
           pnpm build qaRuntime
@@ -357,8 +357,8 @@ jobs:
           (inputs.allow_frozen_target_scenario_omissions ||
            (inputs.harness_ref != '' && inputs.harness_ref != inputs.package_source_sha))
         env:
-          AUROTRONE_SELECTED_SHA: ${{ inputs.package_source_sha }}
-          AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: ${{ inputs.allow_frozen_target_scenario_omissions && '1' || '0' }}
+          MAX_SELECTED_SHA: ${{ inputs.package_source_sha }}
+          MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: ${{ inputs.allow_frozen_target_scenario_omissions && '1' || '0' }}
         run: node --import tsx scripts/e2e/lib/npm-telegram-live/resolve-target-scenarios.mts .artifacts/frozen-telegram-target
 
       - name: Validate inputs and secrets
@@ -381,8 +381,8 @@ jobs:
           PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: ${{ inputs.prepublish_plugin_registry_manifest_sha256 || '' }}
           PROVIDER_MODE: ${{ inputs.provider_mode }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}
-          AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}
+          MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}
+          MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}
         shell: bash
         run: |
           set -euo pipefail
@@ -420,15 +420,15 @@ jobs:
               exit 1
             fi
             if [[ "$registry_tuple_fields" -ne 0 ]]; then
-              echo "Prerelease plugin registry inputs require an artifact-backed Aurotrone package." >&2
+              echo "Prerelease plugin registry inputs require an artifact-backed Max package." >&2
               exit 1
             fi
-            if [[ "${PACKAGE_SPEC}" == "aurotrone@alpha" ]]; then
-              echo "Alpha releases are retired; use aurotrone@beta or an exact historical version." >&2
+            if [[ "${PACKAGE_SPEC}" == "max@alpha" ]]; then
+              echo "Alpha releases are retired; use max@beta or an exact historical version." >&2
               exit 1
             fi
-            if [[ ! "${PACKAGE_SPEC}" =~ ^aurotrone@(beta|latest|[0-9]{4}\.[1-9][0-9]*\.[1-9][0-9]*(-[1-9][0-9]*|-(alpha|beta)\.[1-9][0-9]*)?)$ ]]; then
-              echo "package_spec must be aurotrone@beta, aurotrone@latest, or an exact Aurotrone release version; got: ${PACKAGE_SPEC}" >&2
+            if [[ ! "${PACKAGE_SPEC}" =~ ^max@(beta|latest|[0-9]{4}\.[1-9][0-9]*\.[1-9][0-9]*(-[1-9][0-9]*|-(alpha|beta)\.[1-9][0-9]*)?)$ ]]; then
+              echo "package_spec must be max@beta, max@latest, or an exact Max release version; got: ${PACKAGE_SPEC}" >&2
               exit 1
             fi
           elif [[ ! "$PACKAGE_ARTIFACT_DIGEST" =~ ^[0-9a-f]{64}$ ||
@@ -478,8 +478,8 @@ jobs:
             fi
           }
 
-          require_var AUROTRONE_QA_CONVEX_SITE_URL
-          require_var AUROTRONE_QA_CONVEX_SECRET_CI
+          require_var MAX_QA_CONVEX_SITE_URL
+          require_var MAX_QA_CONVEX_SECRET_CI
           if [[ "${PROVIDER_MODE}" == "live-frontier" ]]; then
             require_var OPENAI_API_KEY
           fi
@@ -646,26 +646,26 @@ jobs:
             --source-sha "$SELECTED_SHA" \
             --candidate-version "$CANDIDATE_VERSION" \
             --manifest-sha256 "$EXPECTED_MANIFEST_SHA256" \
-            --required-packages-json '["@aurotrone/codex"]'
+            --required-packages-json '["@max/codex"]'
 
       - name: Run package Telegram E2E
         id: run_lane
         shell: bash
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: ${{ inputs.allow_older_binary_destructive_actions && '1' || '' }}
-          AUROTRONE_SKIP_DOCKER_BUILD: "1"
-          AUROTRONE_DOCKER_E2E_IMAGE: aurotrone-docker-e2e:local
-          AUROTRONE_NPM_TELEGRAM_PACKAGE_SPEC: ${{ inputs.package_spec }}
-          AUROTRONE_NPM_TELEGRAM_PACKAGE_LABEL: ${{ inputs.package_label }}
-          AUROTRONE_NPM_TELEGRAM_PROVIDER_MODE: ${{ inputs.provider_mode }}
-          AUROTRONE_NPM_TELEGRAM_CREDENTIAL_SOURCE: convex
-          AUROTRONE_NPM_TELEGRAM_CREDENTIAL_ROLE: ci
-          AUROTRONE_NPM_TELEGRAM_RTT_CHECKS: ${{ inputs.rtt_scenario }}
-          AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}
-          AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}
-          AUROTRONE_QA_SUITE_PROGRESS: "1"
-          AUROTRONE_QA_REDACT_PUBLIC_METADATA: "1"
+          MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: ${{ inputs.allow_older_binary_destructive_actions && '1' || '' }}
+          MAX_SKIP_DOCKER_BUILD: "1"
+          MAX_DOCKER_E2E_IMAGE: max-docker-e2e:local
+          MAX_NPM_TELEGRAM_PACKAGE_SPEC: ${{ inputs.package_spec }}
+          MAX_NPM_TELEGRAM_PACKAGE_LABEL: ${{ inputs.package_label }}
+          MAX_NPM_TELEGRAM_PROVIDER_MODE: ${{ inputs.provider_mode }}
+          MAX_NPM_TELEGRAM_CREDENTIAL_SOURCE: convex
+          MAX_NPM_TELEGRAM_CREDENTIAL_ROLE: ci
+          MAX_NPM_TELEGRAM_RTT_CHECKS: ${{ inputs.rtt_scenario }}
+          MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}
+          MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}
+          MAX_QA_SUITE_PROGRESS: "1"
+          MAX_QA_REDACT_PUBLIC_METADATA: "1"
           INPUT_SCENARIO: ${{ inputs.scenario }}
           PACKAGE_ARTIFACT_NAME: ${{ inputs.package_artifact_name || '' }}
           PACKAGE_FILE_NAME: ${{ inputs.package_file_name || '' }}
@@ -679,7 +679,7 @@ jobs:
 
           output_dir=".artifacts/qa-e2e/npm-telegram-beta-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           echo "output_dir=${output_dir}" >> "$GITHUB_OUTPUT"
-          export AUROTRONE_NPM_TELEGRAM_OUTPUT_DIR="${output_dir}"
+          export MAX_NPM_TELEGRAM_OUTPUT_DIR="${output_dir}"
 
           append_telegram_summary() {
             local status=$?
@@ -688,8 +688,8 @@ jobs:
               {
                 echo "## Package Telegram E2E"
                 echo
-                echo "- Package: ${AUROTRONE_NPM_TELEGRAM_PACKAGE_LABEL:-${AUROTRONE_NPM_TELEGRAM_PACKAGE_SPEC}}"
-                echo "- Provider mode: ${AUROTRONE_NPM_TELEGRAM_PROVIDER_MODE}"
+                echo "- Package: ${MAX_NPM_TELEGRAM_PACKAGE_LABEL:-${MAX_NPM_TELEGRAM_PACKAGE_SPEC}}"
+                echo "- Provider mode: ${MAX_NPM_TELEGRAM_PROVIDER_MODE}"
                 echo
                 cat "${report}"
               } >> "${GITHUB_STEP_SUMMARY}"
@@ -725,7 +725,7 @@ jobs:
           }
           const entries = [
             {
-              packageName: "aurotrone",
+              packageName: "max",
               packageVersion: manifest.packageVersion,
               tarballName: manifest.tarballName,
               tarballSha256: manifest.tarballSha256,
@@ -779,7 +779,7 @@ jobs:
           process.stdout.write(path.join(packageDir, manifest.tarballName));
           NODE
               )"
-              export AUROTRONE_NPM_TELEGRAM_PACKAGE_DIR="${package_dir}"
+              export MAX_NPM_TELEGRAM_PACKAGE_DIR="${package_dir}"
             else
               mapfile -t package_tgzs < <(find "${package_dir}" -type f -name "*.tgz" | sort)
               if [[ "${#package_tgzs[@]}" -ne 1 ]]; then
@@ -799,19 +799,19 @@ jobs:
               encoding: "utf8",
             }),
           );
-          if (packageJson.name !== "aurotrone" || typeof packageJson.version !== "string") {
-            throw new Error("package artifact tgz is not a versioned aurotrone package");
+          if (packageJson.name !== "max" || typeof packageJson.version !== "string") {
+            throw new Error("package artifact tgz is not a versioned max package");
           }
           if (fs.existsSync(manifestPath)) {
             const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
             const expectedTarballName = path.basename(manifest.tarball || "");
             if (
-              manifest.name !== "aurotrone" ||
+              manifest.name !== "max" ||
               manifest.version !== packageJson.version ||
               expectedTarballName !== path.basename(tarballPath) ||
               typeof manifest.sha256 !== "string"
             ) {
-              throw new Error("package candidate manifest does not match the Aurotrone tarball");
+              throw new Error("package candidate manifest does not match the Max tarball");
             }
             const digest = crypto.createHash("sha256").update(fs.readFileSync(tarballPath)).digest("hex");
             if (digest !== manifest.sha256) {
@@ -842,22 +842,22 @@ jobs:
               echo "Package Telegram artifact source SHA/version differs from the declared identity." >&2
               exit 1
             }
-            export AUROTRONE_NPM_TELEGRAM_PACKAGE_TGZ="${package_tgz}"
+            export MAX_NPM_TELEGRAM_PACKAGE_TGZ="${package_tgz}"
             if [[ -n "${PREPUBLISH_PLUGIN_REGISTRY_ARTIFACT_NAME// }" ]]; then
-              export AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR=".artifacts/telegram-prepublish-plugin-registry"
-              export AUROTRONE_DOCKER_E2E_SELECTED_SHA="$PACKAGE_SOURCE_SHA"
-              export AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION="$PACKAGE_VERSION"
-              export AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256="$PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256"
+              export MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR=".artifacts/telegram-prepublish-plugin-registry"
+              export MAX_DOCKER_E2E_SELECTED_SHA="$PACKAGE_SOURCE_SHA"
+              export MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION="$PACKAGE_VERSION"
+              export MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256="$PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256"
             fi
-            if [[ -z "${AUROTRONE_NPM_TELEGRAM_PACKAGE_LABEL// }" ]]; then
-              export AUROTRONE_NPM_TELEGRAM_PACKAGE_LABEL="$(basename "${package_tgz}")"
+            if [[ -z "${MAX_NPM_TELEGRAM_PACKAGE_LABEL// }" ]]; then
+              export MAX_NPM_TELEGRAM_PACKAGE_LABEL="$(basename "${package_tgz}")"
             fi
-          elif [[ -z "${AUROTRONE_NPM_TELEGRAM_PACKAGE_LABEL// }" ]]; then
-            export AUROTRONE_NPM_TELEGRAM_PACKAGE_LABEL="${AUROTRONE_NPM_TELEGRAM_PACKAGE_SPEC}"
+          elif [[ -z "${MAX_NPM_TELEGRAM_PACKAGE_LABEL// }" ]]; then
+            export MAX_NPM_TELEGRAM_PACKAGE_LABEL="${MAX_NPM_TELEGRAM_PACKAGE_SPEC}"
           fi
 
           if [[ -n "${INPUT_SCENARIO// }" ]]; then
-            export AUROTRONE_NPM_TELEGRAM_SCENARIOS="${INPUT_SCENARIO}"
+            export MAX_NPM_TELEGRAM_SCENARIOS="${INPUT_SCENARIO}"
           fi
 
           pnpm test:docker:npm-telegram-live

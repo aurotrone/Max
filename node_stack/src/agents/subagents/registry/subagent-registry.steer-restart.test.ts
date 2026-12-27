@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import {
   afterAll,
   afterEach,

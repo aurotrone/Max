@@ -40,7 +40,7 @@ export function prepareFirstHopPackage(source, baselineVersion, outputRoot, regi
   const packages = original.packages.map((entry) => {
     const output = path.join(registryDir, entry.tarball);
     const transformed =
-      entry.name === "aurotrone"
+      entry.name === "max"
         ? packFirstHopUpdateFixture(
             path.join(registry.artifactDir, entry.tarball),
             output,
@@ -117,7 +117,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (mode === "git") {
     receipt = prepareFirstHopGit(source, baseline, output, process.argv[6]);
   } else if (mode === "package") {
-    const registry = process.env.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR;
+    const registry = process.env.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR;
     receipt = prepareFirstHopPackage(
       source,
       baseline,
@@ -126,9 +126,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         ? {
             artifactDir: registry,
             expectedCandidateVersion:
-              process.env.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION,
-            expectedManifestSha256: process.env.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256,
-            expectedSourceSha: process.env.AUROTRONE_DOCKER_E2E_SELECTED_SHA,
+              process.env.MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION,
+            expectedManifestSha256: process.env.MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256,
+            expectedSourceSha: process.env.MAX_DOCKER_E2E_SELECTED_SHA,
             requiredPackages: [],
           }
         : undefined,

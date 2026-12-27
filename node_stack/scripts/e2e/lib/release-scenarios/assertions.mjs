@@ -22,8 +22,8 @@ const command = process.argv[2];
 
 function configPath() {
   return (
-    process.env.AUROTRONE_CONFIG_PATH ??
-    path.join(process.env.HOME ?? "", ".aurotrone", "aurotrone.json")
+    process.env.MAX_CONFIG_PATH ??
+    path.join(process.env.HOME ?? "", ".max", "max.json")
   );
 }
 
@@ -34,7 +34,7 @@ function writeConfig(cfg) {
 function authProfilesPath() {
   return path.join(
     process.env.HOME ?? "",
-    ".aurotrone",
+    ".max",
     "agents",
     "main",
     "agent",
@@ -43,7 +43,7 @@ function authProfilesPath() {
 }
 
 function stateDir() {
-  return process.env.AUROTRONE_STATE_DIR ?? path.dirname(configPath());
+  return process.env.MAX_STATE_DIR ?? path.dirname(configPath());
 }
 
 function readStateText() {
@@ -65,7 +65,7 @@ function configureMockOpenAi() {
 
 function assertOpenAiEnvRef() {
   const rawKey = process.argv[3];
-  assert(fs.existsSync(configPath()), "aurotrone.json missing");
+  assert(fs.existsSync(configPath()), "max.json missing");
   assertNoLegacyPrimaryAuthRows(stateDir());
   assertOpenAiEnvAuthProfileStore(readCanonicalAuthProfileStoreText(stateDir()), {
     missingMessage: "OpenAI env ref was not persisted",
@@ -158,7 +158,7 @@ function assertImageDescribe() {
   assert(payload.ok === true, `image describe failed: ${JSON.stringify(payload)}`);
   assert(payload.capability === "image.describe", "wrong image describe capability");
   const output = payload.outputs?.[0];
-  assert(output?.text?.includes("AUROTRONE_E2E_OK"), "image description marker missing");
+  assert(output?.text?.includes("MAX_E2E_OK"), "image description marker missing");
   assert(output.provider === "openai", `unexpected image provider: ${output?.provider}`);
   assert(
     fileContainsText(requestLogPath, "/v1/responses"),
@@ -202,7 +202,7 @@ function assertPluginUninstalled() {
   );
   const managedRoot = path.join(
     process.env.HOME ?? "",
-    ".aurotrone",
+    ".max",
     "plugins",
     "installed",
     pluginId,

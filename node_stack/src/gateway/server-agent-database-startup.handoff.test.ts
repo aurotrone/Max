@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
@@ -19,11 +19,11 @@ import {
 import { readAgentDatabaseAdmissionRefusal } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { assertMaxDatabasesReady } from "../state/max-database-preflight.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { prepareHandoffEffectProbe } from "./server-agent-database-startup.effects.test-support.js";
 import {
@@ -63,10 +63,10 @@ it.for([
       systemAgent: { agentId: "main" },
       pdfModel: "anthropic/claude-opus-4-6",
     };
-    vi.stubEnv("AUROTRONE_TEST_FLEET_SECRET", "synthetic-shared-fleet-secret");
+    vi.stubEnv("MAX_TEST_FLEET_SECRET", "synthetic-shared-fleet-secret");
     fs.mkdirSync(testConfigRoot.value, { recursive: true });
     fs.writeFileSync(
-      path.join(testConfigRoot.value, "aurotrone.json"),
+      path.join(testConfigRoot.value, "max.json"),
       JSON.stringify({
         models: {
           providers: {
@@ -76,7 +76,7 @@ it.for([
               models: [
                 modelDefinition("claude-opus-4-6", {
                   api: "anthropic-messages",
-                  agentRuntime: { id: "aurotrone" },
+                  agentRuntime: { id: "max" },
                   contextWindow: 8192,
                 }),
               ],
@@ -101,7 +101,7 @@ it.for([
       releaseFirst,
     } = await withAgentDatabaseStartupAdmission(async (admission) => {
       const handoff = holdInspectedAgentHandoff(admission, { firstAgent, cleanup, env, signal });
-      await assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config: cfg });
+      await assertMaxDatabasesReady({ env, operation: "gateway-startup", config: cfg });
       const preparation = admission.pendingPreparation;
       const siblingPreparation = admission.waitForAgentPreparation(
         firstAgent === "carlos" ? "hal" : "carlos",
@@ -124,8 +124,8 @@ it.for([
         (input) => input.agentId !== firstAgent && input.agentId !== "main",
       )!;
       if (effectProbe) {
-        await closeAurotroneAgentDatabaseByPathAsync(
-          resolveAurotroneAgentSqlitePath({
+        await closeMaxAgentDatabaseByPathAsync(
+          resolveMaxAgentSqlitePath({
             agentId: expectDefined(siblingInput.agentId, "prepared sibling agent"),
             env,
           }),
@@ -248,7 +248,7 @@ it.for([
       )) {
         expect(readAgentDatabaseAdmissionRefusal(agentId, { env })).toBeUndefined();
         expectPreparedModel(agentId);
-        const database = openAurotroneAgentDatabase({ agentId, env });
+        const database = openMaxAgentDatabase({ agentId, env });
         expect(database.agentId).toBe(agentId);
         expect(secrets?.authStores.some((store) => store.databasePath === database.path)).toBe(
           true,

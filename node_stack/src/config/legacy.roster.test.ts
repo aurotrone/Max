@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import { migrateLegacyConfig } from "../commands/doctor/shared/legacy-config-migrate.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { configIncludeOwnsAgentRoster } from "./agent-roster-provenance.js";
 import { createConfigIO, readConfigFileSnapshot, resetConfigRuntimeState } from "./config.js";
 import { projectLegacyAgentRosterEntries } from "./legacy.roster.js";
-import type { ConfigFileSnapshot } from "./types.aurotrone.js";
+import type { ConfigFileSnapshot } from "./types.max.js";
 import { validateConfigObjectRaw } from "./validation.js";
 
 function readSnapshot() {
@@ -22,8 +22,8 @@ async function withConfig(
   includes: Record<string, unknown> = {},
 ) {
   await withTempHome(async (home) => {
-    const configDir = path.join(home, ".aurotrone");
-    const configPath = path.join(configDir, "aurotrone.json");
+    const configDir = path.join(home, ".max");
+    const configPath = path.join(configDir, "max.json");
     const raw = typeof config === "string" ? config : JSON.stringify(config);
     await fs.mkdir(configDir, { recursive: true });
     await fs.writeFile(configPath, raw);
@@ -143,7 +143,7 @@ describe("persisted implicit-main roster migration", () => {
     async (marked) => {
       await withTempHome(async (home) => {
         const selectedHome = path.join(home, "selected-home");
-        const configPath = path.join(selectedHome, ".aurotrone", "aurotrone.json");
+        const configPath = path.join(selectedHome, ".max", "max.json");
         await fs.mkdir(path.dirname(configPath), { recursive: true });
         const source = {
           plugins: { enabled: false },
@@ -175,7 +175,7 @@ describe("persisted implicit-main roster migration", () => {
           if (!migrated.config) {
             throw new Error("Doctor did not produce a canonical roster");
           }
-          const workspace = path.join(selectedHome, ".aurotrone", "workspace");
+          const workspace = path.join(selectedHome, ".max", "workspace");
           expect(migrated.config.agents?.entries?.first?.workspace).toBe(workspace);
           expect(migrated.config.agents?.defaults?.systemAgent?.agentId).toBe(
             marked ? "first" : undefined,
@@ -189,8 +189,8 @@ describe("persisted implicit-main roster migration", () => {
           expect(after.sourceConfig.agents?.entries?.first?.workspace).toBe(workspace);
           expect(await fs.readFile(`${configPath}.bak`, "utf8")).toBe(raw);
         } finally {
-          await closeAurotroneStateDatabaseByPathAsync(
-            resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: path.dirname(configPath) }),
+          await closeMaxStateDatabaseByPathAsync(
+            resolveMaxStateSqlitePath({ MAX_STATE_DIR: path.dirname(configPath) }),
           );
         }
       });

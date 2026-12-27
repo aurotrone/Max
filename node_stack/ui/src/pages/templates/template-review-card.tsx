@@ -1,7 +1,7 @@
 import type {
   TemplatesDraftsReviewResult,
   TemplateDraftReviewItem,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, Loading, Show } from "solid-js";
 import { TEMPLATE_SCRIPTS } from "../../../../src/templates/manifest-contract.ts";

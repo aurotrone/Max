@@ -36,7 +36,7 @@ describe("registered completion CLI with configured plugin option shadowing", ()
     nativeTest(
       `loads api.registerCli and preserves nearest option ownership in ${shell}`,
       async () => {
-        const root = tempDirs.make("aurotrone-completion-options-");
+        const root = tempDirs.make("max-completion-options-");
         const fixture = await writeCompletionPluginFixture(root);
         const result = await runCliProcessChild({
           nodeArgs: [
@@ -54,7 +54,7 @@ describe("registered completion CLI with configured plugin option shadowing", ()
         try {
           for (const kind of ["required", "optional"]) {
             for (const { suffix, expected } of cases) {
-              const line = `aurotrone proof-${kind} ${suffix}`;
+              const line = `max proof-${kind} ${suffix}`;
               const actual =
                 shell === "bash"
                   ? runBashCompletionScript(result.stdout, line.split(" "))

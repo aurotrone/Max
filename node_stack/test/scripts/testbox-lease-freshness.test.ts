@@ -74,7 +74,7 @@ it.each(["baseSha", "dependencyDigest", "environmentDigest", "workflow", "job", 
     } else {
       options = { [`blacksmith-${field}`]: "changed" };
     }
-    expect(() => fixture.reuse(options, { AUROTRONE_TESTBOX_ALLOW_STALE: "1" })).toThrow(field);
+    expect(() => fixture.reuse(options, { MAX_TESTBOX_ALLOW_STALE: "1" })).toThrow(field);
     expect(readFileSync(fixture.statePath, "utf8")).toBe(saved);
   },
 );
@@ -224,7 +224,7 @@ it("allows operator one-shots and requires a task label to keep and reuse them",
 });
 
 function createLeaseFixture() {
-  const root = tempDirs.make("aurotrone-testbox-freshness-");
+  const root = tempDirs.make("max-testbox-freshness-");
   const { write } = fixtureFiles(root);
   const env = {
     ...process.env,
@@ -270,7 +270,7 @@ function createLeaseFixture() {
       env: {
         VITEST: "1",
         CODEX_THREAD_ID: "fixture-task",
-        AUROTRONE_TESTBOX_LEASE_STATE_DIR: stateDir,
+        MAX_TESTBOX_LEASE_STATE_DIR: stateDir,
         ...callerEnv,
       },
     });

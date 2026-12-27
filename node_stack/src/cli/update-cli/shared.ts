@@ -4,17 +4,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   isStandaloneRuntimeExecutable,
-  resolveAurotroneCliInvocation,
+  resolveMaxCliInvocation,
 } from "../../../cli-invocation.mjs";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
-import { resolveBrewAurotronePath } from "../../infra/brew.js";
+import { resolveBrewMaxPath } from "../../infra/brew.js";
 import { hasErrnoCode } from "../../infra/errors.js";
 import { UPDATE_GIT_RETRY_DELAYS_MS, withGitNetworkRetry } from "../../infra/git-network-retry.js";
 import { resolveRequiredHomeDir } from "../../infra/home-dir.js";
 import {
-  resolveAurotroneInstallationRootSync,
-  resolveAurotronePackageRoot,
-} from "../../infra/aurotrone-root.js";
+  resolveMaxInstallationRootSync,
+  resolveMaxPackageRoot,
+} from "../../infra/max-root.js";
 import { readPackageName, readPackageVersion } from "../../infra/package-json.js";
 import { normalizePackageTagInput } from "../../infra/package-tag.js";
 import { resolveExternalPackageRuntimeEntrypointUrl } from "../../infra/runtime-process-url.js";
@@ -130,10 +130,10 @@ export function parseUpdateChannel(value?: string) {
   return channel;
 }
 
-const UPSTREAM_REPOSITORY_URL = "https://github.com/aurotrone/aurotrone.git";
+const UPSTREAM_REPOSITORY_URL = "https://github.com/max/Max.git";
 const GIT_CLONE_BLOB_FILTER = "--filter=blob:none";
 
-export const DEFAULT_PACKAGE_NAME = "aurotrone";
+export const DEFAULT_PACKAGE_NAME = "max";
 
 export function normalizeTag(value?: string | null): string | null {
   return normalizePackageTagInput(value, [DEFAULT_PACKAGE_NAME]);
@@ -179,15 +179,15 @@ export async function isEmptyDir(targetPath: string): Promise<boolean> {
 }
 
 export function resolveGitInstallDir(): string {
-  const override = process.env.AUROTRONE_GIT_DIR?.trim();
+  const override = process.env.MAX_GIT_DIR?.trim();
   if (override) {
     return path.resolve(override);
   }
   const home = resolveRequiredHomeDir(process.env, os.homedir);
   if (home.startsWith("/")) {
-    return path.posix.join(home, "aurotrone");
+    return path.posix.join(home, "max");
   }
-  return path.join(home, "aurotrone");
+  return path.join(home, "max");
 }
 
 export async function resolveUpdateRoot(context?: { root: string }): Promise<string> {
@@ -195,9 +195,9 @@ export async function resolveUpdateRoot(context?: { root: string }): Promise<str
     return path.resolve(context.root);
   }
   const root =
-    (await resolveAurotronePackageRoot({ moduleUrl: import.meta.url, cwd: process.cwd() })) ??
+    (await resolveMaxPackageRoot({ moduleUrl: import.meta.url, cwd: process.cwd() })) ??
     process.cwd();
-  return resolveAurotroneInstallationRootSync(root, process.argv[1]);
+  return resolveMaxInstallationRootSync(root, process.argv[1]);
 }
 
 export async function runUpdateStep(
@@ -232,7 +232,7 @@ async function cloneGitCheckoutTransactionally(
     : path.join(canonicalParentDir, path.basename(params.dir));
   const targetIdentity = preserveDir ? await fs.lstat(targetDir, { bigint: true }) : undefined;
   const stagingParent = preserveDir ? targetDir : canonicalParentDir;
-  const storageRoot = await fs.mkdtemp(path.join(stagingParent, ".aurotrone-clone-"));
+  const storageRoot = await fs.mkdtemp(path.join(stagingParent, ".max-clone-"));
   const storageIdentity = await fs.lstat(storageRoot, { bigint: true });
   const stagingDir = path.join(storageRoot, "repository");
   await fs.mkdir(stagingDir).catch(async (error: unknown) => {
@@ -294,12 +294,12 @@ async function cloneGitCheckoutTransactionally(
       (targetIdentity && !(await ownsDirectory(targetDir, targetIdentity)))
     ) {
       throw new Error(
-        `The clone destination or staging directory changed before publication: ${targetDir}. The replacement was left unchanged; choose an empty AUROTRONE_GIT_DIR and retry.`,
+        `The clone destination or staging directory changed before publication: ${targetDir}. The replacement was left unchanged; choose an empty MAX_GIT_DIR and retry.`,
       );
     }
     const destinationAppeared = () =>
       new Error(
-        `AUROTRONE_GIT_DIR appeared while cloning: ${params.dir}. The existing path was left unchanged; move it or choose another AUROTRONE_GIT_DIR, then retry.`,
+        `MAX_GIT_DIR appeared while cloning: ${params.dir}. The existing path was left unchanged; move it or choose another MAX_GIT_DIR, then retry.`,
       );
     if (!preserveDir) {
       try {
@@ -423,7 +423,7 @@ export async function ensureGitCheckout(params: {
     if (dirExists && !(await isEmptyDir(params.dir))) {
       throw new UpdatePreMutationError(
         "invalid-git-directory",
-        `AUROTRONE_GIT_DIR points at a non-git directory: ${params.dir}. Set AUROTRONE_GIT_DIR to an empty folder or an aurotrone checkout.`,
+        `MAX_GIT_DIR points at a non-git directory: ${params.dir}. Set MAX_GIT_DIR to an empty folder or an max checkout.`,
       );
     }
     const result = await withGitNetworkRetry(
@@ -460,7 +460,7 @@ export async function ensureGitCheckout(params: {
   if ((await readPackageName(params.dir)) !== DEFAULT_PACKAGE_NAME) {
     throw new UpdatePreMutationError(
       "invalid-git-directory",
-      `AUROTRONE_GIT_DIR does not look like a core checkout: ${params.dir}.`,
+      `MAX_GIT_DIR does not look like a core checkout: ${params.dir}.`,
     );
   }
 
@@ -473,11 +473,11 @@ export async function assertGlobalUpdateOwner(
   await (
     params.pkgOwnership ?? createSystemPackageOwnershipInspection(params.timeoutMs)
   ).assertUnowned(params.root);
-  if (params.installKind !== "git" && (await resolveBrewAurotronePath(params.root))) {
+  if (params.installKind !== "git" && (await resolveBrewMaxPath(params.root))) {
     const reason = resolveUnmanagedUpdateInstallReason();
     throw new UpdatePreMutationError(
       reason,
-      "This Aurotrone installation is managed by Homebrew. To update Aurotrone, run:\n\n  brew upgrade aurotrone-cli\n\nThen restart the gateway:\n\n  aurotrone gateway restart",
+      "This Max installation is managed by Homebrew. To update Max, run:\n\n  brew upgrade max-cli\n\nThen restart the gateway:\n\n  max gateway restart",
       { failureFacts: [] },
     );
   }
@@ -543,7 +543,7 @@ export async function resolveGlobalManager(params: {
 
 const COMPLETION_CACHE_WRITE_TIMEOUT_MS = 30_000;
 const COMPLETION_CACHE_MANUAL_REFRESH_HINT =
-  "Shell tab-completion may be stale; refresh manually with: aurotrone completion --write-state";
+  "Shell tab-completion may be stale; refresh manually with: max completion --write-state";
 
 export async function tryWriteCompletionCache(
   root: string,
@@ -560,7 +560,7 @@ export async function tryWriteCompletionCache(
 
   let failure: string;
   try {
-    const invocation = resolveAurotroneCliInvocation({
+    const invocation = resolveMaxCliInvocation({
       execPath: nodeRunner,
       entryPath: standalone ? undefined : binPath,
       execArgv: [],

@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyCliProfileEnv, parseCliProfileArgs } from "../cli/profile.js";
 import { resolveExecutablePath } from "../infra/executable-path.js";
@@ -10,8 +10,8 @@ import { gitReleaseSlot, resolveGitReleasePrefix } from "../infra/git-release-pa
 import { writeLauncher } from "../update/launcher.js";
 import { installDesktopTerminalPath, installGatewayTerminalCli } from "./terminal-cli.js";
 
-vi.mock("@aurotrone/fs-safe/atomic", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/atomic")>();
+vi.mock("@max/fs-safe/atomic", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/atomic")>();
   return { ...actual, replaceFileAtomic: vi.fn(actual.replaceFileAtomic) };
 });
 
@@ -37,8 +37,8 @@ async function expectMissing(file: string) {
 
 async function interceptPublication(file: string, mutation: () => Promise<unknown>) {
   const { replaceFileAtomic: replace } = await vi.importActual<
-    typeof import("@aurotrone/fs-safe/atomic")
-  >("@aurotrone/fs-safe/atomic");
+    typeof import("@max/fs-safe/atomic")
+  >("@max/fs-safe/atomic");
   const mutate = vi.fn(mutation);
   vi.mocked(replaceFileAtomic).mockImplementation((options) =>
     replace({
@@ -54,29 +54,29 @@ async function interceptPublication(file: string, mutation: () => Promise<unknow
 }
 
 async function fixture(profile = "default", shell = "/bin/bash") {
-  const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-terminal-")));
+  const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "max-terminal-")));
   roots.push(root);
   const home = path.join(root, "home with '$ characters");
   await writeFixtureFile(path.join(home, ".hushlogin"), "");
   const packageRoot = path.join(root, "package with ' quote");
-  await writeFixtureFile(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}');
-  const entrypoint = path.join(packageRoot, "aurotrone.mjs");
+  await writeFixtureFile(path.join(packageRoot, "package.json"), '{"name":"max"}');
+  const entrypoint = path.join(packageRoot, "max.mjs");
   await writeFixtureFile(
     entrypoint,
-    'console.log(JSON.stringify({profile: process.env.AUROTRONE_PROFILE, args: process.argv.slice(2)})); process.exitCode = process.argv.includes("fail") ? 23 : 0;',
+    'console.log(JSON.stringify({profile: process.env.MAX_PROFILE, args: process.argv.slice(2)})); process.exitCode = process.argv.includes("fail") ? 23 : 0;',
   );
   const env: NodeJS.ProcessEnv = {
     HOME: home,
     SHELL: shell,
     PATH: "/usr/bin:/bin",
-    AUROTRONE_PROFILE: profile,
+    MAX_PROFILE: profile,
   };
   const warnings: string[] = [];
   const environment: NodeJS.ProcessEnv = {};
-  const launcher = path.join(home, ".aurotrone/bin/aurotrone");
+  const launcher = path.join(home, ".max/bin/max");
   const install = (selected = profile, entry = entrypoint) =>
     installGatewayTerminalCli({
-      env: { ...env, AUROTRONE_PROFILE: selected },
+      env: { ...env, MAX_PROFILE: selected },
       command: {
         programArguments: [process.execPath, entry, "gateway", "--port", "19999"],
         environment,
@@ -92,7 +92,7 @@ async function fixture(profile = "default", shell = "/bin/bash") {
     JSON.parse(execute(launcher, args, overrides)) as { profile: string; args: string[] };
   const operator = async (directory: string, output: string) => {
     const bin = path.join(home, directory);
-    await writeFixtureFile(path.join(bin, "aurotrone"), "#!/bin/sh\necho " + output + "\n", 0o755);
+    await writeFixtureFile(path.join(bin, "max"), "#!/bin/sh\necho " + output + "\n", 0o755);
     return bin;
   };
   return {
@@ -128,15 +128,15 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
       entry: process.argv[1],
     };
     const content =
-      "#!/bin/sh\n# Aurotrone-Tauri runtime v1 " + JSON.stringify(marker) + "\nexit 0\n";
+      "#!/bin/sh\n# Max-Tauri runtime v1 " + JSON.stringify(marker) + "\nexit 0\n";
     await writeFixtureFile(f.launcher, content, 0o755);
     if (kind === "selected") {
       f.env.PATH = (await f.operator("operator/bin", "operator")) + ":/usr/bin:/bin";
     } else if (kind === "offline") {
-      await writeFixtureFile(path.join(f.home, ".aurotrone-work/aurotrone.json"), "operator config");
+      await writeFixtureFile(path.join(f.home, ".max-work/max.json"), "operator config");
     } else if (kind === "not-directory") {
-      f.env.AUROTRONE_HOME = profileHome;
-      await fs.writeFile(f.env.AUROTRONE_HOME, "operator data");
+      f.env.MAX_HOME = profileHome;
+      await fs.writeFile(f.env.MAX_HOME, "operator data");
     } else if (kind === "linked") {
       const peer = path.join(f.root, "operator-cli");
       await fs.rename(f.launcher, peer);
@@ -154,7 +154,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
       await expect(apply()).rejects.toThrow();
     }
     expect(await fs.readFile(f.launcher, "utf8")).toBe(content);
-    await expectMissing(path.join(f.home, ".aurotrone/aurotrone.json"));
+    await expectMissing(path.join(f.home, ".max/Max.json"));
     if (kind !== "partial") {
       await expectMissing(path.join(f.home, ".bashrc"));
     } else {
@@ -170,7 +170,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
     const f = await fixture(profile);
     f.env.PATH = (await f.operator(directory, "operator")) + ":/usr/bin:/bin";
     await f.install();
-    expect(f.execute("/bin/bash", ["-ic", "aurotrone qr"]).trim()).toBe("operator");
+    expect(f.execute("/bin/bash", ["-ic", "max qr"]).trim()).toBe("operator");
     expect(f.warnings.join("\n")).toContain("Terminal default unchanged");
     await expectMissing(f.launcher);
   });
@@ -185,17 +185,17 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
       const f = await fixture();
       const modules = path.join(f.root, directory);
       await writeFixtureFile(
-        path.join(modules, "aurotrone/aurotrone.mjs"),
+        path.join(modules, "max/Max.mjs"),
         "#!/bin/sh\nexit 0\n",
         0o755,
       );
       const runnerBin = path.join(modules, ".bin");
       await fs.mkdir(runnerBin, { recursive: true });
-      await fs.symlink("../aurotrone/aurotrone.mjs", path.join(runnerBin, "aurotrone"));
+      await fs.symlink("../max/Max.mjs", path.join(runnerBin, "max"));
       f.env.PATH = [runnerBin, "/usr/bin", "/bin"].join(path.delimiter);
       await f.install();
       expect(f.warnings).toEqual([]);
-      const output = f.execute("/bin/bash", ["-ic", "aurotrone qr"], {
+      const output = f.execute("/bin/bash", ["-ic", "max qr"], {
         PATH: "/usr/bin:/bin",
       });
       expect(JSON.parse(output)).toEqual({ profile: "default", args: ["qr"] });
@@ -205,20 +205,20 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
   it("keeps an operator command that follows a one-off runner on PATH", async () => {
     const f = await fixture();
     const runnerBin = path.join(f.root, ".npm/_npx/hash/node_modules/.bin");
-    await writeFixtureFile(path.join(runnerBin, "aurotrone"), "#!/bin/sh\necho runner\n", 0o755);
+    await writeFixtureFile(path.join(runnerBin, "max"), "#!/bin/sh\necho runner\n", 0o755);
     const operatorBin = await f.operator(".local/bin", "operator");
     f.env.PATH = [runnerBin, operatorBin, "/usr/bin", "/bin"].join(path.delimiter);
     await f.install();
-    expect(f.warnings.join("\n")).toContain("keeping " + path.join(operatorBin, "aurotrone"));
+    expect(f.warnings.join("\n")).toContain("keeping " + path.join(operatorBin, "max"));
     await expectMissing(f.launcher);
   });
 
-  it("does not adopt an opaque service wrapper that recursively invokes aurotrone", async () => {
+  it("does not adopt an opaque service wrapper that recursively invokes max", async () => {
     const f = await fixture();
     const wrapper = path.join(f.root, "service-wrapper");
     await writeFixtureFile(
       wrapper,
-      '#!/bin/sh\n[ -z "$WRAPPED" ] || exit 44\nexport WRAPPED=1\nexec aurotrone "$@"\n',
+      '#!/bin/sh\n[ -z "$WRAPPED" ] || exit 44\nexport WRAPPED=1\nexec max "$@"\n',
       0o755,
     );
     await installGatewayTerminalCli({
@@ -269,7 +269,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
           }
         }
         await f.install();
-        const command = shell === "sh" ? '. "$HOME/.profile"; aurotrone qr' : "aurotrone qr";
+        const command = shell === "sh" ? '. "$HOME/.profile"; max qr' : "max qr";
         const run = () =>
           f.execute(executable, [mode, command], {
             ZDOTDIR: f.env.ZDOTDIR,
@@ -282,7 +282,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
         }
         if (shell === "bash") {
           for (const startup of [".bashrc", ".profile"]) {
-            const source = '. "$HOME/' + startup + '"; aurotrone qr "argument with spaces"';
+            const source = '. "$HOME/' + startup + '"; max qr "argument with spaces"';
             const output = f.execute(executable, ["--noprofile", "--norc", "-c", source]);
             expect(JSON.parse(output)).toEqual({ profile, args: ["qr", "argument with spaces"] });
           }
@@ -317,7 +317,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
         "--noprofile",
         "--norc",
         "-c",
-        '. "$HOME/' + startup + '"; aurotrone qr',
+        '. "$HOME/' + startup + '"; max qr',
       ]);
       expect(JSON.parse(output)).toEqual({ profile: "default", args: ["qr"] });
     }
@@ -382,7 +382,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
         expect(f.warnings.join("\n")).toContain("fixture publication refusal");
       } else {
         expect(f.warnings).toEqual([]);
-        const command = '. "$ZDOTDIR/.zshrc"; aurotrone qr';
+        const command = '. "$ZDOTDIR/.zshrc"; max qr';
         const output = f.execute("/bin/sh", ["-c", command], { ZDOTDIR: directory });
         expect(JSON.parse(output)).toEqual({ profile: "permissions", args: ["qr"] });
       }
@@ -429,9 +429,9 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
     const f = await fixture("work");
     await f.install();
     for (const [args, environment, expected] of [
-      [["qr"], { AUROTRONE_PROFILE: "other" }, "other"],
+      [["qr"], { MAX_PROFILE: "other" }, "other"],
       [["--profile", "default", "qr"], {}, "default"],
-      [["--profile=work", "qr"], { AUROTRONE_PROFILE: "other" }, "work"],
+      [["--profile=work", "qr"], { MAX_PROFILE: "other" }, "work"],
     ] as const) {
       const observed = f.run([...args], environment);
       const parsed = parseCliProfileArgs([process.execPath, f.entrypoint, ...observed.args]);
@@ -439,9 +439,9 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
       if (!parsed.ok) {
         throw new Error(parsed.error);
       }
-      const env = { HOME: f.home, AUROTRONE_PROFILE: observed.profile };
+      const env = { HOME: f.home, MAX_PROFILE: observed.profile };
       applyCliProfileEnv({ env, profile: parsed.profile ?? observed.profile });
-      expect(env.AUROTRONE_PROFILE).toBe(expected);
+      expect(env.MAX_PROFILE).toBe(expected);
     }
     expect(() => f.run(["fail"])).toThrow(expect.objectContaining({ status: 23 }));
   });
@@ -449,7 +449,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
   it("keeps the first named default across later installs and upgrades its owned launcher", async () => {
     const f = await fixture("first");
     await f.install();
-    await fs.chmod(path.join(f.home, ".aurotrone-first/bin/aurotrone"), 0o644);
+    await fs.chmod(path.join(f.home, ".max-first/bin/max"), 0o644);
     await f.install();
     expect(f.run().profile).toBe("first");
     await f.install("second");
@@ -458,7 +458,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
     const next = path.join(path.dirname(f.entrypoint), "dist/entry.js");
     await writeFixtureFile(
       next,
-      'console.log(JSON.stringify({profile: process.env.AUROTRONE_PROFILE, args: ["upgraded"]}));',
+      'console.log(JSON.stringify({profile: process.env.MAX_PROFILE, args: ["upgraded"]}));',
     );
     await f.install("first", next);
     expect(f.run()).toEqual({ profile: "first", args: ["upgraded"] });
@@ -468,29 +468,29 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
     const f = await fixture("work");
     await f.install();
     await f.install("other");
-    const otherShim = path.join(f.home, ".aurotrone-other/bin/aurotrone");
+    const otherShim = path.join(f.home, ".max-other/bin/max");
     const previousOther = await fs.readFile(otherShim, "utf8");
     const prefix = resolveGitReleasePrefix(f.env);
     const slot = gitReleaseSlot(prefix);
     const launcher = await writeLauncher(prefix);
     for (const release of ["first-release", "next-release"]) {
-      const root = path.join(prefix, "releases", release, "aurotrone");
+      const root = path.join(prefix, "releases", release, "max");
       await writeFixtureFile(
         path.join(root, "package.json"),
-        '{"name":"aurotrone","type":"module"}',
+        '{"name":"max","type":"module"}',
       );
       await writeFixtureFile(path.join(root, "dist/index.js"), 'throw new Error("Gateway entry");');
       await writeFixtureFile(
         path.join(root, "dist/entry.js"),
         `console.log(JSON.stringify({
           release: ${JSON.stringify(release)},
-          profile: process.env.AUROTRONE_PROFILE,
+          profile: process.env.MAX_PROFILE,
           runtimeFlags: process.execArgv,
           args: process.argv.slice(2),
         }));`,
       );
     }
-    await fs.symlink("releases/first-release/aurotrone", slot);
+    await fs.symlink("releases/first-release/max", slot);
     const runtimeFlag = "--max-old-space-size=2048";
     const refresh = () =>
       installGatewayTerminalCli({
@@ -513,7 +513,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
       args: ["--version"],
     });
     await fs.unlink(slot);
-    await fs.symlink("releases/next-release/aurotrone", slot);
+    await fs.symlink("releases/next-release/max", slot);
     expect(f.run(["--version"])).toEqual({
       release: "next-release",
       profile: "work",
@@ -524,12 +524,12 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
   });
 
   it.each([
-    ["default", ".aurotrone-first"],
-    ["new", ".aurotrone"],
-    ["new", ".aurotrone-other"],
+    ["default", ".max-first"],
+    ["new", ".max"],
+    ["new", ".max-other"],
   ])("keeps offline configured selection when installing %s beside %s", async (profile, other) => {
     const f = await fixture(profile);
-    const configFile = path.join(f.home, other, "aurotrone.json");
+    const configFile = path.join(f.home, other, "max.json");
     const config = '{"gateway":{"mode":"local","port":19998}}';
     await writeFixtureFile(configFile, config);
     await f.install();
@@ -537,7 +537,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
     await expectMissing(f.launcher);
     expect(f.warnings.join("\n")).toContain("another profile is configured");
     if (profile !== "default") {
-      const output = f.execute(path.join(f.home, ".aurotrone-new/bin/aurotrone"), ["qr"]);
+      const output = f.execute(path.join(f.home, ".max-new/bin/max"), ["qr"]);
       expect(JSON.parse(output)).toEqual({ profile: "new", args: ["qr"] });
     }
   });
@@ -577,10 +577,10 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
       const f = await fixture();
       await fs.writeFile(
         f.entrypoint,
-        "console.log(JSON.stringify({sqlite:process.env.AUROTRONE_SQLITE_LIBRARY,token:process.env.AUROTRONE_GATEWAY_TOKEN}));",
+        "console.log(JSON.stringify({sqlite:process.env.MAX_SQLITE_LIBRARY,token:process.env.MAX_GATEWAY_TOKEN}));",
       );
-      f.environment.AUROTRONE_SQLITE_LIBRARY = sqlite;
-      f.environment.AUROTRONE_GATEWAY_TOKEN = "not-a-real-secret";
+      f.environment.MAX_SQLITE_LIBRARY = sqlite;
+      f.environment.MAX_GATEWAY_TOKEN = "not-a-real-secret";
       await f.install();
       expect(f.run()).toEqual(sqlite ? { sqlite } : {});
       expect(f.warnings).toEqual([]);

@@ -9,8 +9,8 @@ import {
   shouldPauseGatewayReconnect,
   type ErrorShape,
   type GatewayProtocolCloseContext,
-} from "@aurotrone/gateway-client/browser";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-client/browser";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { isLoopbackHostname } from "../lib/gateway-locality.ts";
 import {
   BROWSER_WEBSOCKET_SECURITY_ERROR_CODE,

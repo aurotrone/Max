@@ -1,12 +1,12 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: mistral-zai-glm-5-3
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/225a00ce67b01a83883764f06d471f5738919533/extensions/mistral/aurotrone.plugin.json#L349-L404
+    - uri: https://github.com/max/Max/blob/225a00ce67b01a83883764f06d471f5738919533/extensions/mistral/max.plugin.json#L349-L404
       revision: 225a00ce67b01a83883764f06d471f5738919533
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [mistral]
   runtimes: [embedded]

@@ -1,6 +1,6 @@
-import type { CacheRetention, Context, Model, ModelRequestHeaders } from "@aurotrone/llm-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import type { CacheRetention, Context, Model, ModelRequestHeaders } from "@max/llm-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { getAiTransportHost } from "../host.js";
 import type { CodeModeToolSurfaceObservation } from "../provider-options.js";
 import {
@@ -20,7 +20,7 @@ import { isCodeModeModelVisibleToolName } from "./transport-utils.js";
 
 const OPENAI_COMPLETIONS_APIS: ReadonlySet<string> = new Set([
   "openai-completions",
-  "aurotrone-openai-completions-transport",
+  "max-openai-completions-transport",
 ]);
 
 function readToolPayloadField(record: Record<string, unknown>, field: string): unknown {

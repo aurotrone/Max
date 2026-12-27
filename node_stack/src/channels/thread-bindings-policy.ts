@@ -1,9 +1,9 @@
 import {
   asNonNegativeFiniteNumber,
   MAX_DATE_TIMESTAMP_MS,
-} from "@aurotrone/normalization-core/number-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/normalization-core/number-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
 import { normalizeAccountId } from "../routing/session-key.js";
 import {
@@ -87,7 +87,7 @@ export function resolveThreadBindingsEnabled(params: {
 }
 
 function resolveChannelThreadBindings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   accountId?: string;
 }): {
@@ -113,7 +113,7 @@ function normalizeSpawnContext(value: unknown): ThreadBindingSpawnContext | unde
 }
 
 export function resolveThreadBindingSpawnPolicy(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   accountId?: string;
   kind: ThreadBindingSpawnKind;
@@ -146,7 +146,7 @@ export function resolveThreadBindingSpawnPolicy(params: {
 }
 
 export function resolveThreadBindingIdleTimeoutMsForChannel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   accountId?: string;
 }): number {
@@ -158,7 +158,7 @@ export function resolveThreadBindingIdleTimeoutMsForChannel(params: {
 }
 
 export function resolveThreadBindingMaxAgeMsForChannel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   accountId?: string;
 }): number {

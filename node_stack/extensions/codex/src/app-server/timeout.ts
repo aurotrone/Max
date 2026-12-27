@@ -1,7 +1,7 @@
 import {
   racePromiseWithAbortSignal,
   withTimeout as withSharedTimeout,
-} from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/time-runtime";
 
 function resolveAbortError(signal: AbortSignal): Error {
   return signal.reason instanceof Error

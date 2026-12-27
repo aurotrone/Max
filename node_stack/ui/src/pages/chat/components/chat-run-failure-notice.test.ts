@@ -229,7 +229,7 @@ it("describes an unclassified failed reply and offers only admitted actions", as
     role: "custom",
     content: summary,
     timestamp: 1,
-    aurotroneRunError: { runId: "run-a", summary },
+    maxRunError: { runId: "run-a", summary },
   };
   const items = projectChatSystemNotice({ kind: "message", key: "failure", message });
   expect(items).toHaveLength(1);
@@ -271,7 +271,7 @@ it("keeps Try again focused on refresh but not across failed runs", async () => 
     container,
   );
   await waitForSolid(() => expect(part("retry")).not.toBeNull());
-  const host = query("aurotrone-chat-run-failure-notice");
+  const host = query("max-chat-run-failure-notice");
   const button = part("retry");
   button?.focus();
   expect(container.textContent).not.toContain("First details");
@@ -285,7 +285,7 @@ it("keeps Try again focused on refresh but not across failed runs", async () => 
       recovery: { failureActionsRunId: runId, onRetryRun: nextRetry },
     });
   update("run-a");
-  expect(query("aurotrone-chat-run-failure-notice")).toBe(host);
+  expect(query("max-chat-run-failure-notice")).toBe(host);
   expect(container.textContent).not.toContain("Updated details");
   expect(query(disclosureTarget)).toBeNull();
   expect(document.activeElement).toBe(button);
@@ -323,12 +323,12 @@ it("keeps ordinary assistant warning text as authored content", () => {
 it("shows only the structured title when no recovery can run", () => {
   const item = failureWith("Legacy provider text must not leak into the new presentation.", {
     presentation: {
-      title: "Aurotrone couldn’t finish this reply.",
+      title: "Max couldn’t finish this reply.",
       recoveries: ["choose_model", "retry"],
     },
   });
   drawNotice(item);
-  expect(part("title")?.textContent).toBe("Aurotrone couldn’t finish this reply.");
+  expect(part("title")?.textContent).toBe("Max couldn’t finish this reply.");
   expect(query(".chat-run-failure--card")).toBeNull();
   expect(query("button")).toBeNull();
   expect(container.textContent).not.toContain("Legacy provider text");
@@ -370,7 +370,7 @@ it("keeps the provider's declared billing label and independent Models access", 
   drawNotice(item, recovery, modelCatalog);
   expect(part("title")?.textContent).toBe("Billing problem");
   expect(part("description")?.textContent).toBe(
-    "Acme Cloud Plan reported a billing problem with the account Aurotrone uses.",
+    "Acme Cloud Plan reported a billing problem with the account Max uses.",
   );
   expect(part("actions")).toBeNull();
   const continueOnAlternateProvider = vi.fn();
@@ -413,7 +413,7 @@ it("offers the Models command for a recoverable sign-in only when usable", () =>
   expect(query(".chat-run-failure--card")).toBeNull();
   drawNotice(item, { ...recovery, runFailureModelsAction: resolveAction });
   expect(part("title")?.textContent).toBe("Sign-in failed");
-  expect(part("description")?.textContent).toBe("Aurotrone couldn’t sign in to the model provider.");
+  expect(part("description")?.textContent).toBe("Max couldn’t sign in to the model provider.");
   expect(query("a[href]")).toBeNull();
   expect(part("action")?.matches("button[type=button]")).toBe(true);
   expect(part("action")?.matches(".btn.primary")).toBe(true);
@@ -446,7 +446,7 @@ it("does not turn expired-key provenance into an account edit or resend", () => 
   drawNotice(item, { failureActionsRunId: "run-a", runFailureModelsAction: resolver, onRetryRun });
   expect(part("title")?.textContent).toBe("API key expired");
   expect(part("description")?.textContent).toBe(
-    "Create a new key with your model provider and replace the one Aurotrone uses.",
+    "Create a new key with your model provider and replace the one Max uses.",
   );
   expect(container.querySelectorAll(".chat-run-failure__heading svg")).toHaveLength(1);
   expect(part("actions")?.textContent).toBe("Open Models");
@@ -481,7 +481,7 @@ it("uses the provider display name when projecting an older sign-in notice", () 
       },
     ],
   );
-  expect(part("title")?.textContent).toBe("Aurotrone couldn’t sign in to Acme Cloud.");
+  expect(part("title")?.textContent).toBe("Max couldn’t sign in to Acme Cloud.");
 });
 
 it("stays inline when a structured notice has a title and only undisplayed details", () => {
@@ -596,7 +596,7 @@ it("renders structured descriptions and only runnable, native actions", () => {
     role: "custom",
     content: "Private compatibility summary",
     timestamp: 1,
-    aurotroneRunError: {
+    maxRunError: {
       runId: "run-a",
       summary: "Private compatibility summary",
       cause: { provider: "acme" },
@@ -640,7 +640,7 @@ it("renders structured descriptions and only runnable, native actions", () => {
   expect(onStartNewSession).toHaveBeenCalledExactlyOnceWith("run-a", undefined);
 });
 
-it("starts an Aurotrone update session only for a harness-update failure", async () => {
+it("starts an Max update session only for a harness-update failure", async () => {
   vi.useRealTimers();
   const summary = 'gpt-6.2-sol needs a newer Codex. Update with "npm i -g @openai/codex".';
   const create = vi.fn<ApplicationContext["sessions"]["createResult"]>().mockResolvedValue({
@@ -708,7 +708,7 @@ it("starts an Aurotrone update session only for a harness-update failure", async
     {
       agentId: "cx",
       model: "openai/gpt-6.2-sol",
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       message: expect.stringContaining(summary),
     },
     { signal: expect.any(AbortSignal) },
@@ -736,6 +736,6 @@ it("keeps an update session incognito when the failed conversation was incognito
     agentId: "cx",
     incognito: true,
     model: "openai/gpt-6.2-sol",
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
   });
 });

@@ -1,10 +1,10 @@
 set -euo pipefail
-if [[ -n "${AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64:-}" ]]; then
-  AUROTRONE_VITEST_INCLUDE_FILE="$(node --import tsx --input-type=module <<'NODE'
+if [[ -n "${MAX_NODE_TEST_GROUPS_GZIP_BASE64:-}" ]]; then
+  MAX_VITEST_INCLUDE_FILE="$(node --import tsx --input-type=module <<'NODE'
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { decodeNodeTestGroups } from "./scripts/lib/ci-node-test-groups-codec.mts";
-const [group] = decodeNodeTestGroups(process.env.AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64);
+const [group] = decodeNodeTestGroups(process.env.MAX_NODE_TEST_GROUPS_GZIP_BASE64);
 if (group.includePatterns) {
   const includeFile = join(process.env.RUNNER_TEMP, "ui-real-gateway-include.json");
   writeFileSync(includeFile, JSON.stringify(group.includePatterns));
@@ -12,7 +12,7 @@ if (group.includePatterns) {
 }
 NODE
 )"
-  export AUROTRONE_VITEST_INCLUDE_FILE
+  export MAX_VITEST_INCLUDE_FILE
 fi
 config=test/vitest/vitest.ui-e2e-prebuilt.config.ts
 # Old frozen targets retain their own serial config and complete test list.
@@ -75,5 +75,5 @@ node scripts/run-vitest.mjs run \
   ui/src/e2e/worker-initial-setup.real-gateway.e2e.test.ts \
   extensions/qa-lab/src/control-ui-media-transcript.real-gateway.e2e.test.ts \
   extensions/qa-lab/src/session-host-command-state.real-gateway.e2e.test.ts \
-  extensions/qa-lab/src/control-ui-aurotrone-delegation.real-gateway.e2e.test.ts \
+  extensions/qa-lab/src/control-ui-max-delegation.real-gateway.e2e.test.ts \
   extensions/qa-lab/src/control-ui-automation-management.real-gateway.e2e.test.ts

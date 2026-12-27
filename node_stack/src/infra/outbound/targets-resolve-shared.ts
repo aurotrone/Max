@@ -1,9 +1,9 @@
-import { mapAllowFromEntries } from "aurotrone/plugin-sdk/channel-config-helpers";
+import { mapAllowFromEntries } from "max/plugin-sdk/channel-config-helpers";
 import { resolveChannelAllowFrom } from "../../channels/account-resolution.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import type { ChannelOutboundTargetMode } from "../../channels/plugins/types.public.js";
 import { formatCliCommand } from "../../cli/command-format.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../../utils/message-channel-constants.js";
 import {
   resolveChannelNamespaceTargetError,
@@ -18,7 +18,7 @@ export type ResolveOutboundTargetParams = {
   channel: string;
   to?: string;
   allowFrom?: string[];
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   accountId?: string | null;
   mode?: ChannelOutboundTargetMode;
   channelInferred?: true;
@@ -32,7 +32,7 @@ export async function resolveOutboundTargetWithPlugin(params: {
     return {
       ok: false,
       error: new Error(
-        `Delivering to WebChat is not supported via \`${formatCliCommand("aurotrone agent")}\`; use WhatsApp/Telegram or run with --deliver=false.`,
+        `Delivering to WebChat is not supported via \`${formatCliCommand("max agent")}\`; use WhatsApp/Telegram or run with --deliver=false.`,
       ),
     };
   }

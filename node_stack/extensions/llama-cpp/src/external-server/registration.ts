@@ -1,4 +1,4 @@
-import type { ProviderAuthMethod } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderAuthMethod } from "max/plugin-sdk/plugin-entry";
 import { LLAMA_CPP_SERVER, type LlamaServerIdentity } from "./defaults.js";
 
 export function createLlamaServerAuthMethod(server: LlamaServerIdentity): ProviderAuthMethod {
@@ -15,7 +15,7 @@ export function createLlamaServerAuthMethod(server: LlamaServerIdentity): Provid
       choiceLabel: app ? "Llama" : "Existing llama-server",
       choiceHint: app
         ? "Connect to Llama (llama.app)"
-        : "Connect to a llama.cpp server managed outside Aurotrone",
+        : "Connect to a llama.cpp server managed outside Max",
       groupId: server.id,
       groupLabel: app ? "Llama" : "Local llama.cpp",
       groupHint: app ? "Local models with llama.app" : "Managed or external llama.cpp server",

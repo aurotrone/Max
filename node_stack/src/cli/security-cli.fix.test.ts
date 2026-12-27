@@ -31,13 +31,13 @@ describe("security CLI post-fix report", () => {
   it.each(["open", "allowlist"] as const)(
     "reports the written config when groupPolicy starts as %s",
     async (groupPolicy) => {
-      const home = tempDirs.make("aurotrone-security-cli-fix-");
-      const stateDir = path.join(home, ".aurotrone");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const home = tempDirs.make("max-security-cli-fix-");
+      const stateDir = path.join(home, ".max");
+      const configPath = path.join(stateDir, "max.json");
       vi.stubEnv("HOME", home);
-      vi.stubEnv("AUROTRONE_HOME", home);
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+      vi.stubEnv("MAX_HOME", home);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
       await fs.mkdir(stateDir, { mode: 0o700 });
       const config = {
         gateway: { mode: "local", auth: { mode: "token", token: "synthetic-audit-token" } },

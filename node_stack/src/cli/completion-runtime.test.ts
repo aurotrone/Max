@@ -26,17 +26,17 @@ const windowsShells = {
   legacy: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
 };
 
-const completionTest = (portable = false, statePrefix = "aurotrone-completion-state-") =>
+const completionTest = (portable = false, statePrefix = "max-completion-state-") =>
   baseIt.extend<{ homeDir: string; stateDir: string }>({
-    homeDir: async ({ task }, use) => use(tempDirs.make(`aurotrone-home-${task.id}-`)),
+    homeDir: async ({ task }, use) => use(tempDirs.make(`max-home-${task.id}-`)),
     stateDir: [
       async ({ homeDir }, use) => {
-        const stateDir = portable ? path.join(homeDir, ".aurotrone") : tempDirs.make(statePrefix);
+        const stateDir = portable ? path.join(homeDir, ".max") : tempDirs.make(statePrefix);
         await withEnvAsync(
           {
             HOME: homeDir,
             USERPROFILE: homeDir,
-            AUROTRONE_STATE_DIR: stateDir,
+            MAX_STATE_DIR: stateDir,
             XDG_CONFIG_HOME: undefined,
             ZDOTDIR: undefined,
           },
@@ -56,7 +56,7 @@ async function writeText(filePath: string, content: string | Buffer) {
   return filePath;
 }
 const writeCompletionCache = (shell: CompletionShell, content = "# completion\n") =>
-  writeText(resolveCompletionCachePath(shell, "aurotrone"), content);
+  writeText(resolveCompletionCachePath(shell, "max"), content);
 const writeProfile = (shell: CompletionShell, content: string | Buffer) =>
   writeText(resolveCompletionProfilePath(shell), content);
 
@@ -126,15 +126,15 @@ it.skipIf(process.platform === "win32").for([
 ] as const)(
   "preserves %s profile traversal through symlinked %s before parent components",
   async ([shell, variable, profileName], { homeDir }) => {
-    const profileParent = tempDirs.make(`aurotrone-${shell}-symlink-profiles-`);
+    const profileParent = tempDirs.make(`max-${shell}-symlink-profiles-`);
     const nestedProfiles = path.join(profileParent, "nested");
     const linkedProfiles = path.join(homeDir, "linked-profiles");
     await fs.mkdir(nestedProfiles, { recursive: true });
     await fs.symlink(nestedProfiles, linkedProfiles, "dir");
     const startupDir = `${linkedProfiles}${path.sep}..`;
     vi.stubEnv(variable, startupDir);
-    const cachePath = await writeCompletionCache(shell, "AUROTRONE_COMPLETION_LOADED=ready\n");
-    await installCompletion(shell, true, "aurotrone");
+    const cachePath = await writeCompletionCache(shell, "MAX_COMPLETION_LOADED=ready\n");
+    await installCompletion(shell, true, "max");
     await expect(readProfile(path.join(profileParent, profileName))).resolves.toContain(cachePath);
     const hintRoot =
       shell === "powershell" ? startupDir : variable !== "HOME" ? "~/linked-profiles/.." : "~";
@@ -158,24 +158,24 @@ literalIt.for(["bash", "zsh"] as const)(
     const bash = shell === "bash";
     const profilePath = bash
       ? resolveCompletionProfilePath(shell)
-      : path.join(tempDirs.make("aurotrone zsh Ada's !42 reload profile-"), ".shellrc");
+      : path.join(tempDirs.make("max zsh Ada's !42 reload profile-"), ".shellrc");
     await fs.writeFile(
       profilePath,
-      bash ? "export COMPLETION_PROOF=value\\ \n" : "AUROTRONE_COMPLETION_LOADED=ready\n",
+      bash ? "export COMPLETION_PROOF=value\\ \n" : "MAX_COMPLETION_LOADED=ready\n",
     );
     if (bash) {
-      await writeCompletionCache(shell, "complete -W 'status' aurotrone\n");
-      await installCompletion(shell, true, "aurotrone");
-      await expect(isCompletionInstalled(shell, "aurotrone")).resolves.toBe(true);
-      await expect(usesSlowDynamicCompletion(shell, "aurotrone")).resolves.toBe(false);
+      await writeCompletionCache(shell, "complete -W 'status' max\n");
+      await installCompletion(shell, true, "max");
+      await expect(isCompletionInstalled(shell, "max")).resolves.toBe(true);
+      await expect(usesSlowDynamicCompletion(shell, "max")).resolves.toBe(false);
     }
     const reloadCommand = formatCompletionReloadCommand(shell, profilePath);
     if (!bash) {
       expect(reloadCommand).toBe(`source '${profilePath.replaceAll("'", "'\\''")}'`);
     }
     const probe = bash
-      ? 'complete -p aurotrone; printf "<%s>\\n" "$COMPLETION_PROOF"'
-      : '[ "$AUROTRONE_COMPLETION_LOADED" = ready ]';
+      ? 'complete -p max; printf "<%s>\\n" "$COMPLETION_PROOF"'
+      : '[ "$MAX_COMPLETION_LOADED" = ready ]';
     const result = spawnSync(
       shell,
       [...(bash ? ["--noprofile", "--norc"] : []), "-c", `${reloadCommand}; ${probe}`],
@@ -183,7 +183,7 @@ literalIt.for(["bash", "zsh"] as const)(
     );
     if (bash) {
       expect(result).toMatchObject({ stderr: "", status: 0 });
-      expect(result.stdout).toBe("complete -W 'status' aurotrone\n<value >\n");
+      expect(result.stdout).toBe("complete -W 'status' max\n<value >\n");
     } else if (result.error) {
       expect(result.error).toHaveProperty("code", expect.stringMatching(/^(ENOENT|EACCES)$/));
     } else {
@@ -231,7 +231,7 @@ it.for([
     };
     await expect(
       operation === "install"
-        ? installCompletion("zsh", true, "aurotrone")
+        ? installCompletion("zsh", true, "max")
         : removeSelectedCompletion(stateDir, assertCurrent),
     ).rejects.toThrow(error);
     await expect(readProfile(profilePath)).resolves.toBe(original + edit);
@@ -254,12 +254,12 @@ it.skipIf(process.platform === "win32").for([false, true])(
       await fs.writeFile(targetPath, "export IMPORTANT=keep\n", "utf8");
     }
     await fs.symlink(dangling ? path.join("managed", "zshrc") : targetPath, profilePath);
-    await installCompletion("zsh", true, "aurotrone");
+    await installCompletion("zsh", true, "max");
     expect((await fs.lstat(profilePath)).isSymbolicLink()).toBe(true);
     const profile = await readProfile(targetPath);
     if (dangling) {
       expect(await fs.readlink(profilePath)).toBe(path.join("managed", "zshrc"));
-      expect(profile).toContain("# Aurotrone Completion");
+      expect(profile).toContain("# Max Completion");
     } else {
       expect(profile).toContain("export IMPORTANT=keep\n");
       expect(profile).toContain(cachePath);
@@ -280,23 +280,23 @@ literalIt(
   async ({ stateDir }) => {
     const shell = "fish";
     const previousStateDir = tempDirs.make(
-      `aurotrone-completion-previous-${process.platform === "win32" ? "" : '"'}$state's ‘quoted’-`,
+      `max-completion-previous-${process.platform === "win32" ? "" : '"'}$state's ‘quoted’-`,
     );
     const profilePath = resolveCompletionProfilePath(shell);
-    await withEnvAsync({ AUROTRONE_STATE_DIR: previousStateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: previousStateDir }, async () => {
       await writeCompletionCache(shell, "# previous completion\n");
-      await installCompletion(shell, true, "aurotrone");
+      await installCompletion(shell, true, "max");
     });
     const previousSource = (await readProfile(profilePath)).trim().split("\n").at(-1)!;
 
     await writeCompletionCache(shell, "# current completion\n");
-    await installCompletion(shell, true, "aurotrone");
+    await installCompletion(shell, true, "max");
 
     const profile = await readProfile(profilePath);
     expect(profile).not.toContain(previousSource);
-    expect(profile.match(/^# Aurotrone Completion$/gm)).toHaveLength(1);
-    await expect(isCompletionInstalled(shell, "aurotrone")).resolves.toBe(true);
-    await installCompletion(shell, true, "aurotrone");
+    expect(profile.match(/^# Max Completion$/gm)).toHaveLength(1);
+    await expect(isCompletionInstalled(shell, "max")).resolves.toBe(true);
+    await installCompletion(shell, true, "max");
     await expect(readProfile(profilePath)).resolves.toBe(profile);
     await expect(removeSelectedCompletion(stateDir)).resolves.toEqual([profilePath]);
     await expect(readProfile(profilePath)).resolves.toBe("");
@@ -308,31 +308,31 @@ it("preserves unrelated sources during installation and selected-state removal",
   stateDir: root,
 }) => {
   const stateDir = path.join(root, process.platform === "win32" ? "state" : "literal\nstate");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const cachePath = await writeCompletionCache("bash", "# current completion\n");
-  const unrelatedSource = 'source "/opt/tools/completions/aurotrone.zsh"';
-  const unmarkedPriorSource = 'source "/opt/tools/completions/aurotrone.bash"';
+  const unrelatedSource = 'source "/opt/tools/completions/max.zsh"';
+  const unmarkedPriorSource = 'source "/opt/tools/completions/max.bash"';
   const markedUserSources = [
-    "source '/opt/tools/not-completions/aurotrone.bash'",
-    "source '/opt/tools/completions/aurotrone.zsh'",
-    "[ -f '/other/completions/aurotrone.bash' ] && source '/opt/tools/completions/aurotrone.bash'",
-    '[ -f "/opt/tools/completions/aurotrone.bash" ] && source "/opt/tools/completions/aurotrone.bash"; export IMPORTANT=keep',
-    "source '/opt/tools/completions/aurotrone.bash'; export IMPORTANT=keep",
-    'source "/old/completions/aurotrone.bash"; printf "%s" "/other/completions/aurotrone.bash"',
-    "source '/opt/tools/completions/aurotrone.bash",
-    '. "/opt/tools/completions/aurotrone.bash"',
+    "source '/opt/tools/not-completions/max.bash'",
+    "source '/opt/tools/completions/max.zsh'",
+    "[ -f '/other/completions/max.bash' ] && source '/opt/tools/completions/max.bash'",
+    '[ -f "/opt/tools/completions/max.bash" ] && source "/opt/tools/completions/max.bash"; export IMPORTANT=keep',
+    "source '/opt/tools/completions/max.bash'; export IMPORTANT=keep",
+    'source "/old/completions/max.bash"; printf "%s" "/other/completions/max.bash"',
+    "source '/opt/tools/completions/max.bash",
+    '. "/opt/tools/completions/max.bash"',
   ];
   const profilePath = await writeProfile(
     "bash",
     [
       unrelatedSource,
       unmarkedPriorSource,
-      ...markedUserSources.flatMap((source) => ["# Aurotrone Completion", source]),
+      ...markedUserSources.flatMap((source) => ["# Max Completion", source]),
       "",
     ].join("\n"),
   );
 
-  await installCompletion("bash", true, "aurotrone");
+  await installCompletion("bash", true, "max");
 
   const profile = await readProfile(profilePath);
   for (const source of [unrelatedSource, unmarkedPriorSource, ...markedUserSources]) {
@@ -341,12 +341,12 @@ it("preserves unrelated sources during installation and selected-state removal",
   expect(profile).toContain(cachePath);
 
   const keptState = path.join(stateDir, "kept");
-  const keptCache = resolveCompletionCachePath("bash", "aurotrone", keptState);
+  const keptCache = resolveCompletionCachePath("bash", "max", keptState);
   const retained =
     [unrelatedSource, unmarkedPriorSource, ...markedUserSources].join("\n") +
-    `\n# Aurotrone Completion\r\nexport IMPORTANT=keep\n# Aurotrone Completion\nsource "${keptCache}"\r\nsource "${cachePath}"; export COMPOUND=keep\r\nsource <(aurotrone completion --shell bash)\n`;
+    `\n# Max Completion\r\nexport IMPORTANT=keep\n# Max Completion\nsource "${keptCache}"\r\nsource "${cachePath}"; export COMPOUND=keep\r\nsource <(max completion --shell bash)\n`;
   const content = Buffer.from(
-    `# Aurotrone Completion\r\n[ -f "${cachePath}" ] && source "${cachePath}"\n${retained}source "${cachePath}"`,
+    `# Max Completion\r\n[ -f "${cachePath}" ] && source "${cachePath}"\n${retained}source "${cachePath}"`,
   );
   const expected = Buffer.from(retained);
   expected[0] = 0xff;
@@ -369,16 +369,16 @@ it("preserves unrelated sources during installation and selected-state removal",
 });
 
 it.for([
-  ["bash", undefined, 'source <(aurotrone completion --shell bash >"$HOME/completion.log")'],
+  ["bash", undefined, 'source <(max completion --shell bash >"$HOME/completion.log")'],
   [
     "bash",
-    'eval "$(aurotrone completion --shell bash)"',
-    "alias refresh_aurotrone='aurotrone completion --write-state'",
+    'eval "$(max completion --shell bash)"',
+    "alias refresh_max='max completion --write-state'",
   ],
   [
     "powershell",
-    "aurotrone completion --shell powershell | Out-String | Invoke-Expression",
-    "$refresh = 'aurotrone completion --write-state' # café",
+    "max completion --shell powershell | Out-String | Invoke-Expression",
+    "$refresh = 'max completion --write-state' # café",
   ],
 ] as const)(
   "migrates %s completion without deleting user commands: %s",
@@ -388,11 +388,11 @@ it.for([
     await writeCompletionCache(shell);
     const lines = [replaced, retained, ""].filter((line) => line !== undefined).join("\n");
     const profilePath = await writeProfile(shell, Buffer.from(bom + lines, encoding));
-    await expect(usesSlowDynamicCompletion(shell, "aurotrone")).resolves.toBe(Boolean(replaced));
-    await installCompletion(shell, true, "aurotrone");
+    await expect(usesSlowDynamicCompletion(shell, "max")).resolves.toBe(Boolean(replaced));
+    await installCompletion(shell, true, "max");
     const profile = (await fs.readFile(profilePath)).toString(encoding);
     expect(profile).toContain(retained + "\n");
-    await expect(isCompletionInstalled(shell, "aurotrone")).resolves.toBe(true);
+    await expect(isCompletionInstalled(shell, "max")).resolves.toBe(true);
     if (replaced) {
       expect(profile).not.toContain(replaced);
       await expect(removeSelectedCompletion(stateDir)).resolves.toEqual([profilePath]);
@@ -433,35 +433,35 @@ it("rejects missing-cache installation and leaves an empty home untouched by rem
   homeDir,
   stateDir,
 }) => {
-  await expect(installCompletion("zsh", true, "aurotrone")).rejects.toThrow(
+  await expect(installCompletion("zsh", true, "max")).rejects.toThrow(
     "Completion cache not found",
   );
   await expect(
     removeCompletionRegistrations({ stateDirs: [stateDir], preservePaths: [], dryRun: true }),
   ).resolves.toEqual([]);
   expect(await fs.readdir(homeDir)).toEqual([]);
-  const cachePath = resolveCompletionCachePath("bash", "aurotrone");
+  const cachePath = resolveCompletionCachePath("bash", "max");
   await writeProfile(
     "bash",
-    `# Aurotrone Completion\n[ -f "${cachePath}" ] && source "${cachePath}"\n`,
+    `# Max Completion\n[ -f "${cachePath}" ] && source "${cachePath}"\n`,
   );
-  await expect(isCompletionInstalled("bash", "aurotrone")).resolves.toBe(true);
+  await expect(isCompletionInstalled("bash", "max")).resolves.toBe(true);
 });
 
 portableIt.skipIf(process.platform === "win32").for([
   [
     "bash",
-    '# User text 合法 � 😀\n# Aurotrone Completion\n[[ -f "${HOME}/.aurotrone/completions/aurotrone.bash" ]] && source "${HOME}/.aurotrone/completions/aurotrone.bash"',
+    '# User text 合法 � 😀\n# Max Completion\n[[ -f "${HOME}/.max/completions/max.bash" ]] && source "${HOME}/.max/completions/max.bash"',
     true,
   ],
   [
     "fish",
-    'test -f "$HOME/.aurotrone/completions/aurotrone.fish"; and source "$HOME/.aurotrone/completions/aurotrone.fish"',
+    'test -f "$HOME/.max/completions/max.fish"; and source "$HOME/.max/completions/max.fish"',
     true,
   ],
   [
     "bash",
-    '# Aurotrone Completion\n[ -f "$HOME/.other/completions/aurotrone.bash" ] && source "$HOME/.other/completions/aurotrone.bash"',
+    '# Max Completion\n[ -f "$HOME/.other/completions/max.bash" ] && source "$HOME/.other/completions/max.bash"',
     false,
   ],
 ] as const)(
@@ -474,34 +474,34 @@ portableIt.skipIf(process.platform === "win32").for([
     const cachePath = await writeCompletionCache(
       shell,
       shell === "bash"
-        ? "complete -W 'completion doctor' aurotrone\n"
+        ? "complete -W 'completion doctor' max\n"
         : "# cached fish completion\n",
     );
     if (shell === "bash" && recognized) {
-      expect(cachePath).toBe(path.join(stateDir, "completions", "aurotrone.bash"));
+      expect(cachePath).toBe(path.join(stateDir, "completions", "max.bash"));
     }
     await writeText(profilePath, hook + "\n");
-    await expect(isCompletionInstalled(shell, "aurotrone")).resolves.toBe(recognized);
-    await installCompletion(shell, true, "aurotrone");
+    await expect(isCompletionInstalled(shell, "max")).resolves.toBe(recognized);
+    await installCompletion(shell, true, "max");
     const first = await readProfile(profilePath);
     if (recognized) {
       expect(first).toBe(hook + "\n");
     } else {
       expect(first).toContain(hook.split("\n")[1] + "\n");
-      expect(first).toContain("# Aurotrone Completion");
+      expect(first).toContain("# Max Completion");
       expect(first).toContain(cachePath);
-      await expect(isCompletionInstalled(shell, "aurotrone")).resolves.toBe(true);
+      await expect(isCompletionInstalled(shell, "max")).resolves.toBe(true);
     }
-    await installCompletion(shell, true, "aurotrone");
+    await installCompletion(shell, true, "max");
     await expect(readProfile(profilePath)).resolves.toBe(first);
     if (shell === "bash" && recognized) {
       const freshBash = spawnSync(
         "bash",
-        ["-c", `source "${profilePath}" && complete -p aurotrone`],
+        ["-c", `source "${profilePath}" && complete -p max`],
         { encoding: "utf8" },
       );
       expect(freshBash).toMatchObject({ stderr: "", status: 0 });
-      expect(freshBash.stdout).toContain("aurotrone");
+      expect(freshBash.stdout).toContain("max");
     }
     await expect(removeSelectedCompletion(stateDir)).resolves.toEqual(
       recognized ? [] : [profilePath],

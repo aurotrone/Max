@@ -8,8 +8,8 @@ import { enrichWhatsAppInboundMessage } from "./message-enrichment.js";
 const downloadMediaMessage = vi.hoisted(() => vi.fn());
 const warn = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/logging-core", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/logging-core")>()),
+vi.mock("max/plugin-sdk/logging-core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/logging-core")>()),
   createSubsystemLogger: () => ({ child: () => ({ warn }) }),
 }));
 

@@ -1,4 +1,4 @@
-import { prepareModelForSimpleCompletion } from "@aurotrone/ai/transports";
+import { prepareModelForSimpleCompletion } from "@max/ai/transports";
 import { requiredWorkerHelperError } from "../config/required-worker-profile.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { bindModelCompletionOwner, bindModelLlmRuntime } from "../llm/model-runtime-binding.js";

@@ -1,6 +1,6 @@
 import type { messagingApi } from "@line/bot-sdk";
-import { findGraphemeChunkEnd } from "aurotrone/plugin-sdk/text-grapheme";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { findGraphemeChunkEnd } from "max/plugin-sdk/text-grapheme";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { messageAction, postbackAction, uriAction, type Action } from "./actions.js";
 import type {
   LineChannelData,

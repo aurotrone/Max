@@ -41,10 +41,10 @@ vi.mock("./get-reply-run-execute.js", () => ({
 it.each([false, true])("keeps the admitted generation with native ownership=%s", async (native) => {
   setCurrentPluginMetadataSnapshot(undefined);
   vi.clearAllMocks();
-  const config = native ? { agents: { defaults: { modelProfile: "aurotrone/openai-gpt-5" } } } : {};
-  const workspaceDir = "/tmp/aurotrone-reply-workspace";
-  const gatewayWorkspaceDir = "/tmp/aurotrone-configured-workspace";
-  const agent = { agentId: "main", agentDir: "/tmp/aurotrone-reply-agent" };
+  const config = native ? { agents: { defaults: { modelProfile: "max/openai-gpt-5" } } } : {};
+  const workspaceDir = "/tmp/max-reply-workspace";
+  const gatewayWorkspaceDir = "/tmp/max-configured-workspace";
+  const agent = { agentId: "main", agentDir: "/tmp/max-reply-agent" };
   const metadataSnapshot = {
     index: { plugins: [] },
     policyHash: resolveInstalledPluginIndexPolicyHash(config),
@@ -59,7 +59,7 @@ it.each([false, true])("keeps the admitted generation with native ownership=%s",
   const previousProfile = prepareCandidateModelProfile({
     provider: "anthropic",
     modelId: "claude-opus-4-1",
-    runtime: "aurotrone",
+    runtime: "max",
     policy: { resolveModelProfileClasses: () => [] },
   });
   const resolveModelProfileClasses = vi.fn<
@@ -72,7 +72,7 @@ it.each([false, true])("keeps the admitted generation with native ownership=%s",
   mocks.prepareContext.mockImplementation(async (params) => ({
     kind: "ready",
     params,
-    thinkingRuntime: native ? "codex" : "aurotrone",
+    thinkingRuntime: native ? "codex" : "max",
     workspaceDir,
   }));
   mocks.acquireRuntime.mockImplementation(async (_input, options) => ({

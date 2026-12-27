@@ -4,7 +4,7 @@ import { channelsAddCommand } from "../commands/channels/add.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
 import * as configModule from "../config/config.js";
 import { createConfigFileSnapshot } from "../config/io.snapshot-shared.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { TuiBackend } from "../tui/tui-backend.js";
 import type { SystemAgentChatEngine } from "./chat-engine.js";
@@ -20,7 +20,7 @@ import { runSystemAgentTui, type SystemAgentTuiOptions } from "./tui-backend.js"
 import { resolveSystemAgentVerifiedInferenceState } from "./verified-inference.js";
 
 const verifiedInferenceMocks = vi.hoisted(() => ({
-  preparedBindings: new WeakMap<object, AurotroneConfig>(),
+  preparedBindings: new WeakMap<object, MaxConfig>(),
 }));
 
 vi.mock("../commands/channels/add.js", async (importOriginal) => ({
@@ -65,7 +65,7 @@ vi.mock("./verified-inference.js", async (importOriginal) => {
 const overview = createSystemAgentOverviewFixture({
   defaultModel: "openai/gpt-5.5",
   agents: [{ id: "main", isDefault: true, model: "openai/gpt-5.5" }],
-  config: { path: "/tmp/aurotrone.json", exists: true, valid: true, issues: [], hash: null },
+  config: { path: "/tmp/max.json", exists: true, valid: true, issues: [], hash: null },
   tools: {
     codex: { command: "codex", found: false, error: "not found" },
     claude: { command: "claude", found: false, error: "not found" },
@@ -92,9 +92,9 @@ const verifiedConfig = {
       },
     },
   },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
-function configSnapshot(config: AurotroneConfig) {
+function configSnapshot(config: MaxConfig) {
   return createConfigFileSnapshot({
     ...createTestConfigSnapshot(config),
     sourceConfig: config,
@@ -115,7 +115,7 @@ beforeAll(async () => {
 
 async function createVerifiedTuiOptions(
   deps: SystemAgentCommandDeps = {},
-  config: AurotroneConfig = verifiedConfig,
+  config: MaxConfig = verifiedConfig,
   useRealVerification = false,
 ) {
   const fixture =
@@ -148,7 +148,7 @@ type TestBackend = Omit<TuiBackend, "loadHistory" | "onEvent"> & {
   setRequestExitHandler: (handler: () => void) => void;
 };
 
-const testSessionKey = "agent:aurotrone:main";
+const testSessionKey = "agent:max:main";
 const send = (backend: TestBackend, message: string) =>
   backend.sendChat({ sessionKey: testSessionKey, message });
 const history = (backend: TestBackend, limit?: number) =>
@@ -186,7 +186,7 @@ describe("runSystemAgentTui", () => {
     Reflect.deleteProperty(options, "verifiedInference");
 
     await expect(runSystemAgentTui(options, createRuntime())).rejects.toMatchObject({
-      message: expect.stringContaining("aurotrone onboard"),
+      message: expect.stringContaining("max onboard"),
     });
 
     expect(loadOverview).not.toHaveBeenCalled();
@@ -207,7 +207,7 @@ describe("runSystemAgentTui", () => {
     expect(runTui).not.toHaveBeenCalled();
   });
 
-  it("runs Aurotrone inside the shared TUI shell", async () => {
+  it("runs Max inside the shared TUI shell", async () => {
     const verified = await createVerifiedTuiOptions(
       { loadOverview: async () => overview },
       verifiedConfig,
@@ -221,14 +221,14 @@ describe("runSystemAgentTui", () => {
         if (!opts.backend) {
           throw new Error("Expected the system-agent TUI backend");
         }
-        for (const sessionKey of ["agent:aurotrone:main", "main"]) {
+        for (const sessionKey of ["agent:max:main", "main"]) {
           await expect(opts.backend.describeSession({ sessionKey })).resolves.toMatchObject({
-            session: { key: "agent:aurotrone:main", model: "gpt-5.5", modelProvider: "openai" },
+            session: { key: "agent:max:main", model: "gpt-5.5", modelProvider: "openai" },
             defaults: { model: "gpt-5.5", modelProvider: "openai" },
           });
         }
         await expect(
-          opts.backend.describeSession({ sessionKey: "agent:aurotrone:missing" }),
+          opts.backend.describeSession({ sessionKey: "agent:max:missing" }),
         ).resolves.toMatchObject({ session: null });
         return { exitReason: "exit" as const };
       },
@@ -240,10 +240,10 @@ describe("runSystemAgentTui", () => {
     expect(resolveVerifiedState).toHaveBeenCalledOnce();
     expect(runTui.mock.calls[0]?.[0]).toMatchObject({
       local: true,
-      session: "agent:aurotrone:main",
+      session: "agent:max:main",
       historyLimit: 200,
       config: {},
-      title: "aurotrone setup",
+      title: "max setup",
     });
     expect(runTui.mock.calls[0]?.[0].config).toEqual({});
   }, 240_000);
@@ -304,18 +304,18 @@ describe("runSystemAgentTui", () => {
           }
         };
       });
-      await send(backend, "explain error: Invalid config at /fixture-private/aurotrone.json:");
+      await send(backend, "explain error: Invalid config at /fixture-private/max.json:");
       await expect(terminal).resolves.toBe("final");
       const tail = await history(backend, 2);
       expect(tail.messages.map((entry) => entry.content[0]?.text)).toEqual([
         "Explain error: [error text omitted]",
-        expect.stringContaining("`aurotrone config validate`"),
+        expect.stringContaining("`max config validate`"),
       ]);
     });
   });
 
   it("reports the verified model without its auth profile and the effective thinking level", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...verifiedConfig,
       agents: { defaults: { model: "openai/gpt-5.5", thinkingDefault: "high" } },
     };
@@ -346,7 +346,7 @@ describe("runSystemAgentTui", () => {
     await withBackend(async (backend) => {
       await expect(
         backend.patchSession({
-          key: "agent:aurotrone:main",
+          key: "agent:max:main",
           model: "anthropic/claude-opus-4-8",
         }),
       ).rejects.toThrow("cannot change the model inside its active verified session");
@@ -487,7 +487,7 @@ describe("runSystemAgentTui", () => {
         "disposed",
         expected,
         ...(handoff.target === "gateway"
-          ? ["log:Done — gateway settings saved. Run `aurotrone gateway restart` to apply them."]
+          ? ["log:Done — gateway settings saved. Run `max gateway restart` to apply them."]
           : []),
       ]);
     }

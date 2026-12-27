@@ -6,13 +6,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { withLegacyStateHeadLayout } from "../../state/aurotrone-state-db-schema-v26-layout.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { withLegacyStateHeadLayout } from "../../state/max-state-db-schema-v26-layout.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
-} from "../../state/aurotrone-state-schema.test-support.js";
+} from "../../state/max-state-schema.test-support.js";
 import { defaultPayload } from "../gateway-state-owner-record.js";
 import * as stateOwner from "../gateway-state-owner.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
@@ -144,7 +144,7 @@ function ownLiveSource(databasePath: string) {
 
 describe("physical store diagnostics", () => {
   it("reads a verified live WAL source in place instead of copying it", async () => {
-    const input = await stateStore(AUROTRONE_STATE_SCHEMA_VERSION);
+    const input = await stateStore(MAX_STATE_SCHEMA_VERSION);
     const holder = await holdSqlite(input.path!, LIVE_WAL);
     onTestFinished(holder.stop);
     ownLiveSource(input.path!);
@@ -161,7 +161,7 @@ describe("physical store diagnostics", () => {
   });
 
   it("lets a live writer commit without waiting while the in-place read holds its snapshot", async () => {
-    const input = await stateStore(AUROTRONE_STATE_SCHEMA_VERSION);
+    const input = await stateStore(MAX_STATE_SCHEMA_VERSION);
     const holder = await holdSqlite(input.path!, LIVE_WAL);
     onTestFinished(holder.stop);
     ownLiveSource(input.path!);
@@ -178,13 +178,13 @@ describe("physical store diagnostics", () => {
       }),
     );
     const diagnostic = createDatabaseStoreDiagnostic(input);
-    diagnostic.schema.expectedVersion = AUROTRONE_STATE_SCHEMA_VERSION;
+    diagnostic.schema.expectedVersion = MAX_STATE_SCHEMA_VERSION;
     const read = databaseStoreLiveReadOperations["databaseStore.inspectLive"](
       { diagnostic },
       { path: input.path!, env: process.env, assertCurrent: () => {} },
     );
     expect(read?.engine).toEqual({ engine: "sqlite" });
-    expect(read?.diagnostic.schema).toMatchObject({ version: AUROTRONE_STATE_SCHEMA_VERSION });
+    expect(read?.diagnostic.schema).toMatchObject({ version: MAX_STATE_SCHEMA_VERSION });
     using db = openNodeSqliteDatabase(input.path!, { readOnly: true });
     expect(
       db.prepare("SELECT value_json FROM config_machine_state WHERE state_key = 'writer'").get(),
@@ -196,7 +196,7 @@ describe("physical store diagnostics", () => {
     { name: "a WAL without its shared-memory index", sql: LIVE_WAL, owned: true, crash: true },
     { name: "a hot rollback journal", sql: HOT_JOURNAL, owned: true, crash: true },
   ])("keeps the private copy for $name", async ({ sql, owned, crash }) => {
-    const input = await stateStore(AUROTRONE_STATE_SCHEMA_VERSION);
+    const input = await stateStore(MAX_STATE_SCHEMA_VERSION);
     const holder = await holdSqlite(input.path!, sql);
     onTestFinished(holder.stop);
     if (crash) {
@@ -225,8 +225,8 @@ describe("physical store diagnostics", () => {
       {
         using db = openNodeSqliteDatabase(input.path!);
         db.exec(`${input.descriptor.sqlite}
-          PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION};
-          INSERT INTO schema_meta VALUES ('primary', 'agent', ${AUROTRONE_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1)`);
+          PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION};
+          INSERT INTO schema_meta VALUES ('primary', 'agent', ${MAX_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1)`);
         if (preparation === "retired cache") {
           db.prepare(
             "INSERT INTO cache_entries (scope, key, value_json, updated_at) VALUES (?, ?, ?, 1)",
@@ -240,8 +240,8 @@ describe("physical store diagnostics", () => {
       const result = await inspectUnchanged(input);
 
       expect(result.schema).toMatchObject({
-        version: AUROTRONE_AGENT_SCHEMA_VERSION,
-        expectedVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+        version: MAX_AGENT_SCHEMA_VERSION,
+        expectedVersion: MAX_AGENT_SCHEMA_VERSION,
         pending: 0,
       });
       expect(result.issues.join(" ")).toContain("preparation");
@@ -297,7 +297,7 @@ describe("physical store diagnostics", () => {
   );
 
   it.each([false, true])("preserves observed lease guidance (malformed=%s)", async (malformed) => {
-    const input = await stateStore(AUROTRONE_STATE_SCHEMA_VERSION);
+    const input = await stateStore(MAX_STATE_SCHEMA_VERSION);
     {
       using db = openNodeSqliteDatabase(input.path!);
       db.prepare(`INSERT INTO state_leases
@@ -406,10 +406,10 @@ describe("physical store diagnostics", () => {
   it.each([
     {
       version: 25,
-      pending: AUROTRONE_STATE_SCHEMA_VERSION - 25,
+      pending: MAX_STATE_SCHEMA_VERSION - 25,
       issue: "Schema migrations pending",
     },
-    { version: AUROTRONE_STATE_SCHEMA_VERSION + 1, pending: 0, issue: "newer than supported" },
+    { version: MAX_STATE_SCHEMA_VERSION + 1, pending: 0, issue: "newer than supported" },
   ])(
     "preserves readable state schema $version when port admission refuses it",
     async ({ version, pending, issue }) => {
@@ -418,7 +418,7 @@ describe("physical store diagnostics", () => {
       expect(result.schema).toEqual({
         versioning: "versioned",
         version,
-        expectedVersion: AUROTRONE_STATE_SCHEMA_VERSION,
+        expectedVersion: MAX_STATE_SCHEMA_VERSION,
         pending,
       });
       expect(result.issues.join(" ")).toContain(issue);
@@ -430,7 +430,7 @@ describe("physical store diagnostics", () => {
   );
 
   it("admits current state content while its published header still fences an older updater", async () => {
-    const input = await stateStore(15, AUROTRONE_STATE_SCHEMA_VERSION);
+    const input = await stateStore(15, MAX_STATE_SCHEMA_VERSION);
     const stateDescriptor = input.descriptor;
     if (!stateDescriptor) {
       throw new Error("State port descriptor is required");
@@ -444,21 +444,21 @@ describe("physical store diagnostics", () => {
     const result = await inspectUnchanged(input);
     expect(result.schema).toEqual({
       versioning: "versioned",
-      version: AUROTRONE_STATE_SCHEMA_VERSION,
-      expectedVersion: AUROTRONE_STATE_SCHEMA_VERSION,
+      version: MAX_STATE_SCHEMA_VERSION,
+      expectedVersion: MAX_STATE_SCHEMA_VERSION,
       pending: 0,
     });
     expect(result.issues).toEqual([]);
   });
 
   it("admits a current published state without a redundant content marker", async () => {
-    const input = await stateStore(AUROTRONE_STATE_SCHEMA_VERSION);
+    const input = await stateStore(MAX_STATE_SCHEMA_VERSION);
     {
       using db = openNodeSqliteDatabase(input.path!);
       db.exec("DELETE FROM config_machine_state WHERE state_key = 'state.schema.contentVersion'");
     }
     const result = await inspectUnchanged(input);
-    expect(result.schema).toMatchObject({ version: AUROTRONE_STATE_SCHEMA_VERSION, pending: 0 });
+    expect(result.schema).toMatchObject({ version: MAX_STATE_SCHEMA_VERSION, pending: 0 });
     expect(result.issues).toEqual([]);
   });
 
@@ -475,26 +475,26 @@ describe("physical store diagnostics", () => {
     },
     {
       name: "newer content marker",
-      sql: `UPDATE config_machine_state SET value_json = '${AUROTRONE_STATE_SCHEMA_VERSION + 1}' WHERE state_key = 'state.schema.contentVersion'`,
-      version: AUROTRONE_STATE_SCHEMA_VERSION + 1,
+      sql: `UPDATE config_machine_state SET value_json = '${MAX_STATE_SCHEMA_VERSION + 1}' WHERE state_key = 'state.schema.contentVersion'`,
+      version: MAX_STATE_SCHEMA_VERSION + 1,
     },
     {
       name: "mismatched metadata version",
-      sql: `UPDATE schema_meta SET schema_version = ${AUROTRONE_STATE_SCHEMA_VERSION}`,
-      version: AUROTRONE_STATE_SCHEMA_VERSION,
+      sql: `UPDATE schema_meta SET schema_version = ${MAX_STATE_SCHEMA_VERSION}`,
+      version: MAX_STATE_SCHEMA_VERSION,
     },
     {
       name: "wrong state owner",
       sql: "UPDATE schema_meta SET role = 'agent'",
-      version: AUROTRONE_STATE_SCHEMA_VERSION,
+      version: MAX_STATE_SCHEMA_VERSION,
     },
     {
       name: "incomplete current catalog",
       sql: "DROP TABLE audit_events",
-      version: AUROTRONE_STATE_SCHEMA_VERSION,
+      version: MAX_STATE_SCHEMA_VERSION,
     },
   ])("refuses state with $name without repairing its bytes", async ({ sql, version }) => {
-    const input = await stateStore(15, AUROTRONE_STATE_SCHEMA_VERSION);
+    const input = await stateStore(15, MAX_STATE_SCHEMA_VERSION);
     {
       using db = openNodeSqliteDatabase(input.path!);
       db.exec(sql);
@@ -503,13 +503,13 @@ describe("physical store diagnostics", () => {
     expect(result.schema).toEqual({
       versioning: "versioned",
       version,
-      expectedVersion: AUROTRONE_STATE_SCHEMA_VERSION,
-      pending: Math.max(0, AUROTRONE_STATE_SCHEMA_VERSION - version),
+      expectedVersion: MAX_STATE_SCHEMA_VERSION,
+      pending: Math.max(0, MAX_STATE_SCHEMA_VERSION - version),
     });
     expect(result.issues).toContain("The SQLite schema could not be admitted by its store owner.");
-    if (version !== AUROTRONE_STATE_SCHEMA_VERSION) {
+    if (version !== MAX_STATE_SCHEMA_VERSION) {
       expect(result.issues.join(" ")).toContain(
-        version < AUROTRONE_STATE_SCHEMA_VERSION
+        version < MAX_STATE_SCHEMA_VERSION
           ? "Schema migrations pending"
           : "newer than supported",
       );
@@ -517,7 +517,7 @@ describe("physical store diagnostics", () => {
   });
 
   it("admits retained legacy state without requiring first-use schema migrations", async () => {
-    const input = await stateStore(AUROTRONE_STATE_SCHEMA_VERSION);
+    const input = await stateStore(MAX_STATE_SCHEMA_VERSION);
     {
       using db = openNodeSqliteDatabase(input.path!);
       db.exec(`CREATE TABLE fleet_cells (tenant_id TEXT PRIMARY KEY) STRICT;
@@ -529,8 +529,8 @@ describe("physical store diagnostics", () => {
     }
     const result = await inspectUnchanged(input);
     expect(result.schema).toMatchObject({
-      version: AUROTRONE_STATE_SCHEMA_VERSION,
-      expectedVersion: AUROTRONE_STATE_SCHEMA_VERSION,
+      version: MAX_STATE_SCHEMA_VERSION,
+      expectedVersion: MAX_STATE_SCHEMA_VERSION,
       pending: 0,
     });
     expect(result.issues).toEqual([]);

@@ -11,7 +11,7 @@ const equivalentExtensionVersion =
 function reportFor(overrides: Partial<BrowserStatus>, extensionVersion?: string) {
   const status: BrowserStatus = {
     enabled: true,
-    profile: "aurotrone",
+    profile: "max",
     transport: "cdp",
     running: false,
     pid: null,
@@ -19,7 +19,7 @@ function reportFor(overrides: Partial<BrowserStatus>, extensionVersion?: string)
     chosenBrowser: null,
     detectedBrowser: "chromium",
     detectedExecutablePath: "/usr/bin/chromium",
-    userDataDir: "/tmp/aurotrone",
+    userDataDir: "/tmp/max",
     color: "#FF4500",
     headless: false,
     attachOnly: false,

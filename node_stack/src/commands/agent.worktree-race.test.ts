@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "./agent-command.test-mocks.js";
 import { createDeferred } from "../../test/helpers/promise.js";
@@ -13,8 +13,8 @@ import { updateRegistryWorktree } from "../agents/worktrees/registry.js";
 import { managedWorktrees } from "../agents/worktrees/service.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { createThrowingTestRuntime } from "./test-runtime-config-helpers.js";
 
 const configIoMocks = vi.hoisted(() => ({
@@ -36,9 +36,9 @@ const actualWorkspace =
   await vi.importActual<typeof import("../agents/workspace.js")>("../agents/workspace.js");
 
 function mockConfig(home: string) {
-  const workspace = path.join(home, "aurotrone");
+  const workspace = path.join(home, "max");
   const storePath = path.join(home, "sessions.json");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       defaults: {
         model: { primary: "anthropic/claude-opus-4-6" },
@@ -86,7 +86,7 @@ describe("agent command worktree admission", () => {
     clearSessionStoreCacheForTest();
   });
 
-  afterEach(closeAurotroneStateDatabaseForTest);
+  afterEach(closeMaxStateDatabaseForTest);
 
   it("rejects an aborted command queued behind workspace preparation before scaffolding", async ({
     signal,

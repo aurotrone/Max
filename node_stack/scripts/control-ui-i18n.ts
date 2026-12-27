@@ -4,9 +4,9 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createLlmRuntime, type AssistantMessage, type Model } from "@aurotrone/ai";
-import { registerBuiltInApiProviders } from "@aurotrone/ai/providers";
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { createLlmRuntime, type AssistantMessage, type Model } from "@max/ai";
+import { registerBuiltInApiProviders } from "@max/ai/providers";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
 import { expectDefined } from "../packages/normalization-core/src/expect.js";
 import { formatDurationCompact } from "../src/infra/format-time/format-duration.ts";
 import { isStrictAffirmativeValue } from "./lib/arg-utils.mts";
@@ -54,13 +54,13 @@ const TRANSLATE_MAX_ATTEMPTS = 2;
 const TRANSLATE_BASE_DELAY_MS = 15_000;
 const DEFAULT_PROMPT_TIMEOUT_MS = 120_000;
 const PROGRESS_HEARTBEAT_MS = 30_000;
-const ENV_PROVIDER = "AUROTRONE_CONTROL_UI_I18N_PROVIDER";
-const ENV_MODEL = "AUROTRONE_CONTROL_UI_I18N_MODEL";
-const ENV_FALLBACK_MODEL = "AUROTRONE_I18N_FALLBACK_MODEL";
-const ENV_THINKING = "AUROTRONE_CONTROL_UI_I18N_THINKING";
-const ENV_BATCH_CHAR_BUDGET = "AUROTRONE_CONTROL_UI_I18N_BATCH_CHAR_BUDGET";
-const ENV_PROMPT_TIMEOUT = "AUROTRONE_CONTROL_UI_I18N_PROMPT_TIMEOUT";
-const ENV_AUTH_OPTIONAL = "AUROTRONE_CONTROL_UI_I18N_AUTH_OPTIONAL";
+const ENV_PROVIDER = "MAX_CONTROL_UI_I18N_PROVIDER";
+const ENV_MODEL = "MAX_CONTROL_UI_I18N_MODEL";
+const ENV_FALLBACK_MODEL = "MAX_I18N_FALLBACK_MODEL";
+const ENV_THINKING = "MAX_CONTROL_UI_I18N_THINKING";
+const ENV_BATCH_CHAR_BUDGET = "MAX_CONTROL_UI_I18N_BATCH_CHAR_BUDGET";
+const ENV_PROMPT_TIMEOUT = "MAX_CONTROL_UI_I18N_PROMPT_TIMEOUT";
+const ENV_AUTH_OPTIONAL = "MAX_CONTROL_UI_I18N_AUTH_OPTIONAL";
 
 type TranslationProvider = "openai" | "anthropic";
 
@@ -193,7 +193,7 @@ function sha256(input: string | Uint8Array): string {
 function cacheKey(segmentId: string, textHash: string, targetLocale: string): string {
   return sha256(
     [
-      `wf=${CONTROL_UI_I18N_WORKFLOW}|engine=aurotrone-llm`,
+      `wf=${CONTROL_UI_I18N_WORKFLOW}|engine=max-llm`,
       SOURCE_LOCALE,
       targetLocale,
       segmentId,
@@ -992,7 +992,7 @@ async function main() {
     let manifestChanged = false;
     if (args.write) {
       const pluginRoot = path.join(ROOT, "extensions", catalog.id);
-      const manifestPath = path.join(pluginRoot, "aurotrone.plugin.json");
+      const manifestPath = path.join(pluginRoot, "max.plugin.json");
       const before = await readFile(manifestPath, "utf8");
       execFileSync(
         process.execPath,

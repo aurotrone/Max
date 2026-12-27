@@ -62,7 +62,7 @@ export function standaloneSourceGraphSha256(sourceRoot, manifest) {
     ),
   };
   return createHash("sha256")
-    .update("aurotrone-standalone-source-v1\0")
+    .update("max-standalone-source-v1\0")
     .update(JSON.stringify(stableValue(identity)))
     .digest("hex");
 }

@@ -429,7 +429,7 @@ describe("createApprovalNativeRouteReporter", () => {
     expectNotice(
       requestGateway,
       request.id,
-      "Approval required. Aurotrone couldn’t deliver the approval request automatically.\n" +
+      "Approval required. Max couldn’t deliver the approval request automatically.\n" +
         "Reply with: /approve deadbeef allow-once|deny\n" +
         "If the short code is ambiguous, use the full id in /approve.",
       { channel: "discord" },

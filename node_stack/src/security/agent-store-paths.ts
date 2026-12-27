@@ -1,16 +1,16 @@
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   listAgentIds,
   readAgentConfigEntry,
   resolveEffectiveAgentDir,
 } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { LEGACY_IMPLICIT_AGENT_ID } from "../routing/session-key.js";
 import { isPathInsideWithRealpath } from "./scan-paths.js";
 
 export function listAgentStorePaths(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   stateDir: string;
   env: NodeJS.ProcessEnv;
 }) {

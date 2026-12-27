@@ -36,7 +36,7 @@ const root = await fs.realpath(await fs.mkdtemp(path.join(output, "fixture-")));
 const repo = path.join(root, "repo");
 const peerRoot = path.join(root, "peer-worktrees");
 const stateDir = path.join(root, "state");
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const token = "synthetic-worktree-lock-measure";
 const port = await getFreePort();
 process.env = createGatewayBenchEnv(path.join(root, "home"), configPath, {
@@ -44,10 +44,10 @@ process.env = createGatewayBenchEnv(path.join(root, "home"), configPath, {
   caseEnv: {
     GIT_CONFIG_GLOBAL: devNull,
     GIT_CONFIG_NOSYSTEM: "1",
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_STATE_DIR: stateDir,
     TMPDIR: path.join(root, "tmp"),
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_PROVIDERS: "1",
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_PROVIDERS: "1",
   },
 });
 const git = (...args: string[]) =>
@@ -102,7 +102,7 @@ const probe = {
     return () => readings.push(finish());
   },
 };
-const probeKey = "aurotrone.perf.worktree-lock-state";
+const probeKey = "max.perf.worktree-lock-state";
 Object.defineProperty(globalThis, Symbol.for(probeKey), { value: probe, configurable: true });
 const hook = registerHooks({
   load(url, context, next) {
@@ -167,11 +167,11 @@ try {
     retainedRuns: 0,
     transcriptBytes: transcriptMiB * 1024 ** 2,
   });
-  const { resolveAurotroneAgentSqlitePath } =
-    await import("../../src/state/aurotrone-agent-db.paths.js");
-  const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
-  const { closeAurotroneStateDatabaseAsync, runAurotroneStateWriteTransaction } =
-    await import("../../src/state/aurotrone-state-db.js");
+  const { resolveMaxAgentSqlitePath } =
+    await import("../../src/state/max-agent-db.paths.js");
+  const { closeMaxAgentDatabasesAsync } = await import("../../src/state/max-agent-db.js");
+  const { closeMaxStateDatabaseAsync, runMaxStateWriteTransaction } =
+    await import("../../src/state/max-state-db.js");
   const { insertRegistryWorktreeInDatabase } =
     await import("../../src/agents/worktrees/registry-run-end.worker.js");
   const { admitWorktreeRunLeaseInDatabase } =
@@ -193,7 +193,7 @@ try {
       fs.writeFile(path.join(admin, "HEAD"), `${head}\n`),
       fs.writeFile(path.join(admin, "gitdir"), `${path.join(checkout, ".git")}\n`),
       fs.writeFile(path.join(admin, "commondir"), "../..\n"),
-      fs.writeFile(path.join(admin, "locked"), `aurotrone pid=${process.pid}\n`),
+      fs.writeFile(path.join(admin, "locked"), `max pid=${process.pid}\n`),
       fs.writeFile(path.join(checkout, ".git"), `gitdir: ${admin}\n`),
     ]);
     peers.push({
@@ -209,7 +209,7 @@ try {
       lastActiveAt: 1,
     });
   }
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       for (const record of peers) {
         insertRegistryWorktreeInDatabase(db, { record });
@@ -224,10 +224,10 @@ try {
     },
     { env: process.env },
   );
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   const agentDbBytes = (
-    await fs.stat(resolveAurotroneAgentSqlitePath({ agentId: "main", env: process.env }))
+    await fs.stat(resolveMaxAgentSqlitePath({ agentId: "main", env: process.env }))
   ).size;
   const bytesPerFile = 18_432;
   const payload = Buffer.alloc(bytesPerFile, "w");

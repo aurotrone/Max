@@ -1,8 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import * as workerAdmission from "./sqlite-worker-operation-admission.js";
 import { runWithSqliteWorkerStateContext } from "./sqlite-worker-state-context.js";
 import { createSqliteWorkerWriteAdmission } from "./sqlite-worker-store.js";
@@ -12,13 +12,13 @@ import { createUpdateRun, getUpdateRun } from "./update-run-ledger.js";
 import { openUpdateRunWriter } from "./update-run-mutation.worker.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterAll);
-let env: { AUROTRONE_STATE_DIR: string };
+let env: { MAX_STATE_DIR: string };
 beforeAll(() => {
-  env = { AUROTRONE_STATE_DIR: dirs.make("update-admission-hold-") };
+  env = { MAX_STATE_DIR: dirs.make("update-admission-hold-") };
 });
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
 it.each([false, true])(
@@ -26,8 +26,8 @@ it.each([false, true])(
   async (revoke) => {
     const options = { env };
     const run = createUpdateRun({ trigger: "cli" }, options);
-    await closeAurotroneStateDatabaseAsync();
-    const databasePath = resolveAurotroneStateSqlitePath(env);
+    await closeMaxStateDatabaseAsync();
+    const databasePath = resolveMaxStateSqlitePath(env);
     const writer = openUpdateRunWriter(options);
     const competitor = new DatabaseSync(databasePath);
     competitor.exec("PRAGMA busy_timeout = 0");

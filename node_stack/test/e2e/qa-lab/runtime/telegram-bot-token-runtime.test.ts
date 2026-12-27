@@ -24,7 +24,7 @@ function fixture() {
     credential: { release, stop },
     instance,
     createInstance,
-    run: (env: NodeJS.ProcessEnv = { AUROTRONE_QA_TELEGRAM_SUT_BOT_TOKEN: leasedToken }) =>
+    run: (env: NodeJS.ProcessEnv = { MAX_QA_TELEGRAM_SUT_BOT_TOKEN: leasedToken }) =>
       runTelegramBotTokenRuntime(
         { artifactBase, repoRoot: process.cwd(), startupTimeoutMs: 100 },
         env,
@@ -57,7 +57,7 @@ it.each(["blocked", "pass", "fail"] as const)(
     }
     const evidence = await run(
       status === "blocked"
-        ? { AUROTRONE_QA_CREDENTIAL_SOURCE: "env", TELEGRAM_BOT_TOKEN: "generic-token" }
+        ? { MAX_QA_CREDENTIAL_SOURCE: "env", TELEGRAM_BOT_TOKEN: "generic-token" }
         : undefined,
     );
     expect(evidence.entries[0]?.result.status).toBe(status);
@@ -87,9 +87,9 @@ it.each(["blocked", "pass", "fail"] as const)(
       entries: { telegram: { enabled: true } },
     });
     expect(options?.env).toEqual({
-      AUROTRONE_SKIP_CHANNELS: undefined,
-      AUROTRONE_SKIP_PROVIDERS: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_SKIP_CHANNELS: undefined,
+      MAX_SKIP_PROVIDERS: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
       TELEGRAM_BOT_TOKEN: undefined,
     });
     expect(output).toContain("product startAccount resolved getMe bot identity before polling");

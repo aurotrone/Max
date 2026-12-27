@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { Model } from "../../../llm/types.js";
 import { createPluginMetadataSnapshotFixture } from "../../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../../plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../../../plugins/runtime/generation-scope.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { writePersistedAuthProfileStoreRaw } from "../../auth-profiles/sqlite.js";
 import type { PreparedModelRuntimeSnapshot } from "../../prepared-model-runtime.js";
 import { createEmptyPreparedModelRuntimeFixture } from "../model.fixture.test-support.js";
@@ -55,10 +55,10 @@ const cases = [
 describe("initial model setup", () => {
   it.each(cases)("preserves $name through $tier materialization", async (scenario) => {
     const { tier } = scenario;
-    await withAurotroneTestState(
-      { label: "initial-model-selection", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+    await withMaxTestState(
+      { label: "initial-model-selection", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           agents: { defaults: { workspace: state.workspaceDir, model: `${provider}/entry` } },
         };
         writePersistedAuthProfileStoreRaw(
@@ -148,7 +148,7 @@ describe("initial model setup", () => {
             workspaceDir: state.workspaceDir,
             prompt: "Synthetic model selection",
             timeoutMs: 1000,
-            agentHarnessId: "aurotrone",
+            agentHarnessId: "max",
             ...scenario.input,
           };
           const initial = resolveInitialEmbeddedRunModel({

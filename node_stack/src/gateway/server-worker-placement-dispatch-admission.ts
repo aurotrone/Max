@@ -20,7 +20,7 @@ import {
 import { resolveSessionStorePathForScope } from "../config/sessions/session-store-path.js";
 import { captureSessionTranscriptTargetBinding } from "../config/sessions/transcript-target-binding.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { beginSessionEffect } from "../sessions/session-controller.lifecycle.js";
 import { sessionChanges, type SessionRowFacts } from "../sessions/session-row-changes.js";
@@ -30,7 +30,7 @@ import {
 } from "../sessions/session-row-facts.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../state/max-agent-db-resources.js";
 import { retainGatewayDeviceRevocation } from "./device-revocation.js";
 import {
   loadWorkerPlacementSessionRuntimeModule,
@@ -56,7 +56,7 @@ export async function withGatewayWorkerSessionAdmission<T>(
       "agentId" | "canonicalKey" | "storePath" | "storeKeys"
     >;
     expectedEntry?: Pick<SessionEntry, "sessionId" | "lifecycleRevision">;
-    getConfig?: () => AurotroneConfig;
+    getConfig?: () => MaxConfig;
     authorize?: SessionSourceAssertion;
     signal?: AbortSignal;
     retainEntryFields?: readonly (keyof SessionEntry)[];
@@ -322,7 +322,7 @@ export async function withGatewayWorkerSessionAdmission<T>(
               publication.databaseIdentities.add(source.source.databaseIdentity);
             }
             const completed = createDeferredCore();
-            const unregister = registerAurotroneAgentDatabaseAsyncResource({
+            const unregister = registerMaxAgentDatabaseAsyncResource({
               agentId: owner.scope?.databaseAgentId ?? scope.agentId,
               path: owner.scope?.storePath ?? configuredPath,
               revoke: () => controller.abort(new Error("Worker session source was revoked")),

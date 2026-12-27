@@ -26,7 +26,7 @@ export type SidebarAttentionStoreOwner = {
   isAutomationResultRead(jobId: string, atMs: number): boolean;
   markAutomationResultRead(jobId: string, atMs: number): void;
   syncDismissals(): void;
-  refreshAurotroneId(): void;
+  refreshMaxId(): void;
   dispose(): void;
 };
 
@@ -52,8 +52,8 @@ export function createSidebarAttentionStore(sources: SidebarAttentionStoreSource
       owner ??= new Owner(sources, listeners.publish);
       return owner.mentions;
     },
-    refreshAurotroneId() {
-      owner?.refreshAurotroneId();
+    refreshMaxId() {
+      owner?.refreshMaxId();
     },
     dismiss(dismissal: SidebarAttentionDismissal) {
       owner?.dismiss(dismissal);

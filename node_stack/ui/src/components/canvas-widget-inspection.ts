@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 
 type WidgetInspection =
   | { kind: "hover"; rect?: DOMRect }
@@ -11,11 +11,11 @@ function readWidgetInspection(
   data: Record<string, unknown>,
   frame: HTMLIFrameElement,
 ): WidgetInspection | undefined {
-  if (data.type === "aurotrone:widget-inspect-cancel") {
+  if (data.type === "max:widget-inspect-cancel") {
     return { kind: "cancel" };
   }
-  const hover = data.type === "aurotrone:widget-inspect-hover";
-  if (!hover && data.type !== "aurotrone:widget-inspect-pick") {
+  const hover = data.type === "max:widget-inspect-hover";
+  if (!hover && data.type !== "max:widget-inspect-pick") {
     return undefined;
   }
   const box = asOptionalRecord(data.rect);
@@ -75,7 +75,7 @@ export function createWidgetInspection() {
   let sequence = 0;
   let active: { id: number; receive: WidgetInspectionListener; port: MessagePort } | undefined;
   const setMode = (port: MessagePort, inspection: number) => {
-    port.postMessage({ type: "aurotrone:widget-inspect-mode", inspection });
+    port.postMessage({ type: "max:widget-inspect-mode", inspection });
   };
   function stop() {
     const session = active;
@@ -106,7 +106,7 @@ export function createWidgetInspection() {
       };
     },
     receive(data: Record<string, unknown>, frame: HTMLIFrameElement) {
-      if (data.type === "aurotrone:widget-inspect-ready") {
+      if (data.type === "max:widget-inspect-ready") {
         ready = true;
       } else if (active && data.inspection === active.id) {
         const update = readWidgetInspection(data, frame);

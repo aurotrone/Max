@@ -1,4 +1,4 @@
-import { mapJsonSchema } from "@aurotrone/normalization-core/json-schema";
+import { mapJsonSchema } from "@max/normalization-core/json-schema";
 import type {
   PluginConfigUiHint,
   PluginManifestConfigArgvPath,

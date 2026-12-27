@@ -1,17 +1,17 @@
 ---
 doc-schema-version: 1
-summary: "CLI reference for `aurotrone update`: flags, subcommands, install methods, status output, run history, and reason codes"
+summary: "CLI reference for `max update`: flags, subcommands, install methods, status output, run history, and reason codes"
 read_when:
   - You want to update a source checkout or package install safely
-  - You are debugging `aurotrone update` output or options
-  - You are reading `aurotrone update status` or a recorded update run
+  - You are debugging `max update` output or options
+  - You are reading `max update status` or a recorded update run
   - You need to understand `--update` shorthand behavior
 title: "Update"
 ---
 
-# `aurotrone update`
+# `max update`
 
-Update Aurotrone and switch between the stable, extended-stable, beta, and dev
+Update Max and switch between the stable, extended-stable, beta, and dev
 channels.
 
 Git checkouts and npm, pnpm, and Bun global installs use the same release
@@ -26,39 +26,39 @@ covers failed updates.
 ## Usage
 
 ```bash
-aurotrone update
-aurotrone update status
-aurotrone update repair
-aurotrone update cleanup --dry-run
-aurotrone update wizard
-aurotrone update --channel extended-stable
-aurotrone update --channel beta
-aurotrone update --channel dev
-aurotrone update --tag beta
-aurotrone update --dry-run
-aurotrone update --no-restart
-aurotrone update --yes
-aurotrone update --accept-capabilities
-aurotrone update --json
-aurotrone --update
+max update
+max update status
+max update repair
+max update cleanup --dry-run
+max update wizard
+max update --channel extended-stable
+max update --channel beta
+max update --channel dev
+max update --tag beta
+max update --dry-run
+max update --no-restart
+max update --yes
+max update --accept-capabilities
+max update --json
+max --update
 ```
 
-`aurotrone --update` rewrites to `aurotrone update`.
+`max --update` rewrites to `max update`.
 
 ## Subcommands
 
 | Command                                                       | Purpose                                                                                                                      |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `aurotrone update`                                             | Update the installation. See [Options](#options).                                                                            |
-| `aurotrone update status`                                      | Channel, availability, and the active or last recorded run. See [`update status`](#update-status).                           |
-| `aurotrone update repair`                                      | Finish or recover an interrupted or failed update. See [Repair and recovery](/cli/update/repair-and-recovery#update-repair). |
-| `aurotrone update cleanup`                                     | Inspect and retire superseded recovery copies. See [`update cleanup`](/cli/update/repair-and-recovery#update-cleanup).       |
-| `aurotrone update wizard`                                      | Pick a channel interactively. See [`update wizard`](#update-wizard).                                                         |
-| `aurotrone update plugins`                                     | Plugin maintenance after a core update. See [`update plugins`](#update-plugins).                                             |
-| `aurotrone update recover --root <installation-root>`          | Reconcile an immutable activation. See [Immutable release installations](#immutable-release-installations).                  |
-| `aurotrone update adopt-immutable`                             | Record ownership of an immutable layout.                                                                                     |
-| `aurotrone update finalize`, `update finish`, `update migrate` | Steps called by the updater and external supervisors. You do not normally run them.                                          |
-| `aurotrone update admit`, `update preflight`                   | Hidden candidate checks. See [Candidate-owned admission](#candidate-owned-admission).                                        |
+| `max update`                                             | Update the installation. See [Options](#options).                                                                            |
+| `max update status`                                      | Channel, availability, and the active or last recorded run. See [`update status`](#update-status).                           |
+| `max update repair`                                      | Finish or recover an interrupted or failed update. See [Repair and recovery](/cli/update/repair-and-recovery#update-repair). |
+| `max update cleanup`                                     | Inspect and retire superseded recovery copies. See [`update cleanup`](/cli/update/repair-and-recovery#update-cleanup).       |
+| `max update wizard`                                      | Pick a channel interactively. See [`update wizard`](#update-wizard).                                                         |
+| `max update plugins`                                     | Plugin maintenance after a core update. See [`update plugins`](#update-plugins).                                             |
+| `max update recover --root <installation-root>`          | Reconcile an immutable activation. See [Immutable release installations](#immutable-release-installations).                  |
+| `max update adopt-immutable`                             | Record ownership of an immutable layout.                                                                                     |
+| `max update finalize`, `update finish`, `update migrate` | Steps called by the updater and external supervisors. You do not normally run them.                                          |
+| `max update admit`, `update preflight`                   | Hidden candidate checks. See [Candidate-owned admission](#candidate-owned-admission).                                        |
 
 ## Options
 
@@ -76,10 +76,10 @@ aurotrone --update
 | `--admission <auto\|installed>`                  | `auto`          | Use candidate admission when supported, or force the installed checks. No environment-variable form.                                                                                                                             |
 | `--reapply-local-overrides`                      | `false`         | Replay trusted local packaged code edits. See [Local packaged overrides](/cli/update/how-updates-run#local-packaged-overrides).                                                                                                  |
 | `--accept-capabilities`                          | `false`         | Accept each plugin's reviewed capability changes during post-update sync. Does not disable capability checks.                                                                                                                    |
-| `--full-integrity-check`                         | `false`         | Refused by prepared-release updates. Accepted by `update repair`, where it checks copies only. After switching to dev, run `aurotrone doctor --fix --full-integrity-check`.                                                       |
+| `--full-integrity-check`                         | `false`         | Refused by prepared-release updates. Accepted by `update repair`, where it checks copies only. After switching to dev, run `max doctor --fix --full-integrity-check`.                                                       |
 
 There is no `--verbose` flag. Use `--dry-run` to preview, `--json` for
-machine-readable output, and `aurotrone update status --json` for the latest
+machine-readable output, and `max update status --json` for the latest
 report. Gateway console verbosity and `logging.level: "debug"`/`"trace"` are
 separate; see [Gateway logging](/gateway/logging).
 
@@ -93,9 +93,9 @@ need confirmation or `--yes`. A fresh-profile dry run creates no database and
 records no run; its `notes` say `Would refuse update` or `Would replace` for the
 service Node.
 
-`aurotrone update --tag v2026.12.7` on a Git checkout selects that release tag
+`max update --tag v2026.12.7` on a Git checkout selects that release tag
 (the `v` is optional). A missing tag stops the update. To prepare an exact
-commit without a tracking branch, run `aurotrone update --sha <commit>`; the CLI
+commit without a tracking branch, run `max update --sha <commit>`; the CLI
 prepares it, then restarts the Gateway (`--no-restart` keeps the serving
 release until the next start). A commit whose package version is older than
 the serving release, or unknown, needs confirmation or `--yes`, with or without
@@ -104,7 +104,7 @@ the serving release, or unknown, needs confirmation or `--yes`, with or without
 update and its `--dry-run` stop before any change.
 
 <Note>
-In Nix mode (`AUROTRONE_NIX_MODE=1`), mutating `aurotrone update` runs are disabled. Update the Nix source or flake input instead; for nix-aurotrone, use the [Quick Start](https://github.com/aurotrone/nix-aurotrone#quick-start). `aurotrone update status` and `aurotrone update --dry-run` still work.
+In Nix mode (`MAX_NIX_MODE=1`), mutating `max update` runs are disabled. Update the Nix source or flake input instead; for nix-max, use the [Quick Start](https://github.com/max/nix-max#quick-start). `max update status` and `max update --dry-run` still work.
 </Note>
 
 <Warning>
@@ -116,7 +116,7 @@ transcript artifacts before starting an older file-backed version. See
 
 ## Update methods
 
-| Installation                                 | What `aurotrone update` does                                                                                                                                                                                                                                                  |
+| Installation                                 | What `max update` does                                                                                                                                                                                                                                                  |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Git checkout                                 | Builds a release worktree, switches the release link, and leaves the checkout's files and `HEAD` unchanged. See [Git checkout flow](/cli/update/how-updates-run#git-checkout-flow).                                                                                          |
 | npm, pnpm, or Bun global install             | Stages the package, checks it, and swaps it in. Custom prefixes such as `~/.npm-global` are found from npm's prefix and `~/.npmrc`. See [Package-manager installs](/cli/update/how-updates-run#package-manager-installs).                                                    |
@@ -130,12 +130,12 @@ A skipped install exits successfully, leaves the Gateway running, and records th
 next action in `run.origin.nextAction`. With `--json`, a fresh profile prints the
 guidance to stderr and creates no database.
 
-For a global npm install, Aurotrone can print a manual alternative:
-`npm i -g aurotrone@<target> --allow-scripts=aurotrone`, then
-`aurotrone doctor --fix`, then `aurotrone gateway restart`. Follow the
+For a global npm install, Max can print a manual alternative:
+`npm i -g max@<target> --allow-scripts=max`, then
+`max doctor --fix`, then `max gateway restart`. Follow the
 [manual update procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun).
 If an older updater cannot find a known npm prefix, run
-`NPM_CONFIG_PREFIX="$(npm prefix -g)" aurotrone update`.
+`NPM_CONFIG_PREFIX="$(npm prefix -g)" max update`.
 
 PostgreSQL stores whose copy-time estimate exceeds the update window migrate in
 place with a recorded warning and no automatic data rollback. See
@@ -156,41 +156,41 @@ to 57.75 seconds; then close processes holding the installation and retry.
 **Gateway stop.** If service inspection is unavailable and a live Gateway lock
 names the same installation, package updates refuse with `gateway-stop-unverified`.
 Stop the Gateway through systemd, launchd, Task Scheduler, or its terminal (or
-`aurotrone gateway stop`), then rerun. Inspect with
-`aurotrone gateway status --deep --json`. An unrecorded Gateway process change
+`max gateway stop`), then rerun. Inspect with
+`max gateway status --deep --json`. An unrecorded Gateway process change
 during the stop's drain refuses with
 `Gateway process changed during maintenance drain`.
 
 **Temp directories.** If the system temp root has a group- or world-writable
-ancestor without the sticky bit, Aurotrone warns and uses private scratch under
+ancestor without the sticky bit, Max warns and uses private scratch under
 the state directory. If both are unsafe, fix the named directory with `chmod +t`
 (shared temp) or `chmod go-w` (private ancestors).
 
 **Node.** Node 24.16.0+ on 24.x and 26.1.0+ are accepted. Below 24.24.0/26.15.1,
-update warns and continues; run `aurotrone security audit`. Update checks inherit
+update warns and continues; run `max security audit`. Update checks inherit
 the service's heap controls from its command and `NODE_OPTIONS`.
 
-**Linux systemd.** An Aurotrone-managed systemd Gateway backs up and migrates
+**Linux systemd.** An Max-managed systemd Gateway backs up and migrates
 older databases during activation, including after an OS image update or an
 `ExecStart` drop-in that selects a new build. If activation refuses state, stop
-the service and run `aurotrone doctor --fix`.
+the service and run `max doctor --fix`.
 
 ## Configuration and admission errors
 
 | Code                                        | Meaning and fix                                                                                                                                                                                                                                                                                                                                                             |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `invalid-config`                            | Config fails validation. If the file has a syntax error or a broken `$include`, the refusal shows the error and the file: fix it and rerun the update. Otherwise the local diagnostic names unrecognized keys: run `aurotrone doctor --fix`, then correct remaining errors. Public reports keep the schema area, such as `gateway.*`, and hide values and private key names. |
+| `invalid-config`                            | Config fails validation. If the file has a syntax error or a broken `$include`, the refusal shows the error and the file: fix it and rerun the update. Otherwise the local diagnostic names unrecognized keys: run `max doctor --fix`, then correct remaining errors. Public reports keep the schema area, such as `gateway.*`, and hide values and private key names. |
 | `config-read-failed`                        | Config file unreadable, with a filesystem error code when known.                                                                                                                                                                                                                                                                                                            |
 | `gateway-ownership-unverified`              | A recorded Gateway owns the state. Stop it and retry.                                                                                                                                                                                                                                                                                                                       |
 | `gateway-maintenance-busy`                  | Maintenance is active. Wait, or stop the holder.                                                                                                                                                                                                                                                                                                                            |
-| `database-schema-preflight`                 | State is incompatible with the target, or config was invalid on the 2026.9.4 updater. Inspect `lastRun.origin.nextAction` and `lastRun.target` in `aurotrone update status --json`.                                                                                                                                                                                          |
-| `database-engine-preflight`                 | A PostgreSQL store, but the target lacks `postgres` in `aurotrone.databaseEngines`. Reverse-port to SQLite first or stay on the current version.                                                                                                                                                                                                                             |
+| `database-schema-preflight`                 | State is incompatible with the target, or config was invalid on the 2026.9.4 updater. Inspect `lastRun.origin.nextAction` and `lastRun.target` in `max update status --json`.                                                                                                                                                                                          |
+| `database-engine-preflight`                 | A PostgreSQL store, but the target lacks `postgres` in `max.databaseEngines`. Reverse-port to SQLite first or stay on the current version.                                                                                                                                                                                                                             |
 | `plugins.load.paths: plugin path not found` | Older updaters only. Restore the custom plugin directory or remove its path.                                                                                                                                                                                                                                                                                                |
 
 Update admission repairs orphan `task_delivery_state` rows with the
 [preservation-first recovery](/reference/database-schemas/integrity-and-recovery#doctor-reports-orphan-task-delivery-rows)
 when it can take Doctor's ownership. A live Gateway, read-only store, or failed
-preservation names `aurotrone doctor --fix` instead. `--dry-run` reports the
+preservation names `max doctor --fix` instead. `--dry-run` reports the
 condition without repairing it.
 
 Already-current updates preview supported legacy config repairs through Doctor
@@ -205,9 +205,9 @@ availability, and the active or most recent update report. While an update runs,
 it shows the phase instead of advertising another update.
 
 ```bash
-aurotrone update status
-aurotrone update status --json
-aurotrone update status --timeout 10
+max update status
+max update status --json
+max update status --timeout 10
 ```
 
 | Flag                  | Default | Description                                                                                                                           |
@@ -223,10 +223,10 @@ Successful updates and already-current maintenance list **Settings changed** whe
 Doctor recorded applied migrations, using Doctor's explanation of each change.
 Retained diagnostics have size and count limits, so this is not a complete
 migration history. An older CLI that was already running keeps its original
-output; run the updated CLI's `aurotrone update status` to see the explanations.
+output; run the updated CLI's `max update status` to see the explanations.
 
 If local update history needs a frozen SQLite snapshot, status skips it when the
-database and its journals exceed 64 MiB. Use `aurotrone gateway call update.status`
+database and its journals exceed 64 MiB. Use `max gateway call update.status`
 to read history from the running Gateway.
 
 ### Status JSON fields
@@ -235,24 +235,24 @@ to read history from the running Gateway.
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `availability`                                | Registry or Git update availability.                                                                                                                                                                                                           |
 | `activeRun`, `lastRun`                        | The active run and the most recent run. Dry runs, `update-running` refusals, and requests skipped before start do not replace `lastRun`.                                                                                                       |
-| `abandonedRun`                                | `runId` and `rule` of an active row whose driver is dead and inactive for over 30 minutes. Run `aurotrone update repair`.                                                                                                                       |
-| `staleRun`                                    | `runId` and `guidance` for a stale row without driver identity: "if no update is running, run `aurotrone update repair` or start a new `aurotrone update`".                                                                                      |
+| `abandonedRun`                                | `runId` and `rule` of an active row whose driver is dead and inactive for over 30 minutes. Run `max update repair`.                                                                                                                       |
+| `staleRun`                                    | `runId` and `guidance` for a stale row without driver identity: "if no update is running, run `max update repair` or start a new `max update`".                                                                                      |
 | `runStatusPending: "offline-maintenance"`     | Offline SQLite maintenance blocks history. Retry after it finishes; missing `activeRun` means unknown.                                                                                                                                         |
 | `runStatusError`                              | History could not be read. Run fields are omitted.                                                                                                                                                                                             |
 | `inspectionErrors`                            | Sections that stalled or failed, with `section` and `message`.                                                                                                                                                                                 |
 | `owedSteps`                                   | [Owed steps](/cli/update/how-updates-run#owed-steps) with `id`, `runId`, and `reason`. Absent when nothing is owed.                                                                                                                            |
-| `migrationWarnings`, `migrationWarningsError` | Unfinished plugin data or settings upgrades and their repair commands. Run `aurotrone doctor --fix` after direct Git or package-manager upgrades.                                                                                               |
+| `migrationWarnings`, `migrationWarningsError` | Unfinished plugin data or settings upgrades and their repair commands. Run `max doctor --fix` after direct Git or package-manager upgrades.                                                                                               |
 | `historicalMigrationNotices`                  | `Past session import` notices for skipped legacy entries.                                                                                                                                                                                      |
-| `packageReleases`                             | Active and retained [release directories](/cli/update/how-updates-run#release-directories-on-aurotrone-owned-prefixes). Text status lists the selected directory as `Release directory` when the launcher row already shows the active release. |
+| `packageReleases`                             | Active and retained [release directories](/cli/update/how-updates-run#release-directories-on-max-owned-prefixes). Text status lists the selected directory as `Release directory` when the launcher row already shows the active release. |
 | `lastGatewayInstallationReplacement`          | The last shutdown that recorded an installation replacement. Historical, not a health verdict.                                                                                                                                                 |
 | `update.git.preferredTarget`                  | Clean stable or beta checkouts: `channel`, `tag`, and exact `sha` the updater would select. Absent means unknown.                                                                                                                              |
-| `update.git.artifacts`                        | `ready: true` with `version` and `buildId` when the built runtime verifies; `ready: false` when it fails (run `aurotrone update`). Absent means unknown.                                                                                        |
+| `update.git.artifacts`                        | `ready: true` with `version` and `buildId` when the built runtime verifies; `ready: false` when it fails (run `max update`). Absent means unknown.                                                                                        |
 | `update.immutable`                            | Immutable installation facts. See [Immutable release installations](#immutable-release-installations).                                                                                                                                         |
 | `registry.reason`                             | Extended-stable failures: `selector_missing`, `selector_query_failed`, `exact_package_mismatch`, or `unsupported_git_channel`. Text status can show `ahead of extended-stable`.                                                                |
 
 Status also reports Gateway service policy drift for units at the managed
 user-unit path, a changed package publication journal (`dev:ino` values, fix
-with `aurotrone update repair`), and a host-managed installation for protected
+with `max update repair`), and a host-managed installation for protected
 immutable layouts. A live holder of `managed-update-handoffs.sqlite.lock` does
 not block status; an updater that times out on it reports `file_lock_timeout`
 with the holder PID and phase.
@@ -270,7 +270,7 @@ updater and the restarted Gateway.
 
 The run settles when the new core is ready, so the CLI and completion notice can
 come before plugin maintenance finishes. Plugin maintenance records its result
-on the same run without a second notice; `aurotrone update status` shows any
+on the same run without a second notice; `max update status` shows any
 failed plugin step and its recovery command.
 
 | Phase        | Status        |
@@ -291,10 +291,10 @@ interrupts it; [restart recovery](/gateway/restart-recovery) resumes it.
 
 The run settles when the new core is ready, so the CLI and completion notice can
 finish before plugin maintenance does. Plugin maintenance records its result on
-the same run; `aurotrone update status` shows any failed plugin step and its
+the same run; `max update status` shows any failed plugin step and its
 recovery command. Plugin failures never fail the core update or trigger rollback.
 
-`aurotrone update --json` returns the run record. Without an observed status it
+`max update --json` returns the run record. Without an observed status it
 returns `{ "status": "unknown", "runId": "..." }`; an ID alone does not confirm
 completion. Run JSON includes `run.admission` (`owner: "candidate"` or
 `"installed"`, plus optional `protocol`, `candidateVersion`, `checks`,
@@ -322,14 +322,14 @@ an interrupted plugin commit finished after another build was installed.
 Gateway clients with `operator.admin` can read history:
 
 ```bash
-aurotrone gateway call update.runs.list --params '{"limit":10}'
-aurotrone gateway call update.runs.get --params '{"runId":"<run-id>"}'
+max gateway call update.runs.list --params '{"limit":10}'
+max gateway call update.runs.get --params '{"runId":"<run-id>"}'
 ```
 
 `update.runs.list` returns `{ runs }`; `limit` defaults to 20, max 100.
 `update.runs.get` returns `{ run }`, or `run: null` for an unknown ID. Pass
 `"debugReport": true` for `debugReport`: a redacted Markdown report of at most
-8 KB with home and state paths replaced by `~` and `$AUROTRONE_STATE_DIR`. While a
+8 KB with home and state paths replaced by `~` and `$MAX_STATE_DIR`. While a
 run is active, the Gateway broadcasts `update.run.changed` with `runId`, `phase`,
 `status`, and `updatedAtMs`. Chat reports are limited to 1,500 characters. In the
 Control UI, open **Settings → Updates**; unverified identity shows
@@ -343,7 +343,7 @@ Control UI, open **Settings → Updates**; unverified identity shows
 | `update-running`                                                                                                              | Another update is active.                                                                                                                                    |
 | `update-ledger-busy`                                                                                                          | History writer busy past the step timeout. Exits 0 without a run; retry.                                                                                     |
 | `update-recovery-pending`                                                                                                     | Recovery still owns a run. Follow the retained diagnostic's recovery command.                                                                                |
-| `update-activation-timeout`                                                                                                   | The `--timeout` budget expired. Inspect `aurotrone update status` and `aurotrone doctor`, wait for owned processes to stop, then run `aurotrone update repair`. |
+| `update-activation-timeout`                                                                                                   | The `--timeout` budget expired. Inspect `max update status` and `max doctor`, wait for owned processes to stop, then run `max update repair`. |
 | `update-failed`                                                                                                               | Unclassified failure.                                                                                                                                        |
 | `interrupted`                                                                                                                 | Interrupted before activation. Not a successful update or rollback.                                                                                          |
 | `abandoned`, `superseded`, `legacy-driver-expired`                                                                            | A stale run was reconciled as `failed`.                                                                                                                      |
@@ -356,11 +356,11 @@ Control UI, open **Settings → Updates**; unverified identity shows
 | `candidate-checks-timeout`                                                                                                    | A candidate check produced no result in time.                                                                                                                |
 | `update-admission-unsupported-target`, `update-admission-fallback`                                                            | Candidate admission was unavailable or invalid (for example `malformed-json`); installed checks decided. Informational.                                      |
 | `managed-service-handoff-failed`                                                                                              | A managed child produced no usable result. A refusal before parking leaves the Gateway serving.                                                              |
-| `restart-unavailable`                                                                                                         | `AUROTRONE_NO_RESPAWN` blocks Gateway-run updates.                                                                                                            |
-| `gateway-readiness-unverified`, `still-starting`                                                                              | Readiness was not confirmed in time. The Gateway keeps running; check `aurotrone gateway status --deep`.                                                      |
+| `restart-unavailable`                                                                                                         | `MAX_NO_RESPAWN` blocks Gateway-run updates.                                                                                                            |
+| `gateway-readiness-unverified`, `still-starting`                                                                              | Readiness was not confirmed in time. The Gateway keeps running; check `max gateway status --deep`.                                                      |
 | `state-migrated-no-rollback`, `rollback-state-unverified`                                                                     | Automatic rollback is unsafe. See [Recovery limits](/cli/update/how-updates-run#recovery-limits).                                                            |
-| `plugin-target-unavailable`                                                                                                   | A plugin target could not be resolved. Run `aurotrone plugins update <id>`.                                                                                   |
-| `agent-database-lease-active`                                                                                                 | Another process kept an agent database open. Let it finish, then run `aurotrone update repair`.                                                               |
+| `plugin-target-unavailable`                                                                                                   | A plugin target could not be resolved. Run `max plugins update <id>`.                                                                                   |
+| `agent-database-lease-active`                                                                                                 | Another process kept an agent database open. Let it finish, then run `max update repair`.                                                               |
 | `host-owned-plugin-link`                                                                                                      | See [Runtime retention failures](#runtime-retention-failures).                                                                                               |
 | `package-publication-recovery`, `interrupted-update-recovery`, `interrupted-update-finalization`, `package-backup-retention`  | Warnings for work settled after a killed update. See [Replacing the package directory](/cli/update/how-updates-run#replacing-the-package-directory).         |
 | `managed-service`                                                                                                             | Warning: service inspection unavailable. Restart the Gateway manually.                                                                                       |
@@ -369,7 +369,7 @@ Control UI, open **Settings → Updates**; unverified identity shows
 | `state-schema-verification`                                                                                                   | Warning: a store was unreadable before any new-version process opened state. Not data at risk.                                                               |
 
 Every attempt also records a closed-set `cause`, printed as `Cause:` in reports
-and shown as `lastRun.origin.cause` in `aurotrone update status --json`: `none`,
+and shown as `lastRun.origin.cause` in `max update status --json`: `none`,
 `node-unsupported`, `git-unsupported`, `disk-full`, `permission-denied`,
 `network`, `config-invalid`, `install-failed`, `state-migration-failed`,
 `plugin-failed`, `service-failed`, `interrupted`, `refused`, or `unknown`.
@@ -388,11 +388,11 @@ issue instead of creating a duplicate. If the CLI or authentication is missing,
 choose **Report in browser**. An uncertain upload stays pending; use
 **Check report status**. `--yes`, `--json`, non-interactive runs, and managed
 handoffs never prompt or submit. Unattended failures save triage diagnostics and
-print `aurotrone triage --run --update-result <path>`.
+print `max triage --run --update-result <path>`.
 
 ## Candidate-owned admission
 
-For package updates, `aurotrone update` stages the selected package once and lets
+For package updates, `max update` stages the selected package once and lets
 that candidate decide whether the live installation can be updated. Registry
 targets and [local update tarballs](#build-a-local-update-tarball) use the same
 flow. A refusal removes the stage and leaves the installation and Gateway
@@ -412,17 +412,17 @@ Release metadata in the candidate's `package.json`:
 
 | Field                                 | Meaning                                                                             |
 | ------------------------------------- | ----------------------------------------------------------------------------------- |
-| `aurotrone.updateAdmissionProtocol: 1` | Supports `update admit`.                                                            |
-| `aurotrone.updatePreflightProtocol: 1` | Supports `update preflight`.                                                        |
-| `aurotrone.databaseEngines`            | Supported engines, for example `["sqlite", "postgres"]`. Absent means `["sqlite"]`. |
-| `aurotrone.postgresFamilies`           | Supported PostgreSQL families.                                                      |
+| `max.updateAdmissionProtocol: 1` | Supports `update admit`.                                                            |
+| `max.updatePreflightProtocol: 1` | Supports `update preflight`.                                                        |
+| `max.databaseEngines`            | Supported engines, for example `["sqlite", "postgres"]`. Absent means `["sqlite"]`. |
+| `max.postgresFamilies`           | Supported PostgreSQL families.                                                      |
 
-`aurotrone update admit` is hidden. The supervisor passes `--context <absolute-path>`.
+`max update admit` is hidden. The supervisor passes `--context <absolute-path>`.
 It prints one JSON document with `protocol`, `verdict` (`admit` or `refuse`),
 `reasons`, `warnings`, and `facts` (including `nodeEngines`). Exit `0` admits,
 `3` refuses, and `2` is an internal error.
 
-`aurotrone update preflight --json` lets an external supervisor check a candidate
+`max update preflight --json` lets an external supervisor check a candidate
 before stopping its Gateway. It accepts `--source-root <absolute-package-root>`
 and `--timeout <seconds>`. It prints a receipt with `protocol: 1`,
 `mode: "preflight"`, `candidateVersion`, `status`, `phase`, and
@@ -439,8 +439,8 @@ missing `CREATE` privileges, exits with code 78. Budget server space for both
 copies. See [PostgreSQL update recovery](/gateway/postgresql#updates-and-schema-migrations).
 
 Candidate SQLite migrations run `quick_check` and integrity checks on copies.
-Updates never integrity-scan a live database; run `aurotrone doctor` for that.
-See [migration integrity checks](https://github.com/aurotrone/aurotrone/blob/main/contributing/install/updating/implementation-background.md#migration-integrity-checks).
+Updates never integrity-scan a live database; run `max doctor` for that.
+See [migration integrity checks](https://github.com/max/Max/blob/main/contributing/install/updating/implementation-background.md#migration-integrity-checks).
 
 Legacy in-place updates keep exact SQLite captures and capture PostgreSQL stores
 as SQLite export images. With `database.postgres.recoveryCaptures: "server"`,
@@ -451,7 +451,7 @@ Updates never change a store's engine.
 After a successful update, eligible superseded recovery copies are retired
 automatically. Create a [verified backup](/cli/update/repair-and-recovery#before-updating-create-a-verified-backup)
 first if you want a downgrade path. Retry or inspect with
-[`aurotrone update cleanup`](/cli/update/repair-and-recovery#update-cleanup).
+[`max update cleanup`](/cli/update/repair-and-recovery#update-cleanup).
 
 ## Runtime retention failures
 
@@ -464,21 +464,21 @@ and the installation are on different filesystems (often an explicit `TMPDIR`);
 the warning and `linkFallback` count report it.
 
 **Fix now:** `host-owned-plugin-link` means a dependency symlink reaches
-Aurotrone-owned files. Keep the source files and recovery backups. Ask the plugin
-maintainer to use `aurotrone/plugin-sdk/*` imports or a packaged dependency. If
-the link is unexpected, run `aurotrone triage` with the same profile and account.
-For a historical `.aurotrone.package-backup-*` link, move only an inactive backup
+Max-owned files. Keep the source files and recovery backups. Ask the plugin
+maintainer to use `max/plugin-sdk/*` imports or a packaged dependency. If
+the link is unexpected, run `max triage` with the same profile and account.
+For a historical `.max.package-backup-*` link, move only an inactive backup
 link out of the global module directory, keeping its target.
 
 ## Gateway recovery verification failures
 
 **Fix now:** a stopped service or failed readiness check means the update did
-not verify a serving Gateway. Run `aurotrone gateway status --deep` with the same
+not verify a serving Gateway. Run `max gateway status --deep` with the same
 profile and account. Channel warnings alone do not make restarting unsafe; check
-them with `aurotrone channels status --probe` or `aurotrone health --json`.
+them with `max channels status --probe` or `max health --json`.
 
 Keep recovery backups and read the restart log the updater printed. If it says
-restarting is unsafe, keep the Gateway stopped and run `aurotrone triage`. Do not
+restarting is unsafe, keep the Gateway stopped and run `max triage`. Do not
 restore code alone after state migration.
 
 ## Immutable release installations
@@ -493,11 +493,11 @@ account when one is adopted, otherwise as a non-root operator account with a
 warning; the sealed `dist/build-info.json` records `immutableBuild` with
 `builtBy: "operator"`, `isolation: "none"`, `account`, `uid`, and `gid`.
 Candidate dependency scripts never run as root. Build-account provisioning has
-no CLI command or `aurotrone.json` setting yet. Preparation rejects `--tag` and
+no CLI command or `max.json` setting yet. Preparation rejects `--tag` and
 does not switch channels.
 
 Activation needs explicit consent recorded with
-`adopt-immutable --enable-activation`; no `aurotrone.json` option enables it, and
+`adopt-immutable --enable-activation`; no `max.json` option enables it, and
 `--no-restart` keeps an invocation preparation-only. It drains through the
 Gateway, stops the service, switches `current`, starts the new generation, and
 verifies its process, build, health, readiness, and plugins within a ten-minute
@@ -512,9 +512,9 @@ stopped:
 sudo /usr/bin/node /opt/example/current/dist/index.js update adopt-immutable \
   --root /opt/example \
   --service example.service \
-  --account aurotrone \
+  --account max \
   --state-dir /var/lib/example \
-  --config /etc/example/aurotrone.json \
+  --config /etc/example/max.json \
   --runtime /usr/bin/node \
   --previous-updater-stopped \
   --enable-activation
@@ -542,7 +542,7 @@ recovery never restarts the Gateway. Pending and rolled-back results print a
 directory while recovery is pending.
 
 JSON outcomes are `prepared` and, for activation, `succeeded`, `rolled-back`,
-`pending`, or `error`. The last three exit nonzero. `aurotrone update status`
+`pending`, or `error`. The last three exit nonzero. `max update status`
 reports, under `update.immutable`:
 
 | Field               | Meaning                                                                                                                                                           |
@@ -553,25 +553,25 @@ reports, under `update.immutable`:
 | `lastActivation`    | `operationId`, `outcome`, `selectedSha`, `verifiedAtMs`, and optional `gateway` (`version`, `buildId`, `pid`, `bootId`). Text shows **accepted** or **restored**. |
 | `immutableCoverage` | Migration coverage of each store against the prepared target (`coverage` in dry-run). An unprepared SHA is **unknown**.                                           |
 
-See the [immutable update design](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/team-immutable-update-design.md#three-proposed-prs).
+See the [immutable update design](https://github.com/max/Max/blob/main/contributing/reference/team-immutable-update-design.md#three-proposed-prs).
 
 ## Build a local update tarball
 
-To test a source checkout with an installed copy of Aurotrone, run from the
+To test a source checkout with an installed copy of Max, run from the
 checkout root:
 
 ```sh
 pnpm install --frozen-lockfile
-node scripts/package-aurotrone-for-docker.mjs --allow-unreleased-changelog \
-  --output-dir "$HOME/aurotrone-local-update" --output-name aurotrone.tgz
+node scripts/package-max-for-docker.mjs --allow-unreleased-changelog \
+  --output-dir "$HOME/max-local-update" --output-name max.tgz
 ```
 
-The helper bundles the workspace dependency `@aurotrone/ai`. Don't use plain
+The helper bundles the workspace dependency `@max/ai`. Don't use plain
 `npm pack`: a `workspace:*` dependency won't resolve outside the workspace.
 
 ```sh
-cd "$HOME/aurotrone-local-update"
-aurotrone update --tag ./aurotrone.tgz
+cd "$HOME/max-local-update"
+max update --tag ./max.tgz
 ```
 
 ## Automation and SSH
@@ -580,15 +580,15 @@ For an authorized update on another host, use the owning account and a
 non-interactive SSH command:
 
 ```bash
-ssh -T user@gateway-host 'aurotrone update --yes' </dev/null
+ssh -T user@gateway-host 'max update --yes' </dev/null
 ```
 
-Check that `aurotrone` resolves to the intended installation in that SSH
+Check that `max` resolves to the intended installation in that SSH
 environment. Add `--profile <name>` before `update` for a named profile. Without
 `--yes`, piped updates still run, but a confirmation such as a downgrade fails
 promptly. An agent updating its own Gateway should use the `gateway` tool's
 `update.run` action, `/update`, or
-`aurotrone gateway call update.run --params '{}'` for a managed handoff. Linux
+`max gateway call update.run --params '{}'` for a managed handoff. Linux
 transient user handoffs require `systemd-run`. Interactive updates show phases and elapsed time; piped
 output reports elapsed time every 30 seconds.
 
@@ -599,27 +599,27 @@ an older updater's first hop. Use these workarounds:
 
 | Symptom                                                                                                                                                                | Fix                                                                                                                                                                   |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Refuses before staging with a database integrity error (2026.9.4).                                                                                                     | Install the release manually and run `aurotrone doctor --fix`.                                                                                                         |
-| Fails at `updater-runtime-retention`, or takes minutes on a busy disk (up to 2026.10.7 and 2026.10.10 betas).                                                          | Let it finish. For a retained `.aurotrone.package-backup-*` link (2026.9.6), move that inactive link outside the global module directory.                              |
-| `Package rollback verification entry limit exceeded` or `Package rollback verification byte limit exceeded`, or a candidate over 50,000 entries (2026.9.8 or earlier). | Use the [manual package update](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun), for example `npm i -g aurotrone@latest`.                         |
-| `Plugin entry changed after snapshot inventory`, `Cannot privately copy plugin dependency`, or `plugin-target-unavailable` before staging.                             | Use the [manual update method](/install/updating/update-methods), then run `aurotrone update repair`.                                                                  |
-| Snapshot does not fit the system temp filesystem (2026.9.3, 2026.9.4).                                                                                                 | `TMPDIR=/var/tmp aurotrone update --yes`.                                                                                                                              |
+| Refuses before staging with a database integrity error (2026.9.4).                                                                                                     | Install the release manually and run `max doctor --fix`.                                                                                                         |
+| Fails at `updater-runtime-retention`, or takes minutes on a busy disk (up to 2026.10.7 and 2026.10.10 betas).                                                          | Let it finish. For a retained `.max.package-backup-*` link (2026.9.6), move that inactive link outside the global module directory.                              |
+| `Package rollback verification entry limit exceeded` or `Package rollback verification byte limit exceeded`, or a candidate over 50,000 entries (2026.9.8 or earlier). | Use the [manual package update](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun), for example `npm i -g max@latest`.                         |
+| `Plugin entry changed after snapshot inventory`, `Cannot privately copy plugin dependency`, or `plugin-target-unavailable` before staging.                             | Use the [manual update method](/install/updating/update-methods), then run `max update repair`.                                                                  |
+| Snapshot does not fit the system temp filesystem (2026.9.3, 2026.9.4).                                                                                                 | `TMPDIR=/var/tmp max update --yes`.                                                                                                                              |
 | Checks exceed the 2026.9.4 five-minute rehearsal, even with `--timeout 900`.                                                                                           | Use the [installer path](/install/updating#alternative-re-run-the-installer).                                                                                         |
 | `Git target inspection clone failed` on a shallow or partial checkout.                                                                                                 | Fetch the missing objects, then retry.                                                                                                                                |
 | An unrelated Git remote fails the fetch.                                                                                                                               | Set `remote.<name>.skipFetchAll=true` for that command, or use the manual method.                                                                                     |
 | `already-current` with `runtime-verification-failed` on a checkout.                                                                                                    | Stop the Gateway, rebuild the checkout, start it, then retry.                                                                                                         |
-| Exits with `ERR_MODULE_NOT_FOUND` after a dev-build update.                                                                                                            | Check `aurotrone update status` with the new CLI to see the real outcome.                                                                                              |
-| `SERVICE_DEFINITION_SEALED` at `validating` for a systemd user unit or drop-in that another account owns or that sits on a read-only mount (2026.12.4 to 2026.12.15).  | Install the release manually, for example `npm i -g aurotrone@latest`, and restart the Gateway. Later updates leave the default profile's sealed definition unchanged. |
-| Service-less Linux update refused (2026.8.2).                                                                                                                          | Confirm no Gateway runs, then use `aurotrone update --no-restart`.                                                                                                     |
+| Exits with `ERR_MODULE_NOT_FOUND` after a dev-build update.                                                                                                            | Check `max update status` with the new CLI to see the real outcome.                                                                                              |
+| `SERVICE_DEFINITION_SEALED` at `validating` for a systemd user unit or drop-in that another account owns or that sits on a read-only mount (2026.12.4 to 2026.12.15).  | Install the release manually, for example `npm i -g max@latest`, and restart the Gateway. Later updates leave the default profile's sealed definition unchanged. |
+| Service-less Linux update refused (2026.8.2).                                                                                                                          | Confirm no Gateway runs, then use `max update --no-restart`.                                                                                                     |
 | `device identity required` during drain.                                                                                                                               | Wait for the drain deadline; later updates are not affected.                                                                                                          |
-| A stale running row (2026.9.2).                                                                                                                                        | Upgrade, then run `aurotrone update repair`. See [Stale update history](/install/updating#stale-update-history).                                                       |
-| 2026.9.5 foreground Gateway.                                                                                                                                           | Stop it, run `aurotrone update`, then start it again.                                                                                                                  |
+| A stale running row (2026.9.2).                                                                                                                                        | Upgrade, then run `max update repair`. See [Stale update history](/install/updating#stale-update-history).                                                       |
+| 2026.9.5 foreground Gateway.                                                                                                                                           | Stop it, run `max update`, then start it again.                                                                                                                  |
 
 ## `update wizard`
 
 Interactive flow to pick a channel and confirm whether to restart the Gateway
 (default: restart). Selecting `dev` without a Git checkout offers to create one.
-Use `aurotrone update status` to check availability first.
+Use `max update status` to check availability first.
 
 | Flag                    | Default | Description                                                  |
 | ----------------------- | ------- | ------------------------------------------------------------ |
@@ -629,14 +629,14 @@ Use `aurotrone update status` to check availability first.
 ## `update plugins`
 
 Plugin maintenance for the release this command runs from: channel sync, plugin
-updates, and repair. `aurotrone update` runs it from the new release after the
+updates, and repair. `max update` runs it from the new release after the
 restarted Gateway is ready, reloading changed plugins without a restart when
 possible. A schema-compatible downgrade runs it from the prepared release before
 the restart. When already current, it runs from the serving release and restarts
 the Gateway if plugins changed, unless `--no-restart` is set. A plugin problem is
 a warning and never fails the update; run the recovery command from
-`aurotrone update status`, such as `aurotrone plugins update` or
-`aurotrone plugins reload`. You do not normally run this command yourself.
+`max update status`, such as `max plugins update` or
+`max plugins reload`. You do not normally run this command yourself.
 
 | Flag                    | Default  | Description                                |
 | ----------------------- | -------- | ------------------------------------------ |
@@ -663,7 +663,7 @@ a warning and never fails the update; run the recovery command from
 
 ## Related
 
-- `aurotrone doctor` (offers to run update first on Git checkouts)
+- `max doctor` (offers to run update first on Git checkouts)
 - [How an update runs](/cli/update/how-updates-run)
 - [Repair and recovery](/cli/update/repair-and-recovery)
 - [Development channels](/install/development-channels)

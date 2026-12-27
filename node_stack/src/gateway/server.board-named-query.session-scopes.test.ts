@@ -26,8 +26,8 @@ test("keeps manual WebSocket calls within a session reader's approved named quer
   const agentToken = "synthetic-agent-actions-token";
   vi.stubEnv("GH_TOKEN", agentToken);
   vi.stubEnv("GITHUB_TOKEN", undefined);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
   const githubOrigin = gitHubPublicApi.GITHUB_API_ORIGIN;
   await gateway.configureBrowserAuth(
     gateway.browserProxyAuth({

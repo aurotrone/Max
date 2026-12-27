@@ -6,7 +6,7 @@ read_when:
   - You need to check storage access or encryption keys
 ---
 
-# `aurotrone storage`
+# `max storage`
 
 Manage named destinations configured under `storage.locations`. See
 [Storage locations](/concepts/storage-locations) for configuration, encryption,
@@ -17,17 +17,17 @@ newlines, tabs, and carriage returns as `\n`, `\t`, and `\r`. Storage targets an
 `--json` output retain their original values.
 
 ```bash
-aurotrone storage list
-aurotrone storage init archive
-aurotrone storage test archive
+max storage list
+max storage init archive
+max storage test archive
 ```
 
 All three commands accept `--json`, including before the subcommand:
 
 ```bash
-aurotrone storage list --json
-aurotrone storage --json init archive
-aurotrone storage test archive --json
+max storage list --json
+max storage --json init archive
+max storage test archive --json
 ```
 
 ## List
@@ -45,7 +45,7 @@ a create-only operation. Repeating it with the same encryption configuration
 verifies the existing marker; it does not replace it. A wrong passphrase fails.
 
 For a `filesystem` location, the configured absolute path must already exist
-and be a directory. Aurotrone never creates this root directory. Confirm that an
+and be a directory. Max never creates this root directory. Confirm that an
 external disk is mounted before initializing its location.
 
 Initialization is explicit so a disconnected disk or an empty mount point cannot
@@ -53,11 +53,11 @@ silently become a new destination. If a runtime operation reports a missing
 marker, reconnect the disk or check the bucket and prefix. Initialize the location
 only if it is new. For example:
 
-> Storage location "r2test" (r2://bucket/prefix) has no initialization marker. If this is a new location, run `aurotrone storage init r2test`; otherwise reconnect the disk or check the bucket and prefix.
+> Storage location "r2test" (r2://bucket/prefix) has no initialization marker. If this is a new location, run `max storage init r2test`; otherwise reconnect the disk or check the bucket and prefix.
 
 ## Test
 
-`storage test <name>` writes a small, unique `.aurotrone-probe-<uuid>` object at the location root, reads
+`storage test <name>` writes a small, unique `.max-probe-<uuid>` object at the location root, reads
 it back through the configured encryption layer, verifies every byte, and deletes
 the object. It requires an initialized location and never initializes one.
 No check directory is created on filesystem locations.

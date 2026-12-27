@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   asObjectRecord,
   type PluginDoctorProviderRename,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 import { OLLAMA_DEFAULT_API_KEY } from "./defaults.js";
 
 const OLLAMA_PROVIDER_ID = "ollama";
@@ -48,13 +48,13 @@ export const legacyConfigRules: LegacyConfigRule[] = [
   {
     path: ["models", "providers", OLLAMA_PROVIDER_ID],
     message:
-      'Legacy local Ollama authentication markers must be migrated. Run "aurotrone doctor --fix".',
+      'Legacy local Ollama authentication markers must be migrated. Run "max doctor --fix".',
     match: isLegacyOllamaLocalConfig,
   },
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
-  config: AurotroneConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: MaxConfig }): {
+  config: MaxConfig;
   changes: string[];
 } {
   const provider = cfg.models?.providers?.[OLLAMA_PROVIDER_ID];
@@ -70,7 +70,7 @@ export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }):
   } else {
     delete auth.profiles;
   }
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     ...cfg,
     models: {
       ...cfg.models,

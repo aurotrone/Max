@@ -4,13 +4,13 @@ import {
   detectMime,
   FILE_TYPE_SNIFF_MAX_BYTES,
   normalizeMimeType,
-} from "@aurotrone/media-core/mime";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/media-core/mime";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { resolvePathFromInput } from "../agents/path-policy.js";
 import { resolveWorkspaceRoot } from "../agents/workspace-dir.js";
 import { extractDeliveryInfo } from "../config/sessions/delivery-info.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveAgentIdFromSessionKey } from "../routing/session-key.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
@@ -86,7 +86,7 @@ function resolveAttachmentDelivery(params: {
 }
 
 export async function sendPluginSessionAttachment(
-  params: PluginSessionAttachmentParams & { config?: AurotroneConfig; origin?: PluginOrigin },
+  params: PluginSessionAttachmentParams & { config?: MaxConfig; origin?: PluginOrigin },
 ): Promise<PluginSessionAttachmentResult> {
   if (params.origin !== "bundled") {
     return { ok: false, error: "session attachments are restricted to bundled plugins" };

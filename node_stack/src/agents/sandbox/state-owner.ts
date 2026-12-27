@@ -1,6 +1,6 @@
 import { readActiveGatewayLockIdentity } from "../../infra/gateway-lock.js";
 import { captureStateDatabaseAccess } from "../../infra/gateway-state-owner.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import {
   prepareSandboxStateOwnerPath,
   SandboxStateOwnerRequiredError,
@@ -9,7 +9,7 @@ import {
 export async function captureSandboxStateOwner() {
   try {
     const env = { ...process.env };
-    const databasePath = resolveAurotroneStateSqlitePath(env);
+    const databasePath = resolveMaxStateSqlitePath(env);
     const access = await captureStateDatabaseAccess(databasePath);
     const owner = access.processOwner;
     if (owner && owner.role !== "gateway" && owner.role !== "agent-embedded") {
@@ -25,7 +25,7 @@ export async function captureSandboxStateOwner() {
     const stateOwnerPath = { path: databasePath, canonicalPath: access.canonicalPath };
     const assertCurrent = () => {
       try {
-        if (resolveAurotroneStateSqlitePath() !== databasePath) {
+        if (resolveMaxStateSqlitePath() !== databasePath) {
           throw new SandboxStateOwnerRequiredError();
         }
         owner?.assertCurrent();

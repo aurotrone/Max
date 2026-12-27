@@ -4,11 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { observeSqliteReadSql } from "../../../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
 import { prepareSessionMaintenancePreservation } from "../../../config/sessions/store-maintenance-preserve.js";
-import * as stateReads from "../../../state/aurotrone-state-db-readonly.js";
+import * as stateReads from "../../../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../../state/max-state-db.js";
 import { subagentRuns } from "./subagent-registry-memory.js";
 import { mutateSubagentRuns } from "./subagent-registry-persistence.js";
 import {
@@ -57,8 +57,8 @@ async function protectedKeys() {
 beforeEach(() => {
   const stateDir = tempDirs.make("subagent-maintenance-");
   storePath = path.join(stateDir, "sessions.json");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", "1");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", "1");
   clearSubagentRunsReadCacheForTest();
   subagentRuns.clear();
 });
@@ -66,7 +66,7 @@ beforeEach(() => {
 afterEach(async () => {
   subagentRuns.clear();
   clearSubagentRunsReadCacheForTest();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.unstubAllEnvs();
   vi.useRealTimers();
 });
@@ -151,7 +151,7 @@ describe("subagent maintenance protection", () => {
     });
     subagentRuns.set("blank", { ...publicRun, runId: "blank", childSessionKey: "  " });
     const parse = vi.spyOn(JSON, "parse");
-    const read = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+    const read = vi.spyOn(stateReads, "executeExistingMaxStateRead");
     try {
       expect(await protectedKeys()).toEqual([
         publicRun.childSessionKey,
@@ -182,7 +182,7 @@ describe("subagent maintenance protection", () => {
   it("preserves canonical parser and protection decisions for persisted payloads", async () => {
     const run = createRun();
     saveSubagentRegistryToSqlite(new Map([[run.runId, run]]));
-    const write = openAurotroneStateDatabase().db.prepare(
+    const write = openMaxStateDatabase().db.prepare(
       "UPDATE subagent_runs SET payload_json = ? WHERE run_id = ?",
     );
     const payload = (patch: Record<string, unknown>) => JSON.stringify({ ...run, ...patch });

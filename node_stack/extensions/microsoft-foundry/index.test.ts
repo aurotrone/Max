@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type {
   ProviderPrepareRuntimeAuthContext,
   ProviderPrepareRuntimeAuthContextV2,
-} from "aurotrone/plugin-sdk/core";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/core";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import type {
   ProviderPlugin,
   ModelDefinitionConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { resolveTestNodeExecPath } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/provider-model-shared";
+import { resolveTestNodeExecPath } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { execAz, getAccessTokenResultAsync } from "./cli.js";
 import plugin from "./index.js";
@@ -50,14 +50,14 @@ vi.mock("node:child_process", async () => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/process-runtime")>();
   return { ...actual, runExec: execFileMock };
 });
 
-vi.mock("aurotrone/plugin-sdk/provider-auth", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/provider-auth")>(
-    "aurotrone/plugin-sdk/provider-auth",
+vi.mock("max/plugin-sdk/provider-auth", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/provider-auth")>(
+    "max/plugin-sdk/provider-auth",
   );
   return { ...actual, ensureAuthProfileStoreAsync: ensureAuthProfileStoreMock };
 });
@@ -81,7 +81,7 @@ function providerPatch(result: ReturnType<typeof buildFoundryAuthResult>) {
   return expectDefined(result.configPatch?.models?.providers?.[providerId], "Foundry config patch");
 }
 
-function configuredProvider(config: AurotroneConfig) {
+function configuredProvider(config: MaxConfig) {
   return expectDefined(config.models?.providers?.[providerId], "configured Foundry provider");
 }
 
@@ -145,7 +145,7 @@ function makeConfig({
       ...(orderedProfileIds ? { order: { [providerId]: orderedProfileIds } } : {}),
     },
     models: { providers: { [providerId]: modelProvider } },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }
 
 function entraStore(
@@ -287,7 +287,7 @@ function prepareForTenants(prefix: string) {
   };
 }
 
-async function selectModel(config: AurotroneConfig, modelId: string) {
+async function selectModel(config: MaxConfig, modelId: string) {
   const provider = registerProvider();
   await provider.onModelSelected?.({
     config,
@@ -486,8 +486,8 @@ describe("microsoft-foundry plugin", () => {
 
   it("refreshes an evicted account through an Azure CLI subprocess", async ({ signal }) => {
     const { runExec: runRealExec } = await vi.importActual<
-      typeof import("aurotrone/plugin-sdk/process-runtime")
-    >("aurotrone/plugin-sdk/process-runtime");
+      typeof import("max/plugin-sdk/process-runtime")
+    >("max/plugin-sdk/process-runtime");
     const nodeExecPath = resolveTestNodeExecPath();
     const proofDir = await fs.mkdtemp(path.join(os.tmpdir(), "foundry-cache-proof-"));
     try {
@@ -535,7 +535,7 @@ describe("microsoft-foundry plugin", () => {
               USERPROFILE: proofDir,
               SystemRoot: process.env.SystemRoot,
               ComSpec: process.env.ComSpec,
-              AUROTRONE_STATE_DIR: path.join(proofDir, "state"),
+              MAX_STATE_DIR: path.join(proofDir, "state"),
               AZURE_CONFIG_DIR: path.join(proofDir, "azure"),
             },
           }),
@@ -630,7 +630,7 @@ describe("microsoft-foundry plugin", () => {
       const provider = registerProvider();
       const normalize = expectDefined(provider.normalizeResolvedModel, "Foundry normalization");
       const classes = expectDefined(provider.resolveModelProfileClasses, "Foundry profile classes");
-      const inherited = id === "gpt-5-prod" ? ["aurotrone:gpt-5-prompt"] : [];
+      const inherited = id === "gpt-5-prod" ? ["max:gpt-5-prompt"] : [];
       for (let selection = 0; selection < 2; selection++) {
         await selectModel(config, id);
         const selected = configuredProvider(config).models[0]!;
@@ -661,7 +661,7 @@ describe("microsoft-foundry plugin", () => {
             catalogCanonicalModelId: typeof backing === "string" ? backing : undefined,
             classes: inherited,
           }) ?? inherited,
-        ).toEqual(gpt ? ["aurotrone:gpt-5-prompt"] : []);
+        ).toEqual(gpt ? ["max:gpt-5-prompt"] : []);
       }
     },
   );
@@ -802,7 +802,7 @@ describe("microsoft-foundry plugin", () => {
     const selected = {
       provider: providerId,
       modelId: "gpt-5-prod",
-      classes: ["aurotrone:gpt-5-prompt", "caller"],
+      classes: ["max:gpt-5-prompt", "caller"],
       runtime: "embedded",
       task: "chat",
     } as const;
@@ -825,7 +825,7 @@ describe("microsoft-foundry plugin", () => {
       expect(resolveClasses({ ...neutral, catalogCanonicalModelId })).toBeUndefined();
     }
     const recognized = { ...neutral, catalogCanonicalModelId: "GPT-5-mini" };
-    expect(resolveClasses(recognized)).toEqual(["caller", "aurotrone:gpt-5-prompt"]);
+    expect(resolveClasses(recognized)).toEqual(["caller", "max:gpt-5-prompt"]);
     expect(resolveClasses({ ...recognized, runtime: "codex" })).toBeUndefined();
     expect(resolveClasses({ ...recognized, provider: "other" })).toBeUndefined();
   });
@@ -937,7 +937,7 @@ describe("microsoft-foundry plugin", () => {
         });
       },
     );
-    expect(classes).toEqual([["caller", "aurotrone:gpt-5-prompt"], undefined, undefined]);
+    expect(classes).toEqual([["caller", "max:gpt-5-prompt"], undefined, undefined]);
     expect(provider.models?.[0]).toMatchObject({
       input: ["text", "image"],
       compat: { supportsStore: false, maxTokensField: "max_completion_tokens" },

@@ -15,8 +15,8 @@ import {
 import { collectAuthProfileHealthFindings } from "../../commands/doctor-auth.js";
 import { withMaintenance } from "../../commands/doctor-schema-migrations.test-support.js";
 import { collectModelBillingRouteMigrationWarnings } from "../../commands/doctor/shared/model-billing-route-migration.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import { publishSqliteDatabaseSchemaChange } from "../sqlite-database-admission.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
@@ -32,8 +32,8 @@ describe.skipIf(!mixedAgentConnection).each(["shared-state", "agent"] as const)(
         kind === "agent" ? path.join(fixture.root, "agents", "native-auth", "agent") : undefined;
       const database = withEngineStoreAdmission(() =>
         agentDir
-          ? openAurotroneAgentDatabase({ agentId: "native-auth" })
-          : openAurotroneStateDatabase(),
+          ? openMaxAgentDatabase({ agentId: "native-auth" })
+          : openMaxStateDatabase(),
       );
       expect(isPostgresSqlConnection(database.db)).toBe(true);
       const save = (key: string, lastUsed: number) =>
@@ -104,14 +104,14 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL Doctor auth health", () => {
 
   it("refuses an unsealed agent store without repairing its metadata during inspection", async () => {
     const writer = withEngineStoreAdmission(() =>
-      openAurotroneAgentDatabase({ agentId: "unsealed" }),
+      openMaxAgentDatabase({ agentId: "unsealed" }),
     );
     const db = writer.db;
     assert(isPostgresSqlConnection(db));
     const metadata = () =>
-      withEngineStoreAdmission(() => db.prepare("SELECT * FROM aurotrone_schema_meta").all());
+      withEngineStoreAdmission(() => db.prepare("SELECT * FROM max_schema_meta").all());
     withEngineStoreAdmission(() => {
-      db.exec("UPDATE aurotrone_schema_meta SET fingerprint = NULL, ddl_hash = NULL");
+      db.exec("UPDATE max_schema_meta SET fingerprint = NULL, ddl_hash = NULL");
       publishSqliteDatabaseSchemaChange(db.anchor);
     });
     const before = metadata();

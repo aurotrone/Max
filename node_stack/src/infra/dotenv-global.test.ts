@@ -10,7 +10,7 @@ import {
 import { fsSafeEnvInput } from "./fs-safe-env.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const tmpDir = () => tempDirs.make("aurotrone-dotenv-global-");
+const tmpDir = () => tempDirs.make("max-dotenv-global-");
 
 function tmpFile(name: string, contents: string | Buffer): string {
   const p = join(tmpDir(), name);
@@ -50,17 +50,17 @@ it.each([
   async ({ load }) => {
     const home = tmpDir();
     const stateEnvPath = join(home, "runtime.env");
-    const env: NodeJS.ProcessEnv = { HOME: home, AUROTRONE_STATE_DIR: home };
+    const env: NodeJS.ProcessEnv = { HOME: home, MAX_STATE_DIR: home };
     const apply = (contents: string) => {
       writeFileSync(stateEnvPath, contents);
       return load({ env, stateEnvPath });
     };
     const initial = await apply("FS_SAFE_PYTHON_MODE=require\n");
-    expect(env.AUROTRONE_FS_SAFE_NATIVE_MODE).toBe("require");
+    expect(env.MAX_FS_SAFE_NATIVE_MODE).toBe("require");
     expect(initial.stateEnvAppliedKeys).toEqual(["FS_SAFE_PYTHON_MODE"]);
-    expect(fsSafeEnvInput(env).AUROTRONE_FS_SAFE_NATIVE_MODE).toBeUndefined();
-    await apply("AUROTRONE_FS_SAFE_NATIVE_MODE=off\n");
-    expect(env.AUROTRONE_FS_SAFE_NATIVE_MODE).toBe("off");
-    expect(fsSafeEnvInput(env).AUROTRONE_FS_SAFE_NATIVE_MODE).toBe("off");
+    expect(fsSafeEnvInput(env).MAX_FS_SAFE_NATIVE_MODE).toBeUndefined();
+    await apply("MAX_FS_SAFE_NATIVE_MODE=off\n");
+    expect(env.MAX_FS_SAFE_NATIVE_MODE).toBe("off");
+    expect(fsSafeEnvInput(env).MAX_FS_SAFE_NATIVE_MODE).toBe("off");
   },
 );

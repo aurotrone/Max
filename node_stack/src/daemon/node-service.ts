@@ -40,14 +40,14 @@ export function resolveNodeService(): GatewayService {
     ...args,
     beforeMutation: async () => {
       const command = await base.readCommand(args.env);
-      const kind = command?.environment?.AUROTRONE_SERVICE_KIND?.trim();
+      const kind = command?.environment?.MAX_SERVICE_KIND?.trim();
       if (
         command &&
         kind !== NODE_SERVICE_KIND &&
-        (kind || resolveGatewayProfileSuffix(args.env.AUROTRONE_PROFILE))
+        (kind || resolveGatewayProfileSuffix(args.env.MAX_PROFILE))
       ) {
         throw new Error(
-          `${command.sourcePath ?? "The selected service"} is not an Aurotrone node service. Node commands left it unchanged; move the conflicting service before managing this node.`,
+          `${command.sourcePath ?? "The selected service"} is not an Max node service. Node commands left it unchanged; move the conflicting service before managing this node.`,
         );
       }
       await args.beforeMutation?.();

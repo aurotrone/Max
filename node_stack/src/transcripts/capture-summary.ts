@@ -1,5 +1,5 @@
 import { resolveDefaultAgentId } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   isGatewayRestartDraining,
   runWithGatewayDetachedWorkAdmission,
@@ -17,7 +17,7 @@ import type { TranscriptSessionDescriptor } from "./types.js";
 
 type SummaryParams = {
   config: ReturnType<typeof resolveTranscriptsConfig>;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   stateDir: string;
   store: TranscriptsStore;
   session: TranscriptSessionDescriptor;

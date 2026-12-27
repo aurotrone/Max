@@ -18,8 +18,8 @@ const { values } = parseArgs({
 });
 assert(values.root);
 const root = path.resolve(values.root);
-process.env.AUROTRONE_STATE_DIR = path.join(root, "state");
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+process.env.MAX_STATE_DIR = path.join(root, "state");
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
 const iterations = Number(values.iterations);
 assert(Number.isSafeInteger(iterations) && iterations > 0);
 const [{ KnowledgeStorage }, { SqliteIdentityStore }] = await Promise.all([

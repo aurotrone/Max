@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "max/plugin-sdk/agent-harness-runtime";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "aurotrone/plugin-sdk/hook-runtime";
+} from "max/plugin-sdk/hook-runtime";
 import {
   createAgentHarnessHostCapabilitiesForTest,
   createMockPluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
-import type { PluginHookToolContext } from "aurotrone/plugin-sdk/types";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { withTempDir } from "max/plugin-sdk/test-env";
+import type { PluginHookToolContext } from "max/plugin-sdk/types";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveCodexAppServerRuntimeOptions } from "./config.js";
 import type { CodexModelListResponse } from "./protocol.js";
@@ -22,8 +22,8 @@ import {
 import { createIsolatedCodexAppServerClient } from "./shared-client.js";
 
 const LIVE =
-  process.env.AUROTRONE_LIVE_TEST === "1" &&
-  process.env.AUROTRONE_LIVE_CODEX_APPROVAL_REQUESTER === "1";
+  process.env.MAX_LIVE_TEST === "1" &&
+  process.env.MAX_LIVE_CODEX_APPROVAL_REQUESTER === "1";
 const describeLive = LIVE ? describe : describe.skip;
 
 afterEach(() => {
@@ -33,12 +33,12 @@ afterEach(() => {
 
 describeLive("Codex app-server approval requester real-binary bridge", () => {
   it("runs owner-gated apply_patch under default yolo without approval requests", async () => {
-    await withTempDir("aurotrone-codex-approval-requester-", async (root) => {
+    await withTempDir("max-codex-approval-requester-", async (root) => {
       const workspace = path.join(root, "workspace");
       const agentDir = path.join(root, "agent");
       const target = path.join(workspace, "memory", "real-binary-owner.md");
       await fs.mkdir(path.dirname(target), { recursive: true });
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
 
       const runtime = resolveCodexAppServerRuntimeOptions({
         pluginConfig: { appServer: { homeScope: "user" } },

@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join } from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { validateTemplateDraftDocument } from "../../../packages/gateway-protocol/src/index.js";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/user-profile-constants.js";
@@ -120,7 +120,7 @@ describe("Template draft human authority", () => {
 
   it("saves a maximum-size draft while retaining revision conflicts", async () => {
     const size = MAX_TEMPLATE_DRAFT_BYTES;
-    const workspace = tempDirs.make("aurotrone-large-template-draft-");
+    const workspace = tempDirs.make("max-large-template-draft-");
     const draft = await createTemplateDraft(workspace);
     const document: unknown = JSON.parse(await readFile(draft.path, "utf8"));
     assert(validateTemplateDraftDocument(document));
@@ -386,7 +386,7 @@ describe("Template draft reviewed publication", () => {
   });
   beforeEach(() => {
     vi.stubEnv("AUROHUB_TOKEN", "fixture-personal-token");
-    vi.stubEnv("AUROTRONE_AUROHUB_URL", registryUrl);
+    vi.stubEnv("MAX_AUROHUB_URL", registryUrl);
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -678,7 +678,7 @@ Research public sources.
         fixture.identity.publisher = "another-person";
       }
       if (condition === "registry") {
-        vi.stubEnv("AUROTRONE_AUROHUB_URL", `${registryUrl}/another-registry`);
+        vi.stubEnv("MAX_AUROHUB_URL", `${registryUrl}/another-registry`);
       }
       if (condition === "authority") {
         fixture.disconnect();
@@ -753,7 +753,7 @@ Research public sources.
         code: change === "authority" ? "FORBIDDEN" : "INVALID_REQUEST",
         message:
           change === "authority"
-            ? "Create, review, and publish Templates from the Aurotrone app while connected as an administrator."
+            ? "Create, review, and publish Templates from the Max app while connected as an administrator."
             : "The draft or publisher changed. Review the current files before publishing.",
       });
       expect(fixture.posts).toBe(0);

@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 
 const COMMENT_WINDOW_MS = 15_000;
 

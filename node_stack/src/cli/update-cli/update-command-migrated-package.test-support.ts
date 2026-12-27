@@ -9,7 +9,7 @@ import { resolveSqliteDatabaseFilePath } from "../../infra/sqlite-database-admis
 import { createUpdateRun, finishUpdateRun } from "../../infra/update-run-ledger.js";
 import * as childCommands from "../../process/exec-runner.js";
 import { defaultRuntime } from "../../runtime.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createCommandResult as processResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { expectNoCalls } from "../daemon-cli/lifecycle-assertions.test-support.js";
@@ -92,7 +92,7 @@ export async function expectMigratedPackageFinalization(
         ? "gateway-readiness-unverified"
         : "doctor-failed";
   const { transaction, packageRoot } = await createRetainedPackageSwap(base);
-  const env = { AUROTRONE_STATE_DIR: path.join(base, "state") };
+  const env = { MAX_STATE_DIR: path.join(base, "state") };
   const run = {
     runId: createUpdateRun({ trigger: "cli" }, { env }).runId,
     env,
@@ -136,7 +136,7 @@ export async function expectMigratedPackageFinalization(
   }
   let candidateRow: unknown;
   const oldRuntimeOpens: string[] = [];
-  const databasePath = path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
+  const databasePath = path.join(env.MAX_STATE_DIR, "state", "max.sqlite");
   const readCandidateRow = () => readMigratedUpdateRunRow(databasePath, run.runId);
   if (completion) {
     complete.mockImplementation(async (...args) => {
@@ -211,7 +211,7 @@ export async function expectMigratedPackageFinalization(
         candidateRow = readCandidateRow();
         await closeStateDatabaseForTest();
         const migrated = new DatabaseSync(databasePath);
-        migrated.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
+        migrated.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1}`);
         migrated.close();
         observeMigratedStateOpens(databasePath, oldRuntimeOpens);
       }

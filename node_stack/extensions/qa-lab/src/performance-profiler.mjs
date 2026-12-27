@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 import { writeHeapSnapshot } from "node:v8";
 import { constants, createBrotliCompress } from "node:zlib";
 
-const directory = process.env.AUROTRONE_QA_PERFORMANCE_PROFILE_DIR;
+const directory = process.env.MAX_QA_PERFORMANCE_PROFILE_DIR;
 if (!directory) {
   throw new Error("QA performance profiler requires an isolated output directory");
 }

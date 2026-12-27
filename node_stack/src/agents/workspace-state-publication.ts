@@ -1,11 +1,11 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import {
   deferSqliteWorkerCommitReceipt,
   observeSqliteWorkerCommittedFacts,
   type SqliteWorkerAdmissionFactory,
 } from "../infra/sqlite-worker-operation-admission.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { createStateDomainPublication } from "../state/state-domain-publication.js";
 import type { WorkspaceStateSnapshot } from "./workspace-state-types.js";
 
@@ -48,7 +48,7 @@ export function readWorkspaceStateReceipt(facts: unknown) {
 }
 
 export function withWorkspaceStatePublication(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   createAdmission: SqliteWorkerAdmissionFactory,
   onCommitted?: (facts: ReturnType<typeof readWorkspaceStateReceipt>) => void,
 ): SqliteWorkerAdmissionFactory {

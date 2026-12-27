@@ -25,27 +25,27 @@ assert(Number.isSafeInteger(passes) && passes > 0);
 const stateDir = path.resolve(values["state-dir"]);
 await fs.mkdir(path.dirname(stateDir), { recursive: true });
 await fs.mkdir(stateDir);
-process.env.AUROTRONE_STATE_DIR = stateDir;
+process.env.MAX_STATE_DIR = stateDir;
 
 const { setRuntimeConfigSnapshot, clearRuntimeConfigSnapshot } =
   await import("../../src/config/runtime-snapshot.js");
-const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
-  await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { openMaxAgentDatabase, closeMaxAgentDatabasesAsync } =
+  await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const { prepareSessionCostUsageRefreshLock } =
   await import("../../src/infra/session-cost-usage-cache.sqlite.js");
 const { refreshCostUsageCacheForAgent } =
   await import("../../src/infra/session-cost-usage-aggregation.js");
 const { readSessionCostUsageRollupRowsInDatabase } =
   await import("../../src/infra/session-cost-usage-cache.kernel.js");
-const { withAurotroneAgentDatabaseReadOnly } =
-  await import("../../src/state/aurotrone-agent-db-readonly.js");
-const { runAurotroneAgentWorkerWrite } =
-  await import("../../src/state/aurotrone-agent-write-admission.js");
+const { withMaxAgentDatabaseReadOnly } =
+  await import("../../src/state/max-agent-db-readonly.js");
+const { runMaxAgentWorkerWrite } =
+  await import("../../src/state/max-agent-write-admission.js");
 const config = {};
 setRuntimeConfigSnapshot(config);
 const agentId = "prune-measure";
-const database = openAurotroneAgentDatabase({ agentId });
+const database = openMaxAgentDatabase({ agentId });
 const sessionsDir = path.join(stateDir, "agents", agentId, "sessions");
 await fs.mkdir(sessionsDir, { recursive: true });
 const inputs = Array.from({ length: rows }, (_, index) => ({
@@ -55,7 +55,7 @@ const inputs = Array.from({ length: rows }, (_, index) => ({
   updatedAt: 1,
   partitions: [{ date: "2026-10-01", valueJson: "{}", blob: new Uint8Array([1]) }],
 }));
-const diagnostic = channel("aurotrone.agent-database.reservation");
+const diagnostic = channel("max.agent-database.reservation");
 const percentile = (samples: number[], fraction: number) =>
   samples.toSorted((a, b) => a - b)[Math.max(0, Math.ceil(samples.length * fraction) - 1)] ?? null;
 try {
@@ -100,7 +100,7 @@ try {
           }
           const started = performance.now();
           pendingProbes.push(
-            runAurotroneAgentWorkerWrite({ agentId, path: database.path }, async () => {}).then(
+            runMaxAgentWorkerWrite({ agentId, path: database.path }, async () => {}).then(
               () => {
                 queueWaits.push(performance.now() - started);
               },
@@ -134,7 +134,7 @@ try {
         const { profile } = await inspector.post("HeapProfiler.stopSampling");
         sampledBytes = sumSampledHeapBytes(profile.head);
       }
-      const remaining = withAurotroneAgentDatabaseReadOnly(
+      const remaining = withMaxAgentDatabaseReadOnly(
         ({ db }) => readSessionCostUsageRollupRowsInDatabase(db).length,
         { agentId },
       );
@@ -168,7 +168,7 @@ try {
     }
   }
 } finally {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   clearRuntimeConfigSnapshot();
 }

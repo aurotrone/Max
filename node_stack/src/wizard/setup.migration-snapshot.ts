@@ -3,8 +3,8 @@ import crypto from "node:crypto";
 import { createReadStream } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isNotFoundPathError } from "@aurotrone/fs-safe/path";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isNotFoundPathError } from "@max/fs-safe/path";
+import type { MaxConfig } from "../config/types.max.js";
 import { FILE_LOCK_TIMEOUT_ERROR_CODE, withFileLock } from "../infra/file-lock.js";
 import { pathExists } from "../infra/fs-safe.js";
 import { readJsonFile } from "../infra/json-files.js";
@@ -49,7 +49,7 @@ async function hasDirectoryEntries(candidate: string): Promise<boolean> {
   }
 }
 
-function buildSetupMigrationSnapshotConfig(config: AurotroneConfig): Record<string, unknown> {
+function buildSetupMigrationSnapshotConfig(config: MaxConfig): Record<string, unknown> {
   const snapshot: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(config as Record<string, unknown>)) {
     if (MEANINGFUL_CONFIG_IGNORED_KEYS.has(key)) {
@@ -70,7 +70,7 @@ function buildSetupMigrationSnapshotConfig(config: AurotroneConfig): Record<stri
 }
 
 export async function inspectSetupMigrationFreshness(params: {
-  baseConfig: AurotroneConfig;
+  baseConfig: MaxConfig;
   stateDir: string;
   workspaceDir: string;
 }): Promise<{ fresh: boolean; reasons: string[] }> {
@@ -98,9 +98,9 @@ export async function inspectSetupMigrationFreshness(params: {
 }
 
 export function preserveSetupMigrationOnboardingConsents(
-  config: AurotroneConfig,
-  inMemoryConfig: AurotroneConfig,
-): AurotroneConfig {
+  config: MaxConfig,
+  inMemoryConfig: MaxConfig,
+): MaxConfig {
   const securityAcknowledgedAt = inMemoryConfig.wizard?.securityAcknowledgedAt;
   const preserveSecurity = securityAcknowledgedAt && !config.wizard?.securityAcknowledgedAt;
   const preserveTelemetry = inMemoryConfig.telemetry?.consentedAt && !config.telemetry?.consentedAt;
@@ -177,7 +177,7 @@ async function hashSnapshotPath(
 }
 
 export async function buildSetupMigrationTargetSnapshot(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   stateDir: string;
   workspaceDir: string;
 }): Promise<string> {
@@ -214,7 +214,7 @@ export async function buildSetupMigrationPlanSourceSnapshot(plan: MigrationPlan)
 }
 
 export async function prepareSetupMigrationAttemptBoundary(params: {
-  currentConfig: AurotroneConfig;
+  currentConfig: MaxConfig;
   stateDir: string;
   workspaceDir: string;
   plan: MigrationPlan;
@@ -245,7 +245,7 @@ export async function withSetupMigrationTargetLock<T>(
   const activeStateDir = activeSetupMigrationTargetLock.getStore();
   if (activeStateDir) {
     if (activeStateDir !== resolvedStateDir) {
-      throw new Error("nested onboarding target lock cannot switch the Aurotrone state directory");
+      throw new Error("nested onboarding target lock cannot switch the Max state directory");
     }
     return await fn();
   }
@@ -268,7 +268,7 @@ export async function withSetupMigrationTargetLock<T>(
     const pid = payload?.pid;
     const holderPid =
       typeof pid === "number" && Number.isSafeInteger(pid) && pid > 0 ? pid : undefined;
-    throw new SetupTargetLockedError(holderPid, process.env.AUROTRONE_PROFILE?.trim(), error);
+    throw new SetupTargetLockedError(holderPid, process.env.MAX_PROFILE?.trim(), error);
   }
 }
 
@@ -281,7 +281,7 @@ export function assertFreshSetupMigrationTarget(freshness: {
   }
   throw new SetupMigrationFreshnessError(
     [
-      "Migration import during onboarding requires a fresh Aurotrone setup.",
+      "Migration import during onboarding requires a fresh Max setup.",
       "Create a fresh setup or reset config, credentials, sessions, and workspace before importing.",
       "Backup plus overwrite/merge imports are feature-gated for now.",
       "Existing setup:",

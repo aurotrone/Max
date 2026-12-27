@@ -11,10 +11,10 @@ import { htmlFragment, toStreamingMarkdownParts } from "./markdown.test-support.
 import { toSanitizedMarkdownHtml } from "./markdown.ts";
 import { SessionLinkTitler } from "./session-link-titling.ts";
 
-const repoUrl = "https://github.com/aurotrone/aurotrone";
+const repoUrl = "https://github.com/max/Max";
 const pullUrl = `${repoUrl}/pull/3434`;
 const directoryUrl = `${repoUrl}/tree/main/.agents/skills/test-audit`;
-const itemLabel = "aurotrone/aurotrone#3434";
+const itemLabel = "max/Max#3434";
 const render = (input: string, options?: MarkdownRenderOptions) =>
   htmlFragment(toSanitizedMarkdownHtml(input, options));
 const renderStreaming = (input: string, options?: MarkdownRenderOptions, id?: string) =>
@@ -90,9 +90,9 @@ describe("toSanitizedMarkdownHtml links", () => {
   describe("explicit protocol links", () => {
     it.each([
       [
-        "Visit http://github.com/aurotrone",
-        'Visit <a href="http://github.com/aurotrone" class="markdown-bare-url markdown-github-link" title="http://github.com/aurotrone"',
-        "github.com/aurotrone</a>",
+        "Visit http://github.com/max",
+        'Visit <a href="http://github.com/max" class="markdown-bare-url markdown-github-link" title="http://github.com/max"',
+        "github.com/max</a>",
       ],
       [
         "https://example.com/path重新解读",
@@ -110,9 +110,9 @@ describe("toSanitizedMarkdownHtml links", () => {
         "https://example.com/path/</a>你好",
       ],
       [
-        "[Aurotrone中文](https://docs.aurotrone.ai)",
-        '<a href="https://docs.aurotrone.ai"',
-        "Aurotrone中文</a>",
+        "[Max中文](https://docs.max.ai)",
+        '<a href="https://docs.max.ai"',
+        "Max中文</a>",
       ],
       [
         "Contact test@example.com 中文说明",
@@ -236,9 +236,9 @@ describe("toSanitizedMarkdownHtml links", () => {
   describe("github link marks", () => {
     it.each([
       [pullUrl, itemLabel, "pull"],
-      [`${repoUrl}/issues/3435`, "aurotrone/aurotrone#3435", "issue"],
-      [repoUrl, "aurotrone/aurotrone"],
-      [`${repoUrl}/actions/runs/123`, "github.com/aurotrone/aurotrone/actions/runs/123"],
+      [`${repoUrl}/issues/3435`, "max/Max#3435", "issue"],
+      [repoUrl, "max/Max"],
+      [`${repoUrl}/actions/runs/123`, "github.com/max/Max/actions/runs/123"],
       [`[Audit skill](${directoryUrl})`, "Audit skill"],
       [`[the fix](${pullUrl})`, "the fix"],
       [
@@ -274,8 +274,8 @@ describe("toSanitizedMarkdownHtml links", () => {
     it.each([
       ["https://github.com/blader/humanizer/blob/main/SKILL.md", "SKILL.md"],
       [
-        "https://github.com/aurotrone/aurotrone/tree/main/skills/test%20audit/?tab=readme#examples",
-        "aurotrone/aurotrone/…/test audit",
+        "https://github.com/max/Max/tree/main/skills/test%20audit/?tab=readme#examples",
+        "max/Max/…/test audit",
       ],
     ])("preserves the destination when shortening %s", (href, label) => {
       for (const source of [href, `<${href}>`, "`" + href + "`"]) {
@@ -292,7 +292,7 @@ describe("toSanitizedMarkdownHtml links", () => {
     });
 
     it.each([
-      ["github in query", "[docs](https://example.com/?to=https://github.com/aurotrone)"],
+      ["github in query", "[docs](https://example.com/?to=https://github.com/max)"],
       ["image-only item", "[![build](data:image/png;base64,x)](https://github.com/o/r/pull/3434)"],
       ["lookalike item", "https://github.com.example.com/o/r/pull/3434"],
     ])("leaves %s unmarked", (_kind, input) => {
@@ -377,7 +377,7 @@ describe("selected human mention rendering", () => {
   ) {
     return { profileId, start, end: start + label.length };
   }
-  const person = (fragment: HTMLElement) => fragment.querySelector("aurotrone-person-reference");
+  const person = (fragment: HTMLElement) => fragment.querySelector("max-person-reference");
 
   function renderMentions(
     source: string,
@@ -393,7 +393,7 @@ describe("selected human mention rendering", () => {
       const fragment = renderMentions(source, [
         selected(source, label, "canonical-person", source.lastIndexOf(label)),
       ]);
-      const references = fragment.querySelectorAll("aurotrone-person-reference");
+      const references = fragment.querySelectorAll("max-person-reference");
       expect(references).toHaveLength(1);
       expect(references[0]?.getAttribute("profile-id")).toBe("canonical-person");
       expect(references[0]?.getAttribute("label")).toBe(label);
@@ -431,7 +431,7 @@ describe("selected human mention rendering", () => {
       });
       const fragment = htmlFragment(rendered);
       expect(person(fragment)).toBeNull();
-      expect(rendered).not.toContain("aurotronehumanmention");
+      expect(rendered).not.toContain("maxhumanmention");
       expect(rendered).toContain("@Ada");
     });
 
@@ -462,14 +462,14 @@ describe("selected human mention rendering", () => {
         );
         const rendered = toSanitizedMarkdownHtml(source, { humanMentions: mentions });
         const fragment = htmlFragment(rendered);
-        expect(rendered).not.toContain("aurotronehumanmention");
+        expect(rendered).not.toContain("maxhumanmention");
         if (content !== undefined) {
           expect(fragment.textContent?.trim()).toBe(content);
         }
         expect(fragment.querySelector("a")?.getAttribute("href")).toBe(href);
         expect(fragment.querySelector("a")?.textContent).toBe(text);
         expect(person(fragment)).toBeNull();
-        expect(fragment.textContent).not.toContain("aurotronehumanmention");
+        expect(fragment.textContent).not.toContain("maxhumanmention");
       },
     );
 
@@ -481,19 +481,19 @@ describe("selected human mention rendering", () => {
     });
 
     it.each([
-      "[@Ada]\n\n[AUROTRONEHUMANMENTION0X0END]: /literal\n\n@Ada",
-      "[AUROTRONEHUMANMENTION0X0END]\n\n[@Ada]: /person\n\n@Ada",
+      "[@Ada]\n\n[MAXHUMANMENTION0X0END]: /literal\n\n@Ada",
+      "[MAXHUMANMENTION0X0END]\n\n[@Ada]: /person\n\n@Ada",
     ])("does not alias authored references to generated markers: %s", (source) => {
       const fragment = renderMentions(source, [
         selected(source, "@Ada", "profile-ada", source.lastIndexOf("@Ada")),
       ]);
       expect(fragment.querySelector("a")).toBeNull();
-      expect(fragment.querySelectorAll("aurotrone-person-reference")).toHaveLength(1);
+      expect(fragment.querySelectorAll("max-person-reference")).toHaveLength(1);
     });
 
     it.each([
       [
-        '@Ada <aurotrone-person-reference profile-id="secret" label="@Ada">@Ada</aurotrone-person-reference>',
+        '@Ada <max-person-reference profile-id="secret" label="@Ada">@Ada</max-person-reference>',
         [],
       ],
       ["@Ada", [selected("@Ada", "@Ada", "one"), selected("@Ada", "@Ada", "two")]],
@@ -596,7 +596,7 @@ describe("session navigation", () => {
     });
     expect(navigate).toHaveBeenCalledWith("chat", {
       pathname: "/chat/roboauro/dashboard/2b3c4d5e-2222-4333-8444-555566667777",
-      search: "?__aurotroneSessionFacePreference=1",
+      search: "?__maxSessionFacePreference=1",
     });
   });
   it("keeps the mounted public dashboard route, query and fragment from an older link", () => {
@@ -633,7 +633,7 @@ describe("session navigation", () => {
       basePath: "/control",
       runtimeConfig: { state: { configSnapshot: { runtimeConfig } } },
     };
-    const provider = document.createElement("aurotrone-session-progress-hovercard-provider");
+    const provider = document.createElement("max-session-progress-hovercard-provider");
     Object.assign(provider, { context });
     const anchor = document.createElement(tag);
     const href = "https://chat.example.test/control/chat/roboauro/3c4d5e6f?view=full#latest";

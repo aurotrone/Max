@@ -70,7 +70,7 @@ function resolveSelection({ modelRef, useUtilityModel, agentDir }: Record<string
     provider: model.slice(0, slash),
     modelId: model.slice(slash + 1),
     profileId,
-    agentDir: typeof agentDir === "string" ? agentDir : "/tmp/aurotrone-agent",
+    agentDir: typeof agentDir === "string" ? agentDir : "/tmp/max-agent",
   };
 }
 
@@ -172,7 +172,7 @@ describe("generateConversationLabel", () => {
 
   it.each<{ primary: string; sessionRuntime?: string }>([
     { primary: "claude-sonnet" },
-    { primary: "claude-opus", sessionRuntime: "aurotrone" },
+    { primary: "claude-opus", sessionRuntime: "max" },
   ])(
     "keeps the utility label on its selected runtime ($primary, session=$sessionRuntime)",
     async ({ primary, sessionRuntime }) => {

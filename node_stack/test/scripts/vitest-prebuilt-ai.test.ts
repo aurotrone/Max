@@ -11,7 +11,7 @@ vi.mock("../../scripts/lib/managed-child-process.mts", () => ({
 
 const config = "test/vitest/vitest.e2e.config.ts";
 const file = "packages/ai/src/package.e2e.test.ts";
-const env = { AUROTRONE_E2E_USE_PREBUILT_DIST: "1", AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1" };
+const env = { MAX_E2E_USE_PREBUILT_DIST: "1", MAX_RUN_NODE_SKIP_DTS_BUILD: "1" };
 const packageRoot = path.resolve("packages/ai");
 
 afterEach(() => {
@@ -48,7 +48,7 @@ describe("CI prebuilt AI package preparation", () => {
       expect(runManagedCommand).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
           args: ["--import", "tsx", "scripts/tsdown-build.mts", "--config", "tsdown.ai.config.ts"],
-          env: { ...env, AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "0" },
+          env: { ...env, MAX_RUN_NODE_SKIP_DTS_BUILD: "0" },
         }),
       );
     },
@@ -64,7 +64,7 @@ describe("CI prebuilt AI package preparation", () => {
   it.each([
     ["unrelated E2E", ["run", "test/scripts/ci-prepared-runtime.e2e.test.ts"], env],
     ["excluded package", ["run", file, "--exclude", file], env],
-    ["explicit skip", ["run", file], { ...env, AUROTRONE_E2E_SKIP_BUILD: "1" }],
+    ["explicit skip", ["run", file], { ...env, MAX_E2E_SKIP_BUILD: "1" }],
     ["canonical setup", ["run", file], {}],
   ])("adds no build for %s", async (_name, args, commandEnv) => {
     const selections = resolveVitestRuntimeCliSelections(config, args, commandEnv);

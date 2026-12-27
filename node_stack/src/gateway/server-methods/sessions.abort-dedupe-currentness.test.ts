@@ -1,7 +1,7 @@
 // oxfmt-ignore
 import { useChatAbortRegistryFixture } from "./chat.abort-registry.test-support.js";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import {
   deleteSession,
@@ -134,7 +134,7 @@ it.each([
         processSession = expectDefined(getSession(details.sessionId), "running ordinary command");
         return { payloads: [], meta: { terminalReply } };
       });
-      await withEnvAsync({ AUROTRONE_EXEC_SHELL_SNAPSHOT: "0" }, () =>
+      await withEnvAsync({ MAX_EXEC_SHELL_SNAPSHOT: "0" }, () =>
         dispatchAgentRunFromGateway({
           admittedRunEntry: registration.entry,
           ingressOpts: {

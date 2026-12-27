@@ -1,4 +1,4 @@
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { recordDefaultProactiveJobInDatabase } from "./proactive-job-receipt.js";
 import { saveCronJobsStore } from "./store.js";
 import { resolveCronStoreKeyInDatabase } from "./store/paths.js";
@@ -6,7 +6,7 @@ import type { CronStoredJob } from "./types.js";
 
 export async function saveProactiveJobsForTest(storePath: string, jobs: CronStoredJob[]) {
   await saveCronJobsStore(storePath, { version: 1, jobs });
-  runAurotroneStateWriteTransaction(({ db }) => {
+  runMaxStateWriteTransaction(({ db }) => {
     const storeKey = resolveCronStoreKeyInDatabase(db, storePath);
     for (const job of jobs) {
       if (!job.agentId) {

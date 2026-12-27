@@ -51,7 +51,7 @@ describe("plugin node capability route metadata", () => {
       httpRoutes: [
         {
           pluginId: "canvas-plugin",
-          path: "/__aurotrone__/canvas/ws",
+          path: "/__max__/canvas/ws",
           auth: "plugin",
           match: "exact",
           handler: async () => false,
@@ -63,7 +63,7 @@ describe("plugin node capability route metadata", () => {
     expect(
       findMatchingPluginNodeCapabilityRoute(
         registry,
-        resolvePluginRoutePathContext("/__aurotrone__/canvas/ws"),
+        resolvePluginRoutePathContext("/__max__/canvas/ws"),
       )?.nodeCapability,
     ).toEqual({ surface: "canvas", scopeKey: "canvas-plugin:canvas" });
   });

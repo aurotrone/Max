@@ -102,7 +102,7 @@ suite.define(() => {
       await page.locator("#sidebar-issues-tab-system").click();
       const incident = page.locator('[data-attention-kind="outbox"]');
       await incident.getByText("Couldn’t send your message.", { exact: true }).waitFor();
-      if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+      if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
         const frame = await takeControlUiScreenshotFrame(page, page.locator(".shell"), [incident], {
           animations: "disabled",
           elements: [incident.locator(".sidebar-issues-panel__state")],
@@ -237,7 +237,7 @@ suite.define(() => {
             (id) =>
               Object.entries(sessionStorage).some(
                 ([key, value]) =>
-                  key.startsWith("aurotrone.control.chatComposer.") && value.includes(id),
+                  key.startsWith("max.control.chatComposer.") && value.includes(id),
               ),
             runId,
           ),

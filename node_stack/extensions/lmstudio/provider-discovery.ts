@@ -1,5 +1,5 @@
-import { CUSTOM_LOCAL_AUTH_MARKER } from "aurotrone/plugin-sdk/provider-auth";
-import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
+import { CUSTOM_LOCAL_AUTH_MARKER } from "max/plugin-sdk/provider-auth";
+import type { ProviderPlugin } from "max/plugin-sdk/provider-model-shared";
 import { LMSTUDIO_DEFAULT_API_KEY_ENV_VAR, LMSTUDIO_PROVIDER_ID } from "./src/defaults.js";
 import { getUnlistedLmstudioConfiguredModelIds } from "./src/models.js";
 import {

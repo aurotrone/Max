@@ -1,4 +1,4 @@
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import {
   type AgentProfileV2Origin,
   type AgentProfileV2OwnerSection,
@@ -23,7 +23,7 @@ import type {
   ToolDefaultsProjection,
 } from "./model-profile.types.js";
 
-const PROFILE_OWNER_NAMESPACE = "aurotrone.ai";
+const PROFILE_OWNER_NAMESPACE = "max.ai";
 
 const toolSearchDefaultsSchema = z.strictObject({
   enabled: z.boolean(),
@@ -122,7 +122,7 @@ function resolveExplicitProfile(
 }
 
 /** Validate owner settings once and enforce requirements on the selected profile. */
-export function prepareAurotroneModelProfiles(
+export function prepareMaxModelProfiles(
   registry: unknown,
   options: {
     fallbackProfileId: string;
@@ -244,19 +244,19 @@ export function prepareAurotroneModelProfiles(
     });
   }
 
-  function resolveAurotroneModelProfile<Task extends AgentProfileV2Task>(
+  function resolveMaxModelProfile<Task extends AgentProfileV2Task>(
     context: NonChatOrMixedContext<Task>,
     selection?: ProfileSelection,
   ): PreparedTaskModelProfile<Task>;
-  function resolveAurotroneModelProfile(
+  function resolveMaxModelProfile(
     context: ModelProfileContext<"chat"> & { runtime: "embedded" },
     selection?: ProfileSelection,
   ): EmbeddedModelProfile;
-  function resolveAurotroneModelProfile(
+  function resolveMaxModelProfile(
     context: ModelProfileContext<"chat">,
     selection?: ProfileSelection,
   ): PreparedModelProfile;
-  function resolveAurotroneModelProfile(context: ModelProfileContext, selection?: ProfileSelection) {
+  function resolveMaxModelProfile(context: ModelProfileContext, selection?: ProfileSelection) {
     try {
       return resolveTask(context, selection);
     } catch (cause) {
@@ -266,5 +266,5 @@ export function prepareAurotroneModelProfiles(
     }
   }
 
-  return resolveAurotroneModelProfile;
+  return resolveMaxModelProfile;
 }

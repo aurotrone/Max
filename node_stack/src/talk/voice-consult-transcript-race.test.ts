@@ -18,7 +18,7 @@ import {
 } from "./client-voice-session.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
 const agentId = "main";
 const CONSULT_REPLY = "Two meetings.";
 const QUESTION = "Calendar tomorrow?";
@@ -31,8 +31,8 @@ function readMessageTexts(scope: Parameters<typeof loadEvents>[0]): string[] {
 }
 
 async function prepareConsultTurn(label: string) {
-  const dir = tempDirs.make(`aurotrone-${label}-`);
-  setTestEnvValue("AUROTRONE_STATE_DIR", dir);
+  const dir = tempDirs.make(`max-${label}-`);
+  setTestEnvValue("MAX_STATE_DIR", dir);
   const storePath = path.join(dir, "sessions.sqlite");
   const sessionKey = `agent:${agentId}:${label}`;
   const sessionId = await ensureClientVoiceAgentSessionEntry({ agentId, sessionKey, storePath });

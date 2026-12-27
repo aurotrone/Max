@@ -2,7 +2,7 @@ import {
   assertSafeLegacyInheritedAuthDirTransition,
   pinLegacyInheritedAuthOwnerForRosterTransition,
 } from "../agents/legacy-inherited-auth-dir.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 const AUTH_INHERITANCE_PATH = "agents.defaults.authInheritance";
 
@@ -16,12 +16,12 @@ function explicitlySetsAuthInheritance(explicitSetPaths?: readonly (readonly str
 }
 
 export function prepareAuthInheritanceOwnerForWrite(params: {
-  currentConfig: AurotroneConfig;
-  targetConfig: AurotroneConfig;
+  currentConfig: MaxConfig;
+  targetConfig: MaxConfig;
   writesOwnershipTopology: boolean;
   explicitSetPaths?: readonly (readonly string[])[];
   env?: NodeJS.ProcessEnv;
-}): { config: AurotroneConfig; insertedPaths: string[][] } {
+}): { config: MaxConfig; insertedPaths: string[][] } {
   if (!params.writesOwnershipTopology || explicitlySetsAuthInheritance(params.explicitSetPaths)) {
     return { config: params.targetConfig, insertedPaths: [] };
   }

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { compileMemoryWikiVault, refreshMemoryWikiIndexesAfterImport } from "./compile.js";
 import { loadMemoryWikiCompiledCache, readMemoryWikiDashboardState } from "./compiled-cache.js";
@@ -71,7 +71,7 @@ describe("compileMemoryWikiVault", () => {
     const normal = await compileMemoryWikiVault(config);
     expect(normal.updatedFiles).toContain(sourcePath);
     await expect(fs.readFile(sourcePath, "utf8")).resolves.toContain(
-      "<!-- aurotrone:wiki:related:start -->",
+      "<!-- max:wiki:related:start -->",
     );
     await expect(fs.readFile(sourcePath, "utf8")).resolves.toContain(notesLine);
   });

@@ -1,6 +1,6 @@
-import { stableStringify } from "@aurotrone/normalization-core";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { stableStringify } from "@max/normalization-core";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { z } from "zod";
 import { decodeNodeInvokeParams as decodeRequest } from "../node-host/invoke-payload.js";
 import { parseWorkerLaunchPlan } from "./launch-descriptor.js";
@@ -15,7 +15,7 @@ const NODE_WORKER_STATUS_WAIT_MAX_MS = 20_000;
 const NODE_WORKER_RESULT_JSON_MAX_BYTES = 64 * 1024;
 const NODE_WORKER_ERROR_TEXT_MAX_BYTES = 4 * 1024;
 const NODE_WORKER_CONNECTION_FAILURE_CAUSE_MAX_BYTES = 64 * 1024;
-export const NODE_WORKER_CONNECTION_FAILURE_MESSAGE_TYPE = "aurotrone-worker-connection-failure-v1";
+export const NODE_WORKER_CONNECTION_FAILURE_MESSAGE_TYPE = "max-worker-connection-failure-v1";
 
 function isNonNegativeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;

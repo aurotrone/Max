@@ -1,4 +1,4 @@
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-types";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-types";
 import { vi } from "vitest";
 
 export function createModel(

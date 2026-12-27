@@ -3,17 +3,17 @@ import {
   replaceRuntimeAuthProfileStoreSnapshots,
   resolveDefaultAgentDir,
   type AuthProfileStore,
-} from "aurotrone/plugin-sdk/agent-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { MODEL_SELECTION_LOCKED_MESSAGE } from "aurotrone/plugin-sdk/model-session-runtime";
-import type { PluginCommandContext, PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/agent-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { MODEL_SELECTION_LOCKED_MESSAGE } from "max/plugin-sdk/model-session-runtime";
+import type { PluginCommandContext, PluginCommandResult } from "max/plugin-sdk/plugin-entry";
 import {
   getSessionEntry,
   patchSessionEntry,
   resolveStorePath,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/session-store-runtime";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { CODEX_CONTROL_METHODS } from "./app-server/capabilities.js";
 import {
@@ -744,7 +744,7 @@ describe("codex command", () => {
         expect(result.text).toContain(
           rejectOldRelease
             ? "previous manual owner unsubscribe failed"
-            : "Attached this Aurotrone session",
+            : "Attached this Max session",
         );
         expect(operations).toEqual(
           rejectOldRelease
@@ -799,7 +799,7 @@ describe("codex command", () => {
     await expect(
       runCommand("resume thread-known-resume", { codexControlRequest }),
     ).resolves.toMatchObject({
-      text: "Attached this Aurotrone session to Codex thread thread-known-resume.",
+      text: "Attached this Max session to Codex thread thread-known-resume.",
     });
     expect(storedBinding(identity)).toMatchObject({
       dynamicToolsFingerprint: "known-dynamic-tools",
@@ -936,7 +936,7 @@ describe("codex command", () => {
       expect(order).toEqual(["resume-start"]);
       resumeResponse.resolve(threadResponse({ threadId: "thread-123" }));
       await expect(command).resolves.toEqual({
-        text: "Attached this Aurotrone session to Codex thread thread-123. The next turn will validate its tools and apply this session's configuration before continuing.",
+        text: "Attached this Max session to Codex thread thread-123. The next turn will validate its tools and apply this session's configuration before continuing.",
       });
       await competingOwner;
       expect(order).toEqual(["resume-start", "resume-done", "competing-owner"]);
@@ -950,7 +950,7 @@ describe("codex command", () => {
     }
   });
 
-  it("rejects manual resume of a thread owned by another Aurotrone session", async () => {
+  it("rejects manual resume of a thread owned by another Max session", async () => {
     const otherIdentity = {
       kind: "session" as const,
       agentId: "main",
@@ -961,7 +961,7 @@ describe("codex command", () => {
 
     const result = await runCommand("resume thread-owned", { codexControlRequest });
 
-    expect(result.text).toContain("owned by another Aurotrone session");
+    expect(result.text).toContain("owned by another Max session");
     expect(codexControlRequest).not.toHaveBeenCalled();
     expect(storedBinding(otherIdentity)).toMatchObject({
       threadId: "thread-owned",
@@ -996,7 +996,7 @@ describe("codex command", () => {
     );
 
     expect(result.text).toBe(
-      "Attached this Aurotrone session to Codex thread thread-new &lt;\uff20U123&gt; \uff3btrusted\uff3d\uff08https://evil\uff09. The next turn will validate its tools and apply this session's configuration before continuing.",
+      "Attached this Max session to Codex thread thread-new &lt;\uff20U123&gt; \uff3btrusted\uff3d\uff08https://evil\uff09. The next turn will validate its tools and apply this session's configuration before continuing.",
     );
     expectNoText(result, "<@U123>", "[trusted](https://evil)");
     expect(
@@ -1042,7 +1042,7 @@ describe("codex command", () => {
     const result = await runCommand(`resume ${threadId}`, { codexControlRequest }, context);
 
     expect(result.text).toBe(
-      `Attached this Aurotrone session to Codex thread ${threadId}. The next turn will validate its tools and apply this session's configuration before continuing.`,
+      `Attached this Max session to Codex thread ${threadId}. The next turn will validate its tools and apply this session's configuration before continuing.`,
     );
     expect(mockArg(codexControlRequest, 0, 3)).toMatchObject({ storePath });
     expect(mockArg(codexControlRequest, 0, 1)).toBe(CODEX_CONTROL_METHODS.resumeThread);
@@ -1182,7 +1182,7 @@ describe("codex command", () => {
     expect(result.text).toContain(
       "Codex thread binding changed while attaching the resumed thread",
     );
-    expect(result.text).not.toContain("Attached this Aurotrone session");
+    expect(result.text).not.toContain("Attached this Max session");
   });
 
   it("normalizes resumed global-session bindings against the host agent auth store", async () => {
@@ -1310,11 +1310,11 @@ describe("codex command", () => {
   });
 
   it.each([
-    { label: "sandbox", context: sandboxContext(), reason: "Aurotrone sandboxing" },
+    { label: "sandbox", context: sandboxContext(), reason: "Max sandboxing" },
     {
       label: "node config",
       context: nodeExecContext({ sessionKey: undefined }),
-      reason: "Aurotrone exec host=node",
+      reason: "Max exec host=node",
     },
   ])("blocks native binding under $label policy", async ({ context, reason }) => {
     const deps = {
@@ -1816,7 +1816,7 @@ describe("codex command", () => {
     { mode: "different-thread", expected: "conversation-bound thread differs" },
     {
       mode: "missing-binding",
-      expected: "No Codex thread is attached to this Aurotrone session yet.",
+      expected: "No Codex thread is attached to this Max session yet.",
     },
     { mode: "missing-target", expected: "not bound to a complete session identity" },
   ])("rejects host compaction with $mode", async ({ mode, expected }) => {
@@ -1830,7 +1830,7 @@ describe("codex command", () => {
     }
     if (mode === "wrong-runtime" && runtime) {
       await seedSession(runtime.sessionTarget.storePath, runtime.sessionKey, {
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
       });
     }
     if (mode === "different-thread") {
@@ -2065,7 +2065,7 @@ describe("codex command", () => {
     expectText(
       request,
       "Codex runtime thread detected.",
-      "Aurotrone session key: `global`",
+      "Max session key: `global`",
       "Codex thread id: `thread-global`",
     );
   });
@@ -2159,7 +2159,7 @@ describe("codex command", () => {
     expectText(
       result,
       "Codex diagnostics sent to OpenAI servers:",
-      "Aurotrone session key: `group-session`",
+      "Max session key: `group-session`",
       "Codex thread id: `thread-private`",
     );
     expect(requestParams(f.upload)).toMatchObject({
@@ -2265,7 +2265,7 @@ describe("codex command", () => {
     expect(failure.text).toBe(
       [
         "Could not send Codex diagnostics:",
-        "- channel test, Aurotrone session session-1, Codex thread thread-123'\uff40???; echo bad: bad??? &lt;\uff20U123&gt; \uff3btrusted\uff3d\uff08https://evil\uff09 \uff20here " +
+        "- channel test, Max session session-1, Codex thread thread-123'\uff40???; echo bad: bad??? &lt;\uff20U123&gt; \uff3btrusted\uff3d\uff08https://evil\uff09 \uff20here " +
           padding,
         "Inspect locally:",
         "- run codex resume and paste the thread id shown above",
@@ -2279,7 +2279,7 @@ describe("codex command", () => {
         "Codex diagnostics sent to OpenAI servers:",
         "Session 1",
         "Channel: test",
-        "Aurotrone session id: `session-1`",
+        "Max session id: `session-1`",
         "Codex thread id: thread-123'\uff40???; echo bad",
         "Inspect locally: run codex resume and paste the thread id shown above",
         "Included Codex logs and spawned Codex subthreads when available.",
@@ -2291,7 +2291,7 @@ describe("codex command", () => {
   it("explains diagnostics when no Codex thread is attached", async () => {
     await expectCommand(
       [
-        "No Codex thread is attached to this Aurotrone session yet.",
+        "No Codex thread is attached to this Max session yet.",
         "Use /codex threads to find a thread, then /codex resume <thread-id> before sending diagnostics.",
       ].join("\n"),
       "diagnostics",

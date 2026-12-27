@@ -1,4 +1,4 @@
-import type { markdownToIRWithMeta } from "aurotrone/plugin-sdk/text-chunking";
+import type { markdownToIRWithMeta } from "max/plugin-sdk/text-chunking";
 import { TextStyle, type Style } from "./zca-constants.js";
 
 export type MarkdownIRWithMetadata = ReturnType<typeof markdownToIRWithMeta>["ir"];

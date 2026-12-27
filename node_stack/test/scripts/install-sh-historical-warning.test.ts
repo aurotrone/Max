@@ -12,7 +12,7 @@ const end = runner.indexOf("\nrun_npm_global_smoke()", callerStart);
 const functions = runner.slice(start < 0 ? callerStart : start, end);
 const verifyPath = path.resolve("scripts/docker/install-sh-common/cli-verify.sh");
 const warning = (written: string, running: string) =>
-  `Your Aurotrone config was written by version ${written}, but this command is running ${running}.`;
+  `Your Max config was written by version ${written}, but this command is running ${running}.`;
 const historicalWarning = warning("2026.9.5", "2026.9.4");
 const posixIt = process.platform === "win32" ? it.skip : it;
 type VersionField = "freshVersion" | "manifestVersion" | "afterVersion" | "beforeVersion";
@@ -35,29 +35,29 @@ function runFixture(options: Fixture = {}) {
   const baseline = options.baseline ?? "2026.9.4";
   const bin = path.join(root, "bin");
   const npmRoot = path.join(root, "global");
-  const packageRoot = path.join(npmRoot, "aurotrone");
+  const packageRoot = path.join(npmRoot, "max");
   mkdirSync(bin);
   mkdirSync(packageRoot, { recursive: true });
-  const cli = path.join(packageRoot, "aurotrone.mjs");
+  const cli = path.join(packageRoot, "max.mjs");
   const body = `#!/usr/bin/env bash
 case "$1" in
   update) cat "$PAYLOAD"; printf '%s\\n' "$UPDATE_WARNING" >&2; exit "$UPDATE_EXIT" ;;
-  --version) printf 'Aurotrone %s\\n' "$FRESH_VERSION"; printf '%s' "$FRESH_WARNING" >&2; exit "$FRESH_EXIT" ;;
+  --version) printf 'Max %s\\n' "$FRESH_VERSION"; printf '%s' "$FRESH_WARNING" >&2; exit "$FRESH_EXIT" ;;
   --help) printf 'fresh-help\\n' >> "$HELP_MARKER" ;;
   *) exit 90 ;;
 esac
 `;
   writeFileSync(cli, body, { mode: 0o755 });
   if (options.foreignPath) {
-    writeFileSync(path.join(bin, "aurotrone"), body, { mode: 0o755 });
+    writeFileSync(path.join(bin, "max"), body, { mode: 0o755 });
   } else {
-    symlinkSync(cli, path.join(bin, "aurotrone"));
+    symlinkSync(cli, path.join(bin, "max"));
   }
   const json = (file: string, value: unknown) => writeFileSync(file, JSON.stringify(value));
   json(path.join(packageRoot, "package.json"), {
-    name: options.manifestName ?? "aurotrone",
+    name: options.manifestName ?? "max",
     version: options.manifestVersion ?? expected,
-    bin: { aurotrone: "aurotrone.mjs" },
+    bin: { max: "max.mjs" },
   });
   mkdirSync(path.join(packageRoot, "dist"));
   json(path.join(packageRoot, "dist/build-info.json"), {
@@ -71,7 +71,7 @@ esac
     after: { version: options.afterVersion ?? expected, buildId: "candidate" },
     steps: [
       { name: "global update", exitCode: options.globalExit ?? 0, command: `npm install ${url}` },
-      { name: "aurotrone doctor", exitCode: 0 },
+      { name: "max doctor", exitCode: 0 },
     ],
   });
   const command = `set -euo pipefail
@@ -87,7 +87,7 @@ run_update_candidate "$BASELINE" applied --no-restart
     env: {
       PATH: `${bin}:${process.env.PATH ?? ""}`,
       HOME: root,
-      PACKAGE_NAME: "aurotrone",
+      PACKAGE_NAME: "max",
       UPDATE_EXPECT_VERSION: expected,
       UPDATE_TAG_URL: url,
       BASELINE: baseline,
@@ -106,7 +106,7 @@ run_update_candidate "$BASELINE" applied --no-restart
 posixIt("accepts historical 9.4 warning only after the fresh CLI and global package agree", () => {
   const result = runFixture();
   expect(result.status, result.stderr).toBe(0);
-  expect(result.stdout).toContain("cli=aurotrone installed=2026.9.5 expected=2026.9.5");
+  expect(result.stdout).toContain("cli=max installed=2026.9.5 expected=2026.9.5");
   expect(result.stderr).toContain("fresh PATH and global install verified as 2026.9.5");
   expect(result.stderr).toContain(historicalWarning);
 });

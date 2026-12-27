@@ -1,5 +1,5 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 
 type EmptyAssistantTurnLike = {
   content?: unknown;

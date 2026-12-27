@@ -5,7 +5,7 @@ description: Retained directory, regular-file and symlink publication with atomi
 
 # One-way retained entry publication
 
-`retainEntryForPublication` from `@aurotrone/fs-safe/advanced` admits an existing
+`retainEntryForPublication` from `@max/fs-safe/advanced` admits an existing
 directory, single-link regular file or single-link symlink for a **one-way, native no-replace rename**.
 It retains both parent directories and the source object. It never reverses a
 move, unlinks a name, removes a tree, or copies across filesystems.
@@ -27,7 +27,7 @@ import {
   retainEntryForPublication,
   type RetainEntryForPublicationOptions,
   type EntryPublicationResult,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 
 function publishManagedEntry(options: RetainEntryForPublicationOptions): EntryPublicationResult {
   const publication = retainEntryForPublication(options);

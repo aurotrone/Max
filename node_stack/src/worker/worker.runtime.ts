@@ -20,7 +20,7 @@ import { isPathInside } from "../infra/path-guards.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import { getProcessSupervisor } from "../process/supervisor/index.js";
 import { supportsNodeWorkerProcessOwner } from "../process/supervisor/service-child-protocol.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import type { WorkerBrowserRuntime } from "./browser-runtime.js";
 import { createWorkerTurnSteeringSource } from "./embedded-agent-steering.js";
 import { prepareWorkerGitHubEnvironment } from "./github-binding.runtime.js";
@@ -71,10 +71,10 @@ export async function createWorkerRuntimeEnvironment(sessionId: string) {
   if (process.env.IDENTITY_HEADER) {
     registerSecretValueForRedaction(process.env.IDENTITY_HEADER);
   }
-  const stateDir = await mkdtemp(path.join(tmpdir(), "aurotrone-worker-"));
+  const stateDir = await mkdtemp(path.join(tmpdir(), "max-worker-"));
   await chmod(stateDir, 0o700);
-  const previousStateDir = process.env.AUROTRONE_STATE_DIR;
-  const previousConfigPath = process.env.AUROTRONE_CONFIG_PATH;
+  const previousStateDir = process.env.MAX_STATE_DIR;
+  const previousConfigPath = process.env.MAX_CONFIG_PATH;
   const scopeKey = `worker:${sessionId}`;
   const cleanupScope = getProcessSupervisor().acquireScopeCleanup(scopeKey, {
     processTree:
@@ -84,8 +84,8 @@ export async function createWorkerRuntimeEnvironment(sessionId: string) {
         ? "owned-only"
         : "transport-only",
   });
-  process.env.AUROTRONE_STATE_DIR = stateDir;
-  process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
+  process.env.MAX_STATE_DIR = stateDir;
+  process.env.MAX_CONFIG_PATH = path.join(stateDir, "max.json");
   let closing: Promise<void> | undefined;
   return {
     stateDir,
@@ -96,20 +96,20 @@ export async function createWorkerRuntimeEnvironment(sessionId: string) {
         if (failed?.status === "rejected") {
           throw failed.reason;
         }
-        const { closeAurotroneStateDatabaseByPathAsync } =
-          await import("../state/aurotrone-state-db-cache.js");
-        await closeAurotroneStateDatabaseByPathAsync(
-          resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
+        const { closeMaxStateDatabaseByPathAsync } =
+          await import("../state/max-state-db-cache.js");
+        await closeMaxStateDatabaseByPathAsync(
+          resolveMaxStateSqlitePath({ MAX_STATE_DIR: stateDir }),
         );
         if (previousStateDir === undefined) {
-          delete process.env.AUROTRONE_STATE_DIR;
+          delete process.env.MAX_STATE_DIR;
         } else {
-          process.env.AUROTRONE_STATE_DIR = previousStateDir;
+          process.env.MAX_STATE_DIR = previousStateDir;
         }
         if (previousConfigPath === undefined) {
-          delete process.env.AUROTRONE_CONFIG_PATH;
+          delete process.env.MAX_CONFIG_PATH;
         } else {
-          process.env.AUROTRONE_CONFIG_PATH = previousConfigPath;
+          process.env.MAX_CONFIG_PATH = previousConfigPath;
         }
         await rm(stateDir, { recursive: true, force: true });
       })().catch((error: unknown) => {

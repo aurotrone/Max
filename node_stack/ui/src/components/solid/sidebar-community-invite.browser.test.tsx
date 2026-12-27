@@ -32,7 +32,7 @@ it("offers safe community links and dismisses permanently with the keyboard", as
   const close = page.getByRole("button", { name: "Dismiss and don't show again" });
   const links = [...view.container.querySelectorAll<HTMLAnchorElement>(".invite__cta")];
   expect(links.map((link) => [link.textContent, link.href])).toEqual([
-    ["Join Discord", "https://aurotrone.ai/discord?from=aurotrone-app-community"],
+    ["Join Discord", "https://max.ai/discord?from=max-app-community"],
   ]);
   for (const link of links) {
     expect(link.target).toBe("_blank");

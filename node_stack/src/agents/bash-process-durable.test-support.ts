@@ -37,13 +37,13 @@ import {
   recordAgentDatabaseAdmissions,
 } from "../state/agent-database-admission.js";
 import { withAgentDatabasePreparationContext } from "../state/agent-database-preparation-context.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { createDurableProcessStore } from "./bash-durable-process-store.js";
 import {
   captureExecRequestCancellation,
@@ -124,7 +124,7 @@ async function readRetiredOutput(key: string | undefined): Promise<string | unde
 
 const managerSource = `#!${process.execPath}
 const fs = require('node:fs');
-const file = process.env.AUROTRONE_DURABLE_MANAGER_FIXTURE;
+const file = process.env.MAX_DURABLE_MANAGER_FIXTURE;
 fs.appendFileSync(file + '.parents', process.ppid + '\\n');
 const args = process.argv.slice(2);
 const read = () => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -170,10 +170,10 @@ type ManagerRecord = {
 };
 
 async function scenario(
-  run: (state: AurotroneTestState, managerFile: string) => Promise<void>,
+  run: (state: MaxTestState, managerFile: string) => Promise<void>,
   { ordinaryExec = false } = {},
 ) {
-  await withAurotroneTestState({ label: "durable-registry" }, async (state) => {
+  await withMaxTestState({ label: "durable-registry" }, async (state) => {
     const bin = state.path("systemd-bin");
     const managerFile = state.path("systemd-manager-fixture.json");
     await fs.mkdir(bin);
@@ -184,9 +184,9 @@ async function scenario(
       {
         PATH: `${bin}${path.delimiter}${process.env.PATH ?? "/usr/bin:/bin"}`,
         SHELL: "/bin/sh",
-        AUROTRONE_EXEC_SHELL_SNAPSHOT: "0",
-        AUROTRONE_CHILD_OOM_SCORE_ADJ: "0",
-        AUROTRONE_DURABLE_MANAGER_FIXTURE: managerFile,
+        MAX_EXEC_SHELL_SNAPSHOT: "0",
+        MAX_CHILD_OOM_SCORE_ADJ: "0",
+        MAX_DURABLE_MANAGER_FIXTURE: managerFile,
         XDG_RUNTIME_DIR: state.path("runtime"),
         DBUS_SESSION_BUS_ADDRESS: "unix:path=synthetic-user-manager",
       },
@@ -194,8 +194,8 @@ async function scenario(
         const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
         try {
           setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
-          openAurotroneStateDatabase({ env: state.env });
-          const agent = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+          openMaxStateDatabase({ env: state.env });
+          const agent = openMaxAgentDatabase({ agentId: "main", env: state.env });
           writeSessionEntry(agent, sessionKey, { sessionId, updatedAt: Date.now() });
           const broker = createSpawnBrokerHost();
           try {
@@ -232,7 +232,7 @@ async function scenario(
 }
 
 async function launch(
-  state: AurotroneTestState,
+  state: MaxTestState,
   notifyOnExit: boolean,
   signal?: AbortSignal,
   title?: string,
@@ -994,10 +994,10 @@ void it("runs a service ordinarily where a durable unit cannot keep its contract
 });
 
 void it("wakes a restored hidden worker only when it yielded on the command", async () => {
-  await withAurotroneTestState({ label: "durable-yielded-worker" }, async (state) => {
+  await withMaxTestState({ label: "durable-yielded-worker" }, async (state) => {
     setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
-    openAurotroneStateDatabase({ env: state.env });
-    const agent = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+    openMaxStateDatabase({ env: state.env });
+    const agent = openMaxAgentDatabase({ agentId: "main", env: state.env });
     for (const [kind, pauseReason, wakes] of [
       ["yielded", "sessions_yield", true],
       ["running", undefined, false],

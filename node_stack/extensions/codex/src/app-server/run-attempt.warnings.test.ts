@@ -1,5 +1,5 @@
 import path from "node:path";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
 import { expect, it, vi } from "vitest";
 import { createNativeCommandItem } from "./event-projector-command.test-support.js";
 import { CodexEventProjection } from "./event-projector-events.js";
@@ -300,7 +300,7 @@ it.skipIf(process.platform !== "linux").each([
       .filter((event) => event.stream === "notice" && event.data.message?.includes("Bubblewrap"));
     expect(warnings).toHaveLength(warn ? 1 : 0);
     if (warn) {
-      expect(warnings[0].data.message).toContain("aurotrone doctor");
+      expect(warnings[0].data.message).toContain("max doctor");
     }
     expect(attempt.assistantTexts).toContain("Probe finished.");
   },

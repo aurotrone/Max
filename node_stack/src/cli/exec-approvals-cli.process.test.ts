@@ -7,9 +7,9 @@ import { getCliProcessTestTimeout, runCliProcessChild } from "./cli-process-chil
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function runApprovalsCliProcess(args: string[]) {
-  const root = tempDirs.make("aurotrone-approvals-process-");
+  const root = tempDirs.make("max-approvals-process-");
   const stateDir = path.join(root, "state");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   const { mkdir } = await import("node:fs/promises");
   await mkdir(stateDir, { recursive: true });
   await writeFixtureJson(configPath, { logging: { consoleStyle: "json", level: "silent" } });
@@ -23,11 +23,11 @@ async function runApprovalsCliProcess(args: string[]) {
       NODE_ENV: undefined,
       NODE_OPTIONS: undefined,
       NODE_USE_SYSTEM_CA: "1",
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_NO_RESPAWN: "1",
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_SKIP_CHANNELS: "1",
+      MAX_CONFIG_PATH: configPath,
+      MAX_NO_RESPAWN: "1",
+      MAX_STATE_DIR: stateDir,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_SKIP_CHANNELS: "1",
       VITEST: undefined,
     },
   });

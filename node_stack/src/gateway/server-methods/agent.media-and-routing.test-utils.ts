@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
@@ -57,7 +57,7 @@ function captureFreshWrite(sessionKey: string, createEntry: () => Record<string,
 }
 
 describe("gateway agent handler", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-gateway-agent-media-routing-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "max-gateway-agent-media-routing-");
   afterEach(describe0AfterEach0);
 
   it.each([

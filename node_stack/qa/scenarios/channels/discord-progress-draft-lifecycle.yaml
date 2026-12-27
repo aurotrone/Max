@@ -15,7 +15,7 @@ scenario:
           model:
             fallbacks: []
   regressionRefs:
-    - aurotrone/aurotrone#124972
+    - max/Max#124972
   objective: Verify Discord retires successful progress drafts without altering the final and retains failed-turn drafts as diagnostic context.
   successCriteria:
     - A tool-using turn creates a visible Discord progress draft while the tool is running.

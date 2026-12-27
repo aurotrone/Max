@@ -12,7 +12,7 @@ type AgentDeletionAuthorityHarness = {
     >;
     writeConfigFile: Mock<(nextConfig?: unknown, writeOptions?: unknown) => Promise<void>>;
     unregisterResolvedAgentDir: Mock<(params: { agentId: string; agentDir: string }) => boolean>;
-    closeAurotroneAgentDatabaseByPath: Mock<
+    closeMaxAgentDatabaseByPath: Mock<
       (pathname?: string, expectedAgentId?: string) => boolean
     >;
     assertAgentDeletionCurrentFinal: Mock<() => void>;
@@ -31,11 +31,11 @@ export function registerAgentDeletionAuthorityTests({
   it("removes only the deleted agent's authority before committing its roster removal", async () => {
     const memoryOwner = memorySessionActorOwners.get({
       agentId: "test-agent",
-      path: "/agents/test-agent/incognito-aurotrone-agent.sqlite",
+      path: "/agents/test-agent/incognito-max-agent.sqlite",
     });
     const survivor = memorySessionActorOwners.get({
       agentId: "other-agent",
-      path: "/agents/other-agent/incognito-aurotrone-agent.sqlite",
+      path: "/agents/other-agent/incognito-max-agent.sqlite",
     });
     const authority = { assertCurrent() {}, authorize() {} };
     const sessionKey = "agent:test-agent:dashboard:incognito-deletion";
@@ -94,7 +94,7 @@ export function registerAgentDeletionAuthorityTests({
       events.push("directory");
       return true;
     });
-    mocks.closeAurotroneAgentDatabaseByPath.mockImplementation(() => {
+    mocks.closeMaxAgentDatabaseByPath.mockImplementation(() => {
       events.push("database");
       return true;
     });
@@ -138,8 +138,8 @@ export function registerAgentDeletionAuthorityTests({
       expect.any(Function),
       expect.objectContaining({ assertCurrentHost: mocks.assertAgentDeletionCurrent }),
     );
-    expect(mocks.closeAurotroneAgentDatabaseByPath).toHaveBeenCalledWith(
-      "/agents/test-agent/aurotrone-agent.sqlite",
+    expect(mocks.closeMaxAgentDatabaseByPath).toHaveBeenCalledWith(
+      "/agents/test-agent/max-agent.sqlite",
       "test-agent",
     );
     expect(mocks.beginAgentDeletionFinish).toHaveBeenCalledWith({ unregisterDatabases: true });

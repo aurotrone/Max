@@ -1,7 +1,7 @@
 import {
   normalizeOptionalString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { GatewayClient } from "./server-methods/types.js";
 
 export type ControlPlaneActor = {

@@ -1,4 +1,4 @@
-import { AsyncWorkScope } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { AsyncWorkScope } from "max/plugin-sdk/concurrency-runtime";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { BrowserStatus, ProfileStatus } from "../browser/client.js";
 import {
@@ -145,7 +145,7 @@ describe("browser manage output", () => {
       excludes: ["userDataDir:"],
     },
     {
-      overrides: { driver: "aurotrone", transport: "cdp", graphics: graphics({}) },
+      overrides: { driver: "max", transport: "cdp", graphics: graphics({}) },
       includes: ["graphics: hardware; renderer ANGLE (Intel); backend (gl=angle,angle=metal)"],
       excludes: [],
     },
@@ -245,7 +245,7 @@ describe("browser manage output", () => {
       "__exit__:1",
     );
 
-    expect(capture.runtimeErrors.at(-1)).toContain("--driver must be aurotrone or existing-session");
+    expect(capture.runtimeErrors.at(-1)).toContain("--driver must be max or existing-session");
     expect(gateway).not.toHaveBeenCalled();
   });
 
@@ -253,8 +253,8 @@ describe("browser manage output", () => {
     {
       status: "warn",
       summary: "running 2.0.0; bundled 2.2.0 (mismatch)",
-      fixHint: "Reload the Aurotrone extension.",
-      line: "WARN extension-version: running 2.0.0; bundled 2.2.0 (mismatch); Reload the Aurotrone extension.",
+      fixHint: "Reload the Max extension.",
+      line: "WARN extension-version: running 2.0.0; bundled 2.2.0 (mismatch); Reload the Max extension.",
     },
     {
       status: "info",
@@ -295,8 +295,8 @@ describe("browser manage output", () => {
       {
         checks: [],
         status: makeStatus({
-          profile: "aurotrone",
-          driver: "aurotrone",
+          profile: "max",
+          driver: "max",
           transport: "cdp",
           graphics: graphics({
             acceleration: "software",
@@ -323,7 +323,7 @@ describe("browser manage output", () => {
         checks: [],
         status: {
           enabled: false,
-          profile: "aurotrone",
+          profile: "max",
           transport: "cdp",
           running: false,
         },
@@ -361,7 +361,7 @@ describe("browser manage output", () => {
     expect(output).toContain(
       "FAIL gateway: Gateway auth SecretRef is unavailable in this command path",
     );
-    expect(output).toContain("AUROTRONE_GATEWAY_TOKEN");
+    expect(output).toContain("MAX_GATEWAY_TOKEN");
     expect(output).not.toContain("GatewaySecretRefUnavailableError");
     expectHumanOutput(1);
   });

@@ -5,7 +5,7 @@ import type { RuntimeParityUsage } from "./runtime-parity-usage.js";
 export type QaRuntimeParityCacheUsage = ReturnType<typeof summarizeRuntimeParityCacheUsage>;
 
 type QaRuntimeParityCacheScenario = {
-  aurotroneUsage: QaRuntimeParityCacheUsage | null;
+  maxUsage: QaRuntimeParityCacheUsage | null;
   codexUsage: QaRuntimeParityCacheUsage | null;
 };
 
@@ -43,7 +43,7 @@ export function aggregateRuntimeParityCacheUsage(
   runtime: RuntimeId,
 ): QaRuntimeParityCacheUsage | null {
   const captures = scenarios.flatMap((scenario) => {
-    const usage = runtime === "aurotrone" ? scenario.aurotroneUsage : scenario.codexUsage;
+    const usage = runtime === "max" ? scenario.maxUsage : scenario.codexUsage;
     return usage === null ? [] : [usage];
   });
   if (captures.length === 0) {

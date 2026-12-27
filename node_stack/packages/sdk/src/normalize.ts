@@ -1,10 +1,10 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "@max/normalization-core/string-coerce";
 import { resolveSdkLifecycleEventType } from "./run-terminal.js";
-import type { GatewayEvent, JsonObject, AurotroneEvent, AurotroneEventType } from "./types.js";
+import type { GatewayEvent, JsonObject, MaxEvent, MaxEventType } from "./types.js";
 
-function normalizeAgentEventType(payload: JsonObject): AurotroneEventType {
+function normalizeAgentEventType(payload: JsonObject): MaxEventType {
   const stream = payload.stream;
   const data = asRecord(payload.data);
   const { phase, status } = data;
@@ -49,7 +49,7 @@ function normalizeAgentEventType(payload: JsonObject): AurotroneEventType {
   return "raw";
 }
 
-function normalizeNamedEventType(event: string, payload: JsonObject): AurotroneEventType {
+function normalizeNamedEventType(event: string, payload: JsonObject): MaxEventType {
   switch (event) {
     case "agent":
       return normalizeAgentEventType(payload);
@@ -78,7 +78,7 @@ function normalizeNamedEventType(event: string, payload: JsonObject): AurotroneE
   }
 }
 
-export function normalizeGatewayEvent(event: GatewayEvent): AurotroneEvent {
+export function normalizeGatewayEvent(event: GatewayEvent): MaxEvent {
   const payload = asRecord(event.payload);
   const runId = readNonEmptyString(payload.runId);
   const sessionId = readNonEmptyString(payload.sessionId);

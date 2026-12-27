@@ -1,5 +1,5 @@
 ---
-summary: "Adds Copilot Proxy model provider support to Aurotrone."
+summary: "Adds Copilot Proxy model provider support to Max."
 read_when:
   - You are installing, configuring, or auditing the copilot-proxy plugin
 title: "Copilot Proxy plugin reference"
@@ -7,15 +7,15 @@ title: "Copilot Proxy plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Adds Copilot Proxy model provider support to Aurotrone.
+Adds Copilot Proxy model provider support to Max.
 
 ## Distribution
 
-- Package: `@aurotrone/copilot-proxy`
-- Install route: included in Aurotrone
+- Package: `@max/copilot-proxy`
+- Install route: included in Max
 
 ## Surface
 

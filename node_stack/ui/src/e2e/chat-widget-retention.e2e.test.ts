@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { buildWidgetDocument } from "../../../src/canvas/wrap.js";
 import { createNestedToolActivity } from "../../../src/sessions/nested-tool-activity.js";
@@ -29,7 +29,7 @@ const userPrompt = (content: string, id: string, runId: string, at: number) => (
   role: "user",
   content,
   timestamp: at,
-  __aurotrone: { id, seq: 1, idempotencyKey: `${runId}:user` },
+  __max: { id, seq: 1, idempotencyKey: `${runId}:user` },
 });
 
 suite.define(() => {
@@ -40,7 +40,7 @@ suite.define(() => {
       const sessionKey = "agent:main:dashboard:widget-retention";
       const runId = "widget-run";
       const docId = "cv_retained_counter";
-      const documentUrl = `/__aurotrone__/canvas/documents/${docId}/index.html`;
+      const documentUrl = `/__max__/canvas/documents/${docId}/index.html`;
       const startedAt = Date.now() - 1_000;
       const messages = [
         userPrompt("Show preview.", "widget-prompt", runId, startedAt),
@@ -53,14 +53,14 @@ suite.define(() => {
             { type: "toolCall", id: "show-preview", name: "show_widget", arguments: {} },
           ],
           timestamp: startedAt + 1,
-          __aurotrone: { id: "widget-call", seq: 2, runId },
+          __max: { id: "widget-call", seq: 2, runId },
         },
         {
           role: "toolResult",
           toolCallId: "show-preview",
           toolName: "show_widget",
           timestamp: startedAt + 2,
-          __aurotrone: { id: "widget-result", seq: 3, runId },
+          __max: { id: "widget-result", seq: 3, runId },
           content: JSON.stringify({
             kind: "canvas",
             view: { backend: "canvas", id: docId, url: documentUrl },
@@ -90,7 +90,7 @@ suite.define(() => {
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
       await page.getByRole("button", { name: "Stop", exact: true }).waitFor();
 
-      const widgets = page.locator(".chat-thread aurotrone-canvas-widget-view");
+      const widgets = page.locator(".chat-thread max-canvas-widget-view");
       const outer = widgets.locator("iframe");
       const inner = outer.contentFrame().frameLocator("iframe");
       const countButton = inner.getByRole("button", { name: "Count", exact: true });
@@ -117,7 +117,7 @@ suite.define(() => {
           },
         ],
         timestamp: startedAt + 3,
-        __aurotrone: { id: "widget-final", seq: 4, runId, runTerminal: true },
+        __max: { id: "widget-final", seq: 4, runId, runTerminal: true },
       };
       await gateway.setHistoryMessages([...messages, finalMessage]);
       await gateway.emitGatewayEvent("session.message", {
@@ -193,7 +193,7 @@ suite.define(() => {
         const docId = "cv_nested_counter";
         const parentToolCallId = "call_widget|fc_widget";
         const nestedToolCallId = "tool_call:call_widget_fc_widget:scope:show_widget:1";
-        const documentUrl = `/__aurotrone__/canvas/documents/${docId}/index.html`;
+        const documentUrl = `/__max__/canvas/documents/${docId}/index.html`;
         const result = {
           kind: "canvas",
           view: { backend: "canvas", id: docId, url: documentUrl, title: "Counter" },
@@ -239,7 +239,7 @@ suite.define(() => {
         });
         await tool("start", childCall, { args: { title: "Counter" } });
         await tool("result", childCall, { result: nestedResult });
-        const widgets = page.locator(".chat-thread aurotrone-canvas-widget-view");
+        const widgets = page.locator(".chat-thread max-canvas-widget-view");
         await expect.poll(() => widgets.count()).toBe(1);
         const inner = widgets.first().locator("iframe").contentFrame().frameLocator("iframe");
         const addButton = inner.getByRole("button", { name: "Add one", exact: true });
@@ -261,7 +261,7 @@ suite.define(() => {
             startedAt: startedAt + 900,
             timestamp: startedAt + 901,
           }),
-          __aurotrone: { id: "nested-result", seq: 2, runId },
+          __max: { id: "nested-result", seq: 2, runId },
         };
         const wrapper = {
           role: "toolResult",
@@ -269,7 +269,7 @@ suite.define(() => {
           toolName: "exec",
           ...wrapperResult,
           timestamp: startedAt + 1,
-          __aurotrone: { id: "wrapper-result", seq: 3, runId },
+          __max: { id: "wrapper-result", seq: 3, runId },
         };
         const canvasBlock = {
           type: "canvas",
@@ -278,11 +278,11 @@ suite.define(() => {
         const finalMessage = {
           role: "assistant",
           content: [text("Your counter is ready."), canvasBlock],
-          aurotroneDisplayContent: [canvasBlock],
+          maxDisplayContent: [canvasBlock],
           timestamp: startedAt + 901,
           idempotencyKey: runId,
           stopReason: "stop",
-          __aurotrone: { id: "nested-final", seq: 4, runId, runTerminal: true },
+          __max: { id: "nested-final", seq: 4, runId, runTerminal: true },
         };
         const history = prepareChatHistoryFixture([userMessage, nested, wrapper, finalMessage]);
         const setHistory = (...messages: Record<string, unknown>[]) =>
@@ -313,7 +313,7 @@ suite.define(() => {
           message: {
             role: "assistant",
             content: finalMessage.content,
-            aurotroneDisplayContent: finalMessage.aurotroneDisplayContent,
+            maxDisplayContent: finalMessage.maxDisplayContent,
             timestamp: startedAt + 902,
           },
         });

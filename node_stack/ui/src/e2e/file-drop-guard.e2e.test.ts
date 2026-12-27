@@ -86,8 +86,8 @@ suite.define(() => {
         await drag(message, "dragenter");
         await drag(message, "dragover");
         await expect.poll(() => shell.getAttribute("data-attachment-drop-active")).toBe("");
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
-          const stage = process.env.AUROTRONE_PROOF_STAGE ?? "after";
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
+          const stage = process.env.MAX_PROOF_STAGE ?? "after";
           const surface = page.locator(".new-session-page");
           const target =
             stage === "before" ? shell.locator(".new-session-page__context-tray") : input;
@@ -152,7 +152,7 @@ suite.define(() => {
       await composer.waitFor({ state: "visible", timeout: 10_000 });
       await composer.fill("draft survives stray drop");
 
-      const stray = await dropFile(page.locator("aurotrone-app-shell"), "stray-proof.txt");
+      const stray = await dropFile(page.locator("max-app-shell"), "stray-proof.txt");
 
       expect(stray).toEqual({
         draftUnchanged: true,

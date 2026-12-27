@@ -10,8 +10,8 @@ import {
 } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { stageSqliteTransactionState } from "../../infra/sqlite-post-commit.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
   copyTrajectoryLogForRepair,
   readTrajectoryLogSync,
@@ -49,7 +49,7 @@ import {
 import { deriveTranscriptPredicateFields } from "./transcript-predicate-fields.js";
 
 export function readSqliteSessionGenerationWindows(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionKeys: readonly string[],
   sessionIds: readonly string[],
 ): SqliteSessionGenerationWindow[] {
@@ -69,13 +69,13 @@ export function readSqliteSessionGenerationWindows(
 }
 
 function readSqliteSessionGenerationRows(
-  database: Pick<AurotroneAgentDatabase, "db" | "path">,
+  database: Pick<MaxAgentDatabase, "db" | "path">,
   sessionId: string,
 ) {
   const db = getSessionKysely(database.db);
   const log = isPostgresSqlConnection(database.db)
     ? undefined
-    : readTrajectoryLogSync(readAurotroneAgentDatabaseIdentity(database).canonicalPath, sessionId);
+    : readTrajectoryLogSync(readMaxAgentDatabaseIdentity(database).canonicalPath, sessionId);
   const trajectoryEvents = iterateSqliteQuerySync(
     database.db,
     db
@@ -125,31 +125,31 @@ function readSqliteSessionGenerationRows(
 }
 
 export function readSqliteSessionGenerationClaim(
-  database: Pick<AurotroneAgentDatabase, "db" | "path">,
+  database: Pick<MaxAgentDatabase, "db" | "path">,
   window: SqliteSessionGenerationWindow,
 ): SqliteSessionGenerationClaim {
   return readSqliteSessionGenerationFacts(database, window, true);
 }
 
 export function readSqliteSessionGenerationComparison(
-  database: Pick<AurotroneAgentDatabase, "db" | "path">,
+  database: Pick<MaxAgentDatabase, "db" | "path">,
   window: SqliteSessionGenerationWindow,
 ): SqliteSessionGenerationComparison {
   return readSqliteSessionGenerationFacts(database, window, false);
 }
 
 function readSqliteSessionGenerationFacts(
-  database: Pick<AurotroneAgentDatabase, "db" | "path">,
+  database: Pick<MaxAgentDatabase, "db" | "path">,
   window: SqliteSessionGenerationWindow,
   custody: true,
 ): SqliteSessionGenerationClaim;
 function readSqliteSessionGenerationFacts(
-  database: Pick<AurotroneAgentDatabase, "db" | "path">,
+  database: Pick<MaxAgentDatabase, "db" | "path">,
   window: SqliteSessionGenerationWindow,
   custody: false,
 ): SqliteSessionGenerationComparison;
 function readSqliteSessionGenerationFacts(
-  database: Pick<AurotroneAgentDatabase, "db" | "path">,
+  database: Pick<MaxAgentDatabase, "db" | "path">,
   window: SqliteSessionGenerationWindow,
   custody: boolean,
 ): SqliteSessionGenerationComparison | SqliteSessionGenerationClaim {
@@ -279,14 +279,14 @@ export function rehomeSqliteSessionGenerationWindow(
 }
 
 export function copySqliteSessionGenerationRows(params: {
-  destination: AurotroneAgentDatabase;
+  destination: MaxAgentDatabase;
   sessionId: string;
-  source: Pick<AurotroneAgentDatabase, "db" | "path">;
+  source: Pick<MaxAgentDatabase, "db" | "path">;
   sourceWindowPresent: boolean;
 }): void {
   if (
-    readAurotroneAgentDatabaseIdentity(params.source).identity ===
-    readAurotroneAgentDatabaseIdentity(params.destination).identity
+    readMaxAgentDatabaseIdentity(params.source).identity ===
+    readMaxAgentDatabaseIdentity(params.destination).identity
   ) {
     return;
   }
@@ -427,7 +427,7 @@ export function copySqliteSessionGenerationRows(params: {
       .where("session_id", "=", params.sessionId),
   );
   if (owner) {
-    const store = readAurotroneAgentDatabaseIdentity(params.destination).canonicalPath;
+    const store = readMaxAgentDatabaseIdentity(params.destination).canonicalPath;
     if (
       log &&
       !stageSqliteTransactionState(params.destination.db, {

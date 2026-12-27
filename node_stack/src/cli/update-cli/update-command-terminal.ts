@@ -273,7 +273,7 @@ export async function withUpdateCommandTerminalResult<T>(
             {
               readHistory: false,
               nextAction:
-                "Run aurotrone update status, then aurotrone update repair to inspect retained recovery.",
+                "Run max update status, then max update repair to inspect retained recovery.",
             },
           );
           throw new UpdateCommandFinalizedRecoveryFailure(result, 1, undefined, { cause: error });
@@ -531,7 +531,7 @@ export async function resolveSettledUpdateCommandResult(
   const failedStep: UpdateStepResult | undefined = settlementFailed
     ? {
         name: "update-executor-settlement",
-        command: "aurotrone update",
+        command: "max update",
         cwd: pendingResult.root ?? params.root,
         durationMs: 0,
         exitCode: 1,
@@ -577,7 +577,7 @@ export async function recordUpdatePackageCompletion(
   }
   const retention = {
     name: "package-backup-retention",
-    command: "aurotrone update",
+    command: "max update",
     cwd: result.root ?? params.root,
     durationMs: 0,
   };

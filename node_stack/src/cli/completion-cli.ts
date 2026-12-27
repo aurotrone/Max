@@ -62,7 +62,7 @@ export function registerCompletionCli(program: Command) {
     .addHelpText(
       "after",
       () =>
-        `\n${theme.muted("Docs:")} ${formatDocsLink("/cli/completion", "docs.aurotrone.ai/cli/completion")}\n`,
+        `\n${theme.muted("Docs:")} ${formatDocsLink("/cli/completion", "docs.max.ai/cli/completion")}\n`,
     )
     .addOption(
       new Option(
@@ -73,7 +73,7 @@ export function registerCompletionCli(program: Command) {
     .option("-i, --install", "Install completion script to shell profile")
     .option(
       "--write-state",
-      "Write completion scripts to $AUROTRONE_STATE_DIR/completions (no stdout)",
+      "Write completion scripts to $MAX_STATE_DIR/completions (no stdout)",
     )
     .option("-y, --yes", "Skip confirmation (non-interactive)", false)
     .action(async (options) => {
@@ -132,7 +132,7 @@ export function registerCompletionCli(program: Command) {
               : script;
           await publishOutputFileAtomically({
             filePath: resolveCompletionCachePath(writeShell, binName),
-            tempPrefix: ".aurotrone-completion-cache",
+            tempPrefix: ".max-completion-cache",
             writeTemp: async (tempPath) => {
               await fs.writeFile(tempPath, content, { encoding: "utf-8", flag: "wx" });
             },
@@ -364,7 +364,7 @@ Register-ArgumentCompleter -Native -CommandName ${rootCmd} -ScriptBlock {
     # Native completion includes the suffix after the cursor in both the word and AST.
     if ($hasCurrentWord -and $commandElements[-1].Extent.EndOffset -gt $cursorPosition) {
         $wordPrefix = $commandElements[-1].Extent.Text.Substring(0, $cursorPosition - $commandElements[-1].Extent.StartOffset)
-        $prefixAst = [System.Management.Automation.Language.Parser]::ParseInput("aurotrone $wordPrefix", [ref]$null, [ref]$null)
+        $prefixAst = [System.Management.Automation.Language.Parser]::ParseInput("max $wordPrefix", [ref]$null, [ref]$null)
         $commandElements[-1] = $prefixAst.EndBlock.Statements[0].PipelineElements[0].CommandElements[-1]
         $wordToComplete = if ($commandElements[-1] -is [System.Management.Automation.Language.StringConstantExpressionAst]) {
             $commandElements[-1].Value

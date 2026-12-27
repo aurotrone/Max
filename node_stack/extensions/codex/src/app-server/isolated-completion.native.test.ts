@@ -2,10 +2,10 @@ import { once } from "node:events";
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
-import type { Model } from "aurotrone/plugin-sdk/llm";
-import { getChildLogger, resetLogger, setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { type ClientOptions, WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
+import type { Model } from "max/plugin-sdk/llm";
+import { getChildLogger, resetLogger, setLoggerOverride } from "max/plugin-sdk/runtime-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { type ClientOptions, WebSocketServer } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { runCodexIsolatedCompletion } from "./isolated-completion.js";
 import { isolatedParams } from "./isolated-completion.params-test-support.js";
@@ -21,8 +21,8 @@ const transport = vi.hoisted(() => ({
   prompts: [] as string[],
 }));
 vi.unmock("node:child_process");
-vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (original) => {
-  const actual = await original<typeof import("aurotrone/plugin-sdk/websocket-runtime")>();
+vi.mock("max/plugin-sdk/websocket-runtime", async (original) => {
+  const actual = await original<typeof import("max/plugin-sdk/websocket-runtime")>();
   return {
     ...actual,
     WebSocket: class extends actual.WebSocket {
@@ -36,12 +36,12 @@ vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (original) => {
     },
   };
 });
-vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/fetch-runtime")>()),
+vi.mock("max/plugin-sdk/fetch-runtime", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/fetch-runtime")>()),
   createNodeProxyAgent: () => undefined,
 }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (original) => {
-  const actual = await original<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
+vi.mock("max/plugin-sdk/ssrf-runtime", async (original) => {
+  const actual = await original<typeof import("max/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     resolvePinnedHostnameWithPolicy: async () => ({ lookup: undefined }),
@@ -144,10 +144,10 @@ it.skipIf(process.platform === "win32")(
     await fs.mkdir(bin);
     await fs.symlink(process.execPath, path.join(bin, "node"));
     vi.stubEnv("PATH", bin);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("OPENAI_API_KEY", undefined);
     vi.stubEnv("CODEX_API_KEY", undefined);
-    vi.stubEnv("AUROTRONE_CODEX_APP_SERVER_BIN", undefined);
+    vi.stubEnv("MAX_CODEX_APP_SERVER_BIN", undefined);
     setManagedCodexPluginRoot(path.resolve("extensions/codex"));
     transport.models = [];
     transport.paths = [];

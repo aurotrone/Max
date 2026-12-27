@@ -19,7 +19,7 @@ export async function prepareNodeBootstrapInstallLock(
     await fs.mkdir(project);
     await fs.writeFile(
       path.join(project, "package.json"),
-      JSON.stringify({ private: true, dependencies: { aurotrone: "file:../node-runtime.tgz" } }),
+      JSON.stringify({ private: true, dependencies: { max: "file:../node-runtime.tgz" } }),
     );
     const env = {
       ...Object.fromEntries(

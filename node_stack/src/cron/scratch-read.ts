@@ -1,13 +1,13 @@
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import type { CronScratchReadCommand, CronScratchSnapshot } from "./scratch-contract.js";
 import { prepareMutableCronStoreKey } from "./store/paths.js";
 
 type CronScratchReadAdmission = {
-  context?: AurotroneStateWorkerContext;
+  context?: MaxStateWorkerContext;
   assertCurrent?: () => void;
   signal?: AbortSignal;
 };
@@ -15,10 +15,10 @@ type CronScratchReadAdmission = {
 export async function readCronScratchSnapshot(
   storePath: string,
   selector: CronScratchReadCommand["selector"],
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> = {},
   admission?: CronScratchReadAdmission,
 ): Promise<CronScratchSnapshot | undefined> {
-  const context = admission?.context ?? captureAurotroneStateWorkerContext(options);
+  const context = admission?.context ?? captureMaxStateWorkerContext(options);
   const selected = { ...selector };
   const storeKey = await prepareMutableCronStoreKey(storePath, context, options.env);
   return readCronScratchSnapshotByKey(storeKey, selected, options, { ...admission, context });
@@ -27,10 +27,10 @@ export async function readCronScratchSnapshot(
 export async function readCronScratchSnapshotByKey(
   storeKey: string,
   selector: CronScratchReadCommand["selector"],
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> = {},
   admission?: CronScratchReadAdmission,
 ): Promise<CronScratchSnapshot | undefined> {
-  const context = admission?.context ?? captureAurotroneStateWorkerContext(options);
+  const context = admission?.context ?? captureMaxStateWorkerContext(options);
   const command: CronScratchReadCommand = {
     type: "cron.scratch",
     storeKey,
@@ -45,9 +45,9 @@ export async function readCronScratchSnapshotByKey(
     context.admission.assertCurrent();
   };
   assertCurrent();
-  await runAurotroneStateWorkerOperation(context, async () => assertCurrent(), { assertCurrent });
+  await runMaxStateWorkerOperation(context, async () => assertCurrent(), { assertCurrent });
   assertCurrent();
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     command,
     { context, current: true, signal },

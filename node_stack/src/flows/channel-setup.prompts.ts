@@ -14,7 +14,7 @@ import {
 import type { ChannelChoice } from "../commands/onboard-types.js";
 import { parseAccountQualifiedCommandOwner } from "../config/command-owner-selectors.js";
 import type { DmPolicy } from "../config/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "../routing/session-key.js";
 import { t } from "../wizard/i18n/index.js";
 import type { WizardPrompter, WizardSelectOption } from "../wizard/prompts.js";
@@ -26,11 +26,11 @@ export function formatAccountLabel(accountId: string): string {
 }
 
 export async function maybeConfigureCommandOwner(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channels: Array<{ id: ChannelChoice; label: string; accountId: string }>;
   prompter: WizardPrompter;
   operatorProfile?: SetupChannelsOptions["operatorProfile"];
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const { cfg, channels, prompter, operatorProfile } = params;
   if (hasConfiguredCommandOwners(cfg) || channels.length === 0) {
     return cfg;
@@ -144,7 +144,7 @@ export async function promptConfiguredAction(params: {
 }
 
 export async function promptRemovalAccountId(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prompter: WizardPrompter;
   label: string;
   channel: ChannelChoice;
@@ -172,12 +172,12 @@ export async function promptRemovalAccountId(params: {
 }
 
 export async function maybeConfigureDmPolicies(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   selection: ChannelChoice[];
   prompter: WizardPrompter;
   accountIdsByChannel?: Map<ChannelChoice, string>;
   resolveAdapter: (channel: ChannelChoice) => ChannelSetupWizardAdapter | undefined;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const { selection, prompter, accountIdsByChannel } = params;
   const dmPolicies = selection
     .map((channel) => params.resolveAdapter(channel)?.dmPolicy)
@@ -205,12 +205,12 @@ export async function maybeConfigureDmPolicies(params: {
       [
         t("wizard.channels.dmPolicyDefault"),
         t("wizard.channels.dmPolicyApprove", {
-          command: formatCliCommand(`aurotrone pairing approve ${policy.channel} <code>`),
+          command: formatCliCommand(`max pairing approve ${policy.channel} <code>`),
         }),
         t("wizard.channels.dmPolicyAllowlist", { allowFromKey, policyKey }),
         t("wizard.channels.dmPolicyOpen", { allowFromKey, policyKey }),
         t("wizard.channels.dmPolicyMultiUser", {
-          command: formatCliCommand('aurotrone config set session.dmScope "per-channel-peer"'),
+          command: formatCliCommand('max config set session.dmScope "per-channel-peer"'),
         }),
         t("wizard.channels.docs", {
           link: formatDocsLink("/channels/pairing", "channels/pairing"),

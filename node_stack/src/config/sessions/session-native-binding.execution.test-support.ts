@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { deserialize } from "node:v8";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import type * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import type {
   AgentDatabaseExecutionScope,
-  AurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution-contract.js";
+  MaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution-contract.js";
 
-type ExecutionModule = typeof import("../../state/aurotrone-agent-execution.js");
+type ExecutionModule = typeof import("../../state/max-agent-execution.js");
 type Decorate = (worker: AgentDatabaseExecutionScope) => AgentDatabaseExecutionScope;
 
 export async function withHostDataSql<T>(
@@ -89,7 +89,7 @@ export function expectNoSql(queries: readonly string[], pattern: RegExp) {
 }
 
 export function spyAgentExecutions(module: ExecutionModule, decorate: Decorate) {
-  const wrap = <Execution extends AurotroneAgentDatabaseExecution>(owner: Execution): Execution => ({
+  const wrap = <Execution extends MaxAgentDatabaseExecution>(owner: Execution): Execution => ({
     ...owner,
     get fileIdentity() {
       return owner.fileIdentity;
@@ -97,12 +97,12 @@ export function spyAgentExecutions(module: ExecutionModule, decorate: Decorate) 
     runExisting: (source, operation, options) =>
       owner.runExisting(source, (worker) => operation(decorate(worker)), options),
   });
-  const capture = module.captureAurotroneAgentDatabaseExecution;
-  const captureAsync = module.captureAurotroneAgentDatabaseExecutionAsync;
-  vi.spyOn(module, "captureAurotroneAgentDatabaseExecution").mockImplementation((...args) =>
+  const capture = module.captureMaxAgentDatabaseExecution;
+  const captureAsync = module.captureMaxAgentDatabaseExecutionAsync;
+  vi.spyOn(module, "captureMaxAgentDatabaseExecution").mockImplementation((...args) =>
     wrap(capture(...args)),
   );
-  vi.spyOn(module, "captureAurotroneAgentDatabaseExecutionAsync").mockImplementation(
+  vi.spyOn(module, "captureMaxAgentDatabaseExecutionAsync").mockImplementation(
     async (...args) => wrap(await captureAsync(...args)),
   );
 }

@@ -33,7 +33,7 @@ export function resolveLocalProviderPolicyBlockGuidance(
     case "plugins-disabled":
       return {
         message: "Plugin loading is disabled for this config.",
-        fix: `Fix: ${formatCliCommand("aurotrone config set plugins.enabled true --strict-json")}, or select another memory provider.`,
+        fix: `Fix: ${formatCliCommand("max config set plugins.enabled true --strict-json")}, or select another memory provider.`,
       };
     case "blocked-by-denylist":
       return {
@@ -43,7 +43,7 @@ export function resolveLocalProviderPolicyBlockGuidance(
     case "plugin-disabled":
       return {
         message: `Installed plugin "${pluginId}" is disabled for this config.`,
-        fix: `Fix: Enable it: ${formatCliCommand(`aurotrone plugins enable ${pluginId} --accept-capabilities`)}, or select another memory provider.`,
+        fix: `Fix: Enable it: ${formatCliCommand(`max plugins enable ${pluginId} --accept-capabilities`)}, or select another memory provider.`,
       };
     case "not-in-allowlist":
       return {

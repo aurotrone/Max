@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createApiKeyCredential,
   createAuthProfileStoreFixture,
 } from "../../../agents/auth-profiles/credential-fixtures.test-support.js";
 import * as authProfileStore from "../../../agents/auth-profiles/store-runtime.js";
-import type { AurotroneConfig } from "../../../config/config.js";
+import type { MaxConfig } from "../../../config/config.js";
 import { resolveAgentModelPrimaryValue } from "../../../config/model-input.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../../../config/types.models.js";
 import * as fetchGuard from "../../../infra/net/fetch-guard.js";
@@ -27,8 +27,8 @@ const {
   resolveManifestProviderAuthChoices,
   resolveDeprecatedProviderInstallCatalogEntry,
 } = vi.hoisted(() => ({
-  writeWizardConfigFile: vi.fn(async (config: AurotroneConfig) => ({
-    path: "/tmp/aurotrone.json",
+  writeWizardConfigFile: vi.fn(async (config: MaxConfig) => ({
+    path: "/tmp/max.json",
     nextConfig: config,
   })),
   formatAuthChoiceChoicesForCli: vi.fn(() => "custom-api-key|skip|demo-provider-api-key"),
@@ -87,7 +87,7 @@ function createRuntime() {
 const target = { agentId: "main", agentDir: "/tmp/main-agent", workspaceDir: "/tmp/workspace" };
 
 let runtime: ReturnType<typeof createRuntime>;
-let nextConfig: AurotroneConfig;
+let nextConfig: MaxConfig;
 type ChoiceParams = Parameters<typeof applyNonInteractiveAuthChoice>[0];
 
 function applyChoice(params: Partial<ChoiceParams>) {
@@ -108,7 +108,7 @@ function applyCustom(opts: ChoiceParams["opts"] = {}, config = nextConfig) {
   return applyChoice({ nextConfig: config, opts: { customBaseUrl, ...opts } });
 }
 
-function localConfig(settings: Partial<ModelProviderConfig> = {}, id = "local"): AurotroneConfig {
+function localConfig(settings: Partial<ModelProviderConfig> = {}, id = "local"): MaxConfig {
   return { models: { providers: { [id]: { baseUrl: customBaseUrl, models: [], ...settings } } } };
 }
 
@@ -127,7 +127,7 @@ function applyManual(opts: ChoiceParams["opts"], config = nextConfig) {
   return applyCustom({ customModelId: "local-large", secretInputMode: "ref", ...opts }, config);
 }
 
-function provider(config: AurotroneConfig | null, id = "custom-models-custom-local") {
+function provider(config: MaxConfig | null, id = "custom-models-custom-local") {
   return config?.models?.providers?.[id];
 }
 
@@ -142,7 +142,7 @@ function expectCleanRuntime() {
   expect(runtime.exit).not.toHaveBeenCalled();
 }
 
-function expectDiscovered(config: AurotroneConfig | null, apiKey: ModelProviderConfig["apiKey"]) {
+function expectDiscovered(config: MaxConfig | null, apiKey: ModelProviderConfig["apiKey"]) {
   expect(provider(config, "local")?.models).toEqual([
     expect.objectContaining({ id: "discovered-chat" }),
   ]);
@@ -345,7 +345,7 @@ describe("applyNonInteractiveAuthChoice", () => {
         expect(JSON.stringify(runtime.log.mock.calls)).not.toContain(discoveryKey);
       };
       if (typeof apiKey === "object" && apiKey.source === "file") {
-        await withTempDir("aurotrone-discovery-key-", run);
+        await withTempDir("max-discovery-key-", run);
       } else {
         await run();
       }
@@ -427,7 +427,7 @@ describe("applyNonInteractiveAuthChoice", () => {
   it("reuses an anonymous Azure resource suffix for both discovery and persistence", async () => {
     const resource = "https://fixture.services.ai.azure.com";
     const storedUrl = `${resource}/openai/v1`;
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       models: {
         providers: {
           local: { baseUrl: customBaseUrl, models: [] },
@@ -739,7 +739,7 @@ describe("applyNonInteractiveAuthChoice", () => {
   );
 
   it("warns before dispatching a legacy replacement", async () => {
-    const resolvedConfig: AurotroneConfig = { agents: { defaults: { workspace: "/tmp/resolved" } } };
+    const resolvedConfig: MaxConfig = { agents: { defaults: { workspace: "/tmp/resolved" } } };
     const warning = 'Auth choice "claude-cli" is deprecated; using Fixture Provider setup instead.';
     resolveManifestDeprecatedProviderAuthChoice.mockImplementation((choice, scope) =>
       choice === "claude-cli" &&

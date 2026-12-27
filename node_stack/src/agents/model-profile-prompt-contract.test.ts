@@ -4,7 +4,7 @@ import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "../../packages/ai/src/utils/system
 import { resolveProviderSystemPromptContribution } from "../plugins/provider-runtime.js";
 import { isRecordedModelFallbackStop } from "./model-fallback-stop.js";
 import { prepareModelProfilePrompt } from "./model-profile-prompt.js";
-import { prepareAurotroneModelProfiles } from "./model-profile.js";
+import { prepareMaxModelProfiles } from "./model-profile.js";
 import { BASE_MODEL_PROFILE_YAML } from "./model-profiles/base.generated.js";
 import { GPT5_MODEL_PROFILE } from "./model-profiles/gpt-5.generated.js";
 import { buildAgentSystemPrompt } from "./system-prompt.js";
@@ -26,18 +26,18 @@ function profile(name: string, parent: string, prompt: Prompt) {
 }
 
 function select(prompt: Prompt) {
-  const resolve = prepareAurotroneModelProfiles(
+  const resolve = prepareMaxModelProfiles(
     {
       schemaVersion: 2,
       profiles: [
         parseAgentProfileV2Yaml(BASE_MODEL_PROFILE_YAML),
         GPT5_MODEL_PROFILE,
-        profile("session", "aurotrone/gpt-5", { runtimeInstructions: { text: inheritedSuffix } }),
+        profile("session", "max/gpt-5", { runtimeInstructions: { text: inheritedSuffix } }),
         profile("turn", "fixture/session", prompt),
       ],
       bindings: [],
     },
-    { fallbackProfileId: "aurotrone/base" },
+    { fallbackProfileId: "max/base" },
   );
   return resolve(
     {

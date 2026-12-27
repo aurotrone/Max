@@ -23,7 +23,7 @@ if (!options.includes("--expand-environment=no")) {
 if (!options.includes("--quiet")) process.stderr.write("scope started\\n");
 const result = spawnSync(command, commandArgs, {
   stdio: "inherit",
-  env: { ...process.env, AUROTRONE_TEST_USER_SCOPE: String(options.includes("--user") && options.includes("--scope")) },
+  env: { ...process.env, MAX_TEST_USER_SCOPE: String(options.includes("--user") && options.includes("--scope")) },
 });
 if (result.error) throw result.error;
 process.exit(result.status ?? 1);

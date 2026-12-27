@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
+import { GatewayProtocolRequestError } from "@max/gateway-client/browser";
 import { createSignal } from "solid-js";
 import { expect, it, vi } from "vitest";
 import type { SessionSystemPromptReport } from "../../../../../src/config/sessions/session-system-prompt-report.js";
@@ -253,7 +253,7 @@ it("groups duplicate filenames by producer origin and keeps deferred schemas out
     origin: { kind: "execution-project", rootPath: "/project" },
   });
   grouped.tools.entries = [
-    { name: "exec", summaryChars: 400, schemaChars: 8000, source: "aurotrone" },
+    { name: "exec", summaryChars: 400, schemaChars: 8000, source: "max" },
     { name: "read", summaryChars: 400, schemaChars: 4000, source: "mcp", serverName: "Docs" },
   ];
   grouped.tools.deferred = {
@@ -272,7 +272,7 @@ it("groups duplicate filenames by producer origin and keeps deferred schemas out
     ["execution-project", 1000, "/project/AGENTS.md"],
   ]);
   expect(groups("tools")?.map((group) => [group.kind, group.name, group.tokens])).toEqual([
-    ["aurotrone", undefined, 2100],
+    ["max", undefined, 2100],
     ["mcp", "Docs", 1100],
   ]);
   expect(categories.reduce((sum, category) => sum + (category.tokens ?? 0), 0)).toBe(50000);
@@ -304,7 +304,7 @@ it("reports only the current manual refresh failure after reconnect", async () =
     flush();
     expect(notify).not.toHaveBeenCalled();
     const retry = view.container.querySelector<HTMLButtonElement>(
-      "aurotrone-panel-empty-state button",
+      "max-panel-empty-state button",
     )!;
     expect(retry.textContent).toBe("Retry");
     retry.click();
@@ -490,9 +490,9 @@ it.each([
     await view.ready;
     flush();
     expect(view.container.textContent).toContain(message);
-    expect(view.container.querySelector("aurotrone-panel-empty-state")).not.toBeNull();
+    expect(view.container.querySelector("max-panel-empty-state")).not.toBeNull();
     const button = view.container.querySelector<HTMLButtonElement>(
-      "aurotrone-panel-empty-state button",
+      "max-panel-empty-state button",
     );
     expect(button?.textContent === "Retry").toBe(retry);
   } finally {
@@ -580,7 +580,7 @@ it("retains measured rows when older steps with reused call IDs are prepended", 
   const step = (path: string, delta: number, identity?: { id: string } | { seq: number }) => [
     {
       role: "assistant",
-      __aurotrone: identity,
+      __max: identity,
       content: [{ type: "toolCall", id: "reused", name: "read", arguments: { path } }],
       usage: promptUsage(100),
     },
@@ -678,18 +678,18 @@ it.each([
       ...(source !== "held ID-only" && { seq: rawSeq }),
       ...(source === "archived" && { transcriptPosition: { source: "archive-snapshot", rawSeq } }),
     });
-    const user = { role: "user", content: "Check.", __aurotrone: meta(1) };
+    const user = { role: "user", content: "Check.", __max: meta(1) };
     const step = (path: string, seq: number, growth: number) => [
       {
         role: "assistant",
         id: "shared-surface-id",
-        __aurotrone: meta(seq),
+        __max: meta(seq),
         content: [{ type: "toolCall", id: "reused", name: "read", arguments: { path } }],
         usage: promptUsage(100),
       },
       {
         role: "assistant",
-        __aurotrone: meta(seq + 1),
+        __max: meta(seq + 1),
         content: [{ type: "text", text: "done" }],
         usage: promptUsage(100 + growth),
       },
@@ -732,14 +732,14 @@ it.each([
       if (source === "archived") {
         const hydrated = structuredClone(expanded);
         for (const message of hydrated) {
-          Object.assign(message["__aurotrone"], { id: "shared-entry-id" });
+          Object.assign(message["__max"], { id: "shared-entry-id" });
         }
         setMessages([user, ...hydrated]);
         flush();
         expect(rows()).toHaveLength(after.length);
         expect(rows().every((row, i) => row === after[i])).toBe(true);
       }
-      setMessages((held) => [...held, { ...user, __aurotrone: meta(10) }]);
+      setMessages((held) => [...held, { ...user, __max: meta(10) }]);
       flush();
       expect(
         view.container.querySelector(

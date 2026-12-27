@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import type { UpdateRecoveryFence } from "../../infra/update-run-recovery.js";
 import { writeFixtureJsonSync } from "../cli-fixtures.test-support.js";
@@ -22,15 +22,15 @@ beforeEach(() => {
   for (const dir of ["tmp", "state", "dist"]) {
     fs.mkdirSync(path.join(root, dir), { mode: 0o700 });
   }
-  writeFixtureJsonSync(path.join(root, "package.json"), { name: "aurotrone", version: "1.0.1" });
+  writeFixtureJsonSync(path.join(root, "package.json"), { name: "max", version: "1.0.1" });
   fs.writeFileSync(path.join(root, "dist", "index.js"), "");
-  fs.writeFileSync(path.join(root, "state", "aurotrone.json"), "{}\n");
+  fs.writeFileSync(path.join(root, "state", "max.json"), "{}\n");
   env = {
     HOME: root,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "state", "aurotrone.json"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "state", "max.json"),
   };
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(path.join(root, "tmp"));
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(path.join(root, "tmp"));
   mocks.maybeStopService.mockResolvedValue({
     stopped: false,
     inspected: true,

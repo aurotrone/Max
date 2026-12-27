@@ -1,25 +1,25 @@
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   buildRemoteCommand,
   prepareSandboxProcessCleanup,
   sanitizeEnvVars,
-} from "aurotrone/plugin-sdk/sandbox";
-import { filterStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/sandbox";
+import { filterStringEntries } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexNativeProcessClient } from "../native-process-authority.js";
 import type { JsonObject, JsonValue } from "../protocol.js";
 import { resolveFsSandboxPolicy } from "./fs-policy.js";
 import { requireObject, requireString, requireStringArray } from "./json-rpc.js";
 import { resolveExecServerPath } from "./path-uri.js";
 import { spawnSandboxChild } from "./sandbox-child.js";
-import type { ManagedProcess, AurotroneExecServer, ProcessChunk } from "./types.js";
+import type { ManagedProcess, MaxExecServer, ProcessChunk } from "./types.js";
 
 const ENV_KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const RETAINED_PROCESS_OUTPUT_BYTES = 1024 * 1024;
 const CLOSED_PROCESS_EVICTION_MS = 60_000;
 
 export async function startProcess(
-  execServer: AurotroneExecServer,
+  execServer: MaxExecServer,
   processes: Map<string, ManagedProcess>,
   notify: ManagedProcess["emitNotification"],
   params: JsonValue | undefined,
@@ -115,7 +115,7 @@ export async function startProcess(
   return { processId, sandboxType: "none" };
 }
 
-function assertSupportedProcessSandbox(execServer: AurotroneExecServer, record: JsonObject): void {
+function assertSupportedProcessSandbox(execServer: MaxExecServer, record: JsonObject): void {
   if (record.networkProxy !== undefined && record.networkProxy !== null) {
     throw new Error("Codex sandbox exec-server network proxy launch is not supported.");
   }
@@ -143,7 +143,7 @@ function assertSupportedProcessSandbox(execServer: AurotroneExecServer, record: 
 }
 
 async function runProcess(
-  execServer: AurotroneExecServer,
+  execServer: MaxExecServer,
   managed: ManagedProcess,
   params: {
     argv: string[];

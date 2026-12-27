@@ -17,8 +17,8 @@ import {
 } from "../infra/outbound/delivery-queue.test-helpers.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { clearCronJobActive, markCronJobActive } from "./active-jobs.js";
 import { resolveAdmittedCronCompletionStatus } from "./completion-status.js";
@@ -60,10 +60,10 @@ describe("automation results after an ambiguous transport failure", () => {
     job.deleteAfterRun = false;
     job.delivery = { mode: "announce", channel: "matrix", to: "!room:example" };
     onDeliveryReceipt.mockClear();
-    vi.stubEnv("AUROTRONE_STATE_DIR", fixtures.tmpDir());
+    vi.stubEnv("MAX_STATE_DIR", fixtures.tmpDir());
   });
   afterEach(() => {
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     vi.unstubAllEnvs();
     vi.useRealTimers();
     resetPluginRuntimeStateForTest();
@@ -104,7 +104,7 @@ describe("automation results after an ambiguous transport failure", () => {
     return { visible, routed, attempts: () => attempts };
   }
 
-  const readHistory = () => readCronRunRecordsInDatabase(openAurotroneStateDatabase().db, job.id);
+  const readHistory = () => readCronRunRecordsInDatabase(openMaxStateDatabase().db, job.id);
   const onDeliveryReceipt = vi.fn();
   const send = (
     completion: boolean,
@@ -251,12 +251,12 @@ describe("automation results after an ambiguous transport failure", () => {
     const foreignStateDir = path.join(fixtures.tmpDir(), "foreign-state");
     let foreignBefore: Awaited<ReturnType<typeof loadCronStore>> | undefined;
     if (combined) {
-      vi.stubEnv("AUROTRONE_STATE_DIR", foreignStateDir);
+      vi.stubEnv("MAX_STATE_DIR", foreignStateDir);
       await saveCronStore(storePath, { version: 1, jobs: [job] });
       foreignBefore = await loadCronStore(storePath);
-      vi.stubEnv("AUROTRONE_STATE_DIR", fixtures.tmpDir());
+      vi.stubEnv("MAX_STATE_DIR", fixtures.tmpDir());
       fence.beforeAttempt = async () => {
-        vi.stubEnv("AUROTRONE_STATE_DIR", foreignStateDir);
+        vi.stubEnv("MAX_STATE_DIR", foreignStateDir);
       };
     }
     const channel = register(4, connectionRefused);
@@ -265,7 +265,7 @@ describe("automation results after an ambiguous transport failure", () => {
         "connect ECONNREFUSED",
       );
     } finally {
-      vi.stubEnv("AUROTRONE_STATE_DIR", fixtures.tmpDir());
+      vi.stubEnv("MAX_STATE_DIR", fixtures.tmpDir());
     }
     if (!startup) {
       await finishCronRunReceiptAsync({ handle, status: "error", finishedAtMs: startedAt + 1 });
@@ -282,8 +282,8 @@ describe("automation results after an ambiguous transport failure", () => {
       }
       expect(
         executeSqliteQuerySync(
-          openAurotroneStateDatabase().db,
-          getNodeSqliteKysely<CronRunReceiptDatabase>(openAurotroneStateDatabase().db)
+          openMaxStateDatabase().db,
+          getNodeSqliteKysely<CronRunReceiptDatabase>(openMaxStateDatabase().db)
             .selectFrom("cron_run_receipts")
             .select("receipt_id")
             .where("receipt_id", "=", handle.receiptId),
@@ -366,9 +366,9 @@ describe("automation results after an ambiguous transport failure", () => {
       }
       if (combined) {
         expect(await loadCronStore(otherStore)).toEqual(otherBefore);
-        vi.stubEnv("AUROTRONE_STATE_DIR", foreignStateDir);
+        vi.stubEnv("MAX_STATE_DIR", foreignStateDir);
         expect(await loadCronStore(storePath)).toEqual(foreignBefore);
-        vi.stubEnv("AUROTRONE_STATE_DIR", fixtures.tmpDir());
+        vi.stubEnv("MAX_STATE_DIR", fixtures.tmpDir());
       }
       expect(channel.visible).toEqual(["Backups finished: 3 of 3 hosts, 41 GB."]);
       expect(await loadPendingDeliveries(fixtures.tmpDir())).toEqual([]);
@@ -598,7 +598,7 @@ describe("automation results after an ambiguous transport failure", () => {
                   {
                     to: "!alerts:example",
                     text: expect.stringContaining(
-                      "finished, but Aurotrone couldn’t deliver the result.",
+                      "finished, but Max couldn’t deliver the result.",
                     ),
                   },
                 ],

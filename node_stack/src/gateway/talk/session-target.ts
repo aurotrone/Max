@@ -1,7 +1,7 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveConfiguredAgentId } from "../../agents/agent-scope-config.js";
 import { resolveAgentMainSessionKey } from "../../config/sessions/main-session.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveTalkSessionAgentId } from "../../talk/agent-target.js";
 import { captureSessionMutationRouting } from "../session-sharing-preparation.js";
 import { resolveSessionStoreIdentity } from "../session-store-key.js";
@@ -18,7 +18,7 @@ export function requirePreparedTalkSessionTarget(
 }
 
 export async function prepareTalkSessionTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   requestedSessionKey?: string,
 ): Promise<PreparedTalkSessionTarget> {
   const requestedKey = normalizeOptionalString(requestedSessionKey);

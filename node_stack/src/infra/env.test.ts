@@ -15,7 +15,7 @@ describe("isFastTestRuntimeEnv", () => {
   it.each(["1"])(
     "uses the process fast flag (%j) when the process supplies the test marker",
     (fastFlag) => {
-      withEnv({ VITEST: "true", AUROTRONE_TEST_FAST: fastFlag }, () => {
+      withEnv({ VITEST: "true", MAX_TEST_FAST: fastFlag }, () => {
         expect(isFastTestRuntimeEnv()).toBe(fastFlag === "1");
       });
     },

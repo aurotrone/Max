@@ -103,7 +103,7 @@ const target = {
 };
 const source = {
   agentId: "physical-owner",
-  path: "/synthetic/shared/aurotrone-agent.sqlite",
+  path: "/synthetic/shared/max-agent.sqlite",
   databaseIdentity: "cli-block-fixture",
 } satisfies CapturedSessionEntryReadSource;
 let current: InternalSessionEntry | undefined;
@@ -119,7 +119,7 @@ beforeEach(() => {
     lifecycleRevision: "original-lifecycle",
     activeWriterRunId: "original-writer",
   };
-  capturedEnv = { AUROTRONE_STATE_DIR: "/synthetic/state" };
+  capturedEnv = { MAX_STATE_DIR: "/synthetic/state" };
   mocks.cloneEnv.mockReturnValue(capturedEnv);
   mocks.restore.mockImplementation(async (_scope, assertCurrent?: () => void) => assertCurrent?.());
   mocks.getTarget.mockReturnValue(target);
@@ -287,7 +287,7 @@ it.each(["retired ownership", "changed ambient environment"])(
         if (retired) {
           retireSource();
         } else {
-          mocks.cloneEnv.mockReturnValue({ AUROTRONE_STATE_DIR: "/synthetic/ambient-successor" });
+          mocks.cloneEnv.mockReturnValue({ MAX_STATE_DIR: "/synthetic/ambient-successor" });
         }
       },
       "restoration",

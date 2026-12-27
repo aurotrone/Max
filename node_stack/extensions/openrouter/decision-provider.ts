@@ -3,9 +3,9 @@ import type {
   DecisionProviderV2,
   DecisionProviderContextV2,
   ProviderDecisionOutcomeV2,
-} from "aurotrone/plugin-sdk/decisions";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { resolveMergedModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
+} from "max/plugin-sdk/decisions";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { resolveMergedModelProviderConfig } from "max/plugin-sdk/provider-catalog-shared";
 import {
   decodeOpenRouterDecisionResult,
   encodeOpenRouterDecisionRequest,
@@ -19,7 +19,7 @@ import {
 } from "./provider-routing.js";
 
 const loadDecisionHttp = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/decisions-http-runtime"),
+  () => import("max/plugin-sdk/decisions-http-runtime"),
 );
 
 function unsupported(): ProviderDecisionOutcomeV2 {

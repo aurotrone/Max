@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { startComputerHostProcess } from "../gateway/desktop/computer-process.js";
 import { createGatewayComputerService } from "../gateway/desktop/computer-service.js";
 import { computerCapabilities } from "../gateway/desktop/computer.test-support.js";
@@ -147,7 +147,7 @@ it("updates the advertised surface after the local node and pairing owners chang
 
 it("observes the local computer owner's config and provider publications", async () => {
   vi.useFakeTimers();
-  let config: AurotroneConfig = { plugins: { entries: { fixture: { enabled: true } } } };
+  let config: MaxConfig = { plugins: { entries: { fixture: { enabled: true } } } };
   const registry = createEmptyPluginRegistry();
   registry.plugins.push(
     createPluginRecord({

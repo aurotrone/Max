@@ -289,7 +289,7 @@ describe("dispatch binding activity settlement", () => {
         await dispatch;
         if (plugin) {
           expect(hookMocks.runner.runInboundClaimForPluginOutcome).toHaveBeenCalledExactlyOnceWith(
-            "aurotrone-codex-app-server",
+            "max-codex-app-server",
             expect.anything(),
             expect.objectContaining({
               pluginBinding: expect.objectContaining({

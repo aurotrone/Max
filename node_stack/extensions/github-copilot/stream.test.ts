@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { streamSimple, type Context, type Model } from "aurotrone/plugin-sdk/llm";
-import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
-import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { streamSimple, type Context, type Model } from "max/plugin-sdk/llm";
+import { omitNullRequestHeaders } from "max/plugin-sdk/provider-request-headers";
+import { withServer } from "max/plugin-sdk/test-env";
+import { makeAgentAssistantMessage } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { makeTextToolResult } from "../test-support/message-fixtures.test-support.js";
 import { wrapCopilotProviderStream } from "./stream.js";
@@ -330,7 +330,7 @@ describe("wrapCopilotAnthropicStream", () => {
     },
   );
 
-  it("does not claim provider transport before Aurotrone chooses one", () => {
+  it("does not claim provider transport before Max chooses one", () => {
     expect(wrapCopilotProviderStream({ streamFn: undefined } as never)).toBeUndefined();
   });
 });

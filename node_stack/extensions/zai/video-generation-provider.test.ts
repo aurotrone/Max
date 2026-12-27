@@ -1,9 +1,9 @@
-import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { capturePluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
-} from "aurotrone/plugin-sdk/provider-http-test-mocks";
-import type * as Video from "aurotrone/plugin-sdk/video-generation";
+} from "max/plugin-sdk/provider-http-test-mocks";
+import type * as Video from "max/plugin-sdk/video-generation";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 
 const { postJsonRequestMock, fetchWithTimeoutMock } = getProviderHttpMocks();

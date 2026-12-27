@@ -4,12 +4,12 @@ import { storeReadsNeedCopies } from "../commands/doctor-live-store-pending.js";
 import { backupDoctorPostgresMigration } from "../commands/doctor-postgres-migration.js";
 import { backfillSessionColdNavigationInTransaction } from "../config/sessions/session-cold-storage-navigation.js";
 import { readSessionColdTranscript } from "../config/sessions/session-cold-storage-state.js";
-import { agentEngineInput, openAgentEngineStore } from "../state/aurotrone-agent-db-engine.js";
-import { assertAgentDatabaseMaintenanceAuthority } from "../state/aurotrone-agent-db-maintenance-authority.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
-import { assertAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
-import { openAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly-open.js";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import { agentEngineInput, openAgentEngineStore } from "../state/max-agent-db-engine.js";
+import { assertAgentDatabaseMaintenanceAuthority } from "../state/max-agent-db-maintenance-authority.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/max-agent-db-maintenance-lease.js";
+import { assertMaxAgentDatabaseForMaintenance } from "../state/max-agent-db-maintenance.js";
+import { openMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly-open.js";
+import type { DB } from "../state/max-agent-db.generated.js";
 import { withEngineStoreAdmission } from "./database-engine/admission-scope.js";
 import { formatErrorMessage } from "./errors.js";
 import {
@@ -61,7 +61,7 @@ export function hasPendingSessionColdNavigation(database: EngineConnection): boo
 
 function hasNoPendingColdNavigation(target: AgentDatabaseMigrationTarget, env: NodeJS.ProcessEnv) {
   try {
-    const opened = openAurotroneAgentDatabaseReadOnly({
+    const opened = openMaxAgentDatabaseReadOnly({
       agentId: target.agentId,
       env,
       path: target.path,
@@ -131,7 +131,7 @@ export async function migrateSessionColdNavigation(
             if (agentEngineInput()) {
               return openAgentEngineStore(anchor, target.agentId, target.path, true);
             }
-            assertAurotroneAgentDatabaseForMaintenance(anchor, {
+            assertMaxAgentDatabaseForMaintenance(anchor, {
               agentId: target.agentId,
               pathname: target.path,
             });
@@ -168,7 +168,7 @@ export async function migrateSessionColdNavigation(
                   ),
                 );
                 warnings.push(
-                  `Cold transcript navigation in ${target.path}: migrated ${migrated}, pending ${count?.count ?? 0}; resumes on the next doctor run (aurotrone doctor --fix). Pending archives keep the existing cold-restore path.`,
+                  `Cold transcript navigation in ${target.path}: migrated ${migrated}, pending ${count?.count ?? 0}; resumes on the next doctor run (max doctor --fix). Pending archives keep the existing cold-restore path.`,
                 );
                 break;
               }
@@ -231,7 +231,7 @@ export async function migrateSessionColdNavigation(
               } catch (error) {
                 assertCurrent();
                 warnings.push(
-                  `Cold transcript navigation remains pending in ${target.path}; run aurotrone doctor --fix to retry: ${formatErrorMessage(error)}`,
+                  `Cold transcript navigation remains pending in ${target.path}; run max doctor --fix to retry: ${formatErrorMessage(error)}`,
                 );
               }
               await new Promise<void>((resolve) => {
@@ -253,7 +253,7 @@ export async function migrateSessionColdNavigation(
         } catch (error) {
           assertCurrent();
           warnings.push(
-            `Skipped cold transcript navigation migration for ${target.path}; run aurotrone doctor --fix to retry: ${formatErrorMessage(error)}`,
+            `Skipped cold transcript navigation migration for ${target.path}; run max doctor --fix to retry: ${formatErrorMessage(error)}`,
           );
         }
       }
@@ -261,7 +261,7 @@ export async function migrateSessionColdNavigation(
   } catch (error) {
     signal?.throwIfAborted();
     warnings.push(
-      `Skipped cold transcript navigation migration; run aurotrone doctor --fix to retry: ${formatErrorMessage(error)}`,
+      `Skipped cold transcript navigation migration; run max doctor --fix to retry: ${formatErrorMessage(error)}`,
     );
   }
   return {

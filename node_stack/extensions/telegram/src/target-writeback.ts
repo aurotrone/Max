@@ -1,15 +1,15 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   readConfigFileSnapshotForWrite,
   replaceConfigFile,
-} from "aurotrone/plugin-sdk/config-mutation";
+} from "max/plugin-sdk/config-mutation";
 import {
   loadCronStore,
   resolveCronStorePathAsync,
   saveCronStore,
-} from "aurotrone/plugin-sdk/cron-store-runtime";
-import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/cron-store-runtime";
+import { asObjectRecord } from "max/plugin-sdk/runtime-doctor-migrations";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import { telegramMessagingTargetsMatch } from "./normalize.js";
 import {
   normalizeTelegramChatId,
@@ -37,7 +37,7 @@ function rewriteTargetIfMatch(params: {
 }
 
 function replaceTelegramDefaultToTargets(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sourceTarget: string;
   resolvedTarget: string;
 }): boolean {
@@ -71,7 +71,7 @@ function replaceTelegramDefaultToTargets(params: {
 }
 
 export async function maybePersistResolvedTelegramTarget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   rawTarget: string;
   resolvedChatId: string;
   verbose?: boolean;

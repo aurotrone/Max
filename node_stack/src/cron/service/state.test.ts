@@ -25,7 +25,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 describe("cron service state", () => {
   it("reuses a prepared partition without enumerating the environment and reselects after a state-root change", async () => {
     const root = tempDirs.make("cron-state-preparation-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    vi.stubEnv("MAX_STATE_DIR", root);
     const state = createState({ storePath: path.join(root, "explicit-partition.json") });
     try {
       await prepareCronServiceStore(state);
@@ -39,7 +39,7 @@ describe("cron service state", () => {
         keys.mockRestore();
       }
       state.store = { version: 1, jobs: [] };
-      vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("cron-state-next-"));
+      vi.stubEnv("MAX_STATE_DIR", tempDirs.make("cron-state-next-"));
       const preparation = prepareCronServiceStore(state);
       expect(preparation).toBeInstanceOf(Promise);
       expect(state.store).toBeNull();

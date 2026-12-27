@@ -1,9 +1,9 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalObjectRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalObjectRecord, isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { Command } from "commander";
 import { defaultRuntime } from "../../runtime.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
@@ -154,7 +154,7 @@ export function registerWebCapabilityCommands(capability: Command): void {
           throwExpectedCliError(
             cfg.tools?.web?.fetch?.enabled === false
               ? disabledMessage
-              : `web.fetch provider "${provider}" is not available; check it with \`aurotrone infer web providers\`.`,
+              : `web.fetch provider "${provider}" is not available; check it with \`max infer web providers\`.`,
           );
         }
         const result = await resolved.definition.execute({ url, extractMode: format }, { signal });

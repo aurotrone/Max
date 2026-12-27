@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { loadExactSessionEntryReadOnly } from "../config/sessions/session-accessor.sqlite-exact-read.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolveDirectStatusReplyForSessionCore } from "./command-status.runtime.js";
 
 // mock-isolation: Keep native plugin credentials and external CLI accounts outside this fixture.
@@ -58,7 +58,7 @@ vi.mock("../plugins/current-plugin-metadata-snapshot.js", async (importOriginal)
 
 const model = "claude-opus-4-6";
 const sessionKey = "agent:main:primary";
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: {
     ownership: "explicit",
     entries: { main: {} },
@@ -81,7 +81,7 @@ describe("direct status selection is read-only", () => {
   ] as const)(
     "renders an $source auth pin (available=$available) without changing it",
     async ({ source, available }) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
         await state.writeConfig(cfg);
         setRuntimeConfigSnapshot(cfg);
         await state.writeAuthProfiles({
@@ -126,7 +126,7 @@ describe("direct status selection is read-only", () => {
   );
 
   it("does not reset a disallowed saved model while rendering status", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       await state.writeConfig(cfg);
       setRuntimeConfigSnapshot(cfg);
       const target = { agentId: "main", sessionKey, env: state.env };

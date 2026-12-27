@@ -1,5 +1,5 @@
 import type { Worker } from "node:worker_threads";
-import type { AurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import type { MaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import type {
   captureStateDatabaseAccess,
   StateDatabaseSchemaLease,
@@ -60,7 +60,7 @@ export type Job = {
   custody: SqliteWorkerRequestCustody;
   observation: WorkerRequestObservation;
   signal?: AbortSignal;
-  maintenanceScope?: AurotroneDatabaseMaintenanceScope;
+  maintenanceScope?: MaxDatabaseMaintenanceScope;
   cleanupAccess?: Pick<StateDatabaseSchemaLease, "assertDatabaseAccess">;
   createAdmission?: SqliteWorkerAdmissionFactory;
   operationAdmission?: { admission: SqliteWorkerOperationAdmission; releaseService(): void };
@@ -134,7 +134,7 @@ export type Actor = {
   stateContext?: SqliteWorkerStateContext;
 };
 export type OperationScope = {
-  maintenanceScope?: AurotroneDatabaseMaintenanceScope;
+  maintenanceScope?: MaxDatabaseMaintenanceScope;
   createAdmission?: SqliteWorkerAdmissionFactory;
   assertCurrent?: (commandType: PropertyKey) => void;
   active: boolean;
@@ -143,7 +143,7 @@ export type OperationScope = {
 };
 export type EnqueueOptions = {
   requestClass?: string;
-  maintenanceScope?: AurotroneDatabaseMaintenanceScope;
+  maintenanceScope?: MaxDatabaseMaintenanceScope;
   cleanupAccess?: Pick<StateDatabaseSchemaLease, "assertDatabaseAccess">;
   createAdmission?: SqliteWorkerAdmissionFactory;
   signal?: AbortSignal;
@@ -186,7 +186,7 @@ export type PreparedSqliteWorkerOpen = {
   expectedIdentity?: string;
   expectedBirthtime?: string;
   createOpenAdmission?: SqliteWorkerAdmissionFactory;
-  maintenanceScope?: AurotroneDatabaseMaintenanceScope;
+  maintenanceScope?: MaxDatabaseMaintenanceScope;
   cleanupAccess?: Pick<StateDatabaseSchemaLease, "assertDatabaseAccess">;
   retainCleanup?: (cleanup: SqliteWorkerAdmissionCleanup) => void;
   onNativeStopped?: (

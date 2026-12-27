@@ -46,7 +46,7 @@ export function AgentEmojiPicker(props: {
   let popover: PopoverHandle | undefined;
   let searchInput!: HTMLInputElement;
   return (
-    <aurotrone-agent-emoji-picker>
+    <max-agent-emoji-picker>
       <Popover
         id={`${id}-popover`}
         triggerId={id}
@@ -94,14 +94,14 @@ export function AgentEmojiPicker(props: {
           }}
         />
       </Popover>
-    </aurotrone-agent-emoji-picker>
+    </max-agent-emoji-picker>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-agent-emoji-picker": HTMLAttributes<HTMLElement>;
+      "max-agent-emoji-picker": HTMLAttributes<HTMLElement>;
     }
   }
 }

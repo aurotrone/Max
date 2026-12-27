@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as sqliteRuntimeTesting from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { createChannelIngressQueueForTests } from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as sqliteRuntimeTesting from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useIngressFixtureCleanup } from "../../test-support/ingress-fixture-cleanup.test-support.js";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
@@ -83,7 +83,7 @@ function startIngress(dispatch: GoogleChatIngressDispatch) {
 }
 
 beforeEach(async () => {
-  const created = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-googlechat-ingress-"));
+  const created = await fs.mkdtemp(path.join(os.tmpdir(), "max-googlechat-ingress-"));
   stateDir = await fs.realpath(created);
   queue = createChannelIngressQueueForTests<GoogleChatIngressPayload>({
     channelId: "googlechat",
@@ -102,8 +102,8 @@ afterEach(async () => {
     }
   }
   try {
-    await sqliteRuntimeTesting.closeAurotroneStateDatabaseByPathAsync(
-      path.join(stateDir, "state", "aurotrone.sqlite"),
+    await sqliteRuntimeTesting.closeMaxStateDatabaseByPathAsync(
+      path.join(stateDir, "state", "max.sqlite"),
     );
     await fs.rm(stateDir, { recursive: true, force: true });
   } catch (error) {

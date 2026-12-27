@@ -22,15 +22,15 @@ const run = (command: string, args: string[], env: NodeJS.ProcessEnv = {}) =>
 const runPolicyShell = (body: string, args: string[] = [], env: NodeJS.ProcessEnv = {}) =>
   run("bash", ["-euo", "pipefail", "-c", `${policySource}\n${body}`, "policy-cell", ...args], env);
 function policyPaths() {
-  const root = tempDirs.make("aurotrone-policy-");
+  const root = tempDirs.make("max-policy-");
   const source = join(root, "source");
   const artifacts = join(root, "artifacts");
   const prefix = join(root, "npm-prefix");
-  const packageRoot = join(prefix, "lib/node_modules/aurotrone");
+  const packageRoot = join(prefix, "lib/node_modules/max");
   for (const directory of [source, artifacts, packageRoot, join(prefix, "bin")]) {
     mkdirSync(directory, { recursive: true });
   }
-  return { root, source, artifacts, prefix, packageRoot, configPath: join(root, "aurotrone.json") };
+  return { root, source, artifacts, prefix, packageRoot, configPath: join(root, "max.json") };
 }
 
 const hooks = { enabled: true, path: "/survivor-hooks", token: "synthetic-survivor-hook-token" };
@@ -71,17 +71,17 @@ it("authors the isolated baseline with the existing explicit survivor model rout
     model: "survivor/gpt-5.6-luna",
     provider,
   });
-  writeJson(join(packageRoot, "package.json"), { name: "aurotrone", version: "2026.9.2" });
+  writeJson(join(packageRoot, "package.json"), { name: "max", version: "2026.9.2" });
   writeJson(configPath, {});
   writeExecutable(
-    join(packageRoot, "aurotrone.mjs"),
+    join(packageRoot, "max.mjs"),
     `#!${process.execPath}
 import fs from "node:fs";
 const args = process.argv.slice(2);
 if (args[0] === "config" && args[1] === "set") {
-  const config = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH));
+  const config = JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH));
   config[args[2]] = JSON.parse(args[3]);
-  fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
+  fs.writeFileSync(process.env.MAX_CONFIG_PATH, JSON.stringify(config));
 } else if (args[0] === "config" && args[1] === "validate") {
   console.log(JSON.stringify({ valid: true, warnings: [] }));
 } else {
@@ -89,13 +89,13 @@ if (args[0] === "config" && args[1] === "set") {
 }
 `,
   );
-  symlinkSync("../lib/node_modules/aurotrone/aurotrone.mjs", join(prefix, "bin/aurotrone"));
+  symlinkSync("../lib/node_modules/max/Max.mjs", join(prefix, "bin/max"));
   const result = run(process.execPath, [policyScript, "seed", source, "2026.9.2"], {
     PATH: `${join(prefix, "bin")}${delimiter}${process.env.PATH ?? ""}`,
     npm_config_prefix: prefix,
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
+    MAX_STATE_DIR: root,
+    MAX_CONFIG_PATH: configPath,
+    MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
   });
   expect(result.status, result.stdout + result.stderr).toBe(0);
   const authored = readJson(configPath);

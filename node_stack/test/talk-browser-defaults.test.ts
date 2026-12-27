@@ -1,11 +1,11 @@
 // @vitest-environment node
-import type { TalkCatalogResult } from "@aurotrone/gateway-protocol";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import type { TalkCatalogResult } from "@max/gateway-protocol";
+import { expectDefined } from "@max/normalization-core/expect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIRealtimeVoiceProvider } from "../extensions/openai/api.js";
 import { setRuntimeConfigSnapshot } from "../src/config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../src/config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { withLocalGatewayRequestScope } from "../src/gateway/local-request-context.js";
 import { bindSessionRowProjection } from "../src/gateway/session-row-projection-access.js";
 import { createSessionRowProjection } from "../src/gateway/session-row-projection.js";
@@ -14,7 +14,7 @@ import { talkHandlers } from "../src/gateway/talk/handlers/index.js";
 import { getPluginRuntimeGatewayRequestScope } from "../src/plugins/runtime/gateway-request-scope.js";
 import type { RealtimeVoiceProviderPlugin } from "../src/plugins/types.js";
 import { captureGatewayRootWorkReleaseObserver } from "../src/process/gateway-work-admission.js";
-import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../src/test-utils/max-test-state.js";
 import type { GatewayBrowserClient } from "../ui/src/api/gateway.js";
 import { useRealtimeTalkMicrophoneFixture } from "../ui/src/pages/chat/talk/input.test-support.js";
 import { RealtimeTalkSession } from "../ui/src/pages/chat/talk/session.js";
@@ -47,8 +47,8 @@ vi.mock("../src/realtime-transcription/provider-registry.js", () => ({
   getRealtimeTranscriptionProvider: () => undefined,
   listRealtimeTranscriptionProviders: () => [],
 }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: async ({ init }: { init: RequestInit }) => {
     const body = (await new Response(init.body).json()) as {
       session: { model?: string; tools?: unknown[] };
@@ -95,8 +95,8 @@ describe("OpenAI browser Talk catalog defaults", () => {
   ] as const)(
     "preserves %s from discovery through session creation",
     async (_label, model, providerId, camera, expected, audioOnly) => {
-      await withAurotroneTestState({ prefix: "talk-browser-defaults-" }, async (state) => {
-        const cfg: AurotroneConfig = {
+      await withMaxTestState({ prefix: "talk-browser-defaults-" }, async (state) => {
+        const cfg: MaxConfig = {
           agents: {
             entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
           },
@@ -174,7 +174,7 @@ describe("OpenAI browser Talk catalog defaults", () => {
                     minProtocol: 3,
                     maxProtocol: 3,
                     client: {
-                      id: "aurotrone-control-ui",
+                      id: "max-control-ui",
                       version: "test",
                       platform: "web",
                       mode: "webchat",

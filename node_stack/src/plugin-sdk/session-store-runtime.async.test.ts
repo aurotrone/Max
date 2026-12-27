@@ -14,9 +14,9 @@ import { runWithSessionActorStorage } from "../config/sessions/session-actor-sto
 import type { InternalSessionEntry } from "../config/sessions/types.js";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
 import {
-  resolveIncognitoAurotroneAgentSqlitePath,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.paths.js";
+  resolveIncognitoMaxAgentSqlitePath,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.paths.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { captureSessionEntryCurrentCheckAsync } from "./session-binding-runtime.js";
 import {
@@ -96,7 +96,7 @@ it("resolves historical transcript keys off the host after the current session c
   expectTypeOf<typeof resolveTranscriptSessionKeyBySessionIdAsync>().parameters.toEqualTypeOf<
     Parameters<typeof resolveTranscriptSessionKeyBySessionId>
   >();
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("sdk-historical-transcript-key-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("sdk-historical-transcript-key-") };
   const scope = { agentId: "main", env };
   const sessionKey = "agent:main:history";
   const read = async (sessionId: string) => {
@@ -110,7 +110,7 @@ it("resolves historical transcript keys off the host after the current session c
     }
   };
   expect(await read("missing")).toBeUndefined();
-  expect(existsSync(resolveAurotroneAgentSqlitePath(scope))).toBe(false);
+  expect(existsSync(resolveMaxAgentSqlitePath(scope))).toBe(false);
   await upsertSessionEntry({
     ...scope,
     sessionKey,
@@ -148,11 +148,11 @@ it("lists current public metadata off the host after an owner write without crea
   expectTypeOf<
     PluginRuntime["agent"]["session"]["listSessionEntriesAsync"]
   >().parameters.toEqualTypeOf<Parameters<typeof listSessionEntriesAsync>>();
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("sdk-async-list-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("sdk-async-list-") };
   const scope = { agentId: "main", env };
   const sessionKey = "agent:main:listed";
   await expect(listSessionEntriesAsync(scope)).resolves.toEqual([]);
-  expect(existsSync(resolveAurotroneAgentSqlitePath(scope))).toBe(false);
+  expect(existsSync(resolveMaxAgentSqlitePath(scope))).toBe(false);
 
   replaceSessionEntrySync(
     { ...scope, sessionKey },
@@ -200,7 +200,7 @@ it("lists current public metadata off the host after an owner write without crea
 });
 
 it("retains bounded multi-store metadata only through synchronous SDK consumption", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("sdk-selected-entries-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("sdk-selected-entries-") };
   const stores = ["main", "second"].map((agentId) => ({
     agentId,
     storePath: resolveStorePath(undefined, { agentId, env }),
@@ -246,7 +246,7 @@ it("retains bounded multi-store metadata only through synchronous SDK consumptio
 });
 
 it("reads committed watermark updates off the host and ignores a reset predecessor", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("sdk-async-watermark-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("sdk-async-watermark-") };
   const scope = { agentId: "main", env, sessionKey: "agent:main:telegram:group:room" };
   const key = resolveAmbientTranscriptWatermarkKey({
     channel: "telegram",
@@ -292,12 +292,12 @@ it.each(["durable", "memory"] as const)(
     expectTypeOf<
       PluginRuntime["agent"]["session"]["getSessionEntryByIdAsync"]
     >().parameters.toEqualTypeOf<Parameters<typeof getSessionEntryByIdAsync>>();
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make(`sdk-id-order-${mode}-`) };
+    const env = { MAX_STATE_DIR: tempDirs.make(`sdk-id-order-${mode}-`) };
     const scope = {
       agentId: "main",
       env,
       ...(mode === "memory"
-        ? { storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }) }
+        ? { storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }) }
         : {}),
     };
     const prefix = mode === "memory" ? "agent:main:dashboard:incognito-" : "agent:main:";
@@ -336,12 +336,12 @@ it.each(["durable", "memory"] as const)(
 );
 
 it("keeps the complete public projection for durable and memory entry reads", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("sdk-async-entry-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("sdk-async-entry-") };
   const durable = { agentId: "main", env, sessionKey: "agent:main:durable" };
   await expect(
     getSessionEntryByIdAsync({ ...durable, sessionId: "missing" }),
   ).resolves.toBeUndefined();
-  expect(existsSync(resolveAurotroneAgentSqlitePath(durable))).toBe(false);
+  expect(existsSync(resolveMaxAgentSqlitePath(durable))).toBe(false);
   replaceSessionEntrySync(durable, completeEntry);
   const publicEntry = getSessionEntry(durable);
   expect(publicEntry).toMatchObject({
@@ -384,9 +384,9 @@ it("keeps the complete public projection for durable and memory entry reads", as
 });
 
 it("cleans an unbound private recall helper selected through its configured durable path", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("sdk-cleanup-memory-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("sdk-cleanup-memory-") };
   const scope = { agentId: "main", env };
-  const storePath = resolveAurotroneAgentSqlitePath(scope);
+  const storePath = resolveMaxAgentSqlitePath(scope);
   const sessionKey = "agent:main:subagent:incognito-helper";
   const durableKey = "agent:main:durable-helper";
   const entry = { sessionId: "helper", updatedAt: 1, pluginOwnerId: "active-memory" };
@@ -414,9 +414,9 @@ it("cleans an unbound private recall helper selected through its configured dura
 });
 
 it("keeps absent and closed memory owners absent without allocating a database", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("sdk-memory-absent-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("sdk-memory-absent-") };
   const scope = { agentId: "main", env, sessionKey: "agent:main:dashboard:incognito-absent" };
-  const database = { agentId: "main", path: resolveIncognitoAurotroneAgentSqlitePath(scope) };
+  const database = { agentId: "main", path: resolveIncognitoMaxAgentSqlitePath(scope) };
   await expect(getSessionEntryAsync(scope)).resolves.toBeUndefined();
   const absent = await captureSessionEntryCurrentCheckAsync(scope);
   expect(absent.entry).toBeUndefined();
@@ -448,7 +448,7 @@ it("keeps absent and closed memory owners absent without allocating a database",
 });
 
 it("keeps exact memory policy guards current without treating unrelated metadata as revocation", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("sdk-policy-current-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("sdk-policy-current-") };
   const target = await createMemoryEntry(env, "agent:main:dashboard:incognito-policy", {
     ...completeEntry,
     incognito: true,

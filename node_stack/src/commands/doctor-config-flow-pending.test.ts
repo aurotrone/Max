@@ -14,13 +14,13 @@ import { migrateHistoricalTranscriptDirectives } from "../infra/state-migrations
 import { interruptedRunFixture } from "../infra/update-run-fixture.test-support.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import * as storeFiles from "../test-utils/store-snapshot.test-support.js";
 import {
   traceConfigFlowPendingInputs,
@@ -50,28 +50,28 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     for (const handle of handles.splice(0)) {
       handle.close();
     }
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
 
 function makeInstall(config: Record<string, unknown> = {}) {
   const home = tempDirs.make("config-flow-pending-");
-  const stateDir = path.join(home, ".aurotrone");
+  const stateDir = path.join(home, ".max");
   fs.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
-  const env = { HOME: home, AUROTRONE_STATE_DIR: stateDir, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
+  const env = { HOME: home, MAX_STATE_DIR: stateDir, MAX_DISABLE_BUNDLED_PLUGINS: "1" };
   fs.writeFileSync(
-    path.join(stateDir, "aurotrone.json"),
+    path.join(stateDir, "max.json"),
     JSON.stringify({ gateway: { mode: "local" }, ...config }),
   );
   return { home, stateDir, env };
 }
 
 async function createStateDatabase(env: NodeJS.ProcessEnv) {
-  const databasePath = openAurotroneStateDatabase({ env }).path;
-  await closeAurotroneStateDatabaseAsync();
-  storeFiles.removeEmptySqliteSidecars(env.AUROTRONE_STATE_DIR!);
+  const databasePath = openMaxStateDatabase({ env }).path;
+  await closeMaxStateDatabaseAsync();
+  storeFiles.removeEmptySqliteSidecars(env.MAX_STATE_DIR!);
   return databasePath;
 }
 
@@ -88,7 +88,7 @@ function recordObligation(env: NodeJS.ProcessEnv) {
       {
         pluginId: "retained-owner",
         reason: "The plugin has not reported completion.",
-        command: "aurotrone update repair",
+        command: "max update repair",
       },
     ],
   });
@@ -177,7 +177,7 @@ describe("doctor config-flow pending", () => {
     const home = tempDirs.make("config-flow-pending-home-");
     const env = { HOME: home };
     expect(await decide("legacy-state-dir", { env, integrityCheck: "quick" })).toBe("none");
-    fs.mkdirSync(path.join(home, ".aurotrone"));
+    fs.mkdirSync(path.join(home, ".max"));
     expect(await decide("legacy-state-dir", { env, integrityCheck: "quick" })).toBe("work");
   });
 
@@ -227,7 +227,7 @@ describe("doctor config-flow pending", () => {
 
     it("answers work for a recorded obligation even without a config file", async () => {
       const { stateDir, env } = makeInstall();
-      fs.rmSync(path.join(stateDir, "aurotrone.json"));
+      fs.rmSync(path.join(stateDir, "max.json"));
       holdOpen(await createStateDatabase(env));
       expect(await decide("plugin-obligations", { env, integrityCheck: "quick" })).toBe("none");
       await recordObligation(env);
@@ -245,7 +245,7 @@ describe("doctor config-flow pending", () => {
     const { stateDir, env } = makeInstall();
     await createStateDatabase(env);
     const agentDatabaseMigrationDiscovery = await prepareDoctorAgentDatabaseDiscovery({}, env);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     storeFiles.removeEmptySqliteSidecars(stateDir);
     const expectUnchanged = trackStore(stateDir);
     const params = { env, integrityCheck: "quick" as const, agentDatabaseMigrationDiscovery };
@@ -271,7 +271,7 @@ describe("doctor config-flow pending", () => {
   describe("legacy state steps", () => {
     async function heldParams(env: NodeJS.ProcessEnv): Promise<DoctorConfigFlowPendingParams> {
       await releaseStores(env);
-      holdOpen(path.join(env.AUROTRONE_STATE_DIR!, "state", "aurotrone.sqlite"));
+      holdOpen(path.join(env.MAX_STATE_DIR!, "state", "max.sqlite"));
       const agentDatabaseMigrationDiscovery = await prepareDoctorAgentDatabaseDiscovery({}, env);
       for (const target of agentDatabaseMigrationDiscovery.discovery.targets) {
         holdOpen(target.path);
@@ -283,14 +283,14 @@ describe("doctor config-flow pending", () => {
       for (const handle of handles.splice(0)) {
         handle.close();
       }
-      await closeAurotroneAgentDatabasesAsync();
-      await closeAurotroneStateDatabaseAsync();
-      storeFiles.removeEmptySqliteSidecars(env.AUROTRONE_STATE_DIR!);
+      await closeMaxAgentDatabasesAsync();
+      await closeMaxStateDatabaseAsync();
+      storeFiles.removeEmptySqliteSidecars(env.MAX_STATE_DIR!);
     }
 
     async function decideStep(step: (typeof LEGACY_STATE_STEPS)[number], env: NodeJS.ProcessEnv) {
       const params = await heldParams(env);
-      const expectUnchanged = trackStore(env.AUROTRONE_STATE_DIR!, { ignoreReadSidecars: true });
+      const expectUnchanged = trackStore(env.MAX_STATE_DIR!, { ignoreReadSidecars: true });
       const answer = await decide(`legacy-state-steps.${step}`, params);
       expectUnchanged();
       return answer;
@@ -300,11 +300,11 @@ describe("doctor config-flow pending", () => {
       const { stateDir, env } = makeInstall();
       await createStateDatabase(env);
       expect(await decideStep("config-machine-state", env)).toBe("work");
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       expect(await migrateDaemonRuntimePins(env)).toEqual({ changes: [], warnings: [] });
       expect(await decideStep("config-machine-state", env)).toBe("none");
       fs.writeFileSync(
-        path.join(stateDir, "aurotrone.json"),
+        path.join(stateDir, "max.json"),
         JSON.stringify({ gateway: { mode: "local" }, cron: { store: "~/cron.json" } }),
       );
       expect(await decideStep("config-machine-state", env)).toBe("work");
@@ -313,10 +313,10 @@ describe("doctor config-flow pending", () => {
     it("decides transcript directives per agent database without inspecting leases", async () => {
       const { env } = makeInstall();
       await createStateDatabase(env);
-      openAurotroneAgentDatabase({ agentId: "main", env });
+      openMaxAgentDatabase({ agentId: "main", env });
       expect(await decideStep("transcript-directives", env)).toBe("work");
-      await closeAurotroneAgentDatabasesAsync();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxAgentDatabasesAsync();
+      await closeMaxStateDatabaseAsync();
       expect((await migrateHistoricalTranscriptDirectives({ env })).warnings).toEqual([]);
       expect(await decideStep("transcript-directives", env)).toBe("none");
     });
@@ -342,7 +342,7 @@ describe("doctor config-flow pending", () => {
       const { stateDir, env } = makeInstall();
       await createStateDatabase(env);
       expect(await decideStep("shared-auth-store", env)).toBe("work");
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       const detected = await detectLegacyStateMigrations({
         cfg: { gateway: { mode: "local" } },
         env,
@@ -350,7 +350,7 @@ describe("doctor config-flow pending", () => {
         legacySessionSurfaces: EMPTY_LEGACY_SESSION_SURFACES,
       });
       await migrateSharedAuthStore({ detected: detected.sharedAuthStore, stateDir, env });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       expect(await decideStep("shared-auth-store", env)).toBe("none");
     });
 
@@ -368,7 +368,7 @@ describe("doctor config-flow pending", () => {
       await createStateDatabase(env);
       expect(await decideStep("workspace-aliases", env)).toBe("undecidable");
       vi.stubEnv("HOME", home);
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       try {
         expect(await decideStep("workspace-aliases", env)).toBe("none");
       } finally {
@@ -392,11 +392,11 @@ describe("doctor config-flow pending", () => {
       await createStateDatabase(env);
       const config = { agents: { entries: { main: {} } } };
       expect(await decideStep("skill-workshop", env)).toBe("none");
-      openAurotroneStateDatabase({ env }).db.exec(
+      openMaxStateDatabase({ env }).db.exec(
         "CREATE TABLE skill_workshop_collection_reviews (review_id TEXT NOT NULL PRIMARY KEY) STRICT",
       );
       expect(await decideStep("skill-workshop", env)).toBe("work");
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       expect((await retireSkillWorkshopProposals({ config, env })).changes).toEqual([
         "Retired the Skill Workshop proposal tables.",
       ]);
@@ -431,7 +431,7 @@ describe("doctor config-flow pending", () => {
         }),
       );
       expect(await decideStep("acp-session-metadata", env)).toBe("work");
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       const migrated = await migrateLegacyAcpSessionMetadata({
         cfg,
         env,

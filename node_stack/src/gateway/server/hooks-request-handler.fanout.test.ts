@@ -35,7 +35,7 @@ function createGmailHooksConfig(mapping?: {
   configDir: string;
 }): HooksConfigResolved {
   if (mapping) {
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(mapping.configDir, "aurotrone.json"));
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(mapping.configDir, "max.json"));
   }
   const canonical = createHooksConfig();
   const policy = { allowRequestSessionKey: true, allowedSessionKeyPrefixes: ["hook:gmail:"] };

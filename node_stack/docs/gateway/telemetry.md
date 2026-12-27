@@ -2,14 +2,14 @@
 summary: "Daily update requests, update-outcome reports, approximate location, optional anonymous feature statistics, and privacy controls"
 title: "Usage telemetry and update checks"
 read_when:
-  - Checking what Aurotrone sends and what the receiver stores
+  - Checking what Max sends and what the receiver stores
   - Deciding whether to share anonymous feature statistics
   - Enabling or disabling anonymous feature statistics
   - Disabling all automatic update-check requests
 ---
 
 **Automatic update checks send a daily request by default.** It asks whether a
-newer version exists and includes the Aurotrone version, operating system, Node.js
+newer version exists and includes the Max version, operating system, Node.js
 version, CPU architecture, and request surface.
 Identifier-free [installation counts](#identifier-free-installation-counting)
 and [update outcome reports](#update-outcomes) can be sent without feature opt-in,
@@ -24,19 +24,19 @@ of adding a second request.
 
 These reports help inform maintenance priorities. They do not measure individual
 plugin invocations, messages, model requests, or active users. The hosted service
-publishes a [collection disclosure](https://telemetry.aurotrone.ai/), not usage aggregates.
+publishes a [collection disclosure](https://telemetry.max.ai/), not usage aggregates.
 
-Declining feature statistics does not disable any Aurotrone features.
+Declining feature statistics does not disable any Max features.
 
 ## Telemetry controls
 
 | To stop                                                                                                                                                         | Use                                                                                                                             | What to know                                                                                                          |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| All Gateway update telemetry: daily version checks and their analytics records, feature statistics, installation counts, and update outcome probes and reports. | `update.checkOnStart: false` or `AUROTRONE_NO_AUTO_UPDATE=1`. [Nix mode](/install/nix#telemetry) also suppresses these requests. | Manual updates remain available on installs that support them. Automatic update checks and applies stop.              |
-| Only feature statistics and installation counts.                                                                                                                | `aurotrone telemetry off`, `telemetry.enabled: false`, or `DO_NOT_TRACK=1`.                                                      | Daily update checks, including approximate location in their analytics records, and update outcomes are not disabled. |
+| All Gateway update telemetry: daily version checks and their analytics records, feature statistics, installation counts, and update outcome probes and reports. | `update.checkOnStart: false` or `MAX_NO_AUTO_UPDATE=1`. [Nix mode](/install/nix#telemetry) also suppresses these requests. | Manual updates remain available on installs that support them. Automatic update checks and applies stop.              |
+| Only feature statistics and installation counts.                                                                                                                | `max telemetry off`, `telemetry.enabled: false`, or `DO_NOT_TRACK=1`.                                                      | Daily update checks, including approximate location in their analytics records, and update outcomes are not disabled. |
 | AuroHub install reporting and analytics attribution on Control UI plugin searches.                                                                              | `AUROHUB_DISABLE_TELEMETRY=1` in each process that uses AuroHub. See [AuroHub telemetry](/aurohub/telemetry).                   | Searches still send their queries to AuroHub to return results.                                                       |
 | Operator-configured OpenTelemetry exports.                                                                                                                      | See [Disable OpenTelemetry export](/gateway/opentelemetry/setup#disable).                                                       | Gateway update telemetry and AuroHub use their own controls.                                                          |
-| Aurotrone website analytics.                                                                                                                                     | See the [website privacy policy](https://aurotrone.ai/privacy).                                                                  | Website preferences do not change Gateway or AuroHub settings.                                                        |
+| Max website analytics.                                                                                                                                     | See the [website privacy policy](https://max.ai/privacy).                                                                  | Website preferences do not change Gateway or AuroHub settings.                                                        |
 
 There is no built-in setting to keep the hosted daily update check while
 preventing its analytics record. Opting out stops future reporting; it does not
@@ -48,7 +48,7 @@ and [Nix](/install/nix#telemetry) guides for where to set these controls.
 Run this command before or after changing your preference:
 
 ```bash
-aurotrone telemetry show
+max telemetry show
 ```
 
 Add `--json` to get the same state and payload as one machine-readable
@@ -77,17 +77,17 @@ location information.
 The default request is:
 
 ```http
-GET https://telemetry.aurotrone.ai/api/latest-version
-User-Agent: aurotrone/2026.8.2 (darwin; node/26.0.1; arm64; gateway)
+GET https://telemetry.max.ai/api/latest-version
+User-Agent: max/2026.8.2 (darwin; node/26.0.1; arm64; gateway)
 ```
 
-The `User-Agent` contains the Aurotrone version, operating system, Node.js
+The `User-Agent` contains the Max version, operating system, Node.js
 version, CPU architecture, and whether the request came from the Gateway or
 CLI. It has no request body, install identifier, machine identifier, or random
 tracking identifier.
 
 The service responds with the latest version and, optionally, a short
-operator-facing note. Aurotrone displays an available update and its note through
+operator-facing note. Max displays an available update and its note through
 the existing update notice. Unreachable services, timeouts, oversized or invalid responses,
 and other failed checks do not interrupt startup or normal operation.
 
@@ -98,9 +98,9 @@ checks do not count as successful daily checks. On the `stable` channel without
 automatic updates, the Gateway update notice reads this cached result hourly, so
 a newer release appears within an hour of the daily check that found it.
 
-For testing or self-hosting, set `AUROTRONE_TELEMETRY_ENDPOINT` to your complete
+For testing or self-hosting, set `MAX_TELEMETRY_ENDPOINT` to your complete
 replacement endpoint URL. The public server source is available at
-[aurotrone/telemetry](https://github.com/aurotrone/telemetry).
+[max/telemetry](https://github.com/max/telemetry).
 
 ## Identifier-free installation counting
 
@@ -108,7 +108,7 @@ The daily GET and schema-1 feature POST carry **no installation-count metadata**
 A configured receiver advertises support only on a successful update response:
 
 ```http
-Aurotrone-Installation-Count: 1;20688
+Max-Installation-Count: 1;20688
 Cache-Control: no-store
 ```
 
@@ -121,12 +121,12 @@ After validating a fresh HTTP 200 version answer, an eligible client can send
 one separate request to the same endpoint:
 
 ```http
-POST https://telemetry.aurotrone.ai/api/latest-version
-User-Agent: aurotrone-installation-count/1
-Aurotrone-Installation-Count: 1;20688;31
+POST https://telemetry.max.ai/api/latest-version
+User-Agent: max-installation-count/1
+Max-Installation-Count: 1;20688;31
 ```
 
-This POST has **no body**. It sends no Aurotrone version, platform, feature
+This POST has **no body**. It sends no Max version, platform, feature
 inventory, identifier, UUID, nonce, exact client timestamp, or IP fingerprint.
 Its header contains the protocol version, the advertised receiver day, and the
 days since this endpoint's previous locally claimed receiver day, capped at 31.
@@ -184,8 +184,8 @@ No additional client payload or prompt is needed.
 Analytics Engine retains records for **three months**.
 
 This section describes the hosted service at
-[telemetry.aurotrone.ai](https://telemetry.aurotrone.ai). A replacement endpoint
-configured with `AUROTRONE_TELEMETRY_ENDPOINT` can use different infrastructure
+[telemetry.max.ai](https://telemetry.max.ai). A replacement endpoint
+configured with `MAX_TELEMETRY_ENDPOINT` can use different infrastructure
 and processing or storage policies.
 
 <a id="optional-feature-statistics" />
@@ -194,9 +194,9 @@ and processing or storage policies.
 
 Anonymous feature statistics are **off by default**. Interactive setup can offer a one-time
 opt-in with **No thanks** selected by default; guided Quick Start skips that
-prompt. Aurotrone records a prompt response so setup does not ask again.
+prompt. Max records a prompt response so setup does not ask again.
 Non-interactive and scripted installations do not opt in automatically, but
-operators can explicitly enable anonymous feature statistics with `aurotrone telemetry on` or
+operators can explicitly enable anonymous feature statistics with `max telemetry on` or
 `telemetry.enabled: true`. The enabled setting, not the presence of a prompt
 response, controls whether anonymous feature statistics are included.
 
@@ -223,7 +223,7 @@ When you explicitly enable anonymous feature statistics, the same daily request 
 | Field                       | Meaning                                                                                           |
 | --------------------------- | ------------------------------------------------------------------------------------------------- |
 | `schema`                    | Payload format version, currently `1`.                                                            |
-| `version`                   | Installed Aurotrone version.                                                                       |
+| `version`                   | Installed Max version.                                                                       |
 | `platform`                  | Operating system and CPU architecture.                                                            |
 | `node`                      | Running Node.js version.                                                                          |
 | `surface`                   | Request surface: `gateway` or `cli`; the CLI preview uses `gateway`.                              |
@@ -248,7 +248,7 @@ The session count depends on locally recorded creation events that remain in
 the bounded event store. Missing or unreadable state produces zero. It is not
 a count of active sessions, messages, or all sessions that existed that day.
 
-The sender and `aurotrone telemetry show` use the same payload builder, but their
+The sender and `max telemetry show` use the same payload builder, but their
 plugin registry, configuration, and collection time can differ. The CLI preview
 is not a guarantee of the exact next Gateway payload.
 
@@ -264,7 +264,7 @@ estimates, not identifiable retention histories.
 Neither the update-check `User-Agent` nor the body containing anonymous feature
 statistics includes message content, prompts, model names, API keys, credentials, secret references,
 file paths, hostnames, account identifiers, user identifiers, or installation
-and machine identifiers. Aurotrone does not create a random UUID or other
+and machine identifiers. Max does not create a random UUID or other
 persistent client identifier for these requests.
 
 The hosted service's Analytics Engine rows exclude those direct identifiers and raw
@@ -284,8 +284,8 @@ Anonymous feature statistics are separate from optional, operator-configured
 Enable or disable anonymous feature statistics at any time:
 
 ```bash
-aurotrone telemetry on
-aurotrone telemetry off
+max telemetry on
+max telemetry off
 ```
 
 You can also configure the same preference directly:
@@ -301,7 +301,7 @@ You can also configure the same preference directly:
 Set `DO_NOT_TRACK=1` or `DO_NOT_TRACK=true` to force anonymous feature statistics and
 identifier-free installation counting off,
 even when `telemetry.enabled` is `true`. `DO_NOT_TRACK` does not disable the
-daily update check: Aurotrone sends the update-only `GET` request without a
+daily update check: Max sends the update-only `GET` request without a
 body containing anonymous feature statistics.
 
 ## Update outcomes
@@ -309,7 +309,7 @@ body containing anonymous feature statistics.
 Update-outcome reporting is **on by default**, like the daily update check.
 It is controlled by the existing automatic update-request policy, not by
 `telemetry.enabled` or a separate outcome opt-in. Optional feature statistics
-remain off by default. `aurotrone telemetry off` and `DO_NOT_TRACK` suppress
+remain off by default. `max telemetry off` and `DO_NOT_TRACK` suppress
 feature statistics and installation counting, not the daily check or update outcomes.
 
 The [Gateway update telemetry opt-outs](#telemetry-controls) stop both daily
@@ -321,13 +321,13 @@ outcome POST. Unreadable or invalid configuration fails closed.
 
 One outcome attempt can follow a settled success, failure, or rollback. It first
 sends a payload-free `HEAD` to the configured endpoint. Only `204` with
-`Aurotrone-Update-Results: 2` permits a schema-2 `update_result` POST. Legacy
+`Max-Update-Results: 2` permits a schema-2 `update_result` POST. Legacy
 receivers reject the probe without receiving outcome data; unconfigured receivers
 do not advertise support. The probe and POST share one three-second deadline.
-It uses the same complete `AUROTRONE_TELEMETRY_ENDPOINT` URL (the Foundation endpoint
+It uses the same complete `MAX_TELEMETRY_ENDPOINT` URL (the Foundation endpoint
 by default), without falling back to another server. The daily GET and schema-1
 feature POST remain unchanged. The outcome request has a fixed
-`User-Agent: aurotrone-update-result/1` and does not follow redirects.
+`User-Agent: max-update-result/1` and does not follow redirects.
 
 The closed payload contains public release-shaped from/target/resulting/running
 versions, fixed OS and architecture, install method and channel, a coarse duration
@@ -379,7 +379,7 @@ An installed old updater cannot be retrofitted by candidate code. The first
 upgrade into this implementation has no admission receipt and is not reported;
 subsequent updates driven by this implementation can report even when the Gateway
 is unhealthy. A run killed before a settled terminal result can be missing, rather
-than guessed as failed. Stopping `aurotrone update` (for example with Ctrl-C) before
+than guessed as failed. Stopping `max update` (for example with Ctrl-C) before
 activation settles the run as failed, and that outcome is reported. An automatic
 update campaign retired after its run was recorded but before the updater started
 also settles as a failure and can be reported. Interrupted completion can report
@@ -388,10 +388,10 @@ Abandonment diagnoses are not submitted because they can subsequently be repaire
 
 ## Automated environments
 
-Aurotrone suppresses Gateway update telemetry to the hosted receiver when the
-`CI` environment variable is truthy. A custom `AUROTRONE_TELEMETRY_ENDPOINT` can exercise daily
+Max suppresses Gateway update telemetry to the hosted receiver when the
+`CI` environment variable is truthy. A custom `MAX_TELEMETRY_ENDPOINT` can exercise daily
 checks against a test receiver in CI, but explicitly pointing it at
-`telemetry.aurotrone.ai` does not override suppression. CI requests to test
+`telemetry.max.ai` does not override suppression. CI requests to test
 receivers do not follow redirects, so a receiver cannot redirect them to
 production. [Update outcomes](#update-outcomes) stay suppressed in CI even with a
 custom endpoint.
@@ -408,7 +408,7 @@ To stop Gateway update telemetry, disable the existing startup update check:
 }
 ```
 
-Setting `AUROTRONE_NO_AUTO_UPDATE=1` has the same effect. Both settings stop the
+Setting `MAX_NO_AUTO_UPDATE=1` has the same effect. Both settings stop the
 Gateway's automatic update checks and applies, even when `update.auto.enabled`
 is `true`. You can still run explicit update commands. See [Telemetry controls](#telemetry-controls)
 for what these settings do not affect.

@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { resolveAurotroneCliInvocation } from "../../../cli-invocation.mjs";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { resolveMaxCliInvocation } from "../../../cli-invocation.mjs";
 import { resolveStateDir } from "../../config/paths.js";
 import {
   normalizeUpdateFailureFacts,
@@ -28,7 +28,7 @@ export async function validatePostPluginConfigInFreshProcess(params: {
   nodeRunner?: string;
 }): Promise<PostPluginConfigValidation> {
   try {
-    const invocation = resolveAurotroneCliInvocation({
+    const invocation = resolveMaxCliInvocation({
       execPath: params.nodeRunner ?? resolveNodeRunner(),
       entryPath: params.entryPath,
       execArgv: [],
@@ -40,7 +40,7 @@ export async function validatePostPluginConfigInFreshProcess(params: {
       maxBuffer: 4 * 1024 * 1024,
       logOutput: false,
       baseEnv: stripGatewayServiceMarkerEnv(disableUpdatedPackageCompileCacheEnv(process.env)),
-      env: { AUROTRONE_UPDATE_IN_PROGRESS: "0" },
+      env: { MAX_UPDATE_IN_PROGRESS: "0" },
     });
     return { status: "valid" };
   } catch (error) {

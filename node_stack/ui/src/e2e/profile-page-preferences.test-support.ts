@@ -205,15 +205,15 @@ export function defineProfilePreferenceTests({
       });
       const attribution = page.locator("#settings-profile-attribution");
       const toggle = attribution.getByRole("switch", {
-        name: "Add Aurotrone attribution to pull requests",
+        name: "Add Max attribution to pull requests",
       });
       const coauthor = attribution.getByRole("switch", { name: "Git co-author credit" });
       await expect(toggle).toBeEnabled();
       await expect(toggle).not.toBeChecked();
       await expect(coauthor).toBeChecked();
       await expect(
-        attribution.getByRole("link", { name: "🦞 Made with Aurotrone" }),
-      ).toHaveAttribute("href", "https://aurotrone.ai");
+        attribution.getByRole("link", { name: "🦞 Made with Max" }),
+      ).toHaveAttribute("href", "https://max.ai");
       await screenshot(page, "15-pr-attribution-default-off.png");
       await toggle.click();
       const saved = await gateway.waitForRequest("users.prefs.set");

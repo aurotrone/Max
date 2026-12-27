@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveSessionThreadInfo } from "../../channels/plugins/session-conversation.js";
 import { createRuntimeConfigReader } from "../../config/runtime-snapshot.js";
 import { resolveSessionFullAccessConsent } from "../../config/sessions/permission-selection.js";
 import { sessionIsolationProfileId } from "../../config/sessions/session-entry-provenance.js";
 import type { SessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { bindInProcessSessionRun } from "../../gateway/in-process-session-run.js";
 import {
   bindInProcessSubagentResume,
@@ -60,7 +60,7 @@ const log = createSubsystemLogger("gateway/session-communication");
 class SessionCommunicationDeniedError extends Error {}
 
 export async function prepareSessionsSendCommunication(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   sourcePermissionPolicy?: PreparedSessionPermissionPolicy;
   sourceExecOverrides?: ExecPolicyOverrides;
   source: CommunicationEndpoint;

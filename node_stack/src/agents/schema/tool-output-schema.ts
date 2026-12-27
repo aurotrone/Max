@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Type, type TSchema } from "typebox";
 import { freezeJsonSnapshot, isDeeplyFrozenPlainData } from "../../shared/immutable-data.js";
 
@@ -14,7 +14,7 @@ const immutableOutputSchemas = new WeakMap<
   { variants: ToolOutputSchemaVariants; selected: Map<number, WeakRef<object>> }
 >();
 
-const INPUT_DISCRIMINATOR = "x-aurotrone-input-discriminator";
+const INPUT_DISCRIMINATOR = "x-max-input-discriminator";
 const MAX_REFERENCE_SCAN_NODES = 4096;
 const MAX_REFERENCE_SCAN_DEPTH = 64;
 const SCHEMA_MAP_KEYS = [

@@ -17,18 +17,18 @@ const storageFailures = [
   [
     new SessionTranscriptWriterClaimReboundError(),
     "session writer claim changed before transcript persistence",
-    "This conversation changed while Aurotrone was working. Check its latest messages before continuing.",
+    "This conversation changed while Max was working. Check its latest messages before continuing.",
   ],
   [
     Object.assign(new Error("Synthetic storage contention"), { code: "SQLITE_BUSY" }),
     "database is locked",
-    "Aurotrone is busy saving your conversation. Wait a moment, then check the conversation before trying again.",
+    "Max is busy saving your conversation. Wait a moment, then check the conversation before trying again.",
   ],
 ] as const;
 
 const selectedLoginTitle = "This saved login isn't available.";
 const selectedLoginDescription =
-  "Choose another login under Models in the Aurotrone app or run `aurotrone configure`.";
+  "Choose another login under Models in the Max app or run `max configure`.";
 const selectedLoginSummary = `${selectedLoginTitle} ${selectedLoginDescription}`;
 
 it.each([
@@ -96,7 +96,7 @@ it.each([
   ],
   [
     "managed worktree is unusable because its Git removal guard could not be acquired: /synthetic/workspace-main",
-    "Aurotrone could not lock the managed worktree.",
+    "Max could not lock the managed worktree.",
     "Repair its Git metadata or create a new worktree before retrying.",
   ],
 ] as const)("keeps exact sibling recovery for %s", async (error, title, description) => {
@@ -138,13 +138,13 @@ it.each([
     "Sandbox setup timed out while checking the container mounts. Try again. If it happens again, ask an operator to check the container engine.",
   ],
   ...storageFailures.map(([error, , summary]) => {
-    const content = `⚠️ ${summary} For details, open Settings → Logs in the Aurotrone app or run \`aurotrone logs --follow\` in your terminal.`;
+    const content = `⚠️ ${summary} For details, open Settings → Logs in the Max app or run \`max logs --follow\` in your terminal.`;
     return [error, expect.any(String), content] as const;
   }),
   [
     "Managed worktree binding changed.",
     "Managed worktree binding changed.",
-    "Aurotrone could not start this run because the managed worktree binding changed. Check the session's worktree before retrying.",
+    "Max could not start this run because the managed worktree binding changed. Check the session's worktree before retrying.",
   ],
   [
     "managed worktree was removed: /synthetic/workspace-main",
@@ -198,7 +198,7 @@ it.each([
   [
     "degenerate_output",
     undefined,
-    "⚠️ The model returned only blank output in a tool call, so Aurotrone stopped this reply. Earlier actions in this turn may have completed; ask it to continue, or choose another model.",
+    "⚠️ The model returned only blank output in a tool call, so Max stopped this reply. Earlier actions in this turn may have completed; ask it to continue, or choose another model.",
   ],
   [
     "incomplete_tool_call",
@@ -208,7 +208,7 @@ it.each([
   [
     "MCP_AUTHORIZATION_UNAVAILABLE",
     undefined,
-    "Aurotrone couldn't check your sign-in. Wait a moment, then try again.",
+    "Max couldn't check your sign-in. Wait a moment, then try again.",
     "auth_unavailable",
   ],
   [

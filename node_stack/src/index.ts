@@ -2,11 +2,11 @@
 import { existsSync } from "node:fs";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { resolveAurotroneCliInvocation, resolveAurotroneCliRespawn } from "../cli-invocation.mjs";
+import { resolveMaxCliInvocation, resolveMaxCliRespawn } from "../cli-invocation.mjs";
 import {
-  enableAurotroneCompileCache,
-  resolveAurotroneCompileCacheDirectory,
-  resolveAurotroneCompileCacheRespawnEnv,
+  enableMaxCompileCache,
+  resolveMaxCompileCacheDirectory,
+  resolveMaxCompileCacheRespawnEnv,
 } from "../node-compile-cache.mjs";
 import { forwardToReleaseLauncher } from "../release-launcher-forward.mjs";
 import { resolveCliArgvInvocation } from "./cli/argv-invocation.js";
@@ -40,15 +40,15 @@ const handledAdmission =
 if (
   !handledAdmission &&
   !existsSync(new URL("entry.ts", import.meta.url)) &&
-  (existsSync(new URL(".aurotrone-lifecycle-pending", packageRootUrl)) ||
-    existsSync(new URL("dist/aurotrone-install-guard", packageRootUrl)))
+  (existsSync(new URL(".max-lifecycle-pending", packageRootUrl)) ||
+    existsSync(new URL("dist/max-install-guard", packageRootUrl)))
 ) {
   const { completePendingPackageLifecycle } = await import("./infra/package-lifecycle.js");
   try {
     await completePendingPackageLifecycle({ packageRoot: fileURLToPath(packageRootUrl) });
   } catch (error) {
     throw new Error(
-      `Aurotrone package lifecycle is incomplete. Reinstall with package scripts enabled, then retry. ${error instanceof Error ? error.message : String(error)}`,
+      `Max package lifecycle is incomplete. Reinstall with package scripts enabled, then retry. ${error instanceof Error ? error.message : String(error)}`,
       { cause: error },
     );
   }
@@ -134,7 +134,7 @@ if (!isMain) {
 
 const shouldRunCli = isMain && !handledRootVersion && !handledAdmission;
 const compileCacheDirectory = shouldRunCli
-  ? resolveAurotroneCompileCacheDirectory({
+  ? resolveMaxCompileCacheDirectory({
       installRoot: fileURLToPath(packageRootUrl),
       foregroundGateway: isForegroundGatewayRunArgv(process.argv),
     })
@@ -143,13 +143,13 @@ const compileCacheRespawnEnv =
   shouldRunCli &&
   !isForegroundGmailRunArgv(process.argv) &&
   !shouldKeepNativeHookRelayInProcess(process.argv, process.platform)
-    ? resolveAurotroneCompileCacheRespawnEnv({
+    ? resolveMaxCompileCacheRespawnEnv({
         directory: compileCacheDirectory,
         foregroundGateway: isForegroundGatewayRunArgv(process.argv),
       })
     : undefined;
 if (compileCacheRespawnEnv) {
-  const { command, args } = resolveAurotroneCliInvocation({
+  const { command, args } = resolveMaxCliInvocation({
     entryPath: fileURLToPath(import.meta.url),
   });
   if (process.platform !== "win32" && process.execve && isForegroundGatewayRunArgv(process.argv)) {
@@ -157,14 +157,14 @@ if (compileCacheRespawnEnv) {
   }
   const { runRespawnedChild } = await import("../node-runtime-recovery.mjs");
   await runRespawnedChild(
-    resolveAurotroneCliRespawn({
+    resolveMaxCliRespawn({
       entryPath: fileURLToPath(import.meta.url),
       env: compileCacheRespawnEnv,
     }),
   );
 }
 if (shouldRunCli && !compileCacheRespawnEnv) {
-  enableAurotroneCompileCache({
+  enableMaxCompileCache({
     directory: compileCacheDirectory,
     foregroundGateway: isForegroundGatewayRunArgv(process.argv),
   });
@@ -215,7 +215,7 @@ if (shouldRunCli && !compileCacheRespawnEnv) {
       }
       if (!isExpectedCliError(err)) {
         for (const message of runFatalErrorHooks({ reason: "legacy_cli_failure", error: err })) {
-          console.error("[aurotrone]", message);
+          console.error("[max]", message);
         }
       }
       restoreRuntimeTerminalState("legacy cli failure");

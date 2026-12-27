@@ -1,5 +1,5 @@
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasConfiguredSecretInput, resolveSecretInputRef } from "../config/types.secrets.js";
 import { resolveCanonicalRequiredConfiguredSecretRefInputString } from "./resolve-configured-secret-input-string.js";
 import {
@@ -14,7 +14,7 @@ type GatewayAuthSecretInputPath = Extract<
 >;
 
 type GatewayAuthSecretRefResolutionParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   mode?: GatewayAuthConfig["mode"];
   hasPasswordOverride: boolean;
@@ -24,7 +24,7 @@ type GatewayAuthSecretRefResolutionParams = {
 };
 
 export function hasConfiguredGatewayAuthSecretInput(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   path: GatewayAuthSecretInputPath,
 ): boolean {
   return hasConfiguredSecretInput(readGatewaySecretInputValue(cfg, path), cfg.secrets?.defaults);
@@ -108,7 +108,7 @@ export async function resolveGatewayPasswordSecretRefValue(
 async function resolveGatewayAuthSecretRef(
   params: GatewayAuthSecretRefResolutionParams,
   path: GatewayAuthSecretInputPath,
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   const cfg = params.cfg;
   const value = await resolveGatewayAuthSecretRefValue(params, path);
   if (!value) {
@@ -127,7 +127,7 @@ async function resolveGatewayAuthSecretRef(
 
 export async function materializeGatewayAuthSecretRefs(
   params: GatewayAuthSecretRefResolutionParams,
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   const cfgWithToken = await resolveGatewayAuthSecretRef(params, "gateway.auth.token");
   return await resolveGatewayAuthSecretRef(
     {

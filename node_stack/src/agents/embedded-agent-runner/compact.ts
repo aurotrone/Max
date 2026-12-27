@@ -391,7 +391,7 @@ export async function compactEmbeddedAgentSessionDirect(
   if (nativeCliResult) {
     return nativeCliResult;
   }
-  if (lockedHarnessRuntime && lockedHarnessRuntime !== "aurotrone" && !seedCompaction) {
+  if (lockedHarnessRuntime && lockedHarnessRuntime !== "max" && !seedCompaction) {
     return buildCompactionFailureResult(
       `Model selection is locked to native agent harness "${lockedHarnessRuntime}"; generic compaction is unavailable.`,
       { reason: "model_selection_locked" },

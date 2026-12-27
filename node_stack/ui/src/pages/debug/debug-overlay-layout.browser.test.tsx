@@ -5,7 +5,7 @@ import { mountSolid } from "../../test-helpers/mount-solid.ts";
 import { flush } from "../../test-helpers/solid-settle.ts";
 import { DebugOverlayFrame } from "./debug-overlay-frame-view.tsx";
 
-const key = "aurotrone.debug-overlay.position";
+const key = "max.debug-overlay.position";
 
 async function frameAnimation(panel: HTMLElement) {
   await new Promise(requestAnimationFrame);

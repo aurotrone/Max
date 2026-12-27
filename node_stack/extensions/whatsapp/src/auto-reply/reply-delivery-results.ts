@@ -1,9 +1,9 @@
-import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { isChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   type MessageReceipt,
   type MessageReceiptSourceResult,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import {
   listWhatsAppSendResultMessageIds,
   mergeWhatsAppAcceptedSendError,

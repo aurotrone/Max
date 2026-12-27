@@ -1,24 +1,24 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
 import {
   createAcceptedChannelDeliveryResult,
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   resolveOutboundSendDep,
   type MessageReceipt,
   type OutboundSendDeps,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import {
   attachChannelToResult,
   createAttachedChannelResultAdapter,
-} from "aurotrone/plugin-sdk/channel-send-result";
+} from "max/plugin-sdk/channel-send-result";
 import {
   resolvePayloadMediaUrls,
   resolveTextChunksWithFallback,
   sendPayloadMediaSequence,
-} from "aurotrone/plugin-sdk/reply-payload";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/reply-payload";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   chunkTextForOutbound,
   normalizeStringEntries,

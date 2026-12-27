@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import type { PluginRuntime } from "max/plugin-sdk/core";
 import type {
   PluginStateOperation,
   PluginStateOperationReceipt,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import type { ReefChannelConfig } from "./config-schema.js";
 import {
   ReefAutonomySchema,

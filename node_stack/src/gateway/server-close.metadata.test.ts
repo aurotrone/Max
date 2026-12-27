@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, statSync } from "node:fs";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { MessageChannel } from "node:worker_threads";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
 import * as transcriptPool from "../config/sessions/session-transcript-reconcile-pool.js";
@@ -14,8 +14,8 @@ import type { PluginRuntime } from "../plugins/runtime/types.js";
 import { getActiveSecretsRuntimeSnapshotState } from "../secrets/runtime-state.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { createGatewayMetadataCloseFixture } from "./server-close.metadata.test-support.js";
 import { loadGatewayPlugins } from "./server-plugins.js";
 
@@ -66,8 +66,8 @@ function setupOwner(fixture: Awaited<ReturnType<typeof createFixture>>) {
 it("seals databases and closes plugin handles after transcript shutdown grace expires", async () => {
   await using fixture = await createFixture();
   const { owner } = setupOwner(fixture);
-  const agent = openAurotroneAgentDatabase({ agentId: "main", env: fixture.state.env });
-  const shared = openAurotroneStateDatabase({ env: fixture.state.env });
+  const agent = openMaxAgentDatabase({ agentId: "main", env: fixture.state.env });
+  const shared = openMaxStateDatabase({ env: fixture.state.env });
   const channel = new MessageChannel();
   channel.port1.ref();
   const portClosed = new Promise<void>((resolve) => {
@@ -132,8 +132,8 @@ it("retires retained Gateway bindings after metadata close fails", async () => {
   });
   let available: PluginRuntime["gateway"]["isAvailable"] | undefined;
   const loader = await import("../plugins/loader.js");
-  const load = loader.loadAurotronePluginsAsync;
-  const observed = vi.spyOn(loader, "loadAurotronePluginsAsync").mockImplementation((options) => {
+  const load = loader.loadMaxPluginsAsync;
+  const observed = vi.spyOn(loader, "loadMaxPluginsAsync").mockImplementation((options) => {
     available = options?.runtimeOptions?.gateway?.isAvailable;
     return load(options);
   });
@@ -179,7 +179,7 @@ it("joins managed setup cleanup before releasing shared state and secrets", asyn
   await using fixture = await createFixture();
   const { kernel, entered, release } = fixture;
   const { owner } = setupOwner(fixture);
-  const database = openAurotroneStateDatabase({ env: fixture.state.env }).db;
+  const database = openMaxStateDatabase({ env: fixture.state.env }).db;
   assert(getActiveSecretsRuntimeSnapshotState());
   owner.lifecycle.onDispose(async () => {
     entered.resolve();

@@ -4,10 +4,10 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { makeZeroUsageSnapshot, normalizeUsage } from "../agents/usage.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   emitDiagnosticsTimelineEvent as emit,
   flushDiagnosticsTimeline as flush,
@@ -24,14 +24,14 @@ const tempDirs: string[] = [];
 const timelineUrl = resolveRuntimeWorkerUrl(nativeProcessTestEntrypoints.diagnosticsTimeline);
 
 async function createTimelineEnv() {
-  const dir = await mkdtemp(join(tmpdir(), "aurotrone-diagnostics-timeline-"));
+  const dir = await mkdtemp(join(tmpdir(), "max-diagnostics-timeline-"));
   tempDirs.push(dir);
   return {
     env: {
-      AUROTRONE_DIAGNOSTICS: "timeline",
-      AUROTRONE_DIAGNOSTICS_RUN_ID: "run-1",
-      AUROTRONE_DIAGNOSTICS_ENV: "env-1",
-      AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: join(dir, "nested", "timeline.jsonl"),
+      MAX_DIAGNOSTICS: "timeline",
+      MAX_DIAGNOSTICS_RUN_ID: "run-1",
+      MAX_DIAGNOSTICS_ENV: "env-1",
+      MAX_DIAGNOSTICS_TIMELINE_PATH: join(dir, "nested", "timeline.jsonl"),
     } as NodeJS.ProcessEnv,
     path: join(dir, "nested", "timeline.jsonl"),
   };
@@ -107,8 +107,8 @@ it("captures emitted values and flushes earlier paths before switching destinati
   const attributes = { value: "before" };
   emit({ type: "mark", name: "first", attributes }, { env: first.env });
   attributes.value = "after";
-  first.env.AUROTRONE_DIAGNOSTICS_RUN_ID = "changed";
-  first.env.AUROTRONE_DIAGNOSTICS_TIMELINE_PATH = second.path;
+  first.env.MAX_DIAGNOSTICS_RUN_ID = "changed";
+  first.env.MAX_DIAGNOSTICS_TIMELINE_PATH = second.path;
   emit({ type: "mark", name: "second", attributes }, { env: first.env });
 
   expect(JSON.parse(fs.readFileSync(first.path, "utf8"))).toMatchObject({
@@ -117,7 +117,7 @@ it("captures emitted values and flushes earlier paths before switching destinati
     attributes: { value: "before" },
   });
   expect(fs.existsSync(second.path)).toBe(false);
-  first.env.AUROTRONE_DIAGNOSTICS_TIMELINE_PATH = first.path;
+  first.env.MAX_DIAGNOSTICS_TIMELINE_PATH = first.path;
   emit({ type: "mark", name: "third" }, { env: first.env });
   expect(JSON.parse(fs.readFileSync(second.path, "utf8"))).toMatchObject({
     name: "second",
@@ -183,24 +183,24 @@ it("detects when timeline output is enabled", async () => {
   const { env } = await createTimelineEnv();
 
   for (const flag of ["timeline", "1", "yes", "on", "all", "*", "diagnostics.timeline"]) {
-    expect(isEnabled({ env: { ...env, AUROTRONE_DIAGNOSTICS: flag } })).toBe(true);
+    expect(isEnabled({ env: { ...env, MAX_DIAGNOSTICS: flag } })).toBe(true);
   }
   for (const flag of ["telegram.http", "0"]) {
-    expect(isEnabled({ env: { ...env, AUROTRONE_DIAGNOSTICS: flag } })).toBe(false);
+    expect(isEnabled({ env: { ...env, MAX_DIAGNOSTICS: flag } })).toBe(false);
   }
-  expect(isEnabled({ env: { ...env, AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: "" } })).toBe(false);
+  expect(isEnabled({ env: { ...env, MAX_DIAGNOSTICS_TIMELINE_PATH: "" } })).toBe(false);
 });
 
 it("skips flag resolution when no timeline output is configured", () => {
   const flags = vi.fn(() => "timeline");
   const env: NodeJS.ProcessEnv = {
-    get AUROTRONE_DIAGNOSTICS() {
+    get MAX_DIAGNOSTICS() {
       return flags();
     },
   };
   expect(isEnabled({ env })).toBe(false);
   expect(flags).not.toHaveBeenCalled();
-  env.AUROTRONE_DIAGNOSTICS_TIMELINE_PATH = "timeline.jsonl";
+  env.MAX_DIAGNOSTICS_TIMELINE_PATH = "timeline.jsonl";
   expect(isEnabled({ env })).toBe(true);
   expect(flags).toHaveBeenCalledTimes(1);
 });
@@ -227,7 +227,7 @@ it.each([
   expect(event).toMatchObject({
     ...input,
     ...(input.type === "mark" ? { attributes: { ok: true, count: 2 } } : {}),
-    schemaVersion: "aurotrone.diagnostics.v1",
+    schemaVersion: "max.diagnostics.v1",
     runId: "run-1",
     envName: "env-1",
     timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u),
@@ -246,7 +246,7 @@ it("routes timeline write failures through the captured console boundary once", 
   const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
   const failingEnv = {
     ...env,
-    AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: join(blockingFile, "timeline.jsonl"),
+    MAX_DIAGNOSTICS_TIMELINE_PATH: join(blockingFile, "timeline.jsonl"),
   };
 
   emit({ type: "mark", name: "first" }, { env: failingEnv });
@@ -344,14 +344,14 @@ it.each([false, true])(
 it("lets nested spans inherit the active timeline phase and parent span", async () => {
   const { env, path } = await createTimelineEnv();
   const configOnlyEnv = { ...env };
-  delete configOnlyEnv.AUROTRONE_DIAGNOSTICS;
+  delete configOnlyEnv.MAX_DIAGNOSTICS;
 
   const result = await span(
     "reply.run_agent_turn",
     () => spanSync("plugins.metadata.scan", () => 42, { env }),
     {
       env: configOnlyEnv,
-      config: { diagnostics: { flags: ["timeline"] } } as AurotroneConfig,
+      config: { diagnostics: { flags: ["timeline"] } } as MaxConfig,
       attributes: { pluginCount: 3 },
       phase: "agent-turn",
     },

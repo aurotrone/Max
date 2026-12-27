@@ -41,17 +41,17 @@ function searchContent(matches) {
 
 export function publishedDriverSqliteTargets(state) {
   return [
-    { role: "global", path: path.join(state, "state/aurotrone.sqlite") },
+    { role: "global", path: path.join(state, "state/max.sqlite") },
     ...["main", "second"].map((agentId) => ({
       role: "agent",
       agentId,
-      path: path.join(state, "agents", agentId, "agent/aurotrone-agent.sqlite"),
+      path: path.join(state, "agents", agentId, "agent/max-agent.sqlite"),
     })),
   ];
 }
 
 export function seedPublishedDriverSessionSources(state) {
-  assert.equal(state, "/home/appuser/.aurotrone");
+  assert.equal(state, "/home/appuser/.max");
   for (const { agentId } of publishedDriverSqliteTargets(state)) {
     if (!agentId) {
       continue;
@@ -116,7 +116,7 @@ function inspectImportedSession(database, agentId) {
 }
 
 export function seedPublishedDriverLegacySqlite(state) {
-  assert.equal(state, "/home/appuser/.aurotrone");
+  assert.equal(state, "/home/appuser/.max");
   const seededAt = Date.now();
   for (const target of publishedDriverSqliteTargets(state)) {
     assert(fs.statSync(target.path).isFile(), `Doctor did not prepare ${target.path}`);

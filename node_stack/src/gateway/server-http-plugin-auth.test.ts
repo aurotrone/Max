@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { getCachedPluginGatewayAuthBypassPaths } from "./server-http-plugin-auth.js";
 
 const resolveBypassPaths = vi.hoisted(() =>
-  vi.fn<(params: { channelId: string; cfg: AurotroneConfig }) => Promise<string[]>>(),
+  vi.fn<(params: { channelId: string; cfg: MaxConfig }) => Promise<string[]>>(),
 );
 
 vi.mock("../channels/plugins/gateway-auth-bypass.js", () => ({
@@ -19,7 +19,7 @@ describe("getCachedPluginGatewayAuthBypassPaths", () => {
   });
 
   it("drops cached bypass paths on a metadata lifecycle reset despite stable config identity", async () => {
-    const config: AurotroneConfig = { channels: { telegram: {} } };
+    const config: MaxConfig = { channels: { telegram: {} } };
     resolveBypassPaths.mockResolvedValueOnce(["/telegram/old-bypass"]);
     await expect(getCachedPluginGatewayAuthBypassPaths(config)).resolves.toEqual(
       new Set(["/telegram/old-bypass"]),
@@ -34,7 +34,7 @@ describe("getCachedPluginGatewayAuthBypassPaths", () => {
   });
 
   it("retries after a failed resolution instead of caching the rejection", async () => {
-    const config: AurotroneConfig = { channels: { telegram: {} } };
+    const config: MaxConfig = { channels: { telegram: {} } };
     resolveBypassPaths.mockRejectedValueOnce(new Error("resolution failed"));
     await expect(getCachedPluginGatewayAuthBypassPaths(config)).rejects.toThrow(
       "resolution failed",
@@ -47,7 +47,7 @@ describe("getCachedPluginGatewayAuthBypassPaths", () => {
   });
 
   it("keeps the fresh generation cached when a stale failed resolution settles late", async () => {
-    const config: AurotroneConfig = { channels: { telegram: {} } };
+    const config: MaxConfig = { channels: { telegram: {} } };
     const { promise: staleBypassPaths, reject: rejectStale } = createDeferred<string[]>();
     resolveBypassPaths.mockReturnValueOnce(staleBypassPaths);
     const stale = getCachedPluginGatewayAuthBypassPaths(config);

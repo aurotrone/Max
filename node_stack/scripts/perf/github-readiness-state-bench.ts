@@ -10,8 +10,8 @@ import { parseArgs } from "node:util";
 import type * as Roles from "../../src/infra/database-engine/admission-scope.js";
 import type * as Native from "../../src/infra/worker-native-lifecycle.js";
 import type * as MachineState from "../../src/state/config-machine-state-write.js";
-import type * as Reads from "../../src/state/aurotrone-state-db-readonly.js";
-import type * as State from "../../src/state/aurotrone-state-db.js";
+import type * as Reads from "../../src/state/max-state-db-readonly.js";
+import type * as State from "../../src/state/max-state-db.js";
 import type * as Repositories from "../../src/state/session-repository-workspaces.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
@@ -62,15 +62,15 @@ mkdirSync(scratchParent, { recursive: true });
 const scratch = mkdtempSync(path.join(scratchParent, "run-"));
 const home = path.join(scratch, "home");
 const state = path.join(scratch, "state");
-const tmp = mkdtempSync(path.join(tmpdir(), "aurotrone-readiness-bench-"));
+const tmp = mkdtempSync(path.join(tmpdir(), "max-readiness-bench-"));
 for (const directory of [home, state, tmp]) {
   mkdirSync(directory, { recursive: true });
 }
 Object.assign(process.env, {
   HOME: home,
-  AUROTRONE_HOME: home,
-  AUROTRONE_STATE_DIR: state,
-  AUROTRONE_CONFIG_PATH: path.join(scratch, "config.json"),
+  MAX_HOME: home,
+  MAX_STATE_DIR: state,
+  MAX_CONFIG_PATH: path.join(scratch, "config.json"),
   TMPDIR: tmp,
   XDG_CACHE_HOME: path.join(tmp, "cache"),
 });
@@ -78,26 +78,26 @@ const sqlite = createRequire(import.meta.url)("node:sqlite") as typeof import("n
 const backup = sqlite.backup;
 let backupCalls = 0;
 let backupBytes = 0;
-let close: typeof State.closeAurotroneStateDatabaseAsync | undefined;
+let close: typeof State.closeMaxStateDatabaseAsync | undefined;
 let closeNative: typeof Native.closeDefaultRetainedNativeWorkerSource | undefined;
 const inspector = new Session();
 try {
-  close = await built("aurotrone-state-db-cache", "closeAurotroneStateDatabaseAsync");
+  close = await built("max-state-db-cache", "closeMaxStateDatabaseAsync");
   closeNative = await built("worker-native-lifecycle", "closeDefaultRetainedNativeWorkerSource");
   const installRole = await built<typeof Roles.installDatabaseProcessRole>(
     "admission-scope",
     "installDatabaseProcessRole",
   );
-  const write = await built<typeof State.runAurotroneStateWriteTransaction>(
-    "aurotrone-state-db",
-    "runAurotroneStateWriteTransaction",
+  const write = await built<typeof State.runMaxStateWriteTransaction>(
+    "max-state-db",
+    "runMaxStateWriteTransaction",
   );
   const machineState = await built<typeof MachineState.writeConfigMachineStateInDatabase>(
     "config-machine-state-write",
     "writeConfigMachineStateInDatabase",
   );
   const preserve = await built<typeof Reads.withArtifactPreservingStateReads>(
-    "aurotrone-state-db-readonly",
+    "max-state-db-readonly",
     "withArtifactPreservingStateReads",
   );
   const createStore = await built<typeof Repositories.getSessionRepositoryWorkspaceStore>(

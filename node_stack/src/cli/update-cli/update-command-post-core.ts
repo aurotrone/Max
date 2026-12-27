@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { resolveAurotroneCliInvocation } from "../../../cli-invocation.mjs";
+import { resolveMaxCliInvocation } from "../../../cli-invocation.mjs";
 import { sanitizeTriageUpdateFailure } from "../../commands/triage-update.js";
 import { resolveStateDir } from "../../config/paths.js";
 import {
@@ -158,7 +158,7 @@ export async function readPostCorePluginInstallRecordsFile(
   }
   const handoffError = (message: string, cause: unknown) =>
     new Error(
-      `${message}: ${filePath}. Run aurotrone doctor to inspect and repair plugin installation state.`,
+      `${message}: ${filePath}. Run max doctor to inspect and repair plugin installation state.`,
       { cause },
     );
   let raw: string;
@@ -333,7 +333,7 @@ export async function continuePostCoreUpdateInFreshProcess(params: {
   };
   const serializedTimeout = handoff.timeout.serialized;
   argv.push("--timeout", serializedTimeout);
-  const resultDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-update-post-core-"));
+  const resultDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-update-post-core-"));
   const resultPath = path.join(resultDir, "plugins.json");
   const installRecordsPath = path.join(resultDir, "plugin-install-records.json");
   const sourceConfigPath = path.join(resultDir, "source-config.json");
@@ -384,7 +384,7 @@ export async function continuePostCoreUpdateInFreshProcess(params: {
     const handoffEnv = mergeProcessEnv([
       baseEnv,
       {
-        AUROTRONE_COMPATIBILITY_HOST_VERSION: postCoreHostVersion || undefined,
+        MAX_COMPATIBILITY_HOST_VERSION: postCoreHostVersion || undefined,
         [POST_CORE_UPDATE_REQUESTED_CHANNEL_ENV]: params.requestedChannel || undefined,
         [POST_CORE_UPDATE_SOURCE_CONFIG_PATH_ENV]: params.preUpdateConfig
           ? sourceConfigPath
@@ -405,7 +405,7 @@ export async function continuePostCoreUpdateInFreshProcess(params: {
     authority.assertCurrent();
     const childEnv = {
       ...handoffEnv,
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
+      MAX_UPDATE_IN_PROGRESS: "1",
       ...(params.opts.run ? { [UPDATE_RUN_ID_ENV]: params.opts.run.runId } : {}),
       [POST_CORE_UPDATE_ENV]: "1",
       [POST_CORE_UPDATE_CHANNEL_ENV]: params.channel,
@@ -504,7 +504,7 @@ export async function continuePostCoreUpdateInFreshProcess(params: {
       tentativePluginIndex = undefined;
       return { resumed: true, pluginUpdate: result };
     }
-    const invocation = resolveAurotroneCliInvocation({
+    const invocation = resolveMaxCliInvocation({
       execPath: nodeRunner,
       entryPath,
       execArgv: [],

@@ -74,7 +74,7 @@ export async function readUpdateRunStatus(onHealed?: () => void) {
             abandonedRun: {
               runId: activeRun.runId,
               rule: abandonment,
-              nextAction: "Run `aurotrone update repair` before retrying the update.",
+              nextAction: "Run `max update repair` before retrying the update.",
             },
           }
         : {}),

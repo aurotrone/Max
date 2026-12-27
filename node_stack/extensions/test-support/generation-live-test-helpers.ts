@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveFfmpegBin } from "aurotrone/plugin-sdk/media-ffmpeg";
-import { encodePngRgba, fillPixel } from "aurotrone/plugin-sdk/media-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveFfmpegBin } from "max/plugin-sdk/media-ffmpeg";
+import { encodePngRgba, fillPixel } from "max/plugin-sdk/media-runtime";
 
-export { maybeLoadShellEnvForGenerationProviders } from "aurotrone/plugin-sdk/test-live-auth";
+export { maybeLoadShellEnvForGenerationProviders } from "max/plugin-sdk/test-live-auth";
 
 export function createReferencePng(
   width: number,
@@ -18,7 +18,7 @@ export function createReferencePng(
   return encodePngRgba(buffer, width, height);
 }
 
-export function withPluginsEnabled(cfg: AurotroneConfig): AurotroneConfig {
+export function withPluginsEnabled(cfg: MaxConfig): MaxConfig {
   return { ...cfg, plugins: { ...cfg.plugins, enabled: true } };
 }
 

@@ -2,7 +2,7 @@ import { once } from "node:events";
 import fs from "node:fs/promises";
 import { request as httpRequest } from "node:http";
 import { createServer, type Server } from "node:https";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as sessionEvents from "../auto-reply/reply/session-event-handoff.js";
 import {
@@ -10,7 +10,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { drainSystemEvents, peekSystemEventEntries } from "../infra/system-events.js";
 import { getProcessSupervisor } from "../process/supervisor/index.js";
 import { generateLocalProxyLeaf } from "../proxy-capture/ca.js";
@@ -23,9 +23,9 @@ import {
   publishSecretEgressProxy,
 } from "../secrets/egress-proxy/registry.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   createOperationalRunInstanceRef,
   prepareAgentRunAdmission,
@@ -55,11 +55,11 @@ vi.mock("../auto-reply/dispatch.js", async () => {
 });
 
 const sessionKey = "agent:probe:egress-lifecycle";
-let state: AurotroneTestState;
+let state: MaxTestState;
 let proxy: SecretEgressProxyHandle;
 let origin: Server;
 let target: string;
-let config: AurotroneConfig;
+let config: MaxConfig;
 const admissions: PreparedAgentRunAdmission[] = [];
 const processIds: string[] = [];
 const completions: sessionEvents.SessionEventReceipt[] = [];
@@ -176,12 +176,12 @@ async function startWatcher(owner: Invocation, label: string, timeoutSeconds = 3
 }
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({
-    prefix: "aurotrone-exec-egress-lifecycle-",
+  state = await createMaxTestState({
+    prefix: "max-exec-egress-lifecycle-",
     layout: "state-only",
     env: {
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_EXEC_SHELL_SNAPSHOT: "0",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_EXEC_SHELL_SNAPSHOT: "0",
       SHELL: "/bin/sh",
     },
   });

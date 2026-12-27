@@ -58,7 +58,7 @@ it("publishes and loads the selected closure with the caller's real worker condi
         HOME: home,
         USERPROFILE: home,
         TMPDIR: home,
-        AUROTRONE_STATE_DIR: path.join(home, "state"),
+        MAX_STATE_DIR: path.join(home, "state"),
       },
     },
   );

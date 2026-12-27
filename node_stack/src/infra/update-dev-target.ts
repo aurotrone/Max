@@ -1,9 +1,9 @@
-import { safeParseJson, stableStringify } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
+import { safeParseJson, stableStringify } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
 
-const UPDATE_DEV_TARGET_REF_ENV = "AUROTRONE_UPDATE_DEV_TARGET_REF";
-const TRACKED_DEV_TARGET_PREFIX = "aurotrone-dev-target:v1:";
+const UPDATE_DEV_TARGET_REF_ENV = "MAX_UPDATE_DEV_TARGET_REF";
+const TRACKED_DEV_TARGET_PREFIX = "max-dev-target:v1:";
 const MAX_TRACKED_DEV_TARGET_PAYLOAD_LENGTH = 4096;
 
 export type HistoricalDevCursor = { tip: string; at: string; replayFrom?: string };

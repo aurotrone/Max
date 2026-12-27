@@ -1,18 +1,18 @@
-import type { MessageReceipt } from "aurotrone/plugin-sdk/channel-outbound";
+import type { MessageReceipt } from "max/plugin-sdk/channel-outbound";
 import type {
   MarkdownTableMode,
-  AurotroneConfig,
+  MaxConfig,
   ReplyToMode,
-} from "aurotrone/plugin-sdk/config-contracts";
-import type { OutboundMediaAccess } from "aurotrone/plugin-sdk/media-runtime";
-import type { ChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
-import type { RetryConfig } from "aurotrone/plugin-sdk/retry-runtime";
+} from "max/plugin-sdk/config-contracts";
+import type { OutboundMediaAccess } from "max/plugin-sdk/media-runtime";
+import type { ChunkMode } from "max/plugin-sdk/reply-chunking";
+import type { RetryConfig } from "max/plugin-sdk/retry-runtime";
 import type { TelegramInlineButtons } from "./button-types.js";
 import type { createTelegramPromptContextProjectionCursor } from "./prompt-context-projection.js";
 import type { TelegramApiOverride } from "./send-context.js";
 
 export type TelegramSendOpts = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   token?: string;
   accountId?: string;
   verbose?: boolean;

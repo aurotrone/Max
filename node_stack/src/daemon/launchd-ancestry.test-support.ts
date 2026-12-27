@@ -51,15 +51,15 @@ const launchdCallerPids = vi.hoisted(() => {
 const launchctlSpawnSync = vi.hoisted(() => vi.fn());
 export const ENV = createDefaultLaunchdEnv();
 export const DOMAIN = typeof process.getuid === "function" ? `gui/${process.getuid()}` : "gui/501";
-export const SERVICE_ID = `${DOMAIN}/ai.aurotrone.gateway`;
+export const SERVICE_ID = `${DOMAIN}/ai.max.gateway`;
 export const GUI_UNAVAILABLE = "Bootstrap failed: 125: Domain does not support specified action";
 export const EXTERNAL_PROCESS = {
   LAUNCH_JOB_LABEL: undefined,
   LAUNCH_JOB_NAME: undefined,
   XPC_SERVICE_NAME: undefined,
-  AUROTRONE_SERVICE_MARKER: undefined,
-  AUROTRONE_SERVICE_KIND: undefined,
-  AUROTRONE_LAUNCHD_LABEL: undefined,
+  MAX_SERVICE_MARKER: undefined,
+  MAX_SERVICE_KIND: undefined,
+  MAX_LAUNCHD_LABEL: undefined,
 };
 const inspectPortUsage = vi.hoisted(() =>
   vi.fn<typeof import("../infra/ports-inspect.js").inspectPortUsage>(),
@@ -79,7 +79,7 @@ export function setLegacyGatewayLaunchAgentPlist(
   state.files.set(
     plistPath,
     createTestLaunchAgentPlist({
-      label: "ai.aurotrone.gateway",
+      label: "ai.max.gateway",
       programArguments,
     })
       .replace("  </dict>", `${extraLines.join("\n")}\n  </dict>`)
@@ -102,26 +102,26 @@ export function setGatewayPlist(
   programArguments = defaultProgramArguments,
   environment?: Record<string, string>,
 ) {
-  return setLaunchAgentPlist(ENV, "ai.aurotrone.gateway", programArguments, environment);
+  return setLaunchAgentPlist(ENV, "ai.max.gateway", programArguments, environment);
 }
 
 export function setRemovalLaunchAgent(
   env = ENV,
-  label = "ai.aurotrone.gateway",
+  label = "ai.max.gateway",
   programArguments = [
     "/usr/bin/node",
-    path.join(state.fsRoot, "package", "aurotrone.mjs"),
+    path.join(state.fsRoot, "package", "max.mjs"),
     "gateway",
   ],
   environment: Record<string, string> = {
     HOME: env.HOME!,
-    AUROTRONE_PROFILE: env.AUROTRONE_PROFILE ?? "default",
+    MAX_PROFILE: env.MAX_PROFILE ?? "default",
   },
 ) {
   const root = path.join(state.fsRoot, "package");
   fsSync.mkdirSync(root, { recursive: true });
-  fsSync.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
-  fsSync.writeFileSync(path.join(root, "aurotrone.mjs"), "");
+  fsSync.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "max" }));
+  fsSync.writeFileSync(path.join(root, "max.mjs"), "");
   state.printOutput = [
     "state = running",
     "pid = 4242",
@@ -239,11 +239,11 @@ function executeLaunchctlMock(file: string, args: string[]) {
   }
   if (call[0] === "enable" || call[0] === "disable") {
     const override = call[0] === "enable" ? "enabled" : "disabled";
-    state.printDisabledOutput = `disabled services = {\n\t"ai.aurotrone.gateway" => ${override}\n}`;
+    state.printDisabledOutput = `disabled services = {\n\t"ai.max.gateway" => ${override}\n}`;
     return commandResult();
   }
   if (call[0] === "bootstrap") {
-    if (state.printDisabledOutput.includes('"ai.aurotrone.gateway" => disabled')) {
+    if (state.printDisabledOutput.includes('"ai.max.gateway" => disabled')) {
       return commandResult("", "Service is disabled", 5);
     }
     if (state.bootstrapError) {
@@ -285,7 +285,7 @@ vi.mock("../process/exec.js", async (importOriginal) => ({
 }));
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("max/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:child_process")>("node:child_process"),
     { spawnSync: (...args: unknown[]) => launchctlSpawnSync(...args) },
@@ -347,9 +347,9 @@ afterEach(() => vi.unstubAllEnvs());
 
 beforeEach(() => {
   Object.assign(state, initialState, {
-    fsRoot: filesystemDirs.make("aurotrone-launchd-fs-"),
+    fsRoot: filesystemDirs.make("max-launchd-fs-"),
     resolveFsPath: state.resolveFsPath,
-    printDisabledOutput: 'disabled services = {\n\t"ai.aurotrone.gateway" => enabled\n}',
+    printDisabledOutput: 'disabled services = {\n\t"ai.max.gateway" => enabled\n}',
   });
   isPidDefinitelyDead.mockReturnValue(true);
   for (const value of Object.values(state)) {

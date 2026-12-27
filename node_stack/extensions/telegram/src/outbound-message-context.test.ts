@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { hasProviderObservedTelegramThreadBinding } from "./message-cache-codec.js";
 import { resolveTelegramMessageCacheScope } from "./message-cache-persistence.js";
@@ -13,8 +13,8 @@ import {
   resetTelegramMessageCacheForTest as resetTelegramMessageCacheBucketsForTest,
 } from "./runtime.test-support.js";
 
-let cfg: AurotroneConfig;
-let testState: AurotroneTestState;
+let cfg: MaxConfig;
+let testState: MaxTestState;
 const accountId = "default";
 const bot = (first_name: string, username?: string, id = 999) => ({
   id,
@@ -51,7 +51,7 @@ function createPromptContextCache() {
 
 describe("recordOutboundMessageForPromptContext", () => {
   beforeEach(async () => {
-    testState = await createAurotroneTestState({
+    testState = await createMaxTestState({
       label: "telegram-outbound-history",
       layout: "state-only",
     });
@@ -126,11 +126,11 @@ describe("recordOutboundMessageForPromptContext", () => {
     [
       "  Configured Agent  ",
       {
-        from: { ...bot("Provisioning", "aurotrone_bot"), last_name: "Placeholder" },
+        from: { ...bot("Provisioning", "max_bot"), last_name: "Placeholder" },
       },
       self("Configured Agent", "999", {
-        senderUsername: "aurotrone_bot",
-        sourceMessage: { from: bot("Configured Agent (you)", "aurotrone_bot") },
+        senderUsername: "max_bot",
+        sourceMessage: { from: bot("Configured Agent (you)", "max_bot") },
       }),
     ],
     [
@@ -147,11 +147,11 @@ describe("recordOutboundMessageForPromptContext", () => {
           first_name: "Business Account",
           username: "business_account",
         },
-        sender_business_bot: bot("Telegram Bot Name", "aurotrone_bot"),
+        sender_business_bot: bot("Telegram Bot Name", "max_bot"),
       },
       self("Configured Agent", "777", {
         senderUsername: "business_account",
-        sourceMessage: { sender_business_bot: { id: 999, is_bot: true, username: "aurotrone_bot" } },
+        sourceMessage: { sender_business_bot: { id: 999, is_bot: true, username: "max_bot" } },
       }),
     ],
     [
@@ -190,7 +190,7 @@ describe("recordOutboundMessageForPromptContext", () => {
         text: "Channel announcement",
       },
     );
-    expect(initial).toMatchObject(self("Aurotrone", "0"));
+    expect(initial).toMatchObject(self("Max", "0"));
 
     const cache = createPromptContextCache();
     await cache.record({
@@ -205,9 +205,9 @@ describe("recordOutboundMessageForPromptContext", () => {
 
     const merged = await cache.get({ accountId: "default", chatId: -1001, messageId: "1498" });
     expect(merged).toMatchObject(
-      self("Aurotrone", "0", {
+      self("Max", "0", {
         sourceMessage: {
-          from: bot("Aurotrone (you)", undefined, 0),
+          from: bot("Max (you)", undefined, 0),
           sender_chat: senderChat,
         },
       }),

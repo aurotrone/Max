@@ -18,22 +18,22 @@ import { createNestedGitEnv } from "./helpers/temp-repo.js";
 import { fixtureGit } from "./scripts/release-publish.test-support.js";
 
 type Step = { name: string; run: string };
-const workflow = parse(readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8"));
+const workflow = parse(readFileSync(".github/workflows/max-release-publish.yml", "utf8"));
 const steps = workflow.jobs.resolve_release_target.steps as Step[];
 const step = (name: string) => steps.find((entry) => entry.name === name)!;
 
 it.each([
   [SEALED_NPM_PREFLIGHT_SCHEMA, "packet", true],
   [SEALED_NPM_PREFLIGHT_SCHEMA, "", false],
-  ["aurotrone.qualified-npm-preflight/v1", "packet", false],
+  ["max.qualified-npm-preflight/v1", "packet", false],
   ["unknown", "packet", false],
 ])("parent SDK acquisition for %s with request %s admits=%s", async (schema, request, admitted) => {
   const directory = mkdtempSync(join(tmpdir(), "build-only-parent-"));
   try {
     const producer = { id: 123, run_attempt: 1 };
-    const artifact = { id: 456, name: "aurotrone-npm-preflight-v2026.11.9", expired: false };
+    const artifact = { id: 456, name: "max-npm-preflight-v2026.11.9", expired: false };
     const download = vi.fn(async () => {});
-    const script = step("Download Aurotrone npm preflight manifest")
+    const script = step("Download Max npm preflight manifest")
       .run.split("<<'NODE'\n")[1]!
       .split("\nNODE")[0]!
       .replace(/^import .*;\n/gmu, "");
@@ -98,7 +98,7 @@ it.each([
       git("init", "-q");
       git("commit", "--allow-empty", "-qm", "previous stable");
       git("tag", "v2026.11.8");
-      const preflight = join(directory, "aurotrone-npm-preflight-manifest");
+      const preflight = join(directory, "max-npm-preflight-manifest");
       mkdirSync(preflight);
       writeFileSync(
         join(preflight, "preflight-manifest.json"),
@@ -106,19 +106,19 @@ it.each([
           version,
           releaseTag: "v2026.11.9",
           releaseSha: "a".repeat(40),
-          tarballName: "aurotrone.tgz",
+          tarballName: "max.tgz",
           tarballSha256: createHash("sha256").update("sealed bytes").digest("hex"),
         }),
       );
-      writeFileSync(join(preflight, "aurotrone.tgz"), corrupt ? "corrupted" : "sealed bytes");
+      writeFileSync(join(preflight, "max.tgz"), corrupt ? "corrupted" : "sealed bytes");
       const result = spawnSync(
         "bash",
         [
           "-c",
           [
             "node() { return 0; }",
-            'npm() { [[ "$*" == "view aurotrone@latest version" ]] && echo 2026.11.8; }',
-            step("Validate Aurotrone npm preflight manifest").run,
+            'npm() { [[ "$*" == "view max@latest version" ]] && echo 2026.11.8; }',
+            step("Validate Max npm preflight manifest").run,
           ].join("\n"),
         ],
         {
@@ -129,7 +129,7 @@ it.each([
             RUNNER_TEMP: directory,
             GITHUB_OUTPUT: join(directory, "output"),
             GITHUB_WORKSPACE: directory,
-            GITHUB_REPOSITORY: "aurotrone/aurotrone",
+            GITHUB_REPOSITORY: "max/Max",
             RELEASE_TAG: "v2026.11.9",
             EXPECTED_SHA: "a".repeat(40),
             PREFLIGHT_WORKFLOW_BRANCH: "main",
@@ -140,7 +140,7 @@ it.each([
             FULL_RELEASE_VALIDATION_RUN_ID: "123",
             FULL_RELEASE_VALIDATION_RUN_ATTEMPT: "1",
             RELEASE_NPM_DIST_TAG: "latest",
-            PUBLISH_AUROTRONE_NPM: "true",
+            PUBLISH_MAX_NPM: "true",
             WORKFLOW_SHA: "b".repeat(40),
           },
         },

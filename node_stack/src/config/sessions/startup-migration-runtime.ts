@@ -6,19 +6,19 @@ import { throwSqliteLifecycleErrors } from "../../infra/sqlite-lifecycle-errors.
 import { settleCurrentReadPreparations } from "../../shared/current-read-authority.js";
 import { readAgentDatabaseAdmissionRefusal } from "../../state/agent-database-admission.js";
 import { prepareAgentDatabaseDeletionSnapshotRead } from "../../state/agent-deletion-journal.read.js";
-import { AGENT_DATABASE_PREFLIGHT_CONCURRENCY } from "../../state/aurotrone-agent-db-contract.js";
-import { agentEngineInput } from "../../state/aurotrone-agent-db-engine.js";
+import { AGENT_DATABASE_PREFLIGHT_CONCURRENCY } from "../../state/max-agent-db-contract.js";
+import { agentEngineInput } from "../../state/max-agent-db-engine.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  isAurotroneAgentDatabaseOpen,
-  openAurotroneAgentDatabase,
-  withAurotroneAgentDatabaseAsync,
-  resolveAurotroneAgentSqlitePath,
-  type AurotroneAgentDatabaseOptions,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  isMaxAgentDatabaseOpen,
+  openMaxAgentDatabase,
+  withMaxAgentDatabaseAsync,
+  resolveMaxAgentSqlitePath,
+  type MaxAgentDatabaseOptions,
+} from "../../state/max-agent-db.js";
 import { runTasksWithConcurrency } from "../../utils/run-with-concurrency.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { gatewayDiscoveryReadOptions } from "./combined-store-paths.js";
 import { resolveSqliteReadScope, toDatabaseOptions } from "./session-accessor.sqlite-scope.js";
 import { isCanonicalSqliteSessionMainKeyCurrent } from "./session-canonical-key-read.js";
@@ -34,12 +34,12 @@ import {
 export type SessionStartupMigrationLogger = Record<"info" | "warn", (message: string) => void>;
 
 export async function runSessionStartupMigration(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   agentIds?: ReadonlySet<string>;
   assertCurrent?: () => void;
   log: SessionStartupMigrationLogger;
-  handoffDatabase?: (database: AurotroneAgentDatabaseOptions) => Promise<void>;
+  handoffDatabase?: (database: MaxAgentDatabaseOptions) => Promise<void>;
 }): Promise<void> {
   params.assertCurrent?.();
   const env = cloneEnvWithPlatformSemantics(params.env ?? process.env);
@@ -58,7 +58,7 @@ export async function runSessionStartupMigration(params: {
     excludeTarget: (target) => {
       if (discovery.excludeTarget(target)) {
         params.log.info(
-          `session: skipping held agent database for ${target.agentId}; run "${formatCliCommand("aurotrone doctor --fix", env)}" for explicit restoration guidance`,
+          `session: skipping held agent database for ${target.agentId}; run "${formatCliCommand("max doctor --fix", env)}" for explicit restoration guidance`,
         );
         return true;
       }
@@ -111,7 +111,7 @@ export async function runSessionStartupMigration(params: {
   const tasks = targets.map((target) => async () => {
     params.assertCurrent?.();
     const options = toDatabaseOptions(resolveSqliteReadScope({ ...target, env }));
-    const databasePath = resolveAurotroneAgentSqlitePath(options);
+    const databasePath = resolveMaxAgentSqlitePath(options);
     if (databases.has(databasePath) || !fs.existsSync(databasePath)) {
       return;
     }
@@ -126,7 +126,7 @@ export async function runSessionStartupMigration(params: {
     let handedOff = false;
     try {
       params.assertCurrent?.();
-      alreadyOpen = isAurotroneAgentDatabaseOpen(databasePath);
+      alreadyOpen = isMaxAgentDatabaseOpen(databasePath);
       const mainKey = params.cfg.session?.mainKey;
       try {
         if (
@@ -136,10 +136,10 @@ export async function runSessionStartupMigration(params: {
           if (agentEngineInput()) {
             withEngineStoreAdmission(() => {
               params.assertCurrent?.();
-              setCanonicalSqliteSessionMainKey(openAurotroneAgentDatabase(options), mainKey);
+              setCanonicalSqliteSessionMainKey(openMaxAgentDatabase(options), mainKey);
             });
           } else {
-            await withAurotroneAgentDatabaseAsync(
+            await withMaxAgentDatabaseAsync(
               options,
               (database) => setCanonicalSqliteSessionMainKey(database, mainKey),
               params.assertCurrent,
@@ -217,14 +217,14 @@ export async function runSessionStartupMigration(params: {
   }
   for (const databasePath of coldCloses) {
     try {
-      await closeAurotroneAgentDatabaseByPathAsync(databasePath);
+      await closeMaxAgentDatabaseByPathAsync(databasePath);
     } catch (error) {
       errors.add(error);
     }
   }
   for (const [agentId, count] of terminalUnmatched) {
     params.log.warn(
-      `session: agent ${agentId} has ${count} terminal unmatched legacy restart custody row(s); aurotrone doctor --fix retires them.`,
+      `session: agent ${agentId} has ${count} terminal unmatched legacy restart custody row(s); max doctor --fix retires them.`,
     );
   }
   throwSqliteLifecycleErrors([...errors], "Session startup migration and cleanup failed");

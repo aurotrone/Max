@@ -5,25 +5,25 @@ import { DatabaseSync } from "node:sqlite";
 const root = path.resolve(process.argv[2]);
 assert(!fs.existsSync(root), "Use a fresh directory");
 fs.mkdirSync(root, { recursive: true });
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_HOME = root;
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_HOME = root;
 const gib = Number(process.argv[3] ?? 35);
 assert(Number.isFinite(gib) && gib >= 0 && gib <= 75);
-const agent = await import("../../src/state/aurotrone-agent-db.js");
+const agent = await import("../../src/state/max-agent-db.js");
 const { replaceSessionEntryInDatabase } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-mutation.js");
 const { appendTranscriptEventsInTransaction } =
   await import("../../src/config/sessions/session-accessor.sqlite-transcript-store.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const { drainGlobalSingletonLifecycleState } = await import("../../src/shared/global-singleton.js");
 const options = { agentId: "main", env: process.env, path: path.join(root, "agent.sqlite") };
-const db = agent.openAurotroneAgentDatabase(options);
+const db = agent.openMaxAgentDatabase(options);
 for (const [name, count] of [
   ["oom", 20000],
   ["control", 2000],
 ]) {
   const scope = { ...options, sessionKey: `agent:main:${name}`, sessionId: `${name}-source` };
-  agent.runAurotroneAgentWriteTransaction(() => {
+  agent.runMaxAgentWriteTransaction(() => {
     replaceSessionEntryInDatabase(db, scope.sessionKey, {
       sessionId: scope.sessionId,
       updatedAt: 1,
@@ -51,8 +51,8 @@ for (const [name, count] of [
     });
   }, options);
 }
-await agent.closeAurotroneAgentDatabasesAsync();
-await closeAurotroneStateDatabaseAsync();
+await agent.closeMaxAgentDatabasesAsync();
+await closeMaxStateDatabaseAsync();
 await drainGlobalSingletonLifecycleState();
 const native = new DatabaseSync(options.path);
 native.exec("PRAGMA journal_mode=DELETE; PRAGMA foreign_keys=ON");

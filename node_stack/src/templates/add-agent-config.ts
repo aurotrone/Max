@@ -2,21 +2,21 @@ import { findOverlappingWorkspaceAgentIds } from "../agents/agent-delete-safety.
 import { listAgentEntries, toAgentEntriesRecord } from "../agents/agent-scope.js";
 import { applyAgentConfig } from "../commands/agents.config.js";
 import type { AgentConfig } from "../config/types.agents.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { DEFAULT_AGENT_ID, normalizeAgentId } from "../routing/session-key.js";
 import { TemplateAddMutationError } from "./add-mutation-error.js";
 import { sameCommittedAgent } from "./add-plan-helpers.js";
 import type { TemplateAddPlan } from "./types.js";
 
 export function addTemplateAgentToConfig(
-  config: AurotroneConfig,
+  config: MaxConfig,
   plan: TemplateAddPlan,
   workspace: string,
-): AurotroneConfig {
+): MaxConfig {
   const existingAgents = listAgentEntries(config);
   const agentsToPreserve: AgentConfig[] =
     existingAgents.length > 0 ? existingAgents : [{ id: DEFAULT_AGENT_ID }];
-  const configWithPreservedAgents: AurotroneConfig = {
+  const configWithPreservedAgents: MaxConfig = {
     ...config,
     agents: {
       ...config.agents,

@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { estimateTokensFromChars } from "@aurotrone/normalization-core/cjk-chars";
+import { expectDefined } from "@max/normalization-core";
+import { estimateTokensFromChars } from "@max/normalization-core/cjk-chars";
 import { formatInjectedWorkspaceFileLabel } from "../../config/sessions/session-system-prompt-report.js";
 import type { SessionSystemPromptReport } from "../../config/sessions/types.js";
-import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../../infra/tmp-max-dir.js";
 import { encodePngRgba } from "../../media/png-encode.js";
 
 type Rect = {
@@ -420,8 +420,8 @@ export async function renderContextTreemapPng(params: {
     1,
   );
   const outPath = path.join(
-    resolvePreferredAurotroneTmpDir(),
-    `aurotrone-context-map-${crypto.randomUUID()}.png`,
+    resolvePreferredMaxTmpDir(),
+    `max-context-map-${crypto.randomUUID()}.png`,
   );
   await writeFile(outPath, encodePngRgba(canvas.data, WIDTH, HEIGHT));
   const caption = [

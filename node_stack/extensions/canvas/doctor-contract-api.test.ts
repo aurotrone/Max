@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+import type { PluginDoctorStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
+import { resolvePreferredMaxTmpDir, tempWorkspace } from "max/plugin-sdk/temp-path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { normalizeCompatibilityConfig, stateMigrations } from "./doctor-contract-api.js";
 
@@ -11,8 +11,8 @@ const migrated = { changes: ["Migrated 1 Canvas document(s) into core storage"],
 
 async function createCanvasDoctorWorkspace() {
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-canvas-doctor-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-canvas-doctor-",
   });
   const stateDir = path.join(workspace.dir, "state");
   const customRoot = path.join(workspace.dir, "custom");

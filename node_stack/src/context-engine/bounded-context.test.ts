@@ -1,4 +1,4 @@
-import type { AgentMessage } from "@aurotrone/agent-core";
+import type { AgentMessage } from "@max/agent-core";
 import { describe, expect, it } from "vitest";
 import { makeAssistantMessageFixture } from "../agents/test-helpers/assistant-message-fixtures.js";
 import { boundContextEngineAssembly } from "./bounded-context.js";
@@ -25,7 +25,7 @@ describe("bounded context assembly", () => {
     (kind) => {
       const update = (): AgentMessage => ({
         role: "custom",
-        customType: "aurotrone.system-update",
+        customType: "max.system-update",
         content: "quoted ingress context ".padEnd(30 * 1024, "x"),
         display: false,
         details: { kind, turnScoped: kind === "runtime-context" },

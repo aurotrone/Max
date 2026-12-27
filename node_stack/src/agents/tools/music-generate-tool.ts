@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { Type } from "typebox";
 import { readOperatorToolRunAuthority } from "../../gateway/operator-invocation-authority.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";

@@ -17,7 +17,7 @@ let listener: ReturnType<typeof vi.fn<NotificationListener>>;
 
 beforeEach(() => {
   postMessage = vi.fn<(message: NativeNotificationsMessage) => void>();
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneNotifications: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { maxNotifications: { postMessage } } });
   capability = createNativeNotificationsCapability();
   listener = vi.fn<NotificationListener>();
   capability?.subscribe(listener);
@@ -27,12 +27,12 @@ beforeEach(() => {
 afterEach(() => {
   capability?.dispose();
   capability = null;
-  Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_NOTIFICATIONS__");
+  Reflect.deleteProperty(window, "__MAX_NATIVE_NOTIFICATIONS__");
   vi.unstubAllGlobals();
 });
 
 function publish(detail: unknown) {
-  window.dispatchEvent(new CustomEvent("aurotrone:native-notifications-status", { detail }));
+  window.dispatchEvent(new CustomEvent("max:native-notifications-status", { detail }));
 }
 
 it("returns null without the WebKit bridge", () => {

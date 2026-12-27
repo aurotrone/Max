@@ -2,15 +2,15 @@ import {
   clampTimerTimeoutMs,
   MAX_TIMER_TIMEOUT_MS,
   resolveOptionalIntegerOption,
-} from "@aurotrone/normalization-core/number-coercion";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/normalization-core/number-coercion";
+import type { MaxConfig } from "../config/types.max.js";
 
 const DEFAULT_AGENT_TIMEOUT_SECONDS = 48 * 60 * 60;
 export const DEFAULT_AGENT_TIMEOUT_MS = DEFAULT_AGENT_TIMEOUT_SECONDS * 1000;
 const NO_TIMEOUT_MS = MAX_TIMER_TIMEOUT_MS;
 
 export function resolveAgentTimeoutMs(opts: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   overrideMs?: number | null;
   overrideSeconds?: number | null;
   minMs?: number;

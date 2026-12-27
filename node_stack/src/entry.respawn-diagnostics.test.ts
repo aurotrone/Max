@@ -20,9 +20,9 @@ vi.mock("../release-launcher-forward.mjs", () => ({
     return boundary.forwarded;
   },
 }));
-vi.mock("./infra/aurotrone-exec-env.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./infra/aurotrone-exec-env.js")>()),
-  ensureAurotroneExecMarkerOnProcess: vi.fn(),
+vi.mock("./infra/max-exec-env.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./infra/max-exec-env.js")>()),
+  ensureMaxExecMarkerOnProcess: vi.fn(),
 }));
 vi.mock("./infra/warning-filter.js", () => ({ installProcessWarningFilter: vi.fn() }));
 vi.mock("./infra/runtime-guard.js", () => ({
@@ -39,9 +39,9 @@ vi.mock("./cli/startup-trace.js", () => ({
   },
 }));
 vi.mock("./entry.compile-cache.js", () => ({
-  resolveEntryInstallRoot: () => "/fixture/aurotrone",
-  enableAurotroneCompileCache: vi.fn(),
-  respawnWithoutAurotroneCompileCacheIfNeeded: async (params: {
+  resolveEntryInstallRoot: () => "/fixture/max",
+  enableMaxCompileCache: vi.fn(),
+  respawnWithoutMaxCompileCacheIfNeeded: async (params: {
     prepareWriteError: () => Promise<NonNullable<typeof boundary.writer>>;
   }) => {
     if (boundary.mode !== "compile-cache") {
@@ -89,7 +89,7 @@ beforeEach(() => {
   boundary.forwarded = false;
   boundary.forwardRoot = undefined;
   process.title = "doctor-launcher-fixture";
-  process.argv = [process.execPath, "/fixture/aurotrone/dist/entry.js", "doctor", "--fix"];
+  process.argv = [process.execPath, "/fixture/max/dist/entry.js", "doctor", "--fix"];
 });
 afterEach(() => {
   process.argv = originalArgv;
@@ -141,25 +141,25 @@ it("hands a converted checkout's entry to its release launcher before any startu
   boundary.trace = true;
   boundary.runtimeSupported = false;
   boundary.forwarded = true;
-  process.argv = [process.execPath, "/fixture/aurotrone/dist/entry.js", "gateway", "run"];
+  process.argv = [process.execPath, "/fixture/max/dist/entry.js", "gateway", "run"];
 
   await import("./entry.js");
 
   expect(boundary.forwardRoot).toBe(new URL("../", import.meta.url).href);
   expect(boundary.events).toEqual([]);
   const compileCache = await import("./entry.compile-cache.js");
-  expect(compileCache.enableAurotroneCompileCache).not.toHaveBeenCalled();
+  expect(compileCache.enableMaxCompileCache).not.toHaveBeenCalled();
 });
 
 it("names the final executing CLI after startup respawn decisions", async () => {
   boundary.mode = "none";
   boundary.trace = false;
-  process.argv = [process.execPath, "/fixture/aurotrone/dist/entry.js", "--version"];
+  process.argv = [process.execPath, "/fixture/max/dist/entry.js", "--version"];
 
   await import("./entry.js");
 
   expect(boundary.spawnTitle).toBeUndefined();
-  expect(process.title).toBe("aurotrone");
+  expect(process.title).toBe("max");
 });
 
 it("runs internal admission with root options before runtime recovery, cache activation, or respawn", async () => {
@@ -172,12 +172,12 @@ it("runs internal admission with root options before runtime recovery, cache act
       vi.stubEnv(key, undefined);
     }
   }
-  for (const key of ["AUROTRONE_PROFILE", "AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH"]) {
+  for (const key of ["MAX_PROFILE", "MAX_STATE_DIR", "MAX_CONFIG_PATH"]) {
     vi.stubEnv(key, undefined);
   }
   process.argv = [
     process.execPath,
-    "/fixture/aurotrone/dist/entry.js",
+    "/fixture/max/dist/entry.js",
     "--profile",
     "admission-fixture",
     "update",
@@ -189,10 +189,10 @@ it("runs internal admission with root options before runtime recovery, cache act
   await import("./entry.js");
   expect(boundary.events).toEqual(["admission"]);
   expect(boundary.admissionContext).toBe("/fixture/context.json");
-  expect(process.env.AUROTRONE_PROFILE).toBe("admission-fixture");
+  expect(process.env.MAX_PROFILE).toBe("admission-fixture");
   expect(process.exitCode).toBe(2);
   const compileCache = await import("./entry.compile-cache.js");
-  expect(compileCache.enableAurotroneCompileCache).not.toHaveBeenCalled();
+  expect(compileCache.enableMaxCompileCache).not.toHaveBeenCalled();
 });
 
 it("rejects malformed admission argv before runtime recovery or respawn", async () => {
@@ -201,7 +201,7 @@ it("rejects malformed admission argv before runtime recovery or respawn", async 
   boundary.runtimeSupported = false;
   process.argv = [
     process.execPath,
-    "/fixture/aurotrone/dist/entry.js",
+    "/fixture/max/dist/entry.js",
     "update",
     "admit",
     "--context",
@@ -216,5 +216,5 @@ it("rejects malformed admission argv before runtime recovery or respawn", async 
   expect(stdout).not.toHaveBeenCalled();
   expect(stderr).toHaveBeenCalledOnce();
   const compileCache = await import("./entry.compile-cache.js");
-  expect(compileCache.enableAurotroneCompileCache).not.toHaveBeenCalled();
+  expect(compileCache.enableMaxCompileCache).not.toHaveBeenCalled();
 });

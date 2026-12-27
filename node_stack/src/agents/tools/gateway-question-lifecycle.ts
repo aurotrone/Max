@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { Value } from "typebox/value";
 import {
   QuestionWaitAnswerResultSchema,

@@ -5,10 +5,10 @@ import os from "node:os";
 import path from "node:path";
 import WebSocket from "ws";
 
-const gitBin = process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git";
+const gitBin = process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git";
 const stat = (file) => fs.lstatSync(file, { throwIfNoEntry: false });
 const within = (parent, file) => file === parent || file.startsWith(parent + path.sep);
-const credentialDirectories = new Set([".ssh", ".codex", ".gnupg", ".aurotrone"]);
+const credentialDirectories = new Set([".ssh", ".codex", ".gnupg", ".max"]);
 const git = (root, ...args) =>
   execFileSync(gitBin, ["-C", root, ...args], { encoding: "utf8", maxBuffer: Infinity });
 
@@ -25,7 +25,7 @@ function physical(file) {
 function requireOutsideCredentialStores(target, symlink = false) {
   const roots = [
     process.env.CODEX_HOME || path.join(os.homedir(), ".codex"),
-    process.env.AUROTRONE_STATE_DIR || path.join(os.homedir(), ".aurotrone"),
+    process.env.MAX_STATE_DIR || path.join(os.homedir(), ".max"),
     path.join(os.homedir(), ".ssh"),
     path.join(os.homedir(), ".gnupg"),
   ].flatMap((directory) => [path.resolve(directory), physical(directory)]);
@@ -344,7 +344,7 @@ async function withCodex(socket, run) {
       client.once("error", () => reject(new Error("Known Codex owner unavailable")));
     });
     await request("initialize", {
-      clientInfo: { name: "aurotrone-pr-closeout", version: "1" },
+      clientInfo: { name: "max-pr-closeout", version: "1" },
       capabilities: { experimentalApi: true },
     });
     client.send(JSON.stringify({ method: "initialized", params: {} }));
@@ -487,7 +487,7 @@ function checkNativeEvidence(plan) {
 
 function requireLock(plan, ref, oid) {
   if (
-    ref !== `refs/aurotrone/pr-operation-locks/${plan.pr}` ||
+    ref !== `refs/max/pr-operation-locks/${plan.pr}` ||
     !oid ||
     git(plan.root, "rev-parse", "--verify", ref).trim() !== oid
   ) {

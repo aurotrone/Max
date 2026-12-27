@@ -18,7 +18,7 @@ import { resolveConfiguredToolAccess } from "../agents/tool-access-diagnostics.j
 import { listCoreToolSections } from "../agents/tool-catalog.js";
 import { resolveEffectiveToolFsWorkspaceOnly } from "../agents/tool-fs-policy.js";
 import type { AgentConfig } from "../config/types.agents.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { DEFAULT_AGENT_ID, normalizeAgentId } from "../routing/session-key.js";
 import { isTrustedSecretSurfaceUnavailableError } from "../secrets/runtime-degraded-state.js";
 import { runtimeMemorySecretOwnerId } from "../secrets/runtime-memory-secret-owner.js";
@@ -32,7 +32,7 @@ type ScheduledDeclaration = NonNullable<TemplateScheduledJobs["jobs"][number]["c
 type ProposedScheduledDeclaration = NonNullable<TemplateScheduledJobs["jobs"][number]["proposed"]>;
 
 function configuredMemorySearch(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
 ): AccessSnapshot["memorySearch"] {
   try {
@@ -61,7 +61,7 @@ function configuredMemorySearch(
 }
 
 function configuredSubagentTargets(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
 ): AccessSnapshot["subagentTargets"] {
   const subagents = resolveAgentConfig(config, agentId)?.subagents;
@@ -82,7 +82,7 @@ function configuredSubagentTargets(
   };
 }
 
-function configuredSnapshot(config: AurotroneConfig, agentId: string): AccessSnapshot {
+function configuredSnapshot(config: MaxConfig, agentId: string): AccessSnapshot {
   const agentTools = resolveAgentConfig(config, agentId)?.tools;
   const tools = resolveConfiguredToolAccess({
     config,
@@ -118,7 +118,7 @@ function configuredSnapshot(config: AurotroneConfig, agentId: string): AccessSna
 }
 
 export function projectTemplateConfiguredAccess(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   desiredAgent: AgentConfig;
   operation: "add" | "update";
@@ -140,7 +140,7 @@ export function projectTemplateConfiguredAccess(params: {
   } else {
     desiredEntries[index] = preserveOperatorAgentSettings(params.desiredAgent, preserved[index]);
   }
-  const desiredConfig: AurotroneConfig = {
+  const desiredConfig: MaxConfig = {
     ...params.config,
     agents: {
       ...params.config.agents,

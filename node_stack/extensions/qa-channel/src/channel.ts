@@ -1,19 +1,19 @@
-import type { ChannelThreadingToolContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelThreadingToolContext } from "max/plugin-sdk/channel-contract";
 import {
   buildChannelOutboundSessionRoute,
   buildThreadAwareOutboundSessionRoute,
   createChatChannelPlugin,
-} from "aurotrone/plugin-sdk/channel-core";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+} from "max/plugin-sdk/channel-core";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
 import {
   createMessageReceiptFromOutboundResults,
   defineChannelMessageAdapter,
   type ChannelMessageSendPayloadContext,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
+} from "max/plugin-sdk/status-helpers";
 import { DEFAULT_ACCOUNT_ID } from "./accounts.js";
 import {
   buildQaTarget,

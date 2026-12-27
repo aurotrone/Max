@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import type { SessionEntryCurrentPreparation } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveGlobalMap } from "max/plugin-sdk/global-singleton";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import type { SessionEntryCurrentPreparation } from "max/plugin-sdk/plugin-state-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import {
   getBrowserStateRuntime,
   type BrowserSessionTabAuthority,
@@ -48,7 +48,7 @@ export type CloseParams = SessionEntryCurrentPreparation & {
 };
 
 const deferredTabDiagnosticsSymbol = Symbol.for(
-  "aurotrone.browser.session-tabs.deferred-diagnostics",
+  "max.browser.session-tabs.deferred-diagnostics",
 );
 
 const MAX_DEFERRED_TAB_DIAGNOSTICS = 512;
@@ -185,7 +185,7 @@ async function closeCurrentDurableTab(
     { closeTrackedCdpTarget },
     config,
   ] = await Promise.all([
-    import("aurotrone/plugin-sdk/runtime-config-snapshot"),
+    import("max/plugin-sdk/runtime-config-snapshot"),
     import("./cdp-reachability-policy.js"),
     import("./cdp.helpers.js"),
     import("./config.js"),

@@ -187,7 +187,7 @@ it("explains unsupported results and retries the same search", async () => {
   view.edit("brass");
   await waitForSolid(() =>
     expect(view.container.querySelector('[role="alert"]')?.textContent).toBe(
-      "This app returned a resource list Aurotrone can’t read.",
+      "This app returned a resource list Max can’t read.",
     ),
   );
   await view.click("Retry");

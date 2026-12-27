@@ -16,7 +16,7 @@ const restartFailureReasons: Partial<Record<GatewayRestartWaitOutcome, string>> 
 };
 
 function formatGatewayStillStarting(snapshot: GatewayRestartSnapshot): string {
-  return `Gateway service is still starting after ${Math.round((snapshot.elapsedMs ?? 0) / 1000)}s. Last observed startup phase: ${snapshot.startupPhase ?? "unknown"}. Run aurotrone gateway status --deep.`;
+  return `Gateway service is still starting after ${Math.round((snapshot.elapsedMs ?? 0) / 1000)}s. Last observed startup phase: ${snapshot.startupPhase ?? "unknown"}. Run max gateway status --deep.`;
 }
 
 export function renderGatewayPortHealthDiagnostics(snapshot: GatewayPortHealthSnapshot): string[] {
@@ -109,13 +109,13 @@ export function formatGatewayRestartFailure(params: {
     return { statusLine: message, failMessage: message };
   }
   if (params.health.waitOutcome === "connected-no-operator-scope") {
-    const message = `Gateway connected without operator.read scope, but HTTP readiness was not confirmed. ${params.health.operatorScopeWarning ?? "Reconnect with credentials granted operator.read, then run aurotrone gateway status --deep."}`;
+    const message = `Gateway connected without operator.read scope, but HTTP readiness was not confirmed. ${params.health.operatorScopeWarning ?? "Reconnect with credentials granted operator.read, then run max gateway status --deep."}`;
     return { statusLine: message, failMessage: message };
   }
   if (params.health.waitOutcome === "port-held") {
     const message =
       params.health.probeError ??
-      `Gateway port ${params.port} is held by another process. Inspect it with aurotrone gateway status --deep.`;
+      `Gateway port ${params.port} is held by another process. Inspect it with max gateway status --deep.`;
     return { statusLine: message, failMessage: message };
   }
   if (params.health.waitOutcome === "stopped-free") {

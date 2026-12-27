@@ -50,10 +50,10 @@ function buildPlan(observedCells = cells) {
 
 const proofIdentity: QaEvidenceIdentity = {
   source: { ref: "fixture-source", integrity: "sha256:fixture-source" },
-  runtime: { id: "aurotrone", version: "1.2.3" },
+  runtime: { id: "max", version: "1.2.3" },
   package: {
     kind: "npm-tarball",
-    spec: "aurotrone",
+    spec: "max",
     version: "1.2.3",
     integrity: "sha256:fixture-package",
   },
@@ -73,7 +73,7 @@ const requirements: QaProofRequirements = [
       {
         sourceRef: "fixture-source",
         sourceIntegrity: "sha256:fixture-source",
-        runtime: "aurotrone",
+        runtime: "max",
         runtimeVersion: "1.2.3",
         packageIntegrity: "sha256:fixture-package",
         protocol: "gateway:3",

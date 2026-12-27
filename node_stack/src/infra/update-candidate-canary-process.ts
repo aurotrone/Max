@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
+import { resolveMaxCliInvocation } from "../../cli-invocation.mjs";
 import { raceWithTimeout } from "../../packages/retry/src/index.js";
 import {
   parsePublicConfigDiagnosticLines,
@@ -31,7 +31,7 @@ export function launchCanary(params: {
   const { args, env, capture } = params;
   params.assertCurrent?.();
   const runtime = params.nodeRunner ?? process.execPath;
-  const invocation = resolveAurotroneCliInvocation({
+  const invocation = resolveMaxCliInvocation({
     execPath: runtime,
     execArgv: resolveRuntimeArgs(runtime),
     entryPath: params.entryPath,
@@ -94,8 +94,8 @@ export function launchCanary(params: {
     while (stderrLines.length > (fatalHeader ? 79 : 80) || stderrTail().length > 8192) {
       stderrLines.shift();
     }
-    if (line.startsWith("[aurotrone] Reason: ")) {
-      cliReason = sliceUtf16Safe(safe.replace(/^\[aurotrone\] Reason: /u, ""), -200);
+    if (line.startsWith("[max] Reason: ")) {
+      cliReason = sliceUtf16Safe(safe.replace(/^\[max\] Reason: /u, ""), -200);
     }
   };
   let stdoutBytes = 0;

@@ -31,9 +31,9 @@ vi.mock("node:v8", async (original) => ({
 }));
 vi.mock("node:timers/promises", () => ({ setTimeout: native.wait }));
 vi.mock("node:trace_events", () => ({ getEnabledCategories: native.tracingCategories }));
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: native.resolveRoot,
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRoot: native.resolveRoot,
 }));
 
 type ProfileFixture = Profiler.Profile & {
@@ -65,7 +65,7 @@ function profile(): ProfileFixture {
         callFrame: {
           functionName: "readRows",
           scriptId: "12",
-          url: "/fixture/aurotrone/src/state/read.js",
+          url: "/fixture/max/src/state/read.js",
           lineNumber: 20,
           columnNumber: 4,
         },
@@ -128,7 +128,7 @@ beforeEach(() => {
   vi.resetModules();
   vi.resetAllMocks();
   stateDir = tempDirs.make("cpu-profile-artifact-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   vi.stubEnv("NODE_OPTIONS", "");
   vi.stubEnv("NODE_V8_COVERAGE", "");
   vi.stubEnv("BUN_INSPECT", "");
@@ -152,7 +152,7 @@ beforeEach(() => {
       },
     };
   });
-  native.resolveRoot.mockResolvedValue("/fixture/aurotrone");
+  native.resolveRoot.mockResolvedValue("/fixture/max");
   returnProfile();
   native.wait.mockResolvedValue(undefined);
 });
@@ -302,7 +302,7 @@ describe("diagnostic CPU profile owner", () => {
         profile().nodes[0],
         {
           ...profile().nodes[1],
-          callFrame: { ...profile().nodes[1].callFrame, url: "aurotrone:src/state/read.js" },
+          callFrame: { ...profile().nodes[1].callFrame, url: "max:src/state/read.js" },
         },
         {
           ...profile().nodes[2],
@@ -390,7 +390,7 @@ describe("diagnostic CPU profile owner", () => {
       if (boundary === "authority-after-import") {
         native.resolveRoot.mockImplementation(async () => {
           authority = false;
-          return "/fixture/aurotrone";
+          return "/fixture/max";
         });
       } else {
         native.post.mockImplementation(async (method) => {
@@ -534,7 +534,7 @@ describe("diagnostic CPU profile owner", () => {
         expect(outcome.result.profile.nodes[1]?.callFrame).toEqual({
           ...value.nodes[1].callFrame,
           functionName: "[redacted]",
-          url: "aurotrone:src/state/read.js",
+          url: "max:src/state/read.js",
         });
         expect(outcome.result.profile.samples).toEqual(value.samples);
         expect(outcome.result.profile.timeDeltas).toEqual(value.timeDeltas);
@@ -598,13 +598,13 @@ describe("diagnostic CPU profile owner", () => {
           {
             ...value.nodes[1].callFrame,
             functionName: "parseInput",
-            url: `/fixture/aurotrone/${url}`,
+            url: `/fixture/max/${url}`,
           },
           value.nodes[2].callFrame,
           ...Array.from({ length: dependencyDepth }, () => ({
             ...value.nodes[1].callFrame,
             functionName: "parse",
-            url: "/fixture/aurotrone/node_modules/@babel/parser/lib/index.js",
+            url: "/fixture/max/node_modules/@babel/parser/lib/index.js",
           })),
         ];
         for (const callFrame of frames) {
@@ -626,7 +626,7 @@ describe("diagnostic CPU profile owner", () => {
       const { sanitizeDiagnosticCpuProfile } = await import("./diagnostic-cpu-profile.js");
       const result = sanitizeDiagnosticCpuProfile(
         { ...value, nodes, samples, timeDeltas: samples.map(() => 10_000) },
-        "/fixture/aurotrone",
+        "/fixture/max",
         { durationMs: 5_000, startBlockedMs: 0 },
       );
       assert("summary" in result);
@@ -638,7 +638,7 @@ describe("diagnostic CPU profile owner", () => {
             ...Array.from({ length: 8 }, () =>
               expect.objectContaining({ functionName: "[dep:@babel/parser]" }),
             ),
-            expect.objectContaining({ functionName: "parseInput", url: `aurotrone:${url}` }),
+            expect.objectContaining({ functionName: "parseInput", url: `max:${url}` }),
           ],
         })),
       );
@@ -665,7 +665,7 @@ describe("diagnostic CPU profile owner", () => {
             callFrame: {
               ...value.nodes[1].callFrame,
               scriptId: String(branch + 1),
-              url: `/fixture/aurotrone/src/${"x".repeat(pathLength)}.js`,
+              url: `/fixture/max/src/${"x".repeat(pathLength)}.js`,
             },
           };
           (parent.children ??= []).push(node.id);
@@ -678,7 +678,7 @@ describe("diagnostic CPU profile owner", () => {
       const { sanitizeDiagnosticCpuProfile } = await import("./diagnostic-cpu-profile.js");
       const result = sanitizeDiagnosticCpuProfile(
         { ...value, nodes, samples, timeDeltas: samples.map(() => 10_000) },
-        "/fixture/aurotrone",
+        "/fixture/max",
         { durationMs: 5_000, startBlockedMs: 0 },
       );
       assert("summary" in result);
@@ -811,7 +811,7 @@ describe("diagnostic CPU profile owner", () => {
         Reflect.deleteProperty(process.versions, "bun");
       }
       const env: NodeJS.ProcessEnv = {};
-      for (const key of ["PATH", "HOME", "AUROTRONE_STATE_DIR", "TMPDIR", "TMP", "TEMP"]) {
+      for (const key of ["PATH", "HOME", "MAX_STATE_DIR", "TMPDIR", "TMP", "TEMP"]) {
         if (process.env[key]) {
           env[key] = process.env[key];
         }

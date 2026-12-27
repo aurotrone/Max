@@ -4,7 +4,7 @@ import {
   GATEWAY_CLIENT_CAPS,
   GATEWAY_SERVER_CAPS,
   type ConnectParams,
-} from "@aurotrone/gateway-client/browser";
+} from "@max/gateway-client/browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { validatePreviousConnectParams } from "../../../packages/gateway-protocol/src/connect-compatibility.test-support.js";
 import { validateConnectParams } from "../../../packages/gateway-protocol/src/validators/workers.js";
@@ -54,7 +54,7 @@ vi.mock("../lib/sessions/session-placement-recovery-migration.runtime.ts", () =>
 });
 
 const DEFAULT_GATEWAY_URL = "ws://127.0.0.1:18789";
-const LEGACY_DEVICE_AUTH_STORAGE_KEY = "aurotrone.device.auth.v1";
+const LEGACY_DEVICE_AUTH_STORAGE_KEY = "max.device.auth.v1";
 const DEFAULT_DEVICE_AUTH_STORAGE_KEY = `${LEGACY_DEVICE_AUTH_STORAGE_KEY}:${DEFAULT_GATEWAY_URL}`;
 const STORED_CRED = "stored-device-token";
 type DeviceIdentity = { deviceId: string; privateKey: string; publicKey: string };
@@ -106,7 +106,7 @@ function storeDeviceAuthToken(params: { deviceId?: string; token: string; scopes
 
 function storeDeviceIdentity(deviceId: string) {
   localStorage.setItem(
-    "aurotrone-device-identity-v1",
+    "max-device-identity-v1",
     JSON.stringify({
       version: 1,
       deviceId,
@@ -448,7 +448,7 @@ describe("GatewayBrowserClient", () => {
 
   it("uses native client metadata and its existing operator scope grant", async () => {
     const client = createClient({
-      clientName: "aurotrone-ios",
+      clientName: "max-ios",
       clientBuildId: "build-a",
       mode: "ui",
       platform: "iOS 27.0.0",
@@ -460,7 +460,7 @@ describe("GatewayBrowserClient", () => {
     const { connectFrame } = await startConnect(client);
 
     expect(connectFrame.params?.client).toMatchObject({
-      id: "aurotrone-ios",
+      id: "max-ios",
       buildId: "build-a",
       mode: "ui",
       platform: "iOS 27.0.0",
@@ -536,7 +536,7 @@ describe("GatewayBrowserClient", () => {
       code: "BROWSER_WEBSOCKET_SECURITY_ERROR",
       reason: "security error",
       guidance:
-        "Browser refused the Gateway WebSocket for security reasons. Use wss:// when Aurotrone is served over HTTPS/Tailscale Serve, or open it on loopback at http://127.0.0.1:18789.",
+        "Browser refused the Gateway WebSocket for security reasons. Use wss:// when Max is served over HTTPS/Tailscale Serve, or open it on loopback at http://127.0.0.1:18789.",
     },
     {
       name: "SyntaxError",

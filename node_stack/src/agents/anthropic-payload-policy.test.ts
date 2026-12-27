@@ -1,9 +1,9 @@
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
 import "./ai-transport-runtime-host.js";
 import {
   applyAnthropicPayloadPolicyToParams,
   resolveAnthropicPayloadPolicy,
-} from "@aurotrone/ai/transports";
+} from "@max/ai/transports";
 import { describe, expect, it } from "vitest";
 
 type TestPayload = {

@@ -1,5 +1,5 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveChannelAccount } from "./account-resolution.js";
 import {
   hasConfiguredUnavailableCredentialStatus,
@@ -26,7 +26,7 @@ export type ChannelAccountInspectionResult = {
 
 export async function inspectChannelAccount(params: {
   plugin: ChannelPlugin;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
 }): Promise<unknown> {
   return (
@@ -41,8 +41,8 @@ export async function inspectChannelAccount(params: {
 
 export async function resolveInspectedChannelAccount(params: {
   plugin: ChannelPlugin;
-  cfg: AurotroneConfig;
-  sourceConfig: AurotroneConfig;
+  cfg: MaxConfig;
+  sourceConfig: MaxConfig;
   accountId: string;
 }): Promise<ChannelAccountInspectionResult> {
   const unavailable = resolveUnavailableChannelAccountSnapshot(params.cfg, {

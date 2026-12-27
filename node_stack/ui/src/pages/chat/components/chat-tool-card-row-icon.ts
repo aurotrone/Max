@@ -11,7 +11,7 @@ const TOOL_ROW_ICONS: Partial<Record<ToolCallView["kind"], string>> = {
 };
 
 const operationIcons = new Map<string, IconName>([
-  ["aurotrone", "settings"],
+  ["max", "settings"],
   ["structured_output", "braces"],
   ["dispatch_action", "zap"],
   ["tool_call", "puzzle"],
@@ -142,7 +142,7 @@ const operationIcons = new Map<string, IconName>([
   ["zalouser", "messageCircle"],
   ["zoom_meetings", "users"],
   ["facetime_end_call", "audioLines"],
-  ["aurotrone_end_call", "audioLines"],
+  ["max_end_call", "audioLines"],
   ["x_search", "search"],
   ["theme", "pipette"],
   ["portal", "panelsTopLeft"],

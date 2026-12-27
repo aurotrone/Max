@@ -1,6 +1,6 @@
 import { ChannelType } from "discord-api-types/v10";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { logError } from "aurotrone/plugin-sdk/logging-core";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { logError } from "max/plugin-sdk/logging-core";
 import {
   dispatchDiscordPluginInteractiveHandler,
   type DiscordInteractiveHandlerContext,
@@ -15,7 +15,7 @@ import type {
 } from "./agent-components.types.js";
 
 const loadConversationRuntime = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/conversation-runtime"),
+  () => import("max/plugin-sdk/conversation-runtime"),
 );
 
 export async function dispatchPluginDiscordInteractiveEvent(params: {

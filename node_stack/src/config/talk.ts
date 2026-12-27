@@ -1,11 +1,11 @@
-import { findNormalizedProviderKey } from "@aurotrone/model-catalog-core/provider-id";
-import { parseBoolean } from "@aurotrone/normalization-core/boolean-coercion";
-import { asFiniteNumberInRange } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { findNormalizedProviderKey } from "@max/model-catalog-core/provider-id";
+import { parseBoolean } from "@max/normalization-core/boolean-coercion";
+import { asFiniteNumberInRange } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeFastMode,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { normalizeThinkLevel } from "../auto-reply/thinking.shared.js";
 import { isBlockedObjectKey } from "../infra/prototype-keys.js";
 import type {
@@ -15,7 +15,7 @@ import type {
   TalkProviderConfig,
   TalkRealtimeConfig,
 } from "./types.gateway.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 import { parseSecretRef } from "./types.secrets.js";
 
 function normalizeInteger(value: unknown, min: number): number | undefined {
@@ -120,13 +120,13 @@ function activeProviderFromTalk(talk: TalkConfig): string | undefined {
 }
 
 export function resolveConfiguredTalkSpeechProviderId(
-  config: Pick<AurotroneConfig, "talk">,
+  config: Pick<MaxConfig, "talk">,
 ): string | undefined {
   return config.talk ? activeProviderFromTalk(config.talk) : undefined;
 }
 
 export function resolveConfiguredTalkRealtimeProviderId(
-  config: Pick<AurotroneConfig, "talk">,
+  config: Pick<MaxConfig, "talk">,
 ): string | undefined {
   return config.talk?.realtime ? activeProviderFromTalk(config.talk.realtime) : undefined;
 }
@@ -152,7 +152,7 @@ export function normalizeTalkSection(value: TalkConfig | undefined): TalkConfig 
   });
 }
 
-export function normalizeTalkConfig(config: AurotroneConfig): AurotroneConfig {
+export function normalizeTalkConfig(config: MaxConfig): MaxConfig {
   if (!config.talk) {
     return config;
   }

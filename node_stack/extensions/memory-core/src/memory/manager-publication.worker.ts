@@ -2,8 +2,8 @@ import type { DatabaseSync } from "node:sqlite";
 import type {
   EngineConnection,
   SearchSchema,
-} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
-import { admitStoreSearch } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+} from "max/plugin-sdk/database-engine-worker-runtime";
+import { admitStoreSearch } from "max/plugin-sdk/database-engine-worker-runtime";
 import {
   ensureMemoryIndexSchema,
   readRepairedMemoryIndexSchema,
@@ -13,15 +13,15 @@ import {
   MEMORY_INDEX_PATHS_FTS_TABLE,
   MEMORY_INDEX_VECTOR_TABLE,
   stageMemoryIndexSchemaExtension,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-schema";
+} from "max/plugin-sdk/memory-core-host-engine-schema";
 import {
   isPostgresSqlConnection,
   closeMemorySqliteWalMaintenance,
   configureMemorySqliteWalMaintenance,
   loadSqliteVecExtension,
   stopMemorySqliteWalMaintenance,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { readAurotroneAgentDatabaseIdentity } from "aurotrone/plugin-sdk/sqlite-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { readMaxAgentDatabaseIdentity } from "max/plugin-sdk/sqlite-runtime";
 import {
   bindSqliteWorkerDatabase,
   admitSqliteSchema,
@@ -33,13 +33,13 @@ import {
   readSqliteDatabaseScopedWriteToken,
   runSqliteImmediateTransactionSync,
   runSqliteSingleStatementSync,
-  stageAurotroneAgentDatabaseSchemaExtension,
+  stageMaxAgentDatabaseSchemaExtension,
   supportsNodeSqliteExtensionLoading,
   tableExists,
   withSqliteDatabaseWriteScope,
   type SqliteWorkerBackend,
   type SynchronousSqliteCallback,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import { advanceMemoryIndexRevision } from "../memory-index-revision.worker.js";
 import { hasMemorySessionTombstone } from "../memory-session-tombstones.js";
 import { publishMemoryDatabaseTables } from "./manager-db-kernel.js";
@@ -423,7 +423,7 @@ function createPublicationBackend(
           const result = repaired
             ? { ok: true as const, value: repaired, writeToken }
             : write(() => {
-                stageAurotroneAgentDatabaseSchemaExtension(db);
+                stageMaxAgentDatabaseSchemaExtension(db);
                 return ensureMemoryIndexSchema(schema);
               });
           if (result.ok && !repaired) {
@@ -441,7 +441,7 @@ function createPublicationBackend(
                   admission: {
                     hasIndex: true,
                     ftsAvailable: published.value.ftsAvailable,
-                    identity: readAurotroneAgentDatabaseIdentity({ db }),
+                    identity: readMaxAgentDatabaseIdentity({ db }),
                     facts: published.facts,
                   },
                 },
@@ -581,7 +581,7 @@ function createPublicationBackend(
         return withFacts(
           write(() => {
             stageMemoryIndexSchemaExtension(db);
-            stageAurotroneAgentDatabaseSchemaExtension(db);
+            stageMaxAgentDatabaseSchemaExtension(db);
             db.exec("DROP TABLE IF EXISTS chunks_vec");
             return { extensionPath: loadedPath, retiredLegacy: true };
           }),
@@ -605,7 +605,7 @@ function createPublicationBackend(
         return withFacts(
           write(() => {
             stageMemoryIndexSchemaExtension(db);
-            stageAurotroneAgentDatabaseSchemaExtension(db);
+            stageMaxAgentDatabaseSchemaExtension(db);
             if (hasVectorTable) {
               vectorIndex.capability.drop(vectorIndex.index);
             }
@@ -631,7 +631,7 @@ function createPublicationBackend(
               targetDb: db,
               onBegin: () => {
                 hooks.onBegin();
-                stageAurotroneAgentDatabaseSchemaExtension(db);
+                stageMaxAgentDatabaseSchemaExtension(db);
                 assertMemoryShadowIdentity(publication.sourcePath, publication.sourceIdentity);
               },
               withCommit: hooks.withCommit,

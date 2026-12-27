@@ -14,8 +14,8 @@ import {
 } from "./prepublish-plugin-registry.fixture.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const DISCORD = "@aurotrone/discord";
-const RUNTIME = "@aurotrone/z-runtime";
+const DISCORD = "@max/discord";
+const RUNTIME = "@max/z-runtime";
 const PACKAGES = [DISCORD, RUNTIME];
 const SCRIPT = path.resolve("scripts/prepublish-plugin-registry-artifact.mjs");
 
@@ -36,8 +36,8 @@ function writePolicy(repoRoot: string, text: string) {
 }
 
 function floorPolicy(floor: unknown) {
-  return `type Candidate = { npmSpec: string; versionBoundToAurotrone: boolean; minimumCompatibleVersion: unknown };
-export const CONFIGURED_RUNTIME_PLUGIN_INSTALL_CANDIDATES: Candidate[] = ${JSON.stringify([{ npmSpec: RUNTIME, versionBoundToAurotrone: true, minimumCompatibleVersion: floor }])};\n`;
+  return `type Candidate = { npmSpec: string; versionBoundToMax: boolean; minimumCompatibleVersion: unknown };
+export const CONFIGURED_RUNTIME_PLUGIN_INSTALL_CANDIDATES: Candidate[] = ${JSON.stringify([{ npmSpec: RUNTIME, versionBoundToMax: true, minimumCompatibleVersion: floor }])};\n`;
 }
 
 function expectNoPublication(source: ReturnType<typeof fixture>) {
@@ -97,7 +97,7 @@ describe("selected-source prepublish cohort admission", () => {
       );
       source.sourceSha = commitRegistrySource(source.repoRoot);
       const preparedBundleDir = tempDirs.make("prepublish-cohort-prepared-");
-      const entries = ["aurotrone", RUNTIME].map((packageName, index) => {
+      const entries = ["max", RUNTIME].map((packageName, index) => {
         const tarballName = `prepared-${index}.tgz`;
         const file = path.join(preparedBundleDir, tarballName);
         writeTarball(
@@ -109,7 +109,7 @@ describe("selected-source prepublish cohort admission", () => {
         return { packageName, packageVersion: VERSION, tarballName, tarballSha256: sha256(file) };
       });
       writeJson(path.join(preparedBundleDir, "package-bundle.json"), {
-        schema: "aurotrone.npm-package-bundle/v1",
+        schema: "max.npm-package-bundle/v1",
         releaseSha: source.sourceSha,
         ...entries[0],
         corePackageTarballs: entries.slice(1),
@@ -134,7 +134,7 @@ describe("selected-source prepublish cohort admission", () => {
       writeJson(path.join(source.repoRoot, "extensions/z-runtime/package.json"), {
         name: RUNTIME,
         version: runtimeVersion,
-        aurotrone: { release: { publishToNpm: true } },
+        max: { release: { publishToNpm: true } },
       });
       source.sourceSha = commitRegistrySource(source.repoRoot);
       expect(() => createPrepublishPluginRegistryArtifact(source)).toThrow(
@@ -160,14 +160,14 @@ describe("selected-source prepublish cohort admission", () => {
     const source = fixture();
     writePolicy(source.repoRoot, floorPolicy(VERSION));
     for (const [file, name] of [
-      ["package.json", "aurotrone"],
+      ["package.json", "max"],
       ["extensions/discord/package.json", DISCORD],
       ["extensions/z-runtime/package.json", RUNTIME],
     ] as const) {
       writeJson(path.join(source.repoRoot, file), {
         name,
         version: "invalid",
-        aurotrone: { release: { publishToNpm: true } },
+        max: { release: { publishToNpm: true } },
       });
     }
     source.sourceSha = commitRegistrySource(source.repoRoot);

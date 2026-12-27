@@ -1,13 +1,13 @@
 ---
-summary: "Backstory and tone notes for Aurotrone"
+summary: "Backstory and tone notes for Max"
 read_when:
   - Writing docs or UX copy that reference the project's personality
-title: "Aurotrone lore"
+title: "Max lore"
 ---
 
-# Aurotrone
+# Max
 
-Aurotrone began as a personal project to build an assistant that could do real
+Max began as a personal project to build an assistant that could do real
 work on a real computer. The name is AURO + TARDIS: a personal assistant with
 its own time and space machine.
 

@@ -1,5 +1,5 @@
 import type { UpdateScheduleState } from "../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { VERSION } from "../version.js";
 import { isTruthyEnvValue } from "./env.js";
 import { isGatewayExternallySupervised } from "./gateway-supervision.js";
@@ -27,7 +27,7 @@ import {
 } from "./update-status-state.js";
 
 export function getGatewayUpdateSchedule(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channel: UpdateChannel,
 ): UpdateScheduleState {
   const schedule = getUpdateSchedule();
@@ -48,7 +48,7 @@ export function getGatewayUpdateSchedule(
     autoEnabled:
       Boolean(cfg.update?.auto?.enabled) &&
       cfg.update?.checkOnStart !== false &&
-      !isTruthyEnvValue(process.env.AUROTRONE_NO_AUTO_UPDATE),
+      !isTruthyEnvValue(process.env.MAX_NO_AUTO_UPDATE),
     ...(campaign ? { campaign } : {}),
   };
   return install && (install.status.error?.timeoutMs || install.status.installKind === "immutable")
@@ -56,7 +56,7 @@ export function getGatewayUpdateSchedule(
     : result;
 }
 
-export function refreshGatewayUpdateStatus(getConfig: () => AurotroneConfig): Promise<void> {
+export function refreshGatewayUpdateStatus(getConfig: () => MaxConfig): Promise<void> {
   const cfg = getConfig();
   const lifecycle = currentUpdateCheckLifecycle();
   const pending = lifecycle.refreshes.get(cfg);

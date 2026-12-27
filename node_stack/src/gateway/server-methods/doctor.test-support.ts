@@ -1,19 +1,19 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, expect, vi } from "vitest";
 import type { MemoryWorkspaceMaintenance } from "../../../packages/memory-host-sdk/src/host/workspace-files.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 
 type Mock = ReturnType<typeof vi.fn>;
 type Maintenance = Pick<MemoryWorkspaceMaintenance, "stat" | "readFile" | "listDirectory">;
 
-const getRuntimeConfig = vi.hoisted(() => vi.fn(() => ({}) as AurotroneConfig));
+const getRuntimeConfig = vi.hoisted(() => vi.fn(() => ({}) as MaxConfig));
 const listAgentIds = vi.hoisted(() => vi.fn(() => ["main", "research-analyst", "alpha"]));
 const resolveDefaultAgentId = vi.hoisted(() => vi.fn(() => "main"));
 const resolveAgentWorkspaceDir = vi.hoisted(() =>
-  vi.fn((_cfg: AurotroneConfig, _agentId: string) => "/tmp/aurotrone"),
+  vi.fn((_cfg: MaxConfig, _agentId: string) => "/tmp/max"),
 );
 const resolveMemorySearchConfig = vi.hoisted(() =>
-  vi.fn<(_cfg: AurotroneConfig, _agentId: string) => { enabled: boolean } | null>(() => ({
+  vi.fn<(_cfg: MaxConfig, _agentId: string) => { enabled: boolean } | null>(() => ({
     enabled: true,
   })),
 );
@@ -61,7 +61,7 @@ vi.mock("../../config/config.js", () => ({ getRuntimeConfig }));
 // mock-isolation: Agent IDs and workspaces belong to this fixture's synthetic inventory.
 vi.mock("../../agents/agent-scope.js", () => ({
   listAgentIds,
-  listAgentEntries: (cfg: AurotroneConfig) =>
+  listAgentEntries: (cfg: MaxConfig) =>
     cfg.agents?.entries
       ? Object.entries(cfg.agents.entries).map(([id, entry]) =>
           Object.assign(structuredClone(entry), { id }),

@@ -14,7 +14,7 @@
       "token": {
         "source": "env",
         "provider": "default",
-        "id": "AUROTRONE_GATEWAY_PASSWORD"
+        "id": "MAX_GATEWAY_PASSWORD"
       }
     },
     "tailscale": {
@@ -33,7 +33,7 @@
         "openai/gpt-5.4": {
           "alias": "fixture-2",
           "agentRuntime": {
-            "id": "aurotrone"
+            "id": "max"
           },
           "params": {
             "responsesServerCompaction": true,
@@ -100,9 +100,9 @@
     "enabled": true,
     "headless": true,
     "noSandbox": false,
-    "defaultProfile": "aurotrone",
+    "defaultProfile": "max",
     "profiles": {
-      "aurotrone": {
+      "max": {
         "cdpPort": 18900,
         "executablePath": "/home/fixture/path0-5/path1-5/path2-5/path3-5/path4-5/path5-5/path6-5"
       }

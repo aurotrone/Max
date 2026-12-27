@@ -1,19 +1,19 @@
-import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
+import { describeAccountSnapshot } from "max/plugin-sdk/account-helpers";
 import {
   buildChannelOutboundSessionRoute,
   buildThreadAwareOutboundSessionRoute,
   createChatChannelPlugin,
-} from "aurotrone/plugin-sdk/channel-core";
-import { createChannelMessageAdapterFromOutbound } from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-core";
+import { createChannelMessageAdapterFromOutbound } from "max/plugin-sdk/channel-outbound";
 import {
   createChannelDirectoryAdapter,
   type DirectoryConfigParams,
-} from "aurotrone/plugin-sdk/directory-runtime";
-import { parseThreadSessionSuffix } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/directory-runtime";
+import { parseThreadSessionSuffix } from "max/plugin-sdk/routing";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
+} from "max/plugin-sdk/status-helpers";
 import { resolveBuzzAccountConfig } from "./account-config.js";
 import { buzzSetupPlugin } from "./channel.setup.js";
 import {
@@ -63,7 +63,7 @@ async function loadBuzzDirectoryState(
     .map(([roomId]) => parseBuzzTarget(roomId));
   const state = new BuzzDirectoryState({
     publicKey: account.publicKey,
-    fallbackProfileName: account.name ?? "Aurotrone",
+    fallbackProfileName: account.name ?? "Max",
     channelIds,
   });
   if (!account.enabled || !account.configured || channelIds.length === 0) {

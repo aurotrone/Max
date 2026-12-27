@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createComponent, createSignal, flush, useContext } from "solid-js";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.ts";
@@ -101,7 +101,7 @@ describe("creation-owned follow-up input", () => {
       { wrapper: createSolidApplicationContextProvider(context).wrapper },
     );
     const background = expectDefined(
-      container.querySelector<HTMLElement>("aurotrone-session-background"),
+      container.querySelector<HTMLElement>("max-session-background"),
       "creation background",
     );
     const firstInput = container.querySelector("textarea");

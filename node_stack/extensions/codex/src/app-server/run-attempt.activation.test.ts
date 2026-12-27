@@ -1,9 +1,9 @@
-import { resolveActiveEmbeddedRunSessionId } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveActiveEmbeddedRunSessionId } from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import {

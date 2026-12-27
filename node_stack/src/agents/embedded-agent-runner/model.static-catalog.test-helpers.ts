@@ -23,7 +23,7 @@ export function createManifestRecord(
     hooks: [],
     rootDir,
     source: `${rootDir}/index.ts`,
-    manifestPath: `${rootDir}/aurotrone.plugin.json`,
+    manifestPath: `${rootDir}/max.plugin.json`,
     ...overrides,
   };
 }

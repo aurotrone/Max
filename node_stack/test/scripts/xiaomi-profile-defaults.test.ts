@@ -1,5 +1,5 @@
-import { applyProviderPayloadHook, buildOpenAICompletionsParams } from "@aurotrone/ai/transports";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { applyProviderPayloadHook, buildOpenAICompletionsParams } from "@max/ai/transports";
+import { expectDefined } from "@max/normalization-core";
 import { assert, expect, it } from "vitest";
 import { configuredModelCatalogEntry } from "../../src/agents/model-catalog-entry.js";
 import { prepareCandidateModelProfile } from "../../src/agents/model-profile-selection.js";
@@ -18,13 +18,13 @@ import {
 } from "../../src/test-utils/plugin-registration.js";
 import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-provider-builders.js";
 
-const mimo25 = { modelId: "mimo-v2.5", profileId: "aurotrone/xiaomi-mimo-2-5" };
-const mimo25Pro = { modelId: "mimo-v2.5-pro", profileId: "aurotrone/xiaomi-mimo-2-5-pro" };
-const pro = { modelId: "mimo-v2.6-pro", profileId: "aurotrone/xiaomi-mimo-2-6-pro" };
-const flash = { modelId: "mimo-v2.6-flash", profileId: "aurotrone/xiaomi-mimo-2-6-flash" };
+const mimo25 = { modelId: "mimo-v2.5", profileId: "max/xiaomi-mimo-2-5" };
+const mimo25Pro = { modelId: "mimo-v2.5-pro", profileId: "max/xiaomi-mimo-2-5-pro" };
+const pro = { modelId: "mimo-v2.6-pro", profileId: "max/xiaomi-mimo-2-6-pro" };
+const flash = { modelId: "mimo-v2.6-flash", profileId: "max/xiaomi-mimo-2-6-flash" };
 const ultraSpeed = {
   modelId: "mimo-v2.6-pro-ultraspeed",
-  profileId: "aurotrone/xiaomi-mimo-2-6-pro-ultraspeed",
+  profileId: "max/xiaomi-mimo-2-6-pro-ultraspeed",
 };
 const routes = ["xiaomi", "xiaomi-token-plan"].flatMap((provider) => [
   { provider, ...mimo25, sibling: pro },
@@ -36,19 +36,19 @@ routes.push({ provider: "xiaomi", ...ultraSpeed, sibling: pro });
 
 it.each(routes)("binds $provider/$modelId and inherits base tools", (scenario) => {
   const { provider, modelId, profileId, sibling } = scenario;
-  const route = { provider, modelId, wireModelId: modelId, runtime: "aurotrone" };
+  const route = { provider, modelId, wireModelId: modelId, runtime: "max" };
   const previous = prepareCandidateModelProfile(route);
   const { resolved, codeMode, toolSearch } = previous.modelProfile;
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["max/base", profileId]);
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "high" });
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "aurotrone/built-in",
+    packIdentity: "max/built-in",
     inherited: false,
   });
-  const base = { profileId: "aurotrone/base", inherited: true };
+  const base = { profileId: "max/base", inherited: true };
   expect(codeMode?.origins.enabled).toMatchObject(base);
   expect(toolSearch?.origins.searchDefaultLimit).toMatchObject(base);
   const switched = prepareCandidateModelProfile({ ...route, previous, modelId: sibling.modelId });
@@ -70,16 +70,16 @@ it.each(routes)("binds $provider/$modelId and inherits base tools", (scenario) =
     { modelId: "MIMO-V2.6-PRO" },
     { modelId: "MIMO-V2.6-FLASH" },
     { runtime: "fixture-native" },
-    { config: { agents: { defaults: { modelProfile: "aurotrone/base" } } } },
+    { config: { agents: { defaults: { modelProfile: "max/base" } } } },
   ]) {
     const next = prepareCandidateModelProfile({ ...route, previous, ...change });
-    expect(next.modelProfile.resolved.profileId).toBe("aurotrone/base");
+    expect(next.modelProfile.resolved.profileId).toBe("max/base");
   }
 });
 
 it.each(routes)("keeps $provider/$modelId cold and active defaults", async (scenario) => {
   const { provider, modelId, sibling } = scenario;
-  const route = { provider, modelId, wireModelId: modelId, runtime: "aurotrone" };
+  const route = { provider, modelId, wireModelId: modelId, runtime: "max" };
   const plugin = await loadBundledProviderPlugin("xiaomi");
   const { providers } = await registerProviderPlugin({ plugin, id: "xiaomi", name: "Xiaomi" });
   const owner = requireRegisteredProvider(providers, provider);

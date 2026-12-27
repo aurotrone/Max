@@ -16,10 +16,10 @@ function fixture() {
   const current = path.join(root, "current");
   const previous = path.join(root, "previous");
   for (const packageRoot of [current, previous]) {
-    writeJsonFile(path.join(packageRoot, "package.json"), { name: "aurotrone" });
+    writeJsonFile(path.join(packageRoot, "package.json"), { name: "max" });
     writeCohortPackage(path.join(packageRoot, "dist", "extensions", "probe"), "probe");
   }
-  vi.stubGlobal("__aurotroneStandaloneRootUrl", pathToFileURL(`${current}/`).href);
+  vi.stubGlobal("__maxStandaloneRootUrl", pathToFileURL(`${current}/`).href);
   const currentPath = path.join(current, "dist", "extensions", "probe");
   return {
     root,
@@ -58,11 +58,11 @@ it.each(["current", "source", "external", "lookalike", "missing", "npm", "dev-so
       installPath = path.join(root, kind === "source" ? "extensions" : "custom", "probe");
       writeCohortPackage(installPath, "probe");
     } else if (kind === "lookalike") {
-      writeJsonFile(path.join(previous, "package.json"), { name: "not-aurotrone" });
+      writeJsonFile(path.join(previous, "package.json"), { name: "not-max" });
     } else if (kind === "missing") {
       fs.rmSync(previous, { recursive: true });
     } else if (kind === "dev-source") {
-      writeJsonFile(path.join(previous, "package.json"), { name: "aurotrone" });
+      writeJsonFile(path.join(previous, "package.json"), { name: "max" });
       fs.mkdirSync(path.join(previous, "src"));
       fs.mkdirSync(path.join(previous, "extensions"));
       fs.writeFileSync(path.join(previous, "pnpm-workspace.yaml"), "packages: [extensions/*]\n");
@@ -73,7 +73,7 @@ it.each(["current", "source", "external", "lookalike", "missing", "npm", "dev-so
           probe: { source: kind === "npm" ? "npm" : "path", installPath, version: "2026.11.9" },
         },
         bundled,
-        env: kind === "dev-source" ? { AUROTRONE_DEV_SOURCE_ROOT: previous } : {},
+        env: kind === "dev-source" ? { MAX_DEV_SOURCE_ROOT: previous } : {},
       }),
     ).toEqual([]);
   },

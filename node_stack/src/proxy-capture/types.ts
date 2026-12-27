@@ -18,7 +18,7 @@ export type CaptureSessionRecord = {
   startedAt: number;
   endedAt?: number;
   mode: string;
-  sourceScope: "aurotrone";
+  sourceScope: "max";
   sourceProcess: string;
   proxyUrl?: string;
   /** @deprecated Capture storage now lives in the shared state database. */

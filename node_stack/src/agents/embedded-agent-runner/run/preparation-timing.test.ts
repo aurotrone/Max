@@ -20,9 +20,9 @@ afterEach(() => {
 });
 
 it("emits the canonical span name with stage attribution", async () => {
-  const timeline = join(tempDirs.make("aurotrone-agent-preparation-"), "timeline.jsonl");
-  vi.stubEnv("AUROTRONE_DIAGNOSTICS", "timeline");
-  vi.stubEnv("AUROTRONE_DIAGNOSTICS_TIMELINE_PATH", timeline);
+  const timeline = join(tempDirs.make("max-agent-preparation-"), "timeline.jsonl");
+  vi.stubEnv("MAX_DIAGNOSTICS", "timeline");
+  vi.stubEnv("MAX_DIAGNOSTICS_TIMELINE_PATH", timeline);
 
   await measurePreparation("runtime", async () => "async");
   expect(await measurePreparation("attempt.tool-base", () => "sync")).toBe("sync");

@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
-import { parseDateStringTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { parseDateStringTimestampMs } from "@max/normalization-core/number-coercion";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import {
   deriveMeetingTranscriptSessionColumns,
   deriveMeetingTranscriptSummaryColumns,
@@ -33,7 +33,7 @@ export function insertMeetingTranscriptSnapshots(params: {
   env: NodeJS.ProcessEnv;
   stateDir: string;
 }): void {
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db: database }) => {
       const db = migrationDb(database);
       recordLegacyMigrationRun(database, {
@@ -142,7 +142,7 @@ export function insertMeetingTranscriptSnapshots(params: {
         });
       }
     },
-    { env: { ...params.env, AUROTRONE_STATE_DIR: params.stateDir } },
+    { env: { ...params.env, MAX_STATE_DIR: params.stateDir } },
     { operationLabel: "meeting-transcripts.legacy-import" },
   );
 }

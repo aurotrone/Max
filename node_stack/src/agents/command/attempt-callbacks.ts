@@ -1,5 +1,5 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 
 export type AgentAttemptLifecycleState = {
   attemptStartedAt?: number;

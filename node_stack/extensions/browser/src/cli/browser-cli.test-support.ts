@@ -1,6 +1,6 @@
 import { Command } from "commander";
-import * as gatewayRuntime from "aurotrone/plugin-sdk/gateway-runtime";
-import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import * as gatewayRuntime from "max/plugin-sdk/gateway-runtime";
+import { defaultRuntime } from "max/plugin-sdk/runtime-env";
 import { expect, vi } from "vitest";
 import { createCliRuntimeCapture } from "../../test-support.js";
 import type { CliRuntimeCapture } from "../../test-support.js";

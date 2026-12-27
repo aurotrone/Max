@@ -5,13 +5,13 @@ import { DatabaseSync } from "node:sqlite";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { startGatewayConfigReloader } from "../gateway/config-reload.js";
 import { createWatcherMock } from "../gateway/config-reload.watcher.test-support.js";
-import * as tmpDirOwner from "../infra/tmp-aurotrone-dir.js";
+import * as tmpDirOwner from "../infra/tmp-max-dir.js";
 import { captureUpdateDoctorConfigWrites } from "../infra/update-doctor-result.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
@@ -31,20 +31,20 @@ import {
   type RuntimeConfigSnapshotRefreshHandler,
 } from "./runtime-snapshot.js";
 import * as configFileSource from "./source-file.js";
-import { withTempHome, writeAurotroneConfig } from "./test-helpers.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.aurotrone.js";
+import { withTempHome, writeMaxConfig } from "./test-helpers.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.max.js";
 import { withConfigWriteLock } from "./write-lock.js";
 
 const original = '{"gateway":{"mode":"local","port":18789}}\n';
 const nextConfig = { gateway: { mode: "local" as const, port: 19001 } };
 
 async function prepareWrite(home: string, existed = true) {
-  const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+  const configPath = path.join(home, ".max", "max.json");
   await fs.mkdir(path.dirname(configPath), { recursive: true });
   if (existed) {
     await fs.writeFile(configPath, original);
   }
-  const env = { ...process.env, AUROTRONE_CONFIG_PATH: configPath };
+  const env = { ...process.env, MAX_CONFIG_PATH: configPath };
   const io = createConfigIO({ env, observe: false, pluginValidation: "skip", homedir: () => home });
   const { snapshot, writeOptions } = await io.readConfigFileSnapshotForWrite();
   const options = {
@@ -81,7 +81,7 @@ function expectPostCommitError(
   });
 }
 
-const workerRoots = createSuiteTempRootTracker({ prefix: "aurotrone-config-reread-workers-" });
+const workerRoots = createSuiteTempRootTracker({ prefix: "max-config-reread-workers-" });
 const workers = createConfigIoWorkerFixture();
 beforeAll(async () => {
   await workers.setup(await workerRoots.setup());
@@ -94,7 +94,7 @@ afterAll(async () => {
 afterEach(() => {
   setRuntimeConfigSnapshotRefreshHandler(null);
   clearRuntimeConfigSnapshot();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -103,17 +103,17 @@ const withJournal = (
   run: (io: ReturnType<typeof createConfigIO>, home: string, configPath: string) => Promise<void>,
 ) =>
   withTempHome(async (home) => {
-    const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+    const configPath = path.join(home, ".max", "max.json");
     const tmp = vi
-      .spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir")
+      .spyOn(tmpDirOwner, "resolvePreferredMaxTmpDir")
       .mockReturnValue(await fs.mkdtemp(path.join(home, "coordinator-")));
     try {
       await withEnvAsync(
         {
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_STATE_DIR: path.dirname(configPath),
-          AUROTRONE_TEST_FAST: "1",
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_CONFIG_PATH: configPath,
+          MAX_STATE_DIR: path.dirname(configPath),
+          MAX_TEST_FAST: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         },
         () =>
           run(
@@ -129,7 +129,7 @@ const withJournal = (
           ),
       );
     } finally {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       tmp.mockRestore();
     }
   });
@@ -171,7 +171,7 @@ async function reconcileStartup(snapshot: ConfigFileSnapshot) {
 
 it("shares raw snapshot hashes between config writes and gateway startup reconciliation", async () => {
   await withJournal(async (io, home, configPath) => {
-    openAurotroneStateDatabase({ env: process.env });
+    openMaxStateDatabase({ env: process.env });
     using prepare = vi.spyOn(DatabaseSync.prototype, "prepare");
     const write = await io.writeConfigFile({ gateway: { port: 18789 } });
     expect(prepare.mock.calls.filter(([sql]) => sql.includes("diagnostic_events"))).toEqual([]);
@@ -180,7 +180,7 @@ it("shares raw snapshot hashes between config writes and gateway startup reconci
     expect(await latestSlot(home)).toMatchObject({ rawHash: write.persistedHash });
     await reconcileStartup(writtenSnapshot);
     expect(externalRecords(home)).toEqual([]);
-    const handEditedAuthoredConfig = structuredClone(writtenSnapshot.parsed) as AurotroneConfig;
+    const handEditedAuthoredConfig = structuredClone(writtenSnapshot.parsed) as MaxConfig;
     handEditedAuthoredConfig.gateway = { ...handEditedAuthoredConfig.gateway, port: 18790 };
     await fs.writeFile(configPath, `${JSON.stringify(handEditedAuthoredConfig, null, 2)}\n`);
     const handEditedSnapshot = await readConfigFileSnapshotForRuntimeTransaction({});
@@ -198,10 +198,10 @@ it("shares raw snapshot hashes between config writes and gateway startup reconci
 
 it("reseeds a shared state slot when the gateway starts for another config path", async () => {
   await withJournal(async (io, home) => {
-    const configPathB = path.join(home, ".aurotrone", "config-b.json");
+    const configPathB = path.join(home, ".max", "config-b.json");
     await io.writeConfigFile({ gateway: { port: 18789 } });
     await fs.writeFile(configPathB, `${JSON.stringify({ gateway: { port: 18790 } }, null, 2)}\n`);
-    await withEnvAsync({ AUROTRONE_CONFIG_PATH: configPathB }, async () => {
+    await withEnvAsync({ MAX_CONFIG_PATH: configPathB }, async () => {
       const snapshot = await readConfigFileSnapshotForRuntimeTransaction({});
       await reconcileStartup(snapshot);
       expect(externalRecords(home)).toEqual([]);
@@ -215,7 +215,7 @@ it("reseeds a shared state slot when the gateway starts for another config path"
 
 it("preserves committed source provenance when the post-write reread is invalid", async () => {
   await withTempHome(async (home) => {
-    const configPath = await writeAurotroneConfig(home, {
+    const configPath = await writeMaxConfig(home, {
       gateway: { mode: "local", port: 18789 },
       agents: { entries: { main: {} }, defaults: { compaction: {} } },
     });
@@ -245,7 +245,7 @@ it("preserves committed source provenance when the post-write reread is invalid"
     const refresh = vi.fn<RuntimeConfigSnapshotRefreshHandler["refresh"]>(async () => true);
     setRuntimeConfigSnapshotRefreshHandler({ preflight, refresh });
 
-    await withEnvAsync({ AUROTRONE_CONFIG_PATH: configPath, AUROTRONE_TEST_FAST: "1" }, async () => {
+    await withEnvAsync({ MAX_CONFIG_PATH: configPath, MAX_TEST_FAST: "1" }, async () => {
       const { snapshot } = await readConfigFileSnapshotForWrite();
       setRuntimeConfigSnapshot(snapshot.config, snapshot.sourceConfig);
       await writeConfigFile({
@@ -352,7 +352,7 @@ it.each([
         if (destination === configPath) {
           committed = true;
           if (writer === "direct") {
-            env.AUROTRONE_CONFIG_PATH = `${configPath}.replacement`;
+            env.MAX_CONFIG_PATH = `${configPath}.replacement`;
           }
         }
       });

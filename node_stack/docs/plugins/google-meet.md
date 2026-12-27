@@ -1,18 +1,18 @@
 ---
 summary: "Google Meet plugin: join explicit Meet URLs through Chrome or Twilio with agent talk-back defaults"
 read_when:
-  - You want an Aurotrone agent to join a Google Meet call
-  - You want an Aurotrone agent to create a new Google Meet call
+  - You want an Max agent to join a Google Meet call
+  - You want an Max agent to create a new Google Meet call
   - You are configuring Chrome, Chrome node, or Twilio as a Google Meet transport
 title: "Google Meet plugin"
 ---
 
-The `google-meet` plugin joins explicit Meet URLs on behalf of an Aurotrone agent. It is deliberately narrow:
+The `google-meet` plugin joins explicit Meet URLs on behalf of an Max agent. It is deliberately narrow:
 
 - It only joins `https://meet.google.com/...` URLs; it never dials into a meeting from a phone number it discovers itself.
 - `googlemeet create` can mint a new Meet URL through the Google Meet API (or a browser fallback) and join it by default.
 - Chrome participation uses a signed-in Chrome profile, optionally on a paired node. Twilio participation dials a phone number plus PIN/DTMF through the [Voice call plugin](/plugins/voice-call); it cannot dial a Meet URL directly.
-- `mode: "agent"` (default) transcribes participant speech with a realtime provider, routes it to the configured Aurotrone agent, and speaks the answer with regular Aurotrone TTS. `mode: "bidi"` uses realtime voice, including GPT-Live with native Aurotrone agent delegation. `mode: "transcribe"` joins observe-only with no talk-back.
+- `mode: "agent"` (default) transcribes participant speech with a realtime provider, routes it to the configured Max agent, and speaks the answer with regular Max TTS. `mode: "bidi"` uses realtime voice, including GPT-Live with native Max agent delegation. `mode: "transcribe"` joins observe-only with no talk-back.
 - There is no automatic consent announcement when the plugin joins a call.
 - The CLI command is `googlemeet`; `meet` is reserved for broader agent teleconference workflows.
 
@@ -21,7 +21,7 @@ The `google-meet` plugin joins explicit Meet URLs on behalf of an Aurotrone agen
 Install the plugin and the native audio dependencies for the Chrome host, then configure provider authentication. OpenAI is the default transcription provider for `agent` mode; `bidi` mode supports Google Gemini Live and OpenAI realtime voice, including GPT-Live. For GPT-Live with Cove, use the [explicit Live configuration](/plugins/google-meet/config#gpt-live-with-cove). The default agent path on macOS:
 
 ```bash
-aurotrone plugins install @aurotrone/google-meet
+max plugins install @max/google-meet
 brew install blackhole-2ch sox
 export OPENAI_API_KEY=sk-...
 # only needed when realtime.voiceProvider is "google" for bidi mode
@@ -50,13 +50,13 @@ pactl info
 command -v pactl pacat parec
 ```
 
-Aurotrone provisions an `Aurotrone Meeting Audio` null sink and matching source in that desktop user's audio session. Run the Gateway or paired node as the same user that runs Chrome.
+Max provisions an `Max Meeting Audio` null sink and matching source in that desktop user's audio session. Run the Gateway or paired node as the same user that runs Chrome.
 
 Installing the plugin enables it through the normal install flow. Unconfigured
 bundled copies in source checkouts or custom distributions are off by default;
-use `aurotrone plugins enable google-meet` to enable one. Existing enabled entries
+use `max plugins enable google-meet` to enable one. Existing enabled entries
 and Gateway configuration-driven auto-enable retain their activation behavior.
-For `aurotrone agent --local`, enable the entry explicitly. See
+For `max agent --local`, enable the entry explicitly. See
 [Enable bundled meeting plugins](/plugins/meeting-plugins#enable-bundled-meeting-plugins).
 Add an entry to customize it:
 
@@ -72,25 +72,25 @@ Add an entry to customize it:
 }
 ```
 
-Run `aurotrone plugins disable google-meet` if you do not want the plugin active.
+Run `max plugins disable google-meet` if you do not want the plugin active.
 
 Check setup, then join:
 
 ```bash
-aurotrone googlemeet setup
-aurotrone googlemeet join https://meet.google.com/abc-defg-hij
+max googlemeet setup
+max googlemeet join https://meet.google.com/abc-defg-hij
 ```
 
 `setup` output is agent-readable and mode/transport-aware: it reports Chrome profile, node pinning, and, for realtime Chrome joins, the native virtual-audio backend and delayed-intro check. Observe-only joins skip realtime prerequisites:
 
 ```bash
-aurotrone googlemeet setup --transport chrome-node --mode transcribe
+max googlemeet setup --transport chrome-node --mode transcribe
 ```
 
 When Twilio delegation is configured, `setup` also reports whether `voice-call`, Twilio credentials, and public webhook exposure are ready. Treat any `ok: false` check as a blocker for that transport/mode before an agent joins. Use `--json` for machine-readable output, and `--transport chrome|chrome-node|twilio` to preflight a specific transport ahead of time:
 
 ```bash
-aurotrone googlemeet setup --transport twilio
+max googlemeet setup --transport twilio
 ```
 
 Or let an agent join through the `google_meet` tool:
@@ -109,21 +109,21 @@ Local Chrome talk-back supports macOS with `BlackHole 2ch` and SoX, or Linux wit
 ### Create a meeting
 
 ```bash
-aurotrone googlemeet create --transport chrome-node --mode agent
-aurotrone googlemeet create --no-join
+max googlemeet create --transport chrome-node --mode agent
+max googlemeet create --no-join
 ```
 
 `create` has two paths, reported in the result's `source` field:
 
 - **`api`**: used when Google Meet OAuth credentials are configured. Uses the API directly; does not depend on browser UI state.
-- **`browser`**: used without OAuth credentials. Aurotrone opens `https://meet.google.com/new` on the pinned Chrome node and waits for Google to redirect to a real meeting-code URL; the Aurotrone Chrome profile on that node must already be signed in to Google. Join and create both reuse an existing Meet tab (or an in-progress `.../new` / Google account prompt tab) before opening a new one; tab matching ignores harmless query strings like `authuser`.
+- **`browser`**: used without OAuth credentials. Max opens `https://meet.google.com/new` on the pinned Chrome node and waits for Google to redirect to a real meeting-code URL; the Max Chrome profile on that node must already be signed in to Google. Join and create both reuse an existing Meet tab (or an in-progress `.../new` / Google account prompt tab) before opening a new one; tab matching ignores harmless query strings like `authuser`.
 
-`create` joins by default and returns `joined: true` plus the join session. Omit the mode or transport to use its configured default. An invalid choice stops the join before Aurotrone creates a room. Pass `--no-join` (CLI) or `"join": false` (tool) to create only the URL and ignore join options.
+`create` joins by default and returns `joined: true` plus the join session. Omit the mode or transport to use its configured default. An invalid choice stops the join before Max creates a room. Pass `--no-join` (CLI) or `"join": false` (tool) to create only the URL and ignore join options.
 
 For API-created rooms, set an explicit access policy instead of inheriting the Google account default:
 
 ```bash
-aurotrone googlemeet create --access-type OPEN --transport chrome-node --mode agent
+max googlemeet create --access-type OPEN --transport chrome-node --mode agent
 ```
 
 | `--access-type` | Who can join without knocking                                       |
@@ -132,22 +132,22 @@ aurotrone googlemeet create --access-type OPEN --transport chrome-node --mode ag
 | `TRUSTED`       | Host org's trusted users, invited external users, and dial-in users |
 | `RESTRICTED`    | Invitees only                                                       |
 
-This only applies to API-created rooms, so OAuth must be configured. If you authorized Aurotrone before access-type control shipped in 2026.5.2, rerun `aurotrone googlemeet auth login --json` after adding the `meetings.space.settings` scope to your OAuth consent screen.
+This only applies to API-created rooms, so OAuth must be configured. If you authorized Max before access-type control shipped in 2026.5.2, rerun `max googlemeet auth login --json` after adding the `meetings.space.settings` scope to your OAuth consent screen.
 
 If the browser fallback hits a Google login or Meet permission blocker, the tool returns `manualAction: { reason, message }` with the `browser.nodeId`/`browser.targetId`/`browserUrl`. Report that message and stop opening new Meet tabs until the operator finishes the browser step.
 
 ### Observe-only join
 
-Set `"mode": "transcribe"` to skip the duplex realtime bridge (no virtual-audio requirement, no talk-back). Transcribe-mode Chrome joins also skip Aurotrone's microphone/camera permission grant and the Meet **Use microphone** path; if Meet shows the audio-choice interstitial, automation tries **Continue without microphone** first. Managed Chrome transports install a best-effort Meet caption observer in every mode so durable notes are available without changing the live agent-consult path. `googlemeet status --json` and `googlemeet doctor` report `captioning`, `captionsEnabledAttempted`, `transcriptLines`, `lastCaptionAt`, `lastCaptionSpeaker`, `lastCaptionText`, and a `recentTranscript` tail.
+Set `"mode": "transcribe"` to skip the duplex realtime bridge (no virtual-audio requirement, no talk-back). Transcribe-mode Chrome joins also skip Max's microphone/camera permission grant and the Meet **Use microphone** path; if Meet shows the audio-choice interstitial, automation tries **Continue without microphone** first. Managed Chrome transports install a best-effort Meet caption observer in every mode so durable notes are available without changing the live agent-consult path. `googlemeet status --json` and `googlemeet doctor` report `captioning`, `captionsEnabledAttempted`, `transcriptLines`, `lastCaptionAt`, `lastCaptionSpeaker`, `lastCaptionText`, and a `recentTranscript` tail.
 
 For the bounded session transcript, read the exact tracked Meet tab:
 
 ```bash
-aurotrone googlemeet transcript <session-id>
-aurotrone googlemeet transcript <session-id> --since <next-index> --json
+max googlemeet transcript <session-id>
+max googlemeet transcript <session-id> --since <next-index> --json
 ```
 
-The observer keeps at most 2,000 completed caption lines in the Meet page. Visible progressive text stays in the status health tail until the caption row completes, so saving `nextIndex` cannot skip a later text expansion; leaving finalizes visible rows before the snapshot. `droppedLines` reports lines lost from the head when the cap is exceeded. The bounded `googlemeet transcript` tail still keeps only the four most recently ended sessions and resets with the Gateway. Separately, Aurotrone appends completed caption rows to the shared state database throughout the meeting and writes a derived summary on leave. Use [`aurotrone transcripts`](/cli/transcripts) to inspect or export those durable notes.
+The observer keeps at most 2,000 completed caption lines in the Meet page. Visible progressive text stays in the status health tail until the caption row completes, so saving `nextIndex` cannot skip a later text expansion; leaving finalizes visible rows before the snapshot. `droppedLines` reports lines lost from the head when the cap is exceeded. The bounded `googlemeet transcript` tail still keeps only the four most recently ended sessions and resets with the Gateway. Separately, Max appends completed caption rows to the shared state database throughout the meeting and writes a derived summary on leave. Use [`max transcripts`](/cli/transcripts) to inspect or export those durable notes.
 
 Automatic notes are enabled by default. Set `transcripts.enabled: false` to
 disable durable notes globally; explicit `transcribe` mode still exposes only
@@ -157,7 +157,7 @@ are not captured by this path.
 For a yes/no listen check:
 
 ```bash
-aurotrone googlemeet test-listen <meet-url> --transport chrome-node
+max googlemeet test-listen <meet-url> --transport chrome-node
 ```
 
 It joins in transcribe mode, waits for fresh caption/transcript movement, and returns `listenVerified`, `listenTimedOut`, manual-action fields, and current caption health.
@@ -170,7 +170,7 @@ Google Meet's official media API is receive-oriented, so speaking into a call st
 
 Chrome talk-back modes need a supported native virtual-audio backend plus either:
 
-- `chrome.audioInputCommand` plus `chrome.audioOutputCommand`: with generated native commands, Aurotrone captures participant audio from browser playback, injects assistant audio into the virtual microphone, and uses native input to verify that injection. An explicitly configured input command keeps supplying participant audio to the provider, preserving custom capture/filter/mixer setups. `agent` mode uses realtime transcription plus regular TTS; `bidi` mode uses the realtime voice provider. The default path is 24 kHz PCM16 with `chrome.audioBufferBytes: 4096`; 8 kHz G.711 mu-law remains available for legacy command pairs.
+- `chrome.audioInputCommand` plus `chrome.audioOutputCommand`: with generated native commands, Max captures participant audio from browser playback, injects assistant audio into the virtual microphone, and uses native input to verify that injection. An explicitly configured input command keeps supplying participant audio to the provider, preserving custom capture/filter/mixer setups. `agent` mode uses realtime transcription plus regular TTS; `bidi` mode uses the realtime voice provider. The default path is 24 kHz PCM16 with `chrome.audioBufferBytes: 4096`; 8 kHz G.711 mu-law remains available for legacy command pairs.
 - `chrome.audioBridgeCommand`: an external bridge command owns the whole local audio path and must exit after starting or validating its daemon. Valid only for `bidi`, because `agent` mode needs direct command-pair access for TTS.
 
 The default browser bridge keeps participant playback off the virtual microphone, so received meeting audio is not sent back into the call. Isolated participant input remains available during assistant speech. Google Meet, Microsoft Teams, and Zoom use this same meeting engine; provider selection, delegation, and interruption policy also share the realtime voice runtime used by Discord and Talk.

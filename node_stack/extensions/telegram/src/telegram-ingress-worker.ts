@@ -1,13 +1,13 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { TelegramNetworkConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { TelegramNetworkConfig } from "max/plugin-sdk/config-contracts";
 import {
   createCpuTrackedWorker,
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "aurotrone/plugin-sdk/process-runtime";
-import { resolveDebugProxySettings } from "aurotrone/plugin-sdk/proxy-capture";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/process-runtime";
+import { resolveDebugProxySettings } from "max/plugin-sdk/proxy-capture";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { TELEGRAM_INGRESS_WORKER_RUNTIME_MARKER } from "./telegram-ingress-worker.protocol.js";
 
 const TELEGRAM_INGRESS_WORKER_STOP_GRACE_MS = 2_000;

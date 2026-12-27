@@ -6,7 +6,7 @@ const enSessionNotFound = {
   chat: {
     sessionRoute: {
       notFoundTitle: "Session not found",
-      notFoundExplanation: "Aurotrone couldn’t find a session for this link.",
+      notFoundExplanation: "Max couldn’t find a session for this link.",
       goToMain: "Go to main session",
       viewSessions: "View sessions",
     },

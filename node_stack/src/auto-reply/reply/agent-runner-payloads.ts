@@ -1,12 +1,12 @@
 import {
   hasOutboundReplyContent,
   resolveSendableOutboundReplyParts,
-} from "aurotrone/plugin-sdk/reply-payload";
+} from "max/plugin-sdk/reply-payload";
 import { sanitizeUserFacingText } from "../../agents/embedded-agent-helpers/sanitize-user-facing-text.js";
 import { renderUserFacingText } from "../../agents/embedded-agent-helpers/user-facing-text.js";
 import type { MessagingToolSend } from "../../agents/embedded-agent-messaging.types.js";
 import type { ReplyToMode } from "../../config/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { logVerbose } from "../../globals.js";
 import { createLazyImportLoader } from "../../shared/lazy-promise.js";
 import { stripHeartbeatToken } from "../heartbeat.js";
@@ -80,7 +80,7 @@ function sanitizeFinalReplyText(
 }
 
 export async function buildReplyPayloads(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   payloads: ReplyPayload[];
   providerNotice?: ProviderNoticeOptions;
   conversationContext?: string;
@@ -111,7 +111,7 @@ export async function buildReplyPayloads(params: {
     let text = payload.text;
     if (payload.isError && text && BUN_FETCH_SOCKET_ERROR_RE.test(text)) {
       text =
-        "⚠️ Lost the connection to the AI service. Check the conversation before trying again. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.";
+        "⚠️ Lost the connection to the AI service. Check the conversation before trying again. For details, open Settings → Logs in the Max app or run `max logs --follow`.";
     }
     if (text?.includes("HEARTBEAT_OK")) {
       const stripped = stripHeartbeatToken(text, { mode: "message" });

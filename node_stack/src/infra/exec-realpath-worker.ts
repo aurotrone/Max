@@ -1,4 +1,4 @@
-import type { FsSafeNativeMode } from "@aurotrone/fs-safe/config";
+import type { FsSafeNativeMode } from "@max/fs-safe/config";
 import { resolveGlobalMap } from "../shared/global-singleton.js";
 import { resolveRuntimeProcessEntrypointUrl } from "./runtime-process-url.js";
 import { captureRuntimeWorkerSource } from "./runtime-worker-generation.js";
@@ -32,7 +32,7 @@ export function resolveOrdinaryRealpathInWorker(
 async function resolveRealpathInWorker(input: ExecRealpathInput): Promise<string | undefined> {
   const source = captureRuntimeWorkerSource(resolveRuntimeProcessEntrypointUrl("execRealpath"));
   const pools = resolveGlobalMap<string, ExecRealpathPool>(
-    Symbol.for("aurotrone.execRealpathPools"),
+    Symbol.for("max.execRealpathPools"),
     async (retained) => {
       await Promise.all([...retained.values()].map((pool) => pool.close()));
       retained.clear();

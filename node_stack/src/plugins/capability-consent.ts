@@ -1,6 +1,6 @@
 import path from "node:path";
 import { assertConfigWriteAllowedInCurrentMode } from "../config/config-write-guard.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   PluginAcceptedDeclaredSurface,
   PluginInstallRecord,
@@ -108,7 +108,7 @@ function acceptManagedPluginDeclaredSurface<T extends PluginInstallRecord>(
 
 function throwManagedPluginCapabilityConsentRequired(
   review: PluginCapabilityConsentReview,
-  recovery = "Rerun the aurotrone plugins install, enable, update, or reload command with --accept-capabilities after reviewing the plugin.",
+  recovery = "Rerun the max plugins install, enable, update, or reload command with --accept-capabilities after reviewing the plugin.",
 ): never {
   pendingPluginCapabilityReviews.delete(review.pluginId);
   pendingPluginCapabilityReviews.set(review.pluginId, review);
@@ -127,7 +127,7 @@ function throwManagedPluginCapabilityConsentRequired(
 }
 
 export async function resolvePluginCapabilityConsent(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginId: string;
   env?: NodeJS.ProcessEnv;
   acknowledge?: PluginCapabilityConsentAcknowledgment;
@@ -231,7 +231,7 @@ export async function resolvePluginCapabilityConsent(params: {
 }
 
 export function createManagedPluginArtifactConsentHandler(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   source: PluginInstallRecord["source"];
   env?: NodeJS.ProcessEnv;
   spec?: string;
@@ -368,7 +368,7 @@ export function createManagedPluginArtifactConsentHandler(params: {
         : (official && !recordOfficialCapabilities) || !enabled || acceptanceCurrent
           ? { reviewToken: review.reviewToken }
           : (acknowledgeCapabilities ?? (await onCapabilityConsent?.(review)));
-      const recovery = `The plugin was not ${currentArtifactDir ? "updated" : "installed"}. Re-run the same "aurotrone plugins install" or "aurotrone plugins update" command with --accept-capabilities, keeping its source and other options. For Doctor or setup, complete the plugin command first, then retry Doctor or setup.`;
+      const recovery = `The plugin was not ${currentArtifactDir ? "updated" : "installed"}. Re-run the same "max plugins install" or "max plugins update" command with --accept-capabilities, keeping its source and other options. For Doctor or setup, complete the plugin command first, then retry Doctor or setup.`;
       if (!acknowledgment) {
         throwManagedPluginCapabilityConsentRequired(review, recovery);
       }

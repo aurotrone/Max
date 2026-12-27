@@ -20,7 +20,7 @@ export function buildMacGatewayLaunchUrl(
   ) {
     return null;
   }
-  const launch = new URL("aurotrone://gateway/add");
+  const launch = new URL("max://gateway/add");
   launch.searchParams.set("url", address.href);
   return launch.href;
 }

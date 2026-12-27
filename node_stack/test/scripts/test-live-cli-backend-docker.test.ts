@@ -29,8 +29,8 @@ function runDockerFixture(prefix: string, env: Record<string, string>) {
       HOME: path.join(root, "home"),
       PATH: `${path.join(root, "bin")}:${process.env.PATH}`,
       CAPTURE: capture,
-      AUROTRONE_LIVE_DOCKER_TRUSTED_HARNESS_DIR: root,
-      AUROTRONE_LIVE_CLI_BACKEND_MODEL: "claude-cli/fixture",
+      MAX_LIVE_DOCKER_TRUSTED_HARNESS_DIR: root,
+      MAX_LIVE_CLI_BACKEND_MODEL: "claude-cli/fixture",
       ...env,
     },
   });
@@ -40,21 +40,21 @@ function runDockerFixture(prefix: string, env: Record<string, string>) {
 it("validates setup early and forwards argument overrides into Docker", () => {
   const invalid = spawnSync("/bin/bash", [SCRIPT_PATH], {
     encoding: "utf8",
-    env: { ...process.env, AUROTRONE_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS: "180s" },
+    env: { ...process.env, MAX_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS: "180s" },
   });
   expect(invalid.status).toBe(2);
-  expect(invalid.stderr).toContain("invalid AUROTRONE_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS: 180s");
+  expect(invalid.stderr).toContain("invalid MAX_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS: 180s");
   expect(invalid.stderr).not.toMatch(/Cannot find package 'tsx'|docker/);
   const controls = [
-    "AUROTRONE_LIVE_CLI_BACKEND_ARGS",
-    "AUROTRONE_LIVE_CLI_BACKEND_RESUME_ARGS",
-    "AUROTRONE_TEST_CONSOLE",
-    "AUROTRONE_LIVE_CLI_BACKEND_CACHE_PROBE",
-    "AUROTRONE_LIVE_CLI_BACKEND_ADVISORY",
-    "AUROTRONE_LIVE_CLI_BACKEND_ALLOW_PROVIDER_SKIP",
+    "MAX_LIVE_CLI_BACKEND_ARGS",
+    "MAX_LIVE_CLI_BACKEND_RESUME_ARGS",
+    "MAX_TEST_CONSOLE",
+    "MAX_LIVE_CLI_BACKEND_CACHE_PROBE",
+    "MAX_LIVE_CLI_BACKEND_ADVISORY",
+    "MAX_LIVE_CLI_BACKEND_ALLOW_PROVIDER_SKIP",
   ];
   const { result, capture } = runDockerFixture(
-    "aurotrone-live-cli-capture-",
+    "max-live-cli-capture-",
     Object.fromEntries(controls.map((key) => [key, "forwarded"])),
   );
   expect(result.status, result.stderr).toBe(0);
@@ -64,35 +64,35 @@ it("validates setup early and forwards argument overrides into Docker", () => {
   for (const key of controls) {
     expect(forwardedEnv).toContain(`${key}=forwarded`);
   }
-  expect(forwardedEnv.filter((value) => value?.startsWith("AUROTRONE_LIVE_CLI_BACKEND_"))).toEqual([
-    "AUROTRONE_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS=180",
-    "AUROTRONE_LIVE_CLI_BACKEND_DEBUG=",
-    "AUROTRONE_LIVE_CLI_BACKEND_ADVISORY=forwarded",
-    "AUROTRONE_LIVE_CLI_BACKEND_ALLOW_PROVIDER_SKIP=forwarded",
-    "AUROTRONE_LIVE_CLI_BACKEND_MODEL=claude-cli/fixture",
-    "AUROTRONE_LIVE_CLI_BACKEND_COMMAND=",
-    "AUROTRONE_LIVE_CLI_BACKEND_ARGS=forwarded",
-    "AUROTRONE_LIVE_CLI_BACKEND_RESUME_ARGS=forwarded",
-    "AUROTRONE_LIVE_CLI_BACKEND_CLEAR_ENV=",
-    "AUROTRONE_LIVE_CLI_BACKEND_DISABLE_MCP_CONFIG=0",
-    "AUROTRONE_LIVE_CLI_BACKEND_CACHE_PROBE=forwarded",
-    "AUROTRONE_LIVE_CLI_BACKEND_RESUME_PROBE=",
-    "AUROTRONE_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE=0",
-    "AUROTRONE_LIVE_CLI_BACKEND_IMAGE_PROBE=0",
-    "AUROTRONE_LIVE_CLI_BACKEND_MCP_PROBE=0",
-    "AUROTRONE_LIVE_CLI_BACKEND_MCP_SCHEMA_PROBE=",
-    "AUROTRONE_LIVE_CLI_BACKEND_IMAGE_ARG=",
-    "AUROTRONE_LIVE_CLI_BACKEND_IMAGE_MODE=",
-    "AUROTRONE_LIVE_CLI_BACKEND_AUTH=auto",
-    "AUROTRONE_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY=",
-    "AUROTRONE_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY_OLD=",
-    "AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV=",
+  expect(forwardedEnv.filter((value) => value?.startsWith("MAX_LIVE_CLI_BACKEND_"))).toEqual([
+    "MAX_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS=180",
+    "MAX_LIVE_CLI_BACKEND_DEBUG=",
+    "MAX_LIVE_CLI_BACKEND_ADVISORY=forwarded",
+    "MAX_LIVE_CLI_BACKEND_ALLOW_PROVIDER_SKIP=forwarded",
+    "MAX_LIVE_CLI_BACKEND_MODEL=claude-cli/fixture",
+    "MAX_LIVE_CLI_BACKEND_COMMAND=",
+    "MAX_LIVE_CLI_BACKEND_ARGS=forwarded",
+    "MAX_LIVE_CLI_BACKEND_RESUME_ARGS=forwarded",
+    "MAX_LIVE_CLI_BACKEND_CLEAR_ENV=",
+    "MAX_LIVE_CLI_BACKEND_DISABLE_MCP_CONFIG=0",
+    "MAX_LIVE_CLI_BACKEND_CACHE_PROBE=forwarded",
+    "MAX_LIVE_CLI_BACKEND_RESUME_PROBE=",
+    "MAX_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE=0",
+    "MAX_LIVE_CLI_BACKEND_IMAGE_PROBE=0",
+    "MAX_LIVE_CLI_BACKEND_MCP_PROBE=0",
+    "MAX_LIVE_CLI_BACKEND_MCP_SCHEMA_PROBE=",
+    "MAX_LIVE_CLI_BACKEND_IMAGE_ARG=",
+    "MAX_LIVE_CLI_BACKEND_IMAGE_MODE=",
+    "MAX_LIVE_CLI_BACKEND_AUTH=auto",
+    "MAX_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY=",
+    "MAX_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY_OLD=",
+    "MAX_LIVE_CLI_BACKEND_PRESERVE_ENV=",
   ]);
 });
 
 it("passes only subscription credentials to a Claude subscription container", () => {
-  const { result, capture } = runDockerFixture("aurotrone-live-cli-subscription-", {
-    AUROTRONE_LIVE_CLI_BACKEND_AUTH: "subscription",
+  const { result, capture } = runDockerFixture("max-live-cli-subscription-", {
+    MAX_LIVE_CLI_BACKEND_AUTH: "subscription",
     CLAUDE_CODE_OAUTH_TOKEN: "synthetic-subscription-token",
     ANTHROPIC_API_KEY: "synthetic-api-key",
   });

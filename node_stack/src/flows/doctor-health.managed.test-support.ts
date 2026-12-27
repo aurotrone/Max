@@ -9,7 +9,7 @@ import * as doctorConfigFlow from "../commands/doctor-config-flow.js";
 import { mockDoctorServicePlatform } from "../commands/doctor-maintenance.state-owner.test-support.js";
 import { collectSecurityWarnings } from "../commands/doctor-security.js";
 import { resolveSqliteTranscriptArchiveDirectory } from "../config/sessions/session-accessor.sqlite-scope.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { ServiceInspectionError } from "../daemon/service-inspection-error.js";
 import { seedCompletedRuntimePinMigration } from "../daemon/test-helpers/service-audit-runtime-pin.js";
 import { sha256Hex } from "../infra/crypto-digest.js";
@@ -35,18 +35,18 @@ import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
 import { runUtf8CommandWithTimeout } from "../process/exec.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import {
-  assertNoAurotroneAgentDatabaseLeases,
-  claimAurotroneAgentDatabaseLease,
-  releaseAurotroneAgentDatabaseLease,
-} from "../state/aurotrone-agent-db-lease.js";
+  assertNoMaxAgentDatabaseLeases,
+  claimMaxAgentDatabaseLease,
+  releaseMaxAgentDatabaseLease,
+} from "../state/max-agent-db-lease.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "../state/aurotrone-agent-db.js";
-import { ensureSessionTranscriptArchiveSchema } from "../state/aurotrone-agent-session-transcript-archive-schema.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  MAX_AGENT_SCHEMA_VERSION,
+} from "../state/max-agent-db.js";
+import { ensureSessionTranscriptArchiveSchema } from "../state/max-agent-session-transcript-archive-schema.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   createDoctorHealthContribution,
   renderStructuredHealthFindings,
@@ -120,12 +120,12 @@ async function runManagedRepair(
       const packages = await import("../infra/package-json.js");
       const readName = packages.readPackageName;
       vi.spyOn(packages, "readPackageName").mockImplementation(async (root) =>
-        root === "/opt/aurotrone" ? "aurotrone" : readName(root),
+        root === "/opt/max" ? "max" : readName(root),
       );
       vi.stubEnv("XDG_CONFIG_HOME", state.stateDir);
       await state.writeText(
-        "systemd/user/aurotrone-gateway.service",
-        "[Service]\nExecStart=/usr/bin/node /opt/aurotrone/dist/entry.js gateway\n",
+        "systemd/user/max-gateway.service",
+        "[Service]\nExecStart=/usr/bin/node /opt/max/dist/entry.js gateway\n",
       );
     }
     const declined = outcome === "interactive-declined";
@@ -138,7 +138,7 @@ async function runManagedRepair(
       main: { workspace: state.workspaceDir },
       research: { workspace: state.path("research") },
     };
-    const cfg: AurotroneConfig = { agents: { ownership: "explicit", entries } };
+    const cfg: MaxConfig = { agents: { ownership: "explicit", entries } };
     const list = Object.entries(entries).map(([id, { workspace }]) => ({ id, workspace }));
     await state.writeConfig(current ? cfg : { agents: { list } });
     mocks.config.mockReturnValue(cfg);
@@ -159,7 +159,7 @@ async function runManagedRepair(
       fs.writeFileSync(approvalsPath, approvalsBefore);
       if (outcome === "approvals-conflicting") {
         writeExecApprovalsConfigRow({
-          db: openAurotroneStateDatabase({ env }).db,
+          db: openMaxStateDatabase({ env }).db,
           file: canonicalApprovals,
         });
       }
@@ -167,14 +167,14 @@ async function runManagedRepair(
     if (outcome === "workspace-cleanup-failed") {
       fs.mkdirSync(state.workspaceDir, { recursive: true });
       fs.writeFileSync(
-        path.join(state.workspaceDir, "aurotrone-workspace-state.json"),
+        path.join(state.workspaceDir, "max-workspace-state.json"),
         JSON.stringify({ version: 1, setupCompletedAt: "2026-07-15T00:00:00.000Z" }),
       );
     }
     if (current) {
       materializeCurrentAgentDatabases(env);
     }
-    const open = current ? openAurotroneAgentDatabase : openHistoricalAgentDatabase;
+    const open = current ? openMaxAgentDatabase : openHistoricalAgentDatabase;
     const initial = open({ agentId: "main", env });
     const secondary = open({ agentId: "research", env });
     if (archiveVerification) {
@@ -202,8 +202,8 @@ async function runManagedRepair(
       secondary.db.close();
       initial.db.close();
     }
-    closeAurotroneAgentDatabasesForTest();
-    const leaseId = claimAurotroneAgentDatabaseLease({ agentId: "main", path: initial.path, env });
+    closeMaxAgentDatabasesForTest();
+    const leaseId = claimMaxAgentDatabaseLease({ agentId: "main", path: initial.path, env });
     const agentBefore = fs.readFileSync(initial.path);
     const expectUnchanged = () => {
       expect(fs.readFileSync(state.configPath)).toEqual(configBefore);
@@ -222,7 +222,7 @@ async function runManagedRepair(
     }
     let running = !initiallyStopped;
     if (initiallyStopped) {
-      releaseAurotroneAgentDatabaseLease(leaseId, { env });
+      releaseMaxAgentDatabaseLease(leaseId, { env });
     }
     const pid = outcome === "ancestor-blocked" ? process.pid : process.pid + 1;
     if (legacyService) {
@@ -237,17 +237,17 @@ async function runManagedRepair(
     const packageRoot = process.cwd();
     mocks.packageRoot.mockReturnValue(packageRoot);
     const command = {
-      programArguments: [process.execPath, path.join(packageRoot, "aurotrone.mjs"), "gateway"],
+      programArguments: [process.execPath, path.join(packageRoot, "max.mjs"), "gateway"],
       environment: {
-        AUROTRONE_STATE_DIR: state.stateDir,
-        AUROTRONE_CONFIG_PATH: state.configPath,
-        AUROTRONE_GATEWAY_TOKEN: "doctor-managed-test-token",
+        MAX_STATE_DIR: state.stateDir,
+        MAX_CONFIG_PATH: state.configPath,
+        MAX_GATEWAY_TOKEN: "doctor-managed-test-token",
       },
     };
     const stop = vi.fn(async () => {
       events.push("stop");
       running = false;
-      releaseAurotroneAgentDatabaseLease(leaseId, { env });
+      releaseMaxAgentDatabaseLease(leaseId, { env });
     });
     const restart = vi.fn(async () => {
       if (outcome === "repair-cancelled") {
@@ -260,14 +260,14 @@ async function runManagedRepair(
       events.push("restart");
       if (is("ready", "interactive-ready")) {
         for (const agentId of ["main", "research"]) {
-          expect(() => assertNoAurotroneAgentDatabaseLeases(agentId, { env })).not.toThrow();
+          expect(() => assertNoMaxAgentDatabaseLeases(agentId, { env })).not.toThrow();
         }
       }
       if (!is("repair-failed", "repair-cancelled", "config-refused")) {
         for (const agentId of ["main", "research"]) {
-          const reopened = openAurotroneAgentDatabase({ agentId, env });
+          const reopened = openMaxAgentDatabase({ agentId, env });
           expect(reopened.db.prepare("PRAGMA user_version").get()?.user_version).toBe(
-            AUROTRONE_AGENT_SCHEMA_VERSION,
+            MAX_AGENT_SCHEMA_VERSION,
           );
         }
       }
@@ -371,8 +371,8 @@ async function runManagedRepair(
         await collectSecurityWarnings(ctx.cfg, state.env);
       }
       if (is("ready", "interactive-ready", "store-close-failed")) {
-        const reopened = openAurotroneAgentDatabase({ agentId: "main", env });
-        openAurotroneAgentDatabase({ agentId: "research", env });
+        const reopened = openMaxAgentDatabase({ agentId: "main", env });
+        openMaxAgentDatabase({ agentId: "research", env });
         if (outcome === "store-close-failed") {
           vi.spyOn(reopened.db, "close").mockImplementationOnce(() => {
             throw new Error("synthetic database close failure");
@@ -427,7 +427,7 @@ async function runManagedRepair(
           })
       : undefined;
     const expectProcessOwnerReleased = () => {
-      const owner = tryAcquireGatewayStateOwner(resolveAurotroneStateSqlitePath(state.env));
+      const owner = tryAcquireGatewayStateOwner(resolveMaxStateSqlitePath(state.env));
       expect(owner).not.toBeNull();
       owner?.release();
     };
@@ -463,7 +463,7 @@ async function runManagedRepair(
           vi.stubEnv(key, value);
         }
       } else if (outcome === "update-legacy") {
-        vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+        vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
       }
       mocks.restartedHealthy = outcome !== "restart-unhealthy";
       const inspect = () =>
@@ -491,9 +491,9 @@ async function runManagedRepair(
         return;
       }
       if (outcome === "ancestor-blocked") {
-        await expect(run).rejects.toThrow("aurotrone doctor --fix");
+        await expect(run).rejects.toThrow("max doctor --fix");
         await expect(run).rejects.toThrow("from a shell outside the gateway service");
-        await expect(run).rejects.not.toThrow("aurotrone update");
+        await expect(run).rejects.not.toThrow("max update");
         expect(events).toEqual([]);
         expect(mocks.outro).not.toHaveBeenCalledWith("Doctor complete.");
         return;
@@ -538,7 +538,7 @@ async function runManagedRepair(
         expect(mocks.confirm).toHaveBeenLastCalledWith(
           expect.objectContaining({
             message: expect.stringContaining(
-              "The service may keep running. Remove the service file aurotrone-gateway.service?",
+              "The service may keep running. Remove the service file max-gateway.service?",
             ),
             initialValue: false,
           }),
@@ -598,7 +598,7 @@ async function runManagedRepair(
           expect(loadExecApprovalsReadOnly().defaults?.security).toBe("full");
         }
         if (outcome === "approvals-conflicting") {
-          expect(readExecApprovalsConfigRow(openAurotroneStateDatabase({ env }).db)?.raw_json).toBe(
+          expect(readExecApprovalsConfigRow(openMaxStateDatabase({ env }).db)?.raw_json).toBe(
             serializeExecApprovals(canonicalApprovals),
           );
         }
@@ -615,7 +615,7 @@ async function runManagedRepair(
       }
       archiveRepair?.mockRestore();
       archiveTransform?.mockRestore();
-      releaseAurotroneAgentDatabaseLease(leaseId, { env });
+      releaseMaxAgentDatabaseLease(leaseId, { env });
       if (linuxService || legacyService) {
         vi.restoreAllMocks();
       }

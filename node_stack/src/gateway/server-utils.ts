@@ -1,5 +1,5 @@
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { defaultVoiceWakeTriggers } from "../infra/voicewake.js";
 
 export function normalizeVoiceWakeTriggers(input: unknown): string[] {

@@ -3,7 +3,7 @@ import "../agents/subagents/spawn/subagent-spawn-model.mocks.shared.js";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { ErrorCodes, errorShape } from "../../packages/gateway-protocol/src/index.js";
 import { captureMethodCall } from "../../test/helpers/capture-method-call.js";
@@ -37,10 +37,10 @@ import {
 } from "../sessions/session-controller.lifecycle.js";
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as leaseAcquisition from "../state/aurotrone-state-lease-acquisition.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import * as leaseAcquisition from "../state/max-state-lease-acquisition.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { createGatewayInstanceRuntime } from "./server-instance-runtime.js";
@@ -69,7 +69,7 @@ vi.mock("../projects/project-clone.js", () => projectCloneMocks);
 let createRepository: ReturnType<typeof createWorktreeSpawnRepositoryFixture>;
 const { createSessionStoreDir } = setupGatewaySessionsHandlerTestHarness(async (makeTempDir) => {
   createRepository = createWorktreeSpawnRepositoryFixture(
-    makeTempDir("aurotrone-spawn-repo-seeds-"),
+    makeTempDir("max-spawn-repo-seeds-"),
   );
 });
 const execFileAsync = promisify(execFile);
@@ -95,7 +95,7 @@ function connection(backend = false, scopes = ["operator.write"]) {
   };
 }
 const adminRequest = { client: { connect: connection(false, ["operator.admin"]) } };
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let repository: string;
 let storePath: string;
 
@@ -220,7 +220,7 @@ async function createVisibleSpawnTool() {
 }
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ layout: "state-only", prefix: "aurotrone-spawn-repo-" });
+  state = await createMaxTestState({ layout: "state-only", prefix: "max-spawn-repo-" });
   const defaultWorkspace = path.join(state.root, "non-git-workspace");
   await fs.mkdir(defaultWorkspace);
   repository = await createRepository(state.root, "selected-project");
@@ -585,7 +585,7 @@ test.for(["invocation", "configured"] as const)(
     const publishChild = vi.spyOn(spawnRuntime, "upsertSessionEntryCore");
     const held = createTestCheckpoint<() => Promise<void>>();
     const release = createDeferredCore();
-    const custody = { context: captureAurotroneStateWorkerContext() };
+    const custody = { context: captureMaxStateWorkerContext() };
     const holder = withProjectCheckoutLifecycle(repository, custody, async (lease) => {
       held.resolve(() => lease.assertOwned());
       await release.promise;
@@ -600,8 +600,8 @@ test.for(["invocation", "configured"] as const)(
       );
       const waiting = createTestCheckpoint();
       const continued = createDeferredCore();
-      const acquire = leaseAcquisition.acquireAurotroneStateLease;
-      vi.spyOn(leaseAcquisition, "acquireAurotroneStateLease").mockImplementation((options) =>
+      const acquire = leaseAcquisition.acquireMaxStateLease;
+      vi.spyOn(leaseAcquisition, "acquireMaxStateLease").mockImplementation((options) =>
         acquire({
           ...options,
           acquire: async (...args) => {

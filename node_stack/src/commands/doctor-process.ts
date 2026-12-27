@@ -104,7 +104,7 @@ export async function runDoctorProcess(runtime: RuntimeEnv): Promise<void> {
     signal?.throwIfAborted();
     if (truncated) {
       runtime.error(
-        "Doctor output was truncated after 1 MiB. Run `aurotrone doctor --lint` on this host for the complete report.",
+        "Doctor output was truncated after 1 MiB. Run `max doctor --lint` on this host for the complete report.",
       );
     }
     if (result.outputErrorStream) {

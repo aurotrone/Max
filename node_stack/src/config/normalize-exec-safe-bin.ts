@@ -1,10 +1,10 @@
 import { listAgentEntries } from "../agents/agent-scope-config.js";
 import { normalizeSafeBinProfileFixtures } from "../infra/exec-safe-bin-policy.js";
 import { normalizeTrustedSafeBinDirs } from "../infra/exec-safe-bin-trust.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 import type { ExecToolConfig } from "./types.tools.js";
 
-export function normalizeExecSafeBinProfilesInConfig(cfg: AurotroneConfig): void {
+export function normalizeExecSafeBinProfilesInConfig(cfg: MaxConfig): void {
   const normalizeExec = (exec: ExecToolConfig | undefined) => {
     if (!exec || typeof exec !== "object" || Array.isArray(exec)) {
       return;

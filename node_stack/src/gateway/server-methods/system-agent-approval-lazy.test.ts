@@ -29,7 +29,7 @@ it("lists approvals without loading chat or config redaction", async () => {
     request: {
       title: "Update the default model",
       description: "Select the synthetic model",
-      command: "aurotrone config set agents.defaults.model.primary openai/synthetic",
+      command: "max config set agents.defaults.model.primary openai/synthetic",
       proposalHash: "synthetic-proposal",
       allowedDecisions: ["allow-once", "deny"],
       sessionId: "setup",
@@ -38,8 +38,8 @@ it("lists approvals without loading chat or config redaction", async () => {
     expiresAtMs: Number.MAX_SAFE_INTEGER,
   } satisfies SystemAgentApprovalRequest;
   listApprovals.mockResolvedValue([approval]);
-  await coreGatewayHandlers["aurotrone.approval.list"]!({
-    req: { type: "req", id: "list", method: "aurotrone.approval.list" },
+  await coreGatewayHandlers["max.approval.list"]!({
+    req: { type: "req", id: "list", method: "max.approval.list" },
     params: {},
     respond,
     context: { systemAgentApprovalManager: {}, getRuntimeConfig: () => ({}) } as never,

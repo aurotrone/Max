@@ -565,7 +565,7 @@ describe("gateway concurrency benchmark script", () => {
       await live.captureHistories(rpc);
       const agentDir = path.join(root, "state", "agents", "main", "agent");
       await mkdir(agentDir, { recursive: true });
-      const database = new DatabaseSync(path.join(agentDir, "aurotrone-agent.sqlite"));
+      const database = new DatabaseSync(path.join(agentDir, "max-agent.sqlite"));
       try {
         database.exec(
           "CREATE TABLE transcript_events (session_id TEXT, seq INTEGER, event_json TEXT)",
@@ -659,7 +659,7 @@ describe("gateway concurrency benchmark script", () => {
                       details: {
                         status: "completed",
                         exitCode: 0,
-                        aggregated: "aurotrone-draft-proof\n",
+                        aggregated: "max-draft-proof\n",
                       },
                     },
                   },
@@ -723,7 +723,7 @@ describe("gateway concurrency benchmark script", () => {
           toolCallId: runId,
           isError: false,
           result: {
-            details: { status: "completed", exitCode: 0, aggregated: "aurotrone-draft-proof" },
+            details: { status: "completed", exitCode: 0, aggregated: "max-draft-proof" },
           },
         },
       },
@@ -849,8 +849,8 @@ describe("gateway concurrency benchmark script", () => {
 
   it("binds Responses continuations through runtime context to the newest ordinary user", () => {
     for (const text of [
-      "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nQuoted benchmark stream 99.\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
-      "Aurotrone runtime context:\nQuoted benchmark stream 99.\nEnd Aurotrone runtime context.",
+      "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nQuoted benchmark stream 99.\n<<<END_MAX_INTERNAL_CONTEXT>>>",
+      "Max runtime context:\nQuoted benchmark stream 99.\nEnd Max runtime context.",
     ]) {
       for (const content of [text, [{ type: "input_text", text }]]) {
         const runtimeContext = { type: "message", role: "user", content };
@@ -874,11 +874,11 @@ describe("gateway concurrency benchmark script", () => {
         }
         for (const boundaryContent of [
           "an ordinary newer request",
-          "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nan incomplete carrier",
-          "ordinary prefix\n<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\ncontext\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
-          "Aurotrone runtime context:\nan incomplete carrier",
-          "ordinary prefix\nAurotrone runtime context:\ncontext\nEnd Aurotrone runtime context.",
-          "Aurotrone runtime context:\ncontext\nEnd Aurotrone runtime context.\nordinary suffix",
+          "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nan incomplete carrier",
+          "ordinary prefix\n<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\ncontext\n<<<END_MAX_INTERNAL_CONTEXT>>>",
+          "Max runtime context:\nan incomplete carrier",
+          "ordinary prefix\nMax runtime context:\ncontext\nEnd Max runtime context.",
+          "Max runtime context:\ncontext\nEnd Max runtime context.\nordinary suffix",
         ]) {
           const facts = summarizeMockInferenceRequest({
             input: [...input, { role: "user", content: boundaryContent }, runtimeContext],
@@ -1282,7 +1282,7 @@ describe("gateway concurrency benchmark script", () => {
   );
 
   it("rejects incomplete timelines and counts load spans by emission time", async () => {
-    await withTempDir("aurotrone-concurrency-timeline-", async (root) => {
+    await withTempDir("max-concurrency-timeline-", async (root) => {
       const file = `${root}/timeline.jsonl`;
       expect(() => testing.readDiagnosticsTimelineSpans(file)).toThrow();
       await writeFile(file, "");
@@ -1290,7 +1290,7 @@ describe("gateway concurrency benchmark script", () => {
       await writeFile(file, '{"type":"span.end","name":"plugins.metadata.scan"');
       expect(() => testing.readDiagnosticsTimelineSpans(file)).toThrow();
       const spans = [999, 1_000, 1_500, 2_000, 2_001].map((timestamp) => ({
-        schemaVersion: "aurotrone.diagnostics.v1",
+        schemaVersion: "max.diagnostics.v1",
         type: "span.end",
         name: "plugins.metadata.scan",
         durationMs: 10,
@@ -1426,8 +1426,8 @@ describe("gateway concurrency benchmark script", () => {
       terminalReply: {
         disposition: "visible",
         text: toolEvents
-          ? "AUROTRONE_E2E_DRAFTPROOF"
-          : "Aurotrone gateway concurrency benchmark streaming response.",
+          ? "MAX_E2E_DRAFTPROOF"
+          : "Max gateway concurrency benchmark streaming response.",
       },
       terminalReceipt: {
         runId: "run-1",
@@ -1513,7 +1513,7 @@ describe("gateway concurrency benchmark script", () => {
       return {
         runId,
         status: "ok",
-        terminalReply: { disposition: "visible", text: "AUROTRONE_E2E_DRAFTPROOF" },
+        terminalReply: { disposition: "visible", text: "MAX_E2E_DRAFTPROOF" },
         terminalReceipt: {
           runId,
           sessionId: "session",
@@ -1949,7 +1949,7 @@ describe("gateway concurrency benchmark script", () => {
       await writeFile(
         entry,
         `import { readFileSync, writeFileSync } from "node:fs";
-writeFileSync(${JSON.stringify(configProofPath)}, readFileSync(process.env.AUROTRONE_CONFIG_PATH));
+writeFileSync(${JSON.stringify(configProofPath)}, readFileSync(process.env.MAX_CONFIG_PATH));
 ${liveFailure ? "console.error(process.env.OPENAI_API_KEY);" : ""}process.exit(23);\n`,
       );
       if (fault === "non-executable-taskset") {
@@ -2132,7 +2132,7 @@ syncBuiltinESMExports();\n`,
           connection: {
             source: "env",
             provider: "default",
-            id: "AUROTRONE_BENCH_POSTGRES_CONNECTION",
+            id: "MAX_BENCH_POSTGRES_CONNECTION",
           },
           schemaPrefix: expect.stringMatching(/^[a-z_][a-z0-9_]{0,26}$/u),
         },
@@ -2147,7 +2147,7 @@ syncBuiltinESMExports();\n`,
       encoding: "utf8",
     });
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain("Aurotrone Gateway concurrency benchmark");
+    expect(result.stdout).toContain("Max Gateway concurrency benchmark");
   });
 });
 

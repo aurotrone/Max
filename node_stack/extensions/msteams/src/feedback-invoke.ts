@@ -2,8 +2,8 @@ import {
   DEFAULT_CHANNEL_FEEDBACK_REFLECTION_COOLDOWN_MS,
   recordChannelFeedbackEvent,
   runChannelFeedbackReflection,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveMSTeamsAccountConfig } from "./accounts.js";
 import { resolveMSTeamsSdkCloudOptions } from "./cloud.js";
 import { formatUnknownError } from "./errors.js";

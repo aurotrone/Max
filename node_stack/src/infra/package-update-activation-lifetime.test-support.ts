@@ -102,7 +102,7 @@ export function createPackageActivationLifetimeFixture() {
           onCustody,
           launchers: [
             {
-              name: "aurotrone",
+              name: "max",
               previous: encodePackageActivationLauncher(
                 await createPackageIntegrityReader().launcher(f.launcher),
               ),

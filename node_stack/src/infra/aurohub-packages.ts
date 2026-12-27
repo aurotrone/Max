@@ -1,5 +1,5 @@
-import { isRecord as isJsonObject } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord as isJsonObject } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { ExternalPluginCompatibility } from "../../packages/plugin-package-contract/src/index.js";
 import {
   AuroHubRequestError,
@@ -156,7 +156,7 @@ type AuroHubTemplateManifestSummary = {
   agent: { id: string; name?: string; description?: string };
   workspace: { bootstrapFiles: string[]; fileCount: number };
   packages: { skillCount: number; pluginCount: number };
-  profiles?: { count: number; hasAurotrone: boolean };
+  profiles?: { count: number; hasMax: boolean };
   extensions?: { count: number };
   mcpServerCount: number;
   cronJobCount: number;

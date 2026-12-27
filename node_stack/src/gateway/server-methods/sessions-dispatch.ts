@@ -1,5 +1,5 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -8,10 +8,10 @@ import {
   validateSessionsMoveParams,
   validateSessionsReclaimParams,
 } from "../../../packages/gateway-protocol/src/index.js";
-import { AUROTRONE_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
+import { MAX_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
 import { assertRequiredWorkerSelection } from "../../config/required-worker-profile.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { acceptGatewayDeviceSourceAuthority } from "../device-revocation.js";
 import { ADMIN_SCOPE } from "../method-scopes.js";
@@ -72,7 +72,7 @@ async function withWorkerSessionTarget(
   context: GatewayRequestContext,
   respond: RespondFn,
   consume: (resolved: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     entry: SessionEntry;
     session: { sessionId: string; sessionKey: string; agentId: string };
     dispatchTarget:
@@ -139,7 +139,7 @@ async function withWorkerSessionTarget(
 }
 
 async function resolveSessionWorkspace(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   entry: SessionEntry;
   sessionKey: string;
   agentId: string;
@@ -290,10 +290,10 @@ export const sessionDispatchHandlers: GatewayRequestHandlers = {
         assertCurrent: sessionMutationAuthorization?.assertCurrent,
       });
       const { executionMode, devicePlacement } = resolveWorkerPlacementCapabilities(sessionRuntime);
-      if (entry.deviceFolder && sessionRuntime !== AUROTRONE_AGENT_RUNTIME_ID) {
+      if (entry.deviceFolder && sessionRuntime !== MAX_AGENT_RUNTIME_ID) {
         respondInvalidWorkerSession(
           respond,
-          "Existing device folders currently require the Aurotrone harness; choose an Aurotrone model instead of remote execution.",
+          "Existing device folders currently require the Max harness; choose an Max model instead of remote execution.",
         );
         return;
       }
@@ -344,7 +344,7 @@ export const sessionDispatchHandlers: GatewayRequestHandlers = {
         }
         respondInvalidWorkerSession(
           respond,
-          `runtime ${sessionRuntime} requires a cloud worker provider that supports ${executionMode}; choose a compatible provider, or select an agent/model route with agentRuntime.id "aurotrone"`,
+          `runtime ${sessionRuntime} requires a cloud worker provider that supports ${executionMode}; choose a compatible provider, or select an agent/model route with agentRuntime.id "max"`,
         );
         return false;
       };

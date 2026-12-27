@@ -1,8 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import * as operationAdmission from "../infra/sqlite-worker-operation-admission.js";
-import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { openMaxStateDatabase } from "./max-state-db.js";
 import { listUserChannelIdentitiesInDatabase } from "./user-channel-identities.js";
 import { executeUserChannelIdentityChange } from "./user-channel-identities.worker.js";
 import { useProfileDatabase } from "./user-profiles-fixture.test-support.js";
@@ -18,7 +18,7 @@ it.each(
   "releases the WAL after withheld $stage admission before $outcome",
   async ({ stage, outcome }) => {
     const profile = ensureProfileForEmail("owner@example.test", options);
-    const database = openAurotroneStateDatabase(options);
+    const database = openMaxStateDatabase(options);
     using checkpoint = new DatabaseSync(options.path);
     checkpoint.exec("PRAGMA busy_timeout = 0");
     const wal = checkpoint.prepare("PRAGMA wal_checkpoint(TRUNCATE)");
@@ -76,7 +76,7 @@ it.each(
     } else {
       expect(change).toThrow(
         outcome === "exhaust"
-          ? "Channel identity link could not obtain database admission after 3 attempts. Check `aurotrone gateway status --deep`, then retry the operation."
+          ? "Channel identity link could not obtain database admission after 3 attempts. Check `max gateway status --deep`, then retry the operation."
           : "SQLite transaction admission was refused",
       );
       if (outcome === "revoke") {

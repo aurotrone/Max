@@ -1,19 +1,19 @@
-import { isPluginOwnedSessionBindingRecord } from "aurotrone/plugin-sdk/conversation-binding-runtime";
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { isPluginOwnedSessionBindingRecord } from "max/plugin-sdk/conversation-binding-runtime";
+import { resolveGlobalSingleton } from "max/plugin-sdk/global-singleton";
 import {
   resolveNonNegativeIntegerOption,
   resolveOptionalIntegerOption,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { recordOutboundMessageIdentity } from "aurotrone/plugin-sdk/outbound-echo-runtime";
-import type { PluginStateEntry } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { normalizeAccountId, resolveAgentIdFromSessionKey } from "aurotrone/plugin-sdk/routing";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/number-runtime";
+import { recordOutboundMessageIdentity } from "max/plugin-sdk/outbound-echo-runtime";
+import type { PluginStateEntry } from "max/plugin-sdk/plugin-state-runtime";
+import { normalizeAccountId, resolveAgentIdFromSessionKey } from "max/plugin-sdk/routing";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeOptionalStringifiedId,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolveThreadBindingExpiry } from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { resolveThreadBindingExpiry } from "max/plugin-sdk/thread-bindings-session-runtime";
 import { getDiscordRuntime, getOptionalDiscordRuntime } from "../runtime.js";
 import type {
   ThreadBindingManager,
@@ -38,7 +38,7 @@ type ThreadBindingsGlobalState = {
   ownerRuntime?: ReturnType<typeof getDiscordRuntime>;
 };
 
-const THREAD_BINDINGS_STATE_KEY = Symbol.for("aurotrone.discordThreadBindingsState");
+const THREAD_BINDINGS_STATE_KEY = Symbol.for("max.discordThreadBindingsState");
 
 function createThreadBindingsGlobalState(): ThreadBindingsGlobalState {
   return {

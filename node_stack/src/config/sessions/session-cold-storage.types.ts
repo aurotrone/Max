@@ -1,5 +1,5 @@
 import type { DatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db-contract.js";
 import type { SessionSourceValidation } from "./session-source-authority.js";
 import type { SessionStoreReadCustody } from "./session-store-read-candidates.js";
 import type { TranscriptAppendRefusal } from "./session-transcript-writer-claim-error.js";
@@ -37,7 +37,7 @@ export type SessionColdSource = {
 export type SessionColdBatchOptions = SessionColdSource & {
   signal?: AbortSignal;
   deferIdlePageReclamation?: boolean;
-  databaseOptions: AurotroneAgentDatabaseOptions;
+  databaseOptions: MaxAgentDatabaseOptions;
   ownerStorePath: string;
   beforeMs: number;
   detachBeforeMs?: number;

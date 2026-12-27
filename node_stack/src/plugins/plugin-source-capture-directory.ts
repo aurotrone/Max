@@ -64,7 +64,7 @@ const {
   retainLoadedPluginSourceCapture,
   retainPluginNativeCapturePath,
   sweeps,
-} = resolveGlobalSingleton(Symbol.for("aurotrone.pluginSourceCaptureInstances"), () => {
+} = resolveGlobalSingleton(Symbol.for("max.pluginSourceCaptureInstances"), () => {
   const instanceRoots = pluginSourceCaptureOwnedRoots;
   const nativeCustody = createPluginNativeCaptureCustody(instanceRoots);
   registerProcessExitCleanup(() => {
@@ -503,7 +503,7 @@ export function retainPluginSourceCaptureInstance(
   const storage = resolvePluginSourceCaptureStorage(
     stateDir,
     purpose === "source" &&
-      process.env.AUROTRONE_UPDATE_IN_PROGRESS === "1" &&
+      process.env.MAX_UPDATE_IN_PROGRESS === "1" &&
       updateTmp &&
       path.isAbsolute(updateTmp)
       ? "temporary"

@@ -20,7 +20,7 @@ import { getToolParamsRecord, normalizeFileToolPathParam } from "./agent-tools.p
 import {
   createHostWorkspaceEditTool,
   createHostWorkspaceWriteTool,
-  createAurotroneReadTool,
+  createMaxReadTool,
   createSandboxedEditTool,
   createSandboxedReadTool,
   createSandboxedWriteTool,
@@ -156,7 +156,7 @@ function wrapWorkspaceSkillRead(
           },
         },
       });
-      return createAurotroneReadTool(remoteRead, {
+      return createMaxReadTool(remoteRead, {
         modelContextWindowTokens: options.modelContextWindowTokens,
         imageSanitization: options.imageSanitization,
         cwd: options.codingRoot,
@@ -365,7 +365,7 @@ export function createCoreCodingTools(options: CoreCodingToolsOptions): AnyAgent
       : read;
     const wrapped = sandboxRoot
       ? guarded
-      : createAurotroneReadTool(guarded, {
+      : createMaxReadTool(guarded, {
           modelContextWindowTokens: options.modelContextWindowTokens,
           imageSanitization: options.imageSanitization,
           cwd: options.codingRoot,

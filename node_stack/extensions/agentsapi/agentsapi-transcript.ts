@@ -2,19 +2,19 @@ import type { Turn } from "openai/resources/beta/agents/sessions/turns";
 import {
   createAgentHarnessToolCallMessage,
   createAgentHarnessToolResultMessage,
-} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+} from "max/plugin-sdk/agent-harness-attempt-runtime";
 import type {
   AgentHarnessAttemptParamsV2,
   AgentMessage,
   AnyAgentTool,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { NativeSessionBindingAuthority } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { NativeSessionBindingAuthority } from "max/plugin-sdk/agent-harness-session-runtime";
 import {
   appendSessionTranscriptMessageByIdentityStrict,
   publishSessionTranscriptUpdateByIdentity,
   withSessionTranscriptWrite,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { AgentsApiFunctionCall, AgentsApiItem } from "./agentsapi-client.js";
 import {
   agentsApiNativeTool,
@@ -105,7 +105,7 @@ export async function recordAgentsApiNativeToolTranscript(
         { id, name: tool.name, text, isError: outcome.isError, details },
         nextTimestamp(),
       ),
-      __aurotrone: {
+      __max: {
         toolOutput: {
           source: "execution",
           modelInput: "unverified",
@@ -212,14 +212,14 @@ export async function appendAgentsApiTranscriptMessage<TMessage extends AgentMes
     assertCurrent();
     if (facts.existingIdempotencyKeys.has(idempotencyKey)) {
       const stored = asOptionalRecord(facts.messagesByIdempotencyKey.get(idempotencyKey));
-      const storedRunId = asOptionalRecord(stored?.["__aurotrone"])?.runId;
+      const storedRunId = asOptionalRecord(stored?.["__max"])?.runId;
       runId = typeof storedRunId === "string" ? storedRunId : undefined;
-      const metadata = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]);
+      const metadata = asOptionalRecord(asOptionalRecord(message)?.["__max"]);
       if (metadata) {
         const { runId: _currentRunId, ...retained } = metadata;
         attributedMessage = {
           ...message,
-          __aurotrone: { ...retained, ...(runId ? { runId } : {}) },
+          __max: { ...retained, ...(runId ? { runId } : {}) },
         };
       }
     }

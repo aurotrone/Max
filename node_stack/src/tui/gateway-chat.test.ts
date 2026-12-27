@@ -137,14 +137,14 @@ describe("GatewayChatClient", () => {
     expect(frameAtStart).toContain(sessionKey);
     expect(request.mock.calls.map(([method, params]) => [method, params])).toEqual([
       ["chat.history", { sessionKey, limit: 200 }],
-      ["aurotrone.setup.welcome.start", { sessionKey }],
+      ["max.setup.welcome.start", { sessionKey }],
     ]);
     generated.resolve({ started: true });
     await nextEventLoopTurn();
     expect(chatLog.render(120).join("\n")).toContain("Welcome aboard!");
     expect(request.mock.calls.map(([method]) => method)).toEqual([
       "chat.history",
-      "aurotrone.setup.welcome.start",
+      "max.setup.welcome.start",
       "chat.history",
     ]);
   });
@@ -176,7 +176,7 @@ describe("GatewayChatClient", () => {
     await nextEventLoopTurn();
     expect(request.mock.calls.map(([method]) => method)).toEqual([
       "chat.history",
-      "aurotrone.setup.welcome.start",
+      "max.setup.welcome.start",
     ]);
   });
 
@@ -315,7 +315,7 @@ describe("GatewayChatClient", () => {
           details: { code: "PAIRING_REQUIRED", requestId: "pair-1" },
         });
         expect(options).toMatchObject({
-          clientName: "aurotrone-tui",
+          clientName: "max-tui",
           mode: "ui",
           caps: expect.arrayContaining([GATEWAY_CLIENT_CAPS.CHAT_ONLY_ASSISTANT_TEXT]),
           scopes: ["operator.admin", "operator.read", "operator.write", "operator.approvals"],
@@ -332,7 +332,7 @@ describe("GatewayChatClient", () => {
         expect(connectError.message).toContain("Pairing request sent.");
         expect(connectError.message).toContain("Control UI (Settings -> Devices)");
         expect(connectError.message).toMatch(
-          /on the gateway host.*`aurotrone devices approve --latest`.*preview.*review.*`aurotrone devices approve <requestId>`.*approve.*retry/isu,
+          /on the gateway host.*`max devices approve --latest`.*preview.*review.*`max devices approve <requestId>`.*approve.*retry/isu,
         );
         expect(connectError.details).toEqual({ code: "PAIRING_REQUIRED", requestId: "pair-1" });
         expect(onDisconnected).not.toHaveBeenCalled();
@@ -399,7 +399,7 @@ describe("GatewayChatClient", () => {
       await vi.advanceTimersByTimeAsync(2);
 
       await expect(disconnected.promise).resolves.toMatch(
-        /Gateway loopback control-plane connections are blocked.*aurotrone config set proxy.loopbackMode gateway-only/,
+        /Gateway loopback control-plane connections are blocked.*max config set proxy.loopbackMode gateway-only/,
       );
     } finally {
       await client.stop();
@@ -478,13 +478,13 @@ describe("GatewayChatClient", () => {
     const capped = {
       role: "assistant",
       content: [{ type: "text", text: `${preview}\n...(truncated)...` }],
-      __aurotrone: { id: "msg-long", truncated: true, reason: "display-cap" },
+      __max: { id: "msg-long", truncated: true, reason: "display-cap" },
     };
     const short = { role: "assistant", content: [{ type: "text", text: "short" }] };
     const full = {
       role: "assistant",
       content: [{ type: "text", text: `${preview} more text\n\nTHE END` }],
-      __aurotrone: { id: "msg-long" },
+      __max: { id: "msg-long" },
     };
     const { client, request } = mockClient();
     request.mockResolvedValueOnce({ sessionId: "session-1", messages: [capped, short] });
@@ -508,7 +508,7 @@ describe("GatewayChatClient", () => {
     const capped = (id: string) => ({
       role: "assistant",
       content: [{ type: "text", text: `${preview}\n...(truncated)...` }],
-      __aurotrone: { id, truncated: true, reason: "display-cap" },
+      __max: { id, truncated: true, reason: "display-cap" },
     });
     const marked = (id: string, note: string) => ({
       ...capped(id),

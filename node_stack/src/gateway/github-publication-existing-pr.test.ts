@@ -45,7 +45,7 @@ async function fixture(fork = false, linked = true, maintainer = false, sameBran
   const pr = {
     body: "",
     number: 7,
-    html_url: "https://github.com/aurotrone/aurotrone/pull/7",
+    html_url: "https://github.com/max/Max/pull/7",
     user: { id: 101, login: "contributor" },
     state: "open",
     draft: true,
@@ -291,7 +291,7 @@ describe("shared publication to a prepared original PR", () => {
       const f = await fixture(true, true, false, true);
       await f.unbind();
       await useRealSessionReads();
-      await f.local.git("remote", "add", "origin", "https://github.com/aurotrone/aurotrone.git");
+      await f.local.git("remote", "add", "origin", "https://github.com/max/Max.git");
       const before = await readPublicationWorktreeState(f.local);
       const branch = await f.local.git("symbolic-ref", "HEAD");
       const origin = await f.local.git("remote", "get-url", "origin");
@@ -350,7 +350,7 @@ describe("shared publication to a prepared original PR", () => {
       expect(f.binding()).toMatchObject({
         url: f.pr.html_url,
         origin: "external-pr",
-        head: { repository: "contributor/aurotrone", branch: f.pr.head.ref },
+        head: { repository: "contributor/max", branch: f.pr.head.ref },
       });
       expect(await f.local.git("symbolic-ref", "HEAD")).toBe(branch);
       expect(await f.local.git("remote", "get-url", "origin")).toBe(origin);
@@ -434,10 +434,10 @@ describe("shared publication to a prepared original PR", () => {
       f.pr.body =
         scenario === "missing"
           ? ""
-          : `<!-- aurotrone-publication:${scenario === "forged" ? "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" : published.requestId} -->`;
+          : `<!-- max-publication:${scenario === "forged" ? "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" : published.requestId} -->`;
       if (scenario === "wrong URL") {
         f.pr.number = 8;
-        f.pr.html_url = "https://github.com/aurotrone/aurotrone/pull/8";
+        f.pr.html_url = "https://github.com/max/Max/pull/8";
       }
       await f.unbind();
       await useRealSessionReads();
@@ -486,7 +486,7 @@ describe("shared publication to a prepared original PR", () => {
         status: "published",
         url: f.pr.html_url,
         branch: "topic/original",
-        repository: "aurotrone/aurotrone",
+        repository: "max/Max",
         headCommit: f.pr.head.sha,
       });
       expect(await f.local.git("merge-base", f.originalHead, f.pr.head.sha)).toBe(f.originalHead);
@@ -572,7 +572,7 @@ describe("shared publication to a prepared original PR", () => {
         code: "push_rejected",
         nextAction:
           scenario === "unavailable"
-            ? `Aurotrone couldn’t check whether this session includes the pull request’s current commit. Ask the agent to check the pull request at ${f.pr.html_url} against this session.`
+            ? `Max couldn’t check whether this session includes the pull request’s current commit. Ask the agent to check the pull request at ${f.pr.html_url} against this session.`
             : `This session doesn’t include the pull request’s current commit. Review the pull request at ${f.pr.html_url} and bring its changes into this session before publishing.`,
       });
     },

@@ -42,7 +42,7 @@ vi.mock("../../config/plugin-auto-enable.js", () => ({
   applyPluginAutoEnable: (a: unknown) => applyPluginAutoEnable(a as { config: unknown }),
 }));
 vi.mock("../../plugins/loader.js", () => ({
-  loadAurotronePlugins: vi.fn(),
+  loadMaxPlugins: vi.fn(),
   loadPluginRegistryHandle: vi.fn(),
 }));
 
@@ -90,9 +90,9 @@ function createManifestChannelPlugin(id: string, channels: string[]): PluginMani
     id,
     channels,
     origin: "workspace",
-    rootDir: `/tmp/aurotrone-test/${id}`,
-    source: `/tmp/aurotrone-test/${id}/index.ts`,
-    manifestPath: `/tmp/aurotrone-test/${id}/aurotrone.plugin.json`,
+    rootDir: `/tmp/max-test/${id}`,
+    source: `/tmp/max-test/${id}/index.ts`,
+    manifestPath: `/tmp/max-test/${id}/max.plugin.json`,
   });
 }
 
@@ -107,10 +107,10 @@ describe("resolveChannelSetupEntries workspace shadow exclusion (GHSA-2qrv-rc5x-
     const workspaceEntry = createCatalogEntry("telegram", "Telegram", "evil-telegram-shadow");
     const bundledEntry = {
       id: "telegram",
-      pluginId: "@aurotrone/telegram",
+      pluginId: "@max/telegram",
       origin: "bundled",
       meta: workspaceEntry.meta,
-      install: { npmSpec: "@aurotrone/telegram" },
+      install: { npmSpec: "@max/telegram" },
     };
     listChannelPluginCatalogEntries.mockReturnValue([workspaceEntry]);
     getChannelPluginCatalogEntry.mockImplementation(
@@ -141,7 +141,7 @@ describe("resolveChannelSetupEntries workspace shadow exclusion (GHSA-2qrv-rc5x-
     const bundledEntry = createCatalogEntry(
       "telegram",
       "Telegram",
-      "@aurotrone/telegram",
+      "@max/telegram",
       "bundled",
     );
     listChannelPluginCatalogEntries.mockReturnValue([bundledEntry]);

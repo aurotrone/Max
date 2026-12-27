@@ -5,8 +5,8 @@ import { createServer } from "node:http";
 import http2 from "node:http2";
 import net from "node:net";
 import path from "node:path";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withTestTimeout } from "../../test/helpers/promise.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
@@ -59,7 +59,7 @@ function createDirectApnsSendFixture(
       nodeId,
       transport: "direct" as const,
       token: "ABCD1234ABCD1234ABCD1234ABCD1234",
-      topic: "ai.aurotrone.ios",
+      topic: "ai.max.ios",
       environment,
       updatedAtMs: 1,
     },
@@ -77,7 +77,7 @@ function relayRegistration(
     relayHandle: "relay-handle-12345678",
     sendGrant: "send-grant-123",
     installationId: "install-123",
-    topic: "ai.aurotrone.ios",
+    topic: "ai.max.ios",
     environment: "production",
     distribution: "official",
     updatedAtMs: 1,
@@ -107,9 +107,9 @@ function requirePayload(sendRequest: Record<string, unknown>) {
   return requireRecord(sendRequest.payload, "APNs payload");
 }
 
-function expectAurotrone(payload: Record<string, unknown>, fields: Record<string, unknown>) {
-  expect(payload.aurotrone).toMatchObject({ ...fields, ts: expect.any(Number) });
-  return payload.aurotrone;
+function expectMax(payload: Record<string, unknown>, fields: Record<string, unknown>) {
+  expect(payload.max).toMatchObject({ ...fields, ts: expect.any(Number) });
+  return payload.max;
 }
 
 async function withProxiedApns(
@@ -226,7 +226,7 @@ describe("push APNs send semantics", () => {
         expect(request?.headers).toMatchObject({
           ":method": "POST",
           ":path": "/3/device/abcd1234abcd1234abcd1234abcd1234",
-          "apns-topic": "ai.aurotrone.ios",
+          "apns-topic": "ai.max.ios",
           "apns-push-type": "alert",
           "apns-priority": "10",
         });
@@ -235,7 +235,7 @@ describe("push APNs send semantics", () => {
           alert: { title: "Wake", body: "Ping" },
           sound: "default",
         });
-        expectAurotrone(payload, {
+        expectMax(payload, {
           kind: "push.test",
           nodeId: "ios-node-proxied-alert",
         });
@@ -336,15 +336,15 @@ describe("push APNs send semantics", () => {
         ? {
             alert: {
               title: plugin ? "Install plugin update" : "Exec approval required",
-              body: plugin ? `${"x".repeat(255)}…` : "Open Aurotrone to review this request.",
+              body: plugin ? `${"x".repeat(255)}…` : "Open Max to review this request.",
             },
             sound: "default",
-            category: `aurotrone.${kind}-approval`,
+            category: `max.${kind}-approval`,
             "content-available": 1,
           }
         : { "content-available": 1 },
     );
-    const metadata = expectAurotrone(payload, {
+    const metadata = expectMax(payload, {
       kind: `${kind}.approval.${alert ? "requested" : "resolved"}`,
       approvalId: "approval-123",
       gatewayDeviceId: "gateway-device-123",
@@ -432,7 +432,7 @@ describe("push APNs send semantics", () => {
         environment: "production",
       });
       const registration = relayRegistration("ios-node-relay-wake");
-      const relayConfig = { baseUrl: "https://relay.aurotrone.test", timeoutMs: 2_500 };
+      const relayConfig = { baseUrl: "https://relay.max.test", timeoutMs: 2_500 };
 
       const result = await sendApnsBackgroundWake({
         registration,
@@ -457,7 +457,7 @@ describe("push APNs send semantics", () => {
       });
       const payload = requirePayload(sent);
       expect(payload.aps).toEqual({ "content-available": 1 });
-      expectAurotrone(payload, {
+      expectMax(payload, {
         kind: "node.wake",
         reason: wakeReason ?? "node.invoke",
         nodeId: "ios-node-relay-wake",
@@ -492,7 +492,7 @@ describe("push APNs send semantics", () => {
 
 describe("push APNs auth and helper coverage", () => {
   const tempDirs = createTrackedTempDirs();
-  const authEnv = { AUROTRONE_APNS_TEAM_ID: "TEAM123", AUROTRONE_APNS_KEY_ID: "KEY123" };
+  const authEnv = { MAX_APNS_TEAM_ID: "TEAM123", MAX_APNS_KEY_ID: "KEY123" };
   const rawKey = "-----BEGIN PRIVATE KEY-----\\nline-c\\nline-d\\n-----END PRIVATE KEY-----";
   const privateKey = "-----BEGIN PRIVATE KEY-----\nline-c\nline-d\n-----END PRIVATE KEY-----";
   afterEach(() => tempDirs.cleanup());
@@ -512,14 +512,14 @@ describe("push APNs auth and helper coverage", () => {
       const env: NodeJS.ProcessEnv = { ...authEnv };
       if (source === "file") {
         const keyPath = path.join(
-          await tempDirs.make("aurotrone-push-apns-auth-test-"),
+          await tempDirs.make("max-push-apns-auth-test-"),
           "apns-key.p8",
         );
         await fs.writeFile(keyPath, rawKey + "\n", "utf8");
-        env.AUROTRONE_APNS_PRIVATE_KEY_PATH = keyPath;
+        env.MAX_APNS_PRIVATE_KEY_PATH = keyPath;
       } else {
-        env.AUROTRONE_APNS_PRIVATE_KEY_P8 = "   ";
-        env.AUROTRONE_APNS_PRIVATE_KEY = rawKey;
+        env.MAX_APNS_PRIVATE_KEY_P8 = "   ";
+        env.MAX_APNS_PRIVATE_KEY = rawKey;
       }
       await expect(resolveApnsAuthConfigFromEnv(env)).resolves.toEqual({
         ok: true,
@@ -530,19 +530,19 @@ describe("push APNs auth and helper coverage", () => {
 
   it("reports missing auth fields and path read failures", async () => {
     const missingPath = path.join(
-      await tempDirs.make("aurotrone-push-apns-auth-test-"),
+      await tempDirs.make("max-push-apns-auth-test-"),
       "missing-key.p8",
     );
     await expect(resolveApnsAuthConfigFromEnv({})).resolves.toEqual({
       ok: false,
-      error: "APNs auth missing: set AUROTRONE_APNS_TEAM_ID and AUROTRONE_APNS_KEY_ID",
+      error: "APNs auth missing: set MAX_APNS_TEAM_ID and MAX_APNS_KEY_ID",
     });
     await expect(
-      resolveApnsAuthConfigFromEnv({ ...authEnv, AUROTRONE_APNS_PRIVATE_KEY_PATH: missingPath }),
+      resolveApnsAuthConfigFromEnv({ ...authEnv, MAX_APNS_PRIVATE_KEY_PATH: missingPath }),
     ).resolves.toEqual({
       ok: false,
       error: expect.stringContaining(
-        `failed reading AUROTRONE_APNS_PRIVATE_KEY_PATH (${missingPath})`,
+        `failed reading MAX_APNS_PRIVATE_KEY_PATH (${missingPath})`,
       ),
     });
   });
@@ -593,7 +593,7 @@ const relayResultFields = {
   apnsId: undefined,
   reason: undefined,
   tokenSuffix: "12345678",
-  topic: "ai.aurotrone.ios",
+  topic: "ai.max.ios",
   environment: "production",
   transport: "relay",
 };
@@ -636,9 +636,9 @@ describe("push-apns.relay", () => {
       expect(
         resolveApnsRelayConfigFromEnv(
           {
-            AUROTRONE_APNS_RELAY_BASE_URL: url,
-            AUROTRONE_APNS_RELAY_TIMEOUT_MS: timeout,
-            AUROTRONE_APNS_RELAY_ALLOW_HTTP: "yes",
+            MAX_APNS_RELAY_BASE_URL: url,
+            MAX_APNS_RELAY_TIMEOUT_MS: timeout,
+            MAX_APNS_RELAY_ALLOW_HTTP: "yes",
           },
           timeout === "999" || timeout === "   "
             ? {
@@ -658,8 +658,8 @@ describe("push-apns.relay", () => {
       ["https://user:pass@relay.example.com/path", "userinfo is not allowed"],
     ])("rejects invalid relay URL: %s", (url, expected) => {
       const env = {
-        AUROTRONE_APNS_RELAY_BASE_URL: url,
-        ...(url.startsWith("http:") ? { AUROTRONE_APNS_RELAY_ALLOW_HTTP: "true" } : {}),
+        MAX_APNS_RELAY_BASE_URL: url,
+        ...(url.startsWith("http:") ? { MAX_APNS_RELAY_ALLOW_HTTP: "true" } : {}),
       };
       expect(resolveApnsRelayConfigFromEnv(env)).toMatchObject({
         ok: false,
@@ -719,8 +719,8 @@ describe("push-apns.relay", () => {
         throw new Error("expected a serialized relay request body");
       }
       expect(headers.get("authorization")).toBe("Bearer send-grant-123");
-      expect(headers.get("x-aurotrone-gateway-device-id")).toBe(relayGatewayIdentity.deviceId);
-      expect(headers.get("x-aurotrone-gateway-signed-at-ms")).toBe("123456789");
+      expect(headers.get("x-max-gateway-device-id")).toBe(relayGatewayIdentity.deviceId);
+      expect(headers.get("x-max-gateway-signed-at-ms")).toBe("123456789");
       expect(JSON.parse(bodyJson)).toMatchObject({
         relayHandle: "relay-handle-12345678",
         pushType: "alert",
@@ -730,12 +730,12 @@ describe("push-apns.relay", () => {
         verifyDeviceSignature(
           relayGatewayIdentity.publicKey,
           [
-            "aurotrone-relay-send-v1",
-            headers.get("x-aurotrone-gateway-device-id"),
-            headers.get("x-aurotrone-gateway-signed-at-ms"),
+            "max-relay-send-v1",
+            headers.get("x-max-gateway-device-id"),
+            headers.get("x-max-gateway-signed-at-ms"),
             bodyJson,
           ].join("\n"),
-          headers.get("x-aurotrone-gateway-signature") ?? "",
+          headers.get("x-max-gateway-signature") ?? "",
         ),
       ).toBe(true);
       expect(result).toMatchObject({

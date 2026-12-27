@@ -55,20 +55,20 @@ const allowFailing = new Set(
 );
 const allowDegradedReady =
   args.includes("--allow-degraded-ready") ||
-  process.env.AUROTRONE_UPGRADE_SURVIVOR_READYZ_ALLOW_DEGRADED === "1";
+  process.env.MAX_UPGRADE_SURVIVOR_READYZ_ALLOW_DEGRADED === "1";
 const timeoutOption = optionValue(
   "--timeout-ms",
-  "AUROTRONE_UPGRADE_SURVIVOR_PROBE_TIMEOUT_MS",
+  "MAX_UPGRADE_SURVIVOR_PROBE_TIMEOUT_MS",
   "60000",
 );
 const attemptTimeoutOption = optionValue(
   "--attempt-timeout-ms",
-  "AUROTRONE_UPGRADE_SURVIVOR_PROBE_ATTEMPT_TIMEOUT_MS",
+  "MAX_UPGRADE_SURVIVOR_PROBE_ATTEMPT_TIMEOUT_MS",
   "5000",
 );
 const maxBodyOption = optionValue(
   "--max-body-bytes",
-  "AUROTRONE_UPGRADE_SURVIVOR_PROBE_MAX_BODY_BYTES",
+  "MAX_UPGRADE_SURVIVOR_PROBE_MAX_BODY_BYTES",
   "1048576",
 );
 const timeoutMs = readStrictInteger({ ...timeoutOption, allowZero: true });

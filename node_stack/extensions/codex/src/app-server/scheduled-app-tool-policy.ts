@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexAppRuntimeTool } from "./app-runtime-tools.js";
 import type { CodexAppPolicyContextEntry } from "./session-binding-record-codec.js";
 

@@ -9,7 +9,7 @@ const defaultArtifactRoot = path.resolve(
 
 export function createControlUiE2eArtifactDir(scope: string, parentDir?: string): string {
   const parent = path.resolve(
-    parentDir ?? (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim() || defaultArtifactRoot),
+    parentDir ?? (process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim() || defaultArtifactRoot),
   );
   mkdirSync(parent, { recursive: true });
   const directory = mkdtempSync(path.join(parent, `${scope}-`));

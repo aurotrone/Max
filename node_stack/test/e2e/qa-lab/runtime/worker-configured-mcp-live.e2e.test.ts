@@ -9,7 +9,7 @@ import { expect, it } from "vitest";
 import { z } from "zod";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import { readMcpFixtureMessage } from "../../../../src/agents/agent-bundle-mcp-lifecycle.test-support.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../../../../src/infra/device-identity.js";
 import { NODE_WORKER_SUPERVISOR_LAUNCH_COMMAND } from "../../../../src/infra/node-commands.js";
 import { closeHttpServer, listenLoopback } from "../../../helpers/gateway-integration-fixtures.js";
@@ -230,9 +230,9 @@ it.skipIf(process.platform === "win32")(
         mcp = await startProofMcpServer(bearer);
         const providerBaseUrl = await listenNativeProvider(provider);
         const identity = loadOrCreateDeviceIdentity({
-          env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "node-state") },
+          env: { ...process.env, MAX_STATE_DIR: path.join(root, "node-state") },
         });
-        const nodeConfig: AurotroneConfig = {
+        const nodeConfig: MaxConfig = {
           models: {
             providers: {
               [providerId!]: {

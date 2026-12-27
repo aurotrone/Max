@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { resolveThinkingSelectionForModel } from "../../auto-reply/thinking.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { hasProfileDefaultOrigin } from "../../plugins/provider-manifest-defaults.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
@@ -36,7 +36,7 @@ const cfg = {
       },
     },
   },
-} as AurotroneConfig;
+} as MaxConfig;
 
 const apiModel: ModelCatalogEntry = {
   provider: "openai",
@@ -97,7 +97,7 @@ function catalogRegistry(
 }
 const registryWithCatalog = (load: () => Promise<readonly ModelCatalogEntry[]>) =>
   catalogRegistry({ codex: load });
-const pickerInput = (config: AurotroneConfig) => ({
+const pickerInput = (config: MaxConfig) => ({
   config,
   agentId: "main",
   agentDir: "/tmp/picker-agent",
@@ -115,7 +115,7 @@ function pickerConfig(
   name = "model",
   extraModels = {},
   runtimes = ["native-two"],
-): AurotroneConfig {
+): MaxConfig {
   return {
     agents: {
       defaults: {
@@ -194,7 +194,7 @@ describe("agent harness model catalog", () => {
     async ({ providerIds }) => {
       const load = vi.fn<NonNullable<AgentHarness["loadModelCatalog"]>>(async () => []);
       await augmentPreparedModelCatalogWithAgentHarness({
-        input: pickerInput(pickerConfig("aurotrone", "model", {}, [])),
+        input: pickerInput(pickerConfig("max", "model", {}, [])),
         snapshot: catalog([]),
         pluginRegistry: catalogRegistry({ "native-one": load }),
         providerIds,
@@ -234,10 +234,10 @@ describe("agent harness model catalog", () => {
   );
 
   it.each([
-    { baseRuntime: "aurotrone", agentRuntime: undefined, observedRuntime: undefined },
+    { baseRuntime: "max", agentRuntime: undefined, observedRuntime: undefined },
     { baseRuntime: "native-one", agentRuntime: undefined, observedRuntime: "native-one" },
-    { baseRuntime: "aurotrone", agentRuntime: "native-one", observedRuntime: "native-one" },
-    { baseRuntime: "native-one", agentRuntime: "aurotrone", observedRuntime: undefined },
+    { baseRuntime: "max", agentRuntime: "native-one", observedRuntime: "native-one" },
+    { baseRuntime: "native-one", agentRuntime: "max", observedRuntime: undefined },
   ])(
     "observes only the selected runtime with configured=$baseRuntime selected=$agentRuntime",
     async ({ baseRuntime, agentRuntime, observedRuntime }) => {
@@ -294,7 +294,7 @@ describe("agent harness model catalog", () => {
     "acquires picker runtimes once and preserves their refresh ownership (provider scoped: %s)",
     async (providerScoped) => {
       const config = pickerConfig(
-        "aurotrone",
+        "max",
         "shared",
         {
           "fixture/second": { pickerRuntimes: ["native-one", "native-two"] },
@@ -366,7 +366,7 @@ describe("agent harness model catalog", () => {
 
   it("does not infer provider ownership from picker runtimes when replaying a scope", async () => {
     const config = pickerConfig(
-      "aurotrone",
+      "max",
       "shared",
       { "fixture/shared": { pickerRuntimes: ["native-owner", "native-picker"] } },
       ["native-owner", "native-picker"],

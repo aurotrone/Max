@@ -1,7 +1,7 @@
-import type { WebSearchProviderPlugin } from "aurotrone/plugin-sdk/provider-web-search-contract";
+import type { WebSearchProviderPlugin } from "max/plugin-sdk/provider-web-search-contract";
 
 const QA_LAB_WEB_SEARCH_PROVIDER_ID = "qa-lab-search";
-export const QA_LAB_WEB_SEARCH_DENIED_INPUT_QUERY = "AUROTRONE_QA_WEB_SEARCH_DENIED_INPUT";
+export const QA_LAB_WEB_SEARCH_DENIED_INPUT_QUERY = "MAX_QA_WEB_SEARCH_DENIED_INPUT";
 
 export function createQaLabWebSearchProviderBase(): Omit<WebSearchProviderPlugin, "createTool"> {
   return {
@@ -11,8 +11,8 @@ export function createQaLabWebSearchProviderBase(): Omit<WebSearchProviderPlugin
     requiresCredential: false,
     envVars: [],
     placeholder: "(no key needed)",
-    signupUrl: "https://docs.aurotrone.ai/concepts/qa-e2e-automation",
-    docsUrl: "https://docs.aurotrone.ai/concepts/qa-e2e-automation",
+    signupUrl: "https://docs.max.ai/concepts/qa-e2e-automation",
+    docsUrl: "https://docs.max.ai/concepts/qa-e2e-automation",
     credentialPath: "",
     inactiveSecretPaths: [],
     getCredentialValue: () => undefined,

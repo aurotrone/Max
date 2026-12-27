@@ -1,19 +1,19 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { resolveSessionTranscriptsDirForAgent } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { resolveSessionTranscriptsDirForAgent } from "max/plugin-sdk/memory-core-host-engine-foundation";
 import {
   buildSessionEntry,
   listSessionTranscriptCorpusEntriesForAgent,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-sessions";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   readSessionTranscriptEvents,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { resolveAurotroneAgentSqlitePath } from "aurotrone/plugin-sdk/sqlite-runtime";
-import { appendSqliteSessionTranscriptEventForTest } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
+import { resolveMaxAgentSqlitePath } from "max/plugin-sdk/sqlite-runtime";
+import { appendSqliteSessionTranscriptEventForTest } from "max/plugin-sdk/sqlite-runtime-testing";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { assert, expect, it } from "vitest";
 import {
   scanSessionIngestionSource,
@@ -35,7 +35,7 @@ const message = (id: string, minute: number, body: Record<string, unknown>) => (
 const owner = (text: string) => ({
   role: "user",
   content: [{ type: "text", text }],
-  __aurotrone: { senderIsOwner: true },
+  __max: { senderIsOwner: true },
 });
 const assistant = (text: string) => ({ role: "assistant", content: [{ type: "text", text }] });
 const long = (label: string) =>
@@ -164,7 +164,7 @@ it("indexes, hashes and ingests a mixed session export identically to the full e
     });
     const manager = await fixture.getFreshManager(cfg, "cli");
     await manager.sync({ reason: "equivalence", force: true });
-    using db = new DatabaseSync(resolveAurotroneAgentSqlitePath({ agentId: "main" }), {
+    using db = new DatabaseSync(resolveMaxAgentSqlitePath({ agentId: "main" }), {
       readOnly: true,
     });
     return {

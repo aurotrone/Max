@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "aurotrone.desktop",
-  "name": "Aurotrone",
+  "id": "max.desktop",
+  "name": "Max",
   "version": "1.0.0",
-  "author": "Aurotrone",
-  "description": "Aurotrone agents, sessions, activity, attention indicators, and quick prompts",
+  "author": "Max",
+  "description": "Max agents, sessions, activity, attention indicators, and quick prompts",
   "kinds": [
     "service",
     "bar-widget"
@@ -14,7 +14,7 @@
     "barWidget": "Panel.qml"
   },
   "barWidget": {
-    "displayName": "Aurotrone",
+    "displayName": "Max",
     "category": "AI",
     "allowMultiple": false,
     "defaultSection": "right"

@@ -4,15 +4,15 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
-import { createAurotroneCodingTools } from "./agent-tools.js";
+import { createMaxCodingTools } from "./agent-tools.js";
 import { createCodeModeCatalogProjection } from "./code-mode-catalog.js";
 import {
   createToolSearchCatalogRef,
   registerHeadlessToolSearchCatalog,
 } from "./tool-search-catalog.js";
 
-vi.mock("./aurotrone-plugin-tools.js", () => ({
-  resolveAurotronePluginToolsForOptions: () => [{ name: "browser" }],
+vi.mock("./max-plugin-tools.js", () => ({
+  resolveMaxPluginToolsForOptions: () => [{ name: "browser" }],
 }));
 
 const baseTools = ["read", "web_search", "exec"];
@@ -28,24 +28,24 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-function selectedTools(options: NonNullable<Parameters<typeof createAurotroneCodingTools>[0]>) {
+function selectedTools(options: NonNullable<Parameters<typeof createMaxCodingTools>[0]>) {
   setRuntimeConfigSnapshot(options?.config ?? {});
-  const actualTools = createAurotroneCodingTools({
+  const actualTools = createMaxCodingTools({
     ...options,
-    cwd: "/tmp/aurotrone-agent-tools-policy-test",
-    workspaceDir: "/tmp/aurotrone-agent-tools-policy-test",
+    cwd: "/tmp/max-agent-tools-policy-test",
+    workspaceDir: "/tmp/max-agent-tools-policy-test",
     toolConstructionPlan: {
       includeBaseCodingTools: true,
       includeShellTools: true,
       includeChannelTools: false,
-      includeAurotroneTools: true,
+      includeMaxTools: true,
       includePluginTools: true,
     },
   });
   return baseTools.flatMap((name) => actualTools.find((tool) => tool.name === name) ?? []);
 }
 
-it("keeps web_search for OpenRouter xAI model ids so Aurotrone tool routing stays authoritative", () => {
+it("keeps web_search for OpenRouter xAI model ids so Max tool routing stays authoritative", () => {
   const filtered = selectedTools({
     modelCompat: { toolSchemaProfile: "xai", toolCallArgumentsEncoding: "html-entities" },
   });

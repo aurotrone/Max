@@ -1,14 +1,14 @@
 import { loadavg } from "node:os";
 import { PassThrough } from "node:stream";
 import { finished } from "node:stream/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type { DiscordAudioFrame } from "./audio-worker-protocol.js";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
 defineDiscordVoiceTests((h) => {
   const { expect, it, vi } = h;
   it("delivers exact PCM byte ranges while retaining the received allocation", async () => {
-    const measure = process.env.AUROTRONE_VOICE_PCM_MEASURE === "1";
+    const measure = process.env.MAX_VOICE_PCM_MEASURE === "1";
     const { DiscordVoiceRecording } = await import("./voice-recording.js");
     h.decodeOpusStreamChunksMock.mockImplementation(async (input) => {
       input.resume();

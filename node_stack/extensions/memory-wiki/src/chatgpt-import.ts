@@ -5,14 +5,14 @@ import path from "node:path";
 import {
   replaceManagedMarkdownBlock,
   withTrailingNewline,
-} from "aurotrone/plugin-sdk/memory-host-markdown";
-import { timestampMsToIsoString } from "aurotrone/plugin-sdk/number-runtime";
-import { readRegularFile, root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/memory-host-markdown";
+import { timestampMsToIsoString } from "max/plugin-sdk/number-runtime";
+import { readRegularFile, root as fsRoot } from "max/plugin-sdk/security-runtime";
 import {
   asNullableRecord,
   isRecord,
   uniqueStrings,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   isFsSafeErrorCode,
   moveTargetToRecovery,
@@ -672,7 +672,7 @@ export async function importChatGptConversations(params: {
       const compile = await compileMemoryWikiVault(params.config).catch((error: unknown) => {
         const message = error instanceof Error ? error.message : String(error);
         throw new Error(
-          `Memory Wiki ChatGPT import run ${importRunRecord.runId} changed source pages, but vault compilation failed: ${message}. After fixing the compile error, run \`aurotrone wiki chatgpt rollback ${importRunRecord.runId}\` to restore the imported pages.`,
+          `Memory Wiki ChatGPT import run ${importRunRecord.runId} changed source pages, but vault compilation failed: ${message}. After fixing the compile error, run \`max wiki chatgpt rollback ${importRunRecord.runId}\` to restore the imported pages.`,
           { cause: error },
         );
       });

@@ -1,5 +1,5 @@
 {
-  "name": "@aurotrone/sdk",
+  "name": "@max/sdk",
   "version": "0.0.0-private",
   "private": true,
   "files": [
@@ -19,12 +19,12 @@
     "build": "node --import ../../scripts/tsx.mjs ../../scripts/build-workspace-package.mts sdk"
   },
   "dependencies": {
-    "@aurotrone/gateway-client": "workspace:*",
-    "@aurotrone/gateway-protocol": "workspace:*",
-    "@aurotrone/normalization-core": "workspace:*",
-    "@aurotrone/retry": "workspace:*"
+    "@max/gateway-client": "workspace:*",
+    "@max/gateway-protocol": "workspace:*",
+    "@max/normalization-core": "workspace:*",
+    "@max/retry": "workspace:*"
   },
   "devDependencies": {
-    "@aurotrone/session-url-contract": "workspace:*"
+    "@max/session-url-contract": "workspace:*"
   }
 }

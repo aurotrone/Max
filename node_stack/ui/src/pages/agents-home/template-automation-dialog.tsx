@@ -17,7 +17,7 @@ export function createTemplateAutomationDialog() {
         <ModalDialog
           label={item().name}
           description={summary(item())}
-          style={{ "--aurotrone-modal-width": "initial" }}
+          style={{ "--max-modal-width": "initial" }}
           onModal-cancel={(event: Event) => {
             event.stopPropagation();
             close();

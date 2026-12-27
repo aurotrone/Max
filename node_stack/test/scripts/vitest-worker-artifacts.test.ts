@@ -108,7 +108,7 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
             assert(native.ok,'source-host SDK must load natively: '+sdk);
             const imported=await import(sdk);
             assert.equal(native.moduleExport,imported,'source SDK must retain one module identity');
-            const alias='aurotrone/plugin-sdk/'+sdk.slice(sdk.lastIndexOf('/')+1,-3);
+            const alias='max/plugin-sdk/'+sdk.slice(sdk.lastIndexOf('/')+1,-3);
             assert.equal(await import(alias),imported,'source SDK aliases must retain native identity');
           }
           parentPort.postMessage('native-sdk-ready');
@@ -127,7 +127,7 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
             const [probe,directory,root]=process.argv.slice(1);
             for(const entry of [
               'infra/sqlite-store.worker.js',
-              'state/aurotrone-state.worker.js',
+              'state/max-state.worker.js',
               'commands/doctor-database-engine-inspection.worker.js',
               'snapshot/database-backup.worker.js',
               'infra/database-engine/port-command.entry.worker.js',
@@ -179,7 +179,7 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
       const relocated = fs.realpathSync(
         workerArtifacts.fixtureLifetime.createTempDir("worker-package-proof-"),
       );
-      const native = path.join(relocated, "node_modules/@aurotrone/fs-safe/node_modules");
+      const native = path.join(relocated, "node_modules/@max/fs-safe/node_modules");
       return preparedCompiler.use(async (directory, track) => {
         const { nativePackages } = await copyCompiledFsSafeRuntimeFixture(directory, relocated);
         expect(nativePackages.length).toBeGreaterThan(0);
@@ -241,7 +241,7 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
               TMPDIR: relocated,
               TMP: relocated,
               TEMP: relocated,
-              AUROTRONE_FS_SAFE_NATIVE_MODE: mode,
+              MAX_FS_SAFE_NATIVE_MODE: mode,
             },
           );
           const result = await track(completion);
@@ -761,8 +761,8 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
         const pluginRoot = path.join(bundled, "anthropic");
         writeFixture(
           pluginRoot,
-          "aurotrone.plugin.json",
-          fs.readFileSync(path.join(root, "extensions/anthropic/aurotrone.plugin.json"), "utf8"),
+          "max.plugin.json",
+          fs.readFileSync(path.join(root, "extensions/anthropic/max.plugin.json"), "utf8"),
         );
         writeFixture(
           pluginRoot,
@@ -774,8 +774,8 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
           root,
           {
             ...testRunnerFixtureEnv(),
-            AUROTRONE_BUNDLED_PLUGINS_DIR: bundled,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+            MAX_BUNDLED_PLUGINS_DIR: bundled,
+            MAX_DISABLE_BUNDLED_PLUGINS: undefined,
           },
         );
         console.log(JSON.stringify({ preparationMs: manifest.durationMs }));
@@ -808,7 +808,7 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
             const pluginRoot = path.join(bundled, "fixture-hook");
             writeFixture(
               pluginRoot,
-              "aurotrone.plugin.json",
+              "max.plugin.json",
               JSON.stringify({
                 id: "fixture-hook",
                 providers: ["fixture-provider"],
@@ -842,7 +842,7 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
             import {
               createEmptyPluginRegistry,getPluginRegistryState,withPluginRuntimeRegistryScope,
               clearActivePluginRegistry,setActivePluginRegistry,withPluginRuntimeGenerationScope,
-              createPluginMetadataSnapshot,loadAurotronePlugins,getPluginRuntimeLoadContext,
+              createPluginMetadataSnapshot,loadMaxPlugins,getPluginRuntimeLoadContext,
             } from ${JSON.stringify(
               pathToFileURL(
                 owner
@@ -874,12 +874,12 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
               },
             }});
             const unprepared = buildEmbeddedRunPayloads(input('403 fixture refusal'));
-            assert.deepEqual(unprepared,[{text:"⚠️ Couldn't sign in to the AI service. Sign in again under Models in the Aurotrone app or run \`aurotrone configure\`.\\n\\nError details: fixture refusal",isError:true}], 'an unprepared error must show sign-in guidance without provider hook policy');
+            assert.deepEqual(unprepared,[{text:"⚠️ Couldn't sign in to the AI service. Sign in again under Models in the Max app or run \`max configure\`.\\n\\nError details: fixture refusal",isError:true}], 'an unprepared error must show sign-in guidance without provider hook policy');
             assert.deepEqual(observed(),[], 'error formatting must not materialize the provider');
             let scopedPreparationRecordCount = 0;
             if (${scope === "scoped"}) {
               const scopedHook = registry.providers[0].provider.classifyFailoverReason;
-              registry = loadAurotronePlugins({config:{plugins:{allow:['fixture-hook'],entries:{'fixture-hook':{enabled:true}}}},onlyPluginIds:['fixture-hook'],activate:false});
+              registry = loadMaxPlugins({config:{plugins:{allow:['fixture-hook'],entries:{'fixture-hook':{enabled:true}}}},onlyPluginIds:['fixture-hook'],activate:false});
               const loadedOwner = registry.providers.find(entry=>entry.pluginId==='fixture-hook');
               assert(loadedOwner, 'the real loader must establish the scoped provider owner');
               loadedOwner.provider.classifyFailoverReason = scopedHook;
@@ -967,8 +967,8 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
               root,
               {
                 ...testRunnerFixtureEnv(),
-                AUROTRONE_BUNDLED_PLUGINS_DIR: bundled,
-                AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+                MAX_BUNDLED_PLUGINS_DIR: bundled,
+                MAX_DISABLE_BUNDLED_PLUGINS: undefined,
               },
             );
             console.log(result.stdout);
@@ -1041,7 +1041,7 @@ it('renders through the compiled worker before exporting dependencies',async()=>
 import {resolveSharedVitestCompilerEnv} from ${JSON.stringify(pathToFileURL(path.join(root, "scripts/lib/vitest-process-env.mts")).href)};
 import {runVitestShutdownCommand} from ${JSON.stringify(pathToFileURL(path.join(root, "test/helpers/vitest-shutdown-command.ts")).href)};
 const ownerEnv = resolveSharedVitestCompilerEnv([process.env]);
-delete ownerEnv.AUROTRONE_VITEST_OBSERVATION_DIR;
+delete ownerEnv.MAX_VITEST_OBSERVATION_DIR;
 const owner = createVitestWorkerRun(ownerEnv);
 try {
   const result = await runVitestShutdownCommand({
@@ -1078,8 +1078,8 @@ if (process.argv[1]?.endsWith("vitest-worker-compiler.mts")) {
               root,
               {
                 ...testRunnerFixtureEnv(),
-                AUROTRONE_VITEST_MAX_WORKERS: "2",
-                AUROTRONE_VITEST_OBSERVATION_DIR: observationDirectory,
+                MAX_VITEST_MAX_WORKERS: "2",
+                MAX_VITEST_OBSERVATION_DIR: observationDirectory,
                 RAYON_NUM_THREADS: "",
                 TOKIO_WORKER_THREADS: "",
                 NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import ${pathToFileURL(preload).href}`,
@@ -1648,12 +1648,12 @@ export default class {
             TMPDIR: fixture,
             TMP: fixture,
             TEMP: fixture,
-            AUROTRONE_NO_RESPAWN: "1",
+            MAX_NO_RESPAWN: "1",
           },
         );
         expect(cli.code, cli.stderr + cli.stdout).toBe(0);
         expect(cli.stdout).toContain(
-          `Aurotrone ${JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version}`,
+          `Max ${JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version}`,
         );
         const launcher = path.join(initialDirectory, "node-host-launcher.mjs");
         const capturedLauncher = fs.readFileSync(launcher);
@@ -1674,7 +1674,7 @@ export default class {
              import path from 'node:path';
              import {createRequire} from 'node:module';
              import {pathToFileURL} from 'node:url';
-             import {configureFsSafeNative,getFsSafeNativeConfig} from '@aurotrone/fs-safe/config';
+             import {configureFsSafeNative,getFsSafeNativeConfig} from '@max/fs-safe/config';
              assert.equal(getFsSafeNativeConfig().mode,'auto');
              await import(pathToFileURL(process.argv[1]));
              assert.equal(getFsSafeNativeConfig().mode,'auto');
@@ -1776,7 +1776,7 @@ export default class {
         const database = new DatabaseSync(databasePath);
         database.exec("CREATE TABLE probe(value TEXT); INSERT INTO probe VALUES ('native work');");
         database.close();
-        const childArgs = ["--aurotrone-sqlite-readonly-child", "async", databasePath];
+        const childArgs = ["--max-sqlite-readonly-child", "async", databasePath];
         const stale = await node([staleWorker, ...childArgs]);
         expect(stale.code, stale.stderr).toBe(0);
         fs.rmSync(path.dirname(JSON.parse(stale.stdout).location), { recursive: true });
@@ -1787,7 +1787,7 @@ export default class {
           fixture,
           `${privatePackage}/package.json`,
           JSON.stringify({
-            name: "@aurotrone/private-worker-fixture",
+            name: "@max/private-worker-fixture",
             private: true,
             type: "module",
             dependencies: { "worker-private-version": "1.0.0" },

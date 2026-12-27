@@ -1,4 +1,4 @@
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
 import {
   isReservedSessionRest,
   normalizeControlUiBasePath,

@@ -7,7 +7,7 @@ export type OperatorAccessDecision = Readonly<{
 }>;
 
 const decisions = resolveGlobalSingleton(
-  Symbol.for("aurotrone.operatorAccessDecision"),
+  Symbol.for("max.operatorAccessDecision"),
   (): { current?: { decision: OperatorAccessDecision; scope: unknown; call: unknown }[] } => ({}),
 );
 

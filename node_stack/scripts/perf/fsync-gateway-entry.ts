@@ -7,21 +7,21 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { isMainThread } from "node:worker_threads";
 
-assert.ok(process.env.AUROTRONE_STATE_DIR, "An isolated team-shape fixture is required");
+assert.ok(process.env.MAX_STATE_DIR, "An isolated team-shape fixture is required");
 assert.ok(
-  fs.existsSync(path.join(process.env.AUROTRONE_STATE_DIR, "team-shape-summary.json")),
+  fs.existsSync(path.join(process.env.MAX_STATE_DIR, "team-shape-summary.json")),
   "Run only against generated team-shape fixtures",
 );
 if (isMainThread) {
   Error.stackTraceLimit = 40;
-  const mediaIo = process.env.AUROTRONE_PERF_MEDIA_IO === "1";
-  const syncDelayMs = Number(process.env.AUROTRONE_PERF_FSYNC_DELAY_MS ?? 0);
+  const mediaIo = process.env.MAX_PERF_MEDIA_IO === "1";
+  const syncDelayMs = Number(process.env.MAX_PERF_FSYNC_DELAY_MS ?? 0);
   assert.ok(Number.isFinite(syncDelayMs) && syncDelayMs >= 0 && syncDelayMs <= 1000);
   const instrumentMedia = mediaIo || syncDelayMs > 0;
   const inboundDirs = new Set(
     [
-      path.resolve(process.env.AUROTRONE_STATE_DIR),
-      fs.realpathSync(process.env.AUROTRONE_STATE_DIR),
+      path.resolve(process.env.MAX_STATE_DIR),
+      fs.realpathSync(process.env.MAX_STATE_DIR),
     ].map((root) => path.join(root, "media/inbound")),
   );
   const descriptorPaths = new Map<number, string>();

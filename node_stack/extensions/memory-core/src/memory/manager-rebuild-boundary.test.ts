@@ -3,19 +3,19 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { serialize } from "node:v8";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { registerEmbeddingProvider } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/memory-core-host-engine-foundation";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { registerEmbeddingProvider } from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "./test-runtime-mocks.js";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
@@ -34,7 +34,7 @@ describe("large memory rebuild boundary", () => {
     calls = 0;
     root = tempDirs.make("memory-rebuild-boundary-");
     await fs.mkdir(path.join(root, "memory"));
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     registerEmbeddingProvider({
       id: "openai",
       transport: "remote",
@@ -59,9 +59,9 @@ describe("large memory rebuild boundary", () => {
       manager = undefined;
       const { closeAllMemorySearchManagers } = await import("./index.js");
       await closeAllMemorySearchManagers();
-      await closeAurotroneAgentDatabasesAsync();
-      closeAurotroneAgentDatabasesForTest();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxAgentDatabasesAsync();
+      closeMaxAgentDatabasesForTest();
+      await closeMaxStateDatabaseAsync();
       clearRuntimeConfigSnapshot();
       resetPluginStateStoreForTests();
       vi.unstubAllEnvs();
@@ -69,7 +69,7 @@ describe("large memory rebuild boundary", () => {
     }),
   );
   async function open(cacheEnabled: boolean) {
-    const cfg: AurotroneConfig = isolateMemoryManagerTestConfig({
+    const cfg: MaxConfig = isolateMemoryManagerTestConfig({
       memory: {
         search: {
           provider: "openai",

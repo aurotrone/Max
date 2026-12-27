@@ -1,9 +1,9 @@
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { Context, Model } from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { Context, Model } from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { withEnvAsync } from "max/plugin-sdk/test-env";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   bedrockModel,
@@ -23,7 +23,7 @@ const bedrockClientConfigs: Array<Record<string, unknown>> = [];
 const destroyBedrockClient = vi.fn();
 const ANTHROPIC_MODEL = "us.anthropic.claude-sonnet-4-6-v1";
 const NON_ANTHROPIC_MODEL = "amazon.nova-sonic-v1:0";
-const BEDROCK_RUNTIME_CONTEXT = "Aurotrone runtime context:\nTransient context";
+const BEDROCK_RUNTIME_CONTEXT = "Max runtime context:\nTransient context";
 const profileArn = (name: string, region = "us-east-1") =>
   `arn:aws:bedrock:${region}:123456789012:application-inference-profile/${name}`;
 const APP_INFERENCE_PROFILE_ARN = profileArn("my-claude-profile");
@@ -114,8 +114,8 @@ function registerWithConfig(
     },
   });
 }
-function runtimePluginConfig(config?: Record<string, unknown>): AurotroneConfig {
-  return { plugins: { entries: config ? { "amazon-bedrock": { config } } : {} } } as AurotroneConfig;
+function runtimePluginConfig(config?: Record<string, unknown>): MaxConfig {
+  return { plugins: { entries: config ? { "amazon-bedrock": { config } } : {} } } as MaxConfig;
 }
 function descriptor(id: string, overrides: Partial<Model> = {}): never {
   return { api: "openai-completions", provider: "amazon-bedrock", id, ...overrides } as never;
@@ -145,7 +145,7 @@ async function callStream(
     provider?: RegisteredProviderPlugin;
     modelId?: string;
     model?: Model;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     extraParams?: Record<string, unknown>;
     thinkingLevel?: string;
     options?: Record<string, unknown>;
@@ -501,7 +501,7 @@ describe("amazon-bedrock provider plugin", () => {
       profileTargets("anthropic.claude-fable-5", "anthropic.claude-opus-4-8"),
     );
     const longPoint = { cachePoint: { type: "default", ttl: "1h" } };
-    await withEnvAsync({ AUROTRONE_CACHE_RETENTION: "long" }, async () => {
+    await withEnvAsync({ MAX_CACHE_RETENTION: "long" }, async () => {
       for (const [options, points] of [
         [{}, [longPoint]],
         [{ cacheRetention: "short" }, [checkpoint]],

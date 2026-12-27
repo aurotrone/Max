@@ -10,27 +10,27 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
-SOURCE_ROOT="${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
+SOURCE_ROOT="${MAX_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
 
-if [ -z "${AUROTRONE_SELECTED_SHA:-}" ] && [ -n "${AUROTRONE_DOCKER_E2E_CHANNEL_SWITCH_SOURCE_SHA:-}" ]; then
-  export AUROTRONE_SELECTED_SHA="$AUROTRONE_DOCKER_E2E_CHANNEL_SWITCH_SOURCE_SHA"
+if [ -z "${MAX_SELECTED_SHA:-}" ] && [ -n "${MAX_DOCKER_E2E_CHANNEL_SWITCH_SOURCE_SHA:-}" ]; then
+  export MAX_SELECTED_SHA="$MAX_DOCKER_E2E_CHANNEL_SWITCH_SOURCE_SHA"
 fi
-aurotrone_resolve_frozen_update_channel_switch_contract "$SOURCE_ROOT"
+max_resolve_frozen_update_channel_switch_contract "$SOURCE_ROOT"
 fixture_pnpm_pin=""
-if [ "$AUROTRONE_FROZEN_TARGET_PACKAGE_TO_GIT_MODE" != in-place ]; then
+if [ "$MAX_FROZEN_TARGET_PACKAGE_TO_GIT_MODE" != in-place ]; then
   fixture_pnpm_pin="$(node "$ROOT_DIR/scripts/e2e/lib/update-channel-switch/assertions.mjs" \
-    read-source-pnpm-pin "$SOURCE_ROOT" "${AUROTRONE_SELECTED_SHA:-}")"
+    read-source-pnpm-pin "$SOURCE_ROOT" "${MAX_SELECTED_SHA:-}")"
 fi
 
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-update-channel-switch-e2e" AUROTRONE_UPDATE_CHANNEL_SWITCH_E2E_IMAGE)"
-SKIP_BUILD="${AUROTRONE_UPDATE_CHANNEL_SWITCH_E2E_SKIP_BUILD:-0}"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-update-channel-switch-e2e" MAX_UPDATE_CHANNEL_SWITCH_E2E_IMAGE)"
+SKIP_BUILD="${MAX_UPDATE_CHANNEL_SWITCH_E2E_SKIP_BUILD:-0}"
 trap 'docker_e2e_cleanup_package_tgz "${PACKAGE_TGZ:-}"' EXIT
 
-PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz update-channel-switch "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}")"
+PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz update-channel-switch "${MAX_CURRENT_PACKAGE_TGZ:-}")"
 
 docker_e2e_package_mount_args "$PACKAGE_TGZ"
-AUROTRONE_TEST_STATE_SCRIPT_B64="$(
-  node --import tsx "$ROOT_DIR/scripts/lib/aurotrone-test-state.mts" shell \
+MAX_TEST_STATE_SCRIPT_B64="$(
+  node --import tsx "$ROOT_DIR/scripts/lib/max-test-state.mts" shell \
     --label update-channel-switch \
     --scenario update-stable |
     base64 |
@@ -42,19 +42,19 @@ docker_e2e_build_or_reuse "$IMAGE_NAME" update-channel-switch "$ROOT_DIR/scripts
 echo "Running update channel switch E2E..."
 docker_e2e_run_with_harness \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
-  -e AUROTRONE_SKIP_CHANNELS=1 \
-  -e AUROTRONE_SKIP_PROVIDERS=1 \
-  -e AUROTRONE_FS_SAFE_NATIVE_CONTRACT \
-  -e AUROTRONE_E2E_GIT_CHANNEL_TIMEOUT \
-  -e "AUROTRONE_FROZEN_TARGET_UPDATE_MAIN_TAG=$AUROTRONE_FROZEN_TARGET_UPDATE_MAIN_TAG" \
-  -e "AUROTRONE_FROZEN_TARGET_PACKAGE_TO_GIT_MODE=$AUROTRONE_FROZEN_TARGET_PACKAGE_TO_GIT_MODE" \
-  -e "AUROTRONE_FROZEN_TARGET_GIT_TO_PACKAGE_MODE=$AUROTRONE_FROZEN_TARGET_GIT_TO_PACKAGE_MODE" \
-  -e "AUROTRONE_UPDATE_CHANNEL_SWITCH_FIXTURE_PNPM_PIN=$fixture_pnpm_pin" \
-  -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64" \
+  -e MAX_SKIP_CHANNELS=1 \
+  -e MAX_SKIP_PROVIDERS=1 \
+  -e MAX_FS_SAFE_NATIVE_CONTRACT \
+  -e MAX_E2E_GIT_CHANNEL_TIMEOUT \
+  -e "MAX_FROZEN_TARGET_UPDATE_MAIN_TAG=$MAX_FROZEN_TARGET_UPDATE_MAIN_TAG" \
+  -e "MAX_FROZEN_TARGET_PACKAGE_TO_GIT_MODE=$MAX_FROZEN_TARGET_PACKAGE_TO_GIT_MODE" \
+  -e "MAX_FROZEN_TARGET_GIT_TO_PACKAGE_MODE=$MAX_FROZEN_TARGET_GIT_TO_PACKAGE_MODE" \
+  -e "MAX_UPDATE_CHANNEL_SWITCH_FIXTURE_PNPM_PIN=$fixture_pnpm_pin" \
+  -e "MAX_TEST_STATE_SCRIPT_B64=$MAX_TEST_STATE_SCRIPT_B64" \
   "${DOCKER_E2E_PACKAGE_ARGS[@]}" \
   "$IMAGE_NAME" \
   bash -lc 'set -euo pipefail
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 
 export npm_config_loglevel=error
 export npm_config_fund=false
@@ -64,24 +64,24 @@ export NPM_CONFIG_PREFIX=/tmp/npm-prefix
 export PNPM_HOME=/tmp/pnpm-home
 export PATH="/tmp/npm-prefix/bin:/tmp/pnpm-home:$PATH"
 export CI=true
-export AUROTRONE_NO_ONBOARD=1
-export AUROTRONE_NO_PROMPT=1
+export MAX_NO_ONBOARD=1
+export MAX_NO_PROMPT=1
 
-package_tgz="${AUROTRONE_CURRENT_PACKAGE_TGZ:?missing AUROTRONE_CURRENT_PACKAGE_TGZ}"
-git_root="/tmp/aurotrone-git"
-git_mode="${AUROTRONE_FROZEN_TARGET_PACKAGE_TO_GIT_MODE:?missing package-to-Git contract}"
+package_tgz="${MAX_CURRENT_PACKAGE_TGZ:?missing MAX_CURRENT_PACKAGE_TGZ}"
+git_root="/tmp/max-git"
+git_mode="${MAX_FROZEN_TARGET_PACKAGE_TO_GIT_MODE:?missing package-to-Git contract}"
 mkdir -p "$git_root"
 # Build the fake git install from the packed package contents, not the checkout.
 tar -xzf "$package_tgz" -C "$git_root" --strip-components=1
 node scripts/e2e/lib/package-git-fixture.mjs prepare "$git_root"
 # Validate the package-derived fixture and prepare its generated build metadata.
 node scripts/e2e/lib/update-channel-switch/assertions.mjs prepare-git-fixture \
-  "$git_root" "$AUROTRONE_UPDATE_CHANNEL_SWITCH_FIXTURE_PNPM_PIN"
+  "$git_root" "$MAX_UPDATE_CHANNEL_SWITCH_FIXTURE_PNPM_PIN"
 # Native pnpm does not read npm_config_registry. Use the same candidate registry
 # for both lockfile generation and frozen install. npm still uses
 # the separate channel-switch registry below.
-if [ "$git_mode" != in-place ] && [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL:-}" ]; then
-  export PNPM_CONFIG_REGISTRY="$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL"
+if [ "$git_mode" != in-place ] && [ -n "${MAX_PREPUBLISH_PLUGIN_REGISTRY_URL:-}" ]; then
+  export PNPM_CONFIG_REGISTRY="$MAX_PREPUBLISH_PLUGIN_REGISTRY_URL"
 fi
 (
   cd "$git_root"
@@ -92,15 +92,15 @@ fi
     # The in-place updater needs the fixture runtime and its optional native prebuilds.
     fixture_install=(npm install --omit=dev --no-fund --no-audit)
   fi
-  if ! aurotrone_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" "${fixture_install[@]}" >/tmp/aurotrone-git-install.log 2>&1; then
-    aurotrone_e2e_print_log /tmp/aurotrone-git-install.log >&2
+  if ! max_e2e_maybe_timeout "${MAX_E2E_NPM_INSTALL_TIMEOUT:-600s}" "${fixture_install[@]}" >/tmp/max-git-install.log 2>&1; then
+    max_e2e_print_log /tmp/max-git-install.log >&2
     exit 1
   fi
 )
 node scripts/e2e/lib/update-channel-switch/assertions.mjs write-control-ui "$git_root"
 
-git config --global user.email "docker-e2e@aurotrone.local"
-git config --global user.name "Aurotrone Docker E2E"
+git config --global user.email "docker-e2e@max.local"
+git config --global user.name "Max Docker E2E"
 git config --global gc.auto 0
 git -C "$git_root" init -q
 git -C "$git_root" config gc.auto 0
@@ -115,37 +115,37 @@ fixture_sha="$(git -C "$git_root" rev-parse HEAD)"
 
 pkg_tgz_path="$package_tgz"
 
-package_install_log="/tmp/aurotrone-update-channel-switch-package-install.log"
-if ! aurotrone_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" npm install -g --prefix /tmp/npm-prefix --omit=optional "$pkg_tgz_path" >"$package_install_log" 2>&1; then
-  aurotrone_e2e_print_log "$package_install_log" >&2
+package_install_log="/tmp/max-update-channel-switch-package-install.log"
+if ! max_e2e_maybe_timeout "${MAX_E2E_NPM_INSTALL_TIMEOUT:-600s}" npm install -g --prefix /tmp/npm-prefix --omit=optional "$pkg_tgz_path" >"$package_install_log" 2>&1; then
+  max_e2e_print_log "$package_install_log" >&2
   exit 1
 fi
-package_version="$(node -p "JSON.parse(require(\"node:fs\").readFileSync(\"/tmp/npm-prefix/lib/node_modules/aurotrone/package.json\", \"utf8\")).version")"
+package_version="$(node -p "JSON.parse(require(\"node:fs\").readFileSync(\"/tmp/npm-prefix/lib/node_modules/max/package.json\", \"utf8\")).version")"
 # npm global tarball installs can retain the host platform package even with
 # --omit=optional. Relocate any such package so this lane deterministically
 # exercises the optional-free JavaScript fallback promised by that install mode.
-fs_safe_scope=/tmp/npm-prefix/lib/node_modules/aurotrone/node_modules/@aurotrone
+fs_safe_scope=/tmp/npm-prefix/lib/node_modules/max/node_modules/@max
 for platform_package in "$fs_safe_scope"/fs-safe-*; do
   if [ -d "$platform_package" ]; then
     mv "$platform_package" "$platform_package.omitted"
   fi
 done
 node scripts/docker/verify-fs-safe-native.mjs \
-  --package-root /tmp/npm-prefix/lib/node_modules/aurotrone \
+  --package-root /tmp/npm-prefix/lib/node_modules/max \
   --mode fallback
-command -v aurotrone >/dev/null
-aurotrone_e2e_enable_aurotrone_cli_timeout
+command -v max >/dev/null
+max_e2e_enable_max_cli_timeout
 # Channel switches install dependencies and swap the whole package inside the
 # container, which outgrew the ordinary per-command budget; every other CLI call
-# keeps the AUROTRONE_E2E_COMMAND_TIMEOUT default.
-git_channel_timeout="${AUROTRONE_E2E_GIT_CHANNEL_TIMEOUT:-900s}"
+# keeps the MAX_E2E_COMMAND_TIMEOUT default.
+git_channel_timeout="${MAX_E2E_GIT_CHANNEL_TIMEOUT:-900s}"
 
-registry_port_file=/tmp/aurotrone-update-channel-registry.port
-registry_log=/tmp/aurotrone-update-channel-registry.log
+registry_port_file=/tmp/max-update-channel-registry.port
+registry_log=/tmp/max-update-channel-registry.log
 registry_pid=""
 gateway_pid=""
 cleanup_registry() {
-  aurotrone_e2e_stop_process "$gateway_pid"
+  max_e2e_stop_process "$gateway_pid"
   if [ -n "$registry_pid" ]; then
     kill "$registry_pid" 2>/dev/null || true
     wait "$registry_pid" 2>/dev/null || true
@@ -154,20 +154,20 @@ cleanup_registry() {
 trap cleanup_registry EXIT
 activate_prepared_update() {
   local receipt="$1" kind="$2" target="$3"
-  local gateway_log="/tmp/aurotrone-update-channel-$kind.log"
+  local gateway_log="/tmp/max-update-channel-$kind.log"
   echo "==> activate prepared $kind release"
-  gateway_pid="$(aurotrone_e2e_start_tracked_process "$gateway_log" aurotrone gateway run --port 18789 --bind loopback --allow-unconfigured)"
-  aurotrone_e2e_wait_gateway_ready "$gateway_pid" "$gateway_log" 300 18789
+  gateway_pid="$(max_e2e_start_tracked_process "$gateway_log" max gateway run --port 18789 --bind loopback --allow-unconfigured)"
+  max_e2e_wait_gateway_ready "$gateway_pid" "$gateway_log" 300 18789
   UPDATE_JSON="$receipt" node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-activated-update "$kind" "$target"
-  aurotrone_e2e_stop_process "$gateway_pid"
+  max_e2e_stop_process "$gateway_pid"
   gateway_pid=""
 }
 rm -f "$registry_port_file"
-AUROTRONE_NPM_REGISTRY_DIST_TAGS="latest=0.0.0,beta=$package_version" \
-  AUROTRONE_NPM_REGISTRY_UPSTREAM="${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL:-https://registry.npmjs.org}" \
+MAX_NPM_REGISTRY_DIST_TAGS="latest=0.0.0,beta=$package_version" \
+  MAX_NPM_REGISTRY_UPSTREAM="${MAX_PREPUBLISH_PLUGIN_REGISTRY_URL:-https://registry.npmjs.org}" \
   node scripts/e2e/lib/plugins/npm-registry-server.mjs \
     "$registry_port_file" \
-    aurotrone \
+    max \
     "$package_version" \
     "$package_tgz" \
     >"$registry_log" 2>&1 &
@@ -177,26 +177,26 @@ for _ in $(seq 1 100); do
     break
   fi
   if ! kill -0 "$registry_pid" 2>/dev/null; then
-    aurotrone_e2e_print_log "$registry_log" >&2
+    max_e2e_print_log "$registry_log" >&2
     exit 1
   fi
   sleep 0.1
 done
 if [ ! -s "$registry_port_file" ]; then
-  aurotrone_e2e_print_log "$registry_log" >&2
+  max_e2e_print_log "$registry_log" >&2
   echo "Timed out waiting for update-channel npm fixture registry." >&2
   exit 1
 fi
 export NPM_CONFIG_REGISTRY="http://127.0.0.1:$(cat "$registry_port_file")"
 export npm_config_registry="$NPM_CONFIG_REGISTRY"
 
-aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
+max_e2e_eval_test_state_from_b64 "${MAX_TEST_STATE_SCRIPT_B64:?missing MAX_TEST_STATE_SCRIPT_B64}"
 
-export AUROTRONE_GIT_DIR="$git_root"
-export AUROTRONE_UPDATE_DEV_TARGET_REF="$fixture_sha"
+export MAX_GIT_DIR="$git_root"
+export MAX_UPDATE_DEV_TARGET_REF="$fixture_sha"
 
-echo "==> package refuses main target ($AUROTRONE_FROZEN_TARGET_UPDATE_MAIN_TAG)"
-if main_json="$(aurotrone update --tag "$AUROTRONE_FROZEN_TARGET_UPDATE_MAIN_TAG" --yes --json --no-restart)"; then
+echo "==> package refuses main target ($MAX_FROZEN_TARGET_UPDATE_MAIN_TAG)"
+if main_json="$(max update --tag "$MAX_FROZEN_TARGET_UPDATE_MAIN_TAG" --yes --json --no-restart)"; then
   echo "Unsupported package target unexpectedly succeeded." >&2
   exit 1
 fi
@@ -206,8 +206,8 @@ node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-config-channel 
 echo "==> package stable -> package beta channel"
 set +e
 # The updater packs the bare override; without a tag npm would pick latest, not the candidate.
-beta_json="$(AUROTRONE_UPDATE_PACKAGE_SPEC=aurotrone npm_config_tag=beta NPM_CONFIG_TAG=beta \
-  aurotrone update --channel beta --yes --json --no-restart)"
+beta_json="$(MAX_UPDATE_PACKAGE_SPEC=max npm_config_tag=beta NPM_CONFIG_TAG=beta \
+  max update --channel beta --yes --json --no-restart)"
 beta_status=$?
 set -e
 printf "%s\n" "$beta_json"
@@ -218,10 +218,10 @@ UPDATE_JSON="$beta_json" node scripts/e2e/lib/update-channel-switch/assertions.m
 node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-config-channel beta
 node scripts/e2e/lib/update-channel-switch/assertions.mjs \
   assert-installed-version \
-  /tmp/npm-prefix/lib/node_modules/aurotrone \
+  /tmp/npm-prefix/lib/node_modules/max \
   "$package_version"
 
-status_json="$(aurotrone update status --json)"
+status_json="$(max update status --json)"
 printf "%s\n" "$status_json"
 STATUS_JSON="$status_json" node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-status-kind package
 
@@ -229,7 +229,7 @@ assert_package_dry_run() {
   local expected_kind="$1" expected_channel="$2" selection="$3"
   shift 3
   local preview
-  preview="$(aurotrone update --dry-run --json --no-restart "$@")"
+  preview="$(max update --dry-run --json --no-restart "$@")"
   printf "%s\n" "$preview"
   UPDATE_JSON="$preview" node scripts/e2e/lib/update-channel-switch/assertions.mjs \
     assert-dry-run "$expected_kind" "$expected_channel" "$selection"
@@ -237,7 +237,7 @@ assert_package_dry_run() {
 }
 dev_channel_args=()
 echo "==> package dry-run channel and one-off tag precedence"
-aurotrone config set update.channel dev
+max config set update.channel dev
 assert_package_dry_run git dev stored
 assert_package_dry_run git dev explicit --channel dev
 assert_package_dry_run git dev explicit --channel dev --tag beta
@@ -251,11 +251,11 @@ case "$git_mode" in
   in-place | detached-preflight)
     echo "==> local edits block Git admission"
     dirty_status=0
-    dirty_json="$(aurotrone update "${dev_channel_args[@]}" --yes --json --no-restart)" || dirty_status=$?
+    dirty_json="$(max update "${dev_channel_args[@]}" --yes --json --no-restart)" || dirty_status=$?
     node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-dirty-exit "$dirty_status"
     UPDATE_JSON="$dirty_json" node scripts/e2e/lib/update-channel-switch/assertions.mjs \
       assert-dirty-update "$git_root" "$fixture_sha" "$git_mode"
-    status_json="$(aurotrone update status --json)"
+    status_json="$(max update status --json)"
     STATUS_JSON="$status_json" node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-status-kind package
     rm -- "$git_root/operator-update-notes.tmp"
     if [ "$git_mode" = in-place ]; then
@@ -273,7 +273,7 @@ esac
 
 echo "==> package -> git dev channel"
 set +e
-dev_json="$(AUROTRONE_E2E_COMMAND_TIMEOUT="$git_channel_timeout" aurotrone update "${dev_channel_args[@]}" --yes --json)"
+dev_json="$(MAX_E2E_COMMAND_TIMEOUT="$git_channel_timeout" max update "${dev_channel_args[@]}" --yes --json)"
 dev_status=$?
 set -e
 printf "%s\n" "$dev_json"
@@ -287,28 +287,28 @@ else
 fi
 if [ "$git_mode" != in-place ]; then
   node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-detached-switch \
-    "$git_root" "$AUROTRONE_STATE_DIR/git-install/aurotrone" "$fixture_sha" "$git_mode"
+    "$git_root" "$MAX_STATE_DIR/git-install/max" "$fixture_sha" "$git_mode"
 fi
 node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-runtime-staging-clean "$git_root"
 node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-config-channel dev
 
-status_json="$(aurotrone update status --json)"
+status_json="$(max update status --json)"
 printf "%s\n" "$status_json"
 STATUS_JSON="$status_json" node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-status-kind git
 
 echo "==> git -> package stable channel"
 set +e
-stable_json="$(AUROTRONE_E2E_COMMAND_TIMEOUT="$git_channel_timeout" aurotrone update --channel stable --tag "$pkg_tgz_path" --yes --json --no-restart)"
+stable_json="$(MAX_E2E_COMMAND_TIMEOUT="$git_channel_timeout" max update --channel stable --tag "$pkg_tgz_path" --yes --json --no-restart)"
 stable_status=$?
 set -e
 printf "%s\n" "$stable_json"
-if [ "${AUROTRONE_FROZEN_TARGET_GIT_TO_PACKAGE_MODE:?missing Git-to-package contract}" = refuse ]; then
+if [ "${MAX_FROZEN_TARGET_GIT_TO_PACKAGE_MODE:?missing Git-to-package contract}" = refuse ]; then
   # The resident launcher keeps the Git install; the switch must not happen.
   UPDATE_JSON="$stable_json" node scripts/e2e/lib/update-channel-switch/assertions.mjs \
     assert-owner-refusal "$stable_status" "--channel stable"
   node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-runtime-staging-clean "$git_root"
   node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-config-channel dev
-  status_json="$(aurotrone update status --json)"
+  status_json="$(max update status --json)"
   printf "%s\n" "$status_json"
   STATUS_JSON="$status_json" node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-status-kind git
   echo "OK"
@@ -317,7 +317,7 @@ fi
 if [ "$stable_status" -ne 0 ]; then
   exit "$stable_status"
 fi
-if [ "$AUROTRONE_FROZEN_TARGET_GIT_TO_PACKAGE_MODE" = release ]; then
+if [ "$MAX_FROZEN_TARGET_GIT_TO_PACKAGE_MODE" = release ]; then
   activate_prepared_update "$stable_json" package "$package_version"
 else
   UPDATE_JSON="$stable_json" node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-update stable
@@ -325,7 +325,7 @@ fi
 node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-runtime-staging-clean "$git_root"
 node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-config-channel stable
 
-status_json="$(aurotrone update status --json)"
+status_json="$(max update status --json)"
 printf "%s\n" "$status_json"
 STATUS_JSON="$status_json" node scripts/e2e/lib/update-channel-switch/assertions.mjs assert-status-kind package
 

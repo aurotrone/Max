@@ -1,4 +1,4 @@
-import { normalizeNullableString as normalizeString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeNullableString as normalizeString } from "@max/normalization-core/string-coerce";
 import { validateApprovalPresentation } from "../../packages/gateway-protocol/src/approval-result-validators.js";
 import { isWellFormedApprovalId } from "../../packages/gateway-protocol/src/schema/approval-id.js";
 import type { ApprovalPresentation } from "../../packages/gateway-protocol/src/schema/approvals.js";
@@ -12,10 +12,10 @@ import {
   getNodeSqliteKysely,
 } from "../infra/kysely-sync.js";
 import {
-  type AurotroneStateDatabaseOptions,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  type MaxStateDatabaseOptions,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { LEGACY_TWO_KIND_CREATE_SQL } from "../state/operator-approval-schema.test-support.js";
 import type {
   GetOperatorApprovalResult,
@@ -253,7 +253,7 @@ function decodeOperatorApprovalRow(row: OperatorApprovalRow): OperatorApprovalRe
 }
 
 function selectOperatorApprovalRow(
-  database: ReturnType<typeof openAurotroneStateDatabase>,
+  database: ReturnType<typeof openMaxStateDatabase>,
   id: string,
 ): OperatorApprovalRow | undefined {
   const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(database.db);
@@ -264,7 +264,7 @@ function selectOperatorApprovalRow(
 }
 
 function selectOperatorApprovalRowByLocator(
-  database: ReturnType<typeof openAurotroneStateDatabase>,
+  database: ReturnType<typeof openMaxStateDatabase>,
   locator: string,
 ): OperatorApprovalRow | undefined {
   const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(database.db);
@@ -291,7 +291,7 @@ function matchesExpectedApprovalOwner(params: {
 }
 
 function denyCorruptPendingRow(params: {
-  database: ReturnType<typeof openAurotroneStateDatabase>;
+  database: ReturnType<typeof openMaxStateDatabase>;
   id: string;
   nowMs: number;
   createdAtMs: number;
@@ -317,7 +317,7 @@ function denyCorruptPendingRow(params: {
 }
 
 function expirePendingRow(params: {
-  database: ReturnType<typeof openAurotroneStateDatabase>;
+  database: ReturnType<typeof openMaxStateDatabase>;
   id: string;
   nowMs: number;
   createdAtMs: number;
@@ -356,10 +356,10 @@ export function getOperatorApprovalDetailed(params: {
   id: string;
   allowTransportRef?: boolean;
   nowMs?: number;
-  databaseOptions?: AurotroneStateDatabaseOptions;
+  databaseOptions?: MaxStateDatabaseOptions;
 }): GetOperatorApprovalResult {
   const locator = requireApprovalId(params.id);
-  return runAurotroneStateWriteTransaction((database) => {
+  return runMaxStateWriteTransaction((database) => {
     const nowMs = params.nowMs ?? Date.now();
     let row = params.allowTransportRef
       ? selectOperatorApprovalRowByLocator(database, locator)
@@ -390,7 +390,7 @@ export function resolveOperatorApproval(params: {
   expectedKind?: OperatorApprovalKind;
   runtimeEpoch?: string;
   nowMs?: number;
-  databaseOptions?: AurotroneStateDatabaseOptions;
+  databaseOptions?: MaxStateDatabaseOptions;
 }): ResolveOperatorApprovalResult {
   const id = requireApprovalId(params.id);
   const resolverId = normalizeString(params.resolver.id);
@@ -398,7 +398,7 @@ export function resolveOperatorApproval(params: {
     params.runtimeEpoch === undefined
       ? undefined
       : requireString(params.runtimeEpoch, "operator approval runtime epoch");
-  return runAurotroneStateWriteTransaction((database) => {
+  return runMaxStateWriteTransaction((database) => {
     const nowMs = params.nowMs ?? Date.now();
     let row = selectOperatorApprovalRow(database, id);
     if (!row) {

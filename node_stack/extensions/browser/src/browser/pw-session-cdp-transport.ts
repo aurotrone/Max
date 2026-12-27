@@ -1,10 +1,10 @@
 import type { lookup as dnsLookupCb } from "node:dns";
-import { runExec } from "aurotrone/plugin-sdk/process-runtime";
-import { isWSL2Sync } from "aurotrone/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
-import { asOptionalRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
-import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+import { runExec } from "max/plugin-sdk/process-runtime";
+import { isWSL2Sync } from "max/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/security-runtime";
+import { asOptionalRecord, readStringField } from "max/plugin-sdk/string-coerce-runtime";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
+import { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import type { Browser, ConnectOverCDPTransport } from "playwright-core";
 import { cdpNetworkLogs, createCdpNetworkLog } from "./cdp-network-log.js";
 import {

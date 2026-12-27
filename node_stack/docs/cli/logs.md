@@ -1,12 +1,12 @@
 ---
-summary: "CLI reference for `aurotrone logs` (tail gateway logs via RPC)"
+summary: "CLI reference for `max logs` (tail gateway logs via RPC)"
 read_when:
   - You need to tail Gateway logs remotely (without SSH)
   - You want JSON log lines for tooling
 title: "Logs"
 ---
 
-# `aurotrone logs`
+# `max logs`
 
 Tail Gateway file logs over RPC. Works in remote mode.
 
@@ -35,7 +35,7 @@ Polling intervals larger than 2,147,000,000 ms are capped at that value to avoid
 ## Shared Gateway RPC options
 
 - `--url <url>`: Gateway WebSocket URL
-- `--port <port>`: select a local Gateway port, overriding the configured remote URL and `AUROTRONE_GATEWAY_URL`; cannot be combined with `--url`
+- `--port <port>`: select a local Gateway port, overriding the configured remote URL and `MAX_GATEWAY_URL`; cannot be combined with `--url`
 - `--token <token>`: Gateway token
 - `--password <password>`: Gateway password
 - `--timeout <ms>`: timeout in ms (default `30000`)
@@ -48,37 +48,37 @@ Passing `--url` skips auto-applied config credentials; include `--token` or `--p
 ## Examples
 
 ```bash
-aurotrone logs
-aurotrone logs --follow
-aurotrone --dev logs --follow
-aurotrone --profile work logs --follow
-aurotrone logs --follow --interval 2000
-aurotrone logs --limit 500 --max-bytes 500000
-aurotrone logs --json
-aurotrone logs --plain
-aurotrone logs --no-color
-aurotrone logs --utc
-aurotrone logs --follow --local-time
-aurotrone logs --port 19083 --json
-aurotrone logs --url ws://127.0.0.1:18789 --token "$AUROTRONE_GATEWAY_TOKEN"
-aurotrone logs --url ws://127.0.0.1:18789 --password "$AUROTRONE_GATEWAY_PASSWORD"
+max logs
+max logs --follow
+max --dev logs --follow
+max --profile work logs --follow
+max logs --follow --interval 2000
+max logs --limit 500 --max-bytes 500000
+max logs --json
+max logs --plain
+max logs --no-color
+max logs --utc
+max logs --follow --local-time
+max logs --port 19083 --json
+max logs --url ws://127.0.0.1:18789 --token "$MAX_GATEWAY_TOKEN"
+max logs --url ws://127.0.0.1:18789 --password "$MAX_GATEWAY_PASSWORD"
 ```
 
 In text output (default and `--plain`), terminal control characters inside log text, such as ANSI escape sequences, are removed, and embedded line breaks and tabs print as `\n`, `\r`, and `\t` so one record stays on one line. `--json` output is unchanged.
 
 The command discovers the active file through the Gateway; local recovery uses
 the same log-path resolver. Default files live under the selected state
-directory's `logs/` directory, so `AUROTRONE_STATE_DIR` also isolates logs.
+directory's `logs/` directory, so `MAX_STATE_DIR` also isolates logs.
 See [log locations and upgrade guidance](/gateway/logging#where-logs-live).
 The selected root profile matches the Gateway's rolling file: the default
-profile uses `aurotrone-YYYY-MM-DD.log`, while named profiles use
-`aurotrone-<profile>-YYYY-MM-DD.log` (for example,
-`aurotrone-dev-YYYY-MM-DD.log`).
+profile uses `max-YYYY-MM-DD.log`, while named profiles use
+`max-<profile>-YYYY-MM-DD.log` (for example,
+`max-dev-YYYY-MM-DD.log`).
 
 ## Fallback and recovery behavior
 
-- If local configuration cannot be read or parsed, `aurotrone logs` reads local file logs and warns with `aurotrone doctor --fix` guidance. This recovery also works with `--follow`; explicit URL targets retain their authentication requirements.
-- If the implicit local loopback Gateway asks for pairing, closes during connect, or times out before `logs.tail` answers, `aurotrone logs` falls back to the configured Gateway file log automatically. Explicit `--url` targets never use this fallback.
+- If local configuration cannot be read or parsed, `max logs` reads local file logs and warns with `max doctor --fix` guidance. This recovery also works with `--follow`; explicit URL targets retain their authentication requirements.
+- If the implicit local loopback Gateway asks for pairing, closes during connect, or times out before `logs.tail` answers, `max logs` falls back to the configured Gateway file log automatically. Explicit `--url` targets never use this fallback.
 - `--follow` does not fall back to that configured file after an implicit local Gateway RPC failure — a stale side-by-side file could mislead a live tail. On Linux it instead uses the active user-systemd Gateway journal by PID when available (prints the selected source); otherwise it keeps retrying the live Gateway.
 - During `--follow`, transient disconnects (WebSocket close, timeout, connection drop) trigger automatic reconnection with exponential backoff: up to 8 retries, capped at 30s between attempts. A warning prints to stderr on each retry, and a `[logs] gateway reconnected` notice prints once a poll succeeds. In `--json` mode both are emitted as `{"type":"notice"}` records on stderr. Authentication and invalid target errors still exit immediately.
 - In `--follow --json` mode, log-source transitions are emitted as `{"type":"meta"}` records. Track cursors per `sourceKind`: a stream can move from Gateway file output (`sourceKind: "file"`) to local journal fallback (`sourceKind: "journal"`, `localFallback: true`, with `service.pid`/`service.unit`) and back to Gateway file output after recovery. Do not assume one stable source or cursor for the whole session, and tolerate overlapping lines when recovery replays the Gateway file cursor.

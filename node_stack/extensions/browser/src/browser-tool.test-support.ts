@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, vi } from "vitest";
 import type { BrowserActionPathResult } from "./browser/client-actions-types.js";
 
@@ -9,14 +9,14 @@ const { mockResult, defaultBrowserConfig, downloadResult, observation } = vi.hoi
     enabled: true,
     controlPort: 18791,
     profiles: {},
-    defaultProfile: "aurotrone",
+    defaultProfile: "max",
     actionTimeoutMs: 60_000,
   }),
   downloadResult: (filename: string) => ({
     ok: true,
     targetId: "tab-1",
     download: {
-      path: `/tmp/aurotrone/downloads/${filename}`,
+      path: `/tmp/max/downloads/${filename}`,
     },
   }),
 }));
@@ -97,7 +97,7 @@ const browserConfigMocks = vi.hoisted(() => ({
     if (!profile) {
       return null;
     }
-    const driver = profile.driver === "existing-session" ? "existing-session" : "aurotrone";
+    const driver = profile.driver === "existing-session" ? "existing-session" : "max";
     const existing = driver === "existing-session";
     return {
       name,
@@ -118,7 +118,7 @@ const browserConfigMocks = vi.hoisted(() => ({
 vi.mock("./browser/config.js", () => browserConfigMocks);
 
 const browserHostAvailabilityMocks = vi.hoisted(() => ({
-  isBrowserHostAvailable: vi.fn<(_config: AurotroneConfig, _profileName?: string) => boolean>(
+  isBrowserHostAvailable: vi.fn<(_config: MaxConfig, _profileName?: string) => boolean>(
     () => false,
   ),
 }));
@@ -141,13 +141,13 @@ const configMocks = vi.hoisted(() => ({
   loadConfig: vi.fn<
     () => {
       browser: Record<string, unknown>;
-      gateway?: AurotroneConfig["gateway"];
+      gateway?: MaxConfig["gateway"];
       agents?: { defaults?: { imageMaxDimensionPx?: number } };
     }
   >(() => ({ browser: {} })),
 }));
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: configMocks.loadConfig,
 }));
 
@@ -171,23 +171,23 @@ const toolCommonMocks = vi.hoisted(() => ({
     source: "gateway-host",
   })),
   imageResultFromFile:
-    vi.fn<typeof import("aurotrone/plugin-sdk/channel-actions").imageResultFromFile>(),
+    vi.fn<typeof import("max/plugin-sdk/channel-actions").imageResultFromFile>(),
   describeImageFile: vi.fn(async () => ({ text: undefined, decision: { outcome: "skipped" } })),
-  stageBrowserScreenshotForSharing: vi.fn(async () => "/tmp/aurotrone-media/outbound/share.png"),
+  stageBrowserScreenshotForSharing: vi.fn(async () => "/tmp/max-media/outbound/share.png"),
 }));
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>()),
+vi.mock("max/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/agent-harness-runtime")>()),
   callGatewayTool: gatewayMocks.callGatewayTool,
   readGatewayToolOperatorScopes: gatewayMocks.readGatewayToolOperatorScopes,
   hasGatewayToolRoutingContext: gatewayMocks.hasGatewayToolRoutingContext,
   listNodes: nodesUtilsMocks.listNodes,
 }));
-vi.mock("aurotrone/plugin-sdk/channel-actions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-actions")>()),
+vi.mock("max/plugin-sdk/channel-actions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-actions")>()),
   imageResultFromFile: toolCommonMocks.imageResultFromFile,
 }));
-vi.mock("aurotrone/plugin-sdk/media-understanding-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-understanding-runtime")>()),
+vi.mock("max/plugin-sdk/media-understanding-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/media-understanding-runtime")>()),
   describeImageFile: toolCommonMocks.describeImageFile,
 }));
 
@@ -233,7 +233,7 @@ export function resetBrowserToolMocks() {
     decision: { outcome: "skipped" },
   });
   toolCommonMocks.stageBrowserScreenshotForSharing.mockResolvedValue(
-    "/tmp/aurotrone-media/outbound/share.png",
+    "/tmp/max-media/outbound/share.png",
   );
   toolCommonMocks.fetchBrowserJson.mockReset().mockResolvedValue({
     ok: true,

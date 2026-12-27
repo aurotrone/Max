@@ -8,15 +8,15 @@ import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/sess
 import { registerSessionMaintenancePreserveKeysProvider } from "../config/sessions/store-maintenance-preserve.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { hasAurotroneAgentDatabaseAsyncResources } from "../state/aurotrone-agent-db-resources.js";
+import { hasMaxAgentDatabaseAsyncResources } from "../state/max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import {
   buildChannelInboundEventContext,
   buildChannelTurnContext,
@@ -87,12 +87,12 @@ function replyFixture() {
 describe("channel-inbound public helpers", () => {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
-      await closeAurotroneAgentDatabasesAsync();
-      closeAurotroneAgentDatabasesForTest();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxAgentDatabasesAsync();
+      closeMaxAgentDatabasesForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       cleanup();
-      expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(false);
+      expect(hasMaxAgentDatabaseAsyncResources()).toBe(false);
     }),
   );
 
@@ -155,7 +155,7 @@ describe("channel-inbound public helpers", () => {
   it("dispatches a published inbound event without waiting for automatic session maintenance", async ({
     signal,
   }) => {
-    const storePath = `${tempDirs.make("aurotrone-channel-inbound-maintenance-")}/sessions.json`;
+    const storePath = `${tempDirs.make("max-channel-inbound-maintenance-")}/sessions.json`;
     const staleSessionKey = "agent:main:published-inbound-stale";
     const activeSessionKey = "agent:main:test:peer";
     replaceSessionEntrySync(

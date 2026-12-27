@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import path from "node:path";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   SYSTEM_RUN_EXECUTION_CONTEXT_CAPABILITY,
   type SystemRunExecutionContext,
@@ -37,7 +37,7 @@ import {
   resolveShellWrapperTransportArgv,
 } from "../infra/exec-wrapper-resolution.js";
 import { buildNodeShellCommand } from "../infra/node-shell.js";
-import { buildExecRoutingEnv } from "../infra/aurotrone-exec-env.js";
+import { buildExecRoutingEnv } from "../infra/max-exec-env.js";
 import {
   parsePreparedSystemRunPayload,
   type PreparedRunExecPolicy,
@@ -685,7 +685,7 @@ export async function analyzeNodeApprovalRequirement(params: {
     obsoleteGeneratedApprovalCount > 0
   ) {
     params.request.warnings.push(
-      `${obsoleteGeneratedApprovalCount} older generated exec ${obsoleteGeneratedApprovalCount === 1 ? "rule is" : "rules are"} inactive for this agent on the node because they are not tied to a working directory. Run "aurotrone doctor --fix" on the node, then rerun the workflow and choose "Always allow here".`,
+      `${obsoleteGeneratedApprovalCount} older generated exec ${obsoleteGeneratedApprovalCount === 1 ? "rule is" : "rules are"} inactive for this agent on the node because they are not tied to a working directory. Run "max doctor --fix" on the node, then rerun the workflow and choose "Always allow here".`,
     );
   }
   const autoReviewEligibility = resolveNodeAutoApprovalEligibility({

@@ -53,7 +53,7 @@ export function publicationSourceEnv(
     PUBLICATION_TARGET_CONTEXT: "release/2026.9.9",
     PUBLICATION_TOOLING_JSON: JSON.stringify(TRUSTED_MAIN),
     PUBLICATION_TARGET_SHA: TARGET_SHA,
-    GITHUB_REPOSITORY: "aurotrone/aurotrone",
+    GITHUB_REPOSITORY: "max/Max",
     GITHUB_REF: "refs/heads/release-ci/tooling",
     GITHUB_SHA: SHA,
     GITHUB_RUN_ID: "77",
@@ -66,7 +66,7 @@ export function collectorEnv(overrides: NodeJS.ProcessEnv) {
   return {
     ...process.env,
     GITHUB_REF_NAME: "release-ci/tooling",
-    GITHUB_REPOSITORY: "aurotrone/aurotrone",
+    GITHUB_REPOSITORY: "max/Max",
     GITHUB_RUN_ATTEMPT: "2",
     GITHUB_RUN_ID: "77",
     GITHUB_SHA: SHA,
@@ -89,7 +89,7 @@ export function candidateRequestInput(overrides: Record<string, unknown> = {}) {
   return fullReleaseCandidateRequestInput({
     targetSha: TARGET_SHA,
     toolingSha: SHA,
-    upgradeSurvivorBaseline: "aurotrone@latest",
+    upgradeSurvivorBaseline: "max@latest",
     ...overrides,
   });
 }
@@ -173,7 +173,7 @@ export function githubRun(
     head_sha: planned.workflowSha,
     id: 101,
     path: ".github/workflows/ci.yml",
-    repository: { full_name: "aurotrone/aurotrone" },
+    repository: { full_name: "max/Max" },
     run_attempt: 1,
     status: "completed",
     triggering_actor: { login: "github-actions[bot]" },
@@ -219,7 +219,7 @@ export function executionPlan(
   const expected = {
     parentRunAttempt: 1,
     parentRunId: "77",
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     targetSha: TARGET_SHA,
     ...WORKFLOW,
     ...(candidateRequest === undefined ? {} : { candidateRequest }),
@@ -241,8 +241,8 @@ export function reusedEvidenceChildren() {
   return [
     ["normalCi", "101", "CI"],
     ["pluginPrerelease", "202", "Plugin Prerelease"],
-    ["releaseChecks", "303", "Aurotrone Release Checks"],
-    ["productPerformance", "505", "Aurotrone Performance"],
+    ["releaseChecks", "303", "Max Release Checks"],
+    ["productPerformance", "505", "Max Performance"],
   ].map(([role, runId, name]) => ({
     displayTitle: `${name} full-release-validation-99-1`,
     headBranch: "release-ci/tooling",
@@ -265,7 +265,7 @@ export function sourceFact(overrides: Partial<PublicationSourceRequest> = {}) {
     request.validationPurpose === "publish"
       ? {
           version: "2026.9.9",
-          packages: [{ name: "aurotrone", version: "2026.9.9", targets: ["npm"] }],
+          packages: [{ name: "max", version: "2026.9.9", targets: ["npm"] }],
           platforms: [],
         }
       : null,
@@ -281,7 +281,7 @@ export function registryRecord(source = sourceFact()) {
     collectionCompletedAt: time,
     npm: [
       {
-        name: "aurotrone",
+        name: "max",
         version: "2026.9.9",
         required: true,
         observedAt: time,

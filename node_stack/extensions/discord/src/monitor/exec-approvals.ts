@@ -2,16 +2,16 @@ import { ComponentType } from "discord-api-types/v10";
 import {
   resolveApprovalOverGateway,
   type ApprovalResolveResult,
-} from "aurotrone/plugin-sdk/approval-gateway-runtime";
-import type { PendingApprovalView } from "aurotrone/plugin-sdk/approval-handler-runtime";
+} from "max/plugin-sdk/approval-gateway-runtime";
+import type { PendingApprovalView } from "max/plugin-sdk/approval-handler-runtime";
 import {
   formatApprovalDecisionLabel,
   type ExecApprovalDecision,
-} from "aurotrone/plugin-sdk/approval-runtime";
+} from "max/plugin-sdk/approval-runtime";
 import type {
   DiscordExecApprovalConfig,
-  AurotroneConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
+  MaxConfig,
+} from "max/plugin-sdk/config-contracts";
 import { DISCORD_APPROVAL_DECISIONS, parseExecApprovalData } from "../approval-custom-id.js";
 import {
   DISCORD_APPROVAL_ALLOWED_MENTIONS,
@@ -141,7 +141,7 @@ export function createExecApprovalButton(
           await interaction.followUp({
             content:
               result.reason === "not-found"
-                ? "Aurotrone couldn't apply this decision. Open the Control UI to see pending approvals."
+                ? "Max couldn't apply this decision. Open the Control UI to see pending approvals."
                 : `Failed to submit approval decision for **${decisionLabel}**. The request may have expired or already been resolved.`,
             ephemeral: true,
           });
@@ -184,7 +184,7 @@ export function createExecApprovalButton(
 }
 
 export function createDiscordExecApprovalButtonContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   config: DiscordExecApprovalConfig;
 }): ExecApprovalButtonContext {

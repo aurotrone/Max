@@ -84,7 +84,7 @@ vi.mock("../../daemon/service.js", async (original) => ({
               kind === "node" ? "node" : "gateway",
             ],
             ...(facts.serviceStateDir
-              ? { environment: { AUROTRONE_STATE_DIR: facts.serviceStateDir } }
+              ? { environment: { MAX_STATE_DIR: facts.serviceStateDir } }
               : {}),
           }
         : null;
@@ -100,7 +100,7 @@ vi.mock("../../infra/gateway-lock-process.js", async (original) => ({
   ...(await original<typeof LockProcessModule>()),
   readGatewayLockProcessCmdline: () =>
     facts.opaque
-      ? ["aurotrone-gateway"]
+      ? ["max-gateway"]
       : [process.execPath, path.join(facts.liveRoot, "dist/index.js"), "gateway"],
 }));
 vi.mock("./update-command-immutable.js", async (original) => ({
@@ -157,7 +157,7 @@ async function packageAt(root: string) {
   await fs.mkdir(path.join(root, "dist"), { recursive: true });
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: "1.0.0" }),
+    JSON.stringify({ name: "max", version: "1.0.0" }),
   );
   await fs.writeFile(path.join(root, "dist/index.js"), "");
 }
@@ -173,7 +173,7 @@ afterEach(async () => {
   await home.restore();
 });
 const options = () => ({ run: { runId: "routing-test", env: process.env } });
-async function converted(relativeSlot = "aurotrone") {
+async function converted(relativeSlot = "max") {
   const prefix = resolvePrefix();
   const selected = path.join(prefix, "releases", "selected", relativeSlot);
   await packageAt(selected);
@@ -196,9 +196,9 @@ it.each(["stable", "beta"] as const)(
     facts.kind = "git";
     for (const resident of [false, true]) {
       if (resident) {
-        await converted("lib/node_modules/aurotrone");
+        await converted("lib/node_modules/max");
       }
-      await updateCommand({ ...options(), channel, tag: "./aurotrone.tgz", restart: false });
+      await updateCommand({ ...options(), channel, tag: "./max.tgz", restart: false });
       expect(release).toHaveBeenLastCalledWith(
         expect.objectContaining({ channel, tag: expect.any(String), restart: false }),
       );
@@ -210,7 +210,7 @@ it.each(["stable", "beta"] as const)(
 it("uses the first-switch preparer for requested or saved dev, but not for a one-run package tag", async () => {
   facts.storedChannel = "dev";
   const ref = "a".repeat(40);
-  vi.stubEnv("AUROTRONE_UPDATE_DEV_TARGET_REF", ref);
+  vi.stubEnv("MAX_UPDATE_DEV_TARGET_REF", ref);
   try {
     const intent = expect.objectContaining({ devTarget: { mode: "detached", ref } });
     await updateCommand({ ...options(), restart: false });
@@ -262,7 +262,7 @@ async function unstartedTrial(patch: Partial<Trial> = {}) {
     v: 2,
     runId: run.runId,
     phase: "pending",
-    target: "releases/staged/aurotrone",
+    target: "releases/staged/max",
     previous: facts.root,
     version: "1.0.1",
     createdAt: 0,
@@ -383,7 +383,7 @@ it.each([
   ["a newer trial", "Another Gateway update now owns this installation and was left in place"],
   [
     "a running update",
-    "If Aurotrone still runs from the same package path, run aurotrone update again with a release that includes this fix to retire it. Otherwise, check aurotrone update status before starting a Gateway.",
+    "If Max still runs from the same package path, run max update again with a release that includes this fix to retire it. Otherwise, check max update status before starting a Gateway.",
   ],
 ] as const)("leaves %s in place after the package commits", async (name, warning) => {
   facts.gateway = false;
@@ -449,7 +449,7 @@ it.each(["moved", "missing"] as const)(
   async (kind) => {
     facts.gateway = false;
     facts.node = true;
-    const previous = path.join(path.dirname(facts.root), "aurotrone@0.9.0");
+    const previous = path.join(path.dirname(facts.root), "max@0.9.0");
     if (kind === "moved") {
       await packageAt(previous);
     }
@@ -463,7 +463,7 @@ it.each(["moved", "missing"] as const)(
 it.each([
   ["a Gateway definition", { gateway: true }, {}],
   ["a started trial", {}, { phase: "trial", attempts: 1 }],
-  ["another installation", {}, { previous: "/elsewhere/aurotrone" }],
+  ["another installation", {}, { previous: "/elsewhere/max" }],
   ["a serving release slot", { slot: true }, {}],
 ] as const)("does not admit a trial for %s", async (_name, host, patch) => {
   facts.gateway = "gateway" in host;
@@ -482,7 +482,7 @@ it("refuses a recently active trial before the swap until Doctor treats it as ab
   const trial = await unstartedTrial();
   const refusal = () => admitNodeOnlyTrialRetirement(trial);
   expect(refusal).toThrow(UpdatePreMutationError);
-  expect(refusal).toThrow(/run aurotrone update again after \d{4}-/);
+  expect(refusal).toThrow(/run max update again after \d{4}-/);
   expect(await readTrial()).toEqual(trial);
   expect(getUpdateRun(trial.runId)).toMatchObject({ status: "running" });
   vi.spyOn(Date, "now").mockReturnValue(Date.now() + ABANDONED_UPDATE_RUN_MS + 1_000);
@@ -556,7 +556,7 @@ it.each(["requested", "stored"] as const)(
   },
 );
 
-it.each(["1.2.3", "beta", "./aurotrone.tgz", "npm:aurotrone@1.2.3"])(
+it.each(["1.2.3", "beta", "./max.tgz", "npm:max@1.2.3"])(
   "keeps documented package target %s on its release owner",
   async (tag) => {
     await updateCommand({ ...options(), tag, restart: false });
@@ -577,7 +577,7 @@ it("does not redirect an implicit Git update because a package channel was saved
 it.each([
   ["v2026.12.7", "v2026.12.7"],
   ["latest", undefined],
-  ["aurotrone@latest", undefined],
+  ["max@latest", undefined],
   ["_next", undefined],
   ["2026.12.7.tgz", undefined],
 ])("passes only exact release pins to the Git updater (%s)", async (tag, expected) => {
@@ -647,10 +647,10 @@ it.each(["missing", "existing"])(
     facts.serviceRoot = other;
     facts.serviceStateDir = path.join(home.home, "owner-state");
     facts.liveRoot = facts.root;
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(home.home, "custom-state") };
+    const env = { ...process.env, MAX_STATE_DIR: path.join(home.home, "custom-state") };
     if (state === "existing") {
       await fs.mkdir(facts.serviceStateDir);
-      await fs.mkdir(env.AUROTRONE_STATE_DIR);
+      await fs.mkdir(env.MAX_STATE_DIR);
     }
     await expect(checkUpdateInstallationSlot(facts.root, env)).resolves.toBeUndefined();
   },
@@ -683,7 +683,7 @@ it.each(["shared", "other device", "unknown inode"] as const)(
       }
       return result;
     });
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     const check = checkUpdateInstallationSlot(facts.root, env);
     if (identity === "shared") {
       await expect(check).rejects.toThrow(
@@ -701,7 +701,7 @@ it("still refuses a foreign root when the unit serves the same state directory",
   const stateDir = path.join(home.home, "custom-state");
   facts.serviceRoot = other;
   facts.serviceStateDir = stateDir;
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   await expect(checkUpdateInstallationSlot(facts.root, env)).rejects.toThrow(
     "not the invoking installation",
   );

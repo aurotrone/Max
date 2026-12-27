@@ -1,5 +1,5 @@
 {
-  "name": "@aurotrone/tool-call-repair",
+  "name": "@max/tool-call-repair",
   "version": "0.0.0-private",
   "private": true,
   "type": "module",
@@ -7,6 +7,6 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@aurotrone/normalization-core": "workspace:*"
+    "@max/normalization-core": "workspace:*"
   }
 }

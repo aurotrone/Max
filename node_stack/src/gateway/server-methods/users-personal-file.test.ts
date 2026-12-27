@@ -15,7 +15,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { trackAsyncWork } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import type {
@@ -24,7 +24,7 @@ import type {
   UserProfileIdentity,
 } from "../../state/user-profiles.types.js";
 import { createGatewayMethodRegistry } from "../methods/registry.js";
-import { setAurotroneIdTunnelPrincipalLookup } from "../aurotrone-id/tunnel-principal.js";
+import { setMaxIdTunnelPrincipalLookup } from "../max-id/tunnel-principal.js";
 import { prepareGatewayOperatorRunAuthority } from "../operator-run-authority.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
 import type { GatewayClient } from "./client-types.js";
@@ -130,14 +130,14 @@ vi.mock("../../infra/fs-safe.js", async (importOriginal) => {
 });
 
 afterEach(() => {
-  setAurotroneIdTunnelPrincipalLookup(undefined);
+  setMaxIdTunnelPrincipalLookup(undefined);
   clearRuntimeConfigSnapshot();
 });
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 let workspace: string;
 let client: GatewayClient;
 let connected: boolean;
-let config: AurotroneConfig;
+let config: MaxConfig;
 let controller: AbortController;
 
 beforeEach(async () => {
@@ -192,11 +192,11 @@ describe("personal USER.md self-service", () => {
   function toolTurn(scopes = ["operator.read"]) {
     client.connect.scopes = scopes;
     const sessionKey = "agent:main:dashboard:someone-elses-project";
-    const principal = client.internal?.aurotroneIdPrincipal;
+    const principal = client.internal?.maxIdPrincipal;
     const authority = createTestOperatorAuthority({
       profileId: "alice-alias",
       scopes,
-      aurotroneIdPrincipal: principal,
+      maxIdPrincipal: principal,
       readCurrentRoleFacts: principal ? () => ({ assignedRole: state.role }) : undefined,
     });
     client = {
@@ -243,7 +243,7 @@ describe("personal USER.md self-service", () => {
           accountId: "alice",
           role: "reader",
         };
-        client.internal = { aurotroneIdPrincipal: principal };
+        client.internal = { maxIdPrincipal: principal };
         config.gateway = {
           roles: {
             default: "reader",
@@ -253,7 +253,7 @@ describe("personal USER.md self-service", () => {
             },
           },
         };
-        setAurotroneIdTunnelPrincipalLookup(() => principal);
+        setMaxIdTunnelPrincipalLookup(() => principal);
         setRuntimeConfigSnapshot(config);
       }
       const { identity } = toolTurn([scope]);
@@ -335,7 +335,7 @@ describe("personal USER.md self-service", () => {
                 : {}),
             }),
           ),
-        ).rejects.toThrow(/Ask again yourself with a new message in the Aurotrone app/);
+        ).rejects.toThrow(/Ask again yourself with a new message in the Max app/);
         expect(state.rootCalls).toBe(before);
         expect(await fs.readFile(personalPath(), "utf8")).toBe("Alice's preferences");
       } else {
@@ -345,7 +345,7 @@ describe("personal USER.md self-service", () => {
             action,
             ...(action === "set" ? { content: "Ambiguous", expectedHash: null } : {}),
           }),
-        ).rejects.toThrow(/Ask again yourself with a new message in the Aurotrone app/);
+        ).rejects.toThrow(/Ask again yourself with a new message in the Max app/);
         expect(await fs.readdir(workspace)).toEqual(["USER.md"]);
       }
     });

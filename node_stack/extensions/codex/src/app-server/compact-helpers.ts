@@ -1,8 +1,8 @@
 import {
   AgentHarnessSessionSupersededError,
   embeddedAgentLog,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   retainCodexAppServerLiveThread,
   revertCodexAppServerLiveThreadInstructions,

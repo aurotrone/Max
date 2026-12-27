@@ -7,7 +7,7 @@ import * as inProcessGateway from "../../agents/tools/in-process-gateway.js";
 import { prepareSessionsSendCommunication } from "../../agents/tools/sessions-send-communication.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   claimAgentRunDelegatedAuthority,
   releaseAgentRunDelegatedAuthority,
@@ -20,7 +20,7 @@ import {
   ensureCanonicalUserProfileForEmail,
   linkCanonicalUserProfileEmail,
 } from "../../state/user-profile-writes.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { resolveGatewayOperatorAccessAuthority } from "../operator-access-policy.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { createOperatorClient } from "../server-plugin-in-process-dispatch.test-support.js";
@@ -40,7 +40,7 @@ installQuestionTestHooks();
 async function fixture(
   run: (fixture: {
     endpoint: CommunicationEndpoint;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     creator: GatewayClient;
     admin: GatewayClient;
     peer: GatewayClient;
@@ -48,9 +48,9 @@ async function fixture(
   }) => Promise<void>,
 ) {
   const options = { scenario: "minimal", prepareProfileCatalog: true } as const;
-  await withAurotroneTestState(options, async (state) => {
+  await withMaxTestState(options, async (state) => {
     const storePath = state.path("sessions.json");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { store: storePath },
       agents: { entries: { main: {} } },
     };

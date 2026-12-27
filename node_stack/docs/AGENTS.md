@@ -2,13 +2,13 @@
 
 ## Source Ownership
 
-- Author `/aurohub/**` and standalone CLI/publishing docs in [AuroHub](https://github.com/aurotrone/aurohub/tree/main/docs). `scripts/docs-sync-publish.mjs` replaces that tree. Keep Aurotrone installation, updates, verification, removal and release trust in `docs/cli/skills.md` and `docs/cli/plugins.md`.
-- `pnpm docs:check-links` accepts only declared AuroHub routes, not fragment proof. For fragments run `pnpm docs:check-links:anchors` with `AUROTRONE_DOCS_SYNC_AUROHUB_REPO` pointing to source.
-- Release-doc/changelog edits: follow the `aurotrone-changelog-update` skill.
+- Author `/aurohub/**` and standalone CLI/publishing docs in [AuroHub](https://github.com/max/aurohub/tree/main/docs). `scripts/docs-sync-publish.mjs` replaces that tree. Keep Max installation, updates, verification, removal and release trust in `docs/cli/skills.md` and `docs/cli/plugins.md`.
+- `pnpm docs:check-links` accepts only declared AuroHub routes, not fragment proof. For fragments run `pnpm docs:check-links:anchors` with `MAX_DOCS_SYNC_AUROHUB_REPO` pointing to source.
+- Release-doc/changelog edits: follow the `max-changelog-update` skill.
 
 ## Local Preview
 
-- Clone `aurotrone/docs` beside the checkout as `../aurotrone-docs` and run `npm ci` there. Override with `--site-repo <path>` or `AUROTRONE_DOCS_SITE_REPO`. That repo owns rendering and publication. This repo owns content, navigation, redirects and parser.
+- Clone `max/docs` beside the checkout as `../max-docs` and run `npm ci` there. Override with `--site-repo <path>` or `MAX_DOCS_SITE_REPO`. That repo owns rendering and publication. This repo owns content, navigation, redirects and parser.
 - After edits run `pnpm docs:dev -- --page <route>` for local English preview. Repeat `--page` as needed. Only `.cache/docs-preview/` changes. Options: `pnpm docs:dev --help`.
 
 ## Published Link Rules
@@ -19,7 +19,7 @@
 
 ## Docs Content Rules
 
-- Apply the [repository source-comment rule](https://github.com/aurotrone/aurotrone/blob/main/AGENTS.md#design) to executable docs tooling. Preserve published examples and fence annotations such as `validate=false`.
+- Apply the [repository source-comment rule](https://github.com/max/Max/blob/main/AGENTS.md#design) to executable docs tooling. Preserve published examples and fence annotations such as `validate=false`.
 - Runtime floor changes: update support and history in `docs/install/node-compatibility.md` and `docs/install/bun-compatibility.md`.
 - Alphabetize services/providers in docs, UI and pickers except explicit runtime or discovery order.
 - Check whole JSON/JSON5 configs with `pnpm docs:check-config-examples`. Mark partial or legacy examples `validate=false`.
@@ -45,4 +45,4 @@ Use `auro-score`. Edit `taxonomy.yaml` and `qa/maturity-scores.yaml`, never gene
 
 ## Docs i18n
 
-Update English here before sync or `scripts/docs-i18n`. Follow `docs/.i18n/README.md` and translation prompts for language, formatting and literals. Only `aurotrone/docs` owns generated `docs/<locale>/**` and `docs/.i18n/*.tm.jsonl`.
+Update English here before sync or `scripts/docs-i18n`. Follow `docs/.i18n/README.md` and translation prompts for language, formatting and literals. Only `max/docs` owns generated `docs/<locale>/**` and `docs/.i18n/*.tm.jsonl`.

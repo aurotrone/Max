@@ -2,11 +2,11 @@ import type {
   AssistantMessage,
   AssistantMessageEventStreamContract,
   Model,
-} from "@aurotrone/llm-core";
+} from "@max/llm-core";
 import {
   createAssistantMessageEventStream,
   getEventStreamCompletion,
-} from "@aurotrone/llm-core/event-stream";
+} from "@max/llm-core/event-stream";
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 import { createApiRegistry, type ApiStreamFunction } from "./api-registry.js";
 import {
@@ -132,7 +132,7 @@ describe("transport host installation and registry", () => {
       provider: "openai",
       baseUrl: "https://chatgpt.com/backend-api",
     };
-    const customApi = "aurotrone-openai-chatgpt-responses-transport";
+    const customApi = "max-openai-chatgpt-responses-transport";
     const prepare = () =>
       prepareModelForSimpleCompletion({ apiRegistry: registry, model: sourceModel });
     expect(prepare()).toBe(sourceModel);

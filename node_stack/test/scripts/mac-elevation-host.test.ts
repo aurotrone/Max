@@ -186,7 +186,7 @@ function writeDiskutilFixture(binDir: string): void {
       "  printf '%s\\n' 'unexpected diskutil invocation' >&2",
       "  exit 64",
       "fi",
-      '[ "$3" = "/dev/aurotrone-test-volume" ] || {',
+      '[ "$3" = "/dev/max-test-volume" ] || {',
       "  printf '%s\\n' 'unexpected diskutil device' >&2",
       "  exit 64",
       "}",
@@ -215,7 +215,7 @@ function writeDfFixture(binDir: string): void {
       "  *) printf '%s\\n' 'unexpected df target' >&2; exit 64 ;;",
       "esac",
       "printf '%s\\n' 'Filesystem 512-blocks Used Available Capacity Mounted on'",
-      "printf '%s %s\\n' '/dev/aurotrone-test-volume 1 1 1 1%' \"$TEST_FIXTURE_ROOT\"",
+      "printf '%s %s\\n' '/dev/max-test-volume 1 1 1 1%' \"$TEST_FIXTURE_ROOT\"",
       "",
     ].join("\n"),
   );
@@ -281,7 +281,7 @@ function quarantinedElevationAppPath(stateDir: string): string | undefined {
   const container = readdirSync(stateDir).find((name) =>
     name.startsWith("elevation-host.quarantined-app."),
   );
-  return container ? path.join(stateDir, container, "Aurotrone.app") : undefined;
+  return container ? path.join(stateDir, container, "Max.app") : undefined;
 }
 
 function cuaDriverPath(appPath: string) {
@@ -310,7 +310,7 @@ function preservedCuaAppPath(harness: {
     }
     const container = path.join(home, entry);
     const candidate = entry.includes(".failed-elevation-host-")
-      ? path.join(container, "Aurotrone.app")
+      ? path.join(container, "Max.app")
       : container;
     const driver = cuaDriverPath(candidate);
     if (existsSync(driver) || lstatSync(driver, { throwIfNoEntry: false })?.isSymbolicLink()) {
@@ -390,8 +390,8 @@ function writeAppInfoPlist(appPath: string, sourceCommit: string, peekabooCommit
     [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<plist version="1.0"><dict>',
-      "<key>CFBundleIdentifier</key><string>ai.aurotrone.mac</string>",
-      `<key>AurotroneGitCommit</key><string>${sourceCommit}</string>`,
+      "<key>CFBundleIdentifier</key><string>ai.max.mac</string>",
+      `<key>MaxGitCommit</key><string>${sourceCommit}</string>`,
       `<key>PeekabooSourceCommit</key><string>${peekabooCommit}</string>`,
       "<key>CFBundleShortVersionString</key><string>4.2.0</string>",
       "<key>CFBundleVersion</key><string>420</string>",
@@ -403,11 +403,11 @@ function writeAppInfoPlist(appPath: string, sourceCommit: string, peekabooCommit
 }
 
 function createStatusHarness(mac: MacScriptFixture, permissionMode: "fail" | "invalid") {
-  const tempRoot = mac.createTempDir(`aurotrone-elevation-status-${permissionMode}-`);
+  const tempRoot = mac.createTempDir(`max-elevation-status-${permissionMode}-`);
   const binDir = path.join(tempRoot, "bin");
-  const appPath = path.join(tempRoot, "Aurotrone.app");
+  const appPath = path.join(tempRoot, "Max.app");
   const stateDir = path.join(tempRoot, "state");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   const launchAgentsDir = path.join(tempRoot, "Library", "LaunchAgents");
   mkdirSync(path.join(appPath, "Contents", "MacOS"), { recursive: true });
   mkdirSync(binDir, { recursive: true });
@@ -423,7 +423,7 @@ function createStatusHarness(mac: MacScriptFixture, permissionMode: "fail" | "in
   );
   writeFileSync(configPath, "{}\n", "utf8");
   writeFileSync(
-    path.join(launchAgentsDir, "ai.aurotrone.mac.elevation-host.plist"),
+    path.join(launchAgentsDir, "ai.max.mac.elevation-host.plist"),
     "fixture",
     "utf8",
   );
@@ -431,7 +431,7 @@ function createStatusHarness(mac: MacScriptFixture, permissionMode: "fail" | "in
     path.join(stateDir, "elevation-host-install.json"),
     JSON.stringify({
       schemaVersion: 3,
-      kind: "aurotrone-elevation-install",
+      kind: "max-elevation-install",
       transactionState: "installed",
       transactionId: "00000000-0000-4000-8000-000000000001",
       sourceCommit: "0".repeat(40),
@@ -447,7 +447,7 @@ function createStatusHarness(mac: MacScriptFixture, permissionMode: "fail" | "in
       configPath,
       backupPath: "",
       backupCDHashes: { arm64: "", x86_64: "" },
-      plistPath: path.join(launchAgentsDir, "ai.aurotrone.mac.elevation-host.plist"),
+      plistPath: path.join(launchAgentsDir, "ai.max.mac.elevation-host.plist"),
       previousPlist: "",
       previousPlistSha256: "",
       previousPlistWasLoaded: false,
@@ -478,7 +478,7 @@ function createStatusHarness(mac: MacScriptFixture, permissionMode: "fail" | "in
       "  format='Mach-O universal (x86_64 arm64)'",
       '  [[ ! -d "$target" ]] || format="app bundle with Mach-O universal (x86_64 arm64)"',
       "  printf 'Format=%s\\nCodeDirectory v=20400\\n' \"$format\" >&2",
-      "  printf '%s\\n' 'Authority=Developer ID Application: Aurotrone Foundation (FWJYW4S8P8)' >&2",
+      "  printf '%s\\n' 'Authority=Developer ID Application: Max Foundation (FWJYW4S8P8)' >&2",
       "  printf '%s\\n' 'TeamIdentifier=FWJYW4S8P8' >&2",
       "  printf 'CDHash=%s\\n' \"$cdhash\" >&2",
       "fi",
@@ -488,7 +488,7 @@ function createStatusHarness(mac: MacScriptFixture, permissionMode: "fail" | "in
   writeExecutable(
     path.join(binDir, "launchctl"),
     shellScript(
-      'if [[ "${1:-}" == "print" && "${2:-}" == */ai.aurotrone.mac.elevation-host ]]; then',
+      'if [[ "${1:-}" == "print" && "${2:-}" == */ai.max.mac.elevation-host ]]; then',
       "  printf '%s\\n' '    pid = 4242'",
       "  exit 0",
       "fi",
@@ -500,15 +500,15 @@ function createStatusHarness(mac: MacScriptFixture, permissionMode: "fail" | "in
     "plutil",
     shellScript(
       'case "${2:-}" in',
-      "  CFBundleIdentifier) printf '%s\\n' 'ai.aurotrone.mac' ;;",
-      "  AurotroneGitCommit) printf '%040d\\n' 0 ;;",
+      "  CFBundleIdentifier) printf '%s\\n' 'ai.max.mac' ;;",
+      "  MaxGitCommit) printf '%040d\\n' 0 ;;",
       "  PeekabooSourceCommit) printf '%040d\\n' 1 ;;",
       "  CFBundleShortVersionString) printf '%s\\n' '4.2.0' ;;",
-      "  AurotroneBuildTimestamp) printf '%s\\n' '2026-08-28T00:00:00Z' ;;",
-      "  AurotroneRuntimeBuildID) printf '%s\\n' 'fixture-build' ;;",
-      '  ProgramArguments) printf \'["%s/Contents/MacOS/Aurotrone","--elevation-host"]\\n\' "$TEST_APP_PATH" ;;',
-      "  EnvironmentVariables.AUROTRONE_STATE_DIR) printf '%s\\n' \"$TEST_STATE_DIR\" ;;",
-      "  EnvironmentVariables.AUROTRONE_CONFIG_PATH) printf '%s\\n' \"$TEST_CONFIG_PATH\" ;;",
+      "  MaxBuildTimestamp) printf '%s\\n' '2026-08-28T00:00:00Z' ;;",
+      "  MaxRuntimeBuildID) printf '%s\\n' 'fixture-build' ;;",
+      '  ProgramArguments) printf \'["%s/Contents/MacOS/Max","--elevation-host"]\\n\' "$TEST_APP_PATH" ;;',
+      "  EnvironmentVariables.MAX_STATE_DIR) printf '%s\\n' \"$TEST_STATE_DIR\" ;;",
+      "  EnvironmentVariables.MAX_CONFIG_PATH) printf '%s\\n' \"$TEST_CONFIG_PATH\" ;;",
       "  RunAtLoad|KeepAlive) printf '%s\\n' 'true' ;;",
       "  *) exit 1 ;;",
       "esac",
@@ -519,8 +519,8 @@ function createStatusHarness(mac: MacScriptFixture, permissionMode: "fail" | "in
   writeCommandFixture(binDir, "spctl", "#!/bin/sh\nexit 0\n");
   writeCommandFixture(binDir, "xcrun", "#!/bin/sh\nexit 0\n");
   writeExecutable(
-    path.join(binDir, "aurotrone"),
-    '#!/bin/sh\nprintf \'%s\\n\' \'{"nodes":[{"nodeId":"fixture-node","connected":true,"connectedAtMs":20,"clientId":"aurotrone-macos","clientMode":"node","uiVersion":"4.2.0","caps":["computer"],"commands":["screen.snapshot","computer.act"],"computerUse":{"version":2}}]}\'\n',
+    path.join(binDir, "max"),
+    '#!/bin/sh\nprintf \'%s\\n\' \'{"nodes":[{"nodeId":"fixture-node","connected":true,"connectedAtMs":20,"clientId":"max-macos","clientMode":"node","uiVersion":"4.2.0","caps":["computer"],"commands":["screen.snapshot","computer.act"],"computerUse":{"version":2}}]}\'\n',
   );
   writeCommandFixture(
     binDir,
@@ -559,13 +559,13 @@ function createMigrationPlanHarness(
   mac: MacScriptFixture,
   launchState: "absent" | "error" | "loaded" = "absent",
 ) {
-  const tempRoot = mac.createTempDir(`aurotrone-elevation-migration-${launchState}-`);
+  const tempRoot = mac.createTempDir(`max-elevation-migration-${launchState}-`);
   const binDir = path.join(tempRoot, "bin");
   const launchAgentsDir = path.join(tempRoot, "Library", "LaunchAgents");
-  const appPath = path.join(tempRoot, "Aurotrone.app");
+  const appPath = path.join(tempRoot, "Max.app");
   const stateDir = path.join(tempRoot, "node-state");
-  const configPath = path.join(stateDir, "aurotrone.json");
-  const label = "ai.aurotrone.mac.node-fixture";
+  const configPath = path.join(stateDir, "max.json");
+  const label = "ai.max.mac.node-fixture";
   const plistPath = path.join(launchAgentsDir, `${label}.plist`);
   mkdirSync(binDir, { recursive: true });
   mkdirSync(launchAgentsDir, { recursive: true });
@@ -574,7 +574,7 @@ function createMigrationPlanHarness(
   writeDiskutilFixture(binDir);
   writeDfFixture(binDir);
   writeFileSync(configPath, "{}\n", "utf8");
-  writeFileSync(path.join(stateDir, "state", "aurotrone.sqlite"), "fixture", "utf8");
+  writeFileSync(path.join(stateDir, "state", "max.sqlite"), "fixture", "utf8");
   writeFileSync(
     plistPath,
     [
@@ -582,12 +582,12 @@ function createMigrationPlanHarness(
       '<plist version="1.0"><dict>',
       `<key>Label</key><string>${label}</string>`,
       "<key>ProgramArguments</key><array>",
-      `<string>${appPath}/Contents/MacOS/Aurotrone</string>`,
+      `<string>${appPath}/Contents/MacOS/Max</string>`,
       "<string>--attach-only</string><string>--background-only</string>",
       "</array>",
       "<key>EnvironmentVariables</key><dict>",
-      `<key>AUROTRONE_STATE_DIR</key><string>${stateDir}</string>`,
-      `<key>AUROTRONE_CONFIG_PATH</key><string>${configPath}</string>`,
+      `<key>MAX_STATE_DIR</key><string>${stateDir}</string>`,
+      `<key>MAX_CONFIG_PATH</key><string>${configPath}</string>`,
       "</dict>",
       "</dict></plist>",
       "",
@@ -608,7 +608,7 @@ function createMigrationPlanHarness(
   );
   writeExecutable(path.join(binDir, "defaults"), "#!/bin/sh\nprintf '%s\\n' primary\n");
   writeExecutable(
-    path.join(binDir, "aurotrone"),
+    path.join(binDir, "max"),
     cliScript([
       '  *\'nodes status\'*) printf \'%s\\n\' \'{"nodes":[{"nodeId":"fixture-node","paired":true,"connected":false}]}\' ;;',
     ]),
@@ -637,22 +637,22 @@ function createNodeHarness(mac: MacScriptFixture, nodeId = "fixture-node") {
   const harness = createMigrationPlanHarness(mac, "loaded");
   const binDir = path.join(harness.env.HOME, "bin");
   const serviceEnvDir = path.join(harness.stateDir, "service-env");
-  const label = "ai.aurotrone.node";
+  const label = "ai.max.node";
   const plistPath = path.join(harness.env.HOME, "Library", "LaunchAgents", `${label}.plist`);
   const envPath = path.join(serviceEnvDir, `${label}.env`);
   const wrapperPath = path.join(serviceEnvDir, `${label}-env-wrapper.sh`);
   const nodePath = path.join(binDir, "node-runtime");
-  const entrypointPath = path.join(harness.env.HOME, "aurotrone", "dist", "index.js");
+  const entrypointPath = path.join(harness.env.HOME, "max", "dist", "index.js");
   mkdirSync(serviceEnvDir, { recursive: true });
   mkdirSync(path.dirname(entrypointPath), { recursive: true });
   writeFileSync(entrypointPath, "fixture", "utf8");
   writeFileSync(
     envPath,
     [
-      "# Generated by Aurotrone. Do not edit while the gateway service is installed.",
-      `export AUROTRONE_STATE_DIR='${harness.stateDir}'`,
-      `export AUROTRONE_CONFIG_PATH='${harness.configPath}'`,
-      "export AUROTRONE_GATEWAY_TOKEN='ignored-secret-shape'",
+      "# Generated by Max. Do not edit while the gateway service is installed.",
+      `export MAX_STATE_DIR='${harness.stateDir}'`,
+      `export MAX_CONFIG_PATH='${harness.configPath}'`,
+      "export MAX_GATEWAY_TOKEN='ignored-secret-shape'",
       "",
     ].join("\n"),
     "utf8",
@@ -794,7 +794,7 @@ async function verifyReceiptBinding(
 
 function addRunningAppFixture(harness: ReturnType<typeof createMigrationPlanHarness>) {
   const binDir = path.join(harness.env.HOME, "bin");
-  const appBinary = `${harness.appPath}/Contents/MacOS/Aurotrone`;
+  const appBinary = `${harness.appPath}/Contents/MacOS/Max`;
   writeCommandFixture(binDir, "pgrep", "#!/bin/sh\nprintf '%s\\n' 4242\n");
   writeCommandFixture(
     binDir,
@@ -809,14 +809,14 @@ function addRunningAppFixture(harness: ReturnType<typeof createMigrationPlanHarn
 }
 
 function writeMockRuntime(root: string, sourceCommit: string): void {
-  const packageRoot = path.join(root, "lib", "node_modules", "aurotrone");
+  const packageRoot = path.join(root, "lib", "node_modules", "max");
   const dist = path.join(packageRoot, "dist");
   mkdirSync(path.join(root, "bin"), { recursive: true });
   mkdirSync(path.join(dist, "extensions/browser"), { recursive: true });
   mkdirSync(path.join(dist, "control-ui"), { recursive: true });
   writeExecutable(path.join(root, "bin", "bun"), "fixture-bun");
   writeFileSync(path.join(root, "lib/libsqlite3.dylib"), "fixture-sqlite");
-  writeFileSync(path.join(packageRoot, "aurotrone.mjs"), "fixture-cli");
+  writeFileSync(path.join(packageRoot, "max.mjs"), "fixture-cli");
   writeFileSync(path.join(dist, "mac-node-worker.js"), "fixture-entry");
   writeFileSync(path.join(dist, "extensions/browser/setup-entry.js"), "fixture-browser");
   writeFileSync(path.join(dist, "control-ui/index.html"), "fixture-ui");
@@ -846,7 +846,7 @@ function writeArtifactFileFixture(binDir: string): void {
       '[ "$#" -gt 0 ] || exit 64',
       'for target in "$@"; do',
       'case "$target" in',
-      "  */Contents/MacOS/Aurotrone|*/Contents/MacOS/aurotrone-mlx-tts|*/runtime/bin/bun|*/runtime/lib/libsqlite3.dylib)",
+      "  */Contents/MacOS/Max|*/Contents/MacOS/max-mlx-tts|*/runtime/bin/bun|*/runtime/lib/libsqlite3.dylib)",
       "    description='Mach-O universal binary' ;;",
       "  *) description=data ;;",
       "esac",
@@ -860,11 +860,11 @@ function writeArtifactFileFixture(binDir: string): void {
 }
 
 function createArtifactHarness(mac: MacScriptFixture) {
-  const tempRoot = mac.createTempDir("aurotrone-elevation-artifact-");
+  const tempRoot = mac.createTempDir("max-elevation-artifact-");
   const binDir = path.join(tempRoot, "bin");
-  const archivePath = path.join(tempRoot, "Aurotrone-fixture-stable.zip");
-  const installerPath = path.join(tempRoot, "Aurotrone-fixture-stable-installer.sh");
-  const receiptPath = path.join(tempRoot, "Aurotrone-fixture-stable.json");
+  const archivePath = path.join(tempRoot, "Max-fixture-stable.zip");
+  const installerPath = path.join(tempRoot, "Max-fixture-stable-installer.sh");
+  const receiptPath = path.join(tempRoot, "Max-fixture-stable.json");
   const dittoMarker = path.join(tempRoot, "ditto-called");
   const sourceCommit = "a".repeat(40);
   const peekabooCommit = "b".repeat(40);
@@ -885,17 +885,17 @@ function createArtifactHarness(mac: MacScriptFixture) {
       "  exit 0",
       "fi",
       'destination="${4}"',
-      'app="$destination/Aurotrone.app"',
+      'app="$destination/Max.app"',
       'mkdir -p "$app/Contents/MacOS"',
       'mkdir -p "$app/Contents/Resources"',
       'cp -R "$TEST_ARTIFACT_RUNTIME" "$app/Contents/Resources/runtime"',
       'printf \'%s\\n\' \'<?xml version="1.0" encoding="UTF-8"?>\' \'<plist version="1.0"><dict>\' >"$app/Contents/Info.plist"',
-      "printf '%s\\n' '<key>CFBundleIdentifier</key><string>ai.aurotrone.mac</string>' >>\"$app/Contents/Info.plist\"",
-      `printf '%s\\n' '<key>AurotroneGitCommit</key><string>${sourceCommit}</string>' >>"$app/Contents/Info.plist"`,
+      "printf '%s\\n' '<key>CFBundleIdentifier</key><string>ai.max.mac</string>' >>\"$app/Contents/Info.plist\"",
+      `printf '%s\\n' '<key>MaxGitCommit</key><string>${sourceCommit}</string>' >>"$app/Contents/Info.plist"`,
       `printf '%s\\n' '<key>PeekabooSourceCommit</key><string>${peekabooCommit}</string>' >>"$app/Contents/Info.plist"`,
       "printf '%s\\n' '<key>CFBundleShortVersionString</key><string>4.2.0</string>' '<key>CFBundleVersion</key><string>420</string>' '</dict></plist>' >>\"$app/Contents/Info.plist\"",
-      'plutil -insert AurotroneBuildTimestamp -string 2026-08-28T00:00:00Z "$app/Contents/Info.plist"',
-      'plutil -insert AurotroneRuntimeBuildID -string fixture-build "$app/Contents/Info.plist"',
+      'plutil -insert MaxBuildTimestamp -string 2026-08-28T00:00:00Z "$app/Contents/Info.plist"',
+      'plutil -insert MaxRuntimeBuildID -string fixture-build "$app/Contents/Info.plist"',
       `builtin printf '%s\\n' ${quoteCliArg(
         [
           "#!/bin/sh",
@@ -911,7 +911,7 @@ function createArtifactHarness(mac: MacScriptFixture) {
           "    exit 7",
           "  fi",
           '  if [ "${TEST_DANGLING_ROLLBACK_DURING_MOVE:-0}" = "1" ] && echo "$3" | grep -q \'[.]rollback-elevation-host-\'; then',
-          '    ln -s /missing/aurotrone-rollback-target "$3"',
+          '    ln -s /missing/max-rollback-target "$3"',
           "  fi",
           '  if [ "${TEST_SIGNAL_BEFORE_ROLLBACK_APP_MOVE:-0}" = "1" ] && echo "$3" | grep -q \'[.]rollback-elevation-host-\'; then',
           '    kill -TERM "$PPID"',
@@ -921,7 +921,7 @@ function createArtifactHarness(mac: MacScriptFixture) {
           '    rm -f "$2"',
           '    ln -s /replacement-owner "$2"',
           "  fi",
-          '  if [ "${TEST_SYMLINK_DAMAGED_APP_BEFORE_CUSTODY:-0}" = "1" ] && echo "$3" | grep -q \'[.]failed-elevation-host-.*[/]Aurotrone[.]app$\'; then',
+          '  if [ "${TEST_SYMLINK_DAMAGED_APP_BEFORE_CUSTODY:-0}" = "1" ] && echo "$3" | grep -q \'[.]failed-elevation-host-.*[/]Max[.]app$\'; then',
           '    rm -rf "$2"',
           '    ln -s /replacement-app "$2"',
           "  fi",
@@ -929,7 +929,7 @@ function createArtifactHarness(mac: MacScriptFixture) {
           '    /bin/mv "$2" "$2.race-displaced"',
           '    /bin/cp -p "$2.race-displaced" "$2"',
           "  fi",
-          '  if [ "${TEST_REPLACE_DAMAGED_APP_DIRECTORY_BEFORE_CUSTODY:-0}" = "1" ] && echo "$3" | grep -q \'[.]failed-elevation-host-.*[/]Aurotrone[.]app$\'; then',
+          '  if [ "${TEST_REPLACE_DAMAGED_APP_DIRECTORY_BEFORE_CUSTODY:-0}" = "1" ] && echo "$3" | grep -q \'[.]failed-elevation-host-.*[/]Max[.]app$\'; then',
           '    /bin/mv "$2" "$2.race-displaced"',
           '    /bin/mkdir -p "$2/Contents/MacOS"',
           "    printf '%s\\n' replacement-directory >\"$2/Contents/replacement\"",
@@ -943,7 +943,7 @@ function createArtifactHarness(mac: MacScriptFixture) {
           "  fi",
           '  if [ -e "$3" ] || [ -L "$3" ]; then exit 1; fi',
           '  /bin/mv "$2" "$3" || exit $?',
-          '  if [ "${TEST_REMOVE_CUA_DRIVER_AFTER_UNSAFE_ENTRY_MOVE:-0}" = "1" ] && echo "$3" | grep -q \'elevation-host[.]quarantined-app[.].*[/]Aurotrone[.]app$\' && [ -L "$3" ]; then',
+          '  if [ "${TEST_REMOVE_CUA_DRIVER_AFTER_UNSAFE_ENTRY_MOVE:-0}" = "1" ] && echo "$3" | grep -q \'elevation-host[.]quarantined-app[.].*[/]Max[.]app$\' && [ -L "$3" ]; then',
           '    /bin/rm -f -- "$(readlink "$3")/Contents/Resources/cua-driver"',
           "  fi",
           '  if [ "${TEST_RELOAD_ELEVATION_AFTER_QUARANTINE:-0}" = "1" ] && echo "$3" | grep -q \'elevation-host[.]quarantined-launch-agent[.]\'; then',
@@ -961,20 +961,20 @@ function createArtifactHarness(mac: MacScriptFixture) {
           '  if [ "${TEST_REPLACE_MIGRATION_SOURCE_DURING_REVERSAL_CUSTODY:-0}" = "1" ] && echo "$3" | grep -q \'[.]reversal-custody[.]\'; then',
           "    printf '%s\\n' replacement-owner >\"$2\"",
           "  fi",
-          '  if [ "${TEST_RECREATE_APP_DURING_DAMAGED_CUSTODY:-0}" = "1" ] && echo "$3" | grep -q \'[.]failed-elevation-host-.*[/]Aurotrone[.]app$\'; then',
+          '  if [ "${TEST_RECREATE_APP_DURING_DAMAGED_CUSTODY:-0}" = "1" ] && echo "$3" | grep -q \'[.]failed-elevation-host-.*[/]Max[.]app$\'; then',
           '    mkdir -p "$2/Contents/MacOS"',
           "    printf '%s\\n' replacement >\"$2/Contents/replacement\"",
           "  fi",
-          '  if [ "${TEST_SIGNAL_DURING_RECOVERY_APP_MOVE:-0}" = "1" ] && echo "$3" | grep -q \'[.]failed-elevation-host-.*[/]Aurotrone[.]app$\'; then',
+          '  if [ "${TEST_SIGNAL_DURING_RECOVERY_APP_MOVE:-0}" = "1" ] && echo "$3" | grep -q \'[.]failed-elevation-host-.*[/]Max[.]app$\'; then',
           '    kill -TERM "$PPID"',
           "  fi",
           "  exit 0",
           "fi",
           "exit 0",
         ].join("\n"),
-      )} >"$app/Contents/MacOS/Aurotrone"`,
-      'printf helper >"$app/Contents/MacOS/aurotrone-mlx-tts"',
-      'chmod 755 "$app/Contents/MacOS/Aurotrone" "$app/Contents/MacOS/aurotrone-mlx-tts"',
+      )} >"$app/Contents/MacOS/Max"`,
+      'printf helper >"$app/Contents/MacOS/max-mlx-tts"',
+      'chmod 755 "$app/Contents/MacOS/Max" "$app/Contents/MacOS/max-mlx-tts"',
       'case "${TEST_CUA_DRIVER_KIND:-none}" in',
       '  file) mkdir -p "$app/Contents/Resources"; printf driver >"$app/Contents/Resources/cua-driver"; chmod 755 "$app/Contents/Resources/cua-driver" ;;',
       '  symlink) mkdir -p "$app/Contents/Resources"; ln -s /missing/cua-driver "$app/Contents/Resources/cua-driver" ;;',
@@ -991,7 +991,7 @@ function createArtifactHarness(mac: MacScriptFixture) {
       'if [[ "$*" == *"--verify"* && "$*" == *"--all-architectures"* && "${TEST_ROLLBACK_NON_NATIVE_SIGNATURE_INVALID:-0}" == "1" && -e "$target/Contents/old-fixture" ]]; then',
       "  exit 1",
       "fi",
-      'if [[ "$*" == *"--verify"* && -d "$target" && ! -e "$target/Contents/MacOS/Aurotrone" ]]; then',
+      'if [[ "$*" == *"--verify"* && -d "$target" && ! -e "$target/Contents/MacOS/Max" ]]; then',
       "  exit 1",
       "fi",
       'if [[ "$*" == *"--verify"* && "${TEST_FINAL_SIGNATURE_INVALID:-0}" == "1" && "$target" == "${TEST_INSTALLED_APP_PATH:-}" && -f "${TEST_LAUNCH_STATE_FILE:-}" && "$(tr -d \'\\n\' <"$TEST_LAUNCH_STATE_FILE")" == "elevation-loaded" ]]; then',
@@ -1027,7 +1027,7 @@ function createArtifactHarness(mac: MacScriptFixture) {
       "  format='Mach-O universal (x86_64 arm64)'",
       '  [[ ! -d "$target" ]] || format="app bundle with Mach-O universal (x86_64 arm64)"',
       "  printf 'Format=%s\\nCodeDirectory v=20400\\n' \"$format\" >&2",
-      "  printf '%s\\n' 'Authority=Developer ID Application: Aurotrone Foundation (FWJYW4S8P8)' >&2",
+      "  printf '%s\\n' 'Authority=Developer ID Application: Max Foundation (FWJYW4S8P8)' >&2",
       "  printf '%s\\n' 'TeamIdentifier=FWJYW4S8P8' >&2",
       "  printf 'CDHash=%s\\n' \"$cdhash\" >&2",
       "fi",
@@ -1040,7 +1040,7 @@ function createArtifactHarness(mac: MacScriptFixture) {
   writeCommandFixture(binDir, "xcrun", "#!/bin/sh\nexit 0\n");
   const receipt = {
     schemaVersion: 1,
-    kind: "aurotrone-elevation-artifact",
+    kind: "max-elevation-artifact",
     archive: path.basename(archivePath),
     archiveSha256: sha256(readFileSync(archivePath)),
     archiveChecksum: `${path.basename(archivePath)}.sha256`,
@@ -1051,7 +1051,7 @@ function createArtifactHarness(mac: MacScriptFixture) {
     peekabooCommit,
     version: "4.2.0",
     build: "420",
-    authority: "Developer ID Application: Aurotrone Foundation (FWJYW4S8P8)",
+    authority: "Developer ID Application: Max Foundation (FWJYW4S8P8)",
     teamIdentifier: "FWJYW4S8P8",
     cdhashes: { arm64: "FIXTURECDHASHARM64", x86_64: "FIXTURECDHASHX8664" },
     architectures: { main: "x86_64 arm64", helper: "x86_64 arm64" },
@@ -1166,22 +1166,22 @@ function createRollbackHarness(
   writeDiskutilFixture(binDir);
   writeDfFixture(binDir);
   const stateDir = path.join(tempRoot, "node-state");
-  const configPath = path.join(stateDir, "aurotrone.json");
-  const appPath = path.join(tempRoot, "InstalledAurotrone.app");
+  const configPath = path.join(stateDir, "max.json");
+  const appPath = path.join(tempRoot, "InstalledMax.app");
   const oldSourceCommit = options.sameSourceExistingApp ? artifact.sourceCommit : "c".repeat(40);
   const oldPeekabooCommit = "d".repeat(40);
-  const label = "ai.aurotrone.mac.node-fixture";
+  const label = "ai.max.mac.node-fixture";
   const launchAgentsDir = path.join(tempRoot, "Library", "LaunchAgents");
   const sourcePlist = path.join(launchAgentsDir, `${label}.plist`);
-  const elevationPlist = path.join(launchAgentsDir, "ai.aurotrone.mac.elevation-host.plist");
+  const elevationPlist = path.join(launchAgentsDir, "ai.max.mac.elevation-host.plist");
   const launchStateFile = path.join(tempRoot, "launch-state");
   const nodeGenerationFile = path.join(tempRoot, "node-generation");
   mkdirSync(path.join(stateDir, "state"), { recursive: true });
   mkdirSync(launchAgentsDir, { recursive: true });
   writeFileSync(configPath, "{}\n", "utf8");
-  writeFileSync(path.join(stateDir, "state", "aurotrone.sqlite"), "fixture", "utf8");
+  writeFileSync(path.join(stateDir, "state", "max.sqlite"), "fixture", "utf8");
   writeAppInfoPlist(appPath, oldSourceCommit, oldPeekabooCommit);
-  writeExecutable(path.join(appPath, "Contents", "MacOS", "Aurotrone"), "#!/bin/sh\nexit 0\n");
+  writeExecutable(path.join(appPath, "Contents", "MacOS", "Max"), "#!/bin/sh\nexit 0\n");
   writeFileSync(path.join(appPath, "Contents", "old-fixture"), "old\n", "utf8");
   if (options.rollbackCuaDriverKind) {
     const resources = path.join(appPath, "Contents", "Resources");
@@ -1198,23 +1198,23 @@ function createRollbackHarness(
     '<plist version="1.0"><dict>',
     `<key>Label</key><string>${label}</string>`,
     "<key>ProgramArguments</key><array>",
-    `<string>${appPath}/Contents/MacOS/Aurotrone</string>`,
+    `<string>${appPath}/Contents/MacOS/Max</string>`,
     "<string>--attach-only</string><string>--background-only</string>",
     "</array>",
     "<key>EnvironmentVariables</key><dict>",
-    `<key>AUROTRONE_STATE_DIR</key><string>${stateDir}</string>`,
-    `<key>AUROTRONE_CONFIG_PATH</key><string>${configPath}</string>`,
+    `<key>MAX_STATE_DIR</key><string>${stateDir}</string>`,
+    `<key>MAX_CONFIG_PATH</key><string>${configPath}</string>`,
     "</dict></dict></plist>",
     "",
   ].join("\n");
   const elevationPlistContents = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<plist version="1.0"><dict>',
-    "<key>Label</key><string>ai.aurotrone.mac.elevation-host</string>",
-    `<key>ProgramArguments</key><array><string>${appPath}/Contents/MacOS/Aurotrone</string><string>--elevation-host</string></array>`,
+    "<key>Label</key><string>ai.max.mac.elevation-host</string>",
+    `<key>ProgramArguments</key><array><string>${appPath}/Contents/MacOS/Max</string><string>--elevation-host</string></array>`,
     "<key>EnvironmentVariables</key><dict>",
-    `<key>AUROTRONE_STATE_DIR</key><string>${stateDir}</string>`,
-    `<key>AUROTRONE_CONFIG_PATH</key><string>${configPath}</string>`,
+    `<key>MAX_STATE_DIR</key><string>${stateDir}</string>`,
+    `<key>MAX_CONFIG_PATH</key><string>${configPath}</string>`,
     "</dict></dict></plist>",
     "",
   ].join("\n");
@@ -1245,7 +1245,7 @@ function createRollbackHarness(
       "shasum",
       shellScript(
         'target="${!#}"',
-        'if [[ "$target" == */aurotrone-elevation.*/Aurotrone.app/Contents/MacOS/Aurotrone ]]; then',
+        'if [[ "$target" == */max-elevation.*/Max.app/Contents/MacOS/Max ]]; then',
         '  if [[ -e "$TEST_RENAME_HELPER_HASH_MARKER" ]]; then',
         "    printf '%s\\n' '#!/bin/sh' 'exit 0' >\"$target\"",
         '    chmod 755 "$target"',
@@ -1285,7 +1285,7 @@ function createRollbackHarness(
     path.join(binDir, "lsof"),
     shellScript(
       '[[ "$TEST_FAIL_LSOF_INSPECTION" != "1" ]] || exit 7',
-      `printf '%s\\n' p777777 n${JSON.stringify(path.join(appPath, "Contents", "MacOS", "Aurotrone"))}`,
+      `printf '%s\\n' p777777 n${JSON.stringify(path.join(appPath, "Contents", "MacOS", "Max"))}`,
     ),
   );
   writeCommandFixture(binDir, "sleep", "#!/bin/sh\nexit 0\n");
@@ -1308,7 +1308,7 @@ function createRollbackHarness(
       '  /bin/mv "$@"',
       "  exit 7",
       "fi",
-      'if [[ "$TEST_SIGNAL_DURING_RECOVERY_APP_MOVE" == "1" && "$destination" == *.failed-elevation-host-*/Aurotrone.app ]]; then',
+      'if [[ "$TEST_SIGNAL_DURING_RECOVERY_APP_MOVE" == "1" && "$destination" == *.failed-elevation-host-*/Max.app ]]; then',
       '  /bin/mv "$@"',
       '  kill -TERM "$PPID"',
       "  exit 0",
@@ -1333,14 +1333,14 @@ function createRollbackHarness(
     ),
   );
   writeExecutable(
-    path.join(binDir, "aurotrone"),
+    path.join(binDir, "max"),
     cliScript([
       "  *'nodes status'*)",
       '    state="$(tr -d \'\\n\' <"$TEST_LAUNCH_STATE_FILE")"',
       '    if [[ "$state" == "elevation-loaded" ]]; then',
       '      generation="$(tr -d \'\\n\' <"$TEST_NODE_GENERATION_FILE")"',
       '      connected_at="$((10 + generation * 10))"',
-      '      printf \'{"nodes":[{"nodeId":"fixture-node","paired":true,"connected":true,"connectedAtMs":%s,"clientId":"aurotrone-macos","clientMode":"node","uiVersion":"4.2.0","caps":["computer"],"commands":["screen.snapshot","computer.act"],"computerUse":{"version":2}}]}\\n\' "$connected_at"',
+      '      printf \'{"nodes":[{"nodeId":"fixture-node","paired":true,"connected":true,"connectedAtMs":%s,"clientId":"max-macos","clientMode":"node","uiVersion":"4.2.0","caps":["computer"],"commands":["screen.snapshot","computer.act"],"computerUse":{"version":2}}]}\\n\' "$connected_at"',
       "    else",
       '      printf \'%s\\n\' \'{"nodes":[{"nodeId":"fixture-node","paired":true,"connected":true,"connectedAtMs":10}]}\'',
       "    fi ;;",
@@ -1354,33 +1354,33 @@ function createRollbackHarness(
       'target="${2:-}"',
       'state="$(tr -d \'\\n\' <"$TEST_LAUNCH_STATE_FILE")"',
       'if [[ "$command_name" == "print" ]]; then',
-      '  if [[ "$target" == */ai.aurotrone.mac.node-fixture && "$state" == "source-loaded" ]]; then',
+      '  if [[ "$target" == */ai.max.mac.node-fixture && "$state" == "source-loaded" ]]; then',
       "    printf '%s\\n' '    pid = 999999'",
       "    exit 0",
       "  fi",
-      '  if [[ "$target" == */ai.aurotrone.mac.elevation-host && "$state" == "elevation-loaded" ]]; then',
+      '  if [[ "$target" == */ai.max.mac.elevation-host && "$state" == "elevation-loaded" ]]; then',
       "    printf '%s\\n' '    pid = 555555'",
-      "    printf '    program = %s/Contents/MacOS/Aurotrone\\n' \"$TEST_INSTALLED_APP_PATH\"",
+      "    printf '    program = %s/Contents/MacOS/Max\\n' \"$TEST_INSTALLED_APP_PATH\"",
       "    printf '%s\\n' '    arguments = {' '        --elevation-host' '    }'",
       "    exit 0",
       "  fi",
       "  printf '%s\\n' 'Could not find service in domain' >&2",
       "  exit 113",
       "fi",
-      'if [[ "$command_name" == "bootout" && "$target" == */ai.aurotrone.mac.node-fixture ]]; then',
+      'if [[ "$command_name" == "bootout" && "$target" == */ai.max.mac.node-fixture ]]; then',
       "  printf '%s\\n' source-absent >\"$TEST_LAUNCH_STATE_FILE\"",
       '  if [[ "$TEST_RECREATE_SOURCE_DURING_BOOTOUT" == "1" ]]; then',
       "    printf '%s\\n' replacement-owner >\"$TEST_SOURCE_PLIST\"",
       "  fi",
       "  exit 0",
       "fi",
-      'if [[ "$command_name" == "bootout" && "$target" == */ai.aurotrone.mac.elevation-host ]]; then',
+      'if [[ "$command_name" == "bootout" && "$target" == */ai.max.mac.elevation-host ]]; then',
       "  printf '%s\\n' elevation-absent >\"$TEST_LAUNCH_STATE_FILE\"",
       "  exit 0",
       "fi",
       'if [[ "$command_name" == "bootstrap" ]]; then',
       '  plist="${3:-}"',
-      '  if [[ "$plist" == *ai.aurotrone.mac.elevation-host.plist ]]; then',
+      '  if [[ "$plist" == *ai.max.mac.elevation-host.plist ]]; then',
       '    if [[ "$TEST_LAUNCHD_BOOTSTRAP_FAILS" == "1" ]]; then',
       '      if [[ -n "$TEST_UNSAFE_ENTRY_EVIDENCE" ]]; then',
       '        rollback_app="$(find "$(dirname "$TEST_INSTALLED_APP_PATH")" -maxdepth 1 -type d -name "$(basename "$TEST_INSTALLED_APP_PATH").rollback-elevation-host-*" -print -quit)"',
@@ -1395,10 +1395,10 @@ function createRollbackHarness(
       '        case "$TEST_UNSAFE_ENTRY_EVIDENCE" in',
       '          job) /bin/rm -f -- "$TEST_ELEVATION_PLIST" "$pending_receipt"; printf \'%s\\n\' elevation-loaded >"$TEST_LAUNCH_STATE_FILE" ;;',
       '          plist) /bin/rm -f -- "$pending_receipt"; printf \'%s\\n\' elevation-absent >"$TEST_LAUNCH_STATE_FILE" ;;',
-      '          plist-program) /bin/rm -f -- "$pending_receipt"; /usr/bin/plutil -insert Program -string "$TEST_INSTALLED_APP_PATH/Contents/MacOS/Aurotrone" "$TEST_ELEVATION_PLIST"; printf \'%s\\n\' elevation-absent >"$TEST_LAUNCH_STATE_FILE" ;;',
+      '          plist-program) /bin/rm -f -- "$pending_receipt"; /usr/bin/plutil -insert Program -string "$TEST_INSTALLED_APP_PATH/Contents/MacOS/Max" "$TEST_ELEVATION_PLIST"; printf \'%s\\n\' elevation-absent >"$TEST_LAUNCH_STATE_FILE" ;;',
       '          receipt) /bin/rm -f -- "$TEST_ELEVATION_PLIST"; printf \'%s\\n\' elevation-absent >"$TEST_LAUNCH_STATE_FILE" ;;',
-      '          unrelated-plist) /bin/rm -f -- "$pending_receipt"; /usr/bin/plutil -replace ProgramArguments.0 -string "$TEST_UNRELATED_APP_PATH/Contents/MacOS/Aurotrone" "$TEST_ELEVATION_PLIST"; printf \'%s\\n\' elevation-absent >"$TEST_LAUNCH_STATE_FILE" ;;',
-      '          unrelated-program) /bin/rm -f -- "$pending_receipt"; /usr/bin/plutil -insert Program -string "$TEST_UNRELATED_APP_PATH/Contents/MacOS/Aurotrone" "$TEST_ELEVATION_PLIST"; printf \'%s\\n\' elevation-absent >"$TEST_LAUNCH_STATE_FILE" ;;',
+      '          unrelated-plist) /bin/rm -f -- "$pending_receipt"; /usr/bin/plutil -replace ProgramArguments.0 -string "$TEST_UNRELATED_APP_PATH/Contents/MacOS/Max" "$TEST_ELEVATION_PLIST"; printf \'%s\\n\' elevation-absent >"$TEST_LAUNCH_STATE_FILE" ;;',
+      '          unrelated-program) /bin/rm -f -- "$pending_receipt"; /usr/bin/plutil -insert Program -string "$TEST_UNRELATED_APP_PATH/Contents/MacOS/Max" "$TEST_ELEVATION_PLIST"; printf \'%s\\n\' elevation-absent >"$TEST_LAUNCH_STATE_FILE" ;;',
       '          unrelated-receipt) /bin/rm -f -- "$TEST_ELEVATION_PLIST"; jq --arg appPath "$TEST_UNRELATED_APP_PATH" \'.appPath = $appPath\' "$pending_receipt" >"$pending_receipt.tmp"; /bin/mv "$pending_receipt.tmp" "$TEST_STATE_DIR/elevation-host-install.json"; /bin/rm -f -- "$pending_receipt"; printf \'%s\\n\' elevation-absent >"$TEST_LAUNCH_STATE_FILE" ;;',
       "          *) exit 72 ;;",
       "        esac",
@@ -1413,7 +1413,7 @@ function createRollbackHarness(
       "    printf '%s\\n' elevation-loaded >\"$TEST_LAUNCH_STATE_FILE\"",
       "    exit 0",
       "  fi",
-      '  if [[ "$plist" == *ai.aurotrone.mac.node-fixture.plist ]]; then',
+      '  if [[ "$plist" == *ai.max.mac.node-fixture.plist ]]; then',
       '    if [[ "$TEST_KILL_AFTER_MIGRATION_RESTORE_BOOTSTRAP_ONCE" == "1" && ! -e "$TEST_RECOVERY_KILL_MARKER" ]]; then',
       '      : >"$TEST_RECOVERY_KILL_MARKER"',
       "      printf '%s\\n' source-loaded >\"$TEST_LAUNCH_STATE_FILE\"",
@@ -1445,7 +1445,7 @@ function createRollbackHarness(
     shellScript(
       'if [[ "${1:-}" == "bridge" ]]; then',
       '  if [[ "${TEST_REMOVE_INSTALLED_EXECUTABLE_AFTER_READINESS:-0}" == "1" ]]; then',
-      '    rm -f "$TEST_INSTALLED_APP_PATH/Contents/MacOS/Aurotrone"',
+      '    rm -f "$TEST_INSTALLED_APP_PATH/Contents/MacOS/Max"',
       "  fi",
       '  printf \'%s\\n\' \'{"success":true,"data":{"selected":{"handshake":{"hostIdentity":{"processIdentifier":555555}}}}}\'',
       "  exit 0",
@@ -1472,7 +1472,7 @@ function createRollbackHarness(
   return {
     ...artifact,
     appPath,
-    appBinary: path.join(appPath, "Contents", "MacOS", "Aurotrone"),
+    appBinary: path.join(appPath, "Contents", "MacOS", "Max"),
     installReceiptPath: path.join(stateDir, "elevation-host-install.json"),
     pendingReceiptPath: path.join(stateDir, "elevation-host-install.pending.json"),
     configPath,
@@ -1491,7 +1491,7 @@ function createRollbackHarness(
       TEST_INSTALLED_APP_PATH: appPath,
       TEST_ELEVATION_PLIST: elevationPlist,
       TEST_STATE_DIR: stateDir,
-      TEST_UNRELATED_APP_PATH: path.join(tempRoot, "UnrelatedAurotrone.app"),
+      TEST_UNRELATED_APP_PATH: path.join(tempRoot, "UnrelatedMax.app"),
       TEST_UNSAFE_ENTRY_EVIDENCE: options.unsafeEntryEvidence ?? "",
       TEST_CUSTODY_SIGNAL: options.hupDuringCustody ? "HUP" : "TERM",
       TEST_LAUNCHD_BOOTSTRAP_FAILS: options.launchdBootstrapFails === false ? "0" : "1",
@@ -1510,7 +1510,7 @@ function createRollbackHarness(
 }
 
 function createCodesignMetadataProbe(mac: MacScriptFixture) {
-  const root = mac.createTempDir("aurotrone-elevation-metadata-probe-");
+  const root = mac.createTempDir("max-elevation-metadata-probe-");
   const source = readFileSync(scriptPath, "utf8");
   const helpers = source.slice(
     source.indexOf("codesign_metadata_value() {"),
@@ -1618,9 +1618,9 @@ describe("mac elevation host command contract", () => {
   });
 
   it("reads complete codesign metadata without SIGPIPE and preserves codesign failure", async (mac) => {
-    const root = mac.createTempDir("aurotrone-elevation-codesign-metadata-");
+    const root = mac.createTempDir("max-elevation-codesign-metadata-");
     const binDir = path.join(root, "bin");
-    const fakeApp = path.join(root, "Aurotrone.app");
+    const fakeApp = path.join(root, "Max.app");
     mkdirSync(binDir);
     mkdirSync(fakeApp);
     const codesign = path.join(binDir, "codesign");
@@ -1628,7 +1628,7 @@ describe("mac elevation host command contract", () => {
       codesign,
       shellScript(
         "printf '%s\\n' 'Format=app bundle with Mach-O universal (x86_64 arm64)' 'CodeDirectory v=20400' >&2",
-        "printf '%s\\n' 'Authority=Developer ID Application: Aurotrone Foundation (FWJYW4S8P8)' >&2",
+        "printf '%s\\n' 'Authority=Developer ID Application: Max Foundation (FWJYW4S8P8)' >&2",
         "printf '%s\\n' 'Authority=Developer ID Certification Authority' >&2",
         "printf '%s\\n' 'TeamIdentifier=FWJYW4S8P8' >&2",
         'if [[ "$*" == *"--arch arm64"* ]]; then',
@@ -1667,7 +1667,7 @@ describe("mac elevation host command contract", () => {
       ),
     );
     expect(values.stdout.trim().split("\n")).toEqual([
-      "Developer ID Application: Aurotrone Foundation (FWJYW4S8P8)",
+      "Developer ID Application: Max Foundation (FWJYW4S8P8)",
       "ARM64HASH",
       "X8664HASH",
     ]);
@@ -1679,11 +1679,11 @@ describe("mac elevation host command contract", () => {
   it("keeps the elevation service separate and fail-closed", async () => {
     const script = readFileSync(scriptPath, "utf8");
 
-    expect(script).toContain('ELEVATION_LABEL="ai.aurotrone.mac.elevation-host"');
-    expect(script).toContain('NORMAL_LABEL="ai.aurotrone.mac"');
+    expect(script).toContain('ELEVATION_LABEL="ai.max.mac.elevation-host"');
+    expect(script).toContain('NORMAL_LABEL="ai.max.mac"');
     expect(script).toContain("ordinary Launch at login is installed");
-    expect(script).toContain("conflicting Aurotrone launch agent is installed");
-    expect(script).toContain("unsupervised or conflicting Aurotrone process is running");
+    expect(script).toContain("conflicting Max launch agent is installed");
+    expect(script).toContain("unsupervised or conflicting Max process is running");
     expect(script).toContain("plutil -insert KeepAlive -bool true");
     expect(script).toContain("plutil -insert RunAtLoad -bool true");
     expect(script).toContain('[$executable,"--elevation-host"]');
@@ -1765,7 +1765,7 @@ describe("mac elevation host command contract", () => {
     async (mac) => {
       const harness = createMigrationPlanHarness(mac);
       const plist = readFileSync(harness.plistPath, "utf8").replace(
-        `<key>AUROTRONE_CONFIG_PATH</key><string>${harness.configPath}</string>\n`,
+        `<key>MAX_CONFIG_PATH</key><string>${harness.configPath}</string>\n`,
         "",
       );
       writeFileSync(harness.plistPath, plist, "utf8");
@@ -1786,7 +1786,7 @@ describe("mac elevation host command contract", () => {
 
       expectFailure(
         result,
-        "--config-path does not match the migration LaunchAgent AUROTRONE_CONFIG_PATH",
+        "--config-path does not match the migration LaunchAgent MAX_CONFIG_PATH",
       );
     },
   );
@@ -1882,7 +1882,7 @@ describe("mac elevation host command contract", () => {
       const binDir = path.join(harness.env.HOME, "bin");
       let cliPath: string;
       if (kind === "missing") {
-        rmSync(path.join(binDir, "aurotrone"));
+        rmSync(path.join(binDir, "max"));
         const jqPath = (
           await mac.run("bash", ["-lc", "command -v jq"], {
             encoding: "utf8",
@@ -1893,11 +1893,11 @@ describe("mac elevation host command contract", () => {
       } else {
         const relativeBin = path.join(harness.env.HOME, "relative-cli");
         mkdirSync(relativeBin);
-        writeExecutable(path.join(relativeBin, "aurotrone"), "#!/bin/sh\nexit 0\n");
+        writeExecutable(path.join(relativeBin, "max"), "#!/bin/sh\nexit 0\n");
         cliPath = path.relative(process.cwd(), relativeBin) + ":" + harness.env.PATH;
       }
       const result = await runMigrationPlan(mac, harness, { ...harness.env, PATH: cliPath });
-      expectFailure(result, "aurotrone CLI is required for gateway node attestation");
+      expectFailure(result, "max CLI is required for gateway node attestation");
     },
   );
 
@@ -2014,7 +2014,7 @@ describe("mac elevation host command contract", () => {
   );
 
   darwinCase.for([
-    ["relative", "canonical node AUROTRONE_STATE_DIR must be absolute"],
+    ["relative", "canonical node MAX_STATE_DIR must be absolute"],
     ["override", "canonical node environment contains a noncanonical statement"],
     ["crlf", "canonical node environment must use LF line endings"],
   ] as const)(
@@ -2025,13 +2025,13 @@ describe("mac elevation host command contract", () => {
       const contents =
         kind === "relative"
           ? [
-              "# Generated by Aurotrone. Do not edit while the gateway service is installed.",
-              "export AUROTRONE_STATE_DIR='relative-state'",
-              `export AUROTRONE_CONFIG_PATH='${harness.configPath}'`,
+              "# Generated by Max. Do not edit while the gateway service is installed.",
+              "export MAX_STATE_DIR='relative-state'",
+              `export MAX_CONFIG_PATH='${harness.configPath}'`,
               "",
             ].join("\n")
           : kind === "override"
-            ? `${original}AUROTRONE_STATE_DIR=/attacker-selected\n`
+            ? `${original}MAX_STATE_DIR=/attacker-selected\n`
             : original.replaceAll("\n", "\r\n");
       writeFileSync(harness.envPath, contents, "utf8");
       const result = await runMigrationPlan(mac, harness);
@@ -2089,7 +2089,7 @@ describe("mac elevation host command contract", () => {
             harness.env.HOME,
             "Library",
             "LaunchAgents",
-            "ai.aurotrone.mac.elevation-host.plist",
+            "ai.max.mac.elevation-host.plist",
           ),
         ),
       ).toBe(false);
@@ -2122,7 +2122,7 @@ describe("mac elevation host command contract", () => {
         expect(existsSync(harness.elevationPlist)).toBe(false);
         expect(
           readdirSync(path.dirname(harness.elevationPlist)).filter((name) =>
-            name.startsWith("ai.aurotrone.mac.elevation-host"),
+            name.startsWith("ai.max.mac.elevation-host"),
           ),
         ).toEqual([]);
         const previousPlist = findStateFile(harness, "elevation-host.previous-plist.");
@@ -2287,7 +2287,7 @@ describe("mac elevation host command contract", () => {
 
       expectFailure(recovered, "Preserved current elevation app with bundled CUA driver");
       expect(recovered.stderr).toContain(
-        "recovery failed and the current Aurotrone installation could not be restored completely",
+        "recovery failed and the current Max installation could not be restored completely",
       );
       expectLaunchState(harness, "elevation-absent");
       expect(existsSync(harness.elevationPlist)).toBe(false);
@@ -2321,7 +2321,7 @@ describe("mac elevation host command contract", () => {
 
       expectFailure(
         result,
-        "installed Aurotrone app does not pass strict signature and identity validation",
+        "installed Max app does not pass strict signature and identity validation",
       );
       expectSourceLoaded(harness);
       expect(existsSync(harness.installReceiptPath)).toBe(false);
@@ -2508,7 +2508,7 @@ describe("mac elevation host command contract", () => {
       if (failure === "removeInstalledExecutableAfterReadiness") {
         expect(
           readdirSync(harness.env.HOME).some((name) =>
-            name.startsWith("InstalledAurotrone.app.failed-elevation-host-"),
+            name.startsWith("InstalledMax.app.failed-elevation-host-"),
           ),
         ).toBe(true);
       }
@@ -2535,7 +2535,7 @@ describe("mac elevation host command contract", () => {
       const { harness, oldBinary } = snapshotRollbackHarness(mac, { [failure]: true });
       const result = await installMigration(mac, harness);
 
-      expectFailure(result, "an Aurotrone app process survived owner shutdown");
+      expectFailure(result, "an Max app process survived owner shutdown");
       expect(result.stderr).toContain("automatic elevation-host rollback was incomplete");
       expectFile(harness.appBinary, oldBinary);
       expect(existsSync(harness.sourcePlist)).toBe(false);
@@ -2643,7 +2643,7 @@ describe("mac elevation host command contract", () => {
         unknown
       >;
       expect(installReceipt).toMatchObject({
-        kind: "aurotrone-elevation-install",
+        kind: "max-elevation-install",
         nodeId: "fixture-node",
         nodeProfile: "primary",
       });
@@ -2670,7 +2670,7 @@ describe("mac elevation host command contract", () => {
       } else if (kind === "damaged") {
         expect(
           readdirSync(harness.env.HOME).some((name) =>
-            name.startsWith("InstalledAurotrone.app.failed-elevation-host-"),
+            name.startsWith("InstalledMax.app.failed-elevation-host-"),
           ),
         ).toBe(true);
       }
@@ -2710,7 +2710,7 @@ describe("mac elevation host command contract", () => {
             "/usr/bin/xattr",
             [
               "-p",
-              "com.aurotrone.elevation.recovery-migration-identity",
+              "com.max.elevation.recovery-migration-identity",
               harness.installReceiptPath,
             ],
             { encoding: "utf8" },
@@ -2753,7 +2753,7 @@ describe("mac elevation host command contract", () => {
     symlinkSync(backupPath, harness.appPath);
 
     const recovered = await recoverAuthenticated(mac, harness);
-    expectFailure(recovered, "current Aurotrone app has an unsupported entry type");
+    expectFailure(recovered, "current Max app has an unsupported entry type");
     expectFile(installReceiptPath, receiptContents);
     expectLaunchState(harness, "elevation-loaded");
   });
@@ -2778,13 +2778,13 @@ describe("mac elevation host command contract", () => {
         expect(existsSync(path.join(harness.appPath, "Contents", "replacement"))).toBe(true);
         expect(
           readdirSync(harness.env.HOME).some((name) =>
-            name.startsWith("InstalledAurotrone.app.failed-elevation-host-"),
+            name.startsWith("InstalledMax.app.failed-elevation-host-"),
           ),
         ).toBe(true);
       } else if (failure === "replaceDamagedAppDirectoryBeforeCustody") {
         expect(recovered.stderr).toContain("Restored replacement app entry at");
         expect(recovered.stderr).toContain(
-          "recovery failed and the current Aurotrone installation could not be restored completely",
+          "recovery failed and the current Max installation could not be restored completely",
         );
         expectFile(
           path.join(harness.appPath, "Contents", "replacement"),
@@ -2845,7 +2845,7 @@ describe("mac elevation host command contract", () => {
           const displacedSource = `${harness.sourcePlist}.race-displaced`;
           expect(recovered.stderr).toContain("Restored unexpected reversal entry at");
           expect(recovered.stderr).toContain(
-            "recovery failed and the current Aurotrone installation could not be restored completely",
+            "recovery failed and the current Max installation could not be restored completely",
           );
           expectFile(harness.sourcePlist, harness.sourceContents);
           expectFile(displacedSource, harness.sourceContents);
@@ -2984,12 +2984,12 @@ describe("mac elevation host command contract", () => {
       expectFile(harness.installReceiptPath, currentReceipt);
       if (failCurrentReceiptRestoreCopy) {
         expect(recovered.stderr).toContain(
-          "current Aurotrone installation could not be restored completely",
+          "current Max installation could not be restored completely",
         );
         expect(readFileSync(harness.installReceiptPath, "utf8")).not.toContain("partial");
       } else {
         expect(recovered.stderr).toContain(
-          "could not restore the previous Aurotrone installation completely",
+          "could not restore the previous Max installation completely",
         );
         expectFile(harness.appBinary, currentBinary);
         expect(existsSync(rollbackPath)).toBe(true);
@@ -3132,13 +3132,13 @@ describe("mac elevation host command contract", () => {
         }),
         "utf8",
       );
-      const customConfig = path.join(harness.stateDir, "custom-aurotrone.json");
+      const customConfig = path.join(harness.stateDir, "custom-max.json");
       writeFileSync(customConfig, "{}\n", "utf8");
       const elevationPlistPath = path.join(
         harness.env.HOME,
         "Library",
         "LaunchAgents",
-        "ai.aurotrone.mac.elevation-host.plist",
+        "ai.max.mac.elevation-host.plist",
       );
       writeFileSync(
         elevationPlistPath,
@@ -3175,7 +3175,7 @@ describe("mac elevation host command contract", () => {
         symlinkSync(path.join(harness.env.HOME, "missing-owner.plist"), harness.sourcePlist);
       }
       const recovered = await recover(mac, harness);
-      expectFailure(recovered, "could not restore the previous Aurotrone installation");
+      expectFailure(recovered, "could not restore the previous Max installation");
       expectFile(harness.appBinary, installedBinary);
       if (kind === "file") {
         expectFile(harness.sourcePlist, "replacement owner\n");
@@ -3238,7 +3238,7 @@ describe("mac elevation host command contract", () => {
     );
     const relaunchBody = script.slice(
       script.indexOf("relaunch_adopted_app()"),
-      script.indexOf("run_aurotrone_cli()"),
+      script.indexOf("run_max_cli()"),
     );
     const recoverBody = script.slice(
       script.indexOf("recover_install()"),
@@ -3255,15 +3255,15 @@ describe("mac elevation host command contract", () => {
     expect(installBody.indexOf("adopted_app_is_current || fail")).toBeLessThan(
       installBody.indexOf('kill "$ADOPTION_PID"'),
     );
-    expect(relaunchBody).toContain('--env "AUROTRONE_STATE_DIR=$STATE_DIR"');
-    expect(relaunchBody).toContain('--env "AUROTRONE_CONFIG_PATH=$CONFIG_PATH"');
+    expect(relaunchBody).toContain('--env "MAX_STATE_DIR=$STATE_DIR"');
+    expect(relaunchBody).toContain('--env "MAX_CONFIG_PATH=$CONFIG_PATH"');
     expect(relaunchBody).toContain("-g");
     expect(relaunchBody).toContain("wait_for_adopted_app_resume");
     expect(installBody.indexOf("CUTOVER_ADOPTION_TERMINATION_SENT=1")).toBeGreaterThan(
       installBody.indexOf('kill "$ADOPTION_PID"'),
     );
     expect(installBody.indexOf("CUTOVER_ADOPTION_TERMINATION_SENT=1")).toBeLessThan(
-      installBody.indexOf("adopted Aurotrone process did not exit"),
+      installBody.indexOf("adopted Max process did not exit"),
     );
     expect(recoverBody).toContain("restore_adopted_app_after_cutover || recovery_failed=1");
     expect(recoverHostBody).toContain('CONFIG_PATH="$(jq -r \'.configPath\' "$RECEIPT_PATH")"');
@@ -3336,10 +3336,10 @@ describe("mac elevation host command contract", () => {
     const script = readFileSync(scriptPath, "utf8");
 
     expect(script).toContain(
-      'prefix="Aurotrone-${source_commit}-Peekaboo-${EXPECTED_PEEKABOO_SOURCE_COMMIT}-stable"',
+      'prefix="Max-${source_commit}-Peekaboo-${EXPECTED_PEEKABOO_SOURCE_COMMIT}-stable"',
     );
     expect(script).toContain("immutable elevation output already exists");
-    expect(script).toContain("AUROTRONE_MAC_SIGNING_VARIANT=elevation-host");
+    expect(script).toContain("MAX_MAC_SIGNING_VARIANT=elevation-host");
     expect(script).toContain("SKIP_DMG=1");
     expect(script).toContain("NOTARY_RESULT_FILE");
     expect(script).toContain("archiveSha256");
@@ -3347,7 +3347,7 @@ describe("mac elevation host command contract", () => {
     expect(script).toContain('installer_path="$OUTPUT_DIR/${prefix}-installer.sh"');
     expect(script).toContain("installerSha256");
     expect(script).toContain("installerChecksum");
-    expect(script).toContain("aurotrone-elevation-artifact");
+    expect(script).toContain("max-elevation-artifact");
     expect(script).toContain("verify_artifact_receipt");
     expect(script).toContain(
       'git -C "$ROOT_DIR" show "${source_commit}:scripts/mac-elevation-host.sh"',
@@ -3381,10 +3381,10 @@ describe("mac elevation host command contract", () => {
   darwinCase(
     "renders a persistent background-only launchd job without changing normal login",
     async (mac) => {
-      const tempRoot = mac.createTempDir("aurotrone-elevation-plist-");
+      const tempRoot = mac.createTempDir("max-elevation-plist-");
       const stateDir = path.join(tempRoot, "state");
-      const configPath = path.join(stateDir, "aurotrone.json");
-      const appPath = path.join(tempRoot, "Aurotrone.app");
+      const configPath = path.join(stateDir, "max.json");
+      const appPath = path.join(tempRoot, "Max.app");
       const result = expectExit(
         await mac.run(
           "bash",
@@ -3414,21 +3414,21 @@ describe("mac elevation host command contract", () => {
       );
       const plist = JSON.parse(json.stdout) as Record<string, unknown>;
 
-      expect(plist.Label).toBe("ai.aurotrone.mac.elevation-host");
+      expect(plist.Label).toBe("ai.max.mac.elevation-host");
       expect(plist.ProgramArguments).toEqual([
-        `${appPath}/Contents/MacOS/Aurotrone`,
+        `${appPath}/Contents/MacOS/Max`,
         "--elevation-host",
       ]);
       expect(plist).toMatchObject({ RunAtLoad: true, KeepAlive: true });
       expect(plist.EnvironmentVariables).toMatchObject({
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_STATE_DIR: stateDir,
       });
     },
   );
 
   it("rejects non-absolute state paths before probing host tools", async (mac) => {
-    const tempRoot = mac.createTempDir("aurotrone-elevation-input-");
+    const tempRoot = mac.createTempDir("max-elevation-input-");
     const result = await runInstaller(
       mac,
       scriptPath,

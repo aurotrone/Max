@@ -13,8 +13,8 @@ const { parseWorkerLaunchDescriptor } = await import(launchDescriptorUrl);
 const { rawDataToString } = await import(websocketDataUrl);
 
 assert(["rejected", "cancelled", "import-error", "accepted"].includes(mode));
-const previousStateDir = process.env.AUROTRONE_STATE_DIR;
-const previousConfigPath = process.env.AUROTRONE_CONFIG_PATH;
+const previousStateDir = process.env.MAX_STATE_DIR;
+const previousConfigPath = process.env.MAX_CONFIG_PATH;
 const names = ["embedded", "inference", "github"];
 const importsStarted = new Map(names.map((name) => [name, Promise.withResolvers()]));
 const importsFinished = new Map(names.map((name) => [name, Promise.withResolvers()]));
@@ -62,13 +62,13 @@ const hooks = nodeModule.registerHooks({
       name === "github"
         ? `
       process.emit("worker-import:started", "${name}");
-      process.emit("worker-import:finished", "${name}", process.env.AUROTRONE_STATE_DIR);
+      process.emit("worker-import:finished", "${name}", process.env.MAX_STATE_DIR);
     `
         : `
       const released = once(process, "worker-import:release:${name}");
       process.emit("worker-import:started", "${name}");
       const [reject] = await released;
-      process.emit("worker-import:finished", "${name}", process.env.AUROTRONE_STATE_DIR);
+      process.emit("worker-import:finished", "${name}", process.env.MAX_STATE_DIR);
       if (reject) throw new Error("embedded import failed");
     `;
     const source =
@@ -151,7 +151,7 @@ const descriptor = parseWorkerLaunchDescriptor({
     rpcSetVersion: WORKER_RPC_SET_VERSION,
     handshake: {
       bundleHash: "a".repeat(64),
-      aurotroneVersion: "import-test",
+      maxVersion: "import-test",
       protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
     },
   },
@@ -173,7 +173,7 @@ const descriptor = parseWorkerLaunchDescriptor({
     github: {
       token: "synthetic-import-github-token",
       login: "import-fixture",
-      branch: "aurotrone/import-session",
+      branch: "max/import-session",
       remoteUrl: "https://github.com/fixture/import.git",
     },
   },
@@ -191,7 +191,7 @@ const run = (async () => {
 const release = (name, reject = false) => process.emit(`worker-import:release:${name}`, reject);
 try {
   const { socket, frame } = await connected.promise;
-  const runtimeStateDir = process.env.AUROTRONE_STATE_DIR;
+  const runtimeStateDir = process.env.MAX_STATE_DIR;
   assert.notEqual(runtimeStateDir, previousStateDir);
   assert((await stat(runtimeStateDir)).isDirectory());
   if (mode === "accepted") {
@@ -300,7 +300,7 @@ try {
     await disconnected.promise;
   } else {
     assert.equal(settled, false, "Cleanup must join pending descriptor preparation");
-    assert.equal(process.env.AUROTRONE_STATE_DIR, runtimeStateDir);
+    assert.equal(process.env.MAX_STATE_DIR, runtimeStateDir);
     assert((await stat(runtimeStateDir)).isDirectory());
     process.emit("worker-preparation:release");
   }
@@ -342,8 +342,8 @@ try {
     true,
     "Assignment-owned GitHub preparation must start before connecting",
   );
-  assert.equal(process.env.AUROTRONE_STATE_DIR, previousStateDir);
-  assert.equal(process.env.AUROTRONE_CONFIG_PATH, previousConfigPath);
+  assert.equal(process.env.MAX_STATE_DIR, previousStateDir);
+  assert.equal(process.env.MAX_CONFIG_PATH, previousConfigPath);
   await assert.rejects(stat(runtimeStateDir), { code: "ENOENT" });
   console.log(JSON.stringify({ mode, passed: true }));
 } finally {

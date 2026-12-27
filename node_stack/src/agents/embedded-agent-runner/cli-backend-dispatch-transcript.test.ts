@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { isActiveTurnTainted } from "../../../packages/agent-core/src/turn-taint.js";
 import type { AgentMessage } from "../runtime/index.js";
@@ -80,7 +80,7 @@ it.each(recallCases)("mirrors %s recall and its provenance", async (shape) => {
     {
       role: "user",
       content: textContent("recall prompt"),
-      __aurotrone: { senderIsOwner: true },
+      __max: { senderIsOwner: true },
     },
     {
       role: "assistant",
@@ -105,7 +105,7 @@ it.each(recallCases)("mirrors %s recall and its provenance", async (shape) => {
   ]);
   const metadata = messages()
     .slice(1)
-    .map((message) => message["__aurotrone"]);
+    .map((message) => message["__max"]);
   expect(metadata).toEqual([
     undefined,
     shape === "wrapped"
@@ -192,9 +192,9 @@ it.each([
   await vi.waitFor(() => expect(assistants()).toHaveLength(1));
   await recorder.finalize(finalText);
   expect(assistants()).toHaveLength(count);
-  expect(assistants()[0]?.message["__aurotrone"]).toBeUndefined();
+  expect(assistants()[0]?.message["__max"]).toBeUndefined();
   if (finalText) {
-    expect(assistants().at(-1)?.message["__aurotrone"]).toEqual({ turnTainted: true });
+    expect(assistants().at(-1)?.message["__max"]).toEqual({ turnTainted: true });
   }
   expect(assistants()[0]?.message).toMatchObject(
     assistantMessage("partial before kill", "aborted"),

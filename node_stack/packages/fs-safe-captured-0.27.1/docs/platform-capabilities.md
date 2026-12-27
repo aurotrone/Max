@@ -5,7 +5,7 @@ three entry points import on every supported platform.
 
 ## Linux write leases
 
-`tryAcquireWriteLease(fd)` from `@aurotrone/fs-safe/file-lock` returns a frozen
+`tryAcquireWriteLease(fd)` from `@max/fs-safe/file-lock` returns a frozen
 `FileWriteLease`, or `null` when another open descriptor prevents acquisition
 (`EAGAIN` or `EBUSY`). Other failures throw `FsSafeError`; unsupported systems
 throw `unsupported-platform` and unavailable helpers throw `helper-unavailable`.
@@ -24,7 +24,7 @@ Lease acquisition does not replace the caller's path identity and age checks.
 
 ## Darwin ACL inspection
 
-`inspectDarwinAcl(path)` from `@aurotrone/fs-safe/permissions` opens the final
+`inspectDarwinAcl(path)` from `@max/fs-safe/permissions` opens the final
 component without following symlinks, then inspects a descriptor-bound security
 snapshot. Its `DarwinAclInspection` result is one of:
 
@@ -42,7 +42,7 @@ confinement capability.
 
 ## Windows test fixtures
 
-The following exports from `@aurotrone/fs-safe/test-hooks` are for tests, not
+The following exports from `@max/fs-safe/test-hooks` are for tests, not
 production policy. They require the Windows native helper and reject final
 reparse points. Other platforms throw `unsupported-platform`.
 

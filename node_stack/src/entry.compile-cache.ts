@@ -1,12 +1,12 @@
 import module from "node:module";
 import path from "node:path";
 import process from "node:process";
-import { formatErrorStackWithMessage } from "@aurotrone/normalization-core/error-coercion";
-import { resolveAurotroneCliInvocation, resolveAurotroneCliRespawn } from "../cli-invocation.mjs";
+import { formatErrorStackWithMessage } from "@max/normalization-core/error-coercion";
+import { resolveMaxCliInvocation, resolveMaxCliRespawn } from "../cli-invocation.mjs";
 import {
-  enableAurotroneCompileCache as enableInstallCompileCache,
-  resolveAurotroneCompileCacheDirectory,
-  resolveAurotroneCompileCacheRespawnEnv,
+  enableMaxCompileCache as enableInstallCompileCache,
+  resolveMaxCompileCacheDirectory,
+  resolveMaxCompileCacheRespawnEnv,
 } from "../node-compile-cache.mjs";
 import { isForegroundGatewayRunArgv } from "./cli/gateway-run-argv.js";
 import {
@@ -16,7 +16,7 @@ import {
 } from "./cli/respawn-policy.js";
 import { runRespawnChildWithSignalBridge } from "./process/respawn-child-runner.js";
 
-const COMPILE_CACHE_DISABLED_RESPAWNED_ENV = "AUROTRONE_COMPILE_CACHE_DISABLED_RESPAWNED";
+const COMPILE_CACHE_DISABLED_RESPAWNED_ENV = "MAX_COMPILE_CACHE_DISABLED_RESPAWNED";
 
 export function resolveEntryInstallRoot(entryFile: string): string {
   const entryDir = path.dirname(entryFile);
@@ -32,14 +32,14 @@ function isNodeCompileCacheRequested(env: NodeJS.ProcessEnv): boolean {
   return env.NODE_COMPILE_CACHE !== undefined && env.NODE_DISABLE_COMPILE_CACHE === undefined;
 }
 
-export async function respawnWithoutAurotroneCompileCacheIfNeeded(params: {
+export async function respawnWithoutMaxCompileCacheIfNeeded(params: {
   currentFile: string;
   env?: NodeJS.ProcessEnv;
   prepareWriteError?: () => Promise<(message: string) => void | Promise<void>>;
 }): Promise<boolean> {
   if (!isSourceEntry(params.currentFile) && isForegroundGatewayRunArgv(process.argv)) {
-    const env = resolveAurotroneCompileCacheRespawnEnv({
-      directory: resolveAurotroneCompileCacheDirectory({
+    const env = resolveMaxCompileCacheRespawnEnv({
+      directory: resolveMaxCompileCacheDirectory({
         installRoot: resolveEntryInstallRoot(params.currentFile),
         env: params.env,
         foregroundGateway: true,
@@ -48,12 +48,12 @@ export async function respawnWithoutAurotroneCompileCacheIfNeeded(params: {
       foregroundGateway: true,
     });
     if (env) {
-      const { command, args } = resolveAurotroneCliInvocation({ entryPath: params.currentFile });
+      const { command, args } = resolveMaxCliInvocation({ entryPath: params.currentFile });
       if (process.platform !== "win32" && process.execve) {
         process.execve(command, [command, ...args], env);
       }
       const { runRespawnedChild } = await import("../node-runtime-recovery.mjs");
-      return runRespawnedChild(resolveAurotroneCliRespawn({ entryPath: params.currentFile, env }));
+      return runRespawnedChild(resolveMaxCliRespawn({ entryPath: params.currentFile, env }));
     }
   }
   const compileCacheDir = module.getCompileCacheDir?.();
@@ -82,7 +82,7 @@ export async function respawnWithoutAurotroneCompileCacheIfNeeded(params: {
   };
   delete nextEnv.NODE_COMPILE_CACHE;
   const plan = {
-    ...resolveAurotroneCliRespawn({
+    ...resolveMaxCliRespawn({
       entryPath: params.currentFile,
       args: argv.slice(2),
       env: nextEnv,
@@ -101,7 +101,7 @@ export async function respawnWithoutAurotroneCompileCacheIfNeeded(params: {
     detachForProcessTree: plan.detachForProcessTree,
     onError: (error) =>
       writeError(
-        `[aurotrone] Failed to respawn CLI without compile cache: ${
+        `[max] Failed to respawn CLI without compile cache: ${
           error instanceof Error ? formatErrorStackWithMessage(error) : String(error)
         }\n`,
       ),
@@ -109,13 +109,13 @@ export async function respawnWithoutAurotroneCompileCacheIfNeeded(params: {
   return true;
 }
 
-export function enableAurotroneCompileCache(params: {
+export function enableMaxCompileCache(params: {
   currentFile: string;
   installRoot: string;
 }): void {
   if (!isSourceEntry(params.currentFile)) {
     enableInstallCompileCache({
-      directory: resolveAurotroneCompileCacheDirectory({
+      directory: resolveMaxCompileCacheDirectory({
         ...params,
         foregroundGateway: isForegroundGatewayRunArgv(process.argv),
       }),

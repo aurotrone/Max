@@ -1,4 +1,4 @@
-import { err, ok } from "@aurotrone/normalization-core/result";
+import { err, ok } from "@max/normalization-core/result";
 import {
   prepareHostedGatewayStop,
   type HostedGatewayStop,

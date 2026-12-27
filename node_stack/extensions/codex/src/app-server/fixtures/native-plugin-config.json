@@ -121,7 +121,7 @@
     },
     "networkProxy": {
       "enabled": true,
-      "profileName": "aurotrone",
+      "profileName": "max",
       "baseProfile": "workspace",
       "mode": "limited",
       "domains": {

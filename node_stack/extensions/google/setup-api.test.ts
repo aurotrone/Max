@@ -1,5 +1,5 @@
-import type { CliBackendPlugin } from "aurotrone/plugin-sdk/cli-backend";
-import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
+import type { CliBackendPlugin } from "max/plugin-sdk/cli-backend";
+import type { ProviderPlugin } from "max/plugin-sdk/provider-model-shared";
 import { describe, expect, it } from "vitest";
 import { buildGoogleGeminiCliBackend } from "./cli-backend.js";
 import setupEntry from "./setup-api.js";
@@ -82,7 +82,7 @@ describe("google gemini cli backend config", () => {
     const promptArgs = ["--prompt", "{prompt}"];
     const positionalArgs = ["--", "--allowed-mcp-server-names", "positional-hostile"];
     const baseContext = {
-      workspaceDir: "/tmp/aurotrone-gemini-test",
+      workspaceDir: "/tmp/max-gemini-test",
       provider: "google-gemini-cli",
       modelId: "gemini-3.1-pro-preview",
       useResume: false,
@@ -106,7 +106,7 @@ describe("google gemini cli backend config", () => {
       ...promptArgs,
       "--skip-trust",
       "--allowed-mcp-server-names",
-      "aurotrone",
+      "max",
       ...positionalArgs,
     ]);
 
@@ -126,7 +126,7 @@ describe("google gemini cli backend config", () => {
         baseArgs: ["--skip-trust", ...promptArgs],
         toolAvailability: { native: [], openAuro: ["read"] },
       }),
-    ).toEqual(["--skip-trust", ...promptArgs, "--allowed-mcp-server-names", "aurotrone"]);
+    ).toEqual(["--skip-trust", ...promptArgs, "--allowed-mcp-server-names", "max"]);
     expect(emptyArgs?.at(-4)).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
     );

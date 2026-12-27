@@ -8,16 +8,16 @@ import { runDoctorStateSqliteCompact } from "../../src/commands/doctor-state-sql
 import { openNodeSqliteDatabase } from "../../src/infra/node-sqlite.js";
 import { createLocalSqliteSnapshotProvider } from "../../src/snapshot/local-repository.js";
 import type { SnapshotDatabaseIdentity } from "../../src/snapshot/snapshot-provider.js";
-import { assertAurotroneAgentDatabaseForMaintenance } from "../../src/state/aurotrone-agent-db-maintenance.js";
+import { assertMaxAgentDatabaseForMaintenance } from "../../src/state/max-agent-db-maintenance.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../src/state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../src/state/max-agent-db.js";
 import {
-  assertAurotroneStateDatabaseForMaintenance,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../src/state/aurotrone-state-db.js";
+  assertMaxStateDatabaseForMaintenance,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../src/state/max-state-db.js";
 import { runVacuumInterruptionProof } from "./sqlite-reliability-compaction.js";
 import {
   assertSameReliabilityState,
@@ -88,23 +88,23 @@ function fileSize(pathname: string): number {
 
 function resolveTargetDatabase(options: CliOptions, env: NodeJS.ProcessEnv) {
   if (options.agentId) {
-    const database = openAurotroneAgentDatabase({ agentId: options.agentId, env });
+    const database = openMaxAgentDatabase({ agentId: options.agentId, env });
     const target = {
       identity: { role: "agent", agentId: database.agentId } as const,
       label: `agent:${database.agentId}`,
       path: database.path,
     };
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     return target;
   }
-  const database = openAurotroneStateDatabase({ env });
+  const database = openMaxStateDatabase({ env });
   const target = {
     identity: { role: "global" } as const,
     label: "global",
     path: database.path,
   };
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   return target;
 }
 
@@ -113,9 +113,9 @@ function setupStressTable(databasePath: string): void {
     database.exec("PRAGMA journal_mode = WAL;");
     database.exec("PRAGMA busy_timeout = 30000;");
     database.exec(STRESS_TABLE_SQL);
-    database.exec("DROP TABLE IF EXISTS aurotrone_reliability_compaction_bloat;");
-    database.prepare("DELETE FROM aurotrone_reliability_entries").run();
-    database.prepare("DELETE FROM aurotrone_reliability_sentinel").run();
+    database.exec("DROP TABLE IF EXISTS max_reliability_compaction_bloat;");
+    database.prepare("DELETE FROM max_reliability_entries").run();
+    database.prepare("DELETE FROM max_reliability_sentinel").run();
   });
 }
 
@@ -163,7 +163,7 @@ function readReliabilityState(database: DatabaseSync, rowsPerBatch: number): Rel
   const partial = database
     .prepare(
       `SELECT batch, COUNT(*) AS row_count
-         FROM aurotrone_reliability_entries
+         FROM max_reliability_entries
         GROUP BY batch
        HAVING COUNT(*) <> ?
         LIMIT 1`,
@@ -181,7 +181,7 @@ function readReliabilityState(database: DatabaseSync, rowsPerBatch: number): Rel
   const entries = database
     .prepare(
       `SELECT batch, ordinal, payload
-         FROM aurotrone_reliability_entries
+         FROM max_reliability_entries
         ORDER BY batch, ordinal`,
     )
     .iterate() as Iterable<{ batch?: unknown; ordinal?: unknown; payload?: unknown }>;
@@ -222,15 +222,15 @@ function verifyRestoredDatabase(params: {
         throw new Error(`foreign_key_check failed with ${foreignKeys.length} row(s)`);
       }
       if (params.identity.role === "global") {
-        assertAurotroneStateDatabaseForMaintenance(database, { pathname: params.path });
+        assertMaxStateDatabaseForMaintenance(database, { pathname: params.path });
       } else if (params.identity.role === "agent") {
-        assertAurotroneAgentDatabaseForMaintenance(database, {
+        assertMaxAgentDatabaseForMaintenance(database, {
           agentId: params.identity.agentId,
           pathname: params.path,
         });
       }
       const sentinel = database
-        .prepare("SELECT payload FROM aurotrone_reliability_sentinel WHERE id = 1")
+        .prepare("SELECT payload FROM max_reliability_sentinel WHERE id = 1")
         .get() as { payload?: unknown } | undefined;
       if (sentinel?.payload !== COMMITTED_WAL_SENTINEL) {
         throw new Error("committed WAL sentinel is missing after restore");
@@ -238,7 +238,7 @@ function verifyRestoredDatabase(params: {
       const state = readReliabilityState(database, params.rowsPerBatch);
       if (params.uncommittedBatch !== null) {
         const held = database
-          .prepare("SELECT COUNT(*) AS rows FROM aurotrone_reliability_entries WHERE batch = ?")
+          .prepare("SELECT COUNT(*) AS rows FROM max_reliability_entries WHERE batch = ?")
           .get(params.uncommittedBatch) as { rows?: unknown };
         if (Number(held.rows) !== 0) {
           throw new Error(
@@ -268,8 +268,8 @@ function writeCompactionBloatRange(
     database.exec("PRAGMA busy_timeout = 30000;");
     if (reset) {
       database.exec(`
-        DROP TABLE IF EXISTS aurotrone_reliability_compaction_bloat;
-        CREATE TABLE aurotrone_reliability_compaction_bloat (
+        DROP TABLE IF EXISTS max_reliability_compaction_bloat;
+        CREATE TABLE max_reliability_compaction_bloat (
           id INTEGER PRIMARY KEY,
           payload TEXT NOT NULL
         );
@@ -277,7 +277,7 @@ function writeCompactionBloatRange(
     }
     database.exec("BEGIN IMMEDIATE;");
     const insert = database.prepare(
-      "INSERT INTO aurotrone_reliability_compaction_bloat (id, payload) VALUES (?, ?)",
+      "INSERT INTO max_reliability_compaction_bloat (id, payload) VALUES (?, ?)",
     );
     try {
       for (let id = firstId; id <= lastId; id += 1) {
@@ -302,7 +302,7 @@ function readCompactionPayload(databasePath: string): CompactionPayloadProof {
            COUNT(*) AS rows,
            COALESCE(SUM(id), 0) AS id_sum,
            COALESCE(SUM(length(payload)), 0) AS bytes
-         FROM aurotrone_reliability_compaction_bloat`,
+         FROM max_reliability_compaction_bloat`,
         )
         .get() as { bytes?: unknown; id_sum?: unknown; rows?: unknown };
       return {
@@ -318,10 +318,10 @@ function readCompactionPayload(databasePath: string): CompactionPayloadProof {
 function deleteCompactionBloat(databasePath: string, retainThroughId?: number): void {
   withReliabilityDatabase(databasePath, (database) => {
     if (retainThroughId === undefined) {
-      database.exec("DELETE FROM aurotrone_reliability_compaction_bloat;");
+      database.exec("DELETE FROM max_reliability_compaction_bloat;");
     } else {
       database
-        .prepare("DELETE FROM aurotrone_reliability_compaction_bloat WHERE id > ?")
+        .prepare("DELETE FROM max_reliability_compaction_bloat WHERE id > ?")
         .run(retainThroughId);
     }
     database.exec("PRAGMA wal_checkpoint(TRUNCATE);");
@@ -623,13 +623,13 @@ export async function runReliabilityStress(options: CliOptions) {
   const ownsStateDir = options.stateDir === null;
   const cleanupIterationArtifacts = ownsStateDir && options.repository === null;
   const stateDir =
-    options.stateDir ?? fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sqlite-reliability-"));
+    options.stateDir ?? fs.mkdtempSync(path.join(os.tmpdir(), "max-sqlite-reliability-"));
   const repository = options.repository ?? path.join(stateDir, "snapshots");
   const runScratch = path.join(stateDir, "sqlite-reliability-runs", randomUUID());
   const syncedRepository = path.join(runScratch, "synced-snapshots");
   const validationRoot = path.join(runScratch, "snapshot-validation");
   const restoreRoot = path.join(runScratch, "restored");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const started = nowMs();
   let writer: WriterHandle | undefined;
   try {
@@ -786,8 +786,8 @@ export async function runReliabilityStress(options: CliOptions) {
     if (writer && !writer.stopped) {
       await terminateWriter(writer);
     }
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     if (ownsStateDir) {
       fs.rmSync(stateDir, { force: true, recursive: true });
     }

@@ -15,13 +15,13 @@ describe("buildWorkspaceSkillsPrompt", () => {
   it.each([{ allowBundled: ["missing-skill"] }, { allowBundled: [] }])(
     "applies bundled allowlist $allowBundled without affecting workspace skills",
     async ({ allowBundled }) => {
-      const env = captureEnv(["HOME", "USERPROFILE", "AUROTRONE_HOME", "AUROTRONE_STATE_DIR"]);
-      const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-"));
+      const env = captureEnv(["HOME", "USERPROFILE", "MAX_HOME", "MAX_STATE_DIR"]);
+      const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-"));
       try {
         setTestEnvValue("HOME", workspaceDir);
         setTestEnvValue("USERPROFILE", workspaceDir);
-        deleteTestEnvValue("AUROTRONE_HOME");
-        deleteTestEnvValue("AUROTRONE_STATE_DIR");
+        deleteTestEnvValue("MAX_HOME");
+        deleteTestEnvValue("MAX_STATE_DIR");
         const bundledDir = path.join(workspaceDir, ".bundled");
         const bundledSkillDir = path.join(bundledDir, "peekaboo");
         const workspaceSkillDir = path.join(workspaceDir, "skills", "demo-skill");

@@ -1,4 +1,4 @@
-import { GatewayProtocolRequestTimeoutError } from "@aurotrone/gateway-client/browser";
+import { GatewayProtocolRequestTimeoutError } from "@max/gateway-client/browser";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { SessionSuggestionsListResult } from "../../../../packages/gateway-protocol/src/schema/sessions-suggestions.js";
 /* @vitest-environment jsdom */
@@ -54,8 +54,8 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   chatThread.resetThreadPresentation();
-  window.localStorage.removeItem("aurotrone:skip-rewind-confirm");
-  document.documentElement.removeAttribute("data-aurotrone-remote-ingress");
+  window.localStorage.removeItem("max:skip-rewind-confirm");
+  document.documentElement.removeAttribute("data-max-remote-ingress");
 });
 
 function createReconnectRequest(
@@ -340,7 +340,7 @@ describe("chat pane connection lifecycle", () => {
           retryable: true,
           message:
             cause === "session change"
-              ? "The session changed while Aurotrone was connecting to live updates. Try again."
+              ? "The session changed while Max was connecting to live updates. Try again."
               : "The request didn’t finish in time. Try again.",
         }),
       );
@@ -757,18 +757,18 @@ describe("chat pane connection lifecycle", () => {
   it.each(["reconnect", "auth change", "authenticated owner", "pane disposal"])(
     "retires pairing QR credentials on %s without losing canonical history",
     async (transition) => {
-      const text = { type: "text", text: "Scan this QR code with the Aurotrone iOS app:" };
+      const text = { type: "text", text: "Scan this QR code with the Max iOS app:" };
       const canonical = {
         role: "assistant",
         content: [text],
-        __aurotrone: { id: "pairing-reply", seq: 1, runId: "pairing-run" },
+        __max: { id: "pairing-reply", seq: 1, runId: "pairing-run" },
       };
       const live = {
         ...canonical,
         content: [
           text,
           {
-            type: "aurotrone_pairing_qr",
+            type: "max_pairing_qr",
             image_url: "data:image/png;base64,cGFpcmluZy1maXh0dXJl",
             expiresAtMs: Date.now() + 60_000,
             sensitive: true,
@@ -848,11 +848,11 @@ describe("chat pane connection lifecycle", () => {
   it("notifies the owning shell after a pane leaves its DOM subtree", async () => {
     const { pane } = presentationPane();
     const lifecycle = pane as TestChatPane & { readonly conversationPresented: boolean };
-    const shell = document.createElement("aurotrone-app-shell");
+    const shell = document.createElement("max-app-shell");
     const presentations: Array<{ paneCount: number; conversationPresented: boolean }> = [];
-    shell.addEventListener("aurotrone-chat-pane-lifecycle-changed", () => {
+    shell.addEventListener("max-chat-pane-lifecycle-changed", () => {
       presentations.push({
-        paneCount: shell.querySelectorAll("aurotrone-chat-runtime-test").length,
+        paneCount: shell.querySelectorAll("max-chat-runtime-test").length,
         conversationPresented: lifecycle.conversationPresented,
       });
     });
@@ -975,7 +975,7 @@ describe("chat pane connection lifecycle", () => {
     "gates pending questions after a %s reconnect",
     async (_surface, remoteIngress, profileId, full, questions) => {
       if (remoteIngress) {
-        document.documentElement.setAttribute("data-aurotrone-remote-ingress", "true");
+        document.documentElement.setAttribute("data-max-remote-ingress", "true");
       }
       const { request, client, pane, state } = reconnectPane({ messages: [] });
       const hello = sessionMutationGatewayHello(

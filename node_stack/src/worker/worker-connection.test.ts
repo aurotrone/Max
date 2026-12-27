@@ -1,7 +1,7 @@
 import { EventEmitter, once } from "node:events";
 import { createServer as createHttpsServer } from "node:https";
 import net from "node:net";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { Value } from "typebox/value";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getInternalToolExecutionPreparer } from "../../packages/agent-core/src/internal-hooks.js";
@@ -59,7 +59,7 @@ const FRAME_CONNECT_PARAMS: WorkerConnectParams = {
     rpcSetVersion: WORKER_RPC_SET_VERSION,
     handshake: {
       bundleHash: "a".repeat(64),
-      aurotroneVersion: "listener-isolation-test",
+      maxVersion: "listener-isolation-test",
       protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
     },
     sessionId: "session-1",
@@ -620,7 +620,7 @@ describe("worker connection endpoint failures", () => {
       const sockets: EventEmitter[] = [];
       const diagnostics: Array<Error | undefined> = [];
       const endpointUrl =
-        "wss://fixture-user:fixture-password@gateway.example:8443/private/__aurotrone__/worker?token=fixture-token";
+        "wss://fixture-user:fixture-password@gateway.example:8443/private/__max__/worker?token=fixture-token";
       const connection = makeConnection({
         endpoint: {
           kind: "websocket",

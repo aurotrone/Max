@@ -20,7 +20,7 @@ node --import ./scripts/tsx.mjs scripts/perf/turn-start-phases.ts \
 node --import ./scripts/tsx.mjs scripts/perf/turn-start-phases.ts \
   --entry /path/to/built-revision/dist/entry.js \
   --output .local/session-start-sandbox --port 41930 \
-  --sandbox-image aurotrone-sandbox:bookworm-slim
+  --sandbox-image max-sandbox:bookworm-slim
 ```
 
 The sandbox command requires Docker and an already-built sandbox image. Both

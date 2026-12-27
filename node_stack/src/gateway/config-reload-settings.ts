@@ -1,8 +1,8 @@
 import type { GatewayReloadMode } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export function resolveGatewayReloadSettings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   debounceMs = 300,
 ): { mode: GatewayReloadMode; debounceMs: number } {
   return { mode: cfg.gateway?.reload?.mode === "off" ? "off" : "hybrid", debounceMs };

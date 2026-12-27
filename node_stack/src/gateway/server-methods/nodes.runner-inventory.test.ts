@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { GATEWAY_CLIENT_IDS } from "../../../packages/gateway-protocol/src/client-info.js";
 import { readDevicePairingNodeSnapshot } from "../../infra/device-pairing-store-readonly.js";
@@ -384,7 +384,7 @@ describe("nodeHandlers node.runnerInventory.update", () => {
       registry,
       legacyClient,
       { protocolFeatures: ["node-worker-supervisor-v1"], workerRuns: { retired: true } },
-      { code: "INVALID_REQUEST", message: expect.stringContaining("aurotrone update") },
+      { code: "INVALID_REQUEST", message: expect.stringContaining("max update") },
     );
     expect(inventoryChanged).toHaveBeenLastCalledWith("node-1", {
       inventoryChanged: true,

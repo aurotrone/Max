@@ -1,4 +1,4 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import { prepareAcpSessionEntryRead } from "../acp/runtime/session-meta-read.js";
 import { readSessionRuntimeOwnershipAsync } from "../agents/harness/session-runtime-ownership.js";
 import { listSubagentSessionListRunsForControllers } from "../agents/subagents/registry/subagent-registry-read.js";
@@ -12,10 +12,10 @@ import {
   runWithSessionActorStorage,
   type SessionActorStorageBinding,
 } from "../config/sessions/session-actor-storage-binding.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { capturePluginStateReadDependencies } from "../plugin-state/plugin-state-publication.js";
 import { isIncognitoSessionKey, parseAgentSessionKey } from "../routing/session-key.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { findSessionRepositoryWorkspaces } from "../state/session-repository-workspaces.js";
 import { selectSessionTerminalFallbackModel } from "../status/session-fallback-model.js";
 import {
@@ -27,7 +27,7 @@ import { withGatewaySessionStoreTarget } from "./session-utils-store-lookup.js";
 
 export async function withMemorySessionRows<T>(
   binding: SessionActorStorageBinding | undefined,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   queries: readonly { key: string; agentId: string; storePath?: string }[],
   consume: (rows: ReadonlyMap<string, Row | undefined>) => T,
   env: NodeJS.ProcessEnv,
@@ -105,7 +105,7 @@ export async function withMemorySessionRows<T>(
         const workspaces = entry.repositoryWorkspaceId
           ? await findSessionRepositoryWorkspaces(
               [{ agentId: selected.agentId, sessionKey: query.key }],
-              { env, path: resolveAurotroneStateSqlitePath(env) },
+              { env, path: resolveMaxStateSqlitePath(env) },
             )
           : [];
         const title = actor.storage!.readCurrent(
@@ -302,7 +302,7 @@ export async function withMemorySessionRows<T>(
 
 export function readIncognitoSessionRow(params: {
   assertCurrent: () => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   key: string;
   agentId: string;
   storePath?: string;

@@ -1,6 +1,6 @@
-import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
-import { adaptScopedAccountAccessor } from "aurotrone/plugin-sdk/channel-config-helpers";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { describeAccountSnapshot } from "max/plugin-sdk/account-helpers";
+import { adaptScopedAccountAccessor } from "max/plugin-sdk/channel-config-helpers";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
 import { isSlackPluginAccountConfigured } from "./account-configured.js";
 import { inspectSlackAccount } from "./account-inspect.js";
 import type { ResolvedSlackAccount } from "./accounts.js";
@@ -32,7 +32,7 @@ export const slackPluginBase = {
     inboundFormattingHints: () => ({
       text_markup: "markdown",
       rules: [
-        "Write replies in standard Markdown; Aurotrone converts them to Slack mrkdwn.",
+        "Write replies in standard Markdown; Max converts them to Slack mrkdwn.",
         "Bold uses **double asterisks**; *single asterisks* or _underscores_ produce italics.",
         "Links use [label](url). Keep Slack mentions as <@USER_ID>.",
         "Use presentation table blocks for tabular data; Markdown pipe tables are not auto-promoted.",
@@ -43,7 +43,7 @@ export const slackPluginBase = {
       "- Use `presentation` buttons/selects for discrete choices or parameter picks instead of asking the user to type one.",
       "- For line, bar, area, or pie data, use a `presentation` chart block; Slack renders it as a native chart and retains a text data summary for accessibility.",
       "- For row-and-column data, use an explicit `presentation` table block; Slack renders it as a native table and retains a linear text summary for accessibility. Markdown pipe tables are not auto-promoted.",
-      "- Slack plain text sends: write standard Markdown; Aurotrone converts it to Slack mrkdwn, including `**bold**`, headings, lists, and `[label](url)` links.",
+      "- Slack plain text sends: write standard Markdown; Max converts it to Slack mrkdwn, including `**bold**`, headings, lists, and `[label](url)` links.",
       "- When mentioning Slack users, use the stable `<@USER_ID>` token from Slack context instead of plain `@name` text so Slack notifies and links the user.",
       "- Slack Block Kit or presentation text fields are sent as Slack mrkdwn directly; use `*bold*`, `_italic_`, `~strike~`, `<url|label>` links, and avoid Markdown headings or pipe tables there.",
     ],

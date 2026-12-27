@@ -2,16 +2,16 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
 import { buffer } from "node:stream/consumers";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { writeToolCall } from "../../../src/gateway/gateway-provider-fixture.test-support.ts";
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.ts";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { finishElementAnimations } from "../test-helpers/animations.ts";
 import { pairControlUiPage } from "../test-helpers/control-ui-browser-pairing.ts";
@@ -29,7 +29,7 @@ const filename = "implementation-plan.html";
 const finalHtml = `<!doctype html><html><head><meta charset="utf-8"><title>Implementation plan</title></head>
 <body><h1>Parent revision</h1><p>Final bytes: café 雪 🦀</p><button id="count">Count</button>
 <output id="value">0</output><script>let count=0;document.querySelector('#count').onclick=()=>document.querySelector('#value').textContent=String(++count);</script></body></html>\r\n`;
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 let sourcePath: string;
 
@@ -111,12 +111,12 @@ const suite = createControlUiE2eSuite({
         () => provider.close(),
       );
     try {
-      instance = await createAurotroneTestInstance({
+      instance = await createMaxTestInstance({
         name: "html-publication-proof",
         entrypoint: ["dist/index.js"],
         env: {
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-          AUROTRONE_SKIP_CANVAS_HOST: "0",
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_SKIP_CANVAS_HOST: "0",
           VITEST: undefined,
         },
         config: {
@@ -133,7 +133,7 @@ const suite = createControlUiE2eSuite({
           agents: {
             ownership: "explicit",
             defaults: {
-              workspace: "${AUROTRONE_WORKSPACE_DIR}",
+              workspace: "${MAX_WORKSPACE_DIR}",
               model: "html-fixture/publisher",
               utilityModel: "html-fixture/metadata",
               modelPolicy: { allow: ["html-fixture/*"] },
@@ -162,9 +162,9 @@ const suite = createControlUiE2eSuite({
           plugins: { allow: ["openai"] },
         },
       });
-      instance.env.AUROTRONE_WORKSPACE_DIR = instance.state.path("public-workspace");
-      await mkdir(instance.env.AUROTRONE_WORKSPACE_DIR, { recursive: true });
-      sourcePath = path.join(instance.env.AUROTRONE_WORKSPACE_DIR, filename);
+      instance.env.MAX_WORKSPACE_DIR = instance.state.path("public-workspace");
+      await mkdir(instance.env.MAX_WORKSPACE_DIR, { recursive: true });
+      sourcePath = path.join(instance.env.MAX_WORKSPACE_DIR, filename);
       await writeFile(sourcePath, "<!doctype html><h1>Child draft</h1>");
       ensureGatewayOwnerProfile("Synthetic report operator", { env: instance.env });
       await instance.startGateway();
@@ -221,12 +221,12 @@ suite.define(() => {
         await page
           .getByRole("button", { name: `Open ${filename} in the side panel`, exact: true })
           .click();
-        const panel = page.locator("aurotrone-chat-detail-panel:visible");
+        const panel = page.locator("max-chat-detail-panel:visible");
         const frame = panel.locator(".chat-html-preview__frame");
         const document = frame.contentFrame().frameLocator("iframe");
         await document.getByRole("heading", { name: "Parent revision", exact: true }).waitFor();
         await panel
-          .locator("aurotrone-chat-html-preview [role=status]")
+          .locator("max-chat-html-preview [role=status]")
           .waitFor({ state: "hidden" });
         await page
           .locator('[data-region="side"]')
@@ -245,7 +245,7 @@ suite.define(() => {
             } catch {
               topDenied = true;
             }
-            return { topDenied, api: typeof Reflect.get(window, "aurotrone") };
+            return { topDenied, api: typeof Reflect.get(window, "max") };
           }),
         ).toEqual({ topDenied: true, api: "undefined" });
         await panel.getByRole("button", { name: "Source", exact: true }).click();

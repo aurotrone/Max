@@ -1,4 +1,4 @@
-import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
+import { GatewayProtocolRequestError } from "@max/gateway-client/browser";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import type { GatewayEventListener } from "../../api/gateway.ts";
@@ -270,7 +270,7 @@ describe("channels controller WhatsApp linking", () => {
     {
       code: "wait-timeout",
       message:
-        "Aurotrone couldn’t confirm the WhatsApp connection yet. Check again, or get a new QR code if it expired.",
+        "Max couldn’t confirm the WhatsApp connection yet. Check again, or get a new QR code if it expired.",
     },
   ])("offers a new QR when the wait ends: $code", async ({ code, message }) => {
     registerSettingsEnglish();

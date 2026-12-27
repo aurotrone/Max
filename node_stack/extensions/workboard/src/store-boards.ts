@@ -8,8 +8,8 @@ import type {
   WorkboardSessionPlacement,
   WorkboardSessionsBoard,
   WorkboardSessionsBoardSpec,
-} from "@aurotrone/workboard-contract";
-import { WORKBOARD_STATUSES } from "@aurotrone/workboard-contract";
+} from "@max/workboard-contract";
+import { WORKBOARD_STATUSES } from "@max/workboard-contract";
 import { redactClaimToken } from "./card-redaction.js";
 import type {
   PersistedWorkboardAttachment,

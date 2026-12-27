@@ -19,9 +19,9 @@ describe("createAgentSkillActions", () => {
       workspaceDir: "/tmp/workspace",
       managedSkillsDir: "/tmp/skills",
       skills: [
-        createSkill({ name: "github", source: "aurotrone-bundled" }),
-        createSkill({ name: "weather", source: "aurotrone-managed" }),
-        createSkill({ name: "actual-budget-operations", source: "aurotrone-workshop" }),
+        createSkill({ name: "github", source: "max-bundled" }),
+        createSkill({ name: "weather", source: "max-managed" }),
+        createSkill({ name: "actual-budget-operations", source: "max-workshop" }),
       ],
     };
     const client = createTestGatewayClient(async () => configSnapshot({}));

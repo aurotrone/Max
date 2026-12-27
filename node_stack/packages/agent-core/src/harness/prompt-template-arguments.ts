@@ -1,4 +1,4 @@
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
 
 export interface PromptTemplate {
   name: string;

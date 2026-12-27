@@ -12,7 +12,7 @@ import type { StorageRegistry } from "./provider.js";
 import type { StorageBackend, StorageProvider } from "./types.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const markerKey = "aurotrone-storage.json";
+const markerKey = "max-storage.json";
 const unavailable = { state: "unavailable" };
 const passphrase = "example-storage-passphrase-not-real";
 
@@ -123,7 +123,7 @@ it("rejects out-of-prefix listings before filtering invalid keys", async () => {
 });
 
 it.each(["uninitialized", "missing"])("refuses a %s root", async (root) => {
-  const parent = tempDirs.make("aurotrone-storage-location-");
+  const parent = tempDirs.make("max-storage-location-");
   const params = filesystemParams(root === "missing" ? path.join(parent, root) : parent);
   const open = root === "missing" ? initStorageLocation : openStorageLocation;
   await expect(open(params)).rejects.toMatchObject({
@@ -132,7 +132,7 @@ it.each(["uninitialized", "missing"])("refuses a %s root", async (root) => {
     message:
       root === "missing"
         ? "Storage directory is unavailable. Reconnect the disk and check the configured path; storage init requires an existing directory."
-        : `Storage location "archive" (${parent}) has no initialization marker. If this is a new location, run \`aurotrone storage init archive\`; otherwise reconnect the disk or check the bucket and prefix.`,
+        : `Storage location "archive" (${parent}) has no initialization marker. If this is a new location, run \`max storage init archive\`; otherwise reconnect the disk or check the bucket and prefix.`,
   });
   await expect(probeStorageLocation(params)).resolves.toMatchObject(unavailable);
   await expect(fs.readdir(parent)).resolves.toEqual([]);
@@ -164,7 +164,7 @@ it.each([openStorageLocation, initStorageLocation])("sanitizes %s failures", asy
 });
 
 it("initializes idempotently with the same key and reports a wrong passphrase", async () => {
-  const directory = tempDirs.make("aurotrone-storage-location-");
+  const directory = tempDirs.make("max-storage-location-");
   const env = { STORAGE_KEY: passphrase };
   const params = {
     ...filesystemParams(directory, {

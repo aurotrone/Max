@@ -1,8 +1,8 @@
 import path from "node:path";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import { resolveAurotroneCliInvocation } from "../../../cli-invocation.mjs";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
+import { resolveMaxCliInvocation } from "../../../cli-invocation.mjs";
 import { buildGatewayInstallPlan } from "../../commands/daemon-install-helpers.js";
 import { resolveGatewayInstallEntrypoint } from "../../daemon/gateway-entrypoint.js";
 import {
@@ -224,7 +224,7 @@ export async function isUpdatedInstallGatewayExecutorSupported(params: {
     params.onUnsupported?.("missing Gateway entrypoint");
     return false;
   }
-  const invocation = resolveAurotroneCliInvocation({
+  const invocation = resolveMaxCliInvocation({
     execPath: params.nodeRunner ?? resolveNodeRunner(),
     entryPath: entrypoint,
     execArgv: [],
@@ -239,7 +239,7 @@ export async function isUpdatedInstallGatewayExecutorSupported(params: {
         input: "",
         beforeInput: bindChild,
         cwd: params.root,
-        env: { ...params.env, AUROTRONE_NO_RESPAWN: "1" },
+        env: { ...params.env, MAX_NO_RESPAWN: "1" },
         timeoutMs: params.timeoutMs,
         ...(params.signal ? { signal: params.signal } : {}),
         maxOutputBytes: 64 * 1024,
@@ -327,13 +327,13 @@ export async function runUpdatedInstallGatewayCommand(
       requestedEnv,
       undefined,
       user
-        ? { unitName: user.unitName, savedUnit: user.command.environment?.AUROTRONE_SYSTEMD_UNIT }
+        ? { unitName: user.unitName, savedUnit: user.command.environment?.MAX_SYSTEMD_UNIT }
         : undefined,
     );
     assertCurrent();
   }
   if (executor) {
-    commandEnv.AUROTRONE_NO_RESPAWN = "1";
+    commandEnv.MAX_NO_RESPAWN = "1";
   }
   assertCurrent();
 
@@ -378,7 +378,7 @@ export async function runUpdatedInstallGatewayCommand(
     assertCurrent();
     params.onTimedStep?.({
       name: "managed-service-executor-check",
-      command: "aurotrone gateway install --update-executor check --json",
+      command: "max gateway install --update-executor check --json",
       cwd: params.result.root,
       durationMs: Math.max(0, Date.now() - checkStartedAtMs),
       exitCode: 0,
@@ -400,7 +400,7 @@ export async function runUpdatedInstallGatewayCommand(
     grant?: UpdateCommandChildGrant,
     bindChild?: (pid: number, argv?: readonly string[]) => void,
   ) => {
-    const invocation = resolveAurotroneCliInvocation({
+    const invocation = resolveMaxCliInvocation({
       execPath: nodeRunner,
       entryPath: entrypoint,
       execArgv: [],
@@ -442,7 +442,7 @@ export async function runUpdatedInstallGatewayCommand(
   if (exited && res.code === 0) {
     params.onTimedStep?.({
       name: `managed-service-${action}`,
-      command: ["aurotrone", ...args].join(" "),
+      command: ["max", ...args].join(" "),
       cwd: params.result.root ?? "",
       durationMs: Math.max(0, Date.now() - childStartedAtMs),
       exitCode: 0,

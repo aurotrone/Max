@@ -62,7 +62,7 @@ suite.define(() => {
           await gateway.waitForRequest("cron.add");
           const notice = page.getByRole("status").filter({ hasText: warning });
           await notice.waitFor({ state: "visible" });
-          if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+          if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
             const frame = await takeControlUiScreenshotFrame(page, notice, [notice], {
               animations: "disabled",
             });
@@ -94,7 +94,7 @@ suite.define(() => {
         configRevision: "garden-ended",
         state: { oneShotEnded: true, lastRunAtMs: startedAt, lastRunStatus: "error" as const },
       };
-      const artifactDir = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR ? suite.artifactDir : undefined;
+      const artifactDir = process.env.MAX_UI_E2E_ARTIFACT_DIR ? suite.artifactDir : undefined;
       const video = await suite.withPage(
         {
           ...createControlUiE2eContextOptions(),

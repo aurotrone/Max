@@ -3,7 +3,7 @@ import path from "node:path";
 import { Command } from "commander";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { GuardedFetchOptions } from "../infra/net/fetch-guard.js";
 import type { NodeHostConfig, NodeHostGatewayConfig } from "../node-host/config.js";
 import { encodePairingSetupCode } from "../pairing/setup-code-payload.js";
@@ -31,7 +31,7 @@ vi.mock("../node-host/runner.js", () => ({
   runNodeHost: mocks.runNodeHost,
 }));
 // mock-isolation: Node enrollment is owned separately; never redeem real invitations here.
-vi.mock("../node-host/aurotrone-id-join.js", () => ({ runNodeJoin: mocks.runNodeJoin }));
+vi.mock("../node-host/max-id-join.js", () => ({ runNodeJoin: mocks.runNodeJoin }));
 vi.mock("../node-host/config.js", () => ({ loadNodeHostConfig: mocks.loadNodeHostConfig }));
 // mock-isolation: Connect fixtures capture config mutations without reading or writing operator state.
 vi.mock("../config/config.js", () => ({
@@ -51,8 +51,8 @@ vi.mock("../infra/net/fetch-guard.js", async (importOriginal) => {
 vi.mock("../runtime.js", () => ({ defaultRuntime: mocks.runtime }));
 
 const payload = {
-  url: "wss://192.168.1.20:8443/aurotrone-gw",
-  urls: ["wss://192.168.1.20:8443/aurotrone-gw", "wss://gateway.tailnet.example/tailnet-gw"],
+  url: "wss://192.168.1.20:8443/max-gw",
+  urls: ["wss://192.168.1.20:8443/max-gw", "wss://gateway.tailnet.example/tailnet-gw"],
   bootstrapToken: "bootstrap-token",
   tlsFingerprint: "ab".repeat(32),
 };
@@ -132,7 +132,7 @@ describe("connect cli", () => {
   ] as const)(
     "routes node invitations with flags %j",
     async (flags, service, commands, allCommands) => {
-      const link = "aurotrone-node://join#synthetic-invitation";
+      const link = "max-node://join#synthetic-invitation";
       await runConnect([
         link,
         ...flags,
@@ -157,20 +157,20 @@ describe("connect cli", () => {
   );
 
   it.each(["--ephemeral", "--session-host"])("rejects node invitation %s", async (flag) => {
-    await runConnect(["aurotrone-node://join#synthetic-invitation", flag]);
-    expectFailure("Aurotrone ID node invitations do not support --ephemeral or --session-host.");
+    await runConnect(["max-node://join#synthetic-invitation", flag]);
+    expectFailure("Max ID node invitations do not support --ephemeral or --session-host.");
   });
 
   it("rejects conflicting command selections before redeeming a node invitation", async () => {
     await expect(
-      runConnect(["aurotrone-node://join", "--commands", "fixture.read", "--all-commands"]),
+      runConnect(["max-node://join", "--commands", "fixture.read", "--all-commands"]),
     ).rejects.toThrow(/--all-commands.*--commands/);
     expect(mocks.runNodeJoin).not.toHaveBeenCalled();
   });
 
   it("reports node enrollment errors without falling back to bootstrap pairing", async () => {
     mocks.runNodeJoin.mockRejectedValueOnce(new Error("Node invitation expired."));
-    await runConnect(["aurotrone-node://join#synthetic-invitation"]);
+    await runConnect(["max-node://join#synthetic-invitation"]);
     expect(mocks.runtime.error).toHaveBeenCalledWith("Node invitation expired.");
     expect(mocks.runtime.exit).toHaveBeenCalledWith(1);
     expect(mocks.runNodeHost).not.toHaveBeenCalled();
@@ -179,7 +179,7 @@ describe("connect cli", () => {
 
   it("rejects Discovery routing on legacy setup targets", async () => {
     await runConnect([setupCode(), "--discovery-url", "https://discovery.example"]);
-    expectFailure("--discovery-url requires an aurotrone-node invitation link.");
+    expectFailure("--discovery-url requires an max-node invitation link.");
   });
 
   it.each(["text/html", "application/json-seq"])(
@@ -193,7 +193,7 @@ describe("connect cli", () => {
   );
 
   it("maps an HTTPS join URL into the existing node foreground runtime", async () => {
-    const target = `https://gateway.example/aurotrone-gw/j/${"a".repeat(22)}`;
+    const target = `https://gateway.example/max-gw/j/${"a".repeat(22)}`;
     const release = joinResponse("Application/JSON; charset=utf-8", target);
 
     await runConnect([target, "--display-name", "Build Node"]);
@@ -203,12 +203,12 @@ describe("connect cli", () => {
       gatewayPort: 8443,
       gatewayTls: true,
       gatewayTlsFingerprint: "ab".repeat(32),
-      gatewayContextPath: "/aurotrone-gw",
+      gatewayContextPath: "/max-gw",
       gatewayCandidates: [
         {
           host: "192.168.1.20",
           port: 8443,
-          contextPath: "/aurotrone-gw",
+          contextPath: "/max-gw",
           tls: true,
           tlsFingerprint: "ab".repeat(32),
         },
@@ -286,23 +286,23 @@ describe("connect cli", () => {
       args: ["--service", "--session-host", "--display-name", "Build --profile test"],
       profile: "work",
       reconnect:
-        "aurotrone --profile work config set nodeHost.workerRuns.enabled true, then aurotrone --profile work node install --force --display-name 'Build --profile test'",
-      pair: "aurotrone --profile work connect <join-url> --service --session-host --display-name 'Build --profile test'",
+        "max --profile work config set nodeHost.workerRuns.enabled true, then max --profile work node install --force --display-name 'Build --profile test'",
+      pair: "max --profile work connect <join-url> --service --session-host --display-name 'Build --profile test'",
     },
     {
       name: "Windows session host",
       platform: "win32",
       args: ["--session-host", "--display-name", "O'Brien"],
       profile: undefined,
-      reconnect: "aurotrone node run --session-host --display-name 'O''Brien'",
-      pair: "aurotrone connect <join-url> --session-host --display-name 'O''Brien'",
+      reconnect: "max node run --session-host --display-name 'O''Brien'",
+      pair: "max connect <join-url> --session-host --display-name 'O''Brien'",
     },
   ] as const)(
     "points a paired $name without a target at its saved pairing",
     async ({ platform, args, profile, reconnect, pair }) => {
       const platformDescriptor = Object.getOwnPropertyDescriptor(process, "platform");
       Object.defineProperty(process, "platform", { configurable: true, value: platform });
-      vi.stubEnv("AUROTRONE_PROFILE", profile);
+      vi.stubEnv("MAX_PROFILE", profile);
       mocks.loadResumableNodeHostGateway.mockResolvedValueOnce({
         host: "gateway.example",
         port: 443,
@@ -321,7 +321,7 @@ describe("connect cli", () => {
         [
           "Connect target is required. Join URLs and setup codes are single-use.",
           `If this machine is still paired with wss://gateway.example:443, reconnect with the saved pairing: ${reconnect}`,
-          `Otherwise, mint a join URL on the Gateway host with ${profile ? `aurotrone --profile ${profile}` : "aurotrone"} devices join-code, then run: ${pair}`,
+          `Otherwise, mint a join URL on the Gateway host with ${profile ? `max --profile ${profile}` : "max"} devices join-code, then run: ${pair}`,
         ].join("\n"),
       );
     },
@@ -332,14 +332,14 @@ describe("connect cli", () => {
 
     expect(mocks.loadResumableNodeHostGateway).toHaveBeenCalledOnce();
     expectFailure(
-      "Connect target is required. To pair this machine, mint a join URL on the Gateway host with aurotrone devices join-code, then run: aurotrone connect <join-url> --session-host",
+      "Connect target is required. To pair this machine, mint a join URL on the Gateway host with max devices join-code, then run: max connect <join-url> --session-host",
     );
   });
 
   it.skipIf(process.platform === "win32").each(["setup-code "])(
     "consumes only the literal target file %j",
     async (fileName) => {
-      const root = tempDirs.make("aurotrone-connect-literal-target-");
+      const root = tempDirs.make("max-connect-literal-target-");
       const targetFile = path.join(root, fileName);
       const neighbor = path.join(root, "setup-code");
       await fs.writeFile(targetFile, setupCode(), { mode: 0o600 });
@@ -360,7 +360,7 @@ describe("connect cli", () => {
     ["truncated UTF-8", Buffer.from([0xe2, 0x82]), "Connect target file must be valid UTF-8."],
     ["oversized", Buffer.alloc(64 * 1024 + 1, 0x61), "max 65536 bytes"],
   ] as const)("rejects a %s target file without removing it", async (_name, contents, message) => {
-    const root = tempDirs.make("aurotrone-connect-target-invalid-");
+    const root = tempDirs.make("max-connect-target-invalid-");
     const targetFile = path.join(root, "setup-code");
     await fs.writeFile(targetFile, contents, { mode: 0o600 });
 
@@ -414,9 +414,9 @@ describe("connect cli", () => {
       mutate: expect.any(Function),
     });
     const mutation = mocks.mutateConfigFileWithRetry.mock.calls[0]?.[0] as {
-      mutate: (draft: AurotroneConfig) => void;
+      mutate: (draft: MaxConfig) => void;
     };
-    const draft: AurotroneConfig = {
+    const draft: MaxConfig = {
       gateway: { port: 28443 },
       nodeHost: { skills: { enabled: false }, workerRuns: { enabled: false } },
     };

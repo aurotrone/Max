@@ -2,16 +2,16 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { normalizeProfileName } from "../cli/profile-utils.js";
 import { resolveConfigPath, resolveStateDir } from "../config/paths.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db-contract.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { decodeUpdateRecovery, type UpdateRecoveryRecord } from "./update-run-recovery-schema.js";
 
 export function storeRetainedUpdateRecovery(
   record: UpdateRecoveryRecord,
-  options: AurotroneStateDatabaseOptions,
+  options: MaxStateDatabaseOptions,
 ) {
   const parsed = decodeUpdateRecovery(JSON.stringify(record), record.runId);
-  openAurotroneStateDatabase(options)
+  openMaxStateDatabase(options)
     .db.prepare(
       "INSERT INTO config_machine_state (state_key,value_json,updated_at_ms) VALUES (?,?,?) ON CONFLICT(state_key) DO UPDATE SET value_json=excluded.value_json,updated_at_ms=excluded.updated_at_ms",
     )
@@ -21,7 +21,7 @@ export function storeRetainedUpdateRecovery(
 
 export function createRetainedUpdateRecovery(
   input: Pick<UpdateRecoveryRecord, "runId" | "from" | "to">,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): UpdateRecoveryRecord {
   const env = options.env ?? process.env;
   const stateDir = resolveStateDir(env);
@@ -32,7 +32,7 @@ export function createRetainedUpdateRecovery(
       source: {
         stateDir,
         configPath: resolveConfigPath(env, stateDir),
-        profile: normalizeProfileName(env.AUROTRONE_PROFILE),
+        profile: normalizeProfileName(env.MAX_PROFILE),
       },
       transactionId: randomUUID(),
       revision: 0,
@@ -101,10 +101,10 @@ export function retainedTerminalRecord(
   const descriptor = {
     version: 1 as const,
     transactionId: record.transactionId,
-    packageName: "aurotrone",
-    liveRoot: path.join(record.source!.stateDir, "node_modules", "aurotrone"),
+    packageName: "max",
+    liveRoot: path.join(record.source!.stateDir, "node_modules", "max"),
     stageRoot: path.join(record.source!.stateDir, "stage"),
-    backupRoot: path.join(record.source!.stateDir, "node_modules", ".aurotrone.package-backup-test"),
+    backupRoot: path.join(record.source!.stateDir, "node_modules", ".max.package-backup-test"),
     binDir: path.join(record.source!.stateDir, "bin"),
     shimBackupRoot: null,
     shimBackupIdentity: null,

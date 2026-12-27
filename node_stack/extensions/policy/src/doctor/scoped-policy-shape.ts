@@ -1,9 +1,9 @@
-import type { HealthFinding } from "aurotrone/plugin-sdk/health";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import type { HealthFinding } from "max/plugin-sdk/health";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty as normalizePolicyChannelId,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   execApprovalsPolicyShapeFinding,
   ingressPolicyShapeFinding,

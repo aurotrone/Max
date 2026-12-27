@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { inspectDarwinAcl } from "@aurotrone/fs-safe/permissions";
+import { inspectDarwinAcl } from "@max/fs-safe/permissions";
 import { resolveStateDir } from "../config/paths.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
@@ -54,11 +54,11 @@ export type {
 } from "./client-credential-operations.js";
 
 const retainedPaths = resolveGlobalSingleton(
-  Symbol.for("aurotrone.clientCredentialCustody"),
+  Symbol.for("max.clientCredentialCustody"),
   () => new Set<string>(),
 );
 const admittedFiles = resolveGlobalSingleton(
-  Symbol.for("aurotrone.clientCredentialAdmittedFiles"),
+  Symbol.for("max.clientCredentialAdmittedFiles"),
   () => new Map<string, { identity: string; version: number }>(),
   (files) => files.clear(),
 );
@@ -328,7 +328,7 @@ function* openClientCredentialCustodySteps(
               !database.prepare("SELECT 1 FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'").get() // sqlite-allow-raw -- Bootstrap only an empty native catalog.
             ) {
               if (!createIfMissing) {
-                throw new Error("Client credential store is empty; run aurotrone doctor --fix.");
+                throw new Error("Client credential store is empty; run max doctor --fix.");
               }
               database.exec(CLIENT_CREDENTIAL_SCHEMA_SQL); // sqlite-allow-raw -- Canonical first-use schema DDL.
               initialized = true;
@@ -336,7 +336,7 @@ function* openClientCredentialCustodySteps(
             } else {
               if (version !== CLIENT_CREDENTIAL_SCHEMA_VERSION) {
                 throw new Error(
-                  `Client credentials have unsupported schema version ${String(version)}. Use a compatible Aurotrone version.`,
+                  `Client credentials have unsupported schema version ${String(version)}. Use a compatible Max version.`,
                 );
               }
               assertSqliteSchemaContains(

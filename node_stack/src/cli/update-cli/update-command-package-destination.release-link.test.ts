@@ -14,7 +14,7 @@ import * as servicePlan from "./update-command-service-plan.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-destination-release-")));
+  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-destination-release-")));
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -53,14 +53,14 @@ describe.skipIf(process.platform === "win32")("npm destination on a release link
     expect(destination.kind === "owned" && destination.releaseBoundService?.warning).toMatch(
       /in place.*gateway install --force/su,
     );
-    expect(fs.readlinkSync(fixture.slot)).toBe("../../releases/r1/lib/node_modules/aurotrone");
+    expect(fs.readlinkSync(fixture.slot)).toBe("../../releases/r1/lib/node_modules/max");
   });
 
   it("admits a service that starts the package path", async () => {
     const fixture = createPackageReleasePrefixFixture(dir);
     fixture.addRelease("r1", "2026.11.3");
     fixture.linkTo("r1");
-    serviceStarting(path.join(fixture.slot, "aurotrone.mjs"));
+    serviceStarting(path.join(fixture.slot, "max.mjs"));
 
     const destination = await inspectNpmGlobalDestination(
       fixture.slot,
@@ -75,17 +75,17 @@ describe.skipIf(process.platform === "win32")("npm destination on a release link
     ["another install's launcher", false],
   ] as const)("switches back to npm when the package forwards to %s", async (_case, ours) => {
     const stateDir = path.join(dir, "state");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const globalRoot = path.join(dir, "prefix", "lib", "node_modules");
-    const packageRoot = path.join(globalRoot, "aurotrone");
+    const packageRoot = path.join(globalRoot, "max");
     fs.mkdirSync(packageRoot, { recursive: true });
-    fs.writeFileSync(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}');
+    fs.writeFileSync(path.join(packageRoot, "package.json"), '{"name":"max"}');
     const launcher = path.join(
       ours ? stateDir : path.join(dir, "other"),
       "git-install",
       GIT_RELEASE_LAUNCHER,
     );
-    fs.writeFileSync(path.join(packageRoot, "aurotrone.mjs"), gitReleaseForwardingEntry(launcher));
+    fs.writeFileSync(path.join(packageRoot, "max.mjs"), gitReleaseForwardingEntry(launcher));
     serviceStarting(path.join(stateDir, "git-install", GIT_RELEASE_LAUNCHER));
 
     const destination = await inspectNpmGlobalDestination(

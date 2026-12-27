@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import { ExpectedCliError } from "../../cli/expected-cli-error.js";
-import type { AurotroneConfig, replaceConfigFile } from "../../config/config.js";
+import type { MaxConfig, replaceConfigFile } from "../../config/config.js";
 import { DEFAULT_ACCOUNT_ID } from "../../routing/session-key.js";
 import { createChannelTestPluginBase } from "../../test-utils/channel-plugins.js";
 import {
@@ -89,9 +89,9 @@ function selectPlugin(params: Parameters<typeof buildPlugin>[0] = {}) {
 
 const botAccount = { accountId: "default", botToken: "xoxb-bot" };
 const accountRequired =
-  "--account requires a specific --channel. Run aurotrone channels list to choose one.";
+  "--account requires a specific --channel. Run max channels list to choose one.";
 const targetRequired =
-  "--target requires a specific --channel. Run aurotrone channels list to choose one.";
+  "--target requires a specific --channel. Run max channels list to choose one.";
 const pending = () => Promise.withResolvers<never>().promise;
 const reportHeader = "slack default\nSupport: chatTypes=direct\nActions: send, broadcast, poll";
 
@@ -151,7 +151,7 @@ describe("channelsCapabilitiesCommand", () => {
     [
       "unknown channel",
       { channel: "definitely-not-a-channel", json: true },
-      'Unknown channel "definitely-not-a-channel". Run `aurotrone channels list --all` to see configured and installable channels.',
+      'Unknown channel "definitely-not-a-channel". Run `max channels list --all` to see configured and installable channels.',
       1,
     ],
   ] as const)("rejects %s before account resolution", async (_name, options, message, calls) => {
@@ -314,7 +314,7 @@ describe("channelsCapabilitiesCommand", () => {
     } as const;
     const sourceConfig = { channels: { slack: { botToken: tokenRef } } };
     const messages = { responsePrefix: "runtime-default" };
-    let runtimeConfig: AurotroneConfig = { ...sourceConfig, messages };
+    let runtimeConfig: MaxConfig = { ...sourceConfig, messages };
     mocks.loadConfig.mockImplementation(() => runtimeConfig);
     mocks.readConfigFileSnapshot.mockImplementation(async () => ({
       ...createTestConfigSnapshot(sourceConfig, runtimeConfig),

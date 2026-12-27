@@ -1,4 +1,4 @@
-import { appendTextDeltaToAssistantMessage } from "@aurotrone/llm-core";
+import { appendTextDeltaToAssistantMessage } from "@max/llm-core";
 import { WORKER_PROTOCOL_MAX_INFERENCE_PAYLOAD_BYTES } from "../../packages/gateway-protocol/src/schema/worker-inference.js";
 import type { WorkerModelObserver } from "../../packages/gateway-protocol/src/schema/worker-model-observation.js";
 import { makeZeroUsageSnapshot } from "../agents/usage.js";

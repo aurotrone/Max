@@ -20,12 +20,12 @@ Each agent has its own:
 
 - **Workspace**: files, `AGENTS.md`/`SOUL.md`/`USER.md`, local notes, persona rules.
 - **State directory** (`agentDir`): auth profiles, model registry, per-agent config.
-- **Session store**: chat history and routing state in `<agentDir>/aurotrone-agent.sqlite`.
+- **Session store**: chat history and routing state in `<agentDir>/max-agent.sqlite`.
 
-Auth profiles are per-agent, read from `<agentDir>/aurotrone-agent.sqlite`. With the default layout, that resolves to:
+Auth profiles are per-agent, read from `<agentDir>/max-agent.sqlite`. With the default layout, that resolves to:
 
 ```text
-~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite
+~/.max/agents/<agentId>/agent/max-agent.sqlite
 ```
 
 <Note>
@@ -33,10 +33,10 @@ Auth profiles are per-agent, read from `<agentDir>/aurotrone-agent.sqlite`. With
 </Note>
 
 <Warning>
-Never reuse `agentDir` across agents — it causes auth/session state collisions. When a secondary agent's local OAuth credential is expired or its refresh fails, Aurotrone reads through to the auth-inheritance owner's credential for the same profile id and adopts whichever token is freshest, without copying the refresh token into the secondary agent's store. If you want a fully independent OAuth account, sign in from that agent. If you copy credentials manually, copy only portable static `api_key` or `token` profiles — OAuth refresh material is not portable by default (`copyToAgents` can opt a profile in explicitly).
+Never reuse `agentDir` across agents — it causes auth/session state collisions. When a secondary agent's local OAuth credential is expired or its refresh fails, Max reads through to the auth-inheritance owner's credential for the same profile id and adopts whichever token is freshest, without copying the refresh token into the secondary agent's store. If you want a fully independent OAuth account, sign in from that agent. If you copy credentials manually, copy only portable static `api_key` or `token` profiles — OAuth refresh material is not portable by default (`copyToAgents` can opt a profile in explicitly).
 </Warning>
 
-Skills load from each agent workspace plus shared roots such as `~/.aurotrone/skills`, then filter by the effective agent skill allowlist. Use `agents.defaults.skills` for a shared baseline and `agents.entries.*.skills` for a per-agent replacement (explicit entries replace the default, they do not merge). See [Skills: per-agent vs shared](/tools/skills#per-agent-vs-shared-skills) and [Skills: agent allowlists](/tools/skills#agent-allowlists).
+Skills load from each agent workspace plus shared roots such as `~/.max/skills`, then filter by the effective agent skill allowlist. Use `agents.defaults.skills` for a shared baseline and `agents.entries.*.skills` for a per-agent replacement (explicit entries replace the default, they do not merge). See [Skills: per-agent vs shared](/tools/skills#per-agent-vs-shared-skills) and [Skills: agent allowlists](/tools/skills#agent-allowlists).
 
 Plugin-owned storage follows that plugin's configuration; adding a second agent
 does not automatically split every global plugin store. For example, configure
@@ -51,29 +51,29 @@ when personas must not share compiled wiki knowledge.
 
 | What                             | Default                                                                                | Override                                                                                    |
 | -------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Config                           | `~/.aurotrone/aurotrone.json`                                                            | `AUROTRONE_CONFIG_PATH`                                                                      |
-| State dir                        | `~/.aurotrone`                                                                          | `AUROTRONE_STATE_DIR`                                                                        |
-| Default agent's workspace        | `<stateDir>/workspace` (`~/.aurotrone-<profile>/workspace` for a named profile)         | `agents.entries.*.workspace`, then `agents.defaults.workspace`, or `AUROTRONE_WORKSPACE_DIR` |
+| Config                           | `~/.max/Max.json`                                                            | `MAX_CONFIG_PATH`                                                                      |
+| State dir                        | `~/.max`                                                                          | `MAX_STATE_DIR`                                                                        |
+| Default agent's workspace        | `<stateDir>/workspace` (`~/.max-<profile>/workspace` for a named profile)         | `agents.entries.*.workspace`, then `agents.defaults.workspace`, or `MAX_WORKSPACE_DIR` |
 | Other agents' workspace          | `<stateDir>/workspace-<agentId>` (or `<agents.defaults.workspace>/<agentId>` when set) | `agents.entries.*.workspace`                                                                |
-| Agent dir                        | `~/.aurotrone/agents/<agentId>/agent`                                                   | `agents.entries.*.agentDir`                                                                 |
-| Sessions and transcripts         | `<agentDir>/aurotrone-agent.sqlite`                                                     | `agents.entries.*.agentDir`                                                                 |
-| Legacy/archive session artifacts | `~/.aurotrone/agents/<agentId>/sessions`                                                | —                                                                                           |
+| Agent dir                        | `~/.max/agents/<agentId>/agent`                                                   | `agents.entries.*.agentDir`                                                                 |
+| Sessions and transcripts         | `<agentDir>/max-agent.sqlite`                                                     | `agents.entries.*.agentDir`                                                                 |
+| Legacy/archive session artifacts | `~/.max/agents/<agentId>/sessions`                                                | —                                                                                           |
 
 ### Single-agent mode (default)
 
-If you configure nothing, Aurotrone runs one agent:
+If you configure nothing, Max runs one agent:
 
 - `agentId` defaults to `main`.
 - The main session key is `agent:main:main`.
-- Workspace defaults to `<stateDir>/workspace` (`~/.aurotrone/workspace` for the default install and `~/.aurotrone-<profile>/workspace` for a named profile).
-- State defaults to `~/.aurotrone/agents/main/agent`.
+- Workspace defaults to `<stateDir>/workspace` (`~/.max/workspace` for the default install and `~/.max-<profile>/workspace` for a named profile).
+- State defaults to `~/.max/agents/main/agent`.
 
 ## Agent helper
 
 Add a new isolated agent:
 
 ```bash
-aurotrone agents add work
+max agents add work
 ```
 
 Flags: `--role <role>`, `--workspace <dir>`, `--model <id>`, `--agent-dir <dir>`, `--bind <channel[:accountId]>` (repeatable), `--non-interactive` (requires `--workspace` unless a role is supplied).
@@ -81,7 +81,7 @@ Flags: `--role <role>`, `--workspace <dir>`, `--model <id>`, `--agent-dir <dir>`
 Add `bindings` to route inbound messages (the wizard offers to do this for you), then verify:
 
 ```bash
-aurotrone agents list --bindings
+max agents list --bindings
 ```
 
 In the Control UI, **Agents** at `/agents` shows the roster, current work status,
@@ -96,16 +96,16 @@ edits keep their normal automatic save behavior.
 
 ### Agent provenance
 
-Aurotrone records how each configured agent was created: `operator` for CLI,
+Max records how each configured agent was created: `operator` for CLI,
 onboarding, and Gateway requests; `agent` when the system agent requested it;
 and `template` when a Template install added it. Agent-created entries also retain the
-requesting agent id. A configured agent can ask Aurotrone to create another
-agent through its `aurotrone` tool. The system agent files the typed operation,
+requesting agent id. A configured agent can ask Max to create another
+agent through its `max` tool. The system agent files the typed operation,
 shows the requesting agent id to the operator, and creates the agent only after
 operator approval. Inspect the current creation hierarchy with:
 
 ```bash
-aurotrone agents list --tree
+max agents list --tree
 ```
 
 Deleted creators remain historical provenance. If the creator is no longer in
@@ -116,8 +116,8 @@ the configured roster, its children appear at the root of the tree.
 Create a small team with written role contracts and directed delegation:
 
 ```bash
-aurotrone agents team create --non-interactive
-aurotrone agent --agent coordinator --message "Research the options and draft a recommendation."
+max agents team create --non-interactive
+max agent --agent coordinator --message "Research the options and draft a recommendation."
 ```
 
 The preset creates a chief of staff (`coordinator`), researcher, writer, and
@@ -132,7 +132,7 @@ The bundled roles are [Template sources](/cli/templates), sharing the portable
 `AURO.md` format for identity, the `SOUL.md` body, and declared workspace
 files. `agents add --role <role>` loads one of these sources. With the
 Templates surface enabled, the equivalent source path from a source
-checkout is `aurotrone templates add docs/reference/templates/roles/<role>`; follow
+checkout is `max templates add docs/reference/templates/roles/<role>`; follow
 the [Template preview and consent flow](/cli/templates#inspect-and-preview).
 
 You can also create the chief of staff or the full team from the Control UI:
@@ -185,11 +185,11 @@ or use the team choice during [onboarding](/start/onboarding#choose-one-agent-or
 <Steps>
   <Step title="Create each agent workspace">
     ```bash
-    aurotrone agents add coding
-    aurotrone agents add social
+    max agents add coding
+    max agents add social
     ```
 
-    Each agent gets its own workspace with `SOUL.md`, `AGENTS.md`, and optional `USER.md`, plus a dedicated `agentDir` and session store. By default, those agent files live under `~/.aurotrone/agents/<agentId>`.
+    Each agent gets its own workspace with `SOUL.md`, `AGENTS.md`, and optional `USER.md`, plus a dedicated `agentDir` and session store. By default, those agent files live under `~/.max/agents/<agentId>`.
 
   </Step>
   <Step title="Create channel accounts">
@@ -200,7 +200,7 @@ or use the team choice during [onboarding](/start/onboarding#choose-one-agent-or
     - WhatsApp: link each phone number per account.
 
     ```bash
-    aurotrone channels login --channel whatsapp --account work
+    max channels login --channel whatsapp --account work
     ```
 
     See channel guides: [Discord](/channels/discord), [Telegram](/channels/telegram), [WhatsApp](/channels/whatsapp).
@@ -211,9 +211,9 @@ or use the team choice during [onboarding](/start/onboarding#choose-one-agent-or
   </Step>
   <Step title="Restart and verify">
     ```bash
-    aurotrone gateway restart
-    aurotrone agents list --bindings
-    aurotrone channels status --probe
+    max gateway restart
+    max agents list --bindings
+    max channels status --probe
     ```
   </Step>
 </Steps>
@@ -243,7 +243,7 @@ compiled knowledge separate from a marketing agent's, set
         config: {
           vault: {
             scope: "agent",
-            path: "~/.aurotrone/wiki",
+            path: "~/.max/wiki",
           },
         },
       },
@@ -252,9 +252,9 @@ compiled knowledge separate from a marketing agent's, set
 }
 ```
 
-The configured path is the parent directory. Aurotrone appends the normalized
-agent id, producing paths such as `~/.aurotrone/wiki/support` and
-`~/.aurotrone/wiki/marketing`. Agent-scoped CLI and Gateway operations require
+The configured path is the parent directory. Max appends the normalized
+agent id, producing paths such as `~/.max/wiki/support` and
+`~/.max/wiki/marketing`. Agent-scoped CLI and Gateway operations require
 an explicit agent when multiple agents are configured. See
 [Memory Wiki per-agent vaults](/plugins/memory-wiki#per-agent-vaults) for bridge
 filtering, migration, and trust-boundary details.
@@ -286,8 +286,8 @@ Direct chats collapse to the agent's main session key by default, so true isolat
       systemAgent: { agentId: "alex" },
     },
     entries: {
-      alex: { workspace: "~/.aurotrone/workspace-alex" },
-      mia: { workspace: "~/.aurotrone/workspace-mia" },
+      alex: { workspace: "~/.max/workspace-alex" },
+      mia: { workspace: "~/.max/workspace-mia" },
     },
   },
   bindings: [
@@ -322,7 +322,7 @@ Bindings follow a fixed order, and the most-specific match wins. See [Channel ro
 - If a binding sets multiple match fields (for example `peer` + `guildId`), all specified fields must match (`AND` semantics).
 - A binding that omits `accountId` matches only the default account, not every account. Use `accountId: "*"` for a channel-wide fallback, or `accountId: "<name>"` for one account. Adding the same binding again with an explicit account id upgrades the existing channel-only binding instead of duplicating it.
 
-For existing multi-agent configs, `aurotrone doctor --fix` materializes legacy ambient default routing into channel-wide bindings plus explicit Custodian, Talk, and auth-inheritance owners where needed. It resolves legacy heartbeat enrollment before converting each monitor into an ordinary automation. It also removes retired default markers from single-agent configs; the sole agent still resolves implicitly. Runtime admission requires the current roster format, so run Doctor before starting a directly replaced binary with legacy markers. The normal update flow runs the candidate Doctor.
+For existing multi-agent configs, `max doctor --fix` materializes legacy ambient default routing into channel-wide bindings plus explicit Custodian, Talk, and auth-inheritance owners where needed. It resolves legacy heartbeat enrollment before converting each monitor into an ordinary automation. It also removes retired default markers from single-agent configs; the sole agent still resolves implicitly. Runtime admission requires the current roster format, so run Doctor before starting a directly replaced binary with legacy markers. The normal update flow runs the candidate Doctor.
 
 For a multi-agent roster defined directly in the main config file without a
 legacy `default: true` marker, Doctor adds `agents.ownership: "explicit"` for
@@ -354,7 +354,7 @@ from your backups; Doctor does not merge directories.
 
 Channels that support multiple accounts (e.g. WhatsApp) use `accountId` to identify each login. Each `accountId` routes to its own agent, so one server can host multiple phone numbers without mixing sessions.
 
-Set `channels.<channel>.defaultAccount` to choose the account used when `accountId` is omitted. When unset, Aurotrone falls back to `default` if present, otherwise the first configured account id (sorted).
+Set `channels.<channel>.defaultAccount` to choose the account used when `accountId` is omitted. When unset, Max falls back to `default` if present, otherwise the first configured account id (sorted).
 
 Channels supporting multiple accounts: `discord`, `feishu`, `googlechat`, `imessage`, `irc`, `line`, `mattermost`, `matrix`, `msteams`, `nextcloud-talk`, `nostr`, `signal`, `slack`, `telegram`, `whatsapp`, `zalo`, `zalouser`.
 
@@ -384,8 +384,8 @@ shared credential source independently of channel routing.
           systemAgent: { agentId: "main" },
         },
         entries: {
-          main: { workspace: "~/.aurotrone/workspace-main" },
-          coding: { workspace: "~/.aurotrone/workspace-coding" },
+          main: { workspace: "~/.max/workspace-main" },
+          coding: { workspace: "~/.max/workspace-coding" },
         },
       },
       bindings: [
@@ -437,8 +437,8 @@ shared credential source independently of channel routing.
           systemAgent: { agentId: "main" },
         },
         entries: {
-          main: { workspace: "~/.aurotrone/workspace-main" },
-          alerts: { workspace: "~/.aurotrone/workspace-alerts" },
+          main: { workspace: "~/.max/workspace-main" },
+          alerts: { workspace: "~/.max/workspace-alerts" },
         },
       },
       bindings: [
@@ -478,11 +478,11 @@ shared credential source independently of channel routing.
     Link each account before starting the gateway:
 
     ```bash
-    aurotrone channels login --channel whatsapp --account personal
-    aurotrone channels login --channel whatsapp --account biz
+    max channels login --channel whatsapp --account personal
+    max channels login --channel whatsapp --account biz
     ```
 
-    `~/.aurotrone/aurotrone.json` (JSON5):
+    `~/.max/Max.json` (JSON5):
 
     ```json5
     {
@@ -495,13 +495,13 @@ shared credential source independently of channel routing.
         entries: {
           home: {
             name: "Home",
-            workspace: "~/.aurotrone/workspace-home",
-            agentDir: "~/.aurotrone/agents/home/agent",
+            workspace: "~/.max/workspace-home",
+            agentDir: "~/.max/agents/home/agent",
           },
           work: {
             name: "Work",
-            workspace: "~/.aurotrone/workspace-work",
-            agentDir: "~/.aurotrone/agents/work/agent",
+            workspace: "~/.max/workspace-work",
+            agentDir: "~/.max/agents/work/agent",
           },
         },
       },
@@ -536,12 +536,12 @@ shared credential source independently of channel routing.
         whatsapp: {
           accounts: {
             personal: {
-              // Optional override. Default: ~/.aurotrone/credentials/whatsapp/personal
-              // authDir: "~/.aurotrone/credentials/whatsapp/personal",
+              // Optional override. Default: ~/.max/credentials/whatsapp/personal
+              // authDir: "~/.max/credentials/whatsapp/personal",
             },
             biz: {
-              // Optional override. Default: ~/.aurotrone/credentials/whatsapp/biz
-              // authDir: "~/.aurotrone/credentials/whatsapp/biz",
+              // Optional override. Default: ~/.max/credentials/whatsapp/biz
+              // authDir: "~/.max/credentials/whatsapp/biz",
             },
           },
         },
@@ -569,12 +569,12 @@ shared credential source independently of channel routing.
         entries: {
           chat: {
             name: "Everyday",
-            workspace: "~/.aurotrone/workspace-chat",
+            workspace: "~/.max/workspace-chat",
             model: "anthropic/claude-sonnet-4-6",
           },
           opus: {
             name: "Deep Work",
-            workspace: "~/.aurotrone/workspace-opus",
+            workspace: "~/.max/workspace-opus",
             model: "anthropic/claude-opus-4-6",
           },
         },
@@ -604,12 +604,12 @@ shared credential source independently of channel routing.
         entries: {
           chat: {
             name: "Everyday",
-            workspace: "~/.aurotrone/workspace-chat",
+            workspace: "~/.max/workspace-chat",
             model: "anthropic/claude-sonnet-4-6",
           },
           opus: {
             name: "Deep Work",
-            workspace: "~/.aurotrone/workspace-opus",
+            workspace: "~/.max/workspace-opus",
             model: "anthropic/claude-opus-4-6",
           },
         },
@@ -637,7 +637,7 @@ shared credential source independently of channel routing.
         entries: {
           family: {
             name: "Family",
-            workspace: "~/.aurotrone/workspace-family",
+            workspace: "~/.max/workspace-family",
             identity: { name: "Family Bot" },
             groupChat: {
               mentionPatterns: ["@family", "@familybot", "@Family Bot"],
@@ -692,14 +692,14 @@ Each agent can have its own sandbox and tool restrictions:
     },
     entries: {
       personal: {
-        workspace: "~/.aurotrone/workspace-personal",
+        workspace: "~/.max/workspace-personal",
         sandbox: {
           mode: "off", // No sandbox for personal agent
         },
         // No tool restrictions - all tools available
       },
       family: {
-        workspace: "~/.aurotrone/workspace-family",
+        workspace: "~/.max/workspace-family",
         sandbox: {
           mode: "all", // Always sandboxed
           scope: "agent", // One container per agent
@@ -743,4 +743,4 @@ See [Multi-agent sandbox and tools](/tools/multi-agent-sandbox-tools) for detail
 - [Presence](/concepts/presence) — agent presence and availability
 - [Session](/concepts/session) — session isolation and routing
 - [Sub-agents](/tools/subagents) — spawning background agent runs
-- [`aurotrone agents`](/cli/agents) — create and inspect agents from the CLI
+- [`max agents`](/cli/agents) — create and inspect agents from the CLI

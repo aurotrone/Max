@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, assert, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createReplyOperation } from "../../sessions/session-controller.js";
 import {
   createMediaFollowupRun,
@@ -27,8 +27,8 @@ describe("runReplyAgent media delivery ownership", () => {
     async ({ sessionKey, provider, gateway }) => {
       const { drainGlobalSingletonLifecycleState } =
         await import("../../shared/global-singleton.js");
-      const { withAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
-      await withAurotroneTestState(
+      const { withMaxTestState } = await import("../../test-utils/max-test-state.js");
+      await withMaxTestState(
         { layout: "state-only", label: "agent-media-owner" },
         async (state) => {
           try {
@@ -45,7 +45,7 @@ describe("runReplyAgent media delivery ownership", () => {
               await mkdir(path.dirname(file), { recursive: true });
               await writeFile(file, bytes);
             }
-            const config: AurotroneConfig = {
+            const config: MaxConfig = {
               tools: { allow: ["read"] },
               agents: {
                 ownership: "explicit",

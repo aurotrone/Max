@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ChatEvent } from "../../packages/gateway-protocol/src/index.js";
 import { createChatDisplay } from "../../test/helpers/gateway/chat-display-replay.js";
@@ -111,7 +111,7 @@ it(
   },
   async ({ signal }) => {
     vi.spyOn(backoff, "sleepWithAbort").mockImplementation(async (_, sig) => sig?.throwIfAborted());
-    const root = tempDirs.make("aurotrone-xai-fallback-");
+    const root = tempDirs.make("max-xai-fallback-");
     const state = path.join(root, "state");
     const workspace = path.join(root, "workspace");
     await Promise.all([state, workspace].map((directory) => fs.mkdir(directory)));
@@ -123,18 +123,18 @@ it(
         JSON.stringify({ retry: { provider: { maxRetries: 1 } } }),
       );
     }
-    const configPath = path.join(state, "aurotrone.json");
+    const configPath = path.join(state, "max.json");
     const env = {
-      AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("dist/extensions"),
+      MAX_STATE_DIR: state,
+      MAX_CONFIG_PATH: configPath,
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_BUNDLED_PLUGINS_DIR: path.resolve("dist/extensions"),
     };
     const snapshot = captureEnv(Object.keys(env));
     for (const [key, value] of Object.entries(env)) {

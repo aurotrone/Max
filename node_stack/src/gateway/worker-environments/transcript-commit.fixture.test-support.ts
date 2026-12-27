@@ -7,10 +7,10 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { waitForSessionTranscriptIndexReconcilesInStateDir } from "../../config/sessions/session-transcript-reconcile.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { createWorkerTranscriptCommitStore } from "./transcript-commit-ledger.js";
 import { createWorkerTranscriptCommitter } from "./transcript-commit.js";
 import {
@@ -39,15 +39,15 @@ export function requireSuccess(
 }
 
 export async function createTranscriptCommitFixture() {
-  const root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-worker-turn-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  const root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "max-worker-turn-"));
+  vi.stubEnv("MAX_STATE_DIR", root);
   let stateDatabasePath: string | undefined;
   const close = async () => {
     try {
       await waitForSessionTranscriptIndexReconcilesInStateDir(root);
-      await closeAurotroneAgentDatabasesAsync(root);
+      await closeMaxAgentDatabasesAsync(root);
       if (stateDatabasePath) {
-        await closeAurotroneStateDatabaseByPathAsync(stateDatabasePath);
+        await closeMaxStateDatabaseByPathAsync(stateDatabasePath);
       }
       await fs.rm(root, { recursive: true, force: true });
     } finally {
@@ -56,7 +56,7 @@ export async function createTranscriptCommitFixture() {
   };
   try {
     const storePath = path.join(root, "agents", "main", "sessions", "sessions.json");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { entries: { main: {} } },
       session: {
         mainKey: "main",
@@ -78,7 +78,7 @@ export async function createTranscriptCommitFixture() {
       sessionTarget: { ...sessionTarget, expectedLifecycleRevision: ORIGINAL_REVISION },
       assertCurrent: () => undefined,
     };
-    const database = openAurotroneStateDatabase();
+    const database = openMaxStateDatabase();
     stateDatabasePath = database.path;
     const ledgerStore = createWorkerTranscriptCommitStore({ database });
     const committer = createWorkerTranscriptCommitter({ store: ledgerStore });

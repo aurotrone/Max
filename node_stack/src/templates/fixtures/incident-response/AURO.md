@@ -48,6 +48,6 @@ skills:
   - ref: incident-triage
     version: 1.0.0
 plugins:
-  - ref: "@aurotrone/plugin-pager-duty"
+  - ref: "@max/plugin-pager-duty"
     version: 2.4.0
 ---

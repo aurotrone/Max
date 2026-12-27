@@ -88,7 +88,7 @@ export async function withNodeRepositoryPublication<T>(
   }
   return await withNodeWorkerTempWorkspace(
     {
-      rootDir: path.join(params.manifestHome, ".aurotrone-worker", "publication"),
+      rootDir: path.join(params.manifestHome, ".max-worker", "publication"),
       prefix: "worker-publication-",
     },
     async (publication) => {
@@ -108,7 +108,7 @@ export async function withNodeRepositoryPublication<T>(
         ],
         signal: params.signal,
       });
-      const manifests = path.join(params.manifestHome, ".aurotrone-worker", "manifests");
+      const manifests = path.join(params.manifestHome, ".max-worker", "manifests");
       await fs.mkdir(manifests, { recursive: true, mode: 0o700 });
       await fs.writeFile(
         path.join(manifests, `${NODE_WORKSPACE_EMPTY_MANIFEST_REF.slice("sha256:".length)}.json`),

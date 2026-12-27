@@ -21,10 +21,10 @@ type CameraProps = {
   onUpload?: (source: HTMLElement) => void;
   onNativeCapture?: (source: HTMLElement) => void;
 };
-export type AurotroneChatCameraCapture = SolidBridgeElement<CameraProps, { show(): void }>;
-const openCameras = new WeakMap<AurotroneChatCameraCapture, { show(): void; syncInputs(): void }>();
+export type MaxChatCameraCapture = SolidBridgeElement<CameraProps, { show(): void }>;
+const openCameras = new WeakMap<MaxChatCameraCapture, { show(): void; syncInputs(): void }>();
 
-function CameraCaptureContent(_props: CameraProps, host: AurotroneChatCameraCapture) {
+function CameraCaptureContent(_props: CameraProps, host: MaxChatCameraCapture) {
   const [state, setState] = createStore<{
     nativeFallback: boolean;
     stage: CameraStage;
@@ -298,7 +298,7 @@ function CameraCaptureContent(_props: CameraProps, host: AurotroneChatCameraCapt
     failed() && state.nativeFallback && Boolean(nativeCaptureDestination);
   return (
     <Show when={state.stage !== "closed"}>
-      <aurotrone-modal-dialog
+      <max-modal-dialog
         prop:initialFocus={() => cancelButton}
         label={t("chat.camera.title")}
         onModal-cancel={close}
@@ -401,7 +401,7 @@ function CameraCaptureContent(_props: CameraProps, host: AurotroneChatCameraCapt
               </select>
             </label>
           </Show>
-          <aurotrone-modal-actions class="camera__actions">
+          <max-modal-actions class="camera__actions">
             <button type="button" class="upload" onClick={() => openFileInput("photo")}>
               <Icon name="image" />
               {t("chat.camera.upload")}
@@ -445,15 +445,15 @@ function CameraCaptureContent(_props: CameraProps, host: AurotroneChatCameraCapt
                     ? t("chat.camera.retry")
                     : t("chat.camera.capture")}
             </button>
-          </aurotrone-modal-actions>
+          </max-modal-actions>
         </section>
-      </aurotrone-modal-dialog>
+      </max-modal-dialog>
     </Show>
   );
 }
 
 defineSolidBridge<CameraProps, { show(): void }>(
-  "aurotrone-chat-camera-capture",
+  "max-chat-camera-capture",
   CameraCaptureContent,
   {
     propertyChanged: (host, key) => {
@@ -474,14 +474,14 @@ defineSolidBridge<CameraProps, { show(): void }>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-chat-camera-capture": AurotroneChatCameraCapture;
+    "max-chat-camera-capture": MaxChatCameraCapture;
   }
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-chat-camera-capture": HTMLAttributes<AurotroneChatCameraCapture> &
+      "max-chat-camera-capture": HTMLAttributes<MaxChatCameraCapture> &
         ElementProperties<CameraProps>;
     }
   }

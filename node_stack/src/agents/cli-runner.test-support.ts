@@ -32,7 +32,7 @@ const hoisted = vi.hoisted(
 setCliRunnerPrepareTestDeps({
   makeBootstrapWarn: () => () => {},
   resolveBootstrapContextForRun: hoisted.resolveBootstrapContextForRunMock,
-  resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+  resolveMaxReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
 });
 
 beforeEach(() => {

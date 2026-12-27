@@ -26,7 +26,7 @@ export async function mountAppearanceCatalogPage(
     runtimeConfig: { state: { configSnapshot: {}, configSchema: {} }, subscribe },
     theme: { branding: resolveThemeBranding(undefined), subscribe },
     overlays: { snapshot: {}, subscribe },
-    config: { current: { assistantIdentity: { name: "Aurotrone" } }, subscribe },
+    config: { current: { assistantIdentity: { name: "Max" } }, subscribe },
     webPush: { subscribe },
   } as unknown as ApplicationContext;
   const view = mountConfigPage(context, { pageId: "appearance" });

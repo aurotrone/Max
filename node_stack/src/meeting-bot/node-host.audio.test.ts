@@ -36,7 +36,7 @@ const AUDIO_START_PARAMS = {
 } as const;
 const PREPARED_AUDIO = {
   backend: "pipewire-pulse" as const,
-  deviceLabel: "Aurotrone Meeting Audio",
+  deviceLabel: "Max Meeting Audio",
   inputCommand: ["parec"],
   outputCommand: ["pacat"],
 };
@@ -229,7 +229,7 @@ describe("meeting node host audio backend", () => {
     ]);
     expect(bridge.started).toMatchObject({
       audioBackend: "pipewire-pulse",
-      audioDeviceLabel: "Aurotrone Meeting Audio",
+      audioDeviceLabel: "Max Meeting Audio",
       audioBridge: { type: "node-command-pair" },
     });
     await rpc(bridge, "stop");

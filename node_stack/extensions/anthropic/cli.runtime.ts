@@ -1,19 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { PassThrough } from "node:stream";
-import { CliBackendWorktreeRefusalError } from "aurotrone/plugin-sdk/cli-backend";
+import { CliBackendWorktreeRefusalError } from "max/plugin-sdk/cli-backend";
 import type {
   CliBackendExecuteContextV2,
   CliBackendInputImage,
   CliBackendLiveSessionCapability,
   CliBackendLiveSessionHandle,
   CliBackendToolPermissionResult,
-} from "aurotrone/plugin-sdk/cli-backend";
-import { runInDetachedAsyncContext } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { OwnedStdioCleanupError } from "aurotrone/plugin-sdk/process-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/cli-backend";
+import { runInDetachedAsyncContext } from "max/plugin-sdk/concurrency-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { OwnedStdioCleanupError } from "max/plugin-sdk/process-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { createClaudeUserInput } from "./cli-input-message.js";
 import { isFailedClaudeResult } from "./cli-output.js";
 import type { ClaudeCliSecretInput } from "./cli-process.js";
@@ -107,7 +107,7 @@ async function authorizeTool(
   if (!turn || signal.aborted || typeof toolName !== "string" || !isRecord(input)) {
     return {
       behavior: "deny",
-      message: "The Aurotrone run or native tool input is no longer valid.",
+      message: "The Max run or native tool input is no longer valid.",
     };
   }
   const toolUseId = typeof request.tool_use_id === "string" ? request.tool_use_id : undefined;
@@ -124,7 +124,7 @@ async function authorizeTool(
             abortSignal,
           });
     if (activeTurn(session) !== turn || abortSignal.aborted) {
-      return { behavior: "deny", message: "The Aurotrone run is no longer active." };
+      return { behavior: "deny", message: "The Max run is no longer active." };
     }
     if (
       decision.behavior === "allow" &&
@@ -136,7 +136,7 @@ async function authorizeTool(
     }
     return decision;
   } catch {
-    return { behavior: "deny", message: "Aurotrone could not authorize this tool call." };
+    return { behavior: "deny", message: "Max could not authorize this tool call." };
   }
 }
 
@@ -222,7 +222,7 @@ async function handleRequest(
       turn &&
       !signal.aborted &&
       typeof input.tool_name === "string" &&
-      input.tool_name.startsWith("mcp__aurotrone__")
+      input.tool_name.startsWith("mcp__max__")
     ) {
       try {
         if (typeof input.cwd !== "string" || !isRecord(input.tool_input)) {
@@ -245,7 +245,7 @@ async function handleRequest(
             permissionDecisionReason:
               error instanceof CliBackendWorktreeRefusalError
                 ? error.message
-                : "Aurotrone couldn’t bind this tool call to the task’s workspace. Start a new turn.",
+                : "Max couldn’t bind this tool call to the task’s workspace. Start a new turn.",
           },
         };
       }
@@ -385,7 +385,7 @@ async function emitHeldInterimResult(turn: ClaudeCliTurn) {
     return;
   }
   turn.heldResult = undefined;
-  if (!turn.events.write({ ...heldResult, aurotrone_interim_result: true })) {
+  if (!turn.events.write({ ...heldResult, max_interim_result: true })) {
     await once(turn.events, "drain", { signal: turn.controller.signal });
   }
 }
@@ -401,14 +401,14 @@ async function acceptMessage(session: ClaudeCliSession, message: Record<string, 
     const openAuroServer = Array.isArray(message.mcp_servers)
       ? message.mcp_servers.find(
           (server): server is Record<string, unknown> =>
-            isRecord(server) && server.name === "aurotrone",
+            isRecord(server) && server.name === "max",
         )
       : undefined;
     if (openAuroServer && openAuroServer.status !== "connected") {
       closeSession(
         session,
         new Error(
-          `Claude Code started without the Aurotrone MCP server (status ${String(openAuroServer.status)}). The CLI process was retired; retry the request to start a fresh process.`,
+          `Claude Code started without the Max MCP server (status ${String(openAuroServer.status)}). The CLI process was retired; retry the request to start a fresh process.`,
         ),
       );
       return;
@@ -576,7 +576,7 @@ async function acceptMessage(session: ClaudeCliSession, message: Record<string, 
     submittedReplay || notificationReplay
       ? {
           ...message,
-          aurotrone_current_input_task:
+          max_current_input_task:
             submittedReplay ||
             (replayedTaskId !== undefined &&
               session.taskOwners.get(replayedTaskId) === turn.inputUuid),
@@ -604,7 +604,7 @@ async function acceptMessage(session: ClaudeCliSession, message: Record<string, 
       answersSubmittedInput ||
       (notifiedTaskId !== undefined && session.taskOwners.get(notifiedTaskId) === turn.inputUuid);
     if (taskNotification) {
-      projectedMessage = { ...message, aurotrone_current_input_task: currentInputTask };
+      projectedMessage = { ...message, max_current_input_task: currentInputTask };
     }
     priorInputResult = taskNotification && !currentInputTask;
     if (taskNotification && message.subtype === "success" && !failed && notifiedTaskId) {
@@ -639,7 +639,7 @@ async function acceptMessage(session: ClaudeCliSession, message: Record<string, 
     message.type === "result" && !completesTurn
       ? {
           ...projectedMessage,
-          aurotrone_interim_result: true,
+          max_interim_result: true,
           usage: priorInputResult ? undefined : message.usage,
         }
       : projectedMessage;
@@ -696,7 +696,7 @@ function sessionTransportHandlers(
         if (admittedTurn && activeTurn(session) === admittedTurn && !signal.aborted) {
           return response;
         }
-        const message = "The Aurotrone run is no longer active.";
+        const message = "The Max run is no longer active.";
         if (request.callback_id === "WorktreeCreate" || request.callback_id === "WorktreeRemove") {
           throw new CliBackendWorktreeRefusalError("inactive-run");
         }
@@ -843,7 +843,7 @@ export async function* executeClaudeCli(
               subtype: "success",
               is_error: false,
               result: "",
-              ...(sourceReply ? { usage, aurotrone_source_reply: true } : {}),
+              ...(sourceReply ? { usage, max_source_reply: true } : {}),
             })
           ) {
             await once(turn.events, "drain", { signal: turn.controller.signal });
@@ -884,8 +884,8 @@ export async function* executeClaudeCli(
       }
       yield {
         ...record,
-        aurotrone_child_runs:
-          !record.aurotrone_interim_result && runs.length
+        max_child_runs:
+          !record.max_interim_result && runs.length
             ? { session_id: session.nativeSessionId, runs }
             : undefined,
       };

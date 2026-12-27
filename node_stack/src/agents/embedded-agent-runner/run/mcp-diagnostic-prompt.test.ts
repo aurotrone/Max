@@ -33,8 +33,8 @@ describe("MCP diagnostic prompt projection", () => {
     ]);
     const rendered = projectRuntimeContextFragments(fragments);
     expect(rendered).toContain("Sign in from Settings");
-    expect(rendered).toContain("aurotrone mcp status --verbose");
-    expect(rendered).toContain("for shared OAuth credentials use aurotrone mcp doctor");
+    expect(rendered).toContain("max mcp status --verbose");
+    expect(rendered).toContain("for shared OAuth credentials use max mcp doctor");
     expect(rendered).not.toContain("reachability");
     expect(rendered).not.toContain("later turn");
   });
@@ -45,8 +45,8 @@ describe("MCP diagnostic prompt projection", () => {
     ]);
     const legacy = fragments.map((fragment) => fragment.text).join("\n\n");
     const escaped = projectRuntimeContextFragments(fragments);
-    expect(legacy).toContain("aurotrone mcp status --verbose");
-    expect(legacy).toContain("aurotrone mcp probe <name>");
+    expect(legacy).toContain("max mcp status --verbose");
+    expect(legacy).toContain("max mcp probe <name>");
     expect(legacy).toContain("MCP server remote unavailable");
     expect(legacy.length).toBeLessThanOrEqual(2_000);
     expect(escaped.length).toBeLessThanOrEqual(2_000);
@@ -77,7 +77,7 @@ describe("MCP diagnostic prompt projection", () => {
     if (principal === "operator") {
       expect(legacy).toContain("ask the agent to connect in a direct chat");
     }
-    expect(legacy).toContain("aurotrone mcp doctor <name>");
+    expect(legacy).toContain("max mcp doctor <name>");
     expect(legacy.length).toBeLessThanOrEqual(2_000);
     const escaped = projectRuntimeContextFragments(fragments);
     expect(escaped).toContain(`requires OAuth authorization. ${guidance}`);

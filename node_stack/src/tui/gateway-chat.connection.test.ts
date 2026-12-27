@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 const TLS_FINGERPRINT = "ab".repeat(32);
 const loadConfig = vi.hoisted(() => vi.fn());
@@ -40,11 +40,11 @@ const expectConnection = async (
   expected: Partial<InstanceType<typeof GatewayChatClient>["connection"]>,
 ) => expect(await connect(opts)).toMatchObject(expected);
 
-function setGateway(gateway: AurotroneConfig["gateway"]) {
+function setGateway(gateway: MaxConfig["gateway"]) {
   loadConfig.mockReturnValue({ gateway });
 }
 
-function remote(url: string, options: NonNullable<AurotroneConfig["gateway"]>["remote"] = {}) {
+function remote(url: string, options: NonNullable<MaxConfig["gateway"]>["remote"] = {}) {
   return { mode: "remote" as const, remote: { url, ...options } };
 }
 
@@ -61,7 +61,7 @@ function pairOrigin(scope: string) {
 
 beforeEach(() => {
   for (const name of ["URL", "PORT", "TOKEN", "PASSWORD"]) {
-    vi.stubEnv(`AUROTRONE_GATEWAY_${name}`, undefined);
+    vi.stubEnv(`MAX_GATEWAY_${name}`, undefined);
   }
   loadConfig.mockReset();
   loadDeviceIdentityIfPresentMock.mockReset().mockReturnValue(null);
@@ -72,8 +72,8 @@ afterEach(() => vi.unstubAllEnvs());
 
 it("keeps a bound auth-free Gateway isolated from global config and env auth", async () => {
   setGateway(remote("wss://global.example/ws", { token: "global-token" }));
-  vi.stubEnv("AUROTRONE_GATEWAY_URL", "wss://env.example/ws");
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "test-token");
+  vi.stubEnv("MAX_GATEWAY_URL", "wss://env.example/ws");
+  vi.stubEnv("MAX_GATEWAY_TOKEN", "test-token");
   const url = "wss://selected.example/ws";
   await expect(
     connectBound({
@@ -122,8 +122,8 @@ it("suppresses ambient Gateway auth fallback for an exact handoff target", async
   setGateway({ mode: "local", controlUi: { basePath: "/control" } });
   const url = "ws://127.0.0.1:18789/control";
   pairOrigin(url);
-  vi.stubEnv("AUROTRONE_GATEWAY_URL", "wss://gateway-b.example/ws");
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "gateway-b-token");
+  vi.stubEnv("MAX_GATEWAY_URL", "wss://gateway-b.example/ws");
+  vi.stubEnv("MAX_GATEWAY_TOKEN", "gateway-b-token");
   await expectConnection(
     { url, allowConfiguredAuthForExactTarget: true, suppressEnvAuthFallback: true },
     { deviceAuthScope: url, ...noAuth },
@@ -157,7 +157,7 @@ it("keeps the TLS pin on an auth-free local Gateway", async () => {
 it("keeps an explicit Gateway port ahead of active lock metadata", async () => {
   setGateway({ mode: "local", port: 18789, auth: { token: "config-token" } });
   readActiveGatewayLockPortMock.mockResolvedValue(48789);
-  vi.stubEnv("AUROTRONE_GATEWAY_PORT", "19001");
+  vi.stubEnv("MAX_GATEWAY_PORT", "19001");
   expect((await connect({})).url).toBe("ws://127.0.0.1:19001");
   expect(readActiveGatewayLockPortMock).not.toHaveBeenCalled();
 });
@@ -212,7 +212,7 @@ it.each([
 it("points to local chat instead of a token when no local Gateway is running", async () => {
   loadConfig.mockReturnValue({});
   await expect(connect({})).rejects.toThrow(
-    /No Gateway is running on this machine\.\nFix: run `aurotrone chat`/,
+    /No Gateway is running on this machine\.\nFix: run `max chat`/,
   );
   readActiveGatewayLockPortMock.mockResolvedValue(18789);
   await expect(connect({})).rejects.toThrow("Missing gateway auth token.");

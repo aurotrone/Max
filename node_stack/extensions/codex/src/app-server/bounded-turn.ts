@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+import type { AuthProfileStore } from "max/plugin-sdk/agent-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { resolvePreferredMaxTmpDir, withTempWorkspace } from "max/plugin-sdk/temp-path";
 import { parse as parseToml } from "smol-toml";
 import {
   CODEX_APP_SERVER_INTERRUPT_TIMEOUT_MS,
@@ -57,7 +57,7 @@ const loadInferenceRouting = createLazyRuntimeModule(() => import("./inference-r
 
 const loadSharedClient = createLazyRuntimeModule(() => import("./shared-client.js"));
 
-const CODEX_APP_SERVER_ARGS_ENV_KEY = "AUROTRONE_CODEX_APP_SERVER_ARGS";
+const CODEX_APP_SERVER_ARGS_ENV_KEY = "MAX_CODEX_APP_SERVER_ARGS";
 const CODEX_BOUNDED_THREAD_CONFIG: JsonObject = {
   "agents.enabled": false,
   "features.multi_agent": false,
@@ -109,7 +109,7 @@ class CodexBoundedTurnTimeoutError extends Error {
 }
 
 type CodexBoundedTurnParams = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   model: CodexBoundedTurnModelSelection;
   modelProvider?: string;
   profile?: string;
@@ -161,7 +161,7 @@ export async function runBoundedCodexAppServerTurn(
   const timing = originalTiming ?? { deadline: performance.now() + timeoutMs, timeoutMs };
   return await withTempWorkspace(
     {
-      rootDir: resolvePreferredAurotroneTmpDir(),
+      rootDir: resolvePreferredMaxTmpDir(),
       prefix: "codex-bounded-turn-",
     },
     async (workspace) => {
@@ -442,7 +442,7 @@ async function runBoundedCodexAppServerTurnInWorkspace(
         cwd: workspace.cwd,
         approvalPolicy: "on-request",
         sandbox: "read-only",
-        serviceName: "Aurotrone",
+        serviceName: "Max",
         ...(params.requireNoExternalCapabilities ? { baseInstructions: "" } : {}),
         developerInstructions: params.developerInstructions,
         config: threadConfig,
@@ -657,7 +657,7 @@ function resolveBoundedThreadConfig(
     configs.push(
       CODEX_SETTLED_FINALIZER_THREAD_CONFIG,
       buildCodexRingZeroThreadConfigPatch(
-        { toolsAllow: ["aurotrone"] },
+        { toolsAllow: ["max"] },
         true,
         inheritedMcpServerNames,
       ),
@@ -747,7 +747,7 @@ function createCodexBoundedApprovalHandler(taskLabel: string) {
     ) {
       return {
         decision: "decline",
-        reason: `Aurotrone Codex ${taskLabel} does not grant tool or file approvals.`,
+        reason: `Max Codex ${taskLabel} does not grant tool or file approvals.`,
       };
     }
     if (request.method === "item/permissions/requestApproval") {
@@ -756,12 +756,12 @@ function createCodexBoundedApprovalHandler(taskLabel: string) {
     if (request.method.includes("requestApproval")) {
       return {
         decision: "decline",
-        reason: `Aurotrone Codex ${taskLabel} does not grant native approvals.`,
+        reason: `Max Codex ${taskLabel} does not grant native approvals.`,
       };
     }
     if (request.method === "mcpServer/elicitation/request") {
       return createCodexElicitationResponse("decline", null, {
-        message: `Aurotrone Codex ${taskLabel} does not support interactive input.`,
+        message: `Max Codex ${taskLabel} does not support interactive input.`,
       });
     }
     return undefined;

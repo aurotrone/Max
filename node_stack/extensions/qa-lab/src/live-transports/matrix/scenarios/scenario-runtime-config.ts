@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
-import { replaceFileAtomic } from "aurotrone/plugin-sdk/security-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { replaceFileAtomic } from "max/plugin-sdk/security-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   buildMatrixQaToken,
   buildMentionPrompt,
@@ -108,7 +108,7 @@ function requireMatrixQaAccountReload(context: MatrixQaScenarioContext) {
 export async function runMatrixQaAllowlistHotReloadScenario(
   context: MatrixQaScenarioContext,
 ): Promise<MatrixQaScenarioExecution> {
-  const configPath = context.gatewayRuntimeEnv?.AUROTRONE_CONFIG_PATH;
+  const configPath = context.gatewayRuntimeEnv?.MAX_CONFIG_PATH;
   const accountId = context.sutAccountId;
   if (!configPath || !accountId) {
     throw new Error("Matrix QA allowlist reload requires the gateway config path and account id");

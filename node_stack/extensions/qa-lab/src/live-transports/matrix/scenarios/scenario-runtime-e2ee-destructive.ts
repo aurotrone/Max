@@ -68,7 +68,7 @@ async function registerMatrixQaDestructiveOwner(
 ) {
   return await registerMatrixQaE2eeScenarioAccount({
     context,
-    deviceName: "Aurotrone Matrix QA Destructive Owner",
+    deviceName: "Max Matrix QA Destructive Owner",
     kind: "destructive",
     scenarioId,
   });
@@ -272,7 +272,7 @@ export async function runMatrixQaE2eeStateLossExternalRecoveryKeyScenario(
         status: readStatus,
       } = await createRecovery({
         accountId: "external-key",
-        deviceName: "Aurotrone Matrix QA External Key Restore",
+        deviceName: "Max Matrix QA External Key Restore",
         label: "state-loss-external-recovery-key",
       });
       const restored = await restore("restore-with-external-key", setup.encodedRecoveryKey);
@@ -293,7 +293,7 @@ export async function runMatrixQaE2eeStateLossExternalRecoveryKeyScenario(
       }
       return {
         details: [
-          "deleted Matrix state simulated with a fresh Aurotrone CLI state root",
+          "deleted Matrix state simulated with a fresh Max CLI state root",
           `encrypted room id: ${setup.roomId}`,
           `seeded encrypted event: ${setup.seededEventId}`,
           `recovery device: ${device.deviceId}`,
@@ -328,7 +328,7 @@ export async function runMatrixQaE2eeStateLossStoredRecoveryKeyScenario(
         status: readStatus,
       } = await createRecovery({
         accountId: "stored-key",
-        deviceName: "Aurotrone Matrix QA Stored Key Restore",
+        deviceName: "Max Matrix QA Stored Key Restore",
         label: "state-loss-stored-recovery-key",
       });
       const initial = await restore("initial-restore-stores-key", setup.encodedRecoveryKey);
@@ -369,7 +369,7 @@ export async function runMatrixQaE2eeStateLossNoRecoveryKeyScenario(
     async (setup, createRecovery) => {
       const { restore } = await createRecovery({
         accountId: "no-key",
-        deviceName: "Aurotrone Matrix QA No Key Restore",
+        deviceName: "Max Matrix QA No Key Restore",
         label: "state-loss-no-recovery-key",
       });
       const restored = await restore("restore-without-key", undefined, { allowNonZero: true });
@@ -412,7 +412,7 @@ export async function runMatrixQaE2eeStaleRecoveryKeyAfterBackupResetScenario(
       }
       const { restore } = await createRecovery({
         accountId: "stale-key",
-        deviceName: "Aurotrone Matrix QA Stale Key Restore",
+        deviceName: "Max Matrix QA Stale Key Restore",
         label: "stale-recovery-key-after-backup-reset",
       });
       const restored = await restore("restore-with-stale-key", setup.encodedRecoveryKey, {
@@ -524,7 +524,7 @@ export async function runMatrixQaE2eeServerBackupDeletedLocalReuploadRestoresSce
     async (setup, createRecovery) => {
       const { restore } = await createRecovery({
         accountId: "backup-reupload",
-        deviceName: "Aurotrone Matrix QA Backup Reupload Restore",
+        deviceName: "Max Matrix QA Backup Reupload Restore",
         label: "server-backup-deleted-local-reupload-restores",
       });
       const { before, deleteStatus, afterDelete } = await deleteMatrixQaOwnerRoomKeyBackup(
@@ -567,7 +567,7 @@ export async function runMatrixQaE2eeCorruptCryptoIdbSnapshotScenario(
     async (setup, createRecovery) => {
       const { cli, device, restore } = await createRecovery({
         accountId: "corrupt-idb",
-        deviceName: "Aurotrone Matrix QA Corrupt IDB Restore",
+        deviceName: "Max Matrix QA Corrupt IDB Restore",
         label: "corrupt-crypto-idb-snapshot",
       });
       const initial = await restore("initial-restore-before-corruption", setup.encodedRecoveryKey);
@@ -605,7 +605,7 @@ export async function runMatrixQaE2eeServerDeviceDeletedLocalStateIntactScenario
         status: readStatus,
       } = await createRecovery({
         accountId: "deleted-device",
-        deviceName: "Aurotrone Matrix QA Deleted Device",
+        deviceName: "Max Matrix QA Deleted Device",
         label: "server-device-deleted-local-state-intact",
       });
       const restored = await restore("restore-before-device-delete", setup.encodedRecoveryKey);
@@ -657,7 +657,7 @@ export async function runMatrixQaE2eeServerDeviceDeletedReloginRecoversScenario(
     async (setup, createRecovery) => {
       const deleted = await createRecovery({
         accountId: "deleted-device-recovery",
-        deviceName: "Aurotrone Matrix QA Deleted Device Recovery Source",
+        deviceName: "Max Matrix QA Deleted Device Recovery Source",
         label: "server-device-deleted-relogin-source",
       });
       const preflight = await deleted.restore(
@@ -687,7 +687,7 @@ export async function runMatrixQaE2eeServerDeviceDeletedReloginRecoversScenario(
 
       const replacement = await createRecovery({
         accountId: "deleted-device-recovery-relogin",
-        deviceName: "Aurotrone Matrix QA Deleted Device Recovery Relogin",
+        deviceName: "Max Matrix QA Deleted Device Recovery Relogin",
         label: "server-device-deleted-relogin-recovery",
       });
       const restored = await replacement.restore("restore-after-relogin", setup.encodedRecoveryKey);
@@ -864,7 +864,7 @@ export async function runMatrixQaE2eeWrongAccountRecoveryKeyScenario(
     );
     device = await loginMatrixQaRecoveryDevice({
       context,
-      deviceName: "Aurotrone Matrix QA Wrong Account Key",
+      deviceName: "Max Matrix QA Wrong Account Key",
       password: targetSetup.ownerPassword,
       userId: targetSetup.ownerUserId,
     });
@@ -922,7 +922,7 @@ export async function runMatrixQaE2eeHistoryExistsBackupEmptyScenario(
       }
       const { restore } = await createRecovery({
         accountId: "empty-backup",
-        deviceName: "Aurotrone Matrix QA Empty Backup",
+        deviceName: "Max Matrix QA Empty Backup",
         label: "history-exists-backup-empty",
       });
       const restored = await waitForMatrixQaNonEmptyCliBackupRestore({

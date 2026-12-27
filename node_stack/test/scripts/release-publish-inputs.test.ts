@@ -18,7 +18,7 @@ const workflowSha = "b".repeat(40);
 const version = "2026.9.6";
 const requestUrl = (request: string | URL | Request) =>
   typeof request === "string" ? request : request instanceof URL ? request.href : request.url;
-function fixture(npmDistTag = "latest", packageName = "@aurotrone/example") {
+function fixture(npmDistTag = "latest", packageName = "@max/example") {
   const payload = { entrypointsAdded: ["new-surface"], entrypointsRemoved: [], exports: [] };
   const digest = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
   return {
@@ -52,7 +52,7 @@ it.each([
   { published: true, latest: version, decision: "already-published", route: "npm-readback" },
   { published: true, latest: "2026.9.7", decision: "superseded", route: "npm-readback" },
 ])("seals registry decision $decision without acknowledging the SDK evidence", async (row) => {
-  const input = row.coreBeta ? fixture("beta", "aurotrone") : fixture();
+  const input = row.coreBeta ? fixture("beta", "max") : fixture();
   const fetchImpl = vi.fn(async (request: string | URL | Request) => {
     if (row.bootstrap || requestUrl(request).endsWith(`/${version}`)) {
       return new Response("{}", { status: 404 });
@@ -106,7 +106,7 @@ it("seals an exact published decision when abbreviated metadata is stale", async
   const fetchImpl = vi.fn(async (request: string | URL | Request) =>
     requestUrl(request).endsWith(`/${version}`)
       ? Response.json({
-          name: "@aurotrone/example",
+          name: "@max/example",
           version,
           dist: { integrity: "sha512-fixture" },
         })
@@ -121,7 +121,7 @@ it("seals an exact published decision when abbreviated metadata is stale", async
   expect(fetchImpl).toHaveBeenCalledTimes(2);
   expect(sealed.npmDecisions).toMatchObject([
     {
-      packageName: "@aurotrone/example",
+      packageName: "@max/example",
       packageVersion: version,
       decision: "already-published",
       route: "npm-readback",
@@ -137,7 +137,7 @@ it.each([
   { mode: "empty-history", error: "registry response" },
   { mode: "missing-core", error: "core package missing" },
 ])("rejects $mode before sealing", async ({ mode, error }) => {
-  const input = fixture("latest", mode === "missing-core" ? "aurotrone" : "@aurotrone/example");
+  const input = fixture("latest", mode === "missing-core" ? "max" : "@max/example");
   if (mode === "sdk-bytes") {
     input.npmManifest.pluginSdkApi.diff.entrypointsAdded.push("tampered");
   }

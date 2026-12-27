@@ -3,7 +3,7 @@ import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import type { PluginDiagnostic } from "./manifest-types.js";
 
 const diagnostics = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginLoadDiagnostics"),
+  Symbol.for("max.pluginLoadDiagnostics"),
   () => new AsyncLocalStorage<PluginDiagnostic[]>(),
 );
 

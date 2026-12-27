@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { resolveSessionStoreIdentity } from "../../gateway/session-store-key.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { collectCanonicalSessionLookupKeys } from "./main-session-key.js";

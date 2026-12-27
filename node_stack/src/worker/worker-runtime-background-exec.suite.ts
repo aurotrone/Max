@@ -6,7 +6,7 @@ import { createServer, type Server } from "node:http";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { fileURLToPath } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type {
   WorkerLiveEventParams,
@@ -90,7 +90,7 @@ export function registerWorkerBackgroundExecLifecycleTests({
   let transcriptListenersBefore = 0;
   const transcriptListenerCount = () => {
     const listeners = readGlobalSingleton(
-      Symbol.for("aurotrone.internalSessionTranscriptListeners"),
+      Symbol.for("max.internalSessionTranscriptListeners"),
     );
     return listeners instanceof Set ? listeners.size : 0;
   };
@@ -147,8 +147,8 @@ export function registerWorkerBackgroundExecLifecycleTests({
           "globalThis.WORKER_DEPLOY_BUILD = true;",
           ...(sdkHost
             ? [
-                `process.env.AUROTRONE_DEV_SOURCE_ROOT = ${JSON.stringify(sdkHost)};`,
-                `process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = ${JSON.stringify(path.resolve("extensions"))};`,
+                `process.env.MAX_DEV_SOURCE_ROOT = ${JSON.stringify(sdkHost)};`,
+                `process.env.MAX_BUNDLED_PLUGINS_DIR = ${JSON.stringify(path.resolve("extensions"))};`,
               ]
             : []),
           ...(workerProcessUrl.pathname.endsWith(".ts")
@@ -226,7 +226,7 @@ export function registerWorkerBackgroundExecLifecycleTests({
         env: {
           PATH: `${censusBin}${path.delimiter}${process.env.PATH ?? ""}`,
           HOME: home,
-          AUROTRONE_STATE_DIR: path.join(workspaceDir, "node-state"),
+          MAX_STATE_DIR: path.join(workspaceDir, "node-state"),
         },
         capacity: 1,
       };
@@ -1095,7 +1095,7 @@ export function registerWorkerExecEnvironmentFinalizationTests({
           onSettledBeforeNotify: async () => {
             settling.resolve();
             await releaseSettlement.promise;
-            settledStateDirs.push(process.env.AUROTRONE_STATE_DIR);
+            settledStateDirs.push(process.env.MAX_STATE_DIR);
           },
         });
         if (visibility === "hidden-background") {
@@ -1107,16 +1107,16 @@ export function registerWorkerExecEnvironmentFinalizationTests({
         void closing.then(closeSettled, closeSettled);
         await Promise.resolve();
 
-        expect(process.env.AUROTRONE_STATE_DIR).toBe(environment.stateDir);
+        expect(process.env.MAX_STATE_DIR).toBe(environment.stateDir);
         await expect(stat(environment.stateDir)).resolves.toBeDefined();
         releaseFinalizer.resolve();
         await settling.promise;
         expect(run.session.finalizing).toBe(true);
         expect(run.session.exited).toBe(false);
         expect(closeSettled).not.toHaveBeenCalled();
-        expect(process.env.AUROTRONE_STATE_DIR).toBe(environment.stateDir);
-        expect(process.env.AUROTRONE_CONFIG_PATH).toBe(
-          path.join(environment.stateDir, "aurotrone.json"),
+        expect(process.env.MAX_STATE_DIR).toBe(environment.stateDir);
+        expect(process.env.MAX_CONFIG_PATH).toBe(
+          path.join(environment.stateDir, "max.json"),
         );
         await expect(stat(environment.stateDir)).resolves.toBeDefined();
         releaseSettlement.resolve();

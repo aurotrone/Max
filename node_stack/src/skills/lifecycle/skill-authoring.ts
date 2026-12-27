@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { stripFrontmatterBlock } from "../../../packages/markdown-core/src/frontmatter.js";
 import { resolveAgentWorkspaceDir } from "../../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { listDirectoryTreeStrict } from "../../infra/directory-walk.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { removePathWithinRoot } from "../../infra/fs-safe-remove.js";
@@ -267,7 +267,7 @@ export async function removeSkillRootFile(params: {
 const log = createSubsystemLogger("skills/authoring");
 
 export async function commitSkillRootChange<T>(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   skillsRoot: string;
   skillName: string;

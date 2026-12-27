@@ -1,5 +1,5 @@
 ---
-summary: "Aurotrone Gateway CLI (`aurotrone gateway`) — run, query, and discover gateways"
+summary: "Max Gateway CLI (`max gateway`) — run, query, and discover gateways"
 read_when:
   - Running the Gateway from the CLI (dev or servers)
   - Debugging Gateway auth, bind modes, and connectivity
@@ -9,16 +9,16 @@ title: "Gateway"
 sidebarTitle: "Gateway"
 ---
 
-The Gateway is Aurotrone's WebSocket server (channels, nodes, sessions, hooks). All subcommands on the pages listed here live under `aurotrone gateway ...`.
+The Gateway is Max's WebSocket server (channels, nodes, sessions, hooks). All subcommands on the pages listed here live under `max gateway ...`.
 
-`aurotrone daemon ...` is a legacy alias for the service-control subcommands; see [`aurotrone daemon`](/cli/daemon).
+`max daemon ...` is a legacy alias for the service-control subcommands; see [`max daemon`](/cli/daemon).
 
 <CardGroup cols={3}>
   <Card title="Bonjour discovery" href="/gateway/bonjour">
     Local mDNS + wide-area DNS-SD setup.
   </Card>
   <Card title="Discovery overview" href="/gateway/discovery">
-    How Aurotrone advertises and finds gateways.
+    How Max advertises and finds gateways.
   </Card>
   <Card title="Configuration" href="/gateway/configuration">
     Top-level gateway config keys.
@@ -27,7 +27,7 @@ The Gateway is Aurotrone's WebSocket server (channels, nodes, sessions, hooks). 
 
 ## Gateway CLI pages
 
-This page is an index. Five pages document `aurotrone gateway`, one per reader
+This page is an index. Five pages document `max gateway`, one per reader
 job. Open the page that matches your task.
 
 | Page                                                            | Read it when                                                                       |
@@ -38,7 +38,7 @@ job. Open the page that matches your task.
 | [Manage the Gateway service](/cli/gateway/service)              | You are installing, starting, stopping, or repairing the native service.           |
 | [Discover gateways (Bonjour)](/cli/gateway/discovery)           | You are looking for gateways over mDNS or wide-area DNS-SD.                        |
 
-`aurotrone gateway install` installs and starts the service and returns without waiting for the Gateway to become ready; run `aurotrone gateway start` next when the following step needs a ready Gateway. `--force` reinstalls an existing install and may restart a running Gateway. Finish offline configuration and runtime repairs before installation.
+`max gateway install` installs and starts the service and returns without waiting for the Gateway to become ready; run `max gateway start` next when the following step needs a ready Gateway. `--force` reinstalls an existing install and may restart a running Gateway. Finish offline configuration and runtime repairs before installation.
 
 ## Where each section moved
 

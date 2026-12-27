@@ -1,5 +1,5 @@
-import type { ConfiguredModelRef } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { parseModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import type { ConfiguredModelRef } from "@max/model-catalog-core/configured-model-refs";
+import { parseModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
 import { nativePluginBindings } from "../plugins/loader-runtime-load.js";
 import type { AgentCredentialMap } from "./agent-auth-credentials.js";
 import { discoverAuthStorageFacts } from "./agent-model-discovery.js";

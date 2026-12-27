@@ -108,9 +108,9 @@ type NodeFixture = Pick<
   commands: string[];
 };
 const connectNodeClient = async ({ displayName, ...params }: NodeFixture) => {
-  const token = process.env.AUROTRONE_GATEWAY_TOKEN;
+  const token = process.env.MAX_GATEWAY_TOKEN;
   if (!token) {
-    throw new Error("AUROTRONE_GATEWAY_TOKEN is required for node test clients");
+    throw new Error("MAX_GATEWAY_TOKEN is required for node test clients");
   }
   const client = await connectGatewayClient({
     url: `ws://127.0.0.1:${port}`,
@@ -364,7 +364,7 @@ test("an authorized client starts a package release update and observes its reco
         import("../update/run.js"),
         import("../update/store.js"),
       ]);
-      const root = updateDirs.make("aurotrone-update-role-");
+      const root = updateDirs.make("max-update-role-");
       const installation = vi
         .spyOn(installStatus, "resolveStartupInstallStatus")
         .mockResolvedValue({

@@ -1,9 +1,9 @@
-import { isGatewayClientRequestError } from "aurotrone/plugin-sdk/gateway-runtime";
-import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { isGatewayClientRequestError } from "max/plugin-sdk/gateway-runtime";
+import type { PluginCommandContext } from "max/plugin-sdk/plugin-entry";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { formatPendingRequests } from "./notify.js";
 
 type ManualPairing = NonNullable<

@@ -58,7 +58,7 @@ function recordEntryFrames({ target, enabled, lastEntryId }: RecorderOptions) {
       return;
     }
     const panes = document.querySelectorAll<HTMLElement & { sessionKey: string }>(
-      "aurotrone-chat-pane",
+      "max-chat-pane",
     );
     const pane = Array.from(panes).find(
       (el) => el.sessionKey === target && el.getBoundingClientRect().height > 0,
@@ -170,7 +170,7 @@ suite.define(() => {
               ),
             ],
             timestamp: Date.UTC(2026, 8, 10, 12, index),
-            __aurotrone: { id: `entry-${index}`, seq: index + 1 },
+            __max: { id: `entry-${index}`, seq: index + 1 },
           }));
           const gateway = await installMockGateway(page, {
             sessionKey: target,
@@ -180,7 +180,7 @@ suite.define(() => {
                     [homeKey]: {
                       messages: messages.map((message, index) => ({
                         ...message,
-                        __aurotrone: { id: `entry-home-${index}`, seq: index + 1 },
+                        __max: { id: `entry-home-${index}`, seq: index + 1 },
                       })),
                     },
                     [entryKey]: { messages },
@@ -216,7 +216,7 @@ suite.define(() => {
             });
             expect(pageErrors).toEqual([]);
             const frames = await page.evaluate(() => window.sessionEntryRecorder.frames);
-            if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+            if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
               await writeFile(
                 path.join(
                   suite.artifactDir,

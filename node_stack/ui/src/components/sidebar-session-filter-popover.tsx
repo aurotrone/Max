@@ -70,7 +70,7 @@ export function SidebarSessionFilterPopover(props: {
     }
   };
   return (
-    <aurotrone-sidebar-session-filter-popover
+    <max-sidebar-session-filter-popover
       ref={(element) => {
         host = element;
       }}
@@ -126,6 +126,6 @@ export function SidebarSessionFilterPopover(props: {
         />
         {props.content}
       </Popover>
-    </aurotrone-sidebar-session-filter-popover>
+    </max-sidebar-session-filter-popover>
   );
 }

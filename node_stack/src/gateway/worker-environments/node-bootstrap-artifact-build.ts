@@ -99,8 +99,8 @@ export async function prepareNodeBootstrapArtifact(
 ): Promise<NodeBootstrapArtifact> {
   const packageRoot = await fs.realpath(options.packageRoot);
   const sourcePackage = await readPackageManifest(packageRoot);
-  if (sourcePackage.name !== "aurotrone") {
-    throw new Error("Node bootstrap requires the running Aurotrone package root");
+  if (sourcePackage.name !== "max") {
+    throw new Error("Node bootstrap requires the running Max package root");
   }
   const buildInfoPath = path.join(packageRoot, "dist", "build-info.json");
   const buildInfo = await fs.readFile(buildInfoPath, "utf8").catch((cause: unknown) => {
@@ -469,7 +469,7 @@ export async function prepareNodeBootstrapArtifact(
     `${JSON.stringify({
       buildId,
       install,
-      aurotroneVersion: packageJson.version,
+      maxVersion: packageJson.version,
       platforms:
         install === "bundle"
           ? targets.map(({ platform, arch, prefix }) => ({ platform, arch, prefix }))
@@ -690,7 +690,7 @@ export async function prepareNodeBootstrapArtifact(
     tarballPath,
     tarballSha256,
     tarballBytes,
-    aurotroneVersion: packageJson.version,
+    maxVersion: packageJson.version,
     buildId,
     install,
     platforms:

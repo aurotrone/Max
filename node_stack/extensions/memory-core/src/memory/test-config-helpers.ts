@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import type { MaxConfig } from "max/plugin-sdk/memory-core-host-engine-foundation";
 
-export function isolateMemoryManagerTestConfig(cfg: AurotroneConfig): AurotroneConfig {
+export function isolateMemoryManagerTestConfig(cfg: MaxConfig): MaxConfig {
   return {
     ...cfg,
     plugins: {

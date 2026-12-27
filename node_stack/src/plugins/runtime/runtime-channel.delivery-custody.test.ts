@@ -23,8 +23,8 @@ import {
   resetPluginStateStoreForTests,
 } from "../../plugin-sdk/plugin-state-test-runtime.js";
 import { createPluginRuntimeMock } from "../../plugin-sdk/test-helpers/plugin-runtime-mock.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { createSuiteTempRootTracker } from "../../test-helpers/temp-dir.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { buildPluginApi } from "../api-builder.js";
@@ -41,7 +41,7 @@ let AcpSessionManager: typeof import("../../acp/control-plane/manager.js").AcpSe
 let dispatchReplyFromConfig: typeof import("../../auto-reply/reply/dispatch-from-config.js").dispatchReplyFromConfig;
 let tryDispatchAcpReplyHook: typeof import("../../plugin-sdk/acpx.js").tryDispatchAcpReplyHook;
 let createRuntimeChannel: typeof import("./runtime-channel.js").createRuntimeChannel;
-const tempDirs = createSuiteTempRootTracker({ prefix: "aurotrone-acp-matrix-custody-" });
+const tempDirs = createSuiteTempRootTracker({ prefix: "max-acp-matrix-custody-" });
 let storePath: string;
 
 function denyNetwork() {
@@ -63,8 +63,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   await tempDirs.cleanup();
 });
@@ -243,7 +243,7 @@ async function fixture(
     getPluginInstanceRuntimeSlot("delivery-fixture")!.runtime = sends;
     if (options.matrix) {
       const { stateDir } = options.matrix;
-      const stateEnv = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+      const stateEnv = { ...process.env, MAX_STATE_DIR: stateDir };
       const matrixRuntime = createPluginRuntimeMock();
       matrixRuntime.channel = channel;
       matrixRuntime.state.resolveStateDir = () => stateDir;

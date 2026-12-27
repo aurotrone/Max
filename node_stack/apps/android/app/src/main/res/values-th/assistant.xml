@@ -1,7 +1,7 @@
 <resources>
-    <string-array name="ask_aurotrone_query_patterns">
-        <item>"ถาม Aurotrone ว่า %1$s"</item>
-        <item>"บอกให้ Aurotrone %1$s"</item>
-        <item>"เปิด Aurotrone แล้วถามว่า %1$s"</item>
+    <string-array name="ask_max_query_patterns">
+        <item>"ถาม Max ว่า %1$s"</item>
+        <item>"บอกให้ Max %1$s"</item>
+        <item>"เปิด Max แล้วถามว่า %1$s"</item>
     </string-array>
 </resources>

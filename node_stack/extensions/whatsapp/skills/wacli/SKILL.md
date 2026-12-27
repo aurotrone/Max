@@ -4,7 +4,7 @@ description: "Send third-party WhatsApp messages or sync/search WhatsApp history
 homepage: https://wacli.sh
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "📱",
         "requires": { "bins": ["wacli"] },
@@ -13,14 +13,14 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aurotrone/tap/wacli",
+              "formula": "max/tap/wacli",
               "bins": ["wacli"],
               "label": "Install wacli (brew)",
             },
             {
               "id": "go",
               "kind": "go",
-              "module": "github.com/aurotrone/wacli/cmd/wacli@latest",
+              "module": "github.com/max/wacli/cmd/wacli@latest",
               "bins": ["wacli"],
               "label": "Install wacli (go)",
             },
@@ -32,7 +32,7 @@ metadata:
 # wacli
 
 Use `wacli` only when the user explicitly asks you to message someone else on WhatsApp or when they ask to sync/search WhatsApp history.
-Do NOT use `wacli` for normal user chats; Aurotrone routes WhatsApp conversations automatically.
+Do NOT use `wacli` for normal user chats; Max routes WhatsApp conversations automatically.
 
 Safety
 

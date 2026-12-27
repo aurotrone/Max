@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/feishu",
+  "name": "@max/feishu",
   "version": "2026.12.15",
-  "description": "Aurotrone Feishu/Lark channel plugin for chats and workplace tools (community maintained by @m1heng).",
+  "description": "Max Feishu/Lark channel plugin for chats and workplace tools (community maintained by @m1heng).",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
@@ -16,18 +16,18 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -61,8 +61,8 @@
       }
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/feishu",
-      "npmSpec": "@aurotrone/feishu",
+      "aurohubSpec": "aurohub:@max/feishu",
+      "npmSpec": "@max/feishu",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.5.29"
     },
@@ -71,7 +71,7 @@
     },
     "build": {
       "bundledDist": false,
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

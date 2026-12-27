@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/memory-core-host-engine-foundation";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+  closeMaxAgentDatabasesForTest,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { createMemorySearchTool } from "../tools.js";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
@@ -19,8 +19,8 @@ const hasTrigram = hasTrigramTokenizerForTests();
 const temporaryRoots = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
     await closeAllMemorySearchManagers();
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
   }),
@@ -33,12 +33,12 @@ describe("memory manager Unicode query round trip", () => {
       if (tokenizer === "trigram" && !hasTrigram) {
         context.skip("SQLite does not provide the optional trigram tokenizer");
       }
-      const workspace = temporaryRoots.make("aurotrone-memory-unicode-");
+      const workspace = temporaryRoots.make("max-memory-unicode-");
       const storedText = "München fe\u0301";
       const note = path.join(workspace, "memory", "travel.md");
       await fs.mkdir(path.dirname(note));
       await fs.writeFile(note, storedText);
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(workspace, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(workspace, "state"));
       const cfg = {
         plugins: { enabled: false },
         memory: {
@@ -49,7 +49,7 @@ describe("memory manager Unicode query round trip", () => {
           },
         },
         agents: { defaults: { workspace }, entries: { main: {} } },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const result = await getMemorySearchManager({
         cfg,
         agentId: "main",

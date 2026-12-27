@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type { LineConfig, ResolvedLineAccount } from "./types.js";
 
-export function lineConfig(line: LineConfig): AurotroneConfig {
+export function lineConfig(line: LineConfig): MaxConfig {
   return { channels: { line } };
 }
 

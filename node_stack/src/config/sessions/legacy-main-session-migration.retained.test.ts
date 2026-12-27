@@ -8,11 +8,11 @@ import { prepareAgentDatabaseMigrationDiscovery } from "../../infra/state-migrat
 import { migrateLegacyMediaPersistence } from "../../infra/state-migrations.media-persistence.js";
 import { completeAgentDeletionJournalInDatabase } from "../../state/agent-deletion-journal.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { beginAgentDeletionJournal } from "../../test-utils/agent-deletion-journal.js";
 import { migrateLegacyMainSessionKeys } from "./legacy-main-session-migration.js";
 import {
@@ -34,11 +34,11 @@ it("migrates active legacy-main rows without admitting retained retired database
   const retiredIds = ["retired-a", "retired-b"];
   const retiredPaths = retiredIds.map((agentId) => {
     const pathname = databasePath(stateDir, agentId);
-    openAurotroneAgentDatabase({ agentId, path: pathname, env });
+    openMaxAgentDatabase({ agentId, path: pathname, env });
     return pathname;
   });
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   const { DatabaseSync } = requireNodeSqlite();
   for (const pathname of [activePath, ordinaryPath, ...retiredPaths]) {
     using db = new DatabaseSync(pathname);
@@ -59,7 +59,7 @@ it("migrates active legacy-main rows without admitting retained retired database
       },
       { env },
     );
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       (database) => completeAgentDeletionJournalInDatabase(database, agentId, operationId),
       { env },
     );
@@ -79,8 +79,8 @@ it("migrates active legacy-main rows without admitting retained retired database
       ).toEqual(retiredPaths.toSorted());
       await migrateLegacyMediaPersistence({ ...targets, preparedDiscovery });
       await runDoctorSessionSqlite({ cfg, env, allAgents: true, mode: "import" }, authority);
-      await closeAurotroneAgentDatabasesAsync();
-      closeAurotroneAgentDatabasesForTest();
+      await closeMaxAgentDatabasesAsync();
+      closeMaxAgentDatabasesForTest();
       const result = await migrateLegacyMainSessionKeys({
         cfg,
         env,

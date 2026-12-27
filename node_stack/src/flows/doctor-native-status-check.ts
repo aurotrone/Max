@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { HealthCheck, HealthFinding } from "./health-checks.js";
 
 const CHECK_ID = "core/doctor/native-status";
@@ -14,9 +14,9 @@ export const nativeStatusCheck: HealthCheck = {
       { getProcSafeNativeStatus },
       { isSupported: isNativeChildReapingSupported },
     ] = await Promise.all([
-      import("@aurotrone/fs-safe"),
-      import("@aurotrone/proc-safe"),
-      import("@aurotrone/proc-safe/reaper"),
+      import("@max/fs-safe"),
+      import("@max/proc-safe"),
+      import("@max/proc-safe/reaper"),
     ]);
     const statuses = await Promise.all([
       getFsSafeNativeStatus({ probe: true }),
@@ -42,7 +42,7 @@ export const nativeStatusCheck: HealthCheck = {
       }
       const baseMessage = `${library}: ${status.reason}${runtime}`;
       const remedy = linuxProcessLoadFailure
-        ? `${status.guidance ? `${status.guidance} ` : ""}Linux update ancestry can use /proc/<pid>/stat without the native helper. If ancestry remains unavailable, restore readable /proc or install a compatible process helper; after the recorded update driver exits, run \`aurotrone update repair\`.`
+        ? `${status.guidance ? `${status.guidance} ` : ""}Linux update ancestry can use /proc/<pid>/stat without the native helper. If ancestry remains unavailable, restore readable /proc or install a compatible process helper; after the recorded update driver exits, run \`max update repair\`.`
         : status.guidance;
       return {
         checkId: CHECK_ID,
@@ -51,7 +51,7 @@ export const nativeStatusCheck: HealthCheck = {
           ? `${baseMessage}; native child reaping is unavailable; supervised service-child commands may fail before launch`
           : baseMessage,
         fixHint: nativeChildReapingUnavailable
-          ? `${remedy ?? ""}${remedy ? " " : ""}Restore a compatible native process helper and rerun \`aurotrone doctor\` before retrying service-child commands.`
+          ? `${remedy ?? ""}${remedy ? " " : ""}Restore a compatible native process helper and rerun \`max doctor\` before retrying service-child commands.`
           : remedy,
       };
     });

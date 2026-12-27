@@ -5,7 +5,7 @@ import {
   loadSessionEntry,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { GatewayClientRequestError } from "../../gateway/client.js";
 import { flushPendingSessionsChangedEvents } from "../../gateway/server-methods/session-change-event.js";
 import { sessionMutationHandlers } from "../../gateway/server-methods/sessions-mutations.js";
@@ -15,7 +15,7 @@ import type {
   RespondFn,
 } from "../../gateway/server-methods/types.js";
 import { gatewayConnect } from "../../gateway/server/client-fixtures.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { AgentToolGatewayRequestCaller } from "./in-process-gateway.js";
 import { createSessionsTool } from "./sessions-tool.js";
 
@@ -26,7 +26,7 @@ const values = (field: "category" | "archivedAt", keys = [...targetKeys, current
   keys.map((key) => session(key)?.[field]);
 function createTool(
   callGateway: AgentToolGatewayRequestCaller,
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
   agentSessionId?: string,
 ) {
   const tool = createSessionsTool({
@@ -43,7 +43,7 @@ function createTool(
 
 afterEach(() => flushPendingSessionsChangedEvents());
 
-function createStoredSessionTool(config: AurotroneConfig = {}) {
+function createStoredSessionTool(config: MaxConfig = {}) {
   const client: GatewayClient = {
     connect: gatewayConnect(["operator.read", "operator.write"], {
       id: "gateway-client",
@@ -84,9 +84,9 @@ function createStoredSessionTool(config: AurotroneConfig = {}) {
 
 async function withStoredTool(
   run: (tool: ReturnType<typeof createTool>) => Promise<void>,
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(config);
     for (const [index, sessionKey] of [currentKey, ...targetKeys].entries()) {
       await upsertSessionEntryCore(

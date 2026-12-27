@@ -1,4 +1,4 @@
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
 import { getRuntimeConfig } from "../../config/config.js";
 import { workerWorkspaceDurabilitySchema } from "../../plugins/worker-retention.js";
 import { DEVICE_FOLDER_MANIFEST_REF } from "../../worker/device-folder.js";
@@ -137,7 +137,7 @@ export function createWorkerPlacementDispatchStartup(options: {
     assertCurrent();
     const expectedBuild = {
       bundleHash: preparation.artifacts.workerBundleHash,
-      aurotroneVersion: preparation.artifacts.aurotroneVersion,
+      maxVersion: preparation.artifacts.maxVersion,
       protocolFeatures: preparation.artifacts.protocolFeatures,
     };
     let skippedDiagnostics = 0;
@@ -309,7 +309,7 @@ export function createWorkerPlacementDispatchStartup(options: {
       (params.environment.nodeDeviceId !== params.workspace.deviceId ||
         request.deviceId !== params.workspace.deviceId)
     ) {
-      throw new Error("Device folders require an Aurotrone worker on their original paired device");
+      throw new Error("Device folders require an Max worker on their original paired device");
     }
     params.signal?.throwIfAborted();
     const provisioned = requireProvisionedEnvironment(

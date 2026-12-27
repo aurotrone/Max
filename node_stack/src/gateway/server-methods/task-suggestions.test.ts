@@ -10,11 +10,11 @@ import {
 } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { addSessionMember } from "../../config/sessions/session-sharing-store.native.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   abandonTaskSuggestionAcceptance,
   beginTaskSuggestionAcceptance,
@@ -39,7 +39,7 @@ import type { GatewayClient, GatewayRequestHandlerOptions, RespondFn } from "./t
 
 const mocks = vi.hoisted(() => ({ handleChatSend: vi.fn() }));
 type TaskOperatorRole = "none" | "view" | "suggest" | "restricted";
-const taskRoleConfig = (role: TaskOperatorRole): AurotroneConfig => ({
+const taskRoleConfig = (role: TaskOperatorRole): MaxConfig => ({
   gateway: {
     roles: {
       default: "guest",
@@ -170,14 +170,14 @@ beforeEach(async () => {
 afterEach(async () => {
   await dismissPendingTaskSuggestions();
   vi.restoreAllMocks();
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   clearRuntimeConfigSnapshot();
 });
 
 it.each(["none", "suggest", "restricted"] as const)(
   "enforces %s role ownership, session access, and agent-creation boundaries",
   async (roleName) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const { owner, profile, taskId, request } = await createTaskRoleScenario(
         roleName,
         roleName === "restricted",
@@ -497,7 +497,7 @@ it("fully rolls back a cloud draft when dispatch fails", async () => {
 });
 
 it("sends an idle session acceptance as a new turn and replays its source key", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     await upsertSessionEntryCore(
       { agentId: "main", sessionKey: SOURCE_SESSION_KEY },
@@ -535,7 +535,7 @@ it("sends an idle session acceptance as a new turn and replays its source key", 
 it.each([false, true])(
   "restores a source suggestion after failure (source exists: %s)",
   async (exists) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       if (exists) {
         setRuntimeConfigSnapshot({});
         await upsertSessionEntryCore(
@@ -592,7 +592,7 @@ it("expires a suggestion when rollback preserves the worktree", async () => {
         worktreePreserved: {
           id: "preserved-worktree",
           path: "/preserved-worktree",
-          branch: "aurotrone/preserved-worktree",
+          branch: "max/preserved-worktree",
           reason: "cleanup-failed",
         },
       },

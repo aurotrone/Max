@@ -33,7 +33,7 @@ export function validateRemoteControlUiFrameAncestors(
 }
 
 const SCRIPT_ATTRIBUTE_NAME_RE = /\s([^\s=/>]+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/g;
-const SANDBOX_SCRIPT_HASHES_RE = /<meta name="aurotrone-sandbox-script-hashes" content="([^"]*)">/;
+const SANDBOX_SCRIPT_HASHES_RE = /<meta name="max-sandbox-script-hashes" content="([^"]*)">/;
 const SCRIPT_HASH_RE = /^sha256-[A-Za-z0-9+/]{43}=$/;
 
 export function computeInlineScriptHashes(html: string): string[] {

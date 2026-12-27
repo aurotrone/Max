@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, test } from "vitest";
 import type { ChatMetadataResponse } from "../../../ui/src/lib/chat/chat-metadata-cache.ts";
 import {
@@ -6,10 +6,10 @@ import {
   revalidateChatMetadata,
 } from "../../../ui/src/lib/chat/chat-metadata-store.ts";
 import { createTestGatewayClient } from "../../../ui/src/test-helpers/gateway-client.ts";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createChatMetadataHarness } from "./chat-metadata-runtime.test-support.js";
 
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   agents: { defaults: { model: { primary: "openai/worker-model" } }, entries: { main: {} } },
   cloudWorkers: {
     requiredProfile: "dedicated",
@@ -146,8 +146,8 @@ test("scopes worker metadata to the saved selection and preserves non-auth avail
 test.each([
   { agentRuntimeOverride: "auto" },
   { agentRuntimeOverride: "default" },
-  { agentRuntimeOverride: "aurotrone" },
-  { agentHarnessId: "codex", modelSelectionLocked: true, agentRuntimeOverride: "aurotrone" },
+  { agentRuntimeOverride: "max" },
+  { agentHarnessId: "codex", modelSelectionLocked: true, agentRuntimeOverride: "max" },
 ])("retains upstream availability for explicit runtime selection %j", async (sessionEntry) => {
   const harness = createChatMetadataHarness(config);
   harness.buildProjection.mockResolvedValue({ modelCatalog: models, models });

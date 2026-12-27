@@ -1,31 +1,31 @@
-import { listAgentIds } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { listAgentIds } from "max/plugin-sdk/agent-scope-runtime";
 import type {
-  AurotronePluginApi,
-  AurotronePluginNodeHostCommand,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { isSubagentSessionKey } from "aurotrone/plugin-sdk/routing";
+  MaxPluginApi,
+  MaxPluginNodeHostCommand,
+} from "max/plugin-sdk/plugin-entry";
+import { isSubagentSessionKey } from "max/plugin-sdk/routing";
 import {
   sessionCatalogPaging,
   type SessionCatalogSession,
   type SessionCatalogSourceProfileRelation,
-} from "aurotrone/plugin-sdk/session-catalog";
-import { prepareStoredSessionControlUiPathResolver } from "aurotrone/plugin-sdk/session-discussion";
+} from "max/plugin-sdk/session-catalog";
+import { prepareStoredSessionControlUiPathResolver } from "max/plugin-sdk/session-discussion";
 import type {
   SessionEntry,
   SessionStoreSelectedEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import {
   prepareSessionCatalogSourceActorProjector,
   readSessionTranscriptCatalogPage,
   readSessionTranscriptCatalogTitleAsync,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { sessionShareSelection } from "./config.js";
 
-export const SESSION_SHARE_LIST_COMMAND = "aurotrone.sessions.list.v1";
-export const SESSION_SHARE_READ_COMMAND = "aurotrone.sessions.read.v1";
-export const SESSION_SHARE_CATALOG_LIST_COMMAND = "aurotrone.sessions.catalog.list.v1";
-export const SESSION_SHARE_CATALOG_READ_COMMAND = "aurotrone.sessions.catalog.read.v1";
+export const SESSION_SHARE_LIST_COMMAND = "max.sessions.list.v1";
+export const SESSION_SHARE_READ_COMMAND = "max.sessions.read.v1";
+export const SESSION_SHARE_CATALOG_LIST_COMMAND = "max.sessions.catalog.list.v1";
+export const SESSION_SHARE_CATALOG_READ_COMMAND = "max.sessions.catalog.read.v1";
 export const SESSION_SHARE_COMMANDS = [SESSION_SHARE_LIST_COMMAND, SESSION_SHARE_READ_COMMAND];
 export const SESSION_SHARE_CATALOG_COMMANDS = [
   SESSION_SHARE_CATALOG_LIST_COMMAND,
@@ -70,13 +70,13 @@ export type SessionShareSourceAuthority = {
   consumeResult?: (payload: unknown) => void;
 };
 
-function sourceSelection(api: AurotronePluginApi, authority?: SessionShareSourceAuthority) {
+function sourceSelection(api: MaxPluginApi, authority?: SessionShareSourceAuthority) {
   authority?.assertCurrent();
   return sessionShareSelection(api.runtime.config.current());
 }
 
 function withSharedEntries<T>(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   selected: readonly { agentId: string; storePath: string; sessionKey: string }[],
   consume: (entries: SessionStoreSelectedEntry[]) => T,
   authority?: SessionShareSourceAuthority,
@@ -123,11 +123,11 @@ function withSharedEntries<T>(
 }
 
 export function createSessionShareNodeCommands(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   authority?: SessionShareSourceAuthority,
   catalog = false,
-): AurotronePluginNodeHostCommand[] {
-  const source = { pluginId: "session-share", sourceDomain: "aurotrone" };
+): MaxPluginNodeHostCommand[] {
+  const source = { pluginId: "session-share", sourceDomain: "max" };
   const serializeResult = (payload: unknown) => {
     const serialized = JSON.stringify(payload);
     authority?.assertCurrent();
@@ -208,11 +208,11 @@ export function createSessionShareNodeCommands(
       profileRelation,
     );
   }
-  const commands: AurotronePluginNodeHostCommand[] = [
+  const commands: MaxPluginNodeHostCommand[] = [
     {
       command: catalog ? SESSION_SHARE_CATALOG_LIST_COMMAND : SESSION_SHARE_LIST_COMMAND,
       hasActiveWork: () => false,
-      cap: "aurotrone-sessions",
+      cap: "max-sessions",
       dangerous: false,
       isAvailable: ({ config }) => sessionShareSelection(config) !== undefined,
       async handle(paramsJSON) {
@@ -381,7 +381,7 @@ export function createSessionShareNodeCommands(
     {
       command: catalog ? SESSION_SHARE_CATALOG_READ_COMMAND : SESSION_SHARE_READ_COMMAND,
       hasActiveWork: () => false,
-      cap: "aurotrone-sessions",
+      cap: "max-sessions",
       dangerous: false,
       isAvailable: ({ config }) => sessionShareSelection(config) !== undefined,
       async handle(paramsJSON) {

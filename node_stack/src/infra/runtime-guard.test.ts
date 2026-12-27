@@ -93,7 +93,7 @@ function createRuntime() {
 describe("runtime-guard", () => {
   it("warns once across launcher and runtime admission for a certificate-only gap", async () => {
     const runtime = createRuntime();
-    const warningKey = Symbol.for("aurotrone.nodeSecurityWarningPrinted");
+    const warningKey = Symbol.for("max.nodeSecurityWarningPrinted");
     const globals = globalThis as unknown as Record<symbol, unknown>;
     const prior = globals[warningKey];
     delete globals[warningKey];
@@ -123,8 +123,8 @@ describe("runtime-guard", () => {
   it("warns once while admitting capable Node 22 diagnostics", async () => {
     const runtime = createRuntime();
     const details = runtimeDetails("node", { version: "22.23.2", sqliteVersion: null });
-    await assertSupportedRuntime(runtime, details, ["node", "aurotrone", "update", "status"]);
-    await assertSupportedRuntime(runtime, details, ["node", "aurotrone", "update", "status"]);
+    await assertSupportedRuntime(runtime, details, ["node", "max", "update", "status"]);
+    await assertSupportedRuntime(runtime, details, ["node", "max", "update", "status"]);
     expect(runtime.exit).not.toHaveBeenCalled();
     expect(runtime.error).toHaveBeenCalledExactlyOnceWith(
       "Running on an unsupported Node (22.23.2); diagnostics may show truncated text",
@@ -147,7 +147,7 @@ describe("runtime-guard", () => {
     expect(runtime.exit).toHaveBeenCalledTimes(admitted ? 0 : 1);
     if (!admitted) {
       expect(runtime.error).toHaveBeenCalledWith(
-        expect.stringContaining(lossless ? "aurotrone requires Node" : "nodejs/node#61954"),
+        expect.stringContaining(lossless ? "max requires Node" : "nodejs/node#61954"),
       );
     }
   });
@@ -174,7 +174,7 @@ describe("runtime-guard", () => {
     await assertSupportedRuntime(
       runtime,
       runtimeDetails("node", { version: "22.23.2", sqliteVersion: null }),
-      ["node", "aurotrone", ...args],
+      ["node", "max", ...args],
     );
     expect(runtime.exit).not.toHaveBeenCalled();
   });
@@ -201,7 +201,7 @@ describe("runtime-guard", () => {
     await assertSupportedRuntime(
       runtime,
       runtimeDetails("node", { version: "26.0.0", sqliteVersion: null }),
-      ["node", "aurotrone", ...args],
+      ["node", "max", ...args],
     );
     expect(runtime.exit).toHaveBeenCalledWith(1);
   });
@@ -217,7 +217,7 @@ describe("runtime-guard", () => {
       await assertSupportedRuntime(
         runtime,
         runtimeDetails("node", { sqliteVersion: null, ...details }),
-        ["node", "aurotrone", "update", "status"],
+        ["node", "max", "update", "status"],
       );
       expect(runtime.exit).toHaveBeenCalledWith(1);
     },
@@ -320,11 +320,11 @@ describe("runtime-guard", () => {
     expect(runtime.error).toHaveBeenCalledOnce();
     expect(runtime.error).toHaveBeenCalledWith(
       [
-        "aurotrone requires Node >=24.16.0 <25, or >=26.1.0.",
+        "max requires Node >=24.16.0 <25, or >=26.1.0.",
         `Detected: ${detected}.`,
         `PATH searched: ${path}`,
         "Install Node: https://nodejs.org/en/download",
-        "Upgrade Node and re-run aurotrone.",
+        "Upgrade Node and re-run max.",
       ].join("\n"),
     );
     expect(runtime.exit).toHaveBeenCalledWith(1);
@@ -356,7 +356,7 @@ describe("runtime-guard", () => {
     const runtime = createRuntime();
     const sqliteSelectionError =
       "Cannot use SQLite library /nonexistent.dylib: missing file. " +
-      "Fix or unset AUROTRONE_SQLITE_LIBRARY; install a supported library with brew install sqlite.";
+      "Fix or unset MAX_SQLITE_LIBRARY; install a supported library with brew install sqlite.";
     await assertSupportedRuntime(
       runtime,
       runtimeDetails("bun", {
@@ -381,12 +381,12 @@ describe("runtime-guard", () => {
     await expect(assertSupportedRuntime(runtime, details)).rejects.toThrow("exit");
     expect(runtime.error).toHaveBeenCalledWith(
       [
-        "aurotrone requires Bun 1.4.4 or newer with WAL-reset-safe node:sqlite (SQLite 3.51.3+ or a patched 3.50.x/3.44.x release).",
+        "max requires Bun 1.4.4 or newer with WAL-reset-safe node:sqlite (SQLite 3.51.3+ or a patched 3.50.x/3.44.x release).",
         "Detected: bun 1.4.4 (exec: /usr/bin/bun).",
         "Detected SQLite: unavailable.",
         "PATH searched: /usr/bin",
         "Install Bun: https://bun.com/docs/installation",
-        "Upgrade Bun or run Aurotrone with a supported Node release.",
+        "Upgrade Bun or run Max with a supported Node release.",
       ].join("\n"),
     );
   });
@@ -442,7 +442,7 @@ describe("runtime failure diagnostics", () => {
 
 describe("sealed worker runtime", () => {
   let disconnect: MockInstance<NonNullable<typeof process.disconnect>>;
-  const warningKey = Symbol.for("aurotrone.nodeSecurityWarningPrinted");
+  const warningKey = Symbol.for("max.nodeSecurityWarningPrinted");
   const globals = globalThis as unknown as Record<symbol, unknown>;
   let priorWarning: unknown;
   const originalArgv = process.argv;
@@ -457,7 +457,7 @@ describe("sealed worker runtime", () => {
     process.exitCode = 0;
     state.releaseStdin.mockClear();
     disconnect = vi.spyOn(process, "disconnect").mockImplementation(() => {});
-    vi.stubEnv("AUROTRONE_DEBUG", undefined);
+    vi.stubEnv("MAX_DEBUG", undefined);
   });
   afterEach(() => {
     if (priorWarning === undefined) {

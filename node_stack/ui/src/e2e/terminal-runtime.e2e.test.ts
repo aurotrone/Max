@@ -1,4 +1,4 @@
-import type { GhosttyTerminalController } from "@aurotrone/libterminal/browser";
+import type { GhosttyTerminalController } from "@max/libterminal/browser";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -20,7 +20,7 @@ const suite = createControlUiE2eSuite({
   startServer: () => startControlUiE2eServer(undefined, { source: true }),
   startServerBeforeBrowser: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
 async function loadRuntime(page: Page): Promise<void> {
@@ -36,18 +36,18 @@ async function loadRuntime(page: Page): Promise<void> {
   );
   await page.goto(fixtureUrl);
   await page.addScriptTag({
-    content: `globalThis.aurotroneTerminalRuntimeModule = import(${JSON.stringify(moduleUrl)});`,
+    content: `globalThis.maxTerminalRuntimeModule = import(${JSON.stringify(moduleUrl)});`,
     type: "module",
   });
   await page.waitForFunction(() =>
     Boolean(
-      (globalThis as unknown as { aurotroneTerminalRuntimeModule?: unknown })
-        .aurotroneTerminalRuntimeModule,
+      (globalThis as unknown as { maxTerminalRuntimeModule?: unknown })
+        .maxTerminalRuntimeModule,
     ),
   );
   await page.evaluate(() => {
     (window as RuntimeWindow).createFixtureTerminal = async (style, signal) => {
-      const runtime = await (window as RuntimeWindow).aurotroneTerminalRuntimeModule;
+      const runtime = await (window as RuntimeWindow).maxTerminalRuntimeModule;
       const host = document.body.appendChild(document.createElement("div"));
       host.style.cssText = style ?? "";
       try {
@@ -103,7 +103,7 @@ suite.define(() => {
         await page.locator(".agent-chat__composer-combobox textarea").waitFor();
         await page.keyboard.press("Control+Backquote");
         const panel = page
-          .locator("aurotrone-terminal-panel")
+          .locator("max-terminal-panel")
           .filter({ has: page.locator(".tp-host") });
         const canvas = panel.locator("canvas");
         await canvas.waitFor();
@@ -235,7 +235,7 @@ suite.define(() => {
         await page.clock.resume();
         await page.setViewportSize({ width: 420, height: 800 });
         await page.emulateMedia({ colorScheme: "dark" });
-        await page.evaluate(() => sessionStorage.removeItem("aurotrone.terminal.sessions.v1"));
+        await page.evaluate(() => sessionStorage.removeItem("max.terminal.sessions.v1"));
         await page.goto(suite.server.baseUrl + "focus/terminal");
         await canvas.waitFor();
         await page.evaluate(() => navigator.clipboard.writeText("before focus selection"));
@@ -257,7 +257,7 @@ suite.define(() => {
     await suite.withPage({ serviceWorkers: "block" }, async ({ page }) => {
       await loadRuntime(page);
       const result = await page.evaluate(async () => {
-        const runtime = await (window as RuntimeWindow).aurotroneTerminalRuntimeModule;
+        const runtime = await (window as RuntimeWindow).maxTerminalRuntimeModule;
         const host = document.body.appendChild(document.createElement("div"));
         const input: string[] = [];
         const controller = await runtime.createIsolatedGhosttyTerminal({
@@ -531,7 +531,7 @@ type ClipboardWindow = typeof window & {
 };
 
 type RuntimeWindow = typeof window & {
-  aurotroneTerminalRuntimeModule: Promise<
+  maxTerminalRuntimeModule: Promise<
     typeof import("../components/terminal/terminal-runtime.ts")
   >;
   liveTerminal?: { host: HTMLElement; controller: GhosttyTerminalController };

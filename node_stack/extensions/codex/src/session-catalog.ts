@@ -1,15 +1,15 @@
-import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { resolveSessionAgentIdsStrict } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import type {
-  AurotronePluginApi,
-  AurotronePluginNodeInvokePolicy,
-} from "aurotrone/plugin-sdk/plugin-entry";
+  MaxPluginApi,
+  MaxPluginNodeInvokePolicy,
+} from "max/plugin-sdk/plugin-entry";
 import type {
   SessionCatalogHost,
   SessionCatalogProvider,
-} from "aurotrone/plugin-sdk/session-catalog";
-import { sanitizeTerminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
+} from "max/plugin-sdk/session-catalog";
+import { sanitizeTerminalText } from "max/plugin-sdk/terminal-safe-text";
 import { readCodexPluginConfig } from "./app-server/config-parsing.js";
 import { isCodexAppServerProxyLaunch } from "./app-server/launch-args.js";
 import type { CodexAppServerBindingStore } from "./app-server/session-binding.js";
@@ -63,7 +63,7 @@ const loadCatalogArchive = createLazyRuntimeModule(() => import("./session-catal
 
 export { createCodexSessionCatalogControl } from "./session-catalog-control.js";
 export { createCodexSessionCatalogNodeHostCommands } from "./session-catalog-listing.js";
-export function createCodexSessionCatalogNodeInvokePolicies(): AurotronePluginNodeInvokePolicy[] {
+export function createCodexSessionCatalogNodeInvokePolicies(): MaxPluginNodeInvokePolicy[] {
   return [
     {
       commands: [
@@ -233,11 +233,11 @@ function catalogHostMapper(
 }
 
 export function registerCodexSessionCatalog(params: {
-  api: AurotronePluginApi;
+  api: MaxPluginApi;
   bindingStore: CodexAppServerBindingStore;
   control: CodexSessionCatalogControlFactory;
   getPluginConfig: () => unknown;
-  getRuntimeConfig: () => AurotroneConfig | undefined;
+  getRuntimeConfig: () => MaxConfig | undefined;
   resolveRuntimeOptions: CodexTerminalConfigSources["resolveRuntimeOptions"];
 }): void {
   const supervisionEnabled = () =>
@@ -250,7 +250,7 @@ export function registerCodexSessionCatalog(params: {
   };
   const resolveRequestAgentId = (agentId?: string) =>
     resolveSessionAgentIdsStrict({
-      config: params.getRuntimeConfig() ?? (params.api.config as AurotroneConfig),
+      config: params.getRuntimeConfig() ?? (params.api.config as MaxConfig),
       agentId,
     }).sessionAgentId;
   const bindRequest = async (request: {
@@ -337,7 +337,7 @@ export function registerCodexSessionCatalog(params: {
     resolveCreateSession: ({ agentId }) =>
       resolveCodexCatalogCreateSession(
         params.api.runtime.modelConfig,
-        params.getRuntimeConfig() ?? (params.api.config as AurotroneConfig),
+        params.getRuntimeConfig() ?? (params.api.config as MaxConfig),
         agentId,
       ),
     list: async ({ exportSource, ...query }) => {
@@ -395,7 +395,7 @@ export function registerCodexSessionCatalog(params: {
     continueSession: async (request) => {
       const config = params.getRuntimeConfig();
       if (!config) {
-        throw new Error("Aurotrone runtime config is unavailable");
+        throw new Error("Max runtime config is unavailable");
       }
       if (request.hostId.startsWith("node:")) {
         const agentId = resolveRequestAgentId(request.agentId);
@@ -463,7 +463,7 @@ export function registerCodexSessionCatalog(params: {
       }
       const config = params.getRuntimeConfig();
       if (!config) {
-        throw new Error("Aurotrone runtime config is unavailable");
+        throw new Error("Max runtime config is unavailable");
       }
       const { agentId, source, control } = await bindLocalRequest(request);
       source.assertCurrent();

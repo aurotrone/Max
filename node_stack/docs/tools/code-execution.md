@@ -46,19 +46,19 @@ For local execution, use [`exec`](/tools/exec) instead.
     localhost callback):
 
     ```bash
-    aurotrone models auth login --provider xai --method oauth
+    max models auth login --provider xai --method oauth
     ```
 
     During a fresh install, the same choice is available in onboarding:
 
     ```bash
-    aurotrone onboard --install-daemon --auth-choice xai-oauth
+    max onboard --install-daemon --auth-choice xai-oauth
     ```
 
     Or an API key:
 
     ```bash
-    aurotrone models auth login --provider xai --method api-key
+    max models auth login --provider xai --method api-key
     export XAI_API_KEY=xai-...
     ```
 
@@ -140,7 +140,7 @@ Use code_execution to calculate the 7-day moving average for these numbers: ...
 ```
 
 ```text
-Use x_search to find posts mentioning Aurotrone this week, then use code_execution to count them by day.
+Use x_search to find posts mentioning Max this week, then use code_execution to count them by day.
 ```
 
 ```text
@@ -155,8 +155,8 @@ exception), so the agent can self-correct:
 ```json
 {
   "error": "missing_xai_api_key",
-  "message": "code_execution needs xAI credentials. Run `aurotrone onboard --auth-choice xai-oauth` to sign in with Grok, run `aurotrone onboard --auth-choice xai-api-key`, set `XAI_API_KEY` in the Gateway environment, or configure `plugins.entries.xai.config.webSearch.apiKey`.",
-  "docs": "https://docs.aurotrone.ai/tools/code-execution"
+  "message": "code_execution needs xAI credentials. Run `max onboard --auth-choice xai-oauth` to sign in with Grok, run `max onboard --auth-choice xai-api-key`, set `XAI_API_KEY` in the Gateway environment, or configure `plugins.entries.xai.config.webSearch.apiKey`.",
+  "docs": "https://docs.max.ai/tools/code-execution"
 }
 ```
 
@@ -177,6 +177,6 @@ exception), so the agent can self-correct:
   </Card>
   <Card title="Code Mode" href="/tools/code-mode" icon="code">
     A separate surface: JavaScript orchestration of enabled tools in
-    Aurotrone's own worker, not this remote Python tool.
+    Max's own worker, not this remote Python tool.
   </Card>
 </CardGroup>

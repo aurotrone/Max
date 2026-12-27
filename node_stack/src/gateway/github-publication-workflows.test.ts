@@ -135,7 +135,7 @@ it.each([
     const baseHead = await commitAll(workspace, "synthetic publication baseline");
     mockTargetHead(
       () => baseHead,
-      (arg) => arg.startsWith("repos/aurotrone/aurotrone/git/ref/heads/"),
+      (arg) => arg.startsWith("repos/max/Max/git/ref/heads/"),
     );
     if (operation === "mode") {
       await fs.chmod(workflowPath, 0o755);
@@ -283,7 +283,7 @@ it.each(["first", "existing"] as const)(
     expect(await f.publish("source-owned-workflow")).toMatchObject({
       status: "failed",
       code: "github_rejected",
-      nextAction: expect.stringContaining("Aurotrone did not publish these GitHub workflow changes"),
+      nextAction: expect.stringContaining("Max did not publish these GitHub workflow changes"),
     });
     expect(f.externalWrites).toHaveLength(writesBefore);
   },
@@ -455,7 +455,7 @@ it.each(["before local CAS", "before push"] as const)(
     });
     expect(
       (await fs.readdir(workspace.file(".git"))).some((entry) =>
-        entry.startsWith("index.aurotrone-"),
+        entry.startsWith("index.max-"),
       ),
     ).toBe(false);
     expect(await fs.readFile(file, "utf8")).toBe(workflow);

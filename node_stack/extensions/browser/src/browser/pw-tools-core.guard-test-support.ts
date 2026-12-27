@@ -109,6 +109,6 @@ export function managedDownload(filename: string) {
   return {
     url: `https://example.com/${filename}`,
     suggestedFilename: filename,
-    path: `/tmp/aurotrone/downloads/${filename}`,
+    path: `/tmp/max/downloads/${filename}`,
   };
 }

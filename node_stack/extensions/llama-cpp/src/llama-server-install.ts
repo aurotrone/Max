@@ -4,17 +4,17 @@ import fs, { createWriteStream, type BigIntStats, type Stats } from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
-import { sha256File as hashFile } from "@aurotrone/fs-safe/durability";
+import { sha256File as hashFile } from "@max/fs-safe/durability";
 import {
   ARCHIVE_LIMIT_ERROR_CODE,
   ArchiveLimitError,
   extractArchive,
   type ArchiveExtractLimits,
-} from "aurotrone/plugin-sdk/archive";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/archive";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 import { resolveLlamaCppDataDir } from "./defaults.js";
 import {
   cleanupLlamaCppModelDownloads,
@@ -293,7 +293,7 @@ export async function downloadVerifiedFile(params: {
     params.signal,
   );
   const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedOrigin } =
-    await import("aurotrone/plugin-sdk/ssrf-runtime");
+    await import("max/plugin-sdk/ssrf-runtime");
   try {
     const { response, release, refreshTimeout } = await fetchWithSsrFGuard({
       url: params.url,

@@ -17,13 +17,13 @@ afterEach(async () => {
 
 describe("CLI Gateway state target guard", () => {
   it("refuses a model credential write when the live Gateway reports another state tree", async () => {
-    const root = tempDirs.make("aurotrone-auth-state-mismatch-");
+    const root = tempDirs.make("max-auth-state-mismatch-");
     const stateDir = path.join(root, "cli-state");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const gatewayStateDir = path.join(root, "gateway-state");
     const gateway = await startStateDirStatusGateway({
       stateDir: gatewayStateDir,
-      configPath: path.join(gatewayStateDir, "aurotrone.json"),
+      configPath: path.join(gatewayStateDir, "max.json"),
     });
     await fs.mkdir(stateDir, { recursive: true });
     await writeFixtureJson(configPath, {
@@ -53,14 +53,14 @@ describe("CLI Gateway state target guard", () => {
         NODE_DISABLE_COMPILE_CACHE: "1",
         NODE_ENV: undefined,
         NODE_OPTIONS: undefined,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_GATEWAY_PASSWORD: undefined,
-        AUROTRONE_GATEWAY_TOKEN: undefined,
-        AUROTRONE_GATEWAY_URL: undefined,
-        AUROTRONE_HOME: root,
-        AUROTRONE_NO_RESPAWN: "1",
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_GATEWAY_PASSWORD: undefined,
+        MAX_GATEWAY_TOKEN: undefined,
+        MAX_GATEWAY_URL: undefined,
+        MAX_HOME: root,
+        MAX_NO_RESPAWN: "1",
+        MAX_STATE_DIR: stateDir,
         VITEST: undefined,
       },
       input: "not-a-real-token\n",

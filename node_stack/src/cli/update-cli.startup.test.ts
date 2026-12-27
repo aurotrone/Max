@@ -27,7 +27,7 @@ it("keeps update help available without loading execution dependencies", async (
   ]) {
     let output = "";
     const program = new Command()
-      .name("aurotrone")
+      .name("max")
       .exitOverride()
       .configureOutput({ writeOut: (text) => (output += text) });
     registerUpdateCli(program);
@@ -36,6 +36,6 @@ it("keeps update help available without loading execution dependencies", async (
       code: "commander.helpDisplayed",
       exitCode: 0,
     });
-    expect(output).toContain(`Usage: aurotrone update${leaf ? ` ${leaf}` : ""} [options]`);
+    expect(output).toContain(`Usage: max update${leaf ? ` ${leaf}` : ""} [options]`);
   }
 });

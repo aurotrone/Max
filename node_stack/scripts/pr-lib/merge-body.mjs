@@ -34,7 +34,7 @@ function snapshot(path) {
 function trailers(body) {
   // Parse only: mutating interpret-trailers can execute configured commands.
   const parsed = spawnSync(
-    process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git",
+    process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git",
     [
       "-c",
       "trailer.separators=:",
@@ -45,7 +45,7 @@ function trailers(body) {
       "--no-divider",
     ],
     {
-      input: `Aurotrone merge message\n\n${body}`,
+      input: `Max merge message\n\n${body}`,
       encoding: "utf8",
     },
   );
@@ -69,7 +69,7 @@ const MACHINE_CREDIT_EMAILS = new Set([
   "198982749+copilot@users.noreply.github.com",
   "223556219+copilot@users.noreply.github.com",
   "309084314+roboauro-bot@users.noreply.github.com",
-  "services+roboauro@aurotrone.org",
+  "services+roboauro@max.org",
 ]);
 const GITHUB_APP_BOT_EMAIL = /^(?:\d+\+)?[^@\s]*\[bot\]@users\.noreply\.github\.com$/;
 const LOCAL_CREDIT_EMAIL =

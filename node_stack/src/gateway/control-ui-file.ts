@@ -4,7 +4,7 @@ import {
   matchRootFileOpenFailure,
   openRootFileSync,
   readFileWindowFullySync,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 
 const CONTROL_UI_COMPRESSIBLE_EXTENSIONS = new Set([
   ".css",

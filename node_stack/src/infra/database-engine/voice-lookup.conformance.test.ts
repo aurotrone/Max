@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { readOpenVoiceSessions } from "../../talk/client-voice-session-lookup.worker.js";
 import {
   writeVoiceSessionRecordInTransaction,
@@ -15,7 +15,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     it("finds open legacy and stale sessions while excluding malformed, closed and unrelated records", () =>
       withEngineStoreAdmission(() => {
-        const database = openAurotroneAgentDatabase({ agentId: "main" });
+        const database = openMaxAgentDatabase({ agentId: "main" });
         const options = { agentId: "main", path: database.path };
         const record: ClientVoiceSessionRecord = {
           version: 1,

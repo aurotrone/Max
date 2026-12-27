@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
-import { extnameFromAnyPath } from "@aurotrone/media-core/file-name";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { extnameFromAnyPath } from "@max/media-core/file-name";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 
 function normalizeMediaExtension(value: string): string | undefined {
   const raw = (value.startsWith(".") ? value.slice(1) : value).toLowerCase();
@@ -21,7 +21,7 @@ export function mediaPathMatchesFormat(filePath: string, format: string): boolea
 }
 
 export function resolveTempPathParts(opts: { ext: string; tmpDir?: string; id?: string }) {
-  const tmpDir = opts.tmpDir ?? resolvePreferredAurotroneTmpDir();
+  const tmpDir = opts.tmpDir ?? resolvePreferredMaxTmpDir();
   const rawExt = opts.ext.startsWith(".") ? opts.ext : `.${opts.ext}`;
   if (!/^\.[A-Za-z0-9][A-Za-z0-9_-]{0,15}$/u.test(rawExt)) {
     throw new Error("invalid media format");

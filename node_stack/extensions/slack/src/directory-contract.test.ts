@@ -1,5 +1,5 @@
-import { expectDirectoryIds } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDirectoryIds } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
   listSlackDirectoryGroupsFromConfig,
@@ -15,7 +15,7 @@ const { authTest, usersInfo, createClient } = vi.hoisted(() => ({
 // mock-isolation: directory requests use the fixture client instead of real Slack network clients.
 vi.mock("./client.js", () => ({ createSlackLookupClient: createClient }));
 
-function config(slack: NonNullable<AurotroneConfig["channels"]>["slack"]): AurotroneConfig {
+function config(slack: NonNullable<MaxConfig["channels"]>["slack"]): MaxConfig {
   return { channels: { slack } };
 }
 beforeEach(() => {

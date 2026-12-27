@@ -27,18 +27,18 @@ export function measureRuntimeParityCellTiming(params: {
 }
 
 export function compareRuntimeWallClockMs(
-  aurotroneWallClockMs: number | null,
+  maxWallClockMs: number | null,
   codexWallClockMs: number | null,
 ): QaRuntimeSpeedComparison {
-  if (aurotroneWallClockMs === null || codexWallClockMs === null) {
+  if (maxWallClockMs === null || codexWallClockMs === null) {
     return { fasterRuntime: null, speedupPercent: null };
   }
-  if (aurotroneWallClockMs === codexWallClockMs) {
+  if (maxWallClockMs === codexWallClockMs) {
     return { fasterRuntime: "tie", speedupPercent: 0 };
   }
-  const fasterRuntime = aurotroneWallClockMs < codexWallClockMs ? "aurotrone" : "codex";
-  const fasterWallClockMs = Math.min(aurotroneWallClockMs, codexWallClockMs);
-  const slowerWallClockMs = Math.max(aurotroneWallClockMs, codexWallClockMs);
+  const fasterRuntime = maxWallClockMs < codexWallClockMs ? "max" : "codex";
+  const fasterWallClockMs = Math.min(maxWallClockMs, codexWallClockMs);
+  const slowerWallClockMs = Math.max(maxWallClockMs, codexWallClockMs);
   return {
     fasterRuntime,
     speedupPercent:
@@ -64,15 +64,15 @@ function summarizeRuntimeWallClock(values: number[]) {
 
 export function summarizeRuntimeParityTiming(
   scenarios: readonly {
-    aurotroneWallClockMs: number | null;
+    maxWallClockMs: number | null;
     codexWallClockMs: number | null;
-    aurotroneBootstrapWallClockMs?: number | null;
+    maxBootstrapWallClockMs?: number | null;
     codexBootstrapWallClockMs?: number | null;
   }[],
 ) {
-  const aurotrone = summarizeRuntimeWallClock(
-    scenarios.flatMap(({ aurotroneWallClockMs }) =>
-      aurotroneWallClockMs === null ? [] : [aurotroneWallClockMs],
+  const max = summarizeRuntimeWallClock(
+    scenarios.flatMap(({ maxWallClockMs }) =>
+      maxWallClockMs === null ? [] : [maxWallClockMs],
     ),
   );
   const codex = summarizeRuntimeWallClock(
@@ -80,31 +80,31 @@ export function summarizeRuntimeParityTiming(
       codexWallClockMs === null ? [] : [codexWallClockMs],
     ),
   );
-  const pairedTimingCaptures = scenarios.flatMap(({ aurotroneWallClockMs, codexWallClockMs }) =>
-    aurotroneWallClockMs === null || codexWallClockMs === null
+  const pairedTimingCaptures = scenarios.flatMap(({ maxWallClockMs, codexWallClockMs }) =>
+    maxWallClockMs === null || codexWallClockMs === null
       ? []
-      : [{ aurotroneWallClockMs, codexWallClockMs }],
+      : [{ maxWallClockMs, codexWallClockMs }],
   );
-  const aurotroneBootstrapValues = scenarios.flatMap(({ aurotroneBootstrapWallClockMs }) =>
-    aurotroneBootstrapWallClockMs == null ? [] : [aurotroneBootstrapWallClockMs],
+  const maxBootstrapValues = scenarios.flatMap(({ maxBootstrapWallClockMs }) =>
+    maxBootstrapWallClockMs == null ? [] : [maxBootstrapWallClockMs],
   );
   const codexBootstrapValues = scenarios.flatMap(({ codexBootstrapWallClockMs }) =>
     codexBootstrapWallClockMs == null ? [] : [codexBootstrapWallClockMs],
   );
   return {
-    aurotrone,
+    max,
     codex,
-    ...(aurotroneBootstrapValues.length > 0 || codexBootstrapValues.length > 0
+    ...(maxBootstrapValues.length > 0 || codexBootstrapValues.length > 0
       ? {
           bootstrap: {
-            aurotrone: summarizeRuntimeWallClock(aurotroneBootstrapValues),
+            max: summarizeRuntimeWallClock(maxBootstrapValues),
             codex: summarizeRuntimeWallClock(codexBootstrapValues),
           },
         }
       : {}),
     ...compareRuntimeWallClockMs(
       pairedTimingCaptures.length > 0
-        ? pairedTimingCaptures.reduce((total, capture) => total + capture.aurotroneWallClockMs, 0)
+        ? pairedTimingCaptures.reduce((total, capture) => total + capture.maxWallClockMs, 0)
         : null,
       pairedTimingCaptures.length > 0
         ? pairedTimingCaptures.reduce((total, capture) => total + capture.codexWallClockMs, 0)

@@ -1,7 +1,7 @@
 import { expect } from "vitest";
 import { createSnapshot } from "./mutate.test-support.js";
 import { restoreRedactedValues as restoreRedactedValues_orig } from "./redact-snapshot.js";
-import type { ConfigFileSnapshot } from "./types.aurotrone.js";
+import type { ConfigFileSnapshot } from "./types.max.js";
 
 type ConfigUiHints = NonNullable<Parameters<typeof restoreRedactedValues_orig>[2]>;
 
@@ -18,7 +18,7 @@ export function makeSnapshot<TConfig extends Record<string, unknown>>(
   raw?: string,
 ): TestSnapshot<TConfig> {
   return createSnapshot({
-    path: "/home/user/.aurotrone/config.json5",
+    path: "/home/user/.max/config.json5",
     raw: raw ?? JSON.stringify(config),
     sourceConfig: config,
     hash: "abc123",

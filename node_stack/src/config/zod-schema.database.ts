@@ -50,7 +50,7 @@ export const DatabaseConfigSchema = z
           .optional()
           .register(configUiMetadata, {
             label: "PostgreSQL Schema Prefix",
-            help: `Prefix for new PostgreSQL store schemas (default: aurotrone). ${postgresSchemaPrefixRules} Existing anchors retain their schema.`,
+            help: `Prefix for new PostgreSQL store schemas (default: max). ${postgresSchemaPrefixRules} Existing anchors retain their schema.`,
           }),
         recoveryCaptures: z.enum(["portable", "server"]).optional().register(configUiMetadata, {
           label: "PostgreSQL Recovery Captures",

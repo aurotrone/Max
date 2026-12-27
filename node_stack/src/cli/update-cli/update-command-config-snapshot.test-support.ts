@@ -14,15 +14,15 @@ export async function runUpdateSnapshotIsolationProof(
   const repo = fileURLToPath(new URL("../../../", import.meta.url));
   const homeA = path.join(root, "A");
   const homeB = path.join(root, "B");
-  const configA = path.join(homeA, ".aurotrone", "aurotrone.json");
-  const defaultB = path.join(homeB, ".aurotrone", "aurotrone.json");
+  const configA = path.join(homeA, ".max", "max.json");
+  const defaultB = path.join(homeB, ".max", "max.json");
   const configB = path.join(
     homeB,
     {
-      home: ".aurotrone/aurotrone.json",
+      home: ".max/Max.json",
       explicit: "custom.json",
-      state: "selected-state/aurotrone.json",
-      profile: ".aurotrone-snapshot-proof/aurotrone.json",
+      state: "selected-state/max.json",
+      profile: ".max-snapshot-proof/max.json",
     }[selection],
   );
   const sourceA = '{ "canary": "synthetic-A" }\n';
@@ -42,9 +42,9 @@ export async function runUpdateSnapshotIsolationProof(
     Object.assign(process.env, {
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_HOME: home,
-      AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"),
-      AUROTRONE_CONFIG_PATH: path.join(home, ".aurotrone", "aurotrone.json"),
+      MAX_HOME: home,
+      MAX_STATE_DIR: path.join(home, ".max"),
+      MAX_CONFIG_PATH: path.join(home, ".max", "max.json"),
     });
   };
   selectHome(homeA);
@@ -119,17 +119,17 @@ export async function runUpdateSnapshotIsolationProof(
   selectHome(homeB);
   if (selection === "home" || selection === "state") {
     if (selection === "home") {
-      delete process.env.AUROTRONE_STATE_DIR;
+      delete process.env.MAX_STATE_DIR;
     } else {
-      process.env.AUROTRONE_STATE_DIR = path.dirname(configB);
+      process.env.MAX_STATE_DIR = path.dirname(configB);
     }
-    delete process.env.AUROTRONE_CONFIG_PATH;
+    delete process.env.MAX_CONFIG_PATH;
   } else if (selection === "explicit") {
-    process.env.AUROTRONE_CONFIG_PATH = configB;
+    process.env.MAX_CONFIG_PATH = configB;
   } else {
     const { applyCliProfileEnv } = await import("../profile.js");
     applyCliProfileEnv({ profile: "snapshot-proof" });
-    assert.equal(process.env.AUROTRONE_CONFIG_PATH, configB);
+    assert.equal(process.env.MAX_CONFIG_PATH, configB);
   }
   await createUpdateConfigSnapshot();
   console.log(JSON.stringify({ selection, importedConfig: CONFIG_PATH, configB, writes, blocked }));

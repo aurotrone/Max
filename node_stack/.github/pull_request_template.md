@@ -3,7 +3,7 @@ Optional linked context:
 Add a visible `Closes #<issue-number>` or `Related: #<issue-number>` line
 below this comment.
 
-Write for someone who uses Aurotrone but has not read the code. The title and
+Write for someone who uses Max but has not read the code. The title and
 opening problem statement should make sense without the diff or linked issue.
 
 Required PR title:
@@ -61,5 +61,5 @@ Say what you checked, what you observed, and what remains unknown. If you did
 not exercise the affected behavior, say so. Report inspection, focused tests,
 and CI only for what they showed; a planned check is not a result. Keep gaps
 visible and link long output. For visual changes, follow the PR visual-proof standard:
-https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/aurotrone-pr-maintainer/references/media.md#pr-visual-proof
+https://github.com/max/Max/blob/main/.agents/skills/max-pr-maintainer/references/media.md#pr-visual-proof
 -->

@@ -116,7 +116,7 @@ describe("google generative ai helpers", () => {
     expect(Object.fromEntries(new Headers(config.headers).entries())).toMatchObject({
       ...auth,
       "content-type": "application/json",
-      "x-goog-api-client": expect.stringMatching(/^aurotrone\//u),
+      "x-goog-api-client": expect.stringMatching(/^max\//u),
     });
   });
 

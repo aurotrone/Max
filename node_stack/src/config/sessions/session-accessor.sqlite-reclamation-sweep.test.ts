@@ -2,10 +2,10 @@ import path from "node:path";
 import type { Worker } from "node:worker_threads";
 import { afterEach, expect, test, vi } from "vitest";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { measureSessionPhysicalDiskUsage } from "./disk-budget.js";
 import { replaceSessionEntry } from "./session-accessor.js";
 import * as archiveWorker from "./session-accessor.sqlite-archive.js";
@@ -20,7 +20,7 @@ afterEach(() => {
 test.each([false, true])(
   "reuses one Worker across history and cap-entry victims until lifecycle close (failure: %s)",
   async (failure) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { prefix: "reclamation-sweep-", layout: "state-only" },
       async (state) => {
         const sessionKey = "agent:main:explicit:sweep-lifetime";
@@ -38,7 +38,7 @@ test.each([false, true])(
             },
           );
         }
-        await closeAurotroneAgentDatabasesAsync(state.root);
+        await closeMaxAgentDatabasesAsync(state.root);
         await reclaimSqliteFreePages(databaseOptions);
         const workers: Worker[] = [];
         const spawn = archiveWorker.createSqliteTranscriptArchiveWorker;
@@ -75,13 +75,13 @@ test.each([false, true])(
           );
         }
         expect(
-          openAurotroneAgentDatabase(databaseOptions)
+          openMaxAgentDatabase(databaseOptions)
             .db.prepare("SELECT session_id FROM session_windows ORDER BY session_id")
             .all(),
         ).toEqual(failure ? [{ session_id: "current" }, { session_id: "second" }] : []);
         expect(workers).toHaveLength(1);
         expect(workers[0]?.threadId).toBeGreaterThan(0);
-        await closeAurotroneAgentDatabasesAsync(state.root);
+        await closeMaxAgentDatabasesAsync(state.root);
         expect(workers[0]?.threadId).toBe(-1);
       },
     );

@@ -4,12 +4,12 @@ import {
   listNodes,
   resolveNodeIdFromList,
   type NodeListNode,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   asNullableRecord,
   normalizeOptionalString,
   readNonBlankString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { bindFileTransferAudit } from "../shared/audit-context.js";
 import type { FileTransferAuditOp } from "../shared/audit.js";
 import { throwFromNodePayload } from "../shared/errors.js";

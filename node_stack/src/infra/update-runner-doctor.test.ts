@@ -47,12 +47,12 @@ describe("resolveUpdateDoctorExecutionPolicy", () => {
         fix: expectedFix,
         ...(expectedPolicy === null ? {} : { serviceRepairPolicy: expectedPolicy }),
       });
-      const result = await withEnvAsync({ AUROTRONE_SERVICE_REPAIR_POLICY: "external" }, () =>
+      const result = await withEnvAsync({ MAX_SERVICE_REPAIR_POLICY: "external" }, () =>
         runCommandWithTimeout(
           [
             process.execPath,
             "-e",
-            "process.stdout.write(JSON.stringify({policy:process.env.AUROTRONE_SERVICE_REPAIR_POLICY??null,repair:process.env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR}))",
+            "process.stdout.write(JSON.stringify({policy:process.env.MAX_SERVICE_REPAIR_POLICY??null,repair:process.env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR}))",
           ],
           {
             timeoutMs: 5000,

@@ -1,8 +1,8 @@
-import { createAiTransportHost, runWithAiTransportHost } from "@aurotrone/ai";
-import { buildOpenAICompletionsParams } from "@aurotrone/ai/transports";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import type { Model } from "aurotrone/plugin-sdk/llm";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
+import { createAiTransportHost, runWithAiTransportHost } from "@max/ai";
+import { buildOpenAICompletionsParams } from "@max/ai/transports";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import type { Model } from "max/plugin-sdk/llm";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
 import { assert, describe, expect, it } from "vitest";
 import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "../../../../packages/ai/src/utils/system-prompt-cache-boundary.js";
 import { resolveProviderRequestCapabilities } from "../../../agents/provider-attribution.js";
@@ -74,7 +74,7 @@ describe("proxy stream wrappers", () => {
       { baseUrl: "https://openrouter.ai/api/v1" },
     );
 
-    expect(calls[0]?.headers?.["HTTP-Referer"]).toBe("https://aurotrone.ai");
+    expect(calls[0]?.headers?.["HTTP-Referer"]).toBe("https://max.ai");
     expect(calls[0]?.headers?.["X-OpenRouter-Cache"]).toBe("true");
     expect(calls[0]?.headers?.["X-OpenRouter-Cache-TTL"]).toBe("900");
   });
@@ -202,7 +202,7 @@ describe("proxy stream wrappers", () => {
               ...(hasUser ? [{ role: "user" as const, content: "Question", timestamp: 1 }] : []),
               {
                 role: "user",
-                content: "Aurotrone runtime context:\nRuntime",
+                content: "Max runtime context:\nRuntime",
                 timestamp: 2,
                 runtimeContext: {},
               },
@@ -219,7 +219,7 @@ describe("proxy stream wrappers", () => {
               content: [
                 {
                   type: "text",
-                  text: "Aurotrone runtime context:\nRuntime",
+                  text: "Max runtime context:\nRuntime",
                   cache_control: {
                     type: "ephemeral",
                     ...(cacheRetention === "long" ? { ttl: "1h" } : {}),
@@ -232,7 +232,7 @@ describe("proxy stream wrappers", () => {
             expect(payload.messages).toEqual([
               { role: "system", content: `${stable}\nVOLATILE` },
               ...(hasUser ? [{ role: "user", content: "Question" }] : []),
-              { role: "user", content: "Aurotrone runtime context:\nRuntime" },
+              { role: "user", content: "Max runtime context:\nRuntime" },
             ]);
           }
           expect(wire.includes('"ttl":"1h"')).toBe(

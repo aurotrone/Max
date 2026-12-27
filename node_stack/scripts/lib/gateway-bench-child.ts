@@ -49,7 +49,7 @@ export async function stopGatewayGracefully(child: ChildProcess, timeoutMs: numb
         typeof message === "object" &&
         message !== null &&
         "type" in message &&
-        message.type === "aurotrone-startup-benchmark:stopping" &&
+        message.type === "max-startup-benchmark:stopping" &&
         "accepted" in message &&
         typeof message.accepted === "boolean" &&
         "compileCacheDir" in message &&
@@ -85,7 +85,7 @@ export async function stopGatewayGracefully(child: ChildProcess, timeoutMs: numb
     child.on("message", onMessage);
     child.once("close", onClose);
     child.once("error", onError);
-    child.send("aurotrone-startup-benchmark:stop", (error) => {
+    child.send("max-startup-benchmark:stop", (error) => {
       if (error) {
         onError(error);
       }

@@ -148,9 +148,9 @@ export function maybeWarnAboutDebugProxyCoverage(
     return;
   }
   warn(
-    `[aurotrone proxy] debug proxy coverage: ${summary.captured}/${summary.total} captured, ${summary.proxyOnly} proxy-only, ${summary.uncovered} uncovered.`,
+    `[max proxy] debug proxy coverage: ${summary.captured}/${summary.total} captured, ${summary.proxyOnly} proxy-only, ${summary.uncovered} uncovered.`,
   );
   warn(
-    `[aurotrone proxy] remaining gaps: ${partial.map((entry) => entry.id).join(", ")}. Run \`aurotrone proxy coverage\` for details.`,
+    `[max proxy] remaining gaps: ${partial.map((entry) => entry.id).join(", ")}. Run \`max proxy coverage\` for details.`,
   );
 }

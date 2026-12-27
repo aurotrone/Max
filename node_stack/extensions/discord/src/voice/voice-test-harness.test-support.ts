@@ -1,11 +1,11 @@
 import { PassThrough } from "node:stream";
 import { VoiceOpcodes } from "discord-api-types/voice/v8";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import type { TranscriptStartRequest } from "aurotrone/plugin-sdk/transcripts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
+import { createRuntimeConfigReader } from "max/plugin-sdk/runtime-config-snapshot";
+import type { TranscriptStartRequest } from "max/plugin-sdk/transcripts";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { ChannelType } from "../internal/discord.js";
 import {
@@ -136,7 +136,7 @@ function buildVoiceTestHarness() {
       active: false,
       queued: false,
       reason: "no_active_run",
-      message: "There is no active Aurotrone run to steer.",
+      message: "There is no active Max run to steer.",
       speak: true,
       show: true,
       suppress: false,
@@ -154,7 +154,7 @@ function buildVoiceTestHarness() {
   const createManager = (
     discordConfig: DiscordConfig = { voice: { enabled: true, mode: "stt-tts" } },
     clientOverride?: ReturnType<typeof createClient>,
-    cfgOverride: AurotroneConfig = {},
+    cfgOverride: MaxConfig = {},
     accountId = "default",
     botUserId?: string,
     scheduler = createTestPluginServiceScheduler(),
@@ -193,7 +193,7 @@ function buildVoiceTestHarness() {
   const createAgentProxyManager = (
     client?: ReturnType<typeof createClient>,
     overrides?: AgentProxyConfigOverrides,
-    cfg?: AurotroneConfig,
+    cfg?: MaxConfig,
     botUserId?: string,
   ) => createManager(makeAgentProxyConfig(overrides), client, cfg, "default", botUserId);
 
@@ -458,7 +458,7 @@ function buildVoiceTestHarness() {
       overrides: {
         client?: ReturnType<typeof createClient>;
         config?: AgentProxyConfigOverrides;
-        cfg?: AurotroneConfig;
+        cfg?: MaxConfig;
       } = {},
     ) =>
       joinManagerFixture(

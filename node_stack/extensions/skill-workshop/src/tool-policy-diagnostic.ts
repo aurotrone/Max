@@ -1,12 +1,12 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
 import { resolveSkillWorkshopToolConstructionBlock } from "./tool-availability.js";
 
 const SKILL_WORKSHOP_TOOL_NAME = "skill_workshop";
 
 export type ExplainToolAvailability = (
   params: Parameters<PluginRuntime["agent"]["explainToolAvailability"]>[0] & {
-    config: AurotroneConfig;
+    config: MaxConfig;
   },
 ) => ReturnType<PluginRuntime["agent"]["explainToolAvailability"]>;
 
@@ -20,7 +20,7 @@ type SkillWorkshopToolPolicyDiagnostic = {
 
 function explainSkillWorkshopAvailability(
   explainToolAvailability: ExplainToolAvailability,
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId?: string,
 ) {
   return explainToolAvailability({
@@ -32,7 +32,7 @@ function explainSkillWorkshopAvailability(
 
 export async function isSkillWorkshopDeniedForAgent(
   explainToolAvailability: ExplainToolAvailability,
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
 ): Promise<boolean> {
   const [tool] = (await explainSkillWorkshopAvailability(explainToolAvailability, config, agentId))
@@ -42,7 +42,7 @@ export async function isSkillWorkshopDeniedForAgent(
 
 export async function detectSkillWorkshopToolPolicyDiagnostic(params: {
   explainToolAvailability: ExplainToolAvailability;
-  config: AurotroneConfig;
+  config: MaxConfig;
   workshopEnabled: boolean;
   agentId?: string;
 }): Promise<SkillWorkshopToolPolicyDiagnostic | null> {
@@ -70,7 +70,7 @@ export async function detectSkillWorkshopToolPolicyDiagnostic(params: {
       source: sandbox.source,
       detail: block ? `${detail} ${block.detail}` : detail,
       fix: block
-        ? "Review the tool policy for unsandboxed sessions, or use the aurotrone skills workshop CLI."
+        ? "Review the tool policy for unsandboxed sessions, or use the max skills workshop CLI."
         : constructionBlock.fix,
       severity: block ? "warning" : "info",
     };

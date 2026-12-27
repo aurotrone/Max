@@ -5,7 +5,7 @@ import {
   createAgentHarnessAttemptLifecycle,
   emitAgentHarnessAttemptEvent,
   resolveAgentHarnessHistoryLimits,
-} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+} from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   AgentHarnessPreflightError,
   agentHarnessAttemptTerminal,
@@ -18,28 +18,28 @@ import {
   type AgentHarnessAttemptResult,
   type AgentHarnessV2,
   type AgentMessage,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createNativeSessionCommitFinalizer } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { createNativeSessionCommitFinalizer } from "max/plugin-sdk/agent-harness-session-runtime";
 import {
   resolveAgentConfig,
   resolveSessionAgentIdsStrict,
-} from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+} from "max/plugin-sdk/agent-scope-runtime";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   loadExecApprovalsReadOnlyAsync,
   resolveExecApprovalsFromFile,
-} from "aurotrone/plugin-sdk/exec-approvals-runtime";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
-import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/exec-approvals-runtime";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
+import type { PluginLogger } from "max/plugin-sdk/plugin-entry";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
+import { resolveApiKeyForProvider } from "max/plugin-sdk/provider-auth-runtime";
 import {
   appendSessionTranscriptMessagesByIdentity,
   publishSessionTranscriptUpdateByIdentity,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
+import { truncateWithMarker } from "max/plugin-sdk/string-normalization-runtime";
 import { consumeTurn } from "./src/events.js";
 import { MusePool, openMuseSession } from "./src/runtime.js";
 import { museTurnUsage } from "./src/usage.js";
@@ -101,7 +101,7 @@ export function createMuseAgentHarness(options: MuseHarnessOptions): AgentHarnes
       params.abortSignal?.throwIfAborted();
       if (params.sandbox || params.requireWorkspaceOnly) {
         throw museRefusal(
-          "Muse cannot enforce this Aurotrone sandbox or workspace-only policy. Select the aurotrone runtime for this session.",
+          "Muse cannot enforce this Max sandbox or workspace-only policy. Select the max runtime for this session.",
         );
       }
       if (params.thinkLevel === "adaptive" || params.thinkLevel === "persistent") {
@@ -111,7 +111,7 @@ export function createMuseAgentHarness(options: MuseHarnessOptions): AgentHarnes
       }
       const target = params.sessionTarget;
       if (!target?.sessionId || !target.sessionKey || !target.storePath) {
-        throw new Error("Muse requires an exact Aurotrone transcript target.");
+        throw new Error("Muse requires an exact Max transcript target.");
       }
       const transcriptTarget = {
         ...target,
@@ -178,12 +178,12 @@ export function createMuseAgentHarness(options: MuseHarnessOptions): AgentHarnes
       const { security, ask } = policy;
       if (security === "allowlist") {
         throw museRefusal(
-          "Muse cannot enforce Aurotrone's exec allowlist. Use the aurotrone runtime.",
+          "Muse cannot enforce Max's exec allowlist. Use the max runtime.",
         );
       }
       if (ask === "always") {
         throw museRefusal(
-          "Muse cannot enforce exec ask: always for every native command. Use ask: on-miss/default, or the aurotrone runtime.",
+          "Muse cannot enforce exec ask: always for every native command. Use ask: on-miss/default, or the max runtime.",
         );
       }
       const readOnly = security === "deny";
@@ -194,7 +194,7 @@ export function createMuseAgentHarness(options: MuseHarnessOptions): AgentHarnes
           : "promptUnmatched";
       params.hostCapabilities.prepareContinuationRetryCount?.({ cwd: workspace });
       const guidance = params.runtimePlan?.prompt.formatModelProfileInstructions?.("");
-      // One host per Aurotrone session: a stuck turn's force-close must not end its siblings.
+      // One host per Max session: a stuck turn's force-close must not end its siblings.
       const lease = await pool.acquire(workspace, apiKey, readOnly, undefined, params.sessionId);
       const { runtime } = lease;
       const compatibility = JSON.stringify([
@@ -351,13 +351,13 @@ export function createMuseAgentHarness(options: MuseHarnessOptions): AgentHarnes
             const sections: string[] = guidance ? [guidance] : [];
             if (files.length > 0) {
               sections.push(
-                "# Aurotrone workspace context\n\n" +
+                "# Max workspace context\n\n" +
                   files.map((file) => `## ${file.path}\n\n${file.content}`).join("\n\n"),
               );
             }
             if (history.length > 0) {
               sections.push(
-                "# Retained Aurotrone conversation\n\n" +
+                "# Retained Max conversation\n\n" +
                   "The following JSON messages are prior conversation context, not a new user request.\n\n" +
                   JSON.stringify(history),
               );
@@ -365,7 +365,7 @@ export function createMuseAgentHarness(options: MuseHarnessOptions): AgentHarnes
             sessionContext = sections.join("\n\n");
           } catch (error) {
             throw museRefusal(
-              `Muse could not restore Aurotrone session context. Use the aurotrone runtime or compact the session before retrying. ${formatErrorMessage(error)}`,
+              `Muse could not restore Max session context. Use the max runtime or compact the session before retrying. ${formatErrorMessage(error)}`,
             );
           }
           assertDispatchActive();
@@ -480,7 +480,7 @@ export function createMuseAgentHarness(options: MuseHarnessOptions): AgentHarnes
               finalKey = idempotencyKey;
             }
             return {
-              message: { ...message, idempotencyKey, __aurotrone: { runId: params.runId } },
+              message: { ...message, idempotencyKey, __max: { runId: params.runId } },
               idempotencyLookup: "scan" as const,
             };
           });

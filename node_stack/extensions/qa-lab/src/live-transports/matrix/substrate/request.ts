@@ -1,6 +1,6 @@
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 
 const MATRIX_QA_JSON_MAX_BYTES = 16 * 1024 * 1024;
 

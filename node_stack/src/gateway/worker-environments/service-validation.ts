@@ -1,5 +1,5 @@
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Value } from "typebox/value";
 import {
   WorkerMachineOptionsSchema,

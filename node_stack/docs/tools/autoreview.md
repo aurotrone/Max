@@ -7,10 +7,10 @@ read_when:
 ---
 
 `autoreview` is an optional bundled plugin tool for the canonical
-[Auto Review skill](https://github.com/aurotrone/agent-skills/tree/main/skills/autoreview).
+[Auto Review skill](https://github.com/max/agent-skills/tree/main/skills/autoreview).
 The installed helper captures and rechecks repository changes inside the calling
 session's sandbox. The Gateway runs the selected reviewer through restricted
-`aurotrone agent exec`, then returns the complete output to the same helper for
+`max agent exec`, then returns the complete output to the same helper for
 validation.
 
 ## Enable
@@ -52,7 +52,7 @@ the installation. Do not substitute host shell access or a reviewer child.
 Supply the review target and only explicitly requested overrides. The installed
 canonical helper owns model, thinking, severity, prompts, pass planning, and
 review timeout settings. Updating that helper updates its defaults without an
-Aurotrone release. `mode`, `base`, `commit`, `model`, `thinking`, `maxPriority`,
+Max release. `mode`, `base`, `commit`, `model`, `thinking`, `maxPriority`,
 `passes`, `timeoutSeconds`, `prompt`, `promptFiles`, `datasets`, `sourceContext`,
 and `sourceContextFiles` map to its matching options. File inputs are relative
 to the current sandbox repository. The original session deadline and cancellation
@@ -63,13 +63,13 @@ lifetime, covering preparation, every planned pass, and report completion.
 It is not shortened to the generic 90-second tool default or 600-second cap.
 An unlimited initiating run stays unlimited; Stop and authority revocation
 still cancel the review. With an updated helper, an explicit timeout limits each
-reviewer process from launch through exit; Aurotrone owns that timer, and
+reviewer process from launch through exit; Max owns that timer, and
 preparation and delivery of an exited reviewer's result use the parent lifetime
 instead of starting another copy of the reviewer timer. An explicit timeout also
 bounds the whole call: helper capture, prepared-pass admission, every reviewer
 pass, and delivery. When the budget is exceeded, the call ends with an error
 naming the stalled phase instead of staying pending. An omitted timeout leaves
-each pass on `aurotrone agent exec`'s default deadline (`agents.defaults.timeoutSeconds`)
+each pass on `max agent exec`'s default deadline (`agents.defaults.timeoutSeconds`)
 and adds no whole-call deadline. `/btw` retains its separate ten-minute parent deadline.
 
 Older helpers remain supported with finite limits and keep their existing timeout
@@ -94,7 +94,7 @@ There is no model substitution after reviewer execution fails.
 
 The operation fixes the protected helper, engine, interpreter, executable,
 current sandbox working directory, and private exchange paths. Native
-`aurotrone agent exec` inherits normal configuration and authentication; per-run
+`max agent exec` inherits normal configuration and authentication; per-run
 overrides enforce the actual sandbox caller's host-execution restrictions
 without rewriting saved configuration. Sandbox output cannot supply host
 configuration, credentials, executable paths, or runtime grants. The reviewer gets an empty

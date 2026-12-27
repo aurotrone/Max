@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import { createSlackActions } from "./channel-actions.js";
 import {
@@ -27,11 +27,11 @@ function requireSchemaProperty(
   };
 }
 
-const configuredSlack: AurotroneConfig = {
+const configuredSlack: MaxConfig = {
   channels: { slack: { botToken: "xoxb-test", actions: { channels: true } } },
 };
 
-function slackConfig(slack: NonNullable<AurotroneConfig["channels"]>["slack"]): AurotroneConfig {
+function slackConfig(slack: NonNullable<MaxConfig["channels"]>["slack"]): MaxConfig {
   return { channels: { slack } };
 }
 

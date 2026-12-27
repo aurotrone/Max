@@ -16,11 +16,11 @@ import { createCronScheduledRunId } from "../../cron/store/run-request-id.js";
 import { mutateCronRuntimeRowsInDatabase } from "../../cron/store/runtime-rows.kernel.js";
 import type { CronStoredJob } from "../../cron/types.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { runWithSqliteWorkerStateContext } from "../sqlite-worker-state-context.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { installDatabaseEngineSelection } from "./context.js";
@@ -28,7 +28,7 @@ import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { withPostgresConnection } from "./postgres-store-metadata.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 for (const engine of ["sqlite", "postgres"] as const) {
@@ -37,7 +37,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     async () => {
       const prefix = `cron_runtime_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
       try {
-        await withAurotroneTestState({ label: `cron-runtime-${engine}` }, async (state) => {
+        await withMaxTestState({ label: `cron-runtime-${engine}` }, async (state) => {
           installDatabaseEngineSelection({
             effectiveEngines: resolveDatabaseFamilyEngines({ database: { engine } }),
             ...(engine === "postgres"
@@ -45,7 +45,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
               : {}),
           });
           withEngineStoreAdmission(() => {
-            const database = openAurotroneStateDatabase({ env: state.env });
+            const database = openMaxStateDatabase({ env: state.env });
             const job: CronStoredJob = {
               id: "one-shot",
               name: "synthetic one-shot",
@@ -61,7 +61,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
               state: { nextRunAtMs: 1_000, runningAtMs: 1_000 },
             };
             const storeKey = "test";
-            runAurotroneStateWriteTransaction(
+            runMaxStateWriteTransaction(
               ({ db }) => {
                 replaceCronRows(db, storeKey, { version: 1, jobs: [job] });
                 const definition: Record<string, unknown> = {
@@ -76,7 +76,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
               { database, env: state.env },
             );
             const result = runWithSqliteWorkerStateContext(
-              { environment: { ...state.env, AUROTRONE_STATE_DIR: state.stateDir } },
+              { environment: { ...state.env, MAX_STATE_DIR: state.stateDir } },
               () =>
                 finalizeCronRunsInWorker(database, {
                   storeKey,
@@ -114,7 +114,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
             const completedConfig = JSON.parse(completed!.job_json);
             expect(completedConfig.enabled).toBe(false);
             expect(completedConfig.authoredNote).toEqual({ keep: true, nested: [1, "two"] });
-            runAurotroneStateWriteTransaction(
+            runMaxStateWriteTransaction(
               ({ db }) =>
                 mutateCronRuntimeRowsInDatabase({
                   database: db,
@@ -144,7 +144,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
             ).toBeUndefined();
             expect(readScratch({ kind: "heartbeat", agentId: "missing-monitor" })).toBeUndefined();
 
-            runAurotroneStateWriteTransaction(
+            runMaxStateWriteTransaction(
               ({ db }) => {
                 upsertCronJobRow(db, storeKey, { ...job, id: "heartbeat-monitor" }, 1);
                 db.prepare(
@@ -181,7 +181,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
                 ["synthetic scratch", 0],
                 [null, 1],
               ] as const) {
-                runAurotroneStateWriteTransaction(
+                runMaxStateWriteTransaction(
                   ({ db }) =>
                     writeCronJobScratchInDatabase(db, {
                       storeKey,
@@ -204,7 +204,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
                 });
               }
             }
-            runAurotroneStateWriteTransaction(
+            runMaxStateWriteTransaction(
               ({ db }) =>
                 db
                   .prepare("UPDATE cron_jobs SET job_json = ? WHERE store_key = ? AND job_id = ?")
@@ -226,7 +226,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
                 }),
             );
             const foreignJob = { ...queueJobs[4]!, id: "foreign-cancelled" };
-            runAurotroneStateWriteTransaction(
+            runMaxStateWriteTransaction(
               ({ db }) => {
                 replaceCronRows(db, queueStoreKey, { version: 1, jobs: queueJobs });
                 replaceCronRows(db, foreignStoreKey, { version: 1, jobs: [foreignJob] });
@@ -234,7 +234,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
               { database, env: state.env },
             );
             runWithSqliteWorkerStateContext(
-              { environment: { ...state.env, AUROTRONE_STATE_DIR: state.stateDir } },
+              { environment: { ...state.env, MAX_STATE_DIR: state.stateDir } },
               () => {
                 const scheduled = (key: string, queuedJob: CronStoredJob) => ({
                   receiptId: createCronScheduledRunId(key, queuedJob.id, queueNow),

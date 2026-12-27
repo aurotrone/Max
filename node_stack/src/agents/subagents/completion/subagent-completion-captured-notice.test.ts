@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import {
   loadTranscriptEvents,
@@ -14,13 +14,13 @@ import {
   settleRequesterCompletionBatch,
 } from "./subagent-completion-admission.test-helpers.js";
 
-const db = useCompletionDatabase("aurotrone-completion-failure-notice-");
+const db = useCompletionDatabase("max-completion-failure-notice-");
 
 async function fixture() {
   const scope = {
     agentId: "main",
     sessionKey: "agent:main:main",
-    storePath: path.join(process.env.AUROTRONE_STATE_DIR!, "sessions.json"),
+    storePath: path.join(process.env.MAX_STATE_DIR!, "sessions.json"),
     sessionId: "notice-requester",
   };
   await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: Date.now() });

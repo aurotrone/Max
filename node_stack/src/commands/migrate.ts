@@ -244,7 +244,7 @@ export async function migrateListCommand(runtime: RuntimeEnv, opts: { json?: boo
     }
     if (providers.length === 0) {
       runtime.log(
-        `No migration providers found. Run ${formatCliCommand("aurotrone plugins list")} to verify provider plugins are installed and enabled.`,
+        `No migration providers found. Run ${formatCliCommand("max plugins list")} to verify provider plugins are installed and enabled.`,
       );
       return;
     }
@@ -268,7 +268,7 @@ export async function migratePlanCommand(
   const providerId = opts.provider?.trim();
   if (!providerId) {
     throw new Error(
-      `Migration provider is required. Run ${formatCliCommand("aurotrone migrate list")} to choose one.`,
+      `Migration provider is required. Run ${formatCliCommand("max migrate list")} to choose one.`,
     );
   }
   const resolvedOpts = resolveDefaultIncludeSecrets(opts);
@@ -322,7 +322,7 @@ export async function migrateApplyCommand(
   const providerId = opts.provider?.trim();
   if (!providerId) {
     throw new Error(
-      `Migration provider is required. Run ${formatCliCommand("aurotrone migrate list")} to choose one.`,
+      `Migration provider is required. Run ${formatCliCommand("max migrate list")} to choose one.`,
     );
   }
   assertVerifyPluginAppsProvider(providerId, opts);
@@ -331,7 +331,7 @@ export async function migrateApplyCommand(
   }
   if (!opts.yes && !process.stdin.isTTY) {
     throw new Error(
-      `aurotrone migrate apply requires --yes in non-interactive mode. Preview first with ${formatCliCommand(`aurotrone migrate plan '${providerId.replaceAll("'", "'\\''")}'`)}.`,
+      `max migrate apply requires --yes in non-interactive mode. Preview first with ${formatCliCommand(`max migrate plan '${providerId.replaceAll("'", "'\\''")}'`)}.`,
     );
   }
   if (!provider) {

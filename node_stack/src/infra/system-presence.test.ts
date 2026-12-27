@@ -50,7 +50,7 @@ describe("system-presence", () => {
   it("merges roles and scopes for the same device", () => {
     const deviceId = randomUUID();
 
-    connectDevice(deviceId, { host: "aurotrone", roles: ["operator"], scopes: ["operator.admin"] });
+    connectDevice(deviceId, { host: "max", roles: ["operator"], scopes: ["operator.admin"] });
     connectDevice(deviceId, { roles: ["node"], scopes: ["system.run"] });
     expect(findDevice(deviceId)).toMatchObject({
       roles: ["operator", "node"],

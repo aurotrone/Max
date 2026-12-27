@@ -174,7 +174,7 @@ it(
           turnId: "turn-1",
           callId: "move-call",
           tool: "session_project",
-          namespace: "aurotrone_direct",
+          namespace: "max_direct",
           arguments: { action: "move", projectId: project.id },
         },
       });

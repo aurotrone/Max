@@ -219,12 +219,12 @@ describe("worker turn launcher claim admission", () => {
     await placements.markWorkspaceResultPending(priorClaim);
     await placements.recordStagedWorkspaceResult(
       priorClaim,
-      "refs/aurotrone/worker-results/missing",
+      "refs/max/worker-results/missing",
     );
     await placements.clearLocalTurnClaimsAfterRestartAsync();
     const pending = await placements.listPendingWorkspaceResultsAsync();
     expect(pending).toMatchObject([
-      { stagedResultRef: "refs/aurotrone/worker-results/missing", workspaceAcceptedAtMs: null },
+      { stagedResultRef: "refs/max/worker-results/missing", workspaceAcceptedAtMs: null },
     ]);
     expect(placements.get(SESSION_ID)?.turnClaim).toBeNull();
 

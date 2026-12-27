@@ -1,10 +1,10 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
   SessionEntryPage,
   SessionEntryStream,
   SessionEntrySummary,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
-import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-sessions";
+import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "max/plugin-sdk/process-runtime";
 import { expect, it } from "vitest";
 import { memoryCpuProcessEntrypoints } from "./manager-cpu-entrypoints.js";
 import type { MemoryIndexTask, MemoryIndexTaskResult } from "./manager-cpu-worker-runtime.js";

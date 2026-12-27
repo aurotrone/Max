@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { writeCronJobScratchForMaintenance } from "../../test/helpers/cron/scratch-store.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readDefaultProactiveJobReceiptInDatabase } from "../cron/proactive-job-receipt.js";
 import { readCronJobScratchState } from "../cron/scratch-store.js";
 import {
@@ -15,11 +15,11 @@ import {
   saveCronJobsStore,
 } from "../cron/store.js";
 import { resolveCronStoreKeyInDatabase } from "../cron/store/paths.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { ensureHeartbeatMonitorJobs } from "./doctor-heartbeat-cadence-migration.js";
 import {
   maybeMigrateHeartbeatCadenceToCron,
@@ -35,28 +35,28 @@ import { maybeMigrateHeartbeatTasksToCron } from "./doctor-heartbeat-task-migrat
 const tempDirs: string[] = [];
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })));
 });
 
 async function createFixture(content?: string) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-heartbeat-migration-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-heartbeat-migration-"));
   tempDirs.push(root);
   const home = path.join(root, "home");
   const stateDir = path.join(root, "state");
   const workspace = path.join(root, "workspace");
   await fs.mkdir(workspace, { recursive: true });
   vi.stubEnv("HOME", home);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const cfg = {
     agents: {
       defaults: { heartbeat: { every: "30m" } },
       entries: { main: { workspace } },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
   const heartbeatPath = path.join(workspace, "HEARTBEAT.md");
   if (content !== undefined) {
     await fs.writeFile(heartbeatPath, content);
@@ -64,11 +64,11 @@ async function createFixture(content?: string) {
   return { root, stateDir, workspace, cfg, heartbeatPath };
 }
 
-const migrate = (cfg: AurotroneConfig, shouldRepair = true) =>
+const migrate = (cfg: MaxConfig, shouldRepair = true) =>
   maybeMigrateHeartbeatFilesToScratch({ cfg, shouldRepair });
 
 function receipt(storePath: string, agentId = "main") {
-  return withExistingAurotroneStateDatabaseReadOnly(({ db }) =>
+  return withExistingMaxStateDatabaseReadOnly(({ db }) =>
     readDefaultProactiveJobReceiptInDatabase(
       db,
       resolveCronStoreKeyInDatabase(db, storePath),
@@ -81,7 +81,7 @@ function expectFile(file: string, content: string) {
   return expect(fs.readFile(file, "utf8")).resolves.toBe(content);
 }
 
-async function loadMonitor(cfg?: AurotroneConfig) {
+async function loadMonitor(cfg?: MaxConfig) {
   const storePath = cfg ? resolveCronJobsStorePathFromConfig(cfg) : resolveCronJobsStorePath();
   const store = await loadCronJobsStore(storePath);
   const monitor = store.jobs.find(
@@ -102,7 +102,7 @@ function sharedHeartbeatConfig(workspace: string, ollamaEvery = "0m") {
         ollama: { workspace, heartbeat: { every: ollamaEvery } },
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 describe("HEARTBEAT.md cron scratch migration", () => {

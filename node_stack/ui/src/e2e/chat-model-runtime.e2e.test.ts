@@ -25,7 +25,7 @@ suite.define(() => {
       await openChatModelPicker(picker);
       for (const [id, name, context] of [
         ["codex", "GPT-5.6 Sol codex", "200k"],
-        ["aurotrone", "GPT-5.6 Sol", "1M"],
+        ["max", "GPT-5.6 Sol", "1M"],
       ] as const) {
         const option = runtime(id);
         await picker
@@ -35,7 +35,7 @@ suite.define(() => {
         expect(await option.locator(".chat-controls__model-option-name").textContent()).toBe(name);
         expect(await option.textContent()).toContain(context);
         expect(await option.getAttribute("aria-label")).toContain(
-          id === "codex" ? "Codex" : "Aurotrone",
+          id === "codex" ? "Codex" : "Max",
         );
       }
     });

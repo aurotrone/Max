@@ -2,7 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   buildGroupedTestComparison,
@@ -93,7 +93,7 @@ const readPid = (file: string) =>
   fs.existsSync(file) ? Number.parseInt(fs.readFileSync(file, "utf8"), 10) : undefined;
 
 function processFixture() {
-  const root = makeTempDir(tempDirs, "aurotrone-test-group-report-");
+  const root = makeTempDir(tempDirs, "max-test-group-report-");
   const pidPath = path.join(root, "child.pid");
   return {
     pidPath,
@@ -137,7 +137,7 @@ function writeJson(file: string, value: unknown) {
 }
 
 function reportPaths() {
-  const root = makeTempDir(tempDirs, "aurotrone-test-group-report-");
+  const root = makeTempDir(tempDirs, "max-test-group-report-");
   const file = (name: string) => path.join(root, `${name}.json`);
   return {
     before: file("before"),
@@ -248,7 +248,7 @@ describe("scripts/test-group-report", () => {
     expect(resolveGroupKey("src/commands/agent.test.ts", "folder")).toBe("src/commands");
   });
   it.each([false, true])("reports measured duration limits in Actions mode %s", (actions) => {
-    const root = makeTempDir(tempDirs, "aurotrone-test-duration-limit-");
+    const root = makeTempDir(tempDirs, "max-test-duration-limit-");
     const input = path.join(root, "input.json");
     const output = path.join(root, "output.json");
     const summary = path.join(root, "summary.md");
@@ -271,7 +271,7 @@ describe("scripts/test-group-report", () => {
   });
 
   it("profiles a selected test through the real Node wrapper", async () => {
-    const root = makeTempDir(tempDirs, "aurotrone-test-group-report-cli-");
+    const root = makeTempDir(tempDirs, "max-test-group-report-cli-");
     const output = path.join(root, "group-report.json");
     const target = "src/shared/human-list.test.ts";
     const result = await spawnText(
@@ -290,9 +290,9 @@ describe("scripts/test-group-report", () => {
         env: {
           ...process.env,
           NODE_OPTIONS: "--max-old-space-size=512",
-          AUROTRONE_VITEST_ENABLE_MAGLEV: "0",
-          AUROTRONE_VITEST_INCLUDE_FILE: undefined,
-          AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(root, "cache"),
+          MAX_VITEST_ENABLE_MAGLEV: "0",
+          MAX_VITEST_INCLUDE_FILE: undefined,
+          MAX_VITEST_FS_MODULE_CACHE_PATH: path.join(root, "cache"),
         },
         timeoutMs: 60_000,
       },
@@ -311,7 +311,7 @@ describe("scripts/test-group-report", () => {
     { configs: ["a/b.config.ts", "a-b.config.ts"] },
     { configs: [`${"a".repeat(180)}-first.config.ts`, `${"a".repeat(180)}-second.config.ts`] },
   ])("retains independent reports for colliding config names $configs", async ({ configs }) => {
-    const root = makeTempDir(tempDirs, "aurotrone-test-group-report-");
+    const root = makeTempDir(tempDirs, "max-test-group-report-");
     const args = parseTestGroupReportArgs([
       ...configs.flatMap((config) => ["--config", config]),
       "--no-rss",
@@ -357,7 +357,7 @@ describe("scripts/test-group-report", () => {
   it.each(["unit.json", "unit.config.ts.json"])(
     "retains colliding imported report %s in grouped comparisons",
     (secondName) => {
-      const root = makeTempDir(tempDirs, "aurotrone-test-group-report-");
+      const root = makeTempDir(tempDirs, "max-test-group-report-");
       const inputs = ["first", "second"].map((directory, index) => {
         const file = path.join(root, directory, index === 0 ? "unit.json" : secondName);
         writeJson(file, {
@@ -467,7 +467,7 @@ describe("scripts/test-group-report", () => {
   it.each(["missing", "empty", "partial"])(
     "continues allow-failures profiling after a %s report",
     async (failedReport) => {
-      const tempDir = makeTempDir(tempDirs, "aurotrone-test-group-report-");
+      const tempDir = makeTempDir(tempDirs, "max-test-group-report-");
       const calls: string[] = [];
       const result = await runPlans(
         tempDir,
@@ -497,7 +497,7 @@ describe("scripts/test-group-report", () => {
   );
 
   it("stops admitting report plans after a parallel failure", async () => {
-    const tempDir = makeTempDir(tempDirs, "aurotrone-test-group-report-");
+    const tempDir = makeTempDir(tempDirs, "max-test-group-report-");
     const labels = ["first", "second", "third"];
     const started: string[] = [];
     const resolvers = new Map<string, (status: number) => void>();
@@ -525,7 +525,7 @@ describe("scripts/test-group-report", () => {
   });
 
   it("prints slow tests as soon as each config report completes", async () => {
-    const tempDir = makeTempDir(tempDirs, "aurotrone-test-group-report-");
+    const tempDir = makeTempDir(tempDirs, "max-test-group-report-");
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     try {
       await runPlans(tempDir, ["slow"], ["--max-test-ms", "1000"], async (params) => {
@@ -683,7 +683,7 @@ describe("scripts/test-group-report", () => {
       return;
     }
 
-    const tempDir = makeTempDir(tempDirs, "aurotrone-test-group-report-");
+    const tempDir = makeTempDir(tempDirs, "max-test-group-report-");
     const childPidPath = path.join(tempDir, "child.pid");
     const markerPath = path.join(tempDir, "marker.txt");
     let childPid: number | undefined;
@@ -847,7 +847,7 @@ describe("scripts/test-group-report", () => {
     { mode: "bounded tail", status: 1, message: "output exceeded 1048576 bytes" },
     { mode: "log cap", status: 1, message: "output log exceeded 1048576 bytes" },
   ])("bounds child output: $mode", async ({ mode, status, message }) => {
-    const tempDir = makeTempDir(tempDirs, "aurotrone-test-group-report-log-");
+    const tempDir = makeTempDir(tempDirs, "max-test-group-report-log-");
     const logPath = path.join(tempDir, "child.log");
     const capped = mode === "log cap";
     const logged = mode !== "bounded tail";
@@ -893,8 +893,8 @@ describe("scripts/test-group-report", () => {
   });
 
   it.each([
-    { env: {}, config: undefined, expected: { AUROTRONE_VITEST_MAX_WORKERS: "2" } },
-    { env: {}, config: "commands", expected: { AUROTRONE_VITEST_MAX_WORKERS: "1" } },
+    { env: {}, config: undefined, expected: { MAX_VITEST_MAX_WORKERS: "2" } },
+    { env: {}, config: "commands", expected: { MAX_VITEST_MAX_WORKERS: "1" } },
   ])("resolves profiling worker budget %#", ({ env, config, expected }) => {
     expect(
       resolveFullSuiteVitestEnv(parseTestGroupReportArgs(["--full-suite"]), env, config),
@@ -923,7 +923,7 @@ describe("scripts/test-group-report", () => {
     );
 
     const cachePaths = specs.map((spec) =>
-      expectDefined(spec.env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH, "report cache path"),
+      expectDefined(spec.env.MAX_VITEST_FS_MODULE_CACHE_PATH, "report cache path"),
     );
     expect(new Set(cachePaths).size).toBe(3);
     for (const cachePath of cachePaths) {
@@ -938,8 +938,8 @@ describe("scripts/test-group-report", () => {
 
   it("uses leaf configs for full-suite profiling without requiring parallel env", () => {
     const serialFullSuitePlans = fullSuitePlans({
-      AUROTRONE_TEST_PROJECTS_PARALLEL: undefined,
-      AUROTRONE_TEST_PROJECTS_LEAF_SHARDS: undefined,
+      MAX_TEST_PROJECTS_PARALLEL: undefined,
+      MAX_TEST_PROJECTS_LEAF_SHARDS: undefined,
     });
     expect(serialFullSuitePlans.map((plan) => plan.config)).not.toContain(
       "test/vitest/vitest.full-agentic.config.ts",
@@ -950,7 +950,7 @@ describe("scripts/test-group-report", () => {
   });
 
   it("preserves full-suite shard file args and unique report labels", () => {
-    const gatewayServerPlans = fullSuitePlans({ AUROTRONE_TEST_PROJECTS_PARALLEL: "6" }).filter(
+    const gatewayServerPlans = fullSuitePlans({ MAX_TEST_PROJECTS_PARALLEL: "6" }).filter(
       (plan) => plan.config === "test/vitest/vitest.gateway-server.config.ts",
     );
 

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { tryReadJson } from "../infra/json-files.js";
 import { isPackageDependencyName } from "../infra/package-json.js";
 import { statIfExists } from "../infra/path-existence.js";
@@ -34,7 +34,7 @@ function runtimeDependencies(
       continue;
     }
     for (const [name, specifier] of Object.entries(entries)) {
-      if (field === "peerDependencies" && name === "aurotrone") {
+      if (field === "peerDependencies" && name === "max") {
         continue;
       }
       if (!isPackageDependencyName(name)) {
@@ -142,7 +142,7 @@ export async function collectInstalledRuntimePackageGraph(params: {
       }
       if (candidate && !visited.has(candidate.realPath)) {
         queue.push(candidate);
-      } else if (!candidate && !optional && name !== "aurotrone") {
+      } else if (!candidate && !optional && name !== "max") {
         reportIncomplete(
           `Missing required runtime dependency ${JSON.stringify(name)}; install package dependencies before qualification.`,
         );

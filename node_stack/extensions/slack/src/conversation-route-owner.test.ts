@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { slackConversationRouteOwners } from "./conversation-route-owner.js";
 import { registerSlackInstallationState } from "./installation-identity-state.js";
@@ -7,7 +7,7 @@ const defaultSlack = { accounts: { default: {} } };
 const unbound = { status: "available" as const, binding: null };
 async function inspect(
   peerId = "C456",
-  slack: NonNullable<AurotroneConfig["channels"]>["slack"] = defaultSlack,
+  slack: NonNullable<MaxConfig["channels"]>["slack"] = defaultSlack,
   accountId = "default",
 ) {
   const input = {
@@ -60,14 +60,14 @@ it.each([
 });
 
 it("preserves a configured default while its token and installation are unavailable", async () => {
-  vi.stubEnv("AUROTRONE_TEST_MISSING_SLACK_BOT_TOKEN", undefined);
+  vi.stubEnv("MAX_TEST_MISSING_SLACK_BOT_TOKEN", undefined);
   installation.release();
   expect(
     await inspect("C456", {
       botToken: {
         source: "env",
         provider: "default",
-        id: "AUROTRONE_TEST_MISSING_SLACK_BOT_TOKEN",
+        id: "MAX_TEST_MISSING_SLACK_BOT_TOKEN",
       },
       appToken: "synthetic-app-token",
       accounts: { secondary: {} },

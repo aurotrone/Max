@@ -101,16 +101,16 @@ describe("unit-fast vitest lane", () => {
       await import("./test/vitest/vitest.hooks.config.ts?scope-probe=" + Date.now());
       const scoped = { ...reads };
       reads.unselected = 0;
-      const directory = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-fast-selection-"));
+      const directory = fs.mkdtempSync(path.join(os.tmpdir(), "max-fast-selection-"));
       try {
         const includeFile = path.join(directory, "include.json");
         fs.writeFileSync(includeFile, JSON.stringify(selectedTests));
         for (const mode of ["cli", "env"]) {
           if (mode === "cli") {
-            delete process.env.AUROTRONE_VITEST_INCLUDE_FILE;
+            delete process.env.MAX_VITEST_INCLUDE_FILE;
             process.argv = ["node", "vitest", "run", ...selectedTests];
           } else {
-            process.env.AUROTRONE_VITEST_INCLUDE_FILE = includeFile;
+            process.env.MAX_VITEST_INCLUDE_FILE = includeFile;
             process.argv = ["node", "vitest", "run"];
           }
           for (const [index, name] of ["unit-fast", "unit-fast-isolated", "unit-fast-fake-timers"].entries()) {
@@ -131,7 +131,7 @@ describe("unit-fast vitest lane", () => {
         const fullUnitConfig = createUnitVitestConfigWithOptions({}, { argv: ["node", "vitest", "run"] });
         assert.ok(fullUnitConfig.test.exclude.includes("src/hooks/frontmatter.test.ts"));
         assert.equal(gitLsFilesCalls, 0);
-        delete process.env.AUROTRONE_VITEST_INCLUDE_FILE;
+        delete process.env.MAX_VITEST_INCLUDE_FILE;
         process.argv = ["node", "vitest", "run"];
         const { createVitestRunSpecs } = await import("./scripts/test-projects.test-support.mts");
         const lifecycleFiles = ["src/agents/session-maintenance/coordinator.test.ts", "src/routing/account-lookup.test.ts"];
@@ -139,7 +139,7 @@ describe("unit-fast vitest lane", () => {
         for (const [index, spec] of createVitestRunSpecs(lifecycleFiles, { baseEnv: {} }).entries()) {
           const selectedFile = path.join(directory, "lifecycle-" + index + ".json");
           fs.writeFileSync(selectedFile, JSON.stringify(spec.includePatterns));
-          process.env.AUROTRONE_VITEST_INCLUDE_FILE = selectedFile;
+          process.env.MAX_VITEST_INCLUDE_FILE = selectedFile;
           const { default: { test } } = await import("./" + spec.config + "?lifecycle-probe=" + index);
           const directoryPrefix = path.relative(process.cwd(), test.dir ?? process.cwd());
           const admitted = lifecycleFiles.filter((file) => {
@@ -162,7 +162,7 @@ describe("unit-fast vitest lane", () => {
         ...process.env,
         FORCE_COLOR: "0",
         NO_COLOR: "1",
-        AUROTRONE_VITEST_INCLUDE_FILE: undefined,
+        MAX_VITEST_INCLUDE_FILE: undefined,
       },
       evalFlag: "-e",
       imports: ["tsx"],
@@ -192,8 +192,8 @@ describe("unit-fast vitest lane", () => {
         imports: ["tsx"],
         env: {
           ...process.env,
-          AUROTRONE_VITEST_INCLUDE_FILE: undefined,
-          AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE: undefined,
+          MAX_VITEST_INCLUDE_FILE: undefined,
+          MAX_VITEST_POST_SHARD_INCLUDE_FILE: undefined,
         },
       },
     );
@@ -201,7 +201,7 @@ describe("unit-fast vitest lane", () => {
   });
 
   it("batches planned test membership while keeping single-file discovery narrow", () => {
-    const cwd = fs.realpathSync(tempDirs.make("aurotrone-planned-inventory-"));
+    const cwd = fs.realpathSync(tempDirs.make("max-planned-inventory-"));
     const plannerUrl = pathToFileURL(path.resolve("scripts/test-projects.test-support.mts")).href;
     const result = spawnNodeEvalSync(
       `
@@ -261,7 +261,7 @@ describe("unit-fast vitest lane", () => {
   it.each([false, true])(
     "keeps owner discovery scoped with Git unavailable: %s",
     (gitUnavailable) => {
-      const cwd = fs.realpathSync(tempDirs.make("aurotrone-owner-inventory-"));
+      const cwd = fs.realpathSync(tempDirs.make("max-owner-inventory-"));
       const inventoryUrl = pathToFileURL(
         path.resolve("scripts/lib/ci-node-test-inventory.mts"),
       ).href;
@@ -345,7 +345,7 @@ describe("unit-fast vitest lane", () => {
   );
 
   it("keeps untracked tests in their planned fast lane and execution include list", () => {
-    const cwd = fs.realpathSync(tempDirs.make("aurotrone-untracked-"));
+    const cwd = fs.realpathSync(tempDirs.make("max-untracked-"));
     const moduleUrl = (file: string) => JSON.stringify(pathToFileURL(path.resolve(file)).href);
     const result = spawnNodeEvalSync(
       `
@@ -407,7 +407,7 @@ describe("unit-fast vitest lane", () => {
   it.each([false, true])(
     "keeps bounded inventory batches atomic when a later batch fails: %s",
     (fail) => {
-      const cwd = fs.realpathSync(tempDirs.make("aurotrone-inventory-batches-"));
+      const cwd = fs.realpathSync(tempDirs.make("max-inventory-batches-"));
       const moduleUrl = pathToFileURL(path.resolve("test/vitest/vitest.ui-paths.mjs")).href;
       const result = spawnNodeEvalSync(`
       import assert from "node:assert/strict";
@@ -454,7 +454,7 @@ describe("unit-fast vitest lane", () => {
   it.each(["large", "incomplete", "unavailable"] as const)(
     "keeps complete test inventory when Git output is %s",
     (mode) => {
-      const cwd = tempDirs.make("aurotrone-git-inventory-");
+      const cwd = tempDirs.make("max-git-inventory-");
       const files = ["src/hooks/first.test.ts", "src/hooks/last.test.ts"];
       fs.mkdirSync(path.join(cwd, "src/hooks"), { recursive: true });
       for (const file of files) {
@@ -563,7 +563,7 @@ describe("unit-fast vitest lane", () => {
   });
 
   it("keeps explicit test ownership when another test has a doubled suffix", () => {
-    const cwd = fs.realpathSync(tempDirs.make("aurotrone-explicit-test-"));
+    const cwd = fs.realpathSync(tempDirs.make("max-explicit-test-"));
     const moduleUrl = (file: string) => JSON.stringify(pathToFileURL(path.resolve(file)).href);
     const result = spawnNodeEvalSync(
       `
@@ -653,13 +653,13 @@ describe("unit-fast vitest lane", () => {
     }
 
     const includeFile = path.join(
-      tempDirs.make("aurotrone-registry-owner-includes-"),
+      tempDirs.make("max-registry-owner-includes-"),
       "include.json",
     );
     fs.writeFileSync(includeFile, JSON.stringify(files));
     for (const [env, argv] of [
       [{}, cli(...files)],
-      [{ AUROTRONE_VITEST_INCLUDE_FILE: includeFile }, cli()],
+      [{ MAX_VITEST_INCLUDE_FILE: includeFile }, cli()],
       [{}, cli()],
     ] as const) {
       const shared = createUnitFastVitestConfig(env, { argv: [...argv] }).test!;

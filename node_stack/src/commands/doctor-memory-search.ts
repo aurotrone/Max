@@ -1,9 +1,9 @@
-import { safeStatSync } from "@aurotrone/fs-safe/path";
+import { safeStatSync } from "@max/fs-safe/path";
 import {
   findNormalizedProviderValue,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/model-catalog-core/provider-id";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { tryResolveDefaultAgentId } from "../agents/agent-scope.js";
 import {
@@ -21,7 +21,7 @@ import { formatCliCommand } from "../cli/command-format.js";
 import { resolveCommandSecretRefsViaGateway } from "../cli/command-secret-gateway.js";
 import { getMemoryEmbeddingCommandSecretTargetIds } from "../cli/command-secret-targets.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isSecretRef } from "../config/types.secrets.js";
 import type { HealthCheckContext, HealthFinding } from "../flows/health-checks.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -70,7 +70,7 @@ const MEMORY_EMBEDDING_PROVIDER_AUTH_IDS = new Map([
   ["bedrock", "amazon-bedrock"],
 ]);
 
-function hasConfiguredAwsSdkAuthForProvider(provider: string, cfg: AurotroneConfig): boolean {
+function hasConfiguredAwsSdkAuthForProvider(provider: string, cfg: MaxConfig): boolean {
   const providerConfig = findNormalizedProviderValue(cfg.models?.providers, provider);
   if (providerConfig?.auth === "aws-sdk") {
     return true;
@@ -83,7 +83,7 @@ function hasConfiguredAwsSdkAuthForProvider(provider: string, cfg: AurotroneConf
   );
 }
 
-function isOpenAICompatibleMemoryProvider(providerId: string, cfg: AurotroneConfig): boolean {
+function isOpenAICompatibleMemoryProvider(providerId: string, cfg: MaxConfig): boolean {
   const normalizedProviderId = normalizeProviderId(providerId);
   if (normalizedProviderId === OPENAI_COMPATIBLE_EMBEDDING_PROVIDER_ID) {
     return true;
@@ -102,7 +102,7 @@ function isOpenAICompatibleMemoryProvider(providerId: string, cfg: AurotroneConf
   return !api && Boolean(normalizeOptionalString(providerConfig.baseUrl));
 }
 
-function hasActiveAlternateMemoryPluginSlot(cfg: AurotroneConfig): boolean {
+function hasActiveAlternateMemoryPluginSlot(cfg: MaxConfig): boolean {
   const plugins = normalizePluginsConfig(cfg.plugins);
   const memorySlot = plugins.slots.memory;
   if (
@@ -122,7 +122,7 @@ function hasActiveAlternateMemoryPluginSlot(cfg: AurotroneConfig): boolean {
 }
 
 function resolveActiveMemoryConversationRecallSupport(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   activeMemoryEnabled: boolean,
 ) {
   const plugins = normalizePluginsConfig(cfg.plugins);
@@ -142,7 +142,7 @@ function resolveActiveMemoryConversationRecallSupport(
   };
 }
 
-function describeActiveMemoryEnablementSteps(cfg: AurotroneConfig): string {
+function describeActiveMemoryEnablementSteps(cfg: MaxConfig): string {
   const plugins = normalizePluginsConfig(cfg.plugins);
   const entry = plugins.entries["active-memory"];
   const pluginConfig = isRecord(entry?.config) ? entry.config : undefined;
@@ -184,7 +184,7 @@ type MemorySearchHealthReporter = (
 ) => void;
 
 function inspectRememberAcrossConversationsHealth(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   activeMemoryEnabled: boolean;
   report: MemorySearchHealthReporter;
@@ -223,7 +223,7 @@ type MemorySearchHealthOptions = {
 };
 
 export async function noteMemorySearchHealth(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   opts?: MemorySearchHealthOptions,
 ): Promise<void> {
   if (
@@ -261,7 +261,7 @@ export async function collectMemorySearchHealthFindings(
 }
 
 async function inspectMemorySearchHealth(
-  sourceConfig: AurotroneConfig,
+  sourceConfig: MaxConfig,
   opts: MemorySearchHealthOptions,
   emit: (diagnostic: { text: string; finding: HealthFinding | null }) => void,
 ): Promise<void> {
@@ -328,7 +328,7 @@ async function inspectMemorySearchHealth(
 }
 
 async function inspectMemorySearchHealthForAgent(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   scope: MemoryDoctorAgentScope,
   activeMemoryEnabled: boolean,
   opts: MemorySearchHealthOptions,
@@ -364,7 +364,7 @@ async function inspectMemorySearchHealthForAgent(
         "",
         policyBlock.fix,
         "",
-        `Verify: ${formatCliCommand("aurotrone memory status --deep")}`,
+        `Verify: ${formatCliCommand("max memory status --deep")}`,
       ].join("\n"),
     );
     return;
@@ -500,7 +500,7 @@ async function inspectMemorySearchHealthForAgent(
     const setupFix = setup?.fixHint?.trim();
     const updateFix =
       !ownerPolicyBlock && !inspectSetup
-        ? `Fix: Update the installed plugin: ${formatCliCommand(`aurotrone plugins update ${installedOwner.id}`)}`
+        ? `Fix: Update the installed plugin: ${formatCliCommand(`max plugins update ${installedOwner.id}`)}`
         : null;
     const policyBlock = ownerPolicyBlock
       ? resolveLocalProviderPolicyBlockGuidance(ownerPolicyBlock, installedOwner.id)
@@ -539,7 +539,7 @@ async function inspectMemorySearchHealthForAgent(
                 ? "Fix: Repair the llama.cpp server problem reported by the Gateway."
                 : null),
         "",
-        `Verify: ${formatCliCommand("aurotrone memory status --deep")}`,
+        `Verify: ${formatCliCommand("max memory status --deep")}`,
       ]
         .filter(Boolean)
         .join("\n"),
@@ -567,9 +567,9 @@ async function inspectMemorySearchHealthForAgent(
         `Set ${configPath} to ${guidance}.`,
         "",
         "Fix:",
-        `- ${formatCliCommand(`aurotrone config set ${configPath} ${example}`)}`,
+        `- ${formatCliCommand(`max config set ${configPath} ${example}`)}`,
         "",
-        `Verify: ${formatCliCommand("aurotrone memory status --deep")}`,
+        `Verify: ${formatCliCommand("max memory status --deep")}`,
       ].join("\n"),
       configPath,
     );
@@ -590,7 +590,7 @@ async function inspectMemorySearchHealthForAgent(
           ? `Memory search provider "${provider}" is configured, but the gateway reports embeddings are not ready.`
           : `Memory search provider "${provider}" is configured, but the gateway could not confirm embeddings are ready.`,
         gatewayProbeWarning,
-        `Verify: ${formatCliCommand("aurotrone memory status --deep")}`,
+        `Verify: ${formatCliCommand("max memory status --deep")}`,
       ]
         .filter(Boolean)
         .join("\n"),
@@ -612,7 +612,7 @@ async function inspectMemorySearchHealthForAgent(
       [
         `Memory search provider is set to "${provider}" but the API key was not found in the CLI environment.`,
         "The running gateway reports memory embeddings are ready for the default agent.",
-        `Verify: ${formatCliCommand("aurotrone memory status --deep")}`,
+        `Verify: ${formatCliCommand("max memory status --deep")}`,
       ].join("\n"),
     );
     return;
@@ -628,10 +628,10 @@ async function inspectMemorySearchHealthForAgent(
       "",
       "Fix (pick one):",
       `- Set ${envVar} in your environment`,
-      `- Configure credentials: ${formatCliCommand("aurotrone configure --section model")}`,
-      `- For keyword-only recall without a key, set memory.search.provider to "none" for this agent (including any agent override), then run ${formatCliCommand(`aurotrone memory index --force --agent ${agentId}`)}`,
+      `- Configure credentials: ${formatCliCommand("max configure --section model")}`,
+      `- For keyword-only recall without a key, set memory.search.provider to "none" for this agent (including any agent override), then run ${formatCliCommand(`max memory index --force --agent ${agentId}`)}`,
       "",
-      `Then rerun: ${formatCliCommand("aurotrone doctor")}`,
+      `Then rerun: ${formatCliCommand("max doctor")}`,
     ].join("\n"),
   );
 }
@@ -650,7 +650,7 @@ function hasLocalEmbeddings(local: { modelPath?: string }): boolean {
 
 async function hasApiKeyForProvider(
   provider: string,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentDir: string,
   opts?: { skipProfileResolution?: boolean },
 ): Promise<boolean> {

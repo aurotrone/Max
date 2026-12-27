@@ -5,7 +5,7 @@ import { validateJsonSchemaValue } from "../../../plugins/schema-validator.js";
 import { LEGACY_CONFIG_MIGRATIONS_QQBOT } from "./legacy-config-migrations.qqbot.js";
 import { maybeRepairOpenPolicyAllowFrom } from "./open-policy-allowfrom.js";
 
-const locked = ["aurotrone:approval-disabled"];
+const locked = ["max:approval-disabled"];
 
 afterEach(() => vi.unstubAllEnvs());
 

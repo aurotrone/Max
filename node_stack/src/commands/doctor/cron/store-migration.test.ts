@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { resolveAgentHarnessPolicy } from "../../../agents/harness/policy.js";
-import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { makeCronStreamSandboxTarget } from "../../../cron/stream-sandbox.test-support.js";
 import type { QuarantinedCronConfigJob } from "../../../cron/types-shared.js";
 import { withMockedPlatform } from "../../../test-utils/vitest-spies.js";
@@ -197,13 +197,13 @@ it("rewrites shipped codex model refs in cron payloads", () => {
   ).toBe("codex");
 });
 
-const explicitAgents: NonNullable<AurotroneConfigWithLegacyRoster["agents"]> = {
+const explicitAgents: NonNullable<MaxConfigWithLegacyRoster["agents"]> = {
   ownership: "explicit",
   defaults: { systemAgent: { agentId: "ops" } },
   entries: { main: {}, ops: {} },
 };
 it.each<
-  [string, NonNullable<AurotroneConfigWithLegacyRoster["agents"]>, string | undefined, string]
+  [string, NonNullable<MaxConfigWithLegacyRoster["agents"]>, string | undefined, string]
 >([
   ["named list default", { list: [{ id: "primary", default: true }] }, "primary", "primary"],
   ["sole configured agent", { entries: { ops: {} } }, undefined, "ops"],
@@ -232,7 +232,7 @@ it.each<
 it.each(["blocked namespace", "unpersisted policy", "conflicting runtime"] as const)(
   "retains legacy refs for %s",
   (reason) => {
-    const cfg: AurotroneConfigWithLegacyRoster = {
+    const cfg: MaxConfigWithLegacyRoster = {
       agents: {
         list: [
           {
@@ -240,7 +240,7 @@ it.each(["blocked namespace", "unpersisted policy", "conflicting runtime"] as co
             default: true,
             models:
               reason === "conflicting runtime"
-                ? { "openai/gpt-5.6-sol": { agentRuntime: { id: "aurotrone" } } }
+                ? { "openai/gpt-5.6-sol": { agentRuntime: { id: "max" } } }
                 : {},
           },
         ],
@@ -272,7 +272,7 @@ it.each(["blocked namespace", "unpersisted policy", "conflicting runtime"] as co
       expect(plan.warnings.join("\n")).toContain(
         reason === "unpersisted policy"
           ? "policy is not present in persisted config"
-          : 'Retained agents.list.primary.models.openai/gpt-5.6-sol.agentRuntime.id="aurotrone"',
+          : 'Retained agents.list.primary.models.openai/gpt-5.6-sol.agentRuntime.id="max"',
       );
     } else {
       expect(plan.warnings).toEqual([]);
@@ -299,13 +299,13 @@ it.each([
   ["win32", ["cmd.exe", "/d", "/s", "/c"]],
 ] as const)("converts legacy agent command prompts on %s", (platform, shell) => {
   const command =
-    "cd /home/aurotrone/.razor/quant && ./scripts/system/run_position_control.sh --write-card --silent-token NO_REPLY";
+    "cd /home/max/.razor/quant && ./scripts/system/run_position_control.sh --write-card --silent-token NO_REPLY";
   const { job, result } = withMockedPlatform(platform, () =>
     normalizeLegacy({
       sessionTarget: "isolated",
       payload: {
         kind: "agentTurn",
-        message: `Command to run:\n- command: ${command}\n- workdir: /home/aurotrone/.razor/quant\n- timeout: 840`,
+        message: `Command to run:\n- command: ${command}\n- workdir: /home/max/.razor/quant\n- timeout: 840`,
         toolsAllow: ["group:runtime"],
         lightContext: true,
         timeoutSeconds: 900,
@@ -323,7 +323,7 @@ it.each([
     payload: {
       kind: "command",
       argv: [...shell, command],
-      cwd: "/home/aurotrone/.razor/quant",
+      cwd: "/home/max/.razor/quant",
       timeoutSeconds: 900,
     },
   });

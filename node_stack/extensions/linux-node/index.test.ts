@@ -1,24 +1,24 @@
 import type {
-  AurotronePluginApi,
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeInvokePolicy,
-} from "aurotrone/plugin-sdk/plugin-entry";
+  MaxPluginApi,
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeInvokePolicy,
+} from "max/plugin-sdk/plugin-entry";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 
 describe("linux-node plugin registration", () => {
   it("registers node-host commands and preserves explicit arming for capture", () => {
-    const commands: AurotronePluginNodeHostCommand[] = [];
-    const policies: AurotronePluginNodeInvokePolicy[] = [];
+    const commands: MaxPluginNodeHostCommand[] = [];
+    const policies: MaxPluginNodeInvokePolicy[] = [];
     plugin.register({
       pluginConfig: {
         notify: { enabled: true },
         camera: { enabled: true },
         location: { enabled: true },
       },
-      registerNodeHostCommand: (command: AurotronePluginNodeHostCommand) => commands.push(command),
-      registerNodeInvokePolicy: (policy: AurotronePluginNodeInvokePolicy) => policies.push(policy),
-    } as unknown as AurotronePluginApi);
+      registerNodeHostCommand: (command: MaxPluginNodeHostCommand) => commands.push(command),
+      registerNodeInvokePolicy: (policy: MaxPluginNodeInvokePolicy) => policies.push(policy),
+    } as unknown as MaxPluginApi);
 
     expect(commands.map((command) => command.command)).toEqual([
       "system.notify",

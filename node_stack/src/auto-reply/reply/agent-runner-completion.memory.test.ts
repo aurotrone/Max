@@ -12,7 +12,7 @@ import {
   getSessionControllerOperation,
 } from "../../sessions/session-controller.js";
 import { captureSessionTarget } from "../../sessions/session-controller.lifecycle.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { withAgentTurnCompletion } from "./agent-runner-completion.js";
 
 const memoryIO = await vi.hoisted(
@@ -24,9 +24,9 @@ vi.mock("node:worker_threads", memoryIO.worker("Memory turn completion allocated
 const scope = {
   agentId: "main",
   sessionKey: "agent:main:dashboard:incognito-completion",
-  storePath: resolveIncognitoAurotroneAgentSqlitePath({
+  storePath: resolveIncognitoMaxAgentSqlitePath({
     agentId: "main",
-    env: { AUROTRONE_STATE_DIR: "/synthetic/turn-completion" },
+    env: { MAX_STATE_DIR: "/synthetic/turn-completion" },
   }),
 };
 const target = captureSessionTarget({ ...scope, storeScope: scope.storePath });

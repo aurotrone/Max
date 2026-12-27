@@ -52,7 +52,7 @@ assert.ok(
 const collectGarbage = global.gc;
 assert.ok(collectGarbage, "Run with --expose-gc");
 const root = path.resolve(values["state-dir"]);
-const config = path.join(root, "aurotrone.json");
+const config = path.join(root, "max.json");
 const now = Date.UTC(2026, 9, 25);
 let fixture:
   | Awaited<ReturnType<typeof import("./team-shape-fixture.ts").generateTeamShapeFixture>>
@@ -92,7 +92,7 @@ if (values["team-shape"]) {
   writeFileSync(config, JSON.stringify({ plugins: { enabled: false } }));
   process.env = {
     ...createGatewayBenchEnv(path.join(root, "home"), config, { startupTrace: false }),
-    AUROTRONE_STATE_DIR: root,
+    MAX_STATE_DIR: root,
   };
 }
 const memory = await import("../../src/agents/subagents/registry/subagent-registry-memory.js");
@@ -635,11 +635,11 @@ try {
   }
   memory.subagentRuns.clear();
   if (fixture) {
-    const { closeAurotroneAgentDatabasesAsync } =
-      await import("../../src/state/aurotrone-agent-db.js");
-    const { closeAurotroneStateDatabaseAsync } =
-      await import("../../src/state/aurotrone-state-db.js");
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    const { closeMaxAgentDatabasesAsync } =
+      await import("../../src/state/max-agent-db.js");
+    const { closeMaxStateDatabaseAsync } =
+      await import("../../src/state/max-state-db.js");
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
   }
 }

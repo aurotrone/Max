@@ -26,7 +26,7 @@ import {
 import { validateReviewArtifacts } from "./review-artifacts.mjs";
 import { worktreeEntry } from "./review-transition-state.mjs";
 
-const executable = process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git";
+const executable = process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git";
 const bindingPath = ".local/prepare-baseline.json";
 const signingRequestPath = (oid) => `.local/prepare-baseline-signing.${oid}.json`;
 const oidPattern = /^[a-f0-9]{40}$/u;
@@ -432,7 +432,7 @@ async function materialize(source, baseline, resolutions, manifestPath) {
   );
   const readInputs = mergeInputReader(plans, supplied);
   const retained = [];
-  const directory = fs.mkdtempSync(join(tmpdir(), "aurotrone-pr-baseline-"));
+  const directory = fs.mkdtempSync(join(tmpdir(), "max-pr-baseline-"));
   const env = { ...process.env, GIT_INDEX_FILE: join(directory, "index") };
   const indexGit = (args, options = {}) => git(args, { env, ...options });
   const indexUpdates = [];
@@ -799,7 +799,7 @@ function proofHostedHead(pr, source, archive) {
       `set -euo pipefail
 source "$1/prepare-core.sh"
 source "$1/push.sh"
-pr_git() { "\${AUROTRONE_PR_GIT:-\${GIT_EXEC:-git}}" "$@"; }
+pr_git() { "\${MAX_PR_GIT:-\${GIT_EXEC:-git}}" "$@"; }
 source "$2/prep-context.env"
 resolve_baseline_publication_target "$3" "$4" "$2"
 printf '%s' "$PREP_PUBLICATION_LEASE_SHA"`,

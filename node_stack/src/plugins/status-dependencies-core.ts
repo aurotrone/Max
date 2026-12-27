@@ -3,7 +3,7 @@ import path from "node:path";
 import { readRootJsonObjectSync } from "../infra/json-files.js";
 import type { PluginDiagnostic } from "./manifest-types.js";
 import { isPathInside, safeRealpathSync } from "./path-safety.js";
-import { auditAurotronePeerDependencyLinkSync } from "./plugin-peer-link.js";
+import { auditMaxPeerDependencyLinkSync } from "./plugin-peer-link.js";
 import type {
   PluginDependencyEntry,
   PluginDependencySpecMap,
@@ -194,7 +194,7 @@ export function buildManagedPluginDependencyStatus(params: {
   optionalDependencies?: PluginDependencySpecMap;
 }): PluginDependencyStatus {
   const status = buildPluginDependencyStatus(params);
-  if (!status.dependencies.some((entry) => entry.name === "aurotrone")) {
+  if (!status.dependencies.some((entry) => entry.name === "max")) {
     return status;
   }
 
@@ -202,15 +202,15 @@ export function buildManagedPluginDependencyStatus(params: {
   const boundaryRoot = safeRealpathSync(params.dependencyRootDir);
   let hostInstalled = false;
   if (rootDir && boundaryRoot && isPathInside(boundaryRoot, rootDir)) {
-    hostInstalled = auditAurotronePeerDependencyLinkSync({ packageDir: rootDir }) === null;
+    hostInstalled = auditMaxPeerDependencyLinkSync({ packageDir: rootDir }) === null;
   }
   const dependencies = status.dependencies.map((entry) =>
-    entry.name === "aurotrone"
+    entry.name === "max"
       ? {
           ...entry,
           installed: hostInstalled,
           resolvedPath: hostInstalled
-            ? path.join(params.rootDir, "node_modules", "aurotrone")
+            ? path.join(params.rootDir, "node_modules", "max")
             : undefined,
         }
       : entry,
@@ -232,8 +232,8 @@ export function pluginInstallIncompleteDiagnostic(
 ): PluginDiagnostic {
   const fixHint =
     installId === null
-      ? "Restore the plugin at its configured local path, then run `aurotrone doctor --fix`."
-      : `Run \`aurotrone plugins install ${installId} --force\` to reinstall the plugin.`;
+      ? "Restore the plugin at its configured local path, then run `max doctor --fix`."
+      : `Run \`max plugins install ${installId} --force\` to reinstall the plugin.`;
   return {
     level: "error",
     pluginId,

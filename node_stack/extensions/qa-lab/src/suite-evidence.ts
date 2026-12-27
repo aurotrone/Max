@@ -83,7 +83,7 @@ export async function createQaSuiteEvidenceInvocation(
     const runtimeIdentity: QaEvidenceIdentity | null = observed
       ? {
           source: { ref: null, integrity: null },
-          runtime: { id: "aurotrone", version: observed.version },
+          runtime: { id: "max", version: observed.version },
           package: null,
           protocol: `gateway:${observed.protocol}`,
           accountRef: null,
@@ -145,7 +145,7 @@ export async function createQaSuiteEvidenceInvocation(
       generatedAt: new Date().toISOString(),
       env: {
         ...process.env,
-        ...(launch.source.ref ? { AUROTRONE_QA_REF: launch.source.ref } : {}),
+        ...(launch.source.ref ? { MAX_QA_REF: launch.source.ref } : {}),
       },
       primaryModel: context.primaryModel,
       providerMode: context.providerMode,

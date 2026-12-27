@@ -188,10 +188,10 @@ async function run() {
     const anchor = openNodeSqliteDatabase(":memory:");
     databases.push(anchor);
     anchor.exec(
-      "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL CHECK (engine = 'postgres'), schema TEXT NOT NULL)",
+      "CREATE TABLE max_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL CHECK (engine = 'postgres'), schema TEXT NOT NULL)",
     );
     anchor
-      .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
+      .prepare("INSERT INTO max_engine_anchor VALUES (?, 'postgres', ?)")
       .run(common.storeId, destination.namespace);
     const admitted = withEngineStoreAdmission(() =>
       openPortStore(

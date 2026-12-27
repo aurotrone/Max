@@ -97,10 +97,10 @@ const env = {
   ...process.env,
   GIT_COMMIT: sha,
   GIT_SHA: sha,
-  AUROTRONE_BUILD_TIMESTAMP: manifest.buildTimestamp,
+  MAX_BUILD_TIMESTAMP: manifest.buildTimestamp,
   XCODE_XCCONFIG_FILE: path.join(root, "apps/ios/build/AppStoreRelease.xcconfig"),
-  AUROTRONE_WATCH_RTC_CACHE_DIR: path.join(output, "watch-rtc-cache"),
-  AUROTRONE_IOS_COMPILATION_CACHE_DIR: path.join(output, "compilation-cache"),
+  MAX_WATCH_RTC_CACHE_DIR: path.join(output, "watch-rtc-cache"),
+  MAX_IOS_COMPILATION_CACHE_DIR: path.join(output, "compilation-cache"),
 };
 delete env.OPENAI_API_KEY;
 delete env.OP_SERVICE_ACCOUNT_TOKEN;
@@ -171,9 +171,9 @@ async function archive(label) {
       "--",
       "xcodebuild",
       "-project",
-      "apps/ios/Aurotrone.xcodeproj",
+      "apps/ios/Max.xcodeproj",
       "-scheme",
-      "Aurotrone",
+      "Max",
       "-configuration",
       "Release",
       "-showBuildTimingSummary",
@@ -189,7 +189,7 @@ async function archive(label) {
       path.join(output, "package-cache"),
       "COMPILATION_CACHE_ENABLE_CACHING=YES",
       "COMPILATION_CACHE_ENABLE_DIAGNOSTIC_REMARKS=YES",
-      `COMPILATION_CACHE_CAS_PATH=${env.AUROTRONE_IOS_COMPILATION_CACHE_DIR}`,
+      `COMPILATION_CACHE_CAS_PATH=${env.MAX_IOS_COMPILATION_CACHE_DIR}`,
       "CODE_SIGNING_ALLOWED=NO",
       "clean",
       "archive",
@@ -294,7 +294,7 @@ try {
     "utf8",
   );
   assert(
-    versionSettings.includes(`AUROTRONE_BUILD_TIMESTAMP = ${manifest.buildTimestamp}`),
+    versionSettings.includes(`MAX_BUILD_TIMESTAMP = ${manifest.buildTimestamp}`),
     "Preparation changed the frozen build timestamp.",
   );
   const preparedInputs = createHash("sha256");
@@ -302,7 +302,7 @@ try {
     "apps/ios/build/Version.xcconfig",
     "apps/ios/build/AppStoreRelease.xcconfig",
     "apps/ios/SwiftSources.input.xcfilelist",
-    "apps/ios/Aurotrone.xcodeproj/project.pbxproj",
+    "apps/ios/Max.xcodeproj/project.pbxproj",
   ]) {
     preparedInputs.update(input).update(fs.readFileSync(path.join(root, input)));
   }

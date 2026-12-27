@@ -1,4 +1,4 @@
-import { sha256HexPrefixCore } from "@aurotrone/normalization-core/node-crypto";
+import { sha256HexPrefixCore } from "@max/normalization-core/node-crypto";
 import { copyChannelSourceTurnContext } from "../../auto-reply/reply/source-turn-id.js";
 import { readRuntimeConfig } from "../../config/runtime-snapshot.js";
 import { hasInternalHookListeners } from "../../hooks/internal-hooks.js";
@@ -50,7 +50,7 @@ import {
 import { resolveRunCensusTrigger } from "../run-census-trigger.js";
 import type { SystemAgentToolOptions } from "../tools/system-agent-tool.js";
 import { copyCoreTtsAttemptResultProvenance } from "../tools/tts-tool-result-provenance.js";
-import { createAurotroneAgentHarness, isBuiltInAurotroneAgentHarness } from "./builtin-aurotrone.js";
+import { createMaxAgentHarness, isBuiltInMaxAgentHarness } from "./builtin-max.js";
 import {
   resolveContextEngineCompletionRuntimeContext,
   runWithContextEngineAssemblyAttempt,
@@ -144,8 +144,8 @@ export function selectAgentHarnessForPreparedModelProviders(
     return first?.harness ?? selectAgentHarness(selectionParams);
   }
   return (
-    decisions.find((decision) => decision.selectedHarnessId === "aurotrone")?.harness ??
-    createAurotroneAgentHarness()
+    decisions.find((decision) => decision.selectedHarnessId === "max")?.harness ??
+    createMaxAgentHarness()
   );
 }
 
@@ -155,7 +155,7 @@ function selectAgentHarnessDecision(
   const selection = resolveAgentHarnessSelectionDecision(params);
   return {
     ...selection,
-    harness: selection.builtIn ? createAurotroneAgentHarness() : selection.harness,
+    harness: selection.builtIn ? createMaxAgentHarness() : selection.harness,
   };
 }
 
@@ -171,9 +171,9 @@ export async function runAgentHarnessSettledTurnFinalization(
     throw new Error(`Agent harness ${harness.id} cannot safely finalize a settled tool turn.`);
   }
   if (internalParams.systemAgentTool && !isSystemAgentOnlyAllowlist(internalParams.toolsAllow)) {
-    throw new Error('Aurotrone host authority requires toolsAllow: ["aurotrone"]');
+    throw new Error('Max host authority requires toolsAllow: ["max"]');
   }
-  const builtIn = isBuiltInAurotroneAgentHarness(harness);
+  const builtIn = isBuiltInMaxAgentHarness(harness);
   const operatorAuthority = assertHarnessModelPolicySupport(harness, params);
   const modelExecution = builtIn
     ? undefined
@@ -251,7 +251,7 @@ export async function runAgentHarnessAttempt(
     nativeSessionRuntime?.auth === "native"
       ? {
           ...buildAgentHarnessSelectionDecision({
-            harness: isBuiltInAurotroneAgentHarness(nativeSessionRuntime.harness)
+            harness: isBuiltInMaxAgentHarness(nativeSessionRuntime.harness)
               ? undefined
               : nativeSessionRuntime.harness,
             policy: { runtime: nativeSessionRuntime.harness.id, runtimeSource: "model" },
@@ -406,7 +406,7 @@ export async function runAgentHarnessAttempt(
     };
   }
   if (internalParams.systemAgentTool && !isSystemAgentOnlyAllowlist(internalParams.toolsAllow)) {
-    throw new Error('Aurotrone host authority requires toolsAllow: ["aurotrone"]');
+    throw new Error('Max host authority requires toolsAllow: ["max"]');
   }
   const ringZeroTools = internalParams.systemAgentTool
     ? [
@@ -469,8 +469,8 @@ export async function runAgentHarnessAttempt(
     const run = (execute: typeof runPreparedAttempt) =>
       runAgentHarnessOperation(harness, params, () =>
         runWithAgentRingZeroTools(ringZeroTools, async () => {
-          const hostAurotroneAuthority =
-            isHostScopedAgentToolActive("aurotrone") &&
+          const hostMaxAuthority =
+            isHostScopedAgentToolActive("max") &&
             isSystemAgentOnlyAllowlist(pluginAttempt.params.toolsAllow);
           let nativePermissions = await assertAgentHarnessExecutionEnvironment(harness, params);
           const assertActive = resolveAdmittedRunActiveAssertion(
@@ -528,7 +528,7 @@ export async function runAgentHarnessAttempt(
                 },
               );
           const effectiveAttemptParams =
-            hostAurotroneAuthority && preparedParams.pluginHarnessToolPolicyRestricted
+            hostMaxAuthority && preparedParams.pluginHarnessToolPolicyRestricted
               ? { ...preparedParams, pluginHarnessToolPolicyRestricted: false }
               : preparedParams;
           const preparedToolPolicies = toolPolicies;
@@ -650,7 +650,7 @@ function assertHarnessModelPolicySupport(
 ) {
   const authority = readRunOperatorAuthority(params);
   assertParticipationRuntime(authority?.participationCeiling, harness.id);
-  const error = !isBuiltInAurotroneAgentHarness(harness)
+  const error = !isBuiltInMaxAgentHarness(harness)
     ? resolveAgentHarnessOperatorPolicyError(harness, authority)
     : undefined;
   if (error) {
@@ -664,7 +664,7 @@ async function runAgentHarnessOperation<T>(
   params: NativeAwareEmbeddedRunAttemptParams,
   execute: () => Promise<T>,
 ): Promise<T> {
-  const builtIn = isBuiltInAurotroneAgentHarness(harness);
+  const builtIn = isBuiltInMaxAgentHarness(harness);
   if (!builtIn) {
     await prepareActiveNodeContext(readRunOperatorAuthority(params)?.profileId);
   }
@@ -677,7 +677,7 @@ async function runAgentHarnessOperation<T>(
     return await runWithDiagnosticTraceContext(harnessTrace, execute);
   } catch (error) {
     if (!builtIn) {
-      log.warn(`${harness.label} failed; not falling back to embedded Aurotrone backend`, {
+      log.warn(`${harness.label} failed; not falling back to embedded Max backend`, {
         harnessId: harness.id,
         provider: params.provider,
         modelId: params.modelId,
@@ -690,7 +690,7 @@ async function runAgentHarnessOperation<T>(
 
 function withoutPluginHarnessPrivateState(
   params: EmbeddedRunAttemptInternalParams<NativeAwareEmbeddedRunAttemptParams> & {
-    __aurotroneSourceReplyDeliveryRuntime?: unknown;
+    __maxSourceReplyDeliveryRuntime?: unknown;
   },
 ) {
   const {
@@ -712,7 +712,7 @@ function withoutPluginHarnessPrivateState(
     inputAttachmentMedia: _inputAttachmentMedia,
     supportsTurnScopedToolRestrictions: _supportsTurnScopedToolRestrictions,
     prepareContinuationRetryCount: _prepareContinuationRetryCount,
-    __aurotroneSourceReplyDeliveryRuntime: _sourceReplyDeliveryRuntime,
+    __maxSourceReplyDeliveryRuntime: _sourceReplyDeliveryRuntime,
     ...pluginParams
   } = params;
   return pluginParams;

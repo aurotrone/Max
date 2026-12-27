@@ -5,7 +5,7 @@ import type { HelloOk } from "../../packages/gateway-protocol/src/index.js";
 import { withinTest, withTestTimeout } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   loadOrCreateDeviceIdentity,
   publicKeyRawBase64UrlFromPem,
@@ -23,7 +23,7 @@ import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-l
 import { createDeferredCore } from "../shared/deferred.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
 import { setTestEnvValue } from "../test-utils/env.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { captureGatewayAuthPolicy, captureGatewayCredentialAuthPolicy } from "./auth-policy.js";
 import { GatewayClient, type GatewayClientOptions } from "./client.js";
@@ -33,31 +33,31 @@ import { resolveSharedGatewaySessionGeneration } from "./server/ws-shared-genera
 
 const OLD_TOKEN = "shared-token-old";
 const NEW_TOKEN = "shared-token-new";
-const SECRET_REF_TOKEN_ID = "AUROTRONE_SHARED_AUTH_ROTATION_SECRET_REF";
-type ConfigSnapshot = { hash: string; config: AurotroneConfig };
+const SECRET_REF_TOKEN_ID = "MAX_SHARED_AUTH_ROTATION_SECRET_REF";
+type ConfigSnapshot = { hash: string; config: MaxConfig };
 type ConfigAck = { hash: string; sentinel: { payload: { stats: { requiresRestart: boolean } } } };
 
 describe("gateway shared auth rotation", () => {
-  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+  let state: Awaited<ReturnType<typeof createMaxTestState>>;
   let server: Awaited<ReturnType<typeof startGatewayServerCore>> | undefined;
   let port: number;
   const clients: GatewayClient[] = [];
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       label: "shared-auth-rotation",
       env: {
-        AUROTRONE_GATEWAY_TOKEN: undefined,
-        AUROTRONE_GATEWAY_PASSWORD: undefined,
+        MAX_GATEWAY_TOKEN: undefined,
+        MAX_GATEWAY_PASSWORD: undefined,
         [SECRET_REF_TOKEN_ID]: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_PROVIDERS: "1",
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_TEST_MINIMAL_GATEWAY: "0",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_PROVIDERS: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
       },
     });
     port = await getFreePort();
@@ -80,7 +80,7 @@ describe("gateway shared auth rotation", () => {
   async function startGateway(
     token: GatewayAuthConfig["token"] = OLD_TOKEN,
     readerEnabled = false,
-    overrides?: AurotroneConfig["gateway"],
+    overrides?: MaxConfig["gateway"],
   ) {
     await state.writeConfig({
       gateway: {
@@ -150,7 +150,7 @@ describe("gateway shared auth rotation", () => {
     const identity = loadOrCreateDeviceIdentity({
       path: state.path("device-identity", "client", "credentials.sqlite"),
     });
-    const clientName = params.browserClient ? "aurotrone-control-ui" : "test";
+    const clientName = params.browserClient ? "max-control-ui" : "test";
     const mode = params.browserClient ? "webchat" : "test";
     const pending = await requestDevicePairing({
       deviceId: identity.deviceId,
@@ -255,7 +255,7 @@ describe("gateway shared auth rotation", () => {
     await fs.writeFile(source, marker);
     const media = async (query: Record<string, string>, token?: string) => {
       const response = await fetch(
-        `http://127.0.0.1:${port}/__aurotrone__/assistant-media?` +
+        `http://127.0.0.1:${port}/__max__/assistant-media?` +
           new URLSearchParams({ source, ...query }).toString(),
         { headers: token ? { authorization: "Bearer " + token } : {} },
       );
@@ -348,7 +348,7 @@ describe("gateway shared auth rotation", () => {
       const pending = await requestDevicePairing({
         deviceId: identity.deviceId,
         publicKey: publicKeyRawBase64UrlFromPem(identity.publicKeyPem),
-        clientId: "aurotrone-control-ui",
+        clientId: "max-control-ui",
         clientMode: "webchat",
         role: "operator",
         scopes,
@@ -380,7 +380,7 @@ describe("gateway shared auth rotation", () => {
         throw new Error("expected personal device credential");
       }
       const replay = await connect({
-        clientName: "aurotrone-control-ui",
+        clientName: "max-control-ui",
         mode: "webchat",
         deviceIdentity: identity,
         deviceToken: deviceAuthTokenForWire(credential),
@@ -404,7 +404,7 @@ describe("gateway shared auth rotation", () => {
       await replay.client.stopAndWait();
       if (removed === "replay") {
         const remaining = await connect({
-          clientName: "aurotrone-control-ui",
+          clientName: "max-control-ui",
           mode: "webchat",
           deviceIdentity: identity,
           deviceToken: deviceAuthTokenForWire(credential),

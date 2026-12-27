@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { isGatewayProtocolResponseError } from "../../../packages/gateway-client/src/protocol-request.js";
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/gateway-error-codes.js";
 import type { ReplyPayload } from "../../auto-reply/reply-payload.js";
@@ -17,7 +17,7 @@ import type { DurableMessageSendIntent } from "../../channels/message/types.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import type { ChannelPollResult } from "../../channels/plugins/types.public.js";
 import { createChannelPartialDeliveryError } from "../../channels/turn/partial-delivery-error.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizePollInput } from "../../polls.js";
 import { createLazyRuntimeModule } from "../../shared/lazy-runtime.js";
 import { GATEWAY_CLIENT_NAMES, normalizeMessageChannel } from "../../utils/message-channel.js";
@@ -119,7 +119,7 @@ type MessageSendParams = Pick<
     threadId?: string | number;
     dryRun?: boolean;
     payloads?: ReplyPayload[];
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     gateway?: OutboundMessageGatewayOptionsInput;
     idempotencyKey?: string;
     /** @internal Channel plugin already selected and bootstrapped by the caller. */
@@ -248,7 +248,7 @@ export async function callMessageGateway<T>(params: {
   }
 }
 
-async function resolveMessageConfig(cfg?: AurotroneConfig): Promise<AurotroneConfig> {
+async function resolveMessageConfig(cfg?: MaxConfig): Promise<MaxConfig> {
   if (cfg) {
     return cfg;
   }
@@ -258,7 +258,7 @@ async function resolveMessageConfig(cfg?: AurotroneConfig): Promise<AurotroneCon
 
 async function resolveDirectMessageTarget(
   params: Pick<MessageSendParams, "to" | "accountId">,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channel: ChannelPlugin["id"],
   plugin: ChannelPlugin,
 ) {
@@ -281,7 +281,7 @@ async function resolveSendChannel(
     MessageSendParams,
     "channel" | "preparedPlugin" | "gateway" | "gatewayOwnedDelivery" | "dryRun"
   >,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ) {
   const plugin = params.preparedPlugin;
   const channel = plugin?.id ?? normalizeMessageChannel(params.channel);

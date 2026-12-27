@@ -1,6 +1,6 @@
-import { parseLocalSchemaRefPointer } from "@aurotrone/normalization-core/json-schema";
-import { parseStrictFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { parseLocalSchemaRefPointer } from "@max/normalization-core/json-schema";
+import { parseStrictFiniteNumber } from "@max/normalization-core/number-coercion";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
 import { Compile } from "typebox/compile";
 import type { TLocalizedValidationError } from "typebox/error";
 import { CheckContext, CheckSchema, Pointer, Stack } from "typebox/schema";

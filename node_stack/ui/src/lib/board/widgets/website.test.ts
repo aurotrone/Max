@@ -18,7 +18,7 @@ function widget(url: string): BoardWidget {
 }
 
 async function mount(url: string, active = true) {
-  const element = document.createElement("aurotrone-website-widget");
+  const element = document.createElement("max-website-widget");
   element.widget = widget(url);
   element.active = active;
   document.body.append(element);
@@ -71,7 +71,7 @@ describe("website dashboard widget", () => {
     const element = await mount(url);
     expect(element.querySelector("iframe")).toBeNull();
     expect(element.querySelector('[role="alert"]')?.textContent).toContain(
-      "Gateway and Aurotrone pages can’t be embedded in a website widget.",
+      "Gateway and Max pages can’t be embedded in a website widget.",
     );
     expect(element.querySelector("a")?.href).toBe(url);
     element.widget = widget("https://external.example/dashboard");

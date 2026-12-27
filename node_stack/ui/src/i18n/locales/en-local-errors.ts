@@ -24,7 +24,7 @@ const enLocalErrors = {
     permissionDenied:
       "Notifications are blocked. Allow notifications in this site’s browser permissions.",
   },
-  nativeDeviceEditError: "Aurotrone couldn’t confirm that the app saved this setting.",
+  nativeDeviceEditError: "Max couldn’t confirm that the app saved this setting.",
 } satisfies TranslationMap;
 
 export const registerLocalErrorsEnglish = Object.assign(

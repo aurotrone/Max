@@ -1,7 +1,7 @@
 ---
-summary: "Pointer to the generated Aurotrone plugin reference pages"
+summary: "Pointer to the generated Max plugin reference pages"
 read_when:
-  - You need a reference page for a specific Aurotrone plugin
+  - You need a reference page for a specific Max plugin
   - You are auditing plugin docs coverage
 title: "Plugin reference"
 ---
@@ -9,7 +9,7 @@ title: "Plugin reference"
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. -->
 
-This section holds one reference page for each Aurotrone plugin. Each page states
+This section holds one reference page for each Max plugin. Each page states
 the package, the install route, and the surface the plugin adds.
 
 This page is a pointer, not the index. The browsable list of all
@@ -19,8 +19,8 @@ and description.
 
 ## How this page is built
 
-Aurotrone generates this page from the top-level
-`extensions/*/aurotrone.plugin.json` manifests. Package metadata enriches
+Max generates this page from the top-level
+`extensions/*/max.plugin.json` manifests. Package metadata enriches
 entries when `package.json` is present. Regenerate the page with:
 
 ```bash

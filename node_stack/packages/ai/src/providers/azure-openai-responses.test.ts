@@ -108,7 +108,7 @@ describe("azure-openai-responses", () => {
       description: name,
       parameters: Type.Object({}),
     }));
-    await run({ aurotroneCodeModeToolSurface: true }, { ...context, tools });
+    await run({ maxCodeModeToolSurface: true }, { ...context, tools });
     expect(requests).toHaveLength(1);
     expect(requests[0]?.body).toMatchObject({
       tools: ["computer", "exec", "wait"].map((name) => ({ type: "function", name })),

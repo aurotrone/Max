@@ -1,15 +1,15 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   getSessionBindingService,
   inspectRuntimeConversationBindingRoute,
   resolveConfiguredBindingRoute,
   type ConfiguredBindingRouteResult,
-} from "aurotrone/plugin-sdk/conversation-binding-runtime";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/conversation-binding-runtime";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
 import { resolveIMessageInboundConversationId } from "./conversation-id.js";
 
 export async function resolveIMessageConversationRoute(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   isGroup: boolean;
   peerId: string;

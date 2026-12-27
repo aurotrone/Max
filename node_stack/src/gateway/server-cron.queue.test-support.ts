@@ -4,7 +4,7 @@ import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { onTimer as onCronTimer } from "../cron/service/timer.test-support.js";
 import { loadCronStore } from "../cron/store.js";
 import { cronStoreKey } from "../cron/store/key.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -47,7 +47,7 @@ export function registerGatewayCronQueueTests(h: GatewayCronQueueTestHarness) {
         reason: "not-due",
       });
       expect(h.runCronIsolatedAgentTurnMock).not.toHaveBeenCalled();
-      const skipped = openAurotroneStateDatabase()
+      const skipped = openMaxStateDatabase()
         .db.prepare(
           "SELECT status, error_text FROM cron_run_receipts WHERE store_key = ? AND job_id = ? ORDER BY started_at_ms DESC LIMIT 1",
         )
@@ -72,7 +72,7 @@ export function registerGatewayCronQueueTests(h: GatewayCronQueueTestHarness) {
     const cfg = h.createCronConfig("server-cron-activation-write-failure");
     const state = h.loadCronService(cfg, { scheduler: createTestGatewayScheduler(clock.clock) });
     const cronState = h.getCronState(state);
-    const database = openAurotroneStateDatabase().db;
+    const database = openMaxStateDatabase().db;
     cleanup.defer(() => {
       state.cron.stop();
       vi.useRealTimers();

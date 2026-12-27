@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import type { GatewayProbeServerSummary } from "../gateway/probe.js";
 import {
@@ -94,7 +94,7 @@ function renderStatusReport(run: UpdateRunRecord, opts: StatusReportOptions = {}
         : targetIdentityUnavailable
           ? `Gateway is still serving ${current}; the intended build for ${target} is unverified`
           : `Gateway is still serving ${current}; the update to ${target} did not complete`;
-    headline += `\n${detail} — run \`aurotrone update\`.`;
+    headline += `\n${detail} — run \`max update\`.`;
   }
   return {
     ...report,

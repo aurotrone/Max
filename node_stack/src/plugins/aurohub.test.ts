@@ -106,7 +106,7 @@ const npmDownload = {
   auropackHeaderSha256: DEMO_AUROPACK_SHA256,
   ...npmProvenance,
 };
-const manifestFile = auroHubArchiveFile("aurotrone.plugin.json", '{"id":"demo"}');
+const manifestFile = auroHubArchiveFile("max.plugin.json", '{"id":"demo"}');
 const artifactPath = "/api/v1/packages/demo/versions/2026.3.22/artifact";
 const archiveEntryError = "AuroHub archive fallback verification rejected the downloaded archive: ";
 const inventoryError =
@@ -137,7 +137,7 @@ async function mockArchive(
   } = {},
 ) {
   const entries = { ...params.entries };
-  entries["aurotrone.plugin.json"] ??= '{"id":"demo"}';
+  entries["max.plugin.json"] ??= '{"id":"demo"}';
   const archive = await createAuroHubArchive(entries);
   mockVersion({
     files:
@@ -154,7 +154,7 @@ async function mockArchive(
 function mockSecurity(
   trust: Record<string, unknown>,
   releaseVersion = "2026.3.22",
-  overview = "The plugin can modify local Aurotrone state.",
+  overview = "The plugin can modify local Max state.",
 ) {
   mocks.fetchDetail.mockResolvedValue(
     auroHubPackageDetail({ channel: "community", isOfficial: false }),
@@ -195,7 +195,7 @@ beforeEach(() => {
   mocks.installExtracted.mockResolvedValue({
     ok: true,
     pluginId: "demo",
-    targetDir: "/tmp/aurotrone/plugins/demo",
+    targetDir: "/tmp/max/plugins/demo",
     version: "2026.3.22",
   });
   mocks.installArchive.mockImplementation(
@@ -207,10 +207,10 @@ beforeEach(() => {
       }
       return await withExtractedArchiveRoot({
         archivePath: params.archivePath,
-        tempDirPrefix: "aurotrone-aurohub-test-",
+        tempDirPrefix: "max-aurohub-test-",
         timeoutMs: 10_000,
         verification: params.verification,
-        rootMarkers: ["aurotrone.plugin.json", "SKILL.md"],
+        rootMarkers: ["max.plugin.json", "SKILL.md"],
         onExtracted: mocks.installExtracted,
       });
     },
@@ -295,7 +295,7 @@ it.each([
   mocks.installArchive.mockResolvedValueOnce({
     ok: true,
     pluginId: "demo-runtime",
-    targetDir: "/tmp/aurotrone/plugins/demo-runtime",
+    targetDir: "/tmp/max/plugins/demo-runtime",
     version: "2026.3.22",
   });
   const result = await installDemo();
@@ -329,7 +329,7 @@ it("passes custom-registry provenance and authority to consent", async () => {
   const onBeforePluginArtifactCommit = vi.fn();
   const artifact = {
     pluginId: "demo",
-    stagedArtifactDir: "/tmp/aurotrone/plugins/demo",
+    stagedArtifactDir: "/tmp/max/plugins/demo",
     mode: "install" as const,
   };
   mocks.installArchive.mockImplementationOnce(
@@ -339,7 +339,7 @@ it("passes custom-registry provenance and authority to consent", async () => {
     }) => {
       await params.onPluginArtifactAccept(artifact);
       await params.onBeforePluginArtifactCommit(artifact);
-      return { ok: true, pluginId: "demo", targetDir: "/tmp/aurotrone/plugins/demo" };
+      return { ok: true, pluginId: "demo", targetDir: "/tmp/max/plugins/demo" };
     },
   );
   const result = await installDemo({
@@ -633,7 +633,7 @@ it.each([
     "2026.6.10",
     "2026.6.8",
     "absent",
-    "Upgrade Aurotrone or choose an explicit compatible plugin version.",
+    "Upgrade Max or choose an explicit compatible plugin version.",
   ],
 ] as const)("compatibility: %s", async (_name, version, host, recovery, error) => {
   const pinned = version === "2026.6.8";
@@ -720,7 +720,7 @@ it("validates _meta.json against canonical package and resolved version metadata
   });
   expect(downloadCall().name).toBe("demo");
   expect(logger.warn).toHaveBeenCalledWith(
-    'AuroHub package "demo@2026.3.22" is missing sha256hash; falling back to files[] verification. Validated files: aurotrone.plugin.json. Validated generated metadata files present in archive: _meta.json (JSON parse plus slug/version match only).',
+    'AuroHub package "demo@2026.3.22" is missing sha256hash; falling back to files[] verification. Validated files: max.plugin.json. Validated generated metadata files present in archive: _meta.json (JSON parse plus slug/version match only).',
   );
 });
 
@@ -732,7 +732,7 @@ it.each([
   [{ sha256hash: 123 }, "has an invalid sha256hash (non-string value of type number)."],
   [{ files: [null] }, "has an invalid files[0] entry (expected an object, got null)."],
   [
-    { files: [{ path: "aurotrone.plugin.json", size: 13, sha256: "not-a-digest" }] },
+    { files: [{ path: "max.plugin.json", size: 13, sha256: "not-a-digest" }] },
     'has an invalid files[0].sha256 (value "not-a-digest" is not a 64-character hexadecimal SHA-256 digest).',
   ],
   [
@@ -740,10 +740,10 @@ it.each([
     'has an invalid files[0].path (path "../evil.txt" contains dot segments).',
   ],
   [
-    { files: [{ ...manifestFile, path: "aurotrone.plugin.json " }] },
-    'has an invalid files[0].path (path "aurotrone.plugin.json " has leading or trailing whitespace).',
+    { files: [{ ...manifestFile, path: "max.plugin.json " }] },
+    'has an invalid files[0].path (path "max.plugin.json " has leading or trailing whitespace).',
   ],
-  [{ files: [manifestFile, manifestFile] }, 'has duplicate files[] path "aurotrone.plugin.json".'],
+  [{ files: [manifestFile, manifestFile] }, 'has duplicate files[] path "max.plugin.json".'],
   [
     { files: [auroHubArchiveFile("_meta.json", '{"slug":"demo","version":"2026.3.22"}')] },
     'must not include generated file "_meta.json" in files[].',
@@ -791,7 +791,7 @@ it.each<[string, string[], number | undefined, unknown]>([
   if (mode !== undefined) {
     await setAuroHubArchiveEntryMode(archive.archivePath, "extra.txt", mode);
   }
-  const { configureFsSafeNative, getFsSafeNativeConfig } = await import("@aurotrone/fs-safe/config");
+  const { configureFsSafeNative, getFsSafeNativeConfig } = await import("@max/fs-safe/config");
   const previous = getFsSafeNativeConfig();
   configureFsSafeNative({ mode: "off" });
   onTestFinished(() => configureFsSafeNative(previous));
@@ -861,7 +861,7 @@ it.each([
 
 it("rejects fallback verification when a file hash drifts from files[] metadata", async () => {
   const archive = await mockArchive({
-    files: [{ path: "aurotrone.plugin.json", size: 13, sha256: "1".repeat(64) }],
+    files: [{ path: "max.plugin.json", size: 13, sha256: "1".repeat(64) }],
   });
   const extensionsDir = await useRealInstaller(archive.archivePath);
   const beforePersistentApply = vi.fn();
@@ -874,7 +874,7 @@ it("rejects fallback verification when a file hash drifts from files[] metadata"
 
   expectArchiveFailure(
     result,
-    `AuroHub archive contents do not match files[] metadata for "demo@2026.3.22": expected aurotrone.plugin.json to hash to ${"1".repeat(64)}, got ${sha256Hex('{"id":"demo"}')}.`,
+    `AuroHub archive contents do not match files[] metadata for "demo@2026.3.22": expected max.plugin.json to hash to ${"1".repeat(64)}, got ${sha256Hex('{"id":"demo"}')}.`,
   );
   expectUnused(beforePersistentApply, onBeforePluginArtifactCommit);
   await expect(fs.stat(extensionsDir)).rejects.toMatchObject({ code: "ENOENT" });
@@ -914,7 +914,7 @@ it("verifies the canonical installed inventory and ignores inert root records", 
     DEMO_PLUGIN_ARCHIVE_ENTRIES["index.js"],
   );
   expect(logger.warn).toHaveBeenCalledWith(
-    'AuroHub package "demo@2026.3.22" is missing sha256hash; falling back to files[] verification. Validated files: index.js, nested/extra.txt, aurotrone.plugin.json, package.json.',
+    'AuroHub package "demo@2026.3.22" is missing sha256hash; falling back to files[] verification. Validated files: index.js, nested/extra.txt, max.plugin.json, package.json.',
   );
 });
 
@@ -938,7 +938,7 @@ it.each<[(typeof errors)[keyof typeof errors], string, RejectedInstall]>([
   ],
   [
     errors.INCOMPATIBLE_PLUGIN_API,
-    'Plugin "demo" requires plugin API *, but this Aurotrone runtime exposes invalid. Upgrade Aurotrone or choose an explicit compatible plugin version.',
+    'Plugin "demo" requires plugin API *, but this Max runtime exposes invalid. Upgrade Max or choose an explicit compatible plugin version.',
     {
       host: "invalid",
       metadata: {
@@ -954,19 +954,19 @@ it.each<[(typeof errors)[keyof typeof errors], string, RejectedInstall]>([
   ],
   [
     errors.UNKNOWN_GATEWAY_VERSION,
-    'Plugin "demo" requires Aurotrone >=2026.3.22, but this host version could not be determined. Re-run from a released build or set AUROTRONE_VERSION and retry.',
+    'Plugin "demo" requires Max >=2026.3.22, but this host version could not be determined. Re-run from a released build or set MAX_VERSION and retry.',
     { host: "unknown", metadata: { compatibility: { minGatewayVersion: "2026.3.22" } } },
   ],
   [
     errors.SKILL_PACKAGE,
-    '"calendar" is a skill. Use "aurotrone skills install @aurotrone/calendar" instead.',
+    '"calendar" is a skill. Use "max skills install @max/calendar" instead.',
     {
       spec: "aurohub:calendar",
       detail: {
         name: "calendar",
         displayName: "Calendar",
         family: "skill",
-        ownerHandle: "aurotrone",
+        ownerHandle: "max",
         compatibility: undefined,
       },
       metadata: { compatibility: undefined },
@@ -1015,7 +1015,7 @@ it.each([
   mocks.parseSpec.mockReturnValueOnce({ name: "demo", version: "2026.3.22" });
   const archive = await mockArchive({ entries: DEMO_PLUGIN_ARCHIVE_ENTRIES });
   const extensionsDir = await useRealInstaller(archive.archivePath);
-  mockPackage({ verification: { tier: "source-linked", sourceRepo: "aurotrone/aurotrone" } });
+  mockPackage({ verification: { tier: "source-linked", sourceRepo: "max/Max" } });
   const { createHookRunner } = await import("./hooks.js");
   const { createMockPluginRegistry } = await import("./hooks.test-helpers.js");
   const hookRunnerGlobal = await import("./hook-runner-global.js");
@@ -1036,7 +1036,7 @@ it.each([
     baseUrl,
     config: {},
     extensionsDir,
-    env: { AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.3.22" },
+    env: { MAX_COMPATIBILITY_HOST_VERSION: "2026.3.22" },
     onInstallPolicyWarning: async () => ({ status: "approved" }),
     onBeforePluginArtifactCommit: artifactReview,
   });

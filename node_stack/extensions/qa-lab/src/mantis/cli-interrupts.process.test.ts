@@ -3,8 +3,8 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { build as esbuild } from "esbuild";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { awaitGateBeforeSettlement, withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterAll, beforeAll, expect, it } from "vitest";
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 let interruptsModuleUrl: string;
@@ -85,7 +85,7 @@ it.skipIf(process.platform === "win32").concurrent.for([
       await waitFor(ready.promise, "ready");
       expect(await waitFor(grace.promise, "shutdown grace")).toEqual({
         graceMs: 125_000,
-        type: "aurotrone:shutdown-grace",
+        type: "max:shutdown-grace",
       });
       expect(child.kill(signal)).toBe(true);
       await waitFor(cleanupStarted.promise, "cleanup-started");

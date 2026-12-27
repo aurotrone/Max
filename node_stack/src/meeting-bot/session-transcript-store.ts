@@ -1,4 +1,4 @@
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
 import { KeyedAsyncQueue } from "../plugin-sdk/keyed-async-queue.js";
 import type {
   MeetingSessionRecord,

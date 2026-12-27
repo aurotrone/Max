@@ -7,7 +7,7 @@ export function readAttachedSessionEndTranscriptSourceForTest(
   context: PluginHookSessionContext,
 ): SessionEndTranscriptSource {
   const sourceSymbol = Object.getOwnPropertySymbols(context).find(
-    (symbol) => symbol.description === "aurotrone.sessionEndTranscriptSource",
+    (symbol) => symbol.description === "max.sessionEndTranscriptSource",
   );
   if (!sourceSymbol) {
     throw new Error("session_end transcript source was not attached");

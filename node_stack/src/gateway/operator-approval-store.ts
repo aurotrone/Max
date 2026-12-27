@@ -1,11 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { serialize } from "node:v8";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   collectNestedErrorCandidates,
   extractErrorCode,
-} from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { execApprovalsPublication } from "../infra/exec-approvals-publication.js";
 import type { SqliteWorkerInputPreparation } from "../infra/sqlite-worker-broker.types.js";
 import type { SqliteWorkerStore } from "../infra/sqlite-worker-contract.js";
@@ -22,17 +22,17 @@ import {
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { resolveGlobalMap } from "../shared/global-singleton.js";
 import { createKeyedFifoLeaseRegistry } from "../shared/keyed-fifo-lease.js";
-import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/max-state-db-async-lifecycle.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
 import type {
-  AurotroneStateReadCommand,
-  AurotroneStateReadResult,
-} from "../state/aurotrone-state-read.types.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
-import type { AurotroneStateWorkerOperationOptions } from "../state/aurotrone-state-worker-contract.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+  MaxStateReadCommand,
+  MaxStateReadResult,
+} from "../state/max-state-read.types.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
+import type { MaxStateWorkerOperationOptions } from "../state/max-state-worker-contract.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import { batchStateDomainPublications } from "../state/state-domain-publication.js";
 import { prepareOperatorApprovalPendingView } from "./operator-approval-pending-view.js";
 import type {
@@ -81,15 +81,15 @@ export function isOperatorApprovalStoreOutcomeUnknown(error: unknown): boolean {
 
 type Operation = keyof OperatorApprovalWorkerOperations;
 type Options = {
-  databaseOptions?: AurotroneStateDatabaseOptions;
+  databaseOptions?: MaxStateDatabaseOptions;
   assertCurrent?: () => void;
   guard?: OperatorApprovalStoreGuard;
 };
 type Input<Key extends Operation> = OperatorApprovalWorkerOperations[Key]["input"] & Options;
 
-const leases = createKeyedFifoLeaseRegistry(Symbol.for("aurotrone.operatorApprovalStoreLeases"));
+const leases = createKeyedFifoLeaseRegistry(Symbol.for("max.operatorApprovalStoreLeases"));
 const queuedWrites = resolveGlobalMap<string, { count: number }>(
-  Symbol.for("aurotrone.operatorApprovalQueuedWrites"),
+  Symbol.for("max.operatorApprovalQueuedWrites"),
   "close-and-restart",
 );
 
@@ -105,13 +105,13 @@ function retainQueuedWrite(path: string) {
 }
 
 async function runApprovalStoreOperation<T>(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   input: unknown,
   operation: (
     scope: Pick<SqliteWorkerStore<OperatorApprovalWorkerOperations>, "execute">,
     preparation: SqliteWorkerInputPreparation,
   ) => Promise<T>,
-  options?: Omit<AurotroneStateWorkerOperationOptions, "existingOnly">,
+  options?: Omit<MaxStateWorkerOperationOptions, "existingOnly">,
   assertCurrent?: () => void,
 ): Promise<T> {
   context.admission.assertCurrent();
@@ -128,7 +128,7 @@ async function runApprovalStoreOperation<T>(
     preparation.assertCurrent();
     context.admission.assertCurrent();
     assertCurrent?.();
-    return await runAurotroneStateWorkerOperation(
+    return await runMaxStateWorkerOperation(
       context,
       (scope) => operation(scope, preparation),
       options,
@@ -145,19 +145,19 @@ function execute<Key extends Operation>(
   options?: {
     onCommitted?: (resolutionKey: string) => void;
     changesExecPolicy?: boolean;
-    context?: AurotroneStateWorkerContext;
+    context?: MaxStateWorkerContext;
     read?: {
-      command: Extract<AurotroneStateReadCommand, { type: `operatorApprovals.${string}` }>;
+      command: Extract<MaxStateReadCommand, { type: `operatorApprovals.${string}` }>;
       onCurrent?: (isCurrent: () => boolean) => void;
       project: (
-        result: AurotroneStateReadResult,
+        result: MaxStateReadResult,
       ) => OperatorApprovalWorkerOperations[Key]["output"] | undefined;
     };
   },
 ): Promise<OperatorApprovalWorkerOperations[Key]["output"]> {
   const context =
     options?.context ??
-    captureAurotroneStateWorkerContext({
+    captureMaxStateWorkerContext({
       ...databaseOptions,
       path: databaseOptions?.database?.path ?? databaseOptions?.path,
     });
@@ -333,10 +333,10 @@ export function consumeOperatorApprovalAllowOnce(params: Input<"operatorApproval
 }
 
 async function readApprovalStoreCommand(
-  context: AurotroneStateWorkerContext,
-  command: Extract<AurotroneStateReadCommand, { type: `operatorApprovals.${string}` }>,
+  context: MaxStateWorkerContext,
+  command: Extract<MaxStateReadCommand, { type: `operatorApprovals.${string}` }>,
   onCurrent?: (isCurrent: () => boolean) => void,
-): Promise<AurotroneStateReadResult> {
+): Promise<MaxStateReadResult> {
   if (
     command.type === "operatorApprovals.pending" ||
     command.type === "operatorApprovals.prepareReplay"
@@ -366,7 +366,7 @@ async function readApprovalStoreCommand(
           };
     }
   }
-  const result = await executeExistingAurotroneStateRead(
+  const result = await executeExistingMaxStateRead(
     { env: context.environment, path: context.admission.databasePath },
     command,
   );
@@ -377,11 +377,11 @@ async function readApprovalStoreCommand(
 }
 
 async function readApprovalStore<T>(
-  command: Extract<AurotroneStateReadCommand, { type: `operatorApprovals.${string}` }>,
+  command: Extract<MaxStateReadCommand, { type: `operatorApprovals.${string}` }>,
   { databaseOptions, assertCurrent, guard }: Options,
-  project: (result: AurotroneStateReadResult) => T | undefined,
+  project: (result: MaxStateReadResult) => T | undefined,
 ): Promise<T> {
-  const context = captureAurotroneStateWorkerContext({
+  const context = captureMaxStateWorkerContext({
     ...databaseOptions,
     path: databaseOptions?.database?.path ?? databaseOptions?.path,
   });
@@ -448,7 +448,7 @@ export function validateCronStandingGrant(params: CronStandingGrantLookupInput &
 }
 
 export function consumeCronStandingGrant(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   input: CronStandingGrantLookupInput & { recordUse: boolean },
   assertCurrent: () => void,
 ): Promise<ConsumeCronStandingGrantResult> {

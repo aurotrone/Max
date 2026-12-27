@@ -1,10 +1,10 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createRuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import "./bot.cleanup.test-support.js";
-import type { AurotroneConfig, PluginRuntime } from "../runtime-api.js";
+import type { MaxConfig, PluginRuntime } from "../runtime-api.js";
 import { handleFeishuMessage, type FeishuMessageEvent } from "./bot.js";
 import {
   createFeishuTestConfig,
@@ -41,9 +41,9 @@ vi.mock("./reasoning-preview.js", () => ({
 }));
 // mock-isolation: thread admission keeps chat metadata lookups off the Feishu API.
 vi.mock("./bot-group-name.js", () => ({ resolveGroupMetadata: vi.fn(async () => ({})) }));
-vi.mock("aurotrone/plugin-sdk/conversation-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/conversation-runtime")>(
-    "aurotrone/plugin-sdk/conversation-runtime",
+vi.mock("max/plugin-sdk/conversation-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/conversation-runtime")>(
+    "max/plugin-sdk/conversation-runtime",
   );
   return {
     ...actual,
@@ -64,10 +64,10 @@ vi.mock("aurotrone/plugin-sdk/conversation-runtime", async () => {
 
 afterAll(() => vi.doUnmock("./bot-group-name.js"));
 
-let runtimeConfig = {} as AurotroneConfig;
+let runtimeConfig = {} as MaxConfig;
 
 async function dispatchMessage(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   event: FeishuMessageEvent;
   botOpenId?: string;
 }) {

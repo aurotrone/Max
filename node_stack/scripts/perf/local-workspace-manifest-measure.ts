@@ -28,18 +28,18 @@ const scratch = path.resolve(scratchArgument);
 const root = path.join(scratch, "workspace");
 const historical =
   mode === "seed-baseline" ||
-  ((mode === "run" || mode === "serve") && Boolean(process.env.AUROTRONE_BENCH_BASELINE_DIR));
+  ((mode === "run" || mode === "serve") && Boolean(process.env.MAX_BENCH_BASELINE_DIR));
 const state = path.join(scratch, historical ? "baseline-state" : "state");
 const id = "synthetic-workspace";
 const baseCommit = "a".repeat(40);
 const env = {
   PATH: process.env.PATH,
   HOME: path.join(scratch, "home"),
-  AUROTRONE_HOME: path.join(scratch, "home"),
-  AUROTRONE_STATE_DIR: state,
-  AUROTRONE_CONFIG_PATH: path.join(scratch, "config.json"),
+  MAX_HOME: path.join(scratch, "home"),
+  MAX_STATE_DIR: state,
+  MAX_CONFIG_PATH: path.join(scratch, "config.json"),
   TMPDIR: path.join(scratch, "tmp"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
 };
 Object.assign(process.env, env, {
   DEVELOPER_DIR: "/Applications/Xcode.app/Contents/Developer",
@@ -61,15 +61,15 @@ type LegacyProjectionSeed = Omit<
 >;
 
 async function seedState(rawManifest: string, paths: string[]) {
-  const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
-    await import("../../src/state/aurotrone-state-db.js");
+  const { openMaxStateDatabase, closeMaxStateDatabaseAsync } =
+    await import("../../src/state/max-state-db.js");
   const { withLocalWorkspaceStore } =
     await import("../../src/gateway/worker-environments/local-workspace-store.js");
   const { drainGlobalSingletonLifecycleState } =
     await import("../../src/shared/global-singleton.js");
   const { buildCacheInputPaths } =
     await import("../../src/gateway/worker-environments/workspace-path-exclusions.js");
-  openAurotroneStateDatabase({ env });
+  openMaxStateDatabase({ env });
   try {
     return await withLocalWorkspaceStore({ worktreeId: id, env }, async (store) => {
       const row: LegacyProjectionSeed = {
@@ -127,7 +127,7 @@ async function seedState(rawManifest: string, paths: string[]) {
       return { revision: store.get()!.revision, resultingRoot };
     });
   } finally {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await drainGlobalSingletonLifecycleState();
   }
 }
@@ -143,7 +143,7 @@ if (mode === "seed-candidate") {
   );
 } else if (mode === "seed-baseline") {
   assert.ok(
-    process.env.AUROTRONE_BENCH_BASELINE_DIR,
+    process.env.MAX_BENCH_BASELINE_DIR,
     "historical seeding requires a source overlay",
   );
   await import("./worker-retained-heap-preload.js");
@@ -227,7 +227,7 @@ if (mode === "seed-candidate") {
       revision: seeded.revision,
     }),
   );
-  if (process.env.AUROTRONE_BENCH_BASELINE_DIR) {
+  if (process.env.MAX_BENCH_BASELINE_DIR) {
     execFileSync(
       process.execPath,
       ["--import", "./scripts/tsx.mjs", process.argv[1]!, "seed-baseline", scratch],
@@ -283,8 +283,8 @@ if (mode === "seed-candidate") {
   );
 } else if (mode === "batch") {
   assert.ok(label && /^[a-zA-Z0-9_-]+$/.test(label));
-  const baseline = process.env.AUROTRONE_BENCH_BASELINE_DIR;
-  assert.ok(baseline, "batch requires AUROTRONE_BENCH_BASELINE_DIR");
+  const baseline = process.env.MAX_BENCH_BASELINE_DIR;
+  assert.ok(baseline, "batch requires MAX_BENCH_BASELINE_DIR");
   const control = instrument === "control" || instrument === "control-all";
   const extra = instrument === "extra";
   const selectedActions =
@@ -300,10 +300,10 @@ if (mode === "seed-candidate") {
       const log = await fs.open(path.join(scratch, `${workerLabel}.log`), "wx");
       const childEnv: NodeJS.ProcessEnv = {
         ...process.env,
-        AUROTRONE_BENCH_TRACE_GC: pass === "promotion" ? "1" : "0",
+        MAX_BENCH_TRACE_GC: pass === "promotion" ? "1" : "0",
       };
       if (side === "candidate" && !control) {
-        delete childEnv.AUROTRONE_BENCH_BASELINE_DIR;
+        delete childEnv.MAX_BENCH_BASELINE_DIR;
       }
       const child = spawn(
         process.execPath,
@@ -419,22 +419,22 @@ if (mode === "seed-candidate") {
   const output = path.join(scratch, "results", label);
   assert.equal(await fs.stat(output).catch(() => null), null, "run requires a new result label");
   await fs.mkdir(output, { recursive: true });
-  process.env.AUROTRONE_BENCH_RETAINED_WORKER_DIR = output;
+  process.env.MAX_BENCH_RETAINED_WORKER_DIR = output;
   if (instrument === "allocation") {
-    process.env.AUROTRONE_BENCH_SAMPLE_ALLOCATION = "1";
+    process.env.MAX_BENCH_SAMPLE_ALLOCATION = "1";
   }
   if (instrument === "cpu") {
-    process.env.AUROTRONE_BENCH_SAMPLE_CPU = "1";
+    process.env.MAX_BENCH_SAMPLE_CPU = "1";
   }
   if (instrument === "work") {
-    process.env.AUROTRONE_BENCH_COUNT_SQL = "1";
+    process.env.MAX_BENCH_COUNT_SQL = "1";
   }
   await import("./worker-retained-heap-preload.js");
   const fixture = JSON.parse(await fs.readFile(path.join(scratch, "fixture.json"), "utf8"));
   const revision = historical ? fixture.baselineRevision : fixture.revision;
   assert.ok(
     Number.isSafeInteger(revision),
-    "prepare the fixture with AUROTRONE_BENCH_BASELINE_DIR before editing it for A/B runs",
+    "prepare the fixture with MAX_BENCH_BASELINE_DIR before editing it for A/B runs",
   );
   const rawManifest = await fs.readFile(path.join(scratch, "manifest.json"), "utf8");
   const actionFor = (name: ActionName): LocalWorkspaceManifestAction =>
@@ -454,12 +454,12 @@ if (mode === "seed-candidate") {
   let store: LocalWorkspaceStore | undefined;
   let releaseStore: (() => void) | undefined;
   let storeTask: Promise<void> | undefined;
-  const committing = process.env.AUROTRONE_BENCH_COMMIT === "1";
+  const committing = process.env.MAX_BENCH_COMMIT === "1";
   {
-    const { openAurotroneStateDatabase } = await import("../../src/state/aurotrone-state-db.js");
+    const { openMaxStateDatabase } = await import("../../src/state/max-state-db.js");
     const { withLocalWorkspaceStore } =
       await import("../../src/gateway/worker-environments/local-workspace-store.js");
-    openAurotroneStateDatabase({ env });
+    openMaxStateDatabase({ env });
     const { createDeferredCore } = await import("../../src/shared/deferred.js");
     const ready = createDeferredCore<LocalWorkspaceStore>();
     const done = createDeferredCore();
@@ -500,7 +500,7 @@ if (mode === "seed-candidate") {
       ),
     );
     const workers = identities.filter((worker) =>
-      worker.script.startsWith("aurotrone-state-read.worker"),
+      worker.script.startsWith("max-state-read.worker"),
     );
     assert.equal(workers.length, 1, "measurement requires one active state-read worker");
     const worker = workers[0];

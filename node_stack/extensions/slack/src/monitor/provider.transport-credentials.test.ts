@@ -3,14 +3,14 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { promisify } from "node:util";
 import {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
-import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
+import { withStateDirEnv } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
@@ -25,7 +25,7 @@ import { monitorSlackProvider } from "./provider.js";
 const inactiveSecret = { source: "env", provider: "default", id: "SLACK_UNUSED_SECRET" } as const;
 const signingSecret = "loopback-signing-secret";
 
-async function withMonitor(config: AurotroneConfig, use: () => Promise<void>, accountId?: string) {
+async function withMonitor(config: MaxConfig, use: () => Promise<void>, accountId?: string) {
   const connected = createDeferred<void>();
   const controller = new AbortController();
   const run = monitorSlackProvider({
@@ -107,7 +107,7 @@ async function startSlackLoopback() {
 describe("Slack transport credential activation", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
   });
 
   it.each(["socket", "relay", "http"] as const)(
@@ -140,7 +140,7 @@ describe("Slack transport credential activation", () => {
               gatewayId: "loopback",
             },
           };
-          const config = { channels: { slack } } satisfies AurotroneConfig;
+          const config = { channels: { slack } } satisfies MaxConfig;
           await withMonitor(config, async () => {
             expect(loopback.registry.httpRoutes).toHaveLength(mode === "http" ? 1 : 0);
             expect(loopback.requests).toContain("/api/auth.test");

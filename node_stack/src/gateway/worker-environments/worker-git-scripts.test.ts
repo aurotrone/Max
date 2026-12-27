@@ -116,7 +116,7 @@ it.each(["win32", "linux", "darwin"] as const)(
 
 it("runs opaque-source project setup with worker-local Git isolation", async () => {
   const home = await fs.realpath(tempDirs.make("worker-git-script-"));
-  await fs.mkdir(path.join(home, ".aurotrone-worker", "git-seeds", "gateway", "seed", ".git"), {
+  await fs.mkdir(path.join(home, ".max-worker", "git-seeds", "gateway", "seed", ".git"), {
     recursive: true,
   });
   const script = createSetupScript({
@@ -154,7 +154,7 @@ it("runs opaque-source project setup with worker-local Git isolation", async () 
     "git",
     [
       "-C",
-      path.join(home, ".aurotrone-worker", "git-seeds", "gateway", "seed"),
+      path.join(home, ".max-worker", "git-seeds", "gateway", "seed"),
       "rev-parse",
       "HEAD",
     ],

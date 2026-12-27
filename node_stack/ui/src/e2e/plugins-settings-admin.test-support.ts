@@ -19,7 +19,7 @@ export const pluginMethods = [
 export const workboard = {
   id: "workboard",
   name: "Workboard",
-  packageName: "@aurotrone/workboard",
+  packageName: "@max/workboard",
   description: "Plan and track agent-owned work.",
   version: "1.2.3",
   kind: ["productivity"],
@@ -33,7 +33,7 @@ export const workboard = {
 const calendar = {
   id: "calendar",
   name: "Calendar",
-  packageName: "@aurotrone/calendar",
+  packageName: "@max/calendar",
   description: "Coordinate schedules and events.",
   kind: ["productivity"],
   origin: "bundled",
@@ -51,7 +51,7 @@ export const brokenPlugin = {
   installed: true,
   enabled: false,
   state: "error",
-  error: "Dependency check failed. Reinstall the plugin and restart Aurotrone.",
+  error: "Dependency check failed. Reinstall the plugin and restart Max.",
   removable: true,
 } satisfies PluginCatalogItem;
 
@@ -89,7 +89,7 @@ export const inspection = {
       catalog: {
         name: "Workboard",
         summary: "Plan and track agent-owned work.",
-        author: "aurotrone",
+        author: "max",
         official: true,
         categories: ["tools"],
         latestVersion: "1.2.3",
@@ -106,8 +106,8 @@ export const inspection = {
     },
     detail: {
       origin: "aurohub",
-      packageName: "@aurotrone/workboard",
-      author: { handle: "aurotrone", displayName: "Aurotrone" },
+      packageName: "@max/workboard",
+      author: { handle: "max", displayName: "Max" },
       topics: ["planning"],
       updatedAt: 1_788_000_000_000,
       readme: "# Workboard\n\nCoordinate agent work in one place.",
@@ -121,7 +121,7 @@ export const inspection = {
       security: {
         status: "clean",
         verdict: "clean",
-        auditUrl: "https://aurohub.ai/aurotrone/plugins/workboard/security-audit",
+        auditUrl: "https://aurohub.ai/max/plugins/workboard/security-audit",
       },
     },
   },
@@ -138,7 +138,7 @@ export const config = {
     enabled: true,
     allow: ["workboard"],
     deny: ["legacy-plugin"],
-    load: { paths: ["/opt/aurotrone/plugins"] },
+    load: { paths: ["/opt/max/plugins"] },
     entries: {
       workboard: {
         enabled: true,

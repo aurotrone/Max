@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import {
@@ -15,12 +15,12 @@ import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { captureAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { captureMaxAgentDatabaseExecution } from "../../state/max-agent-execution.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   patchSessionEntryCore as patchInternalSessionEntry,
   patchSessionEntryTarget,
@@ -46,10 +46,10 @@ afterEach(() => {
 it.each([false, true])(
   "creates an entry and patches its admitted read target (creation witness: %s)",
   async (useCreationIdentity) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const options = { agentId: "main" };
-      const storePath = resolveAurotroneAgentSqlitePath(options);
-      const creator = captureAurotroneAgentDatabaseExecution(
+      const storePath = resolveMaxAgentSqlitePath(options);
+      const creator = captureMaxAgentDatabaseExecution(
         options,
         useCreationIdentity
           ? { expectedCreationIdentity: readDatabasePathIdentitySync(storePath) }
@@ -117,7 +117,7 @@ it.each([false, true])(
 it.skipIf(process.platform === "win32").each(["transaction", "commit"] as const)(
   "refuses physical replacement while awaiting the native %s grant",
   async (replaceAt) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       const original = f.read();
       const retiredPath = `${f.database.path}.retired`;
@@ -166,7 +166,7 @@ it.skipIf(process.platform === "win32").each(["transaction", "commit"] as const)
 );
 
 it("transfers an ordinary patch candidate with its final authority grant", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const transfers: string[] = [];
     const createAdmission = admission.createSqliteWorkerOperationAdmission;
@@ -205,7 +205,7 @@ it("transfers an ordinary patch candidate with its final authority grant", async
 it.each(["allowed", "transaction", "commit"] as const)(
   "checks inbound authority only at native mutation grants (%s)",
   async (revokedAt) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       const original = f.read();
       let current = true;
@@ -272,7 +272,7 @@ it.each(["allowed", "transaction", "commit"] as const)(
 );
 
 it("checks legacy mutation authority after asynchronous patch preparation", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const original = f.read();
     let prepared = false;
@@ -309,7 +309,7 @@ it("checks legacy mutation authority after asynchronous patch preparation", asyn
 it.each([true, false])(
   "applies a host-guarded generation patch off the main thread (commit=%s)",
   async (shouldCommit) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       const original = f.read();
       const allowed = vi.fn();
@@ -343,9 +343,9 @@ it.each([true, false])(
 );
 
 it("keeps updater context, FIFO and publication ordering while the host executes no session SQL", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const gateway = acquireGatewayStateOwner({
-      databasePath: resolveAurotroneStateSqlitePath(state.env),
+      databasePath: resolveMaxStateSqlitePath(state.env),
       payload: {
         pid: process.pid,
         createdAt: new Date().toISOString(),
@@ -427,7 +427,7 @@ it("keeps updater context, FIFO and publication ordering while the host executes
       expect(f.read()?.sessionId).toBe("second");
     } finally {
       try {
-        await closeAurotroneAgentDatabasesAsync();
+        await closeMaxAgentDatabasesAsync();
       } finally {
         gateway.release();
       }

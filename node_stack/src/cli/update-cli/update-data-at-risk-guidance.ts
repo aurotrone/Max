@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveGatewayService, type GatewayService } from "../../daemon/service.js";
 import {
   verifyUpdateStateConsistency,
@@ -22,7 +22,7 @@ export type ObservedGateway = { running?: boolean; version?: string };
 export async function observeGatewayForGuidance(params: {
   service: GatewayService;
   env: NodeJS.ProcessEnv;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   timeoutMs?: number;
 }): Promise<ObservedGateway> {
   try {
@@ -54,7 +54,7 @@ export async function observeGatewayForGuidance(params: {
 function describeGateway(gateway: ObservedGateway): string {
   if (gateway.running === true) {
     return gateway.version
-      ? `The Gateway is running and serving Aurotrone ${gateway.version}.`
+      ? `The Gateway is running and serving Max ${gateway.version}.`
       : "The Gateway is running.";
   }
   return gateway.running === false
@@ -81,7 +81,7 @@ export function formatDataAtRiskNextSteps(
   verification: Exclude<UpdateStateVerification, { status: "consistent" }>,
   env: NodeJS.ProcessEnv,
 ): string {
-  return `Run \`${formatCliCommand("aurotrone triage", env)}\` for an agent with the recorded facts, or by hand: ${verification.nextAction}`;
+  return `Run \`${formatCliCommand("max triage", env)}\` for an agent with the recorded facts, or by hand: ${verification.nextAction}`;
 }
 
 export function formatDataAtRiskRefusal(params: {

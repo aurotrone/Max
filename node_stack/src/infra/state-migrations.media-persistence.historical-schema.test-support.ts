@@ -1,7 +1,7 @@
 import {
   agentV19Schema,
   omitFrozenSqlSection,
-} from "../state/aurotrone-historical-imports.test-support.js";
+} from "../state/max-historical-imports.test-support.js";
 
 export function historicalV16AgentSchemaSql(): string {
   let sql = agentV19Schema()

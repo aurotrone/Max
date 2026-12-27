@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { WorkboardSessionsBoardRead } from "@aurotrone/workboard-contract";
+import type { WorkboardSessionsBoardRead } from "@max/workboard-contract";
 import { expect, it } from "vitest";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -98,7 +98,7 @@ suite.define(() => {
       { viewport: { width: 1280, height: 900 }, locale: "en-US", serviceWorkers: "block" },
       async ({ page }) => {
         const dir =
-          process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+          process.env.MAX_CAPTURE_UI_PROOF === "1"
             ? createControlUiE2eArtifactDir("sessions-board-readiness")
             : null;
         const result: WorkboardSessionsBoardRead = {

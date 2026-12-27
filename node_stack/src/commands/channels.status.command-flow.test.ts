@@ -7,7 +7,7 @@ vi.mock("../cli/daemon-cli/diagnostic-readiness.js", () => ({
 }));
 import { validateChannelsStatusParams } from "../../packages/gateway-protocol/src/index.js";
 import { waitForGatewayDiagnosticReadiness } from "../cli/daemon-cli/diagnostic-readiness.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { makeMeta } from "../flows/channel-setup.test-helpers.js";
 import { GatewaySecretRefUnavailableError } from "../gateway/credentials.js";
 import { GatewayTransportError } from "../gateway/transport-error.js";
@@ -96,11 +96,11 @@ function createGatewayTransportError(message = "Gateway not reachable (ECONNREFU
 }
 
 function fallbackConfig(
-  config: AurotroneConfig & { secretResolved?: boolean },
+  config: MaxConfig & { secretResolved?: boolean },
   resolved = config,
   diagnostics: string[] = [],
 ) {
-  mocks.requireValidConfigFileSnapshot.mockResolvedValue({ path: "/tmp/aurotrone.json", config });
+  mocks.requireValidConfigFileSnapshot.mockResolvedValue({ path: "/tmp/max.json", config });
   mocks.resolveCommandConfigWithSecrets.mockResolvedValue({
     resolvedConfig: resolved,
     effectiveConfig: resolved,
@@ -230,7 +230,7 @@ describe("channelsStatusCommand SecretRef fallback flow", () => {
 
     await channelsStatusCommand({ probe: false }, runtime);
 
-    expect(errors.join("\n")).toContain("Couldn't connect to Aurotrone.");
+    expect(errors.join("\n")).toContain("Couldn't connect to Max.");
     expect(errors.join("\n")).not.toContain("Gateway auth unavailable");
     expect(mocks.resolveCommandConfigWithSecrets).toHaveBeenCalledOnce();
     const configResolutionRequest = mocks.resolveCommandConfigWithSecrets.mock.calls[0]?.[0];
@@ -293,7 +293,7 @@ describe("channelsStatusCommand SecretRef fallback flow", () => {
           "gateway timeout after 3000ms",
           "Gateway target: wss://user:pass@gateway.example.com/socket?token=secret-token&keep=visible",
           "Gateway fallback: (wss://fallback-user:fallback-pass@[bad-host/socket?token=fallback-secret&keep=visible)",
-          "Source: env AUROTRONE_GATEWAY_URL",
+          "Source: env MAX_GATEWAY_URL",
         ].join("\n"),
       ),
     );
@@ -323,7 +323,7 @@ describe("channelsStatusCommand SecretRef fallback flow", () => {
     expect(payload.gatewayReachable).toBe(false);
     expect(payload.gatewayAuthUnavailable).toBe(false);
     expect(payload.configOnly).toBe(true);
-    expect(payload.config).toEqual({ path: "/tmp/aurotrone.json", mode: "local" });
+    expect(payload.config).toEqual({ path: "/tmp/max.json", mode: "local" });
     expect(payload.configuredChannels).toStrictEqual([]);
   });
 

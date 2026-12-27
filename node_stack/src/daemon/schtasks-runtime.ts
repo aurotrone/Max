@@ -22,8 +22,8 @@ import {
   buildWindowsCmdExeCommandLine,
   isWindowsBatchCommand,
 } from "../process/windows-command.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-maintenance-context.js";
 import { sleep } from "../utils.js";
 import { ABSOLUTE_DEADLINE_EXPIRED, awaitWithinDeadline } from "../utils/absolute-deadline.js";
 import { resolveGatewayServiceProbeHosts } from "./gateway-service-probe-hosts.js";
@@ -200,7 +200,7 @@ export async function isRegisteredScheduledTask(env: GatewayServiceEnv): Promise
 
 function launcherParentEnv(): NodeJS.ProcessEnv {
   return Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !/^AUROTRONE_(?:UPDATE_|NO_RESPAWN$)/iu.test(key)),
+    Object.entries(process.env).filter(([key]) => !/^MAX_(?:UPDATE_|NO_RESPAWN$)/iu.test(key)),
   );
 }
 
@@ -221,7 +221,7 @@ export async function launchFallbackTaskScript(
   let options: SpawnOptions;
   if (command?.programArguments.length) {
     argv =
-      command.environment?.AUROTRONE_SERVICE_KIND === "gateway"
+      command.environment?.MAX_SERVICE_KIND === "gateway"
         ? [...command.programArguments, WINDOWS_TASK_SUPERVISOR_FLAG]
         : command.programArguments;
     options = {
@@ -248,12 +248,12 @@ export async function launchFallbackTaskScript(
         "-NonInteractive",
         "-EncodedCommand",
         Buffer.from(
-          "$ErrorActionPreference='Stop'; [System.IO.File]::OpenRead($env:AUROTRONE_TASK_SCRIPT).Dispose()",
+          "$ErrorActionPreference='Stop'; [System.IO.File]::OpenRead($env:MAX_TASK_SCRIPT).Dispose()",
           "utf16le",
         ).toString("base64"),
       ],
       {
-        env: { ...resolveServiceManagerEnv(), AUROTRONE_TASK_SCRIPT: scriptPath },
+        env: { ...resolveServiceManagerEnv(), MAX_TASK_SCRIPT: scriptPath },
         stdio: "ignore",
         windowsHide: true,
       },
@@ -266,9 +266,9 @@ export async function launchFallbackTaskScript(
         code: "EACCES",
       });
     }
-    argv = [getWindowsCmdExePath(), "/d", "/s", "/v:off", "/c", '""%AUROTRONE_TASK_SCRIPT%""'];
+    argv = [getWindowsCmdExePath(), "/d", "/s", "/v:off", "/c", '""%MAX_TASK_SCRIPT%""'];
     options = {
-      env: { ...launcherParentEnv(), AUROTRONE_TASK_SCRIPT: scriptPath },
+      env: { ...launcherParentEnv(), MAX_TASK_SCRIPT: scriptPath },
       windowsVerbatimArguments: true,
     };
   }
@@ -426,7 +426,7 @@ export async function resolveFallbackRuntime(
     };
   }
   if (snapshot && installedArguments && hasInstalledGatewayLauncher(snapshot, installedArguments)) {
-    return unknownRuntime("Aurotrone may still be starting. Wait a moment and try again.");
+    return unknownRuntime("Max may still be starting. Wait a moment and try again.");
   }
   const requireCommandOwnership = mode !== "observe" && process.platform === "win32";
   if (requireCommandOwnership) {
@@ -661,9 +661,9 @@ async function resolveListenerBackedScheduledTaskRuntime(
     owner?.pid === process.pid &&
     owner.port === undefined &&
     owner.ownerId &&
-    getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance
+    getMaxDatabaseMaintenanceScope()?.ownsSchemaMaintenance
   ) {
-    const held = captureGatewayStateOwner(resolveAurotroneStateSqlitePath(serviceEnv));
+    const held = captureGatewayStateOwner(resolveMaxStateSqlitePath(serviceEnv));
     if (held?.role === "sqlite-maintenance" && held.ownerId === owner.ownerId) {
       return null;
     }

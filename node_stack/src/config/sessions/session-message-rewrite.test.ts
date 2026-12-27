@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { MessageChannel } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import {
   observeHostDataSql,
@@ -14,13 +14,13 @@ import { withSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-op
 import { runWithSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
 import { createSqliteWorkerTransferCollector } from "../../infra/sqlite-worker-transfer.js";
 import { onInternalSessionTranscriptUpdate } from "../../sessions/transcript-events.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { readSessionEntryRow } from "./session-accessor.sqlite-entry-store.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import {
@@ -60,7 +60,7 @@ vi.mock("./session-accessor.sqlite-maintenance-kick.js", () => ({
 vi.mock("./session-history-eviction.js", () => ({ kickSessionHistoryDiskBudgetMaintenance() {} }));
 
 function fixture(agentId = "main", storePath?: string) {
-  const database = openAurotroneAgentDatabase({ agentId: "main", path: storePath });
+  const database = openMaxAgentDatabase({ agentId: "main", path: storePath });
   const scope = {
     agentId,
     storePath: database.path,
@@ -76,7 +76,7 @@ function fixture(agentId = "main", storePath?: string) {
         role: "assistant",
         content: [{ type: "text", text: "answer" }],
         stopReason: "stop",
-        __aurotrone: { runId: "first-run" },
+        __max: { runId: "first-run" },
       },
     ],
     ["later", { role: "user", content: "later" }],
@@ -96,7 +96,7 @@ function fixture(agentId = "main", storePath?: string) {
 }
 
 it("refreshes a locked append snapshot without rereading its unchanged prefix", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const f = fixture();
     const scope = resolveSqliteTranscriptScope(f.scope);
     const before = f.rows();
@@ -107,7 +107,7 @@ it("refreshes a locked append snapshot without rereading its unchanged prefix", 
       committed = value as LockedTranscriptCommitted;
     });
     const backend = runWithSqliteWorkerStateContext(
-      { environment: { ...state.env, AUROTRONE_STATE_DIR: state.stateDir } },
+      { environment: { ...state.env, MAX_STATE_DIR: state.stateDir } },
       () =>
         bindSqliteWorkerBackend(
           { agentId: "main" },
@@ -191,7 +191,7 @@ it("refreshes a locked append snapshot without rereading its unchanged prefix", 
 });
 
 it("commits the exact prepared rewrite without rereading its payload or generation", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const f = fixture();
     const selection = {
       scope: resolveSqliteTranscriptScope(f.scope),
@@ -200,7 +200,7 @@ it("commits the exact prepared rewrite without rereading its payload or generati
     const expected = prepareSessionMessageRewrite(selection, { open: () => f.database });
     assert(expected);
     const backend = runWithSqliteWorkerStateContext(
-      { environment: { ...state.env, AUROTRONE_STATE_DIR: state.stateDir } },
+      { environment: { ...state.env, MAX_STATE_DIR: state.stateDir } },
       () =>
         bindSessionWorkerBackend<{
           rewrite: { input: null; output: SessionMessageRewriteCommitted };
@@ -256,7 +256,7 @@ it.each([
 ] as const)(
   "rewrites the %s for logical %s without caller-thread SQL or changing later rows",
   async (operation, agentId) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const f = fixture(agentId, agentId === "main" ? undefined : state.statePath("shared.sqlite"));
       const before = f.rows();
       const sql = observeHostDataSql();
@@ -267,9 +267,9 @@ it.each([
               if (!isRecord(message)) {
                 throw new Error("invalid fixture message");
               }
-              return { ...message, __aurotrone: { steerTargetRunId: "next-run" } };
+              return { ...message, __max: { steerTargetRunId: "next-run" } };
             }),
-          ).resolves.toMatchObject({ message: { __aurotrone: { steerTargetRunId: "next-run" } } });
+          ).resolves.toMatchObject({ message: { __max: { steerTargetRunId: "next-run" } } });
         } else {
           await expect(
             rewriteAssistantTranscriptMessageForRun({
@@ -278,7 +278,7 @@ it.each([
               expectedLifecycleRevision: null,
               rewriteMessage: (message) => ({
                 ...message,
-                aurotroneDisplayContent: [{ type: "text", text: "display answer" }],
+                maxDisplayContent: [{ type: "text", text: "display answer" }],
               }),
             }),
           ).resolves.toEqual({ messageId: "answer" });
@@ -301,7 +301,7 @@ it.each([
 ] as const)(
   "settles a prepared rewrite after a $change change (replacement: $replace)",
   async ({ change, replace }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       const source = f.rows().find((row) => JSON.parse(row.eventJson).id === "admission")!;
       const rewrite = rewritePreparedTranscriptMessageAtAnchor(
@@ -317,7 +317,7 @@ it.each([
               lifecycleRevision: "successor",
             });
           } else {
-            runAurotroneAgentWriteTransaction(
+            runMaxAgentWriteTransaction(
               (database) => {
                 rewriteSqliteTranscriptEventRowsInTransaction(
                   database,
@@ -355,7 +355,7 @@ it.each([
 );
 
 it("keeps a fork across later row corrections and refuses an edit to its earlier evidence", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const anchor = (entryId: string) => {
       const current = readActiveTranscriptEntryAnchor({ ...f.scope, entryId });
@@ -365,7 +365,7 @@ it("keeps a fork across later row corrections and refuses an edit to its earlier
     const source = anchor("answer");
     const retained = retainCompletedTurnTranscriptAnchor(
       source,
-      readAurotroneAgentDatabaseIdentity(f.database).identity,
+      readMaxAgentDatabaseIdentity(f.database).identity,
     );
     const validate = () =>
       readSessionTranscriptAnchorsAsync(f.scope, {
@@ -393,7 +393,7 @@ it("keeps a fork across later row corrections and refuses an edit to its earlier
 });
 
 it("preserves an inherited lifecycle fence when enriching a completion", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     replaceSessionEntrySync(f.scope, {
       sessionId: f.scope.sessionId,
@@ -429,11 +429,11 @@ it("preserves an inherited lifecycle fence when enriching a completion", async (
 it.each([false, true])(
   "pins completion writes and publication across alias retargeting with stale writer %s",
   async (staleWriter) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const original = fixture("main", state.statePath("shared.main.sqlite"));
       const scope = { ...original.scope, storePath: state.statePath("shared.json") };
       expect(resolveSqliteTranscriptScope(scope).path).toBe(original.database.path);
-      const identity = readAurotroneAgentDatabaseIdentity(original.database);
+      const identity = readMaxAgentDatabaseIdentity(original.database);
       const readSource = {
         agentId: "main",
         path: original.database.path,
@@ -507,7 +507,7 @@ it.each([false, true])(
         const event: unknown = JSON.parse(answer.eventJson);
         assert(isRecord(event) && isRecord(event.message));
         const message = event.message;
-        expect(message.aurotroneDisplayContent).toEqual(
+        expect(message.maxDisplayContent).toEqual(
           expect.arrayContaining([{ type: "text", text: "captured display" }]),
         );
         expect(

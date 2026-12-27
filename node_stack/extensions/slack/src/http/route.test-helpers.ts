@@ -2,8 +2,8 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import {
   createTestRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { canonicalizeWebhookRouteKey } from "aurotrone/plugin-sdk/webhook-targets";
+} from "max/plugin-sdk/channel-test-helpers";
+import { canonicalizeWebhookRouteKey } from "max/plugin-sdk/webhook-targets";
 
 export function installSlackHttpTestRegistry() {
   const registry = createTestRegistry();

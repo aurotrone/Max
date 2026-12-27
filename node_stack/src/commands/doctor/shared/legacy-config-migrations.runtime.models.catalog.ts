@@ -2,8 +2,8 @@ import { isDeepStrictEqual } from "node:util";
 import type {
   ModelCatalog,
   NormalizedModelCatalogRow,
-} from "@aurotrone/model-catalog-core/model-catalog-types";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/model-catalog-core/model-catalog-types";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   modelTransportRoutesMatch,
   resolveUniqueCatalogModelRoute,
@@ -11,7 +11,7 @@ import {
 import { getRecord, type LegacyConfigRule } from "../../../config/legacy.shared.js";
 import { isModelThinkingFormat } from "../../../config/types.models.js";
 import { planManifestModelCatalogRows } from "../../../model-catalog/manifest-planner.js";
-import { listAurotronePluginManifestMetadata } from "../../../plugins/manifest-metadata-scan.js";
+import { listMaxPluginManifestMetadata } from "../../../plugins/manifest-metadata-scan.js";
 import { resolveProviderModelRoutes } from "../../../plugins/provider-model-routes.js";
 
 const STALE_CONTEXT_WINDOW_FIXES: Record<string, { stale: number; correct: number }> = {
@@ -61,7 +61,7 @@ let modelCompatCatalogPlugins:
   | undefined;
 
 function getModelCompatCatalogPlugins() {
-  modelCompatCatalogPlugins ??= listAurotronePluginManifestMetadata().flatMap(({ manifest }) => {
+  modelCompatCatalogPlugins ??= listMaxPluginManifestMetadata().flatMap(({ manifest }) => {
     const id = typeof manifest.id === "string" ? manifest.id.trim() : "";
     const modelCatalog = getRecord(manifest.modelCatalog);
     if (!id || !modelCatalog) {
@@ -188,13 +188,13 @@ export const MODEL_COMPAT_CATALOG_RULES: LegacyConfigRule[] = [
   {
     path: ["models", "providers"],
     message:
-      'nativeWebSearchTool and requiresMistralToolIds are unused and retired; run "aurotrone doctor --fix" to remove them.',
+      'nativeWebSearchTool and requiresMistralToolIds are unused and retired; run "max doctor --fix" to remove them.',
     match: (value) => hasModelCompatOverrides(value, "dead"),
   },
   {
     path: ["models", "providers"],
     message:
-      'Catalog-known model compat values are provider-owned; run "aurotrone doctor --fix" to remove matching config overrides.',
+      'Catalog-known model compat values are provider-owned; run "max doctor --fix" to remove matching config overrides.',
     match: (value) => hasModelCompatOverrides(value, "matching"),
   },
   {

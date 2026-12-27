@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeConfiguredProviderCatalogModelRef } from "@aurotrone/model-catalog-core/provider-model-id-normalization";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeConfiguredProviderCatalogModelRef } from "@max/model-catalog-core/provider-model-id-normalization";
 import { normalizeProviderCatalogModelIdForConfig } from "../config/model-input.js";
 import {
   getProviderModelId,
@@ -8,12 +8,12 @@ import {
 } from "../config/model-provider-rows.js";
 import { projectOmlxModelDefaults } from "../config/omlx-model-defaults.js";
 import type { ModelProviderConfig as ProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeModelCostForCatalog } from "./model-cost-normalization.js";
 import type { ModelManifestNormalizationContext } from "./model-ref-shared.js";
 import { createConfiguredProviderCatalogModelIdNormalizer } from "./model-selection-normalize.js";
 
-type ModelsConfig = NonNullable<AurotroneConfig["models"]>;
+type ModelsConfig = NonNullable<MaxConfig["models"]>;
 type ProviderModelConfig = NonNullable<
   NonNullable<ModelsConfig["providers"]>[string]["models"]
 >[number];

@@ -15,32 +15,32 @@ import { migrateLegacyMediaPersistence } from "../infra/state-migrations.media-p
 import { createLegacyDatabaseFixture } from "../infra/state-migrations.media-persistence.test-support.js";
 import { reconstructAgentDeletionJournal } from "./agent-deletion-journal-recovery.js";
 import {
-  closeAurotroneAgentDatabasesForTest as closeAgentDbsForTest,
-  ensureAurotroneAgentDatabaseSchema as ensureAgentSchema,
-  openAurotroneAgentDatabase as openAgentDb,
-} from "./aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath as incognitoSqlitePath } from "./aurotrone-agent-db.paths.js";
-import { prepareStateDatabaseInitialization } from "./aurotrone-state-db-initialization.js";
+  closeMaxAgentDatabasesForTest as closeAgentDbsForTest,
+  ensureMaxAgentDatabaseSchema as ensureAgentSchema,
+  openMaxAgentDatabase as openAgentDb,
+} from "./max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath as incognitoSqlitePath } from "./max-agent-db.paths.js";
+import { prepareStateDatabaseInitialization } from "./max-state-db-initialization.js";
 import {
-  closeAurotroneStateDatabaseForTest as closeStateDbForTest,
-  initializeNativeAurotroneStateDatabase as initializeNativeState,
-  openAurotroneStateDatabase as openStateDb,
-  runAurotroneStateWriteTransaction as writeState,
-  withAurotroneStateStartupMigrationCheckpointDatabase as withCheckpoint,
-} from "./aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath as stateSqlitePath } from "./aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseForTest as closeStateDbForTest,
+  initializeNativeMaxStateDatabase as initializeNativeState,
+  openMaxStateDatabase as openStateDb,
+  runMaxStateWriteTransaction as writeState,
+  withMaxStateStartupMigrationCheckpointDatabase as withCheckpoint,
+} from "./max-state-db.js";
+import { resolveMaxStateSqlitePath as stateSqlitePath } from "./max-state-db.paths.js";
 
 afterEach(() => {
   closeAgentDbsForTest();
   closeStateDbForTest();
 });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const makeEnv = () => ({ AUROTRONE_STATE_DIR: tempDirs.make("journal-initialization-") });
+const makeEnv = () => ({ MAX_STATE_DIR: tempDirs.make("journal-initialization-") });
 const legacy = (env: NodeJS.ProcessEnv) =>
   createLegacyDatabaseFixture({ env, eventsBySession: {}, schemaVersion: 19 });
-const configPath = (env: { AUROTRONE_STATE_DIR: string }) =>
-  path.join(env.AUROTRONE_STATE_DIR, "aurotrone.json");
-const writeConfig = (env: { AUROTRONE_STATE_DIR: string }, config: unknown) =>
+const configPath = (env: { MAX_STATE_DIR: string }) =>
+  path.join(env.MAX_STATE_DIR, "max.json");
+const writeConfig = (env: { MAX_STATE_DIR: string }, config: unknown) =>
   fs.writeFileSync(configPath(env), JSON.stringify(config));
 const journalTable = (db: EngineConnection) =>
   db.prepare("SELECT name FROM sqlite_schema WHERE name = 'agent_deletion_journal'").get();
@@ -141,15 +141,15 @@ it("ignores a reconstructed reindex-lock hold while still reporting a missing re
   using lock = new DatabaseSync(lockPath);
   lock.exec("CREATE TABLE coordination (id INTEGER)");
   const missingPath = path.join(
-    env.AUROTRONE_STATE_DIR,
-    "agents/aurotrone/agent/aurotrone-agent.sqlite",
+    env.MAX_STATE_DIR,
+    "agents/max/agent/max-agent.sqlite",
   );
   reconstruct(env, lockPath);
 
   const { targets, unverifiedTargets, warnings, registryRemovals } = discoverTargets({
     env,
     configuredAgentDatabaseTargets: [{ agentId: "main", path: pathname }],
-    registeredAgentDatabases: [{ agentId: "aurotrone", path: missingPath }],
+    registeredAgentDatabases: [{ agentId: "max", path: missingPath }],
   });
   expect({ targets, unverifiedTargets, warnings, registryRemovals }).toEqual({
     targets: [expect.objectContaining({ agentId: "main", path: pathname })],
@@ -163,7 +163,7 @@ it("ignores a reconstructed reindex-lock hold while still reporting a missing re
 it("preserves independently managed external agent bytes when history is reconstructed", () => {
   const env = makeEnv();
   const agentDir = tempDirs.make("journal-independent-external-");
-  const pathname = path.join(agentDir, "aurotrone-agent.sqlite");
+  const pathname = path.join(agentDir, "max-agent.sqlite");
   openStateDb({ env });
   fs.mkdirSync(agentDir, { recursive: true });
   using db = new DatabaseSync(pathname);
@@ -272,15 +272,15 @@ it.each(["missing-table", "missing-database-session-store"])(
 it("creates a known-empty journal for fresh state with an included config", () => {
   const env = makeEnv();
   writeConfig(env, {
-    env: { L1072_AGENT_DIR: path.join(env.AUROTRONE_STATE_DIR, "custom-agent") },
+    env: { L1072_AGENT_DIR: path.join(env.MAX_STATE_DIR, "custom-agent") },
     agents: { $include: "./agents.json5" },
   });
   fs.writeFileSync(
-    path.join(env.AUROTRONE_STATE_DIR, "agents.json5"),
+    path.join(env.MAX_STATE_DIR, "agents.json5"),
     "{ entries: { main: { agentDir: '${L1072_AGENT_DIR}' } } }",
   );
-  fs.mkdirSync(path.join(env.AUROTRONE_STATE_DIR, "agents"));
-  fs.writeFileSync(path.join(env.AUROTRONE_STATE_DIR, "agents", ".DS_Store"), "");
+  fs.mkdirSync(path.join(env.MAX_STATE_DIR, "agents"));
+  fs.writeFileSync(path.join(env.MAX_STATE_DIR, "agents", ".DS_Store"), "");
   const opened = openStateDb({ env });
   expect(opened.db.prepare("SELECT count(*) AS count FROM agent_deletion_journal").get()).toEqual({
     count: 0,
@@ -293,7 +293,7 @@ it.each(["empty-agent-wal", "unresolved-storage-env"] as const)(
   (source) => {
     const env = makeEnv();
     if (source === "empty-agent-wal") {
-      const pathname = path.join(env.AUROTRONE_STATE_DIR, "agents/main/agent/aurotrone-agent.sqlite");
+      const pathname = path.join(env.MAX_STATE_DIR, "agents/main/agent/max-agent.sqlite");
       fs.mkdirSync(path.dirname(pathname), { recursive: true });
       fs.writeFileSync(pathname, "");
       fs.writeFileSync(`${pathname}-wal`, Buffer.alloc(64));
@@ -312,12 +312,12 @@ it.each(["empty-agent-wal", "unresolved-storage-env"] as const)(
 it("retains selected storage environment when an agent lease opens shared state", () => {
   const root = tempDirs.make("journal-selected-agent-env-");
   const env = {
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "selected.json"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "selected.json"),
     STORE_ROOT: path.join(root, "retained"),
   };
   fs.mkdirSync(env.STORE_ROOT);
-  const retained = path.join(env.STORE_ROOT, "aurotrone-agent.sqlite");
+  const retained = path.join(env.STORE_ROOT, "max-agent.sqlite");
   const database = new DatabaseSync(retained);
   database.exec(
     "CREATE TABLE retained_history (value TEXT); INSERT INTO retained_history VALUES ('kept')",
@@ -325,10 +325,10 @@ it("retains selected storage environment when an agent lease opens shared state"
   database.close();
   const bytes = fs.readFileSync(retained);
   fs.writeFileSync(
-    env.AUROTRONE_CONFIG_PATH,
+    env.MAX_CONFIG_PATH,
     JSON.stringify({ agents: { entries: { main: { agentDir: "${STORE_ROOT}" } } } }),
   );
-  const newPath = path.join(env.AUROTRONE_STATE_DIR, "new-agent.sqlite");
+  const newPath = path.join(env.MAX_STATE_DIR, "new-agent.sqlite");
 
   const opened = openAgentDb({ agentId: "new", path: newPath, env });
   expect(opened.path).toBe(newPath);

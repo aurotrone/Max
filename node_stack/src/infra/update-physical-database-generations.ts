@@ -1,6 +1,6 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
+import { err, ok, type Result } from "@max/normalization-core/result";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { resolvePathViaExistingAncestorSync } from "./boundary-path.js";
 import {
   readBackupEngineImage,
@@ -166,7 +166,7 @@ export async function readUnmarkedUpdatePhysicalDatabaseGenerations(input: {
   const { readActiveUpdateRun } = await import("./update-run-read.kernel.js");
   const parent = readUpdateRunDriver(process.ppid);
   const shared = resolvePathViaExistingAncestorSync(
-    resolveAurotroneStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: input.stateDir }),
+    resolveMaxStateSqlitePath({ ...process.env, MAX_STATE_DIR: input.stateDir }),
   );
   let physical: boolean | undefined;
   const inspectEngine = (imagePath: string, sourcePath: string) => {

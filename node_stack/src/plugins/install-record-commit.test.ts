@@ -18,7 +18,7 @@ import {
   createRuntimeConfigWriteApplication,
   getRuntimeConfigWriteApplication,
 } from "../config/runtime-write-application.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
@@ -39,7 +39,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 const mocks = vi.hoisted(() => {
   const lease = {
-    databasePath: "/tmp/aurotrone-plugin-index.sqlite",
+    databasePath: "/tmp/max-plugin-index.sqlite",
     signal: new AbortController().signal,
     assertOwned: vi.fn(),
     assertCurrent: (): void => {
@@ -111,7 +111,7 @@ import {
 
 function createManagedInstallPath(stateDir: string, generation: string, pluginId = "codex") {
   const root = path.join(stateDir, "npm", "projects", generation);
-  const installPath = path.join(root, "node_modules", "@aurotrone", pluginId);
+  const installPath = path.join(root, "node_modules", "@max", pluginId);
   fs.mkdirSync(installPath, { recursive: true });
   return installPath;
 }
@@ -123,7 +123,7 @@ function npmRecord(spec: string, installPath?: string): PluginInstallRecord {
 function managedRecord(stateDir: string, pluginId: string, version: string) {
   return {
     source: "npm" as const,
-    spec: `@aurotrone/${pluginId}@${version}.0.0`,
+    spec: `@max/${pluginId}@${version}.0.0`,
     installPath: createManagedInstallPath(stateDir, `${pluginId}-v${version}`, pluginId),
   };
 }
@@ -139,7 +139,7 @@ function commitRecords(
       nextInstallRecords,
       nextConfig: {},
     });
-  return stateDir ? withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, commit) : commit();
+  return stateDir ? withEnvAsync({ MAX_STATE_DIR: stateDir }, commit) : commit();
 }
 
 function mark(installPath: string, pluginId: string) {
@@ -150,15 +150,15 @@ function mark(installPath: string, pluginId: string) {
   });
 }
 
-function withInstalls(installs: Record<string, PluginInstallRecord>): AurotroneConfig {
+function withInstalls(installs: Record<string, PluginInstallRecord>): MaxConfig {
   return { plugins: { installs } };
 }
 
-function pluginConfig(enabled: boolean): AurotroneConfig {
+function pluginConfig(enabled: boolean): MaxConfig {
   return { plugins: { entries: { demo: { enabled } } } };
 }
 
-function indexWriteOptions(config: AurotroneConfig) {
+function indexWriteOptions(config: MaxConfig) {
   return {
     config,
     filePath: mocks.lease.databasePath,
@@ -169,7 +169,7 @@ function indexWriteOptions(config: AurotroneConfig) {
 }
 
 function createRetainedMarkerFixture(stateDir: string, pluginId = "retained-fence") {
-  const packageName = `@aurotrone/${pluginId}`;
+  const packageName = `@max/${pluginId}`;
   const installPath = writeManagedNpmPlugin({
     stateDir,
     packageName,
@@ -201,7 +201,7 @@ async function expectRefusal(
   failure: Error,
   params: Omit<Parameters<typeof commitPluginInstallRecordsWithConfig>[0], "nextConfig">,
 ) {
-  await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, () =>
+  await withEnvAsync({ MAX_STATE_DIR: stateDir }, () =>
     expect(commitPluginInstallRecordsWithConfig({ ...params, nextConfig: {} })).rejects.toBe(
       failure,
     ),
@@ -221,7 +221,7 @@ describe("commitConfigWithPendingPluginInstalls", () => {
     vi.clearAllMocks();
     mocks.loadInstalledPluginIndexInstallRecords.mockResolvedValue({});
     configFiles.clear();
-    mocks.replaceConfigFile.mockImplementation(async (params: { nextConfig: AurotroneConfig }) =>
+    mocks.replaceConfigFile.mockImplementation(async (params: { nextConfig: MaxConfig }) =>
       configFiles.write(params.nextConfig),
     );
     mocks.restoreIndex.mockResolvedValue(true);
@@ -229,7 +229,7 @@ describe("commitConfigWithPendingPluginInstalls", () => {
       previous: null,
       revision: 1,
       mutation: {
-        databasePath: "/tmp/aurotrone.sqlite",
+        databasePath: "/tmp/max.sqlite",
         before: null,
         after: { state_key: "plugins.installedIndex", value_json: "{}", updated_at_ms: 1 },
       },
@@ -239,7 +239,7 @@ describe("commitConfigWithPendingPluginInstalls", () => {
   it.each([false, true])("commits config with pending records: %s", async (pending) => {
     const existing = { existing: npmRecord("existing@1.0.0") };
     const installs = { demo: npmRecord("demo@1.0.0") };
-    const strippedConfig: AurotroneConfig = pending
+    const strippedConfig: MaxConfig = pending
       ? pluginConfig(true)
       : { gateway: { mode: "local" } };
     const nextConfig = pending
@@ -268,7 +268,7 @@ describe("commitConfigWithPendingPluginInstalls", () => {
       },
     });
     expect(result).toMatchObject({
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       nextConfig: strippedConfig,
       movedInstallRecords: pending,
       persistedHash: "test-config-hash",
@@ -355,7 +355,7 @@ describe("commitConfigWithPendingPluginInstalls", () => {
       const snapshot = { sourceConfig };
       const application = createRuntimeConfigWriteApplication();
       mocks.replaceConfigFile.mockImplementationOnce(
-        async (params: { nextConfig: AurotroneConfig; writeOptions: ConfigWriteOptions }) => {
+        async (params: { nextConfig: MaxConfig; writeOptions: ConfigWriteOptions }) => {
           getRuntimeConfigWriteApplication(params.writeOptions)?.claim()?.settle("applied");
           return { nextConfig: params.nextConfig, persistedHash: "test-config-hash" };
         },
@@ -364,9 +364,9 @@ describe("commitConfigWithPendingPluginInstalls", () => {
         const transformParams = params as {
           writeOptions?: ConfigWriteOptions;
           transform: (
-            config: AurotroneConfig,
+            config: MaxConfig,
             context: { snapshot: typeof snapshot },
-          ) => { nextConfig: AurotroneConfig };
+          ) => { nextConfig: MaxConfig };
           commit: (input: unknown) => Promise<unknown>;
         };
         const transformed = transformParams.transform(sourceConfig, { snapshot });
@@ -409,7 +409,7 @@ describe("commitConfigWithPendingPluginInstalls", () => {
     setPluginInstallRecordMapEntry(installs, "constructor", constructorRecord);
     setPluginInstallRecordMapEntry(installs, "toString", toStringRecord);
     setPluginInstallRecordMapEntry(installs, "__proto__", protoRecord);
-    const nextConfig = { plugins: { installs } } satisfies AurotroneConfig;
+    const nextConfig = { plugins: { installs } } satisfies MaxConfig;
 
     const stripped = stripPendingPluginInstallRecords(nextConfig, ["__proto__"]);
     const remaining = stripped.plugins?.installs;
@@ -420,8 +420,8 @@ describe("commitConfigWithPendingPluginInstalls", () => {
   });
 
   it("does not mark arbitrary npm paths outside the managed npm root", async () => {
-    const stateDir = tempDirs.make("aurotrone-record-commit-");
-    const outsideRoot = tempDirs.make("aurotrone-record-outside-");
+    const stateDir = tempDirs.make("max-record-commit-");
+    const outsideRoot = tempDirs.make("max-record-outside-");
     const previous = managedRecord(outsideRoot, "codex", "1");
     const next = managedRecord(stateDir, "codex", "2");
 
@@ -431,12 +431,12 @@ describe("commitConfigWithPendingPluginInstalls", () => {
   });
 
   it("marks replaced npm generations across install record id migrations", async () => {
-    const stateDir = tempDirs.make("aurotrone-record-commit-");
+    const stateDir = tempDirs.make("max-record-commit-");
     const previous = managedRecord(stateDir, "voice-call", "1");
     const next = managedRecord(stateDir, "voice-call", "2");
 
     const exists = vi.spyOn(fs, "existsSync");
-    await commitRecords({ "voice-call": previous }, { "@aurotrone/voice-call": next }, stateDir);
+    await commitRecords({ "voice-call": previous }, { "@max/voice-call": next }, stateDir);
     expect(exists.mock.calls).not.toContainEqual([
       resolveRetainedManagedNpmInstallMarkerPath(previous.installPath),
     ]);
@@ -445,7 +445,7 @@ describe("commitConfigWithPendingPluginInstalls", () => {
   });
 
   it("removes earlier retained markers when a later marker creation fails", async () => {
-    const stateDir = tempDirs.make("aurotrone-record-commit-");
+    const stateDir = tempDirs.make("max-record-commit-");
     const records = (version: string) => ({
       codex: managedRecord(stateDir, "codex", version),
       "voice-call": managedRecord(stateDir, "voice-call", version),
@@ -453,7 +453,7 @@ describe("commitConfigWithPendingPluginInstalls", () => {
     const previous = records("1");
     const next = records("2");
     fs.writeFileSync(
-      path.join(stateDir, "npm", "projects", "voice-call-v1", ".aurotrone-retained-npm-installs"),
+      path.join(stateDir, "npm", "projects", "voice-call-v1", ".max-retained-npm-installs"),
       "not a directory",
       "utf8",
     );
@@ -464,7 +464,7 @@ describe("commitConfigWithPendingPluginInstalls", () => {
   });
 
   it("restores earlier active markers when clearing a later marker fails", async () => {
-    const stateDir = tempDirs.make("aurotrone-record-commit-");
+    const stateDir = tempDirs.make("max-record-commit-");
     const installPaths = ["codex", "voice-call"].map((pluginId) =>
       createManagedInstallPath(stateDir, `${pluginId}-v2`, pluginId),
     );
@@ -489,7 +489,7 @@ describe("commitConfigWithPendingPluginInstalls", () => {
           Object.fromEntries(
             installPaths.map((installPath, index) => {
               const pluginId = index === 0 ? "codex" : "voice-call";
-              return [pluginId, npmRecord(`@aurotrone/${pluginId}@2.0.0`, installPath)];
+              return [pluginId, npmRecord(`@max/${pluginId}@2.0.0`, installPath)];
             }),
           ),
         ),
@@ -502,14 +502,14 @@ describe("commitConfigWithPendingPluginInstalls", () => {
   });
 
   it("leaves marker state intact when a successor owns the plugin index", async () => {
-    const stateDir = tempDirs.make("aurotrone-record-commit-");
+    const stateDir = tempDirs.make("max-record-commit-");
     const installPath = createManagedInstallPath(stateDir, "codex-v2");
     await mark(installPath, "codex");
     mocks.restoreIndex.mockResolvedValueOnce(false);
     mocks.replaceConfigFile.mockRejectedValueOnce(new Error("config changed"));
 
     await expect(
-      commitRecords({}, { codex: npmRecord("@aurotrone/codex@2.0.0", installPath) }),
+      commitRecords({}, { codex: npmRecord("@max/codex@2.0.0", installPath) }),
     ).rejects.toThrow("config changed");
     expect(hasRetainedManagedNpmInstallMarker(installPath)).toBe(false);
   });
@@ -527,7 +527,7 @@ describe("commitConfigWithPendingPluginInstalls", () => {
     ] as const)(
       "fences awaited %s markers using %s authority at %s",
       async (transition, owner, boundary) => {
-        const stateDir = tempDirs.make("aurotrone-record-marker-fence-");
+        const stateDir = tempDirs.make("max-record-marker-fence-");
         const fixture = createRetainedMarkerFixture(stateDir);
         if (transition === "activation") {
           await markFixture(fixture);
@@ -605,7 +605,7 @@ describe("commitConfigWithPendingPluginInstalls", () => {
     );
 
     it("preserves later retirement markers when rollback loses authority after an awaited removal", async () => {
-      const stateDir = tempDirs.make("aurotrone-record-marker-rollback-fence-");
+      const stateDir = tempDirs.make("max-record-marker-rollback-fence-");
       const first = createRetainedMarkerFixture(stateDir, "first-retained");
       const second = createRetainedMarkerFixture(stateDir, "second-retained");
       const auth = authority();
@@ -638,7 +638,7 @@ describe("commitConfigWithPendingPluginInstalls", () => {
     });
 
     it("fences marker restoration after rollback directory preparation loses authority", async () => {
-      const stateDir = tempDirs.make("aurotrone-record-marker-restore-fence-");
+      const stateDir = tempDirs.make("max-record-marker-restore-fence-");
       const fixture = createRetainedMarkerFixture(stateDir);
       await markFixture(fixture);
       const auth = authority();

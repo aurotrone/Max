@@ -21,7 +21,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
     lib: {
       entry: fileURLToPath(new URL("./src/native.ts", import.meta.url)),
-      name: "AurotroneMermaid",
+      name: "MaxMermaid",
       formats: ["iife"],
       fileName: () => "native.js",
     },

@@ -41,7 +41,7 @@ export function createPluginRecord(params: {
   description?: string;
   packageVersion?: string;
   version?: string;
-  builtWithAurotroneVersion?: string;
+  builtWithMaxVersion?: string;
   packageName?: string;
   format?: PluginFormat;
   bundleFormat?: PluginBundleFormat;
@@ -79,9 +79,9 @@ export function createPluginRecord(params: {
     description: params.description,
     packageVersion: params.packageVersion,
     version: params.version,
-    builtWithAurotroneVersion: params.builtWithAurotroneVersion,
+    builtWithMaxVersion: params.builtWithMaxVersion,
     packageName: params.packageName,
-    format: params.format ?? "aurotrone",
+    format: params.format ?? "max",
     bundleFormat: params.bundleFormat,
     bundleCapabilities: params.bundleCapabilities,
     source: params.source,
@@ -187,28 +187,28 @@ function resolvePluginImportHint(
   try {
     const text = String(node).replaceAll("\\", "/");
     const seam =
-      /(?:The requested module ['"]aurotrone\/|Package subpath ['"]\.\/)(plugin-sdk\/[\w./-]{1,160})['"] (?:does not provide an export named|is not defined by ["']exports["'] in .*\/aurotrone\/package\.json)/.exec(
+      /(?:The requested module ['"]max\/|Package subpath ['"]\.\/)(plugin-sdk\/[\w./-]{1,160})['"] (?:does not provide an export named|is not defined by ["']exports["'] in .*\/max\/package\.json)/.exec(
         text,
       )?.[1];
     if (seam) {
       const sdkCompatibility = {
-        seam: `aurotrone/${seam}`,
+        seam: `max/${seam}`,
         coreVersion: VERSION,
-        builtWithAurotroneVersion: record.builtWithAurotroneVersion,
+        builtWithMaxVersion: record.builtWithMaxVersion,
         nestedSdk: Boolean(
           record.rootDir &&
           text.includes(
-            `${record.rootDir.replaceAll("\\", "/")}/node_modules/aurotrone/package.json`,
+            `${record.rootDir.replaceAll("\\", "/")}/node_modules/max/package.json`,
           ),
         ),
       };
       const repair = sdkCompatibility.nestedSdk
-        ? "this plugin bundles an incompatible Aurotrone SDK; update it or contact its author"
+        ? "this plugin bundles an incompatible Max SDK; update it or contact its author"
         : /^[a-z0-9_][a-z0-9_.-]*$/i.test(record.id)
-          ? `run \`aurotrone plugins update ${record.id}\``
+          ? `run \`max plugins update ${record.id}\``
           : "update this plugin or contact its author";
       return {
-        hint: `Plugin ${record.id} cannot import ${sdkCompatibility.seam} (built with Aurotrone ${record.builtWithAurotroneVersion ?? "unknown"}; running core ${VERSION}); ${repair}`,
+        hint: `Plugin ${record.id} cannot import ${sdkCompatibility.seam} (built with Max ${record.builtWithMaxVersion ?? "unknown"}; running core ${VERSION}); ${repair}`,
         sdkCompatibility,
       };
     }
@@ -329,7 +329,7 @@ export function formatMissingPluginRegisterError(
   env: NodeJS.ProcessEnv,
 ): string {
   const message = "plugin export missing register/activate";
-  if (parseBooleanValue(env.AUROTRONE_PLUGIN_LOAD_DEBUG) !== true) {
+  if (parseBooleanValue(env.MAX_PLUGIN_LOAD_DEBUG) !== true) {
     return message;
   }
   return `${message} (module shape: ${describePluginModuleExportShape(moduleExport).join("; ")})`;
@@ -353,7 +353,7 @@ export function recordBundleDiagnostics(params: {
       !isBundleCapabilitySupported(params.record.bundleFormat, capability),
   );
   for (const capability of unsupportedCapabilities) {
-    warn(`bundle capability detected but not wired into Aurotrone yet: ${capability}`);
+    warn(`bundle capability detected but not wired into Max yet: ${capability}`);
   }
   if (
     params.record.enabled &&

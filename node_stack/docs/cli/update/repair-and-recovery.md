@@ -1,38 +1,38 @@
 ---
-summary: "Recover from a failed or stuck `aurotrone update`: triage, rollback, downgrade, verified backups, reason codes, and the `update repair` and `update cleanup` subcommands"
+summary: "Recover from a failed or stuck `max update`: triage, rollback, downgrade, verified backups, reason codes, and the `update repair` and `update cleanup` subcommands"
 read_when:
   - An update or repair failed and you need a working install back
   - Something broke after an update and you need to go back
-  - You want to know when `aurotrone update` can roll back automatically
+  - You want to know when `max update` can roll back automatically
   - You are creating a verified backup before a significant update
   - The Gateway did not report a final update result or did not restart
-  - You are running `aurotrone update repair` or `aurotrone update cleanup` and need their flags or exit codes
+  - You are running `max update repair` or `max update cleanup` and need their flags or exit codes
 title: "Update recovery and rollback"
 sidebarTitle: "Recovery and rollback"
 ---
 
-Triage, rollback, downgrade, and repair when an update fails or leaves the Gateway stopped. Part of the [`aurotrone update`](/cli/update) reference. For the normal update flow, see [Updating](/install/updating).
+Triage, rollback, downgrade, and repair when an update fails or leaves the Gateway stopped. Part of the [`max update`](/cli/update) reference. For the normal update flow, see [Updating](/install/updating).
 
 ## Before you upgrade
 
 - Create a [verified backup](#before-updating-create-a-verified-backup) and keep the same service account, profile, and state/configuration paths.
-- Compare `aurotrone --version` with `aurotrone status` and `aurotrone gateway status --deep`. The first reports the CLI version; status reports a Gateway service that targets a different installation. In `aurotrone status --json`, compare `update.root` with `gatewayService.layout.packageRootReal`; `gatewayService.layout.entrypointReal` identifies the service binary, and `gatewayService.installationDrift` explains a mismatch.
+- Compare `max --version` with `max status` and `max gateway status --deep`. The first reports the CLI version; status reports a Gateway service that targets a different installation. In `max status --json`, compare `update.root` with `gatewayService.layout.packageRootReal`; `gatewayService.layout.entrypointReal` identifies the service binary, and `gatewayService.installationDrift` explains a mismatch.
 - Check the actual Node executable and version with `node -p "process.execPath + ' ' + process.version"`. The service can select a different Node than your shell. See [supported Node versions](/install/node).
-- Run `aurotrone update --dry-run` and inspect any named preflight check. Restore service-manager access as the owning account when requested. An unavailable manager produces a warning and skips automatic service restart; an ownership refusal requires resolving the reported mismatch before retrying.
-- If installation paths differ, align entry points before considering a reinstall. On Windows, use `Get-Command aurotrone -All` and `Get-Command node -All`; on macOS/Linux, use `type -a aurotrone node`. Retry through the intended installation's absolute launcher and follow the updater's recovery command. Changing the shell's Node alone does not update the service definition.
+- Run `max update --dry-run` and inspect any named preflight check. Restore service-manager access as the owning account when requested. An unavailable manager produces a warning and skips automatic service restart; an ownership refusal requires resolving the reported mismatch before retrying.
+- If installation paths differ, align entry points before considering a reinstall. On Windows, use `Get-Command max -All` and `Get-Command node -All`; on macOS/Linux, use `type -a max node`. Retry through the intended installation's absolute launcher and follow the updater's recovery command. Changing the shell's Node alone does not update the service definition.
 
 An unresolved service path in preflight output means the path could not be verified, not that no Gateway is running.
 
 ### Before updating: create a verified backup
 
-`aurotrone update` keeps an automatic pre-update config copy, not a full-state recovery point. Before a significant update, create an independent verified backup:
+`max update` keeps an automatic pre-update config copy, not a full-state recovery point. Before a significant update, create an independent verified backup:
 
 ```bash
-mkdir -p ~/Backups/aurotrone
-aurotrone backup create --output ~/Backups/aurotrone --verify
+mkdir -p ~/Backups/max
+max backup create --output ~/Backups/max --verify
 ```
 
-The archive manifest records the Aurotrone version and the source paths included in the backup. The archive can contain credentials, auth profiles, and channel state, so store it with owner-only permissions and the same protection as the live state directory. See [Backup](/cli/backup) for included and omitted files.
+The archive manifest records the Max version and the source paths included in the backup. The archive can contain credentials, auth profiles, and channel state, so store it with owner-only permissions and the same protection as the live state directory. See [Backup](/cli/backup) for included and omitted files.
 
 For a byte-for-byte recovery point that includes volatile artifacts the portable archive omits (such as JSONL transcripts and logs on older file-backed installs), stop the Gateway and use a filesystem, volume, or VM snapshot.
 
@@ -42,12 +42,12 @@ When migrating large legacy histories, leave room for the original files, a temp
 
 Do not restore state as the first response to an update failure. First get known-good code running while preserving current state. Restore a verified pre-update backup only when older code cannot read the current config or database (see [Downgrade](#downgrade)).
 
-After a failed interactive update or repair, Aurotrone finishes cleanup and offers **Diagnose update failure**, **Report update failure**, or **Exit** (the default). Reporting previews the sanitized issue body and requires separate confirmation. Declining or cancelling keeps the failed update's nonzero exit status.
+After a failed interactive update or repair, Max finishes cleanup and offers **Diagnose update failure**, **Report update failure**, or **Exit** (the default). Reporting previews the sanitized issue body and requires separate confirmation. Declining or cancelling keeps the failed update's nonzero exit status.
 
-Choosing **Diagnose update failure** opens [Triage](/cli/triage). Before launch, Aurotrone shows the agent, the saved prompt path when available, and that the agent uses your own account and tokens. Only an affirmative Yes proceeds; Enter, `n`, cancellation, or 30 seconds without an answer skips the launch, prints a manual recovery command, and preserves diagnostics. Triage starts the first directly launchable coding agent on `PATH`, in this order: Claude Code, Codex, OpenCode, then Pi. The agent keeps its existing authentication, sandbox, and approval settings, starts in your original working directory (or your home directory if that is not accessible), and stays pinned to the failed installation's state, config, and workspace paths.
+Choosing **Diagnose update failure** opens [Triage](/cli/triage). Before launch, Max shows the agent, the saved prompt path when available, and that the agent uses your own account and tokens. Only an affirmative Yes proceeds; Enter, `n`, cancellation, or 30 seconds without an answer skips the launch, prints a manual recovery command, and preserves diagnostics. Triage starts the first directly launchable coding agent on `PATH`, in this order: Claude Code, Codex, OpenCode, then Pi. The agent keeps its existing authentication, sandbox, and approval settings, starts in your original working directory (or your home directory if that is not accessible), and stays pinned to the failed installation's state, config, and workspace paths.
 
 - After a verified rollback, `--json`, `--yes`, non-interactive, and managed-service handoff runs do not prompt or collect automatic diagnostics.
-- For other failures, updates using `--yes`, `--json`, or a non-interactive session (including piped input or output) save diagnostics and print `aurotrone triage --run --update-result <path>` without starting an agent. With `--json`, triage output goes to stderr so stdout keeps the update result.
+- For other failures, updates using `--yes`, `--json`, or a non-interactive session (including piped input or output) save diagnostics and print `max triage --run --update-result <path>` without starting an agent. With `--json`, triage output goes to stderr so stdout keeps the update result.
 - Managed handoffs and foreground `gateway run` startup failures also collect diagnostics only.
 - Dry runs and commands rejected by argument, external-supervisor, state-store ownership, handoff identity, or immutable-config checks do not collect diagnostics.
 
@@ -56,10 +56,10 @@ Diagnostic collection failures never hide the update failure, and a repaired ins
 For a background or Control UI failure, run the installation-specific command printed on the Gateway host (PowerShell on Windows, POSIX shells on macOS, Linux, and WSL). When running triage manually, keep the same profile and state/config overrides:
 
 ```bash
-aurotrone triage
-aurotrone triage --agent codex
-aurotrone triage --non-interactive
-aurotrone triage --non-interactive --update-result <path>
+max triage
+max triage --agent codex
+max triage --non-interactive
+max triage --non-interactive --update-result <path>
 ```
 
 `--non-interactive` collects diagnostics without starting an agent; `--update-result <path>` includes a saved update-failure artifact. See [unattended failure diagnostics](/cli/triage#automatic-failure-handoff).
@@ -69,16 +69,16 @@ If a Git update reports `fetch-failed` with `outputLimitExceeded: true` at `git-
 Behavior to expect during recovery:
 
 - Validation failures leave the serving Gateway untouched. After activation, a failed verification can [roll back](#automatic-schema-neutral-rollback) to the previous package when database schemas are unchanged.
-- Avoid editing configuration during an update. Edits do not reselect the target, but a later edit that breaks startup needs correcting or `aurotrone doctor` before restart.
+- Avoid editing configuration during an update. Edits do not reselect the target, but a later edit that breaks startup needs correcting or `max doctor` before restart.
 - On Linux, systemd can unload an inactive unit after the updater stops it; the updater reloads its metadata without rewriting the definition. A service that was already stopped stays stopped.
 - After activation succeeds, a failure to publish update reporting leaves the updated installation in place and does not trigger rollback. If update history already records success, a later result-publication error is a warning.
-- Repair warns when configured channel accounts remain stopped or suppressed. Run `aurotrone health --json` to inspect them.
-- On macOS, a failed LaunchAgent state probe prints `LaunchAgent state could not be inspected` and leaves the service definition unchanged. Run `aurotrone gateway status --deep` before retrying.
+- Repair warns when configured channel accounts remain stopped or suppressed. Run `max health --json` to inspect them.
+- On macOS, a failed LaunchAgent state probe prints `LaunchAgent state could not be inspected` and leaves the service definition unchanged. Run `max gateway status --deep` before retrying.
 - On Windows, recovery restores the suspended Scheduled Task before restarting the Gateway.
 
-Run `aurotrone update repair` from a terminal outside the Gateway process tree, not through the Gateway agent's exec tool: stopping the service would kill the repair. A refused repair records `inside-gateway-process-tree` in update history, failure reports, and `aurotrone update status --json`, and exits nonzero.
+Run `max update repair` from a terminal outside the Gateway process tree, not through the Gateway agent's exec tool: stopping the service would kill the repair. A refused repair records `inside-gateway-process-tree` in update history, failure reports, and `max update status --json`, and exits nonzero.
 
-If service inspection times out, repair names the stalled probe. Stop the managed Gateway with `aurotrone gateway stop --force` (or `systemctl --user stop aurotrone-gateway` for the default systemd user service), then run `aurotrone update repair` again with the same profile and state-directory overrides.
+If service inspection times out, repair names the stalled probe. Stop the managed Gateway with `max gateway stop --force` (or `systemctl --user stop max-gateway` for the default systemd user service), then run `max update repair` again with the same profile and state-directory overrides.
 
 ### Recover in the Control UI
 
@@ -88,9 +88,9 @@ If service inspection times out, repair names the stalled probe. Stop the manage
 2. Open **View details** and address the recorded failing step. Use Gateway logs when you need more context.
 3. Select **Retry update** only after the cause is resolved. Running sessions are interrupted while the Gateway restarts.
 
-A failed attempt opens **Ask Aurotrone** with its recorded details. A lost connection or verification timeout appears as an unknown outcome until the expected version arrives or the attempt reports its final result. The tab remembers the latest 32 investigated attempts per Gateway and profile, so status checks and reloads do not resend them. **Diagnose update** asks Aurotrone to investigate the recorded failure; it never retries the update and never starts on load or reconnect.
+A failed attempt opens **Ask Max** with its recorded details. A lost connection or verification timeout appears as an unknown outcome until the expected version arrives or the attempt reports its final result. The tab remembers the latest 32 investigated attempts per Gateway and profile, so status checks and reloads do not resend them. **Diagnose update** asks Max to investigate the recorded failure; it never retries the update and never starts on load or reconnect.
 
-**Report update failure** previews a bounded report with the Aurotrone version, platform, update target, failed phase, sanitized diagnostics, and rollback outcome. It excludes secrets, tokens, chat content, raw logs, private absolute paths, and recovery commands. Nothing is submitted until an identified administrator confirms. Named administrators get a prefilled issue to submit with their own GitHub account in the browser; only the Gateway owner or an internal system administrator can authorize the host GitHub CLI issue flow. If the host `gh` is missing or not authenticated, you get a prefilled issue link. Each attempt can be reported once; reconnecting never reports automatically.
+**Report update failure** previews a bounded report with the Max version, platform, update target, failed phase, sanitized diagnostics, and rollback outcome. It excludes secrets, tokens, chat content, raw logs, private absolute paths, and recovery commands. Nothing is submitted until an identified administrator confirms. Named administrators get a prefilled issue to submit with their own GitHub account in the browser; only the Gateway owner or an internal system administrator can authorize the host GitHub CLI issue flow. If the host `gh` is missing or not authenticated, you get a prefilled issue link. Each attempt can be reported once; reconnecting never reports automatically.
 
 The controls require a connected Gateway, support for the corresponding Gateway method, and administrator scope. Otherwise use the CLI on the Gateway host.
 
@@ -99,23 +99,23 @@ The controls require a connected Gateway, support for the corresponding Gateway 
 Run these on the Gateway host, not on the computer that only has the Control UI open:
 
 ```bash
-aurotrone update status --json
-aurotrone triage
+max update status --json
+max triage
 ```
 
-Use `aurotrone update --dry-run` to preview a new attempt. If a package update failed after installation began, follow the [installer recovery steps](/install/updating/update-methods#alternative-re-run-the-installer).
+Use `max update --dry-run` to preview a new attempt. If a package update failed after installation began, follow the [installer recovery steps](/install/updating/update-methods#alternative-re-run-the-installer).
 
-If the installed CLI is damaged or the filesystem cannot write diagnostics, triage reports that and preserves the original update error. Repair the installed command, then run `aurotrone triage`. Managed updates keep their detached helper log even when the Gateway cannot start; saved artifact paths and installation-specific recovery commands stay in host output or that log, not in restart notices sent to channels.
+If the installed CLI is damaged or the filesystem cannot write diagnostics, triage reports that and preserves the original update error. Repair the installed command, then run `max triage`. Managed updates keep their detached helper log even when the Gateway cannot start; saved artifact paths and installation-specific recovery commands stay in host output or that log, not in restart notices sent to channels.
 
-If the updater crashes or is killed after the Gateway stops, the Gateway stays stopped unless the updater completed and verified recovery. Inspect `aurotrone gateway status --deep`, fix the reported dependency or installation failure, and rerun `aurotrone update` or `aurotrone update repair`. A failed Git dependency install restores and rebuilds the previous runtime before an automatic restart.
+If the updater crashes or is killed after the Gateway stops, the Gateway stays stopped unless the updater completed and verified recovery. Inspect `max gateway status --deep`, fix the reported dependency or installation failure, and rerun `max update` or `max update repair`. A failed Git dependency install restores and rebuilds the previous runtime before an automatic restart.
 
 ### If you are stuck
 
-- If `aurotrone` cannot start after an update was interrupted on an `install-cli.sh` prefix or the durable service copy, and `lib/node_modules/aurotrone` is missing, rename the leftover `lib/node_modules/.aurotrone.release-link-*` link onto `lib/node_modules/aurotrone`. It names the unchanged previous release. See [release directories](/cli/update/how-updates-run#release-directories-on-aurotrone-owned-prefixes).
-- For `aurotrone update --channel dev` on source checkouts, the updater bootstraps `pnpm` when needed. If you see a pnpm/corepack bootstrap error, install `pnpm` manually (or re-enable `corepack`) and rerun the update.
+- If `max` cannot start after an update was interrupted on an `install-cli.sh` prefix or the durable service copy, and `lib/node_modules/max` is missing, rename the leftover `lib/node_modules/.max.release-link-*` link onto `lib/node_modules/max`. It names the unchanged previous release. See [release directories](/cli/update/how-updates-run#release-directories-on-max-owned-prefixes).
+- For `max update --channel dev` on source checkouts, the updater bootstraps `pnpm` when needed. If you see a pnpm/corepack bootstrap error, install `pnpm` manually (or re-enable `corepack`) and rerun the update.
 - Keep a stopped, unverified Gateway stopped and preserve migrated state during repair. A reachable version retained after a schema migration can keep serving while you diagnose it.
-- A restart accepted by the service owner can still fail readiness checks; inspect `aurotrone gateway status --deep` before retrying.
-- Check [Troubleshooting](/gateway/troubleshooting), or visit [community.aurotrone.ai](https://community.aurotrone.ai/) for support.
+- A restart accepted by the service owner can still fail readiness checks; inspect `max gateway status --deep` before retrying.
+- Check [Troubleshooting](/gateway/troubleshooting), or visit [community.max.ai](https://community.max.ai/) for support.
 
 ### Recover an older Linux user service
 
@@ -131,15 +131,15 @@ Updates, validation, verification, and rollback do not require inference or mode
 
 Eligible failed updates can start one triage repair after update ownership is released. Triage targets the installation that remains, preserves migrated state, and keeps the failed update's outcome and nonzero exit code. Successful repair does not turn the failed update into a success or a verified rollback.
 
-For an explicit repair using configured inference, run `aurotrone triage --run` in a terminal on the Gateway host. Triage runs Doctor health checks, attempts up to one embedded repair turn with time and tool-call limits, and runs Doctor again. It uses the normal runtime credential resolver; unavailable inference produces an external handoff instead of a login prompt. See [Triage](/cli/triage#installation-target-and-embedded-handoff) for targeting and repair limits.
+For an explicit repair using configured inference, run `max triage --run` in a terminal on the Gateway host. Triage runs Doctor health checks, attempts up to one embedded repair turn with time and tool-call limits, and runs Doctor again. It uses the normal runtime credential resolver; unavailable inference produces an external handoff instead of a login prompt. See [Triage](/cli/triage#installation-target-and-embedded-handoff) for targeting and repair limits.
 
 ### Interrupted during an update
 
 A signal such as Ctrl-C or `SIGTERM` during `activating`, `restarting`, or `verifying` stops forward work, including the readiness wait. The updater then recovers and reports the interruption: an update that has not finished activating rolls back and restarts the previous Gateway; a Gateway that already came up on the new version stays running. If a running Gateway owns the update, a signal stops only the progress display.
 
-If the updater itself is killed, run `aurotrone update status`, then `aurotrone update repair`. Repair restarts the Gateway the update stopped. It may first report that state is undergoing offline maintenance while a surviving Doctor process finishes; retry when that process exits.
+If the updater itself is killed, run `max update status`, then `max update repair`. Repair restarts the Gateway the update stopped. It may first report that state is undergoing offline maintenance while a surviving Doctor process finishes; retry when that process exits.
 
-The next `aurotrone update` settles plugin recovery left by a killed update and continues without a separate repair. When the killed update replaced the installed version without confirming it, began rolling back, or left the Gateway stopped, the update first finishes that version the way `aurotrone update repair` does (Doctor, plugin convergence, Gateway restart) and records that work on its own repair run. On a source checkout this needs the checkout unchanged since that update installed its build. The update refuses and names the command to run (usually `aurotrone update repair`) when:
+The next `max update` settles plugin recovery left by a killed update and continues without a separate repair. When the killed update replaced the installed version without confirming it, began rolling back, or left the Gateway stopped, the update first finishes that version the way `max update repair` does (Doctor, plugin convergence, Gateway restart) and records that work on its own repair run. On a source checkout this needs the checkout unchanged since that update installed its build. The update refuses and names the command to run (usually `max update repair`) when:
 
 - the killed update ran with `--no-restart` and the Gateway is still stopped
 - finishing the installed version fails
@@ -161,19 +161,19 @@ This protection cannot repair an installation already stranded by an earlier unp
 
 ### Automatic schema-neutral rollback
 
-This applies to in-place package updates. If a newly activated package fails verification, `aurotrone update` compares shared and per-agent SQLite `user_version` values with their pre-activation values, and checks that the config file still matches what the new version's activation Doctor wrote. A changed schema version, a missing pre-existing database, or a new database at a foreign version blocks rollback. Unknown or incompatible support for a new database in the previous package refuses rollback with `rollback-state-unverified`.
+This applies to in-place package updates. If a newly activated package fails verification, `max update` compares shared and per-agent SQLite `user_version` values with their pre-activation values, and checks that the config file still matches what the new version's activation Doctor wrote. A changed schema version, a missing pre-existing database, or a new database at a foreign version blocks rollback. Unknown or incompatible support for a new database in the previous package refuses rollback with `rollback-state-unverified`.
 
 When both checks pass, the updater stops the new version and restores the previous package, command shim, service definition, and exact pre-activation config bytes (written with `0600` permissions). It then verifies the restarted Gateway's service health, version/build identity, plugins, channels, and `/readyz`. Verification does not use model inference.
 
 Doctor migrations of the main config file and its `$include` files do not block rollback, but operator edits made after activation, or changed include paths, do. If the updater cannot capture the complete include graph, it warns that automatic config rollback is unavailable and leaves Doctor repairs in place if the update later fails.
 
-A successful rollback finishes the run as `rolled-back`, with `after.version` set to the previous version, and prints `↩️ Aurotrone update rolled back to <previous>: <reason>`. The command still exits nonzero. If the restored service fails its health check, the result records `recovery.service: "failed"`; health is reported as unverified only when verification could not run or complete. Both outcomes direct you to `aurotrone gateway status --deep`. Use `aurotrone update status` for the recorded reason.
+A successful rollback finishes the run as `rolled-back`, with `after.version` set to the previous version, and prints `↩️ Max update rolled back to <previous>: <reason>`. The command still exits nonzero. If the restored service fails its health check, the result records `recovery.service: "failed"`; health is reported as unverified only when verification could not run or complete. Both outcomes direct you to `max gateway status --deep`. Use `max update status` for the recorded reason.
 
 Once the updater verifies that the target Gateway is serving, a late restart-health report stays a warning. An old CLI wrapper that cannot be removed after a switch from a Git checkout to a package install is also a warning: the package install is kept, and the warning names the path. Remove it, or it keeps starting the old checkout wherever it comes first on `PATH`. A wrapper owned by a system package still fails the update and rolls back.
 
 If the config file changed after the activation Doctor pass, or databases remain incompatible, rollback is refused with `state-migrated-no-rollback`; for config edits, the next action names the blocking file. The updater preserves the failed outcome and migrated state. Use the printed diagnostics and repair command before considering an older version.
 
-On macOS and Linux, if Doctor times out after migration, the updater stops its tracked process groups and, once they have exited, can start the installed candidate on the migrated state and verify health. The report keeps the Doctor failure and recommends `aurotrone update repair`. If any writer cannot be accounted for, the report names the PIDs and keeps the Gateway stopped; follow the process-inspection guidance before retrying. If migrations remain pending, the updater reruns candidate Doctor before restarting; a refused repair reports `aurotrone doctor --fix` followed by `aurotrone gateway start`. Newer database schemas are never downgraded.
+On macOS and Linux, if Doctor times out after migration, the updater stops its tracked process groups and, once they have exited, can start the installed candidate on the migrated state and verify health. The report keeps the Doctor failure and recommends `max update repair`. If any writer cannot be accounted for, the report names the PIDs and keeps the Gateway stopped; follow the process-inspection guidance before retrying. If migrations remain pending, the updater reruns candidate Doctor before restarting; a refused repair reports `max doctor --fix` followed by `max gateway start`. Newer database schemas are never downgraded.
 
 For pnpm and Bun, changes to sibling global packages after staging refuse automatic rollback (`rollback-project-changed`) without restoring the shared project; keep a reachable version installed, otherwise keep the Gateway stopped and follow the report's repair command. A refusal before the live swap restarts the unchanged Gateway.
 
@@ -189,18 +189,18 @@ An existing pending checkpoint-recovery record blocks further mutable updates. D
 
 ### Downgrade
 
-Downgrading the package does not reverse config or database migrations. Once state has migrated beyond an older release's supported format, the supported recovery is to restore a verified pre-update backup with its matching Aurotrone release. Verify the upgrade and your session history before retiring recovery originals with `aurotrone update cleanup`.
+Downgrading the package does not reverse config or database migrations. Once state has migrated beyond an older release's supported format, the supported recovery is to restore a verified pre-update backup with its matching Max release. Verify the upgrade and your session history before retiring recovery originals with `max update cleanup`.
 
-Prefer `aurotrone update` for downgrades. A raw `npm i -g` replacement does not keep the previous package or run recovery. For a target that can read the current state, preview and use the managed path:
+Prefer `max update` for downgrades. A raw `npm i -g` replacement does not keep the previous package or run recovery. For a target that can read the current state, preview and use the managed path:
 
 ```bash
-aurotrone update --tag <known-good-version> --dry-run
-aurotrone update --tag <known-good-version>
+max update --tag <known-good-version> --dry-run
+max update --tag <known-good-version>
 ```
 
 The updater checks compatibility and asks for downgrade confirmation. If the saved channel is `extended-stable`, add `--channel stable` for an exact one-off tag. Supported targets finalize the config writer stamp, restart the service, and verify the running version. Follow the printed recovery guidance if activation is refused; do not bypass a newer-schema or newer-config refusal.
 
-When an older Gateway service refuses newer-written config, run the newer Aurotrone binary or reinstall the service from that newer installation. Service startup ignores `AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1`, including values in systemd's environment or unit drop-ins. That override is for intentional CLI recovery actions only; it does not reverse migrations or bypass database compatibility checks. Changing either version marker (the database schema or the config's `meta.lastTouchedVersion`) does not undo a migration. Repair the installed version with `aurotrone doctor --fix --non-interactive`, or restore a backup.
+When an older Gateway service refuses newer-written config, run the newer Max binary or reinstall the service from that newer installation. Service startup ignores `MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1`, including values in systemd's environment or unit drop-ins. That override is for intentional CLI recovery actions only; it does not reverse migrations or bypass database compatibility checks. Changing either version marker (the database schema or the config's `meta.lastTouchedVersion`) does not undo a migration. Repair the installed version with `max doctor --fix --non-interactive`, or restore a backup.
 
 <Warning>
 Fresh shared-state databases created after tenant-container management was retired omit `fleet_cells`. Older revisions that require this table can reject them even when the numeric schema version matches. Do not reconstruct the retired table or alter schema markers to bypass validation. Continue with the current release, or restore a complete verified backup with its matching older release.
@@ -212,42 +212,42 @@ When the update report identifies retained originals, use the [Doctor recovery c
 
 A complete recovery point covers these together, from one backup generation:
 
-- The matching Aurotrone package version or source revision and built runtime.
-- `aurotrone.json`, including `meta.lastTouchedVersion`.
-- `state/aurotrone.sqlite` and every `agents/<id>/agent/aurotrone-agent.sqlite`, including databases at configured paths outside the default layout.
+- The matching Max package version or source revision and built runtime.
+- `max.json`, including `meta.lastTouchedVersion`.
+- `state/max.sqlite` and every `agents/<id>/agent/max-agent.sqlite`, including databases at configured paths outside the default layout.
 - The workspaces, credentials, and retained originals needed by that installation.
 
-Do not combine a pre-update config or shared database with a post-update per-agent database, or the reverse. Model auth profiles live in each `aurotrone-agent.sqlite`; files named `auth-profiles.json.sqlite-import.<id>.bak` or `auth-state.json.sqlite-import.<id>.bak` are migration inputs, not the live credential store. Never copy only the main `.sqlite` file from a live WAL database, and do not mix a restored database with `-wal` or `-shm` files from another generation. Use `aurotrone backup create --verify` for a WAL-aware archive; see [Backup](/cli/backup).
+Do not combine a pre-update config or shared database with a post-update per-agent database, or the reverse. Model auth profiles live in each `max-agent.sqlite`; files named `auth-profiles.json.sqlite-import.<id>.bak` or `auth-state.json.sqlite-import.<id>.bak` are migration inputs, not the live credential store. Never copy only the main `.sqlite` file from a live WAL database, and do not mix a restored database with `-wal` or `-shm` files from another generation. Use `max backup create --verify` for a WAL-aware archive; see [Backup](/cli/backup).
 
 A verified update that cannot remove an obsolete package backup still succeeds with a warning that names the backup. For an npm link to a dev checkout moved aside during a switch to a package install, see [replacing the package directory](/cli/update/how-updates-run#replacing-the-package-directory). If a launcher backup cannot be restored, the update error names the launcher and the retained backup path. If package or launcher backup verification fails, the report names up to five differing paths and fields (such as `sha256`) and the retained failed copy. An older installed updater, including 2026.9.4, can refuse these checks before the target runs; use the [manual package-manager update procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun) for that first update.
 
-During recovery, stop an enabled [auto-updater](/install/updating/automatic-updates#auto-updater) from reapplying the newer release by setting `AUROTRONE_NO_AUTO_UPDATE=1` in the Gateway environment. After recovery, verify the running installation before cleanup:
+During recovery, stop an enabled [auto-updater](/install/updating/automatic-updates#auto-updater) from reapplying the newer release by setting `MAX_NO_AUTO_UPDATE=1` in the Gateway environment. After recovery, verify the running installation before cleanup:
 
 ```bash
-aurotrone --version
-aurotrone health
-aurotrone gateway status --deep --json
-aurotrone doctor --lint --json
-aurotrone update cleanup --dry-run
+max --version
+max health
+max gateway status --deep --json
+max doctor --lint --json
+max update cleanup --dry-run
 ```
 
 ## Reason codes
 
 - `dirty`, `no-upstream`: repair the source checkout before retrying.
-- `runtime-artifact-publication`: the affected Gateway is running or cannot be verified offline. Inspect `aurotrone gateway status --deep`, stop it through its service owner, and retry. On macOS, a loaded LaunchAgent can respawn even when disabled; `aurotrone gateway stop` unloads it. When the update names another Gateway that uses this installation, that is a second profile's Gateway, such as a [rescue bot](/gateway/multiple-gateways#updating-with-a-rescue-bot). Stop it with `aurotrone --profile <name> gateway stop` (add `--force` from a non-interactive shell), retry the update, run `aurotrone --profile <name> doctor --fix`, then start it again. The updater does not stop or restart another profile's Gateway.
-- `update-ledger-busy`: another process held the state database's write lock beyond the update step budget. The command exited successfully without starting a run. Retry once the Gateway's writes settle. `aurotrone update status --json` shows the previous run.
-- `plugin-target-unavailable`: an enabled npm plugin has no resolvable target for the selected core, or its registry metadata could not be read. The refusal names the plugin, package target, and registry error before anything changes. Retry after publication or registry recovery, use `aurotrone update --tag <older-version>`, or disable the plugin and retry. Extended-stable rejects `--tag`; retry later or switch channels. `--dry-run` performs the same check.
+- `runtime-artifact-publication`: the affected Gateway is running or cannot be verified offline. Inspect `max gateway status --deep`, stop it through its service owner, and retry. On macOS, a loaded LaunchAgent can respawn even when disabled; `max gateway stop` unloads it. When the update names another Gateway that uses this installation, that is a second profile's Gateway, such as a [rescue bot](/gateway/multiple-gateways#updating-with-a-rescue-bot). Stop it with `max --profile <name> gateway stop` (add `--force` from a non-interactive shell), retry the update, run `max --profile <name> doctor --fix`, then start it again. The updater does not stop or restart another profile's Gateway.
+- `update-ledger-busy`: another process held the state database's write lock beyond the update step budget. The command exited successfully without starting a run. Retry once the Gateway's writes settle. `max update status --json` shows the previous run.
+- `plugin-target-unavailable`: an enabled npm plugin has no resolvable target for the selected core, or its registry metadata could not be read. The refusal names the plugin, package target, and registry error before anything changes. Retry after publication or registry recovery, use `max update --tag <older-version>`, or disable the plugin and retry. Extended-stable rejects `--tag`; retry later or switch channels. `--dry-run` performs the same check.
 - `preflight-insufficient-space`: free space on the filesystems holding preflight staging (the checkout's `.artifacts` area on POSIX) and the package-manager store, then retry. See [Git checkout flow](/cli/update#git-checkout-flow).
 - `preflight-local-replay-conflict`: a local commit on a dev checkout conflicts with every update candidate tried. The failure names the commit and conflicted paths. Rebase the local commits onto the update target and resolve those paths, or drop them, then retry.
 - `deps-install-failed`, `build-failed`, `ui-build-failed`: inspect the failing step, fix the dependency or build error, then retry.
-- `global-install-failed`: the package-manager install, staging, verification, or launcher swap exited nonzero and the updater attempted rollback. The report's `Rollback outcome` line and `aurotrone update status` say whether the previous install was restored; confirm with `aurotrone gateway status --deep`. The failing step's stderr tail is kept in the run record and under `logs/support/` in the state directory. `EACCES`, `EPERM`, or a prefix mismatch mean the global prefix is custom or not writable; fix ownership and permissions, then retry. Re-run the [installer](/install/installer) if the package install is incomplete. On 2026.9.3 and 2026.9.4 updaters, `Package rollback launcher backup changed` (macOS umask mismatch) and a 30-second package fingerprint timeout on slow disks repeat on retry; install the target once with the [manual package-manager procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun).
+- `global-install-failed`: the package-manager install, staging, verification, or launcher swap exited nonzero and the updater attempted rollback. The report's `Rollback outcome` line and `max update status` say whether the previous install was restored; confirm with `max gateway status --deep`. The failing step's stderr tail is kept in the run record and under `logs/support/` in the state directory. `EACCES`, `EPERM`, or a prefix mismatch mean the global prefix is custom or not writable; fix ownership and permissions, then retry. Re-run the [installer](/install/installer) if the package install is incomplete. On 2026.9.3 and 2026.9.4 updaters, `Package rollback launcher backup changed` (macOS umask mismatch) and a 30-second package fingerprint timeout on slow disks repeat on retry; install the target once with the [manual package-manager procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun).
 - `ETARGET`, `E404`, or `EINTEGRITY` during `package-install`: the report names the npm error code and dependency. Updaters retry once with npm's `--prefer-online` or Bun's `--no-cache` and record a stale-cache warning on success. If `ETARGET` or `E404` persists, run `npm cache verify`, check the registry or mirror, and run `npm view <spec> version` before retrying. Older installed updaters without the retry need the [manual install procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun) once.
-- `runtime-verification-failed` near 300 seconds at `candidate gateway canary` when updating from 2026.9.4: that updater shares a five-minute deadline across snapshot and candidate checks, even with a larger `--timeout`. Use the [manual package-manager procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun). See [#144858](https://github.com/aurotrone/aurotrone/issues/144858) and [#154381](https://github.com/aurotrone/aurotrone/issues/154381).
-- `Plugin dependency <name> is unresolvable inside the temporary update copy`: an undeclared optional package was found only above the rehearsal directory; inspection ignores it and continues with a warning. After two identical candidate Doctor failures for the same version, automatic updates pause. Inspect `aurotrone update status --json`, fix the cause, and run `aurotrone update`. A new candidate version also clears the pause.
-- `doctor-failed`: run `aurotrone doctor` on the Gateway host, resolve its findings, then retry. See [Doctor](/cli/doctor).
+- `runtime-verification-failed` near 300 seconds at `candidate gateway canary` when updating from 2026.9.4: that updater shares a five-minute deadline across snapshot and candidate checks, even with a larger `--timeout`. Use the [manual package-manager procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun). See [#144858](https://github.com/max/Max/issues/144858) and [#154381](https://github.com/max/Max/issues/154381).
+- `Plugin dependency <name> is unresolvable inside the temporary update copy`: an undeclared optional package was found only above the rehearsal directory; inspection ignores it and continues with a warning. After two identical candidate Doctor failures for the same version, automatic updates pause. Inspect `max update status --json`, fix the cause, and run `max update`. A new candidate version also clears the pause.
+- `doctor-failed`: run `max doctor` on the Gateway host, resolve its findings, then retry. See [Doctor](/cli/doctor).
 - `restart-disabled`, `restart-unavailable`: restore a supported supervisor or enable Gateway restarts before retrying.
 - `restart-unhealthy`, `restart-revision-mismatch`, `restart-revision-unavailable`: inspect Gateway service health and its install root before retrying.
-- `managed-service-handoff-*`: check status first. If the handoff stopped, use the CLI on the Gateway host to keep the full diagnostic output. Handoff failures record a failure kind (runtime or spawn, permission or service refusal, ownership refusal, control-channel failure, timeout, early helper exit, or preparation failure). A failure before ownership transfer means the Gateway kept serving; otherwise check `aurotrone update status` and `aurotrone gateway status --deep` before retrying.
+- `managed-service-handoff-*`: check status first. If the handoff stopped, use the CLI on the Gateway host to keep the full diagnostic output. Handoff failures record a failure kind (runtime or spawn, permission or service refusal, ownership refusal, control-channel failure, timeout, early helper exit, or preparation failure). A failure before ownership transfer means the Gateway kept serving; otherwise check `max update status` and `max gateway status --deep` before retrying.
 - `missing-tool` for npm: the Gateway service may not see the npm your shell uses. Install npm alongside the Node.js executable in the directory the updater names, then retry. You do not need to copy your shell's `PATH` into the service.
 
 Unknown reason codes remain visible. Check the Gateway logs before retrying.
@@ -260,15 +260,15 @@ If an update health check emits a complete lint report but does not exit before 
 
 `finalize:doctor` can report `Doctor could not enter maintenance` when a Gateway still owns the selected state directory. A starting or serving Gateway holds that ownership for its entire process lifetime. A non-Gateway holder, such as a CLI command or embedded agent run, gets up to 20 minutes by default to finish (less on a slow host); Doctor prints its PID and progress while it waits. The same applies to a process that only has an agent database open (`An agent database is in use`). An idle CLI closes an unused agent database about 30 seconds after last use; one started from an older release can keep it open for up to 30 minutes, so stop it first.
 
-These refusals finish the update with a recorded warning when no data is at risk; Doctor and plugin maintenance stay pending. Resolve the reported ownership problem, then run `aurotrone update repair`. Check `aurotrone update status --json` and `aurotrone gateway status --deep` for pending migrations and health. Do not delete lock files to force entry.
+These refusals finish the update with a recorded warning when no data is at risk; Doctor and plugin maintenance stay pending. Resolve the reported ownership problem, then run `max update repair`. Check `max update status --json` and `max gateway status --deep` for pending migrations and health. Do not delete lock files to force entry.
 
 When state ownership is lost during Doctor or plugin finalization, update history keeps a `lease loss` reason when known: `expired`, `replaced`, or `missing`, plus `storage-failed` or `admission-failed` for heartbeat failures.
 
-On Windows, `windows-task-inspection-failed` means Aurotrone could not query Task Scheduler. Check Task Scheduler availability and the service account's query permissions, then run `aurotrone gateway status --deep`. Reports include the failure category and, when available, the errno, HRESULT, exit code, or timeout; keep them when reporting the problem.
+On Windows, `windows-task-inspection-failed` means Max could not query Task Scheduler. Check Task Scheduler availability and the service account's query permissions, then run `max gateway status --deep`. Reports include the failure category and, when available, the errno, HRESULT, exit code, or timeout; keep them when reporting the problem.
 
 ### Node and global install permissions
 
-For `node-runtime-preflight`, upgrade the runtime named in the message to a version that satisfies both the candidate's engine range and the updater's supported Node range; the suggested version is the lowest release in that intersection. Follow the steps for your runtime manager (nvm, fnm, Volta, or system Node). The next step runs `update` through the original installation's absolute `aurotrone.mjs` launcher with the selected Node. Extended-stable recovery uses `--channel extended-stable`; other package channels keep the inspected version with `--tag`. If an already-current service is stopped or its definition cannot be refreshed, have its deployment owner select the supported Node in that definition: switching the shell runtime does not change a service's pinned Node path. If the ranges do not overlap, install a supported Node and select a compatible Aurotrone target. See [Node.js](/install/node).
+For `node-runtime-preflight`, upgrade the runtime named in the message to a version that satisfies both the candidate's engine range and the updater's supported Node range; the suggested version is the lowest release in that intersection. Follow the steps for your runtime manager (nvm, fnm, Volta, or system Node). The next step runs `update` through the original installation's absolute `max.mjs` launcher with the selected Node. Extended-stable recovery uses `--channel extended-stable`; other package channels keep the inspected version with `--tag`. If an already-current service is stopped or its definition cannot be refreshed, have its deployment owner select the supported Node in that definition: switching the shell runtime does not change a service's pinned Node path. If the ranges do not overlap, install a supported Node and select a compatible Max target. See [Node.js](/install/node).
 
 Keep the same service account, profile, and state/config overrides. Recovery restores the recorded service selectors, including overrides absent from your shell (not credentials). Containers redeploy the target image with the same state/config mounts.
 
@@ -276,11 +276,11 @@ Keep the same service account, profile, and state/config overrides. Recovery res
 
 For `global-install-permission-denied`, check the named directory and owner. If you own it, the message gives a scoped `chmod u+rwx` command. For an administrator-owned npm prefix, have that account perform the update or grant the updater write access. Do not run the whole updater with `sudo` (it can select a different home and service account) and do not recursively change ownership of a shared system prefix. A personal install can use a [user-writable npm prefix](/install/node#permission-errors-on-npm-install-g-linux). Inside a container, pull or build the target image and redeploy with the same mounts; package changes inside a running container are not durable.
 
-If an updater reports a receipt or journal with `nlink=2` (or higher), let updater workers finish, then run `aurotrone doctor --fix` from the affected installation and retry. Do not weaken recovery permissions or delete the activation journal. If Aurotrone 2026.9.7 or 2026.9.8 reports `Package publication recovery permissions are unsafe`, Doctor cannot clear it: use the [manual procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun) once.
+If an updater reports a receipt or journal with `nlink=2` (or higher), let updater workers finish, then run `max doctor --fix` from the affected installation and retry. Do not weaken recovery permissions or delete the activation journal. If Max 2026.9.7 or 2026.9.8 reports `Package publication recovery permissions are unsafe`, Doctor cannot clear it: use the [manual procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun) once.
 
 ### System-scope systemd services
 
-A system-scope Gateway service does not block a package update when the invoking account can write the installation. `aurotrone update --yes` and the Gateway update action update the package and record a warning with the exact restart command, such as `sudo systemctl restart aurotrone-gateway.service`. The updater never stops or restarts the system service or invokes `sudo`. Restart the unit named in your result after the update, then check `aurotrone gateway status --deep`. Pending Doctor or plugin maintenance is recorded as a warning; run `aurotrone update repair` after resolving it.
+A system-scope Gateway service does not block a package update when the invoking account can write the installation. `max update --yes` and the Gateway update action update the package and record a warning with the exact restart command, such as `sudo systemctl restart max-gateway.service`. The updater never stops or restarts the system service or invokes `sudo`. Restart the unit named in your result after the update, then check `max gateway status --deep`. Pending Doctor or plugin maintenance is recorded as a warning; run `max update repair` after resolving it.
 
 If the installation is not writable, the update stops with `managed-service-handoff-failed` and prints the package-update and restart commands for the owning account to run.
 
@@ -294,29 +294,29 @@ With console logging at `debug`, a foreground update can fail with `managed-serv
 - Extended-stable: **2026.9.33**.
 - Prereleases: **2026.10.1-beta.1–2**, **2026.10.5-beta.1–4**, and **2026.10.10-beta.1–2**.
 
-For this update, set `logging.consoleLevel` to `"info"` and remove any `AUROTRONE_LOG_LEVEL=debug` override from the Gateway and update command environment. File logging can stay at `logging.level: "debug"`. Run `aurotrone update`, then restore your logging settings. See [logging configuration](/gateway/logging#configuration). Version **2026.9.5** and versions containing [#177563](https://github.com/aurotrone/aurotrone/pull/177563) are not affected.
+For this update, set `logging.consoleLevel` to `"info"` and remove any `MAX_LOG_LEVEL=debug` override from the Gateway and update command environment. File logging can stay at `logging.level: "debug"`. Run `max update`, then restore your logging settings. See [logging configuration](/gateway/logging#configuration). Version **2026.9.5** and versions containing [#177563](https://github.com/max/Max/pull/177563) are not affected.
 
 ### Extended-stable 2026.9.33 to development builds
 
-Direct updates from **2026.9.33** and **2026.9.34** work when the target contains the fingerprint repair in [#184547](https://github.com/aurotrone/aurotrone/pull/184547). Older targets can fail activation with `SQLite migration source changed after update capture`; this alone does not mean another process changed the database. The failed update preserves databases and snapshots but may leave the Gateway stopped with the candidate installed.
+Direct updates from **2026.9.33** and **2026.9.34** work when the target contains the fingerprint repair in [#184547](https://github.com/max/Max/pull/184547). Older targets can fail activation with `SQLite migration source changed after update capture`; this alone does not mean another process changed the database. The failed update preserves databases and snapshots but may leave the Gateway stopped with the candidate installed.
 
-Create a [verified backup](#before-updating-create-a-verified-backup) and stop other Aurotrone processes using the same state. If the target predates the repair, go through **2026.10.5**, with console logging at `info` for both updates:
+Create a [verified backup](#before-updating-create-a-verified-backup) and stop other Max processes using the same state. If the target predates the repair, go through **2026.10.5**, with console logging at `info` for both updates:
 
 ```bash
-aurotrone update --channel stable --tag 2026.10.5
-aurotrone --version
-aurotrone gateway stop
-aurotrone update --channel dev
-aurotrone gateway start
+max update --channel stable --tag 2026.10.5
+max --version
+max gateway stop
+max update --channel dev
+max gateway start
 ```
 
-Continue only after `aurotrone --version` reports `2026.10.5`. For a foreground Gateway, stop and restart it from its original terminal or supervisor. If the direct update already failed, preserve its snapshots, run `aurotrone update repair`, and follow its process-ownership instructions. Once the named old updater processes have exited:
+Continue only after `max --version` reports `2026.10.5`. For a foreground Gateway, stop and restart it from its original terminal or supervisor. If the direct update already failed, preserve its snapshots, run `max update repair`, and follow its process-ownership instructions. Once the named old updater processes have exited:
 
 ```bash
-aurotrone doctor --fix
-aurotrone update repair
-aurotrone gateway start
-aurotrone gateway status --deep
+max doctor --fix
+max update repair
+max gateway start
+max gateway status --deep
 ```
 
 Do not delete update records, change schema markers, or discard recovery files to bypass the refusal.
@@ -329,7 +329,7 @@ The published 2026.9.3 and 2026.9.4 updaters share a five-minute deadline across
 
 ### Published 2026.9.4 on large agent fleets
 
-On large fleets, published 2026.9.4 can spend many minutes preparing model catalogs after its HTTP listener binds, and can lose HTTP responsiveness without any update. A retained package, PID, or `serviceRestartSafe: true` does not prove the previous Gateway is serving. See [the investigation](https://github.com/aurotrone/aurotrone/issues/151295).
+On large fleets, published 2026.9.4 can spend many minutes preparing model catalogs after its HTTP listener binds, and can lose HTTP responsiveness without any update. A retained package, PID, or `serviceRestartSafe: true` does not prove the previous Gateway is serving. See [the investigation](https://github.com/max/Max/issues/151295).
 
 Preserve the update report and a [verified backup](#before-updating-create-a-verified-backup). Keep the same service account, profile, package manager, and installation prefix. Have the installation's owner stop the Gateway and other writers, then use the [manual package-manager procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun) with an exact target compatible with the retained state. If the retained binary cannot read current state, follow [Downgrade](#downgrade). Verify the serving version/build through an authenticated Gateway RPC and check `/readyz` before declaring recovery or removing backups.
 
@@ -338,11 +338,11 @@ Preserve the update report and a [verified backup](#before-updating-create-a-ver
 A headless node on published 2026.9.6 with default plugins prepares an automatic update but never activates it, logging `node auto-update <version> is ready; waiting for active work to finish`. Update it once and restart:
 
 ```bash
-aurotrone update
-aurotrone node restart
+max update
+max node restart
 ```
 
-For a foreground node, stop `aurotrone node run` and start it again.
+For a foreground node, stop `max node run` and start it again.
 
 ### Candidate Doctor stack overflow
 
@@ -350,7 +350,7 @@ Chat-triggered updates to 2026.9.6 can fail with `authority-check-failed: Maximu
 
 ### Docker image-layer package updates
 
-Docker OverlayFS can reject moving an npm package installed in an image layer with `EXDEV`. Current updaters copy and verify the package instead. The first update from **2026.9.7 or 2026.9.8** still needs a manual hop. Prefer rebuilding the Docker image with the desired version. For an in-container replacement, follow the [manual update precautions](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun), including a verified backup and stopping the managed Gateway, run `npm install -g aurotrone@<version>`, then run Doctor and, if needed, `aurotrone update repair` before restarting through the service manager.
+Docker OverlayFS can reject moving an npm package installed in an image layer with `EXDEV`. Current updaters copy and verify the package instead. The first update from **2026.9.7 or 2026.9.8** still needs a manual hop. Prefer rebuilding the Docker image with the desired version. For an in-container replacement, follow the [manual update precautions](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun), including a verified backup and stopping the managed Gateway, run `npm install -g max@<version>`, then run Doctor and, if needed, `max update repair` before restarting through the service manager.
 
 ### Snapshot and parse failures from older updaters
 
@@ -359,95 +359,95 @@ These run in the installed updater before the target starts, so a newer target c
 - `Update state snapshot failed (exit): Assigning to rvalue (308:4)` from 2026.9.5 or 2026.9.6, or `Cannot use 'import.meta' outside a module` from 2026.9.5: a plugin dependency (for example `@jsquash/png` or `@jsquash/avif`) uses syntax the updater cannot parse. Disable the plugin for one update:
 
   ```bash
-  aurotrone plugins disable <id>
-  aurotrone update
-  aurotrone plugins enable <id>
+  max plugins disable <id>
+  max update
+  max plugins enable <id>
   ```
 
-- A database that "did not stabilize after 10" attempts while the Gateway keeps writing (2026.9.5): stop the service through its service owner (for a Linux user service, `systemctl --user stop aurotrone-gateway.service`), run `aurotrone update` from a separate terminal, then start the service. Do not start a second updater if shutdown hangs.
+- A database that "did not stabilize after 10" attempts while the Gateway keeps writing (2026.9.5): stop the service through its service owner (for a Linux user service, `systemctl --user stop max-gateway.service`), run `max update` from a separate terminal, then start the service. Do not start a second updater if shutdown hangs.
 - Windows `mkdir ENOENT` with a `?\` segment in the snapshot path (2026.9.4 and older): use the [manual package-manager procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun) once to install 2026.9.5 or later.
-- `Update snapshot cleanup could not be confirmed` (reason `candidate-snapshot-failed`): retrying repeats it and `aurotrone update repair` cannot finish it. Install the target once with the [manual npm, pnpm, or bun procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun). Include `aurotrone update status --json` (with the nested `cause`) when reporting it.
-- `candidate-snapshot-failed` listing Workboard card-child rows referencing missing `workboard_cards`: stop the Gateway, run `aurotrone doctor --fix` with Workboard enabled on a build with the [Workboard repair](/reference/database-schemas/integrity-and-recovery#workboard-orphaned-card-rows), then retry.
+- `Update snapshot cleanup could not be confirmed` (reason `candidate-snapshot-failed`): retrying repeats it and `max update repair` cannot finish it. Install the target once with the [manual npm, pnpm, or bun procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun). Include `max update status --json` (with the nested `cause`) when reporting it.
+- `candidate-snapshot-failed` listing Workboard card-child rows referencing missing `workboard_cards`: stop the Gateway, run `max doctor --fix` with Workboard enabled on a build with the [Workboard repair](/reference/database-schemas/integrity-and-recovery#workboard-orphaned-card-rows), then retry.
 
 ### Plugin repair warnings
 
-`post-update-plugins` / `plugin-convergence` with `post-plugin-doctor-execution-failed` records a Doctor child failure after the package installed as a warning and continues to readiness checks and activation. `aurotrone update status` shows it even when the update succeeds.
+`post-update-plugins` / `plugin-convergence` with `post-plugin-doctor-execution-failed` records a Doctor child failure after the package installed as a warning and continues to readiness checks and activation. `max update status` shows it even when the update succeeds.
 
-A throwing plugin config-repair hook leaves that plugin's input unchanged and names the plugin. Repair the plugin, then run `aurotrone doctor --fix` or `aurotrone update repair`. A live or unverified Gateway, state-migration or config-write refusals, and a Doctor child whose shutdown could not be confirmed remain blocking.
+A throwing plugin config-repair hook leaves that plugin's input unchanged and names the plugin. Repair the plugin, then run `max doctor --fix` or `max update repair`. A live or unverified Gateway, state-migration or config-write refusals, and a Doctor child whose shutdown could not be confirmed remain blocking.
 
-A tracked plugin whose payload is unavailable is marked unavailable; its configuration and pending migration inputs are preserved, and Gateway readiness is not blocked. `aurotrone update status --json` lists pending plugin migration warnings. Run `aurotrone update repair`, then `aurotrone doctor --fix` after restoring access to the plugin source.
+A tracked plugin whose payload is unavailable is marked unavailable; its configuration and pending migration inputs are preserved, and Gateway readiness is not blocked. `max update status --json` lists pending plugin migration warnings. Run `max update repair`, then `max doctor --fix` after restoring access to the plugin source.
 
-Missing configured `plugins.load.paths` produce `configured-plugin-path-unavailable`; permission, I/O, and other inspection failures produce `configured-plugin-path-inspection-failed` with the original error. Both let the update continue and preserve uninspected plugin, channel, and model settings. Restore the path or correct its `plugins.load.paths` entry (or fix permissions), then run `aurotrone doctor --fix`.
+Missing configured `plugins.load.paths` produce `configured-plugin-path-unavailable`; permission, I/O, and other inspection failures produce `configured-plugin-path-inspection-failed` with the original error. Both let the update continue and preserve uninspected plugin, channel, and model settings. Restore the path or correct its `plugins.load.paths` entry (or fix permissions), then run `max doctor --fix`.
 
-An `ENOENT` path containing `aurotrone-plugin-build-` means a runtime source capture is missing. Run `aurotrone plugins reload <id>`, or reinstall the plugin if its payload also needs repair. On older releases that reject enable, uninstall, and reinstall for this, restart the Gateway through its service owner first. See [plugin source lifetime](/plugins/architecture#runtime-instance-and-source-lifetime).
+An `ENOENT` path containing `max-plugin-build-` means a runtime source capture is missing. Run `max plugins reload <id>`, or reinstall the plugin if its payload also needs repair. On older releases that reject enable, uninstall, and reinstall for this, restart the Gateway through its service owner first. See [plugin source lifetime](/plugins/architecture#runtime-instance-and-source-lifetime).
 
-Older releases can keep large `aurotrone-model-catalog-*` temporary directories. Upgrade, then run `aurotrone doctor` to inspect them; on Linux and macOS, `aurotrone doctor --fix` removes them when no other Aurotrone process is running. Do not delete captures by age. Windows host-wide legacy capture cleanup is report-only.
+Older releases can keep large `max-model-catalog-*` temporary directories. Upgrade, then run `max doctor` to inspect them; on Linux and macOS, `max doctor --fix` removes them when no other Max process is running. Do not delete captures by age. Windows host-wide legacy capture cleanup is report-only.
 
 ### Agent schema markers disagree
 
-`Agent schema markers disagree for <path>` means the agent database's SQLite `user_version` and its ownership metadata's `schema_version` disagree. Aurotrone refuses migration because neither marker alone proves which data conversions ran. `aurotrone doctor --fix` cannot safely reconcile this state. Do not edit either marker by hand.
+`Agent schema markers disagree for <path>` means the agent database's SQLite `user_version` and its ownership metadata's `schema_version` disagree. Max refuses migration because neither marker alone proves which data conversions ran. `max doctor --fix` cannot safely reconcile this state. Do not edit either marker by hand.
 
 1. Stop the Gateway through its service owner. Preserve the whole state directory, including the database at the reported path and its SQLite sidecars (`-wal`, `-shm`, and `-journal`, if present).
 2. If you have a verified backup from before the disagreement, restore it into a fresh directory:
 
    ```bash
-   aurotrone backup restore <archive.tar.gz> --target <fresh-directory>
+   max backup restore <archive.tar.gz> --target <fresh-directory>
    ```
 
    Follow [Restore a full archive](/install/backups#restore-a-full-archive) before activating the restored state. Restoring an older backup does not preserve later changes.
 
-3. Without a verified backup, [get support](/help/support). Collect the database path, the full refusal text, and the output (or failure) of `aurotrone status --json` with the same profile and state/config overrides. Do not upload the database publicly, and review status output for private details before sharing it.
+3. Without a verified backup, [get support](/help/support). Collect the database path, the full refusal text, and the output (or failure) of `max status --json` with the same profile and state/config overrides. Do not upload the database publicly, and review status output for private details before sharing it.
 
 ### Interrupted state restore
 
-Update commands, including `update repair`, refuse with `Interrupted shared-database publication left <path>` when a `.aurotrone-restore-<id>-<n>` directory sits beside the shared state database. A state restore moved the original database into that directory and stopped before publishing its replacement, so the directory may hold the only copy of your original state. Aurotrone does not finish this restore automatically, and update commands stay read-only.
+Update commands, including `update repair`, refuse with `Interrupted shared-database publication left <path>` when a `.max-restore-<id>-<n>` directory sits beside the shared state database. A state restore moved the original database into that directory and stopped before publishing its replacement, so the directory may hold the only copy of your original state. Max does not finish this restore automatically, and update commands stay read-only.
 
 Do not delete, rename, or move the directory. To continue:
 
-1. Stop the Gateway through its service owner and copy the whole state directory, including the `.aurotrone-restore-*` directory, to a safe location.
-2. If you have a verified backup, restore it into a fresh directory with `aurotrone backup restore <archive.tar.gz> --target <fresh-directory>` and activate it as described in [Restore a full archive](/install/backups#restore-a-full-archive).
+1. Stop the Gateway through its service owner and copy the whole state directory, including the `.max-restore-*` directory, to a safe location.
+2. If you have a verified backup, restore it into a fresh directory with `max backup restore <archive.tar.gz> --target <fresh-directory>` and activate it as described in [Restore a full archive](/install/backups#restore-a-full-archive).
 3. Without a verified backup, keep the copy and [get support](/help/support). Include the refusal text and a listing of the directory, not database contents.
 
 ### Retained legacy session history
 
-Invalid entries in a legacy `sessions.json` and malformed JSONL transcripts do not fail an update when Doctor can verify the imported SQLite state. Doctor skips entries without a valid session ID, imports the readable transcript prefix, and reports the file and reason in its migration report and in `aurotrone update status --json`. Damaged originals stay in the protected migration archive; update cleanup does not discard them.
+Invalid entries in a legacy `sessions.json` and malformed JSONL transcripts do not fail an update when Doctor can verify the imported SQLite state. Doctor skips entries without a valid session ID, imports the readable transcript prefix, and reports the file and reason in its migration report and in `max update status --json`. Damaged originals stay in the protected migration archive; update cleanup does not discard them.
 
-Preserve the named files and your pre-update backup. Inspect them with `aurotrone doctor --session-sqlite dry-run --session-sqlite-all-agents --json`. Changed or newly appeared transcripts can contain history absent from SQLite and still block readiness: check `aurotrone update status --json`, stop the Gateway, and run `aurotrone doctor --session-sqlite recover --session-sqlite-all-agents` before retrying. See [session recovery](/cli/doctor/sqlite-maintenance).
+Preserve the named files and your pre-update backup. Inspect them with `max doctor --session-sqlite dry-run --session-sqlite-all-agents --json`. Changed or newly appeared transcripts can contain history absent from SQLite and still block readiness: check `max update status --json`, stop the Gateway, and run `max doctor --session-sqlite recover --session-sqlite-all-agents` before retrying. See [session recovery](/cli/doctor/sqlite-maintenance).
 
 ### Skipped legacy audit recovery
 
-Doctor moves legacy audit files without copying them, so appends from an older CLI are not lost. If the filesystem rejects both no-replace rename and hard links, Doctor preserves the audit files and reports a warning with the filename and a command for that state directory; other repairs and finalization continue. Restore hard-link support, or stop the Gateway and all CLI writers before moving the complete state directory to a compatible filesystem, then run the reported `aurotrone doctor --fix` command (update `AUROTRONE_STATE_DIR` in it if the directory moved).
+Doctor moves legacy audit files without copying them, so appends from an older CLI are not lost. If the filesystem rejects both no-replace rename and hard links, Doctor preserves the audit files and reports a warning with the filename and a command for that state directory; other repairs and finalization continue. Restore hard-link support, or stop the Gateway and all CLI writers before moving the complete state directory to a compatible filesystem, then run the reported `max doctor --fix` command (update `MAX_STATE_DIR` in it if the directory moved).
 
 When a legacy audit raw archive changed other than by append, Doctor preserves it beside itself with a `.quarantined-<date>-<id>` suffix, names the path, keeps existing SQLite rows, and does not repeat the warning. An empty raw archive without a checkpoint whose sanitized companion still has history is also quarantined. Quarantined raw archives stay local and are excluded from portable backups.
 
-Doctor leaves sources in place with a `skipped` migration receipt and a warning when a raw archive has no checkpoint and begins with ambiguous whitespace, or cannot obtain a durable checkpoint. When the sanitized companion is missing or shorter than its checkpoint, Doctor warns and continues if every raw record is already in SQLite; otherwise it refuses. Restore the named sanitized companion from a verified backup, then rerun `aurotrone doctor --fix` against the same state directory. An unsafe recovery failure, such as an interrupted archive that cannot be restored, still stops Doctor.
+Doctor leaves sources in place with a `skipped` migration receipt and a warning when a raw archive has no checkpoint and begins with ambiguous whitespace, or cannot obtain a durable checkpoint. When the sanitized companion is missing or shorter than its checkpoint, Doctor warns and continues if every raw record is already in SQLite; otherwise it refuses. Restore the named sanitized companion from a verified backup, then rerun `max doctor --fix` against the same state directory. An unsafe recovery failure, such as an interrupted archive that cannot be restored, still stops Doctor.
 
-Preserve the reported source, its sanitized companion (for example `logs/config-audit.jsonl.migrated` beside `logs/config-audit.jsonl.migrated.raw`), and any recovery journals or backups. Follow [backup guidance](/install/backups) before attempting recovery. Do not delete or rewrite archives or checkpoints to suppress the warning; it repeats on later Doctor or `aurotrone update repair` runs until resolved. There is no supported sanitized-only import when the raw archive is unusable.
+Preserve the reported source, its sanitized companion (for example `logs/config-audit.jsonl.migrated` beside `logs/config-audit.jsonl.migrated.raw`), and any recovery journals or backups. Follow [backup guidance](/install/backups) before attempting recovery. Do not delete or rewrite archives or checkpoints to suppress the warning; it repeats on later Doctor or `max update repair` runs until resolved. There is no supported sanitized-only import when the raw archive is unusable.
 
 ### Retained updater runtime
 
-An update can keep its running code in an `aurotrone-update-runtime-*` directory beside the installation or in the system temporary directory, recorded as `Runtime retained at <path>: <reason>`. A later update or `aurotrone doctor --fix` removes it once no process uses it ([Doctor checks](/cli/doctor/checks)). On a prepared-release install, `aurotrone update` runs this cleanup first unless `--timeout` is under 20 minutes; the Gateway's `update.run` and automatic updates do not. Doctor also checks the managed service's `TMPDIR`, `TMP`, and `TEMP` directories. Inside a container, cleanup keeps runtimes because host processes are not visible. A directory with this name that Aurotrone did not create is reported and never deleted. Run `aurotrone doctor --fix` before uninstalling; manual removal on Windows needs the extended-length path prefix ([Uninstall](/install/uninstall#remove-the-cli)). If Doctor cannot verify ownership or process liveness, it preserves the directory and reports why.
+An update can keep its running code in an `max-update-runtime-*` directory beside the installation or in the system temporary directory, recorded as `Runtime retained at <path>: <reason>`. A later update or `max doctor --fix` removes it once no process uses it ([Doctor checks](/cli/doctor/checks)). On a prepared-release install, `max update` runs this cleanup first unless `--timeout` is under 20 minutes; the Gateway's `update.run` and automatic updates do not. Doctor also checks the managed service's `TMPDIR`, `TMP`, and `TEMP` directories. Inside a container, cleanup keeps runtimes because host processes are not visible. A directory with this name that Max did not create is reported and never deleted. Run `max doctor --fix` before uninstalling; manual removal on Windows needs the extended-length path prefix ([Uninstall](/install/uninstall#remove-the-cli)). If Doctor cannot verify ownership or process liveness, it preserves the directory and reports why.
 
-On Proxmox LXC and other containers that refuse file cloning (`FICLONE`), updaters using `@aurotrone/fs-safe` 0.23.1 or later fall back to a guarded byte copy. Do not disable native filesystem support to bypass cloning: Doctor's state migrations require it. For the first hop from 2026.9.7 in an affected container, install a fixed release manually with npm.
+On Proxmox LXC and other containers that refuse file cloning (`FICLONE`), updaters using `@max/fs-safe` 0.23.1 or later fall back to a guarded byte copy. Do not disable native filesystem support to bypass cloning: Doctor's state migrations require it. For the first hop from 2026.9.7 in an affected container, install a fixed release manually with npm.
 
 ## Original state captures
 
 At a direct CLI update's first state change, the updater tries to keep the original config, its includes, local databases, their agent trajectory directories, and declared plugin migration resources in `<state-directory>.update-captures/<run-id>`. An already-current update copies only when it repairs something, and a refused update copies nothing. Each database copy is a coherent SQLite image even if the Gateway keeps writing.
 
-Standalone `doctor --fix` keeps a separate pre-repair copy and keeps only its newest sealed capture; older ones are retired and named in the debug log (`aurotrone --log-level debug doctor --fix`). It can reuse that capture when every file still matches exactly, including file-backed trajectories. `--full-integrity-check` always takes a fresh capture. Take a verified backup when you need a long-term copy, and retire superseded captures with [`aurotrone update cleanup`](#update-cleanup).
+Standalone `doctor --fix` keeps a separate pre-repair copy and keeps only its newest sealed capture; older ones are retired and named in the debug log (`max --log-level debug doctor --fix`). It can reuse that capture when every file still matches exactly, including file-backed trajectories. `--full-integrity-check` always takes a fresh capture. Take a verified backup when you need a long-term copy, and retire superseded captures with [`max update cleanup`](#update-cleanup).
 
 Captures are evidence for manual recovery, not a safe rollback point. Capture is best effort: when it fails, the update warns **NO ORIGINAL-STATE SNAPSHOT**, names the step and source paths, keeps the warning in JSON and the run record, and proceeds. If free space is insufficient, the warning says **this update has no original-state snapshot to restore from**, with needed and available bytes. The update does not delete older copies to make room. A failed publication that leaves `manifest.json.partial` marks the capture incomplete; keep both files for inspection.
 
 The updater disables optional debug-proxy persistence, so an update that skips Doctor can leave local HTTP tracing disabled for that invocation. Direct updates, including `--dry-run`, report this when debug capture is enabled.
 
-Use `aurotrone update status --json` to inspect retained evidence. Doctor copies appear as `manual`, unfinished captures as `incomplete`, and captures for another state directory, configuration or run as `unreadable`, naming what they recorded; preview them with `aurotrone update cleanup --dry-run`. Captures are recognized by their `.aurotrone-private-update-capture` marker. Inspect originals before restoring. Take a [verified backup](#before-updating-create-a-verified-backup) before an upgrade when you need a complete recovery copy.
+Use `max update status --json` to inspect retained evidence. Doctor copies appear as `manual`, unfinished captures as `incomplete`, and captures for another state directory, configuration or run as `unreadable`, naming what they recorded; preview them with `max update cleanup --dry-run`. Captures are recognized by their `.max-private-update-capture` marker. Inspect originals before restoring. Take a [verified backup](#before-updating-create-a-verified-backup) before an upgrade when you need a complete recovery copy.
 
 ### Inspect migration preservation
 
 When both the original and post-migration state have sealed captures, compare them without opening live databases:
 
 ```bash
-aurotrone database verify-preservation /path/to/original/manifest.json /path/to/candidate/manifest.json \
+max database verify-preservation /path/to/original/manifest.json /path/to/candidate/manifest.json \
   --original-sha256 <recorded-original-manifest-sha256> \
   --candidate-sha256 <candidate-manifest-sha256> --json
 ```
@@ -461,10 +461,10 @@ The inspection handles at most 4096 resources and 512 tables per database and ma
 Rerun update finalization when the core package changed but later work did not finish: post-core plugin sync, managed npm plugin metadata, registry refresh, or Doctor repair. Also use it after an updater was killed or an update left the Gateway stopped.
 
 ```bash
-aurotrone update repair
-aurotrone update repair --channel beta
-aurotrone update repair --json
-aurotrone update repair --accept-capabilities
+max update repair
+max update repair --channel beta
+max update repair --json
+max update repair --accept-capabilities
 ```
 
 | Flag                                             | Description                                                                                                                                                                                                                                                                                      |
@@ -480,13 +480,13 @@ An invalid `--channel` exits with status 1 without changing the configured chann
 
 ### What repair does
 
-Full finalization runs `aurotrone doctor --fix`, reloads the repaired config and install records, syncs tracked plugins for the active update channel, updates managed npm plugin installs, repairs missing configured plugin payloads, refreshes the plugin registry, and writes install-record metadata. If plugin migrations remain deferred, it runs another fresh Doctor in the same repair. It does not install a new core package or request update activation. Human output ends with a result that distinguishes completion, completion with warnings, and failure.
+Full finalization runs `max doctor --fix`, reloads the repaired config and install records, syncs tracked plugins for the active update channel, updates managed npm plugin installs, repairs missing configured plugin payloads, refreshes the plugin registry, and writes install-record metadata. If plugin migrations remain deferred, it runs another fresh Doctor in the same repair. It does not install a new core package or request update activation. Human output ends with a result that distinguishes completion, completion with warnings, and failure.
 
-- **Gateway restart.** Repair stops the managed Gateway for maintenance and restarts and verifies it afterwards, including when a Doctor child fails. When update history shows the update stopped the Gateway and never verified it again, repair starts it through its service manager and verifies readiness, reporting `restart: true`. A Gateway stopped by its operator stays stopped, with a warning to run `aurotrone gateway start`. If its service definition points to a different installation, repair reports the installation repair command.
-- **Ownership.** If state ownership or a maintenance lock is held, repair refuses with `Stop the Gateway first (aurotrone gateway stop --force)`. Stop the Gateway for the same profile/state directory and retry; `--force` is required from a non-interactive shell. On macOS, if stop cannot unload the LaunchAgent, use the exact `launchctl bootout` command printed in the refusal from the owning user's GUI session.
-- **Another live update.** An update whose driver is live or cannot be inspected blocks repair. The refusal names the run, phase, driver PID, host, start and last-activity times, and liveness (`alive` or `not observed`). Wait for it to finish, or stop the named driver on its host, then rerun `aurotrone update repair`.
-- **Killed handoffs.** Repair can reclaim an interrupted handoff once every recorded owner process is provably dead and no remaining process references its run, or after a 45-minute grace when owners are unknown. A Gateway started inside that window keeps repair refusing with `Handoff descendants remain alive or unverified` and its PIDs: run `aurotrone gateway stop`, rerun `aurotrone update repair`, then `aurotrone gateway start`. On Linux with restricted `/proc`, retry from the original account; on Windows, run repair as the same account that started the update.
-- **Cancelled custody.** An updater cancelled before releasing the installation makes `aurotrone update` refuse with `Another update executor owns this installation`. `aurotrone update repair` settles it once all recorded processes have exited and records `finalize:handoff-settlement`. If it cannot, JSON reports `status: "warning"`, a `nextAction`, and `retainedUpdateCustody` (`key`, `owner`, `leaseVersion`, `lastActivityAt`, `reason`), and standalone repair exits with code **2**. Stop the named processes, wait out the stated grace, or complete the recorded restoration, then retry. An installed CLI without this repair needs a manual install hop (the package hop or [updating a source checkout](/install/updating/update-methods#source-checkout-servers-reference-script)) first.
+- **Gateway restart.** Repair stops the managed Gateway for maintenance and restarts and verifies it afterwards, including when a Doctor child fails. When update history shows the update stopped the Gateway and never verified it again, repair starts it through its service manager and verifies readiness, reporting `restart: true`. A Gateway stopped by its operator stays stopped, with a warning to run `max gateway start`. If its service definition points to a different installation, repair reports the installation repair command.
+- **Ownership.** If state ownership or a maintenance lock is held, repair refuses with `Stop the Gateway first (max gateway stop --force)`. Stop the Gateway for the same profile/state directory and retry; `--force` is required from a non-interactive shell. On macOS, if stop cannot unload the LaunchAgent, use the exact `launchctl bootout` command printed in the refusal from the owning user's GUI session.
+- **Another live update.** An update whose driver is live or cannot be inspected blocks repair. The refusal names the run, phase, driver PID, host, start and last-activity times, and liveness (`alive` or `not observed`). Wait for it to finish, or stop the named driver on its host, then rerun `max update repair`.
+- **Killed handoffs.** Repair can reclaim an interrupted handoff once every recorded owner process is provably dead and no remaining process references its run, or after a 45-minute grace when owners are unknown. A Gateway started inside that window keeps repair refusing with `Handoff descendants remain alive or unverified` and its PIDs: run `max gateway stop`, rerun `max update repair`, then `max gateway start`. On Linux with restricted `/proc`, retry from the original account; on Windows, run repair as the same account that started the update.
+- **Cancelled custody.** An updater cancelled before releasing the installation makes `max update` refuse with `Another update executor owns this installation`. `max update repair` settles it once all recorded processes have exited and records `finalize:handoff-settlement`. If it cannot, JSON reports `status: "warning"`, a `nextAction`, and `retainedUpdateCustody` (`key`, `owner`, `leaseVersion`, `lastActivityAt`, `reason`), and standalone repair exits with code **2**. Stop the named processes, wait out the stated grace, or complete the recorded restoration, then retry. An installed CLI without this repair needs a manual install hop (the package hop or [updating a source checkout](/install/updating/update-methods#source-checkout-servers-reference-script)) first.
 - **Same state.** Use the same profile and state overrides as the failed update; repair needs that update's run in the selected state database.
 - **Stale history.** When the installed Gateway is healthy and only an inactive history row remains, repair records it `failed` / `abandoned` and exits successfully without Doctor or a service stop. Successful repair acknowledges abandoned runs among the latest 100 history records; the failed outcome stays recorded. Rows from untouched 2026.9.2-era admissions heal automatically after 24 hours with reason `legacy-driver-expired`. JSON lists reconciled runs in `reconciledRuns`, with `status: "ok"`, `mode: "repair"`, and `restart: false` for the lightweight path.
 
@@ -499,18 +499,18 @@ Run these from a CLI that contains the repair, with the same state and configura
 - Package activation left at `prepared` by a refused update: repair verifies the original package and launchers are unchanged, aborts the preparation, and lets the next update proceed. It does not publish the staged candidate.
 - Publication stranded at `publishing` after an external write: repair closes it as `publication-settled-external-change` when the installed build reports the candidate version and the package's dist inventory still matches. Extra `package.json` files under `dist/` refuse settlement. Restore any changed inventoried file to its packaged bytes before retrying.
 - A record from the published 2026.9.8 recovery helper can be settled by identity and version, recorded as `legacy package record settled by identity and version; content could not be re-verified`.
-- After a [manual installation hop](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun) to escape an older updater's launcher checks, run `aurotrone doctor --fix` and then `aurotrone update repair` from the new CLI before refreshing and starting the Gateway service. Repair closes the old package operation as `superseded-by-manual-install`.
+- After a [manual installation hop](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun) to escape an older updater's launcher checks, run `max doctor --fix` and then `max update repair` from the new CLI before refreshing and starting the Gateway service. Repair closes the old package operation as `superseded-by-manual-install`.
 - `managed handoff lease database identity changed`, or `ENOENT` for a missing handoff lease database (for example after a reboot clears a temporary filesystem): repair takes fresh ownership and closes an untouched preparation as `recovery-lease-identity-changed` or `recovery-lease-missing`. A missing or changed lease never permits discarding an unfinished rollback.
-- `update-executor-settlement-failed` with `Parent executor is suspended for its candidate.`: wait for that updater to exit and run `aurotrone update repair --yes --json` from the updated installation, then check the result before restarting a stopped Gateway.
+- `update-executor-settlement-failed` with `Parent executor is suspended for its candidate.`: wait for that updater to exit and run `max update repair --yes --json` from the updated installation, then check the result before restarting a stopped Gateway.
 - For completed `anchor-retired` history, use the [independent helper recovery](#recover-a-completed-receipt-with-an-older-updater). For a remounted `publishing` case, use the [independent settlement-only repair](#recover-an-unfinished-publication-after-a-remount).
 
-An unfinished package or configuration rollback keeps its artifacts. Inspect `aurotrone update status --json` and complete the recorded restoration before retrying. Settled control journals are archived under `control/` in the reported recovery-evidence directory.
+An unfinished package or configuration rollback keeps its artifacts. Inspect `max update status --json` and complete the recorded restoration before retrying. Settled control journals are archived under `control/` in the reported recovery-evidence directory.
 
 Recovery keeps group/other read and execute access on retained package files so a non-root service can still run a root-owned global npm install, but clears group/other write access. If the filesystem prevents tightening permissions, recovery warns and continues.
 
 ### Recorded data risk
 
-An update records a data-at-risk mark (for example `rollback-state-unverified` or `state-migrated-no-rollback`) when a step fails after it may have changed state. Many marks come from a failed read or timeout rather than evidence of damage. The update report says the mark is unverified, whether the Gateway was running, which version is installed, and names `aurotrone update repair`.
+An update records a data-at-risk mark (for example `rollback-state-unverified` or `state-migrated-no-rollback`) when a step fails after it may have changed state. Many marks come from a failed read or timeout rather than evidence of damage. The update report says the mark is unverified, whether the Gateway was running, which version is installed, and names `max update repair`.
 
 Before it touches the Gateway, repair finishes Doctor and plugin maintenance, then runs a read-only check of the state on disk against the installed version:
 
@@ -518,19 +518,19 @@ Before it touches the Gateway, repair finishes Doctor and plugin maintenance, th
 - no database is behind the installed version, so no migration is unfinished
 - no interrupted state restore directory and no unfinished update recovery remain
 
-If the state is consistent, repair prints `Update <run> recorded data at risk (<mark>); verification found ... so that mark is resolved.`, records `finalize:data-at-risk-verified:<run>` on its own run, and starts or verifies the Gateway. The next plain `aurotrone update` (including automatic updates) runs the same check first; a newer or unreadable database is a warning there, and any other finding refuses the update before it changes anything.
+If the state is consistent, repair prints `Update <run> recorded data at risk (<mark>); verification found ... so that mark is resolved.`, records `finalize:data-at-risk-verified:<run>` on its own run, and starts or verifies the Gateway. The next plain `max update` (including automatic updates) runs the same check first; a newer or unreadable database is a warning there, and any other finding refuses the update before it changes anything.
 
-An `active-mutation` mark records Doctor processes that may still have been writing. It is checked only after maintenance holds exclusive ownership of the state; before that it is reported as a warning. `<database>.migrated-<run>` files left by a completed rollback are kept for manual recovery and do not count against the mark. If the agent database registry cannot be read, both repair and the next update refuse and name `aurotrone triage`.
+An `active-mutation` mark records Doctor processes that may still have been writing. It is checked only after maintenance holds exclusive ownership of the state; before that it is reported as a warning. `<database>.migrated-<run>` files left by a completed rollback are kept for manual recovery and do not count against the mark. If the agent database registry cannot be read, both repair and the next update refuse and name `max triage`.
 
-If the state is inconsistent or unreadable, repair leaves the Gateway and state as they were, reports the finding, and names `aurotrone triage` first, then the manual next step:
+If the state is inconsistent or unreadable, repair leaves the Gateway and state as they were, reports the finding, and names `max triage` first, then the manual next step:
 
 | Finding                                                 | Manual next step                                                                  |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| A database is newer than the installed version supports | `aurotrone update` to a version that supports it, or restore the pre-update backup |
-| A database is behind the installed version              | `aurotrone doctor --fix` to finish the migration                                   |
-| An earlier update's state recovery is unfinished        | `aurotrone update status` for that recovery's next step                            |
+| A database is newer than the installed version supports | `max update` to a version that supports it, or restore the pre-update backup |
+| A database is behind the installed version              | `max doctor --fix` to finish the migration                                   |
+| An earlier update's state recovery is unfinished        | `max update status` for that recovery's next step                            |
 | An interrupted state restore directory exists           | Keep it and follow [Interrupted state restore](#interrupted-state-restore)        |
-| A database could not be read                            | Retry `aurotrone update repair` once the named reason is cleared                   |
+| A database could not be read                            | Retry `max update repair` once the named reason is cleared                   |
 
 ### Output, exit codes, and deadlines
 
@@ -538,51 +538,51 @@ With `--json`, stdout contains one JSON document; Doctor panels and diagnostics 
 
 - Repair JSON reports `coreUpdate: "completed"` only after required finalization, service restoration, and recovery reconciliation finish. Deferred maintenance or retained recovery reports `coreUpdate: "pending"`.
 - Plugin-only availability, installation, or load failures appear in `postUpdate.plugins.warnings`; nonfatal Doctor warnings appear in `postUpdate.doctor.warnings`. Finalization then reports `status: "warning"` and exits successfully.
-- A standalone `update repair` exits with code **2** when Doctor maintenance is deferred or cancelled update custody remains. When Doctor could not run, the run is `skipped` with reason `doctor-maintenance-pending`: stop the Gateway through its service owner (`aurotrone gateway stop --force` for the managed service, with the same profile and state overrides), stop other Aurotrone processes using that state, and rerun `aurotrone update repair`. Delegated finalization for an existing update keeps exit code **0**.
+- A standalone `update repair` exits with code **2** when Doctor maintenance is deferred or cancelled update custody remains. When Doctor could not run, the run is `skipped` with reason `doctor-maintenance-pending`: stop the Gateway through its service owner (`max gateway stop --force` for the managed service, with the same profile and state overrides), stop other Max processes using that state, and rerun `max update repair`. Delegated finalization for an existing update keeps exit code **0**.
 - A standalone repair's generic failure is recorded as `repair-failed`. Errors after repair writes begin, a live or unverified Gateway, unreadable state, active migration writes, invalid configuration, and failed readiness checks exit nonzero.
 - A required phase that exceeds its deadline exits with code 1, with JSON `status: "failed"`, `stuckPhase`, `elapsedMs`, `error`, and `phaseTimings`. Repair restores and verifies the Gateway it stopped before exiting. When a fresh Doctor ran in that phase, `doctorOutput` includes its `phase` (`pre-plugin` or `post-plugin`) and per-stream `receivedBytes`, `lastOutputAgeMs`, and a redacted `excerpt` (capped at 256 bytes; `omitted: "capture-limit"` past 64 KiB). Stall diagnostics also include `childProcesses` (up to eight, with `pid`, `parentPid`, `command`), `childProcessesTruncated`, and `childProcessInspection: "unavailable"` when the process list could not be read. Keep these diagnostics when reporting a stalled update; they are not rollback authorization.
 
 Repair Doctor has no automatic wall-clock deadline. Other phase budgets scale with the shared SQLite database and agent databases; plugin updates keep a 20-minute allowance. An explicit `--timeout` overrides each phase. Finalization (including `update finalize`) records phase starts and finishes on stderr and in the update run ledger.
 
-After a failed finalization step, Aurotrone checks the installed Gateway, so a failure can report **verified serving** while keeping its original failure and repair guidance. This observation never restarts the Gateway.
+After a failed finalization step, Max checks the installed Gateway, so a failure can report **verified serving** while keeping its original failure and repair guidance. This observation never restarts the Gateway.
 
 ### Plugins during repair
 
-Plugin artifacts that require capability consent are not installed without an interactive review or explicit `--accept-capabilities`. `--yes` alone does not accept capability changes, and JSON mode does not prompt. An unresolved review keeps the previous plugin payload and reports `PLUGIN_CAPABILITY_CONSENT_REQUIRED` in `postUpdate.plugins.warnings`. `update repair` then reports `status: "warning"` and exits successfully. Review capabilities with `aurotrone update repair` in an interactive terminal; after reviewing, automation can use `aurotrone update repair --accept-capabilities`. Acceptance applies only to the current invocation.
+Plugin artifacts that require capability consent are not installed without an interactive review or explicit `--accept-capabilities`. `--yes` alone does not accept capability changes, and JSON mode does not prompt. An unresolved review keeps the previous plugin payload and reports `PLUGIN_CAPABILITY_CONSENT_REQUIRED` in `postUpdate.plugins.warnings`. `update repair` then reports `status: "warning"` and exits successfully. Review capabilities with `max update repair` in an interactive terminal; after reviewing, automation can use `max update repair --accept-capabilities`. Acceptance applies only to the current invocation.
 
 When repair finds a configured npm plugin payload without a recoverable install record, it reinstalls from the selected registry source (active channel or exact pin). This needs registry access; if verification fails, repair keeps the existing payload. When a bundled plugin moves to an external package and relocation fails, resolve the reported error before retrying. Doctor and repair reinstall configured payloads with missing package files; an empty directory is not a successful installation.
 
-Fresh Doctor children keep an operator's `AUROTRONE_SERVICE_REPAIR_POLICY=external` selection; an external deployment owner still owns stopping and restarting its Gateway. Opt-in Doctor checks, including the managed Codex version check, do not run during finalization; run them with `doctor --lint --only codex/managed-app-server`. When repair runs under Bun, its maintenance children use the same Bun executable.
+Fresh Doctor children keep an operator's `MAX_SERVICE_REPAIR_POLICY=external` selection; an external deployment owner still owns stopping and restarting its Gateway. Opt-in Doctor checks, including the managed Codex version check, do not run during finalization; run them with `doctor --lint --only codex/managed-app-server`. When repair runs under Bun, its maintenance children use the same Bun executable.
 
 ## `update cleanup`
 
 Retire migration recovery originals and superseded original-state update captures after you have verified that the upgrade and session history work. Start with a preview, which can run while the Gateway is active:
 
 ```bash
-aurotrone update cleanup --dry-run
-aurotrone --profile work update cleanup --dry-run --json
+max update cleanup --dry-run
+max --profile work update cleanup --dry-run --json
 ```
 
-Cleanup targets the selected profile and `AUROTRONE_STATE_DIR` / `AUROTRONE_CONFIG_PATH` overrides, displays that state directory, and does not redirect to a managed service. Confirm it is the installation you intend. `--dry-run` reads configuration and recovery metadata without taking a lock, loading plugins, or creating state. Protected and blocked artifacts include reason codes. Missing originals appear as one aggregate count.
+Cleanup targets the selected profile and `MAX_STATE_DIR` / `MAX_CONFIG_PATH` overrides, displays that state directory, and does not redirect to a managed service. Confirm it is the installation you intend. `--dry-run` reads configuration and recovery metadata without taking a lock, loading plugins, or creating state. Protected and blocked artifacts include reason codes. Missing originals appear as one aggregate count.
 
-Before applying, stop the Gateway for that profile/state directory, wait for other SQLite maintenance commands to finish, and stop database readers (including watchers that run `aurotrone sessions --all-agents --json`) until cleanup exits. If cleanup reports `Recovery destination database changed; preview cleanup again.`, stop those readers, preview again, and retry. On owner or lock contention, cleanup reports `Stop the Gateway first (aurotrone gateway stop --force)` before any removal. Cleanup never stops or restarts a service.
+Before applying, stop the Gateway for that profile/state directory, wait for other SQLite maintenance commands to finish, and stop database readers (including watchers that run `max sessions --all-agents --json`) until cleanup exits. If cleanup reports `Recovery destination database changed; preview cleanup again.`, stop those readers, preview again, and retry. On owner or lock contention, cleanup reports `Stop the Gateway first (max gateway stop --force)` before any removal. Cleanup never stops or restarts a service.
 
 <Warning>
 Cleanup permanently removes the selected rollback originals, including branches and metadata intentionally removed by a verified repair. Doctor restore cannot recreate them afterward. Preserve an independent backup containing them if you need that rollback path beyond a verified or later successful update. Current SQLite history stays in place.
 </Warning>
 
 ```bash
-aurotrone update cleanup
-aurotrone update cleanup --yes --json
+max update cleanup
+max update cleanup --yes --json
 ```
 
 Interactive confirmation defaults to **No**. JSON mode never prompts or grants consent; unattended deletion requires `--yes`. Consent does not override ownership, file identity, or dependency checks. `--dry-run`, `--yes`, and `--json` work before or after `cleanup`; update-only flags `--channel`, `--tag`, `--timeout`, `--no-restart`, and `--accept-capabilities` are rejected. While applying, stderr reports each original being verified or retired; with `--json`, stdout contains only the final result.
 
-If a device number changed after a reboot, cleanup can still prove the original by its inode, modification time, and size, or by a verified content fingerprint. A destination with a different inode always keeps its originals; for historical originals with no update-run owner, the preview reports `protected` / `destination-replaced`. If proof fails, it keeps the originals with `destination-verification-failed`. Run `aurotrone doctor --fix` to check current state and preserve those originals for manual verification.
+If a device number changed after a reboot, cleanup can still prove the original by its inode, modification time, and size, or by a verified content fingerprint. A destination with a different inode always keeps its originals; for historical originals with no update-run owner, the preview reports `protected` / `destination-replaced`. If proof fails, it keeps the originals with `destination-verification-failed`. Run `max doctor --fix` to check current state and preserve those originals for manual verification.
 
 The JSON result contains `stateDir`, `status`, `artifacts`, `missingOriginals`, and `totals`. Each artifact reports its path, run ids, logical bytes, outcome, and reason; update captures carry `kind: "update-capture"` and database snapshots `kind: "database-snapshot"`. Totals separate candidate, verification-required, protected, blocked, and removed bytes. Removal failures exit nonzero; rerun cleanup to finish interrupted work. Logical bytes are not a promise of reclaimed disk space on cloned or snapshotted filesystems.
 
-`aurotrone status` (including `--json`) and read-only Doctor report recovery copy bytes and counts by kind (update captures, standalone Doctor captures, migration originals), split into retirable, protected, and unmanifested/orphan. Use `aurotrone update cleanup --dry-run` for the full per-path inventory.
+`max status` (including `--json`) and read-only Doctor report recovery copy bytes and counts by kind (update captures, standalone Doctor captures, migration originals), split into retirable, protected, and unmanifested/orphan. Use `max update cleanup --dry-run` for the full per-path inventory.
 
 ### Automatic cleanup
 
@@ -607,17 +607,17 @@ Without a later verified update, cleanup deletes an older Doctor backup of a dat
 
 Cleanup never deletes:
 
-- Doctor cron repair backups (`aurotrone.sqlite.doctor-cron-*.bak`).
+- Doctor cron repair backups (`max.sqlite.doctor-cron-*.bak`).
 - backups without a manifest or receipt, including Doctor backups written before manifests existed and `.migrated-*` files from before receipts existed.
 - a backup whose manifest names an update run with no record.
 - anything a pending recovery or an unfinished update run references.
 - the `.databases` snapshot the latest verified update kept because its automatic restoration was unavailable, and snapshots of later updates.
 - `.databases` snapshot directories no listed update recorded (among the newest 100 updates); cleanup lists them as `orphan-database-snapshot` with their size.
-- files outside the state directory, the install root, and the release prefix, or any name the updater does not write, such as your own `aurotrone.sqlite.bak`.
+- files outside the state directory, the install root, and the release prefix, or any name the updater does not write, such as your own `max.sqlite.bak`.
 
-The update result's `recovery-artifact-cleanup` step lists what was removed with logical size and total, what was kept and why, and each file kept as `Kept: not provably ours`. To decide about those, ask your agent with `aurotrone triage`, or stop the Gateway (`aurotrone gateway stop`) and run `aurotrone update cleanup --include-unmanifested <path>`. A failed deletion is a warning and the next update retries it.
+The update result's `recovery-artifact-cleanup` step lists what was removed with logical size and total, what was kept and why, and each file kept as `Kept: not provably ours`. To decide about those, ask your agent with `max triage`, or stop the Gateway (`max gateway stop`) and run `max update cleanup --include-unmanifested <path>`. A failed deletion is a warning and the next update retries it.
 
-Doctor's `<database>.pre-startup-migration-<id>.bak` groups, including `.scoped.bak` members, become eligible only after Doctor verifies migration completion and a later successful update is recorded. Keep these files with your pre-upgrade backups while you still need to restore that database generation. `aurotrone backup create` includes them by default; `--exclude-migration-backups` omits them (and Doctor's `.pre-startup-migration-<id>.postgres.bak` and `.pre-startup-migration-restart-recovery-<id>.bak` copies) from the archive without removing them. See [`aurotrone backup`](/cli/backup). Package, command-shim, and Git runtime backups belong to the update transaction and are outside this cleanup. Immutable release retention is separate; see the [immutable release-retention inventory](/reference/database-schemas/layout#immutable-release-retention-inventory).
+Doctor's `<database>.pre-startup-migration-<id>.bak` groups, including `.scoped.bak` members, become eligible only after Doctor verifies migration completion and a later successful update is recorded. Keep these files with your pre-upgrade backups while you still need to restore that database generation. `max backup create` includes them by default; `--exclude-migration-backups` omits them (and Doctor's `.pre-startup-migration-<id>.postgres.bak` and `.pre-startup-migration-restart-recovery-<id>.bak` copies) from the archive without removing them. See [`max backup`](/cli/backup). Package, command-shim, and Git runtime backups belong to the update transaction and are outside this cleanup. Immutable release retention is separate; see the [immutable release-retention inventory](/reference/database-schemas/layout#immutable-release-retention-inventory).
 
 ### Capture and snapshot reasons
 
@@ -645,15 +645,15 @@ Database snapshot directories are listed with `kind: "database-snapshot"`, their
 - `protected` / `orphan-database-snapshot`: a snapshot-named directory no listed update recorded. `--include-unmanifested` does not select it.
 - `failed` / `database-snapshot-retirement-failed`: removal did not finish. With `database.postgres.recoveryCaptures: "server"`, cleanup first drops the snapshot's capture schemas on the PostgreSQL server through the configured connection and keeps the directory when the drop fails. Fix the connection, then run cleanup again.
 
-Older `doctor-*` directories classified as `candidate` are safe to delete by hand while Aurotrone is stopped, but prefer cleanup so the same checks run again. Never manually delete protected incomplete, unreadable, or recovery-referenced captures. `aurotrone update status` uses the same inventory and points retained sets to `aurotrone update cleanup --dry-run`, including an exact per-path command when explicit selection is required.
+Older `doctor-*` directories classified as `candidate` are safe to delete by hand while Max is stopped, but prefer cleanup so the same checks run again. Never manually delete protected incomplete, unreadable, or recovery-referenced captures. `max update status` uses the same inventory and points retained sets to `max update cleanup --dry-run`, including an exact per-path command when explicit selection is required.
 
 ### Explicitly retire an unmanifested original
 
 For an old `.pre-startup-migration-*.bak` original that predates manifest registration, or an orphan update capture without a matching update run, opt in by exact path. Repeat the option for each path; it is never a wildcard or an automatic retention rule:
 
 ```bash
-aurotrone update cleanup --dry-run --include-unmanifested /path/to/state/state/aurotrone.sqlite.pre-startup-migration-old.bak
-aurotrone update cleanup --yes --include-unmanifested /path/to/state/state/aurotrone.sqlite.pre-startup-migration-old.bak
+max update cleanup --dry-run --include-unmanifested /path/to/state/state/max.sqlite.pre-startup-migration-old.bak
+max update cleanup --yes --include-unmanifested /path/to/state/state/max.sqlite.pre-startup-migration-old.bak
 ```
 
 Review the path, size, and irreversible rollback loss in the preview. Stop the Gateway for the selected state before applying. Opt-in does not override pending recovery references, active databases or their WAL/SHM files, file identity, owner custody, or symlink/hardlink checks. Paths outside known recovery locations are refused. Cleanup compares file contents again before removal; an in-place edit is kept, so preview again before retrying.
@@ -676,16 +676,16 @@ Keep other package managers stopped while recovering.
   mask) and warns. Foreign ownership, symlinks, unexpected object types, and
   multiply linked files still need intervention.
 - On FreeBSD, `repair` and `retire` need the recorded installation's
-  `@aurotrone/proc-safe` dependency. Helpers written by older updaters can only
+  `@max/proc-safe` dependency. Helpers written by older updaters can only
   run `status` there.
 - Bun recovery needs a supported Bun with WAL-reset-safe SQLite and can run
   without Node.
 - A completed operation stays readable as `packageActivation` in
-  `aurotrone update status --json`. The next update archives it.
+  `max update status --json`. The next update archives it.
 - If an external install replaced both recorded package generations and every
   launcher, the next update retires the stale journal with a warning and keeps
   the evidence.
-- For older in-directory activation journals, `aurotrone update status --json`
+- For older in-directory activation journals, `max update status --json`
   reports the original helper's `status` command; use that helper to recover
   before starting another update.
 
@@ -696,7 +696,7 @@ refused. Do not recreate the journal or remove artifacts to bypass recovery.
 
 ### Unfinished publication and rollback
 
-`aurotrone update` and `aurotrone update repair` settle a leftover publication
+`max update` and `max update repair` settle a leftover publication
 before they continue, so a killed publication does not need its printed recovery
 command:
 
@@ -708,7 +708,7 @@ command:
 - **Candidate installed.** A `prepared`, `publishing`, or `publication-complete`
   operation is settled when the live candidate passes verification.
 - **No package installed.** The recorded candidate is published into the gap and
-  verified. `aurotrone` cannot start from that installation, so the printed
+  verified. `max` cannot start from that installation, so the printed
   recovery command is the usual way to finish it.
 
 The run records a `package-publication-recovery` warning. A dry run previews the
@@ -718,37 +718,37 @@ update, see [Interrupted during an update](#interrupted-during-an-update).
 The updater refuses, keeps the recovery artifacts, and reports the reason when:
 
 - Another updater or its helper still holds the installation. Wait, or run
-  `aurotrone update repair` once it has exited.
-- `aurotrone update repair` already holds a reclaimed handoff or cancelled-update
+  `max update repair` once it has exited.
+- `max update repair` already holds a reclaimed handoff or cancelled-update
   claim. Use the publication's recovery command.
 - The update lease store is missing or replaced (for example after a reboot
   cleared the temporary directory) while files were moving. All commands refuse
   with `managed handoff lease database identity changed`. Reinstall with the
   [manual procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun),
-  then run `aurotrone update`, which retires the superseded operation. A
+  then run `max update`, which retires the superseded operation. A
   `prepared` journal with no publication intent can still be retired.
 - The installed package, a launcher, or the recovery directory no longer matches
   the journal. A manual reinstall supersedes the operation.
 - A rollback is in progress, or candidate verification fails.
-- A different Aurotrone build wrote the journal. Use its recovery command.
+- A different Max build wrote the journal. Use its recovery command.
 
 ### Recover an unfinished publication after a remount
 
 Device numbers can change after a reboot or remount. Updaters from 2026.10.5
 settle that automatically when the journal's inodes still match under a
-consistent mapping; otherwise run `aurotrone update repair` from an independent
+consistent mapping; otherwise run `max update repair` from an independent
 terminal. Earlier updaters refuse with `device number changed only`, or (before
 2026.10.5, including the 2026.9 extended-stable line) with
 `Package publication journal does not match its installation`. Install 2026.10.5
 or newer with the [manual npm procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun),
-then run `aurotrone update repair --yes` from the new installation.
+then run `max update repair --yes` from the new installation.
 
 If the installed updater cannot read the journal, a separately installed newer
-Aurotrone provides a settlement-only path:
+Max provides a settlement-only path:
 
 ```bash
-node /path/to/recovery-aurotrone/dist/package-update-activation-recovery.mjs \
-  --anchor '/absolute/path/to/.aurotrone.package-activation-<key>' \
+node /path/to/recovery-max/dist/package-update-activation-recovery.mjs \
+  --anchor '/absolute/path/to/.max.package-activation-<key>' \
   --operation '<recorded-operation-id>' repair
 ```
 
@@ -767,27 +767,27 @@ the same command.
 
 An installed 2026.9.8 or 2026.9.9 updater can reject a completed `anchor-retired`
 receipt when saved device numbers change. From a separately installed newer
-Aurotrone, archive it while the Gateway keeps running:
+Max, archive it while the Gateway keeps running:
 
 ```bash
-node /path/to/recovery-aurotrone/dist/package-update-activation-recovery.mjs \
-  --anchor '/absolute/path/to/.aurotrone.package-activation-<key>' \
+node /path/to/recovery-max/dist/package-update-activation-recovery.mjs \
+  --anchor '/absolute/path/to/.max.package-activation-<key>' \
   --operation '<recorded-operation-id>' status
-node /path/to/recovery-aurotrone/dist/package-update-activation-recovery.mjs \
-  --anchor '/absolute/path/to/.aurotrone.package-activation-<key>' \
+node /path/to/recovery-max/dist/package-update-activation-recovery.mjs \
+  --anchor '/absolute/path/to/.max.package-activation-<key>' \
   --operation '<recorded-operation-id>' retire
 ```
 
 `status` must report `complete`. `retire` moves the control directory into the
 printed `.superseded-<id>` archive and keeps the package, launchers, and state.
-Then retry `aurotrone update`. An unfinished, foreign, or invalid operation still
+Then retry `max update`. An unfinished, foreign, or invalid operation still
 needs its original recovery owner.
 
 ### npm plugin rollback
 
 Updaters with plugin-cohort recovery keep the previous npm plugin artifacts,
 install records, and settings until activation is verified, and restore them on
-rollback. After an interrupted update, `aurotrone update repair` resumes the
+rollback. After an interrupted update, `max update repair` resumes the
 recorded plugin settlement. Later independent changes are kept and listed in an
 update warning. Recovery still stops for a replaced config path, config that
 fails validation or secret resolution, and a corrupt recovery journal.
@@ -795,20 +795,20 @@ fails validation or secret resolution, and a corrupt recovery journal.
 ## Dev checkouts built between 2026-11-17 and 2026-11-19
 
 Some dev-channel builds of `main` from these dates put the release link under
-`git-install/lib/node_modules/aurotrone` and report version 2026.11.5. Their
+`git-install/lib/node_modules/max` and report version 2026.11.5. Their
 Gateway fails at startup when a web search provider is configured, and their
 updater never rebuilds the checkout, so after a database migration the checkout
 cannot open the migrated data.
 
 When the new release would migrate state, it stops that updater and finishes the
-update itself on Linux (systemd user service, `aurotrone-update-recovery`) and
-macOS (launchd LaunchAgent, `ai.aurotrone.update-recovery`). The updater reports
+update itself on Linux (systemd user service, `max-update-recovery`) and
+macOS (launchd LaunchAgent, `ai.max.update-recovery`). The updater reports
 that one update as failed and says how to follow it. The recovery restarts the
 Gateway on the built release, rebuilds the checkout while it serves, restarts on
 the rebuilt checkout, removes the old link, and records the outcome for
-`aurotrone update status`. Follow it with
-`systemctl --user status aurotrone-update-recovery` and
-`journalctl --user -u aurotrone-update-recovery` on Linux, or
+`max update status`. Follow it with
+`systemctl --user status max-update-recovery` and
+`journalctl --user -u max-update-recovery` on Linux, or
 `<state dir>/logs/update-recovery.log` on macOS. The previous service definition
 stays beside it with the suffix `.before-update-recovery`.
 
@@ -816,43 +816,43 @@ If something fails after the migration, the Gateway keeps serving the release
 and the outcome names the command to run from the checkout:
 
 ```sh
-pnpm install --frozen-lockfile && pnpm build && aurotrone gateway install --force
+pnpm install --frozen-lockfile && pnpm build && max gateway install --force
 ```
 
 When the recovery cannot run (another platform, no systemd user manager or
 launchd login session, a stopped Gateway service or one running another
-installation, a dirty checkout or one that cannot fast-forward, an `aurotrone` on
+installation, a dirty checkout or one that cannot fast-forward, an `max` on
 `PATH` from another installation, less than 4 GiB free, no `pnpm`, or unreadable
 schema versions), the update changes nothing and prints a one-line rebuild to run
 once from the checkout. With the default state directory it reads:
 
 ```sh
-oc_link= && git pull --ff-only && aurotrone gateway stop --force && pnpm install --frozen-lockfile && pnpm build && oc_link=$(readlink "$HOME/.aurotrone/git-install/lib/node_modules/aurotrone" || true) && rm -f "$HOME/.aurotrone/git-install/lib/node_modules/aurotrone" && aurotrone gateway install --force || { [ -z "$oc_link" ] || [ -L "$HOME/.aurotrone/git-install/lib/node_modules/aurotrone" ] || ln -s "$oc_link" "$HOME/.aurotrone/git-install/lib/node_modules/aurotrone"; aurotrone gateway start; false; }
+oc_link= && git pull --ff-only && max gateway stop --force && pnpm install --frozen-lockfile && pnpm build && oc_link=$(readlink "$HOME/.max/git-install/lib/node_modules/max" || true) && rm -f "$HOME/.max/git-install/lib/node_modules/max" && max gateway install --force || { [ -z "$oc_link" ] || [ -L "$HOME/.max/git-install/lib/node_modules/max" ] || ln -s "$oc_link" "$HOME/.max/git-install/lib/node_modules/max"; max gateway start; false; }
 ```
 
 For a state directory outside `$HOME`, the printed line requires
-`AUROTRONE_STATE_DIR`. On Windows the update prints the steps to run one at a time.
+`MAX_STATE_DIR`. On Windows the update prints the steps to run one at a time.
 The Gateway is down while the checkout builds. If a step fails, the line puts
 the link back, starts the previous service, and exits non-zero; fix the error and
 run it again. PostgreSQL-backed stores still need the stopped-writer Doctor
 procedure in [PostgreSQL updates and schema migrations](/gateway/postgresql#updates-and-schema-migrations).
 The unused release stays under `git-install/releases` (about 4.4 GiB); remove
 that directory, then run `git worktree prune` in the checkout. Until you rebuild,
-run schema-neutral updates from a terminal with the checkout's `aurotrone`, not
+run schema-neutral updates from a terminal with the checkout's `max`, not
 from the Control UI.
 
 ## Inspect FreeBSD service discovery
 
-`scripts/freebsd-service-inspect.mjs` reports which `aurotrone` rc.d definitions
+`scripts/freebsd-service-inspect.mjs` reports which `max` rc.d definitions
 the native configuration selects. It needs a root-owned Node, script, and shared
 discovery helper, but not the Ports service package. From a root shell, install
-it from a trusted Aurotrone package:
+it from a trusted Max package:
 
 ```sh
 install -d -o root -g wheel -m 0755 /usr/local/libexec/lib
-install -o root -g wheel -m 0644 /path/to/aurotrone/scripts/freebsd-service-inspect.mjs /usr/local/libexec/aurotrone-service-inspect.mjs
-install -o root -g wheel -m 0644 /path/to/aurotrone/scripts/lib/freebsd-service-discovery.mjs /usr/local/libexec/lib/freebsd-service-discovery.mjs
-(cd / && /usr/bin/env -i HOME=/ PATH=/sbin:/bin:/usr/sbin:/usr/bin LC_ALL=C /usr/local/bin/node /usr/local/libexec/aurotrone-service-inspect.mjs)
+install -o root -g wheel -m 0644 /path/to/max/scripts/freebsd-service-inspect.mjs /usr/local/libexec/max-service-inspect.mjs
+install -o root -g wheel -m 0644 /path/to/max/scripts/lib/freebsd-service-discovery.mjs /usr/local/libexec/lib/freebsd-service-discovery.mjs
+(cd / && /usr/bin/env -i HOME=/ PATH=/sbin:/bin:/usr/sbin:/usr/bin LC_ALL=C /usr/local/bin/node /usr/local/libexec/max-service-inspect.mjs)
 ```
 
 Clear the environment as shown to exclude Node preload options. The command
@@ -866,17 +866,17 @@ update.
 
 Collect the following without posting credentials, raw config, or unredacted process output:
 
-- Aurotrone version and install type
+- Max version and install type
 - update timestamp, target, phase, and reason code from Settings → Updates
 - the bounded failure detail shown by **View details**
-- `aurotrone update status --json`
-- `aurotrone gateway status --deep --json`
+- `max update status --json`
+- `max gateway status --deep --json`
 - relevant redacted Gateway log lines
 
 ## Related
 
 - [Updating](/install/updating)
-- [`aurotrone update`](/cli/update)
+- [`max update`](/cli/update)
 - [Update status and history](/cli/update#update-status)
 - [How updates run](/cli/update/how-updates-run)
 - [Triage](/cli/triage)

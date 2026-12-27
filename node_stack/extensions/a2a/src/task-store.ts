@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import type { A2aMessageRecord, A2aTaskRecord } from "./protocol.js";
 
 const A2A_TERMINAL_MAX_TASKS = 500;

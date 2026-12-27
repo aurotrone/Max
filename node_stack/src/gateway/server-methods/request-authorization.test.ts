@@ -16,7 +16,7 @@ import type { GatewayRequestContext, GatewayRequestHandler } from "./types.js";
 const tempDirs = createTempDirTracker();
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("send-startup-authorization-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("send-startup-authorization-"));
 });
 
 afterEach(() => {

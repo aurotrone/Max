@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
@@ -10,7 +10,7 @@ import {
   resetSessionEntryLifecycle,
 } from "../../config/sessions/session-accessor.js";
 import { useTempSessionsFixture } from "../../config/sessions/test-helpers.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { runSessionMutation } from "../../sessions/session-controller.lifecycle.js";
 import { withReplyDispatcher } from "../dispatch-dispatcher.js";
 import { setReplyPayloadMetadata } from "../reply-payload.js";
@@ -27,7 +27,7 @@ describe("accepted dispatch reply transcript custody", () => {
   it.for([false, true])("records the accepted reply before reset=%s", async (reset, { signal }) => {
     const storePath = fixture.storePath();
     const target = { agentId: "main", sessionKey, sessionId, storePath };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         ownership: "explicit",
         entries: { main: {} },

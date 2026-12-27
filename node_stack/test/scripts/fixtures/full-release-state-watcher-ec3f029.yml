@@ -78,9 +78,9 @@ jobs:
   provision:
     name: Provision Boat ${{ inputs.mode }} watcher
     if: >-
-      !cancelled() && inputs.source_admitted && github.repository == 'aurotrone/aurotrone' && github.event_name == 'workflow_dispatch' &&
-      (github.workflow_ref == 'aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/main' ||
-      startsWith(github.workflow_ref, 'aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/release-ci/')) &&
+      !cancelled() && inputs.source_admitted && github.repository == 'max/Max' && github.event_name == 'workflow_dispatch' &&
+      (github.workflow_ref == 'max/Max/.github/workflows/full-release-validation.yml@refs/heads/main' ||
+      startsWith(github.workflow_ref, 'max/Max/.github/workflows/full-release-validation.yml@refs/heads/release-ci/')) &&
       (inputs.mode == 'decision' || inputs.mode == 'drain')
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -112,7 +112,7 @@ jobs:
       - name: Install runner tooling
         env:
           CI: "true"
-        run: pnpm install --filter aurotrone... --frozen-lockfile --prefer-offline --ignore-scripts
+        run: pnpm install --filter max... --frozen-lockfile --prefer-offline --ignore-scripts
       - name: Setup Boat
         uses: ./.github/actions/setup-boat
       - name: Setup Crabbox
@@ -145,9 +145,9 @@ jobs:
   watch:
     name: Watch
     if: >-
-      !cancelled() && inputs.source_admitted && github.repository == 'aurotrone/aurotrone' && github.event_name == 'workflow_dispatch' &&
-      (github.workflow_ref == 'aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/main' ||
-      startsWith(github.workflow_ref, 'aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/release-ci/')) &&
+      !cancelled() && inputs.source_admitted && github.repository == 'max/Max' && github.event_name == 'workflow_dispatch' &&
+      (github.workflow_ref == 'max/Max/.github/workflows/full-release-validation.yml@refs/heads/main' ||
+      startsWith(github.workflow_ref, 'max/Max/.github/workflows/full-release-validation.yml@refs/heads/release-ci/')) &&
       (inputs.mode == 'decision' || inputs.mode == 'drain') &&
       needs.provision.result == 'success'
     needs: [provision]
@@ -157,7 +157,7 @@ jobs:
       toJSON(needs.provision.outputs.label))) }}
     timeout-minutes: 720
     env:
-      AUROTRONE_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/scripts/lib/release-validation-waivers.json
+      MAX_RELEASE_WAIVERS_PATH: ${{ github.workspace }}/scripts/lib/release-validation-waivers.json
       RELEASE_STATE_SCRIPT: ${{ inputs.qualification_workflow_sha != '' && format('{0}/qualification-verifier/scripts/full-release-validation-state.mjs', github.workspace) || format('{0}/scripts/full-release-validation-state.mjs', github.workspace) }}
     outputs:
       state: ${{ steps.state.outputs.state }}
@@ -240,7 +240,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR: ${{ inputs.qualification_workflow_sha != '' && format('{0}/qualification-verifier/scripts/release-ci-summary.mjs', github.workspace) || format('{0}/scripts/release-ci-summary.mjs', github.workspace) }}
+          MAX_RELEASE_CI_SUMMARY_VALIDATOR: ${{ inputs.qualification_workflow_sha != '' && format('{0}/qualification-verifier/scripts/release-ci-summary.mjs', github.workspace) || format('{0}/scripts/release-ci-summary.mjs', github.workspace) }}
           FAIL_FAST: ${{ inputs.mode == 'decision' && inputs.fail_fast || false }}
           RELEASE_PROFILE: ${{ inputs.release_profile }}
           RERUN_GROUP: ${{ inputs.rerun_group }}
@@ -365,9 +365,9 @@ jobs:
     name: Remove Boat watcher
     needs: [provision, watch]
     if: >-
-      always() && inputs.source_admitted && github.repository == 'aurotrone/aurotrone' && github.event_name == 'workflow_dispatch' &&
-      (github.workflow_ref == 'aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/main' ||
-      startsWith(github.workflow_ref, 'aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/release-ci/')) &&
+      always() && inputs.source_admitted && github.repository == 'max/Max' && github.event_name == 'workflow_dispatch' &&
+      (github.workflow_ref == 'max/Max/.github/workflows/full-release-validation.yml@refs/heads/main' ||
+      startsWith(github.workflow_ref, 'max/Max/.github/workflows/full-release-validation.yml@refs/heads/release-ci/')) &&
       (inputs.mode == 'decision' || inputs.mode == 'drain') &&
       (needs.provision.outputs.vm != '' || needs.provision.outputs.runner != '')
     runs-on: ubuntu-24.04
@@ -392,7 +392,7 @@ jobs:
         if: always()
         env:
           CI: "true"
-        run: pnpm install --filter aurotrone... --frozen-lockfile --prefer-offline --ignore-scripts
+        run: pnpm install --filter max... --frozen-lockfile --prefer-offline --ignore-scripts
       - name: Setup Boat
         if: always()
         uses: ./.github/actions/setup-boat

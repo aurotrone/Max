@@ -50,7 +50,7 @@ function validateInputs(rootDir, workload) {
   const tracked = git(rootDir, ["ls-files", "-z"]).split("\0").filter(Boolean);
   let required = tracked;
   if (sparse) {
-    const definition = path.join(rootDir, ".aurotrone/worktree-profiles/gateway");
+    const definition = path.join(rootDir, ".max/worktree-profiles/gateway");
     if (!fs.existsSync(definition)) {
       throw new Error(
         "Sparse gateway preparation needs the repository gateway definition. " + FULL_TRANSITION,

@@ -24,9 +24,9 @@ is a separate owner contract: a data receipt alone never grants permission.
 
 ## Agent JSON predicate columns
 
-[Agent schema 26](https://docs.aurotrone.ai/reference/database-schemas/agent-schema-history#json-predicate-columns)
+[Agent schema 26](https://docs.max.ai/reference/database-schemas/agent-schema-history#json-predicate-columns)
 implements the agent-store portion of the
-[accepted column-promotion design](https://github.com/aurotrone/aurotrone/issues/169254).
+[accepted column-promotion design](https://github.com/max/Max/issues/169254).
 The JSON remains canonical. Each writer derives its query columns in TypeScript
 and commits them with the JSON in one statement; the session actor reuses that
 derivation. Session-node and outbox predicates use stored columns. SQLite
@@ -75,7 +75,7 @@ depth, usage counters, timestamps, and costs, before typed consumers use it.
 Wrong types and non-finite values stop admission with a repair diagnostic rather
 than being coerced or discarded. Existing snooze normalization keeps its own
 deadline policy, and extensible plugin and nested payload contracts are unchanged.
-With the Gateway stopped, `aurotrone doctor --fix` converts supported legacy
+With the Gateway stopped, `max doctor --fix` converts supported legacy
 numeric strings; spawn depth requires a nonnegative decimal integer. Unusable
 values remain available for offline repair or restoration. This uses the existing
 backed-up Doctor path and requires no schema-version change. Trusted internal
@@ -95,7 +95,7 @@ hold offline maintenance custody while it is stopped.
 
 Older binaries refuse the new schema. Recovery restores the verified pre-upgrade
 backup with its matching binary; a package-only rollback cannot reverse the
-migration. See the [schema 25 history](https://docs.aurotrone.ai/reference/database-schemas/agent-schema-history#canonical-writer-validation)
+migration. See the [schema 25 history](https://docs.max.ai/reference/database-schemas/agent-schema-history#canonical-writer-validation)
 for migration, admission, and rollback details.
 
 ## Preparing for another database backend
@@ -109,7 +109,7 @@ of repeating the write. See
 [committed facts and completeness](worker-access.md#committed-facts-and-completeness).
 
 SQLite remains the default. PostgreSQL supports remote persistence for one
-Gateway on the [qualified runtime](https://docs.aurotrone.ai/gateway/postgresql#support-matrix);
+Gateway on the [qualified runtime](https://docs.max.ai/gateway/postgresql#support-matrix);
 multiple active Gateways would require a separate ownership and coordination
 design. A shared database alone does not make process-local writer queues,
 session lifecycles, or host-owned leases safe across Gateway instances.
@@ -126,7 +126,7 @@ The detailed JSON diagnostic report stays in memory by default. An explicit
 generated files; `portability-report.json` is not a tracked artifact.
 
 The canonical SQLite schema and feature-local DDL remain authoritative. The
-feature declarations in `src/state/aurotrone-state-feature-schema.ts` supply both
+feature declarations in `src/state/max-state-feature-schema.ts` supply both
 the SQLite ensures and the generator. Their DDL providers preserve existing
 SQLite statement bytes and first-use timing, including the profile owner's two
 installation phases. The manifest lists each fragment's tables, indexes, and
@@ -269,7 +269,7 @@ Historical admission and backup descriptors retain the preceding index definitio
 rollback restores the verified pre-upgrade backup. Update and Doctor retain their
 existing migration progress and recovery handling.
 
-The worker-only `aurotrone/plugin-sdk/database-engine-worker-runtime` helpers
+The worker-only `max/plugin-sdk/database-engine-worker-runtime` helpers
 `postgresIndexOrderingMigration` and `withLegacyPostgresIndexOrdering` let store
 owners share that cutover and exact predecessor reconstruction for generated DDL.
 
@@ -280,7 +280,7 @@ Partition discovery includes retained legacy run logs before their history impor
 The binding survives state-directory moves and restored backups. If an older store
 has already moved and its original default cannot be established, the Gateway
 starts with cron paused and reports the available partitions. Run
-`aurotrone doctor --fix` interactively to select the default partition. Until that
+`max doctor --fix` interactively to select the default partition. Until that
 selection, noninteractive Doctor preserves retired heartbeat settings and reports
 the combined selection and migration step. Rollback restores the verified
 pre-migration backup with its matching binary.
@@ -323,11 +323,11 @@ COMMIT;
 Use a disposable schema for this generation check; it does not configure runtime
 engine selection or migrate an existing store.
 
-Both engines use the same [shared-state schema version](https://docs.aurotrone.ai/reference/database-schemas/state-schema-history). Every
+Both engines use the same [shared-state schema version](https://docs.max.ai/reference/database-schemas/state-schema-history). Every
 future version change must supply both engines' forward migration and catalog
 equivalence proof together. JSON stays canonical: a query/index projection is
 derived once in TypeScript and committed in the same statement as its JSON.
-See the [accepted design](https://github.com/aurotrone/aurotrone/issues/169254).
+See the [accepted design](https://github.com/max/Max/issues/169254).
 
 Schema 24 includes `state-v23-v24.postgres.sql`, generated from the migration
 owner's retired index names and the canonical replacement index definitions.
@@ -398,11 +398,11 @@ Prose, fragments without a statement prefix, and substitutions are ignored, acce
 PostgreSQL schema: state, agent, Workboard, Logbook and Team Reports. Doctor
 reports configured and observed engines and warns about mismatches and missing
 capabilities. Local safety stores remain SQLite by design.
-See [PostgreSQL operator guide](https://docs.aurotrone.ai/gateway/postgresql) for SecretRef
+See [PostgreSQL operator guide](https://docs.max.ai/gateway/postgresql) for SecretRef
 configuration, isolation and durability, matched anchor/schema backups,
 limitations, and engine-boundary observation. Missing secrets, connection failures,
 and admission errors never fall back to SQLite. Existing SQLite workboard data
-requires the supported offline `aurotrone database port` flow before switching engines.
+requires the supported offline `max database port` flow before switching engines.
 
 `pnpm db:postgres:gen --target workboard` generates the workboard DDL from its
 SQLite schema; `pnpm db:postgres:check` verifies freshness. Admission installs the
@@ -718,7 +718,7 @@ execution joins accepted work without replaying the command.
 
 Startup, schema mutation, and offline maintenance share one removable process-owner
 sidecar. On Unix it lives under the selected state directory's temporary storage;
-on Windows it uses the user's Aurotrone locks directory. Ordinary database access
+on Windows it uses the user's Max locks directory. Ordinary database access
 checks that owner for conflicting maintenance without acquiring another lock.
 Workers obtain schema authority from their live host operation; serialized paths
 and environment selectors grant no authority. Normal release removes the owner
@@ -1054,7 +1054,7 @@ reset clears the cache. Requests recheck conversation ownership after storage wa
 Approval scope, one-use decisions, channel binding APIs, and Doctor imports are unchanged.
 
 Copilot SDK session bindings use these worker-backed data operations. The harness
-serializes binding reads, writes, and in-memory publication per Aurotrone session;
+serializes binding reads, writes, and in-memory publication per Max session;
 reset and shutdown join admitted binding work and deferred compaction cleanup.
 Failed persistence retains the existing in-memory fallback. Binding formats,
 compatibility checks, namespace limits, and expiry remain unchanged.
@@ -1849,7 +1849,7 @@ session ownership changes and receives its own summary objects. Incognito
 branches use the memory actor. Stored rows, schemas, and
 update behavior are unchanged.
 
-The [accepted Tasks and TaskFlow removal](https://github.com/aurotrone/aurotrone/pull/156532#issuecomment-5798987497)
+The [accepted Tasks and TaskFlow removal](https://github.com/max/Max/pull/156532#issuecomment-5798987497)
 removes the runtime APIs without changing the shared-state or agent database schema.
 The existing `task_runs`, `task_delivery_state`, and `flow_runs` definitions,
 columns, and indexes remain unchanged. Non-Cron Task and TaskFlow rows remain
@@ -1857,7 +1857,7 @@ untouched and unused by the runtime; no replacement ledger receives their data.
 Cron owns only the `runtime = 'cron'` rows in `task_runs` and preserves its
 history and quiet-result bounds. Native Codex pending assignments use metadata
 in the existing parent binding. The plugin-owned
-[Doctor migration](https://docs.aurotrone.ai/gateway/doctor/config-migrations#native-codex-recovery-after-tasks-removal)
+[Doctor migration](https://docs.max.ai/gateway/doctor/config-migrations#native-codex-recovery-after-tasks-removal)
 reads a shared SQLite snapshot and imports eligible owner-stamped native recovery
 facts and terminal results into that metadata. Its per-source Task ID marker
 commits with the assignment and survives acknowledgement, native rotation, clear,
@@ -1989,7 +1989,7 @@ Agent database handles and executors hold a lease that Doctor maintenance waits
 for, and no owner can tell an idle holder in another process that an update is
 waiting. CLI processes therefore retire an unused agent handle, executor, or
 session reclamation Worker 30 seconds after its last use; the Gateway (including
-the bare `aurotrone` TUI entry) and embedders that install no process role keep
+the bare `max` TUI entry) and embedders that install no process role keep
 the 30-minute window. Borrowed handles, open transactions, and an executor's
 pinned Worker handle keep their lease until the work settles.
 
@@ -2016,7 +2016,7 @@ retain their own batch lifecycle. Schemas, stored data, and update behavior are 
 Native readers preserve
 their existing main-key admission and raw-row parser behavior; each new reader
 checks pending keys without rescanning unrelated certified entries. Synchronous commit guards still read committed
-rows. See [incremental session validation](https://docs.aurotrone.ai/reference/database-schemas/agent-schema-history#incremental-canonical-session-validation)
+rows. See [incremental session validation](https://docs.max.ai/reference/database-schemas/agent-schema-history#incremental-canonical-session-validation)
 for migration and rollback behavior. The companion retires with its writer's
 native close, disposal, or replacement, including eviction and update cleanup.
 Cold session search retains one read-only connection while synchronously listing
@@ -2428,7 +2428,7 @@ Crash cleanup can release only the exact admitted lease receipt, after native ex
 uncertain cleanup remains an error and never causes mutation replay. The parent
 adopts newly established integrity verification only after operation cleanup and
 while its database claim remains current. These connection lifetimes are documented in the
-[accepted reclamation design](https://github.com/aurotrone/aurotrone/pull/140897#issuecomment-5647899202).
+[accepted reclamation design](https://github.com/max/Max/pull/140897#issuecomment-5647899202).
 
 Pressure sweeps and explicit deletion reuse one archive worker across successful operation
 scopes. The shared archive queue admits each materialization or publication separately;
@@ -2479,7 +2479,7 @@ and is not counted as reclaimed. After releasing its lifecycle holds, cleanup
 remeasures physical usage before considering another candidate, so space freed by
 a peer does not cause unnecessary eviction. Every admitted worker still performs
 current-owner and schema checks; integrity reuse follows the Gateway-lifetime
-policy described in [Integrity checks](https://docs.aurotrone.ai/reference/database-schemas/integrity-and-recovery#integrity-checks).
+policy described in [Integrity checks](https://docs.max.ai/reference/database-schemas/integrity-and-recovery#integrity-checks).
 
 Archive publication and cascading deletion remain atomic. Before COMMIT, the
 worker publishes its authorization request in shared memory and waits for the
@@ -2706,7 +2706,7 @@ Skill Workshop change-feed reads and writes and skill usage reads and writes
 execute in the existing shared-state worker. The retired proposal tables have no
 runtime worker operations; Doctor reads them once in its one-shot export before
 dropping them. See the
-[proposal retirement](https://docs.aurotrone.ai/reference/database-schemas/state-schema-history#skill-workshop-proposal-retirement-state-schema-20-same-version).
+[proposal retirement](https://docs.max.ai/reference/database-schemas/state-schema-history#skill-workshop-proposal-retirement-state-schema-20-same-version).
 
 Cron receipt execution identity binding runs in the shared-state worker. Its
 transaction rereads the exact live receipt owner and rechecks the caller's current
@@ -2884,7 +2884,7 @@ reconstructs its connection-owned schedules from the existing database owners.
 Keep SQLite FTS5/BM25, vector tables, JSON table-valued queries, attached shadow
 databases, WAL maintenance, integrity checks, and backup implementations behind
 the memory or database lifecycle owner. PostgreSQL supplies its own search and
-matched-backup behavior; see [PostgreSQL operator guide](https://docs.aurotrone.ai/gateway/postgresql).
+matched-backup behavior; see [PostgreSQL operator guide](https://docs.max.ai/gateway/postgresql).
 Schema, retention, migration, and multi-host changes still use the review
 checkpoint below.
 
@@ -2938,7 +2938,7 @@ expression with `COALESCE(event_utf8_bytes, octet_length(event_json))`. This kee
 retention indexed and leaves logical history limits unchanged. There is no eager
 conversion or new worker request. Native PostgreSQL uses raw JSON text and TOAST;
 engine ports decode compressed SQLite rows before copying them. See
-[trajectory payload storage](https://docs.aurotrone.ai/reference/database-schemas/agent-schema-history#trajectory-payload-storage)
+[trajectory payload storage](https://docs.max.ai/reference/database-schemas/agent-schema-history#trajectory-payload-storage)
 for migration and rollback details.
 
 ## Trajectory retention covering index
@@ -3091,7 +3091,7 @@ row's checkpoint and update timestamp. Targeted refreshes do not prune other key
 Selected month deletion uses bounded key batches in the existing rollup write
 transaction.
 Doctor owns cleanup of retired cache scopes, so ordinary refreshes do not repeat
-legacy deletions. Retired rows may remain until `aurotrone doctor --fix` runs.
+legacy deletions. Retired rows may remain until `max doctor --fix` runs.
 Deletion, transcript rewind or branch changes, and pricing revisions rebuild
 through the same owner. SQL and single-agent aggregation run in workers.
 Cross-agent reports fold worker summaries in global session order on the Gateway
@@ -3332,7 +3332,7 @@ validated source-row locking protocol.
 Older binaries refuse agent41 stores: their writers cannot keep these facts
 current, so an additive-table reader exception is unsafe. With writers stopped,
 the candidate CLI restores the verified scoped migration backup using
-`aurotrone database restore-migration-backup`, removing the companion table and
+`max database restore-migration-backup`, removing the companion table and
 restoring both version markers before the matching older build opens the store.
 This version phase does not rewrite transcripts; the scoped restore leaves
 those canonical rows and other undeclared tables intact. It is not a general
@@ -3356,7 +3356,7 @@ session. There is no rewrite, backfill, or new index.
 The declared scoped migration backup covers `session_members` and the version
 markers. Older binaries refuse an agent44 store. To go back, stop writers and
 restore the verified scoped backup with
-`aurotrone database restore-migration-backup` before the matching older build
+`max database restore-migration-backup` before the matching older build
 opens the store.
 
 ## Participate child constraints within agent schema 44
@@ -3451,7 +3451,7 @@ For an urgent data-loss, security, or recovery fix, a maintainer may authorize a
 Before activating or rolling back a release, run that target release's CLI against one explicit copied state database:
 
 ```bash
-aurotrone database preflight <copied-state.sqlite> --json
+max database preflight <copied-state.sqlite> --json
 ```
 
 The command does not read the default state directory or mutate the supplied file. It opens the supplied consolidated file as immutable/read-only, compares the target release's own schema contract, and reports one status:
@@ -3462,25 +3462,25 @@ The command does not read the default state directory or mutate the supplied fil
 - `incompatible`: the database is newer, or its same-version shape has blocking drift such as an unexpected column.
 - `indeterminate`: the file, integrity metadata, or ownership metadata could not be verified.
 
-JSON output is identified by `schema: "aurotrone.state-schema-preflight.v1"`.
+JSON output is identified by `schema: "max.state-schema-preflight.v1"`.
 
 Use a SQLite online backup or another WAL-aware snapshot produced while the source is safely coordinated. The resulting preflight input must be one consolidated file with no sibling `-wal`, `-shm`, or `-journal`; sidecars make the result `indeterminate`. Do not copy only the main `.sqlite` file from an active WAL database. Preflight the exact runtime that will be activated; a package version or numeric schema version alone does not prove same-version shape compatibility.
 
-Diagnostic paths that prepare their own private read-only snapshots use the size-derived child-process budget described under [Integrity checks](https://docs.aurotrone.ai/reference/database-schemas#integrity-checks).
+Diagnostic paths that prepare their own private read-only snapshots use the size-derived child-process budget described under [Integrity checks](https://docs.max.ai/reference/database-schemas#integrity-checks).
 
 ### Preflight an explicit agent copy
 
 Runtimes that provide the agent reader also support:
 
 ```bash
-aurotrone database preflight-agent <copied-agent.sqlite> --agent-id main --json
+max database preflight-agent <copied-agent.sqlite> --agent-id main --json
 ```
 
 Use the exact normalized agent ID and a resolved, non-symlink regular-file path. This command
 validates integrity, both schema version markers, schema shape, and agent ownership
 through that release's maintenance reader, without creating, registering, migrating,
 or repairing any store. The supplied file must be consolidated with no WAL, SHM,
-or journal siblings. JSON uses `aurotrone.agent-schema-preflight.v1`; only `exact`
+or journal siblings. JSON uses `max.agent-schema-preflight.v1`; only `exact`
 is compatibility proof. Other outcomes exit nonzero and require no writes.
 
 Shared-state preflight cannot validate agent databases. Older retained payloads

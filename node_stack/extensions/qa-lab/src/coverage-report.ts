@@ -1,8 +1,8 @@
 import {
   normalizeOptionalString as stringifyConfigValue,
   normalizeStringEntriesLower,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { shellEscape as shellQuote } from "aurotrone/plugin-sdk/string-normalization-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { shellEscape as shellQuote } from "max/plugin-sdk/string-normalization-runtime";
 import { DEFAULT_QA_LIVE_PROVIDER_MODE } from "./providers/index.js";
 import { isRepoRootRelativeRef } from "./repo-path.js";
 import {
@@ -318,7 +318,7 @@ function formatSuiteCommand(matches: readonly QaScenarioSearchMatch[]) {
     requiredProvider && requiredModel
       ? ` --model ${shellQuote(`${requiredProvider}/${requiredModel}`)}`
       : "";
-  return `pnpm aurotrone qa suite${driverArg}${channelArg}${providerModeArg}${modelArg} ${scenarioArgs}`;
+  return `pnpm max qa suite${driverArg}${channelArg}${providerModeArg}${modelArg} ${scenarioArgs}`;
 }
 
 export function renderQaScenarioMatchesMarkdownReport(params: {

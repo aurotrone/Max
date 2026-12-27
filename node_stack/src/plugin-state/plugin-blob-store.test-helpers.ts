@@ -1,8 +1,8 @@
 import type { EngineConnection } from "../infra/sql-connection.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import {
   pluginBlobClearInDatabase,
   pluginBlobDeleteInDatabase,
@@ -25,7 +25,7 @@ export function createPluginBlobKernelStore<TMetadata>(
   const { namespace, env } = options;
   const scope = { pluginId, namespace, env };
   const write = <T>(operation: (db: EngineConnection) => T): T =>
-    runAurotroneStateWriteTransaction(({ db }) => operation(db), { env });
+    runMaxStateWriteTransaction(({ db }) => operation(db), { env });
   const prepared = (
     key: string,
     bytes: Uint8Array,
@@ -58,13 +58,13 @@ export function createPluginBlobKernelStore<TMetadata>(
       );
     },
     async lookup(key) {
-      return pluginBlobLookupInDatabase<TMetadata>(openAurotroneStateDatabase({ env }).db, {
+      return pluginBlobLookupInDatabase<TMetadata>(openMaxStateDatabase({ env }).db, {
         ...scope,
         key,
       });
     },
     async entries() {
-      return pluginBlobEntriesInDatabase<TMetadata>(openAurotroneStateDatabase({ env }).db, scope);
+      return pluginBlobEntriesInDatabase<TMetadata>(openMaxStateDatabase({ env }).db, scope);
     },
     async delete(key) {
       return write((db) => pluginBlobDeleteInDatabase(db, { ...scope, key }));

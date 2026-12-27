@@ -1,11 +1,11 @@
 import { lstat, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { tempWorkspace } from "@aurotrone/fs-safe/temp";
-import { coerceErrorMessage, stableStringify } from "@aurotrone/normalization-core";
+import { tempWorkspace } from "@max/fs-safe/temp";
+import { coerceErrorMessage, stableStringify } from "@max/normalization-core";
 import { createPluginInstallLogger } from "../cli/plugins-command-helpers.js";
 import { readConfigFileSnapshotForWrite } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import {
   normalizePluginId,
   normalizePluginsConfig,
@@ -85,7 +85,7 @@ export async function preflightBundledTemplatePlugin(params: {
   dependency: TemplateBundledDependency;
   rootDir: string;
   snapshot: TemplateDirectorySnapshot;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   /** False for previews that cannot install: skips npm and the dependency-tree scan. */
   prepareDependencies?: boolean;
@@ -98,8 +98,8 @@ export async function preflightBundledTemplatePlugin(params: {
       snapshot: params.snapshot,
     });
     await using isolated = await tempWorkspace({
-      rootDir: resolvePreferredAurotroneTmpDir(),
-      prefix: "aurotrone-template-plugin-probe-",
+      rootDir: resolvePreferredMaxTmpDir(),
+      prefix: "max-template-plugin-probe-",
     });
     const records = await loadInstalledPluginIndexInstallRecords({ env });
     let inspected: ReturnType<typeof inspectTemplatePluginCapabilities> | undefined;

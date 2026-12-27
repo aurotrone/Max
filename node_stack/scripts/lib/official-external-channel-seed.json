@@ -5,14 +5,14 @@
       "description": "Official AgentMail email channel and CLI-backed skill.",
       "source": "external",
       "kind": "channel",
-      "aurotrone": {
+      "max": {
         "plugin": { "id": "agentmail", "label": "AgentMail" },
         "channel": {
           "id": "agentmail",
           "label": "AgentMail",
           "selectionLabel": "AgentMail (Email)",
           "detailLabel": "AgentMail Email",
-          "docsPath": "https://www.agentmail.to/docs/integrations/aurotrone",
+          "docsPath": "https://www.agentmail.to/docs/integrations/max",
           "docsLabel": "agentmail",
           "exposure": { "docs": false },
           "blurb": "Durable, allowlisted, reply-only email conversations through AgentMail.",
@@ -39,13 +39,13 @@
       }
     },
     {
-      "name": "@wecom/wecom-aurotrone-plugin",
-      "description": "Aurotrone WeCom channel plugin by the Tencent WeCom team.",
+      "name": "@wecom/wecom-max-plugin",
+      "description": "Max WeCom channel plugin by the Tencent WeCom team.",
       "source": "external",
       "kind": "channel",
-      "aurotrone": {
+      "max": {
         "plugin": {
-          "id": "wecom-aurotrone-plugin",
+          "id": "wecom-max-plugin",
           "label": "WeCom"
         },
         "contracts": {
@@ -73,20 +73,20 @@
           }
         },
         "install": {
-          "npmSpec": "@wecom/wecom-aurotrone-plugin@2026.7.2",
+          "npmSpec": "@wecom/wecom-max-plugin@2026.7.2",
           "defaultChoice": "npm",
           "expectedIntegrity": "sha512-7kqdBIOF3SgDDoBoFtO6jxnxofbYSgbKdxZDNabD0y0jg2xKcVqlXZOOJ9+XQho/QOtIFrnRH2IRnPukFEYwJg=="
         }
       }
     },
     {
-      "name": "aurotrone-plugin-yuanbao",
-      "description": "Aurotrone Yuanbao channel plugin by the Tencent Yuanbao team.",
+      "name": "max-plugin-yuanbao",
+      "description": "Max Yuanbao channel plugin by the Tencent Yuanbao team.",
       "source": "external",
       "kind": "channel",
-      "aurotrone": {
+      "max": {
         "plugin": {
-          "id": "aurotrone-plugin-yuanbao",
+          "id": "max-plugin-yuanbao",
           "label": "Yuanbao"
         },
         "contracts": {
@@ -114,26 +114,26 @@
           }
         },
         "install": {
-          "npmSpec": "aurotrone-plugin-yuanbao@2.18.2",
+          "npmSpec": "max-plugin-yuanbao@2.18.2",
           "defaultChoice": "npm",
           "expectedIntegrity": "sha512-cL85zWLePhi/GWRsXL8ogS4tejNuCE/J0V/OYhDFJzElF2TmndVCUAXaJdssgv/ULJ9sBaic88wAzRllIgZIwA=="
         }
       }
     },
     {
-      "name": "@tencent-connect/aurotrone-qqbot",
-      "description": "Aurotrone QQ Bot channel plugin by the Tencent Connect team.",
+      "name": "@tencent-connect/max-qqbot",
+      "description": "Max QQ Bot channel plugin by the Tencent Connect team.",
       "source": "external",
       "kind": "channel",
-      "aurotrone": {
+      "max": {
         "plugin": {
-          "id": "aurotrone-qqbot",
+          "id": "max-qqbot",
           "label": "QQ Bot"
         },
         "setupFeatures": {
           "configPromotion": "preserve-root"
         },
-        "legacyNpmPackageNames": ["@aurotrone/qqbot"],
+        "legacyNpmPackageNames": ["@max/qqbot"],
         "contracts": {
           "tools": ["qqbot_platform_api", "qqbot_remind"]
         },
@@ -165,11 +165,11 @@
           "docsSource": "official",
           "docsInventory": {
             "package": {
-              "name": "@tencent-connect/aurotrone-qqbot",
-              "description": "Aurotrone QQ Bot channel plugin by the Tencent Connect team.",
-              "aurotrone": {
+              "name": "@tencent-connect/max-qqbot",
+              "description": "Max QQ Bot channel plugin by the Tencent Connect team.",
+              "max": {
                 "install": {
-                  "npmSpec": "@tencent-connect/aurotrone-qqbot",
+                  "npmSpec": "@tencent-connect/max-qqbot",
                   "defaultChoice": "npm"
                 },
                 "release": {
@@ -180,7 +180,7 @@
             },
             "manifest": {
               "id": "qqbot",
-              "description": "Aurotrone QQ Bot channel plugin for group and direct-message workflows.",
+              "description": "Max QQ Bot channel plugin for group and direct-message workflows.",
               "channels": ["qqbot"],
               "contracts": {
                 "tools": []
@@ -208,7 +208,7 @@
                       {
                         "anyOf": [
                           {
-                            "const": "aurotrone:approval-disabled"
+                            "const": "max:approval-disabled"
                           },
                           {
                             "type": "string",
@@ -240,7 +240,7 @@
                             {
                               "anyOf": [
                                 {
-                                  "const": "aurotrone:approval-disabled"
+                                  "const": "max:approval-disabled"
                                 },
                                 {
                                   "type": "string",
@@ -280,24 +280,24 @@
           }
         },
         "install": {
-          "npmSpec": "@tencent-connect/aurotrone-qqbot@2.0.3",
+          "npmSpec": "@tencent-connect/max-qqbot@2.0.3",
           "defaultChoice": "npm",
           "expectedIntegrity": "sha512-yngu/2cPeZjJfIfHWCXWB2/6KlDHrb9vpOUjKLdQxePLSp6wCn3CFOALcBIVq/9o6jlYz9WTU9idW6nfX1xpFA=="
         }
       }
     },
     {
-      "name": "@tencent-weixin/aurotrone-weixin",
-      "description": "Aurotrone Weixin channel plugin by the Tencent Weixin team.",
+      "name": "@tencent-weixin/max-weixin",
+      "description": "Max Weixin channel plugin by the Tencent Weixin team.",
       "source": "external",
       "kind": "channel",
-      "aurotrone": {
+      "max": {
         "plugin": {
-          "id": "aurotrone-weixin",
+          "id": "max-weixin",
           "label": "Weixin"
         },
         "channel": {
-          "id": "aurotrone-weixin",
+          "id": "max-weixin",
           "label": "Weixin",
           "selectionLabel": "Weixin（微信）",
           "detailLabel": "Weixin",
@@ -308,7 +308,7 @@
           "order": 75
         },
         "channelConfigs": {
-          "aurotrone-weixin": {
+          "max-weixin": {
             "label": "Weixin",
             "description": "Personal WeChat conversation channel.",
             "schema": {
@@ -318,7 +318,7 @@
           }
         },
         "install": {
-          "npmSpec": "@tencent-weixin/aurotrone-weixin@2.4.8",
+          "npmSpec": "@tencent-weixin/max-weixin@2.4.8",
           "defaultChoice": "npm",
           "expectedIntegrity": "sha512-hhO9prUQwzfSpIL6XGWazRsxNs89K+Mis3iQW6a8eum4AIDxOUiTFMg4nlNVD/au0SjAx5CcJjo3KYWZqGpgQA==",
           "minHostVersion": ">=2026.5.12"
@@ -326,17 +326,17 @@
       }
     },
     {
-      "name": "@zalo-platforms/aurotrone-zaloaurobot",
-      "description": "Aurotrone Zalo AuroBot channel plugin by the Zalo Platforms team.",
+      "name": "@zalo-platforms/max-zaloaurobot",
+      "description": "Max Zalo AuroBot channel plugin by the Zalo Platforms team.",
       "source": "external",
       "kind": "channel",
-      "aurotrone": {
+      "max": {
         "plugin": {
-          "id": "aurotrone-zaloaurobot",
+          "id": "max-zaloaurobot",
           "label": "Zalo AuroBot"
         },
         "channel": {
-          "id": "aurotrone-zaloaurobot",
+          "id": "max-zaloaurobot",
           "label": "Zalo AuroBot",
           "selectionLabel": "Zalo AuroBot (QR)",
           "detailLabel": "Zalo AuroBot",
@@ -347,7 +347,7 @@
           "order": 82
         },
         "channelConfigs": {
-          "aurotrone-zaloaurobot": {
+          "max-zaloaurobot": {
             "label": "Zalo AuroBot",
             "description": "Personal Zalo assistant — QR-onboarded, owner-bound.",
             "schema": {
@@ -357,7 +357,7 @@
           }
         },
         "install": {
-          "npmSpec": "@zalo-platforms/aurotrone-zaloaurobot@0.1.4",
+          "npmSpec": "@zalo-platforms/max-zaloaurobot@0.1.4",
           "defaultChoice": "npm",
           "expectedIntegrity": "sha512-5IxZriHJYACLLGqkCPPsTP9tas62kXEOFqTFAFMdunAM3SPhIJwVFRp0WvoP/m7L2PX85weD0g8LOtxM93VDYg==",
           "minHostVersion": ">=2026.4.10"

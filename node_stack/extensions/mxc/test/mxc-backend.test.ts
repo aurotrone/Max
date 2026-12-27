@@ -9,15 +9,15 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
-import type { CreateSandboxBackendParams } from "aurotrone/plugin-sdk/sandbox";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { expectDefined } from "@max/normalization-core";
+import { isPathInside } from "max/plugin-sdk/file-access-runtime";
+import type { CreateSandboxBackendParams } from "max/plugin-sdk/sandbox";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import {
   createSandboxBrowserConfig,
   createSandboxSshConfig,
   createSandboxTestContext,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { resolveConfig, type MxcConfig } from "../src/config.js";
 import { createMxcSandboxBackendFactory } from "../src/mxc-backend-factory.js";
@@ -26,8 +26,8 @@ import { loadSandboxBaselinePolicy } from "../src/sandbox-policy-loader.js";
 
 const { spawnCommandMock } = vi.hoisted(() => ({ spawnCommandMock: vi.fn() }));
 
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/process-runtime")>()),
   runCommandBuffered: spawnCommandMock,
 }));
 
@@ -60,7 +60,7 @@ const makeTestDir = (prefix = "mxc-test-") => testDirs.make(prefix);
 function makeHandle(overrides: HandleOptions = {}) {
   return createMxcSandboxBackendHandle({
     config: baseConfig,
-    runtimeId: "aurotrone-mxc-test-abc12345",
+    runtimeId: "max-mxc-test-abc12345",
     workdir: cwd,
     ...overrides,
   });
@@ -203,7 +203,7 @@ function setEnv(overrides: Record<string, string | undefined>) {
 const windowsEnv = {
   SystemRoot: "C:\\Windows",
   SystemDrive: "C:",
-  USERPROFILE: "C:\\Users\\aurotrone",
+  USERPROFILE: "C:\\Users\\max",
 };
 const envEntries = (env: Record<string, string>) =>
   Object.entries(env).map(([key, value]) => `${key}=${value}`);
@@ -213,7 +213,7 @@ const includes = (actual: readonly string[], expected: readonly string[]) =>
 test("hashes workspace-qualified scopes without truncating their identity", async () => {
   const handle = await createBackend({ scopeKey: `agent:main:workspace:${"a".repeat(32)}` });
 
-  expect(handle.runtimeId).toMatch(/^aurotrone-mxc-workspace-[a-f0-9]{32}$/u);
+  expect(handle.runtimeId).toMatch(/^max-mxc-workspace-[a-f0-9]{32}$/u);
 });
 
 describeOnWindows("createMxcSandboxBackendHandle (Windows-only MXC backend tests)", () => {
@@ -311,8 +311,8 @@ describeOnWindows("createMxcSandboxBackendHandle (Windows-only MXC backend tests
   test("isolates secret payloads and curates case-insensitive env overrides", async () => {
     const defaults = {
       ...windowsEnv,
-      APPDATA: "C:\\Users\\aurotrone\\AppData\\Roaming",
-      LOCALAPPDATA: "C:\\Users\\aurotrone\\AppData\\Local",
+      APPDATA: "C:\\Users\\max\\AppData\\Roaming",
+      LOCALAPPDATA: "C:\\Users\\max\\AppData\\Local",
       ProgramData: "C:\\ProgramData",
       "ProgramFiles(x86)": "C:\\Program Files (x86)",
       NUMBER_OF_PROCESSORS: "8",
@@ -320,8 +320,8 @@ describeOnWindows("createMxcSandboxBackendHandle (Windows-only MXC backend tests
     setEnv({
       ...defaults,
       ComSpec: "C:\\Windows\\System32\\cmd.exe",
-      AUROTRONE_MXC_SECRET_TEST: "do-not-leak",
-      AUROTRONE_MXC_HOST_SECRET_TEST: "host-secret",
+      MAX_MXC_SECRET_TEST: "do-not-leak",
+      MAX_MXC_HOST_SECRET_TEST: "host-secret",
     });
     const overrides = {
       CUSTOM_ENV: "caller",
@@ -331,7 +331,7 @@ describeOnWindows("createMxcSandboxBackendHandle (Windows-only MXC backend tests
     const handle = makeHandle();
     const spec = await buildSpec(handle, { command: "printf secret-command", env: overrides });
     expect(JSON.stringify(spec.argv)).not.toMatch(/secret-command|SECRET_TOKEN|secret-env-value/u);
-    expect(spec.env.AUROTRONE_MXC_HOST_SECRET_TEST).toBeUndefined();
+    expect(spec.env.MAX_MXC_HOST_SECRET_TEST).toBeUndefined();
     expect(spec.argv[2]).toBe("--payload-file");
     const payloadFile = expectDefined(spec.argv[3], "launcher payload");
     expect(readText(payloadFile)).toContain("secret-env-value");
@@ -339,7 +339,7 @@ describeOnWindows("createMxcSandboxBackendHandle (Windows-only MXC backend tests
     const env = payload.config.process.env;
     includes(env, envEntries({ ...defaults, ...overrides }));
     expect(env.filter((entry) => entry.toLowerCase().startsWith("comspec="))).toHaveLength(1);
-    expect(env.some((entry) => entry.startsWith("AUROTRONE_MXC_SECRET_TEST="))).toBe(false);
+    expect(env.some((entry) => entry.startsWith("MAX_MXC_SECRET_TEST="))).toBe(false);
     const envKeys = env.map((entry) => entry.slice(0, entry.indexOf("=")));
     expect(envKeys).toEqual([...envKeys].toSorted((a, b) => a.localeCompare(b)));
     await finalize(handle, spec.finalizeToken);
@@ -355,7 +355,7 @@ describeOnWindows("createMxcSandboxBackendHandle (Windows-only MXC backend tests
   });
 
   test("caps AppContainer names at 64 characters", async () => {
-    const cfg = await execConfig({ runtimeId: `aurotrone-mxc-${"a".repeat(80)}-12345678` });
+    const cfg = await execConfig({ runtimeId: `max-mxc-${"a".repeat(80)}-12345678` });
     expect(cfg.containerId.length).toBeLessThanOrEqual(64);
   });
 
@@ -429,7 +429,7 @@ describeOnWindows("createMxcSandboxBackendHandle (Windows-only MXC backend tests
       agentDir = makeTestDir(),
       skillsDir = makeTestDir();
     const skill = "skills/demo/SKILL.md",
-      mounted = `.aurotrone/sandbox-skills/${skill}`;
+      mounted = `.max/sandbox-skills/${skill}`;
     const files = [
       [agentDir, skill, "workspace"],
       [agentDir, `.agents/${skill}`, "agent"],
@@ -507,7 +507,7 @@ describeOnWindows("createMxcSandboxBackendHandle (Windows-only MXC backend tests
       ...windowsEnv,
       TEMP: tempRoot,
       TMP: undefined,
-      AUROTRONE_MXC_SECRET_TEST: "do-not-leak",
+      MAX_MXC_SECRET_TEST: "do-not-leak",
     });
     const captured: CapturedCommand[] = [];
     spawnCommandMock.mockImplementationOnce(
@@ -532,12 +532,12 @@ describeOnWindows("createMxcSandboxBackendHandle (Windows-only MXC backend tests
     const { config, file, script, options } = expectDefined(captured[0], "captured command");
     const { env, commandLine } = config.process;
     expect(script.startsWith("@echo off\r\ntype con")).toBe(true);
-    expect(commandLine).toMatch(/ \/c ""[^"]*\.aurotrone-mxc-cmd-[^"]+\.cmd" /u);
+    expect(commandLine).toMatch(/ \/c ""[^"]*\.max-mxc-cmd-[^"]+\.cmd" /u);
     expect(commandLine).toContain('"C:\\workspace\\%%USERPROFILE%%\\file.txt" "0"');
     includes(env, envEntries(windowsEnv));
-    expect(env.some((entry) => entry.startsWith("AUROTRONE_MXC_SECRET_TEST="))).toBe(false);
+    expect(env.some((entry) => entry.startsWith("MAX_MXC_SECRET_TEST="))).toBe(false);
     expect(options.baseEnv?.SystemRoot).toBe("C:\\Windows");
-    expect(options.baseEnv?.AUROTRONE_MXC_SECRET_TEST).toBeUndefined();
+    expect(options.baseEnv?.MAX_MXC_SECRET_TEST).toBeUndefined();
     expect(options.cwd).toBe(path.dirname(process.execPath));
     expect(config.process.cwd).toBe(cwd);
     expect(options.input).toEqual(Buffer.from("shell-input", "utf-8"));

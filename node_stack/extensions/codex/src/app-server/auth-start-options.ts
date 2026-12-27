@@ -1,6 +1,6 @@
 import { homedir as readHomeDir } from "node:os";
 import path from "node:path";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type {
   CodexAppServerRuntimeOptions,
   CodexAppServerStartOptions,
@@ -12,7 +12,7 @@ const CODEX_EPHEMERAL_AUTH_STORE_OVERRIDE = 'cli_auth_credentials_store="ephemer
 
 export function resolveCodexAppServerHomeDir(agentDir: string | undefined): string {
   if (!agentDir) {
-    throw new Error("Agent-scoped Codex requires an Aurotrone agent directory");
+    throw new Error("Agent-scoped Codex requires an Max agent directory");
   }
   return path.join(path.resolve(agentDir), CODEX_APP_SERVER_HOME_DIRNAME);
 }

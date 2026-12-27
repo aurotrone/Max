@@ -1,7 +1,7 @@
 import fs, { promises as fsp } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { maybeRepairOwnedChromeExtensionNativeHosts } from "../browser-doctor.js";
 import { readBrowserVersion } from "./browser/chrome.executable-probe.js";
@@ -22,12 +22,12 @@ vi.mock("./browser/chrome.executable-probe.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./browser/chrome.executable-probe.js")>()),
   readBrowserVersion: vi.fn(),
 }));
-vi.mock("aurotrone/plugin-sdk/text-utility-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/text-utility-runtime")>();
+vi.mock("max/plugin-sdk/text-utility-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/text-utility-runtime")>();
   return {
     ...actual,
     get CONFIG_DIR() {
-      return process.env.AUROTRONE_STATE_DIR ?? actual.CONFIG_DIR;
+      return process.env.MAX_STATE_DIR ?? actual.CONFIG_DIR;
     },
   };
 });
@@ -76,8 +76,8 @@ const managedHost = {
 
 async function diagnose(browser: BrowserConfig, overrides: DoctorHost = {}) {
   const tmpDir = dirs.make("browser-doctor-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", tmpDir);
-  vi.stubEnv("AUROTRONE_INTERNAL_WORKER_TMPDIR", tmpDir);
+  vi.stubEnv("MAX_STATE_DIR", tmpDir);
+  vi.stubEnv("MAX_INTERNAL_WORKER_TMPDIR", tmpDir);
   const host = { ...managedHost, ...overrides };
   const lstatSync = fs.lstatSync;
   vi.spyOn(fs, "lstatSync").mockImplementation((...args) => {
@@ -91,7 +91,7 @@ async function diagnose(browser: BrowserConfig, overrides: DoctorHost = {}) {
   const env: NodeJS.ProcessEnv = host.env;
   Object.defineProperty(process, "platform", { ...platformDescriptor, value: host.platform });
   Object.defineProperty(process, "getuid", { configurable: true, value: host.getUid });
-  for (const key of ["DISPLAY", "WAYLAND_DISPLAY", "AUROTRONE_BROWSER_HEADLESS"]) {
+  for (const key of ["DISPLAY", "WAYLAND_DISPLAY", "MAX_BROWSER_HEADLESS"]) {
     vi.stubEnv(key, env[key]);
   }
   vi.mocked(resolveBrowserExecutableForPlatform)
@@ -143,7 +143,7 @@ it.each<[string, BrowserConfig, "managed" | "mcp" | false]>([
   ],
   [
     "explicit managed override of user",
-    withProfile({ driver: "aurotrone", cdpPort: 18801 }, "user", { defaultProfile: "user" }),
+    withProfile({ driver: "max", cdpPort: 18801 }, "user", { defaultProfile: "user" }),
     "managed",
   ],
   [
@@ -186,8 +186,8 @@ it.each<[string, boolean | undefined, boolean | undefined, NodeJS.ProcessEnv, bo
   ["profile headless override", false, true, {}, false],
   ["profile headed override", true, false, {}, true],
   ["Linux headless default", undefined, undefined, {}, false],
-  ["environment headless override", false, false, { AUROTRONE_BROWSER_HEADLESS: "1" }, false],
-  ["environment headed override", true, true, { AUROTRONE_BROWSER_HEADLESS: "0" }, true],
+  ["environment headless override", false, false, { MAX_BROWSER_HEADLESS: "1" }, false],
+  ["environment headed override", true, true, { MAX_BROWSER_HEADLESS: "0" }, true],
 ])(
   "matches managed launch display requirements for %s",
   async (name, global, profile, env, warning) => {
@@ -200,7 +200,7 @@ it.each<[string, boolean | undefined, boolean | undefined, NodeJS.ProcessEnv, bo
       expect(text).toContain(
         name === "profile headed override"
           ? "browser.profiles.work.headless=false"
-          : "AUROTRONE_BROWSER_HEADLESS=0",
+          : "MAX_BROWSER_HEADLESS=0",
       );
     }
   },
@@ -300,7 +300,7 @@ async function protectedProfiles(platform: NodeJS.Platform, installed: boolean) 
   const roots = new Set(install.chromeProductRoots(value.deps).map((root) => root.userDataDir));
   const rootReads = [vi.spyOn(fsp, "lstat"), vi.spyOn(fsp, "readdir")];
   Object.entries(value.deps.env).forEach(([key, entry]) => vi.stubEnv(key, entry));
-  vi.stubEnv("AUROTRONE_STATE_DIR", value.stateDir);
+  vi.stubEnv("MAX_STATE_DIR", value.stateDir);
   const configHome = path.join(value.homeDir, ".config");
   ["CHROME_CONFIG_HOME", "XDG_CONFIG_HOME"].forEach((key) => vi.stubEnv(key, configHome));
   const rootAccesses = () =>
@@ -331,7 +331,7 @@ it.each([
         expect.objectContaining({ category: "recommended", severity: "info" }),
       );
       expect(notes).toContain("native bootstrap was not inspected");
-      expect(notes).toContain("aurotrone browser extension status --json");
+      expect(notes).toContain("max browser extension status --json");
       expect(notes).not.toContain("not fully registered");
     }
   }
@@ -347,5 +347,5 @@ it("reports native-host repair as skipped without discovering profiles or claimi
   expect(result).toMatchObject({ changes: [], status: "skipped" });
   expect(result.reason).toContain("Doctor does not inspect personal browser profiles");
   expect(result.warnings.join("\n")).toContain("native-host repair skipped");
-  expect(result.warnings.join("\n")).toContain("aurotrone browser extension install");
+  expect(result.warnings.join("\n")).toContain("max browser extension install");
 });

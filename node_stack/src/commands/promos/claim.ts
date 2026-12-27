@@ -5,7 +5,7 @@ import { promptYesNo } from "../../cli/prompt.js";
 import { readConfigFileSnapshotForWrite, replaceConfigFile } from "../../config/config.js";
 import { formatConfigIssueLines } from "../../config/issue-format.js";
 import type { AgentModelEntryConfig } from "../../config/types.agent-defaults.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { AuroHubRequestError } from "../../infra/aurohub-client.js";
 import { fetchAuroHubPromotion, type AuroHubPromotion } from "../../infra/aurohub-promotions.js";
 import { enablePluginWithCapabilityConsent } from "../../plugins/enable.js";
@@ -46,7 +46,7 @@ async function fetchLivePromotion(slug: string): Promise<AuroHubPromotion> {
   } catch (error) {
     if (error instanceof AuroHubRequestError && error.status === 404) {
       throw new Error(
-        `Promotion "${slug}" was not found or is not live. See ${formatCliCommand("aurotrone promos list")}.`,
+        `Promotion "${slug}" was not found or is not live. See ${formatCliCommand("max promos list")}.`,
         { cause: error },
       );
     }
@@ -82,7 +82,7 @@ function promotionClaimContract(promotion: AuroHubPromotion): string {
   });
 }
 
-function resolveAuthChoice(promotion: AuroHubPromotion, provider: string, cfg: AurotroneConfig) {
+function resolveAuthChoice(promotion: AuroHubPromotion, provider: string, cfg: MaxConfig) {
   const authChoiceId = promotion.authChoiceId?.trim();
   if (!authChoiceId) {
     return undefined;
@@ -100,7 +100,7 @@ function resolveAuthChoice(promotion: AuroHubPromotion, provider: string, cfg: A
   const entry = manifestEntry ?? catalogEntry;
   if (!entry) {
     throw new Error(
-      `Promotion "${promotion.slug}" requires auth choice "${authChoiceId}", which this Aurotrone version does not know. Update Aurotrone and retry.`,
+      `Promotion "${promotion.slug}" requires auth choice "${authChoiceId}", which this Max version does not know. Update Max and retry.`,
     );
   }
   if (entry.providerId !== provider) {
@@ -169,7 +169,7 @@ async function ensureProviderAuth(params: {
   }
   if (!catalogEntry) {
     throw new Error(
-      `No credentials configured for provider "${provider}". Add one with ${formatCliCommand("aurotrone models auth add")} and retry.`,
+      `No credentials configured for provider "${provider}". Add one with ${formatCliCommand("max models auth add")} and retry.`,
     );
   }
   if (promotion.signupUrl) {
@@ -233,7 +233,7 @@ export async function promosClaimCommand(
       ? `auth choice "${authChoice.entry.choiceId}"`
       : "a missing auth choice";
     throw new Error(
-      `Promotion "${promotion.slug}" requires plugin package "${unsupported}", but ${authChoiceLabel} does not provide it in this Aurotrone version. Update Aurotrone and retry.`,
+      `Promotion "${promotion.slug}" requires plugin package "${unsupported}", but ${authChoiceLabel} does not provide it in this Max version. Update Max and retry.`,
     );
   }
 
@@ -249,7 +249,7 @@ export async function promosClaimCommand(
   requireLiveWindow(revalidatedPromotion);
   if (promotionClaimContract(promotion) !== promotionClaimContract(revalidatedPromotion)) {
     throw new Error(
-      `Promotion "${promotion.slug}" changed while the claim was in progress; no promotional models were added. Any provider credentials you just configured were kept. Run ${formatCliCommand("aurotrone promos list")} and retry.`,
+      `Promotion "${promotion.slug}" changed while the claim was in progress; no promotional models were added. Any provider credentials you just configured were kept. Run ${formatCliCommand("max promos list")} and retry.`,
     );
   }
   promotion = revalidatedPromotion;
@@ -294,7 +294,7 @@ export async function promosClaimCommand(
       }
       registered.push(key);
     }
-    let next: AurotroneConfig = {
+    let next: MaxConfig = {
       ...base,
       agents: {
         ...base.agents,
@@ -340,11 +340,11 @@ export async function promosClaimCommand(
   if (makeDefault && suggested) {
     runtime.log(`  Default model set to ${sanitizeTerminalText(suggested.modelRef)}.`);
     runtime.log(
-      `  Revert anytime with ${formatCliCommand("aurotrone models set <previous-model>")}.`,
+      `  Revert anytime with ${formatCliCommand("max models set <previous-model>")}.`,
     );
   } else if (suggested) {
     runtime.log(
-      `  Try it: ${formatCliCommand(`aurotrone models set ${suggested.modelRef}`)} (promotion ends ${new Date(promotion.endsAt).toLocaleDateString()}).`,
+      `  Try it: ${formatCliCommand(`max models set ${suggested.modelRef}`)} (promotion ends ${new Date(promotion.endsAt).toLocaleDateString()}).`,
     );
   }
 }

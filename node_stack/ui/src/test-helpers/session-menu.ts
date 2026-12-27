@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { onTestFinished } from "vitest";
 import type { ApplicationContext } from "../app/context.ts";
 import type { SessionMenuData } from "../components/session-menu-actions.ts";
@@ -7,7 +7,7 @@ import "../components/session-menu-solid.tsx";
 import type { SessionOwnerOption } from "../lib/session-owner.ts";
 import { createApplicationContextProvider } from "./application-context.ts";
 import { flush } from "./solid-settle.ts";
-type SessionMenuElement = HTMLElementTagNameMap["aurotrone-session-menu"];
+type SessionMenuElement = HTMLElementTagNameMap["max-session-menu"];
 type MenuProps = Omit<SessionMenuElement, keyof HTMLElement | "updateComplete">;
 type MenuOptions = Partial<
   Omit<MenuProps, "session" | "anchor" | "disabled" | "forkDisabled" | "currentOwner">
@@ -30,7 +30,7 @@ export async function mountMenu(options: MenuOptions = {}): Promise<SessionMenuE
     sessionId: "session-123",
     ...overrides,
   };
-  const element = document.createElement("aurotrone-session-menu");
+  const element = document.createElement("max-session-menu");
   Object.assign(element, {
     session,
     navigationAllowed: true,

@@ -6,7 +6,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { finished } from "node:stream/promises";
 import { parseArgs } from "node:util";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
 import { BASE_GATEWAY_BENCH_CONFIG, createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
@@ -31,7 +31,7 @@ for (const name of ["home", "workspace", "tmp"]) {
   mkdirSync(path.join(directory, name));
 }
 const port = await getFreePort();
-const configPath = path.join(directory, "aurotrone.json");
+const configPath = path.join(directory, "max.json");
 const logPath = path.join(directory, "gateway.log");
 const token = randomBytes(32).toString("hex");
 const model = "gpt-4.1";
@@ -101,13 +101,13 @@ const config = {
     },
   },
   cron: { enabled: false },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 writeFileSync(configPath, JSON.stringify(config), { mode: 0o600 });
 process.env = createGatewayBenchEnv(path.join(directory, "home"), configPath, {
   startupTrace: false,
   caseEnv: {
-    AUROTRONE_STATE_DIR: directory,
-    AUROTRONE_SKIP_CHANNELS: "1",
+    MAX_STATE_DIR: directory,
+    MAX_SKIP_CHANNELS: "1",
     TMPDIR: path.join(directory, "tmp"),
   },
 });
@@ -135,7 +135,7 @@ const client = new GatewayClient({
   url: `ws://127.0.0.1:${port}`,
   token,
   origin: `http://127.0.0.1:${port}`,
-  clientName: "aurotrone-control-ui",
+  clientName: "max-control-ui",
   mode: "webchat",
   platform: "web",
   instanceId: "synthetic-dispatch-bench",

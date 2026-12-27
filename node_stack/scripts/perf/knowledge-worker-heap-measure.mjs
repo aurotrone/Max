@@ -62,7 +62,7 @@ const baselineDir = path.join(state, "baseline");
 const sdk = Object.fromEntries(
   ["database-engine-worker-runtime", "feature-contract", "routing", "sqlite-worker-runtime"].map(
     (name) => [
-      `aurotrone/plugin-sdk/${name}`,
+      `max/plugin-sdk/${name}`,
       pathToFileURL(path.join(root, prefix, "plugin-sdk", `${name}${extension}`)).href,
     ],
   ),
@@ -93,7 +93,7 @@ async function launch(name, config) {
       "--import",
       new URL(values.built ? "./team-shape-stress-loader.mjs" : "../tsx.mjs", import.meta.url).href,
     ],
-    env: { ...process.env, AUROTRONE_STATE_DIR: state, AUROTRONE_HOME: state, TMPDIR: state },
+    env: { ...process.env, MAX_STATE_DIR: state, MAX_HOME: state, TMPDIR: state },
     workerData: {
       name: `knowledge-${name}`,
       entry: pathToFileURL(

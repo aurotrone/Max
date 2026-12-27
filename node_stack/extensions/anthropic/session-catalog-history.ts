@@ -1,8 +1,8 @@
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
-import { createEmptyTransportUsage } from "aurotrone/plugin-sdk/provider-stream-shared";
-import { withSessionTranscriptWrite } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import type { AgentMessage } from "max/plugin-sdk/agent-harness-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { parseDateStringTimestampMs } from "max/plugin-sdk/number-runtime";
+import { createEmptyTransportUsage } from "max/plugin-sdk/provider-stream-shared";
+import { withSessionTranscriptWrite } from "max/plugin-sdk/session-transcript-runtime";
 import { CLAUDE_CLI_BACKEND_ID } from "./cli-constants.js";
 import type { ClaudeTranscriptItem } from "./session-catalog-transcript.js";
 
@@ -21,7 +21,7 @@ function importedClaudeMessage(
       role: "user",
       content: text,
       timestamp,
-      __aurotrone: { mirrorOrigin: "claude-catalog-import" },
+      __max: { mirrorOrigin: "claude-catalog-import" },
     } as AgentMessage;
   }
   const prefix =
@@ -52,7 +52,7 @@ export async function importClaudeHistory(params: {
   agentId: string;
   storePath: string;
   cwd?: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
 }): Promise<void> {
   const items = params.items.toReversed();
   await withSessionTranscriptWrite(params, async (transcript) => {

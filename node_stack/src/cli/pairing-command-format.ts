@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { formatCliCommand } from "./command-format.js";
 import type { GatewayRpcOpts } from "./gateway-rpc.types.js";
 import { quoteCliArg } from "./quote-cli-arg.js";
@@ -8,7 +8,7 @@ export function formatPairingApproveCommand(
   requestId: string,
   opts: Pick<GatewayRpcOpts, "url" | "timeout" | "json"> = {},
 ): string {
-  const args = ["aurotrone", group, "approve", requestId];
+  const args = ["max", group, "approve", requestId];
   const url = normalizeOptionalString(opts.url);
   if (url) {
     args.push("--url", url);

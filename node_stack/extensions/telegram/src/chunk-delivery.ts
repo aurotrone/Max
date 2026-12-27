@@ -1,12 +1,12 @@
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   listMessageReceiptPlatformIds,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { formatErrorMessage } from "max/plugin-sdk/ssrf-runtime";
 import {
   isSafeToRetrySendError,
   isTelegramBadRequestError,

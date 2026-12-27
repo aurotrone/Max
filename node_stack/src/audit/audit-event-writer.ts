@@ -3,8 +3,8 @@ import type { DecisionReceiptV1 } from "../../packages/gateway-protocol/src/inde
 import { resolveStateDir } from "../config/paths.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../infra/sqlite-worker-contract.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import type {
   AgentRunFinishedAuditEventInput,
   AgentRunStartedAuditEventInput,
@@ -28,7 +28,7 @@ const AUDIT_MAINTENANCE_INTERVAL_MS = 60 * 60_000;
 const AUDIT_RETRY_DELAY_MS = 25;
 const AUDIT_RETRY_MAX_DELAY_MS = 1_000;
 const AUDIT_RETRY_REPORT_MS = 1_000;
-const AUDIT_WRITER_SHUTDOWN_TIMEOUT_MS = AUROTRONE_SQLITE_BUSY_TIMEOUT_MS + 5_000;
+const AUDIT_WRITER_SHUTDOWN_TIMEOUT_MS = MAX_SQLITE_BUSY_TIMEOUT_MS + 5_000;
 
 type AuditMaintenanceAttempt = "settled" | "more" | "retry";
 export type AuditWriterWarningKind = "persistence" | "queue-full";
@@ -55,7 +55,7 @@ export function createAuditEventWriter(options: {
 }): AuditEventWriter {
   const { scheduler } = options;
   const database = {
-    env: { ...process.env, AUROTRONE_STATE_DIR: options.stateDir ?? resolveStateDir(process.env) },
+    env: { ...process.env, MAX_STATE_DIR: options.stateDir ?? resolveStateDir(process.env) },
   };
   const maxPending = Math.max(1, Math.floor(options.maxPending ?? MAX_PENDING_AUDIT_EVENTS));
   const queue: AuditWriterRequest[] = [];
@@ -89,13 +89,13 @@ export function createAuditEventWriter(options: {
     type: Key;
     input: AuditWriterOperations[Key]["input"];
   }): Promise<AuditWriterOperations[Key]["output"] | undefined> => {
-    const context = captureAurotroneStateWorkerContext(database);
-    const { runAurotroneStateWorkerOperation } =
-      await import("../state/aurotrone-state-worker-store.js");
+    const context = captureMaxStateWorkerContext(database);
+    const { runMaxStateWorkerOperation } =
+      await import("../state/max-state-worker-store.js");
     if (shutdownExpired) {
       return undefined;
     }
-    const result = await runAurotroneStateWorkerOperation<
+    const result = await runMaxStateWorkerOperation<
       AuditWriterOperations[Key]["output"] | undefined
     >(context, (scope) => (shutdownExpired ? Promise.resolve(undefined) : scope.execute(command)), {
       existingOnly: true,
@@ -103,7 +103,7 @@ export function createAuditEventWriter(options: {
     if (result !== undefined || shutdownExpired || command.type === "audit.writer.prune") {
       return result;
     }
-    return runAurotroneStateWorkerOperation<AuditWriterOperations[Key]["output"] | undefined>(
+    return runMaxStateWorkerOperation<AuditWriterOperations[Key]["output"] | undefined>(
       context,
       (scope) => (shutdownExpired ? Promise.resolve(undefined) : scope.execute(command)),
     );

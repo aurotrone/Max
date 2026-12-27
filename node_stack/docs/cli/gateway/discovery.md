@@ -1,19 +1,19 @@
 ---
-summary: "`aurotrone gateway discover` and the Bonjour beacons and TXT hints it scans for"
+summary: "`max gateway discover` and the Bonjour beacons and TXT hints it scans for"
 read_when:
   - Discovering gateways via Bonjour (local + wide-area DNS-SD)
 title: "Discover gateways (Bonjour)"
 sidebarTitle: "Discovery"
 ---
 
-Scanning for Gateway beacons over mDNS and wide-area DNS-SD. Part of the [`aurotrone gateway`](/cli/gateway) reference.
+Scanning for Gateway beacons over mDNS and wide-area DNS-SD. Part of the [`max gateway`](/cli/gateway) reference.
 
 ## Discover gateways (Bonjour)
 
-`gateway discover` scans for Gateway beacons (`_aurotrone-gw._tcp`).
+`gateway discover` scans for Gateway beacons (`_max-gw._tcp`).
 
 - Multicast DNS-SD: `local.`
-- Unicast DNS-SD (wide-area Bonjour): choose a domain (example: `aurotrone.internal.`) and set up split DNS + a DNS server; see [Bonjour](/gateway/bonjour).
+- Unicast DNS-SD (wide-area Bonjour): choose a domain (example: `max.internal.`) and set up split DNS + a DNS server; see [Bonjour](/gateway/bonjour).
 
 Only gateways with Bonjour discovery enabled (default) advertise the beacon.
 
@@ -26,7 +26,7 @@ TXT hints on every beacon: `role` (gateway role hint), `transport` (transport hi
 ### `gateway discover`
 
 ```bash
-aurotrone gateway discover
+max gateway discover
 ```
 
 <a id="param-timeout"></a>
@@ -43,8 +43,8 @@ aurotrone gateway discover
 Examples:
 
 ```bash
-aurotrone gateway discover --timeout 4000
-aurotrone gateway discover --json | jq '.beacons[].wsUrl'
+max gateway discover --timeout 4000
+max gateway discover --json | jq '.beacons[].wsUrl'
 ```
 
 <Note>

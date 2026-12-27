@@ -28,7 +28,7 @@ const contract = defineFeatureContract({
   },
   events: {},
 });
-const source = `const { defineFeaturePlugin } = require("aurotrone/plugin-sdk/feature-plugin");
+const source = `const { defineFeaturePlugin } = require("max/plugin-sdk/feature-plugin");
 module.exports = defineFeaturePlugin({
   contract: ${JSON.stringify(contract)},
   name: "Feature error fixture",
@@ -53,8 +53,8 @@ const largeContract = {
   ),
   events: {},
 } satisfies FeatureContract;
-const largeSource = `const { defineFeatureContract } = require("aurotrone/plugin-sdk/feature-contract");
-const { defineFeaturePlugin } = require("aurotrone/plugin-sdk/feature-plugin");
+const largeSource = `const { defineFeatureContract } = require("max/plugin-sdk/feature-contract");
+const { defineFeaturePlugin } = require("max/plugin-sdk/feature-plugin");
 const contract = defineFeatureContract(${JSON.stringify(largeContract)});
 module.exports = defineFeaturePlugin({
   contract,
@@ -76,8 +76,8 @@ it("dispatches large feature contracts with authenticated scopes and preserves b
   signal,
 }) => {
   await using state = await createStartupTestState("feature-session-action-errors", {
-    AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_TEST_MINIMAL_GATEWAY: undefined,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   });
   let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
   let writer: Awaited<ReturnType<typeof connectGatewayClient>> | undefined;
@@ -98,9 +98,9 @@ it("dispatches large feature contracts with authenticated scopes and preserves b
         await state.writeJson(`${dir}/package.json`, {
           name: fixture.id,
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         });
-        await state.writeJson(`${dir}/aurotrone.plugin.json`, {
+        await state.writeJson(`${dir}/max.plugin.json`, {
           id: fixture.id,
           activation: { onStartup: true },
           contracts: { tools: fixture.tools },

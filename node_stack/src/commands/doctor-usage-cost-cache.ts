@@ -8,9 +8,9 @@ import { hasRetiredSessionCostUsageCacheEntriesInDatabase } from "../infra/sessi
 import { retireLegacySessionCostUsageCache } from "../infra/session-cost-usage-cache.sqlite.js";
 import { openUsageCostRefreshFailures } from "../infra/session-cost-usage-refresh-health.js";
 import { readOnlyOpenWouldCreateSqliteSidecars } from "../infra/sqlite-files.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import { listAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import { listMaxRegisteredAgentDatabases } from "../state/max-agent-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { shortenHomePath } from "../utils.js";
 import { runDoctorAgentDatabaseOperationAsync } from "./doctor-agent-database-operation.js";
 import {
@@ -89,7 +89,7 @@ async function maybeRemoveLegacyUsageCostCacheFiles(params: {
   env?: NodeJS.ProcessEnv;
 }): Promise<void> {
   const files = await detectLegacyUsageCostCacheFiles(params.env).catch((error: unknown) => {
-    const command = params.shouldRepair ? "aurotrone doctor --fix" : "aurotrone doctor";
+    const command = params.shouldRepair ? "max doctor --fix" : "max doctor";
     const action = params.shouldRepair ? "scan and cleanup" : "scan";
     note(
       [
@@ -106,7 +106,7 @@ async function maybeRemoveLegacyUsageCostCacheFiles(params: {
   }
   if (!params.shouldRepair) {
     note(
-      `${files.length} rebuildable usage-cost cache ${files.length === 1 ? "file remains" : "files remain"}. Run \`aurotrone doctor --fix\` to remove ${files.length === 1 ? "it" : "them"}.`,
+      `${files.length} rebuildable usage-cost cache ${files.length === 1 ? "file remains" : "files remain"}. Run \`max doctor --fix\` to remove ${files.length === 1 ? "it" : "them"}.`,
       "Usage cost cache",
     );
     return;
@@ -145,7 +145,7 @@ async function maybeRemoveLegacySkillUploadTree(params: {
     await fs.lstat(uploadRoot);
     if (!params.shouldRepair) {
       note(
-        "Legacy skill-upload staging remains. Run `aurotrone doctor --fix` to discard it; active uploads now live in SQLite and must be retried.",
+        "Legacy skill-upload staging remains. Run `max doctor --fix` to discard it; active uploads now live in SQLite and must be retried.",
         "Skill uploads",
       );
       return;
@@ -175,7 +175,7 @@ async function maybeRemoveObsoleteControlUiAssetCache(params: {
     await fs.lstat(cacheRoot);
     if (!params.shouldRepair) {
       note(
-        `Obsolete Control UI asset cache remains at ${shortenHomePath(cacheRoot)}. Run \`aurotrone doctor --fix\` to remove it.`,
+        `Obsolete Control UI asset cache remains at ${shortenHomePath(cacheRoot)}. Run \`max doctor --fix\` to remove it.`,
         "Control UI assets",
       );
       return [];
@@ -187,7 +187,7 @@ async function maybeRemoveObsoleteControlUiAssetCache(params: {
     );
   } catch (error) {
     if (!hasErrnoCode(error, "ENOENT")) {
-      const warning = `Could not ${params.shouldRepair ? "remove" : "inspect"} obsolete Control UI asset cache at ${shortenHomePath(cacheRoot)}: ${formatErrorMessage(error)}. Resolve the filesystem error and rerun \`aurotrone doctor --fix\`.`;
+      const warning = `Could not ${params.shouldRepair ? "remove" : "inspect"} obsolete Control UI asset cache at ${shortenHomePath(cacheRoot)}: ${formatErrorMessage(error)}. Resolve the filesystem error and rerun \`max doctor --fix\`.`;
       note(warning, "Doctor warnings");
       return [warning];
     }
@@ -199,7 +199,7 @@ function inspectRetiredSessionCostUsageCacheEntries(
   entry: { agentId: string; path: string },
   env?: NodeJS.ProcessEnv,
 ): DoctorMaintenancePending {
-  const inspected = withAurotroneAgentDatabaseReadOnly(
+  const inspected = withMaxAgentDatabaseReadOnly(
     ({ db }) => hasRetiredSessionCostUsageCacheEntriesInDatabase(db),
     { agentId: entry.agentId, env, path: entry.path },
   );
@@ -233,9 +233,9 @@ export async function checkLegacyRuntimeFilesPending(
     return "work";
   }
   const retired = await decideDoctorPendingFromLiveStores(
-    [resolveAurotroneStateSqlitePath(env)],
+    [resolveMaxStateSqlitePath(env)],
     async () => {
-      for (const entry of listAurotroneRegisteredAgentDatabases({ env })) {
+      for (const entry of listMaxRegisteredAgentDatabases({ env })) {
         const stats = await readFilesystemEntryOrMissing(entry.path, () => fs.stat(entry.path));
         const pending = stats?.isFile()
           ? await decideDoctorPendingFromLiveStores([entry.path], () =>
@@ -284,7 +284,7 @@ export async function maybeRepairLegacyRuntimeFiles(
   await maybeScrubConfigAuditLog({ shouldRepair, env });
   await maybeRemoveLegacyUsageCostCacheFiles({ shouldRepair, env });
   if (shouldRepair) {
-    for (const entry of listAurotroneRegisteredAgentDatabases({ env })) {
+    for (const entry of listMaxRegisteredAgentDatabases({ env })) {
       await runDoctorAgentDatabaseOperationAsync({
         agentId: entry.agentId,
         path: entry.path,

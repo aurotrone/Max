@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import * as plugins from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
-import { getRealtimeTranscriptionProvider } from "aurotrone/plugin-sdk/realtime-transcription";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import * as plugins from "max/plugin-sdk/channel-test-helpers";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
+import { getRealtimeTranscriptionProvider } from "max/plugin-sdk/realtime-transcription";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { CallManager } from "./manager.js";
 import { MockProvider } from "./providers/mock.js";
@@ -35,12 +35,12 @@ it.each([undefined, "configured-stt-alias"])(
               createSession: () => { throw new Error("startup must not start transcription"); },
             });
           } };`,
-        "aurotrone.plugin.json": {
+        "max.plugin.json": {
           id,
           configSchema: { type: "object", additionalProperties: false, properties: {} },
           contracts: { realtimeTranscriptionProviders: [id] },
         },
-        "package.json": { aurotrone: { extensions: ["./index.cjs"] } },
+        "package.json": { max: { extensions: ["./index.cjs"] } },
       });
     }
     const cfg = {
@@ -50,10 +50,10 @@ it.each([undefined, "configured-stt-alias"])(
         entries: Object.fromEntries(providerIds.map((id) => [id, { enabled: true }])),
       },
     };
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(workspace, "state"));
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(workspace, "extensions"));
-    vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
+    vi.stubEnv("MAX_STATE_DIR", path.join(workspace, "state"));
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.join(workspace, "extensions"));
+    vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
     const activeProvider = getRealtimeTranscriptionProvider("active-stt", cfg);
     assert(activeProvider, "expected the real loader to discover the active fixture provider");
     const registry = plugins.createEmptyPluginRegistry();

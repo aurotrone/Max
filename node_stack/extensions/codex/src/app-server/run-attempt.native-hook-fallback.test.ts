@@ -1,12 +1,12 @@
 import { once } from "node:events";
 import { Server } from "node:http";
 import path from "node:path";
-import * as agentHarnessRuntime from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+import * as agentHarnessRuntime from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner } from "max/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { awaitGateBeforeSettlement } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./client.js";
 import { createCodexTestHostCapabilities } from "./host-capability.test-support.js";
@@ -136,7 +136,7 @@ describe("Codex participant native admission", () => {
         {
           type: "function",
           name: "sessions_spawn",
-          description: "Create an Aurotrone child session.",
+          description: "Create an Max child session.",
           inputSchema: { type: "object", properties: {} },
         },
       ];
@@ -384,7 +384,7 @@ describe("Codex native hook Gateway fallback", () => {
             bindingStore: createCodexTestBindingStore(),
             nativeHookRelay: disabled ? { enabled: false } : undefined,
           }),
-        ).rejects.toThrow(/managed-only hooks.*Aurotrone native hook relay/i);
+        ).rejects.toThrow(/managed-only hooks.*Max native hook relay/i);
         expect(waitUntilReady).not.toHaveBeenCalled();
         expect(
           harness.requests.filter(({ method }) =>

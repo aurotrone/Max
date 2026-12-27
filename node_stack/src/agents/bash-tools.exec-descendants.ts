@@ -1,4 +1,4 @@
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
 import { logWarn } from "../logger.js";
 import { redactToolPayloadText } from "../logging/redact.js";
 import type { ManagedRun } from "../process/supervisor/index.js";
@@ -9,7 +9,7 @@ import { joinExecFailureOutput, type ExecProcessOutcome } from "./bash-tools.exe
 import { recordAgentCleanupFailure } from "./run-cleanup-timeout.js";
 
 const UNCONFIRMED_DESCENDANT_CLEANUP_NOTE =
-  "Aurotrone could not confirm that every process started by this command stopped; a detached process (such as a daemon or tmux server) may still be running. Use background: true for long-running services.";
+  "Max could not confirm that every process started by this command stopped; a detached process (such as a daemon or tmux server) may still be running. Use background: true for long-running services.";
 
 function withNote(
   session: ProcessSession,

@@ -1,5 +1,5 @@
-import type { AcpRuntime } from "@aurotrone/acp-core/runtime/types";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import type { AcpRuntime } from "@max/acp-core/runtime/types";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { getPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import { AcpRuntimeError } from "./errors.js";
@@ -18,7 +18,7 @@ type AcpRuntimeRegistryGlobalState = {
   backendsById: Map<string, RegisteredAcpRuntimeBackend>;
 };
 
-const ACP_RUNTIME_REGISTRY_STATE_KEY = Symbol.for("aurotrone.acpRuntimeRegistryState");
+const ACP_RUNTIME_REGISTRY_STATE_KEY = Symbol.for("max.acpRuntimeRegistryState");
 
 function resolveAcpRuntimeRegistryGlobalState(): AcpRuntimeRegistryGlobalState {
   const processStore = process as NodeJS.Process & Record<PropertyKey, unknown>;

@@ -1,11 +1,11 @@
-import type { AurotronePluginApi as Api } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi as Api } from "max/plugin-sdk/plugin-entry";
 import {
   createTestGatewayScheduler,
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { WorkshopChange } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
+} from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import type { WorkshopChange } from "max/plugin-sdk/skill-workshop-host-runtime";
 import { expect, it, vi } from "vitest";
 import { registerSkillWorkshopReview } from "./review-service.js";
 import { setWorkshopRuntime } from "./runtime.js";

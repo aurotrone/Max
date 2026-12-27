@@ -1,42 +1,42 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderResolveDynamicModelContext,
   ProviderRuntimeModel,
   ProviderNormalizeToolSchemasContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { findNormalizedProviderValue } from "aurotrone/plugin-sdk/provider-auth";
-import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+} from "max/plugin-sdk/plugin-entry";
+import { findNormalizedProviderValue } from "max/plugin-sdk/provider-auth";
+import { runLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
 import {
   readProviderJsonResponse,
   resolveProviderHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   buildPassthroughGeminiSanitizingReplayPolicy,
   DEFAULT_CONTEXT_TOKENS,
   resolveDefaultModelMaxTokens,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   getLoadedOpenRouterModelCapabilities,
   loadOpenRouterModelCapabilities,
-} from "aurotrone/plugin-sdk/provider-stream-family";
+} from "max/plugin-sdk/provider-stream-family";
 import {
   buildProviderToolCompatFamilyHooks,
   SCHEMA_MAP_KEYS,
   SCHEMA_NESTED_KEYS,
-} from "aurotrone/plugin-sdk/provider-tools";
+} from "max/plugin-sdk/provider-tools";
 import {
   buildUsageHttpErrorSnapshot,
   parseProviderUsageNonNegativeNumber,
   resolveProviderUsageApiKeyAuth,
   type ProviderUsageSnapshot,
-} from "aurotrone/plugin-sdk/provider-usage";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asOptionalRecord as readRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/provider-usage";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { asOptionalRecord as readRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson, truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { isOpenRouterDecisionModel } from "./decision-codec.js";
 import { buildOpenRouterDecisionProvider } from "./decision-provider.js";
 import { buildOpenRouterImageGenerationProvider } from "./image-generation-provider.js";
@@ -50,7 +50,7 @@ import {
 import { buildOpenRouterMusicGenerationProvider } from "./music-generation-provider.js";
 import { createOpenRouterOAuthAuthMethod } from "./oauth.js";
 import { applyOpenrouterConfig, OPENROUTER_DEFAULT_MODEL_REF } from "./onboard.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import {
   buildOpenrouterLiveProvider,
   buildOpenrouterProvider,
@@ -258,7 +258,7 @@ function withOpenRouterCatalogThinking(
 }
 
 type OpenRouterFusionPromptContext = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   modelId: string;
 };

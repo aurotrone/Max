@@ -3,7 +3,7 @@ import { once } from "node:events";
 import http from "node:http";
 import https from "node:https";
 import net from "node:net";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { expect, it, vi } from "vitest";
 import {
   WebSocket,
@@ -23,7 +23,7 @@ import { listen } from "./node-worker-transfer-client.test-support.js";
 it("preconnects before a worker arrives, preserves buffered frames, and closes unused upstreams", async () => {
   const gateway = http.createServer();
   const ws = new WebSocketServer({ server: gateway, perMessageDeflate: true });
-  const url = (await listen(gateway)) + "/__aurotrone__/worker";
+  const url = (await listen(gateway)) + "/__max__/worker";
   const cleanup: Array<() => void> = [];
   try {
     for (const adopt of [true, false]) {
@@ -65,7 +65,7 @@ it("hands an open upstream to the proxy and bounds unused preparation", async ()
   const ws = new WebSocketServer({ server: gateway });
   const endpoint = {
     kind: "websocket" as const,
-    url: (await listen(gateway)) + "/__aurotrone__/worker",
+    url: (await listen(gateway)) + "/__max__/worker",
   };
   const owner = new NodeWorkerGatewayUpstreams({});
   let relay: Awaited<ReturnType<typeof openNodeWorkerGatewayProxy>>;
@@ -120,7 +120,7 @@ it("hands an open upstream to the proxy and bounds unused preparation", async ()
 
 it("connects a sealed worker through the host's route without exporting proxy or edge credentials", async () => {
   const host = "worker-gateway.invalid";
-  const route = "/team/__aurotrone__/worker";
+  const route = "/team/__max__/worker";
   const gateway = https.createServer({ cert: TEST_TLS_CERT_PEM, key: TEST_TLS_KEY_PEM });
   const ws = new WebSocketServer({ server: gateway });
   const upgrades: Array<Array<string | string[] | undefined>> = [];

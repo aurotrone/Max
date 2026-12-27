@@ -9,8 +9,8 @@ import {
   methods,
   ndJsonStream,
 } from "@agentclientprotocol/sdk";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import {
   closeHttpServer,
@@ -19,9 +19,9 @@ import {
 import { createOpenAiResponsesModelConfig } from "../../test/helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../test/helpers/max-test-instance.js";
 import { createDeferredCore } from "../shared/deferred.js";
 
 const modelId = "gpt-acp-steered-followup";
@@ -34,7 +34,7 @@ it(
   "keeps a steered follow-up prompt active until the consuming run replies",
   { timeout: 180_000 },
   async ({ signal }) => {
-    let instance: AurotroneTestInstance | undefined;
+    let instance: MaxTestInstance | undefined;
     let acpProcess: ChildProcessWithoutNullStreams | undefined;
     let acpClosed = Promise.resolve();
     const releaseFirst = createDeferredCore();
@@ -79,12 +79,12 @@ it(
       defaults.models = { [modelRef]: { params: { transport: "sse", openaiWsWarmup: false } } };
       config.tools = { ...config.tools, codeMode: { enabled: false }, toolSearch: false };
       config.messages = { queue: { mode: "steer" } };
-      instance = await createAurotroneTestInstance({
+      instance = await createMaxTestInstance({
         name: "acp-steered-followup",
         config,
         env: {
-          AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_TEST_MINIMAL_GATEWAY: "0",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         },
       });
       await instance.startGateway();
@@ -161,7 +161,7 @@ it(
 
       const messages = await readHistory();
       const steerTargets = messages.map((message) => {
-        const metadata = message["__aurotrone"];
+        const metadata = message["__max"];
         return isRecord(metadata) ? metadata.steerTargetRunId : undefined;
       });
       const diagnostics = JSON.stringify({

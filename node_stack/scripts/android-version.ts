@@ -31,9 +31,9 @@ function main(argv = process.argv.slice(2)): number {
   if (options.format === "shell") {
     process.stdout.write(
       [
-        `AUROTRONE_ANDROID_VERSION_NAME=${version.canonicalVersion}`,
-        `AUROTRONE_ANDROID_VERSION_CODE=${version.versionCode}`,
-        `AUROTRONE_ANDROID_WEAR_VERSION_CODE=${version.wearVersionCode}`,
+        `MAX_ANDROID_VERSION_NAME=${version.canonicalVersion}`,
+        `MAX_ANDROID_VERSION_CODE=${version.versionCode}`,
+        `MAX_ANDROID_WEAR_VERSION_CODE=${version.wearVersionCode}`,
       ].join("\n") + "\n",
     );
   } else {

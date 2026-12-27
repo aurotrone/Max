@@ -3,9 +3,9 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { WizardCancelledError } from "aurotrone/plugin-sdk/setup";
+import type { ProviderAuthContext } from "max/plugin-sdk/plugin-entry";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-shared";
+import { WizardCancelledError } from "max/plugin-sdk/setup";
 import { describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_LLAMA_CPP_EMBEDDING_MODEL,
@@ -27,7 +27,7 @@ it("reclaims stale model and runtime staging before measuring setup disk space",
   const ctx = authContext(true);
   providerFor(ctx.config).localService = localService();
   ctx.config.memory = localMemory();
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempRoot);
+  vi.stubEnv("MAX_STATE_DIR", tempRoot);
   const runtimeDir = path.join(tempRoot, "tools", "llama.cpp");
   const staleModel = path.join(
     tempRoot,
@@ -310,7 +310,7 @@ describe("llama.cpp managed setup", () => {
       expect(message).toMatch(
         /^Managed llama\.cpp setup failed\. Missing llama-server shared library libgomp\.so\.1\./u,
       );
-      expect(message).not.toContain("aurotrone doctor");
+      expect(message).not.toContain("max doctor");
       if (stage === "ensureServerInstalled") {
         expectNoDownload();
         expect(mocks.prepareServer).not.toHaveBeenCalled();
@@ -332,7 +332,7 @@ describe("llama.cpp managed setup", () => {
     mocks.ensureServerInstalled.mockRejectedValueOnce(error);
     const { message } = await getSetupError();
     expect(message).toBe(
-      `Managed llama.cpp setup failed. Run aurotrone doctor, fix the reported runtime or model issue, then retry. ${detail}`,
+      `Managed llama.cpp setup failed. Run max doctor, fix the reported runtime or model issue, then retry. ${detail}`,
     );
   });
 

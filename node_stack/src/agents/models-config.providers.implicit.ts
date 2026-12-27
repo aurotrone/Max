@@ -1,9 +1,9 @@
 import {
   findNormalizedProviderValue,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
-import { raceWithTimeout } from "@aurotrone/retry";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/model-catalog-core/provider-id";
+import { raceWithTimeout } from "@max/retry";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import {
   getProviderCatalogRefresh,
@@ -76,10 +76,10 @@ export type DiscoveredCatalogs = Map<string, { pluginId?: string; provider: Prov
 type ImplicitProviderParams = {
   agentDir: string;
   authStore?: AuthProfileStore;
-  config?: AurotroneConfig;
-  discoveryAuthConfig?: AurotroneConfig;
+  config?: MaxConfig;
+  discoveryAuthConfig?: MaxConfig;
   discoveryAuthEnv?: NodeJS.ProcessEnv;
-  sourceConfigForSecrets?: AurotroneConfig;
+  sourceConfigForSecrets?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   workspaceDir?: string;
   explicitProviders?: Record<string, ProviderConfig> | null;
@@ -106,11 +106,11 @@ type ImplicitProviderContext = ImplicitProviderParams & {
 
 function resolveLiveProviderCatalogTimeoutMs(env: NodeJS.ProcessEnv): number | null {
   const live =
-    env.AUROTRONE_LIVE_TEST === "1" || env.AUROTRONE_LIVE_GATEWAY === "1" || env.LIVE === "1";
+    env.MAX_LIVE_TEST === "1" || env.MAX_LIVE_GATEWAY === "1" || env.LIVE === "1";
   if (!live) {
     return null;
   }
-  const raw = env.AUROTRONE_LIVE_PROVIDER_DISCOVERY_TIMEOUT_MS?.trim();
+  const raw = env.MAX_LIVE_PROVIDER_DISCOVERY_TIMEOUT_MS?.trim();
   if (!raw) {
     return 15_000;
   }
@@ -557,7 +557,7 @@ export async function prepareImplicitProviderStaticCatalog(
 
 export async function resolveImplicitProviders(
   params: ImplicitProviderParams,
-): Promise<NonNullable<AurotroneConfig["models"]>["providers"]> {
+): Promise<NonNullable<MaxConfig["models"]>["providers"]> {
   const env = params.env ?? process.env;
   const refresh = params.providerDiscoveryEntriesOnly ? undefined : getProviderCatalogRefresh();
   const providerDiscoveryProviderIds = refresh?.providerIds ?? params.providerDiscoveryProviderIds;

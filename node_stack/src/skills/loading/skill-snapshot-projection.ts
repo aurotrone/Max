@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveEffectiveAgentSkillsLimits } from "../discovery/agent-filter.js";
 import { isSkillPromptVisible } from "../discovery/skill-index.js";
 import { resolveSkillFileHost } from "../skill-file-host.js";
@@ -12,7 +12,7 @@ export type SkillSnapshotProjectionInput = {
   workspaceDir: string;
   eligible: SkillEntry[];
   skillFilter?: string[];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   skillOverrides?: Record<string, boolean>;
   eligibility?: {

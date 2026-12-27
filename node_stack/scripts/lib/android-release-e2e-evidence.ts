@@ -5,7 +5,7 @@ import { z } from "zod";
 import { stripInboundMetadata } from "../../src/auto-reply/reply/strip-inbound-meta.js";
 import { readMockUserText } from "../e2e/lib/mock-inference-facts.js";
 
-export const ANDROID_RELEASE_APPLICATION_ID = "ai.aurotrone.app.debug";
+export const ANDROID_RELEASE_APPLICATION_ID = "ai.max.app.debug";
 const ANDROID_RELEASE_MARKERS = [
   "PHONE_FIRST",
   "PHONE_SECOND",
@@ -15,7 +15,7 @@ const ANDROID_RELEASE_MARKERS = [
   "PHONE_RELAUNCH",
   "PHONE_RESTART",
   "LONG_REPLY",
-].map((name) => `AUROTRONE_E2E_ANDROID_${name}`);
+].map((name) => `MAX_E2E_ANDROID_${name}`);
 export const ANDROID_RELEASE_LONG_REPLY =
   "HEAD SENTINEL\n" +
   Array.from({ length: 85 }, (_, i) => `Reply line ${i + 1} is complete.`).join("\n") +
@@ -144,7 +144,7 @@ export function requireAndroidReleaseTransportEvidence(
   ) {
     throw new Error("process-restart-mismatch");
   }
-  const prefix = "/aurotrone/wear/v1/";
+  const prefix = "/max/wear/v1/";
   if (
     !(
       phone.inbound[`${prefix}request`]! > 0 &&

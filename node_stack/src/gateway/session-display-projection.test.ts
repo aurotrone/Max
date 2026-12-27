@@ -17,11 +17,11 @@ const visible = (text: string, role = "assistant") => ({ role, text });
 
 const pendingMediaReply = {
   ...assistant(textBlock("Artifacts ready\nMEDIA:./proof.png")),
-  aurotroneDelivery: { mediaUrls: ["./proof.png"] },
+  maxDelivery: { mediaUrls: ["./proof.png"] },
 };
 const managedMediaReply = {
   ...pendingMediaReply,
-  aurotroneDisplayContent: [...textBlock("Artifacts ready"), imageBlock],
+  maxDisplayContent: [...textBlock("Artifacts ready"), imageBlock],
 };
 const pendingMedia = (content: unknown) => ({ ...pendingMediaReply, content });
 const user = (content: string, extra: Record<string, unknown> = {}) => ({
@@ -47,10 +47,10 @@ describe("projectSessionDisplayMessage", () => {
       ],
       [pendingMedia("    MEDIA:./proof.png"), visible("MEDIA:./proof.png")],
       [pendingMedia("```\nMEDIA:./proof.png\n```"), visible("```\nMEDIA:./proof.png\n```")],
-      [assistant(textBlock("MEDIA:./proof.png"), { aurotroneDisplayContent: [imageBlock] }), null],
+      [assistant(textBlock("MEDIA:./proof.png"), { maxDisplayContent: [imageBlock] }), null],
       [
         user("Use MEDIA:./proof.png literally.", {
-          aurotroneDisplayContent: textBlock("Must not replace user text"),
+          maxDisplayContent: textBlock("Must not replace user text"),
         }),
         visible("Use MEDIA:./proof.png literally.", "user"),
       ],
@@ -63,12 +63,12 @@ describe("projectSessionDisplayMessage", () => {
         ]),
         null,
       ],
-      [assistant(textBlock(""), { aurotroneDelivery: { replyToCurrent: true } }), null],
+      [assistant(textBlock(""), { maxDelivery: { replyToCurrent: true } }), null],
     ] as const;
     expect(cases.map(([message]) => projectSessionDisplayMessage(message))).toEqual(
       cases.map(([, expected]) => expected),
     );
-    expect(pendingMediaReply.aurotroneDelivery).toEqual({ mediaUrls: ["./proof.png"] });
+    expect(pendingMediaReply.maxDelivery).toEqual({ mediaUrls: ["./proof.png"] });
   });
 
   test.each([
@@ -92,7 +92,7 @@ describe("projectSessionDisplayMessage", () => {
       user("NO_REPLY"),
       assistant("NO_REPLY", { display: true }),
       assistant("NO_REPLY", {
-        aurotroneDeliveryMirror: {
+        maxDeliveryMirror: {
           kind: "message-tool-source-reply",
           final: true,
           sourceTurnId: "source-run",

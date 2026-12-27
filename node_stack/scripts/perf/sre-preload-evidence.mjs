@@ -13,7 +13,7 @@ export function installPreloadEvidence(mode, source, start, stop, snapshot, prep
       return;
     }
     try {
-      if (typeof message.id !== "string" || !process.env.AUROTRONE_SRE_EVIDENCE_PATH) {
+      if (typeof message.id !== "string" || !process.env.MAX_SRE_EVIDENCE_PATH) {
         throw new Error("invalid preload control");
       }
       if (message.action === "prepare" && !prepared && !window) {
@@ -48,9 +48,9 @@ export function installPreloadEvidence(mode, source, start, stop, snapshot, prep
         throw new Error("unexpected preload control");
       }
       writeFileSync(
-        process.env.AUROTRONE_SRE_EVIDENCE_PATH,
+        process.env.MAX_SRE_EVIDENCE_PATH,
         JSON.stringify({
-          format: "aurotrone-team-sre-preload-v1",
+          format: "max-team-sre-preload-v1",
           mode,
           sourceSha256,
           initializedAt,

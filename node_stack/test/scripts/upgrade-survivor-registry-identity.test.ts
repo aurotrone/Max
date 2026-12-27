@@ -37,9 +37,9 @@ async function tarball(
   writeJson(join(staging, "package/package.json"), {
     name,
     version,
-    aurotrone: { extensions: ["./index.js"] },
+    max: { extensions: ["./index.js"] },
   });
-  writeJson(join(staging, "package/aurotrone.plugin.json"), { id: name.split("/").pop() });
+  writeJson(join(staging, "package/max.plugin.json"), { id: name.split("/").pop() });
   writeFileSync(join(staging, "package/build.txt"), bytes);
   return packToArchive({ pkgDir: join(staging, "package"), outDir: outputDir, outName: filename });
 }
@@ -87,7 +87,7 @@ it.for([
     mkdirSync(bin);
     const packages = [];
     for (const id of scenario === "base" ? ["codex", "discord", "whatsapp"] : ["discord"]) {
-      const name = `@aurotrone/${id}`;
+      const name = `@max/${id}`;
       const published = await tarball(
         root,
         `${id}-published.tgz`,
@@ -106,10 +106,10 @@ it.for([
       expect(integrity(candidate)).not.toBe(integrity(published));
       packages.push({ id, name, published, candidate });
     }
-    const core = await tarball(root, "core.tgz", "aurotrone", version, "candidate core");
+    const core = await tarball(root, "core.tgz", "max", version, "candidate core");
     const manifest = join(artifact, "prepublish-plugin-registry.json");
     writeJson(manifest, {
-      schema: "aurotrone.prepublish-plugin-registry/v1",
+      schema: "max.prepublish-plugin-registry/v1",
       schemaVersion: 1,
       sourceSha: SOURCE_SHA,
       candidateVersion: version,
@@ -139,25 +139,25 @@ else if (command === "pack") {
     );
     chmodSync(npm, 0o755);
     const paths = readUpgradeSurvivorPaths(root, {
-      AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: scenario,
+      MAX_UPGRADE_SURVIVOR_SCENARIO: scenario,
     });
     const state = join(root, "state");
     const env = {
       ...process.env,
       ...paths.env,
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE: `aurotrone@${BASELINE}`,
-      AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_SPEC: core,
-      AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI: "0",
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: artifact,
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: digest(manifest, "sha256"),
-      AUROTRONE_DOCKER_E2E_SELECTED_SHA: SOURCE_SHA,
-      AUROTRONE_NPM_REGISTRY_UPSTREAM: "http://127.0.0.1:1",
-      AUROTRONE_NPM_REGISTRY_MERGE_UPSTREAM: "0",
-      AUROTRONE_NPM_REGISTRY_BIND_HOST: "127.0.0.1",
-      AUROTRONE_NPM_REGISTRY_PORT: "0",
+      MAX_UPGRADE_SURVIVOR_BASELINE: `max@${BASELINE}`,
+      MAX_UPGRADE_SURVIVOR_CANDIDATE_SPEC: core,
+      MAX_UPGRADE_SURVIVOR_LIVE_OPENAI: "0",
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: artifact,
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: digest(manifest, "sha256"),
+      MAX_DOCKER_E2E_SELECTED_SHA: SOURCE_SHA,
+      MAX_NPM_REGISTRY_UPSTREAM: "http://127.0.0.1:1",
+      MAX_NPM_REGISTRY_MERGE_UPSTREAM: "0",
+      MAX_NPM_REGISTRY_BIND_HOST: "127.0.0.1",
+      MAX_NPM_REGISTRY_PORT: "0",
       FIXTURE_ROOT: root,
-      AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: join(state, "aurotrone.json"),
+      MAX_STATE_DIR: state,
+      MAX_CONFIG_PATH: join(state, "max.json"),
       PATH: `${bin}${delimiter}${dirname(process.execPath)}${delimiter}${process.env.PATH ?? ""}`,
       BASH_ENV: "",
       ENV: "",
@@ -170,19 +170,19 @@ else if (command === "pack") {
       shell,
       `${source.slice(0, firstPhase)}
 trap - ERR EXIT HUP INT TERM
-trap 'aurotrone_e2e_stop_process "\${plugin_registry_pid:-}"; aurotrone_e2e_stop_process "\${aurohub_fixture_pid:-}"' EXIT
+trap 'max_e2e_stop_process "\${plugin_registry_pid:-}"; max_e2e_stop_process "\${aurohub_fixture_pid:-}"' EXIT
 baseline_version="${BASELINE}"
 candidate_version="${version}"
 if [ "$SCENARIO" = legacy-operator-state ]; then configure_plugin_registry baseline; fi
-printf '%s' "\${AUROTRONE_AUROHUB_URL:-}" > "$FIXTURE_ROOT/aurohub-baseline"
+printf '%s' "\${MAX_AUROHUB_URL:-}" > "$FIXTURE_ROOT/aurohub-baseline"
 printf 'registry-stage baseline %s\\n' "\${NPM_CONFIG_REGISTRY:-upstream}"
 read -r next_stage
-aurotrone_e2e_stop_process "$plugin_registry_pid"
+max_e2e_stop_process "$plugin_registry_pid"
 plugin_registry_pid=""
 configure_plugin_registry
 printf '%s\\n' "\${published_plugin_registry_args[@]-}" > "$FIXTURE_ROOT/published-paths"
 printf '%s' "\${baseline_plugin_tarball:-}" > "$FIXTURE_ROOT/published-path"
-printf '%s' "\${AUROTRONE_AUROHUB_URL:-}" > "$FIXTURE_ROOT/aurohub-candidate"
+printf '%s' "\${MAX_AUROHUB_URL:-}" > "$FIXTURE_ROOT/aurohub-candidate"
 printf 'registry-stage candidate %s\\n' "$NPM_CONFIG_REGISTRY"
 read -r done
 `,

@@ -2,7 +2,7 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { z } from "zod";
@@ -93,8 +93,8 @@ beforeEach(async () => {
   env = {
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
   };
   database = new (requireNodeSqlite().DatabaseSync)(path.join(stateDir, "receipts.sqlite"));
   db().exec(updateRunLedgerSchema);
@@ -187,8 +187,8 @@ it.each(["retirement", "forward"] as const)(
     const capture = receipt();
     const location = {
       installRoot: root,
-      stateDir: env.AUROTRONE_STATE_DIR!,
-      configPath: env.AUROTRONE_CONFIG_PATH!,
+      stateDir: env.MAX_STATE_DIR!,
+      configPath: env.MAX_CONFIG_PATH!,
     };
     const resolution =
       mode === "retirement"

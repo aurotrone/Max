@@ -1,9 +1,9 @@
 import {
   createChannelIngressQueueForTests,
   observeChannelIngressQueueWrite,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { withServer } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useIngressFixtureCleanup } from "../../test-support/ingress-fixture-cleanup.test-support.js";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
@@ -92,7 +92,7 @@ async function withSpool(
       }
     },
     async (baseUrl) =>
-      withIngressFixture("aurotrone-nextcloud-talk-room-info-", async ({ stateDir, spools }) => {
+      withIngressFixture("max-nextcloud-talk-room-info-", async ({ stateDir, spools }) => {
         const queue = createChannelIngressQueueForTests<Payload>({
           channelId: "nextcloud-talk",
           accountId: "proof",

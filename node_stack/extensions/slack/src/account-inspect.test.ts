@@ -1,15 +1,15 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { expect, it } from "vitest";
 import { isSlackPluginAccountConfigured } from "./account-configured.js";
 import { inspectSlackAccount } from "./account-inspect.js";
 import { resolveSlackAccount } from "./accounts.js";
 
-type SlackConfig = NonNullable<AurotroneConfig["channels"]>["slack"];
+type SlackConfig = NonNullable<MaxConfig["channels"]>["slack"];
 const botToken = "test-bot-token";
 const appToken = "test-app-token";
 const missingToken = (id: string) => ({ source: "env" as const, provider: "default", id });
 const appRef = missingToken("MISSING_SLACK_APP_TOKEN");
-const config = (slack: SlackConfig): AurotroneConfig => ({ channels: { slack } });
+const config = (slack: SlackConfig): MaxConfig => ({ channels: { slack } });
 function expectAccount(slack: SlackConfig, expected: object, usable: boolean, envBotToken = "") {
   const account = inspectSlackAccount({
     cfg: config(slack),
@@ -70,7 +70,7 @@ it("keeps an active socket app-token ref unavailable and operational resolution 
 
 it("does not fall through an unavailable configured ref to environment tokens", () => {
   expectAccount(
-    { botToken: missingToken("AUROTRONE_TEST_MISSING_SLACK_BOT_TOKEN"), appToken },
+    { botToken: missingToken("MAX_TEST_MISSING_SLACK_BOT_TOKEN"), appToken },
     {
       botToken: undefined,
       botTokenSource: "config",
@@ -87,7 +87,7 @@ it("keeps a healthy bot identity configured when its optional user token is unav
     {
       botToken,
       appToken,
-      userToken: missingToken("AUROTRONE_TEST_MISSING_OPTIONAL_SLACK_USER_TOKEN"),
+      userToken: missingToken("MAX_TEST_MISSING_OPTIONAL_SLACK_USER_TOKEN"),
     },
     {
       configured: true,
@@ -101,7 +101,7 @@ it("keeps a healthy bot identity configured when its optional user token is unav
 
 it("keeps incomplete required credentials unconfigured even when another token is unavailable", () => {
   expectAccount(
-    { botToken: missingToken("AUROTRONE_TEST_MISSING_REQUIRED_SLACK_BOT_TOKEN") },
+    { botToken: missingToken("MAX_TEST_MISSING_REQUIRED_SLACK_BOT_TOKEN") },
     { configured: false, botTokenStatus: "configured_unavailable", appTokenStatus: "missing" },
     false,
   );

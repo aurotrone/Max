@@ -2,7 +2,7 @@ import { randomUUID, X509Certificate } from "node:crypto";
 import { expect } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-info.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   loadOrCreateDeviceIdentity,
   publicKeyRawBase64UrlFromPem,
@@ -10,7 +10,7 @@ import {
 import { requestDevicePairing } from "../infra/device-pairing.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import type { ExecApprovalRecord } from "./exec-approval-manager.js";
 import { getOperatorApprovalDetailed } from "./operator-approval-store.js";
 import type { OperatorScope } from "./operator-scopes.js";
@@ -60,7 +60,7 @@ export async function withMatrixGateway(
   }) => Promise<void>,
 ) {
   await using cleanup = new AsyncDisposableStack();
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     ...kernelGatewayTestStateOptions("invite-scope-matrix"),
     prepareProfileCatalog: true,
   });
@@ -82,7 +82,7 @@ export async function withMatrixGateway(
     "x-forwarded-proto": "https",
   });
   const token = "invite-matrix-isolated-token";
-  const auth: NonNullable<AurotroneConfig["gateway"]>["auth"] = namedRoles
+  const auth: NonNullable<MaxConfig["gateway"]>["auth"] = namedRoles
     ? {
         mode: "trusted-proxy",
         trustedProxy: {
@@ -105,7 +105,7 @@ export async function withMatrixGateway(
     tlsFingerprint,
     origin,
     edgeAuthHeaders: namedRoles ? headers("admin") : undefined,
-    clientName: "aurotrone-control-ui",
+    clientName: "max-control-ui",
     mode: "webchat",
     scopes: ["operator.admin"],
     cfg: {
@@ -146,7 +146,7 @@ export async function withMatrixGateway(
       const pairing = await requestDevicePairing({
         deviceId: identity.deviceId,
         publicKey: publicKeyRawBase64UrlFromPem(identity.publicKeyPem),
-        clientId: "aurotrone-ios",
+        clientId: "max-ios",
         clientMode: "ui",
         platform: "ios",
         role: "operator",
@@ -162,7 +162,7 @@ export async function withMatrixGateway(
       origin,
       edgeAuthHeaders: namedRoles ? headers(name) : undefined,
       token: namedRoles ? undefined : token,
-      clientName: ios ? "aurotrone-ios" : "aurotrone-control-ui",
+      clientName: ios ? "max-ios" : "max-control-ui",
       mode: ios ? "ui" : "webchat",
       platform: ios ? "ios" : undefined,
       scopes,

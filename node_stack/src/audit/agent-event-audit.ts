@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { asDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
+import { asDateTimestampMs } from "@max/normalization-core/number-coercion";
 import {
   normalizeOptionalLowercaseString,
   readNonEmptyStringPreservingWhitespace as nonEmptyString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   AGENT_RUN_TERMINAL_RETRY_GRACE_MS,
   buildAgentRunTerminalOutcomeFromLifecycleEvent,
@@ -12,7 +12,7 @@ import {
   type AgentRunTerminalOutcome,
 } from "../agents/agent-run-terminal-outcome.js";
 import { isAllowedToolCallName } from "../agents/tool-call-shared.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { AgentEventPayload } from "../infra/agent-events.js";
 import type { TrustedToolExecutionEvent } from "../infra/diagnostic-events.js";
 import { isAuditLedgerEnabled } from "./audit-config.js";
@@ -251,7 +251,7 @@ function projectToolExecutionEventToAudit(
 
 export function createAgentEventAuditRecorder(options: {
   writer: AuditEventWriter;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   terminalSettleMs?: number;
 }): AgentEventAuditRecorder {
   const { writer } = options;

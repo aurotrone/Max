@@ -1,4 +1,4 @@
-import type { TextContent } from "@aurotrone/llm-core";
+import type { TextContent } from "@max/llm-core";
 
 const PROGRESS_UPDATE_KIND = "narration";
 

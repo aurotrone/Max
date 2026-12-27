@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { HumanDelayConfig } from "../../config/types.js";
 import {
   isDeliveryRecoveryOwnedRetry,
@@ -113,7 +113,7 @@ export type { ReplyDispatchBeforeDeliver };
 export { composeReplyDispatchBeforeDeliver, markReplyDispatchBeforeDeliverDeadlineOwned };
 
 const { deliveryOutcomeTrackers, undeliveredFallbacks, conversationContextsByDispatcher } =
-  resolveGlobalSingleton(Symbol.for("aurotrone.replyDispatcherState"), () => ({
+  resolveGlobalSingleton(Symbol.for("max.replyDispatcherState"), () => ({
     deliveryOutcomeTrackers: new WeakMap<ReplyPayload, ReplyDispatchDeliveryOutcomeTracker>(),
     undeliveredFallbacks: new WeakMap<ReplyPayload, ReplyPayload>(),
     conversationContextsByDispatcher: new WeakMap<ReplyDispatcher, string>(),

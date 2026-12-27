@@ -1,5 +1,5 @@
 import path from "node:path";
-import { streamOpenAIResponses } from "@aurotrone/ai/internal/openai";
+import { streamOpenAIResponses } from "@max/ai/internal/openai";
 import { Type } from "typebox";
 import { afterEach, expect, it, vi } from "vitest";
 import { transformMessages } from "../../packages/ai/src/transcript-transform.js";
@@ -45,10 +45,10 @@ import {
   resetGatewayWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import { commitBackgroundResultToSession } from "./background-session-result.js";
 import { withSessionTurn } from "./session-controller.admission.js";
 import { getSessionMutationCount, runSessionMutation } from "./session-controller.lifecycle.js";
@@ -59,15 +59,15 @@ registerAgentSessionLoopTestLifecycle();
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     for (const root of tempDirs.dirs) {
-      await closeAurotroneAgentDatabasesAsync(root);
-      closeAurotroneAgentDatabasesForTest(root);
+      await closeMaxAgentDatabasesAsync(root);
+      closeMaxAgentDatabasesForTest(root);
     }
     cleanup();
   }),
 );
 
 async function createTarget() {
-  const dir = tempDirs.make("aurotrone-background-result-");
+  const dir = tempDirs.make("max-background-result-");
   const storePath = path.join(dir, "agents", "main", "sessions", "sessions.json");
   const sessionKey = "agent:main:webchat:direct:owner";
   const sessionId = "source-session";
@@ -96,7 +96,7 @@ async function createTarget() {
 const lookupCall = { role: "assistant", content: [{ type: "toolCall", id: "lookup-call" }] };
 const lookupResult = { role: "toolResult", toolCallId: "lookup-call", isError: false };
 const automationResult = { role: "assistant", model: "automation-result" };
-const BACKGROUND_RESULT_LABEL = "[Aurotrone background result]";
+const BACKGROUND_RESULT_LABEL = "[Max background result]";
 
 function dispatchThroughLlmBoundary(agent: Agent) {
   const convert = agent.convertToLlm.bind(agent);
@@ -181,11 +181,11 @@ it("deduplicates background output without breaking live or replayed tool result
     ]);
     expect(stored[3]).toEqual(
       expect.objectContaining({
-        api: "aurotrone-transcript",
+        api: "max-transcript",
         idempotencyKey: "cron-current-completion:cron:job-1:1000",
         model: "automation-result",
-        aurotroneAutomation: { kind: "cron", jobId: "job-1", runId: "cron:job-1:1000" },
-        provider: "aurotrone",
+        maxAutomation: { kind: "cron", jobId: "job-1", runId: "cron:job-1:1000" },
+        provider: "max",
         role: "assistant",
         stopReason: "stop",
         content: [{ type: "text", text: "Automation finished while the chat was active." }],
@@ -468,7 +468,7 @@ it.each(["live", "full", "bounded", "model", "bounded-model"] as const)(
     stop();
     const accepted = await loadTranscriptEvents(target.scope);
     expect(accepted).not.toContainEqual(
-      expect.objectContaining({ customType: "aurotrone.background-result-placement" }),
+      expect.objectContaining({ customType: "max.background-result-placement" }),
     );
     if (reopen !== "live") {
       session.dispose();
@@ -614,7 +614,7 @@ it.each([false, true])(
   async (paused) => {
     const target = await createTarget();
     if (paused) {
-      const database = openAurotroneAgentDatabase(
+      const database = openMaxAgentDatabase(
         toDatabaseOptions(resolveSqliteScope(target.scope)),
       );
       writeSessionEntry(
@@ -629,7 +629,7 @@ it.each([false, true])(
             runId: "refused-run",
             provider: "openai",
             model: "gpt-5.6-sol",
-            runtimeId: "aurotrone",
+            runtimeId: "max",
             api: "openai-responses",
           },
         },
@@ -654,7 +654,7 @@ it.each([false, true])(
     const message = events
       .map(readTranscriptEventMessage)
       .find((entry) => entry?.idempotencyKey === "cron-current-completion:cron:job-1:1000");
-    expect({ content: message?.content, display: message?.aurotroneDisplayContent }).toEqual({
+    expect({ content: message?.content, display: message?.maxDisplayContent }).toEqual({
       content: [{ type: "text", text: "Example report\nreport.png" }],
       display: content,
     });
@@ -734,7 +734,7 @@ it("writes a display-only row while the producing turn holds the session", async
     return {
       key: message?.idempotencyKey,
       excludeFromContext: message?.excludeFromContext,
-      placement: message?.aurotroneModelPlacement,
+      placement: message?.maxModelPlacement,
     };
   });
   expect(rows).toEqual([

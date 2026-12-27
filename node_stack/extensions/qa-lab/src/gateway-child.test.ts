@@ -5,8 +5,8 @@ import path from "node:path";
 import { Writable } from "node:stream";
 import { setTimeout as sleep } from "node:timers/promises";
 import { inspect } from "node:util";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runQaGatewayCliCommand } from "./gateway-child-command.js";
 import {
@@ -39,7 +39,7 @@ const qaTempPathState = vi.hoisted(() => ({
   preferredTmpDir: process.env.TMPDIR || "/tmp",
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 
@@ -48,17 +48,17 @@ vi.mock("node:timers/promises", async (importOriginal) => {
   return { ...actual, setTimeout: vi.fn(actual.setTimeout) };
 });
 
-vi.mock("aurotrone/plugin-sdk/temp-path", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/temp-path")>()),
-  resolvePreferredAurotroneTmpDir: () => qaTempPathState.preferredTmpDir,
+vi.mock("max/plugin-sdk/temp-path", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/temp-path")>()),
+  resolvePreferredMaxTmpDir: () => qaTempPathState.preferredTmpDir,
 }));
 
 const tempDirs = createTempDirHarness();
 const setup = createQaGatewaySetupHarness();
 const owners: ReturnType<typeof createQaGatewayChild>[] = [];
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN", undefined);
-  vi.stubEnv("AUROTRONE_LIVE_SETUP_TOKEN_VALUE", undefined);
+  vi.stubEnv("MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN", undefined);
+  vi.stubEnv("MAX_LIVE_SETUP_TOKEN_VALUE", undefined);
 });
 function ownGateway() {
   const owner = createQaGatewayChild();
@@ -78,7 +78,7 @@ afterEach(async () => {
 
 async function createPackagedFixture(
   runtimeEnvPatch: NodeJS.ProcessEnv,
-  mutateConfig?: (cfg: AurotroneConfig) => AurotroneConfig,
+  mutateConfig?: (cfg: MaxConfig) => MaxConfig,
 ) {
   const fixtureRoot = await tempDirs.makeTempDir("qa-packaged-");
   const tempParentDir = path.join(fixtureRoot, "gateway-temp");
@@ -155,7 +155,7 @@ describe("runQaGatewayCliCommand", () => {
       if (!(error instanceof Error)) {
         throw new Error("expected CLI failure");
       }
-      expect(error.message).toContain("Aurotrone CLI exited 7: Doctor panel:");
+      expect(error.message).toContain("Max CLI exited 7: Doctor panel:");
       expect(error.message).toContain('"reason":"readiness execution failed"');
       expect(error.message.length).toBeLessThanOrEqual(2_048);
       expect(error.message).toContain("Bearer <redacted>");
@@ -257,9 +257,9 @@ describe("waitForGatewayReady", () => {
     const refusal = {
       agentId: "qa",
       code: "agent-database-inspection-failed",
-      paths: ["/synthetic/agents/qa/agent/aurotrone-agent.sqlite"],
+      paths: ["/synthetic/agents/qa/agent/max-agent.sqlite"],
       reason: "Synthetic agent database is not ready for migration",
-      repairHint: "Run aurotrone doctor --fix",
+      repairHint: "Run max doctor --fix",
     };
     const release = vi.fn(async () => {});
     fetchWithSsrFGuardMock.mockResolvedValue({
@@ -341,7 +341,7 @@ describe("Gateway child fixture helpers", () => {
       }),
     ]);
     expect(catalog.models[0]).not.toHaveProperty("supports_reasoning_summaries");
-    expect(env.AUROTRONE_CODEX_APP_SERVER_ARGS).toBe(
+    expect(env.MAX_CODEX_APP_SERVER_ARGS).toBe(
       `app-server -c openai_base_url=http://127.0.0.1:44080/v1 -c ${JSON.stringify(`model_catalog_json=${modelCatalogPath}`)} -c sandbox_workspace_write.exclude_tmpdir_env_var=true -c sandbox_workspace_write.exclude_slash_tmp=true --listen stdio://`,
     );
     expect("OPENAI_API_KEY" in env).toBe(false);
@@ -351,7 +351,7 @@ describe("Gateway child fixture helpers", () => {
   it("does not stage a Codex catalog for other runtimes or live providers", async () => {
     for (const params of [
       {
-        forcedRuntime: "aurotrone",
+        forcedRuntime: "max",
         providerMode: "mock-openai",
       },
       {
@@ -380,7 +380,7 @@ describe("QA Gateway child preparation", () => {
         useRepoCli: true,
         transportBaseUrl: "http://127.0.0.1:43123",
       }),
-    ).rejects.toThrow("Aurotrone CLI entry not found");
+    ).rejects.toThrow("Max CLI entry not found");
     await expect(owner.stop()).resolves.toMatchObject({ errors: [] });
 
     await expect(readdir(tempParent)).resolves.toStrictEqual([]);
@@ -428,7 +428,7 @@ describe("QA Gateway child preparation", () => {
     const preferredTempParent = await tempDirs.makeTempDir("qa-gateway-default-spawn-fail-");
     const commandTempParent = await tempDirs.makeTempDir("qa-gateway-command-spawn-fail-");
     qaTempPathState.preferredTmpDir = preferredTempParent;
-    const missingExecutable = path.join(commandTempParent, "missing-aurotrone-node");
+    const missingExecutable = path.join(commandTempParent, "missing-max-node");
 
     const owner = ownGateway();
     await expect(
@@ -473,8 +473,8 @@ describe("QA Gateway child preparation", () => {
     expect(testEnv.VITEST).toBeUndefined();
     expect(testEnv.VITEST_POOL_ID).toBeUndefined();
     expect(testEnv.VITEST_WORKER_ID).toBeUndefined();
-    expect(testEnv.AUROTRONE_TEST_FAST).toBe("1");
-    expect(testEnv.AUROTRONE_ALLOW_SLOW_REPLY_TESTS).toBe("1");
+    expect(testEnv.MAX_TEST_FAST).toBe("1");
+    expect(testEnv.MAX_ALLOW_SLOW_REPLY_TESTS).toBe("1");
 
     const developmentEnv = await prepareRuntimeEnv({}, { NODE_ENV: "development" });
     expect(developmentEnv.NODE_ENV).toBe("development");
@@ -484,41 +484,41 @@ describe("QA Gateway child preparation", () => {
     const env = await prepareRuntimeEnv(
       {},
       {
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_PROVIDERS: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_PROVIDERS: "1",
       },
     );
 
-    expect(env.AUROTRONE_SKIP_CHANNELS).toBeUndefined();
-    expect(env.AUROTRONE_SKIP_PROVIDERS).toBeUndefined();
+    expect(env.MAX_SKIP_CHANNELS).toBeUndefined();
+    expect(env.MAX_SKIP_PROVIDERS).toBeUndefined();
   });
 
   it("honors explicit channel and provider skip controls", async () => {
     const env = await prepareRuntimeEnv(
       {
         runtimeEnvPatch: {
-          AUROTRONE_SKIP_CHANNELS: "patched-channels",
-          AUROTRONE_SKIP_PROVIDERS: "patched-providers",
+          MAX_SKIP_CHANNELS: "patched-channels",
+          MAX_SKIP_PROVIDERS: "patched-providers",
         },
       },
       {
-        AUROTRONE_SKIP_CHANNELS: "inherited",
-        AUROTRONE_SKIP_PROVIDERS: "inherited",
+        MAX_SKIP_CHANNELS: "inherited",
+        MAX_SKIP_PROVIDERS: "inherited",
       },
     );
 
-    expect(env.AUROTRONE_SKIP_CHANNELS).toBe("patched-channels");
-    expect(env.AUROTRONE_SKIP_PROVIDERS).toBe("patched-providers");
+    expect(env.MAX_SKIP_CHANNELS).toBe("patched-channels");
+    expect(env.MAX_SKIP_PROVIDERS).toBe("patched-providers");
   });
 
   it("maps live key aliases without replacing explicit provider keys", async () => {
     const env = await prepareRuntimeEnv(
       { providerMode: "live-frontier" },
       {
-        AUROTRONE_LIVE_OPENAI_KEY: "openai-live",
+        MAX_LIVE_OPENAI_KEY: "openai-live",
         OPENAI_API_KEY: "openai-explicit",
-        AUROTRONE_LIVE_ANTHROPIC_KEY: "anthropic-live",
-        AUROTRONE_LIVE_GEMINI_KEY: "gemini-live",
+        MAX_LIVE_ANTHROPIC_KEY: "anthropic-live",
+        MAX_LIVE_GEMINI_KEY: "gemini-live",
       },
     );
 
@@ -557,7 +557,7 @@ describe("QA Gateway child preparation", () => {
       forwardHostHomeForClaudeCli: false,
     },
   ] as const)(
-    "isolates Aurotrone state while preserving $name",
+    "isolates Max state while preserving $name",
     async ({ providerMode, explicitCodexHome, forwardHostHome, forwardHostHomeForClaudeCli }) => {
       const hostHome = await tempDirs.makeTempDir("qa-host-home-");
       const codexHome = explicitCodexHome ? "/custom/codex-home" : path.join(hostHome, ".codex");
@@ -578,10 +578,10 @@ describe("QA Gateway child preparation", () => {
       );
 
       expect(env.HOME).toBe(
-        forwardHostHome || forwardHostHomeForClaudeCli ? hostHome : env.AUROTRONE_HOME,
+        forwardHostHome || forwardHostHomeForClaudeCli ? hostHome : env.MAX_HOME,
       );
-      expect(env.AUROTRONE_HOME).not.toBe(hostHome);
-      expect(env.AUROTRONE_STATE_DIR).toBe(path.join(path.dirname(env.AUROTRONE_HOME!), "state"));
+      expect(env.MAX_HOME).not.toBe(hostHome);
+      expect(env.MAX_STATE_DIR).toBe(path.join(path.dirname(env.MAX_HOME!), "state"));
       expect(env.CODEX_HOME).toBe(providerMode === "live-frontier" ? codexHome : undefined);
     },
   );
@@ -589,7 +589,7 @@ describe("QA Gateway child preparation", () => {
   it.each([
     {
       claudeCliAuthMode: "api-key",
-      key: "AUROTRONE_LIVE_ANTHROPIC_KEY",
+      key: "MAX_LIVE_ANTHROPIC_KEY",
       preserved: '["SAFE_KEEP"]',
       expected: '["SAFE_KEEP","ANTHROPIC_API_KEY"]',
     },
@@ -613,13 +613,13 @@ describe("QA Gateway child preparation", () => {
         {
           HOME: hostHome,
           [key]: "anthropic-live",
-          AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV: preserved,
+          MAX_LIVE_CLI_BACKEND_PRESERVE_ENV: preserved,
         },
       );
 
       expect(env.ANTHROPIC_API_KEY).toBe("anthropic-live");
-      expect(env.AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV).toBe(expected);
-      expect(env.AUROTRONE_LIVE_CLI_BACKEND_AUTH_MODE).toBe(claudeCliAuthMode);
+      expect(env.MAX_LIVE_CLI_BACKEND_PRESERVE_ENV).toBe(expected);
+      expect(env.MAX_LIVE_CLI_BACKEND_AUTH_MODE).toBe(claudeCliAuthMode);
     },
   );
 
@@ -684,7 +684,7 @@ describe("QA Gateway child preparation", () => {
     const tempParent = await tempDirs.makeTempDir("qa-gateway-env-scrub-");
     qaTempPathState.preferredTmpDir = tempParent;
     const observedEnvPath = path.join(tempParent, "observed-env.json");
-    vi.stubEnv("AUROTRONE_QA_CONVEX_SECRET_MAINTAINER", "convex-maintainer-secret");
+    vi.stubEnv("MAX_QA_CONVEX_SECRET_MAINTAINER", "convex-maintainer-secret");
     const captureScript = buildGatewayEnvironmentCaptureScript(observedEnvPath);
 
     const owner = ownGateway();
@@ -699,14 +699,14 @@ describe("QA Gateway child preparation", () => {
         runtimeEnvPatch: {
           SAFE_VALUE: "patched",
           "BASH_FUNC_sudo%%": "() { printf imported; }",
-          AUROTRONE_DEV_SOURCE_ROOT: "/repo/caller-override",
-          AUROTRONE_LIVE_SETUP_TOKEN_VALUE: "setup-token",
-          AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN: "anthropic-setup-token",
-          AUROTRONE_QA_CONVEX_SECRET_CI: "convex-ci-secret",
-          AUROTRONE_QA_SUT_FORBIDDEN_SENTINEL: "trusted-parent-only",
-          AUROTRONE_QA_TELEGRAM_GROUP_ID: "-1001234567890",
-          AUROTRONE_QA_TELEGRAM_DRIVER_BOT_TOKEN: "driver-token",
-          AUROTRONE_QA_TELEGRAM_SUT_BOT_TOKEN: "sut-token",
+          MAX_DEV_SOURCE_ROOT: "/repo/caller-override",
+          MAX_LIVE_SETUP_TOKEN_VALUE: "setup-token",
+          MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN: "anthropic-setup-token",
+          MAX_QA_CONVEX_SECRET_CI: "convex-ci-secret",
+          MAX_QA_SUT_FORBIDDEN_SENTINEL: "trusted-parent-only",
+          MAX_QA_TELEGRAM_GROUP_ID: "-1001234567890",
+          MAX_QA_TELEGRAM_DRIVER_BOT_TOKEN: "driver-token",
+          MAX_QA_TELEGRAM_SUT_BOT_TOKEN: "sut-token",
         },
         transport: {
           requiredPluginIds: [],
@@ -728,7 +728,7 @@ describe("QA Gateway child preparation", () => {
     qaTempPathState.preferredTmpDir = tempParent;
     const observedEnvPath = path.join(tempParent, "observed-source-root");
     await writeRepoCliSourceRootCaptureFixture(repoRoot, observedEnvPath);
-    vi.stubEnv("AUROTRONE_DEV_SOURCE_ROOT", "/repo/current-harness");
+    vi.stubEnv("MAX_DEV_SOURCE_ROOT", "/repo/current-harness");
 
     const owner = ownGateway();
     await expect(
@@ -782,11 +782,11 @@ describe("QA Gateway child preparation", () => {
         CUSTOM_API_KEYS: "custom-a,custom-b",
         CUSTOM_API_KEY_2: "custom-b",
         CODEX_HOME: "/host/.codex",
-        AUROTRONE_LIVE_ANTHROPIC_KEY: "anthropic-live",
-        AUROTRONE_LIVE_ANTHROPIC_KEYS: "anthropic-a,anthropic-b",
-        AUROTRONE_LIVE_CODEX_API_KEY: "codex-live",
-        AUROTRONE_LIVE_GEMINI_KEY: "gemini-live",
-        AUROTRONE_LIVE_OPENAI_KEY: "openai-live",
+        MAX_LIVE_ANTHROPIC_KEY: "anthropic-live",
+        MAX_LIVE_ANTHROPIC_KEYS: "anthropic-a,anthropic-b",
+        MAX_LIVE_CODEX_API_KEY: "codex-live",
+        MAX_LIVE_GEMINI_KEY: "gemini-live",
+        MAX_LIVE_OPENAI_KEY: "openai-live",
       },
     );
 
@@ -802,11 +802,11 @@ describe("QA Gateway child preparation", () => {
     expect(env.GEMINI_API_KEY).toBeUndefined();
     expect(env.GEMINI_API_KEYS).toBeUndefined();
     expect(env.GOOGLE_API_KEY).toBeUndefined();
-    expect(env.AUROTRONE_LIVE_OPENAI_KEY).toBeUndefined();
-    expect(env.AUROTRONE_LIVE_ANTHROPIC_KEY).toBeUndefined();
-    expect(env.AUROTRONE_LIVE_ANTHROPIC_KEYS).toBeUndefined();
-    expect(env.AUROTRONE_LIVE_CODEX_API_KEY).toBeUndefined();
-    expect(env.AUROTRONE_LIVE_GEMINI_KEY).toBeUndefined();
+    expect(env.MAX_LIVE_OPENAI_KEY).toBeUndefined();
+    expect(env.MAX_LIVE_ANTHROPIC_KEY).toBeUndefined();
+    expect(env.MAX_LIVE_ANTHROPIC_KEYS).toBeUndefined();
+    expect(env.MAX_LIVE_CODEX_API_KEY).toBeUndefined();
+    expect(env.MAX_LIVE_GEMINI_KEY).toBeUndefined();
   });
 
   it("keeps a private restart marker visible after an unterminated log prefix", async () => {
@@ -932,7 +932,7 @@ describe("QA Gateway child preparation", () => {
     for (const record of authRecords) {
       expect(record.stdin).toMatch(/^sk-qa-mock-[a-f0-9]{32}\n$/u);
       expect(record.env).toMatchObject({
-        AUROTRONE_CLI: "1",
+        MAX_CLI: "1",
       });
       expect(record.configMode).toBe(0o600);
       expect(record.configRegular).toBe(true);
@@ -946,7 +946,7 @@ describe("QA Gateway child preparation", () => {
     const authConfigPaths = authRecords.map((record) => String(record.configPath));
     expect(new Set(authConfigPaths).size).toBe(1);
     expect(authConfigPaths[0]).toBe(
-      path.join(String(authRecords[0]?.stateDir), "qa-auth-bootstrap", "aurotrone.json"),
+      path.join(String(authRecords[0]?.stateDir), "qa-auth-bootstrap", "max.json"),
     );
     expect(records.at(-1)).toMatchObject({
       kind: "gateway",
@@ -974,7 +974,7 @@ describe("QA Gateway child preparation", () => {
   });
 
   it("preserves packaged config repair across migration convergence", async () => {
-    const mutateConfig = vi.fn((cfg: AurotroneConfig) => cfg);
+    const mutateConfig = vi.fn((cfg: MaxConfig) => cfg);
     const { start, recordPath } = await createPackagedFixture(
       {
         QA_STARTUP_RETRY: "migration",
@@ -1041,8 +1041,8 @@ describe("QA Gateway child preparation", () => {
         ? `installed package mock auth bootstrap failed for ${provider}: `
         : `installed package plugin setup failed (update repair${phase === "help" ? " --help" : ""}): `;
       const detail = provider
-        ? "Aurotrone CLI exited 9: Authorization: Bearer <redacted>"
-        : "Aurotrone CLI exited 8: plugin fixture rejected: Authorization: Bearer <redacted>";
+        ? "Max CLI exited 9: Authorization: Bearer <redacted>"
+        : "Max CLI exited 8: plugin fixture rejected: Authorization: Bearer <redacted>";
       expect(error.message).toContain(`${prefix}${detail}\ncontext retained\n`);
       expect(error.cause.message.length).toBeLessThanOrEqual(prefix.length + 2_048);
       expect(error.cause.message).not.toContain("diagnostic ".repeat(400));
@@ -1259,14 +1259,14 @@ describe("QA Gateway child preparation", () => {
   });
 
   it("does not retry an incomplete migration-convergence diagnostic", () => {
-    const details = "Aurotrone plugin migration inputs changed during startup convergence";
+    const details = "Max plugin migration inputs changed during startup convergence";
     expect(needsQaGatewayMigrationRestart(details)).toBe(false);
   });
 
   it("recognizes a complete migration convergence diagnostic", () => {
     expect(
       needsQaGatewayMigrationRestart(
-        "Aurotrone plugin migration inputs changed during startup convergence; refusing readiness.",
+        "Max plugin migration inputs changed during startup convergence; refusing readiness.",
       ),
     ).toBe(true);
   });

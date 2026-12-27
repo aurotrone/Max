@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -22,13 +22,13 @@ import {
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { admitScheduledOccurrence } from "./execution-context-admission.js";
 import { readCronRunHistoryPageForTests } from "./run-history.test-support.js";
@@ -80,7 +80,7 @@ async function resetAfterRestart() {
 }
 
 async function prepareCronSessionFixture(
-  state: AurotroneTestState,
+  state: MaxTestState,
   hooks?: {
     onQueued?: () => void;
     onReplyCommitted?: (result: CronJobExecutionResult) => void;
@@ -89,7 +89,7 @@ async function prepareCronSessionFixture(
   const config = completionConfig(state.workspaceDir);
   setRuntimeConfigSnapshot(config);
   await state.writeConfig(config);
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   await replaceSessionEntry(scope, sessionEntry());
   const storePath = state.statePath("cron", "jobs.json");
   const deps: Omit<CronServiceDeps, "scheduler"> = {
@@ -144,8 +144,8 @@ async function enqueueForeground(text: string, signal: AbortSignal) {
 it.for(["next-heartbeat", "now"] as const)(
   "records an unadopted %s event as interrupted once across restart",
   async (wakeMode, { signal }) => {
-    await withAurotroneTestState(
-      { label: "cron-event-restart", env: { AUROTRONE_TEST_FAST: "0" } },
+    await withMaxTestState(
+      { label: "cron-event-restart", env: { MAX_TEST_FAST: "0" } },
       async (state) => {
         const queued = createDeferred();
         const { createService, history } = await prepareCronSessionFixture(state, {
@@ -232,8 +232,8 @@ it.for(["next-heartbeat", "now"] as const)(
 it("finishes a queued Cron event only after its adopted turn and transport settle", async ({
   signal,
 }) => {
-  await withAurotroneTestState(
-    { label: "cron-event-settlement", env: { AUROTRONE_TEST_FAST: "0" } },
+  await withMaxTestState(
+    { label: "cron-event-settlement", env: { MAX_TEST_FAST: "0" } },
     async (state) => {
       const onReplyCommitted = vi.fn();
       const { createService, history } = await prepareCronSessionFixture(state, {

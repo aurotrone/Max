@@ -111,7 +111,7 @@ if (tool === 'caffeinate') {
   process.execve(args[1], args.slice(1), process.env);
 }
 const env = process.env;
-const resources = ['HOME', 'CFFIXED_USER_HOME', 'TMPDIR', 'AUROTRONE_STATE_DIR', 'AUROTRONE_CONFIG_PATH'];
+const resources = ['HOME', 'CFFIXED_USER_HOME', 'TMPDIR', 'MAX_STATE_DIR', 'MAX_CONFIG_PATH'];
 const present = Object.fromEntries(resources.map(key => [key, !!env[key] && fs.existsSync(env[key])]));
 const cachePath = path.join(env.HOME, 'Library/Caches/org.swift.swiftpm/fixture-cache');
 const cache = fs.existsSync(cachePath) ? fs.readFileSync(cachePath, 'utf8') : null;
@@ -123,7 +123,7 @@ const keychain = settings.default && fs.existsSync(settings.default) ? JSON.pars
 fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({tool, args, env, present, cache, settings, keychain, pid: process.pid, ppid: process.ppid}) + '\\n');
 function awaitSignal(ownedKeychain) {
   process.on('SIGTERM', () => {
-    fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({tool: 'shutdown', resourcesPresent: fs.existsSync(env.HOME) && fs.existsSync(env.AUROTRONE_STATE_DIR), keychainPresent: !!ownedKeychain && fs.existsSync(ownedKeychain)}) + '\\n');
+    fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({tool: 'shutdown', resourcesPresent: fs.existsSync(env.HOME) && fs.existsSync(env.MAX_STATE_DIR), keychainPresent: !!ownedKeychain && fs.existsSync(ownedKeychain)}) + '\\n');
     process.exit(0);
   });
   console.log('fake-child-ready');
@@ -136,10 +136,10 @@ if (tool === 'security') {
   const owned = args.at(-1);
   assert.equal(path.dirname(owned), ownedKeychains);
   const operation = args[0];
-  if (operation === 'delete-keychain' && env.AUROTRONE_TEST_MENU_CAPTURE_DIR) {
-    const mode = env.AUROTRONE_PROFILE === 'default' ? 'default' : 'named';
+  if (operation === 'delete-keychain' && env.MAX_TEST_MENU_CAPTURE_DIR) {
+    const mode = env.MAX_PROFILE === 'default' ? 'default' : 'named';
     const name = mode === 'default' ? 'catalog' : 'thread-reasoning';
-    const image = path.join(env.AUROTRONE_TEST_MENU_CAPTURE_DIR, name + '-window.png');
+    const image = path.join(env.MAX_TEST_MENU_CAPTURE_DIR, name + '-window.png');
     if (fs.existsSync(image)) {
       const prefix = 'menu-' + mode + '-artifact-path=';
       const exported = fs.readFileSync(${JSON.stringify(path.join(root, "outputs"))}, 'utf8')
@@ -187,33 +187,33 @@ if (tool === 'git' && args[0] === 'diff' && args.includes('--name-only')) consol
 if (['xcrun', 'lldb', 'xctest', 'swiftpm-testing-helper'].includes(tool)) {
   throw new Error('Unexpected native tool invocation in the fake launcher fixture');
 }
-if ((tool === 'swift' && args[0] === 'test') || tool === 'AurotroneRecoveryTestHost') {
-  const appHost = tool === 'AurotroneRecoveryTestHost';
+if ((tool === 'swift' && args[0] === 'test') || tool === 'MaxRecoveryTestHost') {
+  const appHost = tool === 'MaxRecoveryTestHost';
   const filter = args[args.indexOf('--filter') + 1];
   const settingsProof = filter?.startsWith('MLXSettings');
-  if (settingsProof) assert.equal(fs.readFileSync(path.join(env.AUROTRONE_STATE_DIR, 'mlx-settings-stage'), 'utf8'), filter);
+  if (settingsProof) assert.equal(fs.readFileSync(path.join(env.MAX_STATE_DIR, 'mlx-settings-stage'), 'utf8'), filter);
   if (filter === 'MLXSettingsSeedProofTests') {
-    assert.ok(!fs.existsSync(env.AUROTRONE_CONFIG_PATH));
-    fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, '{"talk":{"provider":"mlx"},"actualStableWriterMetadata":true}');
-    fs.copyFileSync(env.AUROTRONE_CONFIG_PATH, path.join(env.AUROTRONE_STATE_DIR, 'stable-written-config.json'));
+    assert.ok(!fs.existsSync(env.MAX_CONFIG_PATH));
+    fs.writeFileSync(env.MAX_CONFIG_PATH, '{"talk":{"provider":"mlx"},"actualStableWriterMetadata":true}');
+    fs.copyFileSync(env.MAX_CONFIG_PATH, path.join(env.MAX_STATE_DIR, 'stable-written-config.json'));
   }
   if (filter === 'MLXSettingsConsumerProofTests') {
-    assert.deepEqual(fs.readFileSync(env.AUROTRONE_CONFIG_PATH), fs.readFileSync(path.join(env.AUROTRONE_STATE_DIR, 'stable-written-config.json')));
-    assert.ok(fs.existsSync(path.join(env.AUROTRONE_STATE_DIR, 'talk-config-response.json')));
+    assert.deepEqual(fs.readFileSync(env.MAX_CONFIG_PATH), fs.readFileSync(path.join(env.MAX_STATE_DIR, 'stable-written-config.json')));
+    assert.ok(fs.existsSync(path.join(env.MAX_STATE_DIR, 'talk-config-response.json')));
     if (${JSON.stringify(cleanupFailure)} === 'stage-write' && process.cwd() === ${JSON.stringify(workspace)}) {
-      const marker = path.join(env.AUROTRONE_STATE_DIR, 'mlx-settings-stage');
+      const marker = path.join(env.MAX_STATE_DIR, 'mlx-settings-stage');
       fs.unlinkSync(marker);
       fs.mkdirSync(marker);
     }
   }
   if (filter === 'MLXSettingsCleanupProofTests' && ${JSON.stringify(cleanupFailure)} === 'keychain-budget') fs.writeFileSync(${JSON.stringify(path.join(root, "cleanup-clock-exhausted"))}, 'owned fake clock');
-  if (!appHost && !settingsProof && env.AUROTRONE_TEST_MENU_CAPTURE_DIR) {
-    const name = env.AUROTRONE_PROFILE === 'default' ? 'catalog' : 'thread-reasoning';
+  if (!appHost && !settingsProof && env.MAX_TEST_MENU_CAPTURE_DIR) {
+    const name = env.MAX_PROFILE === 'default' ? 'catalog' : 'thread-reasoning';
     for (const suffix of ['-window.png', '-menu-42.png', '-capture-status.json']) {
-      fs.writeFileSync(path.join(env.AUROTRONE_TEST_MENU_CAPTURE_DIR, name + suffix), suffix.endsWith('.json') ? JSON.stringify({blockers: ['synthetic fixture, not visual proof']}) : 'synthetic-png-bytes');
+      fs.writeFileSync(path.join(env.MAX_TEST_MENU_CAPTURE_DIR, name + suffix), suffix.endsWith('.json') ? JSON.stringify({blockers: ['synthetic fixture, not visual proof']}) : 'synthetic-png-bytes');
     }
-    fs.writeFileSync(path.join(env.AUROTRONE_TEST_MENU_CAPTURE_DIR, 'unrelated.log'), 'must remain private');
-    fs.mkdirSync(path.join(env.AUROTRONE_TEST_MENU_CAPTURE_DIR, 'ignored-directory'));
+    fs.writeFileSync(path.join(env.MAX_TEST_MENU_CAPTURE_DIR, 'unrelated.log'), 'must remain private');
+    fs.mkdirSync(path.join(env.MAX_TEST_MENU_CAPTURE_DIR, 'ignored-directory'));
   }
   const eventPathIndex = args.indexOf('--event-stream-output-path');
   if (eventPathIndex !== -1) {
@@ -225,8 +225,8 @@ if ((tool === 'swift' && args[0] === 'test') || tool === 'AurotroneRecoveryTestH
       ? ${JSON.stringify(eventStream("runStarted"))} : ${JSON.stringify(eventReport)};
     if (report !== null) fs.writeFileSync(eventPath, appHost || settingsProof ? report.replaceAll('fixture/function', 'fixture/' + filter) : report);
   }
-  if (env.AUROTRONE_STATE_DIR !== ${JSON.stringify(path.join(root, "ambient-state"))}) {
-    fs.writeFileSync(path.join(env.AUROTRONE_STATE_DIR, 'child-owned'), 'fixture');
+  if (env.MAX_STATE_DIR !== ${JSON.stringify(path.join(root, "ambient-state"))}) {
+    fs.writeFileSync(path.join(env.MAX_STATE_DIR, 'child-owned'), 'fixture');
   }
   if (${JSON.stringify(waitForSignal)} === 'swift') awaitSignal(settings.default);
   else process.exit(0);
@@ -267,10 +267,10 @@ if ((tool === 'swift' && args[0] === 'test') || tool === 'AurotroneRecoveryTestH
     GITHUB_OUTPUT: path.join(root, "outputs"),
     HISTORICAL_TARGET: "false",
     SWIFT_TEST_EXECUTION: "serial",
-    AUROTRONE_PROFILE: "ambient-fixture",
-    AUROTRONE_STATE_DIR: path.join(root, "ambient-state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "ambient-config.json"),
-    AUROTRONE_GATEWAY_TOKEN: "synthetic-not-a-credential",
+    MAX_PROFILE: "ambient-fixture",
+    MAX_STATE_DIR: path.join(root, "ambient-state"),
+    MAX_CONFIG_PATH: path.join(root, "ambient-config.json"),
+    MAX_GATEWAY_TOKEN: "synthetic-not-a-credential",
     DEVELOPER_DIR: "/synthetic/Xcode.app/Contents/Developer",
     DYLD_FRAMEWORK_PATH: "/synthetic/frameworks",
     DYLD_LIBRARY_PATH: "/synthetic/libraries",
@@ -368,21 +368,21 @@ describe.skipIf(process.platform === "win32")("native test launch ownership", ()
         cleanupFailure,
       );
       const stable = path.join(f.env.RUNNER_TEMP, "stable-source");
-      const fixturePath = "apps/macos/Tests/AurotroneIPCTests/MLXSettingsUpgradeTests.swift";
+      const fixturePath = "apps/macos/Tests/MaxIPCTests/MLXSettingsUpgradeTests.swift";
       const producerPath = "test/helpers/macos-mlx-settings-producer.ts";
       const producer = `import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict';
-const token=process.env.AUROTRONE_MLX_SETTINGS_PRODUCER_TOKEN;
+const token=process.env.MAX_MLX_SETTINGS_PRODUCER_TOKEN;
 await new Promise((resolve,reject)=>{
   process.once('message',message=>{assert.deepEqual(message,{kind:'go',token});resolve();});
   process.send({kind:'ready',token},error=>{if(error)reject(error);});
 });
 const [raw,out]=process.argv.slice(2);
-assert.equal(raw,process.env.AUROTRONE_CONFIG_PATH);
-assert.deepEqual(fs.readFileSync(raw),fs.readFileSync(raw.replace('aurotrone.json','stable-written-config.json')));
+assert.equal(raw,process.env.MAX_CONFIG_PATH);
+assert.deepEqual(fs.readFileSync(raw),fs.readFileSync(raw.replace('max.json','stable-written-config.json')));
 fs.appendFileSync(${JSON.stringify(f.log)},JSON.stringify({tool:'producer',cwd:process.cwd(),env:process.env})+'\\n');
 if (${failCandidate} && process.cwd()===${JSON.stringify(f.workspace)}) {
   if (${JSON.stringify(cleanupFailure)} === 'stage-write') {
-    const marker = path.join(process.env.AUROTRONE_STATE_DIR, 'mlx-settings-stage');
+    const marker = path.join(process.env.MAX_STATE_DIR, 'mlx-settings-stage');
     fs.unlinkSync(marker); fs.mkdirSync(marker);
   }
   process.exit(41);
@@ -393,9 +393,9 @@ process.disconnect();`;
       const overlays: Record<string, string> = {};
       const originalManifest = read(path.join(repo, "apps/macos/Package.swift"));
       const focusedManifest = projectMlxSettingsManifest(originalManifest);
-      const originalDump = { targets: [{ name: "AurotroneIPCTests", sources: null }] };
+      const originalDump = { targets: [{ name: "MaxIPCTests", sources: null }] };
       const focusedDump = {
-        targets: [{ name: "AurotroneIPCTests", sources: ["MLXSettingsUpgradeTests.swift"] }],
+        targets: [{ name: "MaxIPCTests", sources: ["MLXSettingsUpgradeTests.swift"] }],
       };
       verifyMlxSettingsPackageProjection(originalDump, focusedDump);
       const hash = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -496,8 +496,8 @@ export async function runManagedCommand(options) {
           ? ["MLXSettingsCleanupProofTests"]
           : []),
       ]);
-      expect(new Set([...producers, ...swift].map((x) => x.env.AUROTRONE_PROFILE)).size).toBe(1);
-      expect(new Set([...producers, ...swift].map((x) => x.env.AUROTRONE_CONFIG_PATH)).size).toBe(1);
+      expect(new Set([...producers, ...swift].map((x) => x.env.MAX_PROFILE)).size).toBe(1);
+      expect(new Set([...producers, ...swift].map((x) => x.env.MAX_CONFIG_PATH)).size).toBe(1);
       expect(
         calls.filter((x) => x.tool === "security" && x.args[0] === "create-keychain"),
       ).toHaveLength(1);
@@ -575,7 +575,7 @@ export async function runManagedCommand(options) {
       fs.mkdirSync(path.join(contents, "MacOS"), { recursive: true });
       fs.copyFileSync(
         path.join(f.root, "bin/swift"),
-        path.join(contents, "MacOS/AurotroneRecoveryTestHost"),
+        path.join(contents, "MacOS/MaxRecoveryTestHost"),
       );
       const bundle = path.join(f.root, "compiled-tests");
       fs.writeFileSync(bundle, "synthetic compiled test bundle");
@@ -632,10 +632,10 @@ export async function runManagedCommand(options) {
       );
       expect(result.status, result.stderr).toBe(expected);
       const calls = f.calls();
-      const invoked = calls.filter((call) => call.tool === "AurotroneRecoveryTestHost");
+      const invoked = calls.filter((call) => call.tool === "MaxRecoveryTestHost");
       const home = invoked[0].env.HOME;
       const ownedRoot = path.dirname(invoked[0].env.TMPDIR);
-      const state = invoked[0].env.AUROTRONE_STATE_DIR;
+      const state = invoked[0].env.MAX_STATE_DIR;
       try {
         expect(invoked).toHaveLength(hosts);
         expect(home).toBe(fs.realpathSync(f.env.HOME));
@@ -645,9 +645,9 @@ export async function runManagedCommand(options) {
         );
         expect(invoked.every((call) => call.keychain?.locked === false)).toBe(true);
         expect(new Set(invoked.map((call) => call.env.HOME)).size).toBe(1);
-        expect(new Set(invoked.map((call) => call.env.AUROTRONE_PROFILE)).size).toBe(1);
-        expect(invoked[0].env.AUROTRONE_STATE_DIR).toBe(
-          path.join(home, `.aurotrone-${invoked[0].env.AUROTRONE_PROFILE}`),
+        expect(new Set(invoked.map((call) => call.env.MAX_PROFILE)).size).toBe(1);
+        expect(invoked[0].env.MAX_STATE_DIR).toBe(
+          path.join(home, `.max-${invoked[0].env.MAX_PROFILE}`),
         );
         expect(invoked.map((call) => call.args[call.args.indexOf("--filter") + 1])).toEqual(
           filters.slice(0, hosts),
@@ -709,10 +709,10 @@ export async function runManagedCommand(options) {
       const test = f.calls().find((call) => call.tool === "swift");
       expect(Number(read(path.join(f.root, "bin/caffeinate.pid")))).toBe(test.pid);
       const ownedRoot = path.dirname(test.env.HOME);
-      expect(test.env.AUROTRONE_PROFILE).toEqual(
+      expect(test.env.MAX_PROFILE).toEqual(
         mode === "default" ? "default" : expect.stringMatching(/^test-[a-z0-9-]+$/),
       );
-      expect(test.env.AUROTRONE_GATEWAY_TOKEN).toBeUndefined();
+      expect(test.env.MAX_GATEWAY_TOKEN).toBeUndefined();
       expect(test.env.CFFIXED_USER_HOME).toBe(test.env.HOME);
       expect(test.env).toMatchObject({
         RUNNER_TRACKING_ID: f.env.RUNNER_TRACKING_ID,
@@ -730,20 +730,20 @@ export async function runManagedCommand(options) {
         expect(call.ppid).toBe(test.ppid);
         expect(call.env).toEqual({
           ...test.env,
-          AUROTRONE_MANAGED_CLEANUP_PARENT: expect.stringMatching(
+          MAX_MANAGED_CLEANUP_PARENT: expect.stringMatching(
             new RegExp(
               `^${test.ppid}:3:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`,
               "u",
             ),
           ),
         });
-        const token = call.env.AUROTRONE_MANAGED_CLEANUP_PARENT.split(":")[2];
+        const token = call.env.MAX_MANAGED_CLEANUP_PARENT.split(":")[2];
         expect(tokens.has(token)).toBe(false);
         tokens.add(token);
       }
-      for (const key of ["HOME", "TMPDIR", "AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH"]) {
+      for (const key of ["HOME", "TMPDIR", "MAX_STATE_DIR", "MAX_CONFIG_PATH"]) {
         expect(test.env[key].startsWith(`${ownedRoot}/`)).toBe(true);
-        expect(test.present[key]).toBe(key !== "AUROTRONE_CONFIG_PATH");
+        expect(test.present[key]).toBe(key !== "MAX_CONFIG_PATH");
       }
       expect(test.cache).toBe("reusable build cache");
       expect(fs.existsSync(ownedRoot)).toBe(false);
@@ -824,7 +824,7 @@ export async function runManagedCommand(options) {
         if (tool === "swift") {
           const file = path.join(
             f.env.RUNNER_TEMP,
-            "aurotrone-native-test-logs",
+            "max-native-test-logs",
             `stall-${path.basename(ownedRoot)}.log`,
           );
           await expect

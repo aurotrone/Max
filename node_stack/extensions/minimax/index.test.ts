@@ -1,19 +1,19 @@
-import { streamSimpleAnthropic } from "@aurotrone/ai/internal/anthropic";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream, type Model } from "aurotrone/plugin-sdk/llm";
-import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { streamSimpleAnthropic } from "@max/ai/internal/anthropic";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream, type Model } from "max/plugin-sdk/llm";
+import type { ProviderCatalogContext } from "max/plugin-sdk/plugin-entry";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
   runProviderCatalog,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { MINIMAX_OAUTH_MARKER } from "aurotrone/plugin-sdk/provider-auth";
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { MINIMAX_OAUTH_MARKER } from "max/plugin-sdk/provider-auth";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
 import type {
   ModelProviderConfig,
   ProviderPlugin,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/provider-model-shared";
+import { makeAgentAssistantMessage } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import minimaxPlugin from "./index.js";
 import { MINIMAX_M3_DEFAULT_THINKING_LEVELS } from "./model-profiles/m3.generated.js";
@@ -339,7 +339,7 @@ describe("minimax provider hooks", () => {
       const profile = resolve?.({
         provider: "minimax",
         modelId: "MiniMax-M3",
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         modelProfileDefaultThinkingLevel: "adaptive",
       });
       expect(profile?.defaultLevel).toBe("adaptive");
@@ -353,7 +353,7 @@ describe("minimax provider hooks", () => {
         resolve?.({
           provider: "minimax",
           modelId: "MiniMax-M3",
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
           modelProfileDefaultThinkingLevel: "adaptive",
         }),
       ).toStrictEqual({
@@ -365,16 +365,16 @@ describe("minimax provider hooks", () => {
   });
 
   it.each([
-    ["minimax", "MiniMax-M3", "aurotrone", "adaptive"],
+    ["minimax", "MiniMax-M3", "max", "adaptive"],
     ["minimax", "MiniMax-M3", undefined, "adaptive"],
     ["minimax", "MiniMax-M3", "native-fixture", "adaptive"],
-    ["minimax-portal", "MiniMax-M3", "aurotrone", "adaptive"],
-    ["minimax-cn", "MiniMax-M3", "aurotrone", "adaptive"],
-    ["minimax", "minimax-m3", "aurotrone", "adaptive"],
-    ["minimax", "MiniMax-M3-preview", "aurotrone", "adaptive"],
-    ["minimax", "MiniMax-M3.1-Flash-Preview", "aurotrone", "max"],
-    ["minimax", "MiniMax-M3.1-Flash-Future", "aurotrone", "adaptive"],
-    ["minimax", "MiniMax-M3.2", "aurotrone", "adaptive"],
+    ["minimax-portal", "MiniMax-M3", "max", "adaptive"],
+    ["minimax-cn", "MiniMax-M3", "max", "adaptive"],
+    ["minimax", "minimax-m3", "max", "adaptive"],
+    ["minimax", "MiniMax-M3-preview", "max", "adaptive"],
+    ["minimax", "MiniMax-M3.1-Flash-Preview", "max", "max"],
+    ["minimax", "MiniMax-M3.1-Flash-Future", "max", "adaptive"],
+    ["minimax", "MiniMax-M3.2", "max", "adaptive"],
   ] as const)(
     "does not apply an off profile default to %s/%s on %s",
     (provider, modelId, agentRuntime, defaultLevel) => {
@@ -401,7 +401,7 @@ describe("minimax provider hooks", () => {
             resolve?.({
               provider: "minimax",
               modelId,
-              agentRuntime: "aurotrone",
+              agentRuntime: "max",
               modelProfileDefaultThinkingLevel: requestedDefaultLevel,
             }),
           ).toEqual({
@@ -421,9 +421,9 @@ describe("minimax provider hooks", () => {
   );
 
   it.each([
-    ["minimax-portal", "MiniMax-M3.1-Flash", "aurotrone", "max"],
-    ["minimax", "MiniMax-M3.1-Flash-Preview", "aurotrone", "max"],
-    ["minimax", "MiniMax-M3", "aurotrone", "adaptive"],
+    ["minimax-portal", "MiniMax-M3.1-Flash", "max", "max"],
+    ["minimax", "MiniMax-M3.1-Flash-Preview", "max", "max"],
+    ["minimax", "MiniMax-M3", "max", "adaptive"],
     ["minimax", "MiniMax-M3.1-Flash", "codex", "max"],
     ["minimax", "MiniMax-M3.1-Flash", undefined, "max"],
   ] as const)(
@@ -500,7 +500,7 @@ describe("minimax provider hooks", () => {
             : provider.resolveThinkingProfile?.({
                 provider: provider.id,
                 modelId,
-                agentRuntime: "aurotrone",
+                agentRuntime: "max",
                 modelProfileDefaultThinkingLevel: profileDefault,
               });
         const selectedThinkingLevel =
@@ -519,7 +519,7 @@ describe("minimax provider hooks", () => {
             maxTokens: modelMaxTokens,
             provider: provider.id,
             api:
-              hook === "wrapStreamFn" ? "anthropic-messages" : "aurotrone-provider-simple:synthetic",
+              hook === "wrapStreamFn" ? "anthropic-messages" : "max-provider-simple:synthetic",
           };
           let payload: unknown;
           const wrapped = provider[hook]?.({

@@ -1,6 +1,6 @@
-import { extractBalancedJsonPrefix, safeParseJson } from "@aurotrone/normalization-core";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { extractBalancedJsonPrefix, safeParseJson } from "@max/normalization-core";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import pLimit from "p-limit";
 import { z } from "zod";
 import { searchAuroHubSkills } from "../infra/aurohub-skills.js";
@@ -145,7 +145,7 @@ function officialCandidate(
   return {
     id,
     displayName: resolveOfficialExternalPluginLabel(entry),
-    summary: entry.description?.trim() || "Official Aurotrone plugin",
+    summary: entry.description?.trim() || "Official Max plugin",
     source,
   };
 }
@@ -249,7 +249,7 @@ function parseMatcherJson(text: string): unknown {
 
 function buildMatcherPrompt(groups: SetupAppCandidateGroup[]): string {
   return [
-    "Match installed applications to genuinely related Aurotrone plugins or skills.",
+    "Match installed applications to genuinely related Max plugins or skills.",
     "Reject coincidental substring, brand, or name overlaps.",
     "Use tier recommended for messaging-channel integrations; otherwise choose recommended or optional by usefulness.",
     "Give a reason of at most 12 words.",

@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import liquid from "./index.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 describe("Liquid provider setup", () => {
   it.each([undefined, "other/existing"])(
@@ -13,7 +13,7 @@ describe("Liquid provider setup", () => {
       expect(provider.catalog).toBeUndefined();
       expect(provider.auth).toHaveLength(1);
       const method = provider.auth[0]!;
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         ...(primary ? { agents: { defaults: { model: { primary } } } } : {}),
         auth: { profiles: { "liquid:manual": { provider: "liquid", mode: "api_key" } } },
         models: {

@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempWorkspace } from "@aurotrone/fs-safe/temp";
+import { withTempWorkspace } from "@max/fs-safe/temp";
 import {
   asNullableObjectRecord,
   asRecord,
   isRecord,
-} from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   gt as gtSemver,
   satisfies as satisfiesSemver,
@@ -27,7 +27,7 @@ import {
   resolveNpmJsonEntries,
   type NpmSpecResolution,
 } from "./npm-registry-spec.js";
-import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "./tmp-max-dir.js";
 
 export function formatNpmCommandFailureOutput(result: SpawnResult): string {
   const detail = result.stderr.trim() || result.stdout.trim();
@@ -63,7 +63,7 @@ async function runNpmMetadataCommand(
   args: readonly string[],
   options: { timeoutMs: number; signal?: AbortSignal; killProcessTree?: boolean },
 ): Promise<SpawnResult> {
-  return await withInstallWorkspace("aurotrone-npm-metadata-", async (cwd) => {
+  return await withInstallWorkspace("max-npm-metadata-", async (cwd) => {
     await fs.writeFile(path.join(cwd, "package.json"), "{}\n", "utf-8");
     return await runCommandWithTimeout(resolveNpmCommand(args), {
       ...options,
@@ -145,7 +145,7 @@ export function normalizeNpmViewMetadata(value: unknown, spec: string): NpmSpecR
     integrity:
       normalizeOptionalString(entry["dist.integrity"]) ?? normalizeOptionalString(dist.integrity),
     shasum: normalizeOptionalString(entry["dist.shasum"]) ?? normalizeOptionalString(dist.shasum),
-    ...(isRecord(entry.aurotrone) ? { packageAurotrone: entry.aurotrone } : {}),
+    ...(isRecord(entry.max) ? { packageMax: entry.max } : {}),
   };
 }
 
@@ -165,7 +165,7 @@ export async function resolveNpmSpecMetadata(params: {
     }
 > {
   const res = await runNpmMetadataCommand(
-    ["view", params.spec, "name", "version", "dist.integrity", "dist.shasum", "aurotrone", "--json"],
+    ["view", params.spec, "name", "version", "dist.integrity", "dist.shasum", "max", "--json"],
     {
       timeoutMs: Math.max(params.timeoutMs ?? 60_000, 60_000),
       signal: params.signal,
@@ -177,7 +177,7 @@ export async function resolveNpmSpecMetadata(params: {
     if (parseNpmErrorCode(raw) === "E404") {
       return {
         ok: false,
-        error: `Package not found on npm: ${params.spec}. See https://docs.aurotrone.ai/tools/plugin for installable plugins.`,
+        error: `Package not found on npm: ${params.spec}. See https://docs.max.ai/tools/plugin for installable plugins.`,
       };
     }
     return { ok: false, error: `npm view failed: ${raw}`, category: "metadata-env" };
@@ -210,7 +210,7 @@ export async function withInstallWorkspace<T>(
   prefix: string,
   fn: (tmpDir: string) => Promise<T>,
 ): Promise<T> {
-  const rootDir = resolvePreferredAurotroneTmpDir();
+  const rootDir = resolvePreferredMaxTmpDir();
   return await withTempWorkspace({ rootDir, prefix }, async (tmp) => fn(tmp.dir));
 }
 
@@ -334,7 +334,7 @@ export async function packNpmSpecToArchive(params: {
     if (parseNpmErrorCode(raw) === "E404") {
       return {
         ok: false,
-        error: `Package not found on npm: ${params.spec}. See https://docs.aurotrone.ai/tools/plugin for installable plugins.`,
+        error: `Package not found on npm: ${params.spec}. See https://docs.max.ai/tools/plugin for installable plugins.`,
       };
     }
     return { ok: false, error: `npm pack failed: ${raw}` };

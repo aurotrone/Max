@@ -2,19 +2,19 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
-import { createStructuredOutboundPayloadPlan } from "aurotrone/plugin-sdk/channel-outbound";
-import { closeQaRuntimeStores } from "aurotrone/plugin-sdk/qa-runtime";
-import { dispatchReplyWithBufferedBlockDispatcher as dispatchThroughSharedOwner } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
-import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
-import type * as SessionStoreRuntime from "aurotrone/plugin-sdk/session-store-runtime";
-import { patchSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import type * as SessionTranscriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
+import { createStructuredOutboundPayloadPlan } from "max/plugin-sdk/channel-outbound";
+import { closeQaRuntimeStores } from "max/plugin-sdk/qa-runtime";
+import { dispatchReplyWithBufferedBlockDispatcher as dispatchThroughSharedOwner } from "max/plugin-sdk/reply-dispatch-runtime";
+import { setReplyPayloadMetadata } from "max/plugin-sdk/reply-payload-testing";
+import type * as SessionStoreRuntime from "max/plugin-sdk/session-store-runtime";
+import { patchSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import type * as SessionTranscriptRuntime from "max/plugin-sdk/session-transcript-runtime";
 import {
   drainSessionDiskBudgetWorkers,
   withSessionHistoryBudgetSweepsForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { makeAgentAssistantMessage } from "max/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import {
   appendAssistantMirrorMessageByIdentity,
@@ -54,7 +54,7 @@ async function transcriptFixture(sessionId: string) {
   const scope = sessionScope(root, sessionId);
   const entry = { sessionId, updatedAt: Date.now() };
   const transcript = await vi.importActual<typeof SessionTranscriptRuntime>(
-    "aurotrone/plugin-sdk/session-transcript-runtime",
+    "max/plugin-sdk/session-transcript-runtime",
   );
   readLatestAssistantTextByIdentity.mockImplementation(
     transcript.readLatestAssistantTextByIdentity,
@@ -92,7 +92,7 @@ describeTelegramDispatch("dispatchTelegramMessage transcript delivery", () => {
         sessionKey: "agent:default:telegram:direct:999",
       };
       const store = await vi.importActual<typeof SessionStoreRuntime>(
-        "aurotrone/plugin-sdk/session-store-runtime",
+        "max/plugin-sdk/session-store-runtime",
       );
       const actualDraft = await vi.importActual<typeof TelegramDraft>("./draft-stream.js");
       const actualDelivery = await vi.importActual<typeof TelegramDelivery>(
@@ -153,7 +153,7 @@ describeTelegramDispatch("dispatchTelegramMessage transcript delivery", () => {
           const runId = `run-${sourceMessageIds.length}`;
           replyOptions?.onPreparedAgentRunStart?.({ runId, transcriptStart: null });
           const manager = SessionManager.open(scope, root);
-          const sourceAssistant = { ...assistant("Final answer"), __aurotrone: { runId } };
+          const sourceAssistant = { ...assistant("Final answer"), __max: { runId } };
           sourceMessageIds.push(manager.appendMessage(sourceAssistant));
           manager.appendMessage(user("Queued input"));
           await dispatcherOptions.deliver({ text: "Final answer" }, { kind: "final" });
@@ -222,7 +222,7 @@ describeTelegramDispatch("dispatchTelegramMessage transcript delivery", () => {
           expect(mirrors[0]?.idempotencyKey).not.toBe(mirrors[1]?.idempotencyKey);
           expect(mirrors.map(({ message }) => message)).toMatchObject(
             sourceMessageIds.map((sourceAssistantMessageId) => ({
-              aurotroneDeliveryMirror: { sourceAssistantMessageId },
+              maxDeliveryMirror: { sourceAssistantMessageId },
             })),
           );
         } else {
@@ -272,7 +272,7 @@ describeTelegramDispatch("dispatchTelegramMessage transcript delivery", () => {
           manager.appendMessage({
             ...assistant(`${fullText} [[reply_to:999]] [[audio_as_voice]]`),
             timestamp: Date.now(),
-            aurotroneDelivery: { mediaUrls: [recordedMedia] },
+            maxDelivery: { mediaUrls: [recordedMedia] },
           });
           const payload = setReplyPayloadMetadata(
             {

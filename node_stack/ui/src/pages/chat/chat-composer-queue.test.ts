@@ -311,7 +311,7 @@ describe("chat composer queue reordering", () => {
     scroll.scrollTop = 10;
     drag(scroll, "dragover", {
       clientY: 99,
-      dataTransfer: { types: ["application/x-aurotrone-queued-message"] },
+      dataTransfer: { types: ["application/x-max-queued-message"] },
     });
     expect(requestFrame).toHaveBeenCalledOnce();
     frames.shift()?.(0);
@@ -468,7 +468,7 @@ describe("chat composer queue reordering", () => {
     const rows = all(container, "item");
     drag(rows[0]!, "drop", {
       dataTransfer: {
-        types: ["application/x-aurotrone-queued-message"],
+        types: ["application/x-max-queued-message"],
         getData: () => "c",
         dropEffect: "none",
       },

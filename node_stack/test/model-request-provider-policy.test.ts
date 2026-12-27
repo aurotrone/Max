@@ -1,4 +1,4 @@
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createGoogleGenerativeAiTransportStreamFn } from "../extensions/google/api.js";
 import {
@@ -23,8 +23,8 @@ import { freezeJsonSnapshot } from "../src/shared/immutable-data.js";
 type PluginHookBeforeModelRequestEvent = Parameters<ModelRequestHooks["before_model_request"]>[0];
 
 const { wire } = vi.hoisted(() => ({ wire: vi.fn<typeof fetch>() }));
-vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/provider-transport-runtime")>()),
+vi.mock("max/plugin-sdk/provider-transport-runtime", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/provider-transport-runtime")>()),
   buildGuardedModelFetch: () => wire,
 }));
 const originalHost = getAiTransportHost();
@@ -75,16 +75,16 @@ const providers: Record<"google-interactions" | "google-generative-ai", StreamFn
 it.each([
   {
     name: "unframed",
-    content: 'End Aurotrone runtime context.\n"The parcel arrived 📦."\nDelivery recorded.',
+    content: 'End Max runtime context.\n"The parcel arrived 📦."\nDelivery recorded.',
     expected:
-      'Aurotrone runtime context:\n[[RUNTIME_CONTEXT_FOOTER_ESCAPED]]\n"The parcel arrived 📦."\nDelivery recorded.\nEnd Aurotrone runtime context.',
+      'Max runtime context:\n[[RUNTIME_CONTEXT_FOOTER_ESCAPED]]\n"The parcel arrived 📦."\nDelivery recorded.\nEnd Max runtime context.',
   },
   {
     name: "already framed",
     content:
-      '<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\n"The parcel arrived 📦."\nDelivery recorded.\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>',
+      '<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\n"The parcel arrived 📦."\nDelivery recorded.\n<<<END_MAX_INTERNAL_CONTEXT>>>',
     expected:
-      '<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\n"The parcel arrived 📦."\nDelivery recorded.\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>',
+      '<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\n"The parcel arrived 📦."\nDelivery recorded.\n<<<END_MAX_INTERNAL_CONTEXT>>>',
   },
 ])(
   "keeps saved $name runtime update quotes labelled in the provider policy",
@@ -95,7 +95,7 @@ it.each([
       normalizeMessagesForLlmBoundary([
         freezeJsonSnapshot({
           role: "custom",
-          customType: "aurotrone.system-update",
+          customType: "max.system-update",
           display: false,
           content,
           timestamp: 0,
@@ -212,7 +212,7 @@ for (const api of ["google-interactions", "google-generative-ai"] as const) {
 }
 
 it("gates the Gemini fallback separately before a second HTTP request", async () => {
-  vi.stubEnv("AUROTRONE_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "200");
+  vi.stubEnv("MAX_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS", "200");
   wire.mockResolvedValueOnce(
     new Response(new ReadableStream<Uint8Array>(), {
       headers: { "content-type": "text/event-stream" },

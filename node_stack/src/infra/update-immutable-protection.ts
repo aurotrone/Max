@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import { fingerprintConfigSnapshotAuthoredConfigReadOnlySync } from "../config/config-journal-snapshot.js";
 import { hashConfigRaw, parseConfigJson5 } from "../config/io.read-helpers.js";
 import {
@@ -9,7 +9,7 @@ import {
   captureConfigFileWritePathProof,
   resolveConfigStatMetadata,
 } from "../config/io.write-safety.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { sha256Hex } from "./crypto-digest.js";
 import { readDatabasePathIdentitySync } from "./sqlite-worker-identity.js";
 import {
@@ -151,11 +151,11 @@ export async function captureImmutableProtection(
 ): Promise<ImmutableProtectionSnapshot> {
   const env = {
     ...params.env,
-    AUROTRONE_STATE_DIR: params.stateDir,
-    AUROTRONE_CONFIG_PATH: params.configPath,
+    MAX_STATE_DIR: params.stateDir,
+    MAX_CONFIG_PATH: params.configPath,
   };
   params.assertCurrent();
-  const statePath = resolveAurotroneStateSqlitePath(env);
+  const statePath = resolveMaxStateSqlitePath(env);
   const state = readDatabasePathIdentitySync(statePath);
   const stateIdentity = fileIdentity(state.canonicalPath);
   const { captureUpdateConfigSnapshot } =

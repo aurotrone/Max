@@ -3,32 +3,32 @@ summary: "CLI reference for listing, importing, archiving, deleting, and maintai
 read_when:
   - You want to list stored sessions and see recent activity
   - You want to archive or delete sessions from a headless Gateway
-  - You want to preserve native tool transcripts in Aurotrone
+  - You want to preserve native tool transcripts in Max
 title: "Sessions"
 ---
 
-# `aurotrone sessions`
+# `max sessions`
 
 List stored conversation sessions.
 
 Session lists are not channel/provider liveness checks. They show persisted
 conversation rows from session stores. A quiet Discord, Slack, Telegram, or
 other channel can reconnect successfully without creating a new session row
-until a message is processed. Use `aurotrone channels status --probe`,
-`aurotrone status --deep`, or `aurotrone health --verbose` when you need live
+until a message is processed. Use `max channels status --probe`,
+`max status --deep`, or `max health --verbose` when you need live
 channel connectivity.
 
 ```bash
-aurotrone sessions
-aurotrone sessions --agent work
-aurotrone sessions --all-agents
-aurotrone sessions --active 120
-aurotrone sessions --limit 25
-aurotrone sessions --store ./tmp/sessions.json
-aurotrone sessions --json
+max sessions
+max sessions --agent work
+max sessions --all-agents
+max sessions --active 120
+max sessions --limit 25
+max sessions --store ./tmp/sessions.json
+max sessions --json
 ```
 
-`aurotrone sessions list` accepts the same flags as `aurotrone sessions`.
+`max sessions list` accepts the same flags as `max sessions`.
 
 Tables wrap model names and flags, align Unicode keys, and shorten long keys in
 the middle. Use `--json` for complete keys.
@@ -60,7 +60,7 @@ Flags:
 | `--verbose`          | Verbose logging.                                                    |
 
 `--store` accepts the documented legacy selector form, including `sessions.json`
-and suffixless custom selectors. Aurotrone resolves that selector to its physical
+and suffixless custom selectors. Max resolves that selector to its physical
 SQLite target, verifies the target exists and is usable, and reports the physical
 path it actually read. Combine it with `--agent <id>` when you must select the
 configured agent that owns the store.
@@ -71,7 +71,7 @@ Human-readable store headers escape terminal controls in paths. JSON output keep
 and use the standard [CLI JSON failure envelope](/cli#json-failures) when `--json`
 is set.
 
-`aurotrone sessions` and the Gateway `sessions.list` RPC are bounded by default
+`max sessions` and the Gateway `sessions.list` RPC are bounded by default
 so large long-lived stores cannot monopolize the CLI process or Gateway event
 loop. The CLI returns the newest 100 sessions by default; pass `--limit <n>`
 for a smaller/larger window or `--limit all` when you intentionally need the
@@ -93,7 +93,7 @@ configured agent roots or a templated `session.store` root. Legacy selector
 paths must resolve inside the agent root; symlinks and out-of-root paths are
 skipped.
 
-`aurotrone sessions --all-agents --json` (selected session fields):
+`max sessions --all-agents --json` (selected session fields):
 
 `modelProvider` identifies the provider, and `model` contains that provider's model ID.
 Model IDs can contain slashes.
@@ -102,8 +102,8 @@ Model IDs can contain slashes.
 {
   "path": null,
   "stores": [
-    { "agentId": "main", "path": "/home/user/.aurotrone/agents/main/agent/aurotrone-agent.sqlite" },
-    { "agentId": "work", "path": "/home/user/.aurotrone/agents/work/agent/aurotrone-agent.sqlite" }
+    { "agentId": "main", "path": "/home/user/.max/agents/main/agent/max-agent.sqlite" },
+    { "agentId": "work", "path": "/home/user/.max/agents/work/agent/max-agent.sqlite" }
   ],
   "allAgents": true,
   "count": 2,
@@ -134,12 +134,12 @@ Preserve native session catalog transcripts in the running Gateway's durable
 session store:
 
 ```bash
-aurotrone sessions import claude <thread-id>
-aurotrone sessions import codex <thread-id> --source-home <home-id>
-aurotrone sessions import claude <thread-id> --host <host-id> --agent work
-aurotrone sessions import --all --json
-aurotrone sessions import --all --catalog claude --limit 20 --dry-run
-aurotrone sessions import --all --host <host-id>
+max sessions import claude <thread-id>
+max sessions import codex <thread-id> --source-home <home-id>
+max sessions import claude <thread-id> --host <host-id> --agent work
+max sessions import --all --json
+max sessions import --all --catalog claude --limit 20 --dry-run
+max sessions import --all --host <host-id>
 ```
 
 The catalog IDs for Claude Code and Codex are `claude` and `codex`. Other
@@ -152,7 +152,7 @@ home. `--agent` chooses
 the destination agent. Imports support Gateway-local, paired-node, macOS app,
 and Linux app sources that the caller may read.
 
-Import creates an ordinary Aurotrone session containing untrusted reference
+Import creates an ordinary Max session containing untrusted reference
 material. Imported copies start as [drafts](/concepts/multi-user#drafts), visible
 only to their creator and Gateway admins. Publish the copy through the session
 sharing controls to share it; re-importing preserves its current visibility.
@@ -187,11 +187,11 @@ Successful results include the source locator, `status`, `sessionKey`,
 Archive one or more sessions through the running Gateway:
 
 ```bash
-aurotrone sessions archive "agent:main:scratch-1"
-aurotrone sessions archive "agent:main:scratch-1" "agent:main:scratch-2"
-aurotrone sessions archive "agent:work:scratch-1" --agent work
-aurotrone sessions archive "agent:main:scratch-1" --dry-run
-aurotrone sessions archive "agent:main:scratch-1" --json
+max sessions archive "agent:main:scratch-1"
+max sessions archive "agent:main:scratch-1" "agent:main:scratch-2"
+max sessions archive "agent:work:scratch-1" --agent work
+max sessions archive "agent:main:scratch-1" --dry-run
+max sessions archive "agent:main:scratch-1" --json
 ```
 
 Archive uses the same `sessions.patch` lifecycle operation as the Control UI.
@@ -208,7 +208,7 @@ If a reply, terminal, or worker cannot finish stopping, Archive reports the
 blocker and leaves the session and its saved files available. Follow the
 recovery step in the error before archiving again. A Gateway administrator can
 use the reported run or claim ID to look up the stalled cleanup in
-[`aurotrone logs`](/cli/logs).
+[`max logs`](/cli/logs).
 
 Archive reasons are assigned automatically and displayed as human-readable text
 in the Control UI. Explicit archive commands record `manual`; maintenance-owned
@@ -222,11 +222,11 @@ after cheaper cleanup tiers are exhausted.
 Delete one or more sessions through the running Gateway:
 
 ```bash
-aurotrone sessions delete "agent:main:scratch-1"
-aurotrone sessions delete "agent:main:scratch-1" "agent:main:scratch-2" --yes
-aurotrone sessions delete "agent:work:scratch-1" --agent work --yes
-aurotrone sessions delete "agent:main:scratch-1" --dry-run
-aurotrone sessions delete "agent:main:scratch-1" --yes --json
+max sessions delete "agent:main:scratch-1"
+max sessions delete "agent:main:scratch-1" "agent:main:scratch-2" --yes
+max sessions delete "agent:work:scratch-1" --agent work --yes
+max sessions delete "agent:main:scratch-1" --dry-run
+max sessions delete "agent:main:scratch-1" --yes --json
 ```
 
 Repeated keys are processed once, in first-occurrence order, after surrounding
@@ -251,15 +251,15 @@ transcript generations, session-owned runtime state, bindings, boards, and
 other lifecycle artifacts. For ordinary transcripts that are not already in a
 cold file, it retains a verified `*.jsonl.deleted.<timestamp>.<generation>`
 archive, with a `.zst` suffix when compressed. If the session ID is long or
-cannot be used in a Windows filename, Aurotrone uses a hash in the filename
+cannot be used in a Windows filename, Max uses a hash in the filename
 and keeps the original ID in the session database. A retry can reuse a file
 that an earlier version wrote if its name works on the current system.
-Aurotrone checks the file's contents before marking the export complete.
+Max checks the file's contents before marking the export complete.
 
 For file-backed cold transcripts, deletion does not read or copy the payload. The
 original files remain in `cold/` for backups already in progress. Ordinary
 archive retention does not remove them;
-`aurotrone reset --scope config+creds+sessions` can list and remove the original
+`max reset --scope config+creds+sessions` can list and remove the original
 store's retained cold files. Files still referenced by a
 sibling store remain available there. A restored database cannot
 use copied reset records to remove the source store's files. If reset cannot
@@ -267,7 +267,7 @@ read a neighboring database to check ownership, it keeps the cold files and
 reports which database needs attention before retrying.
 Incognito transcripts are removed without an archive. Retained deleted-session archives can remain
 eligible for memory search. To remove indexed memories, run
-`aurotrone memory forget --agent <agent-id> --session <id-or-key>` on the Gateway
+`max memory forget --agent <agent-id> --session <id-or-key>` on the Gateway
 host or container using that Gateway's state and configuration. Select the agent
 that owned the deleted session, including for `global` keys. Memory cleanup runs
 locally; deleting through `--url` or a configured remote Gateway does not forward
@@ -322,7 +322,7 @@ Example mixed-result JSON:
       "key": "agent:main:missing",
       "ok": false,
       "status": "not_found",
-      "error": "Session not found. Run aurotrone sessions list --json to choose a valid key."
+      "error": "Session not found. Run max sessions list --json to choose a valid key."
     }
   ]
 }
@@ -331,14 +331,14 @@ Example mixed-result JSON:
 ## Tail trajectory progress
 
 ```bash
-aurotrone sessions tail
-aurotrone sessions tail --follow
-aurotrone sessions tail --session-key "agent:main:telegram:direct:123" --tail 25
-aurotrone sessions --agent work tail --follow
-aurotrone sessions --all-agents tail --follow
+max sessions tail
+max sessions tail --follow
+max sessions tail --session-key "agent:main:telegram:direct:123" --tail 25
+max sessions --agent work tail --follow
+max sessions --all-agents tail --follow
 ```
 
-`aurotrone sessions tail` renders recent runtime trajectory events as compact
+`max sessions tail` renders recent runtime trajectory events as compact
 progress lines. Without `--session-key`, it asks the configured Gateway for
 running sessions and tails matching local sessions first, then falls back to
 the most recently active stored session. If the Gateway is unreachable, it prints
@@ -372,13 +372,13 @@ show `done`.
 ## Export a trajectory bundle
 
 ```bash
-aurotrone sessions export-trajectory --session-key "agent:main:telegram:direct:123" --workspace .
-aurotrone sessions export-trajectory --session-key "agent:main:telegram:direct:123" --output bug-123 --json
+max sessions export-trajectory --session-key "agent:main:telegram:direct:123" --workspace .
+max sessions export-trajectory --session-key "agent:main:telegram:direct:123" --output bug-123 --json
 ```
 
 This is the command path used by the `/export-trajectory` slash command after
 the owner approves the exec request. The output directory is always resolved
-inside `.aurotrone/trajectory-exports/` under the selected workspace.
+inside `.max/trajectory-exports/` under the selected workspace.
 Nonblank `--output` names preserve leading and trailing whitespace.
 The file list in text and JSON output reports only artifacts written to the bundle.
 
@@ -396,19 +396,19 @@ without `--store` to use the Gateway, or stop the Gateway and other owners first
 Dry-run previews remain available while the Gateway is running:
 
 ```bash
-aurotrone sessions cleanup --dry-run
-aurotrone sessions cleanup --agent work --dry-run
-aurotrone sessions cleanup --all-agents --dry-run
-aurotrone sessions cleanup --enforce
-aurotrone sessions cleanup --enforce --active-key "agent:main:telegram:direct:123"
-aurotrone sessions cleanup --dry-run --fix-dm-scope
-aurotrone sessions cleanup --json
+max sessions cleanup --dry-run
+max sessions cleanup --agent work --dry-run
+max sessions cleanup --all-agents --dry-run
+max sessions cleanup --enforce
+max sessions cleanup --enforce --active-key "agent:main:telegram:direct:123"
+max sessions cleanup --dry-run --fix-dm-scope
+max sessions cleanup --json
 ```
 
-`aurotrone sessions cleanup` uses `session.maintenance` settings from config
+`max sessions cleanup` uses `session.maintenance` settings from config
 ([Configuration reference](/gateway/config-agents/sessions#session)):
 
-- Scope note: `aurotrone sessions cleanup` maintains session stores,
+- Scope note: `max sessions cleanup` maintains session stores,
   transcripts, trajectory rows, and legacy trajectory sidecars. It does not
   prune cron run history. Cron retains terminal run history for 7
   days (`lost` rows for 24 hours) and enforces the newest 2000 rows per job and
@@ -466,13 +466,13 @@ legacy store selector.
 
 Automatic offline fallback applies only when the configured local Gateway cannot
 be reached before connecting. A failed remote Gateway connection or
-`AUROTRONE_GATEWAY_URL` override exits with an error and leaves local stores alone,
+`MAX_GATEWAY_URL` override exits with an error and leaves local stores alone,
 including when the selected URL uses a loopback SSH tunnel. Restore the remote
 connection or use `--store <path>` to explicitly select a local store.
 
 When the selected store's parent directory is named `agent`, transcript artifacts
 live in the sibling `sessions` directory. This also applies to custom paths:
-`/backup/agent/sessions.json` selects `/backup/agent/aurotrone-agent.sqlite`, whose
+`/backup/agent/sessions.json` selects `/backup/agent/max-agent.sqlite`, whose
 archives live in `/backup/sessions`. Cleanup measures and prunes that same artifact
 directory whether you select the legacy path or the SQLite file.
 
@@ -491,7 +491,7 @@ other eligible files. SQLite archive pruning stops after a deletion
 error to retain its database recovery copy. If usage stays above the target,
 check filesystem permissions and retry after resolving the deletion failure.
 
-`aurotrone sessions cleanup --all-agents --dry-run --json`:
+`max sessions cleanup --all-agents --dry-run --json`:
 
 ```json
 {
@@ -501,7 +501,7 @@ check filesystem permissions and retry after resolving the deletion failure.
   "stores": [
     {
       "agentId": "main",
-      "storePath": "/home/user/.aurotrone/agents/main/agent/aurotrone-agent.sqlite",
+      "storePath": "/home/user/.max/agents/main/agent/max-agent.sqlite",
       "beforeCount": 120,
       "afterCount": 80,
       "missing": 0,
@@ -511,7 +511,7 @@ check filesystem permissions and retry after resolving the deletion failure.
     },
     {
       "agentId": "work",
-      "storePath": "/home/user/.aurotrone/agents/work/agent/aurotrone-agent.sqlite",
+      "storePath": "/home/user/.max/agents/work/agent/max-agent.sqlite",
       "beforeCount": 18,
       "afterCount": 18,
       "missing": 0,
@@ -532,7 +532,7 @@ data. Preserve the agent ID, directory layout, and relevant session artifacts
 when preparing the copy. Use ordinary copied files, not symlinks or hard links
 to live state.
 
-Prepare `aurotrone.json` inside the copy with the maintenance settings you want
+Prepare `max.json` inside the copy with the maintenance settings you want
 to test and the copied agent's configuration. Keep its paths and plugin
 configuration isolated from the live installation. The following example
 selects the copied `main` agent database explicitly; adjust the directory and
@@ -540,11 +540,11 @@ agent ID to match your copy:
 
 ```bash
 (
-  export AUROTRONE_STATE_DIR="$HOME/aurotrone-state-copy"
-  export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
-  copied_db="$AUROTRONE_STATE_DIR/agents/main/agent/aurotrone-agent.sqlite"
+  export MAX_STATE_DIR="$HOME/max-state-copy"
+  export MAX_CONFIG_PATH="$MAX_STATE_DIR/max.json"
+  copied_db="$MAX_STATE_DIR/agents/main/agent/max-agent.sqlite"
 
-  aurotrone sessions cleanup --store "$copied_db" --dry-run --json
+  max sessions cleanup --store "$copied_db" --dry-run --json
 )
 ```
 
@@ -552,16 +552,16 @@ Review the preview, then apply cleanup and compact the copied database:
 
 ```bash
 (
-  export AUROTRONE_STATE_DIR="$HOME/aurotrone-state-copy"
-  export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
-  copied_db="$AUROTRONE_STATE_DIR/agents/main/agent/aurotrone-agent.sqlite"
+  export MAX_STATE_DIR="$HOME/max-state-copy"
+  export MAX_CONFIG_PATH="$MAX_STATE_DIR/max.json"
+  copied_db="$MAX_STATE_DIR/agents/main/agent/max-agent.sqlite"
 
-  aurotrone sessions cleanup --store "$copied_db" --enforce --json
-  aurotrone doctor --session-sqlite compact --session-sqlite-agent main --session-sqlite-store "$copied_db" --json
+  max sessions cleanup --store "$copied_db" --enforce --json
+  max doctor --session-sqlite compact --session-sqlite-agent main --session-sqlite-store "$copied_db" --json
 )
 ```
 
-Explicit `--store` cleanup stays local. Destructive cleanup and Doctor require their targets inside `AUROTRONE_STATE_DIR`
+Explicit `--store` cleanup stays local. Destructive cleanup and Doctor require their targets inside `MAX_STATE_DIR`
 and exclusive ownership of that state directory; the live Gateway can continue using
 its separate original state. Set `--session-sqlite-agent` to the copied database's
 owner; an explicit Doctor store selector otherwise defaults to `main`.
@@ -578,14 +578,14 @@ for the archive ownership and protection rules.
 
 ## Compact a session
 
-Reclaim context budget for a wedged or oversized session. `aurotrone sessions
+Reclaim context budget for a wedged or oversized session. `max sessions
 compact <key>` is the first-class wrapper around the `sessions.compact`
 Gateway RPC and requires a running Gateway.
 
 ```bash
-aurotrone sessions compact "agent:main:main"
-aurotrone sessions compact "agent:main:main" --max-lines 200
-aurotrone sessions compact "agent:work:main" --agent work --json
+max sessions compact "agent:main:main"
+max sessions compact "agent:main:main" --max-lines 200
+max sessions compact "agent:work:main" --agent work --json
 ```
 
 - Without `--max-lines`, the Gateway LLM-summarizes the transcript. The CLI
@@ -609,7 +609,7 @@ A missing session is an error in both modes. An existing session with no history
 or nothing to truncate remains an explicit no-op.
 
 <Note>
-`aurotrone agent --message '/compact ...'` is **not** a compaction path. Slash
+`max agent --message '/compact ...'` is **not** a compaction path. Slash
 commands from the CLI are rejected by the authorized-sender check; that
 invocation exits non-zero with guidance pointing here instead of silently
 no-opping.
@@ -617,7 +617,7 @@ no-opping.
 
 ### sessions.compact RPC
 
-`aurotrone gateway call sessions.compact --params '<json>'` accepts:
+`max gateway call sessions.compact --params '<json>'` accepts:
 
 | Field      | Type        | Required | Description                                                |
 | ---------- | ----------- | -------- | ---------------------------------------------------------- |
@@ -653,5 +653,5 @@ Example truncate response (`--max-lines 200`):
 - [Session management](/concepts/session)
 - [Compaction](/concepts/compaction)
 - [CLI reference](/cli)
-- [`aurotrone resume`](/cli/resume) — attach the TUI to a recent Gateway session
+- [`max resume`](/cli/resume) — attach the TUI to a recent Gateway session
 - [Cloud Workers](/gateway/cloud-workers) — sessions hosted on remote workers

@@ -38,9 +38,9 @@ const stateDir = path.join(root, "state");
 fs.mkdirSync(path.join(root, "home"), { recursive: true });
 fs.mkdirSync(stateDir, { recursive: true });
 process.env.HOME = path.join(root, "home");
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
-fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH, '{"plugins":{"enabled":false}}');
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_CONFIG_PATH = path.join(stateDir, "max.json");
+fs.writeFileSync(process.env.MAX_CONFIG_PATH, '{"plugins":{"enabled":false}}');
 
 const { createStoppedSqliteSnapshot }: typeof import("../../src/infra/sqlite-snapshot.js") =
   await import(pathToFileURL(path.join(sourceRoot, "src/infra/sqlite-snapshot.ts")).href);
@@ -59,7 +59,7 @@ const paths: string[] = [];
 for (let index = 0; index < 8; index += 1) {
   const directory = path.join(stateDir, "agents", `agent-${index}`, "agent");
   fs.mkdirSync(directory, { recursive: true });
-  const pathname = path.join(directory, "aurotrone-agent.sqlite");
+  const pathname = path.join(directory, "max-agent.sqlite");
   paths.push(pathname);
   if (!fs.existsSync(pathname)) {
     using database = new DatabaseSync(pathname);
@@ -179,11 +179,11 @@ async function measureLedgerWrites() {
   const env = {
     ...process.env,
     HOME: path.join(fixtureRoot, "home"),
-    AUROTRONE_STATE_DIR: path.join(fixtureRoot, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(fixtureRoot, "aurotrone.json"),
+    MAX_STATE_DIR: path.join(fixtureRoot, "state"),
+    MAX_CONFIG_PATH: path.join(fixtureRoot, "max.json"),
   };
   fs.mkdirSync(env.HOME);
-  fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, '{"plugins":{"enabled":false}}');
+  fs.writeFileSync(env.MAX_CONFIG_PATH, '{"plugins":{"enabled":false}}');
   Object.assign(process.env, env);
   const load = (relative: string) => import(pathToFileURL(path.join(sourceRoot, relative)).href);
   phase("setup");
@@ -193,8 +193,8 @@ async function measureLedgerWrites() {
   const worker: typeof import("../../src/infra/update-run-write.async.js") = await load(
     "src/infra/update-run-write.async.ts",
   );
-  const state: typeof import("../../src/state/aurotrone-state-db.js") = await load(
-    "src/state/aurotrone-state-db.ts",
+  const state: typeof import("../../src/state/max-state-db.js") = await load(
+    "src/state/max-state-db.ts",
   );
   const generationReader: typeof import("../../src/infra/update-database-generations.js") =
     await load("src/infra/update-database-generations.ts");
@@ -205,11 +205,11 @@ async function measureLedgerWrites() {
     for (const owner of ["native", "worker"] as const) {
       for (const captured of [false, true]) {
         phase("setup");
-        env.AUROTRONE_STATE_DIR = path.join(fixtureRoot, `${owner}-${captured}`);
-        process.env.AUROTRONE_STATE_DIR = env.AUROTRONE_STATE_DIR;
+        env.MAX_STATE_DIR = path.join(fixtureRoot, `${owner}-${captured}`);
+        process.env.MAX_STATE_DIR = env.MAX_STATE_DIR;
         const { runId } = ledger.createUpdateRun({ trigger: "cli" }, { env });
-        await state.closeAurotroneStateDatabaseAsync();
-        const pathname = path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
+        await state.closeMaxStateDatabaseAsync();
+        const pathname = path.join(env.MAX_STATE_DIR, "state", "max.sqlite");
         const sourceGenerations = generationReader.readUpdateDatabaseGenerations([pathname]);
         const backup: UpdateDatabaseBackup = {
           directory: fixtureRoot,
@@ -256,7 +256,7 @@ async function measureLedgerWrites() {
           );
         }
         phase("verification");
-        await state.closeAurotroneStateDatabaseAsync();
+        await state.closeMaxStateDatabaseAsync();
         assert.ok(
           ledger
             .getUpdateRun(runId, { env })
@@ -264,12 +264,12 @@ async function measureLedgerWrites() {
               (step) => step.step === "pre-plugin doctor" && step.endedAtMs === samples + 1,
             ),
         );
-        await state.closeAurotroneStateDatabaseAsync();
+        await state.closeMaxStateDatabaseAsync();
       }
     }
   } finally {
     phase("cleanup");
-    await state.closeAurotroneStateDatabaseAsync();
+    await state.closeMaxStateDatabaseAsync();
     fs.rmSync(fixtureRoot, { recursive: true, force: true });
   }
 }
@@ -286,11 +286,11 @@ async function measureBackupCapture() {
   const {
     configureFsSafeNative,
     getFsSafeNativeConfig,
-  }: typeof import("@aurotrone/fs-safe/config") = await import(
-    pathToFileURL(sourceRequire.resolve("@aurotrone/fs-safe/config")).href
+  }: typeof import("@max/fs-safe/config") = await import(
+    pathToFileURL(sourceRequire.resolve("@max/fs-safe/config")).href
   );
-  const { copyRootFileSync }: typeof import("@aurotrone/fs-safe/advanced") = await import(
-    pathToFileURL(sourceRequire.resolve("@aurotrone/fs-safe/advanced")).href
+  const { copyRootFileSync }: typeof import("@max/fs-safe/advanced") = await import(
+    pathToFileURL(sourceRequire.resolve("@max/fs-safe/advanced")).href
   );
   const previous = getFsSafeNativeConfig();
   const fixtureRoot = fs.mkdtempSync(path.join(tmpdir(), "update-capture-measure-"));
@@ -299,12 +299,12 @@ async function measureBackupCapture() {
     const env = {
       ...process.env,
       HOME: path.join(fixtureRoot, "home"),
-      AUROTRONE_STATE_DIR: captureStateDir,
-      AUROTRONE_CONFIG_PATH: path.join(fixtureRoot, "aurotrone.json"),
+      MAX_STATE_DIR: captureStateDir,
+      MAX_CONFIG_PATH: path.join(fixtureRoot, "max.json"),
     };
     fs.mkdirSync(env.HOME);
     fs.mkdirSync(path.join(captureStateDir, "state"), { recursive: true });
-    fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, '{"plugins":{"enabled":false}}');
+    fs.writeFileSync(env.MAX_CONFIG_PATH, '{"plugins":{"enabled":false}}');
     Object.assign(process.env, env);
     const load = (relative: string) => import(pathToFileURL(path.join(sourceRoot, relative)).href);
     const {
@@ -319,7 +319,7 @@ async function measureBackupCapture() {
     );
     const payload = path.join(fixtureRoot, "payload.sqlite");
     configureFsSafeNative({ mode });
-    for (const file of [path.join(captureStateDir, "state/aurotrone.sqlite"), payload]) {
+    for (const file of [path.join(captureStateDir, "state/max.sqlite"), payload]) {
       using db = new DatabaseSync(file);
       db.exec("PRAGMA user_version=17; CREATE TABLE payload(value BLOB);");
       db.prepare("INSERT INTO payload VALUES (zeroblob(?))").run(

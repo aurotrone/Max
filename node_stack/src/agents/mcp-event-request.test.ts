@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { inspect } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { requestMcpEvent } from "./mcp-event-request.js";
@@ -108,7 +108,7 @@ it.each(["json", "sse"] as const)("sends one direct MCP 2 request and accepts %s
     params: {
       _meta: {
         "io.modelcontextprotocol/protocolVersion": "2026-07-28",
-        "io.modelcontextprotocol/clientInfo": { name: "aurotrone", version: expect.any(String) },
+        "io.modelcontextprotocol/clientInfo": { name: "max", version: expect.any(String) },
         "io.modelcontextprotocol/clientCapabilities": {},
       },
     },

@@ -11,15 +11,15 @@ title: "Configuration — agent workspace and bootstrap"
 
 ## `agents.defaults.workspace`
 
-Default: `AUROTRONE_WORKSPACE_DIR` when set, otherwise `<state-dir>/workspace`. This is `~/.aurotrone/workspace` for the default install and `~/.aurotrone-<profile>/workspace` for a named profile. A custom `AUROTRONE_STATE_DIR` keeps the workspace under that state directory.
+Default: `MAX_WORKSPACE_DIR` when set, otherwise `<state-dir>/workspace`. This is `~/.max/workspace` for the default install and `~/.max-<profile>/workspace` for a named profile. A custom `MAX_STATE_DIR` keeps the workspace under that state directory.
 
 ```json5
 {
-  agents: { defaults: { workspace: "~/.aurotrone/workspace" } },
+  agents: { defaults: { workspace: "~/.max/workspace" } },
 }
 ```
 
-An explicit `agents.defaults.workspace` value takes precedence over `AUROTRONE_WORKSPACE_DIR`. A sole agent uses this path directly. In a multi-agent fleet, agents without their own `workspace` use an agent-id subdirectory so no implicit owner claims the shared root.
+An explicit `agents.defaults.workspace` value takes precedence over `MAX_WORKSPACE_DIR`. A sole agent uses this path directly. In a multi-agent fleet, agents without their own `workspace` use an agent-id subdirectory so no implicit owner claims the shared root.
 
 ## `agents.defaults.workspaceFileMode`
 
@@ -45,7 +45,7 @@ in the managed agent workspace.
 ```json5
 {
   agents: {
-    defaults: { workspace: "~/.aurotrone/workspace" },
+    defaults: { workspace: "~/.max/workspace" },
     entries: { coder: { cwd: "~/path/to/app", sandbox: { mode: "off" } } },
   },
 }
@@ -60,11 +60,11 @@ identifies their separate roles so deliverables stay in the working directory.
 
 ## `agents.defaults.repoRoot`
 
-Optional repository root shown in the system prompt's Runtime line. If unset, Aurotrone auto-detects by walking upward from the workspace.
+Optional repository root shown in the system prompt's Runtime line. If unset, Max auto-detects by walking upward from the workspace.
 
 ```json5
 {
-  agents: { defaults: { repoRoot: "~/path/to/aurotrone" } },
+  agents: { defaults: { repoRoot: "~/path/to/max" } },
 }
 ```
 
@@ -97,7 +97,7 @@ Optional default skill allowlist for agents that do not set
 
 Disables automatic creation of workspace bootstrap files (`AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md`, `BOOTSTRAP.md`), not injection of existing files. For the embedded runtime, use `contextInjection: "never"` to disable injection, unless overridden per agent.
 
-One-shot runs (`aurotrone agent --local` and `aurotrone agent exec`) do not create these files in the agent workspace, even when this setting is off, because the bootstrap conversation needs a later turn. The first Gateway or chat run creates them. A sandbox with `workspaceAccess: "none"` still seeds its own private copy unless `skipBootstrap` is set.
+One-shot runs (`max agent --local` and `max agent exec`) do not create these files in the agent workspace, even when this setting is off, because the bootstrap conversation needs a later turn. The first Gateway or chat run creates them. A sandbox with `workspaceAccess: "none"` still seeds its own private copy unless `skipBootstrap` is set.
 
 ```json5
 {
@@ -176,8 +176,8 @@ read only for bootstrap and is not exposed to workspace file tools. See
 {
   agents: {
     entries: {
-      work: { sharedUserDir: "~/aurotrone-user" },
-      home: { sharedUserDir: "~/aurotrone-user" },
+      work: { sharedUserDir: "~/max-user" },
+      home: { sharedUserDir: "~/max-user" },
     },
   },
 }
@@ -210,7 +210,7 @@ injection behavior from the shared defaults. Omitted fields inherit from
 
 ## Bootstrap truncation notice
 
-When bootstrap context is truncated, Aurotrone always injects a concise
+When bootstrap context is truncated, Max always injects a concise
 agent-visible notice into the system prompt saying some bootstrap files were
 truncated and to read the affected files directly. This notice is built in
 and not configurable, and it deliberately omits per-file diagnostics: file
@@ -219,7 +219,7 @@ context/status reports and logs.
 
 ## Context budget ownership map
 
-Aurotrone has multiple high-volume prompt/context budgets, and they are
+Max has multiple high-volume prompt/context budgets, and they are
 intentionally split by subsystem instead of all flowing through one generic
 knob.
 
@@ -279,7 +279,7 @@ Shared defaults for bounded runtime context surfaces.
 
 - `memoryGetMaxChars`: default `memory_get` excerpt cap before truncation
   metadata and continuation notice are added.
-- When `memory_get` omits `lines`, Aurotrone uses a built-in 120-line window and
+- When `memory_get` omits `lines`, Max uses a built-in 120-line window and
   then applies `memoryGetMaxChars`.
 - Live tool results use a model-context auto cap: `16000` chars below 100K
   tokens, `32000` chars at 100K+ tokens, and `64000` chars at 200K+ tokens.
@@ -350,7 +350,7 @@ Higher values preserve more visual detail.
 Image-tool compression/detail preference for images loaded from file paths, URLs, and media references.
 Default: `auto`.
 
-Aurotrone adapts the resize ladder to the selected image model. For example, Claude Opus 4.8, OpenAI GPT-6 Astra, Qwen VL, and hosted Llama 4 vision models can use larger images than older/default high-detail vision paths, while multi-image turns are compressed more aggressively in `auto` mode to control token and latency cost.
+Max adapts the resize ladder to the selected image model. For example, Claude Opus 4.8, OpenAI GPT-6 Astra, Qwen VL, and hosted Llama 4 vision models can use larger images than older/default high-detail vision paths, while multi-image turns are compressed more aggressively in `auto` mode to control token and latency cost.
 
 Values:
 

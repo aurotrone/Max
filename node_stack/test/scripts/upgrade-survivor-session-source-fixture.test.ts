@@ -22,8 +22,8 @@ function seed() {
   const bytes = JSON.stringify({ "agent:main:main": { sessionId: "seeded-session" } });
   fs.writeFileSync(sourcePath, bytes);
   fs.writeFileSync(path.join(sources, "seeded-session.jsonl"), '{"type":"session"}\n');
-  vi.stubEnv("AUROTRONE_UPGRADE_SURVIVOR_MISSING_LOAD_PATH_SEEDED", "1");
-  vi.stubEnv("AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT", artifacts);
+  vi.stubEnv("MAX_UPGRADE_SURVIVOR_MISSING_LOAD_PATH_SEEDED", "1");
+  vi.stubEnv("MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT", artifacts);
   recordLegacySessionSources(state);
   const check = () =>
     assertLegacySessionSourceDisposition(path.join(state, "sessions/sessions.json"), "sqlite");

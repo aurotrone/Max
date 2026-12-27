@@ -4,11 +4,11 @@ import fs from "node:fs/promises";
 import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import { promisify } from "node:util";
-import { root as fsSafeRoot } from "@aurotrone/fs-safe/root";
+import { root as fsSafeRoot } from "@max/fs-safe/root";
 import { describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { createNestedGitEnv } from "../../../test/helpers/temp-repo.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withDiagnosticsTimelineObserver } from "../../infra/diagnostics-timeline.js";
 import { hasErrnoCode } from "../../infra/errno.js";
 import { withEnvAsync } from "../../test-utils/env.js";
@@ -30,7 +30,7 @@ import { syncWorkspaceSkills } from "./workspace-skill-sync.runtime.js";
 const isolatedConfig = {
   plugins: { allow: ["skill-workshop"] },
   skills: { load: { watch: false } },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
 function sourceOptions(workspace: string) {
   return {
@@ -50,7 +50,7 @@ const exists = (file: string) =>
     () => false,
   );
 
-const fixture = useLoadingFixture("aurotrone-skills-sync-suite-");
+const fixture = useLoadingFixture("max-skills-sync-suite-");
 const newDir = (label?: string) => fixture.createDir(label);
 
 function sync(
@@ -118,7 +118,7 @@ async function linkSkill(target: string, link: string) {
   await fs.symlink(target, link, process.platform === "win32" ? "junction" : "dir");
 }
 
-function pluginConfig(root: string): AurotroneConfig {
+function pluginConfig(root: string): MaxConfig {
   return {
     plugins: {
       allow: ["skill-sync-fixture"],
@@ -385,9 +385,9 @@ describe("syncWorkspaceSkills", () => {
 
   it("keeps generated skills out of Git discovery across sync, cached reuse and refresh", async () => {
     const workspace = await newDir("git-workspace");
-    const target = path.join(workspace, ".aurotrone", "sandbox-skills");
+    const target = path.join(workspace, ".max", "sandbox-skills");
     const sourceSkill = skillPath(workspace, "alpha");
-    const generatedSkill = ".aurotrone/sandbox-skills/skills/alpha/SKILL.md";
+    const generatedSkill = ".max/sandbox-skills/skills/alpha/SKILL.md";
     const generatedRoot = path.join(target, "skills");
     const git = async (...args: string[]) =>
       (
@@ -399,7 +399,7 @@ describe("syncWorkspaceSkills", () => {
     await git("init", "--quiet");
     await git("add", "README.md");
     await fs.writeFile(path.join(workspace, "README.md"), "changed\n");
-    await fs.writeFile(path.join(workspace, ".aurotrone", "project.txt"), "project\n");
+    await fs.writeFile(path.join(workspace, ".max", "project.txt"), "project\n");
     await fs.writeFile(path.join(target, "notes.txt"), "ordinary sibling\n");
     const params = {
       ...syncOptions(workspace, target),
@@ -407,7 +407,7 @@ describe("syncWorkspaceSkills", () => {
     };
     const expectProjectChanges = async () => {
       expect(await git("ls-files", "--others", "--exclude-standard")).toBe(
-        ".aurotrone/project.txt\n.aurotrone/sandbox-skills/notes.txt\nskills/alpha/SKILL.md",
+        ".max/project.txt\n.max/sandbox-skills/notes.txt\nskills/alpha/SKILL.md",
       );
       expect(await git("diff", "--name-only")).toContain("README.md");
     };
@@ -455,7 +455,7 @@ describe("syncWorkspaceSkills", () => {
             beta: { agentDir: path.join(secondWorkspace, "agent"), workspace: agentWorkspace },
           },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const roots = [
         { agentId: "alpha", workspace: firstWorkspace },
         { agentId: "beta", workspace: secondWorkspace },
@@ -536,7 +536,7 @@ describe("syncWorkspaceSkills", () => {
     await syncWorkspaceSkills(syncParams);
 
     const targetSkills = path.join(target, "skills");
-    const manifestPath = path.join(targetSkills, ".aurotrone-sync.json");
+    const manifestPath = path.join(targetSkills, ".max-sync.json");
     const manifest = JSON.parse(await readText(manifestPath)) as {
       skillsVersion: number;
       destinations: Record<string, unknown>;
@@ -711,14 +711,14 @@ describe("syncWorkspaceSkills", () => {
       read.mockRestore();
     }
 
-    const manifestPath = skillPath(target, ".aurotrone-sync.json");
+    const manifestPath = skillPath(target, ".max-sync.json");
     expect(await exists(manifestPath)).toBe(false);
     expect(await exists(skillPath(target, "alpha"))).toBe(false);
     await syncWorkspaceSkills({ ...syncParams, skillsSnapshot: secondSnapshot });
     expect(await exists(manifestPath)).toBe(true);
     expect(await readText(skillPath(target, "alpha", "asset.txt"))).toBe("after");
 
-    const interruptedTemp = skillPath(target, ".aurotrone-sync.interrupted.tmp");
+    const interruptedTemp = skillPath(target, ".max-sync.interrupted.tmp");
     await fs.rm(manifestPath);
     await fs.writeFile(interruptedTemp, "partial");
     await syncWorkspaceSkills({ ...syncParams, skillsSnapshot: secondSnapshot });
@@ -906,7 +906,7 @@ describe("syncWorkspaceSkills", () => {
       for (const name of names) {
         expect(await exists(skillPath(target, name, "SKILL.md"))).toBe(true);
       }
-      expect(await exists(skillPath(target, ".aurotrone-sync.json"))).toBe(true);
+      expect(await exists(skillPath(target, ".max-sync.json"))).toBe(true);
     } finally {
       spy.mockRestore();
     }
@@ -929,7 +929,7 @@ describe("syncWorkspaceSkills", () => {
       );
       expect(await exists(skillPath(partialTarget, "skill-03"))).toBe(false);
       expect(await exists(skillPath(partialTarget, "skill-10", "SKILL.md"))).toBe(true);
-      expect(await exists(skillPath(partialTarget, ".aurotrone-sync.json"))).toBe(false);
+      expect(await exists(skillPath(partialTarget, ".max-sync.json"))).toBe(false);
     } finally {
       partialSpy.mockRestore();
     }
@@ -956,7 +956,7 @@ describe("syncWorkspaceSkills", () => {
       expect(synced.map((entry) => entry.skillName)).toEqual(["alpha"]);
       expect(await exists(skillPath(target, "alpha", "SKILL.md"))).toBe(true);
       expect(await exists(skillPath(target, "beta"))).toBe(false);
-      expect(await exists(skillPath(target, ".aurotrone-sync.json"))).toBe(false);
+      expect(await exists(skillPath(target, ".max-sync.json"))).toBe(false);
     } finally {
       spy.mockRestore();
     }
@@ -1016,7 +1016,7 @@ describe("syncWorkspaceSkills for plugin skills", () => {
       "Wiki maintenance skill for sandboxed agents",
     );
 
-    const pluginSkillsDir = path.join(source, ".aurotrone", "plugin-skills");
+    const pluginSkillsDir = path.join(source, ".max", "plugin-skills");
     const symlinkPath = path.join(pluginSkillsDir, "wiki-maintainer");
     await linkSkill(plugin.dir, symlinkPath);
 
@@ -1041,7 +1041,7 @@ describe("syncWorkspaceSkills for plugin skills", () => {
     const escapedSkillDir = path.join(outsideRoot, "escaped-skill");
     await writeSkill(escapedSkillDir, "escaped-skill", "Should not be synced");
 
-    const pluginSkillsDir = path.join(source, ".aurotrone", "plugin-skills");
+    const pluginSkillsDir = path.join(source, ".max", "plugin-skills");
     await linkSkill(escapedSkillDir, path.join(pluginSkillsDir, "escaped-skill"));
 
     const plugin = await pluginSkill("allowed-skill", "Allowed plugin skill");

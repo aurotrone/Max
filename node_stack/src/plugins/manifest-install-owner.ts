@@ -4,4 +4,4 @@ export const {
   record: recordPluginManifestInstallOwner,
   resolve: resolvePluginManifestInstallOwner,
   isAmbiguous: isPluginManifestInstallOwnerAmbiguous,
-} = createPluginInstallOwnerMetadata("aurotrone.pluginManifestInstallOwner", false);
+} = createPluginInstallOwnerMetadata("max.pluginManifestInstallOwner", false);

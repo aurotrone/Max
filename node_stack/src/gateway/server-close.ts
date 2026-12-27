@@ -1,5 +1,5 @@
 import type { Server as HttpServer } from "node:http";
-import { cleanupSessionResources } from "@aurotrone/ai/internal/runtime";
+import { cleanupSessionResources } from "@max/ai/internal/runtime";
 import type { WebSocketServer } from "ws";
 import { disposeAcpSessionManager } from "../acp/control-plane/manager.js";
 import { disposeAllSessionMcpRuntimes } from "../agents/agent-bundle-mcp-tools.js";
@@ -27,7 +27,7 @@ import { finalizeActiveDebugProxyCaptures } from "../proxy-capture/runtime-clean
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
 import { settlesWithin } from "../shared/settle-within.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
 import { clearArtifactDownloads } from "./artifact-download-grants.js";
 import {
   collectGatewayProcessMemoryUsageMb,
@@ -590,7 +590,7 @@ async function closeGatewayResources(
                   () => shutdownProcessSupervisor().catch((error: unknown) => ({ error })),
                   GRACEFUL_CANCEL_TIMEOUT_MS + 1_000,
                 );
-                await measureCloseStep("agent-databases", closeAurotroneAgentDatabasesAsync);
+                await measureCloseStep("agent-databases", closeMaxAgentDatabasesAsync);
                 if (supervisorFailure) {
                   throw supervisorFailure.error;
                 }

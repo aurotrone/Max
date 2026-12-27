@@ -4,15 +4,15 @@ import {
   type ExpiredApprovalView,
   type PendingApprovalView,
   type ResolvedApprovalView,
-} from "aurotrone/plugin-sdk/approval-handler-runtime";
-import { buildChannelApprovalNativeTargetKey } from "aurotrone/plugin-sdk/approval-native-runtime";
-import { resolveExecApprovalReviewUrl } from "aurotrone/plugin-sdk/approval-reply-runtime";
+} from "max/plugin-sdk/approval-handler-runtime";
+import { buildChannelApprovalNativeTargetKey } from "max/plugin-sdk/approval-native-runtime";
+import { resolveExecApprovalReviewUrl } from "max/plugin-sdk/approval-reply-runtime";
 import {
   formatChannelApprovalResolvedLabel,
   type ExecApprovalDecision,
-} from "aurotrone/plugin-sdk/approval-runtime";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/approval-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveGoogleChatAccount, type ResolvedGoogleChatAccount } from "./accounts.js";
 import { sendGoogleChatMessage, updateGoogleChatMessage } from "./api.js";
 import {
@@ -37,7 +37,7 @@ import { resolveGoogleChatOutboundSpace } from "./targets.js";
 import type { GoogleChatCardV2 } from "./types.js";
 
 const log = createSubsystemLogger("googlechat/approvals");
-const GOOGLECHAT_APPROVAL_CARD_ID = "aurotrone-approval";
+const GOOGLECHAT_APPROVAL_CARD_ID = "max-approval";
 
 type GoogleChatApprovalHandlerContext = {
   account?: ResolvedGoogleChatAccount;
@@ -153,7 +153,7 @@ function buildPendingPayload(params: {
     view.approvalKind === "plugin"
       ? "Plugin Approval Required"
       : view.approvalKind === "system-agent"
-        ? "Aurotrone Change Requires Approval"
+        ? "Max Change Requires Approval"
         : "Exec Approval Required";
   const subtitle = `Expires in ${Math.max(0, Math.ceil((view.expiresAtMs - nowMs) / 1000))}s`;
   const card: GoogleChatCardV2 = {
@@ -169,7 +169,7 @@ function buildPendingPayload(params: {
                 widgets: [
                   {
                     textParagraph: {
-                      text: `<a href="${escapeGoogleChatText(reviewUrl).replace(/"/g, "&quot;")}">Review in Aurotrone</a>`,
+                      text: `<a href="${escapeGoogleChatText(reviewUrl).replace(/"/g, "&quot;")}">Review in Max</a>`,
                     },
                   },
                 ],
@@ -208,7 +208,7 @@ function buildFinalPayload(
     view.approvalKind === "plugin"
       ? "Plugin"
       : view.approvalKind === "system-agent"
-        ? "Aurotrone Change"
+        ? "Max Change"
         : "Exec";
   return {
     cardsV2: [

@@ -279,17 +279,17 @@ export type NativeDeviceSettingsCapability = {
 };
 
 type NativeDeviceSettingsWindow = Window & {
-  __AUROTRONE_NATIVE_DEVICE_SETTINGS__?: unknown;
+  __MAX_NATIVE_DEVICE_SETTINGS__?: unknown;
   webkit?: {
     messageHandlers?: {
-      aurotroneDeviceSettings?: {
+      maxDeviceSettings?: {
         postMessage: (message: NativeDeviceSettingsMessage) => Promise<unknown>;
       };
     };
   };
 };
 
-const CHANGE_EVENT = "aurotrone:native-device-settings-changed";
+const CHANGE_EVENT = "max:native-device-settings-changed";
 
 export function createNativeDeviceSettingsCapability(): NativeDeviceSettingsCapability | null {
   if (typeof window === "undefined") {
@@ -297,14 +297,14 @@ export function createNativeDeviceSettingsCapability(): NativeDeviceSettingsCapa
   }
   // SAFETY: the host adds optional WebKit fields; the handler and snapshot are validated below.
   const nativeWindow = window as NativeDeviceSettingsWindow;
-  const handler = nativeWindow.webkit?.messageHandlers?.aurotroneDeviceSettings;
+  const handler = nativeWindow.webkit?.messageHandlers?.maxDeviceSettings;
   if (typeof handler?.postMessage !== "function") {
     return null;
   }
   const postMessage = handler.postMessage;
   const post = postMessage.bind(handler);
   const initial = nativeDeviceSettingsSnapshotSchema.safeParse(
-    nativeWindow["__AUROTRONE_NATIVE_DEVICE_SETTINGS__"],
+    nativeWindow["__MAX_NATIVE_DEVICE_SETTINGS__"],
   );
   let snapshot = initial.success ? initial.data : null;
   const initialSnapshot = Promise.withResolvers<NativeDeviceSettingsSnapshot | null>();
@@ -315,7 +315,7 @@ export function createNativeDeviceSettingsCapability(): NativeDeviceSettingsCapa
   const pendingRequests = new Set<() => void>();
   const isCurrent = () =>
     !disposed &&
-    nativeWindow.webkit?.messageHandlers?.aurotroneDeviceSettings === handler &&
+    nativeWindow.webkit?.messageHandlers?.maxDeviceSettings === handler &&
     handler.postMessage === postMessage;
   const listeners = new Set<(snapshot: NativeDeviceSettingsSnapshot) => void>();
   const acceptSnapshot = (next: NativeDeviceSettingsSnapshot) => {

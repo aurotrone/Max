@@ -6,7 +6,7 @@ import {
   type LoadPreparedModelCatalogParams,
   readPreparedModelCatalog,
 } from "../../agents/prepared-model-catalog.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createProviderModelRoutesResolver } from "../../plugins/provider-model-routes.js";
 import { DEFAULT_PROVIDER } from "./shared.js";
 
@@ -65,7 +65,7 @@ export function selectProbeModel(params: {
   provider: string;
   candidates: ReadonlyMap<string, string>;
   catalog: Array<Pick<ModelCatalogEntry, "provider" | "id" | "status">>;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   profile?: AuthProfileCredential;
 }): { provider: string; model: string } | null {
   const { provider, candidates, catalog, profile } = params;

@@ -42,8 +42,8 @@ it("serves a specific IPv4 bind and its required loopback alias", async ({ skip 
     skip("127.0.0.2 is not bindable on this host");
     return;
   }
-  const env = captureEnv(["AUROTRONE_TEST_MINIMAL_GATEWAY"]);
-  process.env.AUROTRONE_TEST_MINIMAL_GATEWAY = "0";
+  const env = captureEnv(["MAX_TEST_MINIMAL_GATEWAY"]);
+  process.env.MAX_TEST_MINIMAL_GATEWAY = "0";
   let server: GatewayServerForTest | undefined;
   const clients: WebSocket[] = [];
   try {

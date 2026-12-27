@@ -33,7 +33,7 @@ vi.mock("../pages/chat/chat-pane.tsx", async () => {
   const { defineSolidBridge } = await import("../lib/solid-bridge.ts");
   const { chatPaneProperties } = await import("../pages/chat/chat-pane-inputs.ts");
   return {
-    ChatPaneView: defineSolidBridge("aurotrone-chat-pane", () => null, {
+    ChatPaneView: defineSolidBridge("max-chat-pane", () => null, {
       properties: chatPaneProperties,
     }),
   };
@@ -143,7 +143,7 @@ function mountCatalog(context: unknown, initial: Parameters<typeof McpAppCatalog
   return {
     ...mounted,
     application,
-    element: mounted.container.querySelector<HTMLElement>("aurotrone-mcp-app-catalog")!,
+    element: mounted.container.querySelector<HTMLElement>("max-mcp-app-catalog")!,
     update(next: Partial<Parameters<typeof McpAppCatalog>[0]>) {
       setProps((current) => ({ ...current, ...next }));
       flush();
@@ -207,16 +207,16 @@ describe("app launch catalog", () => {
     {
       scenario: "a parsed app link without a usable entry",
       tool: "tray",
-      expected: "Aurotrone couldn’t open an app from this link.",
+      expected: "Max couldn’t open an app from this link.",
     },
     {
       scenario: "session preparation with no result in the Apps workspace",
       tool: "library",
-      expected: "Aurotrone couldn’t get a session ready for this app.",
+      expected: "Max couldn’t get a session ready for this app.",
     },
     {
       scenario: "session preparation with no result in the global catalog",
-      expected: "Aurotrone couldn’t get a session ready for this app.",
+      expected: "Max couldn’t get a session ready for this app.",
     },
   ])("reports $scenario", async ({ tool, expected }) => {
     const sessionKey = "agent:main:one";
@@ -256,7 +256,7 @@ describe("app launch catalog", () => {
     await waitForSolid(() => expect(element.querySelector('[role="alert"]')).not.toBeNull());
     expect(element.querySelector('[role="alert"]')?.textContent).toBe(expected);
     if (tool) {
-      expect(element.querySelector("button, aurotrone-chat-pane")).toBeNull();
+      expect(element.querySelector("button, max-chat-pane")).toBeNull();
     }
     if (tool === "tray") {
       expect(createResult).not.toHaveBeenCalled();
@@ -537,14 +537,14 @@ describe("app launch catalog", () => {
       await waitForSolid(() => expect(request).toHaveBeenCalledOnce());
       first.resolve(result);
       await waitForSolid(() =>
-        expect(container.querySelector("aurotrone-chat-pane")?.mcpAppLaunch).toMatchObject({
+        expect(container.querySelector("max-chat-pane")?.mcpAppLaunch).toMatchObject({
           sessionKey: "agent:main:one",
           entrypoint: { resourceUri: "ui://parts/library" },
         }),
       );
       publish({ ...gateway.snapshot, sessionKey: "agent:main:two" });
       flush();
-      expect(container.querySelector("aurotrone-chat-pane")).toBeNull();
+      expect(container.querySelector("max-chat-pane")).toBeNull();
       await waitForSolid(() => expect(request).toHaveBeenCalledTimes(2));
       second.resolve({
         servers: result.servers.map((server) => ({
@@ -556,7 +556,7 @@ describe("app launch catalog", () => {
         })),
       });
       await waitForSolid(() =>
-        expect(container.querySelector("aurotrone-chat-pane")?.mcpAppLaunch).toMatchObject({
+        expect(container.querySelector("max-chat-pane")?.mcpAppLaunch).toMatchObject({
           sessionKey: "agent:main:two",
           entrypoint: { resourceUri: "ui://parts/library-second" },
         }),
@@ -859,7 +859,7 @@ describe("app launch catalog", () => {
     );
     flush();
     await waitForSolid(() =>
-      expect(element.querySelector("aurotrone-chat-pane")?.mcpAppLaunch).toMatchObject({
+      expect(element.querySelector("max-chat-pane")?.mcpAppLaunch).toMatchObject({
         sessionKey: "agent:main:main",
         serverName: "parts",
         entrypoint: { resourceUri: "ui://parts/library" },

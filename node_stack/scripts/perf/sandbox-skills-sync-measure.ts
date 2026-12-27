@@ -53,11 +53,11 @@ const fixture = await mkdtemp(path.join(path.dirname(output), "skills-sync-fixtu
 Object.assign(process.env, {
   HOME: fixture,
   USERPROFILE: fixture,
-  AUROTRONE_HOME: fixture,
-  AUROTRONE_STATE_DIR: path.join(fixture, "state"),
-  AUROTRONE_CONFIG_PATH: path.join(fixture, "aurotrone.json"),
-  AUROTRONE_BUNDLED_SKILLS_DIR: path.join(fixture, "bundled-skills"),
-  AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(fixture, "bundled-plugins"),
+  MAX_HOME: fixture,
+  MAX_STATE_DIR: path.join(fixture, "state"),
+  MAX_CONFIG_PATH: path.join(fixture, "max.json"),
+  MAX_BUNDLED_SKILLS_DIR: path.join(fixture, "bundled-skills"),
+  MAX_BUNDLED_PLUGINS_DIR: path.join(fixture, "bundled-plugins"),
 });
 const ownerPath = values.owner
   ? path.resolve(values.owner)
@@ -92,20 +92,20 @@ const inspector = values.allocations ? new Session() : undefined;
 const { captureSandboxStateOwner } = await import("../../src/agents/sandbox/state-owner.js");
 const { acquireGatewayStateOwner } = await import("../../src/infra/gateway-state-owner.js");
 const { readGatewayLockProcessNamespace } = await import("../../src/infra/gateway-lock-payload.js");
-const { resolveAurotroneStateSqlitePath } =
-  await import("../../src/state/aurotrone-state-db.paths.js");
+const { resolveMaxStateSqlitePath } =
+  await import("../../src/state/max-state-db.paths.js");
 if (values.custody) {
-  await mkdir(path.dirname(resolveAurotroneStateSqlitePath()), { recursive: true });
-  await writeFile(resolveAurotroneStateSqlitePath(), "synthetic identity fixture\n");
+  await mkdir(path.dirname(resolveMaxStateSqlitePath()), { recursive: true });
+  await writeFile(resolveMaxStateSqlitePath(), "synthetic identity fixture\n");
 }
 const custody = values.custody
   ? acquireGatewayStateOwner({
-      databasePath: resolveAurotroneStateSqlitePath(),
+      databasePath: resolveMaxStateSqlitePath(),
       payload: {
         pid: process.pid,
         processNamespace: readGatewayLockProcessNamespace(),
         createdAt: new Date().toISOString(),
-        configPath: process.env.AUROTRONE_CONFIG_PATH!,
+        configPath: process.env.MAX_CONFIG_PATH!,
         role: "gateway",
       },
     })
@@ -241,7 +241,7 @@ try {
         }
       }
       for (const target of uniqueTargets) {
-        for (const relative of [...expected.keys(), ".gitignore", ".aurotrone-sync.json"]) {
+        for (const relative of [...expected.keys(), ".gitignore", ".max-sync.json"]) {
           await fs.promises.utimes(path.join(target, "skills", relative), 1, 1);
         }
       }
@@ -358,7 +358,7 @@ try {
         const directory = path.join(target, "skills");
         const files = await listDirectoryTreeStrict(directory);
         assert.equal(files.filter((file) => file.dirent.isFile()).length, expected.size + 2);
-        for (const relative of [".gitignore", ".aurotrone-sync.json"]) {
+        for (const relative of [".gitignore", ".max-sync.json"]) {
           if ((await fs.promises.stat(path.join(directory, relative))).mtimeMs !== 1000) {
             distinctGeneratedFilesWritten++;
           }

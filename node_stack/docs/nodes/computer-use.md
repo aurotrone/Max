@@ -23,7 +23,7 @@ When you take control of a cloud environment in the Desktop panel, agent input p
 
 - A vision-capable agent model.
 - Tool policy that exposes `computer`. The `coding` profile excludes it; see [Authorization](#authorization).
-- **macOS:** **Allow Computer Control** enabled (the default), with **Accessibility** and **Screen Recording** granted to Aurotrone. Peekaboo also needs Event Posting access. Development builds without the CUA driver show **driver not bundled**.
+- **macOS:** **Allow Computer Control** enabled (the default), with **Accessibility** and **Screen Recording** granted to Max. Peekaboo also needs Event Posting access. Development builds without the CUA driver show **driver not bundled**.
 - **Windows/Linux:** the bundled `cua-computer` plugin enabled on Windows x64/ARM64 or glibc-based Linux x64/ARM64, in the intended desktop session. You do not need a separate `cua-driver`, daemon, or MCP server.
 - **Paired node:** connected, advertising both `computer.act` and `screen.snapshot`, with the pairing update approved on the Gateway.
 
@@ -32,8 +32,8 @@ When you take control of a cloud environment in the Desktop panel, agent input p
 Enable `cua-computer` on the Gateway host and check its files:
 
 ```bash
-aurotrone plugins enable cua-computer
-aurotrone doctor --lint --only cua-computer/driver-artifacts
+max plugins enable cua-computer
+max doctor --lint --only cua-computer/driver-artifacts
 ```
 
 On a headless Linux Gateway, also enable the [managed desktop](/gateway/config-browser-ui-desktop#desktop). Computer control then uses the same display as the Control UI Desktop panel, with no node or pairing. Closing the panel does not stop active computer use; stopping or restarting the desktop does.
@@ -79,7 +79,7 @@ An unsupported action returns a refusal that lists the available ones. Recording
 **Platform notes**
 
 - On Windows and Linux, window-scoped cursor motion moves an agent overlay. To hover with the real pointer, use desktop `mouse_move`.
-- On macOS, use CUA to inspect or control Aurotrone's own windows; Peekaboo excludes them. Peekaboo background scrolling requires a window and an element from its current observation.
+- On macOS, use CUA to inspect or control Max's own windows; Peekaboo excludes them. Peekaboo background scrolling requires a window and an element from its current observation.
 
 Window input returns a new observation when supported; other input returns a fresh screenshot, or "screen unchanged since previous frame". If the follow-up view fails, observe again without repeating the input. Screenshots go to the model only and are never sent to the chat.
 
@@ -87,7 +87,7 @@ Window input returns a new observation when supported; other input returns a fre
 
 ### macOS app-owned daemon
 
-Select **CUA** in the Computer Control provider picker. The signed app runs the bundled driver itself, so it uses Aurotrone's macOS permissions. The CUA commands disappear while the driver is not ready, for example after a permission change.
+Select **CUA** in the Computer Control provider picker. The signed app runs the bundled driver itself, so it uses Max's macOS permissions. The CUA commands disappear while the driver is not ready, for example after a permission change.
 
 #### Trust model
 
@@ -111,9 +111,9 @@ Computer control on these platforms is off until you enable the `cua-computer` p
 
 #### Windows MSIX desktop exception
 
-The Windows MSIX `aurotrone` alias runs in an **IsolationSession**, even from your terminal. `computer.act` and `screen.snapshot` then use an isolated agent desktop that you may not be able to see. The node host warns on stderr when this applies.
+The Windows MSIX `max` alias runs in an **IsolationSession**, even from your terminal. `computer.act` and `screen.snapshot` then use an isolated agent desktop that you may not be able to see. The node host warns on stderr when this applies.
 
-[Windows Hub](/platforms/windows#alternative-windows-hub) is the supported node for your interactive Windows desktop, but **Hub does not currently implement `computer.act`**; see [aurotrone/aurotrone-windows-node#1871](https://github.com/aurotrone/aurotrone-windows-node/issues/1871). A separately installed npm CLI node running as the interactive user is an **unsupported workaround**.
+[Windows Hub](/platforms/windows#alternative-windows-hub) is the supported node for your interactive Windows desktop, but **Hub does not currently implement `computer.act`**; see [max/Max-windows-node#1871](https://github.com/max/Max-windows-node/issues/1871). A separately installed npm CLI node running as the interactive user is an **unsupported workaround**.
 
 #### Experimental SDK setup
 
@@ -122,19 +122,19 @@ On a Linux or non-MSIX Windows node:
 1. Enable the plugin and check its files:
 
    ```bash
-   aurotrone plugins enable cua-computer
-   aurotrone doctor --lint --only cua-computer/driver-artifacts
+   max plugins enable cua-computer
+   max doctor --lint --only cua-computer/driver-artifacts
    ```
 
-   A clean check prints `no findings`. On a `COMPUTER_DRIVER_*` error, reinstall or update Aurotrone and check again. Do not download a standalone `cua-driver` or add one to `PATH`.
+   A clean check prints `no findings`. On a `COMPUTER_DRIVER_*` error, reinstall or update Max and check again. Do not download a standalone `cua-driver` or add one to `PATH`.
 
-2. Start `aurotrone node run` from the intended desktop session.
+2. Start `max node run` from the intended desktop session.
 
 3. Approve the pairing update that includes `computer.act`.
 
 This provider controls only the primary display. `hold_key`, `left_mouse_down`, and `left_mouse_up` are unavailable, and clicks, scrolling, and dragging with held modifiers are rejected. `key` accepts named keys, letters, and combos such as `cmd+c` or `Return`; send digits and punctuation through `type`.
 
-Updating Aurotrone updates the driver and keeps desktop configuration, plugin enablement, and pairing. To roll back, install the previous Aurotrone package, rerun the doctor check, and restart the node.
+Updating Max updates the driver and keeps desktop configuration, plugin enablement, and pairing. To roll back, install the previous Max package, rerun the doctor check, and restart the node.
 
 ## The `computer.act` node command
 
@@ -180,10 +180,10 @@ An authenticated operator with `operator.write` can invoke an enabled, paired co
 ## Safety
 
 - Treat screen content as untrusted; it can carry prompt injection.
-- Peekaboo cannot see Aurotrone's macOS approval panels, and its input is refused while an approval is pending. You can still click or press **Command-Return**. These guards do not cover browser automation, the CUA driver, or third-party automation. Do not combine ask-mode exec with unrestricted computer use for a model you do not trust.
+- Peekaboo cannot see Max's macOS approval panels, and its input is refused while an approval is pending. You can still click or press **Command-Return**. These guards do not cover browser automation, the CUA driver, or third-party automation. Do not combine ask-mode exec with unrestricted computer use for a model you do not trust.
 - Cancelling, disconnecting, pausing, or disabling stops macOS text input before the next character.
 - On macOS, capture and input require an unlocked desktop. The Mac is kept awake during computer use for at most one hour. Lock, logout, or an unknown state ends the execution.
-- CUA recording, replay, upload, and download files stay on the computer host; the model receives only opaque `aurotrone:computer-resource` handles.
+- CUA recording, replay, upload, and download files stay on the computer host; the model receives only opaque `max:computer-resource` handles.
 
 ## Troubleshooting
 
@@ -196,9 +196,9 @@ Run the [Gateway desktop](#gateway-desktop) commands and check the Gateway logs 
 | Code                                                 | Cause                                                                                                                            | Fix                                                                                                                                                                                                             |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `COMPUTER_DRIVER_UNAVAILABLE`                        | The driver cannot start, or the desktop session or permissions are unavailable.                                                  | On macOS, check that CUA is selected and ready. Elsewhere, start the node in the intended desktop session; for MSIX, see the [exception](#windows-msix-desktop-exception). Reinstall if the runtime is missing. |
-| `COMPUTER_DRIVER_PACKAGE_MISSING`                    | A driver package or library is missing or unreadable.                                                                            | Reinstall Aurotrone, rerun the doctor check, then restart the node.                                                                                                                                              |
-| `COMPUTER_DRIVER_VERSION_MISMATCH`                   | Driver packages do not match the pinned version.                                                                                 | Update or reinstall Aurotrone, then rerun the doctor check.                                                                                                                                                      |
-| `COMPUTER_DRIVER_DIGEST_MISMATCH`                    | A driver file does not match its pinned SHA-256 digest.                                                                          | Do not replace the file manually. Reinstall Aurotrone, rerun the doctor check, then restart the node.                                                                                                            |
+| `COMPUTER_DRIVER_PACKAGE_MISSING`                    | A driver package or library is missing or unreadable.                                                                            | Reinstall Max, rerun the doctor check, then restart the node.                                                                                                                                              |
+| `COMPUTER_DRIVER_VERSION_MISMATCH`                   | Driver packages do not match the pinned version.                                                                                 | Update or reinstall Max, then rerun the doctor check.                                                                                                                                                      |
+| `COMPUTER_DRIVER_DIGEST_MISMATCH`                    | A driver file does not match its pinned SHA-256 digest.                                                                          | Do not replace the file manually. Reinstall Max, rerun the doctor check, then restart the node.                                                                                                            |
 | `COMPUTER_DRIVER_PLATFORM_UNSUPPORTED`               | No driver exists for this platform, such as musl Linux.                                                                          | Use Windows x64/ARM64 or glibc-based Linux x64/ARM64.                                                                                                                                                           |
 | `COMPUTER_REFUSED_<code>`                            | The driver refused, for example `background_unavailable`, `background_occluded`, or `foreground_unavailable` (KDE/KWin Wayland). | Bring the target window forward, switch to X11, or use a supported compositor.                                                                                                                                  |
 | `COMPUTER_STALE_FRAME`                               | The coordinates refer to an old screenshot.                                                                                      | Take a fresh `screenshot`.                                                                                                                                                                                      |
@@ -226,7 +226,7 @@ For a dedicated Mac, enable [**Keep computer awake**](/platforms/mac/permissions
 
 **Dashboard → Settings → This Mac → Capabilities** checks Accessibility, Event Posting, and Screen Recording separately. Screen capture can work while input is denied.
 
-If the status says **Accessibility grant may be stale**, open **System Settings → Privacy & Security → Accessibility**, remove Aurotrone with **−**, re-add `/Applications/Aurotrone.app`, then quit and reopen Aurotrone.
+If the status says **Accessibility grant may be stale**, open **System Settings → Privacy & Security → Accessibility**, remove Max with **−**, re-add `/Applications/Max.app`, then quit and reopen Max.
 
 ## Relationship to other desktop-control paths
 

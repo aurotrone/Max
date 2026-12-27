@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import * as childRuntime from "../../infra/child-runtime-viability.js";
@@ -234,7 +234,7 @@ it("reports a Linux startup failure ahead of its unconfirmed cleanup", async () 
   const outcome = childAdapter
     .createChildAdapter({
       argv: ["synthetic-command", "prompt"],
-      env: { AUROTRONE_CHILD_OOM_SCORE_ADJ: "1" },
+      env: { MAX_CHILD_OOM_SCORE_ADJ: "1" },
       ownProcessTree: true,
       input: "",
       onInputSubmitted,

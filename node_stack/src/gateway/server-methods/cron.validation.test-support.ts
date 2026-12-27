@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { expect, onTestFinished, vi } from "vitest";
 import { createOperationalRunInstanceRef } from "../../agents/admitted-run-context.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveCronListSnapshotRevision,
   resolveCronListSnapshotRows,
@@ -64,7 +64,7 @@ export function setCronValidationTestRegistry(): void {
 
 export function createCronTestContext(
   currentJobs: CronJob | CronJob[] | undefined,
-  getRuntimeConfig: () => AurotroneConfig,
+  getRuntimeConfig: () => MaxConfig,
 ) {
   const jobs = currentJobs ? (Array.isArray(currentJobs) ? currentJobs : [currentJobs]) : [];
   const committedAdds: Partial<CronJob>[] = [];
@@ -215,20 +215,20 @@ export function expectCronFailure(respond: ReturnType<typeof vi.fn>, error: unkn
   expect(respond).toHaveBeenCalledWith(false, undefined, error);
 }
 
-export function pluginEntries(...ids: string[]): AurotroneConfig["plugins"] {
+export function pluginEntries(...ids: string[]): MaxConfig["plugins"] {
   return { entries: Object.fromEntries(ids.map((id) => [id, { enabled: true }])) };
 }
 
-export function telegramConfig(): AurotroneConfig {
+export function telegramConfig(): MaxConfig {
   return channelConfig({ telegram: { botToken: "telegram-token" } });
 }
 
-export function telegramSlackConfig(params: { includeMainSession?: boolean } = {}): AurotroneConfig {
+export function telegramSlackConfig(params: { includeMainSession?: boolean } = {}): MaxConfig {
   const channels = { ...telegramConfig().channels, ...slackConfig().channels };
   return { ...slackConfig(params), ...channelConfig(channels) };
 }
 
-export function telegramDisabledAccountConfig(): AurotroneConfig {
+export function telegramDisabledAccountConfig(): MaxConfig {
   return channelConfig({
     telegram: {
       accounts: {
@@ -239,22 +239,22 @@ export function telegramDisabledAccountConfig(): AurotroneConfig {
   });
 }
 
-export function msteamsConfig(): AurotroneConfig {
+export function msteamsConfig(): MaxConfig {
   return {
     channels: { msteams: { botToken: "teams-token" } },
     plugins: pluginEntries("msteams"),
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
-export function slackSynologyConfig(): AurotroneConfig {
+export function slackSynologyConfig(): MaxConfig {
   return channelConfig({ ...slackConfig().channels, "synology-chat": { token: "synology-token" } });
 }
 
-function channelConfig(channels: NonNullable<AurotroneConfig["channels"]>): AurotroneConfig {
+function channelConfig(channels: NonNullable<MaxConfig["channels"]>): MaxConfig {
   return { channels, plugins: pluginEntries(...Object.keys(channels)) };
 }
 
-export function slackConfig(params: { includeMainSession?: boolean } = {}): AurotroneConfig {
+export function slackConfig(params: { includeMainSession?: boolean } = {}): MaxConfig {
   return {
     ...(params.includeMainSession ? { session: { mainKey: "main" } } : {}),
     ...channelConfig({ slack: { botToken: "xoxb-slack-token", appToken: "xapp-slack-token" } }),
@@ -299,7 +299,7 @@ export function createCronCallerClient(
 
 export function createCronTestInvoker(
   handlers: typeof import("./cron.js").cronHandlers,
-  getRuntimeConfig: () => AurotroneConfig,
+  getRuntimeConfig: () => MaxConfig,
 ) {
   type CronMethod = keyof typeof handlers;
 

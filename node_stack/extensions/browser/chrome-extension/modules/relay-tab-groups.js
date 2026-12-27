@@ -1,4 +1,4 @@
-import { AUROTRONE_TAB_GROUP_TITLE } from "./relay-core.js";
+import { MAX_TAB_GROUP_TITLE } from "./relay-core.js";
 
 export async function isTabSelected(tab) {
   const groupId = tab?.groupId;
@@ -7,13 +7,13 @@ export async function isTabSelected(tab) {
   }
   try {
     const group = await chrome.tabGroups.get(groupId);
-    return group.title === AUROTRONE_TAB_GROUP_TITLE;
+    return group.title === MAX_TAB_GROUP_TITLE;
   } catch {
     return false;
   }
 }
 
-export async function addTabToAurotroneGroup(tabId, { chromeApi, getGroupColor, created }) {
+export async function addTabToMaxGroup(tabId, { chromeApi, getGroupColor, created }) {
   const assertCurrent = () => created?.assertCurrent();
   const tab = await chromeApi.tabs.get(tabId);
   assertCurrent();
@@ -21,7 +21,7 @@ export async function addTabToAurotroneGroup(tabId, { chromeApi, getGroupColor, 
     throw new Error(`tab ${tabId} changed during creation`);
   }
   const groups = await chromeApi.tabGroups
-    .query({ title: AUROTRONE_TAB_GROUP_TITLE })
+    .query({ title: MAX_TAB_GROUP_TITLE })
     .catch(() => []);
   assertCurrent();
   const group = groups.find((candidate) => candidate.windowId === tab.windowId);
@@ -48,7 +48,7 @@ export async function addTabToAurotroneGroup(tabId, { chromeApi, getGroupColor, 
     if (created) {
       created.namingGroup = groupId;
     }
-    await chromeApi.tabGroups.update(groupId, { title: AUROTRONE_TAB_GROUP_TITLE, color });
+    await chromeApi.tabGroups.update(groupId, { title: MAX_TAB_GROUP_TITLE, color });
     assertCurrent();
   }
 }

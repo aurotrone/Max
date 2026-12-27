@@ -3,13 +3,13 @@ import path from "node:path";
 import {
   AgentHarnessPreflightError,
   type AgentHarnessAttemptParamsV2,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { patchSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { patchSessionEntry, upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resumeThread } from "../command-handler-bindings.js";
 import { createCodexCommandHost } from "../command-host.test-support.js";
@@ -201,9 +201,9 @@ function createThreadLifecycleAppServerOptions(): LifecycleInput["appServer"] {
 function createNetworkProxyThreadLifecycleAppServerOptions() {
   const configPatch = {
     "features.network_proxy.enabled": true,
-    default_permissions: "aurotrone-network",
+    default_permissions: "max-network",
     permissions: {
-      "aurotrone-network": {
+      "max-network": {
         filesystem: {
           ":minimal": "read",
           ":project_roots": {
@@ -223,7 +223,7 @@ function createNetworkProxyThreadLifecycleAppServerOptions() {
   return {
     ...createThreadLifecycleAppServerOptions(),
     networkProxy: {
-      profileName: "aurotrone-network",
+      profileName: "max-network",
       configFingerprint: "test-network-proxy",
       configPatch,
     },
@@ -311,7 +311,7 @@ function createNamedDynamicTool(name: string): CodexDynamicToolFunctionSpec {
 function createDeferredNamedDynamicTool(name: string): LifecycleInput["dynamicTools"][number] {
   return {
     type: "namespace",
-    name: "aurotrone",
+    name: "max",
     description: "",
     tools: [{ ...createNamedDynamicTool(name), deferLoading: true }],
   };
@@ -368,7 +368,7 @@ async function createManualResumeFixture(
 ) {
   const dynamicTools = options.dynamicTools ?? [];
   vi.stubEnv("HOME", tempDir);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(tempDir, "isolated-state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(tempDir, "isolated-state"));
   const { sessionFile, workspaceDir } = createPaths("manual-resume");
   const agentDir = path.join(tempDir, "agent");
   const threadId = "thread-manual-resume";
@@ -899,7 +899,7 @@ describe("Codex app-server thread lifecycle bindings", () => {
               hooks: [
                 {
                   type: "command",
-                  command: "aurotrone hooks relay --event pre_tool_use",
+                  command: "max hooks relay --event pre_tool_use",
                 },
               ],
             },
@@ -934,7 +934,7 @@ describe("Codex app-server thread lifecycle bindings", () => {
     expect(resumeConfig).toMatchObject({
       config: { "features.hooks": true, "hooks.PreToolUse": [] },
     });
-    expect(JSON.stringify(resumeConfig)).not.toContain("aurotrone hooks relay");
+    expect(JSON.stringify(resumeConfig)).not.toContain("max hooks relay");
   });
 
   it.each([
@@ -1557,8 +1557,8 @@ describe("Codex app-server thread lifecycle bindings", () => {
       developerInstructions: "generic policy",
     };
     const firstSkills =
-      "## Aurotrone Skills\n\nweather\n\n<AGENT_SOUL>Original persona</AGENT_SOUL>";
-    const secondSkills = "## Aurotrone Skills\n\nweather\n\n<AGENT_SOUL>Edited persona</AGENT_SOUL>";
+      "## Max Skills\n\nweather\n\n<AGENT_SOUL>Original persona</AGENT_SOUL>";
+    const secondSkills = "## Max Skills\n\nweather\n\n<AGENT_SOUL>Edited persona</AGENT_SOUL>";
     const started = await startOrResumeThread({ ...common, refreshableInstructions: firstSkills });
     const startedRequest = request.mock.calls.find(([method]) => method === "thread/start")?.[1];
     expect(startedRequest).toMatchObject({
@@ -2065,7 +2065,7 @@ describe("Codex app-server thread lifecycle bindings", () => {
     async ({ cleanupFails, revokeHost }) => {
       const { sessionFile, workspaceDir } = createPaths();
       const params = createParams(sessionFile, workspaceDir);
-      params.toolsAllow = ["aurotrone"];
+      params.toolsAllow = ["max"];
       const closeHost = await bindProductionHarnessHostCapabilitiesForTest(params);
       const cleanupEntered = createDeferred<void>();
       const cleanupProceed = createDeferred<void>();
@@ -2106,7 +2106,7 @@ describe("Codex app-server thread lifecycle bindings", () => {
         client,
         abandonClient,
         params,
-        dynamicTools: [createNamedDynamicTool("aurotrone")],
+        dynamicTools: [createNamedDynamicTool("max")],
         nativeCodeModeEnabled: false,
         userMcpServersEnabled: false,
         hostSystemAgentActive: true,
@@ -2178,11 +2178,11 @@ describe("Codex app-server thread lifecycle bindings", () => {
     },
     { expectedError: /config layers/u, name: "malformed", layer: { name: {} } },
   ])(
-    "fails closed on $name config layers before Aurotrone thread/start",
+    "fails closed on $name config layers before Max thread/start",
     async ({ expectedError, layer }) => {
       const { sessionFile, workspaceDir } = createPaths();
       const params = createParams(sessionFile, workspaceDir);
-      params.toolsAllow = ["aurotrone"];
+      params.toolsAllow = ["max"];
       const request = vi.fn(async (method: string) => {
         if (method === "config/read") {
           return { config: {}, layers: [layer] };
@@ -2194,7 +2194,7 @@ describe("Codex app-server thread lifecycle bindings", () => {
         startOrResumeThread({
           client: { request } as never,
           params,
-          dynamicTools: [createNamedDynamicTool("aurotrone")],
+          dynamicTools: [createNamedDynamicTool("max")],
           nativeCodeModeEnabled: false,
           userMcpServersEnabled: false,
           hostSystemAgentActive: true,
@@ -2205,11 +2205,11 @@ describe("Codex app-server thread lifecycle bindings", () => {
   );
 
   it.each(["managed_hooks"] as const)(
-    "fails closed on non-empty %s requirements before Aurotrone thread/start",
+    "fails closed on non-empty %s requirements before Max thread/start",
     async (requirementsKey) => {
       const { sessionFile, workspaceDir } = createPaths();
       const params = createParams(sessionFile, workspaceDir);
-      params.toolsAllow = ["aurotrone"];
+      params.toolsAllow = ["max"];
       const request = vi.fn(async (method: string) => {
         if (method === "config/read") {
           return { config: {}, layers: [] };
@@ -2230,7 +2230,7 @@ describe("Codex app-server thread lifecycle bindings", () => {
         startOrResumeThread({
           client: { request } as never,
           params,
-          dynamicTools: [createNamedDynamicTool("aurotrone")],
+          dynamicTools: [createNamedDynamicTool("max")],
           nativeCodeModeEnabled: false,
           userMcpServersEnabled: false,
           hostSystemAgentActive: true,
@@ -2301,7 +2301,7 @@ describe("Codex app-server thread lifecycle bindings", () => {
     });
     const predecessor = await readCodexAppServerBinding(sessionFile);
     const params = createParams(sessionFile, workspaceDir);
-    params.toolsAllow = ["aurotrone"];
+    params.toolsAllow = ["max"];
     params.sessionKey = "agent:main:internal-session-effects:incognito-mcp-attestation";
     const abandonClient = vi.fn(async () => {});
     const request = vi.fn(async (method: string) => {
@@ -2325,7 +2325,7 @@ describe("Codex app-server thread lifecycle bindings", () => {
         client: { request } as never,
         abandonClient,
         params,
-        dynamicTools: [createNamedDynamicTool("aurotrone")],
+        dynamicTools: [createNamedDynamicTool("max")],
         nativeCodeModeEnabled: false,
         userMcpServersEnabled: false,
         hostSystemAgentActive: true,
@@ -3193,7 +3193,7 @@ describe("Codex app-server thread lifecycle bindings", () => {
     );
     const binding = await readCodexAppServerBinding(sessionFile);
     expect(binding?.threadId).toBe("thread-network-proxy");
-    expect(binding?.networkProxyProfileName).toBe("aurotrone-network");
+    expect(binding?.networkProxyProfileName).toBe("max-network");
     expect(binding?.networkProxyConfigFingerprint).toBe(appServer.networkProxy.configFingerprint);
   });
 

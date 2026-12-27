@@ -28,7 +28,7 @@ const inspector = new Session();
 inspector.connect();
 const workerProfiler = new GatewayBenchWorkerProfiler(inspector);
 const stages: Record<string, { calls: number; ms: number }> = {};
-const observer = Symbol.for("aurotrone.bench.mention-stages");
+const observer = Symbol.for("max.bench.mention-stages");
 Object.defineProperty(globalThis, observer, { value: stages });
 const targetSource = readFileSync(
   values.targets ?? new URL("../../src/gateway/mention-inbox-targets.ts", import.meta.url),
@@ -76,23 +76,23 @@ registerHooks({
       assert(pattern.test(text), `missing stage ${name}`);
       text = text.replace(
         pattern,
-        `$1 const stageStart = performance.now(); try {$2\n} finally { const stages = globalThis[Symbol.for("aurotrone.bench.mention-stages")]; const stage = stages["${name}"] ??= { calls: 0, ms: 0 }; stage.calls++; stage.ms += performance.now() - stageStart; }$3`,
+        `$1 const stageStart = performance.now(); try {$2\n} finally { const stages = globalThis[Symbol.for("max.bench.mention-stages")]; const stage = stages["${name}"] ??= { calls: 0, ms: 0 }; stage.calls++; stage.ms += performance.now() - stageStart; }$3`,
       );
     }
     return { ...loaded, source: text };
   },
 });
-const { withAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
+const { withMaxTestState } = await import("../../src/test-utils/max-test-state.js");
 const { createTestGatewayScheduler } =
   await import("../../src/test-utils/gateway-scheduler-clock.js");
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
-const { runAurotroneAgentWriteTransaction } = await import("../../src/state/aurotrone-agent-db.js");
+const { runMaxAgentWriteTransaction } = await import("../../src/state/max-agent-db.js");
 const { ensureProfileForEmail } = await import("../../src/state/user-profiles.js");
 const { prepareUserProfileCatalog } = await import("../../src/state/user-profile-list.js");
-const { captureAurotroneStateWorkerContext } =
-  await import("../../src/state/aurotrone-state-worker-context.js");
+const { captureMaxStateWorkerContext } =
+  await import("../../src/state/max-state-worker-context.js");
 const { commitMentionChanges, readMentionSnapshot } =
   await import("../../src/gateway/mention-inbox-worker.js");
 const { createMentionInbox } = await import("../../src/gateway/mention-inbox.js");
@@ -101,7 +101,7 @@ const { gatewayConnect, gatewayProfile } =
 const { mentionHandlers } = await import("../../src/gateway/server-methods/mentions.js");
 
 const keepAlive = setInterval(() => {}, 1000);
-await withAurotroneTestState({ scenario: "minimal" }, async () => {
+await withMaxTestState({ scenario: "minimal" }, async () => {
   const cfg = {};
   setRuntimeConfigSnapshot(cfg);
   const profiles = Array.from({ length: 31 }, (_, i) =>
@@ -110,7 +110,7 @@ await withAurotroneTestState({ scenario: "minimal" }, async () => {
   const catalog = await prepareUserProfileCatalog();
   const now = Date.now();
   const keys = Array.from({ length: 3000 }, (_, i) => `agent:main:reconnect-${i}`);
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) => {
       keys.forEach((sessionKey, i) =>
         writeSessionEntry(database, sessionKey, {
@@ -123,7 +123,7 @@ await withAurotroneTestState({ scenario: "minimal" }, async () => {
     },
     { agentId: "main" },
   );
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const snapshot = await readMentionSnapshot(context, -1);
   assert(snapshot);
   const sources: MentionStoreSource[] = keys.map((sessionKey, i) => ({

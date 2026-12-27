@@ -1,7 +1,7 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   findPersistedAuthProfileCredential,
   getRuntimeAuthProfileStoreSnapshot,
@@ -11,13 +11,13 @@ import { resolveModelProviderAuthConfig } from "../agents/model-auth-provider-ro
 import { resolveProviderIdForAuth } from "../agents/provider-auth-aliases.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { resolveCollapsedSessionAuthPinSource } from "../config/sessions/auth-profile-override-provenance.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { isUserModelAuthProfileId } from "../state/user-model-account-id.js";
 import { applyModelOverrideToSessionEntry } from "./model-overrides.js";
 
 function resolvePinnedAuthProfileProvider(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir: string;
   profileId: string;
 }): string | undefined {
@@ -31,7 +31,7 @@ function resolvePinnedAuthProfileProvider(params: {
 }
 
 type SessionAuthProfilePreservationParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir: string;
   entry: SessionEntry;
   currentProvider?: string;

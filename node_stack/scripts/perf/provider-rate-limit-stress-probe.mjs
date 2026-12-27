@@ -6,10 +6,10 @@ import { performance } from "node:perf_hooks";
 import { isMainThread } from "node:worker_threads";
 
 if (isMainThread) {
-  assert(process.send && process.env.AUROTRONE_STATE_DIR, "Requires an owned benchmark Gateway");
-  const allocation = process.env.AUROTRONE_RATE_LIMIT_STRESS_ALLOCATION === "1";
+  assert(process.send && process.env.MAX_STATE_DIR, "Requires an owned benchmark Gateway");
+  const allocation = process.env.MAX_RATE_LIMIT_STRESS_ALLOCATION === "1";
   const output = path.join(
-    process.env.AUROTRONE_STATE_DIR,
+    process.env.MAX_STATE_DIR,
     allocation ? "stress-allocation-probe.json" : "stress-probe.json",
   );
   const report = { allocation, allocationWindows: [], errors: [], samples: [] };
@@ -55,7 +55,7 @@ if (isMainThread) {
 
   process.on("message", (message) => {
     if (
-      message?.channel !== "aurotrone-gateway-bench-profile" ||
+      message?.channel !== "max-gateway-bench-profile" ||
       message.kind !== "diagnostics" ||
       message.captureId !== "whole-soak"
     ) {

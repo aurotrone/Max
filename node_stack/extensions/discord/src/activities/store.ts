@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
 import type {
   PluginStateCompareIntent,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DISCORD_EPOCH_MS = 1_420_070_400_000;

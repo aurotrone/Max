@@ -1,1 +1,1 @@
-export type { BoardOp, BoardSnapshot, BoardTab, BoardWidget } from "@aurotrone/gateway-protocol";
+export type { BoardOp, BoardSnapshot, BoardTab, BoardWidget } from "@max/gateway-protocol";

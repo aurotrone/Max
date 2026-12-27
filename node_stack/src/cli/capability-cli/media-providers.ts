@@ -1,16 +1,16 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   type CapabilityModelProviderCandidate,
   findCapabilityProviderById,
 } from "../../../packages/media-generation-core/src/capability-model-ref.js";
 import { parseGenerationModelRef } from "../../../packages/media-generation-core/src/model-ref.js";
 import { resolveAgentDir } from "../../agents/agent-scope.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createAudioModelBearerResolver } from "./audio-model-bearer.js";
 
 async function listRuntimeGenerationProviders(
   kind: "image" | "video" | "music",
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ) {
   if (kind === "image") {
     return (await import("../../image-generation/runtime.js")).listRuntimeImageGenerationProviders({
@@ -27,7 +27,7 @@ async function listRuntimeGenerationProviders(
 
 export async function listGenerationProviders(
   kind: "image" | "video" | "music",
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ) {
   const providers = await listRuntimeGenerationProviders(kind, cfg);
@@ -85,7 +85,7 @@ export async function listGenerationProviders(
 
 export async function listUnderstandingProviders(
   kind: "audio" | "video",
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ) {
   const [

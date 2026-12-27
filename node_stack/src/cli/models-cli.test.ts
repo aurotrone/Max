@@ -81,7 +81,7 @@ describe("models cli", () => {
       detected = isCommandJsonOutputMode(actionCommand, process.argv);
     });
     const originalArgv = process.argv;
-    process.argv = ["node", "aurotrone", ...args];
+    process.argv = ["node", "max", ...args];
     try {
       await program.parseAsync(args, { from: "user" });
     } finally {
@@ -112,7 +112,7 @@ describe("models cli", () => {
 
   it("does not declare plain after argv terminator as plain machine output", () => {
     expect(
-      isModelsPlainMachineOutput(["node", "aurotrone", "models", "list", "--", "--plain"]),
+      isModelsPlainMachineOutput(["node", "max", "models", "list", "--", "--plain"]),
     ).toBe(false);
   });
 

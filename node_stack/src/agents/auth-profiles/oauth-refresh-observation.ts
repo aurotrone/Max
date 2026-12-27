@@ -1,4 +1,4 @@
-import { retainCurrentWorkerNativeSection } from "@aurotrone/worker-runtime/worker";
+import { retainCurrentWorkerNativeSection } from "@max/worker-runtime/worker";
 
 export function beginOAuthRefreshObservation() {
   return { finish: retainCurrentWorkerNativeSection() };

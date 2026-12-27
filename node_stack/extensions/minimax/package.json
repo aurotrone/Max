@@ -1,13 +1,13 @@
 {
-  "name": "@aurotrone/minimax-provider",
+  "name": "@max/minimax-provider",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone MiniMax provider and OAuth plugin",
+  "description": "Max MiniMax provider and OAuth plugin",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

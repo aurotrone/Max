@@ -33,7 +33,7 @@ describe("hooks workspace", () => {
   let hooksRoot: string;
   beforeEach(() => {
     warnMock.mockClear();
-    root = tempDirs.make("aurotrone-hooks-workspace-");
+    root = tempDirs.make("max-hooks-workspace-");
     hooksRoot = path.join(root, process.platform === "win32" ? "hooks" : " hooks ");
   });
   afterEach(() => vi.restoreAllMocks());
@@ -66,7 +66,7 @@ describe("hooks workspace", () => {
 
   it("skips hook packs left behind by an interrupted install", () => {
     writePlainHook(hooksRoot, "installed");
-    const stageDir = path.join(hooksRoot, ".aurotrone-install-stage-AbC123");
+    const stageDir = path.join(hooksRoot, ".max-install-stage-AbC123");
     writePlainHook(stageDir, "staged");
     writeHookPackageManifest(stageDir, ["./staged"]);
     expect(loadNames()).toEqual(["installed"]);

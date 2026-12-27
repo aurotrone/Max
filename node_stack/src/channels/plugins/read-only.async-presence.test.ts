@@ -16,7 +16,7 @@ vi.mock("../../plugins/bundled-dir.js", async (importOriginal) => {
   return {
     ...actual,
     resolveBundledPluginsDir: (env: NodeJS.ProcessEnv = process.env) =>
-      env.AUROTRONE_BUNDLED_PLUGINS_DIR ?? actual.resolveBundledPluginsDir(env),
+      env.MAX_BUNDLED_PLUGINS_DIR ?? actual.resolveBundledPluginsDir(env),
   };
 });
 
@@ -31,13 +31,13 @@ afterAll(cleanupPluginLoaderFixturesForTest);
 describe("resolveReadOnlyChannelPluginsForConfigAsync", () => {
   it("detects saved auth through the async presence export, never the deprecated sync one", async () => {
     const stateDir = makePluginLoaderTempDir();
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const persistedAuthPath = path.join(stateDir, "linked-auth");
     const callsPath = path.join(stateDir, "auth-calls");
     const { channelId, pluginDir } = writeBundledSetupChannelPlugin({ persistedAuthPath });
     const packagePath = path.join(pluginDir, "package.json");
     const pkg = JSON.parse(fs.readFileSync(packagePath, "utf8"));
-    pkg.aurotrone.channel.persistedAuthState.exportNameAsync = "hasAuthAsync";
+    pkg.max.channel.persistedAuthState.exportNameAsync = "hasAuthAsync";
     fs.writeFileSync(packagePath, JSON.stringify(pkg));
     fs.writeFileSync(
       path.join(pluginDir, "auth-state.cjs"),

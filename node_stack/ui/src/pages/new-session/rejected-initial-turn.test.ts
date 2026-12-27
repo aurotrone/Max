@@ -45,7 +45,7 @@ it.each([false, true])(
     vi.spyOn(storage, "setItem").mockImplementation((key, value) => {
       originalSet(key, value);
       if (
-        key.startsWith("aurotrone.control.chatComposer.v4:") &&
+        key.startsWith("max.control.chatComposer.v4:") &&
         value.includes("Unverified first turn")
       ) {
         committedKey = key;

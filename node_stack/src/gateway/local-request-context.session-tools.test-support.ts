@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import {
   createOperationalRunInstanceRef,
   prepareAgentRunAdmission,
@@ -35,7 +35,7 @@ import {
   loadTranscriptEvents,
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../infra/agent-run-registry.js";
 import { LegacyPluginSdkResourceHost } from "../plugins/legacy-sdk-resource-host.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
@@ -43,7 +43,7 @@ import type { PersistedUserTurnMessage } from "../sessions/user-turn-input.types
 import { attachRuntimeUserTurnTranscriptContext } from "../sessions/user-turn-transcript-runtime-context.js";
 import type { UserTurnTranscriptRecorder } from "../sessions/user-turn-transcript.types.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { withLocalGatewayRequestScope } from "./local-request-context.js";
 import { roleClient, rolePolicyConfig } from "./session-sharing.test-utils.js";
 
@@ -58,7 +58,7 @@ export const sessionToolsContext = () =>
   expectDefined(getPluginRuntimeGatewayRequestScope()?.context, "local Gateway context");
 export const sessionToolsEntry = (sessionKey: string) =>
   loadSessionEntry({ agentId: "main", sessionKey });
-export const sessionToolsStorePath = (cfg: AurotroneConfig) =>
+export const sessionToolsStorePath = (cfg: MaxConfig) =>
   resolveSessionStorePathCore(cfg.session?.store, { agentId: "main" });
 export const sessionToolsTranscript = (sessionKey: string, sessionId: string) =>
   loadTranscriptEvents({ agentId: "main", sessionKey, sessionId });
@@ -98,11 +98,11 @@ export async function seedSessionToolsFixtureSession({
 }
 
 export function withSessionToolsFixture(
-  run: (cfg: AurotroneConfig) => Promise<void>,
+  run: (cfg: MaxConfig) => Promise<void>,
   options?: { audit?: boolean },
 ) {
-  return (fixtureRun = withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  return (fixtureRun = withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: MaxConfig = {
       ...rolePolicyConfig(),
       ...(options?.audit ? { logging: { audit: { enabled: true, executionIdentity: true } } } : {}),
       agents: {
@@ -147,7 +147,7 @@ export function withSessionToolsFixture(
 
 export function withParticipantSessionToolsFixture(
   run: (fixture: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     turn: Parameters<Parameters<typeof withPersonalToolTurn>[1]>[0];
     alice: Parameters<typeof withPersonalToolTurn>[0]["owner"];
     bob: Parameters<typeof withPersonalToolTurn>[0]["owner"];
@@ -213,7 +213,7 @@ export async function drainSessionToolsFixture() {
 }
 
 export async function withDelayedSessionToolsSteering(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   run: (receiver: {
     commit: () => Promise<void>;
     cancel: () => Promise<void>;

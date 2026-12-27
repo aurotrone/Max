@@ -21,7 +21,7 @@ export function listManagedNpmLockPackageDirs(rootDir) {
         return false;
       }
       const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8"));
-      return recordAt(recordAt(packageJson, "aurotrone"), "release")?.publishToNpm === true;
+      return recordAt(recordAt(packageJson, "max"), "release")?.publishToNpm === true;
     })
     .toSorted((left, right) => left.localeCompare(right));
 }

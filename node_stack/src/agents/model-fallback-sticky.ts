@@ -1,4 +1,4 @@
-import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import { buildModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolveGlobalMap } from "../shared/global-singleton.js";
@@ -32,7 +32,7 @@ function routeKey(route: StickyRoute): string {
 }
 
 const stickyFallbacks = resolveGlobalMap<string, StickyEntry>(
-  Symbol.for("aurotrone.stickySessionFallbacks"),
+  Symbol.for("max.stickySessionFallbacks"),
   "close-and-restart",
 );
 

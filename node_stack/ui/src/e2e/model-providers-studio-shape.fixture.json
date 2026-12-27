@@ -35,7 +35,7 @@
     {"provider": "***", "count": 772, "totals": {"input": 3389196, "output": 335337, "cacheRead": 119742758, "cacheWrite": 4007172, "totalTokens": 127474463, "totalCost": 0, "missingCostEntries": 771}},
     {"provider": "claude-cli", "count": 126, "totals": {"input": 270, "output": 17997, "cacheRead": 15303025, "cacheWrite": 3219862, "totalTokens": 18541154, "totalCost": 0, "missingCostEntries": 114}},
     {"provider": "ollama-cloud", "count": 1, "totals": {"input": 28094, "output": 29, "cacheRead": 0, "cacheWrite": 0, "totalTokens": 28123, "totalCost": 0, "missingCostEntries": 1}},
-    {"provider": "aurotrone", "count": 335, "totals": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0, "totalTokens": 0, "totalCost": 0, "missingCostEntries": 0}},
+    {"provider": "max", "count": 335, "totals": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0, "totalTokens": 0, "totalCost": 0, "missingCostEntries": 0}},
     {"provider": "meta", "count": 6, "totals": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0, "totalTokens": 0, "totalCost": 0, "missingCostEntries": 0}},
     {"provider": "acp-opencode", "count": 14, "totals": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0, "totalTokens": 0, "totalCost": 0, "missingCostEntries": 0}}
    ],

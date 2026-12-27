@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { registerSecretValueForRedaction } from "../../logging/secret-redaction-registry.js";
 import { NODE_DESKTOP_STREAM_COMMAND } from "../../shared/node-desktop-stream.js";
 import { isNodeCommandAllowed, resolveNodeCommandAllowlist } from "../node-command-policy.js";
@@ -20,7 +20,7 @@ type NodeDesktopSession = {
 };
 
 export function createNodeDesktopService(params: {
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   nodeRegistry: NodeRegistry;
   desktopRegistry: DesktopSessionRegistry;
   streamBroker: NodeDesktopStreamBroker;

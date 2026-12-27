@@ -1,7 +1,7 @@
 import { restoreProfileDefaultBindings } from "../plugins/provider-manifest-defaults.js";
 import type { ProviderDefaultThinkingPolicyContext } from "../plugins/provider-thinking.types.js";
 import type { ModelCatalogEntry } from "./model-catalog.types.js";
-import { prepareAurotroneModelProfiles } from "./model-profile.js";
+import { prepareMaxModelProfiles } from "./model-profile.js";
 import type { PreparedCandidateModelProfile } from "./model-profile.types.js";
 
 export function prepareProfileOwnedThinkingRow(
@@ -36,15 +36,15 @@ export function prepareThinkingProfileFixture(params: {
   runtime?: string;
   level: NonNullable<ProviderDefaultThinkingPolicyContext["modelProfileDefaultThinkingLevel"]>;
 }): PreparedCandidateModelProfile {
-  const profileId = "aurotrone/thinking-fixture";
-  const resolve = prepareAurotroneModelProfiles(
+  const profileId = "max/thinking-fixture";
+  const resolve = prepareMaxModelProfiles(
     {
       schemaVersion: 2,
       profiles: [
         {
           apiVersion: "agentprofiles.io/v2",
           kind: "AgentProfile",
-          metadata: { namespace: "aurotrone", name: "thinking-fixture" },
+          metadata: { namespace: "max", name: "thinking-fixture" },
           spec: {
             common: { behavior: { chat: { defaults: { reasoning: { level: params.level } } } } },
           },

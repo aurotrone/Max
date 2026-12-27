@@ -1,7 +1,7 @@
-import type { AurotronePluginApi, AurotronePluginToolContext } from "aurotrone/plugin-sdk/core";
+import type { MaxPluginApi, MaxPluginToolContext } from "max/plugin-sdk/core";
 
 export function registeredCodexTools(
-  register: { mock: { calls: Parameters<AurotronePluginApi["registerTool"]>[] } },
+  register: { mock: { calls: Parameters<MaxPluginApi["registerTool"]>[] } },
   name?: string,
 ) {
   const registration = register.mock.calls.find(([, options]) =>
@@ -19,7 +19,7 @@ export function registeredCodexTools(
   return {
     factory,
     options: registration?.[1],
-    create(context: AurotronePluginToolContext = {}) {
+    create(context: MaxPluginToolContext = {}) {
       const tools = factory.create({
         ...context,
         assertInvocationCurrent: context.assertInvocationCurrent ?? (() => {}),

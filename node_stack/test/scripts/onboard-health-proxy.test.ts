@@ -51,8 +51,8 @@ it("preserves startup diagnostics and fails only the Classic health command", as
     {
       env: {
         ...process.env,
-        AUROTRONE_ONBOARD_FIXTURE_PORT: "0",
-        AUROTRONE_ONBOARD_BACKEND_PORT: String(backendAddress.port),
+        MAX_ONBOARD_FIXTURE_PORT: "0",
+        MAX_ONBOARD_BACKEND_PORT: String(backendAddress.port),
       },
       stdio: ["ignore", "pipe", "pipe"],
     },

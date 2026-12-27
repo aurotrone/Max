@@ -5,7 +5,7 @@ import { resolveInboundReplyToolAuthorityOverlay } from "../../auto-reply/reply/
 import type { ReplyToolAuthorityInput } from "../../auto-reply/reply/reply-tool-authority.types.js";
 import { prepareSteeringDelivery } from "../../auto-reply/reply/steering-delivery-preparation.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   captureReplyExecutionSelection,
   isSameReplyExecutionSelection,
@@ -276,7 +276,7 @@ describe("CLI question creator binding", () => {
   it("allows the same Telegram topic owner to steer an active CLI requester-settle run", async () => {
     const sessionKey = "agent:main:telegram:group:-100123456:topic:42";
     const sessionId = "settle-topic-session";
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       channels: {
         telegram: {
           groups: {
@@ -538,7 +538,7 @@ describe("CLI question creator binding", () => {
   it("preserves requesterOrigin messageThreadId for embedded requester-settle steering even without opts.threadId", async () => {
     const sessionKey = "agent:main:telegram:group:-100123456:topic:42";
     const sessionId = "settle-embedded-topic-session";
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       channels: {
         telegram: {
           groups: {
@@ -700,7 +700,7 @@ describe("CLI question creator binding", () => {
 });
 
 describe("CLI steering join observation", () => {
-  const config: AurotroneConfig = {};
+  const config: MaxConfig = {};
   const workspace = {
     agentId: "main",
     workspaceDir: "/workspace",

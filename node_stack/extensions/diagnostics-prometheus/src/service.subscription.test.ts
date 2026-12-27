@@ -2,8 +2,8 @@ import {
   emitDiagnosticEvent,
   emitTrustedDiagnosticEventWithPrivateData,
   waitForDiagnosticEventsDrained,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { onTrustedInternalDiagnosticEvent } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { onTrustedInternalDiagnosticEvent } from "max/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
 import type { DiagnosticEventPayload } from "../api.js";
 import { createDiagnosticsPrometheusExporter } from "./service.js";
@@ -17,7 +17,7 @@ import {
 } from "./service.test-helpers.js";
 
 // mock-isolation: Keep Gateway runtime initialization outside the fixture; scrape as a read-authorized operator.
-vi.mock("aurotrone/plugin-sdk/gateway-request-authority", () => ({
+vi.mock("max/plugin-sdk/gateway-request-authority", () => ({
   getGatewayRequestAuthorityV1: () => ({ scopes: ["operator.read"] }),
 }));
 
@@ -82,10 +82,10 @@ it.each([
   {
     name: "Control UI document",
     events: [document, { ...document, durationMs: 0 }],
-    samples: `aurotrone_control_ui_document_duration_seconds_sum{stage="total"} 0.125
-aurotrone_control_ui_document_duration_seconds_count{stage="total"} 2
-aurotrone_control_ui_document_duration_seconds_bucket{le="0.1",stage="total"} 1
-aurotrone_control_ui_document_duration_seconds_bucket{le="0.25",stage="total"} 2`,
+    samples: `max_control_ui_document_duration_seconds_sum{stage="total"} 0.125
+max_control_ui_document_duration_seconds_count{stage="total"} 2
+max_control_ui_document_duration_seconds_bucket{le="0.1",stage="total"} 1
+max_control_ui_document_duration_seconds_bucket{le="0.25",stage="total"} 2`,
     ignored: [
       ...invalidDurations(document),
       { ...document, name: "control-ui.document.private-session" },
@@ -102,27 +102,27 @@ aurotrone_control_ui_document_duration_seconds_bucket{le="0.25",stage="total"} 2
       { ...catalog, name: "sessions.catalog.list.delivery" },
       { ...catalog, name: "sessions.catalog.list.delivery", details: { threadCpuMs: "2.5" } },
     ],
-    samples: `aurotrone_gateway_rpc_stage_seconds_count{method="sessions.catalog.list",phase="planning"} 2
-aurotrone_gateway_rpc_stage_seconds_sum{method="sessions.catalog.list",phase="planning"} 0.01
-aurotrone_gateway_rpc_stage_thread_cpu_seconds_count{method="sessions.catalog.list",phase="planning"} 1
-aurotrone_gateway_rpc_stage_thread_cpu_seconds_sum{method="sessions.catalog.list",phase="planning"} 0.0025
-aurotrone_gateway_rpc_stage_seconds_count{method="sessions.catalog.list",phase="delivery"} 2
-aurotrone_gateway_rpc_stage_thread_cpu_seconds_count{method="sessions.catalog.list",phase="delivery"} 1`,
+    samples: `max_gateway_rpc_stage_seconds_count{method="sessions.catalog.list",phase="planning"} 2
+max_gateway_rpc_stage_seconds_sum{method="sessions.catalog.list",phase="planning"} 0.01
+max_gateway_rpc_stage_thread_cpu_seconds_count{method="sessions.catalog.list",phase="planning"} 1
+max_gateway_rpc_stage_thread_cpu_seconds_sum{method="sessions.catalog.list",phase="planning"} 0.0025
+max_gateway_rpc_stage_seconds_count{method="sessions.catalog.list",phase="delivery"} 2
+max_gateway_rpc_stage_thread_cpu_seconds_count{method="sessions.catalog.list",phase="delivery"} 1`,
     ignored: [
       ...invalidDurations(catalog),
       { ...catalog, name: "sessions.catalog.list.private-session" },
       { ...catalog, name: "startup.fixture" },
     ],
     absent: [
-      'aurotrone_gateway_rpc_stage_thread_cpu_seconds_count{method="sessions.catalog.list",phase="provider"}',
+      'max_gateway_rpc_stage_thread_cpu_seconds_count{method="sessions.catalog.list",phase="provider"}',
     ],
   },
   {
     name: "chat startup phases without asynchronous CPU attribution",
     events: [startup, { ...startup, name: "chat.startup.projection_final", durationMs: 0 }],
-    samples: `aurotrone_gateway_rpc_stage_seconds_count{method="chat.startup",phase="pending_inputs"} 1
-aurotrone_gateway_rpc_stage_seconds_sum{method="chat.startup",phase="pending_inputs"} 1.25
-aurotrone_gateway_rpc_stage_seconds_count{method="chat.startup",phase="projection_final"} 1`,
+    samples: `max_gateway_rpc_stage_seconds_count{method="chat.startup",phase="pending_inputs"} 1
+max_gateway_rpc_stage_seconds_sum{method="chat.startup",phase="pending_inputs"} 1.25
+max_gateway_rpc_stage_seconds_count{method="chat.startup",phase="projection_final"} 1`,
     ignored: [
       ...invalidDurations(startup),
       { ...startup, name: "chat.startup.private-session" },
@@ -138,11 +138,11 @@ aurotrone_gateway_rpc_stage_seconds_count{method="chat.startup",phase="projectio
       { ...send, durationMs: 3000, details: { stage: "startup" } },
       ...["steer", "queued"].map((stage) => phaseEvent("chat.send.dispatch", 120001, { stage })),
     ],
-    samples: `aurotrone_chat_send_phase_seconds_count{phase="snapshot",stage="request"} 2
-aurotrone_chat_send_phase_seconds_sum{phase="snapshot",stage="request"} 0.01
-aurotrone_chat_send_phase_seconds_sum{phase="snapshot",stage="startup"} 3
-aurotrone_chat_send_phase_seconds_sum{phase="dispatch",stage="steer"} 120.001
-aurotrone_chat_send_phase_seconds_sum{phase="dispatch",stage="queued"} 120.001`,
+    samples: `max_chat_send_phase_seconds_count{phase="snapshot",stage="request"} 2
+max_chat_send_phase_seconds_sum{phase="snapshot",stage="request"} 0.01
+max_chat_send_phase_seconds_sum{phase="snapshot",stage="startup"} 3
+max_chat_send_phase_seconds_sum{phase="dispatch",stage="steer"} 120.001
+max_chat_send_phase_seconds_sum{phase="dispatch",stage="queued"} 120.001`,
     ignored: [
       ...invalidDurations(send),
       { ...send, name: "chat.send.private-session" },
@@ -157,10 +157,10 @@ aurotrone_chat_send_phase_seconds_sum{phase="dispatch",stage="queued"} 120.001`,
       preparation,
       { ...preparation, details: { ...preparation.details, template: "cold", setup: 10000 } },
     ],
-    samples: `aurotrone_worktree_preparation_seconds_sum{kind="sandbox",outcome="returned",phase="total",template="warm"} 1.2
-aurotrone_worktree_preparation_seconds_sum{kind="sandbox",outcome="returned",phase="allocate",template="warm"} 0.1
-aurotrone_worktree_preparation_seconds_sum{kind="sandbox",outcome="returned",phase="setup",template="warm"} 0
-aurotrone_worktree_preparation_seconds_sum{kind="sandbox",outcome="returned",phase="setup",template="cold"} 10`,
+    samples: `max_worktree_preparation_seconds_sum{kind="sandbox",outcome="returned",phase="total",template="warm"} 1.2
+max_worktree_preparation_seconds_sum{kind="sandbox",outcome="returned",phase="allocate",template="warm"} 0.1
+max_worktree_preparation_seconds_sum{kind="sandbox",outcome="returned",phase="setup",template="warm"} 0
+max_worktree_preparation_seconds_sum{kind="sandbox",outcome="returned",phase="setup",template="cold"} 10`,
     ignored: [{ ...preparation, details: { ...preparation.details, template: "private-key" } }],
     absent: ['phase="checkout"'],
   },
@@ -170,9 +170,9 @@ aurotrone_worktree_preparation_seconds_sum{kind="sandbox",outcome="returned",pha
       diff,
       { ...diff, name: "checkout.diff", details: { ...diff.details, outcome: "cache-hit" } },
     ],
-    samples: `aurotrone_diff_stage_seconds_sum{method="sessions.diff",outcome="cache-miss",stage="cache-validate"} 0.15
-aurotrone_diff_stage_seconds_sum{method="checkout.diff",outcome="cache-hit",stage="git-wall"} 0
-aurotrone_diff_cache_misses_total{method="sessions.diff",reason="cold"} 1`,
+    samples: `max_diff_stage_seconds_sum{method="sessions.diff",outcome="cache-miss",stage="cache-validate"} 0.15
+max_diff_stage_seconds_sum{method="checkout.diff",outcome="cache-hit",stage="git-wall"} 0
+max_diff_cache_misses_total{method="sessions.diff",reason="cold"} 1`,
     ignored: [
       { ...diff, name: "sessions.diff.private" },
       { ...diff, details: { outcome: "private" } },
@@ -209,13 +209,13 @@ aurotrone_diff_cache_misses_total{method="sessions.diff",reason="cold"} 1`,
 it("exports the current operator socket count and rejects untrusted updates", () => {
   using metrics = createMetricsHarness();
   metrics.record({ type: "gateway.ws.connections", operators: 2 });
-  expectMetrics(metrics.render())("aurotrone_gateway_ws_operator_connections 2");
+  expectMetrics(metrics.render())("max_gateway_ws_operator_connections 2");
   metrics.record({ type: "gateway.ws.connections", operators: 0 });
   for (const metadata of [untrusted, { trusted: false, internal: true }]) {
     metrics.record({ type: "gateway.ws.connections", operators: 99 }, metadata);
   }
-  expectMetrics(metrics.render())(`# TYPE aurotrone_gateway_ws_operator_connections gauge
-aurotrone_gateway_ws_operator_connections 0`);
+  expectMetrics(metrics.render())(`# TYPE max_gateway_ws_operator_connections gauge
+max_gateway_ws_operator_connections 0`);
 });
 
 it("exports codec bytes separately and cumulative raw frame-size buckets", () => {
@@ -249,20 +249,20 @@ it("exports codec bytes separately and cumulative raw frame-size buckets", () =>
     metrics.record({ ...observation, event: "private-untrusted", wireBytes: 999 }, metadata);
   }
   const rendered = metrics.render();
-  expectMetrics(rendered)(`# TYPE aurotrone_gateway_ws_events_total counter
-# TYPE aurotrone_gateway_ws_event_bytes_total counter
-aurotrone_gateway_ws_events_total{event="chat"} 4
-aurotrone_gateway_ws_event_bytes_total{event="chat"} 71536
-aurotrone_gateway_ws_event_wire_bytes_total{event="chat"} 1300`);
+  expectMetrics(rendered)(`# TYPE max_gateway_ws_events_total counter
+# TYPE max_gateway_ws_event_bytes_total counter
+max_gateway_ws_events_total{event="chat"} 4
+max_gateway_ws_event_bytes_total{event="chat"} 71536
+max_gateway_ws_event_wire_bytes_total{event="chat"} 1300`);
   expectExcludes(
     rendered,
     "private-untrusted",
-    'aurotrone_gateway_ws_event_wire_bytes_total{event="other"}',
-    'aurotrone_gateway_ws_event_frame_bytes{event="other"',
+    'max_gateway_ws_event_wire_bytes_total{event="other"}',
+    'max_gateway_ws_event_frame_bytes{event="other"',
   );
   for (const [le, count] of Object.entries(frameBuckets(0, 2, 3, 4))) {
     expect(rendered).toContain(
-      `aurotrone_gateway_ws_event_frame_bytes{event="chat",le="${le}"} ${count}`,
+      `max_gateway_ws_event_frame_bytes{event="chat",le="${le}"} ${count}`,
     );
   }
 });
@@ -283,10 +283,10 @@ it.each([
     metrics.record(event);
     metrics.record({ ...event, count: 1, bytes: 128 });
     metrics.record(event, untrusted);
-    expectMetrics(metrics.render())(`aurotrone_gateway_ws_events_total{event="${event.event}"} 3
-aurotrone_gateway_ws_event_bytes_total{event="${event.event}"} 384
-aurotrone_gateway_ws_${family}_frames_total{${labels}} 3
-aurotrone_gateway_ws_${family}_bytes_total{${labels}} 384`);
+    expectMetrics(metrics.render())(`max_gateway_ws_events_total{event="${event.event}"} 3
+max_gateway_ws_event_bytes_total{event="${event.event}"} 384
+max_gateway_ws_${family}_frames_total{${labels}} 3
+max_gateway_ws_${family}_bytes_total{${labels}} 384`);
   },
 );
 
@@ -314,15 +314,15 @@ it("replaces trusted retention gauges and clears them on retirement", () => {
   metrics.record(rows);
   metrics.record(projection);
   const retained = metrics.render();
-  expectMetrics(retained)(`aurotrone_session_event_rows_retained_bytes 24985600
-aurotrone_session_event_rows_retained_entries 25600
-aurotrone_session_projection_owners 2
-aurotrone_session_projection_rows_retained_entries 700
-aurotrone_session_projection_rows_retained_bytes 59040000
-aurotrone_session_projection_rows_estimate_truncated 1
-aurotrone_sessions_list_retained_bytes 3504
-aurotrone_sessions_list_retained_refs 17
-aurotrone_sessions_list_retained_views 3`);
+  expectMetrics(retained)(`max_session_event_rows_retained_bytes 24985600
+max_session_event_rows_retained_entries 25600
+max_session_projection_owners 2
+max_session_projection_rows_retained_entries 700
+max_session_projection_rows_retained_bytes 59040000
+max_session_projection_rows_estimate_truncated 1
+max_sessions_list_retained_bytes 3504
+max_sessions_list_retained_refs 17
+max_sessions_list_retained_views 3`);
   for (const metadata of [untrusted, { trusted: false, internal: true }]) {
     metrics.record({ ...list, views: 99 }, metadata);
     metrics.record({ ...rows, entries: 99 }, metadata);
@@ -338,15 +338,15 @@ aurotrone_sessions_list_retained_views 3`);
     estimatedBytes: 0,
     truncatedProjections: 0,
   });
-  expectMetrics(metrics.render())(`aurotrone_session_event_rows_retained_bytes 0
-aurotrone_session_event_rows_retained_entries 0
-aurotrone_session_projection_owners 0
-aurotrone_session_projection_rows_retained_entries 0
-aurotrone_session_projection_rows_retained_bytes 0
-aurotrone_session_projection_rows_estimate_truncated 0
-aurotrone_sessions_list_retained_bytes 0
-aurotrone_sessions_list_retained_refs 0
-aurotrone_sessions_list_retained_views 0`);
+  expectMetrics(metrics.render())(`max_session_event_rows_retained_bytes 0
+max_session_event_rows_retained_entries 0
+max_session_projection_owners 0
+max_session_projection_rows_retained_entries 0
+max_session_projection_rows_retained_bytes 0
+max_session_projection_rows_estimate_truncated 0
+max_sessions_list_retained_bytes 0
+max_sessions_list_retained_refs 0
+max_sessions_list_retained_views 0`);
 });
 
 it("counts trusted wire-baseline retirements", () => {
@@ -357,7 +357,7 @@ it("counts trusted wire-baseline retirements", () => {
   for (const metadata of [untrusted, { trusted: false, internal: true }]) {
     metrics.record({ ...event, count: 99 }, metadata);
   }
-  expectMetrics(metrics.render())('aurotrone_session_event_rows_reset_total{cause="close"} 5');
+  expectMetrics(metrics.render())('max_session_event_rows_reset_total{cause="close"} 5');
 });
 
 it("records terminal metrics without reading logs or private diagnostic content", async () => {
@@ -378,7 +378,7 @@ it("records terminal metrics without reading logs or private diagnostic content"
     });
   exporter.service.start({
     config: {},
-    stateDir: "/tmp/aurotrone-prometheus-test",
+    stateDir: "/tmp/max-prometheus-test",
     logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
     internalDiagnostics: { emit() {}, onEvent: onTrustedInternalDiagnosticEvent },
   });
@@ -408,7 +408,7 @@ it("records terminal metrics without reading logs or private diagnostic content"
     );
     await waitForDiagnosticEventsDrained();
     expect(scrapeMetrics(exporter.handler)).toContain(
-      'aurotrone_tool_execution_total{error_category="none",outcome="completed",params_kind="unknown",tool="synthetic",tool_owner="none",tool_source="core"} 1',
+      'max_tool_execution_total{error_category="none",outcome="completed",params_kind="unknown",tool="synthetic",tool_owner="none",tool_source="core"} 1',
     );
     expect(readPrivateContent).not.toHaveBeenCalled();
     expect(readLogAttribute).not.toHaveBeenCalled();
@@ -422,7 +422,7 @@ it("records terminal metrics without reading logs or private diagnostic content"
 
 it("exports production-shaped worker, WebSocket, and late RPC populations without drops", () => {
   using metrics = createMetricsHarness();
-  expect(metrics.render()).not.toContain("aurotrone_gc_duration_seconds");
+  expect(metrics.render()).not.toContain("max_gc_duration_seconds");
   for (let index = 0; index < 400; index++) {
     metrics.record({
       type: "worker.request",
@@ -567,9 +567,9 @@ it("exports production-shaped worker, WebSocket, and late RPC populations withou
     }
     const labels = `kind="${kind}",reason="other",thread="main"`;
     const rendered = metrics.render();
-    expectMetrics(rendered)(`aurotrone_gc_duration_seconds_count{${labels}} 2
-aurotrone_gc_duration_seconds_sum{${labels}} 0.05
-aurotrone_gc_duration_seconds_bucket{kind="${kind}",le="0.025",reason="other",thread="main"} 1`);
+    expectMetrics(rendered)(`max_gc_duration_seconds_count{${labels}} 2
+max_gc_duration_seconds_sum{${labels}} 0.05
+max_gc_duration_seconds_bucket{kind="${kind}",le="0.025",reason="other",thread="main"} 1`);
   }
   for (const reason of ["forced", "none"] as const) {
     metrics.record({
@@ -598,22 +598,22 @@ aurotrone_gc_duration_seconds_bucket{kind="${kind}",le="0.025",reason="other",th
     ["sqlite_reader_operations_total", 257],
     ["sqlite_reader_read_bytes_total", 257],
   ] as const) {
-    expect(core.split("\n").filter((line) => line.startsWith(`aurotrone_${name}{`))).toHaveLength(
+    expect(core.split("\n").filter((line) => line.startsWith(`max_${name}{`))).toHaveLength(
       count,
     );
   }
-  expect(core).not.toContain("aurotrone_prometheus_series_dropped_total");
-  expectMetrics(core)(`aurotrone_gateway_rpc_handler_seconds_count{method="sessions.list"} 1
-aurotrone_gc_duration_seconds_count{kind="weak_processing",reason="other",slot="61",thread="code-mode-node.worker.js"} 1
-aurotrone_gc_duration_seconds_count{kind="scavenge",reason="forced",thread="main"} 1
-aurotrone_gc_duration_seconds_count{kind="mark_sweep_compact",reason="all_external_memory",thread="main"} 1
-aurotrone_secret_egress_requests_total{outcome="forwarded",substituted="true"} 1
-aurotrone_tool_catalog_total{mode="code-mode",source="client"} 2
-aurotrone_tool_catalog_tools_total{mode="code-mode",source="client"} 22
-aurotrone_gateway_http_cancelled_total{source="client"} 2
-aurotrone_gateway_http_cancelled_total{source="shutdown"} 1`);
-  expectMetrics(core)(`aurotrone_sqlite_reader_operations_total{reader_operation="other"} 1
-aurotrone_sqlite_reader_read_bytes_total{reader_operation="other"} 4096`);
+  expect(core).not.toContain("max_prometheus_series_dropped_total");
+  expectMetrics(core)(`max_gateway_rpc_handler_seconds_count{method="sessions.list"} 1
+max_gc_duration_seconds_count{kind="weak_processing",reason="other",slot="61",thread="code-mode-node.worker.js"} 1
+max_gc_duration_seconds_count{kind="scavenge",reason="forced",thread="main"} 1
+max_gc_duration_seconds_count{kind="mark_sweep_compact",reason="all_external_memory",thread="main"} 1
+max_secret_egress_requests_total{outcome="forwarded",substituted="true"} 1
+max_tool_catalog_total{mode="code-mode",source="client"} 2
+max_tool_catalog_tools_total{mode="code-mode",source="client"} 22
+max_gateway_http_cancelled_total{source="client"} 2
+max_gateway_http_cancelled_total{source="shutdown"} 1`);
+  expectMetrics(core)(`max_sqlite_reader_operations_total{reader_operation="other"} 1
+max_sqlite_reader_read_bytes_total{reader_operation="other"} 4096`);
 });
 
 it("exports bounded family drop counts and warns once per process across exporter restarts", () => {
@@ -640,28 +640,28 @@ it("exports bounded family drop counts and warns once per process across exporte
   const warn = vi.spyOn(first.logger, "warn");
   saturate(first);
   expect(first.render()).toContain(
-    'aurotrone_prometheus_family_series_dropped_total{family="aurotrone_skill_used_total"} 3\n',
+    'max_prometheus_family_series_dropped_total{family="max_skill_used_total"} 3\n',
   );
-  expect(first.render()).toContain("aurotrone_prometheus_series_dropped_total 3\n");
+  expect(first.render()).toContain("max_prometheus_series_dropped_total 3\n");
   expectMetrics(first.render())(
-    'aurotrone_skill_used_total{activation="read",agent="main",skill="synthetic-0",source="bundled"} 1',
+    'max_skill_used_total{activation="read",agent="main",skill="synthetic-0",source="bundled"} 1',
   );
   expectExcludes(first.render(), "private-run", "private-session");
   expect(warn).toHaveBeenCalledOnce();
-  expect(warn.mock.calls[0]?.[0]).toContain("aurotrone_skill_used_total");
+  expect(warn.mock.calls[0]?.[0]).toContain("max_skill_used_total");
   expect(warn.mock.calls[0]?.[0]).not.toContain("synthetic-");
   first.stop();
   first.start();
   saturate(first);
   expect(warn).toHaveBeenCalledOnce();
-  expect(first.render()).toContain("aurotrone_prometheus_series_dropped_total 3\n");
+  expect(first.render()).toContain("max_prometheus_series_dropped_total 3\n");
   first.stop();
   const next = createMetricsHarness();
   const nextWarn = vi.spyOn(next.logger, "warn");
   saturate(next);
   expect(nextWarn).not.toHaveBeenCalled();
   expect(next.render()).toContain(
-    'aurotrone_prometheus_family_series_dropped_total{family="aurotrone_skill_used_total"} 3\n',
+    'max_prometheus_family_series_dropped_total{family="max_skill_used_total"} 3\n',
   );
   next.stop();
 });

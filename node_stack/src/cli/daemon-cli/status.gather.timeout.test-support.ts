@@ -35,12 +35,12 @@ export function registerStatusTimeoutTests(params: {
             stdout: expired
               ? ""
               : JSON.stringify({
-                  taskPath: "\\Aurotrone Gateway",
+                  taskPath: "\\Max Gateway",
                   state: 4,
                   actions: [
                     {
                       type: 0,
-                      path: "C:\\Fixture\\aurotrone.exe",
+                      path: "C:\\Fixture\\max.exe",
                       arguments: "gateway",
                       workingDirectory: "",
                     },
@@ -53,7 +53,7 @@ export function registerStatusTimeoutTests(params: {
           };
         });
         serviceReadRuntime.mockImplementationOnce((env, options) =>
-          readScheduledTaskRuntime({ ...env, AUROTRONE_STATE_DIR: stateDir }, options),
+          readScheduledTaskRuntime({ ...env, MAX_STATE_DIR: stateDir }, options),
         );
         try {
           const status = await gatherStatus({ rpc: { timeout } });

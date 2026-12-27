@@ -1,6 +1,6 @@
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolveEnabledBundledManifestContractPlugins } from "./bundled-manifest-contract-plugins.js";
 import { normalizePluginsConfig } from "./config-state.js";
@@ -14,7 +14,7 @@ import { loadBundledPublicArtifactEntries } from "./public-artifact-factories.js
 const log = createSubsystemLogger("plugins");
 
 export function resolvePluginDocumentExtractors(params?: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): PluginDocumentExtractorEntry[] {
   const extractors: PluginDocumentExtractorEntry[] = [];
   const loadErrors: unknown[] = [];

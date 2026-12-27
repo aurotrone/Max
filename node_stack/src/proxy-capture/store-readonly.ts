@@ -1,5 +1,5 @@
 import { gunzipSync } from "node:zlib";
-import { normalizeNullableString as normalizeObservedValue } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeNullableString as normalizeObservedValue } from "@max/normalization-core/string-coerce";
 import type { Compilable, InferResult } from "kysely";
 import {
   compileSqliteQueryBindings,
@@ -9,8 +9,8 @@ import {
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import type {
   CaptureObservedDimension,
   CaptureQueryPreset,
@@ -19,7 +19,7 @@ import type {
 } from "./types.js";
 
 type DebugProxyCaptureDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "capture_sessions" | "capture_events" | "capture_blobs"
 >;
 type NodeSqliteDatabase = EngineConnection;
@@ -324,7 +324,7 @@ export function createDebugProxyCaptureReader(params: {
   return {
     getSessionEvents(sessionId, limit) {
       return (
-        withExistingAurotroneStateDatabaseReadOnly(
+        withExistingMaxStateDatabaseReadOnly(
           ({ db }) => readDebugProxyCaptureSessionEvents(db, sessionId, limit),
           { env: params.env },
         ) ?? []
@@ -332,7 +332,7 @@ export function createDebugProxyCaptureReader(params: {
     },
     readBlob(blobId) {
       return (
-        withExistingAurotroneStateDatabaseReadOnly(
+        withExistingMaxStateDatabaseReadOnly(
           ({ db }) => readDebugProxyCaptureBlob(db, blobId),
           { env: params.env },
         ) ?? null

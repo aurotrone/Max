@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type * as DoctorContractRegistry from "../plugins/doctor-contract-registry.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
@@ -49,16 +49,16 @@ const entry = (id: string, updatedAt: number) => ({ sessionId: id, updatedAt });
 const OPS_WORK_CONFIG = {
   session: { mainKey: "work" },
   agents: { entries: { ops: {} } },
-} as AurotroneConfig;
+} as MaxConfig;
 
 async function migrateFixtureState(
   stateDir: string,
-  cfg: AurotroneConfig = OPS_WORK_CONFIG,
+  cfg: MaxConfig = OPS_WORK_CONFIG,
   additionalAgentIds?: readonly string[],
 ) {
   return migrateOrphanedSessionKeys({
     cfg,
-    env: { AUROTRONE_STATE_DIR: stateDir },
+    env: { MAX_STATE_DIR: stateDir },
     additionalAgentIds,
     legacySessionSurfaces: EMPTY_LEGACY_SESSION_SURFACES,
   });
@@ -70,11 +70,11 @@ describe("migrateOrphanedSessionKeys", () => {
   let stateDir: string;
   const agentStore = (agentId: string) =>
     path.join(stateDir, "agents", agentId, "sessions", "sessions.json");
-  const configuredStore = (store: string): AurotroneConfig => ({
+  const configuredStore = (store: string): MaxConfig => ({
     session: { store },
     agents: { entries: { ops: {} } },
   });
-  const sharedConfig = (store: string): AurotroneConfig => ({
+  const sharedConfig = (store: string): MaxConfig => ({
     session: { mainKey: "work", store },
     agents: { entries: { main: {}, ops: {} } },
   });
@@ -86,7 +86,7 @@ describe("migrateOrphanedSessionKeys", () => {
   }
   beforeEach(() => {
     tmpDir = tempDirs.make("orphan-keys-test-");
-    stateDir = path.join(tmpDir, ".aurotrone");
+    stateDir = path.join(tmpDir, ".max");
     fs.mkdirSync(stateDir, { recursive: true });
     listPluginDoctorSessionStoreAgentIdsMock.mockReset();
     listPluginDoctorSessionStoreAgentIdsMock.mockReturnValue([]);
@@ -140,7 +140,7 @@ describe("migrateOrphanedSessionKeys", () => {
 
     const ownership = resolveSessionStoreOwnership({
       cfg,
-      env: { AUROTRONE_STATE_DIR: stateDir },
+      env: { MAX_STATE_DIR: stateDir },
       stateDir,
       targetAgentId: "voice",
       pluginSessionStoreAgentIds: ["voice"],
@@ -214,7 +214,7 @@ describe("migrateOrphanedSessionKeys", () => {
     const result = await migrateFixtureState(stateDir, cfg, ["voice"]);
     expectDeferred(
       result,
-      `Deferred session key migration for ${standardStorePath}; filesystem identity could not be established for every configured store path. Restore path access or configure one canonical session.store path, then rerun aurotrone doctor --fix`,
+      `Deferred session key migration for ${standardStorePath}; filesystem identity could not be established for every configured store path. Restore path access or configure one canonical session.store path, then rerun max doctor --fix`,
     );
     expectStore(standardStorePath, { "voice:15550001111": "legacy-voice" });
   });
@@ -227,7 +227,7 @@ describe("migrateOrphanedSessionKeys", () => {
     });
     const configuredStorePath = path.join(tmpDir, "configured-sessions.json");
     fs.symlinkSync(standardStorePath, configuredStorePath);
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...configuredStore(configuredStorePath),
       plugins: { entries: { "voice-call": { config: { agentId: "voice" } } } },
     };
@@ -236,7 +236,7 @@ describe("migrateOrphanedSessionKeys", () => {
 
     expectDeferred(
       result,
-      `Deferred migration of 2 ambiguous session key(s) in aliased store ${configuredStorePath}; remove filesystem aliases or configure one canonical session.store path, then rerun aurotrone doctor --fix`,
+      `Deferred migration of 2 ambiguous session key(s) in aliased store ${configuredStorePath}; remove filesystem aliases or configure one canonical session.store path, then rerun max doctor --fix`,
     );
     expect(fs.lstatSync(configuredStorePath).isSymbolicLink()).toBe(true);
     expectStore(standardStorePath, {
@@ -254,7 +254,7 @@ describe("migrateOrphanedSessionKeys", () => {
     const cfg = {
       session: { scope: "global", store: configuredStorePath },
       agents: { entries: { main: {} } },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     const result = await migrateFixtureState(stateDir, cfg);
 
@@ -263,7 +263,7 @@ describe("migrateOrphanedSessionKeys", () => {
     }
     expectDeferred(
       result,
-      `Deferred session key migration in aliased store ${configuredStorePath}; atomic replacement cannot update distinct filesystem aliases as one operation. Remove filesystem aliases or configure one canonical session.store path, then rerun aurotrone doctor --fix`,
+      `Deferred session key migration in aliased store ${configuredStorePath}; atomic replacement cannot update distinct filesystem aliases as one operation. Remove filesystem aliases or configure one canonical session.store path, then rerun max doctor --fix`,
     );
   });
 
@@ -310,7 +310,7 @@ describe("migrateOrphanedSessionKeys", () => {
           Array.from({ length: agentCount }, (_, index) => [`agent-${index}`, {}]),
         ),
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     using statSpy = vi.spyOn(fs, "statSync");
     expect(await migrateFixtureState(stateDir, cfg)).toEqual({ changes: [], warnings: [] });
     const storeProbes = statSpy.mock.calls.filter(([candidate]) =>
@@ -324,7 +324,7 @@ describe("migrateOrphanedSessionKeys", () => {
 
     const result = await migrateOrphanedSessionKeys({
       cfg: OPS_WORK_CONFIG,
-      env: { AUROTRONE_STATE_DIR: stateDir },
+      env: { MAX_STATE_DIR: stateDir },
       legacySessionSurfaces: prepareLegacySessionSurfaces,
     });
 
@@ -337,7 +337,7 @@ describe("migrateOrphanedSessionKeys", () => {
     source: Record<string, ReturnType<typeof entry>>;
     present: Record<string, string>;
     absent: string[];
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     changes?: number;
     warnings: number;
   }>([

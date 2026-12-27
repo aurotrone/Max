@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   ProviderModelRouteAuthRequirement,
   ProviderModelRouteCandidate,
@@ -62,7 +62,7 @@ export type CreateModelAuthAvailabilityResolverParams = {
     provider: string,
     ref: ModelAuthAvailabilityRef,
   ) => ModelAuthAvailabilityEvaluation;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   preparedCliRuntimeAuthDirectories?: CliRuntimeAuthDirectories;
   agentId?: string;
   authStore: AuthProfileStore;

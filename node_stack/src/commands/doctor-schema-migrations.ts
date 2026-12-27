@@ -9,19 +9,19 @@ import {
   runUpdateSqliteMigrationAsync,
 } from "../infra/update-doctor-migration-context.js";
 import { createUpdateDoctorDatabaseWriteCapture } from "../infra/update-doctor-result.js";
-import { agentEngineInput, openAgentEngineStore } from "../state/aurotrone-agent-db-engine.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { agentEngineInput, openAgentEngineStore } from "../state/max-agent-db-engine.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/max-agent-db-maintenance-lease.js";
 import {
-  ensureAurotroneAgentDatabaseSchemaSteps,
-  ensureAurotroneAgentSchema,
-} from "../state/aurotrone-agent-db-schema.js";
-import { repairDoctorStateSchemaAsync } from "../state/aurotrone-state-db-doctor-repair.js";
-import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
+  ensureMaxAgentDatabaseSchemaSteps,
+  ensureMaxAgentSchema,
+} from "../state/max-agent-db-schema.js";
+import { repairDoctorStateSchemaAsync } from "../state/max-state-db-doctor-repair.js";
+import { isStatePostgres } from "../state/max-state-db-engine.js";
 import {
-  openAurotroneStateDatabaseForDoctor,
-  prepareAurotroneStateDatabaseSchema,
-} from "../state/aurotrone-state-db.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
+  openMaxStateDatabaseForDoctor,
+  prepareMaxStateDatabaseSchema,
+} from "../state/max-state-db.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-maintenance-context.js";
 import { completeDoctorMigrationBackups } from "./doctor-migration-backup-artifacts.js";
 import { backupDoctorMigrationDatabases } from "./doctor-migration-backup.js";
 
@@ -32,7 +32,7 @@ async function prepareSharedStateForAgentMaintenance(
   if (isStatePostgres()) {
     return;
   }
-  const prepared = await prepareAurotroneStateDatabaseSchema(
+  const prepared = await prepareMaxStateDatabaseSchema(
     { env: params.env, integrityCheck: params.check },
     "doctor-preparation",
   );
@@ -40,7 +40,7 @@ async function prepareSharedStateForAgentMaintenance(
     throw new Error(prepared.warnings.join("\n"), { cause: prepared.failure });
   }
   changes.push(...prepared.changes);
-  await openAurotroneStateDatabaseForDoctor({ env: params.env });
+  await openMaxStateDatabaseForDoctor({ env: params.env });
 }
 
 async function prepareUpdateAgentAdditiveSchemas(
@@ -61,7 +61,7 @@ async function prepareUpdateAgentAdditiveSchemas(
         try {
           await runUpdateSqliteMigrationAsync(database, target.path, () => {
             lease.assertOwned();
-            return ensureAurotroneAgentSchema(database, target.agentId, target.path);
+            return ensureMaxAgentSchema(database, target.agentId, target.path);
           });
         } finally {
           database.close();
@@ -85,7 +85,7 @@ export async function prepareDoctorDatabaseMigrations(
         env: params.env,
         signal: resolveSqliteInspectionSignal() ?? new AbortController().signal,
         assertCurrent() {
-          const maintenance = getAurotroneDatabaseMaintenanceScope();
+          const maintenance = getMaxDatabaseMaintenanceScope();
           if (!maintenance?.ownsSchemaMaintenance) {
             throw new Error("PostgreSQL version migration lost schema maintenance custody.");
           }
@@ -99,7 +99,7 @@ export async function prepareDoctorDatabaseMigrations(
   for (const migration of migrations.filter((entry) => entry.kind === "state")) {
     if (isStatePostgres()) {
       await runMigration(() =>
-        openAurotroneStateDatabaseForDoctor({
+        openMaxStateDatabaseForDoctor({
           path: migration.path,
           env: params.env,
           clientCredentialMigrationFromVersion: migration.foundVersion,
@@ -155,7 +155,7 @@ export async function prepareDoctorDatabaseMigrations(
                 lease.assertOwned();
                 try {
                   return runSqliteIntegrityOperationSync(
-                    ensureAurotroneAgentDatabaseSchemaSteps(database, {
+                    ensureMaxAgentDatabaseSchemaSteps(database, {
                       agentId: target.agentId,
                       path: target.path,
                       env: params.env,

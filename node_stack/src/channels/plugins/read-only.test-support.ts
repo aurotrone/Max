@@ -23,7 +23,7 @@ export function writeExternalSetupChannelPlugin(
 ) {
   const bundledRoot = options.bundled ? makePluginLoaderTempDir() : undefined;
   if (bundledRoot) {
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledRoot;
+    process.env.MAX_BUNDLED_PLUGINS_DIR = bundledRoot;
   } else {
     useNoBundledPlugins();
   }
@@ -54,10 +54,10 @@ export function writeExternalSetupChannelPlugin(
   const writeJson = (name: string, value: unknown) =>
     fs.writeFileSync(path.join(pluginDir, name), JSON.stringify(value, null, 2), "utf-8");
   writeJson("package.json", {
-    name: options.bundled ? `@aurotrone/${pluginId}` : `@example/aurotrone-${pluginId}`,
+    name: options.bundled ? `@max/${pluginId}` : `@example/max-${pluginId}`,
     version: "1.0.0",
     ...(options.bundled ? { type: "commonjs" } : {}),
-    aurotrone: {
+    max: {
       extensions: ["./index.cjs"],
       ...(setupEntry ? { setupEntry: "./setup-entry.cjs" } : {}),
       channel: {
@@ -75,7 +75,7 @@ export function writeExternalSetupChannelPlugin(
       `exports.hasAuth = () => require("node:fs").existsSync(${JSON.stringify(persistedAuthPath)});\n`,
     );
   }
-  writeJson("aurotrone.plugin.json", {
+  writeJson("max.plugin.json", {
     id: pluginId,
     configSchema: EMPTY_PLUGIN_SCHEMA,
     channels: manifestChannelIds,
@@ -129,7 +129,7 @@ export function writeExternalSetupChannelPlugin(
             {
               id: ${JSON.stringify(`channels.${id}.token`)},
               targetType: "channel",
-              configFile: "aurotrone.json",
+              configFile: "max.json",
               pathPattern: ${JSON.stringify(`channels.${id}.token`)},
               secretShape: "secret_input",
               expectedResolvedValue: "string",

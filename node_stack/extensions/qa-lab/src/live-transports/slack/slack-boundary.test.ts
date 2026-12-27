@@ -28,16 +28,16 @@ describe("Slack QA transport boundary", () => {
     );
 
     for (const [file, source] of sources) {
-      expect(source, file).not.toContain("@aurotrone/slack/api.js");
-      if (source.includes("@aurotrone/slack/test-api.js")) {
+      expect(source, file).not.toContain("@max/slack/api.js");
+      if (source.includes("@max/slack/test-api.js")) {
         expect(source, file).toMatch(
-          /type \w+ = typeof import\("@aurotrone\/slack\/test-api\.js"\);/u,
+          /type \w+ = typeof import\("@max\/slack\/test-api\.js"\);/u,
         );
       }
     }
     expect(
       sources
-        .filter(([, source]) => source.includes("@aurotrone/slack/test-api.js"))
+        .filter(([, source]) => source.includes("@max/slack/test-api.js"))
         .map(([file]) => path.relative(process.cwd(), file))
         .toSorted(),
     ).toEqual([

@@ -1,8 +1,8 @@
 import { once } from "node:events";
 import http from "node:http";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { fetchWithRuntimeDispatcher } from "aurotrone/plugin-sdk/runtime-fetch";
-import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { fetchWithRuntimeDispatcher } from "max/plugin-sdk/runtime-fetch";
+import { installPinnedHostnameTestHooks } from "max/plugin-sdk/test-media-understanding";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../test-support/hanging-loopback-server.js";
 import { downloadVydraAsset, extractVydraResultUrls } from "./shared.js";

@@ -6,7 +6,7 @@ import {
   WorkspaceAliasRepointedError,
   WorkspaceVanishedError,
 } from "../../agents/workspace-state-identity.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { buildGetReplyCtx, registerGetReplyRuntimeOverrides } from "./get-reply.test-fixtures.js";
 import "./get-reply.test-runtime-mocks.js";
 import type { InternalGetReplyOptions } from "./get-reply.types.js";
@@ -31,14 +31,14 @@ const aliasError = new WorkspaceAliasRepointedError({
 });
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_ALLOW_SLOW_REPLY_TESTS", "1");
+  vi.stubEnv("MAX_ALLOW_SLOW_REPLY_TESTS", "1");
   vi.mocked(getRuntimeConfig).mockReset().mockReturnValue({});
   vi.mocked(ensureAgentWorkspace).mockReset();
 });
 afterEach(() => vi.unstubAllEnvs());
 
 it.each([
-  [aliasError, "aurotrone doctor"],
+  [aliasError, "max doctor"],
   [new WorkspaceVanishedError({ workspaceDir: "/home/user/auro" }), "workspace is missing"],
 ] as const)("reports %s without exposing workspace paths", async (error, notice) => {
   vi.mocked(ensureAgentWorkspace).mockRejectedValueOnce(error);
@@ -52,8 +52,8 @@ it.each([
 });
 
 it("rejects queued reply preparation after abort without workspace effects", async ({ signal }) => {
-  vi.stubEnv("AUROTRONE_TEST_FAST", "0");
-  const state = await createAurotroneTestState({
+  vi.stubEnv("MAX_TEST_FAST", "0");
+  const state = await createMaxTestState({
     layout: "state-only",
     prefix: "reply-workspace-authority-",
   });

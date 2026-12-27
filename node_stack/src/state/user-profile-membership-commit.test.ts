@@ -1,10 +1,10 @@
 import { expect, it, vi } from "vitest";
 import { withEngineStoreAdmission } from "../infra/database-engine/admission-scope.js";
 import { prepareCorePluginStateReplacement } from "../plugin-state/plugin-state-store.js";
-import { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync, openMaxStateDatabase } from "./max-state-db.js";
 import { listProfiles } from "./user-profile-reads.js";
 import {
-  ensureCanonicalUserProfileForAurotroneIdIdentity,
+  ensureCanonicalUserProfileForMaxIdIdentity,
   setCanonicalUserProfileRole,
   setCanonicalUserProfileRolesWithCoreState,
 } from "./user-profile-writes.js";
@@ -22,7 +22,7 @@ const membership = (role: string) => new Map([["members", { role }]]);
 
 it("commits member roles and their namespace together, including import and independent profile roles", async () => {
   const accountId = "membership-account";
-  const profile = await ensureCanonicalUserProfileForAurotroneIdIdentity({ accountId });
+  const profile = await ensureCanonicalUserProfileForMaxIdIdentity({ accountId });
   await setCanonicalUserProfileRole(profile.id, "operator");
   await openMembership().replace(membership("operator"));
   const changed = vi.fn();
@@ -44,7 +44,7 @@ it("commits member roles and their namespace together, including import and inde
     membership: (await openMembership().entries()).find(({ key }) => key === "members")?.value.role,
   });
 
-  const { db } = openAurotroneStateDatabase();
+  const { db } = openMaxStateDatabase();
   withEngineStoreAdmission(() =>
     db.exec(`CREATE TRIGGER refuse_membership_commit
     BEFORE INSERT ON plugin_state_entries
@@ -58,7 +58,7 @@ it("commits member roles and their namespace together, including import and inde
   }
   expect(await read()).toEqual({ profile: "operator", membership: "operator" });
   expect(changed).not.toHaveBeenCalled();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 
   await commit("viewer");
   expect(await read()).toEqual({ profile: "viewer", membership: "viewer" });
@@ -67,7 +67,7 @@ it("commits member roles and their namespace together, including import and inde
     previousRole: "operator",
     role: "viewer",
   });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   expect(await read()).toEqual({ profile: "viewer", membership: "viewer" });
 
   changed.mockClear();

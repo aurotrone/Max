@@ -1,14 +1,14 @@
 import { ChannelFlags, ChannelType, PermissionFlagsBits } from "discord-api-types/v10";
-import { getSessionBindingService } from "aurotrone/plugin-sdk/conversation-binding-runtime";
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { getSessionBindingService } from "max/plugin-sdk/conversation-binding-runtime";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resolveDiscordCommandConversation } from "./channel.conversation.js";
 import { createThreadBindingManager } from "./monitor/thread-bindings.manager.js";

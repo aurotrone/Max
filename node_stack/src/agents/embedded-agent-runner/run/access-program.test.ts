@@ -96,7 +96,7 @@ function attemptWith(
         modelAccessPrograms: [
           {
             modelId: "synthetic-model",
-            runtimeId: "aurotrone",
+            runtimeId: "max",
             ...route,
             cyber,
           },
@@ -293,7 +293,7 @@ it("preserves an unavailable access program through the Responses transport", as
         modelAccessPrograms: [
           {
             modelId: attempt.modelId,
-            runtimeId: "aurotrone",
+            runtimeId: "max",
             ...apiRoute,
             cyber: programs,
           },
@@ -538,7 +538,7 @@ it("reports a publication during dispatch account discovery as superseded before
   const attempt = attemptWith(discovered, ["standard"]);
   const preparedModelRuntime = {
     ...attempt.preparedModelRuntime!,
-    workspaceDir: "/tmp/aurotrone-dispatch-account-discovery",
+    workspaceDir: "/tmp/max-dispatch-account-discovery",
     accountCatalog: createPreparedAccountCatalogAccess(() => current),
     isCurrent: () => current,
   } as EmbeddedRunAttemptParams["preparedModelRuntime"];
@@ -557,7 +557,7 @@ it("reports a publication during dispatch account discovery as superseded before
           },
         },
         {
-          agentHarness: { id: "aurotrone" },
+          agentHarness: { id: "max" },
           lastProfileId: profileId,
           activePreparedAuthPlan: {
             providerForAuth: "openai",

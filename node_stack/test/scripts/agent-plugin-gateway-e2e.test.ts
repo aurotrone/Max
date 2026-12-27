@@ -54,8 +54,8 @@ it.skipIf(process.platform === "win32").for([undefined, "node"])(
     fixtures.run(async () => {
       const fixture = setup("runtime", signal, {
         CI: "",
-        AUROTRONE_VITEST_RUNTIME: runtime,
-        AUROTRONE_BUN_PATH: process.execPath,
+        MAX_VITEST_RUNTIME: runtime,
+        MAX_BUN_PATH: process.execPath,
       });
       const result = await fixture.run();
       expect(result.error, result.stderr).toBeUndefined();

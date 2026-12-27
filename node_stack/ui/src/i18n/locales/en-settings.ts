@@ -44,7 +44,7 @@ const enSettings = {
     followUpModeOverriding: "Overriding server default ({mode})",
     followUpModeReset: "Reset to server default",
     catalogOpenTarget: "Open external sessions in",
-    catalogOpenTargetViewer: "Aurotrone viewer",
+    catalogOpenTargetViewer: "Max viewer",
     catalogOpenTargetTerminal: "Terminal",
     sidebar: {
       hiddenSessionSections: "Hidden session sections",
@@ -207,7 +207,7 @@ const enSettings = {
     },
     channels: {
       title: "Channels",
-      subtitle: "Channel status across Aurotrone.",
+      subtitle: "Channel status across Max.",
       loadHint: "Load channels to see live status.",
       empty: "No channels yet.",
       connectedCount: "{connected}/{total} connected",
@@ -625,7 +625,7 @@ const enSettings = {
     secretSaved: "Saved",
     secretUnsavedOnLeave: "{field} has unsaved changes",
     secretDroppedOnConnectionChange:
-      "Aurotrone cleared your draft for {field} because the connection changed. Check the Gateway before entering it again.",
+      "Max cleared your draft for {field} because the connection changed. Check the Gateway before entering it again.",
     secretReview: "Review",
     renameDuplicateKey: "This key is already in use.",
     renameInvalidKey: "Enter a key this setting allows.",
@@ -853,7 +853,7 @@ const enSettings = {
     loading: "Loading search settings…",
     statusFailedTitle: "Search status unavailable",
     statusNotReady: "The Gateway returned incomplete search settings.",
-    statusFailedDescription: "Aurotrone couldn’t check how this agent and model use web search.",
+    statusFailedDescription: "Max couldn’t check how this agent and model use web search.",
     configReadTitle: "Search settings unavailable",
     configReadDescription: "Refresh to read the current configuration from the Gateway.",
     configSaveTitle: "Search settings not confirmed",
@@ -863,7 +863,7 @@ const enSettings = {
     readOnly: "You can view search settings, but only admins can change them.",
     setup: "Provider setup",
     setupHint:
-      "Configure a provider for Aurotrone web search. External harnesses may also supply their own search tools.",
+      "Configure a provider for Max web search. External harnesses may also supply their own search tools.",
     configured: "Configured",
     pluginUnavailable: "Enable plugin to use",
     pluginMissing: "Plugin required",
@@ -889,7 +889,7 @@ const enSettings = {
     query: "Search query",
     queryTooLong: "Shorten the search query to {limit} characters or fewer.",
     queryPlaceholder: "What would you like to find?",
-    queryDefault: "Aurotrone documentation",
+    queryDefault: "Max documentation",
     success: "Search succeeded",
     testFailed: "Search test failed",
     testNoResult: "No test result received",
@@ -930,12 +930,12 @@ const enSettings = {
       p99: "p99",
       p99Hint: "99% of measured pings completed in this time or less.",
       unit: "ms",
-      failed: "The last Gateway ping failed. Aurotrone will try again.",
+      failed: "The last Gateway ping failed. Max will try again.",
       unavailable: "Ping isn’t available for this connection.",
     },
     activity: {
       title: "Gateway activity",
-      failed: "Couldn’t refresh activity. Aurotrone will try again.",
+      failed: "Couldn’t refresh activity. Max will try again.",
       unavailable: "Host activity isn’t available for this connection.",
       offline: "Reconnect to see activity.",
     },
@@ -961,7 +961,7 @@ const enSettings = {
       secret: "Gateway secret",
       secretPlaceholder: "Paste the token or type the password",
       setupCodeHint:
-        "This is a device setup code for the Aurotrone mobile app, not the Gateway secret. Paste it in the app's Gateway settings instead; the Gateway secret comes from aurotrone gateway auth-token --show on the Gateway host.",
+        "This is a device setup code for the Max mobile app, not the Gateway secret. Paste it in the app's Gateway settings instead; the Gateway secret comes from max gateway auth-token --show on the Gateway host.",
       secretHint: "Tokens are saved for this tab after connecting. Passwords are never stored.",
       tokenHint: "Enter the Gateway token. It’s saved for this tab after connecting.",
       passwordHint: "Enter the Gateway password. It stays in memory for this tab.",
@@ -1021,9 +1021,9 @@ const enSettings = {
       pool: "{count} ready cloud devices · Pool limit",
       poolCap: "Pool limit",
       localOnly:
-        "You can only rebuild a snapshot for a repository on the computer running Aurotrone.",
+        "You can only rebuild a snapshot for a repository on the computer running Max.",
       identityUnavailable:
-        "Aurotrone can’t identify this repository, so you can’t change its default cloud device.",
+        "Max can’t identify this repository, so you can’t change its default cloud device.",
       adminRequired: "Cloud devices aren’t available with your current access.",
       empty:
         "No cloud devices yet. Start a cloud session to prepare a repository and save a snapshot.",
@@ -1068,7 +1068,7 @@ const enSettings = {
       capacity:
         "The cloud device pool has no room for this build. Wait for space, or raise the pool limit under Advanced if you can edit it.",
       invalidProject:
-        "Couldn’t build the snapshot. On the computer running Aurotrone, check the repository’s root folder and make sure its latest commit contains files.",
+        "Couldn’t build the snapshot. On the computer running Max, check the repository’s root folder and make sure its latest commit contains files.",
       invalidProfile:
         "Couldn’t build the snapshot. Choose an available cloud device that supports project preparation, or check its settings.",
       cancelBuild: "Cancel build",
@@ -1155,7 +1155,7 @@ const enSettings = {
       idleTimeoutPlaceholder: "45m",
       setup: "Setup command",
       setupHelp:
-        "Optional shell command run before Aurotrone is installed; it must be safe to repeat.",
+        "Optional shell command run before Max is installed; it must be safe to repeat.",
       setupPlaceholder: "command -v node || install-node",
       desktop: "Desktop",
       desktopHelp:
@@ -1206,7 +1206,7 @@ const enSettings = {
       suspendAfter:
         "Enter at least 1 minute for Suspend after, using a unit as in 45m or 2h. Or leave it empty.",
       saveFailed:
-        "Aurotrone couldn’t confirm your cloud device settings were saved. Check what’s saved before trying again.",
+        "Max couldn’t confirm your cloud device settings were saved. Check what’s saved before trying again.",
       deleteFailed: "Couldn’t delete the profile. Reload the page and try again.",
       poolNotStarted: "Saving the pool limit didn’t start. Try again.",
       retentionNotStarted: "Saving the snapshot retention policy didn’t start. Try again.",
@@ -1330,7 +1330,7 @@ const enSettings = {
       notConnected: "No saved account",
       catalogOnly: "{models} in the catalog",
       connect: "Add account",
-      managedOutside: "Account access managed outside Aurotrone",
+      managedOutside: "Account access managed outside Max",
     },
     limits: {
       title: "Plan limits",
@@ -1376,7 +1376,7 @@ const enSettings = {
         "Remove auth.order.{provider} from the Gateway configuration for all agents. An agent with its own custom order keeps it. Accounts stay connected.",
       clearConfigOrderNote: "Removed auth.order.{provider}.",
       clearConfigOrderChanged:
-        "Aurotrone couldn’t find an account order for {provider} in the configuration it read.",
+        "Max couldn’t find an account order for {provider} in the configuration it read.",
       addAccount: "Add account",
       signInAgain: "Sign in again",
       signInAgainFor: "Sign in again as {account}",
@@ -1384,7 +1384,7 @@ const enSettings = {
       sourceConfig: "Provider config",
       sourceExternal: "External CLI",
       sourceInherited: "Shared account",
-      sourceSaved: "Saved in Aurotrone",
+      sourceSaved: "Saved in Max",
       nameManagedByConfig: "Name managed in configuration",
       renameAccount: "Rename",
       renameAccountFor: "Rename {account}",
@@ -1401,18 +1401,18 @@ const enSettings = {
       replaceFor: "Replace the API key for {account}",
       configAndAccount: "Provider settings and {account}",
       saved: "API key saved.",
-      outsideOrder: "{name} is saved but hasn’t been tested. Aurotrone won’t use it automatically.",
+      outsideOrder: "{name} is saved but hasn’t been tested. Max won’t use it automatically.",
       outsideOrderHelp: "Learn more about including this key in Account priority",
       verified: "API key saved and verified.",
       checking: "Checking…",
       checkFailed:
-        "Aurotrone couldn’t verify access with this key. Check the key and its permissions.",
+        "Max couldn’t verify access with this key. Check the key and its permissions.",
       checkBillingFailed:
         "API key saved, but the account couldn’t be used. {reason} Check the provider’s billing or quota, then use Test access to try again.",
       checkInconclusive:
         "API key saved, but the check didn’t finish. {reason} Use Test access to try again.",
       checkUnavailable:
-        "API key saved, but Aurotrone couldn’t check it. Use Test access to try again.",
+        "API key saved, but Max couldn’t check it. Use Test access to try again.",
       authModeBlocked: "This provider isn’t set up to use an API key.",
     },
     voice: {
@@ -1426,7 +1426,7 @@ const enSettings = {
     probe: {
       test: "Test access",
       testing: "Testing…",
-      unavailable: "Update Aurotrone to test provider access.",
+      unavailable: "Update Max to test provider access.",
       failed: "Could not verify access to {provider}.",
       latency: "Request round-trip: {ms} ms",
       status: {
@@ -1450,7 +1450,7 @@ const enSettings = {
       actionFor: "Sign out of {account}?",
       title: "Sign out of {account}?",
       confirm:
-        "The saved sign-in for {provider} is removed from Aurotrone. You can add this account again later.",
+        "The saved sign-in for {provider} is removed from Max. You can add this account again later.",
       done: "Signed out",
       deviceAction: "Sign out on this device",
       deviceActionFor: "Sign out {account} on this device",
@@ -1460,7 +1460,7 @@ const enSettings = {
       actionFor: "{action}: {account}",
       title: "{action}?",
       confirm:
-        "Aurotrone asks the provider to revoke its access for {account}, then removes the saved sign-in from this Gateway. Other devices and agents that use this sign-in stop working. To remove it from this Gateway only, use Sign out on this device.",
+        "Max asks the provider to revoke its access for {account}, then removes the saved sign-in from this Gateway. Other devices and agents that use this sign-in stop working. To remove it from this Gateway only, use Sign out on this device.",
       failed: "Couldn’t disconnect {account}",
       retry: "Try again",
       manage: "Manage connected apps",
@@ -1469,7 +1469,7 @@ const enSettings = {
       action: "Remove provider",
       title: "Remove {provider}?",
       config:
-        "This deletes the Gateway settings for {key}, including its configured model list. Saved accounts and credentials managed outside Aurotrone may still make the provider available. Models downloaded on the provider’s server are not deleted.",
+        "This deletes the Gateway settings for {key}, including its configured model list. Saved accounts and credentials managed outside Max may still make the provider available. Models downloaded on the provider’s server are not deleted.",
       configNote: "Removed provider configuration for {key}.",
       configChanged: "The configuration changed. Review the provider and confirm removal again.",
       accessAction: "Remove saved access",
@@ -1544,7 +1544,7 @@ const enSettings = {
     installedAgents: {
       title: "Installed agents",
       description:
-        "Coding apps on the computer running Aurotrone. Each app manages its own account and permissions. Enabling an app doesn’t sign you in.",
+        "Coding apps on the computer running Max. Each app manages its own account and permissions. Enabling an app doesn’t sign you in.",
       status: {
         installed: "Installed",
         unverified: "Not verified",
@@ -1552,24 +1552,24 @@ const enSettings = {
         modelsAvailable: "Models available",
       },
       unverifiedHint:
-        "Check this app’s custom launch command on the computer running Aurotrone, then check again.",
-      notDetected: "None found on the computer running Aurotrone. Supported apps: {names}.",
+        "Check this app’s custom launch command on the computer running Max, then check again.",
+      notDetected: "None found on the computer running Max. Supported apps: {names}.",
       setupInstructions: "View setup instructions",
       disabledHint: "Enable this app to include its models in the picker.",
       signInHint:
-        "Open {name} on the computer running Aurotrone and check its sign-in, then check again.",
+        "Open {name} on the computer running Max and check its sign-in, then check again.",
       signInCommandHint:
-        "Run {command} in a terminal on the computer running Aurotrone to sign in, then check again.",
+        "Run {command} in a terminal on the computer running Max to sign in, then check again.",
       updateCommandHint:
-        "Aurotrone couldn’t list models for {name}. Use the refresh button beside Installed agents to check again. Optional app update: run {command} in a terminal on the computer running Aurotrone.",
+        "Max couldn’t list models for {name}. Use the refresh button beside Installed agents to check again. Optional app update: run {command} in a terminal on the computer running Max.",
       discoveryHint:
-        "Open {name} on the computer running Aurotrone and check its access and sign-in, then check again.",
+        "Open {name} on the computer running Max and check its access and sign-in, then check again.",
       toggle: "Use {name}",
       signIn: "Sign in to {name}",
       check: "Check again",
       checking: "Checking…",
       empty: "No supported coding apps yet.",
-      note: "Update installed agents from the Aurotrone app",
+      note: "Update installed agents from the Max app",
       enabled: "{name} is enabled.",
       sessionExpired:
         "This setup session ended. Close this dialog, then check the agent’s status under Installed agents.",
@@ -1579,7 +1579,7 @@ const enSettings = {
       adminRequired: "You can view Models, but only admins can change them.",
     },
     notes: {
-      defaultModel: "Update defaults from the Aurotrone app",
+      defaultModel: "Update defaults from the Max app",
     },
   },
   updates: {
@@ -1649,7 +1649,7 @@ const enSettings = {
       gitFetchFailed: "Couldn’t check the update source. Try again.",
       gitNoUpstream: "No tracked upstream is configured",
       gitComparisonFailed:
-        "Aurotrone couldn’t compare the installed version with its Git update source.",
+        "Max couldn’t compare the installed version with its Git update source.",
       checking: "Checking for updates…",
       checkRequired: "Select Check for updates when available. The check must succeed first.",
       updating: "Updating…",
@@ -1675,7 +1675,7 @@ const enSettings = {
   },
   configPage: {
     deviceSettings: {
-      appOnly: "These settings are only available inside the Aurotrone app.",
+      appOnly: "These settings are only available inside the Max app.",
       loading: "Loading app settings…",
       intro: "App behavior and capabilities on this Mac.",
       introIos: "App behavior and capabilities on this device.",
@@ -1692,17 +1692,17 @@ const enSettings = {
       showDockIcon: "Show Dock icon",
       iconStyle: "Dock icon",
       iconStyleHint:
-        "Original uses your Mac’s icon style. Other designs follow light/dark mode while Aurotrone runs.",
+        "Original uses your Mac’s icon style. Other designs follow light/dark mode while Max runs.",
       showDockIconHint:
-        "Keep Aurotrone visible in the Dock. When off, windows still show the Dock icon while open.",
+        "Keep Max visible in the Dock. When off, windows still show the Dock icon while open.",
       iconAnimations: "Icon animations",
       iconAnimationsHint: "Enable idle blinks and wiggles on the menu bar icon.",
       launchAtLogin: "Launch at login",
       launchAtLoginUnavailable:
         "Launch at login requires a bundled app without an active app profile.",
-      keepGatewayRunning: "Keep Aurotrone running when the app is closed",
+      keepGatewayRunning: "Keep Max running when the app is closed",
       keepGatewayRunningHint:
-        "Runs the Gateway as a background service so channels and automations keep working after you quit Aurotrone.",
+        "Runs the Gateway as a background service so channels and automations keep working after you quit Max.",
       quickChat: "Quick chat enabled",
       quickChatHint:
         "Show a floating composer for quick messages, summoned with a global shortcut.",
@@ -1715,9 +1715,9 @@ const enSettings = {
       camera: "Allow camera",
       cameraHint: "Allow the agent to capture a photo or short video via the built-in camera.",
       keepAwake: "Keep awake",
-      keepAwakeHint: "Keep the screen awake while Aurotrone is active.",
+      keepAwakeHint: "Keep the screen awake while Max is active.",
       keepAwakeComputerHint:
-        "Prevent idle sleep while Aurotrone is running. Manual sleep and locking remain available.",
+        "Prevent idle sleep while Max is running. Manual sleep and locking remain available.",
       healthSummary: "Health summaries",
       healthSummaryHint: "Allow the agent to request a health summary from this device.",
       device: "Device",
@@ -1746,7 +1746,7 @@ const enSettings = {
       },
       unattendedDesktop: "Keep computer awake",
       unattendedDesktopHint:
-        "Keep this Mac awake between jobs while it is connected and hosting. Manual lock and logout are still respected; Aurotrone never unlocks the Mac.",
+        "Keep this Mac awake between jobs while it is connected and hosting. Manual lock and logout are still respected; Max never unlocks the Mac.",
       desktopAvailability: "Desktop availability",
       desktopStates: {
         locked: "Locked",
@@ -1765,14 +1765,14 @@ const enSettings = {
       chromeExtensionNotInstalled: "Not installed",
       chromeExtensionUnknown: "Status unavailable",
       chromeExtensionEnableHint:
-        "The extension is installed but not enabled. Open Chrome and approve or enable Aurotrone.",
+        "The extension is installed but not enabled. Open Chrome and approve or enable Max.",
       chromeExtensionStatusUnsupported:
-        "Automatic installation checks require an updated Mac app. Open Chrome to check whether Aurotrone is installed and enabled.",
+        "Automatic installation checks require an updated Mac app. Open Chrome to check whether Max is installed and enabled.",
       chromeExtensionStatusFailed:
-        "Couldn’t check whether Chrome is installed. You can still run setup or refresh status. Make sure the Aurotrone app and CLI are up to date.",
+        "Couldn’t check whether Chrome is installed. You can still run setup or refresh status. Make sure the Max app and CLI are up to date.",
       chromeExtensionSetup: "Set up Chrome on this device",
       chromeExtensionHint:
-        "Prepare the Aurotrone extension on this device, then approve it in Chrome. This does not install on a remote Gateway.",
+        "Prepare the Max extension on this device, then approve it in Chrome. This does not install on a remote Gateway.",
       chromeExtensionPreparing: "Working on this device…",
       chromeExtensionRefresh: "Refresh setup status",
       chromeExtensionVerify: "Verify connection",
@@ -1780,7 +1780,7 @@ const enSettings = {
       chromeExtensionTabsHint:
         "A connected extension does not mean eligible tabs are available. Check tabs on this device and browser profile in the browser tools; an empty list is different from a disconnected extension.",
       chromeExtensionFailed:
-        "Couldn’t finish setup. Check the Aurotrone CLI on this device with aurotrone browser extension setup, then try again.",
+        "Couldn’t finish setup. Check the Max CLI on this device with max browser extension setup, then try again.",
       chromeExtensionPhases: {
         inspection_required: "Setup required on this device.",
         preparing: "Preparing Chrome on this device.",
@@ -1791,12 +1791,12 @@ const enSettings = {
       },
       chromeExtensionNextActions: {
         none: "",
-        install: "Choose Set up Chrome on this device to prepare Chrome for Aurotrone.",
+        install: "Choose Set up Chrome on this device to prepare Chrome for Max.",
         open_chrome:
-          "Installation requested. Open or restart Chrome on this device and approve Aurotrone.",
-        approve_extension: "Approve Aurotrone in Chrome on this device, then verify the connection.",
+          "Installation requested. Open or restart Chrome on this device and approve Max.",
+        approve_extension: "Approve Max in Chrome on this device, then verify the connection.",
         install_from_store:
-          "Add Aurotrone from the Chrome Web Store on this device, then verify the connection.",
+          "Add Max from the Chrome Web Store on this device, then verify the connection.",
         check_connection: "Choose Verify connection to check Chrome on this device.",
         repair_native_host: "Check the local CLI installation, then run setup again.",
         unsupported:
@@ -1808,10 +1808,10 @@ const enSettings = {
       importBrowserLogins: "Import browser logins…",
       cookieSync: "Cookie sync",
       cookieSyncUnavailable:
-        "Cookie sync requires a remote Gateway connection and the Aurotrone CLI on this Mac.",
+        "Cookie sync requires a remote Gateway connection and the Max CLI on this Mac.",
       cookieSyncEnabled: "Sync cookies to the remote computer",
       cookieSyncHint:
-        "Continuously copy this Mac's logged-in cookies for the domains below into the remote Aurotrone browser profile. Off by default.",
+        "Continuously copy this Mac's logged-in cookies for the domains below into the remote Max browser profile. Off by default.",
       domains: "Domains",
       domainsHint:
         "Cookies are only synced for these hostnames; an empty list means nothing is synced.",
@@ -1882,7 +1882,7 @@ const enSettings = {
       privacy: "Privacy",
       activePresence: "System-wide presence detection",
       activePresenceHint:
-        "Aurotrone activity identifies this Mac without extra permissions. Enable this to also detect activity in other apps. Shares only idle duration, never keys, pointer positions, app names, or window titles. Requires Accessibility.",
+        "Max activity identifies this Mac without extra permissions. Enable this to also detect activity in other apps. Shares only idle duration, never keys, pointer positions, app names, or window titles. Requires Accessibility.",
     },
     deviceTalk: {
       wakeEnabled: "Voice wake",
@@ -1921,7 +1921,7 @@ const enSettings = {
       triggerWordsError: "Couldn’t save trigger words. Try again. {error}",
       triggerWordsLoadError: "Couldn’t load trigger words. Try again. {error}",
       triggerWordsSaveFailed:
-        "Aurotrone couldn’t confirm the save, but your trigger word edits are still here. Edit the trigger words to save again.",
+        "Max couldn’t confirm the save, but your trigger word edits are still here. Edit the trigger words to save again.",
       triggerWordsLoadFailed: "Couldn’t load trigger words. Try again.",
       triggerWordsDisconnected:
         "Trigger words have not been saved. Your edits are retained. Reconnect to this Gateway, then retry.",
@@ -1937,7 +1937,7 @@ const enSettings = {
         "Use compact JavaScript tool workflows. On selects Auto for evaluated models; Off disables the global default. Agent and per-model activation settings take precedence. Applies to future replies.",
       executor: "Code Mode executor",
       executorDescription:
-        "Node.js is for trusted code; its VM is not a security sandbox. QuickJS runs code in an isolated WebAssembly runtime. Calls through Aurotrone tools use the same permissions. Applies to future replies; agent overrides take precedence.",
+        "Node.js is for trusted code; its VM is not a security sandbox. QuickJS runs code in an isolated WebAssembly runtime. Calls through Max tools use the same permissions. Applies to future replies; agent overrides take precedence.",
       executorNode: "Node.js (default)",
       executorQuickjs: "QuickJS (isolated)",
       executorQuickjsGuests: "Choose QuickJS to let invited guests use Code Mode.",
@@ -2087,8 +2087,8 @@ const enSettings = {
       enable: "Enable notifications",
       openSystemSettings: "Open System Settings",
       blockedHint: "Allow notifications in this site’s browser permissions.",
-      nativeBlockedHint: "Allow Aurotrone in macOS System Settings > Notifications.",
-      iosInstallRequired: "On iPhone or iPad, use Share > Add to Home Screen, then open Aurotrone.",
+      nativeBlockedHint: "Allow Max in macOS System Settings > Notifications.",
+      iosInstallRequired: "On iPhone or iPad, use Share > Add to Home Screen, then open Max.",
       accountDefaults: "Account defaults",
       installedApp: "This browser or app",
       deliverDevice: "Deliver to this browser or app",
@@ -2141,7 +2141,7 @@ const enSettings = {
       chatAppsNoneHint: "Link a chat account to your profile to receive notifications there.",
       chatAppsLinkPrompt: "Link {entry} on {channel} to you?",
       chatAppsLinkPromptHint:
-        "This account is on the channel's direct-message allowlist. Linking lets Aurotrone recognize it as you.",
+        "This account is on the channel's direct-message allowlist. Linking lets Max recognize it as you.",
       chatAppsLink: "Link",
       chatAppsDismiss: "Dismiss",
       updateFailed: "Couldn’t complete the notification request. Try again.",
@@ -2154,11 +2154,11 @@ const enSettings = {
       customTheme: "Custom",
       themeImport: {
         invalidLink:
-          "Aurotrone can’t read the theme ID in this link. Copy the theme’s Share link from tweakcn.",
-        invalidToken: "Aurotrone can’t use the theme’s {token} value.",
+          "Max can’t read the theme ID in this link. Copy the theme’s Share link from tweakcn.",
+        invalidToken: "Max can’t use the theme’s {token} value.",
         missingToken: "The theme is missing a required value: {token}.",
       },
-      intro: "Choose how Aurotrone looks in this browser. Preferences stay here unless noted.",
+      intro: "Choose how Max looks in this browser. Preferences stay here unless noted.",
       languageAndText: "Language and text",
       theme: "Theme",
       chooseTheme: "Choosing a different theme resets its fonts and accent colors.",
@@ -2257,9 +2257,9 @@ const enSettings = {
         tooLarge: "This theme file exceeds the 200 KB limit. Try a different theme.",
         unreadable: "tweakcn returned an unreadable theme file.",
         invalidJson:
-          "tweakcn sent a response in a format Aurotrone couldn’t read. Try a different theme.",
+          "tweakcn sent a response in a format Max couldn’t read. Try a different theme.",
         invalidTheme:
-          "The theme file doesn’t have the settings Aurotrone expects. Try a different theme.",
+          "The theme file doesn’t have the settings Max expects. Try a different theme.",
         timeout: "The theme download from tweakcn took too long. Try importing again.",
       },
       importedTheme: "Imported theme",
@@ -2311,8 +2311,8 @@ const enSettings = {
         "Enter a CSS width such as 960px, 82%, min(1280px, 82%), or calc(100% - 2rem).",
       showTaskProgress: "Show task progress cards",
       showTaskProgressHint: "Show task progress in chat Details and embedded composers.",
-      openLinksExternally: "Open links outside Aurotrone",
-      openLinksExternallyHint: "Use your browser instead of the Aurotrone built-in browser.",
+      openLinksExternally: "Open links outside Max",
+      openLinksExternallyHint: "Use your browser instead of the Max built-in browser.",
       collapseTaskProgress: "Collapse task progress by default on desktop",
       collapseTaskProgressHint: "On mobile, task progress always starts collapsed.",
     },
@@ -2333,11 +2333,11 @@ const enSettings = {
       modelAuto: "auto ({model})",
       modelConfigured: "configured ({model})",
       modelDisabled: "disabled",
-      modelUnavailable: "Aurotrone can’t show the default small model for this Gateway.",
+      modelUnavailable: "Max can’t show the default small model for this Gateway.",
       modelNotLoaded: "Utility model status not loaded",
       modelPicker: "Small model",
       modelPickerHint: "Used for observer digests and other short utility tasks.",
-      modelCatalogUnavailable: "Aurotrone can’t show the list of individual models.",
+      modelCatalogUnavailable: "Max can’t show the list of individual models.",
       auto: "Auto (provider default)",
       disabled: "Disabled",
       toggleNote: "Update the session observer",
@@ -2384,7 +2384,7 @@ const enSettings = {
       registerSettingsSidebarEnglish.catalog.configView.rawDraftBlocksFormEdit,
     rawDraftUnverified: registerSettingsSidebarEnglish.catalog.configView.rawDraftUnverified,
     invalidConfig:
-      "Aurotrone couldn’t validate the saved Gateway settings. Some settings may not work as expected.",
+      "Max couldn’t validate the saved Gateway settings. Some settings may not work as expected.",
     dismissWarning: "Dismiss warning",
     viewPendingChangesRaw: "View pending changes",
     hideEnvValues: "Hide environment values",
@@ -2499,7 +2499,7 @@ const enSettings = {
       afterDays: "Archive after (days)",
       afterDaysHint: "Days since the chat last changed. Changes apply without a Gateway restart.",
       backupHint:
-        "Aurotrone backups capture archived history with the database. Direct database copies also need the archive files. Missing or damaged archives require recovery from a backup.",
+        "Max backups capture archived history with the database. Direct database copies also need the archive files. Missing or damaged archives require recovery from a backup.",
       advanced: "Advanced session settings",
       runNow: "Run now",
       runHint: "Start one maintenance batch using the saved, applied policy.",
@@ -2524,7 +2524,7 @@ const enSettings = {
       pending:
         "Keep this page open while each agent imports its memories. This can take a few minutes.",
       restart:
-        "Memory Core is still on. Aurotrone needs a restart to apply changes, so it can’t switch and import in one step.",
+        "Memory Core is still on. Max needs a restart to apply changes, so it can’t switch and import in one step.",
       paths:
         "Memory Core is still on. This import can’t include extra files or folders and can’t skip notes you’ve excluded from search.",
       sessions:
@@ -2553,7 +2553,7 @@ const enSettings = {
       description:
         "Choose the plugin that stores and searches agent memory. Choosing another turns off the current one.",
       rowTitle: "Memory engine",
-      openAuroMemory: "Aurotrone Memory",
+      openAuroMemory: "Max Memory",
       off: "Off",
       unavailable: "Unavailable",
       catalogUnavailable: "Reconnect to change the memory engine.",

@@ -1,4 +1,4 @@
-import { sleepWithAbort } from "@aurotrone/retry";
+import { sleepWithAbort } from "@max/retry";
 import { createGatewayActiveWorkSnapshot } from "../infra/gateway-active-work.js";
 import { resolveGatewayRestartDeferralTimeoutMs } from "../infra/restart-budget.js";
 import { hasPluginLifecycleLeaseDemand } from "../plugins/plugin-lifecycle-lease.js";

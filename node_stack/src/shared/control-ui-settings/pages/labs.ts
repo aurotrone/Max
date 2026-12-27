@@ -12,8 +12,8 @@ export const LABS_SETTINGS = defineSettingsPage({
     "gateway.controlUi.experimental.composerPredictions.model": { label: "Prediction model" },
     "gateway.controlUi.experimental.chatBubbles": { label: "Speech bubbles" },
     "gateway.controlUi.experimental.audioRecordings": { label: "Audio recordings" },
-    "desktop.host.enabled": { label: "Desktop on the computer running Aurotrone" },
-    "gateway.aurotroneId.enabled": { label: "Aurotrone ID remote access" },
+    "desktop.host.enabled": { label: "Desktop on the computer running Max" },
+    "gateway.maxId.enabled": { label: "Max ID remote access" },
     "cloudWorkers.desktop": { label: "Cloud device desktop" },
   },
 });

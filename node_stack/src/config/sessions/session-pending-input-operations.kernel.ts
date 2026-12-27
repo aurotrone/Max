@@ -8,14 +8,14 @@ import {
   withoutSqliteDatabaseWriteScope,
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
+import type { AgentWorkerOperationContext } from "../../state/max-agent-operation-context.js";
 import {
   ensureSessionInputCompletionsSchema,
   ensureSessionPendingInputsSchema,
   SESSION_INPUT_COMPLETIONS_TABLE,
-} from "../../state/aurotrone-agent-pending-inputs-schema.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+} from "../../state/max-agent-pending-inputs-schema.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
 import {
   readSessionEntryIdentity,
   readSessionEntryRow,
@@ -53,7 +53,7 @@ import {
 import type { SessionPendingInputCustodyRow } from "./session-pending-input.types.js";
 
 function readPendingInputStage(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   input: Extract<PendingInputRead, { kind: "stage" }>,
   existing: SessionPendingInputRow | undefined,
 ): PendingInputSnapshot {
@@ -89,7 +89,7 @@ function readPendingInputStage(
   };
 }
 
-export function readPendingInput(database: AurotroneAgentDatabase, input: PendingInputRead) {
+export function readPendingInput(database: MaxAgentDatabase, input: PendingInputRead) {
   if (input.kind === "source") {
     return readPendingInputSourceInDatabase(database, input);
   }
@@ -111,7 +111,7 @@ export function mutatePendingInput(
   }: Pick<AgentWorkerOperationContext, "writeTransaction"> & {
     admit: (stage: "transaction" | "commit", publication?: unknown) => void;
   },
-  publish: (database: AurotroneAgentDatabase["db"], receipt: PendingInputMutationReceipt) => void,
+  publish: (database: MaxAgentDatabase["db"], receipt: PendingInputMutationReceipt) => void,
 ): PendingInputMutationReceipt {
   return writeTransaction(`session.pending-input.${input.kind}`, "Pending input", (current) =>
     withSqliteDatabaseWriteScope(

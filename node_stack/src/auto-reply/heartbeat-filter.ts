@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString as readString } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString as readString } from "@max/normalization-core/string-coerce";
 import { MESSAGE_TOOL_DELIVERY_HINTS } from "../plugin-sdk/message-tool-delivery-hints.js";
 import { isSilentAssistantTranscriptMessage } from "../shared/chat-message-content.js";
 import {
@@ -31,7 +31,7 @@ const HEARTBEAT_TASK_PROMPT_COMPLETIONS = [
   `After completing all due tasks, reply with exactly ${SILENT_REPLY_TOKEN} as the entire final answer.`,
   `After completing all due tasks, use ${HEARTBEAT_RESPONSE_TOOL_NAME}`,
 ];
-type HeartbeatTranscriptMessage = { role: string; content?: unknown; __aurotrone?: unknown };
+type HeartbeatTranscriptMessage = { role: string; content?: unknown; __max?: unknown };
 
 function isVisibleHeartbeatResponseToolCall(block: Record<string, unknown>): boolean {
   const nested = isRecord(block.function) ? block.function : undefined;

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   resolveDisplaySessionKey,
   resolveInternalSessionKey,
@@ -6,7 +6,7 @@ import {
 } from "../../tools/sessions-helpers.js";
 
 export function resolveSubagentSpawnOwnership(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentSessionKey?: string;
   completionOwnerKey?: string;
 }) {

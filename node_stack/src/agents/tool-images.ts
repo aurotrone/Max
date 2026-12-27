@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { canonicalizeBase64, estimateBase64DecodedBytes } from "@aurotrone/media-core/base64";
-import { formatByteSize, resolveIntegerOption } from "@aurotrone/normalization-core";
+import { canonicalizeBase64, estimateBase64DecodedBytes } from "@max/media-core/base64";
+import { formatByteSize, resolveIntegerOption } from "@max/normalization-core";
 import { LruCache } from "../infra/lru-cache.js";
 import type { ImageContent } from "../llm/types.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";

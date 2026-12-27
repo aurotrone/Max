@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
@@ -6,14 +6,14 @@ import {
   readProviderJsonResponse,
   resolveProviderHttpRequestConfigWithOriginTrust,
   sanitizeConfiguredModelProviderRequest,
-} from "aurotrone/plugin-sdk/provider-http";
-import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
-import { mergeSsrFPolicies, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/provider-http";
+import { omitNullRequestHeaders } from "max/plugin-sdk/provider-request-headers";
+import { mergeSsrFPolicies, type SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
   normalizeTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeAuroRouterApiBaseUrl } from "./base-url.js";
 
 export type AuroRouterCapabilityOffer = {
@@ -40,7 +40,7 @@ const UNIFIED_ROUTES: Record<string, string> = {
 };
 
 export function resolveAuroRouterCapabilityHttpContext(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   apiKey: string,
   capability: Parameters<
     typeof resolveProviderHttpRequestConfigWithOriginTrust
@@ -62,7 +62,7 @@ export function resolveAuroRouterCapabilityHttpContext(
   const headers = new Headers(omitNullRequestHeaders(configuredHeaders));
   context.headers.forEach((value, name) => headers.set(name, value));
   headers.set("Authorization", "Bearer " + apiKey);
-  headers.set("X-AuroRouter-Client", "aurotrone");
+  headers.set("X-AuroRouter-Client", "max");
   headers.set("Accept", "application/json");
   return {
     ...context,
@@ -245,7 +245,7 @@ export async function fetchAuroRouterCapabilityOffers(params: {
       const age = Date.now() - observedAt;
       if (!Number.isFinite(age) || age < -5_000 || age > 60_000) {
         throw new Error(
-          "AuroRouter returned a catalog without a current timestamp. Retry discovery and check the Aurotrone and AuroRouter clocks if it persists.",
+          "AuroRouter returned a catalog without a current timestamp. Retry discovery and check the Max and AuroRouter clocks if it persists.",
         );
       }
     }

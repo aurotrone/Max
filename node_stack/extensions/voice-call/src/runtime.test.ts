@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/core";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
-import { resetPluginRuntimeStateForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+import type { MaxConfig } from "max/plugin-sdk/core";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
+import { resetPluginRuntimeStateForTest } from "max/plugin-sdk/plugin-test-runtime";
+import { awaitGateBeforeSettlement } from "max/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { VoiceCallConfig } from "./config.js";
 import type { VoiceCallProvider } from "./providers/base.js";
@@ -35,7 +35,7 @@ const mocks = vi.hoisted(() => ({
   resolveConfiguredRealtimeVoiceProviderAsync: vi.fn(),
   resolveRealtimeFastContextConsult: vi.fn(),
   actualRealtimeFastContextConsult: undefined as
-    | typeof import("aurotrone/plugin-sdk/realtime-voice").resolveRealtimeVoiceFastContextConsult
+    | typeof import("max/plugin-sdk/realtime-voice").resolveRealtimeVoiceFastContextConsult
     | undefined,
   startTunnel: vi.fn(),
   setupTailscaleExposure: vi.fn(),
@@ -75,8 +75,8 @@ vi.mock("./realtime-voice.runtime.js", () => ({
   resolveConfiguredRealtimeVoiceProviderAsync: mocks.resolveConfiguredRealtimeVoiceProviderAsync,
 }));
 
-vi.mock("aurotrone/plugin-sdk/realtime-voice", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/realtime-voice")>();
+vi.mock("max/plugin-sdk/realtime-voice", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/realtime-voice")>();
   mocks.actualRealtimeFastContextConsult = actual.resolveRealtimeVoiceFastContextConsult;
   return {
     ...actual,
@@ -186,14 +186,14 @@ const realtimeArgs = () => expectDefined(mocks.realtimeHandlerCtorArgs[0], "real
 async function startConsult(
   config: VoiceCallConfig,
   agentRuntime: ReturnType<typeof createConsultRuntime>,
-  coreConfig: AurotroneConfig = {},
+  coreConfig: MaxConfig = {},
 ) {
   await createRuntime({ config, agentRuntime: agentRuntime as never, coreConfig });
   const [name, handler] = expectDefined(
     mocks.realtimeHandlerRegisterToolHandler.mock.calls.at(0),
     "realtime tool handler registration call",
   );
-  expect(name).toBe("aurotrone_agent_consult");
+  expect(name).toBe("max_agent_consult");
   return handler;
 }
 
@@ -231,7 +231,7 @@ describe("createVoiceCallRuntime lifecycle", () => {
     expect(mocks.startTunnel).not.toHaveBeenCalled();
   });
 
-  it.each<{ name: string; coreConfig: AurotroneConfig; agentId?: string }>([
+  it.each<{ name: string; coreConfig: MaxConfig; agentId?: string }>([
     { name: "sole named agent", coreConfig: { agents: { entries: { operator: {} } } } },
     {
       name: "explicit fleet owner",
@@ -327,7 +327,7 @@ describe("createVoiceCallRuntime lifecycle", () => {
       },
       { agentId: "operator" },
     );
-    const coreConfig: AurotroneConfig = {
+    const coreConfig: MaxConfig = {
       agents: {
         entries: {
           operator: { identity: { name: "Main Voice" } },
@@ -611,7 +611,7 @@ describe("createVoiceCallRuntime lifecycle", () => {
       tools: [
         {
           ...customTool,
-          name: "aurotrone_end_call",
+          name: "max_end_call",
           description: "Configured replacement",
           parameters: { type: "object", properties: { callId: { type: "string" } } },
         },
@@ -622,7 +622,7 @@ describe("createVoiceCallRuntime lifecycle", () => {
     await createRuntime({ config });
 
     const tools = realtimeArgs()[0].tools;
-    expect(tools.map((tool) => tool.name)).toEqual(["aurotrone_end_call", "custom_tool"]);
+    expect(tools.map((tool) => tool.name)).toEqual(["max_end_call", "custom_tool"]);
     const endCallTool = expectDefined(tools[0], "end-call tool");
     expect(endCallTool.parameters).toEqual({
       type: "object",
@@ -786,7 +786,7 @@ describe("createVoiceCallRuntime lifecycle", () => {
           text: expect.stringContaining(
             state === "live"
               ? "Lights are on."
-              : "No relevant Aurotrone memory or session context was found quickly",
+              : "No relevant Max memory or session context was found quickly",
           ),
         });
       }

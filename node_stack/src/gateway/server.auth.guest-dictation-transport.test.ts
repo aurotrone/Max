@@ -1,5 +1,5 @@
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { WebSocketServer, type WebSocket } from "ws";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -133,7 +133,7 @@ test("guest revocation and discard do not flush queued audio or gracefully final
     },
   });
   setTestPluginRegistry(registry);
-  const identityDir = tempDirs.make("aurotrone-guest-dictation-wire-");
+  const identityDir = tempDirs.make("max-guest-dictation-wire-");
   try {
     mark("gateway-start");
     await withGatewayServer(async ({ port }) => {

@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Type } from "typebox";
 import { afterEach, expect, it } from "vitest";
 import { typeCheckSources } from "../../test/helpers/typescript.js";
@@ -53,7 +53,7 @@ function actionApi(
   name = "records",
 ) {
   return createCodeModeToolApiFile(name, {
-    source: "aurotrone",
+    source: "max",
     parameters: Type.Object({ kind: Type.String() }),
     outputSchema: defineToolOutputSchema({ inputProperty: "kind", variants }),
   });

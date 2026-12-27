@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { promisify } from "node:util";
 import { serialize } from "node:v8";
 import { constants, deflateRawSync, zstdCompress } from "node:zlib";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { resolveAgentRunErrorLifecycleFields } from "../../agents/run-termination.js";
 import type { LocalWorkspacePauseReason } from "../../agents/sandbox/local-workspace-quiescence.js";
 import type { LocalWorkspacePausePhase } from "../../agents/sandbox/types.js";
@@ -27,10 +27,10 @@ import {
 import type { SqliteWorkerOperationSettlement } from "../../infra/sqlite-worker-operation-settlement.js";
 import { WorkerTaskError } from "../../infra/worker-task-pool.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import { AurotroneStateLeaseError } from "../../state/aurotrone-state-lease-error.js";
-import { withAurotroneStateLeasesWorkerAdmission } from "../../state/aurotrone-state-lease-worker-owner.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import { MaxStateLeaseError } from "../../state/max-state-lease-error.js";
+import { withMaxStateLeasesWorkerAdmission } from "../../state/max-state-lease-worker-owner.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import {
   localWorkspaceDigestBytes,
   prepareLocalWorkspaceSourcePathSet,
@@ -67,7 +67,7 @@ function reconciliationAbortReason(error: unknown) {
     if (cause instanceof AcceptedWorkspacePublicationIndeterminateError) {
       return "publication-indeterminate";
     }
-    if (cause instanceof AurotroneStateLeaseError) {
+    if (cause instanceof MaxStateLeaseError) {
       return cause.loss ? (`lease-${cause.loss.reason}` as const) : cause.code;
     }
     for (const code of ["outcome-unknown", "closed", "overloaded", "unavailable"] as const) {
@@ -139,7 +139,7 @@ export async function withLocalWorkspaceReconciliation<T extends { conflictPaths
 }
 
 export async function hasLocalWorkspaceProjection(id: string, env?: NodeJS.ProcessEnv) {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { env },
     { type: "localWorkspace.exists", input: { id } },
     { current: true, live: true },
@@ -211,7 +211,7 @@ export function withLocalWorkspaceStore<T>(
       (lease) => {
         finishWait();
         const leases = [...(inherited?.leases ?? []), lease];
-        return withAurotroneStateLeasesWorkerAdmission(leases, context, async (authority) => {
+        return withMaxStateLeasesWorkerAdmission(leases, context, async (authority) => {
           let active = true;
           let row: LocalWorkspaceProjection | undefined;
           const assertOwner = params.workerAuthority
@@ -235,10 +235,10 @@ export function withLocalWorkspaceStore<T>(
             }
           };
           try {
-            return await runAurotroneStateWorkerOperation(
+            return await runMaxStateWorkerOperation(
               context,
               async () => {
-                const reply = await executeExistingAurotroneStateRead(
+                const reply = await executeExistingMaxStateRead(
                   { path: context.admission.databasePath, env: context.environment },
                   params.requireAbsent
                     ? { type: "localWorkspace.exists", input: { id: params.worktreeId } }
@@ -265,7 +265,7 @@ export function withLocalWorkspaceStore<T>(
                   let more: boolean;
                   do {
                     assertCurrent();
-                    more = await runAurotroneStateWorkerOperation(
+                    more = await runMaxStateWorkerOperation(
                       context,
                       (scope) =>
                         scope.execute({
@@ -283,7 +283,7 @@ export function withLocalWorkspaceStore<T>(
                 const prepare = async (preparations: readonly Uint8Array[]) => {
                   for (const preparation of preparations) {
                     assertCurrent();
-                    const epoch = await runAurotroneStateWorkerOperation(
+                    const epoch = await runMaxStateWorkerOperation(
                       context,
                       (scope) =>
                         scope.execute({
@@ -421,11 +421,11 @@ export function withLocalWorkspaceStore<T>(
                     }
                   };
                   try {
-                    const acknowledged = await withAurotroneStateLeasesWorkerAdmission(
+                    const acknowledged = await withMaxStateLeasesWorkerAdmission(
                       leases,
                       context,
                       (write) =>
-                        runAurotroneStateWorkerOperation(
+                        runMaxStateWorkerOperation(
                           context,
                           (scope) =>
                             scope.execute(
@@ -533,7 +533,7 @@ export function withLocalWorkspaceStore<T>(
                       signal: lease.signal,
                       assertCurrent: assertReadCurrent,
                       readWorkspaceManifest: async (knownTreeRoot, { signal }) => {
-                        const result = await executeExistingAurotroneStateRead(
+                        const result = await executeExistingMaxStateRead(
                           { path: context.admission.databasePath, env: context.environment },
                           {
                             type: "localWorkspace.manifest",

@@ -1,6 +1,6 @@
-import { isCloudModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { isLoopbackIpAddress, isRfc1918Ipv4Address } from "@aurotrone/net-policy/ip";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { isCloudModelRef } from "@max/model-catalog-core/model-catalog-refs";
+import { isLoopbackIpAddress, isRfc1918Ipv4Address } from "@max/net-policy/ip";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 
 const SELF_HOSTED_PROVIDER_ID_PREFIXES = ["ollama", "lmstudio", "vllm", "sglang", "llama-cpp"];
 const LOCAL_PROVIDER_AUTH_MARKERS = new Set(["custom-local", "ollama-local"]);

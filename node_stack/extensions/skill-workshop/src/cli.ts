@@ -3,11 +3,11 @@ import type {
   SkillsWorkshopChangesResult,
   SkillsWorkshopListResult,
   SkillsWorkshopReadResult,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import type { Command } from "commander";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { defaultRuntime } from "aurotrone/plugin-sdk/runtime";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { defaultRuntime } from "max/plugin-sdk/runtime";
 import {
   applyParentDefaultHelpAction,
   displayPath,
@@ -18,8 +18,8 @@ import {
   terminalText,
   theme,
   type SkillsRequestTarget,
-} from "aurotrone/plugin-sdk/skill-workshop-host-cli";
-import { WORKSHOP_CHANGES_MAX_LIMIT } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
+} from "max/plugin-sdk/skill-workshop-host-cli";
+import { WORKSHOP_CHANGES_MAX_LIMIT } from "max/plugin-sdk/skill-workshop-host-runtime";
 import {
   archiveWorkshopSkill,
   listWorkshopChanges,
@@ -268,7 +268,7 @@ function registerSkillsWorkshopCommands(skills: Command): void {
                 return `Archived ${change.skillName}. No saved version was reported for Undo.\n`;
               }
               const undo = formatCliCommand(
-                `aurotrone skills workshop restore ${change.skillName} --agent ${change.agentId} --version ${change.versionId}`,
+                `max skills workshop restore ${change.skillName} --agent ${change.agentId} --version ${change.versionId}`,
               );
               return `Archived ${change.skillName}. Undo with: ${undo}\n`;
             },
@@ -282,7 +282,7 @@ function registerSkillsWorkshopCommands(skills: Command): void {
   applyParentDefaultHelpAction(workshop);
 }
 
-export function registerSkillWorkshopCli(api: AurotronePluginApi): void {
+export function registerSkillWorkshopCli(api: MaxPluginApi): void {
   api.registerCli(({ program }) => registerSkillsWorkshopCommands(program), {
     parentPath: ["skills"],
     descriptors: [

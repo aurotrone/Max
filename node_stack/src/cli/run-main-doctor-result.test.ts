@@ -14,7 +14,7 @@ import { tryRunDoctorResultBridge } from "./run-main-doctor-result.js";
 import { updateExecutorNativeEntrypoints } from "./update-cli/update-command-executor-native-runtime.test-support.js";
 
 const directories = useAutoCleanupTempDirTracker(afterEach);
-const resultEnv = "AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH";
+const resultEnv = "MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH";
 const warning = "conditional fixture warning";
 const stopped = expect.stringContaining("every tracked process group stopped");
 afterEach(() => {
@@ -64,19 +64,19 @@ it.skipIf(process.platform === "win32").each([
       import fs from 'node:fs';
       import assert from 'node:assert/strict';
       const mode = ${JSON.stringify(mode)};
-      const resultPath = process.env.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH;
+      const resultPath = process.env.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH;
       let custody;
       let withCommandProcessScope, spawnCommand;
       if (['normal','interrupted','abandoned-reservation','unreadable-receipt'].includes(mode)) {
         const owner = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorNativeEntrypoints.doctorCustody).href)});
         ({withCommandProcessScope,spawnCommand}=await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorNativeEntrypoints.processSpawn).href)}));
         if (mode === 'normal') {
-          process.env.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH = '-';
+          process.env.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH = '-';
           try {
             await assert.rejects(owner.retainUpdateDoctorProcesses(), {
               message: 'Doctor process custody does not match its delegated invocation.',
             });
-          } finally { process.env.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH = resultPath; }
+          } finally { process.env.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH = resultPath; }
           process.stdout.write('fixture-legacy-refusal\\n');
         }
         custody = await owner.retainUpdateDoctorProcesses();
@@ -119,8 +119,8 @@ it.skipIf(process.platform === "win32").each([
       custody?.[Symbol.dispose]();
       `,
     );
-    const childEnv = childGuard({ ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") });
-    for (const key of ["NODE_OPTIONS", "BUN_OPTIONS", "AUROTRONE_STATE_DIR"]) {
+    const childEnv = childGuard({ ...process.env, MAX_STATE_DIR: path.join(root, "state") });
+    for (const key of ["NODE_OPTIONS", "BUN_OPTIONS", "MAX_STATE_DIR"]) {
       vi.stubEnv(key, childEnv[key]);
     }
     vi.stubEnv(resultEnv, "-");

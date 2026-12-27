@@ -1,5 +1,5 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type {
   SessionCatalogHost,
   SessionCatalogLocator,

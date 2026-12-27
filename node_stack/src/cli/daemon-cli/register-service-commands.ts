@@ -89,7 +89,7 @@ export function addGatewayServiceCommands(parent: Command, opts?: { statusDescri
     .addOption(
       new Option(
         "--restore-service-cli <json>",
-        "Restore the service onto a retained Aurotrone CLI",
+        "Restore the service onto a retained Max CLI",
       ).hideHelp(),
     )
     .option("--token <token>", "Gateway token (token auth)")
@@ -174,7 +174,7 @@ export function addGatewayServiceCommands(parent: Command, opts?: { statusDescri
     .option("--force", "Begin restart now, even if this interrupts active work", false)
     .option(
       "--safe",
-      "Request an Aurotrone-aware restart after active work drains " +
+      "Request an Max-aware restart after active work drains " +
         "(bounded wait; may force after the timeout expires)",
       false,
     )

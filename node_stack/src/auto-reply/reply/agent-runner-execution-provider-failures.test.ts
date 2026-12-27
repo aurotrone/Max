@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createSelectedAuthProfileUnavailableError } from "../../agents/auth-profiles/selection-error.js";
 import { createCliTimeoutError } from "../../agents/cli-runner/no-output-timeout-policy.js";
@@ -25,7 +25,7 @@ import {
 } from "../../plugins/provider-thinking-catalog.js";
 import { readProviderRunFailurePresentation } from "../../shared/provider-run-failure-presentation.js";
 import { readRunFailureNotice } from "../../shared/run-failure-notice.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { getReplyPayloadMetadata, setReplyPayloadMetadata } from "../reply-payload.js";
 import type { TemplateContext } from "../templating.js";
 import { SILENT_REPLY_TOKEN } from "../tokens.js";
@@ -158,7 +158,7 @@ describe("executeAgentTurn: provider failures", () => {
             sessionId: followupRun.run.sessionId,
             provider: followupRun.run.provider,
             model: followupRun.run.model,
-            agentHarnessId: "aurotrone",
+            agentHarnessId: "max",
           },
         },
       });
@@ -171,7 +171,7 @@ describe("executeAgentTurn: provider failures", () => {
             sessionId: followupRun.run.sessionId,
             provider: followupRun.run.provider,
             model: followupRun.run.model,
-            agentHarnessId: "aurotrone",
+            agentHarnessId: "max",
             usage: { input: 10, output: 2 },
           },
         },
@@ -252,7 +252,7 @@ describe("executeAgentTurn: provider failures", () => {
             sessionId: followupRun.run.sessionId,
             provider: followupRun.run.provider,
             model: followupRun.run.model,
-            agentHarnessId: "aurotrone",
+            agentHarnessId: "max",
             usage: { input: 10, output: 2 },
           },
         },
@@ -296,7 +296,7 @@ describe("executeAgentTurn: provider failures", () => {
             sessionId: followupRun.run.sessionId,
             provider: followupRun.run.provider,
             model: followupRun.run.model,
-            agentHarnessId: "aurotrone",
+            agentHarnessId: "max",
             usage: { input: 10, output: 2 },
           },
         },
@@ -359,7 +359,7 @@ describe("executeAgentTurn: provider failures", () => {
       const original = profileSelection.prepareCandidateModelProfile({
         provider,
         modelId: primary,
-        runtime: "aurotrone",
+        runtime: "max",
       });
       const followupRun: InternalFollowupRun = createFollowupRun({
         provider,
@@ -373,7 +373,7 @@ describe("executeAgentTurn: provider failures", () => {
         })),
         config: {
           agents: {
-            defaults: { modelProfile: "aurotrone/base" },
+            defaults: { modelProfile: "max/base" },
             entries: { main: { modelProfile: agentProfile } },
           },
         },
@@ -404,10 +404,10 @@ describe("executeAgentTurn: provider failures", () => {
           ({ preparedModelProfile }) => preparedModelProfile?.modelProfile.resolved.profileId,
         ),
       ).toEqual([
-        agentProfile === "auto" ? "aurotrone/openai-gpt-5" : "aurotrone/base",
-        "aurotrone/base",
+        agentProfile === "auto" ? "max/openai-gpt-5" : "max/base",
+        "max/base",
       ]);
-      expect(original.modelProfile.resolved.profileId).toBe("aurotrone/gpt-5");
+      expect(original.modelProfile.resolved.profileId).toBe("max/gpt-5");
     },
   );
 
@@ -456,7 +456,7 @@ describe("executeAgentTurn: provider failures", () => {
               cfg: {},
               provider,
               model: primary,
-              agentRuntime: "aurotrone",
+              agentRuntime: "max",
               catalog: thinkingCatalog,
               preparedModelProfile: initial,
             })
@@ -619,7 +619,7 @@ describe("executeAgentTurn: provider failures", () => {
         modelId: "fixture-model",
       });
       const guidance =
-        "This saved login isn't available. Choose another login under Models in the Aurotrone app or run `aurotrone configure`.";
+        "This saved login isn't available. Choose another login under Models in the Max app or run `max configure`.";
       const onTerminalEvent = vi.fn();
       state.isInternalMessageChannelMock.mockReturnValue(surface === "control UI");
       state.runEmbeddedAgentMock.mockRejectedValueOnce(error);
@@ -651,7 +651,7 @@ describe("executeAgentTurn: provider failures", () => {
   ] as const)(
     "preserves selected transport facts after fallback exhaustion: %s / %s / %s",
     async (diagnostic, code, providerDiagnostic, title) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      await withMaxTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         await seed();
         const requested = { provider: "fixture", model: "requested" };
@@ -749,7 +749,7 @@ describe("executeAgentTurn: provider failures", () => {
   it.each([true, false])(
     "settles the unchanged requested route in chat and history, requested reset known: %s",
     async (requestedResetKnown) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      await withMaxTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         await seed();
         const requested = { provider: "anthropic", model: "claude" };
@@ -1051,11 +1051,11 @@ describe("executeAgentTurn: provider failures", () => {
       expect(payload.isError).toBe(true);
       if (surface === "control UI") {
         expect(payload.text).toContain("Check the conversation before trying again");
-        expect(payload.text).toContain("aurotrone logs --follow");
+        expect(payload.text).toContain("max logs --follow");
         expect(payload.text).not.toContain("diagnostic-canary");
       } else {
         expect(payload.text).toContain(
-          "⚠️ Aurotrone couldn’t finish this reply. Check the conversation before trying again.\n\nError details: ",
+          "⚠️ Max couldn’t finish this reply. Check the conversation before trying again.\n\nError details: ",
         );
         expect(payload.text).toContain("reconnect before continuing");
         expect(payload.text!.length).toBeLessThanOrEqual(1020);
@@ -1118,7 +1118,7 @@ describe("executeAgentTurn: provider failures", () => {
       2,
     );
     expect(payload.text).not.toBe(SILENT_REPLY_TOKEN);
-    expect(payload.text).toContain("aurotrone doctor --fix");
+    expect(payload.text).toContain("max doctor --fix");
   });
 
   it("keeps the completed-work warning for a provider HTTP 408 after tool execution", async () => {
@@ -1157,7 +1157,7 @@ describe("executeAgentTurn: provider failures", () => {
     });
     const expected = {
       isError: true,
-      text: "Aurotrone's local workers are at capacity. Check the conversation for completed work before trying again.",
+      text: "Max's local workers are at capacity. Check the conversation for completed work before trying again.",
     };
     const result = await executeTestTurn({ sessionCtx, followupRun });
     expect(finalPayload(result)).toMatchObject(expected);

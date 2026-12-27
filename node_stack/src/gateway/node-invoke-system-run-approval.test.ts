@@ -259,7 +259,7 @@ describe("sanitizeSystemRunParamsForForwarding", () => {
     const record = makeRecord(echoSafeCommand, echoSafeArgv);
     record.requestedByConnId = overrides.requestedByConnId ?? "control-ui-conn";
     record.requestedByDeviceId = overrides.requestedByDeviceId ?? null;
-    record.requestedByClientId = overrides.requestedByClientId ?? "aurotrone-control-ui";
+    record.requestedByClientId = overrides.requestedByClientId ?? "max-control-ui";
     record.requestedByDeviceTokenAuth = overrides.requestedByDeviceTokenAuth ?? false;
     return record;
   }
@@ -857,7 +857,7 @@ describe("sanitizeSystemRunParamsForForwarding", () => {
         connId: "other-control-ui-conn",
         connect: {
           scopes: ["operator.write", "operator.approvals"],
-          client: { id: "aurotrone-control-ui", mode: "ui" },
+          client: { id: "max-control-ui", mode: "ui" },
           device: null,
         },
       },

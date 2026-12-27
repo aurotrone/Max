@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
-import type { AssistantMessage, Context } from "@aurotrone/ai";
-import { streamOpenAICompletions } from "@aurotrone/ai/internal/openai";
+import type { AssistantMessage, Context } from "@max/ai";
+import { streamOpenAICompletions } from "@max/ai/internal/openai";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { classifyAssistantFailoverReason } from "../../src/agents/embedded-agent-helpers/assistant-message-failures.js";
 import { formatAssistantErrorText } from "../../src/agents/embedded-agent-helpers/error-text.js";

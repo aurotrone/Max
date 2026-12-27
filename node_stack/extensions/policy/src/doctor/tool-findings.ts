@@ -1,9 +1,9 @@
-import type { HealthFinding } from "aurotrone/plugin-sdk/health";
+import type { HealthFinding } from "max/plugin-sdk/health";
 import {
   isRecord,
   normalizeStringEntriesLower,
   uniqueStrings,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { PolicyToolEvidence } from "../policy-state-types.js";
 import type { PolicyEvidence, PolicyToolPostureEvidence } from "../policy-state.js";
 import { expandPolicyToolRequirement, toolListCoversTool } from "../tool-policy-conformance.js";

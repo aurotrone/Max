@@ -274,7 +274,7 @@ it("defers a late write so a later sweep can finish the retired directory", asyn
 
 it("removes only the retired checkout and completes when it is already absent", async () => {
   const root = directories.make("retired-worktree-cleanup-");
-  const retired = path.join(root, ".aurotrone-removing-test");
+  const retired = path.join(root, ".max-removing-test");
   const preserved = path.join(root, "active.txt");
   await fs.mkdir(path.join(retired, "nested"), { recursive: true });
   await fs.writeFile(path.join(retired, "nested", "file.txt"), "retired bytes");
@@ -296,7 +296,7 @@ it("removes only the retired checkout and completes when it is already absent", 
 
 it("removes owned read-only directories such as a Go module cache", async () => {
   const root = directories.make("retired-worktree-readonly-");
-  const retired = path.join(root, ".aurotrone-removing-test");
+  const retired = path.join(root, ".max-removing-test");
   const module = path.join(retired, "mod", "filippo.io", "age@v1.3.2");
   await fs.mkdir(module, { recursive: true });
   await fs.writeFile(path.join(module, ".gitattributes"), "* text=auto");
@@ -628,12 +628,12 @@ it("preserves the Git marker and reports a failed cleanup preflight as an error"
 it("reports the on-disk backlog for both retirement names without following symlinks", async () => {
   const root = directories.make("retired-worktree-backlog-");
   const repository = path.join(root, "repository");
-  const old = path.join(repository, ".aurotrone-removing-01234567-89ab-4def-8abc-0123456789ab");
+  const old = path.join(repository, ".max-removing-01234567-89ab-4def-8abc-0123456789ab");
   const current = path.join(
     repository,
-    ".aurotrone-removing-checkout-id.01234567-89ab-4def-8abc-0123456789ab",
+    ".max-removing-checkout-id.01234567-89ab-4def-8abc-0123456789ab",
   );
-  const recovery = path.join(repository, ".aurotrone-retiring-01234567-89ab-4def-8abc-0123456789ab");
+  const recovery = path.join(repository, ".max-retiring-01234567-89ab-4def-8abc-0123456789ab");
   for (const directory of [old, current, recovery]) {
     await fs.mkdir(directory, { recursive: true });
     await fs.writeFile(path.join(directory, "data"), "1234");
@@ -655,7 +655,7 @@ it("keeps observed backlog totals when a repository directory is unreadable", as
   const retired = path.join(
     root,
     "readable",
-    ".aurotrone-removing-01234567-89ab-4def-8abc-0123456789ab",
+    ".max-removing-01234567-89ab-4def-8abc-0123456789ab",
   );
   await fs.mkdir(unreadable);
   await fs.mkdir(retired, { recursive: true });
@@ -679,7 +679,7 @@ it("keeps observed backlog totals when a repository directory is unreadable", as
 it("reports the count accumulated before the directory census reaches its budget", async () => {
   const root = directories.make("retired-worktree-bounded-backlog-");
   const repository = path.join(root, "repository");
-  const retired = path.join(repository, ".aurotrone-removing-01234567-89ab-4def-8abc-0123456789ab");
+  const retired = path.join(repository, ".max-removing-01234567-89ab-4def-8abc-0123456789ab");
   await fs.mkdir(retired, { recursive: true });
   await fs.writeFile(path.join(retired, "data"), "1234");
   const now = vi.spyOn(performance, "now").mockReturnValue(0);
@@ -710,7 +710,7 @@ it("counts a retired checkout's readable files after a file scan error", async (
   const retired = path.join(
     root,
     "repository",
-    ".aurotrone-removing-01234567-89ab-4def-8abc-0123456789ab",
+    ".max-removing-01234567-89ab-4def-8abc-0123456789ab",
   );
   await fs.mkdir(retired, { recursive: true });
   await fs.writeFile(path.join(retired, "first"), "1234");

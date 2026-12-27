@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VERSION } from "../version.js";
 
@@ -400,8 +400,8 @@ describe("resolveProviderHttpRequestConfig", () => {
     expect(Object.fromEntries(resolved.headers)).toMatchObject({
       authorization: "Bearer override",
       "x-default": "1",
-      "user-agent": `aurotrone/${VERSION}`,
-      originator: "aurotrone",
+      "user-agent": `max/${VERSION}`,
+      originator: "max",
       version: VERSION.split(/[-+]/u, 1)[0],
     });
   });

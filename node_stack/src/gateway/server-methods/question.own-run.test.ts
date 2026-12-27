@@ -10,7 +10,7 @@ import {
 import { addSessionMember } from "../../config/sessions/session-sharing-store.js";
 import { sessionStoreLane } from "../../config/sessions/session-transcript-worker-resources.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   claimAgentRunDelegatedAuthority,
   releaseAgentRunDelegatedAuthority,
@@ -22,10 +22,10 @@ import {
   tryBeginGatewaySuspendAdmission,
 } from "../../process/gateway-work-admission.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareGatewayRecipientProfile } from "../expected-profile.js";
 import { invalidateOperatorRolePolicy } from "../operator-role-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "../operator-run-authority.js";
@@ -76,7 +76,7 @@ function questionPeer(
     connect: {
       minProtocol: PROTOCOL_VERSION,
       maxProtocol: PROTOCOL_VERSION,
-      client: { id: "aurotrone-control-ui", version: "test", platform: "web", mode: "webchat" },
+      client: { id: "max-control-ui", version: "test", platform: "web", mode: "webchat" },
       role: "operator",
       scopes,
     },
@@ -96,7 +96,7 @@ function questionPeer(
 
 async function createOwnRunFixture() {
   const profile = ensureProfileForEmail("guest@example.test");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     gateway: {
       roles: {
         default: "guest",
@@ -233,7 +233,7 @@ async function createOwnRunFixture() {
 async function withOwnRunQuestion(
   run: (fixture: Awaited<ReturnType<typeof createOwnRunFixture>>) => Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const fixture = await createOwnRunFixture();
     try {
       await run(fixture);
@@ -607,7 +607,7 @@ describe("own-run question admission", () => {
         const failure = new Error("Transient question worker read failure");
         sessionChanges.invalidate({
           ...sessionScope,
-          storePath: resolveAurotroneAgentSqlitePath(sessionScope),
+          storePath: resolveMaxAgentSqlitePath(sessionScope),
           factsInvalidated: true,
         });
         const run = sessionStoreLane.pool.run.bind(sessionStoreLane.pool);

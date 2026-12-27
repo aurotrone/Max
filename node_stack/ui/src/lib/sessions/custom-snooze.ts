@@ -1,4 +1,4 @@
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
 import { getSafeLocalStorage } from "../../local-storage.ts";
 import { formatDateTimeMs } from "../format.ts";
 
@@ -8,7 +8,7 @@ const volatileChoices = new Map<string, CustomSnooze>();
 
 export function customSnoozeStorageKey(gatewayUrl: string, accountScope: string): string | null {
   return accountScope
-    ? "aurotrone.control.customSnooze.v1:" +
+    ? "max.control.customSnooze.v1:" +
         JSON.stringify([gatewayCredentialScope(gatewayUrl), accountScope])
     : null;
 }

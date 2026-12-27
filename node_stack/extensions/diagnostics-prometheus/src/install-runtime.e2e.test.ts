@@ -7,16 +7,16 @@ import { promisify } from "node:util";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "aurotrone/plugin-sdk/process-runtime";
-import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
-import { acquireTestPortBlock, stopChildProcess } from "aurotrone/plugin-sdk/test-env";
-import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/process-runtime";
+import { resolvePreferredMaxTmpDir, tempWorkspace } from "max/plugin-sdk/temp-path";
+import { acquireTestPortBlock, stopChildProcess } from "max/plugin-sdk/test-env";
+import { awaitGateBeforeSettlement, withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, expect, it } from "vitest";
 import manifest from "../package.json" with { type: "json" };
 import { packagingEntrypoints } from "./install-runtime-entrypoints.test-support.mts";
 
 const execFileAsync = promisify(execFile);
-const packageName = "@aurotrone/diagnostics-prometheus";
+const packageName = "@max/diagnostics-prometheus";
 const pluginId = "diagnostics-prometheus";
 const pluginVersion = manifest.version.trim();
 const repoRoot = path.resolve(import.meta.dirname, "../../..");
@@ -40,13 +40,13 @@ function isolatedEnv(root: string, registry?: string) {
   const stateDir = path.join(root, "state");
   const env: NodeJS.ProcessEnv = { ...process.env };
   for (const key of [
-    "AUROTRONE_BUNDLED_PLUGINS_DIR",
-    "AUROTRONE_PLUGIN_CATALOG_PATHS",
-    "AUROTRONE_PLUGINS_PATHS",
-    "AUROTRONE_TEST_FAST",
-    "AUROTRONE_TEST_HOME",
-    "AUROTRONE_TEST_MINIMAL_GATEWAY",
-    "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR",
+    "MAX_BUNDLED_PLUGINS_DIR",
+    "MAX_PLUGIN_CATALOG_PATHS",
+    "MAX_PLUGINS_PATHS",
+    "MAX_TEST_FAST",
+    "MAX_TEST_HOME",
+    "MAX_TEST_MINIMAL_GATEWAY",
+    "MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR",
     "VITEST",
     "VITEST_POOL_ID",
     "VITEST_WORKER_ID",
@@ -57,10 +57,10 @@ function isolatedEnv(root: string, registry?: string) {
     ...env,
     HOME: home,
     USERPROFILE: home,
-    AUROTRONE_HOME: home,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_HOME: home,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
     NODE_ENV: "production",
     NO_COLOR: "1",
     ...(registry && { NPM_CONFIG_REGISTRY: registry, npm_config_registry: registry }),
@@ -99,7 +99,7 @@ async function packPlugin(outputDir: string) {
         maxBuffer: 2 * 1024 * 1024,
         timeout: 60_000,
         ...(entrypoint === "packageManifest" && {
-          env: { ...process.env, AUROTRONE_PLUGIN_NPM_BUNDLE_DEPENDENCIES: "1" },
+          env: { ...process.env, MAX_PLUGIN_NPM_BUNDLE_DEPENDENCIES: "1" },
         }),
       },
     );
@@ -114,7 +114,7 @@ async function packPlugin(outputDir: string) {
     "--pack-destination",
     outputDir,
   ]);
-  const tarballPath = path.join(outputDir, `aurotrone-${pluginId}-${pluginVersion}.tgz`);
+  const tarballPath = path.join(outputDir, `max-${pluginId}-${pluginVersion}.tgz`);
   const entries = await execFileAsync("tar", ["-tzf", tarballPath], {
     maxBuffer: 2 * 1024 * 1024,
     timeout: 60_000,
@@ -172,8 +172,8 @@ async function waitForGateway(child: ChildProcess, logPath: string, port: number
 
 it("installs trusted Prometheus metrics with scoped HTTP access", async ({ signal }) => {
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-prometheus-install-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-prometheus-install-",
   });
   cleanups.push(() => workspace.cleanup());
   const root = workspace.dir;
@@ -183,7 +183,7 @@ it("installs trusted Prometheus metrics with scoped HTTP access", async ({ signa
   const { port: gatewayPort, release } = await acquireTestPortBlock({ offsets: [0], signal });
   cleanups.push(release);
   await Promise.all(
-    [paths.HOME, paths.AUROTRONE_STATE_DIR].map((dir) => fs.mkdir(dir, { recursive: true })),
+    [paths.HOME, paths.MAX_STATE_DIR].map((dir) => fs.mkdir(dir, { recursive: true })),
   );
   const config = {
     diagnostics: { enabled: true },
@@ -215,7 +215,7 @@ it("installs trusted Prometheus metrics with scoped HTTP access", async ({ signa
       },
     },
   };
-  await fs.writeFile(paths.AUROTRONE_CONFIG_PATH, JSON.stringify(config), "utf8");
+  await fs.writeFile(paths.MAX_CONFIG_PATH, JSON.stringify(config), "utf8");
 
   const tarballPath = await packPlugin(root);
   const registry = await startRegistry(root, tarballPath, signal);
@@ -224,7 +224,7 @@ it("installs trusted Prometheus metrics with scoped HTTP access", async ({ signa
   await execFileAsync(
     process.execPath,
     [
-      "aurotrone.mjs",
+      "max.mjs",
       "plugins",
       "install",
       `npm:${packageName}@${pluginVersion}`,
@@ -234,7 +234,7 @@ it("installs trusted Prometheus metrics with scoped HTTP access", async ({ signa
   );
 
   const { child: gateway, closeLog } = await spawnLogged(
-    ["aurotrone.mjs", "gateway", "run", "--bind", "loopback", "--port", String(gatewayPort)],
+    ["max.mjs", "gateway", "run", "--bind", "loopback", "--port", String(gatewayPort)],
     gatewayLog,
     env,
   );
@@ -252,7 +252,7 @@ it("installs trusted Prometheus metrics with scoped HTTP access", async ({ signa
   expect(authenticated.status).toBe(200);
   expect(authenticated.headers.get("content-type")).toContain("text/plain");
   expect(await authenticated.text()).toContain(
-    'aurotrone_telemetry_exporter_total{exporter="diagnostics-prometheus",reason="configured",signal="metrics",status="started"} 1',
+    'max_telemetry_exporter_total{exporter="diagnostics-prometheus",reason="configured",signal="metrics",status="started"} 1',
   );
   const restrictedHeaders = {
     "x-forwarded-for": "203.0.113.25",
@@ -284,16 +284,16 @@ it("installs trusted Prometheus metrics with scoped HTTP access", async ({ signa
     expect(response.status).toBe(200);
     const lines = (await response.text())
       .split("\n")
-      .filter((line) => line.startsWith("aurotrone_gateway_event_loop_"));
+      .filter((line) => line.startsWith("max_gateway_event_loop_"));
     const value = (name: string) => {
       const metric = lines.find((line) => line.startsWith(`${name} `));
       return Number(metric?.split(" ").at(-1));
     };
     return {
       lines,
-      count: value("aurotrone_gateway_event_loop_delay_max_seconds_count"),
-      sum: value("aurotrone_gateway_event_loop_delay_max_seconds_sum"),
-      observed: value("aurotrone_gateway_event_loop_observed_seconds_total"),
+      count: value("max_gateway_event_loop_delay_max_seconds_count"),
+      sum: value("max_gateway_event_loop_delay_max_seconds_sum"),
+      observed: value("max_gateway_event_loop_observed_seconds_total"),
     };
   };
   const waitForExportedWindow = async (afterCount: number) => {

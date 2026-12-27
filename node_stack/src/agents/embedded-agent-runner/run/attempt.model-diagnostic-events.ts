@@ -1,6 +1,6 @@
-import { observeAsyncIterator } from "@aurotrone/llm-core";
-import { clampPositiveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { observeAsyncIterator } from "@max/llm-core";
+import { clampPositiveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import type { ProviderRuntimeModel } from "../../../plugins/provider-runtime-model.types.js";
 import { captureAsyncWorkTracker } from "../../../shared/async-work-scope.js";
 import { settlesWithin } from "../../../shared/settle-within.js";

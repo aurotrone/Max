@@ -101,7 +101,7 @@ export type PluginInstanceOwner = {
   | { revoked: true; registry: PluginRegistry | undefined }
 );
 export const pluginInstanceState = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginInstanceState"),
+  Symbol.for("max.pluginInstanceState"),
   () => ({
     records: new WeakMap<PluginRecord | PluginInstanceResource, PluginInstanceOwner>(),
     values: createPluginValueInstances<PluginInstanceHandle>(),
@@ -109,7 +109,7 @@ export const pluginInstanceState = resolveGlobalSingleton(
 );
 
 export const pluginInvocationContext = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginInvocationContext"),
+  Symbol.for("max.pluginInvocationContext"),
   () => new AsyncLocalStorage<PluginInvocationContext>(),
 );
 

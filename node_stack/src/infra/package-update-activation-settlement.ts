@@ -3,8 +3,8 @@ import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { walkDirectory } from "@aurotrone/fs-safe/walk";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { walkDirectory } from "@max/fs-safe/walk";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   comparePackageDistContentInventory,
   PACKAGE_DIST_CONTENT_INVENTORY_RELATIVE_PATH,
@@ -303,12 +303,12 @@ export async function verifyPackagePublicationSettlement(
   });
   if (
     !manifest.ok ||
-    manifest.value.name !== "aurotrone" ||
+    manifest.value.name !== "max" ||
     manifest.value.version !== descriptor.candidate.version ||
     manifest.value.type !== "module"
   ) {
     throw new Error(
-      `Package settlement requires package.json with name aurotrone, version ${descriptor.candidate.version}, and type module.`,
+      `Package settlement requires package.json with name max, version ${descriptor.candidate.version}, and type module.`,
     );
   }
   const contentPaths = new Set(inventoried);

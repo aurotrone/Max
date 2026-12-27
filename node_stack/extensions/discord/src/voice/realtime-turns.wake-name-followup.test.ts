@@ -18,7 +18,7 @@ defineDiscordVoiceTests(
       const clock = vi.spyOn(Date, "now").mockReturnValue(1_700_000_000_000);
       try {
         beginSpeakerTurn(entry, { senderIsOwner: false }).close();
-        bridgeParams.onTranscript?.("user", "Aurotrone", true);
+        bridgeParams.onTranscript?.("user", "Max", true);
         bridgeParams.onTranscript?.("user", "Summarize this note.", true);
         await vi.advanceTimersByTimeAsync(260);
 

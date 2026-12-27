@@ -1,5 +1,5 @@
-# Raft (Aurotrone plugin)
+# Raft (Max plugin)
 
-Raft CLI wake bridge channel plugin for Aurotrone.
+Raft CLI wake bridge channel plugin for Max.
 
-Docs: https://docs.aurotrone.ai/channels/raft
+Docs: https://docs.max.ai/channels/raft

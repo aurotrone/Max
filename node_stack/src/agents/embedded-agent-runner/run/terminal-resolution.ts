@@ -2,9 +2,9 @@ import { randomBytes } from "node:crypto";
 import {
   isProviderRefusalAssistantError,
   REASONING_DISABLED_ERROR_CODE,
-} from "@aurotrone/llm-core/diagnostics";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
-import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
+} from "@max/llm-core/diagnostics";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
+import { redactIdentifier } from "@max/normalization-core/node-crypto";
 import {
   copyReplyPayloadMetadata,
   getReplyPayloadMetadata,

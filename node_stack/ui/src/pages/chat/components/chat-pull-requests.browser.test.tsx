@@ -132,15 +132,15 @@ it.each(["props", "owner", "parked"])(
 );
 
 it.each([
-  { viewport: 1440, width: 360, repo: "aurotrone", clipped: false },
+  { viewport: 1440, width: 360, repo: "max", clipped: false },
   {
     viewport: 900,
     width: 300,
     repo: "a-very-long-repository-name-that-needs-truncation",
     clipped: false,
   },
-  { viewport: 393, width: 360, repo: "aurotrone", clipped: false },
-  { viewport: 900, width: 300, repo: "aurotrone", clipped: true },
+  { viewport: 393, width: 360, repo: "max", clipped: false },
+  { viewport: 900, width: 300, repo: "max", clipped: true },
 ])(
   "keeps the native branch row above aligned diff and publication actions at $viewport/$width (clipped: $clipped)",
   async ({ viewport, width, repo, clipped }) => {
@@ -152,8 +152,8 @@ it.each([
     const branch = sessionBranch({
       repo,
       branch: clipped
-        ? "aurotrone/custom-snooze-date-time-with-a-branch-name-that-needs-truncation"
-        : "aurotrone/custom-snooze-date-time",
+        ? "max/custom-snooze-date-time-with-a-branch-name-that-needs-truncation"
+        : "max/custom-snooze-date-time",
     });
     const shared = { source: "agent-override" as const, accountId: 1, login: "agent-bot" };
     mounted = mountSolid(
@@ -294,7 +294,7 @@ it.each([
 );
 
 it.each([
-  { width: 360, repo: "aurotrone", checks: "passing", state: "merged" },
+  { width: 360, repo: "max", checks: "passing", state: "merged" },
   {
     width: 300,
     repo: "a-very-long-repository-name-that-needs-truncation",
@@ -316,11 +316,11 @@ it.each([
     const onOpenSessionDiff = vi.fn();
     const pullRequest = {
       number: 173824,
-      owner: "aurotrone",
+      owner: "max",
       repo,
       branch: "fix/sidebar-cards",
       title: "fix: keep long pull request titles readable in the session Details sidebar",
-      url: "https://github.com/aurotrone/" + repo + "/pull/173824",
+      url: "https://github.com/max/" + repo + "/pull/173824",
       state: "open" as const,
       additions: 383,
       deletions: 441,
@@ -361,7 +361,7 @@ it.each([
       ),
       { container },
     );
-    const host = container.querySelector("aurotrone-chat-details-session")!;
+    const host = container.querySelector("max-chat-details-session")!;
     await host.updateComplete;
     await waitForSolid(() => expect(container.querySelector("a.chat-pr__link")).not.toBeNull());
     const group = container.querySelector<HTMLDetailsElement>(
@@ -372,7 +372,7 @@ it.each([
     const titleText = row.querySelector<HTMLElement>(".chat-pr__title")!;
     await expect.element(page.elementLocator(title)).toBeVisible();
     expect(title.getAttribute("href")).toBe(pullRequest.url);
-    expect(title.getAttribute("aria-label")).toContain("aurotrone/" + repo + "#173824");
+    expect(title.getAttribute("aria-label")).toContain("max/" + repo + "#173824");
     expect(titleText.textContent).toBe(pullRequest.title);
     const expectTitleFade = (overflow: boolean) =>
       waitForSolid(() => {
@@ -430,7 +430,7 @@ it.each([
     await expect.element(dismiss).toBeVisible();
     const facts = row.querySelector<HTMLElement>(".chat-pr-menu__facts")!;
     expect(facts.querySelector(".chat-pr-menu__repository")?.textContent).toContain(
-      "aurotrone/" + repo,
+      "max/" + repo,
     );
     expect(facts.querySelector(".chat-pr-menu__repository")?.textContent).toContain("#173824");
     expect(facts.textContent).toContain("+383");
@@ -466,25 +466,25 @@ it("keeps verified task PR facts visible without checkout CI actions and removes
   document.body.append(container);
   const verifiedTask = {
     number: 208412,
-    owner: "aurotrone",
-    repo: "aurotrone",
+    owner: "max",
+    repo: "max",
     branch: "fix/setup-labels",
     title: "fix: let people choose their AI during setup",
-    url: "https://github.com/aurotrone/aurotrone/pull/208412",
+    url: "https://github.com/max/Max/pull/208412",
     state: "draft" as const,
     additions: 148,
     deletions: 32,
     checks: { state: "passing" as const, passed: 14, failed: 0, skipped: 1, running: 0 },
-    checksUrl: "https://github.com/aurotrone/aurotrone/pull/208412/checks",
+    checksUrl: "https://github.com/max/Max/pull/208412/checks",
     taskOnly: true as const,
   };
   const mergedTask = {
     number: 208390,
-    owner: "aurotrone",
-    repo: "aurotrone",
+    owner: "max",
+    repo: "max",
     branch: "fix/keyboard-selection",
     title: "fix: wait for keyboard selection in picker",
-    url: "https://github.com/aurotrone/aurotrone/pull/208390",
+    url: "https://github.com/max/Max/pull/208390",
     state: "merged" as const,
     additions: 24,
     deletions: 6,
@@ -492,11 +492,11 @@ it("keeps verified task PR facts visible without checkout CI actions and removes
   };
   const unverifiedTask = {
     number: 208415,
-    owner: "aurotrone",
-    repo: "aurotrone",
+    owner: "max",
+    repo: "max",
     branch: "chore/lazy-preview",
     title: "chore: wait for lazy Files preview mount",
-    url: "https://github.com/aurotrone/aurotrone/pull/208415",
+    url: "https://github.com/max/Max/pull/208415",
     state: undefined,
     taskOnly: true as const,
   };
@@ -533,7 +533,7 @@ it("keeps verified task PR facts visible without checkout CI actions and removes
     ),
     { container },
   );
-  const host = container.querySelector("aurotrone-chat-details-session")!;
+  const host = container.querySelector("max-chat-details-session")!;
   await host.updateComplete;
   await waitForSolid(() => expect(container.querySelectorAll("article.chat-pr")).toHaveLength(3));
 
@@ -549,7 +549,7 @@ it("keeps verified task PR facts visible without checkout CI actions and removes
   const draftMenu = draftRow.querySelector<HTMLElement>('[role="menu"]')!;
   await expect.poll(() => draftMenu.getAttribute("data-phase")).toBe("open");
   const facts = draftMenu.querySelector<HTMLElement>(".chat-pr-menu__facts")!;
-  expect(facts.textContent).toContain("aurotrone/aurotrone");
+  expect(facts.textContent).toContain("max/Max");
   expect(facts.textContent).toContain("#208412");
   expect(facts.textContent).toContain("+148");
   expect(facts.textContent).toContain("−32");

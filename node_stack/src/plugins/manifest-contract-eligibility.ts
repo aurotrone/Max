@@ -1,5 +1,5 @@
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import { isBundledProviderCompatContract } from "./bundled-provider-compat.js";
 import { normalizePluginsConfig } from "./config-state.js";
 import { createInstalledPluginEnabledPredicate } from "./installed-plugin-index.js";
@@ -29,7 +29,7 @@ export function listAvailableManifestContractPlugins(params: {
   snapshot: Pick<PluginMetadataSnapshot, "index" | "plugins">;
   contract: PluginManifestContractListKey;
   value?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): PluginManifestRecord[] {
   const normalizedConfig = normalizePluginsConfig(params.config?.plugins);
@@ -79,7 +79,7 @@ export function loadManifestContractSnapshot(
 }
 
 export function loadManifestMetadataSnapshot(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): PluginMetadataSnapshot {

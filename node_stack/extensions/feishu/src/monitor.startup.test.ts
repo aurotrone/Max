@@ -1,9 +1,9 @@
 import { EventDispatcher } from "@larksuiteoapi/node-sdk";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
-import { createNonExitingRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
+import { createNonExitingRuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { FeishuConfigSchema } from "./config-schema.js";
 import { resolveStartupProbeTimeoutMs } from "./monitor-startup-timeout.js";
 import { cleanupFeishuMonitorStateForTests } from "./monitor.cleanup.test-helpers.js";
@@ -68,7 +68,7 @@ beforeEach(() => {
   createFeishuDurableIngressMock.mockReset().mockReturnValue(undefined);
 });
 
-function buildMultiAccountWebsocketConfig(accountIds: string[]): AurotroneConfig {
+function buildMultiAccountWebsocketConfig(accountIds: string[]): MaxConfig {
   return {
     channels: {
       feishu: {
@@ -86,7 +86,7 @@ function buildMultiAccountWebsocketConfig(accountIds: string[]): AurotroneConfig
         ),
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 afterEach(async () => {
@@ -133,7 +133,7 @@ describe("Feishu monitor startup preflight", () => {
       ...["0x10", "1e3", "10.5"].map((invalid) => [invalid, 30_000] as const),
     ] as const) {
       expect(
-        resolveStartupProbeTimeoutMs({ AUROTRONE_FEISHU_STARTUP_PROBE_TIMEOUT_MS: value }),
+        resolveStartupProbeTimeoutMs({ MAX_FEISHU_STARTUP_PROBE_TIMEOUT_MS: value }),
       ).toBe(expected);
     }
   });
@@ -293,7 +293,7 @@ describe("Feishu bot identity cache", () => {
       ok: true,
       appId: "cli_person_2",
       botOpenId: "ou_bot_person_2",
-      botName: "Aurotrone QA",
+      botName: "Max QA",
     });
     await fetchBotIdentityForMonitor(account);
     probeFeishuMock.mockResolvedValue({ ok: false, error: "provider unavailable" });
@@ -301,7 +301,7 @@ describe("Feishu bot identity cache", () => {
     expect(entries.get("person-2")).toEqual({
       appId: "cli_person_2",
       botOpenId: "ou_bot_person_2",
-      botName: "Aurotrone QA",
+      botName: "Max QA",
       fetchedAt: "2026-07-22T23:00:00.000Z",
     });
     await expect(fetchBotIdentityForMonitor(account)).resolves.toEqual({

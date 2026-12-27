@@ -34,7 +34,7 @@ async function announce(
   } = {},
 ) {
   return withTempCronHome(async (home) => {
-    const storePath = path.join(home, ".aurotrone", "sessions", "sessions.json");
+    const storePath = path.join(home, ".max", "sessions", "sessions.json");
     const cfg = makeCfg(home, storePath, options.gateway ? { gateway: options.gateway } : {});
     setRuntimeConfigSnapshot(cfg);
     await writeSessionStoreEntries(home, options.entries ?? {});

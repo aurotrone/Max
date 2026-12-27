@@ -39,7 +39,7 @@ function createIsolatedWindow(url?: string, fetch?: TestWindow["fetch"]): TestWi
   return win;
 }
 
-function installShell(window: TestWindow, marker = "aurotrone-mount-fallback"): void {
+function installShell(window: TestWindow, marker = "max-mount-fallback"): void {
   const parsed = new window.DOMParser().parseFromString(html, "text/html");
   window.document.head.innerHTML = parsed.head.innerHTML;
   window.document.body.innerHTML = parsed.body.innerHTML;
@@ -54,7 +54,7 @@ function installShell(window: TestWindow, marker = "aurotrone-mount-fallback"): 
 }
 
 function fallbackElement(win: TestWindow) {
-  const element = win.document.getElementById("aurotrone-mount-fallback");
+  const element = win.document.getElementById("max-mount-fallback");
   expect(element).toBeInstanceOf(win.HTMLElement);
   return element!;
 }
@@ -69,7 +69,7 @@ function boot(fetch?: TestWindow["fetch"], url?: string, ready?: DocumentReadySt
 }
 
 const rendered = (win: TestWindow) =>
-  win.dispatchEvent(new win.Event("aurotrone-control-ui-rendered"));
+  win.dispatchEvent(new win.Event("max-control-ui-rendered"));
 
 function pendingProbe(stalled = true) {
   const win = createIsolatedWindow();
@@ -101,7 +101,7 @@ describe("Control UI document shell", () => {
     }
     expect(win.document.body.textContent).toContain("This browser is not supported");
     expect(win.document.body.textContent).toContain("update your system WebView");
-    expect(win.document.querySelector("aurotrone-app")).toBeNull();
+    expect(win.document.querySelector("max-app")).toBeNull();
     expect(win.getComputedStyle(win.document.querySelector("main")!).color).toBe(
       "rgb(244, 244, 245)",
     );
@@ -111,7 +111,7 @@ describe("Control UI document shell", () => {
   it("reuses the recovery sidebar artwork in the connecting frame", () => {
     const source = new DOMParser()
       .parseFromString(inlineControlUiStatusSidebar(html), "text/html")
-      .getElementById("aurotrone-status-sidebar")!;
+      .getElementById("max-status-sidebar")!;
     const recoverySidebar = document.importNode(source, true);
     document.body.append(recoverySidebar);
     const mounted = mountSolid(() => createComponent(ConnectingSplash, {}));
@@ -144,16 +144,16 @@ describe("Control UI document shell", () => {
     ["/newest", "", "other"],
   ])("keeps the first static and Solid frames matched for %s", (route, basePath, expected) => {
     const win = createIsolatedWindow(`http://localhost:3000${route}`);
-    win.document.documentElement.setAttribute("data-aurotrone-control-ui-base-path", basePath);
+    win.document.documentElement.setAttribute("data-max-control-ui-base-path", basePath);
     installShell(win, "__zod_globalConfig");
-    expect(win.document.documentElement.getAttribute("data-aurotrone-boot-route")).toBe(expected);
+    expect(win.document.documentElement.getAttribute("data-max-boot-route")).toBe(expected);
 
     const previousUrl = window.location.href;
     const previousBase = document.documentElement.getAttribute(
-      "data-aurotrone-control-ui-base-path",
+      "data-max-control-ui-base-path",
     );
     window.history.replaceState(null, "", route);
-    document.documentElement.setAttribute("data-aurotrone-control-ui-base-path", basePath);
+    document.documentElement.setAttribute("data-max-control-ui-base-path", basePath);
     const mounted = mountSolid(() => createComponent(ConnectingSplash, { status: "Loading" }));
     try {
       expect(mounted.container.querySelector("main")?.dataset.route).toBe(expected);
@@ -164,9 +164,9 @@ describe("Control UI document shell", () => {
       mounted.unmount();
       window.history.replaceState(null, "", previousUrl);
       if (previousBase === null) {
-        document.documentElement.removeAttribute("data-aurotrone-control-ui-base-path");
+        document.documentElement.removeAttribute("data-max-control-ui-base-path");
       } else {
-        document.documentElement.setAttribute("data-aurotrone-control-ui-base-path", previousBase);
+        document.documentElement.setAttribute("data-max-control-ui-base-path", previousBase);
       }
       win.frameElement?.remove();
     }
@@ -176,7 +176,7 @@ describe("Control UI document shell", () => {
     const win = createIsolatedWindow();
     installShell(win, "__zod_globalConfig");
     const link = win.document.createElement("link");
-    link.id = "aurotrone-boot-styles";
+    link.id = "max-boot-styles";
     link.rel = "stylesheet";
     link.media = "print";
     win.document.head.append(link);
@@ -196,7 +196,7 @@ describe("Control UI mount fallback", () => {
   it("removes only the native-auth navigation hint before the app starts", async () => {
     const win = boot(
       undefined,
-      "http://localhost:3000/settings/connection?aurotrone_http_auth=1&view=compact#details",
+      "http://localhost:3000/settings/connection?max_http_auth=1&view=compact#details",
     );
     expect(win.location).toMatchObject({
       pathname: "/settings/connection",
@@ -218,7 +218,7 @@ describe("Control UI mount fallback", () => {
     const win = createIsolatedWindow();
     win.localStorage.clear();
     win.localStorage.setItem(
-      "aurotrone.control.settings.v1",
+      "max.control.settings.v1",
       JSON.stringify({ theme: "dash", themeMode: "light" }),
     );
     installShell(win, "var THEMES = {");
@@ -233,15 +233,15 @@ describe("Control UI mount fallback", () => {
 
   it("keeps the fallback visible until the app completes its first render", async () => {
     const win = boot();
-    if (!win.customElements.get("aurotrone-app")) {
-      win.customElements.define("aurotrone-app", class extends win.HTMLElement {});
+    if (!win.customElements.get("max-app")) {
+      win.customElements.define("max-app", class extends win.HTMLElement {});
     }
-    await win.customElements.whenDefined("aurotrone-app");
+    await win.customElements.whenDefined("max-app");
     await vi.advanceTimersByTimeAsync(mountTimeoutMs);
 
     const fallback = fallbackElement(win);
     expect(fallback.hidden).toBe(false);
-    expect([...win.document.body.classList]).toEqual(["aurotrone-mount-fallback-active"]);
+    expect([...win.document.body.classList]).toEqual(["max-mount-fallback-active"]);
 
     rendered(win);
 
@@ -258,7 +258,7 @@ describe("Control UI mount fallback", () => {
 
     expect(fetch).toHaveBeenNthCalledWith(
       1,
-      expect.stringContaining("aurotrone_mount_recovery="),
+      expect.stringContaining("max_mount_recovery="),
       expect.objectContaining({
         cache: "no-store",
         credentials: "same-origin",
@@ -286,7 +286,7 @@ describe("Control UI mount fallback", () => {
     const fetch = vi.fn().mockRejectedValue(new Error("offline"));
     const win = boot(fetch, undefined, "loading");
     const styles = win.document.createElement("link");
-    styles.id = "aurotrone-boot-styles";
+    styles.id = "max-boot-styles";
     styles.media = "print";
     win.document.head.append(styles);
     win.document.dispatchEvent(new win.Event("DOMContentLoaded"));
@@ -299,11 +299,11 @@ describe("Control UI mount fallback", () => {
 
   it.each([2, 3])("bounds recovery navigations after attempt %s", async (attempt) => {
     const fetch = vi.fn().mockRejectedValue(new Error("offline"));
-    boot(fetch, `http://localhost:3000/?aurotrone_mount_recovery=${attempt}`, "complete");
+    boot(fetch, `http://localhost:3000/?max_mount_recovery=${attempt}`, "complete");
     await vi.advanceTimersByTimeAsync(mountTimeoutMs);
     if (attempt < 3) {
       expect(fetch).toHaveBeenCalledOnce();
-      expect(new URL(fetch.mock.calls[0]![0]).searchParams.get("aurotrone_mount_recovery")).toBe(
+      expect(new URL(fetch.mock.calls[0]![0]).searchParams.get("max_mount_recovery")).toBe(
         String(attempt + 1),
       );
     } else {
@@ -315,12 +315,12 @@ describe("Control UI mount fallback", () => {
     const fetch = vi.fn().mockResolvedValue({ ok: true });
     const win = boot(fetch);
 
-    win.dispatchEvent(new win.Event("aurotrone-control-ui-unsupported-browser"));
+    win.dispatchEvent(new win.Event("max-control-ui-unsupported-browser"));
     await vi.advanceTimersByTimeAsync(mountTimeoutMs * 3);
 
     expect(fetch).not.toHaveBeenCalled();
-    expect(win.document.getElementById("aurotrone-mount-fallback")?.hidden).toBe(true);
-    win.dispatchEvent(new win.Event("aurotrone-control-ui-unsupported-browser-failed"));
+    expect(win.document.getElementById("max-mount-fallback")?.hidden).toBe(true);
+    win.dispatchEvent(new win.Event("max-control-ui-unsupported-browser-failed"));
 
     expect(fallbackElement(win).hidden).toBe(false);
     expect(win.document.body.textContent).toContain("Browser guidance didn’t load");
@@ -341,14 +341,14 @@ describe("Control UI mount fallback", () => {
       win.dispatchEvent(
         new win.Event(
           action === "first render"
-            ? "aurotrone-control-ui-rendered"
-            : "aurotrone-control-ui-unsupported-browser",
+            ? "max-control-ui-rendered"
+            : "max-control-ui-unsupported-browser",
         ),
       );
       expect(fetch.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
       await vi.advanceTimersByTimeAsync(10);
       expect(fetch).toHaveBeenCalledOnce();
-      expect(win.document.getElementById("aurotrone-mount-fallback")?.hidden).toBe(true);
+      expect(win.document.getElementById("max-mount-fallback")?.hidden).toBe(true);
     },
   );
 
@@ -368,7 +368,7 @@ describe("Control UI mount fallback", () => {
     if (stalled) {
       expect(signals.slice(0, 6).every((signal) => signal.aborted)).toBe(true);
     } else {
-      const summary = win.document.getElementById("aurotrone-mount-fallback-summary");
+      const summary = win.document.getElementById("max-mount-fallback-summary");
       expect(summary).toBeInstanceOf(win.HTMLParagraphElement);
       expect(summary?.textContent).toContain("Trying again automatically");
     }

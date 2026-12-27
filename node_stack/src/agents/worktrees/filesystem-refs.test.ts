@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { root as fsRoot, type Root } from "@aurotrone/fs-safe/root";
+import { root as fsRoot, type Root } from "@max/fs-safe/root";
 import { assert, describe, expect, it, vi } from "vitest";
 import { getRefsFullClusterLcns } from "../../../test/helpers/refs.js";
 import { extractErrorCode } from "../../infra/errors.js";
@@ -10,7 +10,7 @@ import {
   useCloneFixture,
 } from "./filesystem-clone.test-support.js";
 
-const refsRoot = process.env.AUROTRONE_TEST_REFS_ROOT;
+const refsRoot = process.env.MAX_TEST_REFS_ROOT;
 
 describe.skipIf(process.platform !== "win32")("ReFS worktree filesystem", () => {
   const { create: template } = useCloneFixture("refs", refsRoot);
@@ -23,7 +23,7 @@ describe.skipIf(process.platform !== "win32")("ReFS worktree filesystem", () => 
     expect(await detectWorktreeFilesystemBackend(systemRoot, options)).toBeNull();
   });
 
-  describe.skipIf(!refsRoot)("native ReFS (requires AUROTRONE_TEST_REFS_ROOT)", () => {
+  describe.skipIf(!refsRoot)("native ReFS (requires MAX_TEST_REFS_ROOT)", () => {
     it("clones fresh bytes and physical extents with independent writes and exclusive destinations", async () => {
       const { from, to, clone } = await template();
       await fs.mkdir(from("nested"));

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveAgentDir } from "../agents/agent-scope-config.js";
 import { isSessionArchiveArtifactName } from "../config/sessions/artifacts.js";
 import {
@@ -20,10 +20,10 @@ import { resolveSessionTranscriptReadFence } from "../config/sessions/session-tr
 import { withSessionTranscriptReadSource } from "../config/sessions/session-transcript-read-source.js";
 import { selectVisibleTranscriptEvents } from "../config/sessions/transcript-visible-events.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { canAccess } from "./path-existence.js";
 import {
   loadCapturedSessionCostSummariesFromCache,
@@ -60,7 +60,7 @@ import type {
 type SessionUsageDiagnosticParams = {
   sessionId?: string;
   sessionFile?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId: string;
 };
 
@@ -116,7 +116,7 @@ export async function loadSessionCostSummary(params: {
   reportSignal?: AbortSignal;
   sessionId?: string;
   sessionFile?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId: string;
   sessionTarget?: {
     agentId: string;
@@ -161,7 +161,7 @@ async function readUsageDetail(
   if (!marker) {
     const prepared = prepareUsageCostWorker({
       ...scoped,
-      storePath: resolveAurotroneAgentSqlitePath({ agentId: scoped.agentId }),
+      storePath: resolveMaxAgentSqlitePath({ agentId: scoped.agentId }),
     });
     return runUsageCostWorker(prepared, operation);
   }

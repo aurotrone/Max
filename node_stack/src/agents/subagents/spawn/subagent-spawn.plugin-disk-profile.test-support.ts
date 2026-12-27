@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { installPrivateUpdateHandoffStore } from "../../../../test/helpers/private-update-handoff-store.js";
 import { handlePluginCommand } from "../../../auto-reply/reply/commands-plugin.js";
@@ -12,7 +12,7 @@ import {
   loadSessionEntry,
   upsertSessionEntryCore,
 } from "../../../config/sessions/session-accessor.js";
-import { clearPluginRegistryLoadCache, loadAurotronePlugins } from "../../../plugins/loader.js";
+import { clearPluginRegistryLoadCache, loadMaxPlugins } from "../../../plugins/loader.js";
 import type { PluginRegistry } from "../../../plugins/registry-types.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -28,7 +28,7 @@ import {
   resolvePreparedRunAdmission,
 } from "../../admitted-run-context.js";
 import { resolveAgentWorkspaceDir } from "../../agent-scope.js";
-import { createAurotroneCodingToolsInternalAsync } from "../../agent-tools.js";
+import { createMaxCodingToolsInternalAsync } from "../../agent-tools.js";
 import { ToolSearchRuntime } from "../../tool-search-runtime.js";
 import {
   clearToolSearchCatalog,
@@ -58,7 +58,7 @@ async function writeDiskPlugin(workspace: string) {
   await fs.mkdir(root);
   await fs.writeFile(path.join(root, "reviewer.md"), instructions);
   await fs.writeFile(
-    path.join(root, "aurotrone.plugin.json"),
+    path.join(root, "max.plugin.json"),
     JSON.stringify({
       id: pluginId,
       configSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -110,7 +110,7 @@ export function registerDiskProfileCase(options: NativePluginSpawnTestOptions) {
     const source = createSpawnOperatorSource();
     let registry: PluginRegistry | undefined;
     try {
-      vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+      vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
       const tempDir = path.join(workspace, "profile-tmp");
       await fs.mkdir(tempDir, { recursive: true });
       const handoff = installPrivateUpdateHandoffStore(tempDir);
@@ -121,11 +121,11 @@ export function registerDiskProfileCase(options: NativePluginSpawnTestOptions) {
         plugins: { allow: [pluginId], load: { paths: [plugin.entry] }, slots: { memory: "none" } },
       };
       await fs.writeFile(
-        expectDefined(process.env.AUROTRONE_CONFIG_PATH, "fixture config"),
+        expectDefined(process.env.MAX_CONFIG_PATH, "fixture config"),
         JSON.stringify(cfg),
       );
       setRuntimeConfigSnapshot(cfg);
-      registry = loadAurotronePlugins({ config: cfg, activate: false, cache: false });
+      registry = loadMaxPlugins({ config: cfg, activate: false, cache: false });
       setActivePluginRegistry(registry);
       await fs.writeFile(
         path.join(plugin.root, "reviewer.md"),
@@ -164,7 +164,7 @@ export function registerDiskProfileCase(options: NativePluginSpawnTestOptions) {
           loadSessionEntry({ storePath: bound.storePath, sessionKey: childKey }),
           "child",
         );
-        const tools = await createAurotroneCodingToolsInternalAsync({
+        const tools = await createMaxCodingToolsInternalAsync({
           config: cfg,
           agentId: "main",
           sessionKey: childKey,
@@ -191,7 +191,7 @@ export function registerDiskProfileCase(options: NativePluginSpawnTestOptions) {
           });
           for (const tool of ["write", "edit"]) {
             await expect(
-              dispatcher.callExactId(`aurotrone:core:${tool}`, {
+              dispatcher.callExactId(`max:core:${tool}`, {
                 path: protectedFile,
                 content: "must not write",
                 oldText: "unchanged",

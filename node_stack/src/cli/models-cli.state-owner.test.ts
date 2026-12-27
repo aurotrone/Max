@@ -88,8 +88,8 @@ const roots = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(() => {
   vi.clearAllMocks();
   const root = roots.make("models-auth-owner-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
 });
 afterEach(restoreMocksAndEnvs);
 

@@ -238,8 +238,8 @@ describe("TSX discovery", () => {
   });
 
   it("assigns synthetic TSX tests to exactly one package project", async () => {
-    vi.stubEnv("AUROTRONE_VITEST_INCLUDE_FILE", "");
-    vi.stubEnv("AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE", "");
+    vi.stubEnv("MAX_VITEST_INCLUDE_FILE", "");
+    vi.stubEnv("MAX_VITEST_POST_SHARD_INCLUDE_FILE", "");
     vi.resetModules();
     let uiConfig: typeof import("../../ui/vitest.config.ts").default;
     try {

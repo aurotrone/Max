@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import { expect, it, vi } from "vitest";
 import { createDeferredCore } from "../shared/deferred.js";
-import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { clearAurotroneStateDatabaseOpenFailure } from "../state/aurotrone-state-db-cache.js";
+import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/max-state-db-async-lifecycle.js";
+import { clearMaxStateDatabaseOpenFailure } from "../state/max-state-db-cache.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateReadContext } from "../state/aurotrone-state-worker-context.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { captureMaxStateReadContext } from "../state/max-state-worker-context.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { readGatewayLockProcessNamespace } from "./gateway-lock-payload.js";
 import {
   acquireGatewayStateOwner,
@@ -25,8 +25,8 @@ async function withOwner(
     acquire: () => ReturnType<typeof acquireGatewayStateOwner>;
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState({ label: "prepared-gateway-owner" }, async (state) => {
-    const database = openAurotroneStateDatabase({ env: state.env });
+  await withMaxTestState({ label: "prepared-gateway-owner" }, async (state) => {
+    const database = openMaxStateDatabase({ env: state.env });
     const acquire = () =>
       acquireGatewayStateOwner({
         databasePath: database.path,
@@ -43,7 +43,7 @@ async function withOwner(
       await operation({ databasePath: database.path, path: state.path, owner, acquire });
     } finally {
       vi.restoreAllMocks();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       owner.release();
     }
   });
@@ -57,7 +57,7 @@ it.skipIf(process.platform === "win32")(
       const successor = path("successor.sqlite");
       fs.symlinkSync(databasePath, alias);
       fs.writeFileSync(successor, "unrelated synthetic file");
-      const { admission } = captureAurotroneStateReadContext(alias);
+      const { admission } = captureMaxStateReadContext(alias);
       const read = await prepareStateDatabaseReadAccess(admission);
       expect(read).toBeDefined();
       fs.unlinkSync(alias);
@@ -76,7 +76,7 @@ it.skipIf(process.platform === "win32")(
   "qualifies a formerly canonical path before fresh native custody",
   async () =>
     withOwner(async ({ databasePath, path }) => {
-      const { admission } = captureAurotroneStateReadContext(databasePath);
+      const { admission } = captureMaxStateReadContext(databasePath);
       fs.renameSync(databasePath, path("original.sqlite"));
       const successor = path("successor.sqlite");
       fs.writeFileSync(successor, "unrelated synthetic file");
@@ -95,7 +95,7 @@ it.each([
   ["native capture", captureGatewayStateOwnerAsync],
 ] as const)("does not adopt a replacement Gateway generation during %s", async (_label, prepare) =>
   withOwner(async ({ databasePath, owner, acquire }) => {
-    const { admission } = captureAurotroneStateReadContext(databasePath);
+    const { admission } = captureMaxStateReadContext(databasePath);
     const entered = createDeferredCore();
     const resume = createDeferredCore();
     const resolve = fs.promises.realpath.bind(fs.promises);
@@ -125,7 +125,7 @@ it.each([
   ["native capture", captureGatewayStateOwnerAsync],
 ] as const)("keeps the original database admission through %s", async (_label, prepare) =>
   withOwner(async ({ databasePath }) => {
-    const { admission } = captureAurotroneStateReadContext(databasePath);
+    const { admission } = captureMaxStateReadContext(databasePath);
     const entered = createDeferredCore();
     const resume = createDeferredCore();
     const resolve = fs.promises.realpath.bind(fs.promises);
@@ -139,7 +139,7 @@ it.each([
       isStateDatabaseReadAdmissionInvalidatedError,
     );
     await entered.promise;
-    clearAurotroneStateDatabaseOpenFailure(databasePath);
+    clearMaxStateDatabaseOpenFailure(databasePath);
     resume.resolve();
     expect(await refused).toBe(true);
   }),

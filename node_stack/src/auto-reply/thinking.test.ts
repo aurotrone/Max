@@ -3,7 +3,7 @@ import {
   prepareProfileOwnedThinkingRow,
   prepareThinkingProfileFixture,
 } from "../agents/model-profile-thinking.test-support.js";
-import { prepareAurotroneModelProfiles } from "../agents/model-profile.js";
+import { prepareMaxModelProfiles } from "../agents/model-profile.js";
 import type { ModelProfileSelection } from "../agents/model-profile.types.js";
 import { resolveBuiltInModelProfile } from "../agents/model-profiles/built-in.js";
 import { resolveCatalogOwnedModelCompat } from "../agents/model-thinking-compat.js";
@@ -52,7 +52,7 @@ describe("profile-owned catalog defaults", () => {
       provider: row.provider,
       model: row.id,
       catalog: [row],
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       preparedModelProfile: prepareThinkingProfileFixture({
         provider: row.provider,
         modelId: row.id,
@@ -62,7 +62,7 @@ describe("profile-owned catalog defaults", () => {
     };
   }
 
-  it.each(["aurotrone", "fixture-native"])(
+  it.each(["max", "fixture-native"])(
     "uses genuine row provenance with the matching %s profile without changing its offer",
     (agentRuntime) => {
       const row = prepareProfileOwnedThinkingRow();
@@ -79,7 +79,7 @@ describe("profile-owned catalog defaults", () => {
           modelId: row.id,
           wireModelId: row.id,
           level: "high",
-          runtime: agentRuntime === "aurotrone" ? "embedded" : agentRuntime,
+          runtime: agentRuntime === "max" ? "embedded" : agentRuntime,
         }),
       };
       expect(resolveThinkingProfile(params)).toMatchObject({
@@ -89,7 +89,7 @@ describe("profile-owned catalog defaults", () => {
           { id: "low" },
           { id: "medium", label: "balanced" },
           { id: "high" },
-          ...(agentRuntime === "aurotrone" ? [{ id: "ultra" }] : []),
+          ...(agentRuntime === "max" ? [{ id: "ultra" }] : []),
         ],
       });
       expect(resolveThinkingSelectionForModel(params)).toMatchObject({
@@ -151,7 +151,7 @@ describe("profile-owned catalog defaults", () => {
     return {
       provider,
       model,
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       catalog: [{ provider, id: model, reasoning: true, compat, thinkingLevelMap }],
       preparedModelProfile: { modelProfile, selection, policy: undefined },
     };
@@ -236,7 +236,7 @@ describe("profile-owned catalog defaults", () => {
     {
       provider: "xai",
       model: "grok-4.3",
-      profileId: "aurotrone/xai-grok-4-3",
+      profileId: "max/xai-grok-4-3",
       level: "low" as const,
       levels: ["off", "minimal", "low", "medium", "high"],
       excluded: "medium",
@@ -245,7 +245,7 @@ describe("profile-owned catalog defaults", () => {
     {
       provider: "xai",
       model: "grok-4.5",
-      profileId: "aurotrone/xai-grok-frontier",
+      profileId: "max/xai-grok-frontier",
       level: "high" as const,
       levels: ["low", "medium", "high"],
       excluded: "high",
@@ -254,7 +254,7 @@ describe("profile-owned catalog defaults", () => {
     {
       provider: "zai",
       model: "glm-5.4",
-      profileId: "aurotrone/zai-glm-5-4",
+      profileId: "max/zai-glm-5-4",
       level: "max" as const,
       levels: ["off", "low", "high", "max"],
       excluded: "low",
@@ -397,7 +397,7 @@ describe("profile-owned catalog defaults", () => {
 
   it("rejects harness Ultra at the raw profile validation boundary", () => {
     expect(() =>
-      prepareAurotroneModelProfiles(
+      prepareMaxModelProfiles(
         {
           schemaVersion: 2,
           profiles: [
@@ -452,7 +452,7 @@ it("offers only an exact prepared profile default through the selected owner's l
     catalogCanonicalModelId: backing,
     level: "high",
   });
-  const input = { ...model, agentRuntime: "aurotrone", preparedModelProfile };
+  const input = { ...model, agentRuntime: "max", preparedModelProfile };
   mocks.profile.mockImplementation(
     ({ context }: { context: ProviderDefaultThinkingPolicyContext }) => ({
       levels: [{ id: "low" }, { id: "medium" }, { id: "high" }],
@@ -466,7 +466,7 @@ it("offers only an exact prepared profile default through the selected owner's l
   });
   expect(mocks.profile.mock.lastCall?.[0]).toMatchObject({
     context: {
-      modelProfileId: "aurotrone/thinking-fixture",
+      modelProfileId: "max/thinking-fixture",
       modelProfileDefaultThinkingLevel: "high",
     },
   });
@@ -667,7 +667,7 @@ describe("provider profiles", () => {
         thinkingLevelMap: { xhigh: "xhigh", max: "max" },
         compat: { supportedReasoningEfforts: ["adaptive", "xhigh", "max", "ultra"] },
       }),
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
     };
     expect(resolveThinkingProfile(params)).toEqual({
       levels: [{ id: "ultra", label: "ultra", rank: 80 }],
@@ -681,7 +681,7 @@ describe("provider profiles", () => {
   });
 
   it.each([
-    { agentRuntime: "aurotrone", maxCap: undefined, expected: true },
+    { agentRuntime: "max", maxCap: undefined, expected: true },
     { agentRuntime: "auto", maxCap: null, expected: false },
   ])(
     "projects mapped Max for $agentRuntime with cap=$maxCap",
@@ -718,7 +718,7 @@ describe("provider profiles", () => {
       },
       compat: { supportedReasoningEfforts: ["high", "xhigh", "max"] },
     });
-    expect(listThinkingLevels(params.provider, params.model, params.catalog, "aurotrone")).toEqual([
+    expect(listThinkingLevels(params.provider, params.model, params.catalog, "max")).toEqual([
       "off",
       "high",
       "max",
@@ -739,7 +739,7 @@ describe("provider profiles", () => {
         thinkingLevelLabels: { low: "light" },
       },
     });
-    expect(resolveThinkingProfile({ ...params, agentRuntime: "aurotrone" })).toEqual({
+    expect(resolveThinkingProfile({ ...params, agentRuntime: "max" })).toEqual({
       levels: [
         { id: "low", label: "light", rank: expect.any(Number) },
         { id: "adaptive", label: "adaptive", rank: expect.any(Number) },
@@ -768,7 +768,7 @@ describe("provider profiles", () => {
       reasoning: true,
       compat: { thinkingLevels: ["low", "medium", "high"], reasoningEffortMap: { xhigh: "high" } },
     });
-    expect(resolveThinkingProfile({ ...params, agentRuntime: "aurotrone" })).toMatchObject({
+    expect(resolveThinkingProfile({ ...params, agentRuntime: "max" })).toMatchObject({
       levels: [{ id: "low" }, { id: "medium" }, { id: "high" }, { id: "ultra" }],
       defaultLevel: undefined,
     });
@@ -850,7 +850,7 @@ describe("Persistent turn selection", () => {
     thinkingLevels: ["low", "medium", "high", "xhigh", "max", "persistent"],
   };
 
-  it.each(["aurotrone", "codex"])(
+  it.each(["max", "codex"])(
     "keeps Persistent distinct from fixed effort on %s",
     (agentRuntime) => {
       const capabilities =
@@ -884,7 +884,7 @@ describe("Persistent turn selection", () => {
       },
     };
     const levels = (entry: typeof routed & { compat?: typeof compat }) =>
-      listThinkingLevels(routed.provider, routed.id, [entry], "aurotrone");
+      listThinkingLevels(routed.provider, routed.id, [entry], "max");
     expect(levels({ ...routed, compat })).toContain("persistent");
     expect(levels(routed)).not.toContain("persistent");
     expect(levels({ ...routed, baseUrl: "https://other.example/v1", compat })).not.toContain(
@@ -902,7 +902,7 @@ describe("Persistent turn selection", () => {
       },
     ];
     expect(listThinkingLevels(provider, model, catalog, "codex")).toContain("persistent");
-    expect(listThinkingLevels(provider, model, catalog, "aurotrone")).not.toContain("persistent");
+    expect(listThinkingLevels(provider, model, catalog, "max")).not.toContain("persistent");
     expect(
       listThinkingLevels(
         provider,
@@ -916,14 +916,14 @@ describe("Persistent turn selection", () => {
         provider,
         model,
         [{ ...row, compat, baseUrl: "https://example.org/v1" }],
-        "aurotrone",
+        "max",
       ),
     ).not.toContain("persistent");
     expect(listThinkingLevels(provider, model, [{ ...row, compat }], "codex")).not.toContain(
       "persistent",
     );
     expect(
-      listThinkingLevels(provider, "gpt-6.2-astra", [{ ...row, id: "gpt-6.2-astra" }], "aurotrone"),
+      listThinkingLevels(provider, "gpt-6.2-astra", [{ ...row, id: "gpt-6.2-astra" }], "max"),
     ).not.toContain("persistent");
   });
 });
@@ -931,7 +931,7 @@ describe("Persistent turn selection", () => {
 describe("Ultra provider boundary", () => {
   it("lowers host Ultra to the strongest native effort without making Ultra the default", () => {
     mocks.profile.mockReturnValue({ levels: [{ id: "high" }, { id: "max" }] });
-    const params = { ...thinkingModel({ reasoning: true }), agentRuntime: "aurotrone" };
+    const params = { ...thinkingModel({ reasoning: true }), agentRuntime: "max" };
     expect(resolveThinkingSelectionForModel({ ...params, level: "ultra" })).toEqual({
       requestedLevel: "ultra",
       level: "ultra",
@@ -944,7 +944,7 @@ describe("Ultra provider boundary", () => {
   it("lowers Ultra consistently when a model requires thinking without an effort ladder", () => {
     const params = {
       ...thinkingModel({ reasoning: false, compat: { thinkingRequired: true } }),
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
     };
     expect(resolveThinkingProfile(params).levels.map(({ id }) => id)).toContain("high");
     expect(resolveProviderThinkingLevel({ ...params, level: "ultra" })).toBe("high");
@@ -962,7 +962,7 @@ describe("Ultra provider boundary", () => {
   });
 
   it("boosts nonreasoning models only in the host harness", () => {
-    const params = { ...thinkingModel({ reasoning: false }), agentRuntime: "aurotrone" };
+    const params = { ...thinkingModel({ reasoning: false }), agentRuntime: "max" };
     expect(resolveThinkingSelectionForModel({ ...params, level: "ultra" }).level).toBe("ultra");
     expect(resolveProviderThinkingLevel({ ...params, level: "ultra" })).toBe("off");
     expect(resolveThinkingSelectionForModel(params).requestedLevel).toBe("off");

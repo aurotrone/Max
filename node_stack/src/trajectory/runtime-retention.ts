@@ -2,18 +2,18 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { createSessionWorkerExecutionSource } from "../config/sessions/session-worker-execution-source.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
-import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
+import type { MaxAgentDatabaseOptions } from "../state/max-agent-db-contract.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../state/max-agent-db-resources.js";
 import type {
   AgentDatabaseExecutionFileIdentity,
   AgentDatabaseExecutionScope,
-  AurotroneAgentDatabaseExecution,
-} from "../state/aurotrone-agent-execution-contract.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
-import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
-import { registerAurotroneStateDatabaseAsyncResource } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateReadContext } from "../state/aurotrone-state-worker-context.js";
+  MaxAgentDatabaseExecution,
+} from "../state/max-agent-execution-contract.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../state/max-agent-execution.js";
+import { runMaxAgentWorkerWrite } from "../state/max-agent-write-admission.js";
+import { registerMaxStateDatabaseAsyncResource } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateReadContext } from "../state/max-state-worker-context.js";
 import { maintainTrajectoryLogs } from "./runtime-log-store.js";
 import type { TrajectoryRuntimeRetentionPolicy } from "./runtime-retention.contract.js";
 import { invalidateTrajectoryRuntimeWindowFacts } from "./runtime-window-facts.js";
@@ -62,7 +62,7 @@ export function recordTrajectoryArchiveAcknowledgement(
 
 export function scheduleSqliteTrajectoryRuntimeRetention(params: {
   identity: AgentDatabaseExecutionFileIdentity;
-  options: AurotroneAgentDatabaseOptions;
+  options: MaxAgentDatabaseOptions;
   sessionId: string;
   readRetentionPolicy: () => TrajectoryRuntimeRetentionPolicy;
   assertCurrent?(this: void): void;
@@ -109,7 +109,7 @@ export function scheduleSqliteTrajectoryRuntimeRetention(params: {
     controller.abort();
     await state.pending;
   };
-  let execution: AurotroneAgentDatabaseExecution | undefined;
+  let execution: MaxAgentDatabaseExecution | undefined;
   const cleanup = async () => {
     await execution?.release();
     unregisterRoot?.();
@@ -117,14 +117,14 @@ export function scheduleSqliteTrajectoryRuntimeRetention(params: {
     state.pending = undefined;
   };
   try {
-    unregister = registerAurotroneAgentDatabaseAsyncResource({
+    unregister = registerMaxAgentDatabaseAsyncResource({
       agentId: options.agentId,
       path: identity.nativeLocation,
       revoke: () => controller.abort(),
       close,
     });
-    const root = captureAurotroneStateReadContext(resolveAurotroneStateSqlitePath(options.env));
-    unregisterRoot = registerAurotroneStateDatabaseAsyncResource({
+    const root = captureMaxStateReadContext(resolveMaxStateSqlitePath(options.env));
+    unregisterRoot = registerMaxStateDatabaseAsyncResource({
       admission: root.admission,
       close,
     });
@@ -142,7 +142,7 @@ export function scheduleSqliteTrajectoryRuntimeRetention(params: {
     let archiveBackfillComplete: boolean | undefined;
     let headroom: number | undefined;
     try {
-      const retained = await captureAurotroneAgentDatabaseExecutionAsync(options, {
+      const retained = await captureMaxAgentDatabaseExecutionAsync(options, {
         expectedIdentity: identity,
       });
       execution = retained;
@@ -164,7 +164,7 @@ export function scheduleSqliteTrajectoryRuntimeRetention(params: {
       );
       const execute = async <T>(operation: (worker: AgentDatabaseExecutionScope) => Promise<T>) => {
         assertCurrent();
-        const result = await runAurotroneAgentWorkerWrite(
+        const result = await runMaxAgentWorkerWrite(
           options,
           () => retained.runExisting(source, operation),
           undefined,

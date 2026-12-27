@@ -5,15 +5,15 @@ import path from "node:path";
 import {
   embeddedAgentLog,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   clearMemoryPluginState,
   registerMemoryCapability,
-} from "aurotrone/plugin-sdk/memory-host-core";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/memory-host-core";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  buildCodexAurotronePromptContext,
+  buildCodexMaxPromptContext,
   prepareCodexWatchedSessionsContext,
   buildCodexSystemPromptReport,
   buildCodexThreadModelReport,
@@ -43,7 +43,7 @@ function makeTool(
 }
 const memoryTools = ["memory_search", "memory_get"].map((name) => makeTool(name));
 function namespace(tool: CodexDynamicToolFunctionSpec): CodexDynamicToolSpec {
-  return { type: "namespace", name: "aurotrone", description: "", tools: [tool] };
+  return { type: "namespace", name: "max", description: "", tools: [tool] };
 }
 
 function workspaceContext(
@@ -157,12 +157,12 @@ describe("Codex app-server attempt context", () => {
     expect(nativeReport.model).toBe("gpt-5.5");
     expect(nativeReport.modelProfile).toMatchObject({
       status: "resolved",
-      profileId: "aurotrone/openai-gpt-5",
+      profileId: "max/openai-gpt-5",
       selectionSource: "class",
       origins: expect.arrayContaining([
         {
           field: "/behavior/chat/prompt/instructions",
-          profileId: "aurotrone/gpt-5",
+          profileId: "max/gpt-5",
           kind: "profile",
           inherited: true,
         },
@@ -213,7 +213,7 @@ describe("Codex app-server attempt context", () => {
     expect(message?.summaryHash).toMatch(/^[a-f0-9]{64}$/u);
     expect(message?.schemaHash).toMatch(/^[a-f0-9]{64}$/u);
     expect(report.tools.entries.map((tool) => tool.name)).toEqual(["message"]);
-    expect(webSearch).toMatchObject({ source: "aurotrone", sourceName: "core" });
+    expect(webSearch).toMatchObject({ source: "max", sourceName: "core" });
     expect(webSearch?.schemaChars).toBeGreaterThan(0);
     expect(report.tools.deferred?.schemaChars).toBe(webSearch?.schemaChars);
     expect(report.tools.schemaChars).toBe(message?.schemaChars);
@@ -460,7 +460,7 @@ describe("Codex app-server attempt context", () => {
     });
 
     expect(context.threadDeveloperInstructions).toContain("Canonical agent instructions");
-    expect(context.threadDeveloperInstructions).toContain("Aurotrone Agent Workspace Instructions");
+    expect(context.threadDeveloperInstructions).toContain("Max Agent Workspace Instructions");
     expect(context.threadDeveloperInstructions).toContain(path.join(workspaceDir, "AGENTS.md"));
     expect(context.threadDeveloperInstructions).not.toContain("Canonical agent soul");
     expect(context.threadDeveloperInstructions).not.toContain("Execution project instructions");
@@ -508,14 +508,14 @@ describe("Codex app-server attempt context", () => {
         agentWorkspaceDeveloperInstructions: "Saved ordinary thread instructions",
         executionWorkspace: executionDir,
         effectiveWorkspace: executionDir,
-        sessionKey: "agent:aurotrone:session-1",
-        sessionAgentId: "aurotrone",
+        sessionKey: "agent:max:session-1",
+        sessionAgentId: "max",
         tools: [],
         ringZeroActive: true,
       },
       {
-        sessionKey: "agent:aurotrone:session-1",
-        toolsAllow: ["aurotrone"],
+        sessionKey: "agent:max:session-1",
+        toolsAllow: ["max"],
         pluginHarnessToolPolicyRestricted: true,
       },
     );
@@ -529,7 +529,7 @@ describe("Codex app-server attempt context", () => {
       name: "ring-zero",
       ringZeroActive: true,
       inheritedWorkspace: true,
-      overrides: { toolsAllow: ["aurotrone"], pluginHarnessToolPolicyRestricted: true },
+      overrides: { toolsAllow: ["max"], pluginHarnessToolPolicyRestricted: true },
     },
     {
       name: "message-only restricted",
@@ -544,7 +544,7 @@ describe("Codex app-server attempt context", () => {
   ])(
     "keeps saved workspace instructions suppressed after $name bootstrap failure",
     async (entry) => {
-      const bootstrapRuntime = await import("aurotrone/plugin-sdk/agent-harness-runtime");
+      const bootstrapRuntime = await import("max/plugin-sdk/agent-harness-runtime");
       const failure = new Error("synthetic workspace bootstrap failure");
       const load = vi
         .spyOn(bootstrapRuntime, "prepareAgentWorkspaceContext")
@@ -626,11 +626,11 @@ describe("Codex app-server attempt context", () => {
     });
   });
 
-  it("stitches watched-session context into the per-turn Aurotrone prompt context", async () => {
+  it("stitches watched-session context into the per-turn Max prompt context", async () => {
     const attempt = { config: {} } as EmbeddedRunAttemptParams;
 
     expect(
-      buildCodexAurotronePromptContext({
+      buildCodexMaxPromptContext({
         params: attempt,
         watchedSessionsContext: [
           "## Watched Sessions",

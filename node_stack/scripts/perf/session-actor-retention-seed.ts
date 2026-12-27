@@ -9,20 +9,20 @@ assert(values["state-dir"], "--state-dir is required");
 const root = path.resolve(values["state-dir"]);
 await mkdir(root, { recursive: false });
 process.env = {
-  ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "aurotrone.json"), {
+  ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "max.json"), {
     startupTrace: false,
   }),
-  AUROTRONE_STATE_DIR: root,
+  MAX_STATE_DIR: root,
   TMPDIR: path.join(root, "tmp"),
 };
 await mkdir(process.env.TMPDIR!, { recursive: true });
-const owner = await import("../../src/state/aurotrone-agent-db.js");
+const owner = await import("../../src/state/max-agent-db.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { replaceSqliteTranscriptEventsInTransaction } =
   await import("../../src/config/sessions/session-accessor.sqlite-transcript-store.js");
 try {
-  owner.runAurotroneAgentWriteTransaction(
+  owner.runMaxAgentWriteTransaction(
     (database) => {
       for (let index = 0; index < 5000; index++) {
         const sessionKey = `agent:main:transcript-broadcast-measure-child-${index}`;
@@ -72,9 +72,9 @@ try {
   );
   console.log("Seeded 5,000 synthetic sessions; 140 populated entries and transcripts");
 } finally {
-  await owner.closeAurotroneAgentDatabasesAsync();
-  const state = await import("../../src/state/aurotrone-state-db.js");
-  await state.closeAurotroneStateDatabaseAsync();
+  await owner.closeMaxAgentDatabasesAsync();
+  const state = await import("../../src/state/max-state-db.js");
+  await state.closeMaxStateDatabaseAsync();
   const lifecycle = await import("../../src/shared/global-singleton.js");
   await lifecycle.drainGlobalSingletonLifecycleState();
 }

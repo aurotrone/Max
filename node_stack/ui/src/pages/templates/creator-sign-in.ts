@@ -1,7 +1,7 @@
 import type {
   TemplatesDraftsSignInParams,
   TemplatesDraftsSignInResult,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { TemplateReviewTarget, TemplateSignInPresentation } from "./creator-publication.ts";
 

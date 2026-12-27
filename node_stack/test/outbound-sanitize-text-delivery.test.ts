@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { googlechatPlugin } from "../extensions/googlechat/api.js";
 import { ircPlugin } from "../extensions/irc/api.js";
@@ -6,7 +6,7 @@ import { telegramOutbound } from "../extensions/telegram/api.js";
 import { whatsappPlugin } from "../extensions/whatsapp/api.js";
 import { createDirectTextMediaOutbound } from "../src/channels/plugins/outbound/direct-text-media.js";
 import type { ChannelOutboundAdapter } from "../src/channels/plugins/types.adapters.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { deliverOutboundPayloadsCore } from "../src/infra/outbound/deliver-core.js";
 import { prepareOutboundPayloadBatch } from "../src/infra/outbound/deliver-prepare.js";
 import { createEmptyPluginRegistry } from "../src/plugins/registry.js";
@@ -64,7 +64,7 @@ function createTextDelivery(mode: "default Telegram" | "rich Telegram" | "direct
     chatId: "12345",
   }));
   const channel = mode === "direct text/media" ? "imessage" : "telegram";
-  const cfg: AurotroneConfig =
+  const cfg: MaxConfig =
     mode === "rich Telegram" ? { channels: { telegram: { richMessages: true } } } : {};
   const outbound =
     channel === "telegram"
@@ -107,7 +107,7 @@ it.each(sharedPlainTextSiblings)(
     register(channel, outbound);
     expect(
       await deliver({
-        cfg: {} satisfies AurotroneConfig,
+        cfg: {} satisfies MaxConfig,
         channel,
         to: "12345",
         payloads: [{ text: angleText }],

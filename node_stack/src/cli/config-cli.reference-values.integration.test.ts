@@ -317,8 +317,8 @@ describe("config cli SecretRef builder schema validation", () => {
   it("rejects an unregistered target in dry-run like a real write", async () => {
     const raw =
       '{"gateway":{"mode":"local"},"secrets":{"providers":{"default":{"source":"env"}}}}\n';
-    await withFile("aurotrone-config-cli-builder-schema-", raw, async ({ configPath }) => {
-      await withEnvAsync({ AUROTRONE_CONFIG_DRY_RUN_TEST_SECRET: "fixture" }, async () => {
+    await withFile("max-config-cli-builder-schema-", raw, async ({ configPath }) => {
+      await withEnvAsync({ MAX_CONFIG_DRY_RUN_TEST_SECRET: "fixture" }, async () => {
         const command = [
           "config",
           "set",
@@ -328,7 +328,7 @@ describe("config cli SecretRef builder schema validation", () => {
           "--ref-source",
           "env",
           "--ref-id",
-          "AUROTRONE_CONFIG_DRY_RUN_TEST_SECRET",
+          "MAX_CONFIG_DRY_RUN_TEST_SECRET",
         ];
         await expect(invoke([...command, "--dry-run"])).rejects.toThrow("exit 1");
         expect(errors.join("\n")).toContain('Unrecognized key: "auth-profiles:main:profiles"');
@@ -348,7 +348,7 @@ describe("config cli SecretRef builder schema validation", () => {
           "--ref-source",
           "env",
           "--ref-id",
-          "AUROTRONE_CONFIG_DRY_RUN_TEST_SECRET",
+          "MAX_CONFIG_DRY_RUN_TEST_SECRET",
           "--dry-run",
         ]);
         expect(logs.at(-1)).toContain("Dry run successful");
@@ -366,7 +366,7 @@ describe("config CLI file imports", () => {
     "config $command $flag reads the exact quoted filename",
     async ({ command, flag, siblingLevel }) => {
       await withFile(
-        "aurotrone-config-cli-literal-file-",
+        "max-config-cli-literal-file-",
         '{"gateway":{"mode":"local"},"logging":{"level":"info"}}',
         async ({ configPath, tempDir }) => {
           const file = path.join(tempDir, "import.json5");
@@ -416,7 +416,7 @@ describe("config CLI rejections", () => {
     const setting = "channels.discord.guilds.123456789012345678.requireMention";
     const raw =
       '{"channels":{"discord":{"guilds":{"123456789012345678":{"requireMention":true}}}}}\n';
-    await withFile("aurotrone-config-cli-refusal-", raw, async ({ configPath, tempDir }) => {
+    await withFile("max-config-cli-refusal-", raw, async ({ configPath, tempDir }) => {
       const patchPath = path.join(tempDir, "patch.json");
       fs.writeFileSync(
         patchPath,
@@ -436,7 +436,7 @@ describe("config CLI rejections", () => {
         expect(output).toContain("Config change declined. No settings were saved.");
         expect(output).toContain(issue);
         expect(output).toContain("Correct the setting above and retry.");
-        expect(output).toContain("aurotrone config schema");
+        expect(output).toContain("max config schema");
         expect(output).not.toMatch(/Stack:|Debug:|CLI failed|\bat .*\.ts:\d/);
         expect(logs).toEqual([]);
         expect(fs.readFileSync(configPath, "utf8")).toBe(raw);
@@ -457,14 +457,14 @@ describe("config CLI rejections", () => {
   it.each([
     new Error("Config validation failed: unexpected write failure"),
     new ConfigWritePostCommitError({
-      configPath: "/tmp/aurotrone.json",
+      configPath: "/tmp/max.json",
       rollbackStatus: "unknown",
       cause: createConfigValidationFailedError([
         { path: "gateway.port", message: "late validation failure" },
       ]),
     }),
   ])("does not relabel operational failures as unsaved settings: %s", async (error) => {
-    await withFile("aurotrone-config-cli-operational-", "{}", async () => {
+    await withFile("max-config-cli-operational-", "{}", async () => {
       vi.spyOn(configRuntime, "replaceConfigFile").mockRejectedValueOnce(error);
       await expect(invoke(["config", "set", "gateway.port", "19000"])).rejects.toMatchObject({
         name: "ExitError",

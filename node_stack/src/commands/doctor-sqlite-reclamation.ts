@@ -14,11 +14,11 @@ import { prepareSqliteReadOnlyLocation } from "../infra/sqlite-snapshot-source.j
 import type { AgentDatabaseMigrationTarget } from "../infra/state-migrations.media-persistence-targets.js";
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "../state/aurotrone-agent-db-lease.js";
-import { assertAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
-import { assertAurotroneStateDatabaseForMaintenance } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { assertAurotroneStateWriteAllowed } from "../state/aurotrone-state-ownership.js";
+import { invalidateMaxAgentDatabaseIntegrityBeforeMutation } from "../state/max-agent-db-lease.js";
+import { assertMaxAgentDatabaseForMaintenance } from "../state/max-agent-db-maintenance.js";
+import { assertMaxStateDatabaseForMaintenance } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { assertMaxStateWriteAllowed } from "../state/max-state-ownership.js";
 import {
   compactDoctorSqliteFile,
   DoctorSqliteCompactionDeferredError,
@@ -83,7 +83,7 @@ export async function enableDoctorSqliteReclamation(params: {
   assertCurrent: () => void;
   log: (message: string) => void;
 }): Promise<{ warnings: string[] }> {
-  const sharedPath = resolveAurotroneStateSqlitePath(params.env);
+  const sharedPath = resolveMaxStateSqlitePath(params.env);
   const targets = [
     { path: sharedPath, agentId: undefined },
     ...params.agents.map((agent) => ({ path: agent.path, agentId: agent.agentId })),
@@ -125,10 +125,10 @@ export async function enableDoctorSqliteReclamation(params: {
       assertAdmission();
       assertIdentity();
       if (target.agentId === undefined) {
-        assertAurotroneStateWriteAllowed({ database, databasePath: sqlitePath, env: params.env });
-        assertAurotroneStateDatabaseForMaintenance(database, { pathname: sqlitePath });
+        assertMaxStateWriteAllowed({ database, databasePath: sqlitePath, env: params.env });
+        assertMaxStateDatabaseForMaintenance(database, { pathname: sqlitePath });
       } else {
-        assertAurotroneAgentDatabaseForMaintenance(database, {
+        assertMaxAgentDatabaseForMaintenance(database, {
           pathname: sqlitePath,
           agentId: target.agentId,
         });
@@ -194,7 +194,7 @@ export async function enableDoctorSqliteReclamation(params: {
         continue;
       }
       if (target.agentId !== undefined) {
-        invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(sqlitePath);
+        invalidateMaxAgentDatabaseIntegrityBeforeMutation(sqlitePath);
       }
       params.log(`Enabling incremental SQLite reclamation once: ${sqlitePath}`);
       const result = compactDoctorSqliteFile({
@@ -241,8 +241,8 @@ export async function enableDoctorSqliteReclamation(params: {
       }
       const command =
         target.agentId === undefined
-          ? "aurotrone doctor --state-sqlite compact"
-          : "aurotrone doctor --session-sqlite compact --session-sqlite-all-agents";
+          ? "max doctor --state-sqlite compact"
+          : "max doctor --session-sqlite compact --session-sqlite-all-agents";
       warnings.push(
         `Automatic SQLite reclamation deferred for ${sqlitePath}: ${error.message}. The update can continue; after resolving this condition, run ${command} while the Gateway is stopped.`,
       );

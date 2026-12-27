@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   chromium as chromiumEngine,
   firefox as firefoxEngine,
@@ -550,7 +550,7 @@ try {
     const resolved = path.resolve(directory);
     const html = await readFile(path.join(resolved, "index.html"), "utf8");
     const raw = html.match(
-      /globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
+      /globalThis\.MAX_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
     )?.[1];
     if (!raw) {
       throw new Error(`Missing build identity: ${resolved}`);
@@ -926,8 +926,8 @@ try {
                 const started = performance.now();
                 if (values["remount-audit"]) {
                   await page.evaluate(() => {
-                    window.aurotroneRemountAudit = window.aurotroneCreateRemountAudit!();
-                    window.aurotroneRemountAudit.start();
+                    window.maxRemountAudit = window.maxCreateRemountAudit!();
+                    window.maxRemountAudit.start();
                   });
                 }
                 const measurement = await startEngineMeasurement(page, engine, { trace: false });
@@ -945,7 +945,7 @@ try {
                   row.wallMs = performance.now() - started;
                   row.metrics = (await measurement.stop()).metrics;
                   if (values["remount-audit"]) {
-                    row.remounts = await page.evaluate(() => window.aurotroneRemountAudit!.finish());
+                    row.remounts = await page.evaluate(() => window.maxRemountAudit!.finish());
                   }
                   observation.transitions!.push(row);
                   await writeJson(`${artifactPrefix}.transitions.json`, observation.transitions);
@@ -1085,12 +1085,12 @@ try {
               }
               if (values["remount-audit"]) {
                 await page.addInitScript(
-                  `window.aurotroneCreateRemountAudit = ${createControlUiRemountAudit.toString()};${scenario.navigation ? "window.aurotroneRemountAudit = window.aurotroneCreateRemountAudit(); window.aurotroneRemountAudit.start();" : ""}`,
+                  `window.maxCreateRemountAudit = ${createControlUiRemountAudit.toString()};${scenario.navigation ? "window.maxRemountAudit = window.maxCreateRemountAudit(); window.maxRemountAudit.start();" : ""}`,
                 );
               }
               if (values["mutation-audit"]) {
                 await page.addInitScript(
-                  `window.aurotroneMutationAudit = (${createControlUiMutationAudit.toString()})();${scenario.navigation ? "window.aurotroneMutationAudit.start();" : ""}`,
+                  `window.maxMutationAudit = (${createControlUiMutationAudit.toString()})();${scenario.navigation ? "window.maxMutationAudit.start();" : ""}`,
                 );
               }
               await installControlUiPageObserver(page);
@@ -1143,7 +1143,7 @@ try {
                         key,
                         JSON.stringify({ ...settings, gatewayUrl, lobsterPetVisits: false }),
                       );
-                      localStorage.setItem("aurotrone.i18n.locale", settings.locale);
+                      localStorage.setItem("max.i18n.locale", settings.locale);
                     }
                   },
                   {
@@ -1253,7 +1253,7 @@ try {
                         ...defaults,
                         ...scenario.createRequestHandlers?.(defaults),
                       },
-                      afterInitScript: `${scenario.initScript ?? ""}\n//# sourceURL=aurotrone-bench://test-helpers/mock-gateway.js\n`,
+                      afterInitScript: `${scenario.initScript ?? ""}\n//# sourceURL=max-bench://test-helpers/mock-gateway.js\n`,
                     },
                   );
               if (networkProfile.httpLatencyMs) {
@@ -1324,7 +1324,7 @@ try {
                   })
                 : undefined;
               if (values["mutation-audit"] && !scenario.navigation) {
-                await page.evaluate(() => window.aurotroneMutationAudit!.start());
+                await page.evaluate(() => window.maxMutationAudit!.start());
               }
               if (
                 values["remount-audit"] &&
@@ -1332,8 +1332,8 @@ try {
                 !scenario.id.startsWith("remount-from-")
               ) {
                 await page.evaluate(() => {
-                  window.aurotroneRemountAudit = window.aurotroneCreateRemountAudit!();
-                  window.aurotroneRemountAudit.start();
+                  window.maxRemountAudit = window.maxCreateRemountAudit!();
+                  window.maxRemountAudit.start();
                 });
               }
               if (values["native-audit"]) {
@@ -1410,7 +1410,7 @@ try {
                   : await page.evaluate(() => performance.timeOrigin);
               if (memory) {
                 await page.evaluate((identity) => {
-                  Reflect.set(window, "aurotroneMemoryDocumentIdentity", identity);
+                  Reflect.set(window, "maxMemoryDocumentIdentity", identity);
                 }, artifactPrefix);
               }
               if (values["transcript-layout-audit"]) {
@@ -1440,12 +1440,12 @@ try {
                             const checkpointState = await page.evaluate(
                               ({ identity, timeOrigin: initialTimeOrigin }) => {
                                 if (
-                                  Reflect.get(window, "aurotroneMemoryDocumentIdentity") !== identity
+                                  Reflect.get(window, "maxMemoryDocumentIdentity") !== identity
                                 ) {
                                   throw new Error("Memory workload reloaded the document");
                                 }
                                 const requests = (window as MockGatewayWindow)
-                                  .aurotroneControlUiE2eGateway!.requests;
+                                  .maxControlUiE2eGateway!.requests;
                                 const clearedFixtureRequests = requests.length;
                                 requests.length = 0;
                                 return {
@@ -1454,7 +1454,7 @@ try {
                                     current: performance.timeOrigin,
                                   },
                                   clearedFixtureRequests,
-                                  resources: Reflect.get(window, "aurotroneResourceCounts")(),
+                                  resources: Reflect.get(window, "maxResourceCounts")(),
                                 };
                               },
                               { identity: artifactPrefix, timeOrigin },
@@ -1572,7 +1572,7 @@ try {
               }
               if (values["mutation-audit"]) {
                 observation.mutations = await page.evaluate(() =>
-                  window.aurotroneMutationAudit!.finish(),
+                  window.maxMutationAudit!.finish(),
                 );
                 const afterPixels = await page.screenshot({
                   path: path.join(artifactDir, `${artifactPrefix}.after.png`),
@@ -1584,7 +1584,7 @@ try {
               }
               if (values["remount-audit"] && !scenario.id.startsWith("remount-from-")) {
                 observation.remounts = await page.evaluate(() =>
-                  window.aurotroneRemountAudit!.finish(),
+                  window.maxRemountAudit!.finish(),
                 );
               }
               if (scenario.navigation) {

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
   captureAgent,
@@ -9,7 +9,7 @@ import {
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
-import { createAurotroneCodingTools } from "./agent-tools.js";
+import { createMaxCodingTools } from "./agent-tools.js";
 import {
   type CapturedEnvironment,
   type CapturedNodeEnvironment,
@@ -153,7 +153,7 @@ it("merges filtered plugin env into gateway execution and approval-visible reque
     PLUGIN_SAFE: "yes",
     PATH: "/tmp/plugin-bin",
     NODE_OPTIONS: "--require /tmp/hook.js",
-    AUROTRONE_CLI: "0",
+    MAX_CLI: "0",
     "bad-key": "bad",
   });
 
@@ -184,13 +184,13 @@ it("merges filtered plugin env into gateway execution and approval-visible reque
     mocks.spawnInputs[0]?.env,
   ]) {
     expect(env).toMatchObject({ EXISTING: "plugin", PLUGIN_SAFE: "yes" });
-    expect(JSON.parse(env?.AUROTRONE_CHANNEL_CONTEXT ?? "{}")).toEqual({
+    expect(JSON.parse(env?.MAX_CHANNEL_CONTEXT ?? "{}")).toEqual({
       chat: { id: "oc_1" },
       sender: { id: "ou_1" },
     });
   }
   expect(mocks.gatewayParams[0]?.env).not.toHaveProperty("NODE_OPTIONS");
-  expect(mocks.gatewayParams[0]?.env.AUROTRONE_CLI).toBe("1");
+  expect(mocks.gatewayParams[0]?.env.MAX_CLI).toBe("1");
   expect(mocks.gatewayParams[0]?.env.PATH).not.toBe("/tmp/plugin-bin");
 });
 
@@ -211,8 +211,8 @@ it.each([false, true])(
     expect(mocks.gatewayParams[0]?.requestedEnv).toEqual(resolved);
     expect(mocks.spawnInputs[0]?.env).toMatchObject({
       ...resolved,
-      TMP: path.join(cwd, ".aurotrone", "tmp"),
-      TEMP: path.join(cwd, ".aurotrone", "tmp"),
+      TMP: path.join(cwd, ".max", "tmp"),
+      TEMP: path.join(cwd, ".max", "tmp"),
     });
   },
 );
@@ -331,7 +331,7 @@ it.each([
     buildExecSpec,
   });
   for (const task of ["task-a", "task-b"]) {
-    const workdir = `/remote/workspace/.aurotrone/tmp/${task}`;
+    const workdir = `/remote/workspace/.max/tmp/${task}`;
     await tool.execute(task, { command: "pwd", workdir, env: requested });
     expect(buildExecSpec.mock.lastCall?.[0]).toMatchObject({ workdir, env: { HOME: home } });
   }
@@ -343,7 +343,7 @@ it("lets lazy before_tool_call see invalid workdirs before failing unchanged par
     vi.fn(async () => ({ LAZY_PLUGIN_SAFE: "yes" })),
   );
 
-  const exec = createAurotroneCodingTools({
+  const exec = createMaxCodingTools({
     agentId: "main",
     sessionKey,
     cwd: process.cwd(),

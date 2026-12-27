@@ -2,7 +2,7 @@ import { deepStrictEqual } from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Value } from "typebox/value";
 import { afterEach, expect, it, vi } from "vitest";
 import { AgentDatabaseAdmissionRefusalSchema } from "../../packages/gateway-protocol/src/schema/agent-database-admission.js";
@@ -10,7 +10,7 @@ import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { rethrowStartupConfigFailure } from "../commands/doctor-startup-migration-refusal.js";
 import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target-paths.js";
 import { resolveConfiguredAgentDatabaseCandidatePaths } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { openNodeSqliteDatabase, requireNodeSqlite } from "../infra/node-sqlite.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../infra/sqlite-database-admission.js";
 import { SqliteWorkerError } from "../infra/sqlite-worker-error.js";
@@ -35,36 +35,36 @@ import {
   releaseAgentDatabaseHeldAdmission,
 } from "./agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission as withStartupAdmission } from "./agent-database-startup.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
-import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "./aurotrone-agent-db-lease.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "./max-agent-db-contract.js";
+import { invalidateMaxAgentDatabaseIntegrityBeforeMutation } from "./max-agent-db-lease.js";
 import {
-  closeAurotroneAgentDatabasesAsync as closeAgentDbs,
-  closeAurotroneAgentDatabasesForTest as closeAgentDbsForTest,
-  openAurotroneAgentDatabase as openAgentDb,
-} from "./aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync as closeAgentDbs,
+  closeMaxAgentDatabasesForTest as closeAgentDbsForTest,
+  openMaxAgentDatabase as openAgentDb,
+} from "./max-agent-db.js";
 import {
   createNativeIntegrityGeneration as nativeGeneration,
   createNativeIntegritySource as sourceFor,
-} from "./aurotrone-agent-execution-native.test-support.js";
-import { captureAurotroneAgentDatabaseExecution as capture } from "./aurotrone-agent-execution.js";
+} from "./max-agent-execution-native.test-support.js";
+import { captureMaxAgentDatabaseExecution as capture } from "./max-agent-execution.js";
 import {
-  assertAurotroneDatabasesReady as assertDatabasesReady,
-  preflightAurotroneDatabaseSchemas as preflightSchemas,
-} from "./aurotrone-database-preflight.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
-import { closeAurotroneStateDatabaseForTest as closeStateDbForTest } from "./aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext as workerContext } from "./aurotrone-state-worker-context.js";
+  assertMaxDatabasesReady as assertDatabasesReady,
+  preflightMaxDatabaseSchemas as preflightSchemas,
+} from "./max-database-preflight.js";
+import { MAX_STATE_SCHEMA_VERSION } from "./max-state-db-contract.js";
+import { closeMaxStateDatabaseForTest as closeStateDbForTest } from "./max-state-db.js";
+import { resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
+import { captureMaxStateWorkerContext as workerContext } from "./max-state-worker-context.js";
 import { discoverDatabases } from "./state-upgrade-databases.js";
 
 const tempDirs = createTempDirTracker();
-const makeEnv = () => ({ AUROTRONE_STATE_DIR: tempDirs.make("agent-admission-") });
+const makeEnv = () => ({ MAX_STATE_DIR: tempDirs.make("agent-admission-") });
 
 it("borrows only the creator's held admission and releases only restored paths", async () => {
   const env = makeEnv();
   const paths = [
-    path.join(env.AUROTRONE_STATE_DIR, "first.sqlite"),
-    path.join(env.AUROTRONE_STATE_DIR, "second.sqlite"),
+    path.join(env.MAX_STATE_DIR, "first.sqlite"),
+    path.join(env.MAX_STATE_DIR, "second.sqlite"),
   ];
   const held = heldRefusal("retired", paths);
   const broken = inspectionRefusal({
@@ -143,7 +143,7 @@ it.each([
 ])("reports exhausted contention without recommending database repair: %s", (cause) => {
   const refusal = inspectionRefusal({
     agentId: "worker",
-    paths: ["/synthetic/aurotrone-agent.sqlite"],
+    paths: ["/synthetic/max-agent.sqlite"],
     reason: cause.message,
     cause,
   });
@@ -161,7 +161,7 @@ function mutateDatabase(pathname: string, sql: string) {
   using database = new (requireNodeSqlite().DatabaseSync)(pathname);
   database.exec(sql);
 }
-function agentConfig(first: string, second: string, systemAgent = first): AurotroneConfig {
+function agentConfig(first: string, second: string, systemAgent = first): MaxConfig {
   return {
     agents: {
       entries: { [first]: {}, [second]: {} },
@@ -183,15 +183,15 @@ afterEach(async () => {
 
 it.each([
   [21, "per-agent"],
-  [AUROTRONE_AGENT_SCHEMA_VERSION + 1, "per-agent"],
+  [MAX_AGENT_SCHEMA_VERSION + 1, "per-agent"],
   [21, "fixed"],
-  [AUROTRONE_AGENT_SCHEMA_VERSION + 1, "fixed"],
+  [MAX_AGENT_SCHEMA_VERSION + 1, "fixed"],
 ] as const)(
   "isolates secondary schema %s with %s stores across restart and startup without touching retained data",
   async (version, layout) => {
     const env = makeEnv();
-    const storePath = path.join(env.AUROTRONE_STATE_DIR, "shared", "sessions.json");
-    const config: AurotroneConfig = {
+    const storePath = path.join(env.MAX_STATE_DIR, "shared", "sessions.json");
+    const config: MaxConfig = {
       ...(layout === "fixed" ? { session: { store: storePath } } : {}),
       ...agentConfig("main", "worker"),
     };
@@ -201,7 +201,7 @@ it.each([
       agentId: "retained",
       env,
       ...(layout === "fixed"
-        ? { path: path.join(path.dirname(storePath), "aurotrone-agent.retained.sqlite") }
+        ? { path: path.join(path.dirname(storePath), "max-agent.retained.sqlite") }
         : {}),
     }).path;
     await closeAgentDbs();
@@ -225,9 +225,9 @@ it.each([
         expect(readRefusal("worker", { env })).toMatchObject({
           code: "agent-database-inspection-failed",
           paths: [workerPath],
-          repairHint: expect.stringContaining("aurotrone doctor --fix"),
+          repairHint: expect.stringContaining("max doctor --fix"),
         });
-        expect(() => openAgentDb({ agentId: "worker", env })).toThrow("aurotrone doctor --fix");
+        expect(() => openAgentDb({ agentId: "worker", env })).toThrow("max doctor --fix");
         expect(openAgentDb({ agentId: "main", env }).path).toBe(mainPath);
       },
       { deferInspections: false },
@@ -247,13 +247,13 @@ it.each([
 
 it("does not let an unavailable required agent hide a newer required database", async () => {
   const env = makeEnv();
-  const config = agentConfig("aurotrone", "worker", "worker");
-  const unavailablePath = openAgentDb({ agentId: "aurotrone", env }).path;
+  const config = agentConfig("max", "worker", "worker");
+  const unavailablePath = openAgentDb({ agentId: "max", env }).path;
   const newerPath = openAgentDb({ agentId: "worker", env }).path;
   closeDatabases();
   fs.unlinkSync(unavailablePath);
   fs.mkdirSync(unavailablePath);
-  mutateDatabase(newerPath, `PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION + 1}`);
+  mutateDatabase(newerPath, `PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION + 1}`);
   await withStartupAdmission(
     async () => {
       const failure = await assertDatabasesReady({
@@ -279,7 +279,7 @@ it("keeps a secondary with malformed ownership isolated while required agents st
   const pathname = openAgentDb({ agentId: "worker", env }).path;
   await closeAgentDbs();
   closeStateDbForTest();
-  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
+  invalidateMaxAgentDatabaseIntegrityBeforeMutation(pathname);
   mutateDatabase(pathname, "UPDATE schema_meta SET agent_id = NULL WHERE meta_key = 'primary'");
   const before = fs.readFileSync(pathname);
   await withStartupAdmission(async (admission) => {
@@ -338,11 +338,11 @@ it.each(["read", "write"] as const)(
   "retains its selected agent and state while observing current %s refusal publications",
   (access) => {
     const env = makeEnv();
-    const stateDir = env.AUROTRONE_STATE_DIR;
+    const stateDir = env.MAX_STATE_DIR;
     const assertAdmitted = captureAdmission("  MAIN  ", { env, access });
     expect(assertAdmitted).not.toThrow();
-    env.AUROTRONE_STATE_DIR = tempDirs.make("aurotrone-other-admission-");
-    const options = { env: { AUROTRONE_STATE_DIR: stateDir } };
+    env.MAX_STATE_DIR = tempDirs.make("max-other-admission-");
+    const options = { env: { MAX_STATE_DIR: stateDir } };
     const refusal = inspectionRefusal({
       agentId: "main",
       paths: [],
@@ -384,14 +384,14 @@ it.each([
   { role: "secondary", agentId: "cleaner", isolate: true },
   { role: "sole", agentId: "cleaner", isolate: false },
   { role: "configured system", agentId: "cleaner", isolate: false },
-  { role: "reserved system", agentId: "aurotrone", isolate: false },
+  { role: "reserved system", agentId: "max", isolate: false },
 ] as const)(
   "$role agent ($agentId): divergent database permits startup=$isolate",
   async ({ role, agentId, isolate }) => {
     const env = makeEnv();
-    const stateDir = env.AUROTRONE_STATE_DIR;
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    const config: AurotroneConfig = {
+    const stateDir = env.MAX_STATE_DIR;
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    const config: MaxConfig = {
       agents: {
         entries: {
           ...(role === "sole" ? {} : { main: {} }),
@@ -402,7 +402,7 @@ it.each([
     };
     const source = openAgentDb({ agentId: "main", env }).path;
     closeDatabases();
-    const target = path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
+    const target = path.join(stateDir, "agents", agentId, "agent", "max-agent.sqlite");
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.copyFileSync(source, target, fs.constants.COPYFILE_EXCL);
     mutateDatabase(target, "UPDATE schema_meta SET app_version = 'divergent-fixture'");
@@ -410,8 +410,8 @@ it.each([
     const admission = await preflightSchemas({
       env,
       supportedVersions: {
-        state: AUROTRONE_STATE_SCHEMA_VERSION,
-        agent: AUROTRONE_AGENT_SCHEMA_VERSION,
+        state: MAX_STATE_SCHEMA_VERSION,
+        agent: MAX_AGENT_SCHEMA_VERSION,
       },
       configuredAgentDatabaseTargets: [{ agentId, path: target }],
       agentAdmissionConfig: config,
@@ -495,13 +495,13 @@ it.each([
 );
 
 it("opens an unconfigured external store without reconstructing unknown deletion history", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-worker-missing-history-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("agent-worker-missing-history-") };
   const external = tempDirs.make("agent-worker-external-history-");
   const pathname = path.join(external, "retained.sqlite");
   const retained = openAgentDb({
     agentId: "main",
     path: pathname,
-    env: { AUROTRONE_STATE_DIR: tempDirs.make("agent-worker-fixture-owner-") },
+    env: { MAX_STATE_DIR: tempDirs.make("agent-worker-fixture-owner-") },
   });
   retained.db.exec("INSERT INTO auth_profile_state VALUES ('preserved', '{\"ok\":true}', 1)");
   closeDatabases();
@@ -511,7 +511,7 @@ it("opens an unconfigured external store without reconstructing unknown deletion
   await generation.close();
   expect(fs.readFileSync(pathname)).toEqual(bytes);
   expect(fs.readdirSync(external).toSorted()).toEqual(["retained.sqlite"]);
-  using shared = openNodeSqliteDatabase(resolveAurotroneStateSqlitePath(env), { readOnly: true });
+  using shared = openNodeSqliteDatabase(resolveMaxStateSqlitePath(env), { readOnly: true });
   expect(
     shared.prepare("SELECT name FROM sqlite_schema WHERE name = 'agent_deletion_journal'").get(),
   ).toBeUndefined();
@@ -528,12 +528,12 @@ it.each(["main", "archive"])(
   "checks a nested native database owned by %s against the configured agent at startup",
   async (owner) => {
     const env = makeEnv();
-    const agentDir = path.join(env.AUROTRONE_STATE_DIR, "agents", "archive", "agent");
+    const agentDir = path.join(env.MAX_STATE_DIR, "agents", "archive", "agent");
     const config = { agents: { entries: { main: { agentDir } } } };
     const { path: pathname } = openAgentDb({
       agentId: owner,
       env,
-      path: path.join(agentDir, "aurotrone-agent.sqlite"),
+      path: path.join(agentDir, "max-agent.sqlite"),
     });
     closeDatabases();
     revokeSqliteDatabaseAdmissionsForPath(pathname);
@@ -555,14 +555,14 @@ it.each(["main", "archive"])(
 
 it("names the configured owner of a corrupt restart candidate", async () => {
   const env = makeEnv();
-  const agentDir = path.join(env.AUROTRONE_STATE_DIR, "agents", "archive", "agent");
-  const config: AurotroneConfig = {
+  const agentDir = path.join(env.MAX_STATE_DIR, "agents", "archive", "agent");
+  const config: MaxConfig = {
     agents: {
       entries: { main: { agentDir }, worker: {} },
       defaults: { systemAgent: { agentId: "worker" } },
     },
   };
-  const mainPath = path.join(agentDir, "aurotrone-agent.sqlite");
+  const mainPath = path.join(agentDir, "max-agent.sqlite");
   openAgentDb({ agentId: "main", env, path: mainPath });
   openAgentDb({ agentId: "worker", env });
   closeDatabases();
@@ -573,7 +573,7 @@ it("names the configured owner of a corrupt restart candidate", async () => {
   ).resolves.toBeUndefined();
   expect(readRefusal("archive", { env })).toBeUndefined();
   expect(() => openAgentDb({ agentId: "main", env, path: mainPath })).toThrow(
-    "aurotrone doctor --session-sqlite recover --session-sqlite-agent main",
+    "max doctor --session-sqlite recover --session-sqlite-agent main",
   );
   expect(readRefusal("main", { env })).toMatchObject({
     code: "agent-database-inspection-failed",
@@ -584,7 +584,7 @@ it("names the configured owner of a corrupt restart candidate", async () => {
 it("isolates a corrupt restart candidate whose configured path carries no agent id", async () => {
   const env = makeEnv();
   const agentDir = tempDirs.make("agent-admission-custom-");
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       entries: { main: {}, beta: { agentDir } },
       defaults: { systemAgent: { agentId: "main" } },
@@ -592,7 +592,7 @@ it("isolates a corrupt restart candidate whose configured path carries no agent 
   };
   openAgentDb({ agentId: "main", env });
   closeDatabases();
-  const betaPath = path.join(agentDir, "aurotrone-agent.sqlite");
+  const betaPath = path.join(agentDir, "max-agent.sqlite");
   mutateDatabase(betaPath, "CREATE TABLE rows (v)");
   malformDatabase(betaPath);
   await expect(
@@ -606,7 +606,7 @@ it("keeps a latched corruption refusal with its owner when another agent opens t
   const env = makeEnv();
   openAgentDb({ agentId: "main", env });
   closeDatabases();
-  const storePath = path.join(tempDirs.make("agent-admission-shared-"), "aurotrone-agent.sqlite");
+  const storePath = path.join(tempDirs.make("agent-admission-shared-"), "max-agent.sqlite");
   mutateDatabase(storePath, "CREATE TABLE rows (v)");
   malformDatabase(storePath);
   let failure: unknown;
@@ -625,18 +625,18 @@ it("keeps a latched corruption refusal with its owner when another agent opens t
 
 it("skips a corrupt database that two configured agents share", async () => {
   const env = makeEnv();
-  const betaDefault = path.join(env.AUROTRONE_STATE_DIR, "agents", "beta", "agent");
-  const config: AurotroneConfig = {
+  const betaDefault = path.join(env.MAX_STATE_DIR, "agents", "beta", "agent");
+  const config: MaxConfig = {
     agents: {
       entries: {
         main: { agentDir: betaDefault },
-        beta: { agentDir: path.join(env.AUROTRONE_STATE_DIR, "moved", "beta", "agent") },
+        beta: { agentDir: path.join(env.MAX_STATE_DIR, "moved", "beta", "agent") },
         worker: {},
       },
       defaults: { systemAgent: { agentId: "worker" } },
     },
   };
-  const sharedPath = path.join(betaDefault, "aurotrone-agent.sqlite");
+  const sharedPath = path.join(betaDefault, "max-agent.sqlite");
   openAgentDb({ agentId: "main", env, path: sharedPath });
   openAgentDb({ agentId: "worker", env });
   closeDatabases();
@@ -659,8 +659,8 @@ it("skips a corrupt database that two configured agents share", async () => {
 
 it("keeps the registered owner of a corrupt fixed-store candidate every agent enumerates", async () => {
   const env = makeEnv();
-  const storePath = path.join(env.AUROTRONE_STATE_DIR, "shared", "ops.json");
-  const config: AurotroneConfig = { session: { store: storePath }, ...agentConfig("main", "ops") };
+  const storePath = path.join(env.MAX_STATE_DIR, "shared", "ops.json");
+  const config: MaxConfig = { session: { store: storePath }, ...agentConfig("main", "ops") };
   const opsPath = resolveUnsuffixedSqliteTargetFromSessionStorePath(storePath).path;
   openAgentDb({ agentId: "main", env });
   openAgentDb({ agentId: "ops", env, path: opsPath });
@@ -671,21 +671,21 @@ it("keeps the registered owner of a corrupt fixed-store candidate every agent en
     assertDatabasesReady({ env, config, operation: "gateway-restart" }),
   ).resolves.toBeUndefined();
   expect(() => openAgentDb({ agentId: "ops", env, path: opsPath })).toThrow(
-    "aurotrone doctor --session-sqlite recover --session-sqlite-agent ops",
+    "max doctor --session-sqlite recover --session-sqlite-agent ops",
   );
 });
 
 it("hands a strict custom-path agent store refusal to startup as an agent failure", async () => {
   const env = makeEnv();
-  const storePath = path.join(env.AUROTRONE_STATE_DIR, "shared", "ops.json");
-  const config: AurotroneConfig = { session: { store: storePath }, ...agentConfig("main", "ops") };
+  const storePath = path.join(env.MAX_STATE_DIR, "shared", "ops.json");
+  const config: MaxConfig = { session: { store: storePath }, ...agentConfig("main", "ops") };
   const opsPath = resolveUnsuffixedSqliteTargetFromSessionStorePath(storePath).path;
   openAgentDb({ agentId: "main", env });
   openAgentDb({ agentId: "ops", env, path: opsPath });
   closeDatabases();
   revokeSqliteDatabaseAdmissionsForPath(opsPath);
   malformDatabase(opsPath);
-  const failure = await discoverDatabases(env.AUROTRONE_STATE_DIR, config, env).then(
+  const failure = await discoverDatabases(env.MAX_STATE_DIR, config, env).then(
     () => undefined,
     (error: unknown) => error,
   );
@@ -701,8 +701,8 @@ it.each([false, true])(
   "does not refuse an agent for an obsolete corrupt candidate beside its selected store (registered=%s)",
   async (registered) => {
     const env = makeEnv();
-    const storePath = path.join(env.AUROTRONE_STATE_DIR, "shared", "ops.json");
-    const config: AurotroneConfig = {
+    const storePath = path.join(env.MAX_STATE_DIR, "shared", "ops.json");
+    const config: MaxConfig = {
       session: { store: storePath },
       ...agentConfig("main", "beta"),
     };

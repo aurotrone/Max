@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { createEmbeddedAttemptTranscriptLifecycle } from "../agents/embedded-agent-runner/run/attempt-transcript-lifecycle.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
@@ -22,11 +22,11 @@ import {
   type SessionTranscriptUpdate,
 } from "../sessions/transcript-events.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { persistInternalSourceReply } from "./internal-source-reply-persistence.js";
 import {
   MANAGED_OUTGOING_IMAGE_ARTIFACT_ID_PREFIX,
@@ -42,7 +42,7 @@ import { managedImageRecordReadOperations } from "./managed-image-record-store.k
 const TINY_PNG_BASE64 =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZQmcAAAAASUVORK5CYII=";
 
-async function createSourceReplyFixture(state: AurotroneTestState) {
+async function createSourceReplyFixture(state: MaxTestState) {
   setRuntimeConfigSnapshot({});
   const sessionKey = "agent:main:webchat:dm:partial-promotion";
   const sessionId = "partial-promotion-session";
@@ -64,8 +64,8 @@ async function createSourceReplyFixture(state: AurotroneTestState) {
     imagePaths.map((file) => fs.writeFile(file, Buffer.from(TINY_PNG_BASE64, "base64"))),
   );
   await replaceSessionEntry(scope, entry);
-  const database = openAurotroneStateDatabase({
-    env: { ...process.env, AUROTRONE_STATE_DIR: state.stateDir },
+  const database = openMaxStateDatabase({
+    env: { ...process.env, MAX_STATE_DIR: state.stateDir },
   });
   const records = () => listManagedImageRecordEntries({ stateDir: state.stateDir, sessionKey });
   const updates: SessionTranscriptUpdate[] = [];
@@ -194,8 +194,8 @@ async function createSourceReplyFixture(state: AurotroneTestState) {
 type Fixture = Awaited<ReturnType<typeof createSourceReplyFixture>>;
 type Records = Awaited<ReturnType<Fixture["records"]>>;
 
-function withFixture(run: (fixture: Fixture, state: AurotroneTestState) => Promise<void>) {
-  return withAurotroneTestState({ layout: "state-only", prefix: "source-reply-" }, async (state) => {
+function withFixture(run: (fixture: Fixture, state: MaxTestState) => Promise<void>) {
+  return withMaxTestState({ layout: "state-only", prefix: "source-reply-" }, async (state) => {
     await using fixture = await createSourceReplyFixture(state);
     await run(fixture, state);
   });
@@ -276,7 +276,7 @@ it.each(["partial-promotion", "owned-drain", "canonical-key", "text-only"] as co
       const events = await readEvents();
       const assistant = onlyAssistant(events);
       expect(readTranscriptEventMessage(assistant)).toMatchObject({
-        __aurotrone: { runId: "original-run" },
+        __max: { runId: "original-run" },
       });
       const messageId = readTranscriptEventId(assistant);
       const originalIds = (await readRecords()).map(({ record }) => record.attachmentId).toSorted();

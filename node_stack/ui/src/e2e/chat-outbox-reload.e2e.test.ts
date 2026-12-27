@@ -35,7 +35,7 @@ suite.define(() => {
           const setItem = Object.getOwnPropertyDescriptor(Storage.prototype, "setItem")
             ?.value as Storage["setItem"];
           Storage.prototype.setItem = function (key: string, value: string) {
-            if (key.startsWith("aurotrone.control.chatComposer.v4:") && value.includes('"queue":')) {
+            if (key.startsWith("max.control.chatComposer.v4:") && value.includes('"queue":')) {
               throw new DOMException("Synthetic pending payload quota", "QuotaExceededError");
             }
             return setItem.call(this, key, value);
@@ -101,7 +101,7 @@ suite.define(() => {
         });
         await gateway.rejectDeferred("connect", {
           code: "UNAVAILABLE",
-          message: "protocol mismatch: Aurotrone updated; reload this page to continue",
+          message: "protocol mismatch: Max updated; reload this page to continue",
           details: {
             code: "PROTOCOL_MISMATCH",
             gatewayBuildId: "pending-input-replacement-build",
@@ -111,7 +111,7 @@ suite.define(() => {
         });
         const refresh = page
           .getByRole("status")
-          .filter({ hasText: "Aurotrone was updated" })
+          .filter({ hasText: "Max was updated" })
           .getByRole("button", { name: "Reload", exact: true });
         const blocked = page.getByText(
           "This pending message is only saved in this tab. Keep it open until the message is sent, or copy it before discarding and reloading.",
@@ -137,7 +137,7 @@ suite.define(() => {
         await pending.getByText(file.name, { exact: true }).first().waitFor();
         expect(await gateway.getRequests("chat.send")).toHaveLength(0);
         const review = page.getByRole("button", { name: "Review pending input", exact: true });
-        const dialog = page.locator('aurotrone-modal-dialog[label="Unsent pending message"]');
+        const dialog = page.locator('max-modal-dialog[label="Unsent pending message"]');
         await review.press("Enter");
         await dialog.waitFor();
         const keep = dialog.getByRole("button", { name: "Keep in this tab", exact: true });
@@ -162,7 +162,7 @@ suite.define(() => {
         ]);
         expect(download.suggestedFilename()).toBe(file.name);
         expect(await readControlUiE2eDownload(download)).toEqual(file.buffer);
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(
             page,
             dialog.locator("section.exec-approval-card"),

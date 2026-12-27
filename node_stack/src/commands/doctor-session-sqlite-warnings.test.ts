@@ -4,10 +4,10 @@ import { expect, it } from "vitest";
 import { appendTranscriptEvent, replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { createSessionSqliteMigrationRun } from "../infra/session-sqlite-migration-manifest.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesAsync,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import {
   collectSessionSqliteMigrationFindings,
@@ -20,11 +20,11 @@ const { createVerifiedRecoveryStore } = useDoctorSessionSqliteTestFixture();
 const active = (file: string, sessionKey = "agent:main:live") => ({
   code: "active_sqlite_transcript_jsonl",
   sessionKey,
-  message: `SQLite-backed session has a legacy JSONL transcript awaiting verification: ${file}. Run aurotrone doctor --fix or aurotrone doctor --session-sqlite recover with the Gateway stopped to verify, import any missing events, and archive the original.`,
+  message: `SQLite-backed session has a legacy JSONL transcript awaiting verification: ${file}. Run max doctor --fix or max doctor --session-sqlite recover with the Gateway stopped to verify, import any missing events, and archive the original.`,
 });
 
 it("revalidates completed migration findings without changing recovery evidence", async () => {
-  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
+  await withMaxTestState({ layout: "state-only" }, async (state) => {
     const file = (name: string) => path.join(state.sessionsDir(), name);
     const storePath = file("sessions.json");
     const scope = { agentId: "main", sessionKey: "agent:main:live", storePath, env: state.env };
@@ -38,8 +38,8 @@ it("revalidates completed migration findings without changing recovery evidence"
       { ...scope, sessionId: "live" },
       { type: "session", id: "live", version: 3 },
     );
-    await closeAurotroneAgentDatabasesAsync();
-    const sqlitePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
+    await closeMaxAgentDatabasesAsync();
+    const sqlitePath = resolveMaxAgentSqlitePath({ agentId: "main", env: state.env });
     fs.mkdirSync(path.dirname(storePath), { recursive: true });
     const kept = file("kept.jsonl");
     fs.writeFileSync(kept, "{}\n");
@@ -86,14 +86,14 @@ it("revalidates completed migration findings without changing recovery evidence"
       [
         {
           code: "active_sqlite_transcript_jsonl",
-          message: `SQLite-backed session has a legacy JSONL transcript awaiting verification: ${kept}. Run aurotrone doctor --session-sqlite inspect to check current originals before choosing recovery.`,
+          message: `SQLite-backed session has a legacy JSONL transcript awaiting verification: ${kept}. Run max doctor --session-sqlite inspect to check current originals before choosing recovery.`,
         },
         ...unresolved,
       ].map((issue) => `${storePath}: [${issue.code}] ${issue.message}`),
     );
     expect(fs.readFileSync(manifestPath)).toEqual(original);
 
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     fs.renameSync(sqlitePath, `${sqlitePath}.saved`);
     const missingStoreWarnings = readSessionSqliteMigrationStatus(state.env).warnings;
     expect(missingStoreWarnings).toHaveLength(issues.length);
@@ -105,7 +105,7 @@ it("revalidates completed migration findings without changing recovery evidence"
 });
 
 it("retains large diagnostic inventories in both status categories", async () => {
-  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
+  await withMaxTestState({ layout: "state-only" }, async (state) => {
     const storePath = path.join(state.sessionsDir(), "sessions.json");
     const { manifest, manifestPath } = createSessionSqliteMigrationRun(state.env, [
       { agentId: "main", storePath, sqlitePath: state.path("agent.sqlite") },

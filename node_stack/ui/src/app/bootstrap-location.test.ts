@@ -1,4 +1,4 @@
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { describe, expect, it, vi } from "vitest";
 import type { RouteId } from "../app-route-paths.ts";
 import { sessionRefFromPath } from "../app-session-route-paths.ts";
@@ -211,7 +211,7 @@ describe("resolveInitialApplicationLocation", () => {
   it.each([
     ["/settings/appearance", "", "main", ""],
     ["/sessions", "?session=agent%3Amain%3Amain", "agent:main:main", ""],
-    ["/aurotrone/chat/main/", "", "agent:research:workspace", "/aurotrone"],
+    ["/max/chat/main/", "", "agent:research:workspace", "/max"],
   ])(
     "preserves explicit %s state without waiting for defaults",
     async (pathname, search, sessionKey, basePath) => {

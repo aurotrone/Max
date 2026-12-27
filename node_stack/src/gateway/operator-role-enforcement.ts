@@ -1,4 +1,4 @@
-import { isAurotroneIdProfileMember } from "./aurotrone-id/tunnel-principal.js";
+import { isMaxIdProfileMember } from "./max-id/tunnel-principal.js";
 
 type OperatorRoleConfig = {
   readonly gateway?: { readonly roles?: { readonly default?: string } };
@@ -6,7 +6,7 @@ type OperatorRoleConfig = {
 
 export type OperatorRoleSubject = {
   profileId: string | undefined;
-  aurotroneIdMember: boolean;
+  maxIdMember: boolean;
 };
 
 export function isNamedOperatorRoleEnforcementEnabled(
@@ -21,7 +21,7 @@ export function isOperatorRoleEnforcedFor(
 ): boolean {
   return (
     isNamedOperatorRoleEnforcementEnabled(cfg) ||
-    (cfg?.gateway?.roles !== undefined && subject.aurotroneIdMember)
+    (cfg?.gateway?.roles !== undefined && subject.maxIdMember)
   );
 }
 
@@ -30,15 +30,15 @@ export function operatorRoleSubject(
     | {
         profileId?: string;
         id?: string;
-        aurotroneIdAccountIds?: readonly string[];
+        maxIdAccountIds?: readonly string[];
         invitePlaceholder?: boolean;
       }
     | undefined,
 ): OperatorRoleSubject {
   return {
     profileId: profile?.profileId ?? profile?.id,
-    aurotroneIdMember:
+    maxIdMember:
       profile?.invitePlaceholder === true ||
-      isAurotroneIdProfileMember(profile?.aurotroneIdAccountIds),
+      isMaxIdProfileMember(profile?.maxIdAccountIds),
   };
 }

@@ -23,8 +23,8 @@ import {
   captureAgentRunProviderReview,
   readAgentRunProviderReview,
 } from "../sessions/provider-review-terminal.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createSessionLifecyclePersistenceOwner } from "./session-lifecycle-persistence-owner.js";
 import { persistGatewaySessionLifecycleEvent } from "./session-lifecycle-state.js";
 
@@ -34,12 +34,12 @@ afterEach(() => {
 });
 
 it("keeps embedded completion pending until its incognito pause fences the next admission", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     setRuntimeConfigSnapshot({});
     const runId = "incognito-deferred-review";
     const target = {
       agentId: "main",
-      storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+      storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
       sessionKey: "agent:main:dashboard:incognito-deferred-review",
       sessionId: "incognito-deferred-session",
       lifecycleRevision: "generation-1",
@@ -62,7 +62,7 @@ it("keeps embedded completion pending until its incognito pause fences the next 
           content: [],
           stopReason: "error",
           errorMessage: "Provider pause",
-          __aurotrone: { runId },
+          __max: { runId },
         },
       },
     );
@@ -171,9 +171,9 @@ it("keeps embedded completion pending until its incognito pause fences the next 
 });
 
 it("records an incognito pause in actor state without SQL and rejects stale facts", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     setRuntimeConfigSnapshot({});
-    const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
+    const storePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env });
     for (const variant of [
       "ordinary",
       "current",
@@ -236,7 +236,7 @@ it("records an incognito pause in actor state without SQL and rejects stale fact
             content: [],
             stopReason: "error",
             errorMessage: "Provider pause",
-            __aurotrone: { runId },
+            __max: { runId },
           },
         },
       );

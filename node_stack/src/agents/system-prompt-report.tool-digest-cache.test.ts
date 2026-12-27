@@ -5,9 +5,9 @@ import type { AgentTool } from "./runtime/index.js";
 
 const { digestCalls } = vi.hoisted(() => ({ digestCalls: { count: 0 } }));
 
-vi.mock("@aurotrone/normalization-core/node-crypto", async () => {
-  const actual = await vi.importActual<typeof import("@aurotrone/normalization-core/node-crypto")>(
-    "@aurotrone/normalization-core/node-crypto",
+vi.mock("@max/normalization-core/node-crypto", async () => {
+  const actual = await vi.importActual<typeof import("@max/normalization-core/node-crypto")>(
+    "@max/normalization-core/node-crypto",
   );
   return {
     ...actual,

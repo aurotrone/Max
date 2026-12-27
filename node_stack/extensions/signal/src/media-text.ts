@@ -2,8 +2,8 @@ import {
   formatInboundMediaUnavailableText,
   formatMediaPlaceholderText,
   type MediaPlaceholderTextFact,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { kindFromMime } from "aurotrone/plugin-sdk/media-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import { kindFromMime } from "max/plugin-sdk/media-runtime";
 
 export function formatSignalUnavailableMediaText(params: {
   body: string;

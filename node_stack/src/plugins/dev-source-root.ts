@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { resolveUserPath } from "../utils.js";
 import { isPluginInPackageBundledRoots, isSourceCheckoutRoot } from "./bundled-dir.js";
@@ -12,7 +12,7 @@ import {
 } from "./plugin-cache-files.js";
 import { getPluginCache } from "./plugin-cache.js";
 
-const AUROTRONE_DEV_SOURCE_ROOT_ENV = "AUROTRONE_DEV_SOURCE_ROOT";
+const MAX_DEV_SOURCE_ROOT_ENV = "MAX_DEV_SOURCE_ROOT";
 
 function readStagedOfficialPluginIds(packageRoot: string): readonly unknown[] {
   const result = readPluginCacheJsonFile(path.join(packageRoot, "dist", "build-info.json"));
@@ -38,8 +38,8 @@ function readPackageName(packageJsonPath: string): string | null {
   }
 }
 
-export function resolveAurotroneDevSourceRoot(env: NodeJS.ProcessEnv = process.env): string | null {
-  const rawRoot = env[AUROTRONE_DEV_SOURCE_ROOT_ENV]?.trim();
+export function resolveMaxDevSourceRoot(env: NodeJS.ProcessEnv = process.env): string | null {
+  const rawRoot = env[MAX_DEV_SOURCE_ROOT_ENV]?.trim();
   if (!rawRoot) {
     return null;
   }
@@ -51,7 +51,7 @@ export function resolveAurotroneDevSourceRoot(env: NodeJS.ProcessEnv = process.e
   const realRoot = pluginCacheRealpathSync(resolvedRoot);
   const valid =
     realRoot &&
-    readPackageName(path.join(realRoot, "package.json")) === "aurotrone" &&
+    readPackageName(path.join(realRoot, "package.json")) === "max" &&
     pluginCacheExistsSync(path.join(realRoot, "src")) &&
     pluginCacheExistsSync(path.join(realRoot, "extensions"));
   const result = valid ? realRoot : null;
@@ -62,11 +62,11 @@ export function resolveAurotroneDevSourceRoot(env: NodeJS.ProcessEnv = process.e
 export function resolveBundledPluginSourceRoot(
   env: NodeJS.ProcessEnv = process.env,
 ): string | null {
-  const selected = resolveAurotroneDevSourceRoot(env);
+  const selected = resolveMaxDevSourceRoot(env);
   if (selected) {
     return selected;
   }
-  const hostRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+  const hostRoot = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
   return hostRoot &&
     (isSourceCheckoutRoot(hostRoot) || readStagedOfficialPluginIds(hostRoot).length > 0)
     ? hostRoot
@@ -74,7 +74,7 @@ export function resolveBundledPluginSourceRoot(
 }
 
 export function formatSourceBundledPluginNotice(pluginId: string): string {
-  return `Kept bundled plugin "${pluginId}" from the Aurotrone source build; the registry artifact has no matching host SDK build identity. Matching version strings do not establish SDK compatibility.`;
+  return `Kept bundled plugin "${pluginId}" from the Max source build; the registry artifact has no matching host SDK build identity. Matching version strings do not establish SDK compatibility.`;
 }
 
 export function isBundledPluginInsideDevSourceRoot(params: {
@@ -93,7 +93,7 @@ export function isBundledPluginInsideDevSourceRoot(params: {
   ) {
     return false;
   }
-  if (resolveAurotroneDevSourceRoot(params.env)) {
+  if (resolveMaxDevSourceRoot(params.env)) {
     return true;
   }
   const hostRoot = pluginCacheRealpathSync(devSourceRoot);

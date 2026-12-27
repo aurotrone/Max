@@ -41,8 +41,8 @@ function fetchPackument(
   >,
 ) {
   return fetchNpmRegistryPackumentWithRetry({
-    packageName: "@aurotrone/meta-provider",
-    packageUrl: "https://registry.npmjs.org/%40aurotrone%2Fmeta-provider",
+    packageName: "@max/meta-provider",
+    packageUrl: "https://registry.npmjs.org/%40max%2Fmeta-provider",
     ...options,
   });
 }
@@ -74,12 +74,12 @@ describe("fetchNpmRegistryPackumentWithRetry", () => {
     const exactVersion = "2026.10.2";
     const requested: Array<{ url: string; accept: string | null }> = [];
     const packument = {
-      name: "@aurotrone/meta-provider",
-      versions: { "2026.10.1": { name: "@aurotrone/meta-provider", version: "2026.10.1" } },
+      name: "@max/meta-provider",
+      versions: { "2026.10.1": { name: "@max/meta-provider", version: "2026.10.1" } },
       "dist-tags": { latest: exactVersion },
     };
     const exact = {
-      name: "@aurotrone/meta-provider",
+      name: "@max/meta-provider",
       version: exactVersion,
       dist: { integrity: "sha512-fixture" },
     };
@@ -96,11 +96,11 @@ describe("fetchNpmRegistryPackumentWithRetry", () => {
 
     expect(requested).toEqual([
       {
-        url: "https://registry.npmjs.org/%40aurotrone%2Fmeta-provider",
+        url: "https://registry.npmjs.org/%40max%2Fmeta-provider",
         accept: "application/vnd.npm.install-v1+json",
       },
       {
-        url: `https://registry.npmjs.org/%40aurotrone%2Fmeta-provider/${exactVersion}`,
+        url: `https://registry.npmjs.org/%40max%2Fmeta-provider/${exactVersion}`,
         accept: "application/json",
       },
     ]);
@@ -120,7 +120,7 @@ describe("fetchNpmRegistryPackumentWithRetry", () => {
         exactVersion: "2026.10.2",
         fetchImpl: async (input) =>
           input.endsWith("/2026.10.2")
-            ? Response.json({ name: "@aurotrone/other", version: "2026.10.2" })
+            ? Response.json({ name: "@max/other", version: "2026.10.2" })
             : Response.json({ versions: {}, "dist-tags": { latest: "2026.10.2" } }),
       }),
     ).rejects.toThrow("mismatched package metadata");
@@ -230,7 +230,7 @@ describe("fetchNpmRegistryPackumentWithRetry", () => {
       await expect(result).resolves.toEqual({ status: 200, ok: true, packument });
     } else {
       await expect(result).rejects.toThrow(
-        "npm publication-route probe (https://registry.npmjs.org/%40aurotrone%2Fmeta-provider) did not return a stable response",
+        "npm publication-route probe (https://registry.npmjs.org/%40max%2Fmeta-provider) did not return a stable response",
       );
     }
     expect(fetchCalls).toBe(recovers ? 2 : 3);
@@ -286,8 +286,8 @@ describe("fetchNpmRegistryPackumentWithRetry", () => {
 });
 
 describe("fetchNpmRegistryTarballWithRetry", () => {
-  const packageName = "@aurotrone/fixture";
-  const packageUrl = "https://registry.npmjs.org/@aurotrone/fixture/-/fixture.tgz";
+  const packageName = "@max/fixture";
+  const packageUrl = "https://registry.npmjs.org/@max/fixture/-/fixture.tgz";
   const bytes = Buffer.from("qualified package bytes");
   const fetchTarball = (
     options: Omit<

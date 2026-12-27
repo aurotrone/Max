@@ -93,7 +93,7 @@ function activatePlugins(...plugins: Array<[string, "loaded" | "error" | "disabl
   );
   activate(registry);
 }
-const inState = (run: () => Promise<void>) => () => withStateDirEnv("aurotrone-status-health-", run);
+const inState = (run: () => Promise<void>) => () => withStateDirEnv("max-status-health-", run);
 
 afterEach(() => {
   channelsMock.mockReset();
@@ -132,7 +132,7 @@ describe("runtime plugin health snapshot", () => {
   it.each(["clear", "replace"] as const)(
     "settles an overlapping snapshot and observes %s on the next read",
     async (change) => {
-      await withStateDirEnv("aurotrone-status-quarantine-recovery-", async () => {
+      await withStateDirEnv("max-status-quarantine-recovery-", async () => {
         await resetContextEngineRuntimeQuarantineForTests();
         const quarantine = engineQuarantine("recovered-engine", "temporary failure");
         await recordEngine(quarantine);

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage as formatError } from "../../infra/errors.js";
 import type { MemoryHealth } from "../../plugins/memory-provider-runtime-types.js";
 import { getActiveMemoryProviderCore } from "../../plugins/memory-runtime.js";
@@ -8,14 +8,14 @@ import type { GatewayRequestHandlerOptions } from "./types.js";
 export const SKIPPED_MEMORY_EMBEDDING_PROBE = {
   ok: false,
   checked: false,
-  error: "memory embedding readiness not checked; run `aurotrone memory status --deep` to check",
+  error: "memory embedding readiness not checked; run `max memory status --deep` to check",
 } as const;
 
 type ProviderStatusRequest = Pick<
   GatewayRequestHandlerOptions,
   "client" | "context" | "hasCurrentClientAuthority" | "respond" | "signal"
 > & {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   providerId: string;
 };

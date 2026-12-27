@@ -13,7 +13,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import type { SessionsListParams } from "../../packages/gateway-protocol/src/index.js";
 import type { ModelCatalogEntry } from "../../src/agents/model-catalog.types.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { GatewayClient } from "../../src/gateway/server-methods/types.js";
 import type { SessionListFilterParams } from "../../src/gateway/session-list-filters.js";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
@@ -97,16 +97,16 @@ if (values["reuse-fixture"]) {
 const fixture = values["reuse-fixture"]
   ? {
       env: {
-        ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "aurotrone.json"), {
+        ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "max.json"), {
           startupTrace: false,
         }),
-        AUROTRONE_STATE_DIR: root,
+        MAX_STATE_DIR: root,
         TMPDIR: path.join(root, "tmp"),
         TMP: path.join(root, "tmp"),
         TEMP: path.join(root, "tmp"),
         USERPROFILE: path.join(root, "home"),
-        AUROTRONE_PROFILE: "team-shape-40985",
-        AUROTRONE_SKIP_CHANNELS: "1",
+        MAX_PROFILE: "team-shape-40985",
+        MAX_SKIP_CHANNELS: "1",
       },
     }
   : await generateTeamShapeStressFixture({
@@ -118,7 +118,7 @@ const fixture = values["reuse-fixture"]
       transcriptMiB: 0,
     });
 process.env = { ...fixture.env };
-const cfg: AurotroneConfig = JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"));
+const cfg: MaxConfig = JSON.parse(readFileSync(process.env.MAX_CONFIG_PATH!, "utf8"));
 assert(cfg.agents?.entries?.main);
 if (!values["reuse-fixture"]) {
   cfg.agents.entries.main.identity = { name: "Synthetic Explorer" };
@@ -126,7 +126,7 @@ if (!values["reuse-fixture"]) {
   if (values["runtime-workload"]) {
     cfg.agents.defaults = { ...cfg.agents.defaults, model: "openai/gpt-4.1" };
   }
-  writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(cfg));
+  writeFileSync(process.env.MAX_CONFIG_PATH!, JSON.stringify(cfg));
 }
 const [
   config,
@@ -147,8 +147,8 @@ const [
   presentations,
 ] = await Promise.all([
   import("../../src/config/runtime-snapshot.js"),
-  import("../../src/state/aurotrone-agent-db.js"),
-  import("../../src/state/aurotrone-state-db.js"),
+  import("../../src/state/max-agent-db.js"),
+  import("../../src/state/max-state-db.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
   import("../../src/agents/subagents/registry/subagent-registry-memory.js"),
   import("../../src/agents/subagents/registry/subagent-registry-persistence.js"),
@@ -193,7 +193,7 @@ const queries = [
   "running",
   "idle",
   "zz-no-match",
-  ...(values["runtime-workload"] ? ["aurotrone", "codex"] : []),
+  ...(values["runtime-workload"] ? ["max", "codex"] : []),
   ...(values["goal-workload"] ? ["goal paused", "日本語 🦞 mixed"] : []),
 ];
 const profileId = "team-shape-profile-0";
@@ -252,7 +252,7 @@ const viewers: GatewayClient[] = [0, 1, 2].map((index) => {
     connect: {
       minProtocol: 1,
       maxProtocol: 1,
-      client: { id: "aurotrone-control-ui", version: "bench", platform: "bench", mode: "webchat" },
+      client: { id: "max-control-ui", version: "bench", platform: "bench", mode: "webchat" },
       role: "operator",
       scopes: ["operator.read", "operator.write", ...(index === 2 ? ["operator.admin"] : [])],
     },
@@ -278,10 +278,10 @@ const allocationBytes = (node: HeapProfiler.SamplingHeapProfileNode): number =>
 
 try {
   if (!values["reuse-fixture"]) {
-    const database = agentDb.openAurotroneAgentDatabase({ agentId: "main" });
+    const database = agentDb.openMaxAgentDatabase({ agentId: "main" });
     const entries = Object.entries(entryStore.readSessionEntryStore(database));
     for (let offset = 0; offset < entries.length; offset += 100) {
-      agentDb.runAurotroneAgentWriteTransaction(
+      agentDb.runMaxAgentWriteTransaction(
         (owner) => {
           for (const [index, [key, previous]] of entries.slice(offset, offset + 100).entries()) {
             const ordinal = offset + index;
@@ -328,7 +328,7 @@ try {
     }
     if (values["runtime-workload"]) {
       for (const agentId of Object.keys(cfg.agents.entries).filter((id) => id !== "main")) {
-        agentDb.runAurotroneAgentWriteTransaction(
+        agentDb.runMaxAgentWriteTransaction(
           (owner) => {
             for (let ordinal = 0; ordinal < 512; ordinal++) {
               const id = `synthetic-lane-${ordinal}`;
@@ -782,6 +782,6 @@ try {
   }
   memory.subagentRuns.clear();
   config.clearRuntimeConfigSnapshot();
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  await stateDb.closeAurotroneStateDatabaseAsync();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  await stateDb.closeMaxStateDatabaseAsync();
 }

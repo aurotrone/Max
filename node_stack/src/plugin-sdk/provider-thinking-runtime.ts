@@ -1,4 +1,4 @@
-import { MODEL_CATALOG_THINKING_LEVELS } from "@aurotrone/model-catalog-core/model-catalog-types";
+import { MODEL_CATALOG_THINKING_LEVELS } from "@max/model-catalog-core/model-catalog-types";
 import type { ProviderThinkingProfile } from "../plugins/provider-thinking.types.js";
 export {
   isGoogleGemini25ThinkingBudgetModel,
@@ -6,7 +6,7 @@ export {
   isGoogleGemini3ProModel,
   isGoogleGemini3ThinkingLevelModel,
   isGoogleThinkingLevelModel,
-} from "@aurotrone/ai/internal/google-model-family";
+} from "@max/ai/internal/google-model-family";
 
 export function resolveEffortThinkingProfile(
   efforts: readonly string[] | null | undefined,

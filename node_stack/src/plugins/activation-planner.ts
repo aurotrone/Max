@@ -1,7 +1,7 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeLowercaseStringOrEmpty as normalizeCommandId } from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.js";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeLowercaseStringOrEmpty as normalizeCommandId } from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.js";
 import { normalizePluginsConfig, type NormalizedPluginsConfig } from "./config-state.js";
 import {
   hasExplicitManifestOwnerTrust,
@@ -24,7 +24,7 @@ type PluginActivationPlannerTrigger =
 
 type ResolveManifestActivationPlanParams = {
   trigger: PluginActivationPlannerTrigger;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   normalizedConfig?: NormalizedPluginsConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;

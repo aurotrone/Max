@@ -1,12 +1,12 @@
 import { execFile } from "node:child_process";
 import path from "node:path";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { stableStringify } from "@max/normalization-core";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import { createConfigIO } from "../config/io.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
 import { formatConfigIssueLines } from "../config/issue-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "./errors.js";
 import { isPathInside } from "./path-guards.js";
 import { resolveRuntimeProcessEntrypointUrl } from "./runtime-process-url.js";
@@ -98,7 +98,7 @@ export async function captureLegacyStateSnapshotIdentity(
     let failure = "Snapshot worker returned no result";
     const child = execFile(
       process.execPath,
-      [...resolveRuntimeWorkerArgv(worker), "--aurotrone-state-snapshot"],
+      [...resolveRuntimeWorkerArgv(worker), "--max-state-snapshot"],
       { encoding: "utf8" },
       (error, stdout, stderr) => {
         if (error) {
@@ -146,7 +146,7 @@ export async function readLegacyStateMigrationPlanConfig(params: {
   homeDir: string;
   env: NodeJS.ProcessEnv;
 }): Promise<{
-  config: AurotroneConfig;
+  config: MaxConfig;
   configIncludedPaths: string[];
   configDigest?: string;
   rootDigest?: string;
@@ -237,12 +237,12 @@ export function createLegacyStateMigrationCallerEnv(params: {
   snapshot: LegacyStateMigrationPlan["snapshot"];
 }): NodeJS.ProcessEnv {
   const env = { ...(params.env ?? process.env) };
-  for (const key of ["AUROTRONE_HOME", "AUROTRONE_OAUTH_DIR", "STATE_DIRECTORY"]) {
+  for (const key of ["MAX_HOME", "MAX_OAUTH_DIR", "STATE_DIRECTORY"]) {
     delete env[key];
   }
   env.HOME = path.resolve(params.snapshot.homeDir);
   env.USERPROFILE = env.HOME;
-  env.AUROTRONE_CONFIG_PATH = path.resolve(params.snapshot.configPath);
+  env.MAX_CONFIG_PATH = path.resolve(params.snapshot.configPath);
   return env;
 }
 
@@ -251,7 +251,7 @@ export function createLegacyStateMigrationPlanEnv(params: {
   snapshot: LegacyStateMigrationPlan["snapshot"];
 }): NodeJS.ProcessEnv {
   const env = createLegacyStateMigrationCallerEnv(params);
-  env.AUROTRONE_STATE_DIR = path.resolve(params.snapshot.stateDir);
+  env.MAX_STATE_DIR = path.resolve(params.snapshot.stateDir);
   return env;
 }
 
@@ -269,7 +269,7 @@ export function createLegacyStateMigrationPlan(params: {
     refusal: {
       code: "candidate-artifact-digest-required" as const,
       message:
-        "Diagnostic plan only: this planner cannot verify the candidate package, so it never authorizes migration. `aurotrone update` verifies the staged candidate and checks config and database compatibility before activation.",
+        "Diagnostic plan only: this planner cannot verify the candidate package, so it never authorizes migration. `max update` verifies the staged candidate and checks config and database compatibility before activation.",
     },
   };
   const candidate = {

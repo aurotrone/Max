@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { maxBytesForKind } from "@aurotrone/media-core/constants";
+import { maxBytesForKind } from "@max/media-core/constants";
 import {
   afterAll,
   beforeAll,
@@ -31,14 +31,14 @@ import {
   wrapStoreSaveRemoteMedia,
 } from "../media/store-network.test-support.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createManagedArtifactDownload } from "./artifact-download-grants.js";
@@ -79,9 +79,9 @@ import { createSessionFileDownloadClient } from "./server-methods/sessions-files
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -153,10 +153,10 @@ async function seedSession(
   storePath?: string,
 ) {
   await replaceTestSessionEntry(
-    { agentId, env: { ...process.env, AUROTRONE_STATE_DIR: stateDir }, sessionKey, storePath },
+    { agentId, env: { ...process.env, MAX_STATE_DIR: stateDir }, sessionKey, storePath },
     { sessionId, updatedAt: Date.now() },
   );
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
 }
 
 describe("handleManagedOutgoingImageHttpRequest", () => {
@@ -386,7 +386,7 @@ describe("handleManagedOutgoingImageHttpRequest", () => {
         authMethod,
         trustDeclaredOperatorScopes: authMethod === "trusted-proxy" ? true : undefined,
       },
-      headers: { "x-aurotrone-requester-session-key": sessionKey },
+      headers: { "x-max-requester-session-key": sessionKey },
     });
 
     expect(result.statusCode).toBe(statusCode);
@@ -593,7 +593,7 @@ describe("createManagedOutgoingImageBlocks", () => {
     sourceUrl.searchParams.set("sig", "secret");
     sourceUrl.hash = "preview";
 
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const blocks = await createImages([sourceUrl.href], {
         localRoots: [path.join(stateDir, "workspace")],
       });
@@ -625,7 +625,7 @@ describe("createManagedOutgoingImageBlocks", () => {
     const origin = await listenLoopback(upstream);
 
     try {
-      await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+      await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
         const sourceUrl = `${origin}/remote-cat.png?sig=secret`;
         const matchedUrls: string[] = [];
         const blocks = await withStoreRemoteFixture(
@@ -949,8 +949,8 @@ describe("cleanupManagedOutgoingImageRecords", () => {
     if (!record) {
       throw new Error("expected pending managed media record");
     }
-    const queueContext = captureAurotroneStateWorkerContext({
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+    const queueContext = captureMaxStateWorkerContext({
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
     });
     const queueId = await enqueueSessionDelivery(
       {
@@ -1041,19 +1041,19 @@ describe("cleanupManagedOutgoingImageRecords", () => {
 
   it("does not let a valid fallback mask an unreadable exact row", async () => {
     const fixture = await createFixture(stateDir);
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-    const opened = openAurotroneAgentDatabase({ agentId: "main", env });
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
+    const opened = openMaxAgentDatabase({ agentId: "main", env });
     opened.db
       .prepare(
         "INSERT INTO session_nodes (session_key, current_session_id, entry_json, entry_valid, updated_at) VALUES (?, ?, ?, -1, ?)",
       )
       .run("agent:main:main", "broken-session", "{invalid", Date.now());
     const databasePath = opened.path;
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     getRuntimeConfigMock.mockReturnValue({ session: { store: databasePath } });
     mockSessionEntry(databasePath, "fallback-session", "/tmp/fallback.jsonl");
 
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, () =>
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, () =>
       cleanupManagedOutgoingImageRecords({ stateDir }),
     );
 
@@ -1087,17 +1087,17 @@ describe("cleanupManagedOutgoingImageRecords", () => {
 
   it("retains history when a healthy configured store masks an unreadable candidate", async () => {
     const fixture = await createFixture(stateDir);
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     const storeTemplate = path.join(stateDir, "custom", "{agentId}", "sessions.json");
     const configuredStorePath = storeTemplate.replace("{agentId}", "main");
     const configuredTarget = resolveSqliteTargetFromSessionStorePath(configuredStorePath, {
       agentId: "main",
       env,
     });
-    openAurotroneAgentDatabase({ agentId: "main", env, path: configuredTarget.path });
-    closeAurotroneAgentDatabasesForTest();
-    const discoveredDatabasePath = openAurotroneAgentDatabase({ agentId: "main", env }).path;
-    closeAurotroneAgentDatabasesForTest();
+    openMaxAgentDatabase({ agentId: "main", env, path: configuredTarget.path });
+    closeMaxAgentDatabasesForTest();
+    const discoveredDatabasePath = openMaxAgentDatabase({ agentId: "main", env }).path;
+    closeMaxAgentDatabasesForTest();
     const { DatabaseSync } = requireNodeSqlite();
     const database = new DatabaseSync(discoveredDatabasePath);
     database.exec("DROP TABLE session_nodes;");
@@ -1105,7 +1105,7 @@ describe("cleanupManagedOutgoingImageRecords", () => {
     getRuntimeConfigMock.mockReturnValue({ session: { store: storeTemplate } });
     loadSessionEntryMock.mockReturnValue({ storePath: configuredStorePath, entry: undefined });
 
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, () =>
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, () =>
       cleanupManagedOutgoingImageRecords({ stateDir }),
     );
 

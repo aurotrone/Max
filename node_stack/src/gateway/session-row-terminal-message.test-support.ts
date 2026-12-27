@@ -5,6 +5,6 @@ export function terminalAssistantMessage(content: string, model: string) {
     provider: "unit-test",
     model,
     stopReason: "stop",
-    __aurotrone: { runId: "terminal-run" },
+    __max: { runId: "terminal-run" },
   };
 }

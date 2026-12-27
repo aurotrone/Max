@@ -12,7 +12,7 @@ Bind modes, host-provider URLs, the Claude CLI backend, Bonjour/mDNS, and mounte
 
 ## LAN vs loopback
 
-`scripts/docker/setup.sh` defaults `AUROTRONE_GATEWAY_BIND=lan` so `http://127.0.0.1:18789` on the host works with Docker port publishing.
+`scripts/docker/setup.sh` defaults `MAX_GATEWAY_BIND=lan` so `http://127.0.0.1:18789` on the host works with Docker port publishing.
 
 - `lan` (default): host browser and host CLI can reach the published gateway port.
 - `loopback`: only processes inside the container network namespace can reach the gateway directly.
@@ -46,8 +46,8 @@ The official image does not pre-install Claude Code. Install and log in inside t
 For a new install, enable a persistent `/home/node` volume before running setup:
 
 ```bash
-export AUROTRONE_IMAGE="ghcr.io/aurotrone/aurotrone:latest"
-export AUROTRONE_HOME_VOLUME="aurotrone_home"
+export MAX_IMAGE="ghcr.io/max/Max:latest"
+export MAX_HOME_VOLUME="max_home"
 ./scripts/docker/setup.sh
 ```
 
@@ -57,47 +57,47 @@ For an existing install, stop the stack and reload the current `.env` values fir
 set -a
 . ./.env
 set +a
-export AUROTRONE_HOME_VOLUME="${AUROTRONE_HOME_VOLUME:-aurotrone_home}"
+export MAX_HOME_VOLUME="${MAX_HOME_VOLUME:-max_home}"
 ./scripts/docker/setup.sh
 ```
 
-If `.env` contains values your shell can't source, re-export what you rely on manually first (`AUROTRONE_IMAGE`, ports, bind mode, custom paths, `AUROTRONE_EXTRA_MOUNTS`, sandbox, skip-onboarding). The generated overlay mounts the home volume for both `aurotrone-gateway` and `aurotrone-cli`; run the remaining commands with that overlay (and `docker-compose.override.yml` first, if you use one):
+If `.env` contains values your shell can't source, re-export what you rely on manually first (`MAX_IMAGE`, ports, bind mode, custom paths, `MAX_EXTRA_MOUNTS`, sandbox, skip-onboarding). The generated overlay mounts the home volume for both `max-gateway` and `max-cli`; run the remaining commands with that overlay (and `docker-compose.override.yml` first, if you use one):
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.extra.yml run --rm \
-  --entrypoint sh aurotrone-cli -lc \
+  --entrypoint sh max-cli -lc \
   'curl -fsSL https://claude.ai/install.sh | bash'
 ```
 
 The native installer writes `claude` to `/home/node/.local/bin/claude`. The
-Aurotrone image includes `/home/node/.local/bin` on `PATH`, so the bundled
+Max image includes `/home/node/.local/bin` on `PATH`, so the bundled
 Anthropic plugin resolves it without an adapter config override.
 
 Log in and verify from the same persisted home:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.extra.yml run --rm \
-  --entrypoint /home/node/.local/bin/claude aurotrone-cli auth login
+  --entrypoint /home/node/.local/bin/claude max-cli auth login
 docker compose -f docker-compose.yml -f docker-compose.extra.yml run --rm \
-  --entrypoint /home/node/.local/bin/claude aurotrone-cli auth status --text
+  --entrypoint /home/node/.local/bin/claude max-cli auth status --text
 docker compose -f docker-compose.yml -f docker-compose.extra.yml run --rm \
-  aurotrone-cli models auth login \
+  max-cli models auth login \
   --provider anthropic --method cli --set-default
 docker compose -f docker-compose.yml -f docker-compose.extra.yml run --rm \
-  aurotrone-cli models list --provider anthropic
+  max-cli models list --provider anthropic
 ```
 
 The login keeps `anthropic/*` model refs and runs them through the bundled `claude-cli` backend:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.extra.yml run --rm \
-  aurotrone-cli agent \
+  max-cli agent \
   --agent main \
   --model anthropic/claude-sonnet-4-6 \
   --message "Say hello from Docker Claude CLI"
 ```
 
-`AUROTRONE_HOME_VOLUME` persists the native install under `/home/node/.local/bin` and `/home/node/.local/share/claude`, plus Claude Code settings/auth under `/home/node/.claude` and `/home/node/.claude.json`. Persisting only `/home/node/.aurotrone` is not enough; if you use `AUROTRONE_EXTRA_MOUNTS` instead of a home volume, mount all of those Claude paths into both services.
+`MAX_HOME_VOLUME` persists the native install under `/home/node/.local/bin` and `/home/node/.local/share/claude`, plus Claude Code settings/auth under `/home/node/.claude` and `/home/node/.claude.json`. Persisting only `/home/node/.max` is not enough; if you use `MAX_EXTRA_MOUNTS` instead of a home volume, mount all of those Claude paths into both services.
 
 <Note>
 For shared production automation or predictable Anthropic billing, prefer the Anthropic API-key path. Claude CLI reuse follows Claude Code's installed version, account login, billing, and update behavior.
@@ -105,13 +105,13 @@ For shared production automation or predictable Anthropic billing, prefer the An
 
 ## Bonjour / mDNS
 
-Docker bridge networking usually doesn't forward Bonjour/mDNS multicast (`224.0.0.251:5353`) reliably. When `AUROTRONE_DISABLE_BONJOUR` is unset, the bundled Bonjour plugin auto-disables LAN advertising once it detects it's running in a container, so it won't crash-loop retrying multicast the bridge drops. Set `AUROTRONE_DISABLE_BONJOUR=1` to force it off regardless of detection, or `0` to force it on (only on host networking, macvlan, or another network where mDNS multicast is known to work).
+Docker bridge networking usually doesn't forward Bonjour/mDNS multicast (`224.0.0.251:5353`) reliably. When `MAX_DISABLE_BONJOUR` is unset, the bundled Bonjour plugin auto-disables LAN advertising once it detects it's running in a container, so it won't crash-loop retrying multicast the bridge drops. Set `MAX_DISABLE_BONJOUR=1` to force it off regardless of detection, or `0` to force it on (only on host networking, macvlan, or another network where mDNS multicast is known to work).
 
 Use the published Gateway URL, Tailscale, or wide-area DNS-SD for Docker hosts otherwise. See [Bonjour discovery](/gateway/bonjour) for gotchas and troubleshooting.
 
 ## Storage and persistence
 
-Docker Compose bind-mounts `AUROTRONE_CONFIG_DIR` to `/home/node/.aurotrone`, `AUROTRONE_WORKSPACE_DIR` to `/home/node/.aurotrone/workspace`, and `AUROTRONE_AUTH_PROFILE_SECRET_DIR` to `/home/node/.config/aurotrone`, so those paths survive container replacement. When a variable is unset, `docker-compose.yml` falls back under `${HOME}`, or `/tmp` if `HOME` itself is missing, so `docker compose up` never emits an empty-source volume spec on bare environments.
+Docker Compose bind-mounts `MAX_CONFIG_DIR` to `/home/node/.max`, `MAX_WORKSPACE_DIR` to `/home/node/.max/workspace`, and `MAX_AUTH_PROFILE_SECRET_DIR` to `/home/node/.config/max`, so those paths survive container replacement. When a variable is unset, `docker-compose.yml` falls back under `${HOME}`, or `/tmp` if `HOME` itself is missing, so `docker compose up` never emits an empty-source volume spec on bare environments.
 
 Keep SQLite state on a persistent local filesystem on the Docker host, including
 any custom database paths. Use a local bind mount or a Docker volume backed by
@@ -119,7 +119,7 @@ local storage; a named volume can still use a network-backed driver. Avoid NAS
 mounts over NFS, SMB, or CIFS: they do not provide the shared-memory coordination
 SQLite WAL requires, which can cause corruption.
 
-Aurotrone automatically uses rollback journaling (`journal_mode=DELETE`) on
+Max automatically uses rollback journaling (`journal_mode=DELETE`) on
 detected NFS/SMB/CIFS mounts. This protection does not make network storage the
 recommended deployment or remove its locking requirements. [Doctor](/gateway/doctor/checks)
 warns about confirmed network-backed SQLite paths without blocking updates. To
@@ -135,15 +135,15 @@ without those readers blocking the journal-mode change.
 
 That mounted config directory holds:
 
-- `aurotrone.json` for behavior config
-- `state/aurotrone.sqlite` for shared provider auth and `agents/<agentId>/agent/aurotrone-agent.sqlite` for agent-local OAuth/API-key profiles
-- `.env` for env-backed runtime secrets such as `AUROTRONE_GATEWAY_TOKEN`
+- `max.json` for behavior config
+- `state/max.sqlite` for shared provider auth and `agents/<agentId>/agent/max-agent.sqlite` for agent-local OAuth/API-key profiles
+- `.env` for env-backed runtime secrets such as `MAX_GATEWAY_TOKEN`
 
-The auth-profile secret directory stores the local encryption key used to recover legacy encrypted OAuth sidecar credentials. Keep it with your Docker host state, but separate from `AUROTRONE_CONFIG_DIR`.
+The auth-profile secret directory stores the local encryption key used to recover legacy encrypted OAuth sidecar credentials. Keep it with your Docker host state, but separate from `MAX_CONFIG_DIR`.
 
-Current OAuth token material is stored as plaintext in SQLite under `AUROTRONE_CONFIG_DIR`, including access, refresh, and ID-token values. The separate key mount does not encrypt current SQLite rows or protect these tokens from a state-only backup or copy. Treat the config directory and its backups as credentials.
+Current OAuth token material is stored as plaintext in SQLite under `MAX_CONFIG_DIR`, including access, refresh, and ID-token values. The separate key mount does not encrypt current SQLite rows or protect these tokens from a state-only backup or copy. Treat the config directory and its backups as credentials.
 
-Installed downloadable plugins store package state under the mounted Aurotrone home, so install records and package roots survive container replacement; gateway startup does not regenerate bundled-plugin dependency trees.
+Installed downloadable plugins store package state under the mounted Max home, so install records and package roots survive container replacement; gateway startup does not regenerate bundled-plugin dependency trees.
 
 For full VM persistence details, see [Docker VM Runtime - What persists where](/install/docker-vm-runtime#what-persists-where).
 

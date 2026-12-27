@@ -24,7 +24,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const testNodeExecPath = resolveTestNodeExecPath();
 
 function fixture() {
-  const root = tempDirs.make("aurotrone-release-user-assertions-");
+  const root = tempDirs.make("max-release-user-assertions-");
   return { root, home: path.join(root, "home") };
 }
 
@@ -116,10 +116,10 @@ async function httpFixture(handler: (socket: Socket) => void, timeoutMs = 1000, 
     withEnvAsync(
       {
         HOME: fixture().home,
-        AUROTRONE_RELEASE_USER_JOURNEY_HTTP_TIMEOUT_MS: String(timeoutMs),
+        MAX_RELEASE_USER_JOURNEY_HTTP_TIMEOUT_MS: String(timeoutMs),
         ...(maxBytes === undefined
           ? {}
-          : { AUROTRONE_RELEASE_USER_JOURNEY_HTTP_BODY_MAX_BYTES: String(maxBytes) }),
+          : { MAX_RELEASE_USER_JOURNEY_HTTP_BODY_MAX_BYTES: String(maxBytes) }),
       },
       action,
     );
@@ -169,7 +169,7 @@ describe("release user journey assertions", () => {
 
   it("bounds oversized JSON artifact diagnostics", () => {
     const { home } = fixture();
-    const file = path.join(home, ".aurotrone/aurotrone.json");
+    const file = path.join(home, ".max/Max.json");
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, `DO_NOT_DUMP_OLD_JSON${"x".repeat(2 * 1024 * 1024)}\nrecent json tail`);
     const result = runAssertion(home, ["configure-mock-model", "18080"]);
@@ -205,13 +205,13 @@ describe("release user journey assertions", () => {
   it("fails when uninstall leaves the managed plugin directory behind", () => {
     const { root, home } = fixture();
     const pluginId = "journey-plugin-a";
-    const installPath = path.join(home, ".aurotrone", "extensions", pluginId);
+    const installPath = path.join(home, ".max", "extensions", pluginId);
     const installPathFile = path.join(root, "install-path.txt");
 
-    writeJson(path.join(home, ".aurotrone", "aurotrone.json"), {
+    writeJson(path.join(home, ".max", "max.json"), {
       plugins: { entries: { [pluginId]: { enabled: false } }, allow: [], deny: [] },
     });
-    writeJson(path.join(home, ".aurotrone", "plugins", "installs.json"), { installRecords: {} });
+    writeJson(path.join(home, ".max", "plugins", "installs.json"), { installRecords: {} });
     mkdirSync(installPath, { recursive: true });
     writeFileSync(installPathFile, installPath, "utf8");
 
@@ -285,7 +285,7 @@ describe("release user journey assertions", () => {
     type Registration = { plugin: { status: { buildAccountSnapshot: Snapshot } } };
     type Api = { registerChannel: (registration: Registration) => void };
 
-    const pluginDir = path.join(tempDirs.make("aurotrone-release-clickclack-plugin-"), "plugin");
+    const pluginDir = path.join(tempDirs.make("max-release-clickclack-plugin-"), "plugin");
     const writer = spawnSync(testNodeExecPath, [CLICKCLACK_PLUGIN_WRITER_SCRIPT, pluginDir], {
       encoding: "utf8",
     });
@@ -348,7 +348,7 @@ describe("release user journey assertions", () => {
     const statePath = path.join(root, "state.json");
 
     const args =
-      kind === "socket" ? ["http://127.0.0.1:9", timeout] : [statePath, "AUROTRONE_E2E_OK", timeout];
+      kind === "socket" ? ["http://127.0.0.1:9", timeout] : [statePath, "MAX_E2E_OK", timeout];
     await expect(
       withEnvAsync({ HOME: home }, () =>
         runReleaseUserJourneyAssertion(`wait-clickclack-${kind}`, args),

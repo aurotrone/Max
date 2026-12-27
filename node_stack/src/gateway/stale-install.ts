@@ -2,14 +2,14 @@ import { constants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readFileHandleBounded } from "@aurotrone/fs-safe/advanced";
+import { readFileHandleBounded } from "@max/fs-safe/advanced";
 import {
   coerceErrorMessage,
   collectErrorGraphCandidates,
   readErrorCauses,
-} from "@aurotrone/normalization-core/error-coercion";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/error-coercion";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -17,9 +17,9 @@ import {
 } from "../../packages/gateway-protocol/src/index.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import {
-  resolveAurotroneInstallationRootSync,
-  resolveAurotronePackageRootSync,
-} from "../infra/aurotrone-root.js";
+  resolveMaxInstallationRootSync,
+  resolveMaxPackageRootSync,
+} from "../infra/max-root.js";
 import { isPackageLifecyclePending } from "../infra/package-lifecycle-pending.js";
 import { hasNodeErrorCode, isPathInside } from "../infra/path-guards.js";
 import { resolveUpdateInstallRoot } from "../infra/update-install-root.js";
@@ -37,7 +37,7 @@ import type { PreparedReadinessChecker } from "./health/types.js";
 import { isGatewayTransportError } from "./transport-error.js";
 
 export const GATEWAY_STALE_INSTALL_CLOSE_REASON =
-  "gateway install changed; run: aurotrone gateway restart";
+  "gateway install changed; run: max gateway restart";
 
 export type GatewayStaleConnectionReason = "installation-replaced" | "legacy-handler-unavailable";
 
@@ -58,7 +58,7 @@ export function classifyGatewayStaleConnectionError(
   return undefined;
 }
 
-const gatewayInstallRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+const gatewayInstallRoot = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
 
 type InstallationIdentity = { version: string; buildId: string | null };
 
@@ -90,13 +90,13 @@ type InstallationObserver = {
 const installationState = resolveGlobalSingleton<{
   observer?: InstallationObserver;
   stopListener?: boolean;
-}>(Symbol.for("aurotrone.gatewayInstallationReplacement"), () => ({}));
+}>(Symbol.for("max.gatewayInstallationReplacement"), () => ({}));
 
 export function registerGatewayInstallationReplacementHandler(
   onReplacement: InstallationObserver["onReplacement"],
 ): () => void {
   const installationRoot = gatewayInstallRoot
-    ? resolveAurotroneInstallationRootSync(gatewayInstallRoot, process.argv[1])
+    ? resolveMaxInstallationRootSync(gatewayInstallRoot, process.argv[1])
     : null;
   const observer: InstallationObserver = {
     root: gatewayInstallRoot,
@@ -171,10 +171,10 @@ async function readInstallationMetadata(file: string): Promise<unknown> {
 export async function captureGatewayInstallationTrial(
   readiness: PreparedReadinessChecker,
 ): Promise<void> {
-  if (process.env.AUROTRONE_LAUNCHER_IPC === "1" && !installationState.stopListener) {
+  if (process.env.MAX_LAUNCHER_IPC === "1" && !installationState.stopListener) {
     installationState.stopListener = true;
     process.on("message", (message: unknown) => {
-      if (asNullableRecord(message)?.type !== "aurotrone.stop") {
+      if (asNullableRecord(message)?.type !== "max.stop") {
         return;
       }
       try {
@@ -384,11 +384,11 @@ export function classifyGatewayStaleInstall(error: unknown): {
   if (observer) {
     settleMissingChunkReplacement(observer);
   }
-  const restartCommand = formatCliCommand("aurotrone gateway restart");
+  const restartCommand = formatCliCommand("max gateway restart");
   return {
     error: errorShape(
       ErrorCodes.UNAVAILABLE,
-      `The running Gateway can no longer load part of its Aurotrone installation. The installation may have changed while the Gateway was running. Restart it with: ${restartCommand}`,
+      `The running Gateway can no longer load part of its Max installation. The installation may have changed while the Gateway was running. Restart it with: ${restartCommand}`,
       { details: { code: "STALE_INSTALL", restartCommand }, retryable: false },
     ),
     restartCommand,

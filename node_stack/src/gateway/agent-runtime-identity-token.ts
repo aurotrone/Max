@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { z } from "zod";
 import {
   getAdmittedRunOperatorProfileId,
@@ -35,7 +35,7 @@ import type { AgentRuntimeMessageActionContext } from "./message-action-turn-cap
 import type { GatewayUiCommandTarget } from "./ui-command-target.types.js";
 import type { WorkerSessionTurnClaim } from "./worker-environments/placement-record.js";
 
-const AGENT_RUNTIME_IDENTITY_TOKEN_CONTEXT = "aurotrone:gateway-agent-runtime-identity-token:v1";
+const AGENT_RUNTIME_IDENTITY_TOKEN_CONTEXT = "max:gateway-agent-runtime-identity-token:v1";
 const AGENT_RUNTIME_IDENTITY_TOKEN_KIND = "agent-runtime";
 const MESSAGE_ACTION_TOKEN_TTL_MS = 60_000;
 const CRON_SELF_MANAGEMENT_TOKEN_TTL_MS = 60_000;

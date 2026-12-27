@@ -22,16 +22,16 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
-const deferCacheCollection = process.env.AUROTRONE_PR_DEFER_CACHE_COLLECTION;
+const deferCacheCollection = process.env.MAX_PR_DEFER_CACHE_COLLECTION;
 if (deferCacheCollection !== undefined && deferCacheCollection !== "1") {
-  throw new Error("AUROTRONE_PR_DEFER_CACHE_COLLECTION must be 1 or unset.");
+  throw new Error("MAX_PR_DEFER_CACHE_COLLECTION must be 1 or unset.");
 }
 
 // Older frozen collectors recognize neither namespace. Their PID-only policy
 // cannot safely collect an operation whose supervisor exited before its children.
-export const ANCHOR_PREFIX = "aurotrone-pr-anchor-v3.";
+export const ANCHOR_PREFIX = "max-pr-anchor-v3.";
 export const dependencyCacheRoot = () => {
-  let path = join(realpathSync(homedir()), ".cache/aurotrone/pr-dependencies");
+  let path = join(realpathSync(homedir()), ".cache/max/pr-dependencies");
   const missing = [];
   while (!existsSync(path)) {
     missing.unshift(basename(path));
@@ -168,7 +168,7 @@ function processLifetime(command, payload, mutexFd) {
 }
 
 function recordLifetime(context, anchor) {
-  const path = process.env.AUROTRONE_PR_LIFETIME_FILE;
+  const path = process.env.MAX_PR_LIFETIME_FILE;
   if (!path) {
     return;
   }
@@ -225,7 +225,7 @@ function registerDependencyLifetime(anchor) {
         .get(anchor.path, String(anchor.dev), String(anchor.ino));
       if (
         !pending ||
-        pending.lease_path !== process.env.AUROTRONE_PR_LIFETIME_FILE ||
+        pending.lease_path !== process.env.MAX_PR_LIFETIME_FILE ||
         !rowMatches(pending, "anchor_", anchor)
       ) {
         throw new Error("PR pending lifetime changed");
@@ -1271,7 +1271,7 @@ export function collectUnusedDependencyCaches(lock, current = "") {
           ? undefined
           : {
               pid: Number(
-                basename(row.anchor_path).match(/^aurotrone-pr-anchor-v3\.([0-9]+)\./)?.[1],
+                basename(row.anchor_path).match(/^max-pr-anchor-v3\.([0-9]+)\./)?.[1],
               ),
               // A missing legacy anchor has no recorded birthday. The ledger's last
               // write is a conservative upper bound on the hold's creation time.

@@ -8,23 +8,23 @@ import {
 } from "./update-dev-target.js";
 
 const TRACKED_VALUE =
-  "aurotrone-dev-target:v1:eyJ1cHN0cmVhbVJlZiI6Im9yaWdpbi9tYWluIiwidXBzdHJlYW1TaGEiOiJmcm96ZW4tc2hhIn0";
+  "max-dev-target:v1:eyJ1cHN0cmVhbVJlZiI6Im9yaWdpbi9tYWluIiwidXBzdHJlYW1TaGEiOiJmcm96ZW4tc2hhIn0";
 
 const INVALID_TARGET_MESSAGE =
-  "Invalid internal AUROTRONE_UPDATE_DEV_TARGET_REF contract; expected a plain Git ref or a supported tracked-target encoding.";
+  "Invalid internal MAX_UPDATE_DEV_TARGET_REF contract; expected a plain Git ref or a supported tracked-target encoding.";
 
 describe("dev update target environment", () => {
   it("preserves the legacy plain detached-ref contract", () => {
     expect(
-      withEnv({ AUROTRONE_UPDATE_DEV_TARGET_REF: " refs/tags/dev " }, readDevUpdateTarget),
+      withEnv({ MAX_UPDATE_DEV_TARGET_REF: " refs/tags/dev " }, readDevUpdateTarget),
     ).toEqual({ mode: "detached", ref: "refs/tags/dev" });
   });
 
   it("distinguishes an absent target from an invalid one", () => {
     expect(
-      withEnv({ AUROTRONE_UPDATE_DEV_TARGET_REF: undefined }, readDevUpdateTarget),
+      withEnv({ MAX_UPDATE_DEV_TARGET_REF: undefined }, readDevUpdateTarget),
     ).toBeUndefined();
-    withEnv({ AUROTRONE_UPDATE_DEV_TARGET_REF: "refs/heads/my branch" }, () => {
+    withEnv({ MAX_UPDATE_DEV_TARGET_REF: "refs/heads/my branch" }, () => {
       expect(readDevUpdateTarget).toThrow(INVALID_TARGET_MESSAGE);
     });
   });
@@ -35,10 +35,10 @@ describe("dev update target environment", () => {
       { mode: "tracked", upstreamRef: "origin/main", upstreamSha: "frozen-sha" },
     );
 
-    expect(env).toEqual({ KEEP: "value", AUROTRONE_UPDATE_DEV_TARGET_REF: TRACKED_VALUE });
+    expect(env).toEqual({ KEEP: "value", MAX_UPDATE_DEV_TARGET_REF: TRACKED_VALUE });
     expect(
       withEnv(
-        { AUROTRONE_UPDATE_DEV_TARGET_REF: env.AUROTRONE_UPDATE_DEV_TARGET_REF },
+        { MAX_UPDATE_DEV_TARGET_REF: env.MAX_UPDATE_DEV_TARGET_REF },
         readDevUpdateTarget,
       ),
     ).toEqual({ mode: "tracked", upstreamRef: "origin/main", upstreamSha: "frozen-sha" });
@@ -63,17 +63,17 @@ describe("dev update target environment", () => {
 
   it.each([
     "other-dev-target:v1:payload",
-    "aurotrone-dev-target:v2:payload",
-    "aurotrone-dev-target:v1:",
-    "aurotrone-dev-target:v1:not+base64url",
-    `aurotrone-dev-target:v1:${"a".repeat(4097)}`,
-    `aurotrone-dev-target:v1:${Buffer.from("not-json").toString("base64url")}`,
-    `aurotrone-dev-target:v1:${Buffer.from(JSON.stringify(["ref", "origin/main"])).toString("base64url")}`,
-    `aurotrone-dev-target:v1:${Buffer.from(JSON.stringify({ mode: "tracked", upstreamRef: "origin/main", upstreamSha: "ref" })).toString("base64url")}`,
-    `aurotrone-dev-target:v1:${Buffer.from(JSON.stringify({ upstreamRef: " upstream ", upstreamSha: "ref" })).toString("base64url")}`,
-    `aurotrone-dev-target:v1:${Buffer.from(JSON.stringify({ upstreamRef: "origin/main", upstreamSha: "ref\0" })).toString("base64url")}`,
+    "max-dev-target:v2:payload",
+    "max-dev-target:v1:",
+    "max-dev-target:v1:not+base64url",
+    `max-dev-target:v1:${"a".repeat(4097)}`,
+    `max-dev-target:v1:${Buffer.from("not-json").toString("base64url")}`,
+    `max-dev-target:v1:${Buffer.from(JSON.stringify(["ref", "origin/main"])).toString("base64url")}`,
+    `max-dev-target:v1:${Buffer.from(JSON.stringify({ mode: "tracked", upstreamRef: "origin/main", upstreamSha: "ref" })).toString("base64url")}`,
+    `max-dev-target:v1:${Buffer.from(JSON.stringify({ upstreamRef: " upstream ", upstreamSha: "ref" })).toString("base64url")}`,
+    `max-dev-target:v1:${Buffer.from(JSON.stringify({ upstreamRef: "origin/main", upstreamSha: "ref\0" })).toString("base64url")}`,
   ])("fails closed for malformed or unsupported tracked value %s", (value) => {
-    withEnv({ AUROTRONE_UPDATE_DEV_TARGET_REF: value }, () => {
+    withEnv({ MAX_UPDATE_DEV_TARGET_REF: value }, () => {
       expect(readDevUpdateTarget).toThrow(INVALID_TARGET_MESSAGE);
     });
   });

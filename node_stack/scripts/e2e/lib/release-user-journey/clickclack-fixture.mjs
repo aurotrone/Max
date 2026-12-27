@@ -7,7 +7,7 @@ import { readBoundedRequestBody } from "../request-body.mjs";
 const port = readTcpPortEnv("CLICKCLACK_FIXTURE_PORT", 44181);
 const requestMaxBytes = readPositiveIntEnv("CLICKCLACK_FIXTURE_REQUEST_MAX_BYTES", 4 * 1024 * 1024);
 const token = process.env.CLICKCLACK_FIXTURE_TOKEN ?? "clickclack-release-token";
-const statePath = process.env.CLICKCLACK_FIXTURE_STATE ?? "/tmp/aurotrone-clickclack-fixture.json";
+const statePath = process.env.CLICKCLACK_FIXTURE_STATE ?? "/tmp/max-clickclack-fixture.json";
 const workspace = {
   id: "ws_release",
   name: "Release Workspace",
@@ -24,8 +24,8 @@ const channel = {
 const botUser = {
   id: "usr_bot",
   kind: "bot",
-  display_name: "Aurotrone Bot",
-  handle: "aurotrone",
+  display_name: "Max Bot",
+  handle: "max",
   avatar_url: "",
   created_at: new Date(0).toISOString(),
 };

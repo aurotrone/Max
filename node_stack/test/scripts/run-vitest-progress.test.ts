@@ -118,7 +118,7 @@ export default {
   cacheDir: ${JSON.stringify(path.join(root, ".vite"))},
   test: {
     ...tooling.test, dir: ${JSON.stringify(root)}, include: ["progress-*.test.ts"], maxWorkers: 1,
-    // Pure Vitest fixtures need no Aurotrone environment setup or shared-state runner.
+    // Pure Vitest fixtures need no Max environment setup or shared-state runner.
     setupFiles: [], runner: undefined,
     reporters: ["verbose", ${JSON.stringify(path.join(repoRoot, "scripts/lib/vitest-resource-reporter.mts"))}],
     sequence: { ...tooling.test.sequence, sequencer: OrderedFixtures },
@@ -131,10 +131,10 @@ export default {
         GITHUB_ACTIONS: "false",
         NO_COLOR: "1",
         FORCE_COLOR: "0",
-        AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(root, "module-cache"),
-        AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: String(silenceMs),
-        AUROTRONE_VITEST_NO_OUTPUT_HEARTBEAT_MS: "400",
-        AUROTRONE_UI_E2E_DIAGNOSTIC_DIR: path.join(root, "diagnostics"),
+        MAX_VITEST_FS_MODULE_CACHE_PATH: path.join(root, "module-cache"),
+        MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: String(silenceMs),
+        MAX_VITEST_NO_OUTPUT_HEARTBEAT_MS: "400",
+        MAX_UI_E2E_DIAGNOSTIC_DIR: path.join(root, "diagnostics"),
       });
 
       const workers = stall ? undefined : createVitestWorkerRun(env);
@@ -271,8 +271,8 @@ posixSerialDescribe("compiled subprocess preparation progress", { concurrent: fa
     joinedProgressTest(async ({ expect, signal }) => {
       const directory = tempDirs.make("oc-vt-preparation-progress-");
       const env = testRunnerFixtureEnv({
-        AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: "120000",
-        AUROTRONE_VITEST_NO_OUTPUT_HEARTBEAT_MS: "30000",
+        MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: "120000",
+        MAX_VITEST_NO_OUTPUT_HEARTBEAT_MS: "30000",
       });
       const compiler = path.join(directory, "compiler.mjs");
       fs.writeFileSync(

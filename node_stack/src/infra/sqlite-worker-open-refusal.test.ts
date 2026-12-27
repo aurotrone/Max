@@ -24,7 +24,7 @@ vi.mock("node:os", async (importOriginal) => ({
 }));
 
 const { stores, databasePath, open } = useSqliteWorkerStoreFixture(
-  "aurotrone-sqlite-worker-open-refusal-",
+  "max-sqlite-worker-open-refusal-",
 );
 
 const { explicitSqliteCloseReleasesNativeResources } = await initializeSqliteRuntimeCapabilities();
@@ -49,7 +49,7 @@ it.skipIf(!explicitSqliteCloseReleasesNativeResources)(
           input: openingInput,
         },
         {
-          stateContext: { environment: { AUROTRONE_STATE_DIR: root } },
+          stateContext: { environment: { MAX_STATE_DIR: root } },
           assertCurrent() {},
           createAdmission: () => ({
             nativeLocations: [pathname],

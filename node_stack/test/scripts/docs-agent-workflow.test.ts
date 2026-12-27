@@ -389,7 +389,7 @@ describe.skipIf(process.platform === "win32")("Docs Agent gate", () => {
 
 describe("Docs Agent full-CI admission", () => {
   const verify = workflow.jobs["verify-ci"];
-  const repo = { owner: "aurotrone", repo: "aurotrone" };
+  const repo = { owner: "max", repo: "max" };
   const confirmedStep = "Confirm validated workflow revision";
   const source = {
     id: 456,
@@ -402,11 +402,11 @@ describe("Docs Agent full-CI admission", () => {
     status: "completed",
     conclusion: "success",
     actor: { login: "github-actions[bot]" },
-    repository: { full_name: "aurotrone/aurotrone" },
-    head_repository: { full_name: "aurotrone/aurotrone" },
+    repository: { full_name: "max/Max" },
+    head_repository: { full_name: "max/Max" },
   };
   const confirmedGate = {
-    name: "aurotrone/ci-gate",
+    name: "max/ci-gate",
     head_sha: mainSha,
     conclusion: "success",
     steps: [{ name: confirmedStep, conclusion: "success" }],
@@ -430,7 +430,7 @@ describe("Docs Agent full-CI admission", () => {
     const run = { ...event, ...options.observedRun };
     const outputs: Record<string, string> = { allowed: "false" };
     const context = {
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       runAttempt: 1,
       eventName: options.manual ? ("workflow_dispatch" as const) : ("workflow_run" as const),
       actor: options.actor ?? "github-actions[bot]",
@@ -488,8 +488,8 @@ describe("Docs Agent full-CI admission", () => {
       expect(result.paginate).toHaveBeenCalledExactlyOnceWith(
         result.listJobsForWorkflowRunAttempt,
         {
-          owner: "aurotrone",
-          repo: "aurotrone",
+          owner: "max",
+          repo: "max",
           run_id: 456,
           attempt_number: 2,
           per_page: 100,
@@ -500,7 +500,7 @@ describe("Docs Agent full-CI admission", () => {
 
   it("rejects a foreign source repository before resolving privileged CI evidence", async () => {
     const result = await admit({
-      event: { head_repository: { full_name: "fork/aurotrone" } },
+      event: { head_repository: { full_name: "fork/max" } },
     });
     expect(result.allowed).toBe(false);
     expect(result.outputs).toEqual({ allowed: "false" });
@@ -557,7 +557,7 @@ describe("Docs Agent full-CI admission", () => {
       ],
     ).toBe("off");
     const context = {
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       runAttempt: 1,
       eventName: "workflow_dispatch" as const,
     };
@@ -589,8 +589,8 @@ describe("Docs Agent full-CI admission", () => {
       { run_attempt: 3 },
       { path: ".github/workflows/other.yml" },
       { head_branch: "topic" },
-      { repository: { full_name: "fork/aurotrone" } },
-      { head_repository: { full_name: "fork/aurotrone" } },
+      { repository: { full_name: "fork/max" } },
+      { head_repository: { full_name: "fork/max" } },
       { status: "in_progress" },
       { conclusion: "failure" },
       { conclusion: "cancelled" },
@@ -626,7 +626,7 @@ describe("Docs Agent full-CI admission", () => {
       (step: { name?: string }) => step.name === confirmedStep,
     );
     const context = {
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       eventName: "workflow_dispatch" as const,
       runAttempt: 1,
       sha: mainSha,

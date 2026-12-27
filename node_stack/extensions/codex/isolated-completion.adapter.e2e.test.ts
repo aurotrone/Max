@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Model } from "aurotrone/plugin-sdk/llm";
-import { createIsolatedCompletionBoundaryFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveNodeRuntimeExecutable } from "aurotrone/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import type { Model } from "max/plugin-sdk/llm";
+import { createIsolatedCompletionBoundaryFixture } from "max/plugin-sdk/plugin-test-runtime";
+import { resolveNodeRuntimeExecutable } from "max/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, assert, beforeAll, expect, it, vi } from "vitest";
 import { createCodexAppServerAgentHarness } from "./harness.js";
 import { testCodexAppServerBindingStore } from "./src/app-server/session-binding.test-helpers.js";
@@ -26,12 +26,12 @@ function unexpectedSessionBinding(): never {
 
 it("preserves the selected account through the real Codex adapter", async () => {
   const root = dirs.make("isolated-adapter-proof-");
-  for (const key of ["HOME", "CODEX_HOME", "AUROTRONE_STATE_DIR"]) {
+  for (const key of ["HOME", "CODEX_HOME", "MAX_STATE_DIR"]) {
     vi.stubEnv(key, root);
   }
-  vi.stubEnv("AUROTRONE_QA_CODEX_APP_SERVER_VERSION", CODEX_APP_SERVER_VERSION);
+  vi.stubEnv("MAX_QA_CODEX_APP_SERVER_VERSION", CODEX_APP_SERVER_VERSION);
   const log = path.join(root, "messages.jsonl");
-  vi.stubEnv("AUROTRONE_QA_CODEX_AUTH_APP_SERVER_LOG", log);
+  vi.stubEnv("MAX_QA_CODEX_AUTH_APP_SERVER_LOG", log);
   const platform: Model<"openai-responses"> = {
     provider: "openai",
     id: "gpt-test",

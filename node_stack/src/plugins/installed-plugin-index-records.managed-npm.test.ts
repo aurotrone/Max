@@ -3,9 +3,9 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { resolvePluginNpmProjectDir } from "./install-paths.js";
 import {
   clearLoadInstalledPluginIndexInstallRecordsCache,
@@ -19,8 +19,8 @@ type Counts = { opens: number; reads: number };
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   clearLoadInstalledPluginIndexInstallRecordsCache();
   tempDirs.cleanup();
 });
@@ -31,7 +31,7 @@ it.each([
   ["legacy", "async"],
   ["legacy", "sync"],
 ] as const)("reads managed npm manifests once during %s %s recovery", async (layout, mode) => {
-  const stateDir = tempDirs.make("aurotrone-plugin-index-records-");
+  const stateDir = tempDirs.make("max-plugin-index-records-");
   const packageName = "@fixture/install-key";
   const packageDir = writeManagedNpmPlugin({
     stateDir,
@@ -47,7 +47,7 @@ it.each([
     JSON.stringify({
       name: "@fixture/package-name",
       version: " 1.2.3 ",
-      aurotrone: { extensions: ["./dist/index.js"] },
+      max: { extensions: ["./dist/index.js"] },
     }),
   );
   const projectRoot =
@@ -57,7 +57,7 @@ it.each([
   const counts = new Map<string, Counts>(
     [
       packagePath,
-      path.join(packageDir, "aurotrone.plugin.json"),
+      path.join(packageDir, "max.plugin.json"),
       path.join(projectRoot, "package.json"),
     ].map((file) => [file, { opens: 0, reads: 0 }]),
   );

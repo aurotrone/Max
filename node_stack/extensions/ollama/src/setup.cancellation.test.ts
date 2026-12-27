@@ -1,5 +1,5 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { requestUrl } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { requestUrl } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { promptAndConfigureOllama } from "./setup.js";
 import { createLocalPrompter } from "./setup.test-support.js";

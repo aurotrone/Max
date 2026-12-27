@@ -8,7 +8,7 @@ describe("archiveLegacyStateSource", () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-doctor-fs-")));
+    dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "max-doctor-fs-")));
   });
 
   afterEach(async () => {

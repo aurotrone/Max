@@ -52,13 +52,13 @@ if (!values["reuse-fixture"]) {
     fs.mkdirSync(path.join(output, directory));
   }
 }
-const baseline = process.env.AUROTRONE_BENCH_BASELINE_DIR;
+const baseline = process.env.MAX_BENCH_BASELINE_DIR;
 const profileEnv: Record<string, string> = values.profile
   ? {
-      AUROTRONE_BENCH_RETAINED_WORKER_DIR: path.join(output, "profiles"),
-      AUROTRONE_BENCH_COUNT_SQL: "1",
-      AUROTRONE_BENCH_SAMPLE_CPU: "1",
-      AUROTRONE_BENCH_SAMPLE_ALLOCATION: "1",
+      MAX_BENCH_RETAINED_WORKER_DIR: path.join(output, "profiles"),
+      MAX_BENCH_COUNT_SQL: "1",
+      MAX_BENCH_SAMPLE_CPU: "1",
+      MAX_BENCH_SAMPLE_ALLOCATION: "1",
     }
   : {};
 Object.assign(process.env, profileEnv);
@@ -92,11 +92,11 @@ for (const relative of [
     );
 }
 const sourceDigest = fingerprint.digest("hex");
-const configPath = path.join(output, "aurotrone.json");
+const configPath = path.join(output, "max.json");
 process.env = createGatewayBenchEnv(path.join(output, "home"), configPath, {
   startupTrace: false,
   caseEnv: {
-    AUROTRONE_STATE_DIR: path.join(output, "state"),
+    MAX_STATE_DIR: path.join(output, "state"),
     TMPDIR: path.join(output, "tmp"),
     GIT_CONFIG_GLOBAL: os.devNull,
     GIT_CONFIG_SYSTEM: os.devNull,
@@ -106,7 +106,7 @@ process.env = createGatewayBenchEnv(path.join(output, "home"), configPath, {
     ...(values.clean
       ? { GIT_AUTHOR_DATE: "2026-01-01T00:00:00Z", GIT_COMMITTER_DATE: "2026-01-01T00:00:00Z" }
       : {}),
-    ...(baseline ? { AUROTRONE_BENCH_BASELINE_DIR: baseline } : {}),
+    ...(baseline ? { MAX_BENCH_BASELINE_DIR: baseline } : {}),
     ...profileEnv,
   },
 });
@@ -130,8 +130,8 @@ type Timing = {
 };
 const timings: Timing[] = [];
 let measuring = false;
-const key = Symbol.for("aurotrone.perf.worktree-removal-snapshot");
-const gcClockKey = Symbol.for("aurotrone.perf.worktree-overlimit-gc-now");
+const key = Symbol.for("max.perf.worktree-removal-snapshot");
+const gcClockKey = Symbol.for("max.perf.worktree-overlimit-gc-now");
 let gcNow = Date.now();
 Object.defineProperty(globalThis, gcClockKey, { configurable: true, value: () => gcNow });
 Object.defineProperty(globalThis, key, {
@@ -216,7 +216,7 @@ const hooks = registerHooks({
           .slice(clock)
           .replace(
             "const now = Date.now();",
-            'const now = globalThis[Symbol.for("aurotrone.perf.worktree-overlimit-gc-now")]();',
+            'const now = globalThis[Symbol.for("max.perf.worktree-overlimit-gc-now")]();',
           );
       return { format: "module-typescript", shortCircuit: true, source };
     }
@@ -250,7 +250,7 @@ const hooks = registerHooks({
             ? "staging"
             : "snapshot";
       source += `\nexport async function ${name}(...args: Parameters<typeof ${name}Measured>) {
-        const finish = globalThis[Symbol.for("aurotrone.perf.worktree-removal-snapshot")](${JSON.stringify(kind)}, args);
+        const finish = globalThis[Symbol.for("max.perf.worktree-removal-snapshot")](${JSON.stringify(kind)}, args);
         try { return await ${name}Measured(...args); } finally { finish(); }
       }\n`;
     }
@@ -296,7 +296,7 @@ if (!values["reuse-fixture"]) {
     execFileSync("git", ["-C", repo, "update-ref", "--stdin"], {
       input: Array.from(
         { length: retainedRefs },
-        (_, index) => `update refs/aurotrone/snapshots/synthetic-${index} HEAD\n`,
+        (_, index) => `update refs/max/snapshots/synthetic-${index} HEAD\n`,
       ).join(""),
       env: process.env,
     });
@@ -382,7 +382,7 @@ async function measureOverlimitGc() {
     legacyBuild
       ? index < 39_000
         ? `dist/worker-${index}.js`
-        : `.cache/aurotrone-bun/compiled-${index}.js`
+        : `.cache/max-bun/compiled-${index}.js`
       : path.join(values["archive-overlimit"] ? ".artifacts" : "", `oversized-${index}.bin`);
   if (values["reuse-fixture"]) {
     fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8")) as Fixture;
@@ -416,7 +416,7 @@ async function measureOverlimitGc() {
     }
     if (legacyBuild) {
       fs.mkdirSync(path.join(projection, "dist"));
-      fs.mkdirSync(path.join(projection, ".cache/aurotrone-bun"), { recursive: true });
+      fs.mkdirSync(path.join(projection, ".cache/max-bun"), { recursive: true });
       fs.writeFileSync(
         path.join(projection, ".artifacts/owner-report.md"),
         "preserved authored work\n",
@@ -434,7 +434,7 @@ async function measureOverlimitGc() {
     if (legacyBuild) {
       const ignore =
         fs.readFileSync(path.join(record.path, ".gitignore"), "utf8") +
-        "dist/\n.cache/aurotrone-bun/\n.artifacts/\n";
+        "dist/\n.cache/max-bun/\n.artifacts/\n";
       for (const directory of [record.path, projection]) {
         fs.writeFileSync(path.join(directory, ".gitignore"), ignore);
       }

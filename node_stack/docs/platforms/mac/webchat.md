@@ -15,7 +15,7 @@ sessions sidebar, open **Dashboard → Settings → This Mac → App** and enabl
 The choice applies to **Open Dashboard**, **New Gateway Window…**, Gateway menus,
 full chat opens, and dashboard launch links. Switching hides the other
 experience's windows and keeps their drafts. **Settings…** (Cmd-,) always opens
-web Dashboard settings. **Connection…** and **About Aurotrone** open the native
+web Dashboard settings. **Connection…** and **About Max** open the native
 Connection window, so you can repair connectivity without a working Dashboard.
 
 Saved web drafts stay with the same Gateway address and account. They are not
@@ -107,7 +107,7 @@ returns to one agent's threads.
 ### Session catalogs
 
 Plugins can add session catalogs to the sidebar for a selected agent. **Open in
-Aurotrone** opens a session; sending its first message adopts it. Right-click a
+Max** opens a session; sending its first message adopts it. Right-click a
 catalog heading to group by **Project**, **Person**, or **None**, filter by
 owner, or **Hide from sidebar**. Restore it under **View options → Session
 catalogs**. **Session sources…** opens Dashboard Appearance settings. Catalogs
@@ -125,7 +125,7 @@ approve anything. Approval cards apply only to the Gateway that requested them.
 
 The identity card at the bottom shows the current Gateway and **Primary** when
 applicable. Click it for the Gateway list, **Manage Gateways…**, **Open
-Dashboard**, **Settings…**, **Usage**, and **About Aurotrone**. **Retry now**
+Dashboard**, **Settings…**, **Usage**, and **About Max**. **Retry now**
 appears while disconnected.
 
 ### Toolbar and composer
@@ -241,27 +241,27 @@ configured `ws://`/`wss://` route or app-managed SSH tunnel in remote mode.
 ## Launch and debugging
 
 Run these from the repository root after `./scripts/package-mac-app.sh` builds
-`dist/Aurotrone.app`.
+`dist/Max.app`.
 
 - Manual: menu bar → **Open Dashboard**.
-- Auto-open: `dist/Aurotrone.app/Contents/MacOS/Aurotrone --chat` (`--webchat` is a
+- Auto-open: `dist/Max.app/Contents/MacOS/Max --chat` (`--webchat` is a
   legacy alias).
 - Background automation:
 
   ```bash
-  dist/Aurotrone.app/Contents/MacOS/Aurotrone --no-activate --chat
+  dist/Max.app/Contents/MacOS/Max --no-activate --chat
   ```
 
   `--no-activate` keeps app windows behind the active app. Combine it with
   `--chat` or `--dashboard`; `--background-only` still suppresses automatic
   windows. Capture a window with `screencapture -l <windowId>`. Through Launch
-  Services, use `open -g -n dist/Aurotrone.app --args --no-activate --chat`.
+  Services, use `open -g -n dist/Max.app --args --no-activate --chat`.
   Permission prompts, file dialogs, interactive Keychain access, and external
   navigation are deferred; relaunch without the flag for those.
 
-- Logs: `./scripts/aurolog.sh` (subsystem `ai.aurotrone`, category
+- Logs: `./scripts/aurolog.sh` (subsystem `ai.max`, category
   `WebChatSwiftUI`).
-- Set `AUROTRONE_DEBUG_CONVERSATION_BRIDGE=1` on a development build to log
+- Set `MAX_DEBUG_CONVERSATION_BRIDGE=1` on a development build to log
   conversation bridge messages through `NSLog`, without conversation content.
 
 ## How it is wired
@@ -279,7 +279,7 @@ Run these from the repository root after `./scripts/package-mac-app.sh` builds
 - Unread state clears after a session's history loads. Update all connected apps
   before relying on manual unread markers.
 - Offline storage: sessions and transcripts are cached per Gateway in
-  `~/Library/Application Support/Aurotrone/databases/gateway-cache.sqlite`;
+  `~/Library/Application Support/Max/databases/gateway-cache.sqlite`;
   pending commands and routing state are in `client-state.sqlite` in the same
   directory.
 - Remote mode forwards only the Gateway WebSocket control port over SSH.

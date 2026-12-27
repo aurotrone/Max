@@ -1,8 +1,8 @@
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderThinkingProfile,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { normalizeLowercaseStringOrEmpty as normalizeModelId } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { normalizeLowercaseStringOrEmpty as normalizeModelId } from "max/plugin-sdk/string-coerce-runtime";
 import {
   OPENAI_GPT_53_CODEX_SPARK_MODEL_ID,
   OPENAI_GPT_54_MINI_MODEL_ID,
@@ -16,7 +16,7 @@ import {
   OPENAI_GPT_6_MODEL_IDS,
   resolveOpenAICodexReasoningEfforts,
 } from "./model-route-contract.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 type OpenAIThinkingCompat = ProviderDefaultThinkingPolicyContext["compat"];
 type OpenAIThinkingApi = ProviderDefaultThinkingPolicyContext["api"];
@@ -82,7 +82,7 @@ export function resolveUnifiedOpenAIThinkingProfile(
   const agentRuntime = normalizeModelId(rawAgentRuntime ?? "");
   const codexEfforts = compat?.supportedReasoningEfforts?.map(normalizeModelId);
   if (compat?.supportsReasoningEffort === false || codexEfforts?.length === 0) {
-    const hostRuntime = !agentRuntime || agentRuntime === "auto" || agentRuntime === "aurotrone";
+    const hostRuntime = !agentRuntime || agentRuntime === "auto" || agentRuntime === "max";
     const binaryThinking =
       api === "openai-completions" &&
       hostRuntime &&
@@ -107,7 +107,7 @@ export function resolveUnifiedOpenAIThinkingProfile(
         ? (fallbackEfforts ?? []).filter((effort) => effort !== "none")
         : (fallbackEfforts ?? []));
     const supportsUltra =
-      ["aurotrone", "codex", "auto"].includes(agentRuntime) &&
+      ["max", "codex", "auto"].includes(agentRuntime) &&
       efforts.includes("max") &&
       (agentRuntime === "codex"
         ? modelId === OPENAI_GPT_6_ASTRA_MODEL_ID || efforts.includes("ultra")
@@ -134,7 +134,7 @@ export function resolveUnifiedOpenAIThinkingProfile(
   const supportsXHigh = OPENAI_UNIFIED_XHIGH_MODEL_IDS.some((prefix) => modelId.startsWith(prefix));
   const supportsUltra =
     (modelId === OPENAI_GPT_56_MODEL_ID || isGpt56Variant) &&
-    (((agentRuntime === "aurotrone" || agentRuntime === "auto") &&
+    (((agentRuntime === "max" || agentRuntime === "auto") &&
       (canSynthesizeUltra || codexEfforts?.includes("ultra"))) ||
       (agentRuntime === "codex" && codexSupportsUltra));
   const nativeCodexNeedsAccountEffortValidation =

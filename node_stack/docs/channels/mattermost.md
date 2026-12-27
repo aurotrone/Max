@@ -1,5 +1,5 @@
 ---
-summary: "Mattermost bot setup and Aurotrone config"
+summary: "Mattermost bot setup and Max config"
 read_when:
   - Setting up Mattermost
   - Debugging Mattermost routing
@@ -18,12 +18,12 @@ Downloadable plugin for self-hosted [Mattermost](https://mattermost.com), using 
 1. Install the plugin and check the [application result](/plugins/manage-plugins#apply-changes-and-inspect):
 
    ```bash
-   aurotrone plugins install @aurotrone/mattermost
+   max plugins install @max/mattermost
    ```
 
 2. Create a Mattermost bot account, copy the **bot token**, and add the bot to the teams and channels it should read.
 3. Copy the Mattermost **base URL** (e.g., `https://chat.example.com`).
-4. Configure Aurotrone:
+4. Configure Max:
 
    ```json5
    {
@@ -38,10 +38,10 @@ Downloadable plugin for self-hosted [Mattermost](https://mattermost.com), using 
    }
    ```
 
-   Or run `aurotrone channels add --channel mattermost --bot-token <token> --http-url https://chat.example.com`.
+   Or run `max channels add --channel mattermost --bot-token <token> --http-url https://chat.example.com`.
 
 <Note>
-Aurotrone blocks private and internal IPs by default. For Mattermost on a private/LAN/tailnet address, set `channels.mattermost.network.dangerouslyAllowPrivateNetwork: true` (per account: `channels.mattermost.accounts.<id>.network.dangerouslyAllowPrivateNetwork`).
+Max blocks private and internal IPs by default. For Mattermost on a private/LAN/tailnet address, set `channels.mattermost.network.dangerouslyAllowPrivateNetwork: true` (per account: `channels.mattermost.accounts.<id>.network.dangerouslyAllowPrivateNetwork`).
 </Note>
 
 ### Environment variables (default account)
@@ -56,11 +56,11 @@ Set `messages.inbound.byChannel.mattermost` (milliseconds) to combine rapid text
 
 ### Editing a waiting DM
 
-In the built-in runtime, edits to a single-post DM reach the model if they arrive before Aurotrone submits the question. Edits to recent group posts can likewise correct the history used for a waiting question. An edit never starts or restarts a reply or runs as a command.
+In the built-in runtime, edits to a single-post DM reach the model if they arrive before Max submits the question. Edits to recent group posts can likewise correct the history used for a waiting question. An edit never starts or restarts a reply or runs as a command.
 
 ## Native slash commands
 
-Native slash commands are opt-in. Aurotrone registers them on every team the bot belongs to and receives callbacks on the gateway HTTP server.
+Native slash commands are opt-in. Max registers them on every team the bot belongs to and receives callbacks on the gateway HTTP server.
 
 ```json5
 {
@@ -81,15 +81,15 @@ Native slash commands are opt-in. Aurotrone registers them on every team the bot
 Registered commands: `/oc_status`, `/oc_model`, `/oc_models`, `/oc_new`, `/oc_help`, `/oc_think`, `/oc_reasoning`, `/oc_verbose`, `/oc_queue`. With `nativeSkills: true`, skill commands are also registered as `/oc_<skill>`.
 
 - `native` and `nativeSkills` default to `"auto"`, which is disabled for Mattermost.
-- If `callbackUrl` is omitted, Aurotrone derives `http://<gateway.customBindHost or localhost>:<gateway.port, default 18789><callbackPath>`.
+- If `callbackUrl` is omitted, Max derives `http://<gateway.customBindHost or localhost>:<gateway.port, default 18789><callbackPath>`.
 - Per-account settings under `channels.mattermost.accounts.<id>.commands` override top-level fields.
 - Triggers already used by other integrations are skipped.
 
 <AccordionGroup>
   <Accordion title="Reachability requirement">
-    The Mattermost server must be able to reach the callback endpoint. Do not use `localhost` unless both run on the same host, and do not use your Mattermost base URL unless it reverse-proxies `/api/channels/mattermost/command` to Aurotrone.
+    The Mattermost server must be able to reach the callback endpoint. Do not use `localhost` unless both run on the same host, and do not use your Mattermost base URL unless it reverse-proxies `/api/channels/mattermost/command` to Max.
 
-    To check, run `curl https://<gateway-host>/api/channels/mattermost/command`. It should return `405 Method Not Allowed` from Aurotrone, not `404`.
+    To check, run `curl https://<gateway-host>/api/channels/mattermost/command`. It should return `405 Method Not Allowed` from Max, not `404`.
 
   </Accordion>
   <Accordion title="Mattermost egress allowlist">
@@ -140,7 +140,7 @@ After a restart or session reset, threads reload recent posts from Mattermost, u
 ## Access control (DMs)
 
 - `channels.mattermost.dmPolicy`: `pairing` (default), `allowlist`, `open`, or `disabled`.
-- Approve pairing with `aurotrone pairing list mattermost` and `aurotrone pairing approve mattermost <CODE>`. If slash commands return a capacity message, clear requests in **Settings → Channels → DM access requests**.
+- Approve pairing with `max pairing list mattermost` and `max pairing approve mattermost <CODE>`. If slash commands return a capacity message, clear requests in **Settings → Channels → DM access requests**.
 - Public DMs need `dmPolicy: "open"` plus `channels.mattermost.allowFrom: ["*"]`.
 - `allowFrom` accepts user ids (recommended) and `accessGroup:<name>` entries. See [Access groups](/channels/access-groups).
 
@@ -206,7 +206,7 @@ The default budget (20 posts in 60 seconds) does not stop slow agent-to-agent ch
 <a id="directory-adapter" />
 
 <Warning>
-Bare IDs (like `64ifufp...`) are ambiguous: Aurotrone tries a user first, then a channel. Use `user:<id>` or `channel:<id>` to be explicit.
+Bare IDs (like `64ifufp...`) are ambiguous: Max tries a user first, then a channel. Use `user:<id>` or `channel:<id>` to be explicit.
 </Warning>
 
 Each message carries at most one attachment; split multiple files into separate sends. Text follows `textChunkLimit` and `streaming.chunkMode`.
@@ -234,7 +234,7 @@ Creating a direct channel is retried on transient failures (429, 5xx, network er
 
 ## Preview streaming
 
-Mattermost streams activity and partial text into a **draft preview post** that becomes the final answer. Set `channels.mattermost.streaming.mode` (`aurotrone doctor --fix` migrates legacy scalar/boolean `streaming` values):
+Mattermost streams activity and partial text into a **draft preview post** that becomes the final answer. Set `channels.mattermost.streaming.mode` (`max doctor --fix` migrates legacy scalar/boolean `streaming` values):
 
 | Mode                | Behavior                                                                                      |
 | ------------------- | --------------------------------------------------------------------------------------------- |
@@ -248,7 +248,7 @@ If another post arrives after the preview, or the preview cannot be finalized, t
 ## Read channel history (message tool)
 
 ```bash
-aurotrone message read --channel mattermost --target channel:<channelId> --limit 5 --json
+max message read --channel mattermost --target channel:<channelId> --limit 5 --json
 ```
 
 - Disabled by default. Enable with `channels.mattermost.actions.messages: true` (per account: `channels.mattermost.accounts.<id>.actions.messages`). Agents use `message action=read`.
@@ -294,7 +294,7 @@ The callback URL must be reachable from the Mattermost server. For private targe
 
 ### Direct API integration (external scripts)
 
-Prefer the `message` tool. Scripts that post buttons through the Mattermost REST API should import `buildButtonAttachments` from `@aurotrone/mattermost/api.js`. Raw JSON payloads look like this:
+Prefer the `message` tool. Scripts that post buttons through the Mattermost REST API should import `buildButtonAttachments` from `@max/mattermost/api.js`. Raw JSON payloads look like this:
 
 ```json5
 {
@@ -343,7 +343,7 @@ Prefer the `message` tool. Scripts that post buttons through the Mattermost REST
 import hmac, hashlib, json
 
 secret = hmac.new(
-    b"aurotrone-mattermost-interactions",
+    b"max-mattermost-interactions",
     bot_token.encode(), hashlib.sha256
 ).hexdigest()
 

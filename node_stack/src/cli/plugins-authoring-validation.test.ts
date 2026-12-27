@@ -23,7 +23,7 @@ async function expectFailure(
     throw exitError;
   });
   try {
-    process.argv = ["node", "aurotrone", "plugins", "validate", "--json"];
+    process.argv = ["node", "max", "plugins", "validate", "--json"];
     await expect(
       withEnvAsync(env, () => runPluginsValidateCommand({ ...opts, json: true })),
     ).rejects.toBe(exitError);
@@ -41,7 +41,7 @@ it.each(
 )(
   "preserves native JSON parse detail only for debug=$debug ($entry entry)",
   async ({ debug, entry }) => {
-    const homeDir = tempDirs.make("aurotrone-plugin-parse-debug-home-");
+    const homeDir = tempDirs.make("max-plugin-parse-debug-home-");
     const rootDir = path.join(homeDir, "plugins", "malformed");
     fs.mkdirSync(rootDir, { recursive: true });
     const packagePath = path.join(rootDir, "package.json");
@@ -60,9 +60,9 @@ it.each(
     const terminalDetail = detail.replaceAll("\n", "\\n");
     await expectFailure(
       { root: rootDir, ...(entry === "explicit" ? { entry: "./unused-entry.js" } : {}) },
-      { AUROTRONE_HOME: homeDir, AUROTRONE_DEBUG: debug ? "1" : undefined },
+      { MAX_HOME: homeDir, MAX_DEBUG: debug ? "1" : undefined },
       `Malformed JSON in ${packagePath}${terminalDetail}`,
-      `Malformed JSON in $AUROTRONE_HOME/plugins/malformed/package.json${detail}`,
+      `Malformed JSON in $MAX_HOME/plugins/malformed/package.json${detail}`,
     );
     expect(fs.readFileSync(packagePath, "utf8")).toBe(packageBytes);
     expect(fs.readdirSync(rootDir)).toEqual(["package.json"]);
@@ -86,20 +86,20 @@ it.each(
 )(
   "preserves String for a thrown $label with debug=$debug",
   async ({ expression, expected, debug }) => {
-    const rootDir = tempDirs.make("aurotrone-plugin-non-error-");
+    const rootDir = tempDirs.make("max-plugin-non-error-");
     const files = {
       "package.json": JSON.stringify({
         name: "validation-non-error",
         type: "commonjs",
-        aurotrone: { extensions: ["./entry.cjs"] },
+        max: { extensions: ["./entry.cjs"] },
       }),
-      "aurotrone.plugin.json": JSON.stringify({ id: "validation-non-error", configSchema: {} }),
+      "max.plugin.json": JSON.stringify({ id: "validation-non-error", configSchema: {} }),
       "entry.cjs": `throw ${expression};\n`,
     };
     for (const [name, contents] of Object.entries(files)) {
       fs.writeFileSync(path.join(rootDir, name), contents);
     }
-    await expectFailure({ root: rootDir }, { AUROTRONE_DEBUG: debug ? "1" : undefined }, expected);
+    await expectFailure({ root: rootDir }, { MAX_DEBUG: debug ? "1" : undefined }, expected);
     for (const [name, contents] of Object.entries(files)) {
       expect(fs.readFileSync(path.join(rootDir, name), "utf8")).toBe(contents);
     }

@@ -1,25 +1,25 @@
 import { isDeepStrictEqual } from "node:util";
-import { createAsyncLock } from "aurotrone/plugin-sdk/async-lock-runtime";
+import { createAsyncLock } from "max/plugin-sdk/async-lock-runtime";
 import {
   formatAgentEnvelope,
   formatInboundMediaUnavailableText,
   resolveEnvelopeFormatOptions,
   toInboundMediaFactsWithMetadata,
   type ChannelInboundTurnPlan,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { resolveNativeCommandSessionTargets } from "aurotrone/plugin-sdk/command-auth-native";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-local-roots";
-import { saveMediaBuffer, saveMediaSource } from "aurotrone/plugin-sdk/media-store";
-import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
+} from "max/plugin-sdk/channel-inbound";
+import { resolveNativeCommandSessionTargets } from "max/plugin-sdk/command-auth-native";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { getAgentScopedMediaLocalRoots } from "max/plugin-sdk/media-local-roots";
+import { saveMediaBuffer, saveMediaSource } from "max/plugin-sdk/media-store";
+import { resolveOutboundMediaAccessForConfig } from "max/plugin-sdk/outbound-media";
 import {
   sanitizeQaBusToolCallArguments,
   type QaBusToolCall,
-} from "aurotrone/plugin-sdk/qa-channel-protocol";
-import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
-import { resolveAgentRoute, resolveThreadSessionKeys } from "aurotrone/plugin-sdk/routing";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+} from "max/plugin-sdk/qa-channel-protocol";
+import type { GetReplyOptions } from "max/plugin-sdk/reply-runtime";
+import { resolveAgentRoute, resolveThreadSessionKeys } from "max/plugin-sdk/routing";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
 import {
   buildQaTarget,
   deleteQaBusMessage,

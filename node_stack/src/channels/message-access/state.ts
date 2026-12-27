@@ -1,7 +1,7 @@
 import {
   normalizeStringEntries,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { dedupeByKey } from "../../shared/dedupe-by-key.js";
 import { parseAccessGroupAllowFromEntry } from "../allow-from.js";
 import {

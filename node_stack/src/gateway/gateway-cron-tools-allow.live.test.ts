@@ -4,12 +4,12 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { storeLiveApiKeyProfile } from "../../test/helpers/live-api-key-profile.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../test/helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { isLiveTestEnabled, logLiveProgress } from "../agents/live-test-helpers.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { CronRunLogEntry } from "../cron/run-log-types.js";
 import type { CronJob } from "../cron/types.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
@@ -24,7 +24,7 @@ const MODEL_ID = "gpt-5.6-luna";
 const MODEL_KEY = `openai/${MODEL_ID}`;
 const RUN_TIMEOUT_MS = 300_000;
 
-async function cliJson(instance: AurotroneTestInstance, args: string[]): Promise<unknown> {
+async function cliJson(instance: MaxTestInstance, args: string[]): Promise<unknown> {
   const result = await instance.cli(
     [...args, "--url", instance.url, "--token", instance.gatewayToken, "--json"],
     { timeoutMs: RUN_TIMEOUT_MS + 30_000 },
@@ -34,10 +34,10 @@ async function cliJson(instance: AurotroneTestInstance, args: string[]): Promise
 }
 
 describeLive("cron tool allowlists through live harnesses", () => {
-  it.each(["aurotrone", "codex"] as const)(
+  it.each(["max", "codex"] as const)(
     "%s preserves empty caps and applies edited names, groups, globs, and aliases",
     async (runtime) => {
-      const instance = await createAurotroneTestInstance({
+      const instance = await createMaxTestInstance({
         name: `cron-tools-${runtime}`,
         env: {
           ...Object.fromEntries(
@@ -45,17 +45,17 @@ describeLive("cron tool allowlists through live harnesses", () => {
           ),
           OPENAI_BASE_URL: undefined,
           OPENAI_API_BASE: undefined,
-          AUROTRONE_AGENT_RUNTIME: undefined,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-          AUROTRONE_SKIP_PROVIDERS: undefined,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
+          MAX_AGENT_RUNTIME: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: "0",
+          MAX_SKIP_PROVIDERS: undefined,
+          MAX_BUNDLED_PLUGINS_DIR: undefined,
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
         },
       });
       await runQaGatewayFixture(
         async () => {
           const workspace = instance.state.workspaceDir;
-          const config: AurotroneConfig = {
+          const config: MaxConfig = {
             gateway: {
               mode: "local",
               port: instance.port,

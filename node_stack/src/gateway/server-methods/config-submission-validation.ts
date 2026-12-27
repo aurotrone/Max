@@ -1,8 +1,8 @@
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { formatConfigIssueLines } from "../../config/issue-format.js";
 import { normalizeSubmittedConfigModelRefs } from "../../config/model-input-normalization.js";
-import type { ConfigValidationIssue, AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { ConfigValidationIssue, MaxConfig } from "../../config/types.max.js";
 import {
   validateConfigObjectRawWithPlugins,
   validateConfigObjectWithPlugins,
@@ -32,9 +32,9 @@ export function validateSubmittedConfigOrRespond(params: {
   candidate: unknown;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   respond: RespondFn;
-}): { validationCandidate: AurotroneConfig; config: AurotroneConfig } | null {
+}): { validationCandidate: MaxConfig; config: MaxConfig } | null {
   // SAFETY: normalization is shape-preserving; the raw validator below remains authoritative.
-  const normalizationCandidate = params.candidate as AurotroneConfig;
+  const normalizationCandidate = params.candidate as MaxConfig;
   const validationCandidate = normalizeSubmittedConfigModelRefs(
     normalizationCandidate,
     params.pluginMetadataSnapshot?.owners.modelIdNormalizationPolicies,

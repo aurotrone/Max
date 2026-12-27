@@ -6,7 +6,7 @@ type ReplyDispatcherSettledTask = () => Promise<void> | void;
 type PendingSettledTask = { run: () => Promise<void>; settled: Promise<void> };
 
 const settledTasksByDispatcher = resolveGlobalSingleton(
-  Symbol.for("aurotrone.replyDispatcherSettledTasks"),
+  Symbol.for("max.replyDispatcherSettledTasks"),
   () => new WeakMap<ReplyDispatcher, Set<PendingSettledTask>>(),
 );
 

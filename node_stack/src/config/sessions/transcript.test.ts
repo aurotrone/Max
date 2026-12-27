@@ -10,9 +10,9 @@ import { recordDeliveredCommandExchange } from "../../plugin-sdk/session-transcr
 import * as transcriptEvents from "../../sessions/transcript-events.js";
 import {
   CRON_DIRECT_DELIVERY_CONTEXT_KIND,
-  AUROTRONE_TRANSCRIPT_ARTIFACT_API,
-  isTranscriptOnlyAurotroneAssistantMessage,
-} from "../../shared/transcript-only-aurotrone-assistant.js";
+  MAX_TRANSCRIPT_ARTIFACT_API,
+  isTranscriptOnlyMaxAssistantMessage,
+} from "../../shared/transcript-only-max-assistant.js";
 import { captureEnv, setTestEnvValue } from "../../test-utils/env.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
@@ -249,7 +249,7 @@ describe("appendAssistantMessageToSessionTranscript", () => {
       textMessage("assistant", "Sign in at [login URL redacted]\nCode: [login code redacted]"),
       textMessage("assistant", "Login complete."),
     ]);
-    expect(messages.some(isTranscriptOnlyAurotroneAssistantMessage)).toBe(false);
+    expect(messages.some(isTranscriptOnlyMaxAssistantMessage)).toBe(false);
     expect(JSON.stringify(after)).not.toContain("EXAMPLE-CODE");
     expect(JSON.stringify(after)).not.toContain("secret-state");
   });
@@ -279,23 +279,23 @@ describe("appendAssistantMessageToSessionTranscript", () => {
   it.each([
     [
       '/debug set gateway.auth.token="synthetic-private-token"',
-      '/debug set gateway.auth.token="__AUROTRONE_REDACTED__"',
+      '/debug set gateway.auth.token="__MAX_REDACTED__"',
     ],
     [
       '/config set gateway.auth={"mode":"token","token":"synthetic-private-token"}',
-      '/config set gateway.auth={"mode":"token","token":"__AUROTRONE_REDACTED__"}',
+      '/config set gateway.auth={"mode":"token","token":"__MAX_REDACTED__"}',
     ],
     [
       "/debug set channels.telegram.botToken=synthetic-private-token",
-      '/debug set channels.telegram.botToken="__AUROTRONE_REDACTED__"',
+      '/debug set channels.telegram.botToken="__MAX_REDACTED__"',
     ],
     [
       '/debug: set models.providers.local.headers.X-Service-Access="q7m2n9v4p6r8x5"',
-      '/debug set models.providers.local.headers.X-Service-Access="__AUROTRONE_REDACTED__"',
+      '/debug set models.providers.local.headers.X-Service-Access="__MAX_REDACTED__"',
     ],
     [
-      '/config@AurotroneBot: set models.providers.local.headers.X-Service-Access="q7m2n9v4p6r8x5"',
-      '/config set models.providers.local.headers.X-Service-Access="__AUROTRONE_REDACTED__"',
+      '/config@MaxBot: set models.providers.local.headers.X-Service-Access="q7m2n9v4p6r8x5"',
+      '/config set models.providers.local.headers.X-Service-Access="__MAX_REDACTED__"',
     ],
     ['/debug set logging.level="debug"', '/debug set logging.level="debug"'],
   ])("redacts configuration input %s before recording", async (commandText, expected) => {
@@ -313,7 +313,7 @@ describe("appendAssistantMessageToSessionTranscript", () => {
     expect(JSON.stringify(events)).not.toContain("q7m2n9v4p6r8x5");
   });
 
-  it.each(["/btw hello", "/side hello", "/btw: hello", "/side@AurotroneBot: hello"])(
+  it.each(["/btw hello", "/side hello", "/btw: hello", "/side@MaxBot: hello"])(
     "keeps %s ephemeral",
     async (commandText) => {
       await writeTranscriptStore();
@@ -330,10 +330,10 @@ describe("appendAssistantMessageToSessionTranscript", () => {
 
   it("uses the session key agent for configured session.store templates", async () => {
     const tempDir = sessionDirs.make();
-    const environment = captureEnv(["AUROTRONE_STATE_DIR"]);
+    const environment = captureEnv(["MAX_STATE_DIR"]);
     const emitSpy = vi.spyOn(transcriptEvents, "emitSessionTranscriptUpdate");
     try {
-      setTestEnvValue("AUROTRONE_STATE_DIR", path.join(tempDir, "default-state"));
+      setTestEnvValue("MAX_STATE_DIR", path.join(tempDir, "default-state"));
       const storeTemplate = path.join(tempDir, "agents", "{agentId}", "sessions", "sessions.json");
       const sessionsDir = path.join(tempDir, "agents", "worker", "sessions");
       fs.mkdirSync(sessionsDir, { recursive: true });
@@ -481,9 +481,9 @@ describe("appendAssistantMessageToSessionTranscript", () => {
     assertOk(nextTurn);
     expect(replay.messageId).toBe(first.messageId);
     expect(nextTurn.messageId).not.toBe(first.messageId);
-    const messages = (await storedMessages()) as Array<{ aurotroneDeliveryMirror?: unknown }>;
+    const messages = (await storedMessages()) as Array<{ maxDeliveryMirror?: unknown }>;
     expect(messages).toHaveLength(2);
-    expect(messages[0]?.aurotroneDeliveryMirror).toEqual({
+    expect(messages[0]?.maxDeliveryMirror).toEqual({
       kind: "channel-final",
       sourceMessageId: "message-1",
     });
@@ -627,7 +627,7 @@ describe("appendAssistantMessageToSessionTranscript", () => {
     await appendExact({
       message: createExactAssistantMessage({
         text: "Injected transcript text",
-        provider: "aurotrone",
+        provider: "max",
         model: "gateway-injected",
       }),
     });
@@ -643,7 +643,7 @@ describe("appendAssistantMessageToSessionTranscript", () => {
     });
   });
 
-  it("does not report transcript-only Aurotrone assistant entries as latest assistant text", async () => {
+  it("does not report transcript-only Max assistant entries as latest assistant text", async () => {
     await writeTranscriptStore();
     const mirrorResult = await appendMirror("Only delivery mirror");
     assertOk(mirrorResult);
@@ -704,8 +704,8 @@ describe("appendAssistantMessageToSessionTranscript", () => {
       content?: Array<{ text?: string }>;
     }>;
     expect(messages).toHaveLength(3);
-    expect(messages[2]?.api).toBe(AUROTRONE_TRANSCRIPT_ARTIFACT_API);
-    expect(messages[2]?.provider).toBe("aurotrone");
+    expect(messages[2]?.api).toBe(MAX_TRANSCRIPT_ARTIFACT_API);
+    expect(messages[2]?.provider).toBe("max");
     expect(messages[2]?.model).toBe("delivery-mirror");
     expect(messages[2]?.content?.[0]?.text).toBe("Repeated answer");
   });
@@ -737,7 +737,7 @@ describe("appendAssistantMessageToSessionTranscript", () => {
     const messagesAfterMirror = (await storedMessages()) as Array<{ api?: string; model?: string }>;
     expect(messagesAfterMirror).toHaveLength(2);
     expect(messagesAfterMirror[1]).toMatchObject({
-      api: AUROTRONE_TRANSCRIPT_ARTIFACT_API,
+      api: MAX_TRANSCRIPT_ARTIFACT_API,
       model: "delivery-mirror",
     });
     await persistMessages([
@@ -972,7 +972,7 @@ describe("appendAssistantMessageToSessionTranscript", () => {
           updateMode: "none",
           message: createExactAssistantMessage({
             text: "Mirrored reply",
-            provider: "aurotrone",
+            provider: "max",
             model: "delivery-mirror",
           }),
         }),
@@ -999,7 +999,7 @@ describe("appendAssistantMessageToSessionTranscript", () => {
       updateMode: "file-only",
       message: createExactAssistantMessage({
         text: "Done.",
-        provider: "aurotrone",
+        provider: "max",
         model: "delivery-mirror",
       }),
     });

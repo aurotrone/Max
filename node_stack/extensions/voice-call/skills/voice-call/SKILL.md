@@ -1,9 +1,9 @@
 ---
 name: voice-call
-description: "Start voice calls via the Aurotrone voice-call plugin."
+description: "Start voice calls via the Max voice-call plugin."
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "📞",
         "skillKey": "voice-call",
@@ -19,8 +19,8 @@ Use the voice-call plugin to start or inspect calls (Twilio, Telnyx, Plivo, or m
 ## CLI
 
 ```bash
-aurotrone voicecall call --to "+15555550123" --message "Hello from Aurotrone"
-aurotrone voicecall status --call-id <id>
+max voicecall call --to "+15555550123" --message "Hello from Max"
+max voicecall status --call-id <id>
 ```
 
 ## Tool

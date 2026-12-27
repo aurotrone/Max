@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { readProviderRefusalReview } from "@aurotrone/llm-core/diagnostics";
+import { readProviderRefusalReview } from "@max/llm-core/diagnostics";
 import type { SessionProviderReview } from "../config/sessions/provider-review.types.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
@@ -46,7 +46,7 @@ type AcknowledgmentState = {
 };
 
 const acknowledgments = resolveGlobalSingleton(
-  Symbol.for("aurotrone.providerReviewAcknowledgments"),
+  Symbol.for("max.providerReviewAcknowledgments"),
   () => new WeakMap<object, AcknowledgmentState>(),
 );
 
@@ -136,7 +136,7 @@ export function canContinueSessionProviderReview(
     review.provider === "openai" &&
     (review.runtimeId === "codex"
       ? Boolean(review.nativeThreadId && review.nativeTurnId)
-      : review.runtimeId === "aurotrone" && review.api === "openai-chatgpt-responses")
+      : review.runtimeId === "max" && review.api === "openai-chatgpt-responses")
   );
 }
 

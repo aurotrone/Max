@@ -78,7 +78,7 @@ export function claimPublication(
   const pending = {
     ...receipt,
     message:
-      "This group is waiting to be saved. Resume any source request using the Aurotrone version that started it or a newer version.",
+      "This group is waiting to be saved. Resume any source request using the Max version that started it or a newer version.",
   };
   const members = claims.map((claim, index) => {
     const record = plan.records![index]!;

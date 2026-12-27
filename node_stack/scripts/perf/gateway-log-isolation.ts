@@ -1,20 +1,20 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 
-const production = await createAurotroneTestInstance({
+const production = await createMaxTestInstance({
   name: "log-production",
   config: { plugins: { enabled: false } },
-  env: { VITEST: undefined, AUROTRONE_PROFILE: undefined },
+  env: { VITEST: undefined, MAX_PROFILE: undefined },
 });
 await runQaGatewayFixture(
   async () => {
-    const harness = await createAurotroneTestInstance({
+    const harness = await createMaxTestInstance({
       name: "log-test-harness",
       config: { plugins: { enabled: false } },
-      env: { AUROTRONE_PROFILE: undefined },
+      env: { MAX_PROFILE: undefined },
     });
     await runQaGatewayFixture(
       async () => {
@@ -29,7 +29,7 @@ await runQaGatewayFixture(
             .split("\n")
             .map((line) => JSON.parse(line));
           const file = events.find((event) => event.type === "meta")?.file;
-          assert(file, "aurotrone logs must report its active file");
+          assert(file, "max logs must report its active file");
           assert(file.startsWith(`${instance.stateDir}${path.sep}`), file);
           const contents = await fs.readFile(file, "utf8");
           assert(contents.includes(`log file: ${file}`), "Missing own startup record");

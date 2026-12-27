@@ -12,14 +12,14 @@ import {
   readSessionEntryRow,
   writeSessionEntry,
 } from "../config/sessions/session-accessor.sqlite-entry-store.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { prepareWorkspaceSkillEntries } from "../skills/loading/workspace-skill-loader.js";
 import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesForTest,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import {
   beginAgentDeletionJournal,
   readAgentDeletionJournal,
@@ -49,15 +49,15 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => clearRuntimeConfigSnapshot());
 afterEach(() => vi.unstubAllEnvs());
 afterEach(() => vi.restoreAllMocks());
-afterEach(() => closeAurotroneAgentDatabasesForTest());
+afterEach(() => closeMaxAgentDatabasesForTest());
 
 describe("stateless Template Add", () => {
   let stateDir: string;
   let source: Extract<TemplateReadResult, { ok: true }>;
   let config = { agents: { entries: {} } };
   beforeEach(async () => {
-    stateDir = tempDirs.make("aurotrone-templates-stateless-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    stateDir = tempDirs.make("max-templates-stateless-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const sourceRoot = path.join(stateDir, "source");
     mkdirSync(sourceRoot);
     writeFileSync(path.join(sourceRoot, "SOUL.md"), "Workspace agent instructions.\n");
@@ -160,7 +160,7 @@ describe("stateless Template Add", () => {
       JSON.stringify({
         name: "incident-template",
         version: "1.0.0",
-        aurotrone: { template: "AURO.md" },
+        max: { template: "AURO.md" },
       }),
     );
     await writeFile(
@@ -227,7 +227,7 @@ describe("stateless Template Add", () => {
       `#!${process.execPath}\nconst fs = require("node:fs"); let input = ""; process.stdin.setEncoding("utf8"); process.stdin.on("data", chunk => input += chunk); process.stdin.on("end", () => { fs.appendFileSync(${JSON.stringify(requests)}, input + "\\n"); process.stdout.write(JSON.stringify({ protocolVersion: 1, decision: "warn", reason: "Review this packaged skill before installation." })); });\n`,
     );
     await chmod(policy, 0o700);
-    const policyConfig: AurotroneConfig = {
+    const policyConfig: MaxConfig = {
       ...config,
       security: {
         installPolicy: {
@@ -333,18 +333,18 @@ describe("stateless Template Add", () => {
   it("reuses a deleted agent ID without leaving its database fenced", async () => {
     const agentId = source.manifest.agent.id;
     const deletion = beginDeletion("prior-deletion");
-    runAurotroneStateWriteTransaction((database) =>
+    runMaxStateWriteTransaction((database) =>
       completeAgentDeletionJournalInDatabase(database, deletion.agentId, deletion.operationId),
     );
     expect(isAgentDeletionBlocked(agentId)).toBe(true);
     expect(() =>
-      runAurotroneAgentWriteTransaction(() => undefined, { agentId, env: process.env }),
+      runMaxAgentWriteTransaction(() => undefined, { agentId, env: process.env }),
     ).toThrow(`agent ${agentId} is deleted`);
 
     const plan = await buildPlan();
     const prepareAgentSession = vi.fn(async () => {
       expect(isAgentDeletionBlocked(agentId)).toBe(false);
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         (database) =>
           writeSessionEntry(database, `agent:${agentId}:main`, {
             sessionId: "prepared-chat-after-readd",
@@ -362,7 +362,7 @@ describe("stateless Template Add", () => {
     expect(isAgentDeletionBlocked(agentId)).toBe(false);
     expect(config.agents.entries).toHaveProperty(agentId);
     expect(() =>
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         (database) =>
           writeSessionEntry(database, `agent:${agentId}:main`, {
             sessionId: "new-chat-after-readd",
@@ -481,7 +481,7 @@ describe("stateless Template Add", () => {
       getCurrentConfig: () => config,
       prepareAgentSession: async () => rollbackChat,
       waitForAgentRuntime: async () => {
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           (database) =>
             writeSessionEntry(database, "agent:workspace-agent:main", {
               sessionId: "chat-after-runtime-publication",
@@ -506,7 +506,7 @@ describe("stateless Template Add", () => {
     expect(config.agents.entries).toHaveProperty(plan.agent.finalId);
     expect(existsSync(plan.agent.workspace)).toBe(true);
     expect(
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         (database) => readSessionEntryRow(database, "agent:workspace-agent:main")?.entry.sessionId,
         { agentId: plan.agent.finalId, env: process.env },
       ),
@@ -532,7 +532,7 @@ describe("stateless Template Add", () => {
           JSON.stringify({
             name: "@test/workspace-agent-template",
             version: "1.0.0",
-            aurotrone: { template: "AURO.md" },
+            max: { template: "AURO.md" },
           }),
         );
         const loaded = await readTemplateManifestFile(root);
@@ -550,7 +550,7 @@ describe("stateless Template Add", () => {
       let checkpoint: TemplateConfiguredAgentCheckpoint | undefined;
       const onAgentReady = vi.fn(async () => {});
       const prepareAgentSession = vi.fn(async () => {
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           (database) =>
             writeSessionEntry(database, "agent:workspace-agent:main", {
               sessionId: "pending-configured-chat",
@@ -664,7 +664,7 @@ describe("stateless Template Add", () => {
         expect(onAgentReady).not.toHaveBeenCalled();
       }
       expect(
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           (database) =>
             readSessionEntryRow(database, "agent:workspace-agent:main")?.entry.sessionId,
           { agentId: plan.agent.finalId, env: process.env },
@@ -827,7 +827,7 @@ describe("stateless Template Add", () => {
       workspaceCreated: false,
       error: { code: "add_failed", message: "runtime unavailable" },
     });
-    const written = JSON.parse(await readFile(path.join(stateDir, "aurotrone.json"), "utf8"));
+    const written = JSON.parse(await readFile(path.join(stateDir, "max.json"), "utf8"));
     expect(Object.keys(written.agents.entries)).toEqual(["main"]);
     expect(existsSync(plan.agent.workspace)).toBe(false);
     config = written;

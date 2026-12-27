@@ -23,7 +23,7 @@ test("write-scoped operators change and reset effort in an existing session", as
         openai: {
           api: "openai-responses",
           baseUrl: "https://openai.invalid/v1",
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           models: [
             modelDefinition("gpt-test-a", { name: "A", contextWindow: 32768, maxTokens: 2048 }),
           ],

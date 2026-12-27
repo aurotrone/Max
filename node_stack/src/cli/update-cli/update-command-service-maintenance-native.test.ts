@@ -28,7 +28,7 @@ import {
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import * as exec from "../../process/exec.js";
 import * as pidAlive from "../../shared/pid-alive.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
@@ -58,7 +58,7 @@ it
     withServiceHome(async (home) => {
       const root = await fs.realpath(process.cwd());
       const runId = randomUUID();
-      const label = "ai.aurotrone.native-stop-test";
+      const label = "ai.max.native-stop-test";
       const child = spawn(
         process.execPath,
         ["-e", "process.stdout.write('ready\\n'); process.stdin.resume()"],
@@ -98,11 +98,11 @@ it
         });
         const effectiveEnv = {
           HOME: home,
-          AUROTRONE_LAUNCHD_LABEL: label,
-          AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"),
-          AUROTRONE_CONFIG_PATH: path.join(home, ".aurotrone", "aurotrone.json"),
+          MAX_LAUNCHD_LABEL: label,
+          MAX_STATE_DIR: path.join(home, ".max"),
+          MAX_CONFIG_PATH: path.join(home, ".max", "max.json"),
         };
-        await fs.writeFile(effectiveEnv.AUROTRONE_CONFIG_PATH, "{}");
+        await fs.writeFile(effectiveEnv.MAX_CONFIG_PATH, "{}");
         const plist = resolveLaunchAgentPlistPath(effectiveEnv);
         await fs.mkdir(path.dirname(plist), { recursive: true });
         await fs.writeFile(
@@ -117,7 +117,7 @@ it
         );
         const startedAt = pidAlive.getFileLockProcessStartTime(gatewayPid);
         expect(startedAt).not.toBeNull();
-        const db = openAurotroneStateDatabase({ env: effectiveEnv }).db;
+        const db = openMaxStateDatabase({ env: effectiveEnv }).db;
         const now = Date.now();
         db.prepare(`INSERT INTO state_leases
       (scope, lease_key, owner, expires_at, heartbeat_at, payload_json, created_at, updated_at)
@@ -195,9 +195,9 @@ it
         });
         await withEnvAsync(
           {
-            AUROTRONE_UPDATE_RUN_HANDOFF: "1",
+            MAX_UPDATE_RUN_HANDOFF: "1",
             [CONTROL_PLANE_UPDATE_SENTINEL_META_ENV]: metaPath,
-            AUROTRONE_LAUNCHD_LABEL: label,
+            MAX_LAUNCHD_LABEL: label,
             LAUNCH_JOB_LABEL: undefined,
             LAUNCH_JOB_NAME: undefined,
             XPC_SERVICE_NAME: undefined,

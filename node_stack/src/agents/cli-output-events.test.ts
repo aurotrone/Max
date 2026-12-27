@@ -220,7 +220,7 @@ describe("createCliJsonlStreamingParser events", () => {
   });
 
   it("streams Gemini message deltas and tool events", () => {
-    const name = "mcp_aurotrone_create_goal";
+    const name = "mcp_max_create_goal";
     const deltas: Array<{ text: string; delta: string; sessionId?: string }> = [];
     const starts: CliToolUseStartDelta[] = [];
     const results: CliToolResultDelta[] = [];
@@ -492,7 +492,7 @@ describe("createCliJsonlStreamingParser events", () => {
     finishCliFrames(
       parser,
       claudeBlockStart({ type, id: "toolu_hosted", name: "web_search", input: {} }, 0),
-      claudeInputJsonDelta('{"query":"aurotrone"}', 0),
+      claudeInputJsonDelta('{"query":"max"}', 0),
       claudeBlockStop(0),
     );
 
@@ -501,7 +501,7 @@ describe("createCliJsonlStreamingParser events", () => {
         toolCallId: "toolu_hosted",
         name: "web_search",
         kind: type,
-        args: { query: "aurotrone" },
+        args: { query: "max" },
       },
     ]);
   });
@@ -522,8 +522,8 @@ describe("createCliJsonlStreamingParser events", () => {
       resultType: "web_search_tool_result",
       toolCallId: "srvtoolu_1",
       name: "web_search",
-      input: { query: "aurotrone" },
-      result: [{ type: "web_search_result", title: "Aurotrone", url: "https://example.com" }],
+      input: { query: "max" },
+      result: [{ type: "web_search_result", title: "Max", url: "https://example.com" }],
     },
     {
       resultRole: "assistant",

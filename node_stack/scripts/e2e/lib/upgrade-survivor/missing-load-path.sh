@@ -25,7 +25,7 @@ start_missing_load_path_baseline() {
   fi
   wait "$gateway_pid" || exit_status=$?
   [ "$exit_status" -eq 1 ] || return "$start_status"
-  grep -Fxq 'Aurotrone plugin migration inputs changed during startup convergence; refusing to report the gateway ready. Restart Aurotrone so state migrations run against the final config and plugin inventory.' \
+  grep -Fxq 'Max plugin migration inputs changed during startup convergence; refusing to report the gateway ready. Restart Max so state migrations run against the final config and plugin inventory.' \
     "$GATEWAY_LOG" || return "$start_status"
   local refused_log="$ARTIFACT_ROOT/missing-load-path/baseline-gateway-convergence-refusal.log"
   cp "$GATEWAY_LOG" "$refused_log" || return "$?"
@@ -37,8 +37,8 @@ start_missing_load_path_baseline() {
 
 capture_missing_load_path_lint() {
   local lint_exit=0
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
-    aurotrone doctor --lint --json --severity-min warning \
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+    max doctor --lint --json --severity-min warning \
     --only core/doctor/final-config-validation \
     >"$ARTIFACT_ROOT/missing-load-path/doctor-lint.json" \
     2>"$ARTIFACT_ROOT/missing-load-path/doctor-lint.err" || lint_exit=$?
@@ -58,7 +58,7 @@ run_missing_load_path_fixture() {
       import { supportsUpgradeSurvivorScenarioAtBaseline } from "./scripts/lib/upgrade-survivor-policy.mjs";
       const version = process.argv[1];
       if (!parseReleaseVersion(version)) throw new Error("Invalid baseline release version");
-      process.stdout.write(supportsUpgradeSurvivorScenarioAtBaseline("missing-load-path", `aurotrone@${version}`)
+      process.stdout.write(supportsUpgradeSurvivorScenarioAtBaseline("missing-load-path", `max@${version}`)
         ? "supported" : "unsupported-driver");
     ' "$baseline_version")" || return "$?"
     if [ "$missing_load_path_applicability" = "unsupported-driver" ]; then
@@ -77,7 +77,7 @@ run_missing_load_path_fixture() {
   case "$stage" in
     seed)
       phase missing-load-path-seed node "$helper" missing-load-path "$stage" || return "$?"
-      export AUROTRONE_UPGRADE_SURVIVOR_MISSING_LOAD_PATH_SEEDED=1
+      export MAX_UPGRADE_SURVIVOR_MISSING_LOAD_PATH_SEEDED=1
       ;;
     baseline)
       local GATEWAY_LOG="$ARTIFACT_ROOT/missing-load-path/baseline-gateway.log"
@@ -96,12 +96,12 @@ run_missing_load_path_fixture() {
 
 
         for plugin in codex discord whatsapp; do
-          phase "missing-load-path-baseline-$plugin" aurotrone_prepublish_plugin_registry_run_published \
-            aurotrone_e2e_fixture_plugin_command aurotrone -- \
-            plugins install "@aurotrone/$plugin@$companion_version" --force || return "$?"
+          phase "missing-load-path-baseline-$plugin" max_prepublish_plugin_registry_run_published \
+            max_e2e_fixture_plugin_command max -- \
+            plugins install "@max/$plugin@$companion_version" --force || return "$?"
         done
       fi
-      phase missing-load-path-baseline-start aurotrone_prepublish_plugin_registry_run_published start_missing_load_path_baseline
+      phase missing-load-path-baseline-start max_prepublish_plugin_registry_run_published start_missing_load_path_baseline
       phase missing-load-path-baseline-ready check_gateway_probes
       phase missing-load-path-baseline-stop stop_gateway
       ;;

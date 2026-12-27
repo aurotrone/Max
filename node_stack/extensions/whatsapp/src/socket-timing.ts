@@ -4,13 +4,13 @@ import type {
   WAMessage,
   WAPresence,
 } from "baileys";
-import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
-import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { captureEffectAuthority } from "max/plugin-sdk/fetch-runtime";
+import { enqueueKeyedTask } from "max/plugin-sdk/keyed-async-queue";
 import {
   parseStrictPositiveInteger,
   resolveTimerTimeoutMs,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/number-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 
 export type WhatsAppSocketTimingOptions = {
   keepAliveIntervalMs?: number;

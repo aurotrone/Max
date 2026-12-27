@@ -1,7 +1,7 @@
 import {
   defineStableChannelIngressIdentity,
   type ChannelIngressIdentifierKind,
-} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+} from "max/plugin-sdk/channel-ingress-runtime";
 import { normalizeDiscordAllowList } from "./allow-list.js";
 
 const DISCORD_ALLOW_LIST_PREFIXES = ["discord:", "user:", "pk:"];

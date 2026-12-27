@@ -27,7 +27,7 @@ Cross-agent access is on by default. `enabled` (default `true`) gates cross-agen
 `allow` lists the agent ids or `*` patterns that may take part in a cross-agent call. Both the requesting agent and the target agent must match an entry. Exact ids are case-sensitive; wildcard patterns are case-insensitive.
 
 <Note>
-An omitted or empty `allow` counts as unset: with agent-to-agent access enabled by default, every agent can reach every other agent. List every participating agent, requester and target alike, to restrict cross-agent access, as in the example above. A list containing only blank entries denies all cross-agent calls. Deleting an agent (`aurotrone agents delete`) prunes its id from `allow`; if that empties the list, the policy falls back to allow-all, so re-check `allow` after removing agents.
+An omitted or empty `allow` counts as unset: with agent-to-agent access enabled by default, every agent can reach every other agent. List every participating agent, requester and target alike, to restrict cross-agent access, as in the example above. A list containing only blank entries denies all cross-agent calls. Deleting an agent (`max agents delete`) prunes its id from `allow`; if that empties the list, the policy falls back to allow-all, so re-check `allow` after removing agents.
 </Note>
 
 ### Per-agent send-only access
@@ -124,7 +124,7 @@ the sender's mode:
   that exact tool set and no native tools, so its tool list differs for that
   turn; a CLI backend that cannot limit its tools to an exact set refuses the
   request and the turn reports the error.
-- An ACP target's Aurotrone tools are held to that same set. The ACP agent's own
+- An ACP target's Max tools are held to that same set. The ACP agent's own
   native tools follow that agent's settings, as they do for any ACP session; see
   [Permission modes](/gateway/permission-modes).
 - `mode: "steer"` arrives as a separate queued turn instead of joining the
@@ -208,14 +208,14 @@ Controls inline attachment support for `sessions_spawn`.
   <Accordion title="Attachment notes">
     - Attachments require `enabled: true`.
     - Subagent attachments are staged in Gateway-owned state with a `.manifest.json`; they are never written through the child workspace.
-    - Sandboxed children receive only their session-owned attachments read-only at `/aurotrone/attachments/<uuid>/`. Attachment-bearing agent-scoped sessions use a dedicated runtime so sibling guests cannot inherit the projection. Shared-scope sandboxes and backends without read-only resource projection reject attachment-bearing spawns before staging.
+    - Sandboxed children receive only their session-owned attachments read-only at `/max/attachments/<uuid>/`. Attachment-bearing agent-scoped sessions use a dedicated runtime so sibling guests cannot inherit the projection. Shared-scope sandboxes and backends without read-only resource projection reject attachment-bearing spawns before staging.
     - Unsandboxed children receive the absolute Gateway-owned path and can read it through workspace-scoped file/media tools.
     - ACP attachments are image-only and forwarded inline to the ACP runtime after the same file count, per-file byte, and total byte limits pass.
     - Inline attachment bytes are omitted from transcript persistence; this is binary-payload handling, not secret masking.
     - Base64 inputs are validated with strict alphabet/padding checks and a pre-decode size guard.
     - Subagent attachment file permissions are `0700` for directories and `0600` for files.
     - Subagent cleanup follows the `cleanup` policy: `delete` always removes attachments; `keep` retains them only when `retainOnSessionKeep: true`.
-    - Upgrading from a pre-`readOnlyResourceMounts` release: previously staged attachments remain in their child workspaces at `.aurotrone/attachments/<uuid>/`. Their registry records retire without deleting or traversing those files, so remove leftovers with your normal workspace cleanup. New spawns stage in Gateway-owned state; the child prompt path is the only usable filesystem location. The attachment receipt's `relDir` is a retained identifier, not a usable location, and must not be resolved.
+    - Upgrading from a pre-`readOnlyResourceMounts` release: previously staged attachments remain in their child workspaces at `.max/attachments/<uuid>/`. Their registry records retire without deleting or traversing those files, so remove leftovers with your normal workspace cleanup. New spawns stage in Gateway-owned state; the child prompt path is the only usable filesystem location. The attachment receipt's `relDir` is a retained identifier, not a usable location, and must not be resolved.
 
   </Accordion>
 </AccordionGroup>
@@ -240,7 +240,7 @@ Controls inline attachment support for `sessions_spawn`.
 ```
 
 - `model`: default model for spawned sub-agents. If omitted, sub-agents inherit the caller's model.
-- `allowAgents`: default allowlist of configured target agent ids for `sessions_spawn` when the requester agent does not set its own `subagents.allowAgents` (`["*"]` = any configured target; default: same agent only). Stale entries whose agent config was deleted are rejected by `sessions_spawn` and omitted from `agents_list`; run `aurotrone doctor --fix` to clean them up.
+- `allowAgents`: default allowlist of configured target agent ids for `sessions_spawn` when the requester agent does not set its own `subagents.allowAgents` (`["*"]` = any configured target; default: same agent only). Stale entries whose agent config was deleted are rejected by `sessions_spawn` and omitted from `agents_list`; run `max doctor --fix` to clean them up.
 - `maxConcurrent`: max concurrent ordinary sub-agent runs per immediate spawning/controller session. Default: `8`; independent sessions do not share this budget. Swarm collector children use `tools.swarm.maxConcurrent` instead. Codex-native subagents use Codex's separate scheduler and limits.
 - `maxChildrenPerAgent` limits active children per parent session (default `5`, range `1–100`). ACP spawns subject to sub-agent policy also check this limit. Raising `maxConcurrent` does not raise this admission limit.
 - `runTimeoutSeconds`: timeout (seconds) for `sessions_spawn` when the caller does not pass its own override. Default: `0` (no timeout); the `900` shown above is a common opt-in value, not the built-in default.

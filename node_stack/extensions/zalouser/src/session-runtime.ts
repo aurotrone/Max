@@ -1,6 +1,6 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/channel-entry-contract";
-import { createStaleWhileRevalidateCache } from "aurotrone/plugin-sdk/collection-runtime";
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import type { MaxPluginApi } from "max/plugin-sdk/channel-entry-contract";
+import { createStaleWhileRevalidateCache } from "max/plugin-sdk/collection-runtime";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
 import { ZaloCredentialPersistence } from "./credential-persistence.js";
 import type { ZaloGroupContext } from "./types.js";
 import type { API } from "./zca-client.js";
@@ -32,7 +32,7 @@ const zalouserSessionStore = createPluginRuntimeStore<ZaloSessionState>({
   errorMessage: "Zalouser sessions not initialized",
 });
 
-export function registerZalouserRuntimeLifecycle(api: AurotronePluginApi): void {
+export function registerZalouserRuntimeLifecycle(api: MaxPluginApi): void {
   api.lifecycle.onDispose?.(() => {
     zalouserSessionStore.tryGetRuntime()?.dispose();
     zalouserSessionStore.clearRuntime();

@@ -1,6 +1,6 @@
 import { PassThrough } from "node:stream";
 import { ApiError, APIWebSocketError } from "@google/genai";
-import { REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ as PCM } from "aurotrone/plugin-sdk/realtime-voice";
+import { REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ as PCM } from "max/plugin-sdk/realtime-voice";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cancelGoogleDuplexBrowserSession } from "./realtime-voice-duplex.js";
 import { createLazyGoogleRealtimeVoiceProvider } from "./realtime-voice-lazy.js";

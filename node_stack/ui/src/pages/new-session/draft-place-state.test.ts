@@ -14,8 +14,8 @@ import { waitForModelControl } from "./model-control.test-support.ts";
 import type { NewSessionPreference } from "./preferences.ts";
 
 const REMOTE_PROJECT = {
-  identity: "aurotrone/aurotrone",
-  cloneUrl: "https://github.com/aurotrone/aurotrone.git",
+  identity: "max/Max",
+  cloneUrl: "https://github.com/max/Max.git",
   defaultBranch: "main",
 };
 const GIT: WorktreesBranchesResult = {
@@ -855,7 +855,7 @@ describe("DraftPlaceState cloud machine selection", () => {
       const { state, persistPreference } = createRepositoryFixture({ cloudProfiles });
       const resolveRuntime = vi.spyOn(state.modelControl, "resolveAgentRuntime");
       resolveRuntime.mockReturnValue({
-        id: "aurotrone",
+        id: "max",
         cloudPlacementSupported: true,
         cloudPlacementExecutionMode: "worker-turn",
         source: "model",
@@ -891,7 +891,7 @@ describe("DraftPlaceState cloud machine selection", () => {
 
 describe("device folder selection", () => {
   const workerRuntime: NonNullable<GatewayAgentRow["agentRuntime"]> = {
-    id: "aurotrone",
+    id: "max",
     cloudPlacementExecutionMode: "remote-exec",
     devicePlacement: { requiredNodeCommands: [], consumesWorkerSlot: true },
     source: "model",

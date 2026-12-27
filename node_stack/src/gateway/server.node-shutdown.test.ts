@@ -56,7 +56,7 @@ const credential = (secret: string, sessionId: string | null) => ({
 test.for(["direct", "restart"] as const)(
   "settles rootless worker cleanup and joins an unanswered invoke during %s Gateway shutdown",
   async (mode, { signal }) => {
-    const stateDir = process.env.AUROTRONE_STATE_DIR;
+    const stateDir = process.env.MAX_STATE_DIR;
     if (!stateDir) {
       throw new Error("node shutdown proof requires an isolated Gateway state directory");
     }
@@ -83,7 +83,7 @@ test.for(["direct", "restart"] as const)(
     const factory = vi.spyOn(kernelModule, "createGatewayKernel");
     let started: Awaited<ReturnType<typeof startServer>>;
     try {
-      started = await withEnvAsync({ AUROTRONE_TEST_MINIMAL_GATEWAY: undefined }, () =>
+      started = await withEnvAsync({ MAX_TEST_MINIMAL_GATEWAY: undefined }, () =>
         startServer("secret"),
       );
     } catch (error) {
@@ -213,7 +213,7 @@ test.for(["direct", "restart"] as const)(
               sharedHost: true,
               bootstrapReceipt: {
                 ...createDispatchEnvironmentFixtures().attached.bootstrapReceipt,
-                aurotroneVersion: "2026.8.19",
+                maxVersion: "2026.8.19",
                 installKind: "bundle",
               },
               credential: credential("node-shutdown-ready-fixture", null),

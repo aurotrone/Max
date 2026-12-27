@@ -12,7 +12,7 @@ import {
   type LegacyConfigRule,
 } from "../../../config/legacy.shared.js";
 import { copyConfigResolutionFacts } from "../../../config/resolution-facts.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 
 function migrateAgentEntries(
   raw: Record<string, unknown>,
@@ -92,7 +92,7 @@ export const LEGACY_AGENT_ROSTER_RULES: LegacyConfigRule[] = [
     path: ["agents", "list"],
     match: (_value, root) =>
       Object.prototype.propertyIsEnumerable.call(getRecord(root.agents), "list"),
-    message: 'agents.list moved to keyed agents.entries. Run "aurotrone doctor --fix".',
+    message: 'agents.list moved to keyed agents.entries. Run "max doctor --fix".',
   },
   {
     path: ["agents", "entries"],
@@ -102,7 +102,7 @@ export const LEGACY_AGENT_ROSTER_RULES: LegacyConfigRule[] = [
         return record !== null && typeof record.default === "boolean";
       }),
     message:
-      'Legacy agents.entries default markers need explicit surface owners. Run "aurotrone doctor --fix".',
+      'Legacy agents.entries default markers need explicit surface owners. Run "max doctor --fix".',
   },
 ];
 
@@ -124,7 +124,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_ENTRIES: LegacyConfigMigrationSpec
       if (legacyOwner) {
         const materialized = materializeLegacyDefaultAgentRoles(
           // SAFETY: Roster entries are records; the helper guards raw sections until later validation.
-          raw as AurotroneConfig,
+          raw as MaxConfig,
           legacyOwner,
           { ...context, materializeWorkspace: true },
         );

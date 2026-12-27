@@ -1,6 +1,6 @@
 import { getHeapStatistics } from "node:v8";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import type { WorkerTaskControl } from "@aurotrone/worker-runtime/worker";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import type { WorkerTaskControl } from "@max/worker-runtime/worker";
 import {
   isSessionArchiveDecodeError,
   resolveSessionArchiveReadPathPrefix,
@@ -10,8 +10,8 @@ import {
   parseSqliteSessionFileMarker,
   type SqliteSessionFileMarker,
 } from "../config/sessions/legacy-sqlite-marker.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import { encodeAurotroneStateWorkerError } from "../state/aurotrone-state-worker-error.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import { encodeMaxStateWorkerError } from "../state/max-state-worker-error.js";
 import { hasErrnoCode } from "./errno.js";
 import { formatErrorMessage } from "./errors.js";
 import {
@@ -288,7 +288,7 @@ export async function executeUsageCostWorker(
     missing: T,
     database = cacheDatabase,
   ): T => {
-    const result = withAurotroneAgentDatabaseReadOnly(({ db }) => read(db), {
+    const result = withMaxAgentDatabaseReadOnly(({ db }) => read(db), {
       ...database,
       env,
     });
@@ -1251,7 +1251,7 @@ export function usageCostWorkerFailure(
     ok: false,
     error: {
       message: toErrorObject(error, "Usage cost worker failed").message,
-      error: encodeAurotroneStateWorkerError(error, { includeOrdinary: true }),
+      error: encodeMaxStateWorkerError(error, { includeOrdinary: true }),
     },
   };
 }

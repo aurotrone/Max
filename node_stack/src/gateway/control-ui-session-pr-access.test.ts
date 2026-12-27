@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { copyFileSync, renameSync } from "node:fs";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
@@ -13,15 +13,15 @@ import { createSpawnBrokerHost, type SpawnBrokerHost } from "../process/spawn-br
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db.js";
-import * as stateReadWorker from "../state/aurotrone-state-read-worker.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../state/max-agent-db.js";
+import * as stateReadWorker from "../state/max-state-read-worker.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+  withMaxTestState,
+} from "../test-utils/max-test-state.js";
 import type {
   ControlUiSessionPullRequestCheckDetails,
   ControlUiSessionPullRequests,
@@ -56,7 +56,7 @@ import { loadGatewaySessionEntryReadOnlyAsync } from "./session-utils-store.js";
 
 const EVENT = "controlUi.sessionPullRequests.changed";
 
-let sharedState: AurotroneTestState | undefined;
+let sharedState: MaxTestState | undefined;
 afterAll(async () => {
   await sharedState?.cleanup();
 });
@@ -78,9 +78,9 @@ async function withFixture(
     }
   };
   if (isolated) {
-    return withAurotroneTestState({ scenario: "minimal" }, runFixture);
+    return withMaxTestState({ scenario: "minimal" }, runFixture);
   }
-  sharedState ??= await createAurotroneTestState({ scenario: "minimal" });
+  sharedState ??= await createMaxTestState({ scenario: "minimal" });
   sharedState.applyEnv();
   const work = new AsyncWorkScope();
   try {
@@ -130,7 +130,7 @@ function closedPull(number?: number) {
 
 async function withDefaultLoader(provider: typeof fetch, run: (f: Fixture) => Promise<void>) {
   try {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       vi.stubEnv("GH_TOKEN", "");
       vi.stubEnv("GITHUB_TOKEN", "");
       vi.stubGlobal("fetch", provider);
@@ -181,7 +181,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
       signal,
     }) => {
       const callerContext = new AsyncLocalStorage<string>();
-      sharedState ??= await createAurotroneTestState({ scenario: "minimal" });
+      sharedState ??= await createMaxTestState({ scenario: "minimal" });
       await runWithSpawnBroker(ownerBroker, () =>
         withFixture("operator.read", async (f) => {
           const target = await prepareControlUiSessionPrServiceTarget(
@@ -259,7 +259,7 @@ it.each(["incarnation", "namespace", "repository"] as const)(
           } else {
             if (change === "namespace") {
               const source = await sessionSource(key);
-              await closeAurotroneAgentDatabaseByPathAsync(source.path);
+              await closeMaxAgentDatabaseByPathAsync(source.path);
             }
             await f.seed(key, f.profile.id, {
               ...entry,
@@ -335,10 +335,10 @@ it.each(["unchanged", "revoked"] as const)(
       f.load.mockResolvedValue(refreshed);
       const entered = createTestCheckpoint();
       const release = createDeferredCore();
-      const captureSource = stateReadWorker.captureAurotroneStateReadSource;
+      const captureSource = stateReadWorker.captureMaxStateReadSource;
       let held = false;
       const transport = vi
-        .spyOn(stateReadWorker, "captureAurotroneStateReadSource")
+        .spyOn(stateReadWorker, "captureMaxStateReadSource")
         .mockImplementation(() => {
           const source = captureSource();
           return {
@@ -690,7 +690,7 @@ it.each([
           "The registered check-details loader was not entered",
         );
         if (mutation === "store closure") {
-          await closeAurotroneAgentDatabaseByPathAsync((await sessionSource(key)).path);
+          await closeMaxAgentDatabaseByPathAsync((await sessionSource(key)).path);
         } else if (mutation === "row refresh") {
           sessionChanges.emit({ agentId: "main", sessionKey: key, scope: "session-entry" });
           await projection?.ensureMaterialized();
@@ -820,7 +820,7 @@ it("checks physical source once per load while every assertion observes owner re
     const source = await sessionSource(sessionKey);
     await withControlUiSessionPrSource(source, async (assertCurrent) => {
       assertCurrent();
-      await closeAurotroneAgentDatabaseByPathAsync(source.path);
+      await closeMaxAgentDatabaseByPathAsync(source.path);
       expect(assertCurrent).toThrow("Session PR source changed or closed");
     });
   });
@@ -846,7 +846,7 @@ it("drops cached subscription hydration after physical database replacement", as
     ]);
     const requestsBeforeReplacement = provider.mock.calls.length;
     const source = await sessionSource(sessionKey);
-    await closeAurotroneAgentDatabaseByPathAsync(source.path);
+    await closeMaxAgentDatabaseByPathAsync(source.path);
     const replacementPath = `${source.path}.replacement`;
     copyFileSync(source.path, replacementPath);
     renameSync(replacementPath, source.path);
@@ -910,15 +910,15 @@ it.each(["concurrency limit", "earlier refresh", "refresh timer", "publication"]
             ? f.subscriptions.replace(f.client.connId!, keys, new Set(keys))
             : Promise.resolve();
         const source = await sessionSource(keys[0]!);
-        let retirement: ReturnType<typeof closeAurotroneAgentDatabaseByPathAsync> | undefined;
+        let retirement: ReturnType<typeof closeMaxAgentDatabaseByPathAsync> | undefined;
         const peer = waitingOn === "publication" ? f.addReader("publication-peer") : undefined;
         if (peer) {
           await f.subscribe(keys, peer.client);
           f.socket.send.mockImplementationOnce(() => {
-            retirement = closeAurotroneAgentDatabaseByPathAsync(source.path);
+            retirement = closeMaxAgentDatabaseByPathAsync(source.path);
           });
         } else {
-          await closeAurotroneAgentDatabaseByPathAsync(source.path);
+          await closeMaxAgentDatabaseByPathAsync(source.path);
         }
         release.resolve();
         const settled = Promise.all([f.subscriptions.pollNow(), queuedRefresh]);

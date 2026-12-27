@@ -54,7 +54,7 @@ it.each([
 
   assert(result.kind === "final");
   expect(result.payload.text).toBe(
-    "⚠️ Aurotrone couldn’t shorten this chat enough to continue. The chat is still in the same session.\n\nSwitch to a model that can handle more chat history before sending another message.",
+    "⚠️ Max couldn’t shorten this chat enough to continue. The chat is still in the same session.\n\nSwitch to a model that can handle more chat history before sending another message.",
   );
   expectRecordFields(requireRecord(getReplyPayloadMetadata(result.payload), "reply metadata"), {
     deliverDespiteSourceReplySuppression: true,

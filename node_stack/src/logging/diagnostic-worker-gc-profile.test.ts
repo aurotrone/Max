@@ -19,14 +19,14 @@ vi.mock("node:timers/promises", async (original) => ({
   setTimeout: native.wait,
 }));
 vi.mock("node:trace_events", () => assert.fail("trace_events must not load in a worker"));
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: async () => "/fixture/aurotrone",
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRoot: async () => "/fixture/max",
 }));
 
 const callFrame = {
   functionName: "secret guest payload",
-  url: "aurotrone-code-mode:user.js?secret",
+  url: "max-code-mode:user.js?secret",
   scriptId: "12",
   lineNumber: 0,
   columnNumber: 0,
@@ -78,7 +78,7 @@ afterEach(() => {
 
 it("bounds concurrent worker artifacts globally and preserves unrelated diagnostics", async () => {
   await withTempDir("worker-gc-profile-", async (stateDir) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const directory = path.join(stateDir, "diagnostics");
     await fs.mkdir(directory);
     const preserved = ["heap-existing.heapsnapshot", "code-mode-gc-user-notes.json"];

@@ -7,13 +7,13 @@ import {
 import { createTestGatewayClient } from "../../../ui/src/test-helpers/gateway-client.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createPluginRuntimeCapabilityLease } from "../../plugins/capability-lease.js";
 import { createPluginServiceGatewayEvents } from "../../plugins/gateway-events.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { SerializedGatewayFrame } from "../serialized-json.js";
 import { createGatewayBroadcaster } from "../server-broadcast.js";
 import { createGatewayConnectionState } from "../server-connection-state.js";
@@ -48,7 +48,7 @@ afterEach(async () => {
 it.each(["ready", "preparation", "presentation"] as const)(
   "publishes private repository facts or refreshes subscribers when the row reaches %s",
   async (failure) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
       const cfg = { agents: { entries: { main: {} } } };
       const sessionKey = "agent:main:dashboard:incognito-fallback";
       const repository = await getSessionRepositoryWorkspaceStore().create({
@@ -212,7 +212,7 @@ it.each(["ready", "preparation", "presentation"] as const)(
         projection.dispose();
         memorySessionActorOwners.closeDatabase({
           agentId: "main",
-          path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+          path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
         });
         vi.useRealTimers();
       }
@@ -224,7 +224,7 @@ it.each(["main", "global"])(
   "keeps fallback plugin notices bound to the configured %s owner",
   async (sessionKey) => {
     const canonicalKey = sessionKey === "main" ? "agent:ops:inbox" : "global";
-    const cfg: AurotroneConfig =
+    const cfg: MaxConfig =
       sessionKey === "main"
         ? { session: { mainKey: "inbox" }, agents: { entries: { ops: {} } } }
         : {
@@ -235,7 +235,7 @@ it.each(["main", "global"])(
               entries: { ops: {}, research: {} },
             },
           };
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const projection = createSessionRowProjectionFixture({ cfg, agentId: "ops", store: {} });
       vi.spyOn(projection, "withPreparedExactRows").mockRejectedValue(
         new Error("synthetic preparation failure"),

@@ -1,7 +1,7 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { asOptionalRecord, readStringField } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { asOptionalRecord, readStringField } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { inspectTlsCertificateError } from "../infra/tls-certificate-errors.js";
 import { extractHttpResponseBody } from "./http-error-response.js";
 const ERROR_PAYLOAD_PREFIX_RE =
@@ -31,7 +31,7 @@ const GENERIC_PROVIDER_INTERNAL_ERROR_USER_MESSAGE =
   "The AI service returned an internal error. Please try again in a moment.";
 
 export const MALFORMED_STREAMING_FRAGMENT_ERROR_MESSAGE =
-  "Aurotrone transport error: malformed_streaming_fragment";
+  "Max transport error: malformed_streaming_fragment";
 export const POSSIBLE_TOOL_SIDE_EFFECTS_NOTE =
   "Note: some tool actions may have already been executed — please verify before retrying.";
 export function formatRoleOrderingError(raw: string): string | undefined {
@@ -340,7 +340,7 @@ export function formatRawAssistantErrorForUi(raw?: string): string {
   }
 
   if (isCloudflareOrHtmlErrorPage(trimmed)) {
-    return "Couldn't reach the AI service. Try again in a moment. If it continues, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.";
+    return "Couldn't reach the AI service. Try again in a moment. If it continues, open Settings → Logs in the Max app or run `max logs --follow`.";
   }
 
   const httpMatch = extractHttpStatusMatch(trimmed.match(HTTP_STATUS_PREFIX_RE));
@@ -361,7 +361,7 @@ export function formatRawAssistantErrorForUi(raw?: string): string {
 }
 
 const CONNECTION_FAILED_MESSAGE =
-  "Couldn't connect to the AI service. Check your connection, then try again. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.";
+  "Couldn't connect to the AI service. Check your connection, then try again. For details, open Settings → Logs in the Max app or run `max logs --follow`.";
 const TRANSPORT_ERRORS = [
   {
     code: /\beconnrefused\b/i,
@@ -372,7 +372,7 @@ const TRANSPORT_ERRORS = [
     code: /\beconnreset\b|\beconnaborted\b|\benetreset\b|\bepipe\b/i,
     phrases: /socket hang up|connection reset|connection aborted/i,
     message:
-      "Lost the connection to the AI service. Check the conversation before trying again. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+      "Lost the connection to the AI service. Check the conversation before trying again. For details, open Settings → Logs in the Max app or run `max logs --follow`.",
   },
   {
     code: /\benotfound\b|\beai_again\b|\benetunreach\b|\behostunreach\b|\behostdown\b/i,

@@ -14,22 +14,22 @@ import {
   readBackupEngine,
   verifyMatchedPostgresBackup,
 } from "../../snapshot/database-backup.js";
-import { agentEngineSchema, openAgentEngineStore } from "../../state/aurotrone-agent-db-engine.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
-import { preflightAurotroneDatabaseSchemas } from "../../state/aurotrone-database-preflight.js";
-import { stateEngineSchema } from "../../state/aurotrone-state-db-engine.js";
-import { withAurotroneStateReadOnlyLocation } from "../../state/aurotrone-state-db-read-connection.js";
+import { agentEngineSchema, openAgentEngineStore } from "../../state/max-agent-db-engine.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
+import { preflightMaxDatabaseSchemas } from "../../state/max-database-preflight.js";
+import { stateEngineSchema } from "../../state/max-state-db-engine.js";
+import { withMaxStateReadOnlyLocation } from "../../state/max-state-db-read-connection.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { createMockStateReadSource } from "../../state/aurotrone-state-read-mock.test-support.js";
-import type * as StateReadWorker from "../../state/aurotrone-state-read-worker.js";
+  closeMaxStateDatabaseForTest,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { createMockStateReadSource } from "../../state/max-state-read-mock.test-support.js";
+import type * as StateReadWorker from "../../state/max-state-read-worker.js";
 import type {
-  AurotroneStateReadCommand,
-  AurotroneStateReadLocation,
-} from "../../state/aurotrone-state-read.types.js";
+  MaxStateReadCommand,
+  MaxStateReadLocation,
+} from "../../state/max-state-read.types.js";
 import { stateBootstrapReadOperations } from "../../state/state-bootstrap-read.worker.js";
 import { VERSION } from "../../version.js";
 import { acquireGatewayLock } from "../gateway-lock.js";
@@ -57,20 +57,20 @@ import { assertRepositoryDiskMigration } from "./repository-disk-migration.test-
 import { statePortProvider } from "./state-port.js";
 
 const reads = vi.hoisted(() => ({
-  capture: vi.fn<typeof StateReadWorker.captureAurotroneStateReadSource>(),
-  retire: vi.fn<typeof StateReadWorker.retireIdleAurotroneStateReadWorkers>(),
+  capture: vi.fn<typeof StateReadWorker.captureMaxStateReadSource>(),
+  retire: vi.fn<typeof StateReadWorker.retireIdleMaxStateReadWorkers>(),
 }));
 // mock-isolation: Install transport before cyclic state imports so the synthetic migration stays in-process.
-vi.mock("../../state/aurotrone-state-read-worker.js", () => ({
-  captureAurotroneStateReadSource: reads.capture,
-  retireIdleAurotroneStateReadWorkers: reads.retire,
+vi.mock("../../state/max-state-read-worker.js", () => ({
+  captureMaxStateReadSource: reads.capture,
+  retireIdleMaxStateReadWorkers: reads.retire,
 }));
 
-async function readInProcess(command: AurotroneStateReadCommand, source: AurotroneStateReadLocation) {
+async function readInProcess(command: MaxStateReadCommand, source: MaxStateReadLocation) {
   const databasePath = source.context.admission.databasePath;
   if (command.type === "stateBootstrap.inspect" || command.type === "stateBootstrap.ownership") {
     return withEngineStoreAdmission(() =>
-      withAurotroneStateReadOnlyLocation(
+      withMaxStateReadOnlyLocation(
         ({ db }) => ({
           ok: true as const,
           sourceAdmitted: true as const,
@@ -92,7 +92,7 @@ async function readInProcess(command: AurotroneStateReadCommand, source: Aurotro
   return { ok: true as const, type: command.type, sourceAdmitted: true as const, lease };
 }
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const dirs = useAutoCleanupTempDirTracker(afterAll);
 
@@ -117,7 +117,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
       `SELECT value_json FROM "${namespace}".config_machine_state WHERE state_key = 'doctor.fixture'`,
     );
   const readMeta = async () =>
-    (await rows(`SELECT version, fingerprint FROM "${namespace}".aurotrone_schema_meta`))[0];
+    (await rows(`SELECT version, fingerprint FROM "${namespace}".max_schema_meta`))[0];
   const archives = () =>
     fs.readdirSync(path.dirname(pathname)).filter((name) => name.endsWith(".postgres.bak"));
 
@@ -145,9 +145,9 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
 
   beforeAll(async () => {
     const worker = await vi.importActual<typeof StateReadWorker>(
-      "../../state/aurotrone-state-read-worker.js",
+      "../../state/max-state-read-worker.js",
     );
-    reads.retire.mockImplementation(worker.retireIdleAurotroneStateReadWorkers);
+    reads.retire.mockImplementation(worker.retireIdleMaxStateReadWorkers);
     reads.capture.mockImplementation(() => ({
       own: () => () => {},
       createTransport: (command) =>
@@ -158,14 +158,14 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
     }));
     await client.connect();
     installDatabaseProcessRole("cli-oneshot");
-    env = { ...process.env, AUROTRONE_STATE_DIR: dirs.make("doctor-pg-migration-") };
-    pathname = resolveAurotroneStateSqlitePath(env);
+    env = { ...process.env, MAX_STATE_DIR: dirs.make("doctor-pg-migration-") };
+    pathname = resolveMaxStateSqlitePath(env);
     installDatabaseEngineSelection({
       effectiveEngines: resolveDatabaseFamilyEngines({ database: { engine: "postgres" } }),
       postgres: { connection: connection!, schemaPrefix: "doctor_fixture" },
     });
     namespace = withEngineStoreAdmission(() =>
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         ({ db }) => {
           expect(isPostgresSqlConnection(db)).toBe(true);
           return getPostgresPhysicalFacts(db)!.namespace;
@@ -174,7 +174,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
       ),
     );
     namespaces.add(namespace);
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     targetFingerprint = (await readMeta()).fingerprint;
     const source = originalMigrations?.find(
       (migration) => migration.version === target,
@@ -213,7 +213,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
   });
 
   afterAll(async () => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     stateEngineSchema.postgresMigrations = originalMigrations;
     resetDatabaseEngineSelectionForTest();
     vi.restoreAllMocks();
@@ -224,7 +224,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
   });
 
   async function prepareSource(schema: StoreSchema, state: "source" | "migrated" = "source") {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await client.query(`DROP SCHEMA "${namespace}" CASCADE`);
     using anchor = openNodeSqliteDatabase(pathname);
     publishSqliteDatabaseSchemaChange(anchor);
@@ -282,7 +282,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
     expect(lock).not.toBeNull();
     try {
       return await lock!.run(async () => {
-        const preflight = await preflightAurotroneDatabaseSchemas({ env, scope: "state" });
+        const preflight = await preflightMaxDatabaseSchemas({ env, scope: "state" });
         expect(preflight.incompatible).toEqual([]);
         expect(preflight.indeterminate).toEqual([]);
         expect(preflight.pendingMigrations).toEqual([
@@ -338,7 +338,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
           image.prepare("SELECT last_sequence, pruned_max_sequence FROM session_state_heads").all(),
         ).toEqual([{ last_sequence: 81, pruned_max_sequence: 7 }]);
       }
-      const restoredPath = path.join(env.AUROTRONE_STATE_DIR!, `restored-v${sourceVersion}.sqlite`);
+      const restoredPath = path.join(env.MAX_STATE_DIR!, `restored-v${sourceVersion}.sqlite`);
       const restored = await preparePostgresRestore({
         directory,
         anchorPath: restoredPath,
@@ -366,7 +366,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
       await client.query(`
         INSERT INTO "${namespace}".auro_package_refs VALUES (
           'starter', 'skill', 'aurohub', '@fixture/auro', '0.1.1', 'sha256:auro',
-          'aurotrone.auroPackageRef.v1', '@fixture/auro', 'complete', 'managed',
+          'max.auroPackageRef.v1', '@fixture/auro', 'complete', 'managed',
           'auro-introduced', 0, NULL, NULL, NULL, NULL, NULL, NULL, 100, 200);
         ${
           provenance
@@ -383,7 +383,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
         ).rows,
       ).toEqual([
         {
-          schema_version: "aurotrone.templatePackageRef.v1",
+          schema_version: "max.templatePackageRef.v1",
           origin: "template-introduced",
           package_integrity: "sha256:auro",
         },
@@ -460,13 +460,13 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
     await verifyMatchedPostgresBackup(directory, "exact");
     const restored = await preparePostgresRestore({
       directory,
-      anchorPath: path.join(env.AUROTRONE_STATE_DIR!, "restored.sqlite"),
+      anchorPath: path.join(env.MAX_STATE_DIR!, "restored.sqlite"),
       config,
       profile: "exact",
       assertCurrent() {},
     });
     namespaces.add(restored.namespace);
-    expect(admit(predecessor, path.join(env.AUROTRONE_STATE_DIR!, "restored.sqlite"))?.version).toBe(
+    expect(admit(predecessor, path.join(env.MAX_STATE_DIR!, "restored.sqlite"))?.version).toBe(
       target - 1,
     );
     expect(
@@ -500,18 +500,18 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
     "keeps installed-driver schema rollback exact (foreign write: %s)",
     async (foreignWrite) => {
       await prepareSource(stateEngineSchema, "migrated");
-      closeAurotroneStateDatabaseForTest();
-      const configPath = path.join(env.AUROTRONE_STATE_DIR!, "aurotrone.json");
+      closeMaxStateDatabaseForTest();
+      const configPath = path.join(env.MAX_STATE_DIR!, "max.json");
       fs.writeFileSync(configPath, JSON.stringify(config));
-      const updateEnv: NodeJS.ProcessEnv = { ...env, AUROTRONE_CONFIG_PATH: configPath };
-      vi.stubEnv("AUROTRONE_STATE_DIR", updateEnv.AUROTRONE_STATE_DIR);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+      const updateEnv: NodeJS.ProcessEnv = { ...env, MAX_CONFIG_PATH: configPath };
+      vi.stubEnv("MAX_STATE_DIR", updateEnv.MAX_STATE_DIR);
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
       const anchorBytes = fs.readFileSync(pathname);
       const run = createUpdateRun({ trigger: "cli", origin: {} }, { env: updateEnv });
       expect(run.phase).toBe("requested");
       recordUpdateRunPhase(run.runId, "validating", {}, { env: updateEnv });
       expect(fs.readFileSync(pathname)).toEqual(anchorBytes);
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       await client.query(
         `UPDATE "${namespace}".config_machine_state SET value_json = '"before"' WHERE state_key = 'doctor.fixture';
          SELECT setval('"${namespace}".audit_events_sequence_seq', 71, true);`,
@@ -531,8 +531,8 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
         try {
           saved = await lock!.run(() =>
             createUpdateDatabaseBackupWithFixtureTransport({
-              backupRoot: path.join(env.AUROTRONE_STATE_DIR!, `update-capture-${foreignWrite}`),
-              stateDir: env.AUROTRONE_STATE_DIR!,
+              backupRoot: path.join(env.MAX_STATE_DIR!, `update-capture-${foreignWrite}`),
+              stateDir: env.MAX_STATE_DIR!,
               config,
               env: updateEnv,
               acquisition: { mode: "maintenance-owner" },
@@ -586,7 +586,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
               }),
             ),
           );
-          closeAurotroneStateDatabaseForTest();
+          closeMaxStateDatabaseForTest();
           expect(await readRows()).toEqual([{ value_json: '"after"' }]);
           expect(await readMeta()).toMatchObject({ version: String(target + 1) });
           expect(
@@ -606,7 +606,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
           const step = {
             name: "candidate Doctor",
             command: "doctor --fix",
-            cwd: env.AUROTRONE_STATE_DIR!,
+            cwd: env.MAX_STATE_DIR!,
             durationMs: 0,
             exitCode: 0,
           };
@@ -617,7 +617,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
           }
         } finally {
           Object.assign(stateEngineSchema, installed);
-          closeAurotroneStateDatabaseForTest();
+          closeMaxStateDatabaseForTest();
           await lock!.release();
         }
         const result = await restoreUpdateDatabaseBackup({
@@ -663,19 +663,19 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
     "keeps the real agent v%s→current rollback exact (foreign write: %s)",
     async (sourceVersion, foreignWrite) => {
       await prepareSource(stateEngineSchema, "migrated");
-      closeAurotroneStateDatabaseForTest();
-      const configPath = path.join(env.AUROTRONE_STATE_DIR!, "aurotrone.json");
+      closeMaxStateDatabaseForTest();
+      const configPath = path.join(env.MAX_STATE_DIR!, "max.json");
       fs.writeFileSync(configPath, JSON.stringify(config));
-      const updateEnv: NodeJS.ProcessEnv = { ...env, AUROTRONE_CONFIG_PATH: configPath };
-      vi.stubEnv("AUROTRONE_STATE_DIR", updateEnv.AUROTRONE_STATE_DIR);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+      const updateEnv: NodeJS.ProcessEnv = { ...env, MAX_CONFIG_PATH: configPath };
+      vi.stubEnv("MAX_STATE_DIR", updateEnv.MAX_STATE_DIR);
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
       const agentPath = path.join(
-        env.AUROTRONE_STATE_DIR!,
+        env.MAX_STATE_DIR!,
         `agent-${sourceVersion}-${foreignWrite}`,
         "agents",
         "main",
         "agent",
-        "aurotrone-agent.sqlite",
+        "max-agent.sqlite",
       );
       fs.mkdirSync(path.dirname(agentPath), { recursive: true });
       const candidate = { ...agentEngineSchema };
@@ -738,7 +738,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
       expect(admit(installed, agentPath)?.version).toBe(sourceVersion);
       const { runId } = createUpdateRun({ trigger: "cli", origin: {} }, { env: updateEnv });
       withEngineStoreAdmission(() => {
-        runAurotroneStateWriteTransaction(
+        runMaxStateWriteTransaction(
           ({ db }) => {
             db.prepare(`INSERT INTO agent_databases
             (agent_id, path, schema_version, last_seen_at) VALUES ('main', ?, ?, 1)`).run(
@@ -749,7 +749,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
           { env: updateEnv },
         );
       });
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       const readAgent = () =>
         rows(`SELECT value_json FROM "${agentNamespace}".cache_entries
           WHERE scope = 'fixture' AND key = 'migration'`);
@@ -760,7 +760,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
         rows(
           `SELECT p.proisstrict, p.proconfig FROM pg_proc p
               JOIN pg_namespace n ON n.oid = p.pronamespace
-              WHERE n.nspname = $1 AND p.proname = 'aurotrone_transcript_navigation_check'`,
+              WHERE n.nspname = $1 AND p.proname = 'max_transcript_navigation_check'`,
           [agentNamespace],
         );
       const readIndexes = async () =>
@@ -820,7 +820,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
           state: { state_json: "{}", updated_at: 1 },
         });
         expect(() =>
-          withAurotroneAgentDatabaseReadOnly(() => {}, {
+          withMaxAgentDatabaseReadOnly(() => {}, {
             agentId: "main",
             path: agentPath,
             env: updateEnv,
@@ -840,7 +840,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
           }),
         ).resolves.toEqual({ found: 0, repaired: 0, scannedStores: 1 });
         expect(inspected).toEqual([]);
-        expect(await rows(`SELECT version FROM "${agentNamespace}".aurotrone_schema_meta`)).toEqual([
+        expect(await rows(`SELECT version FROM "${agentNamespace}".max_schema_meta`)).toEqual([
           { version: "32" },
         ]);
       }
@@ -858,10 +858,10 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
           saved = await lock!.run(() =>
             createUpdateDatabaseBackupWithFixtureTransport({
               backupRoot: path.join(
-                env.AUROTRONE_STATE_DIR!,
+                env.MAX_STATE_DIR!,
                 `agent-capture-${sourceVersion}-${foreignWrite}`,
               ),
-              stateDir: env.AUROTRONE_STATE_DIR!,
+              stateDir: env.MAX_STATE_DIR!,
               config,
               env: updateEnv,
               acquisition: { mode: "maintenance-owner" },
@@ -932,7 +932,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
             ),
           );
           expect(result.warnings).toEqual([]);
-          closeAurotroneStateDatabaseForTest();
+          closeMaxStateDatabaseForTest();
           expect(await readAgent()).toEqual([{ value_json: '"after"' }]);
           expect(admit(candidate, agentPath)?.version).toBe(candidate.version);
           expect(await readAgentCatalog(client, agentNamespace)).toEqual(targetAgentCatalog);
@@ -962,7 +962,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
           expect(saved.restoreRefusal !== undefined).toBe(foreignWrite);
         } finally {
           Object.assign(agentEngineSchema, candidate);
-          closeAurotroneStateDatabaseForTest();
+          closeMaxStateDatabaseForTest();
           await lock!.release();
         }
         const restored = await restoreUpdateDatabaseBackup({
@@ -991,7 +991,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
           namespaces.add(namespace);
         }
         expect(await readAgent()).toEqual([{ value_json: '"before"' }]);
-        expect(await rows(`SELECT version FROM "${agentNamespace}".aurotrone_schema_meta`)).toEqual([
+        expect(await rows(`SELECT version FROM "${agentNamespace}".max_schema_meta`)).toEqual([
           { version: String(installed.version) },
         ]);
         expect(await readAllocation()).toEqual([{ last_value: "71", is_called: true }]);
@@ -1022,16 +1022,16 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
 
   it("backs up both PostgreSQL families before repairing native session entries", async () => {
     await prepareSource(stateEngineSchema, "migrated");
-    closeAurotroneStateDatabaseForTest();
-    vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+    closeMaxStateDatabaseForTest();
+    vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
     try {
       const agentPath = path.join(
-        env.AUROTRONE_STATE_DIR!,
+        env.MAX_STATE_DIR!,
         "session-entry-repair",
         "agents",
         "main",
         "agent",
-        "aurotrone-agent.sqlite",
+        "max-agent.sqlite",
       );
       fs.mkdirSync(path.dirname(agentPath), { recursive: true });
       const agentNamespace = withEngineStoreAdmission(() => {
@@ -1136,7 +1136,7 @@ describe.skipIf(!connection)("Doctor PostgreSQL version migration", () => {
       expect(stateArchives().length).toBe(beforeState.size + 1);
       expect(agentArchives().length).toBe(beforeAgent.size + 1);
     } finally {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       vi.unstubAllEnvs();
     }
   });

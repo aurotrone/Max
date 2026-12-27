@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 export async function validateTestChannelConfig(
   channelId: string,
   channelConfig: unknown,
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   const { validateConfigObjectRaw } = await import("../../config/validation-core.js");
   const result = validateConfigObjectRaw({ channels: { [channelId]: channelConfig } });
   if (!result.ok) {

@@ -15,15 +15,15 @@ export const GOOGLE_MEET_CAPTION_OBSERVER_SOURCE = `
   const captionState = (() => {
     if (!captureCaptions) return undefined;
     const w = window;
-    if (!inCall && !w.__aurotroneMeetCaptions) return undefined;
-    // A reused tab starts a fresh logical transcript for each Aurotrone session.
+    if (!inCall && !w.__maxMeetCaptions) return undefined;
+    // A reused tab starts a fresh logical transcript for each Max session.
     // Status refreshes omit the id, so they preserve the active page-owned buffer.
-    if (!w.__aurotroneMeetCaptions || (captionSessionId && w.__aurotroneMeetCaptions.sessionId !== captionSessionId)) {
-      if (w.__aurotroneMeetCaptions?.settleTimer !== undefined) {
-        clearTimeout(w.__aurotroneMeetCaptions.settleTimer);
+    if (!w.__maxMeetCaptions || (captionSessionId && w.__maxMeetCaptions.sessionId !== captionSessionId)) {
+      if (w.__maxMeetCaptions?.settleTimer !== undefined) {
+        clearTimeout(w.__maxMeetCaptions.settleTimer);
       }
-      w.__aurotroneMeetCaptions?.observer?.disconnect?.();
-      w.__aurotroneMeetCaptions = {
+      w.__maxMeetCaptions?.observer?.disconnect?.();
+      w.__maxMeetCaptions = {
         sessionId: captionSessionId,
         // Epochs cross document lifetimes in the runtime transcript cursor.
         // Strong UUIDs keep a reloaded page distinct from its prior buffer.
@@ -42,7 +42,7 @@ export const GOOGLE_MEET_CAPTION_OBSERVER_SOURCE = `
         visible: []
       };
     }
-    return w.__aurotroneMeetCaptions;
+    return w.__maxMeetCaptions;
   })();
   const normalizeCaption = (speaker, captionText) => {
     const clean = String(captionText || "").replace(/\\s+/g, " ").trim();
@@ -105,7 +105,7 @@ export const GOOGLE_MEET_CAPTION_OBSERVER_SOURCE = `
       if (captionState.visible.length > 0 && captionState.settleTimer === undefined) {
         const pendingState = captionState;
         pendingState.settleTimer = setTimeout(() => {
-          if (window.__aurotroneMeetCaptions !== pendingState) return;
+          if (window.__maxMeetCaptions !== pendingState) return;
           commitLines(pendingState, pendingState.visible);
           pendingState.visible = [];
           pendingState.settleTimer = undefined;

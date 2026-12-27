@@ -17,12 +17,12 @@ import type { PreparedModelRuntimeSnapshot } from "../agents/prepared-model-runt
 import type { SessionEntry } from "../config/sessions.js";
 import { resolveSessionAuthProfileOverrideSource } from "../config/sessions/auth-profile-override-provenance.js";
 import { getCliSessionBinding } from "../config/sessions/cli-session-binding.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isUserModelAuthProfileId } from "../state/user-model-account-id.js";
 import { formatModelEndpointUrl } from "./status-model-endpoint.js";
 
 type StatusModelContext = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   agentDir: string;
   workspaceDir: string;
@@ -120,7 +120,7 @@ export function createStatusModelResolver(params: StatusModelContext) {
     const usesHostAuth =
       !owner ||
       !runtimeId ||
-      runtimeId === "aurotrone" ||
+      runtimeId === "max" ||
       runtimeId === "auto" ||
       provider === runtimeId;
     const hasAuthOverride = Object.hasOwn(selection, "authLabelOverride");

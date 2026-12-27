@@ -6,7 +6,7 @@ import { arch, cpus, loadavg, platform } from "node:os";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createContext, Script } from "node:vm";
-import { CODE_MODE_CONTROLLER_SOURCE } from "aurotrone/plugin-sdk/code-mode-executor-runtime";
+import { CODE_MODE_CONTROLLER_SOURCE } from "max/plugin-sdk/code-mode-executor-runtime";
 import * as installed from "quickjs-wasi";
 
 const rounds = Number(process.argv[2] ?? 40);
@@ -58,15 +58,15 @@ for (const catalogSize of [0, 16, 160, 1000]) {
   const catalog = Array.from({ length: catalogSize }, (_, index) => ({
     name: `tool_${index}`,
     callableName: `tool_${index}`,
-    source: "aurotrone",
+    source: "max",
     description: "Synthetic tool description ".repeat(8),
   }));
   const entries = [
-    ["__aurotroneCatalog", catalog],
-    ["__aurotroneNamespaces", []],
-    ["__aurotroneApiFiles", []],
-    ["__aurotroneSwarmEnabled", false],
-    ["__aurotroneMaxPendingToolCalls", 16],
+    ["__maxCatalog", catalog],
+    ["__maxNamespaces", []],
+    ["__maxApiFiles", []],
+    ["__maxSwarmEnabled", false],
+    ["__maxMaxPendingToolCalls", 16],
   ] as const;
   const nativeInput = new Script(
     `Object.assign(globalThis, JSON.parse(${JSON.stringify(JSON.stringify(Object.fromEntries(entries)))}))`,
@@ -83,10 +83,10 @@ for (const catalogSize of [0, 16, 160, 1000]) {
     at = performance.now();
     nativeInput.runInContext(context);
     for (const name of [
-      "__aurotroneHostRequest",
-      "__aurotroneHostCancelRequest",
-      "__aurotroneHostTakeBridgeReply",
-      "__aurotroneHostObserveNetworkContent",
+      "__maxHostRequest",
+      "__maxHostCancelRequest",
+      "__maxHostTakeBridgeReply",
+      "__maxHostObserveNetworkContent",
     ]) {
       context[name] = () => undefined;
     }
@@ -102,10 +102,10 @@ for (const catalogSize of [0, 16, 160, 1000]) {
       try {
         at = performance.now();
         for (const name of [
-          "__aurotroneHostRequest",
-          "__aurotroneHostCancelRequest",
-          "__aurotroneHostTakeBridgeReply",
-          "__aurotroneHostObserveNetworkContent",
+          "__maxHostRequest",
+          "__maxHostCancelRequest",
+          "__maxHostTakeBridgeReply",
+          "__maxHostObserveNetworkContent",
         ]) {
           vm.newFunction(name, () => vm.undefined).consume((handle) =>
             vm.global.setProp(name, handle),

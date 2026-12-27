@@ -8,7 +8,7 @@ type ModelCatalogTestApi = {
 
 export async function resetPreparedModelRuntimeSnapshotsForTest(): Promise<void> {
   const api = (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("aurotrone.preparedModelRuntimeTestApi")
+    Symbol.for("max.preparedModelRuntimeTestApi")
   ] as PreparedModelRuntimeTestApi | undefined;
   await api?.resetPreparedModelRuntimeSnapshotsForTest();
 }
@@ -16,7 +16,7 @@ export async function resetPreparedModelRuntimeSnapshotsForTest(): Promise<void>
 export async function resetPreparedModelCatalogStateForTest(): Promise<void> {
   await resetPreparedModelRuntimeSnapshotsForTest();
   const api = (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("aurotrone.modelCatalogTestApi")
+    Symbol.for("max.modelCatalogTestApi")
   ] as ModelCatalogTestApi | undefined;
   api?.resetModelCatalogBuilderCacheForTest();
 }

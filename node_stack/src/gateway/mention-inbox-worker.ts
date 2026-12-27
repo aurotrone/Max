@@ -1,16 +1,16 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   createSqliteWorkerOperationAdmission,
   type SqliteWorkerOperationAdmission,
 } from "../infra/sqlite-worker-operation-admission.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import { getMentionStoreHeadAdmission, type MentionStoreSnapshot } from "./mention-inbox-store.js";
 import type { MentionMutation, MentionMutationResult } from "./mention-inbox.worker-contract.js";
 
 export async function readMentionSnapshot(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   revision: number,
 ): Promise<MentionStoreSnapshot | undefined> {
   context.admission.assertCurrent();
@@ -20,7 +20,7 @@ export async function readMentionSnapshot(
   ) {
     return undefined;
   }
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "mentions.snapshot", input: revision },
     { context, current: true },
@@ -33,14 +33,14 @@ export async function readMentionSnapshot(
 }
 
 export async function commitMentionChanges(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   input: MentionMutation,
   assertCurrent: () => void,
 ): Promise<MentionMutationResult> {
   const captured = structuredClone(input);
   let admission: SqliteWorkerOperationAdmission | undefined;
   try {
-    return await runAurotroneStateWorkerOperation(
+    return await runMaxStateWorkerOperation(
       context,
       (scope) => scope.execute({ type: "mentions.mutate", input: captured }),
       {

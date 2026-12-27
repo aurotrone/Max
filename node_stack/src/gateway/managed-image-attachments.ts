@@ -3,13 +3,13 @@ import fs from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import timers from "node:timers/promises";
-import { maxBytesForKind, mediaKindFromMime } from "@aurotrone/media-core/constants";
-import { mimeTypeFromFilePath } from "@aurotrone/media-core/mime";
-import { hasHttpUrlPrefix } from "@aurotrone/net-policy/url-protocol";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { asNonNegativeFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { maxBytesForKind, mediaKindFromMime } from "@max/media-core/constants";
+import { mimeTypeFromFilePath } from "@max/media-core/mime";
+import { hasHttpUrlPrefix } from "@max/net-policy/url-protocol";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { asNonNegativeFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { ReplyMediaFailureCode } from "../auto-reply/reply-payload.js";
 import { getRuntimeConfig } from "../config/config.js";
 import { resolveStateDir } from "../config/paths.js";
@@ -43,7 +43,7 @@ import {
   withChannelReadAuthority,
 } from "../shared/channel-read-authority.js";
 import { normalizeChatImageRenditionWidth } from "../shared/chat-image-renditions.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
   assertArtifactDownloadGrantCurrent,
   resolveArtifactDownloadGrant,
@@ -591,7 +591,7 @@ function collectManagedOutgoingAttachmentRefs(
 
 async function loadPendingPreparedAttachmentIds(stateDir: string): Promise<Set<string> | null> {
   try {
-    const queueContext = captureAurotroneStateWorkerContext({
+    const queueContext = captureMaxStateWorkerContext({
       env: resolveDeliveryQueueStateEnv(stateDir),
     });
     const attachmentIds = new Set<string>();
@@ -620,7 +620,7 @@ async function readManagedOutgoingAttachmentIndex(
   const requestedIds = [...messageIds];
   const collect = (messages: readonly unknown[]) => {
     for (const message of messages) {
-      const messageId = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.id;
+      const messageId = asOptionalRecord(asOptionalRecord(message)?.["__max"])?.id;
       if (typeof messageId !== "string" || !messageIds.has(messageId)) {
         continue;
       }

@@ -10,10 +10,10 @@ import type { SqliteWorkerCommand } from "../../infra/sqlite-worker-contract.js"
 import { IncognitoSessionMissingError } from "../../state/incognito-session-error.js";
 import {
   resolveExplicitIncognitoAgentSqliteTarget,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.paths.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { openAurotroneAgentSqliteWorkerStore } from "../../state/aurotrone-agent-worker-store.js";
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.paths.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { openMaxAgentSqliteWorkerStore } from "../../state/max-agent-worker-store.js";
 import { openMemoryContextEngineTurnOutboxStore } from "./context-engine-turn-outbox-memory.js";
 import type {
   ContextEngineTurnOutboxWorkerStore,
@@ -30,16 +30,16 @@ async function runContextEngineTurnOutboxCommand(
     throw new IncognitoSessionMissingError();
   }
   const env = cloneEnvWithPlatformSemantics(process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const options = {
     agentId: target.agentId,
     env,
-    path: resolveAurotroneAgentSqlitePath({ agentId: target.agentId, env, path: target.path }),
+    path: resolveMaxAgentSqlitePath({ agentId: target.agentId, env, path: target.path }),
   };
-  const execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
+  const execution = await captureMaxAgentDatabaseExecutionAsync(options);
   try {
     const worker =
-      await openAurotroneAgentSqliteWorkerStore<ContextEngineTurnOutboxWorkerOperations>(
+      await openMaxAgentSqliteWorkerStore<ContextEngineTurnOutboxWorkerOperations>(
         options,
         { execution },
         {

@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "Native session bindings, the Aurotrone transcript mirror, tool and media result delivery, terminal tool outcomes, and settled-turn finalization"
+summary: "Native session bindings, the Max transcript mirror, tool and media result delivery, terminal tool outcomes, and settled-turn finalization"
 read_when:
   - You are storing a native session, thread, or resume token
   - You are returning tool, media, or terminal-outcome results
@@ -9,17 +9,17 @@ title: "Agent harness sessions and results"
 sidebarTitle: "Sessions and results"
 ---
 
-How a native session binds to an Aurotrone session and mirrors into its transcript, and how tool, media, terminal-outcome, and settled-turn results come back through the attempt result. Part of the [Agent harness plugins](/plugins/sdk-agent-harness) reference.
+How a native session binds to an Max session and mirrors into its transcript, and how tool, media, terminal-outcome, and settled-turn results come back through the attempt result. Part of the [Agent harness plugins](/plugins/sdk-agent-harness) reference.
 
 ## Native sessions and transcript mirror
 
-A harness can keep a native session id, thread id, or resume token. Store that binding in plugin state, associated with the Aurotrone session, and keep mirroring user-visible assistant and tool output into the Aurotrone transcript. The transcript serves channel-visible history, search and indexing, switching back to the built-in harness, and `/new`, `/reset`, and session deletion.
+A harness can keep a native session id, thread id, or resume token. Store that binding in plugin state, associated with the Max session, and keep mirroring user-visible assistant and tool output into the Max transcript. The transcript serves channel-visible history, search and indexing, switching back to the built-in harness, and `/new`, `/reset`, and session deletion.
 
-`resolveActiveEmbeddedRunSessionId(sessionKey, target?, { executionStartedOnly: true })` from `aurotrone/plugin-sdk/agent-harness-runtime` excludes queued admission when you check for active execution. Omit the option to see all active ownership.
+`resolveActiveEmbeddedRunSessionId(sessionKey, target?, { executionStartedOnly: true })` from `max/plugin-sdk/agent-harness-runtime` excludes queued admission when you check for active execution. Omit the option to see all active ownership.
 
 ### Mirror user messages
 
-Use `restorePreparedUserTurnOperationalMetaForRuntime({ runtimeMessage, preparedMessage })` from `aurotrone/plugin-sdk/agent-harness-runtime`. It restores operational metadata on user messages and leaves native or hook-rewritten content and non-user messages unchanged.
+Use `restorePreparedUserTurnOperationalMetaForRuntime({ runtimeMessage, preparedMessage })` from `max/plugin-sdk/agent-harness-runtime`. It restores operational metadata on user messages and leaves native or hook-rewritten content and non-user messages unchanged.
 
 - Pass an independent, trusted snapshot of the host-prepared input as `preparedMessage`. Clone `content` and selected-mention metadata before hooks that can mutate them.
 - Human mentions survive only when the whole `content` value exactly matches the snapshot.
@@ -42,7 +42,7 @@ For stored bindings, use `createNativeSessionBindingLifecycleV2`. For effects th
 
 ### ACPX state directory
 
-ACPX moves sessions from its old `<workspace>/state` default to `<AUROTRONE_STATE_DIR>/acpx` when the new directory is empty and the old one contains only ACPX session records. Mixed directories stay in place. If the move fails, ACPX warns and keeps the old location. Set `plugins.entries.acpx.config.stateDir` to keep a different location; explicit values are never relocated.
+ACPX moves sessions from its old `<workspace>/state` default to `<MAX_STATE_DIR>/acpx` when the new directory is empty and the old one contains only ACPX session records. Mixed directories stay in place. If the move fails, ACPX warns and keeps the old location. Set `plugins.entries.acpx.config.stateDir` to keep a different location; explicit values are never relocated.
 
 ### Native child observations
 
@@ -63,7 +63,7 @@ Bundled Codex and ACPX do not call it on a model switch or eligible fallback; th
 
 ## Shared native binding lifecycle
 
-Official harnesses use the JavaScript-only, private `aurotrone/plugin-sdk/agent-harness-session-runtime`. It is not a third-party Plugin SDK contract.
+Official harnesses use the JavaScript-only, private `max/plugin-sdk/agent-harness-session-runtime`. It is not a third-party Plugin SDK contract.
 
 | API                                                                                                                                         | Use                                                                                                                                                                                                                                                                                 |
 | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -78,7 +78,7 @@ The old `createNativeSessionBindingLifecycle` and its synchronous store view are
 
 ## Tool and media results
 
-Core builds the Aurotrone tool list and passes it into the attempt. When a harness executes a dynamic tool call, return the result through the harness result shape instead of sending channel media yourself.
+Core builds the Max tool list and passes it into the attempt. When a harness executes a dynamic tool call, return the result through the harness result shape instead of sending channel media yourself.
 
 ### Same-turn retry context
 
@@ -86,7 +86,7 @@ Optional `params.continuation` carries recovery context when a transient failure
 
 ### Result helpers
 
-From `aurotrone/plugin-sdk/agent-harness-runtime` unless noted:
+From `max/plugin-sdk/agent-harness-runtime` unless noted:
 
 | Helper                                                                                   | Use                                                                                                                                                                                                                                                                                                                                               |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -97,33 +97,33 @@ From `aurotrone/plugin-sdk/agent-harness-runtime` unless noted:
 | `extractMessagingToolSourceReplyPayload`                                                 | Keep attachment metadata and the transcript owner's confirmation.                                                                                                                                                                                                                                                                                 |
 | `sanitizeToolResult`                                                                     | Present results with the shared size and image rules. It does not mask secrets, and `logging.redactPatterns` does not apply to tool or transcript content.                                                                                                                                                                                        |
 | `inferToolMetaFromArgs`                                                                  | Compact, lossy display metadata, or `undefined`. Array values deeper than 64 levels are omitted. Keep the original arguments for validation and execution.                                                                                                                                                                                        |
-| `normalizeAcceptedSessionSpawnResult` (`aurotrone/plugin-sdk/agent-harness-tool-runtime`) | Read successful `sessions_spawn` results from the original result, before middleware. Keep the `AcceptedSessionSpawn` in `acceptedSessionSpawns`, including `expectsCompletionMessage`. Returns `null` for an unaccepted or incomplete receipt.                                                                                                   |
+| `normalizeAcceptedSessionSpawnResult` (`max/plugin-sdk/agent-harness-tool-runtime`) | Read successful `sessions_spawn` results from the original result, before middleware. Keep the `AcceptedSessionSpawn` in `acceptedSessionSpawns`, including `expectsCompletionMessage`. Returns `null` for an unaccepted or incomplete receipt.                                                                                                   |
 
 Pass tool arguments unchanged to execution and event consumers; `sanitizeToolArgs` has been removed. Presentation middleware cannot establish new delivery facts.
 
-Set `AgentHarnessAttemptResult.hostOwnedToolMediaUrls` only for native artifacts that the trusted harness runtime created and persisted itself. Every entry must also appear in `toolMediaUrls`. Never include model-selected dynamic-tool or Aurotrone-tool media. On `message_tool_only` routes, these artifacts survive source-reply suppression; send policy and ambient-room admission still apply.
+Set `AgentHarnessAttemptResult.hostOwnedToolMediaUrls` only for native artifacts that the trusted harness runtime created and persisted itself. Every entry must also appear in `toolMediaUrls`. Never include model-selected dynamic-tool or Max-tool media. On `message_tool_only` routes, these artifacts survive source-reply suppression; send policy and ambient-room admission still apply.
 
 ## Harness delivery defaults
 
 Set `deliveryDefaults.visibleReplies` to `"automatic"` or `"message_tool"` when a harness needs a default visible-reply policy. Explicit message config takes precedence.
 
-The deprecated `sourceVisibleReplies` field still works for published harness plugins, including July 2026 versions of `@aurotrone/codex`. `visibleReplies` wins when both are present. Migrate to it.
+The deprecated `sourceVisibleReplies` field still works for published harness plugins, including July 2026 versions of `@max/codex`. `visibleReplies` wins when both are present. Migrate to it.
 
 ## Terminal tool outcomes
 
-A harness that executes Aurotrone dynamic tools or native tools must call `AgentHarnessAttemptParams.observeToolTerminal` when each tool reaches its terminal outcome, before the attempt result is finalized. The callback is optional only for source compatibility: without reports, Aurotrone can lose a mutating-tool failure across later tool calls.
+A harness that executes Max dynamic tools or native tools must call `AgentHarnessAttemptParams.observeToolTerminal` when each tool reaches its terminal outcome, before the attempt result is finalized. The callback is optional only for source compatibility: without reports, Max can lose a mutating-tool failure across later tool calls.
 
 - Pass the protocol call id when one exists, the standard tool name, and the arguments that reached the tool after preparation or hook rewrites.
 - Pass the original host tool result or thrown error as `result`. Serialized fields cannot replace it.
 - Set `executionStarted: false` when validation, approval, or another guard stopped the call. If dispatch may have happened, report `true`.
 - Report `outcome: "success"` or `outcome: "failure"` with the structured failure fields from the runtime. Do not infer failure from display text.
-- Use `nativeMutation` only for native tools without an Aurotrone tool definition, with protocol-owned mutation and replay facts.
+- Use `nativeMutation` only for native tools without an Max tool definition, with protocol-owned mutation and replay facts.
 
 The callback returns the recorded resolution. Carry its `lastToolError` into `AgentHarnessAttemptResult` and use its execution, arguments, and side-effect facts instead of deriving your own. An unresolved mutating failure clears only after the matching action succeeds.
 
 ## Settled tool finalization
 
-Aurotrone may need one final visible answer when every tool call completed but the native turn ended without assistant text. Opt in with `finalizeSettledTurn({ attempt, settledAttempt })`. Without it, Aurotrone reports the incomplete-turn error.
+Max may need one final visible answer when every tool call completed but the native turn ended without assistant text. Opt in with `finalizeSettledTurn({ attempt, settledAttempt })`. Without it, Max reports the incomplete-turn error.
 
 The callback must:
 
@@ -139,9 +139,9 @@ Do not implement it by calling `runAttempt` with a best-effort `disableTools` hi
 
 Return `AgentHarnessSettledTurnFinalizationResult`: the completed assistant message, finalization-call usage, transcript-ownership metadata, and diagnostic trace. Unknown fields and assistant tool calls are rejected. If you reuse your full attempt engine, call `projectSettledTurnFinalizationAttemptResult(...)` before returning. It rejects failure, tool, delivery, replay, and lifecycle evidence, but does not replace removing the native capabilities.
 
-Aurotrone calls it once, outside the ordinary retry loop. A failure ends the run with the incomplete-turn warning, with no auth rotation, model fallback, or compaction. Finalization skips plugin prompt mutation, `before_agent_run`, LLM input/output, terminal revision, and `agent_end` hooks.
+Max calls it once, outside the ordinary retry loop. A failure ends the run with the incomplete-turn warning, with no auth rotation, model fallback, or compaction. Finalization skips plugin prompt mutation, `before_agent_run`, LLM input/output, terminal revision, and `agent_end` hooks.
 
-After a `length` stop, the prompt asks the model to say what it did not finish, and Aurotrone warns the user that the summary cannot confirm completion. The run keeps its original stop reason and records an `incomplete_turn` failure, so CLI exits, HTTP/ACP results, and scheduled tasks show the incomplete work.
+After a `length` stop, the prompt asks the model to say what it did not finish, and Max warns the user that the summary cannot confirm completion. The run keeps its original stop reason and records an `incomplete_turn` failure, so CLI exits, HTTP/ACP results, and scheduled tasks show the incomplete work.
 
 The built-in runtime omits large tool-result bodies with a notice (`toolResultOverflow: "omit"`) before it drops older messages. The stored transcript is unchanged.
 
@@ -153,7 +153,7 @@ Put the frozen evidence on `settledAttempt.settledTurnFinalizationContext`:
 
 | Value                                           | Meaning                                                                                                                                                                                                                           |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source: "aurotrone-transcript"` with `messages` | The complete application transcript through the boundary.                                                                                                                                                                         |
+| `source: "max-transcript"` with `messages` | The complete application transcript through the boundary.                                                                                                                                                                         |
 | `source: "harness"` with `data`                 | An immutable, bounded projection that only the owning harness interprets. The finalizer must verify its own context type.                                                                                                         |
 | `source: "unavailable"`                         | Finalization is permitted, but safe evidence could not be captured. The finalizer must reject it before provider or native I/O; core can still use its no-model fallback. Do not use it for authentication or usage-limit errors. |
 

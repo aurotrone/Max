@@ -25,13 +25,13 @@ function message(
   metadata: Record<string, unknown> = {},
   extra: Record<string, unknown> = {},
 ) {
-  return { role, content, __aurotrone: { id, ...metadata }, ...extra };
+  return { role, content, __max: { id, ...metadata }, ...extra };
 }
-function sequence<T extends { __aurotrone: object }>(messages: T[]) {
+function sequence<T extends { __max: object }>(messages: T[]) {
   return messages.map((entry, index) =>
     Object.assign(entry, {
       timestamp: 1_800_000_000_000 + index * 1000,
-      __aurotrone: Object.assign({}, entry["__aurotrone"], { seq: index + 1 }),
+      __max: Object.assign({}, entry["__max"], { seq: index + 1 }),
     }),
   );
 }
@@ -102,10 +102,10 @@ suite.define(() => {
         await thread.locator(".chat-group.user .chat-avatar:visible").first().waitFor();
         await thread.locator(".chat-group.assistant .chat-avatar:visible").first().waitFor();
         await page.locator(".sidebar-footer-bar__home").click();
-        const panel = page.locator('aurotrone-assistant-panel-content[destination="home"]');
+        const panel = page.locator('max-assistant-panel-content[destination="home"]');
         await panel.locator(".chat-group.assistant .chat-group-messages").first().waitFor();
         await replyButton(panel, "Replying to Jordan Lee").waitFor();
-        if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+        if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
           await page
             .locator(".assistant-panel")
             .screenshot({ path: path.join(suite.artifactDir, "home-transcript.png") });
@@ -191,7 +191,7 @@ suite.define(() => {
             runId: "adjacent-run",
             ...(replyKind === "explicit" ? { replyToId: "adjacent-prompt" } : {}),
           },
-          replyKind === "current" ? { aurotroneDelivery: { replyToCurrent: true } } : {},
+          replyKind === "current" ? { maxDelivery: { replyToCurrent: true } } : {},
         ),
         message("new-prompt", "user", "Now check the release notes.", peer),
         message("older-answer", "assistant", "One more detail about the checklist.", {
@@ -276,7 +276,7 @@ suite.define(() => {
               : Infinity;
           })
           .toBeLessThanOrEqual(1);
-        if (process.env.AUROTRONE_CONTROL_UI_E2E_ARTIFACT_DIR) {
+        if (process.env.MAX_CONTROL_UI_E2E_ARTIFACT_DIR) {
           await thread.screenshot({ path: path.join(suite.artifactDir, "completion-reply.png") });
         }
         expect(await replyButton(thread, "Replying to Jordan Lee").count()).toBe(1);
@@ -327,7 +327,7 @@ suite.define(() => {
         const work = page.locator(".chat-work-group");
         await line.waitFor();
         await work.waitFor();
-        await answerGroup.getByRole("img", { name: "Aurotrone", exact: true }).waitFor();
+        await answerGroup.getByRole("img", { name: "Max", exact: true }).waitFor();
         await page
           .locator('.chat-group--peer:has([data-entry-id="review-prompt"]) .chat-avatar:visible')
           .waitFor();

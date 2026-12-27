@@ -1,4 +1,4 @@
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { lineConfig } from "./channel-account.test-support.js";
 import type { LineConfig } from "./types.js";
@@ -17,20 +17,20 @@ const { createLineBotMock, registerWebhookTargetWithPluginRouteMock } = vi.hoist
 
 vi.mock("./bot.js", () => ({ createLineBot: createLineBotMock }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-env")>()),
   danger: (value: unknown) => String(value),
   logVerbose: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-ingress")>()),
+vi.mock("max/plugin-sdk/webhook-ingress", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/webhook-ingress")>()),
   normalizePluginHttpPath: (path: string | undefined, fallback: string) => path ?? fallback,
   registerWebhookTargetWithPluginRoute: registerWebhookTargetWithPluginRouteMock,
 }));
 
-vi.mock("aurotrone/plugin-sdk/webhook-request-guards", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-request-guards")>()),
+vi.mock("max/plugin-sdk/webhook-request-guards", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/webhook-request-guards")>()),
   runDetachedWebhookWork: vi.fn(),
 }));
 
@@ -43,9 +43,9 @@ type ResolvedTurn = { replyOptions?: { disableBlockStreaming?: boolean } };
 
 afterAll(() => {
   vi.doUnmock("./bot.js");
-  vi.doUnmock("aurotrone/plugin-sdk/runtime-env");
-  vi.doUnmock("aurotrone/plugin-sdk/webhook-ingress");
-  vi.doUnmock("aurotrone/plugin-sdk/webhook-request-guards");
+  vi.doUnmock("max/plugin-sdk/runtime-env");
+  vi.doUnmock("max/plugin-sdk/webhook-ingress");
+  vi.doUnmock("max/plugin-sdk/webhook-request-guards");
   vi.doUnmock("./auto-reply-delivery.js");
   vi.resetModules();
 });

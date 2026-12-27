@@ -1,7 +1,7 @@
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareChatSendAttachments } from "./chat-send-attachments.js";
 import { normalizeChatSendRequest } from "./chat-send-request.js";
 
@@ -17,14 +17,14 @@ type AttachmentOptions = {
 };
 
 export function attachmentConfig(
-  state: AurotroneTestState,
+  state: MaxTestState,
   {
     mode = "all",
     sandboxRoot = "sandboxes",
     mediaMaxMb,
     global = false,
   }: { mode?: "off" | "all"; sandboxRoot?: string; mediaMaxMb?: number; global?: boolean } = {},
-): AurotroneConfig {
+): MaxConfig {
   return {
     agents: {
       ownership: "explicit",

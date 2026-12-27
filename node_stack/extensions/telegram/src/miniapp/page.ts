@@ -1,4 +1,4 @@
-import { escapeHtml } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { escapeHtml } from "max/plugin-sdk/text-utility-runtime";
 
 export const TELEGRAM_MINIAPP_EXPIRED_MESSAGE =
   "This link expired. Run /controlui again in your bot chat.";
@@ -12,7 +12,7 @@ export function renderTelegramMiniAppPage(params: {
   portal?: boolean;
 }): string {
   const portal = params.portal === true;
-  const title = portal ? "Portal" : "Aurotrone";
+  const title = portal ? "Portal" : "Max";
   const help = portal
     ? `<details>
       <summary>Portal help</summary>

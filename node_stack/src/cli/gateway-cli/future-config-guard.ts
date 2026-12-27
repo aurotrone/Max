@@ -7,7 +7,7 @@ import {
   formatFutureConfigActionBlock,
   resolveFutureConfigActionBlock,
 } from "../../config/future-version-guard.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../config/types.js";
 import {
   isUpdateRehearsalReadOnlyPath,
   resolveUpdateRehearsalRoot,
@@ -20,10 +20,10 @@ export type GatewayRunPreBootstrapOptions = Pick<GatewayRunOpts, "force" | "rese
 export async function enforceGatewayRunFutureConfigGuard(params: {
   opts: GatewayRunPreBootstrapOptions;
   snapshot?: ConfigFileSnapshot | null;
-  config?: Pick<AurotroneConfig, "env" | "meta"> | null;
+  config?: Pick<MaxConfig, "env" | "meta"> | null;
   runtime: RuntimeEnv;
 }): Promise<boolean> {
-  const processServiceMode = Boolean(process.env.AUROTRONE_SERVICE_MARKER?.trim());
+  const processServiceMode = Boolean(process.env.MAX_SERVICE_MARKER?.trim());
   const candidateConfig =
     params.config ??
     (params.snapshot?.valid ? (params.snapshot.sourceConfig ?? params.snapshot.config) : undefined);
@@ -31,7 +31,7 @@ export async function enforceGatewayRunFutureConfigGuard(params: {
     !params.opts.reset &&
     Boolean(
       candidateConfig
-        ? createConfigRuntimeEnv(candidateConfig, process.env).AUROTRONE_SERVICE_MARKER?.trim()
+        ? createConfigRuntimeEnv(candidateConfig, process.env).MAX_SERVICE_MARKER?.trim()
         : undefined,
     );
   const serviceMode = processServiceMode || candidateServiceMode;
@@ -60,22 +60,22 @@ export async function enforceGatewayRunFutureConfigGuard(params: {
     !params.opts.reset &&
     !params.opts.force &&
     params.snapshot?.valid &&
-    process.env.AUROTRONE_LAUNCHER_IPC === "1" &&
+    process.env.MAX_LAUNCHER_IPC === "1" &&
     process.connected &&
     process.send
   ) {
-    const [fs, path, { readTrial, resolvePrefix }, { resolveAurotronePackageRoot }, version] =
+    const [fs, path, { readTrial, resolvePrefix }, { resolveMaxPackageRoot }, version] =
       await Promise.all([
         import("node:fs/promises"),
         import("node:path"),
         import("../../update/store.js"),
-        import("../../infra/aurotrone-root.js"),
+        import("../../infra/max-root.js"),
         import("../../version.js"),
       ]);
     const prefix = resolvePrefix();
     const [trial, root] = await Promise.all([
       readTrial(prefix),
-      resolveAurotronePackageRoot({ moduleUrl: import.meta.url }),
+      resolveMaxPackageRoot({ moduleUrl: import.meta.url }),
     ]);
     if (
       trial?.v === 2 &&

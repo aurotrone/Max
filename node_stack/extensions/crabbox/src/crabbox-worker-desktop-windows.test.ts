@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { runInNewContext } from "node:vm";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createCrabboxWindowsDesktopNodeLauncher,
@@ -15,10 +15,10 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const nodePath = String.raw`C:\Program Files\nodejs\node.exe`;
 const options = {
   nodePath,
-  nodeArgs: [String.raw`C:\Users\crabbox\runtime\aurotrone.mjs`, "connect", "--ephemeral"],
+  nodeArgs: [String.raw`C:\Users\crabbox\runtime\max.mjs`, "connect", "--ephemeral"],
   cwd: String.raw`C:\Users\crabbox\runtime`,
-  stateDir: String.raw`C:\Users\crabbox\.aurotrone\cloud-workers\cbx_fixture`,
-  logPath: String.raw`C:\Users\crabbox\.aurotrone\cloud-workers\cbx_fixture\node.log`,
+  stateDir: String.raw`C:\Users\crabbox\.max\cloud-workers\cbx_fixture`,
+  logPath: String.raw`C:\Users\crabbox\.max\cloud-workers\cbx_fixture\node.log`,
 };
 const identity = {
   pid: 412,
@@ -31,7 +31,7 @@ const setup = createCrabboxWindowsDesktopSetup("cbx_fixture", "c3ludGhldGlj");
 function launcher(result: { status: number; stdout?: string; stderr?: string }) {
   let source = "";
   const mockFs = {
-    mkdtempSync: () => String.raw`C:\Users\crabbox\AppData\Local\Temp\aurotrone-desktop-fixture`,
+    mkdtempSync: () => String.raw`C:\Users\crabbox\AppData\Local\Temp\max-desktop-fixture`,
     writeFileSync: (_file: string, value: string) => {
       source = value;
     },
@@ -95,7 +95,7 @@ describe("Windows desktop node service handoff", () => {
     expect(openLog).toHaveBeenCalledWith(requested.logPath, "a");
     expect(spawnNode).toHaveBeenCalledExactlyOnceWith(requested.nodePath, requested.nodeArgs, {
       cwd: requested.cwd,
-      env: { AUROTRONE_STATE_DIR: requested.stateDir },
+      env: { MAX_STATE_DIR: requested.stateDir },
       detached: true,
       windowsHide: true,
       stdio: ["ignore", 11, 11],
@@ -193,7 +193,7 @@ if(-not $expression){throw 'Setup did not install a browser launcher'}
 $browserExecutable=$fixture.browser
 $source=& ([scriptblock]::Create('return '+$expression))
 # Map only the lease-owned filesystem root; execute the installed script unchanged otherwise.
-$source=$source.Replace('C:\ProgramData\Aurotrone\cloud-workers\cbx_fixture\desktop\browser-profile',(Join-Path $fixture.root 'profile data'))
+$source=$source.Replace('C:\ProgramData\Max\cloud-workers\cbx_fixture\desktop\browser-profile',(Join-Path $fixture.root 'profile data'))
 $launcher=Join-Path $fixture.root 'browser.ps1'
 [IO.File]::WriteAllText($launcher,$source)
 $env:BROWSER=$fixture.browser
@@ -276,7 +276,7 @@ $global:serviceProcess=[pscustomobject]@{ ProcessId=400; CreationDate=$birth; Ex
 $global:service=[pscustomobject]@{ Status='Stopped'; ServiceHandle=[pscustomobject]@{} }
 $global:service.ServiceHandle | Add-Member ScriptMethod DangerousGetHandle { return [IntPtr]::Zero }
 $global:service | Add-Member ScriptMethod Stop { $global:stops++; $this.Status='Stopped' }
-$global:service | Add-Member ScriptMethod WaitForStatus { if($fixture.scenario -eq 'session-after-stop') { [AurotroneActiveSession]::Session=3 } }
+$global:service | Add-Member ScriptMethod WaitForStatus { if($fixture.scenario -eq 'session-after-stop') { [MaxActiveSession]::Session=3 } }
 $settings=@{ UseVncAuthentication=1; UseControlAuthentication=1; RfbPort=5900; AcceptRfbConnections=1; AllowLoopback=1; LoopbackOnly=1; AcceptHttpConnections=0; UseD3D=0; UseMirrorDriver=0; RemoveWallpaper=0; Password=[byte[]](1..8); ControlPassword=[byte[]](8..1) }
 foreach($name in $settings.Keys) { $global:registry[$name]=$settings[$name] }
 if ($fixture.scenario -in @('launch','launcher-command-whitespace','fresh-listener-appeared','cancel-launch','cancel-during-discovery','service-birth-change','account-before-stop','session-after-stop','account-after-discovery')) { $global:app=$null; $global:service.Status='Running'; $global:registry=@{} }
@@ -286,14 +286,14 @@ switch ($fixture.scenario) {
   'wrong-arguments' { $global:app.CommandLine+=' -service' }
   'changed-settings' { $global:registry.UseD3D=1 }
 }
-if (-not ('AurotroneActiveSession' -as [type])) { Add-Type @'
-public static class AurotroneActiveSession { public static int Session=2; public static string Sid="S-1-5-21-1001"; public static int Get() { return Session; } public static string UserSid(int session) { return Sid; } }
-public static class AurotroneVncService { public static uint ProcessId(System.IntPtr service) { return 400; } }
-public static class AurotroneWallpaper { public static bool SystemParametersInfo(uint a,uint b,string c,uint d) { return true; } }
+if (-not ('MaxActiveSession' -as [type])) { Add-Type @'
+public static class MaxActiveSession { public static int Session=2; public static string Sid="S-1-5-21-1001"; public static int Get() { return Session; } public static string UserSid(int session) { return Sid; } }
+public static class MaxVncService { public static uint ProcessId(System.IntPtr service) { return 400; } }
+public static class MaxWallpaper { public static bool SystemParametersInfo(uint a,uint b,string c,uint d) { return true; } }
 '@
 }
-[AurotroneActiveSession]::Session=2
-[AurotroneActiveSession]::Sid=$sid
+[MaxActiveSession]::Session=2
+[MaxActiveSession]::Sid=$sid
 function Get-Service { param($Name) if($Name -eq 'tvnserver') { return $global:service }; return [pscustomobject]@{Status='Running'} }
 function Set-Service { $global:configures++ }
 function Get-CimInstance {
@@ -301,7 +301,7 @@ function Get-CimInstance {
   if($Filter -eq 'ProcessId=400') {
     $global:reads++
     if($fixture.scenario -eq 'service-birth-change' -and $global:reads -gt 1) { $global:serviceProcess.CreationDate=$birth.AddSeconds(1) }
-    if($fixture.scenario -eq 'account-before-stop' -and $global:reads -gt 1) { [AurotroneActiveSession]::Sid='S-1-5-21-2001' }
+    if($fixture.scenario -eq 'account-before-stop' -and $global:reads -gt 1) { [MaxActiveSession]::Sid='S-1-5-21-2001' }
     return $global:serviceProcess
   }
   if($global:app -and $Filter -eq ('ProcessId='+$global:app.ProcessId)) { return $global:app }
@@ -312,7 +312,7 @@ function Get-NetTCPConnection {
   param($LocalPort,$State,$ErrorAction)
   if ($LocalPort -ne 5900 -or $State -ne 'Listen') { throw 'Unexpected listener inspection' }
   if($fixture.scenario -eq 'cancel-during-discovery' -and $ResultPath) { [IO.File]::WriteAllText(($ResultPath+'.cancel'),'cancelled') }
-  if($fixture.scenario -eq 'account-after-discovery' -and $global:service.Status -eq 'Stopped') { [AurotroneActiveSession]::Sid='S-1-5-21-2001' }
+  if($fixture.scenario -eq 'account-after-discovery' -and $global:service.Status -eq 'Stopped') { [MaxActiveSession]::Sid='S-1-5-21-2001' }
   if($global:service.Status -eq 'Running') { return [pscustomobject]@{LocalAddress='0.0.0.0';OwningProcess=400} }
   if($global:app) { return [pscustomobject]@{ LocalAddress=$(if($fixture.scenario -eq 'public-listener'){'0.0.0.0'}else{'127.0.0.1'}); OwningProcess=$global:app.ProcessId } }
 }
@@ -377,7 +377,7 @@ function Start-Process {
   return $child
 }
 function Stop-Process { $global:kills++; $global:app=$null }
-$source=$fixture.setup.Replace('C:\ProgramData\Aurotrone\cloud-workers\cbx_fixture\desktop',(Join-Path $fixture.root 'desktop')).Replace('C:\ProgramData\crabbox',$fixture.root)
+$source=$fixture.setup.Replace('C:\ProgramData\Max\cloud-workers\cbx_fixture\desktop',(Join-Path $fixture.root 'desktop')).Replace('C:\ProgramData\crabbox',$fixture.root)
 $source=$source.Replace('[Security.Principal.WindowsIdentity]::GetCurrent().User.Value',('$sid')).Replace('[Diagnostics.Process]::GetCurrentProcess().SessionId','2')
 $setup=Join-Path $fixture.root 'setup.ps1'
 [IO.File]::WriteAllText($setup,$source)

@@ -6,8 +6,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveSessionSqliteMigrationRunsDir } from "../infra/session-sqlite-migration-manifest.js";
 import { createUpdateRun, finishUpdateRun } from "../infra/update-run-ledger.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { resolvePrefix, writeTrial, type Trial } from "../update/store.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { retireSessionSqliteRecovery } from "./doctor-session-sqlite-retirement.js";
@@ -105,23 +105,23 @@ async function storedInstall(
     clock.mockReturnValue(now + 60_000);
     later = createUpdateRun({ trigger: "cli" }, { env }).runId;
   }
-  await closeAurotroneStateDatabaseAsync();
-  const destinations = ["main", "aurotrone"].map((agent) =>
-    path.join(stateDir, "agents", agent, "agent", "aurotrone-agent.sqlite"),
+  await closeMaxStateDatabaseAsync();
+  const destinations = ["main", "max"].map((agent) =>
+    path.join(stateDir, "agents", agent, "agent", "max-agent.sqlite"),
   );
   for (const file of destinations) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     using database = new DatabaseSync(file);
     database.exec("CREATE TABLE migrated(value TEXT); INSERT INTO migrated VALUES ('migrated')");
   }
-  destinations.push(resolveAurotroneStateSqlitePath(env));
+  destinations.push(resolveMaxStateSqlitePath(env));
   record(destinations, new Date(now).toISOString());
   for (const file of destinations.slice(0, 2)) {
     using database = new DatabaseSync(file);
     database.exec("CREATE TABLE later(value TEXT); INSERT INTO later VALUES ('x')");
   }
   finishUpdateRun(later, { status: "succeeded" }, { env });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const preview = await inspectSessionSqliteRecovery({ cfg: {}, env });
   seePreview(preview);
   return await retireSessionSqliteRecovery({
@@ -278,8 +278,8 @@ async function previewAfterAppTrial(
   trial: Pick<Trial, "phase" | "outcome"> & { offsetMs: number },
 ) {
   const completedAt = Date.now();
-  const destinations = ["main", "aurotrone"].map((agent) =>
-    path.join(stateDir, "agents", agent, "agent", "aurotrone-agent.sqlite"),
+  const destinations = ["main", "max"].map((agent) =>
+    path.join(stateDir, "agents", agent, "agent", "max-agent.sqlite"),
   );
   for (const file of destinations) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -292,8 +292,8 @@ async function previewAfterAppTrial(
     {
       v: 2,
       runId: randomUUID(),
-      target: "releases/next/aurotrone",
-      previous: "releases/current/aurotrone",
+      target: "releases/next/max",
+      previous: "releases/current/max",
       version: "2026.12.12",
       createdAt: completedAt + offsetMs,
       attempts: 1,

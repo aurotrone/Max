@@ -1,8 +1,8 @@
 import { expect, it, vi } from "vitest";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../../state/aurotrone-state-db-readonly.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
+import { withMaxStateDatabaseReadSnapshot } from "../../state/max-state-db-readonly.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import * as stateWorker from "../../state/max-state-worker-store.js";
 import { buildAcpDatabaseSessionKey } from "../runtime/session-meta-keys.js";
 import {
   readAcpSessionEntryAsync,
@@ -36,10 +36,10 @@ it.each([
         const actorResult = Promise.allSettled([f.manager.getSessionStatus(f.target)]);
         await actorGate.reached(actorResult);
         const mutationGate = createGate("Cancellation ended before mutation gate.");
-        const original = stateWorker.runAurotroneStateWorkerOperation;
+        const original = stateWorker.runMaxStateWorkerOperation;
         let paused = false;
         const intercepted = vi
-          .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+          .spyOn(stateWorker, "runMaxStateWorkerOperation")
           .mockImplementation((context, operation, options) =>
             original(
               context,
@@ -68,7 +68,7 @@ it.each([
         };
         const result =
           readScope === "snapshot"
-            ? withAurotroneStateDatabaseReadSnapshot(runCancellation, { env: f.state.env })
+            ? withMaxStateDatabaseReadSnapshot(runCancellation, { env: f.state.env })
             : runCancellation();
         try {
           await mutationGate.reached(result);
@@ -92,7 +92,7 @@ it.each([
           }
           mutationGate.open();
           const settled = await result;
-          const signals = openAurotroneStateDatabase({ env: f.state.env })
+          const signals = openMaxStateDatabase({ env: f.state.env })
             .db.prepare("SELECT kind FROM session_state_events WHERE run_id = ?")
             .all("incognito-parity");
           expect(signals).toEqual(change === "same-binding" ? [{ kind: "run_failed" }] : []);

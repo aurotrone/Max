@@ -5,8 +5,8 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { listDirectoryTreeStrictSync } from "../src/infra/directory-walk.js";
-import { readHistoricalStateCorpusManifest } from "../src/state/aurotrone-historical-imports.test-support.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { readHistoricalStateCorpusManifest } from "../src/state/max-historical-imports.test-support.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 
 const corpusDir = fileURLToPath(new URL("./fixtures/state-corpus-populated/", import.meta.url));
 
@@ -24,7 +24,7 @@ function restoreCorpusDeviceKeys(stateDir: string): void {
     const text = fs.readFileSync(deviceJson, "utf8");
     fs.writeFileSync(deviceJson, text.replaceAll(" PRIVATE_KEY-----", " PRIVATE KEY-----"));
   }
-  const stateDb = path.join(stateDir, "state", "aurotrone.sqlite");
+  const stateDb = path.join(stateDir, "state", "max.sqlite");
   const db = new DatabaseSync(stateDb);
   try {
     if (db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'device_identities'").get()) {
@@ -45,7 +45,7 @@ function sqliteFiles(root: string): string[] {
       ({ dirent, relativePath }) =>
         dirent.isFile() &&
         !relativePath.startsWith("tmp") &&
-        /(?:aurotrone|aurotrone-agent)\.sqlite(-wal)?$/u.test(dirent.name),
+        /(?:max|max-agent)\.sqlite(-wal)?$/u.test(dirent.name),
     )
     .map(({ relativePath }) => path.join(root, relativePath));
 }
@@ -102,7 +102,7 @@ const cases = [
   { release: "2026.10.10" },
 ];
 
-type Instance = Awaited<ReturnType<typeof createAurotroneTestInstance>>;
+type Instance = Awaited<ReturnType<typeof createMaxTestInstance>>;
 
 function installCorpus(instance: Instance, release: string, gatewayOverride = {}): void {
   const generated = JSON.parse(fs.readFileSync(instance.configPath, "utf8"));
@@ -112,8 +112,8 @@ function installCorpus(instance: Instance, release: string, gatewayOverride = {}
   });
   restoreCorpusDeviceKeys(instance.stateDir);
   const corpus = fs
-    .readFileSync(path.join(instance.stateDir, "aurotrone.json"), "utf8")
-    .replaceAll("/home/fixture/.aurotrone", instance.stateDir)
+    .readFileSync(path.join(instance.stateDir, "max.json"), "utf8")
+    .replaceAll("/home/fixture/.max", instance.stateDir)
     .replaceAll("/home/fixture", instance.homeDir);
   const config = JSON.parse(corpus);
   delete config.plugins?.entries?.["corpus-plugin"];
@@ -129,7 +129,7 @@ function installCorpus(instance: Instance, release: string, gatewayOverride = {}
 
 describe("Gateway start upgrades prior-release state in place", () => {
   it("a start refused for invalid config preserves state", async () => {
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "upgrade-refused",
       startTimeoutMs: 300_000,
     });
@@ -152,7 +152,7 @@ describe("Gateway start upgrades prior-release state in place", () => {
   it.each(cases)(
     "$release",
     async ({ release }) => {
-      const instance = await createAurotroneTestInstance({
+      const instance = await createMaxTestInstance({
         name: `upgrade-${release}`,
         startTimeoutMs: 300_000,
       });

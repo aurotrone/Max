@@ -9,8 +9,8 @@ import * as sqliteQueries from "../../infra/kysely-sync.js";
 import * as auditReaders from "../../infra/sqlite-audit-record-store.async.js";
 import { createSqliteAuditRecordStore } from "../../infra/sqlite-audit-record-store.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import * as stateReader from "../../state/aurotrone-state-db-readonly.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import * as stateReader from "../../state/max-state-db-readonly.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import {
   SYSTEM_AGENT_AUDIT_MAX_ENTRIES,
   SYSTEM_AGENT_AUDIT_SCOPE,
@@ -28,8 +28,8 @@ import type { GatewayRequestHandlerOptions } from "./types.js";
 
 function requestChanges(overrides: Partial<GatewayRequestHandlerOptions> = {}) {
   const respond = vi.fn();
-  const pending = systemChangesHandlers["aurotrone.changes.list"]!({
-    req: { type: "req", id: "changes", method: "aurotrone.changes.list" },
+  const pending = systemChangesHandlers["max.changes.list"]!({
+    req: { type: "req", id: "changes", method: "max.changes.list" },
     params: {},
     respond,
     client: null,
@@ -78,8 +78,8 @@ function createAuditStores(env: NodeJS.ProcessEnv) {
 function withAuditStores(
   run: (fixture: ReturnType<typeof createAuditStores> & { stateDir: string }) => Promise<void>,
 ) {
-  return withTestDir({ prefix: "aurotrone-system-changes-" }, (stateDir) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  return withTestDir({ prefix: "max-system-changes-" }, (stateDir) => {
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     return run({ ...createAuditStores(process.env), stateDir });
   });
 }
@@ -132,21 +132,21 @@ function seedOperation(
   );
 }
 
-describe("aurotrone.changes.list", () => {
+describe("max.changes.list", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   });
 
   it("does not disclose a delayed rejected read", async () => {
-    await withTestDir({ prefix: "aurotrone-system-changes-delayed-" }, async (stateDir) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    await withTestDir({ prefix: "max-system-changes-delayed-" }, async (stateDir) => {
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       const read =
         createDeferredCore<
-          Awaited<ReturnType<typeof stateReader.executeExistingAurotroneStateRead>>
+          Awaited<ReturnType<typeof stateReader.executeExistingMaxStateRead>>
         >();
-      vi.spyOn(stateReader, "executeExistingAurotroneStateRead")
+      vi.spyOn(stateReader, "executeExistingMaxStateRead")
         .mockReturnValueOnce(read.promise)
         .mockResolvedValue({
           ok: true,
@@ -214,7 +214,7 @@ describe("aurotrone.changes.list", () => {
         6_000,
       );
 
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       const queries = vi.spyOn(sqliteQueries, "executeSqliteQuerySync");
       const singleQueries = vi.spyOn(sqliteQueries, "executeSqliteQueryTakeFirstSync");
       const { respond, pending } = requestChanges({ params: { limit: 50 } });
@@ -264,7 +264,7 @@ describe("aurotrone.changes.list", () => {
             ts: new Date(Date.UTC(2026, 6, 18, 12) + at).toISOString(),
             previousHash: before,
             nextHash: after,
-            argv: ["node", "aurotrone", ...argv],
+            argv: ["node", "max", ...argv],
           }),
         );
       }

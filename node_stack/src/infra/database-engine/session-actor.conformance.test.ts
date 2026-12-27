@@ -14,9 +14,9 @@ import { createSessionActorFactory } from "../../config/sessions/session-actor-d
 import { collectSessionAdmissionReferences } from "../../config/sessions/session-history-eviction-candidates.js";
 import { readSessionTranscriptAnchorsAsync } from "../../config/sessions/session-transcript-anchor-read.js";
 import { createReadonlySessionHistoryReader } from "../../gateway/session-history-readonly-reader.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { closeAurotroneAgentDatabases } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { closeMaxAgentDatabases } from "../../state/max-agent-db-lifecycle.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import {
@@ -35,7 +35,7 @@ const revokeAtCommit = (message: string): SessionActorAuthority => ({
   },
 });
 const openMainDatabase = () =>
-  withEngineStoreAdmission(() => openAurotroneAgentDatabase({ agentId: "main" }));
+  withEngineStoreAdmission(() => openMaxAgentDatabase({ agentId: "main" }));
 
 describe
   .skipIf(!mixedAgentConnection)
@@ -90,20 +90,20 @@ describe
             },
           },
         ],
-        ["hidden-answer", "assistant", "Internal answer", { __aurotrone: { runId: "worker-run" } }],
-        ["other-steer", "user", "Another run", { __aurotrone: { steerTargetRunId: "other-run" } }],
-        ["still-hidden", "assistant", "Still internal", { __aurotrone: { runId: "worker-run" } }],
+        ["hidden-answer", "assistant", "Internal answer", { __max: { runId: "worker-run" } }],
+        ["other-steer", "user", "Another run", { __max: { steerTargetRunId: "other-run" } }],
+        ["still-hidden", "assistant", "Still internal", { __max: { runId: "worker-run" } }],
         [
           "human-steer",
           "user",
           "Show progress",
-          { __aurotrone: { steerTargetRunId: "worker-run" } },
+          { __max: { steerTargetRunId: "worker-run" } },
         ],
         [
           "visible-answer",
           "assistant",
           "Visible progress",
-          { __aurotrone: { runId: "worker-run" } },
+          { __max: { runId: "worker-run" } },
         ],
       ];
       await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1 });
@@ -129,10 +129,10 @@ describe
           }),
         ).toBe(true);
         await waitForSessionTranscriptProjection(scope);
-        withEngineStoreAdmission(() => closeAurotroneAgentDatabases(pair.root));
+        withEngineStoreAdmission(() => closeMaxAgentDatabases(pair.root));
         await cleanupSessionStateForTest({ stateDir: pair.root });
         withEngineStoreAdmission(() => {
-          openAurotroneAgentDatabase({ agentId: "main" });
+          openMaxAgentDatabase({ agentId: "main" });
           const reader = createReadonlySessionHistoryReader({
             transcript: { ...scope, sessionFile: scope.sessionKey },
             database: { agentId: scope.agentId, path: scope.storePath },
@@ -157,11 +157,11 @@ describe
       const sessionId = "actor-conformance";
       const readRows = () =>
         withEngineStoreAdmission(() =>
-          readTranscriptEventRows(openAurotroneAgentDatabase(options), sessionId),
+          readTranscriptEventRows(openMaxAgentDatabase(options), sessionId),
         );
       const acquire = async () => {
-        const database = withEngineStoreAdmission(() => openAurotroneAgentDatabase(options));
-        const identity = readAurotroneAgentDatabaseIdentity(database);
+        const database = withEngineStoreAdmission(() => openMaxAgentDatabase(options));
+        const identity = readMaxAgentDatabaseIdentity(database);
         assert(typeof identity.identity === "string");
         const actor = await createSessionActorFactory({
           ...options,
@@ -351,10 +351,10 @@ describe
                     id: "runtime-context",
                     parentId: "initial-thinking",
                     timestamp: "1970-01-01T00:00:00.004Z",
-                    customType: "aurotrone.runtime-context",
+                    customType: "max.runtime-context",
                     content: "Synthetic runtime context",
                     display: false,
-                    details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
+                    details: { source: "max-runtime-context", runtimeContextCarrier: true },
                   }),
                   options: { appendIntent: "active-branch" },
                 },
@@ -384,7 +384,7 @@ describe
         expect(transcript.append?.modelPromptProjection?.result.message).toMatchObject({
           role: "user",
           content: "first input",
-          __aurotrone: { modelPromptProjection: { version: 1, text: "Captured input" } },
+          __max: { modelPromptProjection: { version: 1, text: "Captured input" } },
         });
         expect(transcript.appendedEvents?.map(({ event }) => event)).toMatchObject([
           { id: "runtime-context", parentId: "initial-thinking" },
@@ -401,7 +401,7 @@ describe
       } finally {
         await first.actor.release();
       }
-      withEngineStoreAdmission(() => closeAurotroneAgentDatabases(pair.root));
+      withEngineStoreAdmission(() => closeMaxAgentDatabases(pair.root));
       await cleanupSessionStateForTest({ stateDir: pair.root });
 
       const reopened = await acquire();
@@ -415,7 +415,7 @@ describe
             message: {
               role: "user",
               content: "first input",
-              __aurotrone: {
+              __max: {
                 modelPromptProjection: { version: 1, text: "Captured input" },
               },
             },

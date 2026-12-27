@@ -1,17 +1,17 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createPluginRuntimeMock,
   resetPluginRuntimeStateForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCodexSessionCatalogControl } from "../session-catalog-control.js";
 import { CodexAppServerClient } from "./client.js";
@@ -44,7 +44,7 @@ const boundary = {
   lastRetainedTurnId: "turn-1",
 } as const;
 
-vi.mock("aurotrone/plugin-sdk/session-catalog", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/session-catalog", async (importOriginal) => ({
   ...(await importOriginal()),
   deleteSessionUpstreamLinkAsync: linkMocks.delete,
   upsertSessionUpstreamLinkAsync: linkMocks.upsert,
@@ -101,7 +101,7 @@ function sourceBinding(overrides: Partial<CodexAppServerThreadBinding> = {}) {
 let stateDir: string;
 beforeEach(() => {
   stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "codex-fork-owner-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   controls = forkControl();
   bindingStore = createCodexTestBindingStore();
   runtime = createPluginRuntimeMock();
@@ -112,10 +112,10 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   resetPluginRuntimeStateForTest();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();

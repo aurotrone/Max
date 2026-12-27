@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { createSqliteLifecycleAggregateError } from "../../infra/sqlite-lifecycle-errors.js";
 import { retainSqliteWorkerErrorCode } from "../../infra/sqlite-worker-contract.js";
@@ -12,18 +12,18 @@ import {
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
 import { getChildLogger } from "../../logging/logger.js";
 import { assertAgentSessionWriteAdmission } from "../../sessions/session-agent-work-admission.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db-contract.js";
 import type {
   AgentDatabaseGenerationClaim,
   AgentDatabaseRequestExecutionSource,
-} from "../../state/aurotrone-agent-execution-admission-contract.js";
+} from "../../state/max-agent-execution-admission-contract.js";
 import type {
   AgentDatabaseExecutionScope,
   AgentDatabaseOperations,
-  AurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution-contract.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+  MaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution-contract.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
 import type { captureNativeSessionWorkerDeletion } from "./session-accessor.sqlite-deletion.js";
 import {
   retainSessionEntryWorkerPublication,
@@ -47,10 +47,10 @@ import {
 } from "./session-source-authority.js";
 import { throwSessionWorkerOutcomeUnknown } from "./session-worker-receipt.js";
 
-type ReplacementDatabaseOptions = AurotroneAgentDatabaseOptions & { path: string };
+type ReplacementDatabaseOptions = MaxAgentDatabaseOptions & { path: string };
 
 export type SessionEntryWorkerPreparation = (
-  execution: AurotroneAgentDatabaseExecution,
+  execution: MaxAgentDatabaseExecution,
   source: AgentDatabaseRequestExecutionSource,
 ) => {
   prepare: () => Promise<void>;
@@ -62,7 +62,7 @@ export async function withSessionEntryWorker<T>(
   databaseIdentity: string | undefined,
   assertCurrent: () => void,
   run: (
-    execution: AurotroneAgentDatabaseExecution,
+    execution: MaxAgentDatabaseExecution,
     source: AgentDatabaseRequestExecutionSource,
     context: SessionEntryCommitContext,
   ) => Promise<T>,
@@ -71,7 +71,7 @@ export async function withSessionEntryWorker<T>(
     retained: RetainedWorkerTransactionAdmission,
     facts: unknown,
   ) => void,
-  retainedExecution?: AurotroneAgentDatabaseExecution,
+  retainedExecution?: MaxAgentDatabaseExecution,
   signal?: AbortSignal,
   prepare?: SessionEntryWorkerPreparation,
   onTransaction?: (facts: unknown) => void,
@@ -88,8 +88,8 @@ export async function withSessionEntryWorker<T>(
   workspaceEvidence?: AgentDatabaseRequestExecutionSource["workspaceEvidence"],
   readCustody?: AgentDatabaseRequestExecutionSource["readCustody"],
 ): Promise<T> {
-  let execution: AurotroneAgentDatabaseExecution;
-  let captured: Promise<Result<AurotroneAgentDatabaseExecution, unknown>>;
+  let execution: MaxAgentDatabaseExecution;
+  let captured: Promise<Result<MaxAgentDatabaseExecution, unknown>>;
   let env: SessionEntryCommitContext["env"];
   try {
     if (operationMode === "write") {
@@ -98,7 +98,7 @@ export async function withSessionEntryWorker<T>(
     env = Object.freeze({ ...(options.env ?? process.env) });
     captured = retainedExecution
       ? Promise.resolve(ok(retainedExecution))
-      : captureAurotroneAgentDatabaseExecutionAsync(
+      : captureMaxAgentDatabaseExecutionAsync(
           options,
           databaseIdentity
             ? {
@@ -245,7 +245,7 @@ export async function withSessionEntryWorker<T>(
   let outcome: Result<T, unknown>;
   try {
     if (operationMode === "write" && prepare) {
-      const opened = await runAurotroneAgentWorkerWrite(
+      const opened = await runMaxAgentWorkerWrite(
         options,
         async () => {
           await acquire();
@@ -265,13 +265,13 @@ export async function withSessionEntryWorker<T>(
     const value =
       operationMode === "prepared-read"
         ? await runPreparedRead()
-        : await runAurotroneAgentWorkerWrite(
+        : await runMaxAgentWorkerWrite(
             options,
             async () => {
               if (!prepare) {
                 await acquire();
               }
-              const writingExecution: AurotroneAgentDatabaseExecution = {
+              const writingExecution: MaxAgentDatabaseExecution = {
                 ...execution,
                 get fileIdentity() {
                   return execution.fileIdentity;
@@ -337,7 +337,7 @@ export async function withSessionEntryWorker<T>(
 export async function prepareSessionEntryReplacementDatabase(
   options: ReplacementDatabaseOptions,
   assertCurrent: () => void,
-  retainedExecution?: AurotroneAgentDatabaseExecution,
+  retainedExecution?: MaxAgentDatabaseExecution,
   followRegistration?: AgentDatabaseRequestExecutionSource["onRegistryChange"],
 ): Promise<void> {
   const prepared = retainedExecution?.capturePreparedGenerationClaim();
@@ -380,7 +380,7 @@ export async function runSessionEntryWorkerMutation<T>(
   executionOptions: {
     workspaceEvidence?: AgentDatabaseRequestExecutionSource["workspaceEvidence"];
     readCustody?: AgentDatabaseRequestExecutionSource["readCustody"];
-    retainedExecution?: AurotroneAgentDatabaseExecution;
+    retainedExecution?: MaxAgentDatabaseExecution;
     signal?: AbortSignal;
     prepare?: SessionEntryWorkerPreparation;
     onTransaction?: (facts: unknown) => void;
@@ -546,7 +546,7 @@ export async function commitSessionEntryReplacementsInWorker(
   input: AgentDatabaseOperations["session.entries.replace"]["input"],
   assertCurrent: SessionSourceAssertion,
   lifecycle: Omit<SessionEntryWorkerLifecycle, "onResult">,
-  retainedExecution?: AurotroneAgentDatabaseExecution,
+  retainedExecution?: MaxAgentDatabaseExecution,
   nativeDeletion?: ReturnType<typeof captureNativeSessionWorkerDeletion>,
 ): Promise<SessionEntryReplacementCandidate["result"]> {
   const source = await prepareSessionSourceAuthority(assertCurrent);

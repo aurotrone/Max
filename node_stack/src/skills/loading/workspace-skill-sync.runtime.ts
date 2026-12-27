@@ -1,9 +1,9 @@
 import fsp from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveSandboxPath } from "../../agents/sandbox-paths.js";
 import type { SandboxStateOwnerPath } from "../../agents/sandbox/state-owner-path.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { observeDiagnosticsTimelinePhases } from "../../infra/diagnostics-timeline.js";
 import { hasErrnoCode } from "../../infra/errno.js";
@@ -90,7 +90,7 @@ function resolveSyncedSkillsManifestKey(
 export async function syncWorkspaceSkills(params: {
   sourceWorkspaceDir: string;
   targetWorkspaceDir: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   skillFilter?: string[];
   agentId?: string;
   eligibility?: SkillEligibilityContext;
@@ -353,7 +353,7 @@ export async function syncWorkspaceSkills(params: {
           preservedDestinations.has(path.basename(destinationPath)) ||
           (foldedDestinationCounts.get(path.basename(destinationPath).toLowerCase()) ?? 0) > 1 ||
           pin ||
-          entry.skill.source === "aurotrone-library"
+          entry.skill.source === "max-library"
         ) {
           continue;
         }
@@ -459,7 +459,7 @@ export async function syncWorkspaceSkills(params: {
           }
         } catch (error) {
           assertCurrent?.();
-          if (entry.skill.source === "aurotrone-library") {
+          if (entry.skill.source === "max-library") {
             throw error;
           }
           const message = error instanceof Error ? error.message : JSON.stringify(error);

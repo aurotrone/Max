@@ -15,7 +15,7 @@ function transcript(phase: "happy" | "failure") {
 async function makeFixture(patch: Partial<QaSuiteRuntimeEnv> = {}) {
   const env = await fx.makeEnv({ runtimeId: "codex", runtimeSelection: "configured", ...patch });
   if (patch.runtimeSelection === "forced") {
-    env.gateway.runtimeEnv.AUROTRONE_QA_FORCE_RUNTIME = patch.runtimeId;
+    env.gateway.runtimeEnv.MAX_QA_FORCE_RUNTIME = patch.runtimeId;
   }
   await fx.writeRuntimeToolTranscripts(env, tool, transcript("happy"), transcript("failure"));
   return env;
@@ -25,9 +25,9 @@ afterAll(fx.cleanupRuntimeToolFixtureTempRoots);
 
 const config = fx.runtimeToolFixtureConfig(tool, {
   toolCoverage: {
-    bucket: "aurotrone-dynamic-integration",
-    expectedLayer: "aurotrone-dynamic",
-    capabilityLayer: "aurotrone-dynamic-searchable",
+    bucket: "max-dynamic-integration",
+    expectedLayer: "max-dynamic",
+    capabilityLayer: "max-dynamic-searchable",
     required: true,
   },
 });
@@ -39,13 +39,13 @@ it.each([
   { phase: "happy", catalog: {}, passes: true },
   { phase: "happy", catalog: { toolIds: [] }, passes: false },
   { phase: "failure", catalog: { toolIds: [] }, passes: false },
-  { phase: "happy", catalog: { toolIds: ["aurotrone:core:read"] }, passes: false },
+  { phase: "happy", catalog: { toolIds: ["max:core:read"] }, passes: false },
   { phase: "happy", catalog: { runId: "earlier-run" }, passes: false },
   { phase: "happy", catalog: { seq: 3 }, passes: false },
 ])(
   "requires delivered catalog discovery before the same target call: $phase/$catalog",
   async ({ phase: checkedPhase, catalog, passes }) => {
-    const env = await makeFixture({ runtimeId: "aurotrone", runtimeSelection: "forced" });
+    const env = await makeFixture({ runtimeId: "max", runtimeSelection: "forced" });
     for (const phase of ["happy", "failure"] as const) {
       fx.writeToolSearchDiscoveryEvidence(env, tool, phase, undefined, {
         catalog: phase === checkedPhase ? catalog : {},
@@ -104,9 +104,9 @@ it("requires linked discovery receipts for configured live searchable Codex tool
 
 it.each([
   { runtimeId: "codex", runtimeSelection: "forced" },
-  { runtimeId: "aurotrone", runtimeSelection: "forced" },
-  { runtimeId: "aurotrone", runtimeSelection: "configured" },
-  { runtimeId: "aurotrone", runtimeSelection: undefined },
+  { runtimeId: "max", runtimeSelection: "forced" },
+  { runtimeId: "max", runtimeSelection: "configured" },
+  { runtimeId: "max", runtimeSelection: undefined },
 ] as const)(
   "accepts shared searchable fixtures without Codex receipts in a direct cell ($runtimeId/$runtimeSelection)",
   async ({ runtimeId, runtimeSelection }) => {

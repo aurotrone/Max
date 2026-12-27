@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import type { GatewaySessionRow } from "../../api/types.ts";
@@ -114,7 +114,7 @@ async function mountSessionDraft(agents = [{ id: "main", name: "Assistant" }]) {
   await context.agents.ensureList();
   await context.sessions.refresh({ agentId: "main", force: true });
   const provider = createApplicationContextProvider(context);
-  const page = document.createElement("aurotrone-new-session-page") as PageHost;
+  const page = document.createElement("max-new-session-page") as PageHost;
   page.data = routeData("main");
   provider.append(page);
   document.body.append(provider);
@@ -129,7 +129,7 @@ async function mountSessionDraft(agents = [{ id: "main", name: "Assistant" }]) {
   await waitForSolid(() =>
     expect(page.querySelector("[data-chat-model-select]")?.textContent).toContain("Initial model"),
   );
-  const pet = () => page.querySelector<HTMLElement & LobsterPetProps>("aurotrone-lobster-pet");
+  const pet = () => page.querySelector<HTMLElement & LobsterPetProps>("max-lobster-pet");
   await waitForSolid(() => expect(pet()).not.toBeNull());
   const describe = async (next: GatewaySessionRow) => {
     described = next;
@@ -153,7 +153,7 @@ it("retains the welcome agent selector across draft publications and removes it 
     { id: "main", name: "Assistant" },
     { id: "research", name: "Research" },
   ]);
-  const selector = () => page.querySelector(".agent-chat__welcome-name aurotrone-agent-select");
+  const selector = () => page.querySelector(".agent-chat__welcome-name max-agent-select");
   await waitForSolid(() => expect(selector()).not.toBeNull());
   expect(renderSelector).toHaveBeenCalledOnce();
   const initial = selector();

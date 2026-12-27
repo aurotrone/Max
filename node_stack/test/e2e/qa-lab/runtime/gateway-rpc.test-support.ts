@@ -19,7 +19,7 @@ export async function withRpcGateway(
   },
   run: (client: Started["client"], workspace: string) => Promise<void>,
 ) {
-  const stateDir = path.join(home, ".aurotrone");
+  const stateDir = path.join(home, ".max");
   const workspace = path.join(home, "workspace");
   const bundledPlugins = path.join(home, "empty-bundled-plugins");
   await Promise.all(
@@ -31,11 +31,11 @@ export async function withRpcGateway(
       ...isolatedGatewayEnv,
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: undefined,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPlugins,
-      AUROTRONE_SKIP_PROVIDERS: options.skipProviders ? "1" : undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: bundledPlugins,
+      MAX_SKIP_PROVIDERS: options.skipProviders ? "1" : undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
     },
     async () => {
       const token = `${options.name}-${process.pid}`;
@@ -47,7 +47,7 @@ export async function withRpcGateway(
             ...options.config?.(workspace),
             gateway: { auth: { mode: "token", token } },
           },
-          configPath: path.join(stateDir, "aurotrone.json"),
+          configPath: path.join(stateDir, "max.json"),
           token,
           clientDisplayName: `${options.name}-reader`,
         });

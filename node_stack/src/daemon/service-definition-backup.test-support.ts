@@ -45,12 +45,12 @@ async function fixture(
   const env: GatewayServiceEnv = {
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    ...(platform === "win32" ? { AUROTRONE_GATEWAY_PORT: "18789" } : {}),
-    AUROTRONE_SYSTEMD_UNIT: "aurotrone-owned",
-    AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.receipt-fixture",
+    MAX_STATE_DIR: path.join(root, "state"),
+    ...(platform === "win32" ? { MAX_GATEWAY_PORT: "18789" } : {}),
+    MAX_SYSTEMD_UNIT: "max-owned",
+    MAX_LAUNCHD_LABEL: "ai.max.receipt-fixture",
     USERNAME: "operator",
-    AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
+    MAX_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
   };
   await seedCompletedRuntimePinMigration(env);
   vi.spyOn(process, "platform", "get").mockReturnValue(platform);
@@ -78,7 +78,7 @@ async function fixture(
     programArguments: ["/usr/bin/node", "/old/index.js", "gateway"],
     sourcePath,
     definitionPaths: [sourcePath],
-    environment: { AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR! },
+    environment: { MAX_STATE_DIR: env.MAX_STATE_DIR! },
   };
   native.command.mockResolvedValue(command);
   const original =
@@ -91,7 +91,7 @@ async function fixture(
   const files = [
     sourcePath,
     ...(platform === "linux"
-      ? [path.join(env.AUROTRONE_STATE_DIR!, "gateway.systemd.env")]
+      ? [path.join(env.MAX_STATE_DIR!, "gateway.systemd.env")]
       : platform === "darwin"
         ? [
             resolveLaunchAgentEnvFilePath(env, resolveLaunchAgentLabel(env)),
@@ -145,7 +145,7 @@ async function fixture(
     const args = {
       env,
       programArguments: ["/usr/bin/node", "/new/index.js", "gateway"],
-      environment: { AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR, OPERATOR_SETTING: "new-value" },
+      environment: { MAX_STATE_DIR: env.MAX_STATE_DIR, OPERATOR_SETTING: "new-value" },
       stdout: new PassThrough(),
       definitionTransaction: hooks,
     };

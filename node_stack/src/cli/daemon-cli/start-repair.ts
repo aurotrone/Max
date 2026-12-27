@@ -8,7 +8,7 @@ import {
   resolveGatewayPort,
   resolveStateDir,
 } from "../../config/paths.js";
-import { AUROTRONE_WRAPPER_ENV_KEY, resolveAurotroneWrapperPath } from "../../daemon/program-args.js";
+import { MAX_WRAPPER_ENV_KEY, resolveMaxWrapperPath } from "../../daemon/program-args.js";
 import {
   resolveBunRuntimeInfo,
   resolvePinnedDaemonRuntimePath,
@@ -60,11 +60,11 @@ type GatewayServiceRepairResult<TResult extends "restarted" | "started"> = {
 const GATEWAY_TARGET_ENV_KEYS = [
   "HOME",
   "USERPROFILE",
-  "AUROTRONE_HOME",
-  "AUROTRONE_PROFILE",
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_GATEWAY_PORT",
+  "MAX_HOME",
+  "MAX_PROFILE",
+  "MAX_STATE_DIR",
+  "MAX_CONFIG_PATH",
+  "MAX_GATEWAY_PORT",
 ] as const;
 
 function resolveInstalledGatewayTargetEnvironment(
@@ -92,14 +92,14 @@ function assertGatewayRepairTargetMatches(params: {
   installedPort: number | null;
 }): number {
   const installedEnv = resolveInstalledGatewayTargetEnvironment(params.existingEnvironment);
-  const installedStateOverride = installedEnv.AUROTRONE_STATE_DIR?.trim();
+  const installedStateOverride = installedEnv.MAX_STATE_DIR?.trim();
   const installedHome =
-    installedEnv.AUROTRONE_HOME?.trim() ||
+    installedEnv.MAX_HOME?.trim() ||
     installedEnv.HOME?.trim() ||
     installedEnv.USERPROFILE?.trim();
   if (!installedStateOverride && !installedHome) {
     throw new Error(
-      `Refusing to repair the managed Gateway service because its installed state directory cannot be determined from the service definition. Run \`aurotrone gateway install --force\` to replace it intentionally.`,
+      `Refusing to repair the managed Gateway service because its installed state directory cannot be determined from the service definition. Run \`max gateway install --force\` to replace it intentionally.`,
     );
   }
   const installedStateDir = resolveStateDir(installedEnv);
@@ -115,8 +115,8 @@ function assertGatewayRepairTargetMatches(params: {
   const differences: Array<{ name: string; installed: string; ambient: string }> = [];
 
   for (const [name, installed, ambient] of [
-    ["AUROTRONE_STATE_DIR", installedStateDir, ambientStateDir],
-    ["AUROTRONE_CONFIG_PATH", installedConfigPath, ambientConfigPath],
+    ["MAX_STATE_DIR", installedStateDir, ambientStateDir],
+    ["MAX_CONFIG_PATH", installedConfigPath, ambientConfigPath],
   ] as const) {
     if (normalizeTargetPath(installed) !== normalizeTargetPath(ambient)) {
       differences.push({ name, installed, ambient });
@@ -140,7 +140,7 @@ function assertGatewayRepairTargetMatches(params: {
     )
     .join("\n");
   throw new Error(
-    `Refusing to repair the managed Gateway service because the current invocation targets a different Gateway:\n${details}\nRun \`aurotrone gateway ${params.action}\` with the installed state directory, config path, and port (or unset conflicting environment overrides). To retarget intentionally, run \`aurotrone gateway install --force\`.`,
+    `Refusing to repair the managed Gateway service because the current invocation targets a different Gateway:\n${details}\nRun \`max gateway ${params.action}\` with the installed state directory, config path, and port (or unset conflicting environment overrides). To retarget intentionally, run \`max gateway install --force\`.`,
   );
 }
 
@@ -191,7 +191,7 @@ export async function repairLoadedGatewayServiceForStart(
     env: process.env,
     existingServiceEnv: existingEnvironment,
   });
-  const wrapperPath = await resolveAurotroneWrapperPath(installEnv[AUROTRONE_WRAPPER_ENV_KEY]);
+  const wrapperPath = await resolveMaxWrapperPath(installEnv[MAX_WRAPPER_ENV_KEY]);
   const pinSnapshot = await withDaemonRuntimePinMigration(installEnv, () =>
     readDaemonRuntimePin({ kind: "gateway", env: installEnv }, params.state.command),
   );
@@ -342,7 +342,7 @@ export async function repairLoadedGatewayServiceForStart(
     message:
       params.action === "restart"
         ? "Gateway service definition repaired and restarted."
-        : "Gateway service definition repaired and started. Reopen the Control UI with `aurotrone dashboard` or copy a fresh auth URL with `aurotrone dashboard --no-open`.",
+        : "Gateway service definition repaired and started. Reopen the Control UI with `max dashboard` or copy a fresh auth URL with `max dashboard --no-open`.",
     warnings: warnings.length ? warnings : undefined,
     loaded,
     lifecycle,

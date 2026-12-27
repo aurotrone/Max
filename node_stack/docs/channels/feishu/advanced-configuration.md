@@ -70,7 +70,7 @@ media captions are sent as text/card chunks before the attachment.
 
 Feishu/Lark supports streaming replies via interactive cards (Card Kit streaming API). When enabled, the bot updates the card in real time as it generates text. Text written before a tool call remains in the same card when the assistant continues afterward.
 
-If Card Kit rejects the completed answer after accepting a streaming preview, Aurotrone sends the complete answer as a separate static reply instead of leaving only the preview.
+If Card Kit rejects the completed answer after accepting a streaming preview, Max sends the complete answer as a separate static reply instead of leaving only the preview.
 
 ```json5
 {
@@ -85,7 +85,7 @@ If Card Kit rejects the completed answer after accepting a streaming preview, Au
 }
 ```
 
-Set `streaming.mode: "off"` to send the completed reply without streaming updates; long replies still split at the message limits above. `renderMode: "raw"` (plain text instead of cards) also disables streaming cards. `streaming.block.enabled` is off by default; enable it only when you want completed assistant blocks flushed before the final reply. Legacy boolean `streaming` and the flat `blockStreaming` / `blockStreamingCoalesce` / `chunkMode` keys migrate to this nested shape via `aurotrone doctor --fix`.
+Set `streaming.mode: "off"` to send the completed reply without streaming updates; long replies still split at the message limits above. `renderMode: "raw"` (plain text instead of cards) also disables streaming cards. `streaming.block.enabled` is off by default; enable it only when you want completed assistant blocks flushed before the final reply. Legacy boolean `streaming` and the flat `blockStreaming` / `blockStreamingCoalesce` / `chunkMode` keys migrate to this nested shape via `max doctor --fix`.
 
 Replies with controls use native cards for command buttons and HTTP(S) links, including when streaming is off. The card carries the reply text; attachments remain separate messages. Unsupported controls and cards that exceed Feishu's size limits keep their full labels in a readable fallback. That fallback remains a separate message when a later reply streams. A final controls reply replaces an active streaming preview without sending the preview text again; error controls after a completed answer remain separate. If Feishu cannot delete or clear a replaced preview, delivery reports a failure and retains the original message receipt.
 
@@ -118,7 +118,7 @@ Reduce the number of Feishu/Lark API calls with two optional flags:
 | `"group_topic"`        | One session per topic thread; falls back to the group session    |
 | `"group_topic_sender"` | One session per (topic + sender); falls back to (group + sender) |
 
-For the topic scopes, native Feishu/Lark topic groups use the event `thread_id` (`omt_*`) as the topic session key. If a native topic starter event omits `thread_id`, Aurotrone hydrates it from Feishu before routing the turn. Normal group replies that Aurotrone turns into threads keep using the reply root message ID (`om_*`) so the first turn and follow-up turns stay in the same session.
+For the topic scopes, native Feishu/Lark topic groups use the event `thread_id` (`omt_*`) as the topic session key. If a native topic starter event omits `thread_id`, Max hydrates it from Feishu before routing the turn. Normal group replies that Max turns into threads keep using the reply root message ID (`om_*`) so the first turn and follow-up turns stay in the same session.
 
 Set `replyInThread: "enabled"` (top-level or per group) to make bot replies create or continue a Feishu topic thread instead of replying inline. `topicSessionMode` is the deprecated predecessor of `groupSessionScope`; prefer `groupSessionScope`.
 
@@ -178,7 +178,7 @@ Feishu/Lark supports ACP for DMs and group thread messages. Feishu/Lark ACP is t
             agent: "codex",
             backend: "acpx",
             mode: "persistent",
-            cwd: "/workspace/aurotrone",
+            cwd: "/workspace/max",
           },
         },
       },
@@ -230,7 +230,7 @@ Use `bindings` to route Feishu/Lark DMs or groups to different agents.
       systemAgent: { agentId: "main" },
     },
     entries: {
-      main: { workspace: "~/.aurotrone/workspace" },
+      main: { workspace: "~/.max/workspace" },
       "agent-a": { workspace: "/home/user/agent-a" },
       "agent-b": { workspace: "/home/user/agent-b" },
     },

@@ -1,11 +1,11 @@
-import { defaultLlmRuntime } from "@aurotrone/ai/internal/runtime";
+import { defaultLlmRuntime } from "@max/ai/internal/runtime";
 import { describe, expect, it, vi } from "vitest";
 import { bindStreamLlmRuntime } from "../../../llm/model-runtime-binding.js";
 import {
   attachModelProviderRuntimePluginHandle,
   type ProviderRuntimePluginHandle,
 } from "../../../plugins/provider-hook-runtime.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import {
   createAutoCompactionSettings,
   testModel,
@@ -22,7 +22,7 @@ describe("embedded attempt speed fallback", () => {
     [["default"], false],
     [["default", "priority", "ultrafast"], "ultrafast"],
   ])("sends Ultrafast to a route with tiers %j as %s", async (tiers, expected) => {
-    await withAurotroneTestState({ label: "speed-fallback" }, async (testState) => {
+    await withMaxTestState({ label: "speed-fallback" }, async (testState) => {
       const runtimeHandle: ProviderRuntimePluginHandle = {
         provider: "openai",
         plugin: { id: "openai", label: "OpenAI", auth: [] },

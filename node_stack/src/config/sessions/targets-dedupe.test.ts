@@ -1,9 +1,9 @@
 import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
-import * as databaseRegistry from "../../state/aurotrone-agent-db-registry-listing.js";
+import * as databaseRegistry from "../../state/max-agent-db-registry-listing.js";
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
 import { dedupeSessionStoreTargetsBySqliteTarget as dedupeTargets } from "./targets.js";
 
@@ -16,7 +16,7 @@ it(
       agentId: "main",
       storePath: path.join(home, `shared-${index}.sqlite`),
     }));
-    using readRegistry = vi.spyOn(databaseRegistry, "listAurotroneRegisteredAgentDatabases");
+    using readRegistry = vi.spyOn(databaseRegistry, "listMaxRegisteredAgentDatabases");
     expect(dedupeTargets(targets, { defaultAgentId: "main" })).toEqual(targets);
     expect(readRegistry).toHaveBeenCalledTimes(1);
   }),
@@ -25,7 +25,7 @@ it(
 it.runIf(process.platform !== "win32")(
   "leaves a sole canonical target's inspection to its consumer",
   inHome(async (home) => {
-    const stateDir = path.join(home, ".aurotrone");
+    const stateDir = path.join(home, ".max");
     const agentsDir = path.join(stateDir, "agents");
     await fs.mkdir(agentsDir, { recursive: true });
     await fs.symlink("one", path.join(agentsDir, "one"), "dir");
@@ -35,7 +35,7 @@ it.runIf(process.platform !== "win32")(
     };
     const options = {
       defaultAgentId: "one",
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
       registeredDatabases: [],
     };
     expect(dedupeTargets([target], options)).toEqual([target]);
@@ -45,7 +45,7 @@ it.runIf(process.platform !== "win32")(
 it.runIf(process.platform !== "win32")(
   "refreshes aliased SQLite locators between dedupe calls",
   inHome(async (home) => {
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(home, ".aurotrone") };
+    const env = { ...process.env, MAX_STATE_DIR: path.join(home, ".max") };
     const realDir = path.join(home, "real-stores");
     const aliasDir = path.join(home, "alias-stores");
     await fs.mkdir(realDir, { recursive: true });
@@ -97,7 +97,7 @@ it.runIf(process.platform !== "win32")(
 it(
   "prepares each SQLite identity once during one dedupe pass",
   inHome(async (home) => {
-    const root = path.join(realpathSync(home), ".aurotrone", "agents");
+    const root = path.join(realpathSync(home), ".max", "agents");
     const targets = await Promise.all(
       Array.from({ length: 29 }, async (_, index) => {
         const agentId = `agent-${index}`;
@@ -107,7 +107,7 @@ it(
       }),
     );
     const databasePaths = new Set(
-      targets.map(({ agentId }) => path.join(root, agentId, "agent", "aurotrone-agent.sqlite")),
+      targets.map(({ agentId }) => path.join(root, agentId, "agent", "max-agent.sqlite")),
     );
     using realpathNative = vi.spyOn(realpathSync, "native");
     expect(dedupeTargets([...targets, ...targets], { defaultAgentId: "agent-0" })).toEqual(targets);

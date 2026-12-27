@@ -2,7 +2,7 @@ import { lstat, realpath, rm } from "node:fs/promises";
 import path from "node:path";
 import { listAgentEntries } from "../agents/agent-scope-config.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { ignoreMissingPath } from "../infra/errno.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { resolveUserPath } from "../utils.js";
@@ -47,7 +47,7 @@ async function canonicalPath(target: string): Promise<string> {
 }
 
 async function configuredAgentWorkspaceCollisions(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   target: string,
 ): Promise<string[]> {
   const configured: Array<{ label: string; workspace: string | undefined }> = [
@@ -119,7 +119,7 @@ export const removedWorkspacesStateCheck: HealthCheck = {
         path: target,
         ...(collisions.length > 0
           ? {}
-          : { fixHint: "Run `aurotrone doctor --fix` to remove the stale plugin state." }),
+          : { fixHint: "Run `max doctor --fix` to remove the stale plugin state." }),
       },
     ];
   },

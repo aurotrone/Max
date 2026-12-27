@@ -1,4 +1,4 @@
-import type { RemoteShellSandboxHandle, SandboxBackendHandle } from "aurotrone/plugin-sdk/sandbox";
+import type { RemoteShellSandboxHandle, SandboxBackendHandle } from "max/plugin-sdk/sandbox";
 
 export type OpenShellFsBridgeContext = Parameters<
   NonNullable<SandboxBackendHandle["createFsBridge"]>

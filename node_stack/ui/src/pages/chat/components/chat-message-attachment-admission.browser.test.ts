@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { createDeferred } from "../../../../../test/helpers/promise.js";
@@ -33,7 +33,7 @@ function admissionHarness(label: string, body?: string, withSidebar = false) {
         kind: "document" as const,
         label,
         ...(body === undefined ? {} : { mimeType: "text/plain" }),
-        url: `/tmp/aurotrone/${crypto.randomUUID()}/${body !== undefined ? "text-chip.txt" : label}`,
+        url: `/tmp/max/${crypto.randomUUID()}/${body !== undefined ? "text-chip.txt" : label}`,
       },
     },
   ];

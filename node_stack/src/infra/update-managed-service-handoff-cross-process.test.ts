@@ -11,7 +11,7 @@ import {
   withinTest,
 } from "../../test/helpers/promise.js";
 import { getFileLockProcessStartTime, isPidAlive } from "../shared/pid-alive.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+import { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
 import { extractSqliteTableSchema } from "./sqlite-schema-sql.js";
 import {
   createManagedHandoffTempDirTracker,
@@ -55,9 +55,9 @@ vi.mock("../daemon/systemd-scope.js", async (importOriginal) => ({
 }));
 
 beforeEach(async () => {
-  const tmpDirOwner = await import("./tmp-aurotrone-dir.js");
-  vi.spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir").mockReturnValue(
-    tempDirs.make("aurotrone-handoff-coordinator-"),
+  const tmpDirOwner = await import("./tmp-max-dir.js");
+  vi.spyOn(tmpDirOwner, "resolvePreferredMaxTmpDir").mockReturnValue(
+    tempDirs.make("max-handoff-coordinator-"),
   );
   spawnMock.mockReset().mockImplementation(createReadyChild);
 });
@@ -91,7 +91,7 @@ async function startHandoff(
     restartDrainTimeoutMs: 300_000,
     parentPid: process.pid,
     execPath: "/usr/local/bin/node",
-    argv1: "/opt/aurotrone/aurotrone.mjs",
+    argv1: "/opt/max/Max.mjs",
     handoffId,
     meta: { handoffId },
     ...overrides,
@@ -109,11 +109,11 @@ function currentStartIdentity() {
 }
 
 async function prepareConcurrentHandoffHelper() {
-  const tmpDir = tempDirs.make("aurotrone-handoff-concurrent-test-");
+  const tmpDir = tempDirs.make("max-handoff-concurrent-test-");
   await startHandoff(tmpDir, "fixture-handoff", {
     timeoutMs: 1_800_000,
     restartDelayMs: 0,
-    env: { AUROTRONE_STATE_DIR: tmpDir },
+    env: { MAX_STATE_DIR: tmpDir },
   });
 
   const [, args] = spawnMock.mock.calls.at(-1) as unknown as [string, string[]];
@@ -210,7 +210,7 @@ function driveHandoffProtocol(
     return;
   }
   createInterface({ input: child.stdout }).on("line", (line) => {
-    if (line === "AUROTRONE_UPDATE_HANDOFF_READY") {
+    if (line === "MAX_UPDATE_HANDOFF_READY") {
       child.stdin?.write("park\n");
     } else if (line === "parked") {
       child.stdin?.write("commit\n");
@@ -228,12 +228,12 @@ describe("managed service update handoff cross-process lease", () => {
       child.stdout.write("HANDOFF_BUSY active-handoff\n");
       setImmediate(() => child.emit("exit", 0, null));
     });
-    const result = await startHandoff("/tmp/aurotrone", "replacement-handoff");
+    const result = await startHandoff("/tmp/max", "replacement-handoff");
 
     expect(result).toMatchObject({
       status: "joined",
       handoffId: "active-handoff",
-      command: "aurotrone update --yes",
+      command: "max update --yes",
     });
     expect(result).not.toHaveProperty("pid");
   });
@@ -251,7 +251,7 @@ describe("managed service update handoff cross-process lease", () => {
         await vi.importActual<typeof import("node:child_process")>("node:child_process");
       const { cancelManagedServiceUpdateHandoff, claimManagedServiceUpdateHandoff } =
         await import("./update-managed-service-handoff.js");
-      const tmpDir = tempDirs.make("aurotrone-handoff-scope-wrapper-");
+      const tmpDir = tempDirs.make("max-handoff-scope-wrapper-");
       const helperExitPath = path.join(tmpDir, "nested-helper-exited");
       const launcherPath = path.join(tmpDir, "systemd-run");
       await fs.writeFile(launcherPath, scopeWrapperSource(helperExitPath), { mode: 0o700 });
@@ -282,7 +282,7 @@ describe("managed service update handoff cross-process lease", () => {
           execPath: process.execPath,
           supervisor: "systemd",
           env: {
-            AUROTRONE_STATE_DIR: tmpDir,
+            MAX_STATE_DIR: tmpDir,
             PATH: `${tmpDir}${path.delimiter}${process.env.PATH ?? ""}`,
           },
         });
@@ -421,7 +421,7 @@ describe("managed service update handoff cross-process lease", () => {
       const result = await run(paramsPath);
 
       expect(result.code).toBe(1);
-      expect(result.stdout).not.toContain("AUROTRONE_UPDATE_HANDOFF_READY");
+      expect(result.stdout).not.toContain("MAX_UPDATE_HANDOFF_READY");
       await expect(pathExists(markerPath)).resolves.toBe(false);
       expect(readLease(params, "owner, payload_json, updated_at")).toEqual(
         invalidOwner
@@ -499,7 +499,7 @@ childProcess.spawnSync = function(command, args, options) {
     await fs.mkdir(path.dirname(stateDatabasePath), { recursive: true });
     {
       using stateDb = new DatabaseSync(stateDatabasePath);
-      stateDb.exec(extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, "gateway_restart_sentinel"));
+      stateDb.exec(extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, "gateway_restart_sentinel"));
       stateDb.exec(`
         CREATE TRIGGER reject_update_sentinel_write
         BEFORE INSERT ON gateway_restart_sentinel
@@ -511,7 +511,7 @@ childProcess.spawnSync = function(command, args, options) {
     let output = "";
     helper.stdout.on("data", (chunk: Buffer | string) => {
       output += chunk.toString();
-      if (output.includes("AUROTRONE_UPDATE_HANDOFF_READY") && !output.includes("cancelled")) {
+      if (output.includes("MAX_UPDATE_HANDOFF_READY") && !output.includes("cancelled")) {
         helper.stdin.write("cancel\n");
       }
     });
@@ -552,7 +552,7 @@ childProcess.spawnSync = function(command, args, options) {
 
       expect(result, result.stderr).toMatchObject({
         code: 0,
-        stdout: expect.stringContaining("AUROTRONE_UPDATE_HANDOFF_READY"),
+        stdout: expect.stringContaining("MAX_UPDATE_HANDOFF_READY"),
       });
       await expect(pathExists(commandStartedPath)).resolves.toBe(true);
     },
@@ -582,7 +582,7 @@ childProcess.spawnSync = function(command, args, options) {
       const result = await run(paramsPath);
 
       expect(result.code).toBe(1);
-      expect(result.stdout).not.toContain("AUROTRONE_UPDATE_HANDOFF_READY");
+      expect(result.stdout).not.toContain("MAX_UPDATE_HANDOFF_READY");
       await expect(pathExists(commandStartedPath)).resolves.toBe(false);
     },
   );
@@ -615,7 +615,7 @@ childProcess.spawnSync = function(command, args, options) {
         "orphan-second",
         markerCommand(secondStartedPath),
         {
-          stateDatabasePath: path.join(tmpDir, "profile-b", "aurotrone.sqlite"),
+          stateDatabasePath: path.join(tmpDir, "profile-b", "max.sqlite"),
         },
       );
       const thirdParamsPath = await writeParams(
@@ -639,7 +639,7 @@ childProcess.spawnSync = function(command, args, options) {
             .catch(String);
           throw new Error(`Surviving updater did not become ready: ${log}`, { cause: error });
         });
-        expect(firstStdout).toContain("AUROTRONE_UPDATE_HANDOFF_READY");
+        expect(firstStdout).toContain("MAX_UPDATE_HANDOFF_READY");
         await expect(pathExists(orphanPidPath)).resolves.toBe(true);
         const orphanPidContents = await fs.readFile(orphanPidPath, "utf8");
         orphanPid = Number(orphanPidContents);
@@ -664,7 +664,7 @@ childProcess.spawnSync = function(command, args, options) {
         const third = await run(thirdParamsPath);
         expect(third, third.stderr).toMatchObject({
           code: 0,
-          stdout: expect.stringContaining("AUROTRONE_UPDATE_HANDOFF_READY"),
+          stdout: expect.stringContaining("MAX_UPDATE_HANDOFF_READY"),
         });
         await expect(pathExists(thirdStartedPath)).resolves.toBe(true);
       } finally {

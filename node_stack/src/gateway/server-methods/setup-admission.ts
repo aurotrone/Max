@@ -24,7 +24,7 @@ import { bindWizardLoginOwner } from "../server-wizard-sessions.js";
 import type { GatewayRequestOptions, RespondFn } from "./types.js";
 
 const SETUP_ADMISSION_BUSY_MESSAGE =
-  "Aurotrone setup is already in progress; try again when it finishes.";
+  "Max setup is already in progress; try again when it finishes.";
 
 let wizardSessionInProgress = false;
 const wizardSessionAdmissionSettlements = new WeakMap<object, Promise<unknown>>();

@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import type { AssistantMessage } from "max/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { loadBundledProviderPlugin } from "../../test/helpers/media-generation/bundled-provider-builders.js";
 import {
@@ -48,9 +48,9 @@ describe("formatAssistantErrorText", () => {
       content: [{ type: "text", text: errorMessage }],
     });
   const authInvalidTokenCopy =
-    "Couldn't sign in to the AI service. Sign in again under Models in the Aurotrone app or run `aurotrone configure`.";
+    "Couldn't sign in to the AI service. Sign in again under Models in the Max app or run `max configure`.";
   const replyLimitCopy =
-    "The reply length is set too high for this model. Lower its reply limit in the Aurotrone app settings, or choose another model.";
+    "The reply length is set too high for this model. Lower its reply limit in the Max app settings, or choose another model.";
   const tokenLimitBody = JSON.stringify({
     type: "error",
     error: {
@@ -79,7 +79,7 @@ describe("formatAssistantErrorText", () => {
 
     expect(classifyAssistantFailoverReason(msg, { providerOwner })).toBe("model_not_found");
     expect(formatUserFacingAssistantErrorText(msg, { providerOwner })).toBe(
-      'Ollama model "qwen3:8b" was not found. Run `ollama pull qwen3:8b` on the configured Ollama host. Choose another model in the Aurotrone app instead.',
+      'Ollama model "qwen3:8b" was not found. Run `ollama pull qwen3:8b` on the configured Ollama host. Choose another model in the Max app instead.',
     );
   });
 
@@ -108,7 +108,7 @@ describe("formatAssistantErrorText", () => {
       };
       expect(classifyAssistantFailoverReason(message)).toBe("auth");
       expect(formatUserFacingAssistantErrorText(message)).toBe(
-        "The model provider rejected your API key. Check or replace the key Aurotrone uses.",
+        "The model provider rejected your API key. Check or replace the key Max uses.",
       );
     },
   );
@@ -116,21 +116,21 @@ describe("formatAssistantErrorText", () => {
   it.each([
     [
       '<!DOCTYPE html><html><head><title>Just a moment...</title><link rel="dns-prefetch" href="//chatgpt.com"></head><body><span id="challenge-error-text">Enable JavaScript and cookies to continue</span><script src="/cdn-cgi/challenge-platform/h/g/orchestrate/chl_page/v1"></script></body></html>',
-      "Couldn't reach the AI service. Try again in a moment. If it continues, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+      "Couldn't reach the AI service. Try again in a moment. If it continues, open Settings → Logs in the Max app or run `max logs --follow`.",
     ],
     ["request ended without sending any chunks", "LLM request timed out."],
     [
-      "file lock timeout for /tmp/aurotrone-oauth-refresh.lock",
+      "file lock timeout for /tmp/max-oauth-refresh.lock",
       "Another sign-in is still in progress. Wait a moment, then try again.",
     ],
     ["403 <!DOCTYPE html><html><body>Access denied</body></html>", authInvalidTokenCopy],
     [
       "407 Proxy Authentication Required",
-      "Couldn't connect to the AI service. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+      "Couldn't connect to the AI service. For details, open Settings → Logs in the Max app or run `max logs --follow`.",
     ],
     [
       "Hostname/IP does not match certificate's altnames: Host: api.example.com",
-      "Couldn't connect securely to the AI service. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+      "Couldn't connect securely to the AI service. For details, open Settings → Logs in the Max app or run `max logs --follow`.",
     ],
   ])("formats assistant error: %s", (raw, expected) => {
     expectCopy(raw, expected);
@@ -180,7 +180,7 @@ describe("formatAssistantErrorText", () => {
     ],
     [
       "Error: 521 <!DOCTYPE html><html><body>rate limit</body></html>",
-      "Couldn't reach the AI service. Try again in a moment. If it continues, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+      "Couldn't reach the AI service. Try again in a moment. If it continues, open Settings → Logs in the Max app or run `max logs --follow`.",
     ],
     [
       "OAuth token refresh failed for openai: invalid_grant. Please try again or re-authenticate.",
@@ -192,7 +192,7 @@ describe("formatAssistantErrorText", () => {
     ],
     [
       'OAuth refresh call "refreshProviderOAuthCredentialWithPlugin(openai)" exceeded hard timeout (120000ms)',
-      "Signing in took too long. Try again in a moment. If it keeps happening, sign in again under Models in the Aurotrone app.",
+      "Signing in took too long. Try again in a moment. If it keeps happening, sign in again under Models in the Max app.",
     ],
     [
       'Unexpected event order, got message_start before receiving "message_stop"',
@@ -253,7 +253,7 @@ describe("formatAssistantErrorText", () => {
         model: "test-model",
       }),
     ).toBe(
-      "⚠️ Aurotrone couldn't finish this reply. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow` in your terminal.\n\nError details: opaque-private-provider-detail",
+      "⚠️ Max couldn't finish this reply. For details, open Settings → Logs in the Max app or run `max logs --follow` in your terminal.\n\nError details: opaque-private-provider-detail",
     );
   });
 
@@ -310,7 +310,7 @@ describe("formatAssistantErrorText", () => {
     });
 
     expect(userFacing).toBe(
-      "⚠️ Couldn't sign in to the AI service. Sign in again under Models in the Aurotrone app or run `aurotrone configure`.\n\nError details: opaque-auth-canary",
+      "⚠️ Couldn't sign in to the AI service. Sign in again under Models in the Max app or run `max configure`.\n\nError details: opaque-auth-canary",
     );
   });
   it("classifies provider upstream_error payloads as server errors for fallback", () => {
@@ -375,14 +375,14 @@ describe("formatAssistantErrorText", () => {
   it("uses structured transport codes with a generic provider message", () => {
     expectBothCopies(
       { ...makeAssistantError("Connection error."), errorCode: "ENOTFOUND" },
-      "Couldn't connect to the AI service. Check your connection, then try again. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+      "Couldn't connect to the AI service. Check your connection, then try again. For details, open Settings → Logs in the Max app or run `max logs --follow`.",
     );
   });
 
   it("returns a friendly disk-space message", () => {
     expectCopy(
       "ENOSPC: no space left on device, write",
-      "Aurotrone could not write local session data because the disk is full. Free some disk space and try again.",
+      "Max could not write local session data because the disk is full. Free some disk space and try again.",
     );
   });
 
@@ -391,7 +391,7 @@ describe("formatAssistantErrorText", () => {
       '{"type":"error","error":{"type":"permission_error","message":"Missing scopes: api.responses.write model.request"},"code":401}',
     );
     expect(formatAssistantErrorText(msg, { provider: "openai" })).toBe(
-      "This login doesn't have the access Aurotrone needs. Sign in again under Models in the Aurotrone app.",
+      "This login doesn't have the access Max needs. Sign in again under Models in the Max app.",
     );
   });
 
@@ -410,7 +410,7 @@ describe("formatAssistantErrorText", () => {
       content: [],
     });
 
-    expectBothCopies(msg, "This model was not found. Choose another model in the Aurotrone app.");
+    expectBothCopies(msg, "This model was not found. Choose another model in the Max app.");
   });
 });
 

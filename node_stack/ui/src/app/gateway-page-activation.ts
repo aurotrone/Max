@@ -138,7 +138,7 @@ export function startGatewayPageActivation(
         return;
       }
       void refreshControlUiServiceWorker().catch((error: unknown) => {
-        console.warn("Aurotrone service worker refresh failed after page activation.", error);
+        console.warn("Max service worker refresh failed after page activation.", error);
       });
     });
   };

@@ -1,9 +1,9 @@
 import {
   asFiniteNumber as readFiniteNumber,
   parseDateStringTimestampMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { Static } from "typebox";
 import { Type } from "typebox";
 import {

@@ -285,7 +285,7 @@ it.each([
     const f = fixture(label === "late metadata", reusesReleasedSlot);
     await runProbe(f.root, f.probe, {
       CI: ci,
-      AUROTRONE_VITEST_WORKER_CACHE: cache,
+      MAX_VITEST_WORKER_CACHE: cache,
     });
     expect(fs.readFileSync(path.join(f.occupied, "retained"), "utf8")).toBe("owned");
     expect(fs.readdirSync(path.dirname(f.occupied))).toEqual([path.basename(f.occupied)]);

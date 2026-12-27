@@ -1,5 +1,5 @@
 ---
-summary: "Adds Synthetic model provider support to Aurotrone."
+summary: "Adds Synthetic model provider support to Max."
 read_when:
   - You are installing, configuring, or auditing the synthetic plugin
 title: "Synthetic plugin reference"
@@ -7,15 +7,15 @@ title: "Synthetic plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Adds Synthetic model provider support to Aurotrone.
+Adds Synthetic model provider support to Max.
 
 ## Distribution
 
-- Package: `@aurotrone/synthetic-provider`
-- Install route: npm or AuroHub: `@aurotrone/synthetic-provider`
+- Package: `@max/synthetic-provider`
+- Install route: npm or AuroHub: `@max/synthetic-provider`
 
 ## Surface
 

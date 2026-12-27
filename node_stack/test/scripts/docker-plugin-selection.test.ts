@@ -12,7 +12,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let fixtureRoot: string;
 let extensionsRoot: string;
 beforeEach(() => {
-  fixtureRoot = tempDirs.make("aurotrone-docker-plugin-selection-");
+  fixtureRoot = tempDirs.make("max-docker-plugin-selection-");
   extensionsRoot = path.join(fixtureRoot, "extensions");
   fs.mkdirSync(extensionsRoot);
 });
@@ -23,7 +23,7 @@ function writePlugin(
   manifest?: { id: string; providers?: string[] },
   pkg: {
     dependencies?: Record<string, string>;
-    aurotrone?: {
+    max?: {
       install?: { requiredPlatformPackages: string[] };
       build?: { bundledDist: boolean };
     };
@@ -33,7 +33,7 @@ function writePlugin(
   fs.mkdirSync(pluginDir, { recursive: true });
   writeJson(path.join(pluginDir, "package.json"), { name: dirName, ...pkg });
   if (manifest) {
-    writeJson(path.join(pluginDir, "aurotrone.plugin.json"), manifest);
+    writeJson(path.join(pluginDir, "max.plugin.json"), manifest);
   }
 }
 
@@ -55,8 +55,8 @@ it("adds standalone direct and Gateway provider selections to the shared live im
       encoding: "utf8",
       env: {
         PATH: process.env.PATH,
-        AUROTRONE_LIVE_PROVIDERS: "ollama",
-        AUROTRONE_LIVE_GATEWAY_MODELS: "mistral/mistral-large-latest",
+        MAX_LIVE_PROVIDERS: "ollama",
+        MAX_LIVE_GATEWAY_MODELS: "mistral/mistral-large-latest",
       },
     },
   );
@@ -95,7 +95,7 @@ it("includes required core-bundled dependencies without changing optional plugin
     { id: "optional" },
     {
       dependencies: { sdk: "1" },
-      aurotrone: { install: { requiredPlatformPackages: ["linux", "darwin", "linux"] } },
+      max: { install: { requiredPlatformPackages: ["linux", "darwin", "linux"] } },
     },
   );
 
@@ -115,7 +115,7 @@ it("keeps uncertain build workspaces and resolves explicitly selected plugin ali
   const rootPackagePath = path.join(fixtureRoot, "package.json");
   const excluded = ["chosen", "omitted", "unknown", "alias", "shared", "bundled"];
   writeJson(rootPackagePath, { files: excluded.map((dir) => `!dist/extensions/${dir}/**`) });
-  const external = { aurotrone: { build: { bundledDist: false } } };
+  const external = { max: { build: { bundledDist: false } } };
   writePlugin("chosen", { id: "selected" }, external);
   writePlugin("omitted", { id: "omitted" }, external);
   writePlugin("unknown", undefined, external);
@@ -147,9 +147,9 @@ it("fails closed for unknown, invalid, and ambiguous ids", () => {
   writePlugin("other-source", { id: "shared" });
 
   for (const [selection, message] of [
-    ["missing-plugin", "unknown AUROTRONE_EXTENSIONS plugin id: missing-plugin"],
-    ["../invalid", "invalid AUROTRONE_EXTENSIONS plugin id: ../invalid"],
-    ["shared", "ambiguous AUROTRONE_EXTENSIONS plugin id: shared"],
+    ["missing-plugin", "unknown MAX_EXTENSIONS plugin id: missing-plugin"],
+    ["../invalid", "invalid MAX_EXTENSIONS plugin id: ../invalid"],
+    ["shared", "ambiguous MAX_EXTENSIONS plugin id: shared"],
   ] as const) {
     expect(runSelector(selection)).toMatchObject({
       status: 1,

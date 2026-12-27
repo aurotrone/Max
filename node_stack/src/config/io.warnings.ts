@@ -6,7 +6,7 @@ import {
   setBoundedConfigIoWarningEntry,
   warnedFutureTouchedVersions,
 } from "./io.state.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 import { shouldWarnOnTouchedVersion } from "./version.js";
 
 export function logConfigWarningsOnce(params: {
@@ -33,7 +33,7 @@ export function logConfigWarningsOnce(params: {
 }
 
 export function warnIfConfigFromFuture(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   logger: Pick<typeof console, "warn">,
 ): void {
   const touched = cfg.meta?.lastTouchedVersion;
@@ -45,9 +45,9 @@ export function warnIfConfigFromFuture(
   }
   logger.warn(
     [
-      `Your Aurotrone config was written by version ${touched}, but this command is running ${VERSION}.`,
-      "Check: `aurotrone --version`, `which aurotrone`, and `aurotrone gateway status --deep`.",
-      "If unexpected, update PATH so `aurotrone` points to the version you want, or reinstall the Gateway service from that same Aurotrone install.",
+      `Your Max config was written by version ${touched}, but this command is running ${VERSION}.`,
+      "Check: `max --version`, `which max`, and `max gateway status --deep`.",
+      "If unexpected, update PATH so `max` points to the version you want, or reinstall the Gateway service from that same Max install.",
     ].join("\n"),
   );
 }

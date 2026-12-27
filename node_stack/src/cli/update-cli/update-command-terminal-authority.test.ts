@@ -1,7 +1,7 @@
 import syncFs from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import { writePackageDistInventory } from "../../../scripts/lib/package-dist-inventory.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -16,14 +16,14 @@ import { readRestartSentinelReadOnly } from "../../infra/restart-sentinel.js";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import * as snapshot from "../../infra/sqlite-snapshot-source.js";
-import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryRoot from "../../infra/tmp-max-dir.js";
 import * as sentinel from "../../infra/update-control-plane-sentinel.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import * as ledger from "../../infra/update-run-ledger.js";
 import { renderUpdateRunSummary } from "../../infra/update-run-notice.js";
 import { defaultRuntime } from "../../runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import {
   requestUpdateCommandExecutorCancellation as cancelExecutor,
@@ -77,10 +77,10 @@ beforeEach(async () => {
   base = await fs.realpath(dirs.make("update-terminal-outcome-"));
   const temporary = path.join(base, "private-tmp");
   await fs.mkdir(temporary, { mode: 0o700 });
-  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(temporary);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(base, "state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(base, "state", "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", "");
+  vi.spyOn(temporaryRoot, "resolvePreferredMaxTmpDir").mockReturnValue(temporary);
+  vi.stubEnv("MAX_STATE_DIR", path.join(base, "state"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(base, "state", "max.json"));
+  vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", "");
   jsonOutput = [];
   vi.spyOn(defaultRuntime, "writeJson").mockImplementation((value) => {
     jsonOutput.push(structuredClone(value));
@@ -90,7 +90,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   __setFsSafeTestHooksForTest(undefined);
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -240,7 +240,7 @@ it.skipIf(process.platform === "win32")(
         expectPublication(anchor);
         afterRelease = releasedState(run, anchor);
         postReleaseRenames = rename.mock.calls.length;
-        closeAurotroneStateDatabaseForTest();
+        closeMaxStateDatabaseForTest();
         postReleaseRead = vi
           .spyOn(snapshot, "prepareSqliteReadOnlyLocationSync")
           .mockImplementation(() => {
@@ -383,7 +383,7 @@ it
         });
         expectPublication(anchor);
         journal = readJournal(anchor);
-        closeAurotroneStateDatabaseForTest();
+        closeMaxStateDatabaseForTest();
         postReleaseRead = vi.spyOn(snapshot, "prepareSqliteReadOnlyLocationSync");
         throw originalFailure;
       },

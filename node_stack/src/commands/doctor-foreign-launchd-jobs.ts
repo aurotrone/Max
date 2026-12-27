@@ -63,7 +63,7 @@ export async function noteMacForeignLaunchdJobs(
   const candidates = selectRemovableJobs(jobs);
   if (candidates.length > 0) {
     lines.push(
-      `Run ${formatCliCommand("aurotrone doctor --fix", env)} to remove confirmed stray Gateway lifecycle jobs.`,
+      `Run ${formatCliCommand("max doctor --fix", env)} to remove confirmed stray Gateway lifecycle jobs.`,
     );
   }
   note(lines.join("\n"), "Foreign launchd jobs (macOS)");

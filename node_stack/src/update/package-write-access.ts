@@ -16,7 +16,7 @@ export async function canWriteUpdatePackage(
     return true;
   }
   try {
-    const marker = path.join(root, ".aurotrone-launcher");
+    const marker = path.join(root, ".max-launcher");
     const exists = await fs.stat(marker).catch(ignoreMissingPath);
     await fs.access(exists ? marker : root, constants.W_OK);
     return true;

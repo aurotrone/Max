@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { createSessionProjection } from "../../packages/gateway-client/src/session-projection.js";
 import { createDeferred } from "../../test/helpers/promise.js";
@@ -44,7 +44,7 @@ function selectorOf(harness: Harness): SelectableOverlay {
 function userMessage(id: string, seq: number, runId: string) {
   return {
     ...textMessage("hello", "user"),
-    __aurotrone: { id, seq, idempotencyKey: `${runId}:user` },
+    __max: { id, seq, idempotencyKey: `${runId}:user` },
   };
 }
 
@@ -250,7 +250,7 @@ describe("tui command handlers", () => {
         pendingRunId: localRunId,
         message: {
           ...textMessage("hello", "user"),
-          __aurotrone: { idempotencyKey: `${localRunId}:user` },
+          __max: { idempotencyKey: `${localRunId}:user` },
         },
       }),
     ]);
@@ -272,7 +272,7 @@ describe("tui command handlers", () => {
       expect.objectContaining({
         pending: true,
         pendingRunId: "accepted-run",
-        message: expect.objectContaining({ __aurotrone: { idempotencyKey: `${localRunId}:user` } }),
+        message: expect.objectContaining({ __max: { idempotencyKey: `${localRunId}:user` } }),
       }),
     ]);
     expect(getPendingSubmitDraft(h.state)).toEqual({ runId: "accepted-run", text: "hello" });
@@ -466,11 +466,11 @@ describe("tui command handlers", () => {
     expect(h.addSystem).not.toHaveBeenCalledWith("Active sessions: 2");
   });
 
-  it("returns to Aurotrone with an optional request", async () => {
+  it("returns to Max with an optional request", async () => {
     const h = createHarness();
-    await h.handleCommand("/aurotrone restart gateway");
+    await h.handleCommand("/max restart gateway");
     expect(h.sendChat).not.toHaveBeenCalled();
-    expect(h.addSystem).toHaveBeenCalledWith("returning to Aurotrone with request: restart gateway");
+    expect(h.addSystem).toHaveBeenCalledWith("returning to Max with request: restart gateway");
     expect(h.requestExit).toHaveBeenCalledWith({
       exitReason: "return-to-system-agent",
       systemAgentMessage: "restart gateway",
@@ -830,7 +830,7 @@ describe("tui command handlers", () => {
   it("preserves the canonical transcript when the selected session reset fails", async () => {
     const message = {
       ...textMessage("preserve failed reset", "user"),
-      __aurotrone: { id: "before-failed-reset", seq: 1 },
+      __max: { id: "before-failed-reset", seq: 1 },
     };
     const sessionProjection = createSessionProjection(
       { sessionKey: "agent:main:main", agentId: "main" },
@@ -1135,7 +1135,7 @@ describe("tui command handlers", () => {
 
   it.each([
     ["cooldown", "Wait and retry, or choose another model."],
-    [undefined, "Run aurotrone models auth login or choose another model."],
+    [undefined, "Run max models auth login or choose another model."],
   ])("keeps unavailable models visible without applying them: %s", async (reason, guidance) => {
     const h = createHarness({
       listModels: vi.fn().mockResolvedValue([

@@ -1,8 +1,8 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expressionBuilder } from "kysely";
 import { jsonPathValue } from "../../infra/database-engine/json-values.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import { parseSessionPendingInputMessage } from "./session-pending-input-value.js";
 import type { SessionPendingInput } from "./session-pending-input.types.js";
 
@@ -12,12 +12,12 @@ export function markParticipationRevokedMessageJson(messageJson: string): string
   const message = parseSessionPendingInputMessage(messageJson);
   return JSON.stringify({
     ...message,
-    __aurotrone: { ...asOptionalRecord(message["__aurotrone"]), participationRevoked: true },
+    __max: { ...asOptionalRecord(message["__max"]), participationRevoked: true },
   });
 }
 
 export function pendingInputAudienceEligibility(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   audience: PendingInputAudience,
 ) {
   const eb = expressionBuilder<Pick<DB, "session_pending_inputs">, "session_pending_inputs">();
@@ -25,13 +25,13 @@ export function pendingInputAudienceEligibility(
     jsonPathValue(
       database.db,
       eb.ref("message_json"),
-      eb.val("$.__aurotrone.requesterOrigin.operatorProfileId"),
+      eb.val("$.__max.requesterOrigin.operatorProfileId"),
     ),
     "=",
     audience.profileId,
   );
   const shared = eb(
-    jsonPathValue(database.db, eb.ref("message_json"), eb.val("$.__aurotrone.participationRevoked")),
+    jsonPathValue(database.db, eb.ref("message_json"), eb.val("$.__max.participationRevoked")),
     "is",
     null,
   );
@@ -44,7 +44,7 @@ export function isPendingInputVisibleToProfile(
   input: Pick<SessionPendingInput, "endCause" | "message">,
   profileId: string | undefined,
 ) {
-  const metadata = asOptionalRecord(input.message["__aurotrone"]);
+  const metadata = asOptionalRecord(input.message["__max"]);
   return (
     input.endCause !== "revoked" ||
     metadata?.participationRevoked !== true ||

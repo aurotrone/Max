@@ -1,5 +1,5 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
 import type { ReplyDirectiveParseResult } from "../auto-reply/reply/reply-directives.js";
 import type { BlockReplyPayload } from "./embedded-agent-payloads.js";
 import type { EmbeddedAgentSubscribeState } from "./embedded-agent-subscribe.handlers.types.js";

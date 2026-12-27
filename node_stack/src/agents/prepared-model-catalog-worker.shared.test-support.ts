@@ -6,12 +6,12 @@ import { AuthStorage } from "./sessions/auth-storage.js";
 
 export function stubCatalogEnv(env: NodeJS.ProcessEnv) {
   for (const key of [
-    "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_WORKER_CATALOG_MARKER",
-    "AUROTRONE_WORKER_EXTERNAL_AUTH_PATH",
-    "AUROTRONE_WORKER_REF_ONLY_API_KEY",
-    "AUROTRONE_WORKER_REF_ONLY_TOKEN",
+    "MAX_DISABLE_BUNDLED_PLUGINS",
+    "MAX_STATE_DIR",
+    "MAX_WORKER_CATALOG_MARKER",
+    "MAX_WORKER_EXTERNAL_AUTH_PATH",
+    "MAX_WORKER_REF_ONLY_API_KEY",
+    "MAX_WORKER_REF_ONLY_TOKEN",
   ]) {
     vi.stubEnv(key, env[key]);
   }

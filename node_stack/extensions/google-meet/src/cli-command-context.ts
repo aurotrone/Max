@@ -1,5 +1,5 @@
 import type { Command } from "commander";
-import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { getAsyncWorkSignal } from "max/plugin-sdk/concurrency-runtime";
 import {
   callGoogleMeetGateway,
   parseOptionalNumber,

@@ -103,14 +103,14 @@ async function inspectCandidateState(input: UpdateStateInspectionInput): Promise
     return { archivePath: archive.archivePath, verified: true };
   }
   if ("stateDir" in input && input.mode !== "database-generations" && input.mode !== "snapshot") {
-    input.env = { ...input.env, AUROTRONE_STATE_DIR: input.stateDir };
+    input.env = { ...input.env, MAX_STATE_DIR: input.stateDir };
   }
   if ("config" in input && "stateDir" in input) {
     const { normalizeLegacyWorkboardDatabaseConfig } =
       await import("../config/legacy-workboard-database.js");
     input.config = normalizeLegacyWorkboardDatabaseConfig(input.config, {
       ...process.env,
-      AUROTRONE_STATE_DIR: input.stateDir,
+      MAX_STATE_DIR: input.stateDir,
     });
   }
   if (input.mode === "database-generations") {
@@ -206,7 +206,7 @@ async function inspectCandidateState(input: UpdateStateInspectionInput): Promise
 }
 
 if (parentPort) {
-  const { assertDirectoryIdentitySync } = await import("@aurotrone/fs-safe/advanced");
+  const { assertDirectoryIdentitySync } = await import("@max/fs-safe/advanced");
   const { root } = await import("./fs-safe.js");
   const { copyUpdateCandidatePluginFile } = await import("./update-candidate-plugin-file.js");
   const { hashFileMutationSnapshotSync } = await import("./file-descriptor.js");

@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { Command } from "commander";
 import { danger } from "../globals.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -81,7 +81,7 @@ export function registerSystemCli(program: Command) {
         const text = normalizeOptionalString(opts.text) ?? "";
         if (!text) {
           throwExpectedCliError(
-            `--text is required. Example: ${formatCliCommand('aurotrone system event --text "deploy finished"')}.`,
+            `--text is required. Example: ${formatCliCommand('max system event --text "deploy finished"')}.`,
           );
         }
         const mode = normalizeOptionalString(opts.mode) ?? "next-heartbeat";

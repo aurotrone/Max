@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { BrowserContextOptions, Locator } from "playwright";
 import { expect, it } from "vitest";
 import {
@@ -66,11 +66,11 @@ function pullRequest(
 ): ControlUiSessionPullRequest {
   return {
     number,
-    owner: "aurotrone",
-    repo: "aurotrone",
+    owner: "max",
+    repo: "max",
     branch: "fix/example",
     title: `Example ${number}`,
-    url: `https://github.com/aurotrone/aurotrone/pull/${number}`,
+    url: `https://github.com/max/Max/pull/${number}`,
     state: "merged",
     ...fields,
   };
@@ -82,7 +82,7 @@ function publicationState(
 ) {
   return {
     pullRequests: [],
-    branch: { owner: "aurotrone", repo: "aurotrone", branch, additions: 2, deletions: 1, ...details },
+    branch: { owner: "max", repo: "max", branch, additions: 2, deletions: 1, ...details },
     rateLimited: false,
     status: "ok",
   };
@@ -143,7 +143,7 @@ suite.define(() => {
     await emitPullRequests(
       gateway,
       watchedKey,
-      publicationState("aurotrone/ready", {
+      publicationState("max/ready", {
         additions: 0,
         deletions: 0,
       }),
@@ -152,7 +152,7 @@ suite.define(() => {
     await emitPullRequests(gateway, watchedKey, empty);
     await pollCount(pill).toBe(0);
 
-    await emitPullRequests(gateway, watchedKey, publicationState("aurotrone/ready"));
+    await emitPullRequests(gateway, watchedKey, publicationState("max/ready"));
     await pill.click();
     await page.getByRole("button", { name: "Publish PR", exact: true }).click();
     await pollCount(page.locator('.chat-pr__publication-outcome[data-state="failed"]')).toBe(1);
@@ -166,9 +166,9 @@ suite.define(() => {
       requestId: "publication-lifecycle",
       publisher: sharedPublisher,
       status: "published",
-      url: "https://github.com/aurotrone/aurotrone/pull/4321",
-      repository: "aurotrone/aurotrone",
-      branch: "aurotrone/lifecycle",
+      url: "https://github.com/max/Max/pull/4321",
+      repository: "max/Max",
+      branch: "max/lifecycle",
       headCommit: "a".repeat(40),
     };
     const { page, gateway, watchedKey } = await openPublicationChat(
@@ -181,7 +181,7 @@ suite.define(() => {
     const publication = page.locator('.activity-pill[data-family="publication"]');
     const pullRequestPill = page.locator('.activity-pill[data-family="pull-request"]');
 
-    await emitPullRequests(gateway, watchedKey, publicationState("aurotrone/lifecycle"));
+    await emitPullRequests(gateway, watchedKey, publicationState("max/lifecycle"));
     await pollText(publication).toContain("Publish PR");
     await publication.click();
     await page.getByRole("button", { name: "Publish PR", exact: true }).click();
@@ -190,7 +190,7 @@ suite.define(() => {
     await pollCount(pills).toBe(1);
 
     const listed = pullRequest(4321, {
-      branch: "aurotrone/lifecycle",
+      branch: "max/lifecycle",
       state: "open",
       additions: 2,
       deletions: 1,
@@ -225,7 +225,7 @@ suite.define(() => {
     await pollCount(publication).toBe(0);
 
     await emitPullRequests(gateway, watchedKey, {
-      ...publicationState("aurotrone/lifecycle"),
+      ...publicationState("max/lifecycle"),
       pullRequests: [{ ...listed, state: "merged" }],
     });
     await pollText(publication).toContain("Publish PR");
@@ -238,9 +238,9 @@ suite.define(() => {
       requestId: "publication-hide",
       publisher: sharedPublisher,
       status: "published",
-      url: "https://github.com/aurotrone/aurotrone/pull/4500",
-      repository: "aurotrone/aurotrone",
-      branch: "aurotrone/hide",
+      url: "https://github.com/max/Max/pull/4500",
+      repository: "max/Max",
+      branch: "max/hide",
       headCommit: "b".repeat(40),
     };
     const { page, gateway, watchedKey } = await openPublicationChat(
@@ -251,14 +251,14 @@ suite.define(() => {
     await gateway.waitForRequest("sessions.github.options");
     const pills = page.locator(".activity-pill");
     const publication = page.locator('.activity-pill[data-family="publication"]');
-    await emitPullRequests(gateway, watchedKey, publicationState("aurotrone/hide"));
+    await emitPullRequests(gateway, watchedKey, publicationState("max/hide"));
     await publication.click();
     await page.getByRole("button", { name: "Publish PR", exact: true }).click();
     await closeChatDetails(page);
     await pollText(publication).toContain("#4500");
 
     await emitPullRequests(gateway, watchedKey, {
-      pullRequests: [pullRequest(4500, { branch: "aurotrone/hide", state: "open" })],
+      pullRequests: [pullRequest(4500, { branch: "max/hide", state: "open" })],
       rateLimited: false,
       status: "ready",
     });
@@ -291,7 +291,7 @@ suite.define(() => {
           additions: 4,
           deletions: 3,
           checks: { state: "passing", passed: 65, failed: 0, skipped: 31, running: 0 },
-          checksUrl: "https://github.com/aurotrone/aurotrone/pull/103469/checks",
+          checksUrl: "https://github.com/max/Max/pull/103469/checks",
         }),
         pullRequest(103438, {
           branch: "claude/browser-tabs-web-ui-756a64",
@@ -349,7 +349,7 @@ suite.define(() => {
 
     await mergedChip
       .getByRole("button", {
-        name: "Actions for pull request aurotrone/aurotrone#103438",
+        name: "Actions for pull request max/Max#103438",
         exact: true,
       })
       .click();
@@ -367,7 +367,7 @@ suite.define(() => {
     const repo = "W".repeat(100);
     await emitPullRequests(gateway, watchedKey, {
       pullRequests: [
-        pullRequest(1, { repo, url: `https://github.com/aurotrone/${repo}/pull/1` }),
+        pullRequest(1, { repo, url: `https://github.com/max/${repo}/pull/1` }),
         pullRequest(2),
         pullRequest(3),
         pullRequest(4),
@@ -494,7 +494,7 @@ suite.define(() => {
       }
       for (let index = 0; index < 3; index++) {
         const chip = chips.nth(index);
-        const expectedUrl = `https://github.com/aurotrone/aurotrone/pull/${index + 1}`;
+        const expectedUrl = `https://github.com/max/Max/pull/${index + 1}`;
         if (mobile) {
           await chip.click();
           const detail = page.locator(
@@ -510,7 +510,7 @@ suite.define(() => {
           await chip.locator(".chat-pr__link").click({ trial: true });
           await chip
             .getByRole("button", {
-              name: `Actions for pull request aurotrone/aurotrone#${index + 1}`,
+              name: `Actions for pull request max/Max#${index + 1}`,
               exact: true,
             })
             .click();
@@ -552,13 +552,13 @@ suite.define(() => {
       await emitPullRequests(gateway, watchedKey, {
         pullRequests: [],
         branch: {
-          owner: "aurotrone",
-          repo: "aurotrone",
+          owner: "max",
+          repo: "max",
           branch: "claude/cloud-workers-live-events",
           additions: 2819,
           deletions: 205,
           createUrl:
-            "https://github.com/aurotrone/aurotrone/pull/new/claude/cloud-workers-live-events",
+            "https://github.com/max/Max/pull/new/claude/cloud-workers-live-events",
         },
         rateLimited: true,
         status: "rate-limited",
@@ -665,7 +665,7 @@ suite.define(() => {
     await emitPullRequests(
       gateway,
       watchedKey,
-      publicationState("aurotrone/reconciled-publication", {
+      publicationState("max/reconciled-publication", {
         additions: 42,
         deletions: 7,
       }),
@@ -705,38 +705,38 @@ suite.define(() => {
       requestId: "publication-1",
       publisher: sharedPublisher,
       status: "published",
-      url: "https://github.com/aurotrone/aurotrone/pull/125200",
-      repository: "aurotrone/aurotrone",
-      branch: "aurotrone/reconciled-publication",
+      url: "https://github.com/max/Max/pull/125200",
+      repository: "max/Max",
+      branch: "max/reconciled-publication",
       headCommit: "a".repeat(40),
     });
     const publishedGroup = await openDetailsPullRequests(page);
     const open = publishedGroup.getByRole("link", { name: "Open PR" });
     await open.waitFor();
-    await pollAttr(open, "href").toBe("https://github.com/aurotrone/aurotrone/pull/125200");
+    await pollAttr(open, "href").toBe("https://github.com/max/Max/pull/125200");
     const environment = page.locator(".chat-environment__branch");
     expect(await environment.locator(".chat-pr__diff, .chat-pr__publication-actions").count()).toBe(
       0,
     );
     expect(await environment.getByRole("link", { name: "Open PR" }).count()).toBe(0);
     expect(await environment.locator(".chat-environment__branch-name").textContent()).toBe(
-      "aurotrone/reconciled-publication",
+      "max/reconciled-publication",
     );
 
     await emitPullRequests(gateway, watchedKey, {
       pullRequests: [
         pullRequest(125200, {
-          branch: "aurotrone/reconciled-publication",
+          branch: "max/reconciled-publication",
           state: "open",
         }),
       ],
       branch: {
-        owner: "aurotrone",
-        repo: "aurotrone",
-        branch: "aurotrone/reconciled-publication",
+        owner: "max",
+        repo: "max",
+        branch: "max/reconciled-publication",
         additions: 3,
         deletions: 0,
-        createUrl: "https://github.com/aurotrone/aurotrone/pull/new/aurotrone/reconciled-publication",
+        createUrl: "https://github.com/max/Max/pull/new/max/reconciled-publication",
       },
       rateLimited: false,
       status: "ok",
@@ -744,7 +744,7 @@ suite.define(() => {
     await openDetailsPullRequests(page);
     await pollCount(
       publishedGroup.locator(
-        'a.chat-pr__link[href="https://github.com/aurotrone/aurotrone/pull/125200"]',
+        'a.chat-pr__link[href="https://github.com/max/Max/pull/125200"]',
       ),
     ).toBe(1);
     expect(await environment.locator(".chat-pr__diff, .chat-pr__publication-actions").count()).toBe(
@@ -756,17 +756,17 @@ suite.define(() => {
     await emitPullRequests(gateway, watchedKey, {
       pullRequests: [
         pullRequest(125200, {
-          branch: "aurotrone/reconciled-publication",
+          branch: "max/reconciled-publication",
           state: "merged",
         }),
       ],
       branch: {
-        owner: "aurotrone",
-        repo: "aurotrone",
-        branch: "aurotrone/reconciled-publication",
+        owner: "max",
+        repo: "max",
+        branch: "max/reconciled-publication",
         additions: 3,
         deletions: 0,
-        createUrl: "https://github.com/aurotrone/aurotrone/pull/new/aurotrone/reconciled-publication",
+        createUrl: "https://github.com/max/Max/pull/new/max/reconciled-publication",
       },
       rateLimited: false,
       status: "ok",
@@ -795,7 +795,7 @@ suite.define(() => {
       },
       { sessionKey: sessionA },
     );
-    await emitPullRequests(gateway, sessionA, publicationState("aurotrone/publication-a"));
+    await emitPullRequests(gateway, sessionA, publicationState("max/publication-a"));
 
     await openChatPublication(page);
     await gateway.deferNext("sessions.github.publish", { sessionKey: sessionA });
@@ -816,7 +816,7 @@ suite.define(() => {
         });
       })
       .toBe(true);
-    await emitPullRequests(gateway, sessionB, publicationState("aurotrone/publication-b"));
+    await emitPullRequests(gateway, sessionB, publicationState("max/publication-b"));
     await openChatDetails(page);
     await openChatPublication(page);
     await gateway.deferNext("sessions.github.publish", { sessionKey: sessionB });
@@ -838,15 +838,15 @@ suite.define(() => {
     await gateway.resolveDeferred("sessions.github.publish", {
       requestId: "publication-a",
       status: "published",
-      url: "https://github.com/aurotrone/aurotrone/pull/125301",
-      repository: "aurotrone/aurotrone",
-      branch: "aurotrone/publication-a",
+      url: "https://github.com/max/Max/pull/125301",
+      repository: "max/Max",
+      branch: "max/publication-a",
       headCommit: "a".repeat(40),
     });
     await openChatPublication(page);
     await expect.poll(publishingBState).toEqual({ count: 1, disabled: [true] });
     expect(
-      await page.locator('a[href="https://github.com/aurotrone/aurotrone/pull/125301"]').count(),
+      await page.locator('a[href="https://github.com/max/Max/pull/125301"]').count(),
     ).toBe(0);
     expect(await page.locator('.chat-pr__publication-outcome[data-state="failed"]').count()).toBe(
       0,
@@ -855,18 +855,18 @@ suite.define(() => {
     await gateway.resolveDeferred("sessions.github.publish", {
       requestId: "publication-b",
       status: "published",
-      url: "https://github.com/aurotrone/aurotrone/pull/125302",
-      repository: "aurotrone/aurotrone",
-      branch: "aurotrone/publication-b",
+      url: "https://github.com/max/Max/pull/125302",
+      repository: "max/Max",
+      branch: "max/publication-b",
       headCommit: "b".repeat(40),
     });
     await pollAttr(page.getByRole("link", { name: "Open PR" }), "href").toBe(
-      "https://github.com/aurotrone/aurotrone/pull/125302",
+      "https://github.com/max/Max/pull/125302",
     );
   });
 
   it("reuses the publication key after an unknown outcome and rotates it after a typed failure", async () => {
-    const branch = "aurotrone/retry-publication";
+    const branch = "max/retry-publication";
     const task = createControlUiSessionRow("agent:main:dashboard:publication", "Publication", 1, {
       worktree: { id: "fixture", branch, repoRoot: "/workspace" },
     });
@@ -878,7 +878,7 @@ suite.define(() => {
       gateway,
       watchedKey,
       publicationState(branch, {
-        createUrl: "https://github.com/aurotrone/aurotrone/pull/new/aurotrone/retry-publication",
+        createUrl: "https://github.com/max/Max/pull/new/max/retry-publication",
       }),
     );
 
@@ -910,7 +910,7 @@ suite.define(() => {
     expect(
       await page
         .locator(
-          'a[href="https://github.com/aurotrone/aurotrone/pull/new/aurotrone/retry-publication"]',
+          'a[href="https://github.com/max/Max/pull/new/max/retry-publication"]',
         )
         .count(),
     ).toBe(0);
@@ -929,7 +929,7 @@ suite.define(() => {
       files: [{ path: "notes.md", status: "modified", additions: 1, deletions: 0 }],
     });
     await emitPullRequests(gateway, watchedKey, {
-      repository: { owner: "aurotrone", repo: "aurotrone" },
+      repository: { owner: "max", repo: "max" },
       pullRequests: [],
       rateLimited: false,
       status: "ready",

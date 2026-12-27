@@ -9,7 +9,7 @@ read_when:
 ## Quick start
 
 Select proof using the canonical
-[proof policy](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/aurotrone-testing/SKILL.md#proof-policy).
+[proof policy](https://github.com/max/Max/blob/main/.agents/skills/max-testing/SKILL.md#proof-policy).
 Use the commands below for the suite you need:
 
 - Focused test: `pnpm test <file> --maxWorkers=1`
@@ -19,7 +19,7 @@ Use the commands below for the suite you need:
 - Informational coverage: `pnpm test:coverage`
 - E2E: `pnpm test:e2e`
 - Docker QA site: `pnpm qa:lab:up`
-- Linux VM QA: `pnpm aurotrone qa suite --runner multipass --scenario channel-chat-baseline`
+- Linux VM QA: `pnpm max qa suite --runner multipass --scenario channel-chat-baseline`
 
 Forward native Vitest listing after the selected project and `--`. For example,
 `pnpm test test/vitest/vitest.unit-fast-isolated.config.ts -- list --filesOnly`
@@ -61,8 +61,8 @@ the pre-existing/new/unknown classification. Fix new failures and investigate
 unknown ones, then use `pnpm test:ci-failed <pr> --run` until the selected tests
 pass locally and push once. Do not run the full local suite or use
 `gh run rerun` to chase green. Pre-existing failures follow the
-[failure-table landing rule](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/aurotrone-pr-maintainer/references/landing.md#red-main-and-inherited-failures).
-See [failed CI test selection](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/scripts/pr-tooling.md#rerun-failed-ci-tests)
+[failure-table landing rule](https://github.com/max/Max/blob/main/.agents/skills/max-pr-maintainer/references/landing.md#red-main-and-inherited-failures).
+See [failed CI test selection](https://github.com/max/Max/blob/main/contributing/reference/scripts/pr-tooling.md#rerun-failed-ci-tests)
 for targets, classification, and command options.
 
 ## Released mobile apps against a candidate Gateway
@@ -136,7 +136,7 @@ with enough free space. This subshell stops and removes its cluster on exit:
 
 ```bash
 (
-  D=$(mktemp -d /Volumes/External/aurotrone-pg.XXXXXX)
+  D=$(mktemp -d /Volumes/External/max-pg.XXXXXX)
   PG=$(brew --prefix postgresql@17)/bin
   trap '"$PG/pg_ctl" -D "$D/data" -m immediate stop; rm -rf "$D"' EXIT
   "$PG/initdb" -A trust -U postgres -D "$D/data"
@@ -168,7 +168,7 @@ on scheduled main CI, manual CI validations, and PRs touching `src/infra/databas
 `src/config/zod-schema.database.ts`, or `scripts/test-database-conformance*.mjs`.
 Unknown PR paths conservatively select it; older targets without the runner
 omit it. Pull requests also run the PostgreSQL 16 Gateway cron smoke in a
-separate parallel row. All selected rows are required by `aurotrone/ci-gate`.
+separate parallel row. All selected rows are required by `max/ci-gate`.
 
 ### Unit / integration (default)
 
@@ -204,7 +204,7 @@ Native dependency policy:
   `allowBuilds` so local tests and Testbox lanes do not compile the native
   addon.
 - Compare native opus performance in the `libopus-wasm` benchmark repo, not
-  in default Aurotrone install/test loops. Do not set `@discordjs/opus` to
+  in default Max install/test loops. Do not set `@discordjs/opus` to
   `true` in the default `allowBuilds`; that makes unrelated install/test
   loops compile native code.
 
@@ -214,17 +214,17 @@ Native dependency policy:
     - Untargeted local `pnpm test` expands the twelve aggregate shard configs into their leaf projects, then splits large inventories into bounded invocations. The invocation count grows with the test inventory; it is not twelve processes. Separate process lifetimes bound retained module graphs and let auto-reply and plugin work share the scheduler with other suites. CI keeps its existing aggregate policy, including the Testbox expansion of agentic and extension shards.
     - Expanded local full-suite runs batch ordinary tooling tests into at most eight files per Vitest process to amortize startup. The shared UI lane also uses batches of at most eight files so a retained jsdom/module generation cannot slow the entire UI inventory. The shared Gateway database-worker fork is bounded to fifty files per process to avoid retaining its entire module graph. Isolated, browser, timing, and Docker lanes keep their existing owners and policies; batching does not remove tests or relax exclusive Gateway scheduling.
     - Local extension database-worker invocations also use the existing twenty-file job bound within each process cohort. Telegram native-worker tests retain their one-file process lifetime, and other smaller process limits remain in force. This prevents a single hundreds-file cohort from becoming a serial tail.
-    - Local shard concurrency comes from the CPU, load, and available-memory worker budget, capped at ten processes. Ordinary shards receive one Vitest worker each. Exclusive Gateway shards run alone and can use that same concurrency budget inside their own process, while their config-level serial phases stay serial. `AUROTRONE_TEST_PROJECTS_PARALLEL=<n>` overrides shard concurrency; `AUROTRONE_TEST_PROJECTS_SERIAL=1` selects serial scheduling. Explicit `AUROTRONE_VITEST_MAX_WORKERS` or `AUROTRONE_TEST_WORKERS` values retain their worker policy. None of these local defaults changes CI scheduling.
+    - Local shard concurrency comes from the CPU, load, and available-memory worker budget, capped at ten processes. Ordinary shards receive one Vitest worker each. Exclusive Gateway shards run alone and can use that same concurrency budget inside their own process, while their config-level serial phases stay serial. `MAX_TEST_PROJECTS_PARALLEL=<n>` overrides shard concurrency; `MAX_TEST_PROJECTS_SERIAL=1` selects serial scheduling. Explicit `MAX_VITEST_MAX_WORKERS` or `MAX_TEST_WORKERS` values retain their worker policy. None of these local defaults changes CI scheduling.
     - `pnpm test --watch` still uses the native root `vitest.config.ts` project graph, because a multi-shard watch loop is not practical.
     - `pnpm test`, `pnpm test:watch`, and `pnpm test:perf:imports` route explicit file/directory targets through scoped lanes first, so `pnpm test extensions/discord/src/monitor/message-handler.preflight.test.ts` avoids paying the full root project startup tax.
     - Non-watch package and agent directory targets, such as `pnpm test packages/gateway-client` or `pnpm test src/agents/tools`, and quoted agent globs such as `pnpm test 'src/agents/failover/**/*.test.ts'`, discover regular `*.test.ts` files and route each to its owning lane. This preserves fast, isolated, harness, and database-worker ownership, shared exclusions, and inherited include limits; ordinary selections do not opt into live or E2E tests.
     - Non-watch root-project runs, such as `node scripts/run-vitest.mjs run src/config`, prepare any built runtime required by their selected tests before starting them.
-    - `pnpm test:changed` expands changed git paths into cheap scoped lanes by default: direct test edits, sibling `*.test.ts` files, explicit source mappings, and local import-graph dependents. Config/setup/package edits do not broad-run tests unless you explicitly use `AUROTRONE_TEST_CHANGED_BROAD=1 pnpm test:changed`.
+    - `pnpm test:changed` expands changed git paths into cheap scoped lanes by default: direct test edits, sibling `*.test.ts` files, explicit source mappings, and local import-graph dependents. Config/setup/package edits do not broad-run tests unless you explicitly use `MAX_TEST_CHANGED_BROAD=1 pnpm test:changed`.
     - `pnpm check:changed` is an optional smart local check for narrow work; PR CI owns the broad gate. It classifies the diff into core, core tests, extensions, extension tests, apps, docs, release metadata, live Docker tooling, and tooling, then runs the matching typecheck, lint, and guard commands. Selected paths also schedule targeted Vitest owner tests via `pnpm test:serial`; use `pnpm test:changed` or explicit `pnpm test <target>` for additional test proof matching the touched contract. Release metadata-only version bumps run targeted version/config/root-dependency checks, with a guard that rejects package changes outside the top-level version field.
     - In the default Git diff mode against `HEAD`, comment/whitespace-only TypeScript edits skip their typecheck lanes and core graph boundary check when tokens and line-break boundaries match the merge base. Files with TypeScript/JSX directives, triple-slash comments, parse errors, or path lifecycle changes retain typechecking, as do JavaScript files. Lint, formatting, ratchets, guards, and tests keep the full changed-path scope. Staged, explicit-path, and non-`HEAD` comparisons retain normal typecheck selection; `--dry-run` reports any skipped paths.
     - Changed core test checks run the shards that own changed test roots before their other selected consumers. Both groups keep their canonical order, and CI stripe membership stays unchanged. Source-only changes keep the normal order. The boundary inventory is reused for selection and ordering.
     - Live Docker ACP harness edits run focused checks: shell syntax for the live Docker auth scripts and a live Docker scheduler dry-run. `package.json` changes are included only when the diff is limited to `scripts["test:docker:live-*"]`; dependency, export, version, and other package-surface edits still use the broader guards.
-    - Import-light unit tests from agents, commands, plugins, auto-reply helpers, `plugin-sdk`, and similar pure utility areas route through the `unit-fast` lane, which skips `test/setup-aurotrone-runtime.ts`; stateful/runtime-heavy files stay on the existing lanes.
+    - Import-light unit tests from agents, commands, plugins, auto-reply helpers, `plugin-sdk`, and similar pure utility areas route through the `unit-fast` lane, which skips `test/setup-max-runtime.ts`; stateful/runtime-heavy files stay on the existing lanes.
     - Selected `plugin-sdk` and `commands` helper source files also map changed-mode runs to explicit sibling tests in those light lanes, so helper edits avoid rerunning the full heavy suite for that directory. An explicit `*.test.ts` target keeps its own lane instead of looking for a `*.test.test.ts` sibling.
     - `auto-reply` has dedicated buckets for top-level core helpers, top-level `reply.*` integration tests, and the `src/auto-reply/reply/**` subtree. CI further splits the reply subtree into agent-runner, dispatch, and commands/state-routing shards so one import-heavy bucket does not own the full Node tail.
     - Normal PR/main CI intentionally skips the bundled plugin batch sweep and release-only `agentic-plugins` shard. Full Release Validation dispatches the separate `Plugin Prerelease` child workflow for those plugin-heavy suites on release candidates.
@@ -275,24 +275,24 @@ Native dependency policy:
       defaults from the shared Vitest config unless its owner selects otherwise.
     - `scripts/run-vitest.mjs` adds `--no-maglev` for Vitest child Node
       processes by default to reduce V8 compile churn during big local runs.
-      Set `AUROTRONE_VITEST_ENABLE_MAGLEV=1` to compare against stock V8
+      Set `MAX_VITEST_ENABLE_MAGLEV=1` to compare against stock V8
       behavior.
     - `scripts/run-vitest.mjs` measures silence from the last child output or
       advancing progress count it receives. Module transforms, worker compilation,
       and artifact verification report completed work. When the deadline expires,
       the runner terminates the process group and fails the run without retrying,
-      even if the child exits zero. Set `AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS=0` for
+      even if the child exits zero. Set `MAX_VITEST_NO_OUTPUT_TIMEOUT_MS=0` for
       an intentionally silent investigation.
     - `scripts/run-tsgo.mjs` (`pnpm tsgo*`) type checks with tsrs on
       Linux and Apple Silicon macOS, and with tsgo on Windows and Intel macOS,
-      where tsrs ships no binary. Set `AUROTRONE_TYPECHECKER=tsgo` to use tsgo
+      where tsrs ships no binary. Set `MAX_TYPECHECKER=tsgo` to use tsgo
       anywhere, for example to compare a suspected tsrs false positive; Full
       Release Validation does this for every release. Declaration emit and
       `pnpm tsgo:profile` always use tsgo. Ordinary `--pprofDir` requests
-      (including `AUROTRONE_TSGO_PPROF_DIR`) also select tsgo; forcing tsrs
+      (including `MAX_TSGO_PPROF_DIR`) also select tsgo; forcing tsrs
       for that Go-only flag fails with an actionable message.
     - `scripts/run-tsgo.mjs` leaves tsgo unbounded by default, preserving the
-      behavior of existing local workflows. Set `AUROTRONE_TSGO_TIMEOUT_MS` to
+      behavior of existing local workflows. Set `MAX_TSGO_TIMEOUT_MS` to
       a positive millisecond value to make a wedged compiler fail loudly
       instead of blocking its caller forever. On expiry the whole tsgo process
       tree is killed and the run fails. Values above Node's timer
@@ -313,12 +313,12 @@ Native dependency policy:
     - `pnpm changed:lanes` shows which architectural lanes a diff triggers.
     - The pre-commit hook formats and restages files. When private rules are
       configured, it also scans staged content before and after formatting.
-      See [Local commit hook setup](https://github.com/aurotrone/aurotrone/blob/main/CONTRIBUTING.md#local-commit-hook).
+      See [Local commit hook setup](https://github.com/max/Max/blob/main/CONTRIBUTING.md#local-commit-hook).
       It does not run lint, typecheck, or tests.
     - Use `pnpm check:changed` when an optional smart local check helps select
       focused proof. PR CI runs broad checks after publication.
     - `pnpm test:changed` routes through cheap scoped lanes by default. Use
-      `AUROTRONE_TEST_CHANGED_BROAD=1 pnpm test:changed` only when the agent
+      `MAX_TEST_CHANGED_BROAD=1 pnpm test:changed` only when the agent
       decides a harness, config, package, or contract edit really needs
       broader Vitest coverage.
     - `pnpm test:max` and `pnpm test:changed:max` keep the same routing
@@ -336,8 +336,8 @@ Native dependency policy:
     - The base Vitest config marks the projects/config files as
       `forceRerunTriggers` so changed-mode reruns stay correct when test
       wiring changes.
-    - The config keeps `AUROTRONE_VITEST_FS_MODULE_CACHE` enabled on
-      supported hosts; set `AUROTRONE_VITEST_FS_MODULE_CACHE_PATH=/abs/path`
+    - The config keeps `MAX_VITEST_FS_MODULE_CACHE` enabled on
+      supported hosts; set `MAX_VITEST_FS_MODULE_CACHE_PATH=/abs/path`
       for one explicit cache location for direct profiling.
     - Bun test processes with an isolated HOME keep their transpiler cache in
       the checkout's `.cache/bun-transpiler` directory across runs. Set
@@ -355,7 +355,7 @@ Native dependency policy:
       runs before lending and after completion. Cold cache-enabled preparation overlaps
       the independent worker and finalizer builds when at least 8 GiB of memory
       is available; smaller hosts keep sequential compilation. CI keeps fresh compilation
-      unless its workflow enables `AUROTRONE_VITEST_WORKER_CACHE=1` after restoring
+      unless its workflow enables `MAX_VITEST_WORKER_CACHE=1` after restoring
       a protected cache. Only the protected warmer publishes shared generations;
       ordinary CI jobs remain remote-cache readers. Reuse requires the same
       absolute checkout and reserved output paths, Node version, compiler options,
@@ -435,8 +435,8 @@ Its explicit inventory, selection, and capacity policy are documented in
   - Uses one worker by default to avoid concurrent changes to shared Gateway state.
   - Runs in silent mode by default to reduce console I/O overhead.
 - Useful overrides:
-  - `AUROTRONE_E2E_WORKERS=<n>` to opt into parallel workers (capped at 16).
-  - `AUROTRONE_E2E_VERBOSE=1` to re-enable verbose console output.
+  - `MAX_E2E_WORKERS=<n>` to opt into parallel workers (capped at 16).
+  - `MAX_E2E_VERBOSE=1` to re-enable verbose console output.
 - Scope:
   - Multi-instance gateway end-to-end behavior
   - WebSocket/HTTP surfaces, node pairing, and heavier networking
@@ -458,12 +458,12 @@ Its explicit inventory, selection, and capacity policy are documented in
   - Most suites replace the Gateway WebSocket with fixed-response in-browser mocks; some start isolated real Gateways
 - Expectations:
   - Runs in CI as part of `pnpm test:e2e`; the resource groups add no CI jobs
-  - No provider keys required; `AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY=1` excludes real-Gateway suites
+  - No provider keys required; `MAX_UI_E2E_SKIP_REAL_GATEWAY=1` excludes real-Gateway suites
   - Chromium and Playwright FFmpeg must be present; `node --import tsx scripts/ensure-playwright-chromium.mts` installs them, and `pnpm test:ui:e2e` already runs it
   - On Linux, install missing Chromium system libraries as root: `pnpm --dir ui exec playwright install-deps chromium`
   - The workboard native-bundle suite also needs WebKit with system dependencies (`pnpm --dir ui exec playwright install --with-deps webkit`); Crabbox Linux hydration installs both browser prerequisites
 
-The dedicated real-Gateway CI lane uses `test/vitest/vitest.ui-e2e-prebuilt.config.ts` after `AUROTRONE_BUILD_PRIVATE_QA=1 AUROTRONE_RUN_NODE_SKIP_DTS_BUILD=1 pnpm build` completes in each clean checkout. The separate artifact job retains SDK declaration validation. The planner balances existing serial files and selected standalone companions in one row, with the remaining audited parallel files in another. The companions share the existing two-worker phase after serial execution without an extra bundled preview. The real node/SSH desktop resize tour is release-only: when its file is selected by full manual/release validation or a direct spec edit, the first row runs `node --import tsx scripts/test-desktop-resize-real.mts` once for both carriers. The bootstrap remains required; invoking the desktop spec without its real fixture is not equivalent proof. Frequent resize, revocation, view-only filtering, takeover, and UI sizing tests remain in ordinary CI. Placement consumes the parallel-eligibility allowlist from `vitest.ui-paths.mjs` without changing Vitest scheduling. Each selected file has one CI owner; the desktop bootstrap executes each carrier once. Full manual and release selection retain the complete inventory. Prebuilt previews borrow the validated standard Control UI assets without rebuilding or deleting them; default mocked Gateway hellos use the same artifact identity, and explicit mock identity overrides still apply. Ordinary local runs retain their private builds. Keep source and built outputs unchanged until all workers and children finish. Fixtures retain their private HOME, state, ports, cleanup, and existing worker limits. Readiness failures stop without rebuilding or falling back. The ordinary local config keeps real-Gateway files serial; frozen targets and older planners retain one complete CI row and their own config/command. See [CI](../../ci.md) for the resource policy and timing evidence.
+The dedicated real-Gateway CI lane uses `test/vitest/vitest.ui-e2e-prebuilt.config.ts` after `MAX_BUILD_PRIVATE_QA=1 MAX_RUN_NODE_SKIP_DTS_BUILD=1 pnpm build` completes in each clean checkout. The separate artifact job retains SDK declaration validation. The planner balances existing serial files and selected standalone companions in one row, with the remaining audited parallel files in another. The companions share the existing two-worker phase after serial execution without an extra bundled preview. The real node/SSH desktop resize tour is release-only: when its file is selected by full manual/release validation or a direct spec edit, the first row runs `node --import tsx scripts/test-desktop-resize-real.mts` once for both carriers. The bootstrap remains required; invoking the desktop spec without its real fixture is not equivalent proof. Frequent resize, revocation, view-only filtering, takeover, and UI sizing tests remain in ordinary CI. Placement consumes the parallel-eligibility allowlist from `vitest.ui-paths.mjs` without changing Vitest scheduling. Each selected file has one CI owner; the desktop bootstrap executes each carrier once. Full manual and release selection retain the complete inventory. Prebuilt previews borrow the validated standard Control UI assets without rebuilding or deleting them; default mocked Gateway hellos use the same artifact identity, and explicit mock identity overrides still apply. Ordinary local runs retain their private builds. Keep source and built outputs unchanged until all workers and children finish. Fixtures retain their private HOME, state, ports, cleanup, and existing worker limits. Readiness failures stop without rebuilding or falling back. The ordinary local config keeps real-Gateway files serial; frozen targets and older planners retain one complete CI row and their own config/command. See [CI](../../ci.md) for the resource policy and timing evidence.
 
 ### Network-isolated local E2E
 
@@ -475,7 +475,7 @@ optional missing-browser skips remain unchanged. If later Gateway readiness
 expires, its error also retains the last completed HTTP failure so a final
 deadline-edge timeout does not hide useful status and error-category evidence.
 
-Gateway-hosted exec can inherit the [secret egress proxy](https://docs.aurotrone.ai/gateway/secrets/secret-store-and-egress#secret-egress-proxy). Loopback HTTP is still subject to proxy authentication. A successful Node preflight does not prove that WebKit can reach the same preview.
+Gateway-hosted exec can inherit the [secret egress proxy](https://docs.max.ai/gateway/secrets/secret-store-and-egress#secret-egress-proxy). Loopback HTTP is still subject to proxy authentication. A successful Node preflight does not prove that WebKit can reach the same preview.
 
 On Linux with the Gateway’s credentialed HTTP proxy, ordinary `pnpm test:ui:e2e` runs (including full-suite and sharded runs) automatically put the browser and fixture on private loopback using the rootless Podman launcher below. Calling `scripts/run-vitest.mjs run` with the standard UI E2E config selects the same route. Prepare the pinned Playwright image locally first. Missing prerequisites fail rather than falling back to the proxy. Host-only scenario settings and artifact exports are rejected rather than silently dropped. Full-suite and shard discovery stop if a matching test would be left out of the snapshot. Stage a new source test, or move it outside excluded private paths. Watch on a keyless host: the isolated snapshot cannot observe subsequent edits. Unproxied watch and CI retain their normal browser preparation.
 
@@ -489,7 +489,7 @@ node scripts/run-vitest.mjs --isolated-image "$IMAGE_ID" run \
 
 The adapter requires Linux, an existing rootless Podman installation with its native init helper (normally catatonit), checkout-local `pnpm install --frozen-lockfile` dependencies, and native Node and pnpm executables compatible with the image. Put the native pnpm executable matching `package.json` on `PATH`, or select it through the existing `npm_execpath` environment variable; a Corepack/download shim is not an offline executable. The image must already contain the Chromium revision required by the installed Playwright package under `/ms-playwright`, including its headless shell and system libraries. The runner checks versions and launches Chromium before starting the test command. SELinux-labeled hosts are not supported by this initial adapter: it refuses before creating a container rather than relabeling shared host files or disabling enforcement. Use an already supported isolated runner instead of changing host security policy.
 
-Node remains the default test runtime. To match Bun CI, add `--isolated-runtime=bun` alongside `--isolated-image` (the only values are `node` and `bun`). This uses only the already prepared canonical Aurotrone Bun cache, ignores host runtime/path overrides, and never installs or downloads a runtime. The pinned executable is copied into an invocation-owned readonly binding; its SHA-256 and revision are checked against the source snapshot pin before admission and again inside the container. Missing, corrupt, or symlinked executables fail setup. Only the normal Vitest process and runtime-inheriting test children, including Gateway fixtures, select Bun; Node still owns orchestration, builds, and the container entrypoint. The exact environment and mount checks admit only this fixed runtime binding, not arbitrary pass-through inputs.
+Node remains the default test runtime. To match Bun CI, add `--isolated-runtime=bun` alongside `--isolated-image` (the only values are `node` and `bun`). This uses only the already prepared canonical Max Bun cache, ignores host runtime/path overrides, and never installs or downloads a runtime. The pinned executable is copied into an invocation-owned readonly binding; its SHA-256 and revision are checked against the source snapshot pin before admission and again inside the container. Missing, corrupt, or symlinked executables fail setup. Only the normal Vitest process and runtime-inheriting test children, including Gateway fixtures, select Bun; Node still owns orchestration, builds, and the container entrypoint. The exact environment and mount checks admit only this fixed runtime binding, not arbitrary pass-through inputs.
 
 For WebKit browser tests, the image must also contain the installed Playwright package's WebKit revision and system libraries. Prepare a trusted upstream Playwright image matching that package version before invoking the adapter; image preparation is separate from the offline test run. Select the standalone WebKit config instead of the package config's environment opt-in or `--project` (neither is forwarded by this isolated launcher):
 
@@ -537,18 +537,18 @@ node scripts/run-vitest.mjs --isolated-image "$IMAGE_ID" run \
   - Uses isolated `HOME` / `XDG_CONFIG_HOME`, then waits for durable sandbox absence before deleting the test workspace
   - Reports cleanup failures, including failed inventory queries; it does not retry database errors
 - Useful overrides:
-  - `AUROTRONE_E2E_OPENSHELL=1` to enable the test when running the broader e2e suite manually
-  - `AUROTRONE_E2E_OPENSHELL_COMMAND=/path/to/openshell` to point at a non-default CLI binary or wrapper script
-  - `AUROTRONE_E2E_OPENSHELL_CONFIG_HOME=/path/to/config` to expose the registered gateway config to the isolated test
-  - `AUROTRONE_E2E_OPENSHELL_HOST_IP=172.18.0.1` to replace the host policy fixture's default ranges with one explicit Docker gateway address and its existing `/32` suffix
+  - `MAX_E2E_OPENSHELL=1` to enable the test when running the broader e2e suite manually
+  - `MAX_E2E_OPENSHELL_COMMAND=/path/to/openshell` to point at a non-default CLI binary or wrapper script
+  - `MAX_E2E_OPENSHELL_CONFIG_HOME=/path/to/config` to expose the registered gateway config to the isolated test
+  - `MAX_E2E_OPENSHELL_HOST_IP=172.18.0.1` to replace the host policy fixture's default ranges with one explicit Docker gateway address and its existing `/32` suffix
 
 ### Live (real providers + real models)
 
 - Command: `pnpm test:live`
 - Config: `test/vitest/vitest.live.config.ts`
 - Files: `src/**/*.live.test.ts`, `test/**/*.live.test.ts`, and bundled-plugin live tests under `extensions/`
-- Default: **enabled** by `pnpm test:live` (sets `AUROTRONE_LIVE_TEST=1`)
-- Runtime: Node by default; `AUROTRONE_VITEST_RUNTIME=bun pnpm test:live` selects the Bun executable on `PATH` for Vitest and its workers, using the same runtime selector as the CI test lanes. The live wrapper still runs on Node.
+- Default: **enabled** by `pnpm test:live` (sets `MAX_LIVE_TEST=1`)
+- Runtime: Node by default; `MAX_VITEST_RUNTIME=bun pnpm test:live` selects the Bun executable on `PATH` for Vitest and its workers, using the same runtime selector as the CI test lanes. The live wrapper still runs on Node.
 - Scope:
   - "Does this provider/model actually work _today_ with real creds?"
   - Catch provider format changes, tool-calling quirks, auth issues, and rate limit behavior
@@ -557,15 +557,15 @@ node scripts/run-vitest.mjs --isolated-image "$IMAGE_ID" run \
   - Costs money / uses rate limits
   - Prefer running narrowed subsets instead of "everything"
 - Live runs use already-exported API keys and staged auth profiles.
-- By default, live runs still isolate `HOME` and copy config/auth material into a temp test home so unit fixtures cannot mutate your real `~/.aurotrone`.
-- Set `AUROTRONE_LIVE_USE_REAL_HOME=1` only when you intentionally need live tests to use your real home directory.
-- `pnpm test:live` defaults to a quieter mode: it keeps `[live] ...` progress output and mutes gateway bootstrap logs/Bonjour chatter. Set `AUROTRONE_LIVE_TEST_QUIET=0` if you want the full startup logs back.
-- API key rotation (provider-specific): set `*_API_KEYS` with comma/semicolon format or `*_API_KEY_1`, `*_API_KEY_2` (for example `OPENAI_API_KEYS`, `ANTHROPIC_API_KEYS`, `GEMINI_API_KEYS`) or per-live override via `AUROTRONE_LIVE_*_KEY`; tests retry on rate limit responses.
+- By default, live runs still isolate `HOME` and copy config/auth material into a temp test home so unit fixtures cannot mutate your real `~/.max`.
+- Set `MAX_LIVE_USE_REAL_HOME=1` only when you intentionally need live tests to use your real home directory.
+- `pnpm test:live` defaults to a quieter mode: it keeps `[live] ...` progress output and mutes gateway bootstrap logs/Bonjour chatter. Set `MAX_LIVE_TEST_QUIET=0` if you want the full startup logs back.
+- API key rotation (provider-specific): set `*_API_KEYS` with comma/semicolon format or `*_API_KEY_1`, `*_API_KEY_2` (for example `OPENAI_API_KEYS`, `ANTHROPIC_API_KEYS`, `GEMINI_API_KEYS`) or per-live override via `MAX_LIVE_*_KEY`; tests retry on rate limit responses.
 - Progress/heartbeat output:
   - Live suites emit progress lines to stderr so long provider calls are visibly active even when Vitest console capture is quiet.
   - `test/vitest/vitest.live.config.ts` disables Vitest console interception so provider/gateway progress lines stream immediately during live runs.
-  - Tune direct-model heartbeats with `AUROTRONE_LIVE_HEARTBEAT_MS`.
-  - Tune gateway/check heartbeats with `AUROTRONE_LIVE_GATEWAY_HEARTBEAT_MS`.
+  - Tune direct-model heartbeats with `MAX_LIVE_HEARTBEAT_MS`.
+  - Tune gateway/check heartbeats with `MAX_LIVE_GATEWAY_HEARTBEAT_MS`.
 
 ### Prompt-cache regression coverage
 
@@ -582,7 +582,7 @@ scenarios:
 
 ```sh
 node --import ./scripts/tsx.mjs scripts/e2e/anthropic-cache-live.mts
-AUROTRONE_LIVE_CACHE_TEST=1 AUROTRONE_LIVE_ANTHROPIC_CACHE_MODEL=claude-sonnet-5 \
+MAX_LIVE_CACHE_TEST=1 MAX_LIVE_ANTHROPIC_CACHE_MODEL=claude-sonnet-5 \
   pnpm test:live src/agents/embedded-agent-runner.cache.live.test.ts --testNamePattern 'release prompt-prefix gate'
 ```
 
@@ -649,7 +649,7 @@ for that package boundary.
 
 ### Advisory Bun release checks
 
-Maintainers can dispatch `aurotrone-live-and-e2e-checks-reusable.yml` on `main`
+Maintainers can dispatch `max-live-and-e2e-checks-reusable.yml` on `main`
 with `test_runtime=bun`. The manual input offers `node` and `bun`; reusable
 callers accept the same values as a string. Node remains the default, including
 the existing Release Checks and Full Release Validation callers.
@@ -660,8 +660,8 @@ this requirement automatically.
 For the normal stable release repo/live selection:
 
 ```sh
-target_sha="$(gh api repos/aurotrone/aurotrone/commits/main --jq .sha)"
-gh workflow run aurotrone-live-and-e2e-checks-reusable.yml --ref main \
+target_sha="$(gh api repos/max/Max/commits/main --jq .sha)"
+gh workflow run max-live-and-e2e-checks-reusable.yml --ref main \
   -f ref="$target_sha" -f test_runtime=bun -f release_test_profile=stable \
   -f include_repo_e2e=true -f include_live_suites=true \
   -f include_release_path_suites=false -f include_openwebui=false \
@@ -671,7 +671,7 @@ gh workflow run aurotrone-live-and-e2e-checks-reusable.yml --ref main \
 
 Bun jobs are labeled advisory and report failures normally in their separate
 run. They do not replace Node release evidence or add PR jobs. The trusted
-admission checkout includes `scripts/lib/aurotrone-bun.json` and its staging
+admission checkout includes `scripts/lib/max-bun.json` and its staging
 helper from the workflow revision. The existing `setup-test-bun` action installs
 that pin once and shares its executable by artifact ID with the test jobs.
 Only test steps select Bun; dependency
@@ -693,7 +693,7 @@ frozen release targets may not support this advisory selector.
 
 ## Which suite should I run?
 
-Follow the [proof policy](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/aurotrone-testing/SKILL.md#proof-policy).
+Follow the [proof policy](https://github.com/max/Max/blob/main/.agents/skills/max-testing/SKILL.md#proof-policy).
 Target the touched owner first. Gateway networking, WebSocket, and pairing
 contracts have E2E lanes; provider/tool-calling diagnosis may require a narrowed
 live lane. Suite descriptions above identify their scope and prerequisites.

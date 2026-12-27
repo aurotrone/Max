@@ -59,7 +59,7 @@ export function createGatewayPluginRuntimeGeneration(params: {
             phase: "failed",
             pluginIds: [...failedIds].toSorted(),
             reason:
-              "Plugin activation or recovery failed. Retry aurotrone plugins reload <id> after admitted work settles, or restart the Gateway. Inspect the Gateway log for the failure.",
+              "Plugin activation or recovery failed. Retry max plugins reload <id> after admitted work settles, or restart the Gateway. Inspect the Gateway log for the failure.",
           }
         : undefined;
       if (outcome === "failed" && reloadStatus?.reason) {

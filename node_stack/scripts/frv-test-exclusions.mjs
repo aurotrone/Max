@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const includeFileKey = "AUROTRONE_VITEST_INCLUDE_FILE";
+const includeFileKey = "MAX_VITEST_INCLUDE_FILE";
 
 export function parseTestExclusions(json, scope) {
   if (scope !== "plugins" && scope !== "extensions") {

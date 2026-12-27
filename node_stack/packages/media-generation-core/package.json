@@ -1,5 +1,5 @@
 {
-  "name": "@aurotrone/media-generation-core",
+  "name": "@max/media-generation-core",
   "version": "0.0.0-private",
   "private": true,
   "files": [
@@ -9,7 +9,7 @@
   "main": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
   "dependencies": {
-    "@aurotrone/normalization-core": "workspace:*"
+    "@max/normalization-core": "workspace:*"
   },
   "exports": {
     ".": {

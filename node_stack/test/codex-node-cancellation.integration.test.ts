@@ -6,8 +6,8 @@ import {
   createPluginRuntimeMock,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { bundledPluginRoot } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { bundledPluginRoot } from "max/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import codexPlugin from "../extensions/codex/index.js";
 import {
@@ -22,15 +22,15 @@ import { runWithSpawnBroker } from "../src/process/spawn-broker/context.js";
 import { createSpawnBrokerHost, type SpawnBrokerHost } from "../src/process/spawn-broker/host.js";
 import { isPidDefinitelyDead } from "../src/shared/pid-alive.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../src/state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../src/state/max-state-db.js";
 import { createDeferred, withTestTimeout } from "./helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "./helpers/temp-dir.js";
 
 const bufferedObservation = vi.hoisted(() => ({ returned: vi.fn() }));
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/process-runtime")>();
   return {
     ...actual,
     async runCommandBuffered(...args: Parameters<typeof actual.runCommandBuffered>) {
@@ -44,8 +44,8 @@ vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
 const wait = <T>(work: PromiseLike<T>, message: string) => withTestTimeout(work, 5_000, message);
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   resetPluginRuntimeStateForTest();
   bufferedObservation.returned.mockReset();
@@ -63,8 +63,8 @@ it.skipIf(skipBrokerTests)(
     const codexHome = path.join(root, "codex-home");
     await fs.mkdir(codexHome);
     vi.stubEnv("CODEX_HOME", codexHome);
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", root);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
     const pluginConfig = { sessionCatalog: { enabled: false } };
     const config = { plugins: { entries: { codex: { enabled: true, config: pluginConfig } } } };
     setRuntimeConfigSnapshot(config);

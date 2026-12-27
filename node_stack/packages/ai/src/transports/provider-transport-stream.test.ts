@@ -1,4 +1,4 @@
-import type { Api, Model } from "@aurotrone/llm-core";
+import type { Api, Model } from "@max/llm-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { configureAiTransportHost, getAiTransportHost } from "../host.js";
 import { makeProviderModel } from "../providers/provider-model.test-support.js";
@@ -39,23 +39,23 @@ function buildModel<TApi extends Api>(api: TApi, id: string, provider: string) {
 describe("provider transport stream contracts", () => {
   it("covers the supported transport api alias matrix", () => {
     const cases: [Model, string][] = [
-      [buildModel("openai-responses", "gpt-5.4", "openai"), "aurotrone-openai-responses-transport"],
+      [buildModel("openai-responses", "gpt-5.4", "openai"), "max-openai-responses-transport"],
       [
         buildModel("openai-chatgpt-responses", "codex-mini-latest", "openai"),
-        "aurotrone-openai-chatgpt-responses-transport",
+        "max-openai-chatgpt-responses-transport",
       ],
-      [buildModel("openai-completions", "grok-4", "xai"), "aurotrone-openai-completions-transport"],
+      [buildModel("openai-completions", "grok-4", "xai"), "max-openai-completions-transport"],
       [
         buildModel("azure-openai-responses", "gpt-5.4", "azure-openai-responses"),
-        "aurotrone-azure-openai-responses-transport",
+        "max-azure-openai-responses-transport",
       ],
       [
         buildModel("anthropic-messages", "claude-sonnet-4.6", "anthropic"),
-        "aurotrone-anthropic-messages-transport",
+        "max-anthropic-messages-transport",
       ],
       [
         buildModel("google-generative-ai", "gemini-3.1-pro-preview", "google"),
-        "aurotrone-google-generative-ai-transport",
+        "max-google-generative-ai-transport",
       ],
     ];
 

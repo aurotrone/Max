@@ -19,7 +19,7 @@ afterEach(() => void vi.restoreAllMocks());
 
 function createOverview(overrides: Partial<SystemAgentOverview> = {}): SystemAgentOverview {
   return createSystemAgentOverviewFixture({
-    config: { path: "/tmp/aurotrone.json", exists: true, valid: true, issues: [], hash: "hash" },
+    config: { path: "/tmp/max.json", exists: true, valid: true, issues: [], hash: "hash" },
     agents: [{ id: "main", name: "Main", isDefault: true, model: "openai/gpt-5.5" }],
     defaultModel: "openai/gpt-5.5",
     gateway: { url: "ws://127.0.0.1:18789", source: "test", reachable: true },
@@ -39,7 +39,7 @@ const healthyFacts = (
 
 function overviewWithConfig(exists: boolean, valid: boolean, issues: string[] = []) {
   return createOverview({
-    config: { path: "/tmp/aurotrone.json", exists, valid, issues, hash: null },
+    config: { path: "/tmp/max.json", exists, valid, issues, hash: null },
   });
 }
 
@@ -49,7 +49,7 @@ const offlineOverview = () =>
   });
 
 const HEALTHY_GREETING_TEMPLATE = [
-  "Hi, I'm Aurotrone — caretaker of this gateway, config, channels, and agents.",
+  "Hi, I'm Max — caretaker of this gateway, config, channels, and agents.",
   "Model: openai/gpt-5.5.",
   "Config: valid. Default agent: main (Main).",
   "Gateway: reachable at ws://127.0.0.1:18789.",

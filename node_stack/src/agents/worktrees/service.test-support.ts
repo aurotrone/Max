@@ -8,7 +8,7 @@ import { promisify } from "node:util";
 import { afterAll, afterEach, beforeAll, beforeEach, expect } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { ignoreMissingPath } from "../../infra/errno.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { captureFullEnv } from "../../test-utils/env.js";
 import { withWorktreeMutationLease } from "./allocation.js";
 import { git } from "./git-fixture.test-support.js";
@@ -38,7 +38,7 @@ export async function waitForRetiredCheckoutCleanup(
       async () => {
         const siblings =
           (await fs.readdir(path.dirname(record.path)).catch(ignoreMissingPath)) ?? [];
-        return siblings.filter((name) => name.startsWith(`.aurotrone-removing-${record.id}.`));
+        return siblings.filter((name) => name.startsWith(`.max-removing-${record.id}.`));
       },
       { timeout: 65_000 },
     )
@@ -84,15 +84,15 @@ export async function seedWorktreeRunLease(
 ): Promise<void> {
   await insertRegistryWorktree(env, record);
   const input = { worktreeId: record.id, token: record.id, now: 1, ...owner };
-  runAurotroneStateWriteTransaction(({ db }) => admitWorktreeRunLeaseInDatabase(db, input), { env });
+  runMaxStateWriteTransaction(({ db }) => admitWorktreeRunLeaseInDatabase(db, input), { env });
 }
 
 export async function initializeManagedWorktreeTestRepository(root: string): Promise<string> {
   const repo = path.join(root, "repo");
   await fs.mkdir(repo, { recursive: true });
   await git(repo, "init", "-b", "main");
-  await git(repo, "config", "user.name", "Aurotrone Test");
-  await git(repo, "config", "user.email", "aurotrone-test@example.invalid");
+  await git(repo, "config", "user.name", "Max Test");
+  await git(repo, "config", "user.email", "max-test@example.invalid");
   await fs.writeFile(path.join(repo, "README.md"), "base\n");
   await git(repo, "add", "README.md");
   await git(repo, "commit", "-m", "initial");
@@ -116,7 +116,7 @@ export function useManagedWorktreeTestRepository(
     environment.restore();
   });
   beforeAll(async () => {
-    templateRoot = templateDirs.make("aurotrone-worktree-template-");
+    templateRoot = templateDirs.make("max-worktree-template-");
     const repo = await initializeManagedWorktreeTestRepository(templateRoot);
     await prepare?.(repo);
   });
@@ -146,7 +146,7 @@ export async function materializeManagedWorktreeFixtures(
       name,
       repoFingerprint,
       path: path.join(params.stateDir, "worktrees", repoFingerprint, name),
-      branch: `aurotrone/${name}`,
+      branch: `max/${name}`,
       ownerKind: params.ownerKind ?? "manual",
       ...(params.ownerId ? { ownerId: params.ownerId } : {}),
       createdAt: params.now,

@@ -81,7 +81,7 @@ export type ChatPaneHeaderProps = ChatPaneLayoutMenuProps & {
   onMobilePlacementMove?: (presentation: SessionPlacementPresentation) => Promise<void>;
   placementControl?: Parameters<typeof ChatPanePlacement>[0];
   sessionMenuView?: Pick<
-    HTMLElementTagNameMap["aurotrone-chat-header-session-menu"],
+    HTMLElementTagNameMap["max-chat-header-session-menu"],
     | "session"
     | "onboarding"
     | "preferencesBrowserOnly"
@@ -91,7 +91,7 @@ export type ChatPaneHeaderProps = ChatPaneLayoutMenuProps & {
     | "onSettingsChange"
   >;
   sessionMenuAction?: Omit<
-    HTMLElementTagNameMap["aurotrone-chat-header-session-menu"],
+    HTMLElementTagNameMap["max-chat-header-session-menu"],
     keyof HTMLElement | "updateComplete" | "openMenu" | "readTrigger"
   >;
   onBeginRename: () => void;

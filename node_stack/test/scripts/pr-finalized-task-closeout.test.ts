@@ -61,7 +61,7 @@ async function fixture(command: CommandFixture) {
       "'core.hooksPath=/dev/null' 'commit.gpgSign=false' 'gc.auto=0' 'maintenance.auto=false'",
     GIT_TERMINAL_PROMPT: "0",
     GH_REPO: "https://github.com/fixture/repo",
-    AUROTRONE_GH_BIN: join(bin, "gh"),
+    MAX_GH_BIN: join(bin, "gh"),
     CLOSEOUT_FIXTURE_STATE: stateFile,
     CLOSEOUT_FIXTURE_CALLS: calls,
   };
@@ -277,7 +277,7 @@ throw Error("Unexpected GitHub call: " + args.join(" "));
     expect(readFileSync(join(unrelated, "keep"), "utf8")).toBe("unrelated proof\n");
     expect(git("-C", template, "rev-parse", "HEAD")).toBe(base);
     expect(git("rev-parse", "refs/heads/fix/task")).toBe(head);
-    expect(git("for-each-ref", "refs/aurotrone/pr-merge-outcomes/")).toBe("");
+    expect(git("for-each-ref", "refs/max/pr-merge-outcomes/")).toBe("");
   };
   return {
     root,
@@ -506,7 +506,7 @@ describePosix("scripts/pr finalized-task closeout", () => {
     const credentials = join(state, "credentials");
     mkdirSync(credentials, { recursive: true });
     writeFileSync(join(credentials, "keep"), "configured credential fixture\n");
-    const configured = await f.runArtifacts([credentials], { AUROTRONE_STATE_DIR: state });
+    const configured = await f.runArtifacts([credentials], { MAX_STATE_DIR: state });
     expect(configured.status, configured.output).not.toBe(0);
     expect(readFileSync(join(credentials, "keep"), "utf8")).toBe("configured credential fixture\n");
     f.preserved();
@@ -707,7 +707,7 @@ process.exit(child.status ?? 1);
 `,
       { mode: 0o755 },
     );
-    const first = await f.run([], { AUROTRONE_PR_GIT: selectedGit });
+    const first = await f.run([], { MAX_PR_GIT: selectedGit });
     expect(first.status, first.output).not.toBe(0);
     expect(first.output).toContain("Synthetic native removal failure");
     expect(existsSync(f.worktree)).toBe(true);

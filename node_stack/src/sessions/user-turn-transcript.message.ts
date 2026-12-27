@@ -1,11 +1,11 @@
 import path from "node:path";
-import { mimeTypeFromFilePath } from "@aurotrone/media-core/mime";
+import { mimeTypeFromFilePath } from "@max/media-core/mime";
 import {
   asFiniteNumberInRange,
   asPositiveSafeInteger,
-} from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { AgentMessage } from "../../packages/agent-core/src/types.js";
 import {
   isMediaKind,
@@ -30,15 +30,15 @@ export function applyUserTurnReplacementText(
   if (!candidate || replacementText === undefined) {
     return candidate;
   }
-  const metadata = { ...candidate["__aurotrone"] };
+  const metadata = { ...candidate["__max"] };
   if (candidate.content !== replacementText) {
     delete metadata.humanMentions;
     delete metadata.workContext;
     delete metadata.appContext;
   }
   const next = { ...candidate, content: replacementText };
-  delete next["__aurotrone"];
-  return Object.keys(metadata).length > 0 ? { ...next, __aurotrone: metadata } : next;
+  delete next["__max"];
+  return Object.keys(metadata).length > 0 ? { ...next, __max: metadata } : next;
 }
 
 const URL_LIKE_MEDIA_PATH_PATTERN = /^[a-z][a-z0-9+.-]*:/i;
@@ -133,7 +133,7 @@ export function buildLateMediaAttachedProjection(message: AgentMessage): {
   text?: string;
   media: MediaFact[];
 } {
-  const isLateMedia = readAurotroneMessageMeta(message)?.lateMedia === true;
+  const isLateMedia = readMaxMessageMeta(message)?.lateMedia === true;
   const media = isLateMedia ? (readPersistedMediaFacts(message) ?? []) : [];
   const text = media
     .flatMap((fact) => {
@@ -144,22 +144,22 @@ export function buildLateMediaAttachedProjection(message: AgentMessage): {
   return { ...(text ? { text } : {}), media };
 }
 
-function readAurotroneMessageMeta(message: AgentMessage): Record<string, unknown> | undefined {
-  return asOptionalRecord(Reflect.get(message, "__aurotrone"));
+function readMaxMessageMeta(message: AgentMessage): Record<string, unknown> | undefined {
+  return asOptionalRecord(Reflect.get(message, "__max"));
 }
 
 export function readModelPromptProjection(message: unknown): string | undefined {
   if (!isUserMessage(message)) {
     return undefined;
   }
-  const metadata = readAurotroneMessageMeta(message);
+  const metadata = readMaxMessageMeta(message);
   if (!metadata || !Object.hasOwn(metadata, "modelPromptProjection")) {
     return undefined;
   }
   const projection = asOptionalRecord(metadata.modelPromptProjection);
   if (projection?.version !== 1 || typeof projection.text !== "string") {
     throw new Error(
-      "Unsupported or invalid user-turn model prompt projection; update Aurotrone to a compatible version or start a new session.",
+      "Unsupported or invalid user-turn model prompt projection; update Max to a compatible version or start a new session.",
     );
   }
   return projection.text;
@@ -187,8 +187,8 @@ export function prepareModelPromptProjection(
   }
   return {
     ...message,
-    __aurotrone: {
-      ...message["__aurotrone"],
+    __max: {
+      ...message["__max"],
       modelPromptProjection: { version: 1, text },
     },
   };
@@ -232,16 +232,16 @@ export function projectRecordedModelPrompt(
   } else if (text !== undefined) {
     content = text;
   }
-  const metadata = { ...message["__aurotrone"] };
+  const metadata = { ...message["__max"] };
   delete metadata.modelPromptProjection;
   const projected: PersistedUserTurnMessage = {
     ...message,
     content,
     timestamp: transcript?.role === "user" ? transcript.timestamp : message.timestamp,
   };
-  delete projected["__aurotrone"];
+  delete projected["__max"];
   if (Object.keys(metadata).length > 0) {
-    projected["__aurotrone"] = metadata;
+    projected["__max"] = metadata;
   }
   return projected;
 }
@@ -257,7 +257,7 @@ export function buildPersistedUserTurnMessage(params: UserTurnInput): PersistedU
     content: text,
     timestamp: params.timestamp ?? Date.now(),
     ...(params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : {}),
-    ...(Object.keys(openAuroMeta).length > 0 ? { __aurotrone: openAuroMeta } : {}),
+    ...(Object.keys(openAuroMeta).length > 0 ? { __max: openAuroMeta } : {}),
   };
   return applyInputProvenanceToUserMessage(message, params.provenance);
 }
@@ -302,7 +302,7 @@ export function buildLateResolvedMediaMessage(params: {
       ? `${resolvedIdempotencyKey}:late-media`
       : `late-media:${typeof resolvedTimestamp === "number" ? resolvedTimestamp : Date.now()}`;
   const metadata: Record<string, unknown> = {
-    ...readAurotroneMessageMeta(params.resolvedMessage),
+    ...readMaxMessageMeta(params.resolvedMessage),
     lateMedia: true,
   };
   delete metadata.humanMentions;
@@ -311,7 +311,7 @@ export function buildLateResolvedMediaMessage(params: {
     ...params.resolvedMessage,
     content,
     idempotencyKey,
-    __aurotrone: metadata,
+    __max: metadata,
   };
 }
 
@@ -322,16 +322,16 @@ export function mergePreparedUserTurnMessageForRuntime(params: {
   if (
     !params.preparedMessage ||
     !isUserMessage(params.runtimeMessage) ||
-    readAurotroneMessageMeta(params.runtimeMessage)?.beforeAgentRunBlocked !== undefined
+    readMaxMessageMeta(params.runtimeMessage)?.beforeAgentRunBlocked !== undefined
   ) {
     return params.runtimeMessage;
   }
-  const runtimeMeta = readAurotroneMessageMeta(params.runtimeMessage);
-  const preparedMeta = readAurotroneMessageMeta(params.preparedMessage);
+  const runtimeMeta = readMaxMessageMeta(params.runtimeMessage);
+  const preparedMeta = readMaxMessageMeta(params.preparedMessage);
   return {
     ...params.runtimeMessage,
     ...params.preparedMessage,
-    ...(preparedMeta ? { __aurotrone: { ...runtimeMeta, ...preparedMeta } } : {}),
+    ...(preparedMeta ? { __max: { ...runtimeMeta, ...preparedMeta } } : {}),
     ...(Array.isArray(params.runtimeMessage.content) &&
     params.runtimeMessage.content.some((block) => asOptionalRecord(block)?.type === "image")
       ? { content: params.runtimeMessage.content }

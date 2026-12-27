@@ -1,27 +1,27 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 source scripts/lib/docker-e2e-logs.sh
-AUROTRONE_PLUGINS_SWEEP_SOURCE_ONLY="${AUROTRONE_PLUGINS_SWEEP_SOURCE_ONLY:-0}"
-if [[ -z "${AUROTRONE_ENTRY:-}" && "$AUROTRONE_PLUGINS_SWEEP_SOURCE_ONLY" != "1" ]]; then
-  AUROTRONE_ENTRY="$(aurotrone_e2e_resolve_entrypoint)"
+MAX_PLUGINS_SWEEP_SOURCE_ONLY="${MAX_PLUGINS_SWEEP_SOURCE_ONLY:-0}"
+if [[ -z "${MAX_ENTRY:-}" && "$MAX_PLUGINS_SWEEP_SOURCE_ONLY" != "1" ]]; then
+  MAX_ENTRY="$(max_e2e_resolve_entrypoint)"
 fi
-export AUROTRONE_ENTRY
-AUROTRONE_PLUGINS_CREATED_TMP_DIR=0
-if [[ -z "${AUROTRONE_PLUGINS_TMP_DIR:-}" ]]; then
-  AUROTRONE_PLUGINS_TMP_DIR="$(mktemp -d "/tmp/aurotrone-plugins.XXXXXX")"
-  AUROTRONE_PLUGINS_CREATED_TMP_DIR=1
+export MAX_ENTRY
+MAX_PLUGINS_CREATED_TMP_DIR=0
+if [[ -z "${MAX_PLUGINS_TMP_DIR:-}" ]]; then
+  MAX_PLUGINS_TMP_DIR="$(mktemp -d "/tmp/max-plugins.XXXXXX")"
+  MAX_PLUGINS_CREATED_TMP_DIR=1
 fi
-export AUROTRONE_PLUGINS_TMP_DIR
-AUROTRONE_PLUGINS_CLI_TIMEOUT="${AUROTRONE_PLUGINS_CLI_TIMEOUT:-180s}"
-mkdir -p "$AUROTRONE_PLUGINS_TMP_DIR"
+export MAX_PLUGINS_TMP_DIR
+MAX_PLUGINS_CLI_TIMEOUT="${MAX_PLUGINS_CLI_TIMEOUT:-180s}"
+mkdir -p "$MAX_PLUGINS_TMP_DIR"
 
 
 print_plugins_stderr_log() {
   local error_file="$1"
   local redacted_file
-  redacted_file="$(mktemp "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-plugin-redacted.XXXXXX")" || return $?
+  redacted_file="$(mktemp "$MAX_PLUGINS_TMP_DIR/max-plugin-redacted.XXXXXX")" || return $?
   local status=0
   sed -E \
     -e 's/[Bb][Ee][Aa][Rr][Ee][Rr][[:space:]]+[^[:space:]]+/Bearer [REDACTED]/g' \
@@ -34,22 +34,22 @@ print_plugins_stderr_log() {
   return "$status"
 }
 
-run_plugins_aurotrone_logged() {
+run_plugins_max_logged() {
   local label="$1"
   shift
-  run_plugins_command_output command "$label" "" aurotrone_e2e_maybe_timeout "$AUROTRONE_PLUGINS_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" "$@"
+  run_plugins_command_output command "$label" "" max_e2e_maybe_timeout "$MAX_PLUGINS_CLI_TIMEOUT" node "$MAX_ENTRY" "$@"
 }
 
 run_plugins_fixture_logged() {
   local label="$1"
   shift
-  run_plugins_command_output command "$label" "" aurotrone_e2e_fixture_plugin_command aurotrone_e2e_maybe_timeout "$AUROTRONE_PLUGINS_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" -- "$@"
+  run_plugins_command_output command "$label" "" max_e2e_fixture_plugin_command max_e2e_maybe_timeout "$MAX_PLUGINS_CLI_TIMEOUT" node "$MAX_ENTRY" -- "$@"
 }
 
-run_plugins_aurotrone_capture() {
+run_plugins_max_capture() {
   local output_file="$1"
   shift
-  run_plugins_command_output capture "${output_file##*/}" "$output_file" aurotrone_e2e_maybe_timeout "$AUROTRONE_PLUGINS_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" "$@"
+  run_plugins_command_output capture "${output_file##*/}" "$output_file" max_e2e_maybe_timeout "$MAX_PLUGINS_CLI_TIMEOUT" node "$MAX_ENTRY" "$@"
 }
 
 run_plugins_command_output() {
@@ -58,10 +58,10 @@ run_plugins_command_output() {
   local output_file="$3"
   shift 3
   if [[ "$mode" == "command" ]]; then
-    output_file="$(mktemp "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-plugin-stdout.XXXXXX")" || return $?
+    output_file="$(mktemp "$MAX_PLUGINS_TMP_DIR/max-plugin-stdout.XXXXXX")" || return $?
   fi
   local error_file
-  error_file="$(mktemp "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-plugin-stderr.XXXXXX")" || {
+  error_file="$(mktemp "$MAX_PLUGINS_TMP_DIR/max-plugin-stderr.XXXXXX")" || {
     local create_status=$?
     if [[ "$mode" == "command" ]]; then
       rm -f "$output_file"
@@ -80,7 +80,7 @@ run_plugins_command_output() {
     fi
     if [[ "$status" -eq 124 ]]; then
       printf 'Plugin sweep %s timed out after %s: %s\n' \
-        "$mode" "$AUROTRONE_PLUGINS_CLI_TIMEOUT" "$label" >&2
+        "$mode" "$MAX_PLUGINS_CLI_TIMEOUT" "$label" >&2
     else
       printf 'Plugin sweep %s failed with status %s: %s\n' \
         "$mode" "$status" "$label" >&2
@@ -98,180 +98,180 @@ run_plugins_shell_logged() {
   local label="$1"
   shift
   local command="$1"
-  run_logged "$label" aurotrone_e2e_maybe_timeout "$AUROTRONE_PLUGINS_CLI_TIMEOUT" bash -c "$command"
+  run_logged "$label" max_e2e_maybe_timeout "$MAX_PLUGINS_CLI_TIMEOUT" bash -c "$command"
 }
 
 source scripts/e2e/lib/plugins/fixtures.sh
 source scripts/e2e/lib/plugins/marketplace.sh
 source scripts/e2e/lib/plugins/aurohub.sh
 
-cleanup_aurotrone_plugins_sweep() {
-  aurotrone_plugins_cleanup_fixture_servers
-  if [[ "${AUROTRONE_PLUGINS_CREATED_TMP_DIR:-0}" = "1" ]]; then
-    rm -rf "$AUROTRONE_PLUGINS_TMP_DIR"
+cleanup_max_plugins_sweep() {
+  max_plugins_cleanup_fixture_servers
+  if [[ "${MAX_PLUGINS_CREATED_TMP_DIR:-0}" = "1" ]]; then
+    rm -rf "$MAX_PLUGINS_TMP_DIR"
   fi
 }
 
-if [[ "$AUROTRONE_PLUGINS_SWEEP_SOURCE_ONLY" = "1" ]]; then
-  return 0 2>/dev/null || { cleanup_aurotrone_plugins_sweep; exit 0; }
+if [[ "$MAX_PLUGINS_SWEEP_SOURCE_ONLY" = "1" ]]; then
+  return 0 2>/dev/null || { cleanup_max_plugins_sweep; exit 0; }
 fi
 
-trap cleanup_aurotrone_plugins_sweep EXIT
+trap cleanup_max_plugins_sweep EXIT
 
-aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
+max_e2e_eval_test_state_from_b64 "${MAX_TEST_STATE_SCRIPT_B64:?missing MAX_TEST_STATE_SCRIPT_B64}"
 
-run_plugins_aurotrone_logged initialize-state config set plugins.enabled true
+run_plugins_max_logged initialize-state config set plugins.enabled true
 BUNDLED_PLUGIN_ROOT_DIR="extensions"
-AUROTRONE_PLUGIN_HOME="$HOME/.aurotrone/$BUNDLED_PLUGIN_ROOT_DIR"
+MAX_PLUGIN_HOME="$HOME/.max/$BUNDLED_PLUGIN_ROOT_DIR"
 
 demo_plugin_id="demo-plugin"
-demo_plugin_root="$AUROTRONE_PLUGIN_HOME/$demo_plugin_id"
+demo_plugin_root="$MAX_PLUGIN_HOME/$demo_plugin_id"
 node scripts/e2e/lib/fixture.mjs plugin-demo "$demo_plugin_root"
 node scripts/e2e/lib/plugins/assertions.mjs record-fixture-plugin-trust "$demo_plugin_id" "$demo_plugin_root" 1
 
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins.json" plugins list --json
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-inspect.json" plugins inspect demo-plugin --runtime --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins.json" plugins list --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-inspect.json" plugins inspect demo-plugin --runtime --json
 
 node scripts/e2e/lib/plugins/assertions.mjs demo-plugin
 
 echo "Testing tgz install flow..."
-pack_dir="$(mktemp -d "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-plugin-pack.XXXXXX")"
-pack_fixture_archive plugin "$pack_dir" "$AUROTRONE_PLUGINS_TMP_DIR/demo-plugin-tgz.tgz" demo-plugin-tgz 0.0.1 demo.tgz "Demo Plugin TGZ"
+pack_dir="$(mktemp -d "$MAX_PLUGINS_TMP_DIR/max-plugin-pack.XXXXXX")"
+pack_fixture_archive plugin "$pack_dir" "$MAX_PLUGINS_TMP_DIR/demo-plugin-tgz.tgz" demo-plugin-tgz 0.0.1 demo.tgz "Demo Plugin TGZ"
 
-run_plugins_fixture_logged install-tgz plugins install "$AUROTRONE_PLUGINS_TMP_DIR/demo-plugin-tgz.tgz" --force
+run_plugins_fixture_logged install-tgz plugins install "$MAX_PLUGINS_TMP_DIR/demo-plugin-tgz.tgz" --force
 
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins2.json" plugins list --json
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins2-inspect.json" plugins inspect demo-plugin-tgz --runtime --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins2.json" plugins list --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins2-inspect.json" plugins inspect demo-plugin-tgz --runtime --json
 
 node scripts/e2e/lib/plugins/assertions.mjs plugin-tgz
 
-run_plugins_aurotrone_logged uninstall-tgz plugins uninstall demo-plugin-tgz --force
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins2-uninstalled.json" plugins list --json
+run_plugins_max_logged uninstall-tgz plugins uninstall demo-plugin-tgz --force
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins2-uninstalled.json" plugins list --json
 node scripts/e2e/lib/plugins/assertions.mjs plugin-tgz-removed
 
 echo "Testing install from local folder (plugins.load.paths)..."
-dir_plugin="$(mktemp -d "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-plugin-dir.XXXXXX")"
+dir_plugin="$(mktemp -d "$MAX_PLUGINS_TMP_DIR/max-plugin-dir.XXXXXX")"
 node scripts/e2e/lib/fixture.mjs plugin "$dir_plugin" demo-plugin-dir 0.0.1 demo.dir "Demo Plugin DIR"
 
 run_plugins_fixture_logged install-dir plugins install "$dir_plugin" --force
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins3.json" plugins list --json
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins3-inspect.json" plugins inspect demo-plugin-dir --runtime --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins3.json" plugins list --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins3-inspect.json" plugins inspect demo-plugin-dir --runtime --json
 
 node scripts/e2e/lib/plugins/assertions.mjs plugin-dir "$dir_plugin"
 
-aurotrone_e2e_maybe_timeout "$AUROTRONE_PLUGINS_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" plugins update demo-plugin-dir >"$AUROTRONE_PLUGINS_TMP_DIR/plugins-dir-update.log" 2>&1
+max_e2e_maybe_timeout "$MAX_PLUGINS_CLI_TIMEOUT" node "$MAX_ENTRY" plugins update demo-plugin-dir >"$MAX_PLUGINS_TMP_DIR/plugins-dir-update.log" 2>&1
 node scripts/e2e/lib/plugins/assertions.mjs plugin-dir-update-skipped
 
-run_plugins_aurotrone_logged uninstall-dir plugins uninstall demo-plugin-dir --force
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins3-uninstalled.json" plugins list --json
+run_plugins_max_logged uninstall-dir plugins uninstall demo-plugin-dir --force
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins3-uninstalled.json" plugins list --json
 node scripts/e2e/lib/plugins/assertions.mjs plugin-dir-removed
 
 echo "Testing install from local folder with preinstalled dependencies..."
-dir_deps_plugin="$(mktemp -d "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-plugin-dir-deps.XXXXXX")"
+dir_deps_plugin="$(mktemp -d "$MAX_PLUGINS_TMP_DIR/max-plugin-dir-deps.XXXXXX")"
 node scripts/e2e/lib/fixture.mjs plugin-vendored-dep "$dir_deps_plugin" demo-plugin-dir-deps 0.0.1 demo.dir.deps "Demo Plugin DIR Deps"
 
 run_plugins_fixture_logged install-dir-deps plugins install "$dir_deps_plugin" --force
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-dir-deps.json" plugins list --json
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-dir-deps-inspect.json" plugins inspect demo-plugin-dir-deps --runtime --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-dir-deps.json" plugins list --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-dir-deps-inspect.json" plugins inspect demo-plugin-dir-deps --runtime --json
 
 node scripts/e2e/lib/plugins/assertions.mjs plugin-dir-deps "$dir_deps_plugin"
 
-run_plugins_aurotrone_logged uninstall-dir-deps plugins uninstall demo-plugin-dir-deps --force
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-dir-deps-uninstalled.json" plugins list --json
+run_plugins_max_logged uninstall-dir-deps plugins uninstall demo-plugin-dir-deps --force
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-dir-deps-uninstalled.json" plugins list --json
 node scripts/e2e/lib/plugins/assertions.mjs plugin-dir-deps-removed
 
 echo "Testing install from npm spec (file:)..."
-file_pack_dir="$(mktemp -d "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-plugin-filepack.XXXXXX")"
+file_pack_dir="$(mktemp -d "$MAX_PLUGINS_TMP_DIR/max-plugin-filepack.XXXXXX")"
 node scripts/e2e/lib/fixture.mjs plugin "$file_pack_dir/package" demo-plugin-file 0.0.1 demo.file "Demo Plugin FILE"
 
 run_plugins_fixture_logged install-file plugins install "file:$file_pack_dir/package" --force
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins4.json" plugins list --json
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins4-inspect.json" plugins inspect demo-plugin-file --runtime --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins4.json" plugins list --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins4-inspect.json" plugins inspect demo-plugin-file --runtime --json
 
 node scripts/e2e/lib/plugins/assertions.mjs plugin-file "$file_pack_dir/package"
 
-run_plugins_aurotrone_logged uninstall-file plugins uninstall demo-plugin-file --force
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins4-uninstalled.json" plugins list --json
+run_plugins_max_logged uninstall-file plugins uninstall demo-plugin-file --force
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins4-uninstalled.json" plugins list --json
 node scripts/e2e/lib/plugins/assertions.mjs plugin-file-removed
 
 echo "Testing install and update from npm registry..."
-npm_pack_dir="$(mktemp -d "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-plugin-npm-pack.XXXXXX")"
-npm_dep_pack_dir="$(mktemp -d "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-plugin-npm-dep-pack.XXXXXX")"
-invalid_npm_pack_dir="$(mktemp -d "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-plugin-invalid-metadata-pack.XXXXXX")"
-npm_registry_dir="$(mktemp -d "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-plugin-npm-registry.XXXXXX")"
-pack_fixture_archive plugin-cli-registry-dep "$npm_pack_dir" "$AUROTRONE_PLUGINS_TMP_DIR/demo-plugin-npm.tgz" demo-plugin-npm 0.0.1 demo.npm "Demo Plugin NPM" demo-npm "demo-plugin-npm:pong"
-pack_fixture_archive fake-is-number-package "$npm_dep_pack_dir" "$AUROTRONE_PLUGINS_TMP_DIR/is-number-7.0.0.tgz"
-pack_fixture_plugin_with_invalid_extension_entry "$invalid_npm_pack_dir" "$AUROTRONE_PLUGINS_TMP_DIR/demo-plugin-invalid-metadata.tgz" demo-plugin-invalid-metadata 0.0.1 demo.invalid.metadata "Demo Plugin Invalid Metadata"
-start_npm_fixture_registry "@aurotrone/demo-plugin-npm" "0.0.1" "$AUROTRONE_PLUGINS_TMP_DIR/demo-plugin-npm.tgz" "$npm_registry_dir" "is-number" "7.0.0" "$AUROTRONE_PLUGINS_TMP_DIR/is-number-7.0.0.tgz" "@aurotrone/demo-plugin-invalid-metadata" "0.0.1" "$AUROTRONE_PLUGINS_TMP_DIR/demo-plugin-invalid-metadata.tgz"
+npm_pack_dir="$(mktemp -d "$MAX_PLUGINS_TMP_DIR/max-plugin-npm-pack.XXXXXX")"
+npm_dep_pack_dir="$(mktemp -d "$MAX_PLUGINS_TMP_DIR/max-plugin-npm-dep-pack.XXXXXX")"
+invalid_npm_pack_dir="$(mktemp -d "$MAX_PLUGINS_TMP_DIR/max-plugin-invalid-metadata-pack.XXXXXX")"
+npm_registry_dir="$(mktemp -d "$MAX_PLUGINS_TMP_DIR/max-plugin-npm-registry.XXXXXX")"
+pack_fixture_archive plugin-cli-registry-dep "$npm_pack_dir" "$MAX_PLUGINS_TMP_DIR/demo-plugin-npm.tgz" demo-plugin-npm 0.0.1 demo.npm "Demo Plugin NPM" demo-npm "demo-plugin-npm:pong"
+pack_fixture_archive fake-is-number-package "$npm_dep_pack_dir" "$MAX_PLUGINS_TMP_DIR/is-number-7.0.0.tgz"
+pack_fixture_plugin_with_invalid_extension_entry "$invalid_npm_pack_dir" "$MAX_PLUGINS_TMP_DIR/demo-plugin-invalid-metadata.tgz" demo-plugin-invalid-metadata 0.0.1 demo.invalid.metadata "Demo Plugin Invalid Metadata"
+start_npm_fixture_registry "@max/demo-plugin-npm" "0.0.1" "$MAX_PLUGINS_TMP_DIR/demo-plugin-npm.tgz" "$npm_registry_dir" "is-number" "7.0.0" "$MAX_PLUGINS_TMP_DIR/is-number-7.0.0.tgz" "@max/demo-plugin-invalid-metadata" "0.0.1" "$MAX_PLUGINS_TMP_DIR/demo-plugin-invalid-metadata.tgz"
 
-run_plugins_fixture_logged install-npm plugins install "npm:@aurotrone/demo-plugin-npm@0.0.1" --force
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-npm.json" plugins list --json
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-npm-inspect.json" plugins inspect demo-plugin-npm --runtime --json
-run_plugins_shell_logged exec-npm-plugin-cli 'node "$AUROTRONE_ENTRY" demo-npm ping >"$AUROTRONE_PLUGINS_TMP_DIR/plugins-npm-cli.txt"'
+run_plugins_fixture_logged install-npm plugins install "npm:@max/demo-plugin-npm@0.0.1" --force
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-npm.json" plugins list --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-npm-inspect.json" plugins inspect demo-plugin-npm --runtime --json
+run_plugins_shell_logged exec-npm-plugin-cli 'node "$MAX_ENTRY" demo-npm ping >"$MAX_PLUGINS_TMP_DIR/plugins-npm-cli.txt"'
 
 node scripts/e2e/lib/plugins/assertions.mjs plugin-npm
 
-aurotrone_e2e_maybe_timeout "$AUROTRONE_PLUGINS_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" plugins update demo-plugin-npm >"$AUROTRONE_PLUGINS_TMP_DIR/plugins-npm-update.log" 2>&1
+max_e2e_maybe_timeout "$MAX_PLUGINS_CLI_TIMEOUT" node "$MAX_ENTRY" plugins update demo-plugin-npm >"$MAX_PLUGINS_TMP_DIR/plugins-npm-update.log" 2>&1
 node scripts/e2e/lib/plugins/assertions.mjs plugin-npm-update
 
-run_plugins_aurotrone_logged uninstall-npm-retained plugins uninstall demo-plugin-npm --force --keep-files
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-npm-retained.json" plugins list --json
+run_plugins_max_logged uninstall-npm-retained plugins uninstall demo-plugin-npm --force --keep-files
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-npm-retained.json" plugins list --json
 node scripts/e2e/lib/plugins/assertions.mjs plugin-npm-retained
 
-run_plugins_fixture_logged reinstall-npm plugins install "npm:@aurotrone/demo-plugin-npm@0.0.1" --force
-if [[ "${AUROTRONE_FROZEN_TARGET_PLUGIN_REINSTALL_MODE:-direct}" == "explicit" ]]; then
+run_plugins_fixture_logged reinstall-npm plugins install "npm:@max/demo-plugin-npm@0.0.1" --force
+if [[ "${MAX_FROZEN_TARGET_PLUGIN_REINSTALL_MODE:-direct}" == "explicit" ]]; then
   run_plugins_fixture_logged enable-reinstalled-npm plugins enable demo-plugin-npm
 fi
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-npm.json" plugins list --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-npm.json" plugins list --json
 node scripts/e2e/lib/plugins/assertions.mjs plugin-npm-reinstalled
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-npm-inspect.json" plugins inspect demo-plugin-npm --runtime --json
-run_plugins_shell_logged exec-reinstalled-npm-plugin-cli 'node "$AUROTRONE_ENTRY" demo-npm ping >"$AUROTRONE_PLUGINS_TMP_DIR/plugins-npm-cli.txt"'
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-npm-inspect.json" plugins inspect demo-plugin-npm --runtime --json
+run_plugins_shell_logged exec-reinstalled-npm-plugin-cli 'node "$MAX_ENTRY" demo-npm ping >"$MAX_PLUGINS_TMP_DIR/plugins-npm-cli.txt"'
 node scripts/e2e/lib/plugins/assertions.mjs plugin-npm
 
-run_plugins_aurotrone_logged uninstall-npm plugins uninstall demo-plugin-npm --force
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-npm-uninstalled.json" plugins list --json
+run_plugins_max_logged uninstall-npm plugins uninstall demo-plugin-npm --force
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-npm-uninstalled.json" plugins list --json
 node scripts/e2e/lib/plugins/assertions.mjs plugin-npm-removed
 
 echo "Testing npm install rejects malformed package metadata..."
-if aurotrone_e2e_maybe_timeout "$AUROTRONE_PLUGINS_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" plugins install "npm:@aurotrone/demo-plugin-invalid-metadata@0.0.1" --force >"$AUROTRONE_PLUGINS_TMP_DIR/plugins-invalid-aurotrone-extensions.log" 2>&1; then
-  cat "$AUROTRONE_PLUGINS_TMP_DIR/plugins-invalid-aurotrone-extensions.log"
+if max_e2e_maybe_timeout "$MAX_PLUGINS_CLI_TIMEOUT" node "$MAX_ENTRY" plugins install "npm:@max/demo-plugin-invalid-metadata@0.0.1" --force >"$MAX_PLUGINS_TMP_DIR/plugins-invalid-max-extensions.log" 2>&1; then
+  cat "$MAX_PLUGINS_TMP_DIR/plugins-invalid-max-extensions.log"
   echo "Expected malformed package metadata install to fail." >&2
   exit 1
 fi
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-invalid-aurotrone-extensions-list.json" plugins list --json
-node scripts/e2e/lib/plugins/assertions.mjs invalid-aurotrone-extensions
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-invalid-max-extensions-list.json" plugins list --json
+node scripts/e2e/lib/plugins/assertions.mjs invalid-max-extensions
 
 echo "Testing install from git repo and plugin CLI execution..."
-git_fixture_root="$(mktemp -d "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-plugin-git.XXXXXX")"
+git_fixture_root="$(mktemp -d "$MAX_PLUGINS_TMP_DIR/max-plugin-git.XXXXXX")"
 git_repo="$git_fixture_root/repo"
 git_repo_url="file://$git_repo"
 node scripts/e2e/lib/fixture.mjs plugin-cli "$git_repo" demo-plugin-git 0.0.1 demo.git "Demo Plugin Git" demo-git "demo-plugin-git:pong"
 git -C "$git_repo" init -q
-git -C "$git_repo" config user.email "docker-e2e@aurotrone.local"
-git -C "$git_repo" config user.name "Aurotrone Docker E2E"
+git -C "$git_repo" config user.email "docker-e2e@max.local"
+git -C "$git_repo" config user.name "Max Docker E2E"
 git -C "$git_repo" add -A
 git -C "$git_repo" commit -qm "test fixture"
 git_ref="$(git -C "$git_repo" rev-parse HEAD)"
 
 run_plugins_fixture_logged install-git plugins install "git:$git_repo_url@$git_ref" --force
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-git.json" plugins list --json
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-git-inspect.json" plugins inspect demo-plugin-git --runtime --json
-run_plugins_shell_logged exec-git-plugin-cli 'node "$AUROTRONE_ENTRY" demo-git ping >"$AUROTRONE_PLUGINS_TMP_DIR/plugins-git-cli.txt"'
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-git.json" plugins list --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-git-inspect.json" plugins inspect demo-plugin-git --runtime --json
+run_plugins_shell_logged exec-git-plugin-cli 'node "$MAX_ENTRY" demo-git ping >"$MAX_PLUGINS_TMP_DIR/plugins-git-cli.txt"'
 
 node scripts/e2e/lib/plugins/assertions.mjs plugin-git "$git_repo_url" "$git_ref"
 
-run_plugins_aurotrone_logged uninstall-git plugins uninstall demo-plugin-git --force
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-git-uninstalled.json" plugins list --json
+run_plugins_max_logged uninstall-git plugins uninstall demo-plugin-git --force
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-git-uninstalled.json" plugins list --json
 node scripts/e2e/lib/plugins/assertions.mjs plugin-git-removed
 
 echo "Testing git plugin update from moving ref..."
-git_update_fixture_root="$(mktemp -d "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-plugin-git-update.XXXXXX")"
+git_update_fixture_root="$(mktemp -d "$MAX_PLUGINS_TMP_DIR/max-plugin-git-update.XXXXXX")"
 git_update_repo="$git_update_fixture_root/repo"
 git_update_repo_url="file://$git_update_repo"
 node scripts/e2e/lib/fixture.mjs plugin-cli "$git_update_repo" demo-plugin-git-update 0.0.1 demo.git.update.v1 "Demo Plugin Git Update" demo-git-update "demo-plugin-git-update:pong-v1"
 git -C "$git_update_repo" init -q
-git -C "$git_update_repo" config user.email "docker-e2e@aurotrone.local"
-git -C "$git_update_repo" config user.name "Aurotrone Docker E2E"
+git -C "$git_update_repo" config user.email "docker-e2e@max.local"
+git -C "$git_update_repo" config user.name "Max Docker E2E"
 git -C "$git_update_repo" checkout -qb main
 git -C "$git_update_repo" add -A
 git -C "$git_update_repo" commit -qm "test fixture v1"
@@ -282,32 +282,32 @@ node scripts/e2e/lib/fixture.mjs plugin-cli "$git_update_repo" demo-plugin-git-u
 git -C "$git_update_repo" add -A
 git -C "$git_update_repo" commit -qm "test fixture v2"
 
-aurotrone_e2e_maybe_timeout "$AUROTRONE_PLUGINS_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" plugins update demo-plugin-git-update >"$AUROTRONE_PLUGINS_TMP_DIR/plugins-git-update.log" 2>&1
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-git-update.json" plugins list --json
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-git-update-inspect.json" plugins inspect demo-plugin-git-update --runtime --json
-run_plugins_shell_logged exec-updated-git-plugin-cli 'node "$AUROTRONE_ENTRY" demo-git-update ping >"$AUROTRONE_PLUGINS_TMP_DIR/plugins-git-update-cli.txt"'
+max_e2e_maybe_timeout "$MAX_PLUGINS_CLI_TIMEOUT" node "$MAX_ENTRY" plugins update demo-plugin-git-update >"$MAX_PLUGINS_TMP_DIR/plugins-git-update.log" 2>&1
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-git-update.json" plugins list --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-git-update-inspect.json" plugins inspect demo-plugin-git-update --runtime --json
+run_plugins_shell_logged exec-updated-git-plugin-cli 'node "$MAX_ENTRY" demo-git-update ping >"$MAX_PLUGINS_TMP_DIR/plugins-git-update-cli.txt"'
 
 node scripts/e2e/lib/plugins/assertions.mjs plugin-git-updated "$git_update_ref_v1"
 
 echo "Testing Claude bundle enable and inspect flow..."
 bundle_plugin_id="claude-bundle-e2e"
-bundle_root="$AUROTRONE_PLUGIN_HOME/$bundle_plugin_id"
+bundle_root="$MAX_PLUGIN_HOME/$bundle_plugin_id"
 node scripts/e2e/lib/fixture.mjs claude-bundle "$bundle_root"
 node scripts/e2e/lib/plugins/assertions.mjs record-fixture-plugin-trust "$bundle_plugin_id" "$bundle_root" 0
 
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-bundle-disabled.json" plugins list --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-bundle-disabled.json" plugins list --json
 node scripts/e2e/lib/plugins/assertions.mjs bundle-disabled
 
 run_plugins_fixture_logged enable-claude-bundle plugins enable claude-bundle-e2e
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-bundle-inspect.json" plugins inspect claude-bundle-e2e --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugins-bundle-inspect.json" plugins inspect claude-bundle-e2e --json
 node scripts/e2e/lib/plugins/assertions.mjs bundle-inspect
 
 echo "Testing plugin install visible after explicit restart..."
-slash_install_dir="$(mktemp -d "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-plugin-slash-install.XXXXXX")"
+slash_install_dir="$(mktemp -d "$MAX_PLUGINS_TMP_DIR/max-plugin-slash-install.XXXXXX")"
 node scripts/e2e/lib/fixture.mjs plugin "$slash_install_dir" slash-install-plugin 0.0.1 demo.slash.install "Slash Install Plugin"
 
 run_plugins_fixture_logged install-slash-plugin plugins install "$slash_install_dir" --force
-run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugin-command-install-show.json" plugins inspect slash-install-plugin --runtime --json
+run_plugins_max_capture "$MAX_PLUGINS_TMP_DIR/plugin-command-install-show.json" plugins inspect slash-install-plugin --runtime --json
 node scripts/e2e/lib/plugins/assertions.mjs slash-install
 
 run_plugins_marketplace_scenario

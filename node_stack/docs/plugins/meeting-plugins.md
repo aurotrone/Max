@@ -2,13 +2,13 @@
 summary: "Choose and configure Google Meet, Microsoft Teams, Slack huddles, or Zoom participation"
 doc-schema-version: 1
 read_when:
-  - You want an Aurotrone agent to join a video meeting
+  - You want an Max agent to join a video meeting
   - You are choosing between the Google Meet, Microsoft Teams meetings, Slack huddles, and Zoom meetings plugins
   - You need the shared Chrome, virtual-audio, or meeting-mode setup
 title: "Meeting plugins"
 ---
 
-Aurotrone has separate plugins for Google Meet, Microsoft Teams meetings, Slack huddles, and Zoom. All four can join through Chrome, use the same participation modes, and run Chrome either on the Gateway host or on a paired node. Their platform URLs, accounts, installation model, and extra capabilities differ.
+Max has separate plugins for Google Meet, Microsoft Teams meetings, Slack huddles, and Zoom. All four can join through Chrome, use the same participation modes, and run Chrome either on the Gateway host or on a paired node. Their platform URLs, accounts, installation model, and extra capabilities differ.
 
 These plugins participate in meetings. They are separate from messaging channels such as the [Microsoft Teams channel](/channels/msteams) and [Slack channel](/channels/slack), and from the [Voice call plugin](/plugins/voice-call).
 
@@ -24,7 +24,7 @@ These plugins participate in meetings. They are separate from messaging channels
 Choose Google Meet when you need meeting creation, Google API artifacts, or a Twilio phone path. Choose Teams or Zoom for direct browser guest participation on those platforms. The Teams and Zoom plugins do not create meetings, dial in, call the vendor API, or capture audio/video recordings.
 
 Choose Slack huddles to call the agent into an active huddle. It requires a
-dedicated Slack user signed into the Aurotrone Chrome profile with membership in
+dedicated Slack user signed into the Max Chrome profile with membership in
 the conversation. Slack app and bot tokens cannot join huddles or read their
 audio. The plugin does not start huddles or answer incoming rings.
 
@@ -39,13 +39,13 @@ To enable a bundled copy, use the installed plugin’s enable control on the
 **Plugins** page, or run:
 
 ```bash
-aurotrone plugins enable google-meet teams-meetings zoom-meetings
+max plugins enable google-meet teams-meetings zoom-meetings
 ```
 
 Enable only the entries you need. The equivalent configuration is
 `plugins.entries.<id>.enabled: true`. Existing explicit enable/disable decisions
 keep their current activation behavior. Gateway startup still auto-enables
-material meeting configuration. Standalone `aurotrone agent --local` does not run
+material meeting configuration. Standalone `max agent --local` does not run
 that Gateway startup phase; enable its meeting entries explicitly, even when
 they already have configuration. Externally discovered copies retain their
 existing activation rules; this is a bundled-default change, not a new universal
@@ -61,11 +61,11 @@ The four plugins share the same modes:
 
 | Mode         | Behavior                                                                                              | Audio requirements                                           |
 | ------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `agent`      | Realtime transcription goes to the configured Aurotrone agent; regular Aurotrone TTS speaks the reply.  | Chrome talk-back requires a supported virtual-audio backend. |
-| `bidi`       | A realtime voice model listens and replies directly, with Aurotrone agent delegation when supported.   | Chrome talk-back requires a supported virtual-audio backend. |
+| `agent`      | Realtime transcription goes to the configured Max agent; regular Max TTS speaks the reply.  | Chrome talk-back requires a supported virtual-audio backend. |
+| `bidi`       | A realtime voice model listens and replies directly, with Max agent delegation when supported.   | Chrome talk-back requires a supported virtual-audio backend. |
 | `transcribe` | Joins observe-only and exposes a bounded live-caption transcript when the platform provides captions. | No virtual-audio bridge.                                     |
 
-Use `transcribe` when the agent only needs meeting text. Use `agent` for normal Aurotrone reasoning and tools. Use `bidi` when low-latency direct voice is more important than routing each turn through the regular agent.
+Use `transcribe` when the agent only needs meeting text. Use `agent` for normal Max reasoning and tools. Use `bidi` when low-latency direct voice is more important than routing each turn through the regular agent.
 
 Google Meet, Teams, Slack huddles, and Zoom use one shared meeting audio engine. In `bidi`
 mode they support GPT-Live through the same provider selection, native agent
@@ -76,7 +76,7 @@ In `bidi` mode, recoverable provider diagnostics are logged without stopping the
 
 Realtime replies can buffer ahead of playback within bounded limits, so healthy long replies are not cut off just because the provider sends audio faster than it plays. Interruption still clears queued audio immediately, and sustained playback stalls trigger output recovery.
 
-Stopping a meeting requests cancellation of any active agent consult. In `agent` mode, Aurotrone finishes active output and turn events before closing the session, then ignores late speech synthesis and audio delivery results.
+Stopping a meeting requests cancellation of any active agent consult. In `agent` mode, Max finishes active output and turn events before closing the session, then ignores late speech synthesis and audio delivery results.
 
 Leaving also waits for audio startup already admitted by that session and stops the resulting runtime before reporting completion. If a join fails after attaching a runtime and cleanup cannot finish, status keeps the ended session visible so `leave` can retry. A replacement for the same meeting waits for pending audio startup or stop work and can reject if audio cleanup still fails; other meetings remain independent. Browser leave results remain separate: a settled browser-only leave failure remains retryable without permanently blocking another join.
 
@@ -90,7 +90,7 @@ three modes, browser joins also persist completed caption rows and meeting notes
 to the shared state database. Notes update about every five minutes when new
 speech is saved, using the meeting agent's utility model with primary-model and
 heuristic fallbacks. Leaving the meeting finalizes visible captions and writes
-the final summary; use [`aurotrone transcripts`](/cli/transcripts)
+the final summary; use [`max transcripts`](/cli/transcripts)
 to list, inspect, or export it. This durable notes path does not change the live
 agent-consult transcript or create an audio/video recording.
 
@@ -114,7 +114,7 @@ Chrome on a paired node:
       "teams-meetings": {
         config: {
           defaultMode: "agent",
-          chrome: { guestName: "Aurotrone Agent" },
+          chrome: { guestName: "Max Agent" },
           chromeNode: { node: "meeting-node" },
         },
       },
@@ -132,7 +132,7 @@ For Slack, use `"slack-huddles"`, enable the plugin explicitly, and follow its
 | -------------------------------- | --------------------------------------------------------------------------------- |
 | `defaultMode`                    | `agent` (default), `bidi`, or `transcribe`                                        |
 | `chrome.guestName`               | Guest display name entered on the platform prejoin page                           |
-| `chrome.browserProfile`          | Aurotrone browser profile used for the meeting                                     |
+| `chrome.browserProfile`          | Max browser profile used for the meeting                                     |
 | `chrome.audioBackend`            | `auto` (default), `blackhole-2ch`, or `pipewire-pulse`                            |
 | `chromeNode.node`                | Paired node id, name, or IP that owns Chrome and the native virtual-audio backend |
 | `realtime.transcriptionProvider` | Realtime transcription provider used by `agent` mode                              |
@@ -144,11 +144,11 @@ For Slack, use `"slack-huddles"`, enable the plugin explicitly, and follow its
 For GPT-Live with Cove, set `defaultMode: "bidi"`,
 `realtime.voiceProvider: "openai"`, `realtime.model: "gpt-live-1-codex"`, and
 `realtime.providers.openai.voice: "cove"`. Sign in with
-`aurotrone models auth login --provider openai` on the Gateway host. The
+`max models auth login --provider openai` on the Gateway host. The
 [Google Meet configuration example](/plugins/google-meet/config#gpt-live-with-cove)
 uses the same fields; substitute `teams-meetings`, `slack-huddles`, or `zoom-meetings` for the
 plugin entry. Unpinned configurations keep their provider's default model.
-`agent` mode continues to use regular Aurotrone TTS.
+`agent` mode continues to use regular Max TTS.
 
 ## Prepare Chrome and audio
 
@@ -170,7 +170,7 @@ system_profiler SPAudioDataType | grep -i BlackHole
 command -v sox
 ```
 
-On a Linux desktop with PipeWire-Pulse, install the PulseAudio command-line tools. Aurotrone creates and reuses an `Aurotrone Meeting Audio` null sink and matching source in the desktop user's audio session:
+On a Linux desktop with PipeWire-Pulse, install the PulseAudio command-line tools. Max creates and reuses an `Max Meeting Audio` null sink and matching source in the desktop user's audio session:
 
 ```bash
 # Debian/Ubuntu
@@ -182,7 +182,7 @@ command -v pactl pacat parec
 
 Run the Gateway or paired node as the same desktop user that runs Chrome. A root service or headless service without that user's `XDG_RUNTIME_DIR` cannot access the PipeWire-Pulse socket and fails setup with an actionable error.
 
-The Gateway host still owns the Aurotrone agent and model credentials when Chrome runs on a paired node. Configure a realtime transcription provider and Aurotrone TTS for `agent` mode, or a realtime voice provider for `bidi` mode. The platform guides contain the provider and audio-command options.
+The Gateway host still owns the Max agent and model credentials when Chrome runs on a paired node. Configure a realtime transcription provider and Max TTS for `agent` mode, or a realtime voice provider for `bidi` mode. The platform guides contain the provider and audio-command options.
 
 Chrome sessions without an explicit `chrome.audioInputCommand` capture participant audio directly from browser
 playback and keep that playback off the virtual microphone. The native output
@@ -204,20 +204,20 @@ by default after installation. Slack huddles requires explicit enablement after
 setting up its dedicated user account:
 
 ```bash
-aurotrone plugins install @aurotrone/google-meet
-aurotrone plugins install @aurotrone/teams-meetings
-aurotrone plugins install @aurotrone/slack-huddles
-aurotrone plugins enable slack-huddles
-aurotrone plugins install @aurotrone/zoom-meetings
+max plugins install @max/google-meet
+max plugins install @max/teams-meetings
+max plugins install @max/slack-huddles
+max plugins enable slack-huddles
+max plugins install @max/zoom-meetings
 ```
 
 Disable any meeting plugin you do not use:
 
 ```bash
-aurotrone plugins disable google-meet
-aurotrone plugins disable teams-meetings
-aurotrone plugins disable slack-huddles
-aurotrone plugins disable zoom-meetings
+max plugins disable google-meet
+max plugins disable teams-meetings
+max plugins disable slack-huddles
+max plugins disable zoom-meetings
 ```
 
 These changes apply to a running Gateway automatically. If it is offline, start it before joining. Check the application result, then run the platform setup check below; see [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect).
@@ -226,10 +226,10 @@ These changes apply to a running Gateway automatically. If it is offline, start 
 
 | Platform        | Setup check                    | Join command                                                                  |
 | --------------- | ------------------------------ | ----------------------------------------------------------------------------- |
-| Google Meet     | `aurotrone googlemeet setup`    | `aurotrone googlemeet join 'https://meet.google.com/abc-defg-hij'`             |
-| Microsoft Teams | `aurotrone teamsmeetings setup` | `aurotrone teamsmeetings join 'https://teams.microsoft.com/l/meetup-join/...'` |
-| Slack huddles   | `aurotrone slackhuddles setup`  | `aurotrone slackhuddles join 'channel:C0123ABCD'`                              |
-| Zoom            | `aurotrone zoommeetings setup`  | `aurotrone zoommeetings join 'https://zoom.us/j/1234567890'`                   |
+| Google Meet     | `max googlemeet setup`    | `max googlemeet join 'https://meet.google.com/abc-defg-hij'`             |
+| Microsoft Teams | `max teamsmeetings setup` | `max teamsmeetings join 'https://teams.microsoft.com/l/meetup-join/...'` |
+| Slack huddles   | `max slackhuddles setup`  | `max slackhuddles join 'channel:C0123ABCD'`                              |
+| Zoom            | `max zoommeetings setup`  | `max zoommeetings join 'https://zoom.us/j/1234567890'`                   |
 
 Treat any failed setup check as a blocker for that transport and mode. For an observe-only smoke test, select `transcribe` mode and confirm that status reports an in-call session before expecting caption text.
 
@@ -247,13 +247,13 @@ Browser automation handles the normal guest-name, prejoin camera and microphone,
 - Slack huddles requires a signed-in user and an active huddle; confirmation, another device, request-to-join, or browser permissions can require manual action. Enable the account's captions-on-join preference for caption transcripts.
 - Zoom may require authentication, email verification, a passcode, CAPTCHA completion, or host admission; an account can also disable browser join.
 
-When a join or status result includes `manualAction`, complete its reported step in the same Aurotrone Chrome profile before retrying. Repeatedly opening new tabs does not resolve an account, tenant, lobby, or CAPTCHA gate.
+When a join or status result includes `manualAction`, complete its reported step in the same Max Chrome profile before retrying. Repeatedly opening new tabs does not resolve an account, tenant, lobby, or CAPTCHA gate.
 
 Only join meetings where the operator is authorized to add an agent. Tell participants when local policy or consent rules require disclosure of automated participation, transcription, or synthesized speech.
 
 ## Discord voice chat
 
-[Discord voice channels](/channels/discord/voice-channels#voice-channels) provide native, audio-only realtime conversation without browser meeting automation. Aurotrone can join a voice channel, listen, route turns through an Aurotrone agent or realtime voice model, and speak replies. It does not send or receive camera video or screen sharing, even when people use video in the same Discord channel, so Discord voice is a related live-conversation surface rather than a browser meeting plugin.
+[Discord voice channels](/channels/discord/voice-channels#voice-channels) provide native, audio-only realtime conversation without browser meeting automation. Max can join a voice channel, listen, route turns through an Max agent or realtime voice model, and speak replies. It does not send or receive camera video or screen sharing, even when people use video in the same Discord channel, so Discord voice is a related live-conversation surface rather than a browser meeting plugin.
 
 ## Platform guides
 

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import {
@@ -8,9 +8,9 @@ import {
 import * as entryReads from "../../config/sessions/session-entry-read-runtime.js";
 import { addSessionMember } from "../../config/sessions/session-sharing-store.native.js";
 import * as transcriptSearch from "../../config/sessions/session-transcript-search.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   disposeSessionReadContexts,
   identifiedClient,
@@ -25,10 +25,10 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["cap downgrade", "draft transition"] as const)(
   "withholds legacy search hits and page metadata after %s during final preparation",
   async (change) => {
-    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const owner = ensureProfileForEmail("legacy-search-owner@example.test");
       const member = ensureProfileForEmail("legacy-search-member@example.test");
-      const config = (others: "invited" | "none"): AurotroneConfig => ({
+      const config = (others: "invited" | "none"): MaxConfig => ({
         agents: { entries: { main: {} } },
         gateway: {
           roles: {

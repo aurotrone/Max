@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { resolveStateDir } from "../config/paths.js";
 import {
   isPairedDeviceNodeBindingCurrent,

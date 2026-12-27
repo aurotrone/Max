@@ -14,18 +14,18 @@ describe("browser hook client actions", () => {
 
   it("adds transport slack to an atomic file chooser upload", async () => {
     await browserArmFileChooser(undefined, {
-      paths: ["/tmp/aurotrone/uploads/report.pdf"],
+      paths: ["/tmp/max/uploads/report.pdf"],
       ref: "e12",
       targetId: "tab-1",
       timeoutMs: 30_000,
-      profile: "aurotrone",
+      profile: "max",
     });
 
     const call = lastFetchCall(clientFetchMocks.fetchBrowserJson.mock.calls);
-    expect(call.url).toBe("/hooks/file-chooser?profile=aurotrone");
+    expect(call.url).toBe("/hooks/file-chooser?profile=max");
     expect(call.options.timeoutMs).toBe(35_000);
     expect(JSON.parse(call.options.body ?? "{}")).toEqual({
-      paths: ["/tmp/aurotrone/uploads/report.pdf"],
+      paths: ["/tmp/max/uploads/report.pdf"],
       ref: "e12",
       targetId: "tab-1",
       timeoutMs: 30_000,
@@ -34,14 +34,14 @@ describe("browser hook client actions", () => {
 
   it("preserves paths-only arming with the advertised 120 second default", async () => {
     await browserArmFileChooser(undefined, {
-      paths: ["/tmp/aurotrone/uploads/report.pdf"],
+      paths: ["/tmp/max/uploads/report.pdf"],
     });
 
     const call = lastFetchCall(clientFetchMocks.fetchBrowserJson.mock.calls);
     expect(call.url).toBe("/hooks/file-chooser");
     expect(call.options.timeoutMs).toBe(125_000);
     expect(JSON.parse(call.options.body ?? "{}")).toEqual({
-      paths: ["/tmp/aurotrone/uploads/report.pdf"],
+      paths: ["/tmp/max/uploads/report.pdf"],
     });
   });
 

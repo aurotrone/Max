@@ -1,6 +1,6 @@
 import { lstatSync, statSync } from "node:fs";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   getEmbeddedStandaloneRuntimeRoot,
   isStandaloneRuntimeExecutable,
@@ -13,7 +13,7 @@ import {
   resolveServingGitReleasePrefix,
 } from "../infra/git-release-paths.js";
 import { resolveUserPath } from "../infra/home-dir.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { sameFsObject } from "../infra/path-case.js";
 import { isPathInside } from "../infra/path-guards.js";
 import {
@@ -26,7 +26,7 @@ import { listManagedPluginNpmRootsForInstallRecords } from "./installed-plugin-n
 import { listNpmPackageDirs } from "./npm-package-dirs.js";
 import { safeRealpathSync } from "./path-safety.js";
 import {
-  linkAurotronePeerDependency,
+  linkMaxPeerDependency,
   readSafePackageManifest,
   safeRealpath,
   type PluginPeerLinkLogger,
@@ -36,33 +36,33 @@ type RelinkManagedNpmRootResult = {
   repaired: number;
 };
 
-export type AurotronePeerLinkAuditIssue = {
+export type MaxPeerLinkAuditIssue = {
   packageName: string;
   packageDir: string;
   reason: string;
 };
 
 type AuditManagedNpmRootResult = {
-  issues: AurotronePeerLinkAuditIssue[];
+  issues: MaxPeerLinkAuditIssue[];
 };
 
-type AurotroneHostDependency = {
+type MaxHostDependency = {
   declaration: "peerDependencies" | "dependencies" | "optionalDependencies";
   spec: string;
 };
 
-type RegisteredAurotroneHostLinkResult = {
+type RegisteredMaxHostLinkResult = {
   repaired: number;
-  issues: AurotronePeerLinkAuditIssue[];
+  issues: MaxPeerLinkAuditIssue[];
 };
 
-export function resolveAurotroneHostDependency(manifest: {
+export function resolveMaxHostDependency(manifest: {
   dependencies?: unknown;
   optionalDependencies?: unknown;
   peerDependencies?: unknown;
-}): AurotroneHostDependency | null {
+}): MaxHostDependency | null {
   for (const declaration of ["peerDependencies", "optionalDependencies", "dependencies"] as const) {
-    const spec = asOptionalRecord(manifest[declaration])?.aurotrone;
+    const spec = asOptionalRecord(manifest[declaration])?.max;
     if (typeof spec === "string" && spec) {
       return { declaration, spec };
     }
@@ -70,14 +70,14 @@ export function resolveAurotroneHostDependency(manifest: {
   return null;
 }
 
-async function readPackageAurotroneLinkDependencies(
+async function readPackageMaxLinkDependencies(
   packageDir: string,
   onPackageReadError?: (error: unknown, packageDir: string) => void,
 ): Promise<Record<string, string> | undefined> {
   try {
     const manifest = await readSafePackageManifest(packageDir);
-    const dependency = manifest ? resolveAurotroneHostDependency(manifest) : null;
-    return dependency ? { aurotrone: dependency.spec } : undefined;
+    const dependency = manifest ? resolveMaxHostDependency(manifest) : null;
+    return dependency ? { max: dependency.spec } : undefined;
   } catch (error) {
     if (!onPackageReadError) {
       throw error;
@@ -101,7 +101,7 @@ function managedPackageNameFromDir(params: { npmRoot: string; packageDir: string
     .join("/");
 }
 
-function resolveAurotroneHostRoot(): string | null {
+function resolveMaxHostRoot(): string | null {
   const embeddedRoot = getEmbeddedStandaloneRuntimeRoot();
   if (embeddedRoot) {
     return safeRealpathSync(embeddedRoot) ?? embeddedRoot;
@@ -109,7 +109,7 @@ function resolveAurotroneHostRoot(): string | null {
   const manifest = readStandaloneRuntimeManifest();
   return manifest
     ? path.resolve(path.dirname(process.execPath), manifest.runtime.path)
-    : resolveAurotronePackageRootSync({
+    : resolveMaxPackageRootSync({
         argv1: process.argv[1],
         moduleUrl: import.meta.url,
         cwd: process.cwd(),
@@ -136,12 +136,12 @@ export function openAuroHostRootsMatch(currentRoot: string, expectedRoot: string
     const left = readStandaloneRuntimeManifestForRoot(current);
     const right = readStandaloneRuntimeManifestForRoot(expected);
     return Boolean(
-      left?.aurotrone.commit &&
+      left?.max.commit &&
       left.executable.sha256 &&
       left.runtime.sha256 &&
       right &&
-      left.aurotrone.commit === right.aurotrone.commit &&
-      left.aurotrone.version === right.aurotrone.version &&
+      left.max.commit === right.max.commit &&
+      left.max.version === right.max.version &&
       left.executable.sha256 === right.executable.sha256 &&
       left.runtime.sha256 === right.runtime.sha256,
     );
@@ -150,12 +150,12 @@ export function openAuroHostRootsMatch(currentRoot: string, expectedRoot: string
   }
 }
 
-function auditAurotronePeerDependency(params: {
+function auditMaxPeerDependency(params: {
   hostRoot: string;
   packageDir: string;
   npmRoot?: string;
   packageName?: string;
-}): AurotronePeerLinkAuditIssue | null {
+}): MaxPeerLinkAuditIssue | null {
   const packageName =
     params.packageName ??
     (params.npmRoot
@@ -164,11 +164,11 @@ function auditAurotronePeerDependency(params: {
           packageDir: params.packageDir,
         })
       : path.basename(params.packageDir));
-  const issue = (reason: string): AurotronePeerLinkAuditIssue => ({
+  const issue = (reason: string): MaxPeerLinkAuditIssue => ({
     packageName,
     packageDir: params.packageDir,
     reason: isStandaloneRuntimeExecutable()
-      ? reason + ". Run `aurotrone doctor --fix` with the selected runtime, then restart the Gateway"
+      ? reason + ". Run `max doctor --fix` with the selected runtime, then restart the Gateway"
       : reason,
   });
   const nodeModulesDir = path.join(params.packageDir, "node_modules");
@@ -179,12 +179,12 @@ function auditAurotronePeerDependency(params: {
     }
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return issue(`missing ${path.join(nodeModulesDir, "aurotrone")}`);
+      return issue(`missing ${path.join(nodeModulesDir, "max")}`);
     }
     throw error;
   }
 
-  const linkPath = path.join(nodeModulesDir, "aurotrone");
+  const linkPath = path.join(nodeModulesDir, "max");
   const currentTarget = safeRealpathSync(linkPath);
   if (!currentTarget) {
     return issue(`missing ${linkPath}`);
@@ -196,44 +196,44 @@ function auditAurotronePeerDependency(params: {
   return null;
 }
 
-export function auditAurotronePeerDependencyLinkSync(params: {
+export function auditMaxPeerDependencyLinkSync(params: {
   packageDir: string;
   packageName?: string;
-}): AurotronePeerLinkAuditIssue | null {
+}): MaxPeerLinkAuditIssue | null {
   const packageName = params.packageName ?? path.basename(params.packageDir);
-  const hostRoot = resolveAurotroneHostRoot();
+  const hostRoot = resolveMaxHostRoot();
   if (!hostRoot) {
     return {
       packageName,
       packageDir: params.packageDir,
-      reason: "could not locate aurotrone package root",
+      reason: "could not locate max package root",
     };
   }
-  return auditAurotronePeerDependency({
+  return auditMaxPeerDependency({
     hostRoot,
     packageDir: params.packageDir,
     packageName,
   });
 }
 
-export async function auditAurotronePeerDependencyLink(
-  params: Parameters<typeof auditAurotronePeerDependencyLinkSync>[0],
-): Promise<AurotronePeerLinkAuditIssue | null> {
-  return auditAurotronePeerDependencyLinkSync(params);
+export async function auditMaxPeerDependencyLink(
+  params: Parameters<typeof auditMaxPeerDependencyLinkSync>[0],
+): Promise<MaxPeerLinkAuditIssue | null> {
+  return auditMaxPeerDependencyLinkSync(params);
 }
 
-export async function auditDeclaredAurotroneHostDependency(params: {
+export async function auditDeclaredMaxHostDependency(params: {
   packageDir: string;
   packageName?: string;
-}): Promise<AurotronePeerLinkAuditIssue | null> {
-  const dependencies = await readPackageAurotroneLinkDependencies(params.packageDir);
+}): Promise<MaxPeerLinkAuditIssue | null> {
+  const dependencies = await readPackageMaxLinkDependencies(params.packageDir);
   if (!dependencies) {
     return null;
   }
-  return await auditAurotronePeerDependencyLink(params);
+  return await auditMaxPeerDependencyLink(params);
 }
 
-export async function linkAurotronePeerDependencies(params: {
+export async function linkMaxPeerDependencies(params: {
   installedDir: string;
   peerDependencies: Record<string, string>;
   logger: PluginPeerLinkLogger;
@@ -241,29 +241,29 @@ export async function linkAurotronePeerDependencies(params: {
   beforePersistentApply?: () => void;
   beforePersistentEffect?: () => void | Promise<void>;
 }): Promise<{ repaired: number; skipped: number }> {
-  if (!Object.keys(params.peerDependencies).includes("aurotrone")) {
+  if (!Object.keys(params.peerDependencies).includes("max")) {
     return { repaired: 0, skipped: 0 };
   }
 
-  const hostRoot = params.hostRoot ?? resolveAurotroneHostRoot();
+  const hostRoot = params.hostRoot ?? resolveMaxHostRoot();
   if (!hostRoot) {
     params.logger.warn?.(
-      "Could not locate aurotrone package root to symlink peerDependencies; plugin may fail to resolve aurotrone at runtime.",
+      "Could not locate max package root to symlink peerDependencies; plugin may fail to resolve max at runtime.",
     );
     return { repaired: 0, skipped: 1 };
   }
 
-  const result = await linkAurotronePeerDependency({ ...params, hostRoot });
+  const result = await linkMaxPeerDependency({ ...params, hostRoot });
   return { repaired: result === "linked" ? 1 : 0, skipped: result === "skipped" ? 1 : 0 };
 }
 
-export async function reconcileRegisteredAurotroneHostLinks(
+export async function reconcileRegisteredMaxHostLinks(
   params: InstalledPluginIndexStoreOptions & {
     installRecords: Record<string, PluginInstallRecord>;
     extensionsDir: string;
     mode: "audit" | "repair";
     /**
-     * Set only by Gateway startup: an Aurotrone.app build is the host only when it serves.
+     * Set only by Gateway startup: an Max.app build is the host only when it serves.
      * The app's terminal command can run a newer build than an older pinned service.
      * Startup preflight has already refused a live Gateway owner (admission.live-owner).
      */
@@ -273,15 +273,15 @@ export async function reconcileRegisteredAurotroneHostLinks(
     beforePersistentApply?: () => void;
     beforePersistentEffect?: () => void | Promise<void>;
   },
-): Promise<RegisteredAurotroneHostLinkResult> {
+): Promise<RegisteredMaxHostLinkResult> {
   const extensionsRoot = path.resolve(params.extensionsDir);
   const extensionsRootRealPath = await safeRealpath(extensionsRoot);
   const gitEnv = params.stateDir
-    ? { ...(params.env ?? process.env), AUROTRONE_STATE_DIR: params.stateDir }
+    ? { ...(params.env ?? process.env), MAX_STATE_DIR: params.stateDir }
     : params.env;
 
   let repaired = 0;
-  const issues: AurotronePeerLinkAuditIssue[] = [];
+  const issues: MaxPeerLinkAuditIssue[] = [];
   for (const [pluginId, record] of Object.entries(params.installRecords).toSorted(
     ([left], [right]) => left.localeCompare(right),
   )) {
@@ -289,11 +289,11 @@ export async function reconcileRegisteredAurotroneHostLinks(
       const checkout = await resolveRegisteredGitCheckout(record, gitEnv);
       if (
         !checkout ||
-        !(await readPackageAurotroneLinkDependencies(checkout, params.onPackageReadError))
+        !(await readPackageMaxLinkDependencies(checkout, params.onPackageReadError))
       ) {
         continue;
       }
-      const issue = await auditAurotronePeerDependencyLink({
+      const issue = await auditMaxPeerDependencyLink({
         packageDir: checkout,
         packageName: pluginId,
       });
@@ -303,7 +303,7 @@ export async function reconcileRegisteredAurotroneHostLinks(
       if (params.mode !== "repair") {
         continue;
       }
-      const host = resolveAurotroneHostRoot();
+      const host = resolveMaxHostRoot();
       const hostRoot = host ? await safeRealpath(host) : null;
       const gitReleasePrefix = hostRoot
         ? (resolveServingGitReleasePrefix(hostRoot) ??
@@ -312,7 +312,7 @@ export async function reconcileRegisteredAurotroneHostLinks(
       if (!hostRoot || !gitReleasePrefix) {
         continue;
       }
-      const result = await linkAurotronePeerDependency({
+      const result = await linkMaxPeerDependency({
         installedDir: checkout,
         hostRoot,
         gitReleasePrefix,
@@ -371,14 +371,14 @@ export async function reconcileRegisteredAurotroneHostLinks(
       continue;
     }
 
-    const dependencies = await readPackageAurotroneLinkDependencies(
+    const dependencies = await readPackageMaxLinkDependencies(
       packageDir,
       params.onPackageReadError,
     );
     if (!dependencies) {
       continue;
     }
-    const issue = await auditAurotronePeerDependencyLink({
+    const issue = await auditMaxPeerDependencyLink({
       packageDir,
       packageName: pluginId,
     });
@@ -389,7 +389,7 @@ export async function reconcileRegisteredAurotroneHostLinks(
       continue;
     }
 
-    const result = await linkAurotronePeerDependencies({
+    const result = await linkMaxPeerDependencies({
       installedDir: packageDir,
       peerDependencies: dependencies,
       logger: params.logger ?? {},
@@ -401,7 +401,7 @@ export async function reconcileRegisteredAurotroneHostLinks(
   return { repaired, issues };
 }
 
-export async function repairInstalledAurotroneHostLinks(
+export async function repairInstalledMaxHostLinks(
   params: InstalledPluginIndexStoreOptions & {
     managedNpmRoots: string[];
     installRecords: Record<string, PluginInstallRecord>;
@@ -436,7 +436,7 @@ export async function repairInstalledAurotroneHostLinks(
     }
     managedRepaired += result.value.repaired;
   }
-  const registered = await reconcileRegisteredAurotroneHostLinks({
+  const registered = await reconcileRegisteredMaxHostLinks({
     ...params,
     mode: "repair",
     onPackageReadError: onPackageReadError
@@ -446,7 +446,7 @@ export async function repairInstalledAurotroneHostLinks(
   return { managedRepaired, registeredRepaired: registered.repaired };
 }
 
-export async function relinkAurotronePeerDependenciesInManagedNpmRoot(
+export async function relinkMaxPeerDependenciesInManagedNpmRoot(
   params: InstalledPluginIndexStoreOptions & {
     npmRoot: string;
     beforePersistentApply?: () => void;
@@ -459,18 +459,18 @@ export async function relinkAurotronePeerDependenciesInManagedNpmRoot(
 }
 
 async function relinkManagedNpmRoot(
-  params: Parameters<typeof relinkAurotronePeerDependenciesInManagedNpmRoot>[0],
+  params: Parameters<typeof relinkMaxPeerDependenciesInManagedNpmRoot>[0],
 ): Promise<RelinkManagedNpmRootResult> {
   let repaired = 0;
   for (const packageDir of await listManagedNpmRootPackageDirs(params.npmRoot)) {
-    const openAuroLinkDependencies = await readPackageAurotroneLinkDependencies(
+    const openAuroLinkDependencies = await readPackageMaxLinkDependencies(
       packageDir,
       params.onPackageReadError,
     );
     if (!openAuroLinkDependencies) {
       continue;
     }
-    const result = await linkAurotronePeerDependencies({
+    const result = await linkMaxPeerDependencies({
       installedDir: packageDir,
       peerDependencies: openAuroLinkDependencies,
       logger: params.logger,
@@ -482,25 +482,25 @@ async function relinkManagedNpmRoot(
   return { repaired };
 }
 
-export async function auditAurotronePeerDependenciesInManagedNpmRoot(params: {
+export async function auditMaxPeerDependenciesInManagedNpmRoot(params: {
   npmRoot: string;
   onPackageReadError?: (error: unknown, packageDir: string) => void;
 }): Promise<AuditManagedNpmRootResult> {
-  const hostRoot = resolveAurotroneHostRoot();
+  const hostRoot = resolveMaxHostRoot();
   if (!hostRoot) {
     return { issues: [] };
   }
 
-  const issues: AurotronePeerLinkAuditIssue[] = [];
+  const issues: MaxPeerLinkAuditIssue[] = [];
   for (const packageDir of await listManagedNpmRootPackageDirs(params.npmRoot)) {
-    const openAuroLinkDependencies = await readPackageAurotroneLinkDependencies(
+    const openAuroLinkDependencies = await readPackageMaxLinkDependencies(
       packageDir,
       params.onPackageReadError,
     );
     if (!openAuroLinkDependencies) {
       continue;
     }
-    const issue = auditAurotronePeerDependency({
+    const issue = auditMaxPeerDependency({
       hostRoot,
       npmRoot: params.npmRoot,
       packageDir,

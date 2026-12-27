@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { expect, it } from "vitest";
 import { WebSocketServer } from "ws";
 import plugin from "../../extensions/codex/index.js";
@@ -19,16 +19,16 @@ import {
 } from "../../src/plugins/registry-lifecycle.js";
 import { createPluginRegistry } from "../../src/plugins/registry.js";
 import { createPluginRuntime } from "../../src/plugins/runtime/index.js";
-import { resolveAurotroneStateSqlitePath } from "../../src/state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../src/state/max-state-db.paths.js";
 import { withEnvAsync } from "../../src/test-utils/env.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 
 it("adopts duplicate native titles without claiming labels or replacing local naming", async () => {
-  await withAurotroneTestState({ label: "native-adoption-naming" }, async (state) => {
+  await withMaxTestState({ label: "native-adoption-naming" }, async (state) => {
     const nativeHome = state.path("native-home");
     await fs.mkdir(nativeHome);
     const lease = acquireGatewayStateOwner({
-      databasePath: resolveAurotroneStateSqlitePath(state.env),
+      databasePath: resolveMaxStateSqlitePath(state.env),
       payload: {
         pid: process.pid,
         processNamespace: readGatewayLockProcessNamespace(),
@@ -71,7 +71,7 @@ it("adopts duplicate native titles without claiming labels or replacing local na
             logger: { info() {}, warn() {}, error() {}, debug() {} },
           });
           const rootDir = fileURLToPath(new URL("../../extensions/codex/", import.meta.url));
-          const manifest = JSON.parse(await fs.readFile(`${rootDir}/aurotrone.plugin.json`, "utf8"));
+          const manifest = JSON.parse(await fs.readFile(`${rootDir}/max.plugin.json`, "utf8"));
           const record = createPluginRecord({
             id: "codex",
             source: `${rootDir}/index.ts`,
@@ -132,7 +132,7 @@ it("adopts duplicate native titles without claiming labels or replacing local na
               }
               const thread = threads.find((entry) => entry.id === request.params?.threadId);
               const replies: Record<string, unknown> = {
-                initialize: { userAgent: "aurotrone/0.150.1 (test)" },
+                initialize: { userAgent: "max/0.150.1 (test)" },
                 "thread/list": {
                   data: threads.map((entry) => ({ ...entry, turns: [] })),
                   nextCursor: null,

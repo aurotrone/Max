@@ -5,7 +5,7 @@ import {
 } from "../config/resolution-facts.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { ModelProviderConfig, AurotroneConfig } from "../config/types.js";
+import type { ModelProviderConfig, MaxConfig } from "../config/types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createModelAuthAvailabilityResolver } from "./model-auth-availability.js";
 import {
@@ -22,8 +22,8 @@ afterEach(() => {
 });
 
 function matches(
-  inputConfig: AurotroneConfig | undefined,
-  runtimeConfig: AurotroneConfig | null,
+  inputConfig: MaxConfig | undefined,
+  runtimeConfig: MaxConfig | null,
   provider = " SYNTHETIC ",
 ) {
   return providerConfigMatchesRuntimeSnapshot({ inputConfig, runtimeConfig, provider });
@@ -58,7 +58,7 @@ function createProviderConfig(modelCount = 0) {
     apiKey: "synthetic-resolved-value",
     models: Array.from({ length: modelCount }, (_, index) => model(index)),
   };
-  const config = { models: { providers: { synthetic: provider } } } satisfies AurotroneConfig;
+  const config = { models: { providers: { synthetic: provider } } } satisfies MaxConfig;
   return { config, provider };
 }
 
@@ -70,7 +70,7 @@ function model(index: number): ModelProviderConfig["models"][number] {
   });
 }
 
-function managedAuth(cfg: AurotroneConfig) {
+function managedAuth(cfg: MaxConfig) {
   return resolveManagedSecretRefRuntimeProviderAuth({ cfg, provider: "synthetic" });
 }
 
@@ -157,7 +157,7 @@ it("evaluates a captured provider without serializing the fleet config", () => {
   });
   const keys = vi.spyOn(Object, "keys");
   for (let i = 0; i < 2; i += 1) {
-    expect(resolver.evaluateRuntimeModelAuth("synthetic", { runtimeId: "aurotrone" })).toMatchObject(
+    expect(resolver.evaluateRuntimeModelAuth("synthetic", { runtimeId: "max" })).toMatchObject(
       { availability: true },
     );
   }
@@ -186,7 +186,7 @@ it.each(["synthetic-resolved-value", "custom-local"])(
     setRuntimeConfigSnapshot(config, structuredClone(config));
     const remote = structuredClone(config);
     remote.models.providers.synthetic.baseUrl = "https://remote.example/v1";
-    const resolverFor = (cfg: AurotroneConfig) =>
+    const resolverFor = (cfg: MaxConfig) =>
       createModelAuthAvailabilityResolver({
         cfg: captureRuntimeConfig(cfg),
         authStore: { version: 1, profiles: {} },
@@ -205,7 +205,7 @@ it.each(["synthetic-resolved-value", "custom-local"])(
       expect(
         resolver.evaluateRuntimeModelAuth("synthetic", {
           modelId,
-          runtimeId: "aurotrone",
+          runtimeId: "max",
         }),
       ).toMatchObject({
         availability,
@@ -252,7 +252,7 @@ it("skips configured model scans for complete routes while filling missing route
     expect(
       resolver.evaluateRuntimeModelAuth("synthetic", {
         modelId: "synthetic-99",
-        runtimeId: "aurotrone",
+        runtimeId: "max",
         api: "openai-completions",
         baseUrl,
       }),

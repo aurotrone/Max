@@ -1,5 +1,5 @@
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { DEFAULT_PROVIDER } from "../agents/defaults.js";
 import { splitTrailingAuthProfile } from "../agents/model-ref-profile.js";
 import {
@@ -9,7 +9,7 @@ import {
   resolveModelRefFromString,
 } from "../agents/model-selection.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { runWithAsyncWorkResources } from "../shared/async-work-resources.js";
 import { sanitizeAssistantVisibleText } from "../shared/text/assistant-visible-text.js";
@@ -60,7 +60,7 @@ type SummarizeResult = {
 };
 
 function resolveSummaryModelSelection(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   config: ResolvedTtsConfig,
   manifestPlugins?: PluginMetadataSnapshot,
 ) {
@@ -95,7 +95,7 @@ export async function summarizeText(
   params: {
     text: string;
     targetLength: number;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     config: ResolvedTtsConfig;
     timeoutMs: number;
     agentId?: string;

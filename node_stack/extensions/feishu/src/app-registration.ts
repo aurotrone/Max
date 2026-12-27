@@ -1,8 +1,8 @@
-import { renderQrTerminal } from "aurotrone/plugin-sdk/media-runtime";
-import { finiteSecondsToTimerSafeMilliseconds } from "aurotrone/plugin-sdk/number-runtime";
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { renderQrTerminal } from "max/plugin-sdk/media-runtime";
+import { finiteSecondsToTimerSafeMilliseconds } from "max/plugin-sdk/number-runtime";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import type { FeishuDomain } from "./types.js";
 
 const FEISHU_ACCOUNTS_URL = "https://accounts.feishu.cn";

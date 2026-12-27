@@ -181,7 +181,7 @@ it.each([
   } else if (resetFirst) {
     await expect(read()).resolves.toEqual({ kind: "reset" });
   } else {
-    await expect(read()).rejects.toThrow("aurotrone doctor --fix");
+    await expect(read()).rejects.toThrow("max doctor --fix");
   }
   expect(observed.close).toHaveBeenCalledOnce();
 });
@@ -272,7 +272,7 @@ it.each(
 it("retires idle history workers under critical pressure after active scopes release custody", async () => {
   const clock = vi.spyOn(performance, "now").mockReturnValue(0);
   useAdmittedHistoryReader();
-  const pressure = channel("aurotrone.memory.critical");
+  const pressure = channel("max.memory.critical");
   const request = input();
   const retirement = createDeferredCore();
   const unregistered = createDeferredCore();
@@ -417,7 +417,7 @@ it.each([
       return response.promise;
     };
     const common = {
-      env: { AUROTRONE_STATE_DIR: path.resolve("/synthetic/state") },
+      env: { MAX_STATE_DIR: path.resolve("/synthetic/state") },
       registeredDatabases: [],
       candidates: [foreign],
     };

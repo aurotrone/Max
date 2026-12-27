@@ -67,7 +67,7 @@ function pendingSuggestion(
 
 function runtimePane(sessionKey: string, context = createInitializationContext()) {
   const pane = createPaneTestHost(
-    "aurotrone-chat-runtime-test",
+    "max-chat-runtime-test",
     ChatPaneRuntime,
   ) as unknown as TestChatPane;
   pane.sessionKey = sessionKey;
@@ -140,7 +140,7 @@ function selectSuggestionRows(state: ChatPageHost, ...sessions: GatewaySessionRo
   state.sessionsResult = { count: sessions.length, path: "", sessions } as never;
 }
 
-const SKIP_REWIND_CONFIRM_PREFERENCE = "aurotrone:skip-rewind-confirm";
+const SKIP_REWIND_CONFIRM_PREFERENCE = "max:skip-rewind-confirm";
 const confirmationOwners = new Set<HTMLElement>();
 const runtimePanes = new Set<TestChatPane>();
 

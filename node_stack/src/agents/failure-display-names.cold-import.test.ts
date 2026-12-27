@@ -22,7 +22,7 @@ it("can name a provider on a cold failure without displaying a raw fallback id",
       }),
     ).toMatchObject({
       kind: "deliver",
-      payload: { text: `Aurotrone couldn’t sign in to ${name}.` },
+      payload: { text: `Max couldn’t sign in to ${name}.` },
     });
   }
 });

@@ -158,7 +158,7 @@ describe("chat pane placement", () => {
       clickButton("Continue on device", true);
       await dispatching;
 
-      expect(request).toHaveBeenCalledWith("environments.list", { runtimeId: "aurotrone" });
+      expect(request).toHaveBeenCalledWith("environments.list", { runtimeId: "max" });
       expect(request).toHaveBeenCalledWith("sessions.dispatch", {
         key: session.key,
         agentId: "main",
@@ -421,7 +421,7 @@ describe("local session placement actions", () => {
     await waitForOption("gateway");
     selectOption("gateway");
     expect(
-      document.body.querySelector<HTMLButtonElement>('aurotrone-modal-dialog button[type="submit"]')!
+      document.body.querySelector<HTMLButtonElement>('max-modal-dialog button[type="submit"]')!
         .disabled,
     ).toBe(false);
     session.placement.generation = 2;

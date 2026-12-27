@@ -7,22 +7,22 @@ it("preserves the selected profile when capturing default storage routing", () =
   expect(
     captureSessionTranscriptStorageEnvironment({
       HOME: home,
-      AUROTRONE_HOME: home,
-      AUROTRONE_PROFILE: "named-profile",
+      MAX_HOME: home,
+      MAX_PROFILE: "named-profile",
     }),
-  ).toEqual({ AUROTRONE_STATE_DIR: path.join(home, ".aurotrone-named-profile") });
+  ).toEqual({ MAX_STATE_DIR: path.join(home, ".max-named-profile") });
 });
 
 it.each([
-  ["linux", "AUROTRONE_STATE_DIR"],
-  ["win32", "AUROTRONE_STATE_DIR"],
-  ["win32", "aurotrone_state_dir"],
+  ["linux", "MAX_STATE_DIR"],
+  ["win32", "MAX_STATE_DIR"],
+  ["win32", "max_state_dir"],
 ] as const)("captures storage facts without reading unrelated values (%s, %s)", (platform, key) => {
   const stateDir = path.resolve("synthetic-state");
   const source: NodeJS.ProcessEnv = {
-    aurotrone_state_dir: path.resolve("decoy-state"),
+    max_state_dir: path.resolve("decoy-state"),
     [key]: stateDir,
-    Aurotrone_Supervisor_Mode: "external",
+    Max_Supervisor_Mode: "external",
   };
   Object.defineProperty(source, "UNRELATED_VALUE", {
     enumerable: true,
@@ -34,8 +34,8 @@ it.each([
   Object.defineProperty(process, "platform", { value: platform });
   try {
     expect(structuredClone(captureSessionTranscriptStorageEnvironment(source))).toEqual({
-      AUROTRONE_STATE_DIR: stateDir,
-      ...(platform === "win32" ? { AUROTRONE_SUPERVISOR_MODE: "external" } : {}),
+      MAX_STATE_DIR: stateDir,
+      ...(platform === "win32" ? { MAX_SUPERVISOR_MODE: "external" } : {}),
     });
   } finally {
     Object.defineProperty(process, "platform", descriptor);

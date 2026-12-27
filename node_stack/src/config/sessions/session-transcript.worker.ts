@@ -46,9 +46,9 @@ if (startup?.databaseEngineSelection) {
 }
 
 let releaseReadValidation:
-  | typeof import("../../state/aurotrone-agent-db-validation-cache.js").releaseAurotroneAgentDatabaseReadValidation
+  | typeof import("../../state/max-agent-db-validation-cache.js").releaseMaxAgentDatabaseReadValidation
   | undefined;
-const memoryPressure = diagnosticsChannel("aurotrone.memory.critical");
+const memoryPressure = diagnosticsChannel("max.memory.critical");
 
 export const startHostedWorker = serveOwnedWorkerTasks(
   async (input, channel, control): Promise<TranscriptReply | UsageCostWorkerReply> => {
@@ -56,8 +56,8 @@ export const startHostedWorker = serveOwnedWorkerTasks(
     if (heap && heap.used_heap_size >= heap.heap_size_limit * 0.8) {
       memoryPressure.publish(undefined);
     }
-    releaseReadValidation ??= (await import("../../state/aurotrone-agent-db-validation-cache.js"))
-      .releaseAurotroneAgentDatabaseReadValidation;
+    releaseReadValidation ??= (await import("../../state/max-agent-db-validation-cache.js"))
+      .releaseMaxAgentDatabaseReadValidation;
     // SAFETY: The paired runtime constructs this request; the SQLite snapshot validates admission.
     const request = input as SessionTranscriptWorkerRequest | UsageCostWorkerInput;
     if (request.kind === "transcript-match") {
@@ -163,9 +163,9 @@ export const startHostedWorker = serveOwnedWorkerTasks(
       if (request.kind === "lifecycle-artifact-plan") {
         const { readSessionLifecycleArtifactCleanup } =
           await import("./session-accessor.sqlite-lifecycle-artifacts.js");
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
-        const result = withAurotroneAgentDatabaseReadOnly(
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
+        const result = withMaxAgentDatabaseReadOnly(
           (database) =>
             readSessionLifecycleArtifactCleanup(database, request.input, request.expectedSource),
           { ...request.database, env: request.env },
@@ -183,9 +183,9 @@ export const startHostedWorker = serveOwnedWorkerTasks(
           import("../../gateway/chat-history-response-page.js"),
           import("../../gateway/session-history-snapshot.js"),
         ]);
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
-        const opened = withAurotroneAgentDatabaseReadOnly(() => undefined, {
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
+        const opened = withMaxAgentDatabaseReadOnly(() => undefined, {
           ...request.database,
           env: cloneEnvWithPlatformSemantics(request.env),
         });
@@ -195,14 +195,14 @@ export const startHostedWorker = serveOwnedWorkerTasks(
         return { kind: "prewarm" as const };
       }
       if (request.kind === "historical-eviction-candidates") {
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
         const { runSqliteReadSnapshotSync } = await import("../../infra/sqlite-transaction.js");
         const {
           readHistoricalSessionIdsInDatabase,
           readDiskEvictableArchivedSessionBatchInDatabase,
         } = await import("./session-history-eviction-candidates.js");
-        const result = withAurotroneAgentDatabaseReadOnly(
+        const result = withMaxAgentDatabaseReadOnly(
           (database) =>
             runSqliteReadSnapshotSync(database.db, () =>
               "archived" in request
@@ -228,11 +228,11 @@ export const startHostedWorker = serveOwnedWorkerTasks(
         return { kind: "historical-eviction-candidates" as const, ...result.value };
       }
       if (request.kind === "session-pending-archives") {
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
         const { hasPendingSessionTranscriptArchives } =
           await import("./session-accessor.sqlite-archive-store-kernel.js");
-        const result = withAurotroneAgentDatabaseReadOnly(hasPendingSessionTranscriptArchives, {
+        const result = withMaxAgentDatabaseReadOnly(hasPendingSessionTranscriptArchives, {
           ...request.database,
           env: cloneEnvWithPlatformSemantics(request.env),
         });
@@ -325,11 +325,11 @@ export const startHostedWorker = serveOwnedWorkerTasks(
         };
       }
       if (request.kind === "session-maintenance-usage") {
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
         const { readSessionEntryCount } =
           await import("./session-accessor.sqlite-entry-inventory.js");
-        const count = withAurotroneAgentDatabaseReadOnly(
+        const count = withMaxAgentDatabaseReadOnly(
           (database) => readSessionEntryCount(database, { includeArchived: false }),
           { ...request.database, env: cloneEnvWithPlatformSemantics(request.env) },
         );
@@ -416,13 +416,13 @@ export const startHostedWorker = serveOwnedWorkerTasks(
         return readCombinedSessionStoreTopology(request.request);
       }
       if (request.kind === "session-identity-evidence") {
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
         const { readSessionIdentityEvidenceInDatabase } =
           await import("./session-accessor.sqlite-entry-availability.js");
         const { readWithCanonicalSessionReaderContinuation } =
           await import("./session-canonical-key.js");
-        const result = withAurotroneAgentDatabaseReadOnly(
+        const result = withMaxAgentDatabaseReadOnly(
           (database) =>
             readWithCanonicalSessionReaderContinuation(database, request.continuation, () =>
               readSessionIdentityEvidenceInDatabase(database, request.identities),
@@ -497,13 +497,13 @@ export const startHostedWorker = serveOwnedWorkerTasks(
         return readOpenVoiceSessions({ ...request.database, env: request.env }, request.request);
       }
       if (request.kind === "session-membership-facts") {
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
         const { readSessionMembershipFactsInDatabase } =
           await import("./session-membership-facts.js");
         const { readWithCanonicalSessionReaderContinuation } =
           await import("./session-canonical-key.js");
-        const result = withAurotroneAgentDatabaseReadOnly(
+        const result = withMaxAgentDatabaseReadOnly(
           (database) =>
             readWithCanonicalSessionReaderContinuation(database, request.continuation, () =>
               readSessionMembershipFactsInDatabase(database, request.sessionKeys),
@@ -518,23 +518,23 @@ export const startHostedWorker = serveOwnedWorkerTasks(
           : { kind: "session-membership-facts" as const, facts: [] };
       }
       if (request.kind === "projection-status") {
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
         const { sessionTranscriptIndexNeedsReconcile } =
           await import("./session-transcript-index.js");
-        const result = withAurotroneAgentDatabaseReadOnly(
+        const result = withMaxAgentDatabaseReadOnly(
           ({ db }) => sessionTranscriptIndexNeedsReconcile(db, request.sessionId),
           { ...request.database, env: request.env },
         );
         return result.found && result.value;
       }
       if (request.kind === "session-members") {
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
         const { readSessionMembersInDatabase } = await import("./session-sharing-store.kernel.js");
         const { readWithCanonicalSessionReaderContinuation } =
           await import("./session-canonical-key.js");
-        const result = withAurotroneAgentDatabaseReadOnly(
+        const result = withMaxAgentDatabaseReadOnly(
           (database) =>
             readWithCanonicalSessionReaderContinuation(database, request.continuation, () =>
               readSessionMembersInDatabase(database, request.sessionKey),
@@ -547,21 +547,21 @@ export const startHostedWorker = serveOwnedWorkerTasks(
         };
       }
       if (request.kind === "session-reactions") {
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
         const { listSessionReactionsInDatabase } = await import("./session-reaction-store.read.js");
-        const result = withAurotroneAgentDatabaseReadOnly(
+        const result = withMaxAgentDatabaseReadOnly(
           (database) => listSessionReactionsInDatabase(database, request.sessionKey, request),
           { ...request.database, env: request.env },
         );
         return { kind: "session-reactions" as const, reactions: result.found ? result.value : {} };
       }
       if (request.kind === "session-suggestions") {
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
         const { listSessionSuggestionsInDatabase } =
           await import("./session-suggestion-store.kernel.js");
-        const result = withAurotroneAgentDatabaseReadOnly(
+        const result = withMaxAgentDatabaseReadOnly(
           (database) =>
             listSessionSuggestionsInDatabase(database, request.sessionKey, request.params),
           { ...request.database, env: request.env },
@@ -580,11 +580,11 @@ export const startHostedWorker = serveOwnedWorkerTasks(
         };
       }
       if (request.kind === "conversation-bindings") {
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
         const { selectConversationBindingFacts } =
           await import("./conversation-binding-facts.worker.js");
-        const read = withAurotroneAgentDatabaseReadOnly(
+        const read = withMaxAgentDatabaseReadOnly(
           (database) => selectConversationBindingFacts(database, request.conversationRefs),
           { ...request.database, env: cloneEnvWithPlatformSemantics(request.env) },
         );
@@ -601,33 +601,33 @@ export const startHostedWorker = serveOwnedWorkerTasks(
         };
       }
       if (request.kind === "conversation-rows") {
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
         const { selectConversationRowsFromDatabase } =
           await import("./session-accessor.sqlite-conversation-read.js");
-        const read = withAurotroneAgentDatabaseReadOnly(
+        const read = withMaxAgentDatabaseReadOnly(
           (database) => selectConversationRowsFromDatabase(database, request.query),
           { ...request.database, env: cloneEnvWithPlatformSemantics(request.env) },
         );
         return { kind: "conversation-rows", rows: read.found ? read.value : [] };
       }
       if (request.kind === "conversation-delivery") {
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
         const { readConversationDeliveryInDatabase } =
           await import("./conversation-delivery-store.kernel.js");
-        const result = withAurotroneAgentDatabaseReadOnly(
+        const result = withMaxAgentDatabaseReadOnly(
           (database) => readConversationDeliveryInDatabase(database, request.lookup),
           { ...request.database, env: cloneEnvWithPlatformSemantics(request.env) },
         );
         return { kind: "conversation-delivery", record: result.found ? result.value : undefined };
       }
       if (request.kind === "session-progress-card") {
-        const { withAurotroneAgentDatabaseReadOnly } =
-          await import("../../state/aurotrone-agent-db-readonly.js");
+        const { withMaxAgentDatabaseReadOnly } =
+          await import("../../state/max-agent-db-readonly.js");
         const { readSessionProgressCard } =
           await import("../../session-cards/progress-card-store.js");
-        const result = withAurotroneAgentDatabaseReadOnly(
+        const result = withMaxAgentDatabaseReadOnly(
           (database) => readSessionProgressCard(database.db, request.sessionKey),
           { ...request.database, env: request.env },
         );

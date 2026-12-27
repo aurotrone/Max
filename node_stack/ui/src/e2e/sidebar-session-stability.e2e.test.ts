@@ -81,7 +81,7 @@ suite.define(() => {
     ];
     await suite.withPage(createControlUiE2eContextOptions(), async ({ page }) => {
       await seedStorage(page, {
-        "aurotrone:sidebar:sessions:sort-mode": "created",
+        "max:sidebar:sessions:sort-mode": "created",
         [controlUiBundledSettingsStorageKey(suite.server.baseUrl)]: JSON.stringify({
           textScale: 140,
         }),
@@ -174,7 +174,7 @@ suite.define(() => {
       });
       await withPage(
         async (page) => {
-          await seedStorage(page, { "aurotrone:sidebar:sessions:sort-mode": "created" });
+          await seedStorage(page, { "max:sidebar:sessions:sort-mode": "created" });
           await page.clock.setFixedTime(baseTime + 9_000);
           if (textScale !== 100) {
             await seedStorage(page, {
@@ -264,7 +264,7 @@ suite.define(() => {
               return shifted;
             };
           });
-          expect(await child.locator("aurotrone-elapsed-time").count()).toBe(0);
+          expect(await child.locator("max-elapsed-time").count()).toBe(0);
           expect(await childToggle.getAttribute("aria-busy")).toBeNull();
           await proof("running");
 

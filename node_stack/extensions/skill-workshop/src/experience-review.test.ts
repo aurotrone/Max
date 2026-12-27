@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
-import type { WorkshopChange } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
+import type { WorkshopChange } from "max/plugin-sdk/skill-workshop-host-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ExperienceReviewCandidate } from "./experience-review-scheduler.js";
 import { runSkillExperienceReview } from "./experience-review.js";
@@ -11,8 +11,8 @@ const mocks = vi.hoisted(() => ({
   postWorkshopChangeNotice: vi.fn(async () => {}),
   postWorkshopProposalNotice: vi.fn(async () => {}),
 }));
-vi.mock("aurotrone/plugin-sdk/skill-workshop-host-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/skill-workshop-host-runtime")>()),
+vi.mock("max/plugin-sdk/skill-workshop-host-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/skill-workshop-host-runtime")>()),
   listWorkshopChanges: mocks.listWorkshopChanges,
 }));
 vi.mock("./review-outcome.js", async (importOriginal) => ({
@@ -50,7 +50,7 @@ const generation = {
   sessionId: "session-1",
   lifecycleRevision: "rev-1",
 };
-let config: AurotroneConfig;
+let config: MaxConfig;
 let forks: ForkParams[];
 let outcome: Outcome | "refused";
 

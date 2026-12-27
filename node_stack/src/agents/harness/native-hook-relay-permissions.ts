@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { resolveExpiresAtMsFromDurationMs } from "@aurotrone/normalization-core/number-coercion";
-import { writeStableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { resolveExpiresAtMsFromDurationMs } from "@max/normalization-core/number-coercion";
+import { writeStableStringify } from "@max/normalization-core/stable-stringify";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { isApprovalNotFoundError } from "../../infra/approval-errors.js";
 import { pruneMapToMaxSize } from "../../infra/map-size.js";
@@ -166,7 +166,7 @@ async function resolveNativeHookRelayPreToolUseApproval(
       handled: true,
       outcome: "denied",
       reason:
-        "Aurotrone tool policy rewrote Codex app-server approval params; refusing original request.",
+        "Max tool policy rewrote Codex app-server approval params; refusing original request.",
     };
   }
   const outcome = await nativeHookRelayDeferredToolApprovalRequester({
@@ -190,7 +190,7 @@ async function resolveNativeHookRelayPreToolUseApproval(
       handled: true,
       outcome: "denied",
       reason:
-        "Aurotrone tool policy rewrote Codex app-server approval params; refusing original request.",
+        "Max tool policy rewrote Codex app-server approval params; refusing original request.",
     };
   }
   return { handled: true, outcome: "approved-once" };
@@ -563,7 +563,7 @@ async function requestNativeHookRelayPermissionApproval(
         { timeoutMs: timeoutMs + 10_000 },
         {
           ...approvalRequest,
-          pluginId: `aurotrone-native-hook-relay-${request.provider}`,
+          pluginId: `max-native-hook-relay-${request.provider}`,
           agentId: request.agentId,
           sessionKey: request.sessionKey,
           twoPhase: true,

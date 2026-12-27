@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import net from "node:net";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
-import type { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
+import type { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import { expect } from "vitest";
 import {
   createRelayProof,

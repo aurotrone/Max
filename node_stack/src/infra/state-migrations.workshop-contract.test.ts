@@ -4,9 +4,9 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { autoMigrateLegacyState } from "./state-migrations.doctor.js";
 
 async function write(file: string, content: string) {
@@ -21,7 +21,7 @@ afterEach(async () => {
 it.each([false, true])(
   "D1: Doctor exports retired proposals to the drafts inbox and preserves failed exports (blocked=%s)",
   async (blocked) => {
-    const state = await createAurotroneTestState({ prefix: "workshop-doctor-contract-" });
+    const state = await createMaxTestState({ prefix: "workshop-doctor-contract-" });
     const agentDir = state.agentDir("ops");
     const cfg = { agents: { entries: { ops: { agentDir } } } };
     const proposalRoot = state.statePath("skill-workshop", "proposals");
@@ -29,7 +29,7 @@ it.each([false, true])(
     const earlierExport = path.join(agentDir, "workshop-skills", ".archive", ".retired-proposals");
     const skillDir = path.join(state.workspaceDir, "skills", "deploy");
     const skillFile = path.join(skillDir, "SKILL.md");
-    const databasePath = openAurotroneStateDatabase({ env: state.env }).path;
+    const databasePath = openMaxStateDatabase({ env: state.env }).path;
     await closeStateDatabaseForTest();
     const db = new DatabaseSync(databasePath);
     try {

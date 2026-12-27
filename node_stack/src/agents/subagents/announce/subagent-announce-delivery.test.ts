@@ -3,7 +3,7 @@ import { validateAgentParams } from "../../../../packages/gateway-protocol/src/i
 import { formatValidationErrors } from "../../../../packages/gateway-protocol/src/validation-errors.js";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { InternalAgentTurnDispatchOptions } from "../../../gateway/agent-turn/internal-facade.types.js";
 import type { callGateway as runtimeCallGateway } from "../../../gateway/call.js";
 import { parseMessageWithAttachments } from "../../../gateway/chat-attachments.js";
@@ -17,8 +17,8 @@ import { PluginInvocationScope } from "../../../plugins/plugin-invocation-scope.
 import { setActivePluginRegistry } from "../../../plugins/runtime.js";
 import { captureSessionTarget } from "../../../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
@@ -51,7 +51,7 @@ import { createRequesterSettleCases } from "./subagent-announce-requester-settle
 
 const sessionDeliveryQueueMocks = vi.hoisted(() => ({
   enqueueClaimedSessionDelivery: vi.fn(
-    (_payload: unknown, _leaseMs: number, _queueContext: AurotroneStateWorkerContext) => ({
+    (_payload: unknown, _leaseMs: number, _queueContext: MaxStateWorkerContext) => ({
       id: "session-delivery-media",
       claimed: true,
       status: "pending" as "pending" | "failed" | "completed" | "unknown",
@@ -62,10 +62,10 @@ const sessionDeliveryQueueMocks = vi.hoisted(() => ({
 }));
 
 const mediaTempDirs = useAutoCleanupTempDirTracker(afterEach);
-let fixtureQueueContext: AurotroneStateWorkerContext;
+let fixtureQueueContext: MaxStateWorkerContext;
 
 beforeEach(() => {
-  fixtureQueueContext = captureAurotroneStateWorkerContext();
+  fixtureQueueContext = captureMaxStateWorkerContext();
 });
 
 function expectQueueContext() {
@@ -89,7 +89,7 @@ vi.mock("../completion/subagent-completion-delivery.js", async (importOriginal) 
     sessionDeliveryQueueMocks.enqueueClaimedSessionDelivery(
       params.payload,
       125_000,
-      captureAurotroneStateWorkerContext(),
+      captureMaxStateWorkerContext(),
     ),
 }));
 
@@ -315,7 +315,7 @@ function createRoleRestrictedInProcessGatewayMock(response: Record<string, unkno
         },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const dispatchGatewayMethodInProcess = vi.fn(
     async (
       _method: string,
@@ -389,7 +389,7 @@ type AnnouncementInput = Parameters<typeof deliverSubagentAnnouncement>[0];
 type DeliveryFixtureParams = Partial<AnnouncementInput> & {
   callGateway: typeof runtimeCallGateway;
   sendMessage?: typeof runtimeSendMessage;
-  runtimeConfig?: AurotroneConfig;
+  runtimeConfig?: MaxConfig;
   isActive?: boolean;
   sessionId?: string;
   currentRequesterSessionId?: string | null;
@@ -506,7 +506,7 @@ async function runDelivery(
 
 describe("deliverSubagentAnnouncement requester resolution", () => {
   const sharedStore = "/stores/shared.sqlite";
-  const configuredAgents: NonNullable<AurotroneConfig["agents"]> = {
+  const configuredAgents: NonNullable<MaxConfig["agents"]> = {
     ownership: "explicit",
     entries: { ops: {}, research: {} },
   };
@@ -551,7 +551,7 @@ describe("deliverSubagentAnnouncement requester resolution", () => {
     ],
     ["fails closed for a restored bare requester key with a retired store owner", "retired"],
   ])("%s", async (_name, storeOwner, requesterAgentId) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { scope: "global", ...(storeOwner ? { store: sharedStore } : {}) },
       agents: {
         ...configuredAgents,
@@ -948,7 +948,7 @@ describe("deliverSubagentAnnouncement completion delivery", () => {
   });
 
   it("admits only the delivered generation as image input without widening workspace discovery", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", mediaTempDirs.make("aurotrone-generated-inspection-"));
+    vi.stubEnv("MAX_STATE_DIR", mediaTempDirs.make("max-generated-inspection-"));
     try {
       const png = Buffer.from(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l1sAAAAASUVORK5CYII=",
@@ -983,7 +983,7 @@ describe("deliverSubagentAnnouncement completion delivery", () => {
       const parsed = await parseMessageWithAttachments("Review the generated image", attachments);
       const prepared = await detectAndLoadPromptImages({
         prompt: `Inspect ${unrelated.path}`,
-        workspaceDir: mediaTempDirs.make("aurotrone-inspection-workspace-"),
+        workspaceDir: mediaTempDirs.make("max-inspection-workspace-"),
         workspaceOnly: true,
         model: { input: ["text", "image"] },
         existingImages: parsed.images,

@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { retainGatewayResponsePayload } from "../../../../packages/gateway-client/src/protocol-request.js";
@@ -239,7 +239,7 @@ describe("Cloud environments", () => {
           await waitText(() => page, "No cloud devices yet");
           expect(page.textContent).not.toContain("Loading");
           expect(
-            page.querySelector('a[href="https://docs.aurotrone.ai/gateway/cloud-workers"]'),
+            page.querySelector('a[href="https://docs.max.ai/gateway/cloud-workers"]'),
           ).not.toBeNull();
         }
         expect(page.textContent).toContain("Advanced");
@@ -580,7 +580,7 @@ describe("Cloud environments", () => {
     change(input(page, "Refresh after"), "59m");
     change(input(page, "Retain unused"), "23h");
     click(page, "Save retention policy");
-    const alert = () => page.querySelector('aurotrone-cloud-worker-snapshot-policy [role="alert"]');
+    const alert = () => page.querySelector('max-cloud-worker-snapshot-policy [role="alert"]');
     await waitForSolid(() =>
       expect(alert()?.textContent).toBe(
         "Enter 1h or more for Refresh after. Use up to 8 digits with no leading zero, immediately followed by m, h, or d.",
@@ -656,7 +656,7 @@ const waitRebuild = (page: Element, disabled = false) =>
   waitForSolid(() => expect(rebuildUnavailable(page)).toBe(disabled));
 const prepareParams = { profileId: "linux-build", projectPath: "/projects/app" };
 
-it("points invalid rebuild sources to the Aurotrone host without reporting a build start", async () => {
+it("points invalid rebuild sources to the Max host without reporting a build start", async () => {
   const { page, request } = mountTestPage(buildMethods, {
     result: localSnapshot(),
     response: (method) => {
@@ -676,7 +676,7 @@ it("points invalid rebuild sources to the Aurotrone host without reporting a bui
   await waitRequest(request, "environments.prepare", prepareParams);
   await waitText(() => page, "Couldn’t build the snapshot.");
   expect(page.querySelector('[role="alert"]')?.textContent).toBe(
-    "Couldn’t build the snapshot. On the computer running Aurotrone, check the repository’s root folder and make sure its latest commit contains files.",
+    "Couldn’t build the snapshot. On the computer running Max, check the repository’s root folder and make sure its latest commit contains files.",
   );
   expect(page.textContent).not.toContain("Build started");
   await waitRebuild(page);

@@ -17,7 +17,7 @@ it.each([
         message: {
           role: "user",
           content: "old candidate",
-          __aurotrone: { transport: { messageId: "target" } },
+          __max: { transport: { messageId: "target" } },
         },
       },
       ...Array.from({ length: newerPhysicalRows }, (_, index) => ({
@@ -66,7 +66,7 @@ it.each([0, 1])(
               message: {
                 role: "user",
                 content: "unanswered candidate",
-                __aurotrone: { transport: { messageId: "target" } },
+                __max: { transport: { messageId: "target" } },
               },
             },
             eventSeq: 1,

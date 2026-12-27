@@ -16,7 +16,7 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import type { GatewayDrainReason } from "../../process/gateway-work-admission.js";
 import { runWithProcessCleanupBudget } from "../../process/supervisor/cleanup-budget.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { releaseAurotroneStateDatabaseCustody } from "../../state/aurotrone-state-db-cache.js";
+import { releaseMaxStateDatabaseCustody } from "../../state/max-state-db-cache.js";
 import { shouldPreserveGatewayProcessArgv } from "../gateway-run-argv.js";
 import { handOffGatewayStartupSignals, registerSignalExitOwner } from "../signal-exit-barrier.js";
 import { measureGatewayBootstrapStep } from "../startup-trace.js";
@@ -57,8 +57,8 @@ const HARD_EXIT_WATCHDOG_GRACE_MS = 2_000;
 export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<number> {
   const ownsProcessLifecycle = params.ownsProcessLifecycle === true;
   startDiagnosticsTimeline(ownsProcessLifecycle);
-  if (process.title === "aurotrone" && !shouldPreserveGatewayProcessArgv(process.argv)) {
-    process.title = "aurotrone-gateway";
+  if (process.title === "max" && !shouldPreserveGatewayProcessArgv(process.argv)) {
+    process.title = "max-gateway";
   }
   const initial = await prepareGatewayRunLoop(params, gatewayLog);
   const {
@@ -465,7 +465,7 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
     const isStandaloneUpdate = Boolean(foregroundHandoff) || (isUpdateRestart && !supervisorMode);
     if (isStandaloneUpdate) {
       await cleanup.drainProcessResources();
-      await releaseAurotroneStateDatabaseCustody();
+      await releaseMaxStateDatabaseCustody();
     }
     const respawn = isStandaloneUpdate
       ? eagerLifecycleRuntime.respawnGatewayProcessForUpdate(respawnOptions)
@@ -481,7 +481,7 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
         return finishLoopAfterCleanup(0);
       }
       gatewayLog.error(
-        "Gateway launcher exited before readiness. Restart it with: aurotrone gateway",
+        "Gateway launcher exited before readiness. Restart it with: max gateway",
       );
       return finishLoopAfterCleanup(1);
     }
@@ -561,7 +561,7 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
       }
     } else {
       gatewayLog.info(
-        `restart mode: ${foregroundUpdateClosed ? "fresh process unavailable; leaving Gateway stopped" : installationReplacement ? "replaced runtime must exit" : "in-process restart"} (${respawn.detail ?? "AUROTRONE_NO_RESPAWN"})`,
+        `restart mode: ${foregroundUpdateClosed ? "fresh process unavailable; leaving Gateway stopped" : installationReplacement ? "replaced runtime must exit" : "in-process restart"} (${respawn.detail ?? "MAX_NO_RESPAWN"})`,
       );
     }
     if (!isUpdateRestart && isUpdateProcessRestartReason(activeRestartRequest?.restartReason)) {

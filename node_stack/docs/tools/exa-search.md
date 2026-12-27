@@ -15,7 +15,7 @@ in [Search modes](#search-modes). It also has built-in content extraction
 ## Install plugin
 
 ```bash
-aurotrone plugins install @aurotrone/exa-plugin
+max plugins install @max/exa-plugin
 ```
 
 Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -32,7 +32,7 @@ on the next startup. See [Apply changes and inspect](/plugins/manage-plugins#app
     Set `EXA_API_KEY` in the Gateway environment, or configure via:
 
     ```bash
-    aurotrone configure --section web
+    max configure --section web
     ```
 
   </Step>
@@ -48,7 +48,7 @@ on the next startup. See [Apply changes and inspect](/plugins/manage-plugins#app
         config: {
           webSearch: {
             apiKey: "exa-...", // optional if EXA_API_KEY is set
-            baseUrl: "https://api.exa.ai", // optional; Aurotrone appends /search
+            baseUrl: "https://api.exa.ai", // optional; Max appends /search
           },
         },
       },
@@ -65,13 +65,13 @@ on the next startup. See [Apply changes and inspect](/plugins/manage-plugins#app
 ```
 
 **Environment alternative:** set `EXA_API_KEY` in the Gateway environment. For
-a gateway install, put it in `~/.aurotrone/.env`. See
+a gateway install, put it in `~/.max/.env`. See
 [Env vars](/help/faq#env-vars-and-env-loading).
 
 ## Base URL override
 
 Set `plugins.entries.exa.config.webSearch.baseUrl` to route Exa search
-requests through a compatible proxy or alternate endpoint. Aurotrone
+requests through a compatible proxy or alternate endpoint. Max
 normalizes bare hosts by prepending `https://` and appends `/search` unless
 the path already ends there. The resolved endpoint is part of the search
 cache key, so results from different endpoints are never shared.

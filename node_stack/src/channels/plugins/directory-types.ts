@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 
 export type DirectoryConfigParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   query?: string | null;
   limit?: number | null;

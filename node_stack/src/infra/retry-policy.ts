@@ -54,8 +54,8 @@ function getChannelApiRetryAfterMs(err: unknown): number | undefined {
 /**
  * Creates a generic rate-limit-aware retry runner from explicit retry policy pieces.
  *
- * @deprecated Retained for plugins built against Aurotrone 2026.10.4 and earlier through
- * `aurotrone/plugin-sdk/retry-runtime`; compose resolveRetryConfig and retryAsync. Tracked by
+ * @deprecated Retained for plugins built against Max 2026.10.4 and earlier through
+ * `max/plugin-sdk/retry-runtime`; compose resolveRetryConfig and retryAsync. Tracked by
  * `plugin-sdk-private-runtime-shipped-exports`.
  */
 export function createRateLimitRetryRunner(params: {

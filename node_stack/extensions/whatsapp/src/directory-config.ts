@@ -3,8 +3,8 @@ import {
   listResolvedDirectoryUserEntriesFromAllowFrom,
   type ChannelDirectoryEntry,
   type DirectoryConfigParams,
-} from "aurotrone/plugin-sdk/directory-config-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/directory-config-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveMergedWhatsAppAccountConfig } from "./account-config.js";
 import type { WhatsAppAccountConfig } from "./account-types.js";
 import { resolveWhatsAppAuthDir } from "./accounts.js";
@@ -135,7 +135,7 @@ async function completeStandaloneCleanup(cleanup: ManagedStandaloneCleanup): Pro
   if (cleanup.sock && !cleanup.socketClosed) {
     await closeWhatsAppSocketAndWait(
       cleanup.sock,
-      "Aurotrone WhatsApp standalone directory socket close",
+      "Max WhatsApp standalone directory socket close",
     );
     cleanup.socketClosed = true;
   }

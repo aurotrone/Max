@@ -11,7 +11,7 @@ import type {
   ChannelMessageSendTextContext,
 } from "../../channels/message/types.js";
 import type { ChannelOutboundAdapter, ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { resolveStateDir } from "../../config/state-dir.js";
 import * as mediaCapabilityModule from "../../media/read-capability.js";
 import type { PluginHookHandlerMap } from "../../plugins/hook-types.js";
@@ -24,13 +24,13 @@ import {
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
 import { createInternalHookEventPayload } from "../../test-utils/internal-hook-event-payload.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   onInternalDiagnosticEvent,
   resetDiagnosticEventsForTest,
   type DiagnosticEventPayload,
 } from "../diagnostic-events.js";
-import { resolvePreferredAurotroneTmpDir } from "../tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../tmp-max-dir.js";
 import * as channelResolution from "./channel-resolution.js";
 import { deliverOutboundPayloadsCore } from "./deliver-core.js";
 import { prepareOutboundPayloadBatch } from "./deliver-prepare.js";
@@ -244,11 +244,11 @@ let deliverOutboundPayloads: DeliverModule["deliverOutboundPayloads"];
 let deliverOutboundPayloadsInternal: DeliverModule["deliverOutboundPayloadsInternal"];
 let resolveOutboundDurableFinalDeliverySupport: DeliverModule["resolveOutboundDurableFinalDeliverySupport"];
 
-const matrixChunkConfig: AurotroneConfig = {
-  channels: { matrix: { textChunkLimit: 4000 } } as AurotroneConfig["channels"],
+const matrixChunkConfig: MaxConfig = {
+  channels: { matrix: { textChunkLimit: 4000 } } as MaxConfig["channels"],
 };
 
-const expectedPreferredTmpRoot = await fsPromises.realpath(resolvePreferredAurotroneTmpDir());
+const expectedPreferredTmpRoot = await fsPromises.realpath(resolvePreferredMaxTmpDir());
 
 type DeliverOutboundArgs = Parameters<DeliverModule["deliverOutboundPayloads"]>[0];
 function requireMockCallArg<TArgs extends unknown[]>(
@@ -443,7 +443,7 @@ async function runBestEffortPartialFailureDelivery() {
     .mockRejectedValueOnce(new Error("fail"))
     .mockResolvedValueOnce({ messageId: "m2", roomId: "!room:example" });
   const onError = vi.fn();
-  const cfg: AurotroneConfig = {};
+  const cfg: MaxConfig = {};
   const results = await deliverMatrix({
     cfg,
     payloads: [{ text: "a" }, { text: "b" }],
@@ -938,14 +938,14 @@ describe("deliverOutboundPayloads", () => {
           intentId: "intent-stale-writer",
           sessionId: "session-stale-writer",
           sessionKey: "agent:main:matrix:room:stale-writer",
-          storePath: "/tmp/aurotrone-missing-stale-writer.sqlite",
+          storePath: "/tmp/max-missing-stale-writer.sqlite",
           sessionWriterDeliveryAuthority: {
             agentId: "main",
             expectedLifecycleRevision: "revision-old",
             expectedSessionId: "session-stale-writer",
             expectedWriterRunId: "run-old",
             sessionKey: "agent:main:matrix:room:stale-writer",
-            storePath: "/tmp/aurotrone-missing-stale-writer.sqlite",
+            storePath: "/tmp/max-missing-stale-writer.sqlite",
           },
         },
       }),
@@ -1592,7 +1592,7 @@ describe("deliverOutboundPayloads", () => {
               },
             },
           },
-        } as AurotroneConfig["channels"],
+        } as MaxConfig["channels"],
       },
       payloads: [{ text: "heartbeat media", mediaUrl: "file:///tmp/policy.png" }],
       deps: { matrix: sendMatrix },
@@ -1683,7 +1683,7 @@ describe("deliverOutboundPayloads", () => {
     );
 
     await deliverOutboundPayloads({
-      cfg: { channels: { matrix: { textChunkLimit: 2 } } } as AurotroneConfig,
+      cfg: { channels: { matrix: { textChunkLimit: 2 } } } as MaxConfig,
       channel: "matrix",
       to: "!room",
       payloads: [{ text: "abcd" }],
@@ -1992,7 +1992,7 @@ describe("deliverOutboundPayloads", () => {
     );
 
     const textResults = await deliverOutboundPayloads({
-      cfg: { channels: { line: {} } } as AurotroneConfig,
+      cfg: { channels: { line: {} } } as MaxConfig,
       channel: "line",
       to: "U123",
       accountId: "default",
@@ -2010,7 +2010,7 @@ describe("deliverOutboundPayloads", () => {
       "fmt:hello **boss**:2",
     ]);
 
-    const cfg = { channels: { line: {} } } as AurotroneConfig;
+    const cfg = { channels: { line: {} } } as MaxConfig;
     const onDeliveredPayload = vi.fn();
     const mediaResults = await deliverOutboundPayloads({
       cfg,
@@ -2038,7 +2038,7 @@ describe("deliverOutboundPayloads", () => {
     expect(sendFormattedMediaCall?.mediaLocalRoots).toContain(expectedPreferredTmpRoot);
     expect(
       sendFormattedMediaCall?.mediaLocalRoots?.some((root) =>
-        root.endsWith(path.join(".aurotrone", "workspace-work")),
+        root.endsWith(path.join(".max", "workspace-work")),
       ),
     ).toBe(true);
   });
@@ -2178,7 +2178,7 @@ describe("deliverOutboundPayloads", () => {
     setTestOutbound({ sendText: vi.fn(), sendMedia });
 
     await deliverOutboundPayloads({
-      cfg: { channels: { matrix: {} } } as AurotroneConfig,
+      cfg: { channels: { matrix: {} } } as MaxConfig,
       channel: "matrix",
       to: "room:!room:example",
       payloads: [
@@ -2232,7 +2232,7 @@ describe("deliverOutboundPayloads", () => {
     });
 
     await deliverOutboundPayloadsInternal({
-      cfg: { channels: { matrix: { textChunkLimit: 4000 } } } as AurotroneConfig,
+      cfg: { channels: { matrix: { textChunkLimit: 4000 } } } as MaxConfig,
       channel: "matrix",
       to: "!room",
       payloads: [{ text: "line one\nline two" }],
@@ -2383,19 +2383,19 @@ describe("deliverOutboundPayloads", () => {
         {
           text: [
             "visible",
-            "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
-            "Aurotrone runtime context (internal):",
+            "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
+            "Max runtime context (internal):",
             "<<<BEGIN_UNTRUSTED_CHILD_RESULT>>>",
             "raw child output",
             "<<<END_UNTRUSTED_CHILD_RESULT>>>",
-            "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+            "<<<END_MAX_INTERNAL_CONTEXT>>>",
             "after",
           ].join("\n"),
           channelData: {
             internal: [
-              "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+              "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
               "internal metadata",
-              "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+              "<<<END_MAX_INTERNAL_CONTEXT>>>",
             ].join("\n"),
           },
         },
@@ -2426,10 +2426,10 @@ describe("deliverOutboundPayloads", () => {
     const workspaceOnlyConfig = {
       ...matrixChunkConfig,
       tools: { fs: { workspaceOnly: true } },
-    } as AurotroneConfig;
-    const openAuroState = await createAurotroneTestState({
+    } as MaxConfig;
+    const openAuroState = await createMaxTestState({
       layout: "state-only",
-      prefix: "aurotrone-deliver-ws-",
+      prefix: "max-deliver-ws-",
     });
     const stateDir = openAuroState.stateDir;
     const workspaceDir = path.join(stateDir, "workspace-proofagent");
@@ -2529,7 +2529,7 @@ describe("deliverOutboundPayloads", () => {
     const resolutionSpy = vi
       .spyOn(channelResolution, "resolveOutboundChannelMessageAdapter")
       .mockRejectedValueOnce(new Error(errorMessage));
-    const cfg: AurotroneConfig = {};
+    const cfg: MaxConfig = {};
     const events: TrustedMessageAuditEvent[] = [];
     const unsubscribe = onTrustedMessageAuditEvent((event) => events.push(event));
 

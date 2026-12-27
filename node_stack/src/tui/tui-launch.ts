@@ -1,10 +1,10 @@
 import { spawn } from "node:child_process";
 import {
   isStandaloneRuntimeExecutable,
-  resolveAurotroneCliInvocation,
+  resolveMaxCliInvocation,
 } from "../../cli-invocation.mjs";
 import { formatErrorMessage } from "../infra/errors.js";
-import { filterAurotroneChildExecArgv } from "../infra/aurotrone-cli-invocation.js";
+import { filterMaxChildExecArgv } from "../infra/max-cli-invocation.js";
 import { attachChildProcessBridge } from "../process/child-process-bridge.js";
 import type { TuiOptions } from "./tui-types.js";
 
@@ -36,9 +36,9 @@ export async function launchTuiCli(opts: TuiOptions): Promise<void> {
   if (opts.deliver) {
     args.push("--deliver");
   }
-  const invocation = resolveAurotroneCliInvocation({
+  const invocation = resolveMaxCliInvocation({
     args,
-    execArgv: filterAurotroneChildExecArgv(process.execArgv),
+    execArgv: filterMaxChildExecArgv(process.execArgv),
   });
   process.stdin.pause();
 

@@ -47,8 +47,8 @@ describe("login gate failure recovery", () => {
     await element.updateComplete;
     expect(element.textContent).toContain(title);
     expect(element.textContent).toContain("Pair this browser again to reconnect.");
-    expect(element.textContent).not.toContain("aurotrone devices rotate");
-    expect(element.textContent).not.toContain("aurotrone doctor --generate-gateway-token");
+    expect(element.textContent).not.toContain("max devices rotate");
+    expect(element.textContent).not.toContain("max doctor --generate-gateway-token");
     const pair = Array.from(element.querySelectorAll("button")).find((button) =>
       button.textContent?.includes("Pair with a code instead"),
     );
@@ -102,7 +102,7 @@ describe("login gate failure recovery", () => {
 
   it("drags only the empty native background and preserves login recovery controls", async () => {
     const postMessage = vi.fn();
-    vi.stubGlobal("webkit", { messageHandlers: { aurotroneWindowDrag: { postMessage } } });
+    vi.stubGlobal("webkit", { messageHandlers: { maxWindowDrag: { postMessage } } });
     const element = await mountFailure("unauthorized", Codes.AUTH_TOKEN_MISSING);
     const onOpenGatewaySettings = vi.fn();
     element.props = { ...element.props, onOpenGatewaySettings };
@@ -173,11 +173,11 @@ describe("login gate failure recovery", () => {
     expect(
       Array.from(part(element, "failure-steps").querySelectorAll("li"), (step) => step.textContent),
     ).toEqual([
-      "Open Aurotrone through your sign-in proxy or Tailscale Serve, if your Gateway is set up for it.",
+      "Open Max through your sign-in proxy or Tailscale Serve, if your Gateway is set up for it.",
       "If you’re authorized to administer this Gateway and it accepts a shared token or password, open Change, enter it in Gateway secret, and choose Connect.",
     ]);
     expect(part(element, "failure-docs").getAttribute("href")).toBe(
-      "https://docs.aurotrone.ai/gateway/operator-scopes",
+      "https://docs.max.ai/gateway/operator-scopes",
     );
   });
 
@@ -196,9 +196,9 @@ describe("login gate failure recovery", () => {
     );
     expectText(failure, "failure-raw").toBe("unauthorized");
     expect(failure.querySelectorAll(".login-gate__failure-steps code")).toHaveLength(0);
-    expect(steps).toContain("Open Aurotrone through the sign-in proxy");
+    expect(steps).toContain("Open Max through the sign-in proxy");
     expect(part(failure, "failure-docs").getAttribute("href")).toBe(
-      "https://docs.aurotrone.ai/gateway/trusted-proxy-auth",
+      "https://docs.max.ai/gateway/trusted-proxy-auth",
     );
     const details = failure.querySelector<HTMLDetailsElement>(".login-gate__failure-detail");
     expect(details?.open).toBe(false);
@@ -216,7 +216,7 @@ describe("login gate failure recovery", () => {
     expect(part(element, "failure").dataset.kind).toBe("profile-unavailable");
     expectText(element, "failure-title").toBe("Couldn’t verify your account");
     expectText(element, "failure-summary").toBe(
-      "Aurotrone can’t connect this browser until it verifies your account.",
+      "Max can’t connect this browser until it verifies your account.",
     );
     expectText(element, "failure-steps").toContain("Wait a moment, then choose Connect.");
     expectText(element, "failure-steps").toContain(
@@ -234,13 +234,13 @@ describe("login gate failure recovery", () => {
     expectText(failure, "failure-steps").toContain("Ask an admin to grant or restore your access.");
     const details = failure.querySelector<HTMLDetailsElement>(".login-gate__failure-detail");
     expect(details?.open).toBe(false);
-    expect(details?.textContent).toContain("aurotrone users list --json");
+    expect(details?.textContent).toContain("max users list --json");
     expect(details?.textContent).toContain("users.setRole");
     expectText(failure, "failure-steps").not.toMatch(/users.list|users.setRole/u);
     expect(part(failure, "failure-docs").getAttribute("href")).toBe(
-      "https://docs.aurotrone.ai/gateway/operator-scopes#named-operator-roles",
+      "https://docs.max.ai/gateway/operator-scopes#named-operator-roles",
     );
-    expect(failure.textContent).not.toMatch(/aurotrone gateway run|Gateway connection failed/u);
+    expect(failure.textContent).not.toMatch(/max gateway run|Gateway connection failed/u);
     expectText(failure, "failure-steps").toContain(
       "Sign in with a different account, or choose Connect after an admin grants access.",
     );
@@ -257,14 +257,14 @@ describe("login gate failure recovery", () => {
     element.props = { ...element.props, gatewayUrl: "wss://home.example.test" };
     await element.updateComplete;
     const failure = part(element, "failure");
-    expectText(failure, "hero-label", true).toBe("Run on the computer running Aurotrone");
+    expectText(failure, "hero-label", true).toBe("Run on the computer running Max");
     expectText(failure, "failure-title", true).toBe("Pairing link is no longer valid");
     expectText(failure, "failure-summary").toMatch(/expired|already been used/);
-    expectText(failure, "command--hero code", true).toBe("aurotrone dashboard");
+    expectText(failure, "command--hero code", true).toBe("max dashboard");
     const steps = part(failure, "failure-steps");
     expect(steps?.textContent).toContain("browserUrl");
     expect(steps.querySelector("code")?.textContent?.trim()).toBe(
-      "aurotrone dashboard --json --browser-only",
+      "max dashboard --json --browser-only",
     );
     expect(failure?.textContent).not.toMatch(/Gateway secret rejected|Replace the Gateway secret/);
     expect(element.props.onConnect).not.toHaveBeenCalled();
@@ -272,7 +272,7 @@ describe("login gate failure recovery", () => {
 
   it("edits and reveals one Gateway secret without choosing a credential type", async () => {
     const element = await mountFailure("", null, "old-secret");
-    expectText(element, "lede").toContain("on the computer running Aurotrone");
+    expectText(element, "lede").toContain("on the computer running Max");
     const input = element.querySelector<HTMLInputElement>("#login-gate-credential")!;
     expect(element.querySelector('label[for="login-gate-credential"]')?.textContent).toBe(
       "Gateway secret",
@@ -337,7 +337,7 @@ describe("login gate failure recovery", () => {
     refresh?.click();
     await vi.waitFor(() => expect(replace).toHaveBeenCalledOnce());
     expect(replace).toHaveBeenCalledWith(
-      expect.stringMatching(/^https:\/\/gateway\.example\/chat\?aurotrone_mount_recovery=\d+$/),
+      expect.stringMatching(/^https:\/\/gateway\.example\/chat\?max_mount_recovery=\d+$/),
     );
   });
 
@@ -411,10 +411,10 @@ describe("login gate failure recovery", () => {
       Codes.PAIRING_REQUIRED,
     );
     const handoff = Array.from(part(element, "failure-steps").querySelectorAll("li")).find((step) =>
-      step.textContent?.includes("aurotrone dashboard"),
+      step.textContent?.includes("max dashboard"),
     );
     expect(handoff?.textContent).toBe(
-      "If you manage this Gateway and intend to give this browser admin access, run aurotrone dashboard on the computer running Aurotrone. Open the one-time link in this browser.",
+      "If you manage this Gateway and intend to give this browser admin access, run max dashboard on the computer running Max. Open the one-time link in this browser.",
     );
   });
 
@@ -424,7 +424,7 @@ describe("login gate failure recovery", () => {
       approvedRoles: ["operator"],
       title: "Approve this browser again",
       summary:
-        "This browser’s operator access to 127.0.0.1:18789 isn’t active. The request doesn’t add access. Have someone with device approval access approve it on the computer running Aurotrone.",
+        "This browser’s operator access to 127.0.0.1:18789 isn’t active. The request doesn’t add access. Have someone with device approval access approve it on the computer running Max.",
     },
     {
       requested: ["operator.read", "operator.admin"],
@@ -477,10 +477,10 @@ describe("login gate failure recovery", () => {
         part(element, "failure-steps").querySelectorAll("code"),
         (node) => node.textContent,
       );
-      expect(commands).toContain("aurotrone gateway auth-token --show");
+      expect(commands).toContain("max gateway auth-token --show");
       expectProfileExample(
         element,
-        "Example for the work profile: aurotrone --profile work gateway auth-token --show",
+        "Example for the work profile: max --profile work gateway auth-token --show",
       );
     },
   );
@@ -492,10 +492,10 @@ describe("login gate failure recovery", () => {
     );
 
     expectText(safe, "failure-title").toBe("Approve the new access level");
-    expectText(safe, "command--hero code", true).toBe("aurotrone devices approve req-123");
+    expectText(safe, "command--hero code", true).toBe("max devices approve req-123");
     expectProfileExample(
       safe,
-      "If the Gateway uses a named profile, use that profile. For example: aurotrone --profile work devices approve req-123",
+      "If the Gateway uses a named profile, use that profile. For example: max --profile work devices approve req-123",
     );
     expect(safe.querySelectorAll(".login-gate__failure-steps li")).toHaveLength(3);
     safe.remove();
@@ -505,10 +505,10 @@ describe("login gate failure recovery", () => {
       Codes.PAIRING_REQUIRED,
     );
 
-    expectText(unsafe, "command--hero code", true).toBe("aurotrone devices approve --latest");
+    expectText(unsafe, "command--hero code", true).toBe("max devices approve --latest");
     expectProfileExample(
       unsafe,
-      "If the Gateway uses a named profile, use that profile. For example: aurotrone --profile work devices approve --latest",
+      "If the Gateway uses a named profile, use that profile. For example: max --profile work devices approve --latest",
     );
     expectText(unsafe, "failure-steps").toContain("if the device matches this browser");
     expectText(unsafe, "hero").not.toContain("touch-owned");
@@ -525,16 +525,16 @@ describe("login gate failure recovery", () => {
     expect(
       Array.from(part(element, "failure-steps").querySelectorAll("li"), (step) => step.textContent),
     ).toEqual([
-      "If you manage the Gateway, run aurotrone status on the computer running Aurotrone. If you normally run the Gateway in a terminal and it’s stopped, start it with aurotrone gateway run.",
+      "If you manage the Gateway, run max status on the computer running Max. If you normally run the Gateway in a terminal and it’s stopped, start it with max gateway run.",
       "If you reach this Gateway over HTTPS, including through Tailscale Serve, use its wss:// address in Gateway URL.",
-      "If you manage the Gateway, run aurotrone dashboard --no-open on the computer running Aurotrone. On success, it prints the local Control UI address and tries to copy a one-time pairing link.",
+      "If you manage the Gateway, run max dashboard --no-open on the computer running Max. On success, it prints the local Control UI address and tries to copy a one-time pairing link.",
     ]);
 
     expect(
       Array.from(element.querySelectorAll(".login-gate__failure-steps code"), (entry) =>
         entry.textContent?.trim(),
       ),
-    ).toEqual(["aurotrone status", "aurotrone gateway run", "aurotrone dashboard --no-open"]);
+    ).toEqual(["max status", "max gateway run", "max dashboard --no-open"]);
   });
 
   it("keeps the Gateway URL editable when the browser blocks the connection", async () => {
@@ -575,7 +575,7 @@ describe("login gate failure recovery", () => {
       (entry) => entry.textContent?.trim(),
     );
     expect(steps).toEqual([
-      "If this page isn’t secure, use the Control UI’s HTTPS address (for example, through Tailscale Serve) or, on the computer running Aurotrone, this Gateway’s loopback address (localhost).",
+      "If this page isn’t secure, use the Control UI’s HTTPS address (for example, through Tailscale Serve) or, on the computer running Max, this Gateway’s loopback address (localhost).",
       "Changing the Gateway secret won’t help this browser identify itself. Use HTTPS instead of a remote HTTP address.",
     ]);
   });
@@ -595,7 +595,7 @@ describe("login gate failure recovery", () => {
       expect(button?.getAttribute("aria-label")).toBe("Couldn’t copy. Try again."),
     );
     expect(status.textContent).toBe("Couldn’t copy. Try again.");
-    expect(writeText).toHaveBeenCalledExactlyOnceWith("aurotrone status");
+    expect(writeText).toHaveBeenCalledExactlyOnceWith("max status");
     expect(execCommand).toHaveBeenCalledOnce();
   });
 
@@ -615,7 +615,7 @@ describe("login gate failure recovery", () => {
       expect(buttons[0]?.getAttribute("aria-label")).toBe("Copied");
       expect(buttons[1]?.getAttribute("aria-label")).toBe("Copied");
     });
-    expect(writeText.mock.calls).toEqual([["aurotrone status"], ["aurotrone gateway run"]]);
+    expect(writeText.mock.calls).toEqual([["max status"], ["max gateway run"]]);
     expect(buttons[2]?.getAttribute("aria-label")).toBe("Copy command");
     element.props = { ...element.props, showGatewaySecret: true };
     await element.updateComplete;

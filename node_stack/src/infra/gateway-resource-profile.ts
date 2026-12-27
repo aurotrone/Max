@@ -18,7 +18,7 @@ export type GatewayResourceProfile = {
 };
 
 const owner = resolveGlobalSingleton(
-  Symbol.for("aurotrone.gatewayResourceProfile"),
+  Symbol.for("max.gatewayResourceProfile"),
   (): {
     current?: Readonly<GatewayResourceProfile>;
     listeners: Set<(profile: ResourceProfile) => void>;

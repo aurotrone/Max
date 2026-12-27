@@ -13,10 +13,10 @@ afterEach(restoreMocksAndEnvs);
 
 describe.skipIf(process.platform === "win32")("shell snapshot broker deadlines", () => {
   it("cancels capture before its PID arrives and cleans up the late shell", async ({ signal }) => {
-    const home = tempDirs.make("aurotrone-snapshot-broker-deadline-");
+    const home = tempDirs.make("max-snapshot-broker-deadline-");
     vi.stubEnv("HOME", home);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, "state"));
-    vi.stubEnv("AUROTRONE_EXEC_SHELL_SNAPSHOT", "1");
+    vi.stubEnv("MAX_STATE_DIR", path.join(home, "state"));
+    vi.stubEnv("MAX_EXEC_SHELL_SNAPSHOT", "1");
     const host = createSpawnBrokerHost();
     await host.ready();
     const spawn = vi.spyOn(host, "spawn");

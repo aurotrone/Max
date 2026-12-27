@@ -2,7 +2,7 @@ import fs from "node:fs";
 import {
   normalizePromptCapabilityIds,
   SYSTEM_PROMPT_RELOCATABLE_BOUNDARY_END,
-} from "@aurotrone/ai/internal/shared";
+} from "@max/ai/internal/shared";
 import { internalSessionEffectsBaseKey } from "../config/sessions/internal-session-key.js";
 import { parseCronRunScopeSuffix } from "../sessions/session-key-utils.js";
 import { escapeRegExp } from "../shared/regexp.js";

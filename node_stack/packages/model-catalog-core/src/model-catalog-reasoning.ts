@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import type { ModelCatalogModel } from "./model-catalog-types.js";
 
 const OPENROUTER_REASONING_EFFORTS = ["minimal", "low", "medium", "high", "xhigh", "max"];

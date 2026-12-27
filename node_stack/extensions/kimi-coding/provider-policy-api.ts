@@ -1,8 +1,8 @@
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderThinkingProfile,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+} from "max/plugin-sdk/plugin-entry";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const MODELS = manifest.modelCatalog.providers.kimi.models;
 const KIMI_CODING_MODELS = new Set(["kimi-for-coding", "kimi-for-coding-highspeed"]);
@@ -83,9 +83,9 @@ export function resolveThinkingProfile(
     const requested =
       KIMI_CODING_MODELS.has(modelId) &&
       manifest.providers.includes(ctx.provider) &&
-      ctx.agentRuntime === "aurotrone" &&
+      ctx.agentRuntime === "max" &&
       (ctx.api === "anthropic-messages" || ctx.api === "openai-completions") &&
-      ctx.modelProfileId === "aurotrone/kimi-coding" &&
+      ctx.modelProfileId === "max/kimi-coding" &&
       ctx.modelProfileDefaultThinkingLevel === KIMI_CODING_ON &&
       ctx.thinkingLevelMap?.[KIMI_CODING_ON] !== null;
     return {

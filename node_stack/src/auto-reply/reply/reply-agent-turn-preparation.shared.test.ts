@@ -69,12 +69,12 @@ it("captures the queued candidate at the admission writer fence", async () => {
   const original = prepareCandidateModelProfile({
     provider: "provider",
     modelId: "model",
-    runtime: "aurotrone",
+    runtime: "max",
   });
   const selected = prepareCandidateModelProfile({
     provider: "provider",
     modelId: "new-model",
-    runtime: "aurotrone",
+    runtime: "max",
   });
   const base = createRun();
   const queued = { ...base, run: { ...base.run, preparedModelProfile: original } };

@@ -1,10 +1,10 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import {
   createSqliteQueryCache,
   prepareSqliteQueryTakeFirstSync,
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
   getSessionKysely,
   type ResolvedTranscriptScope,
@@ -34,7 +34,7 @@ export const transcriptMutationStateQuery = createSqliteQueryCache((database: En
 });
 
 export function selectTranscriptSessionRoot(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   scope: ResolvedTranscriptScope,
 ) {
   const db = getSessionKysely(database.db);
@@ -72,7 +72,7 @@ export type TranscriptSessionRootRow = Awaited<
 >[number];
 
 export function selectTranscriptAppendState(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   scope: ResolvedTranscriptScope,
   withLatestIdentity = false,
 ) {
@@ -127,7 +127,7 @@ export function selectTranscriptAppendState(
 }
 
 export function selectTranscriptAppendParentIdentity(
-  database: Pick<AurotroneAgentDatabase, "db" | "path">,
+  database: Pick<MaxAgentDatabase, "db" | "path">,
   sessionId: string,
 ) {
   return getSessionKysely(database.db)

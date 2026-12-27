@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { onTestFinished, vi } from "vitest";
 import { commandResult } from "../agents/github-identity.test-support.js";
 import * as publicationIdentity from "../agents/github-tool-identity.js";

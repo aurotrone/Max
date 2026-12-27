@@ -97,7 +97,7 @@ function createPreparationFixture(mode: "package-boundary" | "all", signal: Abor
     return expectExit(command(root, native, args), status);
   };
   const selected = (env?: NodeJS.ProcessEnv) => run(root, root, ["chosen"], env);
-  write("package.json", '{"name":"aurotrone","type":"module"}');
+  write("package.json", '{"name":"max","type":"module"}');
   write("pnpm-workspace.yaml", "packages: []\n");
   const declarationSources = resolveNativeDeclarationFixtureSources();
   json("tsconfig.json", {
@@ -122,7 +122,7 @@ function createPreparationFixture(mode: "package-boundary" | "all", signal: Abor
     "packages/normalization-core/package.json",
   ]);
   write("scripts/lib/plugin-sdk-entrypoints.json", '["core"]');
-  for (const name of ["tsx", "@aurotrone/fs-safe", "@aurotrone/proc-safe"]) {
+  for (const name of ["tsx", "@max/fs-safe", "@max/proc-safe"]) {
     const target = path.join(root, "node_modules", name);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.symlinkSync(path.resolve("node_modules", name), target);
@@ -210,9 +210,9 @@ function writeSelectedConsumer(f: ReturnType<typeof createPreparationFixture>) {
       compilerOptions: {
         ...moduleOptions,
         paths: {
-          "aurotrone/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
-          "@aurotrone/memory-core/api.js": ["./extensions/memory-core/api.ts"],
-          "@aurotrone/qa-channel/api.js": ["./extensions/qa-channel/api.ts"],
+          "max/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
+          "@max/memory-core/api.js": ["./extensions/memory-core/api.ts"],
+          "@max/qa-channel/api.js": ["./extensions/qa-channel/api.ts"],
         },
       },
     },
@@ -220,10 +220,10 @@ function writeSelectedConsumer(f: ReturnType<typeof createPreparationFixture>) {
       extends: "../tsconfig.json",
       compilerOptions: {
         paths: {
-          "aurotrone/plugin-sdk/*": [`../${sdkOutput}/src/plugin-sdk/*.d.ts`],
+          "max/plugin-sdk/*": [`../${sdkOutput}/src/plugin-sdk/*.d.ts`],
           ...Object.fromEntries(
             ["memory-core", "qa-channel"].map((id) => [
-              `@aurotrone/${id}/api.js`,
+              `@max/${id}/api.js`,
               [`../${boundaryRoot}/plugins/${id}/api.d.ts`],
             ]),
           ),
@@ -231,11 +231,11 @@ function writeSelectedConsumer(f: ReturnType<typeof createPreparationFixture>) {
       },
     },
     "extensions/chosen/package.json": {
-      name: "@aurotrone/chosen",
+      name: "@max/chosen",
       type: "module",
-      aurotrone: { extensions: ["./index.ts"] },
+      max: { extensions: ["./index.ts"] },
     },
-    "extensions/chosen/aurotrone.plugin.json": { id: "chosen" },
+    "extensions/chosen/max.plugin.json": { id: "chosen" },
     "extensions/chosen/tsconfig.json": {
       extends: "../tsconfig.package-boundary.base.json",
       compilerOptions: { rootDir: "." },
@@ -243,7 +243,7 @@ function writeSelectedConsumer(f: ReturnType<typeof createPreparationFixture>) {
       exclude: ["excluded/**"],
     },
     [chosenEntry]: 'export { value } from "./excluded/helper.js";',
-    [chosenHelper]: 'export { value } from "aurotrone/plugin-sdk/core";',
+    [chosenHelper]: 'export { value } from "max/plugin-sdk/core";',
   });
 }
 
@@ -276,7 +276,7 @@ describe("native declaration preparation", () => {
         f.write("src/plugin-sdk/added.ts", "export const added = 2;");
         f.write(
           chosenHelper,
-          'export { value } from "aurotrone/plugin-sdk/core"; export { added } from "aurotrone/plugin-sdk/added";',
+          'export { value } from "max/plugin-sdk/core"; export { added } from "max/plugin-sdk/added";',
         );
         await f.selected();
         expect(readArtifactRecord(f.recordPath)?.inputs).toContain("src/plugin-sdk/added.ts");
@@ -305,11 +305,11 @@ describe("native declaration preparation", () => {
       writeSelectedConsumer(f);
       f.files({
         "extensions/discord/package.json": {
-          name: "@aurotrone/discord",
+          name: "@max/discord",
           type: "module",
-          aurotrone: { extensions: ["./index.ts"] },
+          max: { extensions: ["./index.ts"] },
         },
-        "extensions/discord/aurotrone.plugin.json": { id: "discord" },
+        "extensions/discord/max.plugin.json": { id: "discord" },
         "extensions/discord/tsconfig.json": {
           extends: "../tsconfig.package-boundary.base.json",
           include: ["**/*.ts"],
@@ -330,11 +330,11 @@ describe("native declaration preparation", () => {
         "src/plugin-sdk/extra.ts": "export const extra = 7;",
         "scripts/lib/plugin-sdk-entrypoints.json": ["core", "extra"],
         "extensions/discord/readiness.test-support.ts":
-          'export type { ChannelValue } from "@aurotrone/qa-channel/api.js";',
+          'export type { ChannelValue } from "@max/qa-channel/api.js";',
         "extensions/qa-channel/api.ts":
-          'export type { MemoryValue as ChannelValue } from "@aurotrone/memory-core/api.js";',
+          'export type { MemoryValue as ChannelValue } from "@max/memory-core/api.js";',
         "extensions/memory-core/api.ts":
-          'export type MemoryValue = typeof import("aurotrone/plugin-sdk/extra").extra;',
+          'export type MemoryValue = typeof import("max/plugin-sdk/extra").extra;',
       });
       for (const id of ["qa-channel", "memory-core"]) {
         f.json(`extensions/${id}/tsconfig.json`, {
@@ -362,11 +362,11 @@ describe("native declaration preparation", () => {
         f.files({
           "src/plugin-sdk/unused.ts": "export const unused = 7;",
           "scripts/lib/plugin-sdk-entrypoints.json": ["core", "unused"],
-          [sdkCore]: 'export type { MemoryValue } from "@aurotrone/memory-core/api.js";',
-          [chosenHelper]: 'export type { MemoryValue } from "aurotrone/plugin-sdk/core";',
+          [sdkCore]: 'export type { MemoryValue } from "@max/memory-core/api.js";',
+          [chosenHelper]: 'export type { MemoryValue } from "max/plugin-sdk/core";',
           [chosenEntry]: 'export type { MemoryValue } from "./excluded/helper.js";',
           "extensions/memory-core/api.ts":
-            'import type { ChannelValue } from "@aurotrone/qa-channel/api.js"; export type MemoryValue = { channel: ChannelValue };',
+            'import type { ChannelValue } from "@max/qa-channel/api.js"; export type MemoryValue = { channel: ChannelValue };',
           "extensions/qa-channel/api.ts": "export type ChannelValue = { text: string };",
         });
         for (const id of ["memory-core", "qa-channel"]) {
@@ -376,7 +376,7 @@ describe("native declaration preparation", () => {
             include: [],
           });
         }
-        const narrow = () => f.selected({ AUROTRONE_CI_SHARED_SDK: sharedSdk ? "1" : "0" });
+        const narrow = () => f.selected({ MAX_CI_SHARED_SDK: sharedSdk ? "1" : "0" });
         await narrow();
         expect(f.has(`${f.output}/src/plugin-sdk/unused.d.ts`)).toBe(sharedSdk);
         const outputs = ["memory-core", "qa-channel"].map((id) => {
@@ -457,7 +457,7 @@ describe("native declaration preparation", () => {
         "empty-boundary-selection",
         [path.join(f.root, "scripts/check-extension-package-tsc-boundary.mts"), "--mode=compile"],
         undefined,
-        { AUROTRONE_CI_SHARED_SDK: "1", GITHUB_STEP_SUMMARY: undefined },
+        { MAX_CI_SHARED_SDK: "1", GITHUB_STEP_SUMMARY: undefined },
       );
       expect(readArtifactRecord(f.recordPath)?.inputs).toContain("src/nested.ts");
       expect(f.read(`${f.output}/src/nested.d.ts`)).toContain("value = 1");
@@ -559,7 +559,7 @@ fs.readFileSync = function (file, ...args) {
         expect(consumer.read(outputPath)).toBe(packedOutput);
         success(consumer, "validate");
         const restored = consumer.snapshot(consumer.recordPath);
-        await consumer.selected({ AUROTRONE_CI_SHARED_SDK: "1" });
+        await consumer.selected({ MAX_CI_SHARED_SDK: "1" });
         expect(consumer.snapshot(consumer.recordPath)).toEqual(restored);
         consumer.write(
           chosenEntry,
@@ -620,15 +620,15 @@ fs.readFileSync = function (file, ...args) {
       const f = createPreparationFixture("package-boundary", signal);
       for (const name of ["state", "agent"]) {
         f.write(
-          `src/state/aurotrone-${name}-schema.sql`,
+          `src/state/max-${name}-schema.sql`,
           "CREATE TABLE records (title TEXT NOT NULL);",
         );
       }
       f.write(
-        "src/state/aurotrone-state-db.generated.ts",
-        fs.readFileSync("src/state/aurotrone-state-db.generated.ts", "utf8"),
+        "src/state/max-state-db.generated.ts",
+        fs.readFileSync("src/state/max-state-db.generated.ts", "utf8"),
       );
-      f.write(sdkCore, 'export type { DB } from "../state/aurotrone-state-db.generated.js";');
+      f.write(sdkCore, 'export type { DB } from "../state/max-state-db.generated.js";');
       fs.cpSync(fs.realpathSync("node_modules/kysely"), path.join(f.root, "node_modules/kysely"), {
         recursive: true,
       });

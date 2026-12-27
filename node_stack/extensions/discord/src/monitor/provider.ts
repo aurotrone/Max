@@ -1,20 +1,20 @@
-import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
-import type { ChannelRuntimeSurface } from "aurotrone/plugin-sdk/channel-contract";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
-import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
-import type { AurotroneConfig, ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
-import { formatThreadBindingDurationLabel } from "aurotrone/plugin-sdk/conversation-runtime";
+import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "max/plugin-sdk/approval-handler-adapter-runtime";
+import type { ChannelRuntimeSurface } from "max/plugin-sdk/channel-contract";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
+import { registerChannelRuntimeContext } from "max/plugin-sdk/channel-runtime-context";
+import type { MaxConfig, ReplyToMode } from "max/plugin-sdk/config-contracts";
+import { formatThreadBindingDurationLabel } from "max/plugin-sdk/conversation-runtime";
 import {
   resolveNativeCommandsEnabled,
   resolveNativeSkillsEnabled,
-} from "aurotrone/plugin-sdk/native-command-config-runtime";
-import { asDateTimestampMs, resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
-import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
-import { resolveTextChunkLimit } from "aurotrone/plugin-sdk/reply-chunking";
+} from "max/plugin-sdk/native-command-config-runtime";
+import { asDateTimestampMs, resolvePromptHistoryLimit } from "max/plugin-sdk/number-runtime";
+import type { PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
+import { resolveTextChunkLimit } from "max/plugin-sdk/reply-chunking";
 import {
   createRuntimeConfigReader,
   captureRuntimeConfigAsyncReader,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import {
   logVerbose,
   danger,
@@ -23,19 +23,19 @@ import {
   createNonExitingRuntime,
   shouldLogVerbose,
   type RuntimeEnv,
-} from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/runtime-env";
 import {
   GROUP_POLICY_BLOCKED_LABEL,
   resolveOpenProviderRuntimeGroupPolicy,
   resolveDefaultGroupPolicy,
   warnMissingProviderGroupPolicyFallbackOnce,
-} from "aurotrone/plugin-sdk/runtime-group-policy";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/runtime-group-policy";
+import { formatErrorMessage } from "max/plugin-sdk/ssrf-runtime";
 import {
   normalizeOptionalString,
   summarizeStringEntries,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import {
   resolveDiscordAccount,
   resolveDiscordAccountAllowFrom,
@@ -98,8 +98,8 @@ export type MonitorDiscordOpts = {
   scheduler: PluginServiceSchedulerV1;
   token?: string;
   accountId?: string;
-  config?: AurotroneConfig;
-  readConfig?: () => AurotroneConfig;
+  config?: MaxConfig;
+  readConfig?: () => MaxConfig;
   runtime?: RuntimeEnv;
   channelRuntime?: ChannelRuntimeSurface;
   abortSignal?: AbortSignal;

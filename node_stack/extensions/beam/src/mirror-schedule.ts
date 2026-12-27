@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import type {
   PluginStateActionAuthority,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import type { PluginServiceExportCatalog } from "aurotrone/plugin-sdk/session-catalog";
+} from "max/plugin-sdk/plugin-state-runtime";
+import type { PluginServiceExportCatalog } from "max/plugin-sdk/session-catalog";
 import { beamMirrorId, type BeamMirrorCandidate } from "./mirror-candidate.js";
 import {
   beamMirrorEnrollmentKey,

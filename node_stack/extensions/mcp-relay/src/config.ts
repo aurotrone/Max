@@ -1,7 +1,7 @@
-import type { AurotronePluginConfigSchema } from "aurotrone/plugin-sdk/plugin-entry";
-import manifest from "../aurotrone.plugin.json" with { type: "json" };
+import type { MaxPluginConfigSchema } from "max/plugin-sdk/plugin-entry";
+import manifest from "../max.plugin.json" with { type: "json" };
 
-const DEFAULT_RELAY_URL = "https://mcp.aurotrone.ai";
+const DEFAULT_RELAY_URL = "https://mcp.max.ai";
 
 export type McpRelayConfig = {
   relayUrl: string;
@@ -41,7 +41,7 @@ export function parseMcpRelayConfig(raw: unknown): McpRelayConfig {
   return { relayUrl: url.origin, ...(agentId === undefined ? {} : { agentId }) };
 }
 
-export const mcpRelayConfigSchema: AurotronePluginConfigSchema = {
+export const mcpRelayConfigSchema: MaxPluginConfigSchema = {
   jsonSchema: manifest.configSchema,
   safeParse(value) {
     try {

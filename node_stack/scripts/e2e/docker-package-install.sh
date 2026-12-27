@@ -9,16 +9,16 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
 
-IMAGE_NAME="aurotrone-package-install-bare:$$"
-MUSL_IMAGE_NAME="aurotrone-package-install-musl:$$"
-PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz docker-package-install "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}")"
-IDENTITY_PATH="${AUROTRONE_DOCKER_ARTIFACT_IDENTITY_PATH:-$ROOT_DIR/.artifacts/docker-tests/docker-package-install-identities.json}"
-NPM_PROOF_CONTAINER="aurotrone-package-npm-proof-$$"
-PNPM_PROOF_CONTAINER="aurotrone-package-pnpm-proof-$$"
-BUN_PROOF_CONTAINER="aurotrone-package-bun-proof-$$"
-MUSL_PROOF_CONTAINER="aurotrone-package-musl-proof-$$"
-DOCKER_RUN_TIMEOUT="${AUROTRONE_DOCKER_PACKAGE_INSTALL_RUN_TIMEOUT:-120s}"
-PACKAGE_HARNESS_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-package-harness.XXXXXX")"
+IMAGE_NAME="max-package-install-bare:$$"
+MUSL_IMAGE_NAME="max-package-install-musl:$$"
+PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz docker-package-install "${MAX_CURRENT_PACKAGE_TGZ:-}")"
+IDENTITY_PATH="${MAX_DOCKER_ARTIFACT_IDENTITY_PATH:-$ROOT_DIR/.artifacts/docker-tests/docker-package-install-identities.json}"
+NPM_PROOF_CONTAINER="max-package-npm-proof-$$"
+PNPM_PROOF_CONTAINER="max-package-pnpm-proof-$$"
+BUN_PROOF_CONTAINER="max-package-bun-proof-$$"
+MUSL_PROOF_CONTAINER="max-package-musl-proof-$$"
+DOCKER_RUN_TIMEOUT="${MAX_DOCKER_PACKAGE_INSTALL_RUN_TIMEOUT:-120s}"
+PACKAGE_HARNESS_DIR="$(mktemp -d "${TMPDIR:-/tmp}/max-package-harness.XXXXXX")"
 docker_e2e_package_mount_args "$PACKAGE_TGZ"
 
 cleanup() {
@@ -47,35 +47,35 @@ for harness_path in \
 done
 chmod -R a+rX "$PACKAGE_HARNESS_DIR"
 
-echo "Installing the real Aurotrone package artifact with npm as root..."
+echo "Installing the real Max package artifact with npm as root..."
 DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run -d \
   --name "$NPM_PROOF_CONTAINER" \
   --user root \
-  -e AUROTRONE_FS_SAFE_NATIVE_CONTRACT \
+  -e MAX_FS_SAFE_NATIVE_CONTRACT \
   "${DOCKER_E2E_PACKAGE_ARGS[@]}" \
   -v "$PACKAGE_HARNESS_DIR:/repo:ro" \
   -v "$ROOT_DIR/scripts/docker/verify-fs-safe-native.mjs:/tmp/verify-fs-safe-native.mjs:ro" \
   "$IMAGE_NAME" \
   bash -lc '
     set -euo pipefail
-    npm install -g /tmp/aurotrone-current.tgz --no-fund --no-audit
-    node /tmp/verify-fs-safe-native.mjs --package-root /usr/local/lib/node_modules/aurotrone --mode require
-    test "$(command -v aurotrone)" = "/usr/local/bin/aurotrone"
+    npm install -g /tmp/max-current.tgz --no-fund --no-audit
+    node /tmp/verify-fs-safe-native.mjs --package-root /usr/local/lib/node_modules/max --mode require
+    test "$(command -v max)" = "/usr/local/bin/max"
     # Root installed the global package; a non-root user must still be able to
     # run it. A same-user install can never catch an installed tree that ends
     # up owner-only readable, which is how sudo-install breakage ships.
-    runuser -u appuser -- aurotrone --version > /tmp/aurotrone-version
-    runuser -u appuser -- aurotrone --help > /tmp/aurotrone-help
-    test -s /tmp/aurotrone-help
-    chmod 644 /tmp/aurotrone-version /tmp/aurotrone-help
-    touch /tmp/aurotrone-proof-ready
+    runuser -u appuser -- max --version > /tmp/max-version
+    runuser -u appuser -- max --help > /tmp/max-help
+    test -s /tmp/max-help
+    chmod 644 /tmp/max-version /tmp/max-help
+    touch /tmp/max-proof-ready
     exec sleep infinity
   ' >/dev/null
 
-echo "Installing the real Aurotrone package artifact with pnpm..."
+echo "Installing the real Max package artifact with pnpm..."
 DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run -d \
   --name "$PNPM_PROOF_CONTAINER" \
-  -e AUROTRONE_FS_SAFE_NATIVE_CONTRACT \
+  -e MAX_FS_SAFE_NATIVE_CONTRACT \
   "${DOCKER_E2E_PACKAGE_ARGS[@]}" \
   -v "$PACKAGE_HARNESS_DIR:/repo:ro" \
   -v "$ROOT_DIR/scripts/docker/verify-fs-safe-native.mjs:/tmp/verify-fs-safe-native.mjs:ro" \
@@ -86,19 +86,19 @@ DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run -d \
     # pnpm stores global executables in the bin subdirectory of PNPM_HOME.
     export PATH="$PNPM_HOME/bin:$PATH"
     corepack prepare "$1" --activate
-    pnpm add --global aurotrone@file:/tmp/aurotrone-current.tgz
-    test "$(command -v aurotrone)" = "$PNPM_HOME/bin/aurotrone"
+    pnpm add --global max@file:/tmp/max-current.tgz
+    test "$(command -v max)" = "$PNPM_HOME/bin/max"
     pnpm list --global --json > /tmp/pnpm-packages.json
-    package_root="$(node -p "require(\"/tmp/pnpm-packages.json\")[0].dependencies.aurotrone.path")"
+    package_root="$(node -p "require(\"/tmp/pnpm-packages.json\")[0].dependencies.max.path")"
     test -f "$package_root/package.json"
     # Tarball builds require their dependency path, relative to the install group.
-    artifact_build="$(node -p "const path = require(\"node:path\"); \"aurotrone@file:\" + path.relative(path.resolve(process.argv[1], \"../..\"), \"/tmp/aurotrone-current.tgz\")" "$package_root")"
+    artifact_build="$(node -p "const path = require(\"node:path\"); \"max@file:\" + path.relative(path.resolve(process.argv[1], \"../..\"), \"/tmp/max-current.tgz\")" "$package_root")"
     pnpm approve-builds --global "$artifact_build"
     node /tmp/verify-fs-safe-native.mjs --package-root "$package_root" --mode require
-    printf "%s\n" "$package_root" > /tmp/aurotrone-package-root
-    aurotrone --version > /tmp/aurotrone-version
-    aurotrone --help > /tmp/aurotrone-help
-    test -s /tmp/aurotrone-help
+    printf "%s\n" "$package_root" > /tmp/max-package-root
+    max --version > /tmp/max-version
+    max --help > /tmp/max-help
+    test -s /tmp/max-help
     # A source install must follow checkout rebuilds without rewriting its package files.
     (
       export PNPM_HOME=/tmp/pnpm-source-link-home
@@ -108,8 +108,8 @@ DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run -d \
       node - "$1" <<"SOURCE_LINK"
 const fs = require("node:fs");
 fs.writeFileSync("package.json", JSON.stringify({
-  name: "aurotrone-source-link-fixture", version: "1.0.0", packageManager: process.argv[2],
-  bin: { "aurotrone-source-link-fixture": "cli.cjs" },
+  name: "max-source-link-fixture", version: "1.0.0", packageManager: process.argv[2],
+  bin: { "max-source-link-fixture": "cli.cjs" },
 }));
 fs.writeFileSync("pnpm-workspace.yaml", "packages: []\n");
 fs.writeFileSync("pnpm-lock.yaml", "lockfileVersion: 9.0\n");
@@ -117,24 +117,24 @@ fs.writeFileSync("cli.cjs", "#!/usr/bin/env node\nconsole.log(1);\n", { mode: 0o
 SOURCE_LINK
       pnpm install
       for file in package.json pnpm-workspace.yaml pnpm-lock.yaml; do cp "$file" "$file.before"; done
-      pnpm add --global "aurotrone-source-link-fixture@link:$PWD"
-      test "$(aurotrone-source-link-fixture)" = 1
+      pnpm add --global "max-source-link-fixture@link:$PWD"
+      test "$(max-source-link-fixture)" = 1
       node <<"SOURCE_LINK"
 const fs = require("node:fs");
 fs.writeFileSync("cli-next.cjs", "#!/usr/bin/env node\nconsole.log(2);\n", { mode: 0o755 });
 fs.renameSync("cli-next.cjs", "cli.cjs");
 SOURCE_LINK
-      test "$(aurotrone-source-link-fixture)" = 2
+      test "$(max-source-link-fixture)" = 2
       for file in package.json pnpm-workspace.yaml pnpm-lock.yaml; do cmp "$file" "$file.before"; done
     )
-    touch /tmp/aurotrone-proof-ready
+    touch /tmp/max-proof-ready
     exec sleep infinity
   ' -- "$(node -p "require('$ROOT_DIR/package.json').packageManager")" >/dev/null
 
-echo "Installing the real Aurotrone package artifact with Bun..."
+echo "Installing the real Max package artifact with Bun..."
 DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run -d \
   --name "$BUN_PROOF_CONTAINER" \
-  -e AUROTRONE_FS_SAFE_NATIVE_CONTRACT \
+  -e MAX_FS_SAFE_NATIVE_CONTRACT \
   "${DOCKER_E2E_PACKAGE_ARGS[@]}" \
   -v "$PACKAGE_HARNESS_DIR:/repo:ro" \
   "$IMAGE_NAME" \
@@ -143,25 +143,25 @@ DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run -d \
     npm install -g --prefix /tmp/bun-runtime bun@1.4.4 --no-fund --no-audit
     cd /repo
     BUN_BIN=/tmp/bun-runtime/bin/bun \
-      AUROTRONE_BUN_GLOBAL_SMOKE_HOST_BUILD=0 \
-      AUROTRONE_BUN_GLOBAL_SMOKE_PACKAGE_TGZ=/tmp/aurotrone-current.tgz \
-      AUROTRONE_BUN_GLOBAL_SMOKE_PROOF_PATH=/tmp/aurotrone-bun-proof.json \
+      MAX_BUN_GLOBAL_SMOKE_HOST_BUILD=0 \
+      MAX_BUN_GLOBAL_SMOKE_PACKAGE_TGZ=/tmp/max-current.tgz \
+      MAX_BUN_GLOBAL_SMOKE_PROOF_PATH=/tmp/max-bun-proof.json \
       bash scripts/e2e/bun-global-install-smoke.sh
-    touch /tmp/aurotrone-proof-ready
+    touch /tmp/max-proof-ready
     exec sleep infinity
   ' >/dev/null
 
-echo "Installing the real Aurotrone package artifact with npm on musl..."
+echo "Installing the real Max package artifact with npm on musl..."
 DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run -d \
   --name "$MUSL_PROOF_CONTAINER" \
-  -e AUROTRONE_FS_SAFE_NATIVE_CONTRACT \
+  -e MAX_FS_SAFE_NATIVE_CONTRACT \
   "${DOCKER_E2E_PACKAGE_ARGS[@]}" \
   "$MUSL_IMAGE_NAME" \
   sh -lc '
     set -eu
-    npm install -g /tmp/aurotrone-current.tgz --no-fund --no-audit
-    node /tmp/verify-fs-safe-native.mjs --package-root /usr/local/lib/node_modules/aurotrone --mode require
-    touch /tmp/aurotrone-proof-ready
+    npm install -g /tmp/max-current.tgz --no-fund --no-audit
+    node /tmp/verify-fs-safe-native.mjs --package-root /usr/local/lib/node_modules/max --mode require
+    touch /tmp/max-proof-ready
     exec sleep infinity
   ' >/dev/null
 

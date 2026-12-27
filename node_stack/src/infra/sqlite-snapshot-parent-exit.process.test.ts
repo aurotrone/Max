@@ -63,7 +63,7 @@ it("allows retirement after delivery while the producer's send callback is pendi
           PATH: process.env.PATH,
           HOME: root,
           USERPROFILE: root,
-          AUROTRONE_STATE_DIR: path.join(root, "state"),
+          MAX_STATE_DIR: path.join(root, "state"),
           XDG_CACHE_HOME: path.join(root, "cache"),
           NODE_OPTIONS: `--require=${JSON.stringify(preload)}`,
           NODE_DISABLE_COMPILE_CACHE: "1",
@@ -100,7 +100,7 @@ it.skipIf(process.platform === "win32").for(["retained", "staged", "session", "o
         preload,
         `
         const fs = require("node:fs");
-        if (process.argv[2] === "--aurotrone-sqlite-readonly-child") {
+        if (process.argv[2] === "--max-sqlite-readonly-child") {
           fs.appendFileSync(${JSON.stringify(processes)}, process.pid + "\\n");
         }
         if (process.argv[3] === "session") {
@@ -193,7 +193,7 @@ it.skipIf(process.platform === "win32").for(["retained", "staged", "session", "o
             PATH: process.env.PATH,
             HOME: root,
             USERPROFILE: root,
-            AUROTRONE_STATE_DIR: path.join(root, "state"),
+            MAX_STATE_DIR: path.join(root, "state"),
             XDG_CACHE_HOME: path.join(root, "cache"),
             NODE_DISABLE_COMPILE_CACHE: "1",
             TSX_DISABLE_CACHE: "1",

@@ -38,8 +38,8 @@ export function readWorkspaceSkillStatusFacts(params: {
     managedSkillsDir: params.managedSkillsDir,
     files: params.entries.map((entry) => {
       const source = resolveSkillSource(entry.skill);
-      const bundled = source === "aurotrone-bundled" || source === "aurotrone-custodian";
-      const managed = source === "aurotrone-managed";
+      const bundled = source === "max-bundled" || source === "max-custodian";
+      const managed = source === "max-managed";
       const skillKey = resolveSkillKey(entry);
       const aurohub =
         params.workspaceDir && !bundled

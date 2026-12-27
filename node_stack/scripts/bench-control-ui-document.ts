@@ -6,8 +6,8 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { buffer } from "node:stream/consumers";
 import { parseArgs } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../src/config/types.max.js";
 
 const { values } = parseArgs({
   options: {
@@ -30,10 +30,10 @@ await mkdir(scratch, { recursive: true });
 const root = await mkdtemp(path.join(scratch, "document-bench-"));
 const stateDir = path.join(root, "state");
 await mkdir(stateDir, { recursive: true });
-process.env.AUROTRONE_STATE_DIR = stateDir;
-const configPath = path.join(root, "aurotrone.json");
-process.env.AUROTRONE_CONFIG_PATH = configPath;
-delete process.env.AUROTRONE_AGENT_DIR;
+process.env.MAX_STATE_DIR = stateDir;
+const configPath = path.join(root, "max.json");
+process.env.MAX_CONFIG_PATH = configPath;
+delete process.env.MAX_AGENT_DIR;
 delete process.env.PI_CODING_AGENT_DIR;
 const origin = `http://127.0.0.1:${port}`;
 const email = "document-operator@example.test";
@@ -42,7 +42,7 @@ const proxyHeaders = {
   "x-forwarded-for": "203.0.113.42",
   "x-forwarded-proto": "https",
   "x-forwarded-user": email,
-  "x-aurotrone-scopes": "operator.admin",
+  "x-max-scopes": "operator.admin",
 };
 const sha256 = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
 const emit = (value: unknown) => process.stdout.write(`${JSON.stringify(value)}\n`);
@@ -73,7 +73,7 @@ let catalog: Awaited<ReturnType<typeof prepareUserProfileCatalog>> | undefined;
 let unsubscribe: (() => void) | undefined;
 
 try {
-  const entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {};
+  const entries: NonNullable<MaxConfig["agents"]>["entries"] = {};
   const pixel = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3ioAAAAASUVORK5CYII=",
     "base64",
@@ -107,7 +107,7 @@ try {
       ".document-fixture { color: inherit; }\n",
     );
     await writeFile(
-      path.join(rootDir, "aurotrone.plugin.json"),
+      path.join(rootDir, "max.plugin.json"),
       JSON.stringify({
         id,
         controlUi,
@@ -130,7 +130,7 @@ try {
       descriptor: { id: "summary", surface: "widget", label: `Fixture ${index}` },
     });
   }
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: { entries },
     gateway: {
       auth: { mode: "trusted-proxy", trustedProxy },
@@ -158,7 +158,7 @@ try {
   if (!values["bundle-dir"]) {
     await mkdir(bundleDir);
     const shell =
-      "<!doctype html><html><head><title>Synthetic document fixture</title></head><body><aurotrone-app></aurotrone-app></body></html>";
+      "<!doctype html><html><head><title>Synthetic document fixture</title></head><body><max-app></max-app></body></html>";
     await writeFile(
       path.join(bundleDir, "index.html"),
       shell.replace(

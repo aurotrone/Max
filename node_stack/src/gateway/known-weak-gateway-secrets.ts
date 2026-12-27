@@ -20,7 +20,7 @@ export function getTrustedProxyPasswordRedactionWarning(
   if (auth.mode !== "trusted-proxy" || !isRedactedSecretValue(auth.password)) {
     return undefined;
   }
-  return "Gateway optional password is a known redaction sentinel. Trusted-proxy authentication remains available, but local password fallback is unavailable. Replace or remove gateway.auth.password / AUROTRONE_GATEWAY_PASSWORD and restart the Gateway.";
+  return "Gateway optional password is a known redaction sentinel. Trusted-proxy authentication remains available, but local password fallback is unavailable. Replace or remove gateway.auth.password / MAX_GATEWAY_PASSWORD and restart the Gateway.";
 }
 
 export function assertGatewayAuthNotKnownWeak(
@@ -37,8 +37,8 @@ export function assertGatewayAuthNotKnownWeak(
     throw new Error(
       `Gateway auth ${credentialKind} is a known redaction sentinel, not a credential. ` +
         (credentialKind === "password"
-          ? "Replace gateway.auth.password, AUROTRONE_GATEWAY_PASSWORD, or its external secret source with a real password, then restart the Gateway."
-          : "Run `aurotrone doctor --fix` to repair the Gateway token or replace the external secret, then restart and re-pair devices."),
+          ? "Replace gateway.auth.password, MAX_GATEWAY_PASSWORD, or its external secret source with a real password, then restart the Gateway."
+          : "Run `max doctor --fix` to repair the Gateway token or replace the external secret, then restart and re-pair devices."),
     );
   }
   const placeholders =
@@ -52,8 +52,8 @@ export function assertGatewayAuthNotKnownWeak(
         "Generate a real secret (for example, `openssl rand -hex 32`) and " +
         (credentialKind === "token"
           ? "update gateway.auth.token or its external source. " +
-            "For blank or undefined/null inline tokens, `aurotrone doctor --fix --generate-gateway-token` can generate one."
-          : "set AUROTRONE_GATEWAY_PASSWORD " +
+            "For blank or undefined/null inline tokens, `max doctor --fix --generate-gateway-token` can generate one."
+          : "set MAX_GATEWAY_PASSWORD " +
             "or gateway.auth.password (or its external source) before starting the gateway."),
     );
   }

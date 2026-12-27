@@ -187,7 +187,7 @@ PY
     od -An -N32 -tx1 /dev/urandom | tr -d " \n"
     return $?
   fi
-  echo "Missing dependency: need openssl or python3 (or od) to generate AUROTRONE_GATEWAY_TOKEN." >&2
+  echo "Missing dependency: need openssl or python3 (or od) to generate MAX_GATEWAY_TOKEN." >&2
   exit 1
 }
 

@@ -1,9 +1,9 @@
-import { isStringArray } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { isStringArray } from "@max/normalization-core/record-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { normalizeAnyChannelId } from "../channels/registry.js";
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
 import { normalizeAccountId } from "../routing/session-key.js";
-import type { AurotroneConfig } from "./config.js";
+import type { MaxConfig } from "./config.js";
 import type { SlackCapabilitiesConfig } from "./types.slack.js";
 import type { TelegramCapabilitiesConfig } from "./types.telegram.js";
 
@@ -18,7 +18,7 @@ function normalizeCapabilities(capabilities: CapabilitiesConfig | undefined): st
 }
 
 export function resolveChannelCapabilities(params: {
-  cfg?: Partial<AurotroneConfig>;
+  cfg?: Partial<MaxConfig>;
   channel?: string | null;
   accountId?: string | null;
 }): string[] | undefined {

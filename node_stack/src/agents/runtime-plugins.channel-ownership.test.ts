@@ -11,7 +11,7 @@ import {
   createPluginMetadataSnapshot,
   makeRegistry,
 } from "../config/plugin-auto-enable.test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GatewayContextResolver } from "../gateway/server-methods/types.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { getPluginInstance, type PluginInstanceHandle } from "../plugins/plugin-instance-scope.js";
@@ -47,10 +47,10 @@ import {
 
 const pluginId = "prepared-channel";
 const manifests = makeRegistry([{ id: pluginId, channels: [pluginId], origin: "bundled" }]);
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   plugins: { allow: [pluginId], slots: { memory: "none" } },
 };
-const nextConfig: AurotroneConfig = { ...config, channels: { matrix: { streaming: "quiet" } } };
+const nextConfig: MaxConfig = { ...config, channels: { matrix: { streaming: "quiet" } } };
 const sendParams = { cfg: nextConfig, to: "fixture-room", text: "fixture message" };
 let previous: ReturnType<typeof captureActivePluginRegistrySnapshot>;
 const instances: PluginInstanceHandle[] = [];
@@ -82,7 +82,7 @@ function createChannelOwner(
     manifestRegistry = manifests,
     env = process.env,
   }: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     workspaceDir?: string;
     manifestRegistry?: PluginManifestRegistry;
     env?: NodeJS.ProcessEnv;
@@ -98,7 +98,7 @@ function createChannelOwner(
     rootDir: manifest.rootDir,
     source: manifest.source,
     origin: "bundled",
-    format: "aurotrone",
+    format: "max",
     imported: true,
   });
   bindPluginRuntimeArtifactSelection(record, {
@@ -299,7 +299,7 @@ describe("prepared channel runtime ownership", () => {
               : nextConfig,
           manifestRegistry: selectedManifests,
           ...(mismatch === "environment"
-            ? { env: { ...process.env, AUROTRONE_STATE_DIR: "/fixture/unrelated-profile" } }
+            ? { env: { ...process.env, MAX_STATE_DIR: "/fixture/unrelated-profile" } }
             : {}),
         },
       );

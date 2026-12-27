@@ -1,4 +1,4 @@
-import { normalizeBoundedOptionalString as readBoundedId } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeBoundedOptionalString as readBoundedId } from "max/plugin-sdk/string-coerce-runtime";
 import { isJsonObject, type CodexThreadListParams } from "./protocol.js";
 import type { CodexAppServerBindingStore } from "./session-binding.js";
 
@@ -68,7 +68,7 @@ export async function assertCodexArchiveDescendantsUnowned(params: {
         await params.assertDescendantIdle(descendantThreadId);
         if (await params.bindingStore.hasOtherThreadOwner(descendantThreadId)) {
           throw new Error(
-            "cannot archive a Codex thread while a spawned descendant is owned by an Aurotrone session",
+            "cannot archive a Codex thread while a spawned descendant is owned by an Max session",
           );
         }
       }

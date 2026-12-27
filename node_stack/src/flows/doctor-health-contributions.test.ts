@@ -3,10 +3,10 @@ import nodePath from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDoctorConfigSnapshot } from "../commands/doctor-config-snapshot.test-helpers.js";
 import { createAuthProfileImportResult } from "../commands/doctor/auth-profile-repair.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { fetchNpmPackageTargetStatus } from "../infra/update-check-package-target.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { CORE_HEALTH_CHECKS } from "./doctor-core-checks.js";
 import {
   createDoctorHealthContribution,
@@ -116,21 +116,21 @@ const mocks = vi.hoisted(() => ({
       checkId: "core/doctor/legacy-plugin-manifests",
       severity: "warning" as const,
       message: `Plugin manifest ${migration.pluginId} uses legacy top-level capability keys.`,
-      path: "/tmp/aurotrone-plugin/aurotrone.plugin.json",
+      path: "/tmp/max-plugin/max.plugin.json",
       target: migration.pluginId,
       requirement: "contracts-capability-keys",
     }),
   ),
   maybeRepairLegacyPluginManifestContracts: vi.fn().mockResolvedValue(undefined),
-  listAgentIds: vi.fn<(_cfg: AurotroneConfig) => string[]>(() => ["default"]),
+  listAgentIds: vi.fn<(_cfg: MaxConfig) => string[]>(() => ["default"]),
   listAgentEntries: vi.fn(() => [{ id: "default" }]),
-  tryResolveSoleAgentId: vi.fn<(_cfg: AurotroneConfig) => string | undefined>(() => "default"),
-  resolveAgentWorkspaceDir: vi.fn<(_cfg: AurotroneConfig, agentId: string) => string>(
-    () => "/tmp/aurotrone-workspace",
+  tryResolveSoleAgentId: vi.fn<(_cfg: MaxConfig) => string | undefined>(() => "default"),
+  resolveAgentWorkspaceDir: vi.fn<(_cfg: MaxConfig, agentId: string) => string>(
+    () => "/tmp/max-workspace",
   ),
-  tryResolveConfiguredAgentWorkspaceDir: vi.fn(() => "/tmp/aurotrone-workspace"),
-  tryResolveSystemAgentWorkspaceDir: vi.fn(() => "/tmp/aurotrone-workspace"),
-  resolveDefaultAgentId: vi.fn<(_cfg: AurotroneConfig) => string>(() => "default"),
+  tryResolveConfiguredAgentWorkspaceDir: vi.fn(() => "/tmp/max-workspace"),
+  tryResolveSystemAgentWorkspaceDir: vi.fn(() => "/tmp/max-workspace"),
+  resolveDefaultAgentId: vi.fn<(_cfg: MaxConfig) => string>(() => "default"),
   resolveAgentContextLimits: vi.fn(
     (cfg: { agents?: { defaults?: { contextLimits?: unknown } } }) =>
       cfg.agents?.defaults?.contextLimits ?? {},
@@ -202,8 +202,8 @@ const mocks = vi.hoisted(() => ({
     (typeof import("../daemon/systemd.js"))["findInstalledSystemdGatewayScope"]
   >(async () => ({
     scope: "user",
-    unitName: "aurotrone-gateway.service",
-    unitPath: "/home/alice/.config/systemd/user/aurotrone-gateway.service",
+    unitName: "max-gateway.service",
+    unitPath: "/home/alice/.config/systemd/user/max-gateway.service",
   })),
   isSystemdUserServiceAvailable: vi.fn(async () => true),
   readSystemdUserLingerStatus: vi.fn(
@@ -476,12 +476,12 @@ vi.mock("../version.js", async () => ({
 
 vi.mock("../commands/doctor/shared/config-flow-steps.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../commands/doctor/shared/config-flow-steps.js")>()),
-  restoreDoctorConfigReferences: (_contracts: unknown, cfg: AurotroneConfig) => cfg,
+  restoreDoctorConfigReferences: (_contracts: unknown, cfg: MaxConfig) => cfg,
 }));
 
 vi.mock("../config/config.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../config/config.js")>()),
-  CONFIG_PATH: "/tmp/fake-aurotrone.json",
+  CONFIG_PATH: "/tmp/fake-max.json",
   transformConfigFile: async ({
     transform,
     ...options
@@ -597,7 +597,7 @@ vi.mock("../utils.js", async (importOriginal) => {
   return {
     ...actual,
     isRecord: mocks.isRecord,
-    resolveConfigDir: vi.fn(() => "/tmp/aurotrone-config"),
+    resolveConfigDir: vi.fn(() => "/tmp/max-config"),
     resolveUserPath: vi.fn((value: string) => value),
     shortenHomePath: mocks.shortenHomePath,
   };
@@ -648,14 +648,14 @@ function createDoctorContext({
   ...overrides
 }: Parameters<typeof createDoctorHealthFlowContext>[0] & { shouldRepair?: boolean } = {}) {
   return createDoctorHealthFlowContext({
-    configPath: "/tmp/fake-aurotrone.json",
+    configPath: "/tmp/fake-max.json",
     prompter: createDoctorPrompterFixture(shouldRepair),
     ...overrides,
   });
 }
 
 function createPendingConfigWrite(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   { configResult, ...overrides }: NonNullable<Parameters<typeof createDoctorContext>[0]> = {},
 ) {
   return createDoctorContext({
@@ -672,7 +672,7 @@ function createOwnershipRefusalFixture() {
   const laterRun = vi.fn(async () => undefined);
   const cfg = {
     agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
-  } as AurotroneConfig;
+  } as MaxConfig;
   const ctx = createPendingConfigWrite(cfg, { options: { repair: true } });
   mocks.detectLegacyStateMigrations.mockResolvedValue({
     preview: ["- Workspace setup and attestations: legacy files → shared SQLite state"],
@@ -705,11 +705,11 @@ function heartbeatValidationError(message: string) {
 }
 
 function createDoctorLintFixture(
-  cfg: AurotroneConfig | Record<string, unknown> = {},
+  cfg: MaxConfig | Record<string, unknown> = {},
   overrides: Omit<Parameters<typeof createDoctorLintContext>[0], "cfg"> = {},
 ) {
   return createDoctorLintContext({
-    cfg: cfg as AurotroneConfig,
+    cfg: cfg as MaxConfig,
     mode: "lint",
     runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
     ...overrides,
@@ -818,7 +818,7 @@ describe("doctor health contributions", () => {
           : credentialWork === "none"
             ? []
             : ["doctor:auth-profile-migration"];
-      const state = await createAurotroneTestState({ layout: "state-only" });
+      const state = await createMaxTestState({ layout: "state-only" });
       await using resources = new AsyncDisposableStack();
       resources.defer(state.cleanup);
       const routeModule = await import("../commands/doctor/shared/codex-route-warnings.js");
@@ -948,7 +948,7 @@ describe("doctor health contributions", () => {
 
   it("rejects a failed initial config write before later work runs", async () => {
     const laterRun = vi.fn(async () => undefined);
-    const cfg = { gateway: { mode: "invalid" } } as unknown as AurotroneConfig;
+    const cfg = { gateway: { mode: "invalid" } } as unknown as MaxConfig;
     const ctx = createPendingConfigWrite(cfg, { updateWarnings: ["earlier warning"] });
     mocks.replaceConfigFile.mockRejectedValueOnce(new Error("Config validation failed"));
 
@@ -969,13 +969,13 @@ describe("doctor health contributions", () => {
     expect(check.defaultEnabled).toBe(false);
 
     const migration = {
-      manifestPath: "/tmp/aurotrone-plugin/aurotrone.plugin.json",
+      manifestPath: "/tmp/max-plugin/max.plugin.json",
       pluginId: "legacy-plugin",
       nextRaw: {},
       changeLines: ["- moved tools to contracts.tools"],
     };
     mocks.collectLegacyPluginManifestContractMigrations.mockReturnValueOnce([migration]);
-    const ctx = createDoctorLintFixture({ plugins: { load: { paths: ["/tmp/aurotrone-plugin"] } } });
+    const ctx = createDoctorLintFixture({ plugins: { load: { paths: ["/tmp/max-plugin"] } } });
 
     expect(mocks.collectLegacyPluginManifestContractMigrations).not.toHaveBeenCalled();
 
@@ -1021,7 +1021,7 @@ describe("doctor health contributions", () => {
   });
 
   it("commits config migrations before reporting a runtime schema diagnostic failure", async () => {
-    const cfg = { channels: { discord: { streaming: { mode: "partial" } } } } as AurotroneConfig;
+    const cfg = { channels: { discord: { streaming: { mode: "partial" } } } } as MaxConfig;
     const ctx = createPendingConfigWrite(cfg);
     const failure = new Error("runtime plugin schema inspection failed");
     const check = CORE_HEALTH_CHECKS.find(
@@ -1051,7 +1051,7 @@ describe("doctor health contributions", () => {
   it("reports unapplied fixes and holds change panels when write validation refuses the candidate", async () => {
     const cfg = {
       agents: { defaults: { heartbeat: { every: 5 } } },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
     const ctx = createPendingConfigWrite(cfg, {
       configResult: { pendingChangePanels: ["- gatway"] },
       sourceConfigValid: false,
@@ -1109,7 +1109,7 @@ describe("doctor health contributions", () => {
   });
 
   it("describes only the failed later write after an earlier pass committed", async () => {
-    const cfg = { gateway: { mode: "local" } } as AurotroneConfig;
+    const cfg = { gateway: { mode: "local" } } as MaxConfig;
     const ctx = createPendingConfigWrite(cfg);
 
     await requireDoctorContribution("doctor:write-config-migrations").run(ctx);
@@ -1118,7 +1118,7 @@ describe("doctor health contributions", () => {
     ctx.cfg = {
       ...ctx.cfg,
       agents: { defaults: { heartbeat: { every: 5 } } },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
     mocks.note.mockClear();
     mocks.replaceConfigFile.mockRejectedValueOnce(
       heartbeatValidationError("Config validation failed: agents.defaults.heartbeat.every"),
@@ -1137,7 +1137,7 @@ describe("doctor health contributions", () => {
   });
 
   it("prints held change panels as Doctor changes only after the write commits", async () => {
-    const cfg = { gateway: { mode: "local" } } as AurotroneConfig;
+    const cfg = { gateway: { mode: "local" } } as MaxConfig;
     const ctx = createPendingConfigWrite(cfg, {
       configResult: {
         pendingChangePanels: ["- gatway"],
@@ -1161,7 +1161,7 @@ describe("doctor health contributions", () => {
     mocks.replaceConfigFile.mockRejectedValueOnce(
       Object.assign(
         new Error(
-          'Config write refused: cannot inspect cron ownership. Run "aurotrone doctor --fix", then retry.',
+          'Config write refused: cannot inspect cron ownership. Run "max doctor --fix", then retry.',
         ),
         { code: "CONFIG_WRITE_REJECTED", refusal: "cron-owner-safety" },
       ),
@@ -1320,8 +1320,8 @@ describe("doctor health contributions", () => {
       const env =
         mode === "legacy-parent"
           ? {
-              AUROTRONE_UPDATE_IN_PROGRESS: "1",
-              AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+              MAX_UPDATE_IN_PROGRESS: "1",
+              MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
             }
           : {};
       const ctx = createDoctorContext({
@@ -1383,7 +1383,7 @@ describe("doctor health contributions", () => {
           installedVersion: "2026.5.30-beta.1",
           gatewayVersion: "2026.6.1",
           source: "npm" as const,
-          spec: "@aurotrone/codex@2026.5.30-beta.1",
+          spec: "@max/codex@2026.5.30-beta.1",
         },
       ],
     };
@@ -1439,7 +1439,7 @@ describe("doctor health contributions", () => {
       },
     });
     expect(fetchNpmPackageTargetStatus).toHaveBeenCalledWith({
-      packageName: "@aurotrone/codex",
+      packageName: "@max/codex",
       target: "2026.6.1",
     });
     expect(mocks.gatherDaemonStatus).toHaveBeenCalledWith({
@@ -1459,7 +1459,7 @@ describe("doctor health contributions", () => {
     "keeps workspace diagnostics without unavailable daemon readiness: %s",
     async (mode) => {
       const contribution = requireDoctorContribution("doctor:workspace-status");
-      const cfg: AurotroneConfig =
+      const cfg: MaxConfig =
         mode === "status-failed"
           ? {}
           : {
@@ -1527,7 +1527,7 @@ describe("doctor health contributions", () => {
     const ctx = createDoctorHealthFlowContext({
       configResult: { heartbeatMigrationSource: source },
       prompter: createDoctorPrompterFixture(true),
-      env: { AUROTRONE_STATE_DIR: "/tmp/aurotrone-state" },
+      env: { MAX_STATE_DIR: "/tmp/max-state" },
     });
     await contribution.run(ctx);
     await requireDoctorContribution("doctor:heartbeat-scratch-migration").run(ctx);
@@ -1544,7 +1544,7 @@ describe("doctor health contributions", () => {
     async (kind, id, collect) => {
       const check = await requireDoctorHealthCheck(`core/doctor/${id}`);
       const cfg = { agents: { defaults: { heartbeat: { every: "15m" } } } };
-      const env = { AUROTRONE_STATE_DIR: `/tmp/aurotrone-${kind}-detector-state` };
+      const env = { MAX_STATE_DIR: `/tmp/max-${kind}-detector-state` };
 
       await check.detect(createDoctorLintFixture(cfg, { env }));
 
@@ -1593,8 +1593,8 @@ describe("doctor health contributions", () => {
         },
       },
       options: { allowExec: true, nonInteractive: true },
-      env: { AUROTRONE_TEST_GATEWAY_TOKEN: "1" },
-      configPath: "/tmp/aurotrone.json",
+      env: { MAX_TEST_GATEWAY_TOKEN: "1" },
+      configPath: "/tmp/max.json",
     });
 
     await contribution.run(ctx);
@@ -1628,7 +1628,7 @@ describe("doctor health contributions", () => {
         },
       },
       options: { generateGatewayToken: true, nonInteractive: true },
-      configPath: "/tmp/aurotrone.json",
+      configPath: "/tmp/max.json",
     });
 
     await contribution.run(ctx);
@@ -1663,8 +1663,8 @@ describe("doctor health contributions", () => {
         cfg: { gateway: { mode: "local" } },
         shouldRepair: true,
         env: {
-          AUROTRONE_UPDATE_IN_PROGRESS: "1",
-          AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "1",
+          MAX_UPDATE_IN_PROGRESS: "1",
+          MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "1",
         },
       });
 
@@ -1674,7 +1674,7 @@ describe("doctor health contributions", () => {
     });
   });
 
-  it("silently skips the host-service contribution in a container without an Aurotrone service", async () => {
+  it("silently skips the host-service contribution in a container without an Max service", async () => {
     mocks.isContainerEnvironment.mockReturnValue(true);
     mocks.findInstalledSystemdGatewayScope.mockResolvedValue(null);
     const contribution = requireDoctorContribution("doctor:gateway-services");
@@ -1701,7 +1701,7 @@ describe("doctor health contributions", () => {
       cfg,
       shouldRepair: true,
       options: { nonInteractive: true, repair: true, integrityCheck: "quick" },
-      configPath: "/tmp/aurotrone.json",
+      configPath: "/tmp/max.json",
     });
 
     await contribution.run(ctx);
@@ -1770,14 +1770,14 @@ describe("doctor health contributions", () => {
             reversibility: "checkpoint-required",
             outcome,
             changes: [],
-            warnings: ["Legacy cleanup deferred; run aurotrone doctor --fix"],
+            warnings: ["Legacy cleanup deferred; run max doctor --fix"],
           },
         ],
       });
       const ctx = createDoctorContext({
         shouldRepair: true,
         options: { nonInteractive: true },
-        configPath: "/tmp/aurotrone.json",
+        configPath: "/tmp/max.json",
       });
 
       await contribution.run(ctx);
@@ -1787,7 +1787,7 @@ describe("doctor health contributions", () => {
         "Doctor notices",
       );
       expect(ctx.updateWarnings ?? []).toEqual(
-        outcome !== "refused" ? ["Legacy cleanup deferred; run aurotrone doctor --fix"] : [],
+        outcome !== "refused" ? ["Legacy cleanup deferred; run max doctor --fix"] : [],
       );
     },
   );
@@ -1815,7 +1815,7 @@ describe("doctor health contributions", () => {
       findings: [],
       retiredProfileCleanupPlans: [
         {
-          agentDir: "/tmp/aurotrone/agents/main",
+          agentDir: "/tmp/max/agents/main",
           profileIds: ["anthropic:claude-cli"],
         },
       ],
@@ -1838,7 +1838,7 @@ describe("doctor health contributions", () => {
     );
     expect(mocks.removeAuthProfilesAcrossOwnerStores).toHaveBeenCalledWith(
       expect.objectContaining({
-        agentDir: "/tmp/aurotrone/agents/main",
+        agentDir: "/tmp/max/agents/main",
         profileIds: ["anthropic:claude-cli"],
       }),
     );
@@ -1860,14 +1860,14 @@ describe("doctor health contributions", () => {
       findings: [],
       retiredProfileCleanupPlans: [
         {
-          agentDir: "/tmp/aurotrone/agents/main",
+          agentDir: "/tmp/max/agents/main",
           profileIds: ["anthropic:claude-cli"],
         },
       ],
     });
     const ctx = createDoctorHealthFlowContext({
       cfg,
-      env: { AUROTRONE_UPDATE_IN_PROGRESS: "1" },
+      env: { MAX_UPDATE_IN_PROGRESS: "1" },
       prompter: createDoctorPrompterFixture(true),
     });
 
@@ -1911,7 +1911,7 @@ describe("doctor health contributions", () => {
       healthOk: false,
       shouldRepair: true,
       options: { nonInteractive: true },
-      configPath: "/tmp/aurotrone.json",
+      configPath: "/tmp/max.json",
     } as unknown as Parameters<typeof createDoctorContext>[0]);
 
     await contribution.run(ctx);
@@ -1967,8 +1967,8 @@ describe("doctor health contributions", () => {
     mocks.isContainerEnvironment.mockReturnValue(true);
     mocks.findInstalledSystemdGatewayScope.mockResolvedValue({
       scope: "system",
-      unitName: "aurotrone-gateway.service",
-      unitPath: "/etc/systemd/system/aurotrone-gateway.service",
+      unitName: "max-gateway.service",
+      unitPath: "/etc/systemd/system/max-gateway.service",
     });
     const contribution = requireDoctorContribution("doctor:systemd-linger");
     const checks = await resolveDoctorContributionHealthChecks();
@@ -2036,7 +2036,7 @@ describe("doctor health contributions", () => {
           "Back up your workspace before major repair work.",
         ),
       finding: { severity: "info", message: "Back up your workspace before major repair work." },
-      args: () => ["/tmp/aurotrone-workspace"],
+      args: () => ["/tmp/max-workspace"],
     },
     {
       id: "legacy-whatsapp-crontab",
@@ -2075,7 +2075,7 @@ describe("doctor health contributions", () => {
     collect: object;
     seed: (finding: HealthFinding) => void;
     finding?: Partial<HealthFinding>;
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     args?: (ctx: ReturnType<typeof createDoctorLintFixture>) => unknown[];
   }>)(
     "keeps $id opt-in and delegates selected lint to its owner",
@@ -2103,9 +2103,9 @@ describe("doctor health contributions", () => {
   });
 
   it("preserves the shipped legacy dependency selector as a non-destructive deprecation", async () => {
-    const openAuroState = await createAurotroneTestState({
+    const openAuroState = await createMaxTestState({
       layout: "state-only",
-      prefix: "aurotrone-legacy-plugin-deps-lint-",
+      prefix: "max-legacy-plugin-deps-lint-",
     });
     const stateDir = openAuroState.stateDir;
     const legacyRuntimeRoot = nodePath.join(stateDir, "plugin-runtime-deps");
@@ -2144,7 +2144,7 @@ describe("doctor health contributions", () => {
     const check = contribution.healthChecks[0] as HealthCheck;
     const ctx = createDoctorLintFixture(
       {},
-      { env: { AUROTRONE_STATE_DIR: "/isolated-memory-state" } },
+      { env: { MAX_STATE_DIR: "/isolated-memory-state" } },
     );
     const findings: HealthFinding[] = [
       {
@@ -2166,7 +2166,7 @@ describe("doctor health contributions", () => {
 
   it("forwards the interactive Doctor environment to memory provider discovery", async () => {
     const contribution = requireDoctorContribution("doctor:memory-search");
-    const env = { AUROTRONE_STATE_DIR: "/interactive-memory-state" };
+    const env = { MAX_STATE_DIR: "/interactive-memory-state" };
 
     await contribution.run(createDoctorContext({ env }));
 
@@ -2210,8 +2210,8 @@ describe("doctor health contributions", () => {
       {
         checkId: "core/doctor/disk-space",
         severity: "warning",
-        message: "Low disk space: 300 MB free on the partition containing ~/.aurotrone.",
-        path: "/home/test/.aurotrone",
+        message: "Low disk space: 300 MB free on the partition containing ~/.max.",
+        path: "/home/test/.max",
         requirement: "low-free-space",
       },
     ]);
@@ -2336,14 +2336,14 @@ describe("doctor health contributions", () => {
   });
 
   it("keeps legacy cron store opt-in for default lint selection", async () => {
-    const ctx = createDoctorLintFixture({ cron: { store: "/tmp/aurotrone-cron/jobs.json" } });
+    const ctx = createDoctorLintFixture({ cron: { store: "/tmp/max-cron/jobs.json" } });
 
     mocks.collectLegacyCronStoreHealthFindings.mockResolvedValueOnce([
       {
         checkId: "core/doctor/legacy-cron-store",
         severity: "warning",
         message: "Legacy JSON cron store was found.",
-        path: "/tmp/aurotrone-cron/jobs.json",
+        path: "/tmp/max-cron/jobs.json",
         requirement: "legacy-cron-store",
       },
     ]);
@@ -2377,15 +2377,15 @@ describe("doctor health contributions", () => {
         checksValidated: 0,
       };
     });
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
-    vi.stubEnv("AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR", "1");
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
+    vi.stubEnv("MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR", "1");
     const ctx = createDoctorContext();
 
     await contribution.run(ctx);
 
     expect(mocks.collectBundledChannelPackageStateLoadFailures).not.toHaveBeenCalled();
 
-    vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_CONVERGENCE", "1");
+    vi.stubEnv("MAX_UPDATE_POST_CORE_CONVERGENCE", "1");
 
     await contribution.run(ctx);
 
@@ -2447,8 +2447,8 @@ describe("doctor health contributions", () => {
 
     expect(mocks.runDoctorHealthRepairs).toHaveBeenCalledWith(
       expect.objectContaining({
-        cwd: "/tmp/aurotrone-workspace",
-        configPath: "/tmp/fake-aurotrone.json",
+        cwd: "/tmp/max-workspace",
+        configPath: "/tmp/fake-max.json",
       }),
       { checks: contribution.healthChecks, dryRun: false, progress: true },
     );
@@ -2522,13 +2522,13 @@ describe("doctor health contributions", () => {
     const contribution = requireDoctorContribution("doctor:structured-health-repairs");
     const ctx = createDoctorContext({
       shouldRepair: true,
-      env: { AUROTRONE_UPDATE_POST_CORE: "1" },
+      env: { MAX_UPDATE_POST_CORE: "1" },
     });
 
     await contribution.run(ctx);
 
     expect(mocks.runDoctorHealthRepairs).toHaveBeenCalledWith(
-      expect.objectContaining({ env: { AUROTRONE_UPDATE_POST_CORE: "1" } }),
+      expect.objectContaining({ env: { MAX_UPDATE_POST_CORE: "1" } }),
       { checks: [getHealthCheck("plugin/example/regular")], progress: true },
     );
   });
@@ -2538,7 +2538,7 @@ describe("doctor health contributions", () => {
     const contribution = requireDoctorContribution("doctor:structured-health-repairs");
     const ctx = createDoctorContext({
       shouldRepair: true,
-      env: { AUROTRONE_UPDATE_POST_CORE: "1" },
+      env: { MAX_UPDATE_POST_CORE: "1" },
       updateWarnings: ["earlier warning"],
     });
     const remainingFindings: HealthFinding[] = [
@@ -2633,7 +2633,7 @@ describe("doctor health contributions", () => {
       defaultEnabled?: boolean;
     };
 
-    function lintWriteConfig(configPath = "/tmp/aurotrone-home/aurotrone.json") {
+    function lintWriteConfig(configPath = "/tmp/max-home/max.json") {
       return runDoctorLintChecks(createDoctorLintFixture({}, { configPath }), {
         checks: [check],
         onlyIds: ["core/doctor/write-config"],
@@ -2641,19 +2641,19 @@ describe("doctor health contributions", () => {
     }
 
     it.each([
-      ["Nix", "AUROTRONE_NIX_MODE", "Aurotrone is running in Nix mode"],
-      ["externally managed", "AUROTRONE_CONFIG_READONLY", "config is externally managed"],
+      ["Nix", "MAX_NIX_MODE", "Max is running in Nix mode"],
+      ["externally managed", "MAX_CONFIG_READONLY", "config is externally managed"],
     ])("reports %s immutable config mode when selected", async (_label, envName, reason) => {
       vi.stubEnv(envName, "1");
 
-      await expect(lintWriteConfig("/tmp/fake-aurotrone.json")).resolves.toMatchObject({
+      await expect(lintWriteConfig("/tmp/fake-max.json")).resolves.toMatchObject({
         checksRun: 1,
         checksSkipped: 0,
         findings: [
           expect.objectContaining({
             checkId: "core/doctor/write-config",
             message: `Doctor config writes are disabled because ${reason}.`,
-            path: "/tmp/fake-aurotrone.json",
+            path: "/tmp/fake-max.json",
             requirement: "mutable-config-write-path",
           }),
         ],
@@ -2661,7 +2661,7 @@ describe("doctor health contributions", () => {
     });
 
     it("reports an unwritable config directory for an existing config", async () => {
-      const configPath = "/tmp/aurotrone-home/aurotrone.json";
+      const configPath = "/tmp/max-home/max.json";
       vi.spyOn(fs, "existsSync").mockImplementation((path) => path === configPath);
       vi.spyOn(fs, "statSync").mockReturnValue({
         isDirectory: () => true,
@@ -2674,7 +2674,7 @@ describe("doctor health contributions", () => {
         findings: [
           expect.objectContaining({
             checkId: "core/doctor/write-config",
-            path: "/tmp/aurotrone-home",
+            path: "/tmp/max-home",
             target: configPath,
             requirement: "writable-config-directory",
           }),
@@ -2683,7 +2683,7 @@ describe("doctor health contributions", () => {
     });
 
     it("reports an existing parent without search permission", async () => {
-      const configPath = nodePath.join(process.cwd(), ".doctor-missing-x/aurotrone.json");
+      const configPath = nodePath.join(process.cwd(), ".doctor-missing-x/max.json");
       vi.spyOn(fs, "accessSync").mockImplementation((_path, mode) => {
         if (mode === (fs.constants.W_OK | fs.constants.X_OK)) {
           throw new Error("EACCES");
@@ -2705,7 +2705,7 @@ describe("doctor health contributions", () => {
     it("reports a dangling symlink that blocks the config directory path", async () => {
       vi.spyOn(fs, "existsSync").mockImplementation((path) => path === "/tmp");
       vi.spyOn(fs, "lstatSync").mockImplementation((path) => {
-        if (path === "/tmp/aurotrone-home") {
+        if (path === "/tmp/max-home") {
           return { isDirectory: () => false } as fs.Stats;
         }
         throw Object.assign(new Error("ENOENT"), { code: "ENOENT" });
@@ -2719,8 +2719,8 @@ describe("doctor health contributions", () => {
         findings: [
           expect.objectContaining({
             checkId: "core/doctor/write-config",
-            path: "/tmp/aurotrone-home",
-            target: "/tmp/aurotrone-home",
+            path: "/tmp/max-home",
+            target: "/tmp/max-home",
             requirement: "config-directory-path",
           }),
         ],
@@ -2790,7 +2790,7 @@ describe("doctor health contributions", () => {
   });
 
   it("does not commit deferred cron migration when the config write fails", async () => {
-    const cfg = { agents: { defaults: { models: {} } } } as AurotroneConfig;
+    const cfg = { agents: { defaults: { models: {} } } } as MaxConfig;
     mocks.replaceConfigFile.mockRejectedValueOnce(new Error("config write failed"));
     const ctx = createDoctorContext({
       cfg,
@@ -2810,7 +2810,7 @@ describe("doctor health contributions", () => {
   });
 
   it("keeps deferred legacy cron migration after the early write without repair mode", async () => {
-    const cfg = { agents: { defaults: { models: {} } } } as AurotroneConfig;
+    const cfg = { agents: { defaults: { models: {} } } } as MaxConfig;
     const retiredModelRefConfig = { agents: { defaults: { model: "openai/retired-model" } } };
     const ctx = createDoctorContext({
       cfg,
@@ -2848,12 +2848,12 @@ describe("doctor health contributions", () => {
       mocks.replaceConfigFile.mockReset().mockResolvedValue(undefined);
       mocks.applyWizardMetadata.mockImplementation((cfg: unknown) => cfg);
       vi.spyOn(fs, "existsSync").mockImplementation((value) =>
-        String(value) === "/tmp/fake-aurotrone.json.pre-update" ? false : existsSync(value),
+        String(value) === "/tmp/fake-max.json.pre-update" ? false : existsSync(value),
       );
     });
 
     function buildWriteConfigCtx(env: Record<string, string | undefined>) {
-      const cfg: AurotroneConfig = { gateway: { mode: "local" } };
+      const cfg: MaxConfig = { gateway: { mode: "local" } };
       return createDoctorContext({
         cfg,
         cfgForPersistence: { gateway: { mode: "remote" } },
@@ -2873,8 +2873,8 @@ describe("doctor health contributions", () => {
 
     it("preserves source config version for legacy parent writable update doctor writes", async () => {
       const ctx = buildWriteConfigCtx({
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
       });
       ctx.configResult.sourceLastTouchedVersion = "2026.5.16-beta.4";
 
@@ -2933,14 +2933,14 @@ describe("doctor health contributions", () => {
         (value) => String(value).endsWith(".pre-update") || existsSync(value),
       );
       const ctx = buildWriteConfigCtx({
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
       });
 
       await writeConfigContribution.run(ctx);
 
       expect(ctx.runtime.log).toHaveBeenCalledWith(
-        "Update changed config; pre-update backup: /tmp/fake-aurotrone.json.pre-update",
+        "Update changed config; pre-update backup: /tmp/fake-max.json.pre-update",
       );
     });
 
@@ -2972,7 +2972,7 @@ describe("doctor health contributions", () => {
         createDoctorContext({
           shouldRepair: true,
           env: {
-            AUROTRONE_UPDATE_IN_PROGRESS: "1",
+            MAX_UPDATE_IN_PROGRESS: "1",
           },
         }),
       );

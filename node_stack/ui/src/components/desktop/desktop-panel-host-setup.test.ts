@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { EnvironmentSummary } from "@aurotrone/gateway-protocol";
+import type { EnvironmentSummary } from "@max/gateway-protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { waitForSolid } from "../../test-helpers/solid-settle.ts";
 import type { DesktopClient } from "./desktop-client.ts";
@@ -13,7 +13,7 @@ import {
 } from "./desktop-panel.test-support.ts";
 
 const UNAVAILABLE = "This desktop is unavailable. Try again when the device is ready.";
-const ENABLE = "Enable desktop access in Aurotrone";
+const ENABLE = "Enable desktop access in Max";
 const gatewayHost: EnvironmentSummary = {
   id: "gateway",
   type: "local",
@@ -139,7 +139,7 @@ describe("Desktop host setup guidance", () => {
     );
     await waitForSolid(() => expect(panel.textContent).toContain("Screen Sharing is available"));
     expect(panel.textContent).toContain(
-      "Desktop access is off on the computer running Aurotrone. This panel connects to that computer, not the device running your browser.",
+      "Desktop access is off on the computer running Max. This panel connects to that computer, not the device running your browser.",
     );
     expect(panel.textContent).toContain(
       "Enable it to view and control the screen of the machine running your Gateway.",
@@ -240,7 +240,7 @@ describe("Desktop host setup guidance", () => {
     button(ENABLE)!.click();
     await waitForSolid(() =>
       expect(panel.querySelector('[role="alert"]')?.textContent).toBe(
-        "Couldn’t confirm desktop access was enabled. If Aurotrone is updating, wait for it to finish. If the Enable desktop access in Aurotrone button is still available, select it to try again.",
+        "Couldn’t confirm desktop access was enabled. If Max is updating, wait for it to finish. If the Enable desktop access in Max button is still available, select it to try again.",
       ),
     );
     expect(button(ENABLE)?.disabled).toBe(false);

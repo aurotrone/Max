@@ -1,7 +1,7 @@
 import {
   asOptionalObjectRecord,
   asOptionalRecord,
-} from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/record-coerce";
 
 export function flattenCompletionMessagesToStringContent(messages: unknown[]): unknown[] {
   return messages.map((message) => {

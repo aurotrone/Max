@@ -20,15 +20,15 @@ import {
   replaceSessionEntrySync,
 } from "../../../config/sessions/session-accessor.js";
 import { composeSessionSourceAssertion } from "../../../config/sessions/session-source-authority.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { readDatabasePathIdentitySync } from "../../../infra/sqlite-worker-identity.js";
 import * as operationAdmission from "../../../infra/sqlite-worker-operation-admission.js";
 import { captureSessionTarget } from "../../../sessions/session-controller.lifecycle.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../../state/aurotrone-agent-db-lifecycle.js";
-import { getAurotroneAgentDatabaseIfOpen } from "../../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
-import * as agentExecutionOwner from "../../../state/aurotrone-agent-execution-owner.js";
-import { runAurotroneAgentWriteAdmission } from "../../../state/aurotrone-agent-write-admission.js";
+import { closeMaxAgentDatabasesForTest } from "../../../state/max-agent-db-lifecycle.js";
+import { getMaxAgentDatabaseIfOpen } from "../../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
+import * as agentExecutionOwner from "../../../state/max-agent-execution-owner.js";
+import { runMaxAgentWriteAdmission } from "../../../state/max-agent-write-admission.js";
 import * as voiceSessionReaders from "../../../talk/client-voice-session-read.js";
 import { readVoiceSessionRecord } from "../../../talk/client-voice-session-store.js";
 import * as voiceSessions from "../../../talk/client-voice-session.js";
@@ -91,7 +91,7 @@ vi.mock("../../server-methods/chat-send-handler.js", () => ({
   },
 }));
 
-const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
 const scope = { agentId: "main", sessionKey: "agent:main:consult-authority" };
 const voiceSessionId = "consult-authority-voice";
 let tempDir: string;
@@ -101,7 +101,7 @@ let sqlReads: ReturnType<typeof observeSqliteReadSql> | undefined;
 const authorizations: SessionMutationAuthorization[] = [];
 
 function consultContext(
-  config: AurotroneConfig = {
+  config: MaxConfig = {
     agents: { defaults: { workspace: path.join(tempDir, "workspace") } },
   },
 ) {
@@ -134,7 +134,7 @@ function consultParams(callId: string) {
     sessionKey: scope.sessionKey,
     voiceSessionId,
     callId,
-    name: "aurotrone_agent_consult",
+    name: "max_agent_consult",
     args: { question: "Report the fixture status" },
   };
 }
@@ -206,8 +206,8 @@ describe("voice consult registration authority", () => {
     chat.beforeRegistration.mockReset();
     inWorkerGrant = false;
     workerGrantReads = [];
-    tempDir = tempDirs.make("aurotrone-consult-authority-");
-    setTestEnvValue("AUROTRONE_STATE_DIR", tempDir);
+    tempDir = tempDirs.make("max-consult-authority-");
+    setTestEnvValue("MAX_STATE_DIR", tempDir);
     await captureRuntimeConfigAsyncReader()();
     await replaceSessionEntry(scope, { sessionId: "original-consult-session", updatedAt: 1 });
     await voiceSessions.createOrResumeClientVoiceSession({
@@ -241,11 +241,11 @@ describe("voice consult registration authority", () => {
     "keeps delegated $origin registration on its source through the real tool-call handler ($wait)",
     async ({ origin, wait }, { signal }) => {
       const originalEnv = { ...process.env };
-      const env = captureEnv(["AUROTRONE_STATE_DIR"]);
+      const env = captureEnv(["MAX_STATE_DIR"]);
       const successor = path.join(tempDir, "successor");
       const config = {
         agents: { defaults: { workspace: path.join(tempDir, "workspace") } },
-        session: { store: resolveAurotroneAgentSqlitePath({ agentId: scope.agentId }) },
+        session: { store: resolveMaxAgentSqlitePath({ agentId: scope.agentId }) },
       };
       const context = consultContext(config);
       const client = {
@@ -273,7 +273,7 @@ describe("voice consult registration authority", () => {
       let pending: Promise<unknown> | undefined;
       const registration = registerConsult(sessionTarget, client.connId);
       try {
-        setTestEnvValue("AUROTRONE_STATE_DIR", successor);
+        setTestEnvValue("MAX_STATE_DIR", successor);
         await voiceSessions.createOrResumeClientVoiceSession({
           ...scope,
           voiceSessionId: selectedVoiceSessionId,
@@ -285,7 +285,7 @@ describe("voice consult registration authority", () => {
           ...(relay ? { relaySessionId: relay.id } : {}),
           ...(wait === "chat" ? { voiceSessionId: selectedVoiceSessionId } : {}),
           callId: "delegated-source-call",
-          name: "aurotrone_agent_consult",
+          name: "max_agent_consult",
           args: { question: "Report fixture status" },
         };
         const authorized = await authorizeConsult(params, context, client as never);
@@ -304,7 +304,7 @@ describe("voice consult registration authority", () => {
         const { respond } = call;
         pending = call.pending;
         await gate.waitForEntry(pending, "Tool call ended before source handoff waited", signal);
-        setTestEnvValue("AUROTRONE_STATE_DIR", successor);
+        setTestEnvValue("MAX_STATE_DIR", successor);
         gate.release();
         await pending;
         expect(respond.mock.lastCall?.[0], respond.mock.lastCall?.[2]?.message).toBe(true);
@@ -367,7 +367,7 @@ describe("voice consult registration authority", () => {
         relaySessionId: relay.id,
         voiceSessionId: relay.id,
         callId: "replacement-registration-call",
-        name: "aurotrone_agent_consult",
+        name: "max_agent_consult",
         args: { question: "Report fixture status" },
       };
       const authorized = await authorizeConsult(params, context, client as never);
@@ -428,12 +428,12 @@ describe("voice consult registration authority", () => {
     "reopens a cold tool-call target with its SDK guard classified (sdk=%s)",
     async (sdk) => {
       await cleanupSessionStateForTest({ stateDir: tempDir });
-      closeAurotroneAgentDatabasesForTest(tempDir);
+      closeMaxAgentDatabasesForTest(tempDir);
       workerGrantReads = [];
       const context = consultContext();
       const params = consultParams("cold-consult-call");
       const authorized = await authorizeConsult(params, context);
-      expect(getAurotroneAgentDatabaseIfOpen(scope)).toBeUndefined();
+      expect(getMaxAgentDatabaseIfOpen(scope)).toBeUndefined();
       const requestSignal = new AbortController().signal;
       const followRegistration = vi.fn();
       const change = { previous: Symbol("previous"), current: Symbol("current") };
@@ -450,7 +450,7 @@ describe("voice consult registration authority", () => {
           return execution;
         },
       );
-      const targetPath = resolveAurotroneAgentSqlitePath(scope);
+      const targetPath = resolveMaxAgentSqlitePath(scope);
       const targetPaths = new Set([
         targetPath,
         readDatabasePathIdentitySync(targetPath).canonicalPath,
@@ -459,7 +459,7 @@ describe("voice consult registration authority", () => {
       const observeColdSchemaSql = (database: DatabaseSync, sql: string) => {
         if (
           targetPaths.has(database.location() ?? "") &&
-          !getAurotroneAgentDatabaseIfOpen(scope) &&
+          !getMaxAgentDatabaseIfOpen(scope) &&
           /\b(?:sqlite_master|sqlite_schema|(?:pragma_)?(?:table_(?:xinfo|info)|index_(?:list|xinfo|info)|foreign_key_(?:list|check)|quick_check|integrity_check)|create\s+(?:(?:unique|virtual)\s+)?(?:table|index|trigger|view)|alter\s+table|drop\s+(?:table|index|trigger|view))\b/i.test(
             sql,
           )
@@ -486,9 +486,9 @@ describe("voice consult registration authority", () => {
         return execute.call(this, sql);
       });
       let checkedWhileCold = false;
-      let hostHandleAtDispatch: ReturnType<typeof getAurotroneAgentDatabaseIfOpen>;
+      let hostHandleAtDispatch: ReturnType<typeof getMaxAgentDatabaseIfOpen>;
       chat.beforeRegistration.mockImplementationOnce(() => {
-        hostHandleAtDispatch = getAurotroneAgentDatabaseIfOpen(scope);
+        hostHandleAtDispatch = getMaxAgentDatabaseIfOpen(scope);
       });
       const { respond, pending } = toolCall(
         params,
@@ -498,7 +498,7 @@ describe("voice consult registration authority", () => {
         sdk
           ? () => {
               expect(inWorkerGrant).toBe(false);
-              checkedWhileCold ||= getAurotroneAgentDatabaseIfOpen(scope) === undefined;
+              checkedWhileCold ||= getMaxAgentDatabaseIfOpen(scope) === undefined;
             }
           : undefined,
         requestSignal,
@@ -527,7 +527,7 @@ describe("voice consult registration authority", () => {
       let blocker: Promise<void> | undefined;
       const register = voiceSessions.registerClientVoiceConsultRun;
       vi.spyOn(voiceSessions, "registerClientVoiceConsultRun").mockImplementation(async (input) => {
-        blocker = runAurotroneAgentWriteAdmission(scope, async () => {
+        blocker = runMaxAgentWriteAdmission(scope, async () => {
           await queueGate.hold();
         });
         await queueGate.entered;
@@ -545,7 +545,7 @@ describe("voice consult registration authority", () => {
               expect(inWorkerGrant).toBe(false);
               expect(loadSessionEntry(scope)?.sessionId).toBe("original-consult-session");
               nativeSdkCommitObserved ||=
-                getAurotroneAgentDatabaseIfOpen(scope)?.db.isTransaction === true;
+                getMaxAgentDatabaseIfOpen(scope)?.db.isTransaction === true;
               if (!sdkCurrent) {
                 throw new Error("SDK consult authority was revoked");
               }
@@ -615,7 +615,7 @@ describe("voice consult registration authority", () => {
       const target = memorySource
         ? { agentId: "main", sessionKey: sourceKey }
         : { agentId: `cold-native-${kind}`, sessionKey: `agent:cold-native-${kind}:main` };
-      const targetPath = resolveAurotroneAgentSqlitePath(target);
+      const targetPath = resolveMaxAgentSqlitePath(target);
       const targetPaths = new Set([
         targetPath,
         readDatabasePathIdentitySync(targetPath).canonicalPath,
@@ -646,7 +646,7 @@ describe("voice consult registration authority", () => {
             assertSource();
             workerAuthorityObserved ||= inWorkerGrant;
             nativeAuthorityObserved ||=
-              getAurotroneAgentDatabaseIfOpen(target)?.db.isTransaction === true;
+              getMaxAgentDatabaseIfOpen(target)?.db.isTransaction === true;
           },
           memorySource ? undefined : { preparedCheck: (assertSource) => assertSource() },
         );

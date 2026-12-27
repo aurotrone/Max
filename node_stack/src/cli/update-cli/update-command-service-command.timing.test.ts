@@ -135,7 +135,7 @@ it.each([false, true])("retains a timed step when history write fails=%s", (fail
   const result: UpdateRunResult = { status: "ok", mode: "git", steps: [], durationMs: 0 };
   const step: UpdateStepResult = {
     name: "managed-service-install",
-    command: "aurotrone gateway install",
+    command: "max gateway install",
     cwd: "/fixture/root",
     durationMs: 24_000,
     exitCode: 0,

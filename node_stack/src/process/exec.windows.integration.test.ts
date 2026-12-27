@@ -7,7 +7,7 @@ import {
   compileClaudeCliNativeLauncher,
   runClaudeCliNativeSpawnProof,
 } from "../../test/helpers/claude-cli-native-spawn-proof.js";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
@@ -20,7 +20,7 @@ import { runUtf8CommandWithTimeout } from "./exec.js";
 import { killProcessTree } from "./kill-tree.js";
 
 const windows = process.platform === "win32";
-const cliProofEnabled = windows || process.env.AUROTRONE_CLAUDE_CLI_SPAWN_PROOF === "1";
+const cliProofEnabled = windows || process.env.MAX_CLAUDE_CLI_SPAWN_PROOF === "1";
 
 async function expectDescendantExit(identity: ProcessIdentity, signal: AbortSignal): Promise<void> {
   while (inspectIdentity(identity) !== "dead") {
@@ -144,12 +144,12 @@ describe.runIf(cliProofEnabled)("ordinary Claude CLI executable launch", () => {
   beforeAll(async () => {
     if (windows) {
       nativeLauncher = await compileClaudeCliNativeLauncher(
-        tempDirs.make("aurotrone-claude-native-"),
+        tempDirs.make("max-claude-native-"),
       );
     }
   }, 150_000);
   beforeAll(async () => {
-    const instance = await createAurotroneTestInstance({ name: "claude-cli-spawn-prepare" });
+    const instance = await createMaxTestInstance({ name: "claude-cli-spawn-prepare" });
     try {
       await instance.entrypoint();
     } finally {

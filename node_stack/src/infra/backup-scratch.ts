@@ -3,7 +3,7 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { sameFileIdentity } from "@aurotrone/fs-safe/advanced";
+import { sameFileIdentity } from "@max/fs-safe/advanced";
 import { getChildLogger } from "../logging/logger.js";
 import { listDirectoryTreeStrict } from "./directory-walk.js";
 import { ignoreMissingPath, isMissingPathError } from "./errno.js";
@@ -20,9 +20,9 @@ import {
 } from "./sqlite-staging-token.js";
 
 const scratchName =
-  /^aurotrone-backup-(?:owned-|retired-)?(?:[A-Za-z0-9]{6}|[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/u;
-const ownedPrefix = "aurotrone-backup-owned-";
-const retiredPrefix = "aurotrone-backup-retired-";
+  /^max-backup-(?:owned-|retired-)?(?:[A-Za-z0-9]{6}|[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/u;
+const ownedPrefix = "max-backup-owned-";
+const retiredPrefix = "max-backup-retired-";
 
 export type BackupScratch = { directory: string; release: SqliteStagingToken; boundary: Root };
 
@@ -142,7 +142,7 @@ async function inspectScratchPayload(
           name === "archive.tar.gz")) ||
         (layout === "sqlite"
           ? /^database\.sqlite(?:-wal|-shm|-journal)?$/u.test(name)
-          : /^(?:aurotrone-state-db-\d+\.sqlite(?:-wal|-shm|-journal)?|legacy-audit-raw-\d+\.jsonl)$/u.test(
+          : /^(?:max-state-db-\d+\.sqlite(?:-wal|-shm|-journal)?|legacy-audit-raw-\d+\.jsonl)$/u.test(
               name,
             )))
     ) {
@@ -240,7 +240,7 @@ async function cleanupBackupScratchDirectory(
     if (await wasScratchReclaimed(directory)) {
       return { status: "already-reclaimed", directory };
     }
-    const warning = `Backup scratch cleanup failed at ${directory}: ${formatErrorMessage(error)}. Run \`aurotrone doctor --fix\` to retry cleanup.`;
+    const warning = `Backup scratch cleanup failed at ${directory}: ${formatErrorMessage(error)}. Run \`max doctor --fix\` to retry cleanup.`;
     reportScratchMessage(warning, log);
     return { status: "failed", warning };
   }

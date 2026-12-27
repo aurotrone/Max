@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { LegacyConfigIssue, AurotroneConfig } from "../../../config/types.js";
+import type { LegacyConfigIssue, MaxConfig } from "../../../config/types.js";
 import { createPluginDoctorConfigContractsFixture } from "../../../plugins/doctor-contract-registry.test-fixtures.js";
 
 const validationMocks = vi.hoisted(() => ({
@@ -42,7 +42,7 @@ describe("doctor invalid plugin config repair", () => {
       validationMocks.findDoctorLegacyConfigIssues.mockReturnValue([
         { path: `plugins.entries.${migrationOwner}.config.root`, message: "Run doctor --fix" },
       ]);
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         plugins: { entries: { pending: { enabled: true, config: { root: "/legacy/documents" } } } },
       };
       const result = await maybeRepairInvalidPluginConfig(cfg);
@@ -73,7 +73,7 @@ describe("doctor invalid plugin config repair", () => {
 
   it("ignores non-plugin validation issues", async () => {
     invalidConfig("gateway.mode", "Expected 'local' or 'remote'");
-    const cfg = { gateway: { mode: "invalid" } } as unknown as AurotroneConfig;
+    const cfg = { gateway: { mode: "invalid" } } as unknown as MaxConfig;
 
     expect(await maybeRepairInvalidPluginConfig(cfg)).toEqual({ config: cfg, changes: [] });
   });

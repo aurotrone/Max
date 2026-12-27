@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
 import { MODEL_DATA_THINKING_LEVELS } from "../../packages/llm-core/src/model-data.js";
 import type { ModelApi } from "../config/model-config-vocabulary.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
@@ -68,7 +68,7 @@ export function resolveThinkingProbeRoute(rootDir: string, provider: string): Th
     };
     try {
       manifest = JSON.parse(
-        readFileSync(path.join(extensionsDir, plugin, "aurotrone.plugin.json"), "utf8"),
+        readFileSync(path.join(extensionsDir, plugin, "max.plugin.json"), "utf8"),
       );
     } catch {
       continue;

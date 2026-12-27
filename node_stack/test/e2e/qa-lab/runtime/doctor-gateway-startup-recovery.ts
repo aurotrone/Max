@@ -12,7 +12,7 @@ import {
 } from "../../../../extensions/qa-lab/test-api.js";
 import { createQaScriptEvidenceWriter } from "./script-evidence.js";
 
-const ALLOW_ENV = "AUROTRONE_QA_ALLOW_SYSTEMD_RECOVERY";
+const ALLOW_ENV = "MAX_QA_ALLOW_SYSTEMD_RECOVERY";
 const SCENARIO_ID = "doctor-gateway-startup-recovery";
 const SOURCE_PATH = "test/e2e/qa-lab/runtime/doctor-gateway-startup-recovery.ts";
 const commandTimeoutMs = 120_000;
@@ -117,30 +117,30 @@ function commandEnv(
     ? process.geteuid()
     : undefined,
 ): NodeJS.ProcessEnv {
-  const stateDir = path.join(accountHome, `.aurotrone-${profile}`);
+  const stateDir = path.join(accountHome, `.max-${profile}`);
   const env: NodeJS.ProcessEnv = {
     ...baseEnv,
     HOME: accountHome,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-    AUROTRONE_PROFILE: profile,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_PROVIDERS: "1",
-    AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-    AUROTRONE_SKIP_CRON: "1",
-    AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-    AUROTRONE_SKIP_CANVAS_HOST: "1",
-    AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+    MAX_PROFILE: profile,
+    MAX_STATE_DIR: stateDir,
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_PROVIDERS: "1",
+    MAX_SKIP_GMAIL_WATCHER: "1",
+    MAX_SKIP_CRON: "1",
+    MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+    MAX_SKIP_CANVAS_HOST: "1",
+    MAX_TEST_MINIMAL_GATEWAY: "1",
   };
   for (const key of [
-    "AUROTRONE_HOME",
-    "AUROTRONE_SYSTEMD_UNIT",
-    "AUROTRONE_GATEWAY_PORT",
-    "AUROTRONE_GATEWAY_URL",
-    "AUROTRONE_GATEWAY_TOKEN",
-    "AUROTRONE_GATEWAY_PASSWORD",
-    "AUROTRONE_SERVICE_REPAIR_POLICY",
-    "AUROTRONE_SUPERVISOR_MODE",
+    "MAX_HOME",
+    "MAX_SYSTEMD_UNIT",
+    "MAX_GATEWAY_PORT",
+    "MAX_GATEWAY_URL",
+    "MAX_GATEWAY_TOKEN",
+    "MAX_GATEWAY_PASSWORD",
+    "MAX_SERVICE_REPAIR_POLICY",
+    "MAX_SUPERVISOR_MODE",
     "DBUS_SESSION_BUS_ADDRESS",
     "SUDO_COMMAND",
     "SUDO_GID",
@@ -226,23 +226,23 @@ async function runCommand(
   });
 }
 
-async function runAurotrone(
+async function runMax(
   options: ProducerOptions,
   profile: string,
   args: string[],
   env = commandEnv(profile),
 ): Promise<CommandResult> {
-  const invocation = resolveAurotroneInvocation(options, profile, args);
+  const invocation = resolveMaxInvocation(options, profile, args);
   return await runCommand(options.repoRoot, invocation.command, invocation.args, env);
 }
 
-function resolveAurotroneInvocation(
+function resolveMaxInvocation(
   options: ProducerOptions,
   profile: string,
   args: string[],
 ): { args: string[]; command: string } {
   return {
-    args: [path.join(options.repoRoot, "aurotrone.mjs"), "--profile", profile, ...args],
+    args: [path.join(options.repoRoot, "max.mjs"), "--profile", profile, ...args],
     command: process.execPath,
   };
 }
@@ -429,8 +429,8 @@ async function waitForGatewayHealthy(
 }> {
   const deadline = Date.now() + 60_000;
   const statusArgs = ["gateway", "status", "--deep", "--require-rpc", "--json"];
-  let status = await runAurotrone(options, profile, statusArgs, env);
-  let health = await runAurotrone(options, profile, ["gateway", "health", "--json"], env);
+  let status = await runMax(options, profile, statusArgs, env);
+  let health = await runMax(options, profile, ["gateway", "health", "--json"], env);
   while (Date.now() < deadline) {
     try {
       const statusJson = JSON.parse(status.stdout) as GatewayStatusJson;
@@ -448,8 +448,8 @@ async function waitForGatewayHealthy(
     await new Promise<void>((resolve) => {
       setTimeout(resolve, 500);
     });
-    status = await runAurotrone(options, profile, statusArgs, env);
-    health = await runAurotrone(options, profile, ["gateway", "health", "--json"], env);
+    status = await runMax(options, profile, statusArgs, env);
+    health = await runMax(options, profile, ["gateway", "health", "--json"], env);
   }
   throw new Error(
     `gateway did not become healthy\nstatus=${outputOf(status)}\nhealth=${outputOf(health)}`,
@@ -480,9 +480,9 @@ async function runSystemdRecovery(
   const profile = `qa-doctor-${randomUUID().slice(0, 8)}`;
   const home = os.userInfo().homedir;
   const env = commandEnv(profile, process.env, home);
-  const stateDir = path.join(home, `.aurotrone-${profile}`);
-  const configPath = path.join(stateDir, "aurotrone.json");
-  const unit = `aurotrone-gateway-${profile}.service`;
+  const stateDir = path.join(home, `.max-${profile}`);
+  const configPath = path.join(stateDir, "max.json");
+  const unit = `max-gateway-${profile}.service`;
   const unitPath = path.join(home, ".config", "systemd", "user", unit);
   const dropInDir = `${unitPath}.d`;
   const dropInPath = path.join(dropInDir, "qa-start-limit.conf");
@@ -517,7 +517,7 @@ async function runSystemdRecovery(
       { mode: 0o600 },
     );
 
-    const install = await runAurotrone(
+    const install = await runMax(
       options,
       profile,
       ["gateway", "install", "--force", "--json"],
@@ -533,11 +533,11 @@ async function runSystemdRecovery(
     assert.equal(installed, true, `service unit not installed: ${unit}`);
     await waitForGatewayHealthy(options, profile, env);
 
-    const stop = await runAurotrone(options, profile, ["gateway", "stop", "--force", "--json"], env);
+    const stop = await runMax(options, profile, ["gateway", "stop", "--force", "--json"], env);
     appendLog(outputOf(stop));
     assertCommandSucceeded(stop, "gateway stop");
     foreignListener = await listen(port);
-    const portDoctor = await runAurotrone(
+    const portDoctor = await runMax(
       options,
       profile,
       ["doctor", "--non-interactive", "--no-workspace-suggestions"],
@@ -585,7 +585,7 @@ async function runSystemdRecovery(
       true,
     );
 
-    const failedDoctor = await runAurotrone(
+    const failedDoctor = await runMax(
       options,
       profile,
       ["doctor", "--non-interactive", "--no-workspace-suggestions"],
@@ -606,7 +606,7 @@ async function runSystemdRecovery(
       "systemctl daemon-reload after override removal",
     );
 
-    const restart = await runAurotrone(options, profile, [...gatewayRecoveryArgs], env);
+    const restart = await runMax(options, profile, [...gatewayRecoveryArgs], env);
     appendLog(outputOf(restart));
     assertCommandSucceeded(restart, "gateway restart");
     const restartJson = JSON.parse(restart.stdout) as {
@@ -651,7 +651,7 @@ async function runSystemdRecovery(
     },
     async () => {
       if (installed) {
-        const uninstall = await runAurotrone(
+        const uninstall = await runMax(
           options,
           profile,
           ["gateway", "uninstall", "--json"],
@@ -824,7 +824,7 @@ export const testing = {
   commandEnv,
   gatewayRecoveryArgs,
   main,
-  resolveAurotroneInvocation,
+  resolveMaxInvocation,
   runProducer,
   writeRecoveryArtifacts,
 };

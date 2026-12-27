@@ -30,7 +30,7 @@ it("selects node-worker process proofs for their owners without static test impo
     "src/worker/worker-process.ts",
     "src/gateway/node-registry.ts",
     "src/cli/node-cli/register.ts",
-    "src/agents/aurotrone-plugin-tools.ts",
+    "src/agents/max-plugin-tools.ts",
   ];
   const helper = "src/gateway/worker-environments/worker-turn-launcher.test-support.ts";
   const nestedHelper = "src/node-host/test-support/worker-fixture.ts";
@@ -101,8 +101,8 @@ it("balances hourly node-worker E2Es inside the existing matrix capacity", () =>
     changedPaths: null,
     targetFiles: expectedFiles,
     scopeEnv: {
-      AUROTRONE_CI_VALIDATION_TIER: "main",
-      AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40),
+      MAX_CI_VALIDATION_TIER: "main",
+      MAX_CI_WORKFLOW_REVISION: "a".repeat(40),
     },
     changedPlannerSource: `export const createNodeWorkerE2eTestShards = () => ${JSON.stringify(rows)};`,
   });

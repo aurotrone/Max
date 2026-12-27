@@ -1,14 +1,14 @@
 import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { upsertAuthProfile } from "aurotrone/plugin-sdk/provider-auth";
-import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { upsertAuthProfile } from "max/plugin-sdk/provider-auth";
+import { useSessionStoreTempDirs } from "max/plugin-sdk/sqlite-runtime-testing";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   awaitGateBeforeSettlement,
   withinTest,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import type { CodexPluginConfig } from "./config.js";
 import { createCodexAppServerModelCatalog } from "./model-catalog.js";
@@ -37,7 +37,7 @@ describe.skipIf(process.platform === "win32")("Codex model discovery process lif
     const root = dirs.make();
     const executable = path.join(root, "catalog.mjs");
     const nativeHome = path.join(root, "native-home");
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("CODEX_HOME", nativeHome);
     vi.stubEnv("CODEX_ACCESS_TOKEN", "");
     vi.stubEnv("CODEX_API_KEY", "");
@@ -211,7 +211,7 @@ process.stdin.on("end", () => process.exit(0));
     const executable = path.join(root, "codex.mjs");
     const receipts = await openFixtureReceiptChannel();
     const children: { child: stdioWorker.CodexStdioChild; closed: Promise<unknown> }[] = [];
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("OPENAI_API_KEY", "");
     vi.stubEnv("CODEX_API_KEY", "");
     await fs.mkdir(workspaceDir, { recursive: true });

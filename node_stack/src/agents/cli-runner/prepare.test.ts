@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
+import { expectDefined } from "@max/normalization-core";
 import { Type } from "typebox";
 import {
   afterAll,
@@ -31,7 +31,7 @@ import {
   replaceSessionEntrySync,
   patchSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { LegacyContextEngine } from "../../context-engine/legacy.js";
 import {
   registerContextEngineForOwner,
@@ -71,10 +71,10 @@ import type { SkillLibraryAuthoringCapability } from "../../skills/library/autho
 import { buildSkillSnapshot } from "../../skills/loading/workspace-skill-prompt.js";
 import type { SkillSnapshot } from "../../skills/types.js";
 import {
-  closeAurotroneStateDatabaseByPath,
-  closeAurotroneStateDatabaseByPathAsync,
-} from "../../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseByPath,
+  closeMaxStateDatabaseByPathAsync,
+} from "../../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { connectUserModelAccount } from "../../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
@@ -217,7 +217,7 @@ const mockBuildMediaTaskRuntimeContext = vi.mocked(buildMediaTaskRuntimeContext)
 
 let defaultTestCliBackend = buildDefaultTestCliBackend();
 
-function createCliBackendConfig(params: TestCliBackendParams = {}): AurotroneConfig {
+function createCliBackendConfig(params: TestCliBackendParams = {}): MaxConfig {
   defaultTestCliBackend = buildDefaultTestCliBackend(params);
   return {};
 }
@@ -229,7 +229,7 @@ function createLoopbackRuntime() {
   };
 }
 
-function createBundledMessageToolConfig(): AurotroneConfig {
+function createBundledMessageToolConfig(): MaxConfig {
   setCliRunnerPrepareTestDeps({
     getActiveMcpLoopbackRuntime: vi.fn(createLoopbackRuntime),
     resolveMcpLoopbackScopedTools: vi.fn(() => ({
@@ -319,7 +319,7 @@ type CliContextBudgetTestCase = {
 };
 
 describe("prepareCliRunContext", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cli-prepare-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "max-cli-prepare-");
   const retainedStateDirs: string[] = [];
   let fixture: ReturnType<typeof createCliRunnerPrepareFixture>;
 
@@ -460,7 +460,7 @@ describe("prepareCliRunContext", () => {
 
   it("preserves outer fallback route provenance through CLI admission", async () => {
     const runId = "run-cli-model-fallback-receipt";
-    const cfg = { logging: { audit: { executionIdentity: true } } } satisfies AurotroneConfig;
+    const cfg = { logging: { audit: { executionIdentity: true } } } satisfies MaxConfig;
     const preparedRunAdmission = createModelRoutingTestAdmission({
       cfg,
       runId,
@@ -576,7 +576,7 @@ describe("prepareCliRunContext", () => {
             },
           },
         },
-      } satisfies AurotroneConfig,
+      } satisfies MaxConfig,
     });
     expect(context.backendResolved.modelProvider).toBe("fixture-anthropic");
     expect(context.systemPromptReport.provider).toBe("fixture-anthropic");
@@ -651,7 +651,7 @@ describe("prepareCliRunContext", () => {
       revokeMintedMcpLoopbackClientGrant: vi.fn(() => true),
       resolveMcpLoopbackPolicyTools: vi.fn(() => ({ agentId: "main", tools: [] })),
       resolveMcpLoopbackScopedTools: vi.fn(() => ({ agentId: "main", tools: [] })),
-      resolveAurotroneReferencePaths: vi.fn(async () => ({ docsPath: null, sourcePath: null })),
+      resolveMaxReferencePaths: vi.fn(async () => ({ docsPath: null, sourcePath: null })),
       prepareClaudeCliSkillsPlugin: vi.fn(async () => ({
         args: [],
         cleanup: vi.fn(async () => undefined),
@@ -661,7 +661,7 @@ describe("prepareCliRunContext", () => {
       loadManifestModelCatalog: vi.fn(() => []),
     });
     mockGetGlobalHookRunner.mockReturnValue(null);
-    const config: AurotroneConfig = {};
+    const config: MaxConfig = {};
     getRuntimeConfigMock.mockReturnValue(config);
     setRuntimeConfigSnapshot(config);
     mockBuildMediaTaskRuntimeContext.mockResolvedValue(undefined);
@@ -698,8 +698,8 @@ describe("prepareCliRunContext", () => {
     vi.unstubAllEnvs();
     await fixture.cleanup();
     for (const dir of retainedStateDirs.splice(0, retainedStateDirs.length - 4)) {
-      await closeAurotroneStateDatabaseByPathAsync(
-        resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: dir }),
+      await closeMaxStateDatabaseByPathAsync(
+        resolveMaxStateSqlitePath({ MAX_STATE_DIR: dir }),
       );
     }
     clearRuntimeConfigSnapshot();
@@ -760,7 +760,7 @@ describe("prepareCliRunContext", () => {
   it("honors an explicit auth agent directory independently of session identity", async () => {
     const { dir } = fixture.session;
     const modelOwnerAgentDir = path.join(dir, "ops-agent");
-    const systemAgentDir = path.join(dir, "aurotrone-agent");
+    const systemAgentDir = path.join(dir, "max-agent");
     const prepareExecution = vi.fn(async () => undefined);
     fs.mkdirSync(modelOwnerAgentDir, { recursive: true });
     setRawCliBackendForPrepareTest({
@@ -772,15 +772,15 @@ describe("prepareCliRunContext", () => {
     });
 
     const context = await fixture.prepare({
-      sessionKey: "agent:aurotrone:main",
-      agentId: "aurotrone",
+      sessionKey: "agent:max:main",
+      agentId: "max",
       agentDir: modelOwnerAgentDir,
       authProfileId: "test-cli:ops",
       config: {
         agents: {
           entries: {
             ops: { agentDir: modelOwnerAgentDir },
-            aurotrone: { agentDir: systemAgentDir },
+            max: { agentDir: systemAgentDir },
           },
         },
       },
@@ -841,7 +841,7 @@ describe("prepareCliRunContext", () => {
   it("preserves a selected Gemini profile when backend auth preparation fails", async () => {
     const authProfileId = "google-gemini-cli:legacy";
     const backendError = new CliBackendAuthProfilePreparationError(
-      "Gemini CLI OAuth profile is incomplete and cannot be repaired by Aurotrone.",
+      "Gemini CLI OAuth profile is incomplete and cannot be repaired by Max.",
     );
     const agentDir = saveMainProfiles({
       [authProfileId]: {
@@ -894,7 +894,7 @@ describe("prepareCliRunContext", () => {
     "requires the exact selected personal CLI credential when its account is %s",
     async (accountState) => {
       const agentDir = mainAgentDir();
-      const databasePath = resolveAurotroneStateSqlitePath();
+      const databasePath = resolveMaxStateSqlitePath();
       try {
         const owner = ensureProfileForEmail("cli-owner@example.test");
         const credential = {
@@ -935,7 +935,7 @@ describe("prepareCliRunContext", () => {
           connected.authProfileId,
         );
       } finally {
-        closeAurotroneStateDatabaseByPath(databasePath);
+        closeMaxStateDatabaseByPath(databasePath);
       }
     },
   );
@@ -977,7 +977,7 @@ describe("prepareCliRunContext", () => {
     "rejects a selected credential when auth resolution returns %s",
     async (resolution) => {
       const authProfileId =
-        resolution === "missing" ? "anthropic:aurotrone-managed" : "anthropic:account-a";
+        resolution === "missing" ? "anthropic:max-managed" : "anthropic:account-a";
       const fallbackProfileId = "anthropic:account-b";
       const fallbackCredential = {
         type: "oauth" as const,
@@ -1031,7 +1031,7 @@ describe("prepareCliRunContext", () => {
         provider: "anthropic",
         agentDir,
       });
-      await expect(preparation).rejects.toThrow("aurotrone models auth login --provider anthropic");
+      await expect(preparation).rejects.toThrow("max models auth login --provider anthropic");
       expect(resolveApiKeyForProfile).toHaveBeenCalledWith(
         expect.objectContaining({
           profileId: authProfileId,
@@ -1102,7 +1102,7 @@ describe("prepareCliRunContext", () => {
           profileSystemSettingsPath,
           JSON.stringify({
             ...generated,
-            tools: { core: ["mcp_aurotrone_*"] },
+            tools: { core: ["mcp_max_*"] },
             security: { auth: { selectedType: "gemini-api-key" } },
           }),
         );
@@ -1137,14 +1137,14 @@ describe("prepareCliRunContext", () => {
       const attemptSystemSettingsPath = attempt.env?.GEMINI_CLI_SYSTEM_SETTINGS_PATH;
       expect(attemptSystemSettingsPath).not.toBe(profileSystemSettingsPath);
       expect(JSON.parse(fs.readFileSync(attemptSystemSettingsPath ?? "", "utf8"))).toEqual({
-        tools: { core: ["mcp_aurotrone_*"] },
+        tools: { core: ["mcp_max_*"] },
         security: { auth: { selectedType: "gemini-api-key" } },
-        mcp: { allowed: ["aurotrone"] },
+        mcp: { allowed: ["max"] },
         mcpServers: {
-          aurotrone: expect.objectContaining({
+          max: expect.objectContaining({
             url: "http://127.0.0.1:31783/mcp",
             headers: expect.objectContaining({
-              "x-aurotrone-cli-capture-key": "attempt-policy-proof",
+              "x-max-cli-capture-key": "attempt-policy-proof",
             }),
           }),
         },
@@ -1212,7 +1212,7 @@ describe("prepareCliRunContext", () => {
           },
         ],
       })),
-      resolveAurotroneReferencePaths: vi.fn(async () => ({ docsPath: "docs", sourcePath: "src" })),
+      resolveMaxReferencePaths: vi.fn(async () => ({ docsPath: "docs", sourcePath: "src" })),
     });
 
     const context = await fixture.prepare({
@@ -1270,7 +1270,7 @@ describe("prepareCliRunContext", () => {
     const bootstrapPath = path.join(dir, "BOOTSTRAP.md");
     const config = {
       agents: { defaults: { workspace: dir } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     setRawCliBackendForPrepareTest({
       id: "test-cli",
       pluginId: "test",
@@ -1420,7 +1420,7 @@ describe("prepareCliRunContext", () => {
         sessionKey: "agent:main:test",
         agentId: "main",
         trigger: "user",
-        prompt: "[Aurotrone room event]",
+        prompt: "[Max room event]",
         currentInboundEventKind: "room_event",
         currentInboundContext: {
           text: "Room context:\nAlice: lunch?\n\nCurrent event:\nBob: yes",
@@ -1436,12 +1436,12 @@ describe("prepareCliRunContext", () => {
 
       expect(context.reusableCliSession).toEqual({ mode: "reuse", sessionId: "cli-session" });
       expect(context.params.prompt).toMatch(
-        /^Current event:\nBob: yes\n\n\[Aurotrone room event\]\n\nThis turn has no current conversation\./,
+        /^Current event:\nBob: yes\n\n\[Max room event\]\n\nThis turn has no current conversation\./,
       );
       expect(context.params.prompt).toMatch(
         /\n\nCurrent active computer .*active_node=unknown active_node_identity=unknown$/,
       );
-      expect(context.params.transcriptPrompt).toBe("[Aurotrone room event]");
+      expect(context.params.transcriptPrompt).toBe("[Max room event]");
       expect(context.openAuroHistoryPrompt).toContain("Room context:\nAlice: lunch?");
       expect(context.openAuroHistoryPrompt).toContain("Current event:\nBob: yes");
     });
@@ -1949,7 +1949,7 @@ describe("prepareCliRunContext", () => {
 
   it("uses canonical repository skills for a managed worktree", async () => {
     const { dir } = fixture.session;
-    const taskDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-cli-task-"));
+    const taskDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-cli-task-"));
     const { canonicalDir, skillDir } = createCliRepositorySkillFixture(dir, taskDir, true);
     try {
       const context = await fixture.prepare({
@@ -2076,7 +2076,7 @@ describe("prepareCliRunContext", () => {
       invalidatedReason: "system-prompt",
     });
     expect(context.params.prompt).not.toContain(
-      "Aurotrone resumed this CLI session after prompt content changed.",
+      "Max resumed this CLI session after prompt content changed.",
     );
   });
 
@@ -2523,7 +2523,7 @@ describe("prepareCliRunContext", () => {
     });
     await expect(run).rejects.toBeInstanceOf(AgentHarnessToolPolicyError);
     await expect(run).rejects.toThrow(
-      `CLI backend "test-cli" cannot enforce this run's tool cap. Upgrade its plugin and retry; if current, ask its maintainer to add exact-cap support. Aurotrone did not start the run.`,
+      `CLI backend "test-cli" cannot enforce this run's tool cap. Upgrade its plugin and retry; if current, ask its maintainer to add exact-cap support. Max did not start the run.`,
     );
 
     expect(getActiveMcpLoopbackRuntime).not.toHaveBeenCalled();
@@ -2600,7 +2600,7 @@ describe("prepareCliRunContext", () => {
     "request-cancelled",
     "retained-after-exit",
   ] as const)("binds prepared %s native questions to the actual CLI creator", async (mode) => {
-    const config = { tools: { exec: { security: "full", ask: "off" } } } satisfies AurotroneConfig;
+    const config = { tools: { exec: { security: "full", ask: "off" } } } satisfies MaxConfig;
     const runId = `native-question-${mode}`;
     const admission = prepareSystemAgentRunAdmission(
       config,
@@ -2962,7 +2962,7 @@ describe("prepareCliRunContext", () => {
     ).rejects.toMatchObject({
       code: "unsupported",
       message:
-        'CLI backend "external-cli" does not support isolated completion; Aurotrone did not start the run.',
+        'CLI backend "external-cli" does not support isolated completion; Max did not start the run.',
     });
     expect(cleanup).toHaveBeenCalledOnce();
   });
@@ -3190,7 +3190,7 @@ describe("prepareCliRunContext", () => {
       const generatedConfig = JSON.parse(
         fs.readFileSync(generatedConfigPath, "utf-8"),
       ) as NonNullable<Parameters<typeof prepareCliBundleMcpConfig>[0]["additionalConfig"]>;
-      expect(generatedConfig.mcpServers.aurotrone?.timeout).toBe(3_610_000);
+      expect(generatedConfig.mcpServers.max?.timeout).toBe(3_610_000);
 
       const merged = await prepareCliBundleMcpConfig({
         enabled: true,
@@ -3215,7 +3215,7 @@ describe("prepareCliRunContext", () => {
         };
 
       expect(readConfig().mcpServers).toMatchObject({
-        aurotrone: { timeout: 3_610_000 },
+        max: { timeout: 3_610_000 },
         localUser: { timeout: 12_345 },
       });
 
@@ -3225,9 +3225,9 @@ describe("prepareCliRunContext", () => {
       });
 
       expect(readConfig().mcpServers).toMatchObject({
-        aurotrone: {
+        max: {
           timeout: 3_610_000,
-          headers: { "x-aurotrone-cli-capture-key": "attempt-timeout-proof" },
+          headers: { "x-max-cli-capture-key": "attempt-timeout-proof" },
         },
         localUser: { timeout: 12_345 },
       });
@@ -3237,7 +3237,7 @@ describe("prepareCliRunContext", () => {
     }
   });
 
-  it("serves only the aurotrone MCP server for ring-zero runs", async () => {
+  it("serves only the max MCP server for ring-zero runs", async () => {
     const { dir, sessionFile, sessionTarget } = fixture.session;
     const getActiveMcpLoopbackRuntime = vi.fn(() => undefined);
     const resolveExecutionArgs = vi.fn(
@@ -3269,7 +3269,7 @@ describe("prepareCliRunContext", () => {
     });
 
     const config = createCliBackendConfig();
-    const runId = "run-test-aurotrone-mcp";
+    const runId = "run-test-max-mcp";
     const admission = prepareSystemAgentRunAdmission(config, runId, "main", "cli-ring-zero-test");
     const params: RunCliAgentParams & { systemAgentTool: SystemAgentToolOptions } = {
       preparedRunAdmission: admission,
@@ -3286,7 +3286,7 @@ describe("prepareCliRunContext", () => {
       systemAgentTool: { surface: "cli" },
       cliToolAvailability: {
         native: [],
-        openAuro: ["aurotrone"],
+        openAuro: ["max"],
       },
     };
     try {
@@ -3304,7 +3304,7 @@ describe("prepareCliRunContext", () => {
         expect(resolveExecutionArgs).not.toHaveBeenCalled();
         expect(context.params.cliToolAvailability).toEqual({
           native: [],
-          openAuro: ["aurotrone"],
+          openAuro: ["max"],
         });
         const mcpConfigPath = expectDefined(
           args[args.indexOf("--mcp-config") + 1],
@@ -3313,10 +3313,10 @@ describe("prepareCliRunContext", () => {
         const raw = JSON.parse(fs.readFileSync(mcpConfigPath, "utf-8")) as {
           mcpServers?: Record<string, { env?: Record<string, string> }>;
         };
-        expect(Object.keys(raw.mcpServers ?? {})).toEqual(["aurotrone"]);
-        expect(raw.mcpServers?.aurotrone?.env).toMatchObject({
-          AUROTRONE_TOOLS_MCP_TOOLS: "aurotrone",
-          AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_SURFACE: "cli",
+        expect(Object.keys(raw.mcpServers ?? {})).toEqual(["max"]);
+        expect(raw.mcpServers?.max?.env).toMatchObject({
+          MAX_TOOLS_MCP_TOOLS: "max",
+          MAX_TOOLS_MCP_SYSTEM_AGENT_SURFACE: "cli",
         });
       } finally {
         await context.preparedBackend.cleanup?.();
@@ -3890,7 +3890,7 @@ describe("prepareCliRunContext", () => {
   it("renders sandbox-readable CLI skills for the explicit global-session owner", async () => {
     const sessionKey = "global";
     const { dir } = fixture.session;
-    const hostSkillDir = "/home/tzdai/.npm-global/lib/node_modules/aurotrone/skills/gog";
+    const hostSkillDir = "/home/tzdai/.npm-global/lib/node_modules/max/skills/gog";
     const hostSkillPath = `${hostSkillDir}/SKILL.md`;
     const materializedWorkspace = path.join(dir, "state", "sandbox-skills");
     const materializedSkillDir = path.join(materializedWorkspace, "skills", "gog");
@@ -3915,7 +3915,7 @@ describe("prepareCliRunContext", () => {
       workspaceAccess: "rw",
     });
 
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { ownership: "explicit", entries: { main: {}, worker: {} } },
     };
     const skillsSnapshot: SkillSnapshot = {
@@ -3935,10 +3935,10 @@ describe("prepareCliRunContext", () => {
           description: "Read Gmail safely.",
           filePath: hostSkillPath,
           baseDir: hostSkillDir,
-          source: "aurotrone-bundled",
+          source: "max-bundled",
           sourceInfo: {
             path: hostSkillPath,
-            source: "aurotrone-bundled",
+            source: "max-bundled",
             scope: "project",
             origin: "top-level",
             baseDir: hostSkillDir,
@@ -3963,7 +3963,7 @@ describe("prepareCliRunContext", () => {
       skillsSnapshot,
     });
     expect(context.systemPrompt).toContain(
-      "/workspace/.aurotrone/sandbox-skills/skills/gog/SKILL.md",
+      "/workspace/.max/sandbox-skills/skills/gog/SKILL.md",
     );
     expect(context.systemPrompt).not.toContain(hostSkillPath);
     expect(context.systemPromptReport.skills.promptChars).toBeGreaterThan(0);
@@ -4040,7 +4040,7 @@ describe("prepareCliRunContext", () => {
     const manifest = JSON.parse(
       fs.readFileSync(path.join(pluginDir, ".claude-plugin", "plugin.json"), "utf8"),
     );
-    expect(manifest).toMatchObject({ name: "aurotrone-skills", skills: "./skills" });
+    expect(manifest).toMatchObject({ name: "max-skills", skills: "./skills" });
     const skillPath = path.join(pluginDir, "skills", "weather", "SKILL.md");
     expect(fs.readFileSync(skillPath, "utf8")).toContain("Read forecast data before replying.");
 
@@ -4377,10 +4377,10 @@ describe("prepareCliRunContext", () => {
       expect(context.openAuroHistoryPrompt).toBeDefined();
       expect(context.openAuroHistoryPrompt).toContain("RESEED_RETAINED_PREFIX");
       if (testCase.expectsTruncation) {
-        expect(context.openAuroHistoryPrompt).toContain("Aurotrone reseed history truncated");
+        expect(context.openAuroHistoryPrompt).toContain("Max reseed history truncated");
       } else {
         expect(context.openAuroHistoryPrompt).toContain(testCase.marker);
-        expect(context.openAuroHistoryPrompt).not.toContain("Aurotrone reseed history truncated");
+        expect(context.openAuroHistoryPrompt).not.toContain("Max reseed history truncated");
       }
     });
   });

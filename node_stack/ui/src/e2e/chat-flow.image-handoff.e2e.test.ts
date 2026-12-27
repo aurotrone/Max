@@ -32,7 +32,7 @@ suite.define(() => {
     const prompt = "Keep this image visible while the prompt is accepted.";
     const gates = { metadata: createDeferred(), image: createDeferred() };
     const requested = new Set<keyof typeof gates>();
-    await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
+    await page.route("**/__max__/assistant-media?**", async (route) => {
       const request = route.request();
       const url = new URL(request.url());
       const metadata = url.searchParams.get("meta") === "1";
@@ -149,7 +149,7 @@ suite.define(() => {
           role: "user",
           content: prompt,
           timestamp: acceptedAt,
-          __aurotrone: {
+          __max: {
             id: "pending:accepted-image-input",
             mediaImageLayout: { slots: [{ kind: "inline", factIndex: 0 }] },
             media: [
@@ -190,7 +190,7 @@ suite.define(() => {
         page,
         ({ runId: expectedRunId }) => {
           const state = document.querySelector<HTMLElement & { state: ChatHost }>(
-            "aurotrone-chat-pane",
+            "max-chat-pane",
           )?.state;
           return state !== undefined && state.chatRunId === expectedRunId && !state.chatSending;
         },
@@ -208,8 +208,8 @@ suite.define(() => {
 
       const canonical = {
         ...pendingInput.message,
-        __aurotrone: {
-          ...pendingInput.message["__aurotrone"],
+        __max: {
+          ...pendingInput.message["__max"],
           id: pendingInput.id,
           seq: 1,
           idempotencyKey: `${runId}:user`,

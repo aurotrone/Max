@@ -19,8 +19,8 @@ it.for(["independent", "preload", "env"] as const)(
   "launcher exit preserves independent migration or settles %s maintenance",
   async (transport, { signal }) => {
     const bound = transport !== "independent";
-    const root = dirs.make("aurotrone-parent-lifetime-");
-    const databasePath = path.join(root, "state", "aurotrone.sqlite");
+    const root = dirs.make("max-parent-lifetime-");
+    const databasePath = path.join(root, "state", "max.sqlite");
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     const ownerUrl = resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.gatewayStateOwner);
     const source = `
@@ -68,13 +68,13 @@ it.for(["independent", "preload", "env"] as const)(
       import { spawn } from "node:child_process";
       const child = spawn(process.execPath, [...process.execArgv, ...${JSON.stringify(childArgs)}], {
         detached: ${!bound}, stdio: ["ignore", "inherit", "inherit", "ipc"],
-        env: { ...process.env, ...(${transport === "env"} ? { AUROTRONE_CLI_RESPAWN_PARENT: String(process.pid) } : {}) },
+        env: { ...process.env, ...(${transport === "env"} ? { MAX_CLI_RESPAWN_PARENT: String(process.pid) } : {}) },
       });
       child.once("message", pid => { process.send(pid); process.exit(0); });
     `,
     );
     const launcher = spawn(executable, ["--import", CLI_PARENT_BOUND_PRELOAD, launcherPath], {
-      env: { ...process.env, HOME: root, AUROTRONE_STATE_DIR: root },
+      env: { ...process.env, HOME: root, MAX_STATE_DIR: root },
       stdio: ["ignore", "pipe", "pipe", "ipc"],
     });
     const closed = once(launcher, "close");

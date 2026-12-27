@@ -1,8 +1,8 @@
 import type {
   ChannelDirectoryEntry,
   DirectoryConfigParams,
-} from "aurotrone/plugin-sdk/directory-runtime";
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/directory-runtime";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveDiscordAccount } from "./accounts.js";
 import { DISCORD_DIRECTORY_LOOKUP_TIMEOUT_MS } from "./api.js";
 import { rememberDiscordDirectoryUser } from "./directory-cache.js";

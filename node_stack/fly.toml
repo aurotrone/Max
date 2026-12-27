@@ -1,7 +1,7 @@
-# Aurotrone Fly.io deployment configuration
+# Max Fly.io deployment configuration
 # See https://fly.io/docs/reference/configuration/
 
-app = "aurotrone"
+app = "max"
 primary_region = "iad" # change to your closest region
 
 [build]
@@ -10,8 +10,8 @@ dockerfile = "Dockerfile"
 [env]
 NODE_ENV = "production"
 # Fly uses x86, but keep this for consistency
-AUROTRONE_PREFER_PNPM = "1"
-AUROTRONE_STATE_DIR = "/data"
+MAX_PREFER_PNPM = "1"
+MAX_STATE_DIR = "/data"
 NODE_OPTIONS = "--max-old-space-size=1536"
 
 [processes]
@@ -37,5 +37,5 @@ size = "shared-cpu-2x"
 memory = "2048mb"
 
 [mounts]
-source = "aurotrone_data"
+source = "max_data"
 destination = "/data"

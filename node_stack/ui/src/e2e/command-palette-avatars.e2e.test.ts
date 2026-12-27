@@ -72,7 +72,7 @@ suite.define(() => {
       const message = palette.getByRole("option").filter({ hasText: rows[1]!.displayName });
       await session.waitFor();
       await message.waitFor();
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         await palette.screenshot({
           animations: "disabled",
           path: path.join(suite.artifactDir, "palette-new-tab-results.png"),
@@ -201,7 +201,7 @@ suite.define(() => {
         ).toEqual([]);
         expect(await page.getByText(/Search notices|may be incomplete/).count()).toBe(0);
         expect(await input.isVisible()).toBe(true);
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           await page.locator(".cmd-palette").screenshot({
             animations: "disabled",
             path: path.join(suite.artifactDir, `palette-completeness-${width}-${mode}.png`),

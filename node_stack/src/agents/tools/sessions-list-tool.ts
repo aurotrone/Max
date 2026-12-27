@@ -1,11 +1,11 @@
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 import pMap from "p-map";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 import { SessionsListParamsSchema } from "../../../packages/gateway-protocol/src/schema/sessions-list.js";
 import { SessionRunStatusSchema } from "../../../packages/gateway-protocol/src/schema/sessions-row.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { deriveSessionTitle, prepareSessionTitleRead } from "../../gateway/session-utils-core.js";
 import {
   createSessionVisibilityDecisionChecker,
@@ -131,7 +131,7 @@ export function createSessionsListTool(opts?: {
   excludeSessionKey?: string;
   requesterAgentIdOverride?: string;
   sandboxed?: boolean;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   callGateway?: GatewayCaller;
   sessionLinkBase?: string;
   requesterProfileId?: string;

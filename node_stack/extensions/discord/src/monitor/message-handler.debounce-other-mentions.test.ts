@@ -1,5 +1,5 @@
 import { MessageType } from "discord-api-types/v10";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
 import { createDiscordMessageDispatcher } from "./message-dispatcher.js";
@@ -55,7 +55,7 @@ it.each([
     id: "request",
     channelId,
     content: botAside ? `<@${botId}> Reply with ACK.` : "Reply with ACK.",
-    mentionedUsers: botAside ? [{ id: botId, username: "Aurotrone" }] : [],
+    mentionedUsers: botAside ? [{ id: botId, username: "Max" }] : [],
     author,
   });
   const followupText = named ? "Hey Auro, include <@123>" : "<@123> this is for Riley";
@@ -113,7 +113,7 @@ it.each([
   await settled.promise;
   expect(processed.mock.calls.map(([ctx]) => [ctx.message.id, ctx.messageText])).toEqual(
     botAside
-      ? [["request", "@Aurotrone Reply with ACK."]]
+      ? [["request", "@Max Reply with ACK."]]
       : address === "other only"
         ? [["request", "Reply with ACK."]]
         : [["aside", `Reply with ACK.\n${followupText.replace("<@123>", "@Riley")}`]],

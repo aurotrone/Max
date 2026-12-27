@@ -27,7 +27,7 @@ const enCron = {
     runNotStarted: {
       alreadyRunning: "This automation is already running.",
       invalidSpec:
-        "Aurotrone couldn’t start this automation with its saved settings. Activity history may show a skipped entry for this attempt.",
+        "Max couldn’t start this automation with its saved settings. Activity history may show a skipped entry for this attempt.",
       stopped: "The scheduler is stopped.",
       unknown: "Couldn’t start this automation. Try again.",
     },
@@ -60,9 +60,9 @@ const enCron = {
         "This automation’s saved reasoning level is not available for the selected model. You can still update other settings or pause it.",
       timeoutInvalid: "Enter a positive time limit in seconds, or use 0 for no limit.",
       deliveryModeRequired: "Choose where to send results, or select “Don’t send”.",
-      webhookUrlRequired: "Enter the URL where Aurotrone should send results.",
+      webhookUrlRequired: "Enter the URL where Max should send results.",
       webhookUrlProtocol: "Start the URL with https:// or http://.",
-      webhookUrlInvalid: "Aurotrone can’t read this URL. Check it for typos.",
+      webhookUrlInvalid: "Max can’t read this URL. Check it for typos.",
       webhookUrlWithCredentials: "Use a webhook URL with no username or password in the address.",
       invalidRunTime: "Invalid run time.",
       invalidIntervalAmount: "Invalid interval amount.",
@@ -195,11 +195,11 @@ const enCron = {
       humanOwnerHelp:
         "The owner or creator can edit from any chat. Active jobs keep running during transfer; paused jobs stay paused.",
       sharedTransferHelp:
-        "The current owner keeps this schedule until the Aurotrone ID owner connects as Shared owner with administrator access and accepts. If the owner uses a linked profile, select it instead.",
+        "The current owner keeps this schedule until the Max ID owner connects as Shared owner with administrator access and accepts. If the owner uses a linked profile, select it instead.",
       sharedTransferUnavailable:
-        "Transfer to {name} pending. Couldn’t verify your Aurotrone ID. Reopen this automation to try again.",
+        "Transfer to {name} pending. Couldn’t verify your Max ID. Reopen this automation to try again.",
       sharedTransferOffered:
-        "Transfer to {name} pending. To accept, connect as the Aurotrone ID owner with administrator access and the Shared owner profile. For a linked profile, the sender can cancel and offer it directly.",
+        "Transfer to {name} pending. To accept, connect as the Max ID owner with administrator access and the Shared owner profile. For a linked profile, the sender can cancel and offer it directly.",
       transferSuspended:
         "Transfer to {name} pending. This automation needs reauthorization before the transfer can be accepted or canceled.",
       transferOffered: "Transfer to {name} pending. The current owner’s schedule stays in effect.",
@@ -221,7 +221,7 @@ const enCron = {
       agentNotFound: "Not found",
       namePlaceholder: "Morning brief",
       descriptionPlaceholder: "What this is for",
-      promptPlaceholder: "Describe what Aurotrone should do…",
+      promptPlaceholder: "Describe what Max should do…",
       repeat: "Repeat",
       repeatInterval: "Interval",
       repeatOnce: "Once",
@@ -243,7 +243,7 @@ const enCron = {
       noNextRun: "No next run scheduled",
       timezoneOptional: "Time zone",
       timezonePlaceholder: "America/Los_Angeles",
-      timezoneHelp: "Leave blank to use the time zone of the computer running Aurotrone.",
+      timezoneHelp: "Leave blank to use the time zone of the computer running Max.",
       activeHoursTimezoneHelp: "Leave blank to use your time zone.",
       runsIn: "Runs in",
       mainSession: "Main session",
@@ -273,7 +273,7 @@ const enCron = {
       channelTarget: "A chat or person",
       ownerTarget: "The owner’s direct messages",
       ownerTargetHelp:
-        "Aurotrone finds the owner’s direct messages on every run. It never sends to a group chat instead.",
+        "Max finds the owner’s direct messages on every run. It never sends to a group chat instead.",
       directPolicy: "Direct messages",
       directPolicyHelp: "Choose Block to never send results as a direct message.",
       defaultPolicy: "Default",
@@ -308,7 +308,7 @@ const enCron = {
       channel: "Channel",
       webhookPlaceholder: "https://example.com/cron",
       channelHelp: "The connected app that gets the results, like Telegram or Slack.",
-      webhookHelp: "Aurotrone sends each run’s results to this URL.",
+      webhookHelp: "Max sends each run’s results to this URL.",
       to: "Recipient",
       toPlaceholder: "+1555… or chat ID",
       toHelp: "A chat ID, phone number, or user ID. Leave blank to use the channel’s default.",
@@ -341,7 +341,7 @@ const enCron = {
       sessionKeyPlaceholder: "Default",
       exactTiming: "Run at the exact time",
       exactTimingHelp:
-        "When off, Aurotrone can delay the start a little so many automations don’t start at once.",
+        "When off, Max can delay the start a little so many automations don’t start at once.",
       staggerWindow: "Spread starts over",
       staggerUnit: "Stagger unit",
       staggerPlaceholder: "30",
@@ -495,9 +495,9 @@ const enCron = {
       reloadFailed:
         "Couldn’t reload scratch. Copy any edits you want to keep before trying Reload scratch again.",
       saveUnconfirmed:
-        "Aurotrone couldn’t confirm the save. Copy any edits you want to keep, then use Reload scratch to check what’s saved.",
+        "Max couldn’t confirm the save. Copy any edits you want to keep, then use Reload scratch to check what’s saved.",
       removeUnconfirmed:
-        "Aurotrone couldn’t confirm removal. Copy any edits you want to keep, then use Reload scratch to check what’s saved.",
+        "Max couldn’t confirm removal. Copy any edits you want to keep, then use Reload scratch to check what’s saved.",
       empty:
         "No scratch saved yet. Saving an empty editor creates empty scratch; removing it leaves scratch unset.",
       limit: "{bytes} / {max} bytes",

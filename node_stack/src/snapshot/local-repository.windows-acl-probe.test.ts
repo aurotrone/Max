@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
-import type { OwnerAndDaclResult } from "@aurotrone/fs-safe/permissions";
+import type { OwnerAndDaclResult } from "@max/fs-safe/permissions";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createWindowsAllowEntry as access } from "../test-utils/windows-acl.test-support.js";
 
 const inspectAcl = vi.hoisted(() =>
-  vi.fn<typeof import("@aurotrone/fs-safe/permissions").readOwnerAndDaclBatch>(),
+  vi.fn<typeof import("@max/fs-safe/permissions").readOwnerAndDaclBatch>(),
 );
-vi.mock("@aurotrone/fs-safe/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/fs-safe/permissions")>()),
+vi.mock("@max/fs-safe/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/fs-safe/permissions")>()),
   readOwnerAndDaclBatch: inspectAcl,
 }));
 vi.mock("../process/exec.js", () => ({
@@ -60,7 +60,7 @@ function mockSecurity(root: Partial<Security> | null, ancestor: Partial<Security
 let tempDir: string;
 const admitRoot = async () => assertTrustedStagingRoot(await fs.lstat(tempDir), tempDir);
 beforeEach(() => {
-  tempDir = tempDirs.make("aurotrone-snapshot-windows-acl-");
+  tempDir = tempDirs.make("max-snapshot-windows-acl-");
   vi.spyOn(process, "platform", "get").mockReturnValue("win32");
 });
 

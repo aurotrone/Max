@@ -7,11 +7,11 @@ import type {
   ManagedWorktreeRecord,
   RemoveManagedWorktreeResult,
 } from "../../../../src/agents/worktrees/types.js";
-import { closeAurotroneStateDatabaseForTest } from "../../../../src/state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../../../src/state/max-state-db.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../helpers/max-test-instance.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import { git, initializeRepository, readText } from "./managed-worktrees-product-proof-fixture.js";
 
@@ -19,10 +19,10 @@ const WORKTREE_NAME = "qa-managed-worktree";
 
 type WorktreeListJson = { worktrees: ManagedWorktreeRecord[] };
 
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 
 afterEach(async () => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   await instance?.cleanup();
   instance = undefined;
 });
@@ -46,9 +46,9 @@ it(
   { timeout: 180_000 },
   async () => {
     const canonicalTmp = await fs.realpath(os.tmpdir());
-    const tempRoot = tempDirs.make("aurotrone-managed-worktree-cli-", canonicalTmp);
+    const tempRoot = tempDirs.make("max-managed-worktree-cli-", canonicalTmp);
     const { baseCommit, repo } = await initializeRepository(tempRoot);
-    instance = await createAurotroneTestInstance({ name: "qa-managed-worktree-cli" });
+    instance = await createMaxTestInstance({ name: "qa-managed-worktree-cli" });
     const stateDir = await fs.realpath(instance.stateDir);
 
     const created = await worktrees<ManagedWorktreeRecord>(
@@ -62,7 +62,7 @@ it(
     expect(created).toMatchObject({
       name: WORKTREE_NAME,
       repoRoot: repo,
-      branch: `aurotrone/${WORKTREE_NAME}`,
+      branch: `max/${WORKTREE_NAME}`,
       baseRef: "HEAD",
       ownerKind: "manual",
       id: expect.any(String),
@@ -78,7 +78,7 @@ it(
     await fs.writeFile(path.join(created.path, "notes.txt"), "restored note\n");
 
     const removed = await worktrees<RemoveManagedWorktreeResult>("remove", created.id);
-    const expectedSnapshotRef = `refs/aurotrone/snapshots/${created.id}`;
+    const expectedSnapshotRef = `refs/max/snapshots/${created.id}`;
     expect(removed).toEqual({ removed: true, snapshotRef: expectedSnapshotRef });
     const snapshotCommit = await git(repo, "rev-parse", expectedSnapshotRef);
     await expect(fs.access(created.path)).rejects.toMatchObject({ code: "ENOENT" });

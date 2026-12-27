@@ -7,7 +7,7 @@ import type { BrowserServerState } from "./server-context.js";
 import { makeBrowserProfile, makeBrowserServerState } from "./server-context.test-harness.js";
 
 const braveProfileDir = fs.realpathSync(
-  fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-brave-profile-")),
+  fs.mkdtempSync(path.join(os.tmpdir(), "max-brave-profile-")),
 );
 
 afterAll(() => fs.rmSync(braveProfileDir, { recursive: true, force: true }));
@@ -155,7 +155,7 @@ describe("browser server-context existing-session profile", () => {
       state.resolved.ssrfPolicy = undefined;
       state.resolved.profiles["chrome-live"] = {
         ...state.resolved.profiles["chrome-live"],
-        cdpUrl: "http://aurotrone:relay-token@127.0.0.1:9222",
+        cdpUrl: "http://max:relay-token@127.0.0.1:9222",
       };
     });
 
@@ -329,7 +329,7 @@ describe("browser server-context existing-session profile", () => {
 
     const pending = live.ensureBrowserAvailable();
     const assertion = expect(pending).rejects.toThrow(
-      /could not connect to Chrome.*managed "aurotrone" profile.*DevToolsActivePort/s,
+      /could not connect to Chrome.*managed "max" profile.*DevToolsActivePort/s,
     );
     await vi.advanceTimersByTimeAsync(8_000);
     await assertion;

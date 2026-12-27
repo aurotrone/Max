@@ -1,6 +1,6 @@
-import { bucketRelativeTimeMs } from "@aurotrone/normalization-core";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { bucketRelativeTimeMs } from "@max/normalization-core";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { colorize, isRich, theme } from "../../packages/terminal-core/src/theme.js";
 import { formatChannelStatusState } from "../channels/plugins/status-state.js";
@@ -331,11 +331,11 @@ export const formatHealthChannelLines = (
     const diagnostic = formatPluginDiagnostic(plugin.detail, 500);
     const label = id.includes(":") ? "Plugin" : `Plugin ${id}`;
     const detail = id.includes(":") ? `${id}: ${diagnostic}` : diagnostic;
-    lines.push(`${label}: ${plugin.state} - ${detail}; run aurotrone doctor`);
+    lines.push(`${label}: ${plugin.state} - ${detail}; run max doctor`);
   }
   if (pluginWarnings.length > 20) {
     lines.push(
-      `Plugins: warning - ${pluginWarnings.length - 20} additional plugin warnings; run aurotrone doctor`,
+      `Plugins: warning - ${pluginWarnings.length - 20} additional plugin warnings; run max doctor`,
     );
   }
   const renewal = formatTlsRenewalHealthLine(summary);

@@ -1,14 +1,14 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   buildOpenAICompatibleLiveModels,
   LiveModelCatalogHttpError,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { resolveMergedModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { discoverOpenAICompatibleLocalModels } from "aurotrone/plugin-sdk/provider-setup";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
+import { resolveMergedModelProviderConfig } from "max/plugin-sdk/provider-catalog-shared";
+import { discoverOpenAICompatibleLocalModels } from "max/plugin-sdk/provider-setup";
 import { BIFROST_BASE_URL, normalizeBifrostBaseUrl } from "./defaults.js";
 
 export async function listBifrostModels(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   apiKey?: string;
   env?: NodeJS.ProcessEnv;
   signal?: AbortSignal;

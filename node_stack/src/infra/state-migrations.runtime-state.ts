@@ -1,16 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
-import { asNullableRecord, asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord, asRecord } from "@max/normalization-core/record-coerce";
 import { publishConfigHealthChanged } from "../config/io.health-state.kernel.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { safeStatSync } from "./path-guards.js";
 import { archiveLegacyImportSource } from "./state-migrations.storage.js";
 import type { LegacyStateDetection } from "./state-migrations.types.js";
 import { decodeUtf8Input } from "./utf8-input.js";
 
-type LegacyConfigHealthImportDatabase = Pick<AurotroneStateKyselyDatabase, "config_health_entries">;
+type LegacyConfigHealthImportDatabase = Pick<MaxStateKyselyDatabase, "config_health_entries">;
 
 type LegacyConfigHealthEntry = {
   configPath: string;
@@ -116,13 +116,13 @@ export function migrateLegacyConfigHealth(params: {
     entries = normalizeLegacyConfigHealthFile(JSON.parse(source));
   } catch (error) {
     warnings.push(
-      `Failed reading legacy config health state ${sourcePath}: ${String(error)} Source left unchanged; restore valid UTF-8 JSON from a verified backup and rerun aurotrone doctor --fix.`,
+      `Failed reading legacy config health state ${sourcePath}: ${String(error)} Source left unchanged; restore valid UTF-8 JSON from a verified backup and rerun max doctor --fix.`,
     );
     return { changes: [], warnings };
   }
   let changes: string[];
   try {
-    changes = runAurotroneStateWriteTransaction(
+    changes = runMaxStateWriteTransaction(
       ({ db }) => {
         const stateDb = getNodeSqliteKysely<LegacyConfigHealthImportDatabase>(db);
         const existing = executeSqliteQuerySync(
@@ -190,7 +190,7 @@ export function migrateLegacyConfigHealth(params: {
             : [],
         );
       },
-      { env: { ...process.env, AUROTRONE_STATE_DIR: params.stateDir } },
+      { env: { ...process.env, MAX_STATE_DIR: params.stateDir } },
     );
   } catch (error) {
     return {

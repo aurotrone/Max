@@ -7,7 +7,7 @@ import { readGatewayForcedRestartSummary, warnAboutGatewayRestartStorm } from ".
 const { findForeignLaunchdJobs } = vi.hoisted(() => ({
   findForeignLaunchdJobs: vi.fn(async () => [
     {
-      label: "ai.aurotrone.test.storm",
+      label: "ai.max.test.storm",
       keepAlive: true,
       gatewayActions: ["restart"],
       safeToRemove: true,
@@ -22,7 +22,7 @@ const warn = vi.fn();
 let env: NodeJS.ProcessEnv;
 
 beforeEach(() => {
-  env = { AUROTRONE_STATE_DIR: dirs.make("aurotrone-restart-storm-") };
+  env = { MAX_STATE_DIR: dirs.make("max-restart-storm-") };
   vi.useFakeTimers({ now: new Date("2026-09-01T12:00:00.000Z") });
   vi.clearAllMocks();
 });
@@ -50,7 +50,7 @@ it("warns at the third external restart, names the likely job, and deduplicates 
   restart();
   await warnAboutGatewayRestartStorm(env, warn);
   const message =
-    /3 external CLI restarts in 10 minutes.*ai\.aurotrone\.test\.storm.*aurotrone doctor --fix/;
+    /3 external CLI restarts in 10 minutes.*ai\.max\.test\.storm.*max doctor --fix/;
   expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(message));
 
   const nextStartup = vi.fn();
@@ -70,7 +70,7 @@ it.each([
   if (mode === "expired") {
     await warnAboutGatewayRestartStorm(env, vi.fn());
     vi.setSystemTime(new Date("2026-09-01T12:10:00.001Z"));
-    const event = "aurotrone gateway lifecycle source=cli action=restart mode=kickstart\n";
+    const event = "max gateway lifecycle source=cli action=restart mode=kickstart\n";
     append(`[2026-09-01T12:11:00.001Z] ${event}`);
     append(`[invalid] ${event}`);
   } else {

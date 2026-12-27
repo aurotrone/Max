@@ -2,7 +2,7 @@ import {
   sqliteSessionIdWriteScope,
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
 import { sqliteSessionEntriesEqual } from "./session-accessor.sqlite-entry-equality.js";
 import {
   readQualifiedSessionEntryRow,
@@ -80,7 +80,7 @@ export function createSessionTranscriptTurnKernel(
     resolveExpectedEntry,
     commit(
       this: void,
-      transactionDb: AurotroneAgentDatabase,
+      transactionDb: MaxAgentDatabase,
       messages: readonly SessionTranscriptTurnMessageAppend[],
       projection?: Parameters<typeof appendTranscriptMessageInTransaction>[4],
       validateSelected?: (

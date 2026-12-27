@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 // Source retirement survives CLI restarts and ambiguous network outcomes. Only
 // the sanitized, bounded pending payload is retained; credentials never are.
 export async function openHandoffs(options, create = true) {
-  const file = options.state || path.join(os.homedir(), ".local", "state", "aurotrone-beam", "handoffs.sqlite");
+  const file = options.state || path.join(os.homedir(), ".local", "state", "max-beam", "handoffs.sqlite");
   if (!create && !fs.existsSync(file)) return undefined;
   const { DatabaseSync } = await import("node:sqlite");
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
@@ -82,18 +82,18 @@ export async function releaseSource(state, endpoint, payload, upload) {
 }
 
 function gatewayClient(options, endpoint) {
-  if (!options["profile-dir"]) throw new Error("--profile-dir must name your existing authenticated Aurotrone remote profile");
+  if (!options["profile-dir"]) throw new Error("--profile-dir must name your existing authenticated Max remote profile");
   const dir = path.resolve(options["profile-dir"]);
-  if (!fs.existsSync(path.join(dir, "aurotrone.json"))) throw new Error("Remote profile is missing; configure your own normal Gateway access first");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: dir, AUROTRONE_CONFIG_PATH: path.join(dir, "aurotrone.json") };
-  for (const key of ["AUROTRONE_GATEWAY_URL", "AUROTRONE_GATEWAY_PORT", "AUROTRONE_GATEWAY_TOKEN", "AUROTRONE_GATEWAY_PASSWORD"]) delete env[key];
-  const cli = options.cli || "aurotrone";
+  if (!fs.existsSync(path.join(dir, "max.json"))) throw new Error("Remote profile is missing; configure your own normal Gateway access first");
+  const env = { ...process.env, MAX_STATE_DIR: dir, MAX_CONFIG_PATH: path.join(dir, "max.json") };
+  for (const key of ["MAX_GATEWAY_URL", "MAX_GATEWAY_PORT", "MAX_GATEWAY_TOKEN", "MAX_GATEWAY_PASSWORD"]) delete env[key];
+  const cli = options.cli || "max";
   const invoke = (args) => {
     try {
       return JSON.parse(execFileSync(cli, args, { env, encoding: "utf8", timeout: 130_000, maxBuffer: 4 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] }));
     } catch {
       // CLI output can include private config or auth diagnostics. Keep it local.
-      throw new Error("Aurotrone request failed; check this remote profile's normal authentication, permissions and Gateway availability");
+      throw new Error("Max request failed; check this remote profile's normal authentication, permissions and Gateway availability");
     }
   };
   if (invoke(["config", "get", "gateway.mode", "--json"]) !== "remote") throw new Error("Profile must use normal Gateway remote mode");

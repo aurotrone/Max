@@ -1,29 +1,29 @@
-import type { AurotronePluginApi } from "./plugin-api.types.js";
-import type { AurotronePluginConfigSchema } from "./plugin-config-schema.types.js";
+import type { MaxPluginApi } from "./plugin-api.types.js";
+import type { MaxPluginConfigSchema } from "./plugin-config-schema.types.js";
 import type { PluginKind } from "./plugin-kind.types.js";
 import type {
-  AurotronePluginReloadRegistration,
-  AurotronePluginSecurityAuditCollector,
+  MaxPluginReloadRegistration,
+  MaxPluginSecurityAuditCollector,
 } from "./plugin-registration.types.js";
-import type { AurotronePluginNodeHostCommand } from "./types.node-host.js";
+import type { MaxPluginNodeHostCommand } from "./types.node-host.js";
 
-export type AurotronePluginDefinition = {
+export type MaxPluginDefinition = {
   id?: string;
   name?: string;
   description?: string;
   version?: string;
   /**
-   * @deprecated Declare exclusive plugin kind in `aurotrone.plugin.json` via
+   * @deprecated Declare exclusive plugin kind in `max.plugin.json` via
    * manifest `kind`. Runtime-exported `kind` is kept as a compatibility
    * fallback for older plugins and may require loading plugin runtime on
    * metadata-only command paths.
    */
   kind?: PluginKind | PluginKind[];
-  configSchema?: AurotronePluginConfigSchema;
-  reload?: AurotronePluginReloadRegistration;
-  nodeHostCommands?: AurotronePluginNodeHostCommand[];
-  securityAuditCollectors?: AurotronePluginSecurityAuditCollector[];
-  register?: (api: AurotronePluginApi) => void;
+  configSchema?: MaxPluginConfigSchema;
+  reload?: MaxPluginReloadRegistration;
+  nodeHostCommands?: MaxPluginNodeHostCommand[];
+  securityAuditCollectors?: MaxPluginSecurityAuditCollector[];
+  register?: (api: MaxPluginApi) => void;
 };
 
-export type AurotronePluginModule = AurotronePluginDefinition | ((api: AurotronePluginApi) => void);
+export type MaxPluginModule = MaxPluginDefinition | ((api: MaxPluginApi) => void);

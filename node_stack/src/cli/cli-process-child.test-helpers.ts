@@ -2,7 +2,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { once } from "node:events";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { onTestFinished, type TestContext } from "vitest";
 import {
   collectNodeDiagnosticReport,
@@ -193,7 +193,7 @@ export async function runCliProcessChild(params: {
       }
     });
   }
-  const reportDir = reports?.createTempDir("aurotrone-cli-report-");
+  const reportDir = reports?.createTempDir("max-cli-report-");
   const nodeArgs =
     runtime === "bun"
       ? params.nodeArgs

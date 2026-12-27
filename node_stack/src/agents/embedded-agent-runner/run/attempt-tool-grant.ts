@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty as normalizeConcreteToolName } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty as normalizeConcreteToolName } from "@max/normalization-core/string-coerce";
 import {
   createExactToolMatcher,
   exactToolGrant,
@@ -47,7 +47,7 @@ export function resolveHostToolConstructionPlan({
   );
   const includePluginTools = families.has(undefined);
   const includeCoreTools =
-    families.has("base-coding") || families.has("shell") || families.has("aurotrone");
+    families.has("base-coding") || families.has("shell") || families.has("max");
   return {
     constructTools: includeCoreTools || includePluginTools,
     includeCoreTools,
@@ -56,7 +56,7 @@ export function resolveHostToolConstructionPlan({
       includeBaseCodingTools: families.has("base-coding"),
       includeShellTools: families.has("shell"),
       includeChannelTools: includePluginTools,
-      includeAurotroneTools: families.has("aurotrone"),
+      includeMaxTools: families.has("max"),
       includePluginTools,
     },
   };

@@ -1,7 +1,7 @@
 import type {
   ProviderModelAuthPolicy,
   ProviderModelAuthPolicyContext,
-} from "aurotrone/plugin-sdk/provider-model-types";
+} from "max/plugin-sdk/provider-model-types";
 
 const GOOGLE_GENERATION_CAPABILITIES = [
   "image-generation",

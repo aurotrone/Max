@@ -1,5 +1,5 @@
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
+import { sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { redactCodexAppServerLinePreview } from "./client-line-preview.js";
 import type { CodexAppServerParseFailure } from "./client-message-decoder.js";
 import type { CodexAppServerTransport } from "./transport.js";

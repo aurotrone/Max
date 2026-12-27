@@ -5,7 +5,7 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   readNonBlankString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { isDiscordAgentControlCustomId } from "./component-custom-id.js";
 import { DISCORD_COMPONENT_SELECT_TYPES } from "./components.types.js";
 import type {

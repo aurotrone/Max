@@ -1,4 +1,4 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import {
   appendTranscriptMessage,
   publishTranscriptUpdate,
@@ -14,7 +14,7 @@ import {
 } from "../config/sessions/session-source-authority.js";
 import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target-paths.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   onTrustedInternalDiagnosticEvent,
   onTrustedToolExecutionEvent,
@@ -24,8 +24,8 @@ import { createSqliteLifecycleAggregateError } from "../infra/sqlite-lifecycle-e
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import { captureGatewayRootWorkReleaseObserver } from "../process/gateway-work-admission.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { runMaxAgentWriteAdmission } from "../state/max-agent-write-admission.js";
 import {
   CLIENT_VOICE_MUTATION_DIGEST_POLICY,
   ClientVoiceMutationDigestOwner,
@@ -179,7 +179,7 @@ export async function registerClientVoiceConsultRun(
     sessionKey: string;
     voiceSessionId: string;
     runId: string;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     physicalSource?: ClientVoiceSessionSource;
     onRegistered?: (release: () => void) => void;
   },
@@ -296,7 +296,7 @@ function appendVoiceTranscript(
     text: string;
     providerOwned?: boolean;
     timestamp?: number;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
   },
   retainedWriter?: ClientVoiceSessionWriter,
 ): Promise<void> {
@@ -451,7 +451,7 @@ function appendVoiceTranscript(
             }
             const transcriptStore = resolveUnsuffixedSqliteTargetFromSessionStorePath(
               sessionTarget.storePath ||
-                resolveAurotroneAgentSqlitePath({
+                resolveMaxAgentSqlitePath({
                   agentId: normalized.agentId,
                   env: writer.options.env,
                 }),
@@ -557,7 +557,7 @@ export async function flushClientVoiceSessionWrites(
   const resources = retainedWriter ? [] : [writer];
   await withClientVoiceSessionResources(resources, async () => {
     await voiceSessionOperations.flush(operationKey(params.agentId, params.voiceSessionId));
-    await runAurotroneAgentWriteAdmission(writer.options, async () => {
+    await runMaxAgentWriteAdmission(writer.options, async () => {
       await writer.prepare();
       writer.assertCurrent();
     });
@@ -584,7 +584,7 @@ async function closeClientVoiceSessionInternal(params: {
   agentId: string;
   sessionKey: string;
   voiceSessionId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   transcriptFailurePolicy: "require-success" | "retain-and-close";
   now?: number;
   staleBefore?: number;
@@ -616,7 +616,7 @@ export async function closeClientVoiceSession(
     agentId: string;
     sessionKey: string;
     voiceSessionId: string;
-    config: AurotroneConfig;
+    config: MaxConfig;
     now?: number;
     expectedOrigin?: "client";
   },
@@ -636,7 +636,7 @@ export async function closeRelayVoiceSessionRecord(
     agentId: string;
     sessionKey: string;
     voiceSessionId: string;
-    config: AurotroneConfig;
+    config: MaxConfig;
   },
   retainedWriter?: ClientVoiceSessionWriter,
 ): Promise<void> {
@@ -651,7 +651,7 @@ export async function closeRelayVoiceSessionRecord(
 
 export async function closeStaleClientVoiceSessions(params: {
   agentId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   excludeVoiceSessionId?: string;
   now?: number;
   warn?: (message: string) => void;
@@ -714,6 +714,6 @@ const clientVoiceSessionTesting = {
 };
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.clientVoiceSessionTestApi")] =
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("max.clientVoiceSessionTestApi")] =
     clientVoiceSessionTesting;
 }

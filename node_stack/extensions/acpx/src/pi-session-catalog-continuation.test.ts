@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type ResolveAcpSessionAvailability =
-  (typeof import("aurotrone/plugin-sdk/acp-runtime"))["resolveAcpSessionAvailability"];
+  (typeof import("max/plugin-sdk/acp-runtime"))["resolveAcpSessionAvailability"];
 
 const acpRuntimeMocks = vi.hoisted(() => ({
   resolveAcpSessionAvailability: vi.fn<ResolveAcpSessionAvailability>(() => ({ available: true })),
@@ -13,8 +13,8 @@ const transcriptMocks = vi.hoisted(() => ({
   failAfter: undefined as number | undefined,
 }));
 
-vi.mock("aurotrone/plugin-sdk/acp-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/acp-runtime")>()),
+vi.mock("max/plugin-sdk/acp-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/acp-runtime")>()),
   resolveAcpSessionAvailability: acpRuntimeMocks.resolveAcpSessionAvailability,
 }));
 
@@ -75,7 +75,7 @@ afterEach(() => {
 });
 
 describe("Pi session catalog continuation", () => {
-  it("projects only adopted Pi rows with their Aurotrone session key", async () => {
+  it("projects only adopted Pi rows with their Max session key", async () => {
     const { entries, provider } = catalog;
     const sessionEntries = { entriesForAgent: () => entries } as never;
 
@@ -134,7 +134,7 @@ describe("Pi session catalog continuation", () => {
       'Tool call\n\nbash\n{"command":"pwd"}',
       "Tool result\n\nbash\n/workspace",
     ]);
-    expect(transcriptMocks.messages[0]?.["__aurotrone"]).toEqual({
+    expect(transcriptMocks.messages[0]?.["__max"]).toEqual({
       mirrorOrigin: "pi-catalog-import",
       catalogDisplay: { type: "userMessage" },
     });

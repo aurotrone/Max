@@ -1,19 +1,19 @@
-import type { AurotronePluginNodeHostCommandIo } from "aurotrone/plugin-sdk/node-host";
-import type * as Plugin from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { MaxPluginNodeHostCommandIo } from "max/plugin-sdk/node-host";
+import type * as Plugin from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import plugin from "../index.js";
 import { duplexPeer } from "./node-host/node-host.test-support.js";
 import { createCtx } from "./shared/node-invoke-policy.test-support.js";
 
 export function createWorkspaceNodeDispatcher(remote: string) {
   const commands = new Map(plugin.nodeHostCommands!.map((command) => [command.command, command]));
-  const policies = new Map<string, Plugin.AurotronePluginNodeInvokePolicy>();
+  const policies = new Map<string, Plugin.MaxPluginNodeInvokePolicy>();
   plugin.register(
     createTestPluginApi({
       config: { agents: { defaults: { workspace: remote } } },
       runtime: {
         agent: { resolveAgentWorkspaceDir: () => remote },
-      } as unknown as Plugin.AurotronePluginApi["runtime"],
+      } as unknown as Plugin.MaxPluginApi["runtime"],
       registerNodeHostCommand: (command) => {
         commands.set(command.command, command);
       },
@@ -27,7 +27,7 @@ export function createWorkspaceNodeDispatcher(remote: string) {
   return async (
     request: { command: string; params?: unknown; assertCurrent?: () => void },
     pluginConfig?: Record<string, unknown>,
-    io?: AurotronePluginNodeHostCommandIo,
+    io?: MaxPluginNodeHostCommandIo,
   ) => {
     const { ctx, invokeNode } = createCtx({
       command: request.command,
@@ -56,11 +56,11 @@ export function createWorkspaceNodeDispatcher(remote: string) {
 }
 
 export function createNodeWorkspaceTestTransport(
-  api: Plugin.AurotronePluginApi,
+  api: Plugin.MaxPluginApi,
   remote: string,
   afterChunk?: () => void,
   onOutput?: (bytes: Uint8Array) => void,
-): NonNullable<Plugin.AurotronePluginServiceContext["openNodeDuplex"]> {
+): NonNullable<Plugin.MaxPluginServiceContext["openNodeDuplex"]> {
   const invoke = createWorkspaceNodeDispatcher(remote);
   return async (request) => {
     const peer = duplexPeer();
@@ -69,7 +69,7 @@ export function createNodeWorkspaceTestTransport(
       ? AbortSignal.any([controller.signal, request.signal])
       : controller.signal;
     let acknowledge: ((message: Uint8Array) => void | Promise<void>) | undefined;
-    const io: AurotronePluginNodeHostCommandIo = { ...peer.io, signal };
+    const io: MaxPluginNodeHostCommandIo = { ...peer.io, signal };
     peer.send.mockImplementation(async (message) => {
       onOutput?.(message);
       await acknowledge?.(message);

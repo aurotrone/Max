@@ -11,13 +11,13 @@ import {
   ProviderCommandsSchema,
   refineChannelDmPolicy,
   ToolPolicySchema,
-} from "aurotrone/plugin-sdk/channel-config-schema";
+} from "max/plugin-sdk/channel-config-schema";
 import {
   buildSecretInputSchema,
   hasConfiguredSecretInput,
   registerSensitiveConfigSchema,
-} from "aurotrone/plugin-sdk/secret-input";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/secret-input";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import {
   normalizeTelegramCommandDescription,

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { executePluginCommand, matchPluginCommand, registerPluginCommand } from "./commands.js";
 import { createEmptyPluginRegistry } from "./registry-empty.js";

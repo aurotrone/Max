@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import { createCanvasDocument } from "../../../../src/canvas/documents.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../../../../src/infra/device-identity.js";
 import { withEnvAsync } from "../../../../src/test-utils/env.js";
 import {
@@ -43,7 +43,7 @@ export async function proveHotReloadPluginPolicy({
   proveGroup: (prefix: string, run: () => Promise<void>) => Promise<void>;
   verifyContinuity: (prefix: string, observation: string) => Promise<void>;
 }) {
-  const initial = (await rpc<{ config: AurotroneConfig }>("config.get")).config;
+  const initial = (await rpc<{ config: MaxConfig }>("config.get")).config;
   const observations: Array<Record<string, unknown>> = [];
   const tool = async (name: string, args: unknown, sessionKey = SESSION_KEY) => {
     const response = await http("/tools/invoke", { tool: name, sessionKey, args });
@@ -54,8 +54,8 @@ export async function proveHotReloadPluginPolicy({
     return result;
   };
   const browser = (args: Record<string, unknown>, sessionKey?: string) =>
-    tool("browser", { target: "host", profile: "aurotrone", ...args }, sessionKey);
-  const browserRequest = <T>(route: string, profile = "aurotrone") =>
+    tool("browser", { target: "host", profile: "max", ...args }, sessionKey);
+  const browserRequest = <T>(route: string, profile = "max") =>
     rpc<T>("browser.request", {
       target: "host",
       method: "GET",
@@ -66,13 +66,13 @@ export async function proveHotReloadPluginPolicy({
   try {
     await proveGroup("plugins.entries.canvas.config.host.enabled", async () => {
       assert(unaffectedNode, "Canvas continuity proof requires the approved browser-only node");
-      const stateDir = gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+      const stateDir = gateway.runtimeEnv.MAX_STATE_DIR;
       assert(
         stateDir && path.isAbsolute(stateDir),
         "Gateway must have an isolated absolute state dir",
       );
       const canvasHtml = "<!doctype html><html><body>Canvas hot-reload document</body></html>";
-      const canvasDocument = await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, () =>
+      const canvasDocument = await withEnvAsync({ MAX_STATE_DIR: stateDir }, () =>
         createCanvasDocument({ title: "Canvas hot-reload document", html: canvasHtml }),
       );
       const originalNode = {
@@ -107,7 +107,7 @@ export async function proveHotReloadPluginPolicy({
         await setEnabled(false);
         await routeState(false);
         const identity = loadOrCreateDeviceIdentity({
-          env: { ...process.env, AUROTRONE_STATE_DIR: temporaryRoot },
+          env: { ...process.env, MAX_STATE_DIR: temporaryRoot },
           identityKey: "canvas-hot-reload-node",
         });
         const connected = await connectHotReloadClient(gateway, {

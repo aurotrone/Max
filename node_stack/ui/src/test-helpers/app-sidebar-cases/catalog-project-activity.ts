@@ -5,7 +5,7 @@ import { catalogPage, createGateway, createSessions, mountSidebar } from "../app
 import { settleLitElement } from "../lit-settle.ts";
 import "../../components/app-sidebar.tsx";
 
-const collapsedKey = "aurotrone:sidebar:sessions:collapsed-sections";
+const collapsedKey = "max:sidebar:sessions:collapsed-sections";
 const collapsed = () => JSON.parse(localStorage.getItem(collapsedKey) ?? "[]");
 
 async function mountCatalog(
@@ -75,7 +75,7 @@ describe("AppSidebar project session activity", () => {
   });
 
   it("preserves and migrates collapsed person sections stored by earlier versions", async () => {
-    localStorage.setItem("aurotrone:sidebar:sessions:catalog-grouping", "person");
+    localStorage.setItem("max:sidebar:sessions:catalog-grouping", "person");
     const legacySectionId = "catalog-project:codex:gateway:local:person:profile-ada";
     localStorage.setItem(collapsedKey, JSON.stringify([legacySectionId]));
     const { sidebar, group } = await mountCatalog([
@@ -129,16 +129,16 @@ describe("AppSidebar project session activity", () => {
     const { sidebar, group } = await mountCatalog([
       {
         threadId: "active-thread",
-        cwd: "/work/aurotrone",
+        cwd: "/work/max",
         status: "active",
         canContinue: false,
         canArchive: false,
       },
-      { threadId: "idle-thread", cwd: "/work/aurotrone" },
+      { threadId: "idle-thread", cwd: "/work/max" },
       { threadId: "loose-thread" },
     ]);
 
-    const project = group("project:/work/aurotrone");
+    const project = group("project:/work/max");
     const active = sidebar.querySelector('[data-session-key*="active-thread"]');
     const idle = sidebar.querySelector('[data-session-key*="idle-thread"]');
     const loose = sidebar.querySelector('[data-session-key*="loose-thread"]');
@@ -148,7 +148,7 @@ describe("AppSidebar project session activity", () => {
     expect(hostList?.getAttribute("role")).toBe("list");
     expectList(hostList, "Local Codex");
     expect(projectItem?.getAttribute("role")).toBe("listitem");
-    expectList(projectList, "Local Codex: aurotrone");
+    expectList(projectList, "Local Codex: max");
     expect(idle?.closest('[role="list"]')).toBe(projectList);
     expect(loose?.parentElement).toBe(hostList);
     expect(loose?.getAttribute("role")).toBe("listitem");

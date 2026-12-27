@@ -32,7 +32,7 @@ import {
 } from "../sessions/session-controller.mailbox.js";
 import { createReplyOperation } from "../sessions/session-controller.operation.js";
 import { runExclusiveSessionLifecycle } from "../sessions/session-lifecycle-admission.test-support.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { createRequestGate } from "./server-methods.request-gate.test-support.js";
 import { disposeSessionReadContexts } from "./server-methods/sessions-read-cache.test-support.js";
 import {
@@ -91,7 +91,7 @@ async function resetService(
 
 afterEach(async () => {
   await disposeSessionReadContexts();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 async function seedMainSession(entries: Record<string, InternalSessionEntry> = {}) {
@@ -533,9 +533,9 @@ test("sessions.patch rejects an archive queued behind a rotated session", async 
 });
 
 test("sessions.reset closes a spawned ACP child that lives in a different agent store", async () => {
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  const stateDir = process.env.MAX_STATE_DIR;
   if (!stateDir) {
-    throw new Error("AUROTRONE_STATE_DIR is required for gateway session tests");
+    throw new Error("MAX_STATE_DIR is required for gateway session tests");
   }
   testState.sessionConfig = {
     store: path.join(stateDir, "agents", "{agentId}", "sessions", "sessions.json"),

@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import type { EventFrame } from "../../packages/gateway-protocol/src/schema/frames.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
-import type { AurotroneConfig } from "../config/config.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/config.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import type { GatewayClient } from "./client.js";
 import {
@@ -23,24 +23,24 @@ describeLive("transcript presentation backlog through a real Gateway", () => {
   }) => {
     const port = await getFreePort();
     const token = randomUUID();
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "transcript-backlog",
       applyEnv: true,
       env: {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_DISABLE_BONJOUR: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_GATEWAY_PASSWORD: undefined,
-        AUROTRONE_GATEWAY_TOKEN: token,
-        AUROTRONE_GATEWAY_PORT: String(port),
+        MAX_TEST_MINIMAL_GATEWAY: "0",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_DISABLE_BONJOUR: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_GATEWAY_PASSWORD: undefined,
+        MAX_GATEWAY_TOKEN: token,
+        MAX_GATEWAY_PORT: String(port),
       },
     });
-    const model = process.env.AUROTRONE_LIVE_GATEWAY_MODELS?.trim() || "openai/gpt-5.4";
+    const model = process.env.MAX_LIVE_GATEWAY_MODELS?.trim() || "openai/gpt-5.4";
     const key = "agent:probe:backlog";
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       gateway: {
         mode: "local",
         port,
@@ -53,7 +53,7 @@ describeLive("transcript presentation backlog through a real Gateway", () => {
           workspace: state.workspaceDir,
           skipBootstrap: true,
           model: { primary: model },
-          models: { [model]: { agentRuntime: { id: "aurotrone" } } },
+          models: { [model]: { agentRuntime: { id: "max" } } },
         },
         entries: { probe: { workspace: state.workspaceDir } },
       },

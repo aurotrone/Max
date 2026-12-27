@@ -1,4 +1,4 @@
-import type { ModelDecisionCapabilities } from "@aurotrone/model-catalog-core/model-catalog-types";
+import type { ModelDecisionCapabilities } from "@max/model-catalog-core/model-catalog-types";
 
 export type PreparedDecisionBillingFacts = {
   provider: string;

@@ -20,7 +20,7 @@ import {
   loadSessionEntryReadOnly,
   readSessionTranscriptWatermark,
 } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import * as pluginCaches from "../plugins/plugin-cache.js";
@@ -144,7 +144,7 @@ it("recaps a run that ended inside a plugin inventory a reload retired", async (
     response.end(completionChunk(`Recap ${requests}.`, model.id));
   });
   const modelRef = `${fixture.providerId}/${model.id}`;
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { defaults: { workspace, model: modelRef, utilityModel: modelRef } },
     ...configFor(fixture.providerId, server.baseUrl, {
       api: "openai-completions",
@@ -158,8 +158,8 @@ it("recaps a run that ended inside a plugin inventory a reload retired", async (
   };
   const state = await createActivityRecapSessionFixture(cfg);
   const env = {
-    AUROTRONE_BUNDLED_PLUGINS_DIR: roots.makeTempDir(),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_BUNDLED_PLUGINS_DIR: roots.makeTempDir(),
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   };
   let current = cfg;
   const connectionWork = new AsyncWorkScope();
@@ -170,7 +170,7 @@ it("recaps a run that ended inside a plugin inventory a reload retired", async (
   });
   try {
     await withEnvAsync(env, async () => {
-      const publish = async (config: AurotroneConfig) => {
+      const publish = async (config: MaxConfig) => {
         const cache = pluginCaches.createPluginCache();
         const metadataScope = { config, workspaceDir: workspace };
         const metadata = pluginCaches.withPluginCache(cache, () =>

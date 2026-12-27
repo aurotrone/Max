@@ -5,9 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as waitForLogTick } from "node:timers/promises";
 import type { proto } from "baileys";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { resolveRequestUrl } from "max/plugin-sdk/request-url";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   mockExtractMessageContent,
@@ -85,9 +85,9 @@ function createMockSocket() {
 }
 let currentMockSocket: ReturnType<typeof createMockSocket> | undefined;
 
-vi.mock("aurotrone/plugin-sdk/logging-core", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/logging-core")>(
-    "aurotrone/plugin-sdk/logging-core",
+vi.mock("max/plugin-sdk/logging-core", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/logging-core")>(
+    "max/plugin-sdk/logging-core",
   );
   function observeConsoleWarnings(
     logger: ReturnType<typeof actual.createSubsystemLogger>,
@@ -112,7 +112,7 @@ vi.mock("aurotrone/plugin-sdk/logging-core", async () => {
   };
 });
 
-vi.mock(import("aurotrone/plugin-sdk/runtime-config-snapshot"), async (importOriginal) => ({
+vi.mock(import("max/plugin-sdk/runtime-config-snapshot"), async (importOriginal) => ({
   ...(await importOriginal()),
   readRuntimeConfig: vi.fn().mockReturnValue({
     channels: {
@@ -127,20 +127,20 @@ vi.mock(import("aurotrone/plugin-sdk/runtime-config-snapshot"), async (importOri
   }),
 }));
 
-vi.mock(import("aurotrone/plugin-sdk/conversation-runtime"), async (importOriginal) => ({
+vi.mock(import("max/plugin-sdk/conversation-runtime"), async (importOriginal) => ({
   ...(await importOriginal()),
   readChannelAllowFromStore: readAllowFromStoreMock,
   upsertChannelPairingRequest: upsertPairingRequestMock,
 }));
 
-vi.mock(import("aurotrone/plugin-sdk/channel-pairing"), async (importOriginal) => ({
+vi.mock(import("max/plugin-sdk/channel-pairing"), async (importOriginal) => ({
   ...(await importOriginal()),
   readChannelAllowFromStore: readAllowFromStoreMock,
 }));
 
-vi.mock("aurotrone/plugin-sdk/media-store", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/media-store")>(
-    "aurotrone/plugin-sdk/media-store",
+vi.mock("max/plugin-sdk/media-store", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/media-store")>(
+    "max/plugin-sdk/media-store",
   );
   return {
     ...actual,
@@ -152,13 +152,13 @@ vi.mock("aurotrone/plugin-sdk/media-store", async () => {
 });
 
 vi.mock("./runtime.js", async () => {
-  const { createPluginRuntimeMock } = await import("aurotrone/plugin-sdk/channel-test-helpers");
+  const { createPluginRuntimeMock } = await import("max/plugin-sdk/channel-test-helpers");
   const { createChannelIngressQueueForTests: createChannelIngressQueue } = await Promise.resolve(
-    vi.importActual<typeof import("aurotrone/plugin-sdk/plugin-state-test-runtime")>(
-      "aurotrone/plugin-sdk/plugin-state-test-runtime",
+    vi.importActual<typeof import("max/plugin-sdk/plugin-state-test-runtime")>(
+      "max/plugin-sdk/plugin-state-test-runtime",
     ),
   );
-  const stateDir = `/tmp/aurotrone-whatsapp-inbound-media-${Date.now()}-${Math.random()}`;
+  const stateDir = `/tmp/max-whatsapp-inbound-media-${Date.now()}-${Math.random()}`;
   const channelRuntime = createPluginRuntimeMock().channel;
   return {
     getWhatsAppChannelRuntime: () => channelRuntime,
@@ -177,7 +177,7 @@ vi.mock("./runtime.js", async () => {
   };
 });
 
-const HOME = path.join(os.tmpdir(), `aurotrone-inbound-media-${crypto.randomUUID()}`);
+const HOME = path.join(os.tmpdir(), `max-inbound-media-${crypto.randomUUID()}`);
 vi.stubEnv("HOME", HOME);
 
 vi.mock("baileys", async () => {
@@ -214,10 +214,10 @@ vi.mock("./session.js", async () => {
 let monitorWebInbox: typeof import("./inbound/monitor.js").monitorWebInbox;
 let resetWebInboundDedupe: typeof import("./inbound/dedupe.js").resetWebInboundDedupe;
 let createWaSocket: typeof import("./session.js").createWaSocket;
-let resetLogger: typeof import("aurotrone/plugin-sdk/runtime-env").resetLogger;
-let setLoggerOverride: typeof import("aurotrone/plugin-sdk/runtime-env").setLoggerOverride;
+let resetLogger: typeof import("max/plugin-sdk/runtime-env").resetLogger;
+let setLoggerOverride: typeof import("max/plugin-sdk/runtime-env").setLoggerOverride;
 
-const LOG_PATH = path.join(os.tmpdir(), `aurotrone-inbound-media-${crypto.randomUUID()}.log`);
+const LOG_PATH = path.join(os.tmpdir(), `max-inbound-media-${crypto.randomUUID()}.log`);
 const DIRECT_SYNTHETIC_BEARER = "synthetic-direct-bearer-never-real";
 const QUOTED_SYNTHETIC_API_KEY = "synthetic-quoted-api-key-never-real";
 const DEPLOYMENT_REDACTION_SENTINEL = "deployment-secret-never-real";
@@ -369,13 +369,13 @@ describe("web inbound media saves with extension", () => {
 
   beforeAll(async () => {
     await fs.rm(HOME, { recursive: true, force: true });
-    const configDir = path.join(HOME, ".aurotrone");
+    const configDir = path.join(HOME, ".max");
     await fs.mkdir(configDir, { recursive: true });
     await fs.writeFile(
-      path.join(configDir, "aurotrone.json"),
+      path.join(configDir, "max.json"),
       JSON.stringify({ logging: { redactPatterns: ["deployment-secret-[a-z-]+"] } }),
     );
-    ({ resetLogger, setLoggerOverride } = await import("aurotrone/plugin-sdk/runtime-env"));
+    ({ resetLogger, setLoggerOverride } = await import("max/plugin-sdk/runtime-env"));
     setLoggerOverride({ level: "trace", consoleLevel: "info", file: LOG_PATH });
     ({ monitorWebInbox } = await import("./inbound/monitor.js"));
     ({ resetWebInboundDedupe } = await import("./inbound/dedupe.js"));

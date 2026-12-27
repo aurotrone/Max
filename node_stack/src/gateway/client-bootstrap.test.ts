@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { GatewayRemoteConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { inspectGatewayTlsCertificate } from "../infra/tls/gateway.js";
 import type { buildGatewayConnectionDetailsWithResolvers } from "./connection-details.js";
 import type { resolveGatewayCredentialsWithSecretInputs } from "./credentials-secret-inputs.js";
@@ -42,8 +42,8 @@ const SSH_SCOPE = "remote:ssh:9d0708e04e550511a6fc9dba41c94ffc895fdd5029a3e5c779
 
 function remoteConfig(
   remote: GatewayRemoteConfig,
-  gateway: Pick<NonNullable<AurotroneConfig["gateway"]>, "auth" | "tls"> = {},
-): AurotroneConfig {
+  gateway: Pick<NonNullable<MaxConfig["gateway"]>, "auth" | "tls"> = {},
+): MaxConfig {
   return { gateway: { mode: "remote", remote, ...gateway } };
 }
 
@@ -104,13 +104,13 @@ it.each([
   ["allowed exact-target resume", "ssh", LOCAL_WS, "cli", true],
 ] as const)("selects SSH ownership for %s", async (_name, transport, url, source, allowExact) => {
   mocks.details.mockReturnValue(
-    connection(url, source === "cli" ? "cli --url" : "env AUROTRONE_GATEWAY_URL"),
+    connection(url, source === "cli" ? "cli --url" : "env MAX_GATEWAY_URL"),
   );
   const result = await bootstrap({
     config: remoteConfig({ url: LOCAL_WS, transport, sshTarget: "me@studio" }),
     ...(source === "cli" ? { gatewayUrl: url } : {}),
     allowConfiguredAuthForExactTarget: allowExact,
-    env: source === "env" ? { AUROTRONE_GATEWAY_URL: url } : {},
+    env: source === "env" ? { MAX_GATEWAY_URL: url } : {},
   });
 
   expect(result.deviceAuthScope).toBe(allowExact ? SSH_SCOPE : url);
@@ -133,7 +133,7 @@ it("selects local credentials for a hosted Gateway port with a remote primary", 
   const result = await bootstrap({
     config,
     localPortOverride: 19876,
-    env: { AUROTRONE_GATEWAY_URL: "wss://environment.example" },
+    env: { MAX_GATEWAY_URL: "wss://environment.example" },
   });
 
   expect(result).toMatchObject({
@@ -156,7 +156,7 @@ it.each([
     LOCAL_PIN,
     true,
   ],
-  ...["config gateway.remote.url", "env AUROTRONE_GATEWAY_URL", "cli --url"].map(
+  ...["config gateway.remote.url", "env MAX_GATEWAY_URL", "cli --url"].map(
     (source) =>
       [
         source,
@@ -212,7 +212,7 @@ it.each([
 ] as const)(
   "retains auth and TLS ownership for an exact %s",
   async (_name, host, publicOrigin, explicit, pin) => {
-    const url = `wss://${host}/aurotrone`;
+    const url = `wss://${host}/max`;
     mocks.details
       .mockReturnValueOnce(connection(url, "cli --url"))
       .mockReturnValueOnce(connection(LOCAL_URL, "local loopback"));
@@ -222,7 +222,7 @@ it.each([
         gateway: {
           mode: "local",
           publicOrigin,
-          controlUi: { basePath: "/aurotrone" },
+          controlUi: { basePath: "/max" },
           tls: TLS_CONFIG,
           auth: { mode: "token", token: "configured-token" },
         },

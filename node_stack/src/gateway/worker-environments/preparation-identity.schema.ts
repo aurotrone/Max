@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import { EnvironmentRecipeSchema } from "./environment-recipe.js";
 
@@ -9,7 +9,7 @@ const WorkerPreparationArtifactsSchema = z
     enabledPluginIds: z.array(z.string().min(1).max(256)).max(256),
     workerBundleHash: Digest,
     workerArchiveSha256: Digest,
-    aurotroneVersion: z.string().min(1).max(128),
+    maxVersion: z.string().min(1).max(128),
     protocolFeatures: z.array(z.string().min(1).max(128)).max(64),
   })
   .strict();

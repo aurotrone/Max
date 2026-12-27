@@ -6,12 +6,12 @@ import * as convergence from "../../commands/doctor/shared/post-core-plugin-conv
 import { readConfigFileSnapshot } from "../../config/config.js";
 import * as configIO from "../../config/io.factory.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
-import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../../infra/tmp-max-dir.js";
 import * as updateCheck from "../../infra/update-check.js";
 import { CONTROL_PLANE_UPDATE_SENTINEL_META_ENV } from "../../infra/update-control-plane-sentinel.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../../plugins/installed-plugin-index-records.js";
-import { auditDeclaredAurotroneHostDependency } from "../../plugins/plugin-peer-link.js";
+import { auditDeclaredMaxHostDependency } from "../../plugins/plugin-peer-link.js";
 import * as registryRefresh from "../../plugins/registry-refresh.js";
 import {
   readPersistedInstalledPluginIndexRowSync,
@@ -20,9 +20,9 @@ import {
 import * as pluginUpdates from "../../plugins/update.js";
 import { defaultRuntime, ExitError } from "../../runtime.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { VERSION } from "../../version.js";
 import { writeFixtureJson } from "../cli-fixtures.test-support.js";
 import * as configPreparation from "./update-command-config.js";
@@ -109,7 +109,7 @@ const scenarios = [
   "host-link-recovery",
   "registry-revoked",
 ] as const;
-async function exercisePersistence(state: AurotroneTestState, scenario: (typeof scenarios)[number]) {
+async function exercisePersistence(state: MaxTestState, scenario: (typeof scenarios)[number]) {
   const candidateRuntime = scenario === "healthy" || scenario === "index-revoked";
   const control = state.path("control");
   const otherRoot = state.path("other-install");
@@ -117,15 +117,15 @@ async function exercisePersistence(state: AurotroneTestState, scenario: (typeof 
   await fs.mkdir(otherRoot);
   await fs.mkdir(state.path("dist"));
   await fs.writeFile(state.path("dist", "entry.js"), "// Inert transport fixture.\n");
-  await state.writeJson("package.json", { name: "aurotrone", version: VERSION });
+  await state.writeJson("package.json", { name: "max", version: VERSION });
   const peerPackageDir = state.statePath("npm", "node_modules", "peer-plugin");
-  const peerLink = path.join(peerPackageDir, "node_modules", "aurotrone");
+  const peerLink = path.join(peerPackageDir, "node_modules", "max");
   if (scenario === "host-link-recovery") {
     await fs.mkdir(path.dirname(peerLink), { recursive: true });
     await writeFixtureJson(path.join(peerPackageDir, "package.json"), {
       name: "peer-plugin",
       version: "1.0.0",
-      peerDependencies: { aurotrone: "*" },
+      peerDependencies: { max: "*" },
     });
     await fs.symlink(state.root, peerLink, "junction");
   }
@@ -133,7 +133,7 @@ async function exercisePersistence(state: AurotroneTestState, scenario: (typeof 
   vi.spyOn(updateCheck, "resolveUpdateInstallKind").mockImplementation(async (root, options) =>
     root === state.root ? "package" : resolveInstallKind(root, options),
   );
-  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
   const log = vi.spyOn(defaultRuntime, "log").mockImplementation(() => undefined);
   const error = vi.spyOn(defaultRuntime, "error").mockImplementation(() => undefined);
   let assertOriginalCurrent: (() => void) | undefined;
@@ -172,7 +172,7 @@ async function exercisePersistence(state: AurotroneTestState, scenario: (typeof 
   });
   const targetEnv = {
     ...state.env,
-    AUROTRONE_UPDATE_RUN_HANDOFF: "1",
+    MAX_UPDATE_RUN_HANDOFF: "1",
     [CONTROL_PLANE_UPDATE_SENTINEL_META_ENV]: metaPath,
   };
   let created = createUpdateRun({ trigger: "cli" }, { env: state.env });
@@ -437,17 +437,17 @@ async function exercisePersistence(state: AurotroneTestState, scenario: (typeof 
     expect(terminalFailure).toBeUndefined();
     expect(completed).toMatchObject({ status: "ok" });
     expect(runAtPublication?.status).toBe("succeeded");
-    expect(await auditDeclaredAurotroneHostDependency({ packageDir: peerPackageDir })).toBeNull();
+    expect(await auditDeclaredMaxHostDependency({ packageDir: peerPackageDir })).toBeNull();
     expect(await fs.realpath(peerLink)).not.toBe(await fs.realpath(state.root));
     expect(json).toHaveBeenCalledTimes(2);
   }
 }
 
 it.each(scenarios)("protects persistence and terminal behavior with %s", async (scenario) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: `plugin-caller-${scenario}`,
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_UPDATE_RUN_HANDOFF: undefined },
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_UPDATE_RUN_HANDOFF: undefined },
     },
     (state) => exercisePersistence(state, scenario),
   );

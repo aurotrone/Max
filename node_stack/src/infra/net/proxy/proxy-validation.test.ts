@@ -90,7 +90,7 @@ describe("proxy validation", () => {
 
   it.each([
     [
-      { config: { enabled: false }, env: { AUROTRONE_PROXY_URL: "http://env-proxy.example:3128" } },
+      { config: { enabled: false }, env: { MAX_PROXY_URL: "http://env-proxy.example:3128" } },
       "env",
       "disabled by proxy.enabled=false",
     ],

@@ -9,16 +9,16 @@ import {
   upsertSessionEntryCore,
   type SessionTranscriptRuntimeTarget,
 } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { AgentBootstrapHookContext } from "../hooks/internal-hook-types.js";
 import { clearInternalHooks, registerInternalHook } from "../hooks/internal-hooks.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { makeTempWorkspace } from "../test-helpers/workspace.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { resolveBootstrapContextForDiagnostics } from "./bootstrap-files-diagnostics.js";
 import {
@@ -47,7 +47,7 @@ import {
   type WorkspaceBootstrapFile,
 } from "./workspace.js";
 
-let testState: AurotroneTestState | undefined;
+let testState: MaxTestState | undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function registerFilesHook(
@@ -108,7 +108,7 @@ async function writeFiles(workspaceDir: string, files: Record<string, string>) {
 }
 
 async function workspace(files: Record<string, string> = {}) {
-  const workspaceDir = await makeTempWorkspace("aurotrone-bootstrap-");
+  const workspaceDir = await makeTempWorkspace("max-bootstrap-");
   await writeFiles(workspaceDir, files);
   return workspaceDir;
 }
@@ -116,7 +116,7 @@ async function workspace(files: Record<string, string> = {}) {
 async function memoryAliases(remote: boolean) {
   const workspaceDir = await workspace();
   const sourceDir = remote
-    ? await fs.realpath(tempDirs.make("aurotrone-bootstrap-harness-"))
+    ? await fs.realpath(tempDirs.make("max-bootstrap-harness-"))
     : workspaceDir;
   const content = remote ? "same memory bytes" : "nested memory";
   await writeFiles(sourceDir, {
@@ -164,15 +164,15 @@ describe("resolveBootstrapFilesForRun", () => {
   beforeEach(async () => {
     clearInternalHooks();
     resetLegacyWorkspaceStateCheckForTest();
-    testState = await createAurotroneTestState({
+    testState = await createMaxTestState({
       layout: "state-only",
-      prefix: "aurotrone-bootstrap-state-",
+      prefix: "max-bootstrap-state-",
     });
   });
 
   afterEach(async () => {
     clearInternalHooks();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     resetLegacyWorkspaceStateCheckForTest();
     await testState?.cleanup();
     testState = undefined;
@@ -191,7 +191,7 @@ describe("resolveBootstrapFilesForRun", () => {
         ] as unknown as WorkspaceBootstrapFile[],
     );
 
-    const workspaceDir = await makeTempWorkspace("aurotrone-bootstrap-");
+    const workspaceDir = await makeTempWorkspace("max-bootstrap-");
     const warnings: string[] = [];
     const files = await resolveBootstrapFilesForRun({
       workspaceDir,
@@ -252,7 +252,7 @@ describe("resolveBootstrapFilesForRun", () => {
   });
 
   it("refreshes USER.md on every turn for long-lived sessions", async () => {
-    const workspaceDir = await makeTempWorkspace("aurotrone-bootstrap-");
+    const workspaceDir = await makeTempWorkspace("max-bootstrap-");
     const userPath = path.join(workspaceDir, "USER.md");
     const sessionKey = `agent:main:webchat:direct:${randomUUID()}`;
     await fs.writeFile(userPath, "Prefer concise answers.", "utf8");
@@ -270,7 +270,7 @@ describe("resolveBootstrapFilesForRun", () => {
   it("filters completed root BOOTSTRAP.md but keeps nested hooks in a home-relative workspace", async () => {
     registerNamedBootstrapFileHook("BOOTSTRAP.md", "BOOTSTRAP.md", "stale ritual");
     registerNamedBootstrapFileHook("packages/core/BOOTSTRAP.md", "BOOTSTRAP.md", "package ritual");
-    const parentDir = await makeTempWorkspace("aurotrone-bootstrap-home-");
+    const parentDir = await makeTempWorkspace("max-bootstrap-home-");
     const workspaceDir = path.join(parentDir, "workspace");
     await writeFiles(workspaceDir, {
       "AGENTS.md": "rules",
@@ -278,7 +278,7 @@ describe("resolveBootstrapFilesForRun", () => {
       "packages/core/BOOTSTRAP.md": "package ritual",
     });
     await writeCompletedWorkspaceState(workspaceDir);
-    const files = await withEnvAsync({ AUROTRONE_HOME: parentDir }, async () =>
+    const files = await withEnvAsync({ MAX_HOME: parentDir }, async () =>
       resolveBootstrapFilesForRun({ workspaceDir: "~/workspace" }),
     );
     expect(files.map((file) => file.name)).toContain("AGENTS.md");
@@ -382,7 +382,7 @@ describe("resolveBootstrapContextForRun", () => {
       const { modelProfile } = prepareCandidateModelProfile({
         provider: "local",
         modelId: "fixture",
-        runtime: "aurotrone",
+        runtime: "max",
         selectedModel: { parameterCount: 3_000_000_000 },
       });
       const load = (explicit: boolean) =>
@@ -438,18 +438,18 @@ describe("resolveBootstrapContextForDiagnostics", () => {
       throw new Error("diagnostics must not execute hook code");
     });
     registerInternalHook("agent:bootstrap", handler);
-    const internal: NonNullable<NonNullable<AurotroneConfig["hooks"]>["internal"]> = {
+    const internal: NonNullable<NonNullable<MaxConfig["hooks"]>["internal"]> = {
       enabled: mode === "disabled" ? false : undefined,
       entries: { "bootstrap-extra-files": { enabled: true, paths: ["packages/*/AGENTS.md"] } },
     };
     if (mode.startsWith("managed")) {
-      const managedHooksDir = await makeTempWorkspace("aurotrone-managed-hooks-");
+      const managedHooksDir = await makeTempWorkspace("max-managed-hooks-");
       await writeFiles(managedHooksDir, {
         "bootstrap-extra-files/HOOK.md": [
           "---",
           "name: bootstrap-extra-files",
           "description: managed replacement",
-          'metadata: { "aurotrone": { "events": ["agent:bootstrap"] } }',
+          'metadata: { "max": { "events": ["agent:bootstrap"] } }',
           "---",
           "",
         ].join("\n"),
@@ -473,7 +473,7 @@ describe("resolveBootstrapContextForDiagnostics", () => {
 });
 
 describe("hasCompletedBootstrapTurn", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-bootstrap-turn-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "max-bootstrap-turn-");
   let tmpDir: string;
   let sessionTarget: SessionTranscriptRuntimeTarget;
   let sessionManager: SessionManager;
@@ -500,7 +500,7 @@ describe("hasCompletedBootstrapTurn", () => {
 
   it("returns false when no full bootstrap marker has been recorded", async () => {
     sessionManager.appendMessage({ role: "user", content: "hello", timestamp: 1 });
-    sessionManager.appendCustomEntry("aurotrone:unrelated", { timestamp: 2 });
+    sessionManager.appendCustomEntry("max:unrelated", { timestamp: 2 });
 
     expect(await hasCompletedBootstrapTurn(sessionTarget)).toBe(false);
   });
@@ -580,7 +580,7 @@ describe("makeBootstrapWarn", () => {
 });
 
 describe("resolveContextInjectionMode", () => {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       defaults: { contextInjection: "never" },
       entries: { strict: { contextInjection: "always" }, worker: {} },

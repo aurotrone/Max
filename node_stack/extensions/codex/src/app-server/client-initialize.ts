@@ -1,5 +1,5 @@
-import { embeddedAgentLog, AUROTRONE_VERSION } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { embeddedAgentLog, MAX_VERSION } from "max/plugin-sdk/agent-harness-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { parse as parseSemver } from "semver";
 import { CODEX_APP_SERVER_OPT_OUT_NOTIFICATION_METHODS } from "./notification-policy.js";
 import type { CodexInitializeParams, CodexInitializeResponse } from "./protocol.js";
@@ -8,9 +8,9 @@ import { CODEX_APP_SERVER_VERSION, MIN_SUPPORTED_CODEX_APP_SERVER_VERSION } from
 export function buildCodexAppServerInitializeParams(): CodexInitializeParams {
   return {
     clientInfo: {
-      name: "aurotrone",
-      title: "Aurotrone",
-      version: AUROTRONE_VERSION,
+      name: "max",
+      title: "Max",
+      version: MAX_VERSION,
     },
     capabilities: {
       experimentalApi: true,
@@ -48,7 +48,7 @@ class CodexAppServerVersionError extends Error {
   constructor(readonly detectedVersion?: string) {
     const detected = detectedVersion
       ? `detected ${detectedVersion}`
-      : "Aurotrone could not determine the running Codex version";
+      : "Max could not determine the running Codex version";
     super(
       `Codex app-server ${MIN_SUPPORTED_CODEX_APP_SERVER_VERSION} or newer is required, but ${detected}. Update the configured Codex app-server binary, or remove custom command overrides to use the managed binary.`,
     );
@@ -67,7 +67,7 @@ export function assertSupportedCodexAppServerVersion(response: CodexInitializeRe
   }
   if (detected.compare(CODEX_APP_SERVER_VERSION) > 0) {
     embeddedAgentLog.warn(
-      "codex app-server is newer than Aurotrone's managed runtime; continuing with normal startup validation",
+      "codex app-server is newer than Max's managed runtime; continuing with normal startup validation",
       {
         detectedVersion,
         validatedVersion: CODEX_APP_SERVER_VERSION,

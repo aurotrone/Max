@@ -1,7 +1,7 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
 import { vi } from "vitest";
 import { applyImplicitAgentRosterDefaults } from "../config/implicit-agent-roster.js";
 import type { ConfigWriteOptions } from "../config/io.js";
@@ -9,7 +9,7 @@ import { applyPluginAutoEnable } from "../config/plugin-auto-enable.js";
 import { finalizeRuntimeSnapshotWrite } from "../config/runtime-snapshot.js";
 import { getRuntimeConfigWriteApplication } from "../config/runtime-write-application.js";
 import type { AgentBinding } from "../config/types.agents.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.js";
 import { validateConfigObjectWithPlugins } from "../config/validation.js";
 import { writeJsonAtomic } from "../infra/json-files.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
@@ -35,7 +35,7 @@ type GatewayConfigOverrides = Pick<
   | "writeConfigFile"
 >;
 
-const resolveConfigPath = () => path.join(testConfigRoot.value, "aurotrone.json");
+const resolveConfigPath = () => path.join(testConfigRoot.value, "max.json");
 
 const composeTestConfig = (baseConfig: Record<string, unknown>) => {
   const fileAgents = asNonArrayRecord(baseConfig.agents);
@@ -99,11 +99,11 @@ const composeTestConfig = (baseConfig: Record<string, unknown>) => {
     gateway: Object.keys(fileGateway).length > 0 ? fileGateway : undefined,
     hooks: testState.hooksConfig ?? baseConfig.hooks,
     cron: Object.keys(fileCron).length > 0 ? fileCron : undefined,
-  } as AurotroneConfig;
-  return applyImplicitAgentRosterDefaults(composed) as AurotroneConfig;
+  } as MaxConfig;
+  return applyImplicitAgentRosterDefaults(composed) as MaxConfig;
 };
 
-export function loadGatewayTestConfig(): AurotroneConfig {
+export function loadGatewayTestConfig(): MaxConfig {
   const configPath = resolveConfigPath();
   let fileConfig: Record<string, unknown>;
   try {
@@ -215,7 +215,7 @@ export function createGatewayConfigOverrides(actual: GatewayConfigRuntime): Gate
     get isNixMode() {
       return testIsNixMode.value;
     },
-    applyConfigOverrides: (cfg: AurotroneConfig) =>
+    applyConfigOverrides: (cfg: MaxConfig) =>
       composeTestConfig(cfg as Record<string, unknown>),
     getRuntimeConfig: loadRuntimeAwareTestConfig,
     parseConfigJson5: (raw: string) => {
@@ -255,9 +255,9 @@ export function createGatewayConfigOverrides(actual: GatewayConfigRuntime): Gate
 }
 
 export async function writeGatewayConfig(config: Record<string, unknown>) {
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
+  const configPath = process.env.MAX_CONFIG_PATH;
   if (!configPath) {
-    throw new Error("AUROTRONE_CONFIG_PATH is required for gateway config tests");
+    throw new Error("MAX_CONFIG_PATH is required for gateway config tests");
   }
   await fs.mkdir(path.dirname(configPath), { recursive: true });
   await fs.writeFile(configPath, JSON.stringify(config, null, 2), "utf-8");

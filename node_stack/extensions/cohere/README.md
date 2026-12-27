@@ -1,13 +1,13 @@
-# Aurotrone Cohere Provider
+# Max Cohere Provider
 
-Official Aurotrone provider plugin for Cohere's OpenAI-compatible Compatibility
+Official Max provider plugin for Cohere's OpenAI-compatible Compatibility
 API.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/cohere-provider
-aurotrone gateway restart
+max plugins install @max/cohere-provider
+max gateway restart
 ```
 
 Configure a Cohere API key, then select `cohere/command-a-plus-05-2026`,

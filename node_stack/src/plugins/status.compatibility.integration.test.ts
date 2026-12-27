@@ -4,7 +4,7 @@ import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { withEnv } from "../test-utils/env.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadAurotronePlugins,
+  loadMaxPlugins,
   makePluginLoaderTempDir,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
@@ -40,14 +40,14 @@ describe("plugin compatibility snapshot notices", () => {
       },
     };
 
-    withEnv({ AUROTRONE_STATE_DIR: stateDir }, () => {
+    withEnv({ MAX_STATE_DIR: stateDir }, () => {
       useNoBundledPlugins();
       const params = { config };
 
       expect(buildPluginCompatibilitySnapshotNotices(params)).toStrictEqual([]);
       expect(fs.existsSync(runtimeMarker)).toBe(false);
 
-      const registry = loadAurotronePlugins(
+      const registry = loadMaxPlugins(
         buildPluginRuntimeLoadOptions(resolvePluginRuntimeLoadContext(params), { cache: false }),
       );
       expect(fs.existsSync(runtimeMarker)).toBe(true);

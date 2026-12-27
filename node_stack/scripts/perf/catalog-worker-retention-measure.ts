@@ -7,7 +7,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import workerThreads from "node:worker_threads";
-import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
+import { collectConfiguredModelRefs } from "@max/model-catalog-core/configured-model-refs";
 import { prepareModelCatalogWorkerContext } from "../../src/agents/prepared-model-catalog-fingerprints.js";
 
 const { values } = parseArgs({
@@ -83,24 +83,24 @@ const output = path.join(root, "workers");
 const env = {
   PATH: process.env.PATH,
   HOME: path.join(root, "home"),
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: path.join(root, "state"),
-  AUROTRONE_CONFIG_PATH: path.join(root, "config.json"),
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: path.join(root, "state"),
+  MAX_CONFIG_PATH: path.join(root, "config.json"),
   CODEX_HOME: path.join(root, "codex"),
   TMPDIR: path.join(root, "tmp"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
 };
-for (const dir of [output, env.HOME, env.AUROTRONE_STATE_DIR, env.CODEX_HOME, env.TMPDIR]) {
+for (const dir of [output, env.HOME, env.MAX_STATE_DIR, env.CODEX_HOME, env.TMPDIR]) {
   fs.mkdirSync(dir, { recursive: true });
 }
-Object.assign(process.env, env, { AUROTRONE_BENCH_RETAINED_WORKER_DIR: output });
+Object.assign(process.env, env, { MAX_BENCH_RETAINED_WORKER_DIR: output });
 if (idleSeconds > 0 || values["sample-allocation"]) {
-  process.env.AUROTRONE_BENCH_SAMPLE_ALLOCATION = "1";
+  process.env.MAX_BENCH_SAMPLE_ALLOCATION = "1";
 }
 if (values["owner-dir"]) {
-  process.env.AUROTRONE_BENCH_BASELINE_DIR = path.resolve(values["owner-dir"]);
+  process.env.MAX_BENCH_BASELINE_DIR = path.resolve(values["owner-dir"]);
 } else {
-  delete process.env.AUROTRONE_BENCH_BASELINE_DIR;
+  delete process.env.MAX_BENCH_BASELINE_DIR;
 }
 if (values["built-worker"]) {
   assert(!values["owner-dir"], "--built-worker requires a complete build, not a source overlay");
@@ -165,7 +165,7 @@ const pluginDir = path.join(root, "plugin");
 if (values["runtime-plugin"]) {
   fs.mkdirSync(pluginDir);
   fs.writeFileSync(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify({
       id: "catalog-retention-fixture",
       providers: [...providerIds, remoteProviderId],
@@ -192,7 +192,7 @@ if (values["runtime-plugin"]) {
   );
   fs.writeFileSync(
     path.join(pluginDir, "index.cjs"),
-    `${teamShaped ? 'const { getCachedLiveCatalogValue } = require("aurotrone/plugin-sdk/provider-catalog-shared");' : ""}
+    `${teamShaped ? 'const { getCachedLiveCatalogValue } = require("max/plugin-sdk/provider-catalog-shared");' : ""}
 module.exports = { id: "catalog-retention-fixture", register(api) {
     for (const provider of ${JSON.stringify(providerIds)}) {
       api.registerProvider({ id: provider, label: "Synthetic catalog", auth: [],
@@ -249,10 +249,10 @@ const config = {
   },
 };
 assert.equal(collectConfiguredModelRefs(config).length, 0);
-fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
+fs.writeFileSync(env.MAX_CONFIG_PATH, JSON.stringify(config));
 const inputs = Array.from({ length: workspaces }, (_, index) => {
   const agentId = `synthetic-${index}`;
-  const agentDir = path.join(env.AUROTRONE_STATE_DIR, "agents", agentId, "agent");
+  const agentDir = path.join(env.MAX_STATE_DIR, "agents", agentId, "agent");
   const workspaceDir = path.join(root, `workspace-${index}`);
   fs.mkdirSync(agentDir, { recursive: true });
   fs.mkdirSync(workspaceDir, { recursive: true });

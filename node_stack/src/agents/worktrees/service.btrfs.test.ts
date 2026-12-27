@@ -23,9 +23,9 @@ let service: ManagedWorktreeService;
 beforeEach(async () => {
   vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
   vi.stubEnv("GIT_ATTR_NOSYSTEM", "1");
-  root = tempDirs.make("aurotrone-btrfs-");
+  root = tempDirs.make("max-btrfs-");
   repo = await initializeRepository(root);
-  env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   backend = createCopyWorktreeBackend();
   vi.mocked(detectWorktreeFilesystemBackend).mockResolvedValue(backend);
   service = new ManagedWorktreeService({ env, getConfig: () => ({}) });

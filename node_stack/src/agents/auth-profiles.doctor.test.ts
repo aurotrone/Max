@@ -43,7 +43,7 @@ describe("formatAuthDoctorHint", () => {
     });
 
     expect(hint).toBe(
-      "Legacy Qwen Portal OAuth profiles are not refreshable. Re-authenticate with a current Qwen API key: aurotrone onboard --auth-choice qwen-api-key.",
+      "Legacy Qwen Portal OAuth profiles are not refreshable. Re-authenticate with a current Qwen API key: max onboard --auth-choice qwen-api-key.",
     );
     expect(withProviderRuntimePlugin).not.toHaveBeenCalled();
   });

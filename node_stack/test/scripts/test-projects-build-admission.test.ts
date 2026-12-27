@@ -67,7 +67,7 @@ const ordinaryQa = "extensions/qa-lab/src/gateway-child.test.ts";
 const qaRuntimeConsumers = listVitestRuntimeConsumerFiles([configPath("extension-qa")]);
 const patternFiles = createPatternFileHelper("plugin-build-selection-");
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const e2eTarget = "test/aurotrone-launcher-version.e2e.test.ts";
+const e2eTarget = "test/max-launcher-version.e2e.test.ts";
 const e2eConfig = configPath("e2e");
 let originalArgv: string[];
 let originalExitCode: typeof process.exitCode;
@@ -123,7 +123,7 @@ function expectPrivateQaPreparation() {
   expect(commands.prepare).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({
       args: ["scripts/prepare-vitest-runtime.mjs"],
-      env: expect.objectContaining({ AUROTRONE_BUILD_PRIVATE_QA: "1" }),
+      env: expect.objectContaining({ MAX_BUILD_PRIVATE_QA: "1" }),
     }),
   );
 }
@@ -188,11 +188,11 @@ async function assertSchedulerDrain({
 
 beforeEach(() => {
   const env = testRunnerFixtureEnv();
-  for (const name of ["CI", "GITHUB_ACTIONS", "AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE"]) {
+  for (const name of ["CI", "GITHUB_ACTIONS", "MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE"]) {
     vi.stubEnv(name, env[name]);
   }
   commands.prepare.mockReset().mockResolvedValue(0);
-  commands.prepareE2e.mockReset().mockResolvedValue({ AUROTRONE_E2E_USE_PREBUILT_DIST: "1" });
+  commands.prepareE2e.mockReset().mockResolvedValue({ MAX_E2E_USE_PREBUILT_DIST: "1" });
   commands.uiAssets.mockReset().mockReturnValue({ kind: "ready", indexPath: "fixture-index" });
   commands.sourceLoader.mockReset().mockResolvedValue(undefined);
   commands.runtimeBuildId = "fixture-runtime";
@@ -219,12 +219,12 @@ beforeEach(() => {
   originalExitCode = process.exitCode;
   process.exitCode = 0;
   stubEnv({
-    AUROTRONE_TEST_PROJECTS_PARALLEL: "",
-    AUROTRONE_BUILD_PRIVATE_QA: "",
-    AUROTRONE_E2E_SKIP_BUILD: "",
-    AUROTRONE_E2E_USE_PREBUILT_DIST: "",
-    AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY: "",
-    AUROTRONE_VITEST_INCLUDE_FILE: "",
+    MAX_TEST_PROJECTS_PARALLEL: "",
+    MAX_BUILD_PRIVATE_QA: "",
+    MAX_E2E_SKIP_BUILD: "",
+    MAX_E2E_USE_PREBUILT_DIST: "",
+    MAX_UI_E2E_SKIP_REAL_GATEWAY: "",
+    MAX_VITEST_INCLUDE_FILE: "",
   });
   terminal = createDeferred<unknown>();
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -365,7 +365,7 @@ syncFixtureBuiltinExports();\n`,
             const preload = path.join(root, "preload.mjs");
             const workerCompiler = createControlledWorkerCompiler(
               root,
-              testRunnerFixtureEnv({ AUROTRONE_EXTENSION_BATCH_PARALLEL: "2" }),
+              testRunnerFixtureEnv({ MAX_EXTENSION_BATCH_PARALLEL: "2" }),
               process.versions.bun ? "bun" : "node",
             );
             fs.writeFileSync(
@@ -503,7 +503,7 @@ describe("full-suite timing metadata", () => {
   );
 
   it("records inherited include selections without replacing whole-config history", async () => {
-    vi.stubEnv("AUROTRONE_TEST_PROJECTS_TIMINGS", "1");
+    vi.stubEnv("MAX_TEST_PROJECTS_TIMINGS", "1");
     const timings = await import("../../scripts/lib/vitest-shard-timings.mts");
     const actual = await vi.importActual<
       typeof import("../../scripts/lib/vitest-shard-timings.mts")
@@ -511,8 +511,8 @@ describe("full-suite timing metadata", () => {
     const { runTestProjects } = await import("../../scripts/test-projects-run.mts");
     const root = tempDirs.make("inherited-timing-");
     const timingFile = path.join(root, "timings.json");
-    vi.stubEnv("AUROTRONE_TEST_PROJECTS_TIMINGS_PATH", timingFile);
-    vi.stubEnv("AUROTRONE_VITEST_SHARD_NAME", "same-parent");
+    vi.stubEnv("MAX_TEST_PROJECTS_TIMINGS_PATH", timingFile);
+    vi.stubEnv("MAX_VITEST_SHARD_NAME", "same-parent");
     const config = configPath("tooling");
     actual.writeShardTimings([actual.createShardTimingSample({ config }, 999_999)], root);
     const writeTimings = vi
@@ -522,15 +522,15 @@ describe("full-suite timing metadata", () => {
     const files = ["test/scripts/run-with-env.test.ts", "test/scripts/run-node.test.ts"];
     for (const file of files) {
       const includeFile = patternFiles.writePatternFile("timing-include.json", [file]);
-      vi.stubEnv("AUROTRONE_VITEST_INCLUDE_FILE", includeFile);
+      vi.stubEnv("MAX_VITEST_INCLUDE_FILE", includeFile);
       await runTestProjects(noExit, [config]);
       expect(fs.existsSync(includeFile)).toBe(true);
-      expect(commands.reader.mock.lastCall?.[0].env.AUROTRONE_VITEST_INCLUDE_FILE).toBe(includeFile);
+      expect(commands.reader.mock.lastCall?.[0].env.MAX_VITEST_INCLUDE_FILE).toBe(includeFile);
     }
-    const inheritedFile = process.env.AUROTRONE_VITEST_INCLUDE_FILE;
+    const inheritedFile = process.env.MAX_VITEST_INCLUDE_FILE;
     fs.writeFileSync(inheritedFile!, "{}");
     await runTestProjects(noExit, [files[0]!]);
-    const inlineFile = commands.reader.mock.lastCall?.[0].env.AUROTRONE_VITEST_INCLUDE_FILE;
+    const inlineFile = commands.reader.mock.lastCall?.[0].env.MAX_VITEST_INCLUDE_FILE;
     expect(inlineFile).not.toBe(inheritedFile);
     expect(fs.existsSync(inheritedFile!)).toBe(true);
     expect(fs.existsSync(inlineFile)).toBe(false);
@@ -546,7 +546,7 @@ describe("full-suite timing metadata", () => {
     const stored = JSON.parse(fs.readFileSync(timingFile, "utf8")).configs;
     expect(stored[config].averageMs).toBe(999_999);
     expect(Object.keys(stored)).toHaveLength(4);
-    vi.stubEnv("AUROTRONE_VITEST_INCLUDE_FILE", "");
+    vi.stubEnv("MAX_VITEST_INCLUDE_FILE", "");
     const cliConfig = configPath("cli");
     await runTestProjects(noExit, [cliConfig]);
     expect(writeTimings.mock.lastCall?.[0]).toEqual([
@@ -562,10 +562,10 @@ describe("full-suite timing metadata", () => {
   ])(
     "carries chunk targets from the invocation environment (inherited=$inherited, maglev=$maglev)",
     async ({ inherited, maglev }) => {
-      vi.stubEnv("AUROTRONE_TEST_PROJECTS_PARALLEL", "2");
-      vi.stubEnv("AUROTRONE_VITEST_MAX_WORKERS", "1");
-      vi.stubEnv("AUROTRONE_VITEST_SHARD_NAME", "same-parent");
-      vi.stubEnv("AUROTRONE_VITEST_ENABLE_MAGLEV", maglev === "0" ? "1" : "0");
+      vi.stubEnv("MAX_TEST_PROJECTS_PARALLEL", "2");
+      vi.stubEnv("MAX_VITEST_MAX_WORKERS", "1");
+      vi.stubEnv("MAX_VITEST_SHARD_NAME", "same-parent");
+      vi.stubEnv("MAX_VITEST_ENABLE_MAGLEV", maglev === "0" ? "1" : "0");
       const planner = await import("../../scripts/test-projects.test-support.mts");
       const timings = await import("../../scripts/lib/vitest-shard-timings.mts");
       const { runTestProjects } = await import("../../scripts/test-projects-run.mts");
@@ -574,7 +574,7 @@ describe("full-suite timing metadata", () => {
         ? patternFiles.writePatternFile("chunk-include.json", [files[0]!])
         : undefined;
       if (includeFile) {
-        vi.stubEnv("AUROTRONE_VITEST_INCLUDE_FILE", includeFile);
+        vi.stubEnv("MAX_VITEST_INCLUDE_FILE", includeFile);
       }
       const config = configPath("tooling");
       vi.spyOn(planner, "buildFullSuiteVitestRunPlans").mockReturnValue(
@@ -585,7 +585,7 @@ describe("full-suite timing metadata", () => {
 
       await runTestProjects(noExit, [], {
         ...process.env,
-        AUROTRONE_VITEST_ENABLE_MAGLEV: maglev,
+        MAX_VITEST_ENABLE_MAGLEV: maglev,
       });
 
       expect(commands.reader).toHaveBeenCalledTimes(2);
@@ -606,11 +606,11 @@ describe("full-suite timing metadata", () => {
       );
       for (const input of launches) {
         if (includeFile) {
-          expect(input.env.AUROTRONE_VITEST_INCLUDE_FILE).toBe(includeFile);
+          expect(input.env.MAX_VITEST_INCLUDE_FILE).toBe(includeFile);
         } else {
-          expect(input.env.AUROTRONE_VITEST_INCLUDE_FILE).toBeFalsy();
+          expect(input.env.MAX_VITEST_INCLUDE_FILE).toBeFalsy();
         }
-        expect(input.env.AUROTRONE_VITEST_MAX_WORKERS).toBe("1");
+        expect(input.env.MAX_VITEST_MAX_WORKERS).toBe("1");
       }
       expect(writeTimings).toHaveBeenCalledTimes(1);
       const samples = writeTimings.mock.calls[0]?.[0] ?? [];
@@ -644,11 +644,11 @@ describe("packed config continuation", () => {
     );
     stubEnv({
       CI: scenario.ci ?? "1",
-      AUROTRONE_TEST_PROJECTS_PARALLEL: "1",
-      AUROTRONE_VITEST_SHARD_NAME: "serial-fixture",
-      AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT: "",
-      AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: "",
-      AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: scenario.optIn ?? "",
+      MAX_TEST_PROJECTS_PARALLEL: "1",
+      MAX_VITEST_SHARD_NAME: "serial-fixture",
+      MAX_VITEST_FS_MODULE_CACHE_ROOT: "",
+      MAX_VITEST_FS_MODULE_CACHE_PATH: "",
+      MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: scenario.optIn ?? "",
     });
     const { runTestProjects } = await import("../../scripts/test-projects-run.mts");
     const selected: string[] = [];
@@ -702,7 +702,7 @@ describe("empty changed selection", () => {
     const { runTestProjects } = await import("../../scripts/test-projects-run.mts");
     await runTestProjects(noExit, ["--changed", "origin/main"], {
       ...testRunnerFixtureEnv(),
-      AUROTRONE_TEST_CHANGED_BROAD: "0",
+      MAX_TEST_CHANGED_BROAD: "0",
     });
     expect(changedPaths).toHaveBeenCalledTimes(1);
     expect(commands.reader).not.toHaveBeenCalled();
@@ -710,7 +710,7 @@ describe("empty changed selection", () => {
     if (paths.length > 0) {
       expect(console.error).toHaveBeenCalledWith("[test]   unknown/file.txt");
       expect(console.error).toHaveBeenCalledWith(
-        "[test] run `AUROTRONE_TEST_CHANGED_BROAD=1 pnpm test:changed` for broad coverage.",
+        "[test] run `MAX_TEST_CHANGED_BROAD=1 pnpm test:changed` for broad coverage.",
       );
     }
     expect(process.exitCode).toBe(0);
@@ -729,10 +729,10 @@ describe("automatic exact-target admission", () => {
     stubEnv({
       CI: "1",
       GITHUB_ACTIONS: "",
-      AUROTRONE_TEST_PROJECTS_SERIAL: "",
-      AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT: "",
-      AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: "",
-      AUROTRONE_VITEST_MAX_WORKERS: "2",
+      MAX_TEST_PROJECTS_SERIAL: "",
+      MAX_VITEST_FS_MODULE_CACHE_ROOT: "",
+      MAX_VITEST_FS_MODULE_CACHE_PATH: "",
+      MAX_VITEST_MAX_WORKERS: "2",
     });
     vi.spyOn(os, "availableParallelism").mockReturnValue(8);
     vi.spyOn(os, "totalmem").mockReturnValue(24 * 1024 ** 3);
@@ -761,15 +761,15 @@ describe("automatic exact-target admission", () => {
     "preserves resolved specs and policy for %j",
     async ({ ci, cpus, parallel, serial, portable, callerLeaf, args, changed, expected }) => {
       vi.stubEnv("CI", ci ?? "1");
-      vi.stubEnv("AUROTRONE_TEST_PROJECTS_PARALLEL", parallel ?? "");
-      vi.stubEnv("AUROTRONE_TEST_PROJECTS_SERIAL", serial ?? "");
+      vi.stubEnv("MAX_TEST_PROJECTS_PARALLEL", parallel ?? "");
+      vi.stubEnv("MAX_TEST_PROJECTS_SERIAL", serial ?? "");
       if (portable) {
         vi.spyOn(process, "platform", "get").mockReturnValue("win32");
       }
       if (callerLeaf) {
         const root = tempDirs.make("caller-cache-");
-        vi.stubEnv("AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT", root);
-        vi.stubEnv("AUROTRONE_VITEST_FS_MODULE_CACHE_PATH", path.join(root, "leaf"));
+        vi.stubEnv("MAX_VITEST_FS_MODULE_CACHE_ROOT", root);
+        vi.stubEnv("MAX_VITEST_FS_MODULE_CACHE_PATH", path.join(root, "leaf"));
       }
       vi.mocked(os.availableParallelism).mockReturnValue(cpus ?? 8);
       vi.mocked(os.totalmem).mockReturnValue(24 * 1024 ** 3);
@@ -787,10 +787,10 @@ describe("automatic exact-target admission", () => {
       commands.reader.mockImplementation(({ env, pnpmArgs }) => {
         selections.push({
           config: pnpmArgs[pnpmArgs.indexOf("--config") + 1],
-          include: env.AUROTRONE_VITEST_INCLUDE_FILE
-            ? JSON.parse(fs.readFileSync(env.AUROTRONE_VITEST_INCLUDE_FILE, "utf8"))
+          include: env.MAX_VITEST_INCLUDE_FILE
+            ? JSON.parse(fs.readFileSync(env.MAX_VITEST_INCLUDE_FILE, "utf8"))
             : null,
-          workers: env.AUROTRONE_VITEST_MAX_WORKERS,
+          workers: env.MAX_VITEST_MAX_WORKERS,
         });
         active += 1;
         peak = Math.max(peak, active);
@@ -852,8 +852,8 @@ describe("automatic exact-target admission", () => {
       if (mode === "local full suite") {
         vi.stubEnv("CI", "");
         vi.stubEnv("GITHUB_ACTIONS", "");
-        vi.stubEnv("AUROTRONE_VITEST_MAX_WORKERS", "");
-        vi.stubEnv("AUROTRONE_TEST_WORKERS", "");
+        vi.stubEnv("MAX_VITEST_MAX_WORKERS", "");
+        vi.stubEnv("MAX_TEST_WORKERS", "");
       }
       const gatewayFile =
         mode === "automatic"
@@ -871,7 +871,7 @@ describe("automatic exact-target admission", () => {
         planner.buildVitestRunPlans([...barrierFiles, ...outputArgs]).map(({ config }) => config),
       ).toEqual(configs);
       if (mode !== "automatic") {
-        vi.stubEnv("AUROTRONE_TEST_PROJECTS_PARALLEL", "3");
+        vi.stubEnv("MAX_TEST_PROJECTS_PARALLEL", "3");
         vi.spyOn(planner, "orderFullSuiteSpecsForParallelRun").mockImplementation((specs) => specs);
       }
       if (mode.endsWith("full suite")) {
@@ -889,7 +889,7 @@ describe("automatic exact-target admission", () => {
         const index = configs.indexOf(config);
         expect(index).toBeGreaterThanOrEqual(0);
         if (mode === "local full suite") {
-          expect(env.AUROTRONE_VITEST_MAX_WORKERS).toBe(index === 1 ? "3" : "1");
+          expect(env.MAX_VITEST_MAX_WORKERS).toBe(index === 1 ? "3" : "1");
         }
         selected.push(config);
         events.push(`start:${index}`);
@@ -966,15 +966,15 @@ describe("automatic exact-target admission", () => {
 
 describe("cache lease completion", () => {
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT", "");
-    vi.stubEnv("AUROTRONE_VITEST_FS_MODULE_CACHE_PATH", "");
+    vi.stubEnv("MAX_VITEST_FS_MODULE_CACHE_ROOT", "");
+    vi.stubEnv("MAX_VITEST_FS_MODULE_CACHE_PATH", "");
   });
 
   it.each(["linux", "win32"] as const)(
     "preserves %s policy after an unverified preflight completion",
     async (platform) => {
       vi.spyOn(process, "platform", "get").mockReturnValue(platform);
-      vi.stubEnv("AUROTRONE_TEST_PROJECTS_PARALLEL", "2");
+      vi.stubEnv("MAX_TEST_PROJECTS_PARALLEL", "2");
       const { runTestProjects } = await import("../../scripts/test-projects-run.mts");
       let preflights = 0;
       let attempts = 0;
@@ -1013,7 +1013,7 @@ describe("cache lease completion", () => {
     "fails on the first no-output timeout without retrying (signal=$signal, code=$code)",
     async ({ signal, code }) => {
       vi.stubEnv("CI", "true");
-      vi.stubEnv("AUROTRONE_VITEST_NO_OUTPUT_RETRY", "1");
+      vi.stubEnv("MAX_VITEST_NO_OUTPUT_RETRY", "1");
       const { runTestProjects } = await import("../../scripts/test-projects-run.mts");
       const exitBySignal = vi.fn(async () => {});
       commands.reader
@@ -1043,8 +1043,8 @@ describe("cache lease completion", () => {
     async ({ platform, concurrency }) => {
       vi.spyOn(process, "platform", "get").mockReturnValue(platform);
       const cacheRoot = tempDirs.make("cache-policy-");
-      vi.stubEnv("AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT", cacheRoot);
-      vi.stubEnv("AUROTRONE_TEST_PROJECTS_PARALLEL", String(concurrency));
+      vi.stubEnv("MAX_VITEST_FS_MODULE_CACHE_ROOT", cacheRoot);
+      vi.stubEnv("MAX_TEST_PROJECTS_PARALLEL", String(concurrency));
       const planner = await import("../../scripts/test-projects.test-support.mts");
       const { runTestProjects } = await import("../../scripts/test-projects-run.mts");
       if (concurrency === 1) {
@@ -1066,7 +1066,7 @@ describe("cache lease completion", () => {
       let attempts = 0;
       const joined = { code: 0, signal: null, groupJoined: platform !== "win32" };
       commands.reader.mockImplementation(({ env, pnpmArgs }) => {
-        const cache = env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH;
+        const cache = env.MAX_VITEST_FS_MODULE_CACHE_PATH;
         paths.push(cache);
         let completion;
         if (pnpmArgs.includes("scripts/ensure-playwright-chromium.mts")) {
@@ -1155,12 +1155,12 @@ describe("cache lease completion", () => {
       ];
       vi.stubEnv("CI", scope === "local" ? "" : "1");
       vi.stubEnv("GITHUB_ACTIONS", "");
-      vi.stubEnv("AUROTRONE_VITEST_SHARD_NAME", scope === "local" ? "" : "selected-envelope");
-      vi.stubEnv("AUROTRONE_TEST_PROJECTS_PARALLEL", "2");
-      vi.stubEnv("AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE", "");
+      vi.stubEnv("MAX_VITEST_SHARD_NAME", scope === "local" ? "" : "selected-envelope");
+      vi.stubEnv("MAX_TEST_PROJECTS_PARALLEL", "2");
+      vi.stubEnv("MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE", "");
       if (focused) {
         vi.stubEnv(
-          "AUROTRONE_VITEST_INCLUDE_FILE",
+          "MAX_VITEST_INCLUDE_FILE",
           patternFiles.writePatternFile("focused-ci.json", files),
         );
       }
@@ -1195,7 +1195,7 @@ describe("cache lease completion", () => {
         observe: ({ env, pnpmArgs }) => {
           if (focused) {
             expect(pnpmArgs[pnpmArgs.indexOf("--config") + 1]).toBe(databaseConfig);
-            const includeFile = env.AUROTRONE_VITEST_INCLUDE_FILE;
+            const includeFile = env.MAX_VITEST_INCLUDE_FILE;
             assert(includeFile, "Expected focused Vitest selection file");
             selections.push(JSON.parse(fs.readFileSync(includeFile, "utf8")));
           }
@@ -1243,7 +1243,7 @@ describe("test-projects build admission", () => {
   const mockUiTarget = "ui/src/e2e/chat-code-block-fences.e2e.test.ts";
 
   it("builds missing Control UI assets without rebuilding the prebuilt QA Gateway", async () => {
-    vi.stubEnv("AUROTRONE_E2E_USE_PREBUILT_DIST", "1");
+    vi.stubEnv("MAX_E2E_USE_PREBUILT_DIST", "1");
     commands.uiAssets.mockReturnValueOnce({ kind: "missing-index", indexPath: null });
     await start(["ui/src/e2e/chat-reconnect-continuity.real-gateway.e2e.test.ts"]);
     await expectPassed();
@@ -1276,12 +1276,12 @@ describe("test-projects build admission", () => {
       await Promise.race([runtime.started, entry]);
       expect(commands.uiAssets).not.toHaveBeenCalled();
       expect(commands.reader).not.toHaveBeenCalled();
-      runtime.resolve({ AUROTRONE_E2E_USE_PREBUILT_DIST: "1" });
+      runtime.resolve({ MAX_E2E_USE_PREBUILT_DIST: "1" });
       await Promise.race([ui.started, entry]);
       expect(commands.reader).not.toHaveBeenCalled();
       expect(commands.prepare.mock.lastCall?.[0].args).toEqual(uiBuildArgs);
     } finally {
-      runtime.resolve({ AUROTRONE_E2E_USE_PREBUILT_DIST: "1" });
+      runtime.resolve({ MAX_E2E_USE_PREBUILT_DIST: "1" });
       ui.resolve(0);
       await entry;
     }
@@ -1294,9 +1294,9 @@ describe("test-projects build admission", () => {
     async (state) => {
       const target = "test/e2e/line-doctor-group-allowlist.built-cli.e2e.test.ts";
       commands.runtimeBuildInfoPresent = false;
-      commands.prepareE2e.mockResolvedValue({ AUROTRONE_E2E_USE_PREBUILT_DIST: "1" });
+      commands.prepareE2e.mockResolvedValue({ MAX_E2E_USE_PREBUILT_DIST: "1" });
       if (state === "skip") {
-        vi.stubEnv("AUROTRONE_E2E_SKIP_BUILD", "1");
+        vi.stubEnv("MAX_E2E_SKIP_BUILD", "1");
       } else if (state !== "ready") {
         commands.uiAssets.mockReturnValueOnce({ kind: "missing-index", indexPath: null });
       }
@@ -1311,7 +1311,7 @@ describe("test-projects build admission", () => {
       expect(commands.prepare).toHaveBeenCalledTimes(["missing", "failed"].includes(state) ? 1 : 0);
       if (state === "missing") {
         expect(
-          commands.prepare.mock.lastCall?.[0].env.AUROTRONE_CONTROL_UI_BUILD_ID,
+          commands.prepare.mock.lastCall?.[0].env.MAX_CONTROL_UI_BUILD_ID,
         ).toBeUndefined();
       }
       expect(commands.reader).toHaveBeenCalledTimes(state === "failed" ? 0 : 1);
@@ -1343,7 +1343,7 @@ describe("test-projects build admission", () => {
         expect(commands.reader).not.toHaveBeenCalled();
         expect(commands.uiAssets).not.toHaveBeenCalled();
         commands.runtimeBuildId = "rebuilt-runtime";
-        runtime.resolve(mixed ? { AUROTRONE_E2E_USE_PREBUILT_DIST: "1" } : 0);
+        runtime.resolve(mixed ? { MAX_E2E_USE_PREBUILT_DIST: "1" } : 0);
         await Promise.race([ui.started, entry]);
         expect(commands.reader).not.toHaveBeenCalled();
         expect(commands.prepare.mock.lastCall?.[0]).toMatchObject({
@@ -1353,9 +1353,9 @@ describe("test-projects build admission", () => {
           path.resolve("dist/control-ui"),
           "rebuilt-runtime",
         );
-        assetBuildId = commands.prepare.mock.lastCall?.[0].env.AUROTRONE_CONTROL_UI_BUILD_ID;
+        assetBuildId = commands.prepare.mock.lastCall?.[0].env.MAX_CONTROL_UI_BUILD_ID;
       } finally {
-        runtime.resolve(mixed ? { AUROTRONE_E2E_USE_PREBUILT_DIST: "1" } : 0);
+        runtime.resolve(mixed ? { MAX_E2E_USE_PREBUILT_DIST: "1" } : 0);
         ui?.resolve(0);
         await entry;
       }
@@ -1445,14 +1445,14 @@ describe("test-projects build admission", () => {
       build: false,
     },
     ...[
-      "AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY",
-      "AUROTRONE_E2E_SKIP_BUILD",
-      "AUROTRONE_E2E_USE_PREBUILT_DIST",
+      "MAX_UI_E2E_SKIP_REAL_GATEWAY",
+      "MAX_E2E_SKIP_BUILD",
+      "MAX_E2E_USE_PREBUILT_DIST",
     ].map((flag) => ({ args: [avatarTarget], flag, build: false })),
   ])("prepares only selected Gateway assets: %j", async ({ args, include, build, flag }) => {
     if (include) {
       vi.stubEnv(
-        "AUROTRONE_VITEST_INCLUDE_FILE",
+        "MAX_VITEST_INCLUDE_FILE",
         patternFiles.writePatternFile("ui-include.json", include),
       );
     }
@@ -1465,11 +1465,11 @@ describe("test-projects build admission", () => {
     if (build) {
       expect(commands.prepare.mock.lastCall?.[0]).toMatchObject({
         args: currentRuntimeArgs,
-        env: expect.objectContaining({ AUROTRONE_BUILD_PRIVATE_QA: "1" }),
+        env: expect.objectContaining({ MAX_BUILD_PRIVATE_QA: "1" }),
       });
     }
     expect(commands.uiAssets).toHaveBeenCalledTimes(
-      build || flag === "AUROTRONE_E2E_USE_PREBUILT_DIST" ? 1 : 0,
+      build || flag === "MAX_E2E_USE_PREBUILT_DIST" ? 1 : 0,
     );
     expect(
       commands.prepare.mock.calls.some(([command]) => command.args[0] === "scripts/ui.js"),
@@ -1507,7 +1507,7 @@ describe("test-projects build admission", () => {
         ? { bytes: fs.readFileSync(borrowed), stat: fs.statSync(borrowed) }
         : undefined;
       if (borrowed) {
-        vi.stubEnv("AUROTRONE_VITEST_INCLUDE_FILE", borrowed);
+        vi.stubEnv("MAX_VITEST_INCLUDE_FILE", borrowed);
       }
       const selected: unknown[] = [];
       commands.reader.mockImplementation(({ env, pnpmArgs }) => {
@@ -1550,7 +1550,7 @@ describe("test-projects build admission", () => {
           ino: original.stat.ino,
           mtimeMs: original.stat.mtimeMs,
         });
-        const readerInclude = commands.reader.mock.calls[0]![0].env.AUROTRONE_VITEST_INCLUDE_FILE;
+        const readerInclude = commands.reader.mock.calls[0]![0].env.MAX_VITEST_INCLUDE_FILE;
         if (args[0] === toolingConfig || args[0] === infraConfig) {
           expect(readerInclude).toBe(borrowed);
         } else {
@@ -1606,16 +1606,16 @@ describe("test-projects build admission", () => {
     "keeps %s on native Vite cache with scheduled transforms",
     async (command) => {
       vi.stubEnv("CI", "1");
-      vi.stubEnv("AUROTRONE_VITEST_FS_MODULE_CACHE", "1");
-      vi.stubEnv("AUROTRONE_VITEST_FS_MODULE_CACHE_PATH", "");
-      vi.stubEnv("AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT", tempDirs.make("native-subcommand-"));
-      vi.stubEnv("AUROTRONE_VITEST_OBSERVATION_DIR", "");
+      vi.stubEnv("MAX_VITEST_FS_MODULE_CACHE", "1");
+      vi.stubEnv("MAX_VITEST_FS_MODULE_CACHE_PATH", "");
+      vi.stubEnv("MAX_VITEST_FS_MODULE_CACHE_ROOT", tempDirs.make("native-subcommand-"));
+      vi.stubEnv("MAX_VITEST_OBSERVATION_DIR", "");
       await start([configPath("unit-fast"), "--", command]);
       await expectPassed();
       expect(commands.reader).toHaveBeenCalledOnce();
       const env = commands.reader.mock.calls[0]![0].env;
-      expect(env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR).toBeUndefined();
-      expect(env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH).toContain(`${path.sep}slots${path.sep}`);
+      expect(env.MAX_VITEST_OBSERVATION_CACHE_DIR).toBeUndefined();
+      expect(env.MAX_VITEST_FS_MODULE_CACHE_PATH).toContain(`${path.sep}slots${path.sep}`);
     },
   );
 
@@ -1623,15 +1623,15 @@ describe("test-projects build admission", () => {
     "keeps native cache clearing outside scheduler capture state: %j",
     async (recordingArgs) => {
       vi.stubEnv("CI", "1");
-      vi.stubEnv("AUROTRONE_VITEST_FS_MODULE_CACHE", "1");
-      vi.stubEnv("AUROTRONE_VITEST_FS_MODULE_CACHE_PATH", "");
-      vi.stubEnv("AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT", tempDirs.make("native-cache-control-"));
-      vi.stubEnv("AUROTRONE_VITEST_OBSERVATION_DIR", "");
+      vi.stubEnv("MAX_VITEST_FS_MODULE_CACHE", "1");
+      vi.stubEnv("MAX_VITEST_FS_MODULE_CACHE_PATH", "");
+      vi.stubEnv("MAX_VITEST_FS_MODULE_CACHE_ROOT", tempDirs.make("native-cache-control-"));
+      vi.stubEnv("MAX_VITEST_OBSERVATION_DIR", "");
       await start([configPath("unit-fast"), "--", "--clearCache", ...recordingArgs]);
       await terminal.promise;
       expect(commands.reader).toHaveBeenCalledOnce();
       expect(
-        commands.reader.mock.calls[0]![0].env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR,
+        commands.reader.mock.calls[0]![0].env.MAX_VITEST_OBSERVATION_CACHE_DIR,
       ).toBeUndefined();
     },
   );
@@ -1665,7 +1665,7 @@ describe("test-projects build admission", () => {
     { parallel: false, outcome: "throw", e2e: false },
     { parallel: false, outcome: "throw", e2e: true },
   ])("admits readers only after successful preparation: %j", async ({ parallel, outcome, e2e }) => {
-    vi.stubEnv("AUROTRONE_TEST_PROJECTS_PARALLEL", parallel ? "2" : "");
+    vi.stubEnv("MAX_TEST_PROJECTS_PARALLEL", parallel ? "2" : "");
     const preparation = createPreparationGate<number | NodeJS.ProcessEnv>(
       e2e ? commands.prepareE2e : commands.prepare,
     );
@@ -1710,10 +1710,10 @@ describe("test-projects build admission", () => {
     expect(process.exitCode).toBe(outcome === "success" ? 0 : outcome === "exit" ? 7 : 2);
   });
 
-  it.each(["", "AUROTRONE_E2E_SKIP_BUILD", "AUROTRONE_E2E_USE_PREBUILT_DIST"])(
+  it.each(["", "MAX_E2E_SKIP_BUILD", "MAX_E2E_USE_PREBUILT_DIST"])(
     "coalesces mixed E2E preparation and preserves prebuilt ownership (flag=%s)",
     async (flag) => {
-      vi.stubEnv("AUROTRONE_TEST_PROJECTS_PARALLEL", flag ? "" : "2");
+      vi.stubEnv("MAX_TEST_PROJECTS_PARALLEL", flag ? "" : "2");
       if (flag) {
         vi.stubEnv(flag, "1");
       }
@@ -1729,7 +1729,7 @@ describe("test-projects build admission", () => {
         expect(commands.prepare).not.toHaveBeenCalled();
         expect(commands.reader).not.toHaveBeenCalled();
       } finally {
-        preparation.resolve(flag ? {} : { AUROTRONE_E2E_USE_PREBUILT_DIST: "1" });
+        preparation.resolve(flag ? {} : { MAX_E2E_USE_PREBUILT_DIST: "1" });
         await entry;
       }
       await expectPassed(/^\[test\] passed 3 Vitest shards/u);
@@ -1741,7 +1741,7 @@ describe("test-projects build admission", () => {
       expect(commands.prepare).not.toHaveBeenCalled();
       expect(commands.reader).toHaveBeenCalledTimes(3);
       for (const [options] of commands.reader.mock.calls) {
-        expect(options.env[flag || "AUROTRONE_E2E_USE_PREBUILT_DIST"]).toBe(
+        expect(options.env[flag || "MAX_E2E_USE_PREBUILT_DIST"]).toBe(
           flag || options.pnpmArgs.includes(e2eConfig) ? "1" : "",
         );
       }
@@ -1772,7 +1772,7 @@ describe("plugin batch build admission", () => {
       const preparation = createPreparationGate<number>(commands.prepare);
       const reader = vi.fn().mockResolvedValue(0);
       const running = runExtensionBatchPlan(batch, {
-        env: { AUROTRONE_EXTENSION_BATCH_PARALLEL: parallel },
+        env: { MAX_EXTENSION_BATCH_PARALLEL: parallel },
         runGroup: reader,
       });
       const checked =
@@ -1846,7 +1846,7 @@ describe("plugin batch build admission", () => {
         await import("../../scripts/lib/extension-test-plan.mts");
       const { runExtensionBatchPlan } = await import("../../scripts/test-extension-batch-run.mts");
       const env = include
-        ? { AUROTRONE_VITEST_INCLUDE_FILE: patternFiles.writePatternFile("include.json", include) }
+        ? { MAX_VITEST_INCLUDE_FILE: patternFiles.writePatternFile("include.json", include) }
         : {};
       const reader = vi
         .fn<(params: VitestBatchRunParams) => Promise<number>>()

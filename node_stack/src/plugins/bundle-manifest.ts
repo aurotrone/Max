@@ -2,8 +2,8 @@ import path from "node:path";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueSingleOrTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeUniqueSingleOrTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { validatePluginRecommendedPrompts } from "../../packages/plugin-package-contract/src/index.js";
 import { matchRootFileOpenFailure } from "../infra/boundary-file-read.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -33,7 +33,7 @@ export const BUNDLE_MANIFEST_PATHS: Readonly<Record<PluginBundleFormat, string>>
   codex: CODEX_BUNDLE_MANIFEST_RELATIVE_PATH,
   cursor: CURSOR_BUNDLE_MANIFEST_RELATIVE_PATH,
 };
-const AGENT_BUNDLE_EXTENSION_NAMESPACE = "ai.aurotrone";
+const AGENT_BUNDLE_EXTENSION_NAMESPACE = "ai.max";
 const AGENT_BUNDLE_MANIFEST_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
 const MAX_AGENT_BUNDLE_MANIFEST_BYTES = 256 * 1024;
 const log = createSubsystemLogger("plugins/bundle-manifest");
@@ -220,17 +220,17 @@ function resolveAgentActivation(
     log.warn(`ignoring Agent Plugins extensions in ${manifestPath}: expected an object`);
     return undefined;
   }
-  const aurotroneExtension = raw.extensions[AGENT_BUNDLE_EXTENSION_NAMESPACE];
-  if (aurotroneExtension === undefined) {
+  const maxExtension = raw.extensions[AGENT_BUNDLE_EXTENSION_NAMESPACE];
+  if (maxExtension === undefined) {
     return undefined;
   }
-  if (!isRecord(aurotroneExtension)) {
+  if (!isRecord(maxExtension)) {
     log.warn(
       `ignoring Agent Plugins ${AGENT_BUNDLE_EXTENSION_NAMESPACE} extension in ${manifestPath}: expected an object`,
     );
     return undefined;
   }
-  return normalizeManifestActivation(aurotroneExtension.activation);
+  return normalizeManifestActivation(maxExtension.activation);
 }
 
 export function loadBundleManifest(params: {

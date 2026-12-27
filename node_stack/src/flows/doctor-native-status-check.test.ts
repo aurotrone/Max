@@ -8,16 +8,16 @@ const { fsStatus, procStatus, guard, reaperSupported } = vi.hoisted(() => ({
   guard: vi.fn(),
   reaperSupported: vi.fn(),
 }));
-vi.mock("@aurotrone/fs-safe", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/fs-safe")>()),
+vi.mock("@max/fs-safe", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/fs-safe")>()),
   getFsSafeNativeStatus: fsStatus,
 }));
-vi.mock("@aurotrone/proc-safe", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/proc-safe")>()),
+vi.mock("@max/proc-safe", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/proc-safe")>()),
   getProcSafeNativeStatus: procStatus,
 }));
-vi.mock("@aurotrone/proc-safe/reaper", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/proc-safe/reaper")>()),
+vi.mock("@max/proc-safe/reaper", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/proc-safe/reaper")>()),
   isSupported: reaperSupported,
 }));
 vi.mock("../infra/windows-appcontainer-spawn.js", async (importOriginal) => ({
@@ -70,7 +70,7 @@ it.each([
     severity: disabled ? "info" : "warning",
     message: `${library}: ${reason}${linuxFailure ? " (glibc 2.28)" : ""}`,
     fixHint: linuxFailure
-      ? expect.stringMatching(/^Library.*\/proc\/.*driver exits.*aurotrone update repair/)
+      ? expect.stringMatching(/^Library.*\/proc\/.*driver exits.*max update repair/)
       : "Library guidance.",
   });
 });
@@ -99,7 +99,7 @@ it.each([
       /native child reaping is unavailable; supervised service-child commands may fail before launch$/,
     ),
     fixHint: expect.stringContaining(
-      "Restore a compatible native process helper and rerun `aurotrone doctor` before retrying service-child commands.",
+      "Restore a compatible native process helper and rerun `max doctor` before retrying service-child commands.",
     ),
   });
   expect(`${finding?.message} ${finding?.fixHint}`).not.toMatch(
@@ -107,7 +107,7 @@ it.each([
   );
   if (reason === "load-failed") {
     expect(finding?.message).toContain("glibc 2.28");
-    expect(finding?.fixHint).toMatch(/\/proc\/.*driver exits.*aurotrone update repair/);
+    expect(finding?.fixHint).toMatch(/\/proc\/.*driver exits.*max update repair/);
   }
 });
 it("reports the named AppContainer failure and its remedy", async () => {

@@ -19,27 +19,27 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), "codex-doctor-upgrade-"));
 try {
   const prefix = path.join(root, "prefix");
   const state = path.join(root, "state");
-  const config = path.join(state, "aurotrone.json");
-  const cli = path.join(prefix, "bin/aurotrone");
+  const config = path.join(state, "max.json");
+  const cli = path.join(prefix, "bin/max");
   const env = {
     HOME: root,
     PATH: path.dirname(cli) + path.delimiter + process.env.PATH,
     CI: "true",
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: config,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: config,
     npm_config_prefix: prefix,
   };
   const run = (bin, args, commandEnv = env) =>
     execFileSync(bin, args, { cwd: root, env: commandEnv, stdio: "inherit" });
-  run("npm", ["install", "-g", "--no-audit", "--no-fund", "aurotrone@" + baseline]);
+  run("npm", ["install", "-g", "--no-audit", "--no-fund", "max@" + baseline]);
   run(cli, ["config", "set", "gateway.mode", "local"]);
-  const packageRoot = path.join(prefix, "lib/node_modules/aurotrone");
+  const packageRoot = path.join(prefix, "lib/node_modules/max");
   execFileSync(
     process.execPath,
     [
       "--input-type=module",
       "-e",
-      `import { upsertAuthProfile } from "aurotrone/plugin-sdk/provider-auth";
+      `import { upsertAuthProfile } from "max/plugin-sdk/provider-auth";
      upsertAuthProfile({ profileId: "openai-codex:test", credential: {
        type: "oauth", provider: "openai-codex", access: "test-access", refresh: "test-refresh",
        expires: Date.UTC(2036, 0, 1), accountId: "test-account"

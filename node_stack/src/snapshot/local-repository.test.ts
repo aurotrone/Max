@@ -2,14 +2,14 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import * as directoryDurability from "@aurotrone/fs-safe/durability";
+import * as directoryDurability from "@max/fs-safe/durability";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockLargeDirectoryId } from "../../test/helpers/fs-large-directory-id.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { runExec } from "../process/exec.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../state/aurotrone-agent-schema-v25.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db.js";
+import { MAX_AGENT_SCHEMA_V25_SQL } from "../state/max-agent-schema-v25.test-support.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
 import {
   createAgentDatabase,
   createGlobalDatabase,
@@ -49,8 +49,8 @@ const durabilityTestState = vi.hoisted(() => ({
     | undefined,
 }));
 
-vi.mock("@aurotrone/fs-safe/durability", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/durability")>();
+vi.mock("@max/fs-safe/durability", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/durability")>();
   return {
     ...actual,
     pinDirectory: async (...args: Parameters<typeof actual.pinDirectory>) => {
@@ -714,7 +714,7 @@ describe("local SQLite snapshot repository", () => {
 
   it("sanitizes transient global rows and enforces the global owner", async () => {
     const tempDir = await createTempDir();
-    const sourcePath = path.join(tempDir, "aurotrone.sqlite");
+    const sourcePath = path.join(tempDir, "max.sqlite");
     const repositoryPath = path.join(tempDir, "snapshots");
     createGlobalDatabase(sourcePath);
     seedGlobalPluginBlobSnapshotFixtures(sourcePath);
@@ -747,7 +747,7 @@ describe("local SQLite snapshot repository", () => {
     const wrongRolePath = path.join(tempDir, "wrong-role.sqlite");
     createAgentDatabase(wrongRolePath, "main");
     withDatabase(wrongRolePath, (database) => {
-      database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION};`);
+      database.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION};`);
     });
     await expect(
       provider.create({ path: wrongRolePath, identity: { role: "global" } }),
@@ -756,7 +756,7 @@ describe("local SQLite snapshot repository", () => {
 
   it("enforces the exact agent owner and canonical agent id", async () => {
     const tempDir = await createTempDir();
-    const sourcePath = path.join(tempDir, "aurotrone-agent.sqlite");
+    const sourcePath = path.join(tempDir, "max-agent.sqlite");
     const repositoryPath = path.join(tempDir, "snapshots");
     createAgentDatabase(sourcePath, "worker-1");
     const provider = createLocalSqliteSnapshotProvider({ repositoryPath });
@@ -769,7 +769,7 @@ describe("local SQLite snapshot repository", () => {
         database: {
           role: "agent",
           agentId: "worker-1",
-          userVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+          userVersion: MAX_AGENT_SCHEMA_VERSION,
         },
       },
     });
@@ -1049,8 +1049,8 @@ it.runIf(process.platform !== "win32")("pins paths during symlink swaps", async 
 });
 
 it.each([
-  ["global", AUROTRONE_STATE_SCHEMA_VERSION, 20],
-  ["agent", AUROTRONE_AGENT_SCHEMA_VERSION, 25],
+  ["global", MAX_STATE_SCHEMA_VERSION, 20],
+  ["agent", MAX_AGENT_SCHEMA_VERSION, 25],
 ] as const)(
   "verifies and restores a previous-schema %s snapshot without migrating its bytes",
   async (role, currentVersion, previousVersion) => {
@@ -1078,7 +1078,7 @@ it.each([
           ALTER TABLE delivery_queue_entries DROP COLUMN retention_max_age_ms;
           ALTER TABLE delivery_queue_entries DROP COLUMN retention_max_entries;
         `
-        : AUROTRONE_AGENT_SCHEMA_V25_SQL;
+        : MAX_AGENT_SCHEMA_V25_SQL;
     withDatabase(source, (db) => {
       db.exec(`${historicalSchema}\nPRAGMA user_version = ${previousVersion};`);
       db.prepare(`INSERT INTO schema_meta

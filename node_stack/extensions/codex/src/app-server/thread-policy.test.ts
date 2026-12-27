@@ -77,7 +77,7 @@ describe("native thread policy refresh", () => {
         await update;
         expect(request.method).toBe("thread/inject_items");
         const text = request.params.items[0].content[0].text;
-        expect(text).toContain("legacy unframed Aurotrone generic policy");
+        expect(text).toContain("legacy unframed Max generic policy");
         expect(text).toContain("Omitted rules are withdrawn; an empty block withdraws that policy");
         expect(text).toContain(
           "Independent native, project and current-request instructions retain authority",

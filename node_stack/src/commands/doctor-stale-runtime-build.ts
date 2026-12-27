@@ -2,7 +2,7 @@ import type { HealthFinding } from "../flows/health-checks.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { gitCommitPrefixesMatch, resolveCommitHash } from "../infra/git-commit.js";
 import { readInstallOwner } from "../infra/install-owner.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { readBuiltRuntimeCommit, readBuiltRuntimeIsolation } from "../infra/update-git-runtime.js";
 
 const STALE_RUNTIME_BUILD_CHECK_ID = "core/doctor/stale-runtime-build";
@@ -11,10 +11,10 @@ export async function collectStaleRuntimeBuildFindings(
   params: { env?: NodeJS.ProcessEnv; root?: string } = {},
 ): Promise<readonly HealthFinding[]> {
   const env = params.env ?? process.env;
-  if (isTruthyEnvValue(env.AUROTRONE_UPDATE_IN_PROGRESS)) {
+  if (isTruthyEnvValue(env.MAX_UPDATE_IN_PROGRESS)) {
     return [];
   }
-  const root = params.root ?? resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+  const root = params.root ?? resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
   if (!root || (await readInstallOwner(root))) {
     return [];
   }
@@ -31,7 +31,7 @@ export async function collectStaleRuntimeBuildFindings(
           path: root,
           details: isolation,
           fixHint:
-            "See https://docs.aurotrone.ai/cli/update for build-account provisioning. The sealed release remains usable.",
+            "See https://docs.max.ai/cli/update for build-account provisioning. The sealed release remains usable.",
         },
       ]
     : [];
@@ -49,11 +49,11 @@ export async function collectStaleRuntimeBuildFindings(
       checkId: STALE_RUNTIME_BUILD_CHECK_ID,
       severity: "warning",
       category: "fix-now",
-      docsUrl: "https://docs.aurotrone.ai/install/updating",
+      docsUrl: "https://docs.max.ai/install/updating",
       message: `Running build came from commit ${builtCommit.slice(0, 7)}, but the checkout is at ${checkoutCommit.slice(0, 7)}; the loaded runtime is older than its source.`,
       path: root,
       fixHint:
-        "Run `aurotrone update` to rebuild and restart through the update lifecycle. For a manual build, stop the Gateway before running `pnpm build`, then start it again.",
+        "Run `max update` to rebuild and restart through the update lifecycle. For a manual build, stop the Gateway before running `pnpm build`, then start it again.",
     },
   ];
 }

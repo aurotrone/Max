@@ -15,8 +15,8 @@ describe("native protocol generation scope", () => {
     },
   );
   it.each([
-    ["apps/shared/AurotroneKit/Sources/AurotroneKit/GatewayChannel.swift", false],
-    ["apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json", true],
+    ["apps/shared/MaxKit/Sources/MaxKit/GatewayChannel.swift", false],
+    ["apps/shared/MaxKit/Sources/MaxKit/Resources/tool-display.json", true],
     ["apps/shared/mermaid/assets/mermaid/mermaid.html", true],
     ["packages/mermaid-renderer/src/index.ts", true],
     ["test/fixtures/talk-realtime-relay-contract.json", true],
@@ -79,12 +79,12 @@ describe("generated native locale scope", () => {
         changedPaths: ["apps/ios/Resources/Localizable.xcstrings"],
         changedPlannerDependencies: ["scripts/lib/ci-native-generated-scope.mjs"],
         scopeEnv: {
-          AUROTRONE_CI_PR_AUTHOR_TYPE: author,
-          AUROTRONE_CI_FULL: String(full),
-          AUROTRONE_CI_RUN_WINDOWS: "false",
-          AUROTRONE_CI_RUN_UI_TESTS: "false",
-          AUROTRONE_CI_RUN_CONTROL_UI_I18N: "false",
-          AUROTRONE_CI_RUN_SKILLS_PYTHON: "false",
+          MAX_CI_PR_AUTHOR_TYPE: author,
+          MAX_CI_FULL: String(full),
+          MAX_CI_RUN_WINDOWS: "false",
+          MAX_CI_RUN_UI_TESTS: "false",
+          MAX_CI_RUN_CONTROL_UI_I18N: "false",
+          MAX_CI_RUN_SKILLS_PYTHON: "false",
         },
       });
       expect(result.status, result.output).toBe(0);

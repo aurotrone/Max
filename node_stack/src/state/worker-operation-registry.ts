@@ -3,23 +3,23 @@ import type {
   SqliteWorkerCommand,
   SqliteWorkerOperations,
 } from "../infra/sqlite-worker-contract.js";
-import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
+import type { MaxStateDatabase } from "./max-state-db-contract.js";
 
 export type WorkerOperationContext = {
-  open: () => AurotroneStateDatabase;
+  open: () => MaxStateDatabase;
   stateOptions: () => { path: string; env: NodeJS.ProcessEnv };
 };
 
 export type WorkerWriteOperationContext = WorkerOperationContext & {
   write: <T>(
-    operation: (database: AurotroneStateDatabase) => T,
+    operation: (database: MaxStateDatabase) => T,
     transactionOptions?: Pick<
       SqliteTransactionOptions,
       "busyTimeoutMs" | "operationLabel" | "slowTransactionHoldMs"
     > & { singleStatement?: true },
   ) => T;
   writeAdmitted: <T>(
-    operation: (database: AurotroneStateDatabase) => T,
+    operation: (database: MaxStateDatabase) => T,
     options?: Parameters<WorkerWriteOperationContext["write"]>[1] & {
       singleStatement?: never;
       receipt?: "result";
@@ -30,7 +30,7 @@ export type WorkerWriteOperationContext = WorkerOperationContext & {
 
 export function createCommittedWorkerMutation<Input, Result extends boolean | number>(
   type: string,
-  apply: (db: AurotroneStateDatabase["db"], input: Input) => Result,
+  apply: (db: MaxStateDatabase["db"], input: Input) => Result,
 ) {
   return (input: Input, { writeAdmitted }: WorkerWriteOperationContext) =>
     writeAdmitted(({ db }) => ({ type, result: apply(db, input) }), {

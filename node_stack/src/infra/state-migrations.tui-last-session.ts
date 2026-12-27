@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord as isObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { isRecord as isObjectRecord } from "@max/normalization-core/record-coerce";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -22,7 +22,7 @@ import type {
 } from "./state-migrations.types.js";
 import { decodeUtf8Input, Utf8InputError } from "./utf8-input.js";
 
-type TuiLastSessionMigrationDatabase = Pick<AurotroneStateKyselyDatabase, "config_machine_state">;
+type TuiLastSessionMigrationDatabase = Pick<MaxStateKyselyDatabase, "config_machine_state">;
 
 type LegacyTuiLastSession = {
   scopeKey: string;
@@ -158,7 +158,7 @@ export function migrateLegacyTuiLastSessions(params: {
   let supersededCount = 0;
   try {
     assertLegacySourceUnchanged(params.detected.sourcePath, snapshot);
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         const tuiDb = getNodeSqliteKysely<TuiLastSessionMigrationDatabase>(db);
         for (const record of activeRecords) {
@@ -202,7 +202,7 @@ export function migrateLegacyTuiLastSessions(params: {
           importedCount += 1;
         }
       },
-      { env: { ...process.env, AUROTRONE_STATE_DIR: params.stateDir } },
+      { env: { ...process.env, MAX_STATE_DIR: params.stateDir } },
     );
   } catch (error) {
     warnings.push(`Failed migrating legacy TUI last-session state: ${String(error)}`);

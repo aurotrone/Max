@@ -2,8 +2,8 @@ import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { SandboxBackendHandle, SandboxFsBridge } from "aurotrone/plugin-sdk/sandbox";
+import { expectDefined } from "@max/normalization-core";
+import type { SandboxBackendHandle, SandboxFsBridge } from "max/plugin-sdk/sandbox";
 import { expect } from "vitest";
 import { z } from "zod";
 

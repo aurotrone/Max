@@ -28,9 +28,9 @@ import { createDiagnosticLogRecordCapture } from "../logging/test-helpers/diagno
 import * as processExec from "../process/exec.js";
 import { stateNativeProcessEntrypoints } from "../state/native-process-runtime.test-support.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import type {
   NodeWorkerPreparedWorkspaceBinding,
@@ -53,8 +53,8 @@ import { NodeWorkerWorkspaceRuntime } from "./node-worker-workspace.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -76,7 +76,7 @@ async function fixture(setupWrites = false, setupPath = "source.txt") {
   const root = fs.realpathSync.native(tempDirs.make("node-prepared-workspace-"));
   const ownerRoot = path.join(
     root,
-    ".aurotrone-worker",
+    ".max-worker",
     "prepared",
     binding.gatewayNamespace,
     cacheKey,
@@ -115,7 +115,7 @@ async function fixture(setupWrites = false, setupPath = "source.txt") {
     root: workspaceDir,
     baseCommit,
   });
-  const manifests = path.join(homeDir, ".aurotrone-worker", "manifests");
+  const manifests = path.join(homeDir, ".max-worker", "manifests");
   await fsp.mkdir(manifests, { recursive: true });
   await fsp.writeFile(
     path.join(manifests, `${sourceManifestRef.slice(7)}.json`),
@@ -135,7 +135,7 @@ async function fixture(setupWrites = false, setupPath = "source.txt") {
     path.join(manifests, `${prepared.manifestRef.slice(7)}.json`),
     serializeWorkerWorkspaceManifest(prepared.manifest),
   );
-  const env = { ...process.env, HOME: root, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const env = { ...process.env, HOME: root, MAX_STATE_DIR: path.join(root, "state") };
   const options = { env, ephemeral: true, gatewayProxyEnv: env };
   const runtime = new NodeWorkerWorkspaceRuntime(options);
   const registration = {
@@ -194,7 +194,7 @@ async function serveManifest(raw: string | Buffer, blobs = new Map<string, Buffe
           blob
             ? {
                 "content-length": String(blob.length),
-                "x-aurotrone-content-sha256": createHash("sha256").update(blob).digest("hex"),
+                "x-max-content-sha256": createHash("sha256").update(blob).digest("hex"),
               }
             : {},
         )
@@ -214,7 +214,7 @@ async function serveManifest(raw: string | Buffer, blobs = new Map<string, Buffe
 }
 
 function manifestPath(homeDir: string, manifestRef: string) {
-  return path.join(homeDir, ".aurotrone-worker", "manifests", `${manifestRef.slice(7)}.json`);
+  return path.join(homeDir, ".max-worker", "manifests", `${manifestRef.slice(7)}.json`);
 }
 
 describe("prepared node workspace ownership", () => {
@@ -309,18 +309,18 @@ describe("prepared node workspace ownership", () => {
           `
           import fs from 'node:fs';
           import { NodeWorkerWorkspaceRuntime } from ${JSON.stringify(workspaceUrl.href)};
-          import { closeAurotroneStateDatabaseAsync } from ${JSON.stringify(stateUrl.href)};
+          import { closeMaxStateDatabaseAsync } from ${JSON.stringify(stateUrl.href)};
           try {
             await new NodeWorkerWorkspaceRuntime({ env: process.env, ephemeral: true }).prepare(JSON.parse(fs.readFileSync(0, 'utf8')));
           } catch (error) { console.error(error.message); process.exitCode = 1; }
-          finally { await closeAurotroneStateDatabaseAsync(); }
+          finally { await closeMaxStateDatabaseAsync(); }
         `,
         ],
         {
           baseEnv: {
             ...f.env,
-            AUROTRONE_PREPARED_TEST_WORKSPACE: f.workspaceDir,
-            AUROTRONE_PREPARED_TEST_READS: reads,
+            MAX_PREPARED_TEST_WORKSPACE: f.workspaceDir,
+            MAX_PREPARED_TEST_READS: reads,
           },
           input: JSON.stringify(input),
           timeoutMs: 30_000,
@@ -465,7 +465,7 @@ describe("prepared node workspace ownership", () => {
           `
           import fs from 'node:fs';
           import { NodeWorkerWorkspaceRuntime } from ${JSON.stringify(workspaceUrl.href)};
-          import { closeAurotroneStateDatabaseAsync } from ${JSON.stringify(stateUrl.href)};
+          import { closeMaxStateDatabaseAsync } from ${JSON.stringify(stateUrl.href)};
           const { registration, binding, mode, prewarm, gateway } = JSON.parse(fs.readFileSync(0, 'utf8'));
           const options = { env: process.env, ephemeral: true };
           let runtime = new NodeWorkerWorkspaceRuntime(options);
@@ -489,7 +489,7 @@ describe("prepared node workspace ownership", () => {
               } finally { http.request = request; }
               if (!cancelled) throw new Error('checkpoint ignored cancellation');
               if (process.platform !== 'win32') {
-                const directory = registration.homeDir + '/.aurotrone-worker/quiescence';
+                const directory = registration.homeDir + '/.max-worker/quiescence';
                 const stranded = fs.readdirSync(directory).filter(name => name.endsWith('.json'));
                 // Clean a failed negative control before reporting it; leave no watchdog behind.
                 if (stranded.length) {
@@ -537,7 +537,7 @@ describe("prepared node workspace ownership", () => {
               await runCommandWithTimeout([process.execPath, '-e', ''], { timeoutMs: 10000 });
             }
             await runtime.prepare(registration, undefined, gateway);
-            fs.writeFileSync(process.env.AUROTRONE_PREPARED_TEST_STATS, '');
+            fs.writeFileSync(process.env.MAX_PREPARED_TEST_STATS, '');
             if (mode === 'service-inspection' || mode === 'command') await inspect();
             if (prewarm && mode === 'idle-prewarm') {
               const { NodeWorkerBundleInstaller } = await import(${JSON.stringify(installerUrl.href)});
@@ -581,15 +581,15 @@ describe("prepared node workspace ownership", () => {
             } catch (error) { console.log(JSON.stringify({ error: error.message })); }
           } finally {
             if (activeRun) { activeRun.cancel(); await activeRun.waitForExtinction?.(); }
-            await closeAurotroneStateDatabaseAsync();
+            await closeMaxStateDatabaseAsync();
           }
           `,
         ],
         {
           baseEnv: {
             ...f.env,
-            AUROTRONE_PREPARED_TEST_WORKSPACE: f.workspaceDir,
-            AUROTRONE_PREPARED_TEST_STATS: stats,
+            MAX_PREPARED_TEST_WORKSPACE: f.workspaceDir,
+            MAX_PREPARED_TEST_STATS: stats,
           },
           input: JSON.stringify({
             registration: {
@@ -719,7 +719,7 @@ describe("prepared node workspace ownership", () => {
       await fsp.writeFile(path.join(bundleDir, "worker.mjs"), source);
       supervisor = createNodeWorkerSupervisor({ bundleRoot, env: f.env, workspace: f.runtime });
       const hello = once(remote, "message");
-      await supervisor.launch(input, { kind: "websocket", url: url + "/__aurotrone__/worker" });
+      await supervisor.launch(input, { kind: "websocket", url: url + "/__max__/worker" });
       expect(String((await hello)[0])).toBe("fixture worker hello");
       expect(dial).toHaveBeenCalledTimes(1);
     } finally {
@@ -749,7 +749,7 @@ describe("prepared node workspace ownership", () => {
       const result = await f.runtime.exec(
         {
           ...f.command,
-          argv: ["aurotrone-internal-workspace-transfer"],
+          argv: ["max-internal-workspace-transfer"],
           transfer: {
             direction: "download",
             token: "checkpoint-revert",
@@ -821,7 +821,7 @@ describe("prepared node workspace ownership", () => {
     const transfer = f.runtime.exec(
       {
         ...f.command,
-        argv: ["aurotrone-internal-workspace-transfer"],
+        argv: ["max-internal-workspace-transfer"],
         transfer: {
           direction: "download",
           token: "checkpoint-parent-replacement",
@@ -1272,7 +1272,7 @@ describe("prepared node workspace ownership", () => {
     const result = await f.runtime.exec(
       {
         ...f.command,
-        argv: ["aurotrone-internal-workspace-transfer"],
+        argv: ["max-internal-workspace-transfer"],
         transfer: {
           direction: "download",
           token: "initial-project-overlay",
@@ -1412,7 +1412,7 @@ describe("prepared node workspace ownership", () => {
       const transfer = f.runtime.exec(
         {
           ...f.command,
-          argv: ["aurotrone-internal-workspace-transfer"],
+          argv: ["max-internal-workspace-transfer"],
           transfer: { direction: "download", token: "test-transfer", manifestRef },
         },
         undefined,

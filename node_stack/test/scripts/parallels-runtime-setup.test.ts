@@ -116,17 +116,17 @@ it.each([
   "sets up %s companions with help %j and version %s",
   async (provider, help, version, reads) => {
     const versionOutput =
-      version === candidateVersion ? `Aurotrone ${version} (abcdef0)\n` : version;
+      version === candidateVersion ? `Max ${version} (abcdef0)\n` : version;
     const readCli = vi.fn().mockReturnValueOnce(help).mockReturnValueOnce(versionOutput);
     const installCli = vi.fn();
     const result = installSmokeRuntimeCompanions({ provider, readCli, installCli });
     if (version === "unknown") {
-      await expect(result).rejects.toThrow("could not resolve installed Aurotrone version");
+      await expect(result).rejects.toThrow("could not resolve installed Max version");
     } else {
       await expect(result).resolves.toBeUndefined();
     }
     expect(readCli.mock.calls).toEqual([[helpArgs], [["--version"]]].slice(0, reads));
-    const packageSpec = `npm:@aurotrone/codex@${candidateVersion}`;
+    const packageSpec = `npm:@max/codex@${candidateVersion}`;
     const install = ["plugins", "install", packageSpec, "--pin", "--accept-capabilities"];
     expect(installCli.mock.calls).toEqual(version === candidateVersion ? [[install]] : []);
   },
@@ -143,14 +143,14 @@ it.each([
         "bash",
         [
           "-c",
-          `node() { ${shellQuote(process.execPath)} -e ${shellQuote('Object.defineProperty(process.versions, "node", { value: process.env.AUROTRONE_TEST_NODE_RELEASE }); eval(process.argv[1]);')} "$2"; }
+          `node() { ${shellQuote(process.execPath)} -e ${shellQuote('Object.defineProperty(process.versions, "node", { value: process.env.MAX_TEST_NODE_RELEASE }); eval(process.argv[1]);')} "$2"; }
 npm() { return 0; }
 git() { return 0; }
 ${script}`,
         ],
         {
           encoding: "utf8",
-          env: { ...process.env, AUROTRONE_TEST_NODE_RELEASE: nodeVersion },
+          env: { ...process.env, MAX_TEST_NODE_RELEASE: nodeVersion },
           timeout: 10_000,
         },
       ),

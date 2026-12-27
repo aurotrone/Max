@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import fsPromises from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as sessionDirs from "../agents/session-dirs.js";
@@ -11,7 +11,7 @@ import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { readMigrationArtifactIdentity } from "../infra/session-sqlite-migration-artifact.js";
 import * as migration from "../infra/session-sqlite-migration-manifest.js";
 import { resolveTargetSqlitePath } from "../infra/session-sqlite-migration-readers.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   detectSessionTranscriptHealthIssues as detect,
   sessionTranscriptIssueToHealthFinding,
@@ -23,7 +23,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
 function writeTranscript(entries: unknown[] | string): string {
-  const filePath = path.join(tempDirs.make("aurotrone-doctor-transcripts-"), "session.jsonl");
+  const filePath = path.join(tempDirs.make("max-doctor-transcripts-"), "session.jsonl");
   vi.spyOn(sessionDirs, "resolveAgentSessionDirs").mockResolvedValue([path.dirname(filePath)]);
   fs.writeFileSync(
     filePath,
@@ -58,7 +58,7 @@ it("maps affected transcripts to structured findings and dry-run effects", async
     checkId: "core/doctor/session-transcripts",
     severity: "info",
     path: filePath,
-    fixHint: expect.stringContaining("aurotrone doctor --fix"),
+    fixHint: expect.stringContaining("max doctor --fix"),
   });
   expect(sessionTranscriptIssueToRepairEffect(issue)).toEqual({
     kind: "file",
@@ -96,7 +96,7 @@ afterEach(() => note.mockClear());
 it.each([true, false])(
   "reports missing legacy indexes as informational only when canonical transcript bytes match (%s)",
   async (complete) => {
-    await withAurotroneTestState({ label: "doctor-missing-index" }, async (state) => {
+    await withMaxTestState({ label: "doctor-missing-index" }, async (state) => {
       const sessions = state.sessionsDir("main");
       fs.mkdirSync(sessions, { recursive: true });
       const storePath = path.join(sessions, "sessions.json");
@@ -199,7 +199,7 @@ it.each([true, false])(
           .map(([text]) => String(text))
           .join("\n");
         expect(message.includes("Stored SQLite transcripts are complete")).toBe(complete);
-        expect(message.includes('Run "aurotrone doctor --fix" to migrate')).toBe(!complete);
+        expect(message.includes('Run "max doctor --fix" to migrate')).toBe(!complete);
         if (complete) {
           expect(message).toContain("legacy index entries are informational");
           expect(message).not.toContain("Inspect with");

@@ -42,7 +42,7 @@ export async function isCurrentManagedServiceUpdateHandoffProcess(params: {
   store?: ReturnType<typeof createManagedHandoffLeaseStore>;
 }): Promise<boolean> {
   const env = params.env ?? process.env;
-  if (env.AUROTRONE_UPDATE_RUN_HANDOFF !== "1" || !params.runId) {
+  if (env.MAX_UPDATE_RUN_HANDOFF !== "1" || !params.runId) {
     return false;
   }
   const meta = await readControlPlaneUpdateSentinelMeta(env);

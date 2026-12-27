@@ -5,7 +5,7 @@ read_when: "You want later cloud dispatches to start from a prepared image, or y
 doc-schema-version: 1
 ---
 
-Aurotrone saves a prepared repository as a snapshot so later cloud sessions can reuse its dependencies and tools. The first session prepares its own machine; later sessions fork the snapshot or adopt an already-running ready worker.
+Max saves a prepared repository as a snapshot so later cloud sessions can reuse its dependencies and tools. The first session prepares its own machine; later sessions fork the snapshot or adopt an already-running ready worker.
 
 ## Warm images
 
@@ -13,10 +13,10 @@ Snapshots are enabled by default for Linux when the profile or session selects a
 
 ### First session for a repository
 
-For an eligible repository with committed content, Aurotrone:
+For an eligible repository with committed content, Max:
 
 1. Provisions the session's machine and runs optional profile setup.
-2. Prepares the selected commit and its [repository environment recipe](/gateway/cloud-workers/environment-file), with a verified Node toolchain and the current Aurotrone runtime.
+2. Prepares the selected commit and its [repository environment recipe](/gateway/cloud-workers/environment-file), with a verified Node toolchain and the current Max runtime.
 3. Removes worker identity and session state, then fixes the snapshot capture point before node enrollment.
 4. Enrolls the node, binds the session workspace, runs post-create/start commands, and starts the first turn.
 
@@ -34,7 +34,7 @@ Environment status reports `stopping` while teardown is pending. Stop cloud work
 
 ### Later sessions and refresh
 
-A matching ready worker skips provisioning, even when the repository has advanced. Exact-commit workers are preferred; otherwise, Aurotrone refreshes the unbound workspace to the requested commit before session binding, using the same content preparation as snapshot forks. When no ready worker is available, a compatible snapshot starts a new machine and New Session shows **Starting from snapshot…**. The fork updates its checkout to the requested commit and installs the current runtime when needed before enrollment. Profile setup is already captured; post-create/start commands run after session binding.
+A matching ready worker skips provisioning, even when the repository has advanced. Exact-commit workers are preferred; otherwise, Max refreshes the unbound workspace to the requested commit before session binding, using the same content preparation as snapshot forks. When no ready worker is available, a compatible snapshot starts a new machine and New Session shows **Starting from snapshot…**. The fork updates its checkout to the requested commit and installs the current runtime when needed before enrollment. Profile setup is already captured; post-create/start commands run after session binding.
 
 When the running Gateway has already confirmed a ready worker's dedicated lease, claiming it takes precedence over a repeat background inspection. After a Gateway restart or provider replacement, adoption still confirms the lease before use.
 
@@ -48,29 +48,29 @@ Full verification checks workspace metadata and Git path selection. Changed file
 
 Snapshot compatibility covers the repository and source-access scope, backend, exact machine class, operating system, desktop setting, profile setup command, setup-secret names and store references, repository recipe, and whether setup was skipped. Linked worktrees of one local repository share snapshots; separate clones do not. Repository-only sources also bind their repository instance, agent and selected GitHub identity. A changed recipe, machine configuration, or source-access scope needs compatible preparation, usually a cold build. Secret values and temporary sentinels never participate in the key.
 
-The Aurotrone runtime is separate from snapshot compatibility. Gateway updates, runtime archives, enabled plugins, execution mode, profile names, lease durations, and reserve limits do not invalidate an otherwise compatible snapshot. Ready workers must match the current runtime, profile, repository identity, and setup recipe. A different commit alone does not invalidate a ready worker.
+The Max runtime is separate from snapshot compatibility. Gateway updates, runtime archives, enabled plugins, execution mode, profile names, lease durations, and reserve limits do not invalidate an otherwise compatible snapshot. Ready workers must match the current runtime, profile, repository identity, and setup recipe. A different commit alone does not invalidate a ready worker.
 
 Worker-turn node runtimes contain core code and reuse their prepared artifacts across plugin registry refreshes. Remote-exec node runtimes include harness plugins and refresh with their plugin generation.
 
 Content refresh reuses a pristine retained Git seed and transfers the changed objects. Public repositories combine inspection, transfer, and setup in one provider command; private repositories inspect first, then combine the uploaded pack and setup. Repository setup keeps the provisioning owner’s command budget and setup environment. It preserves unchanged files and reuses their verified hashes. A missing or unusable seed falls back to fresh preparation. Matching Node requirements and package-manager identity reuse the captured toolchain when its executable links are intact; older images prepare it once before reuse.
 
-Detected dependency installation is skipped when no package manifest, lockfile, package-manager configuration, tracked Yarn plugin or release, Node declaration, or `patches/` path changes, including nested packages. The preparation note records this skip. A root install lifecycle script that depends on other tracked content will not rerun for those content-only refreshes. Declared scripts and devcontainer content-update commands keep running as before. Devcontainer `onCreateCommand` outputs are retained; dependencies installed only there can remain stale unless `updateContentCommand` refreshes them. If a ready-worker refresh fails, Aurotrone retires that reserve, logs the cause, and provisions normally. Cancellation and revoked request authority still stop dispatch.
+Detected dependency installation is skipped when no package manifest, lockfile, package-manager configuration, tracked Yarn plugin or release, Node declaration, or `patches/` path changes, including nested packages. The preparation note records this skip. A root install lifecycle script that depends on other tracked content will not rerun for those content-only refreshes. Declared scripts and devcontainer content-update commands keep running as before. Devcontainer `onCreateCommand` outputs are retained; dependencies installed only there can remain stale unless `updateContentCommand` refreshes them. If a ready-worker refresh fails, Max retires that reserve, logs the cause, and provisions normally. Cancellation and revoked request authority still stop dispatch.
 
 A foreground fork can refresh a changed commit or top up its runtime without capturing a replacement just for that change. Background reserves and explicit builds can publish refreshed snapshots. Initial capture, interrupted capture recovery, required setup repair, and age refresh still use the capture boundary. Unpinned images become eligible for refresh after `refreshAfter` (24 hours by default); runtime-only images refresh at eligible teardown. Disabling reserves also disables automatic background refresh.
 
 When the capture owner confirms an advanced foreground fork can skip capture, refresh and enrollment overlap. Exact-commit forks inspect completion metadata and conditionally enroll in the same provider command, skipping the redundant refresh when it matches. Missing or mismatched completion metadata returns to preparation and capture before remote enrollment starts. Reserves, capture recovery, and expired images keep their capture boundary. Started commands settle before a failed lease is stopped.
 
-After enrollment, repository registration and its initial checkpoint transfers overlap worker bundle installation. This also applies to advanced forks that don't capture a replacement snapshot. Checkpoint and publication uploads share the workspace's quiescence window and finish before final verification. Aurotrone waits for both registration and installation before marking the cloud device ready or cleaning up a failed start.
+After enrollment, repository registration and its initial checkpoint transfers overlap worker bundle installation. This also applies to advanced forks that don't capture a replacement snapshot. Checkpoint and publication uploads share the workspace's quiescence window and finish before final verification. Max waits for both registration and installation before marking the cloud device ready or cleaning up a failed start.
 
 Retries and Gateway restarts keep the originally selected cold allocation or checkpoint. A failed fork reports an error rather than silently allocating another machine. Missing, retiring, or incompatible snapshots cause new allocations to start cold. A failed fork that finds its snapshot missing retires it, so later allocations start cold.
 
-If the backend definitively refuses native capture, Aurotrone records the reason and continues enrollment on the prepared machine. Existing compatible snapshots remain usable. Capture is retried after `refreshAfter`; a successful capture clears the refusal. An uncertain capture instead pauses further capture and blocks enrollment on its source until [recovery](/gateway/cloud-workers/warm-images#recover-a-paused-capture).
+If the backend definitively refuses native capture, Max records the reason and continues enrollment on the prepared machine. Existing compatible snapshots remain usable. Capture is retried after `refreshAfter`; a successful capture clears the refusal. An uncertain capture instead pauses further capture and blocks enrollment on its source until [recovery](/gateway/cloud-workers/warm-images#recover-a-paused-capture).
 
 ### Capture lifetime
 
-A 45-minute checkpoint wait is an operation budget, not extra lease lifetime. Before source-dependent capture, Aurotrone checks the effective remaining total lifetime and keeps the existing source heartbeat active while the provider requires the source. Heartbeats protect idle time only. If the source needs more total lifetime, Aurotrone requests a bounded `crabbox extend <lease-id> --ttl <desired-total> --json`, within the configured duration and effective maximum. Extension does not reset idle time. On the supported nonblocking AWS path, fixing the capture point permits enrollment while upload continues; lifetime checks do not turn that upload into a blocking wait. Renewal stops before source release, and allocation holds remain until cleanup is confirmed.
+A 45-minute checkpoint wait is an operation budget, not extra lease lifetime. Before source-dependent capture, Max checks the effective remaining total lifetime and keeps the existing source heartbeat active while the provider requires the source. Heartbeats protect idle time only. If the source needs more total lifetime, Max requests a bounded `crabbox extend <lease-id> --ttl <desired-total> --json`, within the configured duration and effective maximum. Extension does not reset idle time. On the supported nonblocking AWS path, fixing the capture point permits enrollment while upload continues; lifetime checks do not turn that upload into a blocking wait. Renewal stops before source release, and allocation holds remain until cleanup is confirmed.
 
-Crabbox owns extension authority, policy, and budget. `lease_extension_denied` and `lease_extension_budget_exceeded` grant no extra time; `lease_extension_not_advancing` means the target or cap cannot advance, and `lease_not_active` cannot revive the lease. Creation-fixed providers, including Daytona, return `lease_extension_unsupported_provider` and need sufficient TTL at creation. Aurotrone visibly skips an optional capture when the source window cannot be secured; required project capture fails preparation with that reason. It does not bypass policy, switch providers, or chain leases indefinitely.
+Crabbox owns extension authority, policy, and budget. `lease_extension_denied` and `lease_extension_budget_exceeded` grant no extra time; `lease_extension_not_advancing` means the target or cap cannot advance, and `lease_not_active` cannot revive the lease. Creation-fixed providers, including Daytona, return `lease_extension_unsupported_provider` and need sufficient TTL at creation. Max visibly skips an optional capture when the source window cannot be secured; required project capture fails preparation with that reason. It does not bypass policy, switch providers, or chain leases indefinitely.
 
 A direct extension can commit a longer provider deadline but fail to refresh the guest expiry guard. That is a failed preparation outcome until reconciled: the guest can still shut down at its old deadline. Retry only the same fixed total TTL in the same Crabbox state to repair the pending refresh; do not add another duration blindly. See [Crabbox extend](https://crabbox.sh/commands/extend.html).
 
@@ -122,7 +122,7 @@ retirement unless pinned or still held by an allocation.
 
 ### Ready workers
 
-After a successful session activation, Aurotrone can prepare an unassigned worker in the background for the next matching session. Defaults are one worker per repository and profile, with a Gateway-wide cap of four. Consuming a ready worker immediately queues its replacement, before foreground refresh or session activation. The replacement targets the consuming dispatch's admitted commit within the existing demand window and capacity limits. Background preparation uses its own repository admission; it doesn't retain the dispatch's credentials. Repository updates alone do not retire compatible reserves: their checkout is refreshed before binding, without allocating another machine. Adoption logs report elapsed milliseconds and whether the hit was exact or refreshed; dispatch phase timings include `reserveExact` or `reserveRefresh`. If none is ready, the session provisions normally, using a compatible snapshot when available. Paired devices do not use this pool.
+After a successful session activation, Max can prepare an unassigned worker in the background for the next matching session. Defaults are one worker per repository and profile, with a Gateway-wide cap of four. Consuming a ready worker immediately queues its replacement, before foreground refresh or session activation. The replacement targets the consuming dispatch's admitted commit within the existing demand window and capacity limits. Background preparation uses its own repository admission; it doesn't retain the dispatch's credentials. Repository updates alone do not retire compatible reserves: their checkout is refreshed before binding, without allocating another machine. Adoption logs report elapsed milliseconds and whether the hit was exact or refreshed; dispatch phase timings include `reserveExact` or `reserveRefresh`. If none is ready, the session provisions normally, using a compatible snapshot when available. Paired devices do not use this pool.
 
 When the repository integration prepares repository-specific capacity, an authorized Control UI browser also keeps the configured default repository's reserve target prepared. Read-only browsers do not allocate workers. After the last eligible browser disconnects, presence-driven refill stops and unused reserves retire after 15 minutes. Repository access and identity are checked again before reuse; changed visibility or lost access prevents reuse of earlier capacity.
 
@@ -134,13 +134,13 @@ Presence can reuse a reserve's authorized setup only for the same repository ide
 
 After a Gateway restart, reserve maintenance runs in the background while sessions can start. Gateway logs record when that initial maintenance starts and finishes. Each maintenance retirement logs the reserve's environment, lease, and reason, including withdrawn presence demand, expiry, and capacity limits. Removing the default repository withdraws its presence demand and retires its unused presence reserves.
 
-For an exact-commit ready worker, Aurotrone checks repository access once per dispatch and reuses that result while binding the workspace. A running Gateway also reuses its existing lease confirmation, including one completed during background checkout refresh. A later failed or cancelled inspection preserves that confirmation. After a Gateway restart or provider plugin reload, adoption confirms the provider lease before attachment if maintenance hasn't already confirmed it. Workspace verification and initial checkpoint acceptance still run before the session becomes active.
+For an exact-commit ready worker, Max checks repository access once per dispatch and reuses that result while binding the workspace. A running Gateway also reuses its existing lease confirmation, including one completed during background checkout refresh. A later failed or cancelled inspection preserves that confirmation. After a Gateway restart or provider plugin reload, adoption confirms the provider lease before attachment if maintenance hasn't already confirmed it. Workspace verification and initial checkpoint acceptance still run before the session becomes active.
 
 Repository reserves verify completed setup on the serving node before becoming ready. They save their initial recovery checkpoint and publication snapshot at the Gateway during preparation. The Gateway reuses compact receipts for admitted artifact pairs, avoiding repeated manifest validation at claim. It validates available snapshot artifacts alongside node registration, before READY.
 
-On first claim, Aurotrone verifies that the files still match completed setup and accepts matching artifacts before activation. Each session owns independent Git refs and filesystem links to immutable artifact objects. Local artifact import overlaps remote repository binding, but acceptance waits for the verified binding. Immediate cloud device loss or reserve retirement doesn't discard setup output.
+On first claim, Max verifies that the files still match completed setup and accepts matching artifacts before activation. Each session owns independent Git refs and filesystem links to immutable artifact objects. Local artifact import overlaps remote repository binding, but acceptance waits for the verified binding. Immediate cloud device loss or reserve retirement doesn't discard setup output.
 
-Preparation artifacts follow the same file eligibility as completed setup. If saving them fails, Aurotrone logs a warning and finishes registration. Missing or mismatched artifacts take the regular checkpoint path, and bind replay preserves session edits without reusing preparation artifacts.
+Preparation artifacts follow the same file eligibility as completed setup. If saving them fails, Max logs a warning and finishes registration. Missing or mismatched artifacts take the regular checkpoint path, and bind replay preserves session edits without reusing preparation artifacts.
 
 Empty workspaces share a separate runtime-only reserve per provider and profile, containing no session files or credentials. The first empty session provisions normally; activation can refill its reserve. Browser presence alone does not warm empty workspaces.
 
@@ -186,7 +186,7 @@ Snapshot inspection and actions require `operator.admin` and the enabled Crabbox
 Inspect local ownership without contacting the cloud:
 
 ```bash
-aurotrone crabbox warm-images --json
+max crabbox warm-images --json
 ```
 
 Status identifies the capture selector, source lease, checkpoint references, and recorded setup diagnostics without exposing setup commands or environment values. Doctor reports pending captures and retirements but does not clear them with `doctor --fix`. A capture older than 20 minutes can still be working; elapsed time alone is not a reason to recover it. Only an explicitly uncertain outcome requires recovery. If status asks for migration, follow [Upgrade warm-image state](/gateway/cloud-workers/warm-images#upgrade-warm-image-state) first.
@@ -214,7 +214,7 @@ IDs discovered during maintenance; warnings explain why automatic recovery stopp
 Before manual recovery, stop the owning Gateway, any original capture processes, and the recovered worker. Inspect the reported candidate checkpoint IDs, or use the source lease and capture time to reconcile the uncertain operation in Crabbox's checkpoint catalog, and resolve any untracked provider artifact. Only after those steps, copy the exact capture selector from status:
 
 ```bash
-aurotrone crabbox warm-images --recover <capture-selector> --acknowledge-provider-cleanup
+max crabbox warm-images --recover <capture-selector> --acknowledge-provider-cleanup
 ```
 
 The acknowledgement attests that the original capture and worker are stopped and untracked artifacts are resolved; elapsed time alone does not establish those facts. Recovery clears that capture reservation and its source lease's allocation, preserves known checkpoint references and all other allocation choices, and rejects a replaced selector. It does not stop processes, run provider commands, delete snapshots, or allocate a worker. Restart the Gateway afterward; the next eligible worker can capture again.
@@ -230,7 +230,7 @@ teardown can also retry. Restarting the Gateway clears the wait.
 If warm-image status requests migration, stop the owning Gateway and original capture processes, then run:
 
 ```bash
-aurotrone doctor --fix
+max doctor --fix
 ```
 
 Doctor migrates state under the exclusive maintenance lock, preserving checkpoints, allocation choices, and cleanup obligations. Older empty capture markers become uncertain captures with their original recovery selector. Unsupported records remain unchanged with a warning; provisioning waits for required migration.
@@ -238,8 +238,8 @@ Doctor migrates state under the exclusive maintenance lock, preserving checkpoin
 Older `warm-leases` rows record an enrolled class but cannot establish whether a lease originally started cold or from a checkpoint. These rows block new warm-image allocations until resolved. Doctor reports their count and exact recovery commands. Resolve each lease through its original Gateway or provider, stop its worker and owning processes, and reconcile provider artifacts before using the reported selector:
 
 ```bash
-aurotrone crabbox warm-images --recover <legacy-allocation-selector> --acknowledge-provider-cleanup
-aurotrone doctor --fix
+max crabbox warm-images --recover <legacy-allocation-selector> --acknowledge-provider-cleanup
+max doctor --fix
 ```
 
 This recovery deletes only the unchanged legacy row matching that selector. It does not establish provider absence or clean up a machine for you. Keep the row when cleanup is uncertain. Checkpoints already forgotten by older code are not rediscovered; reconcile those manually through Crabbox. Do not run older and newer writers against the same state or downgrade while allocations, captures, or retirements remain unresolved.

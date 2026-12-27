@@ -8,7 +8,7 @@ const SCRIPT_PATH = path.resolve("scripts/ci-docker-pull-retry.sh");
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function makeTempBin({ binary = "timeout", killAfter = true, exit = 0 } = {}) {
-  const dir = tempDirs.make("aurotrone-ci-docker-pull-");
+  const dir = tempDirs.make("max-ci-docker-pull-");
   const timeoutArgs = path.join(dir, "timeout-args.txt");
   const dockerArgs = path.join(dir, "docker-args.txt");
   if (binary) {
@@ -38,14 +38,14 @@ function writeExecutable(filePath: string, contents: string) {
 }
 
 function runPullHelper(binDir: string, env: Record<string, string> = {}) {
-  return spawnSync("/bin/bash", [SCRIPT_PATH, "registry.example/aurotrone:test"], {
+  return spawnSync("/bin/bash", [SCRIPT_PATH, "registry.example/max:test"], {
     cwd: process.cwd(),
     encoding: "utf8",
     env: {
       ...process.env,
-      AUROTRONE_DOCKER_PULL_ATTEMPTS: "1",
-      AUROTRONE_DOCKER_PULL_RETRY_DELAY_SECONDS: "0",
-      AUROTRONE_DOCKER_PULL_TIMEOUT_SECONDS: "42",
+      MAX_DOCKER_PULL_ATTEMPTS: "1",
+      MAX_DOCKER_PULL_RETRY_DELAY_SECONDS: "0",
+      MAX_DOCKER_PULL_TIMEOUT_SECONDS: "42",
       ...env,
       PATH: binDir,
     },
@@ -63,9 +63,9 @@ describe("scripts/ci-docker-pull-retry.sh", () => {
 
     expect(result.status).toBe(0);
     expect(readFileSync(timeoutArgs, "utf8").trim()).toBe(
-      `${killAfter ? "--kill-after=30s " : ""}42s docker pull registry.example/aurotrone:test`,
+      `${killAfter ? "--kill-after=30s " : ""}42s docker pull registry.example/max:test`,
     );
-    expect(readFileSync(dockerArgs, "utf8").trim()).toBe("pull registry.example/aurotrone:test");
+    expect(readFileSync(dockerArgs, "utf8").trim()).toBe("pull registry.example/max:test");
   });
 
   it("fails fast when timeout and gtimeout are unavailable", () => {
@@ -81,12 +81,12 @@ describe("scripts/ci-docker-pull-retry.sh", () => {
 
   it("returns the last pull failure status after retries are exhausted", () => {
     const { dir, dockerArgs } = makeTempBin({ exit: 42 });
-    const result = runPullHelper(dir, { AUROTRONE_DOCKER_PULL_ATTEMPTS: "2" });
+    const result = runPullHelper(dir, { MAX_DOCKER_PULL_ATTEMPTS: "2" });
 
     expect(result.status).toBe(42);
     expect(result.stderr).toContain("Docker pull failed or timed out after 42s: status=42");
     expect(readFileSync(dockerArgs, "utf8")).toBe(
-      "pull registry.example/aurotrone:test\npull registry.example/aurotrone:test\n",
+      "pull registry.example/max:test\npull registry.example/max:test\n",
     );
   });
 });

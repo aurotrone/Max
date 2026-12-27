@@ -6,19 +6,19 @@ import {
 } from "../state/agent-provenance.kernel.js";
 import { ensureAgentProvenanceSchema } from "../state/agent-provenance.schema.js";
 import type { AgentCreatedVia, AgentProvenance } from "../state/agent-provenance.types.js";
-import { withExistingAurotroneStateDatabaseCurrentReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { withExistingMaxStateDatabaseCurrentReadOnly } from "../state/max-state-db-readonly.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
 
 export function seedAgentProvenance(
   agentId: string,
   provenance: { createdVia: AgentCreatedVia; creatorAgentId?: string },
-  options: AurotroneStateDatabaseOptions & { nowMs?: number } = {},
+  options: MaxStateDatabaseOptions & { nowMs?: number } = {},
 ): void {
   ensureAgentProvenanceSchema(options);
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) =>
       recordAgentProvenanceInDatabase(db, {
         agentId: normalizeAgentId(agentId),
@@ -34,9 +34,9 @@ export function seedAgentProvenance(
 
 export function readAgentProvenance(
   agentId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): AgentProvenance | undefined {
-  return withExistingAurotroneStateDatabaseCurrentReadOnly(({ db }) => {
+  return withExistingMaxStateDatabaseCurrentReadOnly(({ db }) => {
     try {
       return readAgentProvenanceBatchInDatabase(db, [agentId])[0];
     } catch (error) {

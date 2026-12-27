@@ -87,7 +87,7 @@ it("drops every allowlist entry that no longer trips its check", () => {
       categories: { correctness: "off" },
       rules: Object.fromEntries(
         allowlists.map(([rule]) => [
-          `aurotrone-boundaries/${rule}`,
+          `max-boundaries/${rule}`,
           ["error", { ignoreAllowlists: true }],
         ]),
       ),
@@ -98,7 +98,7 @@ it("drops every allowlist entry that no longer trips its check", () => {
     process.execPath,
     [
       "scripts/run-oxlint.mjs",
-      "--aurotrone-focused-config",
+      "--max-focused-config",
       "--config",
       config,
       "--format",
@@ -114,7 +114,7 @@ it("drops every allowlist entry that no longer trips its check", () => {
       const count = found.filter(
         (diagnostic) =>
           diagnostic.filename.replaceAll("\\", "/") === file &&
-          diagnostic.code === `aurotrone-boundaries(${rule})` &&
+          diagnostic.code === `max-boundaries(${rule})` &&
           diagnostic.message.startsWith(kind),
       ).length;
       const expected = list instanceof Map ? list.get(file) : count || 1;
@@ -149,8 +149,8 @@ const recursiveCases = [
 it.each([
   ["src/runtime.ts", true],
   ["extensions/example/src/harness-runtime.ts", true],
-  ["aurotrone.mjs", true],
-  ["scripts/aurotrone-immutable-launcher.mjs", true],
+  ["max.mjs", true],
+  ["scripts/max-immutable-launcher.mjs", true],
   ["scripts/build.mts", false],
   ["extensions/example/scripts/build.mjs", false],
   ["src/child.test-support.cjs", false],
@@ -216,7 +216,7 @@ beforeAll(() => {
     process.execPath,
     [
       "scripts/run-oxlint.mjs",
-      "--aurotrone-focused-config",
+      "--max-focused-config",
       "--config",
       "config/oxlint/boundary-guards.json",
       "--format",
@@ -243,7 +243,7 @@ it.each(cases)(
     const matching = diagnostics.filter(
       (diagnostic) =>
         diagnostic.filename.replaceAll("\\", "/") === posix.join(FIXTURES, file) &&
-        diagnostic.code === `aurotrone-boundaries(${rule})`,
+        diagnostic.code === `max-boundaries(${rule})`,
     );
     expect(matching.map((diagnostic) => diagnostic.severity)).toEqual(
       Array(violations).fill("error"),
@@ -265,7 +265,7 @@ it.each(recursiveCases)(
       .filter(
         (diagnostic) =>
           diagnostic.filename.replaceAll("\\", "/") === posix.join(FIXTURES, file) &&
-          diagnostic.code === "aurotrone-boundaries(no-recursive-readdir)",
+          diagnostic.code === "max-boundaries(no-recursive-readdir)",
       )
       .map((diagnostic) => ({
         line: diagnostic.labels[0]?.span.line,

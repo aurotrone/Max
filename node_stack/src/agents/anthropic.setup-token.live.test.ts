@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { completeSimple, type Model } from "aurotrone/plugin-sdk/llm";
+import { completeSimple, type Model } from "max/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { validateAnthropicSetupToken } from "../commands/auth-token.js";
 import { discoverAuthStorageFacts, discoverModelsAsync } from "./agent-model-discovery.js";
@@ -19,13 +19,13 @@ import {
 } from "./live-test-helpers.js";
 import { getApiKeyForModelCore, requireApiKey } from "./model-auth.js";
 import { normalizeProviderId, parseModelRef } from "./model-selection.js";
-import { ensureAurotroneModelsJson } from "./models-config.js";
+import { ensureMaxModelsJson } from "./models-config.js";
 
 const LIVE = isLiveTestEnabled();
-const SETUP_TOKEN_RAW = process.env.AUROTRONE_LIVE_SETUP_TOKEN?.trim() ?? "";
-const SETUP_TOKEN_VALUE = process.env.AUROTRONE_LIVE_SETUP_TOKEN_VALUE?.trim() ?? "";
-const SETUP_TOKEN_PROFILE = process.env.AUROTRONE_LIVE_SETUP_TOKEN_PROFILE?.trim() ?? "";
-const SETUP_TOKEN_MODEL = process.env.AUROTRONE_LIVE_SETUP_TOKEN_MODEL?.trim() ?? "";
+const SETUP_TOKEN_RAW = process.env.MAX_LIVE_SETUP_TOKEN?.trim() ?? "";
+const SETUP_TOKEN_VALUE = process.env.MAX_LIVE_SETUP_TOKEN_VALUE?.trim() ?? "";
+const SETUP_TOKEN_PROFILE = process.env.MAX_LIVE_SETUP_TOKEN_PROFILE?.trim() ?? "";
+const SETUP_TOKEN_MODEL = process.env.MAX_LIVE_SETUP_TOKEN_MODEL?.trim() ?? "";
 
 const ENABLED = LIVE && Boolean(SETUP_TOKEN_RAW || SETUP_TOKEN_VALUE || SETUP_TOKEN_PROFILE);
 const describeLive = ENABLED ? describe : describe.skip;
@@ -75,7 +75,7 @@ async function resolveTokenSource(): Promise<TokenSource> {
     if (error) {
       throw new Error(`Invalid setup-token: ${error}`);
     }
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-setup-token-"));
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-setup-token-"));
     const profileId = `anthropic:setup-token-live-${randomUUID()}`;
     const store = ensureAuthProfileStore(tempDir, {
       allowKeychainPrompt: false,
@@ -113,13 +113,13 @@ async function resolveTokenSource(): Promise<TokenSource> {
 
   if (SETUP_TOKEN_RAW && SETUP_TOKEN_RAW !== "1" && SETUP_TOKEN_RAW !== "auto") {
     throw new Error(
-      "AUROTRONE_LIVE_SETUP_TOKEN did not look like a setup-token. Use AUROTRONE_LIVE_SETUP_TOKEN_VALUE for raw tokens.",
+      "MAX_LIVE_SETUP_TOKEN did not look like a setup-token. Use MAX_LIVE_SETUP_TOKEN_VALUE for raw tokens.",
     );
   }
 
   if (candidates.length === 0) {
     throw new Error(
-      "No Anthropics setup-token profiles found. Set AUROTRONE_LIVE_SETUP_TOKEN_VALUE or AUROTRONE_LIVE_SETUP_TOKEN_PROFILE.",
+      "No Anthropics setup-token profiles found. Set MAX_LIVE_SETUP_TOKEN_VALUE or MAX_LIVE_SETUP_TOKEN_PROFILE.",
     );
   }
   return { agentDir, profileId: pickSetupTokenProfile(candidates) };
@@ -185,7 +185,7 @@ describeLive("live anthropic setup-token", () => {
       const tokenSource = await resolveTokenSource();
       try {
         const cfg = await readLiveTestConfig();
-        await ensureAurotroneModelsJson(cfg, tokenSource.agentDir);
+        await ensureMaxModelsJson(cfg, tokenSource.agentDir);
 
         const { authStorage } = await discoverAuthStorageFacts(tokenSource.agentDir);
         const modelRegistry = await discoverModelsAsync(authStorage, tokenSource.agentDir);

@@ -34,7 +34,7 @@ it.each([
       provider: "example",
       available: true,
       contextWindow: 400_000,
-      agentRuntime: { id: "aurotrone", source: "model" },
+      agentRuntime: { id: "max", source: "model" },
       ...(alternate
         ? {
             runtimeChoices: [
@@ -50,7 +50,7 @@ it.each([
       defaultsProvider: "example",
     });
     sessions.sessions[0]!.agentRuntime = {
-      id: alternate ? "codex" : "aurotrone",
+      id: alternate ? "codex" : "max",
       source: alternate ? "session-key" : "model",
     };
     sessions.sessions[0]!.contextWindows = contextWindows;
@@ -127,7 +127,7 @@ it.each([
     expect(row?.querySelector(".chat-controls__model-option-meta")?.textContent ?? "").toBe(
       all ? "" : "Cooldown 12m",
     );
-    expect(header?.querySelector("aurotrone-tooltip")).toBeNull();
+    expect(header?.querySelector("max-tooltip")).toBeNull();
     expect(header?.textContent).not.toMatch(/expires|3m/);
     const other = view.container.querySelector<HTMLElement>(
       '[data-chat-model-option="example/other"]',

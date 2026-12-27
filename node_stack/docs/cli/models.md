@@ -1,5 +1,5 @@
 ---
-summary: "CLI reference for `aurotrone models` (status/list/set/scan, aliases, fallbacks, shared auth, personal accounts)"
+summary: "CLI reference for `max models` (status/list/set/scan, aliases, fallbacks, shared auth, personal accounts)"
 read_when:
   - You want to change default models or view provider auth status
   - You want to scan available models/providers and debug auth profiles
@@ -7,7 +7,7 @@ read_when:
 title: "Models"
 ---
 
-# `aurotrone models`
+# `max models`
 
 Model discovery, scanning, and configuration (default model, fallbacks, auth profiles).
 
@@ -20,18 +20,18 @@ Related:
 ## Common commands
 
 ```bash
-aurotrone models --json
-aurotrone models status
-aurotrone models list
-aurotrone models refresh
-aurotrone models set <model-or-alias>
-aurotrone models set-image <model-or-alias>
-aurotrone models scan
+max models --json
+max models status
+max models list
+max models refresh
+max models set <model-or-alias>
+max models set-image <model-or-alias>
+max models scan
 ```
 
 `status`, `list`, and `auth` subcommands accept `--agent <id>` to target a configured agent. Without it, model inspection uses `agents.defaults.systemAgent.agentId` when configured, otherwise the sole configured agent. Auth mutations require `--agent <id>` when multiple agents are configured.
 
-For `models status`, `AUROTRONE_AGENT_DIR` overrides the inspected auth directory when `--agent` is omitted. A matching configured `agentDir` retains that agent's ownership during credential refresh. An explicit `--agent <id>` takes precedence over the environment override.
+For `models status`, `MAX_AGENT_DIR` overrides the inspected auth directory when `--agent` is omitted. A matching configured `agentDir` retains that agent's ownership during credential refresh. An explicit `--agent <id>` takes precedence over the environment override.
 
 `set`, `set-image`, `scan`, `refresh`, `aliases`, and `fallbacks`/`image-fallbacks` `add`, `remove`, `clear`, and `list` operate on global defaults and reject `--agent`.
 
@@ -39,7 +39,7 @@ Listing aliases, text fallbacks, or image fallbacks reads the local config witho
 
 `models set`, `models set-image`, `models aliases add`, `models fallbacks add`, and `models image-fallbacks add` require a known provider: an installed plugin declaration, a runtime provider alias, or a `models.providers` entry. An unknown provider exits nonzero without changing config. If the plugin inventory is unavailable or no runtime providers are loaded, the commands save with a warning.
 
-`models set` and `models set-image` also warn when a known provider's model is absent from the local catalog; new and self-hosted models may not be cataloged yet. Alias and fallback additions do not check the catalog. [`aurotrone config set`](/cli/config#values) on `agents.defaults.model` rejects a model reference it cannot resolve instead of warning; it does not validate `agents.defaults.imageModel`. `aurotrone doctor --json` reports configured unknown providers; add `--severity-min info` to also see active models that the local catalog cannot confirm.
+`models set` and `models set-image` also warn when a known provider's model is absent from the local catalog; new and self-hosted models may not be cataloged yet. Alias and fallback additions do not check the catalog. [`max config set`](/cli/config#values) on `agents.defaults.model` rejects a model reference it cannot resolve instead of warning; it does not validate `agents.defaults.imageModel`. `max doctor --json` reports configured unknown providers; add `--severity-min info` to also see active models that the local catalog cannot confirm.
 
 Default-model, alias, and fallback changes resolve provider-owned model aliases. Stored settings for entries that resolve to the selected model move to its full key; existing settings at that key take precedence. Adding an alias replaces the model's previous alias. If config changes while the command runs, it rejects the write; rerun it.
 
@@ -47,17 +47,17 @@ An explicit `provider/model` that matches a configured provider model keeps its 
 
 ### Status
 
-Bare `aurotrone models` is equivalent to `aurotrone models status`.
-`aurotrone models --json` returns the same object as `aurotrone models status --json`.
+Bare `max models` is equivalent to `max models status`.
+`max models --json` returns the same object as `max models status --json`.
 
-`aurotrone models status` shows the resolved default/fallbacks plus an auth overview. Active profile cooldowns appear under **Unavailable auth profiles** with the stored reason and recovery action; JSON output exposes the same data in `auth.unusableProfiles`. For plugin-owned agent runtimes such as Codex, status also checks whether the owning plugin is enabled and passed startup payload verification. A route with valid credentials but an unavailable runtime reports `status: unavailable` instead of `usable`; JSON output includes separate `authStatus`, `runtimeStatus`, and bounded runtime diagnostics. The OAuth/API-key section also shows usage windows and quota snapshots for Anthropic, GitHub Copilot, MiniMax, OpenAI, SuperGrok via xAI OAuth, Xiaomi, and z.ai when snapshots are available. Usage auth comes from provider hooks, or else matching OAuth/API-key credentials from auth profiles, env, or config.
+`max models status` shows the resolved default/fallbacks plus an auth overview. Active profile cooldowns appear under **Unavailable auth profiles** with the stored reason and recovery action; JSON output exposes the same data in `auth.unusableProfiles`. For plugin-owned agent runtimes such as Codex, status also checks whether the owning plugin is enabled and passed startup payload verification. A route with valid credentials but an unavailable runtime reports `status: unavailable` instead of `usable`; JSON output includes separate `authStatus`, `runtimeStatus`, and bounded runtime diagnostics. The OAuth/API-key section also shows usage windows and quota snapshots for Anthropic, GitHub Copilot, MiniMax, OpenAI, SuperGrok via xAI OAuth, Xiaomi, and z.ai when snapshots are available. Usage auth comes from provider hooks, or else matching OAuth/API-key credentials from auth profiles, env, or config.
 
 Use an explicit agent when diagnosing that agent's selection:
 
 ```bash
-aurotrone models list --agent <agentId>
-aurotrone models status --agent <agentId>
-aurotrone models status --agent <agentId> --json --check
+max models list --agent <agentId>
+max models status --agent <agentId>
+max models status --agent <agentId> --json --check
 ```
 
 The list shows model inventory. Status explains the configured default, fallbacks,
@@ -111,12 +111,12 @@ Options:
 | `--probe-timeout <ms>`    | Per-check timeout.                                                                                            |
 | `--probe-concurrency <n>` | Concurrent checks.                                                                                            |
 | `--probe-max-tokens <n>`  | Optional output-token cap per check (best effort). Unset sends no cap, like chat.                             |
-| `--agent <id>`            | Configured agent id; overrides `AUROTRONE_AGENT_DIR`.                                                          |
+| `--agent <id>`            | Configured agent id; overrides `MAX_AGENT_DIR`.                                                          |
 
-`--probe` refuses while a Gateway is running; stop it with `aurotrone gateway stop` first. To check one saved Anthropic OAuth account without stopping the Gateway, name its profile:
+`--probe` refuses while a Gateway is running; stop it with `max gateway stop` first. To check one saved Anthropic OAuth account without stopping the Gateway, name its profile:
 
 ```bash
-aurotrone gateway call models.probe --params '{"agentId":"main","provider":"anthropic","profileId":"anthropic:work"}'
+max gateway call models.probe --params '{"agentId":"main","provider":"anthropic","profileId":"anthropic:work"}'
 ```
 
 This checks the configured model once, even during a temporary rate limit. Success clears the cooldown for that account and model only; failure leaves it. Shared limits, billing blocks, and disabled accounts are not retried early. A provider-wide check does not request early recovery.
@@ -131,20 +131,20 @@ Check detail/reason codes to expect when a check never reaches a model call:
 
 - `excluded_by_auth_order`: a stored profile exists, but explicit `auth.order.<provider>` omitted it, so the check reports the exclusion instead of trying it.
 - `missing_credential`, `invalid_expires`, `expired`, `unresolved_ref`: profile is present but not eligible or resolvable.
-- `refresh_failed`: an OAuth refresh failed in a way Aurotrone cannot safely retry. Sign in again (Control UI **Models** → **Sign in again** on the account, or `aurotrone models auth login --provider <id>`).
+- `refresh_failed`: an OAuth refresh failed in a way Max cannot safely retry. Sign in again (Control UI **Models** → **Sign in again** on the account, or `max models auth login --provider <id>`).
 - `ineligible_profile`: profile is incompatible with provider config for another reason.
-- `no_model`: provider auth exists, but Aurotrone could not resolve a model candidate that can be tested for that provider.
+- `no_model`: provider auth exists, but Max could not resolve a model candidate that can be tested for that provider.
 
-To confirm an agent has a usable `openai` OAuth profile for `openai/*` through the native Codex runtime, run `aurotrone models status`, `aurotrone models auth list --provider openai`, and `aurotrone config get agents.defaults.model --json`. See [OpenAI provider setup](/providers/openai/setup#check-and-recover-codex-oauth-routing).
+To confirm an agent has a usable `openai` OAuth profile for `openai/*` through the native Codex runtime, run `max models status`, `max models auth list --provider openai`, and `max config get agents.defaults.model --json`. See [OpenAI provider setup](/providers/openai/setup#check-and-recover-codex-oauth-routing).
 
 ### List
 
-`aurotrone models list` returns published model inventory without waiting for provider discovery or rewriting `models.json`, including with `--all` and `--provider <id>`.
+`max models list` returns published model inventory without waiting for provider discovery or rewriting `models.json`, including with `--all` and `--provider <id>`.
 
 ```bash
-aurotrone models list --agent <agentId>
-aurotrone models list --agent <agentId> --provider <providerId> --json
-aurotrone models list --agent <agentId> --refresh
+max models list --agent <agentId>
+max models list --agent <agentId> --provider <providerId> --json
+max models list --agent <agentId> --refresh
 ```
 
 Options: `--all` (full published catalog), `--refresh` (provider discovery), `--local` (local endpoints), `--provider <id>`, `--agent <id>`, `--json`, and `--plain`. A provider filter reads the full published inventory for that provider, so it does not require `--all`.
@@ -157,15 +157,15 @@ When a provider's saved inventory expires, the Gateway returns saved rows and re
 
 Shared model-list HTTP requests honor `models.providers.<id>.timeoutSeconds`, within the overall catalog deadline.
 
-For a newly listed model in local agent runs, run `aurotrone models list --refresh --provider <id>` before `aurotrone agent --local --model <id>/<model> --message "Hello"`. An unknown model error tells you to refresh the provider's model list.
+For a newly listed model in local agent runs, run `max models list --refresh --provider <id>` before `max agent --local --model <id>/<model> --message "Hello"`. An unknown model error tells you to refresh the provider's model list.
 
 #### Discovery diagnostics
 
 Diagnostics go to stderr in every output mode, so JSON and plain stdout stay machine-readable. Plain stdout is one model key per line.
 
 - **Refresh warning**: timeouts and other discovery failures. Chat model menus, the Control UI, and `models list` show it.
-- **Missing configured model**: Ollama, LM Studio, and OpenAI-compatible discovery can flag a configured model ID the server did not list. Pull or download the model on that server, or fix its configured name, then run `aurotrone models list --refresh`. `models status` and Doctor's `core/doctor/model-references` check show the same warning from the running Gateway. Editing configured model references recomputes these warnings on hot reload, without a restart or refresh. These warnings do not change availability, config validity, or selection. Offline or undiscovered servers produce no warning; with the Gateway stopped, use `models list --refresh`.
-- **Catalog auth rejected**: names the provider and, when available, profile ID. Open **Models** in the Control UI to check sign-in, then run `aurotrone models list --refresh`. This alone does not prove model requests will fail. `models status` reports rejected or unavailable discovery on stderr; Doctor reports rejected discovery as a warning and unavailable discovery as info.
+- **Missing configured model**: Ollama, LM Studio, and OpenAI-compatible discovery can flag a configured model ID the server did not list. Pull or download the model on that server, or fix its configured name, then run `max models list --refresh`. `models status` and Doctor's `core/doctor/model-references` check show the same warning from the running Gateway. Editing configured model references recomputes these warnings on hot reload, without a restart or refresh. These warnings do not change availability, config validity, or selection. Offline or undiscovered servers produce no warning; with the Gateway stopped, use `models list --refresh`.
+- **Catalog auth rejected**: names the provider and, when available, profile ID. Open **Models** in the Control UI to check sign-in, then run `max models list --refresh`. This alone does not prove model requests will fail. `models status` reports rejected or unavailable discovery on stderr; Doctor reports rejected discovery as a warning and unavailable discovery as info.
 - **Unavailable**: does not prove the server is stopped. Check the selected Gateway's provider credentials and base URL. Local-catalog diagnostics can name the configured endpoint, with URL credentials, query strings, and fragments removed.
 
 JSON output includes `providerOutcomes` when published: `provider`, optional `profileId`, and `status` (`ready`, `auth-rejected`, or `unavailable`). Successful outcomes may include advisory `unlistedConfiguredModelIds`. These cover the whole catalog, independent of `--provider` and `--local`, and never include provider error bodies or credentials.
@@ -181,7 +181,7 @@ Notes:
 - `Input` and `Ctx` use the selected physical route plus explicit configured logical overrides. Unresolved route metadata stays unknown instead of borrowing another route's capabilities.
 - Configured model IDs keep case: `Reader` and `reader` are distinct. Provider-owned aliases still apply, and configured aliases stay in table tags and JSON output.
 - `--provider` takes a provider ID, such as `moonshot`, rather than a picker label such as `Moonshot AI`.
-- Unknown provider IDs fail with a non-zero exit and name the rejected provider. Run `aurotrone models list --all` to list models and their provider IDs.
+- Unknown provider IDs fail with a non-zero exit and name the rejected provider. Run `max models list --all` to list models and their provider IDs.
 - Model refs split on the first `/`. Include the provider prefix when the model ID contains `/`, for example `openrouter/moonshotai/kimi-k2`.
 
 Provider discovery through `models list --refresh` is separate from the hosted
@@ -191,7 +191,7 @@ for the wire controls.
 
 ### Refresh the hosted catalog
 
-`aurotrone models refresh [--json]` downloads the hosted metadata catalog. It does
+`max models refresh [--json]` downloads the hosted metadata catalog. It does
 not sign in to providers or test credentials, and rejects `--agent` because the
 catalog is global.
 
@@ -202,18 +202,18 @@ reports that refresh is disabled.
 
 See [Hosted catalog updates](/concepts/models#hosted-catalog-updates) for the
 update lifecycle. The public change history is in
-[`aurotrone/catalog`](https://github.com/aurotrone/catalog).
+[`max/catalog`](https://github.com/max/catalog).
 
 ### Set default / image model
 
 ```bash
-aurotrone models set <model-or-alias>
-aurotrone models set-image <model-or-alias>
+max models set <model-or-alias>
+max models set-image <model-or-alias>
 ```
 
 `set` writes `agents.defaults.model.primary`; `set-image` writes `agents.defaults.imageModel.primary`. Both accept `provider/model` or a configured alias. `set` also repairs Codex/Copilot runtime plugin installs when the newly selected model needs one; `set-image` does not. Neither command accepts `--agent`; they always write agent defaults.
 
-If you omit the provider when selecting a model, Aurotrone tries a configured alias,
+If you omit the provider when selecting a model, Max tries a configured alias,
 then a unique configured-provider match for that exact model ID, and finally the
 configured default provider with a deprecation warning. If that provider no longer
 exposes the configured default, the first configured provider/model is used.
@@ -222,7 +222,7 @@ exposes the configured default, the first configured provider/model is used.
 
 `models scan` reads OpenRouter's public `:free` catalog and ranks candidates for fallback use. The catalog itself is public, so metadata-only scans do not need an OpenRouter key.
 
-By default Aurotrone tries to check tool and image support with live model calls. If no OpenRouter key is configured, the command falls back to metadata-only output and explains that `:free` models still require `OPENROUTER_API_KEY` for checks and inference.
+By default Max tries to check tool and image support with live model calls. If no OpenRouter key is configured, the command falls back to metadata-only output and explains that `:free` models still require `OPENROUTER_API_KEY` for checks and inference.
 
 Options:
 
@@ -248,9 +248,9 @@ A probed scan writes config, even without `--set-default`. It replaces `agents.d
 ## Aliases
 
 ```bash
-aurotrone models aliases list [--json] [--plain]
-aurotrone models aliases add <alias> <model-or-alias>
-aurotrone models aliases remove <alias>
+max models aliases list [--json] [--plain]
+max models aliases add <alias> <model-or-alias>
+max models aliases remove <alias>
 ```
 
 Aliases are stored per model entry as `agents.defaults.models.<key>.alias`. `add` resolves `<model-or-alias>` to a full provider/model key first, so aliasing an alias repoints it rather than chaining.
@@ -259,13 +259,13 @@ Adding an alias does not change `agents.defaults.modelPolicy.allow` or restrict 
 ## Fallbacks
 
 ```bash
-aurotrone models fallbacks list [--json] [--plain]
-aurotrone models fallbacks add <model-or-alias>
-aurotrone models fallbacks remove <model-or-alias>
-aurotrone models fallbacks clear
+max models fallbacks list [--json] [--plain]
+max models fallbacks add <model-or-alias>
+max models fallbacks remove <model-or-alias>
+max models fallbacks clear
 ```
 
-Manages `agents.defaults.model.fallbacks`. `aurotrone models image-fallbacks list|add|remove|clear` manages the parallel `agents.defaults.imageModel.fallbacks` list with the same subcommand shape.
+Manages `agents.defaults.model.fallbacks`. `max models image-fallbacks list|add|remove|clear` manages the parallel `agents.defaults.imageModel.fallbacks` list with the same subcommand shape.
 
 ## Personal model accounts
 
@@ -274,18 +274,18 @@ Use `models accounts` for accounts owned by your signed-in person on the selecte
 | Scope          | Command                                            | Where the credential belongs                                        |
 | -------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
 | Personal       | `models accounts login [provider]`                 | Your verified profile on the selected Gateway, which may be remote. |
-| System / agent | `models auth login --provider <id> [--agent <id>]` | The Aurotrone installation on the machine running the command.       |
+| System / agent | `models auth login --provider <id> [--agent <id>]` | The Max installation on the machine running the command.       |
 
-To configure system/agent credentials for a remote server, run `models auth` on that server with its Aurotrone state/config. Configuring a remote Gateway URL on your laptop does not make `models auth` write to the server.
+To configure system/agent credentials for a remote server, run `models auth` on that server with its Max state/config. Configuring a remote Gateway URL on your laptop does not make `models auth` write to the server.
 
 ```bash
-aurotrone models accounts list
-aurotrone models accounts login
-aurotrone models accounts login anthropic --method api-key
-aurotrone models accounts login openai --method oauth
-aurotrone models accounts login xai --method api-key
-aurotrone models accounts use <account-id>
-aurotrone models accounts clear-default <provider>
+max models accounts list
+max models accounts login
+max models accounts login anthropic --method api-key
+max models accounts login openai --method oauth
+max models accounts login xai --method api-key
+max models accounts use <account-id>
+max models accounts clear-default <provider>
 ```
 
 Every account command shows **Gateway**, **Person**, and **Scope: Personal** before accessing accounts or asking for provider credentials. This context goes to stderr so `--json` output stays pipeable. The person is the Gateway's saved, verified profile, not your operating-system username or an unsaved display-name edit.
@@ -294,7 +294,7 @@ Gateway access and provider sign-in are separate. Accounts belong to the profile
 
 On a shared server, use an identity-bearing WebSocket endpoint such as [Tailscale Serve](/gateway/tailscale#tailscale-identity-headers-serve-only) or a [trusted proxy](/gateway/trusted-proxy-auth). Device pairing grants device access, not a person's identity. Shared Gateway token/password credentials take precedence over Tailscale identity. A browser sign-in does not transfer to the CLI. For an identity-aware edge, follow [remote edge authentication](/gateway/remote#gateway-behind-an-identity-aware-proxy).
 
-If no person is identified, the command stops before provider sign-in and explains how to use an identity-bearing endpoint. These commands do not accept `--agent` or an owner id, and do not modify local shared auth stores or model config. `aurotrone connect` enrolls a node; it is not a personal-account login.
+If no person is identified, the command stops before provider sign-in and explains how to use an identity-bearing endpoint. These commands do not accept `--agent` or an owner id, and do not modify local shared auth stores or model config. `max connect` enrolls a node; it is not a personal-account login.
 
 `list` needs `operator.read` and returns one page of at most 50 saved accounts: id, provider, friendly label, auth type, and whether each is the new-session default. It never returns credentials. Use `--json` for structured output and `list --cursor <nextCursor>` for the next page.
 
@@ -307,41 +307,41 @@ Anthropic uses an API key for personal setup, not a Claude subscription token. O
 All account subcommands accept `--url <url>`, `--port <port>`, `--token-file <path>`, `--password-file <path>`, `--timeout <ms>` (default `30000`), and `--json`. The token/password files authenticate the **Gateway**, not the provider, and do not establish a personal identity. An explicit `--url` does not receive configured shared credentials, so it can target an identity-bearing endpoint without a shared token. Flags may precede or follow the leaf command:
 
 ```bash
-aurotrone models accounts --timeout 45000 list --json
-aurotrone models accounts list --timeout 45000 --json
+max models accounts --timeout 45000 list --json
+max models accounts list --timeout 45000 --json
 ```
 
 ## Auth profiles
 
 `models auth list` escapes control characters in terminal output. Its `--json` output preserves the original field values.
 
-These commands manage **System / agent** credentials, not personal Gateway accounts. On a shared Gateway, `models auth login` shows the selected agent and that it is operating on the machine running Aurotrone before provider sign-in. A Gateway counts as shared when it has two or more people's profiles, uses `gateway.auth.mode: "trusted-proxy"`, sets `gateway.roles` or `gateway.auth.identityScopes`, or runs with `gateway.mode: "remote"`. Otherwise the note is omitted, including for several agents or provider credentials that belong to one person, and on a Tailscale Serve Gateway until a second person connects.
+These commands manage **System / agent** credentials, not personal Gateway accounts. On a shared Gateway, `models auth login` shows the selected agent and that it is operating on the machine running Max before provider sign-in. A Gateway counts as shared when it has two or more people's profiles, uses `gateway.auth.mode: "trusted-proxy"`, sets `gateway.roles` or `gateway.auth.identityScopes`, or runs with `gateway.mode: "remote"`. Otherwise the note is omitted, including for several agents or provider credentials that belong to one person, and on a Tailscale Serve Gateway until a second person connects.
 
 ```bash
-aurotrone models auth add
-aurotrone models auth list [--provider <id>] [--json]
-aurotrone models auth login --provider <id> [--agent <agentId>]
-aurotrone models auth login --provider openai --profile-id openai:work
-aurotrone models auth login-github-copilot
-aurotrone models auth activate <profileId> [--agent <id>]
-aurotrone models auth logout <profileId> [--yes]
-aurotrone models auth paste-api-key --provider <id>
-aurotrone models auth setup-token --provider <id>
-aurotrone models auth paste-token --provider <id>
-aurotrone models auth order get --provider <id>
-aurotrone models auth order set --provider <id> <profileIds...>
-aurotrone models auth order clear --provider <id>
+max models auth add
+max models auth list [--provider <id>] [--json]
+max models auth login --provider <id> [--agent <agentId>]
+max models auth login --provider openai --profile-id openai:work
+max models auth login-github-copilot
+max models auth activate <profileId> [--agent <id>]
+max models auth logout <profileId> [--yes]
+max models auth paste-api-key --provider <id>
+max models auth setup-token --provider <id>
+max models auth paste-token --provider <id>
+max models auth order get --provider <id>
+max models auth order set --provider <id> <profileIds...>
+max models auth order clear --provider <id>
 ```
 
 `models auth add` is the interactive auth helper. It can launch a provider auth flow (OAuth/API key) or guide you into manual token paste, depending on the provider you choose.
 
 `models auth list` lists saved auth profiles for the selected agent without printing token, API-key, or OAuth secret material. Active cooldowns, disables, and subscription blocks show their reason and recovery action; subscription blocks also show source, expiry, and whether they cover the whole profile or one model. Legacy Gemini CLI OAuth cooldowns point to Gemini API key setup. Use `--provider <id>` to filter to one provider, such as `openai`, and `--json` for scripting.
 
-`models auth login` runs a provider plugin's auth flow (OAuth/API key). Use `aurotrone plugins list` to see which providers are installed. `login` accepts `--profile-id <id>` for providers that support named profiles during login (use this to keep multiple logins for the same provider separate), `--method <id>` to pick a specific auth method, `--device-code` to pick the provider's device-code sign-in (method `device-code`, or the declared device-code sign-in such as OpenAI Codex login or xAI OAuth), `--set-default` to apply the provider's recommended default model, and `--force` to remove existing profiles for that provider first (use when a cached OAuth profile is stuck or you want to switch accounts).
+`models auth login` runs a provider plugin's auth flow (OAuth/API key). Use `max plugins list` to see which providers are installed. `login` accepts `--profile-id <id>` for providers that support named profiles during login (use this to keep multiple logins for the same provider separate), `--method <id>` to pick a specific auth method, `--device-code` to pick the provider's device-code sign-in (method `device-code`, or the declared device-code sign-in such as OpenAI Codex login or xAI OAuth), `--set-default` to apply the provider's recommended default model, and `--force` to remove existing profiles for that provider first (use when a cached OAuth profile is stuck or you want to switch accounts).
 
-Saving credentials for a provider makes its models visible. When a model restriction (`modelPolicy.allow`) hides every model of that provider, Aurotrone adds `<provider>/*` to the restriction that governs the agent and reports "Added `<provider>/*` to allowed models." A restriction that already names some of the provider's models stays unchanged, as does a config with no restriction. `login`, `paste-api-key`, `paste-token`, private-chat login, and the Control UI follow the same rule; provider plugin setup defaults cannot change restrictions. Offline changes apply when the Gateway next starts.
+Saving credentials for a provider makes its models visible. When a model restriction (`modelPolicy.allow`) hides every model of that provider, Max adds `<provider>/*` to the restriction that governs the agent and reports "Added `<provider>/*` to allowed models." A restriction that already names some of the provider's models stays unchanged, as does a config with no restriction. `login`, `paste-api-key`, `paste-token`, private-chat login, and the Control UI follow the same rule; provider plugin setup defaults cannot change restrictions. Offline changes apply when the Gateway next starts.
 
-Without `--set-default`, login keeps the current default. For the main agent, `--force` clears the provider's shared credentials and main-agent overrides; for another agent it clears only that agent's profiles. If the auth store is busy, close other Aurotrone commands using the same state directory and retry; SQLite lock diagnostics can name the shared state database or an agent database.
+Without `--set-default`, login keeps the current default. For the main agent, `--force` clears the provider's shared credentials and main-agent overrides; for another agent it clears only that agent's profiles. If the auth store is busy, close other Max commands using the same state directory and retry; SQLite lock diagnostics can name the shared state database or an agent database.
 
 `models auth activate <profileId>` tests a saved sign-in and selects its verified model and account for the chosen agent. Use the exact command printed after unattended replacement setup, or find the saved id with `models auth list --json`. This command confirms activation without another prompt; a failed test leaves the current connection unchanged.
 
@@ -349,9 +349,9 @@ Without `--set-default`, login keeps the current default. For the main agent, `-
 
 `models auth login-github-copilot` is a shortcut for `models auth login --provider github-copilot --method device` (GitHub device flow); it accepts `--yes` to overwrite an existing profile without prompting.
 
-Use either `aurotrone models auth --agent <id> <subcommand>` or `aurotrone models auth <subcommand> --agent <id>` to target a specific configured agent store. Both forms are supported by `add`, `list`, `login`, `activate`, `logout`, `paste-api-key`, `setup-token`, `paste-token`, `login-github-copilot`, and `order get`/`set`/`clear`.
+Use either `max models auth --agent <id> <subcommand>` or `max models auth <subcommand> --agent <id>` to target a specific configured agent store. Both forms are supported by `add`, `list`, `login`, `activate`, `logout`, `paste-api-key`, `setup-token`, `paste-token`, `login-github-copilot`, and `order get`/`set`/`clear`.
 
-For OpenAI models, `--provider openai` defaults to ChatGPT/Codex account login. Use `--method api-key` to add an OpenAI API-key profile, usually as a backup for Codex subscription limits. Run `aurotrone doctor --fix` to migrate legacy OpenAI Codex profile state to `openai`.
+For OpenAI models, `--provider openai` defaults to ChatGPT/Codex account login. Use `--method api-key` to add an OpenAI API-key profile, usually as a backup for Codex subscription limits. Run `max doctor --fix` to migrate legacy OpenAI Codex profile state to `openai`.
 
 See [OpenAI authentication](/providers/openai/authentication) to compare Codex
 OAuth, device code, API keys, and Sign in with ChatGPT (`--method siwc`),
@@ -360,11 +360,11 @@ including model access, hosted plugins, and shared versus personal setup.
 Examples:
 
 ```bash
-aurotrone models auth login --provider openai --set-default
-aurotrone models auth login --provider openai --method api-key
-aurotrone models auth paste-api-key --provider openai
-aurotrone models auth list --provider openai
-aurotrone models auth logout openai:manual --yes
+max models auth login --provider openai --set-default
+max models auth login --provider openai --method api-key
+max models auth paste-api-key --provider openai
+max models auth list --provider openai
+max models auth logout openai:manual --yes
 ```
 
 ### Running Gateway
@@ -377,7 +377,7 @@ Replacing a saved API key here or in **Settings → Models → Set API key** cle
 
 `models auth list` and `models auth order get` read from the running Gateway; without one they read the local store. Other `models auth` commands, including `paste-token`, need the Gateway stopped.
 
-The CLI never writes around a running Gateway or retries a failed Gateway write locally. If Gateway authentication fails, set `AUROTRONE_GATEWAY_TOKEN` or `AUROTRONE_GATEWAY_PASSWORD` in the CLI environment and retry; device pairing does not substitute. A loopback Gateway with `gateway.auth.mode: "none"` needs neither. If a write outcome is unknown, check the Models page before retrying. The Control UI **Models** page offers the same online sign-in flows.
+The CLI never writes around a running Gateway or retries a failed Gateway write locally. If Gateway authentication fails, set `MAX_GATEWAY_TOKEN` or `MAX_GATEWAY_PASSWORD` in the CLI environment and retry; device pairing does not substitute. A loopback Gateway with `gateway.auth.mode: "none"` needs neither. If a write outcome is unknown, check the Models page before retrying. The Control UI **Models** page offers the same online sign-in flows.
 
 ### Replace an API key
 
@@ -388,31 +388,31 @@ To rotate a key, update the saved profile in place. The Gateway can keep running
 ```bash
 # 1. Find the profile that holds the key. With the Gateway running, the output
 #    also notes an environment key that the profile hides.
-aurotrone models auth list --provider openrouter
+max models auth list --provider openrouter
 
 # 2. Replace that profile's key. The command prompts for the key.
-aurotrone models auth paste-api-key --provider openrouter --profile-id openrouter:default
+max models auth paste-api-key --provider openrouter --profile-id openrouter:default
 
 # 3. Prove it with one real request through that provider.
-aurotrone agent --agent <agentId> --model openrouter/<model> -m "Reply with exactly: KEY-OK"
+max agent --agent <agentId> --model openrouter/<model> -m "Reply with exactly: KEY-OK"
 ```
 
 In automation, pipe the key on stdin to step 2 instead of passing it as an argument.
 Do not put the new key in `env.vars` or an environment variable while a saved
 profile exists, because the saved profile keeps winning. Do not edit config or state
 files by hand. To use the environment key instead, stop the Gateway and remove the
-saved profile with `aurotrone models auth logout <profileId> --yes`.
+saved profile with `max models auth logout <profileId> --yes`.
 
 Notes:
 
-- `paste-api-key` accepts API keys generated elsewhere, prompts for the key value, and uses the same credential writer as the Models page. It updates the configured profile or the active saved key, or creates `<provider>:manual` when neither exists. Use `--profile-id` to update a named profile or add a backup without changing the active connection. In automation, pipe the key on stdin, for example `printf "%s\n" "$OPENAI_API_KEY" | aurotrone models auth paste-api-key --provider openai`.
+- `paste-api-key` accepts API keys generated elsewhere, prompts for the key value, and uses the same credential writer as the Models page. It updates the configured profile or the active saved key, or creates `<provider>:manual` when neither exists. Use `--profile-id` to update a named profile or add a backup without changing the active connection. In automation, pipe the key on stdin, for example `printf "%s\n" "$OPENAI_API_KEY" | max models auth paste-api-key --provider openai`.
 - `setup-token` and `paste-token` remain generic token commands for providers that expose token auth methods.
 - `setup-token` requires an interactive TTY and runs the provider's token-auth method (defaulting to that provider's `setup-token` method when it exposes one).
 - `paste-token` requires `--provider`, prompts for the token value by default, and writes it to the default profile id `<provider>:manual` unless you pass `--profile-id`. In automation, pipe the token on stdin instead of passing it as an argument so provider credentials do not appear in shell history or process lists.
 - Piped tokens and API keys must be valid UTF-8. Malformed input fails before changing the saved credential or configuration.
 - `paste-token --expires-in <duration>` stores an absolute token expiry from a relative duration such as `365d` or `12h`.
 - For `openai`, OpenAI API keys and ChatGPT/OAuth token material are different auth shapes. Use `paste-api-key` for `sk-...` OpenAI API keys and `paste-token` only for token auth material.
-- Anthropic: `setup-token`/`paste-token` are supported Aurotrone auth paths for `anthropic`, but Aurotrone prefers reusing the Claude CLI (`claude -p`) on the host when it is available.
+- Anthropic: `setup-token`/`paste-token` are supported Max auth paths for `anthropic`, but Max prefers reusing the Claude CLI (`claude -p`) on the host when it is available.
 - `auth order get/set/clear` manages a per-agent auth profile order override for one provider in the SQLite auth store, separate from the `auth.order.<provider>` config key. `set` takes one or more profile ids in priority order. The stored order takes precedence over config for profile selection and CLI runtime routing. `clear` removes only the selected agent's override and reports the effective order, including any inherited shared order. Without an inherited order, selection falls back to config/round-robin ordering.
 
 ## Related
@@ -420,4 +420,4 @@ Notes:
 - [CLI reference](/cli)
 - [Model selection](/concepts/model-providers)
 - [Model failover](/concepts/model-failover)
-- [`aurotrone promos`](/cli/promos) — list and claim promotional model offers
+- [`max promos`](/cli/promos) — list and claim promotional model offers

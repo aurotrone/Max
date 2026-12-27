@@ -17,7 +17,7 @@
 Preconditions:
 
 - Baseline doctor passes.
-- Aurotrone's repo `mock-openai` fixture supports `AUROTRONE_E2E_DRAFTPROOF`.
+- Max's repo `mock-openai` fixture supports `MAX_E2E_DRAFTPROOF`.
 
 - **Drive progress and finalization.** Run:
 
@@ -28,14 +28,14 @@ Preconditions:
   node "$TELEGRAM_E2E_SKILL_DIR/scripts/run-mock-sut-user-e2e.mjs" \
     --gateway-port "$TELEGRAM_GATEWAY_PORT" --mock-port "$TELEGRAM_MOCK_PORT" \
     --dm --timeout-ms 30000 \
-    --text 'Run the AUROTRONE_E2E_DRAFTPROOF scenario.' \
+    --text 'Run the MAX_E2E_DRAFTPROOF scenario.' \
     --record "$TELEGRAM_E2E_PROOF_DIR/delivery-lifecycle/events.ndjson" \
     --output "$TELEGRAM_E2E_PROOF_DIR/delivery-lifecycle/summary.json"
   ```
 
   Require two model requests, SUT typing, one progress message with same-id edits
   containing commentary and tool activity, and a separate persistent final
-  message containing `AUROTRONE_E2E_DRAFTPROOF`.
+  message containing `MAX_E2E_DRAFTPROOF`.
 
 - **Confirm finalization.** Follow the progress message and final answer by raw
   `messageId` in the same user's chat. Verify the transport's actual edit/delete

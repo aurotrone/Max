@@ -21,10 +21,10 @@ import {
 } from "../../../../src/infra/node-commands.js";
 import { prepareNodeHostRuntime } from "../../../../src/node-host/runtime.js";
 import { writeSkill } from "../../../../src/skills/test-support/e2e-test-helpers.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../../../src/state/aurotrone-agent-db-readonly.js";
-import type { DB as AgentDatabase } from "../../../../src/state/aurotrone-agent-db.generated.js";
-import { withAurotroneStateDatabaseReadOnly } from "../../../../src/state/aurotrone-state-db-readonly.js";
-import type { DB as StateDatabase } from "../../../../src/state/aurotrone-state-db.generated.js";
+import { withMaxAgentDatabaseReadOnly } from "../../../../src/state/max-agent-db-readonly.js";
+import type { DB as AgentDatabase } from "../../../../src/state/max-agent-db.generated.js";
+import { withMaxStateDatabaseReadOnly } from "../../../../src/state/max-state-db-readonly.js";
+import type { DB as StateDatabase } from "../../../../src/state/max-state-db.generated.js";
 import { parseNodeWorkerWorkspaceExecInput } from "../../../../src/worker/node-workspace-protocol.js";
 import { createDeferred, withinTest } from "../../../helpers/promise.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
@@ -76,7 +76,7 @@ type Session = {
 type Changed = { sessionKey?: string; session?: Session; phase?: string; reason?: string };
 
 function readSettlement(gateway: WireGateway, key: string) {
-  return withAurotroneStateDatabaseReadOnly(
+  return withMaxStateDatabaseReadOnly(
     ({ db }) => {
       const query = getNodeSqliteKysely<StateDatabase>(db);
       const placement = executeSqliteQueryTakeFirstSync(
@@ -99,7 +99,7 @@ function readSettlement(gateway: WireGateway, key: string) {
 }
 
 function readPendingInput(gateway: WireGateway, key: string, runId: string) {
-  return withAurotroneAgentDatabaseReadOnly(
+  return withMaxAgentDatabaseReadOnly(
     ({ db }) =>
       executeSqliteQueryTakeFirstSync(
         db,
@@ -152,7 +152,7 @@ it.skipIf(process.platform === "win32")(
       async ({ createTempDir }) => {
         const root = await realpath(createTempDir("required-native-same-session-"));
         const identity = loadOrCreateDeviceIdentity({
-          env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "node-state") },
+          env: { ...process.env, MAX_STATE_DIR: path.join(root, "node-state") },
         });
         await mkdir(path.join(root, "node-state", "node-host"), { recursive: true, mode: 0o700 });
         const remoteAgentWorkspace = path.join(root, "remote-agent-workspace");
@@ -246,7 +246,7 @@ it.skipIf(process.platform === "win32")(
         expect(config.auth).toBeUndefined();
         for (const agentId of ["main", "qa"]) {
           const agentDir = path.join(
-            gateway.runtimeEnv.AUROTRONE_STATE_DIR!,
+            gateway.runtimeEnv.MAX_STATE_DIR!,
             `agents/${agentId}/agent`,
           );
           expect(
@@ -284,8 +284,8 @@ it.skipIf(process.platform === "win32")(
           config: nodeConfig.config,
           env: {
             ...process.env,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-            AUROTRONE_STATE_DIR: path.join(root, "node-state"),
+            MAX_DISABLE_BUNDLED_PLUGINS: "0",
+            MAX_STATE_DIR: path.join(root, "node-state"),
           },
           commands: workspaceCommands,
         });

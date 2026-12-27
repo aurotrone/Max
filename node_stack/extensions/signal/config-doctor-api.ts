@@ -1,10 +1,10 @@
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { defineChannelAliasMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { defineChannelAliasMigration } from "max/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { repairSignalAccountKeys } from "./src/account-key-repair.js";
 import { migrateLegacySignalTransportConfigSync } from "./src/config-compat.js";
 import { hasLegacySignalTransportFields } from "./src/legacy-transport.js";
@@ -20,14 +20,14 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
   {
     path: ["channels", "signal"],
     message:
-      'Signal transport config is now account-owned; run "aurotrone doctor --fix" to migrate retired channels.signal transport fields.',
+      'Signal transport config is now account-owned; run "max doctor --fix" to migrate retired channels.signal transport fields.',
     match: (value) =>
       isRecord(value) && (Object.hasOwn(value, "apiMode") || hasLegacySignalTransportFields(value)),
   },
   {
     path: ["channels", "signal", "accounts"],
     message:
-      'Signal transport config is now account-owned; run "aurotrone doctor --fix" to migrate retired per-account transport fields.',
+      'Signal transport config is now account-owned; run "max doctor --fix" to migrate retired per-account transport fields.',
     match: (value) => isRecord(value) && Object.values(value).some(hasLegacySignalTransportFields),
   },
 ];
@@ -35,7 +35,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ChannelDoctorConfigMutation {
   const accountKeys = repairSignalAccountKeys({ cfg });
   const streaming = streamingAliasMigration.normalizeChannelConfig({ cfg: accountKeys.config });

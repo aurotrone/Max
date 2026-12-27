@@ -22,19 +22,19 @@ describe("OpenAI custom-tool runtime capability", () => {
     });
     expect(result).toMatchObject({
       kind: "routes",
-      defaultRuntimeId: supportsCustomTools ? "codex" : "aurotrone",
+      defaultRuntimeId: supportsCustomTools ? "codex" : "max",
     });
     if (result.kind !== "routes") {
       throw new Error("Expected a concrete OpenAI route");
     }
     expect(result.routes[0]?.runtimePolicy?.compatibleIds).toEqual(
-      supportsCustomTools ? ["aurotrone", "codex", "agentsapi"] : ["aurotrone", "agentsapi"],
+      supportsCustomTools ? ["max", "codex", "agentsapi"] : ["max", "agentsapi"],
     );
   });
 
   it("chooses function tools before an older model's catalog route is resolved", () => {
     expect(
       resolveModelRoutes({ provider: "openai", modelId: "gpt-4.1-mini", env: {} }),
-    ).toMatchObject({ kind: "indeterminate", defaultRuntimeId: "aurotrone" });
+    ).toMatchObject({ kind: "indeterminate", defaultRuntimeId: "max" });
   });
 });

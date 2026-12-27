@@ -29,7 +29,7 @@ function readReceipt(after: unknown, before: unknown = null) {
 it.skipIf(process.platform === "win32").each([0o000, 0o077])(
   "publishes explicit modes before rename under umask %i",
   async (umask) => {
-    const home = dirs.make("aurotrone-service-modes-");
+    const home = dirs.make("max-service-modes-");
     const script = `
       import fs from "node:fs/promises";
       import path from "node:path";
@@ -64,7 +64,7 @@ it.skipIf(process.platform === "win32").each([0o000, 0o077])(
       env: {
         PATH: process.env.PATH,
         HOME: home,
-        AUROTRONE_STATE_DIR: path.join(home, "state"),
+        MAX_STATE_DIR: path.join(home, "state"),
         TMPDIR: home,
       },
     });

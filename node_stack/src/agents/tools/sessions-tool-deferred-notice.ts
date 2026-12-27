@@ -43,8 +43,8 @@ export async function reportDeferredSessionVisibilityFailure(
               operation === "archive"
                 ? "The scheduled session archive could not be confirmed. Check whether this session is archived before trying again."
                 : outcome === "failed"
-                  ? "The requested snooze time isn’t set. Ask Aurotrone to try again."
-                  : "Aurotrone couldn’t confirm the snooze. Check whether this session is snoozed before asking for a new time.",
+                  ? "The requested snooze time isn’t set. Ask Max to try again."
+                  : "Max couldn’t confirm the snooze. Check whether this session is snoozed before asking for a new time.",
             display: true,
             excludeFromContext: true,
             details: { operation, outcome },

@@ -1,11 +1,11 @@
-import { hasNonEmptyString as hasSecret } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { hasNonEmptyString as hasSecret } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import { hasUsableOAuthCredential } from "./auth-profiles/credential-state.js";
 import type { AuthProfileCredential, AuthProfileStore } from "./auth-profiles/types.js";
 
 export function createRuntimeCredentialOverlay(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   authStore: AuthProfileStore;
   runtimeStore: Pick<AuthProfileStore, "profiles"> | undefined;
   now: number;

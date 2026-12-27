@@ -1,5 +1,5 @@
 import path from "node:path";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
 import { resolveStateDir } from "../config/paths.js";
 import { withSessionActorStorage } from "../config/sessions/session-actor-storage-acquisition.js";
 import type { SessionExactEntriesWorkerResult } from "../config/sessions/session-entry-read.types.js";
@@ -7,7 +7,7 @@ import { captureSessionStoreReadCandidate } from "../config/sessions/session-sto
 import { prepareSessionStoreTargetInventory } from "../config/sessions/session-store-target-inventory.js";
 import { prepareSessionStoreTargetInventoryRead } from "../config/sessions/session-store-target-runtime.js";
 import { withSessionHistoryWorkerDatabases } from "../config/sessions/session-transcript-worker-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { assertExistingDatabaseIdentity } from "../infra/sqlite-worker-identity.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { normalizeSessionKeyPreservingOpaquePeerIds } from "../sessions/session-key-utils.js";
@@ -17,7 +17,7 @@ import { resolveGatewaySessionStoreTargetInWorker } from "./session-utils-store-
 
 export async function withManagedImageSessionRead<T>(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     sessionKey: string;
     agentId: string;
     stateDir: string;
@@ -29,14 +29,14 @@ export async function withManagedImageSessionRead<T>(
   const { cfg, sessionKey, agentId, stateDir } = params;
   params.assertCurrent();
   const env = {
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_PROFILE: process.env.AUROTRONE_PROFILE,
-    AUROTRONE_HOME: process.env.AUROTRONE_HOME,
+    MAX_STATE_DIR: stateDir,
+    MAX_PROFILE: process.env.MAX_PROFILE,
+    MAX_HOME: process.env.MAX_HOME,
     HOME: process.env.HOME,
     USERPROFILE: process.env.USERPROFILE,
     PREFIX: process.env.PREFIX,
     ANDROID_DATA: process.env.ANDROID_DATA,
-    AUROTRONE_SUPERVISOR_MODE: process.env.AUROTRONE_SUPERVISOR_MODE,
+    MAX_SUPERVISOR_MODE: process.env.MAX_SUPERVISOR_MODE,
   };
   const normalizedKey = normalizeSessionKeyPreservingOpaquePeerIds(sessionKey);
   if (isIncognitoSessionKey(normalizedKey)) {

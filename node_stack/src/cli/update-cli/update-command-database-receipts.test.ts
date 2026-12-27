@@ -8,10 +8,10 @@ import { resolveUpdateSqlitePath } from "../../infra/update-database-path.js";
 import { createUpdateDoctorDatabaseWriteCapture } from "../../infra/update-doctor-result.js";
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import {
   observeUpdateParentDatabaseWrites,
   recordUpdateDatabaseWrites,
@@ -20,16 +20,16 @@ import {
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
 async function ledgerBeingOpened() {
-  const env = { AUROTRONE_STATE_DIR: fs.realpathSync(dirs.make("update-ledger-read-")) };
-  openAurotroneStateDatabase({ env });
-  await closeAurotroneStateDatabaseAsync();
-  const key = resolveUpdateSqlitePath(resolveAurotroneStateSqlitePath(env));
+  const env = { MAX_STATE_DIR: fs.realpathSync(dirs.make("update-ledger-read-")) };
+  openMaxStateDatabase({ env });
+  await closeMaxStateDatabaseAsync();
+  const key = resolveUpdateSqlitePath(resolveMaxStateSqlitePath(env));
   const backup: UpdateDatabaseBackup = {
-    directory: env.AUROTRONE_STATE_DIR,
+    directory: env.MAX_STATE_DIR,
     databases: [],
     missingPaths: [],
     sourcePaths: [key],

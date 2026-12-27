@@ -34,9 +34,9 @@ it("waits for agent readiness before the single chat tools request despite healt
   let readyProbes = 0;
   let ready = false;
   const scenario = readFileSync("scripts/e2e/lib/openai-chat-tools/scenario.sh", "utf8");
-  const start = scenario.indexOf('gateway_pid="$(aurotrone_e2e_start_gateway');
+  const start = scenario.indexOf('gateway_pid="$(max_e2e_start_gateway');
   const end = scenario.indexOf(
-    '\nif [ "${AUROTRONE_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE:-required}"',
+    '\nif [ "${MAX_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE:-required}"',
     start,
   );
   expect(start).toBeGreaterThan(-1);
@@ -76,8 +76,8 @@ it("waits for agent readiness before the single chat tools request despite healt
           chatRequests.push({
             authorization: request.headers.authorization,
             model:
-              typeof request.headers["x-aurotrone-model"] === "string"
-                ? request.headers["x-aurotrone-model"]
+              typeof request.headers["x-max-model"] === "string"
+                ? request.headers["x-max-model"]
                 : undefined,
             body,
           });
@@ -108,14 +108,14 @@ it("waits for agent readiness before the single chat tools request despite healt
       "-c",
       `
 set -euo pipefail
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 # The listener belongs to this test, not a product Gateway process.
-aurotrone_e2e_start_gateway() { printf '%s' "$$"; }
+max_e2e_start_gateway() { printf '%s' "$$"; }
 sleep() { :; }
 entry="$FIXTURE_ENTRY"
 GATEWAY_LOG="$FIXTURE_GATEWAY_LOG"
 CLIENT_LOG="$FIXTURE_CLIENT_LOG"
-TOKEN="$AUROTRONE_GATEWAY_TOKEN"
+TOKEN="$MAX_GATEWAY_TOKEN"
 MODEL_REF="$FIXTURE_MODEL"
 ${scenario.slice(start, end)}
 `,
@@ -124,7 +124,7 @@ ${scenario.slice(start, end)}
       env: {
         ...process.env,
         PORT: String(fixture.claim.port),
-        AUROTRONE_GATEWAY_TOKEN: "chat-tools-fixture-token",
+        MAX_GATEWAY_TOKEN: "chat-tools-fixture-token",
         FIXTURE_ENTRY: entry,
         FIXTURE_GATEWAY_LOG: join(workDir, "gateway.log"),
         FIXTURE_CLIENT_LOG: clientLog,
@@ -172,7 +172,7 @@ ${readFileSync(clientLog, "utf8")}`);
       {
         authorization: "Bearer chat-tools-fixture-token",
         model: "openai/fixture-model",
-        body: expect.objectContaining({ model: "aurotrone", stream: false, tool_choice: "auto" }),
+        body: expect.objectContaining({ model: "max", stream: false, tool_choice: "auto" }),
       },
     ]);
     expect(JSON.parse(readFileSync(clientLog, "utf8"))).toMatchObject({

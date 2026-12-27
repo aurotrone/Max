@@ -1,4 +1,4 @@
-import type { DecisionBatchV2 } from "aurotrone/plugin-sdk/decisions";
+import type { DecisionBatchV2 } from "max/plugin-sdk/decisions";
 import { describe, expect, it } from "vitest";
 import { decodeRerankDecision, planRerankDecision, readRerankScores } from "./decision-codec.js";
 

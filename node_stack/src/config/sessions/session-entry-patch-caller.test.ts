@@ -1,9 +1,9 @@
 import { channel } from "node:diagnostics_channel";
 import { performance } from "node:perf_hooks";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import * as logging from "../../logging/logger.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   applySessionEntryOperation,
   patchSessionEntryCore,
@@ -36,7 +36,7 @@ async function markTargetForCallerTest(f: Fixture) {
 
 async function collectWrites(run: () => Promise<void>) {
   const events: Record<string, unknown>[] = [];
-  const diagnostics = channel("aurotrone.session.write");
+  const diagnostics = channel("max.session.write");
   const collect = (event: unknown) => {
     if (isRecord(event)) {
       events.push(event);
@@ -58,7 +58,7 @@ it.each([
 ] as const)(
   "names the code that queued a %s session entry write",
   async (_kind, operation, run) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       const events = await collectWrites(() => run(f));
       const write = events.find((event) => event.operation === operation);
@@ -72,15 +72,15 @@ it("names callers without local directories or runtime frames", () => {
   const captured = new Error("session write caller");
   captured.stack = [
     "Error: session write caller",
-    "    at captureSessionWriteCaller (/home/someone/aurotrone/dist/session-write-caller-a1.mjs:4:10)",
-    "    at patchSessionEntryInScope (/home/someone/aurotrone/dist/session-accessor-b2.mjs:9:3)",
-    "    at patchSessionEntryCore (/home/someone/aurotrone/dist/session-accessor-b2.mjs:7:3)",
+    "    at captureSessionWriteCaller (/home/someone/max/dist/session-write-caller-a1.mjs:4:10)",
+    "    at patchSessionEntryInScope (/home/someone/max/dist/session-accessor-b2.mjs:9:3)",
+    "    at patchSessionEntryCore (/home/someone/max/dist/session-accessor-b2.mjs:7:3)",
     "    at runInAsyncScope (node:async_hooks:210:17)",
-    "    at file:///home/someone/aurotrone/dist/dashboard-session-title-c3.mjs:501:13",
-    "    at SessionLane.claim [as claimWriter] (/home/someone/aurotrone/dist/lane-e5.mjs:30:7)",
-    "    at new LaneController (/home/someone/aurotrone/dist/lane-e5.mjs:12:3)",
+    "    at file:///home/someone/max/dist/dashboard-session-title-c3.mjs:501:13",
+    "    at SessionLane.claim [as claimWriter] (/home/someone/max/dist/lane-e5.mjs:30:7)",
+    "    at new LaneController (/home/someone/max/dist/lane-e5.mjs:12:3)",
     "    at async Promise.all (index 0)",
-    "    at async persistTitle (C:\\Users\\someone\\aurotrone\\dist\\title-d4.mjs:20:5)",
+    "    at async persistTitle (C:\\Users\\someone\\max\\dist\\title-d4.mjs:20:5)",
     "    at processTicksAndRejections (native)",
   ].join("\n");
   const caller = describeSessionWriteCaller(captured);
@@ -91,7 +91,7 @@ it("names callers without local directories or runtime frames", () => {
 });
 
 it("adds the caller to the slow session write warning", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     let clock = 0;
     vi.spyOn(performance, "now").mockImplementation(() => (clock += 400));

@@ -5,9 +5,9 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { HealthCheck, HealthCheckContext } from "aurotrone/plugin-sdk/health";
-import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
-import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
+import type { HealthCheck, HealthCheckContext } from "max/plugin-sdk/health";
+import * as sqliteRuntime from "max/plugin-sdk/sqlite-runtime";
+import { openNodeSqliteDatabase } from "max/plugin-sdk/sqlite-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   MEMORY_MANAGED_LOCAL_EMBEDDING_SETUP_CHECK_ID,
@@ -35,7 +35,7 @@ async function createState(index: string | false = model) {
 }
 
 function agentDatabasePath(stateDir: string, agentId = "main") {
-  return path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
+  return path.join(stateDir, "agents", agentId, "agent", "max-agent.sqlite");
 }
 
 function expectedSetupFinding() {
@@ -87,7 +87,7 @@ function context(stateDir: string, provider: string): HealthCheckContext {
     mode: "lint",
     runtime: {} as HealthCheckContext["runtime"],
     cfg: { memory: { search: { provider, fallback: "none" } } },
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
   };
 }
 
@@ -164,11 +164,11 @@ describe("managed local embedding setup health check", () => {
           path: "agents.entries.local.memory.search.provider",
           requirement: "memory-embedding-provider-plugin",
           message: expect.stringMatching(/official llama.cpp provider plugin.*llama-server/s),
-          fixHint: expect.stringContaining("aurotrone plugins install @aurotrone/llama-cpp-provider"),
+          fixHint: expect.stringContaining("max plugins install @max/llama-cpp-provider"),
         }),
       ]);
       expect(snapshot.mock.calls.map(([databasePath]) => databasePath)).toEqual([
-        path.join(stateDir, "agents", "local", "agent", "aurotrone-agent.sqlite"),
+        path.join(stateDir, "agents", "local", "agent", "max-agent.sqlite"),
       ]);
     } finally {
       snapshot.mockRestore();
@@ -327,7 +327,7 @@ describe("managed local embedding setup health check", () => {
             return prepare(file, options);
           }
           const allocation = vi.spyOn(fsSync, "mkdtempSync").mockImplementation((...args) => {
-            if (args[0].includes("aurotrone-sqlite-readonly-")) {
+            if (args[0].includes("max-sqlite-readonly-")) {
               throw Object.assign(new Error("Temporary inspection storage exhausted"), {
                 code: "ENOSPC",
               });

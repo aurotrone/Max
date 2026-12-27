@@ -1,5 +1,5 @@
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
 import {
   interceptStoreActions,
@@ -71,7 +71,7 @@ describe("Browser dashboard operation ordering", () => {
     trackSessionBrowserTab({
       sessionKey,
       targetId,
-      profile: "aurotrone",
+      profile: "max",
       ownership: durableOwnership(targetId),
     });
 
@@ -378,7 +378,7 @@ describe("Browser dashboard operation ordering", () => {
       expect(browser.open).toHaveBeenLastCalledWith(
         undefined,
         "http://updated.example/",
-        expect.objectContaining({ profile: "aurotrone" }),
+        expect.objectContaining({ profile: "max" }),
       );
     },
   );

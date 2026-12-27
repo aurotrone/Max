@@ -1,6 +1,6 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { createFeishuTestRoute } from "./bot.test-support.js";
 import { handleFeishuCommentEvent } from "./comment-handler.js";
 import { setFeishuRuntime } from "./runtime.js";
@@ -18,7 +18,7 @@ const resolvePinnedHostnameWithPolicyMock = vi.hoisted(() =>
   }),
 );
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   resolvePinnedHostnameWithPolicy: resolvePinnedHostnameWithPolicyMock,
 }));
@@ -66,11 +66,11 @@ describe("Feishu comment event reply delivery", () => {
     vi.doUnmock("./client.js");
     vi.doUnmock("./comment-reaction.js");
     vi.doUnmock("./drive.js");
-    vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
+    vi.doUnmock("max/plugin-sdk/ssrf-runtime");
     vi.resetModules();
   });
 
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     channels: { feishu: { dmPolicy: "open", allowFrom: ["*"] } },
   };
   let runtime: ReturnType<typeof createPluginRuntimeMock>;

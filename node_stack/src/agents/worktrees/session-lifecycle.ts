@@ -1,4 +1,4 @@
-import { truncateWithMarker } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateWithMarker } from "@max/normalization-core/utf16-slice";
 import { composeSessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { SessionWorkStartInvalidatedError } from "../../config/sessions/work-start-error.js";
@@ -60,7 +60,7 @@ class SessionWorktreeUnavailableError extends SessionWorkStartInvalidatedError {
       : "This session's";
     super(
       availability === "unavailable"
-        ? `${session} worktree was removed. Aurotrone can't restore it automatically. Ask an admin to recover the original workspace, or start a new session.`
+        ? `${session} worktree was removed. Max can't restore it automatically. Ask an admin to recover the original workspace, or start a new session.`
         : `${session} worktree was removed. Agents can't restore it. Its creator or an admin can open ${label ? "that" : "this"} session and choose Restore workspace (admins: Settings > Worktrees), or start a new session.`,
     );
     log.warn("Session worktree unavailable", {

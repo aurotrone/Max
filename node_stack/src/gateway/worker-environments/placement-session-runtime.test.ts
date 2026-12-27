@@ -11,7 +11,7 @@ import {
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareSessionWorkerPlacementPatchValidation } from "../server-methods/sessions-shared.js";
 import type { WorkerSessionPlacementRecord } from "./placement-record.js";
 import {
@@ -157,11 +157,11 @@ it("derives presence mode from the default session runtime", () => {
 });
 
 it.each([
-  [{ agentHarnessId: "codex" }, "aurotrone"],
-  [{ agentHarnessId: "codex", agentRuntimeOverride: "default" }, "aurotrone"],
+  [{ agentHarnessId: "codex" }, "max"],
+  [{ agentHarnessId: "codex", agentRuntimeOverride: "default" }, "max"],
   [{ agentHarnessId: "codex", modelSelectionLocked: true }, "codex"],
   [
-    { agentHarnessId: "aurotrone", providerOverride: "openai", modelOverride: "gpt-5.6-sol" },
+    { agentHarnessId: "max", providerOverride: "openai", modelOverride: "gpt-5.6-sol" },
     "codex",
   ],
   [
@@ -185,7 +185,7 @@ it.each([
 });
 
 it("reads inherited runtime off thread and observes parent updates", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const parent = { agentId: "main", sessionKey: "agent:main:parent-runtime" };
     const updateParent = (providerOverride: string, modelOverride: string, updatedAt: number) =>
@@ -210,7 +210,7 @@ it("reads inherited runtime off thread and observes parent updates", async () =>
       observed.restore();
     }
     await updateParent("anthropic", "claude-test", 2);
-    expect(await resolveWorkerPlacementSessionRuntimeAsync(input)).toBe("aurotrone");
+    expect(await resolveWorkerPlacementSessionRuntimeAsync(input)).toBe("max");
   });
 });
 
@@ -227,11 +227,11 @@ it("required worker inference overrides persisted runtime", () => {
       { cloudWorkers: { requiredProfile: "dedicated-native" } },
       "agent:main:required-placement-runtime",
     ),
-  ).toBe("aurotrone");
+  ).toBe("max");
 });
 
 it.each([
-  ["aurotrone", undefined, "remote-exec", { requiredNodeCommands: [], consumesWorkerSlot: false }],
+  ["max", undefined, "remote-exec", { requiredNodeCommands: [], consumesWorkerSlot: false }],
   [
     "ordered-harness",
     remotePlacement(["runtime.zeta.v1", "runtime.alpha.v1", "runtime.zeta.v1"]),
@@ -266,7 +266,7 @@ it.each([
 it.each([
   [undefined, {}],
   [
-    "aurotrone",
+    "max",
     {
       executionMode: "remote-exec",
       devicePlacement: { requiredNodeCommands: [], consumesWorkerSlot: false, sandboxExec: true },
@@ -352,7 +352,7 @@ it("sessions.patch keeps device-folder placements on runtimes with node sandbox 
     () => placement,
     folder,
   );
-  const toAurotrone = await prepareRuntimePatch(
+  const toMax = await prepareRuntimePatch(
     "some-provider",
     "some-model",
     () => placement,
@@ -360,10 +360,10 @@ it("sessions.patch keeps device-folder placements on runtimes with node sandbox 
   );
   try {
     expect(toRemoteHarness.validate()).toContain("runs in a device folder");
-    expect(toAurotrone.validate()).toBeUndefined();
+    expect(toMax.validate()).toBeUndefined();
   } finally {
     toRemoteHarness.release();
-    toAurotrone.release();
+    toMax.release();
   }
 });
 
@@ -384,7 +384,7 @@ it("sessions.patch allows auto fallback and rechecks execution mode", async () =
 });
 
 it("sessions.patch lets an inherited child on a device select an explicit model", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const placement = activePlacement("s9", { executionMode: "remote-exec" });
     const parentKey = "agent:main:s9-parent";
@@ -433,7 +433,7 @@ it("sessions.patch lets an inherited child on a device select an explicit model"
 });
 
 it("sessions.patch checks only the attached device when switching runtimes", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     registerHarness("device-harness", { autoSelection: { providerIds: ["device-harness"] } });
     const active = activePlacement("s10", { executionMode: "remote-exec" });

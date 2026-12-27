@@ -1,4 +1,4 @@
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
 import type { ResolvedDiscordAccount } from "./accounts.js";
 import {
   loadDiscordConversationForkModule,

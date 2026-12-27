@@ -12,7 +12,7 @@ Speech, media understanding, generation, web search, and the low-level media uti
 
 ## FFmpeg command discovery
 
-Use `resolveFfmpegBin` from `aurotrone/plugin-sdk/media-runtime` to find FFmpeg.
+Use `resolveFfmpegBin` from `max/plugin-sdk/media-runtime` to find FFmpeg.
 It checks trusted system paths and throws an installation hint when FFmpeg is
 unavailable.
 
@@ -25,13 +25,13 @@ unavailable.
     ```typescript
     // Standard TTS
     const clip = await api.runtime.tts.textToSpeech({
-      text: "Hello from Aurotrone",
+      text: "Hello from Max",
       cfg: api.config,
     });
 
     // Telephony-optimized TTS
     const telephonyClip = await api.runtime.tts.textToSpeechTelephony({
-      text: "Hello from Aurotrone",
+      text: "Hello from Max",
       cfg: api.config,
     });
 
@@ -115,7 +115,7 @@ unavailable.
     ```
 
     For a long-lived audio receiver, load `createAudioInputBudgetReader` from
-    `aurotrone/plugin-sdk/media-understanding-runtime` during setup and pass the
+    `max/plugin-sdk/media-understanding-runtime` during setup and pass the
     runtime config reader. Call the returned function synchronously for each new
     stream and keep its result for that stream; a config reload applies to the
     next stream. Transcription applies current provider limits per chunk, so a
@@ -173,7 +173,7 @@ unavailable.
 
     const result = await api.runtime.webSearch.search({
       config: api.config,
-      args: { query: "Aurotrone plugin SDK", count: 5 },
+      args: { query: "Max plugin SDK", count: 5 },
     });
     ```
 
@@ -202,20 +202,20 @@ unavailable.
     const resized = await api.runtime.media.resizeToJpeg({ buffer, maxSide: 800, quality: 85 });
     ```
 
-    QR helpers are exported by `aurotrone/plugin-sdk/media-runtime`:
+    QR helpers are exported by `max/plugin-sdk/media-runtime`:
 
     ```typescript
-    import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+    import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 
-    const qr = await import("aurotrone/plugin-sdk/media-runtime");
-    const terminalQr = await qr.renderQrTerminal("https://aurotrone.ai");
-    const pngQr = await qr.renderQrPngBase64("https://aurotrone.ai", {
+    const qr = await import("max/plugin-sdk/media-runtime");
+    const terminalQr = await qr.renderQrTerminal("https://max.ai");
+    const pngQr = await qr.renderQrPngBase64("https://max.ai", {
       scale: 6, // 1-12
       marginModules: 4, // 0-16
     });
-    const pngQrDataUrl = await qr.renderQrPngDataUrl("https://aurotrone.ai");
-    const tmpRoot = resolvePreferredAurotroneTmpDir();
-    const pngQrFile = await qr.writeQrPngTempFile("https://aurotrone.ai", {
+    const pngQrDataUrl = await qr.renderQrPngDataUrl("https://max.ai");
+    const tmpRoot = resolvePreferredMaxTmpDir();
+    const pngQrFile = await qr.writeQrPngTempFile("https://max.ai", {
       tmpRoot,
       dirPrefix: "my-plugin-qr-",
       fileName: "qr.png",

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -14,7 +14,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../config/types.js";
 import { getPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import {
   enqueueCommandInLane,
@@ -24,13 +24,13 @@ import {
 import { resetCommandQueueStateForTest } from "../../process/command-queue.test-support.js";
 import { CommandLane } from "../../process/lanes.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { runSystemAgentTurn } from "../../system-agent/agent-turn.js";
 import { SystemAgentChatEngine } from "../../system-agent/chat-engine.js";
 import * as operations from "../../system-agent/operations.js";
@@ -101,10 +101,10 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     for (const engine of engines.splice(0)) {
       await engine.dispose();
     }
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     resetCommandQueueStateForTest();
     vi.unstubAllEnvs();
@@ -120,13 +120,13 @@ function completedResult(): EmbeddedAgentRunResult {
 
 async function createConversation() {
   resetCommandQueueStateForTest();
-  const root = tempDirs.make("aurotrone-nested-inference-integration-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  const config: AurotroneConfig = {
+  const root = tempDirs.make("max-nested-inference-integration-");
+  vi.stubEnv("MAX_STATE_DIR", root);
+  const config: MaxConfig = {
     agents: {
       defaults: {
         model: "openai/gpt-5.5",
-        models: { "openai/gpt-5.5": { agentRuntime: { id: "aurotrone" } } },
+        models: { "openai/gpt-5.5": { agentRuntime: { id: "max" } } },
       },
     },
   };
@@ -174,8 +174,8 @@ async function createConversation() {
     },
     gateway: { url: "ws://127.0.0.1:18789", source: "test", reachable: false },
     references: {
-      docsUrl: "https://docs.aurotrone.ai",
-      sourceUrl: "https://github.com/aurotrone/aurotrone",
+      docsUrl: "https://docs.max.ai",
+      sourceUrl: "https://github.com/max/Max",
     },
   };
   const deps = {
@@ -232,8 +232,8 @@ async function createConversation() {
           );
           context.systemAgentSessions = sessions;
           const params = { sessionId, message: "What is the next setup step?" };
-          return systemAgentHandlers["aurotrone.chat"]!({
-            req: { type: "req", id: "nested-inference", method: "aurotrone.chat", params },
+          return systemAgentHandlers["max.chat"]!({
+            req: { type: "req", id: "nested-inference", method: "max.chat", params },
             params,
             client,
             context,

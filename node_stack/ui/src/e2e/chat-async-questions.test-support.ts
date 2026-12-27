@@ -3,11 +3,11 @@ import type { DurableQuestionDraft } from "../lib/chat/composer-draft-store.runt
 
 export async function readStoredQuestionDrafts(page: Page): Promise<DurableQuestionDraft[]> {
   return page.evaluate(async () => {
-    if (!(await indexedDB.databases()).some((db) => db.name === "aurotrone-control-ui")) {
+    if (!(await indexedDB.databases()).some((db) => db.name === "max-control-ui")) {
       return [];
     }
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open("aurotrone-control-ui");
+      const request = indexedDB.open("max-control-ui");
       request.addEventListener("success", () => resolve(request.result), { once: true });
       request.addEventListener(
         "error",

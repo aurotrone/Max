@@ -25,9 +25,9 @@ describe("diagnostic events boundary runtime", () => {
       cwd: repoRoot,
       encoding: "utf8",
     }).trim();
-    vi.stubEnv("AUROTRONE_QA_REF", checkoutSha);
-    vi.stubEnv("AUROTRONE_QA_PACKAGE_SOURCE_KIND", "source-checkout");
-    vi.stubEnv("AUROTRONE_QA_PACKAGE_SOURCE_SHA", checkoutSha);
+    vi.stubEnv("MAX_QA_REF", checkoutSha);
+    vi.stubEnv("MAX_QA_PACKAGE_SOURCE_KIND", "source-checkout");
+    vi.stubEnv("MAX_QA_PACKAGE_SOURCE_SHA", checkoutSha);
 
     const { evidence, summary } = await runDiagnosticEventsBoundaryRuntime({
       artifactBase,

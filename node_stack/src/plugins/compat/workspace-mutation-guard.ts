@@ -13,6 +13,6 @@ export const WORKSPACE_MUTATION_GUARD_COMPAT_RECORD = {
   surfaces: ["api.runtime.agent.ensureAgentWorkspace.beforePersistentApply"],
   diagnostics: [
     "@deprecated JSDoc and one DEP_WORKSPACE_MUTATION_GUARD warning per process",
-    "Warning explains before-dispatch timing and deprecated but allowed synchronous Aurotrone DB access",
+    "Warning explains before-dispatch timing and deprecated but allowed synchronous Max DB access",
   ],
 } as const satisfies PluginCompatRecord;

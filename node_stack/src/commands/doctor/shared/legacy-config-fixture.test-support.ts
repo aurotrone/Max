@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import * as pluginMetadata from "../../../plugins/plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../../../plugins/plugin-metadata.test-support.js";
 import { resetPluginRuntimeStateForTest } from "../../../plugins/runtime.js";
@@ -17,7 +17,7 @@ vi.mock("../../../plugins/setup-registry.js", async (importOriginal) => ({
     autoEnableProbes: [],
     diagnostics: [],
   }),
-  runPluginSetupConfigMigrations: async ({ config }: { config: AurotroneConfig }) => ({
+  runPluginSetupConfigMigrations: async ({ config }: { config: MaxConfig }) => ({
     config,
     changes: [],
   }),
@@ -37,7 +37,7 @@ vi.mock("../../../plugins/manifest-registry.js", () => {
       contracts: { webSearchProviders: [webSearchProvider] },
       rootDir,
       source: `${rootDir}/index.ts`,
-      manifestPath: `${rootDir}/aurotrone.plugin.json`,
+      manifestPath: `${rootDir}/max.plugin.json`,
     };
   };
   return {
@@ -60,7 +60,7 @@ vi.mock("../../../plugins/manifest-registry.js", () => {
 
 vi.mock("./channel-legacy-config-migrate.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./channel-legacy-config-migrate.js")>()),
-  applyChannelDoctorCompatibilityMigrations: (cfg: AurotroneConfig) => ({
+  applyChannelDoctorCompatibilityMigrations: (cfg: MaxConfig) => ({
     next: cfg,
     changes: [],
   }),
@@ -79,18 +79,18 @@ export function useDoctorLegacyConfigFixture() {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(() => {
       if (previousOauthDir === undefined) {
-        delete process.env.AUROTRONE_OAUTH_DIR;
+        delete process.env.MAX_OAUTH_DIR;
       } else {
-        process.env.AUROTRONE_OAUTH_DIR = previousOauthDir;
+        process.env.MAX_OAUTH_DIR = previousOauthDir;
       }
       cleanup();
     }),
   );
 
   beforeAll(() => {
-    previousOauthDir = process.env.AUROTRONE_OAUTH_DIR;
-    tempOauthDir = tempDirs.make("aurotrone-oauth-");
-    process.env.AUROTRONE_OAUTH_DIR = tempOauthDir;
+    previousOauthDir = process.env.MAX_OAUTH_DIR;
+    tempOauthDir = tempDirs.make("max-oauth-");
+    process.env.MAX_OAUTH_DIR = tempOauthDir;
   });
 
   beforeEach(() => {

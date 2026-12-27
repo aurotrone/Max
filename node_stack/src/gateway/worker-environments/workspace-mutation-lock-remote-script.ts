@@ -30,7 +30,7 @@ function removeQuarantinedLock(quarantine, observed, message) {
 }
 const lockRoot = path.join(
   transactionRoot,
-  ".aurotrone-accepted-lock-" + workspaceKey,
+  ".max-accepted-lock-" + workspaceKey,
 );
 const lockToken = crypto.randomBytes(16).toString("hex");
 const lockOwner = {

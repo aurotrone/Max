@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveXAccount } from "./accounts.js";
 import { openXAllowlist } from "./allowlist.js";
@@ -26,14 +26,14 @@ vi.mock("./client.js", async (importOriginal) => ({
   getXTokenState: () => "ready",
 }));
 
-function guestConfig(enabled = true): AurotroneConfig {
+function guestConfig(enabled = true): MaxConfig {
   return {
     ...config,
     messages: { queue: { byChannel: { x: "followup" } } },
     agents: {
       entries: {
         maintainer: {
-          workspace: "/synthetic/aurotrone",
+          workspace: "/synthetic/max",
           skills: [],
           tools: { fs: { workspaceOnly: true } },
         },
@@ -62,7 +62,7 @@ describe("X guest turns", () => {
     );
     const test = completedMonitor({
       cfg,
-      replyText: "[[x_success]] See https://docs.aurotrone.ai/",
+      replyText: "[[x_success]] See https://docs.max.ai/",
       posts: [mention],
     });
     const guest = { id: "99", username: "visitor", name: "A Visitor" };
@@ -79,7 +79,7 @@ describe("X guest turns", () => {
       expect(test.dispatch).toHaveBeenCalledOnce();
       const turn = test.dispatch.mock.calls[0]![0];
       expect(turn.ctxPayload.BodyForAgent?.split("\n")[0]).toBe(
-        "This is from a guest: @visitor (A Visitor), X user id 99. Guest tier: answer from the Aurotrone repo only; hidden helpers must use the same agent and repository. You cannot open visible work sessions, write, run commands, or read unrelated sessions for guests.",
+        "This is from a guest: @visitor (A Visitor), X user id 99. Guest tier: answer from the Max repo only; hidden helpers must use the same agent and repository. You cannot open visible work sessions, write, run commands, or read unrelated sessions for guests.",
       );
       expect(turn.ctxPayload.BodyForAgent).toContain("\n> This is from a verified user:");
       expect(turn.ctxPayload.BodyForAgent?.match(/\[triggering mention\]/g)).toHaveLength(1);
@@ -97,7 +97,7 @@ describe("X guest turns", () => {
         deny: ["skills_read"],
       });
       expect(turn.route.sessionKey).toBe("agent:maintainer:x:group:500:guest:501");
-      expect(test.replies).toEqual([{ parent: "501", text: "See https://docs.aurotrone.ai/" }]);
+      expect(test.replies).toEqual([{ parent: "501", text: "See https://docs.max.ai/" }]);
     });
   });
 

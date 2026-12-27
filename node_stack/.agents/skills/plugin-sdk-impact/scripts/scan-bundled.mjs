@@ -31,7 +31,7 @@ async function inputFingerprint(root) {
       } else if (
         entry.isFile() &&
         (/\.(?:[cm]?[jt]s|[jt]sx)$/i.test(entry.name) ||
-          ["package.json", "aurotrone.plugin.json"].includes(entry.name))
+          ["package.json", "max.plugin.json"].includes(entry.name))
       ) {
         const content = await readFile(path.join(root, file));
         hash.update(JSON.stringify([file, content.length])).update(content);
@@ -53,7 +53,7 @@ async function git(root, ...args) {
 export async function captureSource(checkoutRoot) {
   const root = await realpath(checkoutRoot);
   if ((await realpath(await git(root, "rev-parse", "--show-toplevel"))) !== root) {
-    throw new Error("Bundled source root must be the Aurotrone Git checkout root");
+    throw new Error("Bundled source root must be the Max Git checkout root");
   }
   if (await git(root, "status", "--porcelain", "--untracked-files=all", "--", ...analysisPaths)) {
     throw new Error(
@@ -81,7 +81,7 @@ export async function captureSource(checkoutRoot) {
     const relativeRoot = `extensions/${directory.name}`;
     let manifestText;
     try {
-      manifestText = await readFile(path.join(root, relativeRoot, "aurotrone.plugin.json"), "utf8");
+      manifestText = await readFile(path.join(root, relativeRoot, "max.plugin.json"), "utf8");
     } catch (error) {
       if (error.code === "ENOENT") {
         continue;
@@ -112,11 +112,11 @@ export async function captureSource(checkoutRoot) {
         plugin.packageName = packageJson.name;
       }
       if (
-        !Array.isArray(packageJson?.aurotrone?.extensions) ||
-        packageJson.aurotrone.extensions.length === 0
+        !Array.isArray(packageJson?.max?.extensions) ||
+        packageJson.max.extensions.length === 0
       ) {
         plugin.error =
-          "Plugin has no nonempty package.json aurotrone.extensions declaration; Plugin Inspector cannot establish the implicit host entrypoint, so untyped SDK usage may be missing.";
+          "Plugin has no nonempty package.json max.extensions declaration; Plugin Inspector cannot establish the implicit host entrypoint, so untyped SDK usage may be missing.";
       }
     } catch (error) {
       plugin.error = `Plugin metadata could not be read: ${error.message}`;
@@ -171,11 +171,11 @@ async function loadInspector(location, root) {
   if (location) {
     entry = path.resolve(location);
     if ((await stat(entry)).isDirectory()) {
-      entry = createRequire(path.join(entry, "package.json")).resolve("@aurotrone/plugin-inspector");
+      entry = createRequire(path.join(entry, "package.json")).resolve("@max/plugin-inspector");
     }
   } else {
     try {
-      entry = createRequire(path.join(root, "package.json")).resolve("@aurotrone/plugin-inspector");
+      entry = createRequire(path.join(root, "package.json")).resolve("@max/plugin-inspector");
     } catch {
       throw new Error(
         "Plugin Inspector is not installed here. Pass --inspector /absolute/path/to/installed/package-or-entry; no packages are installed automatically",
@@ -187,7 +187,7 @@ async function loadInspector(location, root) {
   while (true) {
     try {
       metadata = JSON.parse(await readFile(path.join(packageRoot, "package.json"), "utf8"));
-      if (metadata.name === "@aurotrone/plugin-inspector") {
+      if (metadata.name === "@max/plugin-inspector") {
         break;
       }
     } catch (error) {
@@ -197,7 +197,7 @@ async function loadInspector(location, root) {
     }
     const parent = path.dirname(packageRoot);
     if (parent === packageRoot) {
-      throw new Error("--inspector must point to an installed @aurotrone/plugin-inspector package");
+      throw new Error("--inspector must point to an installed @max/plugin-inspector package");
     }
     packageRoot = parent;
   }
@@ -230,7 +230,7 @@ async function main(args) {
     const flag = args[index];
     if (flag === "--help") {
       console.log(
-        "Usage: node scan-bundled.mjs [--root <clean-aurotrone-checkout>] [--inspector <installed-package-or-entry>] [--out <inventory.json>] [--timeout-ms <per-plugin-limit>] [--workers <1-4>]\nStatically inspect every extensions/*/aurotrone.plugin.json plugin. Never installs packages or executes plugin code. Each plugin runs in a separate process with a 120000ms default limit; failures remain coverage gaps. --out saves incomplete checkpoints until traversalComplete is true. Default one worker; additional workers require several GB of free memory each.",
+        "Usage: node scan-bundled.mjs [--root <clean-max-checkout>] [--inspector <installed-package-or-entry>] [--out <inventory.json>] [--timeout-ms <per-plugin-limit>] [--workers <1-4>]\nStatically inspect every extensions/*/max.plugin.json plugin. Never installs packages or executes plugin code. Each plugin runs in a separate process with a 120000ms default limit; failures remain coverage gaps. --out saves incomplete checkpoints until traversalComplete is true. Default one worker; additional workers require several GB of free memory each.",
       );
       return;
     }

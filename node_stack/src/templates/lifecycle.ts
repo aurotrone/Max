@@ -1,6 +1,6 @@
 import { lstat, realpath } from "node:fs/promises";
 import { relative, resolve } from "node:path";
-import { assertNoSymlinkParents } from "@aurotrone/fs-safe/advanced";
+import { assertNoSymlinkParents } from "@max/fs-safe/advanced";
 import { scanEnvTemplateTokens } from "../config/env-substitution.js";
 import { resolveStateDir } from "../config/paths.js";
 import { resolvePathViaExistingAncestorSync } from "../infra/boundary-path.js";
@@ -130,7 +130,7 @@ export async function buildTemplateAddPlan(params: {
   const agentBlocked = existingAgentIds.has(finalId);
   const openAuroAgentSettings = params.manifest.agent;
   const { heartbeat: _heartbeat, model: preferredModel, ...agentSettings } = openAuroAgentSettings;
-  const persistedAurotroneAgentSettings = materializeTemplateToolProfile(agentSettings);
+  const persistedMaxAgentSettings = materializeTemplateToolProfile(agentSettings);
   const appliedModel = preferredModel
     ? await context.resolvePreferredModel?.(preferredModel, finalId)
     : undefined;
@@ -149,7 +149,7 @@ export async function buildTemplateAddPlan(params: {
   const agentConfig: TemplateAddPlan["agent"]["config"] = {
     ...templateOwnedAgentConfig({
       ...agentSettings,
-      ...persistedAurotroneAgentSettings,
+      ...persistedMaxAgentSettings,
       ...(copyNumber > 1 && copyNameBase ? { name: `${copyNameBase} ${copyNumber}` } : {}),
       id: finalId,
       workspace,

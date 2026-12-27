@@ -10,7 +10,7 @@ import {
 } from "./chat-flow.test-support.ts";
 
 const suite = createChatFlowE2eSuite();
-const outbound = "/home/node/.aurotrone/media/outbound";
+const outbound = "/home/node/.max/media/outbound";
 const ticket = "ticket-local";
 
 suite.define(() => {
@@ -31,7 +31,7 @@ suite.define(() => {
       const page = await newChatPage(suite);
       const requestedMediaUrls: URL[] = [];
 
-      await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
+      await page.route("**/__max__/assistant-media?**", async (route) => {
         const request = route.request();
         const url = new URL(request.url());
         requestedMediaUrls.push(url);
@@ -104,7 +104,7 @@ suite.define(() => {
       const media =
         kind === "image"
           ? page.getByAltText("Local bootstrap image")
-          : page.locator("aurotrone-chat-audio-player");
+          : page.locator("max-chat-audio-player");
       await media.waitFor({ state: "visible", timeout: 10_000 });
       await expect
         .poll(() => requestedMediaUrls.length, { timeout: 10_000 })

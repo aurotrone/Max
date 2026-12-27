@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import type { CronJob } from "../api/types.ts";
@@ -59,7 +59,7 @@ suite.define(() => {
       const url = `${suite.server.baseUrl}cron?job=${job.id}`;
       await page.goto(url);
       await gateway.waitForRequest("cron.get", { match });
-      const error = page.locator("aurotrone-cron-page .callout.danger");
+      const error = page.locator("max-cron-page .callout.danger");
       const message = (await error.textContent())?.trim();
       expect(page.url()).toBe(url);
       await gateway.setMethodResponse("cron.get", job);
@@ -118,7 +118,7 @@ suite.define(() => {
       const editor = page.locator("fieldset.cron-editor");
       await expect.poll(() => name.inputValue()).toBe(b.name);
       expect(page.url()).toBe(bEditorUrl);
-      const instance = await page.locator("aurotrone-cron-page").elementHandle();
+      const instance = await page.locator("max-cron-page").elementHandle();
       if (!instance) {
         throw new Error("The automation page did not mount");
       }
@@ -129,7 +129,7 @@ suite.define(() => {
         busy: await editor.getAttribute("aria-busy"),
         samePage: await instance.evaluate(
           (element) =>
-            element.isConnected && element === document.querySelector("aurotrone-cron-page"),
+            element.isConnected && element === document.querySelector("max-cron-page"),
         ),
       });
       try {

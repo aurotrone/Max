@@ -1,11 +1,11 @@
-import type { WorkerProfile } from "aurotrone/plugin-sdk/plugin-entry";
+import type { WorkerProfile } from "max/plugin-sdk/plugin-entry";
 import { describe, expect, it } from "vitest";
 import { createStaticSshWorkerProvider } from "./static-ssh-worker-provider.js";
 
 const provider = createStaticSshWorkerProvider();
 const KEY_REF = { source: "file" as const, provider: "default", id: "/private-key" };
 const HOST_KEY = ["ssh-ed25519", "AAAA"].join(" ");
-const PROFILE = { host: "worker.test", user: "aurotrone", hostKey: HOST_KEY, keyRef: KEY_REF };
+const PROFILE = { host: "worker.test", user: "max", hostKey: HOST_KEY, keyRef: KEY_REF };
 const authority = { assertCurrent: () => {} };
 const invalid = (label: string, overrides: WorkerProfile) => ({
   label,
@@ -17,7 +17,7 @@ describe("QA Lab static-SSH worker provider", () => {
     const profile = {
       ...PROFILE,
       host: ` ${PROFILE.host} `,
-      user: " aurotrone ",
+      user: " max ",
       hostKey: ` ${HOST_KEY} `,
     };
 

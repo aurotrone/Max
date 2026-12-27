@@ -42,7 +42,7 @@ function details(
 function mount(pending: Promise<ControlUiSessionPullRequestCheckDetails>) {
   const harness = createGatewayHarness();
   harness.request.mockReturnValue(pending);
-  const element = document.createElement("aurotrone-chat-ci-details") as ChatCiDetailsElement;
+  const element = document.createElement("max-chat-ci-details") as ChatCiDetailsElement;
   Object.assign(element, {
     gateway: harness.gateway,
     pullRequest,
@@ -142,8 +142,8 @@ it("shares native subscriptions across closed CI pairs while retaining ordered e
       sessionKey: "agent:main:dashboard:ci-shared",
     };
     root.append(
-      Object.assign(document.createElement("aurotrone-chat-ci-details"), props),
-      Object.assign(document.createElement("aurotrone-chat-ci-automation"), props, {
+      Object.assign(document.createElement("max-chat-ci-details"), props),
+      Object.assign(document.createElement("max-chat-ci-automation"), props, {
         sessionId: "ci-shared",
       }),
     );

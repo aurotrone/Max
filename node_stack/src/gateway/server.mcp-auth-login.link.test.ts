@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeAll, describe, expect, it } from "vitest";
 import type {
   McpAuthLoginLinkResult,

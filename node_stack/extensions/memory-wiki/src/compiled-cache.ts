@@ -4,7 +4,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import type {
   OpenBlobStoreOptions,
   PluginBlobStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import type { WikiFreshnessLevel } from "./claim-health.js";
 import type { ResolvedMemoryWikiConfig } from "./config.js";
 import type { WikiPageSummary, WikiRelationship } from "./markdown.js";
@@ -107,8 +107,8 @@ type MemoryWikiDashboardPendingState = Exclude<MemoryWikiDashboardState, { state
 const DASHBOARD_UNAVAILABLE_MESSAGES: Record<MemoryWikiDashboardPendingState["state"], string> = {
   rebuilding: "Memory Wiki dashboards are rebuilding. Retry shortly.",
   "compile-required":
-    'Memory Wiki dashboards need a compiled snapshot. Run "aurotrone wiki compile", then reload.',
-  failed: 'Memory Wiki dashboard rebuild failed. Run "aurotrone wiki compile", then reload.',
+    'Memory Wiki dashboards need a compiled snapshot. Run "max wiki compile", then reload.',
+  failed: 'Memory Wiki dashboard rebuild failed. Run "max wiki compile", then reload.',
 };
 
 export class MemoryWikiDashboardUnavailableError extends Error {

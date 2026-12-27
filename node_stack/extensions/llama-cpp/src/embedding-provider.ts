@@ -2,7 +2,7 @@ import path from "node:path";
 import type {
   EmbeddingProviderAdapter,
   EmbeddingProviderCreateOptions,
-} from "aurotrone/plugin-sdk/embedding-providers";
+} from "max/plugin-sdk/embedding-providers";
 import {
   DEFAULT_LLAMA_CPP_EMBEDDING_MODEL,
   LLAMA_CPP_PROVIDER_ID,
@@ -54,7 +54,7 @@ export const llamaCppEmbeddingProviderAdapter: EmbeddingProviderAdapter = {
   defaultModel: DEFAULT_LLAMA_CPP_EMBEDDING_MODEL,
   transport: "local",
   formatSetupError: (error) =>
-    `Managed local embeddings are unavailable. Run \`aurotrone configure\`, choose llama.cpp, and retry. ${error instanceof Error ? error.message : String(error)}`,
+    `Managed local embeddings are unavailable. Run \`max configure\`, choose llama.cpp, and retry. ${error instanceof Error ? error.message : String(error)}`,
   resolveIndexIdentity: (options) => {
     const local = readIdentityLocalOptions(options);
     return resolveModelIdentity(local, options.dimensions);

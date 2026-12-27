@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { definePluginEntry, type AurotroneConfig } from "./api.js";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { definePluginEntry, type MaxConfig } from "./api.js";
 import {
   activateMemoryWikiCompiledCacheOwner,
   configureMemoryWikiCompiledCacheStore,
@@ -60,7 +60,7 @@ async function loadConfiguredVaultIdentity(vaultRoot: string): Promise<{
     };
   }
   try {
-    const stat = await fs.stat(path.join(vaultRoot, ".aurotrone-wiki", "log.jsonl"));
+    const stat = await fs.stat(path.join(vaultRoot, ".max-wiki", "log.jsonl"));
     if (!stat.isFile()) {
       return null;
     }
@@ -79,11 +79,11 @@ async function loadConfiguredVaultIdentity(vaultRoot: string): Promise<{
 export default definePluginEntry({
   id: "memory-wiki",
   name: "Memory Wiki",
-  description: "Persistent wiki compiler and Obsidian-friendly knowledge vault for Aurotrone.",
+  description: "Persistent wiki compiler and Obsidian-friendly knowledge vault for Max.",
   configSchema: memoryWikiConfigSchema,
   register(api) {
     const config = resolveMemoryWikiConfig(api.pluginConfig);
-    const getAppConfig = () => api.runtime.config.current() as AurotroneConfig;
+    const getAppConfig = () => api.runtime.config.current() as MaxConfig;
     const resolveConfig: MemoryWikiConfigResolver = (agentId, appConfig = getAppConfig()) =>
       resolveMemoryWikiAgentConfig({ config, appConfig, agentId });
     const resolveToolContext = (agentId?: string) => {
@@ -114,7 +114,7 @@ export default definePluginEntry({
     });
     configureMemoryWikiCompiledCacheStore(compiledCacheStore);
     let sourceSyncAbortController: AbortController | undefined;
-    const refreshSources = (activeConfig: ResolvedMemoryWikiConfig, appConfig?: AurotroneConfig) => {
+    const refreshSources = (activeConfig: ResolvedMemoryWikiConfig, appConfig?: MaxConfig) => {
       const signal = sourceSyncAbortController?.signal;
       if (!signal) {
         return;

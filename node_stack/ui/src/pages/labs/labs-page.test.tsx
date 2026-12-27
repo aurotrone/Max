@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { createRouter, definePage } from "@aurotrone/uirouter";
+import { createRouter, definePage } from "@max/uirouter";
 import { onSettled } from "solid-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred as deferred } from "../../../../test/helpers/promise.js";
@@ -120,7 +120,7 @@ const experimental = (values: Record<string, unknown>) => ({
 const hostDesktop = (value: Record<string, unknown>) => ({ desktop: { host: value } });
 const workerDesktop = (desktop: boolean) => ({ cloudWorkers: { desktop } });
 const hostEnabled = (enabled: boolean) => hostDesktop({ enabled });
-const aurotroneId = (value: Record<string, unknown>) => ({ gateway: { aurotroneId: value } });
+const maxId = (value: Record<string, unknown>) => ({ gateway: { maxId: value } });
 
 async function startSave(title = "Speech bubbles") {
   const mounted = await mountPage();
@@ -164,7 +164,7 @@ describe("LabsPage", () => {
 
   it.each([
     [
-      "Desktop on the computer running Aurotrone",
+      "Desktop on the computer running Max",
       "hostDesktop",
       false,
       hostDesktop({ enabled: true, managed: false, port: 5908, passwordFile: "/tmp/vnc-password" }),
@@ -173,20 +173,20 @@ describe("LabsPage", () => {
     ["Speech bubbles", "chatBubbles", true, {}, experimental({ chatBubbles: true })],
     ["Audio recordings", "audioRecordings", true, {}, experimental({ audioRecordings: true })],
     [
-      "Desktop on the computer running Aurotrone",
+      "Desktop on the computer running Max",
       "hostDesktop",
       true,
       hostEnabled(false),
       hostEnabled(true),
     ],
     ["Cloud device desktop", "workerDesktop", true, workerDesktop(false), workerDesktop(true)],
-    ["Aurotrone ID remote access", "aurotroneId", true, {}, aurotroneId({ enabled: true })],
+    ["Max ID remote access", "maxId", true, {}, maxId({ enabled: true })],
     [
-      "Aurotrone ID remote access",
-      "aurotroneId",
+      "Max ID remote access",
+      "maxId",
       false,
-      aurotroneId({ enabled: true, relayUrl: "https://relay.example.test/" }),
-      aurotroneId({ enabled: false }),
+      maxId({ enabled: true, relayUrl: "https://relay.example.test/" }),
+      maxId({ enabled: false }),
     ],
   ])(
     "patches %s (%s) to %s through the canonical config flow: %j",
@@ -200,9 +200,9 @@ describe("LabsPage", () => {
     },
   );
 
-  it("shows Aurotrone ID as a flag only, pointing to the account menu", async () => {
-    const { page } = await mountPage(aurotroneId({ enabled: true }));
-    const toggle = labToggle(page, "Aurotrone ID remote access");
+  it("shows Max ID as a flag only, pointing to the account menu", async () => {
+    const { page } = await mountPage(maxId({ enabled: true }));
+    const toggle = labToggle(page, "Max ID remote access");
     expect(toggle.checked).toBe(true);
     expect(page.textContent).toContain("from the account menu");
     expect(page.textContent).not.toContain("Make reachable");

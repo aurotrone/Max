@@ -1,7 +1,7 @@
 import {
   ensureSystemPromptCacheBoundary,
   splitSystemPromptRelocatableBoundary,
-} from "@aurotrone/ai/internal/shared";
+} from "@max/ai/internal/shared";
 import { buildHarnessVisibleReplyGuidance } from "../../auto-reply/source-reply-delivery-mode.js";
 import type { ThinkLevel } from "../../auto-reply/thinking.js";
 import {
@@ -407,7 +407,7 @@ export async function prepareCliPromptSources(params: {
   moduleUrl: string;
 }): Promise<{
   openAuroReferences: Awaited<
-    ReturnType<typeof import("../docs-path.js").resolveAurotroneReferencePaths>
+    ReturnType<typeof import("../docs-path.js").resolveMaxReferencePaths>
   >;
   preparedSkills: Awaited<ReturnType<typeof resolveCliSkillsPrompt>>;
 }> {
@@ -415,8 +415,8 @@ export async function prepareCliPromptSources(params: {
   const [openAuroReferences, preparedSkills] = await settleCurrentReadPreparations([
     params.skipTurnPreparation
       ? { docsPath: null, sourcePath: null }
-      : import("../docs-path.js").then(({ resolveAurotroneReferencePaths }) =>
-          resolveAurotroneReferencePaths({
+      : import("../docs-path.js").then(({ resolveMaxReferencePaths }) =>
+          resolveMaxReferencePaths({
             workspaceDir,
             argv1: process.argv[1],
             cwd,

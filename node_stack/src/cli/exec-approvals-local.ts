@@ -13,7 +13,7 @@ import {
   type ExecApprovalsFile,
   type ExecApprovalsSnapshot,
 } from "../infra/exec-approvals.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { runWithLocalStateOwner } from "./local-state-owner.js";
 
 type LocalExecApprovalsSnapshot = Pick<ExecApprovalsSnapshot, "path" | "exists" | "hash" | "file">;
@@ -25,7 +25,7 @@ export function loadSnapshotLocal(): Promise<LocalExecApprovalsSnapshot> {
     target: "default exec approvals",
     databaseEngine: "configured",
     requiredCapabilities: [GATEWAY_SERVER_CAPS.EXEC_APPROVALS_GET_OWNER],
-    recoveryCommand: "aurotrone approvals get --json",
+    recoveryCommand: "max approvals get --json",
     runLocal: async ({ env, assertCurrent }) => {
       assertCurrent();
       const snapshot = await readExecApprovalsSnapshotAsync();
@@ -57,10 +57,10 @@ export function saveSnapshotLocal(
     target: "default exec approvals",
     databaseEngine: "configured",
     requiredCapabilities: [GATEWAY_SERVER_CAPS.EXEC_APPROVALS_SET_OWNER],
-    recoveryCommand: "aurotrone approvals get --json",
+    recoveryCommand: "max approvals get --json",
     runLocal: async ({ assertCurrent }) => {
       assertCurrent();
-      const context = captureAurotroneStateWorkerContext();
+      const context = captureMaxStateWorkerContext();
       const snapshot = await updateExecApprovals(
         {
           baseHash,
@@ -86,13 +86,13 @@ export function commitNativeExecLocal(
     target: "native exec authorization",
     databaseEngine: "configured",
     requiredCapabilities: [GATEWAY_SERVER_CAPS.EXEC_APPROVALS_NATIVE_COMMIT],
-    recoveryCommand: "aurotrone approvals get --json",
+    recoveryCommand: "max approvals get --json",
     runLocal: async ({ assertCurrent }) => {
       assertCurrent();
       return commitNativeExecAuthorization(
         input,
         assertCurrent,
-        captureAurotroneStateWorkerContext(),
+        captureMaxStateWorkerContext(),
       );
     },
   });

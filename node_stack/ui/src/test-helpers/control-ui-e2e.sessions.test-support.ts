@@ -50,9 +50,9 @@ export const sessionGatewayTest = mockGatewayTest.extend<{
         frames.find((frame) => frame.type === "res" && frame.id === id);
       const controls = (
         window as typeof window & {
-          aurotroneControlUiE2eGateway: Controls;
+          maxControlUiE2eGateway: Controls;
         }
-      ).aurotroneControlUiE2eGateway;
+      ).maxControlUiE2eGateway;
       return {
         send,
         response,

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
-import { configureFsSafeNative, getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
+import { configureFsSafeNative, getFsSafeNativeConfig } from "@max/fs-safe/config";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { hashFileDescriptorSync } from "./file-descriptor.js";
@@ -476,8 +476,8 @@ it("refuses a malformed engine anchor from the captured image and cleans up", as
   const { file, staging } = generationFixture();
   const database = new DatabaseSync(file);
   database.exec(
-    "CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT);" +
-      "INSERT INTO aurotrone_engine_anchor VALUES ('test-store', 'postgres', 'invalid.schema');",
+    "CREATE TABLE max_engine_anchor (store_id TEXT, engine TEXT, schema TEXT);" +
+      "INSERT INTO max_engine_anchor VALUES ('test-store', 'postgres', 'invalid.schema');",
   );
   database.close();
   const before = fs.readFileSync(file);

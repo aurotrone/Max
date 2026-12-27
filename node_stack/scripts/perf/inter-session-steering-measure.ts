@@ -55,16 +55,16 @@ if (stateDir) {
   const fixture = JSON.parse(
     await readFile(path.join(stateDir, "team-shape-summary.json"), "utf8"),
   );
-  assert.equal(fixture.format, "aurotrone-team-shape-v1");
-  process.env.AUROTRONE_STATE_DIR = stateDir;
-  process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
+  assert.equal(fixture.format, "max-team-shape-v1");
+  process.env.MAX_STATE_DIR = stateDir;
+  process.env.MAX_CONFIG_PATH = path.join(stateDir, "max.json");
   const { upsertSessionEntryCore } = await import("../../src/config/sessions/session-accessor.js");
   const sessionId = randomUUID();
   const target = {
     agentId: "main",
     sessionId,
     sessionKey: `agent:main:steering-measure:${sessionId}`,
-    storePath: path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
+    storePath: path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite"),
   };
   await upsertSessionEntryCore(target, { sessionId, updatedAt: Date.now() });
   manager = await SessionManager.openAsync(

@@ -55,7 +55,7 @@ suite.define(() => {
         const title = target.locator(".sidebar-recent-session__name");
         const skeleton = target.locator(".sidebar-recent-session__title-skeleton");
         const capture = async (name: string) => {
-          if (failed && process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+          if (failed && process.env.MAX_UI_E2E_ARTIFACT_DIR) {
             await page.screenshot({
               path: `${suite.artifactDir}/${name}.png`,
               clip: { x: 0, y: 0, width: 850, height: 360 },
@@ -133,7 +133,7 @@ suite.define(() => {
           };
           const gateway = await installMockGateway(page, { sessionKey: old.key, sessions: [old] });
           await page.goto(new URL(controlUiSessionPath(old.key), suite.server.baseUrl).href);
-          const sidebar = page.locator("aurotrone-app-sidebar");
+          const sidebar = page.locator("max-app-sidebar");
           const sessions = sidebar.locator(".sidebar-recent-session[data-session-key]");
           const oldRow = (
             mode === "chip" ? sidebar : sidebar.locator('[data-agent-group="main"]')
@@ -153,7 +153,7 @@ suite.define(() => {
           await gateway.deferNext("sessions.create");
           await page.getByRole("button", { name: "Start session", exact: true }).click();
           await gateway.waitForRequest("sessions.create");
-          await page.locator("aurotrone-pending-session-create .chat-pane__header").waitFor();
+          await page.locator("max-pending-session-create .chat-pane__header").waitFor();
           if (mode !== "chip") {
             await sidebar.locator('.sidebar-agent-roster__row[data-agent-id="main"]').waitFor();
           }
@@ -163,7 +163,7 @@ suite.define(() => {
             0,
           );
           const bars = page
-            .locator("aurotrone-pending-session-create .session-title-placeholder > span")
+            .locator("max-pending-session-create .session-title-placeholder > span")
             .filter({ visible: true });
           expect(await bars.count()).toBe(1);
           for (const bar of await bars.all()) {
@@ -244,7 +244,7 @@ suite.define(() => {
         await page.evaluate(() => {
           const replies: Array<(payload: unknown) => void> = [];
           Reflect.set(window, "heldCreateLists", replies);
-          const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
+          const mock = (window as MockGatewayWindow).maxControlUiE2eGateway!;
           mock.setRequestHandler("sessions.list", ({ respond }) => replies.push(respond));
           mock.setRequestHandler("sessions.describe", () => {});
         });
@@ -261,7 +261,7 @@ suite.define(() => {
           .poll(() => new URL(page.url()).pathname)
           .toContain(params.key.split(":").at(-1)!.replaceAll("-", ""));
         const title = page
-          .locator("aurotrone-chat-pane .chat-pane__session-title-text")
+          .locator("max-chat-pane .chat-pane__session-title-text")
           .filter({ hasText: accepted.label });
         await title.waitFor({ state: "visible" });
         expect(await top(existing)).toBe(existingTop);
@@ -279,7 +279,7 @@ suite.define(() => {
               path: "",
               defaults: {},
             };
-            (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.setRequestHandler(
+            (window as MockGatewayWindow).maxControlUiE2eGateway!.setRequestHandler(
               "sessions.list",
               ({ respond }) => respond(payload),
             );

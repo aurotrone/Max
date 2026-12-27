@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/setup";
+import type { MaxConfig } from "max/plugin-sdk/setup";
 import { describe, expect, it } from "vitest";
 import { lineSetupAdapter } from "./setup-core.js";
 
@@ -11,14 +11,14 @@ type LineChannelConfig = {
 
 function applyLineSetup(
   input: Record<string, unknown>,
-  cfg: AurotroneConfig = {} as AurotroneConfig,
-): AurotroneConfig {
+  cfg: MaxConfig = {} as MaxConfig,
+): MaxConfig {
   return lineSetupAdapter.applyAccountConfig({ cfg, accountId: "default", input });
 }
 
 function appliedLineConfig(
   input: Record<string, unknown>,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
 ): LineChannelConfig {
   return (applyLineSetup(input, cfg).channels?.line ?? {}) as LineChannelConfig;
 }

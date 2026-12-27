@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { PROTOCOL_VERSION } from "../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../packages/normalization-core/src/record-coerce.ts";
 import type { InternalSessionEntry } from "../src/config/sessions/types.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { validateConfigObjectRaw } from "../src/config/validation-core.js";
 import { isMainModule } from "../src/infra/is-main.js";
 import { writeBenchmarkJson } from "./lib/benchmark-harness.mts";
@@ -81,7 +81,7 @@ type FleetReader = Awaited<ReturnType<typeof seedFleetHistory>>;
 type GatewayBenchCase = {
   agentDatabaseMib?: number;
   agentTopology?: "incident-scale" | "single" | "shared-eleven-plus-distinct-one";
-  bundledPluginFixture?: AurotroneConfig;
+  bundledPluginFixture?: MaxConfig;
   completionTracePhase?: string;
   config: Record<string, unknown>;
   env?: Record<string, string>;
@@ -271,7 +271,7 @@ function preparedRuntimeConfig(): Record<string, unknown> {
       defaults: {
         model: { primary: model },
         modelPolicy: { allow: [model] },
-        models: { [model]: { agentRuntime: { id: "aurotrone" } } },
+        models: { [model]: { agentRuntime: { id: "max" } } },
       },
     },
   };
@@ -286,7 +286,7 @@ const GATEWAY_CASES: readonly GatewayBenchCase[] = [
     pluginActivationOnStartup: true,
     pluginCount: 44,
     runByDefault: false,
-    env: { AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_SKIP_CHANNELS: "1" },
     config: {
       ...BASE_CONFIG,
       gateway: { ...BASE_CONFIG.gateway, auth: { mode: "token", token: TEAM_BOOT_AUTH_TOKEN } },
@@ -313,7 +313,7 @@ const GATEWAY_CASES: readonly GatewayBenchCase[] = [
       plugins: { enabled: false },
       cron: { enabled: false },
     },
-    env: { AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_SKIP_CHANNELS: "1" },
   },
   {
     id: "default",
@@ -325,19 +325,19 @@ const GATEWAY_CASES: readonly GatewayBenchCase[] = [
     name: "gateway through post-ready plugin metadata refresh",
     runByDefault: false,
     completionTracePhase: "startup.maintenance.plugin-registry",
-    env: { AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_SKIP_CHANNELS: "1" },
     config: BASE_CONFIG,
   },
   {
     id: "skipChannels",
     name: "gateway, skip channels",
-    env: { AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_SKIP_CHANNELS: "1" },
     config: BASE_CONFIG,
   },
   {
     id: "preparedRuntimeCatalogStall",
     name: "gateway, prepared runtime with CPU-stalling live catalog",
-    env: { AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_SKIP_CHANNELS: "1" },
     providerCatalogStallMs: 2_000,
     config: preparedRuntimeConfig(),
   },
@@ -346,7 +346,7 @@ const GATEWAY_CASES: readonly GatewayBenchCase[] = [
     name: "gateway, prepared runtime scale with one agent",
     agentTopology: "single",
     completionTracePhase: "sidecars.ready",
-    env: { AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_SKIP_CHANNELS: "1" },
     providerStaticCatalogModelCount: 64,
     providerStaticCatalogStallMs: 100,
     config: preparedRuntimeConfig(),
@@ -356,7 +356,7 @@ const GATEWAY_CASES: readonly GatewayBenchCase[] = [
     name: "gateway, prepared runtime scale with 11 shared-workspace agents and one distinct",
     agentTopology: "shared-eleven-plus-distinct-one",
     completionTracePhase: "sidecars.ready",
-    env: { AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_SKIP_CHANNELS: "1" },
     providerStaticCatalogModelCount: 64,
     providerStaticCatalogStallMs: 100,
     config: preparedRuntimeConfig(),
@@ -364,7 +364,7 @@ const GATEWAY_CASES: readonly GatewayBenchCase[] = [
   {
     id: "oneInternalHook",
     name: "gateway, one configured internal hook",
-    env: { AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_SKIP_CHANNELS: "1" },
     config: {
       ...BASE_CONFIG,
       hooks: {
@@ -379,7 +379,7 @@ const GATEWAY_CASES: readonly GatewayBenchCase[] = [
   {
     id: "allInternalHooks",
     name: "gateway, all internal hooks",
-    env: { AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_SKIP_CHANNELS: "1" },
     config: {
       ...BASE_CONFIG,
       hooks: {
@@ -392,7 +392,7 @@ const GATEWAY_CASES: readonly GatewayBenchCase[] = [
   {
     id: "fiftyPlugins",
     name: "gateway, 50 manifest plugins",
-    env: { AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_SKIP_CHANNELS: "1" },
     pluginActivationOnStartup: true,
     pluginCount: 50,
     config: BASE_CONFIG,
@@ -400,7 +400,7 @@ const GATEWAY_CASES: readonly GatewayBenchCase[] = [
   {
     id: "fiftyStartupLazyPlugins",
     name: "gateway, 50 startup-lazy manifest plugins",
-    env: { AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_SKIP_CHANNELS: "1" },
     pluginActivationOnStartup: false,
     pluginCount: 50,
     config: BASE_CONFIG,
@@ -409,7 +409,7 @@ const GATEWAY_CASES: readonly GatewayBenchCase[] = [
     id: "largePluginModelConfig",
     name: `gateway, ${LARGE_PLUGIN_MODEL_AGENT_COUNT} agents with ${LARGE_PLUGIN_MODEL_COUNT} plugin-owned model refs each`,
     completionTracePhase: "config.snapshot.auto-enable",
-    env: { AUROTRONE_SKIP_CHANNELS: "1" },
+    env: { MAX_SKIP_CHANNELS: "1" },
     runByDefault: false,
     config: {
       ...BASE_CONFIG,
@@ -448,7 +448,7 @@ const GATEWAY_CASES: readonly GatewayBenchCase[] = [
   {
     id: "incidentPackagedPlugins",
     name: "gateway, packaged plugin inventory",
-    env: { AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1" },
+    env: { MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1" },
     incidentFixture: "packaged-plugins",
     runByDefault: false,
     config: BASE_CONFIG,
@@ -457,7 +457,7 @@ const GATEWAY_CASES: readonly GatewayBenchCase[] = [
     id: "incidentCombined",
     name: "gateway, incident-scale combined load",
     agentTopology: "incident-scale",
-    env: { AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1" },
+    env: { MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1" },
     incidentFixture: "combined",
     runByDefault: false,
     config: BASE_CONFIG,
@@ -691,7 +691,7 @@ function parseOptions(argv: string[] = process.argv.slice(2)): CliOptions {
 }
 
 function printUsage(): void {
-  console.log(`Aurotrone Gateway startup benchmark
+  console.log(`Max Gateway startup benchmark
 
 Usage:
   pnpm test:startup:gateway -- [options]
@@ -1057,7 +1057,7 @@ function fixtureIncludesPackagedPlugins(kind: IncidentFixtureOptions["kind"]): b
 
 function listIncidentPackagedPluginArtifacts(env = process.env): string[] {
   return listBundledPluginPackArtifacts({
-    env: { ...env, AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS: undefined },
+    env: { ...env, MAX_BUNDLED_PLUGIN_BUILD_IDS: undefined },
   });
 }
 
@@ -1136,15 +1136,15 @@ async function writeIncidentFixture(root: string, options: IncidentFixtureOption
   if (!fixtureIncludesDatabase(options.kind)) {
     return;
   }
-  const env = { AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const env = { MAX_STATE_DIR: path.join(root, "state") };
   const [{ DatabaseSync }, agentDatabase, stateDatabase] = await Promise.all([
     import("node:sqlite"),
-    import("../src/state/aurotrone-agent-db.js"),
-    import("../src/state/aurotrone-state-db.js"),
+    import("../src/state/max-agent-db.js"),
+    import("../src/state/max-state-db.js"),
   ]);
-  const state = stateDatabase.openAurotroneStateDatabase({ env });
+  const state = stateDatabase.openMaxStateDatabase({ env });
   const agents = Array.from({ length: INCIDENT_WORKSPACE_COUNT }, (_, index) =>
-    agentDatabase.openAurotroneAgentDatabase({
+    agentDatabase.openMaxAgentDatabase({
       agentId: `incident-agent-${String(index + 1).padStart(2, "0")}`,
       env,
     }),
@@ -1155,8 +1155,8 @@ async function writeIncidentFixture(root: string, options: IncidentFixtureOption
     state.db.exec("PRAGMA wal_checkpoint(TRUNCATE);");
     agents.forEach((agent) => agent.db.exec("PRAGMA wal_checkpoint(TRUNCATE);"));
   } finally {
-    agentDatabase.closeAurotroneAgentDatabasesForTest();
-    stateDatabase.closeAurotroneStateDatabaseForTest();
+    agentDatabase.closeMaxAgentDatabasesForTest();
+    stateDatabase.closeMaxStateDatabaseForTest();
   }
   const stateHandle = new DatabaseSync(statePath);
   try {
@@ -1185,7 +1185,7 @@ async function writeIncidentFixture(root: string, options: IncidentFixtureOption
 }
 
 async function withGatewayBenchRoot<T>(run: (root: string) => Promise<T>): Promise<T> {
-  const root = mkdtempSync(path.join(tmpdir(), "aurotrone-gateway-bench-"));
+  const root = mkdtempSync(path.join(tmpdir(), "max-gateway-bench-"));
   try {
     return await run(root);
   } finally {
@@ -1213,7 +1213,7 @@ function writeConfig(root: string, benchCase: GatewayBenchCase): string {
     : null;
   if (benchCase.pluginMigrationFixture) {
     const pluginRoot = path.join(root, "plugins", "bench-plugin-01");
-    const manifestPath = path.join(pluginRoot, "aurotrone.plugin.json");
+    const manifestPath = path.join(pluginRoot, "max.plugin.json");
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
     writeFileSync(
       manifestPath,
@@ -1228,7 +1228,7 @@ function writeConfig(root: string, benchCase: GatewayBenchCase): string {
     benchCase.id === "slowAgentDatabase"
       ? SLOW_DATABASE_AGENT_IDS.map((id) => ({ id, workspace: path.join(root, "workspace", id) }))
       : buildBenchAgentList(root, benchCase.agentTopology);
-  const plugins = benchCase.config.plugins as AurotroneConfig["plugins"];
+  const plugins = benchCase.config.plugins as MaxConfig["plugins"];
   const config = fixture
     ? {
         ...benchCase.config,
@@ -1284,8 +1284,8 @@ async function seedTeamBootPublication(
     import("../src/infra/executable-path.js"),
     import("../src/agents/worktrees/registry-run-end.worker.js"),
     import("../src/agents/worktrees/repository-paths.js"),
-    import("../src/state/aurotrone-state-db.js"),
-    import("../src/state/aurotrone-agent-db.js"),
+    import("../src/state/max-state-db.js"),
+    import("../src/state/max-agent-db.js"),
     import("../src/config/sessions/session-accessor.sqlite-entry-store.js"),
     import("../src/gateway/github-publication-store.worker.js"),
     import("../src/gateway/github-publication-receipt.js"),
@@ -1337,7 +1337,7 @@ async function seedTeamBootPublication(
       "commit",
       "--allow-empty",
       "--message",
-      `test: synthetic published commit\n\nAurotrone-Publication: ${requestId}`,
+      `test: synthetic published commit\n\nMax-Publication: ${requestId}`,
     );
   }
   const headCommit = git("-C", worktreePath, "rev-parse", "HEAD").toString().trim();
@@ -1355,7 +1355,7 @@ async function seedTeamBootPublication(
     createdAt: now,
     lastActiveAt: now,
   };
-  agentDb.runAurotroneAgentWriteTransaction(
+  agentDb.runMaxAgentWriteTransaction(
     (database) => {
       writeSessionEntry(database, sessionKey, {
         sessionId,
@@ -1368,7 +1368,7 @@ async function seedTeamBootPublication(
     },
     { agentId },
   );
-  stateDb.runAurotroneStateWriteTransaction((database) => {
+  stateDb.runMaxStateWriteTransaction((database) => {
     const { db } = database;
     insertRegistryWorktreeInDatabase(db, { record: worktree, provisionedPaths: [] });
     const request = { sessionKey, agentId, idempotencyKey: requestId, draft: false };
@@ -1484,11 +1484,11 @@ const receipts = ${JSON.stringify(receipts)};
   } else if (endpoint?.startsWith("repos/synthetic/startup/git/commits/")) {
     const receipt = receipts.find((row) => endpoint.endsWith("/" + row.headCommit));
     if (!receipt) throw new Error("Unknown mock GitHub commit");
-    result = { sha: receipt.headCommit, tree: { sha: receipt.workspaceTree }, parents: [{ sha: receipt.sourceHeadCommit }], message: "test: synthetic published commit\\n\\nAurotrone-Publication: " + receipt.requestId };
+    result = { sha: receipt.headCommit, tree: { sha: receipt.workspaceTree }, parents: [{ sha: receipt.sourceHeadCommit }], message: "test: synthetic published commit\\n\\nMax-Publication: " + receipt.requestId };
   } else if (endpoint === "repos/synthetic/startup/pulls") {
     const receipt = receipts.find((row) => args.includes("head=synthetic:" + row.branch));
     if (!receipt) throw new Error("Unknown mock GitHub branch");
-    result = [{ url: "https://github.com/synthetic/startup/pull/" + (receipts.indexOf(receipt) + 1), userId: 1, state: "open", body: "<!-- aurotrone-publication:" + receipt.requestId + " -->", headSha: receipt.headCommit, headRef: receipt.branch, baseRef: "main" }];
+    result = [{ url: "https://github.com/synthetic/startup/pull/" + (receipts.indexOf(receipt) + 1), userId: 1, state: "open", body: "<!-- max-publication:" + receipt.requestId + " -->", headSha: receipt.headCommit, headRef: receipt.branch, baseRef: "main" }];
   } else throw new Error("Unexpected mock GitHub endpoint: " + endpoint);
   const startedAtMs = Date.now();
   await setTimeout(${delayMs});
@@ -1503,12 +1503,12 @@ const receipts = ${JSON.stringify(receipts)};
 async function inspectPublicationApiFixture(
   root: string,
 ): Promise<NonNullable<GatewaySample["publicationApi"]>> {
-  const env = createGatewayBenchEnv(root, path.join(root, "aurotrone.json"), {});
-  const stateDb = await import("../src/state/aurotrone-state-db.js");
+  const env = createGatewayBenchEnv(root, path.join(root, "max.json"), {});
+  const stateDb = await import("../src/state/max-state-db.js");
   const previousEnv = process.env;
   process.env = env;
   try {
-    const database = stateDb.openAurotroneStateDatabase({ env });
+    const database = stateDb.openMaxStateDatabase({ env });
     const { listSharedGitHubPublicationsInDatabase } =
       await import("../src/gateway/github-publication-store.worker.js");
     const receipts = listSharedGitHubPublicationsInDatabase(database.db, {}).map(
@@ -1524,18 +1524,18 @@ async function inspectPublicationApiFixture(
       : [];
     return { calls, receipts };
   } finally {
-    await stateDb.closeAurotroneStateDatabaseAsync();
+    await stateDb.closeMaxStateDatabaseAsync();
     process.env = previousEnv;
   }
 }
 
 async function inspectTeamBootPluginMigrations(root: string) {
-  const env = createGatewayBenchEnv(root, path.join(root, "aurotrone.json"), {});
-  const stateDb = await import("../src/state/aurotrone-state-db.js");
+  const env = createGatewayBenchEnv(root, path.join(root, "max.json"), {});
+  const stateDb = await import("../src/state/max-state-db.js");
   const previousEnv = process.env;
   process.env = env;
   try {
-    const { db } = stateDb.openAurotroneStateDatabase({ env });
+    const { db } = stateDb.openMaxStateDatabase({ env });
     const counts = db
       .prepare(
         `SELECT COUNT(*) AS total,
@@ -1552,7 +1552,7 @@ async function inspectTeamBootPluginMigrations(root: string) {
     }
     return { total: counts.total, completed: counts.completed };
   } finally {
-    await stateDb.closeAurotroneStateDatabaseAsync();
+    await stateDb.closeMaxStateDatabaseAsync();
     process.env = previousEnv;
   }
 }
@@ -1566,8 +1566,8 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
   try {
     const [agentDb, stateDb, { writeSessionEntry }, { writeConfigMachineStateAsync }] =
       await Promise.all([
-        import("../src/state/aurotrone-agent-db.js"),
-        import("../src/state/aurotrone-state-db.js"),
+        import("../src/state/max-agent-db.js"),
+        import("../src/state/max-state-db.js"),
         import("../src/config/sessions/session-accessor.sqlite-entry-store.js"),
         import("../src/state/config-machine-state-async.js"),
       ]);
@@ -1582,8 +1582,8 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
     try {
       for (const { id: agentId, workspace } of agents) {
         mkdirSync(workspace, { recursive: true });
-        const database = agentDb.openAurotroneAgentDatabase({ agentId, env });
-        agentDb.runAurotroneAgentWriteTransaction(
+        const database = agentDb.openMaxAgentDatabase({ agentId, env });
+        agentDb.runMaxAgentWriteTransaction(
           (writable) => {
             for (let index = 0; index < 1250; index++) {
               const entry: InternalSessionEntry = {
@@ -1611,7 +1611,7 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
         const targetBytes = ((benchCase.agentDatabaseMib ?? 0) * 1024 * 1024) / agents.length;
         let message = 0;
         while (statSync(database.path).size < targetBytes) {
-          agentDb.runAurotroneAgentWriteTransaction(
+          agentDb.runMaxAgentWriteTransaction(
             (writable) => {
               for (let index = 0; index < 32; index++) {
                 const sessionIndex = message % 1250;
@@ -1660,7 +1660,7 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
         }
         databasePaths.push(database.path);
       }
-      const state = stateDb.openAurotroneStateDatabase({ env });
+      const state = stateDb.openMaxStateDatabase({ env });
       statePath = state.path;
       if (benchCase.pluginMigrationFixture) {
         const { recordDeferredPluginMigrationsInTransaction } =
@@ -1668,9 +1668,9 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
         const obligation = {
           pluginId: "bench-plugin-01",
           reason: "Synthetic config-only completion fixture",
-          command: "aurotrone doctor --fix",
+          command: "max doctor --fix",
         };
-        stateDb.runAurotroneStateWriteTransaction(
+        stateDb.runMaxStateWriteTransaction(
           ({ db }) => {
             recordDeferredPluginMigrationsInTransaction(db, { pending: [obligation] });
             if (benchCase.pluginMigrationFixture === "deferred") {
@@ -1733,7 +1733,7 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
       }
       if (benchCase.heldAgentSchema) {
         const agentId = "retained-benchmark";
-        heldAgentPath = agentDb.openAurotroneAgentDatabase({ agentId, env }).path;
+        heldAgentPath = agentDb.openMaxAgentDatabase({ agentId, env }).path;
         const { writeAcpSessionMetaForMigration } =
           await import("../src/acp/runtime/session-meta.js");
         writeAcpSessionMetaForMigration({
@@ -1752,7 +1752,7 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
         });
         const { beginAgentDeletionJournalInDatabase, completeAgentDeletionJournalInDatabase } =
           await import("../src/state/agent-deletion-journal.js");
-        stateDb.runAurotroneStateWriteTransaction(
+        stateDb.runMaxStateWriteTransaction(
           (database) => {
             beginAgentDeletionJournalInDatabase(database, {
               agentId,
@@ -1772,8 +1772,8 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
         );
       }
     } finally {
-      await agentDb.closeAurotroneAgentDatabasesAsync();
-      await stateDb.closeAurotroneStateDatabaseAsync();
+      await agentDb.closeMaxAgentDatabasesAsync();
+      await stateDb.closeMaxStateDatabaseAsync();
     }
     if (heldAgentPath) {
       const { DatabaseSync } = await import("node:sqlite");
@@ -1826,7 +1826,7 @@ async function seedSlowAgentFixture(root: string, mib: number, gateDelayMs: numb
   process.env = { ...env };
   try {
     const [agentDb, { writeSessionEntry }] = await Promise.all([
-      import("../src/state/aurotrone-agent-db.js"),
+      import("../src/state/max-agent-db.js"),
       import("../src/config/sessions/session-accessor.sqlite-entry-store.js"),
     ]);
     const now = Date.now() - 60_000;
@@ -1834,8 +1834,8 @@ async function seedSlowAgentFixture(root: string, mib: number, gateDelayMs: numb
     let slowPath = "";
     try {
       for (const agentId of SLOW_DATABASE_AGENT_IDS) {
-        const database = agentDb.openAurotroneAgentDatabase({ agentId, env });
-        agentDb.runAurotroneAgentWriteTransaction(
+        const database = agentDb.openMaxAgentDatabase({ agentId, env });
+        agentDb.runMaxAgentWriteTransaction(
           (writable) => {
             writeSessionEntry(writable, `agent:${agentId}:bench-0`, {
               sessionId: `slow-db-bench-${agentId}`,
@@ -1864,7 +1864,7 @@ async function seedSlowAgentFixture(root: string, mib: number, gateDelayMs: numb
         databases.push({ agentId, path: database.path });
       }
     } finally {
-      await agentDb.closeAurotroneAgentDatabasesAsync();
+      await agentDb.closeMaxAgentDatabasesAsync();
     }
     writeFileSync(
       path.join(root, "slow-agent-fixture.json"),
@@ -2095,7 +2095,7 @@ async function captureStartupHeapProfile(
     };
     const onExit = () => onError(new Error("Gateway exited before startup heap capture completed"));
     const onMessage = (message: unknown) => {
-      if (!isRecord(message) || message.type !== "aurotrone-startup-heap:captured") {
+      if (!isRecord(message) || message.type !== "max-startup-heap:captured") {
         return;
       }
       if (typeof message.error === "string") {
@@ -2112,7 +2112,7 @@ async function captureStartupHeapProfile(
     child.on("message", onMessage);
     child.once("exit", onExit);
     child.once("error", onError);
-    child.send({ type: "aurotrone-startup-heap:capture", outputPath }, (error) => {
+    child.send({ type: "max-startup-heap:capture", outputPath }, (error) => {
       if (error) {
         onError(error);
       }
@@ -2137,7 +2137,7 @@ async function captureStartupExitListeners(
     };
     const onExit = () => onError(new Error("Gateway exited before exit-listener capture"));
     const onMessage = (message: { type?: string; exitListeners?: ExitListenerSnapshot }) => {
-      if (message?.type !== "aurotrone-startup-exit-listeners:captured" || !message.exitListeners) {
+      if (message?.type !== "max-startup-exit-listeners:captured" || !message.exitListeners) {
         return;
       }
       cleanup();
@@ -2150,7 +2150,7 @@ async function captureStartupExitListeners(
     child.on("message", onMessage);
     child.once("exit", onExit);
     child.once("error", onError);
-    child.send({ type: "aurotrone-startup-exit-listeners:capture" }, (error) => {
+    child.send({ type: "max-startup-exit-listeners:capture" }, (error) => {
       if (error) {
         onError(error);
       }
@@ -2222,7 +2222,7 @@ async function runGatewaySample(
         )
       : undefined;
     if (heapExitPath) {
-      env.AUROTRONE_BENCH_HEAP_EXIT_PATH = heapExitPath;
+      env.MAX_BENCH_HEAP_EXIT_PATH = heapExitPath;
     }
     const publicationMarker =
       options.benchCase.publicationGitDelayMs !== undefined
@@ -2235,14 +2235,14 @@ async function runGatewaySample(
         );
       }
       env.PATH = `${path.join(root, "publication-bin")}${path.delimiter}${env.PATH ?? ""}`;
-      env.AUROTRONE_PATH_BOOTSTRAPPED = "1";
+      env.MAX_PATH_BOOTSTRAPPED = "1";
     }
     if (options.benchCase.publicationApiDelayMs !== undefined) {
       if (existsSync(path.join(root, "publication-api-calls.jsonl"))) {
         throw new CliArgumentError("The publication API fixture has already run; seed a new root");
       }
       env.PATH = `${path.join(root, "publication-bin")}${path.delimiter}${env.PATH ?? ""}`;
-      env.AUROTRONE_PATH_BOOTSTRAPPED = "1";
+      env.MAX_PATH_BOOTSTRAPPED = "1";
       env.GH_TOKEN = "synthetic-startup-publication-token";
       env.NODE_OPTIONS = `--import=${path.join(root, "publication-api-preload.mjs")}`;
     }
@@ -2254,7 +2254,7 @@ async function runGatewaySample(
       : undefined;
     if (snapshotCountPath) {
       writeFileSync(snapshotCountPath, "");
-      env.AUROTRONE_BENCH_SNAPSHOT_COUNTS = snapshotCountPath;
+      env.MAX_BENCH_SNAPSHOT_COUNTS = snapshotCountPath;
       const observer = fileURLToPath(
         new URL("./lib/gateway-startup-snapshot-counts.mjs", import.meta.url),
       );
@@ -2266,7 +2266,7 @@ async function runGatewaySample(
       : undefined;
     if (moduleCountPath) {
       writeFileSync(moduleCountPath, "");
-      env.AUROTRONE_BENCH_MODULE_COUNTS = moduleCountPath;
+      env.MAX_BENCH_MODULE_COUNTS = moduleCountPath;
       const observer = new URL("./lib/gateway-startup-module-counts.mjs", import.meta.url).href;
       env.NODE_OPTIONS = `${env.NODE_OPTIONS ?? ""} --import=${observer}`.trim();
     }
@@ -2844,7 +2844,7 @@ async function main() {
         readFileSync(path.join(options.fixtureRoot, "team-boot-fixture.json"), "utf8"),
       ) as {
         agentDatabaseMib?: number;
-        bundledPluginFixture?: AurotroneConfig;
+        bundledPluginFixture?: MaxConfig;
         publicationGitDelayMs?: number;
         publicationApiDelayMs?: number;
         teamScale?: boolean;

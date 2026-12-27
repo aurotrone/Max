@@ -1,10 +1,10 @@
 import {
   MEDIA_ROWS_MIGRATION_META_KEY,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "../state/aurotrone-agent-db-contract.js";
-import { retainAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
-import type { AurotroneStateLeaseContext } from "../state/aurotrone-state-lease.js";
+  MAX_AGENT_SCHEMA_VERSION,
+} from "../state/max-agent-db-contract.js";
+import { retainMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import type { DB as MaxAgentKyselyDatabase } from "../state/max-agent-db.generated.js";
+import type { MaxStateLeaseContext } from "../state/max-state-lease.js";
 import { requireNativeDatabaseFile } from "./database-engine/physical-facts.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "./kysely-sync.js";
 import type { EngineConnection } from "./sql-connection.js";
@@ -14,7 +14,7 @@ import { transformMediaArchiveContent } from "./state-migrations.media-persisten
 import { transcriptDirectiveArchivesNeedMigration } from "./state-migrations.transcript-directives-archives.js";
 
 export function hasMediaRowsMigrationReceipt(database: EngineConnection): boolean {
-  const db = getNodeSqliteKysely<Pick<AurotroneAgentKyselyDatabase, "schema_meta">>(database);
+  const db = getNodeSqliteKysely<Pick<MaxAgentKyselyDatabase, "schema_meta">>(database);
   return Boolean(
     executeSqliteQueryTakeFirstSync(
       database,
@@ -31,9 +31,9 @@ export async function inspectPostgresMediaPersistence(params: {
   env: NodeJS.ProcessEnv;
   pathname: string;
   migratedFromVersion?: number;
-  maintenance: Pick<AurotroneStateLeaseContext, "signal">;
+  maintenance: Pick<MaxStateLeaseContext, "signal">;
 }) {
-  const retained = retainAurotroneAgentDatabaseReadOnly({
+  const retained = retainMaxAgentDatabaseReadOnly({
     agentId: params.agentId,
     path: params.pathname,
     env: params.env,
@@ -43,8 +43,8 @@ export async function inspectPostgresMediaPersistence(params: {
   }
   try {
     const database = retained.database.db;
-    const initialVersion = params.migratedFromVersion ?? AUROTRONE_AGENT_SCHEMA_VERSION;
-    const deferred = initialVersion < AUROTRONE_AGENT_SCHEMA_VERSION;
+    const initialVersion = params.migratedFromVersion ?? MAX_AGENT_SCHEMA_VERSION;
+    const deferred = initialVersion < MAX_AGENT_SCHEMA_VERSION;
     if (
       !deferred &&
       ((!hasMediaRowsMigrationReceipt(database) &&
@@ -66,7 +66,7 @@ export async function inspectPostgresMediaPersistence(params: {
       rewrittenArchives: 0,
       warnings: [],
       initialVersion,
-      finalVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+      finalVersion: MAX_AGENT_SCHEMA_VERSION,
     };
   } finally {
     retained.claim.release();

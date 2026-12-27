@@ -42,7 +42,7 @@ it.each(["literal", "template"])(
     }
     writeFixtureFiles(root, {
       "package.json": JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         type: "module",
         dependencies: { acorn: "1.0.0" },
       }),
@@ -75,7 +75,7 @@ it.each(["literal", "template"])(
       moduleResolve,
       URL,
       markPluginSourceAcquisitionError: (error: unknown) => error,
-      __aurotroneStandaloneRootUrl: pathToFileURL(root + path.sep).href,
+      __maxStandaloneRootUrl: pathToFileURL(root + path.sep).href,
       commonJsEntries: new Set(),
       embedded: (value: string) =>
         value === imageEntry ? imageEntry : embeddedPaths[path.relative(root, value)],

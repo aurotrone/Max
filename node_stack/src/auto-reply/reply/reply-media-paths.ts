@@ -1,10 +1,10 @@
 import path from "node:path";
-import { mediaKindFromMime } from "@aurotrone/media-core/constants";
-import { basenameFromAnyPath } from "@aurotrone/media-core/file-name";
-import { isPassThroughRemoteMediaSource } from "@aurotrone/media-core/media-source-url";
-import { detectMime, mimeTypeFromFilePath } from "@aurotrone/media-core/mime";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
+import { mediaKindFromMime } from "@max/media-core/constants";
+import { basenameFromAnyPath } from "@max/media-core/file-name";
+import { isPassThroughRemoteMediaSource } from "@max/media-core/media-source-url";
+import { detectMime, mimeTypeFromFilePath } from "@max/media-core/mime";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import {
   mapContainerPathToWorkspaceRoot,
@@ -23,7 +23,7 @@ import { resolveSandboxConfigForAgent } from "../../agents/sandbox/config.js";
 import { withSandboxRuntimeStatusInWorker } from "../../agents/sandbox/runtime-status.js";
 import type { SandboxContext, SandboxWorkspaceAccess } from "../../agents/sandbox/types.js";
 import type { CapturedSessionEntryReadSource } from "../../config/sessions/session-entry-read-source.types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { logVerbose } from "../../globals.js";
 import { FsSafeError } from "../../infra/fs-safe.js";
 import { collectReplyMediaEntries } from "../../infra/outbound/reply-media-entries.js";
@@ -132,7 +132,7 @@ export type PreparedReplyMedia = readonly {
 }[];
 
 type ReplyMediaSourcePreparationParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey?: string;
   agentId?: string;
   workspaceDir: string;

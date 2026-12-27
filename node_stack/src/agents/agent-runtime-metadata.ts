@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { isDefaultAgentRuntimeId, AUROTRONE_AGENT_RUNTIME_ID } from "./agent-runtime-id.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { isDefaultAgentRuntimeId, MAX_AGENT_RUNTIME_ID } from "./agent-runtime-id.js";
 import { resolveAvailableAgentHarnessPolicy } from "./harness/availability.js";
 import type { AgentRuntimePolicyScope } from "./model-runtime-policy.js";
 import { resolveDefaultModelForAgent } from "./model-selection.js";
@@ -14,7 +14,7 @@ type AgentRuntimeMetadata = {
 };
 
 type ModelAgentRuntimeMetadataParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   provider?: string;
   model?: string;
   sessionKey?: string;
@@ -46,7 +46,7 @@ export function resolveModelAgentRuntimeMetadata(
       ? { provider: params.provider, model: params.model }
       : resolveDefaultModelForAgent({ cfg: params.cfg, agentId });
   if (!resolvedModel) {
-    return { id: AUROTRONE_AGENT_RUNTIME_ID, source: "implicit" };
+    return { id: MAX_AGENT_RUNTIME_ID, source: "implicit" };
   }
   const policy = resolveAvailableAgentHarnessPolicy({
     ...params,

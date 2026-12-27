@@ -1,20 +1,20 @@
 import { expect, it } from "vitest";
 import { acquireTestPortBlock } from "../../src/test-utils/port-claims.js";
-import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../helpers/max-test-instance.js";
 
 it("explains why a stopped managed browser cannot start", async ({ onTestFinished }) => {
   const { port, release } = await acquireTestPortBlock({ offsets: [0, 1, 16, 17, 18] });
   onTestFinished(release);
   const missingExecutable = "missing-test-chromium";
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "browser-doctor-built-cli",
     port,
-    entrypoint: ["aurotrone.mjs"],
+    entrypoint: ["max.mjs"],
     env: {
-      AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: undefined,
-      AUROTRONE_SKIP_STARTUP_MODEL_PREWARM: "1",
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: undefined,
+      MAX_SKIP_STARTUP_MODEL_PREWARM: "1",
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
       VITEST: undefined,
     },
     config: {
@@ -26,7 +26,7 @@ it("explains why a stopped managed browser cannot start", async ({ onTestFinishe
         enabled: true,
         executablePath: `~/${missingExecutable}`,
         profiles: {
-          aurotrone: { cdpPort: port + 16 },
+          max: { cdpPort: port + 16 },
           user: { cdpPort: port + 17 },
           chrome: { cdpPort: port + 18 },
         },
@@ -51,7 +51,7 @@ it("explains why a stopped managed browser cannot start", async ({ onTestFinishe
         ),
       }),
     ]),
-    status: { profile: "aurotrone", enabled: true, running: false, pid: null },
+    status: { profile: "max", enabled: true, running: false, pid: null },
   });
-  expect(result.stdout).not.toContain("run `aurotrone browser start`");
+  expect(result.stdout).not.toContain("run `max browser start`");
 });

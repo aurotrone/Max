@@ -1,4 +1,4 @@
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
 import { emitInternalDiagnosticEvent as emitDiagnosticEvent } from "../infra/diagnostic-events.js";
 
 type LargePayloadBase = {

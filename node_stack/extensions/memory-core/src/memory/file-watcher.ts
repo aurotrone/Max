@@ -1,5 +1,5 @@
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/diagnostic-runtime";
+import { materializeErrorStack } from "max/plugin-sdk/error-runtime";
 import {
   watch,
   resolveFsObservationMode,
@@ -9,9 +9,9 @@ import {
   type WatchInvalidation,
   type WatchSubscription,
   type WatchScope,
-} from "aurotrone/plugin-sdk/file-access-runtime";
-import type { MemoryWorkspaceWatchRequest } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { formatCliCommand } from "aurotrone/plugin-sdk/setup-tools";
+} from "max/plugin-sdk/file-access-runtime";
+import type { MemoryWorkspaceWatchRequest } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { formatCliCommand } from "max/plugin-sdk/setup-tools";
 import type { MemoryCoreRuntimeHost } from "./runtime-host.js";
 import { MemoryWatchPolicy, type MemoryObservation } from "./watch-policy.js";
 import {
@@ -465,7 +465,7 @@ export class MemoryFileWatcher {
     log.warn(
       `Memory file watching is tracking ${count} observed directories. ${detail} ` +
         "Remove unnecessary memory.search.extraPaths entries or narrow their roots. After changes, restart the Gateway. To refresh the index, run in the Gateway's environment: " +
-        formatCliCommand("aurotrone memory index --force --agent " + this.options.agentId) +
+        formatCliCommand("max memory index --force --agent " + this.options.agentId) +
         ".",
     );
   }

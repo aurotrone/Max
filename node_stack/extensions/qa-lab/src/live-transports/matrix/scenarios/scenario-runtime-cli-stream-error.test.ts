@@ -1,9 +1,9 @@
 import type { ChildProcess } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isPidAlive } from "aurotrone/plugin-sdk/process-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
-import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { isPidAlive } from "max/plugin-sdk/process-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
+import { awaitGateBeforeSettlement, withinTest } from "max/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const childProcessMocks = vi.hoisted(() => ({
@@ -24,7 +24,7 @@ vi.mock("node:child_process", async (importOriginal) => {
   };
 });
 
-import { startMatrixQaAurotroneCli } from "./scenario-runtime-cli.js";
+import { startMatrixQaMaxCli } from "./scenario-runtime-cli.js";
 
 async function createCliRoot(): Promise<{
   grandchildPidPath: string;
@@ -32,7 +32,7 @@ async function createCliRoot(): Promise<{
   root: string;
 }> {
   const root = await mkdtemp(
-    path.join(resolvePreferredAurotroneTmpDir(), "matrix-qa-cli-stream-error-"),
+    path.join(resolvePreferredMaxTmpDir(), "matrix-qa-cli-stream-error-"),
   );
   const grandchildPidPath = path.join(root, "grandchild.pid");
   const grandchildReadyPath = path.join(root, "grandchild.ready");
@@ -82,11 +82,11 @@ describe("Matrix QA CLI runtime stream errors", () => {
       const { grandchildPidPath, grandchildReadyPath, root } = await createCliRoot();
       let child: ChildProcess | undefined;
       let grandchildPid: number | undefined;
-      let session: ReturnType<typeof startMatrixQaAurotroneCli> | undefined;
+      let session: ReturnType<typeof startMatrixQaMaxCli> | undefined;
       let childClosed = false;
       let closed: Promise<void> | undefined;
       try {
-        session = startMatrixQaAurotroneCli({
+        session = startMatrixQaMaxCli({
           args: ["matrix", "verify", "self"],
           cwd: root,
           env: process.env,

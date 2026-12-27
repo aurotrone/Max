@@ -97,7 +97,7 @@ it("loads plugin and wire-provided catalog icons through same-origin proxy route
   );
   const fetchMock = vi.fn().mockImplementation(async () => imageResponse());
   vi.stubGlobal("fetch", fetchMock);
-  const common = iconParams({ resourceBasePath: "/aurotrone" });
+  const common = iconParams({ resourceBasePath: "/max" });
 
   await expect(fetchPluginIconBlobUrl({ ...common, pluginId: "firecrawl" })).resolves.toBe(
     "blob:plugin-icon",
@@ -109,9 +109,9 @@ it("loads plugin and wire-provided catalog icons through same-origin proxy route
   );
 
   expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-    "/aurotrone/__aurotrone__/plugin-icon/firecrawl",
-    `/aurotrone/__aurotrone__/catalog-icon/${encodeURIComponent(iconUrl)}`,
-    "/aurotrone/__aurotrone__/link-favicon/docs.example.com",
+    "/max/__max__/plugin-icon/firecrawl",
+    `/max/__max__/catalog-icon/${encodeURIComponent(iconUrl)}`,
+    "/max/__max__/link-favicon/docs.example.com",
   ]);
   expect(
     fetchMock.mock.calls.map(([, init]) => new Headers(init?.headers).get("Authorization")),
@@ -124,9 +124,9 @@ it("retries theme artwork misses while deduplicating concurrent callers and refu
   vi.stubGlobal("fetch", fetchMock);
   const params = {
     auth,
-    resourceBasePath: "/aurotrone",
+    resourceBasePath: "/max",
     gatewayUrl: window.location.origin,
-    url: "/__aurotrone__/plugin-theme-art/test/theme/hat/beret?v=miss",
+    url: "/__max__/plugin-theme-art/test/theme/hat/beret?v=miss",
   };
   await expect(
     Promise.all([fetchPluginThemeArtworkBlobUrl(params), fetchPluginThemeArtworkBlobUrl(params)]),
@@ -134,7 +134,7 @@ it("retries theme artwork misses while deduplicating concurrent callers and refu
   expect(fetchMock).toHaveBeenCalledTimes(1);
   await expect(fetchPluginThemeArtworkBlobUrl(params)).resolves.toBeNull();
   expect(fetchMock).toHaveBeenCalledTimes(2);
-  expect(fetchMock.mock.calls[0]?.[0]).toBe(`/aurotrone${params.url}`);
+  expect(fetchMock.mock.calls[0]?.[0]).toBe(`/max${params.url}`);
   await expect(
     fetchPluginThemeArtworkBlobUrl({ ...params, url: "https://other.test/art.svg" }),
   ).resolves.toBeNull();

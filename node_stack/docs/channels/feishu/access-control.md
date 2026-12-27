@@ -19,14 +19,14 @@ Who can talk to the Feishu bot, the group configuration examples that express th
 Approve a pairing request:
 
 ```bash
-aurotrone pairing list feishu
-aurotrone pairing approve feishu <CODE>
+max pairing list feishu
+max pairing approve feishu <CODE>
 ```
 
 ### Owner requests after a restart
 
 A Feishu sender whose Open ID is listed in `commands.ownerAllowFrom` can resume interrupted work
-after a Gateway restart without linking a personal profile. Aurotrone saves the
+after a Gateway restart without linking a personal profile. Max saves the
 original sender and checks that the same account is still configured as an owner
 before continuing. Missing requester information still requires a new message.
 See [Restart recovery](/gateway/restart-recovery).
@@ -46,14 +46,14 @@ including when consecutive messages are combined.
 The receiving bot's own mention is kept as well. Command matching ignores addressing
 without removing it from the agent's context.
 
-If a card action cannot resolve whether its chat is a DM or a group, Aurotrone sends
+If a card action cannot resolve whether its chat is a DM or a group, Max sends
 a refusal to the same chat. Click again later.
 
 ### Group history context
 
 `channels.feishu.historyLimit` bounds the automatic group-history context included
 with a reply. Set `channels.feishu.accounts.<accountId>.historyLimit` to override
-it for one account. If neither is set, Aurotrone uses
+it for one account. If neither is set, Max uses
 `messages.groupChat.historyLimit`, then a default of 50 messages.
 
 The automatic window is capped at 200 messages. Set `0` to disable this extra
@@ -184,7 +184,7 @@ Feishu ignores messages authored by other bots by default. To allow bot-to-bot g
 }
 ```
 
-Feishu only delivers bot-authored group events when another bot mentions this bot. Existing group policy, sender allowlists, and mention requirements still apply. Aurotrone drops self-authored messages, mentions the peer bot on every text or card reply, and applies the shared [`channels.defaults.botLoopProtection`](/channels/bot-loop-protection) guard.
+Feishu only delivers bot-authored group events when another bot mentions this bot. Existing group policy, sender allowlists, and mention requirements still apply. Max drops self-authored messages, mentions the peer bot on every text or card reply, and applies the shared [`channels.defaults.botLoopProtection`](/channels/bot-loop-protection) guard.
 
 <a id="get-groupuser-ids"></a>
 
@@ -201,11 +201,11 @@ Open the group in Feishu/Lark, click the menu icon in the top-right corner, and 
 Start the gateway, send a DM to the bot, then check the logs:
 
 ```bash
-aurotrone logs --follow
+max logs --follow
 ```
 
 Look for `open_id` in the log output. You can also check pending pairing requests:
 
 ```bash
-aurotrone pairing list feishu
+max pairing list feishu
 ```

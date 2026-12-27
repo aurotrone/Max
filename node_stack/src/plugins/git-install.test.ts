@@ -2,15 +2,15 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { DiagnosticEventPayload } from "../infra/diagnostic-events.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import type { validatePackagePluginInstallSource } from "./install-installed-package.js";
 import {
   requestDeferredPluginInstall,
@@ -264,7 +264,7 @@ describe("parseGitPluginSpec", () => {
 });
 
 describe("installPluginFromGitSpec", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   const trackedTempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   beforeEach(async () => {
@@ -274,7 +274,7 @@ describe("installPluginFromGitSpec", () => {
     scanAndLinkInstalledPackageMock.mockResolvedValue(null);
     preflightPluginGitInstallPolicyMock.mockReset();
     preflightPluginGitInstallPolicyMock.mockResolvedValue(null);
-    state = await createAurotroneTestState({ label: "git-install" });
+    state = await createMaxTestState({ label: "git-install" });
     vi.stubEnv("NPM_CONFIG_GLOBALCONFIG", await state.writeText("global-npmrc", ""));
   });
 
@@ -323,7 +323,7 @@ describe("installPluginFromGitSpec", () => {
         "--",
         "https://github.com/acme/demo.git",
       ]);
-      expect(cloneArgv[5]).toContain(`${path.sep}.aurotrone-install-stage-`);
+      expect(cloneArgv[5]).toContain(`${path.sep}.max-install-stage-`);
       expect(commandArgvAt(4)).toContain("--ignore-scripts");
       expect(runCommandWithTimeoutMock.mock.calls.map(([, options]) => options.timeoutMs)).toEqual([
         gitWork,
@@ -356,7 +356,7 @@ describe("installPluginFromGitSpec", () => {
   );
 
   it("does not emit git install success when committing the managed repo fails", async () => {
-    const gitRoot = trackedTempDirs.make("aurotrone-git-install-fail-");
+    const gitRoot = trackedTempDirs.make("max-git-install-fail-");
     const gitDir = path.join(gitRoot, "not-a-directory");
     await fs.writeFile(gitDir, "file blocks nested managed repo creation", "utf8");
     mockPreparedInstall({ "package.json": "{}" });
@@ -414,7 +414,7 @@ describe("installPluginFromGitSpec", () => {
             pluginId: "demo",
             requestedSpecifier: demoSpec,
             source: { kind: "git", authority: "third-party", mutable: true, network: true },
-            sourcePath: expect.stringContaining(`${path.sep}.aurotrone-install-stage-`),
+            sourcePath: expect.stringContaining(`${path.sep}.max-install-stage-`),
           }),
         );
       }
@@ -454,7 +454,7 @@ describe("installPluginFromGitSpec", () => {
   it.each(["git:github.com/acme/demo", "git:https://token@github.com/acme/demo.git"])(
     "uses credential-free same-filesystem staging for %s (#99885)",
     async (spec) => {
-      const gitDir = trackedTempDirs.make("aurotrone-git-install-stage-");
+      const gitDir = trackedTempDirs.make("max-git-install-stage-");
       mockPreparedInstall();
       const result = await install({ spec, gitDir });
       expectSuccess(result);
@@ -472,7 +472,7 @@ describe("installPluginFromGitSpec", () => {
   );
 
   it("reviews the final prepared artifact before publishing a deferred git install", async () => {
-    const gitDir = trackedTempDirs.make("aurotrone-git-consent-stage-");
+    const gitDir = trackedTempDirs.make("max-git-consent-stage-");
     mockPreparedInstall({ "index.js": "reviewed capabilities" }, null);
     let reviewedArtifactDir: string | undefined;
 
@@ -490,13 +490,13 @@ describe("installPluginFromGitSpec", () => {
     expect(reviewedArtifactDir).toBe(firstInstallOptions()?.packageDir);
     expect(
       path.basename(expectDefined(reviewedArtifactDir, "reviewed artifact test invariant")),
-    ).toMatch(/^\.aurotrone-install-stage-/);
+    ).toMatch(/^\.max-install-stage-/);
     await expect(read(result.targetDir, "index.js")).resolves.toBe("reviewed capabilities");
     await takePluginInstallTransaction(result)?.commit();
   });
 
   it("preserves a deferred git consent rejection without publishing its staged artifact", async () => {
-    const gitDir = trackedTempDirs.make("aurotrone-git-consent-rejection-");
+    const gitDir = trackedTempDirs.make("max-git-consent-rejection-");
     mockPreparedInstall({}, null);
     const consentRejection = new Error("plugin capabilities require review");
 
@@ -515,7 +515,7 @@ describe("installPluginFromGitSpec", () => {
   });
 
   it("keeps dry-run clone staging out of managed state", async () => {
-    const caseDir = trackedTempDirs.make("aurotrone-git-dry-run-stage-");
+    const caseDir = trackedTempDirs.make("max-git-dry-run-stage-");
     const gitDir = path.join(caseDir, "git");
     mockGitCommands("", "abc123\n");
     validatePackagePluginInstallSourceMock.mockResolvedValue(validatedPackage());
@@ -559,7 +559,7 @@ describe("installPluginFromGitSpec", () => {
   });
 
   it("keeps the existing managed repo when replacement install fails", async () => {
-    const gitDir = trackedTempDirs.make("aurotrone-git-install-preserve-");
+    const gitDir = trackedTempDirs.make("max-git-install-preserve-");
     const existingRepoDir = expectedGitRepoDir(gitDir, normalizedDemoSpec);
     const markerPath = path.join(existingRepoDir, "existing.txt");
     await fs.mkdir(existingRepoDir, { recursive: true });

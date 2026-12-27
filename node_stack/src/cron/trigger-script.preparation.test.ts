@@ -7,7 +7,7 @@ import { prepareOwnedPluginLoadContext } from "../agents/prepared-model-runtime.
 import { ToolSearchRuntime } from "../agents/tool-search-runtime.js";
 import { resolveToolSearchConfig } from "../agents/tool-search.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createScheduledGatewayRunner } from "../gateway/scheduled-run-gateway-context.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
@@ -21,7 +21,7 @@ import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-l
 import { loadPluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { createPluginRegistryOwner } from "../plugins/runtime.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { createCronScriptRuntimeFixture as createCronScriptRuntime } from "./trigger-script.test-helpers.js";
 
 type HeadlessParams = Parameters<
@@ -39,13 +39,13 @@ const invocation = (jobId: string, agentId = "main", toolsAllow = ["*"]) => ({
 const expectPayload = (result: ReturnType<Runtime["executePayload"]>, state: unknown) =>
   expect(result).resolves.toMatchObject({ kind: "completed", state });
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
-let config: AurotroneConfig;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
+let config: MaxConfig;
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({
-    prefix: "aurotrone-cron-preparation-",
-    env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+  state = await createMaxTestState({
+    prefix: "max-cron-preparation-",
+    env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
   });
   const dir = state.path("plugin");
   for (const artifact of ["source", "built"]) {
@@ -75,10 +75,10 @@ beforeEach(async () => {
   }
   fs.writeFileSync(
     path.join(dir, "package.json"),
-    JSON.stringify({ name: "cold-probe", aurotrone: { extensions: ["./index.ts"] } }),
+    JSON.stringify({ name: "cold-probe", max: { extensions: ["./index.ts"] } }),
   );
   fs.writeFileSync(
-    path.join(dir, "aurotrone.plugin.json"),
+    path.join(dir, "max.plugin.json"),
     JSON.stringify({
       id: "cold-probe",
       configSchema: { type: "object", properties: { generation: { type: "integer" } } },
@@ -132,7 +132,7 @@ async function executeProbe({ ctx }: HeadlessParams, condition = false) {
 
 it("borrows the current Gateway plugins for detached conditions before and after reload", async () => {
   vi.useFakeTimers({ toFake: ["Date", "performance"] });
-  const loadGateway = async (cfg: AurotroneConfig) => {
+  const loadGateway = async (cfg: MaxConfig) => {
     const input = { config: cfg, workspaceDir: state.workspaceDir };
     const metadata = loadPluginMetadataSnapshot(input);
     setCurrentPluginMetadataSnapshot(metadata, { config: cfg });
@@ -150,7 +150,7 @@ it("borrows the current Gateway plugins for detached conditions before and after
   };
   const owner = createPluginRegistryOwner(await loadGateway(config), state.workspaceDir);
   const runScheduled = createScheduledGatewayRunner(undefined, () => owner.registry);
-  const createRuntime = (cfg: AurotroneConfig) =>
+  const createRuntime = (cfg: MaxConfig) =>
     createCronScriptRuntime({
       config: cfg,
       loadPluginRegistry: loadPreparedInboundPluginRegistry,
@@ -175,7 +175,7 @@ it("borrows the current Gateway plugins for detached conditions before and after
     const runtime = createRuntime(config);
     await expectGeneration(runtime, 1);
 
-    const nextConfig: AurotroneConfig = {
+    const nextConfig: MaxConfig = {
       ...config,
       plugins: {
         ...config.plugins,

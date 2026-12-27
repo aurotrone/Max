@@ -4,20 +4,20 @@ import type {
 } from "../../../packages/gateway-protocol/src/schema/model-catalog.js";
 import { GATEWAY_SERVER_CAPS } from "../../../packages/gateway-protocol/src/server-capabilities.js";
 import { sanitizeTerminalText } from "../../../packages/terminal-core/src/safe-text.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { callGateway, isImplicitLocalGatewayTarget } from "../../gateway/call.js";
 import { readActiveGatewayLockIdentity } from "../../infra/gateway-lock.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 
 export async function readSelectedGatewayModelCatalog(
-  config: AurotroneConfig,
+  config: MaxConfig,
   params: ModelsListParams,
   timeoutMs?: number,
   signal?: AbortSignal,
 ): Promise<ModelsListResult | undefined> {
   signal?.throwIfAborted();
   const localTarget = await isImplicitLocalGatewayTarget({ config });
-  const explicitPort = Boolean(process.env.AUROTRONE_GATEWAY_PORT?.trim());
+  const explicitPort = Boolean(process.env.MAX_GATEWAY_PORT?.trim());
   const owner =
     localTarget && !explicitPort
       ? await readActiveGatewayLockIdentity({ requireInspection: true })
@@ -45,7 +45,7 @@ export async function readSelectedGatewayModelCatalog(
 
 export function getModelCatalogWarnings(
   result: ModelsListResult | undefined,
-  localCatalogConfig?: AurotroneConfig,
+  localCatalogConfig?: MaxConfig,
 ) {
   return (
     result?.providerOutcomes?.flatMap((outcome) => {
@@ -63,7 +63,7 @@ export function getModelCatalogWarnings(
             status: outcome.status,
             message: `Configured model "${sanitizeTerminalText(`${outcome.provider}/${modelId}`)}" is not present in the provider's last successful server catalog${outcome.profileId ? ` (profile ${sanitizeTerminalText(outcome.profileId)})` : ""}.`,
             fixHint:
-              "Pull or download it on that server, or fix the configured model name; then run aurotrone models list --refresh. The model remains selectable.",
+              "Pull or download it on that server, or fix the configured model name; then run max models list --refresh. The model remains selectable.",
           }))
         : [
             {
@@ -71,12 +71,12 @@ export function getModelCatalogWarnings(
               status: outcome.status,
               message: `${outcome.status === "auth-rejected" ? "Model discovery authentication was rejected" : "Model discovery is unavailable"} for ${sanitizeTerminalText(outcome.provider)}${outcome.profileId ? ` (profile ${sanitizeTerminalText(outcome.profileId)})` : ""}.`,
               fixHint: serverUrl
-                ? `Check provider credentials and models.providers.${sanitizeTerminalText(outcome.provider)}.baseUrl (${serverUrl}). If you host the server, make sure it’s running. Then run aurotrone models list --refresh.`
+                ? `Check provider credentials and models.providers.${sanitizeTerminalText(outcome.provider)}.baseUrl (${serverUrl}). If you host the server, make sure it’s running. Then run max models list --refresh.`
                 : outcome.status === "auth-rejected"
-                  ? "Open Models in the Control UI to check sign-in and catalog access, then run aurotrone models list --refresh."
+                  ? "Open Models in the Control UI to check sign-in and catalog access, then run max models list --refresh."
                   : localCatalogConfig
-                    ? "Run aurotrone models list --refresh; if it still fails, check the provider in Models in the Control UI."
-                    : `Check provider credentials and models.providers.${sanitizeTerminalText(outcome.provider)}.baseUrl on the selected Gateway, then run aurotrone models list --refresh.`,
+                    ? "Run max models list --refresh; if it still fails, check the provider in Models in the Control UI."
+                    : `Check provider credentials and models.providers.${sanitizeTerminalText(outcome.provider)}.baseUrl on the selected Gateway, then run max models list --refresh.`,
             },
           ];
     }) ?? []
@@ -84,7 +84,7 @@ export function getModelCatalogWarnings(
 }
 
 export async function readModelCatalog(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId?: string,
   signal?: AbortSignal,
 ) {

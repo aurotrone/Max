@@ -1,17 +1,17 @@
 import { expect, it } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withServer } from "../../plugin-sdk/test-helpers/http-test-server.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { runTtsVoices } from "./tts-runtime.js";
 
 it("lists voices with a saved API key while preserving an explicit TTS key", async () =>
-  withAurotroneTestState(
+  withMaxTestState(
     {
       env: {
         ELEVENLABS_API_KEY: undefined,
         XI_API_KEY: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
       },
     },
     async (state) => {
@@ -38,7 +38,7 @@ it("lists voices with a saved API key while preserving an explicit TTS key", asy
           );
         },
         async (baseUrl) => {
-          const cfg: AurotroneConfig = {
+          const cfg: MaxConfig = {
             tts: { provider: "elevenlabs", providers: { elevenlabs: { baseUrl } } },
           };
           await state.writeConfig(cfg);
@@ -48,7 +48,7 @@ it("lists voices with a saved API key while preserving an explicit TTS key", asy
           ]);
 
           expectedKey = "synthetic-config-key";
-          const explicit: AurotroneConfig = {
+          const explicit: MaxConfig = {
             tts: {
               provider: "elevenlabs",
               providers: { elevenlabs: { baseUrl, apiKey: expectedKey } },

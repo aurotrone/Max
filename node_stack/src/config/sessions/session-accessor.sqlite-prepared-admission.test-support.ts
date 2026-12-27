@@ -3,8 +3,8 @@ import type { Worker } from "node:worker_threads";
 import { expect, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import * as integrity from "../../infra/sqlite-integrity-worker.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { observeNativeSqliteIntegrityChecks } from "./session-accessor.sqlite-native-integrity.test-support.js";
 import * as reclamationWorker from "./session-accessor.sqlite-reclamation-worker.js";
 
@@ -272,8 +272,8 @@ export function observePreparedWorkerAdmission({
     },
     async expectHealthy(expected: Record<PreparedIntegrityOwner, number>) {
       expectParentHealthy();
-      await closeAurotroneAgentDatabaseByPathAsync(databasePath);
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxAgentDatabaseByPathAsync(databasePath);
+      await closeMaxStateDatabaseAsync();
       expect(checking).toEqual(expected);
       expect(checked).toEqual(expected);
       expect(Atomics.load(new Int32Array(counts), 0)).toBe(

@@ -7,7 +7,7 @@ export type DoctorOptions = {
   yes?: boolean;
   nonInteractive?: boolean;
   deep?: boolean;
-  /** Live integrity scope; only the explicit `aurotrone doctor` command sets it. */
+  /** Live integrity scope; only the explicit `max doctor` command sets it. */
   integrityCheck?: "quick" | "full";
   repair?: boolean;
   force?: boolean;

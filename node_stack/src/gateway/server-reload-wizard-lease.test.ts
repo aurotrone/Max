@@ -8,7 +8,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import type { RuntimeConfigWriteApplicationStatus } from "../config/runtime-write-application.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -82,9 +82,9 @@ beforeEach(() => {
   const watcher = installWatcherMock();
   onTestFinished(() => watcher.restore());
   vi.useFakeTimers();
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-wizard-lease-"));
-  vi.stubEnv("AUROTRONE_SKIP_CHANNELS", undefined);
-  vi.stubEnv("AUROTRONE_SKIP_PROVIDERS", undefined);
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-wizard-lease-"));
+  vi.stubEnv("MAX_SKIP_CHANNELS", undefined);
+  vi.stubEnv("MAX_SKIP_PROVIDERS", undefined);
   pluginRegistrySnapshot = captureActivePluginRegistrySnapshot();
   resetGatewayWorkAdmission();
 });
@@ -104,7 +104,7 @@ async function createReloadFixture(
   const initialConfig = {
     gateway: { reload: {} },
     channels: { whatsapp: { enabled: true, selfChatMode: false } },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   setRuntimeConfigSnapshot(initialConfig);
   setActivePluginRegistry(
     createTestRegistry([
@@ -157,7 +157,7 @@ async function createReloadFixture(
       clock.setTime(Date.now());
       return Promise.resolve(clock.wake());
     },
-    submit(config: AurotroneConfig, hash: string, revision: number) {
+    submit(config: MaxConfig, hash: string, revision: number) {
       assert(writer.ref.current);
       return publishConfigWrite(
         writer.ref.current,
@@ -186,12 +186,12 @@ it.each(["committed mixed", "uncommitted channel-only"] as const)(
       },
     );
     const fixture = await createReloadFixture(reloadPlugins);
-    const nextConfig: AurotroneConfig = {
+    const nextConfig: MaxConfig = {
       ...fixture.initialConfig,
       channels: { whatsapp: { enabled: true, selfChatMode: true } },
       ...(mixed ? { plugins: { entries: { fixture: { enabled: true } } } } : {}),
     };
-    const successorConfig: AurotroneConfig = { ...nextConfig, logging: { level: "debug" } };
+    const successorConfig: MaxConfig = { ...nextConfig, logging: { level: "debug" } };
     const saveStarted = createDeferred();
     let saved: Promise<RuntimeConfigWriteApplicationStatus> | undefined;
     let wizard: WizardSession | undefined;

@@ -1,9 +1,9 @@
 import {
   replaceManagedMarkdownBlock,
   withTrailingNewline,
-} from "aurotrone/plugin-sdk/memory-host-markdown";
-import { retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
-import { FsSafeError, root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/memory-host-markdown";
+import { retryAsync } from "max/plugin-sdk/retry-runtime";
+import { FsSafeError, root as fsRoot } from "max/plugin-sdk/security-runtime";
 import { decodeWikiPageUtf8, parseWikiMarkdown } from "./markdown.js";
 
 type VaultRoot = Awaited<ReturnType<typeof fsRoot>>;

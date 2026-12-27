@@ -13,10 +13,10 @@ import {
 } from "../infra/session-sqlite-migration-manifest.js";
 import { withSqliteReadOnlyWorkerScope } from "../infra/sqlite-readonly-worker.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
 import { runStartupConfigPreflight } from "./startup-config-preflight.js";
 
@@ -24,15 +24,15 @@ afterEach(() => vi.restoreAllMocks());
 
 it("recovers config without hashing deferred sources and Doctor settles missing trajectory targets", async () => {
   await withSqliteReadOnlyWorkerScope(() =>
-    withAurotroneTestState({ label: "startup-deferred-trajectories" }, async (state) => {
+    withMaxTestState({ label: "startup-deferred-trajectories" }, async (state) => {
       const cfg = { agents: { entries: { main: {} } } };
       const storePath = path.join(state.sessionsDir("main"), "sessions.json");
       fs.mkdirSync(path.dirname(storePath), { recursive: true });
       fs.writeFileSync(storePath, "{}");
-      openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+      openMaxAgentDatabase({ agentId: "main", env: state.env });
       const options = { cfg, env: state.env, allAgents: true, mode: "import" as const };
       const imported = await runDoctorSessionSqlite(options);
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       const target = imported.targets[0]!;
       const params = { cfg, env: state.env, target, sqlitePath: target.sqlitePath };
       fs.writeFileSync(storePath, "{}");
@@ -43,9 +43,9 @@ it("recovers config without hashing deferred sources and Doctor settles missing 
         const runtimeFile = path.join(path.dirname(storePath), `gone-${index}.trajectory.jsonl`);
         const pointer = path.join(path.dirname(storePath), `gone-${index}.trajectory-path.json`);
         const bytes = Buffer.from(
-          JSON.stringify({ traceSchema: "aurotrone-trajectory-pointer", runtimeFile }),
+          JSON.stringify({ traceSchema: "max-trajectory-pointer", runtimeFile }),
         );
-        fs.writeFileSync(runtimeFile, '{"traceSchema":"aurotrone-trajectory"}\n');
+        fs.writeFileSync(runtimeFile, '{"traceSchema":"max-trajectory"}\n');
         fs.writeFileSync(pointer, bytes);
         for (const file of [pointer, runtimeFile]) {
           sources.push({ path: file, identity: readMigrationArtifactIdentity(file) });

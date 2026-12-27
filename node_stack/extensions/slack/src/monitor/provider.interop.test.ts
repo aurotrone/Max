@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocketServer, type WebSocket } from "ws";
 import {
@@ -152,7 +152,7 @@ describe("createSlackBoltApp", () => {
     expect(warn.mock.calls).toEqual([["socket-mode:SlackWebSocket:1", "another socket warning"]]);
   });
 
-  it("applies Aurotrone self-event filtering through installed Bolt middleware", async () => {
+  it("applies Max self-event filtering through installed Bolt middleware", async () => {
     const { app } = createFakeApp();
     const middleware = app.middleware[0] as
       | ((args: {

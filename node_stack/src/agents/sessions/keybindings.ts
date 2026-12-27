@@ -7,7 +7,7 @@ import {
   TUI_KEYBINDINGS,
   KeybindingsManager as TuiKeybindingsManager,
 } from "@earendil-works/pi-tui";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import { createInvalidConfigError } from "../../config/io.invalid-config.js";
 import { getAgentDir } from "../config.js";
 
@@ -148,8 +148,8 @@ function parseKeybindingsConfig(
       configPath,
       `Retired keybinding names: ${retired.join("; ")}. ` +
         "Preserve the original file and replace the retired names, keeping bindings that already use the current names when both names occur. " +
-        "Aurotrone 2026.9.7 retains the former keybinding reader for a staged upgrade. " +
-        "See https://docs.aurotrone.ai/gateway/doctor/config-migrations#session-settings.",
+        "Max 2026.9.7 retains the former keybinding reader for a staged upgrade. " +
+        "See https://docs.max.ai/gateway/doctor/config-migrations#session-settings.",
       { recovery: "manual" },
     );
   }

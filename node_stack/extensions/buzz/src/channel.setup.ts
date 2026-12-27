@@ -1,5 +1,5 @@
-import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { describeAccountSnapshot } from "max/plugin-sdk/account-helpers";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
 import { listBuzzAccountIds, resolveDefaultBuzzAccountId } from "./account-config.js";
 import { BuzzConfigSchema } from "./config-schema.js";
 import { buzzSetupContract } from "./setup-core.js";
@@ -14,7 +14,7 @@ export const buzzSetupPlugin: ChannelPlugin<ResolvedBuzzAccount> = {
     selectionLabel: "Buzz",
     docsPath: "/channels/buzz",
     docsLabel: "buzz",
-    blurb: "Connect Aurotrone agents to Buzz team rooms.",
+    blurb: "Connect Max agents to Buzz team rooms.",
     markdownCapable: true,
     order: 56,
   },

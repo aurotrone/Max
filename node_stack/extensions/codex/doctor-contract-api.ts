@@ -1,9 +1,9 @@
 import { statSync } from "node:fs";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolveConfigDir, resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginDoctorStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { resolveConfigDir, resolveUserPath } from "max/plugin-sdk/text-utility-runtime";
 import { codexOrphanedSessionBindingMigration } from "./src/migration/session-binding-orphans.js";
 
 type LegacyConfigRule = {
@@ -29,7 +29,7 @@ function isStaleManagedCodexGenerationCommand(command: unknown): boolean {
     if (
       !name ||
       !child ||
-      !/^aurotrone-codex-8902d781d4__aurotrone-generation__g-[a-f0-9]{16}$/u.test(name)
+      !/^max-codex-8902d781d4__max-generation__g-[a-f0-9]{16}$/u.test(name)
     ) {
       return false;
     }
@@ -101,49 +101,49 @@ export const legacyConfigRules: LegacyConfigRule[] = [
   {
     path: ["plugins", "entries", "codex", "config", "appServer", "cyberFailover"],
     message:
-      'plugins.entries.codex.config.appServer.cyberFailover.model is retired; automatic cyber-policy retries use the active model through approved Daybreak access. Run "aurotrone doctor --fix" to remove it.',
+      'plugins.entries.codex.config.appServer.cyberFailover.model is retired; automatic cyber-policy retries use the active model through approved Daybreak access. Run "max doctor --fix" to remove it.',
     match: hasRetiredCyberFailoverModel,
   },
   {
     path: ["plugins", "entries", "codex", "config"],
     message:
-      'plugins.entries.codex.config.codexDynamicToolsProfile is retired; Codex app-server always keeps Codex-native workspace tools native. Run "aurotrone doctor --fix".',
+      'plugins.entries.codex.config.codexDynamicToolsProfile is retired; Codex app-server always keeps Codex-native workspace tools native. Run "max doctor --fix".',
     match: hasRetiredDynamicToolsProfile,
   },
   {
     path: ["plugins", "entries", "codex", "config", "codexPlugins"],
     message:
-      'plugins.entries.codex.config.codexPlugins.allow_destructive_actions="on-request" was renamed to "auto". Run "aurotrone doctor --fix".',
+      'plugins.entries.codex.config.codexPlugins.allow_destructive_actions="on-request" was renamed to "auto". Run "max doctor --fix".',
     match: hasLegacyPluginDestructivePolicy,
   },
   {
     path: ["plugins", "entries", "codex", "config", "appServer"],
     message:
-      'plugins.entries.codex.config.appServer.approvalPolicy values "on-failure" and "untrusted" are retired; use "on-request". Run "aurotrone doctor --fix".',
+      'plugins.entries.codex.config.appServer.approvalPolicy values "on-failure" and "untrusted" are retired; use "on-request". Run "max doctor --fix".',
     match: hasRetiredApprovalPolicy,
   },
   {
     path: ["plugins", "entries", "codex", "config", "appServer"],
     message:
-      'Codex app-server turn idle timeouts are retired; native Codex owns provider liveness and turn completion. The existing agents.defaults.timeoutSeconds run limit remains unchanged. Run "aurotrone doctor --fix" to remove the old settings.',
+      'Codex app-server turn idle timeouts are retired; native Codex owns provider liveness and turn completion. The existing agents.defaults.timeoutSeconds run limit remains unchanged. Run "max doctor --fix" to remove the old settings.',
     match: hasRetiredTurnIdleTimeout,
   },
   {
     path: ["plugins", "entries", "codex", "config", "appServer"],
     message:
-      'plugins.entries.codex.config.appServer.loopDetectionPreToolUseRelay is retired; Aurotrone no longer runs loop detection from Codex PreToolUse hooks. Run "aurotrone doctor --fix" to remove it.',
+      'plugins.entries.codex.config.appServer.loopDetectionPreToolUseRelay is retired; Max no longer runs loop detection from Codex PreToolUse hooks. Run "max doctor --fix" to remove it.',
     match: hasRetiredLoopDetectionRelay,
   },
   {
     path: ["plugins", "entries", "codex", "config", "appServer"],
     message:
-      'Blank plugins.entries.codex.config.appServer.networkProxy.profileName or appServer.remoteWorkspaceRoot must be removed to use the defaults with network restrictions. Run "aurotrone doctor --fix".',
+      'Blank plugins.entries.codex.config.appServer.networkProxy.profileName or appServer.remoteWorkspaceRoot must be removed to use the defaults with network restrictions. Run "max doctor --fix".',
     match: hasBlankNetworkProxyOptionalFields,
   },
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
-  config: AurotroneConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: MaxConfig }): {
+  config: MaxConfig;
   changes: string[];
 } {
   const rawEntry = asNullableRecord(cfg.plugins?.entries?.codex);
@@ -200,7 +200,7 @@ export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }):
   if (nextAppServer && hasStaleManagedCodexGenerationCommand) {
     delete nextAppServer.command;
     changes.push(
-      "Removed plugins.entries.codex.config.appServer.command; it pointed into an Aurotrone-managed Codex plugin generation that no longer exists. Without it, stdio Codex app-server starts use managed binary selection (or AUROTRONE_CODEX_APP_SERVER_BIN when set).",
+      "Removed plugins.entries.codex.config.appServer.command; it pointed into an Max-managed Codex plugin generation that no longer exists. Without it, stdio Codex app-server starts use managed binary selection (or MAX_CODEX_APP_SERVER_BIN when set).",
     );
   }
 
@@ -226,7 +226,7 @@ export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }):
   if (nextAppServer && hasRetiredLoopDetectionRelay(nextAppServer)) {
     delete nextAppServer.loopDetectionPreToolUseRelay;
     changes.push(
-      "Removed retired plugins.entries.codex.config.appServer.loopDetectionPreToolUseRelay; the tool repeat guard runs in the Aurotrone agent loop.",
+      "Removed retired plugins.entries.codex.config.appServer.loopDetectionPreToolUseRelay; the tool repeat guard runs in the Max agent loop.",
     );
   }
 

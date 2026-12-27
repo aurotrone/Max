@@ -12,7 +12,7 @@ const withIdentity = (
   ...extra,
   custom: { indexIdentity },
 });
-const mismatch = (reason: string, code: string, owner = "aurotrone") => ({
+const mismatch = (reason: string, code: string, owner = "max") => ({
   status: "mismatched",
   reason,
   code,
@@ -32,7 +32,7 @@ describe("memory search staleness", () => {
       stale: true,
       warning: expect.stringContaining("pending updates"),
       action:
-        "Retry after background indexing, or run: aurotrone memory status --index --agent support. Rebuilding uses keyword indexing only and does not call an embedding provider.",
+        "Retry after background indexing, or run: max memory status --index --agent support. Rebuilding uses keyword indexing only and does not call an embedding provider.",
     });
   });
 
@@ -42,7 +42,7 @@ describe("memory search staleness", () => {
       warning:
         "Memory index is stale: embedding request timed out. Search results may be incomplete.",
       action:
-        "Run: aurotrone memory status --index --agent main. Rebuilding may call the configured embedding provider and can incur provider cost.",
+        "Run: max memory status --index --agent main. Rebuilding may call the configured embedding provider and can incur provider cost.",
     });
   });
 
@@ -69,7 +69,7 @@ describe("memory search staleness", () => {
       warning:
         "Memory index repair failed: HTTP 400: embedding provider unavailable. The existing index was left unchanged.",
       action:
-        "Run: aurotrone memory status --deep --agent main. Resolve the reported sync failure before retrying the search.",
+        "Run: max memory status --deep --agent main. Resolve the reported sync failure before retrying the search.",
     });
   });
 
@@ -80,21 +80,21 @@ describe("memory search staleness", () => {
       lastSyncError: "HTTP 400: embedding provider unavailable",
       ...withIdentity({
         ...mismatch(
-          "the index was written by a newer Aurotrone version; upgrade Aurotrone or reindex explicitly",
+          "the index was written by a newer Max version; upgrade Max or reindex explicitly",
           "embedding_input_format",
         ),
         versionOrder: "newer",
       }),
     };
     const result = staleness(status, "main");
-    expect(result?.warning).toContain("newer Aurotrone version");
+    expect(result?.warning).toContain("newer Max version");
     expect(result?.warning).toContain("Previous memory sync failed: HTTP 400");
-    expect(result?.action).toContain("Upgrade Aurotrone or reindex explicitly");
+    expect(result?.action).toContain("Upgrade Max or reindex explicitly");
     expect(result?.action).toContain("provider cost");
     expect(status.lastSyncError).toBe("HTTP 400: embedding provider unavailable");
   });
 
-  it("attributes an Aurotrone-owned format mismatch and names the repair cost", () => {
+  it("attributes an Max-owned format mismatch and names the repair cost", () => {
     const status: MemoryProviderStatus = {
       backend: "builtin",
       provider: "openai",
@@ -104,14 +104,14 @@ describe("memory search staleness", () => {
       status: "mismatched",
       reason: "index provenance classifier changed",
       code: "provenance_version",
-      owner: "aurotrone",
+      owner: "max",
     });
     expect(staleness(status, "main")).toEqual({
       stale: true,
       warning:
-        "Memory index is stale: index provenance classifier changed (owner: aurotrone, code: provenance_version). Search results may be incomplete.",
+        "Memory index is stale: index provenance classifier changed (owner: max, code: provenance_version). Search results may be incomplete.",
       action:
-        "Run: aurotrone memory status --index --agent main. Rebuilding may call the configured embedding provider and can incur provider cost.",
+        "Run: max memory status --index --agent main. Rebuilding may call the configured embedding provider and can incur provider cost.",
     });
   });
 
@@ -146,7 +146,7 @@ describe("memory search staleness", () => {
       warning:
         "Memory index is stale: index sources changed (owner: configuration, code: sources). Search results may be incomplete.",
       action:
-        "Run: aurotrone memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.",
+        "Run: max memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.",
     });
   });
 

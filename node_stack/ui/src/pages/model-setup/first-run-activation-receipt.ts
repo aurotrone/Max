@@ -1,14 +1,14 @@
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
 import type { ApplicationContext } from "../../app/context.ts";
 import { listen } from "../../lib/reactive/listener.ts";
 import { getSafeLocalStorage } from "../../local-storage.ts";
 import { activationTimeoutForKind, type ModelSetupWizardRecovery } from "./state.ts";
 
-const FIRST_RUN_ACTIVATION_RECEIPT_KEY = "aurotrone.modelSetup.pendingActivation.v1";
-const DEVICE_IDENTITY_KEY = "aurotrone-device-identity-v1";
+const FIRST_RUN_ACTIVATION_RECEIPT_KEY = "max.modelSetup.pendingActivation.v1";
+const DEVICE_IDENTITY_KEY = "max-device-identity-v1";
 const ACTIVATION_DEADLINE_SAFETY_MS = 5_000;
 const receiptClearedListeners = new Set<(receipt: string) => void>();
 

@@ -5,12 +5,12 @@ import {
 } from "../channels/allow-from.js";
 import type { ChannelId } from "../channels/plugins/types.public.js";
 import type { AccessGroupConfig } from "../config/types.access-groups.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export { ACCESS_GROUP_ALLOW_FROM_PREFIX, parseAccessGroupAllowFromEntry };
 
 export type AccessGroupMembershipResolver = (params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   name: string;
   group: AccessGroupConfig;
   channel: ChannelId;
@@ -115,7 +115,7 @@ export async function resolveAccessGroupAllowFromState(
 
 export async function resolveAccessGroupAllowFromMatches(
   params: AccessGroupAllowFromParams<AccessGroupMembershipResolver> & {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
   },
 ): Promise<string[]> {
   const cfg = params.cfg;

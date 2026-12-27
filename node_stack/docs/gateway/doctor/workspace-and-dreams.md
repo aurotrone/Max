@@ -16,15 +16,15 @@ read_when:
 
     When both `MEMORY.md` and legacy `memory.md` exist, `doctor --fix` can archive and merge the legacy file. Invalid UTF-8 leaves both files unchanged before archiving. If a file becomes invalid during archiving, Doctor leaves the canonical file unwritten and reports the preserved archive. Keep the original bytes, convert a copy to UTF-8, and restore the legacy file from the archive if needed before retrying.
 
-    Before publishing a merge, Doctor saves the original `MEMORY.md` as `MEMORY.md.pre-merge` beside the legacy archive under `.aurotrone-repair/root-memory/`. Each repair gets a unique directory so earlier backups remain intact. A failed merge write leaves the live canonical file intact; inspect the repair directory and restore the archived legacy file before retrying. A second run after a completed merge leaves the canonical file unchanged.
+    Before publishing a merge, Doctor saves the original `MEMORY.md` as `MEMORY.md.pre-merge` beside the legacy archive under `.max-repair/root-memory/`. Each repair gets a unique directory so earlier backups remain intact. A failed merge write leaves the live canonical file intact; inspect the repair directory and restore the archived legacy file before retrying. A second run after a completed merge leaves the canonical file unchanged.
 
     See [/concepts/agent-workspace](/concepts/agent-workspace) for a full guide to workspace structure and git backup (recommended private GitHub or GitLab).
 
   </Accordion>
   <Accordion title="20. Repointed workspace aliases">
-    If you move a workspace folder and update its symlink, Aurotrone refuses to use the new target until you confirm the move. Incoming messages receive a repair notice instead of remaining stuck in retries.
+    If you move a workspace folder and update its symlink, Max refuses to use the new target until you confirm the move. Incoming messages receive a repair notice instead of remaining stuck in retries.
 
-    Run `aurotrone doctor --fix` and confirm only if the destination contains the same workspace. Doctor coordinates an owned managed Gateway; stop a foreground or externally managed Gateway through its owner first. For unattended recovery, `aurotrone doctor --fix --force --non-interactive` supplies that confirmation; ordinary non-interactive `--fix` does not. Plain `aurotrone doctor` reports the problem without transferring records. Keep the workspace paths and configuration unchanged until Doctor finishes.
+    Run `max doctor --fix` and confirm only if the destination contains the same workspace. Doctor coordinates an owned managed Gateway; stop a foreground or externally managed Gateway through its owner first. For unattended recovery, `max doctor --fix --force --non-interactive` supplies that confirmation; ordinary non-interactive `--fix` does not. Plain `max doctor` reports the problem without transferring records. Keep the workspace paths and configuration unchanged until Doctor finishes.
 
     The repair preserves setup completion, file-verification history, and migration records without changing workspace files. It removes stale path associations so later cleanup of the old location cannot delete the moved workspace's records. Start any Gateway you stopped manually, then send a message to check recovery.
 

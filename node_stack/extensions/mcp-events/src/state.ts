@@ -1,4 +1,4 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import type { ApplicationEvent, EventDefinition } from "./protocol.js";
 
 export type SubscriptionBinding = {
@@ -39,7 +39,7 @@ export type QueuedEvent = {
 
 export type McpEventsRuntime = {
   state: Pick<
-    AurotronePluginApi["runtime"]["state"],
+    MaxPluginApi["runtime"]["state"],
     "openKeyedStore" | "openChannelIngressQueue" | "openChannelIngressDrain"
   >;
 };
@@ -51,7 +51,7 @@ export function createMcpEventsState(runtime: McpEventsRuntime) {
     overflowPolicy: "reject-new",
   });
   if (!bindings.withCurrent) {
-    throw new Error("MCP Events requires current-authority plugin state writes; update Aurotrone");
+    throw new Error("MCP Events requires current-authority plugin state writes; update Max");
   }
   return {
     bindings,

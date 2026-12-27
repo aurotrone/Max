@@ -2,11 +2,11 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { finalizeEvent, getPublicKey, type Event } from "nostr-tools";
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { sendBuzzTextOneShot, startBuzzBus, type BuzzBus } from "./buzz-bus.js";
 import { createBuzzRelayInfoFetchMock, relayMocks } from "./buzz-bus.test-helpers.js";
@@ -182,9 +182,9 @@ const buzzTestData = {
 
 export function useBuzzBusLifecycleFixture() {
   beforeEach(() => {
-    // aurotrone-temp-dir: allow extension tests cannot import root test helpers.
-    stateDir = mkdtempSync(path.join(tmpdir(), "aurotrone-buzz-dedupe-"));
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    // max-temp-dir: allow extension tests cannot import root test helpers.
+    stateDir = mkdtempSync(path.join(tmpdir(), "max-buzz-dedupe-"));
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     vi.clearAllMocks();
     buses.length = 0;
     relayMocks.subscriptions.length = 0;

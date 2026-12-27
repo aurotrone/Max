@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { createDeferred } from "../../../helpers/promise.js";
 import { runQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import {
@@ -109,8 +109,8 @@ it(
             ...Object.keys(instance.state.envVars),
             ...(
               "PATH Path SystemRoot SYSTEMROOT WINDIR ComSpec COMSPEC PATHEXT TMPDIR TMP TEMP LANG LC_ALL " +
-              "AUROTRONE_BUILD_PRIVATE_QA AUROTRONE_SKIP_GMAIL_WATCHER AUROTRONE_SKIP_CRON " +
-              "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER AUROTRONE_SKIP_CANVAS_HOST"
+              "MAX_BUILD_PRIVATE_QA MAX_SKIP_GMAIL_WATCHER MAX_SKIP_CRON " +
+              "MAX_SKIP_BROWSER_CONTROL_SERVER MAX_SKIP_CANVAS_HOST"
             ).split(" "),
           ]);
           for (const key of Object.keys(instance.env)) {
@@ -120,7 +120,7 @@ it(
           }
           const config = JSON.parse(
             await fs.readFile(instance.configPath, "utf8"),
-          ) as AurotroneConfig;
+          ) as MaxConfig;
           config.plugins = {
             allow: ["openai"],
             entries: { openai: { enabled: true } },

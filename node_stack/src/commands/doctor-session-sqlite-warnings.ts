@@ -18,14 +18,14 @@ import {
 } from "../infra/session-sqlite-migration-manifest.js";
 import { countTranscriptEventsForPath } from "../infra/session-sqlite-migration-readers.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../routing/session-key.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
 import { resolveActiveSqliteTranscriptFile } from "./doctor-session-sqlite-transcript-file.js";
 import type { DoctorSessionSqliteTargetReport } from "./doctor-session-sqlite-types.js";
 
 const TRANSCRIPT_FINDINGS = new Map([
   [
     "active_sqlite_transcript_jsonl",
-    /^SQLite-backed session has a legacy JSONL transcript awaiting verification: (.+)\. Run aurotrone doctor /s,
+    /^SQLite-backed session has a legacy JSONL transcript awaiting verification: (.+)\. Run max doctor /s,
   ],
   ["transcript_missing", /^Transcript file is missing: (.+)$/s],
   ["transcript_malformed", /^(.+\.jsonl): (?:SyntaxError|Error|TypeError|RangeError)\b/s],
@@ -58,7 +58,7 @@ function currentMigrationIssues(
     ),
   ];
   try {
-    const read = withAurotroneAgentDatabaseReadOnly(
+    const read = withMaxAgentDatabaseReadOnly(
       (database) => {
         const query = getSessionKysely(database.db);
         const live = new Set(
@@ -170,7 +170,7 @@ export function formatSessionSqliteMigrationWarnings(
           count: historicalCount,
           detail:
             "Available originals and migration manifests remain protected. " +
-            `Inspect all findings with "${formatCliCommand("aurotrone doctor --session-sqlite dry-run --session-sqlite-all-agents --json", env)}".`,
+            `Inspect all findings with "${formatCliCommand("max doctor --session-sqlite dry-run --session-sqlite-all-agents --json", env)}".`,
         }),
       );
     }
@@ -207,8 +207,8 @@ export function readSessionSqliteMigrationStatus(env = process.env) {
             ? {
                 ...issue,
                 message: issue.message.replace(
-                  /Run aurotrone doctor --fix or .*$/s,
-                  "Run aurotrone doctor --session-sqlite inspect to check current originals before choosing recovery.",
+                  /Run max doctor --fix or .*$/s,
+                  "Run max doctor --session-sqlite inspect to check current originals before choosing recovery.",
                 ),
               }
             : issue,
@@ -236,14 +236,14 @@ export function collectSessionSqliteMigrationFindings(
   env = process.env,
 ): HealthFinding[] {
   const inspect = formatCliCommand(
-    "aurotrone doctor --session-sqlite dry-run --session-sqlite-all-agents --json",
+    "max doctor --session-sqlite dry-run --session-sqlite-all-agents --json",
     env,
   );
   const findings: HealthFinding[] = [];
   const historicalExamples: { storePath: string; message: string }[] = [];
   const historicalPaths = new Set<string>();
   let historicalCount = 0;
-  const docsUrl = "https://docs.aurotrone.ai/cli/doctor/sqlite-maintenance#session-sqlite-migration";
+  const docsUrl = "https://docs.max.ai/cli/doctor/sqlite-maintenance#session-sqlite-migration";
   for (const target of targets) {
     const current: DoctorSessionSqliteTargetReport["issues"][number][] = [];
     for (const issue of target.issues) {

@@ -10,7 +10,7 @@ import { ChatModelControls } from "./chat-model-controls.tsx";
 
 type Props = Parameters<typeof ChatModelControls>[0];
 
-const runtime = { id: "aurotrone", source: "model" } as const;
+const runtime = { id: "max", source: "model" } as const;
 
 function catalogRows(contextWindow: number, contextTokens?: number): ModelCatalogEntry[] {
   return ["astra", "sol"].map((id) => ({

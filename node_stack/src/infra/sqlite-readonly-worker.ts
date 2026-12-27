@@ -1,8 +1,8 @@
 import childProcess from "node:child_process";
 import fs from "node:fs";
 import { tmpdir } from "node:os";
-import { formatByteSize } from "@aurotrone/normalization-core";
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
+import { formatByteSize } from "@max/normalization-core";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
 import { resolveForwardedNodeCompilerArgs } from "../bootstrap/node-compiler-args.js";
 import { resolveStateDir } from "../config/state-dir.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -11,8 +11,8 @@ import type { SpawnBrokerHost } from "../process/spawn-broker/host.js";
 import { supportsSpawnBrokerCommandTransport } from "../process/spawn-broker/pipe.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import type { PreservedOrphanTaskDelivery } from "../state/aurotrone-state-db-task-delivery-recovery-preservation.js";
-import { readCustodiedDrainedSqliteSource } from "../state/aurotrone-state-maintenance-context.js";
+import type { PreservedOrphanTaskDelivery } from "../state/max-state-db-task-delivery-recovery-preservation.js";
+import { readCustodiedDrainedSqliteSource } from "../state/max-state-maintenance-context.js";
 import { withSelectedSqliteLibraryEnv } from "./bun-sqlite-library.js";
 import {
   assertChildRuntimeAvailable,
@@ -161,7 +161,7 @@ export function sqliteInspectionTimeoutError(
   size: string,
 ): Error {
   return new Error(
-    `SQLite ${operation} timed out after ${timeoutMs / 1000} seconds (budget for ${size}) for ${pathname}. Stop the Gateway service and other Aurotrone processes using this database, then retry; if already stopped, check storage performance.`,
+    `SQLite ${operation} timed out after ${timeoutMs / 1000} seconds (budget for ${size}) for ${pathname}. Stop the Gateway service and other Max processes using this database, then retry; if already stopped, check storage performance.`,
   );
 }
 
@@ -237,7 +237,7 @@ export function captureSqliteReadOnlyWorkerLaunch(
     ).runtimeGeneration,
     env: {
       ...withSelectedSqliteLibraryEnv(resolveNodeCompileCacheEnv(env)),
-      AUROTRONE_STATE_DIR: resolveStateDir(env),
+      MAX_STATE_DIR: resolveStateDir(env),
     },
     cwd: tryProcessCwd() ?? tmpdir(),
     transport: broker ? { kind: "broker", owner: broker } : { kind: "native" },
@@ -459,7 +459,7 @@ export function runOneShotSqliteInspection<T>(
   const cwd = params.cwd ?? tryProcessCwd();
   const broker =
     process.platform === "linux" &&
-    process.env.AUROTRONE_GATEWAY_HOST_LIFELINE?.trim() !== "stdin" &&
+    process.env.MAX_GATEWAY_HOST_LIFELINE?.trim() !== "stdin" &&
     supportsSpawnBrokerCommandTransport()
       ? getSpawnBroker()
       : undefined;

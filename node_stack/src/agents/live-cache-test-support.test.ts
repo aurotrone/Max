@@ -7,7 +7,7 @@ import {
   resetConfigRuntimeState,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { discoverAuthStorageFacts } from "./agent-model-discovery.js";
 import { resolveLiveCacheProviderPool } from "./live-cache-regression-policy.js";
 
@@ -21,7 +21,7 @@ vi.mock("./embedded-agent-runner/model.js", () => ({ resolveModelAsync: vi.fn() 
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetConfigRuntimeState();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -32,10 +32,10 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
 it.each(["cold", "prepared"] as const)(
   "prepares a %s config before live-cache credential discovery",
   async (state) => {
-    const home = dirs.make("aurotrone-live-cache-config-");
+    const home = dirs.make("max-live-cache-config-");
     const bundled = path.join(home, "bundled");
     fs.mkdirSync(bundled);
-    const configPath = path.join(home, "aurotrone.json");
+    const configPath = path.join(home, "max.json");
     const diskAgentDir = path.join(home, "disk-agent");
     fs.writeFileSync(
       configPath,
@@ -43,12 +43,12 @@ it.each(["cold", "prepared"] as const)(
     );
     for (const [key, value] of Object.entries({
       HOME: home,
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_STATE_DIR: home,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_PROFILE: undefined,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundled,
-      AUROTRONE_LOAD_SHELL_ENV: undefined,
+      MAX_HOME: undefined,
+      MAX_STATE_DIR: home,
+      MAX_CONFIG_PATH: configPath,
+      MAX_PROFILE: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: bundled,
+      MAX_LOAD_SHELL_ENV: undefined,
     })) {
       vi.stubEnv(key, value);
     }
@@ -68,7 +68,7 @@ it.each(["cold", "prepared"] as const)(
         config: {
           provider: "openai",
           api: "openai-responses",
-          envVar: "AUROTRONE_LIVE_OPENAI_CACHE_MODEL",
+          envVar: "MAX_LIVE_OPENAI_CACHE_MODEL",
           preferredModelIds: ["fixture-model"],
         },
         regressions: [],

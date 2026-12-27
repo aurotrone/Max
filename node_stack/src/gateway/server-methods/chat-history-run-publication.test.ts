@@ -10,10 +10,10 @@ import {
 import { applySessionEntryExactReplacements } from "../../config/sessions/session-accessor.sqlite-replacement-projection.js";
 import * as historyPages from "../../config/sessions/session-history-worker-runtime.js";
 import { addSessionMember } from "../../config/sessions/session-sharing-store.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import * as artifactReads from "../session-transcript-readers.js";
 import { createHistoryReadContext } from "./chat-history.test-helpers.js";
@@ -33,9 +33,9 @@ it.for(["chat.history", "artifacts.list"] as const)(
   "serves a member's %s while a run lifecycle write is still publishing",
   { timeout: 60_000 },
   (method, { signal }) =>
-    withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
+    withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
       const scopes = ["operator.read" as const, "operator.write" as const];
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { entries: { main: {} }, defaults: { model: "openai/gpt-5.6-sol" } },
         plugins: { enabled: false },
         gateway: {
@@ -112,7 +112,7 @@ it.for(["chat.history", "artifacts.list"] as const)(
         await pageGate.waitForEntry(history, "history did not read its page", signal);
         write = applySessionEntryExactReplacements({
           agentId: scope.agentId,
-          storePath: openAurotroneAgentDatabase({ agentId: scope.agentId }).path,
+          storePath: openMaxAgentDatabase({ agentId: scope.agentId }).path,
           sessionKeys: [scope.sessionKey],
           requireWriteSuccess: true,
           update: () => ({

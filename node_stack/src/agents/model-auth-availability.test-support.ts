@@ -1,5 +1,5 @@
 import { onTestFinished, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   ProviderModelRouteCandidate,
   ProviderModelRouteResolution,
@@ -19,7 +19,7 @@ export const platformRoute = {
   baseUrl: "https://api.openai.com/v1",
   authRequirement: "api-key",
   requestTransportOverrides: "none",
-  runtimePolicy: { compatibleIds: ["aurotrone", "codex"] },
+  runtimePolicy: { compatibleIds: ["max", "codex"] },
 } satisfies ProviderModelRouteCandidate;
 
 export const subscriptionRoute = {
@@ -27,7 +27,7 @@ export const subscriptionRoute = {
   baseUrl: "https://chatgpt.com/backend-api/codex",
   authRequirement: "subscription",
   requestTransportOverrides: "none",
-  runtimePolicy: { compatibleIds: ["aurotrone", "codex"] },
+  runtimePolicy: { compatibleIds: ["max", "codex"] },
 } satisfies ProviderModelRouteCandidate;
 
 export const dualRoutes = {
@@ -59,7 +59,7 @@ export function authStore(
 }
 
 export function evaluate(params: {
-  cfg?: AurotroneConfig | Record<string, unknown>;
+  cfg?: MaxConfig | Record<string, unknown>;
   env?: NodeJS.ProcessEnv;
   ref?: ModelAuthAvailabilityRef;
   resolution?: ProviderModelRouteResolution | null;
@@ -71,7 +71,7 @@ export function evaluate(params: {
 }) {
   mockRouteResolverFactory(routeResolverFactory(params.resolution ?? dualRoutes));
   return createModelAuthAvailabilityResolver({
-    cfg: (params.cfg ?? {}) as AurotroneConfig,
+    cfg: (params.cfg ?? {}) as MaxConfig,
     authStore: params.store ?? authStore(),
     env: params.env ?? {},
     syntheticAuthProviderRefs: params.syntheticAuthProviderRefs,

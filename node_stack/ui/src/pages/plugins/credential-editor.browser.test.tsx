@@ -51,7 +51,7 @@ const retiredGateway = () =>
   }) as unknown as GatewayPageBinding;
 const dialogInputs = (editor: Element) =>
   editor.querySelectorAll<HTMLInputElement>(".plugin-credential__dialog input");
-const modal = (editor: Element) => editor.querySelector("aurotrone-modal-dialog");
+const modal = (editor: Element) => editor.querySelector("max-modal-dialog");
 const revealButton = (editor: Element, action = "Show") =>
   editor.querySelector<HTMLButtonElement>(`[aria-label="${action} API key: Example API key"]`)!;
 
@@ -96,15 +96,15 @@ async function mount(state: PluginCredentialInspection = { kind: "literal" }, wi
   const [props, setProps] = createSignal({ field: { ...field }, context: { ...context } });
   const { container } = mountSolid(() => (
     <>
-      <aurotrone-toast-host />
+      <max-toast-host />
       <p id={field.descriptionId}>Provider-owned credential help.</p>
       <div style={{ padding: "16px", "box-sizing": "border-box", width: "100%" }}>
         <PluginCredentialEditor {...props()} descriptor={descriptor} />
       </div>
     </>
   ));
-  const editor = container.querySelector<HTMLElement>("aurotrone-plugin-credential-editor")!;
-  const toastHost = container.querySelector("aurotrone-toast-host")!;
+  const editor = container.querySelector<HTMLElement>("max-plugin-credential-editor")!;
+  const toastHost = container.querySelector("max-toast-host")!;
   const update = async (
     contextChanges: Partial<Context> = {},
     fieldChanges: Partial<typeof field> = {},
@@ -458,7 +458,7 @@ it("toasts once for an unconfirmed reference save and keeps ordinary Save and Ca
   flush();
   click("Save");
   await vi.waitFor(() =>
-    expect(dialog.textContent).toContain("Aurotrone couldn’t confirm the save."),
+    expect(dialog.textContent).toContain("Max couldn’t confirm the save."),
   );
   expect(dialog.querySelectorAll('.app-toast[role="alert"]')).toHaveLength(1);
   expect(
@@ -502,7 +502,7 @@ it("toasts an unconfirmed discard without losing the reference draft", async () 
   await vi.waitFor(() => expect(button(editor, "Save").disabled).toBe(false));
   button(editor, "Save").click();
   await vi.waitFor(() =>
-    expect(dialog.textContent).toContain("Aurotrone couldn’t confirm the save."),
+    expect(dialog.textContent).toContain("Max couldn’t confirm the save."),
   );
   button(editor, "Cancel").click();
   await vi.waitFor(() => expect(dialog.textContent).toContain("Your draft is kept."));
@@ -549,7 +549,7 @@ it("keeps an invalid saved value in the field description, not a toast", async (
   expect(input.getAttribute("aria-invalid")).toBe("true");
   expect(descriptions.map((id) => document.getElementById(id)?.textContent)).toEqual([
     "Provider-owned credential help.",
-    "Aurotrone can’t use the saved value. Enter a new value or use a secret reference.",
+    "Max can’t use the saved value. Enter a new value or use a secret reference.",
   ]);
   expect(editor.querySelector('[role="alert"]')).toBeNull();
   expect(toastHost.toasts).toHaveLength(0);
@@ -568,7 +568,7 @@ it("toasts once on a reported unconfirmed literal save without exposing the draf
   expect(toastHost.toasts[0]?.options.severity).toBe("error");
   expect(toastHost.toasts[0]?.options.durationMs).toBeUndefined();
   expect(toastHost.toasts[0]?.options.message).toBe(
-    "Aurotrone couldn’t confirm the save. Your draft is still here.",
+    "Max couldn’t confirm the save. Your draft is still here.",
   );
   expect(input.value).toBe(draft);
   expect(editor.textContent).not.toContain("Retry");

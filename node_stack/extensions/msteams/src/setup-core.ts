@@ -1,5 +1,5 @@
-import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { defineChannelSetupContract } from "max/plugin-sdk/channel-setup";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createStandardChannelSetupStatus,
   DEFAULT_ACCOUNT_ID,
@@ -8,8 +8,8 @@ import {
   type ChannelSetupAdapter,
   type ChannelSetupWizard,
   type WizardPrompter,
-} from "aurotrone/plugin-sdk/setup";
-import { formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
+} from "max/plugin-sdk/setup";
+import { formatDocsLink } from "max/plugin-sdk/setup-tools";
 import type { MSTeamsConfig } from "../runtime-api.js";
 import { patchMSTeamsAccountConfig } from "./accounts-mutations.js";
 import {
@@ -34,11 +34,11 @@ type MSTeamsSetupInput = {
   useEnv?: boolean;
 };
 
-function resolveSetupAccountId(cfg: AurotroneConfig, accountId?: string | null): string {
+function resolveSetupAccountId(cfg: MaxConfig, accountId?: string | null): string {
   return normalizeAccountId(accountId ?? resolveDefaultMSTeamsAccountId(cfg));
 }
 
-function resolveCredentialsForSetup(cfg: AurotroneConfig, accountId: string) {
+function resolveCredentialsForSetup(cfg: MaxConfig, accountId: string) {
   return resolveMSTeamsCredentials(resolveMSTeamsAccountConfig(cfg, accountId), {
     allowEnvFallback: accountId === DEFAULT_ACCOUNT_ID,
     pathPrefix: resolveMSTeamsAccountConfigPath(cfg, accountId),
@@ -72,7 +72,7 @@ function removeMSTeamsCredentialFields<T extends MSTeamsSetupAccountConfig>(conf
   return next;
 }
 
-function selectMSTeamsEnvironmentCredentials(cfg: AurotroneConfig): AurotroneConfig {
+function selectMSTeamsEnvironmentCredentials(cfg: MaxConfig): MaxConfig {
   const scoped = patchMSTeamsAccountConfig({
     cfg,
     accountId: DEFAULT_ACCOUNT_ID,
@@ -109,7 +109,7 @@ function selectMSTeamsEnvironmentCredentials(cfg: AurotroneConfig): AurotroneCon
 }
 
 function hasConfiguredCredentialsForSetup(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
   input?: MSTeamsSetupInput,
 ): boolean {
@@ -324,7 +324,7 @@ export function createMSTeamsSetupWizardBase() {
         resolveEnvironmentCredentialsForSetup(),
       );
 
-      let next: AurotroneConfig = cfg;
+      let next: MaxConfig = cfg;
 
       if (!resolved && !hasConfigCreds) {
         await prompter.note(

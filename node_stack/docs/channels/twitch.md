@@ -1,12 +1,12 @@
 ---
 summary: "Twitch chat bot: install, credentials, access control, token refresh"
 read_when:
-  - Setting up Twitch chat integration for Aurotrone
+  - Setting up Twitch chat integration for Max
 title: "Twitch"
 sidebarTitle: "Twitch"
 ---
 
-Twitch chat support over Twitch's chat (IRC) interface via the Twurple client. Aurotrone signs in as a Twitch bot account, joins one channel per configured account, and replies in that channel.
+Twitch chat support over Twitch's chat (IRC) interface via the Twurple client. Max signs in as a Twitch bot account, joins one channel per configured account, and replies in that channel.
 
 ## Install
 
@@ -15,17 +15,17 @@ Twitch ships as an official plugin; it is not part of the core install.
 <Tabs>
   <Tab title="npm registry">
     ```bash
-    aurotrone plugins install @aurotrone/twitch
+    max plugins install @max/twitch
     ```
   </Tab>
   <Tab title="Local checkout">
     ```bash
-    aurotrone plugins install ./path/to/local/twitch-plugin
+    max plugins install ./path/to/local/twitch-plugin
     ```
   </Tab>
 </Tabs>
 
-`plugins install` registers and enables the plugin. Picking Twitch during `aurotrone onboard` or `aurotrone channels add` installs it on demand. Use the bare package name to follow the current release; pin an exact version only for reproducible installs. Requires Aurotrone 2026.4.10 or newer.
+`plugins install` registers and enables the plugin. Picking Twitch during `max onboard` or `max channels add` installs it on demand. Use the bare package name to follow the current release; pin an exact version only for reproducible installs. Requires Max 2026.4.10 or newer.
 
 Details: [Plugins](/tools/plugin)
 
@@ -50,7 +50,7 @@ Details: [Plugins](/tools/plugin)
     Use [https://www.streamweasels.com/tools/convert-twitch-username-to-user-id/](https://www.streamweasels.com/tools/convert-twitch-username-to-user-id/) to convert a username to a Twitch user ID.
   </Step>
   <Step title="Configure the token">
-    - Env: `AUROTRONE_TWITCH_ACCESS_TOKEN=...` (default account only)
+    - Env: `MAX_TWITCH_ACCESS_TOKEN=...` (default account only)
     - Or config: `channels.twitch.accessToken`
 
     If both are set, config takes precedence (the env var is only a fallback for the default account).
@@ -58,7 +58,7 @@ Details: [Plugins](/tools/plugin)
   </Step>
   <Step title="Start the gateway">
     ```bash
-    aurotrone gateway run
+    max gateway run
     ```
   </Step>
 </Steps>
@@ -74,8 +74,8 @@ Minimal config:
   channels: {
     twitch: {
       enabled: true,
-      username: "aurotrone", // Bot's Twitch account (authenticates)
-      accessToken: "oauth:abc123...", // OAuth access token (or use AUROTRONE_TWITCH_ACCESS_TOKEN env var)
+      username: "max", // Bot's Twitch account (authenticates)
+      accessToken: "oauth:abc123...", // OAuth access token (or use MAX_TWITCH_ACCESS_TOKEN env var)
       clientId: "xyz789...", // Client ID from Token Generator
       channel: "yourchannel", // Which Twitch channel's chat to join (required)
       allowFrom: ["123456789"], // (recommended) Your Twitch user ID only
@@ -90,17 +90,17 @@ Minimal config:
 - Replies always go back to the Twitch channel the message came from.
 - Each joined channel maps to an isolated group session key `agent:<agentId>:twitch:group:<channel>`.
 - `username` is the bot's account (who authenticates), `channel` is which chat room to join. One account entry joins exactly one channel.
-- Tokens work with or without the `oauth:` prefix; Aurotrone normalizes both ways (the setup wizard expects the `oauth:` form).
+- Tokens work with or without the `oauth:` prefix; Max normalizes both ways (the setup wizard expects the `oauth:` form).
 
 ## Inbound durability
 
-Aurotrone durably queues each accepted Twitch chat message before normal dispatch. Pending or retryable messages survive a Gateway restart, stay serialized for the configured channel, and use Twitch's message ID to suppress duplicate queue entries while the active or retained completion record exists.
+Max durably queues each accepted Twitch chat message before normal dispatch. Pending or retryable messages survive a Gateway restart, stay serialized for the configured channel, and use Twitch's message ID to suppress duplicate queue entries while the active or retained completion record exists.
 
-Twitch chat does not replay a `PRIVMSG` after the client has accepted it. This protects the local accept-to-dispatch crash window, but it cannot recover messages missed before durable admission. If the queue append itself fails, Aurotrone logs the failure; reconnecting does not ask Twitch to resend that message.
+Twitch chat does not replay a `PRIVMSG` after the client has accepted it. This protects the local accept-to-dispatch crash window, but it cannot recover messages missed before durable admission. If the queue append itself fails, Max logs the failure; reconnecting does not ask Twitch to resend that message.
 
 ## Token refresh (optional)
 
-Tokens from [Twitch Token Generator](https://twitchtokengenerator.com/) cannot be refreshed by Aurotrone - regenerate when expired (they last a few hours; no app registration needed).
+Tokens from [Twitch Token Generator](https://twitchtokengenerator.com/) cannot be refreshed by Max - regenerate when expired (they last a few hours; no app registration needed).
 
 For automatic refresh, create your own app at the [Twitch Developer Console](https://dev.twitch.tv/console) and add:
 
@@ -108,7 +108,7 @@ For automatic refresh, create your own app at the [Twitch Developer Console](htt
 {
   channels: {
     twitch: {
-      username: "aurotrone",
+      username: "max",
       accessToken: "oauth:abc123...",
       clientId: "xyz789...",
       channel: "yourchannel",
@@ -133,13 +133,13 @@ Example (one bot account in two channels):
     twitch: {
       accounts: {
         channel1: {
-          username: "aurotrone",
+          username: "max",
           accessToken: "oauth:abc123...",
           clientId: "xyz789...",
           channel: "yourchannel",
         },
         channel2: {
-          username: "aurotrone",
+          username: "max",
           accessToken: "oauth:def456...",
           clientId: "uvw012...",
           channel: "secondchannel",
@@ -174,7 +174,7 @@ Existing configurations with no `allowFrom` and empty or absent `allowedRoles` r
         twitch: {
           accounts: {
             default: {
-              username: "aurotrone",
+              username: "max",
               accessToken: "oauth:abc123...",
               channel: "yourchannel",
               allowFrom: ["123456789", "987654321"],
@@ -192,7 +192,7 @@ Existing configurations with no `allowFrom` and empty or absent `allowedRoles` r
         twitch: {
           accounts: {
             default: {
-              username: "aurotrone",
+              username: "max",
               accessToken: "oauth:abc123...",
               channel: "yourchannel",
               allowedRoles: ["moderator", "vip"],
@@ -212,7 +212,7 @@ Existing configurations with no `allowFrom` and empty or absent `allowedRoles` r
         twitch: {
           accounts: {
             default: {
-              username: "aurotrone",
+              username: "max",
               accessToken: "oauth:abc123...",
               channel: "yourchannel",
               requireMention: false,
@@ -250,8 +250,8 @@ access decisions.
 First, run diagnostic commands:
 
 ```bash
-aurotrone doctor
-aurotrone channels status --probe
+max doctor
+max channels status --probe
 ```
 
 <AccordionGroup>
@@ -347,7 +347,7 @@ Full example:
       defaultAccount: "default",
       accounts: {
         default: {
-          username: "aurotrone",
+          username: "max",
           accessToken: "oauth:abc123...",
           clientId: "xyz789...",
           channel: "yourchannel",
@@ -400,7 +400,7 @@ When replying in a Twitch conversation, omit `to` to use the current conversatio
 - **500 characters** per message; longer replies are chunked at word boundaries.
 - Markdown is stripped before sending (Twitch chat is plain text; newlines become spaces).
 - Text that becomes empty after Markdown stripping, such as `---`, is recorded as intentionally not sent and does not count as a delivered message.
-- Aurotrone adds no rate limiting of its own; the Twurple chat client handles Twitch rate limits.
+- Max adds no rate limiting of its own; the Twurple chat client handles Twitch rate limits.
 
 ## Related
 

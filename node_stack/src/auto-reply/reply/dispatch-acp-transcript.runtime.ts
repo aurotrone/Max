@@ -1,16 +1,16 @@
-import { resolveAcpSessionCwd } from "@aurotrone/acp-core/runtime/session-identifiers";
+import { resolveAcpSessionCwd } from "@max/acp-core/runtime/session-identifiers";
 import type { AgentRunTerminalOutcome } from "../../agents/agent-run-terminal-outcome.js";
 import { persistAcpTurnTranscript } from "../../agents/command/transcript-persistence.js";
 import { resolveSessionStorePathCore } from "../../config/sessions.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import type { PrepareAssistantTranscriptMessage } from "../../config/sessions/transcript-assistant-delivery.js";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { UserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import type { ReplyDispatchAssistantTranscript } from "../get-reply-options.types.js";
 
 export async function persistAcpDispatchTranscript(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   expectedSessionId?: string;

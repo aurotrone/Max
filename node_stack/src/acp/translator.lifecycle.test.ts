@@ -1,4 +1,4 @@
-import type { AcpServerOptions } from "@aurotrone/acp-core/types";
+import type { AcpServerOptions } from "@max/acp-core/types";
 import { expect, it, vi } from "vitest";
 import { GatewayClientRequestError, type GatewayClient } from "../gateway/client.js";
 import type { GatewaySessionRow } from "../gateway/session-utils.js";
@@ -19,7 +19,7 @@ import {
 
 type RequestHandler = (method: string, params?: Record<string, unknown>) => Promise<unknown>;
 const sessionKey = "agent:main:work";
-const cwd = "/tmp/aurotrone";
+const cwd = "/tmp/max";
 const parentSessionKey = "agent:main:main";
 function row(key: string, fields: Partial<GatewaySessionRow> = {}): GatewaySessionRow {
   return { key, kind: "direct", updatedAt: 1_710_000_000_000, ...fields };

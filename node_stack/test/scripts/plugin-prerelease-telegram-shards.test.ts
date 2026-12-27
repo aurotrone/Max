@@ -92,7 +92,7 @@ describe("plugin prerelease Telegram extension shards", () => {
       const packagedTest = "extensions/packaged/index.test.ts";
       const config = "test/vitest/vitest.extensions.config.ts";
       const root = fixtures.target(
-        "aurotrone-prerelease-source-owner-",
+        "max-prerelease-source-owner-",
         {
           "scripts/lib/extension-test-plan.mjs": `
 import {globSync} from 'node:fs';
@@ -108,7 +108,7 @@ export const resolveExtensionTestConfig=()=> ${JSON.stringify(config)};
 export const splitExtensionTestJobTargets=(_config,files)=>[files];
 `,
           "scripts/lib/bundled-plugin-source-utils.mjs": `
-export const collectBundledPluginSources=()=>[{dirName:'source-only',manifestPath:'extensions/source-only/aurotrone.plugin.json'}];
+export const collectBundledPluginSources=()=>[{dirName:'source-only',manifestPath:'extensions/source-only/max.plugin.json'}];
 `,
           [config]:
             configKind === "static"
@@ -121,7 +121,7 @@ export default {
   plugins: [{
     name: "fixture-discovery",
     config() {
-      const includeFile = process.env.AUROTRONE_VITEST_INCLUDE_FILE;
+      const includeFile = process.env.MAX_VITEST_INCLUDE_FILE;
       return { test: {
         dir: resolve("extensions"),
         include: includeFile
@@ -308,18 +308,18 @@ for (const file of ${JSON.stringify([packagedTest, excludedTest])}) {
     expect(new Set(partitions.flat()).size).toBe(telegramFiles.length);
     expect(allFiles.filter((file) => !telegramFiles.includes(file)).length).toBeGreaterThan(0);
 
-    const tempDir = fixtures.make("aurotrone-plugin-prerelease-telegram-specs-");
+    const tempDir = fixtures.make("max-plugin-prerelease-telegram-specs-");
     for (const [index, partition] of partitions.entries()) {
       const includeFile = join(tempDir, `telegram-shard-${index + 1}.json`);
       writeFileSync(includeFile, JSON.stringify(partition));
       const specs = createVitestRunSpecs([telegramRows[index]!.vitest_config], {
         baseEnv: {
-          AUROTRONE_TEST_PROJECTS_PARALLEL: "2",
-          AUROTRONE_VITEST_INCLUDE_FILE: includeFile,
+          MAX_TEST_PROJECTS_PARALLEL: "2",
+          MAX_VITEST_INCLUDE_FILE: includeFile,
         },
       });
 
-      const includeFiles = specs.map((spec) => spec.env.AUROTRONE_VITEST_INCLUDE_FILE);
+      const includeFiles = specs.map((spec) => spec.env.MAX_VITEST_INCLUDE_FILE);
       if (telegramRows[index]!.vitest_config === telegramConfig || partition.length === 1) {
         expect(specs.map((spec) => spec.includePatterns)).toEqual([null]);
         expect(includeFiles).toEqual([includeFile]);
@@ -335,9 +335,9 @@ for (const file of ${JSON.stringify([packagedTest, excludedTest])}) {
       matrix: "${{ fromJson(needs.preflight.outputs.plugin_prerelease_extension_matrix) }}",
     });
     expect(runStep?.env).toMatchObject({
-      AUROTRONE_EXTENSION_INCLUDE_PATTERNS_JSON: "${{ toJson(matrix.includePatterns) }}",
-      AUROTRONE_EXTENSION_TASK: "${{ matrix.task }}",
-      AUROTRONE_EXTENSION_VITEST_CONFIG: "${{ matrix.vitest_config }}",
+      MAX_EXTENSION_INCLUDE_PATTERNS_JSON: "${{ toJson(matrix.includePatterns) }}",
+      MAX_EXTENSION_TASK: "${{ matrix.task }}",
+      MAX_EXTENSION_VITEST_CONFIG: "${{ matrix.vitest_config }}",
     });
     const buildStep = requiredWorkflowStep(extensionJob.steps, "Build extension test runtime");
     expect(buildStep).toMatchObject({
@@ -346,10 +346,10 @@ for (const file of ${JSON.stringify([packagedTest, excludedTest])}) {
     });
     expect(extensionJob.steps.indexOf(buildStep)).toBeLessThan(extensionJob.steps.indexOf(runStep));
     expect(runStep?.run).toContain("extension-file-shard)");
-    expect(runStep?.run).toContain("AUROTRONE_TEST_PROJECTS_PARALLEL=2");
-    expect(runStep?.run).toContain('AUROTRONE_VITEST_INCLUDE_FILE="$include_file"');
-    expect(runStep?.run).toContain('AUROTRONE_VITEST_RUNTIME="${AUROTRONE_CI_TEST_RUNTIME:-node}"');
-    expect(runStep?.run).toContain('pnpm test -- "$AUROTRONE_EXTENSION_VITEST_CONFIG"');
+    expect(runStep?.run).toContain("MAX_TEST_PROJECTS_PARALLEL=2");
+    expect(runStep?.run).toContain('MAX_VITEST_INCLUDE_FILE="$include_file"');
+    expect(runStep?.run).toContain('MAX_VITEST_RUNTIME="${MAX_CI_TEST_RUNTIME:-node}"');
+    expect(runStep?.run).toContain('pnpm test -- "$MAX_EXTENSION_VITEST_CONFIG"');
     const shellCheck = spawnSync("bash", ["-n"], {
       encoding: "utf8",
       input: runStep?.run,

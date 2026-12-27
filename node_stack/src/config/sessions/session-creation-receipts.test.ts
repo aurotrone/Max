@@ -1,15 +1,15 @@
 import { expect, it } from "vitest";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createSessionEntryWithTranscript, loadSessionEntry } from "./session-accessor.js";
 import { readSessionCreationReceiptInWorker } from "./session-creation-receipt-read.js";
 
 it("commits the receipt with its original incarnation and rolls back a competing creation", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const { path: storePath } = openAurotroneAgentDatabase({ agentId: "main" });
+  withMaxTestState({ scenario: "minimal" }, async () => {
+    const { path: storePath } = openMaxAgentDatabase({ agentId: "main" });
     const operation = {
       digest: "creation-once",
       fingerprint: "original",
@@ -29,7 +29,7 @@ it("commits the receipt with its original incarnation and rolls back a competing
       );
     const key = "agent:main:receipt-original";
     expect(await create(key, "original-id")).toMatchObject({ ok: true });
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     expect(await lookup()).toMatchObject({
       receipt: { sessionKey: key, sessionId: "original-id", lifecycleRevision: "incarnation-one" },
       entry: { sessionId: "original-id" },

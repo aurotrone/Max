@@ -1,11 +1,11 @@
 import path from "node:path";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { redactToolPayloadText } from "max/plugin-sdk/logging-core";
 import {
   asNullableRecord,
   normalizeOptionalString,
   readStringValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { redactCdpUrl } from "./cdp.helpers.js";
 import {
   CHROME_CONNECTION_TOOL_ERROR_RE,

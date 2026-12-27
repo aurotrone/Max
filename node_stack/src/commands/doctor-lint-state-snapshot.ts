@@ -16,12 +16,12 @@ import {
   withPluginSourceCaptureStorage,
 } from "../plugins/plugin-source-capture-context.js";
 import { artifactPreservingReads } from "../state/artifact-preserving-state-reads.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
 import {
-  forkActiveAurotroneStateDatabaseReadSnapshot,
-  withDisposableAurotroneStateReads,
-} from "../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  forkActiveMaxStateDatabaseReadSnapshot,
+  withDisposableMaxStateReads,
+} from "../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 
 export type DoctorLintPluginStateRunner = <T>(
   run: (pluginMetadataEnv: NodeJS.ProcessEnv) => Promise<T>,
@@ -81,7 +81,7 @@ async function prepareReadOnlyPluginStateSnapshot(
   sourceEnv: NodeJS.ProcessEnv,
   cleanupWarnings?: HealthFinding[],
 ) {
-  const sourceDatabasePath = resolveAurotroneStateSqlitePath(sourceEnv);
+  const sourceDatabasePath = resolveMaxStateSqlitePath(sourceEnv);
   const captureStorage = {
     stateDir: getPluginSourceCaptureStorage()?.stateDir ?? resolveStateDir(sourceEnv),
     placement: "temporary" as const,
@@ -93,7 +93,7 @@ async function prepareReadOnlyPluginStateSnapshot(
   try {
     if (fs.existsSync(sourceDatabasePath)) {
       prepared =
-        (await forkActiveAurotroneStateDatabaseReadSnapshot({ env: sourceEnv })) ??
+        (await forkActiveMaxStateDatabaseReadSnapshot({ env: sourceEnv })) ??
         (await prepareSqliteReadOnlyLocation(sourceDatabasePath, {
           preserveSourceArtifacts: true,
           shared: false,
@@ -101,7 +101,7 @@ async function prepareReadOnlyPluginStateSnapshot(
       privateRoot = path.dirname(prepared.location);
       cleanup = prepared.cleanupAsync;
     } else {
-      privateRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-doctor-lint-state-"));
+      privateRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-doctor-lint-state-"));
       cleanup = async () => {
         try {
           await fs.promises.rm(privateRoot, { force: true, recursive: true });
@@ -114,19 +114,19 @@ async function prepareReadOnlyPluginStateSnapshot(
   } catch (error) {
     throw new DoctorLintStateSnapshotError(error);
   }
-  const privateStateDir = path.join(privateRoot, "aurotrone-state");
+  const privateStateDir = path.join(privateRoot, "max-state");
   const inspection = artifactPreservingReads.getStore();
   if (inspection) {
     inspection.privateRoots.add(privateStateDir);
   }
-  const privateDatabasePath = resolveAurotroneStateSqlitePath({
+  const privateDatabasePath = resolveMaxStateSqlitePath({
     ...sourceEnv,
-    AUROTRONE_STATE_DIR: privateStateDir,
+    MAX_STATE_DIR: privateStateDir,
   });
   const privateEnv = {
     ...sourceEnv,
-    AUROTRONE_CONFIG_PATH: resolveConfigPath(sourceEnv, resolveStateDir(sourceEnv)),
-    AUROTRONE_STATE_DIR: privateStateDir,
+    MAX_CONFIG_PATH: resolveConfigPath(sourceEnv, resolveStateDir(sourceEnv)),
+    MAX_STATE_DIR: privateStateDir,
   };
   const close = () =>
     withDoctorLintStateEnv(privateEnv, async () => {
@@ -137,7 +137,7 @@ async function prepareReadOnlyPluginStateSnapshot(
         retirementErrors.push(error);
       }
       try {
-        await closeAurotroneStateDatabaseByPathAsync(privateDatabasePath);
+        await closeMaxStateDatabaseByPathAsync(privateDatabasePath);
       } catch (error) {
         retirementErrors.push(error);
       }
@@ -183,7 +183,7 @@ async function prepareReadOnlyPluginStateSnapshot(
     run: <T>(inspect: (env: NodeJS.ProcessEnv) => Promise<T>) =>
       withDoctorLintStateEnv(privateEnv, () =>
         withPluginSourceCaptureStorage(captureStorage, () =>
-          withDisposableAurotroneStateReads(privateDatabasePath, () =>
+          withDisposableMaxStateReads(privateDatabasePath, () =>
             withPluginInstallRoots({ ...installRoots, stateDir: privateStateDir }, () =>
               inspect(privateEnv),
             ),
@@ -199,7 +199,7 @@ export function recordSnapshotCleanupWarning(warnings: HealthFinding[]): void {
     severity: "warning",
     requirement: "temporary-snapshot-cleanup",
     message: "Temporary doctor lint state snapshot cleanup did not complete.",
-    fixHint: "Rerun `aurotrone doctor --lint` after the update to check snapshot cleanup.",
+    fixHint: "Rerun `max doctor --lint` after the update to check snapshot cleanup.",
   });
 }
 
@@ -212,12 +212,12 @@ export async function withDoctorLintStateEnv<T>(
   const overrides =
     selectorMode === "captured"
       ? {
-          AUROTRONE_CONFIG_PATH: env.AUROTRONE_CONFIG_PATH,
-          AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR,
+          MAX_CONFIG_PATH: env.MAX_CONFIG_PATH,
+          MAX_STATE_DIR: env.MAX_STATE_DIR,
         }
       : {
-          AUROTRONE_CONFIG_PATH: resolveConfigPath(env, stateDir),
-          AUROTRONE_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: resolveConfigPath(env, stateDir),
+          MAX_STATE_DIR: stateDir,
         };
   const keys = Object.keys(overrides);
   const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));

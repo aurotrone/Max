@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, vi } from "vitest";
 import { createInfoWarnErrorDebugLogger } from "../../../test/helpers/mock-logger.js";
 import {

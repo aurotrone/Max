@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { tryResolveCronJobEffectiveAgentId } from "../../../cron/agent-id.js";
 import { noteCronJobsStoreCommit } from "../../../cron/store.js";
 import {
@@ -40,16 +40,16 @@ import {
   readCronDefaultStoreKeyInDatabase,
   readCronStorePartitionInventoryInDatabase,
   selectCronDefaultStoreIdentityInDatabase,
-} from "../../../state/aurotrone-state-db-cron-identity-migration.js";
-import { stateEngineInput } from "../../../state/aurotrone-state-db-engine-input.js";
-import { isStatePostgres } from "../../../state/aurotrone-state-db-engine.js";
-import { withMaintenanceAurotroneStateDatabaseReadOnly } from "../../../state/aurotrone-state-db-readonly-reuse.js";
+} from "../../../state/max-state-db-cron-identity-migration.js";
+import { stateEngineInput } from "../../../state/max-state-db-engine-input.js";
+import { isStatePostgres } from "../../../state/max-state-db-engine.js";
+import { withMaintenanceMaxStateDatabaseReadOnly } from "../../../state/max-state-db-readonly-reuse.js";
 import {
-  withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync,
-  withExistingAurotroneStateDatabaseReadOnly,
-} from "../../../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
+  withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync,
+  withExistingMaxStateDatabaseReadOnly,
+} from "../../../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../../state/max-state-db.paths.js";
 import { inspectCronOwnerRowsForDoctor, inspectCronRowsForDoctor } from "./store-inventory.js";
 
 type DoctorCronScope = { env: NodeJS.ProcessEnv };
@@ -59,7 +59,7 @@ export async function inspectCronJobOwnersForDoctor(scope: DoctorCronScope, stor
     return await readCronJobOwnerRowsReadOnly(storePath, scope.env);
   }
   return (
-    (await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+    (await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
       ({ db }) =>
         inspectCronOwnerRowsForDoctor(db, resolveCronStoreKeyInDatabase(db, storePath, scope.env)),
       scope,
@@ -155,7 +155,7 @@ export async function repairCronDefaultStoreSelectionForDoctor(
         readCronDefaultStoreKeyInDatabase(db) !== undefined ||
         !isDeepStrictEqual(readCronStorePartitionInventoryInDatabase(db), selection.partitions)
       ) {
-        throw new Error("Cron partitions changed during selection; rerun aurotrone doctor --fix.");
+        throw new Error("Cron partitions changed during selection; rerun max doctor --fix.");
       }
     },
     write(db) {
@@ -167,11 +167,11 @@ export async function repairCronDefaultStoreSelectionForDoctor(
 export async function inspectCronJobsForDoctor(
   scope: DoctorCronScope,
 ): Promise<PluginDoctorCronInventory> {
-  const databasePath = resolveAurotroneStateSqlitePath(scope.env);
+  const databasePath = resolveMaxStateSqlitePath(scope.env);
   if (!existsSync(databasePath)) {
     return { jobs: [] };
   }
-  const reused = withMaintenanceAurotroneStateDatabaseReadOnly(
+  const reused = withMaintenanceMaxStateDatabaseReadOnly(
     ({ db }) => inspectCronRowsForDoctor(db),
     databasePath,
   );
@@ -257,12 +257,12 @@ export async function backupCronStoreForDoctor(
   },
 ): Promise<{ backupPath?: string; warnings: string[] }> {
   repair.assertCurrent();
-  const sourcePath = resolveAurotroneStateSqlitePath(scope.env);
+  const sourcePath = resolveMaxStateSqlitePath(scope.env);
   const input = stateEngineInput();
   if (input) {
     const assertSource = () => {
       repair.assertCurrent();
-      const present = withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
+      const present = withExistingMaxStateDatabaseReadOnly(({ db }) => {
         repair.assertRowsUnchanged(db);
         return true;
       }, scope);
@@ -348,7 +348,7 @@ async function commitCronDoctorRepair(
   });
   try {
     authority.assertCurrent();
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         authority.assertOwnedInTransaction(db);
         repair.assertRowsUnchanged(db);

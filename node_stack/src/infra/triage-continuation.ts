@@ -90,12 +90,12 @@ async function exchangeWithParent(message: object, signal?: AbortSignal): Promis
 }
 
 export async function acceptTriageContinuation() {
-  if (process.env.AUROTRONE_UPDATE_RUN_HANDOFF !== "1") {
+  if (process.env.MAX_UPDATE_RUN_HANDOFF !== "1") {
     return undefined;
   }
   if (!process.send || !process.connected) {
     throw new Error(
-      "automatic triage requires its original connected owner; run aurotrone triage manually",
+      "automatic triage requires its original connected owner; run max triage manually",
     );
   }
   const store = await prepareManagedHandoffLeaseStore();
@@ -226,9 +226,9 @@ export async function acceptTriageContinuation() {
     process.on("message", onMessage);
     watch = setInterval(checkCurrent, 250);
     assertCurrent();
-    delete process.env.AUROTRONE_UPDATE_RUN_HANDOFF;
+    delete process.env.MAX_UPDATE_RUN_HANDOFF;
     delete process.env[CONTROL_PLANE_UPDATE_SENTINEL_META_ENV];
-    delete process.env.AUROTRONE_UPDATE_IN_PROGRESS;
+    delete process.env.MAX_UPDATE_IN_PROGRESS;
     delete process.env[UPDATE_RUN_ID_ENV];
     return { failure, signal: controller.signal, assertCurrent, finish };
   } catch (error) {

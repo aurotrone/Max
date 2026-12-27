@@ -3,15 +3,15 @@ import { DatabaseSync } from "node:sqlite";
 import { setImmediate } from "node:timers/promises";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
+  closeMaxStateDatabaseForTest,
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { claimMaxStateOwnership } from "../state/max-state-ownership-operations.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { listAuditEvents, recordAuditEventInDatabase } from "./audit-event-store.js";
@@ -44,14 +44,14 @@ function defineObjectPrototypeProperties(descriptors: PropertyDescriptorMap): vo
 const tempDirs = createTempDirTracker();
 
 function databaseFixture() {
-  return { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-audit-writer-") } };
+  return { env: { MAX_STATE_DIR: tempDirs.make("max-audit-writer-") } };
 }
 
 function startWriter(database: ReturnType<typeof databaseFixture>, maxPending?: number) {
   const errors: string[] = [];
   const writer = createAuditEventWriter({
     scheduler: createTestGatewayScheduler(),
-    stateDir: database.env.AUROTRONE_STATE_DIR,
+    stateDir: database.env.MAX_STATE_DIR,
     maxPending,
     onError: (error) => errors.push(error),
   });
@@ -74,15 +74,15 @@ async function runIds(database: ReturnType<typeof databaseFixture>) {
 }
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
 describe("audit event writer", () => {
   it("creates absent state only when an audit record is accepted", async () => {
     const database = databaseFixture();
-    const databasePath = resolveAurotroneStateSqlitePath(database.env);
+    const databasePath = resolveMaxStateSqlitePath(database.env);
     const { writer, errors } = startWriter(database);
     try {
       await writer.ready;
@@ -113,19 +113,19 @@ describe("audit event writer", () => {
   });
 
   it("preserves external supervision for claimed state writes", async () => {
-    const stateDir = tempDirs.make("aurotrone-audit-writer-external-");
+    const stateDir = tempDirs.make("max-audit-writer-external-");
     const supervisedDatabase = {
       env: {
         ...process.env,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_SUPERVISOR_MODE: "external",
+        MAX_STATE_DIR: stateDir,
+        MAX_SUPERVISOR_MODE: "external",
       },
     };
-    claimAurotroneStateOwnership("gateway-test-supervisor", supervisedDatabase);
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    claimMaxStateOwnership("gateway-test-supervisor", supervisedDatabase);
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     const write = (runId: string, supervisorMode: string | undefined) =>
-      withEnvAsync({ AUROTRONE_SUPERVISOR_MODE: supervisorMode }, async () => {
+      withEnvAsync({ MAX_SUPERVISOR_MODE: supervisorMode }, async () => {
         const { writer, errors } = startWriter(supervisedDatabase);
         await writer.ready;
         expect(writer.record({ ...input(), sourceId: `${runId}:1:started`, runId })).toBe(true);
@@ -136,8 +136,8 @@ describe("audit event writer", () => {
     const supervisedErrors = await write("supervised-run", "external");
     expect(supervisedErrors).toEqual([]);
     expect(await runIds(supervisedDatabase)).toEqual(["supervised-run"]);
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
 
     const unmarkedErrors = await write("unmarked-run", undefined);
     expect(unmarkedErrors.some((error) => error.includes("gateway-test-supervisor"))).toBe(true);
@@ -146,7 +146,7 @@ describe("audit event writer", () => {
 
   it("keeps disabled progress absent and drains accepted progress after disabling collection", async () => {
     const database = databaseFixture();
-    let config: AurotroneConfig = { logging: { audit: { enabled: false, messages: "all" } } };
+    let config: MaxConfig = { logging: { audit: { enabled: false, messages: "all" } } };
     const { writer } = startWriter(database);
     const recorder = createAuditEventRecorder({
       scheduler: createTestGatewayScheduler(),
@@ -154,11 +154,11 @@ describe("audit event writer", () => {
       writer,
     });
     await writer.ready;
-    expect(tableExists(openAurotroneStateDatabase(database).db, "outbound_message_progress")).toBe(
+    expect(tableExists(openMaxStateDatabase(database).db, "outbound_message_progress")).toBe(
       false,
     );
     recorder.recordMessage(messageEvent("message.outbound.queued"));
-    expect(tableExists(openAurotroneStateDatabase(database).db, "outbound_message_progress")).toBe(
+    expect(tableExists(openMaxStateDatabase(database).db, "outbound_message_progress")).toBe(
       false,
     );
 
@@ -170,7 +170,7 @@ describe("audit event writer", () => {
     recorder.recordMessage({ ...messageEvent("message.outbound.finished"), sourceId: "disabled" });
     await recorder.stop();
 
-    const { db } = openAurotroneStateDatabase(database);
+    const { db } = openMaxStateDatabase(database);
     expect(db.prepare("SELECT COUNT(*) AS count FROM outbound_message_progress").get()).toEqual({
       count: 2,
     });
@@ -183,10 +183,10 @@ describe("audit event writer", () => {
     "flushes the %s owner's audit FIFO after a competing writer releases its lock",
     async (mode) => {
       const database = databaseFixture();
-      const opened = openAurotroneStateDatabase(database);
+      const opened = openMaxStateDatabase(database);
       recordAuditEventInDatabase(input(), { ...database, database: opened });
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       const contender = new DatabaseSync(opened.path);
       const lock = () => contender.exec("PRAGMA busy_timeout = 0; BEGIN IMMEDIATE");
       if (mode === "cold") {
@@ -224,13 +224,13 @@ describe("audit event writer", () => {
     const database = databaseFixture();
     recordAuditEventInDatabase(input(), {
       ...database,
-      database: openAurotroneStateDatabase(database),
+      database: openMaxStateDatabase(database),
     });
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     const { writer, errors } = startWriter(database, 3);
     await writer.ready;
-    const { db, path } = openAurotroneStateDatabase(database);
+    const { db, path } = openMaxStateDatabase(database);
     expect(
       db
         .prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name = ?")
@@ -321,7 +321,7 @@ describe("audit event writer", () => {
     expect(errors).toEqual(["audit event queue is full (3); dropping metadata"]);
     expect((await listAuditEvents({ database, limit: 10 })).events).toHaveLength(2);
     expect(
-      pageExecutionDecisionFactsForContextInDatabase(openAurotroneStateDatabase(database).db, {
+      pageExecutionDecisionFactsForContextInDatabase(openMaxStateDatabase(database).db, {
         context: {
           contextId: "held-lock-context",
           executionId: "held-lock-execution",
@@ -500,7 +500,7 @@ describe("audit event writer", () => {
       },
       coverage: { state: "unknown", missingEvidence: ["invoker.principal"] },
     });
-    const persisted = openAurotroneStateDatabase(database)
+    const persisted = openMaxStateDatabase(database)
       .db.prepare(
         "SELECT context_json FROM execution_identity_contexts WHERE execution_id IN (?, ?) ORDER BY execution_id",
       )
@@ -524,13 +524,13 @@ describe("audit event writer", () => {
       ...database,
       now: 0,
     });
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
 
     const { writer, errors } = startWriter(database);
     await writer.ready;
     expect(
-      openAurotroneStateDatabase(database)
+      openMaxStateDatabase(database)
         .db.prepare("SELECT COUNT(*) AS count FROM execution_identity_contexts")
         .get(),
     ).toEqual({ count: 0 });
@@ -592,7 +592,7 @@ describe("audit event writer", () => {
         },
       },
     });
-    const persisted = openAurotroneStateDatabase(database)
+    const persisted = openMaxStateDatabase(database)
       .db.prepare("SELECT context_json FROM execution_identity_contexts WHERE run_id = ?")
       .get("ordered-run") as { context_json: string };
     for (const raw of ["raw-conflict-source", "raw-conflict-principal"]) {
@@ -605,13 +605,13 @@ describe("audit event writer", () => {
     const envelope = envelopeFor("nonblocking-failure-run");
 
     const schemaDatabase = databaseFixture();
-    openAurotroneStateDatabase(schemaDatabase).db.exec(`
+    openMaxStateDatabase(schemaDatabase).db.exec(`
       CREATE VIEW execution_identity_contexts AS
       SELECT 'context' AS context_id, 'run' AS run_id, 0 AS created_at,
              'unattributed' AS coverage_state, 2 AS context_bytes, '{}' AS context_json;
     `);
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     const { writer: schemaWriter, errors: schemaErrors } = startWriter(schemaDatabase);
     const schemaStartedAt = performance.now();
     expect(schemaWriter.recordExecutionIdentity(captureWork(envelope))).toBe(true);
@@ -625,7 +625,7 @@ describe("audit event writer", () => {
       envelopeFor("insert-failure-setup", { runtimeInstanceId: "runtime-setup" }),
       insertDatabase,
     );
-    const insertDb = openAurotroneStateDatabase(insertDatabase).db;
+    const insertDb = openMaxStateDatabase(insertDatabase).db;
     insertDb.exec(`
       CREATE TRIGGER reject_identity_insert
       BEFORE INSERT ON execution_identity_contexts
@@ -651,9 +651,9 @@ describe("audit event writer", () => {
     const database = databaseFixture();
     const rawSecret = "raw-worker-message-secret";
     persistExecutionIdentityAdmissionEnvelope(envelopeFor("before-key-loss"), database);
-    openAurotroneStateDatabase(database).db.exec("DELETE FROM audit_identity_keys;");
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    openMaxStateDatabase(database).db.exec("DELETE FROM audit_identity_keys;");
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     const { writer, errors } = startWriter(database);
     const unserializable = {
       ...envelopeFor("serialization-run"),

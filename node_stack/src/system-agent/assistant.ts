@@ -63,7 +63,7 @@ export async function planSystemAgentCommand(params: {
   const result = await runConfiguredSystemAgentText({
     prompt,
     systemPrompt: SYSTEM_AGENT_ASSISTANT_SYSTEM_PROMPT,
-    runIdPrefix: "aurotrone-planner",
+    runIdPrefix: "max-planner",
     verifiedInference: params.verifiedInference,
     responseFormat: SYSTEM_AGENT_PLANNER_RESPONSE_SCHEMA,
   });
@@ -80,7 +80,7 @@ export async function planSystemAgentGreetingWithConfiguredModel(params: {
   const result = await runConfiguredSystemAgentText({
     prompt: buildSystemAgentGreetingUserPrompt(params),
     systemPrompt: SYSTEM_AGENT_GREETING_SYSTEM_PROMPT,
-    runIdPrefix: "aurotrone-greeting",
+    runIdPrefix: "max-greeting",
     verifiedInference: params.verifiedInference,
     timeoutMs: params.timeoutMs,
   });
@@ -107,7 +107,7 @@ async function runConfiguredSystemAgentText(params: {
     throw new SystemAgentInferenceUnavailableError("planner", [error]);
   }
   const responseFormat = expectedAgentHarnessRuntimeArtifact ? undefined : params.responseFormat;
-  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-planner-"));
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-planner-"));
   let text: string | undefined;
   let preparedRunAdmission: ReturnType<typeof prepareSystemAgentRunAdmission> | undefined;
   try {
@@ -141,8 +141,8 @@ async function runConfiguredSystemAgentText(params: {
       runId,
       extraSystemPrompt: params.systemPrompt,
       extraSystemPromptStatic: params.systemPrompt,
-      messageChannel: "aurotrone",
-      messageProvider: "aurotrone",
+      messageChannel: "max",
+      messageProvider: "max",
       disableTools: true,
       disableTrajectory: true,
       bootstrapContextMode: "lightweight" as const,

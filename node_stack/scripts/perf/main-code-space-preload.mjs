@@ -6,7 +6,7 @@ import { getHeapCodeStatistics, getHeapSpaceStatistics } from "node:v8";
 import vm from "node:vm";
 import { isMainThread } from "node:worker_threads";
 if (isMainThread) {
-  const output = join(process.env.AUROTRONE_STATE_DIR, "code-census.jsonl");
+  const output = join(process.env.MAX_STATE_DIR, "code-census.jsonl");
   const started = Date.now();
   const counts = new Map();
   let dropped = 0;

@@ -2,7 +2,7 @@ import "../test-utils/prepare-compiled-subprocesses.js";
 import crypto from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
 import {
   createSigningKey,
   signCatalogEnvelope,
@@ -27,7 +27,7 @@ import type {
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     if (tempDirs.dirs.size > 0) {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
     cleanup();
   }),
@@ -36,11 +36,11 @@ const realStore = snapshotStores.createSqliteHostedOfficialExternalPluginCatalog
 
 function sqliteStore() {
   return realStore({
-    stateDir: tempDirs.make("aurotrone-catalog-"),
+    stateDir: tempDirs.make("max-catalog-"),
   });
 }
 
-const FEED_URL = "https://packages.acme.example/aurotrone/feed";
+const FEED_URL = "https://packages.acme.example/max/feed";
 const originalFetch = globalThis.fetch;
 
 type LoadParams = NonNullable<Parameters<typeof loadHostedCatalogImpl>[0]> & {
@@ -84,7 +84,7 @@ function fetchBody(body: BodyInit | null, init: ResponseInit = {}, signed = fals
 function malformedFeed(keyId?: string) {
   return signFeed({
     feed: {
-      ...makeFeed({ sequence: 10, pluginName: "@aurotrone/malformed-current" }),
+      ...makeFeed({ sequence: 10, pluginName: "@max/malformed-current" }),
       generatedAt: "not-a-date",
     },
     keyId,
@@ -124,7 +124,7 @@ function signedCatalogConfig(publicKeyPem: string, keyId = "acme-root"): Catalog
     feeds: {
       acme: {
         url: FEED_URL,
-        feedId: "aurotrone-official-external-plugins",
+        feedId: "max-official-external-plugins",
         verification: {
           mode: "signed",
           keys: [{ keyId, publicKey: publicKeyPem }],
@@ -188,7 +188,7 @@ function loadSigned(signed: ReturnType<typeof signFeed>, params: LoadParams = {}
 
 describe("official external plugin catalog", () => {
   it("rejects a valid default-profile envelope for a different feed identity", async () => {
-    const signed = signedFeed(12, "@aurotrone/replayed");
+    const signed = signedFeed(12, "@max/replayed");
 
     const result = await loadHostedCatalog({
       catalogConfig: {
@@ -211,7 +211,7 @@ describe("official external plugin catalog", () => {
       result,
       "bundled-fallback",
       [],
-      'feed id "aurotrone-official-external-plugins" did not match expected "aurohub-official"',
+      'feed id "max-official-external-plugins" did not match expected "aurohub-official"',
     );
   });
 
@@ -232,12 +232,12 @@ describe("official external plugin catalog", () => {
         {
           ...installableEntry("@acme/community"),
           publisher: { id: "acme", trust: "community" },
-          aurotrone: { install: { npmSpec: "@acme/community" } },
+          max: { install: { npmSpec: "@acme/community" } },
         },
         {
           type: "plugin",
           id: "@acme/missing-authority",
-          aurotrone: { install: { npmSpec: "@acme/missing-authority" } },
+          max: { install: { npmSpec: "@acme/missing-authority" } },
         },
       ],
     });
@@ -272,7 +272,7 @@ describe("official external plugin catalog", () => {
         install({
           name: "@acme/incomplete",
           kind: "plugin",
-          aurotrone: { install: { npmSpec: "@acme/untrusted" } },
+          max: { install: { npmSpec: "@acme/untrusted" } },
           ...authority,
         }),
       ).toBeNull();
@@ -296,8 +296,8 @@ describe("official external plugin catalog", () => {
   });
 
   it("keeps signed SQLite snapshot writes monotonic when writes compete", async () => {
-    const newer = signedFeed(10, "@aurotrone/signed-v10");
-    const older = signedFeed(9, "@aurotrone/signed-v9", { privateKeyPem: newer.privateKeyPem });
+    const newer = signedFeed(10, "@max/signed-v10");
+    const older = signedFeed(9, "@max/signed-v9", { privateKeyPem: newer.privateKeyPem });
     const snapshotStore = sqliteStore();
     const snapshotFor = (body: string, sequence: number) =>
       snapshot(body, {
@@ -320,8 +320,8 @@ describe("official external plugin catalog", () => {
 
   it("ignores an invalid recovered sequence when repairing a signed SQLite snapshot", async () => {
     const malformedBody =
-      '{"schemaVersion":1,"id":"aurotrone-official-external-plugins","generatedAt":"not-a-date","sequence":1e999,"entries":[]}';
-    const valid = signedFeed(10, "@aurotrone/repaired-sequence");
+      '{"schemaVersion":1,"id":"max-official-external-plugins","generatedAt":"not-a-date","sequence":1e999,"entries":[]}';
+    const valid = signedFeed(10, "@max/repaired-sequence");
     const snapshotStore = sqliteStore();
 
     await snapshotStore.write(snapshot(malformedBody, { sequence: 10, generatedAt: "not-a-date" }));
@@ -331,9 +331,9 @@ describe("official external plugin catalog", () => {
   });
 
   it("allows re-signing but retains the accepted payload on same-sequence equivocation", async () => {
-    const accepted = signedFeed(10, "@aurotrone/signed-v10");
+    const accepted = signedFeed(10, "@max/signed-v10");
     const resigned = signFeed({ feed: accepted.feed, keyId: "acme-rotated" });
-    const conflicting = signedFeed(10, "@aurotrone/conflicting-v10", {
+    const conflicting = signedFeed(10, "@max/conflicting-v10", {
       privateKeyPem: resigned.privateKeyPem,
       keyId: "acme-rotated",
     });
@@ -357,7 +357,7 @@ describe("official external plugin catalog", () => {
     expectSource(
       result,
       "hosted-snapshot",
-      ["@aurotrone/signed-v10"],
+      ["@max/signed-v10"],
       "payload changed without a sequence increment",
     );
     await expect(snapshotStore.read(FEED_URL)).resolves.toMatchObject({ body: resigned.body });
@@ -365,10 +365,10 @@ describe("official external plugin catalog", () => {
 
   it("replaces a signed snapshot with an invalid timestamp using a valid feed", async () => {
     const malformed = malformedFeed();
-    const valid = signedFeed(10, "@aurotrone/repaired-current", {
+    const valid = signedFeed(10, "@max/repaired-current", {
       privateKeyPem: malformed.privateKeyPem,
     });
-    const lower = signedFeed(9, "@aurotrone/lower-current", {
+    const lower = signedFeed(9, "@max/lower-current", {
       privateKeyPem: malformed.privateKeyPem,
     });
     const snapshotStore = memoryStore([snapshot(malformed.body)]);
@@ -380,13 +380,13 @@ describe("official external plugin catalog", () => {
 
     const result = await loadSigned(valid, { snapshotStore });
 
-    expectSource(result, "hosted", ["@aurotrone/repaired-current"]);
+    expectSource(result, "hosted", ["@max/repaired-current"]);
     await expect(snapshotStore.read(FEED_URL)).resolves.toMatchObject({ body: valid.body });
   });
 
   it("does not replace a signed snapshot that fails current trust verification", async () => {
-    const current = signedFeed(10, "@aurotrone/current-key");
-    const candidate = signedFeed(9, "@aurotrone/new-key");
+    const current = signedFeed(10, "@max/current-key");
+    const candidate = signedFeed(9, "@max/new-key");
     const snapshotStore = memoryStore([snapshot(current.body)]);
     const writeSpy = vi.spyOn(snapshotStore, "write");
 
@@ -398,8 +398,8 @@ describe("official external plugin catalog", () => {
   });
 
   it("uses accepted monotonic metadata when trusted signing keys rotate", async () => {
-    const previous = signedFeed(8, "@aurotrone/signed-v8", { keyId: "acme-root-2026-q2" });
-    const current = signedFeed(9, "@aurotrone/signed-v9", { keyId: "acme-root-2026-q3" });
+    const previous = signedFeed(8, "@max/signed-v8", { keyId: "acme-root-2026-q2" });
+    const current = signedFeed(9, "@max/signed-v9", { keyId: "acme-root-2026-q3" });
     const snapshotStore = sqliteStore();
 
     const acceptedPrevious = await loadSigned(previous, {
@@ -413,10 +413,10 @@ describe("official external plugin catalog", () => {
       snapshotStore,
     });
 
-    expectSource(acceptedCurrent, "hosted", ["@aurotrone/signed-v9"]);
+    expectSource(acceptedCurrent, "hosted", ["@max/signed-v9"]);
     expect(acceptedCurrent.trust?.signedBy).toBe("acme-root-2026-q3");
 
-    const rolledBack = signedFeed(7, "@aurotrone/signed-v7", { keyId: "acme-root-2026-q4" });
+    const rolledBack = signedFeed(7, "@max/signed-v7", { keyId: "acme-root-2026-q4" });
     const rejectedRollback = await loadSigned(rolledBack, {
       now: () => new Date("2026-06-22T00:00:10.000Z"),
       snapshotStore,
@@ -426,12 +426,12 @@ describe("official external plugin catalog", () => {
     expect(rejectedRollback.error).toContain("snapshot fallback failed");
 
     const retainedCurrent = await loadSigned(current, { offline: true, snapshotStore });
-    expectSource(retainedCurrent, "hosted-snapshot", ["@aurotrone/signed-v9"]);
+    expectSource(retainedCurrent, "hosted-snapshot", ["@max/signed-v9"]);
   });
 
   it("repairs malformed timestamp snapshots after trusted signing keys rotate", async () => {
     const malformed = malformedFeed("acme-root-2026-q2");
-    const repaired = signedFeed(10, "@aurotrone/repaired-current", {
+    const repaired = signedFeed(10, "@max/repaired-current", {
       keyId: "acme-root-2026-q3",
     });
     const snapshotStore = sqliteStore();
@@ -445,20 +445,20 @@ describe("official external plugin catalog", () => {
 
     const result = await loadSigned(repaired, { snapshotStore });
 
-    expectSource(result, "hosted", ["@aurotrone/repaired-current"]);
+    expectSource(result, "hosted", ["@max/repaired-current"]);
     await expect(snapshotStore.read(FEED_URL)).resolves.toMatchObject({ body: repaired.body });
   });
 
   it.each(["unsigned", "beta", "wrong-media", "unsigned-override"] as const)(
     "rejects %s live signed-profile responses",
     async (kind) => {
-      const signed = signedFeed(8, "@aurotrone/signed");
+      const signed = signedFeed(8, "@max/signed");
       const body =
         kind === "beta"
           ? toLegacyBetaSignedEnvelope(signed.body)
           : kind === "wrong-media"
             ? signed.body
-            : JSON.stringify(makeFeed({ sequence: 8, pluginName: "@aurotrone/unsigned" }));
+            : JSON.stringify(makeFeed({ sequence: 8, pluginName: "@max/unsigned" }));
       const result = await loadSigned(signed, {
         fetchImpl: fetchBody(
           body,
@@ -482,12 +482,12 @@ describe("official external plugin catalog", () => {
   it.each(["signed", "unsigned", "beta"] as const)(
     "re-verifies %s offline snapshots",
     async (kind) => {
-      const signed = signedFeed(8, "@aurotrone/signed-offline");
+      const signed = signedFeed(8, "@max/signed-offline");
       const body = kind === "beta" ? toLegacyBetaSignedEnvelope(signed.body) : signed.body;
       const stored =
         kind === "unsigned"
           ? unsignedSnapshot(
-              JSON.stringify(makeFeed({ sequence: 8, pluginName: "@aurotrone/unsigned" })),
+              JSON.stringify(makeFeed({ sequence: 8, pluginName: "@max/unsigned" })),
             )
           : snapshot(body);
       const result = await loadSigned(signed, {
@@ -497,7 +497,7 @@ describe("official external plugin catalog", () => {
       if (kind === "unsigned") {
         expectSource(result, "bundled-fallback", undefined, "signed envelope is malformed");
       } else {
-        expectSource(result, "hosted-snapshot", ["@aurotrone/signed-offline"]);
+        expectSource(result, "hosted-snapshot", ["@max/signed-offline"]);
       }
     },
   );
@@ -506,11 +506,11 @@ describe("official external plugin catalog", () => {
     const feed = {
       ...makeFeed({
         sequence: 8,
-        pluginName: "@aurotrone/expiring",
+        pluginName: "@max/expiring",
         expiresAt: "2026-06-22T00:01:00.000Z",
       }),
       entries: [
-        installableEntry("@aurotrone/expiring", { sourceRef: "acme-npm", version: "1.0.0" }),
+        installableEntry("@max/expiring", { sourceRef: "acme-npm", version: "1.0.0" }),
       ],
     } satisfies OfficialExternalPluginCatalogFeed;
     const signed = signFeed({ feed });
@@ -544,7 +544,7 @@ describe("official external plugin catalog", () => {
       expectSource(expiredSnapshot, "hosted-snapshot");
       expect(expiredSnapshot.entries).toHaveLength(1);
       expect(expiredSnapshot.entries[0]).toMatchObject({
-        id: "@aurotrone/expiring",
+        id: "@max/expiring",
         state: "unavailable",
       });
       expect(expiredSnapshot.entries[0]?.install).toBeUndefined();
@@ -565,7 +565,7 @@ describe("official external plugin catalog", () => {
   ])("rejects invalid signed feed expiry %s", async (expiresAt, error, generatedAt) => {
     const feed = makeFeed({
       sequence: 8,
-      pluginName: "@aurotrone/invalid-expiry",
+      pluginName: "@max/invalid-expiry",
       expiresAt,
     });
     if (generatedAt !== undefined) {
@@ -577,10 +577,10 @@ describe("official external plugin catalog", () => {
   });
 
   it("uses legacy signed snapshots for rollback state without preserving install authority", async () => {
-    const legacyFeed = makeFeed({ sequence: 8, pluginName: "@aurotrone/legacy" });
+    const legacyFeed = makeFeed({ sequence: 8, pluginName: "@max/legacy" });
     delete legacyFeed.expiresAt;
     const legacy = signFeed({ feed: legacyFeed });
-    const newer = signedFeed(9, "@aurotrone/current", { privateKeyPem: legacy.privateKeyPem });
+    const newer = signedFeed(9, "@max/current", { privateKeyPem: legacy.privateKeyPem });
     const snapshotStore = memoryStore([
       snapshot(legacy.body, undefined, "2026-06-22T00:00:08.000Z"),
     ]);
@@ -591,7 +591,7 @@ describe("official external plugin catalog", () => {
       snapshotStore,
     });
     expectSource(stale, "hosted-snapshot");
-    expect(stale.entries[0]).toMatchObject({ name: "@aurotrone/legacy", state: "unavailable" });
+    expect(stale.entries[0]).toMatchObject({ name: "@max/legacy", state: "unavailable" });
     expect(install(stale.entries[0]!, { catalogConfig })).toBeNull();
     expect(stale.error).toContain("has no expiresAt");
 
@@ -599,7 +599,7 @@ describe("official external plugin catalog", () => {
       now: () => new Date("2026-06-22T00:00:30.000Z"),
       snapshotStore,
     });
-    expectSource(updated, "hosted", ["@aurotrone/current"]);
+    expectSource(updated, "hosted", ["@max/current"]);
   });
 
   it.each([
@@ -616,7 +616,7 @@ describe("official external plugin catalog", () => {
   });
 
   it("keeps a legacy signed profile without feedId usable via a direct feed URL override", async () => {
-    const signed = signedFeed(8, "@aurotrone/legacy-profile");
+    const signed = signedFeed(8, "@max/legacy-profile");
     const catalogConfig = signedCatalogConfig(signed.publicKeyPem);
     delete catalogConfig.feeds?.acme?.feedId;
 
@@ -626,7 +626,7 @@ describe("official external plugin catalog", () => {
     });
 
     expectSource(result, "hosted");
-    expect(result.feed?.id).toBe("aurotrone-official-external-plugins");
+    expect(result.feed?.id).toBe("max-official-external-plugins");
     expect(result.trust).toMatchObject({ mode: "signed", signedBy: "acme-root" });
   });
 
@@ -634,11 +634,11 @@ describe("official external plugin catalog", () => {
     const sourceEntry = (id: string, sourceRef: string) => ({
       name: `@acme/${id}`,
       kind: "plugin",
-      aurotrone: { plugin: { id }, install: { sourceRef, npmSpec: `@acme/${id}` } },
+      max: { plugin: { id }, install: { sourceRef, npmSpec: `@acme/${id}` } },
     });
     const body = JSON.stringify({
       schemaVersion: 1,
-      id: "aurotrone-official-external-plugins",
+      id: "max-official-external-plugins",
       generatedAt: "2026-06-22T00:00:10.000Z",
       sequence: 10,
       entries: [

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
 import { createSubsystemLogger } from "../../logging.js";
 import { captureEnvironmentKey } from "../../shared/environment-key.js";
@@ -21,9 +21,9 @@ import {
 const log = createSubsystemLogger("plugins");
 
 export type PluginRuntimeLoadContext = {
-  rawConfig: AurotroneConfig;
-  config: AurotroneConfig;
-  activationSourceConfig: AurotroneConfig;
+  rawConfig: MaxConfig;
+  config: MaxConfig;
+  activationSourceConfig: MaxConfig;
   autoEnabledReasons: Readonly<Record<string, string[]>>;
   workspaceDir: string | undefined;
   env: NodeJS.ProcessEnv;
@@ -52,7 +52,7 @@ function activationValueFingerprint(value: unknown): string {
   return fingerprint;
 }
 
-export function activationConfigFingerprint(config: AurotroneConfig): string {
+export function activationConfigFingerprint(config: MaxConfig): string {
   return hashStableJson(
     Object.fromEntries(
       Object.entries(config).map(([key, value]) => [key, activationValueFingerprint(value)]),
@@ -60,7 +60,7 @@ export function activationConfigFingerprint(config: AurotroneConfig): string {
   );
 }
 
-function activationInputFingerprint(config: AurotroneConfig, env: NodeJS.ProcessEnv): string {
+function activationInputFingerprint(config: MaxConfig, env: NodeJS.ProcessEnv): string {
   return hashStableJson({ config: activationConfigFingerprint(config), env });
 }
 
@@ -114,7 +114,7 @@ export const getPluginRuntimeLoadContext = (
 export function getReusablePluginRuntimeActivation(
   registry: object | undefined,
   params: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     env: NodeJS.ProcessEnv;
     workspaceDir: string | undefined;
     metadataSnapshot: PluginMetadataSnapshot;

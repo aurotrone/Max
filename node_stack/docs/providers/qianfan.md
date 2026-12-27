@@ -1,5 +1,5 @@
 ---
-summary: "Use Qianfan's unified API to access many models in Aurotrone"
+summary: "Use Qianfan's unified API to access many models in Max"
 read_when:
   - You want a single API key for many LLMs
   - You need Baidu Qianfan setup guidance
@@ -14,7 +14,7 @@ and config; Qianfan-specific values are below.
 | Property        | Value                                    |
 | --------------- | ---------------------------------------- |
 | Provider id     | `qianfan`                                |
-| Package         | `@aurotrone/qianfan-provider`             |
+| Package         | `@max/qianfan-provider`             |
 | Auth env var    | `QIANFAN_API_KEY` (`bce-v3/ALTAK-...`)   |
 | Onboarding flag | `--auth-choice qianfan-api-key`          |
 | Direct CLI flag | `--qianfan-api-key <key>`                |

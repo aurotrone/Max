@@ -65,7 +65,7 @@ export function registerTriggerHandlingUsageSummaryCases(params: {
 
         const text = Array.isArray(res) ? res[0]?.text : res?.text;
         expect(text).toContain("Model:");
-        expect(text).toContain("Aurotrone");
+        expect(text).toContain("Max");
         expect(runEmbeddedAgentMock).not.toHaveBeenCalled();
       });
     });

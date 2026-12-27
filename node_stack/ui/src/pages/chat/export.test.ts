@@ -14,14 +14,14 @@ const textBlock = (text: string, type = "output_text") => [{ type, text }];
 function msg(role: string, content: unknown, extra: Record<string, unknown> = {}) {
   return { role, content, ...extra };
 }
-const header = "# Chat with Aurotrone\n\n";
-const transcript = (messages: unknown[]) => buildChatMarkdown(messages, "Aurotrone");
+const header = "# Chat with Max\n\n";
+const transcript = (messages: unknown[]) => buildChatMarkdown(messages, "Max");
 
 it("exports the canonical form of a requester-private command reply", () => {
   const content = textBlock("Setup code: [redacted]");
   const markdown = transcript([
     msg("assistant", textBlock("synthetic-private-code"), {
-      aurotronePrivateCommand: { content, text: "Setup code: [redacted]" },
+      maxPrivateCommand: { content, text: "Setup code: [redacted]" },
     }),
   ]);
   expect(markdown).toContain("Setup code: [redacted]");
@@ -47,7 +47,7 @@ it("exports saved inline summaries for direct and nested results, without compon
         content: [{ type: "toolResult", details: { pluginView: view } }],
       },
     ],
-    "Aurotrone",
+    "Max",
   );
   expect(markdown?.match(/Incident is investigating\./g)).toHaveLength(1);
   expect(markdown).not.toContain("private-reference");
@@ -65,7 +65,7 @@ it.each([
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click");
 
   expect(transcript(messages)).toBeNull();
-  expect(exportChatMarkdown(messages, "Aurotrone")).toBe("empty");
+  expect(exportChatMarkdown(messages, "Max")).toBe("empty");
   expect(createObjectURL).not.toHaveBeenCalled();
   expect(click).not.toHaveBeenCalled();
 });
@@ -82,7 +82,7 @@ it("downloads one readable Markdown file for a populated transcript", async () =
         msg("user", "What can you export?", { timestamp: 1_000 }),
         msg("assistant", "A readable conversation.", { timestamp: 2_000 }),
       ],
-      "Aurotrone",
+      "Max",
     ),
   ).toBe("downloaded");
 
@@ -94,10 +94,10 @@ it("downloads one readable Markdown file for a populated transcript", async () =
   const blob = createObjectURL.mock.calls[0]![0] as Blob;
   expect(blob).toMatchObject({ type: "text/markdown" });
   const markdown = await blob.text();
-  expect(markdown).toContain("# Chat with Aurotrone");
+  expect(markdown).toContain("# Chat with Max");
   expect(markdown).toContain("## Message");
   expect(markdown).toContain("What can you export?");
-  expect(markdown).toContain("## Aurotrone");
+  expect(markdown).toContain("## Max");
   expect(markdown).toContain("A readable conversation.");
 });
 
@@ -107,7 +107,7 @@ it("uses transcript speaker normalization and preserves prepared literal control
       senderLabel: "Kai (123e4567-e89b-12d3-a456-426614174000)",
     }),
     msg("ASSISTANT", textBlock("The build passed."), {
-      __aurotrone: { senderName: "Build assistant" },
+      __max: { senderName: "Build assistant" },
       timestamp: 1_000,
     }),
     { ...toolCall, timestamp: 2_000 },
@@ -119,7 +119,7 @@ it("uses transcript speaker normalization and preserves prepared literal control
     header +
       "## Kai\n\nPlease check the build.\n\n" +
       "## Build assistant (1970-01-01T00:00:01.000Z)\n\nThe build passed.\n\n" +
-      "## Aurotrone\n\nNO_REPLY\n",
+      "## Max\n\nNO_REPLY\n",
   );
 });
 
@@ -141,7 +141,7 @@ it("preserves imported content and attribution", () => {
   const message = {
     role: "assistant",
     senderLabel: "Imported assistant (123e4567-e89b-12d3-a456-426614174000)",
-    __aurotrone: { idempotencyKey: "fixture-catalog:thread:message", senderName: "Other name" },
+    __max: { idempotencyKey: "fixture-catalog:thread:message", senderName: "Other name" },
     timestamp: "1000",
     content: framed,
   };

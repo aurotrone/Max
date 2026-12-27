@@ -1,7 +1,7 @@
 ---
-summary: "Run Aurotrone in a sandboxed macOS VM (local or hosted) when you need isolation or iMessage"
+summary: "Run Max in a sandboxed macOS VM (local or hosted) when you need isolation or iMessage"
 read_when:
-  - You want Aurotrone isolated from your main macOS environment
+  - You want Max isolated from your main macOS environment
   - You want iMessage integration in a sandbox
   - You want a resettable macOS environment you can clone
   - You want to compare local vs hosted macOS VM options
@@ -20,7 +20,7 @@ Use a macOS VM only when you specifically need macOS-only capabilities such as i
 
 ### Local VM on your Apple Silicon Mac (Lume)
 
-Run Aurotrone in a sandboxed macOS VM on your existing Apple Silicon Mac using [Lume](https://cua.ai/docs/lume). This gives you:
+Run Max in a sandboxed macOS VM on your existing Apple Silicon Mac using [Lume](https://cua.ai/docs/lume). This gives you:
 
 - Full macOS environment in isolation (your host stays clean)
 - iMessage support via `imsg`; the default local path is impossible on Linux/Windows
@@ -34,15 +34,15 @@ If you want macOS in the cloud, hosted Mac providers work too:
 - [MacStadium](https://www.macstadium.com/) (hosted Macs)
 - Other hosted Mac vendors also work; follow their VM + SSH docs
 
-Once you have SSH access to a macOS VM, continue at [Install Aurotrone](#6-install-aurotrone) below.
+Once you have SSH access to a macOS VM, continue at [Install Max](#6-install-max) below.
 
 ## Quick path (Lume, experienced users)
 
 1. Install Lume.
-2. `lume create aurotrone --os macos --ipsw latest`
+2. `lume create max --os macos --ipsw latest`
 3. Complete Setup Assistant, enable Remote Login (SSH).
-4. `lume run aurotrone --no-display`
-5. SSH in, install Aurotrone, configure channels.
+4. `lume run max --no-display`
+5. SSH in, install Max, configure channels.
 6. Done.
 
 ## What you need (Lume)
@@ -75,7 +75,7 @@ Docs: [Lume Installation](https://cua.ai/docs/lume/guide/getting-started/install
 ## 2) Create the macOS VM
 
 ```bash
-lume create aurotrone --os macos --ipsw latest
+lume create max --os macos --ipsw latest
 ```
 
 This downloads macOS and creates the VM. A VNC window opens automatically.
@@ -101,7 +101,7 @@ After setup completes:
 ## 4) Get the VM IP address
 
 ```bash
-lume get aurotrone
+lume get max
 ```
 
 Look for the IP address (usually `192.168.64.x`).
@@ -114,14 +114,14 @@ ssh youruser@192.168.64.X
 
 Replace `youruser` with the account you created, and the IP with your VM's IP.
 
-## 6) Install Aurotrone
+## 6) Install Max
 
 A fresh macOS VM has no Node.js or npm. Inside the VM, run the
 [installer script](/install/installer). It installs a supported Node runtime
-when needed, installs Aurotrone, and starts onboarding:
+when needed, installs Max, and starts onboarding:
 
 ```bash
-curl -fsSL https://aurotrone.ai/install.sh | bash
+curl -fsSL https://max.ai/install.sh | bash
 ```
 
 Follow the onboarding prompts to set up your model provider (Anthropic, OpenAI, etc.).
@@ -132,39 +132,39 @@ service. If you answered no to Quick start's background question, press
 that it is running:
 
 ```bash
-aurotrone gateway install
-aurotrone gateway status
+max gateway install
+max gateway status
 ```
 
 If the VM already has [Node 24.16.0+ on 24.x or Node 26.1.0+](/install/node) with a
 WAL-reset-safe linked SQLite library, you can install the package directly instead.
 Node 26 is recommended. For security, Node 24.24.0+ on 24.x or Node 26.15.1+ is
 strongly recommended. Use the following command on npm 12 or npm 11.16+. On
-npm 11.15 and earlier, omit `--allow-scripts=aurotrone`.
+npm 11.15 and earlier, omit `--allow-scripts=max`.
 
 ```bash
-npm install -g aurotrone@latest --allow-scripts=aurotrone
-aurotrone onboard --install-daemon
+npm install -g max@latest --allow-scripts=max
+max onboard --install-daemon
 ```
 
 ## 7) Configure channels
 
 Keep the Telegram token in the Gateway environment rather than copying it into
-`aurotrone.json`. Add `TELEGRAM_BOT_TOKEN=<bot-token>` to
-`~/.aurotrone/.env`, then load it in the current shell and add the channel:
+`max.json`. Add `TELEGRAM_BOT_TOKEN=<bot-token>` to
+`~/.max/.env`, then load it in the current shell and add the channel:
 
 ```bash
 export TELEGRAM_BOT_TOKEN="<bot-token>"
-aurotrone channels add --channel telegram --use-env
+max channels add --channel telegram --use-env
 ```
 
 The managed Gateway reads the same state-directory `.env` after restart. For
 WhatsApp, configure your allowlist and then scan the login QR code:
 
 ```bash
-aurotrone config set channels.whatsapp.dmPolicy allowlist
-aurotrone config set channels.whatsapp.allowFrom '["+15551234567"]' --strict-json
-aurotrone channels login --channel whatsapp
+max config set channels.whatsapp.dmPolicy allowlist
+max config set channels.whatsapp.allowFrom '["+15551234567"]' --strict-json
+max channels login --channel whatsapp
 ```
 
 ## 8) Run the VM headlessly
@@ -172,14 +172,14 @@ aurotrone channels login --channel whatsapp
 Stop the VM and restart without display:
 
 ```bash
-lume stop aurotrone
-lume run aurotrone --no-display
+lume stop max
+lume run max --no-display
 ```
 
-The VM runs in the background; Aurotrone's daemon keeps the gateway running. To check status:
+The VM runs in the background; Max's daemon keeps the gateway running. To check status:
 
 ```bash
-ssh youruser@192.168.64.X "aurotrone status"
+ssh youruser@192.168.64.X "max status"
 ```
 
 ## 9) Open the dashboard from your Mac
@@ -191,7 +191,7 @@ Keep the Gateway bound to the VM's loopback address. On your Mac, start an
 ssh -N -L 127.0.0.1:18789:127.0.0.1:18789 youruser@192.168.64.X
 ```
 
-In another terminal, SSH into the VM and run `aurotrone dashboard --json --browser-only`. Open
+In another terminal, SSH into the VM and run `max dashboard --json --browser-only`. Open
 its short-lived, single-use `browserUrl` in your Mac's browser to pair it. Keep
 the command output private because it can contain Gateway credentials. See
 [Dashboard](/web/dashboard) for authentication details and [Remote access](/gateway/remote)
@@ -199,16 +199,16 @@ for alternatives such as Tailscale Serve.
 
 ## Bonus: iMessage integration
 
-This is the killer feature of running on macOS. Use [iMessage](/channels/imessage) with `imsg` to add Messages to Aurotrone.
+This is the killer feature of running on macOS. Use [iMessage](/channels/imessage) with `imsg` to add Messages to Max.
 
 Inside the VM:
 
 1. Sign in to Messages.
 2. Install `imsg`.
-3. Grant Full Disk Access and Automation permission for the process running Aurotrone/`imsg`.
+3. Grant Full Disk Access and Automation permission for the process running Max/`imsg`.
 4. Verify RPC support with `imsg rpc --help`.
 
-Add to your Aurotrone config:
+Add to your Max config:
 
 ```json5
 {
@@ -229,16 +229,16 @@ Restart the gateway. Your agent can now send and receive iMessages. Full setup d
 Before customizing further, snapshot your clean state:
 
 ```bash
-lume stop aurotrone
-lume clone aurotrone aurotrone-golden
+lume stop max
+lume clone max max-golden
 ```
 
 Reset anytime:
 
 ```bash
-lume stop aurotrone && lume delete aurotrone
-lume clone aurotrone-golden aurotrone
-lume run aurotrone --no-display
+lume stop max && lume delete max
+lume clone max-golden max
+lume run max --no-display
 ```
 
 ## Running 24/7
@@ -260,9 +260,9 @@ For true always-on, consider a dedicated Mac mini or a small VPS. See [VPS hosti
 | Problem                  | Solution                                                                                |
 | ------------------------ | --------------------------------------------------------------------------------------- |
 | Cannot SSH into VM       | Check "Remote Login" is enabled in the VM's System Settings                             |
-| VM IP not showing        | Wait for VM to fully boot, run `lume get aurotrone` again                                |
+| VM IP not showing        | Wait for VM to fully boot, run `lume get max` again                                |
 | Lume command not found   | Add `~/.local/bin` to your PATH                                                         |
-| WhatsApp QR not scanning | Check that you are logged into the VM (not host) when running `aurotrone channels login` |
+| WhatsApp QR not scanning | Check that you are logged into the VM (not host) when running `max channels login` |
 
 ## Related docs
 

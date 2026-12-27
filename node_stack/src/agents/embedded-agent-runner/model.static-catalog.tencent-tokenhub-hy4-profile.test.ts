@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { createAiTransportHost, runWithAiTransportHost } from "@aurotrone/ai";
-import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { createAiTransportHost, runWithAiTransportHost } from "@max/ai";
+import { createOpenAICompletionsTransportStreamFn } from "@max/ai/transports";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { loadBundledProviderPlugin } from "../../../test/helpers/media-generation/bundled-provider-builders.js";
 import {
@@ -42,7 +42,7 @@ async function registerTencent() {
   const cfg = { plugins: { allow: ["tencent"], entries: { tencent: { enabled: true } } } };
   const metadataSnapshot = loadPluginMetadataSnapshot({
     config: cfg,
-    env: { AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve(import.meta.dirname, "../../../extensions") },
+    env: { MAX_BUNDLED_PLUGINS_DIR: path.resolve(import.meta.dirname, "../../../extensions") },
     installRecords: {},
     allowCurrent: false,
     pluginIds: ["tencent"],
@@ -115,13 +115,13 @@ it.each([
   {
     provider: "tencent-tokenhub",
     sibling: "tencent-tokenplan",
-    profileId: "aurotrone/tencent-tokenhub-hy4",
+    profileId: "max/tencent-tokenhub-hy4",
     baseUrl: "https://tokenhub.tencentmaas.com/v1",
   },
   {
     provider: "tencent-tokenplan",
     sibling: "tencent-tokenhub",
-    profileId: "aurotrone/tencent-tokenplan-hy4",
+    profileId: "max/tencent-tokenplan-hy4",
     baseUrl: "https://api.lkeap.cloud.tencent.com/plan/v3",
   },
 ])(
@@ -166,7 +166,7 @@ it.each([
       const candidate = prepareCandidateModelProfile({
         provider,
         modelId: row.id,
-        runtime: "aurotrone",
+        runtime: "max",
       });
       expect(candidate.modelProfile.resolved.profileId).not.toBe(profileId);
     }
@@ -187,10 +187,10 @@ it.each([
       );
       const [peerSource] = captureProfileDefaultSources([peer.compat]);
       expect(peer.compat?.defaultThinkingLevel).toBe("high");
-      const siblingId = `aurotrone/${sibling}-hy4`;
+      const siblingId = `max/${sibling}-hy4`;
       expect(peerSource?.profileId).toBe(siblingId);
       const identity = { provider, modelId, wireModelId: model.id };
-      const candidate = { ...identity, runtime: "aurotrone" };
+      const candidate = { ...identity, runtime: "max" };
       const siblingProfile = prepareCandidateModelProfile({ ...candidate, provider: sibling });
       expect(siblingProfile.modelProfile.resolved.profileId).toBe(siblingId);
       for (const row of [expectDefined(cold(identity), modelId), staticRow, model]) {
@@ -219,7 +219,7 @@ it.each([
         origins: { "/behavior/chat/defaults/reasoning/level": { profileId, inherited: false } },
       });
       const alternate = prepareThinkingProfileFixture({ ...identity, level: "off" });
-      const startup = { provider, modelId, model, agentRuntime: "aurotrone" };
+      const startup = { provider, modelId, model, agentRuntime: "max" };
       expect(resolveInitialThinkLevel(startup)).toBe("medium");
       expect(resolveInitialThinkLevel({ ...startup, preparedModelProfile: prepared })).toBe(
         "medium",

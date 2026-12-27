@@ -66,7 +66,7 @@ vi.mock("../../packages/gateway-client/src/event-loop-ready.js", () => ({
   }),
 }));
 
-const authEnvKeys = ["AUROTRONE_GATEWAY_TOKEN", "AUROTRONE_GATEWAY_PASSWORD"];
+const authEnvKeys = ["MAX_GATEWAY_TOKEN", "MAX_GATEWAY_PASSWORD"];
 let envSnapshot: ReturnType<typeof captureEnv>;
 
 beforeEach(() => {
@@ -100,14 +100,14 @@ it.each<{
   {
     label: "explicit target token ignores an unrelated ambient password",
     options: { config: undefined },
-    env: { AUROTRONE_GATEWAY_PASSWORD: "inactive-password" },
+    env: { MAX_GATEWAY_PASSWORD: "inactive-password" },
     scopes: ["operator.admin"],
     deviceIdentity: null,
   },
   {
     label: "explicit target password ignores an unrelated ambient token",
     options: { config: undefined, token: undefined, password: "explicit-password" },
-    env: { AUROTRONE_GATEWAY_TOKEN: "inactive-token" },
+    env: { MAX_GATEWAY_TOKEN: "inactive-token" },
     scopes: ["operator.admin"],
     deviceIdentity: null,
   },

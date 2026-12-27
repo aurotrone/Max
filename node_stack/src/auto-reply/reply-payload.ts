@@ -1,9 +1,9 @@
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalString,
   readNonBlankString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { FailoverReason } from "../agents/failover/signal.js";
 import type { ProgressContinuationCapability } from "../channels/progress-continuation.js";
 import type { ReplyToMode } from "../config/types.base.js";
@@ -70,7 +70,7 @@ export function readAskUserQuestionId(
   return typeof questionId === "string" && questionId ? questionId : undefined;
 }
 
-const PAIRING_QR_REPLY_CHANNEL_DATA_KEY = "aurotronePairingQr";
+const PAIRING_QR_REPLY_CHANNEL_DATA_KEY = "maxPairingQr";
 
 type PairingQrReplyChannelData = {
   setupCode: string;
@@ -92,7 +92,7 @@ export function readPairingQrReplyChannelData(
 export const FAST_MODE_AUTO_PROGRESS_KIND = "fast-mode-auto";
 
 export function isFastModeAutoProgressPayload(payload: Pick<ReplyPayload, "channelData">): boolean {
-  return payload.channelData?.aurotroneProgressKind === FAST_MODE_AUTO_PROGRESS_KIND;
+  return payload.channelData?.maxProgressKind === FAST_MODE_AUTO_PROGRESS_KIND;
 }
 
 export type ReplyDeliveryContext = {
@@ -325,7 +325,7 @@ export type ReplyPayloadMetadata = {
 };
 
 const replyPayloadMetadata = resolveGlobalSingleton(
-  Symbol.for("aurotrone.replyPayloadMetadata"),
+  Symbol.for("max.replyPayloadMetadata"),
   () => new WeakMap<object, ReplyPayloadMetadata>(),
 );
 

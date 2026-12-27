@@ -2,7 +2,7 @@ import type {
   MigrationPlan,
   MigrationProviderContext,
   MigrationProviderPlugin,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 
 export function buildHermesMigrationProvider(
   params: {

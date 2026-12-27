@@ -14,10 +14,10 @@ describe("resolveRepoRoot", () => {
   });
 
   it("resolves an unpacked workspace without git metadata", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "aurotrone-repo-root-"));
+    const root = mkdtempSync(path.join(tmpdir(), "max-repo-root-"));
     try {
       mkdirSync(path.join(root, "scripts", "nested"), { recursive: true });
-      writeFileSync(path.join(root, "package.json"), '{"name":"aurotrone"}\n');
+      writeFileSync(path.join(root, "package.json"), '{"name":"max"}\n');
       writeFileSync(path.join(root, "pnpm-workspace.yaml"), "packages: []\n");
 
       expect(

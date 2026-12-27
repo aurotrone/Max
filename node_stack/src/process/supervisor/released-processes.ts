@@ -1,4 +1,4 @@
-import { readProcessIdentity, isSupported } from "@aurotrone/proc-safe/identity";
+import { readProcessIdentity, isSupported } from "@max/proc-safe/identity";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import { createLazyRuntimeModule } from "../../shared/lazy-runtime.js";
 import { isPidDefinitelyDead, isPidDefinitelyDeadAsync } from "../../shared/pid-alive.js";
@@ -24,7 +24,7 @@ const state = resolveGlobalSingleton<{
   adopted: Set<AdoptedProcess>;
   reaping: Promise<void> | undefined;
   reaper: NodeJS.Timeout | undefined;
-}>(Symbol.for("aurotrone.adoptedProcesses"), () => ({
+}>(Symbol.for("max.adoptedProcesses"), () => ({
   adopted: new Set<AdoptedProcess>(),
   reaping: undefined,
   reaper: undefined,

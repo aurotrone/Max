@@ -1,11 +1,11 @@
-import * as modelCatalogRefs from "@aurotrone/model-catalog-core/model-catalog-refs";
+import * as modelCatalogRefs from "@max/model-catalog-core/model-catalog-refs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import {
@@ -13,7 +13,7 @@ import {
   resolveModelRuntimePolicy as resolveModelRuntimePolicyBase,
 } from "./model-runtime-policy.js";
 
-function agentModels(runtimes: Record<string, string>): AurotroneConfig {
+function agentModels(runtimes: Record<string, string>): MaxConfig {
   return {
     agents: {
       defaults: {
@@ -39,11 +39,11 @@ const modelPolicy = (id: string, matchedProvider?: string) => ({
 });
 
 describe("model route intent", () => {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       entries: {
         assistant: {},
-        billing: { models: { "openai/gpt-5.4-mini": { agentRuntime: { id: "aurotrone" } } } },
+        billing: { models: { "openai/gpt-5.4-mini": { agentRuntime: { id: "max" } } } },
       },
       defaults: {
         model: "openai/gpt-5.5",
@@ -67,11 +67,11 @@ describe("model route intent", () => {
         modelId: "gpt-5.4-mini",
         agentId: "billing",
       }),
-    ).toEqual({ runtimeId: "aurotrone", source: "explicit" });
+    ).toEqual({ runtimeId: "max", source: "explicit" });
   });
 
   it.each([false, true])("inherits native runtime and billing policy (ACP=%s)", (acp) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...config,
       auth: {
         profiles: {
@@ -128,7 +128,7 @@ const createModelConfig = (
   agentRuntime: { id: agentRuntimeId },
 });
 
-function providerConfig(provider: string, value: ModelProviderConfig): AurotroneConfig {
+function providerConfig(provider: string, value: ModelProviderConfig): MaxConfig {
   return { models: { providers: { [provider]: value } } };
 }
 
@@ -154,7 +154,7 @@ describe("resolveModelRuntimePolicy", () => {
           { agentRuntime: { id: "first-runtime" } },
         ]),
       );
-      const prepare = (config: AurotroneConfig) => {
+      const prepare = (config: MaxConfig) => {
         if (owner === "immutable") {
           return freezeJsonSnapshot(config);
         }
@@ -162,7 +162,7 @@ describe("resolveModelRuntimePolicy", () => {
         return config;
       };
       const config = prepare({ agents: { defaults: { models } } });
-      const resolve = (captured: AurotroneConfig, modelId = "model-23") =>
+      const resolve = (captured: MaxConfig, modelId = "model-23") =>
         resolveModelRuntimePolicyBase({ config: captured, provider: "fixture", modelId });
       using parse = vi.spyOn(modelCatalogRefs, "parseModelCatalogRef");
       for (const modelId of ["model-23", "model-0", "model-12"]) {
@@ -187,7 +187,7 @@ describe("resolveModelRuntimePolicy", () => {
       expect(resolve(prepare(replacement))).toEqual(modelPolicy("next-runtime", "fixture"));
 
       const mutablePolicy = { id: "mutable-runtime" };
-      const mutable: AurotroneConfig = {
+      const mutable: MaxConfig = {
         agents: { defaults: { models: { "fixture/model-23": { agentRuntime: mutablePolicy } } } },
       };
       expect(resolve(mutable).policy?.id).toBe("mutable-runtime");
@@ -220,7 +220,7 @@ describe("resolveModelRuntimePolicy", () => {
 
   it("bounds reference parsing when resolving a large provider catalog", () => {
     const models = Array.from({ length: 500 }, (_, index) =>
-      createModelConfig("aurotrone", `ollama/org/model-${String(index).padStart(4, "0")}`),
+      createModelConfig("max", `ollama/org/model-${String(index).padStart(4, "0")}`),
     );
     const config = providerConfig("ollama", { baseUrl: "http://127.0.0.1:11434", models });
     using parse = vi.spyOn(modelCatalogRefs, "parseModelCatalogRef");
@@ -232,29 +232,29 @@ describe("resolveModelRuntimePolicy", () => {
           provider: "ollama",
           modelId: model.id.slice("ollama/".length),
         }),
-      ).toEqual(modelPolicy("aurotrone"));
+      ).toEqual(modelPolicy("max"));
     }
 
     expect(parse.mock.calls.length).toBeLessThanOrEqual(models.length * 2);
   });
 
   it.each([
-    ["unset gate", undefined, "aurotrone", { policy: { id: "codex" }, source: "provider" }],
+    ["unset gate", undefined, "max", { policy: { id: "codex" }, source: "provider" }],
     [
       "enabled gate",
       "1",
-      "aurotrone",
-      { policy: { id: "aurotrone" }, source: "model", forcedByEnvironment: true },
+      "max",
+      { policy: { id: "max" }, source: "model", forcedByEnvironment: true },
     ],
     ["invalid override", "1", "bogus", { policy: { id: "codex" }, source: "provider" }],
   ] as const)("gates the private QA runtime override: %s", (_name, gate, runtime, expected) => {
-    vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", gate);
-    vi.stubEnv("AUROTRONE_QA_FORCE_RUNTIME", runtime);
+    vi.stubEnv("MAX_BUILD_PRIVATE_QA", gate);
+    vi.stubEnv("MAX_QA_FORCE_RUNTIME", runtime);
     expectPolicy({ config: qaConfig(), provider: "openai", modelId: "gpt-5.5" }, expected);
   });
 
   it.each(["qwen-local", undefined])("honors provider wildcard policies (model=%s)", (modelId) => {
-    const config = agentModels({ "vllm/*": "aurotrone" });
+    const config = agentModels({ "vllm/*": "max" });
     if (modelId) {
       config.agents = {
         ...config.agents,
@@ -262,12 +262,12 @@ describe("resolveModelRuntimePolicy", () => {
         entries: { ops: {}, research: {} },
       };
     }
-    expectPolicy({ config, provider: "vllm", modelId }, modelPolicy("aurotrone", "vllm"));
+    expectPolicy({ config, provider: "vllm", modelId }, modelPolicy("max", "vllm"));
   });
 
   it("prefers exact provider model runtime policy over agent provider wildcards", () => {
-    const config: AurotroneConfig = {
-      ...agentModels({ "vllm/*": "aurotrone" }),
+    const config: MaxConfig = {
+      ...agentModels({ "vllm/*": "max" }),
       ...providerConfig("vllm", {
         baseUrl: "http://127.0.0.1:11434/v1",
         models: [createModelConfig("codex")],
@@ -280,7 +280,7 @@ describe("resolveModelRuntimePolicy", () => {
     const config = providerConfig("vllm", {
       baseUrl: "http://127.0.0.1:11434/v1",
       models: [
-        createModelConfig("aurotrone", "other/qwen-local"),
+        createModelConfig("max", "other/qwen-local"),
         createModelConfig("codex", " vllm/qwen-local "),
       ],
     });
@@ -292,12 +292,12 @@ describe("resolveModelRuntimePolicy", () => {
     const config = providerConfig("openrouter", {
       baseUrl: "https://openrouter.ai/api/v1",
       agentRuntime: { id: "codex" },
-      models: [createModelConfig("aurotrone", "anthropic/claude-opus-4.6")],
+      models: [createModelConfig("max", "anthropic/claude-opus-4.6")],
     });
 
     expectPolicy(
       { config, provider: "", modelId: "openrouter/anthropic/claude-opus-4.6" },
-      modelPolicy("aurotrone", "openrouter"),
+      modelPolicy("max", "openrouter"),
     );
   });
 
@@ -323,7 +323,7 @@ describe("resolveModelRuntimePolicy", () => {
 
   it("prefers provider-qualified agent entries over bare entries for inferred providers", () => {
     const config = agentModels({
-      "claude-opus-4-7": "aurotrone",
+      "claude-opus-4-7": "max",
       "anthropic/claude-opus-4-7": "claude-cli",
     });
     expectPolicy(
@@ -358,28 +358,28 @@ describe("resolveModelRuntimePolicy", () => {
           ops: {},
           research: {
             models: {
-              "vllm/qwen-local": { agentRuntime: { id: "aurotrone" } },
+              "vllm/qwen-local": { agentRuntime: { id: "max" } },
             },
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     const params = { config, provider: "vllm", modelId: "qwen-local", sessionKey: "global" };
-    expectPolicy(params, modelPolicy("aurotrone", "vllm"));
+    expectPolicy(params, modelPolicy("max", "vllm"));
     expect(() => resolveModelRuntimePolicy({ ...params, agentId: "ops" })).toThrow(
       /belongs to "research"/,
     );
   });
 
   it("uses a prepared stored-row owner for openai/* without re-admitting global", () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       session: { store: "/synthetic/shared.sqlite" },
       agents: {
         ownership: "explicit",
         defaults: { sessionStore: { agentId: "ops" } },
         entries: {
-          main: { models: { "openai/*": { agentRuntime: { id: "aurotrone" } } } },
+          main: { models: { "openai/*": { agentRuntime: { id: "max" } } } },
           ops: { models: { "openai/*": { agentRuntime: { id: "codex" } } } },
         },
       },
@@ -392,7 +392,7 @@ describe("resolveModelRuntimePolicy", () => {
         sessionKey: "global",
         agentScope: { kind: "prepared", agentId: "main" },
       }),
-    ).toEqual(modelPolicy("aurotrone", "openai"));
+    ).toEqual(modelPolicy("max", "openai"));
   });
 
   it("fails closed for duplicate provider-prefixed bare-model policies", () => {

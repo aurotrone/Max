@@ -19,7 +19,7 @@ export const PluginRuntimeExecutionFrame: {
   ): PluginRuntimeExecutionFrame;
   readonly prototype: PluginRuntimeExecutionFrame;
 } = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginRuntimeExecutionFrame"),
+  Symbol.for("max.pluginRuntimeExecutionFrame"),
   () =>
     class RuntimeFrame extends InvocationFrame {
       constructor(

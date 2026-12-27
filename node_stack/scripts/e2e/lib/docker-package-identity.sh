@@ -29,7 +29,7 @@ read_bun_proof() {
   local field="$1"
   docker exec "$BUN_PROOF_CONTAINER" node -e '
 const fs = require("node:fs");
-const proof = JSON.parse(fs.readFileSync("/tmp/aurotrone-bun-proof.json", "utf8"));
+const proof = JSON.parse(fs.readFileSync("/tmp/max-bun-proof.json", "utf8"));
 const value = proof[process.argv[1]];
 if (typeof value !== "string" || value.length === 0) {
   throw new Error(`missing Bun proof field ${process.argv[1]}`);
@@ -49,18 +49,18 @@ process.stdout.write(manifest.version);
 '
 )"
 
-NPM_PACKAGE_ROOT="/usr/local/lib/node_modules/aurotrone"
-PNPM_PACKAGE_ROOT="$(docker exec "$PNPM_PROOF_CONTAINER" cat /tmp/aurotrone-package-root | tr -d '\r\n')"
+NPM_PACKAGE_ROOT="/usr/local/lib/node_modules/max"
+PNPM_PACKAGE_ROOT="$(docker exec "$PNPM_PROOF_CONTAINER" cat /tmp/max-package-root | tr -d '\r\n')"
 BUN_PACKAGE_ROOT="$(read_bun_proof installedPackageRoot)"
 
 NPM_PACKAGE_VERSION="$(read_manifest_version "$NPM_PROOF_CONTAINER" "$NPM_PACKAGE_ROOT/package.json")"
 PNPM_PACKAGE_VERSION="$(read_manifest_version "$PNPM_PROOF_CONTAINER" "$PNPM_PACKAGE_ROOT/package.json")"
 BUN_PACKAGE_VERSION="$(read_bun_proof installedPackageVersion)"
 
-NPM_INSTALLED_VERSION="$(docker exec "$NPM_PROOF_CONTAINER" cat /tmp/aurotrone-version | tr -d '\r\n')"
-PNPM_INSTALLED_VERSION="$(docker exec "$PNPM_PROOF_CONTAINER" cat /tmp/aurotrone-version | tr -d '\r\n')"
-BUN_INSTALLED_VERSION="$(read_bun_proof aurotroneVersion)"
-BUN_AUROTRONE_PATH="$(read_bun_proof aurotronePath)"
+NPM_INSTALLED_VERSION="$(docker exec "$NPM_PROOF_CONTAINER" cat /tmp/max-version | tr -d '\r\n')"
+PNPM_INSTALLED_VERSION="$(docker exec "$PNPM_PROOF_CONTAINER" cat /tmp/max-version | tr -d '\r\n')"
+BUN_INSTALLED_VERSION="$(read_bun_proof maxVersion)"
+BUN_MAX_PATH="$(read_bun_proof maxPath)"
 
 MANAGERS=(npm pnpm bun)
 MANIFEST_VERSIONS=("$NPM_PACKAGE_VERSION" "$PNPM_PACKAGE_VERSION" "$BUN_PACKAGE_VERSION")
@@ -75,7 +75,7 @@ for index in "${!MANAGERS[@]}"; do
     echo "[$manager] installed manifest version '$manifest_version' != artifact '$EXPECTED_PACKAGE_VERSION'" >&2
     exit 1
   fi
-  parsed_version="$(extract_aurotrone_semver "$cli_output")"
+  parsed_version="$(extract_max_semver "$cli_output")"
   if [[ "$parsed_version" != "$EXPECTED_PACKAGE_VERSION" ]]; then
     echo "[$manager] CLI output parses to '${parsed_version:-<unparseable>}' (raw: '$cli_output'), expected artifact '$EXPECTED_PACKAGE_VERSION'" >&2
     exit 1
@@ -86,7 +86,7 @@ done
 
 
 MUSL_FS_SAFE_NATIVE_OUTCOME="passed"
-if [[ "${AUROTRONE_FS_SAFE_NATIVE_CONTRACT:-required}" == "not-applicable" ]]; then
+if [[ "${MAX_FS_SAFE_NATIVE_CONTRACT:-required}" == "not-applicable" ]]; then
   MUSL_FS_SAFE_NATIVE_OUTCOME="not-applicable"
 fi
 
@@ -101,21 +101,21 @@ node --import tsx "$ROOT_DIR/scripts/e2e/lib/docker-artifact-proof/write-identit
   --container "musl=$MUSL_PROOF_CONTAINER" \
   --detail "npm:installedPackageRoot=$NPM_PACKAGE_ROOT" \
   --detail "npm:installedPackageVersion=$NPM_PACKAGE_VERSION" \
-  --detail "npm:aurotroneVersion=$NPM_INSTALLED_VERSION" \
+  --detail "npm:maxVersion=$NPM_INSTALLED_VERSION" \
   --detail "npm:parsedOpenauroVersion=${PARSED_VERSIONS[0]}" \
-  --detail "npm:aurotronePath=/usr/local/bin/aurotrone" \
+  --detail "npm:maxPath=/usr/local/bin/max" \
   --detail "npm:helpCommand=passed" \
   --detail "npm:nonRootExecution=passed" \
   --detail "musl:fsSafeNative=$MUSL_FS_SAFE_NATIVE_OUTCOME" \
   --detail "pnpm:installedPackageRoot=$PNPM_PACKAGE_ROOT" \
   --detail "pnpm:installedPackageVersion=$PNPM_PACKAGE_VERSION" \
-  --detail "pnpm:aurotroneVersion=$PNPM_INSTALLED_VERSION" \
+  --detail "pnpm:maxVersion=$PNPM_INSTALLED_VERSION" \
   --detail "pnpm:parsedOpenauroVersion=${PARSED_VERSIONS[1]}" \
-  --detail "pnpm:aurotronePath=/tmp/pnpm-home/bin/aurotrone" \
+  --detail "pnpm:maxPath=/tmp/pnpm-home/bin/max" \
   --detail "pnpm:helpCommand=passed" \
   --detail "bun:installedPackageRoot=$BUN_PACKAGE_ROOT" \
   --detail "bun:installedPackageVersion=$BUN_PACKAGE_VERSION" \
-  --detail "bun:aurotroneVersion=$BUN_INSTALLED_VERSION" \
+  --detail "bun:maxVersion=$BUN_INSTALLED_VERSION" \
   --detail "bun:parsedOpenauroVersion=${PARSED_VERSIONS[2]}" \
-  --detail "bun:aurotronePath=$BUN_AUROTRONE_PATH" \
+  --detail "bun:maxPath=$BUN_MAX_PATH" \
   --detail "bun:helpCommand=passed"

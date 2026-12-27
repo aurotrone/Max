@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
@@ -63,7 +63,7 @@ for (const event of ["SIGTERM", "SIGINT"]) process.on(event, shutdown);
 `;
 
 it("discovers an installed Agent Plugins bundle and executes its real stdio tool", async () => {
-  const stateDir = tempDirs.make("aurotrone-agent-bundle-runtime-");
+  const stateDir = tempDirs.make("max-agent-bundle-runtime-");
   const pluginId = "agent-bundle-probe";
   const pluginRoot = path.join(stateDir, "extensions", pluginId);
   const workspaceDir = path.join(stateDir, "workspace");
@@ -90,7 +90,7 @@ it("discovers an installed Agent Plugins bundle and executes its real stdio tool
     },
   });
 
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     plugins: { entries: { [pluginId]: { enabled: true } } },
   };
   const createRuntime = (sessionId: string, runtimeConfig = cfg) =>
@@ -102,11 +102,11 @@ it("discovers an installed Agent Plugins bundle and executes its real stdio tool
     });
   await withEnvAsync(
     {
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_CONFIG_PATH: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+      MAX_STATE_DIR: stateDir,
+      MAX_HOME: undefined,
+      MAX_CONFIG_PATH: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
     },
     async () => {
       clearPluginMetadataLifecycleCaches();

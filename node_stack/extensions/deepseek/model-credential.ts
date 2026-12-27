@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeProviderId } from "aurotrone/plugin-sdk/provider-model-shared";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeProviderId } from "max/plugin-sdk/provider-model-shared";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const DEEPSEEK_API_ORIGIN = new URL(manifest.modelCatalog.providers.deepseek.baseUrl).origin;
 
@@ -17,7 +17,7 @@ export function isDeepSeekApiUrl(value: string | undefined): boolean {
   return url.origin === DEEPSEEK_API_ORIGIN;
 }
 
-export function resolveDeepSeekModelKeyFallback(config?: AurotroneConfig) {
+export function resolveDeepSeekModelKeyFallback(config?: MaxConfig) {
   const value = config?.models?.providers?.deepseek?.apiKey;
   if (value === undefined) {
     return undefined;

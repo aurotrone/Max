@@ -19,9 +19,9 @@ import * as execOutput from "../../process/exec-output.js";
 import * as commandRunner from "../../process/exec-runner.js";
 import { SpawnBrokerError } from "../../process/spawn-broker/protocol.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import * as allocation from "./allocation.js";
 import {
@@ -170,7 +170,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     const parent = path.join(stateDir, "worktrees", "fingerprint");
     for (const suffix of suffixes) {
       await fs.mkdir(
-        path.join(parent, `.aurotrone-removing-01234567-89ab-4def-8abc-0123456789a${suffix}`),
+        path.join(parent, `.max-removing-01234567-89ab-4def-8abc-0123456789a${suffix}`),
         { recursive: true },
       );
     }
@@ -178,18 +178,18 @@ describe("ManagedWorktreeService garbage collection", () => {
   }
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-worktree-gc-"));
+    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "max-worktree-gc-"));
     repo = await initializeRepository(root);
     stateDir = path.join(root, "state");
-    env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    env = { ...process.env, MAX_STATE_DIR: stateDir };
     now = Date.now();
     setRuntimeConfigSnapshot({});
     service = new ManagedWorktreeService({ env });
   });
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     await fs.rm(root, { recursive: true, force: true });
   });
@@ -205,10 +205,10 @@ describe("ManagedWorktreeService garbage collection", () => {
       expect((await service.gc()).orphansDeleted).toBe(1);
       expect(acquire.mock.calls.length).toBe(1);
       await expect(fs.stat(orphan)).rejects.toMatchObject({ code: "ENOENT" });
-      await git(repo, "branch", "aurotrone/later-orphan");
+      await git(repo, "branch", "max/later-orphan");
       expect((await service.gc()).failedCount).toBe(0);
       expect(acquire.mock.calls.length).toBe(1);
-      expect(await git(repo, "branch", "--list", "aurotrone/later-orphan")).toBe("");
+      expect(await git(repo, "branch", "--list", "max/later-orphan")).toBe("");
       expect(await fs.readFile(path.join(registered.path, "README.md"), "utf8")).toBe("base\n");
     } finally {
       acquire.mockRestore();
@@ -264,7 +264,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     let started = 0;
     let stopping = false;
 
-    const warnings = createWarnLogCapture("aurotrone-orphan-suspend");
+    const warnings = createWarnLogCapture("max-orphan-suspend");
     await expect(
       service.gc({
         beforeArtifactRemoval: () => {
@@ -344,7 +344,7 @@ describe("ManagedWorktreeService garbage collection", () => {
         .map((line) => line.slice("worktree ".length));
     expect(await registrations()).toEqual(expect.arrayContaining([held.path, idle.path]));
     const ordinary = await materializeRunOwnedFixture("ordinary-backlog", "workboard");
-    await git(repo, "worktree", "lock", "--reason", "aurotrone pid=999999", ordinary.path);
+    await git(repo, "worktree", "lock", "--reason", "max pid=999999", ordinary.path);
     await ageForCollection(ordinary.id);
     const waitingGate = createEnteredGate();
     const beforeTemplateRemoval = vi.fn(async () => {});
@@ -619,7 +619,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     const manual = await materializeDownstreamFixture("manual-idle");
     const created = await materializeRunOwnedFixture("idle-dead", "workboard");
     const fresh = await materializeRunOwnedFixture("recent", "workboard");
-    await git(repo, "worktree", "lock", "--reason", "aurotrone pid=999999", created.path);
+    await git(repo, "worktree", "lock", "--reason", "max pid=999999", created.path);
     for (const record of [manual, created]) {
       await ageForCollection(record.id);
     }
@@ -638,7 +638,7 @@ describe("ManagedWorktreeService garbage collection", () => {
 
   it("keeps a broken scratch clone inside a session checkout from failing cleanup or blocking eviction", async () => {
     const parent = await materializeRunOwnedFixture("scratch-parent", "session");
-    const scratch = path.join(parent.path, ".aurotrone", "tmp", "repos", "aurotroneorg");
+    const scratch = path.join(parent.path, ".max", "tmp", "repos", "maxorg");
     await fs.mkdir(scratch, { recursive: true });
     await git(scratch, "init", "-q");
     const child = path.join(root, "scratch-child");
@@ -650,7 +650,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       ownerId: undefined,
       repoRoot: scratch,
       path: child,
-      branch: "aurotrone/scratch-child",
+      branch: "max/scratch-child",
     });
     await fs.rm(path.join(scratch, ".git"), { recursive: true, force: true });
     await fs.writeFile(path.join(scratch, ".git"), "gitdir: missing\n");
@@ -891,7 +891,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       .spyOn(commandRunner, "runCommandWithTimeout")
       .mockImplementation(async (argv, options) => {
         const target = argv.at(-1)!;
-        if (path.basename(target).startsWith(`.aurotrone-removing-${removed.id}.`)) {
+        if (path.basename(target).startsWith(`.max-removing-${removed.id}.`)) {
           await fs.unlink(path.join(target, "README.md"));
           interrupted.resolve(target);
           return {
@@ -912,7 +912,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     const retired = (id = "") =>
       path.join(
         parent,
-        `.aurotrone-removing-${id ? `${id}.` : ""}01234567-89ab-4def-8abc-0123456789ab`,
+        `.max-removing-${id ? `${id}.` : ""}01234567-89ab-4def-8abc-0123456789ab`,
       );
     const claimed = path.join(parent, "new-claim");
     expect(await fs.readFile(path.join(leftover, "unsaved.txt"), "utf8")).toBe("recover me");
@@ -920,7 +920,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       await fs.mkdir(directory);
       await fs.writeFile(path.join(directory, "payload"), "keep until verified");
     }
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const restarted = new ManagedWorktreeService({ env });
     const allocate = allocation.withWorktreeAllocationLease;
     let changes = 0;
@@ -933,7 +933,7 @@ describe("ManagedWorktreeService garbage collection", () => {
             ...live,
             id: "claim",
             path: claimed,
-            branch: "aurotrone/claim",
+            branch: "max/claim",
           });
         }
         return allocate(params, run);
@@ -959,7 +959,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       const live = await materializeDownstreamFixture("still-live");
       const retired = path.join(
         path.dirname(record.path),
-        `.aurotrone-removing-${record.id}.01234567-89ab-4def-8abc-0123456789ab`,
+        `.max-removing-${record.id}.01234567-89ab-4def-8abc-0123456789ab`,
       );
       const marker = await fs.readFile(path.join(record.path, ".git"));
       await git(repo, "worktree", "remove", "--force", "--", record.path);
@@ -981,7 +981,7 @@ describe("ManagedWorktreeService garbage collection", () => {
                 ...live,
                 id: "new-owner",
                 path: retired,
-                branch: "aurotrone/new-owner",
+                branch: "max/new-owner",
               });
             } else {
               await updateRegistryWorktree(env, record.id, { removedAt: undefined });
@@ -1011,7 +1011,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       const record = await materializeRegisteredFixture("registered");
       const retired = path.join(
         path.dirname(record.path),
-        `.aurotrone-removing-${record.id}.01234567-89ab-4def-8abc-0123456789ab`,
+        `.max-removing-${record.id}.01234567-89ab-4def-8abc-0123456789ab`,
       );
       if (state === "registered") {
         await git(repo, "worktree", "move", record.path, retired);
@@ -1063,7 +1063,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       stateDir,
       "worktrees",
       "fingerprint",
-      ".aurotrone-removing-expired.01234567-89ab-4def-8abc-0123456789ab",
+      ".max-removing-expired.01234567-89ab-4def-8abc-0123456789ab",
     );
     await fs.mkdir(retired, { recursive: true });
     await fs.writeFile(path.join(retired, "edits"), "unverified");
@@ -1109,7 +1109,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     await updateRegistryWorktree(env, created.id, { removedAt: now - SNAPSHOT_RETENTION_MS - 1 });
     const retired = path.join(
       path.dirname(created.path),
-      `.aurotrone-removing-${created.id}.01234567-89ab-4def-8abc-0123456789ab`,
+      `.max-removing-${created.id}.01234567-89ab-4def-8abc-0123456789ab`,
     );
     await fs.mkdir(retired, { recursive: true });
     await fs.writeFile(path.join(retired, "edits"), "saved edit");
@@ -1121,11 +1121,11 @@ describe("ManagedWorktreeService garbage collection", () => {
     expect(getRegistryWorktree(env, other.id)).toBeUndefined();
     expect(stopped).toMatchObject({ failedCount: 1, orphansDeleted: 0, snapshotsPruned: 1 });
     expect(stopped.retiredCheckoutPaths).toEqual([
-      expect.stringContaining(`.aurotrone-removing-${created.id}.`),
+      expect.stringContaining(`.max-removing-${created.id}.`),
     ]);
     expect(getRegistryWorktree(env, created.id)?.snapshotRef).toBe(removed.snapshotRef);
     expect(await git(repo, "show", `${removed.snapshotRef}:edits`)).toBe("saved edit");
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const restarted = new ManagedWorktreeService({ env });
     expect(await restarted.gc()).toMatchObject({
       orphansDeleted: 1,
@@ -1144,7 +1144,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       beforeOrphanRemoval: async () => {
         if (!finished) {
           const sibling = (await fs.readdir(parent)).find((name) =>
-            name.startsWith(".aurotrone-removing-"),
+            name.startsWith(".max-removing-"),
           );
           await fs.rmdir(path.join(parent, sibling!));
           finished = true;
@@ -1165,7 +1165,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     const parent = path.dirname(restoring.path);
     const retired = path.join(
       parent,
-      `.aurotrone-removing-${restoring.id}.01234567-89ab-4def-8abc-0123456789ab`,
+      `.max-removing-${restoring.id}.01234567-89ab-4def-8abc-0123456789ab`,
     );
     await fs.mkdir(retired);
     await fs.writeFile(path.join(retired, "payload"), "pending restore");
@@ -1276,7 +1276,7 @@ describe("ManagedWorktreeService garbage collection", () => {
   it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     "removes read-only orphan dependencies without changing symlink targets or hardlinked files",
     async () => {
-      const orphan = path.join(stateDir, "worktrees", "fingerprint", ".aurotrone-removing-fixture");
+      const orphan = path.join(stateDir, "worktrees", "fingerprint", ".max-removing-fixture");
       const dependency = path.join(orphan, "node_modules", ".pnpm", "package", "nested");
       const outside = path.join(root, "outside");
       const sharedFile = path.join(outside, "shared.txt");
@@ -1307,7 +1307,7 @@ describe("ManagedWorktreeService garbage collection", () => {
 
   it("retries retired checkout deletion after the spawn broker recovers", async () => {
     const fingerprint = path.join(stateDir, "worktrees", "fingerprint");
-    const name = ".aurotrone-removing-01234567-89ab-4def-8abc-0123456789ab";
+    const name = ".max-removing-01234567-89ab-4def-8abc-0123456789ab";
     const retired = path.join(fingerprint, name);
     const rollback = path.join(fingerprint, name.replace(/b$/, "c"));
     await fs.mkdir(retired, { recursive: true });
@@ -1341,7 +1341,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     for (const suffix of ["a", "b"]) {
       const retired = path.join(
         parent,
-        `.aurotrone-removing-01234567-89ab-4def-8abc-0123456789a${suffix}`,
+        `.max-removing-01234567-89ab-4def-8abc-0123456789a${suffix}`,
       );
       await fs.mkdir(retired);
 
@@ -1357,7 +1357,7 @@ describe("ManagedWorktreeService garbage collection", () => {
   it("resumes beyond a protected checkout when the preceding sweep ran out of time", async () => {
     const parent = path.join(stateDir, "worktrees", "fingerprint");
     const names = ["a", "b"].map(
-      (suffix) => `.aurotrone-removing-01234567-89ab-4def-8abc-0123456789a${suffix}`,
+      (suffix) => `.max-removing-01234567-89ab-4def-8abc-0123456789a${suffix}`,
     );
     await Promise.all(names.map((name) => fs.mkdir(path.join(parent, name), { recursive: true })));
     await fs.writeFile(path.join(parent, names[0]!, ".git"), "protected");
@@ -1402,7 +1402,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       await fs.mkdir(stateDir);
       const alias = path.join(root, "alias");
       await fs.symlink(stateDir, alias, process.platform === "win32" ? "junction" : "dir");
-      env.AUROTRONE_STATE_DIR = alias;
+      env.MAX_STATE_DIR = alias;
     }
     const getConfig = () => ({ worktreeRoot });
     const initial = new ManagedWorktreeService({ env, getConfig });
@@ -1418,7 +1418,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       using worker = vi.spyOn(commandRunner, "runCommandWithTimeout");
       worker.mockImplementation(async (argv, options) => {
         const target = argv.at(-1)!;
-        if (!target.startsWith(path.join(parent, `.aurotrone-removing-${record.id}.`))) {
+        if (!target.startsWith(path.join(parent, `.max-removing-${record.id}.`))) {
           return run(argv, options);
         }
         retired = target;
@@ -1436,7 +1436,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     expect(retired).toBeDefined();
     const unrelated = path.join(
       parent,
-      `.aurotrone-removing-${record.id}.01234567-89ab-4def-8abc-0123456789ab`,
+      `.max-removing-${record.id}.01234567-89ab-4def-8abc-0123456789ab`,
     );
     if (layout !== "symlink") {
       worktreeRoot = brokenDefault ? path.join(stateDir, "worktrees") : ancestor;
@@ -1503,7 +1503,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     const record = await materializeRegisteredFixture("interrupted");
     const retired = path.join(
       path.dirname(record.path),
-      `.aurotrone-removing-${record.id}.01234567-89ab-4def-8abc-0123456789ab`,
+      `.max-removing-${record.id}.01234567-89ab-4def-8abc-0123456789ab`,
     );
     const marker = await fs.readFile(path.join(record.path, ".git"));
     await fs.rename(record.path, retired);
@@ -1526,7 +1526,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     expect(interrupted).toMatchObject({ orphansRetired: 1, orphansDeleted: 0 });
     const parent = path.dirname(record.path);
     const [claimed] = await fs.readdir(parent);
-    expect(claimed).toMatch(new RegExp(`^\\.aurotrone-removing-${record.id}\\.`, "u"));
+    expect(claimed).toMatch(new RegExp(`^\\.max-removing-${record.id}\\.`, "u"));
     await expect(fs.readFile(path.join(parent, claimed!, ".git"))).resolves.toEqual(marker);
 
     expect((await service.gc()).orphansDeleted).toBe(1);
@@ -1567,7 +1567,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       guard === "legacy name" ? "" : guard === "unknown record" ? "unregistered." : record.id + ".";
     const retired = path.join(
       parent,
-      `.aurotrone-removing-${id}01234567-89ab-4def-8abc-0123456789ab`,
+      `.max-removing-${id}01234567-89ab-4def-8abc-0123456789ab`,
     );
     const pointer = await fs.readFile(path.join(record.path, ".git"), "utf8");
     await git(repo, "worktree", "remove", "--force", "--", record.path);
@@ -1628,7 +1628,7 @@ describe("ManagedWorktreeService garbage collection", () => {
 
   it("retries interrupted physical deletion on a later hourly sweep without a restart", async () => {
     const parent = path.join(stateDir, "worktrees", "fingerprint");
-    await fs.mkdir(path.join(parent, ".aurotrone-removing-01234567-89ab-4def-8abc-0123456789ab"), {
+    await fs.mkdir(path.join(parent, ".max-removing-01234567-89ab-4def-8abc-0123456789ab"), {
       recursive: true,
     });
     const run = commandRunner.runCommandWithTimeout;
@@ -1697,7 +1697,7 @@ describe("ManagedWorktreeService garbage collection", () => {
         }
         return await remove(target);
       });
-    let warnings = createWarnLogCapture("aurotrone-orphan-first-failure");
+    let warnings = createWarnLogCapture("max-orphan-first-failure");
     try {
       expect(await service.gc()).toMatchObject({ orphansDeleted: 1, failedCount: 1 });
       await expect(fs.lstat(sibling)).rejects.toMatchObject({ code: "ENOENT" });
@@ -1706,7 +1706,7 @@ describe("ManagedWorktreeService garbage collection", () => {
         await warnings.findText(`worktree orphan cleanup deferred for ${orphan}`),
       ).toBeDefined();
       warnings.cleanup();
-      warnings = createWarnLogCapture("aurotrone-orphan-repeated-failure");
+      warnings = createWarnLogCapture("max-orphan-repeated-failure");
       expect(await service.gc()).toMatchObject({ orphansDeleted: 0, failedCount: 1 });
       expect(attempts).toBe(1);
       expect(await warnings.findText("worktree orphan cleanup deferred")).toBeUndefined();
@@ -1771,7 +1771,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     const fingerprint = path.join(stateDir, "worktrees", "fingerprint");
     const retired = path.join(
       fingerprint,
-      ".aurotrone-removing-01234567-89ab-4def-8abc-0123456789ab",
+      ".max-removing-01234567-89ab-4def-8abc-0123456789ab",
     );
     await fs.mkdir(retired, { recursive: true });
     await fs.writeFile(path.join(retired, "payload"), "preserved");
@@ -1903,7 +1903,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     await fs.writeFile(path.join(created.path, "README.md"), "preserve local edit\n");
     await ageForCollection(created.id);
     const capped = await capUntrackedListing(created.path);
-    const warnLogs = createWarnLogCapture("aurotrone-worktree-gc-bounded-untracked");
+    const warnLogs = createWarnLogCapture("max-worktree-gc-bounded-untracked");
     try {
       expect((await service.gc()).removed).toEqual([created.id]);
       expect(await warnLogs.findText(`idle cleanup failed for ${created.id}`)).toBeUndefined();
@@ -1940,7 +1940,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       await fs.mkdir(parentPath);
       await fs.writeFile(path.join(parentPath, "child.txt"), "discovered child\n");
       await ageForCollection(created.id);
-      const warnLogs = createWarnLogCapture(`aurotrone-worktree-gc-replaced-${_label}`);
+      const warnLogs = createWarnLogCapture(`max-worktree-gc-replaced-${_label}`);
       try {
         expect((await service.gc()).removed).toEqual([created.id]);
         expect(await warnLogs.findText(`idle cleanup failed for ${created.id}`)).toBeUndefined();
@@ -1966,7 +1966,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     const nested = await initializeNestedRepository(created.path, "entry/nested");
     await fs.writeFile(path.join(nested, "local.txt"), "nested state\n");
     await ageForCollection(created.id);
-    const warnLogs = createWarnLogCapture("aurotrone-worktree-gc-replaced-conflicted");
+    const warnLogs = createWarnLogCapture("max-worktree-gc-replaced-conflicted");
     try {
       expect((await service.gc()).removed).toEqual([]);
       expect(await warnLogs.findText(`idle cleanup failed for ${created.id}`)).toBeUndefined();
@@ -2014,7 +2014,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     await fs.writeFile(path.join(nested, "local.txt"), "nested state\n");
     await ageForCollection(created.id);
     const capped = await capUntrackedListing(created.path);
-    const warnLogs = createWarnLogCapture("aurotrone-worktree-gc-bounded-nested");
+    const warnLogs = createWarnLogCapture("max-worktree-gc-bounded-nested");
     try {
       expect((await service.gc()).removed).toEqual([]);
       expect(await warnLogs.findText(`idle cleanup failed for ${created.id}`)).toBeUndefined();
@@ -2082,7 +2082,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     expect(findLiveRegistryWorktreeByPath(env, nested)).toBeUndefined();
     expect(await git(created.path, "ls-files", "--others", "--exclude-standard")).toBe("");
     await ageForCollection(created.id);
-    const warnLogs = createWarnLogCapture(`aurotrone-worktree-gc-nested-${kind}`);
+    const warnLogs = createWarnLogCapture(`max-worktree-gc-nested-${kind}`);
     try {
       expect((await service.gc()).removed).toEqual([]);
       expect((await service.gc()).removed).toEqual([]);
@@ -2110,7 +2110,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       await ageForCollection(record.id);
     }
     const inventories = vi.spyOn(worktreeGit, "listGitWorktrees");
-    const warnLogs = createWarnLogCapture("aurotrone-worktree-gc-lock-inventory");
+    const warnLogs = createWarnLogCapture("max-worktree-gc-lock-inventory");
     try {
       expect((await service.gc()).removed).toEqual([]);
       expect(inventories).toHaveBeenCalledTimes(1);
@@ -2136,7 +2136,7 @@ describe("ManagedWorktreeService garbage collection", () => {
         await git(repo, "worktree", "lock", "--reason", "acquired after inspection", record.path);
         return entries;
       });
-    const warnLogs = createWarnLogCapture("aurotrone-worktree-gc-late-lock");
+    const warnLogs = createWarnLogCapture("max-worktree-gc-late-lock");
     try {
       expect((await service.gc()).removed).toEqual([]);
       expect(inventories.mock.calls.length).toBeGreaterThan(1);
@@ -2180,7 +2180,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     const manual = await materializeDownstreamFixture("archived-manual", {
       ownerId: "agent:main:archived",
     });
-    await git(repo, "worktree", "lock", "--reason", `aurotrone pid=${process.pid}`, busy.path);
+    await git(repo, "worktree", "lock", "--reason", `max pid=${process.pid}`, busy.path);
     await fs.writeFile(path.join(retired.path, "uncommitted.txt"), "archived work\n");
     const result = await service.gc({ readOwnerState: () => "retired" });
     expect(result.removed).toEqual([retired.id]);
@@ -2232,13 +2232,13 @@ describe("ManagedWorktreeService garbage collection", () => {
       });
       const retired = path.join(
         path.dirname(record.path),
-        `.aurotrone-removing-${record.id}.01234567-89ab-4def-8abc-0123456789ab`,
+        `.max-removing-${record.id}.01234567-89ab-4def-8abc-0123456789ab`,
       );
       await fs.mkdir(retired, { recursive: true });
       await fs.writeFile(path.join(retired, ".git"), marker);
       const unrelated = path.join(
         path.dirname(record.path),
-        `.aurotrone-removing-${record.id}.ffffffff-ffff-4fff-8fff-ffffffffffff`,
+        `.max-removing-${record.id}.ffffffff-ffff-4fff-8fff-ffffffffffff`,
       );
       if (layout === "custom") {
         await fs.mkdir(unrelated);
@@ -2341,8 +2341,8 @@ describe("ManagedWorktreeService garbage collection", () => {
           await fs.unlink(created.path);
           await fs.mkdir(created.path);
         }
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
         service = new ManagedWorktreeService({ env });
         expect(await service.gc()).toMatchObject({
           snapshotsPruned: 0,
@@ -2352,7 +2352,7 @@ describe("ManagedWorktreeService garbage collection", () => {
         expect((await fs.stat(created.path)).isDirectory()).toBe(true);
         const retired = path.join(
           path.dirname(created.path),
-          `.aurotrone-removing-${created.id}.01234567-89ab-4def-8abc-0123456789ab`,
+          `.max-removing-${created.id}.01234567-89ab-4def-8abc-0123456789ab`,
         );
         await fs.mkdir(retired);
         await fs.writeFile(path.join(retired, "captured"), "pending deletion");
@@ -2400,7 +2400,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     const removed = await removeForExpiry(service, created);
     const snapshotRef = removed.snapshotRef!;
     const snapshot = await git(repo, "rev-parse", snapshotRef);
-    const pendingRef = `refs/aurotrone/removals/${created.id}`;
+    const pendingRef = `refs/max/removals/${created.id}`;
     await git(repo, "update-ref", pendingRef, snapshot);
     await git(repo, "pack-refs", "--all");
     const lock = path.join(repo, ".git", `${pendingRef}.lock`);

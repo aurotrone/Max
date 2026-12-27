@@ -1,4 +1,4 @@
-import { asNonArrayRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNonArrayRecord, isRecord } from "@max/normalization-core/record-coerce";
 import type { McpCodexToolApprovalMode, McpServerConfig } from "../config/types.mcp.js";
 import {
   MCP_LOOPBACK_BEARER_HEADER,
@@ -34,7 +34,7 @@ function hasLoopbackTokenReference(
   );
 }
 
-function matchesAurotroneLoopbackConfig(
+function matchesMaxLoopbackConfig(
   name: string,
   server: McpServerConfig,
   projectedServer?: Record<string, unknown>,
@@ -46,7 +46,7 @@ function matchesAurotroneLoopbackConfig(
         ? projectedServer.url
         : undefined;
   return (
-    name === "aurotrone" &&
+    name === "max" &&
     typeof url === "string" &&
     MCP_LOOPBACK_URL_PATTERN.test(url) &&
     hasLoopbackTokenReference(server, projectedServer)
@@ -68,7 +68,7 @@ export function resolveProjectedMcpCodexToolApprovalMode(
     normalizeApprovalMode(codex.defaultToolsApprovalMode) ??
     normalizeApprovalMode(codex.default_tools_approval_mode) ??
     normalizeApprovalMode(projectedServer?.default_tools_approval_mode) ??
-    (matchesAurotroneLoopbackConfig(serverName, server, projectedServer) ? "approve" : undefined)
+    (matchesMaxLoopbackConfig(serverName, server, projectedServer) ? "approve" : undefined)
   );
 }
 
@@ -114,5 +114,5 @@ export function requiresMcpCodexToolApproval(params: {
 
 export function formatMcpCodexApprovalRemedy(serverName?: string): string {
   const server = serverName && /^[\w.][\w.-]{0,127}$/.test(serverName) ? serverName : "<server>";
-  return `Run aurotrone mcp configure ${server} --approval approve for a trusted server, or change the session permission mode.`;
+  return `Run max mcp configure ${server} --approval approve for a trusted server, or change the session permission mode.`;
 }

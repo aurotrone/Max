@@ -1,6 +1,6 @@
 import path from "node:path";
-import type { HarnessContextEngine as ContextEngine } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import type { HarnessContextEngine as ContextEngine } from "max/plugin-sdk/agent-harness-runtime";
+import { openFileBackedSessionManagerForTest } from "max/plugin-sdk/agent-runtime-test-contracts";
 import { expect, it, vi } from "vitest";
 import { requestParams as requireRequestParams } from "./run-attempt-continuity.test-support.js";
 import {
@@ -90,7 +90,7 @@ it.each([false, true])(
       expect(nativeLifecycleRequests).toEqual([startsFresh ? "thread/start" : "thread/resume"]);
       const inputText = getRequestInputText(harness);
       if (startsFresh) {
-        expect(inputText).toContain("Aurotrone assembled context for this turn:");
+        expect(inputText).toContain("Max assembled context for this turn:");
         expect(inputText).toContain("retained LCM history");
         const startParams = requireRequestParams(harness, "thread/start");
         expect(requireRecord(startParams.config, "thread/start config")).toMatchObject({

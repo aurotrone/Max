@@ -2,13 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { autoMigrateLegacyState } from "../infra/state-migrations.doctor.js";
 import { refreshPersistedInstalledPluginIndex } from "../plugins/installed-plugin-index-store-write.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { writeManagedNpmPlugin } from "../plugins/test-helpers/managed-npm-plugin.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -16,22 +16,22 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
   vi.unstubAllEnvs();
   clearPluginMetadataLifecycleCaches();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 it("admits plugin-only repair before executing setup or doctor modules", async () => {
-  const root = tempDirs.make("aurotrone-doctor-plugin-maintenance-");
+  const root = tempDirs.make("max-doctor-plugin-maintenance-");
   const stateDir = path.join(root, "state");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const bundledDir = path.join(root, "bundled-disabled");
   fs.mkdirSync(bundledDir);
   vi.stubEnv("HOME", root);
   vi.stubEnv("USERPROFILE", root);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-  vi.stubEnv("AUROTRONE_HOME", undefined);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledDir);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_HOME", undefined);
   const pluginId = "fixture-maintenance-owner";
   const packageName = `@fixture/${pluginId}`;
   const pluginDir = writeManagedNpmPlugin({ stateDir, packageName, pluginId, version: "1.0.0" });
@@ -43,14 +43,14 @@ it("admits plugin-only repair before executing setup or doctor modules", async (
   writeJson("package.json", {
     name: packageName,
     version: "1.0.0",
-    aurotrone: {
+    max: {
       extensions: ["./dist/index.js"],
       setupEntry: "./dist/setup-entry.cjs",
       setupFeatures: { legacySessionSurfaces: true },
       channel: { id: "fixture-chat" },
     },
   });
-  writeJson("aurotrone.plugin.json", {
+  writeJson("max.plugin.json", {
     id: pluginId,
     channels: ["fixture-chat"],
     doctorContract: { stateMigrations: true, resolveSessionStoreAgentIds: true },
@@ -84,7 +84,7 @@ module.exports = {
   }],
 };`,
   );
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: { workspace: path.join(root, "workspace") } },
@@ -104,7 +104,7 @@ module.exports = {
   clearPluginMetadataLifecycleCaches();
   const markers = () =>
     ["setup", "doctor", "session-agent", "migrated"].map((name) => fs.existsSync(marker(name)));
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   const databaseBefore = fs.readFileSync(databasePath);
   const otherOwner = acquireGatewayStateOwner({ databasePath });
   const begin = () =>
@@ -114,7 +114,7 @@ module.exports = {
       runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
     });
   try {
-    await expect(begin()).rejects.toThrow("Aurotrone state database is busy at");
+    await expect(begin()).rejects.toThrow("Max state database is busy at");
     expect(markers()).toEqual([false, false, false, false]);
     expect(fs.readFileSync(databasePath)).toEqual(databaseBefore);
   } finally {

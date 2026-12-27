@@ -44,10 +44,10 @@ describeControlUiE2e("Control UI installed plugin catalog", () => {
       await page.emulateMedia({ colorScheme: "dark" });
       const gatewayUrl = server.baseUrl.replace(/^http/u, "ws");
       await page.addInitScript((url) => {
-        window["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = { gatewayUrl: url };
+        window["__MAX_NATIVE_CONTROL_AUTH__"] = { gatewayUrl: url };
       }, gatewayUrl);
       let iconAuthorization = "";
-      await page.route("**/__aurotrone__/plugin-icon/matrix", async (route) => {
+      await page.route("**/__max__/plugin-icon/matrix", async (route) => {
         iconAuthorization = route.request().headers().authorization ?? "";
         await route.fulfill({
           body: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="10" fill="#f97316"/></svg>',
@@ -119,7 +119,7 @@ describeControlUiE2e("Control UI installed plugin catalog", () => {
     await page.getByRole("heading", { level: 1, name: "Calendar Plus" }).waitFor();
   });
 
-  it.each(["@aurotrone/workboard", "CAFÉ"])("opens installed %s by keyboard", async (query) => {
+  it.each(["@max/workboard", "CAFÉ"])("opens installed %s by keyboard", async (query) => {
     const { page } = await setupPluginPage({
       "plugins.list": inventory([
         { ...workboardDisabled, description: "Cafe\u0301 workspace" },
@@ -128,12 +128,12 @@ describeControlUiE2e("Control UI installed plugin catalog", () => {
     });
     await page.addInitScript(
       ({ gatewayUrl }) => {
-        window["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = { gatewayUrl };
+        window["__MAX_NATIVE_CONTROL_AUTH__"] = { gatewayUrl };
       },
       { gatewayUrl: server.baseUrl.replace(/^http/u, "ws") },
     );
     let iconAuthorization = "";
-    await page.route("**/__aurotrone__/plugin-icon/remote-icon", async (route) => {
+    await page.route("**/__max__/plugin-icon/remote-icon", async (route) => {
       iconAuthorization = route.request().headers().authorization ?? "";
       await route.fulfill({
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path fill="#f97316" d="M4 3h16v18H4z"/></svg>',

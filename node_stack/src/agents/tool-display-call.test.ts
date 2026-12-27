@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { stripAurotroneMcpToolPrefix, unwrapToolCallForDisplay } from "./tool-display-call.js";
+import { stripMaxMcpToolPrefix, unwrapToolCallForDisplay } from "./tool-display-call.js";
 
-it("stripAurotroneMcpToolPrefix strips only the loopback transport prefix", () => {
-  expect(stripAurotroneMcpToolPrefix("mcp__aurotrone__memory_search")).toBe("memory_search");
-  expect(stripAurotroneMcpToolPrefix("mcp_aurotrone_memory_search")).toBe("memory_search");
-  expect(stripAurotroneMcpToolPrefix("memory_search")).toBe("memory_search");
-  expect(stripAurotroneMcpToolPrefix("mcp__other__tool")).toBe("mcp__other__tool");
-  expect(stripAurotroneMcpToolPrefix("mcp_other_tool")).toBe("mcp_other_tool");
+it("stripMaxMcpToolPrefix strips only the loopback transport prefix", () => {
+  expect(stripMaxMcpToolPrefix("mcp__max__memory_search")).toBe("memory_search");
+  expect(stripMaxMcpToolPrefix("mcp_max_memory_search")).toBe("memory_search");
+  expect(stripMaxMcpToolPrefix("memory_search")).toBe("memory_search");
+  expect(stripMaxMcpToolPrefix("mcp__other__tool")).toBe("mcp__other__tool");
+  expect(stripMaxMcpToolPrefix("mcp_other_tool")).toBe("mcp_other_tool");
 });
 
 describe("Tool Search display input", () => {
   it.each(
     [
       [" web_search ", "web_search"],
-      ["aurotrone:core:read", "read"],
+      ["max:core:read", "read"],
       ["mcp:docs:mcp__docs__search", "mcp__docs__search"],
       ["client:client:exec", "exec"],
       ["custom:tool", "custom:tool"],
@@ -21,7 +21,7 @@ describe("Tool Search display input", () => {
       ["dispatch_action", "tool_call"].map((dispatcher) => ({ id, name, dispatcher })),
     ),
   )("resolves $dispatcher/$id without changing the original call", ({ id, name, dispatcher }) => {
-    const args = Object.freeze({ query: "Aurotrone release notes" });
+    const args = Object.freeze({ query: "Max release notes" });
     const call = Object.freeze({ name: dispatcher, args: Object.freeze({ id, args }) });
     expect(unwrapToolCallForDisplay(call)).toEqual({ name, args });
     expect(call.args).toEqual({ id, args });

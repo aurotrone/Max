@@ -68,13 +68,13 @@ it("grows inert HTML/SVG under the Control UI HTTP policy and blocks generated r
         .locator("iframe")
         .evaluate(
           (element: HTMLIFrameElement, nodes) =>
-            element.contentWindow?.postMessage({ type: "aurotrone:widget-input", nodes }, "*"),
+            element.contentWindow?.postMessage({ type: "max:widget-input", nodes }, "*"),
           parseWidgetInputDocument(html),
         );
     };
     await page.evaluate(() => {
       window.addEventListener("message", (event) => {
-        if (event.data?.type === "aurotrone:widget-size") {
+        if (event.data?.type === "max:widget-size") {
           Reflect.set(window, "inputHeight", event.data.height);
         }
       });
@@ -152,7 +152,7 @@ it("grows inert HTML/SVG under the Control UI HTTP policy and blocks generated r
     ).toBe(true);
     expect(
       await frame.evaluate(
-        () => Object.hasOwn(globalThis, "widgetRan") || Object.hasOwn(globalThis, "aurotrone"),
+        () => Object.hasOwn(globalThis, "widgetRan") || Object.hasOwn(globalThis, "max"),
       ),
     ).toBe(false);
     expect(

@@ -5,7 +5,7 @@ import type { Context, Model } from "../../../llm/types.js";
 import { createHookRunner } from "../../../plugins/hooks.js";
 import { createMockPluginRegistry } from "../../../plugins/hooks.test-helpers.js";
 import { createReplyOperation, type ReplyOperation } from "../../../sessions/session-controller.js";
-import { createAurotroneCodingToolsInternal } from "../../agent-tools.js";
+import { createMaxCodingToolsInternal } from "../../agent-tools.js";
 import { ConversationScribeWork } from "../../knowledge-conversation-scribe.js";
 import { MemoryScribeWork } from "../../knowledge-memory-scribe.js";
 import {
@@ -100,7 +100,7 @@ it.each([
     using gatewayCall = vi
       .spyOn(gatewayTool, "callInProcessGatewayTool")
       .mockResolvedValue(cardWith(plan));
-    const progress = createAurotroneCodingToolsInternal({
+    const progress = createMaxCodingToolsInternal({
       agentId: "main",
       sessionKey: "agent:main:main",
       config: {
@@ -139,10 +139,10 @@ it.each([
               ? prepared.toolSearchCatalogExecutor({
                   tool: progress,
                   toolName: progress.name,
-                  toolId: "aurotrone:core:progress_card",
+                  toolId: "max:core:progress_card",
                   toolCallId: "nested-plan",
                   parentToolCallId: id,
-                  source: "aurotrone",
+                  source: "max",
                   sourceName: "core",
                   input: args,
                   signal,
@@ -306,7 +306,7 @@ it("ends a parent turn after a child settles at its reply", async () => {
   expect(
     session.messages.filter(
       (message) =>
-        message.role === "custom" && message.customType === "aurotrone.plan-completion-check",
+        message.role === "custom" && message.customType === "max.plan-completion-check",
     ),
   ).toHaveLength(0);
   expect(payloadsFor(prepared).map((p) => p.text)).toEqual([

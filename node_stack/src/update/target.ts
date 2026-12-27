@@ -10,7 +10,7 @@ import { packNpmSpecToArchive, withInstallWorkspace } from "../infra/install-sou
 import { resolveNpmCommand } from "../infra/npm-command.js";
 import { isExactRegistryVersion } from "../infra/npm-registry-spec.js";
 import { normalizePackageTagInput } from "../infra/package-tag.js";
-import { parseAurotroneReleaseVersion } from "../infra/semver.js";
+import { parseMaxReleaseVersion } from "../infra/semver.js";
 import { DEV_BRANCH, type UpdateChannel } from "../infra/update-channels.js";
 import type { NpmMetadataCommandRunner } from "../infra/update-check-package-target.js";
 import { fetchNpmTagVersion, resolveNpmChannelTag } from "../infra/update-check.js";
@@ -37,15 +37,15 @@ import type { RunStepOptions } from "../infra/update-runner-types.js";
 import type { UpdateStepResult } from "../infra/update-step-result.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import {
-  parsePackageAurotroneSchemaVersions,
-  type AurotroneSchemaVersions,
-} from "../state/aurotrone-schema-versions.js";
+  parsePackageMaxSchemaVersions,
+  type MaxSchemaVersions,
+} from "../state/max-schema-versions.js";
 import { resolveGitReleaseCheckout } from "./git-wrapper.js";
 
 export type UpdateTarget = {
   version: string;
   engines?: { node?: string };
-  schemaVersions?: AurotroneSchemaVersions;
+  schemaVersions?: MaxSchemaVersions;
 } & (
   | { kind: "git"; checkout: string; sha: string; replayedRoot?: string }
   | { kind: "package"; spec: string; archivePath?: string }
@@ -66,9 +66,9 @@ export function resolveGitReleaseTag({
     return undefined;
   }
   const input = tag.trim();
-  const version = parseAurotroneReleaseVersion(input.replace(/^v/iu, ""));
+  const version = parseMaxReleaseVersion(input.replace(/^v/iu, ""));
   if (!version) {
-    const alias = normalizePackageTagInput(input, ["aurotrone"]) ?? input;
+    const alias = normalizePackageTagInput(input, ["max"]) ?? input;
     const revision =
       /^[a-f\d]{4,64}$/iu.test(alias) ||
       /~\d*(?:[~^:]|$)|\.\.|^(?:HEAD|[A-Z_]+_HEAD|AUTO_MERGE)$/u.test(alias);
@@ -182,8 +182,8 @@ export async function resolveTarget(params: {
       throw new Error("A Git SHA requires a Git install.");
     }
     const requestedTag = params.tag ?? "latest";
-    let spec = resolveGlobalInstallSpec({ packageName: "aurotrone", tag: requestedTag });
-    if (!canResolveRegistryVersionForPackageTarget(spec) || spec !== `aurotrone@${requestedTag}`) {
+    let spec = resolveGlobalInstallSpec({ packageName: "max", tag: requestedTag });
+    if (!canResolveRegistryVersionForPackageTarget(spec) || spec !== `max@${requestedTag}`) {
       if (spec.startsWith("file:")) {
         spec = `file:${path.resolve(spec.slice(5))}`;
       } else if (spec.startsWith(".") || path.isAbsolute(spec)) {
@@ -198,7 +198,7 @@ export async function resolveTarget(params: {
       };
       const readTarget = async (cwd: string): Promise<UpdateTarget> => {
         const local = spec.replace(/^file:/u, "");
-        const staged = path.join(cwd, "aurotrone.tgz");
+        const staged = path.join(cwd, "max.tgz");
         let archive =
           path.isAbsolute(local) && /\.(?:tgz|tar\.gz)$/iu.test(local)
             ? await fs
@@ -219,8 +219,8 @@ export async function resolveTarget(params: {
           archive = await read(packed.archivePath);
         }
         const { archivePath, manifest } = archive;
-        if (manifest.name !== "aurotrone" || !manifest.version) {
-          throw new Error("The update artifact must contain the aurotrone package and a version.");
+        if (manifest.name !== "max" || !manifest.version) {
+          throw new Error("The update artifact must contain the max package and a version.");
         }
         return {
           kind: "package",
@@ -228,12 +228,12 @@ export async function resolveTarget(params: {
           ...(params.staging ? { archivePath } : {}),
           version: manifest.version,
           engines: manifest.engines ?? {},
-          schemaVersions: parsePackageAurotroneSchemaVersions(manifest),
+          schemaVersions: parsePackageMaxSchemaVersions(manifest),
         };
       };
       return params.staging
         ? await readTarget(params.staging)
-        : await withInstallWorkspace("aurotrone-update-target-", readTarget);
+        : await withInstallWorkspace("max-update-target-", readTarget);
     }
     const npm = params.npm ? [params.npm] : resolveNpmCommand([]);
     const baseEnv = withNodeRuntimePath(process.env, params.npm ?? process.execPath);
@@ -255,7 +255,7 @@ export async function resolveTarget(params: {
     }
     return {
       kind: "package",
-      spec: `aurotrone@${selected.version}`,
+      spec: `max@${selected.version}`,
       version: selected.version,
       engines: selected.metadata?.nodeEngine ? { node: selected.metadata.nodeEngine } : undefined,
       schemaVersions: selected.metadata?.schemaVersions,
@@ -356,15 +356,15 @@ export async function resolveTarget(params: {
     if (!params.staging) {
       throw new Error("Replaying local main requires a candidate worktree.");
     }
-    const worktreeDir = path.join(params.staging, "aurotrone");
+    const worktreeDir = path.join(params.staging, "max");
     await addGitCandidateWorktree(checkout, worktreeDir, upstream, step);
     const candidates = (
       await git(["rev-list", `--max-count=${DEV_UPDATE_CANDIDATE_LIMIT}`, upstream])
     ).split("\n");
     const commitConfig: string[] = [];
     for (const [key, fallback] of Object.entries({
-      "user.name": "Aurotrone",
-      "user.email": "aurotrone@localhost",
+      "user.name": "Max",
+      "user.email": "max@localhost",
     })) {
       if (!(await git(["-C", worktreeDir, "config", "--get", key], true))) {
         commitConfig.push(`${key}=${fallback}`);
@@ -441,6 +441,6 @@ export async function resolveTarget(params: {
     ...revision,
     version: manifest.version,
     engines: manifest.engines,
-    schemaVersions: parsePackageAurotroneSchemaVersions(manifest),
+    schemaVersions: parsePackageMaxSchemaVersions(manifest),
   };
 }

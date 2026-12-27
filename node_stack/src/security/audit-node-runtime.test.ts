@@ -26,7 +26,7 @@ it.each([
         versions: { value: { ...process.versions, node: version, bun } },
       }),
     );
-    const rootDir = tempDirs.make("aurotrone-audit-node-runtime-");
+    const rootDir = tempDirs.make("max-audit-node-runtime-");
     const probeGatewayFn = vi.fn();
     const report = await runSecurityAuditCore({
       config: {
@@ -37,9 +37,9 @@ it.each([
         },
         tools: { exec: { security: "deny" } },
       },
-      env: { HOME: rootDir, AUROTRONE_STATE_DIR: rootDir },
+      env: { HOME: rootDir, MAX_STATE_DIR: rootDir },
       stateDir: rootDir,
-      configPath: path.join(rootDir, "aurotrone.json"),
+      configPath: path.join(rootDir, "max.json"),
       workspaceDir: rootDir,
       includeFilesystem: false,
       plugins: [],

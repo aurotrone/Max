@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { isTranscriptArtifactProvider } from "../../packages/agent-core/src/harness/session/transcript-model.js";
 import { projectSessionDisplayMessage } from "../gateway/session-display-projection.js";
 import { readSessionTranscriptRunId } from "./transcript-events.js";
@@ -32,7 +32,7 @@ export function isSessionTranscriptModelArtifact(value: unknown): boolean {
     message &&
     (isTranscriptArtifactProvider(message.provider) ||
       (message.excludeFromContext === true &&
-        asOptionalRecord(message["__aurotrone"])?.contextFreeCommand === true)),
+        asOptionalRecord(message["__max"])?.contextFreeCommand === true)),
   );
 }
 

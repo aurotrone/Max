@@ -18,9 +18,9 @@ import type { InternalSessionEntry, SessionEntry } from "../../config/sessions.j
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { resolveSqliteScope } from "../../config/sessions/session-accessor.sqlite-scope.js";
 import * as nodeRuntime from "../../gateway/node-agent-cli-runtime.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db-lifecycle.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import {
   setupAgentRunnerExecutionTestState,
   getExecuteAgentTurnForTest,
@@ -223,14 +223,14 @@ it("reads cold CLI fallback metadata while another connection holds a shared-sta
   });
   const uninstall = installSessionPlacementAdmissionProvider(
     placement(async (_claim, runLocal) => {
-      await closeAurotroneAgentDatabaseByPathAsync(
-        resolveAurotroneAgentSqlitePath(resolveSqliteScope(scope)),
+      await closeMaxAgentDatabaseByPathAsync(
+        resolveMaxAgentSqlitePath(resolveSqliteScope(scope)),
       );
-      holder = new DatabaseSync(resolveAurotroneStateSqlitePath());
+      holder = new DatabaseSync(resolveMaxStateSqlitePath());
       holder.exec("BEGIN IMMEDIATE");
       try {
         {
-          using probe = new DatabaseSync(resolveAurotroneStateSqlitePath());
+          using probe = new DatabaseSync(resolveMaxStateSqlitePath());
           probe.exec("PRAGMA busy_timeout = 0");
           expect(() => probe.exec("BEGIN IMMEDIATE")).toThrow(/database is locked/iu);
         }
@@ -602,7 +602,7 @@ it("refuses a participating CLI fallback before launching its backend", async ()
   useCliFallback();
   expect(await executeAgentTurn(turn)).toMatchObject({
     kind: "final",
-    payload: { text: expect.stringContaining("Participating inputs require the Aurotrone runtime") },
+    payload: { text: expect.stringContaining("Participating inputs require the Max runtime") },
   });
   expect(state.runCliAgentMock).not.toHaveBeenCalled();
 });

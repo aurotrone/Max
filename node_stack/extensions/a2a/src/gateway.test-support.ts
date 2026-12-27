@@ -1,12 +1,12 @@
 import {
   createPluginRuntimeMock,
   createStartAccountContext,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createTestRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { vi } from "vitest";
 import { setA2aChannelRuntime } from "./runtime.js";
 import * as taskStores from "./task-store.js";
@@ -15,7 +15,7 @@ import type { A2aChannelConfig, ResolvedA2aChannelAccount } from "./types.js";
 
 export function createA2aGatewayFixture(
   options: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     config?: A2aChannelConfig;
     version?: string;
     terminalStore?: ReturnType<typeof createTerminalStoreFixture>;

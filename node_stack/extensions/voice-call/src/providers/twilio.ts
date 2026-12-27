@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
-import { retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { retryAsync } from "max/plugin-sdk/retry-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import type { VoiceCallTtsConfig, WebhookSecurityConfig } from "../config.js";
 import { getHeader } from "../http-headers.js";
 import { generateDtmfRedirectTwiml } from "../manager/twiml.js";

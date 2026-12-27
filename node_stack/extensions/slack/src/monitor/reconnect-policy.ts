@@ -1,4 +1,4 @@
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { formatSlackError } from "../errors.js";
 
 const SLACK_AUTH_ERROR_RE =
@@ -59,7 +59,7 @@ export function formatSlackSocketModeSharedConnectionWarning(activeConnections: 
   return [
     `slack socket mode reports ${activeConnections} active connections for this Slack app`,
     "Slack may deliver each event to any one connection",
-    "check that every Aurotrone gateway sharing this app has equivalent routing and authorization, or use a separate Slack app per gateway, one relay ingress, or HTTP Request URLs behind a load balancer",
+    "check that every Max gateway sharing this app has equivalent routing and authorization, or use a separate Slack app per gateway, one relay ingress, or HTTP Request URLs behind a load balancer",
     `See ${SLACK_SOCKET_SHARED_CONNECTION_DOCS_URL}`,
   ].join("; ");
 }

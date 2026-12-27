@@ -47,21 +47,21 @@ describe("tool search gateway fetch configuration", () => {
       ["TIMEOUT_MS", "1e3"],
       ["BODY_MAX_BYTES", "1000ms"],
     ]) {
-      const name = `AUROTRONE_TOOL_SEARCH_GATEWAY_E2E_FETCH_${option}`;
+      const name = `MAX_TOOL_SEARCH_GATEWAY_E2E_FETCH_${option}`;
       expect(() => readFetchLimits({ [name]: value })).toThrow(`invalid ${name}: ${value}`);
     }
     expect(
       readFetchLimits({
-        AUROTRONE_TOOL_SEARCH_GATEWAY_E2E_FETCH_BODY_MAX_BYTES: "4096",
-        AUROTRONE_TOOL_SEARCH_GATEWAY_E2E_FETCH_TIMEOUT_MS: "5000",
+        MAX_TOOL_SEARCH_GATEWAY_E2E_FETCH_BODY_MAX_BYTES: "4096",
+        MAX_TOOL_SEARCH_GATEWAY_E2E_FETCH_TIMEOUT_MS: "5000",
       }),
     ).toEqual({ bodyMaxBytes: 4096, timeoutMs: 5_000 });
   });
 });
 
 it("counts target mentions from zstd SQLite transcript rows", async () => {
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-tool-search-sqlite-"));
-  const sqlitePath = path.join(stateDir, "agents", "qa", "agent", "aurotrone-agent.sqlite");
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-tool-search-sqlite-"));
+  const sqlitePath = path.join(stateDir, "agents", "qa", "agent", "max-agent.sqlite");
   await fs.mkdir(path.dirname(sqlitePath), { recursive: true });
   const db = new DatabaseSync(sqlitePath);
   try {
@@ -115,9 +115,9 @@ describe("tool search gateway e2e lane result", () => {
     await Promise.all(roots.splice(0).map((root) => fs.rm(root, { force: true, recursive: true })));
   });
   async function createLaneHarness(logs?: () => string) {
-    const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-tool-search-lane-"));
+    const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-tool-search-lane-"));
     roots.push(tempRoot);
-    const configPath = path.join(tempRoot, "aurotrone.json");
+    const configPath = path.join(tempRoot, "max.json");
     await fs.writeFile(configPath, "{}\n", "utf8");
     const gatewayCall = vi.fn(async () => ({
       groups: [{ tools: [{ id: "fake_plugin_tool_17", ...targetToolIdentity }] }],
@@ -136,7 +136,7 @@ describe("tool search gateway e2e lane result", () => {
             stateDir: path.join(tempRoot, "state"),
             tempRoot,
           }),
-        runtimeEnv: { AUROTRONE_GATEWAY_TOKEN: "test-token" },
+        runtimeEnv: { MAX_GATEWAY_TOKEN: "test-token" },
         tempRoot,
         workspaceDir: tempRoot,
       },

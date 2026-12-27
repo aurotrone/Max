@@ -139,13 +139,13 @@ describe("config gateway operations", () => {
         return {
           config: {},
           hash: "hash-1",
-          path: "/tmp/aurotrone.json",
+          path: "/tmp/max.json",
           valid: true,
           issues: [],
         };
       }
       if (method === "config.openFile") {
-        return { ok: false, error: "not supported", path: "/tmp/aurotrone.json" };
+        return { ok: false, error: "not supported", path: "/tmp/max.json" };
       }
       return {};
     });
@@ -155,7 +155,7 @@ describe("config gateway operations", () => {
     await runtimeConfig.ensureLoaded();
 
     await runtimeConfig.openFile();
-    expect(writeText).toHaveBeenCalledWith("/tmp/aurotrone.json");
+    expect(writeText).toHaveBeenCalledWith("/tmp/max.json");
     expect(runtimeConfig.state.lastError).toContain("File path copied to clipboard");
     runtimeConfig.dispose();
   });

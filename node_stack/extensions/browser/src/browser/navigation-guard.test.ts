@@ -1,5 +1,5 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { SsrFBlockedError, type LookupFn } from "aurotrone/plugin-sdk/security-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { SsrFBlockedError, type LookupFn } from "max/plugin-sdk/security-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   assertBrowserFramesAllowed,
@@ -159,7 +159,7 @@ describe("browser navigation guard", () => {
       lookupFn,
     });
     await expect(result).rejects.toThrow("URL-embedded credentials are not supported");
-    await expect(result).rejects.toThrow("aurotrone browser set credentials");
+    await expect(result).rejects.toThrow("max browser set credentials");
     await expect(result).rejects.not.toThrow("secret");
     expect(lookupFn).not.toHaveBeenCalled();
   });

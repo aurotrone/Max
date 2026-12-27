@@ -55,7 +55,7 @@ function createProvider(pluginId: string, id = pluginId) {
 
 const searchProvider = createProvider("fallback-search");
 const fetchProvider = createProvider("fallback-fetch");
-const env = { AUROTRONE_STATE_DIR: "/tmp/web-provider-profile" };
+const env = { MAX_STATE_DIR: "/tmp/web-provider-profile" };
 const snapshot = createPluginMetadataSnapshotFixture({
   plugins: [
     { id: "fallback-search", contracts: { webSearchProviders: ["fallback-search"] } },

@@ -61,21 +61,21 @@ async function withPackageRoots(
   run: (base: string, requested: string, managed: string) => Promise<void>,
   platform: NodeJS.Platform = "freebsd",
 ) {
-  await withTestDir({ prefix: "aurotrone-update-pkg-" }, async (base) => {
-    const requested = path.join(base, "requested", "lib", "node_modules", "aurotrone");
-    const managed = path.join(base, "managed", "lib", "node_modules", "aurotrone");
+  await withTestDir({ prefix: "max-update-pkg-" }, async (base) => {
+    const requested = path.join(base, "requested", "lib", "node_modules", "max");
+    const managed = path.join(base, "managed", "lib", "node_modules", "max");
     await writePackageRoot(requested, "1.0.0");
     await writePackageRoot(managed, "1.0.0");
     await withEnvAsync(
       {
         HOME: base,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_STATE_DIR: undefined,
-        AUROTRONE_CONFIG_PATH: undefined,
-        AUROTRONE_SUPERVISOR_MODE: undefined,
-        AUROTRONE_UPDATE_POST_CORE: undefined,
-        AUROTRONE_UPDATE_RUN_ID: undefined,
+        MAX_HOME: undefined,
+        MAX_PROFILE: undefined,
+        MAX_STATE_DIR: undefined,
+        MAX_CONFIG_PATH: undefined,
+        MAX_SUPERVISOR_MODE: undefined,
+        MAX_UPDATE_POST_CORE: undefined,
+        MAX_UPDATE_RUN_ID: undefined,
         [CONTROL_PLANE_UPDATE_SENTINEL_META_ENV]: undefined,
       },
       async () => {
@@ -202,7 +202,7 @@ describe("FreeBSD pkg update admission", () => {
           reason: "pkg-owned-install",
         });
         expect(readCommand).not.toHaveBeenCalled();
-        await expect(fs.stat(path.join(base, ".aurotrone"))).rejects.toMatchObject({
+        await expect(fs.stat(path.join(base, ".max"))).rejects.toMatchObject({
           code: "ENOENT",
         });
       });
@@ -263,7 +263,7 @@ it("uses the requested discovery budget to select the installed package manager"
   await withPackageRoots(async (base, root) => {
     mockOwnership();
     vi.spyOn(updateConfig, "readUpdateChannelConfig").mockResolvedValue({
-      configSnapshot: createTestConfigSnapshot({}, {}, path.join(base, "aurotrone.json")),
+      configSnapshot: createTestConfigSnapshot({}, {}, path.join(base, "max.json")),
       configReadFailure: undefined,
       legacyConfigPlan: undefined,
       storedChannel: null,

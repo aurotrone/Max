@@ -1,5 +1,5 @@
 import { resolveSubagentLabel } from "../../../auto-reply/reply/subagents-utils.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import {
   execRequestMatches,
@@ -66,7 +66,7 @@ export const DEFAULT_RECENT_MINUTES = 30;
 export const MAX_RECENT_MINUTES = 24 * 60;
 
 export async function prepareSessionSubagentKillSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   assertCurrent?: () => void;
@@ -138,7 +138,7 @@ export async function prepareSessionSubagentKillSelection(params: {
 }
 
 export function resolveSubagentControllerIdentity(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentSessionKey?: string;
   agentId?: string;
 }): Omit<ResolvedSubagentController, "controlScope"> & { controllerAgentId: string } {
@@ -159,7 +159,7 @@ export function resolveSubagentControllerIdentity(params: {
 }
 
 export function resolveSubagentController(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentSessionKey?: string;
   agentId?: string;
   capabilityStore?: SessionCapabilityLookup;
@@ -188,7 +188,7 @@ export type ExecRequestSubagentSelection = {
 };
 
 export function captureExecRequestSubagentSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   controller: ResolvedSubagentController;
   requesterTurnRunId?: string;
   owners: readonly ExecRequestOwner[];
@@ -346,7 +346,7 @@ export function captureExecRequestSubagentSelection(params: {
 
 function resolveRunRequesterAgentId(
   entry: Pick<SubagentRunReadRecord, "requesterSessionKey" | "requesterAgentId">,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
 ): string | undefined {
   if (entry.requesterAgentId) {
     return entry.requesterAgentId;
@@ -362,7 +362,7 @@ export function isSubagentRunVisibleToSession(
   entry: SubagentRunReadRecord,
   sessionKey: string,
   agentId: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
 ): boolean {
   const controllerKey = entry.controllerSessionKey?.trim();
   const requesterKey = entry.requesterSessionKey.trim();
@@ -386,7 +386,7 @@ function selectControlledSubagentRunFacts(
   latest: LatestSubagentRunReadIndex<SubagentRunReadRecord>,
   sessionKey: string,
   agentId: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   selectedRunId?: string,
 ): SubagentRunReadRecord[] {
   return [...latest.runsByChildSessionKey.values()].flatMap((runs) =>
@@ -405,7 +405,7 @@ function selectControlledSubagentRunFacts(
 export async function buildControlledSubagentRunsReadContext(
   controllerSessionKey: string,
   controllerAgentId?: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   recentMinutes = DEFAULT_RECENT_MINUTES,
 ): Promise<ControlledSubagentRunsReadContext> {
   const key = controllerSessionKey.trim();
@@ -448,7 +448,7 @@ export async function buildControlledSubagentRunsReadContext(
 export function listControlledSubagentRunFacts(
   controllerSessionKey: string,
   controllerAgentId: string | undefined,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   selectedRunId?: string,
 ): SubagentRunReadRecord[] {
   if (!controllerAgentId) {
@@ -466,7 +466,7 @@ export function listControlledSubagentRunFacts(
 }
 
 export function ensureSubagentControllerOwnsRun(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   controller: Pick<ResolvedSubagentController, "controllerSessionKey" | "controllerAgentId">;
   entry: SubagentRunReadRecord;
 }) {
@@ -493,13 +493,13 @@ export function ensureSubagentControllerOwnsRun(params: {
 export function getLatestOwnedSubagentRun(
   childSessionKey: string,
   agentId: string | undefined,
-  _cfg: AurotroneConfig,
+  _cfg: MaxConfig,
 ): SubagentRunRecord | undefined {
   const key = childSessionKey.trim();
   return getLatestLiveSubagentRunByChildSessionKey(key, undefined, agentId) ?? undefined;
 }
 
-export function isCurrentSubagentRun(entry: SubagentRunRecord, cfg: AurotroneConfig): boolean {
+export function isCurrentSubagentRun(entry: SubagentRunRecord, cfg: MaxConfig): boolean {
   return isSameSubagentRunOwner(
     getLatestOwnedSubagentRun(entry.childSessionKey, resolveSubagentChildAgentId(entry), cfg),
     entry,

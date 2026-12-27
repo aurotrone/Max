@@ -2,15 +2,15 @@ import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, type Dirent } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import * as tar from "tar/raw";
 import { resolveStateDir } from "../../config/paths.js";
 import { sha256File } from "../../infra/directory-durability.js";
 import { FsSafeError, root } from "../../infra/fs-safe.js";
 import { isExactSemverVersion, resolveNpmJsonEntries } from "../../infra/npm-registry-spec.js";
-import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
-import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
+import { resolveMaxPackageRootSync } from "../../infra/max-root.js";
+import { resolvePreferredMaxTmpDir } from "../../infra/tmp-max-dir.js";
 import { runCommandWithTimeout } from "../../process/exec.js";
 import { createLazyPromise } from "../../shared/lazy-promise.js";
 import {
@@ -35,7 +35,7 @@ import type {
 } from "./node-bootstrap-artifact-contract.js";
 import { prepareNodeArtifactInWorker } from "./node-bootstrap-artifact-worker.js";
 
-const AUROTRONE_NPM_REGISTRY = "https://registry.npmjs.org/";
+const MAX_NPM_REGISTRY = "https://registry.npmjs.org/";
 const NPM_RELEASE_PROOF_TIMEOUT_MS = 60_000;
 const NPM_SHA512_INTEGRITY_PATTERN = /^sha512-[A-Za-z0-9+/]{86}==$/u;
 const BUNDLE_TARBALL_NAME_PATTERN = /^([a-f0-9]{64})\.tgz$/u;
@@ -61,7 +61,7 @@ export type WorkerBundleProducer = {
 type WorkerBundleProducerOptions = {
   packageRoot?: string;
   cacheDir?: string;
-  aurotroneVersion?: string;
+  maxVersion?: string;
   protocolFeatures?: readonly string[];
   onCacheCleanupError?: (error: unknown) => void;
 };
@@ -89,13 +89,13 @@ function resolvePackageRoot(packageRoot: string | undefined): string {
   if (packageRoot) {
     return path.resolve(packageRoot);
   }
-  const resolved = resolveAurotronePackageRootSync({
+  const resolved = resolveMaxPackageRootSync({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
     cwd: process.cwd(),
   });
   if (!resolved) {
-    throw new Error("Unable to locate the running Aurotrone package root for worker bundling");
+    throw new Error("Unable to locate the running Max package root for worker bundling");
   }
   return resolved;
 }
@@ -155,7 +155,7 @@ async function verifyPublishedNpmRelease(params: {
   version: string;
 }): Promise<string> {
   const temporaryRoot = await fs.mkdtemp(
-    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-worker-npm-proof-"),
+    path.join(resolvePreferredMaxTmpDir(), "max-worker-npm-proof-"),
   );
   try {
     const published = parseNpmPackageIdentity(
@@ -164,41 +164,41 @@ async function verifyPublishedNpmRelease(params: {
           argv: [
             "npm",
             "view",
-            `aurotrone@${params.version}`,
+            `max@${params.version}`,
             "name",
             "version",
             "dist.integrity",
             "--json",
-            `--registry=${AUROTRONE_NPM_REGISTRY}`,
+            `--registry=${MAX_NPM_REGISTRY}`,
           ],
           cwd: temporaryRoot,
-          failureMessage: `Aurotrone ${params.version} is not published; use the worker bundle install`,
+          failureMessage: `Max ${params.version} is not published; use the worker bundle install`,
         }),
       )[0],
     );
     if (
-      published?.name !== "aurotrone" ||
+      published?.name !== "max" ||
       published.version !== params.version ||
       !NPM_SHA512_INTEGRITY_PATTERN.test(published.integrity)
     ) {
       throw new Error(
-        `Cannot verify exact public npm release aurotrone@${params.version}; use the worker bundle install`,
+        `Cannot verify exact public npm release max@${params.version}; use the worker bundle install`,
       );
     }
     const packedValue = await runNpmProofCommand({
       argv: [
         "npm",
         "pack",
-        `aurotrone@${params.version}`,
+        `max@${params.version}`,
         "--pack-destination",
         temporaryRoot,
         "--ignore-scripts",
         "--json",
-        `--registry=${AUROTRONE_NPM_REGISTRY}`,
+        `--registry=${MAX_NPM_REGISTRY}`,
       ],
       cwd: temporaryRoot,
       failureMessage:
-        "Unable to verify the installed Aurotrone package; use the worker bundle install",
+        "Unable to verify the installed Max package; use the worker bundle install",
     });
     const packed = parseNpmPackageIdentity(resolveNpmJsonEntries(packedValue)[0]);
     if (!packed?.filename || path.basename(packed.filename) !== packed.filename) {
@@ -210,7 +210,7 @@ async function verifyPublishedNpmRelease(params: {
       packedTarballIntegrity = await hashNpmTarballIntegrity(packedTarballPath);
     } catch {
       throw new Error(
-        "Unable to verify the installed Aurotrone package; use the worker bundle install",
+        "Unable to verify the installed Max package; use the worker bundle install",
       );
     }
     if (
@@ -220,7 +220,7 @@ async function verifyPublishedNpmRelease(params: {
       packedTarballIntegrity !== published.integrity
     ) {
       throw new Error(
-        `Installed Aurotrone ${params.version} does not match the published package; use the worker bundle install`,
+        `Installed Max ${params.version} does not match the published package; use the worker bundle install`,
       );
     }
     const extractedRoot = path.join(temporaryRoot, "package");
@@ -235,12 +235,12 @@ async function verifyPublishedNpmRelease(params: {
     const packedBundle = await prepareNodeArtifactInWorker("bundle", {
       packageRoot: extractedRoot,
       cacheDir: path.join(temporaryRoot, "bundle-cache"),
-      aurotroneVersion: params.version,
+      maxVersion: params.version,
       protocolFeatures: [],
     });
     if (packedBundle.bundleHash !== params.bundleHash) {
       throw new Error(
-        `Published Aurotrone ${params.version} does not match the prepared worker bundle; use the worker bundle install`,
+        `Published Max ${params.version} does not match the prepared worker bundle; use the worker bundle install`,
       );
     }
     return published.integrity;
@@ -397,10 +397,10 @@ async function pruneWorkerBundleCache(params: {
 export async function prepareWorkerBundle(
   options: WorkerBundleBuildOptions,
 ): Promise<WorkerBundleArtifact> {
-  const { packageRoot, cacheDir, aurotroneVersion, protocolFeatures } = options;
+  const { packageRoot, cacheDir, maxVersion, protocolFeatures } = options;
   const packaged = await resolvePackagedWorkerBundle({
     packageRoot,
-    aurotroneVersion,
+    maxVersion,
     protocolFeatures,
   });
   if (packaged) {
@@ -412,7 +412,7 @@ export async function prepareWorkerBundle(
     fs.readdir(path.join(packageRoot, "dist/worker")),
   ]).catch((error: unknown) => {
     throw new Error(
-      `Aurotrone worker deploy artifact is missing; build the running package at ${packageRoot}`,
+      `Max worker deploy artifact is missing; build the running package at ${packageRoot}`,
       { cause: error },
     );
   });
@@ -429,7 +429,7 @@ export async function prepareWorkerBundle(
             });
           }
           throw new Error(
-            `Aurotrone worker deploy artifact is missing; build the running package at ${packageRoot}`,
+            `Max worker deploy artifact is missing; build the running package at ${packageRoot}`,
             { cause: error },
           );
         });
@@ -459,7 +459,7 @@ export async function prepareWorkerBundle(
   return {
     install: "bundle",
     bundleHash,
-    aurotroneVersion,
+    maxVersion,
     protocolFeatures,
     tarballBytes: (await fs.stat(tarballPath)).size,
     tarballSha256: (await sha256File(handle)).digest,
@@ -469,7 +469,7 @@ export async function prepareWorkerBundle(
 
 async function resolvePackagedWorkerBundle(params: {
   packageRoot: string;
-  aurotroneVersion: string;
+  maxVersion: string;
   protocolFeatures: string[];
 }): Promise<WorkerBundleArtifact | null> {
   try {
@@ -522,7 +522,7 @@ async function resolvePackagedWorkerBundle(params: {
   return {
     install: "bundle",
     bundleHash,
-    aurotroneVersion: params.aurotroneVersion,
+    maxVersion: params.maxVersion,
     protocolFeatures: params.protocolFeatures,
     tarballBytes: (await handle.stat()).size,
     tarballSha256: (await sha256File(handle)).digest,
@@ -537,14 +537,14 @@ export function createWorkerBundleProducer(
   let pruning = Promise.resolve();
   return {
     prepare: createLazyPromise(async () => {
-      const aurotroneVersion = (options.aurotroneVersion ?? VERSION).trim();
-      if (!aurotroneVersion) {
-        throw new Error("Worker bundle requires a non-empty Aurotrone version");
+      const maxVersion = (options.maxVersion ?? VERSION).trim();
+      if (!maxVersion) {
+        throw new Error("Worker bundle requires a non-empty Max version");
       }
       currentArtifact = await prepareNodeArtifactInWorker("bundle", {
         packageRoot: resolvePackageRoot(options.packageRoot),
         cacheDir: resolveBundleCacheDir(options.cacheDir),
-        aurotroneVersion,
+        maxVersion,
         protocolFeatures: normalizeProtocolFeatures(options.protocolFeatures ?? []),
       });
       return currentArtifact;
@@ -573,7 +573,7 @@ export async function resolveWorkerNpmInstallationArtifact(params: {
   packageRoot?: string;
   verifyRelease?: WorkerNpmReleaseVerifier;
 }): Promise<WorkerNpmArtifact> {
-  const version = params.bundle.aurotroneVersion.trim();
+  const version = params.bundle.maxVersion.trim();
   if (!isExactSemverVersion(version)) {
     throw new Error(
       `Worker npm install requires the exact published gateway version; expected ${version}`,
@@ -595,9 +595,9 @@ export async function resolveWorkerNpmInstallationArtifact(params: {
   return {
     install: "npm",
     bundleHash: params.bundle.bundleHash,
-    aurotroneVersion: version,
+    maxVersion: version,
     packageIntegrity,
     protocolFeatures: params.bundle.protocolFeatures,
-    packageSpec: `aurotrone@${version}`,
+    packageSpec: `max@${version}`,
   };
 }

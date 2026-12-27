@@ -13,8 +13,8 @@ describe("node gateway options", () => {
   it("preserves ordered pairing endpoint candidates and pins only the direct endpoint", () => {
     const pair = resolveNodePairGatewayOptions(
       encodePairingSetupCode({
-        url: "wss://192.168.1.20:8443/aurotrone-gw",
-        urls: ["wss://192.168.1.20:8443/aurotrone-gw", "wss://gateway.tailnet.example/tailnet-gw"],
+        url: "wss://192.168.1.20:8443/max-gw",
+        urls: ["wss://192.168.1.20:8443/max-gw", "wss://gateway.tailnet.example/tailnet-gw"],
         bootstrapToken: "bootstrap-123",
         tlsFingerprint: `sha256:${TLS_FINGERPRINT.toUpperCase()}`,
       }),
@@ -24,7 +24,7 @@ describe("node gateway options", () => {
       {
         host: "192.168.1.20",
         port: 8443,
-        contextPath: "/aurotrone-gw",
+        contextPath: "/max-gw",
         tls: true,
         tlsFingerprint: TLS_FINGERPRINT,
       },
@@ -35,7 +35,7 @@ describe("node gateway options", () => {
         tls: true,
       },
     ]);
-    expect(resolveNodeGatewayOptions({}, null, pair).contextPath).toBe("/aurotrone-gw");
+    expect(resolveNodeGatewayOptions({}, null, pair).contextPath).toBe("/max-gw");
   });
 
   it("keeps an origin-only pairing endpoint free of another gateway's path and pin", () => {

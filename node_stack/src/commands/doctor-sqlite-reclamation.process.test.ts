@@ -4,21 +4,21 @@ import { doctorOutputEntrypoints } from "../cli/cli-entrypoint.test-support.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { spawnNodeEvalSync } from "../test-utils/node-process.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 
 it.skipIf(process.platform === "win32")(
   "settles admitted SQLite work before queued SIGTERM exits Doctor",
   () =>
-    withAurotroneTestState({ scenario: "external-service" }, async (state) => {
-      const agent = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
-      const shared = resolveAurotroneStateSqlitePath(state.env);
-      await closeAurotroneAgentDatabasesAsync(state.stateDir);
-      await closeAurotroneStateDatabaseAsync();
+    withMaxTestState({ scenario: "external-service" }, async (state) => {
+      const agent = openMaxAgentDatabase({ agentId: "main", env: state.env });
+      const shared = resolveMaxStateSqlitePath(state.env);
+      await closeMaxAgentDatabasesAsync(state.stateDir);
+      await closeMaxStateDatabaseAsync();
       for (const pathname of [shared, agent.path]) {
         using database = openNodeSqliteDatabase(pathname);
         database.exec(
@@ -62,8 +62,8 @@ it.skipIf(process.platform === "win32")(
           VITEST: undefined,
           VITEST_POOL_ID: undefined,
           VITEST_WORKER_ID: undefined,
-          AUROTRONE_UPDATE_IN_PROGRESS: undefined,
-          AUROTRONE_UPDATE_RUN_ID: undefined,
+          MAX_UPDATE_IN_PROGRESS: undefined,
+          MAX_UPDATE_RUN_ID: undefined,
         },
         timeout: 30_000,
       });

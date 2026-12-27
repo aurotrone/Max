@@ -1,13 +1,13 @@
 import * as crypto from "node:crypto";
 import type * as Lark from "@larksuiteoapi/node-sdk";
-import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
+import { resolveGatewayPort } from "max/plugin-sdk/gateway-config-runtime";
 import {
   isRecord,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
   readStringValue as readString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { AurotroneConfig, PluginRuntime, RuntimeEnv, HistoryEntry } from "../runtime-api.js";
+} from "max/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig, PluginRuntime, RuntimeEnv, HistoryEntry } from "../runtime-api.js";
 import { raceWithTimeoutAndAbort } from "./async.js";
 import { handleFeishuMessage } from "./bot.js";
 import { handleFeishuCardAction, type FeishuCardActionEvent } from "./card-action.js";
@@ -60,7 +60,7 @@ export type FeishuReactionCreatedEvent = {
 };
 
 type ResolveReactionSyntheticEventParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   event: FeishuReactionCreatedEvent;
   botOpenId?: string;
@@ -248,7 +248,7 @@ type BotOpenIdSource =
   | { kind: "fetch" };
 
 type MonitorSingleAccountParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedFeishuAccount;
   channelRuntime?: PluginRuntime["channel"];
   runtime?: RuntimeEnv;

@@ -11,8 +11,8 @@ const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 describe("skills descriptor formatting", () => {
   let envSnapshot: ReturnType<typeof captureEnv>;
   beforeAll(() => {
-    envSnapshot = captureEnv(["AUROTRONE_BUNDLED_SKILLS_DIR"]);
-    process.env.AUROTRONE_BUNDLED_SKILLS_DIR = tempDirs.make("aurotrone-bundled-skills-test-");
+    envSnapshot = captureEnv(["MAX_BUNDLED_SKILLS_DIR"]);
+    process.env.MAX_BUNDLED_SKILLS_DIR = tempDirs.make("max-bundled-skills-test-");
   });
   afterAll(() => envSnapshot.restore());
 
@@ -40,9 +40,9 @@ describe("skills descriptor formatting", () => {
   });
 
   it.each([
-    "{aurotrone: {emoji: lobster, homepage: https://example.test/skill}}",
-    "{aurotrone:{emoji:'lobster',homepage:'https://example.test/skill'}}",
-    "\n  aurotrone:\n    emoji: lobster\n    homepage: https://example.test/skill",
+    "{max: {emoji: lobster, homepage: https://example.test/skill}}",
+    "{max:{emoji:'lobster',homepage:'https://example.test/skill'}}",
+    "\n  max:\n    emoji: lobster\n    homepage: https://example.test/skill",
   ])("preserves whitespace and metadata in skills JSON output: %s", async (metadata) => {
     const workspaceDir = tempDirs.make("json-whitespace-");
     const managedSkillsDir = path.join(workspaceDir, "managed\tlocal");

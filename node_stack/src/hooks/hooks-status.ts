@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { evaluateEntryRequirementsForCurrentPlatform } from "../shared/entry-status.js";
 import type { RequirementConfigCheck, Requirements } from "../shared/requirements.js";
 import { CONFIG_DIR } from "../utils.js";
@@ -56,7 +56,7 @@ export type HookStatusReport = {
 export function buildWorkspaceHookStatus(
   workspaceDir: string,
   opts?: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     entries?: HookEntry[];
   },
 ): HookStatusReport {
@@ -71,7 +71,7 @@ export function buildWorkspaceHookStatus(
       const config = opts?.config;
       const hookKey = resolveHookKey(entry.hook.name, entry);
       const hookConfig = resolveHookConfig(config, hookKey);
-      const managedByPlugin = entry.hook.source === "aurotrone-plugin";
+      const managedByPlugin = entry.hook.source === "max-plugin";
       const enableState = resolveHookEnableState({ entry, hookConfig });
       const always = entry.metadata?.always === true;
       const events = entry.metadata?.events ?? [];
@@ -128,7 +128,7 @@ export function buildWorkspaceHookStatus(
 
           if (!label) {
             if (spec.kind === "bundled") {
-              label = "Bundled with Aurotrone";
+              label = "Bundled with Max";
             } else if (spec.kind === "npm" && spec.package) {
               label = `Install ${spec.package} (npm)`;
             } else if (spec.kind === "git" && spec.repository) {

@@ -38,15 +38,15 @@ vi.mock("../daemon/node-service.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/node-service.js")>()),
   resolveNodeService: mocks.node,
 }));
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: async () => "/prefix-b/lib/node_modules/aurotrone",
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRoot: async () => "/prefix-b/lib/node_modules/max",
 }));
 vi.mock("../daemon/service-layout.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/service-layout.js")>()),
   inspectGatewayServiceInstallationDrift: vi.fn(async () => ({
-    serviceRoot: "/prefix-a/lib/node_modules/aurotrone",
-    activeRoot: "/prefix-b/lib/node_modules/aurotrone",
+    serviceRoot: "/prefix-a/lib/node_modules/max",
+    activeRoot: "/prefix-b/lib/node_modules/max",
     serviceVersion: "2026.9.4",
     activeVersion: "2026.9.17",
   })),
@@ -57,7 +57,7 @@ vi.mock("../cli/daemon-cli/shared.js", async (importOriginal) => ({
 }));
 
 const installationDrift =
-  "Gateway service targets a different Aurotrone install: /prefix-a/lib/node_modules/aurotrone (2026.9.4); active CLI: /prefix-b/lib/node_modules/aurotrone (2026.9.17). Run `aurotrone doctor --fix` or `aurotrone gateway install --force` from the active CLI.";
+  "Gateway service targets a different Max install: /prefix-a/lib/node_modules/max (2026.9.4); active CLI: /prefix-b/lib/node_modules/max (2026.9.17). Run `max doctor --fix` or `max gateway install --force` from the active CLI.";
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -74,7 +74,7 @@ it.each([
     using clock = vi.spyOn(performance, "now").mockReturnValue(0);
     const timeoutMs = mode === "fast JSON" ? 2345 : undefined;
     const original = new Error(
-      "Aurotrone agent database /state/agents/main/agent.sqlite uses schema version 19; stop active agents and run aurotrone doctor --fix to upgrade it to schema version 32 before using it.",
+      "Max agent database /state/agents/main/agent.sqlite uses schema version 19; stop active agents and run max doctor --fix to upgrade it to schema version 32 before using it.",
     );
     const refuse = async () => {
       clock.mockReturnValue(345);
@@ -94,7 +94,7 @@ it.each([
             unitPath: "/etc/systemd/system/selected.service",
           },
         });
-        return { programArguments: [], environment: { AUROTRONE_GATEWAY_PORT: "19876" } };
+        return { programArguments: [], environment: { MAX_GATEWAY_PORT: "19876" } };
       });
     }
     const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
@@ -116,8 +116,8 @@ it.each([
       expect(formatGatewayServiceInstallationDrift).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          AUROTRONE_GATEWAY_PORT: "19876",
-          AUROTRONE_SYSTEMD_UNIT: "selected.service",
+          MAX_GATEWAY_PORT: "19876",
+          MAX_SYSTEMD_UNIT: "selected.service",
         }),
         expect.anything(),
       );

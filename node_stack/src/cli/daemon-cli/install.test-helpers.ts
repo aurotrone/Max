@@ -8,13 +8,13 @@ export async function createInstallPlanFixture(params?: {
   environmentValueSources?: Record<string, string | undefined>;
 }> {
   const environment: Record<string, string | undefined> = {};
-  if (params?.wrapperPath || params?.env?.AUROTRONE_WRAPPER) {
-    environment.AUROTRONE_WRAPPER = params.wrapperPath ?? params.env?.AUROTRONE_WRAPPER;
+  if (params?.wrapperPath || params?.env?.MAX_WRAPPER) {
+    environment.MAX_WRAPPER = params.wrapperPath ?? params.env?.MAX_WRAPPER;
   }
   return {
     programArguments: params?.wrapperPath
       ? [params.wrapperPath, "gateway", "run"]
-      : ["aurotrone", "gateway", "run"],
+      : ["max", "gateway", "run"],
     workingDirectory: "/tmp",
     environment,
   };

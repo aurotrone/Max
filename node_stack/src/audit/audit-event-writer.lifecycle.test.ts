@@ -6,8 +6,8 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { withSqliteWorkerCleanupFailure } from "../infra/sqlite-worker-broker-reply.js";
 import { SqliteWorkerError, type SqliteWorkerCommand } from "../infra/sqlite-worker-contract.js";
 import { flushLogger, resetLogger, setLoggerOverride } from "../logging/logger.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -25,9 +25,9 @@ type AuditExecutor = (
 const { execute } = vi.hoisted(() => ({ execute: vi.fn<AuditExecutor>() }));
 
 // mock-isolation: Exercise FIFO scheduling without opening the shared-state worker.
-vi.mock("../state/aurotrone-state-worker-store.js", () => ({
-  runAurotroneStateWorkerOperation: (
-    _context: AurotroneStateWorkerContext,
+vi.mock("../state/max-state-worker-store.js", () => ({
+  runMaxStateWorkerOperation: (
+    _context: MaxStateWorkerContext,
     operation: (scope: { execute: typeof execute }) => Promise<AuditWriterResult[] | undefined>,
   ) => operation({ execute }),
 }));
@@ -49,7 +49,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   vi.useRealTimers();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);

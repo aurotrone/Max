@@ -56,16 +56,16 @@ export async function preflightPostgresCopyAcl(client: Client, namespace: string
       SELECT owner AS oid FROM objects
       UNION SELECT a.grantor FROM objects o CROSS JOIN LATERAL aclexplode(o.acl) a
     )
-    SELECT format('SET ROLE %I is required to preserve ownership and ACL grantors. Ask a database administrator to grant that role to %I WITH SET TRUE, then run aurotrone update.',
+    SELECT format('SET ROLE %I is required to preserve ownership and ACL grantors. Ask a database administrator to grant that role to %I WITH SET TRUE, then run max update.',
       pg_get_userbyid(r.oid), session_user) AS reason
     FROM required_roles r WHERE NOT pg_has_role(session_user, r.oid, 'SET')
     UNION ALL
-    SELECT format('Grantor %I now inherits owner %I, so PostgreSQL would record a different grantor. Ask a database administrator to remove that conflicting inherited ownership or reissue the source grants as the owner, then run aurotrone update.',
+    SELECT format('Grantor %I now inherits owner %I, so PostgreSQL would record a different grantor. Ask a database administrator to remove that conflicting inherited ownership or reissue the source grants as the owner, then run max update.',
       pg_get_userbyid(a.grantor), pg_get_userbyid(o.owner))
     FROM objects o CROSS JOIN LATERAL aclexplode(o.acl) a
     WHERE a.grantor <> o.owner AND pg_has_role(a.grantor, o.owner, 'USAGE')
     UNION ALL
-    SELECT format('SELECT on %I.%I is required to copy source data. Ask its owner to grant SELECT to %I, then run aurotrone update.',
+    SELECT format('SELECT on %I.%I is required to copy source data. Ask its owner to grant SELECT to %I, then run max update.',
       $1::text, c.relname, current_user)
     FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = $1 AND (
@@ -117,7 +117,7 @@ export function postgresCopyAclSql(
       ) roles
     LOOP
       IF NOT pg_has_role(session_user, role_name, 'SET') THEN
-        RAISE EXCEPTION 'Protected PostgreSQL upgrade requires SET ROLE % to preserve access rights. Ask a database administrator to grant this role WITH SET TRUE, then run aurotrone update.', role_name;
+        RAISE EXCEPTION 'Protected PostgreSQL upgrade requires SET ROLE % to preserve access rights. Ask a database administrator to grant this role WITH SET TRUE, then run max update.', role_name;
       END IF;
       -- Other object owners/grantors need schema lookup during replay. These
       -- temporary rights are removed when the schema ACL is rebuilt last.
@@ -216,10 +216,10 @@ export function postgresCopyAclSql(
     END LOOP;
     destination_acl := (${snapshot(destinationName)});
     IF source_acl IS DISTINCT FROM destination_acl THEN
-      RAISE EXCEPTION 'Protected PostgreSQL upgrade could not preserve exact ownership, grantors and access rights. Ask a database administrator to check source grant-option chains and SET ROLE privileges, then run aurotrone update.';
+      RAISE EXCEPTION 'Protected PostgreSQL upgrade could not preserve exact ownership, grantors and access rights. Ask a database administrator to check source grant-option chains and SET ROLE privileges, then run max update.';
     END IF;
   EXCEPTION WHEN insufficient_privilege THEN
-    RAISE EXCEPTION 'Protected PostgreSQL upgrade cannot preserve access rights: %. Ask a database administrator to check SET ROLE and source grant-option privileges, then run aurotrone update.', SQLERRM;
+    RAISE EXCEPTION 'Protected PostgreSQL upgrade cannot preserve access rights: %. Ask a database administrator to check SET ROLE and source grant-option privileges, then run max update.', SQLERRM;
   END;`;
   return `DO ${client.escapeLiteral(body)};`;
 }

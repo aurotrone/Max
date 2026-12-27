@@ -1,5 +1,5 @@
 ---
-summary: "Aurotrone LongCat provider plugin."
+summary: "Max LongCat provider plugin."
 read_when:
   - You are installing, configuring, or auditing the longcat plugin
 title: "LongCat plugin reference"
@@ -7,15 +7,15 @@ title: "LongCat plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Aurotrone LongCat provider plugin.
+Max LongCat provider plugin.
 
 ## Distribution
 
-- Package: `@aurotrone/longcat-provider`
-- Install route: npm or AuroHub: `@aurotrone/longcat-provider`
+- Package: `@max/longcat-provider`
+- Install route: npm or AuroHub: `@max/longcat-provider`
 
 ## Surface
 

@@ -1,12 +1,12 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: google-gemini-3-8-flash
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/e1f89492d636fd20d8c35478dd0dde1ff07f7f51/src/auto-reply/thinking.ts
+    - uri: https://github.com/max/Max/blob/e1f89492d636fd20d8c35478dd0dde1ff07f7f51/src/auto-reply/thinking.ts
       revision: e1f89492d636fd20d8c35478dd0dde1ff07f7f51
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [google]
   runtimes: [embedded]

@@ -1,4 +1,4 @@
-import { toErrorObject } from "@aurotrone/normalization-core";
+import { toErrorObject } from "@max/normalization-core";
 import { createEffect, onSettled } from "solid-js";
 import { nativeGatewaysCapability } from "../../../app/native-gateways.runtime.ts";
 import {
@@ -721,7 +721,7 @@ function DetailPanel(props: ChatDetailPanelProps, host: ChatDetailPanelElement) 
   return <SidebarPanel {...lifecycle.snapshot()} />;
 }
 
-export const ChatDetailPanel = defineSolidBridge("aurotrone-chat-detail-panel", DetailPanel, {
+export const ChatDetailPanel = defineSolidBridge("max-chat-detail-panel", DetailPanel, {
   properties: chatDetailPanelProperties,
   ...detailPanelOperationLifetime,
 });

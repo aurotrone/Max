@@ -106,8 +106,8 @@ vi.mock("./worker-task-pool.js", async (importOriginal) => {
   };
 });
 
-const selectionKey = Symbol.for("aurotrone.bunSqliteLibrarySelection");
-const inheritedKeys = ["aurotrone.bunSqliteLibrarySelection", "aurotrone.sqliteRuntimeCapabilities"];
+const selectionKey = Symbol.for("max.bunSqliteLibrarySelection");
+const inheritedKeys = ["max.bunSqliteLibrarySelection", "max.sqliteRuntimeCapabilities"];
 const storeUrl = new URL("./sqlite-worker-store.test-support.ts", import.meta.url);
 type Store = SqliteWorkerStore<FixtureOperations>;
 const stores = new Set<Store>();
@@ -176,7 +176,7 @@ beforeEach(async () => {
   runtime.setEnvironmentData.mockReset().mockImplementation((key, value) => {
     runtime.environment.set(key, value);
   });
-  vi.stubEnv("AUROTRONE_SQLITE_LIBRARY", "/fixture/sqlite.dylib");
+  vi.stubEnv("MAX_SQLITE_LIBRARY", "/fixture/sqlite.dylib");
   setRuntime(true, "darwin");
 });
 
@@ -247,7 +247,7 @@ describe("Bun SQLite process selection and worker inheritance", () => {
       const directory = tempDirs.make("bun-session-worker-selection-");
       const stateDir = path.join(directory, "state");
       const storePath = path.join(directory, "absent.sqlite");
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       const target = {
         agentId: "main",
         sessionKey: "agent:main:cold-selection",
@@ -320,7 +320,7 @@ describe("Bun SQLite process selection and worker inheritance", () => {
       setCloseCapability(capable);
       const parent = await import("./bun-sqlite-library.js");
       const decision = await parent.initializeSqliteRuntimeCapabilities();
-      expect(runtime.environment.get("aurotrone.sqliteRuntimeCapabilities")).toBe(decision);
+      expect(runtime.environment.get("max.sqliteRuntimeCapabilities")).toBe(decision);
       expect(Object.isFrozen(decision)).toBe(true);
       const worker = await enterWorkerHeap();
       expect(worker.getSqliteRuntimeCapabilities()).toEqual(decision);
@@ -354,8 +354,8 @@ describe("Bun SQLite process selection and worker inheritance", () => {
         `
         const { parentPort, getEnvironmentData } = require("node:worker_threads");
         parentPort.on("message", () => parentPort.postMessage({
-          library: getEnvironmentData("aurotrone.bunSqliteLibrarySelection"),
-          capabilities: getEnvironmentData("aurotrone.sqliteRuntimeCapabilities"),
+          library: getEnvironmentData("max.bunSqliteLibrarySelection"),
+          capabilities: getEnvironmentData("max.sqliteRuntimeCapabilities"),
         }));
       `,
         { eval: true, execArgv: [] },

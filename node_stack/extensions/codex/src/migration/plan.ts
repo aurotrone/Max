@@ -3,23 +3,23 @@ import path from "node:path";
 import {
   canonicalPathFromExistingAncestor,
   isPathInside,
-} from "aurotrone/plugin-sdk/file-access-runtime";
+} from "max/plugin-sdk/file-access-runtime";
 import {
   createMigrationItem,
   createMigrationManualItem,
   MIGRATION_REASON_TARGET_EXISTS,
   readMigrationConfigPath,
   summarizeMigrationItems,
-} from "aurotrone/plugin-sdk/migration";
-import { resolvePlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
-import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
+} from "max/plugin-sdk/migration";
+import { resolvePlannedMigrationTargets } from "max/plugin-sdk/migration-runtime";
+import { lstatIfExists } from "max/plugin-sdk/path-existence-runtime";
 import type {
   MigrationItem,
   MigrationPlan,
   MigrationProviderContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { pathExists } from "aurotrone/plugin-sdk/security-runtime";
-import { asBoolean, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { pathExists } from "max/plugin-sdk/security-runtime";
+import { asBoolean, isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { CODEX_PLUGINS_MARKETPLACE_NAME } from "../app-server/config.js";
 import { buildCodexAuthItems } from "./auth.js";
 import { sanitizeName } from "./helpers.js";
@@ -112,7 +112,7 @@ async function buildCodexMemoryItems(params: {
       }
       if (isPathInside(source, destination) || isPathInside(destination, source)) {
         throw new Error(
-          "Codex memory source and Aurotrone import destination must be separate paths.",
+          "Codex memory source and Max import destination must be separate paths.",
         );
       }
     }
@@ -130,7 +130,7 @@ async function buildCodexMemoryItems(params: {
           : targetConflict
             ? MIGRATION_REASON_TARGET_EXISTS
             : undefined,
-        message: "Copy consolidated Codex memory into the Aurotrone memory index.",
+        message: "Copy consolidated Codex memory into the Max memory index.",
         details,
       }),
     );
@@ -176,7 +176,7 @@ async function buildCodexSkillItems(params: {
           : conflict
             ? MIGRATION_REASON_TARGET_EXISTS
             : undefined,
-        message: `Copy ${item.skill.sourceLabel} into this Aurotrone agent workspace.`,
+        message: `Copy ${item.skill.sourceLabel} into this Max agent workspace.`,
         details: { skillName: item.name, sourceLabel: item.skill.sourceLabel },
       });
     }),
@@ -283,7 +283,7 @@ function buildPluginItems(
           applyPhase: "after-promotion",
           source: plugin.source,
           target: `plugins.entries.codex.config.codexPlugins.plugins.${configKey}`,
-          message: `Install Codex plugin "${plugin.pluginName}" in the Aurotrone-managed Codex app-server runtime.`,
+          message: `Install Codex plugin "${plugin.pluginName}" in the Max-managed Codex app-server runtime.`,
           details: {
             configKey,
             marketplaceName: CODEX_PLUGINS_MARKETPLACE_NAME,
@@ -332,7 +332,7 @@ function buildPluginItems(
       createMigrationManualItem({
         ...manualItem,
         recommendation:
-          "Review the plugin bundle first, then install trusted compatible plugins with aurotrone plugins install <path> --force.",
+          "Review the plugin bundle first, then install trusted compatible plugins with max plugins install <path> --force.",
       }),
     );
   }
@@ -477,7 +477,7 @@ function buildPluginConfigItem(
     reason: conflict ? MIGRATION_REASON_TARGET_EXISTS : undefined,
     applyPhase: "after-promotion",
     message:
-      "Enable Aurotrone's Codex plugin integration and record migrated source-installed curated plugins.",
+      "Enable Max's Codex plugin integration and record migrated source-installed curated plugins.",
     details: {
       path: [...CODEX_PLUGIN_CONFIG_PATH],
       value,
@@ -572,8 +572,8 @@ export async function buildCodexMigrationPlan(
     nextSteps: memoryOnly
       ? []
       : [
-          "Run aurotrone doctor after applying the migration.",
-          "Review skipped or auth-required Codex plugin/config/hook items before exposing them in Aurotrone sessions.",
+          "Run max doctor after applying the migration.",
+          "Review skipped or auth-required Codex plugin/config/hook items before exposing them in Max sessions.",
         ],
     metadata: {
       agentDir: targets.agentDir,

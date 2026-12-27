@@ -4,14 +4,14 @@ import { en } from "./en.ts";
 const enNativeGateway = {
   runtimeErrors: {
     nativeCredential:
-      "The app sent Gateway sign-in details Aurotrone couldn’t use. Reconnect in the app.",
+      "The app sent Gateway sign-in details Max couldn’t use. Reconnect in the app.",
     nativeAuthorization:
-      "Aurotrone couldn’t use the app’s response to authorize this window. Reconnect in the app.",
+      "Max couldn’t use the app’s response to authorize this window. Reconnect in the app.",
     nativeGateway:
       "This window was opened for a different Gateway address. Select the Gateway in the app.",
     nativeUnavailable:
       "This window can’t get Gateway authorization from the app. Reopen it in the app.",
-    nativeChallenge: "Aurotrone couldn’t use the Gateway’s request to verify this connection.",
+    nativeChallenge: "Max couldn’t use the Gateway’s request to verify this connection.",
     nativeTimeout:
       "The app didn’t authorize this window in time. If it keeps happening, reconnect in the app.",
     nativeClosed: "Native dashboard document closed",

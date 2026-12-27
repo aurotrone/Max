@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { mockBunSqliteNativeBoundary } from "./bun-sqlite-library.test-support.js";
@@ -19,7 +19,7 @@ it("probes with the current runtime and no inherited startup hooks, then removes
   const f = fixture();
   vi.stubEnv("NODE_OPTIONS", "--require=/unrelated/operator-preload.cjs");
   vi.stubEnv("BUN_OPTIONS", "--preload=/unrelated/operator-preload.mjs");
-  vi.stubEnv("AUROTRONE_SQLITE_LIBRARY", "/unrelated/library.dylib");
+  vi.stubEnv("MAX_SQLITE_LIBRARY", "/unrelated/library.dylib");
   const candidate = "/sqlite path/current/../'\";invalid-source.dylib";
   expect(probeBunSqliteLibrary(candidate)).toEqual({
     version: "3.53.4",
@@ -29,7 +29,7 @@ it("probes with the current runtime and no inherited startup hooks, then removes
   expect(command).toBe(process.execPath);
   expect(args.at(-1)).toBe(candidate);
   expect(options.env).toMatchObject({ TMPDIR: f.directory });
-  for (const key of ["NODE_OPTIONS", "BUN_OPTIONS", "AUROTRONE_SQLITE_LIBRARY"]) {
+  for (const key of ["NODE_OPTIONS", "BUN_OPTIONS", "MAX_SQLITE_LIBRARY"]) {
     expect(options.env).not.toHaveProperty(key);
   }
   expect(options).toMatchObject({ timeout: 5_000, killSignal: "SIGKILL", maxBuffer: 4_096 });

@@ -44,9 +44,9 @@ beforeEach(async () => {
     return {
       call: () => health(),
       runtimeEnv: {
-        AUROTRONE_GATEWAY_TOKEN: "fixture-token",
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_GATEWAY_HOST_LIFELINE: "stdin",
+        MAX_GATEWAY_TOKEN: "fixture-token",
+        MAX_CONFIG_PATH: configPath,
+        MAX_GATEWAY_HOST_LIFELINE: "stdin",
       },
       logs: () => "fixture source Gateway\n",
     };
@@ -90,9 +90,9 @@ it("preserves the QA agent and model while applying isolated source Gateway sett
     plugins: { enabled: true, entries: { browser: { enabled: false } } },
   });
   expect(captured.runtimeEnvPatch).toMatchObject({
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_CRON: "1",
-    AUROTRONE_TEST_FAST: undefined,
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_CRON: "1",
+    MAX_TEST_FAST: undefined,
   });
   expect(child?.signalCode).toBe("SIGKILL");
   expect(await fs.readFile(path.join(root, "cli-gateway.log"), "utf8")).toContain(
@@ -172,15 +172,15 @@ it.each([
       });
     }
     const transport = {
-      prefix: ["/fixture/sudo", "-u", "aurotrone-sut", "--"],
+      prefix: ["/fixture/sudo", "-u", "max-sut", "--"],
       binary: "/candidate/node",
       cwd: root,
-      env: { HOME: "/home/aurotrone-sut", PATH: "/candidate/bin" },
+      env: { HOME: "/home/max-sut", PATH: "/candidate/bin" },
       gatewayProxy: ["/trusted/proxy", "gateway"],
       cleanupProxy: ["/trusted/proxy", "cleanup"],
     };
     if (transported) {
-      vi.stubEnv("AUROTRONE_PERFORMANCE_TRANSPORT_JSON", JSON.stringify(transport));
+      vi.stubEnv("MAX_PERFORMANCE_TRANSPORT_JSON", JSON.stringify(transport));
       vi.stubEnv("GH_TOKEN", "evaluator-sentinel");
     }
     await fs.mkdir(path.join(root, "scripts"), { recursive: true });
@@ -190,13 +190,13 @@ it.each([
         scripts: {
           "test:gateway:cpu-scenarios": "fixture",
           "test:extensions:memory": "fixture",
-          aurotrone: "fixture",
+          max: "fixture",
           "test:sqlite:perf:smoke": "fixture",
         },
       }),
     );
     for (const name of [
-      "aurotrone.mjs",
+      "max.mjs",
       "scripts/profile-extension-memory.mts",
       "scripts/bench-sqlite-state.ts",
     ]) {
@@ -261,8 +261,8 @@ it.each([
       }
       if (args.includes("--entry")) {
         expect(command).toBe(process.execPath);
-        expect(execution.env.AUROTRONE_GATEWAY_HOST_LIFELINE).toBeUndefined();
-        expect(execution.env.AUROTRONE_BENCH_TRANSPORT_JSON).toBe(
+        expect(execution.env.MAX_GATEWAY_HOST_LIFELINE).toBeUndefined();
+        expect(execution.env.MAX_BENCH_TRANSPORT_JSON).toBe(
           transported ? JSON.stringify(transport) : undefined,
         );
         await write(args[args.indexOf("--output") + 1]!);
@@ -270,7 +270,7 @@ it.each([
       if (args[0] === "test:sqlite:perf:smoke") {
         await write(path.join(root, ".artifacts/sqlite-perf/smoke.json"));
       }
-      if (args.some((arg) => arg.endsWith("/aurotrone-performance-source-summary.mts"))) {
+      if (args.some((arg) => arg.endsWith("/max-performance-source-summary.mts"))) {
         expect(command).toBe(process.execPath);
         await write(
           path.join(output, "source-details.md"),

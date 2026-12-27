@@ -1,45 +1,45 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
 import {
   buildLegacyDmAccountAllowlistAdapter,
   createAccountScopedAllowlistNameResolver,
   createFlatAllowlistOverrideResolver,
-} from "aurotrone/plugin-sdk/allowlist-config-edit";
-import { adaptScopedAccountAccessor } from "aurotrone/plugin-sdk/channel-config-helpers";
+} from "max/plugin-sdk/allowlist-config-edit";
+import { adaptScopedAccountAccessor } from "max/plugin-sdk/channel-config-helpers";
 import {
   buildThreadAwareOutboundSessionRoute,
   createChatChannelPlugin,
-} from "aurotrone/plugin-sdk/channel-core";
+} from "max/plugin-sdk/channel-core";
 import {
   createChannelMessageAdapterFromOutbound,
   createRuntimeOutboundDelegates,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createPairingPrefixStripper } from "aurotrone/plugin-sdk/channel-pairing";
-import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-send-result";
+} from "max/plugin-sdk/channel-outbound";
+import { createPairingPrefixStripper } from "max/plugin-sdk/channel-pairing";
+import type { ChannelOutboundAdapter } from "max/plugin-sdk/channel-send-result";
 import {
   PAIRING_APPROVED_MESSAGE,
   projectCredentialSnapshotFields,
   resolveConfiguredFromRequiredCredentialStatuses,
-} from "aurotrone/plugin-sdk/channel-status";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-status";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createChannelDirectoryAdapter,
   createRuntimeDirectoryLiveAdapter,
-} from "aurotrone/plugin-sdk/directory-runtime";
+} from "max/plugin-sdk/directory-runtime";
 import {
   createLazyRuntimeMethodBinder,
   createLazyRuntimeModule,
-} from "aurotrone/plugin-sdk/lazy-runtime";
-import { buildOutboundBaseSessionKey, type RoutePeer } from "aurotrone/plugin-sdk/routing";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/lazy-runtime";
+import { buildOutboundBaseSessionKey, type RoutePeer } from "max/plugin-sdk/routing";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
+} from "max/plugin-sdk/status-helpers";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { sanitizeAssistantVisibleText } from "max/plugin-sdk/text-chunking";
 import {
   resolveDefaultSlackAccountId,
   resolveSlackAccount,
@@ -95,10 +95,10 @@ import {
 import { buildSlackThreadingToolContext } from "./threading-tool-context.js";
 
 const loadExtensionSharedSdk = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/extension-shared"),
+  () => import("max/plugin-sdk/extension-shared"),
 );
 const loadTargetResolverRuntimeSdk = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/target-resolver-runtime"),
+  () => import("max/plugin-sdk/target-resolver-runtime"),
 );
 
 const loadSlackScopesModule = createLazyRuntimeModule(() => import("./scopes.js"));
@@ -123,7 +123,7 @@ const loadSlackMonitorModule = createLazyRuntimeModule(() => import("./monitor.j
 const loadSlackDirectoryLiveModule = createLazyRuntimeModule(() => import("./directory-live.js"));
 
 async function setSlackHeartbeatThreadStatus(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   to: string;
   accountId?: string | null;
   threadId?: string | number | null;

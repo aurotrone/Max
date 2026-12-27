@@ -307,9 +307,9 @@ describe("runCli exit behavior", () => {
   ])("starts the managed proxy for $name", async ({ argv }) => {
     await withEnvAsync(
       {
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_STATE_DIR: undefined,
-        AUROTRONE_CONFIG_PATH: undefined,
+        MAX_PROFILE: undefined,
+        MAX_STATE_DIR: undefined,
+        MAX_CONFIG_PATH: undefined,
       },
       async () => {
         hasEnvHttpProxyAgentConfiguredMock.mockReturnValue(true);
@@ -399,7 +399,7 @@ describe("runCli exit behavior", () => {
 
     expect(error).toBeInstanceOf(ExpectedCliError);
     expect((error as ExpectedCliError).humanOutput).toContain(
-      "Did you mean this?\n  aurotrone update\n",
+      "Did you mean this?\n  max update\n",
     );
 
     expectNoCommandStartup();
@@ -409,12 +409,12 @@ describe("runCli exit behavior", () => {
     [
       "sanitizes control characters in unowned command diagnostics",
       ["bad\u001b[31m-red\u001b[0m\nforged\tline"],
-      'Aurotrone does not know the command "bad-red\\nforged\\tline".',
+      'Max does not know the command "bad-red\\nforged\\tline".',
     ],
     [
       "rejects unowned command roots even when --help is appended (regression for #81077)",
       ["foo", "--help"],
-      'Aurotrone does not know the command "foo".',
+      'Max does not know the command "foo".',
     ],
   ])("%s", async (_name, args, message) => {
     await expect(runCli(cliArgs(...args))).rejects.toThrow(message);
@@ -430,7 +430,7 @@ describe("runCli exit behavior", () => {
     const message = (error as Error).message;
     const displayPrimary = `${"🦞".repeat(63)}…`;
     expect(displayPrimary.length).toBeLessThanOrEqual(128);
-    expect(message).toContain(`Aurotrone does not know the command "${displayPrimary}".`);
+    expect(message).toContain(`Max does not know the command "${displayPrimary}".`);
     expect(message).not.toContain("�");
     expect(message.length).toBeLessThan(500);
     expectNoCommandStartup();
@@ -694,11 +694,11 @@ describe("runCli exit behavior", () => {
     const ctx = { programVersion: "0.0.0-test" };
     getProgramContextMock.mockReturnValueOnce(ctx as never);
 
-    await runCli(["node", "aurotrone", "doctor", "--help"]);
+    await runCli(["node", "max", "doctor", "--help"]);
 
     expect(registerCoreCliByNameMock.mock.calls).toEqual([[program, ctx, "doctor"]]);
     expect(registerSubCliByNameMock.mock.calls).toEqual([
-      [program, "doctor", ["node", "aurotrone", "doctor", "--help"]],
+      [program, "doctor", ["node", "max", "doctor", "--help"]],
     ]);
   });
 
@@ -708,15 +708,15 @@ describe("runCli exit behavior", () => {
     const parseAsync = vi.fn(async () => expect(progressDoneMock).toHaveBeenCalled());
     buildProgramMock.mockReturnValueOnce(makeProgram("config", parseAsync));
 
-    await runCli(["node", "aurotrone", "config"]);
+    await runCli(["node", "max", "config"]);
 
     expect(createCliProgressMock).toHaveBeenCalledWith({
-      label: "Loading Aurotrone CLI…",
+      label: "Loading Max CLI…",
     });
-    expect(parseAsync).toHaveBeenCalledWith(["node", "aurotrone", "config"]);
+    expect(parseAsync).toHaveBeenCalledWith(["node", "max", "config"]);
   });
 
-  it.each([["status plain", ["node", "aurotrone", "models", "--status-plain"]]])(
+  it.each([["status plain", ["node", "max", "models", "--status-plain"]]])(
     "keeps models %s output free of proxy startup",
     async (_name, argv) => {
       tryRouteCliMock.mockResolvedValueOnce(true);

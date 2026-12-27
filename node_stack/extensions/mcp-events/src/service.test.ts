@@ -5,18 +5,18 @@ import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { createChannelIngressDrain } from "aurotrone/plugin-sdk/channel-outbound";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type * as Plugin from "aurotrone/plugin-sdk/plugin-entry";
+import { createChannelIngressDrain } from "max/plugin-sdk/channel-outbound";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type * as Plugin from "max/plugin-sdk/plugin-entry";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import * as state from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import * as pluginTest from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolvePinnedHostnameWithPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asOptionalRecord as record } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
+import * as state from "max/plugin-sdk/plugin-state-test-runtime";
+import * as pluginTest from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { resolvePinnedHostnameWithPolicy } from "max/plugin-sdk/ssrf-runtime";
+import { asOptionalRecord as record } from "max/plugin-sdk/string-coerce-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin, { getMcpEventsDiagnostics } from "../index.js";
 import { createCallbackHandler } from "./http.js";
@@ -25,8 +25,8 @@ import { McpEventsService } from "./service.js";
 import type { QueuedEvent, SubscriptionBinding } from "./state.js";
 import type { EventCron, EventSourceSnapshot, McpEventsDependencies } from "./types.js";
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   resolvePinnedHostnameWithPolicy: vi.fn(async () => ({
     hostname: "receiver.example.com",
     addresses: ["93.184.216.34"],
@@ -107,7 +107,7 @@ describe("MCP Events callback and subscription lifecycle", () => {
   let rejectedDeletes: number;
   let beforeReply: (() => Promise<void>) | undefined;
   let beforeUnsubscribe: (() => void) | undefined;
-  let callback: Plugin.AurotronePluginHttpRouteHandler;
+  let callback: Plugin.MaxPluginHttpRouteHandler;
 
   function createScheduler(): McpEventsDependencies["scheduler"] {
     const controller = new AbortController();
@@ -147,8 +147,8 @@ describe("MCP Events callback and subscription lifecycle", () => {
   afterAll(async () => promisify(server.close.bind(server))());
   beforeEach(async () => {
     callback = createCallbackHandler(() => current);
-    directory = await mkdtemp(join(tmpdir(), "aurotrone-mcp-events-"));
-    vi.stubEnv("AUROTRONE_STATE_DIR", directory);
+    directory = await mkdtemp(join(tmpdir(), "max-mcp-events-"));
+    vi.stubEnv("MAX_STATE_DIR", directory);
     now = epoch;
     authorizationId = 1;
     authorityUnavailable = false;
@@ -300,7 +300,7 @@ describe("MCP Events callback and subscription lifecycle", () => {
   afterEach(async () => {
     await current?.stop();
     current = undefined;
-    state.closeAurotroneStateDatabaseForTest();
+    state.closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     await rm(directory, { recursive: true, force: true });
   });
@@ -350,7 +350,7 @@ describe("MCP Events callback and subscription lifecycle", () => {
 
   it("registers a ready callback and reacts to Cron replacement/removal through its real hooks", async () => {
     current = undefined;
-    let registered: Plugin.AurotronePluginServiceV2 | undefined;
+    let registered: Plugin.MaxPluginServiceV2 | undefined;
     const hooks = vi.fn();
     const api = pluginTest.createTestPluginApi({
       id: "mcp-events",
@@ -376,7 +376,7 @@ describe("MCP Events callback and subscription lifecycle", () => {
       removeStaleJobFamily: async () => 0,
     };
     const scheduler = pluginTest.createTestPluginServiceScheduler();
-    const context: Plugin.AurotronePluginServiceContextV2 = {
+    const context: Plugin.MaxPluginServiceContextV2 = {
       config: { plugins: { entries: { "mcp-events": { enabled: true, config: deps.config } } } },
       stateDir: directory,
       logger: deps.logger,

@@ -71,7 +71,7 @@ it(
       .prepare("SELECT socket_token FROM native_exec_socket_credentials")
       .get();
     expect(sourceToken).toEqual({ socket_token: "synthetic-socket-secret" });
-    const restoredEnv = { ...state.env, AUROTRONE_STATE_DIR: restoredStateDir };
+    const restoredEnv = { ...state.env, MAX_STATE_DIR: restoredStateDir };
     const replacement = {
       socket_key: "current" as const,
       socket_path: "/synthetic/restored.sock",

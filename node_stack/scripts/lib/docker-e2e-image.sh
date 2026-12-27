@@ -25,8 +25,8 @@ docker_e2e_resolve_image() {
     fi
   done
 
-  if [ -n "${AUROTRONE_DOCKER_E2E_IMAGE:-}" ]; then
-    printf '%s\n' "$AUROTRONE_DOCKER_E2E_IMAGE"
+  if [ -n "${MAX_DOCKER_E2E_IMAGE:-}" ]; then
+    printf '%s\n' "$MAX_DOCKER_E2E_IMAGE"
     return 0
   fi
 
@@ -94,7 +94,7 @@ docker_e2e_cron_requester_image_definition() {
     'ENV PLAYWRIGHT_BROWSERS_PATH=/home/appuser/.cache/ms-playwright' \
     'RUN test "$(node -p '\''require("/app/node_modules/playwright-core/package.json").version'\'')" = "$EXPECTED_PLAYWRIGHT_CORE"  && mkdir -p "$PLAYWRIGHT_BROWSERS_PATH"  && DEBIAN_FRONTEND=noninteractive node /app/node_modules/playwright-core/cli.js install --with-deps chromium  && chown -R appuser:appuser "$PLAYWRIGHT_BROWSERS_PATH"' \
     'USER appuser' > "$context/Dockerfile" || return $?
-  node -e 'const fs=require("node:fs"),crypto=require("node:crypto");process.stdout.write("aurotrone-cron-requester-browser:"+crypto.createHash("sha256").update(process.argv[2]).update("\0").update(fs.readFileSync(process.argv[1])).digest("hex")+"\n")' "$context/Dockerfile" "$base_id"
+  node -e 'const fs=require("node:fs"),crypto=require("node:crypto");process.stdout.write("max-cron-requester-browser:"+crypto.createHash("sha256").update(process.argv[2]).update("\0").update(fs.readFileSync(process.argv[1])).digest("hex")+"\n")' "$context/Dockerfile" "$base_id"
 }
 
 docker_e2e_build_or_reuse() {
@@ -110,10 +110,10 @@ docker_e2e_build_or_reuse() {
     target="functional"
   fi
 
-  if [ "${AUROTRONE_SKIP_DOCKER_BUILD:-0}" = "1" ] || [ "$skip_build" = "1" ]; then
+  if [ "${MAX_SKIP_DOCKER_BUILD:-0}" = "1" ] || [ "$skip_build" = "1" ]; then
     echo "Reusing Docker image: $image_name"
     if ! docker_e2e_docker_cmd image inspect "$image_name" >/dev/null 2>&1; then
-      if [ "${AUROTRONE_DOCKER_E2E_REQUIRE_LOCAL_IMAGE:-0}" = "1" ]; then
+      if [ "${MAX_DOCKER_E2E_REQUIRE_LOCAL_IMAGE:-0}" = "1" ]; then
         echo "Required local Docker E2E image not found: $image_name" >&2
         return 1
       fi
@@ -122,10 +122,10 @@ docker_e2e_build_or_reuse() {
         return 0
       fi
       if docker_build_on_missing_enabled; then
-        echo "Docker image not available; building because AUROTRONE_DOCKER_BUILD_ON_MISSING/AUROTRONE_TESTBOX allows fallback."
+        echo "Docker image not available; building because MAX_DOCKER_BUILD_ON_MISSING/MAX_TESTBOX allows fallback."
       else
         echo "Docker image not found: $image_name" >&2
-        echo "Build it first or unset AUROTRONE_SKIP_DOCKER_BUILD." >&2
+        echo "Build it first or unset MAX_SKIP_DOCKER_BUILD." >&2
         return 1
       fi
     else
@@ -143,7 +143,7 @@ docker_e2e_build_or_reuse() {
   fi
   if [ "$target" = "functional" ]; then
     package_tgz="$(docker_e2e_prepare_package_tgz "$label")"
-    if [ -z "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}" ]; then
+    if [ -z "${MAX_CURRENT_PACKAGE_TGZ:-}" ]; then
       package_pack_dir="$(dirname "$package_tgz")"
     fi
     local context_status=0
@@ -156,8 +156,8 @@ docker_e2e_build_or_reuse() {
     fi
 
 
-    build_args+=(--build-context "aurotrone_package=$package_context")
-    build_args+=(--build-arg "AUROTRONE_FS_SAFE_NATIVE_CONTRACT=${AUROTRONE_FS_SAFE_NATIVE_CONTRACT:-required}")
+    build_args+=(--build-context "max_package=$package_context")
+    build_args+=(--build-arg "MAX_FS_SAFE_NATIVE_CONTRACT=${MAX_FS_SAFE_NATIVE_CONTRACT:-required}")
   fi
   build_args+=(-t "$image_name" -f "$dockerfile" "$context")
   local build_status=0
@@ -174,14 +174,14 @@ docker_e2e_build_or_reuse() {
 docker_e2e_test_state_entrypoint() {
   local extension entrypoint
   for extension in mts mjs; do
-    entrypoint="$ROOT_DIR/scripts/lib/aurotrone-test-state.$extension"
+    entrypoint="$ROOT_DIR/scripts/lib/max-test-state.$extension"
     if [ -f "$entrypoint" ]; then
       printf '%s\n' "$entrypoint"
       return 0
     fi
   done
 
-  echo "Aurotrone test-state entrypoint not found under $ROOT_DIR/scripts/lib" >&2
+  echo "Max test-state entrypoint not found under $ROOT_DIR/scripts/lib" >&2
   return 1
 }
 

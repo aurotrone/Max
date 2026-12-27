@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { expectDefined } from "@max/normalization-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { createAnthropicPayloadLogger } from "./anthropic-payload-log.js";
@@ -13,8 +13,8 @@ beforeEach(() => {
     filePath: "memory",
     write: (line) => capturedLines.push(line),
   }));
-  vi.stubEnv("AUROTRONE_ANTHROPIC_PAYLOAD_LOG", "1");
-  vi.stubEnv("AUROTRONE_ANTHROPIC_PAYLOAD_LOG_FILE", undefined);
+  vi.stubEnv("MAX_ANTHROPIC_PAYLOAD_LOG", "1");
+  vi.stubEnv("MAX_ANTHROPIC_PAYLOAD_LOG_FILE", undefined);
 });
 
 afterEach(restoreMocksAndEnvs);

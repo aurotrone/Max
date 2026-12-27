@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { MemoryReadResult } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import type { MemoryReadResult } from "max/plugin-sdk/memory-core-host-engine-storage";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../api.js";
+import type { MaxConfig } from "../api.js";
 import { compileMemoryWikiVault } from "./compile.js";
 import type { MemoryWikiPluginConfig } from "./config.js";
 import type { WikiClaim } from "./markdown.js";
@@ -30,23 +30,23 @@ const {
   }),
 }));
 
-vi.mock("aurotrone/plugin-sdk/memory-host-search", () => ({
+vi.mock("max/plugin-sdk/memory-host-search", () => ({
   getActiveMemorySearchManager: getActiveMemorySearchManagerMock,
   getActiveMemoryProvider: getActiveMemoryProviderMock,
   isActiveMemoryProviderNative: isActiveMemoryProviderNativeMock,
 }));
 
-vi.mock("aurotrone/plugin-sdk/agent-scope-runtime", () => ({
+vi.mock("max/plugin-sdk/agent-scope-runtime", () => ({
   resolveSessionAgentIdStrict: resolveSessionAgentIdMock,
 }));
 
-vi.mock("aurotrone/plugin-sdk/memory-host-core", () => ({
+vi.mock("max/plugin-sdk/memory-host-core", () => ({
   resolveDefaultAgentId: resolveDefaultAgentIdMock,
 }));
 
-vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-sessions", async (importOriginal) => {
+vi.mock("max/plugin-sdk/memory-core-host-engine-sessions", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-sessions")>();
+    await importOriginal<typeof import("max/plugin-sdk/memory-core-host-engine-sessions")>();
   return {
     ...actual,
     loadMemorySearchSessionStore: loadMemorySearchSessionStoreMock,
@@ -54,7 +54,7 @@ vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-sessions", async (importOr
 });
 
 function managedBlock(kind: string, body = "") {
-  return `<!-- aurotrone:${kind}:start -->\n${body ? body + "\n" : ""}<!-- aurotrone:${kind}:end -->`;
+  return `<!-- max:${kind}:start -->\n${body ? body + "\n" : ""}<!-- max:${kind}:end -->`;
 }
 
 function claim(id: string, text: string, overrides: Partial<WikiClaim> = {}) {
@@ -138,25 +138,25 @@ function createSharedVault(corpus: "all" | "wiki" | "memory") {
   return createQueryVault({ config: { search: { backend: "shared", corpus } } });
 }
 
-function createAppConfig(): AurotroneConfig {
-  return { agents: { entries: { main: {} } } } as AurotroneConfig;
+function createAppConfig(): MaxConfig {
+  return { agents: { entries: { main: {} } } } as MaxConfig;
 }
 
-function createSessionVisibilityAppConfig(): AurotroneConfig {
+function createSessionVisibilityAppConfig(): MaxConfig {
   return {
     agents: {
       ...createAppConfig().agents,
       defaults: { sandbox: { sessionToolsVisibility: "all" } },
     },
     tools: { sessions: { visibility: "self" } },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
-function createAgentSessionVisibilityAppConfig(): AurotroneConfig {
+function createAgentSessionVisibilityAppConfig(): MaxConfig {
   return {
     agents: { entries: { main: {}, secondary: {} } },
     tools: { sessions: { visibility: "agent" } },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 function mockSessionStore(
@@ -230,7 +230,7 @@ describe("searchMemoryWiki", () => {
       sourceIds: ["source.alpha"],
     });
 
-    const markers = `${managedBlock("human")}\n<!-- aurotrone:wiki:raw-source -->\n`;
+    const markers = `${managedBlock("human")}\n<!-- max:wiki:raw-source -->\n`;
     await Promise.all([
       writePage(
         "entities/marker-only.md",
@@ -242,7 +242,7 @@ describe("searchMemoryWiki", () => {
         "Evidence Page",
         managedBlock("human", "# Evidence Page\n\nReadable release evidence summary.") + "\n",
         {
-          description: "aurotrone release evidence",
+          description: "max release evidence",
           claims: [
             claim("claim.evidence", "Neutral release note.", {
               confidence: 0.8,
@@ -254,9 +254,9 @@ describe("searchMemoryWiki", () => {
       writeNote(
         "entities/marker-heavy.md",
         "Marker Heavy",
-        `${managedBlock("wiki:generated", "aurotrone body reference")}\n${markers}`,
+        `${managedBlock("wiki:generated", "max body reference")}\n${markers}`,
       ),
-      writeNote("entities/clean.md", "Clean", "aurotrone aurotrone body reference"),
+      writeNote("entities/clean.md", "Clean", "max max body reference"),
       writeNote(
         "entities/managed-content.md",
         "Managed Content",
@@ -265,15 +265,15 @@ describe("searchMemoryWiki", () => {
       writeNote(
         "entities/inline-marker.md",
         "Inline Marker",
-        "The literal <!-- aurotrone:wiki:generated:start --> inline-needle stays searchable.",
+        "The literal <!-- max:wiki:generated:start --> inline-needle stays searchable.",
       ),
     ]);
     expect(await searchPaths("Needle Person")).toEqual(["entities/needle-person.md"]);
-    const evidenceResults = await search("aurotrone release");
+    const evidenceResults = await search("max release");
     expect(evidenceResults.map((result) => result.path)).toEqual(["entities/evidence.md"]);
     expect(evidenceResults[0]?.snippet).toBe("Readable release evidence summary.");
 
-    const openAuroResults = await search("aurotrone");
+    const openAuroResults = await search("max");
     const paths = openAuroResults.map((result) => result.path);
     expect(paths).not.toContain("entities/marker-only.md");
     expect(
@@ -287,7 +287,7 @@ describe("searchMemoryWiki", () => {
     expect(await search("inline-needle")).toMatchObject([
       {
         path: "entities/inline-marker.md",
-        snippet: expect.stringContaining("<!-- aurotrone:wiki:generated:start -->"),
+        snippet: expect.stringContaining("<!-- max:wiki:generated:start -->"),
       },
     ]);
   });
@@ -650,7 +650,7 @@ describe("getMemoryWikiPage", () => {
       "agent:main:child-session": {
         sessionId: "child-session",
         updatedAt: 1,
-        sessionFile: "/tmp/aurotrone/child-session.jsonl",
+        sessionFile: "/tmp/max/child-session.jsonl",
       },
     });
     const manager = useMemoryManager();

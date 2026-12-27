@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RunningChrome } from "./chrome.js";
 import type { ExtensionRelayHandle } from "./extension-relay/relay-server.js";
@@ -12,7 +12,7 @@ import {
 } from "./server-context.lifecycle.js";
 import type { BrowserServerState } from "./server-context.types.js";
 
-type TestProfileConfig = NonNullable<NonNullable<AurotroneConfig["browser"]>["profiles"]>[string];
+type TestProfileConfig = NonNullable<NonNullable<MaxConfig["browser"]>["profiles"]>[string];
 const mockState = vi.hoisted((): { cfgProfiles: Record<string, TestProfileConfig> } => ({
   cfgProfiles: {},
 }));
@@ -22,7 +22,7 @@ const { closePlaywright, retirePlaywright, stopChrome } = vi.hoisted(() => ({
   stopChrome: vi.fn(async () => {}),
 }));
 
-function buildConfig(): AurotroneConfig {
+function buildConfig(): MaxConfig {
   return { browser: { headless: true, profiles: { ...mockState.cfgProfiles } } };
 }
 
@@ -31,7 +31,7 @@ vi.mock("./config-refresh-source.js", () => ({
 }));
 
 // mock-isolation: Exercise lifecycle ownership without starting a browser process.
-vi.mock("./chrome.js", () => ({ stopAurotroneChrome: stopChrome }));
+vi.mock("./chrome.js", () => ({ stopMaxChrome: stopChrome }));
 
 // mock-isolation: MCP transport is outside this profile lifecycle fixture.
 vi.mock("./chrome-mcp.js", () => ({ closeChromeMcpSession: async () => false }));
@@ -115,7 +115,7 @@ describe("server-context hot-reload profiles", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     retirePlaywright.mockReturnValue(true);
-    mockState.cfgProfiles = { aurotrone: { cdpPort: 18800 } };
+    mockState.cfgProfiles = { max: { cdpPort: 18800 } };
   });
 
   it("preserves live relay credentials across refreshes and retires them on port changes", async () => {

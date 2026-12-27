@@ -23,8 +23,8 @@ import { SQLITE_SIDECAR_SUFFIXES } from "../infra/sqlite-files.js";
 import { assertSqliteIntegrity } from "../infra/sqlite-integrity.js";
 import { configureSqliteReadOnlyPragmas } from "../infra/sqlite-wal.js";
 import { type RuntimeEnv, writeRuntimeJson } from "../runtime.js";
-import { assertAurotroneAgentDatabaseOwner } from "../state/aurotrone-agent-db-maintenance.js";
-import { readAurotroneAgentDatabaseRegistryRows } from "../state/aurotrone-agent-db-registry.read.js";
+import { assertMaxAgentDatabaseOwner } from "../state/max-agent-db-maintenance.js";
+import { readMaxAgentDatabaseRegistryRows } from "../state/max-agent-db-registry.read.js";
 import { resolveBackupRecoveryConfig } from "./backup-recovery-config.js";
 import type { BackupSqliteSnapshotFact } from "./backup-resource-inventory.js";
 import { resolveBackupArchivePath } from "./backup-shared.js";
@@ -148,7 +148,7 @@ function readArchivedAgentDatabaseOwners(
   manifest: BackupManifest,
   stateDir: string,
 ): SqliteSnapshotOwner[] {
-  const rows = readAurotroneAgentDatabaseRegistryRows(database, stateDir);
+  const rows = readMaxAgentDatabaseRegistryRows(database, stateDir);
   const sourcePath = manifest.platform === "win32" ? path.win32 : path.posix;
   return rows.map((row) => ({
     archivePath: buildBackupArchivePath(
@@ -322,7 +322,7 @@ async function verifySqliteSnapshots(params: {
     }
   }
   const globalOwner: SqliteSnapshotOwner = {
-    archivePath: path.posix.join(stateAssetRoot, "state/aurotrone.sqlite"),
+    archivePath: path.posix.join(stateAssetRoot, "state/max.sqlite"),
     role: "global",
   };
   const declaredOwners: SqliteSnapshotOwner[] = [
@@ -385,7 +385,7 @@ async function verifySqliteSnapshots(params: {
         assertSqliteIntegrity(database, entry.normalized);
         params.onProgress?.({ stage: "verify-sqlite-integrity", phase: "done", bytes: entry.size });
         if (entry.role === "agent") {
-          assertAurotroneAgentDatabaseOwner(database, {
+          assertMaxAgentDatabaseOwner(database, {
             agentId: entry.agentId,
             pathname: entry.normalized,
           });
@@ -455,7 +455,7 @@ async function verifyResolvedBackupArchive(
   } catch (error) {
     if (hasErrnoCode(error, "ENOENT")) {
       throw new Error(
-        "Archive does not exist. Check the path and run `aurotrone backup verify <archive>` again.",
+        "Archive does not exist. Check the path and run `max backup verify <archive>` again.",
         { cause: error },
       );
     }
@@ -466,7 +466,7 @@ async function verifyResolvedBackupArchive(
   }
   if (!archiveStat.isFile()) {
     throw new Error(
-      "Archive must be a regular file. Choose a backup archive created by `aurotrone backup create` and try again.",
+      "Archive must be a regular file. Choose a backup archive created by `max backup create` and try again.",
     );
   }
 
@@ -484,7 +484,7 @@ async function verifyResolvedBackupArchive(
   onProgress?.({ stage: "verify-spool", phase: "done" });
   if (listing.invalidReason) {
     throw new Error(
-      `Archive is not a valid Aurotrone backup. ${listing.invalidReason.replace(/[.!?]*$/u, ".")} Choose another archive or create a new one with \`aurotrone backup create\`.`,
+      `Archive is not a valid Max backup. ${listing.invalidReason.replace(/[.!?]*$/u, ".")} Choose another archive or create a new one with \`max backup create\`.`,
     );
   }
   if (listing.pathError) {

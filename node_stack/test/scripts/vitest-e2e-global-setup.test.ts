@@ -34,8 +34,8 @@ function readFixturePid(file: string): number {
 }
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_E2E_SKIP_BUILD", undefined);
-  vi.stubEnv("AUROTRONE_E2E_USE_PREBUILT_DIST", undefined);
+  vi.stubEnv("MAX_E2E_SKIP_BUILD", undefined);
+  vi.stubEnv("MAX_E2E_USE_PREBUILT_DIST", undefined);
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -46,7 +46,7 @@ it("propagates a nonzero command status", async () => {
   );
 });
 
-it.each(["AUROTRONE_E2E_SKIP_BUILD", "AUROTRONE_E2E_USE_PREBUILT_DIST"] as const)(
+it.each(["MAX_E2E_SKIP_BUILD", "MAX_E2E_USE_PREBUILT_DIST"] as const)(
   "skips rebuilding when %s is set",
   async (envName) => {
     const runCommand = vi.fn<SetupCommandRunner>();
@@ -58,7 +58,7 @@ it.each(["AUROTRONE_E2E_SKIP_BUILD", "AUROTRONE_E2E_USE_PREBUILT_DIST"] as const
 posixIt(
   "forwards output and SIGTERM through the runner process group",
   async ({ signal, onTestFinished }) => {
-    const fixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-e2e-setup-group-"));
+    const fixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-e2e-setup-group-"));
     const fixturePath = path.join(fixtureDir, "scripts", "prepare-vitest-runtime.mjs");
     const pidPaths = ["child.pid", "descendant.pid"].map((name) => path.join(fixtureDir, name));
     let cleanup = async () => fs.rmSync(fixtureDir, { force: true, recursive: true });

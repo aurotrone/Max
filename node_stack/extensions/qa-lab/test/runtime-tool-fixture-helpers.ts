@@ -2,14 +2,14 @@ import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { closeQaRuntimeStores } from "aurotrone/plugin-sdk/qa-runtime";
+import { closeQaRuntimeStores } from "max/plugin-sdk/qa-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { resolveStorePath, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { appendSqliteTrajectoryRuntimeEvents } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { resolveStorePath, upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
+import { appendSqliteTrajectoryRuntimeEvents } from "max/plugin-sdk/sqlite-runtime-testing";
 import { vi } from "vitest";
 import { createQaBusState } from "../src/bus-state.js";
 import { createQaChannelTransport } from "../src/qa-channel-transport.js";
@@ -25,7 +25,7 @@ let fixtureIndex = 0;
 const tempRoots: string[] = [];
 
 async function makeEnv(overrides: Partial<QaSuiteRuntimeEnv> = {}): Promise<QaSuiteRuntimeEnv> {
-  // aurotrone-temp-dir: allow suite-owned session stores drain once before removal
+  // max-temp-dir: allow suite-owned session stores drain once before removal
   suiteRoot ??= await fs.mkdtemp(
     path.join(realpathSync.native(os.tmpdir()), "runtime-tool-fixture-"),
   );
@@ -151,9 +151,9 @@ function runtimeToolFixtureConfig(
   return {
     toolName,
     toolCoverage: {
-      bucket: "aurotrone-dynamic-integration",
-      expectedLayer: "aurotrone-dynamic",
-      capabilityLayer: "aurotrone-dynamic-direct",
+      bucket: "max-dynamic-integration",
+      expectedLayer: "max-dynamic",
+      capabilityLayer: "max-dynamic-direct",
     },
     ...overrides,
   };
@@ -294,7 +294,7 @@ export async function writeQaSessionTranscript(
   const sessionId = sessionKey.replace(/[^a-z0-9]+/giu, "-");
   const sessionEnv = {
     ...process.env,
-    AUROTRONE_STATE_DIR: path.join(env.gateway.tempRoot, "state"),
+    MAX_STATE_DIR: path.join(env.gateway.tempRoot, "state"),
   };
   setRuntimeConfigSnapshot(env.cfg);
   await upsertSessionEntry({
@@ -338,12 +338,12 @@ export function writeToolSearchDiscoveryEvidence(
   const sessionId = sessionKey.replace(/[^a-z0-9]+/giu, "-");
   const sessionEnv = {
     ...process.env,
-    AUROTRONE_STATE_DIR: path.join(env.gateway.tempRoot, "state"),
+    MAX_STATE_DIR: path.join(env.gateway.tempRoot, "state"),
   };
   const storePath = resolveStorePath(undefined, { agentId: "qa", env: sessionEnv });
   if (options?.catalog) {
     const common = {
-      traceSchema: "aurotrone-trajectory" as const,
+      traceSchema: "max-trajectory" as const,
       schemaVersion: 1 as const,
       traceId: sessionId,
       source: "runtime" as const,
@@ -360,7 +360,7 @@ export function writeToolSearchDiscoveryEvidence(
         runId: options.catalog.runId ?? common.runId,
         data: {
           parentToolCallId: `search-${phase}`,
-          toolIds: options.catalog.toolIds ?? [`aurotrone:core:${toolName}`],
+          toolIds: options.catalog.toolIds ?? [`max:core:${toolName}`],
         },
       },
       {
@@ -378,7 +378,7 @@ export function writeToolSearchDiscoveryEvidence(
   }
   appendSqliteTrajectoryRuntimeEvents({ agentId: "qa", env: sessionEnv, sessionId, storePath }, [
     {
-      traceSchema: "aurotrone-trajectory",
+      traceSchema: "max-trajectory",
       schemaVersion: 1,
       traceId: sessionId,
       source: "runtime",
@@ -399,11 +399,11 @@ export function writeToolSearchDiscoveryEvidence(
             : { callStatus: options?.callStatus ?? "completed" }),
           outputExecution: "client",
           outputStatus: "completed",
-          tools: [{ namespace: "aurotrone", name: toolName }],
+          tools: [{ namespace: "max", name: toolName }],
         },
         target: {
           callId: targetCallId,
-          namespace: "aurotrone",
+          namespace: "max",
           name: toolName,
           success: phase === "happy",
         },

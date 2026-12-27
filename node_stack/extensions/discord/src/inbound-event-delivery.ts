@@ -1,11 +1,11 @@
-import { createInboundEventDeliveryCorrelation } from "aurotrone/plugin-sdk/inbound-event-delivery";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+import { createInboundEventDeliveryCorrelation } from "max/plugin-sdk/inbound-event-delivery";
+import type { ReplyPayload } from "max/plugin-sdk/reply-payload";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
-const DISCORD_INBOUND_EVENT_DELIVERY_KEY = "__aurotroneInboundEventDelivery";
+const DISCORD_INBOUND_EVENT_DELIVERY_KEY = "__maxInboundEventDelivery";
 
 function normalizeDiscordDeliveryTarget(value: string): string {
   return value

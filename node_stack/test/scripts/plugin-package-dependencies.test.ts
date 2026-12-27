@@ -41,7 +41,7 @@ describe("scripts/lib/plugin-package-dependencies.mts", () => {
   });
 
   it("collects bundled plugin dependency owners and conflicts deterministically", () => {
-    const root = tempDirs.make("aurotrone-plugin-dependencies-");
+    const root = tempDirs.make("max-plugin-dependencies-");
     const write = (id: string, value: unknown) =>
       writeJsonFile(join(root, id, "package.json"), value);
     write("alpha", {
@@ -52,7 +52,7 @@ describe("scripts/lib/plugin-package-dependencies.mts", () => {
     write("gamma", { dependencies: { shared: "^1.1.0" } });
     write("external", {
       dependencies: { shared: "^9.0.0" },
-      aurotrone: { build: { bundledDist: false } },
+      max: { build: { bundledDist: false } },
     });
 
     expect([...collectBundledPluginPackageDependencySpecs(root)]).toEqual([

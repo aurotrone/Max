@@ -4,16 +4,16 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTempHomeEnv } from "../test-support.js";
 import { createBrowserTool } from "./browser-tool.js";
-import { resolveAurotroneUserDataDir } from "./browser/chrome.js";
+import { resolveMaxUserDataDir } from "./browser/chrome.js";
 import { dispatchBrowserControlRequest } from "./browser/local-dispatch.runtime.js";
 import { getPlaywrightCore } from "./browser/playwright-core.runtime.js";
 import { forceDisconnectPlaywrightForTarget, getPageForTargetId } from "./browser/pw-session.js";
@@ -44,8 +44,8 @@ function invocation() {
 
 let restoreHome: (() => Promise<void>) | undefined;
 async function useIsolatedManagedBrowser() {
-  restoreHome = (await createTempHomeEnv("aurotrone-browser-invocation-")).restore;
-  const userDataDir = resolveAurotroneUserDataDir(PROFILE);
+  restoreHome = (await createTempHomeEnv("max-browser-invocation-")).restore;
+  const userDataDir = resolveMaxUserDataDir(PROFILE);
   expect(path.relative(os.userInfo().homedir, userDataDir).startsWith("..")).toBe(true);
   const cdpPort = await getFreePort();
   setRuntimeConfigSnapshot({
@@ -77,7 +77,7 @@ afterEach(async () => {
   restoreHome = undefined;
 });
 
-describe.runIf(process.env.AUROTRONE_BROWSER_INVOCATION_E2E === "1")(
+describe.runIf(process.env.MAX_BROWSER_INVOCATION_E2E === "1")(
   "Browser tool invocation authority on a reused CDP connection",
   () => {
     it("keeps a muted agent tab controllable after a sibling disconnect and reload", async () => {

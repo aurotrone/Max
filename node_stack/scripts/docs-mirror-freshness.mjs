@@ -4,8 +4,8 @@ import fs from "node:fs";
 import process from "node:process";
 
 const TOOL = "docs-mirror-freshness";
-const SOURCE_REPO = process.env.GITHUB_REPOSITORY || "aurotrone/aurotrone";
-const MIRROR_REPO = "aurotrone/docs";
+const SOURCE_REPO = process.env.GITHUB_REPOSITORY || "max/Max";
+const MIRROR_REPO = "max/docs";
 const SYNC_WORKFLOW = "docs-sync-publish.yml";
 const SYNC_WORKFLOW_FILE = `.github/workflows/${SYNC_WORKFLOW}`;
 const STALE_MINUTES = Number(process.env.DOCS_MIRROR_STALE_MINUTES ?? "60");
@@ -145,7 +145,7 @@ async function readMirroredSourceSha() {
     headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   }
   const response = await fetch(
-    `https://api.github.com/repos/${MIRROR_REPO}/contents/.aurotrone-sync/source.json?ref=main`,
+    `https://api.github.com/repos/${MIRROR_REPO}/contents/.max-sync/source.json?ref=main`,
     { headers },
   );
   if (response.status === 404) {
@@ -201,7 +201,7 @@ async function main() {
   ]);
   if (mirroredSha === null) {
     console.log(
-      `docs mirror not bootstrapped: ${MIRROR_REPO} has no .aurotrone-sync/source.json on main; nothing to compare, skipping freshness gate`,
+      `docs mirror not bootstrapped: ${MIRROR_REPO} has no .max-sync/source.json on main; nothing to compare, skipping freshness gate`,
     );
     return;
   }

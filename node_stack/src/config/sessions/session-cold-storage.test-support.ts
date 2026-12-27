@@ -1,11 +1,11 @@
 import { expect } from "vitest";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
 import {
-  openAurotroneAgentDatabase,
-  type AurotroneAgentDatabaseOptions,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  type MaxAgentDatabaseOptions,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import type { AgentsConfig } from "../types.agents.js";
 import { replaceSessionEntrySync } from "./session-accessor.js";
@@ -46,7 +46,7 @@ export async function createSessionColdStorageFixture(
   ]);
   await waitForSessionTranscriptIndexReconcile(options);
   replaceSessionEntrySync(scope, { sessionId: currentId, updatedAt: 1 });
-  runAurotroneAgentWriteTransaction(({ db: database }) => {
+  runMaxAgentWriteTransaction(({ db: database }) => {
     const db = getNodeSqliteKysely<DB>(database);
     database.exec(`UPDATE session_windows SET previous_session_id = NULL;
       UPDATE session_windows SET updated_at = 1, transcript_updated_at = 1
@@ -68,7 +68,7 @@ export async function createSessionColdStorageFixture(
       .run(historicalId);
   }, options);
 
-  const database = () => requireNativeSqliteDatabase(openAurotroneAgentDatabase(options).db);
+  const database = () => requireNativeSqliteDatabase(openMaxAgentDatabase(options).db);
   const snapshot = (db = database()) => {
     const rows = (table: string, order: string, columns = "*") =>
       db.prepare(`SELECT ${columns} FROM ${table} ORDER BY ${order}`).all();
@@ -124,8 +124,8 @@ export function maintenanceConfig(storePath: string, enabled = true, afterDays =
   };
 }
 
-export function setColdArchiveTime(options: AurotroneAgentDatabaseOptions, archivedAt: number) {
-  runAurotroneAgentWriteTransaction(({ db }) => {
+export function setColdArchiveTime(options: MaxAgentDatabaseOptions, archivedAt: number) {
+  runMaxAgentWriteTransaction(({ db }) => {
     executeSqliteQuerySync(
       db,
       getNodeSqliteKysely<DB>(db)
@@ -136,11 +136,11 @@ export function setColdArchiveTime(options: AurotroneAgentDatabaseOptions, archi
 }
 
 export function setTranscriptActivity(
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   sessionId: string,
   updatedAt = 1,
 ) {
-  runAurotroneAgentWriteTransaction(({ db }) => {
+  runMaxAgentWriteTransaction(({ db }) => {
     executeSqliteQuerySync(
       db,
       getNodeSqliteKysely<DB>(db)

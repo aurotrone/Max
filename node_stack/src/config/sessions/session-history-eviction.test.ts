@@ -38,13 +38,13 @@ import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import * as sqliteQueries from "../../infra/kysely-sync.js";
 import { withSessionTurn } from "../../sessions/session-controller.admission.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
-import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { closeCachedMaxAgentDatabase } from "../../state/max-agent-db-lifecycle.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db.js";
+import { createMaxDatabaseMaintenanceScope } from "../../state/max-state-db-async-lifecycle.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { appendSqliteTrajectoryRuntimeEvents } from "../../trajectory/runtime-store.test-support.js";
-import type { AurotroneConfig } from "../types.js";
+import type { MaxConfig } from "../types.js";
 import * as diskBudgetModule from "./disk-budget.js";
 import { measureSessionPhysicalDiskUsage } from "./disk-budget.js";
 import {
@@ -79,7 +79,7 @@ import { resolveMaintenanceConfigFromInput } from "./store-maintenance.js";
 import type { SessionEntry } from "./types.js";
 
 describe("SQLite historical session disk budget", () => {
-  let testState: AurotroneTestState;
+  let testState: MaxTestState;
   let tempDir: string;
   let storePath: string;
   const {
@@ -92,7 +92,7 @@ describe("SQLite historical session disk budget", () => {
     readArchiveNames,
   } = createSessionHistoryBudgetFixture(() => ({ storePath, tempDir }));
 
-  installHistoryBudgetState("aurotrone-session-history-budget-", (state, dir, store) => {
+  installHistoryBudgetState("max-session-history-budget-", (state, dir, store) => {
     testState = state;
     tempDir = dir;
     storePath = store;
@@ -177,7 +177,7 @@ describe("SQLite historical session disk budget", () => {
     resolveMaintenanceConfigFromInput({ mode: "enforce", ...budget().maintenance });
 
   it("reclaims persisted cron rollover history without deleting current or shared generations", async () => {
-    const cfg: AurotroneConfig = { session: { store: storePath } };
+    const cfg: MaxConfig = { session: { store: storePath } };
     const keys = resolveCronRunSessionKeys({
       job: {
         id: "budget-rollover",
@@ -305,7 +305,7 @@ describe("SQLite historical session disk budget", () => {
           UPDATE session_nodes SET entry_valid = 1;
         `);
         }
-        await closeAurotroneAgentDatabaseByPathAsync(database().path);
+        await closeMaxAgentDatabaseByPathAsync(database().path);
         settlePhysicalUsage();
         database().db.exec("ANALYZE; PRAGMA analysis_limit = 37;");
         expect(windowStatistics()).toEqual({ stat: expect.stringMatching(/^3\b/u) });
@@ -364,16 +364,16 @@ describe("SQLite historical session disk budget", () => {
         expect(database().db.prepare("PRAGMA analysis_limit").get()).toEqual({
           analysis_limit: 37,
         });
-        await closeAurotroneAgentDatabaseByPathAsync(database().path);
+        await closeMaxAgentDatabaseByPathAsync(database().path);
         expect(archiveReplies.every(({ worker }) => worker.threadId === -1)).toBe(true);
       };
       if (execution === "worker") {
         await run();
         return;
       }
-      const stateDatabase = openAurotroneStateDatabase({ env: testState.env });
+      const stateDatabase = openMaxStateDatabase({ env: testState.env });
       const owner = acquireGatewayStateOwner({ databasePath: stateDatabase.path });
-      const maintenance = createAurotroneDatabaseMaintenanceScope({
+      const maintenance = createMaxDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent: owner.assertCurrent,
         assertDatabaseAccess: owner.assertDatabaseAccess,
@@ -498,7 +498,7 @@ describe("SQLite historical session disk budget", () => {
     const readReferences = vi.spyOn(sessionReferences, "readReferencedSessionIds");
 
     const result = await enforceSqliteSessionHistoryDiskBudget({
-      env: { AUROTRONE_STATE_DIR: testState.stateDir },
+      env: { MAX_STATE_DIR: testState.stateDir },
       ...budget(before.totalBytes - 1, before.totalBytes - 64 * 1024),
     });
 
@@ -514,7 +514,7 @@ describe("SQLite historical session disk budget", () => {
     expect(archivePath).toBeTruthy();
 
     await seed("canonical", "keep searchable history", 2);
-    await closeAurotroneAgentDatabaseByPathAsync(database().path);
+    await closeMaxAgentDatabaseByPathAsync(database().path);
     settlePhysicalUsage();
     const before = await measureSessionPhysicalDiskUsage(storePath);
     expect(before.databaseWalBytes).toBe(0);
@@ -525,7 +525,7 @@ describe("SQLite historical session disk budget", () => {
     const removeArchive = vi.spyOn(fs.promises, "rm").mockImplementation(async (...args) => {
       if (args[0] === archivePath) {
         expect(cachedDatabase.db.isOpen).toBe(true);
-        closeCachedAurotroneAgentDatabase(cachedDatabase);
+        closeCachedMaxAgentDatabase(cachedDatabase);
         expect(cachedDatabase.db.isOpen).toBe(false);
       }
       return await rm(...args);
@@ -572,7 +572,7 @@ describe("SQLite historical session disk budget", () => {
     await reset(sessionKey, "trajectory-history", 3);
     appendSqliteTrajectoryRuntimeEvents({ sessionId: "trajectory-history", storePath }, [
       {
-        traceSchema: "aurotrone-trajectory",
+        traceSchema: "max-trajectory",
         schemaVersion: 1,
         traceId: "trajectory-history",
         source: "runtime",
@@ -888,7 +888,7 @@ describe("SQLite historical session disk budget", () => {
       .spyOn(diskBudget, "hasRetainedSessionTranscriptArchives")
       .mockImplementation(async (pathname) => {
         const retained = await probe(pathname);
-        expect(await closeAurotroneAgentDatabaseByPathAsync(databasePath)).toBe(true);
+        expect(await closeMaxAgentDatabaseByPathAsync(databasePath)).toBe(true);
         return retained;
       });
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA } from "../config/bundled-channel-config-metadata.generated.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createUnreachableGatewayProbe } from "./gateway-status/test-support.js";
@@ -35,7 +35,7 @@ let collectStatusScanOverview: typeof import("./status.scan-overview.js").collec
 let loggingState: typeof import("../logging/state.js").loggingState;
 let originalForceStderr: boolean;
 
-function configure(sourceConfig: AurotroneConfig = cfg, resolvedConfig = sourceConfig) {
+function configure(sourceConfig: MaxConfig = cfg, resolvedConfig = sourceConfig) {
   applyStatusScanDefaults(mocks, {
     hasConfiguredChannels: true,
     sourceConfig,
@@ -95,7 +95,7 @@ function coldStartEnv(token?: string) {
   }
   return {
     ...Object.fromEntries([...keys].map((key) => [key, undefined])),
-    AUROTRONE_TWITCH_ACCESS_TOKEN: token,
+    MAX_TWITCH_ACCESS_TOKEN: token,
     TELEGRAM_BOT_TOKEN: undefined,
     VITEST: undefined,
     VITEST_POOL_ID: undefined,
@@ -108,7 +108,7 @@ const runtimeDiagnostics = {
   degradedPlugins: [],
   modelReasoningWarning: "Model ollama/qwen3:4b emitted hidden reasoning; set reasoning:true.",
   sqliteWal: createSqliteWalHealth(),
-  startupMigrationWarning: "Retained legacy state; run aurotrone doctor --fix.",
+  startupMigrationWarning: "Retained legacy state; run max doctor --fix.",
   installationReplacementWarning: "Installation replaced; draining before handoff.",
   secretEgressProxy: {
     state: "degraded",
@@ -121,7 +121,7 @@ const runtimeDiagnostics = {
 };
 
 function expectChannels(
-  options: NonNullable<Parameters<typeof buildChannelsTable>[1]> & { config?: AurotroneConfig } = {},
+  options: NonNullable<Parameters<typeof buildChannelsTable>[1]> & { config?: MaxConfig } = {},
 ) {
   const { config = cfg, ...overrides } = options;
   expect(mocks.buildChannelsTable).toHaveBeenCalledExactlyOnceWith(config, {
@@ -200,7 +200,7 @@ describe("status scans", () => {
   });
 
   it("preserves config diagnostics and source credentials on the lean JSON path", async () => {
-    const sourceConfig: AurotroneConfig = {
+    const sourceConfig: MaxConfig = {
       channels: {
         telegram: { botToken: { source: "file", provider: "vault", id: "/telegram/bot-token" } },
       },
@@ -208,7 +208,7 @@ describe("status scans", () => {
     const resolvedConfig = { channels: { telegram: { botToken: "resolved-token" } } };
     configure(sourceConfig, resolvedConfig);
     const configDiagnostics = {
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       issues: [{ path: "gateway.port", message: "invalid port" }],
     };
     mocks.readConfigFileSnapshotWithPluginMetadata.mockResolvedValue({
@@ -276,7 +276,7 @@ describe("status scans", () => {
   });
 
   it("uses gateway fallback overrides for channels.status when requested", async () => {
-    const sourceConfig: AurotroneConfig = { session: { dmScope: "per-peer" } };
+    const sourceConfig: MaxConfig = { session: { dmScope: "per-peer" } };
     mocks.readConfigFileSnapshotWithPluginMetadata.mockResolvedValue({
       snapshot: {
         ...createTestConfigSnapshot(sourceConfig, { session: {} }, mocks.resolveConfigPath()),

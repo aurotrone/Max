@@ -5,8 +5,8 @@ import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.
 import { resolveSessionStorePathForScope } from "../../config/sessions/session-store-path.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import type { IdentityTarget } from "../../sessions/session-controller.target.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { createContext } from "../server-methods/sessions.abort-agent-scope.test-support.js";
 import type { GatewayContextResolver } from "../server-methods/types.js";
 import * as demand from "./device-placement-demand.js";
@@ -21,12 +21,12 @@ type Admission = Extract<Parameters<typeof beginSessionEffect>[0], IdentityTarge
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 function createFixture() {
-  const root = tempDirs.make("aurotrone-device-placement-demand-");
+  const root = tempDirs.make("max-device-placement-demand-");
   const config = { session: { store: path.join(root, "{agentId}", "sessions.json") } };
   const context = createContext({ extra: { getRuntimeConfig: () => config } });
   const resolveGatewayContext = vi.fn<GatewayContextResolver>(() => context);
@@ -48,7 +48,7 @@ function createFixture() {
   };
   const writeSession = (storePath = scope, sessionId = placement.sessionId) =>
     replaceSessionEntrySync(
-      { ...placement, storePath, env: { AUROTRONE_STATE_DIR: root } },
+      { ...placement, storePath, env: { MAX_STATE_DIR: root } },
       { sessionId, updatedAt: 1 },
     );
   const sources = { resolveGatewayContext, placements, environments };

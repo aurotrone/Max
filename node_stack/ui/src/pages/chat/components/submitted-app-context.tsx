@@ -1,5 +1,5 @@
 import "../../../styles/mcp-app-extensions.css";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { createMemo, For, Show } from "solid-js";
 import { readChatAppContext } from "../../../../../packages/gateway-protocol/src/chat-app-context.js";
 import { Icon } from "../../../components/solid/icon.tsx";
@@ -11,7 +11,7 @@ registerMcpAppEnglish();
 export function SubmittedAppContext(props: { message: unknown }) {
   const items = createMemo(() =>
     readChatAppContext(
-      asNullableRecord(asNullableRecord(props.message)?.["__aurotrone"])?.appContext,
+      asNullableRecord(asNullableRecord(props.message)?.["__max"])?.appContext,
     ),
   );
   return (

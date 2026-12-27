@@ -94,7 +94,7 @@ suite.define(() => {
           expect(await suppressed.textContent()).not.toContain(
             "Synthetic delivery target unavailable.",
           );
-          const artifactRoot = process.env.AUROTRONE_CONTROL_UI_E2E_ARTIFACT_DIR;
+          const artifactRoot = process.env.MAX_CONTROL_UI_E2E_ARTIFACT_DIR;
           const artifactDir = artifactRoot
             ? createControlUiE2eArtifactDir("cron-run-suppression", artifactRoot)
             : undefined;

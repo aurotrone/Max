@@ -27,11 +27,11 @@ extension, or trusted policy can use either label to decide what runs, the guard
 compares all arguments. This exception doesn't change what `exec` runs or how the
 guard compares other tools.
 
-- **3rd identical call in a row:** the call runs. Aurotrone adds a system note to
+- **3rd identical call in a row:** the call runs. Max adds a system note to
   its result that names the tool and tells the model to change its approach.
 - **20th identical call in a row:** block only matching calls in the batch.
   If all are blocked, end the turn with `tool_repeat_limit`:
-  `Aurotrone stopped this turn: the model called <tool> with the same arguments 20 times in a row. Send a new message to continue.`
+  `Max stopped this turn: the model called <tool> with the same arguments 20 times in a row. Send a new message to continue.`
 
 A different call resets the count. New user input also resets it.
 
@@ -99,7 +99,7 @@ The per-agent setting overrides the global setting.
 | `enabled` | `true`  | Set `false` to turn the tool repeat guard off. |
 
 Older loop-detection keys (`warningThreshold`, `criticalThreshold`,
-`detectors`, `postCompactionGuard` and similar) are retired; `aurotrone doctor --fix`
+`detectors`, `postCompactionGuard` and similar) are retired; `max doctor --fix`
 removes them.
 
 ## Logs

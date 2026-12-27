@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { loadUserTurnTranscriptRecorderFactoryForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { loadUserTurnTranscriptRecorderFactoryForTest } from "max/plugin-sdk/plugin-test-runtime";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { resolveCodexAppServerHomeDir } from "./auth-start-options.js";
@@ -144,7 +144,7 @@ describe("managed Codex plugin refresh", () => {
           agentId: "main",
           sessionId: params.sessionId,
           sessionKey: "agent:main:session-1",
-          storePath: path.join(tempDir, "aurotrone-agent.sqlite"),
+          storePath: path.join(tempDir, "max-agent.sqlite"),
         };
         await upsertSessionEntry({
           ...target,
@@ -463,7 +463,7 @@ describe("managed Codex plugin refresh", () => {
             expect.objectContaining({
               role: "user",
               idempotencyKey: "native-refresh-steer:user",
-              __aurotrone: expect.objectContaining({
+              __max: expect.objectContaining({
                 mediaImageBlockFactIndexes: [0],
                 media: expect.arrayContaining([
                   expect.objectContaining({ path: steeringImagePath }),

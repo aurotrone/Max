@@ -1,9 +1,9 @@
-import { isSenderIdAllowed } from "aurotrone/plugin-sdk/allow-from";
-import type { DmPolicy, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { isSenderIdAllowed } from "max/plugin-sdk/allow-from";
+import type { DmPolicy, MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   expandAllowFromWithAccessGroups,
   parseAccessGroupAllowFromEntry,
-} from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/security-runtime";
 import {
   normalizeAllowFrom,
   normalizeDmAllowFromWithStore,
@@ -11,7 +11,7 @@ import {
 } from "./bot-access.js";
 
 export async function expandTelegramAllowFromWithAccessGroups(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   allowFrom?: Array<string | number>;
   accountId?: string;
   senderId?: string;
@@ -38,7 +38,7 @@ export async function expandTelegramAllowFromWithAccessGroups(params: {
 }
 
 export async function resolveTelegramDmAllow(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   allowFrom?: Array<string | number>;
   groupAllowOverride?: Array<string | number>;
   storeAllowFrom?: string[];

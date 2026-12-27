@@ -8,18 +8,18 @@ vi.mock("../daemon/launchd-exec.js", async (importOriginal) => ({
 }));
 
 const RESPAWN_MARKERS = [
-  "AUROTRONE_NODE_UPDATE_RESPAWNED",
-  "AUROTRONE_COMPILE_CACHE_DISABLED_RESPAWNED",
-  "AUROTRONE_PACKAGED_COMPILE_CACHE_RESPAWNED",
+  "MAX_NODE_UPDATE_RESPAWNED",
+  "MAX_COMPILE_CACHE_DISABLED_RESPAWNED",
+  "MAX_PACKAGED_COMPILE_CACHE_RESPAWNED",
 ] as const;
-const LAUNCHD_ENV = { XPC_SERVICE_NAME: "ai.aurotrone.gateway" };
-const SERVICE_ENV = { ...LAUNCHD_ENV, AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway" };
-const RESPAWNED_SERVICE_ENV = { ...SERVICE_ENV, AUROTRONE_NODE_UPDATE_RESPAWNED: "1" };
+const LAUNCHD_ENV = { XPC_SERVICE_NAME: "ai.max.gateway" };
+const SERVICE_ENV = { ...LAUNCHD_ENV, MAX_LAUNCHD_LABEL: "ai.max.gateway" };
+const RESPAWNED_SERVICE_ENV = { ...SERVICE_ENV, MAX_NODE_UPDATE_RESPAWNED: "1" };
 const result = (stdout: string) => ({ code: 0, stdout, stderr: "", termination: "exit" });
 const failed = (code: number, stderr: string) => ({ ...result(""), code, stderr });
 const printed = (state: string, fields: string) =>
   result(
-    `system/ai.aurotrone.gateway = {\n\tactive count = 1\n\ttype = LaunchDaemon\n\tstate = ${state}\n\n${fields}\tresource coalition = {\n\t\tID = 18110\n\t\tstate = active\n\t}\n\n\tjetsam coalition = {\n\t\tID = 18111\n\t\tstate = active\n\t}\n\n\tjob state = running\n}\n`,
+    `system/ai.max.gateway = {\n\tactive count = 1\n\ttype = LaunchDaemon\n\tstate = ${state}\n\n${fields}\tresource coalition = {\n\t\tID = 18110\n\t\tstate = active\n\t}\n\n\tjetsam coalition = {\n\t\tID = 18111\n\t\tstate = active\n\t}\n\n\tjob state = running\n}\n`,
   );
 const stopping = (seconds: string | number, pid = 4242) =>
   printed("SIGTERMed", `\texit timeout = ${seconds}\n\tpid = ${pid}\n`);
@@ -33,7 +33,7 @@ beforeEach(() => {
     pid: 4242,
     ppid: 4241,
     getuid: () => 501,
-    argv: ["/usr/local/bin/node", "/usr/local/bin/aurotrone", "gateway", "run"],
+    argv: ["/usr/local/bin/node", "/usr/local/bin/max", "gateway", "run"],
   });
   execLaunchctl.mockReset();
 });
@@ -49,16 +49,16 @@ describe("launchd stop timeout reads the job launchd is stopping", () => {
       (marker) => [{ ...SERVICE_ENV, [marker]: "1" }, 4241, 55, 19_000, cappedSource] as const,
     ),
     [SERVICE_ENV, 4241, 55, 55_000, timeoutSource],
-    [{ ...LAUNCHD_ENV, AUROTRONE_NODE_UPDATE_RESPAWNED: "1" }, 4241, 55, 55_000, timeoutSource],
+    [{ ...LAUNCHD_ENV, MAX_NODE_UPDATE_RESPAWNED: "1" }, 4241, 55, 55_000, timeoutSource],
     [RESPAWNED_SERVICE_ENV, 4241, 5, 5_000, timeoutSource],
     [RESPAWNED_SERVICE_ENV, 4242, 55, 55_000, timeoutSource],
-    [{ ...LAUNCHD_ENV, AUROTRONE_LAUNCHD_LABEL: "com.example.gw" }, 4242, 45, 45_000, timeoutSource],
+    [{ ...LAUNCHD_ENV, MAX_LAUNCHD_LABEL: "com.example.gw" }, 4242, 45, 45_000, timeoutSource],
   ] as const)(
     "resolves the deadline for %j, pid %i, timeout %i",
     async (env, pid, seconds, timeoutMs, source) => {
       execLaunchctl.mockResolvedValue(stopping(seconds, pid));
       const label =
-        "AUROTRONE_LAUNCHD_LABEL" in env ? env.AUROTRONE_LAUNCHD_LABEL : "ai.aurotrone.gateway";
+        "MAX_LAUNCHD_LABEL" in env ? env.MAX_LAUNCHD_LABEL : "ai.max.gateway";
       await expect(readLaunchdStopTimeout(env)).resolves.toEqual({
         stop: { timeoutMs, source: `launchd system/${label} ${source}` },
       });
@@ -76,13 +76,13 @@ describe("launchd stop timeout reads the job launchd is stopping", () => {
   });
 
   it.each([
-    "system/ai.aurotrone.gateway = {\n\tactive count = 1\n\ttype = LaunchDaemon\n\n\texit timeout = 47\n\tpid = 4242\n\tjob state = running\n}\n",
+    "system/ai.max.gateway = {\n\tactive count = 1\n\ttype = LaunchDaemon\n\n\texit timeout = 47\n\tpid = 4242\n\tjob state = running\n}\n",
   ])("warns when a deadline has no readable job state: %j", async (stdout) => {
     execLaunchctl.mockResolvedValue(result(stdout));
     const read = await readLaunchdStopTimeout(LAUNCHD_ENV);
     expect(read.stop).toBeNull();
     expect(read.warning).toBe(
-      "launchd system/ai.aurotrone.gateway printed an exit timeout but no job state, so it is treated as not stopping and the Gateway stop policy is kept. Check the running job with launchctl print.",
+      "launchd system/ai.max.gateway printed an exit timeout but no job state, so it is treated as not stopping and the Gateway stop policy is kept. Check the running job with launchctl print.",
     );
   });
 
@@ -104,7 +104,7 @@ describe("launchd stop timeout reads the job launchd is stopping", () => {
     await expect(readLaunchdStopTimeout(LAUNCHD_ENV)).resolves.toEqual({
       stop: {
         timeoutMs: seconds * 1_000,
-        source: `launchd ${domain}/ai.aurotrone.gateway exit timeout`,
+        source: `launchd ${domain}/ai.max.gateway exit timeout`,
       },
     });
     expect(execLaunchctl).toHaveBeenCalledTimes(failures.length + 1);
@@ -116,7 +116,7 @@ describe("launchd stop timeout reads the job launchd is stopping", () => {
     expect(read.stop).toBeNull();
     for (const domain of ["system", "gui/501", "user/501"]) {
       expect(read.warning).toContain(
-        `${domain}/ai.aurotrone.gateway: pid 99 is neither this process nor its launcher`,
+        `${domain}/ai.max.gateway: pid 99 is neither this process nor its launcher`,
       );
     }
   });
@@ -128,10 +128,10 @@ describe("launchd stop timeout reads the job launchd is stopping", () => {
       const read = await readLaunchdStopTimeout(LAUNCHD_ENV);
       expect(read.stop?.timeoutMs).toBe(20_000);
       expect(read.stop?.source).toBe(
-        "launchd system/ai.aurotrone.gateway exit timeout unavailable; default ExitTimeOut",
+        "launchd system/ai.max.gateway exit timeout unavailable; default ExitTimeOut",
       );
       expect(read.warning).toContain(
-        "launchd is stopping system/ai.aurotrone.gateway but its exit timeout is missing or invalid",
+        "launchd is stopping system/ai.max.gateway but its exit timeout is missing or invalid",
       );
     },
   );
@@ -147,13 +147,13 @@ describe("launchd stop timeout reads the job launchd is stopping", () => {
     }
     const read = await readLaunchdStopTimeout(LAUNCHD_ENV);
     expect(read.stop).toBeNull();
-    expect(read.warning).toContain(`system/ai.aurotrone.gateway: ${detail}`);
+    expect(read.warning).toContain(`system/ai.max.gateway: ${detail}`);
     expect(read.warning).toContain("keeping the Gateway stop policy");
     expect(read.warning).toContain("Check the running job with launchctl print.");
   });
 
   it.each([
-    [{ ...LAUNCHD_ENV, AUROTRONE_LAUNCHD_LABEL: "bad label/../etc" }, true],
+    [{ ...LAUNCHD_ENV, MAX_LAUNCHD_LABEL: "bad label/../etc" }, true],
     [{}, false],
   ] as const)(
     "does not inspect jobs without a valid launchd identity: %j",

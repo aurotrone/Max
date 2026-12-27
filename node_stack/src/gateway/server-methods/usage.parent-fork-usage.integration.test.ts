@@ -12,9 +12,9 @@ import {
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { refreshCostUsageCacheForAgent } from "../../infra/session-cost-usage-aggregation.js";
 import type { SessionsUsageResult } from "../../shared/usage-types.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { ensureSessionUsageTables } from "../../state/aurotrone-agent-session-usage-schema.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { ensureSessionUsageTables } from "../../state/max-agent-session-usage-schema.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
 import { createResidentSessionRowReader } from "../session-row-projection.test-support.js";
@@ -48,7 +48,7 @@ async function withParentFork(
     .spyOn(usageResultCache, "loadSessionsUsageSnapshotCached")
     .mockImplementation((snapshot) => snapshot.load());
   onTestFinished(() => uncached.mockRestore());
-  await withAurotroneTestState({ label }, async (state) => {
+  await withMaxTestState({ label }, async (state) => {
     await state.writeConfig({ plugins: { enabled: false } });
     await captureRuntimeConfigAsyncReader()();
     const scope = {
@@ -59,7 +59,7 @@ async function withParentFork(
     };
     const at = Date.now() - 3_600_000;
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: at });
-    ensureSessionUsageTables(openAurotroneAgentDatabase({ agentId: "main" }).db);
+    ensureSessionUsageTables(openMaxAgentDatabase({ agentId: "main" }).db);
     const usage = async (params: Record<string, unknown>) => {
       const config = getRuntimeConfig();
       const projection = await sessionRows.ready();

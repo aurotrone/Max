@@ -7,7 +7,7 @@ scenario:
   coverage:
     primary:
       - media.image-tool-image-generate
-  objective: Verify image_generate preserves arguments and result shape across Aurotrone and Codex.
+  objective: Verify image_generate preserves arguments and result shape across Max and Codex.
   successCriteria:
     - Scenario is mock-openai only because live image generation uses async task lifecycle proof outside this direct failure-path fixture.
     - Effective tools expose image_generate after QA image-generation config is applied.
@@ -30,14 +30,14 @@ scenario:
       toolCoverage:
         family: image_generate
         actualTool: image_generate
-        bucket: aurotrone-dynamic-integration
-        expectedLayer: aurotrone-dynamic
-        capabilityLayer: aurotrone-dynamic-searchable
+        bucket: max-dynamic-integration
+        expectedLayer: max-dynamic
+        capabilityLayer: max-dynamic-searchable
         required: false
         codexDefaultImpact: P4
         qaImpact: P1
         action: searchable live proof in native-image-generation plus extended runtime-pair async completion coverage
-        reason: image_generate is deferred behind the Aurotrone namespace for Codex, while its async happy path needs the native-image-generation lifecycle proof rather than direct call/result parity.
+        reason: image_generate is deferred behind the Max namespace for Codex, while its async happy path needs the native-image-generation lifecycle proof rather than direct call/result parity.
       promptSnippet: "target=image_generate"
       failurePromptSnippet: "failure target=image_generate"
       happyPathOutputRequired: false

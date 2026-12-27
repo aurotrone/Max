@@ -2,9 +2,9 @@ import {
   DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS,
   ErrorCodes,
   isGatewayProtocolResponseError,
-} from "@aurotrone/gateway-client/browser";
-import type { PluginsListResult } from "@aurotrone/gateway-protocol";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-client/browser";
+import type { PluginsListResult } from "@max/gateway-protocol";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { formatUiError } from "../../lib/format-error.ts";
 import { t } from "../../lib/reactive/i18n.ts";

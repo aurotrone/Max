@@ -5,7 +5,7 @@ import { createProcessSupervisor } from "./supervisor.js";
 it.skipIf(process.platform === "win32").each(process.platform === "linux" ? [true] : [false, true])(
   "completes after the root exits while a background child retains stdio (owned tree=%s)",
   async (ownedTree) => {
-    vi.stubEnv("AUROTRONE_SERVICE_MARKER", "");
+    vi.stubEnv("MAX_SERVICE_MARKER", "");
     const supervisor = createProcessSupervisor();
     if (ownedTree) {
       supervisor.acquireScopeCleanup("root-exit", { processTree: "required-all" });

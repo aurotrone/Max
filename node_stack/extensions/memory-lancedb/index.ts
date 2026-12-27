@@ -1,23 +1,23 @@
 import {
   resolveAgentConfig,
   resolveDefaultAgentId as resolveConfiguredDefaultAgentId,
-} from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { readFiniteNumberParam, readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
-import { resolveLivePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
+} from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { enqueueKeyedTask } from "max/plugin-sdk/keyed-async-queue";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { readFiniteNumberParam, readPositiveIntegerParam } from "max/plugin-sdk/param-readers";
+import { resolveLivePluginConfigObject } from "max/plugin-sdk/plugin-config-runtime";
 import {
   definePluginEntry,
   type AnyAgentTool,
-  type AurotronePluginApi,
-  type AurotronePluginToolContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { isIncognitoSessionKey, normalizeAgentId } from "aurotrone/plugin-sdk/routing";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { textResult } from "aurotrone/plugin-sdk/tool-results";
+  type MaxPluginApi,
+  type MaxPluginToolContext,
+} from "max/plugin-sdk/plugin-entry";
+import { isIncognitoSessionKey, normalizeAgentId } from "max/plugin-sdk/routing";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
+import { textResult } from "max/plugin-sdk/tool-results";
 import { Type } from "typebox";
 import {
   type MemoryConfig,
@@ -57,7 +57,7 @@ import {
 import { startMemoryRecall } from "./recall-service.js";
 
 const loadMemoryHostCoreModule = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/memory-host-core"),
+  () => import("max/plugin-sdk/memory-host-core"),
 );
 
 const DEFAULT_TOOL_RECALL_TIMEOUT_MS = 15_000;
@@ -123,7 +123,7 @@ export default definePluginEntry({
   kind: "memory" as const,
   configSchema: memoryConfigSchema,
 
-  register(api: AurotronePluginApi) {
+  register(api: MaxPluginApi) {
     let cfg: MemoryConfig;
     try {
       cfg = memoryConfigSchema.parse(api.pluginConfig);
@@ -147,8 +147,8 @@ export default definePluginEntry({
     const autoCaptureTasks = new Map<string, Promise<void>>();
     let captureStopped = false;
     const memoryRecallCooldowns = new Map<string, { until: number; error: string }>();
-    const resolveRuntimeConfig = (): AurotroneConfig =>
-      api.runtime.config.current() as AurotroneConfig;
+    const resolveRuntimeConfig = (): MaxConfig =>
+      api.runtime.config.current() as MaxConfig;
     const resolveEnabledAgentId = (
       rawAgentId: string | undefined,
       runtimeConfig = resolveRuntimeConfig(),
@@ -163,7 +163,7 @@ export default definePluginEntry({
     };
     const assertRetainedToolEnabled = (
       agentId: string,
-      getRuntimeConfig: (() => AurotroneConfig | undefined) | undefined,
+      getRuntimeConfig: (() => MaxConfig | undefined) | undefined,
     ): void => {
       if (!getRuntimeConfig) {
         return;
@@ -183,7 +183,7 @@ export default definePluginEntry({
     };
     const resolveCurrentHookConfig = () => {
       const runtimePluginConfig = resolveLivePluginConfigObject(
-        () => api.runtime.config.current() as AurotroneConfig,
+        () => api.runtime.config.current() as MaxConfig,
         "memory-lancedb",
         api.pluginConfig as Record<string, unknown>,
       );
@@ -254,7 +254,7 @@ export default definePluginEntry({
 
     const registerMemoryTool = (
       name: string,
-      create: (ctx: AurotronePluginToolContext, agentId: string) => Omit<AnyAgentTool, "name">,
+      create: (ctx: MaxPluginToolContext, agentId: string) => Omit<AnyAgentTool, "name">,
     ) => {
       api.registerTool(
         (ctx) => {

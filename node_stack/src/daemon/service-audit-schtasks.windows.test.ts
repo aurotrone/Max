@@ -15,7 +15,7 @@ function expectOnlyDrift(
 }
 function taskXml(f: Fixture, options: Partial<Parameters<typeof buildScheduledTaskXml>[0]> = {}) {
   return buildScheduledTaskXml({
-    taskDescription: "Aurotrone Gateway",
+    taskDescription: "Max Gateway",
     taskUser: "operator",
     launchPath: f.sourcePath,
     ...options,
@@ -88,7 +88,7 @@ it.each([
     "<Priority>4</Priority>",
     "<Priority>7</Priority>",
   );
-  const env = node ? { ...f.env, AUROTRONE_SERVICE_KIND: "node" } : f.env;
+  const env = node ? { ...f.env, MAX_SERVICE_KIND: "node" } : f.env;
   const result = await auditXml(f, kind === "explicit" ? released : omitDefaults(released), env);
   expectOnlyDrift(
     result,

@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { err, ok, type Result } from "@max/normalization-core/result";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   GATEWAY_CLIENT_MODES,
   GATEWAY_CLIENT_NAMES,
@@ -58,7 +58,7 @@ import {
   composeSessionSourceAssertion,
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasInternalHookListeners } from "../hooks/internal-hooks.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { requireGitCommandOutput } from "../infra/git-exec.js";
@@ -70,7 +70,7 @@ import {
   resolveRecordedProjectByRoot,
 } from "../projects/project-registry.js";
 import type { ProjectRegistryRecord } from "../projects/project-registry.types.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import { generateWorktreeSessionTitle } from "./dashboard-session-title.js";
 import { captureQueuedOperatorRecoverySource } from "./operator-run-recovery-source.js";
@@ -106,7 +106,7 @@ import type { createRepositoryWorkspaceMutationService } from "./worker-environm
 import { forkSessionRepositoryWorkspace } from "./worker-environments/session-repository-checkpoints.js";
 
 export async function resolveSessionProjectRoot(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   projectId: string,
   worktree: boolean,
   requester: ProjectRequester,
@@ -145,7 +145,7 @@ export async function resolveSessionWorktreeBase(
 
 type WorktreeTarget = Parameters<PrepareGatewaySessionLifecycle>[0];
 
-function requiresSessionSandbox(cfg: AurotroneConfig, target: WorktreeTarget) {
+function requiresSessionSandbox(cfg: MaxConfig, target: WorktreeTarget) {
   return (
     target.sandboxRequired === true ||
     target.entry?.sandbox === "required" ||
@@ -169,7 +169,7 @@ function isDirectSetupClient(client: GatewayClient) {
 type SessionSetupCaller = {
   runId: string | undefined;
   authority: AdmittedRunOperatorAuthority | undefined;
-  getCurrentConfig: () => AurotroneConfig;
+  getCurrentConfig: () => MaxConfig;
   client?: GatewayClient | null;
 };
 
@@ -247,7 +247,7 @@ function setupGitUrl(value: string | undefined) {
 type SetupCheckout = WorktreeSetupRepository & { worktreePath: string };
 
 export const SESSION_SETUP_SKIPPED =
-  "Repository setup was skipped because Aurotrone could not verify the selected repository. Check the repository and its Git origin before requesting a new worktree.";
+  "Repository setup was skipped because Max could not verify the selected repository. Check the repository and its Git origin before requesting a new worktree.";
 const SESSION_SETUP_PENDING =
   "Repository setup is unconfirmed. Check the new worktree for the expected setup results before using it. If you disconnect, you may miss a warning.";
 
@@ -361,7 +361,7 @@ export async function captureSessionSetupRepository(
 }
 
 export async function requestedSetupRepository(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   workspace: string,
   selection: {
     projectId?: string;
@@ -427,7 +427,7 @@ export function sessionWorktreeSetupRequest(params: SessionSetupCaller) {
         return true;
       }
       const script = await fs
-        .stat(path.join(sourceRoot, ".aurotrone", "worktree-setup.sh"))
+        .stat(path.join(sourceRoot, ".max", "worktree-setup.sh"))
         .catch(() => undefined);
       return script?.isFile() === true && (script.mode & 0o111) !== 0;
     },
@@ -451,7 +451,7 @@ type SessionWorktreePreparationResult =
   | { ok: false; error: ErrorShape; capacityRefusal?: WorktreeCapacityRefusal };
 
 export async function prepareSessionWorktree(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   target: Parameters<PrepareGatewaySessionLifecycle>[0];
   workspace: string | { kind: "empty" };
   name?: string;
@@ -769,7 +769,7 @@ export async function prepareSessionWorktree(params: {
 }
 
 async function canRequesterInheritParentSource(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   source: NonNullable<Awaited<ReturnType<typeof resolveSpawnParentWorktreeSource>>>,
   requester: ProjectRequester,
 ): Promise<boolean> {
@@ -792,7 +792,7 @@ async function canRequesterInheritParentSource(
 }
 
 export async function prepareSessionWorktreeCreation(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   target: Parameters<PrepareGatewaySessionLifecycle>[0];
   workspace?: string | { kind: "empty" };
   inheritParentKey?: string;
@@ -891,7 +891,7 @@ export async function prepareSessionWorktreeCreation(params: {
       )(lifecycleTarget);
     }
     const store = getSessionRepositoryWorkspaceStore();
-    const source = captureAurotroneStateWorkerContext({ path: store.path });
+    const source = captureMaxStateWorkerContext({ path: store.path });
     const target = { agentId: lifecycleTarget.agentId, sessionKey: lifecycleTarget.key };
     const options = {
       branchPrefix: cfg.repositoryBranchPrefix,

@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
 import {
   coerceErrorMessage,
   materializeErrorStack,
   toStringifiedError,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/error-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
 import type { CodexCatalogPreviewCache } from "../session-catalog-native-projection.js";
 import {
   closeCodexCatalogClientSource,

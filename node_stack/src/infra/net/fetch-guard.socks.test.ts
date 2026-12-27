@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { consumeResponseBytes } from "@aurotrone/normalization-core";
+import { consumeResponseBytes } from "@max/normalization-core";
 import {
   buildConnector,
   fetch as undiciFetch,
@@ -349,13 +349,13 @@ it.each(["flat array", "inherited object"])(
 it("keeps supplied-env managed TLS on the HTTPS proxy hop", () =>
   withProxyFixture(async (fixture) => {
     const { httpsProxy, connections, certificate } = fixture;
-    const dir = tempDirs.make("aurotrone-socks-ca-");
+    const dir = tempDirs.make("max-socks-ca-");
     const caFile = path.join(dir, "ca.pem");
     await writeFile(caFile, certificate);
     const dispatcher = envProxy(fixture, { httpsProxy }, undefined, {
       HTTPS_PROXY: httpsProxy,
-      AUROTRONE_PROXY_ACTIVE: "1",
-      AUROTRONE_PROXY_CA_FILE: caFile,
+      MAX_PROXY_ACTIVE: "1",
+      MAX_PROXY_CA_FILE: caFile,
     });
     await withDispatcher(dispatcher, async () => {
       for (const url of [HTTP_URL, TARGET_URL]) {

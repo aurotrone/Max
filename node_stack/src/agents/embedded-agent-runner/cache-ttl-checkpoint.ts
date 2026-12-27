@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import type { ToolResultMessage } from "../../llm/types.js";
 
@@ -128,7 +128,7 @@ export function readCacheTtlCheckpoint(
     if (entry?.type === "reset") {
       return undefined;
     }
-    if (entry?.type !== "custom" || entry.customType !== "aurotrone.cache-ttl") {
+    if (entry?.type !== "custom" || entry.customType !== "max.cache-ttl") {
       continue;
     }
     const data = entry.data;

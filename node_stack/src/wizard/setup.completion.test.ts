@@ -36,7 +36,7 @@ function createDeps(
         shell,
         profileInstalled,
         cacheExists: false,
-        cachePath: `/tmp/aurotrone.${shell === "powershell" ? "ps1" : shell}`,
+        cachePath: `/tmp/max.${shell === "powershell" ? "ps1" : shell}`,
         usesSlowPattern,
       }),
     ensureCompletionCacheExists: vi
@@ -69,8 +69,8 @@ describe("setupWizardShellCompletion", () => {
   ] as const)(
     "handles completion failure (%s, installed=%s, slow=%s, %s)",
     async (locale, profileInstalled, usesSlowPattern, code) => {
-      await withEnvAsync({ AUROTRONE_LOCALE: locale }, async () => {
-        const failedPath = "/tmp/read-only/.aurotrone-completion-profile-stage";
+      await withEnvAsync({ MAX_LOCALE: locale }, async () => {
+        const failedPath = "/tmp/read-only/.max-completion-profile-stage";
         const prompter = createPrompter();
         const deps = createDeps("zsh", profileInstalled, usesSlowPattern);
         vi.mocked(deps.installCompletion!).mockRejectedValue(wrappedFsError(code, failedPath));
@@ -87,7 +87,7 @@ describe("setupWizardShellCompletion", () => {
 
         expect(prompter.note).toHaveBeenCalledTimes(1);
         expect(prompter.note).toHaveBeenCalledWith(
-          expect.stringContaining("source /tmp/aurotrone.zsh"),
+          expect.stringContaining("source /tmp/max.zsh"),
           "Shell completion",
         );
         expect(prompter.note).toHaveBeenCalledWith(
@@ -107,20 +107,20 @@ describe("setupWizardShellCompletion", () => {
 
       await setupWizardShellCompletion({ flow: "quickstart", prompter });
 
-      expect(deps.ensureCompletionCacheExists).toHaveBeenCalledWith("aurotrone", {
+      expect(deps.ensureCompletionCacheExists).toHaveBeenCalledWith("max", {
         generationMode: "full",
       });
       expect(prompter.note).toHaveBeenCalledWith(
-        "Failed to generate completion cache. Run `aurotrone completion --write-state --install` later.",
+        "Failed to generate completion cache. Run `max completion --write-state --install` later.",
         "Shell completion",
       );
       expect(deps.installCompletion).not.toHaveBeenCalled();
-      expect(prompter.note.mock.calls.flat().join("\n")).not.toContain("source /tmp/aurotrone.zsh");
+      expect(prompter.note.mock.calls.flat().join("\n")).not.toContain("source /tmp/max.zsh");
     },
   );
 
   it("localizes advanced prompts and install notes", async () => {
-    await withEnvAsync({ AUROTRONE_LOCALE: "zh-CN" }, async () => {
+    await withEnvAsync({ MAX_LOCALE: "zh-CN" }, async () => {
       const prompter = createPrompter(true);
       createDeps();
 
@@ -128,7 +128,7 @@ describe("setupWizardShellCompletion", () => {
 
       expect(prompter.confirm).toHaveBeenCalledWith(
         expect.objectContaining({
-          message: "为 aurotrone 启用 zsh shell completion？",
+          message: "为 max 启用 zsh shell completion？",
         }),
       );
       expect(prompter.note).toHaveBeenCalledWith(
@@ -141,24 +141,24 @@ describe("setupWizardShellCompletion", () => {
   it.each([{ shell: "zsh" as const, variable: "ZDOTDIR", profileName: ".zshrc" }])(
     "installs and reports the actual configured $shell startup profile",
     async (testCase) => {
-      const homeDir = tempDirs.make("aurotrone-wizard-completion-home-");
-      const stateDir = tempDirs.make("aurotrone-wizard-completion-state-");
-      const profileRoot = tempDirs.make(`aurotrone wizard ${testCase.shell} Ada's !42 profile-`);
+      const homeDir = tempDirs.make("max-wizard-completion-home-");
+      const stateDir = tempDirs.make("max-wizard-completion-state-");
+      const profileRoot = tempDirs.make(`max wizard ${testCase.shell} Ada's !42 profile-`);
 
       await withEnvAsync(
         {
           HOME: homeDir,
           USERPROFILE: homeDir,
-          AUROTRONE_STATE_DIR: stateDir,
+          MAX_STATE_DIR: stateDir,
           SHELL: `/bin/${testCase.shell}`,
           ZDOTDIR: undefined,
           XDG_CONFIG_HOME: undefined,
           [testCase.variable]: profileRoot,
         },
         async () => {
-          const cachePath = resolveCompletionCachePath(testCase.shell, "aurotrone");
+          const cachePath = resolveCompletionCachePath(testCase.shell, "max");
           await fs.mkdir(path.dirname(cachePath), { recursive: true });
-          await fs.writeFile(cachePath, "AUROTRONE_COMPLETION_LOADED=ready\n", "utf8");
+          await fs.writeFile(cachePath, "MAX_COMPLETION_LOADED=ready\n", "utf8");
           const prompter = createPrompter();
 
           vi.spyOn(doctorCompletion, "ensureCompletionCacheExists").mockResolvedValue(true);
@@ -186,7 +186,7 @@ describe("setupWizardShellCompletion", () => {
 
       await setupWizardShellCompletion({ flow: "quickstart", prompter });
 
-      expect(deps.installCompletion).toHaveBeenCalledWith("powershell", true, "aurotrone");
+      expect(deps.installCompletion).toHaveBeenCalledWith("powershell", true, "max");
       expect(prompter.note).toHaveBeenCalledWith(
         "Shell completion installed. Restart your shell or run: . '/Users/ada/.config/powershell/Microsoft.PowerShell_profile.ps1'",
         "Shell completion",

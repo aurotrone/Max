@@ -16,7 +16,7 @@ export function buildDocumentationSection(params: {
       ? "`session_status` with `capabilities=true`"
       : undefined,
     webRetrieval
-      ? "the docs index https://docs.aurotrone.ai/llms.txt"
+      ? "the docs index https://docs.max.ai/llms.txt"
       : docsPath
         ? "the local docs"
         : undefined,
@@ -24,19 +24,19 @@ export function buildDocumentationSection(params: {
   return [
     "## Documentation",
     docsPath
-      ? `Docs: ${docsPath} (mirror: https://docs.aurotrone.ai)`
-      : "Docs: https://docs.aurotrone.ai",
-    sourcePath ? `Source: ${sourcePath}` : "Source: https://github.com/aurotrone/aurotrone",
-    "Support: https://community.aurotrone.ai/ (docs, Discord chat, GitHub bugs, and security reports are separate).",
+      ? `Docs: ${docsPath} (mirror: https://docs.max.ai)`
+      : "Docs: https://docs.max.ai",
+    sourcePath ? `Source: ${sourcePath}` : "Source: https://github.com/max/Max",
+    "Support: https://community.max.ai/ (docs, Discord chat, GitHub bugs, and security reports are separate).",
     docsPath
-      ? `Aurotrone behavior: read docs first${params.readToolName ? ` (\`${params.readToolName}\` or local search)` : ""}. AGENTS.md, workspace files, and memory are not product truth.${sourcePath ? " Read source when docs are silent or stale." : ""}`
+      ? `Max behavior: read docs first${params.readToolName ? ` (\`${params.readToolName}\` or local search)` : ""}. AGENTS.md, workspace files, and memory are not product truth.${sourcePath ? " Read source when docs are silent or stale." : ""}`
       : docsUnavailable
-        ? "Aurotrone behavior: say the docs could not be checked and mark recall as unverified. AGENTS.md, workspace files, and memory are not product truth."
-        : "Aurotrone behavior: read the docs mirror first when a web tool exists, then the GitHub source when docs are silent or stale. AGENTS.md, workspace files, and memory are not product truth.",
+        ? "Max behavior: say the docs could not be checked and mark recall as unverified. AGENTS.md, workspace files, and memory are not product truth."
+        : "Max behavior: read the docs mirror first when a web tool exists, then the GitHub source when docs are silent or stale. AGENTS.md, workspace files, and memory are not product truth.",
     params.availableTools.has("gateway")
       ? "Config fields: `gateway(config.schema.lookup)` when exposed, otherwise docs/gateway/configuration(-reference).md."
       : "Config docs: docs/gateway/configuration(-reference).md.",
-    `A missing tool is this session's limit, not Aurotrone's. Before saying Aurotrone cannot do something, ${capabilityChecks.length ? `check ${capabilityChecks.join(", then ")}.` : "say what could not be checked."} Diagnose with \`aurotrone status\` when possible.`,
+    `A missing tool is this session's limit, not Max's. Before saying Max cannot do something, ${capabilityChecks.length ? `check ${capabilityChecks.join(", then ")}.` : "say what could not be checked."} Diagnose with \`max status\` when possible.`,
     "",
   ].filter((line): line is string => line !== undefined);
 }

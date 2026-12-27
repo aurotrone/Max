@@ -3,7 +3,7 @@ import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promis
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { syncCanonicalGitHubIdentity } from "../state/user-profile-writes.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createFixture, sessionKey } from "./control-ui-session-pr-access.test-support.js";
 import { prepareControlUiSessionPrServiceTarget } from "./control-ui-session-pr-read.js";
 import { githubJson, requestUrl } from "./control-ui-session-prs.test-support.js";
@@ -28,7 +28,7 @@ function gitRef(repository: string, repositoryId: number, branch: string, commit
 }
 const worktree = {
   id: "own-imported-source",
-  branch: "aurotrone/local-task",
+  branch: "max/local-task",
   repoRoot: "/synthetic/repository",
   githubPullRequest: {
     url: "https://github.com/example/repository/pull/7",
@@ -133,7 +133,7 @@ async function withOwnFixture(
   ) => Promise<void>,
   scope: "operator.read" | "operator.sessions.write" = "operator.sessions.write",
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const f = await createFixture(scope, true);
     let permission = "read";
     let before: (() => Promise<void>) | undefined;

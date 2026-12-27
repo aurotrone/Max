@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ToolSearchConfig as AuthoredToolSearchConfig } from "../config/types.tools.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { bindAgentToolAvailability } from "./agent-tool-availability.js";
@@ -59,7 +59,7 @@ type AuthoredToolSearchSelection = Pick<
 >;
 
 function catalog(selection: AuthoredToolSearchSelection, mode?: "tools" | "directory") {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     tools: { toolSearch: { ...selection, ...(mode ? { mode } : {}) } },
   };
   const catalogRef = createToolSearchCatalogRef();
@@ -101,7 +101,7 @@ describe("Tool Search selectors", () => {
     [{ include: [{ source: "mcp" }, { source: "client" }] }, [false, true, true]],
     [{ include: [{ name: "*" }], exclude: [{ source: "mcp" }] }, [true, false, true]],
     [
-      { exclude: [{ source: "client", name: "*read*" }, { source: "aurotrone" }] },
+      { exclude: [{ source: "client", name: "*read*" }, { source: "max" }] },
       [false, true, false],
     ],
     [{ include: [{ name: "github_read_.*" }] }, [false, false, false]],
@@ -110,7 +110,7 @@ describe("Tool Search selectors", () => {
     (selection, expected) => {
       const selected = createToolSearchSelectionMatcher(selection);
       expect(
-        (["aurotrone", "mcp", "client"] as const).map((source) =>
+        (["max", "mcp", "client"] as const).map((source) =>
           selected({ source, name: "github_read_issue" }),
         ),
       ).toEqual(expected);
@@ -122,9 +122,9 @@ describe("Tool Search selectors", () => {
     expect(aliases({ source: "client", name: "exec" })).toBe(true);
     expect(aliases({ source: "mcp", name: " BASH " })).toBe(true);
     const groups = createToolSearchSelectionMatcher({ include: [{ name: "group:fs" }] });
-    expect(groups({ source: "aurotrone", name: "read" })).toBe(false);
+    expect(groups({ source: "max", name: "read" })).toBe(false);
     const write = createToolSearchSelectionMatcher({ include: [{ name: "write" }] });
-    expect(write({ source: "aurotrone", name: "apply_patch" })).toBe(false);
+    expect(write({ source: "max", name: "apply_patch" })).toBe(false);
   });
 
   it.each(["tools", "directory"] as const)(
@@ -202,7 +202,7 @@ describe("Tool Search selectors", () => {
   );
 
   it("keeps split direct/deferred names ambiguous across inventory and prompt-policy refreshes", async () => {
-    using ctx = catalog({ include: [{ source: "aurotrone" }] }, "directory");
+    using ctx = catalog({ include: [{ source: "max" }] }, "directory");
     const native = tool("acme_lookup", "plugin");
     setPluginToolMeta(native, { pluginId: "acme", optional: false });
     const direct = tool("acme_lookup", "mcp");
@@ -232,14 +232,14 @@ describe("Tool Search selectors", () => {
       dispatchControl.execute("dispatch-ambiguous", { id: "acme_lookup", args: {} }),
     ).rejects.toThrow(ambiguous);
     await expect(
-      describeControl.execute("describe-exact", { id: "aurotrone:acme:acme_lookup" }),
-    ).resolves.toMatchObject({ details: { id: "aurotrone:acme:acme_lookup" } });
+      describeControl.execute("describe-exact", { id: "max:acme:acme_lookup" }),
+    ).resolves.toMatchObject({ details: { id: "max:acme:acme_lookup" } });
     await expect(runtime.call("acme_lookupp", {})).rejects.toThrow(
-      "Did you mean: aurotrone:acme:acme_lookup",
+      "Did you mean: max:acme:acme_lookup",
     );
     expect(native.execute).not.toHaveBeenCalled();
     expect(direct.execute).not.toHaveBeenCalled();
-    await runtime.call("aurotrone:acme:acme_lookup", {});
+    await runtime.call("max:acme:acme_lookup", {});
     await direct.execute("direct-call", {});
     expect(native.execute).toHaveBeenCalledOnce();
     expect(direct.execute).toHaveBeenCalledOnce();
@@ -247,7 +247,7 @@ describe("Tool Search selectors", () => {
     const policy = promptPolicy(ctx, surface.tools);
     policy.apply({ toolsAllow: ["acme"] });
     expect(buildToolSchemaDirectoryPrompt(ctx).split("\n")[0]).toBe("Deferred tools: acme_lookup");
-    await expect(runtime.describe("acme_lookup")).resolves.toMatchObject({ source: "aurotrone" });
+    await expect(runtime.describe("acme_lookup")).resolves.toMatchObject({ source: "max" });
     policy.apply();
     expect(buildToolSchemaDirectoryPrompt(ctx)).not.toContain("acme_lookup");
     await expect(runtime.call("acme_lookup", {})).rejects.toThrow(ambiguous);
@@ -265,7 +265,7 @@ describe("Tool Search selectors", () => {
     const { catalogRef } = cleanup;
     const targets = [tool("allowed_lookup"), tool("denied_lookup"), tool("other_lookup")];
     const apply = (selection: AuthoredToolSearchSelection) => {
-      const config: AurotroneConfig = { tools: { toolSearch: { mode: "tools", ...selection } } };
+      const config: MaxConfig = { tools: { toolSearch: { mode: "tools", ...selection } } };
       const ctx = { config, catalogRef };
       const surface = applyCatalog(ctx, filterToolsByPolicy(targets, { deny: ["denied_lookup"] }));
       return { surface, ctx };

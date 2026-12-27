@@ -1,7 +1,7 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { listAgentEntries } from "../../../agents/agent-scope.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { hasBundledPluginStartupManifest } from "../../../plugins/bundled-plugin-startup-metadata.js";
 import { resolveConfiguredGenericEmbeddingProviderId } from "../../../plugins/embedding-provider-config.js";
@@ -23,7 +23,7 @@ export type StartupPluginConvergencePlan = {
   installRecords: Record<string, PluginInstallRecord>;
 };
 
-function hasPotentialPluginConfig(config: AurotroneConfig, env: NodeJS.ProcessEnv): boolean {
+function hasPotentialPluginConfig(config: MaxConfig, env: NodeJS.ProcessEnv): boolean {
   const entries = config.plugins?.entries;
   if (!isRecord(entries)) {
     return false;
@@ -39,7 +39,7 @@ function hasPotentialPluginConfig(config: AurotroneConfig, env: NodeJS.ProcessEn
   });
 }
 
-function collectConfiguredMemoryEmbeddingProviderIds(config: AurotroneConfig): ReadonlySet<string> {
+function collectConfiguredMemoryEmbeddingProviderIds(config: MaxConfig): ReadonlySet<string> {
   const providerIds = new Set<string>();
   const add = (value: unknown) => {
     const providerId = normalizeOptionalLowercaseString(value);
@@ -68,7 +68,7 @@ function collectConfiguredMemoryEmbeddingProviderIds(config: AurotroneConfig): R
   return providerIds;
 }
 
-function hasConfiguredCapabilityPlugin(config: AurotroneConfig, env: NodeJS.ProcessEnv): boolean {
+function hasConfiguredCapabilityPlugin(config: MaxConfig, env: NodeJS.ProcessEnv): boolean {
   const webFetchProviderId = normalizeOptionalLowercaseString(config.tools?.web?.fetch?.provider);
   return (
     hasOfficialExternalContractTarget({
@@ -91,7 +91,7 @@ function hasConfiguredCapabilityPlugin(config: AurotroneConfig, env: NodeJS.Proc
 }
 
 export function configMayRequireStartupPluginConvergence(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): boolean {
   if (params.config.plugins?.enabled === false) {
@@ -116,7 +116,7 @@ export function configMayRequireStartupPluginConvergence(params: {
 }
 
 export async function planStartupPluginConvergence(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): Promise<StartupPluginConvergencePlan> {
   const installRecords = await loadInstalledPluginIndexInstallRecords({ env: params.env });

@@ -10,12 +10,12 @@ import {
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { readImageProbeFromHeader } from "../media/image-ops.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { isGatewayProtocolResponseError } from "./client.js";
 import {
   cleanupManagedOutgoingMediaRecords,
@@ -44,9 +44,9 @@ const GATEWAY_TOKEN = "managed-image-actions-e2e-token";
 const SESSION_KEY = "agent:main:main";
 
 function prepareStore() {
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  const stateDir = process.env.MAX_STATE_DIR;
   if (!stateDir) {
-    throw new Error("AUROTRONE_STATE_DIR is required for managed artifact fixtures");
+    throw new Error("MAX_STATE_DIR is required for managed artifact fixtures");
   }
   testState.gatewayAuth = { mode: "token", token: GATEWAY_TOKEN };
   const storePath = path.join(stateDir, "sessions.sqlite");
@@ -109,7 +109,7 @@ describe("managed image actions Gateway E2E", () => {
       for (const kind of ["image", "document"] as const) {
         const bytes =
           kind === "image"
-            ? await fs.readFile(path.join(process.cwd(), "docs/assets/aurotrone-banner-dark.png"))
+            ? await fs.readFile(path.join(process.cwd(), "docs/assets/max-banner-dark.png"))
             : Buffer.from("item,value\nretained,42\n");
         const name = kind === "image" ? "scoped-image.png" : "scoped-table.csv";
         const mimeType = kind === "image" ? "image/png" : "text/csv";
@@ -174,7 +174,7 @@ describe("managed image actions Gateway E2E", () => {
               filename: name,
             },
           };
-          runAurotroneStateWriteTransaction(
+          runMaxStateWriteTransaction(
             ({ db }) => {
               executeSqliteQuerySync(
                 db,
@@ -202,7 +202,7 @@ describe("managed image actions Gateway E2E", () => {
                   }),
               );
             },
-            { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } },
+            { env: { ...process.env, MAX_STATE_DIR: stateDir } },
           );
           const artifactId = `${prefix}${attachmentId}`;
           const url = `/api/chat/media/outgoing/${encodeURIComponent(sessionKey)}/${attachmentId}/full`;
@@ -263,13 +263,13 @@ describe("managed image actions Gateway E2E", () => {
             role: "assistant",
             content: blocks,
             timestamp: Date.parse(timestamp),
-            __aurotrone: { id: messageId, runId },
+            __max: { id: messageId, runId },
           },
         },
       ]);
-      closeAurotroneAgentDatabasesForTest();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      closeMaxAgentDatabasesForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       await withGatewayServer(
         async ({ port }) => {
           const client = await connectGatewayClient({
@@ -328,7 +328,7 @@ describe("managed image actions Gateway E2E", () => {
     testState.gatewayControlUi = { basePath: "/rosita" };
 
     const source = await fs.readFile(
-      path.join(process.cwd(), "docs/assets/aurotrone-banner-dark.png"),
+      path.join(process.cwd(), "docs/assets/max-banner-dark.png"),
     );
     const messageId = "managed-image-actions-message";
     const blocks = await createManagedOutgoingMediaBlocks({
@@ -368,7 +368,7 @@ describe("managed image actions Gateway E2E", () => {
           role: "assistant",
           content: blocks,
           timestamp: Date.now(),
-          __aurotrone: { id: messageId },
+          __max: { id: messageId },
         },
       },
     ];
@@ -499,7 +499,7 @@ describe("managed image actions Gateway E2E", () => {
           expect(activeHistory.messages).toHaveLength(1);
           expect(activeHistory.messages[0]).toMatchObject({
             content: "Live history without the old image",
-            __aurotrone: { id: "managed-image-actions-live-replacement" },
+            __max: { id: "managed-image-actions-live-replacement" },
           });
           for (const variant of ["full", "thumbnail"] as const) {
             for (const credential of ["ticket", "bearer"] as const) {

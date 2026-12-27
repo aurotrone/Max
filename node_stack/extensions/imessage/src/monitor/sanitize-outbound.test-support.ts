@@ -1,4 +1,4 @@
-import { sanitizeForPlainText } from "aurotrone/plugin-sdk/channel-outbound";
+import { sanitizeForPlainText } from "max/plugin-sdk/channel-outbound";
 import { describe, expect, it } from "vitest";
 import {
   protectIMessageFencedRoleMarkers as protectRoles,
@@ -112,10 +112,10 @@ describe("sanitizeOutboundText", () => {
     "<relevant_memories< previous_response>noise< / previous_response>>hidden</relevant_memories< previous_response>noise< / previous_response>>",
     "<function_response< system-reminder>noise< / system-reminder>>hidden</function_response< system-reminder>noise< / system-reminder>>",
     "<thi<details><summary>noise</summary></details>nking>hidden</thi<details>nking>",
-    "<thi<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>noise<<<END_AUROTRONE_INTERNAL_CONTEXT>>>nking>hidden</thi<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>noise<<<END_AUROTRONE_INTERNAL_CONTEXT>>>nking>",
-    "<thinking<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>noise<<<END_AUROTRONE_INTERNAL_CONTEXT>>>>hidden</thinking<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>noise<<<END_AUROTRONE_INTERNAL_CONTEXT>>>>",
-    "<relevant_<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>noise<<<END_AUROTRONE_INTERNAL_CONTEXT>>>memories>hidden</relevant_<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>noise<<<END_AUROTRONE_INTERNAL_CONTEXT>>>memories>",
-    "<function_response<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>noise<<<END_AUROTRONE_INTERNAL_CONTEXT>>>>hidden</function_response<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>noise<<<END_AUROTRONE_INTERNAL_CONTEXT>>>>",
+    "<thi<<<BEGIN_MAX_INTERNAL_CONTEXT>>>noise<<<END_MAX_INTERNAL_CONTEXT>>>nking>hidden</thi<<<BEGIN_MAX_INTERNAL_CONTEXT>>>noise<<<END_MAX_INTERNAL_CONTEXT>>>nking>",
+    "<thinking<<<BEGIN_MAX_INTERNAL_CONTEXT>>>noise<<<END_MAX_INTERNAL_CONTEXT>>>>hidden</thinking<<<BEGIN_MAX_INTERNAL_CONTEXT>>>noise<<<END_MAX_INTERNAL_CONTEXT>>>>",
+    "<relevant_<<<BEGIN_MAX_INTERNAL_CONTEXT>>>noise<<<END_MAX_INTERNAL_CONTEXT>>>memories>hidden</relevant_<<<BEGIN_MAX_INTERNAL_CONTEXT>>>noise<<<END_MAX_INTERNAL_CONTEXT>>>memories>",
+    "<function_response<<<BEGIN_MAX_INTERNAL_CONTEXT>>>noise<<<END_MAX_INTERNAL_CONTEXT>>>>hidden</function_response<<<BEGIN_MAX_INTERNAL_CONTEXT>>>noise<<<END_MAX_INTERNAL_CONTEXT>>>>",
   ])("rejects ambiguous nested HTML before any destructive sanitization", (source) => {
     expectRejected(source, "ambiguous nested HTML is not allowed");
   });
@@ -127,7 +127,7 @@ describe("sanitizeOutboundText", () => {
       "std::vector<std::vector<int>>",
       "t<int>",
       "```cpp\nif(a<b && c<d)\nstd::vector<std::vector<int>>\n```",
-      "ordinary <<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>> mention without an ending marker",
+      "ordinary <<<BEGIN_MAX_INTERNAL_CONTEXT>>> mention without an ending marker",
       `<strong title="<previous_response>">bold</strong> <del data-note='<system-reminder>'>strike</del>`,
       `<strong title="<tag>">bold</strong> <del data-note='s>'>strike</del>`,
       `<strong title="b>">bold</strong> <del data-note='s>'>strike</del>`,
@@ -155,7 +155,7 @@ describe("sanitizeOutboundText", () => {
     "< SYSTEM-REMINDER data-origin='runtime'>PRIVATE_SECRET< / SYSTEM-REMINDER >",
     "<previous_response>PRIVATE_SECRET</previous_response>",
     "< previous_response data-origin='runtime'>PRIVATE_SECRET< / previous_response >",
-    "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>PRIVATE_SECRET<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+    "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>PRIVATE_SECRET<<<END_MAX_INTERNAL_CONTEXT>>>",
   ])("removes private runtime blocks and their payload before role protection", (hidden) => {
     expectWrappedPrivateRemoved(hidden);
   });
@@ -236,7 +236,7 @@ describe("sanitizeOutboundText", () => {
 
   it("retains user-authored XML while removing paired private runtime context", () => {
     expectFinalText(
-      "before <<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>private<<<END_AUROTRONE_INTERNAL_CONTEXT>>> after",
+      "before <<<BEGIN_MAX_INTERNAL_CONTEXT>>>private<<<END_MAX_INTERNAL_CONTEXT>>> after",
       "before  after",
     );
   });
@@ -303,7 +303,7 @@ describe("sanitizeOutboundText", () => {
 
   it("reserves private-use glyphs from original hidden blocks before protecting real YAML roles", () => {
     const source =
-      "<system-reminder>\ue000</system-reminder>\n<previous_response>\ue001</previous_response>\n<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\ue002<<<END_AUROTRONE_INTERNAL_CONTEXT>>>\n```yaml\nuser:\nsystem:\nassistant:\n```";
+      "<system-reminder>\ue000</system-reminder>\n<previous_response>\ue001</previous_response>\n<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\ue002<<<END_MAX_INTERNAL_CONTEXT>>>\n```yaml\nuser:\nsystem:\nassistant:\n```";
     const protection = protectRoles(source);
 
     expect(protection.text).toContain("\ue003".repeat("user".length));

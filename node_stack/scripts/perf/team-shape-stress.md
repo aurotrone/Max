@@ -376,7 +376,7 @@ root package files, including executable bits. Additional workspace package dire
 re-expanding workspace globs. Shared aliases for the UI, examples, and tooling are
 covered too. Package manifests must be regular files inside the checkout; links outside
 all selected inputs or the checkout remain refused. This covers SDK/dependency links and the
-source-side `node_modules/aurotrone` reference to the root package without following cycles.
+source-side `node_modules/max` reference to the root package without following cycles.
 Links must resolve within those fingerprinted inputs; Windows workspace junctions may use
 absolute targets. Escapes, missing targets, and special files are refused. The transient `.cache`, `.unrun`, `.vite`, and `.vite-temp`
 directories under `node_modules` are excluded, and runtime links into them are refused.
@@ -465,7 +465,7 @@ Native integration proof keeps the normal hermetic test environment. On a
 disposable Linux runner, explicitly pass its user-manager endpoint to this fixture:
 
 ```sh
-AUROTRONE_TEST_SYSTEMD_RUNTIME_DIR="$XDG_RUNTIME_DIR" node scripts/run-vitest.mjs \
+MAX_TEST_SYSTEMD_RUNTIME_DIR="$XDG_RUNTIME_DIR" node scripts/run-vitest.mjs \
   test/scripts/managed-memory.integration.test.ts --maxWorkers=1
 ```
 

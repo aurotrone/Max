@@ -3,10 +3,10 @@ import {
   createPluginSetupWizardConfigure,
   createQueuedWizardPrompter,
   runSetupWizardConfigure,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { withEnv } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { withEnv } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { nostrPlugin } from "./channel.js";
 import { nostrSetupPlugin } from "./channel.setup.js";
 import { nostrSetupContract, nostrSetupWizard } from "./setup-surface.js";
@@ -27,7 +27,7 @@ const setupInput = (privateKey: string) => ({
   accountId: "default",
   input: { privateKey },
 });
-const secretCfg: AurotroneConfig = {
+const secretCfg: MaxConfig = {
   channels: {
     nostr: {
       defaultAccount: "Team.A",

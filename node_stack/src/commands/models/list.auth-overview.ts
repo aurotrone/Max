@@ -1,8 +1,8 @@
-import { normalizeProviderIdForAuth } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderIdForAuth } from "@max/model-catalog-core/provider-id";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { colorize, theme } from "../../../packages/terminal-core/src/theme.js";
 import {
   formatOAuthSignInDeadline,
@@ -25,7 +25,7 @@ import {
   resolveUsableCustomProviderApiKey,
   shouldPreferExplicitConfigApiKeyAuth,
 } from "../../agents/model-auth.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { NON_ENV_SECRETREF_MARKER } from "../../secrets/provider-credential-values.js";
 import type { ProviderAuthEvidence } from "../../secrets/provider-env-vars.js";
 import { maskApiKey } from "../../security/secret-mask.js";
@@ -108,7 +108,7 @@ function formatMarkerOrSecret(value: string): string {
 
 export async function resolveProviderAuthOverview(params: {
   provider: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   store: AuthProfileStore;
   modelsPath: string;
   agentDir?: string;

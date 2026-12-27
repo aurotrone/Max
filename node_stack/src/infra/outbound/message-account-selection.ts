@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { isChannelAccountExplicitlyDisabled } from "../../channels/account-config-enabled.js";
 import {
   channelHasConfiguredState,
@@ -9,7 +9,7 @@ import { resolveChannelDefaultAccountId } from "../../channels/plugins/helpers.j
 import { getChannelPlugin } from "../../channels/plugins/index.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import type { ChannelId } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizeOptionalAccountId } from "../../routing/account-id.js";
 import { assertSecretOwnerAvailable } from "../../secrets/runtime-degraded-state.js";
 import { isAccountEnabled } from "../../shared/account-enabled.js";
@@ -25,7 +25,7 @@ export type MessageBroadcastAccountPlan = {
 };
 
 export async function validateExplicitMessageAccountSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel?: string | null;
   accountId?: unknown;
   plugin?: ChannelPlugin;
@@ -100,7 +100,7 @@ export async function validateExplicitMessageAccountSelection(params: {
 }
 
 export async function isPotentialConfiguredMessageChannel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   plugin: ChannelPlugin;
 }): Promise<boolean> {
   const channelConfig = (params.cfg.channels as Record<string, unknown> | undefined)?.[
@@ -126,7 +126,7 @@ export async function isPotentialConfiguredMessageChannel(params: {
 }
 
 export async function resolveMessageBroadcastAccountPlan(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: unknown;
 }): Promise<MessageBroadcastAccountPlan | undefined> {
   const accountId = await validateExplicitMessageAccountSelection({

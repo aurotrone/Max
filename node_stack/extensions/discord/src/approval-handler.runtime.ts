@@ -11,17 +11,17 @@ import {
   type PendingApprovalView,
   type ExpiredApprovalView,
   type ResolvedApprovalView,
-} from "aurotrone/plugin-sdk/approval-handler-runtime";
+} from "max/plugin-sdk/approval-handler-runtime";
 import {
   resolveExecApprovalReviewUrl,
   truncateExecApprovalCommand,
   type ExecApprovalActionDescriptor,
-} from "aurotrone/plugin-sdk/approval-reply-runtime";
-import { formatChannelApprovalResolvedLabel } from "aurotrone/plugin-sdk/approval-runtime";
-import type { DiscordExecApprovalConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { logDebug, logError } from "aurotrone/plugin-sdk/logging-core";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { findGraphemeChunkEnd } from "aurotrone/plugin-sdk/text-grapheme";
+} from "max/plugin-sdk/approval-reply-runtime";
+import { formatChannelApprovalResolvedLabel } from "max/plugin-sdk/approval-runtime";
+import type { DiscordExecApprovalConfig } from "max/plugin-sdk/config-contracts";
+import { logDebug, logError } from "max/plugin-sdk/logging-core";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { findGraphemeChunkEnd } from "max/plugin-sdk/text-grapheme";
 import { buildExecApprovalCustomId, DISCORD_APPROVAL_DECISIONS } from "./approval-custom-id.js";
 import {
   DISCORD_APPROVAL_ALLOWED_MENTIONS,
@@ -120,7 +120,7 @@ function createApprovalContainer(
   const plugin = view.approvalKind === "plugin";
   const systemAgent = view.approvalKind === "system-agent";
   const pending = view.phase === "pending";
-  const approvalLabel = plugin ? "Plugin" : systemAgent ? "Aurotrone Change" : "Exec";
+  const approvalLabel = plugin ? "Plugin" : systemAgent ? "Max Change" : "Exec";
   const commandPreview = formatCommandPreview(
     plugin ? view.title : view.commandText,
     plugin ? 700 : pending ? PENDING_COMMAND_LIMIT : 500,
@@ -148,7 +148,7 @@ function createApprovalContainer(
     ? plugin
       ? "A plugin action needs your approval."
       : systemAgent
-        ? "An Aurotrone change needs your approval."
+        ? "An Max change needs your approval."
         : "A command needs your approval."
     : view.phase === "expired"
       ? "This approval request has expired."
@@ -203,7 +203,7 @@ function createApprovalContainer(
               {
                 type: ComponentType.Button as const,
                 style: ButtonStyle.Link as const,
-                label: "Review in Aurotrone",
+                label: "Review in Max",
                 url: reviewUrl,
               },
             ]

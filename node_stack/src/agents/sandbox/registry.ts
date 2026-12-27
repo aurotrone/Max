@@ -5,12 +5,12 @@ import { FILE_LOCK_TIMEOUT_ERROR_CODE } from "../../infra/file-lock.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
 import { enqueueKeyedTask } from "../../plugin-sdk/keyed-async-queue.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
 import {
-  captureAurotroneStateReadWorkerContext,
-  captureAurotroneStateWorkerContext,
-} from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+  captureMaxStateReadWorkerContext,
+  captureMaxStateWorkerContext,
+} from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
 import type { WorkspaceStateGuard } from "../workspace-state-store.worker-contract.js";
 import {
   assertSandboxRegistryFactsCurrent,
@@ -39,7 +39,7 @@ async function executeRegistry<Key extends keyof SandboxRegistryOperations>(
   command: { type: Key; input: SandboxRegistryOperations[Key]["input"] },
   guard?: WorkspaceStateGuard,
   assertCallerCurrent?: () => void,
-  context = captureAurotroneStateWorkerContext(),
+  context = captureMaxStateWorkerContext(),
 ): Promise<SandboxRegistryOperations[Key]["output"]> {
   guard?.assertHost?.();
   guard?.beforeLegacyApply?.();
@@ -49,10 +49,10 @@ async function executeRegistry<Key extends keyof SandboxRegistryOperations>(
     context.maintenanceScope?.assertAdmission();
     assertCallerCurrent?.();
   };
-  const { runAurotroneStateWorkerOperation } =
-    await import("../../state/aurotrone-state-worker-store.js");
+  const { runMaxStateWorkerOperation } =
+    await import("../../state/max-state-worker-store.js");
   guard?.beforeLegacyApply?.();
-  return runAurotroneStateWorkerOperation(
+  return runMaxStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({
@@ -74,7 +74,7 @@ function writeRegistry(
   write: SandboxRegistryWrite,
   guard?: WorkspaceStateGuard,
   assertCallerCurrent?: () => void,
-  context?: AurotroneStateWorkerContext,
+  context?: MaxStateWorkerContext,
 ): Promise<void> {
   return executeRegistry(
     { type: "sandboxRegistry.write", input: write },
@@ -87,9 +87,9 @@ function writeRegistry(
 export async function readRegistry(
   options: { path?: string; env?: NodeJS.ProcessEnv; workspaceDir?: string } = {},
 ): Promise<SandboxRegistry> {
-  const context = captureAurotroneStateReadWorkerContext(options);
+  const context = captureMaxStateReadWorkerContext(options);
   const install = captureSandboxRegistryFacts(context);
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     options,
     { type: "sandboxRegistry.list", input: { workspaceDir: options.workspaceDir } },
     { context },
@@ -104,9 +104,9 @@ export async function readRegistryEntry(
   containerName: string,
   options: { path?: string; env?: NodeJS.ProcessEnv } = {},
 ): Promise<SandboxRegistryEntry | null> {
-  const context = captureAurotroneStateReadWorkerContext(options);
+  const context = captureMaxStateReadWorkerContext(options);
   const install = captureSandboxRegistryFacts(context);
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     options,
     { type: "sandboxRegistry.get", input: { containerName } },
     { context },
@@ -121,7 +121,7 @@ export async function readRegisteredSandboxRuntimeIds(params: {
   backendId: string;
   scopeKey: string;
 }): Promise<string[]> {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     {},
     { type: "sandboxRegistry.runtimeIds", input: { ...params } },
   );
@@ -154,7 +154,7 @@ export async function reserveSandboxRegistryEntry(
   candidate: SandboxRegistryEntry,
   guard?: WorkspaceStateGuard,
 ): Promise<SandboxRegistryEntry> {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const install = captureSandboxRegistryFacts(context);
   const entry = await executeRegistry(
     { type: "sandboxRegistry.reserve", input: candidate },
@@ -184,7 +184,7 @@ const REGISTRY_LOCK_RETRY_MS = 100;
 export async function withSandboxRegistryEntryLock<T>(
   entry: SandboxRegistryEntry,
   operation: () => Promise<T>,
-  context = captureAurotroneStateWorkerContext(),
+  context = captureMaxStateWorkerContext(),
 ): Promise<T> {
   const { containerName } = entry;
   const identity = { ...context.admission.identity };
@@ -205,12 +205,12 @@ export async function withSandboxRegistryEntryLock<T>(
         key,
         signal: waiting.signal,
         task: async () => {
-          const { runAurotroneStateWorkerOperation } =
-            await import("../../state/aurotrone-state-worker-store.js");
+          const { runMaxStateWorkerOperation } =
+            await import("../../state/max-state-worker-store.js");
           const run = <Key extends "sandboxRegistry.acquireLock" | "sandboxRegistry.releaseLock">(
             type: Key,
           ) =>
-            runAurotroneStateWorkerOperation(context, (scope) => scope.execute({ type, input }), {
+            runMaxStateWorkerOperation(context, (scope) => scope.execute({ type, input }), {
               createAdmission: createSqliteWorkerWriteAdmission(context.admission.assertCurrent, [
                 context.admission.databasePath,
               ]),
@@ -287,7 +287,7 @@ export async function removeSandboxRegistryRuntime(
     guard?: WorkspaceStateGuard;
   } = {},
 ): Promise<void> {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const assertCurrent = () => {
     context.admission.assertCurrent();
     options.guard?.assertHost?.();
@@ -368,7 +368,7 @@ export async function removeSandboxRegistryRuntime(
       selected,
       async () => {
         assertCurrent();
-        const reply = await executeExistingAurotroneStateRead(
+        const reply = await executeExistingMaxStateRead(
           { path: context.admission.databasePath, env: context.environment },
           { type: "sandboxRegistry.get", input: { containerName: selected.containerName } },
           { context, current: true },
@@ -395,9 +395,9 @@ export async function removeSandboxRegistryRuntime(
 export async function readBrowserRegistry(
   options: { path?: string; env?: NodeJS.ProcessEnv; workspaceDir?: string } = {},
 ): Promise<SandboxBrowserRegistry> {
-  const context = captureAurotroneStateReadWorkerContext(options);
+  const context = captureMaxStateReadWorkerContext(options);
   const install = captureSandboxRegistryFacts(context);
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     options,
     { type: "sandboxRegistry.browsers", input: { workspaceDir: options.workspaceDir } },
     { context },
@@ -431,7 +431,7 @@ export async function removeSandboxRegistryGeneration(
     { operation: "removeGeneration", kind, entry },
     guard,
     assertCurrent,
-    captureAurotroneStateWorkerContext(options),
+    captureMaxStateWorkerContext(options),
   );
 }
 

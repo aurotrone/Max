@@ -1,7 +1,7 @@
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { shellEscape as shellQuote } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { shellEscape as shellQuote } from "max/plugin-sdk/string-normalization-runtime";
 import { writeQaDockerHarnessFiles } from "./docker-harness.js";
 import {
   execCommand,
@@ -121,7 +121,7 @@ export async function runQaDockerUp(params: {
     composeFile,
   });
   await waitForDockerServiceHealth(
-    "aurotrone-qa-gateway",
+    "max-qa-gateway",
     composeFile,
     repoRoot,
     execCommand,
@@ -130,7 +130,7 @@ export async function runQaDockerUp(params: {
   let gatewayUrl = hostGatewayUrl;
   if (!(await isQaLabDockerHealthReachable(`${hostGatewayUrl}healthz`))) {
     const containerGatewayUrl = await resolveComposeServiceUrl(
-      "aurotrone-qa-gateway",
+      "max-qa-gateway",
       18789,
       composeFile,
       repoRoot,

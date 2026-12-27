@@ -1,6 +1,6 @@
 import path from "node:path";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { captureMaxStateReadWorkerContext } from "../../state/max-state-worker-context.js";
 import type { listSessionPendingInputReceipts } from "./session-accessor.sqlite-pending-input-receipts.js";
 import { prepareSqliteScope, toDatabaseOptions } from "./session-accessor.sqlite-scope.js";
 import type { SessionAccessScope } from "./session-accessor.types.js";
@@ -47,7 +47,7 @@ export async function readSessionPendingInputReceiptsInWorker(
     env: captureSessionTranscriptStorageEnvironment(scope.env ?? process.env),
   };
   const runIds = [...options.runIds];
-  const context = captureAurotroneStateReadWorkerContext({ env: captured.env });
+  const context = captureMaxStateReadWorkerContext({ env: captured.env });
   const assertStateCurrent = () => {
     context.maintenanceScope?.assertAdmission();
     context.admission.assertCurrent();
@@ -56,7 +56,7 @@ export async function readSessionPendingInputReceiptsInWorker(
   assertStateCurrent();
   const databaseOptions = toDatabaseOptions(resolved);
   return await withSessionHistoryWorkerDatabase(
-    { ...databaseOptions, path: resolveAurotroneAgentSqlitePath(databaseOptions) },
+    { ...databaseOptions, path: resolveMaxAgentSqlitePath(databaseOptions) },
     async (owner) => {
       const receipts = await owner.readPendingInputReceipts({
         agentId: resolved.agentId,

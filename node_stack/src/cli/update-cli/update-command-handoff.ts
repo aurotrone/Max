@@ -1,4 +1,4 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import { GATEWAY_SERVICE_RUNTIME_PID_ENV, isGatewayServiceEnv } from "../../daemon/constants.js";
 import { resolveGatewayInstallEntrypoint } from "../../daemon/gateway-entrypoint.js";
 import {
@@ -98,7 +98,7 @@ ${GATEWAY_ANCESTRY_SHELL_GUIDANCE}`,
 
 const ANCESTRY_BLOCK_MARKER = "inside the gateway process tree";
 const UPDATE_CHAT_HANDOFF_GUIDANCE =
-  "From chat, the Aurotrone owner can start the update with the gateway update action or /update, which hands it to a managed helper.";
+  "From chat, the Max owner can start the update with the gateway update action or /update, which hands it to a managed helper.";
 
 export function formatUpdateAncestryBlockMessage(blockMessage: string): string {
   if (!blockMessage.includes(ANCESTRY_BLOCK_MARKER)) {
@@ -162,7 +162,7 @@ export async function handoffUpdateFromGateway(params: {
   stopProgress: () => void;
 }): Promise<boolean> {
   if (
-    process.env.AUROTRONE_UPDATE_RUN_HANDOFF === "1" ||
+    process.env.MAX_UPDATE_RUN_HANDOFF === "1" ||
     (process.platform !== "linux" && process.platform !== "darwin")
   ) {
     return false;
@@ -177,7 +177,7 @@ export async function handoffUpdateFromGateway(params: {
   }
   const supervisor =
     detectRespawnSupervisor(process.env, process.platform, {
-      includeLinuxAurotroneGatewayServiceMarker: true,
+      includeLinuxMaxGatewayServiceMarker: true,
     }) ?? (process.platform === "linux" ? "systemd" : "launchd");
   params.stopProgress();
   const env = resolveOwnedManagedUpdateEnv({
@@ -189,7 +189,7 @@ export async function handoffUpdateFromGateway(params: {
   if (!argv1) {
     throw new UpdatePreMutationError(
       "managed-service-handoff-failed",
-      "Cannot locate the installed updater; run `aurotrone doctor` before retrying.",
+      "Cannot locate the installed updater; run `max doctor` before retrying.",
     );
   }
   await params.opts.run?.captureOriginal?.();
@@ -227,7 +227,7 @@ export async function handoffUpdateFromGateway(params: {
   };
   const target = resolveInstallationTarget(env);
   const formatCommand = (args: string[]) =>
-    formatInstallationTargetCommand(["aurotrone", ...args], target, { env });
+    formatInstallationTargetCommand(["max", ...args], target, { env });
   const statusCommand = formatCommand(["update", "status"]);
   const healthCommand = formatCommand(["gateway", "status", "--deep"]);
   const guidance = `Update is not finished. It will continue in the background so it can restart the Gateway.\nLog: ${started.logPath}\nCheck progress: ${statusCommand}`;

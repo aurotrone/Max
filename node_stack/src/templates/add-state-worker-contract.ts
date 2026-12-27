@@ -1,5 +1,5 @@
 import type { WorkspaceSetupState } from "../agents/workspace-state-types.js";
-import type { AurotroneStateLeaseIdentity } from "../state/aurotrone-state-lease.types.js";
+import type { MaxStateLeaseIdentity } from "../state/max-state-lease.types.js";
 
 export type TemplateAddStateWorkerOperations = {
   "templates.add.mergeBootstrapSetupState": {
@@ -8,7 +8,7 @@ export type TemplateAddStateWorkerOperations = {
       bootstrapSeededAt: string;
       bootstrapSha256: string;
       nowMs: number;
-      leases?: readonly AurotroneStateLeaseIdentity[];
+      leases?: readonly MaxStateLeaseIdentity[];
     };
     output: WorkspaceSetupState;
   };
@@ -16,7 +16,7 @@ export type TemplateAddStateWorkerOperations = {
     input: {
       workspaceDir: string;
       bootstrapSeededAt: string;
-      leases?: readonly AurotroneStateLeaseIdentity[];
+      leases?: readonly MaxStateLeaseIdentity[];
     };
     output: void;
   };

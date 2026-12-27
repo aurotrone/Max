@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { flush } from "solid-js";
 import { onTestFinished, vi } from "vitest";
 import type {
@@ -51,7 +51,7 @@ import { waitForSolid } from "./solid-settle.ts";
 
 // mock-isolation: Keep attention health RPCs out of sidebar call-order assertions; sidebar-attention.test.ts owns its rendering.
 vi.mock("../components/sidebar-attention.tsx", () => ({
-  SidebarAttention: () => document.createElement("aurotrone-sidebar-attention"),
+  SidebarAttention: () => document.createElement("max-sidebar-attention"),
 }));
 
 export type SessionGroupMutationResult = Awaited<ReturnType<SessionCapability["groupsRename"]>>;
@@ -65,7 +65,7 @@ const sidebarSessionGatewayBindings = new WeakMap<
 export type SidebarLifecycleState = AppSidebarElement &
   Omit<AppSidebarOwner, keyof AppSidebarElement>;
 
-export type TestSessionMenu = HTMLElementTagNameMap["aurotrone-session-menu"];
+export type TestSessionMenu = HTMLElementTagNameMap["max-session-menu"];
 
 export function createGatewayHarness(client: GatewayBrowserClient) {
   const originalRequest =
@@ -563,7 +563,7 @@ export async function mountSidebar(
 
 export async function createSidebarElement(): Promise<SidebarLifecycleState> {
   const { getAppSidebarOwner } = await import("../components/app-sidebar.tsx");
-  const element = document.createElement("aurotrone-app-sidebar") as AppSidebarElement;
+  const element = document.createElement("max-app-sidebar") as AppSidebarElement;
   return new Proxy(element, {
     get(target, key) {
       const owner = getAppSidebarOwner(target);
@@ -634,11 +634,11 @@ export async function mountSidebarContext(
     owner.sidebarMenus.preloadMenuRenderer(),
   ]);
   await sidebar.updateComplete;
-  if (sidebar.querySelector("aurotrone-channel-avatar")) {
-    await customElements.whenDefined("aurotrone-channel-avatar");
+  if (sidebar.querySelector("max-channel-avatar")) {
+    await customElements.whenDefined("max-channel-avatar");
     const channelAvatars = sidebar.querySelectorAll<
       HTMLElement & { updateComplete: Promise<boolean> }
-    >("aurotrone-channel-avatar");
+    >("max-channel-avatar");
     await Promise.all(Array.from(channelAvatars, (avatar) => avatar.updateComplete));
   }
   return { provider, sidebar, context };

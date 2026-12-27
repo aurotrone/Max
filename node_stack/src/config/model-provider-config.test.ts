@@ -1,4 +1,4 @@
-import * as providerModelNormalization from "@aurotrone/model-catalog-core/provider-model-id-normalization";
+import * as providerModelNormalization from "@max/model-catalog-core/provider-model-id-normalization";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createConfiguredProviderModelResolver,

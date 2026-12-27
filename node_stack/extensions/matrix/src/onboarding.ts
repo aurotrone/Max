@@ -1,5 +1,5 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime";
 import {
   type ChannelSetupWizardAdapter,
   formatDocsLink,
@@ -11,14 +11,14 @@ import {
   setSetupChannelEnabled,
   splitSetupEntries,
   type WizardPrompter,
-} from "aurotrone/plugin-sdk/setup";
-import { isPrivateOrLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/setup";
+import { isPrivateOrLoopbackHost } from "max/plugin-sdk/ssrf-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
   normalizeUniqueStringEntries,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { requiresExplicitMatrixDefaultAccount } from "./account-selection.js";
 import {
   listMatrixAccountIds,
@@ -341,7 +341,7 @@ async function runMatrixConfigure(params: {
       await prompter.note(
         [
           "WARNING: Matrix invite auto-join defaults to off.",
-          "Aurotrone agents will not join invited rooms or fresh DM-style invites unless you set autoJoin.",
+          "Max agents will not join invited rooms or fresh DM-style invites unless you set autoJoin.",
           'Choose "allowlist" to restrict joins or "always" to join every invite.',
         ].join("\n"),
         "Matrix invite auto-join",
@@ -533,7 +533,7 @@ async function runMatrixConfigure(params: {
 
   const deviceName = await promptText({
     message: "Matrix device name (optional)",
-    initialValue: existing.deviceName ?? "Aurotrone Gateway",
+    initialValue: existing.deviceName ?? "Max Gateway",
   });
 
   const enableEncryption = await params.prompter.confirm({

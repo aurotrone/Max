@@ -30,9 +30,9 @@ export function doctorGatewayMaintenanceError(params: {
   detail: string;
   cause?: unknown;
 }): UpdateDoctorError {
-  const restart = formatCliCommand("aurotrone gateway restart", params.env);
-  const status = formatCliCommand("aurotrone gateway status --deep", params.env);
-  const doctor = formatCliCommand("aurotrone doctor --fix", params.env);
+  const restart = formatCliCommand("max gateway restart", params.env);
+  const status = formatCliCommand("max gateway status --deep", params.env);
+  const doctor = formatCliCommand("max doctor --fix", params.env);
   const next = `Run ${status}; resolve the reported failure, then ${doctor} and ${restart}.`;
   const message = `Doctor ${params.phase} failed. ${params.detail} ${next}`;
   const failureFacts = [

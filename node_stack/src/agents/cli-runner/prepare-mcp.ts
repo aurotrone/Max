@@ -266,14 +266,14 @@ export async function startCliMcpLoopbackRuntime() {
     await ensureMcpLoopbackServer();
   } catch (error) {
     throw new Error(
-      `Bundled MCP is enabled, but the Aurotrone MCP loopback server failed to start: ${String(error)}`,
+      `Bundled MCP is enabled, but the Max MCP loopback server failed to start: ${String(error)}`,
       { cause: error },
     );
   }
   const runtime = getActiveMcpLoopbackRuntime();
   if (!runtime) {
     throw new Error(
-      "Bundled MCP is enabled, but the Aurotrone MCP loopback server did not publish a runtime after startup.",
+      "Bundled MCP is enabled, but the Max MCP loopback server did not publish a runtime after startup.",
     );
   }
   return runtime;

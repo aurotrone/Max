@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   createGatewayCredentialPlan,
   type GatewayCredentialPlan,
@@ -42,7 +42,7 @@ export class GatewaySecretRefUnavailableError extends Error {
           ]
         : [
             `${path} is configured as a secret reference but is unavailable in this command path.`,
-            "Fix: set AUROTRONE_GATEWAY_TOKEN/AUROTRONE_GATEWAY_PASSWORD, pass explicit --token/--password,",
+            "Fix: set MAX_GATEWAY_TOKEN/MAX_GATEWAY_PASSWORD, pass explicit --token/--password,",
             "or run a gateway command path that resolves secret references before credential selection.",
           ];
     super(messageLines.join("\n"));
@@ -69,8 +69,8 @@ export function resolveGatewayCredentialsFromValues(params: {
   passwordPrecedence?: GatewayCredentialPrecedence;
 }): ExplicitGatewayAuth {
   const env = params.env ?? process.env;
-  const envToken = trimToUndefined(env.AUROTRONE_GATEWAY_TOKEN);
-  const envPassword = trimToUndefined(env.AUROTRONE_GATEWAY_PASSWORD);
+  const envToken = trimToUndefined(env.MAX_GATEWAY_TOKEN);
+  const envPassword = trimToUndefined(env.MAX_GATEWAY_PASSWORD);
   const configToken = trimCredentialToUndefined(params.configToken);
   const configPassword = trimCredentialToUndefined(params.configPassword);
   const tokenPrecedence = params.tokenPrecedence ?? "env-first";
@@ -139,7 +139,7 @@ function resolveLocalGatewayCredentials(params: {
 }
 
 export function resolveGatewayCredentialsFromConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   explicitAuth?: ExplicitGatewayAuth;
   urlOverride?: string;
@@ -225,7 +225,7 @@ export function resolveGatewayCredentialsFromConfig(params: {
 }
 
 export function resolveGatewayProbeCredentialsFromConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   mode: GatewayCredentialMode;
   env?: NodeJS.ProcessEnv;
   explicitAuth?: ExplicitGatewayAuth;

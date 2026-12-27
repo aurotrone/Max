@@ -33,7 +33,7 @@ export function formatPluginLine(plugin: PluginRecord): string {
   const name = theme.command(terminalText`${plugin.name || plugin.id}`);
   const idSuffix =
     plugin.name && plugin.name !== plugin.id ? theme.muted(terminalText` (${plugin.id})`) : "";
-  const format = plugin.format ?? "aurotrone";
+  const format = plugin.format ?? "max";
 
   const parts = [
     `${name}${idSuffix} ${formatPluginStatus(plugin)}`,

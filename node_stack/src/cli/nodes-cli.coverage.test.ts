@@ -78,7 +78,7 @@ describe("nodes-cli coverage", () => {
   function expectPairingError(requestId: string) {
     const output = runtimeErrors.join("\n");
     expect(output).toContain(`Unknown node pairing requestId: ${requestId}`);
-    expect(output).toContain("aurotrone nodes pending");
+    expect(output).toContain("max nodes pending");
     expect(output).not.toContain("GatewayClientRequestError: unknown requestId");
     return output;
   }
@@ -91,7 +91,7 @@ describe("nodes-cli coverage", () => {
 
   beforeAll(async () => {
     sharedProgram.exitOverride();
-    await registerNodesCli(sharedProgram, ["node", "aurotrone", "nodes", "status"]);
+    await registerNodesCli(sharedProgram, ["node", "max", "nodes", "status"]);
   });
 
   beforeEach(() => {

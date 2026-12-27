@@ -18,7 +18,7 @@ import { cronSidebarFeatureMethods } from "./cron-fixtures.test-support.ts";
 import { openSidebarPages } from "./sidebar-customization.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Mobile web sidebar section navigation" });
-const capture = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const capture = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const phone = {
   viewport: { width: 390, height: 844 },
   isMobile: true,

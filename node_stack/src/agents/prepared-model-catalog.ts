@@ -1,5 +1,5 @@
 import { getRuntimeConfig } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isAbortError } from "../infra/abort-signal.js";
 import { prepareRemoteModelCatalogStartupSnapshot } from "../model-catalog/remote-overlay.js";
 import { readRemoteModelCatalogStartupPublication } from "../model-catalog/remote-startup-snapshot.js";
@@ -69,7 +69,7 @@ export { getPendingPreparedModelRuntimeReplacement } from "./prepared-model-runt
 export type LoadPreparedModelCatalogParams = {
   agentId?: string;
   agentDir?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   readOnly?: boolean;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
@@ -477,7 +477,7 @@ function resolveAdmittedModelCatalogOwner(params: LoadPreparedModelCatalogParams
 }
 
 export async function loadProviderScopedThinkingCatalog(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   provider: string;
   model: string;
   agentRuntime?: string;
@@ -495,7 +495,7 @@ export async function loadProviderScopedThinkingCatalog(params: {
       readCapturedPreparedModelRuntimeCatalog(admitted.owner) ?? admitted.owner.modelCatalog;
     if (
       params.agentRuntime &&
-      params.agentRuntime !== "aurotrone" &&
+      params.agentRuntime !== "max" &&
       admitted.owner.loadNativeModelCatalog &&
       admitted.owner.isCurrent()
     ) {
@@ -523,7 +523,7 @@ export async function loadProviderScopedThinkingCatalog(params: {
     if (
       owner?.loadNativeModelCatalog &&
       params.agentRuntime &&
-      params.agentRuntime !== "aurotrone"
+      params.agentRuntime !== "max"
     ) {
       try {
         snapshot = await owner.loadNativeModelCatalog({
@@ -587,7 +587,7 @@ export async function loadProviderScopedThinkingCatalog(params: {
   return entries;
 }
 
-export async function prewarmDefaultNativeModelCatalog(config: AurotroneConfig): Promise<void> {
+export async function prewarmDefaultNativeModelCatalog(config: MaxConfig): Promise<void> {
   const agentId = tryResolveAmbientOwnerAgentId(config);
   if (!agentId) {
     return;
@@ -614,7 +614,7 @@ export async function prewarmDefaultNativeModelCatalog(config: AurotroneConfig):
     modelBaseUrl: selected?.baseUrl,
     agentId,
   });
-  if (agentRuntime === "aurotrone") {
+  if (agentRuntime === "max") {
     return;
   }
   await loadProviderScopedThinkingCatalog({ config, agentId, provider, model, agentRuntime });

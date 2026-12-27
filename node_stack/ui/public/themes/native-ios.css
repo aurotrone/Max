@@ -1,4 +1,4 @@
-:root.aurotrone-native-ios[data-theme] {
+:root.max-native-ios[data-theme] {
   background: var(--bg);
 
   --bg: #1b1b1a;
@@ -39,7 +39,7 @@
   --app-background-image: none;
 }
 
-:root.aurotrone-native-ios[data-theme-mode="light"] {
+:root.max-native-ios[data-theme-mode="light"] {
   --bg: #f7f6f5;
   --bg-elevated: #fbfafa;
   --text: #353531;

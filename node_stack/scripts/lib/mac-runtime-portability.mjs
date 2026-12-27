@@ -234,7 +234,7 @@ export function auditMacRuntimePortability(runtime, executable) {
 
 function auditMacAppPortability(app) {
   const root = fs.realpathSync(app);
-  return auditMacPortability(root, path.join(root, "Contents/MacOS/Aurotrone"), true);
+  return auditMacPortability(root, path.join(root, "Contents/MacOS/Max"), true);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

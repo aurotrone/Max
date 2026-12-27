@@ -83,15 +83,15 @@ if (!isMainThread) {
     )?.[1];
     assert(preparation, "Could not resolve the cold-preparation dispatch import");
     const { prepareSessionColdBatchInWorker } = await import(new URL(preparation, entry).href);
-    const { AurotroneAgentDatabaseReadOnlyScope } =
-      await import("../../src/state/aurotrone-agent-db-readonly-scope.ts");
-    const { withAurotroneAgentDatabaseReadOnly } =
-      await import("../../src/state/aurotrone-agent-db-readonly.ts");
+    const { MaxAgentDatabaseReadOnlyScope } =
+      await import("../../src/state/max-agent-db-readonly-scope.ts");
+    const { withMaxAgentDatabaseReadOnly } =
+      await import("../../src/state/max-agent-db-readonly.ts");
     phase("preparationImports");
-    const scope = new AurotroneAgentDatabaseReadOnlyScope();
+    const scope = new MaxAgentDatabaseReadOnlyScope();
     try {
       await scope.run(input.databaseOptions, async () => {
-        const opened = withAurotroneAgentDatabaseReadOnly(() => true, input.databaseOptions);
+        const opened = withMaxAgentDatabaseReadOnly(() => true, input.databaseOptions);
         assert(opened.found, "Synthetic database must exist");
         phase("databaseAdmission");
         const result = await prepareSessionColdBatchInWorker(input);
@@ -161,10 +161,10 @@ if (!isMainThread) {
   fs.mkdirSync(temp, { recursive: true });
   const env = {
     HOME: home,
-    AUROTRONE_HOME: home,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: path.join(root, "absent-startup-config.json"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_HOME: home,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: path.join(root, "absent-startup-config.json"),
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
     TMPDIR: temp,
     ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
   };

@@ -1,27 +1,27 @@
 {
-  "name": "@aurotrone/migrate-claude",
+  "name": "@max/migrate-claude",
   "version": "2026.12.15",
   "private": true,
-  "description": "Claude to Aurotrone migration provider",
+  "description": "Claude to Max migration provider",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]
   },
   "dependencies": {
-    "@aurotrone/fs-safe": "0.28.2"
+    "@max/fs-safe": "0.28.2"
   }
 }

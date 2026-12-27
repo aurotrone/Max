@@ -1,10 +1,10 @@
 import { racePromiseWithAbortSignal } from "../../../infra/abort-signal.js";
 import { toErrorObject } from "../../../infra/errors.js";
 
-const AUROTRONE_ABORTABLE_WRAPPER = Symbol.for("aurotrone.abortable.wrapper");
+const MAX_ABORTABLE_WRAPPER = Symbol.for("max.abortable.wrapper");
 
-export function isAurotroneAbortableWrapper(err: unknown): boolean {
-  return err !== null && typeof err === "object" && AUROTRONE_ABORTABLE_WRAPPER in err;
+export function isMaxAbortableWrapper(err: unknown): boolean {
+  return err !== null && typeof err === "object" && MAX_ABORTABLE_WRAPPER in err;
 }
 
 export function createAbortableError(signal: AbortSignal): Error {
@@ -13,7 +13,7 @@ export function createAbortableError(signal: AbortSignal): Error {
     reason instanceof Error ? reason.message : "aborted",
     reason ? { cause: reason } : undefined,
   );
-  return Object.assign(err, { name: "AbortError", [AUROTRONE_ABORTABLE_WRAPPER]: true });
+  return Object.assign(err, { name: "AbortError", [MAX_ABORTABLE_WRAPPER]: true });
 }
 
 export const RUN_LIVENESS_JOIN_TIMEOUT_MS = 120_000;

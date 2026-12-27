@@ -5,13 +5,13 @@ import { resolveCronOperatorExecutionRevision } from "../../cron/service/jobs-to
 import {
   requiresCronRecreation,
   suspendedCronProfile,
-} from "../../cron/service/aurotrone-id-impact.js";
+} from "../../cron/service/max-id-impact.js";
 import type {
   CronReauthorization,
   CronReauthorizationResult,
 } from "../../cron/store/job-mutations.types.js";
 import type { CronStoredJob } from "../../cron/types.js";
-import { isAurotroneIdTunnelPrincipalCurrent } from "../aurotrone-id/tunnel-principal.js";
+import { isMaxIdTunnelPrincipalCurrent } from "../max-id/tunnel-principal.js";
 import { CronPermissionRefusal } from "../operator-refusal.js";
 import { assertCronModelJobAllowed } from "./cron-caller-scope.js";
 import { isDirectGatewayUserClient } from "./cron-creator-authority-admission.js";
@@ -37,13 +37,13 @@ function recoveryAccess(client: GatewayClient | null) {
   ) {
     return undefined;
   }
-  const principal = client?.internal?.aurotroneIdPrincipal;
+  const principal = client?.internal?.maxIdPrincipal;
   if (
     principal
       ? principal.kind === "node" ||
         !principal.authority ||
         !("v" in principal.authority) ||
-        !isAurotroneIdTunnelPrincipalCurrent(principal)
+        !isMaxIdTunnelPrincipalCurrent(principal)
       : !client?.internal?.isLocalClient
   ) {
     return undefined;
@@ -118,7 +118,7 @@ export const cronReauthorizeHandler: GatewayRequestHandler = async (request) => 
   }
   const { profileId, human } = access;
   const cron = context.cron;
-  if (!cron.reauthorizeAurotroneIdJobs) {
+  if (!cron.reauthorizeMaxIdJobs) {
     respond(
       false,
       undefined,
@@ -214,7 +214,7 @@ export const cronReauthorizeHandler: GatewayRequestHandler = async (request) => 
       }
     }
     assertCurrent();
-    const result = await cron.reauthorizeAurotroneIdJobs(prepared, () => {
+    const result = await cron.reauthorizeMaxIdJobs(prepared, () => {
       assertCurrent();
       for (const source of sources) {
         source.throwIfAborted();

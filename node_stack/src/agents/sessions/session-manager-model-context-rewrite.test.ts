@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
@@ -6,15 +6,15 @@ import { readTranscriptEventRows } from "../../config/sessions/session-accessor.
 import { readTranscriptGenerationInTransaction } from "../../config/sessions/session-accessor.sqlite-transcript-state.js";
 import { rewriteTranscriptEventRowsExact } from "../../config/sessions/session-accessor.sqlite-transcript-write.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { sessionScope } from "./session-manager-fixtures.test-support.js";
 import { SessionManager } from "./session-manager.js";
 
 it("refreshes same-generation model sizes after a native rewrite and append", async () => {
-  await withAurotroneTestState({ label: "model-context-rewrite-sizes" }, async (state) => {
+  await withMaxTestState({ label: "model-context-rewrite-sizes" }, async (state) => {
     const scope = sessionScope(state.statePath("transcript.sqlite"), "model-context-rewrite-sizes");
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     const source = SessionManager.open(scope);
@@ -26,7 +26,7 @@ it("refreshes same-generation model sizes after a native rewrite and append", as
     const before = await read();
     const detached = before.buildSessionContext();
     const detachedBytes = JSON.stringify(detached);
-    const database = openAurotroneAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
+    const database = openMaxAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
     const generation = readTranscriptGenerationInTransaction(database, scope.sessionId)!;
     const rows = readTranscriptEventRows(database, scope.sessionId).flatMap((row) => {
       const event = asOptionalRecord(JSON.parse(row.eventJson));
@@ -38,7 +38,7 @@ it("refreshes same-generation model sizes after a native rewrite and append", as
               expectedEventJson: row.eventJson,
               event: {
                 ...event,
-                message: { ...message, __aurotrone: { steerTargetRunId: "r".repeat(512) } },
+                message: { ...message, __max: { steerTargetRunId: "r".repeat(512) } },
               },
             },
           ]
@@ -49,7 +49,7 @@ it("refreshes same-generation model sizes after a native rewrite and append", as
     ).toEqual({ generation });
     source.appendMessage(makeUserMessage(`successor: ${"x".repeat(256)}`, 12));
     const warm = (await read()).buildSessionContext();
-    await closeAurotroneAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
+    await closeMaxAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
     const reopened = (await read()).buildSessionContext();
     expect(JSON.stringify(warm)).toBe(JSON.stringify(reopened));
     expect(warm.messages.length).toBeLessThan(detached.messages.length);

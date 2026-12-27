@@ -9,7 +9,7 @@ const scenarios = ["legacy-operator-state", "base"];
 const read = (file: string) => readFileSync(file, "utf8");
 type Install = { prefix: string };
 const baseline = (version: number, status: string) => ({
-  baseline: `aurotrone@2026.8.${version}`,
+  baseline: `max@2026.8.${version}`,
   status,
   scenarios,
 });
@@ -31,7 +31,7 @@ const args = process.argv.slice(2);
 if (${JSON.stringify(failure)} === "overlap") {
   const gate = ${JSON.stringify(path.join(root, "overlap"))};
   fs.mkdirSync(gate, { recursive: true });
-  const spec = args.find(arg => arg.startsWith("aurotrone@"));
+  const spec = args.find(arg => arg.startsWith("max@"));
   fs.writeFileSync(path.join(gate, spec), "started");
   if (!spec.endsWith("8.33")) {
     await new Promise(resolve => {
@@ -52,14 +52,14 @@ if (${JSON.stringify(failure)} === "overlap") {
   }
 }
 const prefix = args[args.indexOf("--prefix") + 1];
-const spec = args.find(arg => arg.startsWith("aurotrone@"));
+const spec = args.find(arg => arg.startsWith("max@"));
 fs.appendFileSync(${JSON.stringify(installs)}, JSON.stringify({ args, prefix }) + "\\n");
 if (${JSON.stringify(failure)} === "install" && spec.endsWith("8.33")) {
   console.error("registry unavailable"); process.exit(1);
 }
 if (${JSON.stringify(failure)} === "launch" && spec.endsWith("8.33")) process.exit(0);
 fs.mkdirSync(path.join(prefix, "bin"), { recursive: true });
-fs.writeFileSync(path.join(prefix, "bin", "aurotrone"), '#!/usr/bin/env node\\n' +
+fs.writeFileSync(path.join(prefix, "bin", "max"), '#!/usr/bin/env node\\n' +
   'if (' + JSON.stringify(spec.endsWith("8.33")) + ' && process.argv.includes(' +
   JSON.stringify(${JSON.stringify(failure)} === "version" ? "--version" : "set") +
   ')) { console.error("Cannot find package fixture-runtime"); process.exit(1); }\\n' +
@@ -76,10 +76,10 @@ fs.writeFileSync(path.join(prefix, "bin", "aurotrone"), '#!/usr/bin/env node\\n'
       PATH: `${root}${path.delimiter}${process.env.PATH}`,
       LANES: "published-upgrade-survivor onboard",
       GROUP_SIZE: "1",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "2026.8.33 2026.8.34",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@2026.8.33",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SCOPE: "all-scenarios",
-      AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: "legacy-operator-state base",
+      MAX_UPGRADE_SURVIVOR_BASELINE_SPECS: "2026.8.33 2026.8.34",
+      MAX_UPGRADE_SURVIVOR_BASELINE_SPEC: "max@2026.8.33",
+      MAX_UPGRADE_SURVIVOR_BASELINE_SCOPE: "all-scenarios",
+      MAX_UPGRADE_SURVIVOR_SCENARIOS: "legacy-operator-state base",
       ...overrides,
     },
   );
@@ -93,13 +93,13 @@ fs.writeFileSync(path.join(prefix, "bin", "aurotrone"), '#!/usr/bin/env node\\n'
 
 it("overlaps two isolated baseline probes before admitting the third", () => {
   const fixture = runFixture("overlap", {
-    AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "2026.8.33 2026.8.34 2026.8.35",
+    MAX_UPGRADE_SURVIVOR_BASELINE_SPECS: "2026.8.33 2026.8.34 2026.8.35",
   });
   expect(fixture.result.status, fixture.result.stderr).toBe(0);
   expect(fixture.report.baselines.map((entry: { baseline: string }) => entry.baseline)).toEqual([
-    "aurotrone@2026.8.35",
-    "aurotrone@2026.8.34",
-    "aurotrone@2026.8.33",
+    "max@2026.8.35",
+    "max@2026.8.34",
+    "max@2026.8.33",
   ]);
   const installs = io.readJsonLines<Install>(fixture.installs);
   expect(new Set(installs.map((install) => install.prefix)).size).toBe(3);
@@ -108,13 +108,13 @@ it("overlaps two isolated baseline probes before admitting the third", () => {
 it("checks each pinned recovery driver once before scheduling exact rows", () => {
   const fixture = runFixture("runtime", {
     LANES: "published-upgrade-survivor",
-    AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS:
+    MAX_UPGRADE_SURVIVOR_SCENARIOS:
       "package-publication-recovery package-verification-recovery package-stranded-first-hop",
   });
   expect(fixture.result.status, fixture.result.stderr).toBe(0);
   expect(JSON.parse(fixture.result.stdout)).toHaveLength(5);
   expect(fixture.report.baselines).toMatchObject(
-    ["8", "9", "7"].map((patch) => ({ baseline: `aurotrone@2026.9.${patch}`, status: "usable" })),
+    ["8", "9", "7"].map((patch) => ({ baseline: `max@2026.9.${patch}`, status: "usable" })),
   );
   expect(io.readJsonLines(fixture.installs)).toHaveLength(3);
 });
@@ -130,7 +130,7 @@ it.each(["version", "runtime"] as const)("skips unusable %s baselines with evide
       group.published_upgrade_survivor_scenarios,
     ]),
   ).toEqual([
-    ...scenarios.map((scenario) => ["published-upgrade-survivor", "aurotrone@2026.8.34", scenario]),
+    ...scenarios.map((scenario) => ["published-upgrade-survivor", "max@2026.8.34", scenario]),
     ["onboard", undefined, undefined],
   ]);
   expect(fixture.report.baselines).toHaveLength(2);
@@ -147,7 +147,7 @@ it.each(["version", "runtime"] as const)("skips unusable %s baselines with evide
   const installs = io.readJsonLines<Install>(fixture.installs);
   expect(installs).toHaveLength(2);
   for (const install of installs) {
-    expect(() => readFileSync(path.join(install.prefix, "bin", "aurotrone"))).toThrow();
+    expect(() => readFileSync(path.join(install.prefix, "bin", "max"))).toThrow();
   }
   const summary = read(path.join(fixture.evidence, "summary.md"));
   expect(summary).toContain("skipped");
@@ -162,14 +162,14 @@ it.each([
   const fixture = runFixture("runtime", {
     LANES: lanes,
     GROUP_SIZE: "2",
-    AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "",
+    MAX_UPGRADE_SURVIVOR_BASELINE_SPECS: "",
   });
   expect(fixture.result.status, fixture.result.stderr).toBe(0);
   expect(
     JSON.parse(fixture.result.stdout).map((group: { docker_lanes: string }) => group.docker_lanes),
   ).toEqual(expected);
   expect(fixture.report.baselines).toEqual([
-    expect.objectContaining({ baseline: "aurotrone@2026.8.33", status: "skipped" }),
+    expect.objectContaining({ baseline: "max@2026.8.33", status: "skipped" }),
   ]);
 });
 
@@ -181,10 +181,10 @@ it.each([
   expect(fixture.result.status).not.toBe(0);
   expect(
     fixture.report.baselines.find(
-      (entry: { baseline: string }) => entry.baseline === "aurotrone@2026.8.33",
+      (entry: { baseline: string }) => entry.baseline === "max@2026.8.33",
     ),
   ).toMatchObject({
-    baseline: "aurotrone@2026.8.33",
+    baseline: "max@2026.8.33",
     status: "failed",
     error: expect.stringContaining(error),
   });

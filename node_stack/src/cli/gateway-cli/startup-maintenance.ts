@@ -10,7 +10,7 @@ import { findStartupMaintenanceRequiredError } from "../../infra/startup-mainten
 import { isTailscaleRouteOwnershipConflictError } from "../../infra/tailscale-route-ownership-error.js";
 import { withoutFileLogging } from "../../logging/state.js";
 import { defaultRuntime } from "../../runtime.js";
-import { AurotroneDatabaseSchemaPreflightError } from "../../state/aurotrone-database-preflight.messages.js";
+import { MaxDatabaseSchemaPreflightError } from "../../state/max-database-preflight.messages.js";
 import { formatCliCommand } from "../command-format.js";
 
 export function isGatewayLockError(err: unknown): err is GatewayLockError {
@@ -39,22 +39,22 @@ export async function handleGatewayStartupMaintenance(error: unknown): Promise<b
   let refusal = maintenance;
   if (
     maintenance.kind === "newer-schema" &&
-    !(maintenance instanceof AurotroneDatabaseSchemaPreflightError)
+    !(maintenance instanceof MaxDatabaseSchemaPreflightError)
   ) {
     try {
-      const { preflightAurotroneDatabaseSchemas } =
-        await import("../../state/aurotrone-database-preflight.js");
-      const schemas = await preflightAurotroneDatabaseSchemas({ env: process.env });
+      const { preflightMaxDatabaseSchemas } =
+        await import("../../state/max-database-preflight.js");
+      const schemas = await preflightMaxDatabaseSchemas({ env: process.env });
       if (schemas.incompatible.length > 0) {
-        refusal = new AurotroneDatabaseSchemaPreflightError(schemas.incompatible);
+        refusal = new MaxDatabaseSchemaPreflightError(schemas.incompatible);
       }
     } catch {}
   }
-  const stop = `Stop the service with ${formatCliCommand("aurotrone gateway stop")} (or its service owner), then`;
+  const stop = `Stop the service with ${formatCliCommand("max gateway stop")} (or its service owner), then`;
   const guidance =
-    reason === "a newer Aurotrone build"
-      ? `${stop} restore your pre-update backup created with ${formatCliCommand("aurotrone backup create")}, then start it again with ${formatCliCommand("aurotrone gateway start")}. See https://docs.aurotrone.ai/install/updating#rollback.`
-      : `${stop} run ${formatCliCommand("aurotrone doctor --fix")}, then start it again with ${formatCliCommand("aurotrone gateway start")}.`;
+    reason === "a newer Max build"
+      ? `${stop} restore your pre-update backup created with ${formatCliCommand("max backup create")}, then start it again with ${formatCliCommand("max gateway start")}. See https://docs.max.ai/install/updating#rollback.`
+      : `${stop} run ${formatCliCommand("max doctor --fix")}, then start it again with ${formatCliCommand("max gateway start")}.`;
   const report = (message: string) => withoutFileLogging(() => defaultRuntime.error(message));
   let parked = false;
   try {
@@ -64,7 +64,7 @@ export async function handleGatewayStartupMaintenance(error: unknown): Promise<b
     report(`Failed to park the managed LaunchAgent: ${formatErrorMessage(parkError)}`);
   }
   const detail =
-    refusal instanceof AurotroneDatabaseSchemaPreflightError
+    refusal instanceof MaxDatabaseSchemaPreflightError
       ? formatErrorMessage(refusal)
       : `${formatErrorMessage(error)}. Gateway requires ${reason}. ${guidance}`;
   report(`Gateway failed to start: ${detail}${parked ? " Parked the managed LaunchAgent." : ""}`);
@@ -105,14 +105,14 @@ export async function handleGatewayLockFailure(
           ? "The disk is full. Free up space on the volume containing this path."
           : "The state database could not be opened or written. Check access to this path and its parent directory, and check the volume for I/O errors.";
     defaultRuntime.error(
-      `Gateway failed to start: storage failure at ${err.databasePath}. ${guidance} Run ${formatCliCommand("aurotrone doctor")} for general diagnostics.`,
+      `Gateway failed to start: storage failure at ${err.databasePath}. ${guidance} Run ${formatCliCommand("max doctor")} for general diagnostics.`,
     );
     defaultRuntime.exit(exitCode);
     return;
   }
   const errMessage = formatErrorMessage(err);
   defaultRuntime.error(
-    `Gateway failed to start: ${errMessage}\nIf the gateway is supervised, stop it with: ${formatCliCommand("aurotrone gateway stop")}`,
+    `Gateway failed to start: ${errMessage}\nIf the gateway is supervised, stop it with: ${formatCliCommand("max gateway stop")}`,
   );
   try {
     const [{ formatPortDiagnostics }, { inspectPortUsage }] = await Promise.all([

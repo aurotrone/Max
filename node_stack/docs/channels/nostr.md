@@ -1,17 +1,17 @@
 ---
 summary: "Nostr DM channel via NIP-04 encrypted messages"
 read_when:
-  - You want Aurotrone to receive DMs via Nostr
+  - You want Max to receive DMs via Nostr
   - You're setting up decentralized messaging
 title: "Nostr"
 ---
 
-Nostr is a downloadable channel plugin (`@aurotrone/nostr`) that lets Aurotrone receive and answer NIP-04 encrypted direct messages over Nostr relays. One account per gateway; DMs only.
+Nostr is a downloadable channel plugin (`@max/nostr`) that lets Max receive and answer NIP-04 encrypted direct messages over Nostr relays. One account per gateway; DMs only.
 
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/nostr
+max plugins install @max/nostr
 ```
 
 Use the bare package spec to follow the current official release tag. Pin an exact version only when you need a reproducible install.
@@ -19,16 +19,16 @@ Use the bare package spec to follow the current official release tag. Pin an exa
 From a local checkout (dev workflows):
 
 ```bash
-aurotrone plugins install --link <path-to-local-nostr-plugin>
+max plugins install --link <path-to-local-nostr-plugin>
 ```
 
-Installing or enabling the plugin applies it to a running Gateway; check the [application result](/plugins/manage-plugins#apply-changes-and-inspect). Onboarding (`aurotrone onboard`) and `aurotrone channels add` surface Nostr from the shared channel catalog once the plugin is installed.
+Installing or enabling the plugin applies it to a running Gateway; check the [application result](/plugins/manage-plugins#apply-changes-and-inspect). Onboarding (`max onboard`) and `max channels add` surface Nostr from the shared channel catalog once the plugin is installed.
 
 ### Non-interactive setup
 
 ```bash
-aurotrone channels add --channel nostr --private-key "$NOSTR_PRIVATE_KEY"
-aurotrone channels add --channel nostr --private-key "$NOSTR_PRIVATE_KEY" --relay-urls "wss://relay.damus.io,wss://relay.primal.net"
+max channels add --channel nostr --private-key "$NOSTR_PRIVATE_KEY"
+max channels add --channel nostr --private-key "$NOSTR_PRIVATE_KEY" --relay-urls "wss://relay.damus.io,wss://relay.primal.net"
 ```
 
 Use `--use-env` to keep `NOSTR_PRIVATE_KEY` in the environment instead of storing the key in config (default account only).
@@ -86,14 +86,14 @@ Example:
     nostr: {
       privateKey: "${NOSTR_PRIVATE_KEY}",
       profile: {
-        name: "aurotrone",
-        displayName: "Aurotrone",
+        name: "max",
+        displayName: "Max",
         about: "Personal assistant DM bot",
         picture: "https://example.com/avatar.png",
         banner: "https://example.com/banner.png",
         website: "https://example.com",
-        nip05: "aurotrone@example.com",
-        lud16: "aurotrone@example.com",
+        nip05: "max@example.com",
+        lud16: "max@example.com",
       },
     },
   },
@@ -199,7 +199,7 @@ docker run -p 7777:7777 ghcr.io/hoytech/strfry
 
 ### Manual test
 
-1. Note the bot pubkey from gateway logs or `aurotrone channels status` (hex; convert to npub in your client if needed).
+1. Note the bot pubkey from gateway logs or `max channels status` (hex; convert to npub in your client if needed).
 2. Open a Nostr client (Amethyst, Damus, etc.).
 3. DM the bot pubkey.
 4. Verify the response.

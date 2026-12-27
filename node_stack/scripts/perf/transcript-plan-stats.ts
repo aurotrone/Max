@@ -37,13 +37,13 @@ sourceHash
   .update(replayFile)
   .update(readFileSync(savedReplay && existsSync(savedReplay) ? savedReplay : replayFile));
 if (baseline) {
-  process.env.AUROTRONE_BENCH_BASELINE_DIR = baseline;
+  process.env.MAX_BENCH_BASELINE_DIR = baseline;
   await import("./worker-retained-heap-preload.ts");
 }
 const { applyTranscriptPlanStatistics, captureTranscriptSql, seedTranscriptPlanStatsFixture } =
   await import("../../test/helpers/transcript-plan-stats.js");
-const { openAurotroneAgentDatabase, runAurotroneAgentWriteTransaction } =
-  await import("../../src/state/aurotrone-agent-db.js");
+const { openMaxAgentDatabase, runMaxAgentWriteTransaction } =
+  await import("../../src/state/max-agent-db.js");
 const { requireNativeSqliteDatabase } = await import("../../src/test-utils/native-sqlite.js");
 const { cleanupSessionStateForTest } =
   await import("../../src/test-utils/session-state-cleanup.js");
@@ -81,10 +81,10 @@ const { readSessionTranscriptReplayGroupsCore } =
   await import("../../src/config/sessions/session-transcript-replay.kernel.js");
 mkdirSync(".local", { recursive: true });
 const stateDir = mkdtempSync(path.resolve(".local/transcript-plan-stats-"));
-const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+const env = { ...process.env, MAX_STATE_DIR: stateDir };
 const scope = { agentId: "synthetic", sessionId: "long", sessionKey: "agent:synthetic:long", env };
 try {
-  const database = openAurotroneAgentDatabase({ agentId: scope.agentId, env });
+  const database = openMaxAgentDatabase({ agentId: scope.agentId, env });
   const db = requireNativeSqliteDatabase(database.db);
   const count = 20_000;
   const events = seedTranscriptPlanStatsFixture(db, count);
@@ -165,7 +165,7 @@ try {
       }),
     "suffix-full": () => {
       try {
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           (current) => {
             replaceSqliteTranscriptSuffixInTransaction(
               current,

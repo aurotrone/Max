@@ -9,7 +9,7 @@ import type { InternalGetReplyOptions } from "../auto-reply/reply/get-reply.type
 import type { MsgContext } from "../auto-reply/templating.js";
 import type { AgentBinding } from "../config/types.agents.js";
 import type { HooksConfig } from "../config/types.hooks.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { RunCronAgentTurnResult } from "../cron/isolated-agent/run.types.js";
 import type { TailscaleWhoisIdentity } from "../infra/tailscale.js";
 import { resolveGatewayTestFileFixture } from "./server-file-fixtures.test-support.js";
@@ -17,7 +17,7 @@ import { resolveGatewayTestFileFixture } from "./server-file-fixtures.test-suppo
 export type GetReplyFromConfigFn = (
   ctx: MsgContext,
   opts?: InternalGetReplyOptions,
-  configOverride?: AurotroneConfig,
+  configOverride?: MaxConfig,
 ) => Promise<ReplyPayload | ReplyPayload[] | undefined>;
 type CronIsolatedRunFn = (...args: unknown[]) => Promise<RunCronAgentTurnResult>;
 type AgentCommandResult = Awaited<
@@ -34,7 +34,7 @@ type DispatchInboundMessageFn = (
 ) => Promise<unknown>;
 type CompactEmbeddedAgentSessionFn = (...args: unknown[]) => Promise<unknown>;
 
-const GATEWAY_TEST_CONFIG_ROOT_KEY = Symbol.for("aurotrone.gatewayTestHelpers.configRoot");
+const GATEWAY_TEST_CONFIG_ROOT_KEY = Symbol.for("max.gatewayTestHelpers.configRoot");
 
 const initial = <T>(value: T): T => value;
 
@@ -62,7 +62,7 @@ export function createGatewayTestState() {
 }
 
 const gatewayTestHoisted = resolveGatewayTestFileFixture(
-  Symbol.for("aurotrone.gatewayTestHelpers.hoisted"),
+  Symbol.for("max.gatewayTestHelpers.hoisted"),
   () => ({
     testTailnetIPv4: mutableValue<string | undefined>(undefined),
     agentDiscoveryMock: {
@@ -122,12 +122,12 @@ export const testIsNixMode = gatewayTestHoisted.testIsNixMode;
 export const embeddedRunMock = gatewayTestHoisted.embeddedRunMock;
 
 export const testConfigRoot = resolveGatewayTestFileFixture(GATEWAY_TEST_CONFIG_ROOT_KEY, () => ({
-  value: path.join(os.tmpdir(), `aurotrone-gateway-test-${process.pid}-${crypto.randomUUID()}`),
+  value: path.join(os.tmpdir(), `max-gateway-test-${process.pid}-${crypto.randomUUID()}`),
 }));
 
 export function setTestConfigRoot(root: string): void {
   testConfigRoot.value = root;
-  process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+  process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
 }
 
 export function createCompactionResult() {

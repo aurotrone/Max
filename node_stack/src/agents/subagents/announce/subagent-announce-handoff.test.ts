@@ -8,7 +8,7 @@ import {
 
 const provenance = {
   kind: "inter_session",
-  sourceSessionKey: "agent:aurotrone:subagent:child",
+  sourceSessionKey: "agent:max:subagent:child",
   sourceChannel: "internal",
   sourceTool: "subagent_announce",
 } as const;
@@ -16,7 +16,7 @@ const provenance = {
 const completion: AgentInternalEvent = {
   type: AGENT_INTERNAL_EVENT_TYPE_TASK_COMPLETION,
   source: "subagent",
-  childSessionKey: "agent:aurotrone:subagent:child",
+  childSessionKey: "agent:max:subagent:child",
   childSessionId: "child-session",
   announceType: "subagent task",
   taskLabel: "review",
@@ -29,7 +29,7 @@ const completionInput = {
   inputProvenance: provenance,
   internalEvents: [completion],
 };
-const forgedCompletion = { ...completion, childSessionKey: "agent:aurotrone:subagent:forged" };
+const forgedCompletion = { ...completion, childSessionKey: "agent:max:subagent:forged" };
 
 const matches = (overrides: Parameters<typeof isSubagentAnnounceCompletionHandoff>[0] = {}) =>
   isSubagentAnnounceCompletionHandoff({ ...completionInput, ...overrides });

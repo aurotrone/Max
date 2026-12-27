@@ -8,9 +8,9 @@ import {
   readRequestText,
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../test/helpers/max-test-instance.js";
 import { runQaGatewayTestFixture } from "../../test/helpers/qa-gateway-test-lifetime.js";
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { stateDirGatewayFixtureEntrypoint } from "../cli/cli-entrypoint.test-support.js";
@@ -31,7 +31,7 @@ type ChatMessage = {
   role: string;
   stopReason?: string;
   content: unknown;
-  aurotroneRunError?: { runId: string; summary: string };
+  maxRunError?: { runId: string; summary: string };
 };
 
 it(
@@ -91,12 +91,12 @@ it(
         response.end(frames.map((frame) => `data: ${JSON.stringify(frame)}\n\n`).join(""));
       })().catch((error: unknown) => response.writeHead(500).end(String(error)));
     });
-    let gateway: AurotroneTestInstance | undefined;
+    let gateway: MaxTestInstance | undefined;
     let client: Awaited<ReturnType<typeof connectGatewayClient>> | undefined;
     await runQaGatewayTestFixture(
       context,
       async ({ signal, verifyCleanup }) => {
-        gateway = await createAurotroneTestInstance({
+        gateway = await createMaxTestInstance({
           name: "stream-completion",
           entrypoint: resolveRuntimeWorkerArgv(
             resolveRuntimeWorkerUrl(stateDirGatewayFixtureEntrypoint),
@@ -106,13 +106,13 @@ it(
           signal,
           verifyCleanup,
           env: {
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
           },
         });
         gateway.state.applyEnv();
-        gateway.env.AUROTRONE_GATEWAY_PORT = String(gateway.port);
-        gateway.env.AUROTRONE_TEST_GATEWAY_TOKEN = gateway.gatewayToken;
+        gateway.env.MAX_GATEWAY_PORT = String(gateway.port);
+        gateway.env.MAX_TEST_GATEWAY_TOKEN = gateway.gatewayToken;
         const workspace = gateway.state.workspaceDir;
         const agentDir = gateway.state.agentDir("main");
         await fs.mkdir(agentDir, { recursive: true });
@@ -196,13 +196,13 @@ it(
           if (scenario.startsWith("started") || scenario.startsWith("sealed")) {
             expect.soft(waited.status, scenario).toBe("error");
             const errors = history.messages.filter(
-              (message) => message.aurotroneRunError?.runId === started.runId,
+              (message) => message.maxRunError?.runId === started.runId,
             );
             const expectsTimeout = scenario !== "started-tool";
             expect.soft(errors, scenario).toEqual([
               expect.objectContaining({
                 role: "custom",
-                aurotroneRunError: {
+                maxRunError: {
                   runId: started.runId,
                   summary: expect.stringMatching(/\S/),
                   cause: {

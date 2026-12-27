@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { git, gitIdentity } from "../../agents/worktrees/git-fixture.test-support.js";
 import * as packageMetadata from "../../infra/update-check-package-target.js";
@@ -12,7 +12,7 @@ import * as ledger from "../../infra/update-run-ledger.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import * as exec from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import * as installationIdentity from "../../update/installation-identity.js";
 import { expectGitMetadataPreview } from "../update-cli-invocation.test-support.js";
@@ -125,7 +125,7 @@ it.each([
   const env = { ...process.env, NPM_CONFIG_REGISTRY: "https://registry.example.test/" };
   const override = entry.name.includes("override");
   if (override) {
-    vi.stubEnv("AUROTRONE_UPDATE_PACKAGE_SPEC", "aurotrone@latest");
+    vi.stubEnv("MAX_UPDATE_PACKAGE_SPEC", "max@latest");
   }
   vi.mocked(updateGlobal.createGlobalInstallEnv).mockResolvedValue(env);
   const requests: string[] = [];
@@ -142,7 +142,7 @@ it.each([
     return {
       version: override && requests.length > 1 ? "2026.9.6" : version,
       engines: { node: tag === "beta" ? ">=24.0.0" : ">=22.0.0" },
-      aurotrone: { schemaVersions: { state: tag === "beta" ? 18 : 17, agent: 19 } },
+      max: { schemaVersions: { state: tag === "beta" ? 18 : 17, agent: 19 } },
     };
   };
   const spawn = vi
@@ -196,7 +196,7 @@ it.each([
       const version = beta ? "2026.9.5-beta.1" : "2026.9.4";
       expect(result).toMatchObject({
         targetVersion: version,
-        packageInstallSpec: `aurotrone@${version}`,
+        packageInstallSpec: `max@${version}`,
         packageRuntimeTarget: { version, nodeEngine: beta ? ">=24.0.0" : ">=22.0.0" },
         packageTargetSchemaVersions: { state: beta ? 18 : 17, agent: 19 },
       });
@@ -226,7 +226,7 @@ it.each([
   { kind: "metadata", diagnosticWriteFails: false, metadata: "stack" },
   { kind: "metadata", diagnosticWriteFails: false, metadata: "message" },
 ] as const)("reports sanitized unexpected exceptions: %j", async (entry) => {
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   let error: Error;
   let privateValues: string[];
   if (entry.kind === "graph") {
@@ -407,7 +407,7 @@ it("previews a local SHA downgrade against the serving release on an untracked b
   await git(fixture.root, ...gitIdentity, "commit", "-qm", "older release");
   const sha = await git(fixture.root, "rev-parse", "HEAD");
   const manifest = path.join(fixture.root, "package.json");
-  fs.writeFileSync(manifest, JSON.stringify({ name: "aurotrone", version: "2026.11.1" }));
+  fs.writeFileSync(manifest, JSON.stringify({ name: "max", version: "2026.11.1" }));
   await git(fixture.root, ...gitIdentity, "commit", "-qam", "newer checkout");
   vi.mocked(commandRun.prepareUpdateCommand).mockRestore();
   vi.spyOn(shared, "resolveUpdateRoot").mockResolvedValue(fixture.root);
@@ -443,14 +443,14 @@ it("includes database schema and invalid config refusals in JSON dry-run failure
     version: "2026.9.3",
     schemaVersions: { state: 1, agent: 1 },
   });
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   await updateCommand({ dryRun: true, json: true, restart: false, tag: "v2026.9.3" });
   expect(vi.mocked(defaultRuntime.writeJson).mock.lastCall?.[0]).toMatchObject({
     notes: expect.arrayContaining([expect.stringContaining("has schema")]),
     failures: [expect.objectContaining({ reason: "database-schema-preflight" })],
   });
-  fs.mkdirSync(path.dirname(process.env.AUROTRONE_CONFIG_PATH!), { recursive: true });
-  fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, "{");
+  fs.mkdirSync(path.dirname(process.env.MAX_CONFIG_PATH!), { recursive: true });
+  fs.writeFileSync(process.env.MAX_CONFIG_PATH!, "{");
   await updateCommand({ dryRun: true, json: true, restart: false, tag: "v2026.9.3" });
   expect(vi.mocked(defaultRuntime.writeJson).mock.lastCall?.[0]).toMatchObject({
     failures: [expect.objectContaining({ reason: "invalid-config" })],

@@ -1,14 +1,14 @@
 import "../src/test-utils/prepare-compiled-subprocesses.js";
 import assert from "node:assert/strict";
-import type { DecisionBatch, DecisionProviderV1 } from "aurotrone/plugin-sdk/decisions";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { getPreparedPluginSecretInput } from "aurotrone/plugin-sdk/secret-input-runtime";
+import type { DecisionBatch, DecisionProviderV1 } from "max/plugin-sdk/decisions";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { getPreparedPluginSecretInput } from "max/plugin-sdk/secret-input-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import plugin from "../extensions/subq/index.js";
 import { validateDecisionBatch, validateDecisionResult } from "../src/decisions/validation.js";
 
 // mock-isolation: Exercise the registered adapter with a host-prepared synthetic credential.
-vi.mock("aurotrone/plugin-sdk/secret-input-runtime", () => ({
+vi.mock("max/plugin-sdk/secret-input-runtime", () => ({
   getPreparedPluginSecretInput: vi.fn(),
 }));
 
@@ -48,8 +48,8 @@ it.each(
       revision: 1,
       value: "synthetic-subq-key",
     });
-    const registerDecisionProvider = vi.fn<AurotronePluginApi["registerDecisionProvider"]>();
-    plugin.register({ registerDecisionProvider } as unknown as AurotronePluginApi);
+    const registerDecisionProvider = vi.fn<MaxPluginApi["registerDecisionProvider"]>();
+    plugin.register({ registerDecisionProvider } as unknown as MaxPluginApi);
     const provider = registerDecisionProvider.mock.calls[0]?.[0];
     assert(provider?.contractVersion === 1);
     const batch: DecisionBatch = {

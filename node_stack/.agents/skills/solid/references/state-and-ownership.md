@@ -59,4 +59,4 @@ They must stay green at every step.
 
 ## Readiness facts for automation
 
-`window.aurotroneControlUi` is the E2E/automation readiness contract. It is a **lazy getter**: the first read starts loading the readiness module and can return `undefined`. Automation must wait for it (`page.waitForFunction(() => window.aurotroneControlUi !== undefined)`) before a one-shot read. Product code never depends on it.
+`window.maxControlUi` is the E2E/automation readiness contract. It is a **lazy getter**: the first read starts loading the readiness module and can return `undefined`. Automation must wait for it (`page.waitForFunction(() => window.maxControlUi !== undefined)`) before a one-shot read. Product code never depends on it.

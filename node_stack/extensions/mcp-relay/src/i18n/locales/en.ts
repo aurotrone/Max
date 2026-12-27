@@ -62,12 +62,12 @@ export default {
       loadRequest: "Couldn’t load the connection request. Select Refresh to try again.",
       requestMissing:
         "This connection request isn’t available. Start a new connection from the app.",
-      approve: "Aurotrone couldn’t confirm that it approved {app}’s connection request.",
-      deny: "Aurotrone couldn’t confirm that it denied {app}’s connection request.",
+      approve: "Max couldn’t confirm that it approved {app}’s connection request.",
+      deny: "Max couldn’t confirm that it denied {app}’s connection request.",
       revoke:
-        "Aurotrone couldn’t confirm it removed this connection for {app}. Select Refresh to check the list.",
+        "Max couldn’t confirm it removed this connection for {app}. Select Refresh to check the list.",
       pair: "Couldn’t get a pairing code. Select Create pairing code to try again.",
-      returnToApp: "Aurotrone accepted your choice but couldn’t return you to {app}.",
+      returnToApp: "Max accepted your choice but couldn’t return you to {app}.",
     },
   },
 };

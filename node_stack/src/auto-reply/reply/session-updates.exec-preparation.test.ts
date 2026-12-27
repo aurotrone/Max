@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import {
@@ -24,24 +24,24 @@ import {
 import * as sessionReaders from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntryCohortReader } from "../../config/sessions/session-entry-read-runtime.types.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { writeExecApprovalsConfigRow } from "../../infra/exec-approvals-sqlite.js";
 import * as approvalStore from "../../infra/exec-approvals-store.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { resolveReusableWorkspaceSkillSnapshot } from "../../skills/runtime/session-snapshot.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import * as stateReads from "../../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createReplySessionEntryHandle } from "./session-entry-handle.js";
 import { ensureSkillSnapshot, incrementCompactionCount } from "./session-updates.js";
 
@@ -60,8 +60,8 @@ vi.mock("../../skills/runtime/session-snapshot.js", () => ({
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     clearRuntimeConfigSnapshot();
     vi.unstubAllEnvs();
     cleanup();
@@ -70,13 +70,13 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+  vi.stubEnv("MAX_TEST_FAST", "0");
   setRuntimeConfigSnapshot(config);
 });
 
 function prepare(
   root: string,
-  config: AurotroneConfig,
+  config: MaxConfig,
   assertCurrent?: () => void,
   reader?: SessionEntryCohortReader,
 ) {
@@ -97,7 +97,7 @@ function prepare(
 }
 
 async function admitSkillSession(root: string, patch: Partial<InternalSessionEntry> = {}) {
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
   const scope = { agentId: "main", sessionKey: "agent:main:exec-preparation" };
   await upsertSessionEntryCore(scope, { sessionId: "skill-exec", updatedAt: 1, ...patch });
   const { databaseClaim } = await loadSessionEntryForAdmission(scope);
@@ -129,12 +129,12 @@ function preparationGate(phase: "approvals" | "skills") {
   return { entered, resume };
 }
 
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   tools: { exec: { host: "node", node: "build-node", mode: "full" } },
 };
 
 it("refuses first-turn skill persistence when the caller retires at commit without caller-thread SQL", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const scope = {
       agentId: "main",
@@ -181,14 +181,14 @@ it("refuses first-turn skill persistence when the caller retires at commit witho
 });
 
 it("prepares current sandbox and approval skill eligibility without caller-thread SQL", async () => {
-  const root = tempDirs.make("aurotrone-skill-exec-");
-  const executionConfig: AurotroneConfig = {
+  const root = tempDirs.make("max-skill-exec-");
+  const executionConfig: MaxConfig = {
     agents: { defaults: { sandbox: { mode: "all" } } },
     tools: { exec: { host: "auto", node: "build-node", mode: "full" } },
   };
-  const source = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+  const source = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
   const approvals = vi.spyOn(approvalStore, "loadExecApprovalsReadOnlyAsync");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
   setRuntimeConfigSnapshot(executionConfig);
   const { databaseClaim, reader } = await admitSkillSession(root);
   const standalone = vi.spyOn(sessionReaders, "withSessionEntriesFromStoreInWorker");
@@ -199,7 +199,7 @@ it("prepares current sandbox and approval skill eligibility without caller-threa
       ["deny", "off", false, 1],
     ] as const) {
       writeExecApprovalsConfigRow({ db: source.db, file: { version: 1, defaults: { security } } });
-      vi.stubEnv("AUROTRONE_STATE_DIR", root);
+      vi.stubEnv("MAX_STATE_DIR", root);
       await upsertSessionEntryCore(
         { agentId: "main", sessionKey: "agent:main:exec-preparation" },
         { sessionId: "skill-exec", updatedAt: 1, sandboxMode },
@@ -207,7 +207,7 @@ it("prepares current sandbox and approval skill eligibility without caller-threa
       approvals.mockClear();
       const calls = observeMainThreadSql();
       const pending = prepare(root, executionConfig, undefined, reader);
-      vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-foreign-skill-exec-"));
+      vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-foreign-skill-exec-"));
       await pending;
       expect(approvals).toHaveBeenCalledTimes(approvalReads);
       expect(
@@ -224,7 +224,7 @@ it("prepares current sandbox and approval skill eligibility without caller-threa
 });
 
 it.each([true, false])("refreshes only owned skill fields (first turn: %s)", async (firstTurn) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const scope = {
       agentId: "main",
@@ -313,12 +313,12 @@ it.each([
   ["caller", "approvals"],
   ["caller", "skills"],
 ] as const)("refuses eligibility when %s retires during %s preparation", async (retired, phase) => {
-  const root = tempDirs.make("aurotrone-skill-retired-");
-  const executionConfig: AurotroneConfig =
+  const root = tempDirs.make("max-skill-retired-");
+  const executionConfig: MaxConfig =
     retired === "policy"
       ? { ...config, agents: { defaults: { sandbox: { mode: "all" } } } }
       : config;
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
   setRuntimeConfigSnapshot(executionConfig);
   const admitted =
     retired === "caller"
@@ -361,14 +361,14 @@ it.each([
 });
 
 it("does not advertise node skills after the approval worker read fails", async () => {
-  const root = tempDirs.make("aurotrone-skill-exec-failure-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  const source = openAurotroneStateDatabase();
+  const root = tempDirs.make("max-skill-exec-failure-");
+  vi.stubEnv("MAX_STATE_DIR", root);
+  const source = openMaxStateDatabase();
   writeExecApprovalsConfigRow({
     db: source.db,
     file: { version: 1, defaults: { security: "full" } },
   });
-  vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockRejectedValue(
+  vi.spyOn(stateReads, "executeExistingMaxStateRead").mockRejectedValue(
     new Error("synthetic approval reader unavailable"),
   );
   const calls = observeMainThreadSql();
@@ -379,11 +379,11 @@ it("does not advertise node skills after the approval worker read fails", async 
   calls.expectIdle();
 });
 
-async function accountingFixture(state: AurotroneTestState) {
+async function accountingFixture(state: MaxTestState) {
   setRuntimeConfigSnapshot({});
   const scope = {
     agentId: "main",
-    storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+    storePath: path.join(state.agentDir(), "max-agent.sqlite"),
     sessionKey: "agent:main:compaction-accounting",
   };
   const entry: InternalSessionEntry = {
@@ -414,7 +414,7 @@ async function accountingFixture(state: AurotroneTestState) {
 function withAccountingFixture(
   body: (fixture: Awaited<ReturnType<typeof accountingFixture>>) => Promise<void>,
 ) {
-  return withAurotroneTestState(
+  return withMaxTestState(
     { label: "compaction-accounting", scenario: "minimal" },
     async (state) => body(await accountingFixture(state)),
   );

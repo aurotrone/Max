@@ -1,11 +1,11 @@
-import { ensureStatePostgresFragment, isStatePostgres } from "../state/aurotrone-state-db-engine.js";
-import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
-import { hasOrphanTaskDeliveryRows } from "../state/aurotrone-state-db-task-delivery-recovery-preservation.js";
+import { ensureStatePostgresFragment, isStatePostgres } from "../state/max-state-db-engine.js";
+import { runExistingMaxStateWriteTransaction } from "../state/max-state-db-existing-write.js";
+import { hasOrphanTaskDeliveryRows } from "../state/max-state-db-task-delivery-recovery-preservation.js";
 import {
-  runAurotroneStateWriteTransaction,
-  withAurotroneStateStartupMigrationCheckpointDatabase,
-} from "../state/aurotrone-state-db.js";
-import { isAurotroneStateWriteContentionError } from "../state/aurotrone-state-ownership.js";
+  runMaxStateWriteTransaction,
+  withMaxStateStartupMigrationCheckpointDatabase,
+} from "../state/max-state-db.js";
+import { isMaxStateWriteContentionError } from "../state/max-state-ownership.js";
 import { formatErrorMessage } from "./errors.js";
 import type { EngineConnection } from "./sql-connection.js";
 import { isPostgresSqlConnection } from "./sql-connection.js";
@@ -37,13 +37,13 @@ export function runUpdateRunAdmission<T>(
   );
   assertCurrent?.("transaction");
   const orphanHint =
-    "Update history has orphaned task delivery rows. Run aurotrone doctor --fix before retrying.";
+    "Update history has orphaned task delivery rows. Run max doctor --fix before retrying.";
   if (inspection) {
     if (inspection.repairable && !recoverTaskDeliveryOrphans) {
       throw new Error(orphanHint);
     }
     try {
-      return runExistingAurotroneStateWriteTransaction(
+      return runExistingMaxStateWriteTransaction(
         ({ db, recoveryChanges }) => admitted(db, recoveryChanges),
         options,
         {
@@ -61,9 +61,9 @@ export function runUpdateRunAdmission<T>(
           { cause: error },
         );
       }
-      if (isAurotroneStateWriteContentionError(error)) {
+      if (isMaxStateWriteContentionError(error)) {
         throw new UpdateRunAdmissionBusyError(
-          "Update history is busy. Admission was deferred; previous history is unchanged. Retry `aurotrone update` after the current database writer finishes.",
+          "Update history is busy. Admission was deferred; previous history is unchanged. Retry `max update` after the current database writer finishes.",
           { cause: error },
         );
       }
@@ -71,7 +71,7 @@ export function runUpdateRunAdmission<T>(
     }
   }
   if (isStatePostgres()) {
-    return withAurotroneStateStartupMigrationCheckpointDatabase((db) => {
+    return withMaxStateStartupMigrationCheckpointDatabase((db) => {
       if (!isPostgresSqlConnection(db)) {
         throw new Error("PostgreSQL update admission requires its selected engine");
       }
@@ -79,7 +79,7 @@ export function runUpdateRunAdmission<T>(
       return admitted(db, []);
     }, options);
   }
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       db.exec(updateRunLedgerSchema); // sqlite-allow-raw -- Canonical first-use ledger DDL in its write transaction.
       return admitted(db, []);

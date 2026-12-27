@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { loadBundledProviderPlugin } from "../../test/helpers/media-generation/bundled-provider-builders.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadPluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { copyProviderCatalogOutcomes } from "../plugins/provider-catalog-result.js";
 import { withFetchPreconnect } from "../test-utils/fetch-mock.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { registerProviderPlugin } from "../test-utils/plugin-registration.js";
 import { discoverAuthStorageFacts } from "./agent-model-discovery.js";
 import { modelDefinition } from "./model-auth.fixtures.test-support.js";
@@ -14,18 +14,18 @@ import { buildPreparedModelCatalogSnapshot } from "./model-catalog.js";
 import { createProviderApiKeyResolver } from "./models-config.providers.secrets.js";
 import { listCatalogAugmentPluginIds } from "./prepared-model-catalog-augment-owners.js";
 
-const env = { AUROTRONE_STATE_DIR: "/tmp/aurotrone-augment-owners-state" };
+const env = { MAX_STATE_DIR: "/tmp/max-augment-owners-state" };
 
-function listAugmenters(config: AurotroneConfig, providerIds: readonly string[] = []) {
+function listAugmenters(config: MaxConfig, providerIds: readonly string[] = []) {
   return listCatalogAugmentPluginIds({
-    metadata: loadPluginMetadataSnapshot({ config, env, workspaceDir: "/tmp/aurotrone-augment" }),
+    metadata: loadPluginMetadataSnapshot({ config, env, workspaceDir: "/tmp/max-augment" }),
     config,
     env,
     providerIds,
   });
 }
 
-function augmenters(config: AurotroneConfig, providerIds: readonly string[] = []) {
+function augmenters(config: MaxConfig, providerIds: readonly string[] = []) {
   return listAugmenters(config, providerIds).withInput;
 }
 
@@ -115,7 +115,7 @@ describe("catalog augment owners", () => {
 });
 
 it("scopes Ollama task exclusions to the selected credential profile", async () => {
-  const state = await createAurotroneTestState({ label: "ollama-augment" });
+  const state = await createMaxTestState({ label: "ollama-augment" });
   try {
     const registered = await registerProviderPlugin({
       plugin: await loadBundledProviderPlugin("ollama"),
@@ -148,7 +148,7 @@ it("scopes Ollama task exclusions to the selected credential profile", async () 
         }),
       ),
     );
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       models: {
         providers: {
           ollama: {
@@ -159,7 +159,7 @@ it("scopes Ollama task exclusions to the selected credential profile", async () 
         },
       },
     };
-    const catalogEnv = { AUROTRONE_STATE_DIR: state.stateDir };
+    const catalogEnv = { MAX_STATE_DIR: state.stateDir };
     const agentDir = state.agentDir();
     const workspaceDir = state.workspaceDir;
     const stored = (profileId: string) => ({

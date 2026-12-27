@@ -1,7 +1,7 @@
 import { symlinkSync } from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, expect, it, onTestFinished } from "vitest";
 import { isRecordedModelFallbackStop } from "../../agents/model-fallback-stop.js";
 import {
@@ -15,9 +15,9 @@ import { sqliteWorkerOwnerProbe } from "../../infra/sqlite-worker-owner-probe.te
 import { createDeferredCore } from "../../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
 import { IncognitoSessionMissingError } from "../../state/incognito-session-error.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { openAurotroneAgentSqliteWorkerStoreV2 } from "../../state/aurotrone-agent-worker-store.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { openMaxAgentSqliteWorkerStoreV2 } from "../../state/max-agent-worker-store.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { assertCompactionPathAlias } from "./compaction-pathalias.test-support.js";
@@ -44,7 +44,7 @@ import type { SessionMetadataWorkerOperations } from "./session-manager-write-co
 import { withOwnedSessionTranscriptWrites } from "./transcript-write-context.js";
 import type { SessionEntry } from "./types.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-compaction-boundary-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-compaction-boundary-");
 
 function sessionScope(key: string, sessionId = "session", withEnv = true) {
   const dir = sessionDirs.make();
@@ -52,7 +52,7 @@ function sessionScope(key: string, sessionId = "session", withEnv = true) {
     agentId: "main",
     sessionId,
     sessionKey: `agent:main:${key}`,
-    ...(withEnv ? { env: { AUROTRONE_STATE_DIR: dir } } : {}),
+    ...(withEnv ? { env: { MAX_STATE_DIR: dir } } : {}),
     storePath: path.join(dir, "sessions.json"),
   };
 }
@@ -124,10 +124,10 @@ it.each([undefined, "different store", "changed writer"] as const)(
   async (refusal) => {
     const canonical = sessionScope("symlink-compaction");
     const alias = path.join(sessionDirs.make(), "state");
-    symlinkSync(canonical.env!.AUROTRONE_STATE_DIR, alias, "junction");
+    symlinkSync(canonical.env!.MAX_STATE_DIR, alias, "junction");
     const scope = {
       ...canonical,
-      env: { AUROTRONE_STATE_DIR: alias },
+      env: { MAX_STATE_DIR: alias },
       storePath: path.join(alias, "sessions.json"),
     };
     await assertCompactionPathAlias(scope, { ...canonical, env: canonical.env! }, refusal);
@@ -145,7 +145,7 @@ it.each([false, true])(
       onTestFinished(() => {
         memorySessionActorOwners.closeDatabase({
           agentId: scope.agentId,
-          path: resolveIncognitoAurotroneAgentSqlitePath(scope),
+          path: resolveIncognitoMaxAgentSqlitePath(scope),
         });
       });
     }
@@ -258,7 +258,7 @@ it("recovers both transcript and accounting after a worker crash before compacti
   const { manager, keptId } = await seedCompaction(scope);
   const initialEntries = manager.getEntries();
   const before = loadTranscriptEventsSync(scope);
-  const worker = await openAurotroneAgentSqliteWorkerStoreV2<SessionMetadataWorkerOperations>(
+  const worker = await openMaxAgentSqliteWorkerStoreV2<SessionMetadataWorkerOperations>(
     toDatabaseOptions(resolveSqliteTranscriptScope(scope)),
     { version: 2, assertCurrent() {} },
     {
@@ -344,7 +344,7 @@ it.each(["ambient", "explicit"] as const)(
     const before = loadTranscriptEventsSync(scope);
     const entered = createDeferredCore();
     const release = createDeferredCore();
-    const held = runAurotroneAgentWriteAdmission(
+    const held = runMaxAgentWriteAdmission(
       toDatabaseOptions(resolveSqliteTranscriptScope(scope)),
       async () => {
         entered.resolve();
@@ -436,7 +436,7 @@ it("resolves after the boundary and accounting commit for incognito sessions", a
     compactionCount: 1,
     transcriptByteCompactionLatch: latch,
   });
-  const owner = { agentId: scope.agentId, path: resolveIncognitoAurotroneAgentSqlitePath(scope) };
+  const owner = { agentId: scope.agentId, path: resolveIncognitoMaxAgentSqlitePath(scope) };
   memorySessionActorOwners.closeDatabase(owner);
   const sql = observeMainThreadSql();
   try {

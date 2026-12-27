@@ -1,12 +1,12 @@
-import type { SessionProjectionEntry } from "@aurotrone/gateway-client/browser";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { SessionProjectionEntry } from "@max/gateway-client/browser";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 
 export function readPairingQrContent(message: unknown): Record<string, unknown>[] {
   const content = asNullableRecord(message)?.content;
   return Array.isArray(content)
     ? content.filter(
         (block): block is Record<string, unknown> =>
-          asNullableRecord(block)?.type === "aurotrone_pairing_qr",
+          asNullableRecord(block)?.type === "max_pairing_qr",
       )
     : [];
 }
@@ -17,13 +17,13 @@ export function removePairingQrContent(message: unknown): unknown {
     return message;
   }
   let result: Record<string, unknown> | undefined;
-  for (const key of ["content", "aurotroneDisplayContent"]) {
+  for (const key of ["content", "maxDisplayContent"]) {
     const original = record[key];
     if (!Array.isArray(original)) {
       continue;
     }
     const content = original.filter(
-      (block) => asNullableRecord(block)?.type !== "aurotrone_pairing_qr",
+      (block) => asNullableRecord(block)?.type !== "max_pairing_qr",
     );
     if (content.length !== original.length) {
       result ??= { ...record };

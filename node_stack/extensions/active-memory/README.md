@@ -1,6 +1,6 @@
 # Active Memory
 
-Bring relevant memories into a conversation before Aurotrone replies. Active
+Bring relevant memories into a conversation before Max replies. Active
 Memory can search prior context and use a recall agent for questions that need
 deeper retrieval. Its default escalation mode reserves that extra recall step
 for questions about the past when simpler retrieval is insufficient.
@@ -14,5 +14,5 @@ and keep Active Memory enabled.
 Use `/active-memory status`, `/active-memory off`, or `/active-memory on` to
 inspect or change recall for a conversation.
 
-See [enabling Active Memory](https://docs.aurotrone.ai/concepts/active-memory/enabling)
+See [enabling Active Memory](https://docs.max.ai/concepts/active-memory/enabling)
 for scope, privacy boundaries, and advanced configuration.

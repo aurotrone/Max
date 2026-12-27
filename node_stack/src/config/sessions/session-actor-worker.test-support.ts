@@ -1,5 +1,5 @@
 import { MessageChannel, MessagePort, receiveMessageOnPort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, vi } from "vitest";
 import {
   runSqliteImmediateTransactionSync,
@@ -15,15 +15,15 @@ import {
   withSqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
 import { createSqliteWorkerTransferCollector } from "../../infra/sqlite-worker-transfer.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import type { AgentWorkerOperationContext } from "../../state/max-agent-operation-context.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   readExactSessionEntryRow,
   writeSessionEntry,
@@ -62,10 +62,10 @@ export function participantRecord(
 }
 
 export function sessionActorFileTarget(
-  database: ReturnType<typeof openAurotroneAgentDatabase>,
+  database: ReturnType<typeof openMaxAgentDatabase>,
   sessionKey: string,
 ): SessionActorTarget & { database: Extract<SessionActorTarget["database"], { kind: "file" }> } {
-  const identity = readAurotroneAgentDatabaseIdentity(database);
+  const identity = readMaxAgentDatabaseIdentity(database);
   return {
     sessionKey,
     database: {
@@ -90,7 +90,7 @@ export function seedSessionActorOutcomeTransferEntry(
   );
 }
 
-export function createSessionActorWorkerFixture<Database extends AurotroneAgentDatabase>(
+export function createSessionActorWorkerFixture<Database extends MaxAgentDatabase>(
   seed: {
     database: Database;
     scope: ReturnType<typeof createSessionCompoundWorkerFixture>["scope"];
@@ -248,7 +248,7 @@ export function createSessionActorWorkerFixture<Database extends AurotroneAgentD
       actor = createSessionActorWorker(context, () => target.database);
     },
     async reopenDatabase() {
-      await closeAurotroneAgentDatabaseByPathAsync(database.path);
+      await closeMaxAgentDatabaseByPathAsync(database.path);
       database = reopen(context.options);
     },
     closeActor: () => actor.close(),
@@ -264,7 +264,7 @@ export function createSessionActorWorkerFixture<Database extends AurotroneAgentD
 
 function createFixture() {
   return createSessionActorWorkerFixture(createSessionCompoundWorkerFixture(), (options) => {
-    const reopened = openAurotroneAgentDatabase(options);
+    const reopened = openMaxAgentDatabase(options);
     return Object.assign(reopened, { db: requireNativeSqliteDatabase(reopened.db) });
   });
 }
@@ -272,7 +272,7 @@ function createFixture() {
 export type Fixture = ReturnType<typeof createFixture>;
 
 export async function withActor(run: (fixture: Fixture) => void | Promise<void>) {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const fixture = createFixture();
     try {
       await run(fixture);

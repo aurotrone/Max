@@ -1,37 +1,37 @@
 ---
-summary: "How Aurotrone separates model providers, models, channels, and agent runtimes"
+summary: "How Max separates model providers, models, channels, and agent runtimes"
 title: "Agent runtimes"
 read_when:
-  - You are choosing between Aurotrone, Codex, ACP, or another native agent runtime
+  - You are choosing between Max, Codex, ACP, or another native agent runtime
   - You are confused by provider/model/runtime labels in status or config
   - You are documenting support parity for a native harness
 ---
 
 An **agent runtime** owns one prepared model loop: it receives the prompt,
 drives model output, handles native tool calls, and returns the finished turn
-to Aurotrone.
+to Max.
 
 Runtimes are easy to confuse with providers because both show up near model
 configuration. They are different layers:
 
 | Layer         | Examples                                             | Meaning                                                             |
 | ------------- | ---------------------------------------------------- | ------------------------------------------------------------------- |
-| Provider      | `anthropic`, `github-copilot`, `openai`              | How Aurotrone authenticates, discovers models, and names model refs. |
+| Provider      | `anthropic`, `github-copilot`, `openai`              | How Max authenticates, discovers models, and names model refs. |
 | Model         | `claude-opus-4-6`, `gpt-6-astra`                     | The model selected for the agent turn.                              |
-| Agent runtime | `claude-cli`, `codex`, `copilot`, `muse`, `aurotrone` | The low-level loop or backend that executes the prepared turn.      |
-| Channel       | Discord, Slack, Telegram, WhatsApp                   | Where messages enter and leave Aurotrone.                            |
+| Agent runtime | `claude-cli`, `codex`, `copilot`, `muse`, `max` | The low-level loop or backend that executes the prepared turn.      |
+| Channel       | Discord, Slack, Telegram, WhatsApp                   | Where messages enter and leave Max.                            |
 
 A **harness** is the implementation that provides an agent runtime (code
 term). For example, the bundled Codex harness implements the `codex` runtime.
 Public config uses `agentRuntime.id` on provider or model entries; whole-agent
-runtime keys are legacy and ignored. `aurotrone doctor --fix` removes old
+runtime keys are legacy and ignored. `max doctor --fix` removes old
 whole-agent runtime pins and rewrites legacy runtime model refs to standard
 provider/model refs plus model-scoped runtime policy where needed.
 
 Two runtime families:
 
-- **Embedded harnesses** run inside Aurotrone's prepared agent loop: the
-  built-in `aurotrone` runtime, plus registered plugin harnesses such as
+- **Embedded harnesses** run inside Max's prepared agent loop: the
+  built-in `max` runtime, plus registered plugin harnesses such as
   `codex`, `copilot`, and `muse`.
 - **CLI backends** run a local CLI process while keeping the model ref
   in its standard form. For example, `anthropic/claude-opus-5` with a model-scoped
@@ -47,7 +47,7 @@ the user-facing decision between PI, Codex, and GitHub Copilot agent runtime.
 
 Several surfaces share the Codex name:
 
-| Surface                                          | Aurotrone name/config                 | What it does                                                                                                   |
+| Surface                                          | Max name/config                 | What it does                                                                                                   |
 | ------------------------------------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | Native Codex app-server runtime                  | `openai/*` model refs                | Runs OpenAI embedded agent turns through Codex app-server. This is the usual ChatGPT/Codex subscription setup. |
 | Codex OAuth auth profiles                        | `openai` OAuth profiles              | Stores ChatGPT/Codex subscription auth that the Codex app-server harness consumes.                             |
@@ -56,7 +56,7 @@ Several surfaces share the Codex name:
 | OpenAI Platform API route for non-agent surfaces | `openai/*` plus API-key auth         | Direct OpenAI APIs such as images, embeddings, speech, and realtime.                                           |
 
 These surfaces are intentionally independent. Enabling the `codex` plugin
-makes native app-server features available; `aurotrone doctor --fix` owns
+makes native app-server features available; `max doctor --fix` owns
 legacy Codex route repair and stale session pin cleanup. Automatic Codex
 selection requires a compatible effective route: an exact official HTTPS
 Platform Responses or ChatGPT Responses endpoint without authored request
@@ -75,10 +75,10 @@ keeps the model ref as `openai/*` and selects the `codex` runtime:
 }
 ```
 
-That means Aurotrone selects an OpenAI model ref, then asks the Codex
+That means Max selects an OpenAI model ref, then asks the Codex
 app-server runtime to run the embedded agent turn. It does not mean "use API
 billing," and it does not mean the channel, model provider catalog, or
-Aurotrone session store becomes Codex.
+Max session store becomes Codex.
 
 When the bundled `codex` plugin is enabled, use the native `/codex` command
 surface (`/codex bind`, `/codex threads`, `/codex resume`, `/codex steer`,
@@ -91,8 +91,8 @@ Decision tree:
 
 1. **Codex bind/control/thread/resume/steer/stop** -> native `/codex` command surface when the bundled `codex` plugin is enabled.
 2. **Codex as the embedded runtime** or the normal subscription-backed Codex agent experience -> `openai/<model>`.
-3. **Aurotrone explicitly chosen for an OpenAI model** -> keep the model ref as `openai/<model>` and set provider/model runtime policy to `agentRuntime.id: "aurotrone"`. A selected `openai` OAuth profile is routed internally through Aurotrone's Codex-auth transport.
-4. **Legacy Codex model refs in config** -> repair with `aurotrone doctor --fix` to `openai/<model>`; doctor keeps the Codex auth route by adding provider/model-scoped `agentRuntime.id: "codex"` where the old model ref implied it. Legacy **`codex-cli/*`** model refs repair to the same `openai/<model>` Codex app-server route; The bundled Codex CLI backend was removed in v2026.5.14.
+3. **Max explicitly chosen for an OpenAI model** -> keep the model ref as `openai/<model>` and set provider/model runtime policy to `agentRuntime.id: "max"`. A selected `openai` OAuth profile is routed internally through Max's Codex-auth transport.
+4. **Legacy Codex model refs in config** -> repair with `max doctor --fix` to `openai/<model>`; doctor keeps the Codex auth route by adding provider/model-scoped `agentRuntime.id: "codex"` where the old model ref implied it. Legacy **`codex-cli/*`** model refs repair to the same `openai/<model>` Codex app-server route; The bundled Codex CLI backend was removed in v2026.5.14.
 5. **ACP, acpx, or Codex ACP adapter explicitly requested** -> `runtime: "acp"` and `agentId: "codex"`.
 6. **Claude Code, Gemini CLI, OpenCode, Cursor, Droid, or another external harness** -> ACP/acpx, not the native sub-agent runtime.
 
@@ -111,20 +111,20 @@ contract, see [Codex runtime v1 support contract](/plugins/codex-harness/v1-supp
 
 Different runtimes own different amounts of the loop:
 
-| Surface                     | Aurotrone embedded                              | Codex app-server                                                            |
+| Surface                     | Max embedded                              | Codex app-server                                                            |
 | --------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------- |
-| Model loop owner            | Aurotrone, through the Aurotrone embedded runner | Codex app-server                                                            |
-| Primary thread state        | Aurotrone transcript                            | Codex thread, plus Aurotrone transcript mirror                               |
-| Aurotrone dynamic tools      | Native Aurotrone tool loop                      | Bridged through the Codex adapter                                           |
-| Native shell and file tools | Aurotrone path                                  | Codex-native tools, bridged through native hooks where supported            |
-| Context engine              | Native Aurotrone context assembly               | Aurotrone projects assembled context into the Codex turn                     |
-| Compaction                  | Aurotrone or selected context engine            | Codex-native compaction, with Aurotrone notifications and mirror maintenance |
-| Channel delivery            | Aurotrone                                       | Aurotrone                                                                    |
+| Model loop owner            | Max, through the Max embedded runner | Codex app-server                                                            |
+| Primary thread state        | Max transcript                            | Codex thread, plus Max transcript mirror                               |
+| Max dynamic tools      | Native Max tool loop                      | Bridged through the Codex adapter                                           |
+| Native shell and file tools | Max path                                  | Codex-native tools, bridged through native hooks where supported            |
+| Context engine              | Native Max context assembly               | Max projects assembled context into the Codex turn                     |
+| Compaction                  | Max or selected context engine            | Codex-native compaction, with Max notifications and mirror maintenance |
+| Channel delivery            | Max                                       | Max                                                                    |
 
-Design rule: if Aurotrone owns the surface, it can provide normal plugin hook
-behavior. If the native runtime owns the surface, Aurotrone needs runtime
+Design rule: if Max owns the surface, it can provide normal plugin hook
+behavior. If the native runtime owns the surface, Max needs runtime
 events or native hooks. If the native runtime owns primary thread state,
-Aurotrone mirrors and projects context rather than rewriting unsupported
+Max mirrors and projects context rather than rewriting unsupported
 internals.
 
 A **locked concrete model chat** still uses normal model discovery, credential
@@ -135,7 +135,7 @@ of the concrete request. The selected runtime must support them or declare a
 lossless fallback before execution.
 
 A **bound native session** can instead retain its native model and, separately,
-its native connection's authentication. Aurotrone verifies that ownership against
+its native connection's authentication. Max verifies that ownership against
 the exact pinned harness and its private binding, not a previous usage report.
 For Codex, native authentication belongs only to the separate supervision
 connection; preserving a native model on a managed connection still uses host
@@ -160,7 +160,7 @@ when a host finalizer supplies the last answer.
 
 ## Runtime selection
 
-Aurotrone resolves an embedded runtime after provider and model resolution, in
+Max resolves an embedded runtime after provider and model resolution, in
 this order:
 
 1. **Model-scoped runtime policy** wins. This lives in a configured provider
@@ -171,8 +171,8 @@ this order:
    share one runtime without overriding exact per-model exceptions.
 2. **Provider-scoped runtime policy**: `models.providers.<provider>.agentRuntime`.
 3. **`auto` mode**: registered plugin runtimes can claim supported provider/model pairs.
-4. If nothing claims the turn in `auto` mode, Aurotrone falls back to
-   `aurotrone` as the compatibility runtime. Use an explicit runtime id when
+4. If nothing claims the turn in `auto` mode, Max falls back to
+   `max` as the compatibility runtime. Use an explicit runtime id when
    the run must be strict.
 
 Historical `agentHarnessId` records which runtime produced the transcript; it
@@ -182,12 +182,12 @@ on that plugin-owned chat does not turn the observation into a native harness
 pin. Locked native transcripts retain their creating harness, and compatible
 explicit session runtime overrides take precedence over configured policy.
 ACP sessions retain their ACP backend. Legacy whole-agent runtime config and
-`AUROTRONE_AGENT_RUNTIME` are ignored; use `aurotrone doctor --fix` to remove stale
+`MAX_AGENT_RUNTIME` are ignored; use `max doctor --fix` to remove stale
 config and repair legacy model refs.
 
 Explicit provider/model plugin runtimes refuse to run when the harness is missing
 or cannot support the route or authentication. There is one selection-time
-exception: a harness may declare that Aurotrone can reproduce the exact request.
+exception: a harness may declare that Max can reproduce the exact request.
 Codex uses this fallback for authored request overrides such as headers, request
 parameters, timeouts, or payload compatibility switches. It preserves those
 settings instead of silently dropping them. Once a harness starts executing,
@@ -221,12 +221,12 @@ CLI backend aliases differ from embedded harness ids. Preferred Claude CLI form:
 
 Legacy refs such as `claude-cli/claude-opus-4-7` are accepted as compatibility
 input, but new config should keep the provider/model in its standard form and put the
-execution backend in provider/model runtime policy. Run `aurotrone doctor --fix`
+execution backend in provider/model runtime policy. Run `max doctor --fix`
 to rewrite persisted legacy model selections, model-map keys, and explicit
 `modelPolicy.allow` entries to that standard shape. Doctor keeps the legacy
 refs, with a warning, when config already routes models of the standard provider
 to a different runtime (for example `anthropic/claude-opus-5` pinned to
-`aurotrone` next to `claude-cli/claude-opus-5`). Both routes are then in use, and
+`max` next to `claude-cli/claude-opus-5`). Both routes are then in use, and
 a rewrite could silently move one onto the other.
 
 Legacy `codex-cli/*` refs are different: doctor migrates them to `openai/*` so
@@ -235,20 +235,20 @@ CLI backend.
 
 For OpenAI agent models, unset runtime and `auto` can select Codex when the
 provider-owned effective route declares it compatible. Custom endpoints,
-Completions adapters, and authored request overrides stay on Aurotrone rather
-than losing their transport settings. Explicit `agentRuntime.id: "aurotrone"`
+Completions adapters, and authored request overrides stay on Max rather
+than losing their transport settings. Explicit `agentRuntime.id: "max"`
 also keeps the built-in runtime available; with a selected `openai` OAuth
-profile, it uses Aurotrone's Codex-auth transport while keeping the public model
+profile, it uses Max's Codex-auth transport while keeping the public model
 ref as `openai/*`. Stale historical producer fields do not pin the next turn
-and can be cleaned with `aurotrone doctor --fix`.
+and can be cleaned with `max doctor --fix`.
 
-If `aurotrone doctor` warns that the `codex` plugin is enabled while legacy
+If `max doctor` warns that the `codex` plugin is enabled while legacy
 Codex model refs remain in config, treat that as legacy route state and run
-`aurotrone doctor --fix` to rewrite it to `openai/*` with the Codex runtime.
+`max doctor --fix` to rewrite it to `openai/*` with the Codex runtime.
 
 ## GitHub Copilot agent runtime
 
-The external `@aurotrone/copilot` plugin registers an opt-in `copilot` runtime
+The external `@max/copilot` plugin registers an opt-in `copilot` runtime
 backed by the GitHub Copilot CLI through `@microsoft/copilot-sdk`. It claims the
 standard subscription `github-copilot` provider and is **never** selected by
 `auto`. Opt in per-model or per-provider via `agentRuntime.id`:
@@ -269,33 +269,33 @@ standard subscription `github-copilot` provider and is **never** selected by
 ```
 
 The plugin manifest declares the harness provider, runtime, CLI session key,
-and auth profile prefix without requiring `aurotrone doctor` to load plugin
+and auth profile prefix without requiring `max doctor` to load plugin
 code. For configuration, auth, transcript mirroring, compaction, the
 declarative doctor contract, and the broader PI vs Codex vs Copilot SDK
 decision, see [GitHub Copilot agent runtime](/plugins/copilot).
 
 ## Muse Code agent runtime
 
-The external `@aurotrone/muse` plugin registers an opt-in `muse` runtime backed
+The external `@max/muse` plugin registers an opt-in `muse` runtime backed
 by the Muse Code CLI for the standard `meta` provider. It is never selected by
 `auto`; set `agentRuntime.id: "muse"` on a `meta/*` model or provider. See
 [Muse Code agent runtime](/plugins/muse).
 
 ## Compatibility contract
 
-When a runtime is not Aurotrone, its docs should state which Aurotrone surfaces
+When a runtime is not Max, its docs should state which Max surfaces
 it supports:
 
 | Question                               | Why it matters                                                                                    |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Who owns the model loop?               | Determines where retries, tool continuation, and final answer decisions happen.                   |
-| Who owns primary thread history?       | Determines whether Aurotrone can edit history or only mirror it.                                   |
-| Do Aurotrone dynamic tools work?        | Messaging, sessions, cron, and Aurotrone-owned tools rely on this.                                 |
-| Do dynamic tool hooks work?            | Plugins expect `before_tool_call`, `after_tool_call`, and middleware around Aurotrone-owned tools. |
+| Who owns primary thread history?       | Determines whether Max can edit history or only mirror it.                                   |
+| Do Max dynamic tools work?        | Messaging, sessions, cron, and Max-owned tools rely on this.                                 |
+| Do dynamic tool hooks work?            | Plugins expect `before_tool_call`, `after_tool_call`, and middleware around Max-owned tools. |
 | Do native tool hooks work?             | Shell, patch, and runtime-owned tools need native hook support for policy and observation.        |
 | Does the context engine lifecycle run? | Memory and context plugins depend on assemble, ingest, after-turn, and compaction lifecycle.      |
 | What compaction data is exposed?       | Some plugins only need notifications; others need kept/dropped metadata.                          |
-| What is intentionally unsupported?     | Users should not assume Aurotrone equivalence where the native runtime owns more state.            |
+| What is intentionally unsupported?     | Users should not assume Max equivalence where the native runtime owns more state.            |
 
 The Codex runtime support contract is documented in
 [Codex runtime v1 support contract](/plugins/codex-harness/v1-support-contract#v1-support-contract).
@@ -327,4 +327,4 @@ reject the turn. The completed result records the runtime that actually ran.
 - [Models](/concepts/models)
 - [Status](/cli/status)
 - [Code Mode](/tools/code-mode) — an experimental agent-runtime feature with automatic per-model activation
-- [Agent runtime architecture](https://github.com/aurotrone/aurotrone/blob/main/contributing/agent-runtime-architecture.md) — code layout, module boundaries, and how the built-in runtime is selected
+- [Agent runtime architecture](https://github.com/max/Max/blob/main/contributing/agent-runtime-architecture.md) — code layout, module boundaries, and how the built-in runtime is selected

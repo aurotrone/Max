@@ -1,22 +1,22 @@
 import type { Block, KnownBlock } from "@slack/web-api";
 import { decodeSlackQuestionAction } from "./question-actions.js";
 
-export const SLACK_REPLY_BUTTON_ACTION_ID = "aurotrone:reply_button";
-export const SLACK_REPLY_LINK_ACTION_ID = "aurotrone:reply_link";
-export const SLACK_SESSION_LINK_ACTION_ID = "aurotrone:session_link";
-export const SLACK_REPLY_SELECT_ACTION_ID = "aurotrone:reply_select";
+export const SLACK_REPLY_BUTTON_ACTION_ID = "max:reply_button";
+export const SLACK_REPLY_LINK_ACTION_ID = "max:reply_link";
+export const SLACK_SESSION_LINK_ACTION_ID = "max:session_link";
+export const SLACK_REPLY_SELECT_ACTION_ID = "max:reply_select";
 
 export const SLACK_BUTTON_ACTION_IDS = {
-  approval: "aurotrone:approval_button",
-  callback: "aurotrone:callback_button",
+  approval: "max:approval_button",
+  callback: "max:callback_button",
   link: SLACK_REPLY_LINK_ACTION_ID,
-  question: "aurotrone:question_button",
+  question: "max:question_button",
   reply: SLACK_REPLY_BUTTON_ACTION_ID,
 } as const;
 
 export const SLACK_SELECT_ACTION_IDS = {
-  approval: "aurotrone:approval_select",
-  callback: "aurotrone:callback_select",
+  approval: "max:approval_select",
+  callback: "max:callback_select",
   reply: SLACK_REPLY_SELECT_ACTION_ID,
 } as const;
 

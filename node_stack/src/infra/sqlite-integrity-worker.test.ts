@@ -7,7 +7,7 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { PassThrough } from "node:stream";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, nextEventLoopTurn } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -52,7 +52,7 @@ function fixture(
   sql?: string,
   prepare?: (database: import("node:sqlite").DatabaseSync) => void,
 ) {
-  const root = tempDirs.make(`aurotrone-integrity-${prefix}-`);
+  const root = tempDirs.make(`max-integrity-${prefix}-`);
   const source = path.join(root, "source.sqlite");
   if (sql === undefined) {
     fs.writeFileSync(source, "retained source");
@@ -202,7 +202,7 @@ describe("SQLite integrity child", () => {
   );
 
   it("does not publish a quick worker result as full integrity verification", async () => {
-    const source = path.join(tempDirs.make("aurotrone-integrity-receipt-"), "source.sqlite");
+    const source = path.join(tempDirs.make("max-integrity-receipt-"), "source.sqlite");
     using database = openNodeSqliteDatabase(source);
     database.exec("CREATE TABLE records(value INTEGER); INSERT INTO records VALUES(1)");
     const options = {
@@ -315,7 +315,7 @@ describe("SQLite integrity child", () => {
 
   it("selects the standalone image for its embedded child over Bun's disk runner", async () => {
     const { source } = fixture("embedded", "CREATE TABLE records(value INTEGER)");
-    vi.stubGlobal("__aurotroneStandaloneIsEmbeddedModule", () => true);
+    vi.stubGlobal("__maxStandaloneIsEmbeddedModule", () => true);
     vi.mocked(fork).mockClear();
     try {
       await inspect(source);
@@ -342,7 +342,7 @@ describe("SQLite integrity child", () => {
   });
 
   it("budgets integrity for committed WAL data while its writer remains open", async () => {
-    const source = path.join(tempDirs.make("aurotrone-integrity-wal-budget-"), "source.sqlite");
+    const source = path.join(tempDirs.make("max-integrity-wal-budget-"), "source.sqlite");
     const writer = new (requireNodeSqlite().DatabaseSync)(source);
     try {
       writer.exec(
@@ -427,7 +427,7 @@ describe("SQLite integrity child", () => {
         await expect(reuse ? inScope(run) : run()).rejects.toThrow(
           cancel
             ? "synthetic active maintenance abort"
-            : `SQLite integrity check timed out after ${reuse ? 2 : 301} seconds (budget for 15 B) for ${source}. Stop the Gateway service and other Aurotrone processes using this database, then retry; if already stopped, check storage performance. (lastObservedPhase=checking)`,
+            : `SQLite integrity check timed out after ${reuse ? 2 : 301} seconds (budget for 15 B) for ${source}. Stop the Gateway service and other Max processes using this database, then retry; if already stopped, check storage performance. (lastObservedPhase=checking)`,
         );
         expect(performance.now() - started).toBeLessThan(8_000);
         expect(fs.readFileSync(ready, "utf8")).toBe("ready");

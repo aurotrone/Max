@@ -3,10 +3,10 @@ import { buildDeviceAuthPayloadV3 } from "../../packages/gateway-client/src/devi
 import type { ConnectParams } from "../../packages/gateway-protocol/src/schema/frames.js";
 import type { SessionsFilesPreviewResult } from "../../packages/gateway-protocol/src/schema/sessions.js";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.js";
-import { formatIrohEndpointKey } from "../../packages/aurotrone-id-protocol/src/index.js";
+import { formatIrohEndpointKey } from "../../packages/max-id-protocol/src/index.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   loadOrCreateDeviceIdentity,
   publicKeyRawBase64UrlFromPem,
@@ -15,15 +15,15 @@ import {
 } from "../infra/device-identity.js";
 import {
   ensureCanonicalUserProfileForEmail,
-  linkCanonicalAurotroneIdUserProfile,
+  linkCanonicalMaxIdUserProfile,
 } from "../state/user-profile-writes.js";
-import { linkedAuro } from "./aurotrone-id/aurotrone-id.test-support.js";
-import { setAurotroneIdMemberAccountLookup } from "./aurotrone-id/tunnel-principal.js";
+import { linkedAuro } from "./max-id/max-id.test-support.js";
+import { setMaxIdMemberAccountLookup } from "./max-id/tunnel-principal.js";
 export const TRUSTED_PROXY = {
   userHeader: "cf-access-authenticated-user-email",
   requiredHeaders: ["cf-access-jwt-assertion"],
 };
-export const TEAM_ROLES: NonNullable<NonNullable<AurotroneConfig["gateway"]>["roles"]> = {
+export const TEAM_ROLES: NonNullable<NonNullable<MaxConfig["gateway"]>["roles"]> = {
   default: "reader",
   definitions: {
     admin: { scopes: ["operator.admin"], agents: "*", sessions: { others: "write" } },
@@ -43,7 +43,7 @@ export const PNG_BYTES = Buffer.from(
 );
 
 const CLIENT = {
-  id: "aurotrone-control-ui",
+  id: "max-control-ui",
   version: "dev",
   platform: "browser",
   mode: "webchat",
@@ -241,16 +241,16 @@ export function heldMutationBarrier(count: number) {
 }
 
 export async function prepareIngressMember(
-  config: AurotroneConfig,
-  configure: (config: AurotroneConfig) => Promise<void>,
+  config: MaxConfig,
+  configure: (config: MaxConfig) => Promise<void>,
 ) {
   const auro = await linkedAuro();
   const profile = await ensureCanonicalUserProfileForEmail("id-member@ingress.example.test");
   const peerKey = formatIrohEndpointKey(new Uint8Array(32).fill(172));
   const accountId = "ingress-id-member";
-  await linkCanonicalAurotroneIdUserProfile({ profileId: profile.id, accountId, email: null });
-  await configure({ ...config, gateway: { ...config.gateway, aurotroneId: { enabled: true } } });
-  setAurotroneIdMemberAccountLookup((id) =>
+  await linkCanonicalMaxIdUserProfile({ profileId: profile.id, accountId, email: null });
+  await configure({ ...config, gateway: { ...config.gateway, maxId: { enabled: true } } });
+  setMaxIdMemberAccountLookup((id) =>
     Boolean(auro.authority.current()?.authority?.members[id]),
   );
   return {
@@ -259,7 +259,7 @@ export async function prepareIngressMember(
     peerKey,
     accountId,
     release: async () => {
-      setAurotroneIdMemberAccountLookup(undefined);
+      setMaxIdMemberAccountLookup(undefined);
       await configure(config);
     },
   };

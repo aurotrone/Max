@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { writeJsonFile as writeJson } from "../../test/helpers/temp-repo.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import {
   runPluginPayloadSmokeCheck,
   runPluginPayloadSmokeCheckForManifestRecords,
@@ -13,7 +13,7 @@ import {
 type BundleFormat = "agent" | "codex" | "claude" | "cursor";
 let tmpRoot: string;
 beforeEach(async () => {
-  tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-payload-smoke-"));
+  tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-payload-smoke-"));
 });
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -79,7 +79,7 @@ async function writeBundle(
 }
 
 function resolveTestHostRoot(): string {
-  const hostRoot = resolveAurotronePackageRootSync({
+  const hostRoot = resolveMaxPackageRootSync({
     argv1: process.argv[1],
     moduleUrl: import.meta.url,
     cwd: process.cwd(),
@@ -98,13 +98,13 @@ async function writeHostDependency(dir: string, dependencyField: string, native 
     {
       name: "@auroemail/email",
       main: native ? "index.js" : "dist/index.js",
-      [dependencyField]: { aurotrone: "2026.7.1" },
-      ...(native ? { aurotrone: { extensions: ["./index.js"] } } : {}),
+      [dependencyField]: { max: "2026.7.1" },
+      ...(native ? { max: { extensions: ["./index.js"] } } : {}),
     },
     "export default {};",
   );
-  writeJson(path.join(dir, "node_modules/aurotrone/package.json"), {
-    name: "aurotrone",
+  writeJson(path.join(dir, "node_modules/max/package.json"), {
+    name: "max",
     version: "2026.7.1-beta.2",
   });
 }
@@ -112,9 +112,9 @@ async function writeHostDependency(dir: string, dependencyField: string, native 
 async function checkExtension(extensions: string[], entry?: string) {
   const dir = path.join(tmpRoot, "brave");
   await writePackage(dir, {
-    name: "@aurotrone/brave-plugin",
+    name: "@max/brave-plugin",
     main: "missing-main.js",
-    aurotrone: { extensions },
+    max: { extensions },
   });
   if (entry) {
     await writeFile(path.join(dir, entry), "export default {};\n");
@@ -126,7 +126,7 @@ it("checks a selected manifest root without an installed-index record", async ()
   const dir = path.join(tmpRoot, "codex");
   await writePackage(
     dir,
-    { name: "@aurotrone/codex", aurotrone: { extensions: ["./index.js"] } },
+    { name: "@max/codex", max: { extensions: ["./index.js"] } },
     "export default {};",
   );
   const result = await runPluginPayloadSmokeCheckForManifestRecords({
@@ -154,7 +154,7 @@ it.each([
 
     expect(manifestResult.failures).toHaveLength(expectedFailures);
     expect(authoritativeResult.failures).toEqual([
-      expect.objectContaining({ reason: "missing-aurotrone-peer-link" }),
+      expect.objectContaining({ reason: "missing-max-peer-link" }),
     ]);
   },
 );
@@ -224,7 +224,7 @@ it.each([
       if (kind === "dual-format") {
         await writePackage(dir, {
           name: "dual-format-bundle",
-          aurotrone: { extensions: ["./missing-extension.js"] },
+          max: { extensions: ["./missing-extension.js"] },
         });
       }
     }
@@ -259,7 +259,7 @@ it.each([
       "brave",
       dir,
       "missing-extension-entry",
-      `Plugin extension entry validation failed: package.json aurotrone.extensions${error}`,
+      `Plugin extension entry validation failed: package.json max.extensions${error}`,
     );
   },
 );
@@ -273,20 +273,20 @@ it.each([
 });
 
 it.each(["missing", "wrong root", "host root"])(
-  "audits the aurotrone peer link: %s",
+  "audits the max peer link: %s",
   async (target) => {
     const dir = path.join(tmpRoot, "codex");
     await writePackage(
       dir,
       {
-        name: "@aurotrone/codex",
+        name: "@max/codex",
         main: "dist/index.js",
-        peerDependencies: { aurotrone: ">=2026.5.18-beta.1" },
+        peerDependencies: { max: ">=2026.5.18-beta.1" },
       },
       "export default {};\n",
     );
-    const peerPath = path.join(dir, "node_modules", "aurotrone");
-    const wrongRoot = path.join(tmpRoot, "old-aurotrone");
+    const peerPath = path.join(dir, "node_modules", "max");
+    const wrongRoot = path.join(tmpRoot, "old-max");
     if (target !== "missing") {
       await fs.mkdir(wrongRoot, { recursive: true });
       await fs.mkdir(path.dirname(peerPath), { recursive: true });
@@ -299,13 +299,13 @@ it.each(["missing", "wrong root", "host root"])(
     const failure = {
       pluginId: "codex",
       installPath: dir,
-      reason: "missing-aurotrone-peer-link",
+      reason: "missing-max-peer-link",
       detail:
         target === "wrong root"
           ? expect.stringContaining(
               `${peerPath} points to ${await resolveRealPath(wrongRoot)} instead of ${await resolveRealPath(resolveTestHostRoot())}`,
             )
-          : `Plugin declares peerDependency "aurotrone" but peer link audit failed: missing ${peerPath}.`,
+          : `Plugin declares peerDependency "max" but peer link audit failed: missing ${peerPath}.`,
     };
     expect((await checkPackage("codex", dir)).failures).toStrictEqual(
       target === "host root"

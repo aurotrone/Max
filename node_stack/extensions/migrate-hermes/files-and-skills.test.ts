@@ -2,11 +2,11 @@ import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { MIGRATION_REASON_TARGET_EXISTS } from "aurotrone/plugin-sdk/migration";
+import { MIGRATION_REASON_TARGET_EXISTS } from "max/plugin-sdk/migration";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readText, readUtf8Text } from "./helpers.js";
 import { discoverHermesSource } from "./source.js";
@@ -17,8 +17,8 @@ import { writeFile } from "./test/provider-helpers.js";
 const fixture = useHermesFixture(async (root) => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  await closeAurotroneAgentDatabasesAsync(root);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync(root);
+  await closeMaxStateDatabaseAsync();
 });
 let h: ReturnType<typeof hermesCase>;
 beforeEach(() => {
@@ -210,11 +210,11 @@ describe("Hermes files and skills", () => {
         )
         .map((entry) => entry.reason),
     ).toEqual([
-      "Authenticate anthropic in Aurotrone after migration.",
-      "Authenticate nous in Aurotrone after migration.",
-      "Authenticate qwen with an API key after migration: aurotrone onboard --auth-choice qwen-api-key.",
-      "Authenticate minimax-portal in Aurotrone after migration.",
-      "Authenticate xai in Aurotrone after migration.",
+      "Authenticate anthropic in Max after migration.",
+      "Authenticate nous in Max after migration.",
+      "Authenticate qwen with an API key after migration: max onboard --auth-choice qwen-api-key.",
+      "Authenticate minimax-portal in Max after migration.",
+      "Authenticate xai in Max after migration.",
     ]);
   });
 

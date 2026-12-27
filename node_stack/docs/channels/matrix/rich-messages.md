@@ -7,13 +7,13 @@ title: "Matrix rich messages and approvals"
 sidebarTitle: "Rich messages"
 ---
 
-Structured content Aurotrone attaches to Matrix events, and the approval prompts built on it.
+Structured content Max attaches to Matrix events, and the approval prompts built on it.
 
 ## Reply controls and presentations
 
 Buttons and selection lists in agent replies include readable fallback text and
-structured content under `com.aurotrone.presentation`. Stock Matrix clients show
-the text; Aurotrone-aware clients can render the structured controls. Replies that
+structured content under `com.max.presentation`. Stock Matrix clients show
+the text; Max-aware clients can render the structured controls. Replies that
 contain only controls still produce a room message.
 
 For replies with multiple attachments, the first event carries the controls.
@@ -22,9 +22,9 @@ be rendered natively, an authored text fallback is preserved.
 
 ## Approval metadata
 
-Matrix native approval prompts are normal `m.room.message` events with Aurotrone-specific content under the `com.aurotrone.approval` key. Stock clients still render the text body; Aurotrone-aware clients can read the structured approval id, kind, state, decisions, and exec/plugin details.
+Matrix native approval prompts are normal `m.room.message` events with Max-specific content under the `com.max.approval` key. Stock clients still render the text body; Max-aware clients can read the structured approval id, kind, state, decisions, and exec/plugin details.
 
-When a prompt is too long for one Matrix event, Aurotrone chunks the visible text and attaches `com.aurotrone.approval` to the first chunk only. Allow/deny reactions bind to that first event, so long prompts keep the same approval target as single-event prompts.
+When a prompt is too long for one Matrix event, Max chunks the visible text and attaches `com.max.approval` to the first chunk only. Allow/deny reactions bind to that first event, so long prompts keep the same approval target as single-event prompts.
 
 ### Self-hosted push rules for quiet finalized previews
 

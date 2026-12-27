@@ -17,14 +17,14 @@ import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/ses
 import type { ReplyToolAuthorityOverlay } from "../../sessions/session-controller.contracts.js";
 import { getCurrentSessionControllerOwner } from "../../sessions/session-controller.lifecycle.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db-lifecycle.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { captureClientVoiceSessionSource } from "../../talk/client-voice-session-source.js";
 import { readVoiceSessionRecord } from "../../talk/client-voice-session-store.js";
 import { createOrResumeClientVoiceSession } from "../../talk/client-voice-session.js";
 import { clientVoiceSessionTesting } from "../../talk/client-voice-session.test-support.js";
 import { setTestEnvValue } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 
 const { coreParams, deferred, mocks } = await vi.hoisted(
@@ -242,7 +242,7 @@ describe("Talk client agent consult admission", () => {
   it.each(["runOwnedArgs", "runPrompt"] as const)(
     "steers and claims the registered owner through %s",
     async (entrypoint) =>
-      withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      withMaxTestState({ scenario: "minimal" }, async (state) => {
         const scope = {
           agentId: "researcher",
           sessionKey: "agent:researcher:talk",
@@ -635,7 +635,7 @@ describe("Talk client agent consult admission", () => {
   it.each(["state-switch", "file-replaced"] as const)(
     "keeps browser consult on its published physical source (%s)",
     async (change) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
         const target = {
           agentId: "researcher",
           sessionKey: "main",
@@ -643,14 +643,14 @@ describe("Talk client agent consult admission", () => {
           origin: "client" as const,
         };
         const originalEnv = { ...process.env };
-        const sourcePath = resolveAurotroneAgentSqlitePath(target);
+        const sourcePath = resolveMaxAgentSqlitePath(target);
         const otherState = path.join(path.dirname(sourcePath), "other-state");
         await createOrResumeClientVoiceSession(target);
         const source = captureClientVoiceSessionSource(target.agentId);
         if (change === "state-switch") {
-          setTestEnvValue("AUROTRONE_STATE_DIR", otherState);
+          setTestEnvValue("MAX_STATE_DIR", otherState);
           await createOrResumeClientVoiceSession(target);
-          setTestEnvValue("AUROTRONE_STATE_DIR", state.stateDir);
+          setTestEnvValue("MAX_STATE_DIR", state.stateDir);
         }
         const ready = gate();
         let published = false;
@@ -665,7 +665,7 @@ describe("Talk client agent consult admission", () => {
         });
         mockConsult(async (params) => {
           if (change === "state-switch") {
-            setTestEnvValue("AUROTRONE_STATE_DIR", otherState);
+            setTestEnvValue("MAX_STATE_DIR", otherState);
           }
           await announce(params, 1);
           await params.agentRuntime.runEmbeddedAgent(coreParams);
@@ -678,7 +678,7 @@ describe("Talk client agent consult admission", () => {
         try {
           expect(mocks.consultRealtimeVoiceAgent).not.toHaveBeenCalled();
           if (change === "file-replaced") {
-            await closeAurotroneAgentDatabasesAsync(state.stateDir);
+            await closeMaxAgentDatabasesAsync(state.stateDir);
             renameSync(sourcePath, `${sourcePath}.original`);
             copyFileSync(`${sourcePath}.original`, sourcePath);
           }
@@ -699,7 +699,7 @@ describe("Talk client agent consult admission", () => {
         } finally {
           ready.resolve();
           await running.catch(() => undefined);
-          setTestEnvValue("AUROTRONE_STATE_DIR", state.stateDir);
+          setTestEnvValue("MAX_STATE_DIR", state.stateDir);
           clientVoiceSessionTesting.reset();
           await cleanupSessionStateForTest({ stateDir: otherState });
         }

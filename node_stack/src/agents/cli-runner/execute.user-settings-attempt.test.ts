@@ -15,7 +15,7 @@ async function runWithUserSettingsAttempt(
   variant: "ordinary" | "restricted" | "isolated",
   signal: AbortSignal,
 ) {
-  const root = tempDirs.make("aurotrone-cli-user-settings-");
+  const root = tempDirs.make("max-cli-user-settings-");
   await fs.writeFile(
     path.join(root, "package.json"),
     JSON.stringify({ name: "@fixture/user-settings-cli", version: "0.60.0" }),

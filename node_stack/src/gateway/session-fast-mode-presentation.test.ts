@@ -8,7 +8,7 @@ import { projectModelFastModeCatalog } from "./session-fast-mode-presentation.js
 it("projects startup and decision catalog tiers per recipient without rewriting cached facts", () => {
   const legacy: GatewayClient = {
     connect: gatewayConnect(["operator.read"], {
-      id: "aurotrone-ios",
+      id: "max-ios",
       version: "2026.9.6",
       platform: "ios",
       mode: "ui",
@@ -52,7 +52,7 @@ it("retains catalog rows and runtime choices that need no legacy speed conversio
     name: "Ordinary",
     effectiveFastMode: "auto",
     runtimeChoices: [
-      { agentRuntime: { id: "aurotrone", source: "model" }, effectiveFastMode: true },
+      { agentRuntime: { id: "max", source: "model" }, effectiveFastMode: true },
     ],
   };
   const changed: ModelChoice = { ...unchanged, id: "fast", effectiveFastMode: "ultrafast" };

@@ -17,9 +17,9 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 const installerWrapper = (root: string) =>
   `#!/usr/bin/env bash\nset -euo pipefail\nexec /usr/bin/node ${root.replaceAll(" ", "\\ ")}/dist/entry.js "$@"\n`;
 async function fixture(platform: NodeJS.Platform = "linux") {
-  const base = dirs.make("aurotrone-wrapper-");
+  const base = dirs.make("max-wrapper-");
   const root = platform === "win32" ? "C:\\old checkout" : path.join(base, "old checkout");
-  const wrapper = path.join(base, platform === "win32" ? "aurotrone.cmd" : "aurotrone");
+  const wrapper = path.join(base, platform === "win32" ? "max.cmd" : "max");
   const original =
     platform === "win32"
       ? `@echo off\r\nnode "${path.win32.join(root, "dist", "entry.js")}" %*\r\n`
@@ -33,7 +33,7 @@ async function fixture(platform: NodeJS.Platform = "linux") {
 
 it("keeps a historical Git update's installer command on the shared release launcher", async () => {
   const { base, root, wrapper } = await fixture(process.platform);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(base, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(base, "state"));
   vi.stubEnv("PATH", base);
   const slot = gitReleaseSlot(resolveGitReleasePrefix());
   using _ = vi.spyOn(gitReleaseRunner, "updateGitRelease").mockResolvedValue({
@@ -60,7 +60,7 @@ it("keeps a historical Git update's installer command on the shared release laun
       inspectGitTarget: async () => {},
     });
     expect(await fs.readFile(wrapper, "utf8")).toContain(
-      path.join(resolveGitReleasePrefix(), "aurotrone-launcher.mjs"),
+      path.join(resolveGitReleasePrefix(), "max-launcher.mjs"),
     );
   } finally {
     globalInstallMock.mockRestore();
@@ -155,8 +155,8 @@ describe("retireStandaloneGitWrapper", () => {
   });
   it("removes only the installer wrapper for the previous checkout", async () => {
     const { base: home, root: oldRoot, wrapper, retire } = await fixture();
-    const unrelatedWrapper = path.join(home, "earlier", "aurotrone");
-    const secondWrapper = path.join(home, "legacy", "bin", "aurotrone");
+    const unrelatedWrapper = path.join(home, "earlier", "max");
+    const secondWrapper = path.join(home, "legacy", "bin", "max");
     await Promise.all(
       [unrelatedWrapper, secondWrapper].map((file) =>
         fs.mkdir(path.dirname(file), { recursive: true }),
@@ -186,12 +186,12 @@ describe("retireStandaloneGitWrapper", () => {
     const { base, wrapper, write, root } = await fixture("win32");
     const installed = `@echo off\r\nnode "${root}\\dist\\\\entry.js" %*\r\n`;
     await write(installed);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(base, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(base, "state"));
     const prefix = path.win32.join(resolveGitReleasePrefix());
     const repoint = () =>
       retireStandaloneGitWrapper({
         previousRoot: root,
-        replacementRoot: path.win32.join(prefix, "aurotrone"),
+        replacementRoot: path.win32.join(prefix, "max"),
         platform: "win32",
         searchDirs: [base],
       });
@@ -199,7 +199,7 @@ describe("retireStandaloneGitWrapper", () => {
     const repointed = await fs.readFile(wrapper, "utf8");
     expect(repointed).toMatch(/^@goto run\r\n@rem x*\r\n@exit \/b %errorlevel%\r\n:run\r\n/u);
     expect(repointed).toContain(
-      `@node "${path.win32.join(prefix, "aurotrone-launcher.mjs")}" %*\r\n`,
+      `@node "${path.win32.join(prefix, "max-launcher.mjs")}" %*\r\n`,
     );
     expect(Buffer.from(repointed).subarray(Buffer.byteLength(installed)).toString()).toMatch(
       /^@exit \/b %errorlevel%\r\n/u,
@@ -213,17 +213,17 @@ describe("retireStandaloneGitWrapper", () => {
     vi.unstubAllEnvs();
   });
 
-  it("points the installer wrapper at the release launcher, so `aurotrone gateway` on PATH starts a pending release", async () => {
-    const base = dirs.make("aurotrone-wrapper-release-");
+  it("points the installer wrapper at the release launcher, so `max gateway` on PATH starts a pending release", async () => {
+    const base = dirs.make("max-wrapper-release-");
     const checkout = path.join(base, "checkout");
-    const wrapper = path.join(base, "aurotrone");
+    const wrapper = path.join(base, "max");
     await fs.writeFile(
       wrapper,
       `#!/usr/bin/env bash\nset -euo pipefail\nexec ${process.execPath} ${checkout}/dist/entry.js "$@"\n`,
       { mode: 0o755 },
     );
     const prefix = path.join(base, "state", "git-install");
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(base, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(base, "state"));
     const release = async (name: string) => {
       const { releaseRoot } = await createGitReleaseDirs(prefix);
       await fs.mkdir(path.join(releaseRoot, "dist"), { recursive: true });
@@ -269,7 +269,7 @@ describe("retireStandaloneGitWrapper", () => {
 
 describe.skipIf(process.platform === "win32")("resolveGitReleaseCheckout", () => {
   it("finds the checkout from a release worktree, as a release-driven update starts there", async () => {
-    const base = await fs.realpath(dirs.make("aurotrone-release-checkout-"));
+    const base = await fs.realpath(dirs.make("max-release-checkout-"));
     const checkout = path.join(base, "checkout");
     const git = (cwd: string, ...args: string[]) =>
       spawnSync("git", ["-C", cwd, ...args], { encoding: "utf8" });
@@ -287,7 +287,7 @@ describe.skipIf(process.platform === "win32")("resolveGitReleaseCheckout", () =>
       "-m",
       "x",
     );
-    const release = path.join(base, "state", "git-install", "releases", "r1", "aurotrone");
+    const release = path.join(base, "state", "git-install", "releases", "r1", "max");
     expect(git(checkout, "worktree", "add", "-q", "--detach", release).status).toBe(0);
 
     await expect(resolveGitReleaseCheckout(release, release, 10_000)).resolves.toBe(checkout);
@@ -303,7 +303,7 @@ describe.skipIf(process.platform === "win32")("exposeGlobalPackageThroughRelease
     await publishGitRelease({ prefix, releaseRoot, trial: false });
     const checkout = path.join(base, "checkout");
     await fs.mkdir(path.join(checkout, "dist"), { recursive: true });
-    await fs.writeFile(path.join(checkout, "aurotrone.mjs"), 'console.log("checkout");\n');
+    await fs.writeFile(path.join(checkout, "max.mjs"), 'console.log("checkout");\n');
     const globalRoot = path.join(base, "lib", "node_modules");
     await fs.mkdir(globalRoot, { recursive: true });
     return { slot: gitReleaseSlot(prefix), checkout, globalRoot };
@@ -312,9 +312,9 @@ describe.skipIf(process.platform === "win32")("exposeGlobalPackageThroughRelease
     spawnSync(process.execPath, [entry, ...args], { encoding: "utf8" }).stdout;
 
   it("replaces an npm link to the checkout without writing the checkout", async () => {
-    const base = dirs.make("aurotrone-npm-entry-");
+    const base = dirs.make("max-npm-entry-");
     const { slot, checkout, globalRoot } = await install(base);
-    const packageRoot = path.join(globalRoot, "aurotrone");
+    const packageRoot = path.join(globalRoot, "max");
     await fs.symlink(checkout, packageRoot);
 
     await expect(exposeGlobalPackageThroughRelease(packageRoot, slot, checkout)).resolves.toBe(
@@ -322,24 +322,24 @@ describe.skipIf(process.platform === "win32")("exposeGlobalPackageThroughRelease
     );
 
     expect((await fs.lstat(packageRoot)).isDirectory()).toBe(true);
-    expect(start(path.join(packageRoot, "aurotrone.mjs"), "--version")).toBe("release\n");
-    expect(await fs.readFile(path.join(checkout, "aurotrone.mjs"), "utf8")).toBe(
+    expect(start(path.join(packageRoot, "max.mjs"), "--version")).toBe("release\n");
+    expect(await fs.readFile(path.join(checkout, "max.mjs"), "utf8")).toBe(
       'console.log("checkout");\n',
     );
-    expect((await fs.readdir(globalRoot)).filter((name) => name !== "aurotrone")).toEqual([]);
+    expect((await fs.readdir(globalRoot)).filter((name) => name !== "max")).toEqual([]);
   });
 
   it("writes through a link to another directory, as a pnpm store path", async () => {
-    const base = dirs.make("aurotrone-npm-entry-");
+    const base = dirs.make("max-npm-entry-");
     const { slot, checkout, globalRoot } = await install(base);
-    const store = path.join(base, "store", "aurotrone");
+    const store = path.join(base, "store", "max");
     await fs.mkdir(store, { recursive: true });
-    const packageRoot = path.join(globalRoot, "aurotrone");
+    const packageRoot = path.join(globalRoot, "max");
     await fs.symlink(store, packageRoot);
 
     await exposeGlobalPackageThroughRelease(packageRoot, slot, checkout);
 
     expect((await fs.lstat(packageRoot)).isSymbolicLink()).toBe(true);
-    expect(start(path.join(store, "aurotrone.mjs"), "--version")).toBe("release\n");
+    expect(start(path.join(store, "max.mjs"), "--version")).toBe("release\n");
   });
 });

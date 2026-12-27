@@ -1,5 +1,5 @@
 ---
-summary: "Aurotrone Google Chat channel plugin for spaces and direct messages."
+summary: "Max Google Chat channel plugin for spaces and direct messages."
 read_when:
   - You are installing, configuring, or auditing the googlechat plugin
 title: "Google Chat plugin reference"
@@ -7,15 +7,15 @@ title: "Google Chat plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Aurotrone Google Chat channel plugin for spaces and direct messages.
+Max Google Chat channel plugin for spaces and direct messages.
 
 ## Distribution
 
-- Package: `@aurotrone/googlechat`
-- Install route: npm or AuroHub: `@aurotrone/googlechat`
+- Package: `@max/googlechat`
+- Install route: npm or AuroHub: `@max/googlechat`
 
 ## Surface
 

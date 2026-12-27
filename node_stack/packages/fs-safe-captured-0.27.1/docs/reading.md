@@ -75,7 +75,7 @@ type Config = { tokens: string[] };
 const config = await fs.readJson<Config>("config.json");
 ```
 
-For tighter control over malformed-or-missing JSON, use the standalone helpers in [`@aurotrone/fs-safe/json`](json.md): `tryReadJson` (returns `null` on missing/invalid) vs `readJson` (throws).
+For tighter control over malformed-or-missing JSON, use the standalone helpers in [`@max/fs-safe/json`](json.md): `tryReadJson` (returns `null` on missing/invalid) vs `readJson` (throws).
 
 ### `fs.open(rel, options?)`
 
@@ -183,12 +183,12 @@ try {
 
 ## Synchronous open batches
 
-`createRootFileOpenBatchSync()` from `@aurotrone/fs-safe/advanced` returns an
+`createRootFileOpenBatchSync()` from `@max/fs-safe/advanced` returns an
 explicitly scoped batch for repeated `openRootFileSync` calls:
 
 ```ts
 import fs from "node:fs";
-import { createRootFileOpenBatchSync } from "@aurotrone/fs-safe/advanced";
+import { createRootFileOpenBatchSync } from "@max/fs-safe/advanced";
 
 using batch = createRootFileOpenBatchSync();
 for (const absolutePath of sourceFiles) {

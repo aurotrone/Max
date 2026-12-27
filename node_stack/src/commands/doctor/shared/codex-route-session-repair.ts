@@ -1,6 +1,6 @@
 import fs from "node:fs";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString as normalizeString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString as normalizeString } from "@max/normalization-core/string-coerce";
 import { normalizeOptionalAgentRuntimeId } from "../../../agents/agent-runtime-id.js";
 import { resolveAgentDir, resolveAgentEffectiveModelPrimary } from "../../../agents/agent-scope.js";
 import { parseLegacyCredentialEntry } from "../../../agents/auth-profiles/legacy-flat-credential.js";
@@ -24,7 +24,7 @@ import {
   resolveConfiguredAgentDatabaseTargets,
 } from "../../../config/sessions/targets.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { readDeferredPluginMigrations } from "../../../infra/deferred-plugin-migrations.js";
 import { preserveDeferredPluginSessionSource } from "../../../infra/deferred-plugin-session-sources.js";
 import { loadJsonFileThroughSymlink } from "../../../infra/json-file.js";
@@ -38,7 +38,7 @@ import { isValidAgentHarnessSessionStoreEntry } from "../../../sessions/agent-ha
 import { isModelSelectionLocked } from "../../../sessions/model-overrides.js";
 import { createRetainedAgentDatabaseMatcher } from "../../../state/agent-deletion-discovery.js";
 import { isArtifactPreservingStateRead } from "../../../state/artifact-preserving-state-reads.js";
-import { getActiveAurotroneStateDatabaseReadSnapshotAsync } from "../../../state/aurotrone-state-db-readonly.js";
+import { getActiveMaxStateDatabaseReadSnapshotAsync } from "../../../state/max-state-db-readonly.js";
 import { resolveLegacyAuthProfilesPath } from "../../doctor-auth-legacy-paths.js";
 import {
   isOpenAICodexAuthProfileRef,
@@ -192,7 +192,7 @@ function clearStaleCodexFallbackNotice(
 
 function clearRepairedCodexSessionHarness(entry: SessionEntry): boolean {
   const harnessId = entry.agentHarnessId;
-  if (harnessId === undefined || normalizeOptionalAgentRuntimeId(harnessId) === "aurotrone") {
+  if (harnessId === undefined || normalizeOptionalAgentRuntimeId(harnessId) === "max") {
     return false;
   }
   delete entry.agentHarnessId;
@@ -393,13 +393,13 @@ function repairCodexSessionStoreRoutes(params: {
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
   (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("aurotrone.codexRouteSessionRepairTestApi")
+    Symbol.for("max.codexRouteSessionRepairTestApi")
   ] = { repairCodexSessionStoreRoutes };
 }
 
 function resolveVerifiedSessionAuthProfileIdMap(params: {
   agentId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   authProfileIdMap: ReadonlyMap<string, string> | undefined;
 }): ReadonlyMap<string, string> | undefined {
@@ -466,8 +466,8 @@ function resolveVerifiedSessionAuthProfileIdMap(params: {
 }
 
 export async function maybeRepairCodexSessionRoutes(params: {
-  cfg: AurotroneConfig;
-  retiredModelRefConfig?: Pick<AurotroneConfig, "agents" | "models">;
+  cfg: MaxConfig;
+  retiredModelRefConfig?: Pick<MaxConfig, "agents" | "models">;
   modelReplacements?: readonly import("./model-replacement.js").DoctorModelReplacement[];
   env?: NodeJS.ProcessEnv;
   shouldRepair: boolean;
@@ -484,7 +484,7 @@ export async function maybeRepairCodexSessionRoutes(params: {
   const shouldRepair = params.shouldRepair || authProfileOnly;
   const warnings: string[] = [];
   let requiresFullDoctor = false;
-  await getActiveAurotroneStateDatabaseReadSnapshotAsync({ env });
+  await getActiveMaxStateDatabaseReadSnapshotAsync({ env });
   await prepareProviderModelPolicySurfaces();
   const pending = readDeferredPluginMigrations({ env });
   const isRetained = createRetainedAgentDatabaseMatcher(env, () =>
@@ -632,7 +632,7 @@ export async function maybeRepairCodexSessionRoutes(params: {
               [
                 "- Legacy session bindings or retired session model route state detected.",
                 `- Affected sessions: ${stale.length}.`,
-                "- Run `aurotrone doctor --fix` to migrate legacy bindings and stale session model/provider pins across all agent session stores.",
+                "- Run `max doctor --fix` to migrate legacy bindings and stale session model/provider pins across all agent session stores.",
               ].join("\n"),
             ]
           : []),

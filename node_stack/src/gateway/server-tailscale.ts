@@ -82,9 +82,9 @@ export async function startGatewayTailscaleExposure(params: {
     if (preservedFunnel) {
       params.logTailscale.warn(
         `external Tailscale Funnel for port ${params.port} remains active only for plugin-authenticated webhook routes; Gateway-authenticated routes reject its unattributable ingress. ` +
-          "First configure a durable gateway password (gateway.auth.password or AUROTRONE_GATEWAY_PASSWORD) and set gateway.auth.mode=password, " +
-          "then run `aurotrone config set gateway.tailscale.mode funnel` and `aurotrone config unset gateway.tailscale.preserveFunnel`; " +
-          "see https://docs.aurotrone.ai/gateway/tailscale#public-internet-funnel-%2B-shared-password",
+          "First configure a durable gateway password (gateway.auth.password or MAX_GATEWAY_PASSWORD) and set gateway.auth.mode=password, " +
+          "then run `max config set gateway.tailscale.mode funnel` and `max config unset gateway.tailscale.preserveFunnel`; " +
+          "see https://docs.max.ai/gateway/tailscale#public-internet-funnel-%2B-shared-password",
       );
       return null;
     }

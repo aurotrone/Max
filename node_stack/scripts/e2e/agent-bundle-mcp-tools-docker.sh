@@ -8,11 +8,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
-SOURCE_ROOT="${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
-aurotrone_resolve_frozen_agent_bundle_mcp_contract "$SOURCE_ROOT" || exit $?
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-agent-bundle-mcp-tools-e2e" AUROTRONE_IMAGE)"
-CONTAINER_NAME="aurotrone-agent-bundle-mcp-tools-e2e-$$"
-RUN_LOG="$(mktemp -t aurotrone-agent-bundle-mcp-tools-log.XXXXXX)"
+SOURCE_ROOT="${MAX_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
+max_resolve_frozen_agent_bundle_mcp_contract "$SOURCE_ROOT" || exit $?
+IMAGE_NAME="$(docker_e2e_resolve_image "max-agent-bundle-mcp-tools-e2e" MAX_IMAGE)"
+CONTAINER_NAME="max-agent-bundle-mcp-tools-e2e-$$"
+RUN_LOG="$(mktemp -t max-agent-bundle-mcp-tools-log.XXXXXX)"
 LEGACY_CLIENT_SOURCE_ROOT=""
 
 cleanup() {
@@ -21,14 +21,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
-CLIENT_PATH="$AUROTRONE_FROZEN_TARGET_AGENT_BUNDLE_MCP_CLIENT_PATH"
+CLIENT_PATH="$MAX_FROZEN_TARGET_AGENT_BUNDLE_MCP_CLIENT_PATH"
 CLIENT_MOUNT_ARGS=()
-if [ "$AUROTRONE_FROZEN_TARGET_AGENT_BUNDLE_MCP_MODE" = "legacy" ]; then
+if [ "$MAX_FROZEN_TARGET_AGENT_BUNDLE_MCP_MODE" = "legacy" ]; then
 
-  LEGACY_CLIENT_SOURCE_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-frozen-agent-bundle-mcp-tools.XXXXXX")"
+  LEGACY_CLIENT_SOURCE_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/max-frozen-agent-bundle-mcp-tools.XXXXXX")"
 
 
-  GIT_NO_LAZY_FETCH=1 GIT_NO_REPLACE_OBJECTS=1 git -C "$SOURCE_ROOT" archive "$AUROTRONE_SELECTED_SHA" -- \
+  GIT_NO_LAZY_FETCH=1 GIT_NO_REPLACE_OBJECTS=1 git -C "$SOURCE_ROOT" archive "$MAX_SELECTED_SHA" -- \
     package.json \
     scripts/e2e/lib/temp-state-dir.ts \
     "$CLIENT_PATH" |
@@ -40,13 +40,13 @@ if [ "$AUROTRONE_FROZEN_TARGET_AGENT_BUNDLE_MCP_MODE" = "legacy" ]; then
     fi
 
     if ! GIT_NO_LAZY_FETCH=1 GIT_NO_REPLACE_OBJECTS=1 git -C "$SOURCE_ROOT" \
-      cat-file blob "$AUROTRONE_SELECTED_SHA:$required_path" |
+      cat-file blob "$MAX_SELECTED_SHA:$required_path" |
       cmp -s - "$LEGACY_CLIENT_SOURCE_ROOT/$required_path"; then
       echo "staged bundle input differs from selected source: $required_path" >&2
       exit 2
     fi
   done
-  LEGACY_CLIENT_ROOT="/tmp/aurotrone-frozen-agent-bundle-mcp-tools"
+  LEGACY_CLIENT_ROOT="/tmp/max-frozen-agent-bundle-mcp-tools"
   CLIENT_PATH="$LEGACY_CLIENT_ROOT/$CLIENT_PATH"
   ln -s /app/dist "$LEGACY_CLIENT_SOURCE_ROOT/dist"
   ln -s /app/node_modules "$LEGACY_CLIENT_SOURCE_ROOT/node_modules"
@@ -58,26 +58,26 @@ if [ "$AUROTRONE_FROZEN_TARGET_AGENT_BUNDLE_MCP_MODE" = "legacy" ]; then
 fi
 
 docker_e2e_build_or_reuse "$IMAGE_NAME" agent-bundle-mcp-tools
-AUROTRONE_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 agent-bundle-mcp-tools empty)"
+MAX_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 agent-bundle-mcp-tools empty)"
 
-echo "Running in-container Aurotrone bundle MCP tool availability smoke..."
+echo "Running in-container Max bundle MCP tool availability smoke..."
 
 set +e
 docker_e2e_run_with_harness \
   --name "$CONTAINER_NAME" \
-  -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64" \
+  -e "MAX_TEST_STATE_SCRIPT_B64=$MAX_TEST_STATE_SCRIPT_B64" \
   ${CLIENT_MOUNT_ARGS[@]+"${CLIENT_MOUNT_ARGS[@]}"} \
   "$IMAGE_NAME" \
   bash -lc "set -euo pipefail
-    source scripts/lib/aurotrone-e2e-instance.sh
-    aurotrone_e2e_eval_test_state_from_b64 \"\${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}\"
+    source scripts/lib/max-e2e-instance.sh
+    max_e2e_eval_test_state_from_b64 \"\${MAX_TEST_STATE_SCRIPT_B64:?missing MAX_TEST_STATE_SCRIPT_B64}\"
     tsx $CLIENT_PATH
   " >"$RUN_LOG" 2>&1
 status=${PIPESTATUS[0]}
 set -e
 
 if [ "$status" -ne 0 ]; then
-  echo "Docker Aurotrone bundle MCP tool availability smoke failed"
+  echo "Docker Max bundle MCP tool availability smoke failed"
   docker_e2e_print_log "$RUN_LOG"
   exit "$status"
 fi

@@ -1,6 +1,6 @@
-## Aurotrone Android App
+## Max Android App
 
-Aurotrone Android is the officially released Google Play app. It connects to an Aurotrone Gateway as a companion node for chat, voice, approvals, screen, and device-aware automation.
+Max Android is the officially released Google Play app. It connects to an Max Gateway as a companion node for chat, voice, approvals, screen, and device-aware automation.
 
 ### App features
 
@@ -15,9 +15,9 @@ Aurotrone Android is the officially released Google Play app. It connects to an 
 - Configure foreground on-device Voice Wake and Gateway-synced wake words in **Settings → Voice**.
 - During Talk, use the separate microphone button to mute or unmute your input without ending the call, canceling submitted work, or stopping reply audio. The muted state is visible and announced to accessibility services. Realtime mute sends silence while keeping the recording session open, so Android's microphone indicator may remain visible. Native Talk finishes already-recognized words before pausing recognition. Mute is retained across Talk restarts within the app process until you unmute; standalone push-to-talk remains available after ending Talk.
 - Talk setup and startup failures stay visible in a dismissible Chat dialog. If the message reports a missing provider or invalid credentials, configure the Talk provider on the Gateway before trying again.
-- Use **Settings → Aurotrone** for guided Gateway setup and repair. New replies stay visible at the end of the conversation; scrolling back preserves your reading position until you return or tap **Jump to latest**.
+- Use **Settings → Max** for guided Gateway setup and repair. New replies stay visible at the end of the conversation; scrolling back preserves your reading position until you return or tap **Jump to latest**.
 - Setup offers optional notifications, microphone, camera, and location access; other permissions are under **Additional features**. **Request all** asks for the available runtime permissions without enabling the camera or location features; Android handles consent through its system prompts. Notification access stays separate under **Special access**. Continue without granting access, or enable phone capabilities individually or later in Settings. Blocked individual setup requests offer Android Settings. Biometric locking, Gateway/chat notifications, and authenticated background presence are supported.
-- SMS is available only in third-party builds on supported telephony devices. Setup distinguishes partial read/send access. Android Settings can recover user denial, but installer or device-policy restrictions may leave SMS unavailable; Aurotrone cannot override them. Returning from Settings rereads the actual grants without restarting Gateway setup.
+- SMS is available only in third-party builds on supported telephony devices. Setup distinguishes partial read/send access. Android Settings can recover user denial, but installer or device-policy restrictions may leave SMS unavailable; Max cannot override them. Returning from Settings rereads the actual grants without restarting Gateway setup.
 - View the phone's memory and disk meters on the Control UI Devices page. Connected Android nodes report host resource stats immediately and every 60 seconds; disk meters require an available storage sample and a Gateway that supports host stats.
 - Manage installed skills and Gateway-verified AuroHub releases, and inspect or edit automations with the required Gateway access.
 - Use the Wear OS companion for sessions, replies, aborts, and realtime Talk through the paired phone without storing Gateway credentials on the watch.
@@ -33,13 +33,13 @@ The destination must use HTTPS with a certificate trusted by Android and a
 matching hostname. Existing certificate pins remain enforced, and authenticated
 requests never follow redirects. The reverse proxy must authenticate Basic and
 forward the separate Gateway authentication header. See
-[HTTP authentication behind a proxy](https://docs.aurotrone.ai/gateway/config-gateway#http-authentication-behind-a-proxy).
+[HTTP authentication behind a proxy](https://docs.max.ai/gateway/config-gateway#http-authentication-behind-a-proxy).
 
 Newer Gateways advertise support for independent HTTP credentials. Android then
 retains the proxy login while authenticating image and source-preview requests
 to the Gateway. Older Gateways keep their existing behavior. If chat connects
 but images fail, update the Gateway and check that the proxy forwards
-`X-Aurotrone-Gateway-Authorization` unchanged on every Gateway-owned route.
+`X-Max-Gateway-Authorization` unchanged on every Gateway-owned route.
 
 Once connected or paired, the proxy username is locked. Password changes and
 **Remove** preserve Gateway pairing; changing usernames requires **Forget Gateway**
@@ -49,9 +49,9 @@ not the phone identity, server-side pairing, or server history.
 Basic login does not establish Gateway user identity or isolate users. Named
 operator roles also require trusted identity forwarding on WebSocket upgrades.
 If onboarding asks for an authenticated setup code, generate it with
-`aurotrone qr --url` using that proxy's `wss://` address. Browser-only SSO does not
+`max qr --url` using that proxy's `wss://` address. Browser-only SSO does not
 authenticate the Android app. Mutually untrusted users need separate, isolated
-Gateways; see the [Gateway trust model](https://docs.aurotrone.ai/gateway/security/trust-model#scope-one-trust-boundary-per-gateway).
+Gateways; see the [Gateway trust model](https://docs.max.ai/gateway/security/trust-model#scope-one-trust-boundary-per-gateway).
 
 Failed credential writes preserve the saved login and Gateway authentication.
 Cancel discards the draft; changing accounts requires successful local cleanup.
@@ -328,8 +328,8 @@ shared runtime and build contract.
 Repository-backed debug Gradle invocations, including `pnpm android:run` and
 `pnpm android:screenshots`, stamp the full checkout commit and capture one UTC
 build timestamp shared by every debug variant in that invocation. Release
-tasks still require explicit `aurotroneBuildCommit` and
-`aurotroneBuildTimestamp` properties so signed artifacts remain reproducible.
+tasks still require explicit `maxBuildCommit` and
+`maxBuildTimestamp` properties so signed artifacts remain reproducible.
 
 Android Play releases calculate their version from the root `package.json` and
 live store state. Local builds derive their default version from the root
@@ -380,8 +380,8 @@ pnpm android:screenshots
 ```
 
 The screenshot script captures both form factors with retained
-`Aurotrone_Screenshots_API36` (Pixel 2) and
-`Aurotrone_Wear_Screenshots_API34` (Wear OS Large Round) AVDs. It creates a
+`Max_Screenshots_API36` (Pixel 2) and
+`Max_Wear_Screenshots_API34` (Wear OS Large Round) AVDs. It creates a
 missing AVD, boots it headlessly, waits for Android to finish booting, disables
 animations, captures the screenshots, then shuts down the emulator it started.
 Install the API 36 Google APIs and API 34 Wear OS system images in the local
@@ -409,17 +409,17 @@ seven days. This operation uses debug apps and does not access signing or store
 credentials.
 
 For local branch-switching proof, launch a debug build with the intent extras
-`aurotrone.screenshotMode=true` and `aurotrone.screenshotScene=branches`. This Chat
+`max.screenshotMode=true` and `max.screenshotScene=branches`. This Chat
 scene has 12 local branch alternatives and no active run. Switching updates the
 selected branch and transcript only in fixture memory, never on a live Gateway.
 Start a fresh app process before choosing a scene; restarting only the Activity
 reuses the process runtime. Same-scene re-entry retains the selected branch.
 
-For sidebar attention proof, use `aurotrone.screenshotScene=attention`. The native drawer contains inactive sessions with multiple questions and execution, plugin, and Gateway-settings approvals. Tap or keyboard-focus an attention icon to inspect the oldest request. The `attention-expiry` scene uses successive short deadlines to exercise live removal without another Gateway event. These fixtures use the normal request parsers and lifecycle owners with synthetic in-memory responses; start a fresh app process between scenes.
+For sidebar attention proof, use `max.screenshotScene=attention`. The native drawer contains inactive sessions with multiple questions and execution, plugin, and Gateway-settings approvals. Tap or keyboard-focus an attention icon to inspect the oldest request. The `attention-expiry` scene uses successive short deadlines to exercise live removal without another Gateway event. These fixtures use the normal request parsers and lifecycle owners with synthetic in-memory responses; start a fresh app process between scenes.
 
 For session snooze proof, run `pnpm android:screenshots --snooze-proof before` before adding the feature, then `pnpm android:screenshots --snooze-proof after`. The synthetic `snooze` scene supplies one active and one snoozed session through the production list parser. The capture steps open Threads and both row menus, saving PNGs under `.artifacts/android-snooze-proof/before/` and `after/`. This mode requires no existing ADB devices, starts and stops its own phone emulator, and leaves store screenshots unchanged.
 
-For completed-work proof, use `aurotrone.screenshotScene=completed-work`,
+For completed-work proof, use `max.screenshotScene=completed-work`,
 `active-work`, or `work-boundaries`. These scenes use the same Chat screen with
 synthetic history in a node-owned app conversation. They cover disclosure
 expansion, active work, attachments, and failed tools without a live Gateway.
@@ -427,10 +427,10 @@ Start a fresh app process between scenes.
 
 `pnpm android:release:archive` builds signed release artifacts into `apps/android/build/release-artifacts/` and writes `.sha256` checksum files:
 
-- Play build: `aurotrone-<version>-play-release.aab`
-- Wear build: `aurotrone-<version>-wear-release.aab`
-- Universal third-party build: `aurotrone-<version>-third-party-release.apk`
-- ABI-specific third-party builds: `aurotrone-<version>-third-party-release-<abi>.apk`,
+- Play build: `max-<version>-play-release.aab`
+- Wear build: `max-<version>-wear-release.aab`
+- Universal third-party build: `max-<version>-third-party-release.apk`
+- ABI-specific third-party builds: `max-<version>-third-party-release-<abi>.apk`,
   where `<abi>` is `armeabi-v7a`, `arm64-v8a`, `x86`, or `x86_64`.
 
 Each APK is independently installable and uses the same application ID, version,
@@ -441,7 +441,7 @@ APK. Play and Wear bundles keep their existing Google Play delivery settings.
 
 Current Android releases are independent of Gateway releases. Without a legacy Android version manifest, Gateway publication skips Android. The **Android APK Artifact Publish** workflow at `.github/workflows/android-release.yml` remains available for APK builds and legacy release recovery, with its existing exact-source qualification, protected approval, signing, and verification requirements. APK builds use runtime defaults from the root package version when no legacy manifest exists.
 
-The protected `android-release` environment supplies `MATCH_PASSWORD`; the repository's read-only GitHub App token checks out encrypted material from `aurotrone/apps-signing`. The workflow builds the exact release tag, refuses to replace different existing bytes, and re-downloads the APK for checksum, certificate, and provenance verification.
+The protected `android-release` environment supplies `MATCH_PASSWORD`; the repository's read-only GitHub App token checks out encrypted material from `max/apps-signing`. The workflow builds the exact release tag, refuses to replace different existing bytes, and re-downloads the APK for checksum, certificate, and provenance verification.
 
 `pnpm android:release:archive` is for local archive validation only. It is not a
 fallback upload path after `pnpm android:release:upload` fails.
@@ -467,9 +467,9 @@ Prefer `pnpm android:release:archive`, which stamps and validates the full Git c
 cd apps/android
 commit="$(git -C ../.. rev-parse HEAD)"
 built_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-./gradlew -PaurotroneBuildCommit="$commit" -PaurotroneBuildTimestamp="$built_at" :app:bundlePlayRelease
-./gradlew -PaurotroneBuildCommit="$commit" -PaurotroneBuildTimestamp="$built_at" :wear:bundleRelease
-./gradlew -PaurotroneBuildCommit="$commit" -PaurotroneBuildTimestamp="$built_at" :app:bundleThirdPartyRelease
+./gradlew -PmaxBuildCommit="$commit" -PmaxBuildTimestamp="$built_at" :app:bundlePlayRelease
+./gradlew -PmaxBuildCommit="$commit" -PmaxBuildTimestamp="$built_at" :wear:bundleRelease
+./gradlew -PmaxBuildCommit="$commit" -PmaxBuildTimestamp="$built_at" :app:bundleThirdPartyRelease
 ```
 
 ## Kotlin Lint + Format
@@ -556,7 +556,7 @@ Use `adb reverse` so Android `localhost:18789` tunnels to your laptop `localhost
 Terminal A (gateway):
 
 ```bash
-pnpm aurotrone gateway --port 18789 --verbose
+pnpm max gateway --port 18789 --verbose
 ```
 
 Terminal B (USB tunnel):
@@ -584,7 +584,7 @@ This app is native Kotlin + Jetpack Compose.
 1. Start the gateway (on your main machine):
 
 ```bash
-pnpm aurotrone gateway --port 18789 --verbose
+pnpm max gateway --port 18789 --verbose
 ```
 
 2. In the Android app:
@@ -597,15 +597,15 @@ Gateway credentials and setup codes are masked and accept paste. The app request
 3. Approve pairing (on the gateway machine):
 
 ```bash
-aurotrone devices list
-aurotrone devices approve <requestId>
+max devices list
+max devices approve <requestId>
 ```
 
 More details: `docs/platforms/android.md`.
 
 If the gateway cannot be reached, the app keeps the connection error visible during automatic retries.
 For an address that may use Tailscale, **Set up Tailscale** opens the Android installation guide.
-Open Tailscale and connect to the gateway's tailnet. Check that the gateway computer is online and Aurotrone is running, then retry.
+Open Tailscale and connect to the gateway's tailnet. Check that the gateway computer is online and Max is running, then retry.
 This advice does not verify Tailscale's connection state or change certificate trust.
 If an earlier network request is still stopping, the app waits for it before starting another request.
 
@@ -637,7 +637,7 @@ Why these matter:
 - The Play build removes these behind the `play` flavor.
 - Photo library access is also removed from the Play build. Use third-party builds for `photos.latest`.
 
-Current Aurotrone Android implication:
+Current Max Android implication:
 
 - APK / sideload build can keep SMS, Call Log, and recent-photo features.
 - Google Play build excludes SMS send/search, Call Log search, and recent-photo access unless the product is intentionally positioned and approved under the relevant policy exception.
@@ -746,16 +746,16 @@ This suite assumes setup is already done manually. It does **not** install/run/p
 Pre-req checklist:
 
 1. Gateway is running and reachable from the Android app.
-2. Android app is connected to that gateway and `aurotrone nodes status` shows it as paired + connected.
+2. Android app is connected to that gateway and `max nodes status` shows it as paired + connected.
 3. App stays unlocked and in foreground for the whole run.
 4. Grant runtime permissions for capabilities you expect to pass (camera/mic/location/notification listener/location, etc.).
 5. No interactive system dialogs should be pending before test start.
 6. Local operator test client pairing is approved. If first run fails with `pairing required`, preview the latest pending request, approve the printed request ID, then rerun:
 
 ```bash
-aurotrone devices list
-aurotrone devices approve --latest   # preview only; copy the requestId from output
-aurotrone devices approve <requestId>
+max devices list
+max devices approve --latest   # preview only; copy the requestId from output
+max devices approve <requestId>
 ```
 
 Run:
@@ -766,10 +766,10 @@ pnpm android:test:integration
 
 Optional overrides:
 
-- `AUROTRONE_ANDROID_GATEWAY_URL=ws://...` (default: from your local Aurotrone config)
-- `AUROTRONE_ANDROID_GATEWAY_TOKEN=...`
-- `AUROTRONE_ANDROID_GATEWAY_PASSWORD=...`
-- `AUROTRONE_ANDROID_NODE_ID=...` or `AUROTRONE_ANDROID_NODE_NAME=...`
+- `MAX_ANDROID_GATEWAY_URL=ws://...` (default: from your local Max config)
+- `MAX_ANDROID_GATEWAY_TOKEN=...`
+- `MAX_ANDROID_GATEWAY_PASSWORD=...`
+- `MAX_ANDROID_NODE_ID=...` or `MAX_ANDROID_NODE_NAME=...`
 
 What it does:
 
@@ -783,8 +783,8 @@ What it does:
 Common failure quick-fixes:
 
 - `pairing required` before tests start:
-  - list pending requests (`aurotrone devices list`), then approve with the exact ID (`aurotrone devices approve <requestId>`) and rerun.
+  - list pending requests (`max devices list`), then approve with the exact ID (`max devices approve <requestId>`) and rerun.
 
 ## Contributions
 
-Maintainer: @obviyus. For official Aurotrone support, visit [community.aurotrone.ai](https://community.aurotrone.ai/). For reproducible bugs, use the [issue chooser](https://github.com/aurotrone/aurotrone/issues/new/choose). For contribution coordination, reach out on Discord.
+Maintainer: @obviyus. For official Max support, visit [community.max.ai](https://community.max.ai/). For reproducible bugs, use the [issue chooser](https://github.com/max/Max/issues/new/choose). For contribution coordination, reach out on Discord.

@@ -12,7 +12,7 @@ import {
   attachRuntimeConfigWriteApplication,
   createRuntimeConfigWriteApplication,
 } from "../../config/runtime-write-application.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { applyPrimaryModel } from "../../plugins/provider-model-primary.js";
 import { captureGatewayRootWorkAdmissionContinuationScope } from "../../process/gateway-work-admission.js";
 import type { RuntimeEnv } from "../../runtime.js";
@@ -20,9 +20,9 @@ import { ProviderAuthConfigApplyError } from "../../shared/provider-auth-result.
 import { resolveModelsTargetAgent, updateConfig } from "./shared.js";
 
 export function applyProviderLoginDefaultModel(
-  config: AurotroneConfig,
+  config: MaxConfig,
   model: string,
-): AurotroneConfig {
+): MaxConfig {
   const next = applyPrimaryModel(config, model);
   if (
     resolveConfiguredModelPolicyAllow({ cfg: config }).configPath ===
@@ -35,9 +35,9 @@ export function applyProviderLoginDefaultModel(
   return next;
 }
 
-export function withoutProviderModelPolicy<T extends Pick<Partial<AurotroneConfig>, "agents">>(
+export function withoutProviderModelPolicy<T extends Pick<Partial<MaxConfig>, "agents">>(
   patch: T,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): T {
   const connection = structuredClone(patch);
   if (connection.agents?.defaults) {
@@ -55,7 +55,7 @@ export function withoutProviderModelPolicy<T extends Pick<Partial<AurotroneConfi
   return connection;
 }
 
-function policyNamesProvider(config: AurotroneConfig, agentId: string, provider: string): boolean {
+function policyNamesProvider(config: MaxConfig, agentId: string, provider: string): boolean {
   const { allowedKeys } = createModelVisibilityPolicy({
     cfg: config,
     catalog: [],
@@ -66,7 +66,7 @@ function policyNamesProvider(config: AurotroneConfig, agentId: string, provider:
 }
 
 export function allowProviderModelsInConfig(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
   providerId: string,
 ): string | undefined {
@@ -103,7 +103,7 @@ export type ProviderModelAccess = { message: string; applied: boolean };
 
 export async function allowLoginProviderModels(
   params: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     runtime: RuntimeEnv;
     signal?: AbortSignal;
     assertCurrent?: () => void;
@@ -140,7 +140,7 @@ export async function allowLoginProviderModels(
     const applied = application.claimed && (await application.result) === "applied";
     const message = applied
       ? notice
-      : `${notice} Aurotrone has not confirmed it is active. Open Settings and select Apply changes.`;
+      : `${notice} Max has not confirmed it is active. Open Settings and select Apply changes.`;
     logConfigUpdated(params.runtime);
     params.runtime.log(message);
     return { message, applied };

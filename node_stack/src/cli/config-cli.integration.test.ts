@@ -76,7 +76,7 @@ async function getError(field: string, json: boolean): Promise<string> {
 
 describe("config cli integration", () => {
   it.each(["restore", "empty external replacement"])(
-    "aurotrone config set reports owned root removal with %s",
+    "max config set reports owned root removal with %s",
     async (recovery) => {
       const raw = includeConfig("logging.json");
       await withConfig(raw, async ({ configPath, tempDir }) => {
@@ -114,7 +114,7 @@ describe("config cli integration", () => {
   );
 
   it.each(["root", "include"])(
-    "aurotrone config set preserves all five %s backups after five failed stages",
+    "max config set preserves all five %s backups after five failed stages",
     async (location) => {
       const includeRaw = infoLogging;
       const raw =
@@ -152,7 +152,7 @@ describe("config cli integration", () => {
     },
   );
 
-  it("aurotrone config set preserves the parent mode when saving a long include filename", async () => {
+  it("max config set preserves the parent mode when saving a long include filename", async () => {
     const name = "a".repeat(230) + ".json";
     const raw = includeConfig("shared/" + name);
     await withConfig(raw, async ({ configPath, tempDir }) => {
@@ -177,7 +177,7 @@ describe("config cli integration", () => {
     { alias: "parent", outcome: "alias replacement" },
     { alias: "relative", outcome: "save" },
   ])(
-    "aurotrone config set preserves $alias include identity during fallback: $outcome",
+    "max config set preserves $alias include identity during fallback: $outcome",
     async ({ alias, outcome }) => {
       const raw = includeConfig(
         alias === "parent"
@@ -291,9 +291,9 @@ describe("config cli integration", () => {
   });
 
   it("recognizes root editor metadata before and after authored removal", async () => {
-    await withConfig('{"$schema":"https://aurotrone.ai/schema.json"}', async () => {
+    await withConfig('{"$schema":"https://max.ai/schema.json"}', async () => {
       await run("get", "$schema");
-      expect(logs.join("\n")).toContain("https://aurotrone.ai/schema.json");
+      expect(logs.join("\n")).toContain("https://max.ai/schema.json");
       await run("unset", "$schema");
       errors.length = 0;
       await reject(run("get", "$schema"));
@@ -303,16 +303,16 @@ describe("config cli integration", () => {
         await reject(run("get", field));
         expect(errors.join("\n")).toContain(`Unknown config path: ${field}.`);
       }
-      await set("$schema", "https://aurotrone.ai/schema.json");
+      await set("$schema", "https://max.ai/schema.json");
       logs.length = 0;
       await run("get", "$schema");
-      expect(logs.join("\n")).toContain("https://aurotrone.ai/schema.json");
+      expect(logs.join("\n")).toContain("https://max.ai/schema.json");
     });
   });
 
   it("points config get to the deployment source for an unset read-only setting", async () => {
-    vi.stubEnv("AUROTRONE_CONFIG_READONLY", "1");
-    vi.stubEnv("AUROTRONE_NIX_MODE", undefined);
+    vi.stubEnv("MAX_CONFIG_READONLY", "1");
+    vi.stubEnv("MAX_NIX_MODE", undefined);
     await withConfig("{}", async () => {
       const message = await getError("browser.executablePath", true);
       expect(message).toContain("external deployment source");
@@ -333,15 +333,15 @@ describe("config cli integration", () => {
         for (const json of [false, true]) {
           const message = await getError(field, json);
           expect(message).toContain(`Config path is valid but unset: ${field}.`);
-          expect(message).toContain("managed automatically by Aurotrone");
-          expect(message).not.toContain("aurotrone config set");
+          expect(message).toContain("managed automatically by Max");
+          expect(message).not.toContain("max config set");
           expect(message).not.toContain("runtime default");
         }
       }
       for (const field of ["logging.level", "meta.migrations.webhookListeners"]) {
         errors.length = 0;
         await reject(run("get", field));
-        expect(errors[0]).toContain(`aurotrone config set ${field} <value>`);
+        expect(errors[0]).toContain(`max config set ${field} <value>`);
       }
       expect(read(configPath)).toBe(original);
     });
@@ -366,12 +366,12 @@ describe("config cli integration", () => {
       expect(model).not.toHaveProperty("contextWindow");
       expect(model).not.toHaveProperty("contextTokens");
       for (const [field, prefix, remedy] of [
-        ["contextWindow", "Config path is valid but unset", "aurotrone config set"],
-        ["params.custom.nested", "Config path is valid but unset", "aurotrone config set"],
-        ["params.items[0].name", "Config path is valid but unset", "aurotrone config set"],
-        ["headers.X-Future", "Config path is valid but unset", "aurotrone config set"],
-        ["headers.X-Future.nested", "Unknown config path", "aurotrone config schema"],
-        ["notAConfigField", "Unknown config path", "aurotrone config schema"],
+        ["contextWindow", "Config path is valid but unset", "max config set"],
+        ["params.custom.nested", "Config path is valid but unset", "max config set"],
+        ["params.items[0].name", "Config path is valid but unset", "max config set"],
+        ["headers.X-Future", "Config path is valid but unset", "max config set"],
+        ["headers.X-Future.nested", "Unknown config path", "max config schema"],
+        ["notAConfigField", "Unknown config path", "max config schema"],
       ]) {
         const getterPath = `${modelPath}.${field}`;
         for (const json of [false, true]) {

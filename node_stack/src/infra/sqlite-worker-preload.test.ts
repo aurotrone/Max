@@ -7,7 +7,7 @@ const keys = [
   "NODE_OPTIONS",
   "BUN_OPTIONS",
   "BUN_RUNTIME_TRANSPILER_CACHE_PATH",
-  "AUROTRONE_TEST_SQLITE_WORKER_PRELOAD",
+  "MAX_TEST_SQLITE_WORKER_PRELOAD",
 ] as const;
 const values = () => Object.fromEntries(keys.map((key) => [key, process.env[key]]));
 let originalEnvironment: NodeJS.ProcessEnv;

@@ -1,8 +1,8 @@
 {
-  "name": "@aurotrone/imap",
+  "name": "@max/imap",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone inbound IMAP email trigger plugin",
+  "description": "Max inbound IMAP email trigger plugin",
   "type": "module",
   "dependencies": {
     "imapflow": "2.12.2",
@@ -10,10 +10,10 @@
     "mailparser": "3.15.2"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
+    "@max/plugin-sdk": "workspace:*",
     "@types/mailparser": "3.9.0"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

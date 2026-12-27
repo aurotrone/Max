@@ -1,6 +1,6 @@
 // oxfmt-ignore
 import { usePreparedModelRuntimeHarness } from "../agents/prepared-model-runtime.test-harness.js";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { refreshPreparedModelRuntimeSnapshots } from "../agents/prepared-model-runtime.js";
@@ -9,7 +9,7 @@ import {
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createOwnedInstance } from "../plugins/plugin-instance.test-support.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
@@ -43,11 +43,11 @@ it.for(["logging.level", "models.providers.other.baseUrl"] as const)(
   async (changedPath, { signal }) => {
     const { mocks } = fixture;
     mocks.configuredAgentIds = ["main"];
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { entries: { main: {} }, defaults: { model: "fixture-provider/reasoner" } },
       models: { providers: { other: { baseUrl: "https://before.example/v1", models: [] } } },
     };
-    const next: AurotroneConfig =
+    const next: MaxConfig =
       changedPath === "logging.level"
         ? { ...cfg, logging: { level: "debug" } }
         : {

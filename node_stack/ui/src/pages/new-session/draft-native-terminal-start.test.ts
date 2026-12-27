@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.ts";
 import type { ApplicationContext } from "../../app/context.ts";
@@ -148,8 +148,8 @@ describe("DraftSubmissionFlow native terminal", () => {
       expect(terminal.panel.textContent).toContain(exitLabel);
       expect(terminal.panel.textContent).not.toContain("Could not attach");
       expect(request.mock.calls.some(([method]) => method === "terminal.attach")).toBe(false);
-      expect(sessionStorage.getItem("aurotrone.terminal.sessions.v1")).toBeNull();
-      expect(sessionStorage.getItem("aurotrone.terminal.actions.v1")).toBeNull();
+      expect(sessionStorage.getItem("max.terminal.sessions.v1")).toBeNull();
+      expect(sessionStorage.getItem("max.terminal.actions.v1")).toBeNull();
     },
   );
 

@@ -1,4 +1,4 @@
-import type { ModelCatalogProvider } from "@aurotrone/model-catalog-core/model-catalog-types";
+import type { ModelCatalogProvider } from "@max/model-catalog-core/model-catalog-types";
 import type { RemoteModelCatalogPrice, RemoteModelCatalogUpstreamPrice } from "./remote-bundle.js";
 
 export type ActiveRemoteModelCatalog = {

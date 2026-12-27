@@ -63,8 +63,8 @@ if (values["authority-state-dir"]) {
   const syntheticEnv = {
     PATH: process.env.PATH,
     HOME: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: root,
+    MAX_HOME: root,
+    MAX_STATE_DIR: root,
     TMPDIR: root,
     ...Object.fromEntries(
       Array.from({ length: 200 }, (_, index) => [`SYNTHETIC_ENV_${index}`, "x".repeat(64)]),
@@ -74,22 +74,22 @@ if (values["authority-state-dir"]) {
     delete process.env[key];
   }
   Object.assign(process.env, syntheticEnv);
-  const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
-    await import("../../src/state/aurotrone-state-db.js");
-  const { requireAurotroneStateDatabaseIdentity } =
-    await import("../../src/state/aurotrone-state-db-cache.js");
+  const { openMaxStateDatabase, closeMaxStateDatabaseAsync } =
+    await import("../../src/state/max-state-db.js");
+  const { requireMaxStateDatabaseIdentity } =
+    await import("../../src/state/max-state-db-cache.js");
   const { placementAuthorityOwnerFor } =
     await import("../../src/gateway/worker-environments/placement-authority-owner.js");
   const { preparePlacementPreservationRead } = (await import(
     source.href
   )) as typeof import("../../src/gateway/worker-environments/placement-turn-authority.js");
-  const database = openAurotroneStateDatabase();
+  const database = openMaxStateDatabase();
   authorityOwner = placementAuthorityOwnerFor(
-    requireAurotroneStateDatabaseIdentity({ db: database.db }),
+    requireMaxStateDatabaseIdentity({ db: database.db }),
   );
   authorityOwner.sequence = replicas;
   captureAuthority = () => preparePlacementPreservationRead(database.path, async () => baseline);
-  closeDatabase = () => closeAurotroneStateDatabaseAsync();
+  closeDatabase = () => closeMaxStateDatabaseAsync();
 }
 const { prepareCachedPlacementPreservationRead: projectionOwner } = (await import(
   captureAuthority

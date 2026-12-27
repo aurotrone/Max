@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRouter } from "@aurotrone/uirouter";
+import { expectDefined } from "@max/normalization-core";
+import { createRouter } from "@max/uirouter";
 import { createComponent } from "solid-js";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred as deferred } from "../../../../test/helpers/promise.js";
@@ -204,7 +204,7 @@ describe("ConfigPage navigation", () => {
         sectionRoute("communications", "?section=tts"),
       );
       await waitForSolid(() => expect(mounted.querySelector("#config-section-tts")).not.toBeNull());
-      const host = expectDefined(mounted.querySelector("aurotrone-config-page"), "config host");
+      const host = expectDefined(mounted.querySelector("max-config-page"), "config host");
       const title = () => host.querySelector(".content-header--settings .page-title")?.textContent;
       expect(host.querySelector("#config-section-messages")).toBeNull();
       expect(host.querySelector('.hub-tab[aria-selected="true"]')?.textContent?.trim()).toBe(
@@ -217,7 +217,7 @@ describe("ConfigPage navigation", () => {
         const pending = router.getState().matches[0];
         expect(pending).toMatchObject({ routeId: "advanced", status: "pending" });
       });
-      expect(mounted.querySelector("aurotrone-config-page")).toBe(host);
+      expect(mounted.querySelector("max-config-page")).toBe(host);
       expect(host.isConnected).toBe(true);
       expect(title()).toBe("Communications");
       expect(host.querySelector("#config-section-tts")).not.toBeNull();
@@ -225,7 +225,7 @@ describe("ConfigPage navigation", () => {
       releaseAdvanced.resolve(undefined);
       await navigation;
       await waitForSolid(() => expect(title()).toBe("Advanced"));
-      expect(mounted.querySelector("aurotrone-config-page")).toBe(host);
+      expect(mounted.querySelector("max-config-page")).toBe(host);
       expect(host.isConnected).toBe(true);
     } finally {
       releaseAdvanced.resolve(undefined);
@@ -314,7 +314,7 @@ describe("ConfigPage model catalog lifecycle", () => {
     const picker = expectDefined(
       view.page.querySelector<
         HTMLElement & { params: { options: Array<{ value: string; label: string }> } }
-      >("#settings-appearance-sidebar aurotrone-select-picker"),
+      >("#settings-appearance-sidebar max-select-picker"),
       "model picker",
     );
     return picker.params.options.slice(2).map(({ value, label }) => ({ value, label }));
@@ -343,7 +343,7 @@ describe("ConfigPage model catalog lifecycle", () => {
     expect(request).not.toHaveBeenCalled();
     await waitForSolid(() =>
       expect(
-        view.page.querySelector("#settings-appearance-sidebar aurotrone-select-picker"),
+        view.page.querySelector("#settings-appearance-sidebar max-select-picker"),
       ).toBeNull(),
     );
     source.publish({
@@ -365,7 +365,7 @@ describe("ConfigPage model catalog lifecycle", () => {
     );
     await waitForSolid(() =>
       expect(
-        view.page.querySelector("#settings-appearance-sidebar aurotrone-select-picker"),
+        view.page.querySelector("#settings-appearance-sidebar max-select-picker"),
       ).toBeNull(),
     );
   });
@@ -494,7 +494,7 @@ describe("ConfigPage model catalog lifecycle", () => {
     publishConfigSource(context.settingsAgentSelection);
     await waitForSolid(() => expect(observerModels(view)).toEqual([]));
     await waitForSolid(() =>
-      expect(view.page.textContent).toContain("Aurotrone can’t show the list of individual models."),
+      expect(view.page.textContent).toContain("Max can’t show the list of individual models."),
     );
     expect(request.mock.calls.filter(([method]) => method === "models.list")).toHaveLength(3);
   });
@@ -538,7 +538,7 @@ describe("ConfigPage model catalog lifecycle", () => {
       .mockResolvedValue({ models: [] });
     const { view, source } = await mount(createTestGatewayClient(vi.fn().mockResolvedValue({})));
     await waitForSolid(() =>
-      expect(view.page.textContent).toContain("Aurotrone can’t show the list of individual models."),
+      expect(view.page.textContent).toContain("Max can’t show the list of individual models."),
     );
     await vi.advanceTimersByTimeAsync(30_000);
     expect(load).toHaveBeenCalledOnce();
@@ -559,7 +559,7 @@ describe("ConfigPage model catalog lifecycle", () => {
     const toggle = element(view.page, "#settings-appearance-sidebar input");
     failed.reject(new Error("catalog temporarily unavailable"));
     await waitForSolid(() =>
-      expect(view.page.textContent).toContain("Aurotrone can’t show the list of individual models."),
+      expect(view.page.textContent).toContain("Max can’t show the list of individual models."),
     );
     expect(observerModels(view)).toEqual([]);
     expect(view.page.querySelector("#settings-appearance-sidebar input")).toBe(toggle);
@@ -567,7 +567,7 @@ describe("ConfigPage model catalog lifecycle", () => {
     await vi.advanceTimersByTimeAsync(10_000);
     await expectModels(view, models);
     expect(view.page.textContent).not.toContain(
-      "Aurotrone can’t show the list of individual models.",
+      "Max can’t show the list of individual models.",
     );
     expect(view.page.querySelector("#settings-appearance-sidebar input")).toBe(toggle);
     expect(load).toHaveBeenCalledTimes(2);
@@ -604,7 +604,7 @@ it("keeps Messages default and opens capture with a collapsed schema editor insi
     } as unknown as ApplicationContext;
     const view = mountConfigPage(context, { pageId: "communications" });
     const container = view.container;
-    expect(container.querySelector("aurotrone-meeting-capture-settings")).toBeNull();
+    expect(container.querySelector("max-meeting-capture-settings")).toBeNull();
     const tab = (id: string) => element(container, `.hub-tab[data-tab-value="${id}"]`);
     const captureTab = tab("transcripts");
     expect(captureTab.textContent?.trim()).toBe("Meeting capture");
@@ -612,7 +612,7 @@ it("keeps Messages default and opens capture with a collapsed schema editor insi
     expect(tabs.querySelector("[active]")?.getAttribute("data-tab-value")).toBe("messages");
     captureTab.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     const capture = await waitForSolid(() => {
-      const panel = element(container, "aurotrone-meeting-capture-settings");
+      const panel = element(container, "max-meeting-capture-settings");
       expect(container.querySelector("#config-section-panel")?.contains(panel)).toBe(true);
       return panel;
     });
@@ -638,14 +638,14 @@ it("keeps Messages default and opens capture with a collapsed schema editor insi
       "#config-section-transcripts",
     );
     await waitForSolid(() => expect(advanced.open).toBe(true));
-    expect(container.querySelector("aurotrone-meeting-capture-settings")).toBe(capture);
+    expect(container.querySelector("max-meeting-capture-settings")).toBe(capture);
     expect(capture.querySelector("details")).toBe(advanced);
     await advancedToggled;
     const messagesTab = tab("messages");
     messagesTab.focus();
     messagesTab.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     flush();
-    expect(container.querySelector("aurotrone-meeting-capture-settings")).toBeNull();
+    expect(container.querySelector("max-meeting-capture-settings")).toBeNull();
     expect(document.activeElement).toBe(messagesTab);
   } finally {
     cleanupSolid();

@@ -1,7 +1,7 @@
 import type { Command } from "commander";
-import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
-import { mutateConfigFile } from "aurotrone/plugin-sdk/config-mutation";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/core";
+import { createChannelPairingController } from "max/plugin-sdk/channel-pairing";
+import { mutateConfigFile } from "max/plugin-sdk/config-mutation";
+import type { MaxConfig } from "max/plugin-sdk/core";
 import { fingerprint } from "../protocol/index.js";
 import {
   parseReefRelayUrl,
@@ -105,7 +105,7 @@ async function loadConfiguredManager(): Promise<{
 }> {
   const config = currentReefConfig();
   if (!config?.handle) {
-    throw new Error("Reef is not configured. Run `aurotrone reef register` first.");
+    throw new Error("Reef is not configured. Run `max reef register` first.");
   }
   const keys = await loadOrCreateKeys(false);
   const runtime = getReefRuntime();
@@ -144,7 +144,7 @@ type RegisterOptions = {
 async function writeReefRegistration(candidate: ReefChannelConfig): Promise<void> {
   await mutateConfigFile({
     afterWrite: { mode: "auto" },
-    mutate(draft: AurotroneConfig) {
+    mutate(draft: MaxConfig) {
       draft.channels = {
         ...draft.channels,
         reef: candidate,
@@ -156,7 +156,7 @@ async function writeReefRegistration(candidate: ReefChannelConfig): Promise<void
 async function writeReefMigrationStateDir(stateDir: string): Promise<void> {
   await mutateConfigFile({
     afterWrite: { mode: "auto" },
-    mutate(draft: AurotroneConfig) {
+    mutate(draft: MaxConfig) {
       const existing = draft.channels?.reef;
       draft.channels = {
         ...draft.channels,
@@ -189,7 +189,7 @@ async function runRegister(output: ReefCliOutput, options: RegisterOptions): Pro
       (explicitHandle !== undefined && identity.handle !== explicitHandle))
   ) {
     throw new Error(
-      `This Aurotrone state already holds the Reef identity @${identity.handle} on ${identity.relayUrl}. Re-register the same handle and relay.`,
+      `This Max state already holds the Reef identity @${identity.handle} on ${identity.relayUrl}. Re-register the same handle and relay.`,
     );
   }
   const requestedHandle = explicitHandle ?? identity?.handle;
@@ -346,7 +346,7 @@ async function runRegister(output: ReefCliOutput, options: RegisterOptions): Pro
   emit(output, { status: "registered", handle, relayUrl, fingerprint: printed }, [
     `Registered @${handle} on ${relayUrl}.`,
     `Safety fingerprint (share out of band): ${printed}`,
-    "Restart the gateway to connect: aurotrone gateway restart",
+    "Restart the gateway to connect: max gateway restart",
   ]);
 }
 

@@ -3,7 +3,7 @@ import { useMcpCollectorRegistry } from "./mcp-http.collector-registry.test-supp
 import { EventEmitter } from "node:events";
 import { request, ServerResponse } from "node:http";
 import { connect } from "node:net";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createDeferred,
@@ -306,7 +306,7 @@ async function createCliGrant(
 }
 
 function captureHeaders(captureKey: string) {
-  return { "x-aurotrone-cli-capture-key": captureKey };
+  return { "x-max-cli-capture-key": captureKey };
 }
 
 async function sendDelayedBody(params: {
@@ -658,7 +658,7 @@ describe("mcp loopback server", () => {
           token: runtime.ownerToken,
           headers: {
             ...MAIN_SESSION_HEADER,
-            "x-aurotrone-current-message-id": `message-${index}`,
+            "x-max-current-message-id": `message-${index}`,
           },
         }),
       );
@@ -761,20 +761,20 @@ describe("mcp loopback server", () => {
       token: runtime.ownerToken,
       headers: {
         "x-session-key": "agent:main:telegram:group:chat123",
-        "x-aurotrone-session-id": "session-123",
-        "x-aurotrone-account-id": "work",
-        "x-aurotrone-message-channel": "telegram",
-        "x-aurotrone-client-caps": " tool-events, inline-widgets,tool-events, , ",
-        "x-aurotrone-sender-is-owner": "true",
-        "x-aurotrone-pinned-widget-authoring": "true",
-        "x-aurotrone-current-channel-id": "telegram:chat123",
-        "x-aurotrone-current-thread-ts": "42",
-        "x-aurotrone-current-message-id": "reply-message-1",
-        "x-aurotrone-current-inbound-audio": "true",
-        "x-aurotrone-inbound-event-kind": "room_event",
-        "x-aurotrone-source-reply-delivery-mode": "message_tool_only",
-        "x-aurotrone-task-suggestion-delivery-mode": "gateway",
-        "x-aurotrone-require-explicit-message-target": "true",
+        "x-max-session-id": "session-123",
+        "x-max-account-id": "work",
+        "x-max-message-channel": "telegram",
+        "x-max-client-caps": " tool-events, inline-widgets,tool-events, , ",
+        "x-max-sender-is-owner": "true",
+        "x-max-pinned-widget-authoring": "true",
+        "x-max-current-channel-id": "telegram:chat123",
+        "x-max-current-thread-ts": "42",
+        "x-max-current-message-id": "reply-message-1",
+        "x-max-current-inbound-audio": "true",
+        "x-max-inbound-event-kind": "room_event",
+        "x-max-source-reply-delivery-mode": "message_tool_only",
+        "x-max-task-suggestion-delivery-mode": "gateway",
+        "x-max-require-explicit-message-target": "true",
       },
     });
 
@@ -810,15 +810,15 @@ describe("mcp loopback server", () => {
       token: grant.token,
       headers: {
         "x-session-key": "agent:main:SPOOFED-other-session",
-        "x-aurotrone-message-channel": "telegram",
-        "x-aurotrone-client-caps": "inline-widgets",
-        "x-aurotrone-pinned-widget-authoring": "true",
-        "x-aurotrone-account-id": "victim-account",
-        "x-aurotrone-current-channel-id": "telegram:victim-chat",
-        "x-aurotrone-current-thread-ts": "999",
-        "x-aurotrone-source-reply-delivery-mode": "automatic",
-        "x-aurotrone-source-reply-only": "true",
-        "x-aurotrone-inbound-event-kind": "room_event",
+        "x-max-message-channel": "telegram",
+        "x-max-client-caps": "inline-widgets",
+        "x-max-pinned-widget-authoring": "true",
+        "x-max-account-id": "victim-account",
+        "x-max-current-channel-id": "telegram:victim-chat",
+        "x-max-current-thread-ts": "999",
+        "x-max-source-reply-delivery-mode": "automatic",
+        "x-max-source-reply-only": "true",
+        "x-max-inbound-event-kind": "room_event",
       },
     });
 
@@ -854,7 +854,7 @@ describe("mcp loopback server", () => {
     let toolCallerIdentity: ReturnType<typeof getGatewayToolCallerIdentity>;
     resolveGatewayScopedToolsMock.mockResolvedValue({
       agentId: "main",
-      workspaceDir: "/tmp/aurotrone-workspace",
+      workspaceDir: "/tmp/max-workspace",
       tools: [
         makeMessageTool({
           label: "Message",
@@ -937,22 +937,22 @@ describe("mcp loopback server", () => {
         port,
         token: grant.token,
         headers: jsonHeaders({
-          ...(captureKey ? { "x-aurotrone-cli-capture-key": captureKey } : {}),
+          ...(captureKey ? { "x-max-cli-capture-key": captureKey } : {}),
           "x-session-key": "agent:main:main",
-          "x-aurotrone-session-id": "session-spoofed",
-          "x-aurotrone-message-channel": "telegram",
-          "x-aurotrone-client-caps": "inline-widgets,admin",
-          "x-aurotrone-pinned-widget-authoring": "false",
-          "x-aurotrone-account-id": "spoofed-account",
-          "x-aurotrone-current-channel-id": "telegram:spoofed",
-          "x-aurotrone-current-thread-ts": "spoofed-thread",
-          "x-aurotrone-current-message-id": "spoofed-message",
-          "x-aurotrone-current-inbound-audio": "false",
-          "x-aurotrone-inbound-event-kind": "room_event",
-          "x-aurotrone-source-reply-delivery-mode": "automatic",
-          "x-aurotrone-source-reply-only": "false",
-          "x-aurotrone-task-suggestion-delivery-mode": "direct",
-          "x-aurotrone-require-explicit-message-target": "false",
+          "x-max-session-id": "session-spoofed",
+          "x-max-message-channel": "telegram",
+          "x-max-client-caps": "inline-widgets,admin",
+          "x-max-pinned-widget-authoring": "false",
+          "x-max-account-id": "spoofed-account",
+          "x-max-current-channel-id": "telegram:spoofed",
+          "x-max-current-thread-ts": "spoofed-thread",
+          "x-max-current-message-id": "spoofed-message",
+          "x-max-current-inbound-audio": "false",
+          "x-max-inbound-event-kind": "room_event",
+          "x-max-source-reply-delivery-mode": "automatic",
+          "x-max-source-reply-only": "false",
+          "x-max-task-suggestion-delivery-mode": "direct",
+          "x-max-require-explicit-message-target": "false",
         }),
         body: method === "call" ? mcpToolCallBody("message") : mcpToolsListBody(),
       });
@@ -981,7 +981,7 @@ describe("mcp loopback server", () => {
       sessionKey: "agent:main:discord:channel:bound",
       sessionId: "session-bound",
       runId: "run-bound",
-      workspaceDir: "/tmp/aurotrone-workspace",
+      workspaceDir: "/tmp/max-workspace",
       approvalReviewerDeviceId: "bound-reviewer",
       channelId: "discord:bound",
       turnSourceChannel: "discord",
@@ -1299,7 +1299,7 @@ describe("mcp loopback server", () => {
       method: "POST",
       headers: jsonHeaders({
         authorization: `Bearer ${grant.token}`,
-        "x-aurotrone-cli-capture-key": captureKey,
+        "x-max-cli-capture-key": captureKey,
       }),
     });
     req.on("error", () => {});
@@ -1378,8 +1378,8 @@ describe("mcp loopback server", () => {
         args: { message, acknowledgment },
         headers: {
           "x-session-key": "agent:main:main",
-          "x-aurotrone-session-id": "session-reused",
-          "x-aurotrone-cli-capture-key": captureKey,
+          "x-max-session-id": "session-reused",
+          "x-max-cli-capture-key": captureKey,
         },
       });
     };
@@ -2064,8 +2064,8 @@ describe("mcp loopback server", () => {
   );
 
   it("keeps delayed valid MCP request bodies open when timeout config exceeds Node's timer ceiling", async () => {
-    const previousTimeout = process.env.AUROTRONE_MCP_LOOPBACK_BODY_TIMEOUT_MS;
-    process.env.AUROTRONE_MCP_LOOPBACK_BODY_TIMEOUT_MS = "2147483648";
+    const previousTimeout = process.env.MAX_MCP_LOOPBACK_BODY_TIMEOUT_MS;
+    process.env.MAX_MCP_LOOPBACK_BODY_TIMEOUT_MS = "2147483648";
     try {
       const { port, runtime } = await startLoopbackServerForTest();
       const response = await sendDelayedBody({
@@ -2081,9 +2081,9 @@ describe("mcp loopback server", () => {
       });
     } finally {
       if (previousTimeout === undefined) {
-        delete process.env.AUROTRONE_MCP_LOOPBACK_BODY_TIMEOUT_MS;
+        delete process.env.MAX_MCP_LOOPBACK_BODY_TIMEOUT_MS;
       } else {
-        process.env.AUROTRONE_MCP_LOOPBACK_BODY_TIMEOUT_MS = previousTimeout;
+        process.env.MAX_MCP_LOOPBACK_BODY_TIMEOUT_MS = previousTimeout;
       }
     }
   });
@@ -2092,7 +2092,7 @@ describe("mcp loopback server", () => {
     "preserves body admission and capture cleanup over real HTTP: %s",
     async (mode) => {
       vi.stubEnv(
-        "AUROTRONE_MCP_LOOPBACK_BODY_TIMEOUT_MS",
+        "MAX_MCP_LOOPBACK_BODY_TIMEOUT_MS",
         mode === "timeout" || mode === "declared-size" ? "30" : "30000",
       );
       const captureKey = `body-lifecycle-${mode}`;
@@ -2122,7 +2122,7 @@ describe("mcp loopback server", () => {
         socket.once("close", resolve);
       });
       const headers = (framing: string) =>
-        `POST /mcp HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer ${runtime.ownerToken}\r\nContent-Type: application/json\r\nX-Aurotrone-Cli-Capture-Key: ${captureKey}\r\n${framing}\r\n\r\n`;
+        `POST /mcp HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer ${runtime.ownerToken}\r\nContent-Type: application/json\r\nX-Max-Cli-Capture-Key: ${captureKey}\r\n${framing}\r\n\r\n`;
       const call = Buffer.from(mcpToolCallBody("message", { text: "🦞" }));
       try {
         if (mode === "declared-size") {
@@ -2309,7 +2309,7 @@ describe("createMcpLoopbackServerConfig", () => {
         port,
         method,
         token: grant.token,
-        headers: requestCaptureKey ? { "x-aurotrone-cli-capture-key": requestCaptureKey } : {},
+        headers: requestCaptureKey ? { "x-max-cli-capture-key": requestCaptureKey } : {},
       });
 
     for (const method of ["GET", "DELETE"] as const) {
@@ -2395,7 +2395,7 @@ describe("createMcpLoopbackServerConfig", () => {
           await sendRaw({
             port: successor.port,
             token: successorGrant.token,
-            headers: jsonHeaders({ "x-aurotrone-cli-capture-key": "capture-successor" }),
+            headers: jsonHeaders({ "x-max-cli-capture-key": "capture-successor" }),
             body: mcpToolsListBody(),
           })
         ).status,

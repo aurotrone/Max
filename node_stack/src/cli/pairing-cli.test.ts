@@ -2,7 +2,7 @@ import { Command } from "commander";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { theme } from "../../packages/terminal-core/src/theme.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { formatCliFailureLines } from "./failure-output.js";
 import type { runWithLocalStateOwner } from "./local-state-owner.js";
 import { registerPairingCli } from "./pairing-cli.js";
@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   approveChannelPairingCode: vi.fn(),
   notifyPairingApproved: vi.fn(),
   resolveCommandConfigWithSecrets: vi.fn(),
-  readRuntimeConfig: vi.fn<() => Promise<AurotroneConfig>>(),
+  readRuntimeConfig: vi.fn<() => Promise<MaxConfig>>(),
   readConfigFileSnapshotForWrite: vi.fn(),
   replaceConfigFile: vi.fn(),
   normalizeChannelId: vi.fn((raw: string) =>
@@ -165,10 +165,10 @@ it("renders the no-channel devices redirect without dispatch", async () => {
   listPairingChannels.mockReturnValueOnce([]);
   const error = await runPairing("list").catch((caught: unknown) => caught);
   const title = "The CLI command failed.";
-  const argv = ["node", "aurotrone", "pairing", "list"];
+  const argv = ["node", "max", "pairing", "list"];
   const output = formatCliFailureLines({ title, error, argv, env: {} }).join("\n");
   expect(output).toContain("No chat DM pairing channels are configured.");
-  expect(output).toContain("aurotrone devices approve");
+  expect(output).toContain("max devices approve");
   expect(output).not.toMatch(/The CLI command failed\.|expected one of: \)|\(\)/u);
   expect(listChannelPairingRequests).not.toHaveBeenCalled();
 });
@@ -255,7 +255,7 @@ it.each([
     ];
     if (suggestedOwners) {
       lines.push(
-        "No command owner added because one is already configured. Ask the operator to run `aurotrone config set commands.ownerAllowFrom '" +
+        "No command owner added because one is already configured. Ask the operator to run `max config set commands.ownerAllowFrom '" +
           suggestedOwners +
           "'` in a terminal to make this sender a command owner.",
       );

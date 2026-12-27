@@ -1,12 +1,12 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { compareAurotroneVersions } from "../config/version.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { compareMaxVersions } from "../config/version.js";
 import { readResponseWithLimit } from "../infra/http-body.js";
 import {
   fetchConfiguredLocalOriginWithSsrFGuard,
   fetchWithSsrFGuard,
 } from "../infra/net/fetch-guard.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { VERSION } from "../version.js";
 import { bundledCatalogGeneratedAt } from "./bundled-catalog-stamp.js";
 import {
@@ -53,18 +53,18 @@ function assertCompatibleMinVersion(bundle: RemoteModelCatalogWireBundle): void 
   if (!bundle.minVersion) {
     return;
   }
-  const comparison = compareAurotroneVersions(VERSION, bundle.minVersion);
+  const comparison = compareMaxVersions(VERSION, bundle.minVersion);
   if (comparison === null) {
     throw new Error(`invalid remote catalog minVersion: ${bundle.minVersion}`);
   }
   if (comparison < 0) {
     throw new Error(
-      `remote catalog requires Aurotrone ${bundle.minVersion} or newer (current ${VERSION})`,
+      `remote catalog requires Max ${bundle.minVersion} or newer (current ${VERSION})`,
     );
   }
 }
 
-function isExplicitLocalHttpUrl(config: AurotroneConfig, url: string): boolean {
+function isExplicitLocalHttpUrl(config: MaxConfig, url: string): boolean {
   if (!config.models?.catalogRefresh?.url) {
     return false;
   }
@@ -78,10 +78,10 @@ function isExplicitLocalHttpUrl(config: AurotroneConfig, url: string): boolean {
 }
 
 export async function refreshRemoteModelCatalog(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   force?: boolean;
   signal?: AbortSignal;
-  databaseOptions?: Pick<AurotroneStateDatabaseOptions, "path" | "env" | "initializationAgentPaths">;
+  databaseOptions?: Pick<MaxStateDatabaseOptions, "path" | "env" | "initializationAgentPaths">;
 }): Promise<RemoteModelCatalogRefreshResult> {
   if (!isRemoteModelCatalogRefreshEnabled(params.config)) {
     return { status: "disabled", providers: 0, models: 0 };
@@ -89,7 +89,7 @@ export async function refreshRemoteModelCatalog(params: {
   const databaseOptions = params.databaseOptions ?? {};
   const now = Date.now();
   try {
-    const context = captureAurotroneStateWorkerContext(databaseOptions);
+    const context = captureMaxStateWorkerContext(databaseOptions);
     const url = resolveRemoteCatalogUrl(params.config);
     params.signal?.throwIfAborted();
     const stored = await readRemoteModelCatalogAsync(context);

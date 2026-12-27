@@ -1,10 +1,10 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { SessionsListParams } from "../../packages/gateway-protocol/src/index.js";
 import { isConfiguredGatewaySessionEntry } from "../config/sessions/combined-store-gateway.js";
 import { canonicalSessionKeyMigrationRequiredError } from "../config/sessions/session-canonical-key.js";
 import { sessionCreatorProfileId } from "../config/sessions/session-entry-provenance.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { recordSessionRowPartitionRevision } from "../infra/gateway-work-metrics.js";
 import {
   projectSessionOwner,
@@ -69,7 +69,7 @@ function rawSessionPeople(entry: SessionEntry): Set<string> {
 }
 
 export function isSelectionRowInScope(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   scope: SelectionScope,
   row: SelectionTarget,
 ) {
@@ -88,7 +88,7 @@ function duplicateSelectionKey(key: string) {
 }
 
 export function selectUniqueSessionRow(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   scope: SelectionScope,
   rows: readonly SelectionTarget[],
 ) {
@@ -149,7 +149,7 @@ export function sessionRowSelectionScopes(projection: SessionRowSelectionSource)
 }
 
 export function createSessionRowSelection(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   scope: SelectionScope,
   activeOnly: boolean,
   getContext: () => SessionListRowContext,

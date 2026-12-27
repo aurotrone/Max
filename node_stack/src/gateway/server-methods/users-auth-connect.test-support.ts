@@ -1,11 +1,11 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import type {
   UsersAuthConnectStartResult,
   UsersAuthConnectStatusResult,
 } from "../../../packages/gateway-protocol/src/schema/users.js";
 import type { AuthProfileCredential, OAuthCredential } from "../../agents/auth-profiles/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import type {
   ProviderAuthContext,
@@ -82,9 +82,9 @@ vi.mock("../../state/user-profile-email.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../state/user-profile-email.js")>()),
   ensureProfileIdForEmail: async () => "profile-1",
 }));
-vi.mock("../../state/aurotrone-state-worker-context.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/aurotrone-state-worker-context.js")>()),
-  captureAurotroneStateWorkerContext: () => ({}),
+vi.mock("../../state/max-state-worker-context.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/max-state-worker-context.js")>()),
+  captureMaxStateWorkerContext: () => ({}),
 }));
 vi.mock("../../state/user-model-account-operations.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../state/user-model-account-operations.js")>()),
@@ -156,7 +156,7 @@ export const broadcast = vi.fn();
 export const warn = vi.fn();
 export let service: ReturnType<typeof createModelAccountConnectService>;
 let context: ConnectTestContext;
-export let config: AurotroneConfig;
+export let config: MaxConfig;
 export let clients: Set<TestClient>;
 export let self: TestClient;
 export let writes: AuthProfileCredential[];
@@ -371,7 +371,7 @@ export function setupModelAccountConnectTest() {
   });
 }
 
-export function setConfig(next: AurotroneConfig) {
+export function setConfig(next: MaxConfig) {
   config = next;
 }
 

@@ -3,8 +3,8 @@ import path from "node:path";
 import {
   replaceManagedMarkdownBlock,
   withTrailingNewline,
-} from "aurotrone/plugin-sdk/memory-host-markdown";
-import { FsSafeError, pathExists, root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/memory-host-markdown";
+import { FsSafeError, pathExists, root as fsRoot } from "max/plugin-sdk/security-runtime";
 import {
   activateMemoryWikiCompiledCacheOwner,
   invalidateMemoryWikiCompiledCache,
@@ -28,18 +28,18 @@ const WIKI_VAULT_DIRECTORIES = [
   "reports",
   "_attachments",
   "_views",
-  ".aurotrone-wiki",
+  ".max-wiki",
 ] as const;
 
-const WIKI_VAULT_SCAFFOLD = ["AGENTS.md", "WIKI.md", "index.md", ".aurotrone-wiki/log.jsonl"];
+const WIKI_VAULT_SCAFFOLD = ["AGENTS.md", "WIKI.md", "index.md", ".max-wiki/log.jsonl"];
 
 function buildIndexMarkdown(): string {
   return withTrailingNewline(
     replaceManagedMarkdownBlock({
       original: "# Wiki Index\n",
       heading: "## Generated",
-      startMarker: "<!-- aurotrone:wiki:index:start -->",
-      endMarker: "<!-- aurotrone:wiki:index:end -->",
+      startMarker: "<!-- max:wiki:index:start -->",
+      endMarker: "<!-- max:wiki:index:end -->",
       body: "- No compiled pages yet.",
     }),
   );
@@ -61,7 +61,7 @@ function buildWikiOverviewMarkdown(config: ResolvedMemoryWikiConfig): string {
   return withTrailingNewline(`\
 # Memory Wiki
 
-This vault is maintained by the Aurotrone memory-wiki plugin.
+This vault is maintained by the Max memory-wiki plugin.
 
 - Vault mode: \`${config.vaultMode}\`
 - Render mode: \`${config.vault.renderMode}\`
@@ -71,11 +71,11 @@ This vault is maintained by the Aurotrone memory-wiki plugin.
 - Raw sources remain the evidence layer.
 - To keep unmanaged raw Markdown in \`sources/\`, add \`${WIKI_RAW_SOURCE_MARKER}\` near the top of the page.
 - Wiki pages are the human-readable synthesis layer.
-- Compiled query and prompt snapshots live in Aurotrone plugin state, not vault files.
+- Compiled query and prompt snapshots live in Max plugin state, not vault files.
 
 ## Notes
-<!-- aurotrone:human:start -->
-<!-- aurotrone:human:end -->
+<!-- max:human:start -->
+<!-- max:human:end -->
 `);
 }
 
@@ -133,7 +133,7 @@ export async function initializeMemoryWikiVault(
     withTrailingNewline("# Inbox\n\nDrop raw ideas, questions, and source links here.\n"),
     createdFiles,
   );
-  await writeFileIfMissing(rootDir, ".aurotrone-wiki/log.jsonl", "", createdFiles);
+  await writeFileIfMissing(rootDir, ".max-wiki/log.jsonl", "", createdFiles);
 
   if (createdDirectories.length > 0 || createdFiles.length > 0) {
     await appendMemoryWikiLog(rootDir, {

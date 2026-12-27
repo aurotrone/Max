@@ -5,14 +5,14 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect } from "vitest";
 import { stopChildProcess } from "../../../test/helpers/stop-child-process.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { MAX_STATE_SCHEMA_SQL } from "../../state/max-state-schema.js";
 
 export function seedAdmissionStateDatabase(db: DatabaseSync, supervisorVersion: string) {
-  db.exec(AUROTRONE_STATE_SCHEMA_SQL);
-  db.exec(`PRAGMA user_version=${AUROTRONE_STATE_SCHEMA_VERSION}`);
+  db.exec(MAX_STATE_SCHEMA_SQL);
+  db.exec(`PRAGMA user_version=${MAX_STATE_SCHEMA_VERSION}`);
   db.prepare("INSERT INTO schema_meta VALUES ('primary','global',?,NULL,?,1,1)").run(
-    AUROTRONE_STATE_SCHEMA_VERSION,
+    MAX_STATE_SCHEMA_VERSION,
     supervisorVersion,
   );
 }
@@ -32,7 +32,7 @@ export async function withMacWorkerReadingState(
     [
       "-e",
       `const { DatabaseSync } = require("node:sqlite");
-     process.title = "aurotrone-node-worker";
+     process.title = "max-node-worker";
      const db = new DatabaseSync(process.argv[1], { readOnly: true });
      db.prepare("PRAGMA schema_version").get();
      process.on("message", () => { db.close(); process.send("closed"); });

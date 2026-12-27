@@ -4,21 +4,21 @@ trap "" PIPE
 export TERM=xterm-256color
 export NO_COLOR=1
 
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 
 source scripts/e2e/lib/release-scenarios/setup.sh
-export OPENAI_API_KEY="sk-aurotrone-release-user-journey"
-export AUROTRONE_GATEWAY_TOKEN="release-user-journey-token"
+export OPENAI_API_KEY="sk-max-release-user-journey"
+export MAX_GATEWAY_TOKEN="release-user-journey-token"
 export CLICKCLACK_BOT_TOKEN="clickclack-release-token"
 
 PORT="18789"
 MOCK_PORT="44180"
 CLICKCLACK_PORT="44181"
-SUCCESS_MARKER="AUROTRONE_E2E_OK_RELEASE_USER_JOURNEY"
-scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-release-user-journey.XXXXXX")"
+SUCCESS_MARKER="MAX_E2E_OK_RELEASE_USER_JOURNEY"
+scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/max-release-user-journey.XXXXXX")"
 LOG_DIR="$scenario_tmp/logs"
 mkdir -p "$LOG_DIR"
-aurotrone_release_scenario_logs \
+max_release_scenario_logs \
   INSTALL_LOG "$LOG_DIR/install.log" \
   ONBOARD_LOG "$LOG_DIR/onboard.log" \
   OPENAI_LOG "$LOG_DIR/openai.log" \
@@ -51,9 +51,9 @@ clickclack_pid=""
 gateway_pid=""
 
 cleanup() {
-  aurotrone_e2e_terminate_gateways "${gateway_pid:-}"
-  aurotrone_e2e_stop_process "${clickclack_pid:-}"
-  aurotrone_e2e_stop_process "${mock_pid:-}"
+  max_e2e_terminate_gateways "${gateway_pid:-}"
+  max_e2e_stop_process "${clickclack_pid:-}"
+  max_e2e_stop_process "${mock_pid:-}"
   rm -rf "$scenario_tmp"
 }
 trap cleanup EXIT
@@ -61,9 +61,9 @@ trap cleanup EXIT
 dump_debug_logs() {
   local status="$1"
   echo "release user journey failed with exit code $status" >&2
-  aurotrone_e2e_dump_logs "${AUROTRONE_RELEASE_DIAGNOSTIC_LOGS[@]}"
+  max_e2e_dump_logs "${MAX_RELEASE_DIAGNOSTIC_LOGS[@]}"
 }
-aurotrone_e2e_enable_failure_diagnostics
+max_e2e_enable_failure_diagnostics
 
 write_journey_plugin() {
   node --input-type=module - "$@" <<'NODE'
@@ -72,24 +72,24 @@ writeCliPlugin(process.argv.slice(2), null);
 NODE
 }
 
-aurotrone_e2e_install_package "$INSTALL_LOG"
-command -v aurotrone >/dev/null
-package_root="$(aurotrone_e2e_package_root)"
-entry="$(aurotrone_e2e_package_entrypoint "$package_root")"
-aurotrone_e2e_enable_aurotrone_cli_timeout
+max_e2e_install_package "$INSTALL_LOG"
+command -v max >/dev/null
+package_root="$(max_e2e_package_root)"
+entry="$(max_e2e_package_entrypoint "$package_root")"
+max_e2e_enable_max_cli_timeout
 
-mock_pid="$(aurotrone_e2e_start_mock_openai "$MOCK_PORT" "$OPENAI_LOG")"
-aurotrone_e2e_wait_mock_openai "$MOCK_PORT"
+mock_pid="$(max_e2e_start_mock_openai "$MOCK_PORT" "$OPENAI_LOG")"
+max_e2e_wait_mock_openai "$MOCK_PORT"
 
 start_clickclack_fixture "$CLICKCLACK_BOT_TOKEN"
 
 echo "Running non-interactive onboarding..."
-aurotrone_release_onboard "$PORT" aurotrone >"$ONBOARD_LOG" 2>&1
+max_release_onboard "$PORT" max >"$ONBOARD_LOG" 2>&1
 node scripts/e2e/lib/release-user-journey/assertions.mjs assert-onboard "$HOME"
 node scripts/e2e/lib/release-user-journey/assertions.mjs configure-mock-model "$MOCK_PORT"
 
 echo "Running package-installed agent turn..."
-aurotrone agent --local \
+max agent --local \
   --agent main \
   --session-id release-user-journey-agent \
   --message "Return marker $SUCCESS_MARKER" \
@@ -102,18 +102,18 @@ plugin_a_dir="$(mktemp -d "$scenario_tmp/plugin-a.XXXXXX")"
 plugin_a_install_path_file="$PLUGIN_A_INSTALL_PATH_FILE"
 plugin_a_source_path_file="$PLUGIN_A_SOURCE_PATH_FILE"
 write_journey_plugin "$plugin_a_dir" journey-plugin-a 0.0.1 journey.a "Journey Plugin A" journey-a "journey-plugin-a:pong"
-aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install "$plugin_a_dir" --force >"$PLUGIN_A_INSTALL_LOG" 2>&1
+max_e2e_fixture_plugin_command max -- plugins install "$plugin_a_dir" --force >"$PLUGIN_A_INSTALL_LOG" 2>&1
 node scripts/e2e/lib/release-user-journey/assertions.mjs \
   remember-plugin-install-path \
   journey-plugin-a \
   "$plugin_a_install_path_file" \
   "$plugin_a_source_path_file" \
   "$plugin_a_dir"
-aurotrone journey-a ping >"$PLUGIN_A_CLI_LOG" 2>&1
+max journey-a ping >"$PLUGIN_A_CLI_LOG" 2>&1
 node scripts/e2e/lib/release-user-journey/assertions.mjs assert-file-contains "$PLUGIN_A_CLI_LOG" "journey-plugin-a:pong"
 
 echo "Uninstalling first external plugin..."
-aurotrone plugins uninstall journey-plugin-a --force >"$PLUGIN_A_UNINSTALL_LOG" 2>&1
+max plugins uninstall journey-plugin-a --force >"$PLUGIN_A_UNINSTALL_LOG" 2>&1
 node scripts/e2e/lib/release-user-journey/assertions.mjs \
   assert-plugin-uninstalled \
   journey-plugin-a \
@@ -123,22 +123,22 @@ node scripts/e2e/lib/release-user-journey/assertions.mjs \
 echo "Installing replacement external plugin..."
 plugin_b_dir="$(mktemp -d "$scenario_tmp/plugin-b.XXXXXX")"
 write_journey_plugin "$plugin_b_dir" journey-plugin-b 0.0.1 journey.b "Journey Plugin B" journey-b "journey-plugin-b:pong"
-aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install "$plugin_b_dir" --force >"$PLUGIN_B_INSTALL_LOG" 2>&1
-aurotrone journey-b ping >"$PLUGIN_B_CLI_LOG" 2>&1
+max_e2e_fixture_plugin_command max -- plugins install "$plugin_b_dir" --force >"$PLUGIN_B_INSTALL_LOG" 2>&1
+max journey-b ping >"$PLUGIN_B_CLI_LOG" 2>&1
 node scripts/e2e/lib/release-user-journey/assertions.mjs assert-file-contains "$PLUGIN_B_CLI_LOG" "journey-plugin-b:pong"
 
 echo "Installing ClickClack fixture plugin..."
 clickclack_plugin_dir="$(mktemp -d "$scenario_tmp/clickclack-plugin.XXXXXX")"
 node scripts/e2e/lib/release-user-journey/write-clickclack-plugin.mjs "$clickclack_plugin_dir"
-aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install "$clickclack_plugin_dir" --force >"$CLICKCLACK_PLUGIN_INSTALL_LOG" 2>&1
+max_e2e_fixture_plugin_command max -- plugins install "$clickclack_plugin_dir" --force >"$CLICKCLACK_PLUGIN_INSTALL_LOG" 2>&1
 
 echo "Configuring ClickClack..."
 node scripts/e2e/lib/release-user-journey/assertions.mjs configure-clickclack "http://127.0.0.1:$CLICKCLACK_PORT"
-aurotrone channels status --json >"$STATUS_JSON" 2>"$STATUS_ERR"
+max channels status --json >"$STATUS_JSON" 2>"$STATUS_ERR"
 node scripts/e2e/lib/release-user-journey/assertions.mjs assert-channel-configured clickclack "$STATUS_JSON"
 
 echo "Sending ClickClack outbound message..."
-aurotrone message send \
+max message send \
   --channel clickclack \
   --target channel:general \
   --message "release journey outbound" \
@@ -155,13 +155,13 @@ echo "Restarting Gateway and checking state survival..."
 stop_gateway
 start_gateway "$GATEWAY_2_LOG"
 node scripts/e2e/lib/release-user-journey/assertions.mjs wait-clickclack-socket "http://127.0.0.1:$CLICKCLACK_PORT" 45 2
-aurotrone plugins inspect journey-plugin-b --runtime --json >"$PLUGIN_B_AFTER_RESTART_JSON" 2>&1
-aurotrone channels status --json >"$STATUS_AFTER_RESTART_JSON" 2>"$STATUS_AFTER_RESTART_ERR"
+max plugins inspect journey-plugin-b --runtime --json >"$PLUGIN_B_AFTER_RESTART_JSON" 2>&1
+max channels status --json >"$STATUS_AFTER_RESTART_JSON" 2>"$STATUS_AFTER_RESTART_ERR"
 node scripts/e2e/lib/release-user-journey/assertions.mjs assert-channel-running clickclack "$STATUS_AFTER_RESTART_JSON"
 node scripts/e2e/lib/release-user-journey/assertions.mjs assert-file-contains "$PLUGIN_B_AFTER_RESTART_JSON" "journey-plugin-b"
 stop_gateway
 
 echo "Running doctor at end of release journey..."
-aurotrone doctor --repair --non-interactive >"$DOCTOR_LOG" 2>&1
+max doctor --repair --non-interactive >"$DOCTOR_LOG" 2>&1
 
 echo "Release user journey scenario passed."

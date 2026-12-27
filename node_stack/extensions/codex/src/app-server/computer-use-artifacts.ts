@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { AgentHarnessPreflightError } from "max/plugin-sdk/agent-harness-registration";
 import { resolveCodexAppServerLocalHomeDir } from "./auth-start-options.js";
 import { resolveCompleteComputerUseArtifactCandidate } from "./computer-use-artifact-candidate.js";
 import { ensureCodexManagedBundledMarketplace } from "./computer-use-marketplace.js";
@@ -77,7 +77,7 @@ async function reconcileCodexComputerUseStartArtifactsOnce(
     computerUseConfig.enabled && computerUseConfig.autoInstall && ownsIsolatedCodexHome;
   const provisioningAgentDir = shouldProvisionComputerUse ? params.agentDir : undefined;
   if (shouldProvisionComputerUse && !provisioningAgentDir) {
-    throw new Error("Managed Codex Computer Use requires an Aurotrone agent directory");
+    throw new Error("Managed Codex Computer Use requires an Max agent directory");
   }
   if (provisioningAgentDir) {
     await ensureOwnedCodexHome(codexHome, provisioningAgentDir);

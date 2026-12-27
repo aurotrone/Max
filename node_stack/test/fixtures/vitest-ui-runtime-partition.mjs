@@ -7,7 +7,7 @@ if (!output || !selectionsPath || !includeFile) {
   throw new Error("Expected runtime partition report, selections, and include paths");
 }
 const selections = JSON.parse(fs.readFileSync(selectionsPath, "utf8"));
-delete process.env.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE;
+delete process.env.MAX_VITEST_POST_SHARD_INCLUDE_FILE;
 fs.writeFileSync(includeFile, "[]");
 const ctx = await createVitest({
   config: path.resolve("ui/vitest.config.ts"),
@@ -39,7 +39,7 @@ try {
   } finally {
     await rootCtx.close();
   }
-  process.env.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE = includeFile;
+  process.env.MAX_VITEST_POST_SHARD_INCLUDE_FILE = includeFile;
   const rows = [];
   for (const index of [undefined, 1, 2]) {
     ctx.config.shard = index ? { index, count: 2 } : undefined;
@@ -66,7 +66,7 @@ try {
 
   // Exercise the registered sequencer with interleaved environment pragmas,
   // without running a second Vitest process or executing synthetic test bodies.
-  delete process.env.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE;
+  delete process.env.MAX_VITEST_POST_SHARD_INCLUDE_FILE;
   const unit = ctx.getProjectByName("unit");
   const schedulingCases = [
     ["default-a", ""],
@@ -195,7 +195,7 @@ try {
       native: names(await new nativeConfig.test.sequence.sequencer(ctx).sort([...schedulingSpecs])),
       actual: names(await new uiConfig.test.sequence.sequencer(ctx).sort([...schedulingSpecs])),
     });
-    process.env.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE = includeFile;
+    process.env.MAX_VITEST_POST_SHARD_INCLUDE_FILE = includeFile;
     fs.writeFileSync(includeFile, JSON.stringify(paths(shuffleMembers)));
     const shuffledCtx = await createVitest({
       ...options,
@@ -218,12 +218,12 @@ try {
       });
     } finally {
       await shuffledCtx.close();
-      delete process.env.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE;
+      delete process.env.MAX_VITEST_POST_SHARD_INCLUDE_FILE;
     }
   }
   ctx.config.sequence.seed = originalSeed;
   // Exercise the registered pool boundary with no members in this runtime's shard.
-  process.env.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE = includeFile;
+  process.env.MAX_VITEST_POST_SHARD_INCLUDE_FILE = includeFile;
   fs.writeFileSync(includeFile, "[]");
   ctx.config.shard = { index: 1, count: 2 };
   const empty = await ctx.runTestSpecifications(specifications);

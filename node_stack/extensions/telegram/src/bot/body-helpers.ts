@@ -10,11 +10,11 @@ import {
   type ChannelInboundMediaInput,
   formatLocationText,
   type NormalizedLocation,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   renderTelegramCommandSource,
   renderTelegramTextEntities,

@@ -4,24 +4,24 @@ import { DatabaseSync } from "node:sqlite";
 import type {
   EmbeddingInput,
   EmbeddingProviderCallOptions,
-} from "aurotrone/plugin-sdk/embedding-providers";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+} from "max/plugin-sdk/embedding-providers";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { MaxConfig } from "max/plugin-sdk/memory-core-host-engine-foundation";
 import {
   loadSqliteVecExtension,
   type MemoryExtraPath,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { resolveSessionTranscriptsDirForAgent } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { clearEmbeddingProviders as clearRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { resolveSessionTranscriptsDirForAgent } from "max/plugin-sdk/memory-core-host-runtime-core";
+import { createPluginStateKeyedStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { clearEmbeddingProviders as clearRegistry } from "max/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
 import {
   requireNativeSqliteDatabase,
-  openAurotroneAgentDatabase,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+  openMaxAgentDatabase,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { configureMemoryCoreStateForTests, resetMemoryCoreStateForTests } from "../test-helpers.js";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
@@ -329,8 +329,8 @@ export function createManagerIndexFixture(deps: {
   closeAllMemorySearchManagers: typeof import("./index.js").closeAllMemorySearchManagers;
 }) {
   const provider = Object.assign(providerState, { createLocalWorkerExitError });
-  let state: AurotroneTestState;
-  let workerState: AurotroneTestState | undefined;
+  let state: MaxTestState;
+  let workerState: MaxTestState | undefined;
   const managers = new Set<MemoryIndexManager>();
 
   const resetManager = async (manager: MemoryIndexManager): Promise<void> => {
@@ -389,7 +389,7 @@ export function createManagerIndexFixture(deps: {
       },
       agents: { defaults: { workspace: state.workspaceDir }, entries: { main: {} } },
       models: params.providerAliases ? { providers: params.providerAliases } : undefined,
-    } as AurotroneConfig);
+    } as MaxConfig);
     setRuntimeConfigSnapshot(cfg);
     return cfg;
   };
@@ -462,7 +462,7 @@ export function createManagerIndexFixture(deps: {
           role: message.role,
           timestamp: message.timestamp,
           content: [{ type: "text", text: message.content }],
-          ...(message.senderIsOwner ? { __aurotrone: { senderIsOwner: true } } : {}),
+          ...(message.senderIsOwner ? { __max: { senderIsOwner: true } } : {}),
         },
       });
     }
@@ -481,8 +481,8 @@ export function createManagerIndexFixture(deps: {
   };
 
   beforeAll(async () => {
-    workerState = await createAurotroneTestState({
-      prefix: "aurotrone-mem-worker-fixture-",
+    workerState = await createMaxTestState({
+      prefix: "max-mem-worker-fixture-",
       layout: "state-only",
       applyEnv: false,
     });
@@ -510,8 +510,8 @@ export function createManagerIndexFixture(deps: {
     clearRegistry();
     resetProviderState();
 
-    state = await createAurotroneTestState({
-      prefix: "aurotrone-mem-fixtures-",
+    state = await createMaxTestState({
+      prefix: "max-mem-fixtures-",
       layout: "state-only",
     });
     createConfig({});
@@ -558,7 +558,7 @@ export function memoryIndexFixtureWriter(manager: MemoryIndexManager): DatabaseS
     throw new Error("Memory index fixture has no database path");
   }
   return requireNativeSqliteDatabase(
-    openAurotroneAgentDatabase({ agentId: "main", path: databasePath }).db,
+    openMaxAgentDatabase({ agentId: "main", path: databasePath }).db,
   );
 }
 

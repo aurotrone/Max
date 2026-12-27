@@ -1,9 +1,9 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import type { ReplyExpectation } from "../../agents/reply-completion.js";
 import { getLoadedChannelPluginForRead } from "../../channels/plugins/registry-loaded.js";
 import { findChatChannelMeta, normalizeChatChannelId } from "../../channels/registry.js";
 import { resolveChannelGroupRequireMention } from "../../config/group-policy.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { MESSAGE_TOOL_ONLY_DELIVERY_HINT } from "../../plugin-sdk/message-tool-delivery-hints.js";
 import { createLazyImportLoader } from "../../shared/lazy-promise.js";
 import { isInternalMessageChannel } from "../../utils/message-channel.js";
@@ -35,7 +35,7 @@ async function resolveRuntimeChannelId(raw?: string | null): Promise<string | nu
 }
 
 export async function resolveGroupRequireMention(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   group: PreparedReplyConversation["group"];
 }): Promise<boolean> {
   const { cfg, group } = params;

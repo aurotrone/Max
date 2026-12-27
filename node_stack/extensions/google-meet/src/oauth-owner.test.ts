@@ -2,17 +2,17 @@ import { lookup as dnsLookup } from "node:dns/promises";
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateActionAuthority,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { resolveRequestUrl } from "max/plugin-sdk/request-url";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resolveGoogleMeetConfig } from "./config.js";
 import { resolveGoogleMeetTokenFromParams } from "./plugin-helpers.js";
@@ -66,15 +66,15 @@ const runtime = {
 };
 beforeEach(async () => {
   refuseSettlement = false;
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   stateDir = mkdtempSync(path.join(os.tmpdir(), "meet-oauth-owner-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   current = { plugins: { entries: { "google-meet": { config: { oauth: { ...initial } } } } } };
 });
 afterEach(async () => {
   vi.unstubAllGlobals();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   vi.unstubAllEnvs();
   rmSync(stateDir, { recursive: true, force: true });
@@ -84,7 +84,7 @@ function config() {
 }
 const token = (owner = runtime) => resolveGoogleMeetTokenFromParams(config(), {}, owner);
 async function reopen() {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
 }
 function stubFetch(handler: typeof fetch = async () => Response.json(rotated)) {

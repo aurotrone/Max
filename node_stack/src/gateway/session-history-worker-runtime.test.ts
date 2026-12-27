@@ -1,5 +1,5 @@
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import {
@@ -22,7 +22,7 @@ import * as reconcile from "../config/sessions/session-transcript-reconcile.js";
 import type { SessionTranscriptHistoryWorkerInput } from "../config/sessions/session-transcript-worker.types.js";
 import { normalizeStoreSessionKey } from "../config/sessions/store-entry.js";
 import { DEFAULT_WORKER_PENDING_TASKS } from "../infra/worker-task-capacity.js";
-import * as stateContext from "../state/aurotrone-state-worker-context.js";
+import * as stateContext from "../state/max-state-worker-context.js";
 import * as storeSources from "./session-utils-store-sources.js";
 
 const { runWorker, readerAdmitted } = vi.hoisted(() => ({
@@ -82,7 +82,7 @@ beforeEach(() => {
       agentId: scope.agentId,
       sessionId: scope.sessionId,
       env: scope.env,
-      path: path.join(path.dirname(scope.storePath), "aurotrone-agent.sqlite"),
+      path: path.join(path.dirname(scope.storePath), "max-agent.sqlite"),
       ownerStorePath: scope.storePath,
       ...(scope.sessionKey ? { sessionKey: normalizeStoreSessionKey(scope.sessionKey) } : {}),
     };
@@ -260,10 +260,10 @@ it.each([false, true])(
     vi.spyOn(storeSources, "prepareGatewaySessionStoreReadSourcesAsync").mockRejectedValue(
       new Error("Auxiliary registry changed during discovery"),
     );
-    const capture = stateContext.captureAurotroneStateWorkerContext;
+    const capture = stateContext.captureMaxStateWorkerContext;
     const revoked = new Error("primary history owner revoked");
     let workerReturned = false;
-    vi.spyOn(stateContext, "captureAurotroneStateWorkerContext").mockImplementation((...args) => {
+    vi.spyOn(stateContext, "captureMaxStateWorkerContext").mockImplementation((...args) => {
       const captured = capture(...args);
       return {
         ...captured,
@@ -333,7 +333,7 @@ it.each(["rpc", "http"] as const)(
               ...historyTarget(),
               sessionEntry: rpc.params.entry,
               env: {
-                AUROTRONE_STATE_DIR: "/tmp/http-history-captured-state",
+                MAX_STATE_DIR: "/tmp/http-history-captured-state",
                 ...(includeUnrelatedEnv ? { UNRELATED_SECRET: "synthetic" } : {}),
               },
             },
@@ -368,7 +368,7 @@ it.each(["rpc", "http"] as const)(
         });
       } else {
         if (supplied.params.target.env) {
-          supplied.params.target.env.AUROTRONE_STATE_DIR = `/tmp/${stage}-http-state`;
+          supplied.params.target.env.MAX_STATE_DIR = `/tmp/${stage}-http-state`;
         }
         Object.assign(supplied.params.target, {
           agentId: "other",
@@ -434,7 +434,7 @@ it.each([
     sessionKey: "agent:main:history-worker",
     storePath: "/tmp/history-worker-fixture/sessions.json",
     sessionEntry: { sessionId: "history-worker" },
-    env: { AUROTRONE_STATE_DIR: "/tmp/captured-history-state", UNRELATED_SECRET: "synthetic" },
+    env: { MAX_STATE_DIR: "/tmp/captured-history-state", UNRELATED_SECRET: "synthetic" },
   };
   const supplied =
     kind === "delta"
@@ -472,7 +472,7 @@ it.each([
   const pending = readSessionHistoryPageInWorker(supplied);
   target.sessionId = "successor";
   target.sessionEntry.sessionId = "successor";
-  target.env.AUROTRONE_STATE_DIR = "/tmp/successor-history-state";
+  target.env.MAX_STATE_DIR = "/tmp/successor-history-state";
   if (supplied.kind === "delta") {
     supplied.params.limits.cursor = "successor";
     supplied.params.limits.maxEvents = 1;
@@ -514,7 +514,7 @@ it.each([
       ...expected.params,
       target: {
         ...expected.params.target,
-        env: { AUROTRONE_STATE_DIR: "/tmp/captured-history-state" },
+        env: { MAX_STATE_DIR: "/tmp/captured-history-state" },
       },
     },
   });
@@ -528,9 +528,9 @@ it.each([
 it.each([false, true])(
   "keeps delta followers and their captured authority separate (deferred error: %s)",
   async (failed) => {
-    const capture = stateContext.captureAurotroneStateWorkerContext;
+    const capture = stateContext.captureMaxStateWorkerContext;
     const assertions: Array<ReturnType<typeof vi.fn>> = [];
-    vi.spyOn(stateContext, "captureAurotroneStateWorkerContext").mockImplementation((...args) => {
+    vi.spyOn(stateContext, "captureMaxStateWorkerContext").mockImplementation((...args) => {
       const bound = capture(...args);
       const assertCurrent = vi.fn(bound.admission.assertCurrent);
       assertions.push(assertCurrent);

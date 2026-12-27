@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildCurrentInboundPrompt } from "../../agents/embedded-agent-runner/run/runtime-context-prompt.js";
 import type { SessionEntry, SessionGoalStatus } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import type { TemplateContext } from "../templating.js";
 import { prepareReplyRunContext } from "./get-reply-run-context.js";
@@ -17,7 +17,7 @@ import {
 } from "./inbound-meta.js";
 import { prepareReplyConversation } from "./prompt-session-context.js";
 
-const EMPTY_CFG = {} as AurotroneConfig;
+const EMPTY_CFG = {} as MaxConfig;
 
 vi.mock("../../infra/outbound/delivery-format-prompt.js", () => ({
   buildDeliveryFormatPrompt: () => undefined,
@@ -529,7 +529,7 @@ describe("buildInboundUserContext", () => {
                   sender: "Bot",
                   body: "Earlier technical answer",
                   media_type: "image/png",
-                  media_path: "/home/user/.aurotrone/media/inbound/sticker.webp",
+                  media_path: "/home/user/.max/media/inbound/sticker.webp",
                   media_ref: "telegram:file/old-provider-ref",
                   is_reply_target: true,
                 },
@@ -542,7 +542,7 @@ describe("buildInboundUserContext", () => {
     ).text;
 
     expect(text).toContain(
-      "Current local chat window (chronological, before current message): ⟦aurotrone:ctx⟧",
+      "Current local chat window (chronological, before current message): ⟦max:ctx⟧",
     );
     expect(text).toContain("#34273");
     expect(text).toContain("Sam: Expected");
@@ -558,8 +558,8 @@ describe("buildInboundUserContext", () => {
       "#1200 [reply target] Bot: Earlier technical answer [image/png media://inbound/sticker.webp]",
     );
     expect(text).not.toContain("telegram:file/old-provider-ref");
-    expect(text).not.toContain("/home/user/.aurotrone/media/inbound/sticker.webp");
-    expect(text).not.toContain("Current local chat window: ⟦aurotrone:ctx⟧");
+    expect(text).not.toContain("/home/user/.max/media/inbound/sticker.webp");
+    expect(text).not.toContain("Current local chat window: ⟦max:ctx⟧");
     expect(text).not.toContain('"message_id":"34273"');
   });
 
@@ -679,7 +679,7 @@ describe("buildInboundUserContext", () => {
       ForwardedDate: 123,
     } as TemplateContext).text;
 
-    expect(text).not.toContain("Forwarded message context: ⟦aurotrone:ctx⟧");
+    expect(text).not.toContain("Forwarded message context: ⟦max:ctx⟧");
 
     const withForwardedFrom = buildInboundUserContext({
       ChatType: "group",
@@ -689,7 +689,7 @@ describe("buildInboundUserContext", () => {
       ForwardedDate: 123,
     } as TemplateContext).text;
 
-    expect(withForwardedFrom).toContain("Forwarded message context: ⟦aurotrone:ctx⟧");
+    expect(withForwardedFrom).toContain("Forwarded message context: ⟦max:ctx⟧");
     expect(withForwardedFrom).toContain('"from":"source"');
   });
 
@@ -795,14 +795,14 @@ describe("buildInboundUserContext", () => {
           messageId: "m-2",
           media: [
             {
-              path: "/tmp/aurotrone-secret-image-1.png",
+              path: "/tmp/max-secret-image-1.png",
               url: "https://cdn.example.test/private-token-1",
               contentType: "image/png",
               kind: "image",
               messageId: "m-2",
             },
             {
-              path: "/tmp/aurotrone-secret-image-2.jpg",
+              path: "/tmp/max-secret-image-2.jpg",
               url: "https://cdn.example.test/private-token-2",
               contentType: "image/jpeg",
               kind: "image",
@@ -815,8 +815,8 @@ describe("buildInboundUserContext", () => {
 
     expect(text).toContain("#m-2");
     expect(text).toContain("Alice: <media:image> (2 images) [image/png, image/jpeg]");
-    expect(text).not.toContain("/tmp/aurotrone-secret-image-1.png");
-    expect(text).not.toContain("/tmp/aurotrone-secret-image-2.jpg");
+    expect(text).not.toContain("/tmp/max-secret-image-1.png");
+    expect(text).not.toContain("/tmp/max-secret-image-2.jpg");
     expect(text).not.toContain("private-token-1");
     expect(text).not.toContain("private-token-2");
   });

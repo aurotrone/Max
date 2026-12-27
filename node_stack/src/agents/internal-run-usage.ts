@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { emitTrustedDiagnosticEvent, isDiagnosticsEnabled } from "../infra/diagnostic-events.js";
 import {
   createChildDiagnosticTraceContext,
@@ -12,7 +12,7 @@ import { hasBillableUsage, toDiagnosticUsage } from "./usage.js";
 export async function emitInternalRunUsageDiagnostic(
   result: EmbeddedAgentRunResult,
   params: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     agentId: string;
     agentDir?: string;
     sessionId: string;

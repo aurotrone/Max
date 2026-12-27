@@ -16,11 +16,11 @@ import {
 import { readBuiltRuntimeCommit } from "../infra/update-git-runtime.js";
 import { UpdatePreMutationError } from "../infra/update-pre-mutation-error.js";
 import {
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  AUROTRONE_STATE_SCHEMA_VERSION,
-  parsePackageAurotroneSchemaVersions,
-  type AurotroneSchemaVersions,
-} from "../state/aurotrone-schema-versions.js";
+  MAX_AGENT_SCHEMA_VERSION,
+  MAX_STATE_SCHEMA_VERSION,
+  parsePackageMaxSchemaVersions,
+  type MaxSchemaVersions,
+} from "../state/max-schema-versions.js";
 import {
   resolveUpdateInstallationIdentity,
   updateInstallationMismatch,
@@ -31,7 +31,7 @@ export type ServingRelease = {
   root: string;
   version: string;
   sha: string | null;
-  schemas: AurotroneSchemaVersions | undefined;
+  schemas: MaxSchemaVersions | undefined;
   selection?: {
     slot: string;
     capture: Extract<PackageReleaseSlotCapture, { kind: "link" }>;
@@ -41,8 +41,8 @@ export type ServingRelease = {
 
 export async function readReleaseSchemas(
   root: string,
-): Promise<AurotroneSchemaVersions | undefined> {
-  return parsePackageAurotroneSchemaVersions(
+): Promise<MaxSchemaVersions | undefined> {
+  return parsePackageMaxSchemaVersions(
     JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8")),
   );
 }
@@ -65,7 +65,7 @@ export async function captureServingRelease(params: {
     ? await fs.realpath(path.resolve(params.prefix, selectedTarget)).catch(ignoreMissingPath)
     : undefined;
   const rollbackRoot = selectsPrevious ? trialRoot : undefined;
-  const slot = path.join(params.prefix, "aurotrone");
+  const slot = path.join(params.prefix, "max");
   const selected = readPackageReleaseSlotSync(slot);
   if (!selected && !rollbackRoot) {
     if (trial !== null) {
@@ -77,7 +77,7 @@ export async function captureServingRelease(params: {
       root: await fs.realpath(params.runningRoot),
       version: params.runningVersion,
       sha: resolveLoadedCommitHash(),
-      schemas: { state: AUROTRONE_STATE_SCHEMA_VERSION, agent: AUROTRONE_AGENT_SCHEMA_VERSION },
+      schemas: { state: MAX_STATE_SCHEMA_VERSION, agent: MAX_AGENT_SCHEMA_VERSION },
     };
   }
   const capture = await capturePackageReleaseSlot(slot);

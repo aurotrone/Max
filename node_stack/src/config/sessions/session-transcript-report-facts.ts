@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import { readSessionTranscriptRunId } from "../../sessions/transcript-events.js";
 import {

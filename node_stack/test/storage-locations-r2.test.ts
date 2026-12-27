@@ -84,13 +84,13 @@ it.for([false, true])(
       .putObject("backup.tar.gz", archive(), {
         precondition: async () => {
           if (owner !== "installation-a") {
-            throw new Error("Backup namespace belongs to another Aurotrone installation.");
+            throw new Error("Backup namespace belongs to another Max installation.");
           }
         },
       })
       .catch((error: unknown) => error);
     expect(failure).toBeInstanceOf(Error);
-    expect(String(failure)).toContain("belongs to another Aurotrone installation");
+    expect(String(failure)).toContain("belongs to another Max installation");
     if (cleanupFails) {
       expect(String(failure)).toContain(
         "Multipart cleanup also failed; remove incomplete uploads in bucket test-bucket.",

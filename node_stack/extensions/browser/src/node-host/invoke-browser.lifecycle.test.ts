@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   createBrowserRuntimeState,
@@ -7,7 +7,7 @@ import type {
 } from "../browser/runtime-lifecycle.js";
 
 const fixture = vi.hoisted(() => {
-  const config: AurotroneConfig = {};
+  const config: MaxConfig = {};
   return {
     config,
     createRuntime: vi.fn<typeof createBrowserRuntimeState>(),
@@ -16,8 +16,8 @@ const fixture = vi.hoisted(() => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: () => fixture.config,
   getRuntimeConfigSourceSnapshot: () => fixture.config,
   captureRuntimeConfigAsyncReader: () => async () => fixture.config,

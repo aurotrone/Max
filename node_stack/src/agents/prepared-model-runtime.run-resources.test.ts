@@ -2,10 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { UnresolvedSecretInputError } from "../config/types.secrets.js";
 import type { PluginStateKeyedStore } from "../plugin-state/plugin-state-store.js";
 import {
@@ -30,10 +30,10 @@ import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-l
 import { quiescePluginRegistry } from "../plugins/registry-lifecycle.js";
 import { createColdPluginFixture } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createEnteredGate } from "./entered-gate.test-support.js";
 import { getPreparedModelRuntimePolicyConfigReader } from "./prepared-model-runtime-auth.js";
 import {
@@ -80,7 +80,7 @@ function registration(records: Registration[], id = providerId, previous?: Regis
 
 async function withRunFixture(
   run: (fixture: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     input: RunInput;
     registrations: Registration[];
     acquire: (
@@ -98,7 +98,7 @@ async function withRunFixture(
     pluginsDisabled?: boolean;
   } = {},
 ) {
-  await withAurotroneTestState({ label: "run-registry-ownership" }, async (state) => {
+  await withMaxTestState({ label: "run-registry-ownership" }, async (state) => {
     const bundled = state.path("bundled");
     fs.mkdirSync(bundled);
     const registrations: Registration[] = [];
@@ -185,7 +185,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
         );
       }
     }
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         entries: { main: { workspace: state.workspaceDir } },
         defaults: { workspace: state.workspaceDir, model: `${providerId}/model` },
@@ -217,7 +217,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
       runtimePluginSelections: [{ provider: providerId, modelId: "model", agentId: "main" }],
     };
     await withEnvAsync(
-      { AUROTRONE_BUNDLED_PLUGINS_DIR: bundled, AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined },
+      { MAX_BUNDLED_PLUGINS_DIR: bundled, MAX_DISABLE_BUNDLED_PLUGINS: undefined },
       async () => {
         await resetPreparedModelRuntimeSnapshotsForTest();
         clearPluginMetadataLifecycleCaches();
@@ -255,7 +255,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
           resetPluginLoaderTestStateForTest();
           cleanupPluginLoaderFixturesForTest();
           clearPluginMetadataLifecycleCaches();
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
           cleanupNativeFixture(key, registrations);
         }
       },
@@ -319,7 +319,7 @@ it("keeps shared SDK KV namespaces available across RUN registration retirement"
     const sibling = registration(registrations, siblingId);
     await old.store.register("answer", { value: 42 });
     await sibling.store.register("answer", { value: 84 });
-    const shared = openAurotroneStateDatabase().db;
+    const shared = openMaxStateDatabase().db;
     await first[Symbol.asyncDispose]();
     await expect.poll(() => old.disposals).toBe(1);
     expect(shared.isOpen).toBe(true);
@@ -327,12 +327,12 @@ it("keeps shared SDK KV namespaces available across RUN registration retirement"
     const latest = registration(registrations, providerId, old);
     expect((await latest.store.lookup("answer"))?.value).toBe(42);
     expect((await sibling.store.lookup("answer"))?.value).toBe(84);
-    expect(openAurotroneStateDatabase().db === shared).toBe(true);
+    expect(openMaxStateDatabase().db === shared).toBe(true);
     await latest.store.register("next", { value: 43 });
     await next[Symbol.asyncDispose]();
     await closePreparedModelRuntimeSnapshots();
     expect(shared.isOpen).toBe(true);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     expect(shared.isOpen).toBe(false);
     expect((await latest.store.lookup("next"))?.value).toBe(43);
   });
@@ -375,7 +375,7 @@ it("publishes a replacement while an idle RUN registration is still disposing", 
     holdDisposal();
     const built = createDeferredCore();
     let published = false;
-    let readConfig: AurotroneConfig | undefined;
+    let readConfig: MaxConfig | undefined;
     const publication = refreshPreparedModelRuntimeSnapshots(config, {
       gatewayLifecycle: true,
       catalogMode: "static",

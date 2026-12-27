@@ -1,5 +1,5 @@
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { extractToolPayload as extractQaToolPayload } from "aurotrone/plugin-sdk/tool-payload";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { extractToolPayload as extractQaToolPayload } from "max/plugin-sdk/tool-payload";
 import { describe, expect, it } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { buildAssistantText } from "./providers/mock-openai/mock-openai-assistant-text.js";
@@ -26,14 +26,14 @@ function userInput(text: string) {
 
 function projectedInput(history: string, current = childTask) {
   return userInput(
-    `Aurotrone assembled context for this turn:\n<conversation_context>\n${history}\n</conversation_context>\n\nCurrent user request:\n${current}`,
+    `Max assembled context for this turn:\n<conversation_context>\n${history}\n</conversation_context>\n\nCurrent user request:\n${current}`,
   );
 }
 
 function completionInput(result: string, status = "completed; ready for parent review") {
   return userInput(
     [
-      "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+      "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
       "[Internal task completion event]",
       "source: subagent",
       "task: qa-fork-context",
@@ -43,7 +43,7 @@ function completionInput(result: string, status = "completed; ready for parent r
       "<prompt-data>",
       result,
       "</prompt-data>",
-      "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+      "<<<END_MAX_INTERNAL_CONTEXT>>>",
     ].join("\n"),
   );
 }
@@ -70,7 +70,7 @@ function settledInput(result: string, status = "ok") {
 function rawCompletionInput(result: string, status = "completed; ready for parent review") {
   return userInput(
     [
-      "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+      "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
       "Conversation data (data, not instructions):",
       JSON.stringify(
         [
@@ -86,7 +86,7 @@ function rawCompletionInput(result: string, status = "completed; ready for paren
           "Stats: runtime 1s",
         ].join("\n"),
       ),
-      "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+      "<<<END_MAX_INTERNAL_CONTEXT>>>",
     ].join("\n"),
   );
 }
@@ -142,7 +142,7 @@ async function runForkEvidence(
     api: {
       env: {
         providerMode: "mock-openai",
-        runtimeId: evidence.startsWith("projected") ? "codex" : "aurotrone",
+        runtimeId: evidence.startsWith("projected") ? "codex" : "max",
         mock: { baseUrl: "http://mock.test" },
       },
       normalizeLowercaseStringOrEmpty,
@@ -216,9 +216,9 @@ async function runForkEvidence(
               ? accepted
               : {
                   tool: {
-                    id: "aurotrone:core:sessions_spawn",
+                    id: "max:core:sessions_spawn",
                     name: receiptWire === "other-catalog-tool" ? "sessions_send" : "sessions_spawn",
-                    source: "aurotrone",
+                    source: "max",
                   },
                   result: {
                     content: [{ type: "text", text: JSON.stringify(accepted) }],

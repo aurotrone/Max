@@ -6,14 +6,14 @@ import {
   onSessionIdentityMutation,
   type SessionIdentityMutation,
 } from "../../sessions/session-lifecycle-events.js";
-import { readAurotroneAgentDatabaseIdentity as readIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity as readIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   readPreparedSessionEntryChange as readPrepared,
   readPreparedSessionSharingChange as readSharingChange,
@@ -30,9 +30,9 @@ import { applySessionEntryExactReplacements as replaceBatch } from "./session-ac
 import { prepareChatDeliveryLease } from "./session-delivery-generation.js";
 import type { InternalSessionEntry } from "./types.js";
 
-function withDatabase(run: (db: AurotroneAgentDatabase) => Promise<void>) {
-  return withAurotroneTestState({ scenario: "minimal" }, () =>
-    run(openAurotroneAgentDatabase({ agentId: "main" })),
+function withDatabase(run: (db: MaxAgentDatabase) => Promise<void>) {
+  return withMaxTestState({ scenario: "minimal" }, () =>
+    run(openMaxAgentDatabase({ agentId: "main" })),
   );
 }
 
@@ -52,8 +52,8 @@ it("fences a delivery generation during native writes and restores it only on ro
       }),
     );
     const rollback = new Error("roll back staged generation");
-    const commit = (entry = original, beforeCommit = (_db: AurotroneAgentDatabase) => {}) =>
-      runAurotroneAgentWriteTransaction((writer) => {
+    const commit = (entry = original, beforeCommit = (_db: MaxAgentDatabase) => {}) =>
+      runMaxAgentWriteTransaction((writer) => {
         writeSessionEntry(writer, sessionKey, entry);
         beforeCommit(writer);
       }, options);

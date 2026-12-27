@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { createSubsystemLogger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import { createSubsystemLogger, logVerbose } from "max/plugin-sdk/runtime-env";
 import {
   asNonArrayRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { isDiscordThreadChannelType } from "../channel-type.js";
 import { createDiscordRestClient } from "../client.js";
 import { getChannel, Routes } from "../internal/discord.js";
@@ -75,7 +75,7 @@ export function isDiscordThreadGoneError(err: unknown): boolean {
 }
 
 export async function maybeSendBindingMessage(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   record: ThreadBindingRecord;
   text: string;
   preferWebhook?: boolean;
@@ -129,7 +129,7 @@ export async function maybeSendBindingMessage(params: {
 }
 
 export async function createWebhookForChannel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   token?: string;
   channelId: string;
@@ -146,7 +146,7 @@ export async function createWebhookForChannel(params: {
       assertCreateAllowed?.();
       return rest.post(Routes.channelWebhooks(params.channelId), {
         body: {
-          name: "Aurotrone Agents",
+          name: "Max Agents",
         },
       });
     });
@@ -173,7 +173,7 @@ export function findReusableWebhook(params: { accountId: string; channelId: stri
 }
 
 export async function resolveChannelIdForBinding(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   token?: string;
   threadId: string;
@@ -211,7 +211,7 @@ export async function resolveChannelIdForBinding(params: {
 }
 
 export async function createThreadForBinding(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   token?: string;
   channelId: string;

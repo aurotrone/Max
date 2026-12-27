@@ -6,13 +6,13 @@ import { describe, expect, it, vi } from "vitest";
 import { doctorDatabasePort } from "../../commands/doctor-database-port.js";
 import { readBackupEngine } from "../../snapshot/database-backup.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { discoverBackupDatabasePaths } from "../backup-sqlite-snapshot.js";
 import { resolveClientCredentialStorePath } from "../client-credential-paths.js";
 import * as credentials from "../client-credential-readiness.js";
@@ -31,8 +31,8 @@ const config = {
 const key = { device_id: "synthetic-device", role: "operator" };
 type Store = { env: NodeJS.ProcessEnv; shared: string; local: string; token: string };
 
-async function fixture(run: (state: AurotroneTestState, stores: Store[]) => Promise<void>) {
-  await withAurotroneTestState(
+async function fixture(run: (state: MaxTestState, stores: Store[]) => Promise<void>) {
+  await withMaxTestState(
     { scenario: "minimal", prefix: "port-local-credentials-" },
     async (state) => {
       await state.writeConfig(config);
@@ -43,8 +43,8 @@ async function fixture(run: (state: AurotroneTestState, stores: Store[]) => Prom
       const stores: Store[] = [];
       try {
         for (const [index, root] of roots.entries()) {
-          const env = { ...state.env, AUROTRONE_STATE_DIR: root };
-          const { path: shared } = openAurotroneStateDatabase({ env });
+          const env = { ...state.env, MAX_STATE_DIR: root };
+          const { path: shared } = openMaxStateDatabase({ env });
           stores.push({
             env,
             shared,
@@ -52,7 +52,7 @@ async function fixture(run: (state: AurotroneTestState, stores: Store[]) => Prom
             token: `synthetic-local-token-${index}`,
           });
         }
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         for (const store of stores) {
           runClientCredentialOperation(store.env, {
             kind: "token.replace",
@@ -68,7 +68,7 @@ async function fixture(run: (state: AurotroneTestState, stores: Store[]) => Prom
         await run(state, stores);
       } finally {
         vi.restoreAllMocks();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
     },
   );
@@ -89,7 +89,7 @@ function expectReady(store: Store) {
   expect(readBackupEngine(store.local)).toEqual({ engine: "sqlite" });
 }
 
-function captureBytes(state: AurotroneTestState, stores: Store[], extraFiles: string[] = []) {
+function captureBytes(state: MaxTestState, stores: Store[], extraFiles: string[] = []) {
   return [
     state.configPath,
     ...stores.flatMap((store) => [store.shared, store.local]),
@@ -97,7 +97,7 @@ function captureBytes(state: AurotroneTestState, stores: Store[], extraFiles: st
   ].map((file) => ({ file, bytes: fs.readFileSync(file) }));
 }
 
-async function expectRefusal(state: AurotroneTestState, stores: Store[], target: string) {
+async function expectRefusal(state: MaxTestState, stores: Store[], target: string) {
   const before = captureBytes(state, stores, [target]);
   await expect(doctorDatabasePort({ family: "state", to: "sqlite", dryRun: true })).rejects.toThrow(
     target,
@@ -122,7 +122,7 @@ describe("database port local credential ownership", () => {
       await expect(
         doctorDatabasePort({ family: "state", to: "postgres", dryRun: true }),
       ).rejects.toMatchObject({
-        message: `Database port preflight: ${store.local}; Database port credentials do not match the captured shared database. Restore the archive with aurotrone backup restore before retrying.`,
+        message: `Database port preflight: ${store.local}; Database port credentials do not match the captured shared database. Restore the archive with max backup restore before retrying.`,
       });
       before.forEach(({ file, bytes }) => assert(fs.readFileSync(file).equals(bytes), file));
       expect(fs.existsSync(state.statePath("recovery"))).toBe(false);

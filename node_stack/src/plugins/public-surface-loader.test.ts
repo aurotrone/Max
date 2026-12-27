@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
@@ -16,9 +16,9 @@ const tempDirs = createTempDirTracker();
 const publicArtifact = { dirName: "demo", artifactBasename: "api.js" };
 const candidateArtifacts = { dirName: "demo", artifactCandidates: ["api.js", "runtime-api.js"] };
 function setBundledDir(bundledPluginsDir: string, trust = true) {
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledPluginsDir);
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledPluginsDir);
   if (trust) {
-    vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+    vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
   }
 }
 function bundledArtifact(
@@ -26,13 +26,13 @@ function bundledArtifact(
   basename = "api.js",
   trust = true,
 ) {
-  const bundledPluginsDir = path.join(tempDirs.make("aurotrone-public-surface-loader-"), "dist");
+  const bundledPluginsDir = path.join(tempDirs.make("max-public-surface-loader-"), "dist");
   const modulePath = writeArtifact(path.join(bundledPluginsDir, "demo", basename), contents);
   setBundledDir(bundledPluginsDir, trust);
   return { modulePath };
 }
 function pluginFixture(type = "commonjs") {
-  const root = tempDirs.make("aurotrone-public-surface-loader-");
+  const root = tempDirs.make("max-public-surface-loader-");
   const bundledPluginsDir = path.join(root, "extensions");
   const pluginRoot = path.join(bundledPluginsDir, "demo");
   writeArtifact(path.join(pluginRoot, "package.json"), JSON.stringify({ type }));
@@ -73,25 +73,25 @@ afterEach(() => {
 
 describe("bundled plugin public surface loader", () => {
   it("loads retained admission checks only from the candidate despite runtime bundle policy", async () => {
-    const candidateRoot = tempDirs.make("aurotrone-retained-admission-");
+    const candidateRoot = tempDirs.make("max-retained-admission-");
     const source = path.join(candidateRoot, "dist", "state-retention", "demo.js");
     writeArtifact(path.join(candidateRoot, "package.json"), '{"type":"commonjs"}\n');
     writeArtifact(source, 'module.exports = { marker: "candidate" };\n');
-    const foreign = tempDirs.make("aurotrone-foreign-retention-");
+    const foreign = tempDirs.make("max-foreign-retention-");
     writeArtifact(
       path.join(foreign, "demo", "state-retention-api.js"),
       'throw new Error("foreign artifact executed");\n',
     );
     const env = {
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: foreign,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_BUNDLED_PLUGINS_DIR: foreign,
     };
     const loader = await freshLoader("retained-admission");
     const params = { dirName: "demo", artifactCandidates: ["state-retention-api.js"], env };
     expect(loader.candidates(params)).toBeNull();
     const retained = { ...params, retainedAt: candidateRoot };
     expect(loader.candidates(retained)?.marker).toBe("candidate");
-    expect(env.AUROTRONE_DISABLE_BUNDLED_PLUGINS).toBe("1");
+    expect(env.MAX_DISABLE_BUNDLED_PLUGINS).toBe("1");
     expect(() => loader.candidates({ ...retained, dirName: "../demo" })).toThrow(
       "single directory",
     );
@@ -106,8 +106,8 @@ describe("bundled plugin public surface loader", () => {
       );
       return {
         VITEST: "true",
-        AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       };
     };
     const firstEnvironment = createEnvironment("first");
@@ -143,7 +143,7 @@ describe("bundled plugin public surface loader", () => {
         loader.candidates({
           dirName: "demo",
           artifactCandidates: ["api.js"],
-          env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: disabled ? "1" : "0" },
+          env: { MAX_DISABLE_BUNDLED_PLUGINS: disabled ? "1" : "0" },
         });
       expect(load(disabledFirst)?.marker ?? null).toBe(disabledFirst ? null : "enabled");
       expect(load(!disabledFirst)?.marker ?? null).toBe(disabledFirst ? "enabled" : null);
@@ -176,7 +176,7 @@ describe("bundled plugin public surface loader", () => {
       );
 
       if (layout === "auto-resolved dist") {
-        vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", undefined);
+        vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", undefined);
         vi.doMock("./bundled-dir.js", async (importOriginal) => ({
           ...(await importOriginal<typeof import("./bundled-dir.js")>()),
           resolveBundledPluginsDir: () => bundledPluginsDir,
@@ -203,7 +203,7 @@ describe("bundled plugin public surface loader", () => {
   );
 
   it("loads import-only dependencies under tsx and retains bundled code across cache generations", () => {
-    const tempRoot = tempDirs.make("aurotrone-public-surface-source-");
+    const tempRoot = tempDirs.make("max-public-surface-source-");
     const bundledPluginsDir = path.join(tempRoot, "extensions");
     const pluginRoot = path.join(bundledPluginsDir, "demo");
     const dependencyRoot = path.join(pluginRoot, "node_modules", "import-only-fixture");
@@ -256,9 +256,9 @@ describe("bundled plugin public surface loader", () => {
           TMP: tempRoot,
           TEMP: tempRoot,
           VITEST: "true",
-          AUROTRONE_STATE_DIR: path.join(tempRoot, "state"),
-          AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+          MAX_STATE_DIR: path.join(tempRoot, "state"),
+          MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
           JITI_FS_CACHE: "0",
         },
       },
@@ -302,7 +302,7 @@ describe("bundled plugin public surface loader", () => {
     const loader = await freshLoader("installed-artifact-replacement");
     const { loadFacadeModuleAtLocationSync } = await import("../plugin-sdk/facade-loader.js");
     const { clearPluginMetadataLifecycleCaches } = await import("./plugin-metadata-lifecycle.js");
-    const tempRoot = fs.realpathSync(tempDirs.make("aurotrone-public-surface-replacement-"));
+    const tempRoot = fs.realpathSync(tempDirs.make("max-public-surface-replacement-"));
     const pluginRoot = path.join(tempRoot, "installed-plugin");
     const modulePath = path.join(pluginRoot, "api.js");
     const dependencyPath = path.join(pluginRoot, "dependency.js");
@@ -343,7 +343,7 @@ describe("bundled plugin public surface loader", () => {
     async () => {
       mockNativeMarker();
       const loader = await freshLoader("bundled-hardlink-public-artifacts");
-      const tempRoot = tempDirs.make("aurotrone-public-surface-loader-");
+      const tempRoot = tempDirs.make("max-public-surface-loader-");
       const bundledPluginsDir = path.join(tempRoot, "dist");
       const sourcePath = path.join(tempRoot, "api-source.js");
       const modulePath = path.join(bundledPluginsDir, "demo", "api.js");
@@ -362,7 +362,7 @@ describe("bundled plugin public surface loader", () => {
 
   it("retains missing public artifacts until the plugin cache generation changes", async () => {
     mockNativeMarker();
-    const tempRoot = tempDirs.make("aurotrone-public-surface-loader-");
+    const tempRoot = tempDirs.make("max-public-surface-loader-");
     const bundledPluginsDir = path.join(tempRoot, "dist");
     fs.mkdirSync(bundledPluginsDir, { recursive: true });
     setBundledDir(bundledPluginsDir);
@@ -408,11 +408,11 @@ describe("bundled plugin public surface loader", () => {
       import.meta.url,
       "./public-surface-loader.js?scope=candidate-catcher-instanceof",
     );
-    const tempRoot = tempDirs.make("aurotrone-public-surface-loader-");
+    const tempRoot = tempDirs.make("max-public-surface-loader-");
     const bundledPluginsDir = path.join(tempRoot, "dist");
     fs.mkdirSync(bundledPluginsDir, { recursive: true });
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledPluginsDir;
-    process.env.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
+    process.env.MAX_BUNDLED_PLUGINS_DIR = bundledPluginsDir;
+    process.env.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
 
     const result = fresh.loadBundledPluginPublicArtifactModuleFromCandidatesSync<{
       marker: string;

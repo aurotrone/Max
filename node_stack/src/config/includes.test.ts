@@ -36,7 +36,7 @@ function resolveWithEvents(obj: unknown, files: Record<string, unknown>) {
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 async function withFiles(files: Record<string, unknown> = {}) {
-  const root = dirs.make("aurotrone-includes-");
+  const root = dirs.make("max-includes-");
   const at = (name: string) => path.join(root, name);
   const write = async (name: string, content: unknown) => {
     await fs.mkdir(path.dirname(at(name)), { recursive: true });
@@ -44,7 +44,7 @@ async function withFiles(files: Record<string, unknown> = {}) {
   };
   await fs.mkdir(at("config"));
   await Promise.all(Object.entries(files).map(([name, content]) => write(name, content)));
-  const filename = at("config/aurotrone.json");
+  const filename = at("config/max.json");
   return {
     at,
     write,
@@ -104,7 +104,7 @@ it.each<IncludeFailure>([
   ["maximum path length", include("a".repeat(4096)), /maximum length/],
   [
     "outside every allowed root",
-    include(path.join(ROOT_DIR, "etc", "aurotrone", "agents.json")),
+    include(path.join(ROOT_DIR, "etc", "max", "agents.json")),
     /escapes config directory/,
     {},
     {},
@@ -268,7 +268,7 @@ it.runIf(process.platform !== "win32")(
     expect(() =>
       resolveIncludes(
         { $include: "./outer.json5" },
-        path.join(configLink, "aurotrone.json"),
+        path.join(configLink, "max.json"),
         resolver,
       ),
     ).toThrow(/resolves outside config directory/);
@@ -279,7 +279,7 @@ it("honors explicitly allowed include roots", async () => {
   const { at, scan } = await withFiles({ "shared/shared.json5": {} });
   const sharedIncludePath = at("shared/shared.json5");
   await fs.writeFile(sharedIncludePath, "{ shared: true }\n");
-  const env = { AUROTRONE_INCLUDE_ROOTS: at("shared") };
+  const env = { MAX_INCLUDE_ROOTS: at("shared") };
   expect(await scan({ $include: sharedIncludePath }, env)).toEqual([
     await fs.realpath(sharedIncludePath),
   ]);

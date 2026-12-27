@@ -1,7 +1,7 @@
 import { dynamic } from "@solidjs/web";
 import { createMemo, createSignal, lazy, onSettled, Show } from "solid-js";
 import { createFooterControlRef } from "../../../app/shell-layout-traits-solid.tsx";
-import { createMemberWelcomeSlot } from "../../../components/aurotrone-id/member-welcome-slot.tsx";
+import { createMemberWelcomeSlot } from "../../../components/max-id/member-welcome-slot.tsx";
 import { createBackgroundLayoutRef } from "../../../components/session-background-layout-context.tsx";
 import { IconButton } from "../../../components/solid/icon-button.tsx";
 import { Icon } from "../../../components/solid/icon.tsx";
@@ -581,7 +581,7 @@ export function renderChatComposerView(
                     prop:srcObject={props.realtimeTalkVideoStream}
                   />
                   {canSwitchCamera() ? (
-                    <aurotrone-tooltip
+                    <max-tooltip
                       class="agent-chat__video-preview-switch-tooltip"
                       prop:content={t("chat.composer.switchCamera")}
                     >
@@ -594,7 +594,7 @@ export function renderChatComposerView(
                       >
                         {<Icon name="switchCamera" />}
                       </button>
-                    </aurotrone-tooltip>
+                    </max-tooltip>
                   ) : undefined}
                 </div>
               ) : undefined}

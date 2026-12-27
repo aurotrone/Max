@@ -1,10 +1,10 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createTestOperatorAuthority } from "../agents/admitted-run-context.test-support.js";
-import { createAurotroneCodingTools } from "../agents/agent-tools.js";
+import { createMaxCodingTools } from "../agents/agent-tools.js";
 import { resolveConversationCapabilityProfile } from "../agents/conversation-capability-profile.js";
 import { resolveSandboxConfigForAgent } from "../agents/sandbox/config.js";
 import type { SandboxToolPolicy } from "../agents/sandbox/types.js";
-import { createAurotroneOnlyToolConstructionPlan } from "../agents/test-helpers/tool-construction-plan.js";
+import { createMaxOnlyToolConstructionPlan } from "../agents/test-helpers/tool-construction-plan.js";
 import { withPersonalToolTurn } from "../auto-reply/reply/personal-tool-turn.test-support.js";
 import {
   appendTranscriptMessage,
@@ -23,9 +23,9 @@ import { roleClient } from "./session-sharing.test-utils.js";
 import { resolveGatewayScopedTools } from "./tool-resolution.js";
 
 // mock-isolation: Session routing uses no plugin tools and must not load ambient plugin state.
-vi.mock("../agents/aurotrone-plugin-tools.js", () => ({
-  resolveAurotronePluginToolsForOptions: () => [],
-  resolveAurotronePluginToolsForOptionsAsync: async () => [],
+vi.mock("../agents/max-plugin-tools.js", () => ({
+  resolveMaxPluginToolsForOptions: () => [],
+  resolveMaxPluginToolsForOptionsAsync: async () => [],
 }));
 
 afterEach(drainSessionToolsFixture);
@@ -79,7 +79,7 @@ describe("guest session rename through the agent catalog", () => {
             senderIsOwner: false,
             messageProvider: "webchat",
           };
-          const tools = createAurotroneCodingTools(options);
+          const tools = createMaxCodingTools(options);
           const tool = tools.find((candidate) => candidate.name === "sessions");
           expect(tool, "guest catalog includes the permitted session operation").toBeDefined();
           if (!tool) {
@@ -130,7 +130,7 @@ describe("guest session rename through the agent catalog", () => {
           }
           expect(sessionToolsEntry(sessionKey)?.label).toBe("Research plan");
           expect(sessionToolsEntry(TARGET)?.label).toBeUndefined();
-          const denied = createAurotroneCodingTools({
+          const denied = createMaxCodingTools({
             ...options,
             config: { ...options.config, tools: { ...options.config.tools, deny: ["sessions"] } },
           });
@@ -225,7 +225,7 @@ describe("guest session rename through the agent catalog", () => {
               const workspaceDir = cfg.agents!.entries!.main!.workspace!;
               const nativeOptions = {
                 ...options,
-                toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+                toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
                 sandbox: {
                   enabled: true,
                   required: true as const,
@@ -248,10 +248,10 @@ describe("guest session rename through the agent catalog", () => {
                 sandboxToolPolicy: sandboxConfig.tools,
               });
               const catalogs = [
-                ["native", createAurotroneCodingTools(nativeOptions)],
+                ["native", createMaxCodingTools(nativeOptions)],
                 [
                   "prepared native",
-                  createAurotroneCodingTools({
+                  createMaxCodingTools({
                     ...nativeOptions,
                     conversationCapabilityProfile: preparedProfile,
                   }),
@@ -315,7 +315,7 @@ describe("guest session rename through the agent catalog", () => {
                 expect(sessionToolsEntry(TARGET)?.label).toBeUndefined();
               }
               if (name === "default") {
-                const absent = (tools: ReturnType<typeof createAurotroneCodingTools>) =>
+                const absent = (tools: ReturnType<typeof createMaxCodingTools>) =>
                   expect(tools.some((tool) => tool.name === "sessions")).toBe(false);
                 absent(
                   (
@@ -326,9 +326,9 @@ describe("guest session rename through the agent catalog", () => {
                     })
                   ).tools,
                 );
-                absent(createAurotroneCodingTools({ ...nativeOptions, senderIsOwner: true }));
+                absent(createMaxCodingTools({ ...nativeOptions, senderIsOwner: true }));
                 absent(
-                  createAurotroneCodingTools({
+                  createMaxCodingTools({
                     ...nativeOptions,
                     conversationCapabilityProfile: defaultsWithoutAdmission,
                   }),
@@ -340,7 +340,7 @@ describe("guest session rename through the agent catalog", () => {
                 const narrowed: SandboxToolPolicy = { ...sandboxConfig.tools, allow: ["read"] };
                 for (const tools of [unmarked, narrowed]) {
                   absent(
-                    createAurotroneCodingTools({
+                    createMaxCodingTools({
                       ...nativeOptions,
                       sandbox: { ...nativeOptions.sandbox, tools },
                     }),

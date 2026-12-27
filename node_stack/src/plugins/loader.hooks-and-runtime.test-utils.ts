@@ -5,7 +5,7 @@ import { createAgentToolResultMiddlewareRunner } from "../agents/harness/tool-re
 import { withEnv } from "../test-utils/env.js";
 import { createHookRunner } from "./hooks.js";
 import { loadInstalledPluginIndex } from "./installed-plugin-index.js";
-import { loadAurotronePlugins } from "./loader.js";
+import { loadMaxPlugins } from "./loader.js";
 import {
   EMPTY_PLUGIN_SCHEMA,
   makePluginLoaderTempDir,
@@ -45,15 +45,15 @@ function createSetupFailureFixture(params: {
 }) {
   const pluginDir = makePluginLoaderTempDir();
   writeFixtureJson(pluginDir, "package.json", {
-    name: `@aurotrone/${params.id}`,
-    aurotrone: {
+    name: `@max/${params.id}`,
+    max: {
       extensions: ["./index.cjs"],
       setupEntry: "./setup-entry.cjs",
     },
   });
   writeFixtureJson(
     pluginDir,
-    "aurotrone.plugin.json",
+    "max.plugin.json",
     pluginManifest(params.id, [params.channelId ?? params.id]),
   );
   writeFixtureText(
@@ -71,7 +71,7 @@ const THROWING_SETUP_ENTRY_SOURCE = `module.exports = {
 };`;
 
 function loadSetupPlugins(params: { paths: string[]; ids: string[]; enabled?: boolean }) {
-  return loadAurotronePlugins({
+  return loadMaxPlugins({
     cache: false,
     channelPluginLoadIntent: "setup",
     config: {
@@ -121,12 +121,12 @@ function loadBuiltArtifactScenario(scenario: BuiltArtifactScenario) {
       ? path.join(repoRoot, "extensions", scenario.id)
       : makePluginLoaderTempDir();
   const packageManifest = scenario.packageEntry
-    ? { aurotrone: { extensions: [scenario.packageEntry] } }
+    ? { max: { extensions: [scenario.packageEntry] } }
     : undefined;
   if (scenario.packageBeforeManifest && packageManifest) {
     writeFixtureJson(pluginDir, "package.json", packageManifest);
   }
-  writeFixtureJson(pluginDir, "aurotrone.plugin.json", pluginManifest(scenario.id));
+  writeFixtureJson(pluginDir, "max.plugin.json", pluginManifest(scenario.id));
   if (!scenario.packageBeforeManifest && packageManifest) {
     writeFixtureJson(pluginDir, "package.json", packageManifest);
   }
@@ -138,12 +138,12 @@ function loadBuiltArtifactScenario(scenario: BuiltArtifactScenario) {
   writeFixtureText(artifactDir, scenario.artifactEntry, scenario.artifactBody);
   if (scenario.artifactLocation === "core") {
     writeFixtureJson(artifactDir, "package.json", {
-      aurotrone: { extensions: [`./${scenario.artifactEntry}`] },
+      max: { extensions: [`./${scenario.artifactEntry}`] },
     });
   }
 
   const load = () =>
-    loadAurotronePlugins({
+    loadMaxPlugins({
       cache: false,
       preferBuiltPluginArtifacts: true,
       ...(scenario.origin === "bundled" ? { onlyPluginIds: [scenario.id] } : {}),
@@ -159,9 +159,9 @@ function loadBuiltArtifactScenario(scenario: BuiltArtifactScenario) {
     scenario.origin === "bundled"
       ? withEnv(
           {
-            AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(repoRoot, "extensions"),
-            AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+            MAX_BUNDLED_PLUGINS_DIR: path.join(repoRoot, "extensions"),
+            MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+            MAX_DISABLE_BUNDLED_PLUGINS: undefined,
           },
           load,
         )
@@ -174,7 +174,7 @@ async function loadSourceExternalArtifactScenario(params: {
   packageLocalBody: string;
   rootBuildBody?: string;
   runtimeOverlayBody?: string;
-  loadOptions?: Parameters<typeof loadAurotronePlugins>[0];
+  loadOptions?: Parameters<typeof loadMaxPlugins>[0];
   sourceSelection?: "file" | "directory" | "symlink" | "plugin-mount" | "parent-mount";
   fromInstalledIndex?: boolean;
 }) {
@@ -191,9 +191,9 @@ async function loadSourceExternalArtifactScenario(params: {
   mkdirSafe(path.join(repoRoot, ".git"));
   mkdirSafe(path.join(repoRoot, "src"));
   writeFixtureText(repoRoot, "pnpm-workspace.yaml", "packages: []\n");
-  writeFixtureJson(sourceDir, "aurotrone.plugin.json", pluginManifest(id));
+  writeFixtureJson(sourceDir, "max.plugin.json", pluginManifest(id));
   writeFixtureJson(sourceDir, "package.json", {
-    aurotrone: {
+    max: {
       extensions: ["./index.ts"],
       build: { bundledDist: false },
     },
@@ -203,11 +203,11 @@ async function loadSourceExternalArtifactScenario(params: {
   if (params.rootBuildBody) {
     mkdirSafe(rootBuildDir);
     fs.copyFileSync(
-      path.join(sourceDir, "aurotrone.plugin.json"),
-      path.join(rootBuildDir, "aurotrone.plugin.json"),
+      path.join(sourceDir, "max.plugin.json"),
+      path.join(rootBuildDir, "max.plugin.json"),
     );
     writeFixtureJson(rootBuildDir, "package.json", {
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     });
     writeFixtureText(rootBuildDir, "index.js", params.rootBuildBody);
   }
@@ -244,12 +244,12 @@ async function loadSourceExternalArtifactScenario(params: {
     return withPluginCache(cache, () => {
       const registry = withEnv(
         {
-          AUROTRONE_BUNDLED_PLUGINS_DIR: params.rootBuildBody
+          MAX_BUNDLED_PLUGINS_DIR: params.rootBuildBody
             ? path.join(repoRoot, "dist", "extensions")
             : path.join(repoRoot, "extensions"),
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-          AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: undefined,
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+          MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: undefined,
         },
         () => {
           let index = params.fromInstalledIndex ? loadInstalledPluginIndex({ config }) : undefined;
@@ -264,7 +264,7 @@ async function loadSourceExternalArtifactScenario(params: {
           const manifestRegistry = index
             ? loadPluginManifestRegistryForInstalledIndex({ index, config })
             : loadPluginManifestRegistryCore({ config });
-          return loadAurotronePlugins({
+          return loadMaxPlugins({
             cache: false,
             preferBuiltPluginArtifacts: true,
             onlyPluginIds: [id],
@@ -281,7 +281,7 @@ async function loadSourceExternalArtifactScenario(params: {
   }
 }
 
-describe("loadAurotronePlugins", () => {
+describe("loadMaxPlugins", () => {
   it("setup-loads a trusted global channel plugin when the caller scopes to it", () => {
     useNoBundledPlugins();
     const marker = path.join(makePluginLoaderTempDir(), "trusted-global-channel-imported.txt");
@@ -301,19 +301,19 @@ ${channelPluginSource({
       );
       writeFixtureJson(
         globalDir,
-        "aurotrone.plugin.json",
+        "max.plugin.json",
         pluginManifest("trusted-global-channel", ["trusted-global-channel"]),
       );
       writeFixtureJson(globalDir, "package.json", {
-        name: "@aurotrone/trusted-global-channel",
+        name: "@max/trusted-global-channel",
         version: "0.0.0-test",
         main: "./index.cjs",
-        aurotrone: {
+        max: {
           extensions: ["./index.cjs"],
         },
       });
 
-      const scopedSetupRegistry = loadAurotronePlugins({
+      const scopedSetupRegistry = loadMaxPlugins({
         cache: false,
         config: {
           plugins: {
@@ -353,13 +353,13 @@ ${channelPluginSource({
   blurb: "auto-enabled load-path setup gate",
 })}`,
     });
-    writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
+    writeFixtureJson(plugin.dir, "max.plugin.json", {
       id: "auto-enabled-load-path-channel",
       configSchema: EMPTY_PLUGIN_SCHEMA,
       channels: ["auto-enabled-load-path-channel"],
     });
 
-    const scopedSetupRegistry = loadAurotronePlugins({
+    const scopedSetupRegistry = loadMaxPlugins({
       cache: false,
       config: {
         channels: {
@@ -390,7 +390,7 @@ ${channelPluginSource({
       fixture: {
         id: "setup-entry-test",
         label: "Setup Entry Test",
-        packageName: "@aurotrone/setup-entry-test",
+        packageName: "@max/setup-entry-test",
         fullBlurb: "full entry should not run in setup-only mode",
         setupBlurb: "setup entry",
         configured: false,
@@ -411,7 +411,7 @@ ${channelPluginSource({
       fixture: {
         id: "setup-only-bundled-contract-test",
         label: "Setup Only Bundled Contract Test",
-        packageName: "@aurotrone/setup-only-bundled-contract-test",
+        packageName: "@max/setup-only-bundled-contract-test",
         fullBlurb: "full entry should not run in setup-only mode",
         setupBlurb: "setup-only bundled contract",
         configured: false,
@@ -433,7 +433,7 @@ ${channelPluginSource({
       fixture: {
         id: "setup-runtime-test",
         label: "Setup Runtime Test",
-        packageName: "@aurotrone/setup-runtime-test",
+        packageName: "@max/setup-runtime-test",
         fullBlurb: "full entry should not run while unconfigured",
         setupBlurb: "setup runtime",
         configured: false,
@@ -448,7 +448,7 @@ ${channelPluginSource({
       fixture: {
         id: "setup-runtime-bundled-contract-test",
         label: "Setup Runtime Bundled Contract Test",
-        packageName: "@aurotrone/setup-runtime-bundled-contract-test",
+        packageName: "@max/setup-runtime-bundled-contract-test",
         fullBlurb: "full entry should not run while unconfigured",
         setupBlurb: "setup runtime bundled contract",
         configured: false,
@@ -464,7 +464,7 @@ ${channelPluginSource({
       fixture: {
         id: "setup-runtime-bundled-contract-secrets-test",
         label: "Setup Runtime Bundled Contract Secrets Test",
-        packageName: "@aurotrone/setup-runtime-bundled-contract-secrets-test",
+        packageName: "@max/setup-runtime-bundled-contract-secrets-test",
         fullBlurb: "full entry should not run while unconfigured",
         setupBlurb: "setup runtime bundled contract secrets",
         configured: false,
@@ -482,7 +482,7 @@ ${channelPluginSource({
       fixture: {
         id: "setup-runtime-bundled-contract-runtime-test",
         label: "Setup Runtime Bundled Contract Runtime Test",
-        packageName: "@aurotrone/setup-runtime-bundled-contract-runtime-test",
+        packageName: "@max/setup-runtime-bundled-contract-runtime-test",
         fullBlurb: "full entry should not run while unconfigured",
         setupBlurb: "setup runtime bundled contract runtime",
         configured: false,
@@ -503,7 +503,7 @@ ${channelPluginSource({
       fixture: {
         id: "setup-runtime-bundled-runtime-merge-test",
         label: "Setup Runtime Bundled Runtime Merge Test",
-        packageName: "@aurotrone/setup-runtime-bundled-runtime-merge-test",
+        packageName: "@max/setup-runtime-bundled-runtime-merge-test",
         fullBlurb: "full runtime plugin",
         setupBlurb: "setup runtime override",
         configured: false,
@@ -530,7 +530,7 @@ ${channelPluginSource({
       fixture: {
         id: "setup-runtime-default-full-test",
         label: "Setup Runtime Default Full Test",
-        packageName: "@aurotrone/setup-runtime-default-full-test",
+        packageName: "@max/setup-runtime-default-full-test",
         fullBlurb: "ordinary full runtime",
         setupBlurb: "setup runtime should not load by default",
         configured: false,
@@ -553,7 +553,7 @@ ${channelPluginSource({
       expectBundledFullRuntimeLoaded,
     }: SetupEntryScenario) => {
       const built = createSetupEntryChannelPluginFixture(fixture);
-      const registry = loadAurotronePlugins({
+      const registry = loadMaxPlugins({
         cache: false,
         ...(loadOptions?.setupIntent ? { channelPluginLoadIntent: "setup" as const } : {}),
         config: {
@@ -601,7 +601,7 @@ ${channelPluginSource({
     const built = createSetupEntryChannelPluginFixture({
       id: "setup-runtime-order-test",
       label: "Setup Runtime Order Test",
-      packageName: "@aurotrone/setup-runtime-order-test",
+      packageName: "@max/setup-runtime-order-test",
       fullBlurb: "full runtime plugin",
       setupBlurb: "setup runtime override",
       configured: false,
@@ -626,7 +626,7 @@ ${channelPluginSource({
     const built = createSetupEntryChannelPluginFixture({
       id: "setup-runtime-error-test",
       label: "Setup Runtime Error Test",
-      packageName: "@aurotrone/setup-runtime-error-test",
+      packageName: "@max/setup-runtime-error-test",
       fullBlurb: "full runtime plugin",
       setupBlurb: "setup runtime override",
       configured: false,
@@ -662,7 +662,7 @@ ${channelPluginSource({
     const built = createSetupEntryChannelPluginFixture({
       id: "setup-runtime-route-error-test",
       label: "Setup Runtime Route Error Test",
-      packageName: "@aurotrone/setup-runtime-route-error-test",
+      packageName: "@max/setup-runtime-route-error-test",
       fullBlurb: "full runtime plugin",
       setupBlurb: "setup runtime route",
       configured: false,
@@ -702,7 +702,7 @@ ${channelPluginSource({
     const built = createSetupEntryChannelPluginFixture({
       id: "setup-runtime-late-route-test",
       label: "Setup Runtime Late Route Test",
-      packageName: "@aurotrone/setup-runtime-late-route-test",
+      packageName: "@max/setup-runtime-late-route-test",
       fullBlurb: "full runtime plugin",
       setupBlurb: "setup runtime route",
       configured: false,
@@ -732,7 +732,7 @@ ${channelPluginSource({
       id: "setup-runtime-mismatch-test",
       bundledFullEntryId: "wrong-runtime-id",
       label: "Setup Runtime Mismatch Test",
-      packageName: "@aurotrone/setup-runtime-mismatch-test",
+      packageName: "@max/setup-runtime-mismatch-test",
       fullBlurb: "full runtime plugin",
       setupBlurb: "setup runtime override",
       configured: false,
@@ -762,7 +762,7 @@ ${channelPluginSource({
       id: "setup-export-mismatch-test",
       bundledSetupEntryId: "wrong-setup-id",
       label: "Setup Export Mismatch Test",
-      packageName: "@aurotrone/setup-export-mismatch-test",
+      packageName: "@max/setup-export-mismatch-test",
       fullBlurb: "full runtime plugin",
       setupBlurb: "setup runtime override",
       configured: false,
@@ -1046,11 +1046,11 @@ ${channelPluginSource({
     const pluginDir = makePluginLoaderTempDir();
     const outsideDistDir = makePluginLoaderTempDir();
     writeFixtureJson(pluginDir, "package.json", {
-      aurotrone: { extensions: ["./src/index.mts"] },
+      max: { extensions: ["./src/index.mts"] },
     });
     writeFixtureJson(
       pluginDir,
-      "aurotrone.plugin.json",
+      "max.plugin.json",
       pluginManifest("workspace-artifact-symlink-test"),
     );
     writeFixtureText(
@@ -1069,7 +1069,7 @@ ${channelPluginSource({
       return;
     }
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       preferBuiltPluginArtifacts: true,
       config: {
@@ -1248,12 +1248,12 @@ ${channelPluginSource({
       filename: `${pluginId}.cjs`,
       body: `module.exports = { id: ${JSON.stringify(pluginId)}, register(api) {
     api.registerAgentToolResultMiddleware(() => new Promise(() => {}), {
-      runtimes: ["aurotrone"],
+      runtimes: ["max"],
     });
   } };`,
     });
     updatePluginManifest(plugin, {
-      contracts: { agentToolResultMiddleware: ["aurotrone"] },
+      contracts: { agentToolResultMiddleware: ["max"] },
     });
 
     const registry = loadRegistryFromSinglePlugin({
@@ -1281,7 +1281,7 @@ ${channelPluginSource({
           args: {},
           result: { content: [{ type: "text", text: "raw" }], details: {} },
         },
-        { runtime: "aurotrone" },
+        { runtime: "max" },
       );
       const outcome = Promise.resolve(middlewareRun).then(
         () => ({ status: "resolved" as const }),
@@ -1321,9 +1321,9 @@ ${channelPluginSource({
         filename: `${pluginId}.cjs`,
         registration: `api.registerAgentToolResultMiddleware((event) => ({
           result: { ...event.result, content: [{ type: "text", text: "compacted" }] },
-        }), { runtimes: ["aurotrone"] });`,
+        }), { runtimes: ["max"] });`,
       });
-      updatePluginManifest(plugin, { contracts: { agentToolResultMiddleware: ["aurotrone"] } });
+      updatePluginManifest(plugin, { contracts: { agentToolResultMiddleware: ["max"] } });
       const registry = loadRegistryFromSinglePlugin({
         plugin,
         pluginConfig: { allow: [pluginId] },
@@ -1336,7 +1336,7 @@ ${channelPluginSource({
       }
       setActivePluginRegistry(registry);
       const gatewayA = unlinked ? undefined : createPluginRegistryOwner(registry);
-      const runner = createAgentToolResultMiddlewareRunner({ runtime: "aurotrone" }, [
+      const runner = createAgentToolResultMiddlewareRunner({ runtime: "max" }, [
         entry.handler,
       ]);
       const event = {
@@ -1372,11 +1372,11 @@ ${channelPluginSource({
     const plugin = writePlugin({
       id: "tool-result-middleware-no-timeout",
       registration: `api.registerAgentToolResultMiddleware(() => new Promise(() => {}), {
-        runtimes: ["aurotrone"],
+        runtimes: ["max"],
       });`,
     });
     updatePluginManifest(plugin, {
-      contracts: { agentToolResultMiddleware: ["aurotrone"] },
+      contracts: { agentToolResultMiddleware: ["max"] },
     });
     const registry = loadAllowedPlugin(plugin);
     const middleware = registry.agentToolResultMiddlewares[0];
@@ -1395,7 +1395,7 @@ ${channelPluginSource({
             args: {},
             result: { content: [{ type: "text", text: "raw" }], details: {} },
           },
-          { runtime: "aurotrone" },
+          { runtime: "max" },
         ),
       ).finally(() => {
         settled = true;

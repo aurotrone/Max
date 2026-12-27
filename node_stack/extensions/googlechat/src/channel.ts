@@ -1,19 +1,19 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
-import type { ChannelStatusIssue } from "aurotrone/plugin-sdk/channel-contract";
-import { createChatChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "max/plugin-sdk/approval-handler-adapter-runtime";
+import type { ChannelStatusIssue } from "max/plugin-sdk/channel-contract";
+import { createChatChannelPlugin } from "max/plugin-sdk/channel-core";
 import {
   createAccountStatusSink,
   runPassiveAccountLifecycle,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
-import { buildPassiveProbedChannelStatusSummary } from "aurotrone/plugin-sdk/extension-shared";
-import { channelBlockedPatch } from "aurotrone/plugin-sdk/gateway-runtime";
-import { createLazyRuntimeNamedExport } from "aurotrone/plugin-sdk/lazy-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { registerChannelRuntimeContext } from "max/plugin-sdk/channel-runtime-context";
+import { buildPassiveProbedChannelStatusSummary } from "max/plugin-sdk/extension-shared";
+import { channelBlockedPatch } from "max/plugin-sdk/gateway-runtime";
+import { createLazyRuntimeNamedExport } from "max/plugin-sdk/lazy-runtime";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
+} from "max/plugin-sdk/status-helpers";
 import { buildChannelConfigSchema, GoogleChatConfigSchema } from "../config-api.js";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 import { resolveGoogleChatDirectTarget } from "./approval-auth.js";

@@ -30,14 +30,14 @@ function mountHeader(
 }
 
 beforeEach(() => {
-  Object.assign(window, { __AUROTRONE_NATIVE_EMBED__: { platform: "ios", formFactor: "phone" } });
+  Object.assign(window, { __MAX_NATIVE_EMBED__: { platform: "ios", formFactor: "phone" } });
 });
 afterEach(() => {
-  Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_EMBED__");
+  Reflect.deleteProperty(window, "__MAX_NATIVE_EMBED__");
 });
 
 it("leaves the Customize pages to the sidebar outside the native apps", () => {
-  Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_EMBED__");
+  Reflect.deleteProperty(window, "__MAX_NATIVE_EMBED__");
   const view = mountHeader(true);
   expect(view.getByRole("heading", { level: 1 }).textContent).toBe("Plugins");
   expect(view.queryAllByRole("tab")).toEqual([]);
@@ -78,7 +78,7 @@ it("keeps Plugins hub tabs and actions live in the shared hub header", () => {
   expect(view.getByRole("heading", { level: 1 }).textContent).toBe("Skills");
   expect(view.getByRole("tab", { name: "Skills" }).getAttribute("aria-selected")).toBe("true");
   expect(view.getByRole("link", { name: "Learn more" }).getAttribute("href")).toBe(
-    "https://docs.aurotrone.ai/tools/skills",
+    "https://docs.max.ai/tools/skills",
   );
 });
 

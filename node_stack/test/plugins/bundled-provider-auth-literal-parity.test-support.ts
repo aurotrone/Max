@@ -6,7 +6,7 @@ import { Option } from "commander";
 import { afterAll, expect, it } from "vitest";
 import { createPluginRuntimeMock } from "../../src/plugin-sdk/plugin-test-runtime.js";
 import { listBundledPluginMetadata } from "../../src/plugins/bundled-plugin-metadata.js";
-import type { AurotronePluginDefinition } from "../../src/plugins/plugin-definition.types.js";
+import type { MaxPluginDefinition } from "../../src/plugins/plugin-definition.types.js";
 import type { ProviderResolveNonInteractiveApiKeyParams } from "../../src/plugins/provider-auth-types.js";
 import { createNonExitingRuntime } from "../../src/runtime.js";
 import { createCapturedPluginRegistration } from "../../src/test-utils/plugin-registration.js";
@@ -68,7 +68,7 @@ export function defineBundledProviderAuthLiteralParityTests(shardIndex: number):
     group.methodIds.push(entry.methodId);
     probeGroups.set(key, group);
   }
-  const probeAgentDir = mkdtempSync(path.join(tmpdir(), "aurotrone-auth-parity-"));
+  const probeAgentDir = mkdtempSync(path.join(tmpdir(), "max-auth-parity-"));
   const registrations = new Map<string, ReturnType<typeof createCapturedPluginRegistration>>();
 
   async function registration(pluginId: string) {
@@ -79,7 +79,7 @@ export function defineBundledProviderAuthLiteralParityTests(shardIndex: number):
     const { loadBundledPluginFacade } =
       await import("../../src/test-utils/bundled-plugin-public-surface.js");
     const mod = await loadBundledPluginFacade<
-      AurotronePluginDefinition & { default?: AurotronePluginDefinition }
+      MaxPluginDefinition & { default?: MaxPluginDefinition }
     >({
       pluginId,
       artifactBasename: "index.js",

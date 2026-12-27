@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
   addSession,
@@ -8,7 +8,7 @@ import {
   recordNotifyOnExitRemoval,
 } from "../../agents/bash-process-registry.js";
 import { createProcessSessionFixture } from "../../agents/bash-process-registry.test-helpers.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   drainSystemEventEntries,
   enqueueSystemEventEntry,
@@ -75,7 +75,7 @@ function fixture(alias = "!poll") {
     allowDuplicate: true,
   });
   recordNotifyOnExitRemoval(process, expectDefined(receipt, "completion receipt"));
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { entries: { main: {} } },
     commands: { bash: true, text: true },
   };

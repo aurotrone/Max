@@ -1,24 +1,24 @@
-import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
+import { resolveHumanDelayConfig } from "max/plugin-sdk/agent-runtime";
 import {
   dispatchChannelInboundTurn,
   readAgentRunTerminalOutcome,
   hasVisibleInboundReplyDispatch,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   type LivePreviewDeliveryResult,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
 import {
   buildTtsSupplementMediaPayload,
   getReplyPayloadTtsSupplement,
   isHostNoticePayload,
   isReplyPayloadTerminalContent,
   resolveSendableOutboundReplyParts,
-} from "aurotrone/plugin-sdk/reply-payload";
-import { stripImplicitReplyToId } from "aurotrone/plugin-sdk/reply-reference";
-import type { ReplyPayload, ReplyDispatchRuntimeInfo } from "aurotrone/plugin-sdk/reply-runtime";
-import { danger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/reply-payload";
+import { stripImplicitReplyToId } from "max/plugin-sdk/reply-reference";
+import type { ReplyPayload, ReplyDispatchRuntimeInfo } from "max/plugin-sdk/reply-runtime";
+import { danger, logVerbose } from "max/plugin-sdk/runtime-env";
 import { resolveSlackMarkdownOptions } from "../../accounts.js";
 import { formatSlackError } from "../../errors.js";
 import { normalizeSlackOutboundText } from "../../format.js";

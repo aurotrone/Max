@@ -11,18 +11,18 @@ it.each(["button", "dismiss"] as const)("closes continuation from %s", (action) 
   const restoreDialog = installDialogPolyfill();
   const onClose = vi.fn();
   const mounted = mountSolid(() => (
-    <ContinueInTerminalDialog command="aurotrone resume --handoff fixture" onClose={onClose} />
+    <ContinueInTerminalDialog command="max resume --handoff fixture" onClose={onClose} />
   ));
   flush();
   try {
     expect(mounted.container.querySelector(".login-gate__command code")?.textContent).toBe(
-      "aurotrone resume --handoff fixture",
+      "max resume --handoff fixture",
     );
     if (action === "button") {
       mounted.container.querySelector<HTMLButtonElement>(".exec-approval-actions button")!.click();
     } else {
       mounted.container
-        .querySelector("aurotrone-modal-dialog")!
+        .querySelector("max-modal-dialog")!
         .dispatchEvent(new CustomEvent("modal-cancel"));
     }
     expect(onClose).toHaveBeenCalledOnce();
@@ -39,13 +39,13 @@ it.each(["click", "Enter", " "] as const)(
     const clipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
     const writeText = vi.fn(async (_text: string) => {});
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
-    const [command, setCommand] = createSignal("aurotrone resume --handoff first");
+    const [command, setCommand] = createSignal("max resume --handoff first");
     const mounted = mountSolid(() => (
       <ContinueInTerminalDialog command={command()} onClose={() => {}} />
     ));
     flush();
     try {
-      setCommand("aurotrone resume --handoff current");
+      setCommand("max resume --handoff current");
       flush();
       const commandRow = mounted.container.querySelector<HTMLElement>(".login-gate__command")!;
       if (action === "click") {
@@ -56,7 +56,7 @@ it.each(["click", "Enter", " "] as const)(
         );
       }
       await waitForSolid(() =>
-        expect(writeText).toHaveBeenCalledExactlyOnceWith("aurotrone resume --handoff current"),
+        expect(writeText).toHaveBeenCalledExactlyOnceWith("max resume --handoff current"),
       );
     } finally {
       mounted.unmount();

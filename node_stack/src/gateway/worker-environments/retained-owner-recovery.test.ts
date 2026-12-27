@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import {
   bindSessionRepositoryWorkspaceBaseInDatabase,
   bindSessionRepositoryWorkspaceDiskInDatabase,
@@ -41,9 +41,9 @@ const receipt = {
 };
 
 async function fixture() {
-  const options = { env: { AUROTRONE_STATE_DIR: directories.make("retained-owner-recovery-") } };
-  let database = openAurotroneStateDatabase(options);
-  const write = <T>(run: () => T) => runAurotroneStateWriteTransaction(run, { database });
+  const options = { env: { MAX_STATE_DIR: directories.make("retained-owner-recovery-") } };
+  let database = openMaxStateDatabase(options);
+  const write = <T>(run: () => T) => runMaxStateWriteTransaction(run, { database });
   const environment = write(() => {
     const kernel = createWorkerEnvironmentStoreKernel(database, () => 1_000);
     kernel.createIntent({
@@ -152,8 +152,8 @@ async function fixture() {
         )
         .get(identity.sessionId) !== undefined,
   };
-  await closeAurotroneStateDatabaseAsync();
-  database = openAurotroneStateDatabase(options);
+  await closeMaxStateDatabaseAsync();
+  database = openMaxStateDatabase(options);
   const current = () => ({
     environment: findWorkerEnvironment(database.db, environmentId) ?? null,
     placement: findPlacement(database.db, identity.sessionId) ?? null,
@@ -176,8 +176,8 @@ async function fixture() {
     restore,
     write,
     async reopen() {
-      await closeAurotroneStateDatabaseAsync();
-      database = openAurotroneStateDatabase(options);
+      await closeMaxStateDatabaseAsync();
+      database = openMaxStateDatabase(options);
     },
   };
 }

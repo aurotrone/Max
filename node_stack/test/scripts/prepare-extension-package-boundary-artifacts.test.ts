@@ -5,7 +5,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   resolveDistArtifactLockPath,
@@ -112,7 +112,7 @@ function waitForReady<T>(
 }
 
 function createPreparationCli(workload = "", preparationCheckpoint = "") {
-  const root = fs.realpathSync.native(createTempDir("aurotrone-preparation-cli-"));
+  const root = fs.realpathSync.native(createTempDir("max-preparation-cli-"));
   const write = (relative: string, content: string | object) =>
     writeNativeFixtureFile(
       root,
@@ -127,7 +127,7 @@ function createPreparationCli(workload = "", preparationCheckpoint = "") {
     write(`scripts/${name}.mts`, content);
   };
   fs.mkdirSync(path.join(root, ".git"));
-  write("package.json", '{"name":"aurotrone","type":"module"}');
+  write("package.json", '{"name":"max","type":"module"}');
   write("pnpm-workspace.yaml", "packages: []\n");
   write("src/plugin-sdk/qa-channel-protocol.ts", "export const value = 1;\n");
   write("tsconfig.json", {
@@ -151,7 +151,7 @@ function createPreparationCli(workload = "", preparationCheckpoint = "") {
       "run-tsgo.mts",
       "run-tsgo.mjs",
     ],
-    { dependencies: ["tsx", "@aurotrone/fs-safe", "@aurotrone/proc-safe"] },
+    { dependencies: ["tsx", "@max/fs-safe", "@max/proc-safe"] },
   );
   write("src/shared/deferred.ts", fs.readFileSync("src/shared/deferred.ts", "utf8"));
   write("src/infra/directory-walk.ts", fs.readFileSync("src/infra/directory-walk.ts", "utf8"));
@@ -196,7 +196,7 @@ process.exitCode = await withDistArtifactOwnership(process.cwd(), () => runManag
   const start = () => {
     const child = spawn(resolveTestNodeExecPath(), ["--import", "./scripts/tsx.mjs", "owner.mts"], {
       cwd: root,
-      env: { ...process.env, AUROTRONE_ALLOW_LIVE_DIST_BUILD: "1" },
+      env: { ...process.env, MAX_ALLOW_LIVE_DIST_BUILD: "1" },
       stdio: ["ignore", "pipe", "pipe"],
     });
     let output = "";
@@ -265,7 +265,7 @@ describe("prepare-extension-package-boundary-artifacts", () => {
           ? createVitestResourceOwner(createTempDir("boundary-cleanup-owner-"))
           : undefined;
       const driverFixture = retainedOwner ? createFixtureLifetime(retainedOwner.root) : fixture;
-      const rootDir = driverFixture.createTempDir("aurotrone-boundary-abort-drain-");
+      const rootDir = driverFixture.createTempDir("max-boundary-abort-drain-");
       let descendantPid = 0;
       let command: ReturnType<typeof runNodeStepsInParallel> | undefined;
       let outcome: Promise<unknown> | undefined;
@@ -411,7 +411,7 @@ describe("prepare-extension-package-boundary-artifacts", () => {
     { reason: "timeout", launch: "execFileSync" },
   ])("joins stubborn prep descendants: %j", ({ reason, launch }, { signal }) =>
     fixture.run(async () => {
-      const rootDir = createTempDir("aurotrone-boundary-timeout-group-");
+      const rootDir = createTempDir("max-boundary-timeout-group-");
       const descendantPidPath = path.join(rootDir, "descendant.pid");
       const failPath = path.join(rootDir, "fail");
       const ready = observeFixtureLine("ready");
@@ -609,7 +609,7 @@ if (!fs.existsSync("retry")) {
     "rejects and joins descendants left behind by a successful step",
     ({ signal }) =>
       fixture.run(async () => {
-        const rootDir = createTempDir("aurotrone-boundary-unjoined-");
+        const rootDir = createTempDir("max-boundary-unjoined-");
         const pidFile = path.join(rootDir, "descendant.pid");
         const leafScript = `
 const fs = require("node:fs");
@@ -644,7 +644,7 @@ child.once("message", () => process.exit(0));
 
   it.for(["sibling", "command"] as const)("does not admit work after %s cancellation", (origin) =>
     fixture.run(async () => {
-      const rootDir = createTempDir("aurotrone-boundary-canceled-");
+      const rootDir = createTempDir("max-boundary-canceled-");
       const startedPath = path.join(rootDir, "started");
       const abortController = new AbortController();
       abortController.abort();
@@ -664,7 +664,7 @@ child.once("message", () => process.exit(0));
     "keeps %s cancellation a failure when the child handles SIGTERM with exit zero",
     (origin, { signal }) =>
       fixture.run(async () => {
-        const rootDir = createTempDir("aurotrone-boundary-canceled-zero-");
+        const rootDir = createTempDir("max-boundary-canceled-zero-");
         const readyPath = path.join(rootDir, "ready");
         const stoppedPath = path.join(rootDir, "stopped");
         const abortController = new AbortController();
@@ -704,7 +704,7 @@ child.once("message", () => process.exit(0));
 
   it("releases artifact ownership after a failed native compiler and permits retry", () =>
     fixture.run(async () => {
-      const root = createTempDir("aurotrone-boundary-failed-compiler-");
+      const root = createTempDir("max-boundary-failed-compiler-");
       fs.mkdirSync(path.join(root, ".git"));
       const bin = resolveInstalledNativeCompiler();
       await expect(
@@ -720,7 +720,7 @@ child.once("message", () => process.exit(0));
 
   it("runs boundary prep steps serially for local checks", () =>
     fixture.run(async () => {
-      const rootDir = createTempDir("aurotrone-boundary-serial-");
+      const rootDir = createTempDir("max-boundary-serial-");
       const logPath = path.join(rootDir, "steps.log");
       const appendScript = (label: string) =>
         `const fs=require("node:fs");` +
@@ -733,7 +733,7 @@ child.once("message", () => process.exit(0));
           { label: "first", args: ["--eval", appendScript("first")], timeoutMs: 5_000 },
           { label: "second", args: ["--eval", appendScript("second")], timeoutMs: 5_000 },
         ],
-        { AUROTRONE_LOCAL_CHECK: "1" },
+        { MAX_LOCAL_CHECK: "1" },
       );
 
       expect(fs.readFileSync(logPath, "utf8").trim().split("\n")).toEqual([
@@ -783,7 +783,7 @@ child.once("message", () => process.exit(0));
           args: [String(index)],
           timeoutMs: 5_000,
         })),
-        { CI: "true", AUROTRONE_LOCAL_CHECK: local },
+        { CI: "true", MAX_LOCAL_CHECK: local },
       );
       try {
         for (let offset = 0; offset < children.length; offset += count) {
@@ -832,13 +832,13 @@ child.once("message", () => process.exit(0));
   it("gives cold root shim generation macOS runner headroom", () => {
     const timeout = (value: string) =>
       resolveBoundaryRootShimsTimeoutMs({
-        AUROTRONE_PLUGIN_SDK_BOUNDARY_ROOT_SHIMS_TIMEOUT_MS: value,
+        MAX_PLUGIN_SDK_BOUNDARY_ROOT_SHIMS_TIMEOUT_MS: value,
       });
     expect(resolveBoundaryRootShimsTimeoutMs({})).toBe(300_000);
     expect(timeout("450000")).toBe(450_000);
     for (const value of ["120s", "0"]) {
       expect(() => timeout(value)).toThrow(
-        "AUROTRONE_PLUGIN_SDK_BOUNDARY_ROOT_SHIMS_TIMEOUT_MS must be a positive integer",
+        "MAX_PLUGIN_SDK_BOUNDARY_ROOT_SHIMS_TIMEOUT_MS must be a positive integer",
       );
     }
   });

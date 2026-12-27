@@ -1,11 +1,11 @@
 import { constants } from "node:os";
 import { setTimeout as delay } from "node:timers/promises";
-import { readProcessIdentity } from "@aurotrone/proc-safe/identity";
+import { readProcessIdentity } from "@max/proc-safe/identity";
 import {
   listProcesses,
   readProcessCommand,
   type ProcessSnapshot,
-} from "@aurotrone/proc-safe/inspect";
+} from "@max/proc-safe/inspect";
 
 export type DarwinProcess = {
   pid: number;

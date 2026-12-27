@@ -9,7 +9,7 @@ import {
   ensureChannelSetupPluginInstalled,
   loadChannelSetupPluginRegistrySnapshotForChannel,
 } from "../commands/channel-setup/plugin-install.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { makeCatalogEntry, makeMeta } from "../flows/channel-setup.test-helpers.js";
 import { createEmptyPluginRegistry } from "../plugins/registry.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
@@ -69,7 +69,7 @@ let setupChannels: SetupChannels;
 type SetupChannelsOptions = Parameters<SetupChannels>[3];
 
 function runSetupChannels(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   prompter: WizardPrompter,
   options?: SetupChannelsOptions,
 ) {
@@ -81,7 +81,7 @@ function runSetupChannels(
 
 function createMSTeamsCatalogEntry(): ChannelPluginCatalogEntry {
   return makeCatalogEntry("external-chat", "External Chat", {
-    pluginId: "@aurotrone/external-chat-plugin",
+    pluginId: "@max/external-chat-plugin",
     meta: makeMeta("external-chat", "External Chat", {
       blurb: "external chat channel",
     }),
@@ -90,7 +90,7 @@ function createMSTeamsCatalogEntry(): ChannelPluginCatalogEntry {
 
 function createMSTeamsPluginRegistryEntry(params?: { includeSetupWizard?: boolean }) {
   return {
-    pluginId: "@aurotrone/external-chat-plugin",
+    pluginId: "@max/external-chat-plugin",
     source: "test",
     plugin: {
       id: "external-chat",
@@ -178,7 +178,7 @@ vi.mock("../commands/channel-setup/plugin-install.js", async () => {
   const actual = await vi.importActual("../commands/channel-setup/plugin-install.js");
   return {
     ...(actual as Record<string, unknown>),
-    ensureChannelSetupPluginInstalled: vi.fn(async ({ cfg }: { cfg: AurotroneConfig }) => ({
+    ensureChannelSetupPluginInstalled: vi.fn(async ({ cfg }: { cfg: MaxConfig }) => ({
       cfg,
       installed: true,
     })),
@@ -215,7 +215,7 @@ describe("setupChannels", () => {
   ])(
     "keeps Discord guild-only owner setup %s",
     async (_name, configureOwner, confirmOwner, owners, expected) => {
-      const channels: AurotroneConfig["channels"] = {
+      const channels: MaxConfig["channels"] = {
         discord: {
           enabled: true,
           dm: { enabled: false },
@@ -223,7 +223,7 @@ describe("setupChannels", () => {
           guilds: { "234567890123456789": { users: ["987654321098765432"] } },
         },
       };
-      const configure = async ({ cfg }: { cfg: AurotroneConfig }) => ({ cfg, accountId: "default" });
+      const configure = async ({ cfg }: { cfg: MaxConfig }) => ({ cfg, accountId: "default" });
       registerDiscord(
         {
           channel: "discord",
@@ -460,17 +460,17 @@ describe("setupChannels", () => {
         },
         plugins: {
           entries: {
-            "@aurotrone/external-chat-plugin": { enabled: true },
+            "@max/external-chat-plugin": { enabled: true },
           },
         },
-      } as AurotroneConfig,
+      } as MaxConfig,
       prompter,
     );
 
     expect(loadChannelSetupPluginRegistrySnapshotForChannel).toHaveBeenCalledWith(
       expect.objectContaining({
         channel: "external-chat",
-        pluginId: "@aurotrone/external-chat-plugin",
+        pluginId: "@max/external-chat-plugin",
       }),
     );
     expect(multiselect).not.toHaveBeenCalled();
@@ -497,7 +497,7 @@ describe("setupChannels", () => {
       text,
     });
 
-    await runSetupChannels({} as AurotroneConfig, prompter);
+    await runSetupChannels({} as MaxConfig, prompter);
 
     expect(ensureChannelSetupPluginInstalled).not.toHaveBeenCalled();
     expect(loadChannelSetupPluginRegistrySnapshotForChannel).not.toHaveBeenCalled();

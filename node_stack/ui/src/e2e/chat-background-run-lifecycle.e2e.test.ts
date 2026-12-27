@@ -31,18 +31,18 @@ suite.define(() => {
     const delivered = {
       role: "assistant",
       model: "delivery-mirror",
-      provider: "aurotrone",
+      provider: "max",
       content: [{ type: "text", text: answer }],
       stopReason: "stop",
       timestamp: now - 3_000,
-      __aurotrone: { id: "delivery", runId: "notification", seq: 1 },
+      __max: { id: "delivery", runId: "notification", seq: 1 },
     };
     const nativeCheck = {
       role: "assistant",
       provider: "claude-cli",
       stopReason: "toolUse",
       timestamp: now,
-      __aurotrone: {
+      __max: {
         id: "native-check",
         externalId: "native-check",
         importedFrom: "claude-cli",
@@ -59,7 +59,7 @@ suite.define(() => {
       content: [{ type: "text", text: "NO_REPLY" }],
       stopReason: "end_turn",
       timestamp: now + 1,
-      __aurotrone: {
+      __max: {
         id: "native-final",
         externalId: "native-final",
         importedFrom: "claude-cli",
@@ -114,14 +114,14 @@ suite.define(() => {
       expect(finished.messages).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            __aurotrone: expect.objectContaining({ id: "native-check", silentTurnActivity: true }),
+            __max: expect.objectContaining({ id: "native-check", silentTurnActivity: true }),
           }),
         ]),
       );
       await gateway.emitGatewayEvent("chat", { sessionKey, runId, seq: 2, state: "final" });
       await stop.waitFor({ state: "hidden" });
       await expect.poll(() => pane.locator(".chat-activity-group").count()).toBe(0);
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const frame = await takeControlUiScreenshotFrame(page, pane, [reply], {
           animations: "disabled",
         });
@@ -163,12 +163,12 @@ suite.define(() => {
           content: "The workspace check is continuing.",
           stopReason: "stop",
           timestamp: timestamp - 3000,
-          __aurotrone: { id: "previous-answer", seq: 1, runId: "previous-run" },
+          __max: { id: "previous-answer", seq: 1, runId: "previous-run" },
         },
         {
           role: "system",
           timestamp: timestamp - 2000,
-          __aurotrone: {
+          __max: {
             kind: "compaction",
             id: "compact",
             seq: 2,
@@ -183,7 +183,7 @@ suite.define(() => {
           content: [
             { type: "toolCall", id: "inspect", name: "read", arguments: { path: "README.md" } },
           ],
-          __aurotrone: { id: "tool-call", seq: 3, runId },
+          __max: { id: "tool-call", seq: 3, runId },
         },
         {
           role: "toolResult",
@@ -193,7 +193,7 @@ suite.define(() => {
           content: [
             { type: "text", text: "Workspace inspection finished; continuing verification." },
           ],
-          __aurotrone: { id: "tool-result", seq: 4, runId },
+          __max: { id: "tool-result", seq: 4, runId },
         },
       ];
       const history = {
@@ -236,7 +236,7 @@ suite.define(() => {
         content: "All checks completed successfully.",
         stopReason: "stop",
         timestamp: timestamp + 1000,
-        __aurotrone: { id: "final", seq: 5, runId, runTerminal: true },
+        __max: { id: "final", seq: 5, runId, runTerminal: true },
       };
       const finishedSession = {
         ...session,

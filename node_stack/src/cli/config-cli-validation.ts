@@ -1,5 +1,5 @@
-import { isRecord as isPlainRecord } from "@aurotrone/normalization-core/record-coerce";
-import { uniqueValues } from "@aurotrone/normalization-core/string-normalization";
+import { isRecord as isPlainRecord } from "@max/normalization-core/record-coerce";
+import { uniqueValues } from "@max/normalization-core/string-normalization";
 import type {
   ConfigFileSnapshot,
   ReadConfigFileSnapshotWithPluginMetadataResult,
@@ -11,7 +11,7 @@ import { formatConfigIssueLines } from "../config/issue-format.js";
 import { renderConfigValidationIssueLines } from "../config/issue-location.js";
 import { formatConfigFilePath } from "../config/logging.js";
 import type { ConfigValidationIssue } from "../config/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   coerceSecretRef,
   isSecretRef,
@@ -115,7 +115,7 @@ function pathContains(parent: readonly string[], child: readonly string[]): bool
   return parent.length <= child.length && parent.every((part, index) => part === child[index]);
 }
 
-function selectConfigMutationSecrets(config: AurotroneConfig, operations: ConfigSetOperation[]) {
+function selectConfigMutationSecrets(config: MaxConfig, operations: ConfigSetOperation[]) {
   const paths = operations.map(({ setPath }) => setPath);
   const changedProviders = new Set<string>();
   const changedDefaults = new Set<string>();
@@ -195,7 +195,7 @@ function selectConfigMutationSecrets(config: AurotroneConfig, operations: Config
 }
 
 function collectStrictConfigErrors(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginMetadataSnapshot?: Pick<PluginMetadataSnapshot, "manifestRegistry">,
   deferredPluginMigrations?: readonly DeferredPluginMigration[],
   skipPluginValidation?: true,
@@ -216,7 +216,7 @@ function collectStrictConfigErrors(
 }
 
 export function assertStrictConfigForMutation(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginMetadataSnapshot?: Pick<PluginMetadataSnapshot, "manifestRegistry">,
   deferredPluginMigrations?: readonly DeferredPluginMigration[],
   skipPluginValidation?: true,
@@ -236,7 +236,7 @@ export function assertStrictConfigForMutation(
 }
 
 export async function collectConfigSecretProviderErrors(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   selection?: ConfigMutationSecretSelection;
 }): Promise<ConfigValidationIssue[]> {
   const providers = params.config.secrets?.providers ?? {};
@@ -281,14 +281,14 @@ export async function collectConfigSecretProviderErrors(params: {
 }
 
 export async function validateConfigMutation(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   modelValidation?: {
-    config: AurotroneConfig;
-    previousConfig: AurotroneConfig;
+    config: MaxConfig;
+    previousConfig: MaxConfig;
     env: NodeJS.ProcessEnv;
     previousEnv?: NodeJS.ProcessEnv;
   };
-  previousConfig: AurotroneConfig;
+  previousConfig: MaxConfig;
   operations: ConfigSetOperation[];
   options: ConfigMutationOptions;
   configPath: string;

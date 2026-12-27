@@ -1,9 +1,9 @@
 import type {
   EngineConnection,
   SearchSchema,
-} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
-import { memoryStandingIntentSearchSchema } from "aurotrone/plugin-sdk/memory-core-host-engine-schema";
-import { isPostgresSqlConnection } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/database-engine-worker-runtime";
+import { memoryStandingIntentSearchSchema } from "max/plugin-sdk/memory-core-host-engine-schema";
+import { isPostgresSqlConnection } from "max/plugin-sdk/memory-core-host-engine-storage";
 
 export function standingIntentSearchSchema(db: EngineConnection): SearchSchema {
   return {

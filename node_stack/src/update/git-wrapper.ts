@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { sameFileIdentity } from "@aurotrone/fs-safe/advanced";
+import { sameFileIdentity } from "@max/fs-safe/advanced";
 import { isMissingPathError } from "../infra/errno.js";
 import { readRegularFile } from "../infra/fs-safe.js";
 import { GIT_RELEASE_LAUNCHER, resolveGitReleasePrefix } from "../infra/git-release-paths.js";
@@ -18,7 +18,7 @@ export async function retireStandaloneGitWrapper(params: {
   assertCurrent?: () => void;
 }): Promise<{ error?: string }> {
   const platform = params.platform ?? process.platform;
-  const wrapperName = platform === "win32" ? "aurotrone.cmd" : "aurotrone";
+  const wrapperName = platform === "win32" ? "max.cmd" : "max";
   const searchDirs = params.searchDirs ?? [
     path.join(os.homedir(), ".local", "bin"),
     ...(process.env.PATH ?? "").split(path.delimiter),
@@ -103,7 +103,7 @@ export async function retireStandaloneGitWrapper(params: {
         currentFile.buffer.toString("utf8") !== contents
       ) {
         throw new Error(
-          "The installer command was not changed because its file no longer matches the inspected file. Run `aurotrone update` again to retry.",
+          "The installer command was not changed because its file no longer matches the inspected file. Run `max update` again to retry.",
         );
       }
     } catch (error) {

@@ -1,11 +1,11 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { SessionTranscriptRuntimeTarget } from "../../config/sessions/session-accessor.js";
 import { projectExecutionSessionEntry } from "../../config/sessions/session-entry-projection.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { composeSessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
 import {
   evaluateContextEngineHostSupport,
-  AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+  MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
 } from "../../context-engine/host-compat.js";
 import { ensureContextEnginesInitialized } from "../../context-engine/init.js";
 import {
@@ -398,7 +398,7 @@ async function compactEmbeddedAgentSessionImpl(
         selectedHarnessRuntime: lockedHarnessRuntime,
       });
       const lockedNativeHarness = Boolean(
-        lockedHarnessRuntime && lockedHarnessRuntime !== "aurotrone",
+        lockedHarnessRuntime && lockedHarnessRuntime !== "max",
       );
       await ensureSelectedAgentHarnessPlugin({
         config: params.config,
@@ -449,7 +449,7 @@ async function compactEmbeddedAgentSessionImpl(
       const preparedHarnessRuntime =
         preparedAuth?.selectedPreparedHarness.id ?? selectedHarnessRuntime;
       const attemptNativeHarnessCompaction =
-        selectedNativeHarnessCompaction && preparedHarnessRuntime !== "aurotrone";
+        selectedNativeHarnessCompaction && preparedHarnessRuntime !== "max";
       const runtimeAuthPlan = preparedAuth?.runtimeAuthPreparation.plan ?? reusableRuntimeAuthPlan;
       const effectiveRuntimeModel = runtimeAuthPlan
         ? await materializePreparedRuntimeModel<ProviderRuntimeModel>({
@@ -536,7 +536,7 @@ async function compactEmbeddedAgentSessionImpl(
         currentTokenCount: preparedParams.currentTokenCount,
       };
       const contextEngineRuntimeSettings = buildContextEngineRuntimeSettings({
-        contextEngineHost: AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+        contextEngineHost: MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
         provider: ceProvider,
         requestedModel: params.model,
         resolvedModel: ceModelId,

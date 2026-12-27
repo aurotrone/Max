@@ -78,7 +78,7 @@ function expectParams(input: Partial<Draft>, output: object) {
 }
 
 describe("buildSelectedSessionCreateParams", () => {
-  const repository = { url: "https://github.com/aurotrone/aurotrone.git", ref: "release" };
+  const repository = { url: "https://github.com/max/Max.git", ref: "release" };
   const checkout = {
     projectId: "old-clone",
     projectGitUrl: repository.url,
@@ -200,12 +200,12 @@ describe("buildSelectedSessionCreateParams", () => {
     [
       "submits a selected project by id without leaking its host path",
       {
-        projectId: "aurotrone",
+        projectId: "max",
         worktree: true,
-        cwd: "/recorded/aurotrone",
+        cwd: "/recorded/max",
         workspace: "/workspace",
       },
-      { projectId: "aurotrone", worktree: true },
+      { projectId: "max", worktree: true },
     ],
   ] satisfies [string, Partial<Draft>, object][])("%s", (_, input, output) =>
     expectParams(input, output),

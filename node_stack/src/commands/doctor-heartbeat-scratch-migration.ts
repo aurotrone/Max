@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { TextDecoder, isDeepStrictEqual } from "node:util";
-import { readRegularFile } from "@aurotrone/fs-safe/advanced";
+import { readRegularFile } from "@max/fs-safe/advanced";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { listAgentIds } from "../agents/agent-scope-config.js";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readDefaultProactiveJobReceiptInDatabase } from "../cron/proactive-job-receipt.js";
 import type { DefaultProactiveJobReceipt } from "../cron/proactive-job-receipt.types.js";
 import { CRON_JOB_SCRATCH_MAX_BYTES, type CronJobScratchState } from "../cron/scratch-contract.js";
@@ -29,10 +29,10 @@ import { isPathInside } from "../infra/path-guards.js";
 import { isPidAlive } from "../shared/pid-alive.js";
 import { escapeRegExp } from "../shared/regexp.js";
 import {
-  withExistingAurotroneStateDatabaseReadOnly,
-  withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync,
-} from "../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+  withExistingMaxStateDatabaseReadOnly,
+  withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync,
+} from "../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { shortenHomePath } from "../utils.js";
 import { ensureHeartbeatMonitorJobs } from "./doctor-heartbeat-cadence-migration.js";
 import {
@@ -67,7 +67,7 @@ type HeartbeatSource = {
 type RetainedHeartbeatSource = Pick<HeartbeatSource, "path" | "entryKey"> & { retained: true };
 
 async function readHeartbeatSource(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   options?: {
     recoverClaims?: boolean;
@@ -106,7 +106,7 @@ async function readHeartbeatSource(
     }
     if (!options?.recoverClaims) {
       throw new Error(
-        `an interrupted migration claim exists at ${staleClaim}; run aurotrone doctor --fix to restore it`,
+        `an interrupted migration claim exists at ${staleClaim}; run max doctor --fix to restore it`,
         { cause: error },
       );
     }
@@ -374,13 +374,13 @@ async function archiveSource(params: {
 }
 
 export async function collectHeartbeatScratchMigrationFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<readonly HealthFinding[]> {
   const MIGRATION_FINDING_DEFAULTS = {
     checkId: "core/doctor/heartbeat-scratch-migration",
     severity: "warning",
-    fixHint: `Run ${formatCliCommand("aurotrone doctor --fix")} to migrate HEARTBEAT.md into cron scratch.`,
+    fixHint: `Run ${formatCliCommand("max doctor --fix")} to migrate HEARTBEAT.md into cron scratch.`,
   } as const;
   const findings: HealthFinding[] = [];
   const storePath = resolveCronJobsStorePathFromConfig(cfg, env);
@@ -408,7 +408,7 @@ export async function collectHeartbeatScratchMigrationFindings(
         continue;
       }
       const shouldImport =
-        (await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+        (await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
           ({ db }) => {
             const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
             const jobs = decodeDoctorHeartbeatJobRows(loadCronRows(db, storeKey));
@@ -453,7 +453,7 @@ export async function collectHeartbeatScratchMigrationFindings(
 }
 
 export async function maybeMigrateHeartbeatFilesToScratch(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   shouldRepair: boolean;
   env?: NodeJS.ProcessEnv;
 }): Promise<HeartbeatScratchMigrationResult> {
@@ -591,7 +591,7 @@ export async function maybeMigrateHeartbeatFilesToScratch(params: {
     const groupChanges: string[] = [];
     for (const [agentId, monitor] of importAgents) {
       try {
-        const { shouldWriteScratch, destination } = runAurotroneStateWriteTransaction(
+        const { shouldWriteScratch, destination } = runMaxStateWriteTransaction(
           ({ db }) => {
             const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
             const currentJob = loadedCronStoreFromRows(loadCronRows(db, storeKey)).store.jobs.find(
@@ -673,7 +673,7 @@ export async function maybeMigrateHeartbeatFilesToScratch(params: {
       await claim.release({
         archivePath: archivePathForSource(importAgents[0]![0], source.sha256, env),
         verifyDestination: () => {
-          const verified = withExistingAurotroneStateDatabaseReadOnly(
+          const verified = withExistingMaxStateDatabaseReadOnly(
             ({ db }) => {
               const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
               const jobs = loadedCronStoreFromRows(loadCronRows(db, storeKey)).store.jobs;

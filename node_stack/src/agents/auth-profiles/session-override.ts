@@ -1,4 +1,4 @@
-import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 import {
   matchesSessionAuthProfileOverrideSnapshot,
   resolveSessionAuthProfileOverrideSource,
@@ -9,7 +9,7 @@ import {
   type SessionSourceAssertion,
 } from "../../config/sessions/session-source-authority.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ProviderModelRouteAuthRequirement } from "../../plugin-sdk/provider-model-types.js";
 import { resolveProviderModelRoutes } from "../../plugins/provider-model-routes.js";
 import { shouldPreserveUnavailableSessionAuthProfileOverride } from "../../sessions/auth-profile-preservation.js";
@@ -58,7 +58,7 @@ type SessionAuthProfileOverrideResult = {
 };
 
 function profileAuthRequirement(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   store: AuthProfileStore | undefined;
   profileId: string;
 }): ProviderModelRouteAuthRequirement | undefined {
@@ -167,7 +167,7 @@ async function persistSessionAuthProfileOverrideState(
 }
 
 function isProfileForProvider(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   providers: readonly string[];
   profileId: string;
   store: AuthProfileStore;
@@ -192,7 +192,7 @@ function isProfileForProvider(params: {
 }
 
 function resolveSessionAuthProfileOverrideCompatibility(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir: string;
   entry: SessionEntry;
   store: AuthProfileStore;
@@ -236,7 +236,7 @@ function uniqueProviders(provider: string, acceptedProviderIds?: readonly string
 }
 
 export async function resolveUserLinkedAuthProfile(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir: string;
   provider: string;
   requesterProfileId: string;
@@ -567,7 +567,7 @@ type SessionAuthSelection = {
 };
 
 export async function resolveSessionAuthSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   provider: string;
   modelId: string;
   agentId: string;

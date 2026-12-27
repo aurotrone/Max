@@ -4,9 +4,9 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { isMainThread } from "node:worker_threads";
 
-const delayMs = Number(process.env.AUROTRONE_BENCH_IDENTITY_DELAY_MS);
+const delayMs = Number(process.env.MAX_BENCH_IDENTITY_DELAY_MS);
 assert(Number.isSafeInteger(delayMs) && delayMs >= 0 && delayMs <= 4_000);
-assert(process.env.AUROTRONE_CONFIG_PATH && process.env.AUROTRONE_STATE_DIR);
+assert(process.env.MAX_CONFIG_PATH && process.env.MAX_STATE_DIR);
 const nativeFetch = globalThis.fetch;
 const counts = { access: 0, github: 0, blocked: 0 };
 globalThis.fetch = async (input, init) => {
@@ -54,7 +54,7 @@ globalThis.fetch = async (input, init) => {
 if (isMainThread) {
   process.on("exit", () => {
     writeFileSync(
-      path.join(path.dirname(process.env.AUROTRONE_CONFIG_PATH), "identity-dependency.json"),
+      path.join(path.dirname(process.env.MAX_CONFIG_PATH), "identity-dependency.json"),
       JSON.stringify({ delayMs, ...counts }),
     );
   });

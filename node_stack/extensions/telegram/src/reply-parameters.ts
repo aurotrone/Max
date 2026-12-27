@@ -1,8 +1,8 @@
 import { GrammyError } from "grammy";
 import type { MessageEntity } from "grammy/types";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asFiniteNumber } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/ssrf-runtime";
+import { asFiniteNumber } from "max/plugin-sdk/string-coerce-runtime";
 import { buildTelegramThreadParams, type TelegramThreadSpec } from "./bot/helpers.js";
 import { normalizeTelegramReplyToMessageId } from "./outbound-params.js";
 

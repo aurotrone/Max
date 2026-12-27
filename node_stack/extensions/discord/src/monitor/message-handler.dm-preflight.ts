@@ -1,5 +1,5 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import type { User } from "../internal/discord.js";
 import { handleDiscordDmCommandDecision } from "./dm-command-decision.js";
 import { formatDiscordUserTag } from "./format.js";
@@ -10,7 +10,7 @@ import type {
 } from "./message-handler.preflight.types.js";
 
 const loadConversationRuntime = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/conversation-binding-runtime"),
+  () => import("max/plugin-sdk/conversation-binding-runtime"),
 );
 
 const loadDiscordSendRuntime = createLazyRuntimeModule(() => import("../send.js"));

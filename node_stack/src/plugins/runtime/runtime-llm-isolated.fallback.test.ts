@@ -34,7 +34,7 @@ beforeEach(() => {
   resetIsolatedCompletionTestState();
   mocks.runCliAgent.mockReset();
   mocks.resolveCliRuntimeExecutionProvider.mockReturnValueOnce("claude-cli");
-  registerIsolatedHarness({ id: "aurotrone", runIsolatedCompletionV2: harness });
+  registerIsolatedHarness({ id: "max", runIsolatedCompletionV2: harness });
 });
 
 function complete(
@@ -108,7 +108,7 @@ it("uses the remaining isolated budget on the authorized backup after a CLI week
     text: "backup report",
     provider: "openai",
     model: "gpt-test",
-    execution: { mode: "isolated-agent-runtime", owner: { kind: "harness", id: "aurotrone" } },
+    execution: { mode: "isolated-agent-runtime", owner: { kind: "harness", id: "max" } },
   });
   expect(harness).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({

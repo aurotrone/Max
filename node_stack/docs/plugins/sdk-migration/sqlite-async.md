@@ -375,7 +375,7 @@ Memory manager implementations should provide `statusAsync` (optional on the leg
 | Question-dispatcher `authority.assertCurrent` as the database-reading preparation step          | Await `authority.assertCurrentAsync`, retaining the SQL-free `assertCurrent` at the effect                       |
 | `buildWatchedSessionsHarnessContext`                                                            | `await prepareWatchedSessionsHarnessContext(...)`                                                                |
 | `listSkillCommandsForAgents`, `listSkillCommandsForWorkspace`                                   | Await `prepareSkillCommandsForAgents`, `prepareSkillCommandsForWorkspace`                                        |
-| `createToolSurface`, `createAurotroneCodingTools`                                                | Await `createToolSurfaceAsync`, `createAurotroneCodingToolsAsync`                                                 |
+| `createToolSurface`, `createMaxCodingTools`                                                | Await `createToolSurfaceAsync`, `createMaxCodingToolsAsync`                                                 |
 | `createAgentHarnessToolSurfaceRuntime`                                                          | `await createAgentHarnessToolSurfaceRuntimeAsync(...)`; returned `compactTools` and `cleanup` remain synchronous |
 | `getOpenRouterModelCapabilities`                                                                | `await loadOpenRouterModelCapabilities(modelId)`, then SQL-free `getLoadedOpenRouterModelCapabilities(modelId)`  |
 
@@ -390,7 +390,7 @@ Memory manager implementations should provide `statusAsync` (optional on the leg
 | Personal GitHub `cancelAuthorization`, `disconnect`                                            | Await `cancelAuthorizationAsync`, `disconnectAsync`                                                          |
 | `getRuntimeConfig` on `runtime-config-snapshot` / `memory-core-host-runtime-core`              | Prepared `readRuntimeConfig()`; for cold preparation, `await captureRuntimeConfigAsyncReader()()`            |
 | `resolveCronStorePath`                                                                         | `await resolveCronStorePathAsync(...)`                                                                       |
-| `AurotronePluginNodeHostCommandContext.acquireManagedWorkspace`                                 | `await context.acquireManagedWorkspaceAsync(...)`; release the lease in `finally`                            |
+| `MaxPluginNodeHostCommandContext.acquireManagedWorkspace`                                 | `await context.acquireManagedWorkspaceAsync(...)`; release the lease in `finally`                            |
 | `ensureAgentWorkspace.beforePersistentApply`                                                   | Await owner preparation before the call and use the SQL-free `guard.assertHost` at the effect                |
 | Unprepared `resolveTtsPrefsPath`                                                               | `await resolveTtsPrefsPathAsync(...)`, or pass `preparedTtsPreferences`                                      |
 | Unprepared `buildTtsSystemPromptHint`                                                          | `await api.runtime.tts.buildSystemPromptHintAsync(...)`                                                      |
@@ -401,7 +401,7 @@ const hint = buildTtsSystemPromptHint(config, agentId);
 // After
 const prepareHint = api.runtime.tts.buildSystemPromptHintAsync;
 if (!prepareHint) {
-  throw new Error("Update Aurotrone to use async TTS prompt preparation.");
+  throw new Error("Update Max to use async TTS prompt preparation.");
 }
 const hint = await prepareHint(config, agentId);
 ```
@@ -420,13 +420,13 @@ Bundled plugins can call private `prepareTtsPreferences` once per turn and pass 
 | `captureWsEvent`, capture context `captureWsEvent`                                     | `await captureWsEventAsync(...)`                                                                                   |
 | `finalizeDebugProxyCapture`                                                            | `await finalizeDebugProxyCaptureAsync(...)`                                                                        |
 
-These `sqlite-runtime` operations have no async SQL wrapper. Use `openAurotroneAgentSqliteWorkerStoreV2` with data-only commands, and move native code into the paired worker backend using `sqlite-worker-runtime`:
+These `sqlite-runtime` operations have no async SQL wrapper. Use `openMaxAgentSqliteWorkerStoreV2` with data-only commands, and move native code into the paired worker backend using `sqlite-worker-runtime`:
 
 | Before                                                                                                                                 | After                                                                   |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Writable `openNodeSqliteDatabase`, `openAurotroneAgentDatabase`, `borrowAurotroneAgentDatabase`                                          | Worker store acquisition, preparation, and data-only commands           |
-| `openAurotroneAgentSqliteWorkerStore` with a native database publication source                                                         | Await `openAurotroneAgentSqliteWorkerStoreV2` with retained V2 authority |
-| `withAurotroneAgentDatabaseAsync`, `withAurotroneAgentDatabaseWrite`, `runAurotroneAgentWriteAdmission`                                   | Await V2 worker-store commands; do not pass native host callbacks       |
+| Writable `openNodeSqliteDatabase`, `openMaxAgentDatabase`, `borrowMaxAgentDatabase`                                          | Worker store acquisition, preparation, and data-only commands           |
+| `openMaxAgentSqliteWorkerStore` with a native database publication source                                                         | Await `openMaxAgentSqliteWorkerStoreV2` with retained V2 authority |
+| `withMaxAgentDatabaseAsync`, `withMaxAgentDatabaseWrite`, `runMaxAgentWriteAdmission`                                   | Await V2 worker-store commands; do not pass native host callbacks       |
 | `runSqliteImmediateTransaction`, `runSqliteImmediateTransactionSync`                                                                   | Transaction inside the worker backend                                   |
 | `executeSqliteQuerySync`, `executeSqliteQueryTakeFirstSync`, `iterateSqliteQuerySync`, `prepareSqliteQuerySync`, `getNodeSqliteKysely` | Worker-local primitives; expose a data-only operation to the host       |
 
@@ -443,4 +443,4 @@ Unrelated aliases, other compatibility records, prepared SQL-free overloads, and
 
 ## Worker statement diagnostics
 
-For a plugin-owned native SQLite connection in a worker, call `observeSqliteConnection(db)` from `aurotrone/plugin-sdk/sqlite-worker-runtime` once when you open it. It returns the same connection with the shared statement observer attached (native prepared statements and Kysely queries).
+For a plugin-owned native SQLite connection in a worker, call `observeSqliteConnection(db)` from `max/plugin-sdk/sqlite-worker-runtime` once when you open it. It returns the same connection with the shared statement observer attached (native prepared statements and Kysely queries).

@@ -31,7 +31,7 @@ const ringStyle = (root: Element, selector: string) =>
 const finishAnimations = (element: Element) =>
   Promise.all(element.getAnimations().map((animation) => animation.finished));
 function mockNative() {
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage: vi.fn() } } });
+  vi.stubGlobal("webkit", { messageHandlers: { maxBrowser: { postMessage: vi.fn() } } });
   onTestFinished(() => {
     vi.unstubAllGlobals();
   });
@@ -50,7 +50,7 @@ const ownerOptions = (root: Element) =>
   [
     ...root
       .querySelector("#sidebar-session-owner-title")!
-      .closest("aurotrone-select-picker")!
+      .closest("max-select-picker")!
       .querySelectorAll<HTMLElement>(".picker-select__option:not([hidden]) .picker-select__label"),
   ].map((label) => label.textContent!.trim());
 
@@ -427,7 +427,7 @@ describe.runIf("__vitest_browser__" in globalThis)("sidebar session filter popov
     ["updated", "Last updated"],
     ["people", "Owners"],
   ])("retains saved %s sort when the sidebar remounts", async (mode, label) => {
-    localStorage.setItem("aurotrone:sidebar:sessions:sort-mode", mode);
+    localStorage.setItem("max:sidebar:sessions:sort-mode", mode);
     for (let mount = 0; mount < 2; mount++) {
       const { provider, sidebar, role, query } = await mountFilters(1440);
       await role("button", /^Filter & sort · /).click();

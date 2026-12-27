@@ -1,5 +1,5 @@
-import { formatDurationPrecise } from "aurotrone/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { formatDurationPrecise } from "max/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/ssrf-runtime";
 
 type TelegramPollingLivenessTrackerOptions = {
   monotonicNow?: () => number;

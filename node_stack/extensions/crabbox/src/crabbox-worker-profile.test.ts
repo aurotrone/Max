@@ -1,4 +1,4 @@
-import type { WorkerProfile } from "aurotrone/plugin-sdk/plugin-entry";
+import type { WorkerProfile } from "max/plugin-sdk/plugin-entry";
 import { expect, it } from "vitest";
 import {
   buildCrabboxAllocationArgs,
@@ -147,7 +147,7 @@ it.each([
   [{ "BAD-NAME": storeRef() }, "POSIX"],
   [{ HTTPS_PROXY: storeRef() }, "reserved"],
   [{ CRABBOX_ENV_ALLOW: storeRef() }, "reserved"],
-  [{ AUROTRONE_WORKTREE_PATH: storeRef() }, "reserved"],
+  [{ MAX_WORKTREE_PATH: storeRef() }, "reserved"],
   [
     Object.fromEntries(Array.from({ length: 17 }, (_, index) => [`TOKEN_${index}`, storeRef()])),
     "at most 16",
@@ -159,7 +159,7 @@ it.each([
 it("refuses retired setupEnv before provisioning", () => {
   expect(() =>
     resolveCrabboxProvisionProfile({ ...PROFILE, setupEnv: ["TOKEN"] }, undefined),
-  ).toThrow("run aurotrone doctor --fix");
+  ).toThrow("run max doctor --fix");
 });
 
 it.each([

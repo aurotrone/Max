@@ -1,6 +1,6 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { compareAurotroneVersions } from "../config/version.js";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/types.max.js";
+import { compareMaxVersions } from "../config/version.js";
 import { clearBundledDiscoveryModeMemo } from "../plugins/bundled-discovery-state.js";
 import {
   importConfigMachineState,
@@ -11,7 +11,7 @@ import { readConfigMachineState } from "../state/config-machine-state.js";
 const BUNDLED_DISCOVERY_STATE_CUTOVER_VERSION = "2026.7.2";
 
 function collectLegacyConfigMachineState(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 }) {
   const raw = params.config as Record<string, unknown>;
@@ -31,7 +31,7 @@ function collectLegacyConfigMachineState(params: {
     Array.isArray(plugins?.allow) &&
     plugins.allow.length > 0 &&
     (typeof meta?.lastTouchedVersion !== "string" ||
-      compareAurotroneVersions(meta.lastTouchedVersion, BUNDLED_DISCOVERY_STATE_CUTOVER_VERSION) ===
+      compareMaxVersions(meta.lastTouchedVersion, BUNDLED_DISCOVERY_STATE_CUTOVER_VERSION) ===
         -1)
   ) {
     let hasCanonicalState = false;
@@ -59,7 +59,7 @@ function collectLegacyConfigMachineState(params: {
 }
 
 export function hasLegacyConfigMachineState(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): boolean {
   const { entries, hasInstalls } = collectLegacyConfigMachineState(params);
@@ -67,7 +67,7 @@ export function hasLegacyConfigMachineState(params: {
 }
 
 export function migrateLegacyConfigMachineState(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): { changes: string[]; warnings: string[] } {
   const { entries, installs, hasInstalls } = collectLegacyConfigMachineState(params);

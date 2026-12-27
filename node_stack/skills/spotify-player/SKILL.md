@@ -4,7 +4,7 @@ description: "Terminal Spotify playback/search via spogo (preferred) or spotify_
 homepage: https://www.spotify.com
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "🎵",
         "requires": { "anyBins": ["spogo", "spotify_player"] },
@@ -14,7 +14,7 @@ metadata:
               "id": "brew",
               "kind": "brew",
               "formula": "spogo",
-              "tap": "aurotrone/tap",
+              "tap": "max/tap",
               "bins": ["spogo"],
               "label": "Install spogo (brew)",
             },

@@ -1,4 +1,4 @@
-import { withCommandProcessScope, type SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
+import { withCommandProcessScope, type SpawnResult } from "max/plugin-sdk/process-runtime";
 import {
   crabboxCommandError,
   runCrabboxCommandWithCoordinatorRetry,
@@ -66,7 +66,7 @@ export function createCrabboxHeartbeatManager(dependencies: { warn: (message: st
   const warn = (entry: HeartbeatEntry, message: string, retry = true) =>
     dependencies.warn(
       entry.provider === "azure-sandbox"
-        ? `${message}; Sandbox idle activity is not being refreshed; ${retry ? "Aurotrone will retry automatically; " : ""}save your work if failures persist`
+        ? `${message}; Sandbox idle activity is not being refreshed; ${retry ? "Max will retry automatically; " : ""}save your work if failures persist`
         : `${message}; cloud worker machines may be reaped after ${entry.idleTimeout} of coordinator-idle time`,
     );
   const observe = (entry: HeartbeatEntry, lifetime?: CrabboxLeaseLifetime) => {
@@ -176,7 +176,7 @@ export function createCrabboxHeartbeatManager(dependencies: { warn: (message: st
     }
     if (coordinatorEndedHeartbeat(result, entry.id)) {
       dependencies.warn(
-        `Crabbox worker lease ${entry.id} can no longer be renewed. Aurotrone stopped its heartbeat. Start a new cloud session if you still need a device. ${crabboxCommandError("heartbeat", result).message}`,
+        `Crabbox worker lease ${entry.id} can no longer be renewed. Max stopped its heartbeat. Start a new cloud session if you still need a device. ${crabboxCommandError("heartbeat", result).message}`,
       );
       return "ended";
     }

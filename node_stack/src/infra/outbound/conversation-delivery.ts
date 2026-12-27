@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveMessageReceiptPrimaryId } from "../../channels/message/receipt.js";
 import type { ConversationAuthority } from "../../config/sessions/conversation-authority.types.js";
 import {
@@ -14,7 +14,7 @@ import type {
   ConversationRecord,
   PreparedConversationRegistryScope,
 } from "../../config/sessions/conversation-registry.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { OutboundHandoff } from "./deliver-contracts.js";
 import { captureConversationDeliveryTarget } from "./delivery-completion.js";
 import type { MessageActionResult } from "./message-action-contracts.js";
@@ -23,7 +23,7 @@ import { runMessageAction } from "./message-action-runner.js";
 type ConversationDeliveryContext = {
   agentId: string;
   sourceSessionKey?: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   senderIsOwner?: boolean;
 };
 

@@ -4,18 +4,18 @@ import path from "node:path";
 import {
   clearRuntimeAuthProfileStoreSnapshots,
   saveAuthProfileStore,
-} from "aurotrone/plugin-sdk/agent-runtime";
+} from "max/plugin-sdk/agent-runtime";
 import {
   isProviderAuthProfileConfigured,
   isProviderAuthProfileConfiguredAsync,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSpeechDirectivePolicy } from "../test-support/speech-directive-policy.test-support.js";
 
 const transcode = vi.hoisted(() => vi.fn());
 
 // mock-isolation: Capture speech transcoding without invoking ffmpeg.
-vi.mock("aurotrone/plugin-sdk/media-runtime", () => ({
+vi.mock("max/plugin-sdk/media-runtime", () => ({
   transcodeAudioBufferToOpus: transcode,
 }));
 
@@ -142,11 +142,11 @@ describe("MiniMax auth and synthesis", () => {
     );
   }
   beforeEach(async () => {
-    stateDir = await mkdtemp(path.join(tmpdir(), "aurotrone-minimax-tts-"));
+    stateDir = await mkdtemp(path.join(tmpdir(), "max-minimax-tts-"));
     agentDir = path.join(stateDir, "agents", "main", "agent");
     await mkdir(agentDir, { recursive: true });
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_AGENT_DIR", agentDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_AGENT_DIR", agentDir);
     vi.stubEnv("MINIMAX_API_KEY", undefined);
     vi.stubEnv("MINIMAX_OAUTH_TOKEN", undefined);
     vi.stubEnv("MINIMAX_CODE_PLAN_KEY", undefined);
@@ -291,7 +291,7 @@ describe("MiniMax auth and synthesis", () => {
     "selects %s with only required profile resolution",
     async (_name, apiKey, portal, tokenPlanKey, authorization, profileLookups) => {
       const profileLookup = vi.spyOn(
-        await import("aurotrone/plugin-sdk/provider-auth"),
+        await import("max/plugin-sdk/provider-auth"),
         "resolveProviderAuthProfileApiKey",
       );
       vi.stubEnv("MINIMAX_API_KEY", "sk-env");

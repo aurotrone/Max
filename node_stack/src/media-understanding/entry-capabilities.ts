@@ -1,4 +1,4 @@
-import { normalizeConfiguredProviderCatalogModelId } from "@aurotrone/model-catalog-core/provider-model-id-normalization";
+import { normalizeConfiguredProviderCatalogModelId } from "@max/model-catalog-core/provider-model-id-normalization";
 import {
   normalizeMediaExecutionProviderId,
   normalizeMediaProviderId,

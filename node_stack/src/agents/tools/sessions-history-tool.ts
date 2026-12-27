@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { Type } from "typebox";
 import { ArrayOptions, ObjectOptions } from "typebox/type";
 import {
@@ -10,7 +10,7 @@ import {
 } from "../../../packages/gateway-protocol/src/schema/logs-chat.js";
 import type { ChatHistoryResponsePage } from "../../config/sessions/session-history-types.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../../config/sessions/session-store-owner.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isToolResultEnvelope } from "../../gateway/chat-display-projection.canvas.js";
 import {
   DEFAULT_CHAT_HISTORY_TEXT_MAX_CHARS,
@@ -197,7 +197,7 @@ function sanitizeHistoryMessage(
     return { message, truncated: false };
   }
   const entry = { ...(message as Record<string, unknown>) };
-  const meta = asOptionalRecord(entry["__aurotrone"]);
+  const meta = asOptionalRecord(entry["__max"]);
   const discardedOnly =
     meta?.reason === "display-cap" &&
     (meta.truncatedField === "details" ||
@@ -209,9 +209,9 @@ function sanitizeHistoryMessage(
     delete retained.reason;
     delete retained.truncatedField;
     if (Object.keys(retained).length) {
-      entry["__aurotrone"] = retained;
+      entry["__max"] = retained;
     } else {
-      delete entry["__aurotrone"];
+      delete entry["__max"];
     }
   }
   const visibleTextMaxChars = isToolResultEnvelope(entry)
@@ -254,8 +254,8 @@ function sanitizeHistoryMessage(
       const preview = visibleText ? undefined : sanitizeChatHistoryContentBlock(record);
       const content = { ...asOptionalRecord(preview?.block ?? record) };
       if (preview?.truncated) {
-        entry["__aurotrone"] = markChatHistoryDisplayTruncated(
-          entry["__aurotrone"],
+        entry["__max"] = markChatHistoryDisplayTruncated(
+          entry["__max"],
           isChatHistoryToolActivityBlock(record) ? "activity" : undefined,
         );
         truncated = true;
@@ -301,7 +301,7 @@ function boundPendingInputs(page: ChatPendingInputsPage) {
       maxChars: Math.max(1, Math.floor(messageBudget / 8)),
     });
     const record = asOptionalRecord(result.message);
-    const media = asOptionalRecord(record?.["__aurotrone"])?.media;
+    const media = asOptionalRecord(record?.["__max"])?.media;
     const message = { role: "user", content: record?.content, ...(media ? { media } : {}) };
     const oversized = jsonUtf8Bytes(message) > messageBudget;
     truncated ||= result.truncated || oversized;
@@ -496,7 +496,7 @@ export function createSessionsHistoryTool(opts?: {
   sessionReadAgentOnly?: boolean;
   requesterAgentIdOverride?: string;
   sandboxed?: boolean;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   callGateway?: AgentToolGatewayRequestCaller;
   sessionLinkBase?: string;
 }): AnyAgentTool {
@@ -843,12 +843,12 @@ export function createSessionsHistoryTool(opts?: {
                 };
               }
               const transport =
-                !view && asOptionalRecord(asOptionalRecord(entry?.["__aurotrone"])?.transport);
+                !view && asOptionalRecord(asOptionalRecord(entry?.["__max"])?.transport);
               return {
                 role: entry?.role ?? "assistant",
                 timestamp: typeof entry?.timestamp === "number" ? entry.timestamp : undefined,
                 content: "[sessions_history omitted: message too large]",
-                __aurotrone: {
+                __max: {
                   id: readChatHistoryMessageId(message),
                   seq: readChatHistoryMessageSeq(message),
                   ...(transport ? { transport } : {}),
@@ -863,8 +863,8 @@ export function createSessionsHistoryTool(opts?: {
               return jsonResult(payload);
             }
             for (const placeholder of placeholders) {
-              if (placeholder["__aurotrone"]) {
-                delete placeholder["__aurotrone"].transport;
+              if (placeholder["__max"]) {
+                delete placeholder["__max"].transport;
               }
             }
             return measureHistoryPayload(payload) <= SESSIONS_HISTORY_MAX_BYTES

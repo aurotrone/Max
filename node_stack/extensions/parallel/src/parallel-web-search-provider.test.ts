@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import { expectDefined } from "@max/normalization-core";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   cancelTrackedTextResponse,
@@ -20,8 +20,8 @@ const endpointMockState = vi.hoisted(() => ({
   calls: [] as EndpointCall[],
   responses: [] as Response[],
 }));
-vi.mock("aurotrone/plugin-sdk/provider-web-search", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/provider-web-search")>();
+vi.mock("max/plugin-sdk/provider-web-search", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/provider-web-search")>();
   return {
     ...actual,
     withTrustedWebSearchEndpoint: vi.fn(
@@ -171,11 +171,11 @@ describe("Parallel cache policy", () => {
 
 describe("parallel web search provider", () => {
   it("returns a stable missing-key payload that points at the real config path", async () => {
-    await expect(paidTool({}).execute({ search_queries: ["aurotrone"] })).resolves.toEqual({
+    await expect(paidTool({}).execute({ search_queries: ["max"] })).resolves.toEqual({
       error: "missing_parallel_api_key",
       message:
         "web_search (parallel) needs a Parallel API key. Set PARALLEL_API_KEY in the Gateway environment, or configure plugins.entries.parallel.config.webSearch.apiKey.",
-      docs: "https://docs.aurotrone.ai/tools/parallel-search",
+      docs: "https://docs.max.ai/tools/parallel-search",
     });
     expect(endpointMockState.calls).toHaveLength(0);
   });
@@ -183,7 +183,7 @@ describe("parallel web search provider", () => {
     enqueueJson();
     await paidTool({
       parallel: { apiKey: "par-secret", baseUrl: "proxy.example/parallel/v1/search/" },
-    }).execute({ search_queries: ["aurotrone"] });
+    }).execute({ search_queries: ["max"] });
     expect(endpointCall(0).url).toBe("https://proxy.example/parallel/v1/search");
     expect(endpointMockState.calls).toHaveLength(1);
   });
@@ -282,22 +282,22 @@ describe("parallel web search provider", () => {
   });
   it("returns an error payload when search_queries is missing or empty", async () => {
     const tool = paidTool();
-    expect(await tool.execute({ objective: "Find Aurotrone on GitHub" })).toMatchObject({
+    expect(await tool.execute({ objective: "Find Max on GitHub" })).toMatchObject({
       error: "invalid_search_queries",
     });
     expect(
-      await tool.execute({ objective: "Find Aurotrone on GitHub", search_queries: [] }),
+      await tool.execute({ objective: "Find Max on GitHub", search_queries: [] }),
     ).toMatchObject({ error: "invalid_search_queries" });
     expect(endpointMockState.calls).toHaveLength(0);
   });
   it("promotes a generic `query` arg into search_queries when search_queries is absent (no synthesized objective)", async () => {
     enqueueJson();
-    const result = await paidTool().execute({ query: "Aurotrone GitHub", count: 3 });
+    const result = await paidTool().execute({ query: "Max GitHub", count: 3 });
     expect(endpointMockState.calls).toHaveLength(1);
     const body = readBody();
     expect(body).not.toHaveProperty("objective");
     expect(body).toMatchObject({
-      search_queries: ["Aurotrone GitHub"],
+      search_queries: ["Max GitHub"],
       advanced_settings: { max_results: 3 },
     });
     expect(result).not.toHaveProperty("objective");
@@ -309,7 +309,7 @@ describe("parallel web search provider", () => {
       session_id: "session_test",
       results: [{ url: "https://example.com/a", title: "A", excerpts: ["alpha"] }, "invalid"],
     });
-    const args = { objective: "Find Aurotrone", search_queries: ["aurotrone", "repository"] };
+    const args = { objective: "Find Max", search_queries: ["max", "repository"] };
     const result = await paidTool({
       parallel: { apiKey: "par-secret" },
       maxResults: 3,
@@ -324,7 +324,7 @@ describe("parallel web search provider", () => {
       advanced_settings: { max_results: 3 },
     });
     expect(headerOf(call, "x-api-key")).toBe("par-secret");
-    expect(headerOf(call, "User-Agent")).toMatch(/^aurotrone-parallel\/\d+\.\d+\.\d+/);
+    expect(headerOf(call, "User-Agent")).toMatch(/^max-parallel\/\d+\.\d+\.\d+/);
     expect(result).toMatchObject({
       provider: "parallel",
       searchId: "search_test",
@@ -365,14 +365,14 @@ describe("parallel web search provider", () => {
     const orgSecret = "acme-internal-bluefin-042";
     const apiKey = "par-live-4c9d2e7ab1f0c9d2e7ab1f0c9d2e7";
     const configDir = fs.mkdtempSync(path.join(os.tmpdir(), "parallel-redact-config-"));
-    const configPath = path.join(configDir, "aurotrone.json");
+    const configPath = path.join(configDir, "max.json");
     fs.writeFileSync(
       configPath,
       JSON.stringify({
         logging: { redactPatterns: ["acme-internal-[a-z0-9-]+", "api[_-]?key"] },
       }),
     );
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     try {
       endpointMockState.responses.push(
         new Response(
@@ -479,7 +479,7 @@ describe("parallel-free MCP transport", () => {
       },
     });
     for (const call of endpointMockState.calls) {
-      expect(headerOf(call, "User-Agent")).toMatch(/^aurotrone-parallel\//);
+      expect(headerOf(call, "User-Agent")).toMatch(/^max-parallel\//);
       expect(call.timeoutSeconds).toBe(7);
     }
     expect(response).toMatchObject({

@@ -206,7 +206,7 @@ function createTurnObjectCensus() {
   };
 }
 
-const runtime = resolveGlobalSingleton(Symbol.for("aurotrone.turnObjectCensus"), () => ({
+const runtime = resolveGlobalSingleton(Symbol.for("max.turnObjectCensus"), () => ({
   census: createTurnObjectCensus(),
   storage: new AsyncLocalStorage<Scope>(),
   owners: new WeakMap<object, Scope>(),

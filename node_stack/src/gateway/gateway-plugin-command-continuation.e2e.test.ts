@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import {
   assertStableProviderPrefix,
@@ -22,15 +22,15 @@ import {
 } from "../plugins/plugin-command-runtime.js";
 import { readModelPromptProjection } from "../sessions/user-turn-transcript.message.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createChatFixture, sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 
 const PLUGIN_ID = "recall-commands";
 const PLUGIN_SOURCE = `module.exports = { id: "${PLUGIN_ID}", register(api) {
   const handler = async (ctx) => {
-    globalThis.aurotroneRecallRuns = (globalThis.aurotroneRecallRuns ?? 0) + 1;
-    await globalThis.aurotroneRecallGate?.promise;
+    globalThis.maxRecallRuns = (globalThis.maxRecallRuns ?? 0) + 1;
+    await globalThis.maxRecallGate?.promise;
     const subagents = ctx.runtimeContext?.subagents !== undefined;
     return { continueAgent: { prompt: "RECALL_PROMPT " + (ctx.args ?? "") + " subagents=" + subagents } };
   };
@@ -46,8 +46,8 @@ const PLUGIN_SOURCE = `module.exports = { id: "${PLUGIN_ID}", register(api) {
 } };`;
 
 declare global {
-  var aurotroneRecallRuns: number | undefined;
-  var aurotroneRecallGate: { promise: Promise<void> } | undefined;
+  var maxRecallRuns: number | undefined;
+  var maxRecallGate: { promise: Promise<void> } | undefined;
 }
 
 function userRows(sessionKey: string) {
@@ -80,10 +80,10 @@ it(
   "continues plugin commands into the agent turn, keeps committed input, and re-authorizes native continuations",
   { timeout: 150_000 },
   async () => {
-    const pluginDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-recall-plugin-"));
+    const pluginDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-recall-plugin-"));
     const pluginFile = path.join(pluginDir, "index.cjs");
     await fs.writeFile(
-      path.join(pluginDir, "aurotrone.plugin.json"),
+      path.join(pluginDir, "max.plugin.json"),
       JSON.stringify({
         id: PLUGIN_ID,
         activation: { onStartup: true },
@@ -96,19 +96,19 @@ it(
       JSON.stringify({
         name: PLUGIN_ID,
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       }),
     );
     await fs.writeFile(pluginFile, PLUGIN_SOURCE);
     try {
-      await withAurotroneTestState(
+      await withMaxTestState(
         {
           label: "plugin-command-continuation",
           env: {
             ...KERNEL_TEST_ENV,
             VITEST: process.env.VITEST,
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
           },
         },
         async () => {
@@ -298,8 +298,8 @@ it(
                   channelTurn({ body: message, sessionKey: nativeSession, authorized: true }),
               });
 
-              expect(globalThis.aurotroneRecallRuns).toBe(3);
-              const runsBefore = globalThis.aurotroneRecallRuns;
+              expect(globalThis.maxRecallRuns).toBe(3);
+              const runsBefore = globalThis.maxRecallRuns;
               const requestsBefore = fixture.requests.length;
               const unauthorized = await native({
                 body: "/recall delta",
@@ -313,13 +313,13 @@ it(
               expect(unauthorized.delivered).toEqual([
                 expect.objectContaining({ text: "⚠️ This command requires authorization." }),
               ]);
-              expect(globalThis.aurotroneRecallRuns).toBe(runsBefore);
+              expect(globalThis.maxRecallRuns).toBe(runsBefore);
               expect(fixture.requests).toHaveLength(requestsBefore);
 
               const gate = createDeferredCore();
-              globalThis.aurotroneRecallGate = gate;
+              globalThis.maxRecallGate = gate;
               const released = (async () => {
-                await expect.poll(() => globalThis.aurotroneRecallRuns).toBe((runsBefore ?? 0) + 1);
+                await expect.poll(() => globalThis.maxRecallRuns).toBe((runsBefore ?? 0) + 1);
                 gate.resolve();
               })();
               const revoked = await native({
@@ -328,7 +328,7 @@ it(
                 executeAuthorized: true,
                 turnAuthorized: false,
               }).finally(() => {
-                globalThis.aurotroneRecallGate = undefined;
+                globalThis.maxRecallGate = undefined;
               });
               await released;
               expect(revoked.executed.continueAgent).toEqual({
@@ -347,8 +347,8 @@ it(
         },
       );
     } finally {
-      globalThis.aurotroneRecallRuns = undefined;
-      globalThis.aurotroneRecallGate = undefined;
+      globalThis.maxRecallRuns = undefined;
+      globalThis.maxRecallGate = undefined;
       await fs.rm(pluginDir, { recursive: true, force: true });
     }
   },

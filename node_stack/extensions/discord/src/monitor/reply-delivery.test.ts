@@ -1,8 +1,8 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createSubscribedSessionHarness } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
-import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "@max/normalization-core";
+import { createSubscribedSessionHarness } from "max/plugin-sdk/agent-runtime-test-contracts";
+import { isChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import type { RequestClient } from "../internal/discord.js";
 
@@ -16,8 +16,8 @@ const sendVoiceMessageDiscordMock = vi.hoisted(() =>
   vi.fn<typeof import("../send.js").sendVoiceMessageDiscord>(),
 );
 
-vi.mock("aurotrone/plugin-sdk/channel-outbound", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/channel-outbound")>()),
+vi.mock("max/plugin-sdk/channel-outbound", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/channel-outbound")>()),
   sendDurableMessageBatch: sendDurableMessageBatchMock,
 }));
 
@@ -30,7 +30,7 @@ vi.mock("../send.js", async (original) => ({
 let deliverDiscordReply: typeof import("./reply-delivery.js").deliverDiscordReply;
 
 type DeliverParams = Record<string, unknown> & {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   formatting?: unknown;
   deps?: Record<string, (...args: unknown[]) => Promise<unknown>>;
 };
@@ -38,7 +38,7 @@ type DeliverParams = Record<string, unknown> & {
 const firstDeliverParams = () =>
   expectDefined(sendDurableMessageBatchMock.mock.calls[0]?.[0], "outbound batch");
 
-const cfg: AurotroneConfig = { channels: { discord: { token: "test-token" } } };
+const cfg: MaxConfig = { channels: { discord: { token: "test-token" } } };
 const sentMessage = { messageId: "msg-1", channelId: "channel-1" };
 
 const deliveryDefaults = {
@@ -231,7 +231,7 @@ it("drops pure internal tool failure warnings at the final Discord send boundary
   await deliver(
     [
       {
-        text: "⚠️ 🛠️ `run aurotrone definitely-not-a-real-subcommand (agent)` failed",
+        text: "⚠️ 🛠️ `run max definitely-not-a-real-subcommand (agent)` failed",
         isError: true,
       },
     ],
@@ -304,7 +304,7 @@ it("passes media roots and explicit off-mode payload reply tags to shared outbou
   await deliver(replies, {
     target: "channel:202",
     replyToMode: "off",
-    mediaLocalRoots: ["/tmp/aurotrone-media"],
+    mediaLocalRoots: ["/tmp/max-media"],
   });
 
   const params = firstDeliverParams();
@@ -312,7 +312,7 @@ it("passes media roots and explicit off-mode payload reply tags to shared outbou
   expect(params).toMatchObject({
     replyToId: undefined,
     replyToMode: "off",
-    mediaAccess: { localRoots: ["/tmp/aurotrone-media"] },
+    mediaAccess: { localRoots: ["/tmp/max-media"] },
   });
 });
 

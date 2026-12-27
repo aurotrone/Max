@@ -34,7 +34,7 @@ function group(
 
 function userBoundary(sendId = "send-1"): MessageGroup {
   return group("user", `user:${sendId}`, undefined, {
-    __aurotrone: { id: `user:${sendId}`, idempotencyKey: `${sendId}:user` },
+    __max: { id: `user:${sendId}`, idempotencyKey: `${sendId}:user` },
   });
 }
 
@@ -76,8 +76,8 @@ function requireFrame(
 describe("coalesceAgentRunFrames", () => {
   it.each([
     { label: "commentary", fields: { phase: "commentary" } },
-    { label: "provider speech", fields: { __aurotrone: { voiceTranscript: "provider-owned" } } },
-    { label: "reasoning mirror", fields: { __aurotrone: { mirrorOrigin: "codex-app-server" } } },
+    { label: "provider speech", fields: { __max: { voiceTranscript: "provider-owned" } } },
+    { label: "reasoning mirror", fields: { __max: { mirrorOrigin: "codex-app-server" } } },
   ])("does not let stopped $label hide a later aborted tool step", ({ fields }) => {
     const receipt = assistant("nonterminal-message", { ...fields, stopReason: "stop" });
     const work = assistant("unfinished-work", { stopReason: "toolUse" });
@@ -100,7 +100,7 @@ describe("coalesceAgentRunFrames", () => {
       const runId = "run-tail";
       const commentary = group("assistant", "Checking the fixture.", runId, {
         stopReason: "toolUse",
-        __aurotrone: { runId, turnTainted: true },
+        __max: { runId, turnTainted: true },
       });
       const terminal = { role: "assistant", stopReason: "stop", content: [], runId };
       const frame = requireFrame(
@@ -158,7 +158,7 @@ describe("coalesceAgentRunFrames", () => {
     const persistedBoundary = group("assistant", "persisted-after-heartbeat", runId, {
       api: "cli",
       idempotencyKey: `cli-assistant:${runId}`,
-      __aurotrone: {
+      __max: {
         id: "persisted-after-heartbeat",
         turnBoundary: true,
       },
@@ -269,7 +269,7 @@ describe("coalesceAgentRunFrames", () => {
       "keyed commentary",
       {
         stopReason: "stop",
-        aurotroneStreamFallback: {
+        maxStreamFallback: {
           replacementText: "Checking.",
           source: "segment",
           itemId: "commentary",
@@ -283,7 +283,7 @@ describe("coalesceAgentRunFrames", () => {
       "Codex reasoning mirror",
       {
         stopReason: "stop",
-        __aurotrone: { mirrorOrigin: "codex-app-server", runId: "run-1" },
+        __max: { mirrorOrigin: "codex-app-server", runId: "run-1" },
       },
       false,
       "tool",
@@ -340,7 +340,7 @@ describe("coalesceAgentRunFrames", () => {
             ? toolGroup("tool")
             : assistant("speech", {
                 stopReason: "stop",
-                __aurotrone: { voiceTranscript: "provider-owned" },
+                __max: { voiceTranscript: "provider-owned" },
               }),
         );
       }
@@ -355,7 +355,7 @@ describe("coalesceAgentRunFrames", () => {
     const partial = assistant("partial", {
       content: "Partial answer",
       stopReason: "stop",
-      aurotroneAbort: { aborted: true },
+      maxAbort: { aborted: true },
     });
     const frame = requireFrame(coalesceAgentRunFrames([userBoundary(), partial])[1]);
 

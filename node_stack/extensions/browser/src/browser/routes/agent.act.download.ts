@@ -1,4 +1,4 @@
-import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { readNonBlankString } from "max/plugin-sdk/string-coerce-runtime";
 import { ensureOutputDirectory } from "../output-directories.js";
 import { DEFAULT_DOWNLOAD_DIR } from "../paths.js";
 import { getBrowserProfileCapabilities } from "../profile-capabilities.js";

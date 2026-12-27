@@ -33,7 +33,7 @@ function createProfileRelay(relayClose?: ReturnType<typeof vi.fn>) {
     relayPublicKey: RELAY_PUBLIC_KEY,
     state: new BuzzDirectoryState({
       publicKey: BOT_PUBLIC_KEY,
-      fallbackProfileName: "Aurotrone",
+      fallbackProfileName: "Max",
       channelIds: [],
     }),
   };

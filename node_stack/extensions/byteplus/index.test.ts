@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 import {
@@ -7,7 +7,7 @@ import {
   BYTEPLUS_MODEL_CATALOG,
   BYTEPLUS_PROVIDER_CATALOG,
 } from "./models.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 describe("byteplus plugin", () => {
   it("preserves both provider-owned static catalogs and paired ordering", async () => {

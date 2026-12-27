@@ -37,7 +37,7 @@ it.each(["failed", "passed"] as const)(
           "formerly-bundled-doctor",
           "1",
         ],
-        { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") },
+        { ...process.env, MAX_STATE_DIR: path.join(root, "state") },
       );
       expect(captured.status, captured.stderr).toBe(0);
     } else {
@@ -85,7 +85,7 @@ it("does not publish an earlier attempt's Doctor logs when the next attempt fail
       "baseline-install",
       "1",
     ],
-    { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") },
+    { ...process.env, MAX_STATE_DIR: path.join(root, "state") },
   );
   expect(captured.status, captured.stderr).toBe(0);
   const published = path.join(root, "published");

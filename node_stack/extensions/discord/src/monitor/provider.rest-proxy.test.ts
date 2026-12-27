@@ -22,7 +22,7 @@ const mocks = vi.hoisted(() => ({
   dispatch: vi.fn<
     (this: { options: AgentOptions; uri?: string }, options: unknown, handler: unknown) => boolean
   >(() => true),
-  capture: vi.fn<typeof import("aurotrone/plugin-sdk/proxy-capture").captureHttpExchangeAsync>(),
+  capture: vi.fn<typeof import("max/plugin-sdk/proxy-capture").captureHttpExchangeAsync>(),
 }));
 const runtimeDeps = vi.hoisted(() => {
   function trackedDispatcher<T extends AgentOptions>(record: (options: T) => void) {
@@ -47,8 +47,8 @@ const runtimeDeps = vi.hoisted(() => {
   function Pool() {}
   return { Agent, EnvHttpProxyAgent, ProxyAgent, Pool, fetch: mocks.fetch };
 });
-vi.mock("aurotrone/plugin-sdk/proxy-capture", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/proxy-capture")>()),
+vi.mock("max/plugin-sdk/proxy-capture", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/proxy-capture")>()),
   captureHttpExchangeAsync: mocks.capture,
 }));
 vi.mock("undici", async (importOriginal) => ({
@@ -62,20 +62,20 @@ function dispatchRequest(dispatcher: unknown): void {
   dispatcher.dispatch({ origin: "https://discord.com", path: "/", method: "GET" }, {});
 }
 
-const depsKey = "__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__";
+const depsKey = "__MAX_TEST_UNDICI_RUNTIME_DEPS__";
 const restUrl = "https://discord.com/api/v10/oauth2/applications/@me";
 let runtime: ReturnType<typeof createRuntimeSpies>;
 let tempDir: string | undefined;
 beforeEach(() => {
   vi.unstubAllEnvs();
   for (const key of [
-    "AUROTRONE_PROXY_URL",
+    "MAX_PROXY_URL",
     ...["http", "https", "all", "no"].flatMap((kind) => [
       `${kind}_proxy`,
       `${kind.toUpperCase()}_PROXY`,
     ]),
-    "AUROTRONE_PROXY_ACTIVE",
-    "AUROTRONE_PROXY_CA_FILE",
+    "MAX_PROXY_ACTIVE",
+    "MAX_PROXY_CA_FILE",
   ]) {
     vi.stubEnv(key, undefined);
   }
@@ -133,13 +133,13 @@ it("falls back to global fetch when proxy URL is invalid", () => {
 });
 
 it("uses managed env proxy CA trust without leaking it to NO_PROXY requests", async () => {
-  tempDir = mkdtempSync(path.join(os.tmpdir(), "aurotrone-discord-rest-proxy-ca-"));
+  tempDir = mkdtempSync(path.join(os.tmpdir(), "max-discord-rest-proxy-ca-"));
   const caFile = path.join(tempDir, "proxy-ca.pem");
   writeFileSync(caFile, "discord-rest-managed-proxy-ca", "utf8");
   vi.stubEnv("HTTPS_PROXY", "https://proxy.example:8443");
   vi.stubEnv("https_proxy", "https://proxy.example:8443");
-  vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
-  vi.stubEnv("AUROTRONE_PROXY_CA_FILE", caFile);
+  vi.stubEnv("MAX_PROXY_ACTIVE", "1");
+  vi.stubEnv("MAX_PROXY_CA_FILE", caFile);
   const dispatcher = await request();
   expect(mocks.agent).not.toHaveBeenCalled();
   dispatchRequest(dispatcher);

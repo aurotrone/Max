@@ -7,8 +7,8 @@ import path from "node:path";
 import type { Duplex } from "node:stream";
 import tls from "node:tls";
 import { fileURLToPath, format as formatUrl } from "node:url";
-import { walkDirectorySync } from "@aurotrone/fs-safe/walk";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { walkDirectorySync } from "@max/fs-safe/walk";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { writeError } from "./bus-server.js";
 
 const CONTROL_UI_CREDENTIAL_QUERY_KEYS = new Set([

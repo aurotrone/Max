@@ -1,7 +1,7 @@
 import { expect } from "vitest";
 import { normalizeAgentId } from "../routing/session-key.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import { hasSessionUsageTables } from "../state/aurotrone-agent-session-usage-schema.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import { hasSessionUsageTables } from "../state/max-agent-session-usage-schema.js";
 import {
   readSessionCostUsageRollupRowsInDatabase,
   type SessionCostUsageRollupRow,
@@ -29,7 +29,7 @@ export function readSessionCostUsageRollupRows(
   agentId?: string,
   databasePath?: string,
 ): SessionCostUsageRollupRow[] {
-  const result = withAurotroneAgentDatabaseReadOnly(
+  const result = withMaxAgentDatabaseReadOnly(
     ({ db }) => {
       if (hasSessionUsageTables(db)) {
         const checkpoints = readSessionUsageSourceCheckpointsInDatabase(db);

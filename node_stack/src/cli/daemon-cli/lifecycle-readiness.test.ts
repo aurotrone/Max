@@ -115,13 +115,13 @@ function captureFailure() {
 
 describe("Gateway service readiness", () => {
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", undefined);
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", undefined);
     mockSystemAccountHome();
     tryAdoptInstalledPackageForGateway.mockReset().mockResolvedValue(undefined);
     waitForReleaseUpdateFailure.mockReset().mockResolvedValue(undefined);
     isImplicitLocalGatewayTarget.mockReset().mockResolvedValue(true);
     service.readCommand.mockReset().mockResolvedValue({
-      programArguments: ["aurotrone", "gateway", "--port", "18789"],
+      programArguments: ["max", "gateway", "--port", "18789"],
       environment: {},
     });
     readConfigFileSnapshot.mockReset();
@@ -154,12 +154,12 @@ describe("Gateway service readiness", () => {
     "keeps $action readiness on preactivation facts (repair=$repair)",
     async ({ action, repair }) => {
       const command = {
-        programArguments: ["aurotrone", "gateway", "--port", "18789"],
+        programArguments: ["max", "gateway", "--port", "18789"],
         environment: {},
       };
       const repairedCommand = {
-        programArguments: ["aurotrone", "gateway", "--port", "19001"],
-        environment: { AUROTRONE_GATEWAY_TOKEN: "repaired-service-token" },
+        programArguments: ["max", "gateway", "--port", "19001"],
+        environment: { MAX_GATEWAY_TOKEN: "repaired-service-token" },
       };
       const repairedConfig = { gateway: { auth: { token: "repaired-config-token" } } };
       let activated = false;
@@ -214,7 +214,7 @@ describe("Gateway service readiness", () => {
         );
         if (repair) {
           expect(options.config).toBe(repairedConfig);
-          expect(options.env.AUROTRONE_GATEWAY_TOKEN).toBe("repaired-service-token");
+          expect(options.env.MAX_GATEWAY_TOKEN).toBe("repaired-service-token");
           expect(options.port).toBe(19001);
         }
         return { healthy: true };
@@ -236,8 +236,8 @@ describe("Gateway service readiness", () => {
         programArguments: [
           process.execPath,
           scenario === "custom-command"
-            ? "/custom/aurotrone.mjs"
-            : path.join(resolvePrefix(), "aurotrone-launcher.mjs"),
+            ? "/custom/max.mjs"
+            : path.join(resolvePrefix(), "max-launcher.mjs"),
           "gateway",
           "run",
         ],
@@ -257,7 +257,7 @@ describe("Gateway service readiness", () => {
       service.readCommand.mockResolvedValue({
         programArguments: [
           process.execPath,
-          path.join(resolvePrefix(), "aurotrone-launcher.mjs"),
+          path.join(resolvePrefix(), "max-launcher.mjs"),
           "gateway",
           "run",
         ],
@@ -285,7 +285,7 @@ describe("Gateway service readiness", () => {
   it("checks readiness on the installed port when it differs from the configured port", async () => {
     readCliConfig.mockResolvedValue({ gateway: { port: 18789 } });
     service.readCommand.mockResolvedValue({
-      programArguments: ["aurotrone", "gateway", "--port", "19789"],
+      programArguments: ["max", "gateway", "--port", "19789"],
     });
 
     await runDaemonStart({ json: true });
@@ -323,10 +323,10 @@ describe("Gateway service readiness", () => {
   ])(
     "checks the activated port $installedPort and listener ownership (preserve=$preserveDefinition, update=$updateMarker)",
     async ({ installedPort, preserveDefinition, updateMarker }) => {
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", updateMarker);
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", updateMarker);
       readCliConfig.mockResolvedValue({ gateway: { port: 18789 } });
       service.readCommand.mockResolvedValue({
-        programArguments: ["aurotrone", "gateway", "--port", String(installedPort)],
+        programArguments: ["max", "gateway", "--port", String(installedPort)],
       });
       mockRestart(preserveDefinition);
 
@@ -487,13 +487,13 @@ describe("Gateway service readiness", () => {
     });
     expect(fail).toHaveBeenCalledWith(
       "The Gateway is still starting.",
-      ["aurotrone gateway status --deep"],
+      ["max gateway status --deep"],
       "still-starting",
     );
   });
 
   it.each([
-    { outcome: "still-starting", code: 2, message: /still starting.*aurotrone gateway status/ },
+    { outcome: "still-starting", code: 2, message: /still starting.*max gateway status/ },
     { outcome: "stopped-free", runtime: "stopped", code: 1 },
     { outcome: "timeout", code: 1, message: "Gateway start timed out after 45s" },
     { outcome: "auth-rejected", code: 1, message: "Gateway start failed: the Gateway rejected" },
@@ -540,7 +540,7 @@ describe("Gateway service readiness", () => {
     "reports restart readiness with the caller's response contract ($outcome, json=$json, update=$updateMarker)",
     async ({ outcome = "still-starting", reason, json, updateMarker, code: expectedExitCode }) => {
       const result = expectedExitCode === 2 ? "still-starting" : "restart-health-failed";
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", updateMarker);
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", updateMarker);
       const { writeJson, exit } = captureFailure();
       const log = vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});
       const error = vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
@@ -566,7 +566,7 @@ describe("Gateway service readiness", () => {
         expect(JSON.stringify(writeJson.mock.calls)).not.toMatch(/timed out/);
       }
       const message =
-        reason ?? /still starting after 300s.*startup migration.*aurotrone gateway status --deep/;
+        reason ?? /still starting after 300s.*startup migration.*max gateway status --deep/;
       if (json) {
         expect(writeJson).toHaveBeenCalledExactlyOnceWith(
           expect.objectContaining({

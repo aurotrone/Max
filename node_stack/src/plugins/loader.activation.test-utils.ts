@@ -5,7 +5,7 @@ import { getContextEngineRegistration } from "../context-engine/registry.js";
 import { withEnv } from "../test-utils/env.js";
 import { refreshPersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { channelFixtureSource } from "./loader-fixture-builders.test-support.js";
-import { loadAurotronePlugins } from "./loader.js";
+import { loadMaxPlugins } from "./loader.js";
 import {
   EMPTY_PLUGIN_SCHEMA,
   makePluginLoaderTempDir,
@@ -46,16 +46,16 @@ import type { PluginSdkResolutionPreference } from "./sdk-alias.js";
 afterEach(globalAfterEach0);
 afterAll(globalAfterAll1);
 
-describe("loadAurotronePlugins", () => {
+describe("loadMaxPlugins", () => {
   it.each([
     {
       name: "does not reuse cached registries when env-resolved install paths change",
       setup: async () => {
         useNoBundledPlugins();
-        const aurotroneHome = makePluginLoaderTempDir();
+        const maxHome = makePluginLoaderTempDir();
         const ignoredHome = makePluginLoaderTempDir();
         const stateDir = makePluginLoaderTempDir();
-        const pluginDir = path.join(aurotroneHome, "plugins", "tracked-install-cache");
+        const pluginDir = path.join(maxHome, "plugins", "tracked-install-cache");
         mkdirSafe(pluginDir);
         const plugin = writePlugin({
           id: "tracked-install-cache",
@@ -88,25 +88,25 @@ describe("loadAurotronePlugins", () => {
         const secondHome = makePluginLoaderTempDir();
         return {
           loadFirst: () =>
-            loadAurotronePlugins({
+            loadMaxPlugins({
               ...options,
               env: {
                 ...process.env,
-                AUROTRONE_HOME: aurotroneHome,
+                MAX_HOME: maxHome,
                 HOME: ignoredHome,
-                AUROTRONE_STATE_DIR: stateDir,
-                AUROTRONE_BUNDLED_PLUGINS_DIR: "/nonexistent/bundled/plugins",
+                MAX_STATE_DIR: stateDir,
+                MAX_BUNDLED_PLUGINS_DIR: "/nonexistent/bundled/plugins",
               },
             }),
           loadVariant: () =>
-            loadAurotronePlugins({
+            loadMaxPlugins({
               ...options,
               env: {
                 ...process.env,
-                AUROTRONE_HOME: secondHome,
+                MAX_HOME: secondHome,
                 HOME: ignoredHome,
-                AUROTRONE_STATE_DIR: stateDir,
-                AUROTRONE_BUNDLED_PLUGINS_DIR: "/nonexistent/bundled/plugins",
+                MAX_STATE_DIR: stateDir,
+                MAX_BUNDLED_PLUGINS_DIR: "/nonexistent/bundled/plugins",
               },
             }),
         };
@@ -131,9 +131,9 @@ describe("loadAurotronePlugins", () => {
         };
 
         return {
-          loadFirst: () => loadAurotronePlugins(options),
+          loadFirst: () => loadMaxPlugins(options),
           loadVariant: () =>
-            loadAurotronePlugins({
+            loadMaxPlugins({
               ...options,
               pluginSdkResolution: "workspace" as PluginSdkResolutionPreference,
             }),
@@ -159,9 +159,9 @@ describe("loadAurotronePlugins", () => {
         };
 
         return {
-          loadFirst: () => loadAurotronePlugins(options),
+          loadFirst: () => loadMaxPlugins(options),
           loadVariant: () =>
-            loadAurotronePlugins({
+            loadMaxPlugins({
               ...options,
               runtimeOptions: {
                 allowGatewaySubagentBinding: true,
@@ -185,12 +185,12 @@ describe("loadAurotronePlugins", () => {
       body: `module.exports = { id: "tilde-bundled", register() {} };`,
     });
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       env: {
         ...process.env,
         HOME: homeDir,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: override,
+        MAX_HOME: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: override,
       },
       config: {
         plugins: {
@@ -207,34 +207,34 @@ describe("loadAurotronePlugins", () => {
     ).toBe(fs.realpathSync(plugin.file));
   });
 
-  it("prefers AUROTRONE_HOME over HOME for env-expanded load paths", () => {
+  it("prefers MAX_HOME over HOME for env-expanded load paths", () => {
     const ignoredHome = makePluginLoaderTempDir();
-    const aurotroneHome = makePluginLoaderTempDir();
+    const maxHome = makePluginLoaderTempDir();
     const stateDir = makePluginLoaderTempDir();
     const bundledDir = makePluginLoaderTempDir();
     const plugin = writePlugin({
-      id: "aurotrone-home-demo",
-      dir: path.join(aurotroneHome, "plugins", "aurotrone-home-demo"),
+      id: "max-home-demo",
+      dir: path.join(maxHome, "plugins", "max-home-demo"),
       filename: "index.cjs",
-      body: `module.exports = { id: "aurotrone-home-demo", register() {} };`,
+      body: `module.exports = { id: "max-home-demo", register() {} };`,
     });
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       env: {
         ...process.env,
         HOME: ignoredHome,
-        AUROTRONE_HOME: aurotroneHome,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
+        MAX_HOME: maxHome,
+        MAX_STATE_DIR: stateDir,
+        MAX_BUNDLED_PLUGINS_DIR: bundledDir,
       },
       config: {
         plugins: {
-          allow: ["aurotrone-home-demo"],
+          allow: ["max-home-demo"],
           entries: {
-            "aurotrone-home-demo": { enabled: true },
+            "max-home-demo": { enabled: true },
           },
           load: {
-            paths: ["~/plugins/aurotrone-home-demo"],
+            paths: ["~/plugins/max-home-demo"],
           },
         },
       },
@@ -242,7 +242,7 @@ describe("loadAurotronePlugins", () => {
 
     expect(
       fs.realpathSync(
-        registry.plugins.find((entry) => entry.id === "aurotrone-home-demo")?.source ?? "",
+        registry.plugins.find((entry) => entry.id === "max-home-demo")?.source ?? "",
       ),
     ).toBe(fs.realpathSync(plugin.file));
   });
@@ -327,7 +327,7 @@ describe("loadAurotronePlugins", () => {
     const plugin = writeSimplePlugin("configurable");
 
     expect(() =>
-      loadAurotronePlugins({
+      loadMaxPlugins({
         cache: false,
         throwOnLoadError: true,
         config: {
@@ -388,7 +388,7 @@ describe("loadAurotronePlugins", () => {
       };`,
     });
 
-    const registry = withEnv({ AUROTRONE_PLUGIN_LOAD_DEBUG: "1" }, () => loadAllowedPlugin(plugin));
+    const registry = withEnv({ MAX_PLUGIN_LOAD_DEBUG: "1" }, () => loadAllowedPlugin(plugin));
 
     const loaded = registry.plugins.find((entry) => entry.id === "missing-register-shape");
     expect(loaded?.status).toBe("error");
@@ -479,7 +479,7 @@ describe("loadAurotronePlugins", () => {
       })}
     });
   } };`,
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           const channel = registry.channels.find((entry) => entry.plugin.id === "demo");
           expect(channel?.plugin.id).toBe("demo");
         },
@@ -503,7 +503,7 @@ describe("loadAurotronePlugins", () => {
       })}
     });
   } };`,
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           expect(countMatching(registry.channels, (entry) => entry.plugin.id === "demo")).toBe(1);
           expect(
             registry.channels.find((entry) => entry.plugin.id === "demo")?.plugin.meta?.label,
@@ -516,7 +516,7 @@ describe("loadAurotronePlugins", () => {
         body: `module.exports = { id: "context-engine-malformed", register(api) {
     api.registerContextEngine({ id: "broken-context" });
   } };`,
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           expectRegistryErrorDiagnostic({
             registry,
             pluginId: "context-engine-malformed",
@@ -531,7 +531,7 @@ describe("loadAurotronePlugins", () => {
         body: `module.exports = { id: "context-engine-core-collision", register(api) {
     api.registerContextEngine("legacy", () => ({}));
   } };`,
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           expectRegistryErrorDiagnostic({
             registry,
             pluginId: "context-engine-core-collision",
@@ -545,7 +545,7 @@ describe("loadAurotronePlugins", () => {
         body: `module.exports = { id: "memory-prompt-supplement-malformed", register(api) {
     api.registerMemoryPromptSupplement({ id: "broken-memory-prompt" });
   } };`,
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           expectRegistryErrorDiagnostic({
             registry,
             pluginId: "memory-prompt-supplement-malformed",
@@ -560,7 +560,7 @@ describe("loadAurotronePlugins", () => {
         body: `module.exports = { id: "memory-prompt-preparation-malformed", register(api) {
     api.registerMemoryPromptPreparation({ id: "broken-memory-prompt" });
   } };`,
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           expectRegistryErrorDiagnostic({
             registry,
             pluginId: "memory-prompt-preparation-malformed",
@@ -575,7 +575,7 @@ describe("loadAurotronePlugins", () => {
         body: `module.exports = { id: "cli-missing-metadata", register(api) {
     api.registerCli(() => {});
   } };`,
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           expect(registry.cliRegistrars).toHaveLength(0);
           expectRegistryErrorDiagnostic({
             registry,
@@ -598,7 +598,7 @@ describe("loadAurotronePlugins", () => {
       ],
     });
   } };`,
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           expect(registry.cliRegistrars).toHaveLength(1);
           expect(registry.cliRegistrars[0]?.parentPath).toEqual(["nodes"]);
           expect(registry.cliRegistrars[0]?.commands).toEqual(["demo-node"]);
@@ -662,7 +662,7 @@ describe("loadAurotronePlugins", () => {
         buildBody: (ownerId: string) => `module.exports = { id: "${ownerId}", register(api) {
     api.registerHook("gateway:startup", () => {}, { name: "shared-hook" });
   } };`,
-        selectCount: (registry: ReturnType<typeof loadAurotronePlugins>) =>
+        selectCount: (registry: ReturnType<typeof loadMaxPlugins>) =>
           countMatching(registry.hooks, (entry) => entry.entry.hook.name === "shared-hook"),
         duplicateMessage: "hook already registered: shared-hook (hook-owner-a)",
         assert: expectDuplicateRegistrationResult,
@@ -674,7 +674,7 @@ describe("loadAurotronePlugins", () => {
         buildBody: (ownerId: string) => `module.exports = { id: "${ownerId}", register(api) {
     api.registerService({ id: "shared-service", start() {} });
   } };`,
-        selectCount: (registry: ReturnType<typeof loadAurotronePlugins>) =>
+        selectCount: (registry: ReturnType<typeof loadMaxPlugins>) =>
           countMatching(registry.services, (entry) => entry.service.id === "shared-service"),
         duplicateMessage: "service already registered: shared-service (service-owner-a)",
         assert: expectDuplicateRegistrationResult,
@@ -686,13 +686,13 @@ describe("loadAurotronePlugins", () => {
         buildBody: (ownerId: string) => `module.exports = { id: "${ownerId}", register(api) {
     api.registerGatewayDiscoveryService({ id: "shared-discovery", advertise() {} });
   } };`,
-        selectCount: (registry: ReturnType<typeof loadAurotronePlugins>) =>
+        selectCount: (registry: ReturnType<typeof loadMaxPlugins>) =>
           registry.gatewayDiscoveryServices.filter(
             (entry) => entry.service.id === "shared-discovery",
           ).length,
         duplicateMessage:
           "gateway discovery service already registered: shared-discovery (discovery-owner-a)",
-        assertPrimaryOwner: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assertPrimaryOwner: (registry: ReturnType<typeof loadMaxPlugins>) => {
           expect(
             registry.plugins.find((entry) => entry.id === "discovery-owner-a")
               ?.gatewayDiscoveryServiceIds,
@@ -710,7 +710,7 @@ describe("loadAurotronePlugins", () => {
         selectCount: () => 1,
         duplicateMessage:
           "context engine already registered: shared-context-engine-loader-test (plugin:context-engine-owner-a)",
-        assertPrimaryOwner: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assertPrimaryOwner: (registry: ReturnType<typeof loadMaxPlugins>) => {
           expect(
             registry.plugins.find((entry) => entry.id === "context-engine-owner-a")
               ?.contextEngineIds,
@@ -725,10 +725,10 @@ describe("loadAurotronePlugins", () => {
         buildBody: (ownerId: string) => `module.exports = { id: "${ownerId}", register(api) {
     api.registerCli(() => {}, { commands: ["shared-cli"] });
   } };`,
-        selectCount: (registry: ReturnType<typeof loadAurotronePlugins>) =>
+        selectCount: (registry: ReturnType<typeof loadMaxPlugins>) =>
           registry.cliRegistrars.length,
         duplicateMessage: "cli command already registered: shared-cli (cli-owner-a)",
-        assertPrimaryOwner: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assertPrimaryOwner: (registry: ReturnType<typeof loadMaxPlugins>) => {
           expect(registry.cliRegistrars[0]?.pluginId).toBe("cli-owner-a");
         },
         assert: expectDuplicateRegistrationResult,
@@ -841,7 +841,7 @@ describe("loadAurotronePlugins", () => {
             registration: `api.registerHttpRoute({ path: "/demo", handler: async () => true });`,
           }),
         ],
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           expect(
             registry.httpRoutes.find((entry) => entry.pluginId === "http-route-missing-auth"),
           ).toBeUndefined();
@@ -860,7 +860,7 @@ describe("loadAurotronePlugins", () => {
             api.registerHttpRoute({ path: "/demo", auth: "plugin", handler: async () => true });`,
           }),
         ],
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           const routes = registry.httpRoutes.filter(
             (entry) => entry.pluginId === "http-route-replace-self",
           );
@@ -878,7 +878,7 @@ describe("loadAurotronePlugins", () => {
             api.registerHttpRoute({ path: "/webhooks/sms", auth: "plugin", match: "prefix", handler: async () => true });`,
           }),
         ],
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           const routes = registry.httpRoutes.filter(
             (entry) => entry.pluginId === "http-route-replace-prefix",
           );
@@ -902,7 +902,7 @@ describe("loadAurotronePlugins", () => {
             registration: `api.registerHttpRoute({ path: "/demo", auth: "plugin", replaceExisting: true, handler: async () => true });`,
           }),
         ],
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           const route = registry.httpRoutes.find(
             (entry) => entry.pluginId === "http-route-owner-a",
           );
@@ -923,7 +923,7 @@ describe("loadAurotronePlugins", () => {
             api.registerHttpRoute({ path: "/plugin/secure/report", auth: "plugin", match: "exact", handler: async () => true });`,
           }),
         ],
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           const routes = registry.httpRoutes.filter(
             (entry) => entry.pluginId === "http-route-overlap",
           );
@@ -944,7 +944,7 @@ describe("loadAurotronePlugins", () => {
             api.registerHttpRoute({ path: "/plugin/public/report", auth: "plugin", match: "exact", handler: async () => true });`,
           }),
         ],
-        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+        assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
           const routes = registry.httpRoutes.filter(
             (entry) => entry.pluginId === "http-route-overlap-same-auth",
           );
@@ -963,7 +963,7 @@ describe("loadAurotronePlugins", () => {
     useNoBundledPlugins();
     const plugin = writeSimplePlugin("config-disable");
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       config: {
         plugins: {
@@ -985,12 +985,12 @@ describe("loadAurotronePlugins", () => {
     const fullMarker = path.join(pluginDir, "full-loaded.txt");
 
     writeFixtureJson(pluginDir, "package.json", {
-      name: "@aurotrone/nested-default-channel",
-      aurotrone: {
+      name: "@max/nested-default-channel",
+      max: {
         extensions: ["./index.cjs"],
       },
     });
-    writeFixtureJson(pluginDir, "aurotrone.plugin.json", {
+    writeFixtureJson(pluginDir, "max.plugin.json", {
       id: "nested-default-channel",
       configSchema: EMPTY_PLUGIN_SCHEMA,
       channels: ["nested-default-channel"],
@@ -1021,7 +1021,7 @@ describe("loadAurotronePlugins", () => {
       "utf-8",
     );
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       config: {
         channels: {
@@ -1053,7 +1053,7 @@ describe("loadAurotronePlugins", () => {
     });
     updatePluginManifest(unrelated, { channels: ["target-plugin"] });
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       config: {
         plugins: {
@@ -1097,7 +1097,7 @@ ${channelPluginSource({
       },
     };
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       config,
     });
@@ -1108,7 +1108,7 @@ ${channelPluginSource({
       "disabled",
     );
 
-    const broadSetupRegistry = loadAurotronePlugins({
+    const broadSetupRegistry = loadMaxPlugins({
       cache: false,
       config,
       includeSetupOnlyChannelPlugins: true,
@@ -1121,7 +1121,7 @@ ${channelPluginSource({
       broadSetupRegistry.plugins.find((entry) => entry.id === "lazy-channel-plugin")?.status,
     ).toBe("disabled");
 
-    const scopedSetupRegistry = loadAurotronePlugins({
+    const scopedSetupRegistry = loadMaxPlugins({
       cache: false,
       config,
       includeSetupOnlyChannelPlugins: true,
@@ -1152,7 +1152,7 @@ ${channelPluginSource({
     });
     updatePluginManifest({ dir: workspacePluginDir }, { channels: ["workspace-shadow"] });
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       workspaceDir,
       includeSetupOnlyChannelPlugins: true,
@@ -1190,7 +1190,7 @@ ${channelPluginSource({
     });
     updatePluginManifest({ dir: workspacePluginDir }, { channels: ["telegram"] });
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       workspaceDir,
       includeSetupOnlyChannelPlugins: true,
@@ -1229,7 +1229,7 @@ ${channelPluginSource({
     });
     updatePluginManifest(plugin, { channels: ["untrusted-load-path-channel"] });
 
-    const scopedSetupRegistry = loadAurotronePlugins({
+    const scopedSetupRegistry = loadMaxPlugins({
       cache: false,
       config: {
         plugins: {
@@ -1267,7 +1267,7 @@ ${channelPluginSource({
     });
     updatePluginManifest(plugin, { channels: ["denylisted-load-path-channel"] });
 
-    const scopedSetupRegistry = loadAurotronePlugins({
+    const scopedSetupRegistry = loadMaxPlugins({
       cache: false,
       config: {
         plugins: {
@@ -1308,17 +1308,17 @@ ${channelPluginSource({
       );
       writeFixtureJson(
         globalDir,
-        "aurotrone.plugin.json",
+        "max.plugin.json",
         pluginManifest("untrusted-global-channel", ["untrusted-global-channel"]),
       );
       writeFixtureJson(globalDir, "package.json", {
-        name: "@aurotrone/untrusted-global-channel",
+        name: "@max/untrusted-global-channel",
         version: "0.0.0-test",
         main: "./index.cjs",
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       });
 
-      const scopedSetupRegistry = loadAurotronePlugins({
+      const scopedSetupRegistry = loadMaxPlugins({
         cache: false,
         config: {
           plugins: {

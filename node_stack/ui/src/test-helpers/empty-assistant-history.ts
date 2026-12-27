@@ -28,7 +28,7 @@ export function emptyAssistantHistory() {
   });
   const nested = (id: string, timestamp: number) => ({
     role: "custom",
-    customType: "aurotrone.nested-tool.v1",
+    customType: "max.nested-tool.v1",
     runId,
     timestamp,
     content: [

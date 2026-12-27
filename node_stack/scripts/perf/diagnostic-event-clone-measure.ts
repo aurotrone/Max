@@ -28,7 +28,7 @@ import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sam
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.js";
 
 if (process.argv[2] === "gateway") {
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
+  const configPath = process.env.MAX_CONFIG_PATH;
   assert(configPath, "Gateway counting requires the isolated harness config");
   const output = path.join(path.dirname(configPath), "diagnostic-event-clone-counts.json");
   const deliveries = new Map<string, number>();

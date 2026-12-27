@@ -150,6 +150,6 @@ it.each([
     retryable,
     details: { code: "SQLITE_FULL" },
     message:
-      "Aurotrone couldn't save your conversation because the disk is full. Free up space on the computer running Aurotrone before continuing.",
+      "Max couldn't save your conversation because the disk is full. Free up space on the computer running Max before continuing.",
   });
 });

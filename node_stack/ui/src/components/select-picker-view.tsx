@@ -62,7 +62,7 @@ export function PickerContent<Option extends PickerOption>(props: {
     header?: JSX.Element;
   };
 }) {
-  const id = `aurotrone-picker-${++nextId}`;
+  const id = `max-picker-${++nextId}`;
   const contentId = `${id}-content`;
   const triggerId = () => props.params.id ?? `${id}-trigger`;
   let trigger!: HTMLButtonElement;

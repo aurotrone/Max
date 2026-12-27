@@ -2,9 +2,9 @@ import { BroadcastChannel } from "node:worker_threads";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { sqlPublicationAnchor } from "../../infra/sql-connection.js";
 import { deferSqlitePostCommitPublication } from "../../infra/sqlite-post-commit.js";
-import { readTrackedStateDatabaseIdentity } from "../../state/aurotrone-state-db-handle.js";
+import { readTrackedStateDatabaseIdentity } from "../../state/max-state-db-handle.js";
 
-const channelName = `aurotrone.cron.history.${process.pid}`;
+const channelName = `max.cron.history.${process.pid}`;
 
 export function publishCronRunHistoryChange(database: EngineConnection): void {
   const publish = () => {

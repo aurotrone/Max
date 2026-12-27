@@ -1,5 +1,5 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadManifestMetadataSnapshot } from "./manifest-contract-eligibility.js";
 
 function hasConfiguredCredentialValue(value: unknown): boolean {
@@ -19,7 +19,7 @@ function hasConfiguredSearchCredentialCandidate(searchConfig: unknown): boolean 
   );
 }
 
-function hasConfiguredPluginWebSearchCandidate(config: AurotroneConfig): boolean {
+function hasConfiguredPluginWebSearchCandidate(config: MaxConfig): boolean {
   const entries = asOptionalObjectRecord(config.plugins?.entries);
   if (!entries) {
     return false;
@@ -31,7 +31,7 @@ function hasConfiguredPluginWebSearchCandidate(config: AurotroneConfig): boolean
 }
 
 function hasManifestWebSearchEnvCredentialCandidate(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): boolean {
   const env = params.env;
@@ -54,7 +54,7 @@ function hasManifestWebSearchEnvCredentialCandidate(params: {
 }
 
 export function hasConfiguredWebSearchCredential(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): boolean {
   return (

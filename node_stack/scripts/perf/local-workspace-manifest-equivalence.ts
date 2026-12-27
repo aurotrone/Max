@@ -11,7 +11,7 @@ assert.ok(["prepare", "run", "compare"].includes(mode ?? "") && scratchArgument)
 const scratch = path.resolve(scratchArgument);
 process.env.DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer";
 const baseCommit = "a".repeat(40);
-const staged = "media/inbound/aurotrone-staged-12345678-1234-4234-8234-123456789abc";
+const staged = "media/inbound/max-staged-12345678-1234-4234-8234-123456789abc";
 const marker = "# Raw task inputs remain private; copy outputs into the project to publish.\n*\n";
 const initial = {
   ".gitignore": "private.txt\n",
@@ -185,33 +185,33 @@ if (mode === "prepare") {
   const env = {
     PATH: process.env.PATH,
     HOME: path.join(state, "home"),
-    AUROTRONE_HOME: path.join(state, "home"),
-    AUROTRONE_STATE_DIR: path.join(state, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(state, "config.json"),
+    MAX_HOME: path.join(state, "home"),
+    MAX_STATE_DIR: path.join(state, "state"),
+    MAX_CONFIG_PATH: path.join(state, "config.json"),
     TMPDIR: path.join(state, "tmp"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   };
   Object.assign(process.env, env, { DEVELOPER_DIR: "/Applications/Xcode.app/Contents/Developer" });
   for (const directory of [env.HOME, env.TMPDIR]) {
     await fs.mkdir(directory, { recursive: true });
   }
   if (label === "baseline") {
-    assert.ok(process.env.AUROTRONE_BENCH_BASELINE_DIR, "baseline source overlay is required");
+    assert.ok(process.env.MAX_BENCH_BASELINE_DIR, "baseline source overlay is required");
     await import("./worker-retained-heap-preload.js");
   } else {
     assert.equal(
-      process.env.AUROTRONE_BENCH_BASELINE_DIR,
+      process.env.MAX_BENCH_BASELINE_DIR,
       undefined,
       "candidate must use current source",
     );
   }
-  const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
-    await import("../../src/state/aurotrone-state-db.js");
+  const { openMaxStateDatabase, closeMaxStateDatabaseAsync } =
+    await import("../../src/state/max-state-db.js");
   const { withLocalWorkspaceStore } =
     await import("../../src/gateway/worker-environments/local-workspace-store.js");
   const { drainGlobalSingletonLifecycleState } =
     await import("../../src/shared/global-singleton.js");
-  openAurotroneStateDatabase({ env });
+  openMaxStateDatabase({ env });
   const outputs: unknown[] = [];
   try {
     for (const fixture of fixtures) {
@@ -348,7 +348,7 @@ if (mode === "prepare") {
     await fs.writeFile(path.join(scratch, `${label}.json`), JSON.stringify(outputs, null, 2));
     console.log(JSON.stringify({ label, verified: outputs.length }));
   } finally {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await drainGlobalSingletonLifecycleState();
   }
 }

@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { AgentModelPrimaryWriteTarget } from "../../agents/agent-scope.js";
 import type { StickyModelSelectionDispatchOutcome } from "../../agents/sticky-model-selection.js";
 import { formatCliCommand } from "../../cli/command-format.js";
@@ -344,7 +344,7 @@ export function formatElevatedUnavailableText(params: {
   ];
   if (params.sessionKey) {
     lines.push(
-      `See: ${formatCliCommand(`aurotrone sandbox explain --session ${params.sessionKey}`)}`,
+      `See: ${formatCliCommand(`max sandbox explain --session ${params.sessionKey}`)}`,
     );
   }
   return lines.join("\n");

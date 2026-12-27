@@ -39,7 +39,7 @@ function userMessage(
     role: "user",
     content,
     timestamp,
-    __aurotrone: {
+    __max: {
       ...identity,
       senderId: sender.id,
       senderIdentity: sender.identity,
@@ -440,7 +440,7 @@ suite.define(() => {
         await expect(avatar).toHaveCount(1);
         await expect(avatar).toHaveText(initials);
       }
-      await expect(page.locator(".sidebar-identity-card aurotrone-viewer-avatar")).toContainText(
+      await expect(page.locator(".sidebar-identity-card max-viewer-avatar")).toContainText(
         "R",
       );
 

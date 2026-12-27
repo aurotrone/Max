@@ -9,7 +9,7 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import type { PreparedModelRuntimeOwner } from "../../src/agents/prepared-model-runtime.types.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -22,7 +22,7 @@ const { values } = parseArgs({
 });
 assert(values.mode === "timing" || values.mode === "allocation");
 assert(global.gc, "Run with --expose-gc");
-assert(process.env.AUROTRONE_STATE_DIR, "Set an isolated AUROTRONE_STATE_DIR");
+assert(process.env.MAX_STATE_DIR, "Set an isolated MAX_STATE_DIR");
 const iterations = parseStrictIntegerOption({
   raw: values.iterations,
   label: "--iterations",
@@ -40,10 +40,10 @@ const { normalizePreparedModelRuntimeInput, ownerKey, prepareModelRuntimeOwner }
   await import("../../src/agents/prepared-model-runtime.owner.js");
 const { capturePreparedModelRuntimeGeneration } =
   await import("../../src/agents/prepared-model-runtime.lifecycle.js");
-const stateDir = path.resolve(process.env.AUROTRONE_STATE_DIR);
-const env = { AUROTRONE_STATE_DIR: stateDir, HOME: stateDir };
+const stateDir = path.resolve(process.env.MAX_STATE_DIR);
+const env = { MAX_STATE_DIR: stateDir, HOME: stateDir };
 const plugins = Array.from({ length: 40 }, (_, index) => `synthetic-${index}`);
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   agents: {
     entries: Object.fromEntries(
       Array.from({ length: 4 }, (_, index) => [

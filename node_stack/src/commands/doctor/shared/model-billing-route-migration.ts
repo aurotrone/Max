@@ -1,7 +1,7 @@
 import {
   collectConfiguredModelRefs,
   visitModelSelectorRefs,
-} from "@aurotrone/model-catalog-core/configured-model-refs";
+} from "@max/model-catalog-core/configured-model-refs";
 import {
   listAgentEntries,
   listAgentIds,
@@ -25,7 +25,7 @@ import {
   resolveModelRefFromString,
 } from "../../../agents/model-selection-shared.js";
 import { resolveProviderModelRouteAuthRequirement } from "../../../agents/provider-model-route-auth.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../../../plugins/plugin-metadata-snapshot.types.js";
 import { resolveLegacyHeartbeatAgents } from "../../doctor-heartbeat-legacy.js";
 import { sanitizeDoctorNote } from "../emit-notes.js";
@@ -36,7 +36,7 @@ type AuthStores = Map<
 >;
 type ModelConsumer = { path: string; value: string; agentId?: string; consumer?: string };
 
-function collectModelConsumers(cfg: AurotroneConfig): ModelConsumer[] {
+function collectModelConsumers(cfg: MaxConfig): ModelConsumer[] {
   const agents = listAgentEntries(cfg);
   const consumers: ModelConsumer[] = collectConfiguredModelRefs(cfg).filter(
     ({ path, value }) => !path.startsWith("agents.") && !path.endsWith(`.models.${value}`),
@@ -142,7 +142,7 @@ function resolveBillingRequirement(
 export type ModelBillingRoutes = ReadonlyMap<string, BillingRoute>;
 
 export async function collectModelBillingRoutes(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   metadataSnapshot?: PluginMetadataSnapshot;
   authStores?: AuthStores;
 }): Promise<ModelBillingRoutes> {
@@ -219,8 +219,8 @@ export async function collectModelBillingRoutes(params: {
 }
 
 export async function collectModelBillingRouteMigrationWarnings(params: {
-  before: AurotroneConfig;
-  after: AurotroneConfig;
+  before: MaxConfig;
+  after: MaxConfig;
   metadataSnapshot?: PluginMetadataSnapshot;
   authStoreChange?: { before: ModelBillingRoutes; profileId?: string };
 }): Promise<string[]> {

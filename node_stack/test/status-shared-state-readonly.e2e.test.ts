@@ -4,13 +4,13 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { seedInstalledPluginIndex } from "../src/plugins/test-helpers/installed-plugin-index.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../src/state/aurotrone-state-db-contract.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../src/state/max-state-db-contract.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 
 const DEGRADED_PLUGIN_ID = "status-degraded-plugin";
 
 function createUnavailablePluginFixture(): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-status-degraded-plugin-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-status-degraded-plugin-"));
   fs.writeFileSync(
     path.join(root, "package.json"),
     JSON.stringify({
@@ -18,12 +18,12 @@ function createUnavailablePluginFixture(): string {
       version: "1.0.0",
       type: "module",
       main: "./missing-main.js",
-      aurotrone: { extensions: ["./index.js"] },
-      peerDependencies: { aurotrone: ">=2026.1.1" },
+      max: { extensions: ["./index.js"] },
+      peerDependencies: { max: ">=2026.1.1" },
     }),
   );
   fs.writeFileSync(
-    path.join(root, "aurotrone.plugin.json"),
+    path.join(root, "max.plugin.json"),
     JSON.stringify({
       id: DEGRADED_PLUGIN_ID,
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -36,7 +36,7 @@ function createUnavailablePluginFixture(): string {
 describe("status shared-state ownership", () => {
   it("projects Gateway-owned runtime degradation across status processes", async () => {
     const pluginRoot = createUnavailablePluginFixture();
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "status-runtime-degradation",
       env: {
         STATUS_E2E_MISSING_SECRET: undefined,
@@ -115,7 +115,7 @@ describe("status shared-state ownership", () => {
         expect.objectContaining({
           pluginId: DEGRADED_PLUGIN_ID,
           state: "configured-unavailable",
-          diagnostic: expect.objectContaining({ reason: "missing-aurotrone-peer-link" }),
+          diagnostic: expect.objectContaining({ reason: "missing-max-peer-link" }),
         }),
       ]);
 
@@ -135,7 +135,7 @@ describe("status shared-state ownership", () => {
           expect(status.stdout).toContain("skills.entries.cold.apiKey");
           expect(status.stdout).toContain("tts.providers.elevenlabs.apiKey");
           expect(status.stdout).toContain("secret reference was not found");
-          expect(status.stdout).toContain("Retry: aurotrone secrets reload");
+          expect(status.stdout).toContain("Retry: max secrets reload");
           expect(status.stdout).toContain("Degraded plugins");
           expect(status.stdout).toContain(DEGRADED_PLUGIN_ID);
           if (args.includes("--all")) {
@@ -164,7 +164,7 @@ describe("status shared-state ownership", () => {
   }, 120_000);
 
   it("keeps healthy and unreachable Gateway degradation summaries empty", async () => {
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "status-runtime-healthy",
       reserveIdlePort: false,
     });
@@ -197,11 +197,11 @@ describe("status shared-state ownership", () => {
   ])(
     "does not create shared state during $name",
     async ({ name, args }) => {
-      const instance = await createAurotroneTestInstance({
+      const instance = await createMaxTestInstance({
         name: `status-read-only-${name.replaceAll(" ", "-")}`,
         reserveIdlePort: false,
       });
-      const databasePath = path.join(instance.stateDir, "state", "aurotrone.sqlite");
+      const databasePath = path.join(instance.stateDir, "state", "max.sqlite");
       try {
         expect(fs.existsSync(databasePath)).toBe(false);
 
@@ -220,12 +220,12 @@ describe("status shared-state ownership", () => {
   );
 
   it("reads status while the Gateway owns state and another writer is active", async () => {
-    const instance = await createAurotroneTestInstance({ name: "status-read-only-live-gateway" });
-    const databasePath = path.join(instance.stateDir, "state", "aurotrone.sqlite");
+    const instance = await createMaxTestInstance({ name: "status-read-only-live-gateway" });
+    const databasePath = path.join(instance.stateDir, "state", "max.sqlite");
     let writer: DatabaseSync | undefined;
     try {
       await instance.startGateway();
-      writer = new DatabaseSync(databasePath, { timeout: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS });
+      writer = new DatabaseSync(databasePath, { timeout: MAX_SQLITE_BUSY_TIMEOUT_MS });
       writer.exec("BEGIN IMMEDIATE");
 
       const status = await instance.cli(["status", "--json"], { timeoutMs: 15_000 });

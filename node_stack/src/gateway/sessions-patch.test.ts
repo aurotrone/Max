@@ -3,7 +3,7 @@ import { prepareSharedAuthStoreOwnership } from "../agents/auth-profiles/path-re
 import * as authStore from "../agents/auth-profiles/store-runtime.js";
 import type { ModelCatalogEntry } from "../agents/model-catalog.types.js";
 import * as modelSelection from "../agents/model-selection.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { contextBudgetStatusFixture } from "../config/sessions/context-budget.test-support.js";
 import { projectCanonicalSessionEntryShape } from "../config/sessions/store-entry-shape.js";
@@ -69,7 +69,7 @@ const BYTEPLUS_PROVIDER_AUTH_METADATA_SNAPSHOT = {
       origin: "bundled",
       rootDir: "/plugins/byteplus",
       source: "test",
-      manifestPath: "/plugins/byteplus/aurotrone.plugin.json",
+      manifestPath: "/plugins/byteplus/max.plugin.json",
       providerAuthAliases: { "byteplus-plan": "byteplus" },
     } satisfies PluginManifestRecord,
   ],
@@ -104,14 +104,14 @@ async function patchOk(options: PatchFixture) {
   return expectPatchOk(await runPatch(options));
 }
 
-type ModelDefaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+type ModelDefaults = NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>;
 function agentConfig(
   defaults: ModelDefaults | undefined,
-  entries?: NonNullable<AurotroneConfig["agents"]>["entries"],
-): AurotroneConfig {
+  entries?: NonNullable<MaxConfig["agents"]>["entries"],
+): MaxConfig {
   return { agents: { ...(defaults ? { defaults } : {}), ...(entries ? { entries } : {}) } };
 }
-function modelConfig(primary: string, defaults: ModelDefaults = {}): AurotroneConfig {
+function modelConfig(primary: string, defaults: ModelDefaults = {}): MaxConfig {
   return agentConfig({ model: { primary }, ...defaults });
 }
 
@@ -152,7 +152,7 @@ function expectModelSelection(
 
 async function applyMainModelPatch(params: {
   store?: Record<string, SessionEntry>;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   model: string | null;
   catalogRefs?: string[];
   providerAuthMetadataSnapshot?: ProviderAuthMetadataSnapshot;
@@ -189,7 +189,7 @@ function expectAuthOverride(
   ]);
 }
 
-async function applySubagentModelPatch(cfg: AurotroneConfig, store: Record<string, SessionEntry>) {
+async function applySubagentModelPatch(cfg: MaxConfig, store: Record<string, SessionEntry>) {
   return runPatch({
     cfg,
     store,
@@ -207,7 +207,7 @@ function makeKimiSubagentCfg(params: {
   agentPrimaryModel?: string;
   agentSubagentModel?: string;
   defaultsSubagentModel?: string;
-}): AurotroneConfig {
+}): MaxConfig {
   return agentConfig(
     {
       model: { primary: "anthropic/claude-sonnet-4-6" },
@@ -227,7 +227,7 @@ function makeKimiSubagentCfg(params: {
   );
 }
 
-function createAllowlistedAnthropicModelCfg(): AurotroneConfig {
+function createAllowlistedAnthropicModelCfg(): MaxConfig {
   return modelConfig(OPENAI_GPT_MODEL, {
     models: {
       [ANTHROPIC_SONNET_MODEL]: { alias: "sonnet" },
@@ -252,7 +252,7 @@ describe("gateway sessions patch", () => {
           context.modelId === "gpt-5.5"
             ? ([...base, "xhigh"] as const)
             : context.modelId === "gpt-5.6-luna"
-              ? context.agentRuntime === "aurotrone"
+              ? context.agentRuntime === "max"
                 ? ([...base, "max", "ultra"] as const)
                 : ([...base, "max"] as const)
               : undefined;
@@ -288,8 +288,8 @@ describe("gateway sessions patch", () => {
 
   test("keeps manual renames independent of automatic device-label writes and clears", async () => {
     const key = "agent:main:node-1234567890ab";
-    const autoLabel = "Aurotrone App · Pixel · 1234567890ab";
-    const label = "Aurotrone App · Release planning · 1234567890ab";
+    const autoLabel = "Max App · Pixel · 1234567890ab";
+    const label = "Max App · Release planning · 1234567890ab";
     const store: Record<string, SessionEntry> = {};
     const patch = async (fields: { label?: string | null; autoLabel?: string | null }) =>
       await patchOk({ store, storeKey: key, ...fields });
@@ -695,7 +695,7 @@ describe("gateway sessions patch", () => {
         providerOverride: undefined,
         modelOverride: undefined,
       },
-      cfg: modelConfig(`anthropic/${ANTHROPIC_OPUS_ID}`) satisfies AurotroneConfig,
+      cfg: modelConfig(`anthropic/${ANTHROPIC_OPUS_ID}`) satisfies MaxConfig,
       ...anthropicSelection,
       expected: { profile: "work", compactionCount: 4 },
     },
@@ -717,7 +717,7 @@ describe("gateway sessions patch", () => {
     provider: string;
     modelId: string;
     expected: Parameters<typeof expectAuthOverride>[1];
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     providerAuthMetadataSnapshot?: ProviderAuthMetadataSnapshot;
   }[])("preserves only compatible auth overrides: $name", async (scenario) => {
     const entry = await applyMainModelPatch({
@@ -1051,7 +1051,7 @@ describe("gateway sessions patch", () => {
             modelPolicy: { allow: agentPolicy ? ["synthetic/primary"] : [] },
           },
           { main: agentPolicy ? { modelPolicy: { allow: [] } } : {} },
-        ) satisfies AurotroneConfig);
+        ) satisfies MaxConfig);
     const key = explicitAllowlist ? MAIN_SESSION_KEY : "global";
     const entry = await patchOk({
       cfg,
@@ -1171,7 +1171,7 @@ describe("gateway sessions patch", () => {
         work: {
           model: { primary: "openai/gpt-5.5" },
         },
-      }) as AurotroneConfig,
+      }) as MaxConfig,
       storeKey: "global",
       agentId: "work",
       thinkingLevel: "xhigh",
@@ -1181,7 +1181,7 @@ describe("gateway sessions patch", () => {
     expect(entry.thinkingLevel).toBe("xhigh");
   });
 
-  test.each(["codex", "aurotrone"] as const)(
+  test.each(["codex", "max"] as const)(
     "saves Persistent only on an eligible %s route",
     async (id) => {
       const ref = "openai/gpt-6.3-astra";
@@ -1216,14 +1216,14 @@ describe("gateway sessions patch", () => {
           models:
             source === "configured"
               ? {
-                  "openai/gpt-5.6-luna": { agentRuntime: { id: "aurotrone" } },
+                  "openai/gpt-5.6-luna": { agentRuntime: { id: "max" } },
                 }
               : undefined,
         }),
         store:
           source === "session"
             ? mainStoreEntry({
-                agentRuntimeOverride: "aurotrone",
+                agentRuntimeOverride: "max",
                 agentHarnessId: "codex",
               })
             : undefined,
@@ -1254,7 +1254,7 @@ describe("gateway sessions patch", () => {
     const entry = await patchOk({
       cfg: agentConfig({ model: "openai/gpt-5.6-luna" }),
       mainEntry: {
-        agentRuntimeOverride: "aurotrone",
+        agentRuntimeOverride: "max",
         thinkingLevel: "ultra",
         contextTokens: 1000,
       },
@@ -1266,7 +1266,7 @@ describe("gateway sessions patch", () => {
     expect(entry).not.toHaveProperty("contextTokens");
   });
 
-  test.each([null, "aurotrone"])(
+  test.each([null, "max"])(
     "retains locked model and runtime ownership (%s)",
     async (agentRuntime) => {
       const store = mainStoreEntry({ modelSelectionLocked: true, agentRuntimeOverride: "codex" });
@@ -1307,7 +1307,7 @@ describe("gateway sessions patch", () => {
     const result = await runPatch({
       cfg: modelConfig("openai/gpt-5.6-luna", {
         models: {
-          "openai/gpt-5.6-luna": { agentRuntime: { id: "aurotrone" } },
+          "openai/gpt-5.6-luna": { agentRuntime: { id: "max" } },
         },
       }),
       mainEntry: {},

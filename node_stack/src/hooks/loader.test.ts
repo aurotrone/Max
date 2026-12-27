@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { setLoggerOverride } from "../logging/logger.js";
 import { loggingState } from "../logging/state.js";
 import { buildPluginCapabilitySummary } from "../plugins/capability-summary.js";
@@ -23,7 +23,7 @@ import {
   setInternalHooksEnabled,
 } from "./internal-hooks.js";
 import { prepareInternalHooks } from "./loader.js";
-import type { AurotroneHookMetadata } from "./types.js";
+import type { MaxHookMetadata } from "./types.js";
 import { loadWorkspaceHookEntries } from "./workspace.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -32,11 +32,11 @@ describe("loader", () => {
   let tmpDir: string;
   let managedHooksDir: string;
 
-  function prepare(cfg: AurotroneConfig, opts?: Parameters<typeof prepareInternalHooks>[2]) {
+  function prepare(cfg: MaxConfig, opts?: Parameters<typeof prepareInternalHooks>[2]) {
     return prepareInternalHooks(cfg, tmpDir, opts);
   }
 
-  async function load(cfg: AurotroneConfig, opts?: Parameters<typeof prepareInternalHooks>[2]) {
+  async function load(cfg: MaxConfig, opts?: Parameters<typeof prepareInternalHooks>[2]) {
     const prepared = await prepare(cfg, opts);
     prepared.commit();
     return prepared.loadedCount;
@@ -51,10 +51,10 @@ describe("loader", () => {
   beforeEach(() => {
     clearInternalHooks();
     setInternalHooksEnabled(true);
-    tmpDir = tempDirs.make("aurotrone-hooks-loader-");
+    tmpDir = tempDirs.make("max-hooks-loader-");
     managedHooksDir = path.join(tmpDir, "managed", "hooks");
-    pinConfigDir({ AUROTRONE_STATE_DIR: path.dirname(managedHooksDir) });
-    vi.stubEnv("AUROTRONE_BUNDLED_HOOKS_DIR", "/nonexistent/bundled/hooks");
+    pinConfigDir({ MAX_STATE_DIR: path.dirname(managedHooksDir) });
+    vi.stubEnv("MAX_BUNDLED_HOOKS_DIR", "/nonexistent/bundled/hooks");
     setLoggerOverride({ level: "silent", consoleLevel: "error" });
     loggingState.rawConsole = { log: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   });
@@ -66,7 +66,7 @@ describe("loader", () => {
       handlerCode,
       message = name,
       ...metadata
-    }: Partial<AurotroneHookMetadata> & {
+    }: Partial<MaxHookMetadata> & {
       sourceDir?: string;
       handlerCode?: string;
       message?: string;
@@ -75,7 +75,7 @@ describe("loader", () => {
     const hookDir = path.join(sourceDir, name);
     writeHookFixture(
       hookDir,
-      `---\nname: ${name}\nmetadata: ${JSON.stringify({ aurotrone: { events: ["command:new"], ...metadata } })}\n---\n`,
+      `---\nname: ${name}\nmetadata: ${JSON.stringify({ max: { events: ["command:new"], ...metadata } })}\n---\n`,
       handlerCode ??
         `export default async function(event) { event.messages.push(${JSON.stringify(message)}); }\n`,
       "handler.js",
@@ -83,7 +83,7 @@ describe("loader", () => {
     return hookDir;
   }
 
-  function hookConfig(names: string[], enabled?: boolean, extraDirs?: string[]): AurotroneConfig {
+  function hookConfig(names: string[], enabled?: boolean, extraDirs?: string[]): MaxConfig {
     return {
       hooks: {
         internal: {
@@ -109,9 +109,9 @@ describe("loader", () => {
 
   it("skips hook discovery until internal hooks are configured", async () => {
     for (const cfg of [
-      {} satisfies AurotroneConfig,
-      { hooks: {} } satisfies AurotroneConfig,
-      { hooks: { internal: {} } } satisfies AurotroneConfig,
+      {} satisfies MaxConfig,
+      { hooks: {} } satisfies MaxConfig,
+      { hooks: { internal: {} } } satisfies MaxConfig,
     ]) {
       const count = await load(cfg);
       expect(count).toBe(0);
@@ -136,13 +136,13 @@ describe("loader", () => {
     await load(hookConfig([], true));
     const importStarted = createDeferredCore();
     const releaseImport = createDeferredCore();
-    vi.stubGlobal("aurotroneHookImportGate", {
+    vi.stubGlobal("maxHookImportGate", {
       started: importStarted.resolve,
       wait: releaseImport.promise,
     });
     writeHook("replacement", {
       handlerCode:
-        'globalThis.aurotroneHookImportGate.started(); await globalThis.aurotroneHookImportGate.wait; export default async function(event) { event.messages.push("replacement"); }',
+        'globalThis.maxHookImportGate.started(); await globalThis.maxHookImportGate.wait; export default async function(event) { event.messages.push("replacement"); }',
     });
     const loading = prepare(hookConfig(["replacement"]));
     try {
@@ -215,14 +215,14 @@ describe("loader", () => {
     async (removal) => {
       const bundled = path.join(tmpDir, "bundled");
       const extraDir = path.join(tmpDir, "extra");
-      vi.stubEnv("AUROTRONE_BUNDLED_HOOKS_DIR", bundled);
+      vi.stubEnv("MAX_BUNDLED_HOOKS_DIR", bundled);
       writeHook("original", { sourceDir: bundled, hookKey: "lower-name", message: "lower" });
       const original = writeHook("original", {
         sourceDir: extraDir,
         hookKey: "selected-name",
         requires: { config: ["browser.enabled"] },
       });
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         browser: { enabled: removal !== "ineligible" },
         ...hookConfig(
           removal === "install removal" ? ["lower-name"] : ["lower-name", "selected-name"],
@@ -377,7 +377,7 @@ describe("loader", () => {
       withJsonHooks = false,
       declaredRoot = "hooks",
     ): Promise<string> {
-      const bundleRoot = path.join(tmpDir, ".aurotrone", "extensions", "sample-bundle");
+      const bundleRoot = path.join(tmpDir, ".max", "extensions", "sample-bundle");
       await writeBundleFiles(bundleRoot, {
         [`.${format}-plugin/plugin.json`]: JSON.stringify({
           name: "Sample Bundle",
@@ -394,14 +394,14 @@ describe("loader", () => {
       return bundleRoot;
     }
 
-    function createConfig(enabled: boolean, pluginId = "sample-bundle"): AurotroneConfig {
+    function createConfig(enabled: boolean, pluginId = "sample-bundle"): MaxConfig {
       return {
         hooks: { internal: { enabled: true } },
         plugins: { entries: { [pluginId]: { enabled } } },
       };
     }
 
-    function publishSnapshot(config: AurotroneConfig, gateway = true) {
+    function publishSnapshot(config: MaxConfig, gateway = true) {
       const snapshot = loadPluginMetadataSnapshot({
         config,
         workspaceDir: tmpDir,
@@ -411,17 +411,17 @@ describe("loader", () => {
       publish(snapshot, { config, workspaceDir: tmpDir });
     }
 
-    function expectBundleEntry(config: AurotroneConfig) {
+    function expectBundleEntry(config: MaxConfig) {
       expect(
         loadWorkspaceHookEntries(tmpDir, { config }).map(({ hook }) => [
           hook.name,
           hook.source,
           hook.pluginId,
         ]),
-      ).toEqual([["bundle-hook", "aurotrone-plugin", "sample-bundle"]]);
+      ).toEqual([["bundle-hook", "max-plugin", "sample-bundle"]]);
     }
 
-    function projectBundleComponents(pluginId: string, config: AurotroneConfig) {
+    function projectBundleComponents(pluginId: string, config: MaxConfig) {
       const metadata = loadPluginMetadataSnapshot({
         config,
         workspaceDir: tmpDir,
@@ -504,8 +504,8 @@ describe("loader", () => {
       },
     );
 
-    it("does not treat Claude hooks.json bundles as Aurotrone hook packs", async () => {
-      const bundleRoot = path.join(tmpDir, ".aurotrone", "extensions", "claude-bundle");
+    it("does not treat Claude hooks.json bundles as Max hook packs", async () => {
+      const bundleRoot = path.join(tmpDir, ".max", "extensions", "claude-bundle");
       await writeBundleFiles(bundleRoot, {
         ".claude-plugin/plugin.json": JSON.stringify({
           name: "Claude Bundle",

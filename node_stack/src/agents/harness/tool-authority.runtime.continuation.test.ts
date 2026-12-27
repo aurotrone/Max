@@ -54,11 +54,11 @@ afterEach(async () => {
 });
 
 it("retained authority assertions release settled V8 attempt continuations", async ({ signal }) => {
-  const root = fixture.createTempDir("aurotrone-authority-retention-");
+  const root = fixture.createTempDir("max-authority-retention-");
   const result = await fixture.track(
     runNodeScript(
       (workerArgv) => ["--expose-gc", ...workerArgv(retentionUrl)],
-      { ...process.env, HOME: root, AUROTRONE_STATE_DIR: root, NODE_OPTIONS: "" },
+      { ...process.env, HOME: root, MAX_STATE_DIR: root, NODE_OPTIONS: "" },
       undefined,
       { cwd: fileURLToPath(new URL("../../../", import.meta.url)), signal },
     ),

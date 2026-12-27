@@ -1,5 +1,5 @@
 import { channel } from "node:diagnostics_channel";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { stageSessionPendingInput as stageInput } from "../../config/sessions/session-accessor.pending-inputs.js";
 import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
@@ -11,17 +11,17 @@ import {
   recordSkillUsageInDatabase as recordUsage,
 } from "../../skills/runtime/skill-usage.kernel.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase as openAgent,
-} from "../../state/aurotrone-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
-import { captureAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
-import { ensureSessionPendingInputsSchema } from "../../state/aurotrone-agent-pending-inputs-schema.js";
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase as openAgent,
+} from "../../state/max-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/max-agent-execution-admission-contract.js";
+import { captureMaxAgentDatabaseExecution } from "../../state/max-agent-execution.js";
+import { ensureSessionPendingInputsSchema } from "../../state/max-agent-pending-inputs-schema.js";
 import {
-  openAurotroneStateDatabase as openState,
-  runAurotroneStateWriteTransaction as writeState,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase as openState,
+  runMaxStateWriteTransaction as writeState,
+} from "../../state/max-state-db.js";
 import * as receipts from "../sqlite-worker-operation-admission.js";
 import { withEngineStoreAdmission as admit } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
@@ -95,7 +95,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
             },
             { startedAt: 300, mode: "replacement", sourceProcess: "synthetic-latest" },
           ]) {
-            capture.upsertSession({ id, sourceScope: "aurotrone", ...session });
+            capture.upsertSession({ id, sourceScope: "max", ...session });
           }
           expect(capture.listSessions()).toEqual([
             {
@@ -124,10 +124,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
               ),
             );
           const source = admit(() => openAgent(options));
-          admit(() => closeAurotroneAgentDatabaseByPath(source.path));
-          await closeAurotroneAgentDatabaseByPathAsync(source.path);
-          const initiator = captureAurotroneAgentDatabaseExecution(options);
-          const retained = captureAurotroneAgentDatabaseExecution(options);
+          admit(() => closeMaxAgentDatabaseByPath(source.path));
+          await closeMaxAgentDatabaseByPathAsync(source.path);
+          const initiator = captureMaxAgentDatabaseExecution(options);
+          const retained = captureMaxAgentDatabaseExecution(options);
           const refusal = new Error("Opening caller refused validation after its lease committed");
           let refused = false;
           let committedLeaseCount = 0;
@@ -240,12 +240,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
             activeSteer: { runId: "native-run", status: "accepted" },
           } as const;
           if (receipt) {
-            expect(receipt.message["__aurotrone"]).toBeUndefined();
+            expect(receipt.message["__max"]).toBeUndefined();
             await receipt.completeAsync?.(outcome);
           }
           const read = () => {
             let statements = 0;
-            const observation = channel("aurotrone.database.statement");
+            const observation = channel("max.database.statement");
             const observer = () => {
               statements++;
             };

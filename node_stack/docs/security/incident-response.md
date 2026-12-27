@@ -1,5 +1,5 @@
 ---
-summary: "How Aurotrone triages, responds to, and follows up on security incidents"
+summary: "How Max triages, responds to, and follows up on security incidents"
 title: "Incident response"
 read_when:
   - Responding to a security report or suspected security incident
@@ -26,7 +26,7 @@ Initial triage:
 | Severity | Definition                                                                                                                                                                            |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Critical | Package/release/repository compromise, active exploitation, or unauthenticated trust-boundary bypass with high-impact control or data exposure.                                       |
-| High     | Verified trust-boundary bypass requiring limited preconditions (for example, authenticated but unauthorized high-impact action), or exposure of Aurotrone-owned sensitive credentials. |
+| High     | Verified trust-boundary bypass requiring limited preconditions (for example, authenticated but unauthorized high-impact action), or exposure of Max-owned sensitive credentials. |
 | Medium   | Significant security weakness with practical impact but constrained exploitability or substantial prerequisites.                                                                      |
 | Low      | Defense-in-depth findings, narrowly scoped denial-of-service, or hardening/parity gaps without a demonstrated trust-boundary bypass.                                                  |
 
@@ -53,7 +53,7 @@ After shipping the fix:
 
 ## Related
 
-- [Security policy](https://github.com/aurotrone/aurotrone/blob/main/SECURITY.md) — report scope and trust model.
+- [Security policy](https://github.com/max/Max/blob/main/SECURITY.md) — report scope and trust model.
 - [Threat model](/security/THREAT-MODEL-ATLAS)
 - [Contributing to the threat model](/security/CONTRIBUTING-THREAT-MODEL) — how to add a threat to the living threat model; not the path for reporting a live vulnerability.
 - [Formal verification](/security/formal-verification) — machine-checked models of authorization, session isolation, and tool gating.

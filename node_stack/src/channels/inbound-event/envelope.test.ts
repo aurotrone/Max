@@ -2,10 +2,10 @@ import {
   createInboundEnvelopeBuilder,
   resolveInboundRouteEnvelopeBuilder,
   resolveInboundRouteEnvelopeBuilderWithRuntime,
-} from "aurotrone/plugin-sdk/inbound-envelope";
+} from "max/plugin-sdk/inbound-envelope";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatAgentEnvelope, resolveEnvelopeFormatOptions } from "../../auto-reply/envelope.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withPluginRuntimePluginScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { resolveChannelInboundRouteEnvelope } from "./envelope.js";
 
@@ -27,7 +27,7 @@ vi.mock("../../routing/resolve-route.js", () => ({ resolveAgentRoute }));
 const cfg = {
   agents: { defaults: { userTimezone: "UTC" } },
   session: { store: "/state/{agentId}/sessions.json" },
-} as AurotroneConfig;
+} as MaxConfig;
 const routeParams = {
   cfg,
   channel: "telegram",

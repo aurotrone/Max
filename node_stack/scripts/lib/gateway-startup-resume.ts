@@ -26,7 +26,7 @@ export function startupResumeConfig(baseUrl = "http://127.0.0.1:1/v1") {
         modelPolicy: { allow: [model.modelRef] },
         models: {
           [model.modelRef]: {
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             params: { transport: "sse", openaiWsWarmup: false },
           },
         },

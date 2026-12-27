@@ -19,22 +19,22 @@ export async function stagePackageRelease(
 ): Promise<StagedPackageSwapParams> {
   const prefix = stagePrefix ?? (await createPackageReleasePrefix(fixture.prefix, version));
   const globalRoot = packageReleaseGlobalRoot(prefix);
-  const packageRoot = path.join(globalRoot, "aurotrone");
+  const packageRoot = path.join(globalRoot, "max");
   fs.mkdirSync(path.join(packageRoot, "dist"), { recursive: true });
   fs.writeFileSync(
     path.join(packageRoot, "package.json"),
-    JSON.stringify({ name: "aurotrone", version }),
+    JSON.stringify({ name: "max", version }),
   );
-  fs.writeFileSync(path.join(packageRoot, "aurotrone.mjs"), "export {};\n");
+  fs.writeFileSync(path.join(packageRoot, "max.mjs"), "export {};\n");
   fs.writeFileSync(
     path.join(packageRoot, "dist", "build-info.json"),
     JSON.stringify({ buildId: build }),
   );
   fs.mkdirSync(path.join(prefix, "bin"), { recursive: true });
-  fs.symlinkSync("../lib/node_modules/aurotrone/aurotrone.mjs", path.join(prefix, "bin", "aurotrone"));
+  fs.symlinkSync("../lib/node_modules/max/Max.mjs", path.join(prefix, "bin", "max"));
   return {
     installTarget: createNpmTarget(fixture.globalRoot),
-    packageName: "aurotrone",
+    packageName: "max",
     stage: {
       prefix,
       layout: { prefix, globalRoot, binDir: path.join(prefix, "bin") },

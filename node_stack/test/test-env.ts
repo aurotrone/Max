@@ -41,18 +41,18 @@ const ISOLATED_TEST_CREDENTIAL_ENV_KEYS = [
 ] as const;
 const ISOLATED_TEST_SERVICE_ENV_KEYS = [
   ...SUPERVISOR_HINT_ENV_VARS,
-  "AUROTRONE_WRAPPER",
-  "AUROTRONE_GATEWAY_SERVICE_PID",
-  "AUROTRONE_SERVICE_MANAGED_ENV_KEYS",
-  "AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER",
+  "MAX_WRAPPER",
+  "MAX_GATEWAY_SERVICE_PID",
+  "MAX_SERVICE_MANAGED_ENV_KEYS",
+  "MAX_WINDOWS_TASK_HIDDEN_LAUNCHER",
 ] as const;
 const HERMETIC_TEST_ENV_KEYS = [
   ...LIVE_TEST_TRIGGER_ENV_KEYS,
-  "AUROTRONE_LIVE_USE_REAL_HOME",
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
-  "AUROTRONE_HOME",
+  "MAX_LIVE_USE_REAL_HOME",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR",
+  "MAX_DISABLE_BUNDLED_PLUGINS",
+  "MAX_HOME",
 ] as const;
 const LIVE_EXTERNAL_AUTH_DIRS = [".claude/backups", ".gemini", ".minimax"] as const;
 const LIVE_EXTERNAL_AUTH_FILES = [
@@ -136,7 +136,7 @@ function loadProfileEnv(homeDir = os.homedir()): void {
         "--norc",
         "-c",
         'set -a; source "$1" >/dev/null 2>&1; env -0',
-        "aurotrone-test-profile",
+        "max-test-profile",
         profilePath,
       ],
       {
@@ -145,7 +145,7 @@ function loadProfileEnv(homeDir = os.homedir()): void {
       },
     );
     const applied = countAppliedEntries(output.split("\0").filter(Boolean));
-    if (applied > 0 && !isTruthyEnvValue(process.env.AUROTRONE_LIVE_TEST_QUIET)) {
+    if (applied > 0 && !isTruthyEnvValue(process.env.MAX_LIVE_TEST_QUIET)) {
       console.log(`[live] loaded ${applied} env vars from ~/.profile`);
     }
   } catch {
@@ -177,7 +177,7 @@ function loadProfileEnv(homeDir = os.homedir()): void {
         })
         .filter(Boolean);
       const applied = countAppliedEntries(fallbackEntries);
-      if (applied > 0 && !isTruthyEnvValue(process.env.AUROTRONE_LIVE_TEST_QUIET)) {
+      if (applied > 0 && !isTruthyEnvValue(process.env.MAX_LIVE_TEST_QUIET)) {
         console.log(`[live] loaded ${applied} env vars from ~/.profile`);
       }
     } catch {}
@@ -187,10 +187,10 @@ function loadProfileEnv(homeDir = os.homedir()): void {
 function resolveRestoreKeys(credentialEnvKeys: readonly string[]): string[] {
   return [
     ...HERMETIC_TEST_ENV_KEYS,
-    "AUROTRONE_TEST_FAST",
-    "AUROTRONE_STRICT_FAST_REPLY_CONFIG",
-    "AUROTRONE_ALLOW_SLOW_REPLY_TESTS",
-    "AUROTRONE_LIVE_TEST_NORMALIZE_CONFIG",
+    "MAX_TEST_FAST",
+    "MAX_STRICT_FAST_REPLY_CONFIG",
+    "MAX_ALLOW_SLOW_REPLY_TESTS",
+    "MAX_LIVE_TEST_NORMALIZE_CONFIG",
     "HOME",
     "USERPROFILE",
     "XDG_CONFIG_HOME",
@@ -199,16 +199,16 @@ function resolveRestoreKeys(credentialEnvKeys: readonly string[]): string[] {
     "XDG_CACHE_HOME",
     "XDG_RUNTIME_DIR",
     "COREPACK_HOME",
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_CONFIG_PATH",
-    "AUROTRONE_GATEWAY_PORT",
-    "AUROTRONE_TELEMETRY_ENDPOINT",
-    "AUROTRONE_BRIDGE_ENABLED",
-    "AUROTRONE_BRIDGE_HOST",
-    "AUROTRONE_BRIDGE_PORT",
-    "AUROTRONE_CANVAS_HOST_PORT",
-    "AUROTRONE_TEST_HOME",
-    "AUROTRONE_AGENT_DIR",
+    "MAX_STATE_DIR",
+    "MAX_CONFIG_PATH",
+    "MAX_GATEWAY_PORT",
+    "MAX_TELEMETRY_ENDPOINT",
+    "MAX_BRIDGE_ENABLED",
+    "MAX_BRIDGE_HOST",
+    "MAX_BRIDGE_PORT",
+    "MAX_CANVAS_HOST_PORT",
+    "MAX_TEST_HOME",
+    "MAX_AGENT_DIR",
     "PI_CODING_AGENT_DIR",
     ...new Set([...ISOLATED_TEST_CREDENTIAL_ENV_KEYS, ...credentialEnvKeys]),
     ...ISOLATED_TEST_SERVICE_ENV_KEYS,
@@ -220,22 +220,22 @@ function initializeIsolatedTestEnv(tempHome: string, credentialEnvKeys: readonly
   setTestEnvValue("COREPACK_HOME", resolveTestCorepackHome(process.env));
   setTestEnvValue("HOME", tempHome);
   setTestEnvValue("USERPROFILE", tempHome);
-  setTestEnvValue("AUROTRONE_TEST_HOME", tempHome);
-  setTestEnvValue("AUROTRONE_TEST_FAST", "1");
-  setTestEnvValue("AUROTRONE_STRICT_FAST_REPLY_CONFIG", "1");
-  deleteTestEnvValue("AUROTRONE_ALLOW_SLOW_REPLY_TESTS");
+  setTestEnvValue("MAX_TEST_HOME", tempHome);
+  setTestEnvValue("MAX_TEST_FAST", "1");
+  setTestEnvValue("MAX_STRICT_FAST_REPLY_CONFIG", "1");
+  deleteTestEnvValue("MAX_ALLOW_SLOW_REPLY_TESTS");
 
-  deleteTestEnvValue("AUROTRONE_HOME");
-  deleteTestEnvValue("AUROTRONE_CONFIG_PATH");
-  deleteTestEnvValue("AUROTRONE_STATE_DIR");
-  deleteTestEnvValue("AUROTRONE_AGENT_DIR");
+  deleteTestEnvValue("MAX_HOME");
+  deleteTestEnvValue("MAX_CONFIG_PATH");
+  deleteTestEnvValue("MAX_STATE_DIR");
+  deleteTestEnvValue("MAX_AGENT_DIR");
   deleteTestEnvValue("PI_CODING_AGENT_DIR");
-  deleteTestEnvValue("AUROTRONE_GATEWAY_PORT");
-  deleteTestEnvValue("AUROTRONE_BRIDGE_ENABLED");
-  deleteTestEnvValue("AUROTRONE_BRIDGE_HOST");
-  deleteTestEnvValue("AUROTRONE_BRIDGE_PORT");
-  deleteTestEnvValue("AUROTRONE_CANVAS_HOST_PORT");
-  setTestEnvValue("AUROTRONE_TELEMETRY_ENDPOINT", "http://127.0.0.1:9/aurotrone-test-telemetry");
+  deleteTestEnvValue("MAX_GATEWAY_PORT");
+  deleteTestEnvValue("MAX_BRIDGE_ENABLED");
+  deleteTestEnvValue("MAX_BRIDGE_HOST");
+  deleteTestEnvValue("MAX_BRIDGE_PORT");
+  deleteTestEnvValue("MAX_CANVAS_HOST_PORT");
+  setTestEnvValue("MAX_TELEMETRY_ENDPOINT", "http://127.0.0.1:9/max-test-telemetry");
   for (const key of ISOLATED_TEST_CREDENTIAL_ENV_KEYS) {
     deleteTestEnvValue(key);
   }
@@ -248,7 +248,7 @@ function initializeIsolatedTestEnv(tempHome: string, credentialEnvKeys: readonly
   deleteTestEnvValue("NODE_OPTIONS");
 
   if (process.platform === "win32") {
-    setTestEnvValue("AUROTRONE_STATE_DIR", path.join(tempHome, ".aurotrone"));
+    setTestEnvValue("MAX_STATE_DIR", path.join(tempHome, ".max"));
   }
 
   setTestEnvValue("XDG_CONFIG_HOME", path.join(tempHome, ".config"));
@@ -372,7 +372,7 @@ async function sanitizeLiveConfig(raw: string): Promise<string> {
       }
     }
 
-    if (!isTruthyEnvValue(process.env.AUROTRONE_LIVE_TEST_NORMALIZE_CONFIG)) {
+    if (!isTruthyEnvValue(process.env.MAX_LIVE_TEST_NORMALIZE_CONFIG)) {
       return `${JSON.stringify(parsed, null, 2)}\n`;
     }
 
@@ -421,33 +421,33 @@ async function stageLiveTestState(params: {
   realHome: string;
   tempHome: string;
 }): Promise<void> {
-  const realAurotroneHome =
+  const realMaxHome =
     resolveEffectiveHomeDir(params.env, () => params.realHome) ?? params.realHome;
-  const rawStateDir = params.env.AUROTRONE_STATE_DIR?.trim();
+  const rawStateDir = params.env.MAX_STATE_DIR?.trim();
   let realStateDir = rawStateDir
-    ? resolveHomeRelativePath(rawStateDir, realAurotroneHome)
-    : path.join(realAurotroneHome, ".aurotrone");
-  const priorIsolatedHome = params.env.AUROTRONE_TEST_HOME?.trim();
+    ? resolveHomeRelativePath(rawStateDir, realMaxHome)
+    : path.join(realMaxHome, ".max");
+  const priorIsolatedHome = params.env.MAX_TEST_HOME?.trim();
   const snapshotHome = params.env.HOME?.trim();
   if (
     priorIsolatedHome &&
     snapshotHome &&
     snapshotHome !== priorIsolatedHome &&
-    realStateDir === path.join(priorIsolatedHome, ".aurotrone")
+    realStateDir === path.join(priorIsolatedHome, ".max")
   ) {
-    realStateDir = path.join(realAurotroneHome, ".aurotrone");
+    realStateDir = path.join(realMaxHome, ".max");
   }
-  const tempStateDir = path.join(params.tempHome, ".aurotrone");
+  const tempStateDir = path.join(params.tempHome, ".max");
   fs.mkdirSync(tempStateDir, { recursive: true });
   fs.mkdirSync(path.join(params.tempHome, ".gemini"), { recursive: true });
 
-  const realConfigPath = params.env.AUROTRONE_CONFIG_PATH?.trim()
-    ? resolveHomeRelativePath(params.env.AUROTRONE_CONFIG_PATH, realAurotroneHome)
-    : path.join(realStateDir, "aurotrone.json");
+  const realConfigPath = params.env.MAX_CONFIG_PATH?.trim()
+    ? resolveHomeRelativePath(params.env.MAX_CONFIG_PATH, realMaxHome)
+    : path.join(realStateDir, "max.json");
   if (fs.existsSync(realConfigPath)) {
     const rawConfig = fs.readFileSync(realConfigPath, "utf8");
     fs.writeFileSync(
-      path.join(tempStateDir, "aurotrone.json"),
+      path.join(tempStateDir, "max.json"),
       await sanitizeLiveConfig(rawConfig),
       "utf8",
     );
@@ -521,16 +521,16 @@ export async function installTestEnv(options?: InstallTestEnvOptions): Promise<{
             isCredentialEnvName(key) || /^GIT_CONFIG_(?:COUNT|(?:KEY|VALUE)_\d+)$/u.test(key),
         );
     const restore = captureEnv(resolveRestoreKeys(credentialEnvKeys));
-    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-test-home-"));
+    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "max-test-home-"));
     initializeIsolatedTestEnv(tempHome, credentialEnvKeys);
 
     if (hermetic) {
       for (const key of HERMETIC_TEST_ENV_KEYS) {
         deleteTestEnvValue(key);
       }
-      setTestEnvValue("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+      setTestEnvValue("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
       setTestEnvValue(
-        "AUROTRONE_BUNDLED_PLUGINS_DIR",
+        "MAX_BUNDLED_PLUGINS_DIR",
         path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "extensions"),
       );
     } else if (live) {

@@ -9,7 +9,7 @@ export type SessionMcpStoreSource = {
 type Target = { sessionId: string; sessionKey?: string; agentId?: string };
 type StoreOwner = SessionMcpStoreSource & { sessionId: string; sessionKey: string };
 const admissions = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionMcpStoreAdmissions"),
+  Symbol.for("max.sessionMcpStoreAdmissions"),
   () => new WeakMap<object, StoreOwner>(),
 );
 

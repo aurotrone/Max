@@ -2,21 +2,21 @@
 doc-schema-version: 1
 summary: "Gateway HTTP hooks that let an external service wake an agent or submit a turn"
 read_when:
-  - Letting an external service call Aurotrone over HTTP
+  - Letting an external service call Max over HTTP
   - Enabling, authenticating, and smoke-testing hook endpoints
   - Debugging a hook request status code
 title: "Inbound webhooks"
 sidebarTitle: "Inbound webhooks"
 ---
 
-Gateway HTTP hooks: how an external service calls Aurotrone to wake an agent or submit an agent turn. Part of the [Automations](/automation/cron-jobs) guide.
+Gateway HTTP hooks: how an external service calls Max to wake an agent or submit an agent turn. Part of the [Automations](/automation/cron-jobs) guide.
 
 ## Webhooks
 
 Gateway HTTP hooks let an external service wake an agent or submit an agent turn.
 They are disabled by default. These endpoints are separate from [internal event
 hooks](/automation/hooks) (`HOOK.md` handlers). They also differ from
-outbound automation webhook delivery: here, the external service calls Aurotrone.
+outbound automation webhook delivery: here, the external service calls Max.
 
 ### Enable and test an agent hook
 
@@ -41,9 +41,9 @@ Gateway host, validate the config, restart the Gateway (or restart a foreground
 process), and watch the logs:
 
 ```bash
-aurotrone config validate
-aurotrone gateway restart
-aurotrone logs --follow
+max config validate
+max gateway restart
+max logs --follow
 ```
 
 In another terminal, send a harmless test. Replace the token, agent id, and port:
@@ -90,7 +90,7 @@ HTTP errors. `deliveryError`, when present, is always `"delivery-failed"`; the
 response never includes model output or private details. Send an
 `Idempotency-Key` header so a lost response can be replayed without running again.
 
-In `aurotrone logs --follow`, search for `hook agent run completed` and the HTTP
+In `max logs --follow`, search for `hook agent run completed` and the HTTP
 `runId`. `status=ok` without a delivery error logs at info level; other statuses
 (including skipped), thrown errors, and delivery errors log at warn level. For
 this `deliver: false` test, expect `status=ok` with no announcement. `status=ok`
@@ -101,7 +101,7 @@ Completion records include `agentId`, `jobId`, hook name and source path,
 `logicalSessionKey`, and, when available, `sessionId` and `sessionKey`.
 Diagnostics are redacted and capped at 500 characters per string. Successful
 output is not logged; read it in the agent's run session. The HTTP `runId` is not
-an automation job ID for `aurotrone automations runs`.
+an automation job ID for `max automations runs`.
 
 `sessionMode` defaults to `isolated`, so each request gets a fresh run session
 with a generated `hook:<uuid>` key. A fixed `defaultSessionKey` serializes
@@ -112,7 +112,7 @@ requests that share it, even in isolated mode.
 Every request must include the hook token via one of these headers:
 
 - `Authorization: Bearer <token>` (recommended).
-- `x-aurotrone-token: <token>`.
+- `x-max-token: <token>`.
 
 Query-string `?token=...` authentication is rejected. Send JSON with
 `Content-Type: application/json`. All hook endpoints accept `POST` only. The

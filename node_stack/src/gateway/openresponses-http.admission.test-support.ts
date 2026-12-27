@@ -51,7 +51,7 @@ export function registerOpenResponsesHttpAdmissionTests(getPort: () => number) {
         },
       });
       const stream = client.responses.stream({
-        model: "aurotrone",
+        model: "max",
         input: "Keep the stream owned.",
       });
       const terminalEvents: string[] = [];

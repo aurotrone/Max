@@ -3,7 +3,7 @@ import { Command } from "commander";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GatewayClientRequestError } from "../../packages/gateway-client/src/request-error.js";
 import type { TransformConfigFileParams } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { GatewayTransportError } from "../gateway/transport-error.js";
 import type { HookStatusEntry, HookStatusReport } from "../hooks/hooks-status.js";
 import { makeHookStatusEntry } from "./cli-fixtures.test-support.js";
@@ -32,9 +32,9 @@ vi.mock("../infra/gateway-state-owner.js", async (importOriginal) => ({
   tryBorrowGatewayStateOwner: () => undefined,
 }));
 // mock-isolation: The real ownership guard runs against synthetic config effects.
-vi.mock("../state/aurotrone-state-db-async-lifecycle.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-db-async-lifecycle.js")>()),
-  createAurotroneDatabaseMaintenanceScope: () => ({
+vi.mock("../state/max-state-db-async-lifecycle.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-db-async-lifecycle.js")>()),
+  createMaxDatabaseMaintenanceScope: () => ({
     run: async (run: () => Promise<unknown>) => run(),
     close: async () => {},
   }),
@@ -77,8 +77,8 @@ vi.mock("../gateway/call.js", () => ({
     error instanceof Error && error.name === "GatewayClientRequestError",
   isGatewayCredentialsRequiredError: (error: unknown) =>
     error instanceof Error && error.name === "GatewayCredentialsRequiredError",
-  isImplicitLocalGatewayTarget: async ({ config }: { config?: AurotroneConfig }) =>
-    !process.env.AUROTRONE_GATEWAY_URL && config?.gateway?.mode !== "remote",
+  isImplicitLocalGatewayTarget: async ({ config }: { config?: MaxConfig }) =>
+    !process.env.MAX_GATEWAY_URL && config?.gateway?.mode !== "remote",
 }));
 
 vi.mock("../hooks/hooks-status.js", () => ({
@@ -139,14 +139,14 @@ const sourceConfig = {
 const hook = makeHookStatusEntry({
   name: "display-name",
   description: "Hook with a metadata config-key override",
-  source: "aurotrone-workspace",
-  baseDir: "/tmp/aurotrone-hook-workspace",
+  source: "max-workspace",
+  baseDir: "/tmp/max-hook-workspace",
   hookKey: "metadata-key",
 });
 
 const report: HookStatusReport = {
-  workspaceDir: "/tmp/aurotrone-hook-workspace",
-  managedHooksDir: "/tmp/aurotrone-managed-hooks",
+  workspaceDir: "/tmp/max-hook-workspace",
+  managedHooksDir: "/tmp/max-managed-hooks",
   hooks: [hook],
 };
 
@@ -187,8 +187,8 @@ function configureExplicitFleet() {
     agents: {
       ownership: "explicit" as const,
       entries: {
-        main: { workspace: "/tmp/aurotrone-main-workspace" },
-        research: { workspace: "/tmp/aurotrone-research-workspace" },
+        main: { workspace: "/tmp/max-main-workspace" },
+        research: { workspace: "/tmp/max-research-workspace" },
       },
     },
   };
@@ -237,7 +237,7 @@ describe("hooks CLI metadata config keys", () => {
     await expectToggleFailure(
       "enable",
       "missing-hook",
-      'Error: Hook "missing-hook" not found. Run `aurotrone hooks list` to see available hooks.',
+      'Error: Hook "missing-hook" not found. Run `max hooks list` to see available hooks.',
     );
   });
 
@@ -255,7 +255,7 @@ describe("hooks CLI metadata config keys", () => {
         os: ["linux"],
       },
       install: [
-        { id: "demo-npm", kind: "npm", label: "Install @aurotrone/demo-hook (npm)", bins: [] },
+        { id: "demo-npm", kind: "npm", label: "Install @max/demo-hook (npm)", bins: [] },
       ],
     };
     mocks.buildWorkspaceHookStatus.mockReturnValue({ ...report, hooks: [ineligibleHook] });
@@ -263,7 +263,7 @@ describe("hooks CLI metadata config keys", () => {
     await expectToggleFailure(
       "enable",
       "display-name",
-      'Error: Hook "display-name" is not eligible; missing bins: missing-bin; anyBins: missing-any-a, missing-any-b; env: MISSING_ENV; config: hooks.demo.enabled; os: linux. Install options: Install @aurotrone/demo-hook (npm). Run `aurotrone hooks info display-name` for details.',
+      'Error: Hook "display-name" is not eligible; missing bins: missing-bin; anyBins: missing-any-a, missing-any-b; env: MISSING_ENV; config: hooks.demo.enabled; os: linux. Install options: Install @max/demo-hook (npm). Run `max hooks info display-name` for details.',
     );
   });
 
@@ -280,7 +280,7 @@ describe("hooks CLI metadata config keys", () => {
     [["info", "metadata-key", "--json"], [hook], hook.name, true],
     [
       ["info", "metadata-key"],
-      [{ ...hook, source: "aurotrone-plugin", managedByPlugin: true, pluginId: "demo-plugin" }],
+      [{ ...hook, source: "max-plugin", managedByPlugin: true, pluginId: "demo-plugin" }],
       hook.name,
       false,
     ],
@@ -310,7 +310,7 @@ describe("hooks CLI metadata config keys", () => {
       });
     } else {
       expect(output).toBe(
-        'Hook "missing-hook" not found. Run `aurotrone hooks list` to see available hooks.',
+        'Hook "missing-hook" not found. Run `max hooks list` to see available hooks.',
       );
     }
   });
@@ -319,7 +319,7 @@ describe("hooks CLI metadata config keys", () => {
     mocks.buildWorkspaceHookStatus.mockReturnValue({
       ...report,
       hooks: [
-        { ...hook, source: "aurotrone-plugin", managedByPlugin: true, pluginId: "demo-plugin" },
+        { ...hook, source: "max-plugin", managedByPlugin: true, pluginId: "demo-plugin" },
       ],
     });
     await expect(runHooks("disable", "metadata-key")).rejects.toThrow("__exit__:1");
@@ -353,7 +353,7 @@ describe("hooks CLI metadata config keys", () => {
     ["--agent", "research", "install", "./hook-pack"],
   ])("propagates invalid hook agent usage to the root renderer: %j", async (args) => {
     const message = args.includes("install")
-      ? "aurotrone hooks install does not support --agent; the option only selects an owner for read-only hook reports."
+      ? "max hooks install does not support --agent; the option only selects an owner for read-only hook reports."
       : "--agent must not be blank";
     const execution = runHooks("--json", ...args);
     await expect(execution).rejects.toBeInstanceOf(ExpectedCliError);
@@ -437,7 +437,7 @@ describe("hooks CLI metadata config keys", () => {
     const explicitFleet = configureExplicitFleet();
     await runHooks("--agent", "research", "enable", "display-name");
     expect(mocks.buildWorkspaceHookStatus).toHaveBeenCalledWith(
-      path.resolve("/tmp/aurotrone-research-workspace"),
+      path.resolve("/tmp/max-research-workspace"),
       expect.anything(),
     );
     const nextConfig = structuredClone(explicitFleet);
@@ -470,7 +470,7 @@ describe("hooks CLI metadata config keys", () => {
     );
     await runHooks("list", "--agent", "research", "--json");
     expect(mocks.buildWorkspaceHookStatus).toHaveBeenCalledWith(
-      path.resolve("/tmp/aurotrone-research-workspace"),
+      path.resolve("/tmp/max-research-workspace"),
       expect.anything(),
     );
   });

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, test, vi } from "vitest";
 import type { AgentToolGatewayRequestCaller } from "../agents/tools/in-process-gateway.js";
 import { createSessionsListTool } from "../agents/tools/sessions-list-tool.js";
 import * as sessionAccessor from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { boardStore } from "./board-store.js";
 import { observeSessionRowBackfill } from "./session-row-backfill.test-support.js";
@@ -26,7 +26,7 @@ const SELECTED_WORKSPACE = "/synthetic/inventory/task";
 const SELECTED_GROUP = "Inventory review";
 
 const inventorySizes =
-  process.env.AUROTRONE_SESSION_INVENTORY_PERF === "1" ? [3_474, 34_740] : [3_474];
+  process.env.MAX_SESSION_INVENTORY_PERF === "1" ? [3_474, 34_740] : [3_474];
 
 test.each(inventorySizes)(
   "lists 37 sparse matches from %i stored rows through the real tool and Gateway handler",
@@ -66,7 +66,7 @@ test.each(inventorySizes)(
     ]);
     const { getRuntimeConfig } = await getGatewayConfigModule();
     const current = getRuntimeConfig();
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...current,
       tools: { ...current.tools, sessions: { ...current.tools?.sessions, visibility: "all" } },
     };
@@ -101,7 +101,7 @@ test.each(inventorySizes)(
       vi.spyOn(sessionAccessor, "loadTranscriptEvents"),
     ];
     const spies = [fullLookup, ...transcripts];
-    const sampleCount = process.env.AUROTRONE_SESSION_INVENTORY_PERF === "1" ? 20 : 2;
+    const sampleCount = process.env.MAX_SESSION_INVENTORY_PERF === "1" ? 20 : 2;
     const phases = [
       "first",
       ...Array.from({ length: sampleCount }, (_, index) => "warm-" + (index + 1)),

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, vi } from "vitest";
 import type { SqliteRuntimeCapabilities } from "./bun-sqlite-library.js";
 
-export const sqliteSelectionKey = Symbol.for("aurotrone.bunSqliteLibrarySelection");
-export const sqliteCapabilitiesKey = "aurotrone.sqliteRuntimeCapabilities";
+export const sqliteSelectionKey = Symbol.for("max.bunSqliteLibrarySelection");
+export const sqliteCapabilitiesKey = "max.sqliteRuntimeCapabilities";
 type LibraryProbe = { version: string; extensionLoadingSupported: boolean };
 
 const native = vi.hoisted(() => ({
@@ -98,7 +98,7 @@ let restore: (() => unknown)[];
 beforeEach(() => {
   restore = [
     snapshotProperty(globalThis, sqliteSelectionKey),
-    snapshotProperty(globalThis, "__aurotroneStandaloneRootUrl"),
+    snapshotProperty(globalThis, "__maxStandaloneRootUrl"),
     snapshotProperty(process, "versions"),
     snapshotProperty(process, "platform"),
   ];
@@ -157,13 +157,13 @@ export function mockBunSqliteNativeBoundary(
   });
   native.select = vi.fn(options.select ?? (() => {}));
   Reflect.deleteProperty(globalThis, sqliteSelectionKey);
-  setValue(globalThis, "__aurotroneStandaloneRootUrl", options.standaloneRootUrl);
+  setValue(globalThis, "__maxStandaloneRootUrl", options.standaloneRootUrl);
   setValue(process, "versions", {
     ...process.versions,
     bun: (options.isBun ?? true) ? "fixture" : undefined,
   });
   setValue(process, "platform", options.platform ?? "darwin");
-  for (const key of ["AUROTRONE_SQLITE_LIBRARY", "HOMEBREW_PREFIX", "AUROTRONE_DIAGNOSTICS"]) {
+  for (const key of ["MAX_SQLITE_LIBRARY", "HOMEBREW_PREFIX", "MAX_DIAGNOSTICS"]) {
     vi.stubEnv(key, options.env?.[key]);
   }
   return native;

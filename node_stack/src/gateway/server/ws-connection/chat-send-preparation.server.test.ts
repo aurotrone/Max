@@ -6,7 +6,7 @@ import {
 } from "../../../../packages/gateway-client/src/websocket.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   getActiveGatewayRootWorkCount,
   resetGatewayWorkAdmission,
@@ -14,7 +14,7 @@ import {
 import { createDeferredCore } from "../../../shared/deferred.js";
 import { waitForAgentInputAdmission } from "../../../state/agent-database-preparation-context.js";
 import { createAgentDatabaseStartupObservation } from "../../../state/agent-database-startup-observation.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../../server-chat.agent-events.test-helpers.js";
 import { GatewayConnectionWork } from "../../server-connection-work.js";
 import { createRequestGatewayMethodRegistry } from "../../server-methods.js";
@@ -120,8 +120,8 @@ async function openChatSocket(
 it.for(["projection", "input recovery", "projection resolution race", "admitted handler"] as const)(
   "bounds disconnected chat.send at %s",
   async (stage, { signal }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const cfg: AurotroneConfig = {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const cfg: MaxConfig = {
         agents: { entries: { main: {} } },
         plugins: { enabled: false },
       };
@@ -214,8 +214,8 @@ it.for(["projection", "input recovery", "projection resolution race", "admitted 
 );
 
 it("preserves a nested chat send from an admitted handler after disconnect", async ({ signal }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: AurotroneConfig = { agents: { entries: { main: {} } }, plugins: { enabled: false } };
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: MaxConfig = { agents: { entries: { main: {} } }, plugins: { enabled: false } };
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
     await upsertSessionEntryCore(

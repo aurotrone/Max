@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./config-compat.js";
 
@@ -33,7 +33,7 @@ describe("google-meet config compatibility", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     const original = structuredClone(config);
     const migration = normalizeCompatibilityConfig({ cfg: config });
@@ -76,7 +76,7 @@ describe("google-meet config compatibility", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     const migration = normalizeCompatibilityConfig({ cfg: config });
 

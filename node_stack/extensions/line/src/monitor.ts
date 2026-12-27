@@ -1,26 +1,26 @@
-import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
-import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
-import { hasFinalInboundReplyDispatch } from "aurotrone/plugin-sdk/channel-inbound";
-import { resolveChannelStreamingBlockEnabled } from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { channelReadyPatch, channelStoppedPatch } from "aurotrone/plugin-sdk/gateway-runtime";
-import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-local-roots";
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
+import { resolveHumanDelayConfig } from "max/plugin-sdk/agent-runtime";
+import type { ChannelAccountSnapshot } from "max/plugin-sdk/channel-contract";
+import { hasFinalInboundReplyDispatch } from "max/plugin-sdk/channel-inbound";
+import { resolveChannelStreamingBlockEnabled } from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { channelReadyPatch, channelStoppedPatch } from "max/plugin-sdk/gateway-runtime";
+import { getAgentScopedMediaLocalRoots } from "max/plugin-sdk/media-local-roots";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
 import {
   danger,
   logVerbose,
   waitForAbortSignal,
   type RuntimeEnv,
-} from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/runtime-env";
 import {
   canonicalizeWebhookRouteKey,
   registerWebhookTargetWithPluginRoute,
   resolveWebhookPath,
-} from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/webhook-ingress";
 import {
   beginWebhookRequestPipelineOrReject,
   createWebhookInFlightLimiter,
-} from "aurotrone/plugin-sdk/webhook-request-guards";
+} from "max/plugin-sdk/webhook-request-guards";
 import { resolveDefaultLineAccountId, resolveLineAccount } from "./accounts.js";
 import { deliverLineAutoReply } from "./auto-reply-delivery.js";
 import { createLineBot } from "./bot.js";
@@ -35,7 +35,7 @@ interface MonitorLineProviderOptions {
   channelAccessToken: string;
   channelSecret: string;
   accountId?: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   runtime: RuntimeEnv;
   abortSignal?: AbortSignal;
   webhookPath?: string;

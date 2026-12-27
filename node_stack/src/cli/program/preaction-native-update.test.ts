@@ -40,7 +40,7 @@ afterEach(() => {
 });
 describe("native update capability startup", () => {
   it("waits for the managed Gateway to release maintenance before update Doctor", async () => {
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
     const services = await import("../../daemon/service.js");
     const owners = await import("../../infra/gateway-state-owner.js");
     const { registerMaintenanceCommands } = await import("./register.maintenance.js");
@@ -49,10 +49,10 @@ describe("native update capability startup", () => {
       .spyOn(await import("../../commands/doctor.js"), "doctorCommand")
       .mockResolvedValue();
     const parse = (args: string[]) => {
-      const parser = new Command().name("aurotrone");
+      const parser = new Command().name("max");
       registerMaintenanceCommands(parser);
       registerPreActionHooks(parser, "test");
-      process.argv = ["node", "aurotrone", "doctor", ...args];
+      process.argv = ["node", "max", "doctor", ...args];
       return parser.parseAsync(process.argv);
     };
     const check = vi.spyOn(owners, "assertStateDatabaseAccessAllowed");
@@ -82,7 +82,7 @@ describe("native update capability startup", () => {
     const { resolveCliStartupPolicy } = await import("../command-startup-policy.js");
     expect(
       resolveCliStartupPolicy({
-        argv: ["node", "aurotrone", "gateway", "install", "--update-executor", "check"],
+        argv: ["node", "max", "gateway", "install", "--update-executor", "check"],
         commandPath: ["gateway", "install"],
         jsonOutputMode: false,
         env: {},
@@ -92,7 +92,7 @@ describe("native update capability startup", () => {
 
   it("keeps a parsed native capability check cold", async () => {
     const { runGatewayServiceUpdateCommand } = await import("../daemon-cli/update-executor.js");
-    const parseProgram = new Command().name("aurotrone");
+    const parseProgram = new Command().name("max");
     const operation = vi.fn();
     const output = vi.spyOn(process.stdout, "write").mockReturnValue(true);
     parseProgram
@@ -103,7 +103,7 @@ describe("native update capability startup", () => {
         runGatewayServiceUpdateCommand(opts.updateExecutor, "install", operation),
       );
     registerPreActionHooks(parseProgram, "9.9.9-test");
-    process.argv = ["node", "aurotrone", "gateway", "install", "--update-executor", "check"];
+    process.argv = ["node", "max", "gateway", "install", "--update-executor", "check"];
     await parseProgram.parseAsync(process.argv);
     expect(ensureConfigReadyMock).not.toHaveBeenCalled();
     expect(ensurePluginRegistryLoadedMock).not.toHaveBeenCalled();
@@ -120,7 +120,7 @@ describe("native update capability startup", () => {
     ["gateway", "install", ["--update-executor", "check", "extra"]],
     ["other", "install", ["--update-executor", "check"]],
   ])("keeps startup guarded for %s %s %j", async (parent, action, args) => {
-    const parseProgram = new Command().name("aurotrone");
+    const parseProgram = new Command().name("max");
     parseProgram
       .command(parent)
       .command(action)
@@ -129,7 +129,7 @@ describe("native update capability startup", () => {
       .option("--note <text>")
       .action(() => {});
     registerPreActionHooks(parseProgram, "9.9.9-test");
-    process.argv = ["node", "aurotrone", parent, action, ...args];
+    process.argv = ["node", "max", parent, action, ...args];
     await parseProgram.parseAsync(process.argv);
     expect(ensureConfigReadyMock).toHaveBeenCalled();
   });

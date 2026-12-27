@@ -1,4 +1,4 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 import { mcpRelayConfigSchema, parseMcpRelayConfig } from "./src/config.js";
 import {
   registerMcpRelayGatewayMethods,
@@ -54,7 +54,7 @@ export default definePluginEntry({
         );
         const identity = await state.initialize();
         scheduler.signal.throwIfAborted();
-        const gateway = { name: "Aurotrone", version: api.runtime.version };
+        const gateway = { name: "Max", version: api.runtime.version };
         service = new Service({
           scheduler,
           state,

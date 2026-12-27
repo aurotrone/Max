@@ -1,4 +1,4 @@
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 
 export const OPENAI_CODEX_CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann";
 

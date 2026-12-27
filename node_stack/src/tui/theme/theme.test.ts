@@ -1,5 +1,5 @@
 import chalk from "chalk";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 
 const originalChalkLevel = chalk.level;
@@ -33,7 +33,7 @@ function colorFromStyle(style: (text: string) => string, layer: 38 | 48): string
 }
 
 async function importThemeWithEnv(theme?: string, background?: string) {
-  vi.stubEnv("AUROTRONE_THEME", theme);
+  vi.stubEnv("MAX_THEME", theme);
   vi.stubEnv("COLORFGBG", background);
   return importFreshModule<ThemeModule>(import.meta.url, `./theme.js?env=${++themeImportCase}`);
 }

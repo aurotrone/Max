@@ -1,4 +1,4 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import { isTransientNetworkError } from "../infra/retryable-network-errors.js";
 import { McpOAuthCredentialsRetainedError } from "./mcp-oauth-provider.js";
 
@@ -23,18 +23,18 @@ export async function describeMcpOAuthSignInFailure(
   if (error instanceof RegistrationRejectedError) {
     const providerCode = safeParseJsonRecord(error.body)?.error;
     const code = Object.values(OAuthErrorCode).find((value) => value === providerCode);
-    let stage = "The service declined Aurotrone's registration";
-    let action = "Ask the provider whether it accepts Aurotrone as a client.";
+    let stage = "The service declined Max's registration";
+    let action = "Ask the provider whether it accepts Max as a client.";
     if (error.status === 429 || error.status >= 500) {
-      stage = "The service could not register Aurotrone right now";
+      stage = "The service could not register Max right now";
       action = "Try again later. If the problem continues, check the provider's service status.";
     } else if (code === OAuthErrorCode.InvalidRedirectUri) {
       action =
-        "Ask the provider to approve the callback address Aurotrone uses for this connection.";
+        "Ask the provider to approve the callback address Max uses for this connection.";
     } else if (code === OAuthErrorCode.InvalidScope) {
       action = "Check which permissions the provider supports for this connection.";
     } else if (code === OAuthErrorCode.InvalidClientMetadata) {
-      action = "Ask the provider which app registration settings Aurotrone needs.";
+      action = "Ask the provider which app registration settings Max needs.";
     }
     const detail = `HTTP ${error.status}${code ? `, ${code}` : ""}`;
     return {
@@ -47,7 +47,7 @@ export async function describeMcpOAuthSignInFailure(
     return {
       reason: "provider-mismatch",
       message:
-        "Aurotrone could not verify the sign-in provider. Review the connection settings before signing in again.",
+        "Max could not verify the sign-in provider. Review the connection settings before signing in again.",
     };
   }
   if (error instanceof McpOAuthCredentialsRetainedError) {
@@ -68,7 +68,7 @@ export async function describeMcpOAuthSignInFailure(
     return {
       reason: "network",
       message:
-        "Aurotrone could not reach the sign-in service. Check the Gateway's network connection, then try again.",
+        "Max could not reach the sign-in service. Check the Gateway's network connection, then try again.",
     };
   }
   return undefined;

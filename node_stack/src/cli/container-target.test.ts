@@ -24,31 +24,31 @@ afterEach(() => {
 });
 
 const hostRoutingEnv = {
-  AUROTRONE_PROFILE: "work",
-  AUROTRONE_GATEWAY_PORT: "19001",
-  AUROTRONE_GATEWAY_URL: "ws://127.0.0.1:18789",
-  AUROTRONE_GATEWAY_TOKEN: "token",
-  AUROTRONE_GATEWAY_PASSWORD: "password",
+  MAX_PROFILE: "work",
+  MAX_GATEWAY_PORT: "19001",
+  MAX_GATEWAY_URL: "ws://127.0.0.1:18789",
+  MAX_GATEWAY_TOKEN: "token",
+  MAX_GATEWAY_PASSWORD: "password",
 };
 
 function runTarget(env: NodeJS.ProcessEnv = {}, args = ["status"], tty = false) {
   for (const name of [
-    "AUROTRONE_CONTAINER",
-    "AUROTRONE_CLI_CONTAINER_BYPASS",
-    "AUROTRONE_PROXY_URL",
-    "AUROTRONE_CONTAINER_ALLOW_LOOPBACK_PROXY_URL",
+    "MAX_CONTAINER",
+    "MAX_CLI_CONTAINER_BYPASS",
+    "MAX_PROXY_URL",
+    "MAX_CONTAINER_ALLOW_LOOPBACK_PROXY_URL",
     ...Object.keys(hostRoutingEnv),
   ]) {
     vi.stubEnv(name, undefined);
   }
   for (const [name, value] of Object.entries({
-    ...(args.includes("--container") ? {} : { AUROTRONE_CONTAINER: "demo" }),
+    ...(args.includes("--container") ? {} : { MAX_CONTAINER: "demo" }),
     ...env,
   })) {
     vi.stubEnv(name, value);
   }
   ttyMock.set(tty);
-  return maybeRunCliInContainer(["node", "aurotrone", ...args]);
+  return maybeRunCliInContainer(["node", "max", ...args]);
 }
 
 type SpawnMock = typeof childProcessMocks.spawnSync;
@@ -98,42 +98,42 @@ function expectContainerExec(
       "-i",
       ...(tty ? ["-t"] : []),
       envFlag,
-      "AUROTRONE_CONTAINER_HINT=demo",
+      "MAX_CONTAINER_HINT=demo",
       envFlag,
-      "AUROTRONE_CLI_CONTAINER_BYPASS=1",
-      ...(proxyUrl ? [envFlag, `AUROTRONE_PROXY_URL=${proxyUrl}`] : []),
+      "MAX_CLI_CONTAINER_BYPASS=1",
+      ...(proxyUrl ? [envFlag, `MAX_PROXY_URL=${proxyUrl}`] : []),
       "demo",
-      "aurotrone",
+      "max",
       ...argv,
     ],
-    { stdio: "inherit", env: expect.objectContaining({ ...env, AUROTRONE_CONTAINER: "" }) },
+    { stdio: "inherit", env: expect.objectContaining({ ...env, MAX_CONTAINER: "" }) },
   );
 }
 
 describe("parseCliContainerArgs", () => {
   it("accepts the equals form", () => {
-    expect(parseCliContainerArgs(["node", "aurotrone", "--container=demo", "health"])).toEqual({
+    expect(parseCliContainerArgs(["node", "max", "--container=demo", "health"])).toEqual({
       ok: true,
       container: "demo",
-      argv: ["node", "aurotrone", "health"],
+      argv: ["node", "max", "health"],
     });
   });
 
   it("stops parsing --container after the -- terminator", () => {
     const childCommand = ["docker", "run", "--container", "demo", "alpine"];
-    const argv = ["node", "aurotrone", "nodes", "run", "--", ...childCommand];
+    const argv = ["node", "max", "nodes", "run", "--", ...childCommand];
     expect(parseCliContainerArgs([...argv])).toEqual({ ok: true, container: null, argv });
   });
 });
 
 describe("maybeRunCliInContainer", () => {
   it.each([
-    [{ AUROTRONE_CONTAINER: undefined }, ["status"]],
-    [{ AUROTRONE_CLI_CONTAINER_BYPASS: "1" }, ["--container", "demo", "status"]],
+    [{ MAX_CONTAINER: undefined }, ["status"]],
+    [{ MAX_CLI_CONTAINER_BYPASS: "1" }, ["--container", "demo", "status"]],
   ] as const)("passes through without a target or with bypass: %j", (env, args) => {
     expect(runTarget(env, [...args])).toEqual({
       handled: false,
-      argv: ["node", "aurotrone", ...args],
+      argv: ["node", "max", ...args],
     });
   });
 
@@ -168,14 +168,14 @@ describe("maybeRunCliInContainer", () => {
     ["clears host routing", hostRoutingEnv],
     [
       "forwards proxy fallback",
-      { AUROTRONE_PROXY_URL: " http://proxy.internal:3128 " },
+      { MAX_PROXY_URL: " http://proxy.internal:3128 " },
       { proxyUrl: "http://proxy.internal:3128" },
     ],
     [
       "permits explicit loopback proxy",
       {
-        AUROTRONE_PROXY_URL: " http://127.0.0.1:3128 ",
-        AUROTRONE_CONTAINER_ALLOW_LOOPBACK_PROXY_URL: "1",
+        MAX_PROXY_URL: " http://127.0.0.1:3128 ",
+        MAX_CONTAINER_ALLOW_LOOPBACK_PROXY_URL: "1",
       },
       { proxyUrl: "http://127.0.0.1:3128" },
     ],
@@ -208,7 +208,7 @@ describe("maybeRunCliInContainer", () => {
     (proxyUrl) => {
       const spawnSync = mockSpawn(runningContainer, missingContainer);
 
-      expect(() => runTarget({ AUROTRONE_PROXY_URL: ` ${proxyUrl} ` })).toThrow(
+      expect(() => runTarget({ MAX_PROXY_URL: ` ${proxyUrl} ` })).toThrow(
         "127.0.0.1 inside a container points at the container",
       );
 
@@ -222,14 +222,14 @@ describe("maybeRunCliInContainer", () => {
     let message = "";
     try {
       runTarget({
-        AUROTRONE_PROXY_URL:
+        MAX_PROXY_URL:
           "http://proxy-user:proxy-secret@127.1:3128?token=proxy-query-secret#proxy-fragment-secret",
       });
     } catch (err) {
       message = err instanceof Error ? err.message : String(err);
     }
 
-    expect(message).toContain("AUROTRONE_PROXY_URL=http://redacted:redacted@127.0.0.1:3128/");
+    expect(message).toContain("MAX_PROXY_URL=http://redacted:redacted@127.0.0.1:3128/");
     expect(message).not.toMatch(
       /proxy-user|proxy-secret|proxy-query-secret|proxy-fragment-secret|\?token=|#/,
     );
@@ -257,7 +257,7 @@ describe("maybeRunCliInContainer", () => {
   ] as const)("blocks %s inside the container", (_name, args) => {
     const spawnSync = mockSpawn(runningContainer);
     expect(() => runTarget({}, ["--container", "demo", ...args])).toThrow(
-      "aurotrone update is not supported with --container; rebuild or restart the container image instead.",
+      "max update is not supported with --container; rebuild or restart the container image instead.",
     );
     expect(spawnSync).not.toHaveBeenCalled();
   });

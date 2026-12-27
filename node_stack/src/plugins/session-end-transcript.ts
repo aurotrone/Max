@@ -44,7 +44,7 @@ export type SessionEndTranscriptSource =
       reason: Exclude<PluginHookEndedTranscriptUnavailableReason, "conversation-access-required">;
     };
 
-const sessionEndTranscriptSource = Symbol("aurotrone.sessionEndTranscriptSource");
+const sessionEndTranscriptSource = Symbol("max.sessionEndTranscriptSource");
 
 type SessionEndContextWithSource = PluginHookSessionContext & {
   [sessionEndTranscriptSource]?: SessionEndTranscriptSource;

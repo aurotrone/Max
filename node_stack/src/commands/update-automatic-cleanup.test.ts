@@ -40,8 +40,8 @@ import { updateRunWarningMessages } from "../infra/update-run-step.js";
 import * as updateRunWrites from "../infra/update-run-write.async.js";
 import type { UpdateRunResult } from "../infra/update-runner-types.js";
 import { defaultRuntime } from "../runtime.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   completeDoctorMigrationBackups,
   recordDoctorMigrationBackups,
@@ -86,7 +86,7 @@ function capture(runId: string, doctor = false, age = 0) {
           runId,
           installRoot: stateDir,
           stateDir,
-          configPath: env.AUROTRONE_CONFIG_PATH,
+          configPath: env.MAX_CONFIG_PATH,
           createdAt: new Date(now - age * 86_400_000).toISOString(),
         })
       : {},
@@ -144,11 +144,11 @@ async function recoveryFixture() {
 type RecoveryFixture = Awaited<ReturnType<typeof recoveryFixture>>;
 function acquireCurrentGateway() {
   return acquireGatewayStateOwner({
-    databasePath: resolveAurotroneStateSqlitePath(env),
+    databasePath: resolveMaxStateSqlitePath(env),
     payload: {
       pid: process.pid,
       createdAt: new Date().toISOString(),
-      configPath: env.AUROTRONE_CONFIG_PATH!,
+      configPath: env.MAX_CONFIG_PATH!,
       role: "gateway",
       processNamespace: readGatewayLockProcessNamespace(),
     },
@@ -200,8 +200,8 @@ async function complete(runId: string, at: number, json = true) {
 }
 
 async function migrationOriginal(deviceChanged = false) {
-  await closeAurotroneStateDatabaseAsync();
-  const shared = resolveAurotroneStateSqlitePath(env);
+  await closeMaxStateDatabaseAsync();
+  const shared = resolveMaxStateSqlitePath(env);
   const source = deviceChanged ? path.join(stateDir, "destination.sqlite") : shared;
   if (deviceChanged) {
     using database = new DatabaseSync(source);
@@ -262,7 +262,7 @@ function interruptDisposal(
   return claimPath;
 }
 async function cleanUp() {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const report = await retireSessionSqliteRecovery({
     env,
     preview: await inspectSessionSqliteRecovery({ cfg: {}, env }),
@@ -382,10 +382,10 @@ it.each([true, false])(
       expect(output.run.steps).toContainEqual(warning("injected retirement failure"));
     } else {
       const printed = vi.mocked(defaultRuntime.log).mock.calls.flat().join("\n");
-      expect(printed).toContain("✅ Aurotrone updated.");
+      expect(printed).toContain("✅ Max updated.");
       expect(printed).toContain("injected retirement failure");
       expect(printed).toContain("The update outcome is unchanged and the next update retries");
-      expect(printed).toContain("aurotrone update cleanup --dry-run");
+      expect(printed).toContain("max update cleanup --dry-run");
     }
     expect(getUpdateRun(second, { env })?.steps).toContainEqual(
       warning("injected retirement failure"),
@@ -404,7 +404,7 @@ it("runs retirement in the owning Gateway worker while retaining pending recover
   }
   const runtime = { root: stateDir, nodePath: process.execPath, version: "1.0.0", buildId: null };
   createRetainedUpdateRecovery({ runId: pending, from: runtime, to: runtime }, { env });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const lock = await acquireGatewayLock({ env, role: "gateway", allowInTests: true });
   expect(lock).toBeTruthy();
   const lstat = fs.lstatSync;
@@ -449,7 +449,7 @@ it("allows its current Gateway owner to mutate a recovery destination during ret
       .all();
   }
   const { runId } = capturedRun(now, "succeeded");
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const owner = acquireCurrentGateway();
   let mutated = false;
   try {
@@ -493,7 +493,7 @@ it("keeps retiring when its current Gateway owner writes during a destination ch
     .filter((move) => move.artifact?.classification !== "protected")
     .map((move) => move.archivePath);
   const { runId } = capturedRun(now, "succeeded");
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const owner = acquireCurrentGateway();
   const lstat = fs.lstatSync;
   let writes = 0;
@@ -521,7 +521,7 @@ it("stops owned retirement when its recovery destination file is replaced", asyn
   const fixture = await recoveryFixture();
   const originals = originalBytes(fixture, "retirable");
   const { runId } = capturedRun(now, "succeeded");
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const owner = acquireCurrentGateway();
   let replaced = false;
   try {
@@ -561,7 +561,7 @@ it.each(["before-first-effect", "claim-publication", "first-unlink"] as const)(
     const originals = originalBytes(fixture, "retirable");
     expect(originals.size).toBe(2);
     const { runId, directory: current } = capturedRun(now, "succeeded");
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const originalOwner = acquireCurrentGateway();
     let successor: ReturnType<typeof acquireCurrentGateway> | undefined;
     const moves = () =>
@@ -624,8 +624,8 @@ it("does not retire artifacts when another process owns live state", async () =>
   const { directory: original } = capturedRun(now - 120_000, "succeeded");
   const second = start(now);
   finishUpdateRun(second, { status: "succeeded" }, { env });
-  await closeAurotroneStateDatabaseAsync();
-  const owner = acquireGatewayStateOwner({ databasePath: resolveAurotroneStateSqlitePath(env) });
+  await closeMaxStateDatabaseAsync();
+  const owner = acquireGatewayStateOwner({ databasePath: resolveMaxStateSqlitePath(env) });
   const lockPath = owner.path;
   owner.release();
   const child = spawn(
@@ -634,7 +634,7 @@ it("does not retire artifacts when another process owns live state", async () =>
       "--input-type=module",
       "--eval",
       `
-    import { acquireFileLockSync } from "@aurotrone/fs-safe/file-lock";
+    import { acquireFileLockSync } from "@max/fs-safe/file-lock";
     const pathname = process.argv[1];
     const lock = acquireFileLockSync(pathname, { lockPath: pathname, retry: { retries: 0 },
       payload: () => ({ pid: process.pid, createdAt: new Date().toISOString(), configPath: "synthetic", role: "gateway", processNamespace: ${JSON.stringify(readGatewayLockProcessNamespace())} }) });
@@ -794,7 +794,7 @@ it("keeps Gateway completion warnings visible when cleanup diagnostics cannot be
   const manifests = resolveSessionSqliteMigrationRunsDir(env);
   fs.mkdirSync(manifests, { recursive: true });
   fs.writeFileSync(path.join(manifests, "unreadable.json"), "invalid recovery metadata");
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const lock = await acquireGatewayLock({ env, role: "gateway", allowInTests: true });
   expect(lock).toBeTruthy();
   using recordFailure = vi.spyOn(updateRunWrites, "recordUpdateRunStepAsync");
@@ -888,7 +888,7 @@ it.each([false, true])(
       clock.mockReturnValue(now + 30_000);
       verifyHealthy(runId);
     }
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const lock = await acquireGatewayLock({ env, role: "gateway", allowInTests: true });
     expect(lock).toBeTruthy();
     using receiptWrite = vi.spyOn(updateRunWrites, "recordUpdateRunStepAsync");

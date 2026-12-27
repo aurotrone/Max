@@ -9,9 +9,9 @@ import {
   getUpdateRun,
 } from "../infra/update-run-ledger.js";
 import { defaultRuntime } from "../runtime.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
 import { runCliProcessChild } from "./cli-process-child.test-helpers.js";
 import { finishUpdateRun, recordUpdateRunDiagnostic } from "./daemon-cli.js";
@@ -22,17 +22,17 @@ const handoffFailure = { status: "failed", reason: "managed-service-handoff-fail
 const fail = (reason: string) => ({ status: "failed" as const, reason });
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
 function fixture() {
-  const stateDir = tempDirs.make("aurotrone-daemon-ledger-");
+  const stateDir = tempDirs.make("max-daemon-ledger-");
   const env = {
     HOME: stateDir,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-    AUROTRONE_WORKSPACE_DIR: path.join(stateDir, "workspace"),
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+    MAX_WORKSPACE_DIR: path.join(stateDir, "workspace"),
   };
   const options = { env };
   const run = createUpdateRun({ trigger: "cli", target: { kind: "git" } }, options);
@@ -130,10 +130,10 @@ it.each(["terminal", "captured"] as const)(
     const error = vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
     const captured = await finishUpdateRun(run.runId, fail("helper-first-failure"), options);
     expect(getUpdateRun(run.runId, options)?.status).toBe("failed");
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     {
-      using database = new DatabaseSync(resolveAurotroneStateSqlitePath(options.env));
-      database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
+      using database = new DatabaseSync(resolveMaxStateSqlitePath(options.env));
+      database.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1}`);
     }
     expect(() => getUpdateRun(run.runId, options)).toThrow(/newer schema/);
     await printResult(

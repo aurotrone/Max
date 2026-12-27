@@ -4,26 +4,26 @@ import { afterEach, expect, it } from "vitest";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runDoctorConfigPreflight } from "./doctor-config-preflight.js";
 import { useDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import { runStartupConfigPreflight } from "./startup-config-preflight.js";
 
 const withHome = useDoctorConfigPreflightHome();
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 it.each(["doctor", "startup", "rejected-startup"] as const)(
   "releases external Doctor source captures after %s finishes",
   async (operation) => {
     await withHome(async (home) => {
-      await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+      await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
         const pluginId = "capture-fixture";
         const pluginDir = path.join(home, "plugin");
         const marker = path.join(home, "loaded-captures");
         await fs.mkdir(pluginDir);
         await fs.writeFile(path.join(pluginDir, "index.cjs"), "exports.register = () => {};\n");
-        await writeFixtureJson(path.join(pluginDir, "aurotrone.plugin.json"), {
+        await writeFixtureJson(path.join(pluginDir, "max.plugin.json"), {
           id: pluginId,
           doctorContract: { configRepair: true },
           configSchema: { type: "object", additionalProperties: false },
@@ -50,7 +50,7 @@ exports.legacyConfigRules = [{
           },
           meta: { migrations: { webhookListeners: true as const } },
         };
-        await writeFixtureJson(path.join(home, ".aurotrone", "aurotrone.json"), config);
+        await writeFixtureJson(path.join(home, ".max", "max.json"), config);
         await seedInstalledPluginIndex({}, { config });
 
         const captures = async () => (await fs.readFile(marker, "utf8")).trim().split("\n");

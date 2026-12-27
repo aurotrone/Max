@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { writeMigrationReport } from "../plugin-sdk/migration-runtime.js";
 import { summarizeMigrationItems } from "../plugin-sdk/migration.js";
@@ -38,7 +38,7 @@ export function assertDeferredMigrationApplyContract(
 }
 
 function deferredRetryInstruction(providerId: string): string {
-  return `Some post-promotion migration activation steps are still pending. Retry only those steps with aurotrone onboard --flow import --import-from ${providerId}.`;
+  return `Some post-promotion migration activation steps are still pending. Retry only those steps with max onboard --flow import --import-from ${providerId}.`;
 }
 
 function deferredMigrationFailure(plan: MigrationPlan, error: unknown): MigrationApplyResult {
@@ -136,7 +136,7 @@ function hasPendingDeferredMigrationItems(
 }
 
 async function createPromotionConfigRuntime(
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): Promise<MigrationConfigRuntime> {
   const { mutateConfigFile } = await import("../config/mutate.js");
   let currentConfig = structuredClone(config);
@@ -153,7 +153,7 @@ async function createPromotionConfigRuntime(
 export async function finalizeSetupMigrationPromotion(params: {
   provider: MigrationProviderPlugin;
   resume: SetupMigrationPromotionResume;
-  config: AurotroneConfig;
+  config: MaxConfig;
   stateDir: string;
   logger: MigrationProviderContext["logger"];
   prompter: WizardPrompter;

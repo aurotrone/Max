@@ -1,12 +1,12 @@
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { loadOpenRouterModelCapabilities } from "../agents/embedded-agent-runner/openrouter-model-capabilities.js";
 import { createTestCheckpoint, createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { createGatewayMetadataCloseFixture } from "./server-close.metadata.test-support.js";
 
 it("joins an accepted catalog refresh across the close prelude before plugin-state retirement", async ({
@@ -22,7 +22,7 @@ it("joins an accepted catalog refresh across the close prelude before plugin-sta
     const port = await fixture.reservePort();
     const server = await fixture.start(port);
     const kernel = expectDefined(fixture.kernels.get(port), "Gateway kernel");
-    const database = openAurotroneStateDatabase({ env: fixture.state.env }).db;
+    const database = openMaxStateDatabase({ env: fixture.state.env }).db;
     vi.stubGlobal("fetch", async () => {
       await responseGate.hold();
       return Response.json({ data: [{ id: "synthetic/close-proof", name: "Close proof" }] });
@@ -48,7 +48,7 @@ it("joins an accepted catalog refresh across the close prelude before plugin-sta
     responseGate.release();
     await withinTest(Promise.all([loading, closing]), signal);
     expect(database.isOpen).toBe(false);
-    const persisted = new DatabaseSync(resolveAurotroneStateSqlitePath(fixture.state.env), {
+    const persisted = new DatabaseSync(resolveMaxStateSqlitePath(fixture.state.env), {
       readOnly: true,
     });
     try {

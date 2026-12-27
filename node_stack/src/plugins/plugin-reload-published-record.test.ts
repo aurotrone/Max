@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { expect, it } from "vitest";
 import { collectPluginReloadTargets } from "../cli/update-cli/update-command-plugin-records.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolvePluginArtifactDeclaredSurface } from "./capability-artifact.js";
 import { computeDeclaredSurfaceHash } from "./declared-surface-hash.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "./installed-plugin-index-records.js";
@@ -13,8 +13,8 @@ import { seedInstalledPluginIndex } from "./test-helpers/installed-plugin-index.
 it.each([false, true])(
   "reloads only its own published npm record (outside change: %s)",
   async (outsideChange) => {
-    await withAurotroneTestState(
-      { label: "reload-published-record", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+    await withMaxTestState(
+      { label: "reload-published-record", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const pluginId = "reload-published-record";
         const root = state.path("plugin");

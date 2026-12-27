@@ -1,6 +1,6 @@
-import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
-import type { AurotroneConfig, WizardPrompter } from "aurotrone/plugin-sdk/core";
-import { patchTopLevelChannelConfigSection } from "aurotrone/plugin-sdk/setup";
+import { defineChannelSetupContract } from "max/plugin-sdk/channel-setup";
+import type { MaxConfig, WizardPrompter } from "max/plugin-sdk/core";
+import { patchTopLevelChannelConfigSection } from "max/plugin-sdk/setup";
 import { fingerprint } from "../protocol/index.js";
 import {
   OpenAiOAuthProfileIdSchema,
@@ -31,7 +31,7 @@ const reefSetupAdapter = {
     cfg,
     input,
   }: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId: string;
     input: Record<string, unknown>;
   }) => patchTopLevelChannelConfigSection({ cfg, channel: "reef", patch: input }),
@@ -44,7 +44,7 @@ export const reefSetupContract = defineChannelSetupContract({
 
 export const reefSetupWizard = {
   channel: "reef",
-  getStatus: async ({ cfg }: { cfg: AurotroneConfig }) => {
+  getStatus: async ({ cfg }: { cfg: MaxConfig }) => {
     const raw = cfg.channels?.reef as unknown;
     const parsed = ReefChannelConfigSchema.safeParse(raw ?? {});
     const configured =
@@ -55,13 +55,13 @@ export const reefSetupWizard = {
       statusLines: [configured ? `Reef @${parsed.data.handle}` : "Reef not configured"],
     };
   },
-  configure: async ({ cfg }: { cfg: AurotroneConfig }) => ({ cfg }),
+  configure: async ({ cfg }: { cfg: MaxConfig }) => ({ cfg }),
   configureInteractive: async ({
     cfg,
     prompter,
     options,
   }: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     prompter: Prompt;
     options?: { beforePersistentEffect?: () => Promise<void> };
   }) => {
@@ -116,7 +116,7 @@ export const reefSetupWizard = {
     const identity = await loadReefIdentityBinding(runtime);
     if (identity && (identity.handle !== handle || identity.relayUrl !== relayUrl)) {
       throw new Error(
-        `This Aurotrone state already holds the Reef identity @${identity.handle} on ${identity.relayUrl}. Re-register the same handle and relay.`,
+        `This Max state already holds the Reef identity @${identity.handle} on ${identity.relayUrl}. Re-register the same handle and relay.`,
       );
     }
     const configuredStateDir = (cfg.channels?.reef as { stateDir?: unknown } | undefined)?.stateDir;
@@ -198,7 +198,7 @@ export const reefSetupWizard = {
             options: [
               {
                 value: "oauth" as const,
-                label: "Existing Aurotrone OAuth profile",
+                label: "Existing Max OAuth profile",
                 hint: "Uses host-managed OAuth without exposing tokens to Reef",
               },
               { value: "api-key" as const, label: "API key environment variable" },
@@ -253,7 +253,7 @@ export const reefSetupWizard = {
       fingerprint(keys.signing.publicKey, keys.encryption.publicKey),
       "Reef safety fingerprint — share out of band",
     );
-    const nextConfig = { ...cfg, channels: { ...cfg.channels, reef } } as AurotroneConfig;
+    const nextConfig = { ...cfg, channels: { ...cfg.channels, reef } } as MaxConfig;
     return {
       cfg:
         authMode === "oauth"
@@ -265,18 +265,18 @@ export const reefSetupWizard = {
 };
 
 async function confirmReefOAuthAgentRuntime(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   pinnedModel: string;
   prompter: Prompt;
   runtime: ReturnType<typeof getReefRuntime>;
 }): Promise<boolean> {
-  const { resolveSessionAgentIdStrict } = await import("aurotrone/plugin-sdk/agent-scope-runtime");
+  const { resolveSessionAgentIdStrict } = await import("max/plugin-sdk/agent-scope-runtime");
   const agentId = resolveSessionAgentIdStrict({
     config: params.cfg,
     agentId: params.cfg.agents?.defaults?.systemAgent?.agentId,
   });
   const modelRef = `openai/${params.pinnedModel}`;
-  const resolveRuntimeId = (config: AurotroneConfig) =>
+  const resolveRuntimeId = (config: MaxConfig) =>
     params.runtime.modelConfig
       .resolveModelRuntimePolicy({
         config,
@@ -312,10 +312,10 @@ async function confirmReefOAuthAgentRuntime(params: {
 }
 
 function authorizeReefOAuthGuardModel(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   pinnedModel: string,
   configureSharedRuntime: boolean,
-): AurotroneConfig {
+): MaxConfig {
   const modelRef = `openai/${pinnedModel}`;
   const entry = cfg.plugins?.entries?.reef ?? {};
   const llm = entry.llm ?? {};

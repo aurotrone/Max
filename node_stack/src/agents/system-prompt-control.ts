@@ -1,40 +1,40 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import {
   hasNativeApprovalPromptRuntimeCapability,
   isKnownNativeApprovalPromptChannel,
 } from "../channels/plugins/native-approval-prompt.js";
 
-export function buildAurotroneControlSection({
-  hasAurotrone,
+export function buildMaxControlSection({
+  hasMax,
   hasGateway,
   hasExec,
   hasInteractiveChannel = true,
   restartCommandsEnabled,
   setupIssue,
 }: {
-  hasAurotrone: boolean;
+  hasMax: boolean;
   hasGateway: boolean;
   hasExec: boolean;
   hasInteractiveChannel?: boolean;
   restartCommandsEnabled: boolean;
   setupIssue?: string;
 }): string[] {
-  if (!hasAurotrone && !hasGateway && !setupIssue && !hasInteractiveChannel) {
+  if (!hasMax && !hasGateway && !setupIssue && !hasInteractiveChannel) {
     return [];
   }
   return [
-    "## Aurotrone Control",
+    "## Max Control",
     setupIssue
       ? setupIssue
-      : hasAurotrone
-        ? "This Gateway's config writes, channels, plugins, agents, and models/providers go through `aurotrone`."
+      : hasMax
+        ? "This Gateway's config writes, channels, plugins, agents, and models/providers go through `max`."
         : hasGateway
-          ? "Read config with `gateway` (`config.get|config.schema.lookup`); config writes require `aurotrone`."
+          ? "Read config with `gateway` (`config.get|config.schema.lookup`); config writes require `max`."
           : "",
-    "Config recovery: when broken config or a missing setup tool blocks a requested local repair, repair it with the file and exec access you have. Prefer `aurotrone config`; otherwise save a rollback copy, repair narrowly, validate, and read back. Approvals, read-only config, containment, disabled tools, and access policies still apply.",
-    ...(!hasAurotrone || setupIssue
+    "Config recovery: when broken config or a missing setup tool blocks a requested local repair, repair it with the file and exec access you have. Prefer `max config`; otherwise save a rollback copy, repair narrowly, validate, and read back. Approvals, read-only config, containment, disabled tools, and access policies still apply.",
+    ...(!hasMax || setupIssue
       ? [
-          "The `/aurotrone` rescue command runs supported commands only, so do not send users to it with free-form setup or tool-enable requests.",
+          "The `/max` rescue command runs supported commands only, so do not send users to it with free-form setup or tool-enable requests.",
         ]
       : []),
     [
@@ -48,7 +48,7 @@ export function buildAurotroneControlSection({
       .filter(Boolean)
       .join(" "),
     hasExec
-      ? "Remote hosts: verify the target is not this Gateway. Use exec or SSH under normal approvals. `aurotrone` only targets this Gateway, and its setup state never blocks remote work."
+      ? "Remote hosts: verify the target is not this Gateway. Use exec or SSH under normal approvals. `max` only targets this Gateway, and its setup state never blocks remote work."
       : "",
     "",
   ];

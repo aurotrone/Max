@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { replaceAuthProfileAuthorization } from "./authorization-lifetime.js";
 import { normalizeAuthProfileCredential } from "./credential-normalize.js";
 import { readAuthProfileDatabaseIdentityAsync } from "./file-state.js";
@@ -36,7 +36,7 @@ import { resetAuthProfileFailureState } from "./usage-state.js";
 
 function resolveAuthProfileWriteEnv(params: { stateDir?: string }): NodeJS.ProcessEnv {
   return params.stateDir
-    ? { ...process.env, AUROTRONE_STATE_DIR: params.stateDir }
+    ? { ...process.env, MAX_STATE_DIR: params.stateDir }
     : (getScopedAuthProfileEnv() ?? process.env);
 }
 
@@ -65,7 +65,7 @@ async function loadAuthProfileWriteAuthorities(
       : [agentDir, resolveRuntimeAuthProfileAgentDir(agentDir) ?? agentDir];
   const paths = [
     ...new Set([
-      resolveAurotroneStateSqlitePath(env),
+      resolveMaxStateSqlitePath(env),
       resolveAuthProfileDatabasePath(resolveSharedMainAuthAgentDir(env)),
       ...readDirs.map((dir) => resolveAuthProfileDatabasePath(dir)),
     ]),
@@ -87,7 +87,7 @@ async function loadAuthProfileWriteAuthorities(
         ? resolveAuthProfileDatabasePath(dir)
         : resolveSharedAuthStorePath(env);
       const reader =
-        !dir && databasePath === resolveAurotroneStateSqlitePath(env)
+        !dir && databasePath === resolveMaxStateSqlitePath(env)
           ? undefined
           : await prepareAgentAuthProfileRowsRead({
               databasePath,
@@ -96,7 +96,7 @@ async function loadAuthProfileWriteAuthorities(
       try {
         const rows = reader
           ? await reader.read()
-          : await readSharedAuthProfileRows(captureAurotroneStateWorkerContext({ env }));
+          : await readSharedAuthProfileRows(captureMaxStateWorkerContext({ env }));
         return mergePersistedAuthProfileState(
           rows.store.status === "readable" ? rows.store.raw : null,
           () => (rows.state.status === "readable" ? rows.state.raw : null),

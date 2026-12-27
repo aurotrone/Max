@@ -8,25 +8,25 @@ export COREPACK_HOME="${COREPACK_HOME:-$XDG_CACHE_HOME/node/corepack}"
 export NPM_CONFIG_CACHE="${NPM_CONFIG_CACHE:-$XDG_CACHE_HOME/npm}"
 export npm_config_cache="$NPM_CONFIG_CACHE"
 
-aurotrone_live_stage_workspace() {
+max_live_stage_workspace() {
   local dest_dir="${1:?destination directory required}"
-  aurotrone_live_stage_source_tree "$dest_dir"
-  aurotrone_live_stage_node_modules "$dest_dir"
-  aurotrone_live_link_runtime_tree "$dest_dir"
-  aurotrone_live_stage_state_dir "$dest_dir/.aurotrone-state"
-  aurotrone_live_prepare_staged_config
+  max_live_stage_source_tree "$dest_dir"
+  max_live_stage_node_modules "$dest_dir"
+  max_live_link_runtime_tree "$dest_dir"
+  max_live_stage_state_dir "$dest_dir/.max-state"
+  max_live_prepare_staged_config
 }
 
-aurotrone_live_stage_mounted_auth() {
-  if [ "${AUROTRONE_DOCKER_AUTH_PRESTAGED:-0}" = "1" ]; then
+max_live_stage_mounted_auth() {
+  if [ "${MAX_DOCKER_AUTH_PRESTAGED:-0}" = "1" ]; then
     return 0
   fi
 
   local auth_path
   local auth_dirs=()
   local auth_files=()
-  IFS=',' read -r -a auth_dirs <<<"${AUROTRONE_DOCKER_AUTH_DIRS_RESOLVED:-}"
-  IFS=',' read -r -a auth_files <<<"${AUROTRONE_DOCKER_AUTH_FILES_RESOLVED:-}"
+  IFS=',' read -r -a auth_dirs <<<"${MAX_DOCKER_AUTH_DIRS_RESOLVED:-}"
+  IFS=',' read -r -a auth_files <<<"${MAX_DOCKER_AUTH_FILES_RESOLVED:-}"
   if ((${#auth_dirs[@]} > 0)); then
     for auth_path in "${auth_dirs[@]}"; do
       [ -n "$auth_path" ] || continue
@@ -49,7 +49,7 @@ aurotrone_live_stage_mounted_auth() {
   fi
 }
 
-aurotrone_live_stage_gemini_auth() {
+max_live_stage_gemini_auth() {
   local auth_type="gemini-api-key"
   if [ -z "${GEMINI_API_KEY:-}" ]; then
     [ -n "${GOOGLE_API_KEY:-}" ] || return 0
@@ -79,7 +79,7 @@ NODE
   echo "Using Gemini CLI auth type $auth_type"
 }
 
-aurotrone_live_run_setup_command() {
+max_live_run_setup_command() {
   local timeout_seconds="${1:?setup timeout seconds required}"
   local label="${2:?setup label required}"
   shift 2
@@ -100,7 +100,7 @@ aurotrone_live_run_setup_command() {
   fi
 }
 
-aurotrone_live_prepare_cli_backend() {
+max_live_prepare_cli_backend() {
   local command_path="${1:?CLI command required}"
   local package="${2:-}"
   local timeout_seconds="${3:?setup timeout required}"
@@ -109,7 +109,7 @@ aurotrone_live_prepare_cli_backend() {
     @*/*@* | [!@]*@*) pinned=1 ;;
   esac
   if [[ -n "$package" ]] && { [[ ! -x "$(command -v "$command_path" || true)" ]] || ((pinned)); }; then
-    aurotrone_live_run_setup_command "$timeout_seconds" "live CLI backend setup" npm install -g "$package" || return $?
+    max_live_run_setup_command "$timeout_seconds" "live CLI backend setup" npm install -g "$package" || return $?
   fi
   if [[ ! -x "$(command -v "$command_path" || true)" ]]; then
     echo "ERROR: CLI backend executable was not provisioned: $command_path (package=${package:-none})." >&2
@@ -117,14 +117,14 @@ aurotrone_live_prepare_cli_backend() {
   fi
 }
 
-aurotrone_live_prepare_cli_backend_docker_packages() {
+max_live_prepare_cli_backend_docker_packages() {
   local requested_providers="${1:-}"
   local requested_models="${2:-}"
   local metadata_json
 
   metadata_json="$(
-    AUROTRONE_REQUESTED_PROVIDERS="$requested_providers" \
-      AUROTRONE_REQUESTED_MODELS="$requested_models" \
+    MAX_REQUESTED_PROVIDERS="$requested_providers" \
+      MAX_REQUESTED_MODELS="$requested_models" \
       node --import tsx --input-type=module <<'NODE'
 import { pathToFileURL } from "node:url";
 import path from "node:path";
@@ -147,8 +147,8 @@ if (!Object.prototype.hasOwnProperty.call(metadata, "resolveCliBackendDockerPack
   }
   const splitCsv = (value) => (value ?? "").split(",").map((part) => part.trim()).filter(Boolean);
   const packages = await metadata.resolveCliBackendDockerPackages(
-    splitCsv(process.env.AUROTRONE_REQUESTED_PROVIDERS),
-    splitCsv(process.env.AUROTRONE_REQUESTED_MODELS),
+    splitCsv(process.env.MAX_REQUESTED_PROVIDERS),
+    splitCsv(process.env.MAX_REQUESTED_MODELS),
   );
   if (!Array.isArray(packages)) {
     throw new Error("resolveCliBackendDockerPackages must return an array");
@@ -201,12 +201,12 @@ NODE
   )" || return $?
   while IFS= read -r npm_package; do
     [[ -n "$npm_package" ]] || continue
-    aurotrone_live_run_setup_command 180 "live CLI backend setup" npm install -g "$npm_package" ||
+    max_live_run_setup_command 180 "live CLI backend setup" npm install -g "$npm_package" ||
       return $?
   done <<<"$packages"
 }
 
-aurotrone_live_resolve_unique_staged_file() {
+max_live_resolve_unique_staged_file() {
   local root_dir="${1:?staged root required}"
   local basename="${2:?staged file basename required}"
   if [[ ! -d "$root_dir" ]]; then
@@ -240,7 +240,7 @@ aurotrone_live_resolve_unique_staged_file() {
   printf '%s\n' "${match#"$root_dir"/}"
 }
 
-aurotrone_live_run_staged_script() {
+max_live_run_staged_script() {
   local stem="${1:?staged script stem required}"
   shift
 
@@ -254,16 +254,16 @@ aurotrone_live_run_staged_script() {
     node "${stem}.mjs" "$@"
     return
   fi
-  echo "staged Aurotrone script entrypoint not found: ${stem}.{mts,mjs}" >&2
+  echo "staged Max script entrypoint not found: ${stem}.{mts,mjs}" >&2
   return 1
 }
 
-aurotrone_live_stage_source_tree() {
+max_live_stage_source_tree() {
   local dest_dir="${1:?destination directory required}"
-  local stage_mode="${AUROTRONE_LIVE_DOCKER_SOURCE_STAGE_MODE:-copy}"
+  local stage_mode="${MAX_LIVE_DOCKER_SOURCE_STAGE_MODE:-copy}"
 
   if [ "$stage_mode" = "symlink" ]; then
-    echo "AUROTRONE_LIVE_DOCKER_SOURCE_STAGE_MODE=symlink is disabled; using copy staging." >&2
+    echo "MAX_LIVE_DOCKER_SOURCE_STAGE_MODE=symlink is disabled; using copy staging." >&2
   fi
 
   set +e
@@ -280,7 +280,7 @@ aurotrone_live_stage_source_tree() {
     --exclude=.tmp \
     --exclude=.tmp-precommit-venv \
     --exclude=.worktrees \
-    --exclude=__aurotrone_vitest__ \
+    --exclude=__max_vitest__ \
     --exclude=relay.sock \
     --exclude='*.sock' \
     --exclude='*/*.sock' \
@@ -296,11 +296,11 @@ aurotrone_live_stage_source_tree() {
     return "$status"
   fi
 
-  local scripts_dir="${AUROTRONE_LIVE_DOCKER_SCRIPTS_DIR:-/src/scripts}"
+  local scripts_dir="${MAX_LIVE_DOCKER_SCRIPTS_DIR:-/src/scripts}"
   node "$scripts_dir/live-docker-stage-private-sdk-exports.mjs" "$dest_dir"
 }
 
-aurotrone_live_link_runtime_tree() {
+max_live_link_runtime_tree() {
   local dest_dir="${1:?destination directory required}"
 
   if [ ! -e "$dest_dir/node_modules" ]; then
@@ -308,16 +308,16 @@ aurotrone_live_link_runtime_tree() {
   fi
   ln -s /app/dist "$dest_dir/dist"
   if [ -d /app/dist-runtime/extensions ]; then
-    export AUROTRONE_BUNDLED_PLUGINS_DIR=/app/dist-runtime/extensions
+    export MAX_BUNDLED_PLUGINS_DIR=/app/dist-runtime/extensions
   elif [ -d /app/dist/extensions ]; then
-    export AUROTRONE_BUNDLED_PLUGINS_DIR=/app/dist/extensions
+    export MAX_BUNDLED_PLUGINS_DIR=/app/dist/extensions
   fi
   if [ -f "$dest_dir/scripts/prepare-protocol-validators.mjs" ]; then
     node "$dest_dir/scripts/prepare-protocol-validators.mjs"
   fi
 }
 
-aurotrone_live_stage_node_modules() {
+max_live_stage_node_modules() {
   local dest_dir="${1:?destination directory required}"
   local target_dir="$dest_dir/node_modules"
 
@@ -338,9 +338,9 @@ aurotrone_live_stage_node_modules() {
   mkdir -p "$target_dir/.vite-temp"
 }
 
-aurotrone_live_scrub_staged_plugin_index() {
+max_live_scrub_staged_plugin_index() {
   local dest_dir="${1:?destination directory required}"
-  local db_path="$dest_dir/state/aurotrone.sqlite"
+  local db_path="$dest_dir/state/max.sqlite"
 
   if [ ! -f "$db_path" ]; then
     return 0
@@ -368,9 +368,9 @@ try {
 NODE
 }
 
-aurotrone_live_stage_state_dir() {
+max_live_stage_state_dir() {
   local dest_dir="${1:?destination directory required}"
-  local source_dir="${HOME}/.aurotrone"
+  local source_dir="${HOME}/.max"
 
   mkdir -p "$dest_dir"
   if [ -d "$source_dir" ]; then
@@ -396,22 +396,22 @@ aurotrone_live_stage_state_dir() {
       return "$status"
     fi
     chmod -R u+rwX "$dest_dir" || true
-    aurotrone_live_scrub_staged_plugin_index "$dest_dir"
+    max_live_scrub_staged_plugin_index "$dest_dir"
     if [ -d "$source_dir/workspace" ] && [ ! -e "$dest_dir/workspace" ]; then
       ln -s "$source_dir/workspace" "$dest_dir/workspace"
     fi
   fi
 
-  export AUROTRONE_STATE_DIR="$dest_dir"
-  export AUROTRONE_CONFIG_PATH="$dest_dir/aurotrone.json"
+  export MAX_STATE_DIR="$dest_dir"
+  export MAX_CONFIG_PATH="$dest_dir/max.json"
 }
 
-aurotrone_live_prepare_staged_config() {
-  if [ ! -f "${AUROTRONE_CONFIG_PATH:-}" ]; then
+max_live_prepare_staged_config() {
+  if [ ! -f "${MAX_CONFIG_PATH:-}" ]; then
     return 0
   fi
 
-  local scripts_dir="${AUROTRONE_LIVE_DOCKER_SCRIPTS_DIR:-/src/scripts}"
+  local scripts_dir="${MAX_LIVE_DOCKER_SCRIPTS_DIR:-/src/scripts}"
   (
     cd /app
     node --import tsx "$scripts_dir/live-docker-normalize-config.ts"

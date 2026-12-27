@@ -22,7 +22,7 @@ import {
   attachRuntimeConfigWriteApplication,
   createRuntimeConfigWriteApplication,
 } from "../config/runtime-write-application.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildGatewayReloadPlan } from "../gateway/config-reload-plan.js";
 import {
   closeTestConfigReloaders,
@@ -72,15 +72,15 @@ beforeEach(() => {
   resetInboundDedupe();
 });
 
-function config(enabled: boolean): AurotroneConfig {
+function config(enabled: boolean): MaxConfig {
   return { hooks: { internal: { entries: { "session-memory": { enabled } } } } };
 }
 
-function ownerInput(cfg: AurotroneConfig) {
+function ownerInput(cfg: MaxConfig) {
   return { config: cfg, agentId: "default", agentDir: fixture.state.agentDir("default") };
 }
 
-async function publish(cfg: AurotroneConfig) {
+async function publish(cfg: MaxConfig) {
   await refreshPreparedModelRuntimeSnapshots(cfg, {
     gatewayLifecycle: true,
     catalogMode: "static",
@@ -98,7 +98,7 @@ function prepareEffects({ prepareConfigEffects }: Parameters<PluginReload>[0]) {
   return prepareConfigEffects({ pluginIds: new Set(["synthetic"]), channels: new Set() });
 }
 
-function commitConfig({ commitRuntime }: Parameters<PluginReload>[0], cfg: AurotroneConfig) {
+function commitConfig({ commitRuntime }: Parameters<PluginReload>[0], cfg: MaxConfig) {
   return commitRuntime({ publish: () => setRuntimeConfigSnapshot(cfg, cfg) });
 }
 
@@ -174,8 +174,8 @@ describe("Gateway plugin reload run admission", () => {
       const instance = new PluginInstance(record.id, { record, registry });
       const read = instance.wrap(() => "current provider facts");
       mocks.loadAgentRuntimePluginRegistryHandle.mockReturnValue(registry);
-      const retained: AurotroneConfig = {};
-      const committed: AurotroneConfig = {
+      const retained: MaxConfig = {};
+      const committed: MaxConfig = {
         auth: { profiles: { [`${provider}:manual`]: { provider, mode: "api_key" } } },
       };
       mocks.authStorage.getAll.mockReturnValue({
@@ -244,7 +244,7 @@ describe("Gateway plugin reload run admission", () => {
     mocks.configuredAgentIds = ["default", "held"];
     const heldWorkspace = fixture.state.path("held-workspace");
     mocks.configuredWorkspaces.set("held", heldWorkspace);
-    const modelConfig = (id: string): AurotroneConfig => ({
+    const modelConfig = (id: string): MaxConfig => ({
       agents: { defaults: { model: `custom/${id}` } },
       models: {
         providers: {
@@ -281,7 +281,7 @@ describe("Gateway plugin reload run admission", () => {
     let oldSettled = false;
     mocks.prepareStaticCatalog.mockImplementation(async (rawOptions) => {
       const options = rawOptions as {
-        config: AurotroneConfig;
+        config: MaxConfig;
         workspaceDir?: string;
         signal?: AbortSignal;
       };
@@ -307,7 +307,7 @@ describe("Gateway plugin reload run admission", () => {
       }
       return { entries: [] };
     });
-    const publications: Array<{ config: AurotroneConfig; models: string[] }> = [];
+    const publications: Array<{ config: MaxConfig; models: string[] }> = [];
     const unregister = observePublication(({ phase }) => {
       if (phase !== "published") {
         return;
@@ -557,8 +557,8 @@ it.each([
 describe("retained config and committed model publication", () => {
   it.each<{
     name: string;
-    retained: AurotroneConfig;
-    committed: AurotroneConfig;
+    retained: MaxConfig;
+    committed: MaxConfig;
     changedPath: string;
     rebuild: boolean;
     addedAgentId?: string;
@@ -645,8 +645,8 @@ describe("retained config and committed model publication", () => {
   });
 
   it("reads the atomic replacement catalog while a model config reload is pending", async () => {
-    const retained: AurotroneConfig = { agents: { defaults: { model: "custom/before" } } };
-    const committed: AurotroneConfig = { agents: { defaults: { model: "custom/after" } } };
+    const retained: MaxConfig = { agents: { defaults: { model: "custom/before" } } };
+    const committed: MaxConfig = { agents: { defaults: { model: "custom/after" } } };
     await publish(retained);
     const entered = createDeferred();
     const release = createDeferred();
@@ -807,7 +807,7 @@ it.for(["config write", "plugins.reload"] as const)(
     const events: string[] = [];
     const restart = createDeferred();
     const cleanups: Array<() => Promise<void>> = [];
-    const initialConfig: AurotroneConfig = {
+    const initialConfig: MaxConfig = {
       plugins: { allow: ["first", "sibling"], entries: { first: { config: { revision: 0 } } } },
     };
     const metadataSnapshot = createPluginMetadataSnapshotFixture({

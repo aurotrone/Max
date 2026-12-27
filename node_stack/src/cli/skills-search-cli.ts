@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { Command } from "commander";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import {

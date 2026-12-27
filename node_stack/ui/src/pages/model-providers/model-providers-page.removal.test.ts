@@ -24,7 +24,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function removalHarness(apiKey: unknown = "__AUROTRONE_REDACTED__", withAccount = true) {
+async function removalHarness(apiKey: unknown = "__MAX_REDACTED__", withAccount = true) {
   const harness = createHarness("writer");
   const original = harness.request.getMockImplementation()!;
   let removedAccount = false;
@@ -80,14 +80,14 @@ async function removalHarness(apiKey: unknown = "__AUROTRONE_REDACTED__", withAc
     },
   );
   const restoreDialogs = installDialogPolyfill();
-  const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
+  const toast = document.body.appendChild(document.createElement("max-toast-host"));
   const page = appendPage(harness.context);
   await waitForSolid(() => expect(harness.runtimeConfig.state.configSnapshot?.hash).toBe("before"));
   const row = await expandProvider(page, "openai");
   async function confirm() {
     row.querySelector<HTMLButtonElement>(".provider-row__remove")!.click();
     await waitForSolid(() =>
-      expect(document.body.querySelector("aurotrone-modal-actions button.danger")).not.toBeNull(),
+      expect(document.body.querySelector("max-modal-actions button.danger")).not.toBeNull(),
     );
     const { modal } = await getRenderedModalDialog(document.body);
     const copy = modal.textContent ?? "";
@@ -251,7 +251,7 @@ it.each(["file", "exec"])(
   "does not offer a no-op removal for a %s secret reference alone",
   async (source) => {
     const h = await removalHarness(
-      { source, provider: "vault", id: "__AUROTRONE_REDACTED__" },
+      { source, provider: "vault", id: "__MAX_REDACTED__" },
       false,
     );
     expect(h.row.querySelector(".provider-row__remove")).toBeNull();
@@ -263,7 +263,7 @@ it("names the retained secret reference when saved accounts can be removed", asy
   const h = await removalHarness({
     source: "file",
     provider: "vault",
-    id: "__AUROTRONE_REDACTED__",
+    id: "__MAX_REDACTED__",
   });
   const copy = await h.confirm();
   expect(copy).toContain("Secret references in OpenAI");

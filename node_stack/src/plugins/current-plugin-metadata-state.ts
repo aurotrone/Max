@@ -1,5 +1,5 @@
-import { setCurrentManifestModelIdNormalizationPolicies } from "@aurotrone/model-catalog-core/provider-model-id-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { setCurrentManifestModelIdNormalizationPolicies } from "@max/model-catalog-core/provider-model-id-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   adoptProcessPluginCache,
   getPluginCache,
@@ -19,13 +19,13 @@ export function selectCurrentPluginMetadataCache(cache: PluginCache): void {
 }
 
 export const currentPluginMetadataConfigIdentityCache = {
-  add(config: AurotroneConfig): void {
+  add(config: MaxConfig): void {
     getProcessPluginCache().metadata.current.configIdentities.add(config);
   },
   clear(): void {
     getProcessPluginCache().metadata.current.configIdentities = new WeakSet();
   },
-  has(config: AurotroneConfig): boolean {
+  has(config: MaxConfig): boolean {
     return getProcessPluginCache().metadata.current.configIdentities.has(config);
   },
 };

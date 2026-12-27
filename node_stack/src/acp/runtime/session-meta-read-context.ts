@@ -38,6 +38,6 @@ export async function captureAcpSessionReadContext(params: AcpSessionReadContext
   }
   assertCurrent();
   const env = suppliedEnv ?? captured.env;
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   return { cfg: captured.config, env, databasePath, assertCurrent };
 }

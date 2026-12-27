@@ -46,12 +46,12 @@ describe("sanitizeUserFacingText", () => {
     ],
     [
       "Error: fetch failed",
-      "Couldn't connect to the AI service. Check your connection, then try again. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+      "Couldn't connect to the AI service. Check your connection, then try again. For details, open Settings → Logs in the Max app or run `max logs --follow`.",
     ],
     ["Error: request timed out", "LLM request timed out."],
     [
       "disk full",
-      "Aurotrone could not write local session data because the disk is full. Free some disk space and try again.",
+      "Max could not write local session data because the disk is full. Free some disk space and try again.",
     ],
     [
       'Unexpected event order, got message_start before receiving "message_stop"',
@@ -115,12 +115,12 @@ describe("sanitizeUserFacingText", () => {
     const input = [
       markInboundContextLabel("Conversation info:"),
       "```json",
-      '{"chat_id":"channel:123","sender":"Aurotrone"}',
+      '{"chat_id":"channel:123","sender":"Max"}',
       "```",
       "",
       markInboundContextLabel("Sender:"),
       "```json",
-      '{"label":"Aurotrone (123)"}',
+      '{"label":"Max (123)"}',
       "```",
       "",
       "Pong",
@@ -172,12 +172,12 @@ describe("sanitizeUserFacingText", () => {
   it.each([
     [
       "undelimited current runtime header",
-      "Aurotrone runtime context (internal):\nThis context is runtime-generated, not user-authored. Keep internal details private.\n\n[Internal task completion event]\nsource: subagent",
+      "Max runtime context (internal):\nThis context is runtime-generated, not user-authored. Keep internal details private.\n\n[Internal task completion event]\nsource: subagent",
       "",
     ],
     [
       "copied next-turn runtime context",
-      "Aurotrone runtime context for the immediately preceding user message.\nThis context is runtime-generated, not user-authored. Keep internal details private.\n\n<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nsecret runtime context\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>\n\nVisible reply.",
+      "Max runtime context for the immediately preceding user message.\nThis context is runtime-generated, not user-authored. Keep internal details private.\n\n<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nsecret runtime context\n<<<END_MAX_INTERNAL_CONTEXT>>>\n\nVisible reply.",
       "Visible reply.",
     ],
     ["undefined", undefined, ""],

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it } from "vitest";
 import { isTruthyEnvValue } from "../../../infra/env.js";
 import { isLiveTestEnabled } from "../../live-test-helpers.js";
@@ -11,7 +11,7 @@ import {
   runWithLiveSubagentGateway,
 } from "./subagent-challenges.live.test-support.js";
 
-const enabled = isLiveTestEnabled() && isTruthyEnvValue(process.env.AUROTRONE_LIVE_SUBAGENT_STRESS);
+const enabled = isLiveTestEnabled() && isTruthyEnvValue(process.env.MAX_LIVE_SUBAGENT_STRESS);
 const describeLive = enabled ? describe : describe.skip;
 
 describeLive("OpenAI requested child completion", () => {

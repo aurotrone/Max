@@ -40,7 +40,7 @@ const containers: HTMLElement[] = [];
 afterEach(() => {
   containers.splice(0).forEach((container) => container.remove());
   vi.restoreAllMocks();
-  Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_WEB_CHROME__");
+  Reflect.deleteProperty(window, "__MAX_NATIVE_WEB_CHROME__");
 });
 
 function mountHeader(patch: Partial<ChatPaneHeaderProps> = {}) {
@@ -73,8 +73,8 @@ const keyEvent = (key: string, options: KeyboardEventInit = {}) =>
 function trackNavigation() {
   const elements = new RouteElements();
   const register = (event: Event) => elements.register(event as RouteElementEvent);
-  document.addEventListener("aurotrone-route-element", register);
-  onTestFinished(() => document.removeEventListener("aurotrone-route-element", register));
+  document.addEventListener("max-route-element", register);
+  onTestFinished(() => document.removeEventListener("max-route-element", register));
   return () => elements.renderedElements(NAV_DRAWER_TOGGLE_REGISTRATION);
 }
 
@@ -175,7 +175,7 @@ describe("chat pane header", () => {
         },
       });
       const mounted = mountHeader(header());
-      const menu = mounted.container.querySelector("aurotrone-chat-header-session-menu")!;
+      const menu = mounted.container.querySelector("max-chat-header-session-menu")!;
       await selectNativeMenu(menu, "mobile-advanced");
       const destination = vi.mocked(mobileHost.navigate).mock.calls.at(-1)![0];
       mobileHost.open = true;
@@ -233,7 +233,7 @@ describe("chat pane header", () => {
     expect(container.querySelector(".chat-pane__nav-toggle")).toBeNull();
   });
 
-  it.each(["aurotrone", null])(
+  it.each(["max", null])(
     "preserves workspace identity alongside mobile connection status for %s",
     (workspaceLabel) => {
       const retry = vi.fn();
@@ -277,7 +277,7 @@ describe("chat pane header", () => {
       },
     });
     const close = container.querySelector<HTMLButtonElement>(".chat-pane__close")!;
-    const menu = container.querySelector("aurotrone-chat-header-session-menu")!;
+    const menu = container.querySelector("max-chat-header-session-menu")!;
     await menu.updateComplete;
     absent(container, ".chat-pane__layout-menu");
     await selectNativeMenu(menu, "quick:open-split-view");
@@ -326,9 +326,9 @@ describe("chat pane header", () => {
   it("keeps desktop session actions beside native connection status and Retry", () => {
     const onRetry = vi.fn();
     const { container, update } = mountHeader({ sessionMenuAction: chatPaneHeaderSessionMenu() });
-    expect(container.querySelector("aurotrone-chat-header-session-menu")).not.toBeNull();
+    expect(container.querySelector("max-chat-header-session-menu")).not.toBeNull();
     update({ gatewayStatus: { kind: "offline", onRetry } });
-    expect(container.querySelector("aurotrone-chat-header-session-menu")).not.toBeNull();
+    expect(container.querySelector("max-chat-header-session-menu")).not.toBeNull();
     expect(text(container, ".chat-pane__connection-state")).toContain("Disconnected");
     expect(container.querySelector('.chat-pane__connection [role="status"]')).toBeNull();
     container.querySelector<HTMLButtonElement>(".chat-pane__connection-retry")!.click();
@@ -338,7 +338,7 @@ describe("chat pane header", () => {
     expect(container.querySelector(".chat-pane__connection-retry")).toBeNull();
     update({ gatewayStatus: { kind: null, onRetry } });
     expect(container.querySelector(".chat-pane__connection")).toBeNull();
-    expect(container.querySelector("aurotrone-chat-header-session-menu")).not.toBeNull();
+    expect(container.querySelector("max-chat-header-session-menu")).not.toBeNull();
   });
 
   it("translates the saved-conversation status through the header's English catalog registration", () => {
@@ -477,7 +477,7 @@ describe("chat pane header", () => {
       sharingControl: chatPaneHeaderSharing(),
     });
 
-    expect(container.querySelector("aurotrone-session-owner-chip")).toBeNull();
+    expect(container.querySelector("max-session-owner-chip")).toBeNull();
     const actions = query(container, ".chat-pane__actions");
     expect(actions.contains(query(container, ".chat-pane__sharing-menu"))).toBe(true);
     expect(query(actions, ".chat-pane__sharing-menu").closest("[hidden]")).toBeNull();
@@ -496,14 +496,14 @@ describe("chat pane header", () => {
         participantCount: 2,
       }),
     });
-    const facepile = query(mounted.container, "aurotrone-viewer-facepile.chat-pane__participants");
+    const facepile = query(mounted.container, "max-viewer-facepile.chat-pane__participants");
     await facepile?.updateComplete;
     await vi.dynamicImportSettled();
 
     await vi.waitFor(() =>
       expect(facepile?.querySelector(".identity-avatar__agent-face")).not.toBeNull(),
     );
-    expect(mounted.container.querySelector("aurotrone-session-owner-chip")).not.toBeNull();
+    expect(mounted.container.querySelector("max-session-owner-chip")).not.toBeNull();
     expect(
       [...(facepile?.querySelectorAll(".viewer-avatar") ?? [])].map((avatar) =>
         avatar.getAttribute("aria-label"),
@@ -570,10 +570,10 @@ describe("chat pane header", () => {
       })),
     });
     const ownerChip = container.querySelector<HTMLElement & { updateComplete?: Promise<unknown> }>(
-      "aurotrone-session-owner-chip",
+      "max-session-owner-chip",
     );
     const facepile = container.querySelector<HTMLElement & { updateComplete?: Promise<unknown> }>(
-      "aurotrone-viewer-facepile",
+      "max-viewer-facepile",
     );
 
     await Promise.all([ownerChip?.updateComplete, facepile?.updateComplete]);
@@ -588,7 +588,7 @@ describe("chat pane header", () => {
   it("keeps header viewers settled until presence changes", async () => {
     const presence = [viewer("guest", "Guest")];
     const mounted = mountIntegratedPresenceHeader({ owners: [], presence });
-    const facepile = mounted.container.querySelector("aurotrone-viewer-facepile")!;
+    const facepile = mounted.container.querySelector("max-viewer-facepile")!;
     await facepile.updateComplete;
     const updates: MutationRecord[] = [];
     const observer = new MutationObserver((records) => updates.push(...records));
@@ -603,14 +603,14 @@ describe("chat pane header", () => {
     mounted.renderHeader();
     await facepile.updateComplete;
     expect(updates.length).toBeGreaterThan(0);
-    expect(facepile.querySelectorAll("aurotrone-viewer-avatar")).toHaveLength(2);
+    expect(facepile.querySelectorAll("max-viewer-avatar")).toHaveLength(2);
   });
 
   it("updates the header owner vitality from live session presence", async () => {
     const owners = [actor, { type: "human" as const, id: "profile-zoe", label: "Zoe" }];
     const guest = viewer("profile-zoe", "Zoe");
     const mounted = mountIntegratedPresenceHeader({ owners, presence: [guest] });
-    const ownerChip = query(mounted.container, "aurotrone-session-owner-chip");
+    const ownerChip = query(mounted.container, "max-session-owner-chip");
 
     await ownerChip?.updateComplete;
     for (const identity of [undefined, { type: "profile" as const, id: "profile-ada" }]) {
@@ -652,7 +652,7 @@ describe("chat pane header", () => {
     });
 
     await vi.waitFor(() => {
-      expect(mounted.container.querySelector("aurotrone-session-owner-chip img")).not.toBeNull();
+      expect(mounted.container.querySelector("max-session-owner-chip img")).not.toBeNull();
     });
     const chip = mounted.container.querySelector(".session-owner-chip--header");
     expect(chip?.getAttribute("aria-label")).toBe("Created by Ada");
@@ -758,7 +758,7 @@ describe("chat pane header", () => {
   it("marks incognito threads with a trailing icon whose tooltip carries their lifetime", async () => {
     const { container } = mountHeader({ session: row({ incognito: true }) });
     const indicator = container.querySelector<HTMLButtonElement>("button.chat-pane__incognito")!;
-    const tooltip = indicator.closest("aurotrone-tooltip")!;
+    const tooltip = indicator.closest("max-tooltip")!;
     await tooltip.updateComplete;
     expect(indicator.closest(".chat-pane__actions")).not.toBeNull();
     expect(container.querySelector(".chat-pane__header-leading .chat-pane__incognito")).toBeNull();

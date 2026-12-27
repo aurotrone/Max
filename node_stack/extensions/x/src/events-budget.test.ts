@@ -1,4 +1,4 @@
-import { responseWithRelease } from "aurotrone/plugin-sdk/fetch-runtime";
+import { responseWithRelease } from "max/plugin-sdk/fetch-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { XPostEnvelope } from "./api.js";
 import { runXEvents, type XCursorState } from "./events.js";

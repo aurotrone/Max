@@ -10,7 +10,7 @@ import workerThreads, {
   threadId,
 } from "node:worker_threads";
 
-const output = process.env.AUROTRONE_BENCH_TRANSCRIPT_BOOT_DIR;
+const output = process.env.MAX_BENCH_TRANSCRIPT_BOOT_DIR;
 if (!output || !path.isAbsolute(output)) {
   throw new Error("Transcript boot census requires an absolute synthetic output directory");
 }
@@ -45,7 +45,7 @@ workerThreads.Worker = class extends NativeWorker {
       env:
         options.env === workerThreads.SHARE_ENV
           ? options.env
-          : { ...(options.env ?? process.env), AUROTRONE_BENCH_TRANSCRIPT_BOOT_DIR: output },
+          : { ...(options.env ?? process.env), MAX_BENCH_TRANSCRIPT_BOOT_DIR: output },
     });
     const childThreadId = this.threadId;
     const childEntry = options.eval ? "eval" : path.basename(String(filename));
@@ -83,7 +83,7 @@ if (!isMainThread && /session-transcript\.worker\.[cm]?[jt]s$/.test(workerEntry)
         return;
       }
       delivered.add(message);
-      if (message.type === "aurotrone.worker-task-port" && message.port instanceof MessagePort) {
+      if (message.type === "max.worker-task-port" && message.port instanceof MessagePort) {
         observePort(message.port);
       }
       if (

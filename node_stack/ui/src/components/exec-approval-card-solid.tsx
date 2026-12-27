@@ -1,6 +1,6 @@
 import "../styles/exec-approval-card.css";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { For, Show, createMemo, createSignal, createUniqueId, onSettled } from "solid-js";
 import type { GatewaySessionRow } from "../api/types.ts";
 import {
@@ -49,8 +49,8 @@ registerEnglishCatalog(registerApprovalsEnglish);
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-approval-countdown": HTMLAttributes<HTMLElement>;
-      "aurotrone-sidebar-approval-row": HTMLAttributes<HTMLElement>;
+      "max-approval-countdown": HTMLAttributes<HTMLElement>;
+      "max-sidebar-approval-row": HTMLAttributes<HTMLElement>;
     }
   }
 }
@@ -204,7 +204,7 @@ export function SidebarApprovalRow(props: SidebarApprovalRowProps) {
   const reviewOnlyMessage = () => t("execApproval.reviewOnly");
   const grantError = () => !canGrant() && props.error === reviewOnlyMessage();
   return (
-    <aurotrone-sidebar-approval-row style={{ display: "contents" }}>
+    <max-sidebar-approval-row style={{ display: "contents" }}>
       <article
         class="sidebar-approval-row sidebar-issues-panel__details--warning"
         data-attention-kind="pendingApproval"
@@ -235,7 +235,7 @@ export function SidebarApprovalRow(props: SidebarApprovalRowProps) {
                 {sessionTitle()}
               </span>
             )}
-            <aurotrone-approval-countdown
+            <max-approval-countdown
               style={{ display: "contents" }}
               class={[
                 "sidebar-approval-row__timer",
@@ -246,7 +246,7 @@ export function SidebarApprovalRow(props: SidebarApprovalRowProps) {
               title={expiryLabel()}
             >
               {formatCountdown(approval().expiresAtMs, nowMs())}
-            </aurotrone-approval-countdown>
+            </max-approval-countdown>
           </div>
           <div class="sidebar-approval-row__command mono" title={approval().request.command}>
             <span aria-hidden="true">$ </span>
@@ -337,7 +337,7 @@ export function SidebarApprovalRow(props: SidebarApprovalRowProps) {
           ) : undefined}
         </div>
       </article>
-    </aurotrone-sidebar-approval-row>
+    </max-sidebar-approval-row>
   );
 }
 
@@ -664,7 +664,7 @@ function ExecApprovalCardContent(
       when={props.variant === "modal"}
       fallback={<div class="exec-approval-actions">{actions()}</div>}
     >
-      <aurotrone-modal-actions class="exec-approval-actions">{actions()}</aurotrone-modal-actions>
+      <max-modal-actions class="exec-approval-actions">{actions()}</max-modal-actions>
     </Show>
   );
   return (
@@ -777,7 +777,7 @@ const decisionLifetimes = new WeakMap<
 >();
 
 export const ExecApprovalCard = defineSolidBridge<{ props?: ExecApprovalCardProps }>(
-  "aurotrone-exec-approval-card",
+  "max-exec-approval-card",
   (props, host) => {
     const application = useOptionalApplication();
     host.style.display = "contents";

@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { flush } from "solid-js";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -43,7 +43,7 @@ function mountedFixture(
 
 function mountPane(context: ApplicationContext, props: Partial<ChatPaneProps>) {
   const container = document.body.appendChild(createApplicationContextProvider(context));
-  const pane = Object.assign(document.createElement("aurotrone-chat-pane"), props);
+  const pane = Object.assign(document.createElement("max-chat-pane"), props);
   container.append(pane);
   onTestFinished(() => container.remove());
   return { container, pane };
@@ -54,8 +54,8 @@ it.each([false, true])(
   "holds DOM completion until the yielded pane mounts or retires (retire: %s)",
   async (retire) => {
     const bootComposer = document.createElement("textarea");
-    bootComposer.id = "aurotrone-boot-composer";
-    document.documentElement.setAttribute("data-aurotrone-boot-chat", "");
+    bootComposer.id = "max-boot-composer";
+    document.documentElement.setAttribute("data-max-boot-chat", "");
     document.body.append(bootComposer);
     adoptBootComposer(true);
     const yielding = createDeferred();
@@ -64,8 +64,8 @@ it.each([false, true])(
     const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
     onTestFinished(() => {
       retireBootComposer();
-      document.documentElement.removeAttribute("data-aurotrone-boot-chat");
-      document.documentElement.removeAttribute("data-aurotrone-warm-frame");
+      document.documentElement.removeAttribute("data-max-boot-chat");
+      document.documentElement.removeAttribute("data-max-warm-frame");
       yielding.resolve();
       hidden.mockRestore();
       vi.unstubAllGlobals();
@@ -201,7 +201,7 @@ it("opens provider findings through the mounted pane's first rendered frame", as
     agentId: "main",
     providerReview: review,
   }).render({ active: true });
-  const dialog = () => container.querySelector("aurotrone-modal-dialog");
+  const dialog = () => container.querySelector("max-modal-dialog");
   await pane.updateComplete;
   await vi.dynamicImportSettled();
   const reviewButton = await waitForSolid(() =>
@@ -217,7 +217,7 @@ it("opens provider findings through the mounted pane's first rendered frame", as
     expect(dialog()?.querySelector("blockquote")?.textContent).toBe(review.continuationMessage);
   });
   expectDefined(
-    container.querySelector<HTMLButtonElement>("aurotrone-modal-actions button"),
+    container.querySelector<HTMLButtonElement>("max-modal-actions button"),
     "modal action",
   ).click();
   await waitForSolid(() => expect(dialog()).toBeNull());
@@ -245,18 +245,18 @@ it.each([
       vi.unstubAllGlobals();
     });
     const bootComposer = document.createElement("textarea");
-    bootComposer.id = "aurotrone-boot-composer";
+    bootComposer.id = "max-boot-composer";
     bootComposer.value = "Keep the pending draft";
     bootComposer.setAttribute("data-focused", "");
-    document.documentElement.setAttribute("data-aurotrone-boot-chat", "");
+    document.documentElement.setAttribute("data-max-boot-chat", "");
     document.body.append(bootComposer);
     bootComposer.focus();
     bootComposer.setSelectionRange(5, 8, "backward");
     adoptBootComposer(true);
     onTestFinished(() => {
       retireBootComposer();
-      document.documentElement.removeAttribute("data-aurotrone-boot-chat");
-      document.documentElement.removeAttribute("data-aurotrone-warm-frame");
+      document.documentElement.removeAttribute("data-max-boot-chat");
+      document.documentElement.removeAttribute("data-max-warm-frame");
     });
     const fixture = mountedFixture("snapshot-admission");
     const gateway = fixture.context.gateway;
@@ -288,7 +288,7 @@ it.each([
         ? "fallback"
         : undefined;
     if (warmFrame) {
-      document.documentElement.setAttribute("data-aurotrone-warm-frame", warmFrame);
+      document.documentElement.setAttribute("data-max-warm-frame", warmFrame);
     }
     const view = fixture.render({
       active: true,

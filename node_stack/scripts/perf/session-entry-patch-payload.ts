@@ -148,7 +148,7 @@ if (!isMainThread) {
     fileURLToPath(new URL("./session-entry-patch-payload.ts", import.meta.url)),
     fileURLToPath(equalityUrl),
     fileURLToPath(
-      new URL("../../src/state/aurotrone-agent-execution-operations.ts", import.meta.url),
+      new URL("../../src/state/max-agent-execution-operations.ts", import.meta.url),
     ),
   ];
   const sourceHashes = Object.fromEntries(

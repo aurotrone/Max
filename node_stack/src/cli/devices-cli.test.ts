@@ -54,11 +54,11 @@ vi.mock("../runtime.js", () => ({
     target.log(JSON.stringify(value, null, space > 0 ? space : undefined)),
 }));
 
-const roots = createSuiteTempRootTracker({ prefix: "aurotrone-devices-cli-" });
+const roots = createSuiteTempRootTracker({ prefix: "max-devices-cli-" });
 beforeAll(() => roots.setup());
 afterAll(() => roots.cleanup());
 beforeEach(async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", await roots.make());
+  vi.stubEnv("MAX_STATE_DIR", await roots.make());
   vi.clearAllMocks();
   runtime.exit.mockImplementation(() => {});
   mocks.formatGatewayTransportErrorJson.mockReturnValue(null);
@@ -158,7 +158,7 @@ function replacementPairing(
     publicKey: "pk",
     ...(Object.hasOwn(overrides, "roles") ? {} : { role: "operator" }),
     scopes: requestId === "req-old" ? ["operator.read"] : ["operator.read", "operator.pairing"],
-    clientId: "aurotrone-macos",
+    clientId: "max-macos",
     clientMode: "cli",
     isRepair: true,
     ts: requestId === "req-old" ? 1 : 2,
@@ -181,16 +181,16 @@ function replacementPairing(
 const approvedDevice = { deviceId: "device-1", publicKey: "pk", approvedAtMs: 1, createdAtMs: 1 };
 const joinUrl = `https://gateway.example/j/${"a".repeat(22)}`;
 const joinCommands = {
-  command: `npx -y aurotrone@2026.9.9 connect ${joinUrl} --service --session-host`,
-  serviceCommand: `npx -y aurotrone@2026.9.9 connect ${joinUrl} --service`,
-  installedCommand: `aurotrone connect ${joinUrl} --service --session-host`,
+  command: `npx -y max@2026.9.9 connect ${joinUrl} --service --session-host`,
+  serviceCommand: `npx -y max@2026.9.9 connect ${joinUrl} --service`,
+  installedCommand: `max connect ${joinUrl} --service --session-host`,
 };
 const fallbackNotice = "Direct scope access failed; using local fallback.";
 const mismatchError = "local fallback pairing state does not contain the gateway request";
 const credentials = ["--token", "secret-token", "--password", "secret-password"];
 const remoteConnection = [
   "--url",
-  "ws://gateway-user:url-secret@gateway.example:18789/aurotrone?cluster=qa",
+  "ws://gateway-user:url-secret@gateway.example:18789/max?cluster=qa",
   "--token",
   "secret-token",
 ];
@@ -214,7 +214,7 @@ describe("approval", () => {
   });
 
   it("previews the latest upgrade with safe output and a profile-aware approval command", async () => {
-    vi.stubEnv("AUROTRONE_PROFILE", "work");
+    vi.stubEnv("MAX_PROFILE", "work");
     list(
       [
         pending({ requestId: "req-old", ts: 1 }),
@@ -227,7 +227,7 @@ describe("approval", () => {
       "req-old",
       "--latest",
       "--url",
-      "ws://gateway.example:18789/aurotrone?cluster=qa lab",
+      "ws://gateway.example:18789/max?cluster=qa lab",
       "--timeout",
       "3000",
       ...credentials,
@@ -245,7 +245,7 @@ describe("approval", () => {
       ["\r"],
     );
     expectText(errors(), [
-      "aurotrone --profile work devices approve req-latest --url 'ws://gateway.example:18789/aurotrone?cluster=qa lab' --timeout 3000",
+      "max --profile work devices approve req-latest --url 'ws://gateway.example:18789/max?cluster=qa lab' --timeout 3000",
       "Reuse the same --token/--password options when rerunning.",
     ]);
     expect(errors()).not.toMatch(/secret-token|secret-password/);
@@ -257,13 +257,13 @@ describe("approval", () => {
     await run("approve");
     expect(callGateway).toHaveBeenCalledOnce();
     expectText(output(), ["device-9", "First-time device pairing request"]);
-    expect(errors()).toContain("aurotrone devices approve req-blank");
+    expect(errors()).toContain("max devices approve req-blank");
     expect(runtime.exit).toHaveBeenCalledWith(1);
   });
 
   it("returns a JSON preview with container precedence", async () => {
-    vi.stubEnv("AUROTRONE_PROFILE", "work");
-    vi.stubEnv("AUROTRONE_CONTAINER_HINT", "demo");
+    vi.stubEnv("MAX_PROFILE", "work");
+    vi.stubEnv("MAX_CONTAINER_HINT", "demo");
     const selected = { requestId: "req-json", deviceId: "device-json", ts: 1 };
     list([selected]);
     await run("approve", "--latest", "--json", "--url", "ws://gateway.example:18789");
@@ -274,7 +274,7 @@ describe("approval", () => {
       selected,
       approvalState: { kind: "new-pairing", requested: { roles: [], scopes: [] }, approved: null },
       approveCommand:
-        "aurotrone --container demo devices approve req-json --url ws://gateway.example:18789 --json",
+        "max --container demo devices approve req-json --url ws://gateway.example:18789 --json",
       requiresAuthFlags: { token: false, password: false },
     });
     expect(runtime.exit).toHaveBeenCalledWith(1);
@@ -296,7 +296,7 @@ describe("approval", () => {
     expectText(message, [
       "No pending device request matches",
       "Node reapproval pending for Kitchen Mac. Run",
-      "aurotrone nodes approve node-req-1",
+      "max nodes approve node-req-1",
       connectionReminder,
     ]);
     expect(message).not.toMatch(/gateway-user|url-secret|gateway.example|secret-token/);
@@ -309,7 +309,7 @@ describe("approval", () => {
     ).mockRejectedValueOnce({ message: "unknown requestId", gatewayCode: "INVALID_REQUEST" });
     const message = await refusal("approve", "Shared Phone", "--json");
     expect(message).toContain("No pending device request matches Shared Phone");
-    expect(message).not.toContain("aurotrone nodes approve");
+    expect(message).not.toContain("max nodes approve");
   });
 
   it("preserves scope-upgrade recovery guidance in a JSON refusal", async () => {
@@ -375,15 +375,15 @@ describe("mutations", () => {
     expectCall(2, "device.pair.remove", { params: { deviceId: "device-2" } });
     expectCall(3, "device.pair.reject", { params: { requestId: "req-1" } });
   });
-  it("clears around Aurotrone ID browsers, which the Access page manages", async () => {
+  it("clears around Max ID browsers, which the Access page manages", async () => {
     list(
       [],
-      [paired({ deviceId: "ocid-1", managedBy: "aurotrone-id" }), paired()],
+      [paired({ deviceId: "ocid-1", managedBy: "max-id" }), paired()],
     ).mockResolvedValueOnce({ deviceId: "device-1" });
     await run("clear", "--yes");
     expect(callGateway).toHaveBeenCalledTimes(2);
     expectCall(1, "device.pair.remove", { params: { deviceId: "device-1" } });
-    expect(stripAnsi(output())).toContain("Kept 1 Aurotrone ID browser");
+    expect(stripAnsi(output())).toContain("Kept 1 Max ID browser");
   });
   it.each([
     { name: "omitted", flags: [], scopes: undefined },
@@ -433,7 +433,7 @@ describe("mutations", () => {
         joinCommands.command,
         "Installs a background node service that can run agent sessions.",
         `Command-only node: ${joinCommands.serviceCommand}`,
-        `Already have Aurotrone installed? Run: ${joinCommands.installedCommand}`,
+        `Already have Max installed? Run: ${joinCommands.installedCommand}`,
       ],
       ["opaque"],
     );
@@ -467,7 +467,7 @@ describe("local fallback", () => {
     expect(approveDevicePairing).toHaveBeenCalledWith(
       "req-new",
       { callerScopes: ["operator.admin"], isApprovalCurrent: expect.any(Function) },
-      process.env.AUROTRONE_STATE_DIR,
+      process.env.MAX_STATE_DIR,
     );
     expectText(output(), [
       fallbackNotice,
@@ -507,7 +507,7 @@ describe("local fallback", () => {
     { name: "changed roles", replacement: { roles: ["operator", "different-role"] } },
     {
       name: "conflicting metadata",
-      replacement: { clientId: "aurotrone-ios", clientMode: "agent" },
+      replacement: { clientId: "max-ios", clientMode: "agent" },
     },
   ])("refuses replacement with $name", async ({ original, replacement }) => {
     replacementPairing({ original, replacement });
@@ -520,13 +520,13 @@ describe("local fallback", () => {
     replacementPairing({ vanished: true });
     await run("approve", "req-old");
     expect(errors()).toContain("No pending device request matches req-old");
-    expect(errors()).toContain("aurotrone devices list");
+    expect(errors()).toContain("max devices list");
     expect(errors()).not.toContain("unknown requestId");
     expect(runtime.exit).toHaveBeenCalledWith(1);
     expect(approveDevicePairing).not.toHaveBeenCalled();
   });
   it("points at the current request when a gateway request is stale", async () => {
-    vi.stubEnv("AUROTRONE_PROFILE", "work");
+    vi.stubEnv("MAX_PROFILE", "work");
     deny("scope upgrade pending approval (requestId: req-profile)");
     listDevicePairing.mockResolvedValueOnce({
       pending: [{ requestId: "req-default", deviceId: "device-1", publicKey: "pk", ts: 1 }],
@@ -539,8 +539,8 @@ describe("local fallback", () => {
       (error: unknown) => String(error),
     );
     expect(failure).toContain("superseded by a newer pending request");
-    expect(failure).toContain("aurotrone --profile work devices approve req-default");
-    expect(failure).not.toMatch(/AUROTRONE_PROFILE|--token/);
+    expect(failure).toContain("max --profile work devices approve req-default");
+    expect(failure).not.toMatch(/MAX_PROFILE|--token/);
     expect(output()).not.toContain(fallbackNotice);
   });
   it("preserves the mismatch error when the gateway request is absent locally", async () => {
@@ -560,7 +560,7 @@ describe("local fallback", () => {
 
 describe("list output", () => {
   it("renders safe identities, key-mismatch state, and profile-aware node guidance", async () => {
-    vi.stubEnv("AUROTRONE_PROFILE", "work");
+    vi.stubEnv("MAX_PROFILE", "work");
     const firstId = "a".repeat(64);
     const secondId = "b".repeat(64);
     list(
@@ -582,10 +582,10 @@ describe("list output", () => {
           deviceId: firstId,
           operatorLabel: "Kitchen Mac",
           displayName: "MacBook Pro",
-          clientId: "aurotrone-macos",
+          clientId: "max-macos",
         }),
-        paired({ deviceId: secondId, displayName: "Kitchen Mac", clientId: "aurotrone-ios" }),
-        paired({ deviceId: "dev-client", displayName: undefined, clientId: "aurotrone-control-ui" }),
+        paired({ deviceId: secondId, displayName: "Kitchen Mac", clientId: "max-ios" }),
+        paired({ deviceId: "dev-client", displayName: undefined, clientId: "max-control-ui" }),
         paired({ deviceId: "dev-id-only", displayName: undefined }),
       ],
     );
@@ -601,23 +601,23 @@ describe("list output", () => {
         "new pairing",
         "Device ID",
         "Full device IDs",
-        "aurotrone-control-ui",
+        "max-control-ui",
         "dev-id-only",
         "Node reapproval pending for Colin's S25. Run",
-        "aurotrone --profile work nodes approve node-req-1",
+        "max --profile work nodes approve node-req-1",
         connectionReminder,
       ],
       ["\u001b", "\r", "scope upgrade", "roles: operator; scopes: operator.read"],
     );
     expect(text.split("\n")).toContain(`  ${firstId}  Kitchen Mac`);
     expect(text.split("\n")).toContain(`  ${secondId}  Kitchen Mac`);
-    expect(text).not.toMatch(/MacBook Pro|aurotrone-macos|aurotrone-ios/);
+    expect(text).not.toMatch(/MacBook Pro|max-macos|max-ios/);
     expect(output()).not.toMatch(connectionSecrets);
   });
-  it("marks Aurotrone ID browsers as managed on the Access page", async () => {
-    list([], [paired({ deviceId: "ocid-1", displayName: "Remote", managedBy: "aurotrone-id" })]);
+  it("marks Max ID browsers as managed on the Access page", async () => {
+    list([], [paired({ deviceId: "ocid-1", displayName: "Remote", managedBy: "max-id" })]);
     await run("list");
-    expectText(stripAnsi(output()), ["Remote (Aurotrone ID)", "Manage them on the Access page"], []);
+    expectText(stripAnsi(output()), ["Remote (Max ID)", "Manage them on the Access page"], []);
   });
   it("emits transport failures as JSON", async () => {
     const error = new Error("gateway closed (1006)");

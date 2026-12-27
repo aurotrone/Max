@@ -5,7 +5,7 @@ export function shouldUseGatewayOwnerProfile(params: {
   authenticatedUserId?: string;
   authMethod: GatewayAuthResult["method"];
   rolesConfigured: boolean;
-  aurotroneIdOwner?: boolean;
+  maxIdOwner?: boolean;
 }): boolean {
   return (
     params.role === "operator" &&
@@ -13,6 +13,6 @@ export function shouldUseGatewayOwnerProfile(params: {
     (!params.rolesConfigured ||
       params.authMethod === "token" ||
       params.authMethod === "password" ||
-      params.aurotroneIdOwner === true)
+      params.maxIdOwner === true)
   );
 }

@@ -4,8 +4,8 @@ import { isIncognitoSessionKey, resolveAgentIdFromSessionKey } from "../../routi
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import {
   resolveExplicitIncognitoAgentSqliteTarget,
-  resolveIncognitoAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.paths.js";
+  resolveIncognitoMaxAgentSqlitePath,
+} from "../../state/max-agent-db.paths.js";
 import { resolveSqliteSessionKey } from "./session-accessor.sqlite-scope-helpers.js";
 import type {
   SessionActor,
@@ -50,7 +50,7 @@ export type SessionActorStorageScope = {
 };
 
 const currentBinding = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionActorStorageBinding"),
+  Symbol.for("max.sessionActorStorageBinding"),
   () => new AsyncLocalStorage<SessionActorStorageBinding>(),
 );
 
@@ -145,9 +145,9 @@ export function captureSessionActorStorageOwner(
   const requestedPath =
     explicit?.path ??
     (selected?.agentId === agentId && !scope.env ? selected.path : undefined) ??
-    resolveIncognitoAurotroneAgentSqlitePath({
+    resolveIncognitoMaxAgentSqlitePath({
       agentId,
-      env: scope.env ?? (root ? { AUROTRONE_STATE_DIR: root } : undefined),
+      env: scope.env ?? (root ? { MAX_STATE_DIR: root } : undefined),
     });
   if (root && path.resolve(requestedPath, "../../../..") !== root) {
     throw new Error("Session storage owner belongs to another state root");

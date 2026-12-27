@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-info.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import * as sessions from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { gatewayRequest } from "./request-frame.test-support.js";
 import { makeClient } from "./server-broadcast.test-helpers.js";
@@ -25,11 +25,11 @@ const hidden = { ok: false, subscribed: false };
 const admitted = { ok: true, subscribed: true };
 
 function withMainWriter(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>,
   role: Parameters<typeof roleClient>[0] = "view",
 ) {
-  return withAurotroneTestState(
+  return withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -39,7 +39,7 @@ function withMainWriter(
   );
 }
 
-async function createFixture(cfg: AurotroneConfig, role: Parameters<typeof roleClient>[0]) {
+async function createFixture(cfg: MaxConfig, role: Parameters<typeof roleClient>[0]) {
   const peer = makeClient("main-writer", "operator", []);
   Object.assign(peer.client, roleClient(role, "main-writer"));
   const writer = peer.client;

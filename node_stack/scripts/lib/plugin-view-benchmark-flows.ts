@@ -14,9 +14,9 @@ type MeasureStep = (
 const WHATSAPP_WAITING_FOR_SCAN = "Waiting for a scan. The code refreshes on its own.";
 
 async function scanWhatsAppCode(page: Page) {
-  await page.waitForFunction(() => Reflect.has(globalThis, "__aurotroneBenchWhatsAppScan"));
+  await page.waitForFunction(() => Reflect.has(globalThis, "__maxBenchWhatsAppScan"));
   await page.evaluate(() => {
-    const scan = Reflect.get(globalThis, "__aurotroneBenchWhatsAppScan");
+    const scan = Reflect.get(globalThis, "__maxBenchWhatsAppScan");
     if (typeof scan === "function") {
       scan();
     }
@@ -567,7 +567,7 @@ async function exerciseWhatsAppLocaleProof(
       appliedConfigHash: hash,
     });
     await gateway.emitGatewayEvent("config.changed", {
-      path: "/fixture/aurotrone.json",
+      path: "/fixture/max.json",
       hash,
       ts: fixture.now + revision,
     });

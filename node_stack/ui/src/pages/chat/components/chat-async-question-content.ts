@@ -1,5 +1,5 @@
-import { readSessionMessageIdentity } from "@aurotrone/gateway-client/browser";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readSessionMessageIdentity } from "@max/gateway-client/browser";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { QuestionDraft } from "../../../app/question-prompt.ts";
 import type { AsyncQuestions } from "./chat-async-question.types.ts";
 
@@ -11,7 +11,7 @@ export function readAsyncQuestions(message: unknown): AsyncQuestions | null {
   if (!isRecord(message) || message.role !== "assistant") {
     return null;
   }
-  const metadata = message.aurotroneAsyncDelivery;
+  const metadata = message.maxAsyncDelivery;
   if (
     !isRecord(metadata) ||
     !boundedText(metadata.itemId, 256) ||

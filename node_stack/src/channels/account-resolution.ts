@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ChannelPlugin } from "./plugins/types.plugin.js";
 
 export async function resolveChannelAccount<ResolvedAccount>(params: {
   plugin: ChannelPlugin<ResolvedAccount, unknown, unknown, 1 | 2>;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): Promise<ResolvedAccount> {
   const { config } = params.plugin;
@@ -14,7 +14,7 @@ export async function resolveChannelAccount<ResolvedAccount>(params: {
 
 export async function channelHasConfiguredState<ResolvedAccount>(params: {
   plugin: ChannelPlugin<ResolvedAccount, unknown, unknown, 1 | 2>;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<boolean | undefined> {
   const { config } = params.plugin;
@@ -26,7 +26,7 @@ export async function channelHasConfiguredState<ResolvedAccount>(params: {
 
 export async function resolveChannelAllowFrom<ResolvedAccount>(params: {
   plugin: Pick<ChannelPlugin<ResolvedAccount, unknown, unknown, 1 | 2>, "config">;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }) {
   const { config } = params.plugin;
@@ -39,7 +39,7 @@ export async function resolveChannelAllowFrom<ResolvedAccount>(params: {
 export async function describeChannelAccount<ResolvedAccount>(params: {
   plugin: Pick<ChannelPlugin<ResolvedAccount, unknown, unknown, 1 | 2>, "config">;
   account: ResolvedAccount;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }) {
   const { config } = params.plugin;
   return config.describeAccountAsync
@@ -50,7 +50,7 @@ export async function describeChannelAccount<ResolvedAccount>(params: {
 export async function resolvePluginDmPolicy<ResolvedAccount>(params: {
   plugin: Pick<ChannelPlugin<ResolvedAccount, unknown, unknown, 1 | 2>, "security">;
   account: ResolvedAccount;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }) {
   const { security } = params.plugin;

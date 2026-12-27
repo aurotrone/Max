@@ -49,7 +49,7 @@ function configurePanelShell(kind: "terminal" | "browser" = "terminal", mounted 
   window.history.replaceState(null, "", "/usage");
   const shell = createShellOwner() as unknown as ShellPanelToggleState;
   if (kind === "browser") {
-    vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage: vi.fn() } } });
+    vi.stubGlobal("webkit", { messageHandlers: { maxBrowser: { postMessage: vi.fn() } } });
   }
   shell.routeState = { routeId: "usage" };
   shell.runtime = {
@@ -88,7 +88,7 @@ afterEach(() => {
   resetAppHostTestGlobals();
 });
 
-describe("Aurotrone shell panel toggles", () => {
+describe("Max shell panel toggles", () => {
   it.each(["pending", "closed"] as const)(
     "does not toggle a %s cold palette on a held shortcut",
     (phase) => {
@@ -166,7 +166,7 @@ describe("Aurotrone shell panel toggles", () => {
 
   it("does not repeat a restoration request until the context lifecycle resets", () => {
     vi.stubGlobal("localStorage", createStorageMock());
-    localStorage.setItem("aurotrone.terminal.panel.v1", JSON.stringify({ open: true }));
+    localStorage.setItem("max.terminal.panel.v1", JSON.stringify({ open: true }));
     const { owner } = configurePanelShell("terminal", false);
     const request = vi.spyOn(owner, "requestShellComponent");
     owner.panels.restore();

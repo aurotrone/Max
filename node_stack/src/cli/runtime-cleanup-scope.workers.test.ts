@@ -9,36 +9,36 @@ import {
 } from "../agents/prepared-model-runtime.lifecycle.js";
 import { installDatabaseProcessRole } from "../infra/database-engine/admission-scope.js";
 import { closeDefaultRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
-import { createCurrentAurotroneAgentDatabaseFixtures } from "../state/aurotrone-agent-db.test-support.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { createCurrentMaxAgentDatabaseFixtures } from "../state/max-agent-db.test-support.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withCliCommandCleanup, withCliProcessScope } from "./runtime-cleanup-scope.js";
 
 const directories = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await closeDefaultRetainedNativeWorkerSource();
     cleanup();
   }),
 );
 
 it("joins shared-state workers after executable cleanup while preserving borrowed lifetimes", async () => {
-  const root = directories.make("aurotrone-cli-worker-exit-");
+  const root = directories.make("max-cli-worker-exit-");
   const options = {
-    path: path.join(root, "state", "aurotrone.sqlite"),
-    env: { AUROTRONE_STATE_DIR: root, AUROTRONE_TEST_FAST: "1" },
+    path: path.join(root, "state", "max.sqlite"),
+    env: { MAX_STATE_DIR: root, MAX_TEST_FAST: "1" },
   };
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await closeDefaultRetainedNativeWorkerSource();
   installDatabaseProcessRole("cli-oneshot");
   const agentDir = path.join(root, "agents", "main", "agent");
-  createCurrentAurotroneAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
-    { path: path.join(agentDir, "aurotrone-agent.sqlite"), agentId: "main" },
+  createCurrentMaxAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
+    { path: path.join(agentDir, "max-agent.sqlite"), agentId: "main" },
   ]);
-  const database = openAurotroneStateDatabase(options);
+  const database = openMaxStateDatabase(options);
   const stateKey = "cli.worker-exit.fixture";
   database.db
     .prepare(
@@ -46,7 +46,7 @@ it("joins shared-state workers after executable cleanup while preserving borrowe
     )
     .run(stateKey, '"retained for disposal"', 1);
   const read = () =>
-    executeExistingAurotroneStateRead(options, { type: "tui.lastSession.read", stateKey });
+    executeExistingMaxStateRead(options, { type: "tui.lastSession.read", stateKey });
 
   const assertModelsCurrent = capturePreparedModelRuntimeLifetime();
   await withCliCommandCleanup(false, async () => {});

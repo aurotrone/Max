@@ -1,5 +1,5 @@
-import { asNullableRecord as readRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString as readNonemptyString } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableRecord as readRecord } from "@max/normalization-core/record-coerce";
+import { normalizeNullableString as readNonemptyString } from "@max/normalization-core/string-coerce";
 import {
   canRecoverSessionProjectionFinal,
   hasSessionProjectionAcceptedFinal,
@@ -233,7 +233,7 @@ function entryMatches(
   }
   const durableEntry = left.identity?.id ? left : right.identity?.id ? right : null;
   const provisionalEntry = durableEntry === left ? right : durableEntry === right ? left : null;
-  const durableMetadata = readRecord(readRecord(durableEntry?.message)?.["__aurotrone"]);
+  const durableMetadata = readRecord(readRecord(durableEntry?.message)?.["__max"]);
   if (
     durableEntry?.identity?.role === "assistant" &&
     provisionalEntry?.identity?.role === "assistant" &&

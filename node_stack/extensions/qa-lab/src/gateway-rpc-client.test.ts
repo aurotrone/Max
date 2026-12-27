@@ -22,7 +22,7 @@ const rpc = vi.hoisted(() => {
 });
 
 // mock-isolation: Exercise reconnect ownership with a deterministic client instead of live sockets.
-vi.mock("aurotrone/plugin-sdk/gateway-runtime", () => ({
+vi.mock("max/plugin-sdk/gateway-runtime", () => ({
   GatewayClient: rpc.Client,
   startGatewayClientWhenEventLoopReady: rpc.start,
 }));
@@ -165,11 +165,11 @@ it.each([new Error("gateway not connected"), "gateway rejected request"])(
   "does not replay %s and redacts logs when wrapping the failure",
   async (error) => {
     rpc.request.mockRejectedValueOnce(error);
-    const client = await startClient({ logs: () => "AUROTRONE_GATEWAY_TOKEN=secret-token" });
+    const client = await startClient({ logs: () => "MAX_GATEWAY_TOKEN=secret-token" });
     const message = error instanceof Error ? error.message : error;
     await expect(client.request("agent.run")).rejects.toMatchObject({
       cause: expect.objectContaining({ message }),
-      message: `${message}\nGateway logs:\nAUROTRONE_GATEWAY_TOKEN=<redacted>`,
+      message: `${message}\nGateway logs:\nMAX_GATEWAY_TOKEN=<redacted>`,
     });
     expect(rpc.request).toHaveBeenCalledOnce();
   },

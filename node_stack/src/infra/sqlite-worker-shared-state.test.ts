@@ -24,22 +24,22 @@ import type { SubagentRunRecord } from "../agents/subagents/registry/subagent-re
 import { createDeferredCore } from "../shared/deferred.js";
 import { readConfigMachineStateRowInDatabase } from "../state/config-machine-state-row.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { claimMaxStateOwnership } from "../state/max-state-ownership-operations.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import {
-  executeAurotroneStateWorker,
-  runAurotroneStateWorkerOperation,
-} from "../state/aurotrone-state-worker-store.js";
+  executeMaxStateWorker,
+  runMaxStateWorkerOperation,
+} from "../state/max-state-worker-store.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { readGatewayLockProcessNamespace } from "./gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "./gateway-state-owner.js";
 import * as nodeSqlite from "./node-sqlite.js";
-import { AurotroneStateOwnershipError } from "./sqlite-lifecycle-errors.js";
+import { MaxStateOwnershipError } from "./sqlite-lifecycle-errors.js";
 import { SqliteSchemaVersionError } from "./sqlite-user-version.js";
 import { SQLITE_WORKER_MAX_MESSAGE_BYTES } from "./sqlite-worker-contract.js";
 import { registerSharedStateWorkerAdmissionTests } from "./sqlite-worker-shared-state-admission.test-support.js";
@@ -47,14 +47,14 @@ import { registerSharedStateWorkerAdmissionTests } from "./sqlite-worker-shared-
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
 
 function context() {
-  return captureAurotroneStateWorkerContext({
-    env: { AUROTRONE_STATE_DIR: dirs.make("aurotrone-worker-cold-") },
+  return captureMaxStateWorkerContext({
+    env: { MAX_STATE_DIR: dirs.make("max-worker-cold-") },
   });
 }
 
@@ -72,9 +72,9 @@ const readProvenance = {
   input: { artifactPreservingReadOnly: true },
 } as const;
 const readApprovals = (captured: ReturnType<typeof context>) =>
-  executeAurotroneStateWorker(captured, readBindingApprovals);
+  executeMaxStateWorker(captured, readBindingApprovals);
 const inspectProvenance = (captured: ReturnType<typeof context>) =>
-  runAurotroneStateWorkerOperation(captured, (scope) => scope.execute(readProvenance), {
+  runMaxStateWorkerOperation(captured, (scope) => scope.execute(readProvenance), {
     existingOnly: true,
   });
 const healthInput = (name: string, signature: string) => ({
@@ -86,7 +86,7 @@ const healthInput = (name: string, signature: string) => ({
 
 async function seedMetadata(captured: ReturnType<typeof context>, value = { plugins: [] }) {
   writeConfigMachineState("plugins.installedIndex", value, databaseOptions(captured));
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 }
 
 describe("canonical shared-state worker admission", () => {
@@ -95,10 +95,10 @@ describe("canonical shared-state worker admission", () => {
     async (part) => {
       const padding = "x".repeat(SQLITE_WORKER_MAX_MESSAGE_BYTES);
       const env = {
-        AUROTRONE_STATE_DIR: dirs.make("worker-environment-budget-"),
+        MAX_STATE_DIR: dirs.make("worker-environment-budget-"),
         [part === "key" ? padding : "PADDING"]: part === "value" ? padding : "x",
       };
-      const captured = captureAurotroneStateWorkerContext({
+      const captured = captureMaxStateWorkerContext({
         env,
         ...(part === "agent-path" ? { initializationAgentPaths: [padding] } : {}),
       });
@@ -117,13 +117,13 @@ describe("canonical shared-state worker admission", () => {
       const root = dirs.make("worker-selected-storage-");
       const env = {
         HOME: path.join(root, "home"),
-        AUROTRONE_STATE_DIR: path.join(root, "state"),
-        AUROTRONE_CONFIG_PATH: path.join(root, "selected.json"),
+        MAX_STATE_DIR: path.join(root, "state"),
+        MAX_CONFIG_PATH: path.join(root, "selected.json"),
         STORE_ROOT: path.join(root, "retained"),
       };
       mkdirSync(env.HOME);
       mkdirSync(env.STORE_ROOT);
-      const agentPath = path.join(env.STORE_ROOT, "aurotrone-agent.sqlite");
+      const agentPath = path.join(env.STORE_ROOT, "max-agent.sqlite");
       if (retained) {
         using database = nodeSqlite.openNodeSqliteDatabase(agentPath);
         database.exec(
@@ -132,23 +132,23 @@ describe("canonical shared-state worker admission", () => {
       }
       const bytes = retained ? readFileSync(agentPath) : undefined;
       writeFileSync(
-        env.AUROTRONE_CONFIG_PATH,
+        env.MAX_CONFIG_PATH,
         source === "config"
           ? JSON.stringify({ agents: { entries: { main: { agentDir: "${STORE_ROOT}" } } } })
           : "{}",
       );
       const knownPaths = [agentPath];
-      const captured = captureAurotroneStateWorkerContext({
+      const captured = captureMaxStateWorkerContext({
         env,
         ...(source === "paths" ? { initializationAgentPaths: knownPaths } : {}),
       });
-      env.AUROTRONE_CONFIG_PATH = path.join(root, "later.json");
+      env.MAX_CONFIG_PATH = path.join(root, "later.json");
       env.STORE_ROOT = path.join(root, "later");
-      knownPaths[0] = path.join(root, "later", "aurotrone-agent.sqlite");
+      knownPaths[0] = path.join(root, "later", "max-agent.sqlite");
 
       await readApprovals(captured);
       expect(existsSync(captured.admission.databasePath)).toBe(true);
-      const database = openAurotroneStateDatabase(databaseOptions(captured));
+      const database = openMaxStateDatabase(databaseOptions(captured));
       const journal = database.db
         .prepare("SELECT name FROM sqlite_schema WHERE name = 'agent_deletion_journal'")
         .get();
@@ -170,9 +170,9 @@ describe("canonical shared-state worker admission", () => {
         using database = nodeSqlite.openNodeSqliteDatabase(captured.admission.databasePath);
         database.exec("PRAGMA user_version = 999999");
       }
-      const current = captureAurotroneStateWorkerContext(databaseOptions(captured));
+      const current = captureMaxStateWorkerContext(databaseOptions(captured));
       if (phase === "execute") {
-        await runAurotroneStateWorkerOperation(current, async () => undefined, {
+        await runMaxStateWorkerOperation(current, async () => undefined, {
           existingOnly: true,
         });
       }
@@ -185,7 +185,7 @@ describe("canonical shared-state worker admission", () => {
         expiresAtMs: 20000,
       };
       let incoming: unknown;
-      const failure = await runAurotroneStateWorkerOperation(current, (scope) =>
+      const failure = await runMaxStateWorkerOperation(current, (scope) =>
         scope
           .execute({ type: "nativeHookRelay.write", input: { record, updatedAtMs: 1 } })
           .catch((error: unknown) => {
@@ -206,11 +206,11 @@ describe("canonical shared-state worker admission", () => {
       const captured = context();
       const databasePath = captured.admission.databasePath;
       if (operation === "repair") {
-        const database = openAurotroneStateDatabase(databaseOptions(captured));
+        const database = openMaxStateDatabase(databaseOptions(captured));
         database.db.exec("DROP INDEX idx_subagent_runs_child_session_key");
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
-      const admission = captureAurotroneStateWorkerContext(databaseOptions(captured));
+      const admission = captureMaxStateWorkerContext(databaseOptions(captured));
       const gateway = acquireGatewayStateOwner({
         databasePath,
         payload: {
@@ -218,8 +218,8 @@ describe("canonical shared-state worker admission", () => {
           processNamespace: readGatewayLockProcessNamespace(),
           createdAt: new Date().toISOString(),
           role: "gateway",
-          stateDir: captured.environment.AUROTRONE_STATE_DIR,
-          configPath: path.join(captured.environment.AUROTRONE_STATE_DIR, "aurotrone.json"),
+          stateDir: captured.environment.MAX_STATE_DIR,
+          configPath: path.join(captured.environment.MAX_STATE_DIR, "max.json"),
         },
       });
       const mainSql = observeMainThreadSql();
@@ -229,10 +229,10 @@ describe("canonical shared-state worker admission", () => {
         expect(admission.admission.identity.key).toMatch(/^file:/);
       } finally {
         mainSql.restore();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         gateway.release();
       }
-      const reopened = openAurotroneStateDatabase(databaseOptions(captured));
+      const reopened = openMaxStateDatabase(databaseOptions(captured));
       expect(
         reopened.db
           .prepare("SELECT name FROM sqlite_schema WHERE name = ?")
@@ -244,9 +244,9 @@ describe("canonical shared-state worker admission", () => {
   it("keeps writer inspection and the first Web Push operation in the same actor", async () => {
     const captured = context();
     await seedMetadata(captured);
-    const reopened = captureAurotroneStateWorkerContext(databaseOptions(captured));
+    const reopened = captureMaxStateWorkerContext(databaseOptions(captured));
     const messages = vi.spyOn(Worker.prototype, "postMessage");
-    await runAurotroneStateWorkerOperation(
+    await runMaxStateWorkerOperation(
       reopened,
       async (scope) => {
         expect(await scope.execute(readBindingApprovals)).toEqual([]);
@@ -265,7 +265,7 @@ describe("canonical shared-state worker admission", () => {
       },
       { existingOnly: true },
     );
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     messages.mockRestore();
   });
 
@@ -273,7 +273,7 @@ describe("canonical shared-state worker admission", () => {
     const captured = context();
     const inspect = vi.fn(async () => "inspected");
     expect(
-      await runAurotroneStateWorkerOperation(captured, inspect, { existingOnly: true }),
+      await runMaxStateWorkerOperation(captured, inspect, { existingOnly: true }),
     ).toBeUndefined();
     expect(inspect).not.toHaveBeenCalled();
     expect(existsSync(captured.admission.databasePath)).toBe(false);
@@ -285,7 +285,7 @@ describe("canonical shared-state worker admission", () => {
       const seeded = context();
       const databasePath = seeded.admission.databasePath;
       await seedMetadata(seeded);
-      const captured = captureAurotroneStateWorkerContext(databaseOptions(seeded));
+      const captured = captureMaxStateWorkerContext(databaseOptions(seeded));
       await inspectProvenance(captured);
       const before = statSync(databasePath, { bigint: true });
       execFileSync("/usr/bin/SetFile", ["-d", "01/02/2000 03:04:05", databasePath]);
@@ -294,10 +294,10 @@ describe("canonical shared-state worker admission", () => {
       expect(after.birthtimeNs).not.toBe(before.birthtimeNs);
       const input = healthInput("changed-birthtime", "metadata-change");
       await expect(
-        executeAurotroneStateWorker(captured, { type: "config.health.patch", input }),
+        executeMaxStateWorker(captured, { type: "config.health.patch", input }),
       ).resolves.toBe(true);
-      await closeAurotroneStateDatabaseAsync();
-      const database = openAurotroneStateDatabase(databaseOptions(seeded));
+      await closeMaxStateDatabaseAsync();
+      const database = openMaxStateDatabase(databaseOptions(seeded));
       const row = database.db
         .prepare(
           "SELECT last_observed_suspicious_signature FROM config_health_entries WHERE config_path = ?",
@@ -313,10 +313,10 @@ describe("canonical shared-state worker admission", () => {
       const original = context();
       const originalPath = original.admission.databasePath;
       await seedMetadata(original);
-      const aliasPath = path.join(dirs.make("aurotrone-worker-warm-alias-"), "state.sqlite");
+      const aliasPath = path.join(dirs.make("max-worker-warm-alias-"), "state.sqlite");
       linkSync(originalPath, aliasPath);
-      const opening = captureAurotroneStateWorkerContext(databaseOptions(original));
-      const alias = captureAurotroneStateWorkerContext({
+      const opening = captureMaxStateWorkerContext(databaseOptions(original));
+      const alias = captureMaxStateWorkerContext({
         path: aliasPath,
         env: original.environment,
       });
@@ -324,12 +324,12 @@ describe("canonical shared-state worker admission", () => {
       await inspectProvenance(alias);
       renameSync(
         path.dirname(originalPath),
-        path.join(dirs.make("aurotrone-worker-moved-"), "state"),
+        path.join(dirs.make("max-worker-moved-"), "state"),
       );
       const input = healthInput("warm-alias", "warm-alias");
       if (operation === "audit") {
         expect(
-          await executeAurotroneStateWorker(alias, {
+          await executeMaxStateWorker(alias, {
             type: "audit.writer.prune",
             input: undefined,
           }),
@@ -338,7 +338,7 @@ describe("canonical shared-state worker admission", () => {
         );
       } else {
         await expect(
-          executeAurotroneStateWorker(
+          executeMaxStateWorker(
             alias,
             operation === "config health"
               ? { type: "config.health.patch", input }
@@ -350,8 +350,8 @@ describe("canonical shared-state worker admission", () => {
         ).rejects.toThrow();
       }
       expect(existsSync(originalPath)).toBe(false);
-      await closeAurotroneStateDatabaseAsync();
-      const database = openAurotroneStateDatabase({ path: aliasPath, env: original.environment });
+      await closeMaxStateDatabaseAsync();
+      const database = openMaxStateDatabase({ path: aliasPath, env: original.environment });
       expect(
         database.db
           .prepare("SELECT count(*) AS count FROM config_health_entries WHERE config_path = ?")
@@ -379,40 +379,40 @@ describe("canonical shared-state worker admission", () => {
       await seedMetadata(seeded, value);
       const healthyActor =
         ownership === "active opening alias" || ownership === "active secondary alias";
-      const originalMaintenance = createAurotroneDatabaseMaintenanceScope();
+      const originalMaintenance = createMaxDatabaseMaintenanceScope();
       const relocatedMaintenance =
         ownership === "same scope" || ownership === "active secondary alias"
           ? originalMaintenance
-          : createAurotroneDatabaseMaintenanceScope();
+          : createMaxDatabaseMaintenanceScope();
       const aliasMaintenance = healthyActor
-        ? createAurotroneDatabaseMaintenanceScope()
+        ? createMaxDatabaseMaintenanceScope()
         : relocatedMaintenance;
       try {
         const original = originalMaintenance.run(() =>
-          captureAurotroneStateWorkerContext(databaseOptions(seeded)),
+          captureMaxStateWorkerContext(databaseOptions(seeded)),
         );
-        let survivingAlias: ReturnType<typeof captureAurotroneStateWorkerContext> | undefined;
+        let survivingAlias: ReturnType<typeof captureMaxStateWorkerContext> | undefined;
         if (
           ownership === "surviving alias" ||
           ownership === "retired opening scope" ||
           ownership === "active retained alias" ||
           healthyActor
         ) {
-          const aliasPath = path.join(dirs.make("aurotrone-worker-live-alias-"), "state.sqlite");
+          const aliasPath = path.join(dirs.make("max-worker-live-alias-"), "state.sqlite");
           linkSync(originalPath, aliasPath);
           survivingAlias = aliasMaintenance.run(() =>
-            captureAurotroneStateWorkerContext({ path: aliasPath, env: seeded.environment }),
+            captureMaxStateWorkerContext({ path: aliasPath, env: seeded.environment }),
           );
           if (healthyActor) {
             expect(await inspectProvenance(survivingAlias)).toEqual([]);
           }
         }
         const relocate = () => {
-          const relocatedRoot = dirs.make("aurotrone-worker-relocated-");
+          const relocatedRoot = dirs.make("max-worker-relocated-");
           renameSync(path.dirname(originalPath), path.join(relocatedRoot, "state"));
           const relocated = relocatedMaintenance.run(() =>
-            captureAurotroneStateWorkerContext({
-              env: { AUROTRONE_STATE_DIR: relocatedRoot },
+            captureMaxStateWorkerContext({
+              env: { MAX_STATE_DIR: relocatedRoot },
             }),
           );
           expect(relocated.admission.identity.key).toBe(original.admission.identity.key);
@@ -420,12 +420,12 @@ describe("canonical shared-state worker admission", () => {
           return relocated;
         };
         const input = healthInput("relocated-state", "current-database");
-        const write = async (relocated: ReturnType<typeof captureAurotroneStateWorkerContext>) => {
+        const write = async (relocated: ReturnType<typeof captureMaxStateWorkerContext>) => {
           expect(
-            await executeAurotroneStateWorker(relocated, { type: "config.health.patch", input }),
+            await executeMaxStateWorker(relocated, { type: "config.health.patch", input }),
           ).toBe(true);
         };
-        const relocatedDuringCallback = await runAurotroneStateWorkerOperation(
+        const relocatedDuringCallback = await runMaxStateWorkerOperation(
           original,
           async (scope) => {
             expect(await scope.execute(readProvenance)).toEqual([]);
@@ -447,7 +447,7 @@ describe("canonical shared-state worker admission", () => {
           { existingOnly: true },
         );
         let relocatedDuringAliasCallback:
-          | ReturnType<typeof captureAurotroneStateWorkerContext>
+          | ReturnType<typeof captureMaxStateWorkerContext>
           | undefined;
         if (
           (ownership === "retired opening scope" || ownership === "active retained alias") &&
@@ -456,7 +456,7 @@ describe("canonical shared-state worker admission", () => {
           await inspectProvenance(survivingAlias);
           await originalMaintenance.close();
           if (ownership === "active retained alias") {
-            relocatedDuringAliasCallback = await runAurotroneStateWorkerOperation(
+            relocatedDuringAliasCallback = await runMaxStateWorkerOperation(
               survivingAlias,
               async (scope) => {
                 const relocated = relocate();
@@ -471,7 +471,7 @@ describe("canonical shared-state worker admission", () => {
           }
         }
         if (ownership === "active opening alias" && survivingAlias) {
-          relocatedDuringAliasCallback = await runAurotroneStateWorkerOperation(
+          relocatedDuringAliasCallback = await runMaxStateWorkerOperation(
             survivingAlias,
             async () => {
               const relocated = relocate();
@@ -488,14 +488,14 @@ describe("canonical shared-state worker admission", () => {
           expect(original.admission.assertCurrent).toThrow(/read admission changed/);
         }
         if (!healthyActor) {
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
           const current = relocatedMaintenance.run(() =>
-            captureAurotroneStateWorkerContext(databaseOptions(relocated)),
+            captureMaxStateWorkerContext(databaseOptions(relocated)),
           );
           await write(current);
         }
-        await closeAurotroneStateDatabaseAsync();
-        const database = openAurotroneStateDatabase(databaseOptions(relocated));
+        await closeMaxStateDatabaseAsync();
+        const database = openMaxStateDatabase(databaseOptions(relocated));
         expect(
           database.db
             .prepare(
@@ -527,15 +527,15 @@ describe("canonical shared-state worker admission", () => {
       if (phase === "execute") {
         await readApprovals(captured);
       }
-      claimAurotroneStateOwnership("synthetic-manager", {
+      claimMaxStateOwnership("synthetic-manager", {
         path: captured.admission.databasePath,
-        env: { ...captured.environment, AUROTRONE_SUPERVISOR_MODE: "external" },
+        env: { ...captured.environment, MAX_SUPERVISOR_MODE: "external" },
       });
       if (phase === "open") {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
-      const reopened = captureAurotroneStateWorkerContext(databaseOptions(captured));
-      await expect(readApprovals(reopened)).rejects.toBeInstanceOf(AurotroneStateOwnershipError);
+      const reopened = captureMaxStateWorkerContext(databaseOptions(captured));
+      await expect(readApprovals(reopened)).rejects.toBeInstanceOf(MaxStateOwnershipError);
     },
   );
 
@@ -569,7 +569,7 @@ function createRun(runId: string): SubagentRunRecord {
 }
 
 it("commits captured registry rows without host SQL", async () => {
-  await withEnvAsync({ AUROTRONE_STATE_DIR: dirs.make("aurotrone-registry-worker-") }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: dirs.make("max-registry-worker-") }, async () => {
     const retained = createRun("retained");
     const removed = createRun("removed");
     saveSubagentRegistryToSqlite(
@@ -594,13 +594,13 @@ it("commits captured registry rows without host SQL", async () => {
       terminalReply,
     };
     const expected = [queued, terminal].map(bindSubagentRunRecord);
-    const capturedContext = captureAurotroneStateWorkerContext();
+    const capturedContext = captureMaxStateWorkerContext();
     const runs = new Map([[removed.runId, removed]]);
     const captured = createDeferredCore();
     const release = createDeferredCore();
-    const runWorker = stateWorker.runAurotroneStateWorkerOperation;
+    const runWorker = stateWorker.runMaxStateWorkerOperation;
     const transport = vi
-      .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+      .spyOn(stateWorker, "runMaxStateWorkerOperation")
       .mockImplementation((writeContext, operation, options) =>
         runWorker(
           writeContext,
@@ -651,7 +651,7 @@ it("commits captured registry rows without host SQL", async () => {
       await write.catch(() => {});
       sql.restore();
       transport.mockRestore();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
     const stored = loadSubagentRegistryFromSqlite();
     expect([...stored.keys()].toSorted()).toEqual(["private-terminal", "queued", "retained"]);
@@ -661,7 +661,7 @@ it("commits captured registry rows without host SQL", async () => {
       completion: queued.completion,
       delivery: queued.delivery,
     });
-    const database = openAurotroneStateDatabase(databaseOptions(capturedContext));
+    const database = openMaxStateDatabase(databaseOptions(capturedContext));
     for (const row of expected) {
       expect(
         database.db.prepare("SELECT * FROM subagent_runs WHERE run_id = ?").get(row.run_id),
@@ -675,7 +675,7 @@ it("commits captured registry rows without host SQL", async () => {
       expect(() => calibration.expectIdle()).toThrow();
     } finally {
       calibration.restore();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
   });
 });

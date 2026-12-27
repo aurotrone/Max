@@ -21,7 +21,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("uses a temp workspace", () => {
-  const workspace = tempDirs.make("aurotrone-example-");
+  const workspace = tempDirs.make("max-example-");
   // use workspace
 });
 ```
@@ -40,7 +40,7 @@ behavior. When a bare temp dir is genuinely needed, add an auditable allow
 comment with a reason:
 
 ```ts
-// aurotrone-temp-dir: allow verifies raw fs cleanup behavior
+// max-temp-dir: allow verifies raw fs cleanup behavior
 const workspace = fs.mkdtempSync(prefix);
 ```
 
@@ -65,7 +65,7 @@ We already have a few CI-safe tests that behave like "agent reliability evals":
 - Agent admission, run-ID responses, and abort requests through the real Gateway with a mock OpenAI provider (`src/gateway/gateway.test.ts`).
 - End-to-end wizard flows that validate session wiring and config effects (`src/gateway/gateway.test.ts`).
 
-What's still missing for skills (see [Skills](https://docs.aurotrone.ai/tools/skills)):
+What's still missing for skills (see [Skills](https://docs.max.ai/tools/skills)):
 
 - **Decisioning:** when skills are listed in the prompt, does the agent pick the right skill (or avoid irrelevant ones)?
 - **Compliance:** does the agent read `SKILL.md` before use and follow required steps/args?
@@ -111,13 +111,13 @@ with the existing CI ratchets and `check:changed`; it does not rewrite tests.
 
 ## Raw SQLite state access
 
-`closeAurotroneStateDatabaseForTest()` closes native handles synchronously, but
+`closeMaxStateDatabaseForTest()` closes native handles synchronously, but
 worker-backed state writes (plugin state, deferred plugin migrations, and other
 worker stores) keep a worker connection whose retirement only starts at that
 call. Its final close checkpoints and deletes the WAL under an exclusive lock at
 an arbitrary later time. Before opening the database with a raw `DatabaseSync`,
 or copying, hashing, or snapshotting its files, `await
-closeAurotroneStateDatabaseAsync()` (or `closeStateDatabaseForTest()` from
+closeMaxStateDatabaseAsync()` (or `closeStateDatabaseForTest()` from
 `src/test-utils/database-cleanup.ts`, which also clears failure latches).
 Otherwise the raw connection can fail with `SQLITE_BUSY`, or the snapshot can
 change underneath the test. `PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE` on
@@ -138,7 +138,7 @@ use the worker and must finish before cleanup.
 
 ## Compiled subprocesses and timeout helpers
 
-`createAurotroneTestInstance` waits for both `/readyz` and `/startupz` on its
+`createMaxTestInstance` waits for both `/readyz` and `/startupz` on its
 isolated Gateway. Failed probes back off from 10 ms to at most 500 ms within
 the original startup deadline. This also bounds refusal traffic when an
 agent-launched test inherits the secret egress proxy environment; it does not
@@ -151,7 +151,7 @@ bypass the proxy's loopback traffic policy.
   that preparation inside the test or hook deadline. Import the subject
   statically; suites that re-import it per test add a side-effect import of
   `src/test-utils/prepare-compiled-subprocesses.ts` in core. Extension tests use
-  `import "aurotrone/plugin-sdk/compiled-subprocess-testing";` instead. Add the
+  `import "max/plugin-sdk/compiled-subprocess-testing";` instead. Add the
   preload only to suites that already load a declaration.
 - Nested shutdown fixtures prepare one generation during collection, then borrow it
   through the supervisor and `run-vitest.mjs` forwarding shim. Keep the descriptor

@@ -11,9 +11,9 @@ doc-schema-version: 1
 # Hooks
 
 Internal hooks are small JavaScript or TypeScript handlers that run in the
-Gateway process when Aurotrone emits an event. Use them to save session context,
+Gateway process when Max emits an event. Use them to save session context,
 log reset commands, or perform short side effects during message and session
-lifecycle events. Aurotrone includes [bundled hooks](/automation/hooks/bundled-hooks)
+lifecycle events. Max includes [bundled hooks](/automation/hooks/bundled-hooks)
 for common tasks; you do not need to write a plugin to use them.
 
 ## Choose the right surface
@@ -42,33 +42,33 @@ you a concrete file to inspect. Run these commands on the **Gateway host**, with
 the same profile and config as that Gateway:
 
 ```bash
-aurotrone hooks list
-aurotrone hooks info command-logger
-aurotrone hooks enable command-logger
+max hooks list
+max hooks info command-logger
+max hooks enable command-logger
 ```
 
 The default `hybrid` [reload mode](/gateway/configuration#reload-modes) applies
 hook config changes without a restart. With reload mode `off`, run
-`aurotrone gateway restart`, or restart a foreground Gateway yourself. Add
+`max gateway restart`, or restart a foreground Gateway yourself. Add
 `--agent <id>` when your configuration has multiple agents and no implicit owner.
 
 In a conversation you can safely reset, send `/new` or `/reset` as an authorized
 user. Then inspect the log on the Gateway host:
 
 ```bash
-tail -n 5 ~/.aurotrone/logs/commands.log
+tail -n 5 ~/.max/logs/commands.log
 ```
 
 Look for a new JSON line with `"action":"new"` or `"action":"reset"`, a recent
 `timestamp`, and that conversation's `sessionKey`. With a custom state directory,
 read `<stateDir>/logs/commands.log` instead. This proves that a handler ran;
-`aurotrone hooks check` alone does not.
+`max hooks check` alone does not.
 
 The log contains session and sender identifiers. Disable the hook after trying
 it if you do not want to retain those records:
 
 ```bash
-aurotrone hooks disable command-logger
+max hooks disable command-logger
 ```
 
 ### Eligible, enabled, and loaded
@@ -99,7 +99,7 @@ new selection. Reload does not replay `gateway:startup`.
 `hooks list`, `info`, and `check` request the selected Gateway's inventory. An
 implicit local Gateway can fall back to local discovery when unavailable or
 when it lacks the report method. A configured remote Gateway or explicit
-`AUROTRONE_GATEWAY_URL` does not fall back to your laptop's hooks on failure.
+`MAX_GATEWAY_URL` does not fall back to your laptop's hooks on failure.
 
 `hooks enable` and `hooks disable` always inspect and modify **local config**.
 They do not update a remote Gateway over RPC. Run them on the Gateway host to
@@ -153,7 +153,7 @@ with an explicit shutdown lifecycle, not a request/event handler.
 
 ## CLI reference
 
-See [`aurotrone hooks`](/cli/hooks) for every public report and toggle option,
+See [`max hooks`](/cli/hooks) for every public report and toggle option,
 JSON output fields, exit behavior, and install/update aliases.
 
 ## Detailed topics

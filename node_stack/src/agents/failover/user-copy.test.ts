@@ -74,7 +74,7 @@ describe("failover user copy", () => {
       "This model doesn't support chat; pick another model.",
     );
     expect(codeCopy("selected_auth_profile_unavailable")).toBe(
-      "This saved login isn't available. Choose another login under Models in the Aurotrone app or run `aurotrone configure`.",
+      "This saved login isn't available. Choose another login under Models in the Max app or run `max configure`.",
     );
     expect(codeCopy("plugin_selected_profile_unavailable")).toBeUndefined();
     expect(codeCopy({ code: "selected_auth_profile_unavailable" })).toBeUndefined();
@@ -117,10 +117,10 @@ describe("failover user copy", () => {
 
   it("renders provider-safe missing-key guidance", () => {
     expect(missingKeyCopy({ provider: "openai", providerGuidance: true })).toContain(
-      "aurotrone configure",
+      "max configure",
     );
     expect(missingKeyCopy({ provider: "provider-with-secret-name" })).toBe(
-      "⚠️ This AI service isn't set up yet. Sign in under Models in the Aurotrone app or run `aurotrone configure`.",
+      "⚠️ This AI service isn't set up yet. Sign in under Models in the Max app or run `max configure`.",
     );
   });
 
@@ -215,7 +215,7 @@ describe("failover user copy", () => {
         },
       }),
     ).toBe(
-      "⚠️ The task took too long. Some work may have completed. Check its results before trying again. Try a smaller task, or increase the task time limit in the Aurotrone app settings.",
+      "⚠️ The task took too long. Some work may have completed. Check its results before trying again. Try a smaller task, or increase the task time limit in the Max app settings.",
     );
   });
 

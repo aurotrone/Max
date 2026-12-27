@@ -14,7 +14,7 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../../src/config/sessions/session-sharing-store.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { withToolsInvokeTestState } from "../../src/gateway/tools-invoke-http.test-support.js";
 import { invokeGatewayTool } from "../../src/gateway/tools-invoke-shared.js";
 import { createEmptyPluginRegistry } from "../../src/plugins/registry-empty.js";
@@ -107,7 +107,7 @@ it.skipIf(process.platform === "win32")(
           }
           vi.stubEnv("OPENAI_API_KEY", undefined);
           vi.stubEnv("CODEX_API_KEY", undefined);
-          vi.stubEnv("AUROTRONE_CODEX_APP_SERVER_BIN", undefined);
+          vi.stubEnv("MAX_CODEX_APP_SERVER_BIN", undefined);
           setManagedCodexPluginRoot(path.resolve("extensions/codex"));
 
           async function respond(req: IncomingMessage, res: ServerResponse) {
@@ -208,7 +208,7 @@ it.skipIf(process.platform === "win32")(
                 });
               }),
           });
-          const cfg: AurotroneConfig = {
+          const cfg: MaxConfig = {
             agents: {
               defaults: {
                 model: `openai/${DEFAULT_MODEL}@${DEFAULT_PROFILE}`,

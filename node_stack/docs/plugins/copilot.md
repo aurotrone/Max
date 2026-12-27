@@ -1,20 +1,20 @@
 ---
-summary: "Run Aurotrone embedded agent turns through the external GitHub Copilot SDK harness"
+summary: "Run Max embedded agent turns through the external GitHub Copilot SDK harness"
 title: "Copilot SDK harness"
 read_when:
   - You want to use the GitHub Copilot SDK harness for an agent
   - You need configuration examples for the `copilot` runtime
-  - You are wiring an agent to subscription Copilot (github / aurotrone / copilot) and want it to run through the Copilot CLI
+  - You are wiring an agent to subscription Copilot (github / max / copilot) and want it to run through the Copilot CLI
 ---
 
-The external `@aurotrone/copilot` plugin runs embedded subscription Copilot
+The external `@max/copilot` plugin runs embedded subscription Copilot
 agent turns through the GitHub Copilot CLI (`@microsoft/copilot-sdk`) instead of
-Aurotrone's built-in harness. The Copilot CLI session owns the low-level
+Max's built-in harness. The Copilot CLI session owns the low-level
 agent loop: native tool execution, native compaction (`state.infiniteSessions`), and
-CLI-managed thread state under `copilotHome`. Aurotrone still owns chat
+CLI-managed thread state under `copilotHome`. Max still owns chat
 channels, session files, model selection, dynamic tools (bridged), approvals,
 media delivery, the visible chat transcript, `/btw` side questions (see
-[Side questions (`/btw`)](/plugins/copilot#side-questions-%2Fbtw)), and `aurotrone doctor`.
+[Side questions (`/btw`)](/plugins/copilot#side-questions-%2Fbtw)), and `max doctor`.
 
 Direct bridged tools marked for sequential execution wait for earlier tool calls
 in the same attempt and delay later calls until they finish. Other tool calls
@@ -25,25 +25,25 @@ For the broader model/provider/runtime split, start with
 
 ## Requirements
 
-- Aurotrone with the `@aurotrone/copilot` plugin installed.
+- Max with the `@max/copilot` plugin installed.
 - If your config uses `plugins.allow`, include `copilot` (the manifest id the
   plugin declares). An allowlist entry for the npm package name
-  `@aurotrone/copilot` will not match and leaves the plugin blocked, even with
+  `@max/copilot` will not match and leaves the plugin blocked, even with
   `agentRuntime.id: "copilot"` set.
 - A GitHub Copilot subscription that can drive the Copilot CLI, or a
   `gitHubToken` env var / auth-profile entry for headless or cron runs.
 - A writable `copilotHome` directory. Defaults to `<agentDir>/copilot` when
-  Aurotrone provides an agent directory, otherwise
-  `~/.aurotrone/agents/<agentId>/copilot`.
+  Max provides an agent directory, otherwise
+  `~/.max/agents/<agentId>/copilot`.
 
-`aurotrone doctor` runs the plugin's [doctor contract](#doctor) for
+`max doctor` runs the plugin's [doctor contract](#doctor) for
 session-state ownership and future config migrations. It does not check the
 Copilot CLI environment.
 
 ## Model discovery
 
 The model picker queries the Copilot SDK with the agent's configured credential.
-Sign in with `aurotrone models auth login-github-copilot` before discovery.
+Sign in with `max models auth login-github-copilot` before discovery.
 The native catalog includes account-enabled Fusion routing when the SDK reports
 an available tier. Set `params.fusionTier` for `github-copilot/fusion` to choose
 the routing tier; discovery does not copy account defaults into requests. Disabled models and hidden Fusion
@@ -51,27 +51,27 @@ tiers are excluded from discovery; account policy still applies to each request.
 
 ## Install
 
-The Copilot runtime ships as an external plugin so the core `aurotrone`
+The Copilot runtime ships as an external plugin so the core `max`
 package does not carry `@microsoft/copilot-sdk` or its platform-specific
 `@microsoft/copilot-sdk-<platform>-<arch>` runtime package. Keep optional
 dependencies enabled during installation so the native runtime is included.
 Install it only for agents that opt into this runtime:
 
 ```bash
-aurotrone plugins install @aurotrone/copilot
+max plugins install @max/copilot
 ```
 
 The setup wizard installs the plugin automatically the first time you select
 a `github-copilot/*` model **and** your config routes that model (or its
 provider) to the Copilot runtime via `agentRuntime: { id: "copilot" }`; see
-[Quickstart](#quickstart). Without that opt-in, Aurotrone uses its built-in
+[Quickstart](#quickstart). Without that opt-in, Max uses its built-in
 GitHub Copilot provider and never installs this plugin.
 
 The runtime resolves the SDK in this order:
 
-1. `import("@microsoft/copilot-sdk")` from the installed `@aurotrone/copilot`
+1. `import("@microsoft/copilot-sdk")` from the installed `@max/copilot`
    package.
-2. The fallback dir `~/.aurotrone/npm-runtime/copilot/` (legacy on-demand
+2. The fallback dir `~/.max/npm-runtime/copilot/` (legacy on-demand
    install target).
 
 A missing SDK surfaces one error with code `COPILOT_SDK_MISSING` and the
@@ -79,7 +79,7 @@ reinstall command above.
 
 Setup verification binds the installed SDK and packaged native runtime to the
 verified session. Replacing either implementation invalidates that binding;
-restart Aurotrone after an SDK update and repeat verification. Verified setup
+restart Max after an SDK update and repeat verification. Verified setup
 currently requires the SDK's packaged stdio runtime; a custom `COPILOT_CLI_PATH`
 outside that bundle or an in-process default transport cannot supply this binding.
 
@@ -154,16 +154,16 @@ through Copilot BYOK instead.
 
 Copilot BYOK endpoints must be public HTTPS URLs. The harness gives the
 Copilot SDK a per-attempt loopback proxy, then forwards provider traffic
-through Aurotrone's guarded fetch path so DNS pinning and SSRF policy stay
-owned by Aurotrone. Use the native Aurotrone runtime for local Ollama, LM
+through Max's guarded fetch path so DNS pinning and SSRF policy stay
+owned by Max. Use the native Max runtime for local Ollama, LM
 Studio, or LAN model servers.
 
 ## BYOK
 
-Aurotrone registers the prepared endpoint and credentials in the Copilot SDK's
+Max registers the prepared endpoint and credentials in the Copilot SDK's
 `inference.providers`. It sets the wire model and token limits in
 `inference.models`. The SDK uses a provider-qualified model ID for these
-requests. Keep your Aurotrone provider and model IDs unchanged.
+requests. Keep your Max provider and model IDs unchanged.
 
 ```json5
 {
@@ -214,8 +214,8 @@ Precedence, applied per agent during `runCopilotAttempt`:
    wins; empty strings count as absent). This applies to the explicitly selected
    Copilot harness. The `github-copilot` provider accepts only
    `COPILOT_GITHUB_TOKEN` as its automatic environment credential:
-   1. `AUROTRONE_GITHUB_TOKEN` — harness-specific override; lets you pin a
-      token for the Aurotrone harness without disturbing system-wide `gh` /
+   1. `MAX_GITHUB_TOKEN` — harness-specific override; lets you pin a
+      token for the Max harness without disturbing system-wide `gh` /
       Copilot CLI config.
    2. `COPILOT_GITHUB_TOKEN` — standard Copilot SDK / CLI env var.
    3. `GH_TOKEN` — standard `gh` CLI env var.
@@ -230,12 +230,12 @@ Precedence, applied per agent during `runCopilotAttempt`:
 Each agent gets its own `copilotHome` so Copilot CLI tokens, sessions, and
 config never leak between agents on the same machine. Default:
 `<agentDir>/copilot` (keeps SDK state out of the same directory as
-Aurotrone's `models.json` / `aurotrone-agent.sqlite`), or
-`~/.aurotrone/agents/<agentId>/copilot` when no agent directory is supplied.
+Max's `models.json` / `max-agent.sqlite`), or
+`~/.max/agents/<agentId>/copilot` when no agent directory is supplied.
 Override with `copilotHome: <path>` on the attempt input for a custom
 location (for example, a shared mount for migration).
 
-Live harness tests use `AUROTRONE_COPILOT_AGENT_LIVE_TOKEN` for a direct
+Live harness tests use `MAX_COPILOT_AGENT_LIVE_TOKEN` for a direct
 token. The shared live-test setup scrubs `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`,
 and `GITHUB_TOKEN` after staging real auth profiles into the isolated test
 home, so a `gh auth token` value passed through the dedicated variable avoids
@@ -250,20 +250,20 @@ plus a small set of env defaults inside `extensions/copilot/src/`:
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `copilotHome`            | Per-agent CLI state directory (defaults above).                                                                                                                                                                                                   |
 | `model`                  | String or `{ provider, id, api?, baseUrl?, headers?, authHeader? }`. Omit to use the agent's normal model selection; the harness verifies the resolved provider is supported.                                                                     |
-| `reasoningEffort`        | `"low" \| "medium" \| "high" \| "xhigh"`. Maps from Aurotrone's `ThinkLevel` / `ReasoningLevel` resolution in `auto-reply/thinking.ts`.                                                                                                            |
+| `reasoningEffort`        | `"low" \| "medium" \| "high" \| "xhigh"`. Maps from Max's `ThinkLevel` / `ReasoningLevel` resolution in `auto-reply/thinking.ts`.                                                                                                            |
 | `infiniteSessionConfig`  | Optional override for the SDK `state.infiniteSessions` block driven by `harness.compact`. Safe to leave as-is.                                                                                                                                    |
-| `hooksConfig`            | Optional native Copilot SDK `SessionHooks` config for tool/MCP, user-prompt, session, and error callbacks. Separate from Aurotrone's portable lifecycle hooks.                                                                                     |
+| `hooksConfig`            | Optional native Copilot SDK `SessionHooks` config for tool/MCP, user-prompt, session, and error callbacks. Separate from Max's portable lifecycle hooks.                                                                                     |
 | `permissionPolicy`       | Optional override for the SDK's `permissions.onRequest` handler for built-in SDK tool kinds (`shell`, `write`, `read`, `url`, `mcp`, `memory`, `hook`). Defaults to `rejectAllPolicy`. See [Permissions and ask_user](#permissions-and-ask_user). |
 | `enableSessionTelemetry` | Controls the SDK's `github.telemetryEnabled` flag.                                                                                                                                                                                                |
 
-Aurotrone plugin hooks need no Copilot-specific attempt configuration. The
+Max plugin hooks need no Copilot-specific attempt configuration. The
 harness runs `before_prompt_build`, `llm_input`, `llm_output`, and `agent_end` through the
 standard harness helpers. Successful SDK compactions also run
-`before_compaction` and `after_compaction`. Bridged Aurotrone tools run
+`before_compaction` and `after_compaction`. Bridged Max tools run
 `before_tool_call` and report `after_tool_call`; `hooksConfig` remains for
 native SDK-only callbacks with no portable equivalent.
 
-Nothing else in Aurotrone needs to know about these fields. Other plugins,
+Nothing else in Max needs to know about these fields. Other plugins,
 channels, and core code see only the standard `AgentHarnessAttemptParams` /
 `AgentHarnessAttemptResult` shape.
 
@@ -276,7 +276,7 @@ When `harness.compact` runs, the Copilot SDK harness:
 3. Returns the SDK compaction outcome without writing compatibility marker
    files under the workspace.
 
-The Aurotrone-side transcript journal (below) keeps receiving post-compaction
+The Max-side transcript journal (below) keeps receiving post-compaction
 messages, so user-facing chat history stays consistent.
 
 ## Transcript persistence
@@ -284,7 +284,7 @@ messages, so user-facing chat history stays consistent.
 `runCopilotAttempt` gives each attempt a transcript journal
 (`createAttemptTranscriptJournal` in
 `extensions/copilot/src/attempt-transcript-journal.ts`) that persists every
-turn's messages into the Aurotrone session transcript. Journal identity is
+turn's messages into the Max session transcript. Journal identity is
 turn-scoped, not content-scoped: the initial user turn is keyed
 `${runId}:user` and SDK-sourced events are keyed
 `copilot-sdk:${sdkSessionId}:${eventId}`, with claimed event ids plus a
@@ -318,12 +318,12 @@ best-effort and logged.
 ## Side questions (`/btw`)
 
 `/btw` uses a fresh Copilot SDK session with the selected model and Fusion tier.
-Aurotrone supplies sanitized conversation context, including earlier images and
+Max supplies sanitized conversation context, including earlier images and
 the current question's images. The session has no tools, disables remote export
 before sending the prompt, and closes after the answer. It does not resume or
 append to the main Copilot conversation.
 
-When Aurotrone supplies a session-fork operation, that existing owner handles the
+When Max supplies a session-fork operation, that existing owner handles the
 fork instead of creating another side-question session.
 
 ## Doctor
@@ -347,17 +347,17 @@ doctor contract:
 - PI session state does not migrate when an agent switches to `copilot`.
   Selection is per attempt; existing PI sessions remain valid.
 - `ask_user` uses the provider-neutral gateway question runtime. The Control
-  UI shows the same question card as other Aurotrone questions, supported
+  UI shows the same question card as other Max questions, supported
   channels render choice buttons, and the next queued plain-text message
   resolves that gateway record before the SDK request returns.
 
 ## Permissions and ask_user
 
-Permission enforcement for bridged Aurotrone tools happens **inside the tool
+Permission enforcement for bridged Max tools happens **inside the tool
 wrapper**, not via the SDK's `permissions.onRequest` callback. The same
 `wrapToolWithBeforeToolCallHook` that PI uses
 (`src/agents/agent-tools.before-tool-call.ts`) is applied by
-`createAurotroneCodingToolsAsync` to every coding tool: loop detection, trusted
+`createMaxCodingToolsAsync` to every coding tool: loop detection, trusted
 plugin policies, before-tool-call hooks, and two-phase plugin approvals via
 the gateway (`plugin.approval.request`) all run through the exact same code
 path as native PI attempts.
@@ -366,21 +366,21 @@ Each SDK tool returned by the Copilot tool bridge is marked with:
 
 - `overridesBuiltInTool: true` — replaces the Copilot CLI's built-in tool of
   the same name (edit, read, write, bash, ...) so every tool call routes back
-  to Aurotrone.
+  to Max.
 - `skipPermission: true` — tells the SDK not to fire
   `permissions.onRequest({kind: "custom-tool"})` before invoking the tool. The
-  wrapped `execute()` already performs the richer Aurotrone policy check; an
-  SDK-level prompt would either short-circuit Aurotrone's enforcement
+  wrapped `execute()` already performs the richer Max policy check; an
+  SDK-level prompt would either short-circuit Max's enforcement
   (allow-all) or block every tool call (reject-all) — neither matches PI
   parity.
 
-The in-tree Codex harness uses the same split: bridged Aurotrone tools are
+The in-tree Codex harness uses the same split: bridged Max tools are
 wrapped (`extensions/codex/src/app-server/dynamic-tools.ts`) and the
 codex-app-server's own native approval kinds
 (`item/commandExecution/requestApproval`, `item/fileChange/requestApproval`,
 `item/permissions/requestApproval`) route through `plugin.approval.request`
 (`extensions/codex/src/app-server/approval-bridge.ts`). The Copilot SDK
-calls `permissions.onRequest` for requests outside the Aurotrone tool wrapper.
+calls `permissions.onRequest` for requests outside the Max tool wrapper.
 The default policy rejects those requests. Isolated completions and settled
 turns always use that policy.
 
@@ -400,9 +400,9 @@ can enforce at the SDK boundary: `includeCoreTools`, the runtime tool
 allowlist, and `toolConstructionPlan`.
 
 The bridge also uses the shared harness tool-surface helper from
-`aurotrone/plugin-sdk/agent-harness-tool-runtime` for PI parity. When
+`max/plugin-sdk/agent-harness-tool-runtime` for PI parity. When
 tool-search is enabled, the SDK sees compact control tools plus a hidden
-catalog executor instead of every Aurotrone tool schema. The shared Tool Search
+catalog executor instead of every Max tool schema. The shared Tool Search
 directory and mode-specific calling instructions enter the SDK developer prompt
 after `before_prompt_build` narrows the catalog. Denied entries are not advertised,
 and an empty catalog adds no discovery instructions. When code mode is enabled,
@@ -412,10 +412,10 @@ filtering, and catalog cleanup stay in the shared helper.
 
 For Copilot, `tools.toolSearch.mode: "directory"` uses structured `tools`
 semantics: discover with `tool_search` or `tool_describe`, then execute through
-`dispatch_action` with `id` and `args`. Hidden Aurotrone catalog names are not registered
+`dispatch_action` with `id` and `args`. Hidden Max catalog names are not registered
 as SDK tool handlers and cannot be called directly. The Copilot SDK can defer
 loading a registered tool with `Tool.defer`. That setting only affects tools
-in the SDK catalog. Aurotrone keeps hidden schemas in its compact bridge,
+in the SDK catalog. Max keeps hidden schemas in its compact bridge,
 leaves the agent configuration intact, and preserves direct directory-name
 hydration in the embedded harness.
 
@@ -435,7 +435,7 @@ deriving identity from the logged-in identity.
 `ask_user` uses `CreateSessionOptions.interaction.onUserInputRequest`. The bridge registers SDK
 choices or option-less free-text prompts as gateway questions, accepts choice
 indexes or labels for fixed-choice requests, and accepts free-form answers
-when the SDK request allows them. Aborting the Aurotrone attempt cancels the
+when the SDK request allows them. Aborting the Max attempt cancels the
 gateway record and returns an empty SDK answer.
 
 ## Related

@@ -10,7 +10,7 @@ const inputs = new Map();
 let mcp;
 async function call(name, args = {}) {
   // Claude consumes the process bearer and capture headers supplied in --mcp-config.
-  mcp ??= JSON.parse(readFileSync(process.argv[process.argv.indexOf("--mcp-config") + 1], "utf8")).mcpServers.aurotrone;
+  mcp ??= JSON.parse(readFileSync(process.argv[process.argv.indexOf("--mcp-config") + 1], "utf8")).mcpServers.max;
   const response = await fetch(mcp.url, { method: "POST", headers: { ...mcp.headers, "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }) });
   if (!response.ok) throw new Error("MCP " + name + " failed with HTTP " + response.status);

@@ -10,7 +10,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function audit(files: Record<string, unknown>, scanRoots = ["extensions"]) {
-  const repoRoot = tempDirs.make("aurotrone-root-deps-audit-");
+  const repoRoot = tempDirs.make("max-root-deps-audit-");
   for (const [relativePath, value] of Object.entries(files)) {
     const filePath = path.join(repoRoot, relativePath);
     mkdirSync(path.dirname(filePath), { recursive: true });
@@ -82,7 +82,7 @@ it("allows runtime deps for bundled plugins that are still packaged in core", ()
       files: ["dist/", "!dist/extensions/externalized/**"],
     },
     "extensions/internal/package.json": { dependencies: { "vendor-sdk": "^1.0.0" } },
-    "extensions/internal/aurotrone.plugin.json": {},
+    "extensions/internal/max.plugin.json": {},
     "extensions/internal/src/setup.ts": 'const sdk = await import("vendor-sdk");\n',
   });
 

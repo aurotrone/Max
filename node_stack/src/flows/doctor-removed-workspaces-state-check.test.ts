@@ -2,19 +2,19 @@ import { promises as fs } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { removedWorkspacesStateCheck as check } from "./doctor-removed-workspaces-state-check.js";
 
 const runtime = { log() {}, error() {}, exit() {} };
-const context = (cfg: AurotroneConfig = {}) => ({ mode: "fix" as const, runtime, cfg });
+const context = (cfg: MaxConfig = {}) => ({ mode: "fix" as const, runtime, cfg });
 
 let root: string;
 let staleDir: string;
 beforeEach(async () => {
-  root = await fs.mkdtemp(join(tmpdir(), "aurotrone-workspaces-state-"));
+  root = await fs.mkdtemp(join(tmpdir(), "max-workspaces-state-"));
   staleDir = join(root, "workspaces");
   await fs.mkdir(staleDir);
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
 });
 afterEach(async () => {
   vi.unstubAllEnvs();
@@ -28,8 +28,8 @@ async function fingerprint(kind: "sqlite" | "widgets-data" = "sqlite") {
     await Promise.all([fs.mkdir(join(staleDir, "widgets")), fs.mkdir(join(staleDir, "data"))]);
   }
 }
-const detect = (cfg: AurotroneConfig = {}) => check.detect({ ...context(cfg), mode: "lint" });
-const repair = (cfg: AurotroneConfig = {}) => check.repair!(context(cfg), []);
+const detect = (cfg: MaxConfig = {}) => check.detect({ ...context(cfg), mode: "lint" });
+const repair = (cfg: MaxConfig = {}) => check.repair!(context(cfg), []);
 
 it.each(["sqlite", "widgets-data"] as const)(
   "previews and removes the %s plugin state",

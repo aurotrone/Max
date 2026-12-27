@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 
 type SubsystemLogger = {
   isEnabled?(level: "debug" | "info" | "warn"): boolean;
@@ -23,7 +23,7 @@ function isTruthyEnv(value: unknown): boolean {
 export function resolveModelPayloadDebugMode(
   env: ModelTransportDebugEnv = process.env,
 ): "off" | "summary" | "tools" | "full-redacted" {
-  const normalized = normalizeLowercaseStringOrEmpty(env.AUROTRONE_DEBUG_MODEL_PAYLOAD);
+  const normalized = normalizeLowercaseStringOrEmpty(env.MAX_DEBUG_MODEL_PAYLOAD);
   if (normalized === "tools" || normalized === "full-redacted" || normalized === "summary") {
     return normalized;
   }
@@ -33,7 +33,7 @@ export function resolveModelPayloadDebugMode(
 export function resolveModelSseDebugMode(
   env: ModelTransportDebugEnv = process.env,
 ): "off" | "events" | "peek" {
-  const normalized = normalizeLowercaseStringOrEmpty(env.AUROTRONE_DEBUG_SSE);
+  const normalized = normalizeLowercaseStringOrEmpty(env.MAX_DEBUG_SSE);
   if (normalized === "peek") {
     return "peek";
   }
@@ -46,10 +46,10 @@ export function emitModelTransportDebug(
 ): void {
   const env = process.env;
   if (
-    isTruthyEnv(env.AUROTRONE_DEBUG_MODEL_TRANSPORT) ||
+    isTruthyEnv(env.MAX_DEBUG_MODEL_TRANSPORT) ||
     resolveModelPayloadDebugMode(env) !== "off" ||
     resolveModelSseDebugMode(env) !== "off" ||
-    isTruthyEnv(env.AUROTRONE_DEBUG_CODE_MODE)
+    isTruthyEnv(env.MAX_DEBUG_CODE_MODE)
   ) {
     if (log.isEnabled?.("info") !== false) {
       log.info(typeof message === "function" ? message() : message);

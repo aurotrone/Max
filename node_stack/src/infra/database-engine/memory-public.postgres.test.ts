@@ -13,7 +13,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { resolveDefaultSessionStorePath } from "../../config/sessions/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
@@ -34,7 +34,7 @@ import { resolveDatabaseEngineSelection } from "./config.js";
 import { installDatabaseEngineSelection } from "./context.js";
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.workboard.connection");
+const configured: unknown = getEnvironmentData("max.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const prefix = `mempublic_${randomUUID().replaceAll("-", "").slice(0, 10)}`;
 const keywordDatabase = `${prefix}_keyword`;
@@ -96,12 +96,12 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   }),
 );
 
-function config(provider = providerId): AurotroneConfig {
+function config(provider = providerId): MaxConfig {
   return {
     database: {
       engine: "postgres",
       postgres: {
-        connection: { source: "env", provider: "default", id: "AUROTRONE_MEMORY_PUBLIC_POSTGRES" },
+        connection: { source: "env", provider: "default", id: "MAX_MEMORY_PUBLIC_POSTGRES" },
         schemaPrefix: prefix,
       },
     },
@@ -133,7 +133,7 @@ function embedding(input: EmbeddingInput): number[] {
 }
 
 async function managerFor(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   purpose: "cli" | "status" = "cli",
   agentId = "main",
   inspectSources = false,
@@ -155,7 +155,7 @@ async function runMemoryCommand(args: string[]) {
 }
 
 function admitStateAnchor(stateRoot: string) {
-  const pathname = path.join(stateRoot, "state", "aurotrone.sqlite");
+  const pathname = path.join(stateRoot, "state", "max.sqlite");
   const anchor = openNodeSqliteDatabase(pathname);
   admitSqliteSchema(anchor);
   stateAnchors.push(anchor);
@@ -163,21 +163,21 @@ function admitStateAnchor(stateRoot: string) {
 
 async function createStateRoot(stateRoot: string) {
   await fs.mkdir(path.join(stateRoot, "state"));
-  await fs.writeFile(path.join(stateRoot, "state", "aurotrone.sqlite"), "", { flag: "wx" });
+  await fs.writeFile(path.join(stateRoot, "state", "max.sqlite"), "", { flag: "wx" });
 }
 
 function selectStateRoot(stateRoot: string) {
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateRoot);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateRoot, "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", stateRoot);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateRoot, "max.json"));
 }
 
 async function selectEngine(url: string) {
   installDatabaseEngineSelection(
-    await resolveDatabaseEngineSelection(config(), { AUROTRONE_MEMORY_PUBLIC_POSTGRES: url }),
+    await resolveDatabaseEngineSelection(config(), { MAX_MEMORY_PUBLIC_POSTGRES: url }),
   );
 }
 
-async function searchWithConfig(cfg: AurotroneConfig, agentId = "main") {
+async function searchWithConfig(cfg: MaxConfig, agentId = "main") {
   const manager = await managerFor(cfg, "cli", agentId);
   return manager.search("sapphire");
 }
@@ -191,7 +191,7 @@ async function selectCapabilityDatabase(name: string) {
   selectStateRoot(stateRoot);
   const url = new URL(connection!);
   url.pathname = `/${name}`;
-  vi.stubEnv("AUROTRONE_MEMORY_PUBLIC_POSTGRES", url.href);
+  vi.stubEnv("MAX_MEMORY_PUBLIC_POSTGRES", url.href);
   resetDatabaseEngineSelectionForTest();
   await selectEngine(url.href);
   admitStateAnchor(stateRoot);
@@ -199,7 +199,7 @@ async function selectCapabilityDatabase(name: string) {
 
 describe.skipIf(!connection)("public PostgreSQL memory manager", () => {
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_MEMORY_PUBLIC_POSTGRES", connection!);
+    vi.stubEnv("MAX_MEMORY_PUBLIC_POSTGRES", connection!);
     registerEmbeddingProvider({
       id: providerId,
       transport: "remote",
@@ -223,7 +223,7 @@ describe.skipIf(!connection)("public PostgreSQL memory manager", () => {
     await fs.writeFile(path.join(workspace, "memory/ruby.md"), "Ruby orchard.\n");
     selectStateRoot(root);
     await selectEngine(connection!);
-    vi.stubEnv("AUROTRONE_MEMORY_PUBLIC_POSTGRES", connection!);
+    vi.stubEnv("MAX_MEMORY_PUBLIC_POSTGRES", connection!);
     client = new pg.Client({ connectionString: connection });
     await client.connect();
     for (const extension of ["unaccent", "pg_trgm", "vector"]) {
@@ -257,7 +257,7 @@ describe.skipIf(!connection)("public PostgreSQL memory manager", () => {
     runtime = createMemoryRuntime(host);
     selectStateRoot(root);
     const cfg = config();
-    await fs.writeFile(path.join(root, "aurotrone.json"), JSON.stringify(cfg));
+    await fs.writeFile(path.join(root, "max.json"), JSON.stringify(cfg));
     setRuntimeConfigSnapshot(cfg);
     const target = {
       agentId: "main",
@@ -275,7 +275,7 @@ describe.skipIf(!connection)("public PostgreSQL memory manager", () => {
         role: "user",
         content: "Amethyst remembers the private eastern observatory.",
         timestamp: new Date().toISOString(),
-        __aurotrone: { senderIsOwner: true },
+        __max: { senderIsOwner: true },
       },
     });
   });
@@ -306,7 +306,7 @@ describe.skipIf(!connection)("public PostgreSQL memory manager", () => {
     let namespace: string;
     {
       using anchor = openNodeSqliteDatabase(indexed.dbPath, { readOnly: true });
-      const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get();
+      const row = anchor.prepare("SELECT schema FROM max_engine_anchor").get();
       assert(typeof row?.schema === "string");
       namespace = row.schema;
     }

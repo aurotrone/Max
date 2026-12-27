@@ -1,5 +1,5 @@
 import { resolveConfigWidePluginManifestRegistry } from "../../../config/io.plugin-metadata.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { pruneMapToMaxSize } from "../../../infra/map-size.js";
 import {
   withPluginMetadataSnapshotScope,
@@ -34,7 +34,7 @@ const configWideDoctorSnapshots = new WeakSet<PluginMetadataSnapshot>();
 
 export function resolveConfigWideDoctorPluginMetadataSnapshot(params: {
   snapshot: PluginMetadataSnapshot;
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): PluginMetadataSnapshot {
   if (configWideDoctorSnapshots.has(params.snapshot)) {
@@ -84,7 +84,7 @@ export function createDoctorPluginMetadataSnapshotScope(params: {
     }
   };
 
-  const resolveSnapshot = (config: AurotroneConfig, workspaceDir: string | undefined) => {
+  const resolveSnapshot = (config: MaxConfig, workspaceDir: string | undefined) => {
     const inheritedBase =
       workspaceDir === undefined && currentBaseSnapshot?.pluginIds === undefined
         ? currentBaseSnapshot

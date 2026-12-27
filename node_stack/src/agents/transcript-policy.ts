@@ -1,11 +1,11 @@
 import {
   observesStreamedReasoning,
   requiresReasoningContentReplay,
-} from "@aurotrone/ai/internal/openai-completions-compat";
-import { isOpenAIResponsesApi } from "@aurotrone/ai/internal/openai-responses-payload-policy";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/ai/internal/openai-completions-compat";
+import { isOpenAIResponsesApi } from "@max/ai/internal/openai-responses-payload-policy";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ProviderRuntimePluginHandle } from "../plugins/provider-hook-runtime.js";
 import { resolveProviderRuntimePlugin } from "../plugins/provider-hook-runtime.js";
 import { buildAnthropicReplayPolicyForModel } from "../plugins/provider-replay-helpers.js";
@@ -90,7 +90,7 @@ export function resolveTranscriptPolicy(params: {
   modelApi?: string | null;
   provider?: string | null;
   modelId?: string | null;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   model?: ProviderRuntimeModel;

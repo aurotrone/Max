@@ -3,10 +3,10 @@ summary: "Route credential-scoped models through AuroRouter and show managed quo
 title: "AuroRouter"
 read_when:
   - You want one managed key for multiple model providers
-  - You need AuroRouter model discovery or quota reporting in Aurotrone
+  - You need AuroRouter model discovery or quota reporting in Max
 ---
 
-AuroRouter gives Aurotrone one key for multiple model providers. The bundled
+AuroRouter gives Max one key for multiple model providers. The bundled
 `aurorouter` plugin, on by default, lists only the models your key allows and
 reports the key's budget and usage.
 
@@ -14,7 +14,7 @@ reports the key's budget and usage.
 | ------------- | ---------------------------------------- |
 | Provider      | `aurorouter`                             |
 | Auth          | `AUROROUTER_API_KEY`                     |
-| Default URL   | `https://aurorouter.aurotrone.ai`         |
+| Default URL   | `https://aurorouter.max.ai`         |
 | Model catalog | Credential-scoped via `/v1/catalog`      |
 | Quotas        | Monthly budget and usage via `/v1/usage` |
 
@@ -28,11 +28,11 @@ falls back to your other provider keys or auth profiles.
     Ask your AuroRouter administrator for a key whose policy includes the
     providers, models, and monthly budget you need. Keys are shown once when issued.
   </Step>
-  <Step title="Configure Aurotrone">
+  <Step title="Configure Max">
     ```bash
     export AUROROUTER_API_KEY="..."
-    aurotrone onboard --auth-choice aurorouter-api-key
-    aurotrone plugins enable aurorouter
+    max onboard --auth-choice aurorouter-api-key
+    max plugins enable aurorouter
     ```
 
     If you set `plugins.allow`, add `aurorouter` to it. For a custom deployment, set
@@ -41,13 +41,13 @@ falls back to your other provider keys or auth profiles.
   </Step>
   <Step title="Select a granted model">
     ```bash
-    aurotrone models list --all --provider aurorouter
-    aurotrone models set aurorouter/<provider>/<model>
+    max models list --all --provider aurorouter
+    max models set aurorouter/<provider>/<model>
     ```
 
     Use the listed refs exactly, for example `aurorouter/openai/gpt-5.5`. If you set
     `agents.defaults.modelPolicy.allow`, add the ref to it. For one run, use
-    `aurotrone agent --model aurorouter/<provider>/<model> --message "..."`.
+    `max agent --model aurorouter/<provider>/<model> --message "..."`.
 
   </Step>
 </Steps>
@@ -57,25 +57,25 @@ falls back to your other provider keys or auth profiles.
 A model appears for chat when your key grants its provider and the provider offers one
 of these:
 
-| Catalog capability / route                               | Aurotrone transport     |
+| Catalog capability / route                               | Max transport     |
 | -------------------------------------------------------- | ---------------------- |
 | `llm.responses` (OpenAI-compatible provider)             | `openai-responses`     |
 | `llm.chat` (OpenAI-compatible provider)                  | `openai-completions`   |
 | `llm.messages` + `anthropic.messages` route              | `anthropic-messages`   |
 | `llm.stream` + streaming `google.generate_content` route | `google-generative-ai` |
 
-New models need no Aurotrone release. The catalog is cached for one hour; select
+New models need no Max release. The catalog is cached for one hour; select
 **Refresh** in Models to update it.
 
 For AuroRouter operators, these catalog fields affect what users see:
 
-- `displayName` is the picker label. Without it, Aurotrone shows the provider name and catalog `id`.
-- `input` (`["text"]` or `["text", "image"]`) sets image support. Without it, Aurotrone uses its built-in metadata for the same upstream model, or treats the model as text-only.
+- `displayName` is the picker label. Without it, Max shows the provider name and catalog `id`.
+- `input` (`["text"]` or `["text", "image"]`) sets image support. Without it, Max uses its built-in metadata for the same upstream model, or treats the model as text-only.
 - `"audio"` in `nativeCapabilities.endpoints.responses.input` (`aurorouter.native-capabilities.v1`) lets the Control UI [send recordings](/web/control-ui/chat#send-a-recording) directly to the model.
 
 ## Chat speed
 
-On OpenAI Responses routes, Aurotrone uses the fastest speed your key allows, up to
+On OpenAI Responses routes, Max uses the fastest speed your key allows, up to
 your selection: Ultrafast, Fast, then Standard. Your saved speed does not change.
 
 ## Utility model
@@ -94,7 +94,7 @@ Set `utilityModel` to choose another model, or `""` to disable utility routing.
 ## Decision models
 
 Native Decisions is not generally available on the hosted AuroRouter service
-([service support](https://github.com/aurotrone/aurorouter/pull/277) is pending). Use
+([service support](https://github.com/max/aurorouter/pull/277) is pending). Use
 it only after your administrator confirms support:
 
 ```json5
@@ -133,7 +133,7 @@ ending in `/v1` and an explicit `apiKey`:
   models: {
     providers: {
       aurorouter: {
-        baseUrl: "https://aurorouter.aurotrone.ai/v1",
+        baseUrl: "https://aurorouter.max.ai/v1",
         apiKey: { source: "env", provider: "default", id: "AUROROUTER_API_KEY" },
       },
     },
@@ -154,10 +154,10 @@ Leave batch indexing disabled. `memory.search.outputDimensionality` sends
 another provider. Image and audio embeddings are not supported. To test:
 
 ```bash
-aurotrone infer embedding create --agent <id> \
+max infer embedding create --agent <id> \
   --model aurorouter/openai/text-embedding-3-large \
   --text "A short memory note" --json
-aurotrone memory status --agent <id> --deep
+max memory status --agent <id> --deep
 ```
 
 The CLI ref needs the `aurorouter/` prefix; the memory `model` setting does not.
@@ -177,7 +177,7 @@ fall back to Chat or local credentials.
 | Model or capability                                               | Requirement                                                                                                                                                                                            |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `aws-bedrock/amazon.nova-lite-v1:0` (Bedrock Converse)            | `llm.chat` and `aws_bedrock.converse_stream` → `aws_bedrock.converse_eventstream`; route `/v1/native/aws-bedrock/model/<encoded-model>/converse-stream` or manifest `/v1/proxy/aws-bedrock/<endpoint>` |
-| `vercel-ai-gateway/anthropic/claude-sonnet-4.6` (native Messages) | `POST /v1/native/vercel-ai-gateway/v1/messages` with `anthropic.messages` request and response formats ([path mapping](https://github.com/aurotrone/aurorouter/pull/583))                               |
+| `vercel-ai-gateway/anthropic/claude-sonnet-4.6` (native Messages) | `POST /v1/native/vercel-ai-gateway/v1/messages` with `anthropic.messages` request and response formats ([path mapping](https://github.com/max/aurorouter/pull/583))                               |
 | OpenCode Console and Go                                           | Exact HTTP POST offer for the model and Chat, Responses, or Messages format                                                                                                                            |
 
 Other Bedrock models do not work over Converse. Local AWS credentials do not affect
@@ -185,7 +185,7 @@ these routes.
 
 ### OpenCode session identity
 
-Aurotrone sends the conversation identity in `x-aurorouter-session-id`; an explicit
+Max sends the conversation identity in `x-aurorouter-session-id`; an explicit
 `x-opencode-session` header overrides it. Explicit values must be 1–256 characters
 from `A-Z`, `a-z`, digits, `. _ ~ : / + @ = -`. The header is attribution, not
 authorization.
@@ -197,7 +197,7 @@ OpenCode transports are not supported.
 
 ## Hosted web search
 
-On a Responses route, Aurotrone uses OpenAI's hosted `web_search` only when the catalog
+On a Responses route, Max uses OpenAI's hosted `web_search` only when the catalog
 advertises both:
 
 - `nativeCapabilities.version` `aurorouter.native-capabilities.v1` with `web_search`
@@ -214,7 +214,7 @@ provider, hosted search is not used.
 There is no default AuroRouter image model. Select one your key grants:
 
 ```bash
-aurotrone infer image generate \
+max infer image generate \
   --model aurorouter/openai/gpt-image-2.5-flare \
   --prompt "A blue square on a white background" \
   --size 1024x1024 --output-format png --output ./square.png
@@ -268,12 +268,12 @@ supported.
 For plugin authors: a native Google stream that finishes with `CONTINUATION` can
 return a `providerReplay` receipt. Pass it as
 `GoogleContinuationOptions.googleContinuation` on a separate call with the same input
-and settings. Aurotrone never continues automatically.
+and settings. Max never continues automatically.
 
 ## Quotas and usage
 
 Requests, tokens, spend, and the remaining monthly budget appear in `/status`, the
-usage UI, and `aurotrone status --usage`. Other clients on the same policy share the
+usage UI, and `max status --usage`. Other clients on the same policy share the
 budget. A failed quota lookup does not block model calls.
 
 ## Pool dashboard
@@ -320,8 +320,8 @@ Gateway process environment, and store only a SecretRef in the config:
 ```
 
 ```bash
-aurotrone config patch --file ./aurorouter.patch.json5 --dry-run --json
-aurotrone config patch --file ./aurorouter.patch.json5
+max config patch --file ./aurorouter.patch.json5 --dry-run --json
+max config patch --file ./aurorouter.patch.json5
 ```
 
 To rotate the key, update the external secret and restart the Gateway. Source-built
@@ -336,21 +336,21 @@ curl -fsS https://aurorouter.internal.example/v1/health
 curl -fsS http://127.0.0.1:18789/readyz
 
 # Minimal real inference.
-aurotrone models status --probe --probe-provider aurorouter --probe-max-tokens 8 --json
+max models status --probe --probe-provider aurorouter --probe-max-tokens 8 --json
 
 # Workload canary with a granted model ref.
-aurotrone agent --agent main \
+max agent --agent main \
   --model aurorouter/openai/gpt-5.5 \
   --message "Reply exactly: AUROROUTER_CANARY_OK" \
   --json
 ```
 
-To diagnose requests, set `AUROTRONE_DEBUG_MODEL_TRANSPORT=1` in the Gateway process and
+To diagnose requests, set `MAX_DEBUG_MODEL_TRANSPORT=1` in the Gateway process and
 look for `[model-fetch]` lines in the logs. They never contain credentials, prompts, or
 completions. See
 [model transport diagnostics](/gateway/logging#model-transport-diagnostics).
 
-To match Aurotrone events to AuroRouter's audit trail, use `X-Request-ID`, which carries
+To match Max events to AuroRouter's audit trail, use `X-Request-ID`, which carries
 the model call's `callId` (hashed above 128 characters). The plugin also sends
 `X-AuroRouter-Client`, `X-AuroRouter-Agent-Id`, and `X-AuroRouter-Session-Id`. Headers
 you configure win.
@@ -365,7 +365,7 @@ you configure win.
 | `401` or `403` from catalog or usage             | Reissue or re-scope the AuroRouter key.                                                                                                 |
 | `429`                                            | Billing or budget denials pause the key locally. Rate limits and overloads do not.                                                      |
 | Model call fails after discovery                 | Check the provider connection and upstream health in AuroRouter.                                                                        |
-| Anthropic `400` with `credit balance is too low` | The upstream account needs credit; ask the AuroRouter operator. Aurotrone tries the next fallback model unless you pinned one.           |
+| Anthropic `400` with `credit balance is too low` | The upstream account needs credit; ask the AuroRouter operator. Max tries the next fallback model unless you pinned one.           |
 | `invalid_request_error`                          | Read `providerError` in the HTTP `400` `[model-fetch]` log.                                                                             |
 | Usage has totals but no percentage               | The policy has no monthly budget.                                                                                                       |
 | Pool page reports no pool status                 | The deployment does not serve `/v1/pool`, or pool status is disabled for the policy.                                                    |

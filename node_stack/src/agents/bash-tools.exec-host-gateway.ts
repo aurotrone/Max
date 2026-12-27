@@ -1,4 +1,4 @@
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { emitAgentEvent } from "../infra/agent-events.js";
 import { lookupCronRunExecSource } from "../infra/cron-run-exec-source.js";
 import { emitTrustedSecurityEvent } from "../infra/diagnostic-events.js";
@@ -134,7 +134,7 @@ export async function processGatewayAllowlist(
   const obsoleteGeneratedApprovalCount = countObsoleteGeneratedExecApprovals(approvals.file);
   if (hostSecurity === "allowlist" && !allowlistSatisfied && obsoleteGeneratedApprovalCount > 0) {
     params.warnings.push(
-      `${obsoleteGeneratedApprovalCount} older generated exec ${obsoleteGeneratedApprovalCount === 1 ? "approval is" : "approvals are"} inactive because they are not tied to a working directory. Run "aurotrone doctor --fix", then rerun the workflow and choose "Always allow here".`,
+      `${obsoleteGeneratedApprovalCount} older generated exec ${obsoleteGeneratedApprovalCount === 1 ? "approval is" : "approvals are"} inactive because they are not tied to a working directory. Run "max doctor --fix", then rerun the workflow and choose "Always allow here".`,
     );
   }
   const durableApprovalSatisfied = hasDurableExecApproval({

@@ -14,9 +14,9 @@ Channel receive paths follow one flow:
 platform event -> inbound facts/context -> agent reply -> message delivery
 ```
 
-Use `aurotrone/plugin-sdk/channel-inbound` for inbound event normalization,
+Use `max/plugin-sdk/channel-inbound` for inbound event normalization,
 formatting, roots, and orchestration. Use
-`aurotrone/plugin-sdk/channel-outbound` for native send, receipt, durable
+`max/plugin-sdk/channel-outbound` for native send, receipt, durable
 delivery, and live preview behavior.
 
 ## Core helpers
@@ -34,7 +34,7 @@ const ctx = await runtime.channel.inbound.buildContext({
 });
 ```
 
-For an active, registered channel bundled with Aurotrone or installed as a
+For an active, registered channel bundled with Max or installed as a
 trusted official plugin, the host uses the admitted binding for routing.
 The first build attempt consumes the result, even if the build fails.
 Other plugins can use the resolver for policy decisions, but building the
@@ -45,7 +45,7 @@ on a receive path known to lack ingress support.
 Pass sender and chat metadata through `facts.channelContext`. Plugin hooks
 receive it as `ctx.channelContext`. For channel-specific fields, augment
 `PluginHookChannelSenderContext` or `PluginHookChannelChatContext` from
-`aurotrone/plugin-sdk/channel-inbound`. The deprecated standalone
+`max/plugin-sdk/channel-inbound`. The deprecated standalone
 `buildChannelInboundEventContext` still builds a context, but it cannot
 establish participant identity.
 
@@ -53,7 +53,7 @@ establish participant identity.
 import {
   runChannelInboundEvent,
   dispatchChannelInboundReply,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 ```
 
 - `runChannelInboundEvent(...)`: runs ingest, classify, preflight, resolve,
@@ -73,7 +73,7 @@ default; callers can explicitly set `suppressSelfQuoteBody: true` or
 
 Native command adapters must authorize the sender before preparing a configured
 binding. `resolveCommandAuthorization(...)` from
-`aurotrone/plugin-sdk/command-auth-native` returns an optional `assertOwnerCurrent`
+`max/plugin-sdk/command-auth-native` returns an optional `assertOwnerCurrent`
 callback carrying the host's admitted owner check. It cannot grant ownership;
 the callback is absent when no owner check was bound. Capture the authorization
 result before awaited preparation, combine its callback with current channel and
@@ -101,7 +101,7 @@ keys; evicted keys can log again. Omit `onceKey` for per-message logging. Keep
 message bodies and sender details out of default-level diagnostics.
 
 For a group-setting hint, use `resolveChannelGroupsConfigPath({ cfg, channel, accountId, groups })`
-from `aurotrone/plugin-sdk/channel-policy`. Pass the exact groups map selected by
+from `max/plugin-sdk/channel-policy`. Pass the exact groups map selected by
 the channel owner, without cloning it: `resolveChannelGroups(cfg, channel, accountId)`
 for shared group-policy resolution, or the resolved account's map for a plugin
 with its own inheritance rules. This identifies the authored root or account map
@@ -165,7 +165,7 @@ paths should use message adapters and durable message helpers from
 
 ## Debouncing
 
-`createInboundDebouncer` from `aurotrone/plugin-sdk/channel-inbound-debounce`
+`createInboundDebouncer` from `max/plugin-sdk/channel-inbound-debounce`
 releases a keyed queue when the flush's `admission` promise settles and keeps its
 `completion` promise available to `drain()`. New `onFlush` callbacks should use
 the supplied `createFlush` helper or return those two promises explicitly.
@@ -195,7 +195,7 @@ silently restore stale cached content. Keep the selected snapshot consistent
 between formatted context and structured history.
 
 For plaintext context, `buildHistoryContext(...)` and
-`buildHistoryContextFromEntries(...)` from `aurotrone/plugin-sdk/reply-history`
+`buildHistoryContextFromEntries(...)` from `max/plugin-sdk/reply-history`
 also accept `historyKind: "recent"`. Their default `"pending"` framing is
 unchanged; use these helpers instead of inventing command-sensitive markers.
 
@@ -270,7 +270,7 @@ source directly.
 ## Receive acknowledgment policy
 
 `createMessageReceiveContext(...)`, exported from
-`aurotrone/plugin-sdk/channel-outbound`, tracks acknowledgment state for one
+`max/plugin-sdk/channel-outbound`, tracks acknowledgment state for one
 inbound event. Its `ackPolicy` selects the stage accepted by `shouldAckAfter(...)`:
 
 | Policy                 | Acknowledgment boundary                                                   |
@@ -306,7 +306,7 @@ entering the provider funnel; it is mutually exclusive with `deliver` and
 compatibility boundary and keeps its caller-provided dispatcher ownership.
 
 Low-level `createReplyDispatcher(...)` callbacks from
-`aurotrone/plugin-sdk/reply-runtime` may return `ambiguous: true` when a send may
+`max/plugin-sdk/reply-runtime` may return `ambiguous: true` when a send may
 have completed but its outcome is unconfirmed. Core records existing `unknown`
 custody and `failedAfterSend` receipt counts, suppressing duplicate fallbacks
 without attesting observed delivery. A settled `suppression` with reason
@@ -372,12 +372,12 @@ automatic session maintenance remain outside foreground completion.
 
 Reject `deliver` or `finalization` when native delivery fails. If no provider
 send was attempted, throw `PlatformMessageNotDispatchedError` from
-`aurotrone/plugin-sdk/error-runtime`; core suppresses a false `message_sent`
+`max/plugin-sdk/error-runtime`; core suppresses a false `message_sent`
 event. If a native send became visible before a later operation failed,
 preserve the visible subset on the error:
 
 ```ts
-import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { createChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
 
 throw createChannelPartialDeliveryError(cause, {
   visibleReplySent: true,

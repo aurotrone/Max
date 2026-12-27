@@ -7,8 +7,8 @@ vi.mock("./model-catalog.js", () => {
   throw new Error("model catalog initialized during fixture reset");
 });
 
-const runtimeKey = Symbol.for("aurotrone.preparedModelRuntimeTestApi");
-const catalogKey = Symbol.for("aurotrone.modelCatalogTestApi");
+const runtimeKey = Symbol.for("max.preparedModelRuntimeTestApi");
+const catalogKey = Symbol.for("max.modelCatalogTestApi");
 const globals = globalThis as Record<PropertyKey, unknown>;
 let previousRuntime: unknown;
 let previousCatalog: unknown;

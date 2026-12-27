@@ -1,6 +1,6 @@
 import { MessagePort, type Transferable } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readAgentDatabaseExecutionAuthority } from "../state/aurotrone-agent-execution-authority.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readAgentDatabaseExecutionAuthority } from "../state/max-agent-execution-authority.js";
 import { StateDatabaseAdmissionPendingError } from "./gateway-state-owner-errors.js";
 import { currentSqliteOperationTiming } from "./sqlite-reader-lifecycle.js";
 import {
@@ -110,7 +110,7 @@ export function requestSqliteWorkerOperationAdmission(
     const databasePath = request.facts.databasePath;
     throw new StateDatabaseAdmissionPendingError(
       databasePath,
-      `Aurotrone state at ${databasePath} is undergoing schema admission; retry when it finishes.`,
+      `Max state at ${databasePath} is undergoing schema admission; retry when it finishes.`,
     );
   }
   if (outcome !== GRANTED) {

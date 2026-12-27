@@ -1,4 +1,4 @@
-import type { EmbeddingProviderCallOptions } from "aurotrone/plugin-sdk/embedding-providers";
+import type { EmbeddingProviderCallOptions } from "max/plugin-sdk/embedding-providers";
 import {
   buildRemoteBaseUrlPolicy,
   extractEmbeddingUsage,
@@ -6,18 +6,18 @@ import {
   withRemoteHttpResponse,
   type MemoryEmbeddingProvider,
   type MemoryEmbeddingProviderAdapter,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+} from "max/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   readProviderJsonResponse,
   readResponseTextLimited,
   redactProviderResponseErrorText,
-} from "aurotrone/plugin-sdk/provider-http";
-import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/provider-http";
+import { normalizeResolvedSecretInputString } from "max/plugin-sdk/secret-input";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import {
   asOptionalObjectRecord,
   filterStringEntries,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { resolveFirstGithubToken } from "./auth.js";
 import { resolveGithubCopilotDomain } from "./domain.js";
 import { COPILOT_MODELS_LIST_DEFAULT_TIMEOUT_MS } from "./models.js";

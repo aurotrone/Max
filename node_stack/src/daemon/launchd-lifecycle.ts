@@ -108,7 +108,7 @@ export async function repairLaunchAgentBootstrap(args: {
       domain,
       serviceTarget,
       plistPath,
-      actionHint: "aurotrone gateway start",
+      actionHint: "max gateway start",
       deadline: args.deadline,
     });
     if (bootstrap === "bootstrapped") {
@@ -216,7 +216,7 @@ async function ensureLaunchAgentLoadedAfterFailure(params: {
   try {
     await bootstrapLaunchAgentOrThrow({
       ...params,
-      actionHint: "aurotrone gateway start",
+      actionHint: "max gateway start",
     });
     return { loaded: true };
   } catch (error) {
@@ -240,8 +240,8 @@ async function rethrowLaunchAgentActivationFailure(
   const loaded = `LaunchAgent ${params.serviceTarget} is loaded`;
   const loadedMessage =
     restored.loaded && restored.stopped
-      ? `${loaded}, but Aurotrone couldn't start it. Fix the error above and retry the ${action} command.`
-      : `${loaded}. Run aurotrone gateway status --deep to inspect startup.`;
+      ? `${loaded}, but Max couldn't start it. Fix the error above and retry the ${action} command.`
+      : `${loaded}. Run max gateway status --deep to inspect startup.`;
   throw new Error(
     restored.loaded
       ? `${failure}\n${loadedMessage}`
@@ -249,7 +249,7 @@ async function rethrowLaunchAgentActivationFailure(
           failure,
           `LaunchAgent ${params.serviceTarget} is not loaded and could not be restored: ${restored.detail}`,
           "The gateway is down and launchd has no job left to respawn it.",
-          `Fix: run \`aurotrone gateway start\`, or \`launchctl bootstrap ${params.domain} ${params.plistPath}\`.`,
+          `Fix: run \`max gateway start\`, or \`launchctl bootstrap ${params.domain} ${params.plistPath}\`.`,
         ].join("\n"),
     { cause: error },
   );
@@ -306,7 +306,7 @@ async function prepareLaunchAgentActivation(
   }) => {
     await bootstrapLaunchAgentOrThrow({
       ...bootstrap,
-      actionHint: `aurotrone gateway ${action}`,
+      actionHint: `max gateway ${action}`,
       ...options,
     });
     assertCurrent?.();
@@ -454,7 +454,7 @@ export async function restartLaunchAgent(
         env: serviceEnv,
         label,
         plistPath,
-        repairMissingNode: serviceEnv.AUROTRONE_SERVICE_KIND?.trim() !== NODE_SERVICE_KIND,
+        repairMissingNode: serviceEnv.MAX_SERVICE_KIND?.trim() !== NODE_SERVICE_KIND,
         stdout,
         warn,
       }))) ||

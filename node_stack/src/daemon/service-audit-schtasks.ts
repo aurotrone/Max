@@ -66,7 +66,7 @@ export async function auditScheduledTaskDefinition(
 ): Promise<string> {
   const sourcePath = resolveTaskScriptPath(env);
   const hiddenPath = resolveTaskLauncherScriptPath(
-    { AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "1" },
+    { MAX_WINDOWS_TASK_HIDDEN_LAUNCHER: "1" },
     sourcePath,
   );
   const query = await execSchtasks(["/Query", "/TN", resolveTaskName(env), "/XML"]);
@@ -85,7 +85,7 @@ export async function auditScheduledTaskDefinition(
         taskDescription: "",
         taskUser: resolveTaskUser(env),
         launchPath: sourcePath,
-        interactive: env.AUROTRONE_SERVICE_KIND === "node",
+        interactive: env.MAX_SERVICE_KIND === "node",
       }),
     "text/xml",
   );
@@ -332,9 +332,9 @@ export async function auditScheduledTaskDefinition(
           return (
             line &&
             !(comment && isInstallerServiceDescription(comment.trim(), env)) &&
-            line !== 'set "AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER=1"' &&
+            line !== 'set "MAX_WINDOWS_TASK_HIDDEN_LAUNCHER=1"' &&
             line !==
-              'if not defined AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER set "AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER=cmd"'
+              'if not defined MAX_WINDOWS_TASK_HIDDEN_LAUNCHER set "MAX_WINDOWS_TASK_HIDDEN_LAUNCHER=cmd"'
           );
         })
         .join("\n")
@@ -346,7 +346,7 @@ export async function auditScheduledTaskDefinition(
     }
     if (
       hiddenSelected ||
-      ((!taskUser || env.AUROTRONE_SERVICE_KIND === "node") &&
+      ((!taskUser || env.MAX_SERVICE_KIND === "node") &&
         resolveTaskLauncherScriptPath({ ...env, ...expectedCommand.environment }, sourcePath) !==
           sourcePath)
     ) {
@@ -354,7 +354,7 @@ export async function auditScheduledTaskDefinition(
       const releasedWaiting = `WScript.Quit CreateObject("WScript.Shell").Run("""${sourcePath.replaceAll('"', '""')}""", 0, True)`;
       const generated = buildHiddenLauncherScript({
         scriptPath: sourcePath,
-        taskSupervisor: command?.environment?.AUROTRONE_SERVICE_KIND === "gateway",
+        taskSupervisor: command?.environment?.MAX_SERVICE_KIND === "gateway",
       });
       const installedLauncher = await read(hiddenPath).catch((error: unknown) => {
         if (!hiddenSelected && hasErrnoCode(error, "ENOENT")) {

@@ -61,7 +61,7 @@ describe("runtime tool schema quarantine logging", () => {
   });
 
   it("logs recovery during store opening without caller-thread SQLite", async () => {
-    await withStateDirEnv("aurotrone-tool-quarantine-opening-", async () => {
+    await withStateDirEnv("max-tool-quarantine-opening-", async () => {
       const observation = observeHostDataSql();
       try {
         const recording = recordQuarantine(quarantine("tool"));
@@ -76,7 +76,7 @@ describe("runtime tool schema quarantine logging", () => {
   });
 
   it.each([false, true])("joins health writes outside authority (%s)", async (throws) => {
-    await withStateDirEnv("aurotrone-tool-quarantine-publication-", async () => {
+    await withStateDirEnv("max-tool-quarantine-publication-", async () => {
       const params: Parameters<typeof createChanges>[0] = { permissionMode: "read-only" };
       const changes = createChanges(params);
       const permission = changes.forAttempt();

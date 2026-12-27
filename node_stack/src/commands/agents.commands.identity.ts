@@ -1,9 +1,9 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   normalizeOptionalString,
   readNonBlankString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import {
   listAgentIds,
@@ -23,7 +23,7 @@ import { replaceConfigFile } from "../config/config.js";
 import { applyImplicitAgentRosterDefaults } from "../config/implicit-agent-roster.js";
 import { logConfigUpdated } from "../config/logging.js";
 import type { IdentityConfig } from "../config/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { expandHomePrefix, resolveFilesystemPath } from "../infra/home-dir.js";
 import { normalizeAgentId, normalizeAgentIdSelectorStrict } from "../routing/session-key.js";
@@ -51,7 +51,7 @@ export async function agentsSetIdentityCommand(opts: {
   }
   const cfg = applyImplicitAgentRosterDefaults(
     writeSnapshot.snapshot.sourceConfig,
-  ) as AurotroneConfig;
+  ) as MaxConfig;
 
   const nameRaw = normalizeOptionalString(opts.name);
   const emojiRaw = normalizeOptionalString(opts.emoji);
@@ -72,7 +72,7 @@ export async function agentsSetIdentityCommand(opts: {
     opts.agent === undefined ? null : normalizeAgentIdSelectorStrict(opts.agent);
   if (normalizedAgent && !normalizedAgent.ok) {
     throwExpectedCliError(
-      `Agent "${opts.agent}" not found. Create it with \`aurotrone agents add\`.`,
+      `Agent "${opts.agent}" not found. Create it with \`max agents add\`.`,
     );
   }
   let agentId = normalizedAgent?.value;
@@ -121,7 +121,7 @@ export async function agentsSetIdentityCommand(opts: {
   const resolvedAgentIds = listAgentIds(cfg).map((id) => normalizeAgentId(id));
   if (!resolvedAgentIds.includes(resolvedAgentId)) {
     throwExpectedCliError(
-      `Agent "${resolvedAgentId}" not found. Create it with \`aurotrone agents add\`.`,
+      `Agent "${resolvedAgentId}" not found. Create it with \`max agents add\`.`,
     );
   }
   let identityFromFile: AgentIdentityFile | null = null;
@@ -207,7 +207,7 @@ export async function agentsSetIdentityCommand(opts: {
   if (locatorDiffers && workspaceLocatorDir) {
     runtime.log(`Workspace locator: ${sanitizeTerminalText(shortenHomePath(workspaceLocatorDir))}`);
     runtime.log(
-      `Stored workspace unchanged. Relocate with ${formatCliCommand(`aurotrone config set agents.entries.${resolvedAgentId}.workspace ${quoteCliArg(workspaceLocatorDir)}`)}.`,
+      `Stored workspace unchanged. Relocate with ${formatCliCommand(`max config set agents.entries.${resolvedAgentId}.workspace ${quoteCliArg(workspaceLocatorDir)}`)}.`,
     );
   } else if (identitySourceDiffers && identitySourceDir) {
     runtime.log(`Identity source: ${sanitizeTerminalText(shortenHomePath(identitySourceDir))}`);

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { resolveShardPlans } from "../../scripts/ci-run-node-test-shard.mts";
 import { isReleaseOnlyUiTestFile } from "../../scripts/lib/ci-test-tier-policy.mts";
@@ -12,7 +12,7 @@ import { evaluateWorkflow, readCiWorkflow } from "./ci-workflow.test-support.js"
 
 function plannedFiles(encoded: string) {
   return encoded
-    ? resolveShardPlans({ AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: encoded }).flatMap((entry) => {
+    ? resolveShardPlans({ MAX_NODE_TEST_GROUPS_GZIP_BASE64: encoded }).flatMap((entry) => {
         if (entry.kind !== "group" || !entry.plan.includePatterns) {
           throw new Error("UI fixture groups require an explicit file inventory");
         }
@@ -50,9 +50,9 @@ function runUi(eventName: "schedule" | "pull_request", runNode = true) {
       files: forceFull ? ${JSON.stringify(targets.mocked)} : [], reasons: {},
     });`,
     scopeEnv: {
-      AUROTRONE_CI_FULL: String(eventName === "pull_request"),
-      AUROTRONE_CI_RUN_UI_TESTS: String(eventName === "schedule"),
-      AUROTRONE_CI_VALIDATION_TIER: eventName === "schedule" ? "main" : "full",
+      MAX_CI_FULL: String(eventName === "pull_request"),
+      MAX_CI_RUN_UI_TESTS: String(eventName === "schedule"),
+      MAX_CI_VALIDATION_TIER: eventName === "schedule" ? "main" : "full",
     },
   });
   expect(result.status, result.output).toBe(0);
@@ -104,9 +104,9 @@ it.each([
         export const createChangedExtensionFallbackShards = () => [];
       `,
       scopeEnv: {
-        AUROTRONE_CI_QUALIFICATION: String(qualification),
-        AUROTRONE_CI_FULL: String(full),
-        AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40),
+        MAX_CI_QUALIFICATION: String(qualification),
+        MAX_CI_FULL: String(full),
+        MAX_CI_WORKFLOW_REVISION: "a".repeat(40),
       },
     });
     expect(result.status, result.output).toBe(0);
@@ -145,10 +145,10 @@ it.each([
       uiRealGatewayShards: false,
       uiTestGroupsSource: `export { createUiTestShardGroups, createUiRealGatewayTestShards } from ${JSON.stringify(planner)};`,
       scopeEnv: {
-        AUROTRONE_CI_FULL: String(eventName === "pull_request"),
-        AUROTRONE_CI_RUN_UI_TESTS: "true",
-        AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40),
-        AUROTRONE_CI_VALIDATION_TIER: mainTier ? "main" : "full",
+        MAX_CI_FULL: String(eventName === "pull_request"),
+        MAX_CI_RUN_UI_TESTS: "true",
+        MAX_CI_WORKFLOW_REVISION: "a".repeat(40),
+        MAX_CI_VALIDATION_TIER: mainTier ? "main" : "full",
       },
     });
     expect(result.status, result.output).toBe(0);

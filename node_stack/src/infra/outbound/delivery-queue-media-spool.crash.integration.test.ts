@@ -5,9 +5,9 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { withinTest } from "../../../test/helpers/promise.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../runtime-worker-url.js";
 import {
   collectEntrySpoolPaths,
@@ -32,7 +32,7 @@ async function enqueueThenKillChild(source: string, signal: AbortSignal): Promis
     [...resolveRuntimeWorkerArgv(childUrl), stateDir, sourceDir, source],
     {
       stdio: ["ignore", "pipe", "pipe"],
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
     },
   );
   const closed = new Promise<void>((resolve) => {
@@ -82,8 +82,8 @@ beforeEach(async () => {
 afterEach(async () => {
   await stopChild?.();
   stopChild = undefined;
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   await fs.rm(stateDir, { recursive: true, force: true });
   await fs.rm(sourceDir, { recursive: true, force: true });
 });

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 import type { AuthProfileStore } from "../../agents/auth-profiles.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
@@ -164,7 +164,7 @@ export function registerModelAuthLogoutTests({
         expect(ok).toBe(true);
         expect(payload).toMatchObject({
           abortedRunIds: ["revoked", "aliased"],
-          warning: expect.stringContaining("aurotrone gateway restart"),
+          warning: expect.stringContaining("max gateway restart"),
         });
         expect(error).toBeUndefined();
       },

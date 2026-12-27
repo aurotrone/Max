@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { findLegacyConfigIssues } from "../config/legacy.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { runPostSessionPluginDoctorStateRepairs } from "../infra/state-migrations.plugin-doctor.js";
 import { readPluginDoctorContracts } from "./doctor-contract-registry.js";
 import { clearPluginDoctorContractRegistryCache } from "./doctor-contract-registry.test-fixtures.js";
@@ -20,9 +20,9 @@ it("discovers the bundled Synology Chat config repair through its manifest", asy
     config: cfg,
     env: {
       ...env,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions", import.meta.url)),
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions", import.meta.url)),
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
     },
     pluginIds: [pluginId],
     surface: "configRepair",
@@ -40,11 +40,11 @@ function writeDoctorFixture(
   pluginId: string,
   files: Record<string, string | Record<string, unknown>>,
 ): void {
-  const manifest = files["aurotrone.plugin.json"];
+  const manifest = files["max.plugin.json"];
   writeDoctorFiles(pluginRoot, {
     ...(files["package.json"] ? {} : { "index.cjs": "module.exports = {};\n" }),
     ...files,
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: pluginId,
       configSchema: {},
       ...(typeof manifest === "object" ? manifest : {}),
@@ -97,10 +97,10 @@ function commonJs(exports: Record<string, unknown>) {
 
 function distPackage(pluginId: string, version = "0.0.0-test") {
   return {
-    name: `@aurotrone/${pluginId}`,
+    name: `@max/${pluginId}`,
     version,
     type: "module",
-    aurotrone: { extensions: ["./dist/index.js"] },
+    max: { extensions: ["./dist/index.js"] },
   };
 }
 
@@ -110,10 +110,10 @@ function writeLegacyRuntimeDoctorPlugin(params: {
   importedSymbols: readonly string[];
 }): void {
   writeDoctorFixture(params.pluginRoot, params.pluginId, {
-    "aurotrone.plugin.json": { doctorContract: { configRepair: true } },
+    "max.plugin.json": { doctorContract: { configRepair: true } },
     "package.json": distPackage(params.pluginId, "2026.7.2-beta.7"),
     "dist/index.js": "export {};\n",
-    "dist/doctor-contract-api.js": `import { ${params.importedSymbols.join(", ")} } from "aurotrone/plugin-sdk/runtime-doctor";
+    "dist/doctor-contract-api.js": `import { ${params.importedSymbols.join(", ")} } from "max/plugin-sdk/runtime-doctor";
 const importedHelpers = [${params.importedSymbols.join(", ")}];
 if (importedHelpers.some((helper) => typeof helper !== "function")) {
   throw new Error("legacy runtime-doctor helper missing");
@@ -135,7 +135,7 @@ function writeLegacyChannelMigrationPlugin(params: {
   label?: string;
 }): void {
   writeDoctorFixture(params.pluginRoot, params.pluginId, {
-    "aurotrone.plugin.json": { channels: [params.pluginId] },
+    "max.plugin.json": { channels: [params.pluginId] },
     "package.json": channelPackage(params.pluginId, true),
     "index.cjs": "throw new Error('legacy discovery loaded the channel runtime');\n",
     "doctor-contract-api.cjs": "module.exports = { legacyConfigRules: [] };\n",
@@ -176,10 +176,10 @@ module.exports = {
 
 function channelPackage(pluginId: string, legacy = false) {
   return {
-    name: `@aurotrone/${pluginId}`,
+    name: `@max/${pluginId}`,
     version: "2026.7.1",
     type: "commonjs",
-    aurotrone: {
+    max: {
       extensions: ["./index.cjs"],
       setupEntry: "./setup-entry.cjs",
       ...(legacy ? { setupFeatures: { legacyStateMigrations: true } } : {}),
@@ -189,7 +189,7 @@ function channelPackage(pluginId: string, legacy = false) {
 
 function writeModernBundledChannelMigrationPlugin(pluginRoot: string, pluginId: string): void {
   writeDoctorFixture(pluginRoot, pluginId, {
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       channels: [pluginId],
       doctorContract: { stateMigrations: true },
     },
@@ -202,7 +202,7 @@ function writeModernBundledChannelMigrationPlugin(pluginRoot: string, pluginId: 
 
 function writeLegacyPostSessionMigrationPlugin(pluginRoot: string, pluginId: string): void {
   writeDoctorFixture(pluginRoot, pluginId, {
-    "aurotrone.plugin.json": { doctorContract: { stateMigrations: true } },
+    "max.plugin.json": { doctorContract: { stateMigrations: true } },
     "doctor-contract-api.cjs": `module.exports = {
   stateMigrations: [{
     id: "legacy-post-session-state",
@@ -222,8 +222,8 @@ function writeLegacyPostSessionMigrationPlugin(pluginRoot: string, pluginId: str
 }
 
 function fixture(pluginId: string, write: (root: string, id: string) => void = () => {}) {
-  const stateDir = tempDirs.make("aurotrone-doctor-contract-load-paths-");
-  const pluginRoot = tempDirs.make("aurotrone-doctor-contract-load-paths-");
+  const stateDir = tempDirs.make("max-doctor-contract-load-paths-");
+  const pluginRoot = tempDirs.make("max-doctor-contract-load-paths-");
   write(pluginRoot, pluginId);
   return {
     stateDir,
@@ -233,14 +233,14 @@ function fixture(pluginId: string, write: (root: string, id: string) => void = (
         load: { paths: [pluginRoot] },
         entries: { [pluginId]: { enabled: true, config: { summaryModel: "gpt-5.4-mini" } } },
       },
-    } satisfies AurotroneConfig,
+    } satisfies MaxConfig,
     env: {
       ...process.env,
       HOME: stateDir,
-      AUROTRONE_HOME: stateDir,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_HOME: stateDir,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
     pluginIds: [pluginId],
   };
@@ -307,9 +307,9 @@ describe("doctor contract registry load-path plugins", () => {
       writeModernBundledChannelMigrationPlugin(path.join(bundledPluginsDir, pluginId), pluginId);
       const env = {
         ...setup.env,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-        AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "0",
+        MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       };
       const sourcePath = path.join(stateDir, pluginId, sourceFile);
       fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
@@ -470,7 +470,7 @@ describe("doctor contract registry load-path plugins", () => {
         root,
         id,
         source === "manifest"
-          ? { "aurotrone.plugin.json": owners }
+          ? { "max.plugin.json": owners }
           : { "doctor-contract-api.cjs": commonJs(owners) },
       );
     });

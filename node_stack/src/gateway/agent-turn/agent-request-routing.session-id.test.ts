@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { prepareEmbeddedRunSession } from "../../agents/embedded-agent-runner/run/session-bootstrap.js";
 import {
@@ -7,21 +7,21 @@ import {
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../../config/sessions/session-sqlite-target.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as nodeSqlite from "../../infra/node-sqlite.js";
-import { unregisterAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
+import { unregisterMaxAgentDatabase } from "../../state/max-agent-db-registry.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  isAurotroneAgentDatabaseOpen,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabaseByPathAsync,
+  isMaxAgentDatabaseOpen,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { prepareAgentRequestPreflight } from "./agent-request-preflight.js";
 import { prepareAgentRequestRouting } from "./agent-request-routing.js";
 import { createAgentTurnIo } from "./io.js";
 
 async function route(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   request: Parameters<typeof prepareAgentRequestRouting>[0]["request"],
 ) {
   const respond = vi.fn();
@@ -50,8 +50,8 @@ async function route(
 }
 
 it("preserves exact, padded, case-insensitive, omitted and blank agent selectors", async () => {
-  await withAurotroneTestState({ label: "agent-selector-routing" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({ label: "agent-selector-routing" }, async (state) => {
+    const cfg: MaxConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },
@@ -95,9 +95,9 @@ it.each([
 ])(
   "routes $caller session IDs (createSessionIfMissing=$createSessionIfMissing)",
   async ({ caller, createSessionIfMissing }) => {
-    await withAurotroneTestState({ label: "session-id-routing" }, async (state) => {
+    await withMaxTestState({ label: "session-id-routing" }, async (state) => {
       const storePath = state.statePath("sessions.json");
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents:
           caller === "creation"
             ? { entries: { main: {} } }
@@ -134,9 +134,9 @@ it.each([
             { sessionId: `${agentId}-session`, updatedAt: 1 },
           );
           const target = resolveSqliteTargetFromSessionStorePath(storePath, { agentId });
-          await closeAurotroneAgentDatabaseByPathAsync(target.path);
-          unregisterAurotroneAgentDatabase({ agentId, path: target.path });
-          expect(isAurotroneAgentDatabaseOpen(target.path)).toBe(false);
+          await closeMaxAgentDatabaseByPathAsync(target.path);
+          unregisterMaxAgentDatabase({ agentId, path: target.path });
+          expect(isMaxAgentDatabaseOpen(target.path)).toBe(false);
         }
         const openDatabase = vi.spyOn(nodeSqlite, "openNodeSqliteDatabase");
         if (caller === "Gateway") {

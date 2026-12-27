@@ -1,4 +1,4 @@
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import type {
   SessionMetadataOperations,
   SessionMetadataWorkerOperations,
@@ -15,10 +15,10 @@ import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { createSqliteLifecycleAggregateError } from "../../infra/sqlite-lifecycle-errors.js";
 import type { SqliteWorkerStore } from "../../infra/sqlite-worker-contract.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
-import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
-import { openAurotroneAgentSqliteWorkerStore } from "../../state/aurotrone-agent-worker-store.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db.js";
+import type { MaxAgentDatabaseExecution } from "../../state/max-agent-execution-contract.js";
+import { openMaxAgentSqliteWorkerStore } from "../../state/max-agent-worker-store.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
 import { captureSessionMessageAdmission } from "./session-manager-message-admission.js";
 import { prepareSessionManagerMetadataCommand } from "./session-manager-metadata-command.js";
 import {
@@ -30,8 +30,8 @@ const moduleUrl = resolveRuntimeWorkerUrl(runtimeProcessEntrypoints.sessionManag
 const log = createSubsystemLogger("agents/session-metadata");
 
 export async function withSessionMetadataWorker<T>(
-  options: AurotroneAgentDatabaseOptions,
-  database: AurotroneAgentDatabaseExecution | SessionManagerIncognitoDatabase,
+  options: MaxAgentDatabaseOptions,
+  database: MaxAgentDatabaseExecution | SessionManagerIncognitoDatabase,
   assertCurrent: () => void,
   operation: (scope: Pick<SqliteWorkerStore<SessionMetadataOperations>, "execute">) => Promise<T>,
   controls?: {
@@ -45,7 +45,7 @@ export async function withSessionMetadataWorker<T>(
   }
   const assertMetadataCurrent = assertCurrent;
   const admission = captureSessionMessageAdmission(assertMetadataCurrent, controls);
-  await runAurotroneAgentWorkerWrite(options, () =>
+  await runMaxAgentWorkerWrite(options, () =>
     database.prepare(
       createSessionWorkerExecutionSource(
         assertMetadataCurrent,
@@ -60,7 +60,7 @@ export async function withSessionMetadataWorker<T>(
     initialWriter: controls?.initialWriter,
     beforeIdentityPublication: controls?.beforeIdentityPublication,
   });
-  const worker = await openAurotroneAgentSqliteWorkerStore<SessionMetadataWorkerOperations>(
+  const worker = await openMaxAgentSqliteWorkerStore<SessionMetadataWorkerOperations>(
     options,
     { execution: database },
     {

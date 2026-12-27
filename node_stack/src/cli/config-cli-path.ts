@@ -1,5 +1,5 @@
-import { isRecord as isPlainRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isRecord as isPlainRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import JSON5 from "json5";
 import { normalizeConfigModelSelectionParent } from "../config/model-input-normalization.js";
 import { rejectConfigNonFiniteNumbers } from "../config/value-tree.js";
@@ -71,7 +71,7 @@ export function parseConfigSetValue(raw: string, strictJson: boolean): unknown {
       const message = [
         `Could not parse ${JSON.stringify(preview)} as JSON for --strict-json.`,
         `${cause}.`,
-        `Use valid JSON. For structured changes, use a JSON5 config patch object file with \`${formatCliCommand("aurotrone config patch --file <path> --dry-run")}\`.`,
+        `Use valid JSON. For structured changes, use a JSON5 config patch object file with \`${formatCliCommand("max config patch --file <path> --dry-run")}\`.`,
         "For plain strings, omit --strict-json.",
       ].join(" ");
       throw new Error(message, { cause: err });
@@ -128,9 +128,9 @@ export function formatConfigUnsetMissingPathMessage(params: {
   runtimeOnly: boolean;
 }): string {
   if (params.runtimeOnly) {
-    return `Config path not found in authored config: ${params.path}. It only exists after runtime defaults are applied, so there is nothing for config unset to remove. Use ${formatCliCommand("aurotrone config set <path> <value>")} to override the inherited value.`;
+    return `Config path not found in authored config: ${params.path}. It only exists after runtime defaults are applied, so there is nothing for config unset to remove. Use ${formatCliCommand("max config set <path> <value>")} to override the inherited value.`;
   }
-  return `Config path not found: ${params.path}. Nothing was changed. Run ${formatCliCommand("aurotrone config get <path>")} first if you are unsure of the path.`;
+  return `Config path not found: ${params.path}. Nothing was changed. Run ${formatCliCommand("max config get <path>")} first if you are unsure of the path.`;
 }
 
 function schemaHasType(schema: JsonSchemaRecord, type: string): boolean {

@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { captureRuntimeConfigAsyncReader } from "../config/io.runtime.js";
 import {
@@ -17,15 +17,15 @@ import {
   recordUpdateRunVerification,
 } from "../infra/update-run-ledger.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { createUpdateRunNotifier } from "./update-run-notice.runtime.js";
 
 describe("host-owned update notices", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   beforeEach(async () => {
-    state = await createAurotroneTestState({ prefix: "aurotrone-update-notice-" });
+    state = await createMaxTestState({ prefix: "max-update-notice-" });
     await captureRuntimeConfigAsyncReader()();
   });
   afterEach(() => state.cleanup());
@@ -50,11 +50,11 @@ describe("host-owned update notices", () => {
     });
 
   it.each([
-    ["succeeded", "verifying", "Aurotrone updated."],
-    ["failed", "requested", "Aurotrone couldn’t finish the update."],
+    ["succeeded", "verifying", "Max updated."],
+    ["failed", "requested", "Max couldn’t finish the update."],
     ["failed", "staging", "The update failed while preparing the update."],
     ["failed", "validating", "The update failed while validating the update."],
-    ["failed", "repairing", "Aurotrone couldn’t finish the repair."],
+    ["failed", "repairing", "Max couldn’t finish the repair."],
     ["failed", "activating", "The update failed while activating."],
     [
       "recovered",
@@ -68,7 +68,7 @@ describe("host-owned update notices", () => {
     const status = kind === "succeeded" ? "succeeded" : "failed";
     const version = "2026.10.4";
     await seedSession();
-    const advice = "Run aurotrone update status, then retry aurotrone update.";
+    const advice = "Run max update status, then retry max update.";
     const initial = createUpdateRun({
       trigger: "chat",
       before: { version },
@@ -126,7 +126,7 @@ describe("host-owned update notices", () => {
       expect(await messages()).toMatchObject(
         replaced
           ? []
-          : [assistantMessage("⏳ Preparing to restart Aurotrone… The update is not complete yet.")],
+          : [assistantMessage("⏳ Preparing to restart Max… The update is not complete yet.")],
       );
       if (!replaced) {
         expect(getUpdateRun(run.runId)?.steps).toContainEqual(
@@ -242,20 +242,20 @@ describe("host-owned update notices", () => {
     );
     const previousText =
       kind === "recovered"
-        ? "⚠️ Aurotrone couldn't finish updating.\nThe previous version (2026.10.4) is still serving.\nUpdate failed while activating (managed-service-stop-failed).\nNext: Retry aurotrone update."
+        ? "⚠️ Max couldn't finish updating.\nThe previous version (2026.10.4) is still serving.\nUpdate failed while activating (managed-service-stop-failed).\nNext: Retry max update."
         : kind === "short"
           ? "The update failed while activating. The previous version (2026.10.4) is still running.\n\n[Open Updates](/old/settings/updates)"
           : kind === "native-readable"
             ? "The update failed while activating. The previous version (2026.10.4) is still running.\n\n[Check Settings → Updates in the Control UI](/home/ops/settings/updates)"
             : kind === "kept-serving"
-              ? "⚠️ Aurotrone couldn't finish updating.\nThe current version (2026.10.4) is still running.\nUpdate failed before the update started (managed-service-handoff-failed).\nNext: Retry aurotrone update."
+              ? "⚠️ Max couldn't finish updating.\nThe current version (2026.10.4) is still running.\nUpdate failed before the update started (managed-service-handoff-failed).\nNext: Retry max update."
               : kind === "recovery-guidance"
-                ? "The update didn’t start automatically. Check Settings → Updates in the Aurotrone app."
+                ? "The update didn’t start automatically. Check Settings → Updates in the Max app."
                 : kind === "old-busy"
                   ? "A previous update still holds this installation."
                   : terminal
-                    ? "⚠️ Aurotrone couldn't finish updating.\nFor details, open Settings → Updates in the Aurotrone app or run `aurotrone update status` in your terminal."
-                    : "🔁 Checking that Aurotrone is ready…";
+                    ? "⚠️ Max couldn't finish updating.\nFor details, open Settings → Updates in the Max app or run `max update status` in your terminal."
+                    : "🔁 Checking that Max is ready…";
     expect(
       await appendAssistantMessageToSessionTranscript({
         ...target(),

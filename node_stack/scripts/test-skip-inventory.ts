@@ -141,7 +141,7 @@ function methodReason(params: {
   }
   if (
     text.includes(".live.test.") ||
-    sourceText.includes("aurotrone_live") ||
+    sourceText.includes("max_live") ||
     sourceText.includes("live_test") ||
     sourceText.includes("api_key") ||
     sourceText.includes("token") ||
@@ -294,7 +294,7 @@ export function renderTestSkipInventoryReport(
       .map(([reason, count]) => `${reason}: ${count}`)
       .join(", ") || "none";
   const lines = [
-    "Aurotrone test skip inventory",
+    "Max test skip inventory",
     `Scanned files: ${report.summary.scannedFileCount}`,
     `Findings: ${report.summary.findingCount} in ${report.summary.touchedFileCount} file(s)`,
     `Reasons: ${reasonCounts}`,
@@ -319,7 +319,7 @@ export function renderTestSkipInventoryReport(
 }
 
 function printHelp(): void {
-  process.stdout.write(`Aurotrone test skip inventory
+  process.stdout.write(`Max test skip inventory
 
 Usage:
   pnpm test:skip-inventory:report [options]

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import {
   createConfig,
   createRuntime,
@@ -13,7 +13,7 @@ import { resolveMSTeamsTeamsConfig } from "./resolve-allowlist.js";
 const teamId = "19:team@thread.tacv2";
 const channelId = "19:channel@thread.tacv2";
 const lookup = vi.mocked(resolveMSTeamsTeamsConfig);
-const readPolicy = (cfg: AurotroneConfig, accountId = "default") =>
+const readPolicy = (cfg: MaxConfig, accountId = "default") =>
   resolveMSTeamsGroupToolPolicy({ cfg, accountId, groupSpace: teamId, groupId: channelId });
 
 afterEach(resetMSTeamsMonitorMocks);

@@ -2,7 +2,7 @@ import type {
   ChannelSetupWizardCredential,
   ChannelSetupWizardTextInput,
 } from "../channels/plugins/setup-wizard-types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasConfiguredSecretInput } from "../config/types.secrets.js";
 
 type ResolvedCredentialAccount = {
@@ -10,7 +10,7 @@ type ResolvedCredentialAccount = {
 };
 
 type CredentialPatchParams<TAccount extends ResolvedCredentialAccount> = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   account: TAccount;
   mode: "set" | "env";
@@ -24,14 +24,14 @@ type TokenCredentialParams<TAccount extends ResolvedCredentialAccount> = Omit<
 > & {
   configKey: string;
   configuredFields?: string[];
-  resolveAccount: (params: { cfg: AurotroneConfig; accountId: string }) => TAccount;
+  resolveAccount: (params: { cfg: MaxConfig; accountId: string }) => TAccount;
   accountConfigured?: (account: TAccount) => boolean;
   hasConfiguredValue?: (account: TAccount) => boolean;
   resolvedValue?: (account: TAccount) => string | undefined;
   envValue?: (params: { accountId: string }) => string | undefined;
   patchAccount?: (
     params: CredentialPatchParams<TAccount>,
-  ) => AurotroneConfig | Promise<AurotroneConfig>;
+  ) => MaxConfig | Promise<MaxConfig>;
   set?: {
     clearFields?: string[];
     value?: "input" | "resolved";
@@ -116,16 +116,16 @@ type BaseUrlTextInputParams<TAccount> = Omit<
   "currentValue" | "initialValue" | "validate" | "normalizeValue" | "applySet"
 > & {
   configKey: string;
-  resolveAccount: (params: { cfg: AurotroneConfig; accountId: string }) => TAccount;
+  resolveAccount: (params: { cfg: MaxConfig; accountId: string }) => TAccount;
   currentValue: (account: TAccount) => string | undefined;
   includeInitialValue?: boolean;
   validate: (value: string) => string | undefined;
   normalize: (value: string) => string;
   patchAccount: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId: string;
     patch: Record<string, unknown>;
-  }) => AurotroneConfig | Promise<AurotroneConfig>;
+  }) => MaxConfig | Promise<MaxConfig>;
 };
 
 export function baseUrlTextInput<TAccount>(
@@ -141,7 +141,7 @@ export function baseUrlTextInput<TAccount>(
     patchAccount,
     ...input
   } = params;
-  const readCurrentValue = ({ cfg, accountId }: { cfg: AurotroneConfig; accountId: string }) =>
+  const readCurrentValue = ({ cfg, accountId }: { cfg: MaxConfig; accountId: string }) =>
     currentValue(resolveAccount({ cfg, accountId }));
 
   return {

@@ -2,7 +2,7 @@ import type { WebClient } from "@slack/web-api";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { SlackEventScope } from "./event-scope.js";
 
 export type SlackAssistantThreadContext = {

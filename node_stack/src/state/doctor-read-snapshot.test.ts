@@ -1,20 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createRetainedOperation } from "@aurotrone/worker-runtime/lifecycle";
+import { createRetainedOperation } from "@max/worker-runtime/lifecycle";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { RetainedPreparedSqliteReadOnlyLocation } from "../infra/sqlite-readonly-location.types.js";
 import * as snapshotWorker from "../infra/sqlite-readonly-worker.js";
 import * as snapshots from "../infra/sqlite-snapshot-source.js";
-import { preflightAurotroneDatabaseSchemas } from "./aurotrone-database-preflight.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "./aurotrone-state-db-readonly.js";
+import { preflightMaxDatabaseSchemas } from "./max-database-preflight.js";
+import { withMaxStateDatabaseReadSnapshot } from "./max-state-db-readonly.js";
 
 const directories = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
 it("lets Doctor cancel a pending lazy schema snapshot without blocking signal delivery", async () => {
-  const env = { AUROTRONE_STATE_DIR: directories.make("doctor-lazy-cancellation-") };
-  const pathname = path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
+  const env = { MAX_STATE_DIR: directories.make("doctor-lazy-cancellation-") };
+  const pathname = path.join(env.MAX_STATE_DIR, "state", "max.sqlite");
   fs.mkdirSync(path.dirname(pathname));
   fs.writeFileSync(pathname, "pending inspection source");
   const controller = new AbortController();
@@ -39,8 +39,8 @@ it("lets Doctor cancel a pending lazy schema snapshot without blocking signal de
     };
   });
   await expect(
-    withAurotroneStateDatabaseReadSnapshot(
-      () => preflightAurotroneDatabaseSchemas({ env, scope: "state", signal: controller.signal }),
+    withMaxStateDatabaseReadSnapshot(
+      () => preflightMaxDatabaseSchemas({ env, scope: "state", signal: controller.signal }),
       { env, lazy: true, signal: controller.signal },
     ),
   ).rejects.toBe(cancelled);

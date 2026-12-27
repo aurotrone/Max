@@ -54,8 +54,8 @@ export async function seedFleetHistory(root: string, env: NodeJS.ProcessEnv) {
       { requestDevicePairing },
       { approveDevicePairing },
     ] = await Promise.all([
-      import("../../src/state/aurotrone-agent-db.js"),
-      import("../../src/state/aurotrone-state-db.js"),
+      import("../../src/state/max-agent-db.js"),
+      import("../../src/state/max-state-db.js"),
       import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
       import("../../src/config/sessions/session-accessor.sqlite-transcript-store.js"),
       import("../../src/infra/device-pairing.js"),
@@ -67,10 +67,10 @@ export async function seedFleetHistory(root: string, env: NodeJS.ProcessEnv) {
       for (const agentId of agentIds) {
         mkdirSync(path.join(root, "workspaces", agentId), { recursive: true });
         const options = { agentId, env };
-        const database = agentDb.openAurotroneAgentDatabase(options);
+        const database = agentDb.openMaxAgentDatabase(options);
         const sessionId = `fleet-bench-${agentId}`;
         const sessionKey = `agent:${agentId}:bench-0`;
-        agentDb.runAurotroneAgentWriteTransaction((writable) => {
+        agentDb.runMaxAgentWriteTransaction((writable) => {
           writeSessionEntry(writable, sessionKey, {
             sessionId,
             updatedAt: now,
@@ -88,7 +88,7 @@ export async function seedFleetHistory(root: string, env: NodeJS.ProcessEnv) {
             ]);
           }
         }, options);
-        await agentDb.closeAurotroneAgentDatabaseByPathAsync(database.path, agentId);
+        await agentDb.closeMaxAgentDatabaseByPathAsync(database.path, agentId);
       }
       const identity = generateStoredDeviceIdentity();
       const publicKey = publicKeyRawBase64UrlFromEd25519Pem(identity.publicKeyPem);
@@ -102,12 +102,12 @@ export async function seedFleetHistory(root: string, env: NodeJS.ProcessEnv) {
       };
       const pair = await requestDevicePairing(
         { deviceId: identity.deviceId, publicKey, ...client },
-        env.AUROTRONE_STATE_DIR,
+        env.MAX_STATE_DIR,
       );
       const grant = await approveDevicePairing(
         pair.request.requestId,
         { callerScopes: scopes },
-        env.AUROTRONE_STATE_DIR,
+        env.MAX_STATE_DIR,
       );
       assert(grant?.status === "approved" && grant.device.tokens?.operator);
       const { token, scopes: grantedScopes } = grant.device.tokens.operator;
@@ -141,8 +141,8 @@ export async function seedFleetHistory(root: string, env: NodeJS.ProcessEnv) {
         },
       };
     } finally {
-      await agentDb.closeAurotroneAgentDatabasesAsync();
-      await stateDb.closeAurotroneStateDatabaseAsync();
+      await agentDb.closeMaxAgentDatabasesAsync();
+      await stateDb.closeMaxStateDatabaseAsync();
     }
   } finally {
     process.env = previousEnv;

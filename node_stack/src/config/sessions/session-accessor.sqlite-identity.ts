@@ -1,12 +1,12 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { sqlPublicationAnchor } from "../../infra/sql-connection.js";
 import { deferSqlitePostCommitPublication } from "../../infra/sqlite-post-commit.js";
 import {
   emitSessionIdentityMutation,
   type SessionIdentityMutation,
 } from "../../sessions/session-lifecycle-events.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
   bindPreparedSessionEntryPublication,
   type PreparedSessionEntryChanges,
@@ -22,7 +22,7 @@ import {
 } from "./session-entry-publication-source.js";
 import type { SessionEntry } from "./types.js";
 
-type SessionIdentityDatabase = Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">;
+type SessionIdentityDatabase = Pick<MaxAgentDatabase, "agentId" | "db" | "path">;
 
 function toSessionIdentityTarget(
   entry: Pick<SessionEntry, "sessionId"> | undefined,
@@ -193,7 +193,7 @@ export function prepareSessionIdentityPublication(
   previous: ReadonlyMap<string, SessionEntry>,
   current: ReadonlyMap<string, SessionEntry>,
 ): () => void {
-  const identity = readAurotroneAgentDatabaseIdentity(database);
+  const identity = readMaxAgentDatabaseIdentity(database);
   const prepared = {
     source: captureSessionEntryPublicationSource(database.db, { ...identity }),
     entries: current,

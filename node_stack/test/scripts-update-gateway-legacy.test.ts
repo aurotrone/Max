@@ -26,14 +26,14 @@ beforeAll(() => {
   if (process.platform === "win32") {
     return;
   }
-  const root = fs.realpathSync(suiteLifetime.createTempDir("aurotrone-legacy-source-template-"));
+  const root = fs.realpathSync(suiteLifetime.createTempDir("max-legacy-source-template-"));
   const seed = path.join(root, "seed");
   preparedCheckout = path.join(root, "checkout");
   fs.mkdirSync(path.join(seed, "scripts"), { recursive: true });
   fs.writeFileSync(path.join(seed, "scripts/update-gateway.sh"), fs.readFileSync(publishedScript));
   fs.writeFileSync(
     path.join(seed, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: "1.0.0", packageManager: "pnpm@12.4.2" }),
+    JSON.stringify({ name: "max", version: "1.0.0", packageManager: "pnpm@12.4.2" }),
   );
   fs.writeFileSync(
     path.join(seed, ".gitignore"),
@@ -83,7 +83,7 @@ it.skipIf(process.platform === "win32").for([
   "published source shell reaches candidate build entry: $mode",
   ({ mode, restart, code, owns }, { signal }) =>
     lifetime.run(async () => {
-      const root = fs.realpathSync(lifetime.createTempDir("aurotrone-legacy-source-build-"));
+      const root = fs.realpathSync(lifetime.createTempDir("max-legacy-source-build-"));
       const checkout = path.join(root, "checkout");
       const bin = path.join(root, "bin");
       const home = path.join(root, "home");
@@ -97,7 +97,7 @@ it.skipIf(process.platform === "win32").for([
         fs.mkdirSync(path.join(base, "dist"), { recursive: true });
         fs.writeFileSync(path.join(base, "dist/entry.js"), "old runtime\n");
         if (base !== checkout) {
-          fs.writeFileSync(path.join(base, "package.json"), '{"name":"aurotrone"}');
+          fs.writeFileSync(path.join(base, "package.json"), '{"name":"max"}');
         }
       }
       const shim = (name: string, body: string) => {
@@ -113,7 +113,7 @@ if [ "$1" = install ]; then exit 0; fi
 export npm_execpath="$LEGACY_FIXTURE_BIN/pnpm.cjs"
 exec "$LEGACY_FIXTURE_NODE" --import "$LEGACY_FIXTURE_SOURCE/scripts/tsx.mjs" --import "$LEGACY_FIXTURE_LOADER" "$LEGACY_FIXTURE_SOURCE/scripts/build-all.mts" "$LEGACY_FIXTURE_PROFILE"`,
       );
-      for (const name of ["aurotrone", "custom-restart"]) {
+      for (const name of ["max", "custom-restart"]) {
         shim(name, 'echo restart >> "$LEGACY_FIXTURE_ROOT/events"');
       }
       const result = await lifetime.track(
@@ -126,8 +126,8 @@ exec "$LEGACY_FIXTURE_NODE" --import "$LEGACY_FIXTURE_SOURCE/scripts/tsx.mjs" --
             PATH: `${bin}${path.delimiter}${path.dirname(nodeExecPath)}${path.delimiter}${process.env.PATH ?? ""}`,
             HOME: home,
             TMPDIR: root,
-            AUROTRONE_PROFILE: "selected",
-            AUROTRONE_BUILD_CACHE: "0",
+            MAX_PROFILE: "selected",
+            MAX_BUILD_CACHE: "0",
             LEGACY_FIXTURE_SOURCE: source,
             LEGACY_FIXTURE_LOADER: new URL(
               "./scripts/fixtures/legacy-source-build.mjs",
@@ -138,7 +138,7 @@ exec "$LEGACY_FIXTURE_NODE" --import "$LEGACY_FIXTURE_SOURCE/scripts/tsx.mjs" --
             LEGACY_FIXTURE_NODE: nodeExecPath,
             LEGACY_FIXTURE_MODE: mode,
             LEGACY_FIXTURE_PROFILE: mode === "explicit-profile" ? "qaRuntime" : "full",
-            ...(restart === undefined ? {} : { AUROTRONE_UPDATE_RESTART_CMD: restart }),
+            ...(restart === undefined ? {} : { MAX_UPDATE_RESTART_CMD: restart }),
           },
         }),
       );
@@ -180,7 +180,7 @@ exec "$LEGACY_FIXTURE_NODE" --import "$LEGACY_FIXTURE_SOURCE/scripts/tsx.mjs" --
           expect(read("dist/entry.js")).toBe("old runtime\n");
         }
       } else if (mode.startsWith("begin-")) {
-        expectError("aurotrone-update-abort");
+        expectError("max-update-abort");
         expectRuntime(false);
         if (mode === "begin-abort") {
           expectEvents(`stop mutation ${recovered} complete:true`);

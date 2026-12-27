@@ -19,7 +19,7 @@ export function createUnitFastVitestConfig(
   options: { argv?: string[]; runner?: string } = {},
 ) {
   const sharedTest = sharedVitestConfig.test ?? {};
-  const selectedPatterns = loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", env);
+  const selectedPatterns = loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", env);
   const discoveryPatterns =
     selectedPatterns ?? narrowIncludePatternsForCli(unitTestIncludePatterns, options.argv);
   const timerTestFiles = new Set(getUnitFastTimerTestFiles(discoveryPatterns));
@@ -36,11 +36,11 @@ export function createUnitFastVitestConfig(
 
   return defineConfig({
     ...sharedVitestConfig,
-    ...(env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR || env.AUROTRONE_VITEST_OBSERVATION_DIR
+    ...(env.MAX_VITEST_OBSERVATION_CACHE_DIR || env.MAX_VITEST_OBSERVATION_DIR
       ? {
           cacheDir:
-            env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR ??
-            path.join(env.AUROTRONE_VITEST_OBSERVATION_DIR!, "vite"),
+            env.MAX_VITEST_OBSERVATION_CACHE_DIR ??
+            path.join(env.MAX_VITEST_OBSERVATION_DIR!, "vite"),
         }
       : {}),
     test: {

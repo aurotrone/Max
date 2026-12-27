@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { isPidDefinitelyDead } from "../shared/pid-alive.js";
@@ -50,7 +50,7 @@ it.runIf(process.platform === "win32")("retains the Windows quiescence helper", 
   };
   const readLease = () => {
     using database = new DatabaseSync(
-      path.join(home, ".aurotrone-worker", "quiescence", "windows-shared-host.sqlite"),
+      path.join(home, ".max-worker", "quiescence", "windows-shared-host.sqlite"),
       { readOnly: true },
     );
     const query = "SELECT lease_json FROM workspace_leases WHERE workspace_key = ?";

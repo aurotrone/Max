@@ -9,7 +9,7 @@ import { hasSynchronizedFrameRow as hasRow } from "./tui-pty-terminal-evidence-t
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("reads only complete fixture log records and rejects malformed committed records", async () => {
-  const logPath = path.join(tempDirs.make("aurotrone-tui-log-"), "fixture-log.jsonl");
+  const logPath = path.join(tempDirs.make("max-tui-log-"), "fixture-log.jsonl");
   await writeFile(logPath, '{"method":"ready"}\n{"method":"sendChat","payload":{"message"');
   expect(await readFixtureLog(logPath)).toEqual([{ method: "ready" }]);
   await appendFile(logPath, ':"xai limit proof"}}');
@@ -41,22 +41,22 @@ describe("hasSynchronizedFrameRow", () => {
     for (const body of [
       "?",
       "state=clear",
-      "state=idle:app=aurotrone",
-      "state=working:app=aurotrone",
-      "state=done:app=aurotrone",
-      "state=error:app=aurotrone",
+      "state=idle:app=max",
+      "state=working:app=max",
+      "state=done:app=max",
+      "state=error:app=max",
     ]) {
       expect(parse(osc(body))).toEqual([]);
       expectCurrent(osc(body) + frame(EXPECTED) + osc(body));
       expectCurrent(EXPECTED + osc(body) + frame(""), false);
     }
     for (const invalid of [
-      osc("state=unknown:app=aurotrone"),
+      osc("state=unknown:app=max"),
       osc("state=done:app=other"),
-      osc("state=clear:app=aurotrone"),
-      osc("state=done:app=aurotrone:extra=1"),
-      "\x1b]7501;state=done:app=aurotrone\x07",
-      "\x1b]7502;state=done:app=aurotrone\x1b\\",
+      osc("state=clear:app=max"),
+      osc("state=done:app=max:extra=1"),
+      "\x1b]7501;state=done:app=max\x07",
+      "\x1b]7502;state=done:app=max\x1b\\",
     ]) {
       expect(() => parse(invalid + frame(EXPECTED))).toThrow();
     }

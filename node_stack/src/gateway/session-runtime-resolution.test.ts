@@ -1,26 +1,26 @@
 import { expect, it, vi } from "vitest";
 import * as context from "../agents/context.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSessionRuntimeResolution } from "./session-runtime-resolution.js";
 import * as placement from "./worker-environments/placement-session-runtime.js";
 
 it("shares equivalent automatic runtime values while preserving source and refresh boundaries", () => {
   using project = vi.spyOn(placement, "projectWorkerPlacementAgentRuntime");
   const read = createSessionRuntimeResolution({});
-  const implicit = read.placement({ id: "aurotrone", source: "implicit" });
-  expect(read.placement({ id: "aurotrone", source: "implicit" })).toEqual(implicit);
+  const implicit = read.placement({ id: "max", source: "implicit" });
+  expect(read.placement({ id: "max", source: "implicit" })).toEqual(implicit);
   expect(project).toHaveBeenCalledOnce();
-  expect(read.placement({ id: "aurotrone", source: "model" }).source).toBe("model");
+  expect(read.placement({ id: "max", source: "model" }).source).toBe("model");
   expect(project).toHaveBeenCalledTimes(2);
   expect(
-    createSessionRuntimeResolution({}).placement({ id: "aurotrone", source: "implicit" }),
+    createSessionRuntimeResolution({}).placement({ id: "max", source: "implicit" }),
   ).toEqual(implicit);
   expect(project).toHaveBeenCalledTimes(3);
 });
 
 it("shares prepared context facts only for the same model and capacities within a refresh", () => {
   using resolve = vi.spyOn(context, "resolveModelContextTokenProjection");
-  const cfg: AurotroneConfig = {};
+  const cfg: MaxConfig = {};
   const read = createSessionRuntimeResolution(cfg);
   const inputs = [
     { provider: "fixture", model: "first", modelContextTokens: 32768 },

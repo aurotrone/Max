@@ -10,9 +10,9 @@ import {
 } from "../../../test/helpers/openai-responses-model-fixture.ts";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
@@ -23,7 +23,7 @@ import { assertServedUi } from "./chat-lifecycle.test-support.ts";
 import { connectChatGateway } from "./chat-real-gateway.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 const captures: string[][] = [];
 const catalogRequests: string[] = [];
 const suite = createControlUiE2eSuite({
@@ -45,13 +45,13 @@ const suite = createControlUiE2eSuite({
               sections: [],
               featured: [
                 {
-                  name: "@aurotrone/research-briefing",
+                  name: "@max/research-briefing",
                   displayName: "Research Briefing",
                   updatedAt: 2,
                   family: "template",
                   channel: "official",
                   isOfficial: true,
-                  ownerHandle: "aurotrone",
+                  ownerHandle: "max",
                   ownerOfficial: true,
                   latestVersion: "1.0.0",
                 },
@@ -99,7 +99,7 @@ const suite = createControlUiE2eSuite({
       compat: { codeMode: "capable" },
     });
     modelConfig.agents!.defaults!.models!["openai/workflow-capable"] = {
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
     };
     const close = () =>
       runQaGatewayFixture(
@@ -109,13 +109,13 @@ const suite = createControlUiE2eSuite({
         () => catalog.claim.release(),
       );
     try {
-      instance = await createAurotroneTestInstance({
+      instance = await createMaxTestInstance({
         name: "labs-graduation",
         entrypoint: ["dist/index.js"],
         env: {
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
           VITEST: undefined,
-          AUROTRONE_AUROHUB_URL: `http://127.0.0.1:${catalog.claim.port}`,
+          MAX_AUROHUB_URL: `http://127.0.0.1:${catalog.claim.port}`,
         },
         config: {
           ...modelConfig,
@@ -184,7 +184,7 @@ suite.define(() => {
           await page.goto(labs.href);
           await waitForControlUiGatewayReady(page);
           await page.getByRole("switch", { name: "Decision assistance", exact: true }).waitFor();
-          const labsSurface = page.locator("aurotrone-labs-page .settings-section");
+          const labsSurface = page.locator("max-labs-page .settings-section");
           const labsFrame = await takeControlUiScreenshotFrame(page, labsSurface, [labsSurface], {
             elements: [labsSurface],
             animations: "disabled",

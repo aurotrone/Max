@@ -8,7 +8,7 @@ import {
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { ErrorCode } from "@modelcontextprotocol/sdk/types.js";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import type { NodeClaudeSkillInit } from "../infra/node-claude-skill-protocol.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -87,7 +87,7 @@ async function prepareWorkshop(sdk: string) {
   assert(configPath);
   const config: unknown = JSON.parse(await fs.readFile(configPath, "utf8"));
   assert(isRecord(config) && isRecord(config.mcpServers));
-  const endpoint = config.mcpServers.aurotrone;
+  const endpoint = config.mcpServers.max;
   assert(isRecord(endpoint) && typeof endpoint.url === "string");
   const url = new URL(endpoint.url);
   return {

@@ -63,7 +63,7 @@ export async function startDisposableGatewayIngress(port: number) {
       res.destroy();
       return;
     }
-    res.setHeader("X-Aurotrone-Proof-Boundary", "disposable-ingress");
+    res.setHeader("X-Max-Proof-Boundary", "disposable-ingress");
     if (
       await serveControlUiStartupRequest(
         req,

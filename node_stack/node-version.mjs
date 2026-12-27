@@ -50,12 +50,12 @@ export const SUPPORTED_NODE_VERSIONS = `${SUPPORTED_NODE_VERSION_RANGE.replaceAl
 
 export function formatUnsupportedNodeVersionMessage(version) {
   return [
-    `Node ${version ?? "unknown"} is unsupported; Aurotrone requires ${SUPPORTED_NODE_VERSIONS}.`,
-    "npm can finish installing Aurotrone without running its preinstall check; a successful install does not mean Node is supported.",
-    "Re-run the installer: curl -fsSL https://aurotrone.ai/install.sh | bash",
-    "On Windows: iwr -useb https://aurotrone.ai/install.ps1 | iex",
+    `Node ${version ?? "unknown"} is unsupported; Max requires ${SUPPORTED_NODE_VERSIONS}.`,
+    "npm can finish installing Max without running its preinstall check; a successful install does not mean Node is supported.",
+    "Re-run the installer: curl -fsSL https://max.ai/install.sh | bash",
+    "On Windows: iwr -useb https://max.ai/install.ps1 | iex",
     "Or with nvm: nvm install 26 && nvm use 26 && nvm alias default 26",
-    "Then rerun aurotrone update. See https://docs.aurotrone.ai/install/node",
+    "Then rerun max update. See https://docs.max.ai/install/node",
   ].join("\n");
 }
 
@@ -107,7 +107,7 @@ export function formatNodeSecurityWarning(value) {
   );
 }
 
-const securityWarningPrefix = "aurotrone: SECURITY WARNING: ";
+const securityWarningPrefix = "max: SECURITY WARNING: ";
 
 export function readNodeSecurityWarning(output, source = "stderr") {
   const warning =
@@ -127,13 +127,13 @@ export function readNodeSecurityWarning(output, source = "stderr") {
   }
   const major = parseNodeReleaseVersion(version)?.major;
   const floor = NODE_SECURITY_RELEASE_FLOORS.find((release) => release.major === major);
-  return floor && isSupportedAurotroneNodeVersion(version) && exact
+  return floor && isSupportedMaxNodeVersion(version) && exact
     ? { version, recommended: `${floor.major}.${floor.minor}.${floor.patch}` }
     : { version: null, recommended: null };
 }
 
 // Bundled and package-root entry points share one warning in the admitted process.
-const securityWarningPrinted = Symbol.for("aurotrone.nodeSecurityWarningPrinted");
+const securityWarningPrinted = Symbol.for("max.nodeSecurityWarningPrinted");
 export function emitNodeSecurityWarning(
   value,
   write = (message) => {
@@ -183,7 +183,7 @@ function diagnosticOptions(args, booleanOptions, valueOptions = []) {
 /** Shared by the packaged launcher and source guard before either loads command state. */
 export function classifyUnsupportedNodeCommand(argv) {
   // On an unsupported runtime, a command may run only if it never opens a LIVE
-  // Aurotrone database writable and never starts a Gateway or a repair agent.
+  // Max database writable and never starts a Gateway or a repair agent.
   // Private-copy recovery is allowed; artifact-preserving readers never write the live file.
   const args = rewriteUpdateFlagArgv(argv).slice(2);
   let index = 0;
@@ -251,7 +251,7 @@ export function classifyUnsupportedNodeCommand(argv) {
 }
 
 /** Diagnostic bundles target Node 22 syntax and require the native SQLite reader. */
-export function canRunAurotroneNodeDiagnostics(value, hasNodeSqlite) {
+export function canRunMaxNodeDiagnostics(value, hasNodeSqlite) {
   return (
     hasNodeSqlite &&
     isNodeVersionAtLeast(parseNodeReleaseVersion(value), { major: 22, minor: 0, patch: 0 })
@@ -294,7 +294,7 @@ export function isNodeVersionAtLeast(version, minimum) {
 }
 
 /** Checks compatibility floors; recommended security patches are reported separately. */
-export function isSupportedAurotroneNodeVersion(value) {
+export function isSupportedMaxNodeVersion(value) {
   const version = parseNodeReleaseVersion(value);
   if (!version) {
     return false;
@@ -326,6 +326,6 @@ function renderProcessNodeVersionCheck() {
 })(process.versions.node)`;
 }
 
-// Worker bootstrap runs before Aurotrone is transferred. Carry the canonical
+// Worker bootstrap runs before Max is transferred. Carry the canonical
 // release policy as a self-contained expression instead of a second parser.
 export const PROCESS_NODE_VERSION_CHECK = renderProcessNodeVersionCheck();

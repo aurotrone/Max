@@ -132,7 +132,7 @@ vi.mock("../../plugins/bundled-dir.js", async (importOriginal) => {
   return {
     ...actual,
     resolveBundledPluginsDir: (env: NodeJS.ProcessEnv = process.env) =>
-      env.AUROTRONE_BUNDLED_PLUGINS_DIR ?? actual.resolveBundledPluginsDir(env),
+      env.MAX_BUNDLED_PLUGINS_DIR ?? actual.resolveBundledPluginsDir(env),
   };
 });
 
@@ -275,7 +275,7 @@ describe("listReadOnlyChannelPluginsForConfig", () => {
     "skips saved-auth I/O for %s channels until discovery needs it",
     async (state) => {
       const stateDir = makePluginLoaderTempDir();
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       const persistedAuthPath = path.join(stateDir, "linked-auth");
       const { channelId, pluginDir, setupMarker, fullMarker } = writeBundledSetupChannelPlugin({
         persistedAuthPath,
@@ -404,7 +404,7 @@ describe("listReadOnlyChannelPluginsForConfig", () => {
 
   it("reevaluates persisted auth without replacing manifest adapters or loading channel runtime", () => {
     const stateDir = makePluginLoaderTempDir();
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const persistedAuthPath = path.join(stateDir, "linked-auth");
     const { channelId, setupMarker, fullMarker } = writeBundledSetupChannelPlugin({
       persistedAuthPath,
@@ -542,8 +542,8 @@ Object.assign(module.exports.plugin.config, {
       });
       const cfg = externalConfig(pluginDir, undefined, "external-chat-plugin");
       if (origin === "bundled") {
-        vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
-        vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", fixtureRoot);
+        vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
+        vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", fixtureRoot);
         delete cfg.plugins?.load;
       }
       for (const includeSetupFallbackPlugins of [undefined, false]) {
@@ -692,7 +692,7 @@ Object.assign(module.exports.plugin.config, {
     (policy) => {
       vi.stubEnv("EXTERNAL_CHAT_TOKEN", undefined);
       const workspaceDir = makePluginLoaderTempDir();
-      const pluginDir = path.join(workspaceDir, ".aurotrone", "extensions", "external-chat-plugin");
+      const pluginDir = path.join(workspaceDir, ".max", "extensions", "external-chat-plugin");
       fs.mkdirSync(pluginDir, { recursive: true });
       const { fullMarker, setupMarker } = writeExternalSetupChannelPlugin({
         pluginDir,

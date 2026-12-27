@@ -1,10 +1,10 @@
 # App Review Notes
 
-Use these steps to exercise the live Aurotrone iOS App Review Gateway.
+Use these steps to exercise the live Max iOS App Review Gateway.
 
 ## Demo Account / Setup
 
-Use the Aurotrone iOS app with the live review Gateway setup code included in
+Use the Max iOS app with the live review Gateway setup code included in
 the `Notes` field of this App Review submission.
 
 The setup code is a single generated code string. It already contains the public
@@ -12,7 +12,7 @@ Gateway host and setup credential.
 
 ## Setup Walkthrough
 
-1. Open the Aurotrone app.
+1. Open the Max app.
 2. Tap `Continue`.
 3. Tap `Connect Manually` to open `Gateway Setup`.
 4. In the `Setup Code` section, tap the `Enter setup code` field.
@@ -38,12 +38,12 @@ the supplied code into `Paste setup code` and tap `Connect`.
 4. Tap `Back`, then open `Permissions` in the `This iPhone` section of the
    Settings list. If `Notifications` shows `Not determined`, tap its `Grant…`
    button.
-5. When either step presents `Enable Aurotrone Hosted Push Relay?` or the iOS
+5. When either step presents `Enable Max Hosted Push Relay?` or the iOS
    notification prompt, tap `Allow`.
 6. Confirm the `Notifications` permission shows `Granted`.
 
 If notifications were previously denied, use the row's `Open System Settings…`
-action to change the permission in iOS Settings, then return to Aurotrone.
+action to change the permission in iOS Settings, then return to Max.
 
 ## Chat
 
@@ -68,7 +68,7 @@ Run the approval demo.
 ```
 
 Expected result: the iPhone shows `Exec approval required` for a harmless
-`printf` command that prints `Aurotrone App Review approval demo complete`.
+`printf` command that prints `Max App Review approval demo complete`.
 Tap `Allow Once`, then `Dismiss` if the completed approval remains open.
 The chat then confirms that the command completed. The exact confirmation
 wording may vary.
@@ -84,7 +84,7 @@ wording may vary.
 6. Say:
 
 ```text
-I'm testing Aurotrone on an iPhone connected to a test Gateway. Summarize that in one sentence.
+I'm testing Max on an iPhone connected to a test Gateway. Summarize that in one sentence.
 ```
 
 Expected result: the assistant speaks a one-sentence summary of the setup just
@@ -103,19 +103,19 @@ button at the same position to stop.
 Tell me when you can hear me.
 ```
 
-5. Wait for the assistant's reply. While Talk is still active, send Aurotrone to
+5. Wait for the assistant's reply. While Talk is still active, send Max to
    the background by returning to the Home Screen or locking the iPhone. Do not
    force quit the app.
-6. With Aurotrone still in the background, say:
+6. With Max still in the background, say:
 
 ```text
 Name one animal.
 ```
 
-7. Listen for a spoken answer without reopening Aurotrone.
+7. Listen for a spoken answer without reopening Max.
 
-Expected result: the assistant names an animal aloud while Aurotrone remains in
-the background. Reopen Aurotrone and confirm that response appears in chat and
+Expected result: the assistant names an animal aloud while Max remains in
+the background. Reopen Max and confirm that response appears in chat and
 Talk is still active, then tap the stop button.
 
 ## Gateway Status
@@ -134,14 +134,14 @@ Talk is still active, then tap the stop button.
 1. Start realtime chat with `Talk in the background` enabled, as described
    above.
 2. Lock the iPhone while Talk is active.
-3. Confirm an `Aurotrone` Live Activity appears on the Lock Screen. On iPhones
+3. Confirm an `Max` Live Activity appears on the Lock Screen. On iPhones
    with Dynamic Island, the activity can also appear there.
-4. Reopen Aurotrone and tap the stop button.
+4. Reopen Max and tap the stop button.
 
 Connection status can also appear as a Live Activity. To exercise that path,
 open `Settings` → `Gateway`, tap `Reconnect`, and immediately return to the
 Home Screen or lock the iPhone. Watch for `Connecting...` or `Reconnecting...`.
-On a fast network this status may be brief because Aurotrone ends the connection
+On a fast network this status may be brief because Max ends the connection
 activity after the Gateway reconnects successfully.
 
 ## Push Notification
@@ -154,14 +154,14 @@ activity after the Gateway reconnects successfully.
 Start push notification demo.
 ```
 
-4. Immediately send Aurotrone to the background and lock the iPhone. Do not
+4. Immediately send Max to the background and lock the iPhone. Do not
    force quit the app.
 
-Expected result: the iPhone Lock Screen receives a visible `Aurotrone`
+Expected result: the iPhone Lock Screen receives a visible `Max`
 notification with this body:
 
 ```text
-Aurotrone App Review notification demo
+Max App Review notification demo
 ```
 
 Tap the notification and unlock the iPhone if prompted. If the chat is not
@@ -180,9 +180,9 @@ The push notification demo completed.
 Start push wake demo.
 ```
 
-3. Immediately send Aurotrone to the background and lock the iPhone. Do not
+3. Immediately send Max to the background and lock the iPhone. Do not
    force quit the app.
-4. Wait for the `Aurotrone` notification on the Lock Screen. It normally appears
+4. Wait for the `Max` notification on the Lock Screen. It normally appears
    about 10 seconds after the message is sent.
 5. Tap the notification and unlock the iPhone if prompted. If the chat is not
    already visible, open the sidebar and tap `Home`.
@@ -195,7 +195,7 @@ The push wake and node status demo completed.
 
 ## Device Permissions
 
-Aurotrone does not present an aggregate permissions page during onboarding.
+Max does not present an aggregate permissions page during onboarding.
 Optional access is requested when the reviewer invokes the related feature or
 uses its permission control in Settings.
 
@@ -222,19 +222,19 @@ uses its permission control in Settings.
 Previously requested permissions show their current status. Denied permissions
 offer an action to open iOS Settings. Enabling camera access, Health summaries,
 Always location, Voice Wake, or the hosted push relay can also present an
-Aurotrone consent dialog explaining that feature's access.
+Max consent dialog explaining that feature's access.
 
 ### Device capability demo
 
-Keep Aurotrone open. In `Home`, send:
+Keep Max open. In `Home`, send:
 
 ```text
 Start device capability demo.
 ```
 
 The demo reads device status, captures a front-camera photo, and creates clearly
-named `Aurotrone App Review Contact`, `Aurotrone App Review Event`, and
-`Aurotrone App Review Reminder` fixtures. If it requests permission recovery, use
+named `Max App Review Contact`, `Max App Review Event`, and
+`Max App Review Reminder` fixtures. If it requests permission recovery, use
 `Settings` → `Permissions` to grant Camera, Contacts, Calendars (Full Access),
 and Reminders, then return to `Home` and send:
 
@@ -250,7 +250,7 @@ reported as an optional skip. Limited Contacts access worked in validation.
 Apple Health Summaries is off by default. Under `Settings` → `This iPhone`, turn
 on `Health summaries`. Read `Share Apple Health summaries with the Gateway?`
 and tap `Allow` to open Apple's Health permission sheet. Choose which data to
-share there. Aurotrone requests read-only access to steps, sleep, resting
+share there. Max requests read-only access to steps, sleep, resting
 heart rate, and workouts from the Apple Health app. It performs aggregation on
 device and shares only a user-requested `today` summary through the user's
 Gateway and configured AI provider; individual samples, sources, metadata,
@@ -269,12 +269,12 @@ medical advice.
 2. Navigate to `https://example.com`.
 3. Tap the Safari toolbar `More` button.
 4. Tap `Share`.
-5. Tap `Aurotrone` in the row of sharing apps. Scroll along that row if it is
+5. Tap `Max` in the row of sharing apps. Scroll along that row if it is
    not immediately visible.
-6. Confirm the Aurotrone share extension appears with the shared page's URL or
-   text in the editable message and a `Send to Aurotrone` button.
-7. Tap `Send to Aurotrone`.
+6. Confirm the Max share extension appears with the shared page's URL or
+   text in the editable message and a `Send to Max` button.
+7. Tap `Send to Max`.
 
-Expected result: the Aurotrone share extension sends the shared Safari page to
-the live review Gateway and shows `Sent to Aurotrone.` Returning to Aurotrone
+Expected result: the Max share extension sends the shared Safari page to
+the live review Gateway and shows `Sent to Max.` Returning to Max
 and opening `Home` shows the shared `Example Domain` page or its URL in chat.

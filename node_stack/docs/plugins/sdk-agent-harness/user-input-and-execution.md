@@ -13,13 +13,13 @@ How a harness asks a person a question, binds its tool surface to host capabilit
 ## User input and tool surfaces
 
 Native harnesses that expose a runtime-level user-input request should use the
-user-input helpers from `aurotrone/plugin-sdk/agent-harness-runtime` to format
-the prompt, deliver it through Aurotrone's blocking reply path, and normalize
+user-input helpers from `max/plugin-sdk/agent-harness-runtime` to format
+the prompt, deliver it through Max's blocking reply path, and normalize
 choice/free-form answers back into the runtime's native response shape. The
 helper keeps channel/TUI presentation consistent while each harness keeps its
 own protocol parsing and pending-request lifecycle.
 
-Aurotrone's own blocking question tools — `ask_user`, and a `secrets` request —
+Max's own blocking question tools — `ask_user`, and a `secrets` request —
 are a separate case. They register a Gateway question and then wait, and the
 prompt that lets a person answer it is published by whatever runs the tool. A
 harness whose tools go through the embedded tool lifecycle gets that publication
@@ -117,7 +117,7 @@ The same bag accepts `kind: "run"` for run-only assertions. These are local code
 contracts, not Gateway wire fields, operator settings, or new SDK exports.
 
 Each prepared attempt also receives a versioned `params.hostCapabilities`
-object. Use `bindToolSurface(...)` before exposing plugin-built Aurotrone tools,
+object. Use `bindToolSurface(...)` before exposing plugin-built Max tools,
 and use its policy and approval operations for native actions. A native action
 whose working directory differs from the attempt may pass
 `nativeOperation: { cwd }` to `runBeforeToolCall(...)`; the host normalizes that
@@ -189,7 +189,7 @@ New harnesses should implement `AgentHarnessV2` and type prepared attempts as
 `AgentHarnessAttemptParamsV2`, `EmbeddedRunAttemptParamsV2`, and
 `AgentHarnessSideQuestionParamsV2`; those contracts require
 `hostCapabilities`. Packages adopting V2 must declare
-`aurotrone.compat.pluginApi: ">=2026.8.1"` (or a newer floor) so older hosts
+`max.compat.pluginApi: ">=2026.8.1"` (or a newer floor) so older hosts
 reject them before load. Import the parameter types from the runtime subpath:
 
 ```typescript
@@ -197,7 +197,7 @@ import type {
   AgentHarnessAttemptParamsV2,
   AgentHarnessSideQuestionParamsV2,
   EmbeddedRunAttemptParamsV2,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 ```
 
 The October 12, 2026 compatibility window applied to individual harness types
@@ -221,7 +221,7 @@ implementation. Derive callback inputs from the harness type to avoid
 importing private parameter types.
 
 ```typescript
-import type { AgentHarnessV2 } from "aurotrone/plugin-sdk/agent-harness";
+import type { AgentHarnessV2 } from "max/plugin-sdk/agent-harness";
 
 type CompletionInput = Parameters<NonNullable<AgentHarnessV2["runIsolatedCompletionV2"]>>[0];
 type ForkInput = Parameters<NonNullable<AgentHarnessV2["sessionForkV2"]>["fork"]>[0];
@@ -241,7 +241,7 @@ never becomes System authority. The capability's runtime version remains `1`.
 
 Native harnesses that need PI-like compact tool routing should use
 `createAgentHarnessToolSurfaceRuntime(...)` from
-`aurotrone/plugin-sdk/agent-harness-tool-runtime`. It owns
+`max/plugin-sdk/agent-harness-tool-runtime`. It owns
 tool-search/code-mode control selection, local-model lean defaults,
 runtime-compatible schema filtering, hidden catalog execution, directory
 hydration, and catalog cleanup. Harnesses still own their SDK-specific tool
@@ -273,7 +273,7 @@ on-exit watchers retain their source guard until the exit is consumed.
 
 After the last policy filter, schema quarantine, and native registration
 intersection, call `finalizeAgentToolAvailability(tools, options?)` from
-`aurotrone/plugin-sdk/agent-harness-runtime` before snapshotting tool definitions.
+`max/plugin-sdk/agent-harness-runtime` before snapshotting tool definitions.
 It returns a new array containing the same tool objects and updates only
 host-owned dependent affordances, such as collector spawning when its native
 result reader is callable. It does not add tools, change profiles, replace
@@ -289,15 +289,15 @@ Finalization does not update declarations already registered in a native runtime
 Preserve native-owned catalog bytes and fingerprints; current executor guards
 still reject unavailable modes. New host-owned declarations use the harness's
 existing catalog-registration lifecycle.
-Aurotrone Code Mode's joined `agents.run()` path retains internal waiting; this
+Max Code Mode's joined `agents.run()` path retains internal waiting; this
 helper does not make raw collector calls available without a native result reader.
 
 ## Exec reviewer outcomes
 
 `reviewExecRequestWithConfiguredModel(...)` from
-`aurotrone/plugin-sdk/agent-harness-exec-review-runtime` returns an
+`max/plugin-sdk/agent-harness-exec-review-runtime` returns an
 `ExecAutoReviewDecision`, also exported by
-`aurotrone/plugin-sdk/agent-harness-runtime`. Plugin consumers must handle all
+`max/plugin-sdk/agent-harness-runtime`. Plugin consumers must handle all
 three outcomes explicitly:
 
 - `allow-once` with `risk: "low"` or `risk: "medium"`: run the reviewed command
@@ -322,7 +322,7 @@ leaves the request undecided. Never execute on error.
 ## Sandbox subprocess cleanup
 
 Use `prepareSandboxProcessCleanup(backend, env)` from
-`aurotrone/plugin-sdk/sandbox` before building a subprocess exec spec. Pass its
+`max/plugin-sdk/sandbox` before building a subprocess exec spec. Pass its
 returned environment to `buildExecSpec`, and retain its `terminate` callback with
 the child owner. Call the exec spec’s `assertCurrent` immediately before spawning,
 and finalize the backend token on every exit or launch failure.

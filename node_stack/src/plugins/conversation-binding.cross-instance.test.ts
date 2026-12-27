@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { getSessionBindingService } from "aurotrone/plugin-sdk/conversation-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { getSessionBindingService } from "max/plugin-sdk/conversation-runtime";
 import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -12,7 +12,7 @@ import {
   resetPluginStateStoreForTests,
 } from "../plugin-sdk/plugin-state-test-runtime.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import {
   bindConversationNow,
   detachPluginConversationBinding,
@@ -73,9 +73,9 @@ async function readStoredTarget(store: TelegramStore): Promise<StoredBinding | u
 }
 
 async function createRegistryRuntimeFixture() {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     layout: "state-only",
-    prefix: "aurotrone-conversation-binding-registry-",
+    prefix: "max-conversation-binding-registry-",
   });
   onTestFinished(() => state.cleanup());
   resetPluginStateStoreForTests();
@@ -237,9 +237,9 @@ const discordStoreAuthority = { assertCurrent() {} };
 
 describe("Discord thread binding ownership across plugin instances", () => {
   async function setupDiscordBinding() {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       layout: "state-only",
-      prefix: "aurotrone-discord-binding-runtime-owner-",
+      prefix: "max-discord-binding-runtime-owner-",
     });
     sessionBindingTesting.resetSessionBindingAdaptersForTests();
     const foreign = new PluginInstance("codex");

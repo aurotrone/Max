@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import {
   getActivePluginRegistry,
   resetPluginRuntimeStateForTest,
@@ -104,7 +104,7 @@ describe("subagents command dispatch", () => {
     const cfg = {
       commands: { allowFrom: { "*": ["*"] } },
       channels: { telegram: { allowFrom: ["*"] } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const ctx = {
       Provider: "telegram",
       Surface: "telegram",

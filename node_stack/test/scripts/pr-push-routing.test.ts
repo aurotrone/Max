@@ -7,7 +7,7 @@ const describePosix = process.platform === "win32" ? describe.skip : describe;
 
 describePosix("prepared PR transport routing", () => {
   it("publishes an unsigned merge through Git with the existing manual opt-in", () => {
-    const f = createBaselineFixture(dirs.make("aurotrone-pr-push-routing-"), 1);
+    const f = createBaselineFixture(dirs.make("max-pr-push-routing-"), 1);
     f.git(f.repo, "commit", "--allow-empty", "--no-gpg-sign", "-qm", "test: side parent");
     const side = f.git(f.repo, "rev-parse", "HEAD");
     f.prepGit("merge", "--no-ff", "--no-gpg-sign", "-qm", "fix: merge reviewed history", side);
@@ -20,8 +20,8 @@ describePosix("prepared PR transport routing", () => {
     f.approve();
     f.preparePublication();
     const result = f.run("prepare-push", [], {
-      AUROTRONE_PR_PUSH_MODE: "auto",
-      AUROTRONE_ALLOW_UNSIGNED_GIT_PUSH: "1",
+      MAX_PR_PUSH_MODE: "auto",
+      MAX_ALLOW_UNSIGNED_GIT_PUSH: "1",
     });
     expect(result.status, result.stdout + result.stderr).toBe(0);
     expect(f.git(f.repo, "rev-parse", "topic")).toBe(head);

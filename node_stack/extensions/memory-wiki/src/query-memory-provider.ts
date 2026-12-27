@@ -1,17 +1,17 @@
-import { resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { resolveDefaultAgentId } from "aurotrone/plugin-sdk/memory-host-core";
+import { resolveSessionAgentIdStrict } from "max/plugin-sdk/agent-scope-runtime";
+import { resolveDefaultAgentId } from "max/plugin-sdk/memory-host-core";
 import {
   getActiveMemoryProvider,
   isActiveMemoryProviderNative,
   type ActiveMemoryProviderResult,
   type MemoryCallerContext,
   type MemoryReference,
-} from "aurotrone/plugin-sdk/memory-host-search";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { AurotroneConfig } from "../api.js";
+} from "max/plugin-sdk/memory-host-search";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "../api.js";
 
 type SharedMemoryCaller = {
-  appConfig?: AurotroneConfig;
+  appConfig?: MaxConfig;
   agentId?: string;
   agentSessionKey?: string;
   memoryContext?: MemoryCallerContext;

@@ -1,13 +1,13 @@
 import { createRequire, isBuiltin } from "node:module";
 import { dirname, join, resolve } from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { parse } from "acorn";
 import type { BuildOptions, BuildResult, PluginBuild } from "esbuild";
 import { ExpectedCliError, throwExpectedCliError } from "./expected-cli-error.js";
 import { createSolidControlUiBuildPlugin } from "./plugins-build-solid.js";
 
-const moduleLocationImport = "aurotrone-plugin-bundle:module-location";
-const runtimeFilesImport = "aurotrone-plugin-bundle:runtime-files";
+const moduleLocationImport = "max-plugin-bundle:module-location";
+const runtimeFilesImport = "max-plugin-bundle:runtime-files";
 const loadDiagnostics = {
   "unsupported-require-call": "error",
   "indirect-require": "error",
@@ -27,7 +27,7 @@ type PluginBundleOptions = Omit<
 > & { platform: "node" | "browser"; absWorkingDir: string };
 
 function isPluginBundleHostImport(specifier: string): boolean {
-  return isBuiltin(specifier) || specifier === "aurotrone" || specifier.startsWith("aurotrone/");
+  return isBuiltin(specifier) || specifier === "max" || specifier.startsWith("max/");
 }
 
 export async function buildPluginBundle(options: PluginBundleOptions) {
@@ -44,7 +44,7 @@ export async function buildPluginBundle(options: PluginBundleOptions) {
   const backend = options.platform === "node";
   const recovery = backend
     ? "Use literal import or require paths and embed runtime resources, or use the regular package-install flow."
-    : "Use literal browser imports, or provide prebuilt browser assets without package.json aurotrone.controlUi.";
+    : "Use literal browser imports, or provide prebuilt browser assets without package.json max.controlUi.";
   const bindings = backend
     ? 'metadata as "import.meta", directory as __dirname, filename as __filename, resolve as "require.resolve"'
     : 'resolve as "require.resolve"';
@@ -68,7 +68,7 @@ export async function buildPluginBundle(options: PluginBundleOptions) {
         {
           name: "plugin-bundle",
           setup(build: PluginBuild) {
-            build.onResolve({ filter: /^aurotrone-plugin-bundle:module-location$/ }, () => ({
+            build.onResolve({ filter: /^max-plugin-bundle:module-location$/ }, () => ({
               path: "module-location",
               namespace: "plugin-bundle",
               sideEffects: false,
@@ -84,7 +84,7 @@ export async function buildPluginBundle(options: PluginBundleOptions) {
               ].join("\n"),
               loader: "js",
             }));
-            build.onResolve({ filter: /^aurotrone-plugin-bundle:runtime-files$/ }, () => ({
+            build.onResolve({ filter: /^max-plugin-bundle:runtime-files$/ }, () => ({
               path: runtimeFilesImport,
               external: true,
               sideEffects: false,

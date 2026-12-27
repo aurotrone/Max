@@ -22,18 +22,18 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-multi-node-update-e2e" AUROTRONE_MULTI_NODE_UPDATE_E2E_IMAGE)"
-SKIP_BUILD="${AUROTRONE_MULTI_NODE_UPDATE_E2E_SKIP_BUILD:-0}"
-DOCKER_RUN_TIMEOUT="${AUROTRONE_MULTI_NODE_DOCKER_TIMEOUT:-300s}"
-RUN_ID="${AUROTRONE_MULTI_NODE_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$$}"
-ARTIFACT_DIR="${AUROTRONE_MULTI_NODE_ARTIFACT_DIR:-$ROOT_DIR/.artifacts/multi-node-update/$RUN_ID}"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-multi-node-update-e2e" MAX_MULTI_NODE_UPDATE_E2E_IMAGE)"
+SKIP_BUILD="${MAX_MULTI_NODE_UPDATE_E2E_SKIP_BUILD:-0}"
+DOCKER_RUN_TIMEOUT="${MAX_MULTI_NODE_DOCKER_TIMEOUT:-300s}"
+RUN_ID="${MAX_MULTI_NODE_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$$}"
+ARTIFACT_DIR="${MAX_MULTI_NODE_ARTIFACT_DIR:-$ROOT_DIR/.artifacts/multi-node-update/$RUN_ID}"
 
 mkdir -p "$ARTIFACT_DIR"
 chmod -R a+rwX "$ARTIFACT_DIR" || true
 trap 'docker_e2e_cleanup_package_tgz "${PACKAGE_TGZ:-}"' EXIT
 
 docker_e2e_build_or_reuse "$IMAGE_NAME" multi-node-update "$ROOT_DIR/scripts/e2e/Dockerfile" "$ROOT_DIR" "bare" "$SKIP_BUILD"
-PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz multi-node-update "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}")"
+PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz multi-node-update "${MAX_CURRENT_PACKAGE_TGZ:-}")"
 docker_e2e_package_mount_args "$PACKAGE_TGZ"
 
 echo "=== Running multi-node-update Docker E2E ==="
@@ -42,11 +42,11 @@ CONTAINER_EXIT=0
 docker_e2e_run_with_harness \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
   -e CI=true \
-  -e AUROTRONE_NO_ONBOARD=1 \
-  -e AUROTRONE_NO_PROMPT=1 \
-  -e AUROTRONE_SKIP_PROVIDERS=1 \
-  -e AUROTRONE_SKIP_CHANNELS=1 \
-  -e AUROTRONE_DISABLE_BONJOUR=1 \
+  -e MAX_NO_ONBOARD=1 \
+  -e MAX_NO_PROMPT=1 \
+  -e MAX_SKIP_PROVIDERS=1 \
+  -e MAX_SKIP_CHANNELS=1 \
+  -e MAX_DISABLE_BONJOUR=1 \
   -e OPENAI_API_KEY=sk-multi-node-test \
   -v "$ARTIFACT_DIR:/tmp/artifacts" \
   "${DOCKER_E2E_PACKAGE_ARGS[@]}" \
@@ -55,7 +55,7 @@ docker_e2e_run_with_harness \
   "$IMAGE_NAME" \
   timeout --kill-after=30s "$DOCKER_RUN_TIMEOUT" bash -lc '
 set -euo pipefail
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 
 ARTIFACTS=/tmp/artifacts
 exec > >(tee "$ARTIFACTS/run.log") 2>&1
@@ -93,7 +93,7 @@ NODE_B_VERSION="$("$NODE_B" --version)"
 echo "node-B: $NODE_B ($NODE_B_VERSION)"
 
 echo ""
-echo "── Step 2: Install Aurotrone under node-A ──"
+echo "── Step 2: Install Max under node-A ──"
 
 export npm_config_prefix="$NPM_PREFIX_A"
 export NPM_CONFIG_PREFIX="$NPM_PREFIX_A"
@@ -102,14 +102,14 @@ export npm_config_fund=false
 export npm_config_audit=false
 export PATH="$NPM_PREFIX_A/bin:$NODE_A_DIR:$PATH"
 
-aurotrone_e2e_install_package "$ARTIFACTS/install-a.log" "Aurotrone package under node-A prefix" "$NPM_PREFIX_A"
-echo "Checking aurotrone location..."
+max_e2e_install_package "$ARTIFACTS/install-a.log" "Max package under node-A prefix" "$NPM_PREFIX_A"
+echo "Checking max location..."
 
-AUROTRONE_A="$(command -v aurotrone)"
-echo "aurotrone binary: $AUROTRONE_A"
-echo "aurotrone version: $(aurotrone --version 2>/dev/null || echo unknown)"
+MAX_A="$(command -v max)"
+echo "max binary: $MAX_A"
+echo "max version: $(max --version 2>/dev/null || echo unknown)"
 
-PACKAGE_ROOT_A="$NPM_PREFIX_A/lib/node_modules/aurotrone"
+PACKAGE_ROOT_A="$NPM_PREFIX_A/lib/node_modules/max"
 echo "Package root A: $PACKAGE_ROOT_A"
 ls -la "$PACKAGE_ROOT_A/package.json" 2>/dev/null || echo "WARNING: package.json not found at A"
 
@@ -117,24 +117,24 @@ echo ""
 echo "── Step 3: Install the systemd service (gateway) using node-A ──"
 
 # Reuse the service fixture that models manager-loaded definitions and restarts.
-GATEWAY_UNIT_PATH="/root/.config/systemd/user/aurotrone-gateway.service"
+GATEWAY_UNIT_PATH="/root/.config/systemd/user/max-gateway.service"
 GATEWAY_DAEMON_LOG="$ARTIFACTS/gateway-daemon.log"
-export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG="$ARTIFACTS/systemctl-shim.log"
-export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG="$GATEWAY_DAEMON_LOG"
-export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE="$ARTIFACTS/gateway.pid"
+export MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG="$ARTIFACTS/systemctl-shim.log"
+export MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG="$GATEWAY_DAEMON_LOG"
+export MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE="$ARTIFACTS/gateway.pid"
 source scripts/e2e/lib/upgrade-survivor/update-restart-auth.sh
 install_update_restart_systemctl_shim
 
 echo "Installing gateway service..."
 mkdir -p "$(dirname "$GATEWAY_UNIT_PATH")"
-if ! aurotrone gateway install --json >"$ARTIFACTS/gateway-install.json" 2>"$ARTIFACTS/gateway-install.err"; then
+if ! max gateway install --json >"$ARTIFACTS/gateway-install.json" 2>"$ARTIFACTS/gateway-install.err"; then
   echo "FAIL: gateway install failed before update"
   cat "$ARTIFACTS/gateway-install.json" 2>/dev/null || true
   cat "$ARTIFACTS/gateway-install.err" 2>/dev/null || true
   exit 1
 fi
 
-if ! aurotrone gateway status --json \
+if ! max gateway status --json \
   >"$ARTIFACTS/gateway-status-before-update.json" \
   2>"$ARTIFACTS/gateway-status-before-update.err"; then
   echo "FAIL: gateway status failed before update"
@@ -179,19 +179,19 @@ echo "── Step 5: Switch PATH so node-B comes first ──"
 # Simulate the user scenario: their PATH changes (e.g. they installed
 # a second Node via nvm, brew, etc.) and the new node-B comes first.
 # Crucially, node-B has its own working npm with its own global prefix,
-# but aurotrone is NOT installed there.
+# but max is NOT installed there.
 export PATH="$NPM_PREFIX_B/bin:$NODE_B_ROOT/bin:$NPM_PREFIX_A/bin:$NODE_A_DIR:$PATH"
 export npm_config_prefix="$NPM_PREFIX_B"
 export NPM_CONFIG_PREFIX="$NPM_PREFIX_B"
 
 echo "node-B npm prefix: $($NODE_B_ROOT/bin/node $NODE_B_ROOT/bin/npm prefix -g 2>/dev/null || echo unknown)"
 echo "which node: $(command -v node)"
-echo "which aurotrone: $(command -v aurotrone)"
+echo "which max: $(command -v max)"
 echo "process.execPath will be: $(node -e "console.log(process.execPath)")"
 
 echo ""
 for OUTPUT_MODE in json tty; do
-echo "── Step 6: Run aurotrone update ($OUTPUT_MODE) ──"
+echo "── Step 6: Run max update ($OUTPUT_MODE) ──"
 
 UPDATE_FAILED=0
 GATEWAY_HEALTH_FAILED=0
@@ -200,8 +200,8 @@ GATEWAY_HEALTH_FAILED=0
 UPDATE_EXIT=0
 UPDATE_LOG="$ARTIFACTS/update.$OUTPUT_MODE.log"
 if [ "$OUTPUT_MODE" = json ]; then
-  aurotrone update --yes --json \
-    --tag /tmp/aurotrone-current.tgz \
+  max update --yes --json \
+    --tag /tmp/max-current.tgz \
     >"$ARTIFACTS/update.json" 2>"$UPDATE_LOG" || UPDATE_EXIT=$?
   node --input-type=module - "$ARTIFACTS/update.json" "$PACKAGE_ROOT_A" <<"NODE"
 import assert from "node:assert/strict";
@@ -211,7 +211,7 @@ assert.equal(result.status, "ok");
 assert.equal(result.root, process.argv[3]);
 NODE
 else
-  TTY_PROFILE_DIR="$(mktemp -d /tmp/aurotrone-update-tty-profile.XXXXXX)"
+  TTY_PROFILE_DIR="$(mktemp -d /tmp/max-update-tty-profile.XXXXXX)"
   # Python is part of the bare image. Keep a real terminal open without sending
   # consent input; a stray prompt must time out and fail, never accept a default.
   SHELL=/bin/zsh ZDOTDIR="$TTY_PROFILE_DIR" python3 - >"$UPDATE_LOG" 2>&1 <<"PYTHON" || UPDATE_EXIT=$?
@@ -220,8 +220,8 @@ import pty
 
 wait_status = pty.spawn([
     "timeout", "--kill-after=10s", "120s", "bash", "-c",
-    "test -t 0 && test -t 1 && exec \"$@\"", "aurotrone-tty",
-    "aurotrone", "update", "--yes", "--tag", "/tmp/aurotrone-current.tgz",
+    "test -t 0 && test -t 1 && exec \"$@\"", "max-tty",
+    "max", "update", "--yes", "--tag", "/tmp/max-current.tgz",
 ], stdin_read=lambda _: b"")
 exit_code = os.waitstatus_to_exitcode(wait_status)
 raise SystemExit(exit_code if exit_code >= 0 else 128 - exit_code)
@@ -240,13 +240,13 @@ echo ""
 echo "Update exit code: $UPDATE_EXIT"
 if [ "$UPDATE_EXIT" -ne 0 ]; then
   UPDATE_FAILED=1
-  aurotrone_e2e_print_log "$UPDATE_LOG"
+  max_e2e_print_log "$UPDATE_LOG"
 fi
 
 # Keep inspecting after a non-zero update so the log shows whether the unit was
 # rewritten, but fail immediately if update never reached the service refresh.
 if [ "$UPDATE_EXIT" -ne 0 ] && ! grep -q "gateway" "$UPDATE_LOG" 2>/dev/null; then
-  echo "FAIL: aurotrone update failed before reaching the package install step"
+  echo "FAIL: max update failed before reaching the package install step"
   exit 1
 fi
 
@@ -279,7 +279,7 @@ echo ""
 
 if [ "$BAKED_NODE_AFTER" = "$NODE_B" ] && [ "$BAKED_NODE_BEFORE" != "$NODE_B" ]; then
   echo "BUG CONFIRMED: Gateway service now points at node-B ($NODE_B)"
-  echo "   but Aurotrone package is still under node-A prefix ($PACKAGE_ROOT_A)."
+  echo "   but Max package is still under node-A prefix ($PACKAGE_ROOT_A)."
   echo "   The gateway will use node-B to run an entrypoint that may reference"
   echo "   node-A dependencies or may not exist under node-B global prefix."
 elif [ "$BAKED_NODE_AFTER" = "$BAKED_NODE_BEFORE" ]; then
@@ -288,10 +288,10 @@ else
   echo "CHANGED: Node path changed from $BAKED_NODE_BEFORE to $BAKED_NODE_AFTER"
 fi
 
-if [ -f "$NPM_PREFIX_B/lib/node_modules/aurotrone/package.json" ]; then
-  echo "WARNING: Aurotrone was ALSO installed under node-B prefix (split install)"
+if [ -f "$NPM_PREFIX_B/lib/node_modules/max/package.json" ]; then
+  echo "WARNING: Max was ALSO installed under node-B prefix (split install)"
 else
-  echo "OK: Aurotrone is NOT under node-B prefix (expected: only under node-A)"
+  echo "OK: Max is NOT under node-B prefix (expected: only under node-A)"
 fi
 
 ENTRYPOINT_FAILED=0
@@ -302,7 +302,7 @@ else
 fi
 
 if [ -f "$UPDATE_LOG" ]; then
-  if grep -qi "Shell Aurotrone root differs" "$UPDATE_LOG" 2>/dev/null; then
+  if grep -qi "Shell Max root differs" "$UPDATE_LOG" 2>/dev/null; then
     echo "OK: Update warned about split root"
   fi
   if grep -qi "Managed gateway service Node" "$UPDATE_LOG" 2>/dev/null; then
@@ -314,7 +314,7 @@ echo ""
 echo "── Step 9: Verify the gateway after $OUTPUT_MODE update ──"
 
 if [ -f "$GATEWAY_UNIT_PATH" ]; then
-  if ! systemctl --user is-active --quiet aurotrone-gateway.service; then
+  if ! systemctl --user is-active --quiet max-gateway.service; then
     echo "FAIL: update did not leave the managed gateway running"
     exit 1
   fi
@@ -349,7 +349,7 @@ NODE
   else
     echo "BUG: Gateway healthz probe failed with the post-update unit"
     GATEWAY_HEALTH_FAILED=1
-    aurotrone_e2e_print_log "$GATEWAY_DAEMON_LOG"
+    max_e2e_print_log "$GATEWAY_DAEMON_LOG"
   fi
 fi
 
@@ -360,14 +360,14 @@ echo "  Artifacts saved to /tmp/artifacts/"
 echo "========================================"
 
 if { [ "$BAKED_NODE_AFTER" = "$NODE_B" ] && [ "$BAKED_NODE_BEFORE" != "$NODE_B" ]; } ||
-  [ -f "$NPM_PREFIX_B/lib/node_modules/aurotrone/package.json" ] ||
+  [ -f "$NPM_PREFIX_B/lib/node_modules/max/package.json" ] ||
   [ "$ENTRYPOINT_FAILED" -ne 0 ] ||
   [ "$UPDATE_FAILED" -ne 0 ] ||
   [ "$GATEWAY_HEALTH_FAILED" -ne 0 ]; then
   exit 1
 fi
 done
-systemctl --user stop aurotrone-gateway.service
+systemctl --user stop max-gateway.service
 ' || CONTAINER_EXIT=$?
 
 echo ""

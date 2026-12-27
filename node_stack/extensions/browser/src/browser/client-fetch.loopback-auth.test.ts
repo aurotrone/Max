@@ -1,4 +1,4 @@
-import type { BrowserProfileConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { BrowserProfileConfig, MaxConfig } from "max/plugin-sdk/config-contracts";
 import "../test-support/browser-security.mock.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrowserControlAuth } from "./control-auth.js";
@@ -8,9 +8,9 @@ type BridgeAuth = NonNullable<
   ReturnType<typeof import("./bridge-auth-registry.js").getBridgeAuthForPort>
 >;
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>(
-    "aurotrone/plugin-sdk/ssrf-runtime",
+vi.mock("max/plugin-sdk/ssrf-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/ssrf-runtime")>(
+    "max/plugin-sdk/ssrf-runtime",
   );
   return {
     ...actual,
@@ -58,15 +58,15 @@ function dispatchError(status: number, body: BrowserDispatchResponse["body"]) {
 
 const noRetry = "Do NOT retry the browser tool";
 const retry = "Retry the browser tool once";
-const noRestart = "Restart the Aurotrone gateway";
-const external = "browser profile is external to Aurotrone";
+const noRestart = "Restart the Max gateway";
+const external = "browser profile is external to Max";
 const retryOnce = [retry, "If the same error persists"];
-const externalProfile = [external, "Restarting the Aurotrone gateway will not launch it"];
+const externalProfile = [external, "Restarting the Max gateway will not launch it"];
 
 const okDispatchResponse: BrowserDispatchResponse = { status: 200, body: { ok: true } };
 
 const mocks = vi.hoisted(() => ({
-  loadConfig: vi.fn<() => AurotroneConfig>(() => ({
+  loadConfig: vi.fn<() => MaxConfig>(() => ({
     gateway: { auth: { token: "loopback-token" } },
   })),
   resolveBrowserControlAuth: vi.fn<() => BrowserControlAuth>(() => ({
@@ -77,10 +77,10 @@ const mocks = vi.hoisted(() => ({
   dispatch: vi.fn(async (): Promise<BrowserDispatchResponse> => okDispatchResponse),
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async () => {
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async () => {
   const actual = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")
-  >("aurotrone/plugin-sdk/runtime-config-snapshot");
+    typeof import("max/plugin-sdk/runtime-config-snapshot")
+  >("max/plugin-sdk/runtime-config-snapshot");
   return {
     ...actual,
     readRuntimeConfig: mocks.loadConfig,
@@ -152,7 +152,7 @@ describe("fetchBrowserJson loopback auth", () => {
       vi.stubEnv(`${scheme}_PROXY`, "");
       vi.stubEnv(`${scheme.toLowerCase()}_proxy`, "");
     }
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "loopback-token");
+    vi.stubEnv("MAX_GATEWAY_TOKEN", "loopback-token");
     mocks.loadConfig.mockClear();
     mocks.loadConfig.mockReturnValue({
       gateway: { auth: { token: "loopback-token" } },
@@ -210,7 +210,7 @@ describe("fetchBrowserJson loopback auth", () => {
     await expect(fetchBrowserJson("http://127.0.0.1:18888/")).resolves.toEqual({ ok: true });
     const headers = new Headers(requireFetchInit(fetchMock)?.headers);
     expect(headers.get("authorization")).toBeNull();
-    expect(headers.get("x-aurotrone-password")).toBeNull();
+    expect(headers.get("x-max-password")).toBeNull();
     expect(calls).toEqual(["registry", "config", "resolve"]);
     expect(mocks.getBridgeAuthForPort).toHaveBeenCalledWith(18888);
   });
@@ -219,8 +219,8 @@ describe("fetchBrowserJson loopback auth", () => {
     mocks.dispatch.mockRejectedValueOnce(new Error("Chrome CDP handshake timeout"));
 
     await expectThrownBrowserFetchError("/tabs", {
-      contains: ["Chrome CDP handshake timeout", "aurotrone browser doctor", ...retryOnce],
-      omits: ["Can't reach the Aurotrone browser control service", noRetry],
+      contains: ["Chrome CDP handshake timeout", "max browser doctor", ...retryOnce],
+      omits: ["Can't reach the Max browser control service", noRetry],
     });
   });
 
@@ -256,7 +256,7 @@ describe("fetchBrowserJson loopback auth", () => {
     mocks.dispatch.mockRejectedValueOnce(new Error("Chrome CDP handshake timeout"));
 
     await expectThrownBrowserFetchError("/tabs?profile=manual", {
-      contains: ["Chrome CDP handshake timeout", "aurotrone browser doctor", ...retryOnce],
+      contains: ["Chrome CDP handshake timeout", "max browser doctor", ...retryOnce],
       omits: [external, noRetry],
     });
   });
@@ -273,7 +273,7 @@ describe("fetchBrowserJson loopback auth", () => {
 
   it("preserves validated structured errors from dispatcher routes", async () => {
     const details = {
-      profile: "aurotrone",
+      profile: "max",
       requestedHeadless: false,
       headlessSource: "request",
       displayPresent: false,

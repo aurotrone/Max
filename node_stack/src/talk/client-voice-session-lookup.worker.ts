@@ -3,11 +3,11 @@ import { jsonPathValue, jsonValid } from "../infra/database-engine/json-values.j
 import { iterateSqliteQuerySync } from "../infra/kysely-sync.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
 import type {
-  AurotroneAgentDatabase,
-  AurotroneAgentDatabaseOptions,
-} from "../state/aurotrone-agent-db-contract.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
+  MaxAgentDatabase,
+  MaxAgentDatabaseOptions,
+} from "../state/max-agent-db-contract.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import type { DB } from "../state/max-agent-db.generated.js";
 import {
   parseStoredVoiceSessionRecord,
   voiceSessionRowsQuery,
@@ -37,7 +37,7 @@ function voiceSessionField(
 }
 
 function lookupOpenVoiceSessions(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   input: VoiceSessionLookup,
 ): VoiceSessionMatch[] {
   let query = voiceSessionRowsQuery(database).where(
@@ -74,10 +74,10 @@ function lookupOpenVoiceSessions(
 }
 
 export function readOpenVoiceSessions(
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   input: VoiceSessionLookup,
 ) {
-  const result = withAurotroneAgentDatabaseReadOnly(
+  const result = withMaxAgentDatabaseReadOnly(
     (database) => lookupOpenVoiceSessions(database, input),
     options,
   );

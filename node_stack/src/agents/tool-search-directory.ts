@@ -1,5 +1,5 @@
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { isAgentToolExecutionAvailable } from "./agent-tool-availability.js";
 import { isCoreCodingSurfaceToolName, isRunGrantedCoreToolId } from "./core-tool-facts.js";
@@ -125,7 +125,7 @@ export function buildToolSchemaDirectoryPrompt(
 
 function isRunGrantedDirectoryEntry(entry: ToolSearchCatalogEntry): boolean {
   return (
-    entry.source === "aurotrone" &&
+    entry.source === "max" &&
     (entry.deferredByPin === true || isRunGrantedCoreToolId(entry.name))
   );
 }
@@ -210,7 +210,7 @@ type NativeToolDirectoryRow = ToolDirectoryRow & { id: string; pinned: boolean }
 function prepareToolDirectoryRow(
   entry: ToolSearchCatalogEntry,
 ): NativeToolDirectoryRow | undefined {
-  if (entry.source !== "aurotrone") {
+  if (entry.source !== "max") {
     return undefined;
   }
   const name = formatToolDirectoryIdentifier(entry.name);
@@ -220,7 +220,7 @@ function prepareToolDirectoryRow(
   const ownerName = formatToolDirectoryIdentifier(entry.sourceName);
   return {
     id: entry.id,
-    pinned: entry.id === `aurotrone:core:${entry.name}` && isCoreCodingSurfaceToolName(entry.name),
+    pinned: entry.id === `max:core:${entry.name}` && isCoreCodingSurfaceToolName(entry.name),
     label: `- ${name}${ownerName ? ` (${ownerName})` : ""}`,
     description: entry.description,
   };
@@ -262,7 +262,7 @@ function formatToolSearchCatalogDirectory(
       const name = formatToolDirectoryIdentifier(entry.name);
       return row && name ? [{ ...row, line: name }] : [];
     });
-  const total = deferredEntries.filter((entry) => entry.source === "aurotrone").length;
+  const total = deferredEntries.filter((entry) => entry.source === "max").length;
   const call =
     mode === "tools"
       ? "Call dispatch_action with the name in id and all parameters in args."

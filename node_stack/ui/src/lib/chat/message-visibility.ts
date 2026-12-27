@@ -1,5 +1,5 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   isToolCallContentType,
   isToolResultContentType,
@@ -18,7 +18,7 @@ import {
 } from "./message-extract.ts";
 
 const SYNTHETIC_TRANSCRIPT_REPAIR_RESULT =
-  "[aurotrone] missing tool result in session history; inserted synthetic error result for transcript repair.";
+  "[max] missing tool result in session history; inserted synthetic error result for transcript repair.";
 
 export function resolveMessageVisibleContent(
   message: unknown,

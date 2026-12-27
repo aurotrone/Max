@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   buildAuthHealthSummary,
   DEFAULT_OAUTH_WARN_MS,
@@ -24,7 +24,7 @@ import {
   shouldPreferExplicitConfigApiKeyAuth,
 } from "../../agents/model-auth.js";
 import { resolveProviderIdForAuth } from "../../agents/provider-auth-aliases.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { hasConfiguredSecretInput } from "../../config/types.secrets.js";
 import { resolveUsageProviderId } from "../../infra/provider-usage.shared.js";
 import type { UsageProviderId } from "../../infra/provider-usage.types.js";
@@ -44,7 +44,7 @@ const authStatusFacts = new WeakMap<
     string,
     {
       profiles: AuthProfileStore["profiles"];
-      config: AurotroneConfig;
+      config: MaxConfig;
       metadata: PreparedGatewayModelCatalogSnapshot["metadataSnapshot"];
       agentDir: string;
       workspaceDir: string;

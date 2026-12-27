@@ -9,7 +9,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { transformSync } from "esbuild";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { listDirectoryTreeStrictSync } from "../../src/infra/directory-walk.js";
 import type { GatewayWorkMetricsSnapshot } from "../../src/infra/gateway-work-metrics.js";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
@@ -42,13 +42,13 @@ const sessions = parseStrictIntegerOption({
 const intervalMs = 50;
 const active = 40;
 const agentIds = ["main", "second", "third", "fourth"];
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: { ownership: "explicit", entries: Object.fromEntries(agentIds.map((id) => [id, {}])) },
   plugins: { enabled: false },
 };
 const root = path.resolve(values["state-dir"]);
 mkdirSync(root, { mode: 0o700 });
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 writeFileSync(configPath, JSON.stringify(cfg));
 mkdirSync(path.join(root, "tmp"));
 process.env = {
@@ -93,8 +93,8 @@ const [
   { startGatewayWorkMetrics },
   { setRuntimeConfigSnapshot },
   { writeSessionEntry },
-  { closeAurotroneAgentDatabasesAsync, runAurotroneAgentWriteTransaction },
-  { closeAurotroneStateDatabaseAsync },
+  { closeMaxAgentDatabasesAsync, runMaxAgentWriteTransaction },
+  { closeMaxStateDatabaseAsync },
   { createSessionRowProjection },
   { bindSessionRowProjection },
   { setDiagnosticsEnabledForProcess },
@@ -108,8 +108,8 @@ const [
   import(ownerUrl.href) as Promise<typeof import("../../src/gateway/server-work-metrics.js")>,
   import("../../src/config/runtime-snapshot.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
-  import("../../src/state/aurotrone-agent-db.js"),
-  import("../../src/state/aurotrone-state-db.js"),
+  import("../../src/state/max-agent-db.js"),
+  import("../../src/state/max-state-db.js"),
   import("../../src/gateway/session-row-projection.js"),
   import("../../src/gateway/session-row-projection-access.js"),
   import("../../src/infra/diagnostic-events.js"),
@@ -131,7 +131,7 @@ const identity = (index: number) => {
   };
 };
 for (const [agentIndex, agentId] of agentIds.entries()) {
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) => {
       for (let index = agentIndex; index < sessions; index += agentIds.length) {
         const { sessionKey, sessionId } = identity(index);
@@ -300,6 +300,6 @@ try {
   for (const [index, claim] of claims.entries()) {
     releaseAgentRunContext(`run-${index}`, claim);
   }
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

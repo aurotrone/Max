@@ -3,7 +3,7 @@ import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import { normalizeWindowsArgv } from "./windows-argv.js";
 
 const nodePath = "C:\\Program Files\\nodejs\\node.exe";
-const scriptPath = "C:\\pkg\\aurotrone.mjs";
+const scriptPath = "C:\\pkg\\max.mjs";
 
 describe("normalizeWindowsArgv", () => {
   beforeEach(() => {
@@ -14,14 +14,14 @@ describe("normalizeWindowsArgv", () => {
   it("preserves non-launcher arguments containing node.exe", () => {
     expect(
       normalizeWindowsArgv([
-        "aurotrone",
+        "max",
         nodePath,
         scriptPath,
         "agent",
         "--message",
         "debug node.exe-wrapper startup",
       ]),
-    ).toEqual(["aurotrone", scriptPath, "agent", "--message", "debug node.exe-wrapper startup"]);
+    ).toEqual(["max", scriptPath, "agent", "--message", "debug node.exe-wrapper startup"]);
   });
 
   it("preserves node.exe as the first user argument after the script entry", () => {
@@ -43,7 +43,7 @@ describe("normalizeWindowsArgv", () => {
   });
 
   it("does not normalize POSIX argv", () => {
-    const argv = ["/usr/bin/node", "/opt/aurotrone/aurotrone.mjs", "node.exe", "--help"];
+    const argv = ["/usr/bin/node", "/opt/max/Max.mjs", "node.exe", "--help"];
     expect(normalizeWindowsArgv(argv, { platform: "linux" })).toBe(argv);
   });
 });

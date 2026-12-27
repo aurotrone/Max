@@ -33,12 +33,12 @@ function expectUnstaged() {
   expect(fs.existsSync(fixture.databasePath)).toBe(false);
 }
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
 });
 it("does not repeat the startup certificate warning during update preparation", async () => {
   const runtime = stubNodeRuntime();
   Object.defineProperty(runtime.versions, "node", { value: "24.21.0" });
-  const warningKey = Symbol.for("aurotrone.nodeSecurityWarningPrinted");
+  const warningKey = Symbol.for("max.nodeSecurityWarningPrinted");
   const globals = globalThis as unknown as Record<symbol, unknown>;
   const prior = globals[warningKey];
   delete globals[warningKey];
@@ -113,9 +113,9 @@ it.each([
     debugCapture = false,
   }) => {
     stubNodeRuntime();
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", debugCapture ? "yes" : "0");
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_URL", undefined);
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_REQUIRE", undefined);
+    vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", debugCapture ? "yes" : "0");
+    vi.stubEnv("MAX_DEBUG_PROXY_URL", undefined);
+    vi.stubEnv("MAX_DEBUG_PROXY_REQUIRE", undefined);
     fixture.managedServiceNodeRunner = "/service/node";
     const captureRuntime = activationPaths.capturePackageActivationRuntime;
     vi.spyOn(activationPaths, "capturePackageActivationRuntime").mockImplementation(
@@ -158,7 +158,7 @@ it.each([
     if (current) {
       fs.writeFileSync(
         path.join(fixture.root, "package.json"),
-        JSON.stringify({ name: "aurotrone", version: targetMetadata.version }),
+        JSON.stringify({ name: "max", version: targetMetadata.version }),
       );
       const inspect = vi
         .mocked(databaseContext.inspectUpdateDatabaseContexts)
@@ -226,7 +226,7 @@ it.each([
                 code: "node-runtime-preflight",
                 affectedKey: "engines.node",
                 message:
-                  "Required: aurotrone@2026.9.2 Node >=26.12.1; detected: Node 24.22.1 at [redacted-path]",
+                  "Required: max@2026.9.2 Node >=26.12.1; detected: Node 24.22.1 at [redacted-path]",
               }),
             },
           ],
@@ -291,7 +291,7 @@ it.each([false, true])(
     vi.mocked(commandRun.prepareUpdateCommand).mockImplementation(async (opts) => ({
       ...(await prepare(opts)),
       servicePlan: {
-        rootRedirect: { root: fixture.root, previousRoot: "/other-node/lib/node_modules/aurotrone" },
+        rootRedirect: { root: fixture.root, previousRoot: "/other-node/lib/node_modules/max" },
       },
     }));
     const log = vi.spyOn(defaultRuntime, "log").mockImplementation(() => undefined);
@@ -300,7 +300,7 @@ it.each([false, true])(
     expect(output).toContain("will remain unchanged");
     expect(output).toContain("incompatible with shared config and plugins");
     expect(output).toContain(`Use the CLI from ${fixture.root}`);
-    expect(output).toContain("/other-node/lib/node_modules/aurotrone");
+    expect(output).toContain("/other-node/lib/node_modules/max");
     expectUnstaged();
   },
 );

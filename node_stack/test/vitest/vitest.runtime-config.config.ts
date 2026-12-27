@@ -9,7 +9,7 @@ export function createRuntimeConfigVitestConfig(
     dir: "src",
     env,
     exclude: runtimeConfigTestOwner.exclude,
-    includeAurotroneRuntimeSetup: false,
+    includeMaxRuntimeSetup: false,
     name: "runtime-config",
     passWithNoTests: true,
     pool: "forks",

@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { UPDATE_RUN_DRIVER_LIMIT } from "../../packages/gateway-protocol/src/update-run-vocabulary.js";
-import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+import { runExistingMaxStateWriteTransaction } from "../state/max-state-db-existing-write.js";
+import type { DB } from "../state/max-state-db.generated.js";
+import { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -453,7 +453,7 @@ export function reconcilePackageOwnerRefusal(
   if (!isUnacknowledgedPackageOwnerRefusal(expected)) {
     return false;
   }
-  return runExistingAurotroneStateWriteTransaction(
+  return runExistingMaxStateWriteTransaction(
     ({ db }) => {
       const query = getNodeSqliteKysely<LedgerDatabase>(db).selectFrom("update_runs");
       const latest = executeSqliteQueryTakeFirstSync(
@@ -525,7 +525,7 @@ export function finishInterruptedUpdatePreview(
   if (expected.status !== "running" || expected.phase !== "requested") {
     throw new Error("Preview interruption requires an active admission");
   }
-  runExistingAurotroneStateWriteTransaction(
+  runExistingMaxStateWriteTransaction(
     ({ db }) => finishInterruptedRunInTransaction(db, expected, "skipped", options),
     options,
     { schemaSql: schema, operationLabel: "update.preview.interrupted" },
@@ -545,13 +545,13 @@ export function finishInterruptedUpdateBeforeActivation(
     throw new Error("Update interruption requires its live pre-activation transaction");
   }
   const recoveryTable = "config_machine_state";
-  const recoverySchema = extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, recoveryTable, {
+  const recoverySchema = extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, recoveryTable, {
     endMarker: ") STRICT;",
     errorMessage: "Interrupted update schema is unavailable.",
   });
   assertCurrent();
   let updateResult: UpdateResultPayload | undefined;
-  runExistingAurotroneStateWriteTransaction(
+  runExistingMaxStateWriteTransaction(
     ({ db, path: pathname }) => {
       assertCurrent();
       if (!isPostgresSqlConnection(db)) {

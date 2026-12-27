@@ -1,7 +1,7 @@
 import { isCancel } from "@clack/core";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   GATEWAY_SERVICE_RUNTIME_PID_ENV,
   GATEWAY_SERVICE_SELECTOR_ENV_KEYS,
@@ -125,7 +125,7 @@ export const pathExists = vi.fn();
 export const syncPluginsForUpdateChannel = vi.fn();
 export const updateNpmInstalledPlugins = vi.fn();
 export const loadInstalledPluginIndexInstallRecords = vi.fn(
-  async (params: { config?: AurotroneConfig; env?: NodeJS.ProcessEnv } = {}) =>
+  async (params: { config?: MaxConfig; env?: NodeJS.ProcessEnv } = {}) =>
     params.config?.plugins?.installs ?? {},
 );
 export const readPersistedInstalledPluginIndex = vi.fn(async () => null);
@@ -147,11 +147,11 @@ const legacyConfigRepairMocks = vi.hoisted(() => ({
     >(),
 }));
 const launchdUpdateCleanupMocks = vi.hoisted(() => ({
-  disableCurrentAurotroneUpdateLaunchdJob: vi.fn(async () => false),
+  disableCurrentMaxUpdateLaunchdJob: vi.fn(async () => false),
 }));
 const windowsOfflineProbe = vi.hoisted(() => vi.fn(async () => null));
 const databasePreflightMocks = vi.hoisted(() => ({
-  preflightAurotroneDatabaseSchemas: vi.fn(),
+  preflightMaxDatabaseSchemas: vi.fn(),
 }));
 const restartHealthTestControl = vi.hoisted(() => ({
   snapshot: undefined as unknown,
@@ -163,12 +163,12 @@ const { nodeVersionSatisfiesEngine, resolveNodeRuntimeInfo, execFile, spawn } = 
 const { defaultRuntime: runtimeCapture, resetRuntimeCapture } = createCliRuntimeCapture();
 export const fixtureEnvSnapshot = captureEnv([
   ...SUPERVISOR_HINT_ENV_VARS,
-  "AUROTRONE_COMPATIBILITY_HOST_VERSION",
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_UPDATE_RUN_HANDOFF",
-  "AUROTRONE_SERVICE_MARKER",
-  "AUROTRONE_SERVICE_KIND",
+  "MAX_COMPATIBILITY_HOST_VERSION",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR",
+  "MAX_UPDATE_RUN_HANDOFF",
+  "MAX_SERVICE_MARKER",
+  "MAX_SERVICE_KIND",
   GATEWAY_SERVICE_RUNTIME_PID_ENV,
   ...GATEWAY_SERVICE_SELECTOR_ENV_KEYS,
   "NPM_CONFIG_GLOBALCONFIG",
@@ -253,23 +253,23 @@ vi.mock("../infra/update-runner-git-release.js", () => ({
   updateGitRelease: vi.fn(),
 }));
 
-vi.mock("../state/aurotrone-database-preflight.js", () => ({
-  AUROTRONE_DATABASE_SCHEMA_DOCS_URL: "https://docs.aurotrone.ai/reference/database-schemas",
-  preflightAurotroneDatabaseSchemas: databasePreflightMocks.preflightAurotroneDatabaseSchemas,
+vi.mock("../state/max-database-preflight.js", () => ({
+  MAX_DATABASE_SCHEMA_DOCS_URL: "https://docs.max.ai/reference/database-schemas",
+  preflightMaxDatabaseSchemas: databasePreflightMocks.preflightMaxDatabaseSchemas,
 }));
 
-vi.mock("../state/aurotrone-state-ownership-preflight.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-ownership-preflight.js")>()),
-  assertAurotroneStateWriteAllowedAtPath: vi.fn(async () => undefined),
+vi.mock("../state/max-state-ownership-preflight.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-ownership-preflight.js")>()),
+  assertMaxStateWriteAllowedAtPath: vi.fn(async () => undefined),
 }));
 
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../infra/aurotrone-root.js")>();
+vi.mock("../infra/max-root.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../infra/max-root.js")>();
   return {
     ...actual,
-    resolveAurotronePackageRoot: vi.fn(),
-    resolveAurotronePackageRootSync: vi.fn((options) =>
-      options.moduleUrl ? actual.resolveAurotronePackageRootSync(options) : process.cwd(),
+    resolveMaxPackageRoot: vi.fn(),
+    resolveMaxPackageRootSync: vi.fn((options) =>
+      options.moduleUrl ? actual.resolveMaxPackageRootSync(options) : process.cwd(),
     ),
   };
 });
@@ -489,14 +489,14 @@ vi.mock("./update-cli/update-command-post-plugin-readiness.js", async (importOri
 vi.mock("../utils.js", async (importOriginal) => {
   const [actual, { isRecord: isRecordGuard }] = await Promise.all([
     importOriginal<typeof import("../utils.js")>(),
-    import("@aurotrone/normalization-core/record-coerce"),
+    import("@max/normalization-core/record-coerce"),
   ]);
   return {
     ...actual,
     displayString: (input: string) => input,
     isRecord: isRecordGuard,
     pathExists: (...args: unknown[]) => pathExists(...args),
-    resolveConfigDir: () => "/tmp/aurotrone-config",
+    resolveConfigDir: () => "/tmp/max-config",
     sleep: vi.fn(async () => undefined),
   };
 });
@@ -531,7 +531,7 @@ vi.mock("../plugins/installed-plugin-index-store-write.js", async (importOrigina
 
 vi.mock("../commands/doctor/shared/post-core-plugin-convergence.js", () => ({
   runPostCorePluginConvergence: vi.fn(
-    async (params: { cfg: AurotroneConfig; baselineInstallRecords?: unknown }) => ({
+    async (params: { cfg: MaxConfig; baselineInstallRecords?: unknown }) => ({
       config: params.cfg,
       configChanges: [],
       installedPluginIdRecovery: new Map(),
@@ -551,7 +551,7 @@ vi.mock("../config/backup-rotation.js", async (importOriginal) => ({
 
 vi.mock("../daemon/inspect.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/inspect.js")>()),
-  listManagedAurotroneGatewayServices: vi.fn(async () => ({ services: [], errors: [] })),
+  listManagedMaxGatewayServices: vi.fn(async () => ({ services: [], errors: [] })),
 }));
 
 vi.mock("../daemon/service.js", async () => {
@@ -599,8 +599,8 @@ vi.mock("../daemon/systemd-maintenance.js", () => ({
 
 vi.mock("../daemon/launchd.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/launchd.js")>()),
-  disableCurrentAurotroneUpdateLaunchdJob:
-    launchdUpdateCleanupMocks.disableCurrentAurotroneUpdateLaunchdJob,
+  disableCurrentMaxUpdateLaunchdJob:
+    launchdUpdateCleanupMocks.disableCurrentMaxUpdateLaunchdJob,
 }));
 
 vi.mock("../daemon/schtasks-control.js", async (importOriginal) => ({

@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { CyberAccessProgram } from "../../../../packages/gateway-protocol/src/schema/sessions-row.js";
 import type { ProviderPlugin } from "../../../plugins/types.js";
 import { accessProgramLabels } from "../../../shared/model-access-program.js";
@@ -253,7 +253,7 @@ export async function prepareEmbeddedAccessProgramGuard(
     throw new Error("Invalid OpenAI cyber access program.");
   }
   const readPrograms = await prepareAttemptAccessPrograms(
-    { ...attempt, auth: attempt.runtimePlan?.auth, runtimeId: "aurotrone" },
+    { ...attempt, auth: attempt.runtimePlan?.auth, runtimeId: "max" },
     selected === "standard" ? undefined : selected,
   );
   const initialPrograms = readPrograms();

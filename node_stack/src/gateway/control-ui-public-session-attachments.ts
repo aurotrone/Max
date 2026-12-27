@@ -1,5 +1,5 @@
-import { MAX_IMAGE_BYTES } from "@aurotrone/media-core/constants";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { MAX_IMAGE_BYTES } from "@max/media-core/constants";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { parseInboundMediaUri } from "../media/inbound-media-uri.js";
 import {
   isImageMediaFact,
@@ -14,7 +14,7 @@ export type PublicSessionAttachment = { id: string; name: string; image: boolean
 type Attachment = PublicSessionAttachment & { source?: string; path?: string; data?: string };
 
 export function getPublicSessionEntryId(message: unknown): string | undefined {
-  const id = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.id;
+  const id = asOptionalRecord(asOptionalRecord(message)?.["__max"])?.id;
   return typeof id === "string" && id.length > 0 && id.length <= 1024 ? id : undefined;
 }
 

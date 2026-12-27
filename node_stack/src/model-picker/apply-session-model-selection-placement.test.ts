@@ -15,7 +15,7 @@ await vi.hoisted(() => import("./apply-session-model-selection.test-support.js")
 const { placementMocks, validateRuntime } = selectionMocks;
 const capabilities = placementMocks.resolveWorkerPlacementSessionRuntimeCapabilities;
 
-const persistedSession = useSelectionStore("aurotrone-model-picker-runtime-race-");
+const persistedSession = useSelectionStore("max-model-picker-runtime-race-");
 const { expectNoSelectionEffects } = useSelectionEffects();
 
 import { applySessionModelSelectionInternal as applySessionModelSelection } from "./apply-session-model-selection.js";
@@ -81,7 +81,7 @@ it.each(["runtime", "SDK account"] as const)(
     }
     const applySelection =
       source === "runtime" ? applySessionModelSelection : applySdkModelSelection;
-    params.request.runtime = { kind: "set", runtime: "aurotrone" };
+    params.request.runtime = { kind: "set", runtime: "max" };
     if (source === "SDK account") {
       params.validateAuthProfileSelection = validate;
     }

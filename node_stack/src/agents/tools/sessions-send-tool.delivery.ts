@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { SessionPermissionMode } from "../../../packages/gateway-protocol/src/schema/sessions-row.js";
 import { appendSessionTranscriptReport } from "../../config/sessions/session-accessor.js";
 import { runWithoutOwnedSessionTranscriptWrites } from "../../config/sessions/transcript-write-context-store.js";
 import { captureOwnedTranscriptSenderAssertion } from "../../config/sessions/transcript-write-context.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { readAgentSelfHeldRefusal } from "../../gateway/agent-turn/agent-admission-refusal.js";
 import type { McpCurrentConversationOrigin } from "../../gateway/mcp-grant-store.js";
 import { runWithInProcessGatewaySessionMutation } from "../../gateway/server-plugin-in-process-dispatch.js";
@@ -165,7 +165,7 @@ function resolveCronRunScopedFallbackSessionKey(sessionKey: string): string | un
 }
 
 type SessionsSendDeliveryParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   callGateway: AgentToolGatewayRequestCaller;
   runId: string;
   sendParams: Record<string, unknown> & {
@@ -567,7 +567,7 @@ function deliveryFailure(params: SessionsSendDeliveryParams, error: unknown) {
 }
 
 export function resolveConfiguredAgentMainSessionKey(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   mainKey: string;
 }): string | undefined {
@@ -579,7 +579,7 @@ export function resolveConfiguredAgentMainSessionKey(params: {
 }
 
 export function isConfiguredAgentMainSessionKey(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   mainKey: string;
 }): boolean {

@@ -32,7 +32,7 @@ const cjsPackage = (name: string, extra: Record<string, unknown> = {}) => ({
 });
 
 async function runNode(root: string) {
-  const { stdout } = await promisify(execFile)(process.execPath, [path.join(root, "aurotrone.mjs")]);
+  const { stdout } = await promisify(execFile)(process.execPath, [path.join(root, "max.mjs")]);
   return stdout.trim();
 }
 
@@ -120,7 +120,7 @@ describe("node bootstrap bundled dependency ownership", () => {
       windowsVerbatimArguments: npm.windowsVerbatimArguments,
       timeout: 30_000,
     });
-    expect(await runNode(path.join(installRoot, "node_modules/aurotrone"))).toBe(
+    expect(await runNode(path.join(installRoot, "node_modules/max"))).toBe(
       "bundle-transitive",
     );
   });
@@ -143,7 +143,7 @@ describe("node bootstrap bundled dependency ownership", () => {
       await write(runtimeRoot, "package.json", {
         ...manifest,
         ...(mode === "external-plugin"
-          ? { aurotrone: { extensions: ["./index.ts"], runtimeExtensions: ["./dist/index.js"] } }
+          ? { max: { extensions: ["./index.ts"], runtimeExtensions: ["./dist/index.js"] } }
           : {}),
       });
       await write(
@@ -169,9 +169,9 @@ describe("node bootstrap bundled dependency ownership", () => {
           version: pluginPackage.version,
           type: "module",
           dependencies: { [name]: "1.2.3" },
-          aurotrone: { extensions: ["./index.js"] },
+          max: { extensions: ["./index.js"] },
         },
-        "aurotrone.plugin.json": { id: "ordinary-runtime" },
+        "max.plugin.json": { id: "ordinary-runtime" },
         "index.js": "export {};",
         [`node_modules/${name}/package.json`]: dependencyManifest,
         [`node_modules/${name}/index.js`]: 'export const value = "ordinary-codec";',

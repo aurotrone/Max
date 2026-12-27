@@ -1,20 +1,20 @@
 import {
   type AllowlistMatch,
   resolveAllowlistMatchByCandidates,
-} from "aurotrone/plugin-sdk/allow-from";
-import type { InboundMentionPolicy } from "aurotrone/plugin-sdk/channel-mention-gating";
+} from "max/plugin-sdk/allow-from";
+import type { InboundMentionPolicy } from "max/plugin-sdk/channel-mention-gating";
 import {
   buildChannelKeyCandidates,
   normalizeChannelSlug,
   resolveChannelEntryMatchWithFallback,
   resolveChannelMatchConfig,
   type ChannelMatchSource,
-} from "aurotrone/plugin-sdk/channel-targets";
-import type { DiscordGuildEntry } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-targets";
+import type { DiscordGuildEntry } from "max/plugin-sdk/config-contracts";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { Guild, User } from "../internal/discord.js";
 import { formatDiscordUserTag } from "./format.js";
 

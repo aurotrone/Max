@@ -12,33 +12,33 @@ import {
   loadSessionEntry,
   replaceSessionEntry,
 } from "../src/config/sessions/session-accessor.sqlite-entry.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../src/state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../src/state/max-agent-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../src/test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../src/test-utils/max-test-state.js";
 import { runBuiltCli } from "./cli-json-stdout.test-support.js";
 
-const fixtures = new Set<AurotroneTestState>();
+const fixtures = new Set<MaxTestState>();
 afterEach(async () => {
   await Promise.all([...fixtures].map((fixture) => fixture.cleanup()));
   fixtures.clear();
 });
 
 async function createFixture() {
-  const state = await createAurotroneTestState({
-    prefix: "aurotrone-uninstall-retained-",
+  const state = await createMaxTestState({
+    prefix: "max-uninstall-retained-",
     layout: "split",
     scenario: "minimal",
     applyEnv: true,
-    env: { AUROTRONE_WORKSPACE_DIR: undefined, AUROTRONE_PROFILE: undefined },
+    env: { MAX_WORKSPACE_DIR: undefined, MAX_PROFILE: undefined },
   });
   fixtures.add(state);
   const env: NodeJS.ProcessEnv = {
-    AUROTRONE_HOME: state.home,
-    AUROTRONE_STATE_DIR: state.stateDir,
-    AUROTRONE_CONFIG_PATH: state.configPath,
-    AUROTRONE_TEST_FAST: undefined,
+    MAX_HOME: state.home,
+    MAX_STATE_DIR: state.stateDir,
+    MAX_CONFIG_PATH: state.configPath,
+    MAX_TEST_FAST: undefined,
     XDG_CONFIG_HOME: state.path("xdg-config"),
     XDG_DATA_HOME: state.path("xdg-data"),
     XDG_CACHE_HOME: state.path("xdg-cache"),
@@ -76,7 +76,7 @@ it.skipIf(process.platform === "win32").each(["requested", "canonical"] as const
     });
 
     for (const dryRun of [true, false]) {
-      const result = run(dryRun, { AUROTRONE_HOME: requested });
+      const result = run(dryRun, { MAX_HOME: requested });
       expect(result.status, result.stderr).toBe(1);
       expect(result.stderr).toContain("unsafe workspace path");
       expect(await fs.readFile(marker, "utf8")).toBe("retained home data");
@@ -165,16 +165,16 @@ it.for(["nested-state", "state-lock", "include", "traversal-link"] as const)(
     const session = {
       agentId: "main",
       sessionKey: "agent:main:retained-cli",
-      storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+      storePath: path.join(state.agentDir(), "max-agent.sqlite"),
     };
     const entry = { sessionId: "retained-cli-session", updatedAt: Date.now() };
     await replaceSessionEntry(session, entry);
-    await closeAurotroneAgentDatabaseByPathAsync(session.storePath, session.agentId);
+    await closeMaxAgentDatabaseByPathAsync(session.storePath, session.agentId);
     const before = await fs.readFile(sourcePath);
     for (const dryRun of [true, false]) {
       const result = run(dryRun);
       expect(result.status, result.stderr).toBe(1);
-      expect(result.stderr).toContain("retained Aurotrone state");
+      expect(result.stderr).toContain("retained Max state");
       expect(await fs.readFile(sourcePath)).toEqual(before);
       expect((await readConfigFileSnapshot({ observe: false })).valid).toBe(true);
       expect(loadSessionEntry(session)).toMatchObject(entry);
@@ -217,7 +217,7 @@ it.skipIf(process.platform === "win32").for(["nested", "alias", "nested-alias"] 
       ]) {
         for (const candidate of [source, `${source}.doctor-importing`]) {
           await fs.mkdir(path.dirname(candidate), { recursive: true });
-          await fs.writeFile(candidate, "aurotrone-workspace-attestation:v1\n");
+          await fs.writeFile(candidate, "max-workspace-attestation:v1\n");
           aliasMarkers.push(candidate);
         }
       }
@@ -244,7 +244,7 @@ it.skipIf(process.platform === "win32").for(["nested", "alias", "nested-alias"] 
       for (const candidate of aliasMarkers) {
         if (dryRun) {
           expect(await fs.readFile(candidate, "utf8")).toContain(
-            "aurotrone-workspace-attestation:v1",
+            "max-workspace-attestation:v1",
           );
         } else {
           await expect(fs.lstat(candidate)).rejects.toMatchObject({ code: "ENOENT" });

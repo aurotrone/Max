@@ -16,12 +16,12 @@ import {
   type UpdateRunAdmissionReadCommand,
 } from "../infra/update-run-admission.types.js";
 import { pluginMetadataReadOperations } from "../plugins/plugin-metadata-state.read.worker.js";
-import { openDoctorStateSchemaReadAdmission } from "./aurotrone-state-db-doctor-schema.js";
+import { openDoctorStateSchemaReadAdmission } from "./max-state-db-doctor-schema.js";
 import {
   admitStateSchemaFacts,
   assertSupportedStateSchemaVersion,
-} from "./aurotrone-state-db-schema-version.js";
-import { encodeAurotroneStateWorkerError } from "./aurotrone-state-worker-error.js";
+} from "./max-state-db-schema-version.js";
+import { encodeMaxStateWorkerError } from "./max-state-worker-error.js";
 
 type StartupMetadataRead =
   | UpdateRunAdmissionReadCommand
@@ -65,7 +65,7 @@ export const startupMetadataReadOperations = {
           return { ok: true as const, result: readMetadata(db) };
         });
       } catch (error) {
-        const failure = encodeAurotroneStateWorkerError(error, { includeOrdinary: true });
+        const failure = encodeMaxStateWorkerError(error, { includeOrdinary: true });
         if (!failure) {
           throw error;
         }

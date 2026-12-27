@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveGatewayStartupSourceConfig } from "./server-startup-secret-surfaces.js";
 
-function channelConfig(): AurotroneConfig {
+function channelConfig(): MaxConfig {
   return {
     channels: {
       telegram: {
@@ -18,7 +18,7 @@ describe("gateway startup secret surfaces", () => {
     expect(resolveGatewayStartupSourceConfig(config, {})).toBe(config);
   });
 
-  it.each(["AUROTRONE_SKIP_CHANNELS", "AUROTRONE_SKIP_PROVIDERS"] as const)(
+  it.each(["MAX_SKIP_CHANNELS", "MAX_SKIP_PROVIDERS"] as const)(
     "preserves explicit %s behavior",
     (key) => {
       expect(

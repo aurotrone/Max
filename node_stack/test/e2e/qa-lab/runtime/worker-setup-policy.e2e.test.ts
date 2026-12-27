@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { GatewayClient } from "max/plugin-sdk/gateway-runtime";
 import { expect, it, vi } from "vitest";
 import { WebSocket } from "ws";
 import { z } from "zod";
@@ -44,8 +44,8 @@ import {
   SETUP_PROOF_REMOTE,
 } from "./test-support/setup-repository-integration/api.js";
 
-const enabled = process.platform === "linux" && process.env.AUROTRONE_DOCKER_NODE_WORKER_E2E === "1";
-const image = process.env.AUROTRONE_DOCKER_NODE_WORKER_IMAGE;
+const enabled = process.platform === "linux" && process.env.MAX_DOCKER_NODE_WORKER_E2E === "1";
+const image = process.env.MAX_DOCKER_NODE_WORKER_IMAGE;
 const PASSWORD = "synthetic-setup-local-password";
 const integrationId = "setup-proof-repository";
 const modes = ["repository", "image"] as const;
@@ -62,8 +62,8 @@ for (const mode of modes) {
       "managed setup policy: " + mode + " " + scenario,
       { timeout: 420_000 },
       async ({ signal }) => {
-        assert(image, "Set AUROTRONE_DOCKER_NODE_WORKER_IMAGE to an existing trusted image");
-        const root = await fs.mkdtemp(path.join(process.cwd(), ".aurotrone/tmp/setup-policy-"));
+        assert(image, "Set MAX_DOCKER_NODE_WORKER_IMAGE to an existing trusted image");
+        const root = await fs.mkdtemp(path.join(process.cwd(), ".max/tmp/setup-policy-"));
         const owner = createQaGatewayChild();
         const entered = createDeferredCore();
         const release = createDeferredCore();
@@ -95,7 +95,7 @@ for (const mode of modes) {
             await command([
               "node",
               "--check",
-              path.join(repository.source, ".aurotrone/setup-effect.mjs"),
+              path.join(repository.source, ".max/setup-effect.mjs"),
             ]);
             await command([
               "git",
@@ -144,7 +144,7 @@ for (const mode of modes) {
             });
             github = await githubFixture(root, repository.source);
             provider = await startPairedNodeWorkerLifecycleProvider([marker]);
-            transport = { owner: randomUUID(), name: "aurotrone-setup-gateway-" + randomUUID() };
+            transport = { owner: randomUUID(), name: "max-setup-gateway-" + randomUUID() };
             const wrapperConfig = path.join(root, "gateway-command.json");
             await fs.writeFile(
               wrapperConfig,
@@ -188,8 +188,8 @@ for (const mode of modes) {
                 usePackagedPlugins: false,
               },
               runtimeEnvPatch: {
-                AUROTRONE_GATEWAY_TOKEN: undefined,
-                AUROTRONE_GATEWAY_PASSWORD: undefined,
+                MAX_GATEWAY_TOKEN: undefined,
+                MAX_GATEWAY_PASSWORD: undefined,
                 GH_TOKEN: SETUP_PROOF_GITHUB_TOKEN,
                 GITHUB_TOKEN: undefined,
                 OPENAI_API_KEY: "fixture-key",
@@ -294,7 +294,7 @@ for (const mode of modes) {
                 minProtocol: PROTOCOL_VERSION,
                 maxProtocol: PROTOCOL_VERSION,
                 client: {
-                  id: "aurotrone-control-ui",
+                  id: "max-control-ui",
                   version: "1",
                   buildId,
                   platform: "test",
@@ -464,7 +464,7 @@ for (const mode of modes) {
               "--filter",
               "name=" + transport.name,
               "--filter",
-              "label=aurotrone.setup-gateway=" + transport.owner,
+              "label=max.setup-gateway=" + transport.owner,
               "--format",
               "{{.Names}}",
             ]);
@@ -484,7 +484,7 @@ for (const mode of modes) {
                 checkpoints: [],
               });
             }
-            const output = process.env.AUROTRONE_SETUP_PROOF_OUTPUT_DIR;
+            const output = process.env.MAX_SETUP_PROOF_OUTPUT_DIR;
             if (output) {
               await fs.mkdir(output, { recursive: true });
               await fs.writeFile(
@@ -501,10 +501,10 @@ for (const mode of modes) {
           async () => {
             if (bodyCompleted) {
               await fs.rm(root, { recursive: true, force: true });
-            } else if (process.env.AUROTRONE_SETUP_PROOF_OUTPUT_DIR) {
-              await fs.mkdir(process.env.AUROTRONE_SETUP_PROOF_OUTPUT_DIR, { recursive: true });
+            } else if (process.env.MAX_SETUP_PROOF_OUTPUT_DIR) {
+              await fs.mkdir(process.env.MAX_SETUP_PROOF_OUTPUT_DIR, { recursive: true });
               await fs.writeFile(
-                path.join(process.env.AUROTRONE_SETUP_PROOF_OUTPUT_DIR, "retained-root.txt"),
+                path.join(process.env.MAX_SETUP_PROOF_OUTPUT_DIR, "retained-root.txt"),
                 root + "\n",
               );
             }

@@ -1,10 +1,10 @@
-import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import { buildModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
 import {
   type FastMode,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   findDecisionReason,
   summarizeDecisionReason,
@@ -46,7 +46,7 @@ import {
   hasSessionAutoModelFallbackProvenance,
   hasUserPinnedModelSelection,
 } from "../config/sessions/model-override-provenance.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatDurationCompact } from "../infra/format-time/format-duration.ts";
 import { formatTimeAgo } from "../infra/format-time/format-relative.ts";
 import type {
@@ -74,7 +74,7 @@ import {
   type StatusMessageUsageArgs,
 } from "./status-usage-format.js";
 
-type AgentDefaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+type AgentDefaults = NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>;
 type AgentConfig = Partial<AgentDefaults> & {
   model?: AgentDefaults["model"] | string;
 };
@@ -262,7 +262,7 @@ const formatMediaUnderstandingLine = (decisions?: ReadonlyArray<MediaUnderstandi
 };
 
 const formatVoiceModeLine = (
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   sessionEntry?: SessionEntry,
   agentId?: string,
   preparedTtsPreferences?: PreparedTtsPreferences,
@@ -593,7 +593,7 @@ export function buildStatusMessageParts(args: StatusArgs) {
     activeAuthLabel: activeAuthLabelValue,
   });
   const selectedAuthLabelValue = args.selectedUnavailableReason
-    ? `${modelRefs.selected.provider} ${args.selectedUnavailableReason} · run aurotrone models auth login --provider ${modelRefs.selected.provider}${args.agentId ? ` --agent ${args.agentId}` : ""}`
+    ? `${modelRefs.selected.provider} ${args.selectedUnavailableReason} · run max models auth login --provider ${modelRefs.selected.provider}${args.agentId ? ` --agent ${args.agentId}` : ""}`
     : preferActiveAuthLabel
       ? activeAuthLabelValue
       : (rawSelectedAuthLabelValue ??
@@ -649,7 +649,7 @@ export function buildStatusMessageParts(args: StatusArgs) {
     : null;
   const fallbackLine = fallbackValue ? `↪️ Last reply: ${fallbackValue}` : null;
   const commit = resolveRuntimeServiceCommit();
-  const versionLine = `🦞 Aurotrone ${VERSION}${commit ? ` (${commit})` : ""}`;
+  const versionLine = `🦞 Max ${VERSION}${commit ? ` (${commit})` : ""}`;
   const tokensValue =
     usageReport?.state === "unavailable"
       ? "unavailable (incomplete response)"

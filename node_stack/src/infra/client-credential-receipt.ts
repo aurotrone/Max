@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolvePathViaExistingAncestorSync } from "./boundary-path.js";
 import { SQLITE_SIDECAR_SUFFIXES } from "./sqlite-files.js";
 
@@ -76,7 +76,7 @@ export function parseClientCredentialReceipt(
   rootPath?: string,
 ): ClientCredentialReceipt {
   const invalid = () =>
-    new Error("Client credential migration receipt is invalid; run aurotrone doctor --fix.");
+    new Error("Client credential migration receipt is invalid; run max doctor --fix.");
   let value: unknown;
   try {
     value = JSON.parse(serialized);

@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { GatewayClient } from "max/plugin-sdk/gateway-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import {
   GATEWAY_CLIENT_MODES,
   GATEWAY_CLIENT_NAMES,
 } from "../../../../packages/gateway-protocol/src/client-info.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import {
   openFixtureReceiptChannel,
   type FixtureReceiptChannel,
@@ -89,7 +89,7 @@ describe.skipIf(process.platform !== "linux")("Codex worker-hosted app-server co
     "selects the exact admitted Full worker, resumes, cancels, and joins cleanup",
     { timeout: 360_000 },
     async ({ signal }) => {
-      const root = await fs.realpath(tempDirs.make("aurotrone-codex-worker-app-server-"));
+      const root = await fs.realpath(tempDirs.make("max-codex-worker-app-server-"));
       const nodeHome = path.join(root, "node-home");
       const nodeState = path.join(root, "node-state");
       const nodeTmp = path.join(root, "node-tmp");
@@ -218,7 +218,7 @@ describe.skipIf(process.platform !== "linux")("Codex worker-hosted app-server co
             },
           );
           const gatewayPort = Number(new URL(gateway.wsUrl).port);
-          const nodeConfig: AurotroneConfig = {
+          const nodeConfig: MaxConfig = {
             gateway: { mode: "local" },
             plugins: { allow: ["codex"], entries: { codex: { enabled: true } } },
             nodeHost: { workerRuns: { enabled: true }, skills: { enabled: false } },
@@ -228,11 +228,11 @@ describe.skipIf(process.platform !== "linux")("Codex worker-hosted app-server co
             home: nodeHome,
             tempDir: nodeTmp,
             extra: {
-              AUROTRONE_HOME: nodeHome,
-              AUROTRONE_STATE_DIR: nodeState,
-              AUROTRONE_CONFIG_PATH: nodeConfigPath,
-              AUROTRONE_GATEWAY_TOKEN: gateway.token,
-              AUROTRONE_ALLOW_INSECURE_PRIVATE_WS: "1",
+              MAX_HOME: nodeHome,
+              MAX_STATE_DIR: nodeState,
+              MAX_CONFIG_PATH: nodeConfigPath,
+              MAX_GATEWAY_TOKEN: gateway.token,
+              MAX_ALLOW_INSECURE_PRIVATE_WS: "1",
             },
           });
           expect(nodeEnv).not.toHaveProperty("OPENAI_API_KEY");
@@ -365,7 +365,7 @@ describe.skipIf(process.platform !== "linux")("Codex worker-hosted app-server co
                 expect(entry.home.startsWith(`${nodeState}${path.sep}`)).toBe(true);
                 expect(
                   entry.codexHome.startsWith(
-                    path.join(entry.home, ".aurotrone-worker", "codex") + path.sep,
+                    path.join(entry.home, ".max-worker", "codex") + path.sep,
                   ),
                 ).toBe(true);
                 expect(entry.nativePids).toContain(entry.appServerPid);

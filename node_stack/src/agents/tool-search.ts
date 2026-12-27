@@ -1,13 +1,13 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { Type } from "typebox";
 import { prepareDispatchArguments } from "../../packages/agent-core/src/dispatch-call.js";
 import {
   attachInternalToolResultContentSource,
   copyInternalToolResultState,
 } from "../../packages/agent-core/src/internal-hooks.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { bindGatewayToolPolicyControl } from "./agent-tool-metadata.js";
 import type { HookContext } from "./agent-tools.before-tool-call.js";
 import { getToolResultSpillDetails } from "./embedded-agent-runner/tool-result-truncation.js";
@@ -226,7 +226,7 @@ function shouldExposeControlTool(name: string, mode: ToolSearchMode): boolean {
 
 export function applyToolSearchCatalog(params: {
   tools: AnyAgentTool[];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   toolSearchConfig?: ToolSearchConfig;
   catalogRef?: ToolSearchCatalogRef;
   toolHookContext?: HookContext;
@@ -393,7 +393,7 @@ export function createToolSearchTools(ctx: ToolSearchToolContext): AnyAgentTool[
       name: TOOL_CALL_RAW_TOOL_NAME,
       label: "Tool Call",
       description:
-        "Call an exact Tool Search result id or name through Aurotrone. Invalid arguments to Aurotrone and MCP tools return the input schema; retry from that error. Use tool_describe for a full description; do not invent values the task does not supply.",
+        "Call an exact Tool Search result id or name through Max. Invalid arguments to Max and MCP tools return the input schema; retry from that error. Use tool_describe for a full description; do not invent values the task does not supply.",
       parameters: callParameters,
       prepareArguments: prepareDispatchArguments,
       execute: async (

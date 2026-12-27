@@ -79,22 +79,22 @@ export function registerDoctorRestorationRollbackTests(
       vi.spyOn(stateSchemas, "readUpdateStateSchemaVersions").mockImplementation((params) =>
         readSchemas(params.root === packageRoot ? { ...params, root: undefined } : params),
       );
-      const stateDir = path.join(base, transport === "readiness-deadline" ? ".aurotrone" : "state");
+      const stateDir = path.join(base, transport === "readiness-deadline" ? ".max" : "state");
       await fs.mkdir(stateDir);
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       const env = {
         ...process.env,
         ...(transport === "readiness-deadline"
           ? {
               HOME: base,
               USERPROFILE: base,
-              AUROTRONE_HOME: undefined,
-              AUROTRONE_PROFILE: undefined,
-              AUROTRONE_SUPERVISOR_MODE: undefined,
+              MAX_HOME: undefined,
+              MAX_PROFILE: undefined,
+              MAX_SUPERVISOR_MODE: undefined,
             }
           : {}),
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
       };
       const readiness =
         transport === "readiness-deadline" && launcher
@@ -132,11 +132,11 @@ export function registerDoctorRestorationRollbackTests(
               {
                 check: "gateway-restoration",
                 code: "stale-gateway-recovery-command",
-                message: "aurotrone gateway status --deep",
+                message: "max gateway status --deep",
               },
             ];
       const error = new UpdateDoctorError(
-        "Doctor Gateway restoration failed during rpc-verification. Run aurotrone gateway status --deep.",
+        "Doctor Gateway restoration failed during rpc-verification. Run max gateway status --deep.",
         facts,
       );
       harness.freshProcess.mockImplementationOnce(async () => {

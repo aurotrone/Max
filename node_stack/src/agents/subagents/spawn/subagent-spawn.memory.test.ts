@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { memorySessionActorOwners } from "../../../config/sessions/session-actor-memory-owner.js";
 import { runWithSessionActorStorage } from "../../../config/sessions/session-actor-storage-binding.js";
 import type { InternalSessionEntry } from "../../../config/sessions/types.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
 import { createInitialSubagentSession } from "./subagent-spawn-session-patch.js";
 
 const memoryIO = await vi.hoisted(
@@ -27,7 +27,7 @@ afterEach(() => {
 function location(agentId: string, root = "/synthetic/spawn") {
   return {
     agentId,
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId, env: { AUROTRONE_STATE_DIR: root } }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId, env: { MAX_STATE_DIR: root } }),
   };
 }
 const skill = { skillId: "skill", revision: "revision", name: "skill", ownerProfileId: null };
@@ -39,7 +39,7 @@ it.each([
 ])(
   "creates a child with lineage in the $targetAgentId memory owner (bound=$bound)",
   async ({ targetAgentId, bound }) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", "/synthetic/spawn");
+    vi.stubEnv("MAX_STATE_DIR", "/synthetic/spawn");
     const parentKey = "agent:main:dashboard:incognito-spawn-parent";
     const childKey = `agent:${targetAgentId}:dashboard:incognito-spawn-child`;
     const parent = memorySessionActorOwners.get(location("main"));

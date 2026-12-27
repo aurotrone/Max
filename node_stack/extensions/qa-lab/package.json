@@ -1,17 +1,17 @@
 {
-  "name": "@aurotrone/qa-lab",
+  "name": "@max/qa-lab",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone QA lab plugin with private debugger UI and scenario runner",
+  "description": "Max QA lab plugin with private debugger UI and scenario runner",
   "type": "module",
   "bundleDependencies": [
-    "@aurotrone/crabline"
+    "@max/crabline"
   ],
   "dependencies": {
     "@copilotkit/aimock": "1.48.1",
     "@modelcontextprotocol/client": "2.4.0",
-    "@aurotrone/crabline": "0.2.4",
-    "@aurotrone/fs-safe": "0.28.2",
+    "@max/crabline": "0.2.4",
+    "@max/fs-safe": "0.28.2",
     "json5": "2.2.3",
     "playwright-core": "1.66.0",
     "semver": "7.8.6",
@@ -21,25 +21,25 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@aurotrone/crabbox-provider": "workspace:*",
-    "@aurotrone/discord": "workspace:*",
-    "@aurotrone/matrix": "workspace:*",
-    "@aurotrone/mattermost": "workspace:*",
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "@aurotrone/slack": "workspace:*",
-    "@aurotrone/whatsapp": "workspace:*",
-    "aurotrone": "workspace:*",
+    "@max/crabbox-provider": "workspace:*",
+    "@max/discord": "workspace:*",
+    "@max/matrix": "workspace:*",
+    "@max/mattermost": "workspace:*",
+    "@max/plugin-sdk": "workspace:*",
+    "@max/slack": "workspace:*",
+    "@max/whatsapp": "workspace:*",
+    "max": "workspace:*",
     "vite": "8.3.7"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],

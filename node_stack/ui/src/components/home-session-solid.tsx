@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { createMemo, createSignal, Loading, onSettled, Show } from "solid-js";
 import { formatChatWorkContext } from "../../../src/chat/work-context.js";
 import type { HomeSelectionTarget } from "../app/assistant-dock.ts";
@@ -143,7 +143,7 @@ export function HomeSession(input: Partial<Props>) {
     }
   };
   return (
-    <aurotrone-home-session ref={(element) => (host = element)}>
+    <max-home-session ref={(element) => (host = element)}>
       <Show when={!input.homeDock || selection()}>
         <div class="assistant-panel-context">
           <Show when={!input.homeDock}>
@@ -214,7 +214,7 @@ export function HomeSession(input: Partial<Props>) {
           </Show>
           <Show when={owner()} keyed>
             {(identity) => (
-              <aurotrone-chat-pane
+              <max-chat-pane
                 ref={(element) => (pane = element)}
                 prop:paneId={`home-dock:${identity}`}
                 prop:presentationId={`home-dock:${identity}`}
@@ -236,6 +236,6 @@ export function HomeSession(input: Partial<Props>) {
           </Show>
         </Show>
       </Loading>
-    </aurotrone-home-session>
+    </max-home-session>
   );
 }

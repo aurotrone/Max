@@ -3,12 +3,12 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import { visitQaSqliteTranscriptEvents } from "../../../../src/plugin-sdk/qa-runtime.js";
 import { POSSIBLE_TOOL_SIDE_EFFECTS_NOTE } from "../../../../src/shared/assistant-error-format.js";
-import { resolveAurotroneAgentSqlitePath } from "../../../../src/state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../../../../src/state/max-agent-db.paths.js";
 import { closeHttpServer } from "../../../helpers/gateway-integration-fixtures.js";
 import { runQaGatewayFixture, stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { listenLoopback, sendChat } from "./gateway-recovery.test-support.js";
@@ -139,9 +139,9 @@ it.each([false, true])(
           transportBaseUrl: "http://127.0.0.1",
           controlUiEnabled: false,
           runtimeEnvPatch: {
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-            AUROTRONE_SKIP_CHANNELS: "1",
-            AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_SKIP_CHANNELS: "1",
+            MAX_TEST_MINIMAL_GATEWAY: "1",
           },
           mutateConfig: ({ plugins: _plugins, ...config }) => config,
         });
@@ -198,7 +198,7 @@ it.each([false, true])(
         expect(messageText(refusals[0]?.content)).toBe(refusalNotice);
         expect(refusals[0]).toMatchObject({
           display: true,
-          aurotroneRunError: { runId: started.runId, summary: refusalNotice },
+          maxRunError: { runId: started.runId, summary: refusalNotice },
         });
         expect(refusals[0]).not.toHaveProperty("details.error");
         expect(JSON.stringify({ terminal, history })).not.toContain(REFUSAL_EXPLANATION);
@@ -207,7 +207,7 @@ it.each([false, true])(
         await gateway.stop({
           beforeTempCleanup: () =>
             visitQaSqliteTranscriptEvents(
-              resolveAurotroneAgentSqlitePath({ agentId: "qa", env: gateway.runtimeEnv }),
+              resolveMaxAgentSqlitePath({ agentId: "qa", env: gateway.runtimeEnv }),
               (eventJson) => {
                 const entry: unknown = JSON.parse(eventJson);
                 if (isRecord(entry) && entry.customType === "run-failed-before-reply") {

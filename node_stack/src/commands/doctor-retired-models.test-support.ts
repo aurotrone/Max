@@ -1,17 +1,17 @@
 import path from "node:path";
 import { afterEach, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as pluginMetadata from "../plugins/plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import {
-  createAurotroneTestState as createState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState as createState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 
 const retirementRules = vi.hoisted(() =>
   (
@@ -73,25 +73,25 @@ vi.mock(import("../agents/openai-model-routes.js"), async (importOriginal) => {
           baseUrl: "https://api.openai.com/v1",
           authRequirement: "api-key",
           requestTransportOverrides: "none",
-          runtimePolicy: { compatibleIds: ["aurotrone", "codex"] },
+          runtimePolicy: { compatibleIds: ["max", "codex"] },
         },
         {
           api: "openai-chatgpt-responses",
           baseUrl: "https://chatgpt.com/backend-api/codex",
           authRequirement: "subscription",
           requestTransportOverrides: "none",
-          runtimePolicy: { compatibleIds: ["aurotrone", "codex"] },
+          runtimePolicy: { compatibleIds: ["max", "codex"] },
         },
       ],
     }),
   };
 });
 
-const states: AurotroneTestState[] = [];
+const states: MaxTestState[] = [];
 afterEach(async () => {
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   for (const state of states.splice(0)) {
     await state.cleanup();
   }
@@ -120,7 +120,7 @@ export async function createRetiredModelFixture(
     },
     ...(cooldownUntil === undefined ? {} : { usageStats: { chatgpt: { cooldownUntil } } }),
   });
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { entries: { main: {} }, defaults: { model: "openai/current-model" } },
     auth: { order: { openai: [auth === "oauth" ? "chatgpt" : "platform"] } },
     models: { providers: { openai: { baseUrl: "https://api.openai.com/v1", models: [] } } },
@@ -129,7 +129,7 @@ export async function createRetiredModelFixture(
 }
 
 export async function createNativeXaiRetirementFixture() {
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
   const { state, cfg } = await createRetiredModelFixture();
   vi.stubEnv("XAI_API_KEY", undefined);
   await state.writeAuthProfiles({
@@ -156,7 +156,7 @@ export async function createNativeXaiRetirementFixture() {
   cfg.plugins = { allow: ["xai"], entries: { xai: { enabled: true } } };
   const { repairStaleAgentModelRefs } =
     await import("./doctor/shared/stale-agent-model-ref-repair.js");
-  const repair = (config: AurotroneConfig) => {
+  const repair = (config: MaxConfig) => {
     vi.spyOn(pluginMetadata, "resolvePluginMetadataSnapshot").mockReturnValueOnce(
       createPluginMetadataSnapshotFixture({ plugins: [{ id: "xai", providers: ["xai"] }] }),
     );

@@ -1,7 +1,7 @@
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, expect, it } from "vitest";
 import {
   createBridge,
@@ -10,11 +10,11 @@ import {
   installResultMiddleware,
   textToolResult,
 } from "./dynamic-tools.test-support.js";
-import { CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE } from "./protocol.js";
+import { CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE } from "./protocol.js";
 
 async function callOrderStatus({
   canDeliverSourceReply = true,
-  namespace = CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+  namespace = CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
 }: { canDeliverSourceReply?: boolean; namespace?: string | null } = {}) {
   const bridge = createBridge([
     createTool("order_status", {
@@ -78,15 +78,15 @@ it("delivers nothing when result middleware withdraws the reply", async () => {
 });
 
 it.each([
-  [false, CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE],
-  [true, "aurotrone"],
+  [false, CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE],
+  [true, "max"],
 ] as const)(
   "rejects sourceReply (capable: %s, namespace: %s)",
   async (canDeliverSourceReply, namespace) => {
     const result = await callOrderStatus({ canDeliverSourceReply, namespace });
     expect(result.success).toBe(true);
     expect(result.terminate).toBeUndefined();
-    if (namespace === "aurotrone") {
+    if (namespace === "max") {
       expect(result.toolAuthoredSourceReply).toBeUndefined();
     }
   },

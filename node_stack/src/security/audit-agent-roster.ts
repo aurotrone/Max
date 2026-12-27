@@ -1,14 +1,14 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import {
   hasAgentRosterProperty,
   listAgentEntries,
   readAgentRosterProperty,
   tryResolveLegacyCompatibilityAgentId,
 } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { SecurityAuditFinding } from "./audit.types.js";
 
-export function collectAgentRosterFindings(cfg: AurotroneConfig): SecurityAuditFinding[] {
+export function collectAgentRosterFindings(cfg: MaxConfig): SecurityAuditFinding[] {
   const agents = listAgentEntries(cfg);
   if (agents.length === 0 && !hasAgentRosterProperty(cfg)) {
     return [];
@@ -38,7 +38,7 @@ export function collectAgentRosterFindings(cfg: AurotroneConfig): SecurityAuditF
       detail: explicitOwnership
         ? `Expected no agents.entries default=true entries with agents.ownership=explicit, found ${defaultCount}.`
         : `Expected a resolvable default agent (sole entry, one default=true marker, or agents.ownership=explicit); found ${defaultCount} default markers across ${agents.length} configured agents.`,
-      remediation: "Run `aurotrone doctor --fix` to repair the authored agent roster.",
+      remediation: "Run `max doctor --fix` to repair the authored agent roster.",
     },
   ];
 }

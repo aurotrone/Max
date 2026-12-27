@@ -1,5 +1,5 @@
 import { zstdDecompressSync } from "node:zlib";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { installPrivateUpdateHandoffStore } from "../../test/helpers/private-update-handoff-store.js";
 import { disposeAllSessionMcpRuntimes } from "../agents/agent-bundle-mcp-manager-api.js";
@@ -14,12 +14,12 @@ import type { OAuthCredential } from "../agents/auth-profiles/types.js";
 import { persistAuthProfileBatch } from "../agents/auth-profiles/upsert-with-lock.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-model-runtime.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import "../agents/ai-transport-runtime-host.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { runCronIsolatedAgentTurn } from "./isolated-agent/run.js";
 import { TEST_SCHEDULED_OCCURRENCE } from "./scheduled-occurrence.test-support.js";
@@ -42,7 +42,7 @@ const subscriptionToken = [
 const modelIds = ["gpt-4.1", "gpt-4o"];
 const runtimeModels = (...ids: string[]) =>
   Object.fromEntries(
-    ids.map((id) => [id, { agentRuntime: { id: "aurotrone" }, params: { transport: "sse" } }]),
+    ids.map((id) => [id, { agentRuntime: { id: "max" }, params: { transport: "sse" } }]),
   );
 
 function modelDefinition(id: string) {
@@ -62,15 +62,15 @@ function provider(
   api: "openai-responses" | "openai-chatgpt-responses" = "openai-responses",
   ids = ["gpt-4.1"],
 ) {
-  return { api, baseUrl, agentRuntime: { id: "aurotrone" }, models: ids.map(modelDefinition) };
+  return { api, baseUrl, agentRuntime: { id: "max" }, models: ids.map(modelDefinition) };
 }
 
 function configure(
-  state: AurotroneTestState,
-  defaults: NonNullable<AurotroneConfig["agents"]>["defaults"],
-  providers: NonNullable<AurotroneConfig["models"]>["providers"],
-  auth?: AurotroneConfig["auth"],
-): AurotroneConfig {
+  state: MaxTestState,
+  defaults: NonNullable<MaxConfig["agents"]>["defaults"],
+  providers: NonNullable<MaxConfig["models"]>["providers"],
+  auth?: MaxConfig["auth"],
+): MaxConfig {
   return {
     plugins: { allow: ["openai"], slots: { memory: "none" } },
     skills: { load: { watch: false } },
@@ -84,12 +84,12 @@ function configure(
   };
 }
 
-async function writeConfig(state: AurotroneTestState, cfg: AurotroneConfig) {
+async function writeConfig(state: MaxTestState, cfg: MaxConfig) {
   await state.writeConfig(cfg);
   setRuntimeConfigSnapshot(cfg);
 }
 
-function runStoredTurn(cfg: AurotroneConfig, job: CronStoredJob) {
+function runStoredTurn(cfg: MaxConfig, job: CronStoredJob) {
   return runCronIsolatedAgentTurn({
     occurrence: TEST_SCHEDULED_OCCURRENCE,
     cfg,
@@ -147,8 +147,8 @@ function storedJob(id: string, message = "Reply."): CronStoredJob {
   };
 }
 
-function withAuthState<T>(label: string, run: (state: AurotroneTestState) => Promise<T>) {
-  return withAurotroneTestState(
+function withAuthState<T>(label: string, run: (state: MaxTestState) => Promise<T>) {
+  return withMaxTestState(
     {
       label,
       env: { OPENAI_API_KEY: undefined, OPENAI_OAUTH_TOKEN: undefined, OPENAI_BASE_URL: undefined },
@@ -246,7 +246,7 @@ it.each(["API key", "OAuth"] as const)(
       };
       interceptProvider(providerFetch);
       const other = profileId === platformId ? otherPlatformId : otherSubscriptionId;
-      function config(model: string, selected?: string): AurotroneConfig {
+      function config(model: string, selected?: string): MaxConfig {
         const preferred = selected ?? profileId;
         return configure(
           state,
@@ -455,8 +455,8 @@ it.each([
       const { createDirectChatContext } =
         await import("../gateway/server-chat.agent-events.test-helpers.js");
       const { cronHandlers } = await import("../gateway/server-methods/cron.js");
-      const { closeAurotroneAgentDatabasesForTest } = await import("../state/aurotrone-agent-db.js");
-      const { closeAurotroneStateDatabaseAsync } = await import("../state/aurotrone-state-db.js");
+      const { closeMaxAgentDatabasesForTest } = await import("../state/max-agent-db.js");
+      const { closeMaxStateDatabaseAsync } = await import("../state/max-state-db.js");
       const storePath = state.statePath("cron", "jobs.json");
       const finished: Array<{ status?: string; error?: string }> = [];
       const summaries: Array<string | undefined> = [];
@@ -552,8 +552,8 @@ it.each([
         cron.stop();
         await cron.waitForIdle();
         clearRuntimeAuthProfileStoreSnapshots();
-        closeAurotroneAgentDatabasesForTest();
-        await closeAurotroneStateDatabaseAsync();
+        closeMaxAgentDatabasesForTest();
+        await closeMaxStateDatabaseAsync();
         cron = makeCron();
         const [reloaded] = (await loadCronJobsStore(storePath)).jobs;
         expect(reloaded?.payload).toMatchObject({

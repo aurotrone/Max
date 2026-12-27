@@ -78,7 +78,7 @@ on:
       - "src/agents/*completion*.ts"
       - "src/agents/*transport*.ts"
       - "src/agents/model-*.ts"
-      - "src/agents/aurotrone-tools*.ts"
+      - "src/agents/max-tools*.ts"
       - "src/agents/provider-*.ts"
       - "src/agents/session*.ts"
       - "src/agents/tool-call*.ts"
@@ -148,7 +148,7 @@ permissions:
 jobs:
   quality-shards:
     name: Select Critical Quality shards
-    if: ${{ ((github.event_name != 'schedule' || github.repository == 'aurotrone/aurotrone') && (github.event_name != 'pull_request' || !github.event.pull_request.draft)) }}
+    if: ${{ ((github.event_name != 'schedule' || github.repository == 'max/Max') && (github.event_name != 'pull_request' || !github.event.pull_request.draft)) }}
     runs-on: &linux_runner_ubuntu ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -209,7 +209,7 @@ jobs:
             changed_files="$(gh api --paginate "repos/${REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
             while IFS= read -r file; do
               case "${file}" in
-                .github/codeql/codeql-network-runtime-boundary-critical-quality.yml|.github/codeql/aurotrone-boundary/queries/raw-socket-callsite-classification.ql|.github/codeql/aurotrone-boundary/queries/managed-proxy-runtime-mutation.ql|.github/codeql/aurotrone-boundary/tests/network-runtime/*)
+                .github/codeql/codeql-network-runtime-boundary-critical-quality.yml|.github/codeql/max-boundary/queries/raw-socket-callsite-classification.ql|.github/codeql/max-boundary/queries/managed-proxy-runtime-mutation.ql|.github/codeql/max-boundary/tests/network-runtime/*)
                   network_runtime=true
                   ;;
                 .github/codeql/*|.github/workflows/codeql-critical-quality.yml)
@@ -234,7 +234,7 @@ jobs:
                   agent=true
                   core_auth_secrets=true
                   ;;
-                src/acp/control-plane/*|src/agents/cli-runner/*|src/agents/command/*|src/agents/embedded-agent-runner/*|src/agents/sessions/*|src/agents/tools/*|src/agents/*completion*.ts|src/agents/*transport*.ts|src/agents/model-*.ts|src/agents/aurotrone-tools*.ts|src/agents/provider-*.ts|src/agents/session*.ts|src/agents/tool-call*.ts|src/auto-reply/reply/agent-runner*.ts|src/auto-reply/reply/commands*.ts|src/auto-reply/reply/directive-handling*.ts|src/auto-reply/reply/dispatch-*.ts|src/auto-reply/reply/get-reply-run*.ts|src/auto-reply/reply/provider-dispatcher*.ts|src/auto-reply/reply/queue*.ts|src/auto-reply/reply/reply-run-registry*.ts|src/auto-reply/reply/session*.ts)
+                src/acp/control-plane/*|src/agents/cli-runner/*|src/agents/command/*|src/agents/embedded-agent-runner/*|src/agents/sessions/*|src/agents/tools/*|src/agents/*completion*.ts|src/agents/*transport*.ts|src/agents/model-*.ts|src/agents/max-tools*.ts|src/agents/provider-*.ts|src/agents/session*.ts|src/agents/tool-call*.ts|src/auto-reply/reply/agent-runner*.ts|src/auto-reply/reply/commands*.ts|src/auto-reply/reply/directive-handling*.ts|src/auto-reply/reply/dispatch-*.ts|src/auto-reply/reply/get-reply-run*.ts|src/auto-reply/reply/provider-dispatcher*.ts|src/auto-reply/reply/queue*.ts|src/auto-reply/reply/reply-run-registry*.ts|src/auto-reply/reply/session*.ts)
                   agent=true
                   ;;
                 src/auto-reply/reply/queue/*|src/auto-reply/reply/startup-context.ts|src/commands/doctor-session-*.ts|src/commands/session-store-targets.ts|src/commands/sessions*.ts|src/infra/diagnostic-*.ts|src/infra/diagnostics-timeline.ts|src/infra/session-delivery-queue*.ts|src/logging/diagnostic*.ts)
@@ -448,7 +448,7 @@ jobs:
           added_lines="$(mktemp)"
           trap 'rm -f "$file_metadata" "$changed_files" "$monitored_sources" "$added_lines"' EXIT
           codex_transport="extensions/codex/src/app-server/transport-websocket.ts"
-          network_codeql_contract_pattern='^\.github/codeql/(codeql-network-runtime-boundary-critical-quality\.yml|aurotrone-boundary/queries/(raw-socket-callsite-classification|managed-proxy-runtime-mutation)\.ql)$'
+          network_codeql_contract_pattern='^\.github/codeql/(codeql-network-runtime-boundary-critical-quality\.yml|max-boundary/queries/(raw-socket-callsite-classification|managed-proxy-runtime-mutation)\.ql)$'
 
           gh api --paginate "repos/${REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" > "$file_metadata"
           jq -r '.[].filename' "$file_metadata" > "$changed_files"
@@ -472,10 +472,10 @@ jobs:
           # The Codex transport also has an exact owner/function allowlist in the query.
           # Sensitive added lines select the same gate; failing here would skip it.
           if grep -Eq "$network_codeql_contract_pattern" "$changed_files" || \
-             grep -Eq '^\.github/codeql/aurotrone-boundary/tests/network-runtime/' "$changed_files" || \
+             grep -Eq '^\.github/codeql/max-boundary/tests/network-runtime/' "$changed_files" || \
              grep -Fxq "$codex_transport" "$changed_files" || \
              [ "$missing_patch" = true ] || \
-             grep -En 'HTTP_PROXY|HTTPS_PROXY|NO_PROXY|GLOBAL_AGENT_|AUROTRONE_PROXY_' "$added_lines" || \
+             grep -En 'HTTP_PROXY|HTTPS_PROXY|NO_PROXY|GLOBAL_AGENT_|MAX_PROXY_' "$added_lines" || \
              grep -En '(from|require\().*["'\''](node:)?(net|tls|http2)["'\'']|\b(net|tls|http2)\.(connect|createConnection)\b|new Socket\(' "$added_lines"; then
             echo "Network runtime boundary-sensitive added lines, unavailable source patches or contract edits require full CodeQL review." >&2
             echo "full_codeql=true" >> "$GITHUB_OUTPUT"
@@ -497,7 +497,7 @@ jobs:
           CODEQL_PATH: ${{ steps.init-network-codeql.outputs.codeql-path }}
         run: |
           set -euo pipefail
-          "$CODEQL_PATH" test run --show-extractor-output .github/codeql/aurotrone-boundary/tests/network-runtime
+          "$CODEQL_PATH" test run --show-extractor-output .github/codeql/max-boundary/tests/network-runtime
 
       - name: Analyze
         id: analyze
@@ -679,7 +679,7 @@ jobs:
 
   ui-control-plane:
     name: Critical Quality (ui-control-plane)
-    if: ${{ ((github.event_name != 'schedule' || github.repository == 'aurotrone/aurotrone') && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.profile == 'all')) }}
+    if: ${{ ((github.event_name != 'schedule' || github.repository == 'max/Max') && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.profile == 'all')) }}
     runs-on: *linux_runner_ubuntu
     timeout-minutes: 25
     steps:
@@ -701,7 +701,7 @@ jobs:
 
   web-media-runtime-boundary:
     name: Critical Quality (web-media-runtime-boundary)
-    if: ${{ ((github.event_name != 'schedule' || github.repository == 'aurotrone/aurotrone') && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.profile == 'all')) }}
+    if: ${{ ((github.event_name != 'schedule' || github.repository == 'max/Max') && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.profile == 'all')) }}
     runs-on: *linux_runner_ubuntu
     timeout-minutes: 25
     steps:

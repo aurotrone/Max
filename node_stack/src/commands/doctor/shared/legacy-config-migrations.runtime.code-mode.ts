@@ -7,12 +7,12 @@ export const LEGACY_CONFIG_MIGRATION_RUNTIME_CODE_MODE: LegacyConfigMigrationSpe
     {
       path: ["tools", "codeMode", "languages"],
       message:
-        'tools.codeMode.languages is retired; Code Mode now runs JavaScript only. Run "aurotrone doctor --fix".',
+        'tools.codeMode.languages is retired; Code Mode now runs JavaScript only. Run "max doctor --fix".',
     },
     {
       path: ["agents"],
       message:
-        'Per-agent tools.codeMode.languages is retired; Code Mode now runs JavaScript only. Run "aurotrone doctor --fix".',
+        'Per-agent tools.codeMode.languages is retired; Code Mode now runs JavaScript only. Run "max doctor --fix".',
       match: (value) =>
         someAgentEntry(value, (agent) =>
           Object.hasOwn(getRecord(getRecord(agent.tools)?.codeMode) ?? {}, "languages"),
@@ -39,12 +39,12 @@ export const LEGACY_CONFIG_MIGRATION_RUNTIME_CODE_MODE_EXECUTOR: LegacyConfigMig
     {
       path: ["tools", "codeMode", "runtime"],
       message:
-        'tools.codeMode.runtime moved to tools.codeMode.executor. Run "aurotrone doctor --fix".',
+        'tools.codeMode.runtime moved to tools.codeMode.executor. Run "max doctor --fix".',
     },
     {
       path: ["agents"],
       message:
-        'Per-agent tools.codeMode.runtime moved to tools.codeMode.executor. Run "aurotrone doctor --fix".',
+        'Per-agent tools.codeMode.runtime moved to tools.codeMode.executor. Run "max doctor --fix".',
       match: (value) =>
         someAgentEntry(value, (agent) =>
           Object.hasOwn(getRecord(getRecord(agent.tools)?.codeMode) ?? {}, "runtime"),

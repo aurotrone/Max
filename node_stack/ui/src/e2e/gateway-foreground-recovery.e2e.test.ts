@@ -5,8 +5,8 @@ import { expect, inject, it } from "vitest";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { installMockGateway, startControlUiE2eServer } from "../test-helpers/control-ui-e2e.ts";
 
-const useWebKit = process.env.AUROTRONE_CONTROL_UI_E2E_BROWSER === "webkit";
-const proofDir = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim();
+const useWebKit = process.env.MAX_CONTROL_UI_E2E_BROWSER === "webkit";
+const proofDir = process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim();
 const { executablePath: chromiumExecutablePath, wsEndpoint: chromiumWsEndpoint } =
   inject("controlUiE2eChromium");
 

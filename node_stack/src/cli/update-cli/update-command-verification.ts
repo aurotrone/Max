@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
 import { resolveStateDir } from "../../config/paths.js";
 import { resolveGatewayRestartLogPath } from "../../daemon/restart-logs.js";
@@ -362,7 +362,7 @@ export async function verifyUpdatedGateway(
   const coreReady = http?.coreReady ?? readyz;
   const verificationWarnings = getGatewayChannelWarnings(health, http).map(({ id, error }) =>
     redactSupportDiagnosticLine(
-      `Channel health warning (${id}: ${error}). Run aurotrone channels status --probe or aurotrone health --json to inspect it.`,
+      `Channel health warning (${id}: ${error}). Run max channels status --probe or max health --json to inspect it.`,
       { env: params.serviceEnv, stateDir: resolveStateDir(params.serviceEnv) },
     ),
   );
@@ -536,7 +536,7 @@ export async function verifyUpdatedGateway(
         : "Gateway readiness is pending; leaving the observed running process starting without another recovery restart or rollback.",
       ...renderRestartDiagnostics(health),
       ...(http ? [`Last HTTP readiness response: ${http.readyz ?? "unavailable"}.`] : []),
-      `Keep recovery backups and check progress with \`${formatCliCommand("aurotrone gateway status --deep")}\`.`,
+      `Keep recovery backups and check progress with \`${formatCliCommand("max gateway status --deep")}\`.`,
     ].join("\n");
     recordVerificationStep(undefined, detail, detail);
     defaultRuntime.error(detail);
@@ -567,12 +567,12 @@ export async function verifyUpdatedGateway(
         ]
       : []),
     `Restart log: ${resolveGatewayRestartLogPath(params.serviceEnv)}`,
-    `Run \`${formatCliCommand("aurotrone gateway status --deep")}\` for details.`,
+    `Run \`${formatCliCommand("max gateway status --deep")}\` for details.`,
   ];
   const platform = process.platform;
-  const restartCommand = formatCliCommand("aurotrone gateway restart");
-  const installCommand = formatCliCommand("aurotrone gateway install --force");
-  const statusCommand = formatCliCommand("aurotrone gateway status --deep");
+  const restartCommand = formatCliCommand("max gateway restart");
+  const installCommand = formatCliCommand("max gateway install --force");
+  const statusCommand = formatCliCommand("max gateway status --deep");
   const condition =
     platform === "darwin"
       ? "LaunchAgent is installed but not loaded"
@@ -595,7 +595,7 @@ export async function verifyUpdatedGateway(
     );
   } else if (isPackageManagerUpdateMode(params.result.mode) && beforeVersion) {
     diagnosticLines.push(
-      `Rollback: reinstall Aurotrone ${beforeVersion} with the same package manager, then rerun \`${installCommand}\`.`,
+      `Rollback: reinstall Max ${beforeVersion} with the same package manager, then rerun \`${installCommand}\`.`,
     );
   }
   const reason = health.versionMismatch
@@ -640,7 +640,7 @@ export async function verifyUpdatedGateway(
       code: health.waitOutcome ?? "restart-unhealthy",
       message:
         health.probeError ??
-        `Gateway readiness was not verified; service status: ${health.runtime.status ?? "unknown"}${health.startupPhase ? `; startup phase: ${health.startupPhase}` : ""}. Check ${formatCliCommand("aurotrone gateway status --deep", params.serviceEnv)}.`,
+        `Gateway readiness was not verified; service status: ${health.runtime.status ?? "unknown"}${health.startupPhase ? `; startup phase: ${health.startupPhase}` : ""}. Check ${formatCliCommand("max gateway status --deep", params.serviceEnv)}.`,
     });
   }
   recordVerificationStep(

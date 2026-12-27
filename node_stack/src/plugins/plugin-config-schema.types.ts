@@ -3,7 +3,7 @@ import type { PluginConfigUiHint } from "./manifest-types.js";
 
 type PluginConfigValidation = { ok: true; value?: unknown } | { ok: false; errors: string[] };
 
-export type AurotronePluginConfigSchema = {
+export type MaxPluginConfigSchema = {
   safeParse?: (value: unknown) => {
     success: boolean;
     data?: unknown;
@@ -15,7 +15,7 @@ export type AurotronePluginConfigSchema = {
   validate?: (value: unknown) => PluginConfigValidation;
   /**
    * @deprecated Declare config presentation metadata in the plugin's
-   * `aurotrone.plugin.json` manifest via top-level `uiHints`. The host reads
+   * `max.plugin.json` manifest via top-level `uiHints`. The host reads
    * manifest hints and does not consume runtime config-schema hints.
    */
   uiHints?: Record<string, PluginConfigUiHint>;

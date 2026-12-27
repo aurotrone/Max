@@ -1,4 +1,4 @@
-import { isRecord as isJsonObject } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord as isJsonObject } from "@max/normalization-core/record-coerce";
 import { AuroHubSourceError } from "./aurohub-source-artifact.js";
 
 export function parseTemplateManifestSummary(value: unknown): {

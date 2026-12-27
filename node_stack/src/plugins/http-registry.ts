@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import type { PluginRuntimeCapabilityLease } from "./capability-lease.js";
 import { normalizePluginHttpPath } from "./http-path.js";
@@ -38,7 +38,7 @@ export type PluginHttpRouteHandoff = {
 };
 
 const pluginHttpRouteRegistryScope = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginHttpRouteRegistryScope"),
+  Symbol.for("max.pluginHttpRouteRegistryScope"),
   () =>
     new AsyncLocalStorage<{
       registry: WeakRef<PluginRegistry>;
@@ -46,11 +46,11 @@ const pluginHttpRouteRegistryScope = resolveGlobalSingleton(
     }>(),
 );
 const routeOwners = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginHttpRouteRetentionOwners"),
+  Symbol.for("max.pluginHttpRouteRetentionOwners"),
   () => new WeakMap<PluginHttpRouteRegistration, RouteOwner>(),
 );
 const leasedRoutes = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginHttpRouteLeaseRetentions"),
+  Symbol.for("max.pluginHttpRouteLeaseRetentions"),
   () => new WeakMap<PluginHttpRouteRegistrationLease, Set<RouteRetention>>(),
 );
 const noopUnregister = () => {};

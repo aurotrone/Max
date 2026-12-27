@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { applyAgentBindings, parseBindingSpecs } from "../commands/agents.bindings.js";
 import {
   applyAgentConfig,
@@ -18,7 +18,7 @@ import { migrateLegacyMainSessionKeys } from "../config/sessions/legacy-main-ses
 import { resolveSessionTranscriptsDirForAgent } from "../config/sessions/paths.js";
 import { resolveConfiguredAgentDatabaseTargets } from "../config/sessions/targets.js";
 import type { OptionalBootstrapFileName } from "../config/types.agent-defaults.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { FsSafeError } from "../infra/fs-safe.js";
 import { normalizeAgentId, normalizeAgentIdStrict } from "../routing/session-key.js";
 import { runWithAgentCreationClaim } from "../state/agent-creation-claim.js";
@@ -29,8 +29,8 @@ import {
 import type { HeldAgentDatabase } from "../state/agent-deletion-journal.types.js";
 import { resolveAgentDeletionRecoveryHoldsInWorker } from "../state/agent-deletion-recovery.js";
 import { recordAgentProvenance, type AgentCreatedVia } from "../state/agent-provenance.js";
-import { createAurotroneAgentDatabasePathMatcher } from "../state/aurotrone-agent-db.paths.js";
-import { prepareAurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution.js";
+import { createMaxAgentDatabasePathMatcher } from "../state/max-agent-db.paths.js";
+import { prepareMaxAgentDatabaseExecution } from "../state/max-agent-execution.js";
 import { isReservedSystemAgentId } from "../system-agent/agent-id.js";
 import { resolveUserPath } from "../utils.js";
 import { DuplicateAgentError } from "./agent-create-error.js";
@@ -89,9 +89,9 @@ type CreateError = {
 };
 
 type CreateAgentResult =
-  | (CreateAgentSuccess & { config: AurotroneConfig; configPath: string })
+  | (CreateAgentSuccess & { config: MaxConfig; configPath: string })
   | CreateError;
-type AgentEntryConfig = NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string];
+type AgentEntryConfig = NonNullable<NonNullable<MaxConfig["agents"]>["entries"]>[string];
 type CreateAgentEntry = AgentEntryConfig & { id: string };
 type ConfigCommitReceipt = {
   commit: () => void | Promise<void>;
@@ -106,7 +106,7 @@ type CreateAgentParams = {
   bootstrapMain?: boolean;
   bootstrapFirstAgent?: boolean;
   expectedConfigHash?: string | null;
-  stagedConfig?: { config: AurotroneConfig; writeSnapshot: ReadConfigFileSnapshotForWriteResult };
+  stagedConfig?: { config: MaxConfig; writeSnapshot: ReadConfigFileSnapshotForWriteResult };
   workspace?: string;
   model?: string;
   emoji?: unknown;
@@ -120,9 +120,9 @@ type CreateAgentParams = {
   assertBeforePublish?: () => void;
   restorePaths?: readonly string[];
   assertIdentityInputAllowed?: () => void;
-  prepareConfigCommit?: (config: AurotroneConfig) => Promise<ConfigCommitReceipt | void>;
+  prepareConfigCommit?: (config: MaxConfig) => Promise<ConfigCommitReceipt | void>;
   deferInitialization?: true;
-  onCommitted?: (result: CreateAgentSuccess & { config: AurotroneConfig }) => void;
+  onCommitted?: (result: CreateAgentSuccess & { config: MaxConfig }) => void;
   proactiveCadenceMs?: number;
   provenance?: { createdVia: AgentCreatedVia; creatorAgentId?: string };
 };
@@ -191,7 +191,7 @@ function describeLegacySessionOutcome(outcome: LegacyMainSessionMigrationOutcome
 }
 
 async function evaluateMainCreationGate(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
 ): Promise<CreateError | undefined> {
   const roster = listAgentEntries(config).map((entry) => normalizeAgentId(entry.id));
@@ -215,7 +215,7 @@ async function evaluateMainCreationGate(
     const details = migration.outcomes.map(describeLegacySessionOutcome).join("; ");
     return createError(
       "legacy-session-migration-required",
-      `Cannot create agent "main": ${details}. Run aurotrone doctor --fix, then retry.`,
+      `Cannot create agent "main": ${details}. Run max doctor --fix, then retry.`,
       agentId,
     );
   }
@@ -223,7 +223,7 @@ async function evaluateMainCreationGate(
   if ((await prepareSharedAuthStoreOwnership()).location !== "state-db") {
     return createError(
       "shared-auth-store-owned-by-main",
-      'Cannot create agent "main" while agents/main/agent owns the shared auth store. Run aurotrone doctor --fix to relocate shared auth, then retry.',
+      'Cannot create agent "main" while agents/main/agent owns the shared auth store. Run max doctor --fix to relocate shared auth, then retry.',
       agentId,
     );
   }
@@ -298,7 +298,7 @@ export async function createAgent(params: CreateAgentParams): Promise<CreateAgen
   let creating = false;
   let identityPublished = false;
   let held: HeldAgentDatabase[] = [];
-  const recoveryPathMatcher = createAurotroneAgentDatabasePathMatcher();
+  const recoveryPathMatcher = createMaxAgentDatabasePathMatcher();
   const recoveryHoldPredicate = () => ({ agentId, held, applies: creating || !automaticBootstrap });
   const assertRecoveryPathCurrent = () => {
     if (!recoveryPathMatcher.isCurrent()) {
@@ -610,7 +610,7 @@ export async function createAgent(params: CreateAgentParams): Promise<CreateAgen
           await withCreationClaim(async () => {
             configCommitReceipt = (await params.prepareConfigCommit?.(nextConfig)) ?? undefined;
             beforePersistentApply();
-            await prepareAurotroneAgentDatabaseExecution(
+            await prepareMaxAgentDatabaseExecution(
               { agentId, path: resolveAuthProfileDatabasePath(agentDir) },
               assertHost,
             );

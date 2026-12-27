@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { onTestFinished, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import type { McpToolCatalog } from "./agent-bundle-mcp-catalog.types.js";
 import {
@@ -51,7 +51,7 @@ export function getBookkeepingSizes(manager: RuntimeManager) {
 export const unopenedMcpConfig = {
   plugins: { enabled: false },
   mcp: { servers: { fixture: { command: process.execPath } } },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
 let currentGraphManager: unknown;
 

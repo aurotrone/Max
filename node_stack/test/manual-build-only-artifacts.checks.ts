@@ -16,7 +16,7 @@ import {
   qualifyNpmPackageBundle,
   SEALED_NPM_PREFLIGHT_SCHEMA,
 } from "../scripts/npm-prepared-bundle.mjs";
-import { validateNpmPreflightDistTag } from "../scripts/aurotrone-npm-extended-stable-release.mjs";
+import { validateNpmPreflightDistTag } from "../scripts/max-npm-extended-stable-release.mjs";
 import { useAutoCleanupTempDirTracker } from "./helpers/temp-dir.js";
 
 const roots = useAutoCleanupTempDirTracker(afterEach);
@@ -26,25 +26,25 @@ function artifactFixture() {
   const inputDir = roots.make("manual-build-only-input-");
   const outputDir = join(roots.make("manual-build-only-output-"), "sealed");
   const producer = {
-    repository: "aurotrone/aurotrone",
-    workflowRef: "aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/main",
+    repository: "max/Max",
+    workflowRef: "max/Max/.github/workflows/full-release-validation.yml@refs/heads/main",
     workflowSha: "b".repeat(40),
     runId: "12",
     runAttempt: "2",
     jobId: "45",
     jobName: "Prepare publishable npm package",
-    producerWorkflowPath: ".github/workflows/aurotrone-npm-preflight.yml",
+    producerWorkflowPath: ".github/workflows/max-npm-preflight.yml",
   };
   const bytes = Buffer.from("exact prepared package bytes");
   const raw = {
-    schema: "aurotrone.npm-package-bundle/v1",
+    schema: "max.npm-package-bundle/v1",
     producer,
     releaseTag: "v2026.11.9",
     releaseSha: "a".repeat(40),
     npmDistTag: "latest",
-    packageName: "aurotrone",
+    packageName: "max",
     packageVersion: "2026.11.9",
-    tarballName: "aurotrone-2026.11.9.tgz",
+    tarballName: "max-2026.11.9.tgz",
     tarballSha256: hash(bytes),
     corePackageTarballs: [],
     dependencyTarballs: [],
@@ -55,7 +55,7 @@ function artifactFixture() {
     directory: inputDir,
     artifact: {
       id: "78",
-      name: "aurotrone-npm-package-12-2",
+      name: "max-npm-package-12-2",
       digest: "c".repeat(64),
       runId: "12",
       runAttempt: "2",
@@ -94,7 +94,7 @@ it("seals exact build-only bytes without claiming SDK, source, dependency or con
     describeNpmBundle({
       directory: f.options.outputDir,
       qualified: true,
-      artifact: { ...f.options.descriptor.artifact, name: "aurotrone-npm-preflight-v2026.11.9" },
+      artifact: { ...f.options.descriptor.artifact, name: "max-npm-preflight-v2026.11.9" },
     }).schema,
   ).toBe(SEALED_NPM_PREFLIGHT_SCHEMA);
   expect(() => validateNpmPreflightDistTag({ manifest, npmDistTag: "latest" })).not.toThrow();
@@ -121,7 +121,7 @@ it("binds sealed artifacts to build-only full evidence and refuses ordinary or f
   const sealed = describeNpmBundle({
     directory: f.options.outputDir,
     qualified: true,
-    artifact: { ...f.options.descriptor.artifact, name: "aurotrone-npm-preflight-v2026.11.9" },
+    artifact: { ...f.options.descriptor.artifact, name: "max-npm-preflight-v2026.11.9" },
   });
   const manifest = {
     workflowName: "Full Release Validation",
@@ -135,7 +135,7 @@ it("binds sealed artifacts to build-only full evidence and refuses ordinary or f
   };
   const options = {
     manifest,
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     runId: "12",
     runAttempt: "2",
     sourceSha: f.raw.releaseSha,
@@ -147,7 +147,7 @@ it("binds sealed artifacts to build-only full evidence and refuses ordinary or f
   ).toThrow();
   const producerOptions = {
     manifest: npmManifest,
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     workflowFullRef: "refs/heads/main",
     workflowSha: f.options.producer.workflowSha,
     workflowPath: ".github/workflows/full-release-validation.yml",

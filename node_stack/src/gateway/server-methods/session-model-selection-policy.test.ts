@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withEnv } from "../../test-utils/env.js";
 import { resolveGatewayModelSelectionPolicy } from "./session-model-selection-policy.js";
 
@@ -11,7 +11,7 @@ const cfg = {
       work: { model: "anthropic/claude-sonnet-4-6" },
     },
   },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
 describe("resolveGatewayModelSelectionPolicy", () => {
   it("keeps an admin's ordinary selection session-only", () => {
@@ -41,7 +41,7 @@ describe("resolveGatewayModelSelectionPolicy", () => {
     ).toBe("session");
   });
 
-  it.each(["AUROTRONE_NIX_MODE", "AUROTRONE_CONFIG_READONLY"])(
+  it.each(["MAX_NIX_MODE", "MAX_CONFIG_READONLY"])(
     "discloses session-only selection without writable config in %s",
     (mode) => {
       expect(

@@ -2,20 +2,20 @@ import { createServer, type Server } from "node:http";
 import path from "node:path";
 import { buffer } from "node:stream/consumers";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createCapturedPluginRegistration } from "../../plugins/captured-registration.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../../plugins/runtime/generation-scope.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import { createWebSearchTool } from "./web-search.js";
 
 const rootDir = path.resolve(import.meta.dirname, "../../../extensions/aurorouter");
 let metadataSnapshot: ReturnType<typeof createPluginMetadataSnapshotFixture>;
 const pluginRegistry = createEmptyPluginRegistry();
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let server: Awaited<ReturnType<typeof reserveTestPortListener<Server>>>;
 let baseUrl: string;
 let routeKind: "native" | "manifest" = "native";
@@ -80,7 +80,7 @@ function catalogFixture() {
   };
 }
 
-function config(apiKey = "synthetic-router-key"): AurotroneConfig {
+function config(apiKey = "synthetic-router-key"): MaxConfig {
   return {
     plugins: { allow: ["aurorouter"], entries: { aurorouter: { enabled: true } } },
     models: { providers: { aurorouter: { baseUrl, apiKey, models: [] } } },
@@ -99,7 +99,7 @@ function execute(apiKey?: string, signal?: AbortSignal) {
 }
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "aurorouter-native-search",
     applyEnv: true,
     env: { XAI_API_KEY: "synthetic-unrelated-xai", AUROROUTER_API_KEY: undefined },

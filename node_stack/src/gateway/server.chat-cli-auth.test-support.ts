@@ -1,28 +1,28 @@
 import path from "node:path";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export function createClaudeCliGatewayEnv() {
   return {
     PATH: undefined,
-    AUROTRONE_PATH_BOOTSTRAPPED: "1",
+    MAX_PATH_BOOTSTRAPPED: "1",
     CLAUDE_CONFIG_DIR: undefined,
     ANTHROPIC_API_KEY: undefined,
     ANTHROPIC_OAUTH_TOKEN: undefined,
     CLAUDE_CODE_OAUTH_TOKEN: undefined,
     CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR: undefined,
     CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR: undefined,
-    AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "dist/extensions"),
-    AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-    AUROTRONE_SKIP_CRON: "1",
-    AUROTRONE_SKIP_CANVAS_HOST: "1",
-    AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-    AUROTRONE_SKIP_PROVIDERS: "1",
-    AUROTRONE_GATEWAY_TOKEN: undefined,
-    AUROTRONE_GATEWAY_PASSWORD: undefined,
+    MAX_TEST_MINIMAL_GATEWAY: undefined,
+    MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+    MAX_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "dist/extensions"),
+    MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_GMAIL_WATCHER: "1",
+    MAX_SKIP_CRON: "1",
+    MAX_SKIP_CANVAS_HOST: "1",
+    MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+    MAX_SKIP_PROVIDERS: "1",
+    MAX_GATEWAY_TOKEN: undefined,
+    MAX_GATEWAY_PASSWORD: undefined,
   };
 }
 
@@ -51,7 +51,7 @@ export function createClaudeCliGatewayConfig(
     },
     tools: { profile: "minimal" },
     gateway: { auth: { mode: "token", token } },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }
 
 export const createClaudeAuthFixture = (workspaceDir: string, projectDir: string) => String.raw`

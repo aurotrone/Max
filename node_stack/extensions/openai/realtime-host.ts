@@ -1,26 +1,26 @@
-import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { PluginCapabilityCatalogHostContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveAgentDir } from "max/plugin-sdk/agent-scope-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { PluginCapabilityCatalogHostContext } from "max/plugin-sdk/plugin-entry";
 import {
   isProviderAuthProfileConfigured,
   isProviderAuthProfileConfiguredAsync,
   resolveProviderAuthProfileApiKey,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import {
   createProviderHttpError,
   readProviderJsonResponse,
   readProviderTextResponse,
   resolveProviderRequestHeaders,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   captureWsEventAsync,
   createDebugProxyWebSocketAgent,
   resolveDebugProxySettings,
-} from "aurotrone/plugin-sdk/proxy-capture";
-import { createRealtimeTranscriptionWebSocketSession } from "aurotrone/plugin-sdk/realtime-transcription-session";
-import { warn } from "aurotrone/plugin-sdk/runtime-env";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/proxy-capture";
+import { createRealtimeTranscriptionWebSocketSession } from "max/plugin-sdk/realtime-transcription-session";
+import { warn } from "max/plugin-sdk/runtime-env";
+import { redactSensitiveText } from "max/plugin-sdk/security-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 
 export const openAIRealtimeHost = {
   resolveAgentDir,

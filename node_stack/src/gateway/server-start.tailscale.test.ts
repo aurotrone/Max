@@ -12,7 +12,7 @@ it("stops a ready Tailscale claim while the Gateway is still preparing its close
   signal,
 }) => {
   const state = await fixture.createGatewayStartupTestState("gateway-tailscale-startup-stop", {
-    AUROTRONE_TEST_TAILSCALE_BINARY: process.execPath,
+    MAX_TEST_TAILSCALE_BINARY: process.execPath,
   });
   const port = await acquireTestPortBlock({ offsets: [0], signal });
   const operations = createGatewayStartupOperations();

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import {
@@ -10,7 +10,7 @@ import {
 } from "../../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as mediaStore from "../../media/store.js";
 import * as webMedia from "../../media/web-media.js";
 import { writeFixtureJson } from "../../plugins/loader-fixture-builders.test-support.js";
@@ -73,7 +73,7 @@ function createNativeFixture(
   holdLookup = false,
 ) {
   const dir = makePluginLoaderTempDir();
-  const key = `__aurotrone_prepared_${kind}_${path.basename(dir)}`;
+  const key = `__max_prepared_${kind}_${path.basename(dir)}`;
   const connections: Array<{
     database: DatabaseSync;
     disposals: number;
@@ -191,12 +191,12 @@ module.exports = {
   },
 };`,
   });
-  writeFixtureJson(dir, "aurotrone.plugin.json", {
+  writeFixtureJson(dir, "max.plugin.json", {
     id,
     contracts: { [`${kind}GenerationProviders`]: [id] },
     configSchema: { type: "object", additionalProperties: false, properties: {} },
   });
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: { defaults: { mediaModels: { [kind]: { primary: `${id}/fixture-${kind}` } } } },
     plugins: { allow: [id], load: { paths: [plugin.file] }, slots: { memory: "none" } },
   };

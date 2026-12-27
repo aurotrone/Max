@@ -1,6 +1,6 @@
-import type { AcpRuntime, AcpRuntimeHandle } from "@aurotrone/acp-core/runtime/types";
-import { parseModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { expectDefined } from "@aurotrone/normalization-core";
+import type { AcpRuntime, AcpRuntimeHandle } from "@max/acp-core/runtime/types";
+import { parseModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { expectDefined } from "@max/normalization-core";
 import {
   assertOperatorModelAllowed,
   bindOperatorModelExecution,

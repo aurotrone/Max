@@ -1,5 +1,5 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
-import { uniqueValues } from "@aurotrone/normalization-core/string-normalization";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
+import { uniqueValues } from "@max/normalization-core/string-normalization";
 import { positiveDurationError } from "../shared/positive-duration.js";
 import { resolveVideoGenerationModeCapabilities } from "./capabilities.js";
 import type { VideoGenerationProvider } from "./provider-types.js";

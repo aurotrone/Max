@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createServer, type Server } from "node:http";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { afterEach, describe, expect, it } from "vitest";
 import { WebSocketServer } from "ws";
 import { runGatewaySmoke } from "../../../../scripts/dev/gateway-smoke.js";
@@ -168,7 +168,7 @@ describe("gateway-smoke", () => {
       );
       expect(loopback.requests[0]?.params).toMatchObject({
         auth: { token: "secret-token" },
-        client: { id: "aurotrone-ios" },
+        client: { id: "max-ios" },
         role: "operator",
         scopes: ["operator.read", "operator.write", "operator.admin"],
       });

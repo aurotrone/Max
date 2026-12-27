@@ -9,7 +9,7 @@ import {
   prepareConversationRegistryScope,
 } from "../config/sessions/conversation-registry.js";
 import { resolveConversationRouteFingerprint } from "../config/sessions/conversation-route-fingerprint.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   ConversationDeliveryRejectedError,
   resultFromExistingOperation,
@@ -25,8 +25,8 @@ import {
 } from "./conversation-route-ownership.js";
 
 export async function runGatewayConversationSend(params: {
-  config: AurotroneConfig;
-  readCurrentConfig?: () => AurotroneConfig;
+  config: MaxConfig;
+  readCurrentConfig?: () => MaxConfig;
   agentId: string;
   senderIsOwner: boolean;
   sourceSessionKey?: string;

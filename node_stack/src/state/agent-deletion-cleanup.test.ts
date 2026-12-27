@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import type { SQLInputValue } from "node:sqlite";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { readSessionArchiveText } from "../../test/helpers/session-archive.js";
@@ -30,25 +30,25 @@ import {
   beginAgentDeletionJournal,
   removeAgentDeletionJournal,
 } from "../test-utils/agent-deletion-journal.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   createAgentDatabaseDeletionRefusal,
   createAgentDatabaseInspectionRefusal,
   recordAgentDatabaseAdmissions,
 } from "./agent-database-admission.js";
 import { useAgentDeletionFixture } from "./agent-deletion.test-support.js";
-import { closeDeletedAgentDatabases, reviveAgentDatabases } from "./aurotrone-agent-db-readers.js";
+import { closeDeletedAgentDatabases, reviveAgentDatabases } from "./max-agent-db-readers.js";
 import {
-  closeAurotroneAgentDatabaseByPath as closeAgentDb,
-  closeAurotroneAgentDatabaseByPathAsync as closeAgentDbAsync,
-  getAurotroneAgentDatabaseIfOpen as getAgentDb,
-  openAurotroneAgentDatabase as openAgentDb,
-  runAurotroneAgentWriteTransaction as writeTransaction,
-  withAurotroneAgentDatabaseAsync as withAgentDb,
-} from "./aurotrone-agent-db.js";
-import * as native from "./aurotrone-agent-execution-native.js";
-import * as execution from "./aurotrone-agent-execution.js";
-import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+  closeMaxAgentDatabaseByPath as closeAgentDb,
+  closeMaxAgentDatabaseByPathAsync as closeAgentDbAsync,
+  getMaxAgentDatabaseIfOpen as getAgentDb,
+  openMaxAgentDatabase as openAgentDb,
+  runMaxAgentWriteTransaction as writeTransaction,
+  withMaxAgentDatabaseAsync as withAgentDb,
+} from "./max-agent-db.js";
+import * as native from "./max-agent-execution-native.js";
+import * as execution from "./max-agent-execution.js";
+import { resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
 
 const fixture = useAgentDeletionFixture();
 
@@ -174,7 +174,7 @@ describe("agent deletion database cleanup authority", () => {
   });
 
   it("settles maintenance archives and bulk planner refresh under the retained deletion owner", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const storePath = state.statePath("retirement.sqlite");
       const cfg = {
         agents: { ownership: "explicit" as const, entries: { worker: {}, kept: {} } },
@@ -266,7 +266,7 @@ describe("agent deletion database cleanup authority", () => {
     async (change) => {
       const f = fixture();
       const sessionKey = "agent:worker:main";
-      using foreign = openNodeSqliteDatabase(resolveAurotroneStateSqlitePath(f.options.env));
+      using foreign = openNodeSqliteDatabase(resolveMaxStateSqlitePath(f.options.env));
       foreign.exec("PRAGMA busy_timeout = 0");
       let candidate = false;
       let changed = false;
@@ -700,7 +700,7 @@ it("preserves a surviving shared-store executor across another agent's deletion"
     try {
       await purged.waitBefore(deleting, "shared-store purge did not finish");
       expect(await read("kept")).toMatchObject({ sessionId: "kept" });
-      const fresh = execution.captureAurotroneAgentDatabaseExecution(target);
+      const fresh = execution.captureMaxAgentDatabaseExecution(target);
       await fresh.release();
     } finally {
       survivorUsed.resolve();

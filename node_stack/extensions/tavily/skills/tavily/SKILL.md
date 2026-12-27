@@ -2,7 +2,7 @@
 name: tavily
 description: Tavily web search, content extraction, and research tools.
 metadata:
-  { "aurotrone": { "emoji": "🔍", "requires": { "config": ["plugins.entries.tavily.enabled"] } } }
+  { "max": { "emoji": "🔍", "requires": { "config": ["plugins.entries.tavily.enabled"] } } }
 ---
 
 # Tavily Tools

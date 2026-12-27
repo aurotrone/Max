@@ -12,7 +12,7 @@ import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import * as deliveryGeneration from "../../config/sessions/session-delivery-generation.js";
 import * as transcriptRuntime from "../../config/sessions/transcript.runtime.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { deliverOutboundPayloadsInternal } from "../../infra/outbound/deliver.js";
 import { drainPendingDeliveriesCore } from "../../infra/outbound/delivery-queue-recovery.js";
 import { peekSystemEvents, resetSystemEventsForTest } from "../../infra/system-events.js";
@@ -24,13 +24,13 @@ import {
   runSessionMutation,
 } from "../../sessions/session-controller.lifecycle.js";
 import { readPluginNoticeData } from "../../shared/plugin-notice.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import {
-  loadAurotronePlugins,
+  loadMaxPlugins,
   makePluginLoaderTempDir,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
@@ -76,7 +76,7 @@ type Proof = {
   afterSend?: () => void;
 };
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let pluginDir: string;
 let proof: Proof;
 let storePath: string;
@@ -84,14 +84,14 @@ let revoke: () => void;
 
 beforeAll(async () => {
   useNoBundledPlugins();
-  state = await createAurotroneTestState({ prefix: "aurotrone-session-notice-" });
+  state = await createMaxTestState({ prefix: "max-session-notice-" });
   pluginDir = makePluginLoaderTempDir();
   fs.writeFileSync(path.join(pluginDir, "index.cjs"), PLUGIN_SOURCE, "utf8");
   writePluginMetadata({
     dir: pluginDir,
     id: PLUGIN_ID,
     channels: [PLUGIN_ID],
-    packageJson: { name: PLUGIN_ID, version: "1.0.0", aurotrone: { extensions: ["./index.cjs"] } },
+    packageJson: { name: PLUGIN_ID, version: "1.0.0", max: { extensions: ["./index.cjs"] } },
   });
   storePath = resolveSessionStorePathCore(undefined, { agentId: "main" });
 });
@@ -104,11 +104,11 @@ beforeEach(() => {
       ? { ok: true, moduleExport: { createPluginRuntime } }
       : nativeLoad(modulePath, options),
   );
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: { entries: { main: { workspace: state.workspaceDir } } },
     plugins: { allow: [PLUGIN_ID], load: { paths: [pluginDir] } },
   };
-  const registry = loadAurotronePlugins({ config, onlyPluginIds: [PLUGIN_ID], cache: false });
+  const registry = loadMaxPlugins({ config, onlyPluginIds: [PLUGIN_ID], cache: false });
   expect(registry.plugins.map(({ id, status }) => ({ id, status }))).toEqual([
     { id: PLUGIN_ID, status: "loaded" },
   ]);
@@ -128,7 +128,7 @@ afterEach(() => {
 afterAll(async () => {
   delete (globalThis as { noticeProofFixture?: Proof }).noticeProofFixture;
   resetPluginLoaderTestStateForTest();
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   await state.cleanup();
 });
 

@@ -1,11 +1,11 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   buildRealtimeVoiceSpeakExactMessage,
   calculateMulawRms,
   type RealtimeVoiceAudioSink,
   type RealtimeVoiceBridgeSession,
   type RealtimeVoiceSessionHarness,
-} from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/realtime-voice";
 import { CallBriefSchema } from "../call-brief.js";
 import { DEFAULT_VOICEMAIL_HOLD_OPENING_MAX_MS } from "../errand-config.js";
 import type { CallRecord } from "../types.js";
@@ -42,7 +42,7 @@ export function speakOnRealtimeBridge(
 
 export function buildForcedConsultSpeechPrompt(result: string): string {
   return [
-    "Internal Aurotrone consult result is ready.",
+    "Internal Max consult result is ready.",
     "Do not call tools for this internal result.",
     "Speak the following answer to the caller now, briefly and naturally:",
     result,

@@ -50,7 +50,7 @@ export const message = (
 ) => ({
   role,
   content,
-  ...(metadata ? { __aurotrone: metadata } : {}),
+  ...(metadata ? { __max: metadata } : {}),
   ...(timestamp ? { timestamp } : {}),
 });
 export function emit(

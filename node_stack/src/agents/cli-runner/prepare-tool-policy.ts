@@ -49,20 +49,20 @@ export async function resolveCliRuntimeToolPolicy(input: {
       runtimeToolsAllowPolicy = copyToolGrant(params.toolsAllow);
       const cap = params.toolsAllow;
       const exact = isExactToolGrant(cap);
-      const fallbackAurotroneTools = exact ? [...cap.allow] : expandToolGroups(cap);
+      const fallbackMaxTools = exact ? [...cap.allow] : expandToolGroups(cap);
       if (
         !exact &&
-        fallbackAurotroneTools.includes("write") &&
-        !fallbackAurotroneTools.includes("apply_patch")
+        fallbackMaxTools.includes("write") &&
+        !fallbackMaxTools.includes("apply_patch")
       ) {
-        fallbackAurotroneTools.push("apply_patch");
+        fallbackMaxTools.push("apply_patch");
       }
       params = {
         ...params,
         toolsAllow: undefined,
         cliToolAvailability: {
           native: [],
-          openAuro: fallbackAurotroneTools,
+          openAuro: fallbackMaxTools,
         },
       };
     }

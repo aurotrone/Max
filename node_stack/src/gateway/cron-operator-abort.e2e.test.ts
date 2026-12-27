@@ -1,11 +1,11 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createChatFixture } from "./gateway-chat-fixture.test-support.js";
 import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
 
@@ -22,7 +22,7 @@ it(
   "names a session-controller interrupt of an isolated cron run, not a restart",
   { timeout: 180_000 },
   async ({ signal }) => {
-    await withAurotroneTestState(kernelGatewayTestStateOptions("cron-operator-abort"), async () => {
+    await withMaxTestState(kernelGatewayTestStateOptions("cron-operator-abort"), async () => {
       let jobId = "";
       let held = createDeferredCore();
       let release = createDeferredCore();
@@ -95,7 +95,7 @@ it(
         return { run, job, evidence: JSON.stringify({ run, job }) };
       };
       const expectCancellation = ({ run, job, evidence }: SettledRun) => {
-        expect(run?.error, evidence).toContain("AUROTRONE_DIRECT_ABORT");
+        expect(run?.error, evidence).toContain("MAX_DIRECT_ABORT");
         expect(job.state.lastError, evidence).toBe(run?.error);
         expect(run?.errorReason, evidence).toBeUndefined();
         expect(job.state.consecutiveErrors ?? 0, evidence).toBe(0);
@@ -145,7 +145,7 @@ it(
           ).entries[0];
           const restartedJob = await fixture.client.request<CronJob>("cron.get", { id: jobId });
           const evidence = JSON.stringify({ restarted, restartedJob });
-          expect(restarted?.error, evidence).toContain("AUROTRONE_RESTART_ABORT");
+          expect(restarted?.error, evidence).toContain("MAX_RESTART_ABORT");
           expect(restartedJob.state.lastError, evidence).toMatch(/restart/i);
           expect(restartedJob.state.consecutiveErrors ?? 0, evidence).toBe(0);
           expect(fixture.errors).toEqual([]);

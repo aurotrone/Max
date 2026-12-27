@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, expect, it } from "vitest";
 import { startQaBusServer } from "./bus-server.js";
 import { createQaBusState } from "./bus-state.js";
@@ -19,7 +19,7 @@ const CONVERSATION = { id: "authenticated-team-room", kind: "direct" as const };
 const HOOKS = ["beforePromptBuild", "beforeCompaction", "afterCompaction"] as const;
 type HookCaptures = Record<(typeof HOOKS)[number], (typeof authenticatedContext)[]>;
 
-function withFixturePlugin(config: AurotroneConfig): AurotroneConfig {
+function withFixturePlugin(config: MaxConfig): MaxConfig {
   const plugins = (config.plugins ??= {});
   plugins.enabled = true;
   plugins.allow = [...new Set([...(plugins.allow ?? []), PLUGIN_ID])];
@@ -109,7 +109,7 @@ it("preserves admitted qa-channel identity through prompt and native compaction 
   for (const hook of HOOKS) {
     expect(captures[hook].at(-1), hook).toMatchObject(authenticatedContext);
   }
-  const verdictPath = process.env.AUROTRONE_QA_VERDICT_PATH?.trim();
+  const verdictPath = process.env.MAX_QA_VERDICT_PATH?.trim();
   if (verdictPath) {
     await fs.mkdir(path.dirname(verdictPath), { recursive: true });
     const verdict = {

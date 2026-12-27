@@ -15,27 +15,27 @@ const suite = createControlUiE2eSuite({ name: "Structured failed replies" });
 const runId = "failed-run";
 const partial = "I found three items worth reviewing.";
 const fixtures = {
-  inline: { title: "Aurotrone couldn’t finish this reply.", details: "Synthetic inline diagnostic" },
+  inline: { title: "Max couldn’t finish this reply.", details: "Synthetic inline diagnostic" },
   fallback: { title: "Couldn’t finish this reply" },
   savedLogin: {
     title: "This saved login isn't available.",
     description:
-      "Choose another login under Models in the Aurotrone app or run `aurotrone configure`.",
+      "Choose another login under Models in the Max app or run `max configure`.",
   },
   temporarySignIn: {
-    title: "Aurotrone couldn't check your sign-in.",
+    title: "Max couldn't check your sign-in.",
     description: "Wait a moment, then try again.",
     recoveries: ["retry"],
   },
   card: {
     title: "Sign-in failed",
-    description: "Aurotrone couldn’t sign in to OpenAI.",
+    description: "Max couldn’t sign in to OpenAI.",
     recoveries: ["open_models"],
     details: "Synthetic card diagnostic",
   },
 };
-const stage = process.env.AUROTRONE_FAILED_REPLY_PROOF_STAGE;
-const proofDir = process.env.AUROTRONE_FAILED_REPLY_PROOF_DIR;
+const stage = process.env.MAX_FAILED_REPLY_PROOF_STAGE;
+const proofDir = process.env.MAX_FAILED_REPLY_PROOF_DIR;
 
 suite.define(() => {
   it.each([
@@ -65,13 +65,13 @@ suite.define(() => {
             role: "user",
             content: "Review the example project.",
             timestamp: 1,
-            __aurotrone: { id: "input", seq: 1 },
+            __max: { id: "input", seq: 1 },
           },
           {
             role: "assistant",
             content: [{ type: "text", text: partial }],
             timestamp: 2,
-            __aurotrone: { id: "partial", seq: 2 },
+            __max: { id: "partial", seq: 2 },
           },
           {
             role: "custom",
@@ -79,13 +79,13 @@ suite.define(() => {
             content: summary,
             display: true,
             timestamp: 3,
-            aurotroneRunError: {
+            maxRunError: {
               runId,
               summary,
               ...(kind !== "fallback" ? { presentation: notice } : {}),
               ...(kind === "card" ? { cause: { provider: "openai", failoverReason: "auth" } } : {}),
             },
-            __aurotrone: { id: "failure", seq: 3, runId },
+            __max: { id: "failure", seq: 3, runId },
           },
         ];
         const gateway = await installMockGateway(page, {
@@ -298,7 +298,7 @@ suite.define(() => {
                 role: "user",
                 content: newer,
                 timestamp: 4,
-                __aurotrone: { id: "later-input", seq: 4, runId: "later-run" },
+                __max: { id: "later-input", seq: 4, runId: "later-run" },
               },
             ],
           });

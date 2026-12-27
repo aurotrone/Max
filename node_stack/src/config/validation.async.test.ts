@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as installedRecords from "../plugins/installed-plugin-index-record-reader.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -13,8 +13,8 @@ import type { PreparedConfigValidationPluginMetadata } from "./validation.types.
 
 const env = {
   HOME: "/fixture/home",
-  AUROTRONE_STATE_DIR: "/fixture/state",
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_STATE_DIR: "/fixture/state",
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
 };
 afterEach(() => vi.restoreAllMocks());
 

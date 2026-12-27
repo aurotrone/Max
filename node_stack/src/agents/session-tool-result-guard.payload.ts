@@ -1,7 +1,7 @@
-import { resolveIntegerOption } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalObjectRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { resolveIntegerOption } from "@max/normalization-core/number-coercion";
+import { asOptionalObjectRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { automationCreationFromToolDetails } from "../chat/automation-job-result.js";
 import {
   boundedJsonUtf8Bytes,
@@ -41,7 +41,7 @@ function truncatePersistedDetailString(
   if (value.length <= maxChars) {
     return value;
   }
-  return `${truncateUtf16Safe(value, maxChars)}\n\n[Aurotrone persisted detail truncated: ${value.length - maxChars} original chars omitted]`;
+  return `${truncateUtf16Safe(value, maxChars)}\n\n[Max persisted detail truncated: ${value.length - maxChars} original chars omitted]`;
 }
 
 function copyPersistedSummaryFields(params: {

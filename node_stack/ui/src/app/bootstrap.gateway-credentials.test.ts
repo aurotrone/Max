@@ -2,7 +2,7 @@
 /* @vitest-environment-options {"url":"https://gateway.example/"} */
 
 import { webcrypto } from "node:crypto";
-import type { ConnectParams } from "@aurotrone/gateway-client/browser";
+import type { ConnectParams } from "@max/gateway-client/browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConnectErrorDetailCodes } from "../../../packages/gateway-protocol/src/connect-error-details.js";
 import {
@@ -24,7 +24,7 @@ import * as gatewayStore from "./gateway-store.ts";
 import { loadSettings, loadUiPreferences, patchSettings, persistSessionToken } from "./settings.ts";
 import * as staleChunkReload from "./stale-chunk-reload.ts";
 
-const NATIVE_AUTH_KEY = "__AUROTRONE_NATIVE_CONTROL_AUTH__";
+const NATIVE_AUTH_KEY = "__MAX_NATIVE_CONTROL_AUTH__";
 const originalUrl = window.location.href;
 let runtime: ApplicationRuntime | undefined;
 
@@ -47,7 +47,7 @@ function mockBrowserHandoff() {
   );
   vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) =>
     new URL(input instanceof Request ? input.url : input, window.location.href).pathname ===
-    "/.well-known/aurotrone/browser-bootstrap"
+    "/.well-known/max/browser-bootstrap"
       ? fetchMock(input, init)
       : Promise.resolve(
           init?.method === "HEAD" ? Response.json({}) : new Response(null, { status: 401 }),
@@ -231,7 +231,7 @@ describe("startup config requests", () => {
       expect(fetchMock).toHaveBeenCalledOnce();
       expect(fetchMock.mock.calls[0]![0]).toBe(CONTROL_UI_BOOTSTRAP_CONFIG_PATH);
       expect(
-        new Headers(fetchMock.mock.calls[0]![1]?.headers).get("X-Aurotrone-Gateway-Authorization"),
+        new Headers(fetchMock.mock.calls[0]![1]?.headers).get("X-Max-Gateway-Authorization"),
       ).toBe(authorization);
     },
   );
@@ -258,7 +258,7 @@ describe("pending Gateway credentials", () => {
       );
       vi.stubGlobal("fetch", fetchMock);
       runtime = bootstrapApplication();
-      await fetchControlUiResource("/__aurotrone__/assistant-media");
+      await fetchControlUiResource("/__max__/assistant-media");
       await expect
         .poll(() => fetchMock.mock.calls.filter(([, init]) => init?.method === "HEAD").length)
         .toBe(1);
@@ -267,7 +267,7 @@ describe("pending Gateway credentials", () => {
       expect(probeInit?.redirect).toBe(authorization ? "error" : "manual");
       const headers = new Headers(probeInit?.headers);
       expect(headers.get("Authorization")).toBeNull();
-      expect(headers.get("X-Aurotrone-Gateway-Authorization")).toBe(authorization);
+      expect(headers.get("X-Max-Gateway-Authorization")).toBe(authorization);
     },
   );
 
@@ -306,7 +306,7 @@ describe("pending Gateway credentials", () => {
       vi.stubGlobal("crypto", webcrypto);
       const bootstrapToken = "synthetic-bound-bootstrap";
       const originalGatewayUrl = "wss://gateway.example";
-      const remoteGatewayUrl = "wss://other-gateway.example/aurotrone";
+      const remoteGatewayUrl = "wss://other-gateway.example/max";
       window.history.replaceState(
         {},
         "",
@@ -339,7 +339,7 @@ describe("pending Gateway credentials", () => {
         ok: false,
         error: {
           code: "UNAVAILABLE",
-          message: "protocol mismatch: Aurotrone updated; reload this page to continue",
+          message: "protocol mismatch: Max updated; reload this page to continue",
           details: {
             code: ConnectErrorDetailCodes.PROTOCOL_MISMATCH,
             gatewayBuildId: "replacement-build",
@@ -429,7 +429,7 @@ describe("pending Gateway credentials", () => {
       );
       expect(fetchMock).toHaveBeenCalledOnce();
       expect(fetchMock).toHaveBeenCalledWith(
-        "/.well-known/aurotrone/browser-bootstrap",
+        "/.well-known/max/browser-bootstrap",
         expect.objectContaining({
           method: "GET",
           credentials: "same-origin",
@@ -451,7 +451,7 @@ describe("pending Gateway credentials", () => {
         window[NATIVE_AUTH_KEY] = {
           gatewayUrl: store.gateway.connection.gatewayUrl,
           client: {
-            id: "aurotrone-ios",
+            id: "max-ios",
             mode: "ui",
             platform: "iOS 27.0.0",
             deviceFamily: "iPhone",
@@ -478,8 +478,8 @@ describe("pending Gateway credentials", () => {
   );
 
   it("re-scopes credentials before confirming a changed Gateway URL", () => {
-    const currentGatewayUrl = "wss://gateway.example/aurotrone";
-    const nextGatewayUrl = "wss://other-gateway.example/aurotrone";
+    const currentGatewayUrl = "wss://gateway.example/max";
+    const nextGatewayUrl = "wss://other-gateway.example/max";
     persistSessionToken(nextGatewayUrl, "next-token");
     setNativeAuth({
       gatewayUrl: currentGatewayUrl,
@@ -518,7 +518,7 @@ describe("pending Gateway credentials", () => {
           pluginFrameGrants: [
             {
               pluginId: "fixture",
-              path: "/__aurotrone__/plugins/control-ui/fixture/",
+              path: "/__max__/plugins/control-ui/fixture/",
               match: "prefix",
             },
           ],

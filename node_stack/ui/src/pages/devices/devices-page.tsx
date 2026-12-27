@@ -2,7 +2,7 @@ import type {
   EnvironmentSummary,
   EnvironmentsListResult,
   SystemInfoResult,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import { createEffect, createMemo, createSignal, latest, onSettled, Show } from "solid-js";
 import { GATEWAY_EVENT_DEVICE_PAIR_CHANGED } from "../../../../src/gateway/events.js";
 import type { PresenceEntry } from "../../api/types.ts";
@@ -712,7 +712,7 @@ export function DevicesPage(props: { routeData?: DevicesRouteData }) {
     setRouteData,
   );
   return (
-    <aurotrone-devices-page>
+    <max-devices-page>
       <SettingsPageHeader
         title={titleForRoute("devices", t)}
         actions={
@@ -730,7 +730,7 @@ export function DevicesPage(props: { routeData?: DevicesRouteData }) {
         subtitle={
           <>
             {subtitleForRoute("devices", t)}{" "}
-            <LearnMoreLink url={"https://docs.aurotrone.ai/nodes"} />
+            <LearnMoreLink url={"https://docs.max.ai/nodes"} />
           </>
         }
       />
@@ -751,6 +751,6 @@ export function DevicesPage(props: { routeData?: DevicesRouteData }) {
           />
         )}
       </Show>
-    </aurotrone-devices-page>
+    </max-devices-page>
   );
 }

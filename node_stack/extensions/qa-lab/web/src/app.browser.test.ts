@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import type { QaBusStateSnapshot } from "aurotrone/plugin-sdk/qa-channel-protocol";
+import type { QaBusStateSnapshot } from "max/plugin-sdk/qa-channel-protocol";
 import { expect, it, onTestFinished, vi } from "vitest";
 import {
   createBootstrap,
@@ -309,14 +309,14 @@ it("submits channel, profile, explicit-scenario and live-provider configuration 
   configure({
     "run-profile": "smoke-ci",
     "evidence-mode": "slim",
-    "runtime-pair": "aurotrone,codex",
+    "runtime-pair": "max,codex",
     "runtime-pair-lane": "core",
   });
   await launch({
     profile: "smoke-ci",
     channelDriver: "crabline",
     evidenceMode: "slim",
-    runtimePair: ["aurotrone", "codex"],
+    runtimePair: ["max", "codex"],
     runtimePairLane: "core",
     scenarioIds: null,
   });

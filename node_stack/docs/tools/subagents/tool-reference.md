@@ -52,7 +52,7 @@ authority and model restrictions. See [Operator scopes](/gateway/operator-scopes
 
 - **Account:** native children do not inherit the caller's selected account (a `/model ...@profile` pin or personal account), including with `context="fork"`. An `@<profile>` suffix on the resolved child model pins a shared auth profile; without one, the child uses its target agent's [auth order](/tools/subagents/nesting#authentication). Personal accounts cannot be selected this way, and `visible: true` creation rejects them. Pin fallback follows the [pin rules](/concepts/multi-user#pin-and-default-rules). ACP spawns reject an `@<profile>` suffix on `model`.
 - **Fast mode:** with swarm enabled, `sessions_spawn.fastMode` (`true`, `false`, `"auto"`, or `"ultrafast"`) applies to native children from their first turn. When omitted, hidden children inherit the requester's setting only if the resolved provider and model match.
-- **Process lifetime:** a background task created inside an external CLI backend shares the parent CLI subprocess and stops if that parent reaches `agents.defaults.timeoutSeconds`. A detached Aurotrone sub-agent has its own lifecycle.
+- **Process lifetime:** a background task created inside an external CLI backend shares the parent CLI subprocess and stops if that parent reaches `agents.defaults.timeoutSeconds`. A detached Max sub-agent has its own lifecycle.
 - **Drafts:** a child spawned from a Draft session starts as Draft, and publishing the parent later does not change the child. `visible: true` controls navigation and persistence, not sharing. While Draft creation is disabled, spawning from a Draft is refused; continue in the existing Draft or ask an administrator to enable it.
 
 Continuations keep the child's recorded run timeout, including `0`. A replaced
@@ -67,7 +67,7 @@ Accepted spawns report:
 | `context`             | Actual initialized context. A fork that exceeds the parent-context size cap starts `isolated` with a note.                                                     |
 | `resolvedModel`       | Applied model ref.                                                                                                                                             |
 | `resolvedProvider`    | Provider prefix, when the ref has one.                                                                                                                         |
-| `resolvedRuntime`     | Child runtime, for example `aurotrone` or `claude-cli` (native and visible spawns).                                                                             |
+| `resolvedRuntime`     | Child runtime, for example `max` or `claude-cli` (native and visible spawns).                                                                             |
 | `resolvedAuth`        | Credential kind: `api-key`, `oauth`, `token`, `native` (a CLI runtime's own login), `unavailable`, or `unknown` (also before the Gateway has prepared models). |
 | `resolvedAuthProfile` | Auth profile that supplies the credential (`personal account` for personal accounts).                                                                          |
 
@@ -220,7 +220,7 @@ uses `suggest`.
   Provision a managed git worktree for a hidden or visible native sub-agent. The spawn returns before checkout finishes; the first turn waits for the workspace. [Repository setup](/concepts/managed-worktrees#run-repository-setup) is skipped. Without `cwd`, `projectId`, or `projectGitUrl`, the child inherits the same-agent parent's managed repository or registered project, otherwise the target agent workspace.
 </ParamField>
 <ParamField path="worktreeName" type="string">
-  Managed-worktree name matching `[a-z0-9][a-z0-9-]{0,63}`. Pass a slug, not a branch name; Aurotrone adds the `aurotrone/` branch prefix. Used with `worktree: true`.
+  Managed-worktree name matching `[a-z0-9][a-z0-9-]{0,63}`. Pass a slug, not a branch name; Max adds the `max/` branch prefix. Used with `worktree: true`.
 </ParamField>
 <ParamField path="worktreeBaseRef" type="string">
   Git base ref for the managed worktree. Defaults to the default branch from `origin`, or the primary checkout's `HEAD` when there is no `origin`. An unreachable `origin` never falls back to `HEAD`. Used with `worktree: true`.
@@ -240,7 +240,7 @@ the parent/requester agent.
 With `visible: true`, `group`, `model`, `thinking`, `cwd`, `projectId`,
 `projectGitUrl`, and a same-agent `context: "fork"` are supported. Thread binding, `mode: "session"`,
 `lightContext`, and attachment staging are unavailable. Do not replace a rejected
-visible spawn with the synchronous `aurotrone agent` CLI (default deadline 600
+visible spawn with the synchronous `max agent` CLI (default deadline 600
 seconds).
 
 The spawn returns `childSessionKey`, `runId`, a Control UI `sessionUrl` (omitted when
@@ -300,7 +300,7 @@ session. `acknowledgment` sends its text as a waiting reply. When a user message
 steered into the running turn and has no reply yet, the first yield without
 `acknowledgment` returns `acknowledgment_required`. This is guidance, not an error:
 reply with the message tool, or yield again with a short `acknowledgment`. If the turn
-still ends with no reply, Aurotrone sends one generic waiting status. Sub-agent and cron
+still ends with no reply, Max sends one generic waiting status. Sub-agent and cron
 turns never get this check. Progress-card edits and progress-only (`final: false`)
 sends do not count as a reply.
 
@@ -334,7 +334,7 @@ A non-subagent requester with nothing for the user yet may end the turn with exa
 
 Collectors should not yield. A yielded orchestrator, including one spawned by cron,
 continues when its announced children settle and delivers to its original requester. See
-[Subagent yield handoff](https://github.com/aurotrone/aurotrone/blob/main/contributing/concepts/subagent-yield-handoff.md).
+[Subagent yield handoff](https://github.com/max/Max/blob/main/contributing/concepts/subagent-yield-handoff.md).
 
 ### Prompt context
 

@@ -148,7 +148,7 @@ function fixture(mode: FixtureMode) {
   const script = [
     'import assert from "node:assert/strict"; import {chmodSync,lstatSync,mkdirSync,readdirSync,readFileSync,writeFileSync} from "node:fs"; import {flushCompileCache} from "node:module"; import path from "node:path";',
     'assert.ok(process.argv.includes("--no-cache")); assert.ok(process.argv.includes("--no-fsModuleCache"));',
-    'for(const [k,v] of Object.entries({AUROTRONE_VITEST_RUNTIME:"node",AUROTRONE_VITEST_FS_MODULE_CACHE:"0",AUROTRONE_VITEST_WORKER_CACHE:"0",COREPACK_ENABLE_NETWORK:"0",npm_config_offline:"true",pnpm_config_manage_package_manager_versions:"false",pnpm_config_pm_on_fail:"error"})) assert.equal(process.env[k],v);',
+    'for(const [k,v] of Object.entries({MAX_VITEST_RUNTIME:"node",MAX_VITEST_FS_MODULE_CACHE:"0",MAX_VITEST_WORKER_CACHE:"0",COREPACK_ENABLE_NETWORK:"0",npm_config_offline:"true",pnpm_config_manage_package_manager_versions:"false",pnpm_config_pm_on_fail:"error"})) assert.equal(process.env[k],v);',
     'const control=path.basename(path.dirname(process.env.NODE_COMPILE_CACHE)); assert.equal(process.env.NODE_DISABLE_COMPILE_CACHE,control==="disabled"?"1":undefined);',
     'assert.equal(process.env.NODE_OPTIONS,undefined); console.log("control pid="+process.pid);',
     ...(mode === "flush" || mode === "controls-success"

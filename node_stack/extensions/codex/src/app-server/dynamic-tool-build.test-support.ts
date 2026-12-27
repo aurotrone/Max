@@ -1,19 +1,19 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { expectDefined } from "@max/normalization-core";
+import type { AnyAgentTool } from "max/plugin-sdk/agent-harness";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "max/plugin-sdk/agent-harness-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import {
   recordSessionMetaFromInbound,
   resolveStorePath,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { cleanupSessionStateForTest } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/session-store-runtime";
+import { cleanupSessionStateForTest } from "max/plugin-sdk/sqlite-runtime-testing";
 import { vi } from "vitest";
 import { buildDynamicTools } from "./dynamic-tool-build.js";
 import { createCodexTestHostCapabilities } from "./host-capability.test-support.js";
@@ -23,21 +23,21 @@ export { createCodexRuntimePlanFixture } from "./test-support.js";
 
 const hoisted = vi.hoisted(() => ({
   normalizeAgentRuntimeTools:
-    vi.fn<typeof import("aurotrone/plugin-sdk/agent-harness-runtime").normalizeAgentRuntimeTools>(),
+    vi.fn<typeof import("max/plugin-sdk/agent-harness-runtime").normalizeAgentRuntimeTools>(),
   loadNodeExecAvailability: vi.fn(),
 }));
 
 export { hoisted };
 
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>();
+vi.mock("max/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/agent-harness-runtime")>();
   hoisted.normalizeAgentRuntimeTools = vi.fn(actual.normalizeAgentRuntimeTools);
   return { ...actual, normalizeAgentRuntimeTools: hoisted.normalizeAgentRuntimeTools };
 });
 
-vi.mock("aurotrone/plugin-sdk/node-selection-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/node-selection-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/node-selection-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/node-selection-runtime")>();
   return { ...actual, loadNodeExecAvailability: hoisted.loadNodeExecAvailability };
 });
 
@@ -91,7 +91,7 @@ export async function bindProductionCodexHostCapabilities(
   hostCapabilityClosers: Array<() => void>,
 ): Promise<void> {
   const { createAgentHarnessHostCapabilitiesForTest } =
-    await import("aurotrone/plugin-sdk/plugin-test-runtime");
+    await import("max/plugin-sdk/plugin-test-runtime");
   const { hostCapabilities: _hostCapabilities, ...attempt } = params;
   const host = await createAgentHarnessHostCapabilitiesForTest({ attempt, pluginId: "codex" });
   params.hostCapabilities = host.capabilities;
@@ -136,9 +136,9 @@ export async function setupDynamicToolBuildFixture(): Promise<string> {
   hoisted.normalizeAgentRuntimeTools.mockClear();
   setRuntimeConfigSnapshot({});
   const tempDir = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-tools-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-tools-")),
   );
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
+  vi.stubEnv("MAX_STATE_DIR", tempDir);
   return tempDir;
 }
 
@@ -146,7 +146,7 @@ export async function cleanupDynamicToolBuildFixture(
   tempDir: string,
   hostCapabilityClosers: Array<() => void>,
 ): Promise<void> {
-  const stateDir = process.env.AUROTRONE_STATE_DIR ?? tempDir;
+  const stateDir = process.env.MAX_STATE_DIR ?? tempDir;
   try {
     hostCapabilityClosers.splice(0).forEach((close) => close());
     vi.restoreAllMocks();

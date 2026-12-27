@@ -17,7 +17,7 @@ const client: GatewayClient = {
   connect: {
     minProtocol: 1,
     maxProtocol: 1,
-    client: { id: "aurotrone-macos", mode: "ui", version: "test", platform: "macOS" },
+    client: { id: "max-macos", mode: "ui", version: "test", platform: "macOS" },
   },
   internal: { isLocalClient: true, authenticatedOperator: true },
 };
@@ -29,8 +29,8 @@ const plugin = (
   downloads?: number,
   overrides: Partial<OfficialExternalPluginCatalogEntry> = {},
 ): OfficialExternalPluginCatalogEntry => ({
-  ...installableEntry(`@aurotrone/${title.toLowerCase().replaceAll(" ", "-")}`),
-  publisher: { id: "aurotrone", trust: "official" },
+  ...installableEntry(`@max/${title.toLowerCase().replaceAll(" ", "-")}`),
+  publisher: { id: "max", trust: "official" },
   title,
   ...(category ? { categories: [category] } : {}),
   ...(downloads === undefined ? {} : { downloads }),
@@ -144,7 +144,7 @@ it.each([
         type: "aurohub",
         kind: "plugin",
         name,
-        id: "ch_" + Buffer.from("@aurotrone/" + name.toLowerCase()).toString("base64url"),
+        id: "ch_" + Buffer.from("@max/" + name.toLowerCase()).toString("base64url"),
         official: true,
         installed: false,
         loadOn: "interaction",
@@ -209,7 +209,7 @@ it("excludes unavailable, ambiguous, non-plugin and third-party candidates", asy
     [
       granola,
       { ...granola, id: "@other/conflict" },
-      { ...notion, publisher: { id: "aurotrone", trust: "community" } },
+      { ...notion, publisher: { id: "max", trust: "community" } },
       { ...linear, install: { candidates: [] } },
     ],
   ]) {
@@ -227,14 +227,14 @@ it("joins the installed package to its local runtime ID without listing enrichme
   metadata.index = {
     ...metadata.index,
     plugins: [
-      recordInstalledPluginIndexInstallOwner({ ...row!, packageName: "@aurotrone/notion" }, "owner"),
+      recordInstalledPluginIndexInstallOwner({ ...row!, packageName: "@max/notion" }, "owner"),
     ],
     installRecords: {
       owner: {
         source: "aurohub",
         aurohubChannel: "official",
         aurohubUrl: "https://aurohub.ai",
-        aurohubPackage: "@aurotrone/notion",
+        aurohubPackage: "@max/notion",
       },
     },
   };
@@ -263,7 +263,7 @@ it("refuses unsupported surfaces, remote setup, network ingress and alternate re
         ...client,
         connect: {
           ...client.connect,
-          client: { ...client.connect.client, id: "aurotrone-control-ui" as const },
+          client: { ...client.connect.client, id: "max-control-ui" as const },
         },
       },
     },
@@ -273,7 +273,7 @@ it("refuses unsupported surfaces, remote setup, network ingress and alternate re
   mockProcessPlatform("linux");
   expect(await build()).toEqual([]);
   mockProcessPlatform("darwin");
-  vi.stubEnv("AUROTRONE_AUROHUB_URL", "https://other.example");
+  vi.stubEnv("MAX_AUROHUB_URL", "https://other.example");
   expect(await build()).toEqual([]);
   expect(scan).not.toHaveBeenCalled();
   expect(requests).toEqual([]);

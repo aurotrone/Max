@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { getImageMetadata } from "aurotrone/plugin-sdk/media-runtime";
+import { getImageMetadata } from "max/plugin-sdk/media-runtime";
 import type { Page } from "playwright-core";
 import { afterEach, expect, it as test, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test-support.js";
@@ -24,7 +24,7 @@ import type { AnnotationItem } from "./screenshot-annotate.js";
 import { createBrowserRouteContext, type BrowserServerState } from "./server-context.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const it = test.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1");
+const it = test.runIf(process.env.MAX_BROWSER_SNAPSHOT_E2E === "1");
 const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>*{box-sizing:border-box}html,body{margin:0}section{height:600px;border:8px solid #23d7b3;background:#102a43;position:relative}
 section+section{background:#334e68}button{position:absolute;left:25px;top:430px;width:120px;height:60px;border:0;background:#e04f5f}</style>
@@ -84,7 +84,7 @@ function withBrowser(
   showScrollbars = false,
 ) {
   return withChromiumPage(
-    tempDirs.make("aurotrone-screenshot-geometry-"),
+    tempDirs.make("max-screenshot-geometry-"),
     html,
     async ({ target, page }) => {
       const tabs = (await fetch(`${target.cdpUrl}/json/list`).then((response) =>

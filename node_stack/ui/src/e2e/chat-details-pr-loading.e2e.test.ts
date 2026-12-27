@@ -70,7 +70,7 @@ async function capture(
   stage: string,
   directory?: string,
 ) {
-  if (!process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+  if (!process.env.MAX_UI_E2E_ARTIFACT_DIR) {
     return;
   }
   const output = directory ?? createControlUiE2eArtifactDir(`details-${stage}`);
@@ -94,7 +94,7 @@ suite.define(() => {
       await suite.withPage({ ...options, reducedMotion }, async ({ page }) => {
         const cdp = await page.context().newCDPSession(page);
         await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpuRate });
-        const artifacts = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR
+        const artifacts = process.env.MAX_UI_E2E_ARTIFACT_DIR
           ? createControlUiE2eArtifactDir(`details-first-load-${cpuRate}x-${reducedMotion}`)
           : undefined;
         const module = await holdModuleResponse(
@@ -311,7 +311,7 @@ suite.define(() => {
         await transcript.waitFor();
         await page.waitForFunction(() =>
           Object.keys(localStorage).some((key) =>
-            key.startsWith("aurotrone.control.bootRecord.v1:"),
+            key.startsWith("max.control.bootRecord.v1:"),
           ),
         );
         await page.evaluate(async () => {

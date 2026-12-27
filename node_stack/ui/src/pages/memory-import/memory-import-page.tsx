@@ -1,4 +1,4 @@
-import { ErrorCodes, isGatewayProtocolResponseError } from "@aurotrone/gateway-client/browser";
+import { ErrorCodes, isGatewayProtocolResponseError } from "@max/gateway-client/browser";
 import { action, createMemo, createOptimistic, onSettled } from "solid-js";
 import type {
   MigrationsMemoryApplyResult,
@@ -34,7 +34,7 @@ import { MemoryImport } from "./view.tsx";
 registerRouteSubtitlesEnglish();
 
 const SESSION_BACKFILL_BATCH_DAYS = 14;
-const MEMORY_IMPORT_DOCS_URL = "https://docs.aurotrone.ai/install/migrating";
+const MEMORY_IMPORT_DOCS_URL = "https://docs.max.ai/install/migrating";
 
 function showMemoryWriteError(
   operation: "import" | "apply" | "rollback",
@@ -703,7 +703,7 @@ export function MemoryImportPage() {
   }
 
   return (
-    <aurotrone-memory-import-page>
+    <max-memory-import-page>
       <SettingsPageHeader
         title={titleForRoute("memory-import")}
         subtitle={
@@ -792,6 +792,6 @@ export function MemoryImportPage() {
           }}
         />
       </SettingsWorkspace>
-    </aurotrone-memory-import-page>
+    </max-memory-import-page>
   );
 }

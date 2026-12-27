@@ -1,5 +1,5 @@
 import { foldSearchCase } from "../../shared/search-case.js";
-import { AGENT_TRANSCRIPT_SEARCH_OVERFLOW_SCHEMA_VERSION } from "../../state/aurotrone-schema-versions.js";
+import { AGENT_TRANSCRIPT_SEARCH_OVERFLOW_SCHEMA_VERSION } from "../../state/max-schema-versions.js";
 import type { PostgresSqlConnection } from "../sql-connection.js";
 import {
   getSqliteDatabaseAdmission,
@@ -10,7 +10,7 @@ import { DatabaseSearchCapabilityUnavailableError } from "./capability-unavailab
 import type { PostgresTextSearchVersion, SearchSchema } from "./contract.js";
 
 export const pgSearchName = (name: string) => `"${name.replaceAll('"', '""')}"`;
-export const searchConfig = "aurotrone_simple_unaccent";
+export const searchConfig = "max_simple_unaccent";
 export const postgresSearchTokenSeparators = "[[:punct:]]+";
 const normalizedSearchWords = (field: string) =>
   `regexp_replace(coalesce(${field}, ''), '${postgresSearchTokenSeparators}', ' ', 'g')`;
@@ -85,14 +85,14 @@ export function foldPostgresSearchLiteral(text: string): string {
 }
 
 export function postgresSearchFoldMapSql(): string {
-  return `CREATE VIEW aurotrone_search_case_map AS SELECT
+  return `CREATE VIEW max_search_case_map AS SELECT
     '${JSON.stringify(Object.fromEntries(searchCaseMap))}'::jsonb AS substitutions, '([${changed}])|([^${changed}]+)'::text AS pattern;`;
 }
 
 export const postgresSearchFoldExpression = `CASE WHEN length(fold_input.value) = octet_length(fold_input.value)
   THEN lower(fold_input.value COLLATE "C") ELSE (
     SELECT string_agg(coalesce(substitutions ->> part[1], lower(part[2] COLLATE "C")), '' ORDER BY n)
-    FROM aurotrone_search_case_map, regexp_matches(fold_input.value COLLATE "C", pattern, 'g')
+    FROM max_search_case_map, regexp_matches(fold_input.value COLLATE "C", pattern, 'g')
       WITH ORDINALITY AS m(part, n)) END`;
 
 export function postgresSearchFoldStorageSql(params: {
@@ -104,18 +104,18 @@ export function postgresSearchFoldStorageSql(params: {
 }): string {
   const { table, field, sync, index } = params;
   const split = normalizedSearchWords(`NEW.${field}`);
-  return `ALTER TABLE ${table} ADD COLUMN aurotrone_search_folded tsvector;
+  return `ALTER TABLE ${table} ADD COLUMN max_search_folded tsvector;
 CREATE FUNCTION ${sync}() RETURNS trigger LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
 DECLARE
   config regconfig := format('%I.%I', TG_TABLE_SCHEMA, '${searchConfig}')::regconfig;
   words text := (SELECT ${postgresSearchFoldExpression} FROM (VALUES (${split})) AS fold_input(value));
 BEGIN
-  ${params.transcript ? transcriptVectorAssignment("aurotrone_search_folded") : "NEW.aurotrone_search_folded := to_tsvector(config, words);"}
+  ${params.transcript ? transcriptVectorAssignment("max_search_folded") : "NEW.max_search_folded := to_tsvector(config, words);"}
   RETURN NEW;
 END $$;
-CREATE TRIGGER ${sync} BEFORE INSERT OR UPDATE OF ${field}, aurotrone_search_folded ON ${table} FOR EACH ROW EXECUTE FUNCTION ${sync}();
-UPDATE ${table} SET aurotrone_search_folded = NULL;
-CREATE INDEX ${index} ON ${table} USING gin(aurotrone_search_folded);`;
+CREATE TRIGGER ${sync} BEFORE INSERT OR UPDATE OF ${field}, max_search_folded ON ${table} FOR EACH ROW EXECUTE FUNCTION ${sync}();
+UPDATE ${table} SET max_search_folded = NULL;
+CREATE INDEX ${index} ON ${table} USING gin(max_search_folded);`;
 }
 
 export function postgresSearchVectorSql(
@@ -126,7 +126,7 @@ export function postgresSearchVectorSql(
   const words = textSearchVersion === 2 ? normalizedSearchWords(field) : `coalesce(${field}, '')`;
   return `to_tsvector(${config}::regconfig, ${words})`;
 }
-function transcriptVectorAssignment(column: "aurotrone_search" | "aurotrone_search_folded"): string {
+function transcriptVectorAssignment(column: "max_search" | "max_search_folded"): string {
   return `BEGIN
     NEW.${column} := to_tsvector(config, words);
   EXCEPTION WHEN program_limit_exceeded THEN
@@ -138,7 +138,7 @@ DECLARE
   config regconfig := format('%I.%I', TG_TABLE_SCHEMA, '${searchConfig}')::regconfig;
   words text := ${normalizedSearchWords('NEW."text"')};
 BEGIN
-  ${transcriptVectorAssignment("aurotrone_search")}
+  ${transcriptVectorAssignment("max_search")}
   RETURN NEW;
 END $$;`;
 export function postgresSearchTextTriggerSql(params: {
@@ -157,7 +157,7 @@ export function postgresSearchTextTriggerSql(params: {
     params.functionSql ??
     `CREATE FUNCTION ${sync}() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  NEW.aurotrone_search := ${vector};
+  NEW.max_search := ${vector};
   RETURN NEW;
 END $$;`;
   return `${functionSql}
@@ -293,7 +293,7 @@ export function postgresVectorDecoderSql(
 ): string {
   const ext = pgSearchName(extensionSchema);
   if (version === 1) {
-    return `CREATE ${replace ? "OR REPLACE " : ""}FUNCTION aurotrone_vector(bytes bytea, dimensions integer) RETURNS ${ext}.vector
+    return `CREATE ${replace ? "OR REPLACE " : ""}FUNCTION max_vector(bytes bytea, dimensions integer) RETURNS ${ext}.vector
 LANGUAGE plpgsql IMMUTABLE STRICT AS $$
 DECLARE vals real[] := '{}'; bits bigint; exponent integer; fraction double precision; value double precision;
 BEGIN
@@ -312,7 +312,7 @@ BEGIN
   RETURN vals::${ext}.vector;
 END $$;`;
   }
-  return `CREATE ${replace ? "OR REPLACE " : ""}FUNCTION aurotrone_vector(bytes bytea, dimensions integer) RETURNS ${ext}.vector
+  return `CREATE ${replace ? "OR REPLACE " : ""}FUNCTION max_vector(bytes bytea, dimensions integer) RETURNS ${ext}.vector
 LANGUAGE plpgsql IMMUTABLE STRICT AS $$
 DECLARE vals double precision[]; first_nonfinite integer;
 BEGIN
@@ -390,17 +390,17 @@ ALTER TEXT SEARCH CONFIGURATION ${config} ALTER MAPPING FOR hword, hword_part, w
       });
       const backfill = keepOversizedTranscript
         ? `${field} = ${field}`
-        : `aurotrone_search = ${postgresSearchVectorSql(configLiteral, field, 2)}`;
-      statements.push(`ALTER TABLE ${table} ADD COLUMN aurotrone_search tsvector;
+        : `max_search = ${postgresSearchVectorSql(configLiteral, field, 2)}`;
+      statements.push(`ALTER TABLE ${table} ADD COLUMN max_search tsvector;
 ${trigger}
 UPDATE ${table} SET ${backfill};`);
     } else {
       statements.push(
-        `ALTER TABLE ${table} ADD COLUMN aurotrone_search tsvector GENERATED ALWAYS AS (${postgresSearchVectorSql(configLiteral, field)}) STORED;`,
+        `ALTER TABLE ${table} ADD COLUMN max_search tsvector GENERATED ALWAYS AS (${postgresSearchVectorSql(configLiteral, field)}) STORED;`,
       );
     }
     statements.push(
-      `CREATE INDEX ${pgSearchName(`${index.table}_search_gin`)} ON ${table} USING gin(aurotrone_search);`,
+      `CREATE INDEX ${pgSearchName(`${index.table}_search_gin`)} ON ${table} USING gin(max_search);`,
     );
     if (textSearchVersion === 3) {
       statements.push(
@@ -435,7 +435,7 @@ UPDATE ${table} SET ${backfill};`);
       id = pgSearchName(source.key),
       embedding = pgSearchName(source.embedding),
       dimensions = postgresVectorDimensions(source.dimensions);
-    const project = `INSERT INTO ${table}(id, embedding) SELECT ${id}, aurotrone_vector(${embedding}, ${dimensions}) FROM ${owner} WHERE octet_length(${embedding}) > 0`;
+    const project = `INSERT INTO ${table}(id, embedding) SELECT ${id}, max_vector(${embedding}, ${dimensions}) FROM ${owner} WHERE octet_length(${embedding}) > 0`;
     const bits =
       vectorSearchVersion === 2
         ? `, embedding_bits bit(${dimensions}) GENERATED ALWAYS AS (CASE WHEN ${ext}.vector_norm(embedding) > 0 THEN ${ext}.binary_quantize(embedding)::bit(${dimensions}) ELSE NULL END) STORED`
@@ -445,7 +445,7 @@ CREATE FUNCTION ${pgSearchName(`${index.table}_sync`)}() RETURNS trigger LANGUAG
 BEGIN
   IF TG_OP = 'UPDATE' AND OLD.${embedding} IS NOT DISTINCT FROM NEW.${embedding} THEN RETURN NEW; END IF;
   IF octet_length(NEW.${embedding}) > 0 THEN
-    INSERT INTO ${table}(id, embedding) VALUES (NEW.${id}, aurotrone_vector(NEW.${embedding}, ${dimensions}))
+    INSERT INTO ${table}(id, embedding) VALUES (NEW.${id}, max_vector(NEW.${embedding}, ${dimensions}))
     ON CONFLICT (id) DO UPDATE SET embedding = EXCLUDED.embedding;
   ELSE
     DELETE FROM ${table} WHERE id = NEW.${id};
@@ -484,7 +484,7 @@ export function rebuildPostgresSearch(
       for (const index of Object.values(schema.vector ?? {})) {
         const source = index.postgres!;
         db.exec(
-          `DELETE FROM ${pgSearchName(index.table)}; INSERT INTO ${pgSearchName(index.table)}(id, embedding) SELECT ${pgSearchName(source.key)}, aurotrone_vector(${pgSearchName(source.embedding)}, ${source.dimensions}) FROM ${pgSearchName(source.source)} WHERE octet_length(${pgSearchName(source.embedding)}) > 0`,
+          `DELETE FROM ${pgSearchName(index.table)}; INSERT INTO ${pgSearchName(index.table)}(id, embedding) SELECT ${pgSearchName(source.key)}, max_vector(${pgSearchName(source.embedding)}, ${source.dimensions}) FROM ${pgSearchName(source.source)} WHERE octet_length(${pgSearchName(source.embedding)}) > 0`,
         );
       }
     },

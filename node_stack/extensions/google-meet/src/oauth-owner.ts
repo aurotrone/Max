@@ -1,13 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { isRecoverableOAuthRefreshFailure } from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { isRecoverableOAuthRefreshFailure } from "max/plugin-sdk/provider-oauth-runtime";
 import { resolveGoogleMeetConfig, type GoogleMeetConfig } from "./config.js";
 import { refreshGoogleMeetAccessToken, shouldUseCachedGoogleMeetAccessToken } from "./oauth.js";
 
 export type GoogleMeetOAuthRuntime = {
-  state: Pick<AurotronePluginApi["runtime"]["state"], "openKeyedStoreV2">;
-  config: Pick<AurotronePluginApi["runtime"]["config"], "current">;
+  state: Pick<MaxPluginApi["runtime"]["state"], "openKeyedStoreV2">;
+  config: Pick<MaxPluginApi["runtime"]["config"], "current">;
 };
 type OAuthConfig = GoogleMeetConfig["oauth"];
 type Credential = { accessToken?: string; refreshToken: string; expiresAt?: number };

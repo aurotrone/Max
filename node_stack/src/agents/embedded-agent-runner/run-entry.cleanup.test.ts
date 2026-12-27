@@ -31,7 +31,7 @@ it.each([
     });
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.useFakeTimers();
-    vi.stubEnv("AUROTRONE_AGENT_CLEANUP_TIMEOUT_MS", "25");
+    vi.stubEnv("MAX_AGENT_CLEANUP_TIMEOUT_MS", "25");
     await registerContextEngineForOwner(
       "cleanup-probe",
       () => ({
@@ -55,7 +55,7 @@ it.each([
             fallbacksOverride: [],
           },
           identity: { runId: "cleanup-run", agentId: "main", sessionId: "cleanup-session" },
-          harness: createDirectHarness(process.cwd(), "aurotrone"),
+          harness: createDirectHarness(process.cwd(), "max"),
           behavior:
             kind === "command-rpc"
               ? { kind, hasCommittedSideEffect: () => false }

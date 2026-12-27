@@ -1,5 +1,5 @@
-import { getAiTransportHost } from "@aurotrone/ai";
-import { createAzureOpenAIResponsesTransportStreamFn } from "@aurotrone/ai/transports";
+import { getAiTransportHost } from "@max/ai";
+import { createAzureOpenAIResponsesTransportStreamFn } from "@max/ai/transports";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { createAssistantOutput } from "../../packages/ai/src/transports/assistant-output.js";
 import {
@@ -153,7 +153,7 @@ describe("openai transport stream", () => {
 
     const thinkingBlock = output.content[0] as {
       thinkingSignature?: string;
-      aurotroneReasoningReplay?: unknown;
+      maxReasoningReplay?: unknown;
     };
     const replayItem: unknown = JSON.parse(thinkingBlock.thinkingSignature ?? "{}");
     expect(replayItem).toMatchObject({
@@ -161,8 +161,8 @@ describe("openai transport stream", () => {
       id: "rs_123",
       encrypted_content: "ciphertext",
     });
-    expect(replayItem).not.toHaveProperty("__aurotrone_replay");
-    expect(thinkingBlock.aurotroneReasoningReplay).toEqual(replayMetadata);
+    expect(replayItem).not.toHaveProperty("__max_replay");
+    expect(thinkingBlock.maxReasoningReplay).toEqual(replayMetadata);
   });
 
   it.each([
@@ -188,8 +188,8 @@ describe("openai transport stream", () => {
     expect((await streamOutput([completed(items)])).content).toEqual(expected);
   });
 
-  it("adds Aurotrone attribution to native OpenAI Codex transport headers", () => {
-    vi.stubEnv("AUROTRONE_VERSION", "2026.3.22");
+  it("adds Max attribution to native OpenAI Codex transport headers", () => {
+    vi.stubEnv("MAX_VERSION", "2026.3.22");
     const headers = testing.buildOpenAIClientHeaders(
       makeResponsesModel({
         id: "gpt-5.4-codex",
@@ -197,17 +197,17 @@ describe("openai transport stream", () => {
         api: "openai-chatgpt-responses",
         baseUrl: "https://chatgpt.com/backend-api",
         headers: {
-          originator: "aurotrone",
-          "User-Agent": "aurotrone",
+          originator: "max",
+          "User-Agent": "max",
         },
       }),
       { systemPrompt: "", messages: [] } as never,
     );
 
     expectRecordFields(headers, {
-      originator: "aurotrone",
+      originator: "max",
       version: "2026.3.22",
-      "User-Agent": "aurotrone/2026.3.22",
+      "User-Agent": "max/2026.3.22",
     });
     expect(headers.Accept).toBeUndefined();
     expect(headers.accept).toBeUndefined();

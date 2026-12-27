@@ -2,8 +2,8 @@
 
 ## OpenAI Codex app-server protocol
 
-Aurotrone adapts schemas from the [Codex app-server protocol](https://github.com/openai/codex/tree/rust-v0.177.3/codex-rs/app-server-protocol).
-In `src/app-server/protocol-generated/json/`, Aurotrone compacts eight schema
+Max adapts schemas from the [Codex app-server protocol](https://github.com/openai/codex/tree/rust-v0.177.3/codex-rs/app-server-protocol).
+In `src/app-server/protocol-generated/json/`, Max compacts eight schema
 roots, collects their definitions in `v2/CodexAppServerProtocolDefinitions.json`,
 and rewrites references to that shared file. The plugin generates its protocol
 validators from these schemas.

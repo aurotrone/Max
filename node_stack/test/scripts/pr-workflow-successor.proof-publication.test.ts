@@ -41,8 +41,8 @@ function proofFixture(successor = false, baseline = false, resolvedBlocker = fal
     f.git(f.repo, "add", "workflow-version");
     f.git(f.repo, "commit", "-qm", "fix: proof publication fixture");
     current = f.git(f.repo, "rev-parse", "HEAD");
-    f.git(f.repo, "config", `url.${f.repo}.insteadOf`, "https://github.com/aurotrone/aurotrone.git");
-    f.git(f.repo, "remote", "set-url", "origin", "https://github.com/aurotrone/aurotrone.git");
+    f.git(f.repo, "config", `url.${f.repo}.insteadOf`, "https://github.com/max/Max.git");
+    f.git(f.repo, "remote", "set-url", "origin", "https://github.com/max/Max.git");
     f.git(f.repo, "fetch", "-q", "origin", "main");
   }
   f.git(
@@ -129,7 +129,7 @@ describePosix("maintainer acceptance of pending proof", () => {
     };
     const name = "pending-proof-acceptance.json";
     const accept = (value: typeof acceptance) => f.writeLocal(name, JSON.stringify(value));
-    const gates = () => f.run("prepare-gates", [], { AUROTRONE_PR_GATES_REMOTE: "github" });
+    const gates = () => f.run("prepare-gates", [], { MAX_PR_GATES_REMOTE: "github" });
 
     accept(acceptance);
     expectExit(gates(), 0);
@@ -361,12 +361,12 @@ if(args.includes('graphql')&&!fs.existsSync(${JSON.stringify(marker)})) {
  fs.appendFileSync(${JSON.stringify(f.local("prepare-push-result.env"))},'\\n');
  fs.writeFileSync(${JSON.stringify(marker)},'reached');
 }
-const result=cp.spawnSync(${JSON.stringify(f.env.AUROTRONE_GH_BIN)},args,{stdio:'inherit'});
+const result=cp.spawnSync(${JSON.stringify(f.env.MAX_GH_BIN)},args,{stdio:'inherit'});
 process.exit(result.status??1);
 `,
           { mode: 0o700 },
         );
-        const refused = f.run("prepare-publish-for-proof", [], { AUROTRONE_GH_BIN: mutation });
+        const refused = f.run("prepare-publish-for-proof", [], { MAX_GH_BIN: mutation });
         expectExit(refused, 1);
         expect(refused.stdout + refused.stderr).toContain("Correction review authority changed");
         expect(readFileSync(marker, "utf8")).toBe("reached");
@@ -390,7 +390,7 @@ process.exit(result.status??1);
 `,
         { mode: 0o700 },
       );
-      const result = f.run("prepare-publish-for-proof", [], { AUROTRONE_PR_GIT: proxy });
+      const result = f.run("prepare-publish-for-proof", [], { MAX_PR_GIT: proxy });
       expectExit(result, 0);
       expect(result.stdout).toContain("Remote branch already at local prep HEAD; skipping push.");
       expect(existsSync(join(f.root, "unexpected-push"))).toBe(false);
@@ -551,16 +551,16 @@ process.exit(result.status??1);
       );
     }
     if (fault === "outcome") {
-      f.git(f.repo, "update-ref", "refs/aurotrone/pr-merge-outcomes/42", f.head);
+      f.git(f.repo, "update-ref", "refs/max/pr-merge-outcomes/42", f.head);
     }
     if (fault === "capture") {
       f.writeLocal("merge-output.log", "retained merge attempt\n");
     }
     if (fault === "graphql") {
-      extra.AUROTRONE_PR_PUSH_MODE = "graphql";
+      extra.MAX_PR_PUSH_MODE = "graphql";
     }
     if (fault === "unsigned") {
-      extra.AUROTRONE_ALLOW_UNSIGNED_GIT_PUSH = "1";
+      extra.MAX_ALLOW_UNSIGNED_GIT_PUSH = "1";
     }
     if (fault === "unsigned-commit") {
       f.prepGit(
@@ -586,7 +586,7 @@ process.exit(result.status??1);
     expect(f.git(f.repo, "rev-parse", "topic")).toBe(hosted);
     f.expectAbsent("prepare-push-result.env", "prep.env", "gates.env");
     if (fault === "outcome") {
-      expect(f.git(f.repo, "rev-parse", "refs/aurotrone/pr-merge-outcomes/42")).toBe(f.head);
+      expect(f.git(f.repo, "rev-parse", "refs/max/pr-merge-outcomes/42")).toBe(f.head);
     }
     if (fault === "capture") {
       expect(f.readLocal("merge-output.log").toString()).toContain("retained merge attempt");
@@ -616,7 +616,7 @@ os.execv(${JSON.stringify(realGit)},[${JSON.stringify(realGit)},*args])
 `,
         { mode: 0o700 },
       );
-      const result = f.run("prepare-publish-for-proof", [], { AUROTRONE_PR_GIT: proxy });
+      const result = f.run("prepare-publish-for-proof", [], { MAX_PR_GIT: proxy });
       expect(result.status, result.stdout + result.stderr).not.toBe(0);
       expect(result.stdout + result.stderr).not.toContain("trying GraphQL");
       expect(readFileSync(join(f.root, "push-attempts"), "utf8")).toBe("push\n");
@@ -624,7 +624,7 @@ os.execv(${JSON.stringify(realGit)},[${JSON.stringify(realGit)},*args])
       const observed = f.git(f.repo, "rev-parse", "topic");
       expect(observed).toBe(fault === "permission" ? f.incoming : f.head);
       if (fault === "lost response") {
-        expectExit(f.run("prepare-publish-for-proof", [], { AUROTRONE_PR_GIT: proxy }), 0);
+        expectExit(f.run("prepare-publish-for-proof", [], { MAX_PR_GIT: proxy }), 0);
         expect(readFileSync(join(f.root, "push-attempts"), "utf8")).toBe("push\n");
         expect(f.readLocal("prepare-push-result.env").toString()).toContain("PUSH_PURPOSE=proof\n");
       }
@@ -669,7 +669,7 @@ if(args.includes('graphql') && !fs.existsSync(${JSON.stringify(marker)}) && publ
  if(fault==='review') fs.appendFileSync(${JSON.stringify(f.local("correction-review.json"))},'\\n');
  if(fault==='branch') cp.execFileSync(${JSON.stringify(realGit)},['-C',${JSON.stringify(f.worktree)},'switch','-qc','different-preparation-owner']);
  if(fault==='capture') fs.writeFileSync(${JSON.stringify(f.local("merge-output.log"))},'');
- if(fault==='outcome') git(['update-ref','refs/aurotrone/pr-merge-outcomes/42',${JSON.stringify(f.head)}]);
+ if(fault==='outcome') git(['update-ref','refs/max/pr-merge-outcomes/42',${JSON.stringify(f.head)}]);
  if(fault==='binding' || fault==='lock') {
   record.ref=fault==='binding'?${JSON.stringify(bindingRef)}:${JSON.stringify(lockRef)};
   record.admitted=git(['rev-parse',record.ref]);
@@ -684,14 +684,14 @@ if(args.includes('graphql') && !fs.existsSync(${JSON.stringify(marker)}) && publ
  }
  fs.writeFileSync(${JSON.stringify(marker)},JSON.stringify(record));
 }
-const result=cp.spawnSync(${JSON.stringify(f.env.AUROTRONE_GH_BIN)},args,{stdio:'inherit'});
+const result=cp.spawnSync(${JSON.stringify(f.env.MAX_GH_BIN)},args,{stdio:'inherit'});
 process.exit(result.status??1);
 `,
         { mode: 0o700 },
       );
       const result = f.run("prepare-publish-for-proof", [], {
-        AUROTRONE_GH_BIN: proxy,
-        AUROTRONE_PR_GIT: gitProxy,
+        MAX_GH_BIN: proxy,
+        MAX_PR_GIT: gitProxy,
       });
       expect(result.status, result.stdout + result.stderr).not.toBe(0);
       const trace = JSON.parse(readFileSync(marker, "utf8"));
@@ -710,7 +710,7 @@ process.exit(result.status??1);
         expect(f.git(f.repo, "rev-parse", trace.ref)).toBe(trace.replacement);
       }
       if (fault === "outcome") {
-        expect(f.git(f.repo, "rev-parse", "refs/aurotrone/pr-merge-outcomes/42")).toBe(f.head);
+        expect(f.git(f.repo, "rev-parse", "refs/max/pr-merge-outcomes/42")).toBe(f.head);
       }
       if (fault === "capture") {
         expect(f.readLocal("merge-output.log").length).toBe(0);

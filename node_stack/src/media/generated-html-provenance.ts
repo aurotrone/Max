@@ -1,5 +1,5 @@
 import { lstat } from "node:fs/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { logVerbose } from "../globals.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { isNotFoundPathError } from "../infra/path-guards.js";
@@ -8,9 +8,9 @@ import {
   createSqliteWorkerOperationAdmission,
   type SqliteWorkerOperationAdmission,
 } from "../infra/sqlite-worker-operation-admission.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import type {
   GeneratedHtmlProvenanceOperations,
   GeneratedHtmlProvenanceReadOperations,
@@ -18,10 +18,10 @@ import type {
 } from "./generated-html-provenance.worker-contract.js";
 
 export async function readGeneratedHtmlProvenance(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   command: SqliteWorkerCommand<GeneratedHtmlProvenanceReadOperations>,
 ) {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     command,
     { context, current: true },
@@ -31,13 +31,13 @@ export async function readGeneratedHtmlProvenance(
 }
 
 export async function writeGeneratedHtmlProvenance(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   command: SqliteWorkerCommand<GeneratedHtmlProvenanceOperations>,
 ): Promise<number> {
   const captured = structuredClone(command);
   let admission: SqliteWorkerOperationAdmission | undefined;
   try {
-    return await runAurotroneStateWorkerOperation(context, (scope) => scope.execute(captured), {
+    return await runMaxStateWorkerOperation(context, (scope) => scope.execute(captured), {
       createAdmission: () => {
         admission = createSqliteWorkerOperationAdmission((_request, grant) => {
           context.admission.assertCurrent();
@@ -60,7 +60,7 @@ export async function writeGeneratedHtmlProvenance(
 }
 
 export async function pruneGeneratedHtmlProvenance(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
 ): Promise<void> {
   const reply = await readGeneratedHtmlProvenance(context, {
     type: "generatedHtmlProvenance.list",

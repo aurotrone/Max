@@ -1,7 +1,7 @@
 import type { EventEmitter } from "node:events";
-import { createSubsystemLogger, danger } from "aurotrone/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { createSubsystemLogger, danger } from "max/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/ssrf-runtime";
 import type { GatewayPluginContract } from "../internal/plugin-contract.js";
 
 type DiscordGatewayEventType = "disallowed-intents" | "fatal" | "other" | "reconnect-exhausted";

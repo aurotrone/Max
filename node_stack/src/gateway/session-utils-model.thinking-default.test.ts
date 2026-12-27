@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeEach, describe, expect, it, test, vi } from "vitest";
 import { loadBundledProviderPlugin } from "../../test/helpers/media-generation/bundled-provider-builders.js";
 import {
@@ -14,7 +14,7 @@ import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/con
 import type { SessionEntry } from "../config/sessions.js";
 import type { AgentDefaultsConfig } from "../config/types.agent-defaults.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveProviderPolicySurface } from "../plugins/provider-public-artifacts.js";
 import {
   PREPARED_THINKING_POLICY,
@@ -55,13 +55,13 @@ function runtimeConfig(
   model: string,
   id: string,
   defaults: AgentDefaultsConfig = {},
-): AurotroneConfig {
+): MaxConfig {
   return {
     agents: { defaults: { ...defaults, models: { [model]: { agentRuntime: { id } } } } },
   };
 }
 
-const mainThinking = { cfg: {}, agentId: "main", agentRuntime: "aurotrone" };
+const mainThinking = { cfg: {}, agentId: "main", agentRuntime: "max" };
 function policyEntry(provider: string, resolve: PreparedThinkingPolicy["resolve"] | null) {
   return catalogEntry(provider, "Reasoner", {
     reasoning: true,
@@ -74,8 +74,8 @@ const projectionMustNotRun = async () => {
 };
 
 it.each([
-  ["qwen", "qwen-token-plan", "glm-5", "aurotrone/qwen-token-plan-qwen-3-8-max", "high", "xhigh"],
-  ["zai", "zai", "glm-5.2", "aurotrone/zai-glm-5-3", "off", "max"],
+  ["qwen", "qwen-token-plan", "glm-5", "max/qwen-token-plan-qwen-3-8-max", "high", "xhigh"],
+  ["zai", "zai", "glm-5.2", "max/zai-glm-5-3", "off", "max"],
 ] as const)(
   "projects the named reasoning default for %s without overriding explicit levels",
   async (id, provider, model, modelProfile, automatic, named) => {
@@ -84,7 +84,7 @@ it.each([
     const owner = requireRegisteredProvider(providers, provider);
     const providerPolicySource = { providers: [{ provider: owner }] };
     const row = catalogEntry(provider, model, { api: "openai-completions", reasoning: true });
-    const cfg = runtimeConfig(`${provider}/${model}`, "aurotrone", { modelProfile });
+    const cfg = runtimeConfig(`${provider}/${model}`, "max", { modelProfile });
     const route = {
       cfg,
       agentId: "main",
@@ -99,7 +99,7 @@ it.each([
       provider,
       modelId: model,
       wireModelId: model,
-      runtime: "aurotrone",
+      runtime: "max",
       selectedModel: row,
       policy: owner,
     });
@@ -107,13 +107,13 @@ it.each([
       thinking.resolveThinkingSelectionForModel({
         provider,
         model,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         catalog: [row],
         preparedModelProfile,
         providerPolicySource,
       }),
     ).toMatchObject({ level: named, requestedProfileDefault: true });
-    const project = (config: AurotroneConfig, thinkingLevel?: string) =>
+    const project = (config: MaxConfig, thinkingLevel?: string) =>
       thinkingProjection({
         ...route,
         cfg: config,
@@ -121,7 +121,7 @@ it.each([
         entry: session("route", { thinkingLevel }),
       });
     const config = (defaults: AgentDefaultsConfig) =>
-      runtimeConfig(`${provider}/${model}`, "aurotrone", defaults);
+      runtimeConfig(`${provider}/${model}`, "max", defaults);
     expect(project(config({})).thinkingDefault).toBe(automatic);
     expect(
       project({ agents: { ...cfg.agents, entries: { main: { modelProfile: "auto" } } } })
@@ -148,7 +148,7 @@ it.each([
     expect(
       thinkingProfile({
         ...route,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         catalogResolver: thinking.createThinkingCatalogResolver([row]),
       }).thinkingDefault,
     ).toBe(named);
@@ -172,7 +172,7 @@ it.each([false, true])("keeps configured reasoning=%s on runtime routes", (reaso
     reasoning,
   });
   const projection = thinkingProjection({
-    cfg: runtimeConfig("openai/gpt-5.4", "aurotrone"),
+    cfg: runtimeConfig("openai/gpt-5.4", "max"),
     agentId: "main",
     sessionKey: "agent:main:route",
     provider: "openai",
@@ -180,7 +180,7 @@ it.each([false, true])("keeps configured reasoning=%s on runtime routes", (reaso
     entry: session("route", { thinkingLevel: "high" }),
     modelCatalog: [logicalEntry],
     modelCatalogRouteVariants: [
-      { ...logicalEntry, api: "openai-responses", reasoning: true, nativeRuntime: "aurotrone" },
+      { ...logicalEntry, api: "openai-responses", reasoning: true, nativeRuntime: "max" },
     ],
   });
   const levels = projection.thinkingLevels.map(({ id }) => id);
@@ -420,7 +420,7 @@ describe("resolveGatewaySessionThinkingProjectionInternal", () => {
       supports: ({ modelProvider }) =>
         modelProvider?.api === api && modelProvider.baseUrl === baseUrl
           ? { supported: true }
-          : { supported: false, fallbackRuntime: "aurotrone" },
+          : { supported: false, fallbackRuntime: "max" },
       runAttempt: projectionMustNotRun,
     });
     const cfg = runtimeConfig("route-provider/route-model", "catalog-route", {
@@ -462,7 +462,7 @@ describe("resolveGatewaySessionThinkingProjectionInternal", () => {
   });
 
   it("projects the prepared ACP runtime for a bare key under its resolved owner", () => {
-    const cfg: AurotroneConfig = fixedStoreOwnershipConfig("/tmp/shared.sqlite");
+    const cfg: MaxConfig = fixedStoreOwnershipConfig("/tmp/shared.sqlite");
 
     const projection = thinkingProjection({
       cfg,
@@ -507,7 +507,7 @@ describe("Gateway model identity", () => {
           },
         ];
         const providerConfig = { baseUrl: "https://example.invalid", models };
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           plugins: { enabled: false },
           agents: { entries: { main: {} }, defaults: { model: "custom/selected" } },
           models: { providers: { custom: providerConfig } },
@@ -569,7 +569,7 @@ describe("Gateway model identity", () => {
       }));
       setActivePluginRegistry(registry);
       const selected = `${provider}/${model}`;
-      const cfg = runtimeConfig(selected, "aurotrone", { model: "unrelated/shared-model" });
+      const cfg = runtimeConfig(selected, "max", { model: "unrelated/shared-model" });
       cfg.agents = { ...cfg.agents, entries: { main: {} } };
       setRuntimeConfigSnapshot(cfg);
       const key = "agent:main:identity";
@@ -583,7 +583,7 @@ describe("Gateway model identity", () => {
       for (const lightweightListRow of [false, true]) {
         expect(sessionRow({ ...source, agentId: "main", lightweightListRow })).toMatchObject({
           ...expected,
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
         });
       }
       expect(
@@ -593,13 +593,13 @@ describe("Gateway model identity", () => {
           preparedAcpMeta: null,
           targetAgentId: "main",
         }).resolved,
-      ).toMatchObject({ ...expected, agentRuntime: { id: "aurotrone" } });
+      ).toMatchObject({ ...expected, agentRuntime: { id: "max" } });
       const listed = await listSessionFixture({
         ...source,
         opts: { agentId: "main", search: `${expectedProvider}/shared-model` },
       });
       expect(listed.sessions).toMatchObject([{ key, ...expected }]);
-      const defaultConfig: AurotroneConfig = {
+      const defaultConfig: MaxConfig = {
         ...cfg,
         agents: { ...cfg.agents, defaults: { ...cfg.agents?.defaults, model: selected } },
       };

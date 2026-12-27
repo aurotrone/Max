@@ -44,7 +44,7 @@ function fixture(command: CommandFixture) {
     GIT_CONFIG_PARAMETERS:
       "'core.hooksPath=/dev/null' 'commit.gpgSign=false' 'gc.auto=0' 'maintenance.auto=false'",
     GH_REPO: "https://github.com/fixture/repo",
-    AUROTRONE_GH_BIN: join(bin, "gh"),
+    MAX_GH_BIN: join(bin, "gh"),
     ORPHAN_FIXTURE_STATE: stateFile,
   };
   const git = (...args: string[]) => {
@@ -73,8 +73,8 @@ function fixture(command: CommandFixture) {
   git("remote", "add", "origin", "https://github.com/fixture/repo.git");
   git("update-ref", "refs/remotes/origin/main", landed);
   git("branch", "pr-43", head);
-  const outcomeRef = "refs/aurotrone/pr-merge-outcomes/42";
-  const bindingRef = "refs/aurotrone/pr-workflow-bindings/42";
+  const outcomeRef = "refs/max/pr-merge-outcomes/42";
+  const bindingRef = "refs/max/pr-workflow-bindings/42";
   git("update-ref", bindingRef, base);
   const record = {
     version: 1,
@@ -267,7 +267,7 @@ child.on("close",code=>process.exit(code ?? 1));
 `,
       { mode: 0o755 },
     );
-    const result = await f.run([], { AUROTRONE_PR_GIT: shim });
+    const result = await f.run([], { MAX_PR_GIT: shim });
     expect(result.status, result.output).not.toBe(0);
     expect(result.output).toContain("Orphan-ref outcome is uncertain; inspect the selected refs");
     expect(result.output).not.toContain("Preserving orphan refs");
@@ -370,7 +370,7 @@ fs.writeFileSync(file,fs.readFileSync(file,"utf8").replace(/^pick /m,"edit "));
               : fault === "linked-configuration"
                 ? `git("-C", ${JSON.stringify(other)}, "config", "--worktree", "branch.temp/pr-42.description", "new owner");`
                 : fault === "operation"
-                  ? `git("update-ref", "refs/aurotrone/pr-operation-locks/42", ${JSON.stringify(f.base)});`
+                  ? `git("update-ref", "refs/max/pr-operation-locks/42", ${JSON.stringify(f.base)});`
                   : `fs.mkdirSync(${JSON.stringify(join(f.repo, ".worktrees/pr-42"))}, {recursive:true});`;
     writeFileSync(
       join(hooks, "reference-transaction"),
@@ -522,7 +522,7 @@ if(process.argv[2] === "prepared" && input.includes(" refs/heads/pr-42\\n")) {
           nativeHead: f.head,
           nativeTree: f.git("rev-parse", `${f.head}^{tree}`),
           nativeIdentity: "1:2",
-          binding: { ref: "refs/aurotrone/pr-workflow-bindings/42", oid: f.base },
+          binding: { ref: "refs/max/pr-workflow-bindings/42", oid: f.base },
           localRefs: { "pr-42": f.head, "pr-42-prep": f.head, "temp/pr-42": f.base },
           remote: {
             head: f.head,
@@ -566,7 +566,7 @@ if(process.argv[2] === "prepared" && input.includes(" refs/heads/pr-42\\n")) {
   it("refuses an indeterminate operation lock without changing it, even in dry-run", async ({
     f,
   }) => {
-    const lock = "refs/aurotrone/pr-operation-locks/42";
+    const lock = "refs/max/pr-operation-locks/42";
     f.git("update-ref", lock, f.base);
     const before = f.refs();
     for (const extra of [["--dry-run"], []]) {
@@ -590,7 +590,7 @@ if(process.argv[2] === "prepared" && input.includes(" refs/heads/pr-42\\n")) {
       file,
       `version=3\nstate=active\npgid=${ps("pgid=")}\nsupervisor_pid=${process.pid}\nsupervisor_birth=${ps("lstart=")}\ntoken=11111111-1111-4111-8111-111111111111\n`,
     );
-    f.git("update-ref", "refs/aurotrone/pr-operation-locks/42", f.git("hash-object", "-w", file));
+    f.git("update-ref", "refs/max/pr-operation-locks/42", f.git("hash-object", "-w", file));
     const before = f.refs();
     const result = await f.run();
     expect(result.status, result.output).not.toBe(0);
@@ -598,13 +598,13 @@ if(process.argv[2] === "prepared" && input.includes(" refs/heads/pr-42\\n")) {
   });
 
   it("refuses a dangling symbolic operation lock in dry-run", async ({ f }) => {
-    const ref = "refs/aurotrone/pr-operation-locks/42";
-    f.git("symbolic-ref", ref, "refs/aurotrone/missing-lock");
+    const ref = "refs/max/pr-operation-locks/42";
+    f.git("symbolic-ref", ref, "refs/max/missing-lock");
     const before = f.refs();
     const result = await f.run(["--dry-run"]);
     expect(result.status, result.output).not.toBe(0);
     expect(result.output).toContain("symbolic or unreadable ref");
-    expect(f.git("symbolic-ref", ref)).toBe("refs/aurotrone/missing-lock");
+    expect(f.git("symbolic-ref", ref)).toBe("refs/max/missing-lock");
     expect(f.refs()).toBe(before);
   });
 
@@ -621,7 +621,7 @@ exec git "$@"
       { mode: 0o755 },
     );
     const result = await f.run([], {
-      AUROTRONE_PR_GIT: shim,
+      MAX_PR_GIT: shim,
       ORPHAN_FIXTURE_REPO: f.repo,
       ORPHAN_FIXTURE_HEAD: f.head,
     });

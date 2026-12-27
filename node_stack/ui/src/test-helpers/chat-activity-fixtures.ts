@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { projectAgentHistoryActivity } from "../../../src/infra/agent-activity-events.js";
 import {
   nestedToolActivityContent,
@@ -7,14 +7,14 @@ import {
 
 export function prepareChatHistoryFixture(messages: Record<string, unknown>[]) {
   const entries = messages.map((message, index) => {
-    const metadata = asOptionalRecord(message["__aurotrone"]);
+    const metadata = asOptionalRecord(message["__max"]);
     const messageId = message.messageId ?? metadata?.id ?? `fixture-message-${index}`;
     if (typeof messageId !== "string") {
       throw new Error("History fixture message ID must be a string");
     }
     return {
       messageId,
-      message: { ...message, __aurotrone: { ...metadata, id: messageId } },
+      message: { ...message, __max: { ...metadata, id: messageId } },
     };
   });
   return {

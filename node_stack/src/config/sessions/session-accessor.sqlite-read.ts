@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { parseDateFirstTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { parseDateFirstTimestampMs } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   BACKGROUND_RESULT_PLACEMENT_CUSTOM_TYPE,
   isPendingBackgroundResultMessage,
@@ -17,11 +17,11 @@ import {
   assertTransactionUsable,
   runSqliteReadSnapshotSync,
 } from "../../infra/sqlite-transaction.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
 import {
-  openAurotroneAgentDatabase,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import type {
   LatestTranscriptAssistantText,
   SessionTranscriptReadScope,
@@ -88,7 +88,7 @@ export type SqliteTranscriptStorageRow = SqliteTranscriptSnapshotRow & {
 };
 
 export function createTranscriptIdentityReader(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
 ) {
   const actor = readSessionActorTransactionState(database, { sessionId });
@@ -150,7 +150,7 @@ export function createTranscriptIdentityReader(
 }
 
 export function readTranscriptIdentityByEventId(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   eventId: string,
 ): { eventId: string; parentId: string | null; seq: number } | undefined {
@@ -166,7 +166,7 @@ export function loadTranscriptReadSnapshotSync(
   options: { readOnly?: boolean; resolvedScope?: ResolvedTranscriptReadScope } = {},
 ): SessionTranscriptReadSnapshot {
   const resolved = options.resolvedScope ?? resolveSqliteTranscriptReadScope(scope);
-  const read = (database: Pick<AurotroneAgentDatabase, "db" | "path">) =>
+  const read = (database: Pick<MaxAgentDatabase, "db" | "path">) =>
     runSqliteReadSnapshotSync(
       database.db,
       () => {
@@ -183,9 +183,9 @@ export function loadTranscriptReadSnapshotSync(
     );
   const databaseOptions = toDatabaseOptions(resolved);
   if (!options.readOnly) {
-    return read(openAurotroneAgentDatabase(databaseOptions));
+    return read(openMaxAgentDatabase(databaseOptions));
   }
-  const result = withAurotroneAgentDatabaseReadOnly(read, databaseOptions);
+  const result = withMaxAgentDatabaseReadOnly(read, databaseOptions);
   if (!result.found) {
     throw new SessionTranscriptStorageUnavailableError(result.reason);
   }
@@ -197,7 +197,7 @@ export function inspectTranscriptEventsSync(scope: SessionTranscriptReadScope): 
   snapshot: SessionStateDeleteSnapshot;
 } {
   const resolved = resolveSqliteTranscriptReadScope(scope);
-  const result = withAurotroneAgentDatabaseReadOnly(
+  const result = withMaxAgentDatabaseReadOnly(
     (database) =>
       runSqliteReadSnapshotSync(
         database.db,
@@ -224,7 +224,7 @@ export function validatePreparedAssistantAppendSync(
   admittedUserId?: string,
 ): number | null | undefined {
   const resolved = resolveSqliteTranscriptReadScope(scope);
-  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
+  const database = openMaxAgentDatabase(toDatabaseOptions(resolved));
   const questionAnswers = captureSessionTranscriptQuestionAnswers(
     database,
     resolved.sessionId,
@@ -251,7 +251,7 @@ export function validatePreparedAssistantAppendSync(
 
 export function loadTranscriptHeaderSync(scope: SessionTranscriptReadScope): unknown {
   const resolved = resolveSqliteTranscriptReadScope(scope);
-  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
+  const database = openMaxAgentDatabase(toDatabaseOptions(resolved));
   return readTranscriptHeaderFromDatabase(database, resolved.sessionId);
 }
 
@@ -260,14 +260,14 @@ export function readTranscriptEventAtSeqSync(
   seq: number,
 ): SessionTranscriptEventRow | undefined {
   const resolved = resolveSqliteTranscriptReadScope(scope);
-  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
+  const database = openMaxAgentDatabase(toDatabaseOptions(resolved));
   return readHotSessionTranscriptSnapshot(database, resolved.sessionId, "checkpoint", () => {
     return readTranscriptEventAtSeqInTransaction(database, resolved.sessionId, seq);
   });
 }
 
 export function prepareTranscriptEventReadQuery(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   options: Omit<TranscriptEventReadOptions, "projection"> = {},
 ) {
@@ -284,7 +284,7 @@ export function prepareTranscriptEventReadQuery(
 }
 
 export function loadTranscriptEventsFromDatabase(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   options: TranscriptEventReadOptions = {},
 ): TranscriptEvent[] {
@@ -292,7 +292,7 @@ export function loadTranscriptEventsFromDatabase(
 }
 
 function readTranscriptEventsFromDatabase<T>(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   consume: (events: Iterable<TranscriptEvent>) => T,
   options: TranscriptEventReadOptions = {},
@@ -329,7 +329,7 @@ function readTranscriptEventsFromDatabase<T>(
 }
 
 export function readTranscriptSnapshot(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
 ): { events: TranscriptEvent[]; digest: SqliteTranscriptSnapshotDigest } {
   const events: TranscriptEvent[] = [];
@@ -340,7 +340,7 @@ export function readTranscriptSnapshot(
 }
 
 export function readTranscriptEventRows(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   afterSeq?: number,
 ): SqliteTranscriptSnapshotRow[] {
@@ -350,7 +350,7 @@ export function readTranscriptEventRows(
 }
 
 function visitTranscriptEventRows(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   visit: (row: SqliteTranscriptSnapshotRow) => void,
   afterSeq?: number,
@@ -379,7 +379,7 @@ export type SqliteTranscriptSnapshotDigest = {
 const emptyTranscriptSnapshotDigest: SqliteTranscriptSnapshotDigest = {
   count: 0,
   lastSeq: null,
-  sha256: createHash("sha256").update("aurotrone-transcript-snapshot-v1").digest("hex"),
+  sha256: createHash("sha256").update("max-transcript-snapshot-v1").digest("hex"),
 };
 
 export function createEmptySqliteTranscriptSnapshotDigest(): SqliteTranscriptSnapshotDigest {
@@ -400,7 +400,7 @@ export function appendSqliteTranscriptSnapshotDigestRow(
 }
 
 export function readTranscriptEventRowsDigest(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   visit?: (row: SqliteTranscriptSnapshotRow) => void,
 ): SqliteTranscriptSnapshotDigest {
@@ -413,7 +413,7 @@ export function readTranscriptEventRowsDigest(
 }
 
 export function extendSqliteTranscriptDigest(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   previous: SqliteTranscriptSnapshotDigest,
 ): SqliteTranscriptSnapshotDigest {
@@ -430,7 +430,7 @@ export function extendSqliteTranscriptDigest(
 }
 
 export function assertSqliteTranscriptDigestUnchanged(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
   expected: SqliteTranscriptSnapshotDigest,
 ): void {
@@ -440,7 +440,7 @@ export function assertSqliteTranscriptDigestUnchanged(
 }
 
 export function isSqliteTranscriptDigestUnchanged(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   expected: SqliteTranscriptSnapshotDigest,
 ): boolean {
@@ -453,7 +453,7 @@ export function isSqliteTranscriptDigestUnchanged(
 }
 
 export function readTranscriptStorageRowsDigest(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
   visit?: (row: SqliteTranscriptStorageRow) => void,
 ): SqliteTranscriptSnapshotDigest {
@@ -482,7 +482,7 @@ export function readTranscriptStorageRowsDigest(
 }
 
 export function readTranscriptStorageRows(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
 ): SqliteTranscriptStorageRow[] {
   return readHotSessionTranscriptSnapshot(database, sessionId, "storage rows", () => {
@@ -504,7 +504,7 @@ export function readTranscriptStorageRows(
 
 export function readTranscriptStatsSync(scope: SessionTranscriptReadScope): SessionTranscriptStats {
   const resolved = resolveSqliteTranscriptReadScope(scope);
-  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
+  const database = openMaxAgentDatabase(toDatabaseOptions(resolved));
   return readTranscriptStatsFromDatabase(database, resolved.sessionId);
 }
 
@@ -512,12 +512,12 @@ export function loadLatestAssistantText(
   scope: SessionTranscriptReadScope,
 ): LatestTranscriptAssistantText | undefined {
   const resolved = resolveSqliteTranscriptReadScope(scope);
-  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
+  const database = openMaxAgentDatabase(toDatabaseOptions(resolved));
   return readLatestAssistantTextFromDatabase(database, resolved);
 }
 
 export function findTranscriptEventInDatabase(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   match: (event: TranscriptEvent) => boolean,
   navigationMatch?: (event: TranscriptEvent) => boolean,
@@ -575,7 +575,7 @@ export function findTranscriptEventInDatabase(
 }
 
 export function findAssistantTranscriptEventInDatabase(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
   idempotencyKey?: string,
   afterSeq?: number,

@@ -6,16 +6,16 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { cleanupBrowserSessionsForLifecycleEnd } from "../../browser-lifecycle-cleanup.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/io.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { ensureContextEnginesInitialized } from "../../context-engine/init.js";
 import { resolveContextEngine } from "../../context-engine/registry.js";
 import type { ContextEngine } from "../../context-engine/types.js";
 import { callGateway } from "../../gateway/call.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { finalizeAgentToolAvailability } from "../agent-tool-availability.js";
-import { createAurotroneToolsAsync } from "../aurotrone-tools.js";
+import { createMaxToolsAsync } from "../max-tools.js";
 import { loadAgentRuntimePluginRegistryHandle } from "../runtime-plugins.js";
 import { configureMockSubagentRegistryPersistence } from "../subagent-test-fixtures.test-helpers.js";
 import {
@@ -50,7 +50,7 @@ vi.mock("../subagents/announce/subagent-announce.js", { spy: true });
 vi.mock("../subagents/announce/subagent-announce.requester-settle-wake.js", { spy: true });
 vi.mock("../subagents/registry/subagent-registry-persistence.js", { spy: true });
 
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   session: { mainKey: "main", scope: "per-sender" },
   tools: { swarm: true },
   agents: {
@@ -93,8 +93,8 @@ afterEach(async () => {
     consumeSwarmStructuredOutput(runId);
   }
   collectorRunIds.clear();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   clearRuntimeConfigSnapshot();
   tempDirs.cleanup();
   vi.unstubAllEnvs();
@@ -105,7 +105,7 @@ it("spawns text and structured collectors with explicit collection guidance and 
   await resetSubagentRegistryForTests({ persist: false });
   const settleRootWork = observeRootWork();
   const waitsStarted = createDeferred();
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-swarm-tools-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-swarm-tools-"));
   setRuntimeConfigSnapshot(config);
   const publicToGateway = new Map<string, string>();
   const resultTextByRun = new Map<string, string>();
@@ -127,7 +127,7 @@ it("spawns text and structured collectors with explicit collection guidance and 
     collectorRunIds.add(publicRunId);
     collectorRunIds.add(gatewayRunId);
     const structuredOutput = (
-      await createAurotroneToolsAsync({
+      await createMaxToolsAsync({
         agentSessionKey: String(params.sessionKey),
         runId: publicRunId,
         config,

@@ -34,7 +34,7 @@ const receiptSchema = z
   .strict();
 type Receipt = z.infer<typeof receiptSchema> & { commit: string };
 const receiptRef = (record: ManagedWorktreeRecord) =>
-  "refs/aurotrone/restores/exact-v1/" + record.id;
+  "refs/max/restores/exact-v1/" + record.id;
 const binding = (record: ManagedWorktreeRecord) =>
   createHash("sha256")
     .update(
@@ -157,15 +157,15 @@ async function createReceipt(
   });
   const commit = await requireGit(
     record.repoRoot,
-    ["commit-tree", tree, "-p", snapshot, "-m", "Aurotrone exact restore v1"],
+    ["commit-tree", tree, "-p", snapshot, "-m", "Max exact restore v1"],
     {
       ...options,
       env: {
         ...options?.env,
-        GIT_AUTHOR_NAME: "Aurotrone",
-        GIT_AUTHOR_EMAIL: "aurotrone@localhost",
-        GIT_COMMITTER_NAME: "Aurotrone",
-        GIT_COMMITTER_EMAIL: "aurotrone@localhost",
+        GIT_AUTHOR_NAME: "Max",
+        GIT_AUTHOR_EMAIL: "max@localhost",
+        GIT_COMMITTER_NAME: "Max",
+        GIT_COMMITTER_EMAIL: "max@localhost",
       },
     },
   );
@@ -277,7 +277,7 @@ export async function restoreExactSnapshotFallback<T>(params: {
     await params.add(assertCurrent);
   }
   return await withExactSnapshotRestore(record, metadata, options, assertCurrent, async () => {
-    const temporaryRoot = path.join(record.path, ".aurotrone-restore-" + receipt.nonce);
+    const temporaryRoot = path.join(record.path, ".max-restore-" + receipt.nonce);
     if (
       metadata.files.some(
         (entry) =>

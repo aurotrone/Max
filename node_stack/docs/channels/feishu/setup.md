@@ -7,20 +7,20 @@ title: "Feishu setup"
 sidebarTitle: "Setup"
 ---
 
-Run the channel setup wizard, then understand how Aurotrone durably accepts inbound Feishu events.
+Run the channel setup wizard, then understand how Max durably accepts inbound Feishu events.
 
 ## Quick start
 
 <Note>
-Requires Aurotrone 2026.5.29 or above. Run `aurotrone --version` to check. Upgrade with `aurotrone update`.
+Requires Max 2026.5.29 or above. Run `max --version` to check. Upgrade with `max update`.
 </Note>
 
 <Steps>
   <Step title="Run the channel setup wizard">
   ```bash
-  aurotrone channels login --channel feishu
+  max channels login --channel feishu
   ```
-  This installs the `@aurotrone/feishu` plugin if it is missing, then walks through setup:
+  This installs the `@max/feishu` plugin if it is missing, then walks through setup:
 
 - **Manual setup**: paste an App ID and App Secret from Feishu Open Platform (`https://open.feishu.cn`) or Lark Developer (`https://open.larksuite.com`).
 - **QR setup**: scan a QR code in the Feishu app to create a bot automatically. This flow locks DMs to your own account (`dmPolicy: "allowlist"` with your `open_id`).
@@ -32,7 +32,7 @@ The wizard also asks for the API domain (Feishu vs Lark) and the group policy. I
   <a id="after-setup-completes%2C-restart-the-gateway-to-apply-the-changes" />
   Config changes follow [hot reload](/gateway/configuration/hot-reload). Check that Feishu is ready:
   ```bash
-  aurotrone channels status --probe
+  max channels status --probe
   ```
   Start the Gateway if it is offline.
   </Step>
@@ -40,11 +40,11 @@ The wizard also asks for the API domain (Feishu vs Lark) and the group policy. I
 
 ## Inbound durability
 
-Aurotrone durably queues authenticated `im.message.receive_v1` and `drive.notice.comment_add_v1` envelopes before agent dispatch. In webhook mode, the durable `200` carries `x-aurotrone-delivery-accepted: durable`; verification challenges, non-durable event types, and error responses omit the marker, so reverse proxies can require it to distinguish durable acceptance from a generic `200`. Pending or retryable events survive a Gateway restart, remain serialized per chat or document, and use Feishu's event ID to suppress duplicate queue entries while the active or retained completion record exists.
+Max durably queues authenticated `im.message.receive_v1` and `drive.notice.comment_add_v1` envelopes before agent dispatch. In webhook mode, the durable `200` carries `x-max-delivery-accepted: durable`; verification challenges, non-durable event types, and error responses omit the marker, so reverse proxies can require it to distinguish durable acceptance from a generic `200`. Pending or retryable events survive a Gateway restart, remain serialized per chat or document, and use Feishu's event ID to suppress duplicate queue entries while the active or retained completion record exists.
 
-If a WebSocket event cannot be persisted after bounded retries, Aurotrone closes that socket and forces a fresh authenticated connection instead of continuing past an uncommitted turn. Other Feishu event types, including reactions and VC meeting invitations, use their normal event paths and do not receive this durable-queue guarantee.
+If a WebSocket event cannot be persisted after bounded retries, Max closes that socket and forces a fresh authenticated connection instead of continuing past an uncommitted turn. Other Feishu event types, including reactions and VC meeting invitations, use their normal event paths and do not receive this durable-queue guarantee.
 
-When a Feishu account stops, Aurotrone closes admission for message, menu, card, meeting, and reaction handlers and waits for accepted handlers and replay-guard writes to settle before releasing account resources. The five-minute per-chat queue limit releases the ordering slot; it does not cancel the original handler or let account cleanup finish while that handler is still running.
+When a Feishu account stops, Max closes admission for message, menu, card, meeting, and reaction handlers and waits for accepted handlers and replay-guard writes to settle before releasing account resources. The five-minute per-chat queue limit releases the ordering slot; it does not cancel the original handler or let account cleanup finish while that handler is still running.
 
 ## Webhook delivery window
 

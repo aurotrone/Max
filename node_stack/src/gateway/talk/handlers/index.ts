@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -22,7 +22,7 @@ import type {
   TalkProviderConfig,
   TalkRealtimeConfig,
 } from "../../../config/types.gateway.js";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfig } from "../../../config/types.js";
 import type { RealtimeVoicePublicClientHints } from "../../../plugins/provider-policy-surface.js";
 import {
   assertSecretOwnerAvailable,
@@ -91,8 +91,8 @@ function resolveTalkSpeed(params: TalkSpeakParams): number | undefined {
 
 async function resolveTalkResponseFromConfig(params: {
   includeSecrets: boolean;
-  sourceConfig: AurotroneConfig;
-  runtimeConfig: AurotroneConfig;
+  sourceConfig: MaxConfig;
+  runtimeConfig: MaxConfig;
 }): Promise<
   { talk: TalkConfigResponse; realtimeClientHints?: RealtimeVoicePublicClientHints } | undefined
 > {

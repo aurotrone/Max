@@ -1,12 +1,12 @@
 ---
-summary: "macOS app flow for controlling a remote Aurotrone Gateway"
+summary: "macOS app flow for controlling a remote Max Gateway"
 read_when:
   - Setting up or debugging remote mac control
   - Signing in to a Gateway from the Mac app or opening it from a website
 title: "Remote control"
 ---
 
-The macOS app can control an Aurotrone Gateway running on another host. It connects directly to trusted Gateway URLs, or through an SSH tunnel when the remote Gateway is loopback-only.
+The macOS app can control an Max Gateway running on another host. It connects directly to trusted Gateway URLs, or through an SSH tunnel when the remote Gateway is loopback-only.
 
 ## Connect with your browser
 
@@ -22,7 +22,7 @@ capabilities and Talk Mode.
 3. Click **Connect**. For a Gateway protected by Cloudflare Access, finish
    sign-in in your default browser, and check which account it shows. If the
    browser does not appear, choose **Open browser**.
-4. Return to Aurotrone. The Gateway's dashboard opens with your account name in
+4. Return to Max. The Gateway's dashboard opens with your account name in
    the sidebar footer. Open more windows from **File → New Gateway Window…**.
 
 Browser sign-in supports Cloudflare Access only. For a shared token or password,
@@ -54,14 +54,14 @@ In the browser dashboard, open **Get the apps** from the account menu and choose
 and click **Connect**. Websites can use the same link:
 
 ```text
-aurotrone://gateway/add?url=https%3A%2F%2Fgateway.example.com%2Foperator%2F&name=Research
+max://gateway/add?url=https%3A%2F%2Fgateway.example.com%2Foperator%2F&name=Research
 ```
 
 `url` (required) is the percent-encoded HTTPS Gateway base URL, with its port and
 base path when needed. `name` is an optional label. The address cannot contain
 credentials, a query, or a fragment, and the link does not authorize access.
 
-`aurotrone://gateway?host=…` sets up the primary Gateway instead.
+`max://gateway?host=…` sets up the primary Gateway instead.
 
 ## Modes
 
@@ -94,7 +94,7 @@ The app's node includes everything this Mac needs; no CLI is required here. An a
 
 In **Connection… → Connection**, with **Remote** selected, turn on **Also run a
 Gateway on this Mac**. **This Mac** then appears in the Gateways menu, the
-dashboard Gateway picker, and `aurotrone-mac gateway list`. It cannot become the
+dashboard Gateway picker, and `max-mac gateway list`. It cannot become the
 primary from there. The menu bar status, node capabilities, and Talk Mode keep
 following the remote Gateway. Pausing stops local hosting.
 
@@ -103,38 +103,38 @@ tunnel's port, the app changes the local port once and reports it; the remote
 connection keeps its ports. If another process uses the port, resolve the conflict
 shown.
 
-The `aurotrone` CLI keeps targeting the remote primary. To reach the local
+The `max` CLI keeps targeting the remote primary. To reach the local
 Gateway, use its own credentials and the port shown in Connection (`wss://` if
 local TLS is enabled):
 
 ```bash
-AUROTRONE_GATEWAY_URL=ws://127.0.0.1:18789 \
-AUROTRONE_GATEWAY_TOKEN="<local-gateway-token>" \
-aurotrone health
+MAX_GATEWAY_URL=ws://127.0.0.1:18789 \
+MAX_GATEWAY_TOKEN="<local-gateway-token>" \
+max health
 ```
 
 ## Prereqs on the remote host
 
-1. Install the Aurotrone CLI with `npm install -g aurotrone@latest --allow-scripts=aurotrone` (omit `--allow-scripts=aurotrone` on npm 11.15 and earlier).
-2. Put `aurotrone` on PATH for non-interactive shells (symlink into `/usr/local/bin` or `/opt/homebrew/bin` if needed).
+1. Install the Max CLI with `npm install -g max@latest --allow-scripts=max` (omit `--allow-scripts=max` on npm 11.15 and earlier).
+2. Put `max` on PATH for non-interactive shells (symlink into `/usr/local/bin` or `/opt/homebrew/bin` if needed).
 3. For SSH transport: set up key-based SSH auth. Tailscale IPs are recommended off-LAN.
 
 ## macOS app setup
 
-Use `aurotrone-mac` to inspect or change the running app's connections from
+Use `max-mac` to inspect or change the running app's connections from
 Terminal or over SSH. If it is not on your `PATH`, run
-`/Applications/Aurotrone.app/Contents/MacOS/aurotrone-mac`.
+`/Applications/Max.app/Contents/MacOS/max-mac`.
 
 ```bash
-aurotrone-mac status --json
-aurotrone-mac primary show
-aurotrone-mac gateway list
+max-mac status --json
+max-mac primary show
+max-mac gateway list
 ```
 
 Configure the primary Gateway over SSH:
 
 ```bash
-aurotrone-mac primary set \
+max-mac primary set \
   --ssh-target user@gateway-host \
   --local-port 18789 \
   --remote-port 18789 \
@@ -154,7 +154,7 @@ the alias's trust policy. Use `primary set --local` for a Gateway on this Mac, o
 For a Gateway protected by Cloudflare Access:
 
 ```bash
-aurotrone-mac gateway add Research \
+max-mac gateway add Research \
   --url https://gateway.example.com/operator/ \
   --browser
 ```
@@ -168,8 +168,8 @@ For a shared token or password, replace `--browser` with
 Gateway is still saved and the command exits with `0`, reporting `disconnected`.
 
 ```bash
-aurotrone-mac gateway reconnect Research
-aurotrone-mac gateway remove Research --yes
+max-mac gateway reconnect Research
+max-mac gateway remove Research --yes
 ```
 
 Pass a Gateway ID or a unique name. Reconnect renews browser sign-in. Remove
@@ -191,15 +191,15 @@ as a saved Gateway.
 - **Exit codes:** `0` success, `1` usage error, `2` app unreachable, `3` operation
   failed. With `--json`, failures print
   `{ "ok": false, "error": { "code": "…", "message": "…" } }` to stderr.
-- **Profiles:** `--profile <name>` wins over `AUROTRONE_PROFILE`. Use
+- **Profiles:** `--profile <name>` wins over `MAX_PROFILE`. Use
   `--profile default` to override a named environment profile.
 - **App launch:** the CLI starts the app when needed. `--no-launch` requires it to
   be running already.
 - **Timeouts:** `--timeout <ms>` defaults to 15 seconds, or 310 seconds for
   `gateway add` and `gateway reconnect`.
-- **Control socket:** `~/.aurotrone/mac-control.sock`, or
-  `~/.aurotrone-<name>/mac-control.sock` for a named profile. `AUROTRONE_STATE_DIR`
-  and `AUROTRONE_CONFIG_PATH` do not move it.
+- **Control socket:** `~/.max/mac-control.sock`, or
+  `~/.max-<name>/mac-control.sock` for a named profile. `MAX_STATE_DIR`
+  and `MAX_CONFIG_PATH` do not move it.
 
 ### Offline preconfiguration
 
@@ -208,7 +208,7 @@ marks onboarding complete. It cannot manage saved Gateways or a running app; use
 `primary set` for that.
 
 ```bash
-aurotrone-mac configure-remote \
+max-mac configure-remote \
   --ssh-target user@gateway-host \
   --local-port 18789 \
   --remote-port 18789 \
@@ -222,15 +222,15 @@ secret can come from standard input. Ports default to `18789`. Its `--token` and
 arguments.
 
 `connect`, `wizard`, and `configure-remote` use the config from
-`AUROTRONE_CONFIG_PATH`, then `$AUROTRONE_STATE_DIR/aurotrone.json`, then the
+`MAX_CONFIG_PATH`, then `$MAX_STATE_DIR/max.json`, then the
 selected profile. App defaults always follow the profile:
-`ai.aurotrone.mac.profile.<name>`, or `ai.aurotrone.mac` and `ai.aurotrone.mac.debug`
+`ai.max.mac.profile.<name>`, or `ai.max.mac` and `ai.max.mac.debug`
 for the default profile.
 
 ### Configure in the app
 
 1. Choose **Connection…** from the menu bar and select the **Connection** tab.
-2. Under **Aurotrone runs**, pick **Remote (another host)**, or choose **Change connection…**. A **Nearby Gateways** row opens the same editor but does not fill in any details.
+2. Under **Max runs**, pick **Remote (another host)**, or choose **Change connection…**. A **Nearby Gateways** row opens the same editor but does not fill in any details.
 3. Enter details from the Gateway owner through a source you trust:
    - **Gateway address or setup code**: paste a URL, such as `wss://gateway.example.ts.net`, or a setup code. Local/LAN `ws://` URLs are supported.
    - **SSH tunnel**: enter **SSH target** as `user@host` (optional `:port`) and **Gateway port on the remote host**. **SSH details** has **Identity file**, **Project root**, and **CLI path**.
@@ -239,7 +239,7 @@ for the default profile.
 
 A setup code supplies its address and any TLS certificate pin, but this editor does not use its one-time bootstrap token. If a code lacks the pin for a self-signed certificate, ask the owner for a new code, use a trusted HTTPS endpoint such as Tailscale Serve, or use SSH.
 
-`AUROTRONE_GATEWAY_TOKEN` or `AUROTRONE_GATEWAY_PASSWORD` in the app's environment overrides the form, so update them before connecting to a different Gateway. `gateway.remote.token` and `gateway.remote.password` [SecretRefs](/gateway/secrets/secretref-contract) are read on this Mac; if the Dashboard can't read them, unlock your vault and choose **Reload**.
+`MAX_GATEWAY_TOKEN` or `MAX_GATEWAY_PASSWORD` in the app's environment overrides the form, so update them before connecting to a different Gateway. `gateway.remote.token` and `gateway.remote.password` [SecretRefs](/gateway/secrets/secretref-contract) are read on this Mac; if the Dashboard can't read them, unlock your vault and choose **Reload**.
 
 With a direct connection, approve new nodes in the approval panel.
 
@@ -264,13 +264,13 @@ The remote host needs its own macOS approvals (Automation, Accessibility, Screen
 ## Security notes
 
 - Prefer loopback binds on the remote host, reached through SSH, Tailscale Serve, or a trusted Tailnet/LAN URL. For a non-loopback bind, require a token, a password, or `gateway.auth.mode: "trusted-proxy"`.
-- For `wss://`, the app pins the certificate on first use if macOS trusts it. It accepts a replacement certificate automatically when macOS trusts it for the same host and port, including through administrator-installed roots. An untrusted, expired, or wrong-host replacement is rejected; declined renewals are logged under subsystem `ai.aurotrone`, category `gateway.tls-repair`.
+- For `wss://`, the app pins the certificate on first use if macOS trusts it. It accepts a replacement certificate automatically when macOS trusts it for the same host and port, including through administrator-installed roots. An untrusted, expired, or wrong-host replacement is rejected; declined renewals are logged under subsystem `ai.max`, category `gateway.tls-repair`.
 - Set `gateway.remote.tlsFingerprint` for a fixed pin, which never renews automatically. A self-signed endpoint needs a configured pin or explicit trust.
 - See [Security](/gateway/security) and [Tailscale](/gateway/tailscale).
 
 ## WhatsApp login flow (remote)
 
-Run `aurotrone channels login --channel whatsapp --verbose` **on the remote host** and scan the QR with your phone. Run it again if auth expires.
+Run `max channels login --channel whatsapp --verbose` **on the remote host** and scan the QR with your phone. Run it again if auth expires.
 
 ## Troubleshooting
 
@@ -278,8 +278,8 @@ The Dashboard error page shows the attempted address. Check the host, port, and 
 
 | Symptom                                          | Cause / fix                                                                                                                                                                                                              |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `exit 127` / not found                           | `aurotrone` is not on PATH for non-login shells. Add it to `/etc/paths` or your shell rc, or symlink it into `/usr/local/bin`/`/opt/homebrew/bin`.                                                                        |
-| Health check failed                              | Check SSH reachability, PATH, and that WhatsApp is logged in (`aurotrone status --json`).                                                                                                                                 |
+| `exit 127` / not found                           | `max` is not on PATH for non-login shells. Add it to `/etc/paths` or your shell rc, or symlink it into `/usr/local/bin`/`/opt/homebrew/bin`.                                                                        |
+| Health check failed                              | Check SSH reachability, PATH, and that WhatsApp is logged in (`max status --json`).                                                                                                                                 |
 | WebChat stuck                                    | Confirm the Gateway is running on the remote host and the forwarded port matches the Gateway port.                                                                                                                       |
 | Node IP shows `127.0.0.1`                        | Expected with the SSH tunnel. Save a direct URL if you want the Gateway to see the real client IP.                                                                                                                       |
 | Dashboard works but Mac capabilities are offline | The node connection is down. Check the menu bar device section for `paired · disconnected`. If you set `gateway.remote.tlsFingerprint`, update it after reviewing the new certificate, or switch to **Remote over SSH**. |
@@ -290,7 +290,7 @@ The Dashboard error page shows the attempted address. Check the host, port, and 
 Choose a sound per notification; there is no app-wide default:
 
 ```bash
-aurotrone nodes notify --node <id> --title "Ping" --body "Remote gateway ready" --sound Glass
+max nodes notify --node <id> --title "Ping" --body "Remote gateway ready" --sound Glass
 ```
 
 ## Related

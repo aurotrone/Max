@@ -7,7 +7,7 @@ import { seedRecoveryOwner } from "../../commands/doctor/shared/installed-plugin
 import { ConfigReadOnlyError } from "../../config/config-write-guard.js";
 import { readConfigFileSnapshot, readConfigFileSnapshotForWrite } from "../../config/config.js";
 import { withPluginCohortConfigCapture } from "../../config/plugin-cohort-recovery.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   recordDeferredPluginMigrations,
   type DeferredPluginMigration,
@@ -17,7 +17,7 @@ import {
   requestDeferredPackageDirInstall,
   resolvePackageDirInstallTransaction,
 } from "../../infra/install-package-dir.js";
-import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../../infra/tmp-max-dir.js";
 import { UpdateRequesterRevokedError } from "../../infra/update-requester-authority.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { loadPluginCohortRecovery } from "../../infra/update-run-recovery-store.js";
@@ -35,9 +35,9 @@ import {
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
 import { resolveCommandProcessSignal } from "../../process/exec-spawn.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { maintainPlugins } from "../../update/plugins.js";
 import { CliPluginInvocationResources } from "../plugin-invocation-resources.js";
 
@@ -52,12 +52,12 @@ import { convergePostCoreUpdatePlugins } from "./update-command-resume.js";
 
 afterEach(() => vi.restoreAllMocks());
 
-function convergenceResult(config: AurotroneConfig) {
+function convergenceResult(config: MaxConfig) {
   return { ...postCoreConvergenceResult(), config };
 }
 
 function beginTestPluginCohort(
-  state: AurotroneTestState,
+  state: MaxTestState,
   runId: string,
   fence: Parameters<typeof beginUpdatePluginCohort>[0]["fence"],
 ) {
@@ -77,10 +77,10 @@ it.each([
   { owner: "owning outer updater", postCore: false, requiresCohort: true, retained: false },
   { owner: "retained post-core parent", postCore: true, requiresCohort: false, retained: true },
 ])("keeps plugin publication bound to the $owner contract", async (scenario) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "updater-cohort-parent-contract",
-      env: { AUROTRONE_UPDATE_POST_CORE: scenario.postCore ? "1" : undefined },
+      env: { MAX_UPDATE_POST_CORE: scenario.postCore ? "1" : undefined },
     },
     async (state) => {
       await prepareUpdate(state, { plugins: { enabled: false } });
@@ -153,10 +153,10 @@ it.each([
   { parent: "run-bearing shipped post-core parent", runId: "run-without-executor" },
   { parent: "run-less legacy post-core parent", runId: undefined },
 ])("binds post-core convergence to the $parent contract", async ({ runId }) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "updater-post-core-native-authority",
-      env: { AUROTRONE_UPDATE_POST_CORE: "1", AUROTRONE_UPDATE_RUN_ID: runId },
+      env: { MAX_UPDATE_POST_CORE: "1", MAX_UPDATE_RUN_ID: runId },
     },
     async (state) => {
       await prepareUpdate(state, { plugins: { enabled: false } });
@@ -184,7 +184,7 @@ it.each([
 });
 
 it("retains published artifacts when install commit cleanup fails", async () => {
-  await withAurotroneTestState({ label: "updater-plugin-commit-cleanup" }, async (state) => {
+  await withMaxTestState({ label: "updater-plugin-commit-cleanup" }, async (state) => {
     const prepared = await prepareUpdate(state, { plugins: { enabled: false } });
     const fence = { assertCurrent() {} };
     const { runId } = createUpdateRun({ trigger: "cli" }, { env: state.env });
@@ -262,7 +262,7 @@ it.each([
     failure = new Error("plugin registry exploded"),
     cohort = true,
   }) => {
-    await withAurotroneTestState({ label: "updater-plugin-work-failed" }, async (state) => {
+    await withMaxTestState({ label: "updater-plugin-work-failed" }, async (state) => {
       const prepared = await prepareUpdate(state, { plugins: { enabled: false } });
       const originalConfig = await fs.readFile(state.configPath, "utf8");
       const fence = { assertCurrent() {} };
@@ -370,7 +370,7 @@ it.each([
             {
               reason: "plugin-convergence",
               message: "plugin registry exploded",
-              guidance: ["aurotrone update repair"],
+              guidance: ["max update repair"],
             },
           ],
         });
@@ -400,11 +400,11 @@ it.each([
 ])(
   "publishes plugin records for a $config config: change=$change cohort=$cohort pendingMigration=$pendingMigration",
   async ({ config, change, cohort = false, pendingMigration = false }) => {
-    await withAurotroneTestState({ label: `updater-unchanged-config-${config}` }, async (state) => {
+    await withMaxTestState({ label: `updater-unchanged-config-${config}` }, async (state) => {
       const pending: DeferredPluginMigration = {
         pluginId: "canvas",
         reason: "Canvas document migration is unfinished.",
-        command: "aurotrone doctor --fix",
+        command: "max doctor --fix",
         requiresStateMigration: true,
         configPaths: [["canvasHost"]],
         validationExcludedPaths: [["canvasHost"]],
@@ -424,8 +424,8 @@ it.each([
       if (config === "symlinked") {
         const managed = state.path("managed-config");
         await fs.mkdir(managed);
-        await fs.rename(state.configPath, `${managed}/aurotrone.json`);
-        await fs.symlink(`${managed}/aurotrone.json`, state.configPath);
+        await fs.rename(state.configPath, `${managed}/max.json`);
+        await fs.symlink(`${managed}/max.json`, state.configPath);
       }
       const original = await fs.readFile(state.configPath, "utf8");
       const runId = cohort ? createUpdateRun({ trigger: "cli" }, { env: state.env }).runId : "";
@@ -507,13 +507,13 @@ it.each([
 it.each([false, true])(
   "binds records-only publication to the planned config link (link re-pointed=%s)",
   async (repointed) => {
-    await withAurotroneTestState({ label: "updater-records-only-link" }, async (state) => {
+    await withMaxTestState({ label: "updater-records-only-link" }, async (state) => {
       const prepared = await prepareUpdate(state, { plugins: { enabled: false } });
       const managed = state.path("managed-config");
       await fs.mkdir(managed);
-      await fs.rename(state.configPath, `${managed}/aurotrone.json`);
+      await fs.rename(state.configPath, `${managed}/max.json`);
       await fs.writeFile(`${managed}/other.json`, JSON.stringify({ gateway: { port: 19003 } }));
-      await fs.symlink(`${managed}/aurotrone.json`, state.configPath);
+      await fs.symlink(`${managed}/max.json`, state.configPath);
       const planned = await readConfigFileSnapshotForWrite();
       mocks.convergence.mockImplementationOnce(async ({ cfg }) => {
         if (repointed) {
@@ -548,7 +548,7 @@ it.each([
   { edit: "a valid unrelated setting", invalid: false },
   { edit: "an invalid value", invalid: true },
 ])("publishes records-only around a later config edit with $edit", async ({ invalid }) => {
-  await withAurotroneTestState({ label: "updater-unchanged-config-raced" }, async (state) => {
+  await withMaxTestState({ label: "updater-unchanged-config-raced" }, async (state) => {
     const prepared = await prepareUpdate(state, { plugins: { enabled: false } });
     mocks.convergence.mockImplementationOnce(async ({ cfg }) => ({
       ...convergenceResult(cfg),
@@ -578,10 +578,10 @@ it.each([
   });
 });
 
-async function prepareUpdate(state: AurotroneTestState, config: AurotroneConfig) {
+async function prepareUpdate(state: MaxTestState, config: MaxConfig) {
   const control = state.path("control");
   await fs.mkdir(control, { mode: 0o700 });
-  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
   await state.writeConfig(config);
   await seedInstalledPluginIndex({}, { config, env: state.env });
   return {
@@ -598,8 +598,8 @@ async function prepareUpdate(state: AurotroneTestState, config: AurotroneConfig)
 it.each(["unrelated", "same-value", "conflict", "include"])(
   "settles plugin finalization after a %s config write",
   async (change) => {
-    await withAurotroneTestState({ label: `updater-config-${change}` }, async (state) => {
-      const config: AurotroneConfig = {
+    await withMaxTestState({ label: `updater-config-${change}` }, async (state) => {
+      const config: MaxConfig = {
         plugins: { enabled: false, entries: { fixture: { enabled: true } } },
         gateway: { port: 18789 },
       };
@@ -662,7 +662,7 @@ it.each(["unrelated", "same-value", "conflict", "include"])(
         expect(result.warnings).toContainEqual(
           expect.objectContaining({
             reason: "plugin-config-conflict",
-            guidance: ["aurotrone plugins doctor", "aurotrone doctor --fix"],
+            guidance: ["max plugins doctor", "max doctor --fix"],
           }),
         );
       }
@@ -671,7 +671,7 @@ it.each(["unrelated", "same-value", "conflict", "include"])(
 );
 
 it.each([1, 5])("bounds publication retries after %s late writes", async (writes) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: `updater-late-writes-${writes}`,
       env: { UPDATER_RETRY_TOKEN: "synthetic-before-retry" },
@@ -752,8 +752,8 @@ it.each([1, 5])("bounds publication retries after %s late writes", async (writes
 it.each(["records only", "records and config", "unchanged"] as const)(
   "runs the original-state copy before plugin records publish, never without a change (%s)",
   async (shape) => {
-    await withAurotroneTestState({ label: "updater-plugin-copy-first" }, async (state) => {
-      const config: AurotroneConfig = { plugins: { enabled: false } };
+    await withMaxTestState({ label: "updater-plugin-copy-first" }, async (state) => {
+      const config: MaxConfig = { plugins: { enabled: false } };
       const prepared = await prepareUpdate(state, config);
       const preparedWrite = await readConfigFileSnapshotForWrite();
       const records = { next: { source: "archive" as const } };
@@ -799,9 +799,9 @@ it.each(["records only", "records and config", "unchanged"] as const)(
 );
 
 it("prints each skipped plugin and its reason after the update counts", async () => {
-  await withAurotroneTestState({ label: "updater-plugin-skip-reasons" }, async (state) => {
+  await withMaxTestState({ label: "updater-plugin-skip-reasons" }, async (state) => {
     const prepared = await prepareUpdate(state, { plugins: { enabled: false } });
-    const message = "Package is managed outside Aurotrone.";
+    const message = "Package is managed outside Max.";
     mocks.convergence.mockImplementationOnce(async ({ cfg: candidate }) => ({
       ...convergenceResult(candidate),
       outcomes: [{ pluginId: "cursor-cli", status: "skipped", message }],
@@ -819,7 +819,7 @@ it("prints each skipped plugin and its reason after the update counts", async ()
 });
 
 it("refuses records-only publication when update authority is revoked before the index write", async () => {
-  await withAurotroneTestState({ label: "updater-records-only-revoked" }, async (state) => {
+  await withMaxTestState({ label: "updater-records-only-revoked" }, async (state) => {
     const prepared = await prepareUpdate(state, { plugins: { enabled: false } });
     const originalConfig = await fs.readFile(state.configPath, "utf8");
     const controller = new AbortController();
@@ -849,7 +849,7 @@ it("refuses records-only publication when update authority is revoked before the
 });
 
 it("rolls back the tentative index after a config failure under a live owner", async () => {
-  await withAurotroneTestState({ label: "updater-plugin-config-failed" }, async (state) => {
+  await withMaxTestState({ label: "updater-plugin-config-failed" }, async (state) => {
     const prepared = await prepareUpdate(state, { plugins: { enabled: false } });
     const originalConfig = await fs.readFile(state.configPath, "utf8");
     const controller = new AbortController();
@@ -885,7 +885,7 @@ it("rolls back the tentative index after a config failure under a live owner", a
 it.each([true, false])(
   "preserves reference activation only with explicit intent=%s",
   async (explicit) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: `updater-reference-${explicit}`, env: { BROWSER_BIN: "/fixture/browser" } },
       async (state) => {
         const prepared = await prepareUpdate(state, {
@@ -919,12 +919,12 @@ it.each([true, false])(
 it.each([false, true])(
   "revalidates against the new host and fences later drift=%s",
   async (drift) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "updater-recovery-host",
         env: {
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.1.1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_COMPATIBILITY_HOST_VERSION: "2026.1.1",
         },
       },
       async (state) => {
@@ -943,8 +943,8 @@ it.each([false, true])(
             ownerRoot = owner.root;
             const recovery = await recoverInstalledPluginConfigIds(candidate, {
               ...env,
-              AUROTRONE_COMPATIBILITY_HOST_VERSION: compatibilityHostVersion,
-              AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1",
+              MAX_COMPATIBILITY_HOST_VERSION: compatibilityHostVersion,
+              MAX_UPDATE_POST_CORE_CONVERGENCE: "1",
             });
             expect(recovery.recovery.size).toBe(1);
             return {
@@ -962,7 +962,7 @@ it.each([false, true])(
             beforeCommit: async () => {
               reachedCommit = true;
               if (drift) {
-                await fs.appendFile(`${ownerRoot}/aurotrone.plugin.json`, "\n");
+                await fs.appendFile(`${ownerRoot}/max.plugin.json`, "\n");
               }
             },
           },
@@ -974,7 +974,7 @@ it.each([false, true])(
         } else {
           await update;
           const saved = JSON.parse(await fs.readFile(state.configPath, "utf8"));
-          expect(saved.plugins.entries).toEqual({ "aurotrone-qqbot": { enabled: false } });
+          expect(saved.plugins.entries).toEqual({ "max-qqbot": { enabled: false } });
         }
       },
     );
@@ -988,7 +988,7 @@ vi.mock("../../plugins/official-external-plugin-catalog.js", async (importOrigin
     resolveOfficialExternalPluginLegacyIds: (
       entry: Parameters<typeof actual.resolveOfficialExternalPluginLegacyIds>[0],
     ) =>
-      actual.resolveOfficialExternalPluginId(entry) === "aurotrone-qqbot"
+      actual.resolveOfficialExternalPluginId(entry) === "max-qqbot"
         ? ["qqbot"]
         : actual.resolveOfficialExternalPluginLegacyIds(entry),
   };

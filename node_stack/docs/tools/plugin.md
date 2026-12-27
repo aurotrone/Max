@@ -1,5 +1,5 @@
 ---
-summary: "Install, configure, and manage Aurotrone plugins"
+summary: "Install, configure, and manage Max plugins"
 read_when:
   - Installing or configuring plugins
   - Understanding plugin discovery and load rules
@@ -9,7 +9,7 @@ sidebarTitle: "Getting Started"
 doc-schema-version: 1
 ---
 
-Plugins extend Aurotrone with channels, model providers, agent harnesses, tools,
+Plugins extend Max with channels, model providers, agent harnesses, tools,
 skills, speech, realtime transcription, voice, media understanding, generation,
 web fetch, web search, and other runtime capabilities.
 
@@ -21,7 +21,7 @@ bundled, official external, and source-only plugins, see
 
 ## Requirements
 
-- an Aurotrone checkout or installation with the `aurotrone` CLI available
+- an Max checkout or installation with the `max` CLI available
 - network access to the selected source (AuroHub, npm, or a git host)
 - any plugin-specific credentials, config keys, or OS tools named by that
   plugin's setup docs
@@ -34,7 +34,7 @@ bundled, official external, and source-only plugins, see
     Search [AuroHub](/aurohub) for public plugin packages:
 
     ```bash
-    aurotrone plugins search "calendar"
+    max plugins search "calendar"
     ```
 
     AuroHub is the default install source. See
@@ -45,21 +45,21 @@ bundled, official external, and source-only plugins, see
   <Step title="Install the plugin">
     ```bash
     # From AuroHub.
-    aurotrone plugins install <package>
+    max plugins install <package>
 
     # From npm.
-    aurotrone plugins install npm:<package>
+    max plugins install npm:<package>
 
     # From git.
-    aurotrone plugins install git:github.com/<owner>/<repo>@<ref>
+    max plugins install git:github.com/<owner>/<repo>@<ref>
 
     # From a local development checkout.
-    aurotrone plugins install ./my-plugin
-    aurotrone plugins install --link ./my-plugin
+    max plugins install ./my-plugin
+    max plugins install --link ./my-plugin
     ```
 
     Treat plugin installs like running code, and pin versions in production.
-    AuroHub and Aurotrone's bundled/official catalog are trusted sources. Other
+    AuroHub and Max's bundled/official catalog are trusted sources. Other
     npm, git, local path/archive, `npm-pack:`, or marketplace sources need
     `--force` in noninteractive installs after you review them.
 
@@ -70,10 +70,10 @@ bundled, official external, and source-only plugins, see
     Enable the plugin if it is not already enabled:
 
     ```bash
-    aurotrone plugins enable <plugin-id>
+    max plugins enable <plugin-id>
     ```
 
-    `aurotrone plugins install` adds the id to an existing `plugins.allow` list
+    `max plugins install` adds the id to an existing `plugins.allow` list
     and removes it from `plugins.deny`.
 
   </Step>
@@ -90,7 +90,7 @@ bundled, official external, and source-only plugins, see
 
   <Step title="Verify runtime registration">
     ```bash
-    aurotrone plugins inspect <plugin-id> --runtime --json
+    max plugins inspect <plugin-id> --runtime --json
     ```
 
     `--runtime` loads the plugin in the CLI process and reports its tools,
@@ -107,21 +107,21 @@ bundled, official external, and source-only plugins, see
 
 | Source      | Use when                                                                       | Example                                                        |
 | ----------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| AuroHub     | You want Aurotrone-native discovery, scans, version metadata, and install hints | `aurotrone plugins install <package>`                           |
-| npm         | You need direct npm registry or dist-tag workflows                             | `aurotrone plugins install npm:<package>`                       |
-| git         | You need a branch, tag, or commit from a repository                            | `aurotrone plugins install git:github.com/<owner>/<repo>@<ref>` |
-| local path  | You are developing or testing a plugin on the same machine                     | `aurotrone plugins install --link ./my-plugin`                  |
-| marketplace | You are installing a Claude-compatible marketplace plugin                      | `aurotrone plugins install <plugin> --marketplace <source>`     |
+| AuroHub     | You want Max-native discovery, scans, version metadata, and install hints | `max plugins install <package>`                           |
+| npm         | You need direct npm registry or dist-tag workflows                             | `max plugins install npm:<package>`                       |
+| git         | You need a branch, tag, or commit from a repository                            | `max plugins install git:github.com/<owner>/<repo>@<ref>` |
+| local path  | You are developing or testing a plugin on the same machine                     | `max plugins install --link ./my-plugin`                  |
+| marketplace | You are installing a Claude-compatible marketplace plugin                      | `max plugins install <plugin> --marketplace <source>`     |
 
 An unscoped bare name uses the local path if it exists, then a bundled plugin
 id, then an official external plugin id. Other specs, including scoped names
-like `@aurotrone/discord`, install from AuroHub with no npm fallback. Prefix
+like `@max/discord`, install from AuroHub with no npm fallback. Prefix
 `aurohub:`, `npm:`, `git:`, or `npm-pack:` to pick a source, for example
-`npm:@aurotrone/<plugin>@<version>`. See
+`npm:@max/<plugin>@<version>`. See
 [Sources and locators](/cli/plugins/install#sources-and-locators).
 
 For npm, unpinned specs and `@latest` install the newest stable version whose
-`aurotrone.compat.pluginApi` and `aurotrone.install.minHostVersion` fit this
+`max.compat.pluginApi` and `max.install.minHostVersion` fit this
 build. Exact versions and tags such as `@beta` stay pinned and fail when
 incompatible.
 
@@ -201,12 +201,12 @@ When `plugins.allow` is unset and non-bundled plugins are discovered, startup
 logs `plugins.allow is empty; discovered non-bundled plugins may auto-load: ...`
 with their ids. A non-empty `plugins.allow` also restricts bundled plugins, so
 include the bundled ids you want to keep. Check listed ids with
-[`aurotrone plugins list --enabled --verbose`](/cli/plugins#list) or
-[`aurotrone plugins inspect <id>`](/cli/plugins#inspect) before enabling them.
+[`max plugins list --enabled --verbose`](/cli/plugins#list) or
+[`max plugins inspect <id>`](/cli/plugins#inspect) before enabling them.
 When diagnostics say a plugin loaded `without install/load-path provenance`, pin
 it in `plugins.allow` or reinstall it from a trusted source.
 
-Run `aurotrone doctor --fix` when validation reports stale plugin ids,
+Run `max doctor --fix` when validation reports stale plugin ids,
 allowlist/tool mismatches, or legacy bundled plugin paths. If removing stale ids
 would empty a restrictive `plugins.allow`, Doctor keeps enabled channels and
 selected plugins in it. Legacy ID collisions need an explicit choice; see
@@ -214,15 +214,15 @@ selected plugins in it. Legacy ID collisions need an explicit choice; see
 
 ## Understand plugin formats
 
-Aurotrone recognizes two plugin formats:
+Max recognizes two plugin formats:
 
 | Format                 | How it loads                                                                                | Use when                                                               |
 | ---------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Native Aurotrone plugin | `aurotrone.plugin.json` plus a runtime module loaded in process                              | You are installing or building Aurotrone-specific runtime capabilities  |
-| Compatible bundle      | Agent Plugins, Codex, Claude, or Cursor plugin layout mapped into Aurotrone plugin inventory | You are reusing compatible skills, commands, hooks, or bundle metadata |
+| Native Max plugin | `max.plugin.json` plus a runtime module loaded in process                              | You are installing or building Max-specific runtime capabilities  |
+| Compatible bundle      | Agent Plugins, Codex, Claude, or Cursor plugin layout mapped into Max plugin inventory | You are reusing compatible skills, commands, hooks, or bundle metadata |
 
-Both formats appear in `aurotrone plugins list`, `aurotrone plugins inspect`,
-`aurotrone plugins enable`, and `aurotrone plugins disable`. See
+Both formats appear in `max plugins list`, `max plugins inspect`,
+`max plugins enable`, and `max plugins disable`. See
 [Plugin bundles](/plugins/bundles) for the bundle compatibility boundary and
 [Building plugins](/plugins/building-plugins) for native plugin authoring.
 
@@ -242,28 +242,28 @@ block/cancel behavior, use typed hooks. If it just reacts to `command:new`,
 `command:reset`, `message:sent`, or similar coarse events, `api.registerHook`
 is fine.
 
-Plugin-managed internal hooks show up in `aurotrone hooks list` as
+Plugin-managed internal hooks show up in `max hooks list` as
 `plugin:<id>`; enable or disable the plugin, not the hook.
 
 For a hook-only plugin, declare `activation.onCapabilities: ["hook"]` in
-`aurotrone.plugin.json`, enable the plugin, and add it to `plugins.allow` if set.
+`max.plugin.json`, enable the plugin, and add it to `plugins.allow` if set.
 `plugins.entries.<id>.hooks.allowConversationAccess: true` authorizes
 non-bundled conversation hooks and also loads the plugin at Gateway startup.
-Hook policy changes hot-reload; run `aurotrone plugins reload <id>` after manifest
+Hook policy changes hot-reload; run `max plugins reload <id>` after manifest
 or source changes. See [Plugin hooks](/plugins/hooks#quick-start).
 
 ## Verify the active Gateway
 
-`aurotrone plugins list` and plain `aurotrone plugins inspect` read cold config,
+`max plugins list` and plain `max plugins inspect` read cold config,
 manifest, and registry state. They do not prove that an already-running
 Gateway has imported the same plugin code.
 
 When a plugin appears installed but live chat traffic does not use it:
 
 ```bash
-aurotrone gateway status --deep --require-rpc
-aurotrone plugins inspect <plugin-id> --runtime --json
-aurotrone plugins reload <plugin-id>
+max gateway status --deep --require-rpc
+max plugins inspect <plugin-id> --runtime --json
+max plugins reload <plugin-id>
 ```
 
 Reload refreshes the plugin in the running Gateway after source or manifest
@@ -274,30 +274,30 @@ already apply their changes. See [Reload](/cli/plugins#reload) for limits.
 
 | Symptom                                                        | Check                                                                                                                                      | Fix                                                                                                                              |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Plugin appears in `plugins list` but runtime hooks do not run  | Use `aurotrone plugins inspect <id> --runtime --json` and confirm the active Gateway with `gateway status --deep --require-rpc`             | Check activation errors; reload after source edits or repairs. For config changes, check reload mode and plugin restart prefixes |
-| Duplicate channel or tool ownership diagnostics appear         | Run `aurotrone plugins list --enabled --verbose`, inspect each suspected plugin with `--runtime --json`, and compare channel/tool ownership | Disable one owner, remove stale installs, or use manifest `preferOver` for intentional replacement                               |
+| Plugin appears in `plugins list` but runtime hooks do not run  | Use `max plugins inspect <id> --runtime --json` and confirm the active Gateway with `gateway status --deep --require-rpc`             | Check activation errors; reload after source edits or repairs. For config changes, check reload mode and plugin restart prefixes |
+| Duplicate channel or tool ownership diagnostics appear         | Run `max plugins list --enabled --verbose`, inspect each suspected plugin with `--runtime --json`, and compare channel/tool ownership | Disable one owner, remove stale installs, or use manifest `preferOver` for intentional replacement                               |
 | Config says a plugin is missing                                | Check [Plugin inventory](/plugins/plugin-inventory) for whether it is bundled, official external, or source-only                           | Install the external package, enable the bundled plugin, or remove stale config                                                  |
-| Config is invalid during install                               | Read the validation message and run `aurotrone doctor --fix` if it points to stale plugin state                                             | Doctor can quarantine invalid plugin config by disabling the entry and removing the invalid payload                              |
-| Plugin path is blocked for suspicious ownership or permissions | Inspect the diagnostic before the config error                                                                                             | Fix filesystem ownership/permissions, then run `aurotrone plugins registry --refresh`                                             |
-| `AUROTRONE_NIX_MODE=1` blocks lifecycle commands                | Confirm the install is managed by Nix                                                                                                      | Change plugin selection in the Nix source instead of using plugin mutator commands                                               |
-| Dependency import fails at runtime                             | Check whether the plugin was installed through npm/git/AuroHub or loaded from a local path                                                 | Run `aurotrone plugins update <id>`, reinstall the source, or install local plugin dependencies yourself                          |
+| Config is invalid during install                               | Read the validation message and run `max doctor --fix` if it points to stale plugin state                                             | Doctor can quarantine invalid plugin config by disabling the entry and removing the invalid payload                              |
+| Plugin path is blocked for suspicious ownership or permissions | Inspect the diagnostic before the config error                                                                                             | Fix filesystem ownership/permissions, then run `max plugins registry --refresh`                                             |
+| `MAX_NIX_MODE=1` blocks lifecycle commands                | Confirm the install is managed by Nix                                                                                                      | Change plugin selection in the Nix source instead of using plugin mutator commands                                               |
+| Dependency import fails at runtime                             | Check whether the plugin was installed through npm/git/AuroHub or loaded from a local path                                                 | Run `max plugins update <id>`, reinstall the source, or install local plugin dependencies yourself                          |
 
 A managed plugin that fails payload verification at startup is skipped for that
-boot and reported as `configured-unavailable` by `aurotrone status --all`,
-`aurotrone health`, and `aurotrone doctor`. Fix or reinstall it, then restart the
+boot and reported as `configured-unavailable` by `max status --all`,
+`max health`, and `max doctor`. Fix or reinstall it, then restart the
 Gateway.
 
 Config for a channel whose plugin is no longer installed is a warning, not an
-error, so other channels still start; `aurotrone doctor --fix` removes it.
+error, so other channels still start; `max doctor --fix` removes it.
 Unknown channel keys otherwise fail validation.
 
 To replace a channel plugin intentionally, declare
 `channelConfigs.<channel-id>.preferOver` with the other plugin id. If both are
-explicitly enabled, Aurotrone reports duplicate diagnostics instead of choosing.
+explicitly enabled, Max reports duplicate diagnostics instead of choosing.
 
 If an installed package reports that it `requires compiled runtime output for
 TypeScript entry ...`, the package was published without the JavaScript files
-Aurotrone needs at runtime. Update or reinstall after the publisher ships
+Max needs at runtime. Update or reinstall after the publisher ships
 compiled JavaScript, or disable/uninstall the plugin until then.
 
 <a id="trusted-plugin-state-refused" />
@@ -311,8 +311,8 @@ If a plugin fails with `dispatchHookAgentTurn is only available for trusted plug
 compare the error's `registryPath` with `plugin.trust.registryPath` from:
 
 ```bash
-aurotrone plugins inspect <plugin-id> --runtime --json
-aurotrone doctor
+max plugins inspect <plugin-id> --runtime --json
+max doctor
 ```
 
 Both report the trust decision with `reason`, `origin`, `installSource`, and
@@ -322,8 +322,8 @@ not grant trust.
 
 | Reason                  | Remedy                                                                                                                                                                                                               |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `record-missing`        | Align CLI and Gateway state paths if they differ; otherwise reinstall through `aurotrone plugins install` so the install is recorded.                                                                                 |
-| `provenance-missing`    | Run `aurotrone doctor --fix` with the Gateway's state/config paths. Doctor repairs catalog-proven legacy AuroHub records; unverifiable records require reinstalling from the official npm package or AuroHub listing. |
+| `record-missing`        | Align CLI and Gateway state paths if they differ; otherwise reinstall through `max plugins install` so the install is recorded.                                                                                 |
+| `provenance-missing`    | Run `max doctor --fix` with the Gateway's state/config paths. Doctor repairs catalog-proven legacy AuroHub records; unverifiable records require reinstalling from the official npm package or AuroHub listing. |
 | `origin-path`           | Replace the local path/archive install with the official npm package or AuroHub listing.                                                                                                                             |
 | `install-path-mismatch` | Reinstall the intended package and remove load paths that select another copy.                                                                                                                                       |
 | `owner-ambiguous`       | Refresh the registry and resolve conflicting package ownership before reinstalling.                                                                                                                                  |
@@ -338,31 +338,31 @@ never grants trust.
 If diagnostics say
 `blocked plugin candidate: suspicious ownership (... uid=1000, expected uid=0 or root)`
 and `plugin present but blocked`, the plugin files belong to a different Unix
-user than the Aurotrone process. Keep the config; fix ownership or run Aurotrone as
+user than the Max process. Keep the config; fix ownership or run Max as
 the owner of the state directory.
 
 The official Docker image runs as `node` (uid `1000`), so bind-mounted config and
 workspace directories should be owned by uid `1000`:
 
 ```bash
-sudo chown -R 1000:1000 /path/to/aurotrone-config /path/to/aurotrone-workspace
+sudo chown -R 1000:1000 /path/to/max-config /path/to/max-workspace
 ```
 
-If you run Aurotrone as root, give the managed plugin root to root instead:
+If you run Max as root, give the managed plugin root to root instead:
 
 ```bash
-sudo chown -R root:root /path/to/aurotrone-config/npm
+sudo chown -R root:root /path/to/max-config/npm
 ```
 
-Then run `aurotrone doctor --fix` or `aurotrone plugins registry --refresh`.
+Then run `max doctor --fix` or `max plugins registry --refresh`.
 
 ### Slow plugin tool setup
 
 If agent turns stall while preparing tools, enable trace logging:
 
 ```bash
-aurotrone config set logging.level trace
-aurotrone logs --follow
+max config set logging.level trace
+max logs --follow
 ```
 
 Look for:
@@ -379,7 +379,7 @@ persistently high timings mean the plugin does expensive work before returning
 its tools. Inspect it:
 
 ```bash
-aurotrone plugins inspect <plugin-id> --runtime --json
+max plugins inspect <plugin-id> --runtime --json
 ```
 
 Then update, reinstall, or disable it. Plugin authors should load heavy
@@ -389,7 +389,7 @@ dependencies when the tool runs, not in the factory. See also
 ## Related
 
 - [Manage plugins](/plugins/manage-plugins) - command examples for list, install, update, uninstall, and publish
-- [`aurotrone plugins`](/cli/plugins) - full CLI reference
+- [`max plugins`](/cli/plugins) - full CLI reference
 - [Plugin inventory](/plugins/plugin-inventory) - generated bundled and external plugin list
 - [Plugin reference](/plugins/reference) - generated per-plugin reference pages
 - [Community plugins](/plugins/community) - AuroHub discovery and docs PR policy

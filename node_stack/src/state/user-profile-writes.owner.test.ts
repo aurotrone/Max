@@ -2,13 +2,13 @@ import { expect, it, vi } from "vitest";
 import type { UserProfile as UserProfileListItem } from "../../packages/gateway-protocol/src/schema/users.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "./aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "./max-state-db.js";
 import {
-  executeAurotroneStateWorker as executeWorker,
-  runAurotroneStateWorkerOperation as runWorker,
-} from "./aurotrone-state-worker-store.js";
+  executeMaxStateWorker as executeWorker,
+  runMaxStateWorkerOperation as runWorker,
+} from "./max-state-worker-store.js";
 import { publishUserProfilesChange } from "./user-profile-list.js";
 import { listProfiles } from "./user-profile-reads.js";
 import {
@@ -23,12 +23,12 @@ import {
 import { useProfileState } from "./user-profiles-fixture.test-support.js";
 import { ensureProfileForEmail } from "./user-profiles.js";
 
-vi.mock("./aurotrone-state-worker-store.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./aurotrone-state-worker-store.js")>();
+vi.mock("./max-state-worker-store.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./max-state-worker-store.js")>();
   return {
     ...actual,
-    runAurotroneStateWorkerOperation: vi.fn(actual.runAurotroneStateWorkerOperation),
-    executeAurotroneStateWorker: vi.fn(actual.executeAurotroneStateWorker),
+    runMaxStateWorkerOperation: vi.fn(actual.runMaxStateWorkerOperation),
+    executeMaxStateWorker: vi.fn(actual.executeMaxStateWorker),
   };
 });
 
@@ -155,8 +155,8 @@ it.each(["missing", "misbound", "merged"] as const)(
     const owner = await ensureOwner("Host Person");
     const person = ensureProfileForEmail("person@example.test");
     await catalog.hydrate();
-    const { db } = openAurotroneStateDatabase();
-    runAurotroneStateWriteTransaction(() => {
+    const { db } = openMaxStateDatabase();
+    runMaxStateWriteTransaction(() => {
       if (kind === "missing") {
         db.prepare("DELETE FROM user_profile_identities WHERE provider = 'gateway.local'").run();
       } else if (kind === "misbound") {

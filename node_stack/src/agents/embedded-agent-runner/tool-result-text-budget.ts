@@ -1,8 +1,8 @@
 import {
   estimateStringCharsWithMinimumRawWeight as estimateToolResultTextChars,
   type StringCharBudgetOptions,
-} from "@aurotrone/normalization-core/cjk-chars";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/cjk-chars";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { memoizeFrozenPlainDataProjection } from "../../shared/immutable-data.js";
 import type { AgentMessage } from "../runtime/index.js";
 

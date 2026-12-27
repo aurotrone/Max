@@ -1,6 +1,6 @@
 import path from "node:path";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { cloneEnvWithPlatformSemantics } from "../../config/config-env-vars.js";
 import { expandHomePrefix } from "../../infra/home-dir.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
@@ -8,11 +8,11 @@ import {
   readCronDefaultStoreBindingInDatabase,
   readCronStorePartitionInventoryInDatabase,
   resolveUnboundCronDefaultStoreKey,
-} from "../../state/aurotrone-state-db-cron-identity-migration.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+} from "../../state/max-state-db-cron-identity-migration.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import { resolveConfigDir } from "../../utils.js";
 import {
   readCronStoreStatePath,
@@ -74,7 +74,7 @@ export function resolveCronStoreSelectionInDatabase(
     status: "unresolved",
     storePath: displayPath,
     partitions,
-    message: `Default cron partition selection is unresolved; cron is paused. Run aurotrone doctor --fix in an interactive terminal and complete the "Select the default cron partition" selection step. Partition inventory: ${inventory}`,
+    message: `Default cron partition selection is unresolved; cron is paused. Run max doctor --fix in an interactive terminal and complete the "Select the default cron partition" selection step. Partition inventory: ${inventory}`,
   };
 }
 
@@ -88,14 +88,14 @@ export function resolveCronStoreKeyInDatabase(
 }
 
 const preparedDefaultSelections = new WeakMap<
-  AurotroneStateWorkerContext["admission"],
+  MaxStateWorkerContext["admission"],
   Map<string, Promise<CronStoreSelection>>
 >();
 
 export async function resolveCronStoreSelectionAsync(
   storePath?: string,
   env: NodeJS.ProcessEnv = process.env,
-  context = captureAurotroneStateWorkerContext({ env }),
+  context = captureMaxStateWorkerContext({ env }),
 ): Promise<CronStoreSelection> {
   const defaultStorePath = resolveDefaultCronStorePath(env);
   const selected = storePath?.trim();
@@ -112,7 +112,7 @@ export async function resolveCronStoreSelectionAsync(
     return selection;
   }
   const resolve = async (): Promise<CronStoreSelection> => {
-    const reply = await executeExistingAurotroneStateRead(
+    const reply = await executeExistingMaxStateRead(
       { path: context.admission.databasePath, env },
       {
         type: "automationProactive.storeSelection",
@@ -152,20 +152,20 @@ export async function resolveCronStoreSelectionAsync(
 export async function resolveCronStoreKeyAsync(
   storePath?: string,
   env: NodeJS.ProcessEnv = process.env,
-  context?: AurotroneStateWorkerContext,
+  context?: MaxStateWorkerContext,
 ): Promise<string> {
   return requireCronStoreSelection(await resolveCronStoreSelectionAsync(storePath, env, context))
     .storeKey;
 }
 
 const preparedStoreKeys = new WeakMap<
-  AurotroneStateWorkerContext["admission"],
+  MaxStateWorkerContext["admission"],
   Map<string, Promise<string>>
 >();
 
 export async function prepareMutableCronStoreKey(
   storePath: string,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   environment: NodeJS.ProcessEnv = process.env,
 ): Promise<string> {
   const env = cloneEnvWithPlatformSemantics(environment);
@@ -182,7 +182,7 @@ export async function prepareMutableCronStoreKey(
   let pending = prepared.get(selectionKey);
   if (!pending) {
     pending = (async () => {
-      await runAurotroneStateWorkerOperation(context, async () => {});
+      await runMaxStateWorkerOperation(context, async () => {});
       return resolveCronStoreKeyAsync(selectedPath, env, context);
     })();
     prepared.set(selectionKey, pending);

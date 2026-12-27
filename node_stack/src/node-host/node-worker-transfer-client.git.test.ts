@@ -32,10 +32,10 @@ async function git(root: string, args: string[]): Promise<string> {
   const result = await runExec("git", ["-C", root, ...args], {
     baseEnv: {
       ...process.env,
-      GIT_AUTHOR_NAME: "Aurotrone Test",
-      GIT_AUTHOR_EMAIL: "test@aurotrone.invalid",
-      GIT_COMMITTER_NAME: "Aurotrone Test",
-      GIT_COMMITTER_EMAIL: "test@aurotrone.invalid",
+      GIT_AUTHOR_NAME: "Max Test",
+      GIT_AUTHOR_EMAIL: "test@max.invalid",
+      GIT_COMMITTER_NAME: "Max Test",
+      GIT_COMMITTER_EMAIL: "test@max.invalid",
     },
     logOutput: false,
   });

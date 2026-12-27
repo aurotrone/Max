@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { asOptionalRecord as record } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as record } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import type { ViteDevServer } from "vite";
 import { expect, it } from "vitest";
@@ -7,9 +7,9 @@ import type { GatewayFrame } from "../../../packages/gateway-protocol/src/schema
 import { setDisplayName } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -30,7 +30,7 @@ const people = [
   { name: "Reader One", email: "reader.one@example.test" },
   { name: "Writer Two", email: "writer.two@example.test" },
 ];
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let provider: Awaited<ReturnType<typeof startScrollInferenceFixture>>;
 const proxies: ViteDevServer[] = [];
 const urls: string[] = [];
@@ -49,9 +49,9 @@ const suite = createControlUiE2eSuite({
       );
     };
     try {
-      instance = await createAurotroneTestInstance({
+      instance = await createMaxTestInstance({
         name: "collaborator-scroll-real-gateway",
-        env: { VITEST: undefined, AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
+        env: { VITEST: undefined, MAX_TEST_MINIMAL_GATEWAY: undefined },
         config: {
           gateway: {
             controlUi: { enabled: true },
@@ -233,7 +233,7 @@ function persistedEvent(observed: Observation, runId: string) {
     (frame) =>
       frame.type === "event" &&
       frame.event === "session.message" &&
-      record(record(record(frame.payload)?.message)?.["__aurotrone"])?.idempotencyKey ===
+      record(record(record(frame.payload)?.message)?.["__max"])?.idempotencyKey ===
         runId + ":user",
   );
 }
@@ -280,7 +280,7 @@ suite.define(() => {
             for (const [index, page] of pages.entries()) {
               await page.addInitScript(() =>
                 localStorage.setItem(
-                  "aurotrone:control-ui:community-invite:v3",
+                  "max:control-ui:community-invite:v3",
                   JSON.stringify({ dismissedAtMs: 1770000000000 }),
                 ),
               );
@@ -313,7 +313,7 @@ suite.define(() => {
               await page.goto(controlUiSessionUrl(urls[index]!, sessionKey));
               await waitForControlUiGatewayReady(page);
               await expect
-                .poll(() => page.locator("aurotrone-app-sidebar").textContent())
+                .poll(() => page.locator("max-app-sidebar").textContent())
                 .toContain(people[index]!.name);
             }
             const identities = await Promise.all(pages.map(identity));

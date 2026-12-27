@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
 import {
@@ -15,7 +15,7 @@ import { abortSessionControllerInput } from "../../sessions/session-controller.m
 import type { RpcSourceRef } from "../../sessions/session-controller.rpc-sources.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import { roleClient, rolePolicyConfig } from "../session-sharing.test-utils.js";
 import * as sessionUtils from "../session-utils.js";
@@ -39,7 +39,7 @@ const scope = {
 async function withAbortFixture(
   run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const fixture = await createFixture();
     try {
       await run(fixture);

@@ -8,24 +8,24 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-openwebui-e2e" AUROTRONE_OPENWEBUI_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-openwebui-e2e" MAX_OPENWEBUI_E2E_IMAGE)"
 OPENWEBUI_IMAGE="${OPENWEBUI_IMAGE:-ghcr.io/open-webui/open-webui:v0.11.4@sha256:9591b13f13843c7721c2b8eaf7382846c81b3ffe126526d1888d1fed50c6a33f}"
-MAX_MEMORY_MIB="$(docker_e2e_read_nonnegative_decimal_env AUROTRONE_OPENWEBUI_MAX_MEMORY_MIB 8192)"
-MAX_CPU_PERCENT="$(docker_e2e_read_nonnegative_decimal_env AUROTRONE_OPENWEBUI_MAX_CPU_PERCENT 1600)"
-MODEL="${AUROTRONE_OPENWEBUI_MODEL:-openai/gpt-5.6-luna}"
+MAX_MEMORY_MIB="$(docker_e2e_read_nonnegative_decimal_env MAX_OPENWEBUI_MAX_MEMORY_MIB 8192)"
+MAX_CPU_PERCENT="$(docker_e2e_read_nonnegative_decimal_env MAX_OPENWEBUI_MAX_CPU_PERCENT 1600)"
+MODEL="${MAX_OPENWEBUI_MODEL:-openai/gpt-5.6-luna}"
 PROMPT_NONCE="OPENWEBUI_DOCKER_E2E_$(date +%s)_$$"
-PROMPT="${AUROTRONE_OPENWEBUI_PROMPT:-Reply with exactly this token and nothing else: ${PROMPT_NONCE}}"
-PORT="$(docker_e2e_read_tcp_port_env AUROTRONE_OPENWEBUI_GATEWAY_PORT 18789)"
-WEBUI_PORT="$(docker_e2e_read_tcp_port_env AUROTRONE_OPENWEBUI_PORT 8080)"
+PROMPT="${MAX_OPENWEBUI_PROMPT:-Reply with exactly this token and nothing else: ${PROMPT_NONCE}}"
+PORT="$(docker_e2e_read_tcp_port_env MAX_OPENWEBUI_GATEWAY_PORT 18789)"
+WEBUI_PORT="$(docker_e2e_read_tcp_port_env MAX_OPENWEBUI_PORT 8080)"
 TOKEN="openwebui-e2e-$(date +%s)-$$"
-ADMIN_EMAIL="${AUROTRONE_OPENWEBUI_ADMIN_EMAIL:-openwebui-e2e@example.com}"
-ADMIN_PASSWORD="${AUROTRONE_OPENWEBUI_ADMIN_PASSWORD:-OpenWebUI-E2E-Password-$(date +%s)-$$}"
-NET_NAME="aurotrone-openwebui-e2e-$$"
-GW_NAME="aurotrone-openwebui-gateway-$$"
-OW_NAME="aurotrone-openwebui-$$"
-PROVIDER_TIMEOUT_SECONDS="${AUROTRONE_OPENWEBUI_PROVIDER_TIMEOUT_SECONDS:-900}"
-DOCKER_PULL_TIMEOUT="${AUROTRONE_OPENWEBUI_DOCKER_PULL_TIMEOUT:-600s}"
-SMOKE_MODE="${OPENWEBUI_SMOKE_MODE:-${AUROTRONE_OPENWEBUI_SMOKE_MODE:-chat}}"
+ADMIN_EMAIL="${MAX_OPENWEBUI_ADMIN_EMAIL:-openwebui-e2e@example.com}"
+ADMIN_PASSWORD="${MAX_OPENWEBUI_ADMIN_PASSWORD:-OpenWebUI-E2E-Password-$(date +%s)-$$}"
+NET_NAME="max-openwebui-e2e-$$"
+GW_NAME="max-openwebui-gateway-$$"
+OW_NAME="max-openwebui-$$"
+PROVIDER_TIMEOUT_SECONDS="${MAX_OPENWEBUI_PROVIDER_TIMEOUT_SECONDS:-900}"
+DOCKER_PULL_TIMEOUT="${MAX_OPENWEBUI_DOCKER_PULL_TIMEOUT:-600s}"
+SMOKE_MODE="${OPENWEBUI_SMOKE_MODE:-${MAX_OPENWEBUI_SMOKE_MODE:-chat}}"
 
 validate_positive_int() {
   local label="$1"
@@ -36,11 +36,11 @@ validate_positive_int() {
   fi
 }
 
-validate_positive_int AUROTRONE_OPENWEBUI_PROVIDER_TIMEOUT_SECONDS "$PROVIDER_TIMEOUT_SECONDS"
+validate_positive_int MAX_OPENWEBUI_PROVIDER_TIMEOUT_SECONDS "$PROVIDER_TIMEOUT_SECONDS"
 PROVIDER_TIMEOUT_SECONDS_DECIMAL=$((10#$PROVIDER_TIMEOUT_SECONDS))
-PROBE_FETCH_TIMEOUT_MS="${AUROTRONE_OPENWEBUI_FETCH_TIMEOUT_MS:-$((PROVIDER_TIMEOUT_SECONDS_DECIMAL * 1000 + 60000))}"
-validate_positive_int AUROTRONE_OPENWEBUI_FETCH_TIMEOUT_MS "$PROBE_FETCH_TIMEOUT_MS"
-DOCKER_COMMAND_TIMEOUT="${AUROTRONE_OPENWEBUI_DOCKER_COMMAND_TIMEOUT:-$((PROVIDER_TIMEOUT_SECONDS_DECIMAL + 90))s}"
+PROBE_FETCH_TIMEOUT_MS="${MAX_OPENWEBUI_FETCH_TIMEOUT_MS:-$((PROVIDER_TIMEOUT_SECONDS_DECIMAL * 1000 + 60000))}"
+validate_positive_int MAX_OPENWEBUI_FETCH_TIMEOUT_MS "$PROBE_FETCH_TIMEOUT_MS"
+DOCKER_COMMAND_TIMEOUT="${MAX_OPENWEBUI_DOCKER_COMMAND_TIMEOUT:-$((PROVIDER_TIMEOUT_SECONDS_DECIMAL + 90))s}"
 
 case "$SMOKE_MODE" in
   chat | models) ;;
@@ -50,7 +50,7 @@ case "$SMOKE_MODE" in
     ;;
 esac
 
-PROFILE_FILE="${AUROTRONE_TESTBOX_PROFILE_FILE:-$HOME/.aurotrone-testbox-live.profile}"
+PROFILE_FILE="${MAX_TESTBOX_PROFILE_FILE:-$HOME/.max-testbox-live.profile}"
 if [[ -f "$PROFILE_FILE" && -r "$PROFILE_FILE" ]]; then
   set -a
   # shellcheck disable=SC1090
@@ -71,9 +71,9 @@ if [[ -z "$OPENAI_API_KEY_VALUE" ]]; then
   exit 2
 fi
 
-STATS_LOG="$(mktemp "${TMPDIR:-/tmp}/aurotrone-openwebui-stats.XXXXXX")"
-PROBE_LOG="$(mktemp "${TMPDIR:-/tmp}/aurotrone-openwebui-probe.XXXXXX")"
-STATS_STOP_FILE="$(mktemp "${TMPDIR:-/tmp}/aurotrone-openwebui-stats-stop.XXXXXX")"
+STATS_LOG="$(mktemp "${TMPDIR:-/tmp}/max-openwebui-stats.XXXXXX")"
+PROBE_LOG="$(mktemp "${TMPDIR:-/tmp}/max-openwebui-probe.XXXXXX")"
+STATS_STOP_FILE="$(mktemp "${TMPDIR:-/tmp}/max-openwebui-stats-stop.XXXXXX")"
 STATS_PIDS=()
 
 cleanup() {
@@ -138,35 +138,35 @@ docker_e2e_docker_cmd run -d \
   "${DOCKER_E2E_HARNESS_ARGS[@]}" \
   --name "$GW_NAME" \
   --network "$NET_NAME" \
-  -e "AUROTRONE_GATEWAY_TOKEN=$TOKEN" \
-  -e "AUROTRONE_OPENWEBUI_MODEL=$MODEL" \
-  -e "AUROTRONE_SKIP_CHANNELS=1" \
-  -e "AUROTRONE_SKIP_GMAIL_WATCHER=1" \
-  -e "AUROTRONE_SKIP_CRON=1" \
-  -e "AUROTRONE_SKIP_CANVAS_HOST=1" \
-  -e "AUROTRONE_OPENWEBUI_PROVIDER_TIMEOUT_SECONDS=$PROVIDER_TIMEOUT_SECONDS" \
+  -e "MAX_GATEWAY_TOKEN=$TOKEN" \
+  -e "MAX_OPENWEBUI_MODEL=$MODEL" \
+  -e "MAX_SKIP_CHANNELS=1" \
+  -e "MAX_SKIP_GMAIL_WATCHER=1" \
+  -e "MAX_SKIP_CRON=1" \
+  -e "MAX_SKIP_CANVAS_HOST=1" \
+  -e "MAX_OPENWEBUI_PROVIDER_TIMEOUT_SECONDS=$PROVIDER_TIMEOUT_SECONDS" \
   -e OPENAI_API_KEY \
   ${OPENAI_BASE_URL_VALUE:+-e OPENAI_BASE_URL} \
   "$IMAGE_NAME" \
   bash -lc '
     set -euo pipefail
-    source scripts/lib/aurotrone-e2e-instance.sh
-    entry="$(aurotrone_e2e_resolve_entrypoint)"
+    source scripts/lib/max-e2e-instance.sh
+    entry="$(max_e2e_resolve_entrypoint)"
 
     openai_api_key="${OPENAI_API_KEY:?OPENAI_API_KEY required}"
-    batch_file="$(mktemp /tmp/aurotrone-openwebui-config.XXXXXX.json)"
-    AUROTRONE_CONFIG_BATCH_PATH="$batch_file" node scripts/e2e/lib/fixture.mjs openwebui-config "$openai_api_key"
+    batch_file="$(mktemp /tmp/max-openwebui-config.XXXXXX.json)"
+    MAX_CONFIG_BATCH_PATH="$batch_file" node scripts/e2e/lib/fixture.mjs openwebui-config "$openai_api_key"
     node "$entry" config set --batch-file "$batch_file" >/dev/null
     rm -f "$batch_file"
     node scripts/e2e/lib/fixture.mjs openwebui-workspace
     node "$entry" doctor --fix --yes --force >/dev/null
 
-    aurotrone_e2e_exec_gateway "$entry" '"$PORT"' lan /tmp/openwebui-gateway.log
+    max_e2e_exec_gateway "$entry" '"$PORT"' lan /tmp/openwebui-gateway.log
   ' >/dev/null
 start_openwebui_stats_sampler
 
 echo "Waiting for gateway HTTP surface..."
-if ! docker_e2e_wait_container_bash "$GW_NAME" 240 1 "AUROTRONE_HTTP_PROBE_BEARER='$TOKEN' node scripts/e2e/lib/openwebui/http-probe.mjs 'http://127.0.0.1:$PORT/v1/models' 200"; then
+if ! docker_e2e_wait_container_bash "$GW_NAME" 240 1 "MAX_HTTP_PROBE_BEARER='$TOKEN' node scripts/e2e/lib/openwebui/http-probe.mjs 'http://127.0.0.1:$PORT/v1/models' 200"; then
   echo "Gateway failed to start"
   docker_e2e_docker_cmd inspect "$GW_NAME" --format '{{json .State}}' 2>/dev/null || true
   docker_e2e_tail_container_file_if_running "$GW_NAME" /tmp/openwebui-gateway.log 200
@@ -178,8 +178,8 @@ docker_e2e_docker_cmd run -d \
   --name "$OW_NAME" \
   --network "$NET_NAME" \
   -e ENV=prod \
-  -e WEBUI_NAME="Aurotrone E2E" \
-  -e WEBUI_SECRET_KEY="aurotrone-openwebui-e2e-secret-key-v1" \
+  -e WEBUI_NAME="Max E2E" \
+  -e WEBUI_SECRET_KEY="max-openwebui-e2e-secret-key-v1" \
   -e OFFLINE_MODE=True \
   -e ENABLE_VERSION_UPDATE_CHECK=False \
   -e ENABLE_PERSISTENT_CONFIG=False \
@@ -192,9 +192,9 @@ docker_e2e_docker_cmd run -d \
   -e RAG_RERANKING_MODEL_AUTO_UPDATE=False \
   -e WEBUI_ADMIN_EMAIL="$ADMIN_EMAIL" \
   -e WEBUI_ADMIN_PASSWORD="$ADMIN_PASSWORD" \
-  -e WEBUI_ADMIN_NAME="Aurotrone E2E" \
+  -e WEBUI_ADMIN_NAME="Max E2E" \
   -e ENABLE_SIGNUP=False \
-  -e DEFAULT_MODELS="aurotrone/default" \
+  -e DEFAULT_MODELS="max/default" \
   "$OPENWEBUI_IMAGE" >/dev/null
 
 echo "Waiting for Open WebUI..."
@@ -206,7 +206,7 @@ fi
 sample_openwebui_stats_once
 
 echo "Waiting for gateway model endpoint after Open WebUI startup..."
-if ! docker_e2e_wait_container_bash "$GW_NAME" 90 5 "AUROTRONE_HTTP_PROBE_BEARER='$TOKEN' AUROTRONE_HTTP_PROBE_TIMEOUT_MS=8000 node scripts/e2e/lib/openwebui/http-probe.mjs 'http://$GW_NAME:$PORT/v1/models' 200"; then
+if ! docker_e2e_wait_container_bash "$GW_NAME" 90 5 "MAX_HTTP_PROBE_BEARER='$TOKEN' MAX_HTTP_PROBE_TIMEOUT_MS=8000 node scripts/e2e/lib/openwebui/http-probe.mjs 'http://$GW_NAME:$PORT/v1/models' 200"; then
   echo "Gateway model endpoint did not stay reachable after Open WebUI startup"
   docker_e2e_docker_cmd inspect "$GW_NAME" --format '{{json .State}}' 2>/dev/null || true
   docker_e2e_tail_container_file_if_running "$GW_NAME" /tmp/openwebui-gateway.log 200
@@ -215,7 +215,7 @@ if ! docker_e2e_wait_container_bash "$GW_NAME" 90 5 "AUROTRONE_HTTP_PROBE_BEARER
 fi
 sample_openwebui_stats_once
 
-echo "Running Open WebUI -> Aurotrone smoke..."
+echo "Running Open WebUI -> Max smoke..."
 set +e
 docker_e2e_docker_cmd exec \
   -e "OPENWEBUI_BASE_URL=http://$OW_NAME:$WEBUI_PORT" \

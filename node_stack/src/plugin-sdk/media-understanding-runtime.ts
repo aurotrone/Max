@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { logVerbose } from "../globals.js";
 import { sendTranscriptEcho } from "../media-understanding/echo-transcript.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
@@ -23,7 +23,7 @@ export function createChannelPreflightAudio<TAudio>(params: {
 }) {
   const deferTranscriptEcho = params.deferTranscriptEcho ?? true;
 
-  const suppress = (cfg: AurotroneConfig): AurotroneConfig => {
+  const suppress = (cfg: MaxConfig): MaxConfig => {
     if (!deferTranscriptEcho) {
       return cfg;
     }
@@ -81,7 +81,7 @@ export function createChannelPreflightAudio<TAudio>(params: {
 
     async send(sendParams: {
       transcript: string;
-      cfg: AurotroneConfig;
+      cfg: MaxConfig;
       accountId: string;
       originatingTo: string;
       messageThreadId?: string;

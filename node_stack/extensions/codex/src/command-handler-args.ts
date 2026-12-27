@@ -1,10 +1,10 @@
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import type { PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import type { PluginCommandResult } from "max/plugin-sdk/plugin-entry";
 import {
   normalizeOptionalString,
   readNonBlankString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexComputerUseConfig } from "./app-server/config.js";
 import {
   buildCodexCommandPickerPresentation,

@@ -155,8 +155,8 @@ it("records last use without queueing a write per request", async () => {
 it("preserves identity across restart and refuses a different relay", async () => {
   const restarted = await f.open().initialize();
   expect(restarted).toMatchObject({ publicKey: identity.publicKey, gatewayId: identity.gatewayId });
-  expect(restarted.signChallenge("challenge", "mcp.aurotrone.ai")).toBe(
-    identity.signChallenge("challenge", "mcp.aurotrone.ai"),
+  expect(restarted.signChallenge("challenge", "mcp.max.ai")).toBe(
+    identity.signChallenge("challenge", "mcp.max.ai"),
   );
   const saved = f.persisted();
   await expect(f.open("https://other.example").initialize()).rejects.toThrow("bound to");
@@ -171,11 +171,11 @@ it("preserves invalid state and storage failures for recovery", async () => {
   f.effects.failure = undefined;
   for (const value of [
     null,
-    { relayOrigin: "https://mcp.aurotrone.ai", privateKey: "invalid-key" },
+    { relayOrigin: "https://mcp.max.ai", privateKey: "invalid-key" },
   ]) {
     f.seed(value);
     const invalid = f.persisted();
-    await expect(f.open().initialize()).rejects.toThrow("Restore a valid Aurotrone state backup");
+    await expect(f.open().initialize()).rejects.toThrow("Restore a valid Max state backup");
     expect(f.persisted()).toBe(invalid);
   }
 });

@@ -10,8 +10,8 @@ import { requireGit } from "../../agents/worktrees/git.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { sha256File } from "../../infra/directory-durability.js";
 import { stagedInputDirectory, STAGED_INPUT_GITIGNORE } from "../../media/staged-inputs.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { decodeLocalWorkspaceTree, localWorkspaceDigestBytes } from "./local-workspace-cas.js";
 import { readLocalWorkspaceTree } from "./local-workspace-cas.kernel.js";
 import {
@@ -84,7 +84,7 @@ export async function proveRejectedWorkspaceCheckpoint(
   const pending = (await readProjection())!;
   expect(pending.rejectedResult).toMatchObject({
     ref: pending.pending_ref,
-    reason: expect.stringContaining(".aurotrone/tmp/"),
+    reason: expect.stringContaining(".max/tmp/"),
   });
   expect(JSON.parse(pending.checkpoint_json!)).toMatchObject({ kind: "scan" });
   expect(pending.journal_json).toBeNull();
@@ -347,7 +347,7 @@ export async function proveRecurrentWorkspaceOmission(
 ) {
   const { scope, prepareSandbox } = await prepareRecoverySandbox(fixture);
   const sessions = await import("../../config/sessions/session-accessor.js");
-  const { isRecord } = await import("@aurotrone/normalization-core/record-coerce");
+  const { isRecord } = await import("@max/normalization-core/record-coerce");
   const readNotices = async () =>
     (await sessions.loadTranscriptEvents(scope)).filter(
       (event) =>
@@ -552,9 +552,9 @@ export async function proveOversizedWorkspaceRecovery(
     expect((await fs.stat(moved.path)).size).toBe(MAX_WORKSPACE_INVENTORY_TOTAL_BYTES + 1);
     await expectMissing(projection, "growing.bin");
   }
-  const { openAurotroneStateDatabase } = await import("../../state/aurotrone-state-db.js");
+  const { openMaxStateDatabase } = await import("../../state/max-state-db.js");
   const { createWorkerSessionPlacementStore } = await import("./placement-store.js");
-  const database = openAurotroneStateDatabase();
+  const database = openMaxStateDatabase();
   const placements = createWorkerSessionPlacementStore({ database });
   const claim = await placements.claimTurn({
     agentId: owner.agentId,
@@ -652,7 +652,7 @@ export async function proveAggregateWorkspaceRecovery(fixture: WorkspaceRecovery
   first![Symbol.dispose]();
   expect(failure).toBeInstanceOf(Error);
   expect(String(failure)).toContain("805306368 byte limit");
-  expect(String(failure)).toContain("aurotrone sandbox recover");
+  expect(String(failure)).toContain("max sandbox recover");
   const pending = (await readLocalWorkspaceProjection(owner.worktree.id))!.pending_ref;
   {
     using repair = await prepareSandbox();
@@ -758,9 +758,9 @@ export async function proveAcceptedInventoryRecovery(
   });
   expect(await git(canonical, "ls-files")).not.toContain("media/");
   const original = await withLocalWorkspaceProjection(owner, (state) => state.baselineDocument());
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   {
-    using db = new DatabaseSync(resolveAurotroneStateSqlitePath());
+    using db = new DatabaseSync(resolveMaxStateSqlitePath());
     const records = decodeLocalWorkspaceTree(readLocalWorkspaceTree(db, saved.tree_root_digest!));
     const child = records.get("media/review")!.children!;
     const missing = records.get(child)!.treeRef;

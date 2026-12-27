@@ -1,13 +1,13 @@
-import { resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { isPluginOwnedSessionBindingRecord } from "aurotrone/plugin-sdk/conversation-binding-runtime";
-import { resolveAgentIdFromSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveSessionAgentIdStrict } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { isPluginOwnedSessionBindingRecord } from "max/plugin-sdk/conversation-binding-runtime";
+import { resolveAgentIdFromSessionKey } from "max/plugin-sdk/session-key-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   resolveThreadBindingFarewellText,
   resolveThreadBindingTargetKind,
   type SessionBindingAdapterV2,
-} from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
+} from "max/plugin-sdk/thread-bindings-session-runtime";
 import type { MatrixClient } from "./sdk.js";
 import { sendMessageMatrix } from "./send.js";
 import {
@@ -47,7 +47,7 @@ function buildMatrixBindingIntroText(params: {
 }
 
 async function sendBindingMessage(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   client: MatrixClient;
   accountId: string;
   roomId: string;
@@ -68,7 +68,7 @@ async function sendBindingMessage(params: {
 }
 
 export function createMatrixSessionBindingAdapter(
-  params: { cfg: AurotroneConfig; accountId: string; client: MatrixClient },
+  params: { cfg: MaxConfig; accountId: string; client: MatrixClient },
   {
     manager,
     defaults,

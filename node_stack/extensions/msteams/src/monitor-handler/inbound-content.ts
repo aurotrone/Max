@@ -1,4 +1,4 @@
-import { formatInboundMediaUnavailableText } from "aurotrone/plugin-sdk/channel-inbound";
+import { formatInboundMediaUnavailableText } from "max/plugin-sdk/channel-inbound";
 import {
   downloadMSTeamsBotFrameworkAttachments,
   isBotFrameworkPersonalChatId,

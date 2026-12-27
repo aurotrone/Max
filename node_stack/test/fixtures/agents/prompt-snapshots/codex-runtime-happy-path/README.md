@@ -8,11 +8,11 @@ These fixtures capture the default OpenAI/Codex happy path for prompt review:
 - Codex harness default coverage for tool-only visible source replies.
 - Telegram direct chat and Discord group chat with ordinary visible replies through the message tool.
 
-The materialized Markdown snapshots show selected app-server thread/turn params plus a reconstructed model-bound prompt layer stack: Aurotrone base instructions, Codex permission developer instructions for the happy-path yolo profile, Aurotrone developer instructions, turn input with simulated Aurotrone workspace bootstrap runtime context, and references to the complete dynamic tool catalog.
+The materialized Markdown snapshots show selected app-server thread/turn params plus a reconstructed model-bound prompt layer stack: Max base instructions, Codex permission developer instructions for the happy-path yolo profile, Max developer instructions, turn input with simulated Max workspace bootstrap runtime context, and references to the complete dynamic tool catalog.
 
-The workspace bootstrap simulation includes dummy workspace contents so prompt reviewers can see how managed Aurotrone inference adds profile files to parent-only request instructions and keeps `MEMORY.md` in turn input. `AGENTS.md` is intentionally not repeated here because Codex loads it natively.
+The workspace bootstrap simulation includes dummy workspace contents so prompt reviewers can see how managed Max inference adds profile files to parent-only request instructions and keeps `MEMORY.md` in turn input. `AGENTS.md` is intentionally not repeated here because Codex loads it natively.
 
-The tool catalog is pinned to the canonical happy-path Aurotrone tools so optional locally installed plugin tools do not create fixture churn.
+The tool catalog is pinned to the canonical happy-path Max tools so optional locally installed plugin tools do not create fixture churn.
 
 The Telegram Markdown file is the complete canonical prompt snapshot. Discord is a readable, SHA-bound zero-context `.md.diff` file with complete lossless differences from that base. Materialize it with `node --import tsx scripts/generate-prompt-snapshots.ts --materialize-prompt discord-group`; use `telegram-direct` to inspect the base.
 
@@ -26,7 +26,7 @@ node --import tsx scripts/generate-prompt-snapshots.ts --materialize discord-gro
 
 Use `telegram-direct` to inspect the complete base catalog.
 
-These snapshots are still not a byte-for-byte raw OpenAI request capture. Codex-owned native `AGENTS.md`, environment context, memories, and app/plugin instructions can be added inside the Codex runtime after Aurotrone sends thread and turn params. Ordinary managed sessions suppress native Default-mode rendering; the snapshots include the managed collaboration policy in Aurotrone developer instructions.
+These snapshots are still not a byte-for-byte raw OpenAI request capture. Codex-owned native `AGENTS.md`, environment context, memories, and app/plugin instructions can be added inside the Codex runtime after Max sends thread and turn params. Ordinary managed sessions suppress native Default-mode rendering; the snapshots include the managed collaboration policy in Max developer instructions.
 
 Regenerate with:
 

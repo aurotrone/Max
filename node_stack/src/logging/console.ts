@@ -1,5 +1,5 @@
 import util from "node:util";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi-strip.js";
 import { clearActiveProgressLine } from "../../packages/terminal-core/src/progress-line.js";
 import { exitAfterSignalExitBarriers } from "../cli/signal-exit-barrier.js";
@@ -28,7 +28,7 @@ function normalizeConsoleLevel(level?: string): LogLevel {
   if (isVerbose()) {
     return "debug";
   }
-  if (!level && process.env.VITEST === "true" && process.env.AUROTRONE_TEST_CONSOLE !== "1") {
+  if (!level && process.env.VITEST === "true" && process.env.MAX_TEST_CONSOLE !== "1") {
     return "silent";
   }
   return normalizeLogLevel(level, "info");
@@ -48,7 +48,7 @@ function resolveConsoleSettings(): ConsoleSettings {
   const envLevel = resolveEnvLogLevelOverride();
   if (
     process.env.VITEST === "true" &&
-    process.env.AUROTRONE_TEST_CONSOLE !== "1" &&
+    process.env.MAX_TEST_CONSOLE !== "1" &&
     !isVerbose() &&
     !envLevel &&
     !loggingState.overrideSettings
@@ -85,7 +85,7 @@ export async function withConsoleSubsystemsSuppressed<T>(work: () => Promise<T>)
   const previousFilter = loggingState.consoleSubsystemFilter
     ? [...loggingState.consoleSubsystemFilter]
     : null;
-  setConsoleSubsystemFilter(["__aurotrone_tui_quiet__"]);
+  setConsoleSubsystemFilter(["__max_tui_quiet__"]);
   try {
     return await work();
   } finally {
@@ -160,7 +160,7 @@ function hasTimestampPrefix(value: string): boolean {
 }
 
 const consoleReports = resolveGlobalSingleton(
-  Symbol.for("aurotrone.consoleReports"),
+  Symbol.for("max.consoleReports"),
   () => new WeakMap<object, string>(),
 );
 

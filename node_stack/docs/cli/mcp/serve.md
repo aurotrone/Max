@@ -1,39 +1,39 @@
 ---
-summary: "Run Aurotrone as a stdio MCP server so an MCP client can read and send channel conversations"
-title: "Run Aurotrone as an MCP server"
+summary: "Run Max as a stdio MCP server so an MCP client can read and send channel conversations"
+title: "Run Max as an MCP server"
 read_when:
-  - Connecting Codex, Claude Code, or another MCP client to Aurotrone-backed channels
-  - Running `aurotrone mcp serve`
+  - Connecting Codex, Claude Code, or another MCP client to Max-backed channels
+  - Running `max mcp serve`
   - Debugging bridge events, Claude notifications, or missing conversations
 ---
 
-This page covers the `aurotrone mcp serve` path: Aurotrone acting as an MCP
+This page covers the `max mcp serve` path: Max acting as an MCP
 server over stdio, its tools, its event model, and its limits.
 
-## Aurotrone as an MCP server
+## Max as an MCP server
 
-This is the `aurotrone mcp serve` path.
+This is the `max mcp serve` path.
 
 ### When to use serve
 
-Use `aurotrone mcp serve` when:
+Use `max mcp serve` when:
 
-- Codex, Claude Code, or another MCP client should talk directly to Aurotrone-backed channel conversations
-- you already have a local or remote Aurotrone Gateway with routed sessions
-- you want one MCP server that works across Aurotrone's channel backends instead of running separate per-channel bridges
+- Codex, Claude Code, or another MCP client should talk directly to Max-backed channel conversations
+- you already have a local or remote Max Gateway with routed sessions
+- you want one MCP server that works across Max's channel backends instead of running separate per-channel bridges
 
-Use [`aurotrone acp`](/cli/acp) instead when Aurotrone should host the coding runtime itself and keep the agent session inside Aurotrone.
+Use [`max acp`](/cli/acp) instead when Max should host the coding runtime itself and keep the agent session inside Max.
 
 ### How it works
 
-`aurotrone mcp serve` starts a stdio MCP server. The MCP client owns that process. While the client keeps the stdio session open, the bridge connects to a local or remote Aurotrone Gateway over WebSocket and exposes routed channel conversations over MCP.
+`max mcp serve` starts a stdio MCP server. The MCP client owns that process. While the client keeps the stdio session open, the bridge connects to a local or remote Max Gateway over WebSocket and exposes routed channel conversations over MCP.
 
 <Steps>
   <Step title="Client spawns the bridge">
-    The MCP client spawns `aurotrone mcp serve`.
+    The MCP client spawns `max mcp serve`.
   </Step>
   <Step title="Bridge connects to Gateway">
-    The bridge connects to the Aurotrone Gateway over WebSocket.
+    The bridge connects to the Max Gateway over WebSocket.
   </Step>
   <Step title="Sessions become MCP conversations">
     Routed sessions become MCP conversations and transcript/history tools.
@@ -53,9 +53,9 @@ Use [`aurotrone acp`](/cli/acp) instead when Aurotrone should host the coding ru
     - Claude push notifications only exist while the MCP session is alive
     - when the client disconnects, the bridge exits and the live queue is gone
     - cancelling an `events_wait` request immediately releases its server-side wait and timeout
-    - bridge or MCP transport close failures make `aurotrone mcp serve` fail instead of reporting a clean shutdown
-    - one-shot agent entry points such as `aurotrone agent` and `aurotrone infer model run` retire any bundled MCP runtimes they open when the reply completes, so repeated scripted runs do not accumulate stdio MCP child processes
-    - stdio MCP servers launched by Aurotrone (bundled or user-configured) are torn down as a process tree on shutdown, so child subprocesses started by the server do not survive after the parent stdio client exits
+    - bridge or MCP transport close failures make `max mcp serve` fail instead of reporting a clean shutdown
+    - one-shot agent entry points such as `max agent` and `max infer model run` retire any bundled MCP runtimes they open when the reply completes, so repeated scripted runs do not accumulate stdio MCP child processes
+    - stdio MCP servers launched by Max (bundled or user-configured) are torn down as a process tree on shutdown, so child subprocesses started by the server do not survive after the parent stdio client exits
     - deleting or resetting a session disposes that session's MCP clients through the shared runtime cleanup path, so there are no lingering stdio connections tied to a removed session
 
   </Accordion>
@@ -78,7 +78,7 @@ Use [`aurotrone acp`](/cli/acp) instead when Aurotrone should host the coding ru
 
 ### What serve exposes
 
-The bridge uses existing Gateway session route metadata to expose channel-backed conversations. A conversation appears when Aurotrone already has session state with a known route such as:
+The bridge uses existing Gateway session route metadata to expose channel-backed conversations. A conversation appears when Max already has session state with a known route such as:
 
 - `channel`
 - recipient or destination metadata
@@ -98,23 +98,23 @@ This gives MCP clients one place to:
 <Tabs>
   <Tab title="Local Gateway">
     ```bash
-    aurotrone mcp serve
+    max mcp serve
     ```
   </Tab>
   <Tab title="Remote Gateway (token)">
     ```bash
-    aurotrone mcp serve --url wss://gateway-host:18789 --token-file ~/.aurotrone/gateway.token
+    max mcp serve --url wss://gateway-host:18789 --token-file ~/.max/gateway.token
     ```
   </Tab>
   <Tab title="Remote Gateway (password)">
     ```bash
-    aurotrone mcp serve --url wss://gateway-host:18789 --password-file ~/.aurotrone/gateway.password
+    max mcp serve --url wss://gateway-host:18789 --password-file ~/.max/gateway.password
     ```
   </Tab>
   <Tab title="Verbose / Claude off">
     ```bash
-    aurotrone mcp serve --verbose
-    aurotrone mcp serve --claude-channel-mode off
+    max mcp serve --verbose
+    max mcp serve --claude-channel-mode off
     ```
   </Tab>
 </Tabs>
@@ -135,7 +135,7 @@ This gives MCP clients one place to:
     Reads recent transcript messages for one session-backed conversation. `limit` defaults to 20, max 200.
   </Accordion>
   <Accordion title="attachments_fetch">
-    Extracts non-text message content blocks and stored media metadata from one transcript message. Looks up `message_id` directly through the Gateway, so the message does not need to appear in the recent history window. Persisted entries use `{ "type": "aurotrone_media", "media": { ... } }`, where `media` can include `url`, `contentType`, `kind`, `fileName`, dimensions, duration, or size. This is a metadata view, not a standalone durable attachment blob store.
+    Extracts non-text message content blocks and stored media metadata from one transcript message. Looks up `message_id` directly through the Gateway, so the message does not need to appear in the recent history window. Persisted entries use `{ "type": "max_media", "media": { ... } }`, where `media` can include `url`, `contentType`, `kind`, `fileName`, dimensions, duration, or size. This is a metadata view, not a standalone durable attachment blob store.
   </Accordion>
   <Accordion title="events_poll">
     Reads queued live events since a numeric cursor. `limit` max 200. If the requested cursor predates retained queue history, the result also includes `gap.requested_after_cursor` and `gap.oldest_available_cursor`.
@@ -193,7 +193,7 @@ Current event types:
 
 ### Claude channel notifications
 
-The bridge can also expose Claude-specific channel notifications. This is the Aurotrone equivalent of a Claude Code channel adapter: standard MCP tools remain available, but live inbound messages can also arrive as Claude-specific MCP notifications.
+The bridge can also expose Claude-specific channel notifications. This is the Max equivalent of a Claude Code channel adapter: standard MCP tools remain available, but live inbound messages can also arrive as Claude-specific MCP notifications.
 
 <Tabs>
   <Tab title="off">
@@ -228,8 +228,8 @@ Example stdio client config:
 ```json
 {
   "mcpServers": {
-    "aurotrone": {
-      "command": "aurotrone",
+    "max": {
+      "command": "max",
       "args": [
         "mcp",
         "serve",
@@ -247,7 +247,7 @@ For most generic MCP clients, start with the standard tool surface and ignore Cl
 
 ### Options
 
-`aurotrone mcp serve` supports:
+`max mcp serve` supports:
 
 <ParamField path="--url" type="string">
   Gateway WebSocket URL. Defaults to `gateway.remote.url` when configured.
@@ -281,7 +281,7 @@ The bridge does not invent routing. It only exposes conversations that Gateway a
 
 That means:
 
-- sender allowlists, pairing, and channel-level trust still belong to the underlying Aurotrone channel configuration
+- sender allowlists, pairing, and channel-level trust still belong to the underlying Max channel configuration
 - `messages_send` can only reply through an existing stored route
 - approval state is live/in-memory only for the current bridge session
 - bridge auth should use the same Gateway token or password controls you would trust for any other remote Gateway client
@@ -290,17 +290,17 @@ If a conversation is missing from `conversations_list`, the usual cause is not M
 
 ### Testing
 
-Aurotrone ships a repeatable Docker smoke check for this bridge:
+Max ships a repeatable Docker smoke check for this bridge:
 
 ```bash
 pnpm test:docker:mcp-channels
 ```
 
-That smoke runs a single container: it seeds conversation state, starts the Gateway, then spawns `aurotrone mcp serve` as a stdio child process and drives it as an MCP client. It verifies conversation discovery, transcript reads, attachment metadata reads, live event queue behavior, and Claude-style channel and permission notifications over the real stdio MCP bridge. Outbound send routing (`messages_send` reusing the stored conversation route) is covered separately by unit tests in `src/mcp/channel-server.test.ts`.
+That smoke runs a single container: it seeds conversation state, starts the Gateway, then spawns `max mcp serve` as a stdio child process and drives it as an MCP client. It verifies conversation discovery, transcript reads, attachment metadata reads, live event queue behavior, and Claude-style channel and permission notifications over the real stdio MCP bridge. Outbound send routing (`messages_send` reusing the stored conversation route) is covered separately by unit tests in `src/mcp/channel-server.test.ts`.
 
 This is the fastest way to prove the bridge works without wiring a real Telegram, Discord, or iMessage account into the test run.
 
-For broader testing context, see [Testing](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing.md).
+For broader testing context, see [Testing](https://github.com/max/Max/blob/main/contributing/help/testing.md).
 
 ### Troubleshooting
 

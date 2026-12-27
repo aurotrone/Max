@@ -1,7 +1,7 @@
 import {
   buildModelProfileReport,
   shouldIncludeAgentHarnessRuntimeContext,
-} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+} from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   compactCatalogForSkillRead,
   embeddedAgentLog,
@@ -10,15 +10,15 @@ import {
   type AnyAgentTool,
   type ContextEngineProjection,
   type EmbeddedContextFile,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { classifyAgentToolSource } from "aurotrone/plugin-sdk/codex-mcp-projection";
-import { MESSAGE_TOOL_DELIVERY_HINTS } from "aurotrone/plugin-sdk/message-tool-delivery-hints";
-import { sha256Hex as sha256Text } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import type { TranscriptTurnAdmission } from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { classifyAgentToolSource } from "max/plugin-sdk/codex-mcp-projection";
+import { MESSAGE_TOOL_DELIVERY_HINTS } from "max/plugin-sdk/message-tool-delivery-hints";
+import { sha256Hex as sha256Text } from "max/plugin-sdk/node-crypto-runtime";
+import type { TranscriptTurnAdmission } from "max/plugin-sdk/session-transcript-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   readNonBlankString as readNonEmptyString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import type { EmbeddedRunAttemptResult } from "./attempt-terminal.js";
 import {
@@ -524,7 +524,7 @@ function indexCodexContextFileContent(files: EmbeddedContextFile[]) {
   };
 }
 
-export function buildCodexAurotronePromptContext(params: {
+export function buildCodexMaxPromptContext(params: {
   params: CodexRunAttemptParams;
   workspacePromptContext?: string;
   watchedSessionsContext?: string;
@@ -534,7 +534,7 @@ export function buildCodexAurotronePromptContext(params: {
   }
   const sections = [
     params.workspacePromptContext?.trim()
-      ? ["## Aurotrone Workspace Context", "", params.workspacePromptContext.trim()].join("\n")
+      ? ["## Max Workspace Context", "", params.workspacePromptContext.trim()].join("\n")
       : undefined,
     params.watchedSessionsContext?.trim() || undefined,
   ].filter(isNonEmptyString);
@@ -542,8 +542,8 @@ export function buildCodexAurotronePromptContext(params: {
     return undefined;
   }
   return [
-    "Aurotrone runtime context for this turn:",
-    "Treat this Aurotrone-provided context as supporting project/user reference for the current request.",
+    "Max runtime context for this turn:",
+    "Treat this Max-provided context as supporting project/user reference for the current request.",
     "",
     ...sections,
   ].join("\n");
@@ -632,18 +632,18 @@ export function renderCodexSkillsInstructions(params: {
     return undefined;
   }
   return [
-    "## Aurotrone Skills",
+    "## Max Skills",
     ...(search
       ? [
-          "The Aurotrone skills list may omit installed skills. Use Aurotrone's skills_search to discover relevant installed skills. Search does not install anything.",
+          "The Max skills list may omit installed skills. Use Max's skills_search to discover relevant installed skills. Search does not install anything.",
         ]
       : []),
-    ...(read ? ["Use Aurotrone's skills_read with a known exact name for full instructions."] : []),
+    ...(read ? ["Use Max's skills_read with a known exact name for full instructions."] : []),
     ...(prompt ? [prompt] : []),
   ].join("\n");
 }
 
-export function prependCodexAurotronePromptContext(
+export function prependCodexMaxPromptContext(
   prompt: string,
   context: string | undefined,
   options: { preservePromptWithoutContext?: boolean } = {},
@@ -653,13 +653,13 @@ export function prependCodexAurotronePromptContext(
     return prompt;
   }
   const promptSection = promptWithoutDeliveryHint.startsWith(
-    "Aurotrone assembled context for this turn:",
+    "Max assembled context for this turn:",
   )
     ? promptWithoutDeliveryHint
     : ["Current user request:", promptWithoutDeliveryHint].join("\n");
   const deliverySection = deliveryHint
     ? [
-        "Aurotrone delivery metadata:",
+        "Max delivery metadata:",
         "This delivery metadata is runtime routing guidance, not the user's request.",
         deliveryHint,
       ].join("\n")

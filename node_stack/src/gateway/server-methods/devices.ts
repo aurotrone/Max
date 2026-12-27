@@ -43,9 +43,9 @@ import { clearRemovedNodeRuntimeState } from "../node-runtime-state.js";
 import { invalidateNodeWakeState } from "../node-wake-state.js";
 import {
   forgetDeviceTokenBindings,
-  hasAurotroneIdOperatorBinding,
-  isAurotroneIdBrowserDevice,
-} from "../aurotrone-id/device-token-binding.js";
+  hasMaxIdOperatorBinding,
+  isMaxIdBrowserDevice,
+} from "../max-id/device-token-binding.js";
 import { broadcastRejectedDevicePairing } from "../pairing-events.js";
 import { holdGatewayPolicyResponse } from "../server/ws-policy-close.js";
 import {
@@ -69,35 +69,35 @@ import type {
 import { assertValidParams } from "./validation.js";
 
 const MANAGED_BY_ACCESS_MESSAGE =
-  "This browser connects through Aurotrone ID. Manage access on the Access page.";
+  "This browser connects through Max ID. Manage access on the Access page.";
 
-function isManagedByAurotroneId(
+function isManagedByMaxId(
   context: Pick<GatewayRequestContext, "getRuntimeConfig">,
   device: PairedDevice | null | undefined,
 ): boolean {
   return (
     device != null &&
-    isAurotroneIdBrowserDevice(device) &&
-    hasAurotroneIdOperatorBinding(device.deviceId.trim()) &&
-    context.getRuntimeConfig().gateway?.aurotroneId?.enabled === true
+    isMaxIdBrowserDevice(device) &&
+    hasMaxIdOperatorBinding(device.deviceId.trim()) &&
+    context.getRuntimeConfig().gateway?.maxId?.enabled === true
   );
 }
 
 function redactPairedDevice(
   device: PairedDevice,
   connected?: boolean,
-  managedByAurotroneId = false,
+  managedByMaxId = false,
 ): RedactedPairedDevice {
   const { tokens, approvedScopes: _approvedScopes, ...rest } = device;
   return {
     ...rest,
     ...(connected !== undefined ? { connected } : {}),
-    ...(managedByAurotroneId ? { managedBy: "aurotrone-id" as const } : {}),
+    ...(managedByMaxId ? { managedBy: "max-id" as const } : {}),
     tokens: summarizeDeviceTokens(tokens),
   };
 }
 
-function refuseAurotroneIdManaged(params: {
+function refuseMaxIdManaged(params: {
   authz: DeviceSessionAuthz;
   deviceId: string;
   controlId: string;
@@ -105,13 +105,13 @@ function refuseAurotroneIdManaged(params: {
   respond: RespondFn;
 }) {
   params.context.logGateway.warn(
-    `${params.controlId} denied device=${params.deviceId} reason=aurotrone-id-managed`,
+    `${params.controlId} denied device=${params.deviceId} reason=max-id-managed`,
   );
   emitDevicePairingDeniedSecurityEvent({
     authz: params.authz,
     targetDeviceId: params.deviceId,
     controlId: params.controlId,
-    reason: "aurotrone-id-managed",
+    reason: "max-id-managed",
     severity: "low",
   });
   params.respond(
@@ -170,9 +170,9 @@ function createDeviceTokenHandler(operation: "rotate" | "revoke"): GatewayReques
     }
     if (
       operation === "revoke" &&
-      isManagedByAurotroneId(context, await getPairedDevice(deviceId.trim()))
+      isManagedByMaxId(context, await getPairedDevice(deviceId.trim()))
     ) {
-      refuseAurotroneIdManaged({
+      refuseMaxIdManaged({
         authz,
         deviceId,
         controlId: "device.token.revoke",
@@ -429,7 +429,7 @@ export async function listManualDevicePairing(
       redactPairedDevice(
         device,
         context.hasConnectedClientsForDevice?.(device.deviceId.trim()) ?? false,
-        isManagedByAurotroneId(context, device),
+        isManagedByMaxId(context, device),
       ),
     ),
   } satisfies DevicePairingList;
@@ -617,8 +617,8 @@ export const deviceHandlers: GatewayRequestHandlers = {
       deviceId,
       run: async (authz) => {
         const target = await getPairedDevice(deviceId.trim());
-        if (isManagedByAurotroneId(context, target)) {
-          refuseAurotroneIdManaged({
+        if (isManagedByMaxId(context, target)) {
+          refuseMaxIdManaged({
             authz,
             deviceId,
             controlId: "device.pair.remove",
@@ -645,7 +645,7 @@ export const deviceHandlers: GatewayRequestHandlers = {
               target ? listApprovedPairedDeviceRoles(target) : [],
             ).catch((error: unknown) => {
               context.logGateway.warn(
-                `device pairing removed device=${removed.deviceId} but its Aurotrone ID token bindings were not cleared: ${String(error)}`,
+                `device pairing removed device=${removed.deviceId} but its Max ID token bindings were not cleared: ${String(error)}`,
               );
             });
             await reconcileRevokedDeviceWorker(context, removed.deviceId);

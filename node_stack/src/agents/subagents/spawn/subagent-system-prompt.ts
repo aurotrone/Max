@@ -1,4 +1,4 @@
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import {
   DEFAULT_SUBAGENT_MAX_SPAWN_DEPTH,
   isSubagentSpawnDepthAllowed,
@@ -131,8 +131,8 @@ export function buildSubagentSpawnEnvelope(params: {
             ...(params.acpEnabled
               ? [
                   "ACP harness: use the available ACP spawn capability; set `agentId` unless default. Codex only explicit ACP/acpx.",
-                  "Local subagent list/status tools cover Aurotrone runtime=subagent only; ACP ids come from `acp.allowedAgents`.",
-                  "Never ask the user for slash/CLI or exec aurotrone/acpx when delegation tools can act.",
+                  "Local subagent list/status tools cover Max runtime=subagent only; ACP ids come from `acp.allowedAgents`.",
+                  "Never ask the user for slash/CLI or exec max/acpx when delegation tools can act.",
                 ]
               : []),
           ]),

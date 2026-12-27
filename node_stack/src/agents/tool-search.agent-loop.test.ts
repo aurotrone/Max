@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { toToolDefinitions } from "./agent-tool-definition-adapter.js";
 import { Agent, type AgentMessage } from "./runtime/index.js";
@@ -14,7 +14,7 @@ import type { AnyAgentTool } from "./tools/common.js";
 import { memoryRecallResult } from "./tools/tool-results.js";
 
 function metadata(message: AgentMessage | undefined): unknown {
-  return message ? Reflect.get(message, "__aurotrone") : undefined;
+  return message ? Reflect.get(message, "__max") : undefined;
 }
 
 async function callThroughToolSearch(target: AnyAgentTool) {

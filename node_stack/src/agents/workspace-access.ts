@@ -2,9 +2,9 @@ import path from "node:path";
 import {
   collectErrorGraphCandidates,
   extractErrorCode,
-} from "@aurotrone/normalization-core/error-coercion";
+} from "@max/normalization-core/error-coercion";
 import type { MemoryWorkspaceFiles } from "../../packages/memory-host-sdk/src/host/workspace-files.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "../infra/path-existence.js";
 import {
   isWorkspaceMediaCandidate,
@@ -24,7 +24,7 @@ import type { LocalAttachmentExecutionContext } from "./workspace-attachments.lo
 
 type WorkspaceAttachmentTurn = {
   abortSignal?: AbortSignal;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   media?: MediaFact[];
   timeoutMs: number;
   requirePreparation?: boolean;

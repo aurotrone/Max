@@ -7,7 +7,7 @@ import {
   installPrivateUpdateHandoffStore,
   writePrivateUpdateHandoffChildGuard,
 } from "../../../test/helpers/private-update-handoff-store.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import {
   encodePackageActivationLauncher,
   openPackageActivationJournal,
@@ -27,15 +27,15 @@ import { seedInstalledPluginIndex } from "../../plugins/test-helpers/installed-p
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
 import * as processRunner from "../../process/exec.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { prepareCandidateAuthorityRuntime } from "./update-command-candidate-authority.test-support.js";
 import { withUpdateCommandExecutor } from "./update-command-executor.js";
 import { continuePostCoreUpdateInFreshProcess } from "./update-command-post-core.js";
 
 const lifetime = createFixtureLifetime();
-let state: AurotroneTestState;
+let state: MaxTestState;
 let packageRoot: string;
 let candidateRoot: string;
 
@@ -58,21 +58,21 @@ ${setup}
 
 beforeAll(async () => {
   state = await lifetime.acquire(() =>
-    createAurotroneTestState({
+    createMaxTestState({
       label: "post-core-admission",
       env: {
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_NO_RESPAWN: "1",
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_UPDATE_RUN_ID: undefined,
-        AUROTRONE_UPDATE_RUN_HANDOFF: undefined,
-        AUROTRONE_UPDATE_POST_CORE: undefined,
-        AUROTRONE_SERVICE_REPAIR_POLICY: "external",
+        MAX_PROFILE: undefined,
+        MAX_NO_RESPAWN: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_UPDATE_RUN_ID: undefined,
+        MAX_UPDATE_RUN_HANDOFF: undefined,
+        MAX_UPDATE_POST_CORE: undefined,
+        MAX_SERVICE_REPAIR_POLICY: "external",
       },
     }),
   );
   await lifetime.run(async () => {
-    packageRoot = state.path("aurotrone");
+    packageRoot = state.path("max");
     candidateRoot = state.path("candidate");
     const runtime = await prepareCandidateAuthorityRuntime(candidateRoot);
     await fs.promises.rm(path.join(candidateRoot, "dist", "legacy-finalizer"), {
@@ -83,8 +83,8 @@ beforeAll(async () => {
       path.join(candidateRoot, "dist", "infra", "update-migrated-finalize.worker.js"),
     );
     await fs.promises.rename(path.join(candidateRoot, "node_modules"), state.path("node_modules"));
-    await fs.promises.unlink(state.path("node_modules", "aurotrone"));
-    await fs.promises.symlink(packageRoot, state.path("node_modules", "aurotrone"), "dir");
+    await fs.promises.unlink(state.path("node_modules", "max"));
+    await fs.promises.symlink(packageRoot, state.path("node_modules", "max"), "dir");
     await fs.promises.writeFile(
       path.join(candidateRoot, "dist", "index.js"),
       `import { fileURLToPath } from "node:url";
@@ -97,7 +97,7 @@ await import("./entry.js");
       `import { appendFileSync, existsSync } from "node:fs";
 import fsp from "node:fs/promises";
 `,
-      `const resultPath = process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH;
+      `const resultPath = process.env.MAX_UPDATE_POST_CORE_RESULT_PATH;
 if (process.argv[2] === "--post-core" && resultPath && existsSync(${JSON.stringify(state.path("fail-response-publication"))})) {
   const rename = fsp.rename;
   fsp.rename = async (from, to) => {
@@ -137,7 +137,7 @@ it.skipIf(process.platform === "win32")(
       const guardedEnv = writePrivateUpdateHandoffChildGuard(databasePath, control)(state.env);
       vi.stubEnv("NODE_OPTIONS", guardedEnv.NODE_OPTIONS);
       vi.stubEnv("BUN_OPTIONS", guardedEnv.BUN_OPTIONS);
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         plugins: { enabled: false, slots: { memory: "none" } },
         update: { channel: "stable" },
       };
@@ -153,8 +153,8 @@ it.skipIf(process.platform === "win32")(
       const bin = state.path("bin");
       fs.mkdirSync(launchers);
       fs.mkdirSync(bin);
-      fs.writeFileSync(path.join(bin, "aurotrone"), "previous launcher\n");
-      fs.writeFileSync(path.join(launchers, "aurotrone"), "candidate launcher\n");
+      fs.writeFileSync(path.join(bin, "max"), "previous launcher\n");
+      fs.writeFileSync(path.join(launchers, "max"), "candidate launcher\n");
       const runChild = processRunner.runUtf8CommandWithTimeout;
       const runtime = packageActivationRuntimeForTest();
 
@@ -170,9 +170,9 @@ it.skipIf(process.platform === "win32")(
           previous: await reader.tree(packageRoot),
           launchers: [
             {
-              name: "aurotrone",
+              name: "max",
               previous: encodePackageActivationLauncher(
-                await reader.launcher(path.join(bin, "aurotrone")),
+                await reader.launcher(path.join(bin, "max")),
               ),
             },
           ],
@@ -237,11 +237,11 @@ it.skipIf(process.platform === "win32")(
             cwd: packageRoot,
             env: {
               ...guardedEnv,
-              AUROTRONE_UPDATE_IN_PROGRESS: "1",
-              AUROTRONE_UPDATE_POST_CORE: "1",
-              AUROTRONE_UPDATE_POST_CORE_CHANNEL: "beta",
-              AUROTRONE_UPDATE_POST_CORE_RESULT_PATH: markerResultPath,
-              AUROTRONE_UPDATE_RUN_ID: runId,
+              MAX_UPDATE_IN_PROGRESS: "1",
+              MAX_UPDATE_POST_CORE: "1",
+              MAX_UPDATE_POST_CORE_CHANNEL: "beta",
+              MAX_UPDATE_POST_CORE_RESULT_PATH: markerResultPath,
+              MAX_UPDATE_RUN_ID: runId,
             },
             timeoutMs: 30_000,
             killProcessTree: true,
@@ -298,7 +298,7 @@ it.skipIf(process.platform === "win32")(
           .mockImplementation(async (argv, options) => {
             const postCore = argv.includes("--post-core") && typeof options !== "number";
             if (postCore) {
-              retainedResultPath = options.env?.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH;
+              retainedResultPath = options.env?.MAX_UPDATE_POST_CORE_RESULT_PATH;
             }
             const result = await runChild(argv, options);
             if (postCore) {

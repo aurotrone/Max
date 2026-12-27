@@ -36,9 +36,9 @@ async function fixture(root: string) {
   const metadata: ExactStateSnapshot = {
     version: 1,
     sourceIdentity: { device: stat.dev.toString(), inode: stat.ino.toString() },
-    retirementName: `.aurotrone-retiring-${"0".repeat(36)}`,
+    retirementName: `.max-retiring-${"0".repeat(36)}`,
     head,
-    branch: "aurotrone/restored",
+    branch: "max/restored",
     branchHead: head,
     indexSha256: createHash("sha256").update(index.bytes).digest("hex"),
     index: { blob: index.oid, mode: 0o444, mtimeMs: 1_700_000_000_000 },
@@ -47,14 +47,14 @@ async function fixture(root: string) {
   };
   const temporaryRoot = path.join(
     checkout,
-    ".aurotrone-restore-00000000-0000-4000-8000-000000000000",
+    ".max-restore-00000000-0000-4000-8000-000000000000",
   );
   return { repo, checkout, gitDirectory, index, shared, metadata, temporaryRoot };
 }
 
 describe.skipIf(process.platform === "win32")("exact-state index publication", () => {
   it("captures and restores a large blob with bounded Gateway buffers", async () => {
-    await withTempDir("aurotrone-exact-large-", async (root) => {
+    await withTempDir("max-exact-large-", async (root) => {
       const repo = await initializeGitFixture(root, "repo", "README.md", "base\n");
       const checkout = path.join(root, "restored");
       const head = await git(repo, "rev-parse", "HEAD");
@@ -102,7 +102,7 @@ describe.skipIf(process.platform === "win32")("exact-state index publication", (
                   branchHead: head,
                   indexSha256,
                 },
-                retirementName: ".aurotrone-retiring-00000000-0000-4000-8000-000000000000",
+                retirementName: ".max-retiring-00000000-0000-4000-8000-000000000000",
               },
             },
           },
@@ -162,12 +162,12 @@ describe.skipIf(process.platform === "win32")("exact-state index publication", (
   }, 30_000);
 
   it("does not write index bytes through links planted in the Git directory", async () => {
-    await withTempDir("aurotrone-exact-index-", async (root) => {
+    await withTempDir("max-exact-index-", async (root) => {
       const f = await fixture(root);
       const outside = path.join(root, "outside.txt");
       await fs.writeFile(outside, "outside bytes\n");
       const planted = ["index", sharedName].map((name) =>
-        path.join(f.gitDirectory, `${name}.aurotrone-${path.basename(f.temporaryRoot)}`),
+        path.join(f.gitDirectory, `${name}.max-${path.basename(f.temporaryRoot)}`),
       );
       for (const link of planted) {
         await fs.symlink(outside, link);
@@ -186,13 +186,13 @@ describe.skipIf(process.platform === "win32")("exact-state index publication", (
       expect(restored.mtimeMs).toBe(1_700_000_000_000);
       expect(await fs.readFile(path.join(f.gitDirectory, sharedName))).toEqual(f.shared.bytes);
       expect(
-        (await fs.readdir(f.gitDirectory)).filter((name) => name.includes(".aurotrone-")).toSorted(),
+        (await fs.readdir(f.gitDirectory)).filter((name) => name.includes(".max-")).toSorted(),
       ).toEqual(planted.map((link) => path.basename(link)).toSorted());
     });
   });
 
   it("refuses a Git directory replaced while index files are published", async () => {
-    await withTempDir("aurotrone-exact-index-", async (root) => {
+    await withTempDir("max-exact-index-", async (root) => {
       const f = await fixture(root);
       const outside = path.join(root, "outside");
       let replaced = false;
@@ -223,7 +223,7 @@ describe.skipIf(process.platform === "win32")("exact-state index publication", (
       expect(
         (await fs.readdir(outside)).filter(
           (name) =>
-            name === "index" || name.startsWith("sharedindex.") || name.includes(".aurotrone-"),
+            name === "index" || name.startsWith("sharedindex.") || name.includes(".max-"),
         ),
       ).toEqual([]);
     });

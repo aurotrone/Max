@@ -1,9 +1,9 @@
 import { supportsThreadBindingSpawn } from "../../channels/conversation-resolution.js";
 import { resolveThreadBindingSpawnPolicy } from "../../channels/thread-bindings-policy.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 export function resolveSessionsSpawnThreadAvailability(opts?: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentChannel?: string;
   agentAccountId?: string;
 }) {

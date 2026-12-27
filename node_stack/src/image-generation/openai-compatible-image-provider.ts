@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveGeneratedImageDownloadMaxBytes } from "../media/configured-max-bytes.js";
 import { resolveApiKeyForProvider } from "../plugin-sdk/provider-auth-runtime.js";
 import {
@@ -27,7 +27,7 @@ import type { ImageGenerationProviderCapabilities, ImageGenerationResult } from 
 
 const DEFAULT_IMAGE_OPERATION_TIMEOUT_MS = 60_000;
 
-type ModelProviderConfig = NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string];
+type ModelProviderConfig = NonNullable<NonNullable<MaxConfig["models"]>["providers"]>[string];
 
 export type OpenAiCompatibleImageRequestMode = "generate" | "edit";
 

@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { GatewayOperatorAccessUnavailableError } from "../infra/operator-authority-error.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import {
@@ -11,7 +11,7 @@ import {
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import { operatorScopeSatisfied } from "../shared/operator-scope-compat.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import { normalizeGatewayOperatorRecoverySnapshot } from "./operator-run-recovery-source.codec.js";
 import { restoreGatewayOperatorSource } from "./operator-run-recovery.js";
@@ -27,7 +27,7 @@ describe("recovered access policy", () => {
   it.each(["revoked", "unavailable", "replaced"] as const)(
     "finishes admitted work and evaluates current access when the grant is %s",
     (change) =>
-      withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      withMaxTestState({ scenario: "minimal" }, async (state) => {
         const pluginId = "recovery-access";
         let permitted = true;
         let unavailable = false;
@@ -106,7 +106,7 @@ describe("recovered access policy", () => {
 it.each([false, true])(
   "uses current identity scopes at a Tailscale start (paired=%s)",
   async (paired) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const email = "identity-scopes@example.test";
       const profile = ensureProfileForEmail(email);
       const auth = {
@@ -115,7 +115,7 @@ it.each([false, true])(
         allowTailscale: true,
         identityScopes: { [email]: ["operator.write" as const] },
       };
-      const config: AurotroneConfig = { gateway: { auth } };
+      const config: MaxConfig = { gateway: { auth } };
       const fixture = await recoveryFixture(state.stateDir, profile.id, {
         config,
         scopes: ["operator.write"],
@@ -152,7 +152,7 @@ it.each([false, true])(
         });
         await expect(
           restoreGatewayOperatorSource({ snapshot, context: fixture.context, assertCurrent() {} }),
-        ).rejects.toThrow("Aurotrone did not run your queued request. Your role on this Gateway");
+        ).rejects.toThrow("Max did not run your queued request. Your role on this Gateway");
         expectCurrent(admitted.authority);
         expect(operatorScopeSatisfied("operator.write", admitted.authority.scopes)).toBe(true);
       } finally {

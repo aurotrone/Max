@@ -11,7 +11,7 @@ import {
   currentProcessExecutionGeneration,
   processExecutionWitnessFallbackReason,
 } from "../process/process-execution-witness.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
 import type {
   NodeWorkerPreparedWorkspaceInput,
   NodeWorkerPreparedWorkspaceResult,
@@ -75,14 +75,14 @@ export class NodeWorkerPreparedWorkspaceRuntime {
   >();
   constructor(
     home: string,
-    options: Pick<AurotroneStateDatabaseOptions, "env" | "path">,
+    options: Pick<MaxStateDatabaseOptions, "env" | "path">,
     private readonly hashMemos: Map<string, WorkspaceHashMemo>,
     enabled: boolean,
     private readonly isolation?: NodeWorkerCommandIsolation,
   ) {
     this.root = path.resolve(
       enabled ? fs.realpathSync.native(home) : home,
-      ".aurotrone-worker",
+      ".max-worker",
       "prepared",
     );
     if (enabled) {

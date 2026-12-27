@@ -17,9 +17,9 @@ import {
   captureSessionRowChanges,
   type SessionRowChange,
 } from "../../sessions/session-row-changes.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
-import { encodeAurotroneStateWorkerError } from "../../state/aurotrone-state-worker-error.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import type { AgentWorkerOperationContext } from "../../state/max-agent-operation-context.js";
+import { encodeMaxStateWorkerError } from "../../state/max-state-worker-error.js";
 import {
   prepareSessionActorEntryWrite,
   writeSessionEntry,
@@ -122,7 +122,7 @@ export function applyPreparedSessionActorAdoption({
   recordApplied,
   finish,
 }: {
-  database: AurotroneAgentDatabase;
+  database: MaxAgentDatabase;
   before: SessionActorStoredState;
   working: SessionActorStoredState;
   command: SessionActorMutation;
@@ -209,7 +209,7 @@ export function deferSessionActorOutcome({
   recordReceipt,
   requiresTransaction,
 }: {
-  database: AurotroneAgentDatabase;
+  database: MaxAgentDatabase;
   outcome: SessionActorCommittedWireOutcome<SessionActorPhaseResults[SessionActorPhase]>;
   state: SessionActorStoredState;
   projectAuthority: (state: SessionActorAuthorityFacts) => SessionActorAuthorityFacts | true;
@@ -229,7 +229,7 @@ export function deferSessionActorOutcome({
     }
     append.value.reload = {
       ok: false,
-      error: encodeAurotroneStateWorkerError(error, { includeOrdinary: true }),
+      error: encodeMaxStateWorkerError(error, { includeOrdinary: true }),
     };
     captured = captureSqliteWorkerCommitReceipt(outcome);
   }

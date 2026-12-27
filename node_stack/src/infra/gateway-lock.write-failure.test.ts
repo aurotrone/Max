@@ -29,9 +29,9 @@ it.skipIf(process.platform === "win32")(
   "acquires a writable database on a filesystem that rejects chmod",
   async () => {
     const stateDir = roots.make("chmod-unsupported");
-    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const databasePath = path.join(stateDir, "state", "max.sqlite");
     const options = {
-      env: { AUROTRONE_STATE_DIR: stateDir },
+      env: { MAX_STATE_DIR: stateDir },
       listenerMode: "supervised" as const,
       supervisor: { kind: "systemd" as const, name: null },
       port: 12345,
@@ -56,7 +56,7 @@ it.skipIf(process.platform === "win32")(
 
 it("closes handle and preserves an unowned lock file when writeFile fails after open succeeds", async () => {
   const stateDir = roots.make("gateway-write-failure");
-  const env = { AUROTRONE_STATE_DIR: stateDir };
+  const env = { MAX_STATE_DIR: stateDir };
   const lockDir = path.join(stateDir, "__locks");
   await fs.mkdir(lockDir, { recursive: true });
   const lockPath = path.join(lockDir, "gateway.state.lock");

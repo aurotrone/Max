@@ -1,15 +1,15 @@
 import path from "node:path";
-import type { BaseProbeResult } from "aurotrone/plugin-sdk/channel-contract";
-import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { detectBinary } from "aurotrone/plugin-sdk/setup";
+import type { BaseProbeResult } from "max/plugin-sdk/channel-contract";
+import { runCommandWithTimeout } from "max/plugin-sdk/process-runtime";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { detectBinary } from "max/plugin-sdk/setup";
 import {
   filterStringEntries,
   normalizeLowercaseStringOrEmpty,
   normalizeStringEntries,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { expandIMessageUserPath } from "./cli-path.js";
 import { createIMessageRpcClient } from "./client.js";
 import { DEFAULT_IMESSAGE_PROBE_TIMEOUT_MS } from "./constants.js";
@@ -252,7 +252,7 @@ export async function probeIMessage(
       ok: false,
       fatal: true,
       error:
-        "iMessage via the default imsg CLI must run on macOS. Run Aurotrone on the signed-in Messages Mac, or set channels.imessage.cliPath to an SSH wrapper that runs imsg on that Mac.",
+        "iMessage via the default imsg CLI must run on macOS. Run Max on the signed-in Messages Mac, or set channels.imessage.cliPath to an SSH wrapper that runs imsg on that Mac.",
     };
   }
 

@@ -4,10 +4,10 @@ import { logWarn } from "../logger.js";
 import { settlesWithin } from "../shared/settle-within.js";
 import {
   McpSseSessionExpiredError,
-  AurotroneSSEClientTransport,
-  AurotroneStreamableHTTPClientTransport,
+  MaxSSEClientTransport,
+  MaxStreamableHTTPClientTransport,
 } from "./mcp-http-transport.js";
-import { AurotroneStdioClientTransport } from "./mcp-stdio-transport.js";
+import { MaxStdioClientTransport } from "./mcp-stdio-transport.js";
 import { recordAgentCleanupFailure } from "./run-cleanup-timeout.js";
 
 type LifecycleSession = {
@@ -26,13 +26,13 @@ export function isMcpHttpSessionExpired(
 ): boolean {
   if (session.transportType === "sse") {
     return (
-      session.transport instanceof AurotroneSSEClientTransport &&
+      session.transport instanceof MaxSSEClientTransport &&
       error instanceof McpSseSessionExpiredError
     );
   }
   return (
     session.transportType === "streamable-http" &&
-    session.transport instanceof AurotroneStreamableHTTPClientTransport &&
+    session.transport instanceof MaxStreamableHTTPClientTransport &&
     session.transport.sessionId !== undefined &&
     error instanceof SdkHttpError &&
     (error.status === 404 ||
@@ -82,9 +82,9 @@ export async function connectMcpClient(params: {
           client: params.client,
           transport: params.transport,
           transportType:
-            params.transport instanceof AurotroneStdioClientTransport
+            params.transport instanceof MaxStdioClientTransport
               ? "stdio"
-              : params.transport instanceof AurotroneStreamableHTTPClientTransport
+              : params.transport instanceof MaxStreamableHTTPClientTransport
                 ? "streamable-http"
                 : "sse",
         },
@@ -181,7 +181,7 @@ export async function disposeMcpClient(
     }
     const { transport } = session;
     const closeTransport =
-      session.transportType === "stdio" && transport instanceof AurotroneStdioClientTransport
+      session.transportType === "stdio" && transport instanceof MaxStdioClientTransport
         ? () => transport.forceClose()
         : () => transport.close();
     const forced = await settlesWithin(

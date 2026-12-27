@@ -3,7 +3,7 @@ const path = require("node:path");
 const { channel } = require("node:diagnostics_channel");
 const { threadId } = require("node:worker_threads");
 
-const directory = process.env.AUROTRONE_MEMORY_SEARCH_MEASURE_OUT;
+const directory = process.env.MAX_MEMORY_SEARCH_MEASURE_OUT;
 if (directory) {
   const fd = fs.openSync(path.join(directory, `sql-${process.pid}-${threadId}.jsonl`), "a");
   const record = (event) =>
@@ -11,10 +11,10 @@ if (directory) {
       fd,
       JSON.stringify({ timeNs: process.hrtime.bigint().toString(), threadId, ...event }) + "\n",
     );
-  channel("aurotrone.database.statement").subscribe(({ engine, sql, durationMs, outcome }) =>
+  channel("max.database.statement").subscribe(({ engine, sql, durationMs, outcome }) =>
     record({ kind: "diagnostic", engine, sql, durationMs, outcome }),
   );
-  channel("aurotrone.worker.task").subscribe(({ worker, outcome }) =>
+  channel("max.worker.task").subscribe(({ worker, outcome }) =>
     record({ kind: "worker", worker, outcome }),
   );
   const { DatabaseSync, StatementSync } = require("node:sqlite");

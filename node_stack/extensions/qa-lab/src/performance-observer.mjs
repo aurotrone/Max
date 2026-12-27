@@ -3,8 +3,8 @@ import { appendFileSync } from "node:fs";
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import { isMainThread } from "node:worker_threads";
 
-const output = process.env.AUROTRONE_QA_PERFORMANCE_PROVIDER_TIMINGS;
-const origin = process.env.AUROTRONE_QA_PERFORMANCE_PROVIDER_ORIGIN;
+const output = process.env.MAX_QA_PERFORMANCE_PROVIDER_TIMINGS;
+const origin = process.env.MAX_QA_PERFORMANCE_PROVIDER_ORIGIN;
 const pending = new WeakMap();
 if (output && origin) {
   subscribe("undici:request:create", ({ request }) => {
@@ -42,7 +42,7 @@ if (output && origin) {
   subscribe("undici:request:error", ({ request }) => finish(request, "error"));
 }
 
-const runtimeOutput = process.env.AUROTRONE_QA_PERFORMANCE_RUNTIME_SAMPLES;
+const runtimeOutput = process.env.MAX_QA_PERFORMANCE_RUNTIME_SAMPLES;
 if (runtimeOutput && isMainThread) {
   const delay = monitorEventLoopDelay({ resolution: 10 });
   delay.enable();

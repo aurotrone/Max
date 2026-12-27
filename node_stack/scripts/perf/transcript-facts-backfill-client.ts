@@ -10,11 +10,11 @@ import type { TranscriptActiveFactsBackfillOperations } from "../../src/config/s
 import { runtimeProcessEntrypoints } from "../../src/infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../src/infra/runtime-worker-url.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../src/state/aurotrone-agent-db-lifecycle.js";
-import { openAurotroneAgentSqliteWorkerStoreV2 } from "../../src/state/aurotrone-agent-worker-store.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../src/state/max-agent-db-lifecycle.js";
+import { openMaxAgentSqliteWorkerStoreV2 } from "../../src/state/max-agent-worker-store.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.js";
 
 const { values } = parseArgs({
@@ -102,14 +102,14 @@ async function gate(label: string) {
 }
 const millis = (usage: NodeJS.CpuUsage) => (usage.user + usage.system) / 1000;
 
-await withAurotroneTestState(
+await withMaxTestState(
   { label: "transcript-facts-client", scenario: "minimal", applyEnv: true },
   async (state) => {
     const controller = new AbortController();
     const assertCurrent = () => controller.signal.throwIfAborted();
     const database = { agentId: "main", path: fixture, env: state.env };
     const open = () =>
-      openAurotroneAgentSqliteWorkerStoreV2<TranscriptActiveFactsBackfillOperations>(
+      openMaxAgentSqliteWorkerStoreV2<TranscriptActiveFactsBackfillOperations>(
         database,
         { version: 2, assertCurrent },
         {
@@ -228,8 +228,8 @@ await withAurotroneTestState(
       });
     } finally {
       controller.abort();
-      await closeAurotroneAgentDatabasesAsync(path.dirname(fixture));
-      closeAurotroneAgentDatabasesForTest(path.dirname(fixture));
+      await closeMaxAgentDatabasesAsync(path.dirname(fixture));
+      closeMaxAgentDatabasesForTest(path.dirname(fixture));
     }
   },
 );

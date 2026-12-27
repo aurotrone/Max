@@ -1,5 +1,5 @@
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveSessionStableReplyMode } from "../../auto-reply/reply/session-stable-reply-mode.js";
 import {
   formatThinkingLevels,
@@ -9,7 +9,7 @@ import {
 import { formatCliCommand } from "../../cli/command-format.js";
 import { assertAgentInitializationCompleteInWorker } from "../../config/sessions/agent-initialization.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { prepareSessionDelegatedOperatorAuthority } from "../../gateway/session-delegated-operator-source.js";
 import { createAbortError } from "../../infra/abort-signal.js";
 import { assertAgentRunLifecycleGenerationCurrent } from "../../infra/agent-events.js";
@@ -69,7 +69,7 @@ import { resolveSession } from "./session.js";
 import type { AgentCommandOpts } from "./types.js";
 
 export type PreparedAgentCommandRuntimeContext = Readonly<{
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginGeneration: PreparedModelRuntimePluginGeneration;
   freshChild?: boolean;
 }>;
@@ -127,7 +127,7 @@ export async function prepareAgentCommandExecution(
     const knownAgents = listAgentIds(cfg);
     if (!knownAgents.includes(agentIdOverride)) {
       throw new Error(
-        `Unknown agent id "${agentIdOverrideRaw}". Use "${formatCliCommand("aurotrone agents list")}" to see configured agents.`,
+        `Unknown agent id "${agentIdOverrideRaw}". Use "${formatCliCommand("max agents list")}" to see configured agents.`,
       );
     }
   }

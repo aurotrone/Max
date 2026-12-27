@@ -4,12 +4,12 @@ import type {
 } from "../../packages/gateway-protocol/src/schema/plugin-credentials.js";
 import type { PluginsInspectResult } from "../../packages/gateway-protocol/src/schema/plugins.js";
 import { hasUnresolvedConfigPath, resolveConfigSecretRef } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isValidSecretRef } from "../secrets/ref-contract.js";
 import { formatConcreteConfigPath } from "../shared/dot-path.js";
 
 export function inspectPluginCredentialValue(
-  config: AurotroneConfig,
+  config: MaxConfig,
   descriptor: PluginCredentialDescriptor,
   env: NodeJS.ProcessEnv,
   reveal = false,
@@ -43,7 +43,7 @@ export function inspectPluginCredentialValue(
 }
 
 export function inspectPluginCredentialPresence(
-  config: AurotroneConfig,
+  config: MaxConfig,
   descriptor: PluginCredentialDescriptor,
   env: NodeJS.ProcessEnv,
 ): NonNullable<PluginsInspectResult["credentials"]>[number] {

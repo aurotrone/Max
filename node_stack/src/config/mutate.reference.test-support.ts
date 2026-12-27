@@ -11,7 +11,7 @@ import {
   registerRuntimeConfigWriteListener,
   setRuntimeConfigSnapshotRefreshHandler,
 } from "./runtime-snapshot.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 type IncludeReferenceFixture = {
   suiteRootTracker: Pick<ReturnType<typeof createSuiteTempRootTracker>, "make">;
@@ -31,7 +31,7 @@ const pluginConfig = (old: PluginEntry, addDemo = false) => ({
 });
 const jsonFile = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 const parsedInclude = { plugins: { $include: "./config/plugins.json5" } };
-const tokenName = "AUROTRONE_TEST_PLUGIN_TOKEN";
+const tokenName = "MAX_TEST_PLUGIN_TOKEN";
 const token = "old-token";
 const readFile = (path: string) => fs.readFile(path, "utf-8");
 
@@ -141,7 +141,7 @@ export function registerIncludeReferencePreflightTest(fixture: IncludeReferenceF
   it("preflights the restored include payload with the current environment", async () => {
     const { pluginsPath, oldEntry, initialPluginsRaw, snapshot, writeOptions } =
       await referenceFixture(fixture, "include-restored-preflight");
-    const observedSources: AurotroneConfig[] = [];
+    const observedSources: MaxConfig[] = [];
 
     try {
       setRuntimeConfigSnapshotRefreshHandler({

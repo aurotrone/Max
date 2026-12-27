@@ -1,14 +1,14 @@
 ---
-summary: "Run Aurotrone in a Daytona cloud sandbox with SSH access and signed preview URLs"
+summary: "Run Max in a Daytona cloud sandbox with SSH access and signed preview URLs"
 read_when:
-  - Running Aurotrone in a Daytona sandbox
-  - You want a cloud sandbox for Aurotrone without managing a VPS
+  - Running Max in a Daytona sandbox
+  - You want a cloud sandbox for Max without managing a VPS
 title: "Daytona"
 ---
 
-Run a persistent Aurotrone Gateway in a [Daytona](https://www.daytona.io) cloud
+Run a persistent Max Gateway in a [Daytona](https://www.daytona.io) cloud
 sandbox: an isolated Linux environment with SSH access and built-in preview
-URLs, no VPS management required. Aurotrone comes pre-installed in the
+URLs, no VPS management required. Max comes pre-installed in the
 `daytona-medium` snapshot, so setup starts immediately after SSH.
 
 Keep the Gateway on loopback and reach the dashboard through Daytona's signed
@@ -53,7 +53,7 @@ daytona login --api-key=YOUR_API_KEY
 ## Create a sandbox
 
 ```bash
-daytona sandbox create --name aurotrone --snapshot daytona-medium --auto-stop 0
+daytona sandbox create --name max --snapshot daytona-medium --auto-stop 0
 ```
 
 | Flag                        | Why                                                |
@@ -64,40 +64,40 @@ daytona sandbox create --name aurotrone --snapshot daytona-medium --auto-stop 0
 ## Connect via SSH
 
 ```bash
-daytona ssh aurotrone
+daytona ssh max
 ```
 
 ## Run onboarding
 
-Inside the sandbox, configure Aurotrone in one command:
+Inside the sandbox, configure Max in one command:
 
 ```bash
-aurotrone onboard --non-interactive --accept-risk \
+max onboard --non-interactive --accept-risk \
   --anthropic-api-key YOUR_ANTHROPIC_KEY \
   --skip-daemon --skip-channels --skip-skills --skip-hooks --skip-health
 ```
 
 `--skip-daemon` matters: Daytona sandboxes do not run a service manager, so
 you start the Gateway manually below. Swap the key flag for your provider
-(`--openai-api-key`, `--openrouter-api-key`, and so on); `aurotrone onboard
+(`--openai-api-key`, `--openrouter-api-key`, and so on); `max onboard
 --help` lists them all. Channels, skills, and hooks are skipped here and
 configured later.
 
-Running `aurotrone onboard` without flags starts a conversational setup
+Running `max onboard` without flags starts a conversational setup
 assistant instead and requires an interactive terminal;
-`aurotrone onboard --classic` runs the older step-by-step wizard.
+`max onboard --classic` runs the older step-by-step wizard.
 
 Onboarding configures a gateway auth token. Print it any time from an
 interactive terminal on the sandbox:
 
 ```bash
-aurotrone gateway auth-token --show
+max gateway auth-token --show
 ```
 
 The command refuses to print the token when stdout is not an interactive
 terminal, so it cannot be captured through a pipe or command substitution.
 
-`aurotrone config get gateway.auth.token` returns `__AUROTRONE_REDACTED__`
+`max config get gateway.auth.token` returns `__MAX_REDACTED__`
 rather than the value, because the CLI masks secrets in its output.
 
 ## Allow the preview URL origin
@@ -110,15 +110,15 @@ From your **local terminal** (not the sandbox SSH session), generate a signed
 preview URL for the Gateway port:
 
 ```bash
-daytona preview-url aurotrone --port 18789
+daytona preview-url max --port 18789
 ```
 
 Copy the URL it prints. Back in the sandbox SSH session, allow that origin and
 trust the in-sandbox preview proxy, replacing the example URL with your own:
 
 ```bash
-aurotrone config set gateway.controlUi.allowedOrigins '["PASTE_YOUR_PREVIEW_URL"]'
-aurotrone config set gateway.trustedProxies '["127.0.0.1"]'
+max config set gateway.controlUi.allowedOrigins '["PASTE_YOUR_PREVIEW_URL"]'
+max config set gateway.trustedProxies '["127.0.0.1"]'
 ```
 
 Paste the URL exactly as printed: scheme and host only, with no trailing slash
@@ -130,14 +130,14 @@ trailing slash, so copy from the terminal instead.
 ## Start the Gateway
 
 ```bash
-nohup aurotrone gateway run > /tmp/gateway.log 2>&1 &
+nohup max gateway run > /tmp/gateway.log 2>&1 &
 ```
 
 The Gateway runs in the background and survives SSH disconnects. Verify it is
 up:
 
 ```bash
-aurotrone gateway health
+max gateway health
 ```
 
 The command reports the Gateway status, so `OK` means you are good to
@@ -146,8 +146,8 @@ continue.
 To restart the Gateway later (after config changes or updates):
 
 ```bash
-pkill -f "aurotrone gateway" || true
-nohup aurotrone gateway run > /tmp/gateway.log 2>&1 &
+pkill -f "max gateway" || true
+nohup max gateway run > /tmp/gateway.log 2>&1 &
 ```
 
 ## Open the dashboard
@@ -163,10 +163,10 @@ sandbox SSH session:
 
 ```bash
 # List pending requests and copy the request id
-aurotrone devices list
+max devices list
 
 # Approve it
-aurotrone devices approve REQUEST_ID
+max devices approve REQUEST_ID
 ```
 
 ## Security
@@ -190,23 +190,23 @@ Unknown senders require pairing approval by default; see
 ### Telegram
 
 Create a bot with [@BotFather](https://t.me/botfather) (`/newbot`), copy the
-token, then configure Aurotrone from the sandbox SSH session:
+token, then configure Max from the sandbox SSH session:
 
 ```bash
 export TELEGRAM_BOT_TOKEN="<bot-token>"
-aurotrone channels add --channel telegram --use-env
+max channels add --channel telegram --use-env
 ```
 
-Also store `TELEGRAM_BOT_TOKEN=<bot-token>` in `~/.aurotrone/.env` so the
+Also store `TELEGRAM_BOT_TOKEN=<bot-token>` in `~/.max/.env` so the
 background Gateway receives it after a restart. `--use-env` validates the token
-without copying it into `aurotrone.json`.
+without copying it into `max.json`.
 
 Restart the Gateway (see above), send your bot a DM, then approve the pairing
 code it reports:
 
 ```bash
-aurotrone pairing list telegram
-aurotrone pairing approve telegram PAIRING_CODE
+max pairing list telegram
+max pairing approve telegram PAIRING_CODE
 ```
 
 Pairing codes expire after 1 hour. Full reference: [Telegram](/channels/telegram).
@@ -216,8 +216,8 @@ Pairing codes expire after 1 hour. Full reference: [Telegram](/channels/telegram
 WhatsApp ships as a separate plugin, so install and enable it first:
 
 ```bash
-aurotrone plugins install @aurotrone/whatsapp
-aurotrone plugins enable whatsapp
+max plugins install @max/whatsapp
+max plugins enable whatsapp
 ```
 
 Installing does not enable a plugin, so the `enable` step is required;
@@ -228,12 +228,12 @@ plugin from AuroHub or npm instead.
 Then link the account by scanning a QR code from the sandbox SSH session:
 
 ```bash
-aurotrone channels login --channel whatsapp
+max channels login --channel whatsapp
 ```
 
 On your phone: **Settings → Linked Devices → Link a Device**, then scan the QR
 code shown in the terminal. Restart the Gateway after linking, then message
-yourself on WhatsApp and Aurotrone replies in that chat.
+yourself on WhatsApp and Max replies in that chat.
 
 No pairing approval is needed: with no allowlist configured, the linked
 account's own number is allowed by default. Pairing applies to unknown
@@ -242,36 +242,36 @@ personal-number mode, and self-chat details: [WhatsApp](/channels/whatsapp).
 
 ## Updating
 
-The snapshot's global npm tree is owned by root, so plain `aurotrone update`
+The snapshot's global npm tree is owned by root, so plain `max update`
 cannot write to it. Update from the sandbox SSH session with:
 
 The command below is for npm 12 or npm 11.16+. On npm 11.15 and earlier,
-omit `--allow-scripts=aurotrone`.
+omit `--allow-scripts=max`.
 
 ```bash
-sudo env "PATH=$PATH" npm install --global aurotrone@latest --allow-scripts=aurotrone
-aurotrone doctor
+sudo env "PATH=$PATH" npm install --global max@latest --allow-scripts=max
+max doctor
 ```
 
-`aurotrone doctor` migrates any older config after the update. Restart the
+`max doctor` migrates any older config after the update. Restart the
 Gateway afterwards (see above).
 
 ## Stop and resume the sandbox
 
 ```bash
 # Stop
-daytona sandbox stop aurotrone
+daytona sandbox stop max
 
 # Resume
-daytona sandbox start aurotrone
+daytona sandbox start max
 ```
 
 Sandbox state persists across stop/start cycles, but the Gateway process does
 not auto-start. After a resume, reconnect and start it again:
 
 ```bash
-daytona ssh aurotrone
-nohup aurotrone gateway run > /tmp/gateway.log 2>&1 &
+daytona ssh max
+nohup max gateway run > /tmp/gateway.log 2>&1 &
 ```
 
 ## Troubleshooting
@@ -279,7 +279,7 @@ nohup aurotrone gateway run > /tmp/gateway.log 2>&1 &
 ### Gateway not running after sandbox restart
 
 The Gateway process does not survive a sandbox restart. Reconnect with
-`daytona ssh aurotrone` and start it again with the `nohup` command above.
+`daytona ssh max` and start it again with the `nohup` command above.
 
 ### Preview URL expired
 
@@ -287,7 +287,7 @@ Preview URLs are time-limited (default 3600 seconds). Regenerate from your
 local terminal, optionally with a longer expiry:
 
 ```bash
-daytona preview-url aurotrone --port 18789 --expires 86400
+daytona preview-url max --port 18789 --expires 86400
 ```
 
 Each generated URL has a different host, so it is a new origin. After
@@ -297,14 +297,14 @@ restart the Gateway, or the Control UI is rejected with `origin not allowed`.
 ### Sandbox auto-stopped
 
 If the sandbox was created without `--auto-stop 0`, it stops automatically
-when idle. Resume it with `daytona sandbox start aurotrone`.
+when idle. Resume it with `daytona sandbox start max`.
 
 ### Gateway port not reachable
 
 Confirm the Gateway is running and listening:
 
 ```bash
-aurotrone gateway health
+max gateway health
 tail -20 /tmp/gateway.log
 ```
 
@@ -313,10 +313,10 @@ If you changed the Gateway port, pass the same port to `daytona preview-url`.
 ## Notes
 
 - For programmatic sandbox provisioning, see the
-  [Daytona Aurotrone SDK guide](https://www.daytona.io/docs/en/guides/aurotrone/aurotrone-sdk-sandbox/)
+  [Daytona Max SDK guide](https://www.daytona.io/docs/en/guides/max/Max-sdk-sandbox/)
 
 ## Related
 
 - [Gateway remote access](/gateway/remote)
 - [Gateway security](/gateway/security)
-- [Updating Aurotrone](/install/updating)
+- [Updating Max](/install/updating)

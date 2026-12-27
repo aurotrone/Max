@@ -205,7 +205,7 @@ describe("tool terminal outcome observer", () => {
       calls: [
         { id: "sessions_spawn", args: { task: "fail" } },
         { id: "missing", args: {} },
-        { id: "aurotrone:core:sessions_spawn", args: { task: "ok" } },
+        { id: "max:core:sessions_spawn", args: { task: "ok" } },
       ],
       expected: [],
     },
@@ -241,7 +241,7 @@ describe("tool terminal outcome observer", () => {
       name: "recovers a failed target when its catalog id succeeds",
       calls: [
         { id: "sessions_spawn", args: { task: "fail" } },
-        { id: "aurotrone:core:sessions_spawn", args: { task: "ok" } },
+        { id: "max:core:sessions_spawn", args: { task: "ok" } },
       ],
       expected: [],
     },
@@ -343,7 +343,7 @@ describe("tool terminal outcome observer", () => {
 
   const missingTool = makeToolCall("call-missing", "cream_exec", { command: "cat state.json" });
   const missingTarget = makeToolCall("call-missing", "dispatch_action", {
-    id: "aurotrone",
+    id: "max",
     args: {},
   });
   const emptySearch = makeToolCall("call-search", "tool_search", { query: "nonexistent123xyz" });
@@ -355,18 +355,18 @@ describe("tool terminal outcome observer", () => {
     { name: "recovers a missing tool via exec", first: missingTool, retry: true },
     { name: "keeps a missing tool failure", first: missingTool, warning: "⚠️ Cream Exec blocked" },
     { name: "recovers a missing dispatch target via exec", first: missingTarget, retry: true },
-    { name: "keeps a missing target failure", first: missingTarget, warning: "⚠️ Aurotrone failed" },
+    { name: "keeps a missing target failure", first: missingTarget, warning: "⚠️ Max failed" },
     {
       name: "keeps a missing target failure after an empty search",
       first: missingTarget,
       next: emptySearch,
-      warning: "⚠️ Aurotrone failed",
+      warning: "⚠️ Max failed",
     },
     {
       name: "keeps a missing target failure after describing a tool",
       first: missingTarget,
       next: makeToolCall("call-describe", "tool_describe", { id: "sessions_spawn" }),
-      warning: "⚠️ Aurotrone failed",
+      warning: "⚠️ Max failed",
     },
     {
       name: "recovers a missing target via exec after an empty search",
@@ -390,7 +390,7 @@ describe("tool terminal outcome observer", () => {
   ])("scheduled NO_REPLY run $name", async ({ first, next, retry, warning }) => {
     const catalogRef = createToolSearchCatalogRef();
     const spawn = fakeTool("sessions_spawn", "Starts a session.");
-    vi.mocked(spawn.execute).mockRejectedValue(new ToolInputError("Unknown tool id: aurotrone."));
+    vi.mocked(spawn.execute).mockRejectedValue(new ToolInputError("Unknown tool id: max."));
     registerHeadlessToolSearchCatalog({ catalogRef, tools: [spawn] });
     const execute = vi.fn(async () => ({
       content: [{ type: "text" as const, text: "51" }],

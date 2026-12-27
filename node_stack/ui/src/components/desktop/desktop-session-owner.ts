@@ -2,8 +2,8 @@ import type {
   DesktopAvailability,
   DesktopSource,
   EnvironmentSummary,
-} from "@aurotrone/gateway-protocol";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-protocol";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { t } from "../../i18n/index.ts";
 import { readSessionChangedEvent } from "../../lib/sessions/reconcile.ts";

@@ -55,7 +55,7 @@ runs:
         # SSH does not inherit GITHUB_ENV. Reuse the prepared toolchain and store
         # for both pnpm and direct corepack commands, preserving caller overrides.
         corepack_binary="$(readlink -f "$node_bin/corepack")"
-        corepack_shim="$(mktemp "$RUNNER_TEMP/aurotrone-corepack.XXXXXX")"
+        corepack_shim="$(mktemp "$RUNNER_TEMP/max-corepack.XXXXXX")"
         {
           printf '#!/usr/bin/env bash\n'
           for name in COREPACK_HOME PNPM_CONFIG_STORE_DIR PNPM_CONFIG_CACHE_DIR; do
@@ -66,7 +66,7 @@ runs:
           done
           printf 'exec %q "$@"\n' "$corepack_binary"
         } > "$corepack_shim"
-        pnpm_shim="$(mktemp "$RUNNER_TEMP/aurotrone-pnpm.XXXXXX")"
+        pnpm_shim="$(mktemp "$RUNNER_TEMP/max-pnpm.XXXXXX")"
         cat > "$pnpm_shim" <<'PNPM'
         #!/usr/bin/env bash
         exec /usr/local/bin/corepack pnpm "$@"
@@ -134,7 +134,7 @@ runs:
           /etc/profile.d/blacksmith.sh
 
         workspace="$(cd "$GITHUB_WORKSPACE" && pwd -P)"
-        sync_root="$(mktemp -d "$RUNNER_TEMP/aurotrone-testbox-sync.XXXXXX")"
+        sync_root="$(mktemp -d "$RUNNER_TEMP/max-testbox-sync.XXXXXX")"
         sync_root="$(cd "$sync_root" && pwd -P)"
         case "$sync_root/" in
           "$workspace/"*) echo "Testbox sync must stay outside the execution workspace" >&2; exit 1 ;;

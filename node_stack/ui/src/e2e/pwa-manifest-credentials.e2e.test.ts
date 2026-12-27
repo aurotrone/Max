@@ -54,7 +54,7 @@ async function startAuthenticatedProxy(upstreamBaseUrl: string) {
     }
     response.setHeader("Cache-Control", "no-store");
     if (!authorized) {
-      response.writeHead(401, { "WWW-Authenticate": 'Basic realm="Aurotrone PWA E2E"' });
+      response.writeHead(401, { "WWW-Authenticate": 'Basic realm="Max PWA E2E"' });
       response.end("HTTP Basic authentication required");
       return;
     }
@@ -96,7 +96,7 @@ suite.define(() => {
       const session = await context.newCDPSession(page);
       const manifest = await session.send("Page.getAppManifest");
       const buildId = requireString(
-        await page.locator("html").getAttribute("data-aurotrone-control-ui-build-id"),
+        await page.locator("html").getAttribute("data-max-control-ui-build-id"),
         "bundled public asset build id",
       );
       const manifestUrl = new URL("manifest.webmanifest", proxy.baseUrl);
@@ -108,7 +108,7 @@ suite.define(() => {
       expect(manifest).toMatchObject({ url: manifestUrl.href, errors: [] });
       expect(JSON.parse(manifest.data ?? "null")).toMatchObject({
         display: "standalone",
-        name: "Aurotrone Control",
+        name: "Max Control",
       });
     } finally {
       await suite.closeBrowserContext(context);

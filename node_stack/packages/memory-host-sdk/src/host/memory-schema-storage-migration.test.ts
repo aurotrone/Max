@@ -299,7 +299,7 @@ describe("memory storage migration", () => {
         ? args
         : ["-c", 'ulimit -c 0; exec "$@"', "memory-migration", process.execPath, ...args];
     const result = spawnSync(command, childArgs, {
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
       encoding: "utf8",
     });
     expect(result.status, result.error?.message ?? result.stderr).toBe(0);
@@ -690,7 +690,7 @@ describe("memory storage migration", () => {
         ),
       ).toBe(true);
       const count = renewals.length;
-      db.prepare("SELECT aurotrone_memory_embedding_from_json(?)").get("[2]");
+      db.prepare("SELECT max_memory_embedding_from_json(?)").get("[2]");
       expect(renewals).toHaveLength(count);
       expect(
         db

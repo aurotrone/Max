@@ -1,6 +1,6 @@
 import { createServer, request, type IncomingMessage, type ServerResponse } from "node:http";
 import path from "node:path";
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
+import { withTimeout } from "@max/fs-safe/advanced";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { CONTROL_UI_BOOTSTRAP_CONFIG_PATH } from "../../../src/gateway/control-ui-bootstrap-contract.js";
@@ -42,7 +42,7 @@ async function startReleaseSwitchProxy(
   const state = { oldRelease: true, reachabilityProbes: 0 };
   async function handleRequest(req: IncomingMessage, res: ServerResponse) {
     const pathname = new URL(req.url ?? "/", upstream).pathname;
-    if (holdReachability && req.headers["x-aurotrone-reachability-probe"] === "1") {
+    if (holdReachability && req.headers["x-max-reachability-probe"] === "1") {
       state.reachabilityProbes++;
       await holdReachability;
     }
@@ -148,7 +148,7 @@ suite.define(() => {
           await context.addInitScript({ content: createControlUiMockGatewayInitScript(scenario) });
           const confirm = (target: Page) =>
             target
-              .locator("aurotrone-modal-dialog")
+              .locator("max-modal-dialog")
               .getByRole("button", { name: "Update and restart", exact: true });
           await page.goto(`${proxy.baseUrl}settings/updates`);
           await withTimeout(expectMissingChunkAfterReload(page), 30_000);
@@ -187,7 +187,7 @@ suite.define(() => {
     const reachability = Promise.withResolvers<void>();
     const renameRequests = (page: Page) =>
       page.evaluate(() =>
-        (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.findRequests(
+        (window as MockGatewayWindow).maxControlUiE2eGateway!.findRequests(
           "device.pair.rename",
         ),
       );
@@ -218,7 +218,7 @@ suite.define(() => {
           await expect.poll(() => toast.count()).toBe(1);
           expect(await toast.getAttribute("role")).toBe("alert");
           await toast.waitFor({ state: "visible" });
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             await page.screenshot({
               path: path.join(suite.artifactDir, "device-alias-opening-failure.png"),
               animations: "disabled",
@@ -230,14 +230,14 @@ suite.define(() => {
           expect(
             await toast
               .getByText(
-                "Aurotrone couldn’t open the field for editing this device’s name. Reload the page, then select Edit alias again.",
+                "Max couldn’t open the field for editing this device’s name. Reload the page, then select Edit alias again.",
                 { exact: true },
               )
               .isVisible(),
           ).toBe(true);
           expect(await toast.locator("details").count()).toBe(0);
           expect(await toast.getByRole("button", { name: /^(Show )?Details$/i }).count()).toBe(0);
-          expect(await page.locator("aurotrone-modal-dialog .input-dialog").count()).toBe(0);
+          expect(await page.locator("max-modal-dialog .input-dialog").count()).toBe(0);
           expect(await page.getByText(/Failed to fetch dynamically imported module/i).count()).toBe(
             0,
           );
@@ -248,7 +248,7 @@ suite.define(() => {
           await page.reload();
           await editAlias(page);
           await page
-            .locator("aurotrone-modal-dialog")
+            .locator("max-modal-dialog")
             .locator('input[name="value"]')
             .waitFor({ timeout: 30_000 });
           expect(
@@ -258,7 +258,7 @@ suite.define(() => {
               .count(),
           ).toBe(0);
           expect(await renameRequests(page)).toEqual([]);
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             await page.screenshot({
               path: path.join(suite.artifactDir, "device-alias-recovered.png"),
               animations: "disabled",

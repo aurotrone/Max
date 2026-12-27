@@ -5,8 +5,8 @@ import { DatabaseSync } from "node:sqlite";
 import { Worker } from "node:worker_threads";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import * as fileGeneration from "./sqlite-file-generation.js";
 import { readUpdateDatabaseGenerations } from "./update-database-generations.js";
 import {
@@ -21,8 +21,8 @@ afterEach(() => vi.restoreAllMocks());
 function fixture(relative: string, sql: string) {
   const root = fs.realpathSync(directories.make("captured-migration-"));
   const pathname = path.join(root, relative);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "alias") };
-  fs.symlinkSync(root, env.AUROTRONE_STATE_DIR, "junction");
+  const env = { ...process.env, MAX_STATE_DIR: path.join(root, "alias") };
+  fs.symlinkSync(root, env.MAX_STATE_DIR, "junction");
   using database = new DatabaseSync(pathname);
   database.exec(`PRAGMA journal_mode=WAL; CREATE TABLE retained(value); ${sql}`);
   return { pathname, env };
@@ -48,7 +48,7 @@ async function withCapture(
     signal: new AbortController().signal,
     warn: (message) => warnings.push(message),
   })!;
-  const scope = createAurotroneDatabaseMaintenanceScope({
+  const scope = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: () => {},
     assertDatabaseAccess: () => {},
@@ -67,7 +67,7 @@ async function withCapture(
     try {
       await scope.close();
     } finally {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
   }
 }

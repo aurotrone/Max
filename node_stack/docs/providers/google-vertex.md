@@ -15,7 +15,7 @@ For an API key from Google AI Studio, use [Google (Gemini)](/providers/google).
 
 ## Prerequisites
 
-Start with an installed Aurotrone Gateway. If this is a new installation, complete
+Start with an installed Max Gateway. If this is a new installation, complete
 [Getting started](/start/getting-started) first, then configure Vertex AI below.
 There is no dedicated Vertex AI onboarding auth choice.
 
@@ -40,7 +40,7 @@ Choose the credential source available to the user that runs the Gateway.
     gcloud auth application-default login
     ```
 
-    This writes an ADC file that Aurotrone can discover. Run it as the Gateway's
+    This writes an ADC file that Max can discover. Run it as the Gateway's
     operating-system user. Leave `GOOGLE_APPLICATION_CREDENTIALS` unset to use
     this file; an explicit path takes precedence over gcloud's default file.
 
@@ -60,11 +60,11 @@ Choose the credential source available to the user that runs the Gateway.
   <Tab title="Attached service account">
     On Google Cloud hosts with metadata-server credentials (for example, a GCE VM
     with an attached service account), a credentials file is not required by the
-    request transport. However, automatic Aurotrone credential discovery requires
+    request transport. However, automatic Max credential discovery requires
     a recognized ADC file. For a metadata-only deployment, explicitly select ADC:
 
     ```bash
-    aurotrone models auth paste-api-key --provider google-vertex
+    max models auth paste-api-key --provider google-vertex
     # Paste exactly: gcp-vertex-credentials
     ```
 
@@ -84,7 +84,7 @@ Choose the credential source available to the user that runs the Gateway.
 ## Configure the Gateway
 
 Set the project and location in the Gateway service environment or in
-`~/.aurotrone/.env`:
+`~/.max/.env`:
 
 ```bash
 GOOGLE_CLOUD_PROJECT=your-project-id
@@ -98,7 +98,7 @@ An interactive shell's exports are not automatically inherited by an already
 running Gateway service. Use the Gateway's environment, then restart your Gateway
 after changing it. See [Environment variables](/help/environment).
 
-Set the default model in `~/.aurotrone/aurotrone.json`:
+Set the default model in `~/.max/Max.json`:
 
 ```json5
 {
@@ -113,7 +113,7 @@ Set the default model in `~/.aurotrone/aurotrone.json`:
 The Google plugin supplies a static Vertex model catalog. You do not need a
 `models.providers` entry or an API key for ADC. With project, location, and a
 recognized ADC file (`authorized_user`, `service_account`, or `external_account`),
-Aurotrone discovers the ADC marker automatically. Metadata-only deployments use
+Max discovers the ADC marker automatically. Metadata-only deployments use
 the stored marker described above.
 
 ### Environment variables
@@ -123,7 +123,7 @@ the stored marker described above.
 | `GOOGLE_CLOUD_PROJECT`           | Required project ID. `GCLOUD_PROJECT` is an accepted fallback.                                                                                                 |
 | `GOOGLE_CLOUD_LOCATION`          | Required endpoint location, such as `global` or `us-central1`. Model availability depends on location.                                                         |
 | `GOOGLE_APPLICATION_CREDENTIALS` | Explicit ADC JSON file path. Takes precedence over default file discovery.                                                                                     |
-| `CLOUDSDK_CONFIG`                | Optional gcloud directory override. When set, Aurotrone looks only there for `application_default_credentials.json` unless an explicit credentials path is set. |
+| `CLOUDSDK_CONFIG`                | Optional gcloud directory override. When set, Max looks only there for `application_default_credentials.json` unless an explicit credentials path is set. |
 | `GOOGLE_CLOUD_QUOTA_PROJECT`     | Optional quota project sent as `x-goog-user-project`; overrides the ADC file's `quota_project_id`.                                                             |
 
 ## Verify and chat
@@ -131,14 +131,14 @@ the stored marker described above.
 List the bundled catalog, including models you have not configured:
 
 ```bash
-aurotrone models list --refresh --all --provider google-vertex
+max models list --refresh --all --provider google-vertex
 ```
 
 `--refresh` loads provider discovery; it does not query a live Vertex model
 inventory or prove that a token can be obtained. Check local credential resolution:
 
 ```bash
-aurotrone models status
+max models status
 ```
 
 Automatically discovered file credentials appear with `source=gcloud adc`.
@@ -147,14 +147,14 @@ that a live request succeeded. To verify the complete path, open the terminal UI
 and send a message:
 
 ```bash
-aurotrone tui
+max tui
 ```
 
 ## Troubleshooting
 
 - **Missing provider auth:** check the Gateway user's ADC file, project, and
   location. Metadata-only hosts need the stored ADC marker. If an explicit
-  credentials path or `CLOUDSDK_CONFIG` is set, Aurotrone does not fall back to
+  credentials path or `CLOUDSDK_CONFIG` is set, Max does not fall back to
   another directory when that selected file is missing.
 - **Project or location error:** set `GOOGLE_CLOUD_PROJECT` (or `GCLOUD_PROJECT`)
   and `GOOGLE_CLOUD_LOCATION` in the Gateway's environment.

@@ -6,7 +6,7 @@ read_when:
   - You need to select a SQLite library for Bun on macOS
 ---
 
-Bun is an explicit opt-in runtime for standalone Aurotrone CLI, Gateway, and managed node host installations. Node remains their primary and recommended runtime. The native macOS app and fresh local Tauri installations on Linux and Windows use the Aurotrone Bun fork for their app-managed runtime. This reference covers Bun requirements and compatibility; see [Bun](/install/bun) for standalone installation and opt-in steps, or [Node.js compatibility](/install/node-compatibility) for Node requirements.
+Bun is an explicit opt-in runtime for standalone Max CLI, Gateway, and managed node host installations. Node remains their primary and recommended runtime. The native macOS app and fresh local Tauri installations on Linux and Windows use the Max Bun fork for their app-managed runtime. This reference covers Bun requirements and compatibility; see [Bun](/install/bun) for standalone installation and opt-in steps, or [Node.js compatibility](/install/node-compatibility) for Node requirements.
 
 Plugin resolution stays with Bun's native/Jiti loader and `Bun.plugin` on Bun, even when `Module.registerHooks` is available; Node uses `Module.registerHooks`. Windows paths alone do not force native loading: captured source uses the same capability-based selection as other platforms, and retiring a plugin generation removes its native and Jiti cache records. Native SDK aliases return platform-native filenames from `require.resolve()`; Jiti transformation maps retain their own path spelling.
 
@@ -14,11 +14,11 @@ Plugin resolution stays with Bun's native/Jiti loader and `Bun.plugin` on Bun, e
 
 Node fallback and build processes accept Node **24.16.0+ on 24.x, or 26.1.0+**. Node **24.24.0+/26.15.1+** is strongly recommended for Node's December 2026 security fixes, including CVE-2026-143945 on Node 26, and the eMudhra compromised-key rejection fix; compatible older Node warns at startup, during updates, and in Doctor and security audit instead of being refused solely for the missing security patch. Updating Node does not change Bun's independent TLS verifier or its release qualification.
 
-Aurotrone supports only the **latest stable Bun release (currently 1.4.4)** and the **pinned Aurotrone Bun fork**. Older stock releases are rejected before CLI or Gateway work, even if their SQLite checks pass. Both supported runtimes require an available **`node:sqlite`** API and the same [WAL-safe SQLite floor as Node](/install/node-compatibility#why-the-floors-exist).
+Max supports only the **latest stable Bun release (currently 1.4.4)** and the **pinned Max Bun fork**. Older stock releases are rejected before CLI or Gateway work, even if their SQLite checks pass. Both supported runtimes require an available **`node:sqlite`** API and the same [WAL-safe SQLite floor as Node](/install/node-compatibility#why-the-floors-exist).
 
-Stock Bun 1.4.4 adds the eMudhra compromised-key blocklist for full handshakes, but this is partial remediation: saved TLS sessions can retain earlier authorization, and QUIC early data can bypass changed trust policy. The pinned Aurotrone fork includes the current-trust session and early-data repair in [Bun #213](https://github.com/aurotrone/bun/pull/213), published as `aurotrone-v1.4.4-20261026-191755ec11-webkit-b82bc917e9`. Its detailed incident/session/product proof is native macOS ARM64; other release targets have build and smoke checks, with shared Windows compatibility checks on x64 and ARM64. See [the exact shared pin and qualification limits](https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/pipeline.md#test-runtime-selection). Use a supported patched Node runtime or the qualified pinned fork for current compromised-key rejection. Publication and a source pin do not update an existing installation or establish fleet delivery.
+Stock Bun 1.4.4 adds the eMudhra compromised-key blocklist for full handshakes, but this is partial remediation: saved TLS sessions can retain earlier authorization, and QUIC early data can bypass changed trust policy. The pinned Max fork includes the current-trust session and early-data repair in [Bun #213](https://github.com/max/bun/pull/213), published as `max-v1.4.4-20261026-191755ec11-webkit-b82bc917e9`. Its detailed incident/session/product proof is native macOS ARM64; other release targets have build and smoke checks, with shared Windows compatibility checks on x64 and ARM64. See [the exact shared pin and qualification limits](https://github.com/max/Max/blob/main/contributing/ci/pipeline.md#test-runtime-selection). Use a supported patched Node runtime or the qualified pinned fork for current compromised-key rejection. Publication and a source pin do not update an existing installation or establish fleet delivery.
 
-| Platform | SQLite library Bun uses                       | Extension loading              | What Aurotrone does                                 |
+| Platform | SQLite library Bun uses                       | Extension loading              | What Max does                                 |
 | -------- | --------------------------------------------- | ------------------------------ | -------------------------------------------------- |
 | Linux    | Statically linked SQLite; 3.53.4 in Bun 1.4.3 | Supported                      | No additional library setup needed.                |
 | macOS    | Apple system SQLite by default                | Unavailable in Apple's library | Selects a supported library or refuses; see below. |
@@ -28,10 +28,10 @@ The platform defaults come from [Bun's SQLite build policy](https://github.com/o
 
 ## macOS app private runtime
 
-Both desktop apps and CI consume the single `scripts/lib/aurotrone-bun.json` pin.
+Both desktop apps and CI consume the single `scripts/lib/max-bun.json` pin.
 Every repin requires both CI's paired Bun replay and Bun-only smoke, and the
 native macOS app's checks and two-binary test set; a failure in either blocks the
-pin for all consumers. See [shared runtime pin](https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mac/dev-setup.md#shared-bun-pin-and-repin-gate).
+pin for all consumers. See [shared runtime pin](https://github.com/max/Max/blob/main/contributing/platforms/mac/dev-setup.md#shared-bun-pin-and-repin-gate).
 The Linux Tauri app leaves existing Gateway services unchanged on startup and
 updates. Switching to its current bundled Bun requires **Use bundled runtime…**;
 see [explicit runtime selection](/platforms/linux#adopt-the-bundled-runtime).
@@ -40,11 +40,11 @@ app. Windows Tauri uses the same shared runtime owner when its pin includes a si
 Windows fork build. Without that entry, local setup reports the missing runtime
 and remote connections remain available; an unsigned dry-run is not shippable.
 
-Aurotrone.app bundles a pinned [Aurotrone Bun fork](https://github.com/aurotrone/bun),
-the full matching Aurotrone package, and a signed SQLite library that meets the
+Max.app bundles a pinned [Max Bun fork](https://github.com/max/bun),
+the full matching Max package, and a signed SQLite library that meets the
 WAL safety floor and supports extension loading. Its private `node worker` and
 Chrome-extension setup run on that Bun executable with
-`AUROTRONE_SQLITE_LIBRARY` pointing to the bundled library. These helpers need no
+`MAX_SQLITE_LIBRARY` pointing to the bundled library. These helpers need no
 Node or Homebrew SQLite installation. Bundled native libraries remain Team-signed;
 only the Bun executable disables library validation to load runtime-installed
 plugin addons. See the [signing tradeoff](/platforms/mac/signing).
@@ -55,7 +55,7 @@ migrate through the installed updater before a same-version switch to Bun,
 with verified Node rollback. Independently managed services and saved operator
 runtime pins remain with their existing owner. See
 [Gateway on macOS](/platforms/mac/bundled-gateway) and
-[macOS developer setup](https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mac/dev-setup.md).
+[macOS developer setup](https://github.com/max/Max/blob/main/contributing/platforms/mac/dev-setup.md).
 
 <a id="sqlite-library-selection" />
 
@@ -68,9 +68,9 @@ library. The macOS app's private runtime already includes its own library.
 brew install sqlite
 ```
 
-Before opening databases, Aurotrone selects a library in this order:
+Before opening databases, Max selects a library in this order:
 
-1. An explicit library path supplied internally, otherwise `AUROTRONE_SQLITE_LIBRARY`.
+1. An explicit library path supplied internally, otherwise `MAX_SQLITE_LIBRARY`.
 2. `$HOMEBREW_PREFIX/opt/sqlite/lib/libsqlite3.dylib`.
 3. `/opt/homebrew/opt/sqlite/lib/libsqlite3.dylib`.
 4. `/usr/local/opt/sqlite/lib/libsqlite3.dylib`.
@@ -85,37 +85,37 @@ does not require Bun's FFI or JIT, and only an accepted candidate is selected in
 the parent process. The child uses an isolated working directory and empty Bun
 configuration, so project preloads and `.env` files cannot affect validation.
 
-If automatic discovery finds no qualifying library, Aurotrone refuses to open databases instead of using Bun's runtime library. That library is Apple's patched system SQLite, which deviates from upstream SQLite where Aurotrone's read-only connections depend on it. It cannot open a WAL database read-only before its `-wal` and `-shm` files exist (`unable to open database file`). In rollback-journal mode, it also fails to begin a write transaction while a read-only connection in the same process holds a read lock (`disk I/O error`). The refusal lists any present candidate that could not load:
+If automatic discovery finds no qualifying library, Max refuses to open databases instead of using Bun's runtime library. That library is Apple's patched system SQLite, which deviates from upstream SQLite where Max's read-only connections depend on it. It cannot open a WAL database read-only before its `-wal` and `-shm` files exist (`unable to open database file`). In rollback-journal mode, it also fails to begin a write transaction while a read-only connection in the same process holds a read lock (`disk I/O error`). The refusal lists any present candidate that could not load:
 
 ```text
-No supported SQLite library for Bun on macOS (<arch>); unusable: <path> (<reason>). Apple's system SQLite fails Aurotrone's read-only database connections. Install one with brew install sqlite, or set AUROTRONE_SQLITE_LIBRARY to a libsqlite3.dylib built for <arch>.
+No supported SQLite library for Bun on macOS (<arch>); unusable: <path> (<reason>). Apple's system SQLite fails Max's read-only database connections. Install one with brew install sqlite, or set MAX_SQLITE_LIBRARY to a libsqlite3.dylib built for <arch>.
 ```
 
-An x64 Bun running under Rosetta cannot load an arm64-only Homebrew library. Point `AUROTRONE_SQLITE_LIBRARY` at a universal or x86_64 build, such as the one `scripts/build-mac-sqlite.sh universal <runtime-directory>` produces from a source checkout.
+An x64 Bun running under Rosetta cannot load an arm64-only Homebrew library. Point `MAX_SQLITE_LIBRARY` at a universal or x86_64 build, such as the one `scripts/build-mac-sqlite.sh universal <runtime-directory>` produces from a source checkout.
 
 SQLite storage workers inherit the main process's selected library. A read-only subprocess receives the same library path when a request uses a limited set of environment variables. Opening another database or restarting a storage worker reuses the selection without repeating Bun's one-shot library initialization in the same process.
 
-Package-update recovery retains the library selected during Bun admission. On macOS, copy the printed recovery command including its `AUROTRONE_SQLITE_LIBRARY` prefix; it works from a fresh shell without the service environment or custom `HOMEBREW_PREFIX`. If recovery cannot meet the SQLite safety floor, it refuses before opening the journal and names the recorded library input to restore. The version-1 recovery journal format is unchanged.
+Package-update recovery retains the library selected during Bun admission. On macOS, copy the printed recovery command including its `MAX_SQLITE_LIBRARY` prefix; it works from a fresh shell without the service environment or custom `HOMEBREW_PREFIX`. If recovery cannot meet the SQLite safety floor, it refuses before opening the journal and names the recorded library input to restore. The version-1 recovery journal format is unchanged.
 
-Set `AUROTRONE_SQLITE_LIBRARY` in the process environment before starting Aurotrone to override discovery:
+Set `MAX_SQLITE_LIBRARY` in the process environment before starting Max to override discovery:
 
 ```sh
-AUROTRONE_SQLITE_LIBRARY=/path/to/libsqlite3.dylib bun aurotrone.mjs gateway
+MAX_SQLITE_LIBRARY=/path/to/libsqlite3.dylib bun max.mjs gateway
 ```
 
-On macOS, `aurotrone gateway install --runtime bun`, `aurotrone node install --runtime bun`, and wrapper-based installs persist `AUROTRONE_SQLITE_LIBRARY` and `HOMEBREW_PREFIX` from the installing shell into the managed service definition, so the service selects the same library. To change these values for an already-installed service, reinstall with `aurotrone gateway install --runtime bun --force` (or `aurotrone node install --runtime bun --force` for a managed node host) from a shell with the desired values; a bare reinstall of an already-loaded service is a no-op. Direct Node-runtime services never persist them.
+On macOS, `max gateway install --runtime bun`, `max node install --runtime bun`, and wrapper-based installs persist `MAX_SQLITE_LIBRARY` and `HOMEBREW_PREFIX` from the installing shell into the managed service definition, so the service selects the same library. To change these values for an already-installed service, reinstall with `max gateway install --runtime bun --force` (or `max node install --runtime bun --force` for a managed node host) from a shell with the desired values; a bare reinstall of an already-loaded service is a no-op. Direct Node-runtime services never persist them.
 
 An invalid override fails with:
 
 ```text
-Cannot use SQLite library <path>: <reason>. Fix or unset AUROTRONE_SQLITE_LIBRARY; install a supported library with brew install sqlite.
+Cannot use SQLite library <path>: <reason>. Fix or unset MAX_SQLITE_LIBRARY; install a supported library with brew install sqlite.
 ```
 
-Node and non-macOS Bun ignore this override, with a warning in Gateway startup logs. When a library is selected, Gateway startup logs `SQLite: using <path> (<version>, extension loading enabled)`. `aurotrone doctor` reports the selection for the doctor process.
+Node and non-macOS Bun ignore this override, with a warning in Gateway startup logs. When a library is selected, Gateway startup logs `SQLite: using <path> (<version>, extension loading enabled)`. `max doctor` reports the selection for the doctor process.
 
-Daemon install, `aurotrone gateway start` repair, `aurotrone doctor`, and service audits check candidate Bun executables through the same selection, so they judge and report the library the Gateway will actually open rather than Bun's runtime SQLite. An invalid override fails those checks with the message above instead of advising a Bun upgrade or switching the service to Node.
+Daemon install, `max gateway start` repair, `max doctor`, and service audits check candidate Bun executables through the same selection, so they judge and report the library the Gateway will actually open rather than Bun's runtime SQLite. An invalid override fails those checks with the message above instead of advising a Bun upgrade or switching the service to Node.
 
-If you previously used a preload that calls `Database.setCustomSQLite()`, remove it and set `AUROTRONE_SQLITE_LIBRARY` to the same path instead. The hook is one-shot: keeping the preload causes `SQLite already loaded`, even if both selections name the same library. Aurotrone's override also forwards the path to the KNN child.
+If you previously used a preload that calls `Database.setCustomSQLite()`, remove it and set `MAX_SQLITE_LIBRARY` to the same path instead. The hook is one-shot: keeping the preload causes `SQLite already loaded`, even if both selections name the same library. Max's override also forwards the path to the KNN child.
 
 ## Memory search without an extension-capable library
 
@@ -123,21 +123,21 @@ When the KNN child cannot load extensions, memory search falls back to a batched
 
 ## Browser subprocesses
 
-The browser plugin starts its helper processes with the Bun executable that runs Aurotrone, so browser automation needs no separate Node installation:
+The browser plugin starts its helper processes with the Bun executable that runs Max, so browser automation needs no separate Node installation:
 
 - **Chrome MCP:** [existing-session profiles](/tools/browser/existing-session) start the packaged Chrome DevTools MCP server on Bun for `--autoConnect`, `browserUrl`, and `wsEndpoint` attaches. Actions, snapshots, screenshots, coordinate clicks, waits across cross-site navigations, and cleanup of the server process tree behave as on Node. A custom `mcpCommand` runs as configured.
-- **Chrome extension:** on macOS and Linux, the native messaging host and the relay daemon it starts use the runtime that ran `aurotrone browser extension install`.
+- **Chrome extension:** on macOS and Linux, the native messaging host and the relay daemon it starts use the runtime that ran `max browser extension install`.
 
 ## Bun-only installs
 
 The [Bun installer](/install/bun#bun-only-global-install) resolves and verifies the
-Aurotrone release’s fork pin without requiring Node. Node remains the default
+Max release’s fork pin without requiring Node. Node remains the default
 installer runtime; select `--runtime bun` explicitly.
 
-Trusted Bun-only global installs on macOS and Linux install an `aurotrone` shell
+Trusted Bun-only global installs on macOS and Linux install an `max` shell
 launcher in Bun's existing global bin directory (`bun pm bin -g`). It records the
-absolute Bun executable from `AUROTRONE_PACKAGE_BUN_LAUNCHER` and the installed
-package entry point, so `aurotrone --version`, `aurotrone status --json`, and Gateway
+absolute Bun executable from `MAX_PACKAGE_BUN_LAUNCHER` and the installed
+package entry point, so `max --version`, `max status --json`, and Gateway
 commands work without Node. Add that bin directory to PATH. The npm package's
 Node shebang and Node installs remain unchanged; Windows Bun launchers are not
 supported yet.
@@ -145,7 +145,7 @@ supported yet.
 Pin the Gateway service to your Bun executable so updates and Doctor retain it:
 
 ```sh
-aurotrone gateway install --runtime bun --runtime-path <bun> --force
+max gateway install --runtime bun --runtime-path <bun> --force
 ```
 
 Update, repair, and Doctor maintenance children use the running Bun executable.
@@ -155,22 +155,22 @@ runs under Bun, then bare `bun` from PATH as the final fallback. This preserves
 the selected Bun even when PATH has no Bun or contains a different build.
 
 When an owned managed Bun Gateway serves a different package root from the CLI,
-`aurotrone update` advances the Gateway installation in place and leaves the
+`max update` advances the Gateway installation in place and leaves the
 invoking CLI installation unchanged. The updater validates that service's actual
 Bun for Bun 1.4.4+ and WAL-safe `node:sqlite`, without comparing its emulated Node
 version to `engines.node`. If the updater runs on Node, that Node must also meet
 the target package's Node and SQLite requirements because finalization uses it.
 The existing service install/restart path retains the recorded Bun pin. Node split-root routing is unchanged, and a path under
-`~/.aurotrone` alone does not establish Bun global-install ownership.
+`~/.max` alone does not establish Bun global-install ownership.
 
-Doctor and `aurotrone update repair` from another installation leave this Bun
+Doctor and `max update repair` from another installation leave this Bun
 Gateway at its own root. Explicit repair reports the installation drift and
 refuses maintenance before stopping the service. Use
-`<bun> <service-root>/aurotrone.mjs update repair` or
-`<bun> <service-root>/aurotrone.mjs doctor --fix` for repair from the service's
+`<bun> <service-root>/max.mjs update repair` or
+`<bun> <service-root>/max.mjs doctor --fix` for repair from the service's
 installation.
 
-First installs and updater staging without a persistent Node require `AUROTRONE_PACKAGE_BUN_LAUNCHER` set to the absolute Bun executable that launches the CLI. The updater sets it automatically when running under Bun; an app must set it for its first `bun add -g --trust aurotrone@<version>`. Preinstall validates that launcher as Bun 1.4.4+ without spawning absent or nonexecutable Node candidates. Without the marker, preinstall still requires a persistent Node; a Node found on PATH must satisfy the package's Node requirements even when the marker is set.
+First installs and updater staging without a persistent Node require `MAX_PACKAGE_BUN_LAUNCHER` set to the absolute Bun executable that launches the CLI. The updater sets it automatically when running under Bun; an app must set it for its first `bun add -g --trust max@<version>`. Preinstall validates that launcher as Bun 1.4.4+ without spawning absent or nonexecutable Node candidates. Without the marker, preinstall still requires a persistent Node; a Node found on PATH must satisfy the package's Node requirements even when the marker is set.
 
 The trusted package lifecycle creates the launcher only when Bun's existing global
 bin points to that package and no persistent Node is present. Updates create it in
@@ -188,18 +188,18 @@ subprocess, or temporary file.
 The renderer requires absolute paths without NUL, newline, or carriage return.
 For unsupported paths, installation leaves Bun's original symlink unchanged and
 Doctor reports the reason without offering launcher repair. Invoke
-`<bun> <package-root>/aurotrone.mjs` directly, with shell quoting as needed, or use
+`<bun> <package-root>/max.mjs` directly, with shell quoting as needed, or use
 single-line paths. If a released updater introduces a newline into a final path,
 the split data is never executed: the launcher exits 127 with a target-not-found
 message. Carriage-return paths remain unsupported even if a released updater
 inserts one; the strict launcher parser does not adopt that modified launcher.
 
 If the launcher is missing, relinked, or still names a moved Bun executable, run
-`<bun> <package-root>/aurotrone.mjs doctor --fix` from that installation. Doctor
+`<bun> <package-root>/max.mjs doctor --fix` from that installation. Doctor
 reports the problem and uses its existing repair consent rules. It preserves
 commands belonging to another installation. Custom Bun global-bin settings must
 be available to the installing process and Doctor; a one-off `bun --config`
-argument is not inherited by package lifecycle children. `bunx --bun aurotrone`
+argument is not inherited by package lifecycle children. `bunx --bun max`
 selects Bun for that invocation only, not for the plain shell command.
 
 `install-cli.sh` still provisions Node and uses its existing npm or Git install
@@ -221,12 +221,12 @@ healthy while leaving the invoking CLI unchanged. The routing and explicit
 Bun selection described above apply from the first updater containing the fix;
 a newer candidate cannot change the installed updater's first-hop behavior.
 
-Npm-sourced plugins use Aurotrone's bundled npm 12.1.0 CLI under Bun and do not require a separate Node or npm installation.
+Npm-sourced plugins use Max's bundled npm 12.1.0 CLI under Bun and do not require a separate Node or npm installation.
 
 ## SQLite worker lifecycle
 
 SQLite worker requests and replies use exclusively owned transfer buffers on both
-Node and Bun. Bun's serializer can return shared backing storage; Aurotrone copies
+Node and Bun. Bun's serializer can return shared backing storage; Max copies
 those bytes before transfer, including prepared opens and large command frames.
 Doctor migrations and runtime database operations retain their existing admission,
 byte limits, and native cleanup.
@@ -256,7 +256,7 @@ decision at creation; those started before it completes remain conservative for
 their lifetime, while later workers inherit the completed result.
 
 On conservative runtimes, a successful service runtime-pin inspection can leave
-private snapshot files pending cleanup until process exit. Aurotrone records a
+private snapshot files pending cleanup until process exit. Max records a
 cleanup warning and retains ownership of those files without failing the
 inspection. Read errors and required-cleanup failures still stop the operation;
 the original state database is unchanged.
@@ -275,7 +275,7 @@ No schema or data migration is needed, and the installed updater is unchanged.
 An inconclusive capability check does not block an otherwise supported runtime;
 the existing runtime and SQLite safety requirements still apply.
 
-For internal comparisons, set `AUROTRONE_DIAGNOSTICS=sqlite.close.conservative`
+For internal comparisons, set `MAX_DIAGNOSTICS=sqlite.close.conservative`
 before starting Bun. This exact normalized entry skips the check and records a
 decided conservative result with its reason; wildcard or all-diagnostics entries
 do not change the policy. It cannot force a positive capability, does not affect
@@ -285,13 +285,13 @@ config or state. Gateway startup logs include the decision and its reason.
 ## Known limitations
 
 - **Supervised command output:** Large piped responses, including CUA screenshots, preserve backpressure under Bun. Completed output reaches EOF while process cleanup retains authority, including on builds that retain duplicate standard-output descriptors. A runtime that already closed its output socket does not trigger descendant cleanup.
-- **Desktop WebSockets:** Aurotrone uses the installed `ws` transport for desktop observers and paired-node desktop/portal streams. Bun 1.4.3's built-in `ws` server adapter lacks pause/resume and the Duplex stream bridge; the installed transport preserves backpressure, payload limits, and cleanup when a desktop disconnects.
+- **Desktop WebSockets:** Max uses the installed `ws` transport for desktop observers and paired-node desktop/portal streams. Bun 1.4.3's built-in `ws` server adapter lacks pause/resume and the Duplex stream bridge; the installed transport preserves backpressure, payload limits, and cleanup when a desktop disconnects.
 - **Lifecycle scripts:** Bun blocks dependency lifecycle scripts unless explicitly trusted with `bun pm trust`.
 - **Package scripts:** Some scripts hardcode pnpm, so `bun run` still invokes pnpm internally.
-- **PTY terminals:** macOS and Linux use Bun's native PTY without a Node runtime only on builds providing `Bun.Terminal.pause()` and `Bun.Terminal.resume()`, such as the Aurotrone Bun fork builds that also carry the [macOS child-exit fix](https://github.com/aurotrone/bun/pull/11). Other Bun releases use the Node helper and require an installed Node runtime for terminal I/O. A [standalone build](/install/standalone) made with such a Bun runs the helper from its own executable instead, so it needs no Node. Aurotrone skips Bun's `node` shim when selecting that runtime, including under `bun --bun`. Windows keeps `node-pty`.
-- **Windows browser extension:** native messaging registration accepts only `node.exe` as the host interpreter. Run `aurotrone browser extension install` with Node on Windows.
-- **Launched desktop apps:** Node marks inherited descriptors close-on-exec at startup and Bun 1.4.3 does not, so an app that Gateway computer control launches inherits the helper's standard streams. The Gateway's 30-second cleanup timeout then stops the app when its execution closes. Aurotrone's Bun fork adopts Node's behavior in [aurotrone/bun#12](https://github.com/aurotrone/bun/pull/12).
-- **SQLite handles:** Bun builds that fail the [native-close capability check](/install/bun-compatibility#sqlite-worker-lifecycle), including stock Bun 1.4.3, can retain statement handles and WAL/shared-memory files after close or disposal. Aurotrone cannot finalize them through Bun's public `node:sqlite` API and waits for worker exit. Builds with the [upstream close fix](https://github.com/oven-sh/bun/pull/40005) can use targeted cleanup after passing the check. Windows and processes without completed admission retain the conservative policy.
+- **PTY terminals:** macOS and Linux use Bun's native PTY without a Node runtime only on builds providing `Bun.Terminal.pause()` and `Bun.Terminal.resume()`, such as the Max Bun fork builds that also carry the [macOS child-exit fix](https://github.com/max/bun/pull/11). Other Bun releases use the Node helper and require an installed Node runtime for terminal I/O. A [standalone build](/install/standalone) made with such a Bun runs the helper from its own executable instead, so it needs no Node. Max skips Bun's `node` shim when selecting that runtime, including under `bun --bun`. Windows keeps `node-pty`.
+- **Windows browser extension:** native messaging registration accepts only `node.exe` as the host interpreter. Run `max browser extension install` with Node on Windows.
+- **Launched desktop apps:** Node marks inherited descriptors close-on-exec at startup and Bun 1.4.3 does not, so an app that Gateway computer control launches inherits the helper's standard streams. The Gateway's 30-second cleanup timeout then stops the app when its execution closes. Max's Bun fork adopts Node's behavior in [max/bun#12](https://github.com/max/bun/pull/12).
+- **SQLite handles:** Bun builds that fail the [native-close capability check](/install/bun-compatibility#sqlite-worker-lifecycle), including stock Bun 1.4.3, can retain statement handles and WAL/shared-memory files after close or disposal. Max cannot finalize them through Bun's public `node:sqlite` API and waits for worker exit. Builds with the [upstream close fix](https://github.com/oven-sh/bun/pull/40005) can use targeted cleanup after passing the check. Windows and processes without completed admission retain the conservative policy.
 - **Shared-state reads:** Successful reads reuse their worker and native reader on both lifecycle policies. With the native-close capability, idle readers close after 30 minutes and targeted cleanup can retain the worker. Without it, closing or replacing a reader waits for worker exit, including host-requested cleanup; idle readers retire with their worker, and transcript discovery retires its worker before releasing captured database aliases. Failed reads and uncertain cleanup retain their existing retirement rules on every runtime.
 - **SQLite storage workers:** A Bun broker created without the native-close capability uses one worker per distinct database, up to 64 dedicated workers within the host's 64-client cap. Clients of the same database share its worker, and closing the last client waits for worker exit. Capacity exhaustion rejects new work without interrupting existing stores. Node and Bun brokers created with the capability multiplex databases across two to eight shared workers based on available CPUs; a confirmed close releases only the closed actor, while failed or empty slots still retire.
 - **Headless node updates on Windows:** a node host running on Bun still prepares updates with npm because Bun's Windows binary launchers cannot be staged. A Windows Bun-only host logs that failure at each hourly check and keeps running its current version.
@@ -304,25 +304,25 @@ See [Bun](/install/bun) for the workflow and lifecycle trust commands.
 | Release                            | Change                                                                                                                                                                                                |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Unreleased (main)                  | Restores Node fallback/build compatibility to 24.16.0+/26.1.0+ and reports missing Node security patches as update/audit warnings. Bun requirements and fork provisioning are unchanged.              |
-| Unreleased (main)                  | Adopts the signed Aurotrone fork release with current-trust checks for saved TLS sessions and QUIC early data. Stock Bun 1.4.4 retains the separately documented session/early-data gaps.              |
+| Unreleased (main)                  | Adopts the signed Max fork release with current-trust checks for saved TLS sessions and QUIC early data. Stock Bun 1.4.4 retains the separately documented session/early-data gaps.              |
 | Unreleased (main)                  | Requires stock Bun 1.4.4+ at startup and package preinstall, and refreshes stock acquisition pins.                                                                                                    |
 | Unreleased (main)                  | Refuses Apple's system SQLite on macOS when discovery finds no supported library, naming unloadable candidates such as an arm64 Homebrew library under x64 Rosetta Bun.                               |
 | Unreleased (main)                  | Reuses SQLite workers after a native-close check passes on macOS or Linux. Stock Bun 1.4.2, Windows, and inconclusive checks retain conservative cleanup.                                             |
-| Unreleased (main)                  | Runs the macOS app's private worker and Chrome setup on the Aurotrone Bun fork, bundling the full package and signed extension-capable SQLite in one shared runtime. Gateway hosting remains external. |
+| Unreleased (main)                  | Runs the macOS app's private worker and Chrome setup on the Max Bun fork, bundling the full package and signed extension-capable SQLite in one shared runtime. Gateway hosting remains external. |
 | Unreleased (main)                  | Headless node updates on macOS and Linux fetch and verify registry archives in-process and prepare private runtimes with Bun, without Node or npm. Windows preparation still requires npm. #160575    |
 | Unreleased (main)                  | Updates owned split-root Bun Gateway installations in place, retains their runtime pins, and uses explicit Bun executables for package-manager checks and installs.                                   |
-| Unreleased (main)                  | Keeps Bun maintenance children and service runtime selection, and adds `AUROTRONE_PACKAGE_BUN_LAUNCHER` for preinstall validation of Bun-only installs and updater staging.                            |
+| Unreleased (main)                  | Keeps Bun maintenance children and service runtime selection, and adds `MAX_PACKAGE_BUN_LAUNCHER` for preinstall validation of Bun-only installs and updater staging.                            |
 | Unreleased (main)                  | Headless node update checks read the npm registry in-process under Bun instead of running `npm view`. #160154                                                                                         |
 | Unreleased (main)                  | Runs the bundled npm 12.1.0 CLI under Bun for npm-sourced plugin installs, updates, and removal without a separate Node or npm installation.                                                          |
 | Unreleased (main)                  | Implicit Gateway and managed node host reinstalls, update refresh, and Doctor's unloaded-service reinstall retain a supported recorded Bun executable without creating a runtime pin.                 |
 | Unreleased (main)                  | Tool Search code mode (`tool_search_code`) is retired; structured Tool Search needs no Node under Bun.                                                                                                |
 | Unreleased (main)                  | Starts the packaged Chrome DevTools MCP server with the current runtime, so existing-session browser profiles no longer require a Node installation under Bun.                                        |
 | Unreleased (main)                  | Gateway computer control runs its host worker on the Gateway's own runtime, so a Bun Gateway controls its managed desktop without an installed Node.                                                  |
-| Unreleased (main)                  | Uses native PTYs without Node on macOS/Linux with `Terminal.pause()`/`resume()` (Aurotrone fork with macOS exit fix); other Bun builds keep the Node helper. Windows keeps `node-pty`.                 |
+| Unreleased (main)                  | Uses native PTYs without Node on macOS/Linux with `Terminal.pause()`/`resume()` (Max fork with macOS exit fix); other Bun builds keep the Node helper. Windows keeps `node-pty`.                 |
 | Unreleased (main)                  | Expands Bun SQLite storage from four databases to up to 64 dedicated workers within the existing 64-client cap while retaining worker-exit cleanup.                                                   |
-| Unreleased (main)                  | Managed Bun services on macOS persist AUROTRONE_SQLITE_LIBRARY and HOMEBREW_PREFIX from the installing shell.                                                                                          |
+| Unreleased (main)                  | Managed Bun services on macOS persist MAX_SQLITE_LIBRARY and HOMEBREW_PREFIX from the installing shell.                                                                                          |
 | Unreleased (main)                  | Daemon install, repair, doctor, and service audits check Bun executables through the same SQLite library selection as Gateway startup, with a minimal check environment. #142186                      |
-| Unreleased (main)                  | Automatically selects a WAL-safe, extension-capable macOS SQLite library and propagates it to the memory KNN child. Adds `AUROTRONE_SQLITE_LIBRARY`. #141854                                           |
+| Unreleased (main)                  | Automatically selects a WAL-safe, extension-capable macOS SQLite library and propagates it to the memory KNN child. Adds `MAX_SQLITE_LIBRARY`. #141854                                           |
 | Unreleased (main)                  | Documents Bun 1.4.2 retaining native statements and WAL/shared-memory files after close or disposal, with Node advised when prompt file release matters. #141846                                      |
 | Unreleased (main)                  | Adds batched embedding-scan fallback when the KNN child cannot load extensions, preserving provider/source filters and cancellation between batches. #141104                                          |
 | Unreleased (main)                  | Allows ordinary agent databases on SQLite builds without extension loading. Native vector search still needs an extension-capable library. #139487                                                    |

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import { makeUserMessage } from "../../test/helpers/user-message.js";
 import { withPreparedTranscriptCorrection } from "../config/sessions/session-transcript-correction.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../state/max-agent-db.js";
 import * as codeModeJson from "./code-mode-json.js";
 import {
   bindCodeModeSessionStore,
@@ -92,7 +92,7 @@ it("reuses committed encodings across admitted turns while isolating loads and b
     expect(second).toEqual({ value: { z: "🦞\n", a: [1, null] }, networkContent: false });
     expect(second.value).not.toBe(first.value);
 
-    await closeAurotroneAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
+    await closeMaxAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
     stringify.mockClear();
     await expect(loadDurableStore(scope)).resolves.toEqual(second);
     expect(stringify).toHaveBeenCalledTimes(1);
@@ -192,7 +192,7 @@ it("matches full replay through randomized appends, branch switches, and generat
             deleted.push(keys[next() % keys.length]!);
           }
         }
-        await manager.appendCustomEntryAsync("aurotrone.code-mode-store", {
+        await manager.appendCustomEntryAsync("max.code-mode-store", {
           set,
           delete: deleted,
           networkContent,
@@ -261,7 +261,7 @@ it("matches full replay errors after a cached prefix, including later deletes of
       scope,
       async () => {
         const manager = await SessionManager.openAsync(scope);
-        await manager.appendCustomEntryAsync("aurotrone.code-mode-store", {
+        await manager.appendCustomEntryAsync("max.code-mode-store", {
           set: { a: value, b: value, c: value, d: value },
           delete: [],
           networkContent: { a: false, b: false, c: false, d: false },
@@ -285,8 +285,8 @@ it("matches full replay errors after a cached prefix, including later deletes of
         for (const data of cases) {
           await manager.branchAsync(prefix);
           expect(await outcome(manager)).toEqual({ value, networkContent: false });
-          await manager.appendCustomEntryAsync("aurotrone.code-mode-store", data);
-          await manager.appendCustomEntryAsync("aurotrone.code-mode-store", {
+          await manager.appendCustomEntryAsync("max.code-mode-store", data);
+          await manager.appendCustomEntryAsync("max.code-mode-store", {
             set: {},
             delete: ["a", "b", "c", "d", "e"],
             networkContent: {},
@@ -469,7 +469,7 @@ it("retires old accesses on catalog restriction while keeping the session availa
   owner.catalogRef.current!.entries.push({
     id: "fixture",
     name: "fixture",
-    source: "aurotrone",
+    source: "max",
     description: "Fixture tool",
     tool: fakeTool("fixture", "Fixture tool"),
   });
@@ -488,7 +488,7 @@ it("retires old accesses on catalog restriction while keeping the session availa
 it("encodes only the surviving value when replaying repeated writes to one key", async () => {
   const manager = SessionManager.inMemory();
   for (let index = 0; index < 100; index++) {
-    await manager.appendCustomEntryAsync("aurotrone.code-mode-store", {
+    await manager.appendCustomEntryAsync("max.code-mode-store", {
       set: { key: { index } },
       delete: [],
       networkContent: { key: index % 2 === 0 },
@@ -512,7 +512,7 @@ it.each(["value", "total"] as const)(
         : Object.fromEntries(
             ["a", "b", "c", "d", "e"].map((key) => [key, "x".repeat(256 * 1024 - 2)]),
           );
-    await manager.appendCustomEntryAsync("aurotrone.code-mode-store", {
+    await manager.appendCustomEntryAsync("max.code-mode-store", {
       set,
       delete: [],
       networkContent: Object.fromEntries(Object.keys(set).map((key) => [key, false])),
@@ -521,7 +521,7 @@ it.each(["value", "total"] as const)(
       message: "Code Mode session store replay failed; repair the session before using store/load.",
       cause: expect.any(RangeError),
     });
-    await manager.appendCustomEntryAsync("aurotrone.code-mode-store", {
+    await manager.appendCustomEntryAsync("max.code-mode-store", {
       set: {},
       delete: Object.keys(set),
       networkContent: {},
@@ -533,12 +533,12 @@ it.each(["value", "total"] as const)(
 it("checks total replay capacity after the whole entry, including deletions", async () => {
   const manager = SessionManager.inMemory();
   const value = "x".repeat(256 * 1024 - 2);
-  await manager.appendCustomEntryAsync("aurotrone.code-mode-store", {
+  await manager.appendCustomEntryAsync("max.code-mode-store", {
     set: { a: value, b: value, c: value, d: value },
     delete: [],
     networkContent: { a: false, b: false, c: false, d: false },
   });
-  await manager.appendCustomEntryAsync("aurotrone.code-mode-store", {
+  await manager.appendCustomEntryAsync("max.code-mode-store", {
     set: { e: value, a: value },
     delete: ["a", "a", "missing"],
     networkContent: { e: true, a: false },

@@ -70,8 +70,8 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
   const printInfo = (name: string, value: string) =>
     defaultRuntime.log(`${label(name)} ${infoText(value)}`);
   const installBlock = resolveDaemonInstallBlockMessage("gateway");
-  const installCommand = formatCliCommand("aurotrone gateway install");
-  const reinstallCommand = formatCliCommand("aurotrone gateway install --force");
+  const installCommand = formatCliCommand("max gateway install");
+  const reinstallCommand = formatCliCommand("max gateway install --force");
 
   const { service, rpc, extraServices } = status;
   const managerUnavailable = service.inspectionReason === "service-manager-unavailable";
@@ -158,11 +158,11 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
       Object.values(SERVICE_RUNTIME_AUDIT_CODES).some((code) => code === issue.code),
     );
     const recommendation = managerUnavailable
-      ? `Run "${formatCliCommand("aurotrone doctor")}" for guidance about this recorded service unit.`
+      ? `Run "${formatCliCommand("max doctor")}" for guidance about this recorded service unit.`
       : (installBlock ??
         (runtimeNeedsAttention
-          ? `Recommendation: run "${formatCliCommand("aurotrone doctor")}" interactively to resolve the runtime findings before reinstalling. Reinstalling alone may select the same runtime.`
-          : `Recommendation: run "${formatCliCommand("aurotrone doctor")}" interactively for guided checks, or reinstall with "${reinstallCommand}".`));
+          ? `Recommendation: run "${formatCliCommand("max doctor")}" interactively to resolve the runtime findings before reinstalling. Reinstalling alone may select the same runtime.`
+          : `Recommendation: run "${formatCliCommand("max doctor")}" interactively for guided checks, or reinstall with "${reinstallCommand}".`));
     if (service.configAudit.issues.some((issue) => issue.repair !== "host")) {
       printWarning(recommendation);
     }
@@ -199,7 +199,7 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
       }
     }
     if (!status.config.cli.valid || status.config.daemon?.valid === false) {
-      printWarning(`Run \`${formatCliCommand("aurotrone doctor --fix")}\` to repair configuration.`);
+      printWarning(`Run \`${formatCliCommand("max doctor --fix")}\` to repair configuration.`);
     }
     if (status.config.mismatch) {
       printError(
@@ -207,7 +207,7 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
       );
       const recovery =
         installBlock ??
-        `Fix: rerun \`${reinstallCommand}\` from the same --profile / AUROTRONE_STATE_DIR you expect.`;
+        `Fix: rerun \`${reinstallCommand}\` from the same --profile / MAX_STATE_DIR you expect.`;
       printError(recovery);
     }
     spacer();
@@ -266,10 +266,10 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
       printInfo("Gateway version:", terminalText`${gatewayVersion}`);
       if (status.cli?.version && status.cli.version !== gatewayVersion) {
         printWarning(
-          terminalText`Warning: this Aurotrone command is version ${status.cli.version}, but the running Gateway is version ${gatewayVersion}.`,
+          terminalText`Warning: this Max command is version ${status.cli.version}, but the running Gateway is version ${gatewayVersion}.`,
         );
         printWarning(
-          "Check `aurotrone --version`, `which aurotrone`, and `aurotrone gateway status --deep`; use the CLI matching the running Gateway before repairing shared config or plugins.",
+          "Check `max --version`, `which max`, and `max gateway status --deep`; use the CLI matching the running Gateway before repairing shared config or plugins.",
         );
       }
     } else if (serviceInstallLine) {
@@ -283,7 +283,7 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
         status.cli.version !== serviceInstallVersion
       ) {
         printWarning(
-          terminalText`Warning: this Aurotrone command is version ${status.cli.version}, but the installed Gateway service is version ${serviceInstallVersion}.`,
+          terminalText`Warning: this Max command is version ${status.cli.version}, but the installed Gateway service is version ${serviceInstallVersion}.`,
         );
         const guidance = resolveDaemonServiceInstallGuidance(undefined, process.env, service);
         if (guidance) {
@@ -334,13 +334,13 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
         } else if (status.health?.healthy === true && status.health.staleGatewayPids.length === 0) {
           defaultRuntime.log(
             warnText(
-              "Gateway process is running and owns the gateway port, but readiness is not yet confirmed. Warm-up is still possible. Try aurotrone gateway status --deep again shortly; check the connection credentials/config and logs if it stays unresponsive.",
+              "Gateway process is running and owns the gateway port, but readiness is not yet confirmed. Warm-up is still possible. Try max gateway status --deep again shortly; check the connection credentials/config and logs if it stays unresponsive.",
             ),
           );
         } else {
           defaultRuntime.log(
             warnText(
-              "Readiness is not confirmed. A running service process does not prove the Gateway is available; inspect the service logs and aurotrone gateway status --deep.",
+              "Readiness is not confirmed. A running service process does not prove the Gateway is available; inspect the service logs and max gateway status --deep.",
             ),
           );
         }
@@ -389,7 +389,7 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
       `Gateway runtime PID does not own the listening port. Other gateway process(es) are listening: ${status.health.staleGatewayPids.join(", ")}`,
     );
     printError(
-      `Fix: run ${formatCliCommand("aurotrone gateway restart")} and re-check with ${formatCliCommand("aurotrone gateway status --deep")}.`,
+      `Fix: run ${formatCliCommand("max gateway restart")} and re-check with ${formatCliCommand("max gateway status --deep")}.`,
     );
     spacer();
   }
@@ -415,7 +415,7 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
     }
     defaultRuntime.log(
       warnText(
-        "If logs show protocol mismatch after rollback, stop stale Aurotrone client processes listed here and re-run gateway status.",
+        "If logs show protocol mismatch after rollback, stop stale Max client processes listed here and re-run gateway status.",
       ),
     );
     spacer();
@@ -432,7 +432,7 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
         : errorText(terminalText`Service inspection failed: ${serviceInspectionDetail}`),
     );
     if (!managerUnavailable) {
-      printError(`Retry: ${formatCliCommand("aurotrone gateway status --deep")}`);
+      printError(`Retry: ${formatCliCommand("max gateway status --deep")}`);
     }
     spacer();
   }
@@ -480,14 +480,14 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
           ? "LaunchAgent plist exists, but macOS has no usable GUI session for this user."
           : startLimitHit
             ? `systemd stopped restarting the gateway after repeated crashes; run ${formatCliCommand(
-                "aurotrone gateway restart",
+                "max gateway restart",
               )} or inspect logs.`
             : "Service is loaded but not running (likely exited immediately).",
       );
     }
     for (const hint of buildGatewayRuntimeRecoveryHints({
       kind: missingGuiSession ? "gui-session" : disabledTask ? "disabled-task" : "stopped",
-      restartCommand: formatCliCommand("aurotrone gateway restart", commandEnv),
+      restartCommand: formatCliCommand("max gateway restart", commandEnv),
       env: commandEnv,
       logFile: status.logFile,
       systemd,
@@ -500,7 +500,7 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
   }
 
   if (service.runtime?.cachedLabel) {
-    const labelValue = resolveGatewayLaunchAgentLabel(commandEnv.AUROTRONE_PROFILE);
+    const labelValue = resolveGatewayLaunchAgentLabel(commandEnv.MAX_PROFILE);
     const recovery =
       installBlock ??
       `Clear with: ${terminalText`launchctl bootout gui/$UID/${labelValue}`}\nThen reinstall: ${installCommand}`;
@@ -520,7 +520,7 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
       printWarning("Foreign launchd jobs detected (macOS).");
       printWarning(formatForeignLaunchdJobs(service.foreignLaunchdJobs));
     } else {
-      defaultRuntime.log(infoText("Other Aurotrone launchd jobs (macOS)"));
+      defaultRuntime.log(infoText("Other Max launchd jobs (macOS)"));
       defaultRuntime.log(infoText(formatForeignLaunchdJobs(service.foreignLaunchdJobs)));
     }
     const restarts = service.forcedRestartSummary;
@@ -531,7 +531,7 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
     }
     if (shouldWarn && service.foreignLaunchdJobs.some((job) => job.safeToRemove)) {
       printWarning(
-        `Remove confirmed stray Gateway lifecycle jobs with ${formatCliCommand("aurotrone doctor --fix")}.`,
+        `Remove confirmed stray Gateway lifecycle jobs with ${formatCliCommand("max doctor --fix")}.`,
       );
     }
     spacer();
@@ -541,7 +541,7 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
     (job) => !service.foreignLaunchdJobs?.some((foreign) => foreign.label === job.label),
   );
   if (staleUpdateLaunchdJobs?.length) {
-    printError("Stale Aurotrone updater launchd job(s) detected.");
+    printError("Stale Max updater launchd job(s) detected.");
     for (const job of staleUpdateLaunchdJobs) {
       const exitStatus =
         job.lastExitStatus !== undefined ? `, last exit ${job.lastExitStatus}` : "";
@@ -549,7 +549,7 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
       printError(terminalText`- ${job.label}${pid}${exitStatus}`);
     }
     printError(
-      `Fix after confirming no update is running: launchctl remove <label>, then run ${formatCliCommand("aurotrone gateway restart")}.`,
+      `Fix after confirming no update is running: launchctl remove <label>, then run ${formatCliCommand("max gateway restart")}.`,
     );
     spacer();
   }
@@ -581,7 +581,7 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
     const serviceEnv = mergeGatewayServiceEnv(process.env, service.command ?? null);
     if (process.platform === "linux") {
       const unit =
-        systemd?.unit ?? `${resolveGatewaySystemdServiceName(serviceEnv.AUROTRONE_PROFILE)}.service`;
+        systemd?.unit ?? `${resolveGatewaySystemdServiceName(serviceEnv.MAX_PROFILE)}.service`;
       const scope = systemd?.scope === "system" ? "--system" : "--user";
       printError(terminalText`Logs: journalctl ${scope} -u ${quoteCliArg(unit)} -n 200 --no-pager`);
     } else if (process.platform === "darwin") {
@@ -659,25 +659,25 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
       }
       if (updateCommands.length === 1 && !hasUnresolvedTargets) {
         defaultRuntime.log(
-          `${label("Fix:")} ${formatCliCommand("aurotrone gateway stop")} && ${updateCommands[0]} && ${formatCliCommand("aurotrone gateway start")}.`,
+          `${label("Fix:")} ${formatCliCommand("max gateway stop")} && ${updateCommands[0]} && ${formatCliCommand("max gateway start")}.`,
         );
       } else if (updateCommands.length > 0) {
         defaultRuntime.log(
           hasUnresolvedTargets
             ? "Confirmed plugin updates. Wait to apply them until every target above resolves:"
-            : `${label("Fix:")} run ${formatCliCommand("aurotrone gateway stop")}, then update each drifted plugin:`,
+            : `${label("Fix:")} run ${formatCliCommand("max gateway stop")}, then update each drifted plugin:`,
         );
         for (const command of updateCommands) {
           defaultRuntime.log(`- ${command}`);
         }
         if (!hasUnresolvedTargets) {
-          defaultRuntime.log(`Then run ${formatCliCommand("aurotrone gateway start")}.`);
+          defaultRuntime.log(`Then run ${formatCliCommand("max gateway start")}.`);
         }
       }
     } else {
       defaultRuntime.log(
         infoText(
-          `Run ${formatCliCommand("aurotrone gateway status --deep")} for affected plugin ids and fix commands.`,
+          `Run ${formatCliCommand("max gateway status --deep")} for affected plugin ids and fix commands.`,
         ),
       );
     }
@@ -698,7 +698,7 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
     spacer();
   }
 
-  defaultRuntime.log(`${label("Troubles:")} run ${formatCliCommand("aurotrone status")}`);
-  defaultRuntime.log(`${label("Troubleshooting:")} https://docs.aurotrone.ai/help/troubleshooting`);
-  defaultRuntime.log(`${label("Support:")} https://community.aurotrone.ai/`);
+  defaultRuntime.log(`${label("Troubles:")} run ${formatCliCommand("max status")}`);
+  defaultRuntime.log(`${label("Troubleshooting:")} https://docs.max.ai/help/troubleshooting`);
+  defaultRuntime.log(`${label("Support:")} https://community.max.ai/`);
 }

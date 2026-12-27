@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { InstalledPluginIndexRecord } from "../plugins/installed-plugin-index.js";
 import * as pluginRegistrySnapshot from "../plugins/plugin-registry-snapshot.js";
 import * as pluginArtifactIdentity from "../plugins/plugin-runtime-artifact-identity.js";
@@ -26,10 +26,10 @@ export function pluginRecord(
     startup: { sidecar: false, memory: false, agentHarnesses: [] },
     compat: [],
     rootDir,
-    manifestPath: `${rootDir}/aurotrone.plugin.json`,
+    manifestPath: `${rootDir}/max.plugin.json`,
     manifestHash: `${pluginId}-manifest-v1`,
     source: `${rootDir}/index.js`,
-    packageName: `@aurotrone/${pluginId}`,
+    packageName: `@max/${pluginId}`,
     packageVersion: "1.0.0",
     installRecordHash: `${pluginId}-install-v1`,
     packageJson: { path: `${rootDir}/package.json`, hash: `${pluginId}-package-v1` },
@@ -47,7 +47,7 @@ export const codexRuntimeArtifactAuth = {
   runtimeArtifactId: "codex-app-server",
 } as const;
 
-export function config(model = "openai/gpt-5.5@openai:verified"): AurotroneConfig {
+export function config(model = "openai/gpt-5.5@openai:verified"): MaxConfig {
   return {
     agents: { defaults: { model } },
     auth: {

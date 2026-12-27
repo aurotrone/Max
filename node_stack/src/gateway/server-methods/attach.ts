@@ -1,6 +1,6 @@
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
 import { readResolvedSessionEntryInWorker } from "../../config/sessions/session-accessor.entry.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
@@ -63,7 +63,7 @@ export const attachHandlers: GatewayRequestHandlers = {
       expiresAtMs: grant.expiresAtMs,
       mcpConfig: createMcpAttachGrantServerConfig(runtime.port),
       env: {
-        AUROTRONE_MCP_TOKEN: grant.token,
+        MAX_MCP_TOKEN: grant.token,
       },
     });
   },

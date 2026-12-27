@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { formatErrorMessage } from "../infra/errors.js";
 import { captureCurrentPluginBackgroundRunner } from "../plugins/plugin-instance-invocation.js";
 import type { PluginRuntime, RuntimeLogger } from "../plugins/runtime/types.js";
@@ -10,7 +10,7 @@ import type { MeetingRealtimeAudioFormat } from "./realtime-audio-format.js";
 import type { MeetingRealtimeAudioTransport } from "./realtime-audio-transport.js";
 
 const NODE_OUTPUT_GENERATION_CAPABILITY = Symbol.for(
-  "aurotrone.internal.meeting-node-output-generation.v1",
+  "max.internal.meeting-node-output-generation.v1",
 );
 
 export function createNodeMeetingRealtimeAudioTransport(params: {

@@ -1,12 +1,12 @@
 import {
   buildOpenAICompatibleLiveModels,
   type LiveModelRowProjection,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+} from "max/plugin-sdk/string-coerce-runtime";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 type ClaudeListedCapabilities = {
   adaptiveThinking: boolean;

@@ -1,17 +1,17 @@
 ---
-summary: "How Aurotrone builds prompt context and reports token usage + costs"
+summary: "How Max builds prompt context and reports token usage + costs"
 read_when:
   - Explaining token usage, costs, or context windows
   - Debugging context growth or compaction behavior
 title: "Token use and costs"
 ---
 
-Aurotrone tracks **tokens**, not characters. Tokens are model-specific, but most
+Max tracks **tokens**, not characters. Tokens are model-specific, but most
 OpenAI-style models average ~4 characters per token for English text.
 
 ## How the system prompt is built
 
-Aurotrone assembles its own system prompt on every run. It includes:
+Max assembles its own system prompt on every run. It includes:
 
 - Tool list + short descriptions
 - Skills list (metadata only; instructions load on demand with `read`). Native
@@ -33,7 +33,7 @@ Aurotrone assembles its own system prompt on every run. It includes:
     the active workspace differs from the agent memory workspace, `MEMORY.md`
     falls back to the normal bounded turn-context path.
   - Lowercase root `memory.md` is never injected. It is legacy repair input
-    for `aurotrone doctor --fix`, which migrates it into `MEMORY.md`.
+    for `max doctor --fix`, which migrates it into `MEMORY.md`.
   - `memory/*.md` daily files are not part of the normal bootstrap prompt;
     they stay on-demand via memory tools on ordinary turns. Reset/startup
     model runs can prepend a one-shot startup-context block with recent
@@ -74,7 +74,7 @@ These are bounded runtime excerpts and injected runtime-owned blocks,
 separate from bootstrap limits, startup-context limits, and skills prompt
 limits.
 
-Aurotrone derives the live tool-result cap from the effective model context
+Max derives the live tool-result cap from the effective model context
 window: `16000` chars below
 100K tokens, `32000` chars at 100K+ tokens, `64000` chars at 200K+ tokens.
 The runtime context-share guard also caps a single tool result at 30% of the
@@ -87,13 +87,13 @@ tokens) per code point. This does not change provider-reported token usage.
 
 Large provider windows are not enabled automatically when they materially
 change cost or latency. For example, direct OpenAI GPT-5.5 and GPT-5.6 models
-publish a `1050000` token total window, but Aurotrone defaults their active
+publish a `1050000` token total window, but Max defaults their active
 runtime budget to `272000` tokens. The opt-in `922000` input budget reserves the
 full `128000` output allowance, and OpenAI applies higher long-context pricing
 to the entire request once input exceeds `272000` tokens. See
 [OpenAI context window defaults](/providers/openai/setup#context-window-defaults-and-long-context-opt-in).
 
-For images, Aurotrone downscales transcript/tool image payloads before
+For images, Max downscales transcript/tool image payloads before
 provider calls. Tune with `agents.defaults.imageMaxDimensionPx` (default:
 `1200`):
 
@@ -119,7 +119,7 @@ In chat:
   - `/usage full` shows compact model/context/cost details. Cost comes from a
     recorded amount or usage metadata with local pricing for the active model.
     Custom `messages.usageTemplate` layouts can include token/cache fields.
-- `/usage cost` -> local cost summary from Aurotrone session logs.
+- `/usage cost` -> local cost summary from Max session logs.
 
 Other surfaces:
 
@@ -130,7 +130,7 @@ Other surfaces:
   count. This counter excludes input tokens and is separate from the composer
   context-window meter and persisted billing summaries.
 - **TUI/Web TUI:** `/status` and `/usage` are supported.
-- **CLI:** `aurotrone status --usage` and `aurotrone channels list` show
+- **CLI:** `max status --usage` and `max channels list` show
   normalized provider quota windows (`X% left`, not per-response costs).
   Usage-window providers, checked against 2026.9.3: Claude (Anthropic),
   AuroRouter, Copilot (GitHub), DeepSeek, MiniMax, OpenAI, OpenRouter, Venice,
@@ -159,7 +159,7 @@ transcript totals can win when stored totals are missing or smaller.
 
 Usage auth for provider quota windows comes from provider-specific hooks
 first; if a provider has no hook (or the hook does not resolve a token),
-Aurotrone falls back to matching OAuth/API-key credentials from auth
+Max falls back to matching OAuth/API-key credentials from auth
 profiles, env, or config.
 
 Assistant transcript entries persist the same normalized usage shape,
@@ -175,7 +175,7 @@ them for the interrupted response. Usage cost summaries retain known amounts
 from completed responses and label the aggregate incomplete. A provider-reported
 terminal zero remains a measured zero; an initialized zero is not a measurement.
 
-Aurotrone keeps provider usage accounting separate from the current context
+Max keeps provider usage accounting separate from the current context
 snapshot. Provider `usage.total` can include cached input, output, and
 multiple tool-loop model calls, so it is useful for cost and telemetry but
 can overstate the live context window. Context displays and diagnostics use
@@ -260,7 +260,7 @@ use this fallback. Priority and flex billing can differ from the base estimate.
 
 ## Cache TTL and pruning impact
 
-Provider prompt caching only applies within the cache TTL window. Aurotrone
+Provider prompt caching only applies within the cache TTL window. Max
 can optionally run **cache-ttl pruning**: it prunes the session once the
 cache TTL has expired, then resets the cache window so subsequent requests
 re-use the freshly cached context instead of re-caching the full history.
@@ -299,7 +299,7 @@ agents:
 ```
 
 For an existing automation that performs useful checks in the same persistent
-session, `aurotrone automations edit <job-id> --every 55m` keeps its nominal
+session, `max automations edit <job-id> --every 55m` keeps its nominal
 cadence inside the one-hour window. An isolated job does not warm another
 conversation’s history. Quiet hours and busy deferrals can delay a check, and
 every turn costs tokens; compare total usage rather than assuming a cache hit.
@@ -329,7 +329,7 @@ unchanged.
 
 ### Anthropic 1M context
 
-Aurotrone sizes GA-capable Claude 4.x models such as Opus 4.8, Opus 4.7, Opus
+Max sizes GA-capable Claude 4.x models such as Opus 4.8, Opus 4.7, Opus
 4.6, and Sonnet 4.6 with Anthropic's 1M context window. You do not need
 `params.context1m: true` for those models.
 
@@ -341,7 +341,7 @@ agents:
         alias: opus
 ```
 
-Older configs can keep `context1m: true`, but Aurotrone no longer sends
+Older configs can keep `context1m: true`, but Max no longer sends
 Anthropic's retired `context-1m-2025-08-07` beta header for this setting and
 does not expand unsupported older Claude models to 1M.
 
@@ -349,7 +349,7 @@ Requirement: the credential must be eligible for long-context usage. If not,
 Anthropic responds with a provider-side rate limit error for that request.
 
 If you authenticate Anthropic with OAuth/subscription tokens
-(`sk-ant-oat-*`), Aurotrone preserves the OAuth-required Anthropic beta
+(`sk-ant-oat-*`), Max preserves the OAuth-required Anthropic beta
 headers while stripping the retired `context-1m-*` beta if it remains in
 older config.
 

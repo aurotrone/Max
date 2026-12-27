@@ -2,9 +2,9 @@ import fs from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/max-state-db-async-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { createOnlineReadOnlyBackup } from "./sqlite-readonly-location.js";
 import { interruptedRunFixture } from "./update-run-fixture.test-support.js";
 import type { InterruptedUpdateGatewayObservation } from "./update-run-interruption-health.js";
@@ -19,7 +19,7 @@ vi.mock("./update-run-interruption-health.js", () => ({
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     health.observe.mockReset();
     cleanup();
   }),
@@ -28,7 +28,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 it.each([false, true])(
   "retains its selected database through health observation (replace=%s)",
   async (replace) => {
-    const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("interrupted-update-source-") } };
+    const options = { env: { MAX_STATE_DIR: tempDirs.make("interrupted-update-source-") } };
     const candidate = { version: "2026.9.4", buildId: "source-custody-candidate" };
     const run = interruptedRunFixture(options, candidate, true);
     const before = await run.readAsync();
@@ -61,8 +61,8 @@ it.each([false, true])(
     await entered.promise;
     try {
       if (replace) {
-        const pathname = resolveAurotroneStateSqlitePath(options.env);
-        await closeAurotroneStateDatabaseAsync();
+        const pathname = resolveMaxStateSqlitePath(options.env);
+        await closeMaxStateDatabaseAsync();
         const snapshot = await createOnlineReadOnlyBackup(
           pathname,
           tempDirs.make("update-source-snapshot-"),

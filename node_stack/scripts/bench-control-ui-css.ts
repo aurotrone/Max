@@ -71,7 +71,7 @@ const base = path.resolve(values["bundle-dir"]);
 const head = values["compare-bundle-dir"] ? path.resolve(values["compare-bundle-dir"]) : undefined;
 async function buildInfo(directory: string) {
   const html = await readFile(path.join(directory, "index.html"), "utf8");
-  const raw = html.match(/globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su)?.[1];
+  const raw = html.match(/globalThis\.MAX_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su)?.[1];
   if (!raw) {
     throw new Error(`Missing build identity in ${directory}`);
   }
@@ -254,7 +254,7 @@ try {
             }
             let previousReady = false;
             const check = () => {
-              const snapshot = window.aurotroneControlUi?.snapshot();
+              const snapshot = window.maxControlUi?.snapshot();
               const expectedRoute =
                 route === "new" ? "new-session" : route === "settings" ? "appearance" : route;
               const selector =
@@ -448,7 +448,7 @@ try {
             }),
           );
           if (pair === 0 && cell.cpuRate === cpuRates[0]) {
-            await page.locator("aurotrone-app").screenshot({
+            await page.locator("max-app").screenshot({
               path: path.join(output, `${id}.png`),
               animations: "disabled",
             });

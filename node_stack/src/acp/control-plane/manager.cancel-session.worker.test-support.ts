@@ -1,14 +1,14 @@
-import type { AcpRuntime } from "@aurotrone/acp-core/runtime/types";
+import type { AcpRuntime } from "@max/acp-core/runtime/types";
 import { vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { registerAcpRuntimeBackend, unregisterAcpRuntimeBackend } from "../runtime/registry.js";
 import { upsertAcpSessionMeta } from "../runtime/session-meta.js";
 import { AcpSessionManager } from "./manager.core.js";
@@ -30,17 +30,17 @@ function createRuntime(sessionKey: string) {
 }
 
 type Fixture = ReturnType<typeof createRuntime> & {
-  state: AurotroneTestState;
+  state: MaxTestState;
   manager: AcpSessionManager;
-  target: { cfg: AurotroneConfig; agentId: string; sessionKey: string };
+  target: { cfg: MaxConfig; agentId: string; sessionKey: string };
 };
 
 export async function withAcpCancellationFixture(
   run: (fixture: Fixture) => Promise<void>,
   options: { metadata?: "global" | "inline"; sessionKey?: string } = {},
 ) {
-  await withAurotroneTestState({ label: "acp-cancel-worker" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({ label: "acp-cancel-worker" }, async (state) => {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries: { main: {} } },
       acp: { enabled: true, backend: "cancellation-proof", dispatch: { enabled: true } },
     };
@@ -67,7 +67,7 @@ export async function withAcpCancellationFixture(
       ...(inlineMeta ? { acp: meta } : {}),
     });
     if (inlineMeta) {
-      openAurotroneStateDatabase({ env: state.env });
+      openMaxStateDatabase({ env: state.env });
     } else {
       await upsertAcpSessionMeta({ ...target, skipMaintenance: true, mutate: () => meta });
     }
@@ -84,7 +84,7 @@ export async function withAcpCancellationFixture(
 }
 
 export function readDurableAcpSignals(fixture: Fixture, runId: string) {
-  return openAurotroneStateDatabase({ env: fixture.state.env })
+  return openMaxStateDatabase({ env: fixture.state.env })
     .db.prepare("SELECT kind, payload_json FROM session_state_events WHERE run_id = ?")
     .all(runId);
 }

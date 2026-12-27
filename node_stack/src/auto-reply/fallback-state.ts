@@ -1,6 +1,6 @@
-import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateWithMarker } from "@aurotrone/normalization-core/utf16-slice";
+import { buildModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateWithMarker } from "@max/normalization-core/utf16-slice";
 import {
   isProviderRefusalFallbackAttempt,
   PROVIDER_REFUSAL_FAILOVER_LABEL,
@@ -8,7 +8,7 @@ import {
 import { areRuntimeModelRefsEquivalent } from "../agents/model-runtime-aliases.js";
 import { isSyntheticSourceReplyTurn } from "../agents/reply-completion.js";
 import { normalizeChatType } from "../channels/chat-type.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatRawAssistantErrorForUi } from "../shared/assistant-error-format.js";
 import { isProviderErrorDetailsEnabled } from "../shared/provider-run-failure-presentation.js";
 import type { FallbackNoticeState } from "../status/fallback-notice-state.js";
@@ -18,7 +18,7 @@ import type {
 } from "./reply/agent-runner-execution.types.js";
 
 export function resolveFallbackNoticeAudience(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   { followupRun, sessionCtx }: Pick<ReplyAgentTurnContext, "followupRun" | "sessionCtx">,
 ) {
   const chatType = normalizeChatType(sessionCtx.ChatType);
@@ -125,7 +125,7 @@ export function buildFallbackNotice(params: {
   activeProvider: string;
   activeModel: string;
   attempts: RuntimeFallbackAttempt[];
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   includeErrorDetails?: boolean;
 }): string | null {
   const selected = buildModelCatalogRef(params.selectedProvider, params.selectedModel);
@@ -140,7 +140,7 @@ export function buildFallbackNotice(params: {
 export function buildProviderPolicyRetryNotice(params: {
   provider: string;
   model: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
 }): string {
   const target = buildModelCatalogRef(params.provider, params.model);
   const label = areRuntimeModelRefsEquivalent(target, "openai/gpt-daybreak-blue-latest", {

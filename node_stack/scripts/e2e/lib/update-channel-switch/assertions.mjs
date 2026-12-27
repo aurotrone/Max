@@ -160,7 +160,7 @@ function prepareGitFixture(root, pnpmPin) {
     packageJson.pnpm = pnpmConfig;
   }
   const fixtureUiBuildSource = `const fs=require("node:fs");fs.mkdirSync("dist/control-ui",{recursive:true});fs.writeFileSync("dist/control-ui/index.html",${JSON.stringify(controlUiHtml)})`;
-  const fixtureBuildPath = path.join(root, ".aurotrone-fixture", "build.mjs");
+  const fixtureBuildPath = path.join(root, ".max-fixture", "build.mjs");
   const modules = fs.readdirSync(path.join(root, "dist"));
   if (
     ["check-release", "gateway-trial"].every((name) =>
@@ -174,7 +174,7 @@ function prepareGitFixture(root, pnpmPin) {
   fs.copyFileSync(new URL("./build.mjs", import.meta.url), fixtureBuildPath);
   fs.copyFileSync(
     path.join(root, "dist", "build-info.json"),
-    path.join(root, ".aurotrone-fixture", "build-info.json"),
+    path.join(root, ".max-fixture", "build-info.json"),
   );
   fs.appendFileSync(
     path.join(root, ".gitignore"),
@@ -182,7 +182,7 @@ function prepareGitFixture(root, pnpmPin) {
   );
   packageJson.scripts = {
     ...packageJson.scripts,
-    build: "node .aurotrone-fixture/build.mjs",
+    build: "node .max-fixture/build.mjs",
     lint: 'node -e "console.log(\\"fixture lint skipped\\")"',
     "ui:build": `node -e ${JSON.stringify(fixtureUiBuildSource)}`,
   };
@@ -222,7 +222,7 @@ async function assertActivatedUpdate(kind, expectedTarget) {
   let run;
   do {
     const status = JSON.parse(
-      execFileSync("aurotrone", ["update", "status", "--json"], {
+      execFileSync("max", ["update", "status", "--json"], {
         encoding: "utf8",
         timeout: 30_000,
       }),
@@ -248,7 +248,7 @@ function assertRuntimeStagingClean(root) {
     const directory = pending.pop();
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
       const fullPath = path.join(directory, entry.name);
-      if (/\.aurotrone-update-.*\.tmp$/u.test(entry.name)) {
+      if (/\.max-update-.*\.tmp$/u.test(entry.name)) {
         leftovers.push(path.relative(root, fullPath));
       } else if (entry.isDirectory() && entry.name !== ".git") {
         pending.push(fullPath);
@@ -297,7 +297,7 @@ function assertDirtyUpdate(root, expectedHead, mode) {
 }
 
 function assertConfigChannel(channel) {
-  const config = readJson(path.join(process.env.HOME, ".aurotrone", "aurotrone.json"));
+  const config = readJson(path.join(process.env.HOME, ".max", "max.json"));
   if (config.update?.channel === channel) {
     return;
   }
@@ -364,7 +364,7 @@ function assertInstalledVersion(root, expectedVersion) {
   const manifest = readJson(path.join(root, "package.json"));
   if (manifest.version !== expectedVersion) {
     throw new Error(
-      `expected installed aurotrone ${expectedVersion}, got ${String(manifest.version)}`,
+      `expected installed max ${expectedVersion}, got ${String(manifest.version)}`,
     );
   }
 }
@@ -380,7 +380,7 @@ function assertDirtyExit(statusRaw) {
 const commands = {
   "read-source-pnpm-pin": readSourcePnpmPin,
   "prepare-git-fixture": prepareGitFixture,
-  "write-control-ui": (root = "/tmp/aurotrone-git") => writeControlUi(root),
+  "write-control-ui": (root = "/tmp/max-git") => writeControlUi(root),
   "assert-update": assertUpdate,
   "assert-activated-update": assertActivatedUpdate,
   "assert-main-refusal": assertMainRefusal,

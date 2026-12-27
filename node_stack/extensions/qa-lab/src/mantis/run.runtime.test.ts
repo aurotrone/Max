@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { root } from "aurotrone/plugin-sdk/security-runtime";
+import { root } from "max/plugin-sdk/security-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toRepoArtifactPath } from "../cli-paths.js";
 import { createQaEvidenceInvocation } from "../evidence-invocation.js";
@@ -73,7 +73,7 @@ describe("mantis before/after runtime", () => {
       const commands: { args: readonly string[]; command: string; stage: string }[] = [];
       const runner = vi.fn(async (command: string, args: readonly string[], execution) => {
         commands.push({ command, args, stage: execution.stage });
-        if (command !== "pnpm" || !args.includes("aurotrone")) {
+        if (command !== "pnpm" || !args.includes("max")) {
           return mockMantisSetupCommand(command, args, execution);
         }
         const repoRootArg = requireArgAfter(args, "--repo-root");
@@ -161,7 +161,7 @@ describe("mantis before/after runtime", () => {
         expect(commands[offset + 1]?.args.slice(0, 4)).toEqual([
           "--dir",
           worktree,
-          "aurotrone",
+          "max",
           "qa",
         ]);
         expect(commands[offset + 2]).toMatchObject({
@@ -202,7 +202,7 @@ describe("mantis before/after runtime", () => {
 
   it("supports the Discord thread filePath attachment Mantis scenario", async () => {
     const runner = vi.fn(async (command: string, args: readonly string[], execution) => {
-      if (command !== "pnpm" || !args.includes("aurotrone")) {
+      if (command !== "pnpm" || !args.includes("max")) {
         return mockMantisSetupCommand(command, args, execution);
       }
       const repoRootArg = requireArgAfter(args, "--repo-root");
@@ -269,7 +269,7 @@ describe("mantis before/after runtime", () => {
     const executions: { stage: string; timeoutMs: number }[] = [];
     const runner = vi.fn(async (command: string, args: readonly string[], execution) => {
       executions.push({ stage: execution.stage, timeoutMs: execution.timeoutMs });
-      if (command === "pnpm" && args.includes("aurotrone")) {
+      if (command === "pnpm" && args.includes("max")) {
         await writeLegacyLaneSummary({ args, scenario: "discord-status-reactions-tool-only" });
         return successfulCommandResult();
       }
@@ -508,7 +508,7 @@ describe("mantis before/after runtime", () => {
     async (caseName) => {
       const scenarioId = "discord-status-reactions-tool-only";
       const runner = vi.fn(async (command: string, args: readonly string[], execution) => {
-        if (command !== "pnpm" || !args.includes("aurotrone")) {
+        if (command !== "pnpm" || !args.includes("max")) {
           return mockMantisSetupCommand(command, args, execution);
         }
         const laneRoot = requireArgAfter(args, "--repo-root");

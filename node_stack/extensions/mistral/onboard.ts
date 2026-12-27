@@ -1,7 +1,7 @@
 import {
   createDefaultModelsPresetAppliers,
   createDefaultModelsConnectionPresetAppliers,
-} from "aurotrone/plugin-sdk/provider-onboard";
+} from "max/plugin-sdk/provider-onboard";
 import {
   buildMistralModelDefinition,
   MISTRAL_BASE_URL,

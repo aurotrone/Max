@@ -48,7 +48,7 @@ describe("shared proof capture", () => {
     if (blocked) {
       writeFileSync(diagnosticParent, "not a directory");
     }
-    vi.stubEnv("AUROTRONE_UI_E2E_DIAGNOSTIC_DIR", diagnosticParent);
+    vi.stubEnv("MAX_UI_E2E_DIAGNOSTIC_DIR", diagnosticParent);
     const logs = vi.spyOn(console, "error").mockImplementation(() => {});
     return { parent, diagnosticParent, logs };
   }
@@ -74,7 +74,7 @@ describe("shared proof capture", () => {
         params: { target: "selected", index },
       }));
       const findRequests = vi.fn(() => requests);
-      vi.stubGlobal("window", { aurotroneControlUiE2eGateway: { findRequests } });
+      vi.stubGlobal("window", { maxControlUiE2eGateway: { findRequests } });
       let transferred = 0;
       let contextReset = reset;
       const page = pageFixture({
@@ -241,7 +241,7 @@ describe("shared proof capture", () => {
     "publishes $stall renderer stall evidence without page origins",
     async ({ captureStack, paused, metrics }) => {
       const { parent } = diagnosticFixture();
-      vi.stubEnv("AUROTRONE_CAPTURE_UI_PROOF", captureStack ? "1" : "0");
+      vi.stubEnv("MAX_CAPTURE_UI_PROOF", captureStack ? "1" : "0");
       const sent: string[] = [];
       let samples = 0;
       const session = Object.assign(new EventEmitter(), {
@@ -461,7 +461,7 @@ describe("shared proof capture", () => {
     async (failure, sendLabel, catalogSource, shardIndex, shardCount) => {
       const { parent, diagnosticParent, logs } = diagnosticFixture(failure === "storage");
       vi.spyOn(performance, "getEntriesByType").mockReturnValue([]);
-      vi.stubGlobal("aurotroneControlUi", {
+      vi.stubGlobal("maxControlUi", {
         snapshot: (): ReturnType<ControlUiReadiness["hook"]["snapshot"]> => ({
           generation: 7,
           booted: true,
@@ -511,18 +511,18 @@ describe("shared proof capture", () => {
       const fileText = "private-file-content";
       const dom = document.createElement("div");
       dom.innerHTML = `
-        <aurotrone-app></aurotrone-app>
+        <max-app></max-app>
         <div class="agent-chat__composer-combobox"><textarea ${storageFailed ? "disabled" : ""}>${storageFailed ? "" : "private-draft"}</textarea></div>
         <button class="chat-send-btn--send" aria-label="${sendLabel}" aria-busy="${storageFailed}" ${sendDisabled ? "disabled" : ""}></button>
         <div class="agent-chat__input"><button class="chat-send-btn--stop" aria-label="private-stop">private-stop-text</button></div>
-        <aurotrone-tooltip open content="private-open-tooltip">private-open-content</aurotrone-tooltip>
-        <aurotrone-tooltip content="private-closed-tooltip">private-closed-content</aurotrone-tooltip>
+        <max-tooltip open content="private-open-tooltip">private-open-content</max-tooltip>
+        <max-tooltip content="private-closed-tooltip">private-closed-content</max-tooltip>
         <div class="model-providers__head"><span class="settings-status">${badgeText}</span></div>
-        <aurotrone-agents-page>${screenshotFailed ? "" : `<textarea class="agent-file-textarea" ${storageFailed ? "disabled" : ""}>${fileText}</textarea>`}</aurotrone-agents-page>
-        <aurotrone-canvas-widget-view doc-id="private-document"><div class="skeleton">private-widget-content</div></aurotrone-canvas-widget-view>
-        <aurotrone-canvas-widget-view doc-id="private-document"><div role="alert">private-widget-content</div></aurotrone-canvas-widget-view>
-        <aurotrone-canvas-widget-view doc-id="private-document"><iframe class="chat-tool-card__preview-frame" title="private-widget-title">private-widget-content</iframe></aurotrone-canvas-widget-view>`;
-      Object.assign(dom.querySelector("aurotrone-agents-page")!, {
+        <max-agents-page>${screenshotFailed ? "" : `<textarea class="agent-file-textarea" ${storageFailed ? "disabled" : ""}>${fileText}</textarea>`}</max-agents-page>
+        <max-canvas-widget-view doc-id="private-document"><div class="skeleton">private-widget-content</div></max-canvas-widget-view>
+        <max-canvas-widget-view doc-id="private-document"><div role="alert">private-widget-content</div></max-canvas-widget-view>
+        <max-canvas-widget-view doc-id="private-document"><iframe class="chat-tool-card__preview-frame" title="private-widget-title">private-widget-content</iframe></max-canvas-widget-view>`;
+      Object.assign(dom.querySelector("max-agents-page")!, {
         agentsSelectedId: "private-agent",
         agentsPanel: "files",
         agentFileActive: failure === "none" ? "AGENTS.md" : "private-file",
@@ -531,7 +531,7 @@ describe("shared proof capture", () => {
       });
       document.body.append(...dom.childNodes);
       const stop = document.querySelector<HTMLButtonElement>(".chat-send-btn--stop")!;
-      Object.assign(document.querySelector("aurotrone-tooltip[open]")!, { anchor: stop });
+      Object.assign(document.querySelector("max-tooltip[open]")!, { anchor: stop });
       stop.focus();
       await vi.runOnlyPendingTimersAsync();
       const snapshot =
@@ -742,8 +742,8 @@ describe("shared proof capture", () => {
 
   it("keeps shared capture disabled until its gate is enabled and uses the supplied owner", async () => {
     const parent = tempDirs.make("control-ui-proof-capture-");
-    vi.stubEnv("AUROTRONE_UI_E2E_ARTIFACT_DIR", parent);
-    vi.stubEnv("AUROTRONE_CAPTURE_UI_PROOF", "0");
+    vi.stubEnv("MAX_UI_E2E_ARTIFACT_DIR", parent);
+    vi.stubEnv("MAX_CAPTURE_UI_PROOF", "0");
     let directory: string | undefined;
     const owner = {
       get artifactDir() {
@@ -764,7 +764,7 @@ describe("shared proof capture", () => {
     expect(screenshot).not.toHaveBeenCalled();
     expect(video).not.toHaveBeenCalled();
 
-    vi.stubEnv("AUROTRONE_CAPTURE_UI_PROOF", "1");
+    vi.stubEnv("MAX_CAPTURE_UI_PROOF", "1");
     await captureSidebarUiProof(owner, page, "state.png");
     expect(readFileSync(path.join(owner.artifactDir, "state.png"), "utf8")).toBe("sidebar-proof");
   });
@@ -833,8 +833,8 @@ describe("waitForControlUiRoute", () => {
           throw cause;
         }
         expect(predicate(target)).toBe(false);
-        const app = document.createElement("aurotrone-app");
-        vi.stubGlobal("aurotroneControlUi", {
+        const app = document.createElement("max-app");
+        vi.stubGlobal("maxControlUi", {
           snapshot: () => ({
             routeReady: true,
             route: {

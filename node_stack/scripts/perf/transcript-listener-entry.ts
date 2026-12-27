@@ -10,8 +10,8 @@ import { queryObjects, writeHeapSnapshot } from "node:v8";
 import { transformSync } from "esbuild";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const baseline = process.env.AUROTRONE_LISTENER_BASELINE;
-const surge = process.env.AUROTRONE_LISTENER_SURGE === "1";
+const baseline = process.env.MAX_LISTENER_BASELINE;
+const surge = process.env.MAX_LISTENER_SURGE === "1";
 const surgeOwnerPaths = [
   "src/gateway/session-row-presentation.ts",
   "src/gateway/session-event-projection.ts",
@@ -40,9 +40,9 @@ const surgeOwners = new Map(
     : [],
 );
 if (surge && baseline) {
-  assert.match(process.env.AUROTRONE_LISTENER_BASELINE_REVISION ?? "", /^[a-f0-9]{40}$/);
+  assert.match(process.env.MAX_LISTENER_BASELINE_REVISION ?? "", /^[a-f0-9]{40}$/);
 }
-const failEvery = Number(process.env.AUROTRONE_LISTENER_FAIL_EVERY ?? 0);
+const failEvery = Number(process.env.MAX_LISTENER_FAIL_EVERY ?? 0);
 let cleanups = 0;
 Object.assign(globalThis, {
   transcriptListenerFailCleanup: () => failEvery > 0 && ++cleanups % failEvery === 0,
@@ -127,20 +127,20 @@ if (surge) {
       );
       const source = {
         sourceHead,
-        baselineRevision: process.env.AUROTRONE_LISTENER_BASELINE_REVISION || undefined,
+        baselineRevision: process.env.MAX_LISTENER_BASELINE_REVISION || undefined,
         owners: [...surgeOwners.values()],
       };
       let result: Record<string, unknown> = { work, source };
       if (message.action === "start") {
         assert(!measuring, "Surge measurement already started");
-        if (process.env.AUROTRONE_LISTENER_ALLOCATIONS === "1") {
+        if (process.env.MAX_LISTENER_ALLOCATIONS === "1") {
           await profiler.post("HeapProfiler.startSampling", {
             samplingInterval: 32768,
             includeObjectsCollectedByMajorGC: true,
             includeObjectsCollectedByMinorGC: true,
           });
         }
-        if (process.env.AUROTRONE_LISTENER_PROFILE) {
+        if (process.env.MAX_LISTENER_PROFILE) {
           await profiler.post("Profiler.enable");
           await profiler.post("Profiler.start");
         }
@@ -172,18 +172,18 @@ if (surge) {
           stalls250Ms: stalls,
           memory: process.memoryUsage(),
         };
-        if (process.env.AUROTRONE_LISTENER_ALLOCATIONS === "1") {
+        if (process.env.MAX_LISTENER_ALLOCATIONS === "1") {
           const { profile } = await profiler.post("HeapProfiler.stopSampling");
           const sum = (node: typeof profile.head): number =>
             node.selfSize + node.children.reduce((total, child) => total + sum(child), 0);
           result.allocationBytes = sum(profile.head);
         }
-        if (process.env.AUROTRONE_LISTENER_PROFILE) {
+        if (process.env.MAX_LISTENER_PROFILE) {
           const { profile } = await profiler.post("Profiler.stop");
-          writeFileSync(process.env.AUROTRONE_LISTENER_PROFILE, JSON.stringify(profile));
+          writeFileSync(process.env.MAX_LISTENER_PROFILE, JSON.stringify(profile));
         }
       } else if (message.action === "block" || message.action === "drain") {
-        assert(process.env.AUROTRONE_LISTENER_SURGE_STALL_CONTROLS === "1" && measuring);
+        assert(process.env.MAX_LISTENER_SURGE_STALL_CONTROLS === "1" && measuring);
         const controlStartedAt = performance.now();
         const controlEndAt = controlStartedAt + 1250;
         let continuations = 0;
@@ -243,7 +243,7 @@ process.on("message", (message: unknown) => {
     global.gc();
     const listeners = Reflect.get(
       globalThis,
-      Symbol.for("aurotrone.internalSessionTranscriptListeners"),
+      Symbol.for("max.internalSessionTranscriptListeners"),
     ) as Set<unknown> | undefined;
     const result = {
       id: message.id,
@@ -261,7 +261,7 @@ process.on("message", (message: unknown) => {
     if ("snapshot" in message && typeof message.snapshot === "string") {
       writeHeapSnapshot(message.snapshot);
     }
-    if (process.env.AUROTRONE_LISTENER_ALLOCATIONS === "1") {
+    if (process.env.MAX_LISTENER_ALLOCATIONS === "1") {
       await profiler.post("HeapProfiler.startSampling", {
         samplingInterval: 32768,
         includeObjectsCollectedByMajorGC: true,

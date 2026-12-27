@@ -1,8 +1,8 @@
 import {
   resolveRuntimeHandleIdentifiersFromIdentity,
   resolveSessionIdentityFromMeta,
-} from "@aurotrone/acp-core/runtime/session-identity";
-import type { AcpRuntime, AcpRuntimeHandle } from "@aurotrone/acp-core/runtime/types";
+} from "@max/acp-core/runtime/session-identity";
+import type { AcpRuntime, AcpRuntimeHandle } from "@max/acp-core/runtime/types";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
 import { AcpRuntimeError } from "../runtime/errors.js";

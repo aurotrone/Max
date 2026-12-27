@@ -1,13 +1,13 @@
 {
-  "name": "@aurotrone/mcp-events",
+  "name": "@max/mcp-events",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone MCP Events webhook source for event-driven automations",
+  "description": "Max MCP Events webhook source for event-driven automations",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

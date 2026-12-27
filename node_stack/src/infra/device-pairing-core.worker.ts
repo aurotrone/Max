@@ -14,23 +14,23 @@ import {
   redeemDevicePairingJoinCodeInWorker,
 } from "./device-pairing-join-code.worker.js";
 import {
-  approveAurotroneIdNodeInWorker,
-  consumeAurotroneIdNodePairingInWorker,
-  removeAurotroneIdNodePairingsInWorker,
-  setAurotroneIdMemberOperatorGrantInWorker,
-} from "./device-pairing-aurotrone-id.worker.js";
+  approveMaxIdNodeInWorker,
+  consumeMaxIdNodePairingInWorker,
+  removeMaxIdNodePairingsInWorker,
+  setMaxIdMemberOperatorGrantInWorker,
+} from "./device-pairing-max-id.worker.js";
 import * as tokens from "./device-pairing-tokens.kernel.js";
 
 export const devicePairingOperations = {
-  "devicePairing.approveAurotroneIdNode": devicePairingMutation(
-    (input: Parameters<typeof approveAurotroneIdNodeInWorker>[1], { database }) =>
-      approveAurotroneIdNodeInWorker(database.db, input),
+  "devicePairing.approveMaxIdNode": devicePairingMutation(
+    (input: Parameters<typeof approveMaxIdNodeInWorker>[1], { database }) =>
+      approveMaxIdNodeInWorker(database.db, input),
   ),
-  "devicePairing.removeAurotroneIdNodes": devicePairingMutation(
-    removeAurotroneIdNodePairingsInWorker,
+  "devicePairing.removeMaxIdNodes": devicePairingMutation(
+    removeMaxIdNodePairingsInWorker,
   ),
-  "devicePairing.setAurotroneIdMemberGrant": devicePairingMutation(
-    setAurotroneIdMemberOperatorGrantInWorker,
+  "devicePairing.setMaxIdMemberGrant": devicePairingMutation(
+    setMaxIdMemberOperatorGrantInWorker,
   ),
   "devicePairing.registerJoinCode": devicePairingMutation(
     (input: Parameters<typeof registerDevicePairingJoinCodeInWorker>[1], { database }) =>
@@ -145,7 +145,7 @@ export const devicePairingOperations = {
     (input: Parameters<typeof tokens.ensureDeviceTokenInWorker>[0], { database }) => {
       const token = tokens.ensureDeviceTokenInWorker(input);
       if (token?.role === "node" && token.approval) {
-        consumeAurotroneIdNodePairingInWorker(database.db, token.approval);
+        consumeMaxIdNodePairingInWorker(database.db, token.approval);
       }
       return token;
     },

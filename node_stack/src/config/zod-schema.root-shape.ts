@@ -1,5 +1,5 @@
 import path from "node:path";
-import { normalizeStringifiedOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeStringifiedOptionalString } from "@max/normalization-core/string-coerce";
 import { z } from "zod";
 import { UI_PREFERENCE_DEFAULTS } from "../../packages/gateway-protocol/src/schema/ui-appearance-preferences.js";
 import { parseDurationMs } from "../cli/parse-duration.js";
@@ -61,7 +61,7 @@ const browserProfilesSchema = z.util.cached(() =>
           mcpArgs: z.array(z.string()).optional(),
           driver: z
             .union([
-              z.literal("aurotrone"),
+              z.literal("max"),
                       z.literal("existing-session"),
               z.literal("extension"),
             ])
@@ -104,14 +104,14 @@ const browserProfilesSchema = z.util.cached(() =>
             ctx.addIssue({
               code: "custom",
               path: ["attachOnly"],
-              message: `${label} requires attachOnly: true; Aurotrone does not launch it`,
+              message: `${label} requires attachOnly: true; Max does not launch it`,
             });
           }
-          if (value.driver !== undefined && value.driver !== "aurotrone") {
+          if (value.driver !== undefined && value.driver !== "max") {
             ctx.addIssue({
               code: "custom",
               path: ["driver"],
-              message: `${label} requires the default "aurotrone" CDP driver`,
+              message: `${label} requires the default "max" CDP driver`,
             });
           }
           for (const key of [
@@ -155,7 +155,7 @@ const CronScopedDefaultsSchema = z.strictObject({
   failureAlert: CronFailureAlertRouteSchema.optional(),
 });
 
-export const AurotroneSchemaShape = {
+export const MaxSchemaShape = {
   $schema: z.string().optional(),
   meta: z
     .strictObject({

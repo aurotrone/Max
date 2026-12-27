@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import type { HealthFinding, HealthRepairEffect } from "../../../flows/health-checks.js";
 import { resolvePluginInstallSources } from "../../../plugins/install-channel-specs.js";
@@ -52,7 +52,7 @@ function recordedInstallIdentity(record: PluginInstallRecord | undefined) {
 }
 
 export async function detectConfiguredPluginInstallHealthIssues(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<ConfiguredPluginInstallHealthIssue[]> {
   const env = params.env ?? process.env;
@@ -179,24 +179,24 @@ const CONFIGURED_PLUGIN_INSTALL_ISSUE_DETAILS = {
     action: "would-repair-configured-plugin-install",
   },
   "stale-version-bound-runtime": {
-    message: "is older than this Aurotrone version.",
-    fixHint: "Run `aurotrone doctor --fix` to refresh the configured runtime plugin.",
+    message: "is older than this Max version.",
+    fixHint: "Run `max doctor --fix` to refresh the configured runtime plugin.",
     action: "would-refresh-configured-runtime-plugin",
   },
   "source-checkout-copy": {
     message:
-      "still uses a copy from an Aurotrone source checkout that this install does not bundle.",
+      "still uses a copy from an Max source checkout that this install does not bundle.",
     fixHint: null,
     action: "would-reinstall-configured-plugin",
   },
   "stale-channel-config-descriptor": {
     message: "has stale channel config metadata.",
-    fixHint: "Run `aurotrone doctor --fix` to repair the configured plugin install metadata.",
+    fixHint: "Run `max doctor --fix` to repair the configured plugin install metadata.",
     action: "would-repair-configured-plugin-install",
   },
   "deferred-package-manager-repair": {
     message: "package repair is deferred until the package update finishes.",
-    fixHint: "Rerun `aurotrone doctor --fix` after the package update completes.",
+    fixHint: "Rerun `max doctor --fix` after the package update completes.",
     action: "would-defer-configured-plugin-install-repair",
   },
 } as const;
@@ -222,11 +222,11 @@ export function configuredPluginInstallIssueToHealthFinding(
     ...("installPath" in issue && issue.installPath ? { path: issue.installPath } : {}),
     fixHint:
       issue.kind === "missing-install-record"
-        ? `Run \`aurotrone doctor --fix\` to install ${issue.installSpec}.`
+        ? `Run \`max doctor --fix\` to install ${issue.installSpec}.`
         : (detail.fixHint ??
           (installSpec
-            ? `Run \`aurotrone plugins install ${installTarget} --force\` to reinstall the configured plugin package.`
-            : "Run `aurotrone doctor --fix` to repair the configured plugin install. An exact reinstall command is unavailable because the install record has no package spec.")),
+            ? `Run \`max plugins install ${installTarget} --force\` to reinstall the configured plugin package.`
+            : "Run `max doctor --fix` to repair the configured plugin install. An exact reinstall command is unavailable because the install record has no package spec.")),
   };
 }
 

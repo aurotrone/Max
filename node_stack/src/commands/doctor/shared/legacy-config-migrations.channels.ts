@@ -74,13 +74,13 @@ export const LEGACY_CONFIG_MIGRATIONS_CHANNELS: LegacyConfigMigrationSpec[] = [
       {
         path: ["session", "threadBindings"],
         message:
-          'session.threadBindings.spawnSubagentSessions/spawnAcpSessions were replaced by session.threadBindings.spawnSessions. Run "aurotrone doctor --fix".',
+          'session.threadBindings.spawnSubagentSessions/spawnAcpSessions were replaced by session.threadBindings.spawnSessions. Run "max doctor --fix".',
         match: hasLegacyThreadBindingSpawnSplit,
       },
       {
         path: ["channels"],
         message:
-          'channels.<id>.threadBindings.spawnSubagentSessions/spawnAcpSessions were replaced by channels.<id>.threadBindings.spawnSessions. Run "aurotrone doctor --fix".',
+          'channels.<id>.threadBindings.spawnSubagentSessions/spawnAcpSessions were replaced by channels.<id>.threadBindings.spawnSessions. Run "max doctor --fix".',
         match: hasLegacyThreadBindingInAnyChannel,
       },
     ],

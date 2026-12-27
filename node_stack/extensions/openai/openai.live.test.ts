@@ -2,23 +2,23 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import OpenAI from "openai";
-import type { ResolvedTtsConfig } from "aurotrone/plugin-sdk/agent-runtime";
-import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { coerceErrorMessage as formatLiveOpenAIError } from "aurotrone/plugin-sdk/error-runtime";
+import type { ResolvedTtsConfig } from "max/plugin-sdk/agent-runtime";
+import { AuthStorage, ModelRegistry } from "max/plugin-sdk/agent-sessions";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { coerceErrorMessage as formatLiveOpenAIError } from "max/plugin-sdk/error-runtime";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   normalizeTranscriptForMatch,
   runRealtimeSttLiveTest,
-} from "aurotrone/plugin-sdk/provider-test-contracts";
+} from "max/plugin-sdk/provider-test-contracts";
 import {
   isOverloadedErrorMessage,
   isServerErrorMessage,
   isTimeoutErrorMessage,
-} from "aurotrone/plugin-sdk/test-live";
+} from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { createReferencePng as createSyntheticPng } from "../test-support/generation-live-test-helpers.js";
 import { createModelProviderConfig } from "../test-support/model-provider-config.test-support.js";
@@ -26,10 +26,10 @@ import { createSpeechDirectivePolicy } from "../test-support/speech-directive-po
 import plugin from "./index.js";
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY ?? "";
-const LIVE_MODEL_ID = process.env.AUROTRONE_LIVE_OPENAI_PLUGIN_MODEL?.trim() || "gpt-5.6-luna";
-const LIVE_IMAGE_MODEL = process.env.AUROTRONE_LIVE_OPENAI_IMAGE_MODEL?.trim() || "gpt-image-2";
-const LIVE_VISION_MODEL = process.env.AUROTRONE_LIVE_OPENAI_VISION_MODEL?.trim() || "gpt-5.4-mini";
-const liveEnabled = OPENAI_API_KEY.trim().length > 0 && process.env.AUROTRONE_LIVE_TEST === "1";
+const LIVE_MODEL_ID = process.env.MAX_LIVE_OPENAI_PLUGIN_MODEL?.trim() || "gpt-5.6-luna";
+const LIVE_IMAGE_MODEL = process.env.MAX_LIVE_OPENAI_IMAGE_MODEL?.trim() || "gpt-image-2";
+const LIVE_VISION_MODEL = process.env.MAX_LIVE_OPENAI_VISION_MODEL?.trim() || "gpt-5.4-mini";
+const liveEnabled = OPENAI_API_KEY.trim().length > 0 && process.env.MAX_LIVE_TEST === "1";
 const describeLive = liveEnabled ? describe : describe.skip;
 const EMPTY_AUTH_STORE = { version: 1, profiles: {} } as const;
 const LIVE_TTS_TIMEOUT_MS = 60_000;
@@ -83,7 +83,7 @@ function resolveLiveOpenAISkipReason(error: unknown): string | null {
   return null;
 }
 
-function createLiveConfig(): AurotroneConfig {
+function createLiveConfig(): MaxConfig {
   return createModelProviderConfig({
     openai: {
       apiKey: OPENAI_API_KEY,
@@ -212,7 +212,7 @@ describeLive("openai plugin live", () => {
     const ttsConfig = createLiveTtsConfig();
 
     const audioFile = await speechProvider.synthesize({
-      text: "Aurotrone integration test OK.",
+      text: "Max integration test OK.",
       cfg,
       providerConfig: ttsConfig.providerConfigs.openai ?? {},
       target: "audio-file",
@@ -287,7 +287,7 @@ describeLive("openai plugin live", () => {
     const speechProvider = requireRegisteredProvider(speechProviders, "openai");
     const cfg = createLiveConfig();
     const ttsConfig = createLiveTtsConfig();
-    const phrase = "Testing Aurotrone OpenAI realtime transcription integration test OK.";
+    const phrase = "Testing Max OpenAI realtime transcription integration test OK.";
 
     const telephony = await speechProvider.synthesizeTelephony?.({
       text: phrase,

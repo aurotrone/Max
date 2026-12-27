@@ -1,7 +1,7 @@
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
 
 const gatewayPrefix = (gatewayUrl: string) =>
-  `aurotrone.control.pluginRecovery.v1:${JSON.stringify(gatewayCredentialScope(gatewayUrl))}:`;
+  `max.control.pluginRecovery.v1:${JSON.stringify(gatewayCredentialScope(gatewayUrl))}:`;
 export const pluginRecoveryAccountPrefix = (gatewayUrl: string, scope: string) =>
   `${gatewayPrefix(gatewayUrl)}${JSON.stringify(scope)}:`;
 

@@ -2,32 +2,32 @@
 summary: "Meta setup, authentication, and Muse Wonder and Muse Spark model selection"
 title: "Meta"
 read_when:
-  - You want to use Meta with Aurotrone
+  - You want to use Meta with Max
   - You need the MODEL_API_KEY env var or CLI auth choice
 ---
 
 The **Meta API** uses the OpenAI-compatible **Responses API** (`POST /v1/responses`)
-for the Muse Wonder and Muse Spark reasoning models. Aurotrone provides Meta as an official external
+for the Muse Wonder and Muse Spark reasoning models. Max provides Meta as an official external
 plugin.
 
 | Property                   | Value                              |
 | -------------------------- | ---------------------------------- |
 | Provider id                | `meta`                             |
-| Plugin                     | `@aurotrone/meta-provider`          |
+| Plugin                     | `@max/meta-provider`          |
 | Auth env var               | `MODEL_API_KEY`                    |
 | Onboarding flag            | `--auth-choice meta-api-key`       |
 | Direct CLI flag            | `--meta-api-key <key>`             |
 | API                        | Responses API (`openai-responses`) |
 | Base URL                   | `https://api.meta.ai/v1`           |
 | Default model              | `meta/muse-spark-1.3`              |
-| Aurotrone reasoning default | `high` (`reasoning.effort`)        |
+| Max reasoning default | `high` (`reasoning.effort`)        |
 
 ## Getting started
 
 <Steps>
   <Step title="Install the plugin">
     ```bash
-    aurotrone plugins install @aurotrone/meta-provider
+    max plugins install @max/meta-provider
     ```
 
     Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -38,11 +38,11 @@ plugin.
     <CodeGroup>
 
 ```bash Onboarding
-aurotrone onboard --auth-choice meta-api-key
+max onboard --auth-choice meta-api-key
 ```
 
 ```bash Direct flag
-aurotrone onboard --non-interactive --accept-risk --skip-health \
+max onboard --non-interactive --accept-risk --skip-health \
   --auth-choice meta-api-key \
   --meta-api-key "$MODEL_API_KEY"
 ```
@@ -56,11 +56,11 @@ export MODEL_API_KEY=<key>
   </Step>
   <Step title="Verify models are available">
     ```bash
-    aurotrone models list --provider meta
+    max models list --provider meta
     ```
 
     Lists the Meta catalog entries. Select `meta/muse-wonder-1.0` for Wonder. If `MODEL_API_KEY` is unresolved,
-    `aurotrone models status --json` reports the missing credential under
+    `max models status --json` reports the missing credential under
     `auth.unusableProfiles`.
 
   </Step>
@@ -69,7 +69,7 @@ export MODEL_API_KEY=<key>
 ## Non-interactive setup
 
 ```bash
-aurotrone onboard --non-interactive --accept-risk --skip-health \
+max onboard --non-interactive --accept-risk --skip-health \
   --mode local \
   --auth-choice meta-api-key \
   --meta-api-key "$MODEL_API_KEY"
@@ -89,7 +89,7 @@ Meta's [model catalog](https://dev.meta.ai/docs/models) positions Muse Wonder fo
 complex coding and long-running agents, and Muse Spark for lower-cost workloads.
 New setups keep Muse Spark 1.3 as their default; Wonder is an explicit selection.
 
-| Model ref                         | Name                       | Aurotrone input | Reasoning | Context window | Input / cached input / output per 1M tokens |
+| Model ref                         | Name                       | Max input | Reasoning | Context window | Input / cached input / output per 1M tokens |
 | --------------------------------- | -------------------------- | -------------- | --------- | -------------- | ------------------------------------------- |
 | `meta/muse-wonder-1.0`            | Muse Wonder                | text, image    | yes       | 1,048,576      | $4.00 / $0.20 / $20.00                      |
 | `meta/muse-spark-1.3`             | Muse Spark 1.3             | text, image    | yes       | 1,048,576      | $1.25 / $0.15 / $4.25                       |
@@ -126,28 +126,28 @@ Standard Services.
 
 Capabilities:
 
-- Text and image input through Aurotrone
+- Text and image input through Max
 - Tool calling and streaming
-- Reasoning effort: `minimal`, `low`, `medium`, `high`, `xhigh` (Aurotrone default: `high`)
+- Reasoning effort: `minimal`, `low`, `medium`, `high`, `xhigh` (Max default: `high`)
 - `max` effort for Muse Wonder and Muse Spark 1.3 Standard; not for Contributor models
 - Stateless encrypted reasoning replay (`store: false`, `include: ["reasoning.encrypted_content"]`)
 
 Meta's [model catalog](https://dev.meta.ai/docs/models) lists text, image, video,
-audio, and PDF input for these models. Aurotrone's model catalog directly represents
+audio, and PDF input for these models. Max's model catalog directly represents
 text and image input only; the other upstream modalities are not model-manifest input
 values.
 
-Aurotrone uses a 131,072-token catalog output cap for these models. Meta does not
+Max uses a 131,072-token catalog output cap for these models. Meta does not
 publish an exact maximum-output figure; this cap is not a claim about Meta's
 maximum. Output tokens include both reasoning and visible text.
 
-Aurotrone explicitly selects `high` when no thinking level is configured. This is an
-Aurotrone default, not Meta's omitted-parameter behavior: Meta's
+Max explicitly selects `high` when no thinking level is configured. This is an
+Max default, not Meta's omitted-parameter behavior: Meta's
 [reasoning documentation](https://dev.meta.ai/docs/reasoning/) says that when
 `reasoning.effort` is omitted, the model reasons at a model-determined level.
 
 <Warning>
-Muse Wonder and Muse Spark do not accept `reasoning.effort: "none"`. Aurotrone maps
+Muse Wonder and Muse Spark do not accept `reasoning.effort: "none"`. Max maps
 `--thinking off` to `minimal` for this provider.
 </Warning>
 
@@ -170,16 +170,16 @@ Muse Wonder and Muse Spark do not accept `reasoning.effort: "none"`. Aurotrone m
 <Note>
 If the Gateway runs as a daemon (launchd, systemd, Docker), make sure
 `MODEL_API_KEY` is available to that process — for example in
-`~/.aurotrone/.env` or through `env.shellEnv`. A key exported only in an
+`~/.max/.env` or through `env.shellEnv`. A key exported only in an
 interactive shell will not help a managed service unless the env is imported
 separately.
 </Note>
 
 ## Muse Code runtime
 
-By default, `meta/*` models run on the built-in Aurotrone runtime through the
+By default, `meta/*` models run on the built-in Max runtime through the
 Responses API. To run them through Meta's Muse Code CLI instead, install the
-`@aurotrone/muse` plugin and set `agentRuntime: { id: "muse" }` on the model or
+`@max/muse` plugin and set `agentRuntime: { id: "muse" }` on the model or
 provider. See [Muse Code agent runtime](/plugins/muse).
 
 In **Settings → Models**, choose **Connect provider → Meta → Muse Code** to sign

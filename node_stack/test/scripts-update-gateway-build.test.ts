@@ -59,7 +59,7 @@ const commandSuccess = (stdout = "") => ({
   noOutputTimedOut: false,
 });
 beforeEach(() => {
-  scratch = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-update-build-"));
+  scratch = fs.mkdtempSync(path.join(os.tmpdir(), "max-update-build-"));
   workdir = path.join(scratch, "checkout");
   vi.stubEnv("TMPDIR", scratch);
   const database = resolveManagedUpdateLeaseDatabasePath();
@@ -144,15 +144,15 @@ describe("source update build output transaction", () => {
         });
       };
       await git(workdir, "init", "--initial-branch=main");
-      await git(workdir, "config", "user.name", "Aurotrone Test");
-      await git(workdir, "config", "user.email", "aurotrone@example.com");
+      await git(workdir, "config", "user.name", "Max Test");
+      await git(workdir, "config", "user.email", "max@example.com");
       await git(workdir, "config", "commit.gpgsign", "false");
       writeFiles(workdir, {
         "package.json": JSON.stringify({
-          name: "aurotrone",
+          name: "max",
           version: "2026.9.1",
           packageManager: "pnpm@12.4.0",
-          aurotrone: { updateAdmissionProtocol: 1 },
+          max: { updateAdmissionProtocol: 1 },
         }),
         "pnpm-workspace.yaml": "packages: []\n",
         ".gitignore": "dist/\nnode_modules/\n.artifacts/\n",
@@ -173,7 +173,7 @@ describe("source update build output transaction", () => {
       let consumerLive = false;
       let imported = false;
       const observed: boolean[] = [];
-      const siblingEnv = { HOME: path.join(scratch, "sibling-home"), AUROTRONE_PROFILE: "sibling" };
+      const siblingEnv = { HOME: path.join(scratch, "sibling-home"), MAX_PROFILE: "sibling" };
       vi.spyOn(gatewayBindings, "discoverManagedGatewayBindings").mockResolvedValue([
         { env: siblingEnv },
       ]);

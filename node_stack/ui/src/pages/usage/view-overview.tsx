@@ -1,5 +1,5 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { For, Show, createMemo } from "solid-js";
 import {
   addCostUsageTotals,
@@ -46,7 +46,7 @@ function SummaryStat(props: {
       <div class="usage-summary-title">
         {t(`usage.overview.${props.metric}`)}
         <Show when={props.hint !== false}>
-          <aurotrone-tooltip open-on-click>
+          <max-tooltip open-on-click>
             <button
               id={`usage-summary-hint-${props.hintId}`}
               type="button"
@@ -58,7 +58,7 @@ function SummaryStat(props: {
             </button>
             {}
             <span slot="content">{props.hint ?? t(`usage.overview.${props.metric}Hint`)}</span>
-          </aurotrone-tooltip>
+          </max-tooltip>
         </Show>
       </div>
       <div

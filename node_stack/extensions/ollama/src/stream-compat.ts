@@ -1,22 +1,22 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 import {
   createLazyRuntimeModule,
   createLazyRuntimeSurface,
-} from "aurotrone/plugin-sdk/lazy-runtime";
-import { findNormalizedProviderValue } from "aurotrone/plugin-sdk/model-ref-parse";
+} from "max/plugin-sdk/lazy-runtime";
+import { findNormalizedProviderValue } from "max/plugin-sdk/model-ref-parse";
 import type {
-  AurotroneConfig,
+  MaxConfig,
   ProviderRuntimeModel,
   ProviderPlugin,
   ProviderWrapStreamFnContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   createMoonshotThinkingWrapper,
   normalizeProviderId,
   resolveMoonshotThinkingType,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-model-shared";
+import { isLoopbackHost } from "max/plugin-sdk/ssrf-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   isOllamaCloudOrigin,
   OLLAMA_CLOUD_BASE_URL,
@@ -37,14 +37,14 @@ import { isOllamaCloudKimiModelRef } from "./sanitizers/kimi-inline-reasoning.js
 export type { OllamaThinkValue } from "./model-reasoning.js";
 
 const loadProviderStreamRuntime = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/provider-stream-shared"),
+  () => import("max/plugin-sdk/provider-stream-shared"),
 );
 const loadToolNameAliases = createLazyRuntimeModule(() => import("./tool-name-aliases.js"));
 
 function createLazyPayloadPatchStreamWrapper(
   baseFn: StreamFn | undefined,
   patchPayload: Parameters<
-    (typeof import("aurotrone/plugin-sdk/provider-stream-shared"))["createPayloadPatchStreamWrapper"]
+    (typeof import("max/plugin-sdk/provider-stream-shared"))["createPayloadPatchStreamWrapper"]
   >[1],
 ): StreamFn {
   const loadStream = createLazyRuntimeSurface(loadProviderStreamRuntime, (runtime) =>
@@ -59,7 +59,7 @@ function createLazyPayloadPatchStreamWrapper(
 }
 
 export function resolveConfiguredOllamaProviderConfig(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   providerId?: string;
 }) {
   const providerId = params.providerId?.trim();
@@ -71,7 +71,7 @@ export function resolveConfiguredOllamaProviderConfig(params: {
 }
 
 export function resolveOllamaProviderBaseUrlForRun(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   providerId: string;
   modelId: string;
 }): string | undefined {
@@ -119,7 +119,7 @@ export function isOllamaCompatProvider(model: {
 }
 
 export function resolveOllamaCompatNumCtxEnabled(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   providerId?: string;
 }): boolean {
   return resolveConfiguredOllamaProviderConfig(params)?.injectNumCtxForOpenAICompat ?? true;
@@ -127,7 +127,7 @@ export function resolveOllamaCompatNumCtxEnabled(params: {
 
 export function shouldInjectOllamaCompatNumCtx(params: {
   model: { api?: string; provider?: string; baseUrl?: string };
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   providerId?: string;
 }): boolean {
   if (params.model.api !== "openai-completions") {

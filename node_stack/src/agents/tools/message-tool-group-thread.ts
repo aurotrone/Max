@@ -1,7 +1,7 @@
 import {
   normalizeOptionalString,
   normalizeOptionalStringifiedId,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   captureGroupThreadToolReply,
   formatGroupThreadReply,

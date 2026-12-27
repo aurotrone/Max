@@ -9,7 +9,7 @@ import {
 import type { SessionActorStorageAuthority } from "../config/sessions/session-actor-storage-contract.js";
 import { createSessionTranscriptHeader } from "../config/sessions/transcript-header.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { withBoundIncognitoSessionRows } from "./session-row-projection-read.js";
 import type { Row } from "./session-row-projection-record.js";
 import { readSessionReactionsAsync } from "./session-transcript-readers.js";
@@ -39,7 +39,7 @@ vi.mock("node:sqlite", memoryIO.sqlite("Memory row opened SQLite"));
 vi.mock("node:worker_threads", memoryIO.worker("Memory row allocated a worker"));
 
 const cfg = { agents: { entries: { main: {}, work: {} } } };
-const env = { AUROTRONE_STATE_DIR: "/synthetic/memory-row-projection" };
+const env = { MAX_STATE_DIR: "/synthetic/memory-row-projection" };
 const key = "agent:main:dashboard:incognito-row";
 const childKey = "agent:main:dashboard:incognito-child";
 const parentKey = "agent:work:dashboard:incognito-parent";
@@ -66,7 +66,7 @@ async function fixture(
   const agentId = sessionKey.split(":")[1]!;
   const owner = memorySessionActorOwners.get({
     agentId,
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId, env }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId, env }),
   });
   const actor = await owner.acquire(
     { database: owner.identity, sessionKey },
@@ -118,7 +118,7 @@ it("prepares memory title, bounded fallback, board presence and cross-agent line
       stopReason: "stop",
       provider: "ollama",
       model: "example",
-      __aurotrone: { runId: "run" },
+      __max: { runId: "run" },
     },
   ]);
   await fixture(parentKey, { displayName: "Parent" });

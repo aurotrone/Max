@@ -8,7 +8,7 @@ import {
 type Item = { id: string; protected?: boolean };
 
 it.each(["cancel", "requeue", "rollback"])("settles debounce after %s", async (mode) => {
-  vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+  vi.stubEnv("MAX_TEST_FAST", "0");
   vi.useFakeTimers();
   try {
     const queue = { debounceMs: 1_000, lastEnqueuedAt: Date.now() };

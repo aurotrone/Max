@@ -16,12 +16,12 @@ import {
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { resolveOomScoreWrappedCommand } from "./linux-oom-score-spawn.js";
 
-const spawnCounts = resolveGlobalSingleton(Symbol.for("aurotrone.childProcessSpawnCounts"), () => ({
+const spawnCounts = resolveGlobalSingleton(Symbol.for("max.childProcessSpawnCounts"), () => ({
   counts: new Map<string, Omit<DiagnosticChildProcessSpawnFields, "type" | "intervalMs">>(),
   sampledAt: performance.now(),
 }));
 const COMMAND_FAMILIES =
-  /^(node|bun|git|ps|pgrep|lsof|sh|bash|zsh|cmd|powershell|pwsh|npm|pnpm|python|python3|uv|ssh|aurotrone|ffprobe|ffmpeg|xdg-open)$/;
+  /^(node|bun|git|ps|pgrep|lsof|sh|bash|zsh|cmd|powershell|pwsh|npm|pnpm|python|python3|uv|ssh|max|ffprobe|ffmpeg|xdg-open)$/;
 const GIT_OPERATIONS = [
   "repository.identities",
   "repository.branches",
@@ -52,7 +52,7 @@ const GIT_OPERATIONS = [
 export type GitProcessOperation = (typeof GIT_OPERATIONS)[number];
 const gitOperations: ReadonlySet<string> = new Set(GIT_OPERATIONS);
 const gitOperation = resolveGlobalSingleton(
-  Symbol.for("aurotrone.gitSpawnOperation"),
+  Symbol.for("max.gitSpawnOperation"),
   () => new AsyncLocalStorage<GitProcessOperation | "unknown">(),
 );
 const CHILD_OPERATIONS = [
@@ -70,7 +70,7 @@ const CHILD_OPERATIONS = [
 type ChildProcessOperation = (typeof CHILD_OPERATIONS)[number];
 const childOperations: ReadonlySet<string> = new Set(CHILD_OPERATIONS);
 const childOperation = resolveGlobalSingleton(
-  Symbol.for("aurotrone.childSpawnOperation"),
+  Symbol.for("max.childSpawnOperation"),
   () => new AsyncLocalStorage<ChildProcessOperation | "unknown">(),
 );
 

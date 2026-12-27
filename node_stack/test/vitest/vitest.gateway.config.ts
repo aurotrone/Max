@@ -50,7 +50,7 @@ export function createGatewayProjectShardVitestConfig(
       include: isolated.test.include.filter((file) => file.startsWith("src/gateway/")),
     },
   };
-  if (env.AUROTRONE_GATEWAY_PROJECT_SHARDS !== "0") {
+  if (env.MAX_GATEWAY_PROJECT_SHARDS !== "0") {
     return defineConfig({
       ...aggregate,
       test: {

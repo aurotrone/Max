@@ -37,15 +37,15 @@ it.each([true, false])(
     });
     if (!routing) {
       expect(container.querySelector("a.person-activity-avatar-link")).toBeNull();
-      expect(container.querySelector("aurotrone-session-owner-chip")).not.toBeNull();
+      expect(container.querySelector("max-session-owner-chip")).not.toBeNull();
       return;
     }
     const facepile = container.querySelector<HTMLElement & { updateComplete?: Promise<unknown> }>(
-      "aurotrone-viewer-facepile.chat-pane__participants",
+      "max-viewer-facepile.chat-pane__participants",
     );
     await facepile?.updateComplete;
     const ownerLink = container.querySelector<HTMLAnchorElement>(
-      "a.person-activity-avatar-link:has(aurotrone-session-owner-chip)",
+      "a.person-activity-avatar-link:has(max-session-owner-chip)",
     );
     expect(ownerLink?.getAttribute("href")).toBe("/activity/ada");
     const links = container.querySelectorAll(

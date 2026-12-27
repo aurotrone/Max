@@ -1,14 +1,14 @@
 import { EventEmitter } from "node:events";
 import { createServer, type Socket } from "node:net";
 import { authenticate } from "mailauth";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { AurotronePluginServiceContextV2 } from "aurotrone/plugin-sdk/plugin-entry";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { MaxPluginServiceContextV2 } from "max/plugin-sdk/plugin-entry";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
-import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/plugin-test-api";
+import { withTimeout } from "max/plugin-sdk/text-utility-runtime";
 import { afterEach, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { resolveImapConfig, type ImapAccountConfig } from "./config.js";
@@ -286,7 +286,7 @@ export async function startWatcher(
     });
   const { promise: startup, resolve: resolveStartup } = createDeferred<void>();
   const { promise: connectionFailure, resolve: resolveFailure } = createDeferred<unknown>();
-  const context: AurotronePluginServiceContextV2 = {
+  const context: MaxPluginServiceContextV2 = {
     scheduler: createTestPluginServiceScheduler(
       options.clock ? createTestGatewayScheduler(options.clock.clock) : undefined,
     ),

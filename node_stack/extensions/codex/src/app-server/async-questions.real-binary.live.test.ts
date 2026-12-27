@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createAgentHarnessHostCapabilitiesForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "max/plugin-sdk/agent-harness-runtime";
+import { createAgentHarnessHostCapabilitiesForTest } from "max/plugin-sdk/plugin-test-runtime";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { readSessionTranscriptEvents } from "max/plugin-sdk/session-transcript-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   resolveCodexAppServerHomeDir,
@@ -21,7 +21,7 @@ import {
 import { createIsolatedCodexAppServerClient } from "./shared-client.js";
 
 const LIVE =
-  process.env.AUROTRONE_LIVE_TEST === "1" && process.env.AUROTRONE_LIVE_CODEX_ASYNC_QUESTIONS === "1";
+  process.env.MAX_LIVE_TEST === "1" && process.env.MAX_LIVE_CODEX_ASYNC_QUESTIONS === "1";
 const describeLive = LIVE ? describe : describe.skip;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -32,11 +32,11 @@ afterEach(() => {
 
 describeLive("Codex async questions real-binary bridge", () => {
   it("continues work before an answer and consumes a later ordinary reply on the same thread", async () => {
-    const runtimeModelId = process.env.AUROTRONE_LIVE_CODEX_MODEL?.trim();
+    const runtimeModelId = process.env.MAX_LIVE_CODEX_MODEL?.trim();
     if (!runtimeModelId) {
-      throw new Error("Set AUROTRONE_LIVE_CODEX_MODEL to a model with async question support");
+      throw new Error("Set MAX_LIVE_CODEX_MODEL to a model with async question support");
     }
-    const root = tempDirs.make("aurotrone-codex-async-questions-");
+    const root = tempDirs.make("max-codex-async-questions-");
     const workspace = path.join(root, "workspace");
     const agentDir = path.join(root, "agent");
     const nativeHome = resolveCodexAppServerHomeDir(agentDir);
@@ -45,7 +45,7 @@ describeLive("Codex async questions real-binary bridge", () => {
     const authFile = path.join(nativeHome, "auth.json");
     await fs.copyFile(path.join(resolveCodexAppServerUserHomeDir(), "auth.json"), authFile);
     await fs.chmod(authFile, 0o600);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     setManagedCodexPluginRoot(path.resolve(import.meta.dirname, "../.."));
 
     const pluginConfig: CodexPluginConfig = { appServer: { homeScope: "agent" } };
@@ -96,7 +96,7 @@ describeLive("Codex async questions real-binary bridge", () => {
         agentId: "async-questions",
         sessionId: "async-questions-session",
         sessionKey: "agent:async-questions:main",
-        storePath: path.join(agentDir, "aurotrone-agent.sqlite"),
+        storePath: path.join(agentDir, "max-agent.sqlite"),
       };
       const params = {
         agentId: sessionTarget.agentId,
@@ -185,11 +185,11 @@ describeLive("Codex async questions real-binary bridge", () => {
       );
       expect(
         first.messagesSnapshot.filter(
-          (message) => message.role === "assistant" && "aurotroneAsyncDelivery" in message,
+          (message) => message.role === "assistant" && "maxAsyncDelivery" in message,
         ),
       ).toEqual([
         expect.objectContaining({
-          aurotroneAsyncDelivery: { itemId: questionItemIds[0], questions },
+          maxAsyncDelivery: { itemId: questionItemIds[0], questions },
         }),
       ]);
       expect(deliveredTexts).toHaveLength(1);
@@ -201,7 +201,7 @@ describeLive("Codex async questions real-binary bridge", () => {
           (event) =>
             isJsonObject(event) &&
             isJsonObject(event.message) &&
-            isJsonObject(event.message.aurotroneAsyncDelivery),
+            isJsonObject(event.message.maxAsyncDelivery),
         ),
       ).toHaveLength(1);
       expect(serverRequestMethods).not.toContain("item/tool/requestUserInput");

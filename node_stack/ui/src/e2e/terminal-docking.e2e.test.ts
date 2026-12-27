@@ -50,12 +50,12 @@ async function openDockingChat(page: Page, labels: string[], content?: string) {
   });
   await page.goto(controlUiSessionUrl(suite.server.baseUrl, keys[0]!));
   await waitForControlUiGatewayReady(page);
-  const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
+  const pane = page.locator("max-chat-pane.chat-pane-cache__pane--active");
   return {
     gateway,
     pane,
-    embedded: pane.locator(".sidebar-region__right-runtime aurotrone-terminal-panel"),
-    bottom: page.locator("aurotrone-terminal-panel:not([embedded])"),
+    embedded: pane.locator(".sidebar-region__right-runtime max-terminal-panel"),
+    bottom: page.locator("max-terminal-panel:not([embedded])"),
   };
 }
 
@@ -84,7 +84,7 @@ suite.define(() => {
           return size + (input.sessionId === sessionId ? input.data.length : 0);
         }, 0);
         const banner =
-          "Aurotrone mock terminal\r\nType anything and the mock Gateway will echo it.\r\n$ ";
+          "Max mock terminal\r\nType anything and the mock Gateway will echo it.\r\n$ ";
         await gateway.emitGatewayEvent("terminal.data", {
           sessionId,
           seq: banner.length + echoed + output.length,
@@ -163,7 +163,7 @@ suite.define(() => {
             ["Docking check", "Other conversation"],
             "Keep this terminal beside the current conversation.",
           );
-          const sidebar = page.locator("aurotrone-app-sidebar");
+          const sidebar = page.locator("max-app-sidebar");
           const header = activePane.locator(".chat-pane__header");
           const selectChat = async (label: string) => {
             await sidebar.getByRole("link", { name: label, exact: true }).click();

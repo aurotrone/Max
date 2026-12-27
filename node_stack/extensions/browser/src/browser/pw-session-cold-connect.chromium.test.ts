@@ -5,11 +5,11 @@ import { closePlaywrightBrowserConnection, listPagesViaPlaywright } from "./pw-s
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-describe.runIf(process.env.AUROTRONE_BROWSER_COLD_CONNECT_E2E === "1")(
+describe.runIf(process.env.MAX_BROWSER_COLD_CONNECT_E2E === "1")(
   "Chromium cold connection diagnostics",
   () => {
     it("names a pre-existing page whose renderer blocks Playwright initialization", async () => {
-      const { context, cdpUrl } = await launchChromium(tempDirs.make("aurotrone-cold-connect-"));
+      const { context, cdpUrl } = await launchChromium(tempDirs.make("max-cold-connect-"));
       try {
         const healthy = context.pages()[0] ?? (await context.newPage());
         await healthy.setContent("<title>healthy</title>");

@@ -35,7 +35,7 @@ suite.define(() => {
           const frame = await takeControlUiScreenshotFrame(page, footer, [input], {
             animations: "disabled",
           });
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             await writeFile(path.join(suite.artifactDir, `${width}-${mode}.png`), frame.png);
           }
           const bounds = (await footer.boundingBox())!;

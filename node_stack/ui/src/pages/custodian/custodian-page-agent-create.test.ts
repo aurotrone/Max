@@ -29,7 +29,7 @@ function createContext(request: Parameters<typeof createCustodianContext>[0]) {
 
 async function mountPage(context: ApplicationContext) {
   const provider = createApplicationContextProvider(context);
-  const page = document.createElement("aurotrone-custodian-page");
+  const page = document.createElement("max-custodian-page");
   page.store = new CustodianSessionStore();
   page.onboarding = false;
   page.newAgentIntent = true;
@@ -69,7 +69,7 @@ it("explains the missing capability and scope before sending an agent creation r
   for (const text of [
     "doesn’t have admin access",
     "Reconnect with admin access",
-    "set up Aurotrone",
+    "set up Max",
   ]) {
     expect(error).toContain(text);
   }
@@ -107,5 +107,5 @@ it("hands model-account setup to the existing human Profile controls", async () 
   expect(context.gateway.snapshot.client).toBe(client);
   expect(refreshList).not.toHaveBeenCalled();
   expect(calls).toEqual([]);
-  expect(request.mock.calls.map(([method]) => method)).toEqual(["aurotrone.chat"]);
+  expect(request.mock.calls.map(([method]) => method)).toEqual(["max.chat"]);
 });

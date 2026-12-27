@@ -6,11 +6,11 @@ import {
   type TrustedToolExecutionEvent,
 } from "../infra/diagnostic-events.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { createAgentEventAuditRecorder } from "./agent-event-audit.js";
 import {
   assertAuditOverflowRetention,
@@ -34,7 +34,7 @@ let auditTestRunSequence = 0;
 let currentAuditTestRunId = "run-test-0";
 
 function createDatabaseOptions() {
-  return { env: { AUROTRONE_STATE_DIR: makeTempDir(tempDirs, "aurotrone-audit-") } };
+  return { env: { MAX_STATE_DIR: makeTempDir(tempDirs, "max-audit-") } };
 }
 
 function auditInput(overrides: Partial<AuditEventInput> = {}): AuditEventInput {
@@ -136,8 +136,8 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   resetDiagnosticEventsForTest();
 });
 
@@ -151,7 +151,7 @@ describe("audit event persistence", () => {
     const now = Date.now();
     recordAuditEventInDatabase(auditInput({ occurredAt: now, runId: "run-1" }), {
       ...database,
-      database: openAurotroneStateDatabase(database),
+      database: openMaxStateDatabase(database),
     });
     const filters = { runId: "run-1" };
     const pending = listAuditEvents({ database, filters, limit: 10 });
@@ -173,7 +173,7 @@ describe("audit event persistence", () => {
     const now = Date.now();
     const oldest = recordAuditEventInDatabase(auditInput({ occurredAt: now, sourceSequence: 1 }), {
       ...database,
-      database: openAurotroneStateDatabase(database),
+      database: openMaxStateDatabase(database),
     });
     const middle = recordAuditEventInDatabase(
       auditInput({
@@ -185,7 +185,7 @@ describe("audit event persistence", () => {
         toolCallId: "call-1",
         toolName: "read",
       }),
-      { ...database, database: openAurotroneStateDatabase(database) },
+      { ...database, database: openMaxStateDatabase(database) },
     );
     const newest = recordAuditEventInDatabase(
       auditInput({
@@ -199,7 +199,7 @@ describe("audit event persistence", () => {
         toolCallId: "call-1",
         toolName: "read",
       }),
-      { ...database, database: openAurotroneStateDatabase(database) },
+      { ...database, database: openMaxStateDatabase(database) },
     );
 
     const first = await listAuditEvents({ database, limit: 2 });
@@ -207,8 +207,8 @@ describe("audit event persistence", () => {
     expect(first.events.map((event) => event.sourceSequence)).toEqual([3, 2]);
     expect(first.nextCursor).toBe(first.events[1]?.sequence);
 
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     const second = await listAuditEvents({ database, limit: 2, cursor: first.nextCursor });
     expect(second.events).toEqual([oldest]);
     expect(second.events.map((event) => event.sourceSequence)).toEqual([1]);
@@ -241,54 +241,54 @@ describe("audit event persistence", () => {
     const input = auditInput();
     const first = recordAuditEventInDatabase(
       input,
-      { ...database, database: openAurotroneStateDatabase(database) },
+      { ...database, database: openMaxStateDatabase(database) },
       "replayed-event",
     );
     expect(first?.sequence).toBe(1);
     expect(
       recordAuditEventInDatabase(
         { ...input, ...(identity === "event" ? { sourceId: "another-source" } : {}) },
-        { ...database, database: openAurotroneStateDatabase(database) },
+        { ...database, database: openMaxStateDatabase(database) },
         identity === "event" ? "replayed-event" : "another-event",
       ),
     ).toBeUndefined();
     const next = recordAuditEventInDatabase(
       auditInput({ sourceId: "after-replay", sourceSequence: 2 }),
-      { ...database, database: openAurotroneStateDatabase(database) },
+      { ...database, database: openMaxStateDatabase(database) },
     );
     expect(next?.sequence).toBe(3);
     expect((await listAuditEvents({ database, limit: 10 })).events).toEqual([next, first]);
   });
 
   it("writes a warm run pair with one insert and no extra SQL", () => {
-    assertAuditRunWarmWrite(openAurotroneStateDatabase(createDatabaseOptions()));
+    assertAuditRunWarmWrite(openMaxStateDatabase(createDatabaseOptions()));
   });
 
   it("completes whole and partial run-pair replays without duplicating event IDs", () => {
-    assertAuditRunReplay(openAurotroneStateDatabase(createDatabaseOptions()));
+    assertAuditRunReplay(openMaxStateDatabase(createDatabaseOptions()));
   });
 
   it("keeps run pairs atomic and rehydrates the sequence after rollback", () => {
-    assertAuditRunAtomicity(openAurotroneStateDatabase(createDatabaseOptions()));
+    assertAuditRunAtomicity(openMaxStateDatabase(createDatabaseOptions()));
   });
 
   it("repairs retention count drift once without repeated pruning reads", () => {
-    assertAuditRetentionCountDrift(openAurotroneStateDatabase(createDatabaseOptions()));
+    assertAuditRetentionCountDrift(openMaxStateDatabase(createDatabaseOptions()));
   });
 
   it("prunes overflow in one statement and keeps the retained sequence window", () => {
-    assertAuditOverflowRetention(openAurotroneStateDatabase(createDatabaseOptions()));
+    assertAuditOverflowRetention(openMaxStateDatabase(createDatabaseOptions()));
   });
 
   it("rehydrates the sequence after an enclosing transaction rolls back", async () => {
     const database = createDatabaseOptions();
-    const options = { ...database, database: openAurotroneStateDatabase(database) };
+    const options = { ...database, database: openMaxStateDatabase(database) };
     const record = (sourceSequence: number) =>
       recordAuditEventInDatabase(auditInput({ sourceSequence }), options);
     const first = record(1);
 
     expect(() =>
-      runAurotroneStateWriteTransaction(() => {
+      runMaxStateWriteTransaction(() => {
         expect(record(2)?.sequence).toBe(2);
         throw new Error("rollback enclosing transaction");
       }, options),
@@ -301,7 +301,7 @@ describe("audit event persistence", () => {
 
   it.each([false, true])("rolls back an unsafe sequence (warmed: %s)", (warmed) => {
     const database = createDatabaseOptions();
-    const { db } = openAurotroneStateDatabase(database);
+    const { db } = openMaxStateDatabase(database);
     db.prepare("INSERT INTO sqlite_sequence (name, seq) VALUES ('audit_events', ?)").run(
       BigInt(Number.MAX_SAFE_INTEGER) - (warmed ? 1n : 0n),
     );
@@ -309,7 +309,7 @@ describe("audit event persistence", () => {
       expect(
         recordAuditEventInDatabase(auditInput({ sourceSequence: 1 }), {
           ...database,
-          database: openAurotroneStateDatabase(database),
+          database: openMaxStateDatabase(database),
         })?.sequence,
       ).toBe(Number.MAX_SAFE_INTEGER);
     }
@@ -317,7 +317,7 @@ describe("audit event persistence", () => {
     expect(() =>
       recordAuditEventInDatabase(auditInput({ sourceSequence: 2 }), {
         ...database,
-        database: openAurotroneStateDatabase(database),
+        database: openMaxStateDatabase(database),
       }),
     ).toThrow("audit event sequence is outside the supported integer range");
     expect(db.prepare("SELECT COUNT(*) AS count FROM audit_events").get()).toEqual({
@@ -327,7 +327,7 @@ describe("audit event persistence", () => {
 
   it("returns an expired append only while bounded pruning still retains it", () => {
     const database = createDatabaseOptions();
-    const owner = openAurotroneStateDatabase(database);
+    const owner = openMaxStateDatabase(database);
     const now = Date.now();
     const occurredAt = now - AUDIT_EVENT_RETENTION_MS_CONTRACT - 1_000;
     owner.db
@@ -363,7 +363,7 @@ describe("audit event persistence", () => {
 
   it("tracks earlier inserted expiries and retains events at the exact cutoff", () => {
     const database = createDatabaseOptions();
-    const owner = openAurotroneStateDatabase(database);
+    const owner = openMaxStateDatabase(database);
     const now = Date.now();
     const clock = vi.spyOn(Date, "now").mockReturnValue(now);
     const record = (sourceSequence: number, occurredAt: number) =>
@@ -410,7 +410,7 @@ describe("audit event persistence", () => {
     "forgets cached facts when %s fails to commit",
     (mode) => {
       const database = createDatabaseOptions();
-      const owner = openAurotroneStateDatabase(database);
+      const owner = openMaxStateDatabase(database);
       const now = Date.now();
       const clock = vi.spyOn(Date, "now").mockReturnValue(now);
       const record = (sourceSequence: number) =>
@@ -455,7 +455,7 @@ describe("audit event persistence", () => {
   it("excludes and physically prunes records outside the fixed retention window", async () => {
     const database = createDatabaseOptions();
     const occurredAt = Date.now();
-    const { db } = openAurotroneStateDatabase(database);
+    const { db } = openMaxStateDatabase(database);
     const insert = db.prepare(
       `INSERT INTO audit_events (
          event_id, source_id, source_sequence, occurred_at, kind, action, status,
@@ -470,12 +470,12 @@ describe("audit event persistence", () => {
 
     const prune = () =>
       pruneExpiredAuditEventsInDatabase({
-        database: { ...database, database: openAurotroneStateDatabase(database) },
+        database: { ...database, database: openMaxStateDatabase(database) },
         now: expiredAt,
       });
     const rollback = new Error("fixture outer rollback");
     expect(() =>
-      runAurotroneStateWriteTransaction(() => {
+      runMaxStateWriteTransaction(() => {
         expect(prune()).toBe(AUDIT_EVENT_PRUNE_BATCH_ROWS_CONTRACT);
         throw rollback;
       }, database),

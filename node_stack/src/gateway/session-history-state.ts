@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asPositiveSafeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asPositiveSafeInteger } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { captureSessionActorTranscriptRead } from "../config/sessions/session-actor-transcript-read.js";
 import type {
   PaginatedSessionHistory,
@@ -35,7 +35,7 @@ import {
 } from "./session-history-tail.js";
 import {
   readTranscriptMessageIdempotencyKey,
-  attachAurotroneTranscriptMeta,
+  attachMaxTranscriptMeta,
 } from "./session-transcript-entry-message.js";
 import { createSessionActorTranscriptReader } from "./session-transcript-memory-reader.js";
 import { resolveTranscriptPathForComparison } from "./session-transcript-path.js";
@@ -180,7 +180,7 @@ export class SessionHistorySseState {
     }
     const messageSeq = carriedSeq ?? this.rawTranscriptSeq + 1;
     const idempotencyKey = readTranscriptMessageIdempotencyKey(update.message);
-    const message = attachAurotroneTranscriptMeta(update.message, {
+    const message = attachMaxTranscriptMeta(update.message, {
       ...(typeof update.messageId === "string" ? { id: update.messageId } : {}),
       ...(idempotencyKey ? { idempotencyKey } : {}),
       seq: messageSeq,
@@ -266,10 +266,10 @@ export class SessionHistorySseState {
     ) {
       const addedMessages = projectedMessages.slice(this.sentHistory.messages.length);
       const attachedPendingBoundary = nextProjection.messages.some(
-        (projected) => asOptionalRecord(projected["__aurotrone"])?.turnBoundary === true,
+        (projected) => asOptionalRecord(projected["__max"])?.turnBoundary === true,
       );
       if (attachedPendingBoundary) {
-        const firstAdded = attachAurotroneTranscriptMeta(addedMessages[0], {
+        const firstAdded = attachMaxTranscriptMeta(addedMessages[0], {
           turnBoundary: true,
         }) as SessionHistoryMessage;
         addedMessages[0] = firstAdded;
@@ -279,7 +279,7 @@ export class SessionHistorySseState {
         const projectedMessage = expectDefined(addedMessages[0], "projected inline message");
         const emittedMessage: SessionHistoryMessage =
           resolveMessageSeq(projectedMessage) === undefined
-            ? (attachAurotroneTranscriptMeta(projectedMessage, {
+            ? (attachMaxTranscriptMeta(projectedMessage, {
                 seq: this.rawTranscriptSeq,
               }) as SessionHistoryMessage)
             : projectedMessage;

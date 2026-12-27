@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
 import { cronRunLogEntryToDetail, cronRunStorageStatus } from "../../cron/run-history-detail.js";
 import type { CronRunLogEntry } from "../../cron/run-log-types.js";
@@ -8,7 +8,7 @@ import { cronStoreKey } from "../../cron/store/key.js";
 import { recordCronRunInDatabase } from "../../cron/store/run-history.kernel.js";
 import type { CronRunHistoryWrite } from "../../cron/store/run-history.types.js";
 import type { CronJobCreate } from "../../cron/types.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { cronHandlers } from "./cron.js";
 import type { GatewayRequestHandlerOptions, RespondFn } from "./types.js";
@@ -32,7 +32,7 @@ export function createHistoryJob(
 }
 
 export function persistRuns(records: CronRunHistoryWrite[]) {
-  runAurotroneStateWriteTransaction(({ db }) => {
+  runMaxStateWriteTransaction(({ db }) => {
     for (const record of records) {
       recordCronRunInDatabase(db, record);
     }

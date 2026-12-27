@@ -2,12 +2,12 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect } from "vitest";
 import { acquireGatewayTestClient } from "../../../test/helpers/gateway-client.js";
 import { readRequestText } from "../../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.js";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.js";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.js";
 import type { CronJob } from "../../cron/types.js";
 import { writeToolCall } from "../../gateway/gateway-provider-fixture.test-support.js";
@@ -63,7 +63,7 @@ export async function createHostStreamApprovalProvider() {
 }
 
 export async function proveHostStreamApprovalEffects(params: {
-  instance: AurotroneTestInstance;
+  instance: MaxTestInstance;
   provider: Awaited<ReturnType<typeof createHostStreamApprovalProvider>>;
   waitForPid: (pathname: string) => Promise<number>;
   waitForDead: (pid: number) => Promise<void>;
@@ -76,7 +76,7 @@ export async function proveHostStreamApprovalEffects(params: {
     {
       url: instance.url,
       token: instance.gatewayToken,
-      clientName: "aurotrone-control-ui",
+      clientName: "max-control-ui",
       mode: "webchat",
       origin: "http://localhost",
       scopes: ["operator.admin", "operator.read", "operator.write", "operator.approvals"],

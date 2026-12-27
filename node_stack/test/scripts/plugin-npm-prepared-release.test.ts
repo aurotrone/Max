@@ -31,7 +31,7 @@ import {
 } from "./plugin-npm-publication-readback.test-support.js";
 
 const producer = {
-  repository: "aurotrone/aurotrone",
+  repository: "max/Max",
   runId: 101,
   runAttempt: 2,
   workflowPath: ".github/workflows/plugin-npm-release.yml",
@@ -81,11 +81,11 @@ function plugin(extensionId: string, alreadyPublished = false) {
   return {
     extensionId,
     packageDir: `extensions/${extensionId}`,
-    packageName: `@aurotrone/${extensionId}`,
+    packageName: `@max/${extensionId}`,
     version,
     channel: "beta",
     publishTag: "beta",
-    installNpmSpec: `@aurotrone/${extensionId}`,
+    installNpmSpec: `@max/${extensionId}`,
     alreadyPublished,
   };
 }
@@ -319,11 +319,11 @@ async function packedPluginFixture() {
   const entry = plugin("demo");
   const source = sourcePackage(root, entry);
   const evidence = join(root, "evidence");
-  const tarballName = "aurotrone-demo.tgz";
+  const tarballName = "max-demo.tgz";
   const tarballPath = join(evidence, tarballName);
   await packNpmFixture(join(root, "archive"), tarballPath, {
     "package.json": source.bytes,
-    "aurotrone.plugin.json": JSON.stringify({ id: "demo" }),
+    "max.plugin.json": JSON.stringify({ id: "demo" }),
     "README.md": "Prepared plugin package.\n",
     "dist/index.js": "export default {};\n",
   });
@@ -362,7 +362,7 @@ it("loads and consumes the original Q bytes using authenticated Q expectations a
     publicationReason: "Stable npm registry preflight selected npm-oidc.",
     publisherPolicy: {
       policyId: "plugin-npm-release-workflow",
-      schema: "aurotrone.plugin-npm-publisher-policy/v1",
+      schema: "max.plugin-npm-publisher-policy/v1",
       sha256: input.publisherPolicySha256,
     },
   });
@@ -594,7 +594,7 @@ it("consumes the original qualified package in another run without a source inst
     publicationReason: "Stable npm registry preflight selected npm-oidc.",
     publisherPolicy: {
       policyId: "plugin-npm-release-workflow",
-      schema: "aurotrone.plugin-npm-publisher-policy/v1",
+      schema: "max.plugin-npm-publisher-policy/v1",
       sha256: policySha,
     },
   });
@@ -669,10 +669,10 @@ it("consumes the original qualified package in another run without a source inst
   const published = registry.versions[version]!;
   delete registry.versions[version];
   expect(await verify(false)).toEqual([consumeParams.package]);
-  vi.stubEnv("AUROTRONE_NPM_READBACK_TIMEOUT_MS", "25");
+  vi.stubEnv("MAX_NPM_READBACK_TIMEOUT_MS", "25");
   await expect(verify(true)).rejects.toThrow(
     `Plugin npm child completed; final roster readback: 0/1 readable, core start needs 1; ` +
-      `pending @aurotrone/demo@${version}. Retry readback, not publication.`,
+      `pending @max/demo@${version}. Retry readback, not publication.`,
   );
   const operatorDeferred: string[] = [];
   expect(await verify(true, [deferral], undefined, operatorDeferred)).toEqual([]);
@@ -691,7 +691,7 @@ it("consumes the original qualified package in another run without a source inst
     verify(true, [], { ...child.options, parentRunAttempt: child.options.parentRunAttempt + 1 }),
   ).rejects.toThrow("checkpoint differs from the approved parent");
   await expect(
-    verify(true, [{ ...deferral, packageName: "@aurotrone/unselected" }]),
+    verify(true, [{ ...deferral, packageName: "@max/unselected" }]),
   ).rejects.toThrow("outside the original qualified roster");
   registry.versions[version] = published;
   published.dist.integrity = "sha512-conflicting";
@@ -703,7 +703,7 @@ function registryFixture() {
   const bytes = Buffer.from("exact qualified bytes");
   const tarballPath = join(tempRoot(), "qualified.tgz");
   writeFileSync(tarballPath, bytes);
-  const name = "@aurotrone/demo";
+  const name = "@max/demo";
   const packument = npmRegistryPackument(name, version, bytes);
   const params = {
     packageName: name,
@@ -749,9 +749,9 @@ it("waits for package propagation before verifying exact bytes", async () => {
 });
 
 it("rejects a zero readback timeout", async () => {
-  vi.stubEnv("AUROTRONE_NPM_READBACK_TIMEOUT_MS", "0");
+  vi.stubEnv("MAX_NPM_READBACK_TIMEOUT_MS", "0");
   const { verify } = registryFixture();
-  await expect(verify({ allowMissing: false })).rejects.toThrow("AUROTRONE_NPM_READBACK_TIMEOUT_MS");
+  await expect(verify({ allowMissing: false })).rejects.toThrow("MAX_NPM_READBACK_TIMEOUT_MS");
 });
 
 it("starts core once every publish is accepted and 90% of plugins read back", async () => {
@@ -762,7 +762,7 @@ it("starts core once every publish is accepted and 90% of plugins read back", as
     writeFileSync(tarballPath, bytes);
     const entry = {
       extensionId: `plugin-${index}`,
-      packageName: `@aurotrone/plugin-${index}`,
+      packageName: `@max/plugin-${index}`,
       version,
       publishTag: "beta",
       route: "npm-oidc",
@@ -789,14 +789,14 @@ it("starts core once every publish is accepted and 90% of plugins read back", as
     return Response.json(packument);
   };
   const run = () => awaitCoreStartVisibility(packages, { fetchImpl });
-  vi.stubEnv("AUROTRONE_NPM_READBACK_TIMEOUT_MS", "25");
+  vi.stubEnv("MAX_NPM_READBACK_TIMEOUT_MS", "25");
   const summary = join(root, "summary.md");
   vi.stubEnv("GITHUB_STEP_SUMMARY", summary);
 
   missing.add("plugin-9");
   await expect(run()).resolves.toBeUndefined();
   expect(readFileSync(summary, "utf8")).toContain(
-    `Starting core with 9/10 accepted plugin publications readable; still propagating: @aurotrone/plugin-9@${version}.`,
+    `Starting core with 9/10 accepted plugin publications readable; still propagating: @max/plugin-9@${version}.`,
   );
   missing.add("plugin-8");
   await expect(run()).rejects.toThrow("8/10 readable, core start needs 9");

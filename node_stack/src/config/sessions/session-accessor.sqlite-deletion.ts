@@ -25,17 +25,17 @@ import {
 } from "../../sessions/session-initialization.js";
 import { preparePersonalGitHubSessionReceiptDeletion } from "../../state/github-personal-publication-lifecycle.js";
 import {
-  deferAurotroneAgentPostCommitPublication,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  deferMaxAgentPostCommitPublication,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  captureAurotroneAgentDatabaseExecution,
-  supportsAurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  captureMaxAgentDatabaseExecution,
+  supportsMaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   createSessionRepositoryWorkspaceStore,
   findSessionRepositoryWorkspaces,
@@ -222,11 +222,11 @@ export async function withSqliteSessionDeletions<T>(
   const repositories = options.contextReset
     ? undefined
     : createSessionRepositoryWorkspaceStore({
-        path: resolveAurotroneStateSqlitePath(scope.env),
+        path: resolveMaxStateSqlitePath(scope.env),
         env: scope.env,
       });
   const repositorySource = repositories
-    ? captureAurotroneStateWorkerContext({ path: repositories.path, env: scope.env })
+    ? captureMaxStateWorkerContext({ path: repositories.path, env: scope.env })
     : undefined;
   const databaseOptions = toDatabaseOptions(scope);
   const receiptSource =
@@ -234,8 +234,8 @@ export async function withSqliteSessionDeletions<T>(
       ? pinSqliteSessionReceiptDeletionDatabase(databaseOptions, memory)
       : undefined;
   const execution =
-    repositories && !memory && supportsAurotroneAgentDatabaseExecution(databaseOptions)
-      ? captureAurotroneAgentDatabaseExecution(databaseOptions)
+    repositories && !memory && supportsMaxAgentDatabaseExecution(databaseOptions)
+      ? captureMaxAgentDatabaseExecution(databaseOptions)
       : undefined;
   try {
     const repositoryWorkspaces = repositories
@@ -386,7 +386,7 @@ export async function withSqliteSessionDeletions<T>(
                       authorize() {},
                     })?.entry
                   : readSessionEntryRow(
-                      openAurotroneAgentDatabase(toDatabaseOptions(scope)),
+                      openMaxAgentDatabase(toDatabaseOptions(scope)),
                       workspace.sessionKey,
                     )?.entry;
               assertSourceCurrent();
@@ -586,21 +586,21 @@ function rollbackSessionDeletionCompanions(
 }
 
 export function runSqliteSessionDeletionTransaction<T>(
-  operation: (database: AurotroneAgentDatabase) => T,
-  options: Parameters<typeof runAurotroneAgentWriteTransaction>[1],
-  transactionOptions?: Parameters<typeof runAurotroneAgentWriteTransaction>[2],
+  operation: (database: MaxAgentDatabase) => T,
+  options: Parameters<typeof runMaxAgentWriteTransaction>[1],
+  transactionOptions?: Parameters<typeof runMaxAgentWriteTransaction>[2],
 ): T {
   if (!deletions.getStore() || transactionMutations.getStore()) {
-    return runAurotroneAgentWriteTransaction(operation, options, transactionOptions);
+    return runMaxAgentWriteTransaction(operation, options, transactionOptions);
   }
   const rollback: AgentHarnessSessionDeletionMutation[] = [];
   const initializations = new Set<SessionInitialization>();
   let committed = false;
   try {
     return transactionMutations.run({ rollback, initializations }, () =>
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         (database) => {
-          deferAurotroneAgentPostCommitPublication(database, () => {
+          deferMaxAgentPostCommitPublication(database, () => {
             committed = true;
             initializations.forEach(commitSessionInitializationRollback);
           });

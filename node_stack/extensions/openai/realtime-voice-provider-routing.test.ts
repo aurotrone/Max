@@ -4,9 +4,9 @@ import path from "node:path";
 import {
   clearRuntimeAuthProfileStoreSnapshots,
   saveAuthProfileStore,
-} from "aurotrone/plugin-sdk/agent-runtime";
-import type { AuthProfileStore } from "aurotrone/plugin-sdk/provider-auth";
-import { closeAurotroneAgentDatabasesForTest } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/agent-runtime";
+import type { AuthProfileStore } from "max/plugin-sdk/provider-auth";
+import { closeMaxAgentDatabasesForTest } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIRealtimeVoiceProvider } from "./realtime-voice-provider.js";
 const mocks = await vi.hoisted(async () => {
@@ -23,8 +23,8 @@ vi.mock("node:child_process", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:child_process")>()),
   execFileSync: mocks.execFileSyncMock,
 }));
-vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
+vi.mock("max/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/websocket-runtime")>()),
   WebSocket: mocks.FakeWebSocket,
 }));
 vi.mock("./realtime-quicksilver-socket.js", async () => {
@@ -35,11 +35,11 @@ vi.mock("./realtime-quicksilver-socket.js", async () => {
     },
   };
 });
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: mocks.fetchWithSsrFGuardMock,
 }));
-vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
+vi.mock("max/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-auth")>()),
   isProviderAuthProfileConfigured: mocks.isProviderAuthProfileConfiguredMock,
   isProviderAuthProfileConfiguredAsync: mocks.isProviderAuthProfileConfiguredMock,
   resolveProviderAuthProfileApiKey: mocks.resolveProviderAuthProfileApiKeyMock,
@@ -96,7 +96,7 @@ function mockOAuth(token = accountToken("account-123")) {
 }
 const browserRequest = {
   agentId: "main",
-  workspaceDir: "/tmp/aurotrone-agent-workspace",
+  workspaceDir: "/tmp/max-agent-workspace",
   initialItems: [],
 };
 const oauth = (token: string, accountId: string) => ({ type: "oauth", token, accountId });
@@ -117,11 +117,11 @@ const tokenProfile = (token: string) => ({
   expires: Date.now() + 3_600_000,
 });
 async function authFixture(profiles: AuthProfileStore["profiles"], order: string[]) {
-  const agentDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-voice-auth-"));
+  const agentDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-voice-auth-"));
   authDirs.push(agentDir);
   const store: AuthProfileStore = { version: 1, profiles };
-  const realAuth = await vi.importActual<typeof import("aurotrone/plugin-sdk/provider-auth")>(
-    "aurotrone/plugin-sdk/provider-auth",
+  const realAuth = await vi.importActual<typeof import("max/plugin-sdk/provider-auth")>(
+    "max/plugin-sdk/provider-auth",
   );
   isProviderAuthProfileConfiguredMock.mockImplementation((params) =>
     realAuth.isProviderAuthProfileConfiguredAsync({ ...params, agentDir }),
@@ -180,7 +180,7 @@ describe("OpenAI realtime voice provider routing", () => {
     try {
       if (authDirs.length) {
         clearRuntimeAuthProfileStoreSnapshots();
-        closeAurotroneAgentDatabasesForTest();
+        closeMaxAgentDatabasesForTest();
         for (const dir of authDirs.splice(0)) {
           fs.rmSync(dir, { recursive: true, force: true });
         }
@@ -363,14 +363,14 @@ describe("OpenAI realtime voice provider routing", () => {
   it("advertises GA Gateway control from the requested agent's Platform auth", async () => {
     isProviderAuthProfileConfiguredMock.mockImplementation(
       ({ agentDir, profileTypes }: { agentDir?: string; profileTypes?: readonly string[] }) =>
-        agentDir === "/tmp/aurotrone-auro-agent" && profileTypes?.includes("api_key") === true,
+        agentDir === "/tmp/max-auro-agent" && profileTypes?.includes("api_key") === true,
     );
     const { capabilities } = browserFixture();
     const cfg = {
       agents: {
         entries: {
-          helper: { agentDir: "/tmp/aurotrone-helper-agent" },
-          auro: { agentDir: "/tmp/aurotrone-auro-agent" },
+          helper: { agentDir: "/tmp/max-helper-agent" },
+          auro: { agentDir: "/tmp/max-auro-agent" },
         },
       },
     } as never;
@@ -398,7 +398,7 @@ describe("OpenAI realtime voice provider routing", () => {
       prefixPaddingMs: 240,
       silenceDurationMs: 620,
       reasoningEffort: "low",
-      tools: [createRealtimeTool("aurotrone_agent_consult")],
+      tools: [createRealtimeTool("max_agent_consult")],
       ...browserRequest,
     };
     expect(await provider.isConfiguredAsync?.({ cfg, providerConfig: {} })).toBe(false);

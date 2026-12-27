@@ -1,16 +1,16 @@
 ---
-summary: "Supervise the Aurotrone Gateway as a child process from Electron or another host app"
+summary: "Supervise the Max Gateway as a child process from Electron or another host app"
 read_when:
-  - Embedding Aurotrone in a desktop or server application
+  - Embedding Max in a desktop or server application
   - Supervising the Gateway as a child process
   - Handling Gateway readiness, restart, shutdown, or invalid config without scraping logs
-title: "Embedding Aurotrone"
+title: "Embedding Max"
 ---
 
-An embedding host should supervise the installed `aurotrone` executable, use the
+An embedding host should supervise the installed `max` executable, use the
 Gateway WebSocket protocol as its control plane, and treat the child process as a
 replaceable runtime. This keeps process ownership, readiness, failure recovery,
-and upgrades explicit without depending on Aurotrone's private state layout.
+and upgrades explicit without depending on Max's private state layout.
 
 For client authentication and reconnect state, read
 [Building a Gateway client](/gateway/clients).
@@ -28,31 +28,31 @@ import { fileURLToPath } from "node:url";
 // Supply an absolute path to a real Node runtime managed by the host application.
 declare const hostNodeExecutable: string;
 
-const packageEntry = fileURLToPath(import.meta.resolve("aurotrone"));
-const aurotroneEntry = resolve(dirname(packageEntry), "..", "aurotrone.mjs");
-const gateway = spawn(hostNodeExecutable, [aurotroneEntry, "gateway", "--allow-unconfigured"], {
+const packageEntry = fileURLToPath(import.meta.resolve("max"));
+const maxEntry = resolve(dirname(packageEntry), "..", "max.mjs");
+const gateway = spawn(hostNodeExecutable, [maxEntry, "gateway", "--allow-unconfigured"], {
   env: {
     ...process.env,
-    AUROTRONE_DISABLE_BONJOUR: "1",
-    AUROTRONE_EXEC_SHELL_SNAPSHOT: "0",
-    AUROTRONE_NO_RESPAWN: "1",
-    AUROTRONE_SKIP_CHANNELS: "1",
+    MAX_DISABLE_BONJOUR: "1",
+    MAX_EXEC_SHELL_SNAPSHOT: "0",
+    MAX_NO_RESPAWN: "1",
+    MAX_SKIP_CHANNELS: "1",
   },
   stdio: ["ignore", "inherit", "inherit"],
 });
 ```
 
-Resolve Aurotrone through the installed package as shown; do not assume that a
-project-local `aurotrone` binary is on the host process's `PATH`. The example
+Resolve Max through the installed package as shown; do not assume that a
+project-local `max` binary is on the host process's `PATH`. The example
 inherits output so the child cannot block on full stdout or stderr pipes. If the
 host captures those streams instead, attach consumers immediately after spawning.
 
 | Setting                          | Embedding effect                                                                                                                                                                           |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `AUROTRONE_DISABLE_BONJOUR=1`     | Disables Gateway-owned LAN multicast advertising when the host owns discovery.                                                                                                             |
-| `AUROTRONE_NO_RESPAWN=1`          | In an unmanaged embedding child, prevents Aurotrone from handing an update restart to a detached child. Routine restarts remain in process, so the host keeps ownership of the tracked PID. |
-| `AUROTRONE_EXEC_SHELL_SNAPSHOT=0` | Disables login-shell snapshot capture for host exec commands.                                                                                                                              |
-| `AUROTRONE_SKIP_CHANNELS=1`       | Skips channel startup and reload. Set it only when the embedding app wants a control-plane or WebChat-only Gateway.                                                                        |
+| `MAX_DISABLE_BONJOUR=1`     | Disables Gateway-owned LAN multicast advertising when the host owns discovery.                                                                                                             |
+| `MAX_NO_RESPAWN=1`          | In an unmanaged embedding child, prevents Max from handing an update restart to a detached child. Routine restarts remain in process, so the host keeps ownership of the tracked PID. |
+| `MAX_EXEC_SHELL_SNAPSHOT=0` | Disables login-shell snapshot capture for host exec commands.                                                                                                                              |
+| `MAX_SKIP_CHANNELS=1`       | Skips channel startup and reload. Set it only when the embedding app wants a control-plane or WebChat-only Gateway.                                                                        |
 
 `--allow-unconfigured` bypasses only the `gateway.mode=local` startup guard. It
 does not write configuration or repair an invalid file. Omit it when the embedding
@@ -65,7 +65,7 @@ Shell snapshot capture runs `process.execPath -e <script>` from a login shell. I
 a normal Node process, `process.execPath` is the Node executable. Under Electron,
 it is the Electron binary, which can interpret the invocation as an application
 launch and show an "Unable to find Electron app" popup. Set
-`AUROTRONE_EXEC_SHELL_SNAPSHOT=0` in the Gateway child's environment, not only in
+`MAX_EXEC_SHELL_SNAPSHOT=0` in the Gateway child's environment, not only in
 the renderer process. For the same reason, `hostNodeExecutable` must point to a
 real Node runtime rather than Electron's `process.execPath`.
 
@@ -75,7 +75,7 @@ Gateway startup uses exit code `78` (`EX_CONFIG`) for configuration-class startu
 failures, including an invalid config. Branch on the exit code instead of scraping
 human-readable stderr:
 
-1. Run `aurotrone doctor --fix --yes --non-interactive` against the same config and
+1. Run `max doctor --fix --yes --non-interactive` against the same config and
    state environment as the Gateway child.
 2. Retry Gateway startup once after doctor exits successfully.
 3. If the child exits `78` again, stop the repair loop and surface the config
@@ -103,7 +103,7 @@ and request state are still being prepared, `connect` returns a retryable `UNAVA
 `details.reason: "startup-sidecars"`, a bounded `retryAfterMs`, and then closes
 with code `1013` and reason `gateway starting`. Use
 `resolveGatewayStartupRetryAfterMs` from
-`@aurotrone/gateway-protocol/startup-unavailable` or the reference client's built-in
+`@max/gateway-protocol/startup-unavailable` or the reference client's built-in
 policy, then reconnect. Background session recovery does not hold authenticated
 connections or reads of available sessions. A successful handshake does not mean
 every agent is ready for writes; honor each RPC's recovery response.
@@ -134,7 +134,7 @@ child to exit before replacing it.
 
 ## Use RPC instead of state files
 
-Keep the Gateway as the only owner of Aurotrone state. Common embedding operations
+Keep the Gateway as the only owner of Max state. Common embedding operations
 already have RPC methods:
 
 | Task                          | RPC methods                                          |
@@ -151,19 +151,19 @@ redaction sentinel as opaque and use the documented config write contract; it
 must never expect the Gateway to return plaintext secrets.
 
 Do not read or mutate files, SQLite tables, transcript files, or cache directories
-under `~/.aurotrone` to implement app features. Those layouts are private runtime
+under `~/.max` to implement app features. Those layouts are private runtime
 implementation details and can move or change without protocol compatibility.
 
 ## Install; do not flatten
 
-The root `aurotrone` package is not a single-file vendoring target. Bundled runtime
+The root `max` package is not a single-file vendoring target. Bundled runtime
 files under `dist/extensions` retain bare self-imports such as
-`aurotrone/plugin-sdk/*`, while the npm package intentionally excludes
+`max/plugin-sdk/*`, while the npm package intentionally excludes
 per-extension `node_modules` trees.
 
-Install Aurotrone through npm, pnpm, or another normal Node package installation so
+Install Max through npm, pnpm, or another normal Node package installation so
 Node can resolve the package exports and root dependency tree. Spawn the installed
-`aurotrone` executable. Do not copy only `dist`, flatten the package into an app
+`max` executable. Do not copy only `dist`, flatten the package into an app
 bundle, or vendor selected extension files.
 
 ## Related

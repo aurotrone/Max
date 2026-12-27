@@ -10,4 +10,4 @@ Use this rubric when assigning category Completeness scores for the
 - Automation Hooks: HOOK.md authoring, Hook discovery, Hook CLI management, Hook packs, Lifecycle event dispatch, api.on registration, Tool-call policy hooks, Message hooks, Session/lifecycle hooks, Plugin approval requests, cron_changed
 - Background Work: Workboard planning and dispatch, Standing orders and recurring programs, Progress cards and completion delivery, Orphan reconciliation and recovery
 - Heartbeat: Heartbeat scheduling, Active hours, Wake and cooldown handling, Due-only heartbeat tasks
-- Polling Controls: aurotrone message poll, Telegram polls, Teams polls, Poll flags, Channel capability gates, process poll, process log, Background process status, No-progress loop detection, Process input controls
+- Polling Controls: max message poll, Telegram polls, Teams polls, Poll flags, Channel capability gates, process poll, process log, Background process status, No-progress loop detection, Process input controls

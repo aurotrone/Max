@@ -42,13 +42,13 @@ suite.define(() => {
             role: "user",
             content: "Prepare the work for a handoff.",
             timestamp: now - 20_000,
-            __aurotrone: { id: "earlier-request", seq: 1 },
+            __max: { id: "earlier-request", seq: 1 },
           },
           {
             role: "assistant",
             content: "The current work is complete.",
             timestamp: now - 10_000,
-            __aurotrone: { id: "earlier-reply", seq: 2 },
+            __max: { id: "earlier-reply", seq: 2 },
           },
         ];
         const pendingInputs = {
@@ -65,7 +65,7 @@ suite.define(() => {
                 timestamp: now - 5_000,
                 provenance: { kind: "inter_session", sourceTool: "sessions_send" },
                 senderSession: { sessionKey: "agent:helper:main", agentId: "helper" },
-                __aurotrone: { id: "pending:earlier-handoff" },
+                __max: { id: "pending:earlier-handoff" },
               },
             },
           ],
@@ -104,13 +104,13 @@ suite.define(() => {
           role: "user",
           content: nextText,
           timestamp: now - 100_000,
-          __aurotrone: { id: "next-request", seq: 3, idempotencyKey: "remote-turn:user" },
+          __max: { id: "next-request", seq: 3, idempotencyKey: "remote-turn:user" },
         };
         const reply = {
           role: "assistant",
           content: replyText,
           timestamp: now - 99_000,
-          __aurotrone: { id: "next-reply", seq: 4, runId: "remote-turn" },
+          __max: { id: "next-reply", seq: 4, runId: "remote-turn" },
         };
         const saved = [...messages, next, reply];
         await gateway.setMethodResponse("chat.history", {
@@ -134,7 +134,7 @@ suite.define(() => {
             .getByText(message.content, { exact: true })
             .waitFor();
         }
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const handoff = thread.getByText(handoffText, { exact: true });
           const successor = thread.getByText(nextText, { exact: true });
           const frame = await takeControlUiScreenshotFrame(page, thread, [handoff, successor], {
@@ -173,7 +173,7 @@ suite.define(() => {
           role: "user",
           content: localText,
           timestamp: now + 1_000,
-          __aurotrone: { id: "local-request", seq: 5, idempotencyKey: `${runId}:user` },
+          __max: { id: "local-request", seq: 5, idempotencyKey: `${runId}:user` },
         };
         await gateway.setMethodResponse("chat.history", {
           ...history,

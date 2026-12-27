@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { databaseFixture } from "../state/database-preflight-fixtures.test-support.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   changedStoreFiles,
   listSqliteSidecars,
@@ -26,13 +26,13 @@ const checked = resolveDoctorHealthContributions()
   .map((contribution) => [contribution.id, contribution] as const);
 
 async function closeStores() {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }
 
 describe("Doctor contribution pending checks", () => {
-  let state: AurotroneTestState;
-  let cfg: AurotroneConfig;
+  let state: MaxTestState;
+  let cfg: MaxConfig;
   let databases: ReturnType<typeof databaseFixture>;
 
   const context = () =>
@@ -48,9 +48,9 @@ describe("Doctor contribution pending checks", () => {
     });
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       layout: "home",
-      prefix: "aurotrone-doctor-pending-read-only-",
+      prefix: "max-doctor-pending-read-only-",
     });
     cfg = {
       gateway: { mode: "local", auth: { mode: "token", token: "pending-read-only-test-token" } },

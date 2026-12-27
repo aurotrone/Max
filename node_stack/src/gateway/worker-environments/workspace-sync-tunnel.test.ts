@@ -40,10 +40,10 @@ import {
 
 const tempDirs = createTempDirTracker();
 const RECEIVER_CLEANUP_MS = 10_000;
-const attachmentDirectory = "aurotrone-inbound-12345678-1234-4234-8234-123456789abc";
+const attachmentDirectory = "max-inbound-12345678-1234-4234-8234-123456789abc";
 const userDirectories = [
-  "aurotrone-inbound-project",
-  "aurotrone-inbound-12345678-1234-4234-8234-123456789ab-",
+  "max-inbound-project",
+  "max-inbound-12345678-1234-4234-8234-123456789ab-",
 ];
 type TunnelHandle = Awaited<ReturnType<typeof startConnectedTunnel>>["handle"];
 type SyncRequest = Parameters<TunnelHandle["syncWorkspace"]>[0];
@@ -167,7 +167,7 @@ describe("worker tunnel manager", () => {
     });
 
     await expect(
-      sync(handle, tempDirs.make("aurotrone-worker-sync-failure-"), "two", 2),
+      sync(handle, tempDirs.make("max-worker-sync-failure-"), "two", 2),
     ).rejects.toThrow("Worker workspace sync failed: transfer denied");
     expect(hasCommand(fake, "worker workspace symlink escapes")).toBe(false);
     const rsyncCalls = fake.runs.filter((entry) => entry.argv[0] === "rsync");
@@ -177,7 +177,7 @@ describe("worker tunnel manager", () => {
   });
 
   it("rejects an unrelated setup path before transfer", async () => {
-    const unrelated = await fs.realpath(tempDirs.make("aurotrone-worker-unrelated-"));
+    const unrelated = await fs.realpath(tempDirs.make("max-worker-unrelated-"));
     const attackerWorkspace = workspaceSetup(
       unrelated,
       "worker:malformed-setup",
@@ -187,13 +187,13 @@ describe("worker tunnel manager", () => {
     await fs.mkdir(attackerWorkspace, { recursive: true });
     const sentinel = path.join(attackerWorkspace, "sentinel.txt");
     await fs.writeFile(sentinel, "keep\n");
-    const localPath = tempDirs.make("aurotrone-worker-malformed-setup-");
+    const localPath = tempDirs.make("max-worker-malformed-setup-");
     await fs.writeFile(path.join(localPath, "local.txt"), "local\n");
     const fake = fakeRunner((_argv, options) =>
       isSetup(options.input)
         ? success(
             `${JSON.stringify({
-              tag: "aurotrone-workspace-setup-v1",
+              tag: "max-workspace-setup-v1",
               canonicalHome: "/home/worker",
               canonicalWorkspace: attackerWorkspace,
             })}\n`,
@@ -232,7 +232,7 @@ describe("worker tunnel manager", () => {
       const fakeRsync = path.join(bin, "rsync");
       await fs.writeFile(
         fakeRsync,
-        '#!/bin/sh\nset -eu\nprintf \'%s\\n\' "$$" > "$AUROTRONE_TEST_RECEIVER_MARKER"\nread -r _ < "$AUROTRONE_TEST_RECEIVER_GATE"\nprintf \'late stale write\\n\' > "$AUROTRONE_TEST_RECEIVER_WORKSPACE/stale-late.txt"\n',
+        '#!/bin/sh\nset -eu\nprintf \'%s\\n\' "$$" > "$MAX_TEST_RECEIVER_MARKER"\nread -r _ < "$MAX_TEST_RECEIVER_GATE"\nprintf \'late stale write\\n\' > "$MAX_TEST_RECEIVER_WORKSPACE/stale-late.txt"\n',
         { mode: 0o755 },
       );
 
@@ -276,10 +276,10 @@ describe("worker tunnel manager", () => {
             env: {
               ...process.env,
               HOME: canonicalRemoteHome,
-              AUROTRONE_TEST_RECEIVER_PATH: `${bin}:${process.env.PATH ?? ""}`,
-              AUROTRONE_TEST_RECEIVER_GATE: receiverGate,
-              AUROTRONE_TEST_RECEIVER_MARKER: receiverMarker,
-              AUROTRONE_TEST_RECEIVER_WORKSPACE: receiverTarget,
+              MAX_TEST_RECEIVER_PATH: `${bin}:${process.env.PATH ?? ""}`,
+              MAX_TEST_RECEIVER_GATE: receiverGate,
+              MAX_TEST_RECEIVER_MARKER: receiverMarker,
+              MAX_TEST_RECEIVER_WORKSPACE: receiverTarget,
             },
             stdio: ["ignore", "ignore", "pipe"],
           });
@@ -372,7 +372,7 @@ describe("worker tunnel manager", () => {
           "stale.txt": "remove before fallback\n",
           "current.txt": "current\n",
         });
-        const manifestDirectory = path.join(remoteHome, ".aurotrone-worker/manifests");
+        const manifestDirectory = path.join(remoteHome, ".max-worker/manifests");
         const publishedManifests = await fs.readdir(manifestDirectory).catch((error: unknown) => {
           if ((error as NodeJS.ErrnoException).code === "ENOENT") {
             return [];
@@ -417,7 +417,7 @@ describe("worker tunnel manager", () => {
 
         const digest = result.manifestRef.slice("sha256:".length);
         const rawManifest = await fs.readFile(
-          path.join(remoteHome, ".aurotrone-worker/manifests", `${digest}.json`),
+          path.join(remoteHome, ".max-worker/manifests", `${digest}.json`),
           "utf8",
         );
         const manifest = parseWorkerWorkspaceManifest(rawManifest, result.manifestRef);
@@ -431,7 +431,7 @@ describe("worker tunnel manager", () => {
         const transfers = workspaceTransfers(fake);
         expect(transfers.map((entry) => rsyncArgvPort(entry.argv))).toEqual([2222, 22]);
         const residue = (await fs.readdir(path.dirname(remote))).filter((name) =>
-          name.startsWith(".aurotrone-accepted-"),
+          name.startsWith(".max-accepted-"),
         );
         expect(residue).toEqual([]);
       } finally {
@@ -513,7 +513,7 @@ describe("worker tunnel manager", () => {
   ])(
     "does not downgrade an operational $probe probe failure to plain sync",
     async ({ failedArg, message }) => {
-      const localPath = tempDirs.make("aurotrone-worker-probe-");
+      const localPath = tempDirs.make("max-worker-probe-");
       await fs.mkdir(path.join(localPath, ".git"));
       const fake = plainRunner("worker:probe-failure", "probe", 1, (argv) => {
         if (argv.includes(failedArg)) {
@@ -537,7 +537,7 @@ describe("worker tunnel manager", () => {
   );
 
   it("mirrors plain workspaces and rejects escaping symlinks in a git overlay", async () => {
-    const root = tempDirs.make("aurotrone-worker-sync-modes-");
+    const root = tempDirs.make("max-worker-sync-modes-");
     const plainPath = path.join(root, "plain");
     const gitPath = path.join(root, "git");
     const remoteHome = path.join(root, "remote-home");
@@ -581,7 +581,7 @@ describe("worker tunnel manager", () => {
 });
 
 it("reclaims an empty worker commit even when the file manifest is unchanged", async () => {
-  const { localPath, remoteHome } = await localWorkspace("aurotrone-worker-empty-commit-");
+  const { localPath, remoteHome } = await localWorkspace("max-worker-empty-commit-");
   await writeFiles(localPath, { "tracked.txt": "base\n" });
   await initializeGit(localPath, ".");
   const baseCommit = await git(localPath, "rev-parse", "HEAD");
@@ -614,10 +614,10 @@ it("reclaims an empty worker commit even when the file manifest is unchanged", a
 });
 
 it("materializes a large dirty git workspace as a credential-free commit-capable clone", async () => {
-  const { localPath, remoteHome } = await localWorkspace("aurotrone-worker-git-sync-");
+  const { localPath, remoteHome } = await localWorkspace("max-worker-git-sync-");
   await fs.mkdir(path.join(localPath, "generated"));
   await writeFiles(localPath, {
-    ".gitignore": "cache/**\nprivate/**\nmedia/inbound/aurotrone-staged-*/\n",
+    ".gitignore": "cache/**\nprivate/**\nmedia/inbound/max-staged-*/\n",
     ".worktreeinclude": "cache/*.txt\n",
     "gone.txt": "delete me\n",
     "rename-old.txt": "rename me\n",
@@ -663,7 +663,7 @@ it("materializes a large dirty git workspace as a credential-free commit-capable
   await fs.writeFile(path.join(localPath, privateInput), "raw input bytes");
   let checkedPartialManifest = false;
   const fake = localWorkspaceRunner(remoteHome, async (argv, localArgv, options) => {
-    if (checkedPartialManifest || !argv.at(-2)?.includes(":.aurotrone-worker/manifests/")) {
+    if (checkedPartialManifest || !argv.at(-2)?.includes(":.max-worker/manifests/")) {
       return undefined;
     }
     checkedPartialManifest = true;
@@ -808,7 +808,7 @@ it("materializes a large dirty git workspace as a credential-free commit-capable
 
   const manifestPath = path.join(
     remoteHome,
-    ".aurotrone-worker/manifests",
+    ".max-worker/manifests",
     `${result.manifestRef.slice("sha256:".length)}.json`,
   );
   const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8")) as {

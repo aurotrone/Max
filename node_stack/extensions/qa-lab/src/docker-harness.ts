@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runExec } from "aurotrone/plugin-sdk/process-runtime";
+import { runExec } from "max/plugin-sdk/process-runtime";
 import { toRepoRelativePath } from "./cli-paths.js";
 import { seedQaAgentWorkspace } from "./qa-agent-workspace.js";
 import {
@@ -11,7 +11,7 @@ import {
 import { buildQaGatewayConfig } from "./qa-gateway-config.js";
 
 const QA_LAB_INTERNAL_PORT = 43123;
-const QA_LAB_UI_OVERLAY_DIR = "/opt/aurotrone-qa-lab-ui";
+const QA_LAB_UI_OVERLAY_DIR = "/opt/max-qa-lab-ui";
 const QA_DOCKER_PLUGIN_SELECTION = "acpx qa-channel qa-lab";
 
 function renderHealthcheck(port: number, retries: number, startPeriod: number) {
@@ -45,7 +45,7 @@ export async function writeQaDockerHarnessFiles(params: {
   const gatewayToken = params.gatewayToken ?? `qa-token-${randomUUID()}`;
   const providerBaseUrl = params.providerBaseUrl ?? "http://qa-mock-openai:44080/v1";
   const qaBusBaseUrl = params.qaBusBaseUrl ?? "http://qa-lab:43123";
-  const imageName = params.imageName ?? "aurotrone:qa-local-prebaked";
+  const imageName = params.imageName ?? "max:qa-local-prebaked";
   const usePrebuiltImage = params.usePrebuiltImage ?? false;
   const bindUiDist = params.bindUiDist ?? false;
 
@@ -60,7 +60,7 @@ export async function writeQaDockerHarnessFiles(params: {
     gatewayPort: 18789,
     gatewayToken,
     providerBaseUrl,
-    workspaceDir: "/tmp/aurotrone/workspace",
+    workspaceDir: "/tmp/max/workspace",
     controlUiRoot: "/app/dist/control-ui",
     enabledPluginIds: ["acpx"],
     transportPluginIds: QA_CHANNEL_REQUIRED_PLUGIN_IDS,
@@ -73,7 +73,7 @@ export async function writeQaDockerHarnessFiles(params: {
   const repoMount = toRepoRelativePath(outputDir, repoRoot) || ".";
   const imageBlock = usePrebuiltImage
     ? `    image: ${imageName}\n`
-    : `    build:\n      context: ${JSON.stringify(repoMount)}\n      dockerfile: Dockerfile\n      args:\n        AUROTRONE_EXTENSIONS: "${QA_DOCKER_PLUGIN_SELECTION}"\n`;
+    : `    build:\n      context: ${JSON.stringify(repoMount)}\n      dockerfile: Dockerfile\n      args:\n        MAX_EXTENSIONS: "${QA_DOCKER_PLUGIN_SELECTION}"\n`;
   const taxonomyMount = toRepoRelativePath(outputDir, path.join(repoRoot, "taxonomy.yaml"));
   const qaLabUiMount = toRepoRelativePath(
     outputDir,
@@ -84,8 +84,8 @@ export async function writeQaDockerHarnessFiles(params: {
   qa-mock-openai:
 ${imageBlock}    pull_policy: never
 ${renderHealthcheck(44080, 6, 3)}    environment:
-      AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1"
-      AUROTRONE_PROFILE: ""
+      MAX_ENABLE_PRIVATE_QA_CLI: "1"
+      MAX_PROFILE: ""
     command:
       - node
       - dist/index.js
@@ -100,40 +100,40 @@ ${imageBlock}    pull_policy: never
     ports:
       - "127.0.0.1:${qaLabPort}:${QA_LAB_INTERNAL_PORT}"
     volumes:
-      - ./state:/opt/aurotrone-scaffold:ro
+      - ./state:/opt/max-scaffold:ro
       - ${JSON.stringify(`${taxonomyMount}:/app/taxonomy.yaml:ro`)}
 ${bindUiDist ? `      - ${JSON.stringify(`${qaLabUiMount}:${QA_LAB_UI_OVERLAY_DIR}:ro`)}\n` : ""}${renderHealthcheck(QA_LAB_INTERNAL_PORT, 6, 5)}    environment:
-      AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1"
-      AUROTRONE_CONFIG_PATH: /opt/aurotrone-scaffold/aurotrone.json
-      AUROTRONE_STATE_DIR: /tmp/aurotrone/state
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1"
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1"
-      AUROTRONE_SKIP_CANVAS_HOST: "1"
-      AUROTRONE_PROFILE: ""
+      MAX_ENABLE_PRIVATE_QA_CLI: "1"
+      MAX_CONFIG_PATH: /opt/max-scaffold/max.json
+      MAX_STATE_DIR: /tmp/max/state
+      MAX_SKIP_GMAIL_WATCHER: "1"
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1"
+      MAX_SKIP_CANVAS_HOST: "1"
+      MAX_PROFILE: ""
     command:
       - sh
       - -lc
-      - AUROTRONE_QA_CONTROL_UI_PROXY_TOKEN="$(node -e 'const fs=require("node:fs");const cfg=JSON.parse(fs.readFileSync("/opt/aurotrone-scaffold/aurotrone.json","utf8"));process.stdout.write(cfg.gateway?.auth?.token ?? "")')" exec node dist/index.js qa ui --host 0.0.0.0 --port ${QA_LAB_INTERNAL_PORT} --advertise-host 127.0.0.1 --advertise-port ${qaLabPort} --control-ui-url http://127.0.0.1:${gatewayPort}/ --control-ui-proxy-target http://aurotrone-qa-gateway:18789/${bindUiDist ? ` --ui-dist-dir ${QA_LAB_UI_OVERLAY_DIR}` : ""} --auto-kickoff-target direct --send-kickoff-on-start --embedded-gateway disabled
+      - MAX_QA_CONTROL_UI_PROXY_TOKEN="$(node -e 'const fs=require("node:fs");const cfg=JSON.parse(fs.readFileSync("/opt/max-scaffold/max.json","utf8"));process.stdout.write(cfg.gateway?.auth?.token ?? "")')" exec node dist/index.js qa ui --host 0.0.0.0 --port ${QA_LAB_INTERNAL_PORT} --advertise-host 127.0.0.1 --advertise-port ${qaLabPort} --control-ui-url http://127.0.0.1:${gatewayPort}/ --control-ui-proxy-target http://max-qa-gateway:18789/${bindUiDist ? ` --ui-dist-dir ${QA_LAB_UI_OVERLAY_DIR}` : ""} --auto-kickoff-target direct --send-kickoff-on-start --embedded-gateway disabled
     depends_on:
       qa-mock-openai:
         condition: service_healthy
-  aurotrone-qa-gateway:
+  max-qa-gateway:
 ${imageBlock}    pull_policy: never
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:${gatewayPort}:18789"
     environment:
-      AUROTRONE_CONFIG_PATH: /tmp/aurotrone/aurotrone.json
-      AUROTRONE_STATE_DIR: /tmp/aurotrone/state
-      AUROTRONE_NO_RESPAWN: "1"
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1"
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1"
-      AUROTRONE_SKIP_CANVAS_HOST: "1"
-      AUROTRONE_PROFILE: ""
+      MAX_CONFIG_PATH: /tmp/max/Max.json
+      MAX_STATE_DIR: /tmp/max/state
+      MAX_NO_RESPAWN: "1"
+      MAX_SKIP_GMAIL_WATCHER: "1"
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1"
+      MAX_SKIP_CANVAS_HOST: "1"
+      MAX_PROFILE: ""
     volumes:
-      - ./state:/opt/aurotrone-scaffold:ro
-      - ${JSON.stringify(`${repoMount}:/opt/aurotrone-repo:ro`)}
+      - ./state:/opt/max-scaffold:ro
+      - ${JSON.stringify(`${repoMount}:/opt/max-repo:ro`)}
 ${renderHealthcheck(18789, 12, 15)}    depends_on:
       qa-lab:
         condition: service_healthy
@@ -142,7 +142,7 @@ ${renderHealthcheck(18789, 12, 15)}    depends_on:
     command:
       - sh
       - -lc
-      - mkdir -p /tmp/aurotrone/workspace /tmp/aurotrone/state && cp /opt/aurotrone-scaffold/aurotrone.json /tmp/aurotrone/aurotrone.json && cp -R /opt/aurotrone-scaffold/seed-workspace/. /tmp/aurotrone/workspace/ && rm -rf /tmp/aurotrone/workspace/repo && ln -s /opt/aurotrone-repo /tmp/aurotrone/workspace/repo && exec node dist/index.js gateway run --port 18789 --bind lan --allow-unconfigured
+      - mkdir -p /tmp/max/workspace /tmp/max/state && cp /opt/max-scaffold/max.json /tmp/max/Max.json && cp -R /opt/max-scaffold/seed-workspace/. /tmp/max/workspace/ && rm -rf /tmp/max/workspace/repo && ln -s /opt/max-repo /tmp/max/workspace/repo && exec node dist/index.js gateway run --port 18789 --bind lan --allow-unconfigured
 `;
 
   const files = [
@@ -150,7 +150,7 @@ ${renderHealthcheck(18789, 12, 15)}    depends_on:
     [
       ".env.example",
       `# QA Docker harness example env
-AUROTRONE_GATEWAY_TOKEN=${gatewayToken}
+MAX_GATEWAY_TOKEN=${gatewayToken}
 QA_GATEWAY_PORT=${gatewayPort}
 QA_BUS_BASE_URL=${qaBusBaseUrl}
 QA_PROVIDER_BASE_URL=${providerBaseUrl}
@@ -167,12 +167,12 @@ Files:
 
 - \`docker-compose.qa.yml\`
 - \`.env.example\`
-- \`state/aurotrone.json\`
+- \`state/max.json\`
 
 Suggested flow:
 
 1. Build the prebaked image once:
-   - \`docker build -t aurotrone:qa-local-prebaked --build-arg AUROTRONE_EXTENSIONS="${QA_DOCKER_PLUGIN_SELECTION}" -f Dockerfile .\`
+   - \`docker build -t max:qa-local-prebaked --build-arg MAX_EXTENSIONS="${QA_DOCKER_PLUGIN_SELECTION}" -f Dockerfile .\`
 2. Start the stack:
    - \`docker compose -f docker-compose.qa.yml up${usePrebuiltImage ? "" : " --build"} -d\`
 3. Open the QA dashboard:
@@ -201,7 +201,7 @@ The gateway runs with in-process restarts inside Docker so restart actions do no
 kill the container by detaching a replacement child.
 `,
     ],
-    [path.join("state", "aurotrone.json"), `${JSON.stringify(config, null, 2)}\n`],
+    [path.join("state", "max.json"), `${JSON.stringify(config, null, 2)}\n`],
   ] as const;
 
   await Promise.all(
@@ -223,7 +223,7 @@ kill the container by detaching a replacement child.
 }
 
 export async function buildQaDockerHarnessImage(params: { repoRoot: string; imageName?: string }) {
-  const imageName = params.imageName ?? "aurotrone:qa-local-prebaked";
+  const imageName = params.imageName ?? "max:qa-local-prebaked";
 
   await runExec(
     "docker",
@@ -232,7 +232,7 @@ export async function buildQaDockerHarnessImage(params: { repoRoot: string; imag
       "-t",
       imageName,
       "--build-arg",
-      `AUROTRONE_EXTENSIONS=${QA_DOCKER_PLUGIN_SELECTION}`,
+      `MAX_EXTENSIONS=${QA_DOCKER_PLUGIN_SELECTION}`,
       "-f",
       "Dockerfile",
       ".",

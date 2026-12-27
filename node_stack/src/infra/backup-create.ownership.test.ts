@@ -1,25 +1,25 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { backupCreateCommand } from "../commands/backup.js";
 import { createTestRuntime } from "../commands/test-runtime-config-helpers.js";
 import { readBackupRunFreshness } from "../state/backup-run-records.js";
-import { inspectAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry-listing.js";
+import { inspectMaxRegisteredAgentDatabases } from "../state/max-agent-db-registry-listing.js";
 import {
-  registerAurotroneAgentDatabase,
-  unregisterAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db-registry.js";
+  registerMaxAgentDatabase,
+  unregisterMaxAgentDatabase,
+} from "../state/max-agent-db-registry.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  MAX_AGENT_SCHEMA_VERSION,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabase,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabase,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { buildBackupArchivePath } from "./backup-archive-path-policy.js";
 import {
   backupCase,
@@ -51,12 +51,12 @@ describe("backup SQLite ownership", () => {
     backupCase({ layout: "home", prefix: "backup-workspace-alias-" })(async (state, alias) => {
       const includeWorkspace = alias !== "dot";
       await state.writeConfig({ agents: { defaults: { workspace: state.home } } });
-      const agentPath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
-      openAurotroneAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
-      closeAurotroneAgentDatabasesForTest();
+      const agentPath = path.join(state.agentDir(), "max-agent.sqlite");
+      openMaxAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
+      closeMaxAgentDatabasesForTest();
       const aliasPath =
         alias === "dot"
-          ? `${state.agentDir()}${path.sep}.${path.sep}aurotrone-agent.sqlite`
+          ? `${state.agentDir()}${path.sep}.${path.sep}max-agent.sqlite`
           : alias === "namespace"
             ? path.toNamespacedPath(agentPath)
             : path.join(state.agentDir(), "z-alias.sqlite");
@@ -64,14 +64,14 @@ describe("backup SQLite ownership", () => {
         await fs.symlink(agentPath, aliasPath);
       }
       if (alias === "namespace") {
-        const stateDb = openAurotroneStateDatabase({ env: state.env });
+        const stateDb = openMaxStateDatabase({ env: state.env });
         stateDb.db
           .prepare("INSERT INTO agent_databases VALUES ('main', ?, ?, ?, ?)")
-          .run(aliasPath, AUROTRONE_AGENT_SCHEMA_VERSION, Date.now(), 1);
+          .run(aliasPath, MAX_AGENT_SCHEMA_VERSION, Date.now(), 1);
       } else {
-        registerAurotroneAgentDatabase({ agentId: "main", path: aliasPath, env: state.env });
+        registerMaxAgentDatabase({ agentId: "main", path: aliasPath, env: state.env });
       }
-      closeAurotroneStateDatabase();
+      closeMaxStateDatabase();
       const snapshots = vi.fn();
       const runtime = createTestRuntime();
       const archive = await backupCreateCommand(runtime, {
@@ -81,14 +81,14 @@ describe("backup SQLite ownership", () => {
       });
       expect(archive.verified).toBe(true);
       if (alias !== "namespace") {
-        expectSnapshotOwners(snapshots, resolveAurotroneStateSqlitePath(state.env), agentPath);
+        expectSnapshotOwners(snapshots, resolveMaxStateSqlitePath(state.env), agentPath);
       }
       const restoredRoot = state.path("restored");
       await expect(restoreBackup(state, archive, runtime)).resolves.toMatchObject({ ok: true });
       if (alias === "namespace") {
         const restoredAgents = (await listDirectoryTreeStrict(restoredRoot))
           .map((walkEntry) => walkEntry.dirent)
-          .filter((entry) => !entry.isDirectory() && entry.name === "aurotrone-agent.sqlite")
+          .filter((entry) => !entry.isDirectory() && entry.name === "max-agent.sqlite")
           .map((entry) => path.join(entry.parentPath, entry.name));
         const expected = buildBackupArchivePath(archive.archiveRoot, agentPath).replaceAll(
           "\\",
@@ -117,25 +117,25 @@ describe("backup SQLite ownership", () => {
     "refuses different registered owners sharing a database (%s)",
     backupCase({ layout: "home", prefix: "backup-conflicting-owners-" })(async (state, alias) => {
       await state.writeConfig({ agents: { defaults: { workspace: state.home } } });
-      const agentPath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
+      const agentPath = path.join(state.agentDir(), "max-agent.sqlite");
       if (alias === "global hardlink") {
-        registerAurotroneAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
-        closeAurotroneStateDatabase();
+        registerMaxAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
+        closeMaxStateDatabase();
         await fs.mkdir(state.agentDir(), { recursive: true });
-        await fs.link(resolveAurotroneStateSqlitePath(state.env), agentPath);
+        await fs.link(resolveMaxStateSqlitePath(state.env), agentPath);
       } else {
-        openAurotroneAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
-        closeAurotroneAgentDatabasesForTest();
+        openMaxAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
+        closeMaxAgentDatabasesForTest();
         const workerPath =
           alias === "same path"
             ? agentPath
-            : path.join(state.agentDir("worker"), "aurotrone-agent.sqlite");
+            : path.join(state.agentDir("worker"), "max-agent.sqlite");
         if (alias === "agent hardlink") {
           await fs.mkdir(path.dirname(workerPath), { recursive: true });
           await fs.link(agentPath, workerPath);
         }
-        registerAurotroneAgentDatabase({ agentId: "worker", path: workerPath, env: state.env });
-        closeAurotroneStateDatabase();
+        registerMaxAgentDatabase({ agentId: "worker", path: workerPath, env: state.env });
+        closeMaxStateDatabase();
       }
       const output = state.path("rejected.tar.gz");
       await expect(
@@ -176,26 +176,26 @@ describe("backup SQLite ownership", () => {
     "restores late-registered agents and their registry rows",
     backupCase({ prefix: "backup-late-agent-owner-" })(async (state) => {
       await isolateBackupScratch(state);
-      const agentPath = state.path("external-agent", "aurotrone-agent.sqlite");
+      const agentPath = state.path("external-agent", "max-agent.sqlite");
       const registration = { agentId: "main", path: agentPath, env: state.env };
-      const agent = openAurotroneAgentDatabase(registration);
+      const agent = openMaxAgentDatabase(registration);
       agent.db.exec(`
           CREATE TABLE durable_records (value TEXT NOT NULL);
           INSERT INTO durable_records VALUES ('registered-before-root-capture');
         `);
-      closeAurotroneAgentDatabasesForTest();
-      unregisterAurotroneAgentDatabase(registration);
-      closeAurotroneStateDatabase();
-      expect(await inspectAurotroneRegisteredAgentDatabases({ env: state.env })).toEqual([]);
-      const globalPath = resolveAurotroneStateSqlitePath(state.env);
+      closeMaxAgentDatabasesForTest();
+      unregisterMaxAgentDatabase(registration);
+      closeMaxStateDatabase();
+      expect(await inspectMaxRegisteredAgentDatabases({ env: state.env })).toEqual([]);
+      const globalPath = resolveMaxStateSqlitePath(state.env);
       const capture = sqliteSnapshot.createVerifiedSqliteSnapshot;
       let registered = false;
       const snapshot = vi
         .spyOn(sqliteSnapshot, "createVerifiedSqliteSnapshot")
         .mockImplementation(async (options) => {
           if (!registered && options.sourcePath === globalPath) {
-            registerAurotroneAgentDatabase(registration);
-            closeAurotroneStateDatabase();
+            registerMaxAgentDatabase(registration);
+            closeMaxStateDatabase();
             registered = true;
           }
           return await capture(options);
@@ -243,20 +243,20 @@ describe("backup SQLite ownership", () => {
       async (state, { role, journal }: HardlinkOwner) => {
         const ownerPath =
           role === "global"
-            ? resolveAurotroneStateSqlitePath(state.env)
-            : path.join(state.agentDir(), "aurotrone-agent.sqlite");
+            ? resolveMaxStateSqlitePath(state.env)
+            : path.join(state.agentDir(), "max-agent.sqlite");
         const aliasPath = path.join(path.dirname(ownerPath), "a-alias.sqlite");
         const owner =
           role === "global"
-            ? openAurotroneStateDatabase({ env: state.env })
-            : openAurotroneAgentDatabase({ agentId: "main", path: ownerPath, env: state.env });
+            ? openMaxStateDatabase({ env: state.env })
+            : openMaxAgentDatabase({ agentId: "main", path: ownerPath, env: state.env });
         owner.db.exec("CREATE TABLE durable_records (value TEXT NOT NULL)");
-        closeAurotroneAgentDatabasesForTest();
-        closeAurotroneStateDatabase();
+        closeMaxAgentDatabasesForTest();
+        closeMaxStateDatabase();
         await fs.link(ownerPath, aliasPath);
         if (role === "agent") {
-          registerAurotroneAgentDatabase({ agentId: "main", path: aliasPath, env: state.env });
-          closeAurotroneStateDatabase();
+          registerMaxAgentDatabase({ agentId: "main", path: aliasPath, env: state.env });
+          closeMaxStateDatabase();
         }
         const sqlite = requireNodeSqlite();
         const writer = new sqlite.DatabaseSync(ownerPath);
@@ -349,7 +349,7 @@ describe.skipIf(process.platform === "win32")("backup SQLite symbolic link loops
         }
         const loopPath =
           ownership === "canonical"
-            ? resolveAurotroneStateSqlitePath(state.env)
+            ? resolveMaxStateSqlitePath(state.env)
             : state.statePath("foreign", "cycle.sqlite");
         await fs.mkdir(path.dirname(loopPath), { recursive: true });
         await fs.symlink(path.basename(loopPath), loopPath);
@@ -374,32 +374,32 @@ describe("backup Doctor migration originals", () => {
     "keeps retained originals by default and omits only Doctor-named groups on request",
     backupCase({ layout: "home", prefix: "backup-migration-originals-" })(async (state) => {
       await state.writeConfig({ agents: { defaults: { workspace: state.home } } });
-      const agentPath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
-      openAurotroneAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
-      closeAurotroneAgentDatabasesForTest();
-      closeAurotroneStateDatabase();
-      const statePath = resolveAurotroneStateSqlitePath(state.env);
+      const agentPath = path.join(state.agentDir(), "max-agent.sqlite");
+      openMaxAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
+      closeMaxAgentDatabasesForTest();
+      closeMaxStateDatabase();
+      const statePath = resolveMaxStateSqlitePath(state.env);
       const id = "0b6f3c1e-8f2a-4c1d-9e3b-5a7d2c4f6e81";
-      const retiredPath = path.join(state.agentDir("retired"), "aurotrone-agent.sqlite");
-      const registeredPath = state.statePath("registered-retired", "aurotrone-agent.sqlite");
+      const retiredPath = path.join(state.agentDir("retired"), "max-agent.sqlite");
+      const registeredPath = state.statePath("registered-retired", "max-agent.sqlite");
       for (const target of [
         { agentId: "retired", path: retiredPath },
         { agentId: "registered-retired", path: registeredPath },
       ]) {
-        openAurotroneAgentDatabase({ ...target, env: state.env });
+        openMaxAgentDatabase({ ...target, env: state.env });
       }
-      closeAurotroneAgentDatabasesForTest();
-      unregisterAurotroneAgentDatabase({ agentId: "retired", path: retiredPath, env: state.env });
-      closeAurotroneStateDatabase();
+      closeMaxAgentDatabasesForTest();
+      unregisterMaxAgentDatabase({ agentId: "retired", path: retiredPath, env: state.env });
+      closeMaxStateDatabase();
       const physicalPath = state.statePath("backing.sqlite");
-      const aliasPath = path.join(state.agentDir("aliased"), "aurotrone-agent.sqlite");
-      openAurotroneAgentDatabase({ agentId: "aliased", path: physicalPath, env: state.env });
-      closeAurotroneAgentDatabasesForTest();
-      unregisterAurotroneAgentDatabase({ agentId: "aliased", path: physicalPath, env: state.env });
+      const aliasPath = path.join(state.agentDir("aliased"), "max-agent.sqlite");
+      openMaxAgentDatabase({ agentId: "aliased", path: physicalPath, env: state.env });
+      closeMaxAgentDatabasesForTest();
+      unregisterMaxAgentDatabase({ agentId: "aliased", path: physicalPath, env: state.env });
       await fs.mkdir(path.dirname(aliasPath), { recursive: true });
       await fs.symlink(physicalPath, aliasPath);
-      registerAurotroneAgentDatabase({ agentId: "aliased", path: aliasPath, env: state.env });
-      closeAurotroneStateDatabase();
+      registerMaxAgentDatabase({ agentId: "aliased", path: aliasPath, env: state.env });
+      closeMaxStateDatabase();
       const postgresOriginal = `${statePath}.pre-startup-migration-${id}.postgres.bak`;
       const originals = [
         `${agentPath}.pre-startup-migration-${id}.bak`,

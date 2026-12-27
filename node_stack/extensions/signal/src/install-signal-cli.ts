@@ -1,21 +1,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { walkDirectory } from "@aurotrone/fs-safe/walk";
-import { extractErrorCode, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { root as fsRoot } from "aurotrone/plugin-sdk/file-access-runtime";
-import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
-import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
-import { runPluginCommandWithTimeout } from "aurotrone/plugin-sdk/run-command";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { CONFIG_DIR, extractArchive, resolveBrewExecutable } from "aurotrone/plugin-sdk/setup-tools";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { walkDirectory } from "@max/fs-safe/walk";
+import { extractErrorCode, formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { root as fsRoot } from "max/plugin-sdk/file-access-runtime";
+import { redactToolPayloadText } from "max/plugin-sdk/logging-core";
+import { readProviderJsonObjectResponse } from "max/plugin-sdk/provider-http";
+import { runPluginCommandWithTimeout } from "max/plugin-sdk/run-command";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { CONFIG_DIR, extractArchive, resolveBrewExecutable } from "max/plugin-sdk/setup-tools";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { withTempDownloadPath } from "aurotrone/plugin-sdk/temp-path";
-import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { withTempDownloadPath } from "max/plugin-sdk/temp-path";
+import { sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 
 type NamedAsset = {
   name: string;
@@ -193,7 +193,7 @@ export async function installSignalCli(runtime: RuntimeEnv): Promise<SignalInsta
       auditContext: "signal-cli-release-info",
       init: {
         headers: {
-          "User-Agent": "aurotrone",
+          "User-Agent": "max",
           Accept: "application/vnd.github+json",
         },
       },
@@ -251,7 +251,7 @@ export async function installSignalCli(runtime: RuntimeEnv): Promise<SignalInsta
     }
 
     return await withTempDownloadPath(
-      { prefix: "aurotrone-signal", fileName: asset.name },
+      { prefix: "max-signal", fileName: asset.name },
       async (archivePath) => {
         runtime.log(`Downloading signal-cli ${releaseInfo.version} (${asset.name})…`);
         await downloadToFile(asset.browser_download_url, archivePath);

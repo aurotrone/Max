@@ -23,7 +23,7 @@ it.each(["allowed", "revoked"] as const)(
     });
     const overlays = createApplicationOverlays(harness.gateway);
     const postMessage = vi.fn();
-    vi.stubGlobal("webkit", { messageHandlers: { aurotroneUpdate: { postMessage } } });
+    vi.stubGlobal("webkit", { messageHandlers: { maxUpdate: { postMessage } } });
     const mounted = mountSolid(() =>
       createComponent(CustodianAlertCard, {
         alert: {
@@ -41,7 +41,7 @@ it.each(["allowed", "revoked"] as const)(
       mounted.container.querySelector<HTMLButtonElement>(".custodian__alert-action")!.click();
       const confirm = await dialog.waitFor(() => {
         const button = document.body.querySelector<HTMLButtonElement>(
-          "aurotrone-modal-dialog aurotrone-modal-actions .btn.danger",
+          "max-modal-dialog max-modal-actions .btn.danger",
         );
         expect(button?.textContent).toContain("Update Mac app and restart");
         return button!;
@@ -58,7 +58,7 @@ it.each(["allowed", "revoked"] as const)(
       await vi.dynamicImportSettled();
       if (authority === "allowed") {
         expect(postMessage).toHaveBeenCalledExactlyOnceWith({ type: "start-update" });
-        expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
+        expect(document.querySelector("max-modal-dialog")).toBeNull();
       } else {
         expect(postMessage).not.toHaveBeenCalled();
         expect(document.querySelector('[role="alert"]')?.textContent).toContain(

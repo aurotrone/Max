@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { Model } from "max/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import { isLiveTestEnabled } from "../live-test-helpers.js";
@@ -31,7 +31,7 @@ async function resolveLiveModel(
   authStorage: AuthStorage,
 ): Promise<{ model: Model; modelRegistry: ModelRegistry }> {
   const requestedModelId =
-    process.env.AUROTRONE_LIVE_AGENT_SESSION_MODEL?.trim() || DEFAULT_MODEL_ID;
+    process.env.MAX_LIVE_AGENT_SESSION_MODEL?.trim() || DEFAULT_MODEL_ID;
   await writeFile(
     modelsPath,
     `${JSON.stringify(
@@ -75,7 +75,7 @@ async function createLiveSession(
     handlers?: ExtensionFactory;
   } = {},
 ) {
-  const root = await mkdtemp(join(tmpdir(), "aurotrone-agent-session-live-"));
+  const root = await mkdtemp(join(tmpdir(), "max-agent-session-live-"));
   tempRoots.push(root);
   const cwd = join(root, "workspace");
   const modelsPath = join(root, "models.json");

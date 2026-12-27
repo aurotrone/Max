@@ -1,9 +1,9 @@
-import { isAurotroneRuntimeContextCustomMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { isMaxRuntimeContextCustomMessage } from "max/plugin-sdk/agent-harness-runtime";
 import {
   selectQaActiveSessionTranscriptEvents,
   wrapPromptDataBlock,
-} from "aurotrone/plugin-sdk/qa-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/qa-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { extractGatewayMessageText } from "./gateway-log-sentinel.js";
 
 export async function findSubagentHandoffReply(
@@ -26,7 +26,7 @@ export async function findSubagentHandoffReply(
     if (!isRecord(message) || message.role !== "assistant" || message.phase === "commentary") {
       continue;
     }
-    const meta = message["__aurotrone"];
+    const meta = message["__max"];
     if (!isRecord(meta)) {
       continue;
     }
@@ -71,7 +71,7 @@ export async function findSubagentHandoffReply(
       event.type === "reset" ||
       event.type === "compaction" ||
       (event.type === "custom_message" &&
-        !isAurotroneRuntimeContextCustomMessage({
+        !isMaxRuntimeContextCustomMessage({
           role: "custom",
           customType: event.customType,
           details: event.details,
@@ -103,7 +103,7 @@ export async function findSubagentHandoffReply(
         }
       }
     } else if (delivered && typeof id === "string") {
-      const meta = isRecord(message["__aurotrone"]) ? message["__aurotrone"] : undefined;
+      const meta = isRecord(message["__max"]) ? message["__max"] : undefined;
       const reply =
         visible.get(`id:${id}`) ??
         (typeof meta?.runId === "string" ? visible.get(`run:${meta.runId}`) : undefined);

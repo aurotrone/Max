@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { pruneMapToMaxSize } from "../../infra/map-size.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { shouldPreferProviderRuntimeResolvedModel } from "../../plugins/provider-runtime.js";
@@ -15,7 +15,7 @@ import type { PreparedAgentRuntimeAuthAttempt, AgentRuntimeAuthPlan } from "./ty
 export function providerUsesCredentialScopedModelMetadata(params: {
   provider: string;
   modelId: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentDir?: string;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
@@ -134,7 +134,7 @@ const ROUTE_MODEL_MEMO_MAX_ENTRIES = 64;
 export function createPreparedRuntimeModelMaterializer<Model extends RuntimeRouteModel>(params: {
   provider: string;
   modelId: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   metadataSnapshot?: PluginMetadataSnapshot;
   getModel(): Model;

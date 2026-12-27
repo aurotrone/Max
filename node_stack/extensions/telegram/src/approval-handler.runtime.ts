@@ -2,29 +2,29 @@ import type {
   ChannelApprovalCapabilityHandlerContext,
   ChannelApprovalKind,
   PendingApprovalView,
-} from "aurotrone/plugin-sdk/approval-handler-runtime";
-import { createChannelApprovalNativeRuntimeAdapterAsync } from "aurotrone/plugin-sdk/approval-handler-runtime";
-import { buildChannelApprovalNativeTargetKey } from "aurotrone/plugin-sdk/approval-native-runtime";
+} from "max/plugin-sdk/approval-handler-runtime";
+import { createChannelApprovalNativeRuntimeAdapterAsync } from "max/plugin-sdk/approval-handler-runtime";
+import { buildChannelApprovalNativeTargetKey } from "max/plugin-sdk/approval-native-runtime";
 import {
   buildPluginApprovalPendingReplyPayload,
   buildApprovalPresentationFromActionDescriptors,
   buildExecApprovalPendingReplyPayload,
   formatExecApprovalExpiresIn,
-} from "aurotrone/plugin-sdk/approval-reply-runtime";
-import type { ExecApprovalPendingReplyParams } from "aurotrone/plugin-sdk/approval-reply-runtime";
+} from "max/plugin-sdk/approval-reply-runtime";
+import type { ExecApprovalPendingReplyParams } from "max/plugin-sdk/approval-reply-runtime";
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
   SystemAgentApprovalRequest,
-} from "aurotrone/plugin-sdk/approval-runtime";
+} from "max/plugin-sdk/approval-runtime";
 import {
   buildOutboundSessionContext,
   sendDurableMessageBatch,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { resolveGatewayPublicOrigin } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { resolveGatewayPublicOrigin } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { buildTelegramApprovalCallbackData } from "./approval-callback-data.js";
 import {
   buildTelegramNativeExpiredApprovalText,
@@ -114,7 +114,7 @@ function buildPendingPayload(params: {
     // emphasis in a config value cannot hide part of it.
     const fence = markdownCodeFence(view.operationSummary);
     const lines = [
-      "🔒 Aurotrone change requires approval",
+      "🔒 Max change requires approval",
       "Change:",
       fence,
       view.operationSummary,
@@ -136,7 +136,7 @@ function buildPendingPayload(params: {
     const buttons = decisionButtons.length > 0 ? [decisionButtons] : [];
     return {
       text: lines.join("\n"),
-      buttons: reviewUrl ? [[{ text: "Review in Aurotrone", url: reviewUrl }], ...buttons] : buttons,
+      buttons: reviewUrl ? [[{ text: "Review in Max", url: reviewUrl }], ...buttons] : buttons,
     };
   }
   const execView = params.view.approvalKind === "exec" ? params.view : undefined;

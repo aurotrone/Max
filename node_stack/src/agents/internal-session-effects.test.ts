@@ -10,7 +10,7 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import {
@@ -19,7 +19,7 @@ import {
 } from "./internal-session-effects.js";
 
 describe("internal session effects", () => {
-  const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-internal-session-effects-");
+  const tempDirs = useSessionStoreTempDirs(afterAll, "max-internal-session-effects-");
   let dir: string;
   let storePath: string;
   beforeEach(() => {
@@ -29,8 +29,8 @@ describe("internal session effects", () => {
   const scope = () => ({ agentId: "main", storePath });
   const prepare = (runId: string) => prepareInternalSessionEffectsSession({ ...scope(), runId });
   it("does not archive an incognito internal-effects transcript during rotation", async () => {
-    await withEnvAsync({ AUROTRONE_STATE_DIR: dir }, async () => {
-      storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" });
+    await withEnvAsync({ MAX_STATE_DIR: dir }, async () => {
+      storePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main" });
       try {
         const target = await prepare("incognito-run");
         expect(target.sessionKey).toMatch(

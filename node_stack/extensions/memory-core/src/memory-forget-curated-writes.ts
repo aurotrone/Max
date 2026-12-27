@@ -1,7 +1,7 @@
 import path from "node:path";
-import { isPathInside } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import { resolveLocalPathToCwd } from "aurotrone/plugin-sdk/memory-core-host-engine-fs";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isPathInside } from "max/plugin-sdk/memory-core-host-engine-foundation";
+import { resolveLocalPathToCwd } from "max/plugin-sdk/memory-core-host-engine-fs";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 export function collectTranscriptWrites(params: {
   message: unknown;

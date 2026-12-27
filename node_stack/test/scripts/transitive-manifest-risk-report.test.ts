@@ -118,15 +118,15 @@ describe("transitive-manifest-risk-report", () => {
       readFileSync(new URL("../../pnpm-workspace.yaml", import.meta.url), "utf8"),
     );
     const internal = [
-      "@aurotrone/lobster",
-      "@aurotrone/example",
+      "@max/lobster",
+      "@max/example",
       "acpx",
       "auropdf",
       "libopus-wasm",
-      "aurotrone",
+      "max",
       "rastermill",
     ];
-    const external = ["@aurotrone/other", "acpx-other", "zod"];
+    const external = ["@max/other", "acpx-other", "zod"];
     const report = await createTransitiveManifestRiskReport({
       packageVersions: [...internal, ...external].map((packageName) => ({
         packageName,

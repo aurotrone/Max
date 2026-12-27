@@ -1,7 +1,7 @@
-import { getGatewayRequestAuthorityV1 } from "aurotrone/plugin-sdk/gateway-request-authority";
-import type { AurotronePluginApi, AurotronePluginServiceV2 } from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { getGatewayRequestAuthorityV1 } from "max/plugin-sdk/gateway-request-authority";
+import type { MaxPluginApi, MaxPluginServiceV2 } from "max/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { MIRROR_CONFIG_PATH, MIRROR_TOKEN_PATH, parseBeamMirrorConfig } from "./mirror-config.js";
 import type { BeamMirrorEnrollment, MirrorPublicationStoreValue } from "./mirror-publication.js";
 import { createBeamMirrorRunner } from "./mirror.js";
@@ -10,7 +10,7 @@ function createBeamMirrorService(params: {
   runtime: PluginRuntime;
   resolveExecutable: () => Promise<string>;
   onRunner?: (runner: ReturnType<typeof createBeamMirrorRunner> | undefined) => void;
-}): AurotronePluginServiceV2 {
+}): MaxPluginServiceV2 {
   return {
     id: "beam-mirror",
     apiVersion: 2,
@@ -60,7 +60,7 @@ function createBeamMirrorService(params: {
       });
       if (mirror.token === null) {
         ctx.logger.warn(
-          `beam mirror paused: ${MIRROR_TOKEN_PATH} credential unavailable; restore it and run aurotrone secrets reload`,
+          `beam mirror paused: ${MIRROR_TOKEN_PATH} credential unavailable; restore it and run max secrets reload`,
         );
       } else {
         ctx.logger.info(
@@ -84,7 +84,7 @@ function isEnrollmentSource(value: unknown): value is BeamMirrorEnrollment {
 }
 
 export function registerBeamMirror(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   resolveExecutable: () => Promise<string>,
 ) {
   let active: ReturnType<typeof createBeamMirrorRunner> | undefined;

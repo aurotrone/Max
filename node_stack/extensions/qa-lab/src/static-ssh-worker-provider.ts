@@ -2,9 +2,9 @@ import type {
   WorkerProfile,
   WorkerProvider,
   WorkerSshEndpoint,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { WorkerProviderError } from "aurotrone/plugin-sdk/plugin-entry";
-import { isSecretRef, isValidSecretRef } from "aurotrone/plugin-sdk/secret-input";
+} from "max/plugin-sdk/plugin-entry";
+import { WorkerProviderError } from "max/plugin-sdk/plugin-entry";
+import { isSecretRef, isValidSecretRef } from "max/plugin-sdk/secret-input";
 
 const STATIC_SSH_WORKER_PROVIDER_ID = "static-ssh";
 

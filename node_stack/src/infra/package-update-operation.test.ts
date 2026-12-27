@@ -15,9 +15,9 @@ import { updateRunStepsFromResultStep } from "./update-run-step.js";
 import { normalizeFallbackFailureReason } from "./update-runner-command.js";
 
 it.each(["package-install", "package-verify"])("reports EBUSY from %s", async (operation) => {
-  await withTestDir({ prefix: "aurotrone-update-operation-" }, async (base) => {
+  await withTestDir({ prefix: "max-update-operation-" }, async (base) => {
     const root = path.join(base, "lib", "node_modules");
-    const live = path.join(root, "aurotrone");
+    const live = path.join(root, "max");
     await writePackageRoot(live, "1.0.0");
     const failure = Object.assign(new Error("EBUSY token=fixture-private-token"), {
       code: "EBUSY",
@@ -30,7 +30,7 @@ it.each(["package-install", "package-verify"])("reports EBUSY from %s", async (o
           throw failure;
         }
         await writePackageRoot(
-          path.join(stagedNpmPrefix(step.argv), "lib/node_modules/aurotrone"),
+          path.join(stagedNpmPrefix(step.argv), "lib/node_modules/max"),
           "2.0.0",
         );
         return packageUpdateStepResult(step);
@@ -60,6 +60,6 @@ it.each(["package-install", "package-verify"])("reports EBUSY from %s", async (o
     expect(report.body).not.toContain("fixture-private-token");
     expect(report.body).not.toContain(base);
     expect(result.recovery).toEqual({ serviceRestartSafe: true, version: "1.0.0" });
-    expect(await fs.readdir(root)).toEqual(["aurotrone"]);
+    expect(await fs.readdir(root)).toEqual(["max"]);
   });
 });

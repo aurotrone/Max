@@ -3,7 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { NodePath } from "@babel/traverse";
 import type { CallExpression, Program, Statement } from "@babel/types";
-import { sameFileIdentity } from "@aurotrone/fs-safe/advanced";
+import { sameFileIdentity } from "@max/fs-safe/advanced";
 import {
   annotateRuntimeExecutionError,
   noteRuntimePluginExecution,
@@ -29,7 +29,7 @@ import {
 import { pluginInstanceInvocation } from "./plugin-instance-invocation.js";
 import { getPluginInstance } from "./plugin-instance-scope.js";
 import type { PluginOrigin } from "./plugin-origin.types.js";
-import { installAurotroneInternalCorePackageNativeResolver } from "./plugin-sdk-native-resolver.js";
+import { installMaxInternalCorePackageNativeResolver } from "./plugin-sdk-native-resolver.js";
 import { resolvePluginRuntimeRecord } from "./runtime-context.js";
 import { getPluginRuntimeGatewayRequestScope } from "./runtime/gateway-request-scope.js";
 import {
@@ -135,8 +135,8 @@ function createJitiImportCachePlugin(babel: {
           if (calls.length === 0) {
             return;
           }
-          const cache = program.scope.generateUidIdentifier("aurotroneJitiImports");
-          const load = program.scope.generateUidIdentifier("aurotroneJitiImport");
+          const cache = program.scope.generateUidIdentifier("maxJitiImports");
+          const load = program.scope.generateUidIdentifier("maxJitiImport");
           for (const call of calls) {
             call.replaceWith(
               babel.types.callExpression(babel.types.identifier(load.name), call.node.arguments),
@@ -338,7 +338,7 @@ export function getCachedPluginModuleLoader(
   if (cached) {
     return cached;
   }
-  installAurotroneInternalCorePackageNativeResolver({ moduleUrl: params.importerUrl });
+  installMaxInternalCorePackageNativeResolver({ moduleUrl: params.importerUrl });
   const loader = createPluginModuleLoader({
     ...cacheEntry,
     cache,

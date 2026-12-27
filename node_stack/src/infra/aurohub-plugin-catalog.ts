@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { SchemaContract } from "../../packages/gateway-protocol/src/schema-contract.js";
 import type {
   AuroHubDownloadability,
@@ -451,7 +451,7 @@ function readAppConnections(response: Record<string, unknown>): AuroHubConnectio
 export async function fetchAuroHubPluginCatalog(
   params: AuroHubReadOptions & {
     query?: string;
-    searchSource?: "aurotrone-control-ui";
+    searchSource?: "max-control-ui";
     intent?: "all" | "trending" | "official" | "featured";
     officialOnly?: boolean;
     category?: string;

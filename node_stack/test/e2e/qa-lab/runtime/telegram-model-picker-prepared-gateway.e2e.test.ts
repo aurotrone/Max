@@ -6,15 +6,15 @@ import net from "node:net";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse } from "@babel/parser";
-import { withServer, withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { withServer, withTempDir } from "max/plugin-sdk/test-env";
 import { expect, test } from "vitest";
 import { createQaGatewayChild, writeJson } from "../../../../extensions/qa-lab/api.js";
 import { createChannelIngressQueue } from "../../../../src/channels/message/ingress-queue.js";
 import type { ModelDefinitionConfig } from "../../../../src/config/types.models.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../../../src/infra/kysely-sync.js";
-import type { DB } from "../../../../src/state/aurotrone-state-db.generated.js";
-import { openExistingAurotroneStateDatabaseReadOnly } from "../../../../src/state/aurotrone-state-db.js";
+import type { DB } from "../../../../src/state/max-state-db.generated.js";
+import { openExistingMaxStateDatabaseReadOnly } from "../../../../src/state/max-state-db.js";
 import { withinTest, withTestTimeout } from "../../../helpers/promise.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { createNativeModelPickerCliFixture } from "./telegram-model-picker-native-cli-fixture.js";
@@ -116,7 +116,7 @@ function configuredModel(id: string): ModelDefinitionConfig {
   };
 }
 
-function pickerConfig(apiRoot: string, modelId: string): AurotroneConfig {
+function pickerConfig(apiRoot: string, modelId: string): MaxConfig {
   const modelRef = `${REPLACEMENT_PROVIDER}/${modelId}`;
   return {
     gateway: { mode: "local", bind: "loopback", auth: { mode: "token", token: "picker-token" } },
@@ -165,8 +165,8 @@ function pickerConfig(apiRoot: string, modelId: string): AurotroneConfig {
 }
 
 async function readTelegramIngressStatuses(stateDir: string, eventIds: string[]) {
-  const database = await openExistingAurotroneStateDatabaseReadOnly({
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+  const database = await openExistingMaxStateDatabaseReadOnly({
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
   });
   if (!database) {
     return [];
@@ -284,9 +284,9 @@ const [{ startGatewayServer }, preparedRuntime] = await Promise.all([
   import(${JSON.stringify(runtimeUrl)}),
 ]);
 const replacementConfig = JSON.parse(
-  await fs.readFile(process.env.AUROTRONE_QA_REPLACEMENT_CONFIG_PATH, "utf8"),
+  await fs.readFile(process.env.MAX_QA_REPLACEMENT_CONFIG_PATH, "utf8"),
 );
-const server = await startGatewayServer(Number(process.env.AUROTRONE_GATEWAY_PORT), {
+const server = await startGatewayServer(Number(process.env.MAX_GATEWAY_PORT), {
   auth: { mode: "token", token: "picker-token" },
   bind: "loopback",
   controlUiEnabled: false,
@@ -332,17 +332,17 @@ process.on("message", async (message) => {
     env: {
       ...process.env,
       HOME: params.fixtureRoot,
-      AUROTRONE_HOME: params.fixtureRoot,
-      AUROTRONE_CONFIG_PATH: params.configPath,
-      AUROTRONE_STATE_DIR: path.join(params.fixtureRoot, "state"),
-      AUROTRONE_QA_REPLACEMENT_CONFIG_PATH: params.replacementConfigPath,
-      AUROTRONE_GATEWAY_PORT: String(port),
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_CHANNELS: undefined,
-      AUROTRONE_SKIP_PROVIDERS: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_HOME: params.fixtureRoot,
+      MAX_CONFIG_PATH: params.configPath,
+      MAX_STATE_DIR: path.join(params.fixtureRoot, "state"),
+      MAX_QA_REPLACEMENT_CONFIG_PATH: params.replacementConfigPath,
+      MAX_GATEWAY_PORT: String(port),
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_CHANNELS: undefined,
+      MAX_SKIP_PROVIDERS: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
       TELEGRAM_BOT_TOKEN: undefined,
     },
     stdio: ["ignore", "pipe", "pipe", "ipc"],
@@ -547,7 +547,7 @@ test("initializes unrestricted Telegram model browsing and reuses its prepared c
       void handleRequest(req, res);
     },
     async (apiRoot) =>
-      await withTempDir("aurotrone-telegram-model-picker-", async () => {
+      await withTempDir("max-telegram-model-picker-", async () => {
         const gatewayOwner = createQaGatewayChild();
         try {
           const repoRoot = path.resolve(import.meta.dirname, "../../../..");
@@ -581,10 +581,10 @@ test("initializes unrestricted Telegram model browsing and reuses its prepared c
             primaryModel: `ollama/${PREPARED_MODEL}`,
             alternateModel: `ollama/${PREPARED_MODEL}`,
             runtimeEnvPatch: {
-              AUROTRONE_SKIP_STARTUP_MODEL_PREWARM: undefined,
-              AUROTRONE_SKIP_CHANNELS: undefined,
-              AUROTRONE_SKIP_PROVIDERS: undefined,
-              AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+              MAX_SKIP_STARTUP_MODEL_PREWARM: undefined,
+              MAX_SKIP_CHANNELS: undefined,
+              MAX_SKIP_PROVIDERS: undefined,
+              MAX_TEST_MINIMAL_GATEWAY: undefined,
               TELEGRAM_BOT_TOKEN: undefined,
             },
             mutateConfig: (cfg) => ({
@@ -722,7 +722,7 @@ test("lists native CLI-bound models through Telegram polling and provider callba
     succeed(res);
   };
 
-  await withTempDir("aurotrone-telegram-native-model-picker-", async (fixtureRoot) => {
+  await withTempDir("max-telegram-native-model-picker-", async (fixtureRoot) => {
     const { authCallsPath, nativeRequestsPath, authArgs, discoveryArgs } =
       await createNativeModelPickerCliFixture(fixtureRoot);
     await withServer(
@@ -757,14 +757,14 @@ test("lists native CLI-bound models through Telegram polling and provider callba
             alternateModel: boundRef,
             runtimeEnvPatch: {
               PATH: `${fixtureRoot}${path.delimiter}${process.env.PATH ?? ""}`,
-              AUROTRONE_PATH_BOOTSTRAPPED: "1",
+              MAX_PATH_BOOTSTRAPPED: "1",
               ANTHROPIC_API_KEY: undefined,
               ANTHROPIC_AUTH_TOKEN: undefined,
               CLAUDE_CODE_OAUTH_TOKEN: undefined,
               CLAUDE_CONFIG_DIR: path.join(fixtureRoot, "claude-state"),
               TELEGRAM_BOT_TOKEN: undefined,
-              AUROTRONE_SKIP_STARTUP_MODEL_PREWARM: undefined,
-              AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+              MAX_SKIP_STARTUP_MODEL_PREWARM: undefined,
+              MAX_TEST_MINIMAL_GATEWAY: undefined,
             },
             mutateConfig: (cfg) => ({
               ...cfg,
@@ -961,11 +961,11 @@ test("recovers a replaced model catalog and drains the following Telegram callba
       void handleRequest(req, res);
     },
     async (apiRoot) =>
-      await withTempDir("aurotrone-telegram-model-picker-replacement-", async (fixtureRoot) => {
+      await withTempDir("max-telegram-model-picker-replacement-", async (fixtureRoot) => {
         const repoRoot = path.resolve(import.meta.dirname, "../../../..");
         const stateDir = path.join(fixtureRoot, "state");
-        const configPath = path.join(fixtureRoot, "aurotrone.json");
-        const replacementConfigPath = path.join(fixtureRoot, "replacement-aurotrone.json");
+        const configPath = path.join(fixtureRoot, "max.json");
+        const replacementConfigPath = path.join(fixtureRoot, "replacement-max.json");
         const initialConfig = pickerConfig(apiRoot, PREPARED_MODEL);
         const replacementConfig = pickerConfig(apiRoot, REPLACEMENT_MODEL);
         await fs.mkdir(stateDir, { recursive: true });

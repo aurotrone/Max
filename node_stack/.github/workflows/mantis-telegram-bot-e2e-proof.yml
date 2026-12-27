@@ -165,7 +165,7 @@ jobs:
       - name: Install Crabbox for disposable candidate lifecycle
         if: ${{ inputs.scenario == 'telegram-bot-e2e-proof' }}
         env:
-          AUROTRONE_STATE_DIR: ${{ runner.temp }}/aurotrone-crabbox-setup
+          MAX_STATE_DIR: ${{ runner.temp }}/max-crabbox-setup
         run: node scripts/crabbox-setup.mjs
       - name: Build exact candidate without credentials or network
         env:
@@ -187,8 +187,8 @@ jobs:
           TELEGRAM_USER_DRIVER_TDLIB_CACHE_DIR: ${{ runner.temp }}/mantis-tdlib
           PROOF_PLAN: ${{ inputs.proof_plan }}
           PLAN_SHA256: ${{ inputs.plan_sha256 }}
-          AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}
-          AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}
+          MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}
+          MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}
           GH_TOKEN: ${{ github.token }}
         run: >-
           node scripts/mantis/run-request-telegram.mts

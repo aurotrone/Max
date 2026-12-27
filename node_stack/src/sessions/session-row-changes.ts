@@ -147,31 +147,31 @@ type SessionRowNotification =
   | Omit<Extract<SessionRowChange, { all: true }>, "factsInvalidated" | "runtimeRunId">;
 
 const listeners = resolveGlobalSet<(change: SessionRowNotification) => void>(
-  Symbol.for("aurotrone.sessionRowChanges"),
+  Symbol.for("max.sessionRowChanges"),
   "close-and-restart",
 );
 const factListeners = resolveGlobalSet<(change: SessionRowChange) => void>(
-  Symbol.for("aurotrone.sessionRowFactChanges"),
+  Symbol.for("max.sessionRowFactChanges"),
   "close-and-restart",
 );
 const projectionListeners = resolveGlobalSet<(change: SessionRowChange) => void>(
-  Symbol.for("aurotrone.sessionRowProjectionChanges"),
+  Symbol.for("max.sessionRowProjectionChanges"),
   "close-and-restart",
 );
 const invalidationSources = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionRowInvalidationSources"),
+  Symbol.for("max.sessionRowInvalidationSources"),
   () => new WeakMap<object, object>(),
 );
 const privateFacts = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionRowPrivateFacts"),
+  Symbol.for("max.sessionRowPrivateFacts"),
   () => new WeakMap<object, (() => void) | undefined>(),
 );
 const captures = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionRowChangeCaptures"),
+  Symbol.for("max.sessionRowChangeCaptures"),
   () => new WeakMap<DatabaseSync, Set<SessionRowChange[]>>(),
 );
 
-const rowRevision = resolveGlobalSingleton(Symbol.for("aurotrone.sessionRowChangeRevision"), () => ({
+const rowRevision = resolveGlobalSingleton(Symbol.for("max.sessionRowChangeRevision"), () => ({
   value: 0,
 }));
 

@@ -2,8 +2,8 @@ import { spawn } from "node:child_process";
 import { Socket } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { formatErrorMessage } from "../infra/errors.js";
 import { mergeProcessEnv } from "../infra/process-env.js";
 import { resolveLaunchAgentLabel } from "./launchd-label.js";
@@ -36,10 +36,10 @@ function buildLaunchdRestartScript(
       parent_pid=$(ps -o ppid= -p "$$") || exit 1
       [ "$parent_pid" -eq "$wait_pid" ] || break
       if [ "$remaining" -lt 0 ]; then
-        printf '[%s] aurotrone restart failed source=handoff mode=start-after-exit pid=%s still present\\n' "$(date -u +%FT%TZ)" "$wait_pid" >&2
+        printf '[%s] max restart failed source=handoff mode=start-after-exit pid=%s still present\\n' "$(date -u +%FT%TZ)" "$wait_pid" >&2
         exit 1
       fi
-      printf '[%s] aurotrone restart timeout source=handoff mode=start-after-exit pid=%s; terminating outgoing process\\n' "$(date -u +%FT%TZ)" "$wait_pid" >&2
+      printf '[%s] max restart timeout source=handoff mode=start-after-exit pid=%s; terminating outgoing process\\n' "$(date -u +%FT%TZ)" "$wait_pid" >&2
       kill -KILL "$wait_pid" 2>/dev/null || :
     fi
     remaining=$((remaining - 1))
@@ -53,15 +53,15 @@ domain="$2"
 plist_path="$3"
 wait_pid="$4"
 ${renderPosixRestartLogSetup(restartLogEnv)}
-printf '[%s] aurotrone restart attempt source=handoff mode=${mode} target=%s pid=%s interactive=0\\n' "$(date -u +%FT%TZ)" "$service_target" "$wait_pid" >&2
+printf '[%s] max restart attempt source=handoff mode=${mode} target=%s pid=%s interactive=0\\n' "$(date -u +%FT%TZ)" "$service_target" "$wait_pid" >&2
 if [ -n "$wait_pid" ] && [ "$wait_pid" -gt 1 ] 2>/dev/null; then
   ${waitForCaller}
 fi
 `;
 
   const systemOwnershipGuard = `${renderSystemLaunchDaemonOwnershipShellProbe(label)}
-if [ -n "$aurotrone_system_launchd_conflict" ]; then
-  printf '[%s] aurotrone restart blocked source=handoff mode=${mode} reason=%s interactive=0\n' "$(date -u +%FT%TZ)" "$aurotrone_system_launchd_detail" >&2
+if [ -n "$max_system_launchd_conflict" ]; then
+  printf '[%s] max restart blocked source=handoff mode=${mode} reason=%s interactive=0\n' "$(date -u +%FT%TZ)" "$max_system_launchd_detail" >&2
   exit 78
 fi
 `;
@@ -75,18 +75,18 @@ else
   status=$?
 fi
 if [ "$status" -eq 0 ]; then
-  printf '[%s] aurotrone service park done source=handoff interactive=0\\n' "$(date -u +%FT%TZ)" >&2
+  printf '[%s] max service park done source=handoff interactive=0\\n' "$(date -u +%FT%TZ)" >&2
 else
-  printf '[%s] aurotrone service park failed source=handoff status=%s interactive=0\\n' "$(date -u +%FT%TZ)" "$status" >&2
+  printf '[%s] max service park failed source=handoff status=%s interactive=0\\n' "$(date -u +%FT%TZ)" "$status" >&2
 fi
 exit "$status"
 `;
   }
 
   const completion = `if [ "$status" -eq 0 ]; then
-  printf '[%s] aurotrone restart done source=handoff mode=${mode} interactive=0\\n' "$(date -u +%FT%TZ)" >&2
+  printf '[%s] max restart done source=handoff mode=${mode} interactive=0\\n' "$(date -u +%FT%TZ)" >&2
 else
-  printf '[%s] aurotrone restart failed source=handoff mode=${mode} status=%s interactive=0\\n' "$(date -u +%FT%TZ)" "$status" >&2
+  printf '[%s] max restart failed source=handoff mode=${mode} status=%s interactive=0\\n' "$(date -u +%FT%TZ)" "$status" >&2
 fi
 exit "$status"
 `;
@@ -182,7 +182,7 @@ function scheduleDetachedLaunchdHandoff(params: {
       [
         "-c",
         buildLaunchdRestartScript(params.mode, restartLogEnv, label),
-        "aurotrone-launchd-restart-handoff",
+        "max-launchd-restart-handoff",
         `${domain}/${label}`,
         domain,
         plistPath,

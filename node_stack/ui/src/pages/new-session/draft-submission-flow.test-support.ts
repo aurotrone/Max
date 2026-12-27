@@ -1,4 +1,4 @@
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { expect, onTestFinished, vi } from "vitest";
 import { createChangeListeners } from "../../../../src/shared/listeners.ts";
 import type { RouteId } from "../../app-routes.ts";

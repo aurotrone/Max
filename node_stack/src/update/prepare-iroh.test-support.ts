@@ -10,7 +10,7 @@ import { bin, executable, node, repository, root } from "./prepare.test-support.
 
 const exec = promisify(execFile);
 
-export const irohCrate = path.join("crates", "aurotrone-iroh-node");
+export const irohCrate = path.join("crates", "max-iroh-node");
 export const irohBinary = irohNativeBinaryName();
 
 export async function irohRepository(
@@ -107,7 +107,7 @@ export async function irohRepository(
     await fs.utimes(path.join(checkout, irohCrate, irohBinary), 400, 400);
   }
   const staging = path.join(root, "staging");
-  const release = path.join(staging, "aurotrone");
+  const release = path.join(staging, "max");
   if (opts.cargo === false) {
     const gitExecutable = resolveExecutablePath("git");
     expect(gitExecutable).toBeDefined();

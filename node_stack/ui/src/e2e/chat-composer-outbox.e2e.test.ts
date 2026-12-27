@@ -66,7 +66,7 @@ suite.define(() => {
         const message = {
           role: "user",
           content: prompt,
-          __aurotrone: { id: "restart-queued-message", seq: 1, idempotencyKey: runId + ":user" },
+          __max: { id: "restart-queued-message", seq: 1, idempotencyKey: runId + ":user" },
         };
         await gateway.setMethodResponse("chat.history", {
           sessionId: "session:" + sessionKey,
@@ -165,7 +165,7 @@ suite.define(() => {
         role: "user",
         content: prompt,
         timestamp: Date.now(),
-        __aurotrone: { id: "pending:composer-queued-input" },
+        __max: { id: "pending:composer-queued-input" },
       };
       const pending = {
         id: "composer-queued-input",
@@ -196,7 +196,7 @@ suite.define(() => {
       await expect
         .poll(() =>
           page
-            .locator("aurotrone-chat-pane")
+            .locator("max-chat-pane")
             .evaluate(
               (pane) =>
                 (pane as HTMLElement & { state: { chatQueue: unknown[] } }).state.chatQueue.length,
@@ -348,7 +348,7 @@ suite.define(() => {
 
       const promoted = {
         ...pendingMessage,
-        __aurotrone: { id: "composer-queued-input", seq: 1, idempotencyKey: runId + ":user" },
+        __max: { id: "composer-queued-input", seq: 1, idempotencyKey: runId + ":user" },
       };
       await gateway.setMethodResponse(
         "chat.history",
@@ -381,7 +381,7 @@ suite.define(() => {
           {
             role: "assistant",
             content: recentReply,
-            __aurotrone: { id: "recent-response", seq: 100 },
+            __max: { id: "recent-response", seq: 100 },
           },
         ],
         totalMessages: 100,

@@ -27,7 +27,7 @@ type DeepReadonly<T> = T extends (...args: never[]) => unknown
 type RuntimeConfigAfterWrite = import("../../config/config.js").ConfigWriteAfterWrite;
 type RuntimeConfigReplaceResult = import("../../config/mutate.js").ConfigReplaceResult;
 type RuntimeProviderListParams = {
-  config?: import("../../config/types.aurotrone.js").AurotroneConfig;
+  config?: import("../../config/types.max.js").MaxConfig;
 };
 type RuntimeSessionEntry = import("../../config/sessions/types.js").SessionEntry;
 type RuntimeSessionPluginExtensions =
@@ -88,8 +88,8 @@ export type PluginRuntimeCore = {
   decisions: import("../../decisions/runtime-types.js").DecisionRuntimeV2;
   config: {
     current: {
-      (options: { clone: true }): import("../../config/types.aurotrone.js").AurotroneConfig;
-      (): DeepReadonly<import("../../config/types.aurotrone.js").AurotroneConfig>;
+      (options: { clone: true }): import("../../config/types.max.js").MaxConfig;
+      (): DeepReadonly<import("../../config/types.max.js").MaxConfig>;
     };
     mutateConfigFile: <T = void>(params: {
       base?: ConfigMutationBase;
@@ -97,15 +97,15 @@ export type PluginRuntimeCore = {
       afterWrite: RuntimeConfigAfterWrite;
       writeOptions?: RuntimeWriteConfigOptions;
       mutate: (
-        draft: import("../../config/types.aurotrone.js").AurotroneConfig,
+        draft: import("../../config/types.max.js").MaxConfig,
         context: {
-          snapshot: import("../../config/types.aurotrone.js").ConfigFileSnapshot;
+          snapshot: import("../../config/types.max.js").ConfigFileSnapshot;
           previousHash: string | null;
         },
       ) => Promise<T | void> | T | void;
     }) => Promise<RuntimeConfigReplaceResult & { result: T | undefined }>;
     replaceConfigFile: (params: {
-      nextConfig: import("../../config/types.aurotrone.js").AurotroneConfig;
+      nextConfig: import("../../config/types.max.js").MaxConfig;
       baseHash?: string;
       afterWrite: RuntimeConfigAfterWrite;
       writeOptions?: RuntimeWriteConfigOptions;
@@ -126,7 +126,7 @@ export type PluginRuntimeCore = {
     resolveAgentIdentity: typeof import("../../agents/identity.js").resolveAgentIdentity;
     resolveSessionCatalogCreateTarget: typeof import("./runtime-agent-session-catalog.js").resolveAgentCatalogCreateTarget;
     resolveThinkingDefault: (params: {
-      cfg: import("../../config/types.aurotrone.js").AurotroneConfig;
+      cfg: import("../../config/types.max.js").MaxConfig;
       provider: string;
       model: string;
       catalog?: import("../../agents/model-catalog.types.js").ModelCatalogEntry[];
@@ -172,7 +172,7 @@ export type PluginRuntimeCore = {
       resolveStorePath: typeof import("../../config/sessions/paths.js").resolveSessionStorePathCore;
       createSessionEntry: (
         params: {
-          cfg: import("../../config/types.aurotrone.js").AurotroneConfig;
+          cfg: import("../../config/types.max.js").MaxConfig;
           key: string;
           agentId?: string;
           label?: string;
@@ -326,8 +326,8 @@ export type PluginRuntimeCore = {
   };
   media: {
     loadWebMedia: typeof import("../../media/web-media.js").loadWebMedia;
-    detectMime: typeof import("@aurotrone/media-core/mime").detectMime;
-    mediaKindFromMime: typeof import("@aurotrone/media-core/constants").mediaKindFromMime;
+    detectMime: typeof import("@max/media-core/mime").detectMime;
+    mediaKindFromMime: typeof import("@max/media-core/constants").mediaKindFromMime;
     isVoiceCompatibleAudio: typeof import("../../media/audio.js").isVoiceCompatibleAudio;
     getImageMetadata: typeof import("../../media/media-services.js").getImageMetadata;
     resizeToJpeg: typeof import("../../media/media-services.js").resizeToJpeg;
@@ -458,18 +458,18 @@ export type PluginRuntimeCore = {
     isProviderApiKeyConfigured: typeof import("../provider-auth-availability.js").isProviderApiKeyConfigured;
     isProviderApiKeyConfiguredAsync: typeof import("../provider-auth-availability.js").isProviderApiKeyConfiguredAsync;
     getApiKeyForModel: (params: {
-      model: import("aurotrone/plugin-sdk/llm").Model<import("aurotrone/plugin-sdk/llm").Api>;
-      cfg?: import("../../config/types.aurotrone.js").AurotroneConfig;
+      model: import("max/plugin-sdk/llm").Model<import("max/plugin-sdk/llm").Api>;
+      cfg?: import("../../config/types.max.js").MaxConfig;
       workspaceDir?: string;
     }) => Promise<import("../../agents/model-auth-runtime-shared.js").ResolvedProviderAuth>;
     getRuntimeAuthForModel: (params: {
-      model: import("aurotrone/plugin-sdk/llm").Model<import("aurotrone/plugin-sdk/llm").Api>;
-      cfg?: import("../../config/types.aurotrone.js").AurotroneConfig;
+      model: import("max/plugin-sdk/llm").Model<import("max/plugin-sdk/llm").Api>;
+      cfg?: import("../../config/types.max.js").MaxConfig;
       workspaceDir?: string;
     }) => Promise<import("./model-auth-types.js").ResolvedProviderRuntimeAuth>;
     resolveApiKeyForProvider: (params: {
       provider: string;
-      cfg?: import("../../config/types.aurotrone.js").AurotroneConfig;
+      cfg?: import("../../config/types.max.js").MaxConfig;
       workspaceDir?: string;
     }) => Promise<import("../../agents/model-auth-runtime-shared.js").ResolvedProviderAuth>;
   };

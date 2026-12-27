@@ -83,7 +83,7 @@ export function registerGatewayCronStartupTests(
   });
 
   it("leaves unresolved cron paused during reload without scheduling Gateway recovery", async () => {
-    const message = "Cron is paused. Run aurotrone doctor --fix to select its partition.";
+    const message = "Cron is paused. Run max doctor --fix to select its partition.";
     const cron = makeCron(async () => {
       throw new CronStoreSelectionRequiredError({
         status: "unresolved",

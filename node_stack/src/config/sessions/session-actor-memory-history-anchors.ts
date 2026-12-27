@@ -1,4 +1,4 @@
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { readSessionTranscriptRunId } from "../../sessions/transcript-events.js";
 import {
   assertSessionActorMemoryAnchor,

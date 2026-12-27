@@ -1,6 +1,6 @@
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import { truncateCodePoints } from "aurotrone/plugin-sdk/text-utility-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
+import { truncateCodePoints } from "max/plugin-sdk/text-utility-runtime";
 
 function shortSessionHash(sessionKey: string): string {
   return sha256Hex(sessionKey).slice(0, 32);
@@ -68,7 +68,7 @@ export function discussionExternalRef(
   destinationIdentity: string,
   bindingGeneration: string,
 ): string {
-  return `aurotrone:${installationId}:${shortSessionHash(
+  return `max:${installationId}:${shortSessionHash(
     [mainSessionKey, destinationIdentity, bindingGeneration].join("\0"),
   )}`;
 }

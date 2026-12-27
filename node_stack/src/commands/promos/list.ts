@@ -41,6 +41,6 @@ export async function promosListCommand(opts: { json?: boolean }, runtime: Runti
       const suggested = model.suggestedDefault ? " — suggested default" : "";
       runtime.log(`  · ${safe(model.modelRef)}${alias}${suggested}`);
     }
-    runtime.log(`  Claim: ${formatCliCommand(`aurotrone promos claim ${safe(promotion.slug)}`)}`);
+    runtime.log(`  Claim: ${formatCliCommand(`max promos claim ${safe(promotion.slug)}`)}`);
   }
 }

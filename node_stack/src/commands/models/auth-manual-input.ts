@@ -1,7 +1,7 @@
-import { readByteStreamWithLimit } from "@aurotrone/media-core/read-byte-stream-with-limit";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { resolveExpiresAtMsFromDurationMs } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeStringifiedOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { readByteStreamWithLimit } from "@max/media-core/read-byte-stream-with-limit";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { resolveExpiresAtMsFromDurationMs } from "@max/normalization-core/number-coercion";
+import { normalizeStringifiedOptionalString } from "@max/normalization-core/string-coerce";
 import { formatCliCommand } from "../../cli/command-format.js";
 import { parseDurationMs } from "../../cli/parse-duration.js";
 import { decodeUtf8Input } from "../../infra/utf8-input.js";
@@ -60,7 +60,7 @@ export function validateOpenAICodexApiKeyInput(value: string): string | undefine
     trimmed.startsWith("{") ||
     trimmed.startsWith("[")
   ) {
-    return `That looks like token or OAuth material, not an OpenAI API key. Use ${formatCliCommand("aurotrone models auth paste-token --provider openai")} for token auth material.`;
+    return `That looks like token or OAuth material, not an OpenAI API key. Use ${formatCliCommand("max models auth paste-token --provider openai")} for token auth material.`;
   }
   return "That does not look like an OpenAI API key.";
 }

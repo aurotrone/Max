@@ -2,7 +2,7 @@ import { prepareEmbeddedAgentRunCompletionClaim } from "../../agents/embedded-ag
 import type { OperationalRunInstanceRef } from "../../agents/operational-run-instance.js";
 import { registerRequesterFinalAttachment } from "../../agents/subagents/requester-final-attachment.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import {
   getAgentEventLifecycleGeneration,
@@ -61,7 +61,7 @@ import type { PreparedTalkSessionTarget } from "./session-target.types.js";
 type TalkRequesterFinalRegistration = ReturnType<typeof registerRequesterFinalAttachment>;
 
 export async function prepareTalkClientControlAuthority(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   sessionTarget: PreparedTalkSessionTarget;
   authority: TalkAgentConsultAuthority;
   source?: "reply" | "attempt";
@@ -94,7 +94,7 @@ export async function prepareTalkClientControlAuthority(params: {
 }
 
 export function createTalkClientAgentConsultRunner(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   context: Pick<GatewayRequestContext, "logGateway"> &
     Partial<Pick<GatewayRequestContext, "getRuntimeConfig" | "resolveGatewayContext">>;
   sessionTarget: PreparedTalkSessionTarget;

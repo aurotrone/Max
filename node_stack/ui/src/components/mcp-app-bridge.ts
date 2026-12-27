@@ -5,7 +5,7 @@ import {
   type ListToolsResult,
 } from "@modelcontextprotocol/client";
 import { AppBridge } from "@modelcontextprotocol/ext-apps/app-bridge";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import type { ApplicationContext } from "../app/context.ts";
 import {
@@ -25,7 +25,7 @@ function requireMcpResult<T>(schema: StandardSchemaV1Sync<unknown, T>, value: un
   return result.value;
 }
 
-export class AurotroneAppBridge extends AppBridge {
+export class MaxAppBridge extends AppBridge {
   setMessageHandler(
     handler: (
       params: Parameters<NonNullable<AppBridge["onmessage"]>>[0] & {
@@ -64,7 +64,7 @@ export class AurotroneAppBridge extends AppBridge {
 }
 
 export function bindMcpAppResourceHandlers(owner: {
-  bridge: AurotroneAppBridge;
+  bridge: MaxAppBridge;
   request: (method: string, params: Record<string, unknown>) => Promise<unknown>;
   releaseResourceSubscription: (uri: string) => Promise<unknown>;
   sessionKey: string;

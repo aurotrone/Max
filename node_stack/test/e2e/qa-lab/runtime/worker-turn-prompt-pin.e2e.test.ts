@@ -1,7 +1,7 @@
 import path from "node:path";
 import { expect, it } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../../../../src/infra/device-identity.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { runQaGatewayTestFixture } from "../../../helpers/qa-gateway-test-lifetime.js";
@@ -79,9 +79,9 @@ it.skipIf(process.platform === "win32")(
           { path: "AGENTS.md", content: "# Rules\n- Be brief.\n" },
         ]);
         const identity = loadOrCreateDeviceIdentity({
-          env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "node-state") },
+          env: { ...process.env, MAX_STATE_DIR: path.join(root, "node-state") },
         });
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           models: {
             providers: {
               [providerId!]: {
@@ -176,7 +176,7 @@ it.skipIf(process.platform === "win32")(
         const carriers = sent.slice(1).filter((message) => text(message.content).includes(header));
         expect(carriers, "the edit arrives once").toHaveLength(1);
         const carrier = text(carriers[0]!.content);
-        expect(carrier).toContain("Aurotrone runtime context:");
+        expect(carrier).toContain("Max runtime context:");
         expect(carrier).toContain("PIN-RULE");
         expect(carrier, "the update is never merged into user text").not.toContain(
           "Reply OK again",

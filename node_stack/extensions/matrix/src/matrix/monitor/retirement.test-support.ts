@@ -1,4 +1,4 @@
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { withServer } from "max/plugin-sdk/test-env";
 import { vi } from "vitest";
 import type { MatrixClient } from "../sdk.js";
 import { createMatrixMonitorTaskRunner } from "./task-runner.js";

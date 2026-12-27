@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import tavilyPlugin from "../index.js";
 
-export function captureTavilyTools(config: AurotroneConfig = {}) {
-  const registeredTools = new Map<string, Parameters<AurotronePluginApi["registerTool"]>[0]>();
+export function captureTavilyTools(config: MaxConfig = {}) {
+  const registeredTools = new Map<string, Parameters<MaxPluginApi["registerTool"]>[0]>();
   tavilyPlugin.register(
     createTestPluginApi({
       config,
@@ -16,7 +16,7 @@ export function captureTavilyTools(config: AurotroneConfig = {}) {
       },
     }),
   );
-  return (name: string, context: AurotronePluginToolContext = { config }) => {
+  return (name: string, context: MaxPluginToolContext = { config }) => {
     const factory = registeredTools.get(name);
     if (typeof factory !== "function") {
       throw new Error("Expected Tavily tools to register as runtime-context factories");

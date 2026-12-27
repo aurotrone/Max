@@ -11,6 +11,6 @@ export function formatForeignServiceSkip(
     (arg) => path.basename(arg) === GIT_RELEASE_LAUNCHER,
   );
   return launcher
-    ? `Gateway service management skipped: the service starts the Git release launcher ${launcher}, and this checkout cannot yet confirm that the release it runs is its own, so the service was left untouched. Run \`${formatCliCommand("aurotrone triage", env)}\` for an agent to inspect it.`
-    : "Gateway service management skipped: the service belongs to a different Aurotrone installation and was left untouched.";
+    ? `Gateway service management skipped: the service starts the Git release launcher ${launcher}, and this checkout cannot yet confirm that the release it runs is its own, so the service was left untouched. Run \`${formatCliCommand("max triage", env)}\` for an agent to inspect it.`
+    : "Gateway service management skipped: the service belongs to a different Max installation and was left untouched.";
 }

@@ -26,7 +26,7 @@ it.each([
 ])("preserves a %s launcher and its unresolved trial", async (kind) => {
   const state = dirs.make("legacy-launcher-scope-");
   const fixture = createLegacyLauncherFixture(state);
-  const env: NodeJS.ProcessEnv = { AUROTRONE_STATE_DIR: state };
+  const env: NodeJS.ProcessEnv = { MAX_STATE_DIR: state };
   let root = fixture.root;
   if (kind === "modern") {
     await writeLauncher(fixture.prefix);
@@ -35,13 +35,13 @@ it.each([
     await fs.appendFile(fixture.launcher, "\n// operator customization\n");
   }
   if (kind === "other-release") {
-    root = path.join(fixture.prefix, "releases/previous/aurotrone");
+    root = path.join(fixture.prefix, "releases/previous/max");
   }
   if (kind === "other-state") {
-    env.AUROTRONE_STATE_DIR = dirs.make("unrelated-state-");
+    env.MAX_STATE_DIR = dirs.make("unrelated-state-");
   }
   if (kind === "read-only") {
-    env.AUROTRONE_CONFIG_READONLY = "1";
+    env.MAX_CONFIG_READONLY = "1";
   }
   if (kind === "foreign-owner") {
     if (!process.getuid) {
@@ -63,7 +63,7 @@ it.each([
 it("repairs only once and leaves missing launchers for their installation owner", async () => {
   const state = dirs.make("legacy-launcher-repeat-");
   const fixture = createLegacyLauncherFixture(state);
-  const params = { root: fixture.root, env: { AUROTRONE_STATE_DIR: state } };
+  const params = { root: fixture.root, env: { MAX_STATE_DIR: state } };
   expect(await repairLegacyGitReleaseLauncher(params)).toBe(fixture.launcher);
   expect(await fs.readFile(fixture.launcher, "utf8")).not.toBe(legacyLauncherSource);
   expect(await repairLegacyGitReleaseLauncher(params)).toBeNull();

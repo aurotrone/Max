@@ -1,6 +1,6 @@
 import { isProxy } from "node:util/types";
 import { MessageChannel } from "node:worker_threads";
-import type { WorkerTaskHost } from "@aurotrone/worker-runtime";
+import type { WorkerTaskHost } from "@max/worker-runtime";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
@@ -94,7 +94,7 @@ function taskField(input: unknown, key: string): unknown {
 
 const prepareResources = createLazyRuntimeModule(() => import("./temp-artifact-cleanup.js"));
 const admissions = resolveGlobalSingleton(
-  Symbol.for("aurotrone.workerTaskDatabaseAdmissionChannels"),
+  Symbol.for("max.workerTaskDatabaseAdmissionChannels"),
   () =>
     new Map<
       Parameters<WorkerTaskHost["captureTaskContext"]>[0],

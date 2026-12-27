@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
@@ -16,12 +16,12 @@ import {
 } from "./state-migrations.audit.test-support.js";
 
 const auditLine = (marker: string) => `${JSON.stringify(configAuditRecord(marker))}\n`;
-const redacted = { argv: ["aurotrone", "config", "set", "token", "***"] };
+const redacted = { argv: ["max", "config", "set", "token", "***"] };
 afterEach(resetPluginStateStoreForTests);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let stateDir: string, tempDir: string, sourcePath: string, rawPath: string;
 beforeEach(async () => {
-  stateDir = tempDirs.make("aurotrone-audit-backup-");
+  stateDir = tempDirs.make("max-audit-backup-");
   tempDir = path.join(stateDir, "backup-temp");
   sourcePath = path.join(stateDir, "logs", "config-audit.jsonl");
   rawPath = sourcePath + ".migrated.raw";

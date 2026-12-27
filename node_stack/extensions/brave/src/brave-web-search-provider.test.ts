@@ -1,5 +1,5 @@
 import type { LookupAddress } from "node:dns";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import * as undici from "undici";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBraveWebSearchProvider } from "./brave-web-search-provider.js";
@@ -38,13 +38,13 @@ vi.mock("node:dns/promises", async (importOriginal) => {
 });
 
 // mock-isolation: Capture diagnostics without creating process-global log sinks.
-vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({
+vi.mock("max/plugin-sdk/runtime-env", () => ({
   createSubsystemLogger: () => ({ info: loggerInfoMock }),
 }));
 
 afterAll(() => {
   vi.doUnmock("node:dns/promises");
-  vi.doUnmock("aurotrone/plugin-sdk/runtime-env");
+  vi.doUnmock("max/plugin-sdk/runtime-env");
   vi.resetModules();
 });
 
@@ -104,7 +104,7 @@ it.each([
   [{}, { ui_lang: "en" }, "invalid_ui_lang"],
 ] as const)("rejects invalid search: %j %j", async (config, args, error) => {
   const result = await createBraveTool(config).execute({ query: "invalid search", ...args });
-  expect(result).toMatchObject({ error, docs: "https://docs.aurotrone.ai/tools/web" });
+  expect(result).toMatchObject({ error, docs: "https://docs.max.ai/tools/web" });
   expect(mockFetch).not.toHaveBeenCalled();
 });
 
@@ -327,13 +327,13 @@ describe("Brave preflight lifetime", () => {
       return Response.json({ web: { results: [] }, ...contextPayload });
     });
     vi.stubGlobal("fetch", (...args: Parameters<typeof fetch>) => mockFetch(...args));
-    vi.stubGlobal("__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__", { ...undici, fetch: mockFetch });
+    vi.stubGlobal("__MAX_TEST_UNDICI_RUNTIME_DEPS__", { ...undici, fetch: mockFetch });
     for (const key of ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"]) {
       vi.stubEnv(key, "");
       vi.stubEnv(key.toLowerCase(), "");
     }
-    vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "");
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "");
+    vi.stubEnv("MAX_PROXY_ACTIVE", "");
+    vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "");
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   });
   it.each([

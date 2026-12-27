@@ -61,7 +61,7 @@ it.each([1, 4])(
   },
 );
 
-const supervisor = { AUROTRONE_SUPERVISOR_MODE: "external" };
+const supervisor = { MAX_SUPERVISOR_MODE: "external" };
 const kubernetes = { KUBERNETES_SERVICE_HOST: "10.96.0.1", KUBERNETES_SERVICE_PORT: "443" };
 it.each<[string, boolean, Scenario]>([
   ["native host", true, {}],
@@ -82,8 +82,8 @@ it.each<[string, boolean, Scenario]>([
       ? null
       : {
           scope: scenario.scope ?? "user",
-          unitName: "aurotrone-gateway.service",
-          unitPath: "/fixture/aurotrone-gateway.service",
+          unitName: "max-gateway.service",
+          unitPath: "/fixture/max-gateway.service",
         },
   );
   if (scenario.unavailableManager) {
@@ -94,9 +94,9 @@ it.each<[string, boolean, Scenario]>([
 });
 
 it.each([
-  ["AUROTRONE_SERVICE_REPAIR_POLICY", "external"],
-  ["AUROTRONE_SUPERVISOR_MODE", "external"],
-  ["AUROTRONE_UPDATE_IN_PROGRESS", "1"],
+  ["MAX_SERVICE_REPAIR_POLICY", "external"],
+  ["MAX_SUPERVISOR_MODE", "external"],
+  ["MAX_UPDATE_IN_PROGRESS", "1"],
 ])("never confirms a Doctor repair deferred by %s", async (envKey, value) => {
   const prompter = createDoctorPrompter({
     runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
@@ -114,11 +114,11 @@ it.each([
 });
 
 it("distinguishes updater deferral without changing Gateway suppression", () => {
-  const env = { AUROTRONE_UPDATE_IN_PROGRESS: "1", AUROTRONE_SERVICE_REPAIR_POLICY: "external" };
+  const env = { MAX_UPDATE_IN_PROGRESS: "1", MAX_SERVICE_REPAIR_POLICY: "external" };
   expect(resolveServiceRepairPolicy(env)).toBe("update");
   expect(isServiceRepairDeferred(resolveServiceRepairPolicy(env))).toBe(true);
   expect(isServiceRepairExternallyManaged(undefined, env)).toBe(true);
-  expect(resolveServiceRepairPolicy({ ...env, AUROTRONE_SUPERVISOR_MODE: "external" })).toBe(
+  expect(resolveServiceRepairPolicy({ ...env, MAX_SUPERVISOR_MODE: "external" })).toBe(
     "external",
   );
 });

@@ -1,8 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { setImmediate as nextEventLoopTurn } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { expectDefined } from "@max/normalization-core";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { expect, it, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -17,8 +17,8 @@ import {
 } from "../infra/diagnostic-events.js";
 import { tryBeginGatewayIndependentRootWorkAdmission } from "../process/gateway-work-admission.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import * as agentDatabase from "../state/aurotrone-agent-write-admission.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import * as agentDatabase from "../state/max-agent-write-admission.js";
 import { readVoiceSessionRecordInTransaction } from "../talk/client-voice-session-store.js";
 import { ensureClientVoiceAgentSessionEntry } from "../talk/client-voice-session-write.js";
 import { seedSession } from "../talk/client-voice-session.fixture.test-support.js";
@@ -167,7 +167,7 @@ it("settles accepted voice work with diagnostics disabled even when provider cle
         toolStarted.resolve();
         await releaseTool.promise;
         const failedWrite = vi
-          .spyOn(agentDatabase, "runAurotroneAgentWorkerWrite")
+          .spyOn(agentDatabase, "runMaxAgentWorkerWrite")
           .mockImplementationOnce(() => {
             throw new Error("synthetic tool persistence failure");
           });
@@ -285,7 +285,7 @@ it("settles accepted voice work with diagnostics disabled even when provider cle
       }),
     );
     using database = new DatabaseSync(
-      resolveAurotroneAgentSqlitePath({ agentId: target.agentId, env: fixture.state.env }),
+      resolveMaxAgentSqlitePath({ agentId: target.agentId, env: fixture.state.env }),
       { readOnly: true },
     );
     expect(readVoiceSessionRecordInTransaction({ db: database }, voiceSessionId)).toMatchObject({

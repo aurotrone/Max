@@ -32,7 +32,7 @@ export function gatewayConnect(
     minProtocol: protocol,
     maxProtocol: protocol,
     client: {
-      id: "aurotrone-control-ui",
+      id: "max-control-ui",
       version: "test",
       platform: "test",
       mode: "webchat",

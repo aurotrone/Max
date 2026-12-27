@@ -516,7 +516,7 @@ try {
       close = () => server.close();
     }
     const identity = html.match(
-      /globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
+      /globalThis\.MAX_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
     )?.[1];
     if (!identity) {
       await close?.();
@@ -722,13 +722,13 @@ try {
               await waitForTalkReady(page);
               if (transport === "gateway-relay") {
                 await page.evaluate(() => {
-                  const mockGateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
+                  const mockGateway = (window as MockGatewayWindow).maxControlUiE2eGateway!;
                   mockGateway.setRequestHandler(
                     "talk.session.cancelOutput",
                     ({ params, respond }) => {
                       respond(
-                        window.aurotroneTalkBench.cancelOutput(
-                          params as Parameters<Window["aurotroneTalkBench"]["cancelOutput"]>[0],
+                        window.maxTalkBench.cancelOutput(
+                          params as Parameters<Window["maxTalkBench"]["cancelOutput"]>[0],
                         ),
                       );
                     },
@@ -736,8 +736,8 @@ try {
                   mockGateway.setRequestHandler(
                     "talk.session.appendAudio",
                     ({ params, respond }) => {
-                      window.aurotroneTalkBench.recordPcmAppend(
-                        params as Parameters<Window["aurotroneTalkBench"]["recordPcmAppend"]>[0],
+                      window.maxTalkBench.recordPcmAppend(
+                        params as Parameters<Window["maxTalkBench"]["recordPcmAppend"]>[0],
                       );
                       respond({});
                     },
@@ -946,18 +946,18 @@ try {
                 await page.getByRole("button", { name: "Stop voice input", exact: true }).waitFor();
               } else {
                 await page.waitForFunction(() =>
-                  Boolean(window.aurotroneTalkBench.peer?.remoteDescription),
+                  Boolean(window.maxTalkBench.peer?.remoteDescription),
                 );
                 await page.evaluate(() => {
-                  if (!window.aurotroneTalkBench.peer) {
+                  if (!window.maxTalkBench.peer) {
                     throw new Error("Synthetic Talk peer was not created");
                   }
-                  window.aurotroneTalkBench.peer.channel.dispatchEvent(new Event("open"));
+                  window.maxTalkBench.peer.channel.dispatchEvent(new Event("open"));
                 });
                 await page.getByRole("button", { name: "Stop voice input", exact: true }).waitFor();
                 await page.waitForFunction(() => document.querySelector("audio")?.paused === false);
                 playback = await page.waitForFunction(() => {
-                  const attempts = window.aurotroneTalkBench.playbackStartLatenciesMs;
+                  const attempts = window.maxTalkBench.playbackStartLatenciesMs;
                   if (!attempts.length || !attempts.every((value) => value >= 0)) {
                     return undefined;
                   }
@@ -1114,7 +1114,7 @@ try {
                 try {
                   await page.evaluate(
                     ({ phase, externalTranscripts: external }) =>
-                      window.aurotroneTalkBench.setState(phase, external),
+                      window.maxTalkBench.setState(phase, external),
                     {
                       phase:
                         transport === "gateway-relay" && state === "responding"
@@ -1125,7 +1125,7 @@ try {
                   );
                   if (externalTranscripts) {
                     const seed = await page.evaluate(() =>
-                      window.aurotroneTalkBench.deliverTranscriptChunk(false),
+                      window.maxTalkBench.deliverTranscriptChunk(false),
                     );
                     await page.waitForFunction(
                       (token) =>
@@ -1149,7 +1149,7 @@ try {
                           element.blur();
                         }
                       });
-                    await page.locator("aurotrone-tooltip[open]").waitFor({ state: "detached" });
+                    await page.locator("max-tooltip[open]").waitFor({ state: "detached" });
                   }
                   await new Promise((resolve) => {
                     setTimeout(resolve, 350);
@@ -1168,7 +1168,7 @@ try {
                     );
                   }
                   if (state === "responding" && transport === "gateway-relay") {
-                    await page.evaluate(() => window.aurotroneTalkBench.setState("responding"));
+                    await page.evaluate(() => window.maxTalkBench.setState("responding"));
                   }
                   if (state === "responding" && transport === "webrtc") {
                     await page
@@ -1211,15 +1211,15 @@ try {
                       }
                     }
                     await page
-                      .locator("aurotrone-tooltip")
+                      .locator("max-tooltip")
                       .filter({ has: stop })
                       .locator('.tooltip-surface[data-phase="open"]')
                       .waitFor({ state: "visible" });
                   }
                   const nativeAudio = suspendNativeAudio
                     ? await page.evaluate(async () => ({
-                        beforeSuspension: window.aurotroneTalkBench.readNativeAudioState(),
-                        atStart: await window.aurotroneTalkBench.suspendNativeAudio(),
+                        beforeSuspension: window.maxTalkBench.readNativeAudioState(),
+                        atStart: await window.maxTalkBench.suspendNativeAudio(),
                       }))
                     : undefined;
                   row.nativeAudio = { enabled: suspendNativeAudio, ...nativeAudio };
@@ -1238,7 +1238,7 @@ try {
                     tracing = true;
                     await cdp.send("Profiler.enable");
                     await cdp.send("Profiler.start");
-                    await page.evaluate(() => performance.mark("aurotrone-talk-sample"));
+                    await page.evaluate(() => performance.mark("max-talk-sample"));
                     const reportedLayers = latestLayers;
                     if (!reportedLayers) {
                       throw new Error("LayerTree did not report layers for the Talk sample");
@@ -1307,7 +1307,7 @@ try {
                   }
                   await page.evaluate(
                     ({ frames, observeTranscripts, observeTooltips, focusedStop }) =>
-                      window.aurotroneTalkBench.start(
+                      window.maxTalkBench.start(
                         frames,
                         observeTranscripts,
                         observeTooltips,
@@ -1341,7 +1341,7 @@ try {
                       offeredAt.push(performance.now() - start);
                       await page.evaluate(
                         (expectedHidden) =>
-                          window.aurotroneTalkBench.deliverTranscriptChunk(expectedHidden),
+                          window.maxTalkBench.deliverTranscriptChunk(expectedHidden),
                         hidden,
                       );
                       offeredChunks++;
@@ -1369,7 +1369,7 @@ try {
                   };
                   const proof = await page.evaluate(
                     ({ readExternalTranscript, checkNativeAudio }) => {
-                      const snapshot = window.aurotroneTalkBench;
+                      const snapshot = window.maxTalkBench;
                       if (readExternalTranscript) {
                         snapshot.readTranscriptDom();
                       }
@@ -1473,7 +1473,7 @@ try {
                     .map((time, index) => time - proof.frameTimes[index]!);
                   const traceEvents = events.map(prepareColdLoadTraceEvent);
                   const mainThread = traceEvents.find(
-                    ({ name }) => name === "aurotrone-talk-sample",
+                    ({ name }) => name === "max-talk-sample",
                   );
                   if (values.trace && !mainThread) {
                     throw new Error("Missing Talk page main-thread trace marker");
@@ -1546,8 +1546,8 @@ try {
                   const pcm =
                     transport === "gateway-relay"
                       ? await page.evaluate(async () => {
-                          await window.aurotroneTalkBench.settlePcmAppends();
-                          return window.aurotroneTalkBench.readPcm();
+                          await window.maxTalkBench.settlePcmAppends();
+                          return window.maxTalkBench.readPcm();
                         })
                       : undefined;
                   if (pcm) {
@@ -1718,7 +1718,7 @@ try {
                       throw new Error("Candidate rendered transcript chunks while hidden");
                     }
                     if (windowId !== undefined) {
-                      await page.evaluate(() => window.aurotroneTalkBench.armReveal());
+                      await page.evaluate(() => window.maxTalkBench.armReveal());
                       const beforeReveal = await metrics(cdp);
                       const revealStartedAt = performance.now();
                       await cdp.send("Browser.setWindowBounds", {
@@ -1732,23 +1732,23 @@ try {
                       });
                       const visibleObservedAfterMs = performance.now() - revealStartedAt;
                       await page.waitForFunction(
-                        () => window.aurotroneTalkBench.reveal?.transcriptDomAtMs !== undefined,
+                        () => window.maxTalkBench.reveal?.transcriptDomAtMs !== undefined,
                         undefined,
                         { polling: 50 },
                       );
                       const observedAfterMs = performance.now() - revealStartedAt;
                       await page.waitForFunction(
-                        () => window.aurotroneTalkBench.reveal?.secondFrameAtMs !== undefined,
+                        () => window.maxTalkBench.reveal?.secondFrameAtMs !== undefined,
                         undefined,
                         { polling: 50 },
                       );
                       const browserReveal = await page.evaluate(() => {
-                        const reveal = window.aurotroneTalkBench.reveal;
+                        const reveal = window.maxTalkBench.reveal;
                         if (
                           !reveal ||
                           reveal.transcriptDomAtMs === undefined ||
                           reveal.secondFrameAtMs === undefined ||
-                          window.aurotroneTalkBench.transcriptPendingChunks !== 0
+                          window.maxTalkBench.transcriptPendingChunks !== 0
                         ) {
                           throw new Error("Browser reveal did not complete transcript catchup");
                         }
@@ -1772,8 +1772,8 @@ try {
                         ...revealCpu,
                         observedChunks: await page.evaluate(
                           () =>
-                            window.aurotroneTalkBench.transcriptChunks -
-                            window.aurotroneTalkBench.transcriptPendingChunks,
+                            window.maxTalkBench.transcriptChunks -
+                            window.maxTalkBench.transcriptPendingChunks,
                         ),
                       };
                       row.hiddenAndReveal = {
@@ -1828,7 +1828,7 @@ try {
               if (transport === "gateway-relay") {
                 await page.waitForFunction(
                   () => {
-                    const value = window.aurotroneTalkBench.readPcmCleanup();
+                    const value = window.maxTalkBench.readPcmCleanup();
                     return (
                       value.contexts.length >= 2 &&
                       value.contexts.every((state) => state === "closed") &&
@@ -1839,11 +1839,11 @@ try {
                   undefined,
                   { polling: 25 },
                 );
-                const before = await page.evaluate(() => window.aurotroneTalkBench.readPcmCleanup());
+                const before = await page.evaluate(() => window.maxTalkBench.readPcmCleanup());
                 await new Promise((resolve) => {
                   setTimeout(resolve, ((2 * 4096) / 24_000) * 1000 + 50);
                 });
-                const after = await page.evaluate(() => window.aurotroneTalkBench.readPcmCleanup());
+                const after = await page.evaluate(() => window.maxTalkBench.readPcmCleanup());
                 await writeFile(
                   path.join(artifactDir, `${browserPrefix}.pcm-cleanup.json`),
                   JSON.stringify({ before, after }, null, 2),

@@ -1,17 +1,17 @@
 import path from "node:path";
 import { isMainThread } from "node:worker_threads";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  deferAurotroneAgentPostCommitPublication,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import type { AgentDatabaseExecutionFileIdentity } from "../../state/aurotrone-agent-execution-contract.js";
+  deferMaxAgentPostCommitPublication,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import type { AgentDatabaseExecutionFileIdentity } from "../../state/max-agent-execution-contract.js";
 import {
-  captureAurotroneAgentDatabaseExecution,
-  supportsAurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution.js";
+  captureMaxAgentDatabaseExecution,
+  supportsMaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution.js";
 import { applyMemorySessionEntryCleanup } from "./session-accessor.memory-cleanup.js";
 import { publishSessionStateArchives } from "./session-accessor.sqlite-archive-store.js";
 import type { MaterializedSessionStateDeletePlan } from "./session-accessor.sqlite-archive-types.js";
@@ -23,7 +23,7 @@ import type {
 } from "./session-accessor.sqlite-contract.js";
 import {
   hasPreparedNativeSessionDeletion,
-  runSqliteSessionDeletionTransaction as runAurotroneAgentWriteTransaction,
+  runSqliteSessionDeletionTransaction as runMaxAgentWriteTransaction,
 } from "./session-accessor.sqlite-deletion.js";
 import { emitArchivedTranscriptUpdates } from "./session-accessor.sqlite-events.js";
 import { prepareLifecycleIdentityPublication } from "./session-accessor.sqlite-identity.js";
@@ -91,25 +91,25 @@ export async function applySessionEntryLifecycleMutation(
   const useWorker =
     isMainThread &&
     !params.allowCanonicalRepair &&
-    supportsAurotroneAgentDatabaseExecution(databaseOptions);
+    supportsMaxAgentDatabaseExecution(databaseOptions);
   const reclamationOptions = useWorker
     ? resolveSessionReclamationDatabaseOptions(databaseOptions)
     : undefined;
   const execution = reclamationOptions
-    ? captureAurotroneAgentDatabaseExecution(reclamationOptions)
+    ? captureMaxAgentDatabaseExecution(reclamationOptions)
     : undefined;
-  const notifyNativeCommit = (database: AurotroneAgentDatabase) => {
+  const notifyNativeCommit = (database: MaxAgentDatabase) => {
     if (!params.onLifecycleCommitted) {
       return;
     }
-    const identity = readAurotroneAgentDatabaseIdentity(database);
+    const identity = readMaxAgentDatabaseIdentity(database);
     const source: AgentDatabaseExecutionFileIdentity = {
       kind: "file",
       physicalIdentity: identity.identity,
       birthtime: identity.birthtime,
       nativeLocation: identity.canonicalPath,
     };
-    deferAurotroneAgentPostCommitPublication(database, () => params.onLifecycleCommitted?.(source));
+    deferMaxAgentPostCommitPublication(database, () => params.onLifecycleCommitted?.(source));
   };
   try {
     let artifactCleanupError: unknown;
@@ -334,7 +334,7 @@ export async function applySessionEntryLifecycleMutation(
       preservation: PreparedSessionMaintenancePreservation | undefined,
       assertSourceCurrent?: () => void,
     ) {
-      const commitResult = runAurotroneAgentWriteTransaction(
+      const commitResult = runMaxAgentWriteTransaction(
         (transactionDb) => {
           execution?.assertCurrent();
           params.commitGuard?.();

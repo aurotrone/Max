@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions/types.js";
 
 const hoisted = vi.hoisted(() => ({
@@ -49,7 +49,7 @@ function seedSession(sessionId: string, age: number, fields: Partial<SessionEntr
   };
 }
 
-function resolve(session: AurotroneConfig["session"] = {}) {
+function resolve(session: MaxConfig["session"] = {}) {
   return resolveSession({ cfg: { session }, sessionKey, agentId: "main" });
 }
 

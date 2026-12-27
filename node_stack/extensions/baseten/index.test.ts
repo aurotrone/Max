@@ -1,20 +1,20 @@
-import { createApiRegistry, createNodeLlmRuntime } from "@aurotrone/ai";
-import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import { detectAndLoadAgentHarnessPromptImages } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { getApiProvider, type Context, type SimpleStreamOptions } from "aurotrone/plugin-sdk/llm";
+import { createApiRegistry, createNodeLlmRuntime } from "@max/ai";
+import { createOpenAICompletionsTransportStreamFn } from "@max/ai/transports";
+import { detectAndLoadAgentHarnessPromptImages } from "max/plugin-sdk/agent-harness-runtime";
+import { getApiProvider, type Context, type SimpleStreamOptions } from "max/plugin-sdk/llm";
 import {
   createRuntimeEnv,
   createTestWizardPrompter,
   registerSingleProviderPlugin,
   resolveProviderPluginChoice,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-onboard";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
+import type { MaxConfig } from "max/plugin-sdk/provider-onboard";
 import {
   createSolidPngBuffer,
   makeAgentAssistantMessage,
   withinTest,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { assert, expect, it, onTestFinished, vi } from "vitest";
 import { withConfiguredCatalogLoopback } from "../test-support/configured-catalog-loopback.test-support.js";
 import { createLiveValueTool } from "../test-support/live-value-tool.test-support.js";
@@ -136,7 +136,7 @@ it.each([undefined, "replace"] as const)(
     if (!method?.runNonInteractive) {
       throw new Error("expected Baseten noninteractive auth method");
     }
-    const config: AurotroneConfig = { models: { mode } };
+    const config: MaxConfig = { models: { mode } };
     const interactive = await method.run({
       config,
       env: {},
@@ -334,7 +334,7 @@ it("selects the Baseten Flash class only for the exact embedded chat route", asy
     task: "chat",
     classes: Object.freeze(["shared"]),
   } as const;
-  const classes = ["shared", "aurotrone:baseten-deepseek-v4-1-flash"];
+  const classes = ["shared", "max:baseten-deepseek-v4-1-flash"];
   expect(resolveModelProfileClasses(route)).toEqual(classes);
   expect(resolveModelProfileClasses({ ...route, catalogCanonicalModelId: FLASH, classes })).toEqual(
     classes,
@@ -363,7 +363,7 @@ it.each(glmIds)("requires exact embedded ownership for %s", async (modelId) => {
     task: "chat",
     classes: ["shared"],
   } as const;
-  const classes = ["shared", "aurotrone:baseten-glm-5-2"];
+  const classes = ["shared", "max:baseten-glm-5-2"];
   expect(resolveModelProfileClasses(route)).toEqual(classes);
   expect(resolveModelProfileClasses({ ...route, classes, catalogCanonicalModelId: modelId })).toBe(
     classes,
@@ -372,7 +372,7 @@ it.each(glmIds)("requires exact embedded ownership for %s", async (modelId) => {
     provider: route.provider,
     modelId,
     api: "openai-completions",
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     modelProfileDefaultThinkingLevel: "high",
   } as const;
   const native = { levels: ["off", "high", "max"].map((id) => ({ id })), defaultLevel: "off" };
@@ -415,7 +415,7 @@ it("keeps the native Flash ladder separate from the prepared default", async () 
   const route = {
     provider: "baseten",
     modelId: FLASH,
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     api: "openai-completions",
   };
   const native = {

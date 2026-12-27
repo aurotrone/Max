@@ -1,7 +1,7 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/channel-plugin-common";
-import { definePluginEntry } from "aurotrone/plugin-sdk/core";
+import type { MaxPluginApi } from "max/plugin-sdk/channel-plugin-common";
+import { definePluginEntry } from "max/plugin-sdk/core";
 
-export function registerReefCliMetadata(api: AurotronePluginApi) {
+export function registerReefCliMetadata(api: MaxPluginApi) {
   api.registerCli(
     async ({ program }) => {
       const { registerReefCli } = await import("./src/cli.js");

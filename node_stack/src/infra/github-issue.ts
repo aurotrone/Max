@@ -54,15 +54,15 @@ export type GithubIssueSubmitHooks = GithubIssueReconcileHooks & {
   beforeIssueCreate?: () => Promise<() => undefined> | (() => undefined);
 };
 
-const GITHUB_REPOSITORY = "github.com/aurotrone/aurotrone";
-const GITHUB_REPOSITORY_ISSUES_API = "repos/aurotrone/aurotrone/issues";
+const GITHUB_REPOSITORY = "github.com/max/Max";
+const GITHUB_REPOSITORY_ISSUES_API = "repos/max/Max/issues";
 const GITHUB_ISSUE_CREATE_TIMEOUT_MS = 30_000;
 const GITHUB_OUTPUT_MAX_BYTES = 1024 * 1024;
 const GITHUB_ISSUE_BODY_MAX_BYTES = 20_000;
 const GITHUB_ISSUE_TITLE_MAX_BYTES = 512;
 const GITHUB_PREFILL_URL_MAX_BYTES = 8_000;
 const GITHUB_BODY_TRUNCATED_SUFFIX = "\n\n...<truncated>";
-const GITHUB_MARKER_RE = /^aurotrone-report:[a-f0-9]{64}$/u;
+const GITHUB_MARKER_RE = /^max-report:[a-f0-9]{64}$/u;
 const GITHUB_AUTH_ARGS = ["auth", "status", "--active", "--hostname", "github.com"] as const;
 const inflightSubmissions = new Map<string, Promise<GithubIssueSubmitResult>>();
 
@@ -79,7 +79,7 @@ function prepareGithubIssueBrowserFallback(
   body: string,
 ): GithubIssueBrowserFallback {
   const query = new URLSearchParams({ body, title });
-  const url = `https://github.com/aurotrone/aurotrone/issues/new?${query.toString()}`;
+  const url = `https://github.com/max/Max/issues/new?${query.toString()}`;
   if (Buffer.byteLength(url, "utf8") > GITHUB_PREFILL_URL_MAX_BYTES) {
     return { reason: "url-too-long", status: "unavailable" };
   }
@@ -89,7 +89,7 @@ function prepareGithubIssueBrowserFallback(
 export function prepareGithubIssue(input: { body: string; title: string }) {
   const title = boundUtf8(input.title, GITHUB_ISSUE_TITLE_MAX_BYTES);
   const boundedBody = boundUtf8(input.body, GITHUB_ISSUE_BODY_MAX_BYTES);
-  const marker = `aurotrone-report:${createHash("sha256")
+  const marker = `max-report:${createHash("sha256")
     .update(title)
     .update("\0")
     .update(boundedBody)
@@ -126,7 +126,7 @@ function createdIssueUrl(value: unknown): string | undefined {
       url.origin === "https://github.com" &&
       !url.search &&
       !url.hash &&
-      /^\/aurotrone\/aurotrone\/issues\/\d+$/u.test(url.pathname)
+      /^\/max\/max\/issues\/\d+$/u.test(url.pathname)
     ) {
       return url.toString();
     }

@@ -153,7 +153,7 @@ suite.define(() => {
       await expectBrowser(disclosure).toHaveText("5");
       await expectBrowser(text(children[0]!.label)).toHaveCount(0);
       await disclosure.click();
-      const artifactParent = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim();
+      const artifactParent = process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim();
       if (artifactParent) {
         const directory = createControlUiE2eArtifactDir("catalog-involvement", artifactParent);
         const frame = await takeControlUiScreenshotFrame(
@@ -225,11 +225,11 @@ suite.define(() => {
       await expectBrowser(parent).toBeHidden();
       await sidebar.getByText(native.label, { exact: true }).click();
       await expect
-        .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot().sessionKey))
+        .poll(() => page.evaluate(() => window.maxControlUi?.snapshot().sessionKey))
         .toBe(native.key);
       await page.goBack();
       await expect
-        .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot().sessionKey))
+        .poll(() => page.evaluate(() => window.maxControlUi?.snapshot().sessionKey))
         .toBe(children[0]!.key);
       await expectBrowser(disclosure).toHaveAttribute("aria-expanded", "true");
       await expectBrowser(catalog.getByText(children[0]!.label, { exact: true })).toBeVisible();

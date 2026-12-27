@@ -287,7 +287,7 @@ export async function handleAgentExecutionError(params: {
   if (isChannelRunAuthorizationError(err)) {
     if (isChannelRunAuthorizationError(err, "unavailable")) {
       return settleFailure({
-        text: "⚠️ Aurotrone could not verify current channel access. Please try your request again.",
+        text: "⚠️ Max could not verify current channel access. Please try your request again.",
       });
     }
     takePendingLifecycleTerminal().emit("error", err, {
@@ -312,7 +312,7 @@ export async function handleAgentExecutionError(params: {
     );
     takePendingLifecycleTerminal().emit("error", err);
     const switchErrorText = params.shouldSurfaceToControlUi
-      ? "⚠️ Couldn't switch models. Choose another model in the Aurotrone app, then try again."
+      ? "⚠️ Couldn't switch models. Choose another model in the Max app, then try again."
       : isVerboseFailureDetailEnabled(turn.resolvedVerboseLevel)
         ? "⚠️ Agent failed before reply: model switch could not be completed. " +
           "The requested model may be temporarily unavailable. Please try again shortly."

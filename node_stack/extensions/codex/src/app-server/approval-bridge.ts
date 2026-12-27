@@ -10,14 +10,14 @@ import {
   resolveNativeHookRelayDeferredToolApproval,
   type NativeHookRelayProcessResponse,
   type NativeHookRelayRegistrationHandle,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { isStringArray } from "max/plugin-sdk/collection-input-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   normalizeTrimmedStringList,
   readStringField as readString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson, sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson, sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { formatCodexDisplayText } from "../command-formatters.js";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import {
@@ -244,7 +244,7 @@ export async function handleCodexAppServerApprovalRequest(params: {
       mutableFileApprovalRequiresOneShot = prepared.requiresOneShot;
       revalidateMutableFileApproval = prepared.revalidate;
     }
-    const policyOutcome = await runAurotroneToolPolicyForApprovalRequest({
+    const policyOutcome = await runMaxToolPolicyForApprovalRequest({
       method: params.method,
       requestParams: rawParams,
       paramsForRun: params.paramsForRun,
@@ -416,7 +416,7 @@ function buildApprovalResponse(
   }
   return {
     decision: "decline",
-    reason: "Aurotrone codex app-server bridge does not grant native approvals yet.",
+    reason: "Max codex app-server bridge does not grant native approvals yet.",
   };
 }
 
@@ -543,7 +543,7 @@ type ApprovalPolicyOutcome =
   | { outcome: "approved-once" }
   | { outcome: "allowed" };
 
-async function runAurotroneToolPolicyForApprovalRequest(params: {
+async function runMaxToolPolicyForApprovalRequest(params: {
   method: string;
   requestParams: JsonObject | undefined;
   paramsForRun: ApprovalRun;
@@ -552,7 +552,7 @@ async function runAurotroneToolPolicyForApprovalRequest(params: {
   autoApprove?: boolean;
   signal?: AbortSignal;
 }): Promise<ApprovalPolicyOutcome | undefined> {
-  const policyRequest = buildAurotroneToolPolicyRequest(params.method, params.requestParams);
+  const policyRequest = buildMaxToolPolicyRequest(params.method, params.requestParams);
   if (!policyRequest) {
     return undefined;
   }
@@ -583,7 +583,7 @@ async function runAurotroneToolPolicyForApprovalRequest(params: {
     return {
       outcome: "denied",
       reason:
-        "Aurotrone tool policy rewrote Codex app-server approval params; refusing original request.",
+        "Max tool policy rewrote Codex app-server approval params; refusing original request.",
     };
   }
   if (outcome.approvalResolution) {
@@ -613,7 +613,7 @@ async function runAurotroneToolPolicyForApprovalRequest(params: {
       hook_event_name: "PreToolUse",
       session_id: nativeHookRelay.parentThreadId ?? threadId,
       ...(nativeHookRelay.parentThreadId ? { agent_id: threadId } : {}),
-      aurotrone_approval_mode: "report",
+      max_approval_mode: "report",
       tool_name: "Bash",
       ...(params.context.approvalId ? { tool_use_id: params.context.approvalId } : {}),
       ...(cwd ? { cwd } : {}),
@@ -676,7 +676,7 @@ async function runAurotroneToolPolicyForApprovalRequest(params: {
       }
       return {
         outcome: "denied",
-        reason: `Aurotrone native hook relay unavailable for Codex app-server approval: ${formatCodexDisplayText(
+        reason: `Max native hook relay unavailable for Codex app-server approval: ${formatCodexDisplayText(
           coerceErrorMessage(error),
         )}`,
         failureDisposition: "failed",
@@ -694,7 +694,7 @@ function readNativeRelayPreToolUseDenial(
       reason:
         sanitizeRelayDecisionReason(response?.stderr) ||
         sanitizeRelayDecisionReason(response?.stdout) ||
-        "Aurotrone native hook relay failed for Codex app-server approval.",
+        "Max native hook relay failed for Codex app-server approval.",
       failureDisposition: response?.failureDisposition ?? "failed",
     };
   }
@@ -712,15 +712,15 @@ function readNativeRelayPreToolUseDenial(
       outcome: "denied",
       reason:
         readString(output, "permissionDecisionReason") ||
-        "Aurotrone native hook policy denied Codex app-server approval.",
+        "Max native hook policy denied Codex app-server approval.",
       ...(response.failureDisposition ? { failureDisposition: response.failureDisposition } : {}),
     };
   }
   return {
     outcome: "denied",
     reason: output
-      ? "Aurotrone native hook relay returned a non-deny Codex app-server approval decision."
-      : "Aurotrone native hook relay returned an unreadable Codex app-server approval result.",
+      ? "Max native hook relay returned a non-deny Codex app-server approval decision."
+      : "Max native hook relay returned an unreadable Codex app-server approval result.",
     failureDisposition: "failed",
   };
 }
@@ -730,7 +730,7 @@ function sanitizeRelayDecisionReason(value: string | undefined): string | undefi
   return preview.text;
 }
 
-function buildAurotroneToolPolicyRequest(
+function buildMaxToolPolicyRequest(
   method: string,
   requestParams: JsonObject | undefined,
 ): { toolName: string; params: JsonObject } | undefined {

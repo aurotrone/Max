@@ -1,8 +1,8 @@
 import { vi } from "vitest";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 
 export function cleanupUpdateCommandTest() {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 }

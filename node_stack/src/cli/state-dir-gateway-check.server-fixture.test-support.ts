@@ -5,15 +5,15 @@ import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import type { GatewayServer } from "../gateway/server.js";
 import { registerSealedRuntime } from "../infra/sealed-runtime-registry.js";
 
-const stateDir = process.env.AUROTRONE_STATE_DIR?.trim();
+const stateDir = process.env.MAX_STATE_DIR?.trim();
 if (!stateDir) {
   throw new Error("Gateway fixture requires a private state directory");
 }
 const control = path.join(path.dirname(path.resolve(stateDir)), "gateway-fixture-control");
 fs.mkdirSync(control, { recursive: true, mode: 0o700 });
 registerSealedRuntime({ json5, resolveSecureTempRoot: () => control });
-const port = Number.parseInt(process.env.AUROTRONE_GATEWAY_PORT ?? "0", 10);
-const token = process.env.AUROTRONE_TEST_GATEWAY_TOKEN ?? "";
+const port = Number.parseInt(process.env.MAX_GATEWAY_PORT ?? "0", 10);
+const token = process.env.MAX_TEST_GATEWAY_TOKEN ?? "";
 const minimal = process.argv.includes("--minimal-real-gateway");
 const configuredAuth = process.argv.includes("--configured-auth");
 let startupOperations:
@@ -57,7 +57,7 @@ startup = (async () => {
   }
   pinRuntimePaths();
   if (minimal) {
-    const requestLog = process.env.AUROTRONE_TEST_GATEWAY_REQUEST_LOG;
+    const requestLog = process.env.MAX_TEST_GATEWAY_REQUEST_LOG;
     if (!requestLog) {
       throw new Error("Minimal Gateway fixture requires its synthetic request log");
     }

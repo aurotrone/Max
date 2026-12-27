@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { JSX as SolidJSX } from "@solidjs/web";
 import { createMemo, createSignal, Show } from "solid-js";
 import { copyWithPathPatch } from "../lib/config-form-utils.ts";
@@ -78,7 +78,7 @@ export function ConfigStructuredDraft(
     );
   };
   return (
-    <aurotrone-config-form-structured-draft class={props.class}>
+    <max-config-form-structured-draft class={props.class}>
       {props.renderNode(() => ({
         ...props.params,
         value: draft().value,
@@ -105,14 +105,14 @@ export function ConfigStructuredDraft(
           </div>
         </div>
       </Show>
-    </aurotrone-config-form-structured-draft>
+    </max-config-form-structured-draft>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-config-form-structured-draft": HTMLAttributes<HTMLElement>;
+      "max-config-form-structured-draft": HTMLAttributes<HTMLElement>;
     }
   }
 }

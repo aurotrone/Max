@@ -12,28 +12,28 @@ import {
   inspectPersistedAuthProfileStoreRaw,
   writePersistedAuthProfileStoreRaw,
 } from "../agents/auth-profiles/sqlite.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveCronJobsStorePathFromConfig } from "../cron/store.js";
 import { clearHealthChecksForTest } from "../flows/health-check-registry.js";
 import type { HealthCheck, HealthCheckContext } from "../flows/health-checks.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { requestDevicePairing } from "../infra/device-pairing.js";
 import { cleanupSnapshotOperations } from "../infra/sqlite-readonly-location-cleanup.js";
-import * as temporaryState from "../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../infra/tmp-max-dir.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "../infra/update-managed-service-handoff-lease.js";
 import { resolveActivePluginInstallRoots } from "../plugins/install-root-context.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { AurotroneStateLeaseAcquisitionError } from "../state/aurotrone-state-lease-error.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { MaxStateLeaseAcquisitionError } from "../state/max-state-lease-error.js";
 import { captureEnv } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { maybeMigrateHeartbeatFilesToScratch } from "./doctor-heartbeat-scratch-migration.js";
 import { assertHeartbeatScratchMigrationUnambiguous } from "./doctor-heartbeat-scratch-preflight.js";
 import { runDoctorLintCliInProcess } from "./doctor-lint-runner.js";
@@ -90,15 +90,15 @@ async function realHealthCheck(id: string) {
   return (await realHealthChecks()).find((entry) => entry.id === id)!;
 }
 const handoffDirs = useAutoCleanupTempDirTracker(afterEach);
-let handoffResolver: MockInstance<typeof temporaryState.resolvePreferredAurotroneTmpDir> | undefined;
+let handoffResolver: MockInstance<typeof temporaryState.resolvePreferredMaxTmpDir> | undefined;
 
-const originalEnv = captureEnv(["HOME", "AUROTRONE_CONFIG_PATH", "AUROTRONE_STATE_DIR"]);
+const originalEnv = captureEnv(["HOME", "MAX_CONFIG_PATH", "MAX_STATE_DIR"]);
 
 describe("doctor lint state isolation", () => {
   beforeEach(() => {
     const privateControl = fs.realpathSync(handoffDirs.make("doctor-lint-handoff-"));
     handoffResolver = vi
-      .spyOn(temporaryState, "resolvePreferredAurotroneTmpDir")
+      .spyOn(temporaryState, "resolvePreferredMaxTmpDir")
       .mockReturnValue(privateControl);
     const handoffPath = resolveManagedUpdateLeaseDatabasePath();
     expect(handoffPath).toBe(path.join(privateControl, "managed-update-handoffs.sqlite"));
@@ -110,10 +110,10 @@ describe("doctor lint state isolation", () => {
 
   afterEach(async () => {
     try {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     } finally {
       try {
-        closeAurotroneStateDatabaseForTest();
+        closeMaxStateDatabaseForTest();
       } finally {
         try {
           await cleanupSnapshotOperations();
@@ -126,10 +126,10 @@ describe("doctor lint state isolation", () => {
   });
 
   it("keeps retired device-auth detection scoped for --all", async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
-        prefix: "aurotrone-doctor-lint-device-auth-",
-        env: { AUROTRONE_TEST_FAST: "1", AUROTRONE_PROFILE: undefined },
+        prefix: "max-doctor-lint-device-auth-",
+        env: { MAX_TEST_FAST: "1", MAX_PROFILE: undefined },
       },
       async (state) => {
         await state.writeConfig({
@@ -146,8 +146,8 @@ describe("doctor lint state isolation", () => {
           state.stateDir,
         );
         const sourcePath = await state.writeText("identity/device-auth.json", "legacy-file-marker");
-        const databasePath = resolveAurotroneStateSqlitePath(state.env);
-        await closeAurotroneStateDatabaseByPathAsync(databasePath);
+        const databasePath = resolveMaxStateSqlitePath(state.env);
+        await closeMaxStateDatabaseByPathAsync(databasePath);
         const before = snapshotDoctorLintSqliteFamily(databasePath);
         const pairingCheck = await realHealthCheck("core/doctor/device-pairing");
         mocks.resolveDoctorContributionHealthChecks.mockResolvedValue([pairingCheck]);
@@ -161,7 +161,7 @@ describe("doctor lint state isolation", () => {
             expect.objectContaining({
               requirement: "device-auth-store-legacy-file",
               message: expect.stringContaining(sourcePath),
-              fixHint: expect.stringContaining("aurotrone doctor --fix"),
+              fixHint: expect.stringContaining("max doctor --fix"),
             }),
             expect.objectContaining({
               requirement: "first-time",
@@ -177,26 +177,26 @@ describe("doctor lint state isolation", () => {
         ).toBe(true);
         expect(fs.readFileSync(sourcePath, "utf8")).toBe("legacy-file-marker");
         expect(snapshotDoctorLintSqliteFamily(databasePath)).toEqual(before);
-        expect(process.env.AUROTRONE_STATE_DIR).toBe(state.stateDir);
-        expect(process.env.AUROTRONE_PROFILE).toBeUndefined();
+        expect(process.env.MAX_STATE_DIR).toBe(state.stateDir);
+        expect(process.env.MAX_PROFILE).toBeUndefined();
       },
     );
   });
 
   it("gives --all the same credential-reading findings as direct checks on a migrated profile", async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
-        prefix: "aurotrone-doctor-lint-client-credentials-",
-        env: { AUROTRONE_TEST_FAST: "1", AUROTRONE_PROFILE: undefined },
+        prefix: "max-doctor-lint-client-credentials-",
+        env: { MAX_TEST_FAST: "1", MAX_PROFILE: undefined },
       },
       async (state) => {
         await state.writeConfig({
           gateway: { mode: "remote", remote: { url: "wss://192.0.2.1:18789", token: "t" } },
           memory: { search: { enabled: false } },
         });
-        openAurotroneStateDatabase({ env: state.env });
+        openMaxStateDatabase({ env: state.env });
         loadOrCreateDeviceIdentity({ env: state.env });
-        await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(state.env));
+        await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(state.env));
         const checkIds = ["core/doctor/device-pairing", "core/doctor/gateway-health"];
         mocks.resolveDoctorContributionHealthChecks.mockResolvedValue(
           await Promise.all(checkIds.map(realHealthCheck)),
@@ -218,8 +218,8 @@ describe("doctor lint state isolation", () => {
   it.each(["rehearsal-worker", "ordinary-default"] as const)(
     "inspects heartbeat source state and restores private inspection state (%s)",
     async (mode) => {
-      await withAurotroneTestState({ prefix: "doctor-lint-heartbeat-source-" }, async (state) => {
-        const config: AurotroneConfig = {
+      await withMaxTestState({ prefix: "doctor-lint-heartbeat-source-" }, async (state) => {
+        const config: MaxConfig = {
           agents: {
             ownership: "explicit",
             defaults: { systemAgent: { agentId: "main" } },
@@ -237,8 +237,8 @@ describe("doctor lint state isolation", () => {
         }
         const storePath = resolveCronJobsStorePathFromConfig(config, state.env);
         writeConfigMachineState("doctorLint.source", "unchanged");
-        await closeAurotroneStateDatabaseAsync();
-        const sourcePath = resolveAurotroneStateSqlitePath(state.env);
+        await closeMaxStateDatabaseAsync();
+        const sourcePath = resolveMaxStateSqlitePath(state.env);
         const before = snapshotDoctorLintSqliteFamily(sourcePath);
         const cadence = await realHealthCheck("core/doctor/heartbeat-cadence-migration");
         const scratch = await realHealthCheck("core/doctor/heartbeat-scratch-migration");
@@ -247,7 +247,7 @@ describe("doctor lint state isolation", () => {
           scratch,
           healthCheck("project-clone-shape", async (ctx) => {
             expect(ctx.cfg.agents?.entries?.ops).not.toHaveProperty("heartbeat");
-            expect(process.env.AUROTRONE_STATE_DIR).not.toBe(state.stateDir);
+            expect(process.env.MAX_STATE_DIR).not.toBe(state.stateDir);
             writeConfigMachineState("doctorLint.private", "private only");
             return [];
           }),
@@ -279,12 +279,12 @@ describe("doctor lint state isolation", () => {
             severity: "warning",
             requirement: "heartbeat-retirement",
             path: storePath,
-            fixHint: expect.stringContaining("aurotrone doctor --fix"),
+            fixHint: expect.stringContaining("max doctor --fix"),
           }),
         ]);
         expect(exitCode).toBe(1);
-        expect(process.env.AUROTRONE_STATE_DIR).toBe(state.stateDir);
-        expect(process.env.AUROTRONE_CONFIG_PATH).toBe(state.configPath);
+        expect(process.env.MAX_STATE_DIR).toBe(state.stateDir);
+        expect(process.env.MAX_CONFIG_PATH).toBe(state.configPath);
         expect(snapshotDoctorLintSqliteFamily(sourcePath)).toEqual(before);
         await expect(assertHeartbeatScratchMigrationUnambiguous(config, state.env)).rejects.toThrow(
           blocked,
@@ -304,7 +304,7 @@ describe("doctor lint state isolation", () => {
   it.each(["retired heartbeat", "syntax"])(
     "rejects malformed %s before health checks",
     async (kind) => {
-      await withAurotroneTestState({ prefix: "doctor-lint-invalid-" }, async (state) => {
+      await withMaxTestState({ prefix: "doctor-lint-invalid-" }, async (state) => {
         if (kind === "syntax") {
           fs.writeFileSync(state.configPath, "{ malformed");
         } else {
@@ -333,9 +333,9 @@ describe("doctor lint state isolation", () => {
   );
 
   it("retains auth findings and source paths when mixed lint uses legacy-main shared auth", async () => {
-    await withAurotroneTestState({ prefix: "aurotrone-doctor-lint-auth-" }, async (state) => {
+    await withMaxTestState({ prefix: "max-doctor-lint-auth-" }, async (state) => {
       const customDir = state.path("custom-agent");
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         gateway: { mode: "local" },
         agents: {
           ownership: "explicit",
@@ -368,17 +368,17 @@ describe("doctor lint state isolation", () => {
       const ownerDirs = [undefined, state.agentDir("alpha"), customDir, state.agentDir("healthy")];
       const before = ownerDirs.map((dir) => inspectPersistedAuthProfileStoreRaw(dir));
       const expected = [
-        ["diagnostic-provider:alpha", path.join(state.agentDir("alpha"), "aurotrone-agent.sqlite")],
-        ["diagnostic-provider:custom", path.join(customDir, "aurotrone-agent.sqlite")],
+        ["diagnostic-provider:alpha", path.join(state.agentDir("alpha"), "max-agent.sqlite")],
+        ["diagnostic-provider:custom", path.join(customDir, "max-agent.sqlite")],
         ["diagnostic-provider:shared", resolveSharedAuthStorePath()],
       ];
       const checks = await realHealthChecks();
-      const sourceDatabase = openAurotroneStateDatabase();
-      let privateDatabase: ReturnType<typeof openAurotroneStateDatabase> | undefined;
+      const sourceDatabase = openMaxStateDatabase();
+      let privateDatabase: ReturnType<typeof openMaxStateDatabase> | undefined;
       const privateInspection = vi.fn(async () => {
-        expect(process.env.AUROTRONE_STATE_DIR).not.toBe(state.stateDir);
+        expect(process.env.MAX_STATE_DIR).not.toBe(state.stateDir);
         writeConfigMachineState("doctorLint.synthetic.privateWrite", true);
-        privateDatabase = openAurotroneStateDatabase();
+        privateDatabase = openMaxStateDatabase();
         return [];
       });
       mocks.resolveDoctorContributionHealthChecks.mockResolvedValue(
@@ -443,8 +443,8 @@ describe("doctor lint state isolation", () => {
   it.each(["home", "state-only"] as const)(
     "keeps personal skill discovery scoped to the source profile (%s)",
     async (layout) => {
-      await withAurotroneTestState(
-        { prefix: "aurotrone-doctor-personal-skills-", layout },
+      await withMaxTestState(
+        { prefix: "max-doctor-personal-skills-", layout },
         async (state) => {
           await state.writeConfig({
             agents: { entries: { main: { workspace: state.workspaceDir } } },
@@ -454,7 +454,7 @@ describe("doctor lint state isolation", () => {
           fs.mkdirSync(personal, { recursive: true });
           fs.writeFileSync(
             path.join(personal, "SKILL.md"),
-            '---\nname: personal-probe\ndescription: Personal source fixture\nmetadata: {"aurotrone":{"requires":{"bins":["missing-personal-probe-bin"]}}}\n---\n',
+            '---\nname: personal-probe\ndescription: Personal source fixture\nmetadata: {"max":{"requires":{"bins":["missing-personal-probe-bin"]}}}\n---\n',
           );
           const check = await realHealthCheck("core/doctor/skills-readiness");
           mocks.resolveDoctorContributionHealthChecks.mockResolvedValue([check]);
@@ -478,7 +478,7 @@ describe("doctor lint state isolation", () => {
               : [],
           );
           expect(fs.existsSync(path.join(state.stateDir, "plugin-skills"))).toBe(false);
-          expect(process.env.AUROTRONE_STATE_DIR).toBe(state.stateDir);
+          expect(process.env.MAX_STATE_DIR).toBe(state.stateDir);
         },
       );
     },
@@ -487,8 +487,8 @@ describe("doctor lint state isolation", () => {
   it.each([true, false])(
     "checks source credentials during isolated lint (exists=%s)",
     async (exists) => {
-      await withAurotroneTestState(
-        { prefix: "aurotrone-doctor-lint-credentials-", env: { AUROTRONE_TEST_FAST: "1" } },
+      await withMaxTestState(
+        { prefix: "max-doctor-lint-credentials-", env: { MAX_TEST_FAST: "1" } },
         async (state) => {
           await state.writeConfig({
             gateway: { mode: "local" },
@@ -505,7 +505,7 @@ describe("doctor lint state isolation", () => {
           mocks.resolveDoctorContributionHealthChecks.mockResolvedValue([
             check,
             healthCheck("runtime-tool-schemas", async () => {
-              isolated = process.env.AUROTRONE_STATE_DIR !== state.stateDir;
+              isolated = process.env.MAX_STATE_DIR !== state.stateDir;
               return [];
             }),
           ]);
@@ -540,7 +540,7 @@ describe("doctor lint state isolation", () => {
                       message: "OAuth dir is missing.",
                       path: credentials,
                       fixHint:
-                        "Run `aurotrone doctor --fix` to create missing runtime state directories.",
+                        "Run `max doctor --fix` to create missing runtime state directories.",
                     },
                   ],
             );
@@ -556,13 +556,13 @@ describe("doctor lint state isolation", () => {
   it.each(["live WAL", "closed WAL"] as const)(
     "reuses one writable inspection image per report from %s without changing unused state",
     async (mode) => {
-      await withAurotroneTestState({ prefix: "doctor-lint-writable-reuse-" }, async (state) => {
+      await withMaxTestState({ prefix: "doctor-lint-writable-reuse-" }, async (state) => {
         await state.writeConfig({
           plugins: { enabled: false },
           memory: { search: { enabled: false } },
         });
-        const source = openAurotroneStateDatabase({ env: state.env });
-        const privateStates: Array<ReturnType<typeof openAurotroneStateDatabase>> = [];
+        const source = openMaxStateDatabase({ env: state.env });
+        const privateStates: Array<ReturnType<typeof openMaxStateDatabase>> = [];
         const observed: Array<{ source: unknown; previous: unknown }> = [];
         const checkIds = [
           "core/doctor/skills-readiness",
@@ -578,10 +578,10 @@ describe("doctor lint state isolation", () => {
               const options = {
                 env: {
                   ...ctx.env,
-                  AUROTRONE_STATE_DIR: resolveActivePluginInstallRoots().stateDir,
+                  MAX_STATE_DIR: resolveActivePluginInstallRoots().stateDir,
                 },
               };
-              privateStates.push(openAurotroneStateDatabase(options));
+              privateStates.push(openMaxStateDatabase(options));
               observed.push({
                 source: readConfigMachineState("doctorLint.source", options),
                 previous: readConfigMachineState("doctorLint.privateStep", options),
@@ -597,7 +597,7 @@ describe("doctor lint state isolation", () => {
         for (const value of ["first report", "next report"]) {
           writeConfigMachineState("doctorLint.source", value, { env: state.env });
           if (mode === "closed WAL") {
-            await closeAurotroneStateDatabaseAsync();
+            await closeMaxStateDatabaseAsync();
             expect(fs.existsSync(`${source.path}-wal`)).toBe(false);
           }
           const before = snapshotDoctorLintSqliteFamily(source.path);
@@ -658,11 +658,11 @@ describe("doctor lint state isolation", () => {
   });
 
   it("keeps cancelled inspections informational in CLI output", async () => {
-    await withAurotroneTestState({ prefix: "doctor-lint-cancelled-" }, async (state) => {
+    await withMaxTestState({ prefix: "doctor-lint-cancelled-" }, async (state) => {
       await state.writeConfig({});
       mocks.resolveDoctorContributionHealthChecks.mockResolvedValue([
         healthCheck("runtime-tool-schemas", async () => {
-          throw new AurotroneStateLeaseAcquisitionError("cancelled inspection", {
+          throw new MaxStateLeaseAcquisitionError("cancelled inspection", {
             kind: "aborted",
             reason: "caller-signal",
             elapsedMs: 1,
@@ -678,7 +678,7 @@ describe("doctor lint state isolation", () => {
           expect.objectContaining({
             checkId: "core/doctor/runtime-tool-schemas",
             severity: "info",
-            errorCode: "AUROTRONE_STATE_LEASE_ABORTED",
+            errorCode: "MAX_STATE_LEASE_ABORTED",
           }),
         ],
       });

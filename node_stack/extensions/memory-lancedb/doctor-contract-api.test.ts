@@ -3,14 +3,14 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import * as lancedb from "@lancedb/lancedb";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { expectDefined } from "@max/normalization-core";
+import { listDirectoryTreeStrict } from "max/plugin-sdk/file-access-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import type {
   PluginDoctorStateMigration,
   PluginDoctorStateMigrationContext,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { resolveUserPath } from "max/plugin-sdk/text-utility-runtime";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { readMemoryImportPage } from "./api.js";
 import {
@@ -28,7 +28,7 @@ const unusedDoctorContext = {
   },
 } as PluginDoctorStateMigrationContext;
 
-const { getDbPath, getTmpDir } = installTmpDirHarness({ prefix: "aurotrone-memory-doctor-" });
+const { getDbPath, getTmpDir } = installTmpDirHarness({ prefix: "max-memory-doctor-" });
 const entry = (text: string) => ({
   text,
   vector: [1, 0],
@@ -178,7 +178,7 @@ describe("MemoryDB agent isolation", () => {
 
   test("imports the agent’s effective-home table without skipping rows deleted behind the cursor", async () => {
     vi.stubEnv("HOME", path.join(getTmpDir(), "other-home"));
-    vi.stubEnv("AUROTRONE_HOME", getTmpDir());
+    vi.stubEnv("MAX_HOME", getTmpDir());
     try {
       const config = migrationParams(undefined, "~/lancedb").config;
       const source = {
@@ -260,7 +260,7 @@ describe("MemoryDB agent isolation", () => {
     ).resolves.toEqual({ lanceDbStatus: "migration-required" });
     for (let attempt = 0; attempt < 2; attempt++) {
       await expect(db.list("main")).rejects.toThrow(
-        'Run "aurotrone doctor --fix" to assign legacy rows to the default agent',
+        'Run "max doctor --fix" to assign legacy rows to the default agent',
       );
     }
   });

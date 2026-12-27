@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as bundledDiscoveryState from "./bundled-discovery-state.js";
 import { emptyMetadataSnapshot, hostedFeedDiffsEntry } from "./management-service.test-helpers.js";
 import type { PluginManifestRecord } from "./manifest-registry.js";
@@ -53,7 +53,7 @@ vi.mock("./official-external-plugin-catalog.js", async (importOriginal) => {
 const { metadata, officialCatalog, preparePackage } = mocks;
 const { listManagedPlugins } = await import("./management-service.js");
 const emptyCatalog = { source: "hosted" as const, entries: [] };
-const list = (config: AurotroneConfig = {}, env = {}) => listManagedPlugins({ config, env });
+const list = (config: MaxConfig = {}, env = {}) => listManagedPlugins({ config, env });
 
 registerPluginMetadataProcessMemoLifecycleClear(() => {
   mocks.currentMetadata = undefined;
@@ -66,7 +66,7 @@ function pluginMetadata(...plugins: MetadataPlugin[]) {
     plugins: plugins.map(({ packageBuild: _packageBuild, ...plugin }) => ({
       name: plugin.id,
       origin: "global",
-      rootDir: `/__aurotrone_plugin_dependency_health__/${plugin.id}`,
+      rootDir: `/__max_plugin_dependency_health__/${plugin.id}`,
       ...plugin,
     })),
   });
@@ -184,11 +184,11 @@ it.each(["compat", "allowlist"] as const)(
   "uses selected %s discovery policy for enablement and diagnostics",
   async (selectedMode) => {
     const providerEnabled = selectedMode === "compat";
-    const env = { AUROTRONE_STATE_DIR: "/__aurotrone_management_selected_root__" };
+    const env = { MAX_STATE_DIR: "/__max_management_selected_root__" };
     const readMode = vi
       .spyOn(bundledDiscoveryState, "readBundledDiscoveryModeMemoized")
       .mockImplementation((selectedEnv) =>
-        selectedEnv?.AUROTRONE_STATE_DIR === env.AUROTRONE_STATE_DIR ? selectedMode : "compat",
+        selectedEnv?.MAX_STATE_DIR === env.MAX_STATE_DIR ? selectedMode : "compat",
       );
     try {
       metadata.mockReturnValue(

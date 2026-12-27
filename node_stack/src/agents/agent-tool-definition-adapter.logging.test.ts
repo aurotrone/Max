@@ -1,4 +1,4 @@
-import type { AgentTool } from "aurotrone/plugin-sdk/agent-core";
+import type { AgentTool } from "max/plugin-sdk/agent-core";
 import { Type } from "typebox";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toToolDefinitions } from "./agent-tool-definition-adapter.js";
@@ -118,7 +118,7 @@ describe("agent tool definition adapter logging", () => {
     controller.abort();
     const execute = vi.fn(async () => ok);
     await expect(
-      invoke("web_search", { query: "Aurotrone" }, execute, controller.signal),
+      invoke("web_search", { query: "Max" }, execute, controller.signal),
     ).rejects.toBe(controller.signal.reason);
     expect(execute).not.toHaveBeenCalled();
     expect(mocks.logError).not.toHaveBeenCalled();

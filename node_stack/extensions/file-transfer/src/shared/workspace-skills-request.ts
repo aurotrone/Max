@@ -1,5 +1,5 @@
 import path from "node:path";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { containsParentRefSegment } from "./policy.js";
 import { skillSourceArchive } from "./workspace-skill-source.js";
 
@@ -46,7 +46,7 @@ export function readWorkspaceSkillsRequest(input: unknown) {
       "SKILL.md",
       ".aurohub/origin.json",
       ".aurodhub/origin.json",
-      ".aurotrone/source-origin.json",
+      ".max/source-origin.json",
     ]) {
       add(path.posix.join(target, file), kind);
     }

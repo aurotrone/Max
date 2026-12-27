@@ -4,7 +4,7 @@ import path from "node:path";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 
 export function snapshotStateDirEnv() {
-  return captureEnv(["AUROTRONE_STATE_DIR"]);
+  return captureEnv(["MAX_STATE_DIR"]);
 }
 
 export function restoreStateDirEnv(snapshot: ReturnType<typeof snapshotStateDirEnv>): void {
@@ -12,7 +12,7 @@ export function restoreStateDirEnv(snapshot: ReturnType<typeof snapshotStateDirE
 }
 
 export function setStateDirEnv(stateDir: string): void {
-  setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+  setTestEnvValue("MAX_STATE_DIR", stateDir);
 }
 
 export async function withStateDirEnv<T>(

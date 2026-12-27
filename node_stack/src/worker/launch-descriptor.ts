@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Value } from "typebox/value";
 import { z } from "zod";
 import {
@@ -287,7 +287,7 @@ export function buildWorkerConnectParams(
     maxProtocol: PROTOCOL_VERSION,
     client: {
       id: GATEWAY_CLIENT_IDS.WORKER,
-      version: descriptor.admission.handshake.aurotroneVersion,
+      version: descriptor.admission.handshake.maxVersion,
       platform: process.platform,
       mode: GATEWAY_CLIENT_MODES.WORKER,
     },

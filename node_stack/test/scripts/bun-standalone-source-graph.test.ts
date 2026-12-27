@@ -13,7 +13,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function fixture() {
-  const root = tempDirs.make("aurotrone-source-graph-");
+  const root = tempDirs.make("max-source-graph-");
   const sourceRoot = path.join(root, "source");
   const outputRoot = path.join(root, "output");
   const runtimeRoot = path.join(outputRoot, "runtime");
@@ -102,7 +102,7 @@ describe("standalone original-source graph", () => {
     const fixtureRoot = fixture();
     const { sourceRoot, runtimeRoot, write } = fixtureRoot;
     const rootPackage = JSON.stringify({
-      name: "aurotrone",
+      name: "max",
       type: "module",
       exports: { "./plugin-sdk/contracts": "./src/plugin-sdk/contracts.ts" },
     });
@@ -266,7 +266,7 @@ describe("standalone original-source graph", () => {
     write(
       sourceRoot,
       "extensions/tsconfig.package-boundary.paths.json",
-      '{"compilerOptions":{"paths":{"aurotrone/plugin-sdk/*":["../packages/plugin-sdk/dist/src/plugin-sdk/*.d.ts"]}}}\n',
+      '{"compilerOptions":{"paths":{"max/plugin-sdk/*":["../packages/plugin-sdk/dist/src/plugin-sdk/*.d.ts"]}}}\n',
     );
     const declaration = 'export type { Shape } from "./shape.js";\n';
     write(sourceRoot, "packages/plugin-sdk/dist/src/plugin-sdk/index.d.ts", declaration);
@@ -877,7 +877,7 @@ export const Settings = { acceleration: true };
       sourceRoot,
       "package.json",
       JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         type: "module",
         exports: {
           "./plugin-sdk/contract": {
@@ -894,15 +894,15 @@ export const Settings = { acceleration: true };
       "src/override.ts",
       "export const owner: string = 'override';\n",
     );
-    write(sourceRoot, "src/plugin.ts", 'import "aurotrone/plugin-sdk/contract";\n');
+    write(sourceRoot, "src/plugin.ts", 'import "max/plugin-sdk/contract";\n');
     const host = { entry: { "plugin-sdk/contract": "src/contract.ts" } };
     const plugin = {
       entry: { plugin: "src/plugin.ts" },
       deps: {
-        neverBundle: /^aurotrone(?:\/|$)/u,
-        alwaysBundle: (id: string) => id === "aurotrone/plugin-sdk/override",
+        neverBundle: /^max(?:\/|$)/u,
+        alwaysBundle: (id: string) => id === "max/plugin-sdk/override",
       },
-      alias: { "aurotrone/plugin-sdk/override": overridden },
+      alias: { "max/plugin-sdk/override": overridden },
     };
     const sourceEntries = createStandaloneSourceEntries({ sourceRoot, configs: [host, plugin] });
     const graph = createStandaloneSourceGraph({
@@ -919,25 +919,25 @@ export const Settings = { acceleration: true };
       },
     });
     const pluginEntry = requireFilename(graph.addEntry("dist/plugin.mjs"));
-    expect(graph.resolveOriginal("aurotrone/plugin-sdk/contract", pluginEntry, plugin)).toBe(source);
-    expect(graph.resolveOriginal("aurotrone/plugin-sdk/override", pluginEntry, plugin)).toBe(
+    expect(graph.resolveOriginal("max/plugin-sdk/contract", pluginEntry, plugin)).toBe(source);
+    expect(graph.resolveOriginal("max/plugin-sdk/override", pluginEntry, plugin)).toBe(
       overridden,
     );
     const overrideEntry = requireFilename(
-      graph.resolve({ path: "aurotrone/plugin-sdk/override", importer: pluginEntry })?.path,
+      graph.resolve({ path: "max/plugin-sdk/override", importer: pluginEntry })?.path,
     );
     expect(graph.files.get(overrideEntry)?.source).toBe(overridden);
     expect(graph.files.get(overrideEntry)?.context.config).toBe(plugin);
     const hostEntry = requireFilename(
-      graph.resolve({ path: "aurotrone/plugin-sdk/contract", importer: pluginEntry })?.path,
+      graph.resolve({ path: "max/plugin-sdk/contract", importer: pluginEntry })?.path,
     );
     expect(graph.addEntry("dist/plugin-sdk/contract.mjs")).toBe(hostEntry);
-    expect(graph.resolve({ path: "aurotrone/plugin-sdk/contract", importer: pluginEntry })).toEqual({
+    expect(graph.resolve({ path: "max/plugin-sdk/contract", importer: pluginEntry })).toEqual({
       path: hostEntry,
     });
     expect(
       graph.resolveExternal(
-        "aurotrone/plugin-sdk/contract",
+        "max/plugin-sdk/contract",
         path.join(sourceRoot, "src/plugin.ts"),
         plugin,
       ),
@@ -948,7 +948,7 @@ export const Settings = { acceleration: true };
     expect(graph.files.get(hostEntry)?.context.config).toBe(host);
     expect(graph.files.get(hostEntry)?.runtimePath).toBe("dist/plugin-sdk/contract.mjs");
     expect(graph.files.get(hostEntry)?.entryRecord).toBe(
-      sourceEntries.resolveImport("aurotrone/plugin-sdk/contract"),
+      sourceEntries.resolveImport("max/plugin-sdk/contract"),
     );
     expect(graph.roots.has(hostEntry)).toBe(true);
   });

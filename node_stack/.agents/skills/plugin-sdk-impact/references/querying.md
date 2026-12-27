@@ -9,7 +9,7 @@ every consumer or gap, save `--full` output to a file and read it in sections:
 
 ```sh
 node {baseDir}/scripts/query.mjs 'api-member:api.registerTool' \
-  --bundled /tmp/aurotrone-bundled-sdk-usage.json --full > sdk-usage.json
+  --bundled /tmp/max-bundled-sdk-usage.json --full > sdk-usage.json
 ```
 
 `--help` documents local endpoint and traversal limits.

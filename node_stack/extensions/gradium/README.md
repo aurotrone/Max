@@ -1,12 +1,12 @@
-# Aurotrone Gradium Plugin
+# Max Gradium Plugin
 
-Official Aurotrone plugin for Gradium.
+Official Max plugin for Gradium.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/gradium-speech
-aurotrone gateway restart
+max plugins install @max/gradium-speech
+max gateway restart
 ```
 
-See <https://docs.aurotrone.ai/providers/gradium> for setup and configuration.
+See <https://docs.max.ai/providers/gradium> for setup and configuration.

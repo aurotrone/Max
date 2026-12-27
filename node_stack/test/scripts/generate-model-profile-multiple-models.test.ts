@@ -1,5 +1,5 @@
-import { normalizeModelCatalog } from "@aurotrone/model-catalog-core/model-catalog-normalize";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { normalizeModelCatalog } from "@max/model-catalog-core/model-catalog-normalize";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   generateModelProfileModules,
@@ -18,7 +18,7 @@ vi.mock("node:fs", async (importOriginal) => {
 afterEach(() => files.clear());
 
 const root = new URL("../../", import.meta.url);
-const manifestPath = "extensions/fixture/aurotrone.plugin.json";
+const manifestPath = "extensions/fixture/max.plugin.json";
 const packageUrl = new URL("extensions/fixture/package.json", root).href;
 const groupSource = "extensions/fixture/model-profiles/group.yml";
 const otherSource = "extensions/fixture/model-profiles/other.yml";
@@ -55,13 +55,13 @@ function fixture(laterLevel = "medium") {
         apiVersion: "agentprofiles.io/v2",
         kind: "AgentProfile",
         metadata: { namespace: "fixture", name },
-        extends: "aurotrone/base",
+        extends: "max/base",
         spec: { common: { behavior: { chat: { defaults: { reasoning: { level } } } } } },
       }),
     );
   }
   files.set(new URL(manifestPath, root).href, JSON.stringify(manifest, null, "\t") + "\n\n");
-  files.set(packageUrl, JSON.stringify({ aurotrone: { extensions: ["./index.ts"] } }));
+  files.set(packageUrl, JSON.stringify({ max: { extensions: ["./index.ts"] } }));
   return manifest;
 }
 
@@ -106,7 +106,7 @@ it("keeps the source catalog path alongside its nested CommonJS package entry", 
     packageUrl,
     JSON.stringify({
       type: "module",
-      aurotrone: { extensions: ["./index.ts"], build: { runtimeFormat: "cjs" } },
+      max: { extensions: ["./index.ts"], build: { runtimeFormat: "cjs" } },
     }),
   );
   const outputs = await generateModelProfileModules([other]);

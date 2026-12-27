@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { createCronViewJob, getElement, renderCronView } from "./view.test-support.ts";

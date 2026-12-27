@@ -27,10 +27,10 @@ export async function resolveGatewaySetupRuntime(params: {
   const existing = resolveManagedGatewayServiceCommand(params.existingCommand);
   const env = {
     ...params.env,
-    AUROTRONE_WRAPPER: params.env.AUROTRONE_WRAPPER ?? existing?.environment?.AUROTRONE_WRAPPER,
+    MAX_WRAPPER: params.env.MAX_WRAPPER ?? existing?.environment?.MAX_WRAPPER,
   };
   const recordedRuntime =
-    params.runtime === undefined && !pin && !env.AUROTRONE_WRAPPER?.trim()
+    params.runtime === undefined && !pin && !env.MAX_WRAPPER?.trim()
       ? await resolveRecordedDaemonRuntime(existing?.programArguments[0], env)
       : undefined;
   const retainedRuntime = recordedRuntime?.status === "supported" ? recordedRuntime : undefined;
@@ -39,7 +39,7 @@ export async function resolveGatewaySetupRuntime(params: {
     params.runtime === undefined &&
     !pin &&
     !retainedRuntime &&
-    !env.AUROTRONE_WRAPPER?.trim()
+    !env.MAX_WRAPPER?.trim()
       ? await resolveRunningBunFallback({ env })
       : undefined;
   const suggestedRuntime =

@@ -2,9 +2,9 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { preparePluginDoctorMigrationBackupResources } from "./doctor-contract-preparation.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { createPluginCache, retirePluginCache, withPluginCache } from "./plugin-cache.js";
@@ -12,14 +12,14 @@ import { createFixture } from "./plugin-generation-artifact.admission.test-suppo
 import { settlePluginNativeAdmissions } from "./plugin-native-admission-state.js";
 
 it("keeps native Doctor resource discovery from publishing into live shared state", async () => {
-  await withAurotroneTestState({ label: "doctor-native-resource-inventory" }, async (state) => {
+  await withMaxTestState({ label: "doctor-native-resource-inventory" }, async (state) => {
     const fixture = createFixture(state.path("installed"), true);
     const manifest = JSON.stringify({
       id: "fixture",
       configSchema: { type: "object" },
       doctorContract: { stateMigrations: true },
     });
-    fs.writeFileSync(path.join(fixture.root, "aurotrone.plugin.json"), manifest);
+    fs.writeFileSync(path.join(fixture.root, "max.plugin.json"), manifest);
     fixture.index.plugins[0]!.manifestHash = createHash("sha256").update(manifest).digest("hex");
     fs.writeFileSync(
       path.join(fixture.root, "doctor-contract-api.cjs"),
@@ -36,8 +36,8 @@ it("keeps native Doctor resource discovery from publishing into live shared stat
        }];`,
     );
     await writePersistedInstalledPluginIndex(fixture.index, { env: state.env });
-    const databasePath = resolveAurotroneStateSqlitePath(state.env);
-    await closeAurotroneStateDatabaseByPathAsync(databasePath);
+    const databasePath = resolveMaxStateSqlitePath(state.env);
+    await closeMaxStateDatabaseByPathAsync(databasePath);
     const before = fs.readFileSync(databasePath);
     const cache = createPluginCache();
     try {
@@ -50,7 +50,7 @@ it("keeps native Doctor resource discovery from publishing into live shared stat
               entries: { fixture: { enabled: true } },
             },
           },
-          env: { ...state.env, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+          env: { ...state.env, MAX_DISABLE_BUNDLED_PLUGINS: "1" },
           stateDir: state.stateDir,
           warnings: [],
           requireLocalResources: true,
@@ -62,7 +62,7 @@ it("keeps native Doctor resource discovery from publishing into live shared stat
       });
     } finally {
       await retirePluginCache(cache);
-      await closeAurotroneStateDatabaseByPathAsync(databasePath);
+      await closeMaxStateDatabaseByPathAsync(databasePath);
     }
     expect(fs.readFileSync(databasePath)).toEqual(before);
   });

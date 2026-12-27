@@ -17,7 +17,7 @@ import { parseArgs } from "node:util";
 import { buildDeviceAuthPayloadV3 } from "../../packages/gateway-client/src/device-auth.ts";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
+import type { MaxConfig } from "../../src/config/types.max.ts";
 import {
   publicKeyRawBase64UrlFromEd25519Pem,
   signEd25519Payload,
@@ -117,13 +117,13 @@ if (state) {
   const summary: unknown = JSON.parse(
     readFileSync(path.join(state, "team-shape-summary.json"), "utf8"),
   );
-  if (!isRecord(summary) || summary.format !== "aurotrone-team-shape-v1") {
+  if (!isRecord(summary) || summary.format !== "max-team-shape-v1") {
     throw new Error("--state-dir must be an offline team-shape fixture; never use live state");
   }
   fixture = summary;
 }
-const config: AurotroneConfig = state
-  ? JSON.parse(readFileSync(path.join(state, "aurotrone.json"), "utf8"))
+const config: MaxConfig = state
+  ? JSON.parse(readFileSync(path.join(state, "max.json"), "utf8"))
   : { ...BASE_GATEWAY_BENCH_CONFIG };
 mkdirSync(output);
 mkdirSync(path.join(output, "tmp"));
@@ -131,7 +131,7 @@ const censusDirectory = values["fs-census"] ? path.join(output, "fs-census") : u
 if (censusDirectory) {
   mkdirSync(censusDirectory);
 }
-const configPath = path.join(output, "aurotrone.json");
+const configPath = path.join(output, "max.json");
 const origin = "https://idle-measure.example";
 writeFileSync(
   configPath,
@@ -158,28 +158,28 @@ writeFileSync(
 const env = createGatewayBenchEnv(path.join(state ?? output, "home"), configPath, {
   startupTrace: false,
   caseEnv: {
-    ...(values.channels ? {} : { AUROTRONE_SKIP_CHANNELS: "1" }),
+    ...(values.channels ? {} : { MAX_SKIP_CHANNELS: "1" }),
     ...(sqlOutput
       ? {
           NODE_OPTIONS: `--require=${JSON.stringify(path.resolve(values["sql-observer"]!))}`,
           SQLMEASURE_OUT: sqlOutput,
         }
       : {}),
-    ...(state ? { AUROTRONE_STATE_DIR: state } : {}),
+    ...(state ? { MAX_STATE_DIR: state } : {}),
     TMPDIR: process.env.TMPDIR ?? path.join(output, "tmp"),
-    AUROTRONE_PROFILE: `idle-measure-${port}`,
-    AUROTRONE_SYSTEMD_UNIT: `aurotrone-idle-measure-${port}`,
-    AUROTRONE_IDLE_MEASURE_CHANNEL: channel,
-    AUROTRONE_IDLE_MEASURE_TIMERS: values.timers ? "1" : "0",
-    ...(censusDirectory ? { AUROTRONE_IDLE_MEASURE_FS_CENSUS: censusDirectory } : {}),
-    AUROTRONE_IDLE_MEASURE_WATCHER_FAILURE: values["watcher-failure"] ? "1" : "0",
-    AUROTRONE_BENCH_TRACE_GC: traceGc ? "1" : "0",
+    MAX_PROFILE: `idle-measure-${port}`,
+    MAX_SYSTEMD_UNIT: `max-idle-measure-${port}`,
+    MAX_IDLE_MEASURE_CHANNEL: channel,
+    MAX_IDLE_MEASURE_TIMERS: values.timers ? "1" : "0",
+    ...(censusDirectory ? { MAX_IDLE_MEASURE_FS_CENSUS: censusDirectory } : {}),
+    MAX_IDLE_MEASURE_WATCHER_FAILURE: values["watcher-failure"] ? "1" : "0",
+    MAX_BENCH_TRACE_GC: traceGc ? "1" : "0",
     ...(values["compile-cache"]
       ? {
           NODE_COMPILE_CACHE: path.join(output, "compile-cache"),
           NODE_DEBUG_NATIVE: "COMPILE_CACHE",
           NODE_DISABLE_COMPILE_CACHE: "1",
-          AUROTRONE_PACKAGED_COMPILE_CACHE_RESPAWNED: "gateway",
+          MAX_PACKAGED_COMPILE_CACHE_RESPAWNED: "gateway",
         }
       : { NODE_DISABLE_COMPILE_CACHE: "1" }),
   },
@@ -332,7 +332,7 @@ try {
   });
   await client.waitOpen();
   const identity = {
-    id: "aurotrone-control-ui",
+    id: "max-control-ui",
     version: "1.0.0",
     platform: process.platform,
     mode: "ui",
@@ -402,7 +402,7 @@ try {
     if (forceFailure) {
       await watcherCommand("watcher-fail");
     }
-    const nextConfig: AurotroneConfig = JSON.parse(readFileSync(configPath, "utf8"));
+    const nextConfig: MaxConfig = JSON.parse(readFileSync(configPath, "utf8"));
     const level = nextConfig.logging?.level === "debug" ? "info" : "debug";
     nextConfig.logging = { ...nextConfig.logging, level };
     const started = performance.now();

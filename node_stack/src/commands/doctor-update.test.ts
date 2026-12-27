@@ -54,9 +54,9 @@ async function expectSkipped(overrides: Parameters<typeof offer>[0] = {}) {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", undefined);
-  vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", undefined);
-  vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", undefined);
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", undefined);
+  vi.stubEnv("MAX_SUPERVISOR_MODE", undefined);
+  vi.stubEnv("MAX_SERVICE_REPAIR_POLICY", undefined);
   tty.set(true);
   vi.spyOn(fs, "realpath").mockImplementation(async (candidate) => String(candidate));
   mocks.git.mockResolvedValue(gitResult());
@@ -69,15 +69,15 @@ afterEach(() => {
 });
 
 it("reports a host-owned install before Git discovery", async () => {
-  const root = tempDirs.make("aurotrone-doctor-host-");
+  const root = tempDirs.make("max-doctor-host-");
   await fs.writeFile(
-    path.join(root, "aurotrone-install-owner.json"),
+    path.join(root, "max-install-owner.json"),
     MACOS_APP_INSTALL_OWNER_MARKER,
   );
   await expectSkipped({ root, options: { nonInteractive: true } });
   expect(mocks.git).not.toHaveBeenCalled();
   expect(mocks.note).toHaveBeenCalledExactlyOnceWith(
-    "Managed by Aurotrone.app. Update Aurotrone.app to update this Gateway.",
+    "Managed by Max.app. Update Max.app to update this Gateway.",
     "Update",
   );
 });
@@ -85,7 +85,7 @@ it("reports a host-owned install before Git discovery", async () => {
 it.each(["external", "nonInteractive", "non-TTY", "declined"] as const)(
   "leaves updating to the owner when %s",
   async (gate) => {
-    vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", gate === "external" ? "external" : undefined);
+    vi.stubEnv("MAX_SERVICE_REPAIR_POLICY", gate === "external" ? "external" : undefined);
     tty.set(gate !== "non-TTY");
     mocks.confirm.mockResolvedValue(gate !== "declined");
     await expect(
@@ -126,7 +126,7 @@ it.each([undefined, "still-starting"] as const)(
       timeout: "1200",
       onResult: expect.any(Function),
     });
-    expect(process.env.AUROTRONE_UPDATE_IN_PROGRESS).toBeUndefined();
+    expect(process.env.MAX_UPDATE_IN_PROGRESS).toBeUndefined();
     if (reason) {
       expect(mocks.outro).toHaveBeenCalledWith(
         expect.stringContaining("Gateway readiness remains unverified. Keep recovery backups"),
@@ -148,7 +148,7 @@ it.each([
   }
   await expectSkipped();
   if (guidance) {
-    expect(mocks.note).toHaveBeenCalledWith(expect.stringContaining("aurotrone update"), "Update");
+    expect(mocks.note).toHaveBeenCalledWith(expect.stringContaining("max update"), "Update");
   } else {
     expect(mocks.note).not.toHaveBeenCalled();
   }

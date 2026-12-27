@@ -1,9 +1,9 @@
 import path from "node:path";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import { readSqliteNativeMutationRevision } from "../../infra/sqlite-schema-facts.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import { getAurotroneAgentDatabaseIfOpen } from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { getMaxAgentDatabaseIfOpen } from "../../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import type { SessionTranscriptReadScope } from "./session-accessor.sqlite-contract.js";
 import { toDatabaseOptions } from "./session-accessor.sqlite-scope.js";
 import {
@@ -173,7 +173,7 @@ export async function readSessionTranscriptAnchorsFromSource(
   }
   const options = toDatabaseOptions(resolved);
   const read = async () => {
-    const native = onRead ? getAurotroneAgentDatabaseIfOpen(options) : undefined;
+    const native = onRead ? getMaxAgentDatabaseIfOpen(options) : undefined;
     if (native?.db.isTransaction) {
       return { anchors: [] };
     }
@@ -190,7 +190,7 @@ export async function readSessionTranscriptAnchorsFromSource(
     assertCurrent();
     if (
       onRead &&
-      getAurotroneAgentDatabaseIfOpen(options) === native &&
+      getMaxAgentDatabaseIfOpen(options) === native &&
       (!native ||
         (!native.db.isTransaction &&
           revision !== undefined &&
@@ -208,7 +208,7 @@ export async function readSessionTranscriptAnchorsFromSource(
       }
     }
     return onRead
-      ? await runAurotroneAgentWriteAdmission(
+      ? await runMaxAgentWriteAdmission(
           options,
           async (_identity, assertSource) => {
             assertCurrent();

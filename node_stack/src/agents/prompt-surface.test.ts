@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { buildAurotroneToolFallbackText } from "./prompt-surface.js";
+import { buildMaxToolFallbackText } from "./prompt-surface.js";
 
-describe("buildAurotroneToolFallbackText", () => {
+describe("buildMaxToolFallbackText", () => {
   it("does not invent tool names when the structured list is unavailable", () => {
-    const text = buildAurotroneToolFallbackText({
-      surface: "aurotrone_main",
+    const text = buildMaxToolFallbackText({
+      surface: "max_main",
     });
 
     expect(text).toMatch(/\S/);

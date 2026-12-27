@@ -1,12 +1,12 @@
 import type { Bot } from "grammy";
 import type { Message } from "grammy/types";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   normalizeSessionDeliveryState,
   resolveStorePath,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
 import { assert, beforeEach, expect, it } from "vitest";
 import {
   apiCalls,
@@ -25,7 +25,7 @@ import { resetTelegramMessageCacheForTest } from "./runtime.test-support.js";
 
 const group = { id: -10042, type: "group", title: "Ops" } as const;
 let updateId = 30000;
-let cfg: AurotroneConfig;
+let cfg: MaxConfig;
 let storePath: string;
 beforeEach(() => {
   storePath = resolveStorePath(undefined, { agentId: "main" });
@@ -78,7 +78,7 @@ function recordOutbound(
 ) {
   return recordOutboundMessageForPromptContext({
     cfg,
-    account: { accountId: "default", name: "Aurotrone" },
+    account: { accountId: "default", name: "Max" },
     chatId: sent.chat.id,
     messageId: sent.message_id,
     message: sent,
@@ -107,7 +107,7 @@ function expectContextMessages(...messages: Array<Record<string, unknown>>) {
 }
 
 function mention(reply_to_message?: ReturnType<typeof reply>) {
-  return message("@aurotrone_bot summarize", {
+  return message("@max_bot summarize", {
     chat: group,
     entities: [{ type: "mention", offset: 0, length: 13 }],
     reply_to_message,
@@ -182,7 +182,7 @@ it("attaches photos the sender posted just before a separate mention", async () 
   expect(downloads()).toEqual([]);
 
   await receive(bot, {
-    message: message("@aurotrone_bot how do these look", {
+    message: message("@max_bot how do these look", {
       chat: group,
       date: now,
       entities: [{ type: "mention", offset: 0, length: 13 }],
@@ -261,7 +261,7 @@ it("does not duplicate an observed outbound reply in ambient history", async () 
   await receive(bot, { message: message("What now?", { chat: group }) });
   expect(lastInput().InboundEventKind).toBe("room_event");
   expect(contextMessages().filter((entry) => entry.message_id === String(sent.message_id))).toEqual(
-    [expect.objectContaining({ body: "Already delivered", sender: "Aurotrone (you)" })],
+    [expect.objectContaining({ body: "Already delivered", sender: "Max (you)" })],
   );
 });
 

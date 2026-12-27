@@ -1,9 +1,9 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { isRecord as hasRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { isRecord as hasRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { ToolPolicyConfig } from "../config/types.tools.js";
 
 export function normalizeToolProviderPolicyKey(value: string): string {

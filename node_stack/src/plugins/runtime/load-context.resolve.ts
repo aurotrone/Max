@@ -1,7 +1,7 @@
 import { resolveConfigWidePluginMetadataSnapshot } from "../../config/io.plugin-metadata.js";
 import { applyPluginAutoEnable } from "../../config/plugin-auto-enable.js";
 import { readRuntimeConfig as getRuntimeConfig } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { captureEnvironmentKey } from "../../shared/environment-key.js";
 import { resolvePluginActivationSourceConfig } from "../activation-source-config.js";
 import { resolvePluginControlPlaneWorkspace } from "../control-plane-workspace.js";
@@ -16,8 +16,8 @@ import type { PluginLogger } from "../types.js";
 import { pluginRuntimeLoaderLogger, type PluginRuntimeLoadContext } from "./load-context.js";
 
 type PluginRuntimeLoadContextOptions = {
-  config?: AurotroneConfig;
-  activationSourceConfig?: AurotroneConfig;
+  config?: MaxConfig;
+  activationSourceConfig?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   workspaceDir?: string;
   onlyPluginIds?: readonly string[];

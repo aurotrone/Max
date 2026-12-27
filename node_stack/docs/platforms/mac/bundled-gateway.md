@@ -2,13 +2,13 @@
 summary: "Run, update, and troubleshoot the Gateway included with the macOS app"
 doc-schema-version: 1
 read_when:
-  - Running the Gateway included with Aurotrone.app
+  - Running the Gateway included with Max.app
   - Debugging the macOS gateway launchd service
   - Installing the gateway CLI for macOS
 title: "Gateway on macOS"
 ---
 
-Aurotrone.app includes everything needed to run a Gateway on your Mac. You do
+Max.app includes everything needed to run a Gateway on your Mac. You do
 not need to install Node, Bun, or a global CLI.
 
 On a fresh setup, the Gateway starts and stops with the app. You can also
@@ -27,14 +27,14 @@ connection. See [Onboarding (macOS app)](/start/onboarding) for the full flow.
 
 ### Terminal commands
 
-The app creates `<state>/bin/aurotrone` to run its bundled CLI, where `<state>` is
-`~/.aurotrone` or `~/.aurotrone-<profile>`. From a persistent location such as
-`/Applications`, it also links `aurotrone-mac` there, and the first installation
+The app creates `<state>/bin/max` to run its bundled CLI, where `<state>` is
+`~/.max` or `~/.max-<profile>`. From a persistent location such as
+`/Applications`, it also links `max-mac` there, and the first installation
 adds that folder to your shell's `PATH`. Open a new terminal afterwards.
 
 Later installations, other profiles, and files you created keep the existing
 terminal default. To use another installation, run its full path, for example
-`~/.aurotrone-<profile>/bin/aurotrone qr`. `--profile` and `AUROTRONE_PROFILE`
+`~/.max-<profile>/bin/max qr`. `--profile` and `MAX_PROFILE`
 override the default.
 
 ### Existing and development Gateways
@@ -42,7 +42,7 @@ override the default.
 Remote connections and Gateways you manage yourself skip runtime installation.
 If the app cannot read who owns the service, installation stops: check the
 LaunchAgent and retry. For unbundled DEBUG builds, see
-[macOS development setup](https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mac/dev-setup.md).
+[macOS development setup](https://github.com/max/Max/blob/main/contributing/platforms/mac/dev-setup.md).
 
 ### Set up Chrome
 
@@ -53,18 +53,18 @@ then approve Chrome's permissions. This also works on remote-only Macs. See
 ## Manual recovery
 
 - **Bundled setup failed:** choose **Retry setup**. If the bundled runtime is
-  missing or incompatible, reinstall Aurotrone.app. A global CLI does not repair
+  missing or incompatible, reinstall Max.app. A global CLI does not repair
   it.
 - **The Gateway keeps crashing:** the app restarts it after 1, 2, 4, then 8
   seconds and stops after five fast failures. A healthy minute resets the count.
   Update or reinstall the app if failures persist, and include the Gateway log
   when reporting them.
-- **"Aurotrone couldn’t repair your saved startup settings":** run
-  `aurotrone gateway status --deep` with the
+- **"Max couldn’t repair your saved startup settings":** run
+  `max gateway status --deep` with the
   [command for the affected profile](/platforms/mac/bundled-gateway#terminal-commands).
   If the command matches the service this app manages for that profile, run
-  `aurotrone gateway install --force`, which can restart the Gateway, then reopen
-  Aurotrone. If Aurotrone can't verify the saved command, don't force a reinstall;
+  `max gateway install --force`, which can restart the Gateway, then reopen
+  Max. If Max can't verify the saved command, don't force a reinstall;
   ask whoever set up that Gateway to restore the original settings.
 
 ### Install an independent Node Gateway
@@ -73,21 +73,21 @@ You can run a [Node Gateway](/install/node) instead of the bundled one and conne
 the app to it. To hand over an existing app-managed Gateway, see
 [Switch an app-managed Gateway to npm](/platforms/mac/switch-to-npm).
 
-1. Find the app version in **About Aurotrone** or with `aurotrone-mac status --json`.
+1. Find the app version in **About Max** or with `max-mac status --json`.
 2. Use Node 26.15.1+ (recommended) or Node 24.24.0+.
-3. Install the matching Aurotrone version (omit `--allow-scripts=aurotrone` on npm
+3. Install the matching Max version (omit `--allow-scripts=max` on npm
    11.15 and earlier):
 
    ```bash
-   npm install -g aurotrone@<version> --allow-scripts=aurotrone
+   npm install -g max@<version> --allow-scripts=max
    ```
 
 ## Launchd (Gateway as LaunchAgent)
 
-To run the Gateway as a background service, turn on **Keep Aurotrone running when
+To run the Gateway as a background service, turn on **Keep Max running when
 the app is closed** in Dashboard device settings or during onboarding. It is off
 by default and unavailable for Gateways you manage yourself. Quitting the app
-then does **not** stop the Gateway. **Aurotrone Active** turns the LaunchAgent on
+then does **not** stop the Gateway. **Max Active** turns the LaunchAgent on
 or off.
 
 ### Switch hosting modes
@@ -95,38 +95,38 @@ or off.
 If the new mode fails to start, the app restores the previous one. If switching
 to app hosting would lose service settings, the app leaves the service unchanged:
 move the reported settings into the profile's configuration or `.env` file, run
-`aurotrone gateway install --force`, then retry.
+`max gateway install --force`, then retry.
 
 ### Manage the service from the CLI
 
 | Profile | Label                   | Plist                                                |
 | ------- | ----------------------- | ---------------------------------------------------- |
-| Default | `ai.aurotrone.gateway`   | `~/Library/LaunchAgents/ai.aurotrone.gateway.plist`   |
-| Named   | `ai.aurotrone.<profile>` | `~/Library/LaunchAgents/ai.aurotrone.<profile>.plist` |
+| Default | `ai.max.gateway`   | `~/Library/LaunchAgents/ai.max.gateway.plist`   |
+| Named   | `ai.max.<profile>` | `~/Library/LaunchAgents/ai.max.<profile>.plist` |
 
 ```bash
-aurotrone gateway install
-aurotrone gateway status --deep
-aurotrone gateway restart
+max gateway install
+max gateway status --deep
+max gateway restart
 ```
 
-Select a named profile with `AUROTRONE_PROFILE`. Enabling an existing service from
+Select a named profile with `MAX_PROFILE`. Enabling an existing service from
 the app keeps its saved runtime pin; if the pin is invalid, reinstall with
 `--runtime` or `--runtime-path`. Disabling the service removes the pin. The app
 leaves other processes on the port running, so resolve port conflicts yourself.
 
-When a plugin runs `aurotrone` by name, it uses the build serving the Gateway, or
+When a plugin runs `max` by name, it uses the build serving the Gateway, or
 your own CLI if the service selects it. If an older service cannot find the CLI,
-**update Aurotrone.app first** and reopen the affected profile. Then check the
+**update Max.app first** and reopen the affected profile. Then check the
 launcher and reinstall (for a profile such as `work`, use
-`~/.aurotrone-work/bin/aurotrone` and `--profile work`):
+`~/.max-work/bin/max` and `--profile work`):
 
 ```bash
-cli=~/.aurotrone/bin/aurotrone
-if grep -Fq 'AUROTRONE_RELEASE_LAUNCHER_FORWARDED=1' "$cli"; then
+cli=~/.max/bin/max
+if grep -Fq 'MAX_RELEASE_LAUNCHER_FORWARDED=1' "$cli"; then
   "$cli" --profile default gateway install --force
 else
-  echo "Launcher not refreshed. Check the profile and retry setup in Aurotrone.app."
+  echo "Launcher not refreshed. Check the profile and retry setup in Max.app."
 fi
 ```
 
@@ -141,20 +141,20 @@ App updates replace only app-managed runtimes under `<state>/runtime/`. If you
 see **Gateway service uses an operator-pinned runtime; update it yourself**,
 update that installation the way you installed it.
 
-If status reports `migrationPending`, run `aurotrone doctor`. See
+If status reports `migrationPending`, run `max doctor`. See
 [local service runtime state](/reference/database-schemas/layout#local-daemon-service-intent).
 
 ### Unexpected repeated restarts
 
-Run `aurotrone gateway status` and look for unexpected `ai.aurotrone.*` jobs,
+Run `max gateway status` and look for unexpected `ai.max.*` jobs,
 especially ones with KeepAlive or commands that start, stop, or restart the
 Gateway. JSON output lists them in `service.foreignLaunchdJobs`. To remove
 confirmed stray jobs:
 
 ```bash
-aurotrone doctor --fix
-aurotrone gateway status
-aurotrone health
+max doctor --fix
+max gateway status
+max health
 ```
 
 Doctor removes only jobs it can verify as stray Gateway lifecycle commands, and
@@ -172,23 +172,23 @@ scripts/restart-mac.sh --attach-only
 ```
 
 Launching the app with `--attach-only` or `--no-launchd` does the same. The
-setting persists in `~/.aurotrone/disable-launchagent`; remove that file to undo
+setting persists in `~/.max/disable-launchagent`; remove that file to undo
 it. Named profiles can attach only to their own profile's Gateway.
 
 ### Logs and installation identity
 
 Gateway output, including early startup failures, is in
-`~/Library/Logs/aurotrone/gateway.log` (profiles use `gateway-<profile>.log`). For
-repeated `EADDRINUSE` errors, check for duplicate `ai.aurotrone.gateway` /
-`ai.aurotrone.node` LaunchAgents; see
+`~/Library/Logs/max/gateway.log` (profiles use `gateway-<profile>.log`). For
+repeated `EADDRINUSE` errors, check for duplicate `ai.max.gateway` /
+`ai.max.node` LaunchAgents; see
 [Gateway troubleshooting](/gateway/troubleshooting#macos-launchd-supervisor-loop-with-duplicate-gateway%2Fnode-launchagents).
 
 The shell CLI and running Gateway can belong to different installations even when
-their versions match. Check with `aurotrone gateway status --deep`.
+their versions match. Check with `max gateway status --deep`.
 
 ## App-hosted lifecycle and updates
 
-Update Aurotrone.app to update its bundled Gateway. Do not use npm.
+Update Max.app to update its bundled Gateway. Do not use npm.
 
 <a id="startup-and-crash-recovery" />
 
@@ -212,7 +212,7 @@ completes.
 
 Package the rebuild with the release identity. A default debug package has
 separate permissions, preferences, and saved Gateways. See
-[Replace an installed release app](https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mac/dev-setup.md#replace-an-installed-release-app).
+[Replace an installed release app](https://github.com/max/Max/blob/main/contributing/platforms/mac/dev-setup.md#replace-an-installed-release-app).
 
 ### Existing app-managed Node services
 
@@ -239,33 +239,33 @@ These stay on their current runtime:
 - **Worker error:** the app's private worker must match the app's exact build.
   Rebuild or reinstall the app; updating a global CLI does not help.
 - **Schema-version error after a Gateway update:** update and relaunch
-  Aurotrone.app too. The Gateway's database is not corrupt.
+  Max.app too. The Gateway's database is not corrupt.
 - **Connection problems:** open **Connection… → Connection** from the menu bar. It
   shows the Gateway's version and offers **Recheck**, **Update Gateway…**, or
   **Repair Gateway…** when needed.
 
 ## State directory on macOS
 
-Keep Aurotrone state on a local disk. Avoid iCloud Drive and other synced folders;
+Keep Max state on a local disk. Avoid iCloud Drive and other synced folders;
 sync latency and file locks can affect sessions, credentials, and Gateway state.
-Set `AUROTRONE_STATE_DIR` only to a local path. See
+Set `MAX_STATE_DIR` only to a local path. See
 [environment variables](/help/environment#path-related-env-vars).
 
 To use a separate PostgreSQL config with an app-hosted Gateway, set
-`AUROTRONE_CONFIG_PATH` when launching the app, and put the Gateway's credentials
+`MAX_CONFIG_PATH` when launching the app, and put the Gateway's credentials
 in that config or the app environment. The profile's state directory and `.env`
 file stay the same; use a named profile for separate credentials. For background
-hosting, select PostgreSQL in the profile's standard `aurotrone.json` instead.
+hosting, select PostgreSQL in the profile's standard `max.json` instead.
 
 ## Debug app connectivity
 
 ```bash
-aurotrone-mac status --json
-aurotrone-mac primary show --json
-aurotrone-mac gateway list --json
+max-mac status --json
+max-mac primary show --json
+max-mac gateway list --json
 ```
 
-You can also run `/Applications/Aurotrone.app/Contents/MacOS/aurotrone-mac`
+You can also run `/Applications/Max.app/Contents/MacOS/max-mac`
 directly. See [remote control](/platforms/mac/remote#macos-app-setup) for other
 commands.
 
@@ -273,26 +273,26 @@ From a source checkout, test the WebSocket handshake and discovery:
 
 ```bash
 cd apps/macos
-swift run aurotrone-mac connect --json
-swift run aurotrone-mac discover --timeout 3000 --json
+swift run max-mac connect --json
+swift run max-mac discover --timeout 3000 --json
 ```
 
 `connect` also accepts `--url`, `--token`, `--timeout`, and `--probe`; `discover`
 accepts `--include-local`. Compare discovery with
-`aurotrone gateway discover --json`.
+`max gateway discover --json`.
 
 ## Smoke check
 
 ```bash
-AUROTRONE_SKIP_CHANNELS=1 \
-AUROTRONE_SKIP_CANVAS_HOST=1 \
-aurotrone gateway --port 18999 --bind loopback
+MAX_SKIP_CHANNELS=1 \
+MAX_SKIP_CANVAS_HOST=1 \
+max gateway --port 18999 --bind loopback
 ```
 
 Then:
 
 ```bash
-aurotrone gateway call health --port 18999 --timeout 3000
+max gateway call health --port 18999 --timeout 3000
 ```
 
 ## Runtime and credential details

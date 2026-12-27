@@ -1,8 +1,8 @@
 import { isAbsolute, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Command } from "commander";
-import { listAgentIds, resolveDefaultAgentId } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { listAgentIds, resolveDefaultAgentId } from "max/plugin-sdk/agent-scope-runtime";
+import { getAsyncWorkSignal } from "max/plugin-sdk/concurrency-runtime";
 import {
   exitCodeFromFindings,
   healthFindingMeetsSeverity,
@@ -11,12 +11,12 @@ import {
   resolveAgentWorkspaceDir,
   type HealthCheckContext,
   type HealthFinding,
-} from "aurotrone/plugin-sdk/health";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
-import { defaultRuntime as cliRuntime } from "aurotrone/plugin-sdk/runtime";
-import { formatCliCommand } from "aurotrone/plugin-sdk/setup-tools";
-import { terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
+} from "max/plugin-sdk/health";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
+import { defaultRuntime as cliRuntime } from "max/plugin-sdk/runtime";
+import { formatCliCommand } from "max/plugin-sdk/setup-tools";
+import { terminalText } from "max/plugin-sdk/terminal-safe-text";
 import { POLICY_CHECK_IDS } from "./doctor/check-ids.js";
 import { evaluatePolicy, toAttestedFinding } from "./doctor/evaluation.js";
 import { POLICY_FIX_METADATA_BY_CHECK_ID } from "./doctor/fix-metadata.js";
@@ -277,7 +277,7 @@ function resolvePolicyCommandAgentId(
     const agentId = normalizeAgentId(requestedAgentId);
     if (!listAgentIds(cfg).includes(agentId)) {
       throw new Error(
-        `Unknown agent id "${requestedAgentId}". Run ${formatCliCommand("aurotrone agents list")} to see configured agents.`,
+        `Unknown agent id "${requestedAgentId}". Run ${formatCliCommand("max agents list")} to see configured agents.`,
       );
     }
     return agentId;

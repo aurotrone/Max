@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { runWithAiTransportHost } from "@aurotrone/ai";
+import { runWithAiTransportHost } from "@max/ai";
 import {
   streamOpenAICompletions,
   streamSimpleOpenAICompletions,
-} from "@aurotrone/ai/internal/openai";
-import { buildOpenAICompletionsParams } from "@aurotrone/ai/transports";
-import { expectDefined } from "@aurotrone/normalization-core";
+} from "@max/ai/internal/openai";
+import { buildOpenAICompletionsParams } from "@max/ai/transports";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, onTestFinished, vi } from "vitest";
 import {
   resolveSupportedThinkingLevel,
@@ -63,11 +63,11 @@ vi.mock("../../plugin-sdk/ssrf-runtime.js", async (importOriginal) => ({
 
 const provider = "particle";
 const modelId = "particle-ai/particle-1";
-const profileId = "aurotrone/particle-1";
+const profileId = "max/particle-1";
 const preview = `${modelId}-preview`;
 const high = { requestedLevel: "high", level: "high", supported: true };
 const off = { requestedLevel: "off", level: "off", supported: true };
-const route = { provider, model: modelId, agentRuntime: "aurotrone" };
+const route = { provider, model: modelId, agentRuntime: "max" };
 const identity = { provider, modelId, wireModelId: modelId };
 registerAgentSessionLoopTestLifecycle();
 const { pluginDir, installColdManifest, runtimeRows, listModels, accountOptOutRows } =
@@ -88,16 +88,16 @@ it("binds only the canonical Particle model after manifest alias normalization",
     expect(parseModelRef(raw, "other", options)).toEqual(ref);
   }
   expect(parseModelRef("particle-1", "other", options)?.model).toBe("particle-1");
-  const candidate = { provider: ref.provider, modelId: ref.model, runtime: "aurotrone" };
+  const candidate = { provider: ref.provider, modelId: ref.model, runtime: "max" };
   const previous = prepareCandidateModelProfile(candidate);
   const { resolved } = previous.modelProfile;
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["max/base", profileId]);
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "high" });
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "aurotrone/built-in",
+    packIdentity: "max/built-in",
     inherited: false,
   });
   for (const change of [
@@ -108,7 +108,7 @@ it("binds only the canonical Particle model after manifest alias normalization",
     { runtime: "native" },
   ]) {
     const prepared = prepareCandidateModelProfile({ ...candidate, ...change, previous });
-    expect(prepared.modelProfile.resolved.profileId).toBe("aurotrone/base");
+    expect(prepared.modelProfile.resolved.profileId).toBe("max/base");
   }
 });
 

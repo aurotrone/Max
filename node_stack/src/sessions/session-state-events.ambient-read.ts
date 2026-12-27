@@ -1,12 +1,12 @@
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
+import { captureMaxStateReadWorkerContext } from "../state/max-state-worker-context.js";
 
 const log = createSubsystemLogger("sessions/state-events");
 const ambientWatchReads = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionState.ambientWatchReads"),
+  Symbol.for("max.sessionState.ambientWatchReads"),
   () => ({
     readers: new Set<{ source: string; current: boolean }>(),
     pruning: new Map<string, number>(),
@@ -36,9 +36,9 @@ export function beginAmbientWatchPrune(source: string): () => void {
 
 export function prepareAmbientGroupWatchTargetsRead(
   watcherSessionKey: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ) {
-  const context = captureAurotroneStateReadWorkerContext(options);
+  const context = captureMaxStateReadWorkerContext(options);
   const captured = { path: context.admission.databasePath, env: context.environment };
   const scope = {
     source: context.admission.identity.key,
@@ -57,7 +57,7 @@ export function prepareAmbientGroupWatchTargetsRead(
         return [];
       }
       try {
-        const result = await executeExistingAurotroneStateRead(
+        const result = await executeExistingMaxStateRead(
           captured,
           { type: "sessionState.ambientTargets", input: { watcherSessionKey } },
           { context, current: true },

@@ -19,7 +19,7 @@ import { buildSystemdUnit, parseSystemdExecStart } from "../../daemon/systemd-un
 import { systemdManagerVersionProbe } from "../../daemon/systemd-user-bus.test-support.js";
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../../state/config-machine-state.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { makeTempWorkspace } from "../../test-helpers/workspace.js";
 import { captureFullEnv, withEnvAsync } from "../../test-utils/env.js";
 import { expectText } from "../../test-utils/text-assertions.js";
@@ -109,7 +109,7 @@ async function readJson(filePath: string): Promise<Record<string, unknown>> {
 
 async function createInstalledServiceCommand() {
   await readConfigFileSnapshot();
-  const programArguments = ["aurotrone", "gateway", "run"];
+  const programArguments = ["max", "gateway", "run"];
   const environment = buildServiceEnvironment({
     env: process.env,
     port: 18789,
@@ -167,29 +167,29 @@ describe("runDaemonInstall integration", () => {
     vi.restoreAllMocks();
     envSnapshot.restore();
     clearRuntimeConfigSnapshot();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await fs.rm(accountHome, { recursive: true, force: true });
   });
 
   beforeEach(async () => {
     originalArgv = process.argv;
     envSnapshot = captureFullEnv();
-    accountHome = await makeTempWorkspace("aurotrone-daemon-install-int-");
-    tempHome = path.join(accountHome, ".aurotrone");
+    accountHome = await makeTempWorkspace("max-daemon-install-int-");
+    tempHome = path.join(accountHome, ".max");
     await fs.mkdir(tempHome, { mode: 0o700 });
-    configPath = path.join(tempHome, "aurotrone.json");
+    configPath = path.join(tempHome, "max.json");
     process.env.HOME = accountHome;
     delete process.env.XDG_CONFIG_HOME;
     process.env.DBUS_SESSION_BUS_ADDRESS = `unix:path=${path.join(accountHome, "bus")}`;
-    process.env.AUROTRONE_STATE_DIR = tempHome;
-    process.env.AUROTRONE_CONFIG_PATH = configPath;
+    process.env.MAX_STATE_DIR = tempHome;
+    process.env.MAX_CONFIG_PATH = configPath;
     vi.clearAllMocks();
     mockSystemAccountHome();
     vi.spyOn(daemonExec, "execFileUtf8").mockImplementation(systemdManagerVersionProbe);
     resetRuntimeCapture();
     clearRuntimeConfigSnapshot();
-    process.env.AUROTRONE_GATEWAY_TOKEN = "";
-    process.env.AUROTRONE_GATEWAY_PASSWORD = "";
+    process.env.MAX_GATEWAY_TOKEN = "";
+    process.env.MAX_GATEWAY_PASSWORD = "";
     serviceMock.isLoaded.mockResolvedValue(false);
     serviceMock.install.mockReset().mockResolvedValue(undefined);
     serviceMock.readDefinitionMutationCapability
@@ -205,9 +205,9 @@ describe("runDaemonInstall integration", () => {
     const identity = ["gateway", "linux", resolveSystemdServiceName(process.env), configPath];
     const key = `daemon-runtime-pin:${createHash("sha256").update(JSON.stringify(identity)).digest("hex")}`;
     writeConfigMachineState(key, { version: 99 });
-    const command = { programArguments: [process.execPath, "/fixture/aurotrone.mjs", "gateway"] };
+    const command = { programArguments: [process.execPath, "/fixture/max.mjs", "gateway"] };
     serviceMock.readCommand.mockResolvedValue(command);
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     serviceMock.isLoaded.mockResolvedValue(true);
     serviceMock.readRuntime.mockResolvedValueOnce({ status: "running", pid: 42 });
     const owners = await import("../../infra/gateway-state-owner.js");
@@ -229,7 +229,7 @@ describe("runDaemonInstall integration", () => {
   });
 
   it("keeps the installed Gateway port when repeating an install with a pinned runtime", async () => {
-    process.env.AUROTRONE_GATEWAY_PORT = "";
+    process.env.MAX_GATEWAY_PORT = "";
     await writeConfig({ gateway: { mode: "local", bind: "loopback", auth: { mode: "none" } } });
     const entry = path.join(tempHome, "dist", "index.js");
     await fs.mkdir(path.dirname(entry), { recursive: true });
@@ -334,13 +334,13 @@ describe("runDaemonInstall integration", () => {
     const before = await preparedSnapshotConfig();
     await withEnvAsync(
       {
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_LAUNCHD_LABEL: undefined,
-        AUROTRONE_SYSTEMD_UNIT: undefined,
-        AUROTRONE_WINDOWS_TASK_NAME: undefined,
-        AUROTRONE_NIX_MODE: undefined,
-        AUROTRONE_SUPERVISOR_MODE: mode.includes("supervision") ? " ExTeRnAl " : undefined,
+        MAX_HOME: undefined,
+        MAX_PROFILE: undefined,
+        MAX_LAUNCHD_LABEL: undefined,
+        MAX_SYSTEMD_UNIT: undefined,
+        MAX_WINDOWS_TASK_NAME: undefined,
+        MAX_NIX_MODE: undefined,
+        MAX_SUPERVISOR_MODE: mode.includes("supervision") ? " ExTeRnAl " : undefined,
         HOME: mode === "relocated home" ? path.join(accountHome, "relocated") : accountHome,
         SUDO_USER: mode === "sudo user manager" ? "service-fixture" : undefined,
       },
@@ -372,9 +372,9 @@ describe("runDaemonInstall integration", () => {
     await fs.chmod(ancestor, 0o777);
     await writeConfig(config);
     busctl.mockResolvedValue(
-      nativeResult("", 1, "Call failed: Unit aurotrone-gateway.service not found."),
+      nativeResult("", 1, "Call failed: Unit max-gateway.service not found."),
     );
-    const env = { ...process.env, HOME: fixture, AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway" };
+    const env = { ...process.env, HOME: fixture, MAX_SYSTEMD_UNIT: "max-gateway" };
     serviceMock.readCommand.mockImplementation((_env, options) =>
       readUserSystemdServiceExecStart(env, options),
     );
@@ -414,7 +414,7 @@ describe("runDaemonInstall integration", () => {
   });
 
   it("names an unreadable Linux unit without changing config or replacing it", async () => {
-    const unit = path.join(accountHome, ".config/systemd/user/aurotrone-gateway.service");
+    const unit = path.join(accountHome, ".config/systemd/user/max-gateway.service");
     const readFile = fs.readFile.bind(fs);
     vi.spyOn(fs, "readFile").mockImplementation(async (...args) => {
       if (args[0] === unit) {
@@ -433,9 +433,9 @@ describe("runDaemonInstall integration", () => {
 
   it("checks the planned generated environment after a drop-in redirects effective state", async () => {
     const fixture = await fs.realpath(await fs.mkdtemp(path.join(tempHome, "planned-owner-")));
-    const plannedState = path.join(fixture, ".aurotrone");
+    const plannedState = path.join(fixture, ".max");
     const effectiveState = path.join(fixture, "effective");
-    const unit = path.join(fixture, ".config/systemd/user/aurotrone-gateway.service");
+    const unit = path.join(fixture, ".config/systemd/user/max-gateway.service");
     const dropIn = `${unit}.d/override.conf`;
     const plannedFile = path.join(plannedState, "gateway.systemd.env");
     const effectiveFile = path.join(effectiveState, "gateway.systemd.env");
@@ -443,16 +443,16 @@ describe("runDaemonInstall integration", () => {
     await writePrivateFile(effectiveFile, "OPERATOR_VALUE=effective\n");
     await writePrivateFile(
       unit,
-      `[Service]\nExecStart=/usr/bin/node gateway\nEnvironment=AUROTRONE_STATE_DIR=${plannedState}\nEnvironmentFile=${plannedFile}\n`,
+      `[Service]\nExecStart=/usr/bin/node gateway\nEnvironment=MAX_STATE_DIR=${plannedState}\nEnvironmentFile=${plannedFile}\n`,
     );
     await writePrivateFile(
       dropIn,
-      `[Service]\nEnvironment=AUROTRONE_STATE_DIR=${effectiveState}\nEnvironmentFile=\nEnvironmentFile=${effectiveFile}\n`,
+      `[Service]\nEnvironment=MAX_STATE_DIR=${effectiveState}\nEnvironmentFile=\nEnvironmentFile=${effectiveFile}\n`,
     );
     await fs.writeFile(configPath, JSON.stringify(tokenConfig("existing-token")));
     process.env.HOME = fixture;
-    process.env.AUROTRONE_STATE_DIR = plannedState;
-    process.env.AUROTRONE_CONFIG_PATH = path.join(plannedState, "aurotrone.json");
+    process.env.MAX_STATE_DIR = plannedState;
+    process.env.MAX_CONFIG_PATH = path.join(plannedState, "max.json");
     const lstat = fs.lstat.bind(fs);
     vi.spyOn(fs, "lstat").mockImplementation(async (...args) => {
       const stat = await lstat(...args);
@@ -469,7 +469,7 @@ describe("runDaemonInstall integration", () => {
             ? buildSystemdUnitPropertyOutput({ fragmentPath: unit, dropInPaths: [dropIn] })
             : buildSystemdManagerPropertyOutput({
                 programArguments: ["/usr/bin/node", "gateway"],
-                environment: [`AUROTRONE_STATE_DIR=${effectiveState}`],
+                environment: [`MAX_STATE_DIR=${effectiveState}`],
                 environmentFiles: [[effectiveFile, false]],
               }),
       ),
@@ -487,7 +487,7 @@ describe("runDaemonInstall integration", () => {
     expect(await fs.readdir(effectiveState)).toEqual(["gateway.systemd.env"]);
   });
 
-  it("refuses service install when config was written by a newer Aurotrone", async () => {
+  it("refuses service install when config was written by a newer Max", async () => {
     await writeConfig({ ...tokenConfig(), meta: { lastTouchedVersion: "9999.1.1" } }, 2);
 
     await expect(runDaemonInstall({ json: true, force: true })).rejects.toThrow("__exit__:1");
@@ -504,13 +504,13 @@ describe("runDaemonInstall integration", () => {
       await writeConfig(tokenConfig(effective ? undefined : "existing-token"));
       serviceMock.isLoaded.mockResolvedValue(true);
       serviceMock.readCommand.mockResolvedValue({
-        programArguments: ["aurotrone", "gateway", "run"],
+        programArguments: ["max", "gateway", "run"],
         environment: effective
-          ? { AUROTRONE_STATE_DIR: stateDir }
-          : { AUROTRONE_GATEWAY_TOKEN: "outdated-token" },
+          ? { MAX_STATE_DIR: stateDir }
+          : { MAX_GATEWAY_TOKEN: "outdated-token" },
       });
       serviceMock.readDefinitionMutationCapability.mockImplementationOnce(async (args) =>
-        !effective || args?.environment?.AUROTRONE_STATE_DIR === stateDir
+        !effective || args?.environment?.MAX_STATE_DIR === stateDir
           ? { kind: "sealed", reason: "foreign-owner" }
           : { kind: "writable" },
       );
@@ -523,8 +523,8 @@ describe("runDaemonInstall integration", () => {
       });
       if (effective) {
         expectPartialCall(serviceMock.readDefinitionMutationCapability, {
-          env: expect.objectContaining({ AUROTRONE_STATE_DIR: tempHome }),
-          environment: expect.objectContaining({ AUROTRONE_STATE_DIR: stateDir }),
+          env: expect.objectContaining({ MAX_STATE_DIR: tempHome }),
+          environment: expect.objectContaining({ MAX_STATE_DIR: stateDir }),
         });
       }
     },
@@ -550,28 +550,28 @@ describe("runDaemonInstall integration", () => {
       await fs.rm(configPath);
       tempHome = path.join(
         accountHome,
-        profile === "default" ? ".aurotrone" : ".aurotrone-" + profile,
+        profile === "default" ? ".max" : ".max-" + profile,
       );
-      configPath = path.join(tempHome, "aurotrone.json");
+      configPath = path.join(tempHome, "max.json");
       await fs.mkdir(tempHome, { recursive: true });
       await writeConfig({
         gateway: { mode: "local", auth: { mode: "token", token: "fixture-token" } },
       });
       const entrypoint = path.join(accountHome, "package/dist/index.mjs");
       await fs.mkdir(path.dirname(entrypoint), { recursive: true });
-      await fs.writeFile(path.join(accountHome, "package/package.json"), '{"name":"aurotrone"}');
+      await fs.writeFile(path.join(accountHome, "package/package.json"), '{"name":"max"}');
       await fs.writeFile(
         entrypoint,
-        "console.log(JSON.stringify({profile:process.env.AUROTRONE_PROFILE,args:process.argv.slice(2)}))",
+        "console.log(JSON.stringify({profile:process.env.MAX_PROFILE,args:process.argv.slice(2)}))",
       );
       process.argv = [node, entrypoint];
       serviceMock.isLoaded.mockResolvedValueOnce(false).mockResolvedValue(true);
       await withEnvAsync(
         {
-          AUROTRONE_HOME: undefined,
-          AUROTRONE_PROFILE: profile,
-          AUROTRONE_STATE_DIR: tempHome,
-          AUROTRONE_CONFIG_PATH: configPath,
+          MAX_HOME: undefined,
+          MAX_PROFILE: profile,
+          MAX_STATE_DIR: tempHome,
+          MAX_CONFIG_PATH: configPath,
           SHELL: "/bin/bash",
           PATH: "/usr/bin:/bin",
           ZDOTDIR: undefined,
@@ -581,7 +581,7 @@ describe("runDaemonInstall integration", () => {
           await runDaemonInstall({ json: true, force: true, runtimePath: node });
         },
       );
-      const output = execFileSync(path.join(accountHome, ".aurotrone/bin/aurotrone"), ["qr"], {
+      const output = execFileSync(path.join(accountHome, ".max/bin/max"), ["qr"], {
         env: { HOME: accountHome, PATH: "/usr/bin:/bin" },
         encoding: "utf8",
       });
@@ -608,7 +608,7 @@ describe("runDaemonInstall integration", () => {
     expect(persistedToken).toEqual(expect.stringMatching(/^[0-9a-f]{48}$/));
 
     const installEnv = serviceMock.install.mock.calls[0]?.[0]?.environment;
-    expect(installEnv?.AUROTRONE_GATEWAY_TOKEN).toBeUndefined();
+    expect(installEnv?.MAX_GATEWAY_TOKEN).toBeUndefined();
   });
   describe("output", () => {
     beforeEach(() => {
@@ -626,7 +626,7 @@ describe("runDaemonInstall integration", () => {
       async (failure) => {
         const runtimePath = path.join(tempHome, "missing", "node");
         serviceMock.readCommand.mockResolvedValue({
-          programArguments: [runtimePath, "/opt/aurotrone/aurotrone.mjs", "gateway"],
+          programArguments: [runtimePath, "/opt/max/Max.mjs", "gateway"],
         });
         const readRuntimePin = runtimePinState.readDaemonRuntimePinForInstall;
         const pinRead = vi.spyOn(runtimePinState, "readDaemonRuntimePinForInstall");
@@ -670,7 +670,7 @@ describe("runDaemonInstall integration", () => {
       expect(runtimeLogs).toEqual([
         warning,
         message,
-        "Reinstall with: aurotrone gateway install --force",
+        "Reinstall with: max gateway install --force",
       ]);
       expect(runtimeErrors).toEqual([]);
       expect(serviceMock.install).not.toHaveBeenCalled();

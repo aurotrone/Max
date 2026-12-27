@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import {
   closeUpdateFixtureDatabases,
   resetUpdateFixtureModules,
@@ -10,8 +10,8 @@ import { expectNoCalls, idleActiveWorkInspectors } from "./update-startup-suite.
 let { sessionChanges } = await import("../sessions/session-row-changes.js");
 let { createGatewaySchedulerClock, createTestGatewayScheduler } =
   await import("../test-utils/gateway-scheduler-clock.js");
-let { createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
-let { resolveAurotronePackageRoot } = await import("./aurotrone-root.js");
+let { createMaxTestState } = await import("../test-utils/max-test-state.js");
+let { resolveMaxPackageRoot } = await import("./max-root.js");
 let { createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js");
 let { checkUpdateStatus, resolveNpmChannelTag } = await import("./update-check.js");
 let autoRun = await import("./update-startup-auto-run.js");
@@ -24,8 +24,8 @@ async function importUpdateFixtureModules() {
   ({ sessionChanges } = await import("../sessions/session-row-changes.js"));
   ({ createGatewaySchedulerClock, createTestGatewayScheduler } =
     await import("../test-utils/gateway-scheduler-clock.js"));
-  ({ createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js"));
-  ({ resolveAurotronePackageRoot } = await import("./aurotrone-root.js"));
+  ({ createMaxTestState } = await import("../test-utils/max-test-state.js"));
+  ({ resolveMaxPackageRoot } = await import("./max-root.js"));
   ({ createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js"));
   ({ checkUpdateStatus, resolveNpmChannelTag } = await import("./update-check.js"));
   autoRun = await import("./update-startup-auto-run.js");
@@ -38,7 +38,7 @@ async function importUpdateFixtureModules() {
 const { checkTelemetryUpdateMock, refreshRemoteModelCatalogMock, versionMock } = await vi.hoisted(
   () => import("./update-startup.test-support.js"),
 );
-let state: AurotroneTestState;
+let state: MaxTestState;
 let clock: ReturnType<typeof createGatewaySchedulerClock>;
 let scheduler: ReturnType<typeof createTestGatewayScheduler>;
 let lifecycle: ReturnType<typeof createGatewayUpdateLifecycle>;
@@ -46,13 +46,13 @@ let check: ReturnType<typeof createGatewayUpdateCheck> | undefined;
 beforeEach(async () => {
   await resetUpdateFixtureModules();
   await importUpdateFixtureModules();
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     layout: "state-only",
     prefix: "update-schedule-",
     env: {
-      AUROTRONE_PROFILE: undefined,
-      AUROTRONE_NO_AUTO_UPDATE: undefined,
-      AUROTRONE_SUPERVISOR_MODE: undefined,
+      MAX_PROFILE: undefined,
+      MAX_NO_AUTO_UPDATE: undefined,
+      MAX_SUPERVISOR_MODE: undefined,
       NODE_ENV: "production",
       TZ: "UTC",
       VITEST: undefined,
@@ -65,9 +65,9 @@ beforeEach(async () => {
   vi.spyOn(Date, "now").mockImplementation(clock.clock.now);
   scheduler = createTestGatewayScheduler(clock.clock);
   lifecycle = createGatewayUpdateLifecycle(scheduler);
-  vi.mocked(resolveAurotronePackageRoot).mockResolvedValue("/opt/aurotrone");
+  vi.mocked(resolveMaxPackageRoot).mockResolvedValue("/opt/max");
   vi.mocked(checkUpdateStatus).mockResolvedValue({
-    root: "/opt/aurotrone",
+    root: "/opt/max",
     installKind: "package",
     packageManager: "npm",
   });
@@ -85,7 +85,7 @@ afterEach(async () => {
 });
 afterAll(closeUpdateFixtureDatabases);
 
-function checkAutomatically(cfg: AurotroneConfig) {
+function checkAutomatically(cfg: MaxConfig) {
   return runGatewayUpdateCheck({
     getConfig: () => cfg,
     log: { info: vi.fn() },
@@ -98,7 +98,7 @@ function mockAutoUpdate(implementation: typeof autoRun.runAutoUpdateCommand) {
   return vi.spyOn(autoRun, "runAutoUpdateCommand").mockImplementation(implementation);
 }
 function createTestUpdateCheck(params: {
-  cfg: () => AurotroneConfig;
+  cfg: () => MaxConfig;
   activeWorkInspectors: ReturnType<typeof idleActiveWorkInspectors>;
 }) {
   return (check = createGatewayUpdateCheck({
@@ -146,7 +146,7 @@ it("uses sub-hourly windows, skips clock jumps, and rearms hot schedule changes"
     message: "fixture",
     result: { status: "skipped", mode: "npm", steps: [], durationMs: 0 },
   }));
-  let cfg: AurotroneConfig = {
+  let cfg: MaxConfig = {
     update: { channel: "beta", auto: { enabled: true, schedule: "*/5 * * * *" } },
   };
   process.env.NODE_ENV = "production";

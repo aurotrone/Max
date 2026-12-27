@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import * as configEnv from "../config/config-env-vars.js";
@@ -10,7 +10,7 @@ import {
   readSessionIdentityEvidenceBatch,
   replaceSessionEntrySync,
 } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { runWithSqliteDatabaseAdmissionTurn } from "../infra/sqlite-database-admission-turn.js";
 import type { WorkerTaskPool } from "../infra/worker-task-pool.js";
 import type {
@@ -19,15 +19,15 @@ import type {
 } from "../infra/worker-task-pool.types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-} from "../state/aurotrone-agent-db-lifecycle.js";
-import * as registry from "../state/aurotrone-agent-db-registry-listing.js";
-import { drainAgentDatabaseResources } from "../state/aurotrone-agent-db-resources.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+} from "../state/max-agent-db-lifecycle.js";
+import * as registry from "../state/max-agent-db-registry-listing.js";
+import { drainAgentDatabaseResources } from "../state/max-agent-db-resources.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../state/max-agent-write-admission.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import { createWorkerPlacementSessionEvidenceResolver as createResolver } from "./server-worker-placement-session-evidence.js";
 import { createWorkerSessionPlacementStore } from "./worker-environments/placement-store.js";
@@ -91,7 +91,7 @@ async function placement(
   sessionKey = `agent:${agentId}:${sessionId}`,
 ) {
   return await createWorkerSessionPlacementStore({
-    database: openAurotroneStateDatabase(),
+    database: openMaxStateDatabase(),
   }).startDispatch({ sessionId, sessionKey, agentId });
 }
 
@@ -119,8 +119,8 @@ function pauseRead(phase: "registry" | "inventory") {
     return resume.promise;
   };
   if (phase === "registry") {
-    const prepare = registry.prepareAurotroneAgentDatabaseRegistrySnapshotRead;
-    vi.spyOn(registry, "prepareAurotroneAgentDatabaseRegistrySnapshotRead").mockImplementationOnce(
+    const prepare = registry.prepareMaxAgentDatabaseRegistrySnapshotRead;
+    vi.spyOn(registry, "prepareMaxAgentDatabaseRegistrySnapshotRead").mockImplementationOnce(
       (...args) => {
         const prepared = prepare(...args);
         return {
@@ -156,14 +156,14 @@ async function resolveEvidence(subject: Awaited<ReturnType<typeof placement>>) {
   return (await createResolver([subject]))(subject);
 }
 
-function withState<T>(run: Parameters<typeof withAurotroneTestState<T>>[1]): Promise<T> {
-  return withAurotroneTestState({ scenario: "minimal" }, (state) => {
+function withState<T>(run: Parameters<typeof withMaxTestState<T>>[1]): Promise<T> {
+  return withMaxTestState({ scenario: "minimal" }, (state) => {
     setRuntimeConfigSnapshot({});
     return run(state);
   });
 }
 
-async function configuredPlacement(cfg: AurotroneConfig) {
+async function configuredPlacement(cfg: MaxConfig) {
   setRuntimeConfigSnapshot(cfg, cfg);
   return placement();
 }
@@ -189,9 +189,9 @@ it.for(["discovery", "identity"] as const)(
     withState(async () => {
       const subject = await placement();
       await writeMemorySession(subject);
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+      const database = openMaxAgentDatabase({ agentId: "main" });
       const databasePath = database.path;
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       const entered = createDeferredCore();
       const release = createDeferredCore();
       const controller = new AbortController();
@@ -209,7 +209,7 @@ it.for(["discovery", "identity"] as const)(
         await withinTest(entered.promise, signal);
       } else {
         onReply("session-target-inventory", async () => {
-          writer = runAurotroneAgentWriteAdmission(
+          writer = runMaxAgentWriteAdmission(
             { agentId: "main", path: databasePath },
             holdWriter,
           );
@@ -239,13 +239,13 @@ it.each(["path", "root", "agent"] as const)(
     withState(async () => {
       const subject = await placement();
       writeSession(subject);
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+      const database = openMaxAgentDatabase({ agentId: "main" });
       const gate = pauseRead("inventory");
       await withDiscoveryPause(subject, gate, async (pending) => {
         if (selection === "path") {
-          await closeAurotroneAgentDatabaseByPathAsync(database.path, "main");
+          await closeMaxAgentDatabaseByPathAsync(database.path, "main");
         } else if (selection === "root") {
-          await closeAurotroneAgentDatabasesAsync(path.dirname(database.path));
+          await closeMaxAgentDatabasesAsync(path.dirname(database.path));
         } else {
           await drainAgentDatabaseResources({ agentId: "main" }, async () => {});
         }
@@ -262,7 +262,7 @@ it.each([false, true])(
     withState(async (state) => {
       const store = state.statePath("custom", "shared.json");
       const subject = await configuredPlacement({ session: { store } });
-      openAurotroneAgentDatabase({
+      openMaxAgentDatabase({
         agentId: "other",
         path: state.statePath("custom", "shared.sqlite"),
       });
@@ -271,7 +271,7 @@ it.each([false, true])(
         const suffix = state.statePath("custom", "shared.main.2.sqlite");
         writeSession({ ...subject, storePath: suffix });
         if (close) {
-          await closeAurotroneAgentDatabaseByPathAsync(suffix, "main");
+          await closeMaxAgentDatabaseByPathAsync(suffix, "main");
         }
         gate.resume();
         expect(await (await pending)(subject)).toBe(close ? "unknown" : "current");
@@ -282,27 +282,27 @@ it.each([false, true])(
 it("captures config, state directory and placement identity before discovery yields", () =>
   withState(async (state) => {
     const store = "captured.sqlite";
-    const cfg: AurotroneConfig = { session: { store } };
+    const cfg: MaxConfig = { session: { store } };
     const subject = await configuredPlacement(cfg);
     writeSession({ ...subject, storePath: state.statePath(store) });
     const gate = pauseRead("registry");
-    const originalRoot = process.env.AUROTRONE_STATE_DIR;
+    const originalRoot = process.env.MAX_STATE_DIR;
     const cwd = vi.spyOn(process, "cwd");
     try {
       await withDiscoveryPause(subject, gate, async (pending) => {
         cwd.mockReturnValue(state.stateDir);
         cfg.session!.store = state.statePath("successor.sqlite");
-        process.env.AUROTRONE_STATE_DIR = state.statePath("other-root");
+        process.env.MAX_STATE_DIR = state.statePath("other-root");
         gate.resume();
         const resolve = await pending;
         expect(await resolve(subject)).toBe("current");
         subject.sessionId = "mutated-subject";
         expect(await resolve(subject)).toBe("unknown");
         expect(fs.existsSync(cfg.session!.store)).toBe(false);
-        expect(fs.existsSync(process.env.AUROTRONE_STATE_DIR)).toBe(false);
+        expect(fs.existsSync(process.env.MAX_STATE_DIR)).toBe(false);
       });
     } finally {
-      process.env.AUROTRONE_STATE_DIR = originalRoot;
+      process.env.MAX_STATE_DIR = originalRoot;
       cwd.mockRestore();
     }
   }));
@@ -313,7 +313,7 @@ it.each(["evidence write", "settlement write", "alias retarget"] as const)(
     withState(async (state) => {
       const physical = state.statePath("physical.sqlite");
       const alias = state.statePath("alias.sqlite");
-      openAurotroneAgentDatabase({ agentId: "main", path: physical });
+      openMaxAgentDatabase({ agentId: "main", path: physical });
       fs.symlinkSync(physical, alias);
       const subject = await configuredPlacement({ session: { store: alias } });
       writeSession({ ...sessionIdentity("anchor"), storePath: physical });
@@ -366,11 +366,11 @@ it("transfers a Windows-normalized environment through inventory and evidence wo
   withState(async () => {
     const subject = await placement();
     writeSession(subject);
-    const { AUROTRONE_STATE_DIR, ...otherEnv } = process.env;
+    const { MAX_STATE_DIR, ...otherEnv } = process.env;
     const normalized = withMockedPlatform("win32", () =>
       configEnv.cloneEnvWithPlatformSemantics({
         ...otherEnv,
-        Aurotrone_State_Dir: AUROTRONE_STATE_DIR,
+        Max_State_Dir: MAX_STATE_DIR,
       }),
     );
     expect(() => structuredClone(normalized)).toThrow();
@@ -405,8 +405,8 @@ it("reads memory evidence after an in-process write completes during disk work",
 it("keeps the fixed physical owner and current precedence across canonical and malformed legacy rows", () =>
   withState(async (state) => {
     const store = state.statePath("shared.sqlite");
-    const database = openAurotroneAgentDatabase({ agentId: "main", path: store });
-    const cfg: AurotroneConfig = {
+    const database = openMaxAgentDatabase({ agentId: "main", path: store });
+    const cfg: MaxConfig = {
       agents: { entries: { ops: {} } },
       session: { store },
     };

@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { findVitestResourceOwner } from "../../scripts/lib/vitest-resource-ownership.mts";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { createFileLockManager } from "../infra/file-lock-manager.js";
 import { isLockOwnerDefinitelyStale } from "../infra/stale-lock-file.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
 
-const portClaims = createFileLockManager("aurotrone.test-gateway-ports");
+const portClaims = createFileLockManager("max.test-gateway-ports");
 let portClaimOwnerStartTime: number | null | undefined;
 const isDefinitelyStalePortClaim = ({ payload }: { payload: unknown }) =>
   isLockOwnerDefinitelyStale({ payload: isRecord(payload) ? payload : null });
@@ -32,7 +32,7 @@ export async function claimTestPortBlock(
     for (const offset of offsets) {
       signal?.throwIfAborted();
       claims.push(
-        await portClaims.acquire(path.join(root, `aurotrone-test-port-${port + offset}`), {
+        await portClaims.acquire(path.join(root, `max-test-port-${port + offset}`), {
           retry: { retries: 0 },
           staleMs: 30_000,
           staleRecovery: "remove-if-unchanged",

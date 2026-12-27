@@ -1,7 +1,7 @@
 import {
   resolveGoogleVertexOrigin,
   resolveProviderEndpoint,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import { resolveAnthropicVertexRegion } from "./region.js";
 
 export function resolveAnthropicVertexBaseUrl(env?: NodeJS.ProcessEnv): string {

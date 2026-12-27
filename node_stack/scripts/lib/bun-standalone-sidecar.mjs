@@ -47,7 +47,7 @@ export function standaloneResourceCategory(name, declaredPluginAssets = new Set(
     return "hookMetadata";
   }
   if (
-    /^(?:dist\/extensions|extensions|packages)\/.+\/(?:package|aurotrone\.plugin)\.json$/.test(name)
+    /^(?:dist\/extensions|extensions|packages)\/.+\/(?:package|max\.plugin)\.json$/.test(name)
   ) {
     return "pluginMetadata";
   }
@@ -69,7 +69,7 @@ export function standaloneResourceCategory(name, declaredPluginAssets = new Set(
   }
   if (
     name === "package.json" ||
-    name === "aurotrone-install-owner.json" ||
+    name === "max-install-owner.json" ||
     /^dist\/(?:build-info\.json|cli-startup-metadata\.json|channel-catalog\.json|runtime-dependency-ownership\.json)$/.test(
       name,
     )

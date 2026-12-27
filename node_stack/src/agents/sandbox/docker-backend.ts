@@ -133,7 +133,7 @@ async function createContainerSandboxBackend(
       const tempDir =
         params.cfg.workspaceAccess === "ro"
           ? "/tmp"
-          : path.posix.join(defaultWorkdir, ".aurotrone", "tmp");
+          : path.posix.join(defaultWorkdir, ".max", "tmp");
       const scratchEnv = { TMPDIR: tempDir, TMP: tempDir, TEMP: tempDir, ...configuredEnv };
       const gitBinDir = params.readOnlyResourceMounts?.some(
         (mount) => mount.containerPath === AGENT_GIT_SANDBOX_BIN,
@@ -160,7 +160,7 @@ async function createContainerSandboxBackend(
             "sh",
             "-c",
             command.script,
-            "aurotrone-sandbox-fs",
+            "max-sandbox-fs",
             ...(command.args ?? []),
           ],
           {
@@ -215,7 +215,7 @@ async function createContainerSandboxBackend(
           const { PATH: requestedPath, ...containerEnv } = env;
           const prependPath = [gitBinDir, requestedPath].filter(Boolean).join(":");
           if (prependPath) {
-            containerEnv.AUROTRONE_PREPEND_PATH = prependPath;
+            containerEnv.MAX_PREPEND_PATH = prependPath;
           }
           const envFile = await createContainerEnvFile(containerEnv);
           try {
@@ -236,7 +236,7 @@ async function createContainerSandboxBackend(
               );
             }
             const pathExport = prependPath
-              ? 'export PATH="${AUROTRONE_PREPEND_PATH}:$PATH"; unset AUROTRONE_PREPEND_PATH; '
+              ? 'export PATH="${MAX_PREPEND_PATH}:$PATH"; unset MAX_PREPEND_PATH; '
               : "";
             const defaults = (["TMPDIR", "TMP", "TEMP"] as const).filter(
               (key) => configuredEnv?.[key] === undefined && requestedEnv[key] === undefined,
@@ -430,7 +430,7 @@ async function createContainerSandboxBackend(
                       "/bin/sh",
                       "-c",
                       `${prepareGit}\nexport PATH="${gitBinDir}:$PATH"\nexec "$@"`,
-                      "aurotrone-agent-git",
+                      "max-agent-git",
                       ...input.command.argv,
                     ],
                   }

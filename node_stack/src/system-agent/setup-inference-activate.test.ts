@@ -541,7 +541,7 @@ describe("setup activation credentials and configuration", () => {
         provider: "openai",
         modelId,
       });
-      expect(policy.policy?.id).toBe("aurotrone");
+      expect(policy.policy?.id).toBe("max");
       const auth = await setup.resolveAuth({
         provider: "openai",
         cfg: created.config,
@@ -607,7 +607,7 @@ describe("setup activation credentials and configuration", () => {
     const entry = entries[0]?.value;
     assert.ok(entry);
     expect(entry).toMatchObject({
-      operation: "aurotrone.setup",
+      operation: "max.setup",
       configPath: setup.configPath,
       configHashBefore: createHash("sha256").update(before).digest("hex"),
       configHashAfter: createHash("sha256").update(after).digest("hex"),

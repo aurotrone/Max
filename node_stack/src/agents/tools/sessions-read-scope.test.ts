@@ -1,16 +1,16 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   createSessionHistoryVisibilityGuard,
   createSessionVisibilityChecker,
 } from "../../plugin-sdk/session-visibility.js";
-import { finalizeAurotroneTools } from "../aurotrone-tools.finalize.js";
-import type { AurotroneToolsOptions } from "../aurotrone-tools.types.js";
+import { finalizeMaxTools } from "../max-tools.finalize.js";
+import type { MaxToolsOptions } from "../max-tools.types.js";
 import { createOperationalRunInstanceRef } from "../operational-run-instance.js";
 import { wrapToolWithSessionReadInvocationPolicy } from "../session-read-invocation-policy.js";
 import { jsonResult } from "./common.js";
@@ -22,7 +22,7 @@ import { createSessionsSearchTool } from "./sessions-search-tool.js";
 const observed = "agent:main:observed";
 const internal = "agent:main:internal-session-effects:companion";
 const sibling = "agent:main:unrelated";
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   agents: { entries: { main: {} } },
   tools: { sessions: { visibility: "all" } },
 };
@@ -59,11 +59,11 @@ function createReadGateway(listedKeys?: string[]) {
 async function readPluginHistoryRow(
   key: string,
   options: Pick<
-    AurotroneToolsOptions,
+    MaxToolsOptions,
     "sessionReadScopeKey" | "toolBindings" | "scheduledToolTargets" | "runId"
   >,
 ) {
-  const tools = finalizeAurotroneTools({
+  const tools = finalizeMaxTools({
     tools: [
       {
         name: "workboard_sessions_board_read",

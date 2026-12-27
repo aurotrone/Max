@@ -86,7 +86,7 @@ function formatGatewayNodePrefixSkew(
   node: NodeVersionPrefix,
   installed: NodeVersionPrefix,
 ): string {
-  return `Gateway Node ${node.version} (${node.root}) does not own this install (${installed.version} at ${installed.root}). Removing the install's Node version stops the gateway before Aurotrone can start.`;
+  return `Gateway Node ${node.version} (${node.root}) does not own this install (${installed.version} at ${installed.root}). Removing the install's Node version stops the gateway before Max can start.`;
 }
 
 function describeGatewayNodePrefixSkew(params: {
@@ -127,19 +127,19 @@ export function describeGatewayNodeVersionRepair(params: {
   const installNode = installed ? nodeBinaryForPrefix(installed) : undefined;
   const selectCommand = installNode
     ? formatCliCommand(
-        `aurotrone gateway install --runtime-path ${quoteCliArg(installNode)} --force`,
+        `max gateway install --runtime-path ${quoteCliArg(installNode)} --force`,
       )
-    : formatCliCommand("aurotrone gateway install --runtime-path <path> --force");
+    : formatCliCommand("max gateway install --runtime-path <path> --force");
 
-  const reinstallCommand = formatCliCommand("aurotrone gateway install --force");
-  const doctorCommand = formatCliCommand("aurotrone doctor --fix");
+  const reinstallCommand = formatCliCommand("max gateway install --force");
+  const doctorCommand = formatCliCommand("max doctor --fix");
   if (params.code === GATEWAY_NODE_VERSION_MISSING) {
     return {
       resolvesSplit: false,
       remains: pin
         ? `An explicit runtime pin keeps ${pin}.`
         : `Doctor keeps the service Node at ${keptNode} because that binary still exists.`,
-      action: `The package path is gone. Reinstall Aurotrone under a supported Node, then run \`${reinstallCommand}\` from that install.`,
+      action: `The package path is gone. Reinstall Max under a supported Node, then run \`${reinstallCommand}\` from that install.`,
     };
   }
   if (resolvesSplit && params.plannedNodePath) {

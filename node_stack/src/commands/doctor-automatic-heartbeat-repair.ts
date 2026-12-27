@@ -5,14 +5,14 @@ import { createConfigReadError, isConfigReadFailure } from "../config/io.invalid
 import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
 import { resolveIsConfigReadOnly } from "../config/paths.js";
 import { describeConfigSnapshotInputChange } from "../config/snapshot-inputs.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.js";
 import {
   validateConfigObjectRaw,
   validateConfigObjectRawWithPlugins,
 } from "../config/validation.js";
 import { CronStoreSelectionRequiredError } from "../cron/store/selection-error.js";
 import { recordUpdateDoctorConfigMigration } from "../infra/update-doctor-config-capture.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
   projectRetiredHeartbeatConfig,
   tryProjectRetiredHeartbeatConfig,
@@ -74,7 +74,7 @@ export async function projectLegacyConfigForUpdateAdmission(
   snapshot: ConfigFileSnapshot,
   env: NodeJS.ProcessEnv,
   pluginContracts: boolean,
-): Promise<AurotroneConfig | undefined> {
+): Promise<MaxConfig | undefined> {
   if (snapshot.readError) {
     return undefined;
   }
@@ -111,7 +111,7 @@ export async function prepareAutomaticHeartbeatRepair(
     options.repair === true ||
     options.yes === true ||
     options.nonInteractive !== true ||
-    env.AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE !== "1" ||
+    env.MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE !== "1" ||
     !isUpdateDoctorLintPass(env) ||
     shouldSkipLegacyUpdateDoctorConfigWrite(env) ||
     resolveIsConfigReadOnly(env)
@@ -166,7 +166,7 @@ export async function commitAutomaticHeartbeatRepair(
   admission: AutomaticHeartbeatRepairAdmission,
   snapshot: ConfigFileSnapshot,
 ): Promise<{ changes: string[]; warnings: string[] }> {
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     throw new Error("Automatic heartbeat migration requires Doctor maintenance ownership.");
   }

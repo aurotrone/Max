@@ -1,6 +1,6 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream, type AssistantMessage } from "aurotrone/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream, type AssistantMessage } from "max/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "max/plugin-sdk/plugin-entry";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { wrapLlamaServerStream } from "./stream.js";
 
@@ -77,13 +77,13 @@ it("maps thinking off to llama-server chat-template kwargs", async () => {
   });
 });
 
-it("does not force thinking on when Aurotrone selected another level", async () => {
+it("does not force thinking on when Max selected another level", async () => {
   const payload = { model: "model" };
   await expect(applyPayload(payload, "high")).resolves.toBe(payload);
 });
 
 it.each([true, false])("normalizes JSON schema embedded in the payload: %s", async (embedded) => {
-  const format = { type: "json_schema", json_schema: { name: "aurotrone_response", schema } };
+  const format = { type: "json_schema", json_schema: { name: "max_response", schema } };
   const payload = embedded ? { response_format: format } : {};
   const options = embedded ? {} : { responseFormat: schema };
   await expect(applyPayload(payload, "off", options)).resolves.toMatchObject({

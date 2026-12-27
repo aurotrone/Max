@@ -3,7 +3,7 @@ import {
   filterStringRecord,
   readNonBlankString,
   readStringValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { PwAiModule } from "../pw-ai-module.js";
 import type { BrowserRouteContext } from "../server-context.js";
 import { createPlaywrightRouteRegistrar } from "./agent.playwright.js";

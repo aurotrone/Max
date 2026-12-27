@@ -2,8 +2,8 @@ import {
   asPositiveSafeInteger,
   asSafeIntegerInRange,
   parseStrictFiniteNumber,
-} from "@aurotrone/normalization-core/number-coercion";
-import { normalizeSingleOrTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/number-coercion";
+import { normalizeSingleOrTrimmedStringList } from "@max/normalization-core/string-normalization";
 import type { TSchema } from "typebox";
 import type {
   AgentTool,
@@ -15,7 +15,7 @@ import { readSnakeCaseParamRaw } from "../../param-key.js";
 import { ToolAuthorizationError, ToolInputError } from "../tool-input-error.js";
 
 export { ToolAuthorizationError, ToolInputError };
-export { asNonArrayRecord as asToolParamsRecord } from "@aurotrone/normalization-core/record-coerce";
+export { asNonArrayRecord as asToolParamsRecord } from "@max/normalization-core/record-coerce";
 export { jsonResult, textResult } from "./tool-results.js";
 
 export type AgentToolWithMeta<TParameters extends TSchema, TResult> = AgentTool<

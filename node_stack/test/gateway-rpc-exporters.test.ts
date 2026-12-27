@@ -23,8 +23,8 @@ import {
   type DiagnosticEventPayload,
 } from "../src/infra/diagnostic-events.js";
 import type {
-  AurotronePluginApi,
-  AurotronePluginServiceContextV2,
+  MaxPluginApi,
+  MaxPluginServiceContextV2,
 } from "../src/plugin-sdk/plugin-entry.js";
 import {
   createTestPluginApi,
@@ -47,7 +47,7 @@ async function sendTraceRequest(ws: WebSocket, id: string, traceparent: string) 
 }
 
 function rpcMetric(name: string, value?: number, method = "test.trace") {
-  return `aurotrone_gateway_rpc_${name}{method="${method}"}${value === undefined ? "" : ` ${value}`}`;
+  return `max_gateway_rpc_${name}{method="${method}"}${value === undefined ? "" : ` ${value}`}`;
 }
 
 function metricValue(body: string, name: string) {
@@ -68,9 +68,9 @@ async function assertGatewayExporters() {
   let server: Awaited<ReturnType<typeof startTestGatewayServer>> | undefined;
   let ws: WebSocket | undefined;
   let unsubscribe: (() => void) | undefined;
-  let serviceContext: AurotronePluginServiceContextV2 | undefined;
+  let serviceContext: MaxPluginServiceContextV2 | undefined;
   let prometheus:
-    | Exclude<Parameters<AurotronePluginApi["registerService"]>[0], { apiVersion: 2 | 3 }>
+    | Exclude<Parameters<MaxPluginApi["registerService"]>[0], { apiVersion: 2 | 3 }>
     | undefined;
   const scheduler = createTestPluginServiceScheduler();
   const cleanupFailures: unknown[] = [];
@@ -98,7 +98,7 @@ async function assertGatewayExporters() {
       owner: { kind: "plugin", pluginId: "synthetic-rpc-proof" },
       defaultScope: "operator.admin",
     }).map((descriptor) => Object.assign(descriptor, { profileAccess: "required" as const }));
-    const services: Parameters<AurotronePluginApi["registerService"]>[0][] = [];
+    const services: Parameters<MaxPluginApi["registerService"]>[0][] = [];
     prometheusPlugin.register(
       createTestPluginApi({
         registerService: (service) => services.push(service),
@@ -120,7 +120,7 @@ async function assertGatewayExporters() {
       throw new Error("Prometheus plugin did not register its V1 service");
     }
     prometheus = registeredPrometheus;
-    const stateDir = process.env.AUROTRONE_STATE_DIR;
+    const stateDir = process.env.MAX_STATE_DIR;
     if (!stateDir) {
       throw new Error("Gateway test hooks did not create an isolated state directory");
     }
@@ -152,7 +152,7 @@ async function assertGatewayExporters() {
     const firstTraceId = "11111111111111111111111111111111";
     const firstTraceparent = `00-${firstTraceId}-1111111111111111-01`;
     const secondTraceId = "22222222222222222222222222222222";
-    const rpcSpanPrefix = "aurotrone.gateway.rpc.";
+    const rpcSpanPrefix = "max.gateway.rpc.";
     const rpcSpans = (traceId?: string) =>
       receiver.capturedSpans.filter(
         (span) => span.name.startsWith(rpcSpanPrefix) && (!traceId || span.traceId === traceId),
@@ -227,9 +227,9 @@ async function assertGatewayExporters() {
     expect(windows.length).toBeGreaterThan(0);
     expect(windows.every((window) => window.trace === undefined)).toBe(true);
     const windowMetrics = (body: string) => ({
-      count: metricValue(body, "aurotrone_gateway_event_loop_delay_max_seconds_count"),
-      sum: metricValue(body, "aurotrone_gateway_event_loop_delay_max_seconds_sum"),
-      observed: metricValue(body, "aurotrone_gateway_event_loop_observed_seconds_total"),
+      count: metricValue(body, "max_gateway_event_loop_delay_max_seconds_count"),
+      sum: metricValue(body, "max_gateway_event_loop_delay_max_seconds_sum"),
+      observed: metricValue(body, "max_gateway_event_loop_observed_seconds_total"),
     });
     const completedWindow = windowMetrics(await scrape());
     expect(completedWindow.count).toBeGreaterThan(0);
@@ -289,7 +289,7 @@ async function assertGatewayExporters() {
       body
         .split("\n")
         .filter(
-          (line) => line.startsWith("aurotrone_gateway_rpc_") && line.includes('method="other"'),
+          (line) => line.startsWith("max_gateway_rpc_") && line.includes('method="other"'),
         )
         .map((line) => line.slice(0, line.lastIndexOf(" ")))
         .toSorted();
@@ -335,14 +335,14 @@ async function assertGatewayExporters() {
     }
     expect(receiver.capturedMetrics.map((metric) => metric.name)).toEqual(
       expect.arrayContaining([
-        "aurotrone.gateway.rpc.requests",
-        "aurotrone.gateway.rpc.first_response_ms",
-        "aurotrone.gateway.rpc.handler_ms",
-        "aurotrone.gateway.rpc.admission_ms",
-        "aurotrone.gateway.rpc.queue_wait_ms",
-        "aurotrone.gateway.rpc.outcomes",
-        "aurotrone.gateway.event_loop.delay_max_ms",
-        "aurotrone.gateway.event_loop.observed_ms",
+        "max.gateway.rpc.requests",
+        "max.gateway.rpc.first_response_ms",
+        "max.gateway.rpc.handler_ms",
+        "max.gateway.rpc.admission_ms",
+        "max.gateway.rpc.queue_wait_ms",
+        "max.gateway.rpc.outcomes",
+        "max.gateway.event_loop.delay_max_ms",
+        "max.gateway.event_loop.observed_ms",
       ]),
     );
     expect(receiver.capturedSpans.some((span) => span.name.includes("event_loop"))).toBe(false);
@@ -386,13 +386,13 @@ it(
             .filter(
               (key) =>
                 key.startsWith("OTEL_") ||
-                key.startsWith("AUROTRONE_PROXY_") ||
+                key.startsWith("MAX_PROXY_") ||
                 /^(?:https?|all|no)_proxy$/i.test(key) ||
                 key === "NODE_USE_ENV_PROXY",
             )
             .map((key) => [key, undefined]),
         ),
-        AUROTRONE_OTEL_PRELOADED: "0",
+        MAX_OTEL_PRELOADED: "0",
         OTEL_SDK_DISABLED: "false",
         OTEL_NODE_RESOURCE_DETECTORS: "none",
       },

@@ -11,10 +11,10 @@ import { createProcessTool } from "./bash-tools.process.js";
 
 const collect = globalThis.gc;
 assert.ok(collect);
-const directory = await mkdtemp(path.join(tmpdir(), "aurotrone-exec-retention-"));
+const directory = await mkdtemp(path.join(tmpdir(), "max-exec-retention-"));
 process.env.HOME = directory;
-process.env.AUROTRONE_STATE_DIR = path.join(directory, "state");
-process.env.AUROTRONE_SERVICE_MARKER = "";
+process.env.MAX_STATE_DIR = path.join(directory, "state");
+process.env.MAX_SERVICE_MARKER = "";
 const broker = await startGatewaySpawnBroker({
   onReady() {},
   onStartupFailure: (error) => assert.fail(error),

@@ -1,11 +1,11 @@
 import { existsSync, rmSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { listAgentIds, resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import { resolveCanonicalWorkspacePath } from "../agents/workspace-state-identity.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { sha256Hex } from "../infra/crypto-digest.js";
 import { requireNativeDatabaseFile } from "../infra/database-engine/physical-facts.js";
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
@@ -27,18 +27,18 @@ import {
   restoreWorkspaceSkillMutation,
 } from "../skills/lifecycle/workspace-skill-write.js";
 import { resolveAgentSkillsRoot } from "../skills/loading/skill-paths.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import { dropRetiredSkillWorkshopProposalTables } from "../state/aurotrone-state-db-table-retirements.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { isStatePostgres } from "../state/max-state-db-engine.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import { dropRetiredSkillWorkshopProposalTables } from "../state/max-state-db-table-retirements.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 
 function resolveWorkshopSkillsDir(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
   env: NodeJS.ProcessEnv = process.env,
 ): string {
@@ -46,7 +46,7 @@ function resolveWorkshopSkillsDir(
 }
 
 function resolveWorkshopDraftsDir(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
   env?: NodeJS.ProcessEnv,
 ): string {
@@ -162,8 +162,8 @@ const RETIRED_PROPOSAL_TABLES = [
   "skill_workshop_collection_reviews",
 ] as const;
 
-function readDatabaseProposals(config: AurotroneConfig, env: NodeJS.ProcessEnv) {
-  const { db } = openAurotroneStateDatabase({ env });
+function readDatabaseProposals(config: MaxConfig, env: NodeJS.ProcessEnv) {
+  const { db } = openMaxStateDatabase({ env });
   const hasTables = RETIRED_PROPOSAL_TABLES.some((table) => tableExists(db, table));
   const proposals: RetiredProposal[] = [];
   const unfinishedApplies: UnfinishedApply[] = [];
@@ -236,7 +236,7 @@ function readDatabaseProposals(config: AurotroneConfig, env: NodeJS.ProcessEnv) 
 
 function inferOwnerAgentId(
   record: Record<string, unknown>,
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): string | undefined {
   const agentIds = listAgentIds(config);
@@ -280,7 +280,7 @@ function inferOwnerAgentId(
 async function appendLegacyJsonProposals(params: {
   stateDir: string;
   inventory: ReturnType<typeof readDatabaseProposals>;
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 }) {
   const { proposals, unfinishedApplies, failures, recordedIds } = params.inventory;
@@ -341,7 +341,7 @@ async function appendLegacyJsonProposals(params: {
     } catch (error) {
       failures.push(
         isMissingPathError(error)
-          ? `Skill Workshop proposal ${entry.name} has no record; kept ${bundleDir}. Copy anything worth keeping, delete that directory, then rerun aurotrone doctor --fix.`
+          ? `Skill Workshop proposal ${entry.name} has no record; kept ${bundleDir}. Copy anything worth keeping, delete that directory, then rerun max doctor --fix.`
           : `Could not read Skill Workshop proposal ${entry.name}: ${String(error)}`,
       );
     }
@@ -433,14 +433,14 @@ async function exportProposal(
   return "exported";
 }
 
-function earlierExportDirs(config: AurotroneConfig, env: NodeJS.ProcessEnv): string[] {
+function earlierExportDirs(config: MaxConfig, env: NodeJS.ProcessEnv): string[] {
   return listAgentIds(config)
     .map((agentId) => path.join(resolveWorkshopSkillsDir(config, agentId, env), EARLIER_EXPORT_DIR))
     .filter((from) => !isUpdateRehearsalReadOnlyPath(from, env));
 }
 
 export function hasSkillWorkshopProposalRetirementWork(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): boolean {
   const { config, env } = params;
@@ -453,7 +453,7 @@ export function hasSkillWorkshopProposalRetirementWork(params: {
   ) {
     return true;
   }
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   if (!existsSync(databasePath)) {
     return false;
   }
@@ -463,7 +463,7 @@ export function hasSkillWorkshopProposalRetirementWork(params: {
 }
 
 async function moveEarlierExports(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
   assertCurrent: () => void,
 ): Promise<MigrationMessages> {
@@ -508,7 +508,7 @@ async function moveEarlierExports(
 }
 
 async function retireProposals(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   assertCurrent: () => void;
 }): Promise<MigrationMessages> {
@@ -552,7 +552,7 @@ async function retireProposals(params: {
       blocked = true;
       const causes = error instanceof AggregateError ? error.errors : [error];
       warnings.push(
-        `Could not undo the unfinished apply of Skill Workshop proposal ${apply.proposalId} in ${skillDir}: ${causes.map(String).join("; ")}. Its proposal tables and files are kept with the recorded pre-apply contents; restore those files by hand, then rerun aurotrone doctor --fix.`,
+        `Could not undo the unfinished apply of Skill Workshop proposal ${apply.proposalId} in ${skillDir}: ${causes.map(String).join("; ")}. Its proposal tables and files are kept with the recorded pre-apply contents; restore those files by hand, then rerun max doctor --fix.`,
       );
     }
   }
@@ -571,7 +571,7 @@ async function retireProposals(params: {
     if (!proposal.ownerAgentId) {
       blocked = true;
       warnings.push(
-        `No configured agent owns Skill Workshop proposal ${proposal.id}; kept ${proposalDir}. To keep it, add its agent back to your config and rerun aurotrone doctor --fix, or have an agent save that whole directory (draft and support files) with /learn and then delete the directory; otherwise delete the directory and rerun aurotrone doctor --fix.`,
+        `No configured agent owns Skill Workshop proposal ${proposal.id}; kept ${proposalDir}. To keep it, add its agent back to your config and rerun max doctor --fix, or have an agent save that whole directory (draft and support files) with /learn and then delete the directory; otherwise delete the directory and rerun max doctor --fix.`,
       );
       continue;
     }
@@ -586,7 +586,7 @@ async function retireProposals(params: {
       if (outcome === "missing-draft") {
         blocked = true;
         warnings.push(
-          `Skill Workshop proposal ${proposal.id} has no draft; kept ${proposalDir}. Copy anything worth keeping, delete that directory, then rerun aurotrone doctor --fix.`,
+          `Skill Workshop proposal ${proposal.id} has no draft; kept ${proposalDir}. Copy anything worth keeping, delete that directory, then rerun max doctor --fix.`,
         );
         continue;
       }
@@ -597,7 +597,7 @@ async function retireProposals(params: {
     } catch (error) {
       blocked = true;
       warnings.push(
-        `Could not export Skill Workshop proposal ${proposal.id} to ${exportRoot}: ${String(error)}. Its proposal tables and files are kept; rerun aurotrone doctor --fix after fixing the cause.`,
+        `Could not export Skill Workshop proposal ${proposal.id} to ${exportRoot}: ${String(error)}. Its proposal tables and files are kept; rerun max doctor --fix after fixing the cause.`,
       );
     }
   }
@@ -610,7 +610,7 @@ async function retireProposals(params: {
     return migrationResult();
   }
   assertCurrent();
-  const dropped = runAurotroneStateWriteTransaction(
+  const dropped = runMaxStateWriteTransaction(
     ({ db }) => {
       if (isPostgresSqlConnection(db)) {
         requireNativeDatabaseFile("postgres", "repair");
@@ -637,7 +637,7 @@ async function retireProposals(params: {
   );
   if (dropped === undefined) {
     warnings.push(
-      "Skill Workshop proposals changed during export; rerun aurotrone doctor --fix to finish retiring the proposal tables.",
+      "Skill Workshop proposals changed during export; rerun max doctor --fix to finish retiring the proposal tables.",
     );
     return migrationResult();
   }
@@ -653,7 +653,7 @@ async function retireProposals(params: {
 }
 
 export async function retireSkillWorkshopProposals(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<MigrationMessages> {
   const env = params.env ?? process.env;
@@ -663,7 +663,7 @@ export async function retireSkillWorkshopProposals(params: {
   ) {
     return { changes: [], warnings: [] };
   }
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   if (maintenance?.ownsSchemaMaintenance) {
     return await maintenance.run(() =>
       retireProposals({

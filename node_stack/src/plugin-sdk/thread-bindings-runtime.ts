@@ -1,8 +1,8 @@
-/** @deprecated Retained for plugins built against Aurotrone 2026.10.4 and earlier; tracked by `plugin-sdk-private-runtime-shipped-exports`. */
+/** @deprecated Retained for plugins built against Max 2026.10.4 and earlier; tracked by `plugin-sdk-private-runtime-shipped-exports`. */
 export { resolveThreadBindingConversationIdFromBindingId } from "../channels/thread-binding-id.js";
-/** @deprecated Retained for plugins built against Aurotrone 2026.10.4 and earlier; tracked by `plugin-sdk-private-runtime-shipped-exports`. */
+/** @deprecated Retained for plugins built against Max 2026.10.4 and earlier; tracked by `plugin-sdk-private-runtime-shipped-exports`. */
 export { resolveThreadBindingFarewellText } from "../channels/thread-bindings-messages.js";
-/** @deprecated Retained for plugins built against Aurotrone 2026.10.4 and earlier; tracked by `plugin-sdk-private-runtime-shipped-exports`. */
+/** @deprecated Retained for plugins built against Max 2026.10.4 and earlier; tracked by `plugin-sdk-private-runtime-shipped-exports`. */
 export { resolveThreadBindingLifecycle } from "../shared/thread-binding-lifecycle.js";
 export {
   resolveThreadBindingIdleTimeoutMsForChannel,

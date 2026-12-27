@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { isChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { IMessageRpcClient } from "./client.js";
 import { resolveIMessageRemoteHost } from "./remote-host.js";
@@ -32,7 +32,7 @@ import { loadFreshIMessageReplyCacheForTest } from "./test-support/runtime.js";
 
 type ApprovalReactionsModule = typeof import("./approval-reactions.js");
 type ClientModule = typeof import("./client.js");
-type ErrorRuntimeModule = typeof import("aurotrone/plugin-sdk/error-runtime");
+type ErrorRuntimeModule = typeof import("max/plugin-sdk/error-runtime");
 type PersistedEchoCacheModule = typeof import("./monitor/persisted-echo-cache.js");
 type ReplyCacheModule = typeof import("./monitor-reply-cache.js");
 type SendModule = typeof import("./send.js");
@@ -43,7 +43,7 @@ let hasPersistedIMessageEcho: PersistedEchoCacheModule["hasPersistedIMessageEcho
 let rememberIMessageReplyCache: ReplyCacheModule["rememberIMessageReplyCache"];
 let sendMessageIMessage: SendModule["sendMessageIMessage"];
 let clientRuntime: ClientModule;
-let mediaRuntime: typeof import("aurotrone/plugin-sdk/media-runtime");
+let mediaRuntime: typeof import("max/plugin-sdk/media-runtime");
 let cliOutput: typeof import("./cli-output.js");
 let remoteFile: typeof import("./remote-file.js");
 let chatDb: typeof import("./chat-db.js");
@@ -53,13 +53,13 @@ async function loadFreshSendModule(): Promise<void> {
     reuseDatabase: true,
   }));
   ({ IMessageRpcRequestError } = await import("./client.js"));
-  ({ PlatformMessageNotDispatchedError } = await import("aurotrone/plugin-sdk/error-runtime"));
+  ({ PlatformMessageNotDispatchedError } = await import("max/plugin-sdk/error-runtime"));
   ({ resolveIMessageApprovalReactionTargetWithPersistence } =
     await import("./approval-reactions.js"));
   ({ hasPersistedIMessageEcho } = await import("./monitor/persisted-echo-cache.js"));
   ({ sendMessageIMessage } = await import("./send.js"));
   clientRuntime = await import("./client.js");
-  mediaRuntime = await import("aurotrone/plugin-sdk/media-runtime");
+  mediaRuntime = await import("max/plugin-sdk/media-runtime");
   cliOutput = await import("./cli-output.js");
   remoteFile = await import("./remote-file.js");
   chatDb = await import("./chat-db.js");
@@ -89,12 +89,12 @@ function createApprovalPrompt(id = "approval-123") {
 }
 
 describe("sendMessageIMessage receipts", () => {
-  let openAuroState: AurotroneTestState;
+  let openAuroState: MaxTestState;
 
   beforeEach(async () => {
-    openAuroState = await createAurotroneTestState({
+    openAuroState = await createMaxTestState({
       layout: "state-only",
-      prefix: "aurotrone-imessage-send-",
+      prefix: "max-imessage-send-",
     });
     await loadFreshSendModule();
   });
@@ -424,7 +424,7 @@ describe("sendMessageIMessage receipts", () => {
       ["spaced_details", "< details>< summary>noise< / summary>< / details>"],
       [
         "runtime_context",
-        "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>noise<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+        "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>noise<<<END_MAX_INTERNAL_CONTEXT>>>",
       ],
     ] as const) {
       for (const [kind, malformed] of [
@@ -459,7 +459,7 @@ describe("sendMessageIMessage receipts", () => {
       "< system-reminder>noise< / system-reminder>",
       "< previous_response>noise< / previous_response>",
       "< details>< summary>noise< / summary>< / details>",
-      "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>noise<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+      "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>noise<<<END_MAX_INTERNAL_CONTEXT>>>",
     ]) {
       for (const name of [
         "thinking",
@@ -1260,7 +1260,7 @@ describe("sendMessageIMessage receipts", () => {
     mockAttachment({ path: "/gateway/photo.png" });
     vi.spyOn(clientRuntime, "createIMessageRpcClient").mockResolvedValue(client);
     vi.spyOn(remoteFile, "withIMessageRemoteFile").mockImplementation(
-      async (params) => await params.use("/tmp/aurotrone-imessage-safe/photo.png"),
+      async (params) => await params.use("/tmp/max-imessage-safe/photo.png"),
     );
     const rejection = await sendMessageIMessage("chat_id:42", "", {
       config: createSendConfig({ accounts: { default: { remoteHost: "work@messages-b" } } }),
@@ -1270,7 +1270,7 @@ describe("sendMessageIMessage receipts", () => {
     expect(rejection).toMatchObject({ message: rpcError.message, cause: rpcError });
     expect(getClientMocks(client).request).toHaveBeenCalledExactlyOnceWith(
       "send.attachment",
-      expect.objectContaining({ file: "/tmp/aurotrone-imessage-safe/photo.png" }),
+      expect.objectContaining({ file: "/tmp/max-imessage-safe/photo.png" }),
       expect.any(Object),
     );
     expect(getClientMocks(client).stop).toHaveBeenCalledOnce();
@@ -1440,7 +1440,7 @@ describe("sendMessageIMessage receipts", () => {
     const withRemoteFile = vi
       .spyOn(remoteFile, "withIMessageRemoteFile")
       .mockImplementation(
-        async (params) => await params.use("/tmp/aurotrone-imessage-safe/photo.png"),
+        async (params) => await params.use("/tmp/max-imessage-safe/photo.png"),
       );
     mockAttachment({ path: "/gateway/photo.png" });
 
@@ -1465,7 +1465,7 @@ describe("sendMessageIMessage receipts", () => {
       "send",
       expect.objectContaining({
         to: "+15550004567",
-        file: "/tmp/aurotrone-imessage-safe/photo.png",
+        file: "/tmp/max-imessage-safe/photo.png",
         service: "imessage",
       }),
       expect.any(Object),

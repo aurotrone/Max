@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type {
   ChannelCapabilities,
   ChannelId,
@@ -6,7 +6,7 @@ import type {
   ChannelOutboundAdapter,
   ChannelPlugin,
 } from "../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import type { PluginRegistry } from "../plugins/registry.js";
 import { setPluginRuntimeLoadContext } from "../plugins/runtime/load-context.js";
@@ -20,7 +20,7 @@ type TestChannelRegistration = {
 
 export const createTestRegistry = (
   channels: TestChannelRegistration[] = [],
-  options?: { config: AurotroneConfig },
+  options?: { config: MaxConfig },
 ): PluginRegistry => {
   const registry: PluginRegistry = {
     ...createEmptyPluginRegistry(),

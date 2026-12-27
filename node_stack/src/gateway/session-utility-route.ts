@@ -6,12 +6,12 @@ import { resolveSessionModelRef } from "../agents/session-model-ref.js";
 import { resolveUtilityModelRefForAgent } from "../agents/utility-model.js";
 import { runtimeConfigPublication } from "../config/runtime-config-publication.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { LruCache } from "../infra/lru-cache.js";
 import { getProcessGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import { runOutsidePluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 
-export const sessionUtilityConfigRevision = (cfg: AurotroneConfig) => {
+export const sessionUtilityConfigRevision = (cfg: MaxConfig) => {
   const published = runtimeConfigPublication.current;
   return published?.config === cfg ? published.revision : undefined;
 };
@@ -61,7 +61,7 @@ const routesByConfigRevision = new WeakMap<
 >();
 
 export function prepareSessionUtilityRoute(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   entry?: SessionSelection,
   admitted?: { sessionPrimary?: SessionPrimary },
@@ -110,7 +110,7 @@ export function prepareSessionUtilityRoute(
 }
 
 export function resolveSessionUtilityPrimary(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   entry?: Partial<SessionEntry>,
   profileSource: "session" | "agent" = "session",

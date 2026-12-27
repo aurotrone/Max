@@ -9,12 +9,12 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { assertSqliteSchemaContains } from "../infra/sqlite-schema-contract.test-support.js";
 import * as operationAdmission from "../infra/sqlite-worker-operation-admission.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { AUROTRONE_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY } from "../state/aurotrone-state-schema-compatibility.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { MAX_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY } from "../state/max-state-schema-compatibility.js";
+import { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { NodeWorkerJournalWorker } from "./node-worker-journal-worker.js";
 import {
@@ -37,15 +37,15 @@ const DAY_MS = 24 * 60 * 60 * 1_000;
 const NOW_MS = 10 * DAY_MS;
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     cleanup();
   }),
 );
 
 async function fixture(
   supervisor: NodeWorkerProcessIdentity = requireNodeWorkerProcessIdentity(process.pid),
-  env = { AUROTRONE_STATE_DIR: tempDirs.make("node-worker-turn-store-") },
+  env = { MAX_STATE_DIR: tempDirs.make("node-worker-turn-store-") },
 ) {
   const journal = new NodeWorkerJournalWorker({ env });
   const launches = new NodeWorkerLaunchStore(journal);
@@ -105,7 +105,7 @@ describe("node worker turn journal", () => {
     const f = await fixture();
     await f.start();
     await f.finish();
-    const database = openAurotroneStateDatabase({ env: f.env });
+    const database = openMaxStateDatabase({ env: f.env });
     const kernel = new NodeWorkerTurnKernel({ database, env: f.env });
     const measure = <T>(operation: () => T): T => {
       const admission = vi
@@ -152,7 +152,7 @@ describe("node worker turn journal", () => {
       await f.start();
       const completed = await f.finish();
       await f.turns.claim({ claim: f.next, ...f.owner, nowMs: NOW_MS + 2 });
-      const database = openAurotroneStateDatabase({ env: f.env });
+      const database = openMaxStateDatabase({ env: f.env });
       const predecessor = new DatabaseSync(database.path);
       try {
         predecessor
@@ -244,7 +244,7 @@ describe("node worker turn journal", () => {
 
   it("keeps completed turn receipts independent of the physical slot and later turns across reopen", async () => {
     expect(isMainThread).toBe(true);
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("node-worker-turn-store-") };
+    const env = { MAX_STATE_DIR: tempDirs.make("node-worker-turn-store-") };
     const parentSql = observeHostDataSql();
     try {
       const f = await fixture({ pid: 17, startTime: 23 }, env);
@@ -307,8 +307,8 @@ describe("node worker turn journal", () => {
       expect(await f.turns.get(f.next.launchId)).toMatchObject({ state: "interrupted" });
       expect(parentSql.calls.map((call) => call.mock.calls.length)).toEqual([0, 0, 0, 0, 0, 0]);
       await f.journal.drain();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
 
       const reopenedJournal = new NodeWorkerJournalWorker({ env: f.env });
       expect(await new NodeWorkerLaunchStore(reopenedJournal).get(f.first.launchId)).toEqual(
@@ -429,7 +429,7 @@ describe("node worker turn journal", () => {
           : { errorText: "physical worker stopped" }),
         nowMs: NOW_MS + 1,
       });
-      const database = openAurotroneStateDatabase({ env: f.env }).db;
+      const database = openMaxStateDatabase({ env: f.env }).db;
       expect(
         database
           .prepare("SELECT state, completed_at_ms FROM node_worker_turns WHERE turn_id = ?")
@@ -451,7 +451,7 @@ describe("node worker turn journal", () => {
       worker: null,
     });
     expect(
-      openAurotroneStateDatabase({ env: untracked.env })
+      openMaxStateDatabase({ env: untracked.env })
         .db.prepare("SELECT name FROM sqlite_schema WHERE name = 'node_worker_turns'")
         .get(),
     ).toBeUndefined();
@@ -473,7 +473,7 @@ describe("node worker turn journal", () => {
     await f.start();
     await f.turns.claim({ claim: f.first, ...f.owner, nowMs: NOW_MS });
     await f.finish();
-    const database = openAurotroneStateDatabase({ env: f.env }).db;
+    const database = openMaxStateDatabase({ env: f.env }).db;
     const insert = database.prepare(`
       INSERT INTO node_worker_turns (turn_id, owner_launch_id, plan_hash, run_id, state,
         result_json, error_text, completed_at_ms, created_at_ms, updated_at_ms)
@@ -512,26 +512,26 @@ describe("node worker turn journal", () => {
     await f.turns.claim({ claim: f.first, ...f.owner, nowMs: NOW_MS });
     const completed = await f.finish();
     await f.turns.claim({ claim: f.next, ...f.owner, nowMs: NOW_MS });
-    const opened = openAurotroneStateDatabase({ env: f.env });
+    const opened = openMaxStateDatabase({ env: f.env });
     const initialVersion = opened.db.prepare("PRAGMA user_version").get();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
 
-    const start = AUROTRONE_STATE_SCHEMA_SQL.indexOf(
+    const start = MAX_STATE_SCHEMA_SQL.indexOf(
       "CREATE TABLE IF NOT EXISTS node_worker_turns (",
     );
     const endMarker = "\n  WHERE state = 'running';";
-    const end = AUROTRONE_STATE_SCHEMA_SQL.indexOf(endMarker, start) + endMarker.length;
+    const end = MAX_STATE_SCHEMA_SQL.indexOf(endMarker, start) + endMarker.length;
     const predecessorSchema =
-      AUROTRONE_STATE_SCHEMA_SQL.slice(0, start) + AUROTRONE_STATE_SCHEMA_SQL.slice(end);
+      MAX_STATE_SCHEMA_SQL.slice(0, start) + MAX_STATE_SCHEMA_SQL.slice(end);
     const predecessor = new DatabaseSync(opened.path);
     try {
       predecessor.exec("PRAGMA foreign_keys = ON");
       expect(() =>
         assertSqliteSchemaContains(predecessor, "predecessor shared state", predecessorSchema, {
-          ...AUROTRONE_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY,
+          ...MAX_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY,
           allowedMissingTables:
-            AUROTRONE_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY.allowedMissingTables?.filter(
+            MAX_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY.allowedMissingTables?.filter(
               (table) => table !== "node_worker_turns",
             ),
         }),
@@ -570,8 +570,8 @@ describe("node worker turn journal", () => {
       state: "interrupted",
       errorText: "predecessor cleanup",
     });
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
 
     const pruningPredecessor = new DatabaseSync(opened.path);
     try {

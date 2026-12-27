@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type {
   ConversationRef,
   SessionBindingRecord,
@@ -66,7 +66,7 @@ type ConversationBindingRouteFacts = Readonly<{
     | (BindingIdentity & Readonly<{ kind: "plugin"; pluginId: string; pluginRoot: string }>)
   );
 
-const BINDING_ROUTE_FACTS = Symbol.for("aurotrone.conversationBindingRouteFacts");
+const BINDING_ROUTE_FACTS = Symbol.for("max.conversationBindingRouteFacts");
 type Carrier = {
   SessionKey?: string;
   sessionKey?: string;

@@ -7,7 +7,7 @@ import {
   writeOpenAiResponsesText,
 } from "../../test/helpers/openai-responses-sse.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
@@ -35,12 +35,12 @@ it(
   { timeout: 120_000 },
   async () => {
     const { envSnapshot, tempHome, workspaceDir } = await setupGatewayTempHome({
-      prefix: "aurotrone-gw-code-mode-clock-",
+      prefix: "max-gw-code-mode-clock-",
     });
     const deviceIdentity = loadOrCreateDeviceIdentity({
       path: path.join(
         tempHome,
-        ".aurotrone",
+        ".max",
         "test-device-identities",
         `${GATEWAY_CLIENT_NAMES.TEST}-${GATEWAY_CLIENT_MODES.TEST}-${process.platform}-none-operator`,
         "client",
@@ -49,10 +49,10 @@ it(
     });
     const token = nextGatewayId("code-mode-clock-token");
     const approvalPluginId = "code-mode-clock-proof";
-    const approvalPluginPath = path.join(workspaceDir, ".aurotrone", "extensions", approvalPluginId);
+    const approvalPluginPath = path.join(workspaceDir, ".max", "extensions", approvalPluginId);
     await fs.mkdir(approvalPluginPath, { recursive: true });
     await fs.writeFile(
-      path.join(approvalPluginPath, "aurotrone.plugin.json"),
+      path.join(approvalPluginPath, "max.plugin.json"),
       JSON.stringify({
         id: approvalPluginId,
         activation: { onStartup: true },
@@ -159,7 +159,7 @@ it(
     try {
       const configPath = await createGatewayConfigPath(tempHome);
       const mockProvider = buildMockOpenAiResponsesProvider(openaiBaseUrl);
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: {
             workspace: workspaceDir,
@@ -186,7 +186,7 @@ it(
         gateway: { auth: { mode: "token", token } },
       };
       await fs.writeFile(configPath, JSON.stringify(cfg, null, 2) + "\n", "utf8");
-      setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
+      setTestEnvValue("MAX_CONFIG_PATH", configPath);
       clearRuntimeConfigSnapshot();
       const portClaim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });
       const { port } = portClaim;

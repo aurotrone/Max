@@ -1,4 +1,4 @@
-import { isResponsesOutputLimitToolCallError } from "@aurotrone/ai/diagnostics";
+import { isResponsesOutputLimitToolCallError } from "@max/ai/diagnostics";
 import { emitAgentEvent } from "../../../infra/agent-events.js";
 import { getAgentRunContext } from "../../../infra/agent-run-registry.js";
 import { emitDiagnosticsTimelineEvent } from "../../../infra/diagnostics-timeline.js";

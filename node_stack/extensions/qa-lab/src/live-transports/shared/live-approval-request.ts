@@ -1,4 +1,4 @@
-import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import type { ChannelApprovalKind } from "max/plugin-sdk/approval-handler-runtime";
 import type { QaGatewayChild } from "../../gateway-child.js";
 import {
   formatApprovalResultValue,

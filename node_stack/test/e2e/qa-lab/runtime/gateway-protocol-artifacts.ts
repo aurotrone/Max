@@ -66,8 +66,8 @@ export function buildInstalledProtocolInspectionScript() {
 import {
   validateConnectParams,
   validateRequestFrame,
-} from "@aurotrone/gateway-protocol";
-import { ProtocolSchemas } from "@aurotrone/gateway-protocol/schema";
+} from "@max/gateway-protocol";
+import { ProtocolSchemas } from "@max/gateway-protocol/schema";
 
 const requestValid = validateRequestFrame({
   type: "req",
@@ -334,14 +334,14 @@ async function packAndInspectProtocol(params: {
   const packageJson = JSON.parse(
     await fs.readFile(path.join(unpackedRoot, "package.json"), "utf8"),
   ) as { name?: string; version?: string };
-  assert.equal(packageJson.name, "@aurotrone/gateway-protocol");
+  assert.equal(packageJson.name, "@max/gateway-protocol");
   assert.ok(packageJson.version, "packed protocol package version is missing");
 
   const published = JSON.parse(
     await fs.readFile(path.join(unpackedRoot, "protocol.schema.json"), "utf8"),
   ) as ProtocolSchemaDocument;
   const consumerRoot = await fs.mkdtemp(
-    path.join(os.tmpdir(), "aurotrone-gateway-protocol-consumer-"),
+    path.join(os.tmpdir(), "max-gateway-protocol-consumer-"),
   );
   const consumerInspectionPath = path.join(consumerRoot, "inspection.json");
   const inspection = await (async () => {
@@ -349,7 +349,7 @@ async function packAndInspectProtocol(params: {
       await fs.writeFile(
         path.join(consumerRoot, "package.json"),
         `${JSON.stringify({
-          name: "aurotrone-gateway-protocol-artifact-consumer",
+          name: "max-gateway-protocol-artifact-consumer",
           private: true,
           type: "module",
         })}\n`,
@@ -401,8 +401,8 @@ async function packAndInspectProtocol(params: {
   return {
     consumer: {
       installed: true,
-      packageSpecifier: "@aurotrone/gateway-protocol",
-      schemaSpecifier: "@aurotrone/gateway-protocol/schema",
+      packageSpecifier: "@max/gateway-protocol",
+      schemaSpecifier: "@max/gateway-protocol/schema",
     },
     definitions: REQUIRED_PROTOCOL_DEFINITIONS.filter((definition) =>
       Object.hasOwn(published.definitions, definition),
@@ -438,7 +438,7 @@ async function compileAndRunSwiftProtocolModels(params: {
     cwd: params.repoRoot,
   });
   const anyCodableSource = await fs.readFile(
-    path.join(params.repoRoot, "apps/shared/AurotroneKit/Sources/AurotroneProtocol/AnyCodable.swift"),
+    path.join(params.repoRoot, "apps/shared/MaxKit/Sources/MaxProtocol/AnyCodable.swift"),
     "utf8",
   );
   await fs.writeFile(anyCodablePath, anyCodableSource, "utf8");
@@ -502,7 +502,7 @@ async function runGatewayProtocolArtifactsProducer(
         "packages/gateway-protocol/src/schema/protocol-schemas.ts",
         "scripts/protocol-gen.ts",
         "scripts/protocol-gen-swift.ts",
-        "apps/shared/AurotroneKit/Tests/AurotroneKitTests/GatewayProtocolGeneratedModelsTests.swift",
+        "apps/shared/MaxKit/Tests/MaxKitTests/GatewayProtocolGeneratedModelsTests.swift",
       ],
       docsRefs: ["docs/gateway/protocol.md", "contributing/reference/test/local.md"],
       id: "gateway-protocol-artifacts",

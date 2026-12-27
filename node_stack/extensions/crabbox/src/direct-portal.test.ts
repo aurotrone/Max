@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
@@ -39,7 +39,7 @@ switch (process.argv[2]) {
           ...process.env,
           PATH: dir + path.delimiter + process.env.PATH,
           HOME: dir,
-          AUROTRONE_STATE_DIR: dir,
+          MAX_STATE_DIR: dir,
         },
         timeout: 20_000,
       },

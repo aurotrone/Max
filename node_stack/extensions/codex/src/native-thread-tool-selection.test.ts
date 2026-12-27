@@ -1,13 +1,13 @@
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   consumeCodexAppServerLiveThread as consumeThread,
@@ -37,9 +37,9 @@ vi.mock("./app-server/shared-client.js", () => sharedClients);
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     for (const root of tempDirs.dirs) {
-      closeAurotroneAgentDatabasesForTest(root);
+      closeMaxAgentDatabasesForTest(root);
     }
     cleanup();
   }),
@@ -77,7 +77,7 @@ describe("native Codex thread selection", () => {
       const { identity, session, storePath, runtime } = await createSession();
       const binding = { threadId: "bound-thread", cwd: "/synthetic/workspace" };
       await bindingStore.mutate(identity, { kind: "set", binding });
-      let config: AurotroneConfig = {};
+      let config: MaxConfig = {};
       const dispatch = vi.fn(() => ({ data: [] }));
       const request = vi.fn<typeof codexControlRequest>();
       request.mockImplementation(async (_config, _method, _params, options = {}) => {

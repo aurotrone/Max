@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { runWithLocalStateOwner } from "../../cli/local-state-owner.js";
 import { assertConfigWriteAllowedInCurrentMode } from "../../config/config-write-guard.js";
 import type { ConfigWriteOptions } from "../../config/io.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { commitConfigWithPendingPluginInstalls } from "../../plugins/install-record-commit.js";
 import { refreshPluginRegistryAfterConfigMutation } from "../../plugins/registry-refresh.js";
 import type { RuntimeEnv } from "../../runtime.js";
@@ -13,12 +13,12 @@ import { resolveDefaultSecretProviderAlias } from "../../secrets/ref-contract.js
 import { discoverConfigSecretTargets } from "../../secrets/target-registry.js";
 
 export async function storeChannelSetupCredentials(params: {
-  cfg: AurotroneConfig;
-  previousConfig: AurotroneConfig;
+  cfg: MaxConfig;
+  previousConfig: MaxConfig;
   storedNames?: string[];
   beforePersistentEffect?: () => Promise<void>;
   assertCurrent?: () => void;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   let sourceConfig = params.cfg;
   for (const target of discoverConfigSecretTargets(sourceConfig)) {
     if (
@@ -69,13 +69,13 @@ export async function storeChannelSetupCredentials(params: {
 }
 
 export async function persistChannelPluginConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   pluginInstalled: boolean;
   baseHash?: string;
   writeOptions?: ConfigWriteOptions;
   runtime: RuntimeEnv;
   setup?: {
-    previousConfig: AurotroneConfig;
+    previousConfig: MaxConfig;
     beforePersistentEffect?: () => Promise<void>;
     assertCurrent?: () => void;
   };

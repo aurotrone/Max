@@ -41,7 +41,7 @@ const patchCard = (args: ToolCard["args"], extra: Partial<ToolCard>): ToolCard =
 const canvasPreview = (viewId: string) => ({
   ...canvas,
   viewId,
-  url: `/__aurotrone__/canvas/documents/${viewId}/index.html`,
+  url: `/__max__/canvas/documents/${viewId}/index.html`,
 });
 function mountTool(
   name: string,
@@ -68,7 +68,7 @@ it.each(["image", "music", "video"])(
     const implicitArgs = { prompt: "Private fixture prompt" };
     const args = { ...implicitArgs, action: "generate" };
     const dispatchedArgs = { id: name, args: implicitArgs };
-    const tool = { id: name, name, source: "aurotrone" };
+    const tool = { id: name, name, source: "max" };
     const unit = kind === "music" ? "track" : kind;
     for (const [details, text, title] of [
       [
@@ -413,7 +413,7 @@ it.each([
     expect([card.outputText, card.isError]).toEqual([undefined, undefined]);
     expect(card.completed === true).toBe(message === live);
   }
-  expect(live).toMatchObject({ __aurotroneToolStreamResultReceived: false });
+  expect(live).toMatchObject({ __maxToolStreamResultReceived: false });
   expect(saved).not.toHaveProperty("activity");
 });
 
@@ -464,7 +464,7 @@ it.each([
   { name: "progress_card", args: { markdown: "Preparing release" } },
   {
     name: "tool_call",
-    args: { id: "web_search", args: { query: "Aurotrone release notes" } },
+    args: { id: "web_search", args: { query: "Max release notes" } },
   },
 ])("shows skipped $name calls without claiming failure or success", async ({ name, args }) => {
   const container = document.createElement("div");
@@ -481,7 +481,7 @@ it.each([
     await mountCard(card, { expanded }, container);
     if (name === "tool_call") {
       expect(textOf(container, ".chat-tool-row__title")).toBe(
-        "Search the web for “Aurotrone release notes”",
+        "Search the web for “Max release notes”",
       );
     }
     expect(container.textContent?.toLowerCase()).toContain("skipped");
@@ -492,7 +492,7 @@ it.each([
 
 it("renders Tool Search like a direct call and retains the sidebar identity", async () => {
   const name = "web_search";
-  const args = { query: "Aurotrone release notes", count: 5 };
+  const args = { query: "Max release notes", count: 5 };
   const input = { id: name, args };
   const card: ToolCard = {
     id: "search-release",
@@ -543,7 +543,7 @@ it.each([
 ] as const)(
   "keeps a long %s web search and its outcome in separate slots",
   async (state, card, collapsed, expanded) => {
-    const args = { query: "Aurotrone release notes · " + "history ".repeat(12).trim(), count: 5 };
+    const args = { query: "Max release notes · " + "history ".repeat(12).trim(), count: 5 };
     const call =
       state === "unknown"
         ? { name: "tool_call", args: { id: "web_search", args } }
@@ -712,7 +712,7 @@ function offerPromptPort(frame: HTMLIFrameElement): MessagePort {
   const channel = new MessageChannel();
   window.dispatchEvent(
     new MessageEvent("message", {
-      data: { type: "aurotrone:widget-prompt-offer" },
+      data: { type: "max:widget-prompt-offer" },
       origin: "null",
       source: frame.contentWindow,
       ports: [channel.port2],
@@ -722,7 +722,7 @@ function offerPromptPort(frame: HTMLIFrameElement): MessagePort {
 }
 
 function postPrompt(port: MessagePort, prompt: unknown) {
-  port.postMessage({ type: "aurotrone:widget-prompt", prompt });
+  port.postMessage({ type: "max:widget-prompt", prompt });
 }
 
 async function flushPorts() {
@@ -743,14 +743,14 @@ function restoreActiveElement() {
 }
 
 it("adopts the bridge's prompt port offer and enforces the prompt contract", async () => {
-  const { frame, received } = promptFixture("/__aurotrone__/canvas/documents/cv_prompt/index.html");
+  const { frame, received } = promptFixture("/__max__/canvas/documents/cv_prompt/index.html");
   const port = offerPromptPort(frame);
   const hostMessages: unknown[] = [];
   port.addEventListener("message", (event) => hostMessages.push(event.data));
   port.start();
   frame.dispatchEvent(new Event("load"));
   await flushPorts();
-  expect(hostMessages).toContainEqual({ type: "aurotrone:widget-prompt-host-ready" });
+  expect(hostMessages).toContainEqual({ type: "max:widget-prompt-host-ready" });
   emulateInteractableFrame(frame);
   postPrompt(port, "  Show details  ");
   await flushPorts();

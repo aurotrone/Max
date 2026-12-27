@@ -7,23 +7,23 @@ import { buildMacGatewayLaunchUrl } from "./gateway-launch.ts";
 import { Apps } from "./view.tsx";
 
 const EXPECTED_EXTERNAL_HREFS = [
-  "https://apps.apple.com/app/aurotrone-ai-that-does-things/id6780396132",
-  "https://docs.aurotrone.ai/platforms/ios",
-  "https://play.google.com/store/apps/details?id=ai.aurotrone.app",
-  ...["android", "ios", "android"].map((os) => `https://docs.aurotrone.ai/platforms/${os}`),
-  "https://github.com/aurotrone/aurotrone/releases",
-  "https://docs.aurotrone.ai/platforms/macos",
-  "https://github.com/aurotrone/aurotrone-windows-node/releases/latest",
-  "https://docs.aurotrone.ai/platforms/windows",
-  "https://github.com/aurotrone/aurotrone/releases",
-  "https://docs.aurotrone.ai/platforms/linux",
-  "https://chromewebstore.google.com/detail/aurotrone/kcdjddhmeafeomebliikmbpblkmkfoig",
-  "https://docs.aurotrone.ai/tools/chrome-extension",
+  "https://apps.apple.com/app/max-ai-that-does-things/id6780396132",
+  "https://docs.max.ai/platforms/ios",
+  "https://play.google.com/store/apps/details?id=ai.max.app",
+  ...["android", "ios", "android"].map((os) => `https://docs.max.ai/platforms/${os}`),
+  "https://github.com/max/Max/releases",
+  "https://docs.max.ai/platforms/macos",
+  "https://github.com/max/Max-windows-node/releases/latest",
+  "https://docs.max.ai/platforms/windows",
+  "https://github.com/max/Max/releases",
+  "https://docs.max.ai/platforms/linux",
+  "https://chromewebstore.google.com/detail/max/kcdjddhmeafeomebliikmbpblkmkfoig",
+  "https://docs.max.ai/tools/chrome-extension",
   ...[
     "aurohub.ai",
-    "community.aurotrone.ai/",
-    "aurotrone.ai/discord?from=aurotrone-app-community",
-    "docs.aurotrone.ai",
+    "community.max.ai/",
+    "max.ai/discord?from=max-app-community",
+    "docs.max.ai",
   ].map((host) => `https://${host}`),
 ];
 
@@ -57,15 +57,15 @@ it("opens the connected Gateway in the Mac app without losing the download optio
   const container = renderIntoContainer({
     macGatewayLaunchUrl: buildMacGatewayLaunchUrl("wss://research.example:8443/assistant"),
   });
-  const launch = container.querySelector<HTMLAnchorElement>("a[href^='aurotrone:']");
+  const launch = container.querySelector<HTMLAnchorElement>("a[href^='max:']");
   expect(launch?.textContent?.trim()).toBe("Open in Mac app");
   expect(launch?.href).toBe(
-    "aurotrone://gateway/add?url=https%3A%2F%2Fresearch.example%3A8443%2Fassistant",
+    "max://gateway/add?url=https%3A%2F%2Fresearch.example%3A8443%2Fassistant",
   );
   expect(launch?.getAttribute("target")).toBeNull();
   const card = launch?.closest(".apps-card");
   expect(card?.querySelector("h3")?.textContent).toBe("macOS");
-  const download = card?.querySelector("a[href='https://github.com/aurotrone/aurotrone/releases']");
+  const download = card?.querySelector("a[href='https://github.com/max/Max/releases']");
   expect(download?.textContent?.trim()).toBe("Download");
 });
 

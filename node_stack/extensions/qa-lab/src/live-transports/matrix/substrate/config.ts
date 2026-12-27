@@ -1,14 +1,14 @@
 import type {
   DmPolicy,
   GroupPolicy,
-  AurotroneConfig,
+  MaxConfig,
   ReplyToMode,
-} from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/config-contracts";
 import {
   isRecord,
   normalizeStringEntries,
   uniqueStrings,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { MatrixQaProvisionedTopology } from "./topology.js";
 
 type MatrixQaThreadRepliesMode = "off" | "inbound" | "always";
@@ -29,7 +29,7 @@ type MatrixQaStreamingConfig = {
   };
 };
 type MatrixQaAgentDefaultsOverrides = Pick<
-  NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>,
+  NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>,
   "blockStreamingChunk" | "blockStreamingCoalesce"
 >;
 type MatrixQaToolConfigOverrides = {
@@ -37,10 +37,10 @@ type MatrixQaToolConfigOverrides = {
   deny?: string[];
 };
 type MatrixQaAudioConfigOverrides = NonNullable<
-  NonNullable<NonNullable<AurotroneConfig["tools"]>["media"]>["audio"]
+  NonNullable<NonNullable<MaxConfig["tools"]>["media"]>["audio"]
 >;
 type MatrixQaMediaModelsOverrides = NonNullable<
-  NonNullable<NonNullable<AurotroneConfig["tools"]>["media"]>["models"]
+  NonNullable<NonNullable<MaxConfig["tools"]>["media"]>["models"]
 >;
 type MatrixQaGroupConfigOverrides = {
   allowBots?: MatrixQaAllowBotsMode;
@@ -86,7 +86,7 @@ export type MatrixQaConfigOverrides = {
   startupVerification?: "if-unverified" | "off";
   streaming?: MatrixQaStreamingMode | MatrixQaStreamingConfig | boolean;
   textChunkLimit?: number;
-  threadBindings?: NonNullable<AurotroneConfig["session"]>["threadBindings"];
+  threadBindings?: NonNullable<MaxConfig["session"]>["threadBindings"];
   threadReplies?: MatrixQaThreadRepliesMode;
   audio?: MatrixQaAudioConfigOverrides;
   mediaModels?: MatrixQaMediaModelsOverrides;
@@ -151,9 +151,9 @@ const MATRIX_QA_BOT_SOURCE_ACCOUNT_IDS = {
 } as const;
 
 export function buildMatrixQaConfig(
-  baselineCfg: AurotroneConfig,
+  baselineCfg: MaxConfig,
   params: {
-    currentConfig?: AurotroneConfig;
+    currentConfig?: MaxConfig;
     driverAccessToken?: string;
     driverUserId: string;
     homeserver: string;
@@ -166,7 +166,7 @@ export function buildMatrixQaConfig(
     sutUserId: string;
     topology: MatrixQaProvisionedTopology;
   },
-): AurotroneConfig {
+): MaxConfig {
   const currentCfg = params.currentConfig ?? baselineCfg;
   const pluginAllow = uniqueStrings([...(currentCfg.plugins?.allow ?? []), "matrix"]);
   const currentAccount = currentCfg.channels?.matrix?.accounts?.[params.sutAccountId];
@@ -483,12 +483,12 @@ export function buildMatrixQaConfig(
   Object.assign(matrixAccounts, configuredBotAccounts);
 
   const config = structuredClone(currentCfg);
-  config.approvals = approvals as AurotroneConfig["approvals"];
+  config.approvals = approvals as MaxConfig["approvals"];
   config.agents = {
     ...currentCfg.agents,
-    defaults: agentDefaults as NonNullable<AurotroneConfig["agents"]>["defaults"],
+    defaults: agentDefaults as NonNullable<MaxConfig["agents"]>["defaults"],
   };
-  config.tools = tools as AurotroneConfig["tools"];
+  config.tools = tools as MaxConfig["tools"];
   config.plugins = {
     ...currentCfg.plugins,
     allow: pluginAllow,
@@ -499,7 +499,7 @@ export function buildMatrixQaConfig(
   };
   config.messages = {
     ...currentCfg.messages,
-    groupChat: groupChat as NonNullable<AurotroneConfig["messages"]>["groupChat"],
+    groupChat: groupChat as NonNullable<MaxConfig["messages"]>["groupChat"],
   };
   config.channels = {
     ...currentCfg.channels,

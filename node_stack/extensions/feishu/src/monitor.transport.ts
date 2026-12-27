@@ -1,31 +1,31 @@
 import crypto from "node:crypto";
 import type * as http from "node:http";
 import * as Lark from "@larksuiteoapi/node-sdk";
-import { waitUntilAbort } from "aurotrone/plugin-sdk/channel-outbound";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { channelBlockedPatch, channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
-import { sendJson } from "aurotrone/plugin-sdk/http-response-runtime";
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
-import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { waitUntilAbort } from "max/plugin-sdk/channel-outbound";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { channelBlockedPatch, channelReadyPatch } from "max/plugin-sdk/gateway-runtime";
+import { sendJson } from "max/plugin-sdk/http-response-runtime";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateWithMarker } from "max/plugin-sdk/string-normalization-runtime";
+import { safeParseJson } from "max/plugin-sdk/text-utility-runtime";
 import {
   applyBasicWebhookRequestGuards,
   getWebhookLegacyListener,
   resolveRequestClientIp,
-} from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/webhook-ingress";
 import {
   createWebhookInFlightLimiter,
   readWebhookBodyOrReject,
   sendHttpRequestRejection,
-} from "aurotrone/plugin-sdk/webhook-request-guards";
+} from "max/plugin-sdk/webhook-request-guards";
 import {
   canonicalizeWebhookRouteKey,
   registerPluginHttpRoute,
   registerWebhookTarget,
   resolveSingleWebhookTarget,
-} from "aurotrone/plugin-sdk/webhook-targets";
+} from "max/plugin-sdk/webhook-targets";
 import type { RuntimeEnv } from "../runtime-api.js";
 import { raceWithTimeoutAndAbort, waitForAbortableDelay } from "./async.js";
 import { createFeishuWSClient } from "./client.js";
@@ -58,7 +58,7 @@ type MonitorTransportParams = {
   statusSink?: FeishuStatusSink;
 };
 
-const FEISHU_WEBHOOK_ACCEPTED_HEADER = "x-aurotrone-delivery-accepted";
+const FEISHU_WEBHOOK_ACCEPTED_HEADER = "x-max-delivery-accepted";
 const FEISHU_WEBHOOK_ACCEPTED_VALUE = "durable";
 const FEISHU_PRE_AUTH_MAX_IN_FLIGHT = 64;
 const FEISHU_WEBHOOK_CLOSE_TIMEOUT_MS = 5_000;
@@ -521,7 +521,7 @@ export async function monitorWebhook(params: MonitorTransportParams): Promise<vo
   if (normalizeFeishuWebhookPath(rawPath) !== rawPath) {
     throw new Error(
       `Feishu account "${accountId}" webhookPath must be a normalized HTTP request path; ` +
-        'run "aurotrone doctor --fix" to repair it',
+        'run "max doctor --fix" to repair it',
     );
   }
   const pathConflict = describeFeishuWebhookPathConflict(rawPath);

@@ -11,16 +11,16 @@ import type { GatewayServer } from "./server-public.js";
 import { createStartupTestState } from "./server-startup.test-support.js";
 
 const installed = vi.hoisted(() => ({ root: "", buildId: "canary-legacy-trial" }));
-vi.mock("../infra/aurotrone-root.js", async (original) => {
-  const actual = await original<typeof import("../infra/aurotrone-root.js")>();
+vi.mock("../infra/max-root.js", async (original) => {
+  const actual = await original<typeof import("../infra/max-root.js")>();
   return {
     ...actual,
-    resolveAurotronePackageRootSync: (
-      options: Parameters<typeof actual.resolveAurotronePackageRootSync>[0],
+    resolveMaxPackageRootSync: (
+      options: Parameters<typeof actual.resolveMaxPackageRootSync>[0],
     ) =>
       options?.moduleUrl?.includes("stale-install.")
         ? installed.root
-        : actual.resolveAurotronePackageRootSync(options),
+        : actual.resolveMaxPackageRootSync(options),
   };
 });
 vi.mock("../version.js", async (original) => ({
@@ -44,9 +44,9 @@ function rejectDeferredWork(name: string): never {
 beforeAll(async () => {
   claim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });
   state = await createStartupTestState("gateway-update-canary-startup", {
-    AUROTRONE_GATEWAY_PASSWORD: undefined,
-    AUROTRONE_GATEWAY_TOKEN: undefined,
-    AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+    MAX_GATEWAY_PASSWORD: undefined,
+    MAX_GATEWAY_TOKEN: undefined,
+    MAX_TEST_MINIMAL_GATEWAY: undefined,
   });
   Object.assign(
     state.envVars,
@@ -59,14 +59,14 @@ beforeAll(async () => {
   );
   state.applyEnv();
   const prefix = state.statePath("git-install");
-  const target = "releases/candidate/aurotrone";
+  const target = "releases/candidate/max";
   installed.root = path.join(prefix, target);
   await fs.mkdir(installed.root, { recursive: true });
-  await fs.symlink(installed.root, path.join(prefix, "aurotrone"), "junction");
+  await fs.symlink(installed.root, path.join(prefix, "max"), "junction");
   const { VERSION } = await import("../version.js");
   await state.writeJson("git-install/releases/.trial", {
     target,
-    previous: "releases/previous/aurotrone",
+    previous: "releases/previous/max",
     version: VERSION,
     buildId: installed.buildId,
     createdAt: Date.now(),
@@ -84,7 +84,7 @@ beforeAll(async () => {
      import fs from "node:fs";
      import path from "node:path";
      fs.writeFileSync(${JSON.stringify(state.path("provider-executed"))}, "executed");
-     const value = fs.readFileSync(path.join(process.env.AUROTRONE_STATE_DIR, "credentials", "fixture", "token"), "utf8");
+     const value = fs.readFileSync(path.join(process.env.MAX_STATE_DIR, "credentials", "fixture", "token"), "utf8");
      process.stdout.write(JSON.stringify({ protocolVersion: 1, values: { "talk/key": value } }));`,
   );
   await fs.chmod(resolver, 0o700);
@@ -95,20 +95,20 @@ beforeAll(async () => {
     command,
     args,
     trustedDirs: [path.dirname(command)],
-    passEnv: ["AUROTRONE_STATE_DIR"],
+    passEnv: ["MAX_STATE_DIR"],
   };
   await expect(
     resolveSecretRefString(
       { source: "exec", provider: "vault", id: "talk/key" },
       {
         config: { secrets: { providers: { vault: provider } } },
-        env: { AUROTRONE_STATE_DIR: servingRoot },
+        env: { MAX_STATE_DIR: servingRoot },
       },
     ),
   ).resolves.toBe("synthetic-real-provider-value");
   await fs.unlink(state.path("provider-executed"));
-  await state.writeJson("plugin/package.json", { aurotrone: { extensions: ["./index.mjs"] } });
-  await state.writeJson("plugin/aurotrone.plugin.json", {
+  await state.writeJson("plugin/package.json", { max: { extensions: ["./index.mjs"] } });
+  await state.writeJson("plugin/max.plugin.json", {
     id: pluginId,
     activation: { onStartup: true },
     configContracts: { secretInputs: { paths: [{ path: "apiKey" }] } },
@@ -154,7 +154,7 @@ beforeAll(async () => {
 
   const [cli, gh, plugins, workers, rows, sidecars, discovery, skills, subagents] =
     await Promise.all([
-      import("../infra/aurotrone-cli-shim.js"),
+      import("../infra/max-cli-shim.js"),
       import("../agents/github-tool-profile-cleanup.js"),
       import("./server-startup-plugins.js"),
       import("./server-worker-environment-startup.js"),

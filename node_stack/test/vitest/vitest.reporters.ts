@@ -28,7 +28,7 @@ function normalizeReporters(reporters: CliOptions["reporters"]): ReporterReferen
 
 export function createRedactingReporterPlugin(): Plugin {
   return {
-    name: "aurotrone:redacting-test-reporters",
+    name: "max:redacting-test-reporters",
     enforce: "post",
     config: {
       order: "post",

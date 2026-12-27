@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { coerceConfig, resolveConfigForRead } from "../config/io.read-helpers.js";
 import {
   getAuthoredConfigSecretRef,
@@ -38,8 +38,8 @@ function resetCommandSecretMocks(): void {
 beforeEach(() => {
   callGateway.mockReset();
   resetCommandSecretMocks();
-  vi.stubEnv("AUROTRONE_GATEWAY_URL", undefined);
-  vi.stubEnv("AUROTRONE_GATEWAY_PORT", undefined);
+  vi.stubEnv("MAX_GATEWAY_URL", undefined);
+  vi.stubEnv("MAX_GATEWAY_PORT", undefined);
 });
 
 afterEach(() => {
@@ -59,7 +59,7 @@ function resolveWeb(
   plugin: string,
   credential: "webSearch" | "webFetch",
   envKey: string,
-  web: NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>,
+  web: NonNullable<NonNullable<MaxConfig["tools"]>["web"]>,
   options: Partial<ResolveOptions> = {},
   enabled?: boolean,
 ) {
@@ -76,7 +76,7 @@ function resolveWeb(
   });
 }
 
-function expectWebKey(result: { resolvedConfig: AurotroneConfig }, keyPath: string, value: string) {
+function expectWebKey(result: { resolvedConfig: MaxConfig }, keyPath: string, value: string) {
   expect(readPath(result.resolvedConfig, keyPath.split("."))).toBe(value);
 }
 
@@ -105,10 +105,10 @@ function expectGatewayUnavailableLocalFallbackDiagnostics(
 }
 
 async function createExecProviderConfig(refId: string): Promise<{
-  config: AurotroneConfig;
+  config: MaxConfig;
   markerPath: string;
 }> {
-  const root = tempRoots.make("aurotrone-command-secret-exec-");
+  const root = tempRoots.make("max-command-secret-exec-");
   const markerPath = path.join(root, "executed");
   const resolverScript = [
     "const fs = require('node:fs');",
@@ -116,7 +116,7 @@ async function createExecProviderConfig(refId: string): Promise<{
     "process.stdin.on('data', (chunk) => { stdin += chunk; });",
     "process.stdin.on('end', () => {",
     "  const request = JSON.parse(stdin);",
-    "  fs.writeFileSync(process.env.AUROTRONE_EXEC_MARKER, 'executed');",
+    "  fs.writeFileSync(process.env.MAX_EXEC_MARKER, 'executed');",
     "  const values = Object.fromEntries(request.ids.map((id) => [id, 'exec-local-key']));",
     "  process.stdout.write(JSON.stringify({ protocolVersion: 1, values }));",
     "});",
@@ -131,14 +131,14 @@ async function createExecProviderConfig(refId: string): Promise<{
             source: "exec",
             command: process.execPath,
             args: ["-e", resolverScript],
-            env: { AUROTRONE_EXEC_MARKER: markerPath },
+            env: { MAX_EXEC_MARKER: markerPath },
             allowInsecurePath: true,
             allowSymlinkCommand: true,
             jsonOnly: true,
           },
         },
       },
-    } as AurotroneConfig,
+    } as MaxConfig,
   };
 }
 
@@ -219,7 +219,7 @@ it.each([
   async ({ mode, fail }) => {
     const targetPath = "plugins.entries.fixture.config.apiKey";
     setSingleSecretTargetDeps({ path: targetPath });
-    vi.stubEnv("AUROTRONE_TEST_PLUGIN_KEY", "fixture-plugin-key");
+    vi.stubEnv("MAX_TEST_PLUGIN_KEY", "fixture-plugin-key");
     const runtime = vi.spyOn(webRuntime, "resolveRuntimeWebTools");
     if (fail) {
       runtime.mockRejectedValueOnce(new Error("fixture web resolution failure"));
@@ -228,7 +228,7 @@ it.each([
       const resolution = resolveCommandSecretRefsViaGateway({
         config: {
           plugins: {
-            entries: { fixture: { config: { apiKey: secretRef("AUROTRONE_TEST_PLUGIN_KEY") } } },
+            entries: { fixture: { config: { apiKey: secretRef("MAX_TEST_PLUGIN_KEY") } } },
           },
         },
         commandName: "fixture command",
@@ -261,7 +261,7 @@ it("skips gateway resolution when all configured target refs are inactive", asyn
   const search = { enabled: false, remote: { apiKey: secretRef("AGENT_MEMORY_API_KEY") } };
   const config = {
     agents: { entries: { main: { memory: { search } } } },
-  } as unknown as AurotroneConfig;
+  } as unknown as MaxConfig;
 
   const result = await resolveCommandSecretRefsViaGateway({
     config,
@@ -328,7 +328,7 @@ it("uses the explicit agent owner during channels resolve secret preflight", asy
     channels: {
       telegram: { botToken: secretRef("TELEGRAM_BOT_TOKEN") },
     },
-  } as unknown as AurotroneConfig;
+  } as unknown as MaxConfig;
   const { collectConfigAssignments } = await vi.importActual<
     typeof import("../secrets/runtime-config-collectors.js")
   >("../secrets/runtime-config-collectors.js");
@@ -380,7 +380,7 @@ it("retries old gateways without allowed paths and still filters scoped results"
           },
         },
       },
-    } as AurotroneConfig,
+    } as MaxConfig,
     commandName: "message",
     targetIds: new Set(["channels.discord.accounts.*.token"]),
     allowedPaths: new Set(["channels.discord.accounts.ops.token"]),
@@ -486,8 +486,8 @@ it.each([true, false])("allows local exec SecretRef fallback: %s", async (allowE
 });
 
 it("skips gateway resolution when gateway credentials would execute exec SecretRefs", async () => {
-  vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", undefined);
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", undefined);
+  vi.stubEnv("MAX_GATEWAY_PASSWORD", undefined);
+  vi.stubEnv("MAX_GATEWAY_TOKEN", undefined);
   vi.stubEnv("TALK_API_KEY", "local-fallback-key");
   const { config: execConfig } = await createExecProviderConfig("gateway/token");
   const result = await resolveTalkProviderApiKey({
@@ -505,7 +505,7 @@ it("skips gateway resolution when gateway credentials would execute exec SecretR
           default: execConfig.secrets!.providers!.default,
         },
       },
-    } as AurotroneConfig,
+    } as MaxConfig,
     commandName: "doctor preview",
     mode: "read_only_status",
     allowLocalExecSecretRefs: false,
@@ -575,7 +575,7 @@ it("honors forced active paths for non-web local fallback targets", async () => 
           },
         },
       },
-    } as unknown as AurotroneConfig,
+    } as unknown as MaxConfig,
     commandName: "infer web search",
     targetIds: new Set(["models.providers.*.apiKey"]),
     allowedPaths: new Set(["models.providers.google.apiKey"]),
@@ -743,7 +743,7 @@ it.each([undefined, true] as const)(
             },
           },
         },
-      } as unknown as AurotroneConfig,
+      } as unknown as MaxConfig,
       commandName: "status",
       mode: "read_only_status",
       targetIds: new Set(["talk.providers.*.apiKey", "models.providers.*.apiKey"]),

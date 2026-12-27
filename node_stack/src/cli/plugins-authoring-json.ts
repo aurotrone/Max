@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { readRegularFileSync } from "@aurotrone/fs-safe/advanced";
+import { readRegularFileSync } from "@max/fs-safe/advanced";
 import { decodeUtf8Input } from "../infra/utf8-input.js";
 import { parseJsonWithJson5Fallback } from "../utils/parse-json-compat.js";
 import { ExpectedCliError } from "./expected-cli-error.js";

@@ -1,9 +1,9 @@
-import { resolveClaudeThinkingProfile } from "aurotrone/plugin-sdk/claude-model-runtime";
+import { resolveClaudeThinkingProfile } from "max/plugin-sdk/claude-model-runtime";
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderThinkingProfile,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { resolveEffortThinkingProfile } from "aurotrone/plugin-sdk/provider-thinking-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { resolveEffortThinkingProfile } from "max/plugin-sdk/provider-thinking-runtime";
 
 const FIXED_REASONING_PROFILE = {
   levels: [{ id: "off", label: "always on" }],

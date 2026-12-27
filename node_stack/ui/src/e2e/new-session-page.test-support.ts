@@ -70,7 +70,7 @@ export const NEW_SESSION_MODEL_CATALOG = [
   thinkingDefault: "medium",
 }));
 
-export const WORKSPACE = "/home/peter/aurotrone";
+export const WORKSPACE = "/home/peter/max";
 
 function workspaceAgents(id: string, name: string) {
   return {
@@ -91,13 +91,13 @@ export const LOCAL_GIT_WORKSPACE_RESPONSES = {
     repositoryStatus: "git",
   },
 };
-export const PICKED = "/home/peter/aurotrone/packages";
+export const PICKED = "/home/peter/max/packages";
 export const SOURCE_REPO = "/tmp/source-repo";
 export const TARGET_REPO = "/tmp/target-repo";
 export const REFRESHED_RESEARCH_WORKSPACE = "/home/peter/research-next";
-export const MOVED_WORKSPACE = "/home/peter/aurotrone-next";
+export const MOVED_WORKSPACE = "/home/peter/max-next";
 
-export const captureUiProofEnabled = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+export const captureUiProofEnabled = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 type NewSessionProofSurface = { surface: Locator; content: readonly Locator[] };
 
@@ -239,7 +239,7 @@ export async function captureEnvironmentMetadataUiProof(
   owner: { readonly artifactDir: string },
   page: Page,
 ) {
-  const proofName = process.env.AUROTRONE_ENVIRONMENT_METADATA_PROOF;
+  const proofName = process.env.MAX_ENVIRONMENT_METADATA_PROOF;
   if (proofName !== "before" && proofName !== "after") {
     return;
   }

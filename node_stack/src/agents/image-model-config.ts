@@ -1,12 +1,12 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { AgentToolModelConfig } from "../config/types.agents-shared.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 type ImageModelConfig = Exclude<AgentToolModelConfig, string>;
 
 function resolveProviderlessConfiguredImageModelRef(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   ref: string;
 }): string {
   const ref = params.ref.trim();
@@ -58,7 +58,7 @@ function resolveProviderlessConfiguredImageModelRef(params: {
 }
 
 export function resolveConfiguredImageModelRefs(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   imageModelConfig: ImageModelConfig;
 }): ImageModelConfig {
   const primary = params.imageModelConfig.primary?.trim();

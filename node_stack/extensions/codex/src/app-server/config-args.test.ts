@@ -5,11 +5,11 @@ describe("Codex app-server arguments", () => {
   it.each([
     {
       source: "config",
-      raw: String.raw`app-server -c log_dir=/tmp/aurotrone\logs --listen stdio://`,
+      raw: String.raw`app-server -c log_dir=/tmp/max\logs --listen stdio://`,
       expected: [
         "app-server",
         "-c",
-        String.raw`log_dir=/tmp/aurotrone\logs`,
+        String.raw`log_dir=/tmp/max\logs`,
         "--listen",
         "stdio://",
       ],
@@ -24,7 +24,7 @@ describe("Codex app-server arguments", () => {
       pluginConfig: {
         appServer: { mode: "yolo", ...(source === "config" ? { args: raw } : {}) },
       },
-      env: source === "env" ? { AUROTRONE_CODEX_APP_SERVER_ARGS: raw } : {},
+      env: source === "env" ? { MAX_CODEX_APP_SERVER_ARGS: raw } : {},
       requirementsToml: null,
       codexConfigToml: null,
     });
@@ -42,12 +42,12 @@ it("preserves literal array values and existing whitespace normalization", () =>
           "-c",
           'model="gpt-5.6-luna"',
           "-c",
-          String.raw`log_dir=/tmp/aurotrone\logs`,
+          String.raw`log_dir=/tmp/max\logs`,
           "",
         ],
       },
     },
-    env: { AUROTRONE_CODEX_APP_SERVER_ARGS: "ignored" },
+    env: { MAX_CODEX_APP_SERVER_ARGS: "ignored" },
     requirementsToml: null,
     codexConfigToml: null,
   });
@@ -56,6 +56,6 @@ it("preserves literal array values and existing whitespace normalization", () =>
     "-c",
     'model="gpt-5.6-luna"',
     "-c",
-    String.raw`log_dir=/tmp/aurotrone\logs`,
+    String.raw`log_dir=/tmp/max\logs`,
   ]);
 });

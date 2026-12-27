@@ -21,7 +21,7 @@ const LONG_LANE_ORDER = [
   "update-first-hop-compat",
   "update-restart-auth",
   "plugin-update",
-  "acpx-aurotrone-tools-bridge",
+  "acpx-max-tools-bridge",
   "legacy-operator-state",
   "root-managed-vps-upgrade",
 ];
@@ -39,7 +39,7 @@ function splitTokens(raw) {
 function sanitizeLabel(value) {
   return (
     String(value)
-      .replace(/^aurotrone@/u, "")
+      .replace(/^max@/u, "")
       .replace(/[^A-Za-z0-9._-]+/g, "-")
       .replace(/^-+|-+$/g, "") || "targeted"
   );
@@ -89,11 +89,11 @@ export function planTargetedDockerLaneGroups({
   const hasExpandedSurvivorScenarios = splitTokens(upgradeSurvivorScenarios).length > 0;
   if (
     hasExpandedSurvivorScenarios &&
-    baselineSpecs.every((baseline) => parseReleaseVersion(baseline.replace(/^aurotrone@/u, "")))
+    baselineSpecs.every((baseline) => parseReleaseVersion(baseline.replace(/^max@/u, "")))
   ) {
     baselineSpecs.sort(
       (left, right) =>
-        compareReleaseVersions(right.replace(/^aurotrone@/u, ""), left.replace(/^aurotrone@/u, "")) ??
+        compareReleaseVersions(right.replace(/^max@/u, ""), left.replace(/^max@/u, "")) ??
         0,
     );
   }
@@ -109,7 +109,7 @@ export function planTargetedDockerLaneGroups({
     upgradeSurvivorBaselineScope === "legacy-operator-state" &&
     selectedLanes.some((lane) => BASELINE_SHARDED_LANES.has(lane))
   ) {
-    if (!predecessor || !/^aurotrone@\d{4}\.\d+\.\d+(?:-\d+)?$/u.test(predecessor)) {
+    if (!predecessor || !/^max@\d{4}\.\d+\.\d+(?:-\d+)?$/u.test(predecessor)) {
       throw new Error("Supported-line pairing requires an exact published predecessor.");
     }
     if (baselineSpecs.length === 0) {
@@ -257,7 +257,7 @@ export function planTargetedDockerLaneGroups({
             ? "update-first-hop-compat"
             : lane;
           const index =
-            family === "acpx-aurotrone-tools-bridge" && capacity !== 64
+            family === "acpx-max-tools-bridge" && capacity !== 64
               ? -1
               : LONG_LANE_ORDER.indexOf(family);
           return index < 0 ? LONG_LANE_ORDER.length : index;
@@ -302,10 +302,10 @@ if (isMain) {
     groupSize: process.env.GROUP_SIZE,
     maxParallel: process.env.MAX_PARALLEL,
     lanes: process.env.LANES,
-    upgradeSurvivorBaseline: process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC,
-    upgradeSurvivorBaselineScope: process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SCOPE,
-    upgradeSurvivorBaselines: process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS,
-    upgradeSurvivorScenarios: process.env.AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS,
+    upgradeSurvivorBaseline: process.env.MAX_UPGRADE_SURVIVOR_BASELINE_SPEC,
+    upgradeSurvivorBaselineScope: process.env.MAX_UPGRADE_SURVIVOR_BASELINE_SCOPE,
+    upgradeSurvivorBaselines: process.env.MAX_UPGRADE_SURVIVOR_BASELINE_SPECS,
+    upgradeSurvivorScenarios: process.env.MAX_UPGRADE_SURVIVOR_SCENARIOS,
   };
   let groups = planTargetedDockerLaneGroups(options);
   if (process.argv.length > 2) {

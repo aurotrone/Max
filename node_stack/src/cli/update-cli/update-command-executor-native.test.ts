@@ -132,16 +132,16 @@ it
   async (fault, { onTestFailed, signal }) => {
     const { root, control } = fixture();
     const target = fs.realpathSync(process.cwd());
-    const config = path.join(root, "aurotrone.json");
-    const label = `ai.aurotrone.proof.${randomUUID()}`;
+    const config = path.join(root, "max.json");
+    const label = `ai.max.proof.${randomUUID()}`;
     const plist = path.join(root, "Library", "LaunchAgents", `${label}.plist`);
     const childEnv: NodeJS.ProcessEnv = {
       ...process.env,
       HOME: root,
       USERPROFILE: root,
-      AUROTRONE_HOME: root,
-      AUROTRONE_STATE_DIR: root,
-      AUROTRONE_CONFIG_PATH: config,
+      MAX_HOME: root,
+      MAX_STATE_DIR: root,
+      MAX_CONFIG_PATH: config,
     };
     const effect = path.join(root, "native-effect");
     const before = {
@@ -181,13 +181,13 @@ it
         try{await fn();results[name]="ok";}catch(e){results[name]=e.message;}
         phase(name,"end");
       };
-      const io=createConfigIO({configPath:root+"/aurotrone.json",env:{...process.env,AUROTRONE_STATE_DIR:root,AUROTRONE_CONFIG_PATH:root+"/aurotrone.json"},observe:false,shellEnvFallback:"defer"});
+      const io=createConfigIO({configPath:root+"/max.json",env:{...process.env,MAX_STATE_DIR:root,MAX_CONFIG_PATH:root+"/max.json"},observe:false,shellEnvFallback:"defer"});
       await attempt("config",()=>io.writeConfigFile({gateway:{mode:"local",port:18789,auth:{mode:"token",token:"disposable-proof-token"}}},{observe:false,beforeCommit:async()=>{
         if(fault==="config-precommit-replaced"){fs.writeFileSync(root+"/precommit","ready");sendReceipt(root+"/precommit","ready");await wait("publish");}
         assertGatewayServiceUpdateCurrent();
       }}));
       await attempt("native",async()=>{const r=await execFileUtf8(process.execPath,["-e",${JSON.stringify(`require("node:fs").writeFileSync(${JSON.stringify(effect)},"owned")`)}]);if(r.code!==0)throw new Error(r.stderr);});
-      await attempt("definition",()=>writeLaunchAgentPlist({env:{HOME:root,AUROTRONE_STATE_DIR:root,AUROTRONE_LAUNCHD_LABEL:${JSON.stringify(label)}},stdout:process.stdout,programArguments:[process.execPath,"next-definition"]}));
+      await attempt("definition",()=>writeLaunchAgentPlist({env:{HOME:root,MAX_STATE_DIR:root,MAX_LAUNCHD_LABEL:${JSON.stringify(label)}},stdout:process.stdout,programArguments:[process.execPath,"next-definition"]}));
       fs.writeFileSync(root+"/done.tmp",JSON.stringify(results));
       fs.renameSync(root+"/done.tmp",root+"/done");
       sendReceipt(root+"/done","ready");
@@ -281,7 +281,7 @@ it
       const grant = JSON.parse(fs.readFileSync(file("binding"), "utf8"));
       expect(grant.originalParent.key).toBe(root);
       expect(grant.parent.key).toBe(target);
-      expect(grant.spawner.key.startsWith(root + "/.aurotrone-update-child-")).toBe(true);
+      expect(grant.spawner.key.startsWith(root + "/.max-update-child-")).toBe(true);
       const revoke = (key: string) => {
         using db = new DatabaseSync(path.join(control, "managed-update-handoffs.sqlite"));
         db.prepare("UPDATE managed_update_handoffs SET owner = ? WHERE install_root = ?").run(

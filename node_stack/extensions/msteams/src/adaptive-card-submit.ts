@@ -1,9 +1,9 @@
-import { agentControlText } from "aurotrone/plugin-sdk/interactive-runtime";
+import { agentControlText } from "max/plugin-sdk/interactive-runtime";
 import {
   isRecord,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 function extractAdaptiveCardSubmittedData(value: unknown): unknown {
   if (!isRecord(value)) {

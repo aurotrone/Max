@@ -1,9 +1,9 @@
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalString,
   readNonBlankString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type {
   PluginApprovalPresentationScope,
   StreamApprovalProposal,
@@ -271,7 +271,7 @@ export function parseApprovalResolvedEvent(event: string, payload: unknown): { i
   if (
     (event !== "exec.approval.resolved" &&
       event !== "plugin.approval.resolved" &&
-      event !== "aurotrone.approval.resolved") ||
+      event !== "max.approval.resolved") ||
     !isRecord(payload)
   ) {
     return null;
@@ -289,7 +289,7 @@ export function parseApprovalRequestedEvent(
       ? "exec"
       : event === "plugin.approval.requested"
         ? "plugin"
-        : event === "aurotrone.approval.requested"
+        : event === "max.approval.requested"
           ? "system-agent"
           : undefined;
   return kind ? parseApprovalRequested(kind, payload) : null;
@@ -314,7 +314,7 @@ export async function loadSystemAgentApprovalEvidence(
   id: string,
   proposalHash: string,
 ): Promise<string | null> {
-  const pending = await client.request("aurotrone.approval.list", {});
+  const pending = await client.request("max.approval.list", {});
   if (!Array.isArray(pending)) {
     return null;
   }
@@ -452,7 +452,7 @@ export async function refreshPendingApprovalQueue(
     const [execResult, pluginResult, systemAgentResult] = await Promise.allSettled([
       client.request("exec.approval.list", {}),
       client.request("plugin.approval.list", {}),
-      client.request("aurotrone.approval.list", {}),
+      client.request("max.approval.list", {}),
     ]);
     const refreshedApprovals = [
       ...readRefreshedApprovals(execResult, "exec", state.execApprovalQueue),

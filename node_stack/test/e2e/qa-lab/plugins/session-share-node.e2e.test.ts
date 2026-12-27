@@ -1,6 +1,6 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import * as transcriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
+import * as transcriptRuntime from "max/plugin-sdk/session-transcript-runtime";
 import { expect, it, vi } from "vitest";
 import sessionSharePlugin from "../../../../extensions/session-share/index.js";
 import type {
@@ -18,7 +18,7 @@ import { createDeferredCore } from "../../../../src/shared/deferred.js";
 import { ensureProfileForEmail } from "../../../../src/state/user-profiles.js";
 import { withNodeGateway } from "./node-gateway-fixture.js";
 
-const COMMANDS = ["aurotrone.sessions.list.v1", "aurotrone.sessions.read.v1"];
+const COMMANDS = ["max.sessions.list.v1", "max.sessions.read.v1"];
 
 it(
   "publishes source-selected sessions through a paired node and rechecks transcript disclosure",
@@ -30,7 +30,7 @@ it(
         receiver: "child",
         plugin: sessionSharePlugin,
         platform: process.platform,
-        caps: ["aurotrone-sessions"],
+        caps: ["max-sessions"],
         commands: COMMANDS,
         config: () => ({
           gateway: { nodes: { commands: { allow: COMMANDS } } },
@@ -75,9 +75,9 @@ it(
             async () => {
               const result = await operator.request<SessionsCatalogListResult>(
                 "sessions.catalog.list",
-                { catalogId: "aurotrone", hostIds: [hostId], limitPerHost: 100 },
+                { catalogId: "max", hostIds: [hostId], limitPerHost: 100 },
               );
-              const catalog = result.catalogs.find(({ id }) => id === "aurotrone");
+              const catalog = result.catalogs.find(({ id }) => id === "max");
               const context = JSON.stringify({ catalog, invocations });
               expect(catalog, context).toBeDefined();
               expect(catalog?.error, context).toBeUndefined();
@@ -92,7 +92,7 @@ it(
           );
         const read = (name: string) =>
           operator.request<SessionsCatalogReadResult>("sessions.catalog.read", {
-            catalogId: "aurotrone",
+            catalogId: "max",
             hostId,
             threadId: scope(name).sessionKey,
           });
@@ -100,7 +100,7 @@ it(
         try {
           await write("group-only", {}, "Existing group-only transcript");
           const legacy = await list();
-          expect(legacy.catalogs.find(({ id }) => id === "aurotrone")?.hosts).toMatchObject([
+          expect(legacy.catalogs.find(({ id }) => id === "max")?.hosts).toMatchObject([
             { hostId, sessions: [{ threadId: scope("group-only").sessionKey }] },
           ]);
           expect((await read("group-only")).items).toMatchObject([
@@ -134,7 +134,7 @@ it(
 
           const filtered = await list();
           const host = filtered.catalogs
-            .find(({ id }) => id === "aurotrone")
+            .find(({ id }) => id === "max")
             ?.hosts.find((candidate) => candidate.hostId === hostId);
           expect(host?.error).toBeUndefined();
           expect(host?.sessions.map(({ threadId }) => threadId).toSorted()).toEqual([

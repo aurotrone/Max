@@ -17,7 +17,7 @@ const loadPluginManifestRegistryCore = vi.hoisted(() => vi.fn());
 const loadBundledPluginManifestRegistry = vi.hoisted(() => vi.fn());
 const tryLoadActivatedBundledPluginPublicSurfaceModuleSync = vi.hoisted(() => vi.fn());
 const loadBundledPluginPublicSurfaceModuleSync = vi.hoisted(() => vi.fn());
-const resolveAurotronePackageRootSync = vi.hoisted(() => vi.fn());
+const resolveMaxPackageRootSync = vi.hoisted(() => vi.fn());
 
 // mock-isolation: Exercise discovery with synthetic bundled manifests, not installed plugins.
 vi.mock("../plugins/manifest-registry-build.js", () => ({ loadBundledPluginManifestRegistry }));
@@ -30,8 +30,8 @@ vi.mock("./facade-runtime.js", () => ({
 }));
 
 // mock-isolation: Resolve only the temporary package roots created by this fixture.
-vi.mock("../infra/aurotrone-root.js", () => ({
-  resolveAurotronePackageRootSync,
+vi.mock("../infra/max-root.js", () => ({
+  resolveMaxPackageRootSync,
 }));
 
 beforeAll(() => {
@@ -45,9 +45,9 @@ beforeEach(async () => {
   loadBundledPluginManifestRegistry.mockReset().mockReturnValue(registry([]));
   tryLoadActivatedBundledPluginPublicSurfaceModuleSync.mockReset();
   loadBundledPluginPublicSurfaceModuleSync.mockReset();
-  resolveAurotronePackageRootSync.mockReset().mockReturnValue(null);
-  vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", undefined);
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", undefined);
+  resolveMaxPackageRootSync.mockReset().mockReturnValue(null);
+  vi.stubEnv("MAX_ENABLE_PRIVATE_QA_CLI", undefined);
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", undefined);
   runner = await import("./qa-runner-runtime.js");
   module = await import("./qa-runtime.js");
 });
@@ -84,7 +84,7 @@ const registerCli = (
   module
     .createLiveTransportQaCliRegistration({ ...registrationOptions(run), ...overrides })
     .register(qa);
-  return (args: string[] = []) => qa.parseAsync(["node", "aurotrone", "telegram", ...args]);
+  return (args: string[] = []) => qa.parseAsync(["node", "max", "telegram", ...args]);
 };
 
 function registrationOptions(
@@ -413,8 +413,8 @@ function contribution(entry?: ReturnType<typeof registration>) {
 
 function privateEnv(sourceRoot: string) {
   return expect.objectContaining({
-    AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1",
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(sourceRoot, "extensions"),
+    MAX_ENABLE_PRIVATE_QA_CLI: "1",
+    MAX_BUNDLED_PLUGINS_DIR: path.join(sourceRoot, "extensions"),
   });
 }
 
@@ -425,8 +425,8 @@ function makePrivateQaSourceRoot(prefix: string) {
     fs.mkdirSync(path.join(root, dir));
   }
   fs.writeFileSync(path.join(root, ".git"), "gitdir: /tmp/mock\n");
-  vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", "1");
-  resolveAurotronePackageRootSync.mockReturnValue(root);
+  vi.stubEnv("MAX_ENABLE_PRIVATE_QA_CLI", "1");
+  resolveMaxPackageRootSync.mockReturnValue(root);
   return root;
 }
 
@@ -439,7 +439,7 @@ describe("QA runner discovery", () => {
     expectSurface("qa-lab", "runtime-api.js", sourceRoot);
   });
   it("loads bundled plugin test APIs with the private QA source tree override", async () => {
-    const sourceRoot = makePrivateQaSourceRoot("aurotrone-qa-test-api-root-");
+    const sourceRoot = makePrivateQaSourceRoot("max-qa-test-api-root-");
 
     const testApi = { marker: "matrix-test-api" };
     surface(testApi);
@@ -495,7 +495,7 @@ describe("QA runner discovery", () => {
   });
 
   it("prefers the source bundled tree for private qa discovery in repo checkouts", async () => {
-    const sourceRoot = makePrivateQaSourceRoot("aurotrone-qa-runner-root-");
+    const sourceRoot = makePrivateQaSourceRoot("max-qa-runner-root-");
 
     const entry = registration();
     loadBundledPluginManifestRegistry.mockReturnValue(
@@ -534,7 +534,7 @@ describe("QA runner discovery", () => {
     });
 
     expect(listContributions).toThrow(
-      'QA runner plugin "qa-example" exported "extra" from its QA runner surface but did not declare it in aurotrone.plugin.json',
+      'QA runner plugin "qa-example" exported "extra" from its QA runner surface but did not declare it in max.plugin.json',
     );
   });
 });

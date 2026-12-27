@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it as baseIt, vi } from "vitest";
 import "./agent-command.test-mocks.js";
 import "./agent-command-attempt.test-mocks.js";
@@ -51,7 +51,7 @@ import {
 } from "../config/sessions/session-sharing-store.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getBootEchoContextForSession } from "../gateway/boot-echo-guard.js";
 import { runBootOnce } from "../gateway/boot.js";
 import { emitAgentEvent, onAgentEvent, resetAgentEventsForTest } from "../infra/agent-events.js";
@@ -138,7 +138,7 @@ vi.mock("../auto-reply/reply/session-stable-reply-mode.js", () => ({
 
 vi.mock("../agents/harness/selection.js", () => ({
   resolveAvailableAgentHarnessPolicy: vi.fn(() => ({
-    runtime: "aurotrone",
+    runtime: "max",
     runtimeSource: "implicit",
   })),
 }));
@@ -148,7 +148,7 @@ vi.mock("../agents/harness/hook-helpers.js", () => ({
   runAgentHarnessBeforeMessageWriteHook: ({ message }: { message: unknown }) => message,
 }));
 
-const fixtureRuntime = vi.hoisted(() => vi.fn(() => "aurotrone"));
+const fixtureRuntime = vi.hoisted(() => vi.fn(() => "max"));
 vi.mock("../agents/harness/availability.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../agents/harness/availability.js")>()),
   resolveAvailableAgentHarnessPolicy: () => ({ runtime: fixtureRuntime(), runtimeSource: "model" }),
@@ -221,7 +221,7 @@ vi.mock("../agents/command/delivery.runtime.js", () => ({
 
 const attemptExecutionMocks = getAgentAttemptExecutionMocks();
 
-const it = baseIt.extend<{ home: string; store: string; cfg: AurotroneConfig }>({
+const it = baseIt.extend<{ home: string; store: string; cfg: MaxConfig }>({
   home: async ({ task: _task }, use) => {
     await withTempHome(use);
   },
@@ -269,8 +269,8 @@ function git(cwd: string, ...args: string[]) {
 function mockConfig(
   home: string,
   storePath: string,
-  agentOverrides?: Partial<NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>>,
-  agentEntries?: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>,
+  agentOverrides?: Partial<NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>>,
+  agentEntries?: NonNullable<NonNullable<MaxConfig["agents"]>["entries"]>,
 ) {
   const cfg = {
     meta: { migrations: { modelPolicyAllowlist: true } },
@@ -278,7 +278,7 @@ function mockConfig(
       defaults: {
         model: { primary: "anthropic/claude-opus-4-6" },
         models: { "anthropic/claude-opus-4-6": {} },
-        workspace: path.join(home, "aurotrone"),
+        workspace: path.join(home, "max"),
         ...agentOverrides,
       },
       entries: agentEntries,
@@ -286,14 +286,14 @@ function mockConfig(
     },
     session: { store: storePath, mainKey: "main" },
     channels: { telegram: undefined },
-  } as AurotroneConfig;
+  } as MaxConfig;
   configIoMocks.loadConfig.mockReturnValue(cfg);
   return cfg;
 }
 
 function mockUserInvocableSkills(home: string, names: string[]) {
   const entries = names.map((name) => {
-    const baseDir = path.join(home, "aurotrone", "skills", name);
+    const baseDir = path.join(home, "max", "skills", name);
     const filePath = path.join(baseDir, "SKILL.md");
     return {
       skill: {
@@ -301,10 +301,10 @@ function mockUserInvocableSkills(home: string, names: string[]) {
         description: `${name} instructions`,
         filePath,
         baseDir,
-        source: "aurotrone-workspace",
+        source: "max-workspace",
         sourceInfo: {
           path: filePath,
-          source: "aurotrone-workspace",
+          source: "max-workspace",
           scope: "project",
           origin: "top-level",
         },
@@ -406,16 +406,16 @@ beforeEach(() => {
   vi.mocked(loadManifestModelCatalog).mockReturnValue([]);
   vi.mocked(loadProviderScopedThinkingCatalog).mockResolvedValue([]);
   vi.mocked(readPreparedModelCatalog).mockResolvedValue([]);
-  vi.mocked(resolveEffectiveAgentRuntime).mockReturnValue("aurotrone");
+  vi.mocked(resolveEffectiveAgentRuntime).mockReturnValue("max");
   vi.mocked(modelSelectionModule.isCliProvider).mockImplementation(() => false);
   configIoMocks.readConfigFileSnapshotForWrite.mockResolvedValue({
-    snapshot: { valid: false, resolved: {} as AurotroneConfig },
+    snapshot: { valid: false, resolved: {} as MaxConfig },
     writeOptions: {},
   });
 });
 
 describe("agentCommand", () => {
-  it.for(["aurotrone", "cli", "internal", "queued"] as const)(
+  it.for(["max", "cli", "internal", "queued"] as const)(
     "meters an existing Goal for a visible direct %s command",
     async (kind, { store, cfg: _cfg }) => {
       await useRealCommandSessionPersistence();
@@ -448,7 +448,7 @@ describe("agentCommand", () => {
           ...result.meta,
           agentMeta: {
             ...result.meta.agentMeta,
-            agentHarnessId: kind === "cli" ? undefined : "aurotrone",
+            agentHarnessId: kind === "cli" ? undefined : "max",
             usage: { input: kind === "cli" ? 2 : 40, output: 5 },
             ...(kind === "cli" ? { diagnosticUsage: { input: 40, output: 5 } } : {}),
           },
@@ -574,7 +574,7 @@ describe("agentCommand", () => {
     "runs BOOT.md with an existing SQLite boot session and cleans up after failure=%s",
     async (fail, { home, store: storePath }) => {
       const cfg = mockConfig(home, storePath, undefined, { main: {} });
-      const workspaceDir = path.join(home, "aurotrone");
+      const workspaceDir = path.join(home, "max");
       fs.mkdirSync(workspaceDir, { recursive: true });
       fs.writeFileSync(path.join(workspaceDir, "BOOT.md"), "Check status.");
       const priorScope = { storePath, sessionKey: "agent:main:boot", sessionId: "previous-boot" };
@@ -834,7 +834,7 @@ describe("agentCommand", () => {
     "seeds only the configured workspace when a project run is spawned by %s",
     async (spawnedBy, { home }) => {
       const project = path.join(home, "project");
-      const workspace = path.join(home, "aurotrone");
+      const workspace = path.join(home, "max");
       fs.mkdirSync(project);
       fs.writeFileSync(path.join(project, "AGENTS.md"), "# Project instructions\n");
       mockConfig(home, path.join(home, "sessions.json"));
@@ -868,7 +868,7 @@ describe("agentCommand", () => {
     store,
   }) => {
     const repository = path.join(home, "repository");
-    const configuredWorkspace = path.join(repository, ".aurotrone", "workspace");
+    const configuredWorkspace = path.join(repository, ".max", "workspace");
     fs.mkdirSync(repository, { recursive: true });
     git(repository, "init", "-b", "main");
     fs.writeFileSync(path.join(repository, "README.md"), "base\n");
@@ -903,7 +903,7 @@ describe("agentCommand", () => {
   registerAgentManagedWorktreeTests({ withTempHome, mockConfig, runIngress, seedSession });
 
   it("renders a Claude bundle command template on Gateway ingress", async ({ home, cfg }) => {
-    const pluginRoot = path.join(home, "aurotrone", ".aurotrone", "extensions", "test-bundle");
+    const pluginRoot = path.join(home, "max", ".max", "extensions", "test-bundle");
     fs.mkdirSync(path.join(pluginRoot, ".claude-plugin"), { recursive: true });
     fs.mkdirSync(path.join(pluginRoot, "commands"), { recursive: true });
     fs.writeFileSync(path.join(pluginRoot, ".claude-plugin/plugin.json"), '{"name":"test-bundle"}');
@@ -1130,7 +1130,7 @@ describe("agentCommand", () => {
           sessionId,
           ...(archived && { archivedAt: Date.now() }),
         });
-        return { dir: params?.dir ?? "/tmp/aurotrone-workspace" };
+        return { dir: params?.dir ?? "/tmp/max-workspace" };
       });
       const command = runIngress({
         message: archived ? "blocked after preparation" : "run after restore",
@@ -1316,7 +1316,7 @@ describe("agentCommand", () => {
     });
 
     await runCommand({
-      message: "Reply with exactly AUROTRONE-MODEL-OK",
+      message: "Reply with exactly MAX-MODEL-OK",
       sessionKey,
       model: "openrouter/auto",
       modelRun: true,
@@ -1327,7 +1327,7 @@ describe("agentCommand", () => {
     expect(getLastEmbeddedCall()).toMatchObject({
       provider: "openrouter",
       model: "openrouter/auto",
-      prompt: "Reply with exactly AUROTRONE-MODEL-OK",
+      prompt: "Reply with exactly MAX-MODEL-OK",
       modelRun: true,
       promptMode: "none",
       disableTools: true,
@@ -1614,7 +1614,7 @@ describe("agentCommand", () => {
     home,
     store,
   }) => {
-    const sessionKey = "agent:main:aurotrone-weixin:direct:o9cq802hhmfc@im.wechat";
+    const sessionKey = "agent:main:max-weixin:direct:o9cq802hhmfc@im.wechat";
     await seedSession(store, sessionKey, { sessionId: "wechat-session" });
     mockConfig(home, store, undefined, { main: {}, work: {} });
 
@@ -1628,7 +1628,7 @@ describe("agentCommand", () => {
     home,
     store,
   }) => {
-    const sessionKey = "agent:main:aurotrone-weixin:direct:o9cq802hhmfc@im.wechat";
+    const sessionKey = "agent:main:max-weixin:direct:o9cq802hhmfc@im.wechat";
     await seedSession(store, sessionKey, {
       sessionId: "wechat-session",
       delivery: normalizeSessionDeliveryState({

@@ -7,10 +7,10 @@ import type { GatewayScheduler, GatewaySchedulerScope } from "../../infra/gatewa
 import { LEGACY_IMPLICIT_AGENT_ID } from "../../routing/session-key.js";
 import type { ReplyOperationObservation } from "../../sessions/reply-operation-state.js";
 import {
-  captureAurotroneStateReadContext,
-  captureAurotroneStateWorkerContext,
-} from "../../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+  captureMaxStateReadContext,
+  captureMaxStateWorkerContext,
+} from "../../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
 import type { CronAgentAvailability } from "../agent-availability.js";
 import type { CronJobConfigRevisionResult } from "../config-revision.js";
@@ -160,9 +160,9 @@ export type CronServiceDeps = {
     sessionKey?: string;
     agentId?: string;
   }) => DeliveryContext | undefined | Promise<DeliveryContext | undefined>;
-  resumeAurotroneIdSuspension?: () => Promise<void>;
-  retiringAurotroneIdLineage?: () =>
-    | import("./aurotrone-id-impact.js").AurotroneIdScheduleLineage
+  resumeMaxIdSuspension?: () => Promise<void>;
+  retiringMaxIdLineage?: () =>
+    | import("./max-id-impact.js").MaxIdScheduleLineage
     | undefined;
   runSchedulerOwned?: <T>(run: () => Promise<T>) => Promise<T>;
   enqueueSessionEvent?: (
@@ -404,7 +404,7 @@ export type CronServiceState = {
 };
 
 export const CRON_HOST_EXECUTION_DISABLED_MESSAGE =
-  "Automation jobs that execute on the Gateway host are disabled by AUROTRONE_DISABLE_CRON_HOST_EXECUTION; contact the Gateway deployment administrator to enable them.";
+  "Automation jobs that execute on the Gateway host are disabled by MAX_DISABLE_CRON_HOST_EXECUTION; contact the Gateway deployment administrator to enable them.";
 
 export function describeCronHostExecutionRestriction(
   job: CronStoredJob,
@@ -467,19 +467,19 @@ export function createCronServiceState(deps: CronServiceDeps): CronServiceState 
 const preparedStoreSelections = new WeakMap<
   CronServiceState,
   {
-    admission: ReturnType<typeof captureAurotroneStateWorkerContext>["admission"];
+    admission: ReturnType<typeof captureMaxStateWorkerContext>["admission"];
     promise: Promise<void>;
     ready: boolean;
   }
 >();
 
 export function prepareCronServiceStore(state: CronServiceState): Promise<void> | undefined {
-  const { admission } = captureAurotroneStateReadContext();
+  const { admission } = captureMaxStateReadContext();
   const previous = preparedStoreSelections.get(state);
   if (previous?.admission === admission) {
     return previous.ready ? undefined : previous.promise;
   }
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   if (previous) {
     state.store = null;
     state.jobConfigRevisions = new Map();
@@ -489,7 +489,7 @@ export function prepareCronServiceStore(state: CronServiceState): Promise<void> 
   const promise = (async () => {
     const env = state.deps.env;
     if (cronStoreKey(state.deps.storePath) === resolveDefaultCronStorePath(env)) {
-      await runAurotroneStateWorkerOperation(context, async () => {});
+      await runMaxStateWorkerOperation(context, async () => {});
     }
     state.deps.storeKey = await resolveCronStoreKeyAsync(state.deps.storePath, env, context);
   })();
@@ -660,7 +660,7 @@ export type CronUpdateOptions = Pick<
   offerOwnerProfileId?: string | null;
   expectedOfferedOwner?: string;
   requireOwnerReauthorization?: true;
-  reauthorizeAurotroneId?: true;
+  reauthorizeMaxId?: true;
   operatorSourceCaptured?: true;
   editorProfileId?: string;
   adoptPersonalOwner?: CronStoredJob["owner"];

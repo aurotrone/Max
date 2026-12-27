@@ -1,13 +1,13 @@
 import { ChannelType } from "discord-api-types/v10";
-import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { sendDurableMessageBatch } from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import {
   createEmptyPluginRegistry,
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import * as threadBindings from "./monitor/thread-bindings.js";
 import { createDiscordLoopbackRest } from "./send.test-harness.js";
@@ -23,7 +23,7 @@ beforeAll(async () => {
   ({ sendMessageDiscord } = await import("./send.js"));
 });
 
-function lineLimitConfig(root: number, account?: number): AurotroneConfig {
+function lineLimitConfig(root: number, account?: number): MaxConfig {
   const work = {
     token: "fixture-token",
     ...(account === undefined ? {} : { maxLinesPerMessage: account }),
@@ -34,7 +34,7 @@ function lineLimitConfig(root: number, account?: number): AurotroneConfig {
 type PostedMessage = { content?: string; message_reference?: { message_id?: string } };
 
 async function runDurableLineLimitScenario(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string;
   structured?: boolean;
   webhook?: boolean;

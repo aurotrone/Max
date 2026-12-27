@@ -2,7 +2,7 @@ import type {
   ApprovalScope,
   PluginApprovalRequest,
   PluginApprovalRequestPayload,
-} from "aurotrone/plugin-sdk/approval-runtime";
+} from "max/plugin-sdk/approval-runtime";
 import { expectTypeOf, it } from "vitest";
 
 type PublishedScopeKind = "message-send" | "payment" | "external-post" | "standing-grant";

@@ -51,7 +51,7 @@ const RULES: Rule[] = [
   },
   {
     label: "deprecated group access compatibility module",
-    pattern: /from\s+["']aurotrone\/plugin-sdk\/group-access["']/u,
+    pattern: /from\s+["']max\/plugin-sdk\/group-access["']/u,
   },
   {
     label: "deprecated command authorization helper",
@@ -59,7 +59,7 @@ const RULES: Rule[] = [
   },
   {
     label: "deprecated command auth SDK facade",
-    pattern: /from\s+["']aurotrone\/plugin-sdk\/command-auth["']/u,
+    pattern: /from\s+["']max\/plugin-sdk\/command-auth["']/u,
   },
 ];
 

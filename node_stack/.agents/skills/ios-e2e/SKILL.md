@@ -10,7 +10,7 @@ Work from the checkout root. A local `.mobilebuildmcp/config.yaml` ([Setup](#set
 Two values recur:
 
 - `$sim`: the simulator UDID (`pnpm ios:sim:pair` prints one). Pass `--simulator-id "$sim"` to every `mobilebuildmcp` call; without it the config default targets the simulator named `iPhone 17`.
-- `$bundle`: the bundle ID, which depends on the signing team. Read it from the build: `bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' apps/ios/build/DerivedData/Build/Products/Debug-iphonesimulator/Aurotrone.app/Info.plist)`.
+- `$bundle`: the bundle ID, which depends on the signing team. Read it from the build: `bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' apps/ios/build/DerivedData/Build/Products/Debug-iphonesimulator/Max.app/Info.plist)`.
 
 ## Build and run
 
@@ -18,13 +18,13 @@ Two values recur:
 2. Install and launch with `simctl`, which takes launch arguments (`pnpm ios:run` takes none):
 
    ```sh
-   xcrun simctl install "$sim" apps/ios/build/DerivedData/Build/Products/Debug-iphonesimulator/Aurotrone.app
-   xcrun simctl launch --terminate-running-process "$sim" "$bundle" --aurotrone-reset-onboarding
+   xcrun simctl install "$sim" apps/ios/build/DerivedData/Build/Products/Debug-iphonesimulator/Max.app
+   xcrun simctl launch --terminate-running-process "$sim" "$bundle" --max-reset-onboarding
    ```
 
    `mobilebuildmcp simulator build-and-run` and `launch-app` attach a log capture that never exits.
 
-3. Debug launch arguments: `grep -rhoE '"--aurotrone-[a-z-]+"' apps/ios/Sources | sort -u`. `--aurotrone-screenshot-mode` plus an `--aurotrone-*-fixture` flag shows a fixture screen without a Gateway; `-AppleLanguages "(de)" -AppleLocale de_DE` runs another language. The Debug URL scheme is `aurotrone-debug://`.
+3. Debug launch arguments: `grep -rhoE '"--max-[a-z-]+"' apps/ios/Sources | sort -u`. `--max-screenshot-mode` plus an `--max-*-fixture` flag shows a fixture screen without a Gateway; `-AppleLanguages "(de)" -AppleLocale de_DE` runs another language. The Debug URL scheme is `max-debug://`.
 
 ## Drive the UI
 
@@ -37,7 +37,7 @@ Gotchas:
 
 - Onboarding and sheets also list the screens behind them; match by label or id and take the last match.
 - On iPhone the sidebar overlays the content: tap `RootTabs.Sidebar.Show` before its rows.
-- `xcrun simctl openurl` queues a system "Open in Aurotrone?" alert per call; tap `Open` or `Cancel` for each.
+- `xcrun simctl openurl` queues a system "Open in Max?" alert per call; tap `Open` or `Cancel` for each.
 - System UI outside the app's process (photo picker, share sheet) is missing from snapshots. Tap it by coordinates with the AXe binary bundled in MobileBuildMCP: `"$(brew --prefix mobilebuildmcp)/libexec/bundled/axe" tap -x <x> -y <y> --udid "$sim"`. Coordinates are points: screenshot pixels × screen width in points ÷ screenshot width.
 
 ## Logs and crashes
@@ -45,10 +45,10 @@ Gotchas:
 Act first, then read a bounded window:
 
 ```sh
-xcrun simctl spawn "$sim" log show --last 2m --style compact --predicate 'subsystem BEGINSWITH "ai.aurotrone"'
+xcrun simctl spawn "$sim" log show --last 2m --style compact --predicate 'subsystem BEGINSWITH "ai.max"'
 ```
 
-Crashes land in `~/Library/Logs/DiagnosticReports/Aurotrone-*.ips`; the first `Aurotrone` frame of the `triggered` thread names the culprit. App preferences and databases live in the app container (`xcrun simctl get_app_container "$sim" "$bundle" data`); `simctl spawn … defaults read` cannot see them. LLDB and xctrace: [DEBUG.md](DEBUG.md).
+Crashes land in `~/Library/Logs/DiagnosticReports/Max-*.ips`; the first `Max` frame of the `triggered` thread names the culprit. App preferences and databases live in the app container (`xcrun simctl get_app_container "$sim" "$bundle" data`); `simctl spawn … defaults read` cannot see them. LLDB and xctrace: [DEBUG.md](DEBUG.md).
 
 ## Tests
 
@@ -57,12 +57,12 @@ Crashes land in `~/Library/Logs/DiagnosticReports/Aurotrone-*.ips`; the first `A
 
 ## Prove a change end to end
 
-1. Start the isolated Gateway (one-time profile in [Setup](#setup)) as a long-running service: `node scripts/run-node.mjs --profile ios-sim gateway --bind loopback`. It never touches the operator's Gateway or `~/.aurotrone`. While it runs, call the CLI as `node aurotrone.mjs --profile ios-sim …`; `run-node` refuses to rebuild under a running Gateway.
+1. Start the isolated Gateway (one-time profile in [Setup](#setup)) as a long-running service: `node scripts/run-node.mjs --profile ios-sim gateway --bind loopback`. It never touches the operator's Gateway or `~/.max`. While it runs, call the CLI as `node max.mjs --profile ios-sim …`; `run-node` refuses to rebuild under a running Gateway.
 2. Pair a fresh simulator through the real onboarding UI: `sim=$(pnpm --silent ios:sim:pair | tail -1)` (`--app` for another build, `--profile` for another profile).
 3. Exercise the change through visible controls. A chat round trip: type into `chat-message-input`, tap `chat-send-message`, then wait for a word only the reply contains.
 4. Compare builds: the same steps on `main` and on the change, each on its own fresh simulator, with matching screenshots.
-   For visual PR evidence, follow the shared [PR visual-proof standard](../aurotrone-pr-maintainer/references/media.md#pr-visual-proof) and [native annotation geometry](https://github.com/aurotrone/agent-skills/blob/main/skills/proof-video/references/annotations.md#geometry). Generate separate annotated copies in the task's PR artifact directory. This step does not apply to App Store screenshots; do not change `ios:screenshots`, Fastlane/release workflows, or their output directories.
-5. Stop the Gateway and delete the simulators. Verify the port is closed and no `aurotrone-pair-*` simulator remains.
+   For visual PR evidence, follow the shared [PR visual-proof standard](../max-pr-maintainer/references/media.md#pr-visual-proof) and [native annotation geometry](https://github.com/max/agent-skills/blob/main/skills/proof-video/references/annotations.md#geometry). Generate separate annotated copies in the task's PR artifact directory. This step does not apply to App Store screenshots; do not change `ios:screenshots`, Fastlane/release workflows, or their output directories.
+5. Stop the Gateway and delete the simulators. Verify the port is closed and no `max-pair-*` simulator remains.
 
 Node commands, permissions, auth failures, outages, rejected sends, upgrades and iPad layout: [PROOF.md](PROOF.md), which also lists what only a device proves. Chat scrolling, streaming, keyboard and relaunch stability (rows jumping, drifting or rebuilding), measured against a scripted model: [BEHAVIOR.md](BEHAVIOR.md).
 
@@ -91,14 +91,14 @@ One-time per machine; each step ends on a check.
    enabledWorkflows: [simulator, simulator-management, ui-automation, debugging]
    sentryDisabled: true
    sessionDefaults:
-     projectPath: ./apps/ios/Aurotrone.xcodeproj
-     scheme: Aurotrone
+     projectPath: ./apps/ios/Max.xcodeproj
+     scheme: Max
      configuration: Debug
      platform: iOS
      simulatorName: iPhone 17
      derivedDataPath: ./apps/ios/build/DerivedData # shared with pnpm ios:run
    ```
 
-   Check: `mobilebuildmcp simulator list-schemes` lists `Aurotrone`, and `mobilebuildmcp simulator build` succeeds.
+   Check: `mobilebuildmcp simulator list-schemes` lists `Max`, and `mobilebuildmcp simulator build` succeeds.
 
-5. The `ios-sim` Gateway profile, with the Gateway stopped (`oc` = `node aurotrone.mjs --profile ios-sim`): `oc config set gateway.mode local`, `oc config set gateway.port 19031`, `oc config set gateway.auth.mode token`, `oc config set gateway.auth.token "$(openssl rand -hex 24)"`. Chat replies need a model for its `main` agent: `oc models auth login` or `add` with test credentials. Check: the Gateway starts, and `pnpm ios:sim:pair` ends on the chat screen.
+5. The `ios-sim` Gateway profile, with the Gateway stopped (`oc` = `node max.mjs --profile ios-sim`): `oc config set gateway.mode local`, `oc config set gateway.port 19031`, `oc config set gateway.auth.mode token`, `oc config set gateway.auth.token "$(openssl rand -hex 24)"`. Chat replies need a model for its `main` agent: `oc models auth login` or `add` with test credentials. Check: the Gateway starts, and `pnpm ios:sim:pair` ends on the chat screen.

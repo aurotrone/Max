@@ -20,7 +20,7 @@ Once enabled, it serves all of these on the same port as the Gateway (WS + HTTP 
 
 The model and embedding routes are shared by both surfaces: enabling `gateway.http.endpoints.responses.enabled` alone also serves `GET /v1/models`, `GET /v1/models/{id}`, and `POST /v1/embeddings`, so leaving `chatCompletions.enabled` off does not close them.
 
-Requests run as a normal Gateway agent run (same codepath as `aurotrone agent`), so routing, permissions, and config match your Gateway.
+Requests run as a normal Gateway agent run (same codepath as `max agent`), so routing, permissions, and config match your Gateway.
 
 ## Enabling the endpoint
 
@@ -50,8 +50,8 @@ Auth matrix:
 
 | Auth path                                                                                            | Behavior                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gateway.auth.mode="token"` or `"password"` + `Authorization: Bearer ...`                            | Proves possession of the shared gateway secret. Ignores any `x-aurotrone-scopes` header and restores the full default operator scope set: `operator.admin`, `operator.approvals`, `operator.pairing`, `operator.questions`, `operator.read`, `operator.talk.secrets`, `operator.write`. Admits each chat turn as the Gateway owner, with the same grant as a Control UI turn signed in with that token: owner-only tools, GitHub PR actions and skill authoring. |
-| Trusted identity-bearing HTTP (trusted-proxy auth, or `gateway.auth.mode="none"` on private ingress) | Honors `x-aurotrone-scopes` when present; falls back to the default operator scope set when absent. Loses owner semantics only when the caller explicitly narrows scopes and omits `operator.admin`. Requires `operator.admin` for owner-level controls such as `x-aurotrone-model`.                                                                                                                                                                              |
+| `gateway.auth.mode="token"` or `"password"` + `Authorization: Bearer ...`                            | Proves possession of the shared gateway secret. Ignores any `x-max-scopes` header and restores the full default operator scope set: `operator.admin`, `operator.approvals`, `operator.pairing`, `operator.questions`, `operator.read`, `operator.talk.secrets`, `operator.write`. Admits each chat turn as the Gateway owner, with the same grant as a Control UI turn signed in with that token: owner-only tools, GitHub PR actions and skill authoring. |
+| Trusted identity-bearing HTTP (trusted-proxy auth, or `gateway.auth.mode="none"` on private ingress) | Honors `x-max-scopes` when present; falls back to the default operator scope set when absent. Loses owner semantics only when the caller explicitly narrows scopes and omits `operator.admin`. Requires `operator.admin` for owner-level controls such as `x-max-model`.                                                                                                                                                                              |
 
 See [Operator scopes](/gateway/operator-scopes), [Security](/gateway/security), and [Remote access](/gateway/remote).
 
@@ -61,14 +61,14 @@ Uses the Gateway auth configuration (see [Trusted proxy auth](/gateway/trusted-p
 
 | Mode                                | How to authenticate                                                                                                                                                                     |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gateway.auth.mode="token"`         | `Authorization: Bearer <token>`. Set via `gateway.auth.token` or `AUROTRONE_GATEWAY_TOKEN`.                                                                                              |
-| `gateway.auth.mode="password"`      | `Authorization: Bearer <password>`. Set via `gateway.auth.password` or `AUROTRONE_GATEWAY_PASSWORD`.                                                                                     |
+| `gateway.auth.mode="token"`         | `Authorization: Bearer <token>`. Set via `gateway.auth.token` or `MAX_GATEWAY_TOKEN`.                                                                                              |
+| `gateway.auth.mode="password"`      | `Authorization: Bearer <password>`. Set via `gateway.auth.password` or `MAX_GATEWAY_PASSWORD`.                                                                                     |
 | `gateway.auth.mode="trusted-proxy"` | Route through the configured identity-aware proxy; it injects the required identity headers. Same-host loopback proxies need explicit `gateway.auth.trustedProxy.allowLoopback = true`. |
 | `gateway.auth.mode="none"`          | No auth header required (private ingress only).                                                                                                                                         |
 
 Notes:
 
-- Same-host callers that bypass the proxy on a `trusted-proxy` gateway can fall back to `gateway.auth.password` / `AUROTRONE_GATEWAY_PASSWORD` directly. Any `Forwarded`, `X-Forwarded-*`, or `X-Real-IP` header evidence keeps the request on the trusted-proxy path instead.
+- Same-host callers that bypass the proxy on a `trusted-proxy` gateway can fall back to `gateway.auth.password` / `MAX_GATEWAY_PASSWORD` directly. Any `Forwarded`, `X-Forwarded-*`, or `X-Real-IP` header evidence keeps the request on the trusted-proxy path instead.
 - If `gateway.auth.rateLimit` is configured and too many auth attempts fail, the endpoint returns `429` with a `Retry-After` header.
 
 ## When to use this endpoint
@@ -79,29 +79,29 @@ Notes:
 
 ## Agent-first model contract
 
-Aurotrone treats the OpenAI `model` field as an **agent target**, not a raw provider model id.
+Max treats the OpenAI `model` field as an **agent target**, not a raw provider model id.
 
 | `model` value                                | Routes to                                                                                                                |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `aurotrone`                                   | Configured default agent                                                                                                 |
-| `aurotrone/default`                           | Configured default agent (stable alias; safe to hardcode even if the real default agent id changes between environments) |
-| `aurotrone/<agentId>` or `aurotrone:<agentId>` | Specific agent                                                                                                           |
+| `max`                                   | Configured default agent                                                                                                 |
+| `max/default`                           | Configured default agent (stable alias; safe to hardcode even if the real default agent id changes between environments) |
+| `max/<agentId>` or `max:<agentId>` | Specific agent                                                                                                           |
 | `agent:<agentId>`                            | Specific agent (compatibility alias)                                                                                     |
 
 Optional request headers:
 
 | Header                                          | Effect                                                                                                                                                                                                                                                                      |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `x-aurotrone-model: <provider/model-or-bare-id>` | Overrides the backend model for the selected agent. Shared-secret bearer callers can use this directly; identity-bearing callers (trusted-proxy, or private no-auth ingress with `x-aurotrone-scopes`) need `operator.admin`, otherwise `403 missing scope: operator.admin`. |
-| `x-aurotrone-agent-id: <agentId>`                | Compatibility override for agent selection.                                                                                                                                                                                                                                 |
-| `x-aurotrone-session-key: <sessionKey>`          | Explicit session routing. Rejected with `400 invalid_request_error` if it uses a reserved internal namespace (`subagent:`, `cron:`, `acp:`).                                                                                                                                |
-| `x-aurotrone-message-channel: <channel>`         | Sets the synthetic ingress channel context for channel-aware prompts/policies.                                                                                                                                                                                              |
+| `x-max-model: <provider/model-or-bare-id>` | Overrides the backend model for the selected agent. Shared-secret bearer callers can use this directly; identity-bearing callers (trusted-proxy, or private no-auth ingress with `x-max-scopes`) need `operator.admin`, otherwise `403 missing scope: operator.admin`. |
+| `x-max-agent-id: <agentId>`                | Compatibility override for agent selection.                                                                                                                                                                                                                                 |
+| `x-max-session-key: <sessionKey>`          | Explicit session routing. Rejected with `400 invalid_request_error` if it uses a reserved internal namespace (`subagent:`, `cron:`, `acp:`).                                                                                                                                |
+| `x-max-message-channel: <channel>`         | Sets the synthetic ingress channel context for channel-aware prompts/policies.                                                                                                                                                                                              |
 
-`/v1/models` lists top-level agent targets (`aurotrone`, `aurotrone/default`, `aurotrone/<agentId>`), not backend provider models and not sub-agents; sub-agents stay internal execution topology. If you omit `x-aurotrone-model`, the selected agent runs with its normal configured model.
+`/v1/models` lists top-level agent targets (`max`, `max/default`, `max/<agentId>`), not backend provider models and not sub-agents; sub-agents stay internal execution topology. If you omit `x-max-model`, the selected agent runs with its normal configured model.
 
 The model list and detail endpoints require `operator.read` or a scope that includes it because they expose the global agent target inventory.
 
-`/v1/embeddings` uses the same agent-target `model` ids. Your named operator role must allow the selected agent. Send `x-aurotrone-model` (from a shared-secret caller, or an identity-bearing caller with `operator.admin`) to pick a specific embedding model; otherwise the request uses the selected agent's normal embedding setup.
+`/v1/embeddings` uses the same agent-target `model` ids. Your named operator role must allow the selected agent. Send `x-max-model` (from a shared-secret caller, or an identity-bearing caller with `operator.admin`) to pick a specific embedding model; otherwise the request uses the selected agent's normal embedding setup.
 
 Embedding model overrides stay within the agent's configured embedding provider. A recognized provider prefix must match that provider; other slash-containing values, such as `library/bge-m3` or `hf:org/model`, remain complete model IDs. This also applies to explicitly configured embedding model names.
 
@@ -109,7 +109,7 @@ Embedding model overrides stay within the agent's configured embedding provider.
 
 By default the endpoint is **stateless per request** (a new session key is generated each call).
 
-If the request includes an OpenAI `user` string, the Gateway derives a stable session key from it so repeated calls can share an agent session. For custom apps, reuse the same `user` value per conversation thread; avoid account-level identifiers unless you want multiple conversations/devices to share one Aurotrone session. Use `x-aurotrone-session-key` only when you need explicit routing control across multiple clients/threads, with application-owned keys that avoid the reserved namespaces above.
+If the request includes an OpenAI `user` string, the Gateway derives a stable session key from it so repeated calls can share an agent session. For custom apps, reuse the same `user` value per conversation thread; avoid account-level identifiers unless you want multiple conversations/devices to share one Max session. Use `x-max-session-key` only when you need explicit routing control across multiple clients/threads, with application-owned keys that avoid the reserved namespaces above.
 
 If that session is archived, non-streaming requests return HTTP `409` with
 `invalid_request_error` and guidance to restore it in the Control UI. Streaming
@@ -118,7 +118,7 @@ retrying; the rejected request preserves its archived state and history.
 
 ### Explicit incognito session continuation
 
-Explicitly selecting or continuing an incognito conversation with `x-aurotrone-session-key` (the `sessionKey` override) requires effective `operator.admin` authority. This rule follows authority, not ingress: it denies both trusted-proxy callers without owner/admin authority and private `gateway.auth.mode="none"` callers that explicitly narrow `x-aurotrone-scopes` below admin (for example, to `operator.write`). Either receives HTTP `403` with a `forbidden` error. A profile-less private no-auth caller on this path gets `missing scope: operator.admin`; for a profile-backed caller, the response hides the private target with this error shape (where `<sessionKey>` is the requested override):
+Explicitly selecting or continuing an incognito conversation with `x-max-session-key` (the `sessionKey` override) requires effective `operator.admin` authority. This rule follows authority, not ingress: it denies both trusted-proxy callers without owner/admin authority and private `gateway.auth.mode="none"` callers that explicitly narrow `x-max-scopes` below admin (for example, to `operator.write`). Either receives HTTP `403` with a `forbidden` error. A profile-less private no-auth caller on this path gets `missing scope: operator.admin`; for a profile-backed caller, the response hides the private target with this error shape (where `<sessionKey>` is the requested override):
 
 ```json
 {
@@ -129,7 +129,7 @@ Explicitly selecting or continuing an incognito conversation with `x-aurotrone-s
 }
 ```
 
-Owner/admin callers keep explicit incognito session continuation. A private no-auth request without `x-aurotrone-scopes` receives the default operator scopes, including `operator.admin`, and is therefore treated as owner/admin. Reserved internal namespace overrides (`subagent:`, `cron:`, `acp:`) remain a separate validation failure and still return HTTP `400` with `invalid_request_error`.
+Owner/admin callers keep explicit incognito session continuation. A private no-auth request without `x-max-scopes` receives the default operator scopes, including `operator.admin`, and is therefore treated as owner/admin. Reserved internal namespace overrides (`subagent:`, `cron:`, `acp:`) remain a separate validation failure and still return HTTP `400` with `invalid_request_error`.
 
 ## Request limits
 
@@ -179,7 +179,7 @@ Image settings default to:
 | `images.maxRedirects` | 3                                                                   |
 | `images.timeoutMs`    | 10s                                                                 |
 
-HEIC/HEIF `image_url` sources are accepted and normalized to JPEG before provider delivery through the shared Aurotrone image processor (Rastermill), which falls back to a system converter (`sips`, ImageMagick, GraphicsMagick, or ffmpeg) for formats needing external codec support.
+HEIC/HEIF `image_url` sources are accepted and normalized to JPEG before provider delivery through the shared Max image processor (Rastermill), which falls back to a system converter (`sips`, ImageMagick, GraphicsMagick, or ffmpeg) for formats needing external codec support.
 
 Security note: allowlisting a hostname does not bypass private/internal IP blocking. For internet-exposed gateways, apply network egress controls in addition to app-level guards. See [Security](/gateway/security).
 
@@ -219,7 +219,7 @@ Returns `400 invalid_request_error` for:
 - `tool_choice` variants such as `allowed_tools` and `custom`
 - `tool_choice.function.name` values that do not match a provided tool
 
-For `tool_choice: "required"` and function-pinned `tool_choice`, the endpoint narrows the exposed client function-tool set, instructs the runtime to call a client tool before responding, and errors if the agent response has no matching structured client-tool call. This applies to the caller-supplied HTTP `tools` list, not every internal Aurotrone agent tool.
+For `tool_choice: "required"` and function-pinned `tool_choice`, the endpoint narrows the exposed client function-tool set, instructs the runtime to call a client tool before responding, and errors if the agent response has no matching structured client-tool call. This applies to the caller-supplied HTTP `tools` list, not every internal Max agent tool.
 
 ### Non-streaming tool response shape
 
@@ -269,9 +269,9 @@ Disconnecting the HTTP client cancels active source-URL downloads and the agent 
 - Base URL: `http://127.0.0.1:18789/v1`
 - Docker on macOS base URL: `http://host.docker.internal:18789/v1`
 - API key: your Gateway bearer token
-- Model: `aurotrone/default`
+- Model: `max/default`
 
-Expected behavior: `GET /v1/models` lists `aurotrone/default`, and Open WebUI uses it as the chat model id. For a specific backend provider/model, set the agent's normal default model, or send `x-aurotrone-model` (shared-secret caller, or identity-bearing caller with `operator.admin`).
+Expected behavior: `GET /v1/models` lists `max/default`, and Open WebUI uses it as the chat model id. For a specific backend provider/model, set the agent's normal default model, or send `x-max-model` (shared-secret caller, or identity-bearing caller with `operator.admin`).
 
 Quick smoke test:
 
@@ -280,7 +280,7 @@ curl -sS http://127.0.0.1:18789/v1/models \
   -H 'Authorization: Bearer YOUR_TOKEN'
 ```
 
-If that returns `aurotrone/default`, most Open WebUI setups can connect with the same base URL and token.
+If that returns `max/default`, most Open WebUI setups can connect with the same base URL and token.
 
 ## Examples
 
@@ -291,7 +291,7 @@ curl -sS http://127.0.0.1:18789/v1/chat/completions \
   -H 'Authorization: Bearer YOUR_TOKEN' \
   -H 'Content-Type: application/json' \
   -d '{
-    "model": "aurotrone/default",
+    "model": "max/default",
     "user": "conv:YOUR_CONVERSATION_ID",
     "messages": [{"role":"user","content":"Summarize my tasks for today"}]
   }'
@@ -306,7 +306,7 @@ curl -sS http://127.0.0.1:18789/v1/chat/completions \
   -H 'Authorization: Bearer YOUR_TOKEN' \
   -H 'Content-Type: application/json' \
   -d '{
-    "model": "aurotrone/default",
+    "model": "max/default",
     "messages": [{"role":"user","content":"hi"}]
   }'
 ```
@@ -317,9 +317,9 @@ Streaming:
 curl -N http://127.0.0.1:18789/v1/chat/completions \
   -H 'Authorization: Bearer YOUR_TOKEN' \
   -H 'Content-Type: application/json' \
-  -H 'x-aurotrone-model: openai/gpt-5.4' \
+  -H 'x-max-model: openai/gpt-5.4' \
   -d '{
-    "model": "aurotrone/research",
+    "model": "max/research",
     "stream": true,
     "messages": [{"role":"user","content":"hi"}]
   }'
@@ -335,7 +335,7 @@ curl -sS http://127.0.0.1:18789/v1/models \
 Fetch one model:
 
 ```bash
-curl -sS http://127.0.0.1:18789/v1/models/aurotrone%2Fdefault \
+curl -sS http://127.0.0.1:18789/v1/models/max%2Fdefault \
   -H 'Authorization: Bearer YOUR_TOKEN'
 ```
 
@@ -345,16 +345,16 @@ Create embeddings:
 curl -sS http://127.0.0.1:18789/v1/embeddings \
   -H 'Authorization: Bearer YOUR_TOKEN' \
   -H 'Content-Type: application/json' \
-  -H 'x-aurotrone-model: openai/text-embedding-3-small' \
+  -H 'x-max-model: openai/text-embedding-3-small' \
   -d '{
-    "model": "aurotrone/default",
+    "model": "max/default",
     "input": ["alpha", "beta"]
   }'
 ```
 
 `/v1/embeddings` supports `input` as a string or array of strings.
 
-Responses include `usage.prompt_tokens` and `usage.total_tokens`. Native Ollama and OpenAI-compatible embedding providers pass through their reported token counts, including zero. Providers without usage reporting return zero for both fields; Aurotrone does not estimate token usage.
+Responses include `usage.prompt_tokens` and `usage.total_tokens`. Native Ollama and OpenAI-compatible embedding providers pass through their reported token counts, including zero. Providers without usage reporting return zero for both fields; Max does not estimate token usage.
 
 Provider failures use the same error mapping as chat completions: missing provider credentials return `401 authentication_error` with setup guidance, unknown provider models return `404 invalid_request_error`, and provider overload returns `503 api_error`. Credential values are redacted. Unexpected failures return `500 api_error` with `internal error`.
 
@@ -362,7 +362,7 @@ If provider cleanup fails, the Gateway logs restart guidance and blocks further 
 
 For models that support it, a positive integer `dimensions` requests the output vector size. It overrides the selected agent's active `memory.search.outputDimensionality` and also applies when memory search is disabled. Omitting it keeps the configured or provider default size. When the memory provider uses the OpenAI-compatible embeddings transport (such as `openai-compatible` or `omlx`), a backend that returns a different vector size fails the request with `400 invalid_request_error` and code `embedding_dimensions_mismatch` instead of returning vectors of the wrong size. The message states the requested and returned sizes; retrying cannot succeed until `dimensions` and `memory.search.outputDimensionality` are omitted or the backend honors them.
 
-With native Ollama, Aurotrone shortens and renormalizes the model's vector locally. Requesting more dimensions than the model returns fails with the same `400 embedding_dimensions_mismatch`; request the native width or a smaller supported width instead.
+With native Ollama, Max shortens and renormalizes the model's vector locally. Requesting more dimensions than the model returns fails with the same `400 embedding_dimensions_mismatch`; request the native width or a smaller supported width instead.
 
 ## Related
 

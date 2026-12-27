@@ -5,9 +5,9 @@ import {
   type SessionRowChange,
   type SessionRowFacts,
 } from "../../sessions/session-row-changes.js";
-import { invalidateAurotroneAgentWritableProjections } from "../../state/aurotrone-agent-db-borrower.js";
-import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { invalidateAurotroneAgentReadOnlyProjections } from "../../state/aurotrone-agent-db-readonly-scope.js";
+import { invalidateMaxAgentWritableProjections } from "../../state/max-agent-db-borrower.js";
+import { findMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { invalidateMaxAgentReadOnlyProjections } from "../../state/max-agent-db-readonly-scope.js";
 import {
   publishRetainedSessionEntryChange,
   markSessionSharingAuthorityUnknown,
@@ -69,7 +69,7 @@ function bindSessionEntryPublicationSource<T extends SessionRowChange>(
   change: T,
   database: SessionEntryCacheDatabase,
 ): T {
-  const source = findAurotroneAgentDatabaseIdentity(database);
+  const source = findMaxAgentDatabaseIdentity(database);
   if (source) {
     bindPreparedSessionEntryPublication(change, {
       ...(preparedSharingChanges.changes.get(change) ?? { kind: "source" }),
@@ -109,10 +109,10 @@ export function emitPreparedSessionSharingChange(
 }
 
 export function invalidateSessionEntryCaches(databaseIdentity: string): void {
-  invalidateAurotroneAgentWritableProjections(databaseIdentity, (database) =>
+  invalidateMaxAgentWritableProjections(databaseIdentity, (database) =>
     sessionEntryCaches.delete(database),
   );
-  invalidateAurotroneAgentReadOnlyProjections(databaseIdentity, (database) =>
+  invalidateMaxAgentReadOnlyProjections(databaseIdentity, (database) =>
     sessionEntryCaches.delete(database),
   );
 }
@@ -163,7 +163,7 @@ function creationMatchesDatabase(creation: CreationRecord, database: SessionEntr
     ? creation.source.database.db === database.db
     : creation.source.kind === "file" &&
         creation.source.agentId === database.agentId &&
-        findAurotroneAgentDatabaseIdentity(database)?.identity === creation.source.databaseIdentity;
+        findMaxAgentDatabaseIdentity(database)?.identity === creation.source.databaseIdentity;
 }
 
 export async function withSessionEntryCreationPublication<T>(

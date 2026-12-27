@@ -1,7 +1,7 @@
 import { once } from "node:events";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
-import { WebSocket, WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
+import { WebSocket, WebSocketServer } from "max/plugin-sdk/websocket-runtime";
 import { expect, it, vi } from "vitest";
 import { relayOwnerReply, relayOwnerRetired } from "./owner-protocol.js";
 import { attachRelayOwner } from "./owner-server.js";

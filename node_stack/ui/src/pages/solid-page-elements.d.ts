@@ -3,30 +3,30 @@ import "@solidjs/web";
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-approvals-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-apps-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-channels-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-cloud-worker-snapshot-policy": HTMLAttributes<HTMLElement>;
-      "aurotrone-cloud-workers-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-connection-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-cron-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-debug-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-device-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-device-permissions-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-devices-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-labs-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-meetings-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-memory-import-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-model-accounts": HTMLAttributes<HTMLElement>;
-      "aurotrone-model-providers-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-model-setup-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-personal-instructions": HTMLAttributes<HTMLElement>;
-      "aurotrone-profile-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-secrets-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-skill-workshop-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-terminal-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-worktrees-page": HTMLAttributes<HTMLElement>;
-      "aurotrone-projects-page": HTMLAttributes<HTMLElement>;
+      "max-approvals-page": HTMLAttributes<HTMLElement>;
+      "max-apps-page": HTMLAttributes<HTMLElement>;
+      "max-channels-page": HTMLAttributes<HTMLElement>;
+      "max-cloud-worker-snapshot-policy": HTMLAttributes<HTMLElement>;
+      "max-cloud-workers-page": HTMLAttributes<HTMLElement>;
+      "max-connection-page": HTMLAttributes<HTMLElement>;
+      "max-cron-page": HTMLAttributes<HTMLElement>;
+      "max-debug-page": HTMLAttributes<HTMLElement>;
+      "max-device-page": HTMLAttributes<HTMLElement>;
+      "max-device-permissions-page": HTMLAttributes<HTMLElement>;
+      "max-devices-page": HTMLAttributes<HTMLElement>;
+      "max-labs-page": HTMLAttributes<HTMLElement>;
+      "max-meetings-page": HTMLAttributes<HTMLElement>;
+      "max-memory-import-page": HTMLAttributes<HTMLElement>;
+      "max-model-accounts": HTMLAttributes<HTMLElement>;
+      "max-model-providers-page": HTMLAttributes<HTMLElement>;
+      "max-model-setup-page": HTMLAttributes<HTMLElement>;
+      "max-personal-instructions": HTMLAttributes<HTMLElement>;
+      "max-profile-page": HTMLAttributes<HTMLElement>;
+      "max-secrets-page": HTMLAttributes<HTMLElement>;
+      "max-skill-workshop-page": HTMLAttributes<HTMLElement>;
+      "max-terminal-page": HTMLAttributes<HTMLElement>;
+      "max-worktrees-page": HTMLAttributes<HTMLElement>;
+      "max-projects-page": HTMLAttributes<HTMLElement>;
     }
   }
 }

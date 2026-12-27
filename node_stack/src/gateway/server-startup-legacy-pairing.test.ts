@@ -9,11 +9,11 @@ import { getPairedDevice, listDevicePairing } from "../infra/device-pairing.js";
 import { autoMigrateLegacyState } from "../infra/state-migrations.doctor.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { runGatewayPostReadyStartupMaintenance } from "./server-startup-plugins.js";
 
 vi.mock("../channels/plugins/lifecycle-startup.js", () => ({
@@ -53,12 +53,12 @@ async function expectSources(suffix = "") {
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  const home = temporary.make("aurotrone-doctor-pairing-boundary-");
-  stateDir = path.join(home, ".aurotrone");
+  const home = temporary.make("max-doctor-pairing-boundary-");
+  stateDir = path.join(home, ".max");
   vi.stubEnv("HOME", home);
-  vi.stubEnv("AUROTRONE_HOME", home);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
+  vi.stubEnv("MAX_HOME", home);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
   const device = { publicKey: "pk", roles: ["node"], createdAtMs: 1, approvedAtMs: 1 };
   sources = new Map([
     ["devices/paired.json", JSON.stringify({ synthetic: device })],
@@ -72,13 +72,13 @@ beforeEach(async () => {
     await fs.mkdir(path.dirname(file), { recursive: true });
     await fs.writeFile(file, bytes);
   }
-  await fs.writeFile(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(cfg));
+  await fs.writeFile(process.env.MAX_CONFIG_PATH!, JSON.stringify(cfg));
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
@@ -103,7 +103,7 @@ it.each([false, true])("keeps legacy files and desktop opt-outs (desktop: %s)", 
   } else {
     await expectSources();
     expect(await getPairedDevice("synthetic", stateDir)).toBeNull();
-    expect(log.warn).toHaveBeenCalledWith(expect.stringContaining("aurotrone doctor --fix"));
+    expect(log.warn).toHaveBeenCalledWith(expect.stringContaining("max doctor --fix"));
   }
 });
 

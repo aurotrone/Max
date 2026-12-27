@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   action,
   createMemo,
@@ -242,8 +242,8 @@ export function LabsPage() {
                         ? "gateway.controlUi.experimental.audioRecordings"
                         : props.feature.id === "hostDesktop"
                           ? "desktop.host.enabled"
-                          : props.feature.id === "aurotroneId"
-                            ? "gateway.aurotroneId.enabled"
+                          : props.feature.id === "maxId"
+                            ? "gateway.maxId.enabled"
                             : "cloudWorkers.desktop"
             }
             title={props.feature.title()}
@@ -291,13 +291,13 @@ export function LabsPage() {
     return <>{complete() && null}</>;
   }
   return (
-    <aurotrone-labs-page>
+    <max-labs-page>
       <SettingsPageHeader
         title={t("tabs.labs")}
         subtitle={
           <>
             {t("subtitles.labs")}{" "}
-            <LearnMoreLink url="https://docs.aurotrone.ai/concepts/experimental-features" />
+            <LearnMoreLink url="https://docs.max.ai/concepts/experimental-features" />
           </>
         }
       />
@@ -322,6 +322,6 @@ export function LabsPage() {
           </SettingsSection>
         </SettingsPage>
       </SettingsWorkspace>
-    </aurotrone-labs-page>
+    </max-labs-page>
   );
 }

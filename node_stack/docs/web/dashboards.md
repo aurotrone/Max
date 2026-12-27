@@ -98,12 +98,12 @@ charts, or links. Reports render directly on the dashboard without an iframe or
 inline preview. The agent updates the report's data when you ask; use an HTML
 widget when you need custom interactivity. See [Native dashboard reports](/tools/show-widget#native-dashboard-reports).
 
-Watch Patrick Erichsen build an Aurotrone 2.0 release dashboard from one prompt:
+Watch Patrick Erichsen build an Max 2.0 release dashboard from one prompt:
 
 <iframe
   style={{ width: "100%", height: "auto", aspectRatio: "16 / 9", border: 0, borderRadius: "8px" }}
   src="https://www.youtube-nocookie.com/embed/gHyBueWideg"
-  title="Build an Aurotrone Dashboard with One Prompt"
+  title="Build an Max Dashboard with One Prompt"
   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
   referrerPolicy="strict-origin-when-cross-origin"
   allowFullScreen
@@ -194,7 +194,7 @@ never needs the agent.
   Side chat or Files when Chat remains main. It also preserves a closed side panel
   or a focused Chat view. Existing browser layouts without presentation provenance retain
   their complete saved layout
-  until you deliberately choose a presentation; Aurotrone does not guess whether
+  until you deliberately choose a presentation; Max does not guess whether
   an older expansion was automatic. Local layout retention remains 500 sessions.
   An explicit `?dashboard=expanded` link requests fullscreen for that visit only.
 - **Agent parity.** The agent's `dashboard` tool creates or updates trusted
@@ -271,7 +271,7 @@ no injected Gateway tokens, widget tool bridge, or permission to navigate the pa
 app. It follows the website's own authentication and your browser's cookie policy.
 
 Some websites refuse embedding, and some sign-in flows require a separate tab.
-Use **Open website** if the frame stays blank or cannot sign in. Aurotrone does
+Use **Open website** if the frame stays blank or cannot sign in. Max does
 not proxy the site or remove its embedding restrictions. This widget is separate
 from custom HTML widgets and does not loosen their sandbox or network grants.
 
@@ -288,7 +288,7 @@ To show the browser beside chat, ask to open the
 existing panel without creating a dashboard widget or expanding the board.
 
 The Browser plugin's `browser:dashboard` widget presents a tab in a local
-Aurotrone-managed browser. The Control UI streams that tab, so HTTP apps also
+Max-managed browser. The Control UI streams that tab, so HTTP apps also
 work when the Control UI itself uses HTTPS. The browser's existing navigation
 policy still applies. It does not inherit the browser cookies on your phone or
 laptop. Administrators use the managed profile's login session. Other session
@@ -332,7 +332,7 @@ is confirmed. Removing or replacing the widget releases
 its old tab when Browser receives the board change; the existing cleanup cycle
 also reconciles missed changes. Gallery previews never start a browser.
 
-Administrator browser dashboards require Browser access and use the `aurotrone` managed profile
+Administrator browser dashboards require Browser access and use the `max` managed profile
 by default. Optional `props.profile` selects another local managed profile;
 attached personal browsers, node routing, and remote browser profiles are not
 supported for this widget. The lightweight **Website** widget remains useful
@@ -437,14 +437,14 @@ See [migration repairs](/gateway/doctor/config-migrations#retired-a2ui-widgets).
 
 ## Retired Workspaces
 
-The experimental Workspaces plugin, its Control UI tab, `aurotrone workspaces`
+The experimental Workspaces plugin, its Control UI tab, `max workspaces`
 CLI, and `workspace_*` tools have been removed. Session dashboards use a
 different storage model: each board belongs to a session and lives in the
 owning agent's database. Legacy Workspaces documents and databases are not
 automatically converted.
 
 Preserve any legacy documents, data, and widget assets before running
-`aurotrone doctor --fix`: its Workspaces repair deletes identified legacy state
+`max doctor --fix`: its Workspaces repair deletes identified legacy state
 under `<stateDir>/workspaces`, without importing that content into a dashboard.
 
 ## Good to know
@@ -457,5 +457,5 @@ under `<stateDir>/workspaces`, without importing that content into a dashboard.
 - Dashboard-enabled threads appear in `/dashboards`. Closing the Dashboard tab
   or side panel does not delete the dashboard or remove it from the gallery.
 - The security model, storage details, and design rationale live in
-  [Dashboard Architecture](https://github.com/aurotrone/aurotrone/blob/main/contributing/web/dashboard-architecture.md), including the
+  [Dashboard Architecture](https://github.com/max/Max/blob/main/contributing/web/dashboard-architecture.md), including the
   documented sandbox tradeoffs.

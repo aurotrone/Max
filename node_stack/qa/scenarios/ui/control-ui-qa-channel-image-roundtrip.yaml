@@ -81,7 +81,7 @@ flow:
           args:
             - pageId:
                 ref: uiPageId
-              selector: aurotrone-app
+              selector: max-app
               timeoutMs:
                 expr: liveTurnTimeoutMs(env, 45000)
         - try:
@@ -98,7 +98,7 @@ flow:
                 args:
                   - pageId:
                       ref: uiPageId
-                    expression: "(() => { const fallback = document.getElementById('aurotrone-mount-fallback'); return { appDefined: Boolean(customElements.get('aurotrone-app')), shellPresent: Boolean(document.querySelector('aurotrone-app-shell')), composerPresent: Boolean(document.querySelector('.agent-chat__composer-combobox textarea')), fallbackHidden: fallback?.hidden === true }; })()"
+                    expression: "(() => { const fallback = document.getElementById('max-mount-fallback'); return { appDefined: Boolean(customElements.get('max-app')), shellPresent: Boolean(document.querySelector('max-app-shell')), composerPresent: Boolean(document.querySelector('.agent-chat__composer-combobox textarea')), fallbackHidden: fallback?.hidden === true }; })()"
                     timeoutMs:
                       expr: liveTurnTimeoutMs(env, 15000)
             catch:
@@ -107,7 +107,7 @@ flow:
                 args:
                   - pageId:
                       ref: uiPageId
-                    expression: "(() => { const fallback = document.getElementById('aurotrone-mount-fallback'); return { appDefined: Boolean(customElements.get('aurotrone-app')), shellPresent: Boolean(document.querySelector('aurotrone-app-shell')), composerPresent: Boolean(document.querySelector('.agent-chat__composer-combobox textarea')), fallbackHidden: fallback?.hidden === true }; })()"
+                    expression: "(() => { const fallback = document.getElementById('max-mount-fallback'); return { appDefined: Boolean(customElements.get('max-app')), shellPresent: Boolean(document.querySelector('max-app-shell')), composerPresent: Boolean(document.querySelector('.agent-chat__composer-combobox textarea')), fallbackHidden: fallback?.hidden === true }; })()"
                     timeoutMs:
                       expr: liveTurnTimeoutMs(env, 15000)
               - throw:
@@ -170,7 +170,7 @@ flow:
           value:
             expr: |
               `(() => {
-                const pane = document.querySelector('aurotrone-chat-pane.chat-pane-cache__pane--active[aria-hidden="false"]');
+                const pane = document.querySelector('max-chat-pane.chat-pane-cache__pane--active[aria-hidden="false"]');
                 const thread = pane?.querySelector('.chat-thread[role="log"]');
                 const users = Array.from(thread?.querySelectorAll('.chat-group.user .chat-text') ?? []);
                 const assistants = Array.from(thread?.querySelectorAll('.chat-group.assistant .chat-text') ?? []);
@@ -188,7 +188,7 @@ flow:
           args:
             - pageId:
                 ref: uiAckPageId
-              selector: aurotrone-app
+              selector: max-app
               timeoutMs:
                 expr: liveTurnTimeoutMs(env, 45000)
         - try:
@@ -288,7 +288,7 @@ flow:
           value:
             expr: |
               `(() => {
-                const pane = document.querySelector('aurotrone-chat-pane.chat-pane-cache__pane--active[aria-hidden="false"]');
+                const pane = document.querySelector('max-chat-pane.chat-pane-cache__pane--active[aria-hidden="false"]');
                 const thread = pane?.querySelector('.chat-thread[role="log"]');
                 const users = Array.from(thread?.querySelectorAll('.chat-group.user .chat-text') ?? []);
                 const assistants = Array.from(thread?.querySelectorAll('.chat-group.assistant .chat-text') ?? []);
@@ -308,7 +308,7 @@ flow:
           args:
             - pageId:
                 ref: uiImagePageId
-              selector: aurotrone-app
+              selector: max-app
               timeoutMs:
                 expr: liveTurnTimeoutMs(env, 45000)
         - try:

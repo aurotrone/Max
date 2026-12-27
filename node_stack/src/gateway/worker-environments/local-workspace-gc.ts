@@ -1,6 +1,6 @@
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import { LOCAL_WORKSPACE_CONTENT_BATCH } from "./local-workspace-cas.js";
 
 export async function sweepLocalWorkspaceManifests(params: {
@@ -8,13 +8,13 @@ export async function sweepLocalWorkspaceManifests(params: {
   assertCurrent: () => void;
   env?: NodeJS.ProcessEnv;
 }): Promise<void> {
-  const context = captureAurotroneStateWorkerContext({ env: params.env });
+  const context = captureMaxStateWorkerContext({ env: params.env });
   const assertCurrent = () => {
     params.signal.throwIfAborted();
     params.assertCurrent();
   };
   assertCurrent();
-  const epoch = await runAurotroneStateWorkerOperation(
+  const epoch = await runMaxStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({
@@ -27,7 +27,7 @@ export async function sweepLocalWorkspaceManifests(params: {
   if (epoch === null) {
     return;
   }
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "localWorkspace.sweepCandidates", input: { epoch } },
     { context, current: true, live: true, signal: params.signal },
@@ -42,7 +42,7 @@ export async function sweepLocalWorkspaceManifests(params: {
     offset < Math.max(packs.length, paths.length);
     offset += LOCAL_WORKSPACE_CONTENT_BATCH
   ) {
-    await runAurotroneStateWorkerOperation(
+    await runMaxStateWorkerOperation(
       context,
       (scope) =>
         scope.execute({
@@ -59,7 +59,7 @@ export async function sweepLocalWorkspaceManifests(params: {
     );
     assertCurrent();
   }
-  await runAurotroneStateWorkerOperation(
+  await runMaxStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "localWorkspace.finishSweep", input: { epoch } }),
     { assertCurrent },

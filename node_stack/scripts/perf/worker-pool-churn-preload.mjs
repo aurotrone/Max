@@ -5,13 +5,13 @@ import { GCProfiler } from "node:v8";
 import threads, { isMainThread, MessagePort, parentPort, threadId } from "node:worker_threads";
 
 const output =
-  process.env.AUROTRONE_BENCH_POOL_CHURN_DIR ??
-  (process.env.AUROTRONE_STATE_DIR
-    ? path.join(process.env.AUROTRONE_STATE_DIR, "pool-churn")
+  process.env.MAX_BENCH_POOL_CHURN_DIR ??
+  (process.env.MAX_STATE_DIR
+    ? path.join(process.env.MAX_STATE_DIR, "pool-churn")
     : undefined);
 if (output && isMainThread) {
   mkdirSync(output, { recursive: true });
-  const key = Symbol.for("aurotrone.bench.pool-churn");
+  const key = Symbol.for("max.bench.pool-churn");
   const pools = new WeakMap();
   const live = new Map();
   let sequence = 0;
@@ -58,7 +58,7 @@ if (output && isMainThread) {
         ...result,
         source: source.replace(
           declaration,
-          `${declaration}\nglobalThis[Symbol.for("aurotrone.bench.pool-churn")]?.(worker, pool);`,
+          `${declaration}\nglobalThis[Symbol.for("max.bench.pool-churn")]?.(worker, pool);`,
         ),
       };
     },
@@ -89,8 +89,8 @@ if (output) {
             ? options.env
             : {
                 ...(options.env ?? process.env),
-                AUROTRONE_BENCH_POOL_CHURN_DIR: output,
-                AUROTRONE_BENCH_POOL_SPAWN_AT: String(Date.now()),
+                MAX_BENCH_POOL_CHURN_DIR: output,
+                MAX_BENCH_POOL_SPAWN_AT: String(Date.now()),
               },
       });
     }
@@ -102,7 +102,7 @@ const script = path.basename(process.argv[1] ?? "");
 if (
   output &&
   !isMainThread &&
-  /^(session-transcript|aurotrone-state-read|git-operation|disk-budget|plugin-model-catalog-read|client-credential|identity-file|control-ui-file|discovery|provider-prompt-state)\.worker\.[cm]?[jt]s$/.test(
+  /^(session-transcript|max-state-read|git-operation|disk-budget|plugin-model-catalog-read|client-credential|identity-file|control-ui-file|discovery|provider-prompt-state)\.worker\.[cm]?[jt]s$/.test(
     script,
   )
 ) {
@@ -137,7 +137,7 @@ if (
         threadId,
         atEpochMs: Date.now(),
         elapsedMs: performance.now() - started,
-        spawnToNowMs: Date.now() - Number(process.env.AUROTRONE_BENCH_POOL_SPAWN_AT),
+        spawnToNowMs: Date.now() - Number(process.env.MAX_BENCH_POOL_SPAWN_AT),
         threadCpuMs: (used.user + used.system) / 1000,
         estimatedAllocatedBytes:
           phase === "first-task" ? memory.heapUsed - initial.heapUsed + reclaimed : undefined,
@@ -156,7 +156,7 @@ if (
     }
     observed.add(port);
     const incoming = (message) => {
-      if (message?.type === "aurotrone.worker-task-port" && message.port instanceof MessagePort) {
+      if (message?.type === "max.worker-task-port" && message.port instanceof MessagePort) {
         observe(message.port);
       }
       if (typeof message?.taskId === "number" && "input" in message && !("responseId" in message)) {

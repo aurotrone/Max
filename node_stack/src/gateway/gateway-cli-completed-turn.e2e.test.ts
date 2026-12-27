@@ -10,17 +10,17 @@ it(
   "gives plugins the persisted completed turn on embedded and CLI backends",
   { timeout: 150_000 },
   async () => {
-    await withTempDir("aurotrone-completed-turn-", async (pluginDir) => {
+    await withTempDir("max-completed-turn-", async (pluginDir) => {
       await fs.writeFile(
         path.join(pluginDir, "package.json"),
         JSON.stringify({
           name: "completed-turn-cli",
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         }),
       );
       await fs.writeFile(
-        path.join(pluginDir, "aurotrone.plugin.json"),
+        path.join(pluginDir, "max.plugin.json"),
         JSON.stringify({
           id: "completed-turn-cli",
           cliBackends: ["completed-turn-cli"],
@@ -78,7 +78,7 @@ it(
             await fixture.client.request("sessions.patch", {
               key: sessionKey,
               model: backend === "cli" ? "completed-turn-cli/proof" : "mock-openai/fork-proof",
-              agentRuntime: backend === "cli" ? "completed-turn-cli" : "aurotrone",
+              agentRuntime: backend === "cli" ? "completed-turn-cli" : "max",
             });
             const { sessionId, entryId } = await fixture.dashboardTurn(sessionKey);
             const history = await fixture.client.request("chat.history", { sessionKey });

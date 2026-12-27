@@ -73,13 +73,13 @@ A group message is checked in this order:
 | Telegram        | Group, topic                                                                     |
 | Tlon            | Account, channel authorization rule                                              |
 
-Account-scoped settings go under `accounts.<id>` where supported. If Aurotrone cannot verify who created a thread, ordinary mention rules apply. Replying in someone else's thread does not make the bot its creator. Sender, channel, and bot-access restrictions still apply.
+Account-scoped settings go under `accounts.<id>` where supported. If Max cannot verify who created a thread, ordinary mention rules apply. Replying in someone else's thread does not make the bot its creator. Sender, channel, and bot-access restrictions still apply.
 
 Changes to mention rules or sender allowlists apply to new messages, not to turns already admitted. If a queued request is refused because the requester lost channel access, the channel gets no reply; the refusal is recorded in the session.
 
 The channel must deliver unmentioned messages:
 
-- Discord needs [Message Content Intent](/channels/discord/setup#quick-setup) in both the Developer Portal and the Aurotrone account configuration.
+- Discord needs [Message Content Intent](/channels/discord/setup#quick-setup) in both the Developer Portal and the Max account configuration.
 - Microsoft Teams needs the [`ChannelMessage.Read.Group` RSC permission](/channels/msteams/access-control#mentions-in-bot-created-threads).
 - Slack needs channel membership and the matching [`message.channels` or `message.groups` event subscription](/channels/slack/manifest-and-scopes#manifest-and-scope-checklist).
 - Telegram needs [privacy mode disabled or group-admin status](/channels/telegram/setup#privacy-mode-and-group-visibility).
@@ -93,7 +93,7 @@ Google Chat and channels without native threads do not support this option. Exte
 | Value                   | Behavior                                                                                                                                                                                             |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `"automatic"` (default) | Final assistant text posts to the room. The agent can still use `message(action=send)` for attachments.                                                                                              |
-| `"message_tool"`        | Visible answers must go through `message(action=send)`. Use it only with models that reliably follow tool-only delivery; missed final text stays private while Aurotrone attempts a bounded recovery. |
+| `"message_tool"`        | Visible answers must go through `message(action=send)`. Use it only with models that reliably follow tool-only delivery; missed final text stays private while Max attempts a bounded recovery. |
 
 `messages.visibleReplies: "message_tool"` applies the same rule to every source chat; the `groupChat` key is more specific for rooms.
 
@@ -107,7 +107,7 @@ Google Chat and channels without native threads do not support this option. Exte
 }
 ```
 
-- If the message tool is unavailable under the active tool policy, Aurotrone falls back to automatic replies. `aurotrone doctor` warns about this mismatch.
+- If the message tool is unavailable under the active tool policy, Max falls back to automatic replies. `max doctor` warns about this mismatch.
 - Native slash commands and authorized text `/...` commands always reply visibly. Unauthorized text `/...` turns in groups stay message-tool-only.
 - When a plugin owns the conversation binding and claims the turn, the plugin's reply is posted directly.
 - A token-only `NO_REPLY` ends a turn silently in either mode and discards unsent text. `agents.defaults.silentReply.group: "allow"` or `surfaces.<id>.silentReply.group` makes replies to unaddressed requests optional. The legacy `HEARTBEAT_OK` marker does not request silence; replace it with `NO_REPLY` in workspace instructions. See [Silent replies](/concepts/messages#silent-replies).
@@ -289,7 +289,7 @@ Group messages require a mention unless overridden per group. Defaults live unde
     entries: {
       main: {
         groupChat: {
-          mentionPatterns: ["@aurotrone", "aurotrone", "\\+15555550123"],
+          mentionPatterns: ["@max", "max", "\\+15555550123"],
           historyLimit: 50,
         },
       },
@@ -322,7 +322,7 @@ By default, `mentionPatterns` apply in every conversation. To keep broad pattern
 {
   messages: {
     groupChat: {
-      mentionPatterns: ["\\baurotrone\\b", "\\bops bot\\b"],
+      mentionPatterns: ["\\bmax\\b", "\\bops bot\\b"],
     },
   },
   channels: {
@@ -361,7 +361,7 @@ By default, `mentionPatterns` apply in every conversation. To keep broad pattern
 Some channels can restrict tools **inside a specific group/room/channel**, on top of global and agent tool policy (deny wins):
 
 - `tools`: `allow`, `alsoAllow`, and `deny` for the whole group.
-- `toolsBySender`: per-sender overrides. Keys use `channel:<channelId>:<senderId>`, `id:<senderId>`, `e164:<phone>`, `username:<handle>`, `name:<displayName>`, or `"*"`. Use primary channel ids (`msteams`, not `teams`). Run `aurotrone doctor --fix` to migrate retired unprefixed keys.
+- `toolsBySender`: per-sender overrides. Keys use `channel:<channelId>:<senderId>`, `id:<senderId>`, `e164:<phone>`, `username:<handle>`, `name:<displayName>`, or `"*"`. Use primary channel ids (`msteams`, not `teams`). Run `max doctor --fix` to migrate retired unprefixed keys.
 
 <Warning>
 Members can change the handles and display names that `username:` and `name:` match. Use `id:` keys for entries that grant extra tools or override group `deny` rules.

@@ -1,4 +1,4 @@
-import { runWithLocalStateOwner } from "aurotrone/plugin-sdk/cli-state-owner";
+import { runWithLocalStateOwner } from "max/plugin-sdk/cli-state-owner";
 import {
   assertSessionBackfillRollbackOptions,
   type MemorySessionBackfillOptions,
@@ -21,7 +21,7 @@ export async function runMemorySessionBackfillCli(
     },
     target: "memory session backfill",
     databaseEngine: "configured",
-    recoveryCommand: "aurotrone memory session-backfill --json",
+    recoveryCommand: "max memory session-backfill --json",
     ...(opts.apply ? { timeoutMs: null } : {}),
     ...(opts.archiveFiles?.length ? { onForeignOwner: "refuse" as const } : {}),
     runLocal: async () => {

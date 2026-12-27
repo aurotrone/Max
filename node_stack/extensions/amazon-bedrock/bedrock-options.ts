@@ -1,13 +1,13 @@
 import type { CachePointBlock } from "@aws-sdk/client-bedrock-runtime";
-import { resolveClaudeModelIdentity } from "aurotrone/plugin-sdk/claude-model-runtime";
+import { resolveClaudeModelIdentity } from "max/plugin-sdk/claude-model-runtime";
 import type {
   CacheRetention,
   Model,
   ModelThinkingLevel,
   StreamOptions,
   ThinkingBudgets,
-} from "aurotrone/plugin-sdk/llm";
-import type { ProviderModelProfileClassesContext } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/llm";
+import type { ProviderModelProfileClassesContext } from "max/plugin-sdk/plugin-entry";
 import { AMAZON_BEDROCK_CLAUDE_CACHE_RETENTION } from "./model-profiles/claude.generated.js";
 import { matchesAmazonErgoProfile } from "./thinking-policy.js";
 
@@ -38,14 +38,14 @@ export function resolveModelProfileClasses(
   if (
     ctx.provider !== "amazon-bedrock" ||
     ctx.runtime !== "embedded" ||
-    ctx.classes.includes("aurotrone:gpt-5-prompt")
+    ctx.classes.includes("max:gpt-5-prompt")
   ) {
     return undefined;
   }
   const classId = matchesAmazonErgoProfile(ctx.modelId, ctx.catalogCanonicalModelId)
-    ? "aurotrone:amazon-bedrock-ergo"
+    ? "max:amazon-bedrock-ergo"
     : isNamedBedrockCacheModel(ctx.modelId, ctx.catalogCanonicalModelId)
-      ? "aurotrone:amazon-bedrock-claude-cache"
+      ? "max:amazon-bedrock-claude-cache"
       : undefined;
   if (!classId) {
     return undefined;
@@ -64,7 +64,7 @@ export function resolveBedrockCacheRetention(
   if (policy === "nova") {
     return "none";
   }
-  if (typeof process !== "undefined" && process.env.AUROTRONE_CACHE_RETENTION === "long") {
+  if (typeof process !== "undefined" && process.env.MAX_CACHE_RETENTION === "long") {
     return "long";
   }
   if (

@@ -11,8 +11,8 @@ import { normalizeReplyPayloadDirectives } from "./reply-delivery.js";
 
 it.each<[ProviderFailureReason, string]>([
   ["rate_limit", "Example Router is rate limiting Example Model."],
-  ["billing", "Example Router reported a billing problem with the account Aurotrone uses."],
-  ["auth", "Aurotrone couldn’t sign in to Example Router."],
+  ["billing", "Example Router reported a billing problem with the account Max uses."],
+  ["auth", "Max couldn’t sign in to Example Router."],
 ])(
   "draws a classified %s notice without provider prose or an agent prefix",
   (failoverReason, sentence) => {
@@ -60,7 +60,7 @@ it("draws a labeled setting once and stays stable for the prepared owner", () =>
   expect(result).toMatchObject({
     kind: "deliver",
     payload: {
-      text: "> Aurotrone couldn’t sign in to Example Router. [Open provider settings](<https://gateway.example/settings#fixture>).",
+      text: "> Max couldn’t sign in to Example Router. [Open provider settings](<https://gateway.example/settings#fixture>).",
     },
   });
   if (result.kind !== "deliver") {
@@ -109,7 +109,7 @@ it("keeps notice labels literal through directive and outbound delivery preparat
   if (result.kind !== "deliver") {
     throw new Error("Expected a notice");
   }
-  const text = provider + " reported a billing problem with the account Aurotrone uses.";
+  const text = provider + " reported a billing problem with the account Max uses.";
   const [planned] = createOutboundPayloadPlan([result.payload]);
   expect(planned?.payload.text).toBe(text);
   expect(planned?.payload.replyToCurrent).not.toBe(true);
@@ -126,7 +126,7 @@ it.each([undefined, "private diagnostic"])(
     const plan = createOutboundPayloadPlan([
       { text, failure: { provider: "unnamed-fixture", failoverReason: "auth" } },
     ]);
-    const notice = "Aurotrone couldn’t sign in to the model provider.";
+    const notice = "Max couldn’t sign in to the model provider.";
     expect(plan[0]?.payload.text).toBe(notice);
     expect(projectOutboundPayloadPlanForMirror(plan).text).toBe(notice);
   },

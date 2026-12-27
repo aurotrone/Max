@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
 import { runEmbeddedAgent } from "../agents/embedded-agent.js";
 import { readPreparedModelCatalog } from "../agents/prepared-model-catalog.js";
@@ -163,7 +163,7 @@ telegramOutboundForTest.sendMedia = async ({
 
 export function setupIsolatedAgentTurnMocks(params?: { fast?: boolean }): void {
   if (params?.fast) {
-    vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+    vi.stubEnv("MAX_TEST_FAST", "1");
   }
   vi.mocked(runEmbeddedAgent).mockReset();
   vi.mocked(readPreparedModelCatalog).mockResolvedValue([]);

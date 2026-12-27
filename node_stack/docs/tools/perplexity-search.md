@@ -6,16 +6,16 @@ read_when:
 title: "Perplexity search"
 ---
 
-Aurotrone supports the Perplexity Search API as a `web_search` provider. It returns structured results with `title`, `url`, and `snippet` fields.
+Max supports the Perplexity Search API as a `web_search` provider. It returns structured results with `title`, `url`, and `snippet` fields.
 
-For compatibility, Aurotrone also supports legacy Perplexity Sonar/OpenRouter setups. If you use `OPENROUTER_API_KEY`, an `sk-or-...` key in `plugins.entries.perplexity.config.webSearch.apiKey`, or set `plugins.entries.perplexity.config.webSearch.baseUrl` / `model`, the provider switches to the chat-completions path and returns AI-synthesized answers with citations instead of structured Search API results.
+For compatibility, Max also supports legacy Perplexity Sonar/OpenRouter setups. If you use `OPENROUTER_API_KEY`, an `sk-or-...` key in `plugins.entries.perplexity.config.webSearch.apiKey`, or set `plugins.entries.perplexity.config.webSearch.baseUrl` / `model`, the provider switches to the chat-completions path and returns AI-synthesized answers with citations instead of structured Search API results.
 
 ## Install plugin
 
 Install the official plugin:
 
 ```bash
-aurotrone plugins install @aurotrone/perplexity-plugin
+max plugins install @max/perplexity-plugin
 ```
 
 Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -92,9 +92,9 @@ Optional compatibility controls:
 
 ## Where to set the key
 
-**Via config:** run `aurotrone configure --section web`. It stores the key in `~/.aurotrone/aurotrone.json` under `plugins.entries.perplexity.config.webSearch.apiKey`. That field also accepts SecretRef objects.
+**Via config:** run `max configure --section web`. It stores the key in `~/.max/Max.json` under `plugins.entries.perplexity.config.webSearch.apiKey`. That field also accepts SecretRef objects.
 
-**Via environment:** set `PERPLEXITY_API_KEY` or `OPENROUTER_API_KEY` in the Gateway process environment. For a gateway install, put it in `~/.aurotrone/.env` (or your service environment). See [Env vars](/help/faq#env-vars-and-env-loading).
+**Via environment:** set `PERPLEXITY_API_KEY` or `OPENROUTER_API_KEY` in the Gateway process environment. For a gateway install, put it in `~/.max/.env` (or your service environment). See [Env vars](/help/faq#env-vars-and-env-loading).
 
 If `provider: "perplexity"` is configured and the Perplexity key SecretRef is unresolved with no env fallback, startup/reload fails fast.
 

@@ -11,7 +11,7 @@ import {
   prepareSimpleCompletionModel,
 } from "../agents/simple-completion-runtime.js";
 import { createZeroUsageFixture } from "../agents/test-helpers/usage-fixtures.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { Context, Model, ProviderStreamOptions } from "../llm/types.js";
 import { createAssistantMessageEventStream } from "../llm/utils/event-stream.js";
 import { summarizeText } from "../plugin-sdk/speech-core.js";
@@ -180,12 +180,12 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
   });
 }};`,
   });
-  writeFixtureJson(dir, "aurotrone.plugin.json", {
+  writeFixtureJson(dir, "max.plugin.json", {
     id,
     providers: [id],
     configSchema: { type: "object", properties: {}, additionalProperties: false },
   });
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       entries: { main: {} },
       defaults: { workspace: dir, model: { primary: `${id}/default-model` } },

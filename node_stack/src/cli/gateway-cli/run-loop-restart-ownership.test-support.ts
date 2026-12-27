@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
 import { setImmediate as nextLoopTurn } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type { GatewayServer } from "../../gateway/server-public.js";
@@ -75,7 +75,7 @@ export function registerGatewayRestartOwnershipTests({
     const workerCpu = await import("../../infra/worker-cpu.js");
     const { startGatewayStateOwnerHeartbeat } =
       await import("../../infra/gateway-state-owner-heartbeat.js");
-    const lockPath = path.join(tempDirs.make("aurotrone-run-loop-owner-loss-"), "owner.lock");
+    const lockPath = path.join(tempDirs.make("max-run-loop-owner-loss-"), "owner.lock");
     fs.writeFileSync(lockPath, "owner");
     const createWorker = workerCpu.createCpuTrackedWorker;
     const observe = vi
@@ -126,8 +126,8 @@ export function registerGatewayRestartOwnershipTests({
     "keeps restart ownership inside a service cgroup (noRespawn=$noRespawn, cleanupCompletes=$cleanupCompletes)",
     async ({ noRespawn, cleanupCompletes }) => {
       if (noRespawn) {
-        process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway.service";
-        process.env.AUROTRONE_NO_RESPAWN = "1";
+        process.env.MAX_SYSTEMD_UNIT = "max-gateway.service";
+        process.env.MAX_NO_RESPAWN = "1";
       }
       serviceBudget(true);
       consumeRestart.mockReturnValueOnce({ force: true });
@@ -159,7 +159,7 @@ export function registerGatewayRestartOwnershipTests({
           expect(acquireLock).toHaveBeenCalledWith(
             expect.objectContaining({
               listenerMode: noRespawn ? "supervised" : "foreground",
-              supervisor: noRespawn ? { kind: "systemd", name: "aurotrone-gateway.service" } : null,
+              supervisor: noRespawn ? { kind: "systemd", name: "max-gateway.service" } : null,
             }),
           );
         } finally {
@@ -179,8 +179,8 @@ export function registerGatewayRestartOwnershipTests({
     "passes the remaining forced restart budget and reports %s cleanup before process exit",
     async (outcome) => {
       setPlatform("linux");
-      vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
-      vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "external");
+      vi.stubEnv("MAX_SYSTEMD_UNIT", "max-gateway.service");
+      vi.stubEnv("MAX_SUPERVISOR_MODE", "external");
       consumeIntent.mockResolvedValueOnce({ force: true });
       serviceBudget();
       await withIsolatedSignals(async ({ captureSignal }) => {

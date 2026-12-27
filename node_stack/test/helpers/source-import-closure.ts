@@ -57,7 +57,7 @@ export function findSourceImportBackedges(
               : specifier.startsWith(prefix!) && specifier.endsWith(suffix);
           });
           const workspacePackage =
-            specifier.startsWith("@aurotrone/") &&
+            specifier.startsWith("@max/") &&
             fs.existsSync(
               path.join(repoRoot, "packages", specifier.split("/")[1]!, "package.json"),
             );
@@ -65,7 +65,7 @@ export function findSourceImportBackedges(
             !specifier.startsWith(".") &&
             !path.isAbsolute(specifier) &&
             !mapped &&
-            !specifier.startsWith("aurotrone/") &&
+            !specifier.startsWith("max/") &&
             !workspacePackage
           ) {
             continue;

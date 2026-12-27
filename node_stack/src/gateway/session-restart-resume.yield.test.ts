@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import {
@@ -21,12 +21,12 @@ import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sql
 import { appendTranscriptMessage } from "../config/sessions/session-accessor.sqlite-transcript-write.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { resolvePhysicalSessionStorePath } from "../config/sessions/session-store-path.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { createDiagnosticLogRecordCapture } from "../logging/test-helpers/diagnostic-log-capture.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { ensureSessionPendingInputsSchema } from "../state/aurotrone-agent-pending-inputs-schema.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { ensureSessionPendingInputsSchema } from "../state/max-agent-pending-inputs-schema.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { decideChannelOwnerPrincipal } from "./operator-admission.js";
 import { captureChannelOperatorRunAuthority } from "./operator-run-authority.js";
 import type { QueuedOperatorRecoverySource } from "./operator-run-recovery-source.codec.js";
@@ -56,8 +56,8 @@ it.for([
   "stopped",
   "interrupted",
 ] as const)("recovers a parked dashboard root from its recorded wake source (%s)", (source) =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const cfg: AurotroneConfig = {
+  withMaxTestState({ scenario: "minimal" }, async () => {
+    const cfg: MaxConfig = {
       agents: { entries: { main: {} } },
       commands: { ownerAllowFrom: ["discord:111"] },
     };
@@ -249,8 +249,8 @@ it.for([
 it.for(["pending-lost-exec", "owed-exec"] as const)(
   "keeps a yielded root parked when a background exec wake survives restart (%s)",
   (wakeKind, test) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
-      const cfg: AurotroneConfig = {
+    withMaxTestState({ scenario: "minimal" }, async () => {
+      const cfg: MaxConfig = {
         agents: { entries: { main: {} } },
         commands: { ownerAllowFrom: ["telegram:111"] },
       };
@@ -276,7 +276,7 @@ it.for(["pending-lost-exec", "owed-exec"] as const)(
             chat.agentId === target.agentId && chat.sessionKey === target.sessionKey,
         });
       } else {
-        const database = openAurotroneAgentDatabase({ agentId: target.agentId });
+        const database = openMaxAgentDatabase({ agentId: target.agentId });
         ensureSessionPendingInputsSchema(database.db);
         database.db
           .prepare(`INSERT INTO session_pending_inputs (
@@ -401,8 +401,8 @@ it.for(["pending-lost-exec", "owed-exec"] as const)(
 );
 
 it("preserves requester custody and resumes a subagent yielded on a background exec after graceful restart", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const cfg: AurotroneConfig = {
+  withMaxTestState({ scenario: "minimal" }, async () => {
+    const cfg: MaxConfig = {
       agents: { entries: { main: {} } },
       commands: { ownerAllowFrom: ["telegram:111"] },
     };

@@ -44,7 +44,7 @@ data and restrict the target agent's tools and workspace separately.
 | `allowedSessionKeyPrefixes` | unrestricted                    | Case-insensitive prefixes for explicit request/mapping keys and the default/generated key. An empty list or all-blank list imposes no restriction; blank entries are otherwise ignored. See session policy below. |
 | `presets`                   | `[]`                            | Built-in mappings appended after custom mappings. Available preset: `"gmail"`; unknown names add no mappings.                                                                                                     |
 | `mappings`                  | `[]`                            | Ordered mapping list; first match wins. See [Mapping details](/gateway/config-hooks#mapping-details).                                                                                                             |
-| `transformsDir`             | `<config-dir>/hooks/transforms` | Transform directory, constrained to that root, including symlink containment. Normally `~/.aurotrone/hooks/transforms`.                                                                                            |
+| `transformsDir`             | `<config-dir>/hooks/transforms` | Transform directory, constrained to that root, including symlink containment. Normally `~/.max/hooks/transforms`.                                                                                            |
 | `gmail`                     | unset                           | Gmail transport and processing defaults; see [Gmail integration](/gateway/config-hooks#gmail-integration).                                                                                                        |
 | `internal`                  | separate subsystem              | Internal event-hook configuration; see [Hooks](/automation/hooks). It does not enable HTTP ingress.                                                                                                               |
 
@@ -53,7 +53,7 @@ Gateway startup continues with external HTTP hooks disabled and logs a warning.
 Supply the referenced secret to the Gateway process and reload or restart to
 enable the endpoints. An unresolved token in a hot reload is rejected; the
 previous valid hooks configuration remains active. Internal event hooks are a
-separate subsystem. `aurotrone doctor` reports unresolved hook credentials in its
+separate subsystem. `max doctor` reports unresolved hook credentials in its
 current environment and gives recovery guidance; it does not generate a
 replacement secret or overwrite the configured reference. The CLI and Gateway
 service can have different environments.
@@ -67,11 +67,11 @@ started outside host exec, such as plugin daemons, MCP servers and ACP
 harnesses, are not covered by this rule.
 
 `hooks.token` should be distinct from active Gateway shared-secret auth
-(`gateway.auth.token` / `AUROTRONE_GATEWAY_TOKEN` or `gateway.auth.password` /
-`AUROTRONE_GATEWAY_PASSWORD`). Startup logs a non-fatal warning on reuse;
-`aurotrone security audit` reports a critical finding, including password auth
+(`gateway.auth.token` / `MAX_GATEWAY_TOKEN` or `gateway.auth.password` /
+`MAX_GATEWAY_PASSWORD`). Startup logs a non-fatal warning on reuse;
+`max security audit` reports a critical finding, including password auth
 supplied at audit time (`--auth password --password <password>`). Use
-`aurotrone doctor --fix` to rotate a persisted reused hook token, then update all
+`max doctor --fix` to rotate a persisted reused hook token, then update all
 external senders.
 
 ### Hook HTTP contract
@@ -80,7 +80,7 @@ Paths below assume `hooks.path: "/hooks"`; replace that prefix if configured
 differently. Send `POST` with a JSON body and
 `Content-Type: application/json`.
 
-Authentication accepts `Authorization: Bearer <token>` or `x-aurotrone-token`.
+Authentication accepts `Authorization: Bearer <token>` or `x-max-token`.
 A nonempty Bearer token takes precedence. A `token` query parameter is rejected
 with `400`, even if a valid header is also present. Missing or wrong credentials
 return `401`. After 20 failed attempts in a 60-second window, further invalid
@@ -243,7 +243,7 @@ workspace skill directories; move invalid modules there or remove an invalid
 ### Hook retries and fan-out
 
 Agent replay keys resolve in this order: `Idempotency-Key`,
-`X-Aurotrone-Idempotency-Key`, then payload `idempotencyKey`. Only trimmed nonempty
+`X-Max-Idempotency-Key`, then payload `idempotencyKey`. Only trimmed nonempty
 strings of at most 256 characters are used. The same key replays only for the
 same token, path, and resolved dispatch fields; changing the message or routing
 can create a new run. Pending admissions and admitted runs with unresolved
@@ -340,10 +340,10 @@ example and must be available to the reader. Gmail fields:
 | `hooks.gmail` field          | Runtime default              | Contract                                                                                                                                                      |
 | ---------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `account`                    | required                     | Gmail account already authorized in `gog`.                                                                                                                    |
-| `label`                      | `"INBOX"`                    | Gmail label to watch. Aurotrone excludes `SPAM`, `TRASH`, `DRAFT`, and `SENT` when launching the watcher.                                                      |
+| `label`                      | `"INBOX"`                    | Gmail label to watch. Max excludes `SPAM`, `TRASH`, `DRAFT`, and `SENT` when launching the watcher.                                                      |
 | `topic`                      | required                     | Full Pub/Sub topic path. Setup can provision the `gog-gmail-watch` topic.                                                                                     |
 | `subscription`               | `"gog-gmail-watch-push"`     | Pub/Sub subscription used by setup.                                                                                                                           |
-| `pushToken`                  | required                     | Authenticates incoming pushes to the watcher. Separate from `hooks.token`, which authenticates forwarding to Aurotrone. Setup generates one if absent.         |
+| `pushToken`                  | required                     | Authenticates incoming pushes to the watcher. Separate from `hooks.token`, which authenticates forwarding to Max. Setup generates one if absent.         |
 | `hookUrl`                    | local Gateway `/hooks/gmail` | Forwarding URL built from `hooks.path` and Gateway port unless configured.                                                                                    |
 | `includeBody`                | `true`                       | Include email body snippets. Set `false` in config to omit them.                                                                                              |
 | `maxBytes`                   | `20000`                      | Positive integer per-message body limit passed to the watcher. Also used to derive the Gmail HTTP body allowance.                                             |
@@ -368,11 +368,11 @@ retries](/gateway/config-hooks#hook-retries-and-fan-out).
 
 When `hooks.enabled: true` and `hooks.gmail.account` is set, the Gateway starts
 `gog gmail watch serve` if its executable and required transport configuration
-are available, and renews the watch. Set `AUROTRONE_SKIP_GMAIL_WATCHER=1` to opt out.
+are available, and renews the watch. Set `MAX_SKIP_GMAIL_WATCHER=1` to opt out.
 Do not start a second foreground watcher on the same listener. Setup output can
 contain tokens; see the [CLI reference](/cli/webhooks).
 
-The watcher probes the selected Gog executable. Gog v0.48.0 and supporting builds use `--token-env` and `--hook-token-env` automatically. Older Gog and inconclusive probes keep the existing connection working through legacy arguments, with one warning per watcher lifecycle; these connections remain affected by local process-argument token exposure until Gog is upgraded. Serve retries never downgrade environment transport. Startup does not upgrade packages. Interactive setup/run and explicit `aurotrone doctor --repair` can upgrade eligible, unpinned Homebrew installations; custom wrappers and other installations remain operator-managed. After upgrading Gog, restart the watcher or Gateway. See [compatibility and upgrades](/cli/webhooks#webhooks-gmail-run). A started watcher is not readiness or registration proof.
+The watcher probes the selected Gog executable. Gog v0.48.0 and supporting builds use `--token-env` and `--hook-token-env` automatically. Older Gog and inconclusive probes keep the existing connection working through legacy arguments, with one warning per watcher lifecycle; these connections remain affected by local process-argument token exposure until Gog is upgraded. Serve retries never downgrade environment transport. Startup does not upgrade packages. Interactive setup/run and explicit `max doctor --repair` can upgrade eligible, unpinned Homebrew installations; custom wrappers and other installations remain operator-managed. After upgrading Gog, restart the watcher or Gateway. See [compatibility and upgrades](/cli/webhooks#webhooks-gmail-run). A started watcher is not readiness or registration proof.
 
 A successful push or hook response is transport/admission evidence, not proof of
 completed email processing or delivery. Verify the restricted reader through

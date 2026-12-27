@@ -7,7 +7,7 @@ import {
   enqueueExecutionIdentityContextAtAdmission,
 } from "../../audit/execution-identity-admission.js";
 import { startAgentLocalAuditWriter } from "../../commands/agent-local-audit.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { GatewayClientRequestError } from "../../gateway/client.js";
 import {
   createAgentToAgentPolicy,
@@ -18,10 +18,10 @@ import {
   resolveSessionToolsVisibility,
 } from "../../plugin-sdk/session-visibility.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { withGatewayToolCallerIdentity } from "./gateway-caller-context.js";
 import {
   formatSessionToolAccessDenial,
@@ -45,8 +45,8 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 });
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -175,7 +175,7 @@ it.each(["parentSessionKey", "spawnedBy"] as const)(
   async (lineageField) => {
     const parentKey = "agent:main:subagent:parent";
     const targetSessionKey = "agent:main:subagent:old-child";
-    const config: AurotroneConfig = { tools: { sessions: { visibility: "tree" } } };
+    const config: MaxConfig = { tools: { sessions: { visibility: "tree" } } };
     let described = {
       key: targetSessionKey,
       agentId: "main",
@@ -226,12 +226,12 @@ it("resolveSessionToolsVisibility defaults to all when unset or invalid", () => 
   expect(
     resolveSessionToolsVisibility({
       tools: { sessions: { visibility: "invalid" } },
-    } as unknown as AurotroneConfig),
+    } as unknown as MaxConfig),
   ).toBe("all");
 });
 
 it("restricts non-subagent sandboxed sessions to spawned visibility", () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     tools: { sessions: { visibility: "all" } },
     agents: { defaults: { sandbox: { sessionToolsVisibility: "spawned" } } },
   };
@@ -381,7 +381,7 @@ it.each(["tree", "all"] as const)(
     const parentKey = "agent:main:dashboard:parent";
     const controllerKey = "agent:main:dashboard:controller";
     const targetSessionKey = "agent:worker:subagent:child";
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { entries: { main: {}, worker: {} } },
       tools: { sessions: { visibility }, agentToAgent: { enabled: true } },
     };
@@ -415,8 +415,8 @@ it.each(["tree", "all"] as const)(
 
 it("persists unknown ownership evidence with an opaque target through the local writer", async () => {
   const now = Date.now();
-  const stateDir = tempDirs.make("aurotrone-session-access-audit-");
-  const database = { env: { AUROTRONE_STATE_DIR: stateDir } };
+  const stateDir = tempDirs.make("max-session-access-audit-");
+  const database = { env: { MAX_STATE_DIR: stateDir } };
   const stopWriter = startAgentLocalAuditWriter(
     { logging: { audit: { executionIdentity: true } } },
     { stateDir },
@@ -469,7 +469,7 @@ it("persists unknown ownership evidence with an opaque target through the local 
   }
 
   const page = pageExecutionDecisionFactsForContextInDatabase(
-    openAurotroneStateDatabase(database).db,
+    openMaxStateDatabase(database).db,
     { context: token, limit: 10, now: now + 1 },
   );
   expect(page.receipts).toHaveLength(1);
@@ -548,7 +548,7 @@ it.each([
     "agent:codex:acp:child-1",
     "tree",
     ownershipEvidence,
-    "Session history denied because spawned-session ownership lookup failed (transient); retry once, then ask the operator to inspect Aurotrone logs.",
+    "Session history denied because spawned-session ownership lookup failed (transient); retry once, then ask the operator to inspect Max logs.",
   ],
 ] as const)(
   "preserves %s denial guidance for %s",

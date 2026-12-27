@@ -17,7 +17,7 @@ async function writeEntry(root: string, relativePath: string) {
 }
 
 it.each([false, true])("resolves channel MCP with packaged output=%s", async (packaged) => {
-  const root = tempDirs.make("aurotrone-qalab-cli-entry-");
+  const root = tempDirs.make("max-qalab-cli-entry-");
   const channelServerPath = await writeEntry(root, "src/mcp/channel-server.ts");
   const distEntry = packaged ? await writeEntry(root, "dist/index.js") : undefined;
   const mcp = testing.resolveChannelMcpInvocation({
@@ -37,20 +37,20 @@ it.each([false, true])("resolves channel MCP with packaged output=%s", async (pa
   } else {
     expect(mcp).toMatchObject({ command: process.execPath, cwd: root });
     expect(mcp.args.slice(0, 3)).toStrictEqual(["--import", "tsx", "--eval"]);
-    for (const text of [channelServerPath, "serveAurotroneChannelMcp"]) {
+    for (const text of [channelServerPath, "serveMaxChannelMcp"]) {
       expect(mcp.args[3]).toContain(text);
     }
     expect(mcp.envPatch).toStrictEqual({
-      AUROTRONE_QA_GATEWAY_TOKEN: "secret-token",
-      AUROTRONE_QA_GATEWAY_URL: "ws://127.0.0.1:12345",
+      MAX_QA_GATEWAY_TOKEN: "secret-token",
+      MAX_QA_GATEWAY_URL: "ws://127.0.0.1:12345",
     });
   }
 });
 
 it("isolates the source plugin-tools MCP invocation", () => {
-  const root = tempDirs.make("aurotrone-qalab-cli-entry-");
+  const root = tempDirs.make("max-qalab-cli-entry-");
   const invocation = testing.resolvePluginToolsMcpInvocation({
-    configPath: "/tmp/plugin-tools/aurotrone.json",
+    configPath: "/tmp/plugin-tools/max.json",
     homeDir: "/tmp/plugin-tools/home",
     repoRoot: root,
     stateDir: "/tmp/plugin-tools/state",
@@ -66,10 +66,10 @@ it("isolates the source plugin-tools MCP invocation", () => {
     cwd: root,
     env: {
       HOME: "/tmp/plugin-tools/home",
-      AUROTRONE_CONFIG_PATH: "/tmp/plugin-tools/aurotrone.json",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_HOME: "/tmp/plugin-tools/home",
-      AUROTRONE_STATE_DIR: "/tmp/plugin-tools/state",
+      MAX_CONFIG_PATH: "/tmp/plugin-tools/max.json",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_HOME: "/tmp/plugin-tools/home",
+      MAX_STATE_DIR: "/tmp/plugin-tools/state",
     },
   });
 });
@@ -91,12 +91,12 @@ it("sets explicit timeouts for each plugin-tools MCP request", async () => {
   }
 });
 
-it.runIf(process.env.AUROTRONE_QA_REAL_GATEWAY === "1")(
+it.runIf(process.env.MAX_QA_REAL_GATEWAY === "1")(
   "retries a real pre-dispatch Gateway refusal before negotiating the MCP protocol",
   async () => {
     const proof = await testing.runMcpGatewayStartupRetryProof({
       repoRoot: path.resolve(import.meta.dirname, "../../../.."),
-      artifactBase: tempDirs.make("aurotrone-mcp-retry-"),
+      artifactBase: tempDirs.make("max-mcp-retry-"),
       scenarioId: "mcp-gateway-connect-startup-retry",
     });
     expect(proof).toMatch(/startup retries=[1-9]/u);

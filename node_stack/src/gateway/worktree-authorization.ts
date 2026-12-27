@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveRecordedProjectByRoot } from "../projects/project-registry.js";
 import { operatorScopeSatisfied } from "../shared/operator-scope-compat.js";
 import { ADMIN_SCOPE, WRITE_SCOPE } from "./operator-scopes.js";
@@ -6,7 +6,7 @@ import { resolveWorkspacePathContainment } from "./server-methods/workspace-path
 
 export async function resolveWriteScopedWorktreeRepository(
   repoRoot: string,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<string | undefined> {
   const containment = await resolveWorkspacePathContainment(repoRoot, cfg);
   return containment?.path ?? (await resolveRecordedProjectByRoot(repoRoot))?.repoRoot;
@@ -14,7 +14,7 @@ export async function resolveWriteScopedWorktreeRepository(
 
 export function resolveAuthorizedWorktreeRepository(
   repoRoot: string,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   scopes: readonly string[],
 ): Promise<string | undefined> {
   if (!operatorScopeSatisfied(WRITE_SCOPE, scopes)) {

@@ -1,15 +1,15 @@
-import { resolveConfiguredAcpBindingRecord } from "aurotrone/plugin-sdk/acp-binding-resolve-runtime";
+import { resolveConfiguredAcpBindingRecord } from "max/plugin-sdk/acp-binding-resolve-runtime";
 import {
   inspectConversationBindingAsync,
   type ConversationBindingInspection,
-} from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
-import { inspectRuntimeConversationBindingRoute } from "aurotrone/plugin-sdk/conversation-binding-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/conversation-binding-inspection-runtime";
+import { inspectRuntimeConversationBindingRoute } from "max/plugin-sdk/conversation-binding-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import {
   buildAgentSessionKey,
   deriveLastRoutePolicy,
   resolveAgentIdFromSessionKey,
-} from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/routing";
 import type { CoreConfig } from "../../types.js";
 import { resolveMatrixThreadSessionKeys } from "./threads.js";
 

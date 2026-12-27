@@ -34,7 +34,7 @@ const statementKinds: [RegExp, string][] = [
 
 it("admits the six-call census identity workload once and bounds its database work", async () => {
   const root = dirs.make("credential-budget-");
-  const env = { HOME: root, AUROTRONE_STATE_DIR: root };
+  const env = { HOME: root, MAX_STATE_DIR: root };
   {
     using seed = openClientCredentialCustody(env, { createIfMissing: true, migration: true })!;
     writeClientCredentialReceipt(seed.database, emptyClientCredentialReceipt(), "complete");

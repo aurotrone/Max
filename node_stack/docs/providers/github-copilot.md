@@ -1,30 +1,30 @@
 ---
-summary: "Sign in to GitHub Copilot from Aurotrone using the device flow or non-interactive token import"
+summary: "Sign in to GitHub Copilot from Max using the device flow or non-interactive token import"
 read_when:
   - You want to use GitHub Copilot as a model provider
-  - You need the `aurotrone models auth login-github-copilot` flow
+  - You need the `max models auth login-github-copilot` flow
   - You are choosing between the built-in Copilot provider, Copilot SDK harness, and Copilot Proxy
 title: "GitHub Copilot"
 ---
 
 GitHub Copilot is GitHub's AI coding assistant. It provides access to Copilot
-models for your GitHub account and plan. Aurotrone can use Copilot as a model
+models for your GitHub account and plan. Max can use Copilot as a model
 provider or agent runtime in three different ways.
 
-## Three ways to use Copilot in Aurotrone
+## Three ways to use Copilot in Max
 
 <Tabs>
   <Tab title="Built-in provider (github-copilot)">
     Use the native device-login flow to obtain a GitHub token. By default,
-    Aurotrone puts the token in its protected local secret store and saves only a
-    `tokenRef` in the auth profile. When Aurotrone runs, it validates Copilot access
+    Max puts the token in its protected local secret store and saves only a
+    `tokenRef` in the auth profile. When Max runs, it validates Copilot access
     and resolves the account-specific Copilot API endpoint. This is the **default**
     and simplest path because it does not require VS Code.
 
     <Steps>
       <Step title="Run the login command">
         ```bash
-        aurotrone models auth login-github-copilot
+        max models auth login-github-copilot
         ```
 
         You will be prompted to visit a URL and enter a one-time code. Keep the
@@ -32,7 +32,7 @@ provider or agent runtime in three different ways.
       </Step>
       <Step title="Set a default model">
         ```bash
-        aurotrone models set github-copilot/claude-sonnet-5
+        max models set github-copilot/claude-sonnet-5
         ```
 
         Or in config:
@@ -50,12 +50,12 @@ provider or agent runtime in three different ways.
   </Tab>
 
   <Tab title="Copilot SDK harness plugin (copilot)">
-    Install the external `@aurotrone/copilot` plugin when you want GitHub's
+    Install the external `@max/copilot` plugin when you want GitHub's
     Copilot CLI and SDK to own the low-level agent loop for selected
     `github-copilot/*` models.
 
     ```bash
-    aurotrone plugins install @aurotrone/copilot
+    max plugins install @max/copilot
     ```
 
     Then opt a model or provider into the runtime:
@@ -84,15 +84,15 @@ provider or agent runtime in three different ways.
   </Tab>
 
   <Tab title="Copilot Proxy plugin (copilot-proxy)">
-    Use the **Copilot Proxy** VS Code extension as a local bridge. Aurotrone talks to
+    Use the **Copilot Proxy** VS Code extension as a local bridge. Max talks to
     the proxy's `/v1` endpoint (default `http://localhost:3000/v1`) and uses the
     model list you configure.
 
-    The `copilot-proxy` plugin ships with Aurotrone and is enabled by default.
+    The `copilot-proxy` plugin ships with Max and is enabled by default.
     Configure the base URL and model ids with:
 
     ```bash
-    aurotrone models auth login --provider copilot-proxy --set-default
+    max models auth login --provider copilot-proxy --set-default
     ```
 
     <Note>
@@ -107,22 +107,22 @@ provider or agent runtime in three different ways.
 
 If your organization uses a data-residency GitHub Enterprise tenant (a
 `*.ghe.com` host such as `your-org.ghe.com`), Copilot lives on tenant-local
-endpoints rather than public `github.com`. Aurotrone exposes this as a
+endpoints rather than public `github.com`. Max exposes this as a
 first-class auth choice so you do not have to hand-edit URLs.
 
 <Steps>
   <Step title="Pick the Enterprise auth choice">
-    In onboarding or `aurotrone models auth`, choose
+    In onboarding or `max models auth`, choose
     **GitHub Copilot (Enterprise / data residency)**. You will be prompted for
     your Enterprise domain (for example `your-org.ghe.com`), then the device
     login runs against that tenant.
 
     Enter the tenant root only (`your-org.ghe.com`). Derived service hosts such
     as `api.your-org.ghe.com` or `copilot-api.your-org.ghe.com` are not accepted;
-    Aurotrone derives those endpoints from the tenant root automatically.
+    Max derives those endpoints from the tenant root automatically.
 
     ```bash
-    aurotrone models auth login --provider github-copilot --method device-enterprise
+    max models auth login --provider github-copilot --method device-enterprise
     ```
 
   </Step>
@@ -151,7 +151,7 @@ the public endpoints.
 <Note>
 Switching domains always re-runs the device login. If you already have a stored
 Copilot token and pick a different domain (public `github.com` ↔ a `*.ghe.com`
-tenant, or one tenant to another), Aurotrone will not reuse the existing token —
+tenant, or one tenant to another), Max will not reuse the existing token —
 it forces a fresh login so the token is scoped to the domain being written to
 config. Re-running login for the *same* domain still offers to reuse the current
 token. Switching back to public `github.com` clears the persisted
@@ -166,7 +166,7 @@ each affected agent for its intended tenant instead of deleting its local creden
 The `COPILOT_GITHUB_DOMAIN` environment variable overrides the resolved domain
 for every Copilot path that resolves it — the Enterprise device login
 (`--method device-enterprise`), the standalone
-`aurotrone models auth login-github-copilot` shortcut, account validation,
+`max models auth login-github-copilot` shortcut, account validation,
 embeddings, and completions. Set it to your `*.ghe.com` host for fully headless
 or CI setups. Leave it unset (and the config param absent) to use public `github.com`.
 Logins persist the domain they minted the token for (and clear it when logging
@@ -176,7 +176,7 @@ environment variable is unset.
 
 ### Tenant request identity
 
-Aurotrone uses the `copilot-developer-cli` request identity by default, including
+Max uses the `copilot-developer-cli` request identity by default, including
 for data-residency tenants. First confirm that your enterprise permits Copilot
 CLI and the selected model. A `*.ghe.com` hostname does not imply a different
 integration policy.
@@ -208,24 +208,24 @@ does not grant access to models or clients disabled by your organization's polic
 
 | Command                                                                | Flag            | Description                                          |
 | ---------------------------------------------------------------------- | --------------- | ---------------------------------------------------- |
-| `aurotrone models auth login-github-copilot`                            | `--yes`         | Overwrite an existing auth profile without prompting |
-| `aurotrone models auth login --provider github-copilot --method device` | `--set-default` | Also apply the provider's recommended default model  |
+| `max models auth login-github-copilot`                            | `--yes`         | Overwrite an existing auth profile without prompting |
+| `max models auth login --provider github-copilot --method device` | `--set-default` | Also apply the provider's recommended default model  |
 
 ```bash
 # Skip the re-login confirmation
-aurotrone models auth login-github-copilot --yes
+max models auth login-github-copilot --yes
 
 # Login and set the default model in one step
-aurotrone models auth login --provider github-copilot --method device --set-default
+max models auth login --provider github-copilot --method device --set-default
 ```
 
 ## Non-interactive onboarding
 
 The device-login flow requires an interactive TTY. For headless setup, import
-an existing GitHub OAuth access token with `aurotrone onboard --non-interactive`:
+an existing GitHub OAuth access token with `max onboard --non-interactive`:
 
 ```bash
-aurotrone onboard --non-interactive --accept-risk \
+max onboard --non-interactive --accept-risk \
   --auth-choice github-copilot \
   --github-copilot-token "$COPILOT_GITHUB_TOKEN" \
   --skip-channels --skip-health
@@ -239,7 +239,7 @@ enable or authenticate the provider. Use
 `tokenRef` instead of plaintext in the auth profile store.
 
 Fresh non-interactive setup validates the token before saving it. When setup
-must choose a default, it also checks the live Copilot model catalog. Aurotrone
+must choose a default, it also checks the live Copilot model catalog. Max
 prefers the provider's current general-purpose model when that model is
 enabled for the account; otherwise it chooses an eligible fallback using a fixed order.
 Setup fails without writing a new auth profile if the account has no
@@ -262,13 +262,13 @@ configured default model is never replaced.
 
   <Accordion title="Live catalog refresh from the Copilot API">
     Once the device-login (or env-var) auth path has resolved a GitHub token,
-    Aurotrone refreshes the model catalog on demand from `${baseUrl}/models`
+    Max refreshes the model catalog on demand from `${baseUrl}/models`
     (the same endpoint VS Code Copilot uses) so the runtime tracks
     per-account entitlement and accurate context windows without manifest
     churn. The visible live catalog excludes models hidden from GitHub's picker
     or disabled by account policy. Automatic setup defaults additionally require
     streaming and tool-call support.
-    Newly published Copilot models become visible without an Aurotrone upgrade,
+    Newly published Copilot models become visible without an Max upgrade,
     and context windows reflect the real per-model limits
     (e.g. 400k for the gpt-5.x series, 1M for the internal
     `claude-opus-*-1m` variants).
@@ -291,25 +291,25 @@ configured default model is never replaced.
     includes these transports and request compatibility settings, so Gemini
     keeps using Chat Completions when live discovery is unavailable. When your
     account's model list names the endpoints a model supports and the default
-    transport is not among them, Aurotrone uses a listed endpoint instead, so
+    transport is not among them, Max uses a listed endpoint instead, so
     Chat Completions-only models such as `kimi-k3` work.
   </Accordion>
 
   <Accordion title="Thinking levels">
     Use `/think xhigh` or `/think max` when the selected model exposes that
     level. Copilot's live catalog determines the supported efforts for your
-    account, and Aurotrone preserves those efforts in Responses requests.
+    account, and Max preserves those efforts in Responses requests.
     When a Responses model starts its native effort range at `low`, `minimal`
     maps to `low` instead of sending an unsupported value.
     Explicit live limits take precedence over the bundled catalog. Gemini's
     Chat Completions transport does not expose `max`. A Claude model whose live
-    entry lists `xhigh` uses adaptive thinking even before Aurotrone recognizes
+    entry lists `xhigh` uses adaptive thinking even before Max recognizes
     its model ID.
     See [Thinking levels](/tools/thinking) for session and per-message controls.
   </Accordion>
 
   <Accordion title="Request compatibility">
-    Aurotrone sends Copilot-compatible request headers with a Copilot CLI request
+    Max sends Copilot-compatible request headers with a Copilot CLI request
     identity, marks tool-result follow-up turns as agent-initiated, and sets the
     Copilot vision header when a turn carries image input.
   </Accordion>
@@ -328,20 +328,20 @@ configured default model is never replaced.
   </Accordion>
 
   <Accordion title="Token storage">
-    By default, device login stores the GitHub token in Aurotrone's protected local
+    By default, device login stores the GitHub token in Max's protected local
     secret store and writes only a `tokenRef` to the auth profile (profile id
     `github-copilot:github`). The built-in store does not require a configured
-    external secret provider. If Aurotrone cannot write the store, login stops
+    external secret provider. If Max cannot write the store, login stops
     before replacing the auth profile and reports that the state-directory or
     database permissions need repair.
 
     Interactive onboarding honors an explicit `--secret-input-mode plaintext`
     choice for compatibility. That mode stores the token inline, reports the
-    choice, and remains visible to `aurotrone secrets audit --check`.
+    choice, and remains visible to `max secrets audit --check`.
 
-    The protected store is write-only through Aurotrone's user-facing secret APIs,
+    The protected store is write-only through Max's user-facing secret APIs,
     but it is not encrypted at rest; its SQLite file relies on state-directory
-    permissions. At runtime, Aurotrone resolves the reference, validates Copilot
+    permissions. At runtime, Max resolves the reference, validates Copilot
     access, resolves the account-specific API endpoint, and uses the GitHub token
     for Copilot requests. You do not need to manage runtime authentication
     manually.
@@ -357,12 +357,12 @@ configured default model is never replaced.
 
 GitHub Copilot can also serve as an embedding provider for
 [memory search](/concepts/memory-search). If you have a Copilot subscription and
-have logged in, Aurotrone can use it for embeddings without a separate API key.
+have logged in, Max can use it for embeddings without a separate API key.
 
 ### Config
 
 Set `memory.search.provider` explicitly to use GitHub Copilot embeddings. If a
-GitHub token is available, Aurotrone discovers available embedding models from
+GitHub token is available, Max discovers available embedding models from
 the Copilot API and picks the best one automatically.
 
 ```json5
@@ -379,7 +379,7 @@ the Copilot API and picks the best one automatically.
 
 ### How it works
 
-1. Aurotrone resolves your GitHub token (from env vars or auth profile).
+1. Max resolves your GitHub token (from env vars or auth profile).
 2. Validates Copilot access and resolves the account-specific API endpoint.
 3. Queries the Copilot `/models` endpoint to discover available embedding models,
    with a 10-second deadline that includes reading the response body.
@@ -388,7 +388,7 @@ the Copilot API and picks the best one automatically.
 5. Sends embedding requests to the Copilot `/embeddings` endpoint.
 
 Model availability depends on your GitHub plan. If discovery fails or no
-embedding models are available, Aurotrone uses `memory.search.fallback` only
+embedding models are available, Max uses `memory.search.fallback` only
 when you explicitly configure another provider. Otherwise, setup reports the
 error instead of silently selecting a different provider.
 

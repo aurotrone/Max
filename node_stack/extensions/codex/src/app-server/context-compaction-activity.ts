@@ -2,14 +2,14 @@ import {
   embeddedAgentLog,
   formatErrorMessage,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   publishSessionTranscriptUpdateByIdentity,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
 import { codexCompactionContextUsage } from "./event-projector-usage.js";
 
-const CONTEXT_COMPACTION_CUSTOM_TYPE = "aurotrone.context-compaction";
+const CONTEXT_COMPACTION_CUSTOM_TYPE = "max.context-compaction";
 
 export async function persistCodexContextCompactionActivity(params: {
   sessionTarget?: EmbeddedRunAttemptParams["sessionTarget"];
@@ -48,7 +48,7 @@ export async function persistCodexContextCompactionActivity(params: {
       itemId: params.itemId,
       ...(params.runId ? { runId: params.runId } : {}),
     },
-    __aurotrone: { itemId: params.itemId, ...(params.runId ? { runId: params.runId } : {}) },
+    __max: { itemId: params.itemId, ...(params.runId ? { runId: params.runId } : {}) },
     timestamp: params.timestamp,
     idempotencyKey: activityId,
   };

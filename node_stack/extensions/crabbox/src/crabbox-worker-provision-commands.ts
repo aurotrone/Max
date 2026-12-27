@@ -1,10 +1,10 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
 import {
   WorkerProviderError,
   type WorkerDesktopEndpoint,
   type WorkerProvider,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   crabboxCommandError,
   crabboxCommandOutput,
@@ -244,7 +244,7 @@ export async function runProvisionWarmup(
   }
   if (isFixedLeaseIdUnsupported(result, params.provider)) {
     throw new WorkerProviderError(
-      `Crabbox backend ${params.provider} does not support fixed lease IDs that are safe to reuse. Aurotrone cloud workers need a Crabbox backend with fixed lease ID support.`,
+      `Crabbox backend ${params.provider} does not support fixed lease IDs that are safe to reuse. Max cloud workers need a Crabbox backend with fixed lease ID support.`,
     );
   }
   const error = crabboxCommandError("warmup", result);
@@ -395,12 +395,12 @@ export async function runProvisionSetup(
     const stdout = crabboxCommandOutput(params.phase, result);
     const output = `${result.stdout}\n${result.stderr}`;
     for (const match of output.matchAll(
-      /^CRABBOX_TIMING:(aurotrone-bootstrap-[a-z-]+):(\d+)\r?$/gmu,
+      /^CRABBOX_TIMING:(max-bootstrap-[a-z-]+):(\d+)\r?$/gmu,
     )) {
       bootstrapLog.info(`Cloud worker ${params.inspect.id}: ${match[1]} ${match[2]}ms`);
     }
     for (const match of output.matchAll(
-      /^CRABBOX_WARNING:aurotrone-bootstrap-unlocked-install:([a-zA-Z0-9 _-]+)\r?$/gmu,
+      /^CRABBOX_WARNING:max-bootstrap-unlocked-install:([a-zA-Z0-9 _-]+)\r?$/gmu,
     )) {
       bootstrapLog.warn(
         `Cloud worker ${params.inspect.id}: using unlocked runtime install (${match[1]})`,

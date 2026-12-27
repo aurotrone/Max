@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { setSlackChannelPolicyBindings } from "./channel-policy-state.js";
 import { slackPlugin } from "./channel.js";
@@ -7,7 +7,7 @@ import { registerSlackInstallationState } from "./installation-identity-state.js
 
 type PolicyContext = Parameters<typeof resolveSlackGroupRequireMention>[0];
 type ToolPolicy = ReturnType<typeof resolveSlackGroupToolPolicy>;
-type SlackConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["slack"]>;
+type SlackConfig = NonNullable<NonNullable<MaxConfig["channels"]>["slack"]>;
 function expectPolicies(
   params: PolicyContext,
   mention: boolean,
@@ -22,7 +22,7 @@ function expectPolicies(
 function channelConfig(
   channels: SlackConfig["channels"],
   overrides: Partial<SlackConfig> = {},
-): AurotroneConfig {
+): MaxConfig {
   return { channels: { slack: { ...overrides, channels: structuredClone(channels) } } };
 }
 

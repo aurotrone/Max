@@ -25,7 +25,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withSecureTestNodeExecPath } from "../secrets/test-node-command.test-support.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { registerBareRootArgumentTests, withCliTty } from "./run-main.bare-root.test-support.js";
@@ -124,8 +124,8 @@ describe("runCli exit behavior", () => {
     const target = "https://gateway.example/dashboard/main/movies-a1166b81";
     await withEnvAsync(
       {
-        AUROTRONE_GATEWAY_TOKEN: "ambient-token",
-        AUROTRONE_GATEWAY_PASSWORD: "ambient-password",
+        MAX_GATEWAY_TOKEN: "ambient-token",
+        MAX_GATEWAY_PASSWORD: "ambient-password",
       },
       () => withInteractiveTty(() => runCli(cliArgs(...args))),
     );
@@ -252,7 +252,7 @@ describe("runCli exit behavior", () => {
   });
 
   it("resolves only the configured auth-mode SecretRef for bare root preflight", async () => {
-    const tempDir = tempDirs.make("aurotrone-bare-auth-mode-");
+    const tempDir = tempDirs.make("max-bare-auth-mode-");
     const tokenMarker = path.join(tempDir, "token-provider-ran");
     const passwordMarker = path.join(tempDir, "password-provider-ran");
     const tokenProgram = [
@@ -375,7 +375,7 @@ describe("runCli exit behavior", () => {
         },
       });
 
-      await withEnvAsync({ AUROTRONE_ALLOW_INSECURE_PRIVATE_WS: undefined }, async () => {
+      await withEnvAsync({ MAX_ALLOW_INSECURE_PRIVATE_WS: undefined }, async () => {
         await runBareCli();
       });
 
@@ -397,7 +397,7 @@ describe("runCli exit behavior", () => {
       name: "configured password ahead of ambient auth",
       url: "ws://127.0.0.1:18789",
       remote: { password: "configured-remote-password" }, // pragma: allowlist secret
-      env: { AUROTRONE_GATEWAY_PASSWORD: "obsolete-shell-pass-value" },
+      env: { MAX_GATEWAY_PASSWORD: "obsolete-shell-pass-value" },
       auth: { password: "configured-remote-password" }, // pragma: allowlist secret
     },
     {
@@ -414,8 +414,8 @@ describe("runCli exit behavior", () => {
       env: {
         MISSING_REMOTE_GATEWAY_TOKEN: undefined,
         MISSING_REMOTE_GATEWAY_PASSWORD: undefined,
-        AUROTRONE_GATEWAY_TOKEN: "shell-fallback-auth-value",
-        AUROTRONE_GATEWAY_PASSWORD: "env-remote-password",
+        MAX_GATEWAY_TOKEN: "shell-fallback-auth-value",
+        MAX_GATEWAY_PASSWORD: "env-remote-password",
       },
       auth: {},
     },
@@ -423,11 +423,11 @@ describe("runCli exit behavior", () => {
       name: "explicit plaintext private opt-in",
       url: "ws://192.168.1.10:18789",
       remote: { token: "private-remote-auth" },
-      env: { AUROTRONE_ALLOW_INSECURE_PRIVATE_WS: "1" },
+      env: { MAX_ALLOW_INSECURE_PRIVATE_WS: "1" },
       auth: { token: "private-remote-auth" },
     },
   ])("preserves $name through the probe and TUI handoff", async ({ url, remote, env, auth }) => {
-    const config: AurotroneConfig = { gateway: { mode: "remote", remote: { url, ...remote } } };
+    const config: MaxConfig = { gateway: { mode: "remote", remote: { url, ...remote } } };
     primeBareRootConfig(config);
     await withEnvAsync(env, runBareCli);
     expect(probeGatewayConfiguredModelMock).toHaveBeenCalledWith({
@@ -458,7 +458,7 @@ describe("runCli exit behavior", () => {
   it("keeps a completed model-only onboarding on its local TUI path behind the managed proxy", async () => {
     const proxy = { proxyUrl: "http://proxy.invalid:3128" };
     loadConfigMock.mockReturnValue({ proxy });
-    const configPath = "/tmp/aurotrone.json";
+    const configPath = "/tmp/max.json";
     const securityAcknowledgedAt = "2026-08-02T00:00:00.000Z";
     const sourceConfig = {
       agents: { defaults: { model: { primary: "openai/gpt-5.6-luna" } } },

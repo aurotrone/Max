@@ -2,7 +2,7 @@ import { existsSync, realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as waitForReapTick } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   openFixtureReceiptChannel,
@@ -11,7 +11,7 @@ import {
 import { requireNodeTool } from "../../test/helpers/node-toolchain.js";
 import { withinTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig, SecurityConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig, SecurityConfig } from "../config/types.max.js";
 import { isPidAlive } from "../shared/pid-alive.js";
 import {
   killPidIfAlive,
@@ -72,7 +72,7 @@ function baseRequest(sourcePath: string): InstallPolicyRequest {
     targetName: "weather",
     sourcePath,
     sourcePathKind: "directory",
-    source: { kind: "aurohub", authority: "aurotrone", mutable: false, network: true },
+    source: { kind: "aurohub", authority: "max", mutable: false, network: true },
     origin: { type: "aurohub" },
     request: { kind: "skill-install", mode: "install" },
   };
@@ -81,7 +81,7 @@ function baseRequest(sourcePath: string): InstallPolicyRequest {
 function configWithExec(
   exec: Omit<PolicyExec, "source">,
   policy: Omit<NonNullable<SecurityConfig["installPolicy"]>, "exec"> = {},
-): AurotroneConfig {
+): MaxConfig {
   return {
     security: { installPolicy: { enabled: true, ...policy, exec: { source: "exec", ...exec } } },
   };
@@ -92,7 +92,7 @@ async function expectInvalidExec(exec: Omit<PolicyExec, "source">, message: stri
   expect(validation.issues.map((issue) => issue.message)).toContain(message);
 }
 
-function configWithPolicy(scriptPath: string, env: Record<string, string>): AurotroneConfig {
+function configWithPolicy(scriptPath: string, env: Record<string, string>): MaxConfig {
   return configWithExec({
     command: scriptPath,
     env,
@@ -117,7 +117,7 @@ describe("runInstallPolicy", () => {
   });
 
   beforeEach(async () => {
-    sourceDir = tempDirs.make("aurotrone-install-policy-", tempRoot);
+    sourceDir = tempDirs.make("max-install-policy-", tempRoot);
     scriptPath = await writePolicyScript(sourceDir);
   });
 
@@ -128,7 +128,7 @@ describe("runInstallPolicy", () => {
     return { writableDir, writableScriptPath: await writePolicyScript(writableDir) };
   }
 
-  function runPolicy(config: AurotroneConfig, options: PolicyOptions = {}) {
+  function runPolicy(config: MaxConfig, options: PolicyOptions = {}) {
     return runInstallPolicy({ config, request: baseRequest(sourceDir), ...options });
   }
 

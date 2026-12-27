@@ -1,9 +1,9 @@
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
 import { sqliteExtendedResultCode } from "../infra/sqlite-error-diagnostics.js";
 import { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { assertAurotroneStateLeaseWorkerOwnedInTransaction } from "../state/aurotrone-state-lease-worker.js";
-import type { AurotroneStateLeaseIdentity } from "../state/aurotrone-state-lease.types.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { assertMaxStateLeaseWorkerOwnedInTransaction } from "../state/max-state-lease-worker.js";
+import type { MaxStateLeaseIdentity } from "../state/max-state-lease.types.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
@@ -24,7 +24,7 @@ import type { TranscriptSessionDescriptor } from "./types.js";
 type SessionIdentity = Pick<TranscriptSessionDescriptor, "sessionId" | "startedAt">;
 type ExportInput = {
   session: SessionIdentity;
-  lease?: AurotroneStateLeaseIdentity;
+  lease?: MaxStateLeaseIdentity;
   readOnly?: boolean;
 };
 
@@ -50,7 +50,7 @@ function writeTranscript<T>(
   ensureMeetingTranscriptsSchema(options);
   let entered = false;
   try {
-    return runAurotroneStateWriteTransaction(
+    return runMaxStateWriteTransaction(
       ({ db }) => {
         entered = true;
         const assertWrite = (stage: "transaction" | "commit") => {
@@ -62,7 +62,7 @@ function writeTranscript<T>(
             ) {
               throw new Error("Transcript export lease does not match its session");
             }
-            assertAurotroneStateLeaseWorkerOwnedInTransaction(db, lease);
+            assertMaxStateLeaseWorkerOwnedInTransaction(db, lease);
           } else {
             requestSqliteWorkerOperationAdmission({ stage, facts: undefined });
           }

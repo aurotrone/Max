@@ -57,8 +57,8 @@ let exitCode: number;
 beforeEach(() => {
   vi.clearAllMocks();
   tty.set(true);
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", undefined);
-  vi.stubEnv("AUROTRONE_SUPPRESS_NOTES", undefined);
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", undefined);
+  vi.stubEnv("MAX_SUPPRESS_NOTES", undefined);
   vi.spyOn(process.stderr, "write").mockImplementation(writeOutput);
   exitCode = 0;
   confirm.mockResolvedValue(true);
@@ -97,7 +97,7 @@ it.each([
   ["no terminal", {}],
 ] as const)("leaves the host unchanged: %s", async (mode, options) => {
   confirm.mockResolvedValue(mode !== "declined");
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", mode === "update" ? "1" : undefined);
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", mode === "update" ? "1" : undefined);
   tty.set(mode !== "no terminal");
   await run(options);
   expectNote("Ubuntu 24.04 restricts unprivileged user namespaces");

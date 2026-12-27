@@ -1,11 +1,11 @@
 import type { WorkerOptions } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../io.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import { closeSessionTranscriptReconcileWorkerPool } from "./session-transcript-reconcile-pool.js";
@@ -73,7 +73,7 @@ it.each([
     const failsBeforeCancellation = continuation === "fails-before-cancellation";
     const continuedSession = continuation === "redirtied" ? "first" : "second";
     const stateDir = tempDirs.make("transcript-reconcile-continuation-");
-    const options = { agentId: "main", env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
+    const options = { agentId: "main", env: { ...process.env, MAX_STATE_DIR: stateDir } };
     setRuntimeConfigSnapshot({
       session: { store: resolveSessionStorePathCore(undefined, options) },
     });
@@ -85,7 +85,7 @@ it.each([
       );
     }
     await waitForSessionTranscriptIndexReconcile(options);
-    const database = openAurotroneAgentDatabase(options);
+    const database = openMaxAgentDatabase(options);
     const dirty = (sessionId: string) => fixtures.markRebuild(database.db, sessionId);
     dirty("first");
     const worklists: string[][] = [];
@@ -128,7 +128,7 @@ it.each([
               sweepDispatches++;
               if (continuation === "retires-between-batches" && sweepDispatches === 2) {
                 closing = runInDetachedAsyncContext(() =>
-                  closeAurotroneAgentDatabasesAsync(stateDir),
+                  closeMaxAgentDatabasesAsync(stateDir),
                 );
               }
             }
@@ -175,7 +175,7 @@ it.each([
                 closing = runInDetachedAsyncContext(
                   closesPool
                     ? closeSessionTranscriptReconcileWorkerPool
-                    : () => closeAurotroneAgentDatabasesAsync(stateDir),
+                    : () => closeMaxAgentDatabasesAsync(stateDir),
                 );
               }
             }
@@ -227,7 +227,7 @@ it.each([
       if (continuation === "redirtied") {
         expect(dirtiedAgain).toBe(true);
       }
-      const verified = openAurotroneAgentDatabase(options);
+      const verified = openMaxAgentDatabase(options);
       fixtures.expectRows(
         verified.db,
         "SELECT session_id, needs_rebuild FROM session_transcript_index_state ORDER BY session_id",

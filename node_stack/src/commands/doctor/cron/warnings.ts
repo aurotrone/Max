@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
@@ -15,7 +15,7 @@ import { listReadOnlyChannelPluginsForConfigAsync } from "../../../channels/plug
 import { formatCliCommand } from "../../../cli/command-format.js";
 import { listCronDefaultDestinationChannels } from "../../../config/cron-default-destinations.js";
 import { resolveAgentModelPrimaryValue } from "../../../config/model-input.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { resolveCronDeliveryPlan } from "../../../cron/delivery-plan.js";
 import type { CronJob } from "../../../cron/types.js";
 import { resolveUpdateRehearsalRoot } from "../../../infra/update-rehearsal-paths.js";
@@ -47,7 +47,7 @@ function addJobExample(examples: string[], job: Record<string, unknown>, target:
 }
 
 export function noteCronModelOverrides(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   jobs: Array<Record<string, unknown>>;
 }) {
   const defaultModel = resolveAgentModelPrimaryValue(params.cfg.agents?.defaults?.model);
@@ -114,7 +114,7 @@ export function noteCronModelOverrides(params: {
     lines.push(`- Examples: ${mismatchExamples.join(", ")}`);
   }
   lines.push(
-    `Review with ${formatCliCommand("aurotrone automations list")} and ${formatCliCommand("aurotrone automations show <job-id>")}; remove \`payload.model\` from jobs that should inherit the default.`,
+    `Review with ${formatCliCommand("max automations list")} and ${formatCliCommand("max automations show <job-id>")}; remove \`payload.model\` from jobs that should inherit the default.`,
   );
 
   note(lines.join("\n"), "Cron");
@@ -125,7 +125,7 @@ function canonicalChannelKey(value: string): string {
 }
 
 async function collectCronDeliveryTargetAdvisory(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   jobs: Array<Record<string, unknown>>;
 }): Promise<string | null> {
   const concreteTargets: Array<{ channel: string; job: Record<string, unknown> }> = [];
@@ -193,13 +193,13 @@ async function collectCronDeliveryTargetAdvisory(params: {
       ? "the job's `delivery.channel` or the listed `cron` default"
       : "the job's `delivery.channel`";
   lines.push(
-    `Reactivate the channel plugin or update ${fields} after reviewing with ${formatCliCommand("aurotrone automations list")} and ${formatCliCommand("aurotrone automations show <job-id>")}.`,
+    `Reactivate the channel plugin or update ${fields} after reviewing with ${formatCliCommand("max automations list")} and ${formatCliCommand("max automations show <job-id>")}.`,
   );
   return lines.join("\n");
 }
 
 export async function noteCronDeliveryTargetAdvisory(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   jobs: Array<Record<string, unknown>>;
 }): Promise<void> {
   let advisory: string | null;
@@ -253,8 +253,8 @@ export async function collectLegacyWhatsAppCrontabHealthWarning(
 
   return [
     "Legacy WhatsApp crontab health check detected.",
-    "`~/.aurotrone/bin/ensure-whatsapp.sh` is not maintained by current Aurotrone and can misreport `Gateway inactive` from cron when the systemd user bus environment is missing.",
-    `Remove the stale crontab entry with ${formatCliCommand("crontab -e")}; use ${formatCliCommand("aurotrone channels status --probe")}, ${formatCliCommand("aurotrone doctor")}, and ${formatCliCommand("aurotrone gateway status")} for current health checks.`,
+    "`~/.max/bin/ensure-whatsapp.sh` is not maintained by current Max and can misreport `Gateway inactive` from cron when the systemd user bus environment is missing.",
+    `Remove the stale crontab entry with ${formatCliCommand("crontab -e")}; use ${formatCliCommand("max channels status --probe")}, ${formatCliCommand("max doctor")}, and ${formatCliCommand("max gateway status")} for current health checks.`,
     `Matched ${pluralize(legacyLines.length, "entry")}.`,
   ].join("\n");
 }

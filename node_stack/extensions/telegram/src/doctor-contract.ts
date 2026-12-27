@@ -1,16 +1,16 @@
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { DEFAULT_GROUP_HISTORY_LIMIT } from "aurotrone/plugin-sdk/reply-history";
+} from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { DEFAULT_GROUP_HISTORY_LIMIT } from "max/plugin-sdk/reply-history";
 import {
   asObjectRecord,
   createLegacyWebhookListenerDoctorContract,
   hasLegacyAccountStreamingAliases,
   normalizeChannelAccounts,
   type CompatMutationResult,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 import { listTelegramAccountIds, mergeTelegramAccountConfig } from "./account-config.js";
 import {
   DEFAULT_TELEGRAM_WEBHOOK_PATH,
@@ -112,13 +112,13 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
   {
     path: ["channels", "telegram"],
     message:
-      'channels.telegram.includeGroupHistoryContext was removed; Telegram group history is always on for groups and bounded by historyLimit. Run "aurotrone doctor --fix".',
+      'channels.telegram.includeGroupHistoryContext was removed; Telegram group history is always on for groups and bounded by historyLimit. Run "max doctor --fix".',
     match: hasRetiredTelegramGroupHistoryContextConfig,
   },
   {
     path: ["channels", "telegram", "accounts"],
     message:
-      'channels.telegram.accounts.<id>.includeGroupHistoryContext was removed; Telegram group history is always on for groups and bounded by historyLimit. Run "aurotrone doctor --fix".',
+      'channels.telegram.accounts.<id>.includeGroupHistoryContext was removed; Telegram group history is always on for groups and bounded by historyLimit. Run "max doctor --fix".',
     match: (value) =>
       hasLegacyAccountStreamingAliases(value, hasRetiredTelegramGroupHistoryContextConfig),
   },
@@ -127,7 +127,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
 export function normalizeHistoricalWebhookConfig({
   cfg,
 }: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ChannelDoctorConfigMutation {
   const historicalWebhookAccountIds =
     cfg.channels?.telegram?.enabled === false
@@ -154,7 +154,7 @@ export function normalizeHistoricalWebhookConfig({
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ChannelDoctorConfigMutation {
   const webhook = normalizeHistoricalWebhookConfig({ cfg });
   const { historicalWebhookAccountIds } = webhook;
@@ -208,8 +208,8 @@ export function normalizeCompatibilityConfig({
       ...webhook.config,
       channels: {
         ...webhook.config.channels,
-        telegram: updated as unknown as NonNullable<AurotroneConfig["channels"]>["telegram"],
-      } as AurotroneConfig["channels"],
+        telegram: updated as unknown as NonNullable<MaxConfig["channels"]>["telegram"],
+      } as MaxConfig["channels"],
     },
     changes,
     historicalWebhookAccountIds,

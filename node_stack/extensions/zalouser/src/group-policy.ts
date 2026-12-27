@@ -1,6 +1,6 @@
-import type { ScopeTree } from "aurotrone/plugin-sdk/channel-policy";
-import { normalizeChannelSlug } from "aurotrone/plugin-sdk/channel-targets";
-import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { ScopeTree } from "max/plugin-sdk/channel-policy";
+import { normalizeChannelSlug } from "max/plugin-sdk/channel-targets";
+import { uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import type { ZalouserGroupConfig } from "./types.js";
 
 type ZalouserGroups = Record<string, ZalouserGroupConfig>;

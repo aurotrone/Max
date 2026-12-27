@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { JSX } from "@solidjs/web";
 import { Errored, For, Loading, Show, createEffect, createMemo, latest, onSettled } from "solid-js";
 import { DESKTOP_PANEL_TOGGLE_EVENT } from "../../components/panel-toggle-contract.ts";
@@ -25,7 +25,7 @@ registerEnglishCatalog(registerSystemsEnglish);
 const REFRESH_MS = 15_000;
 
 export function SystemsPage(props: { controller: Systems; presented: boolean }) {
-  let desktopPanel: HTMLElementTagNameMap["aurotrone-desktop-panel"] | undefined;
+  let desktopPanel: HTMLElementTagNameMap["max-desktop-panel"] | undefined;
   const source = createMemo(() => props.controller);
   const isPresented = createMemo(() => props.presented);
   const projection = createMemo(() => projectOwner(source(), (value) => value));
@@ -98,7 +98,7 @@ export function SystemsPage(props: { controller: Systems; presented: boolean }) 
     };
   });
   return (
-    <aurotrone-systems-page>
+    <max-systems-page>
       <Show
         when={controller().current()}
         fallback={
@@ -116,7 +116,7 @@ export function SystemsPage(props: { controller: Systems; presented: boolean }) 
           }}
         />
       </Show>
-    </aurotrone-systems-page>
+    </max-systems-page>
   );
 }
 
@@ -150,7 +150,7 @@ function SystemsWorkspace(props: {
   controller: Systems;
   inventoryRead: ReturnType<typeof createSystemsRead>;
   presented: boolean;
-  onDesktopPanel: (panel: HTMLElementTagNameMap["aurotrone-desktop-panel"] | undefined) => void;
+  onDesktopPanel: (panel: HTMLElementTagNameMap["max-desktop-panel"] | undefined) => void;
 }) {
   const controller = () => props.controller;
   const row = () => controller().selected();

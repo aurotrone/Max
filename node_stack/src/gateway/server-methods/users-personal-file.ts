@@ -1,4 +1,4 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import {
   ErrorCodes,
   errorShape,
@@ -24,9 +24,9 @@ import {
   readResidentUserProfileIdentity,
 } from "../../state/user-profile-list.js";
 import {
-  isAurotroneIdTunnelPrincipalCurrent,
-  aurotroneIdSubjectRolePolicy,
-} from "../aurotrone-id/tunnel-principal.js";
+  isMaxIdTunnelPrincipalCurrent,
+  maxIdSubjectRolePolicy,
+} from "../max-id/tunnel-principal.js";
 import { operatorRoleSubject } from "../operator-role-enforcement.js";
 import { resolveOperatorRolePolicyForAssignment } from "../operator-role-policy.js";
 import { isGatewayClientProfilePending } from "./gateway-client-identity.js";
@@ -56,7 +56,7 @@ function preparePersonalFile(options: GatewayRequestHandlerOptions, requestedAge
       })?.assertCurrent();
     } catch (error) {
       throw new PersonalFileAccessError(
-        "Personal instructions are unavailable in this turn. Ask again yourself with a new message in the Aurotrone app.",
+        "Personal instructions are unavailable in this turn. Ask again yourself with a new message in the Max app.",
         { cause: error },
       );
     }
@@ -113,9 +113,9 @@ function preparePersonalFile(options: GatewayRequestHandlerOptions, requestedAge
     }
     const cfg = context.getRuntimeConfig();
     const profile = readResidentUserProfileIdentity(canonicalId);
-    const principal = (operatorAuthority ?? client.internal)?.aurotroneIdPrincipal;
-    const policy = aurotroneIdSubjectRolePolicy(
-      principal?.kind === "owner" && !isAurotroneIdTunnelPrincipalCurrent(principal)
+    const principal = (operatorAuthority ?? client.internal)?.maxIdPrincipal;
+    const policy = maxIdSubjectRolePolicy(
+      principal?.kind === "owner" && !isMaxIdTunnelPrincipalCurrent(principal)
         ? undefined
         : principal,
       () =>

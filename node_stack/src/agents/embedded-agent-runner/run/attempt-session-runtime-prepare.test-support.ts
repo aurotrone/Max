@@ -1,17 +1,17 @@
 import { onTestFinished } from "vitest";
 import { memorySessionActorOwners } from "../../../config/sessions/session-actor-memory-owner.js";
 import { acquireSessionActorStorage } from "../../../config/sessions/session-actor-storage-acquisition.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 
 export async function openSyntheticSqliteSession(sessionId: string, label: string) {
-  const env = { AUROTRONE_STATE_DIR: `/synthetic/${label}/${sessionId}` };
+  const env = { MAX_STATE_DIR: `/synthetic/${label}/${sessionId}` };
   const scope = {
     agentId: "main",
     env,
     sessionId,
     sessionKey: `agent:main:dashboard:incognito-${sessionId}`,
-    storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+    storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
   };
   const admission = prepareSystemAgentRunAdmission({}, `run-${sessionId}`, "main", label);
   onTestFinished(() => admission.close());

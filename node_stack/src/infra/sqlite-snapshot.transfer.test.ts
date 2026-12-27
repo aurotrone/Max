@@ -23,8 +23,8 @@ const durabilityTestState = vi.hoisted(() => ({
   hashedBytes: 0,
 }));
 
-vi.mock("@aurotrone/fs-safe/durability", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/durability")>();
+vi.mock("@max/fs-safe/durability", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/durability")>();
   return {
     ...actual,
     sha256File: async (...args: Parameters<typeof actual.sha256File>) => {
@@ -187,9 +187,9 @@ it.each([
       const target = String(args[0]);
       if (
         phase !== "retirement" &&
-        target.includes("aurotrone-sqlite-readonly-v2-") &&
+        target.includes("max-sqlite-readonly-v2-") &&
         (phase === "directory"
-          ? path.basename(target).startsWith("aurotrone-sqlite-readonly-v2-")
+          ? path.basename(target).startsWith("max-sqlite-readonly-v2-")
           : path.basename(target) === "database.sqlite.partial")
       ) {
         injected = true;
@@ -203,7 +203,7 @@ it.each([
         if (phase === "payload") {
           const directory = fsSync
             .readdirSync(tempDir)
-            .find((name) => name.startsWith("aurotrone-sqlite-readonly-v2-"));
+            .find((name) => name.startsWith("max-sqlite-readonly-v2-"));
           assert(directory);
           fsSync.writeFileSync(
             path.join(tempDir, directory, "database.sqlite.partial"),

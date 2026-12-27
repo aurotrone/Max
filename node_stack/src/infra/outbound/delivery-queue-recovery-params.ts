@@ -6,7 +6,7 @@ import {
   assertSessionWriterDeliveryAuthorized,
   prepareSessionWriterDeliveryAuthority,
 } from "../../auto-reply/reply/session-writer-delivery-authority.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { GatewayOperatorAccessDeniedError } from "../../gateway/operator-access-policy.js";
 import { parseCommandOwnerReference } from "../../state/user-channel-authorization-reference.js";
 import {
@@ -22,7 +22,7 @@ import { preparedOutboundPayloads } from "./prepared-batch.js";
 
 export async function buildRecoveryDeliverParams(
   entry: QueuedDelivery,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   stateDir?: string,
   producerClaimId?: string,
   stateContext?: DeliveryQueueStateContext,

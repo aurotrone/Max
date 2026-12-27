@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { buildDeviceAuthPayloadV3 } from "../../packages/gateway-client/src/device-auth.ts";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import type { MemorySearchResponse } from "../../packages/memory-host-sdk/src/host/types.ts";
-import { AurotroneSchema } from "../../src/config/zod-schema.ts";
+import { MaxSchema } from "../../src/config/zod-schema.ts";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
 import {
@@ -100,7 +100,7 @@ try {
     fs.utimesSync(file, fixtureTime, fixtureTime);
   }
   const port = await getFreePort();
-  const config = AurotroneSchema.parse({
+  const config = MaxSchema.parse({
     ...BASE_GATEWAY_BENCH_CONFIG,
     agents: {
       ownership: "explicit",
@@ -145,9 +145,9 @@ try {
   fs.copyFileSync(configPath, path.join(output, "config.json"));
   const preload = fileURLToPath(new URL("./memory-search-status-observer.cjs", import.meta.url));
   const env = {
-    ...createGatewayBenchEnv(root, configPath, { caseEnv: { AUROTRONE_SKIP_CHANNELS: "1" } }),
+    ...createGatewayBenchEnv(root, configPath, { caseEnv: { MAX_SKIP_CHANNELS: "1" } }),
     PGCENSUS_CONNECTION: process.env.PGCENSUS_CONNECTION,
-    AUROTRONE_MEMORY_SEARCH_MEASURE_OUT: output,
+    MAX_MEMORY_SEARCH_MEASURE_OUT: output,
     NODE_OPTIONS: `--require=${preload}`,
   };
   const launch = (args: string[], label: string, cwd = buildRoot) => {
@@ -294,7 +294,7 @@ try {
   const signedAt = Date.now();
   const payload = buildDeviceAuthPayloadV3({
     deviceId: id,
-    clientId: "aurotrone-control-ui",
+    clientId: "max-control-ui",
     clientMode: "ui",
     role: "operator",
     scopes,
@@ -305,7 +305,7 @@ try {
   const connected = await client.request("connect", {
     minProtocol: PROTOCOL_VERSION,
     maxProtocol: PROTOCOL_VERSION,
-    client: { id: "aurotrone-control-ui", version: "1.0.0", platform: process.platform, mode: "ui" },
+    client: { id: "max-control-ui", version: "1.0.0", platform: process.platform, mode: "ui" },
     role: "operator",
     scopes,
     device: {

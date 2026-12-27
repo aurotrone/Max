@@ -36,7 +36,7 @@ it.each([true, false])(
     for (const key of ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"]) {
       vi.stubEnv(key, undefined);
     }
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", undefined);
+    vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", undefined);
     const handle = await startProxy({ proxyUrl, loopbackMode: admit ? "gateway-only" : "proxy" });
     closers.push(() => stopProxy(handle));
     const authority = `${admit ? "realtime.openai.test" : "127.0.0.1"}:${port}`;

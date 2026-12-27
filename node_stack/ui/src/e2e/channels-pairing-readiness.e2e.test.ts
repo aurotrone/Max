@@ -58,10 +58,10 @@ suite.define(() => {
           },
         });
         const artifacts =
-          process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+          process.env.MAX_CAPTURE_UI_PROOF === "1"
             ? createControlUiE2eArtifactDir("channel-pairing-actions-after")
             : undefined;
-        const errorToasts = page.locator("aurotrone-toast-host .app-toast--error[data-active=true]");
+        const errorToasts = page.locator("max-toast-host .app-toast--error[data-active=true]");
         async function capture(stage: string, surface: ReturnType<typeof page.locator>) {
           if (artifacts) {
             const frame = await takeControlUiScreenshotFrame(
@@ -82,7 +82,7 @@ suite.define(() => {
         const row = queue.locator(".channels-pairing-request");
         const dialog = page.getByRole("dialog");
         const dialogBody = dialog.locator(".channels-pairing-dialog .oc-dialog__body");
-        const dialogActions = dialog.locator("aurotrone-modal-actions");
+        const dialogActions = dialog.locator("max-modal-actions");
         const queueError = queue.locator(".channels-pairing-feedback[role=alert]");
         for (const [action, title] of [
           ["Approve", "DM access wasn’t approved"],
@@ -222,7 +222,7 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "settings/channels");
         const queue = page.locator("#channels-pairing-requests");
-        const errorToasts = page.locator("aurotrone-toast-host .app-toast--error[data-active=true]");
+        const errorToasts = page.locator("max-toast-host .app-toast--error[data-active=true]");
         const queueError = queue.locator(".channels-pairing-feedback[role=alert]");
         const loadError = await expectPairingToast(
           errorToasts,
@@ -231,7 +231,7 @@ suite.define(() => {
         );
         expect(await queueError.count()).toBe(0);
         const artifacts =
-          process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+          process.env.MAX_CAPTURE_UI_PROOF === "1"
             ? createControlUiE2eArtifactDir("pairing-inventory-readiness-after")
             : undefined;
         if (artifacts) {

@@ -138,7 +138,7 @@ async function initCheckout(dir: string) {
 }
 
 const writePackage = (checkout: string, version: string) =>
-  fs.writeFile(path.join(checkout, "package.json"), JSON.stringify({ name: "aurotrone", version }));
+  fs.writeFile(path.join(checkout, "package.json"), JSON.stringify({ name: "max", version }));
 const writeBuildInfo = async (checkout: string, commit: string) => {
   await fs.mkdir(path.join(checkout, "dist"));
   await fs.writeFile(path.join(checkout, "dist", "build-info.json"), JSON.stringify({ commit }));
@@ -172,7 +172,7 @@ describe.skipIf(process.platform === "win32")("Git release updates", () => {
   async function singleReleaseInstall() {
     const dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "git-release-run-")));
     roots.push(dir);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(dir, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(dir, "state"));
     const checkout = await initCheckout(dir);
     await writePackage(checkout, "1.0.0");
     await git(checkout, "add", ".");
@@ -193,7 +193,7 @@ describe.skipIf(process.platform === "win32")("Git release updates", () => {
       previousPackageRoot,
       gitRoot,
       runCommand: (argv, options) =>
-        argv[1]?.endsWith("aurotrone.mjs")
+        argv[1]?.endsWith("max.mjs")
           ? Promise.resolve({ code: 0, stdout: "1.0.0\n", stderr: "" })
           : runCommandWithTimeout(argv, options),
       defaultCommandEnv: undefined,
@@ -238,7 +238,7 @@ describe.skipIf(process.platform === "win32")("Git release updates", () => {
     target.runtimeVerified = true;
     const dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "git-release-conv-")));
     roots.push(dir);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(dir, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(dir, "state"));
     const checkout = await initCheckout(dir);
     const commit = async (version: string) => {
       await writePackage(checkout, version);
@@ -274,11 +274,11 @@ describe.skipIf(process.platform === "win32")("Git release updates", () => {
   });
 
   async function npmPackage(dir: string) {
-    const root = path.join(dir, "npm", "lib", "node_modules", "aurotrone");
+    const root = path.join(dir, "npm", "lib", "node_modules", "max");
     await fs.mkdir(path.join(root, "dist"), { recursive: true });
     await fs.writeFile(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: "0.9.0", type: "module" }),
+      JSON.stringify({ name: "max", version: "0.9.0", type: "module" }),
     );
     await fs.writeFile(path.join(root, "dist", "index.js"), 'console.log("npm gateway");');
     await fs.writeFile(path.join(root, "dist", "entry.js"), 'console.log("npm cli");');
@@ -302,7 +302,7 @@ describe.skipIf(process.platform === "win32")("Git release updates", () => {
       const candidate = path.resolve(prefix, trial.target);
       await fs.mkdir(path.join(candidate, "dist"), { recursive: true });
       await fs.writeFile(path.join(candidate, "dist", "index.js"), 'throw new Error("boot");');
-      const entry = path.join(previous, "aurotrone.mjs");
+      const entry = path.join(previous, "max.mjs");
       await fs.writeFile(entry, gitReleaseForwardingEntry(launcher));
       const stale = await createGitReleaseDirs(prefix);
       await fs.mkdir(stale.releaseRoot);
@@ -376,7 +376,7 @@ describe.skipIf(process.platform === "win32")("Git release updates", () => {
       await fs.mkdir(path.join(dir, "x", "y", "real-state"), { recursive: true });
       await fs.symlink(path.join(dir, "x", "y", "real-state"), path.join(dir, "state"));
     }
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(dir, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(dir, "state"));
     const checkout = await initCheckout(dir);
     const commits: Record<string, string> = {};
     for (const version of ["1.0.0", "2.0.0", "3.0.0"]) {
@@ -429,7 +429,7 @@ describe.skipIf(process.platform === "win32")("Git release updates", () => {
         return updateGitRelease({
           gitRoot: install,
           runCommand: async (argv, options) =>
-            argv[1]?.endsWith("aurotrone.mjs")
+            argv[1]?.endsWith("max.mjs")
               ? {
                   code: 0,
                   stdout: `${await readPackageVersion(path.dirname(argv[1]))}\n`,
@@ -661,7 +661,7 @@ describe.skipIf(process.platform === "win32")("Git release updates", () => {
     expect(target.builds + target.conversionTargets.length).toBe(0);
     expect(await fs.realpath(install.slot)).toBe(link);
     expect(await fs.readFile(install.trialFile, "utf8")).toBe(trial);
-    expect(result.steps.at(-1)?.stderrTail).toContain("aurotrone triage");
+    expect(result.steps.at(-1)?.stderrTail).toContain("max triage");
     target.fetchFails = true;
     expect((await install.update(install.commits["3.0.0"]!)).recovery).toMatchObject(unsafe);
   });
@@ -708,7 +708,7 @@ describe.skipIf(process.platform === "win32")("Git release updates", () => {
     const prefix = path.dirname(install.slot);
     const release = path.dirname(install.unserved);
     await fs.utimes(release, threeDaysAgo, threeDaysAgo);
-    const own = path.join(prefix, "releases", path.basename(release), "aurotrone");
+    const own = path.join(prefix, "releases", path.basename(release), "max");
     const collect = (runningRoot: string | null) =>
       collectGitReleases({ prefix, keep: [], prune: async () => {}, runningRoot });
     expect((await collect(own)).removed).toEqual([]);
@@ -732,14 +732,14 @@ describe.skipIf(process.platform === "win32")("Git release updates", () => {
       vi.stubEnv("HOME", dir);
       mockSystemAccountHome();
       const prefix = path.join(dir, "state", "git-install");
-      const legacy = path.join(prefix, "lib", "node_modules", "aurotrone");
+      const legacy = path.join(prefix, "lib", "node_modules", "max");
       const legacyRelease = path.join(
         prefix,
         "releases",
         "git-old",
         "lib",
         "node_modules",
-        "aurotrone",
+        "max",
       );
       await fs.mkdir(path.dirname(legacyRelease), { recursive: true });
       await git(checkout, "worktree", "add", "-q", "--detach", legacyRelease, serving);
@@ -810,14 +810,14 @@ describe.skipIf(process.platform === "win32")("Git release updates", () => {
   it("leaves the legacy slot selected when conversion fails before activation", async () => {
     const { dir, checkout, serving, pulled } = await checkoutWithTwoCommits();
     const prefix = path.join(dir, "state", "git-install");
-    const legacy = path.join(prefix, "lib", "node_modules", "aurotrone");
+    const legacy = path.join(prefix, "lib", "node_modules", "max");
     const legacyRelease = path.join(
       prefix,
       "releases",
       "git-old",
       "lib",
       "node_modules",
-      "aurotrone",
+      "max",
     );
     await fs.mkdir(path.dirname(legacyRelease), { recursive: true });
     await git(checkout, "worktree", "add", "-q", "--detach", legacyRelease, serving);

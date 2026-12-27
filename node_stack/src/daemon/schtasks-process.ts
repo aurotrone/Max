@@ -1,11 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { hostname } from "node:os";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { isGatewayProtocolResponseError } from "../../packages/gateway-client/src/protocol-request.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { readActiveGatewayLockIdentity } from "../infra/gateway-lock.js";
 import { readGatewayOwnerLeaseAsync } from "../infra/gateway-owner-lease.js";
-import { classifyAurotroneArgv } from "../infra/gateway-process-argv.js";
+import { classifyMaxArgv } from "../infra/gateway-process-argv.js";
 import { GATEWAY_SERVICE_STOP_TIMEOUT_MS } from "../infra/gateway-shutdown-budget.js";
 import { captureStalledGatewayStartup } from "../infra/gateway-startup-owner.js";
 import { tryAcquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
@@ -26,8 +26,8 @@ import { parseWindowsNativeCommandLine } from "../process/windows-command-line.j
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { monotonicDeadlineAfter, remainingMonotonicMs } from "../shared/monotonic-time.js";
 import { isPidAlive } from "../shared/pid-alive.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { sleep } from "../utils.js";
 import { ABSOLUTE_DEADLINE_EXPIRED, awaitWithinDeadline } from "../utils/absolute-deadline.js";
 import { NODE_SERVICE_KIND } from "./constants.js";
@@ -70,13 +70,13 @@ export function resolveScheduledTaskCommandPort(
 ): number | null {
   return (
     parseTcpPortFromArgs(command?.programArguments) ??
-    parseTcpPort(command?.environment?.AUROTRONE_GATEWAY_PORT) ??
-    parseTcpPort(env.AUROTRONE_GATEWAY_PORT)
+    parseTcpPort(command?.environment?.MAX_GATEWAY_PORT) ??
+    parseTcpPort(env.MAX_GATEWAY_PORT)
   );
 }
 
 export function shouldManageGatewayListenerPort(env: GatewayServiceEnv): boolean {
-  return normalizeLowercaseStringOrEmpty(env.AUROTRONE_SERVICE_KIND) !== NODE_SERVICE_KIND;
+  return normalizeLowercaseStringOrEmpty(env.MAX_SERVICE_KIND) !== NODE_SERVICE_KIND;
 }
 
 export async function resolveScheduledTaskGatewayContext(env: GatewayServiceEnv): Promise<{
@@ -96,10 +96,10 @@ export function resolveGatewayListenerPids(listeners: PortListener[]): number[] 
       listeners.flatMap((listener) =>
         typeof listener.pid === "number" &&
         listener.commandLine &&
-        classifyAurotroneArgv(parseWindowsNativeCommandLine(listener.commandLine) ?? [], {
+        classifyMaxArgv(parseWindowsNativeCommandLine(listener.commandLine) ?? [], {
           command: "gateway",
           pid: listener.pid,
-        }).kind === "aurotrone"
+        }).kind === "max"
           ? [listener.pid]
           : [],
       ),
@@ -224,7 +224,7 @@ async function resolveScheduledTaskGatewayOwnership(
       if (pids.length > 0 || (owner && owner.state !== "dead")) {
         return null;
       }
-      const exclusion = tryAcquireGatewayStateOwner(resolveAurotroneStateSqlitePath(ownerEnv));
+      const exclusion = tryAcquireGatewayStateOwner(resolveMaxStateSqlitePath(ownerEnv));
       if (!exclusion) {
         throw new Error(
           "Gateway lifecycle ownership is held without a published identity; leave it running and retry after startup finishes.",
@@ -466,7 +466,7 @@ export async function terminateScheduledTaskGatewayListeners(
   }
   const exclusion = ownership.acquireTerminationExclusion();
   const resources = exclusion
-    ? createAurotroneDatabaseMaintenanceScope({
+    ? createMaxDatabaseMaintenanceScope({
         assertOwnerCurrent: exclusion.assertCurrent,
         assertDatabaseAccess: exclusion.assertDatabaseAccess,
       })

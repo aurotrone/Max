@@ -1,10 +1,10 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
   ImageDescriptionRequest,
   StructuredExtractionRequest,
-} from "aurotrone/plugin-sdk/media-understanding";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/media-understanding";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildCodexMediaUnderstandingProvider } from "./media-understanding-provider.js";
 import {
@@ -37,10 +37,10 @@ function expectBoundedThread(
   expect(requests[1]?.[1]).toEqual({
     model: "gpt-5.4",
     modelProvider: "openai",
-    cwd: "/tmp/aurotrone-agent",
+    cwd: "/tmp/max-agent",
     approvalPolicy: "on-request",
     sandbox: "read-only",
-    serviceName: "Aurotrone",
+    serviceName: "Max",
     developerInstructions,
     config: {
       "agents.enabled": false,
@@ -99,7 +99,7 @@ function imageRequest(overrides: Partial<ImageDescriptionRequest> = {}): ImageDe
     model: "gpt-5.4",
     timeoutMs: 30_000,
     cfg: {},
-    agentDir: "/tmp/aurotrone-agent",
+    agentDir: "/tmp/max-agent",
     ...overrides,
   };
 }
@@ -212,7 +212,7 @@ describe("codex media understanding provider", () => {
     );
 
     expect(result).toEqual({ text: "A red square.", model: "gpt-5.4" });
-    expectStartup(cfg, "/tmp/aurotrone-agent");
+    expectStartup(cfg, "/tmp/max-agent");
     expect(clientFactory).toHaveBeenCalledWith(
       expect.objectContaining({
         authProfileStore: authStore,
@@ -222,7 +222,7 @@ describe("codex media understanding provider", () => {
     expect((await clientFactory.mock.results[0]?.value)?.closeAndWait).toHaveBeenCalledOnce();
     expectBoundedThread(
       requests,
-      "You are Aurotrone's bounded image-understanding worker. Describe only the provided image content. Do not call tools, edit files, or ask follow-up questions.",
+      "You are Max's bounded image-understanding worker. Describe only the provided image content. Do not call tools, edit files, or ask follow-up questions.",
     );
     expect(requests[2]?.[1]).toEqual({
       threadId: turnIdentity.threadId,
@@ -363,7 +363,7 @@ describe("codex media understanding provider", () => {
     });
     expectBoundedThread(
       requests,
-      "You are Aurotrone's bounded structured-extraction worker. Return only the requested extraction. Do not call tools, edit files, ask follow-up questions, or include secrets.",
+      "You are Max's bounded structured-extraction worker. Return only the requested extraction. Do not call tools, edit files, ask follow-up questions, or include secrets.",
     );
     const turnParams = requests[2]?.[1];
     expect(turnParams).toEqual({

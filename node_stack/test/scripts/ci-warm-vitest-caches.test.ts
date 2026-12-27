@@ -61,7 +61,7 @@ it.each([
 ] as const)(
   "warms %s with policy %s and retains final cache cleanup",
   async (platform, runtimePolicy, expectedPolicy) => {
-    const root = tempDirs.make("aurotrone-cache-warm-test-");
+    const root = tempDirs.make("max-cache-warm-test-");
     const cacheRoot = join(root, "transforms");
     const compileRoot = join(root, "compile");
     const groups = createVitestCacheWarmGroups(
@@ -71,23 +71,23 @@ it.each([
     for (const [name, value] of Object.entries({
       CI: "true",
       GITHUB_ACTIONS: undefined,
-      AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: undefined,
+      MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: undefined,
       CACHE_WARM_PLATFORM: platform,
-      AUROTRONE_CI_TEST_RUNTIME_POLICY: runtimePolicy,
+      MAX_CI_TEST_RUNTIME_POLICY: runtimePolicy,
       NODE_OPTIONS: "--max-old-space-size=8192",
       NODE_COMPILE_CACHE: compileRoot,
-      AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT: cacheRoot,
-      AUROTRONE_VITEST_FS_MODULE_CACHE_WRITER: "1",
-      AUROTRONE_NODE_COMPILE_CACHE_WRITER: "1",
-      AUROTRONE_VITEST_INCLUDE_FILE: "inherited-selection.json",
-      AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE: "inherited-post-shard-selection.json",
-      AUROTRONE_VITEST_WORKER_CACHE: "0",
-      AUROTRONE_BUN_PATH: undefined,
-      AUROTRONE_NODE_TEST_TARGETS_JSON: undefined,
-      AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: undefined,
-      AUROTRONE_NODE_TEST_ENV_JSON: undefined,
-      AUROTRONE_VITEST_MAX_WORKERS: undefined,
-      AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: undefined,
+      MAX_VITEST_FS_MODULE_CACHE_ROOT: cacheRoot,
+      MAX_VITEST_FS_MODULE_CACHE_WRITER: "1",
+      MAX_NODE_COMPILE_CACHE_WRITER: "1",
+      MAX_VITEST_INCLUDE_FILE: "inherited-selection.json",
+      MAX_VITEST_POST_SHARD_INCLUDE_FILE: "inherited-post-shard-selection.json",
+      MAX_VITEST_WORKER_CACHE: "0",
+      MAX_BUN_PATH: undefined,
+      MAX_NODE_TEST_TARGETS_JSON: undefined,
+      MAX_NODE_TEST_GROUPS_GZIP_BASE64: undefined,
+      MAX_NODE_TEST_ENV_JSON: undefined,
+      MAX_VITEST_MAX_WORKERS: undefined,
+      MAX_VITEST_FS_MODULE_CACHE_PATH: undefined,
     })) {
       vi.stubEnv(name, value);
     }
@@ -98,12 +98,12 @@ it.each([
       invocations.push({ args, env });
       expect(command.requireProcessTreeExit).toBe(true);
       if (args.includes("scripts/ci-run-node-test-shard.mts")) {
-        expect(env.AUROTRONE_NODE_TEST_PLAN_CONCURRENCY).toBe("1");
-        expect(JSON.parse(env.AUROTRONE_NODE_TEST_VITEST_ARGS_JSON!)).toEqual([
+        expect(env.MAX_NODE_TEST_PLAN_CONCURRENCY).toBe("1");
+        expect(JSON.parse(env.MAX_NODE_TEST_VITEST_ARGS_JSON!)).toEqual([
           "--testNamePattern=(?!)",
         ]);
       } else if (args.includes("scripts/run-vitest.mjs")) {
-        uiFiles = JSON.parse(readFileSync(env.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE!, "utf8"));
+        uiFiles = JSON.parse(readFileSync(env.MAX_VITEST_POST_SHARD_INCLUDE_FILE!, "utf8"));
       } else {
         expect({ args, options: env.NODE_OPTIONS }).toMatchObject({
           args: expect.arrayContaining(["--testNamePattern=(?!)"]),
@@ -120,34 +120,34 @@ it.each([
     const node = invocations.at(-1)!;
     expect(uiFiles).toEqual(ui.includePatterns);
     expect(bun.args).toContain("--testNamePattern=(?!)");
-    expect(bun.env.AUROTRONE_VITEST_MAX_WORKERS).toBe("1");
+    expect(bun.env.MAX_VITEST_MAX_WORKERS).toBe("1");
     for (const { env } of [bun, node]) {
       expect(env.NODE_OPTIONS).toBeUndefined();
       expect(env.NODE_COMPILE_CACHE).toBe(compileRoot);
-      expect(env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH).toBeUndefined();
+      expect(env.MAX_VITEST_FS_MODULE_CACHE_PATH).toBeUndefined();
     }
     expect(bun!.env).toMatchObject({
       ...BUN_UI_TEST_ENV,
-      AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT: join(cacheRoot, "vitest-cache-bun-0"),
+      MAX_VITEST_FS_MODULE_CACHE_ROOT: join(cacheRoot, "vitest-cache-bun-0"),
     });
-    expect(bun!.env.AUROTRONE_BUN_PATH).toBeUndefined();
-    expect(bun!.env.AUROTRONE_VITEST_INCLUDE_FILE).toBeUndefined();
-    expect(node.env.AUROTRONE_CI_TEST_RUNTIME_POLICY).toBe("node");
-    expect(JSON.parse(node.env.AUROTRONE_NODE_TEST_GROUPS_JSON!)).toEqual([ui]);
-    expect(existsSync(bun!.env.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE!)).toBe(false);
+    expect(bun!.env.MAX_BUN_PATH).toBeUndefined();
+    expect(bun!.env.MAX_VITEST_INCLUDE_FILE).toBeUndefined();
+    expect(node.env.MAX_CI_TEST_RUNTIME_POLICY).toBe("node");
+    expect(JSON.parse(node.env.MAX_NODE_TEST_GROUPS_JSON!)).toEqual([ui]);
+    expect(existsSync(bun!.env.MAX_VITEST_POST_SHARD_INCLUDE_FILE!)).toBe(false);
     expect(invocations.at(-1)!.args).toContain("scripts/ci-run-node-test-shard.mts");
     expect(
       invocations.map(({ env }) => [
-        env.AUROTRONE_VITEST_FS_MODULE_CACHE_WRITER,
-        env.AUROTRONE_NODE_COMPILE_CACHE_WRITER,
+        env.MAX_VITEST_FS_MODULE_CACHE_WRITER,
+        env.MAX_NODE_COMPILE_CACHE_WRITER,
       ]),
     ).toEqual([...invocations.slice(0, -1).map(() => ["0", "0"]), ["1", "1"]]);
     const backend = invocations.find(({ args }) =>
       args.includes("scripts/ci-run-node-test-shard.mts"),
     )!;
     expect(backend.env.NODE_OPTIONS).toBe("--max-old-space-size=8192");
-    expect(backend.env.AUROTRONE_CI_TEST_RUNTIME_POLICY).toBe(expectedPolicy);
-    expect(JSON.parse(backend.env.AUROTRONE_NODE_TEST_GROUPS_JSON!)).toEqual(
+    expect(backend.env.MAX_CI_TEST_RUNTIME_POLICY).toBe(expectedPolicy);
+    expect(JSON.parse(backend.env.MAX_NODE_TEST_GROUPS_JSON!)).toEqual(
       platform === "linux" ? groups.filter((group) => group !== ui) : [groups[0]],
     );
     if (platform === "linux") {
@@ -156,7 +156,7 @@ it.each([
       expect(
         invocations
           .slice(0, 3)
-          .map(({ args, env }) => [args[0], env.AUROTRONE_TEST_PROJECTS_PARALLEL]),
+          .map(({ args, env }) => [args[0], env.MAX_TEST_PROJECTS_PARALLEL]),
       ).toEqual([
         ["test", "3"],
         ["test:contracts:plugins", "1"],

@@ -1,12 +1,12 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import {
   deleteSessionEntry,
   patchSessionEntry,
   resolveStorePath,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/session-store-runtime";
+import { observeHostDataSql } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { Type } from "typebox";
 import { afterEach, expect, it, vi } from "vitest";
 import { createCodexDynamicToolBridge } from "./dynamic-tools.js";
@@ -20,8 +20,8 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.unstubAllEnvs());
 
 it("keeps actor execution policy and rejects a retained tool after policy or generation replacement", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("codex-actor-policy-") };
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  const env = { MAX_STATE_DIR: tempDirs.make("codex-actor-policy-") };
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   const target = {
     agentId: "main",
     sessionKey: "agent:main:dashboard:incognito-policy",
@@ -108,8 +108,8 @@ it("keeps actor execution policy and rejects a retained tool after policy or gen
 });
 
 it("guards an explicit private sandbox policy while preserving the catalog key's classification", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("codex-actor-sandbox-") };
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  const env = { MAX_STATE_DIR: tempDirs.make("codex-actor-sandbox-") };
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   const target = {
     agentId: "main",
     sessionKey: "agent:main:dashboard:incognito-sandbox",
@@ -152,8 +152,8 @@ it("guards an explicit private sandbox policy while preserving the catalog key's
         ...params,
         method: "turn/start",
       });
-      expect(blockedNative.block).toContain("Aurotrone sandboxing is active");
-      expect(blockedRequest.block).toContain("Aurotrone sandboxing is active");
+      expect(blockedNative.block).toContain("Max sandboxing is active");
+      expect(blockedRequest.block).toContain("Max sandboxing is active");
 
       const main = await prepareCodexNativeExecutionBlock({
         ...params,

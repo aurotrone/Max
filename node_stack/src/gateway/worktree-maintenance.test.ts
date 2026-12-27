@@ -17,7 +17,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   prepareGatewaySuspend,
   resumeGatewaySuspend,
@@ -73,11 +73,11 @@ it("reports scratch progress and deferrals before GC and preserves completed rem
   const dirs = createTrackedTempDirs();
   try {
     const root = await fs.realpath(await dirs.make("worktree-maintenance-scratch-"));
-    const scratch = path.join(root, ".aurotrone/tmp/proof.txt");
+    const scratch = path.join(root, ".max/tmp/proof.txt");
     await fs.mkdir(path.dirname(scratch), { recursive: true });
     await fs.writeFile(scratch, "proof");
     await fs.utimes(scratch, 1, 1);
-    const fresh = path.join(root, ".aurotrone/tmp/fresh.txt");
+    const fresh = path.join(root, ".max/tmp/fresh.txt");
     await fs.writeFile(fresh, "keep");
     await fs.utimes(fresh, 1_800_000_000, 1_800_000_000);
     const custody = {
@@ -165,7 +165,7 @@ it("reports counted scratch deferrals with a bounded sample only in the completi
   expect(summary).not.toContain("/synthetic/scratch-16:");
 });
 
-function maintenanceFixture(config: AurotroneConfig = {}) {
+function maintenanceFixture(config: MaxConfig = {}) {
   const clock = createGatewaySchedulerClock();
   const scheduler = createTestGatewayScheduler(clock.clock);
   const params = {
@@ -411,7 +411,7 @@ it.each(["host", "reservation"])(
     const dirs = createTrackedTempDirs();
     try {
       const root = await fs.realpath(await dirs.make("worktree-maintenance-pressure-"));
-      const scratch = path.join(root, ".aurotrone/tmp");
+      const scratch = path.join(root, ".max/tmp");
       await fs.mkdir(scratch, { recursive: true });
       for (let index = 0; index < 129; index++) {
         const file = path.join(scratch, `${index}.txt`);
@@ -567,7 +567,7 @@ it("keeps explicit retries out of queued and running cleanup without retry autho
   const running = fixture.run();
   const first = await awaitCleanup(entered.promise, running);
   expect(first.retryDeferred).toBeUndefined();
-  expect(retry).toThrow("aurotrone worktrees gc --retry-deferred");
+  expect(retry).toThrow("max worktrees gc --retry-deferred");
   expect(owner.request({ jobId: queued.jobId }).state).toBe("running");
   release.resolve(completedResult());
   await running;
@@ -950,7 +950,7 @@ it.each([
 ])("pauses %s removal under host pressure and handles %s", async (kind, outcome) => {
   const probe = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
   vi.spyOn(hostIoPressure, "createHostIoPressureProbe").mockReturnValue(probe);
-  const config: AurotroneConfig = {};
+  const config: MaxConfig = {};
   await using fixture = maintenanceFixture(config);
   const removed = vi.fn();
   vi.spyOn(managedWorktrees, "gc").mockImplementation(async (params = {}) => {
@@ -1206,7 +1206,7 @@ it("drains a replaced owner before its successor starts another sweep", async ()
   ).toMatchObject({ state: "completed" });
 });
 
-it.each<[string, AurotroneConfig, boolean?, boolean?]>([
+it.each<[string, MaxConfig, boolean?, boolean?]>([
   ["UI sidebar preferences", { ui: { prefs: { sidebarEntries: ["sessions"] } } }, false],
   ["logging", { logging: { level: "debug" } }, false],
   ["worktree capacity", { worktreeMaxCount: 8_192 }],
@@ -1237,7 +1237,7 @@ it.each<[string, AurotroneConfig, boolean?, boolean?]>([
   async (_name, change, cancels = true, inPlace = false) => {
     await using fixture = maintenanceFixture();
     const { onComplete } = fixture;
-    const config: AurotroneConfig = { agents: { entries: { main: {} } } };
+    const config: MaxConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(config);
     const { owner, receipt, running, guard, release, gc } = await fixture.runHeld(false, {
       getRuntimeConfig: () => getRuntimeConfigSnapshot()!,

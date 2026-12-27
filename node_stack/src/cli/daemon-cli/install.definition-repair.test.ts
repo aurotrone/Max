@@ -8,7 +8,7 @@ import * as installPlans from "../../commands/daemon-install-helpers.js";
 import { maybeRepairGatewayServiceConfig } from "../../commands/doctor-gateway-services.js";
 import { restoreDoctorGatewayService } from "../../commands/doctor-maintenance-restoration.js";
 import { createDoctorPrompter } from "../../commands/doctor-prompter.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { buildLaunchAgentPlist } from "../../daemon/launchd-plist.js";
 import { decodeLaunchAgentPlistFixture } from "../../daemon/launchd-plist.test-support.js";
 import { resolveLaunchAgentPlistPath } from "../../daemon/launchd-service-files.js";
@@ -32,10 +32,10 @@ import {
   parseSystemdExecStart,
 } from "../../daemon/systemd-unit.js";
 import { migrateDaemonRuntimePins } from "../../infra/state-migrations.daemon-runtime-pins.js";
-import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../../infra/tmp-max-dir.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import * as exec from "../../process/exec.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { firstWrittenJsonArg } from "../test-runtime-capture.js";
 import { stubNodeRuntime } from "../update-cli/update-command-runtime-recovery.test-support.js";
 import { nativeResult } from "../update-cli/update-command-service-fixtures.test-support.js";
@@ -51,7 +51,7 @@ const native = vi.hoisted(() => ({
   serviceRuntime:
     vi.fn<typeof import("../../daemon/systemd-runtime.js").readSystemdServiceRuntime>(),
   note: vi.fn<(message: string, title?: string) => void>(),
-  writeConfig: vi.fn<(config: AurotroneConfig) => Promise<AurotroneConfig>>(async (config) => config),
+  writeConfig: vi.fn<(config: MaxConfig) => Promise<MaxConfig>>(async (config) => config),
   config: {
     gateway: {
       mode: "local" as const,
@@ -70,9 +70,9 @@ const native = vi.hoisted(() => ({
 }));
 vi.mock("../../../packages/terminal-core/src/note.js", () => ({ note: native.note }));
 vi.mock("../../runtime.js", () => ({ defaultRuntime: native.runtime }));
-vi.mock("../../infra/aurotrone-root.js", async (original) => ({
-  ...(await original<typeof import("../../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: async () => native.root,
+vi.mock("../../infra/max-root.js", async (original) => ({
+  ...(await original<typeof import("../../infra/max-root.js")>()),
+  resolveMaxPackageRoot: async () => native.root,
 }));
 vi.mock("../../config/io.js", async (original) => ({
   ...(await original<typeof import("../../config/io.js")>()),
@@ -140,7 +140,7 @@ vi.mock("../../daemon/exec-file.js", async (importOriginal) => ({
         (args.length === 4 &&
           args[1] === "is-active" &&
           args[2] === "--quiet" &&
-          args[3] === "aurotrone-gateway.service")
+          args[3] === "max-gateway.service")
       )
     ) {
       throw new Error(`Unexpected native command in installer fixture: ${command}`);
@@ -161,11 +161,11 @@ vi.mock("../../daemon/systemd-scope.js", async (original) => ({
   isSystemdServiceAbsent: async () => false,
   findSystemdGatewayInstallation: async () => ({
     kind: "user",
-    user: { scope: "user", unitName: "aurotrone-gateway.service", unitPath: native.source },
+    user: { scope: "user", unitName: "max-gateway.service", unitPath: native.source },
   }),
   findInstalledSystemdGatewayScope: async () => ({
     scope: "user",
-    unitName: "aurotrone-gateway.service",
+    unitName: "max-gateway.service",
     unitPath: native.source,
   }),
 }));
@@ -204,7 +204,7 @@ beforeEach(() => {
   stubNodeRuntime();
 });
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   process.env = originalEnv;
   process.argv = originalArgv;
   vi.restoreAllMocks();
@@ -215,18 +215,18 @@ async function fixture(
   layout: "direct" | "user-prefix shim" = "direct",
 ) {
   const home = await fs.realpath(dirs.make("candidate-service-repair-"));
-  const state = path.join(home, ".aurotrone");
+  const state = path.join(home, ".max");
   const cliBinDir = layout === "user-prefix shim" ? path.join(home, "npm", "bin") : undefined;
   native.root = cliBinDir
-    ? path.join(home, "npm", "lib", "node_modules", "aurotrone")
+    ? path.join(home, "npm", "lib", "node_modules", "max")
     : path.join(home, "candidate");
   await fs.mkdir(state, { mode: 0o700 });
   const entry = path.join(native.root, "dist", "index.js");
   await writeFixture(entry, "// isolated package identity\n");
   await writeJson(path.join(native.root, "package.json"), {
-    name: "aurotrone",
+    name: "max",
     version: "2026.9.5",
-    ...(cliBinDir ? { bin: { aurotrone: "aurotrone.mjs" } } : {}),
+    ...(cliBinDir ? { bin: { max: "max.mjs" } } : {}),
   });
   process.env = {
     NODE_ENV: "test",
@@ -235,28 +235,28 @@ async function fixture(
     PATH: [cliBinDir, path.dirname(process.execPath), "/usr/bin", "/bin"]
       .filter(Boolean)
       .join(path.delimiter),
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
-    AUROTRONE_UPDATE_IN_PROGRESS: "1",
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: path.join(state, "max.json"),
+    MAX_UPDATE_IN_PROGRESS: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   };
   let initialCli = entry;
   if (cliBinDir) {
     await fs.mkdir(cliBinDir, { recursive: true, mode: 0o700 });
-    const publicEntry = path.join(native.root, "aurotrone.mjs");
+    const publicEntry = path.join(native.root, "max.mjs");
     await writeFixture(publicEntry, '#!/usr/bin/env node\nimport "./dist/index.js";\n', 0o700);
-    initialCli = path.join(cliBinDir, "aurotrone");
+    initialCli = path.join(cliBinDir, "max");
     await fs.symlink(publicEntry, initialCli);
     expect(await fs.realpath(initialCli)).toBe(publicEntry);
   }
   process.argv = [process.execPath, initialCli];
-  await writeJson(process.env.AUROTRONE_CONFIG_PATH!, native.config);
+  await writeJson(process.env.MAX_CONFIG_PATH!, native.config);
   await migrateDaemonRuntimePins(process.env);
   vi.spyOn(process, "platform", "get").mockReturnValue("linux");
   mockSystemAccountHome();
   const control = path.join(home, "control");
   await fs.mkdir(control, { mode: 0o700 });
-  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
   const readFile = fs.readFile.bind(fs);
   vi.spyOn(fs, "readFile").mockImplementation(async (...args) => {
     if (typeof args[0] === "string" && args[0].startsWith("/proc/self/fdinfo/")) {
@@ -299,7 +299,7 @@ async function fixture(
     const foreign = path.join(home, edit);
     await writeFixture(path.join(foreign, "dist", "index.js"), "// foreign package\n");
     await writeJson(path.join(foreign, "package.json"), {
-      name: edit === "old-installation" ? "aurotrone" : "operator-package",
+      name: edit === "old-installation" ? "max" : "operator-package",
       version: "2026.9.5",
     });
     original = original.replace(entry, path.join(foreign, "dist", "index.js"));
@@ -319,7 +319,7 @@ async function fixture(
     };
   });
   const run = createUpdateRun({ trigger: "cli" });
-  process.env.AUROTRONE_UPDATE_RUN_ID = run.runId;
+  process.env.MAX_UPDATE_RUN_ID = run.runId;
   return {
     original,
     source: native.source,
@@ -401,12 +401,12 @@ function expectPlistInteger(content: string, key: string, value: number) {
 async function runStandaloneDoctor(
   mode: "direct" | "maintenance" = "direct",
   running = true,
-  config: AurotroneConfig = native.config,
+  config: MaxConfig = native.config,
   approveConfigRepair = false,
   admission?: { restore: () => void; installation: () => void },
 ) {
-  delete process.env.AUROTRONE_UPDATE_IN_PROGRESS;
-  delete process.env.AUROTRONE_UPDATE_RUN_ID;
+  delete process.env.MAX_UPDATE_IN_PROGRESS;
+  delete process.env.MAX_UPDATE_RUN_ID;
   if (mode === "maintenance") {
     const execute = native.systemctl.getMockImplementation()!;
     native.systemctl.mockImplementation(async (...args) => {
@@ -475,7 +475,7 @@ describe.skipIf(process.platform === "win32")("service definition repair", () =>
       ),
     );
     if (mode !== "published updater") {
-      delete process.env.AUROTRONE_UPDATE_IN_PROGRESS;
+      delete process.env.MAX_UPDATE_IN_PROGRESS;
     }
     if (mode === "Doctor") {
       await runStandaloneDoctor();
@@ -584,7 +584,7 @@ describe.skipIf(process.platform === "win32")("service definition repair", () =>
 
   it("restores the previous definition after candidate publication ENOSPC", async () => {
     const f = await fixture();
-    const envFile = path.join(process.env.AUROTRONE_STATE_DIR!, "gateway.systemd.env");
+    const envFile = path.join(process.env.MAX_STATE_DIR!, "gateway.systemd.env");
     let injected = false;
     const originalPlan = installPlans.buildGatewayInstallPlan;
     vi.spyOn(installPlans, "buildGatewayInstallPlan").mockImplementation(async (...args) => {
@@ -710,8 +710,8 @@ describe.skipIf(process.platform === "win32")("service definition repair", () =>
       const { stdoutPath } = resolveGatewaySupervisorLogPaths(process.env);
       const original = buildLaunchAgentPlist({
         ...plan,
-        label: "ai.aurotrone.gateway",
-        comment: "Aurotrone Gateway",
+        label: "ai.max.gateway",
+        comment: "Max Gateway",
         stdoutPath,
         stderrPath: stdoutPath,
       })
@@ -767,11 +767,11 @@ describe.skipIf(process.platform === "win32")("service definition repair", () =>
     async (reason) => {
       const f = await fixture();
       const before = await fs.readdir(path.dirname(f.source));
-      let config: AurotroneConfig = native.config;
+      let config: MaxConfig = native.config;
       if (reason === "unapproved token") {
         config = { gateway: { mode: "local", port: 19137, auth: { mode: "token" } } };
-        await writeJson(process.env.AUROTRONE_CONFIG_PATH!, config);
-        process.env.AUROTRONE_GATEWAY_TOKEN = "doctor-policy-environment-fixture-token";
+        await writeJson(process.env.MAX_CONFIG_PATH!, config);
+        process.env.MAX_GATEWAY_TOKEN = "doctor-policy-environment-fixture-token";
       }
       await runStandaloneDoctor("direct", reason === "unapproved token", config);
       expect(native.writeConfig).not.toHaveBeenCalled();

@@ -1,5 +1,5 @@
-import { readSessionMessageSequence } from "@aurotrone/gateway-client/browser";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readSessionMessageSequence } from "@max/gateway-client/browser";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { removePrivateChatDisplay } from "../../lib/chat/private-command-display.ts";
 import {
   MAX_CHAT_THUMBNAILS,
@@ -249,10 +249,10 @@ export async function createSnapshotRecord(
       if (value === projected.messages) {
         return projected.messages.map((message) => {
           const record = asOptionalRecord(message);
-          if (!record || !Object.hasOwn(record, "aurotroneResponsesInputReplay")) {
+          if (!record || !Object.hasOwn(record, "maxResponsesInputReplay")) {
             return message;
           }
-          const { aurotroneResponsesInputReplay: _replay, ...display } = record;
+          const { maxResponsesInputReplay: _replay, ...display } = record;
           return display;
         });
       }

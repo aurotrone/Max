@@ -24,19 +24,19 @@ describe("native route memory", () => {
       JSON.stringify({ routeId, pathname: `/${routeId}`, search: "" }),
     ),
   ])("drops corrupt or invalid entry %s", (raw) => {
-    storage.setItem("aurotrone.native.lastRoute", raw);
+    storage.setItem("max.native.lastRoute", raw);
     expect(considerRouteRestore("chat", "/chat", "", storage, true)).toBeNull();
-    expect(storage.getItem("aurotrone.native.lastRoute")).toBeNull();
+    expect(storage.getItem("max.native.lastRoute")).toBeNull();
   });
 
   it("does nothing outside the native host", () => {
     storage.setItem(
-      "aurotrone.native.lastRoute",
+      "max.native.lastRoute",
       JSON.stringify({ routeId: "usage", pathname: "/usage", search: "" }),
     );
     persistRoute("chat", "/chat/main", "", storage, false);
     expect(considerRouteRestore("chat", "/chat", "", storage, false)).toBeNull();
-    expect(JSON.parse(storage.getItem("aurotrone.native.lastRoute") ?? "{}")).toEqual({
+    expect(JSON.parse(storage.getItem("max.native.lastRoute") ?? "{}")).toEqual({
       routeId: "usage",
       pathname: "/usage",
       search: "",

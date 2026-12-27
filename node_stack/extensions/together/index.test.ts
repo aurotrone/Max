@@ -1,7 +1,7 @@
-import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import { streamSimple } from "aurotrone/plugin-sdk/llm";
-import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createOpenAICompletionsTransportStreamFn } from "@max/ai/transports";
+import { streamSimple } from "max/plugin-sdk/llm";
+import type { ProviderRuntimeModel } from "max/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
 import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
 import plugin from "./index.js";
 

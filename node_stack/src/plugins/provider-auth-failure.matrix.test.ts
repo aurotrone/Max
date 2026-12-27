@@ -27,7 +27,7 @@ const choice: ProviderChannelLoginChoice = {
   command: "acme",
   mode: "chat",
 };
-const CLI_COMMAND = /aurotrone (models auth login|configure)/;
+const CLI_COMMAND = /max (models auth login|configure)/;
 const cleanups: Array<() => void> = [];
 afterEach(() => {
   for (const cleanup of cleanups.splice(0)) {
@@ -131,10 +131,10 @@ describe("every failure on every surface", () => {
   const rows = [
     ["device code", "device_code_expired", "/login acme"],
     ["device code", "device_code_denied", "/login acme"],
-    ["browser redirect", "callback_port_busy", "Open Models in the Aurotrone app"],
+    ["browser redirect", "callback_port_busy", "Open Models in the Max app"],
     ["browser redirect", "grant_rejected", "/login acme"],
     ["exchange", "network", "/login acme"],
-    ["node relay", "relay_denied", "Open Models in the Aurotrone app"],
+    ["node relay", "relay_denied", "Open Models in the Max app"],
     ["exchange", "rate_limited", "Wait a few minutes"],
     ["admin", "admin_blocked", "Ask your administrator"],
   ] as const;
@@ -161,7 +161,7 @@ describe("every failure on every surface", () => {
     const text = formatProviderAuthFailureForCli(reason, `${reason} sentence.`, "acme");
     expect(text).toContain(`${reason} sentence.`);
     if (reason !== "admin_blocked") {
-      expect(text).toContain("aurotrone models auth login --provider acme");
+      expect(text).toContain("max models auth login --provider acme");
     }
   });
 });

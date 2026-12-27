@@ -1,9 +1,9 @@
-import { isOpenAIResponsesApi } from "@aurotrone/ai/internal/openai-responses-payload-policy";
+import { isOpenAIResponsesApi } from "@max/ai/internal/openai-responses-payload-policy";
 import {
   sanitizeInlineImageBase64,
   sanitizeInlineImageDataUrlForStorage,
-} from "@aurotrone/media-core/inline-image-data-url";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+} from "@max/media-core/inline-image-data-url";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import { cloneTranscriptEnvelope } from "../config/sessions/transcript-json.js";
 import type { AgentMessage } from "./runtime/index.js";
 
@@ -65,16 +65,16 @@ const GOOGLE_REASONING_APIS = new Set([
   "google-interactions",
   "google-vertex",
   "google-gemini-cli",
-  "aurotrone-google-generative-ai-transport",
+  "max-google-generative-ai-transport",
 ]);
 const ANTHROPIC_REASONING_APIS = new Set([
   "anthropic-messages",
   "bedrock-converse-stream",
-  "aurotrone-anthropic-messages-transport",
+  "max-anthropic-messages-transport",
 ]);
 const OPENAI_COMPLETIONS_APIS = new Set([
   "openai-completions",
-  "aurotrone-openai-completions-transport",
+  "max-openai-completions-transport",
 ]);
 const OPAQUE_REPLAY_TOKEN_RE = /^[A-Za-z0-9+/_-]+={0,2}$/;
 const OPENAI_REPLAY_CONTEXT_HASH_RE = /^[a-z0-9]{2,16}$/;
@@ -111,7 +111,7 @@ function isCustomProviderRoute(route: TranscriptAssistantRoute | undefined): boo
 
 function isGitHubCopilotResponsesRoute(route: TranscriptAssistantRoute | undefined): boolean {
   return (
-    (route?.api === "openai-responses" || route?.api === "aurotrone-openai-responses-transport") &&
+    (route?.api === "openai-responses" || route?.api === "max-openai-responses-transport") &&
     route.provider === "github-copilot"
   );
 }
@@ -207,7 +207,7 @@ const OPENAI_REASONING_REPLAY_METADATA_KEYS = new Set([
   "sessionHash",
   "authProfileHash",
 ]);
-const OPENAI_REASONING_REPLAY_METADATA_KEY = "__aurotrone_replay";
+const OPENAI_REASONING_REPLAY_METADATA_KEY = "__max_replay";
 
 function sanitizeOpenAIReasoningReplayMetadata(
   value: unknown,
@@ -403,7 +403,7 @@ function sanitizeTranscriptStructuredValue(
       (isOpenAIResponsesRoute(currentAssistantRoute) ||
         isCustomProviderRoute(currentAssistantRoute)) &&
       source.type === "thinking" &&
-      key === "aurotroneReasoningReplay"
+      key === "maxReasoningReplay"
     ) {
       sanitizedField = sanitizeOpenAIReasoningReplayMetadata(item, currentAssistantRoute);
     }

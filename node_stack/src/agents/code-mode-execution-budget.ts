@@ -62,7 +62,7 @@ export async function waitForRequiredCodeModePending(
           return false;
         }
         const tool = params.catalogProjection.byCallableName.get(entry.args[0]);
-        if (!tool || tool.id !== `aurotrone:core:${tool.name}`) {
+        if (!tool || tool.id !== `max:core:${tool.name}`) {
           return false;
         }
         return tool.name === "exec" ? input.hasPending() : isSteeringWait(tool.name, entry.args[1]);

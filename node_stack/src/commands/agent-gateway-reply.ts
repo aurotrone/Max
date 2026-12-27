@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { readAcceptedRunWarning } from "../../packages/gateway-client/src/agent-run-warning.js";
 import type { EventFrame } from "../../packages/gateway-protocol/src/index.js";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
@@ -87,7 +87,7 @@ export async function printGatewayAgentReply(
     return;
   }
   for (const payload of payloads) {
-    const { resolveSendableOutboundReplyParts } = await import("aurotrone/plugin-sdk/reply-payload");
+    const { resolveSendableOutboundReplyParts } = await import("max/plugin-sdk/reply-payload");
     const { formatOutboundPayloadLog } = await import("../infra/outbound/payloads.js");
     const { normalizeMessagePresentation } = await import("../interactive/payload.js");
     const parts = resolveSendableOutboundReplyParts({

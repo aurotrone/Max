@@ -3,17 +3,17 @@ import {
   type RealtimeTranscriptionProviderConfig,
   type RealtimeTranscriptionProviderPlugin,
   type RealtimeTranscriptionWebSocketTransport,
-} from "aurotrone/plugin-sdk/realtime-transcription-provider";
+} from "max/plugin-sdk/realtime-transcription-provider";
 import {
   realtimeVoiceAudioDurationMs,
   toOpenAICompatibleRealtimeAudioFormat,
-} from "aurotrone/plugin-sdk/realtime-voice-provider";
-import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+} from "max/plugin-sdk/realtime-voice-provider";
+import { normalizeResolvedSecretInputString } from "max/plugin-sdk/secret-input";
 import {
   asFiniteNumberInRange,
   asSafeIntegerInRange,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { OPENAI_REALTIME_TRANSCRIPTION_DEFAULTS } from "./model-profiles/realtime-transcription.generated.js";
 import type { OpenAIRealtimeHost } from "./realtime-host.js";
 import {
@@ -139,7 +139,7 @@ export function buildOpenAIRealtimeTranscriptionProvider(
       const completedTranscripts = new Map<string, string | undefined>();
       const trackedItemIds = new Set<string>();
       const settledItemIds = new Set<string>();
-      const unkeyedTranscript = "__aurotrone_unkeyed_transcript__";
+      const unkeyedTranscript = "__max_unkeyed_transcript__";
       let retainedTranscriptBytes = 0;
       let settledItemIdBytes = 0;
       let appendedAudioBytes = 0;

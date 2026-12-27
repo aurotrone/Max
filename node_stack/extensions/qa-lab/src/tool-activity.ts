@@ -2,7 +2,7 @@ import {
   asFiniteNumber,
   isRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { safeParseQaJson } from "./json.js";
 import { readQaAssistantToolCalls } from "./runtime-transcript.js";
 
@@ -21,7 +21,7 @@ function readHistoryActivity(
     return undefined;
   }
   const [call, result] = message.content;
-  const metadata = message["__aurotrone"];
+  const metadata = message["__max"];
   if (
     !isRecord(call) ||
     !isRecord(result) ||
@@ -51,7 +51,7 @@ function readHistoryActivity(
 export function readQaNestedToolActivity(message: Record<string, unknown>) {
   if (
     message.role !== "custom" ||
-    message.customType !== "aurotrone.nested-tool.v1" ||
+    message.customType !== "max.nested-tool.v1" ||
     message.display !== true ||
     message.excludeFromContext !== true ||
     (message.content !== "" && !Array.isArray(message.content)) ||

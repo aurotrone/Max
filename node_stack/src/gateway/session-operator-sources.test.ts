@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { emitResetCommandHooks } from "../auto-reply/reply/commands-reset-hooks.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
@@ -7,18 +7,18 @@ import { installSessionActorMemoryEntry } from "../config/sessions/session-actor
 import { createSessionActorMemoryState } from "../config/sessions/session-actor-memory-state.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { registerInternalHook, unregisterInternalHook } from "../hooks/internal-hooks.js";
-import { linkAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.worker.js";
+import { linkMaxIdUserProfile } from "../state/user-profile-max-id.worker.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { captureAgentTurnPrincipal } from "./agent-turn/principal.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import {
-  setAurotroneIdMemberAccountLookup,
-  setAurotroneIdTunnelPrincipalLookup,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdMemberAccountLookup,
+  setMaxIdTunnelPrincipalLookup,
+} from "./max-id/tunnel-principal.js";
 import { authorizeGatewaySessionCreation } from "./operator-role-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
 import {
@@ -53,7 +53,7 @@ async function recordedFixture(stateDir: string, scopes: string[]) {
 }
 
 it("admits an untiered person's session work only through their recorded, current source", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const { admit, record } = await recordedFixture(stateDir, ["operator.write"]);
     await expect(admit()).rejects.toThrow("Your role on this Gateway does not allow it");
 
@@ -70,14 +70,14 @@ it("admits an untiered person's session work only through their recorded, curren
   }));
 
 it("admits a restart wake for a Tailscale Control UI person whose browser key was never paired", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     setRuntimeConfigSnapshot({});
     const profile = ensureProfileForEmail("tailscale-principal@example.test");
     const fixture = await recoveryFixture(stateDir, profile.id, {
       device: pairedOperator(),
       tokenlessDevice: true,
     });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       gateway: { auth: { mode: "token", token: "fixture-token", allowTailscale: true } },
     };
     fixture.setConfig(config);
@@ -123,7 +123,7 @@ it("admits a restart wake for a Tailscale Control UI person whose browser key wa
   }));
 
 it("keeps recorded sources across transcript rotation and defers to configured roles", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const { profile, fixture, record } = await recordedFixture(stateDir, ["operator.admin"]);
     await record();
     await patchSessionEntryCore(fixture.target, () => ({ sessionId: "compacted-session" }), {
@@ -133,7 +133,7 @@ it("keeps recorded sources across transcript rotation and defers to configured r
     expect(rotated?.sessionId).toBe("compacted-session");
     expect(rotated?.operatorSources?.[profile.id]?.scopes).toEqual(["operator.admin"]);
 
-    const reader: AurotroneConfig = {
+    const reader: MaxConfig = {
       gateway: {
         roles: {
           default: "reader",
@@ -234,7 +234,7 @@ it.each([
 ])(
   "retains member agent and session authority for session turns ($enforced, $preserve)",
   ({ enforced, preserve }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const profile = ensureProfileForEmail("member-source@example.test");
       const principal = {
         kind: "member" as const,
@@ -243,9 +243,9 @@ it.each([
         role: "limited",
         authority: { auroId: "auro", rootPub: "root", listedSeq: 1 },
       };
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         gateway: {
-          aurotroneId: { enabled: true },
+          maxId: { enabled: true },
           roles: {
             ...(enforced ? { default: "reader" } : {}),
             definitions: {
@@ -260,18 +260,18 @@ it.each([
         },
       };
       setUserProfileRole(profile.id, "limited");
-      linkAurotroneIdUserProfile(
+      linkMaxIdUserProfile(
         { profileId: profile.id, accountId: principal.accountId, email: null },
         {},
       );
-      setAurotroneIdMemberAccountLookup((accountId) => accountId === principal.accountId);
+      setMaxIdMemberAccountLookup((accountId) => accountId === principal.accountId);
       setRuntimeConfigSnapshot(config);
-      setAurotroneIdTunnelPrincipalLookup(() => principal);
+      setMaxIdTunnelPrincipalLookup(() => principal);
       try {
         const fixture = await recoveryFixture(stateDir, profile.id, {
           config,
           scopes: ["operator.read", "operator.write"],
-          aurotroneIdPrincipal: principal,
+          maxIdPrincipal: principal,
         });
         await recordSessionOperatorSource({
           ...fixture.target,
@@ -295,13 +295,13 @@ it.each([
             authorizeGatewaySessionCreation({ cfg: config, client, agentId: "foreign" }),
           ).toMatchObject({ code: "FORBIDDEN" });
           expect(admitted.authority.rolePolicy?.sessionAccessCap).toBe("none");
-          expect(admitted.authority.aurotroneIdPrincipal).toEqual(principal);
+          expect(admitted.authority.maxIdPrincipal).toEqual(principal);
         } finally {
           admitted.release();
         }
       } finally {
-        setAurotroneIdTunnelPrincipalLookup(undefined);
-        setAurotroneIdMemberAccountLookup(undefined);
+        setMaxIdTunnelPrincipalLookup(undefined);
+        setMaxIdMemberAccountLookup(undefined);
       }
     }),
 );

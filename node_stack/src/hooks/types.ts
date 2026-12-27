@@ -9,7 +9,7 @@ export type HookInstallSpec = {
   bins?: string[];
 };
 
-export type AurotroneHookMetadata = RequirementsMetadata & {
+export type MaxHookMetadata = RequirementsMetadata & {
   always?: boolean;
   hookKey?: string;
   emoji?: string;
@@ -24,7 +24,7 @@ export type ParsedHookFrontmatter = Record<string, string>;
 export type Hook = {
   name: string;
   description: string;
-  source: "aurotrone-bundled" | "aurotrone-managed" | "aurotrone-workspace" | "aurotrone-plugin";
+  source: "max-bundled" | "max-managed" | "max-workspace" | "max-plugin";
   pluginId?: string;
   filePath: string;
   baseDir: string;
@@ -36,7 +36,7 @@ export type HookSource = Hook["source"];
 export type HookEntry = {
   hook: Hook;
   frontmatter: ParsedHookFrontmatter;
-  metadata?: AurotroneHookMetadata;
+  metadata?: MaxHookMetadata;
   invocation?: { enabled: boolean };
 };
 

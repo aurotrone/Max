@@ -39,7 +39,7 @@ vi.mock("./plugin-registry-loader.js", () => ({
 
 describe("command-execution-startup", () => {
   let mod: typeof import("./command-execution-startup.js");
-  const argv = ["node", "aurotrone", "status"];
+  const argv = ["node", "max", "status"];
   const cliRuntime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
 
   beforeAll(async () => {
@@ -97,17 +97,17 @@ describe("command-execution-startup", () => {
   });
 
   it("prepares fresh snapshots asynchronously without runtime activation ownership", async () => {
-    const root = tempDirs.make("aurotrone-cli-snapshot-preparation-");
-    const configPath = path.join(root, "aurotrone.json");
+    const root = tempDirs.make("max-cli-snapshot-preparation-");
+    const configPath = path.join(root, "max.json");
     const env = {
       HOME: root,
       USERPROFILE: root,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
+      MAX_CONFIG_PATH: configPath,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: path.join(root, "state"),
       VITEST: "true",
     };
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     const [{ createConfigIoContext }, snapshots, metadata, runtime, lifecycle, state] =
       await Promise.all([
         import("../config/io.context.js"),
@@ -115,7 +115,7 @@ describe("command-execution-startup", () => {
         import("../config/io.plugin-metadata.js"),
         import("../config/runtime-snapshot.js"),
         import("../plugins/plugin-metadata-lifecycle.js"),
-        import("../state/aurotrone-state-db.js"),
+        import("../state/max-state-db.js"),
       ]);
     const context = createConfigIoContext({
       configPath,
@@ -163,7 +163,7 @@ describe("command-execution-startup", () => {
       prepare.mockRestore();
       vi.unstubAllEnvs();
       lifecycle.clearPluginMetadataLifecycleCaches();
-      state.closeAurotroneStateDatabaseForTest();
+      state.closeMaxStateDatabaseForTest();
     }
   });
 });

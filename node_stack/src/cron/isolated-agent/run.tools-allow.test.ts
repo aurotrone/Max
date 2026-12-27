@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../../agents/test-helpers/fast-coding-tools.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   clearActiveRuntimeWebToolsMetadata,
   setActiveRuntimeWebToolsMetadata,
@@ -36,7 +36,7 @@ function runTurn(
   toolsAllow: string[],
   payload: Partial<Extract<CronStoredJob["payload"], { kind: "agentTurn" }>> = {},
   job: Partial<CronStoredJob> = {},
-  cfg: AurotroneConfig = {},
+  cfg: MaxConfig = {},
 ) {
   return runCronIsolatedAgentTurn(
     makeIsolatedAgentParamsFixture({
@@ -151,12 +151,12 @@ describe("runCronIsolatedAgentTurn toolsAllow", () => {
     "rejects command prompts with %s before model execution",
     options,
     async (_label, toolsAllow) => {
-      const result = await runTurn(toolsAllow, { message: `${command}\n- workdir: /srv/aurotrone` });
+      const result = await runTurn(toolsAllow, { message: `${command}\n- workdir: /srv/max` });
       expect(result).toMatchObject({
         status: "error",
         admissionDisposition: "rejected",
         error: expect.stringContaining(
-          "aurotrone automations edit tools-allow --tools exec,process",
+          "max automations edit tools-allow --tools exec,process",
         ),
         diagnostics: {
           summary: expect.stringContaining("No command was executed"),
@@ -169,7 +169,7 @@ describe("runCronIsolatedAgentTurn toolsAllow", () => {
   );
 
   it.each([
-    { toolsAllow: ["exec", "read"], message: `${command}\n- workdir: /srv/aurotrone` },
+    { toolsAllow: ["exec", "read"], message: `${command}\n- workdir: /srv/max` },
     { toolsAllow: ["process"], message: command },
   ])(
     "runs command prompts with the account-bound cap $toolsAllow",
@@ -314,7 +314,7 @@ describe("runCronIsolatedAgentTurn toolsAllow", () => {
     expect(result).toMatchObject({ status: "error", error: "cron isolated agent run aborted" });
     expect(callGatewayMock).toHaveBeenCalledTimes(1);
     expect(result.diagnostics?.entries.map((entry) => entry.message)).toEqual([
-      "web_search tool requested in toolsAllow but no web search provider is selected. Configure one with: aurotrone configure --section web, or set tools.web.search.provider.",
+      "web_search tool requested in toolsAllow but no web search provider is selected. Configure one with: max configure --section web, or set tools.web.search.provider.",
       "cron isolated agent run aborted",
     ]);
     expect(result.diagnostics?.entries[0]).toMatchObject({

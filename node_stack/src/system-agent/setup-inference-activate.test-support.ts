@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
@@ -20,7 +20,7 @@ import * as modelAuth from "../agents/model-auth.js";
 import * as runtimePlugins from "../agents/runtime-plugins.js";
 import * as onboardInference from "../commands/onboard-inference.js";
 import * as codexRuntimePlugin from "../commands/runtime-plugin-install.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GatewayClient } from "../gateway/server-methods/client-types.js";
 import { modelsAuthLoginHandlers } from "../gateway/server-methods/models-auth-login.js";
 import { whenAdmittedWizardSessionSettled } from "../gateway/server-methods/setup-admission.js";
@@ -60,7 +60,7 @@ export const credential = {
 type RunParams = Parameters<typeof embeddedAgent.runEmbeddedAgent>[0];
 
 export function setupLoginSession(
-  config: () => AurotroneConfig,
+  config: () => MaxConfig,
   params: { sessionId: string; authChoice: string; agentId?: string },
   clientOptions: Pick<GatewayClient, "connId" | "connectionSignal"> = { connId: params.sessionId },
 ) {
@@ -168,11 +168,11 @@ export async function fixture(
   } = {},
 ) {
   const root = tempDirs.make("setup-activation-");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const workspace = path.join(root, "workspace");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  vi.stubEnv("AUROTRONE_HOME", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_HOME", root);
   vi.stubEnv("OPENAI_API_KEY", "");
   vi.stubEnv("ANTHROPIC_API_KEY", "");
   if (options.codex) {
@@ -195,7 +195,7 @@ export async function fixture(
           keyRef: { source: "env", provider: "default", id: "SETUP_ACTIVATION_FIXTURE_KEY" },
         }
       : credential;
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     meta: { migrations: { utilityModelSeparation: true } },
     gateway: { mode: "local" },
     plugins: { slots: { memory: "none" } },
@@ -207,7 +207,7 @@ export async function fixture(
           ? { model: { primary: options.primaryModel, fallbacks: ["stable/fallback"] } }
           : {}),
         skipBootstrap: true,
-        models: { [modelRef]: { agentRuntime: { id: "aurotrone" } } },
+        models: { [modelRef]: { agentRuntime: { id: "max" } } },
       },
     },
     models: {
@@ -374,7 +374,7 @@ export async function fixture(
       secretSentinels: true,
     });
     params.onSuccessfulAuthBinding?.({
-      agentHarnessId: options.codex ? "codex" : "aurotrone",
+      agentHarnessId: options.codex ? "codex" : "max",
       authProfileId: auth.profileId,
       authFingerprint: options.subscription
         ? fingerprintAuthProfileCredential({ profileId, credential: stored[1] })

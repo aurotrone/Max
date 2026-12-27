@@ -1,8 +1,8 @@
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { parseFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { parseFiniteNumber } from "max/plugin-sdk/number-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import type { ConsoleMessage, Dialog, Frame, Page } from "playwright-core";
 import { currentBrowserObservationSource } from "./cdp-observation-source.js";
 import { saveBrowserDownload } from "./pw-download-capture.js";

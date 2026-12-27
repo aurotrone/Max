@@ -1,19 +1,19 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { WebClient } from "@slack/web-api";
 import {
   MediaFetchError,
   type FetchLike,
   type SavedMedia,
-} from "aurotrone/plugin-sdk/media-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/media-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import {
   fetchWithSsrFGuard,
   type LookupFn,
   type SsrFPolicy,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/ssrf-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SlackFile } from "../types.js";
 import {
@@ -128,8 +128,8 @@ vi.mock("./media.runtime.js", async (importOriginal) => ({
   },
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-env")>()),
   logVerbose: logVerboseMock,
 }));
 

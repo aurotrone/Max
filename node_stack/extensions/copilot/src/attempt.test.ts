@@ -3,8 +3,8 @@ import fsp from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { Tool as SdkTool } from "@microsoft/copilot-sdk";
-import { expectDefined } from "@aurotrone/normalization-core";
-import * as agentHarnessRuntime from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { expectDefined } from "@max/normalization-core";
+import * as agentHarnessRuntime from "max/plugin-sdk/agent-harness-runtime";
 import {
   abortAgentHarnessRun,
   applyEmbeddedAttemptToolsAllow,
@@ -17,22 +17,22 @@ import {
   type AgentMessage,
   type AnyAgentTool,
   type SandboxContext,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { toErrorObject as toLintErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { toErrorObject as toLintErrorObject } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "aurotrone/plugin-sdk/hook-runtime";
+} from "max/plugin-sdk/hook-runtime";
 import {
   createMockPluginRegistry,
   runInHarnessToolAuthorityForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCopilotAgentHarness } from "../harness.js";
 import { registerCopilotCleanupTests } from "./attempt-cleanup.test-support.js";
@@ -69,7 +69,7 @@ const gatewayQuestionMock = vi.hoisted(() => ({
   claimPendingAgentQuestionAnswer: undefined as
     | ((
         ...args: Parameters<
-          typeof import("aurotrone/plugin-sdk/agent-harness-runtime").claimPendingAgentQuestionAnswer
+          typeof import("max/plugin-sdk/agent-harness-runtime").claimPendingAgentQuestionAnswer
         >
       ) => Promise<boolean>)
     | undefined,
@@ -78,8 +78,8 @@ const gatewayQuestionMock = vi.hoisted(() => ({
   setActiveEmbeddedRun: vi.fn<typeof agentHarnessRuntime.setActiveEmbeddedRun>(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>();
+vi.mock("max/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/agent-harness-runtime")>();
   const { copilotAttemptOverrides: overrides } =
     await import("./attempt-selectors.test-support.js");
   type QuestionDispatcher = Exclude<
@@ -222,7 +222,7 @@ const TINY_PNG_BASE64 =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACXBIWXMAAAsTAAALEwEAmpwYAAAADUlEQVR4nGP4////KwAJ5gPoxLp9owAAAABJRU5ErkJggg==";
 
 type TranscriptAppendParams = Parameters<
-  typeof import("aurotrone/plugin-sdk/session-transcript-runtime").appendSessionTranscriptMessageByIdentityStrict
+  typeof import("max/plugin-sdk/session-transcript-runtime").appendSessionTranscriptMessageByIdentityStrict
 >[0];
 
 const transcriptRuntimeMock = vi.hoisted(() => ({
@@ -241,9 +241,9 @@ const transcriptRuntimeMock = vi.hoisted(() => ({
   }),
   readVisible: vi.fn(async () => []),
 }));
-vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/session-transcript-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/session-transcript-runtime")>();
   return {
     ...actual,
     appendSessionTranscriptMessageByIdentity: transcriptRuntimeMock.append,
@@ -384,7 +384,7 @@ function makeParams(overrides: Partial<AttemptParamsLike> = {}): AgentHarnessAtt
     sessionTarget: {
       sessionId: "session-1",
       sessionKey: "agent:agent-1:session-1",
-      storePath: "aurotrone-agent.sqlite",
+      storePath: "max-agent.sqlite",
     },
     timeoutMs: 5000,
     userTurnTranscriptRecorder: makeUserTurnRecorder(userMessage(transcriptPrompt)),
@@ -635,7 +635,7 @@ describe("runCopilotAttempt", () => {
     "uses the %s authentication source for the SDK session",
     async (mode) => {
       for (const name of [
-        "AUROTRONE_GITHUB_TOKEN",
+        "MAX_GITHUB_TOKEN",
         "COPILOT_GITHUB_TOKEN",
         "GH_TOKEN",
         "GITHUB_TOKEN",
@@ -763,12 +763,12 @@ describe("runCopilotAttempt", () => {
             expect(config.inference?.providers).toBeUndefined();
           } else {
             expect(config).toMatchObject({
-              model: "aurotrone/Fusion",
+              model: "max/Fusion",
               github: { capi: { enabled: false } },
               inference: {
-                providers: [{ name: "aurotrone", type: "openai", apiKey: "fixture-byok-token" }],
+                providers: [{ name: "max", type: "openai", apiKey: "fixture-byok-token" }],
                 models: [
-                  { provider: "aurotrone", id: "Fusion", modelId: "Fusion", wireModel: "Fusion" },
+                  { provider: "max", id: "Fusion", modelId: "Fusion", wireModel: "Fusion" },
                 ],
               },
             });
@@ -803,7 +803,7 @@ describe("runCopilotAttempt", () => {
         model,
         harnessRuntime: "copilot",
       });
-      expect(runtimePlan.modelProfile?.resolved.profileId).toBe("aurotrone/gpt-5");
+      expect(runtimePlan.modelProfile?.resolved.profileId).toBe("max/gpt-5");
       const result = await run({ model, runtimePlan, extraSystemPrompt: "CALLER-RULE" });
       expect(result.terminal.kind).toBe("ok");
       const content = requireSystemMessage(sdk);
@@ -1128,7 +1128,7 @@ describe("runCopilotAttempt", () => {
   it.each(["offloaded", "outside workspace", "relative to task cwd"] as const)(
     "hydrates prompt images according to workspace policy: %s",
     async (mode) => {
-      const state = await createAurotroneTestState({
+      const state = await createMaxTestState({
         layout: "state-only",
         prefix: "copilot-image-",
       });
@@ -1536,7 +1536,7 @@ describe("runCopilotAttempt", () => {
     expect(result.feedback).toContain("no permission policy installed");
   });
 
-  it("registers ask_user and resolves it from the active Aurotrone queue", async () => {
+  it("registers ask_user and resolves it from the active Max queue", async () => {
     const controller = new AbortController();
     const onBlockReply = vi.fn();
     const { sdk, pool } = makeTurnAttempt(async (session, cfg) => {
@@ -2438,7 +2438,7 @@ describe("runCopilotAttempt", () => {
       ["read", "ask_user", "builtin:ask_user"],
     ],
     ["restricted with a refused ask_user", ["read", "ask_user"], true, false, ["read", "ask_user"]],
-    ["host-scoped", ["aurotrone"], false, true, ["aurotrone"]],
+    ["host-scoped", ["max"], false, true, ["max"]],
   ] as const)("restricts the SDK catalog: %s", async (name, tools, restricted, host, expected) => {
     const { sdk, run } = makeAttempt();
     stubToolBridge(() =>
@@ -2448,11 +2448,11 @@ describe("runCopilotAttempt", () => {
     );
     if (host) {
       copilotAttemptOverrides.isHostScopedAgentToolActive = (toolName: string) =>
-        toolName === "aurotrone";
+        toolName === "max";
     }
     await run({
       ...(restricted ? { pluginHarnessToolPolicyRestricted: true } : {}),
-      ...(host ? { toolsAllow: ["aurotrone"] } : {}),
+      ...(host ? { toolsAllow: ["max"] } : {}),
     });
     expect(requireCreateSessionConfig(sdk).tools?.availableTools).toEqual(expected);
   });

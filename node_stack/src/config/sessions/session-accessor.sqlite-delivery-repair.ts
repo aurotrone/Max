@@ -1,16 +1,16 @@
 import { isDeepStrictEqual } from "node:util";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 import { normalizeStoreSessionKey } from "./store-entry.js";
 
-type AgentCacheDatabase = Pick<AurotroneAgentKyselyDatabase, "cache_entries">;
+type AgentCacheDatabase = Pick<MaxAgentKyselyDatabase, "cache_entries">;
 
 export function resolveSqliteCanonicalRepairLookupKeys(
   canonicalKey: string,
@@ -26,7 +26,7 @@ export function resolveSqliteCanonicalRepairLookupKeys(
   ]);
 }
 
-export function readSessionDeliveryRepairInventory(database: Pick<AurotroneAgentDatabase, "db">) {
+export function readSessionDeliveryRepairInventory(database: Pick<MaxAgentDatabase, "db">) {
   const db = getSessionKysely(database.db);
   const deliveries = executeSqliteQuerySync(
     database.db,
@@ -60,8 +60,8 @@ export function copySessionDeliveriesForRepair(params: {
   canonicalKey: string;
   sourceKeys: readonly string[];
   linkedConversationIds?: readonly string[];
-  source: Pick<AurotroneAgentDatabase, "db">;
-  destination: AurotroneAgentDatabase;
+  source: Pick<MaxAgentDatabase, "db">;
+  destination: MaxAgentDatabase;
   preserveDestination?: boolean;
 }): void {
   const sourceKeys = params.sourceKeys;

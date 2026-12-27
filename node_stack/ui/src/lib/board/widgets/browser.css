@@ -1,4 +1,4 @@
-aurotrone-browser-dashboard-widget {
+max-browser-dashboard-widget {
   display: block;
   height: 100%;
   min-height: 0;
@@ -16,7 +16,7 @@ aurotrone-browser-dashboard-widget {
   min-height: 0;
 }
 
-.board-browser__content > aurotrone-browser-panel {
+.board-browser__content > max-browser-panel {
   display: block;
   height: 100%;
 }

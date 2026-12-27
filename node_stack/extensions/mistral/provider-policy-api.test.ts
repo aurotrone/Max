@@ -11,7 +11,7 @@ describe("Mistral Vibe runtime compatibility", () => {
           baseUrl: "https://api.mistral.ai/v1",
           authRequirement: "api-key",
           requestTransportOverrides: "none",
-          runtimePolicy: { compatibleIds: ["aurotrone", "acp-vibe"] },
+          runtimePolicy: { compatibleIds: ["max", "acp-vibe"] },
         },
       ],
     });
@@ -22,7 +22,7 @@ describe("Mistral Vibe runtime compatibility", () => {
         provider: "mistral",
         routeIntent: { runtimeId: "acp-vibe", source: "explicit" },
       }),
-    ).toMatchObject({ routes: [{ runtimePolicy: { compatibleIds: ["aurotrone", "acp-vibe"] } }] });
+    ).toMatchObject({ routes: [{ runtimePolicy: { compatibleIds: ["max", "acp-vibe"] } }] });
   });
   it("refuses a custom provider endpoint even when the model names the official one", () => {
     expect(

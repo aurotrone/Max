@@ -1,5 +1,5 @@
 import os from "node:os";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   resolveBrowserConfig,
   resolveFirstExtensionProfileName,
@@ -66,7 +66,7 @@ type SetupOptions = {
   action: BrowserExtensionSetupAction;
   bundledDir: string;
   pluginRoot: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   profile?: string;
   waitMs?: number;
   requestStoreInstall?: boolean;

@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
 import { Type } from "typebox";
 import type { ChatType } from "../../channels/chat-type.js";
 import { resolveChannelDefaultAccountId } from "../../channels/plugins/helpers.js";
@@ -28,7 +28,7 @@ import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { loadExactSessionEntryReadOnly } from "../../config/sessions/session-accessor.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { SessionRowProjectionBinding } from "../../gateway/session-row-projection-binding.js";
 import { stripTargetProviderPrefix } from "../../infra/outbound/channel-target-prefix.js";
 import { resolveImplicitMessageActionTarget } from "../../infra/outbound/message-action-normalization.js";
@@ -52,7 +52,7 @@ import { listChannelSupportedActionsSteps } from "../channel-tools.js";
 import type { ScheduledToolPolicyContext } from "../scheduled-tool-policy.js";
 import { buildMessageToolSchemaFromActions } from "./message-tool-schema.js";
 export type MessageToolDiscoveryParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   currentChatType?: ChatType;
   currentChannelProvider?: string;
   currentChannelId?: string;
@@ -75,7 +75,7 @@ export type MessageToolDiscoveryParams = {
 };
 
 type MessageActionDiscoveryInput = Omit<ChannelMessageActionDiscoveryInput, "cfg" | "channel"> & {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel?: string;
   preparedMessageToolCatalog?: PreparedMessageToolCatalog;
 };
@@ -89,7 +89,7 @@ type MessageToolCurrentContextOptions = {
   currentMessagingTarget?: string;
 };
 type MessageToolSessionOptions = MessageToolCurrentContextOptions & {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
 };
 
@@ -154,7 +154,7 @@ function resolveSessionDeliveryChatType(peerKind: string): ChatType | undefined 
 }
 
 type MessageToolDeliveryRequest = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   action: ChannelMessageActionName;
   params: Record<string, unknown>;
   accountId?: string;

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { readTranscriptExportSnapshotReadOnlySync } from "../src/config/sessions/session-accessor.sqlite-export-read.js";
 import type { GatewayClient } from "../src/gateway/client.js";
@@ -25,7 +25,7 @@ import {
   writeRestartPlugin,
 } from "./gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -288,7 +288,7 @@ it
         controlUi: { enabled: false, allowedOrigins: [origin] },
       };
     }
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "gateway-yield-restart",
       signal,
       config: {
@@ -312,7 +312,7 @@ it
     });
     toolMarker = instance.state.path("long-tool-started");
     const readChildRun = () => {
-      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "aurotrone.sqlite"), {
+      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "max.sqlite"), {
         readOnly: true,
       });
       try {
@@ -507,7 +507,7 @@ it
             killReconciliation: { killedAt: legacy.execution.endedAt, suppressTaskDelivery: true },
           });
           const db = openNodeSqliteDatabase(
-            path.join(instance.stateDir, "state", "aurotrone.sqlite"),
+            path.join(instance.stateDir, "state", "max.sqlite"),
           );
           try {
             db.prepare("UPDATE subagent_runs SET payload_json = ? WHERE run_id = ?").run(
@@ -610,7 +610,7 @@ it
           await vi.waitFor(
             () => {
               const db = openNodeSqliteDatabase(
-                path.join(instance.stateDir, "state", "aurotrone.sqlite"),
+                path.join(instance.stateDir, "state", "max.sqlite"),
                 { readOnly: true },
               );
               try {
@@ -743,7 +743,7 @@ it
                   agentId: "main",
                   sessionKey: rootKey,
                   sessionId,
-                  storePath: path.join(agentDir, "aurotrone-agent.sqlite"),
+                  storePath: path.join(agentDir, "max-agent.sqlite"),
                 })?.events ?? []
               ).filter(
                 (event) =>

@@ -4,7 +4,7 @@ import { pluginInstanceInvocation } from "./plugin-instance-invocation.js";
 import type { PluginModuleLoaderOwner } from "./plugin-instance.types.js";
 
 export const retainedNativeEsmOwners = resolveGlobalSingleton(
-  Symbol.for("aurotrone.retainedNativeEsmPluginOwners"),
+  Symbol.for("max.retainedNativeEsmPluginOwners"),
   () => new WeakMap<PluginModuleLoaderOwner, { owners: Set<PluginModuleLoaderOwner> }>(),
 );
 
@@ -13,7 +13,7 @@ type ModuleResolver = {
   resolve: Module.ResolveHookSync;
 };
 const moduleResolvers = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginInstanceModuleResolvers"),
+  Symbol.for("max.pluginInstanceModuleResolvers"),
   (): {
     boundaries: Map<string, ModuleResolver[]>;
     hooks?: ReturnType<typeof Module.registerHooks>;

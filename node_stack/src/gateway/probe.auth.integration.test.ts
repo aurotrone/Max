@@ -9,7 +9,7 @@ import { ConnectErrorDetailCodes } from "../../packages/gateway-protocol/src/con
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createStatusGatewayProbeBudget } from "../commands/status.gateway-probe-budget.js";
 import { resolveGatewayProbeSnapshot } from "../commands/status.scan.shared.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import * as deviceAuthStore from "../infra/device-auth-store.js";
 import { listDevicePairing, removePairedDevice } from "../infra/device-pairing.js";
 import { resolveGatewayDeviceAuthRoute } from "./connection-details.js";
@@ -61,7 +61,7 @@ function requireString(value: unknown, label: string): string {
 }
 const requireGatewayToken = () => requireString(testState.gatewayAuth?.token, "gateway auth token");
 const statePath = (...parts: string[]) =>
-  path.join(requireString(process.env.AUROTRONE_STATE_DIR, "AUROTRONE_STATE_DIR"), ...parts);
+  path.join(requireString(process.env.MAX_STATE_DIR, "MAX_STATE_DIR"), ...parts);
 
 function expectRecord(value: unknown, label: string) {
   assert(typeof value === "object" && value !== null, `expected ${label}`);
@@ -79,11 +79,11 @@ type OriginAuth = Omit<Parameters<typeof seedOriginDeviceToken>[0], "gatewayScop
 async function seedOrigin(auth: OriginAuth, token = auth.token) {
   await seedOriginDeviceToken({ ...auth, gatewayScope: gatewayUrl(), token });
 }
-async function snapshot(cfg: AurotroneConfig) {
+async function snapshot(cfg: MaxConfig) {
   const { gatewayProbe } = await resolveGatewayProbeSnapshot({
     cfg,
-    configPath: statePath("aurotrone.json"),
-    env: { AUROTRONE_STATE_DIR: process.env.AUROTRONE_STATE_DIR },
+    configPath: statePath("max.json"),
+    env: { MAX_STATE_DIR: process.env.MAX_STATE_DIR },
     opts: { ...createStatusGatewayProbeBudget(10_000), detailLevel: "full" },
   });
   return gatewayProbe;

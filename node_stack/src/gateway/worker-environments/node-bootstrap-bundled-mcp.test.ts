@@ -42,7 +42,7 @@ it("bootstraps the patched browser distribution without treating optional vendor
     "build/src/TextSnapshot.js",
     "build/src/McpPage.js",
     "build/src/third_party/index.js",
-    "build/src/AUROTRONE_PATCH_NOTICE.md",
+    "build/src/MAX_PATCH_NOTICE.md",
     "LICENSE",
   ]) {
     expect(

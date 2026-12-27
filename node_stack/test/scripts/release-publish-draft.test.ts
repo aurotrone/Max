@@ -30,7 +30,7 @@ function runBash(root: string, script: string, env: NodeJS.ProcessEnv, shell = "
     env: { ...env, RUNNER_TEMP: root, ...parentEnv },
   });
 }
-const workflow = parse(fs.readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8"));
+const workflow = parse(fs.readFileSync(".github/workflows/max-release-publish.yml", "utf8"));
 const frozenNotes = (version: string) => `## ${version}\n\n### Fixes\n\n- Frozen release fix.`;
 
 it.each(
@@ -92,7 +92,7 @@ function publicationFixture(releaseVersion = "2026.9.4") {
   fs.mkdirSync(join(root, "scripts"));
   io.write("scripts/render-github-release-notes.mts", 'throw Error("frozen target");\n');
   io.write("CHANGELOG.md", "# Changelog\n\n" + frozenNotes(releaseVersion) + "\n");
-  const git = fixtureGit(root, "Aurotrone Test", "test@aurotrone.invalid");
+  const git = fixtureGit(root, "Max Test", "test@max.invalid");
   git("init", "-q");
   git("add", ".");
   git("commit", "-qm", "historical release");
@@ -103,8 +103,8 @@ function publicationFixture(releaseVersion = "2026.9.4") {
   io.write(".release-harness/CHANGELOG.md", "# Changelog\n\n" + frozenNotes("2026.9.5") + "\n");
   const harnessGit = fixtureGit(
     join(root, ".release-harness"),
-    "Aurotrone Test",
-    "test@aurotrone.invalid",
+    "Max Test",
+    "test@max.invalid",
   );
   harnessGit("init", "-q");
   harnessGit("add", "CHANGELOG.md", "package.json");
@@ -115,7 +115,7 @@ function publicationFixture(releaseVersion = "2026.9.4") {
     "scripts/lib/tsx-cli-shim.mjs",
     "scripts/lib/local-check-runtime.mts",
     "scripts/lib/managed-cleanup-handoff.mts",
-    "scripts/aurotrone-npm-extended-stable-release.mjs",
+    "scripts/max-npm-extended-stable-release.mjs",
     "scripts/plugin-sdk-api-release-evidence.mjs",
     "scripts/lib/release-changelog.mjs",
     "scripts/lib/arg-utils.runtime.mjs",
@@ -146,7 +146,7 @@ function publicationFixture(releaseVersion = "2026.9.4") {
     `#!${process.execPath}
 const fs = require("node:fs");
 if (process.argv[3]?.endsWith("/releases/latest")) { console.log("v2026.9.6"); process.exit(0); }
-require("node:assert/strict").deepEqual(process.argv.slice(2), ["api", "repos/aurotrone/aurotrone/contents/package.json?ref=refs/heads/main", "--jq", ".content"]);
+require("node:assert/strict").deepEqual(process.argv.slice(2), ["api", "repos/max/Max/contents/package.json?ref=refs/heads/main", "--jq", ".content"]);
 process.stdout.write(fs.readFileSync(process.env.GITHUB_WORKSPACE + "/.release-harness/package.json").toString("base64"));
 `,
     { mode: 0o755 },
@@ -214,7 +214,7 @@ canonical_release_body_matches "$NOTES_FILE"
 `,
       extended
         ? {
-            GITHUB_REPOSITORY: "aurotrone/aurotrone",
+            GITHUB_REPOSITORY: "max/Max",
             RELEASE_NPM_DIST_TAG: "extended-stable",
           }
         : {
@@ -231,10 +231,10 @@ canonical_release_body_matches "$NOTES_FILE"
       expect(
         prepared.startsWith(
           "This is a gateway-only `extended-stable` release, which is our current equivalent to LTS. " +
-            "This release is Aurotrone from the end of August 2026, plus critical security updates, " +
+            "This release is Max from the end of August 2026, plus critical security updates, " +
             "reliability and performance fixes, and features like new model support. " +
-            "The latest version of Aurotrone at the time of this release is " +
-            "[2026.9.6](https://github.com/aurotrone/aurotrone/releases#release-v2026.9.6)\n\n",
+            "The latest version of Max at the time of this release is " +
+            "[2026.9.6](https://github.com/max/Max/releases#release-v2026.9.6)\n\n",
         ),
       ).toBe(true);
     } else {
@@ -342,7 +342,7 @@ prepared_release_notes_file="$NOTES_FILE"
         OWNER_SCRIPT: resolve("scripts/lib/release-publish-children.sh"),
         EXISTING: existing,
         OPERATION: operation,
-        RELEASE_BODY: docsOwned ? "<!-- aurotrone-release-publication:docs-v1 -->" : "canonical",
+        RELEASE_BODY: docsOwned ? "<!-- max-release-publication:docs-v1 -->" : "canonical",
         COMMAND_FILE: commands,
         NOTES_FILE: notes,
         GITHUB_STEP_SUMMARY: join(root, "summary"),
@@ -390,7 +390,7 @@ it.each([
       : body === "proof" || body === "wrong-sha"
         ? `${notes}\n\n### Release verification\n\n- release SHA: \`${body === "wrong-sha" ? "b".repeat(40) : targetSha}\``
         : notes;
-  const assetName = "aurotrone-2026.9.4-release-manifest.json";
+  const assetName = "max-2026.9.4-release-manifest.json";
   json("release.json", {
     isDraft: false,
     body: releaseBody,
@@ -427,7 +427,7 @@ attach_or_verify_release_asset "$RUNNER_TEMP/manifest.json" "$ASSET_NAME"
 `,
     {
       GITHUB_STEP_SUMMARY: join(root, "summary"),
-      PUBLISH_AUROTRONE_NPM: "true",
+      PUBLISH_MAX_NPM: "true",
       RELEASE_NPM_DIST_TAG: "latest",
       RELEASE_EVIDENCE_MODE: "full-release-validation",
       FULL_RELEASE_VALIDATION_MANIFEST_DIR: root,
@@ -481,7 +481,7 @@ guard_existing_public_release
 `,
       {
         GITHUB_STEP_SUMMARY: join(root, "summary"),
-        PUBLISH_AUROTRONE_NPM: "true",
+        PUBLISH_MAX_NPM: "true",
         RELEASE_NPM_DIST_TAG: "extended-stable",
         RELEASE_EVIDENCE_MODE: "full-release-validation",
         RETIRED_LINE_PUBLICATION_REASON: reason,

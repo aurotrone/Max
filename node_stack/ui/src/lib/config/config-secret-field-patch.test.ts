@@ -3,7 +3,7 @@ import { buildSecretFieldPatch, secretRowMatchesSavedList } from "./config-secre
 
 describe("buildSecretFieldPatch", () => {
   const base = {
-    gateway: { auth: { mode: "token", password: "__AUROTRONE_REDACTED__" } },
+    gateway: { auth: { mode: "token", password: "__MAX_REDACTED__" } },
     logging: { level: "info" },
   };
 
@@ -52,13 +52,13 @@ describe("buildSecretFieldPatch", () => {
   it("replaces a saved array, keeping its other entries as saved", () => {
     expect(
       buildSecretFieldPatch({
-        base: { hooks: { rules: [{ token: "__AUROTRONE_REDACTED__" }, { token: "" }] } },
-        draft: { hooks: { rules: [{ token: "__AUROTRONE_REDACTED__" }, { token: "" }, {}] } },
+        base: { hooks: { rules: [{ token: "__MAX_REDACTED__" }, { token: "" }] } },
+        draft: { hooks: { rules: [{ token: "__MAX_REDACTED__" }, { token: "" }, {}] } },
         path: ["hooks", "rules", 1, "token"],
         value: "abc",
       }),
     ).toEqual({
-      patch: { hooks: { rules: [{ token: "__AUROTRONE_REDACTED__" }, { token: "abc" }] } },
+      patch: { hooks: { rules: [{ token: "__MAX_REDACTED__" }, { token: "abc" }] } },
       replacePaths: ["hooks.rules"],
     });
   });
@@ -66,19 +66,19 @@ describe("buildSecretFieldPatch", () => {
   it("takes a row the saved array doesn't hold yet from the draft", () => {
     expect(
       buildSecretFieldPatch({
-        base: { hooks: { rules: [{ token: "__AUROTRONE_REDACTED__" }] } },
-        draft: { hooks: { rules: [{ token: "__AUROTRONE_REDACTED__" }, { name: "new" }] } },
+        base: { hooks: { rules: [{ token: "__MAX_REDACTED__" }] } },
+        draft: { hooks: { rules: [{ token: "__MAX_REDACTED__" }, { name: "new" }] } },
         path: ["hooks", "rules", 1, "token"],
         value: "abc",
       }).patch,
     ).toEqual({
-      hooks: { rules: [{ token: "__AUROTRONE_REDACTED__" }, { name: "new", token: "abc" }] },
+      hooks: { rules: [{ token: "__MAX_REDACTED__" }, { name: "new", token: "abc" }] },
     });
   });
 });
 
 describe("secretRowMatchesSavedList", () => {
-  const R = "__AUROTRONE_REDACTED__";
+  const R = "__MAX_REDACTED__";
   const base = {
     hooks: {
       rules: [

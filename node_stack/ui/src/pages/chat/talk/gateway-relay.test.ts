@@ -139,7 +139,7 @@ describe("GatewayRelayRealtimeTalkTransport", () => {
     expect(onStatus).toHaveBeenCalledOnce();
     expect(onStatus).toHaveBeenCalledWith(
       "error",
-      "Talk ended because Aurotrone couldn’t tell which reply the audio belonged to.",
+      "Talk ended because Max couldn’t tell which reply the audio belonged to.",
     );
   });
 
@@ -706,7 +706,7 @@ describe("GatewayRelayRealtimeTalkTransport", () => {
       callId: "call-1",
       result: {
         status: "cancelled",
-        message: "Cancelled the active Aurotrone run.",
+        message: "Cancelled the active Max run.",
       },
     });
     void transport.stop();
@@ -766,7 +766,7 @@ describe("GatewayRelayRealtimeTalkTransport", () => {
           status: "working",
           tool: REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME,
           message:
-            "Tell the person briefly that you are checking, then wait for the final Aurotrone result before answering with the actual result.",
+            "Tell the person briefly that you are checking, then wait for the final Max result before answering with the actual result.",
         },
         options: { willContinue: true },
       }),
@@ -951,7 +951,7 @@ describe("GatewayRelayRealtimeTalkTransport", () => {
       expectClose(client, "detach");
       expect(onStatus).toHaveBeenCalledWith(
         "error",
-        "Talk ended because Aurotrone couldn’t confirm that the voice reply had stopped.",
+        "Talk ended because Max couldn’t confirm that the voice reply had stopped.",
       );
     },
   );

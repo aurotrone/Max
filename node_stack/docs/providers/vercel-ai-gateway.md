@@ -2,7 +2,7 @@
 summary: "Vercel AI Gateway setup (auth + model selection)"
 title: "Vercel AI gateway"
 read_when:
-  - You want to use Vercel AI Gateway with Aurotrone
+  - You want to use Vercel AI Gateway with Max
   - You need the API key env var or CLI auth choice
 ---
 
@@ -12,16 +12,16 @@ access hundreds of models through a single endpoint.
 | Property      | Value                                  |
 | ------------- | -------------------------------------- |
 | Provider      | `vercel-ai-gateway`                    |
-| Package       | `@aurotrone/vercel-ai-gateway-provider` |
+| Package       | `@max/vercel-ai-gateway-provider` |
 | Auth          | `AI_GATEWAY_API_KEY`                   |
 | API           | Anthropic Messages compatible          |
 | Base URL      | `https://ai-gateway.vercel.sh`         |
 | Model catalog | Auto-discovered via `/v1/models`       |
 
 <Tip>
-Aurotrone auto-discovers the Gateway `/v1/models` catalog with your API key, so both the
+Max auto-discovers the Gateway `/v1/models` catalog with your API key, so both the
 `/models vercel-ai-gateway` chat command and
-`aurotrone models list --provider vercel-ai-gateway` include current model
+`max models list --provider vercel-ai-gateway` include current model
 refs such as `vercel-ai-gateway/openai/gpt-5.5` and
 `vercel-ai-gateway/moonshotai/kimi-k2.6`.
 </Tip>
@@ -31,7 +31,7 @@ refs such as `vercel-ai-gateway/openai/gpt-5.5` and
 <Steps>
   <Step title="Install the plugin">
     ```bash
-    aurotrone plugins install @aurotrone/vercel-ai-gateway-provider
+    max plugins install @max/vercel-ai-gateway-provider
     ```
 
     Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -40,7 +40,7 @@ refs such as `vercel-ai-gateway/openai/gpt-5.5` and
   </Step>
   <Step title="Set the API key">
     ```bash
-    aurotrone onboard --auth-choice ai-gateway-api-key
+    max onboard --auth-choice ai-gateway-api-key
     ```
   </Step>
   <Step title="Check the default model">
@@ -61,7 +61,7 @@ refs such as `vercel-ai-gateway/openai/gpt-5.5` and
   </Step>
   <Step title="Verify the model is available">
     ```bash
-    aurotrone models list --provider vercel-ai-gateway
+    max models list --provider vercel-ai-gateway
     ```
   </Step>
 </Steps>
@@ -69,7 +69,7 @@ refs such as `vercel-ai-gateway/openai/gpt-5.5` and
 ## Non-interactive example
 
 ```bash
-aurotrone onboard --non-interactive --accept-risk --skip-health \
+max onboard --non-interactive --accept-risk --skip-health \
   --mode local \
   --auth-choice ai-gateway-api-key \
   --ai-gateway-api-key "$AI_GATEWAY_API_KEY"
@@ -80,12 +80,12 @@ aurotrone onboard --non-interactive --accept-risk --skip-health \
 [Vercel Token Pass](https://vercel.com/docs/ai-gateway/token-pass) uses a
 Token Pass API key in place of a regular AI Gateway API key. Set it up with
 the same auth choice. Vercel lists only Token Pass models for that key, so
-`aurotrone models list --provider vercel-ai-gateway` shows exactly the models
+`max models list --provider vercel-ai-gateway` shows exactly the models
 the key can use. Onboarding picks the default from those models.
 
 ## Model ID shorthand
 
-Aurotrone normalizes Claude shorthand model refs at runtime:
+Max normalizes Claude shorthand model refs at runtime:
 
 | Shorthand input                     | Normalized model ref                          |
 | ----------------------------------- | --------------------------------------------- |
@@ -93,7 +93,7 @@ Aurotrone normalizes Claude shorthand model refs at runtime:
 | `vercel-ai-gateway/opus-4.6`        | `vercel-ai-gateway/anthropic/claude-opus-4-6` |
 
 <Tip>
-Use either form in your configuration; Aurotrone resolves the full
+Use either form in your configuration; Max resolves the full
 `anthropic/...` ref automatically.
 </Tip>
 
@@ -101,13 +101,13 @@ Use either form in your configuration; Aurotrone resolves the full
 
 <AccordionGroup>
   <Accordion title="Environment variable for daemon processes">
-    If the Aurotrone Gateway runs as a daemon (launchd/systemd), make sure
+    If the Max Gateway runs as a daemon (launchd/systemd), make sure
     `AI_GATEWAY_API_KEY` is available to that process.
 
     <Warning>
     A key exported only in an interactive shell will not be visible to a
     launchd/systemd daemon unless that environment is explicitly imported. Set
-    the key in `~/.aurotrone/.env` or via `env.shellEnv` so the gateway
+    the key in `~/.max/.env` or via `env.shellEnv` so the gateway
     process can read it.
     </Warning>
 
@@ -121,7 +121,7 @@ Use either form in your configuration; Aurotrone resolves the full
     MoonshotAI. One `AI_GATEWAY_API_KEY` authenticates all upstream providers.
   </Accordion>
   <Accordion title="Thinking levels">
-    `/think` options follow the upstream model prefix when Aurotrone recognizes
+    `/think` options follow the upstream model prefix when Max recognizes
     it. `vercel-ai-gateway/anthropic/...` uses the Claude thinking profile,
     including the adaptive default for Claude 4.6 models. Trusted
     `vercel-ai-gateway/openai/...` refs (`gpt-5.2` and newer, plus Codex
@@ -131,7 +131,7 @@ Use either form in your configuration; Aurotrone resolves the full
   </Accordion>
   <Accordion title="App attribution">
     Requests to `ai-gateway.vercel.sh` carry Vercel's documented app-attribution
-    headers, `HTTP-Referer: https://aurotrone.ai` and `X-Title: Aurotrone`. This
+    headers, `HTTP-Referer: https://max.ai` and `X-Title: Max`. This
     also applies to custom provider ids whose `baseUrl` points at AI Gateway.
     A custom proxy `baseUrl` gets no attribution headers.
   </Accordion>

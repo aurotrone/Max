@@ -1,5 +1,5 @@
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
 import {
   createBrowserControlContext,
   ensureBrowserControlRuntime,

@@ -62,7 +62,7 @@ it.each(["false", "true"])(
           ...process.env,
           AI_AGENT: "vitest-reporter-test",
           GITHUB_ACTIONS: githubActions,
-          AUROTRONE_VITEST_INCLUDE_FILE: undefined,
+          MAX_VITEST_INCLUDE_FILE: undefined,
         },
         timeout: DEFAULT_VITEST_TEST_TIMEOUT_MS,
       },

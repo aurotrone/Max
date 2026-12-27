@@ -1,14 +1,14 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import type { AurotroneStateDatabaseSchemaMigration } from "aurotrone/plugin-sdk/doctor-repair-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
-import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { asOptionalRecord, readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxStateDatabaseSchemaMigration } from "max/plugin-sdk/doctor-repair-runtime";
+import type { MaxConfig } from "max/plugin-sdk/plugin-entry";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
+import type { PluginDoctorStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
+import { asOptionalRecord, readNonBlankString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveVoiceCallStorePath } from "./src/store-path.js";
 import { stateMigrations as retiredStateMigrations } from "./state-retention-api.js";
 
-const VOICE_CALL_IDS = ["voice-call", "@aurotrone/voice-call"];
+const VOICE_CALL_IDS = ["voice-call", "@max/voice-call"];
 const SPEAKER_ALIASES = ["voice", "voiceId", "voiceName"] as const;
 const SPEAKER_KEYS = [...SPEAKER_ALIASES, "speakerVoice", "speakerVoiceId"];
 
@@ -81,11 +81,11 @@ export const legacyConfigRules = VOICE_CALL_IDS.flatMap((id) =>
     reviewOnly: reviewOnly ? (true as const) : undefined,
     message: reviewOnly
       ? "Check Voice Call TTS defaults, numbers and global TTS together. Choose speakerVoice or speakerVoiceId for each provider after comparing native and streaming playback."
-      : 'Voice Call TTS settings use legacy speaker fields. Run "aurotrone doctor --fix".',
+      : 'Voice Call TTS settings use legacy speaker fields. Run "max doctor --fix".',
   })),
 );
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }) {
+export function normalizeCompatibilityConfig({ cfg }: { cfg: MaxConfig }) {
   const config = structuredClone(cfg);
   let repaired = false;
   for (const id of VOICE_CALL_IDS) {
@@ -112,7 +112,7 @@ type PluginDoctorStateMigrationParams = Parameters<
   PluginDoctorStateMigration["detectLegacyState"]
 >[0];
 
-export function resolveSessionStoreAgentIds(params: { cfg: AurotroneConfig }): string[] {
+export function resolveSessionStoreAgentIds(params: { cfg: MaxConfig }): string[] {
   const agentIds = new Set<string>();
   for (const pluginId of VOICE_CALL_IDS) {
     const entry = params.cfg.plugins?.entries?.[pluginId];
@@ -140,7 +140,7 @@ function resolveVoiceCallStateDatabaseEnv(
 ): NodeJS.ProcessEnv {
   return {
     ...params.env,
-    AUROTRONE_STATE_DIR: resolveVoiceCallStorePath(params),
+    MAX_STATE_DIR: resolveVoiceCallStorePath(params),
   };
 }
 
@@ -179,10 +179,10 @@ const schemaMigrationDescriptions = {
   "predicate-columns-v21":
     "meeting transcripts and delivery retention -> derived predicate columns",
   "worker-placement-execution-mode-v8": "cloud worker placements -> execution-mode claims",
-  "operator-approvals-system-agent": "operator approvals -> Aurotrone system changes",
+  "operator-approvals-system-agent": "operator approvals -> Max system changes",
   "session-watch-cursor-provenance-v4": "session watch cursors -> provenance column",
   "strict-tables-v3": "tables -> SQLite STRICT typing",
-} satisfies Record<AurotroneStateDatabaseSchemaMigration["kind"], string>;
+} satisfies Record<MaxStateDatabaseSchemaMigration["kind"], string>;
 
 export const stateMigrations: PluginDoctorStateMigration[] = [
   ...retiredStateMigrations,
@@ -190,7 +190,7 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
     id: "voice-call-sqlite-schema",
     label: "Voice Call SQLite schema",
     collectBackupResources(params) {
-      const database = path.join(resolveVoiceCallStorePath(params), "state", "aurotrone.sqlite");
+      const database = path.join(resolveVoiceCallStorePath(params), "state", "max.sqlite");
       return existsSync(database) ? [{ path: database, kind: "sqlite" }] : [];
     },
     async detectLegacyState(params) {
@@ -198,9 +198,9 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
       if (!existsSync(storePath)) {
         return null;
       }
-      const { detectAurotroneStateDatabaseSchemaMigrations } =
-        await import("aurotrone/plugin-sdk/doctor-repair-runtime");
-      const schemaMigrations = detectAurotroneStateDatabaseSchemaMigrations({
+      const { detectMaxStateDatabaseSchemaMigrations } =
+        await import("max/plugin-sdk/doctor-repair-runtime");
+      const schemaMigrations = detectMaxStateDatabaseSchemaMigrations({
         env: resolveVoiceCallStateDatabaseEnv(params),
       });
       if (schemaMigrations.length === 0) {
@@ -220,14 +220,14 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
       if (!existsSync(storePath)) {
         return { changes, warnings };
       }
-      const { detectAurotroneStateDatabaseSchemaMigrations, repairAurotroneStateDatabaseSchema } =
-        await import("aurotrone/plugin-sdk/doctor-repair-runtime");
+      const { detectMaxStateDatabaseSchemaMigrations, repairMaxStateDatabaseSchema } =
+        await import("max/plugin-sdk/doctor-repair-runtime");
       const stateDatabaseEnv = resolveVoiceCallStateDatabaseEnv(params);
-      const schemaMigrations = detectAurotroneStateDatabaseSchemaMigrations({
+      const schemaMigrations = detectMaxStateDatabaseSchemaMigrations({
         env: stateDatabaseEnv,
       });
       if (schemaMigrations.length > 0) {
-        const repaired = repairAurotroneStateDatabaseSchema({ env: stateDatabaseEnv });
+        const repaired = repairMaxStateDatabaseSchema({ env: stateDatabaseEnv });
         warnings.push(...repaired.warnings);
         if (repaired.warnings.length > 0) {
           return { changes, warnings };

@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { isExecApprovalFollowupSessionRebound } from "../../agents/bash-tools.exec-approval-followup-state.js";
 import {
@@ -6,7 +6,7 @@ import {
   resolveSessionKeyForRequestCore,
 } from "../../agents/command/session.js";
 import { resolveExplicitAgentSessionKey } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { emitDiagnosticEvent } from "../../infra/diagnostic-events.js";
 import { resolveAgentExplicitRecipientSession } from "../../infra/outbound/agent-delivery.js";
 import { classifySessionKeyShape } from "../../routing/session-key.js";
@@ -35,7 +35,7 @@ type ExplicitRecipientSession = Awaited<ReturnType<typeof resolveAgentExplicitRe
 export async function prepareAgentRequestRouting(params: {
   admissionSignal?: AbortSignal;
   request: AgentRunRequest;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   knownAgents: string[];
   requestedAgentId?: string;
   expectedSession?: ExpectedExistingSessionConstraint;

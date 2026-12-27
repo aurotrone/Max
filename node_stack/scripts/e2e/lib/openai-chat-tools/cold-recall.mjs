@@ -17,15 +17,15 @@ const context = {
   entry,
   env: process.env,
   url: `ws://127.0.0.1:${readTcpPortEnv("PORT", 18789)}`,
-  token: process.env.AUROTRONE_GATEWAY_TOKEN,
+  token: process.env.MAX_GATEWAY_TOKEN,
 };
-const stateDir = process.env.AUROTRONE_STATE_DIR;
-assert.ok(stateDir, "AUROTRONE_STATE_DIR is required");
+const stateDir = process.env.MAX_STATE_DIR;
+assert.ok(stateDir, "MAX_STATE_DIR is required");
 
 if (phase === "seed") {
   const fixtures = await seedColdStorageFixture({
     stateDir,
-    workspaceDir: process.env.AUROTRONE_TEST_WORKSPACE_DIR,
+    workspaceDir: process.env.MAX_TEST_WORKSPACE_DIR,
   });
   const fixture = fixtures.find((row) => row.label === "old");
   assert.ok(fixture, "The fixture must include an old transcript");
@@ -48,7 +48,7 @@ if (phase === "seed") {
   const message =
     "What recall code did I give you earlier? Reply with only that code. Do not use tools.";
   assert.ok(!message.includes(fixture.nonce));
-  const timeoutMs = readPositiveIntEnv("AUROTRONE_OPENAI_CHAT_TOOLS_TIMEOUT_SECONDS", 180) * 1000;
+  const timeoutMs = readPositiveIntEnv("MAX_OPENAI_CHAT_TOOLS_TIMEOUT_SECONDS", 180) * 1000;
   const started = await gatewayCall(context, "chat.send", {
     sessionKey: fixture.sessionKey,
     message,

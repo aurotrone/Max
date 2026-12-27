@@ -1,12 +1,12 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   resolveSupportedThinkingLevel,
   type ThinkLevel,
   type ThinkingCatalogEntry,
 } from "../auto-reply/thinking.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveAvailableAgentHarnessPolicy } from "./harness/availability.js";
 import { resolveAutoAgentHarnessId } from "./harness/support.js";
 import type { AgentRuntimePolicyScope } from "./model-runtime-policy.js";
@@ -45,12 +45,12 @@ export function normalizeThinkingCatalogProviders<T extends ThinkingCatalogEntry
 }
 
 export function concretizeAgentRuntime(runtime: string): string {
-  return runtime === "auto" ? "aurotrone" : runtime;
+  return runtime === "auto" ? "max" : runtime;
 }
 
 export function resolveEffectiveAgentRuntime(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     provider: string;
     modelId: string;
     modelApi?: string | null;
@@ -96,14 +96,14 @@ export function resolveEffectiveAgentRuntime(
           ? { agentScope: params.agentScope, sessionKey: params.sessionKey }
           : {}),
       }) ??
-      "aurotrone"
+      "max"
     );
   }
   return concretizeAgentRuntime(runtime);
 }
 
 export function resolveCandidateAgentRuntime(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   provider: string;
   modelId: string;
   agentId?: string;

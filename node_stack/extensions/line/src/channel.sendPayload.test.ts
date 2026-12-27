@@ -1,14 +1,14 @@
 import { HTTPFetchError } from "@line/bot-sdk";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
-import { chunkMarkdownText as chunkMarkdownTextForLine } from "aurotrone/plugin-sdk/reply-runtime";
-import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
+} from "max/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "max/plugin-sdk/channel-outbound";
+import { chunkMarkdownText as chunkMarkdownTextForLine } from "max/plugin-sdk/reply-runtime";
+import { resolveRequestUrl } from "max/plugin-sdk/request-url";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../api.js";
+import type { MaxConfig } from "../api.js";
 import { createQuickReply } from "./auto-reply-delivery.test-helpers.js";
 import { linePlugin } from "./channel.js";
 import { createRuntime, lineResult } from "./channel.sendPayload.test-support.js";
@@ -22,11 +22,11 @@ import { setLineRuntime } from "./runtime.js";
 import type { LineChannelData, LineConfig } from "./types.js";
 
 const ssrfMocks = vi.hoisted(() => ({ resolvePinnedHostnameWithPolicy: vi.fn() }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   resolvePinnedHostnameWithPolicy: ssrfMocks.resolvePinnedHostnameWithPolicy,
 }));
 
-function lineConfig(line: LineConfig): AurotroneConfig {
+function lineConfig(line: LineConfig): MaxConfig {
   return { channels: { line } };
 }
 const cfg = lineConfig({});
@@ -129,7 +129,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 afterAll(() => {
-  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("max/plugin-sdk/ssrf-runtime");
   vi.resetModules();
 });
 

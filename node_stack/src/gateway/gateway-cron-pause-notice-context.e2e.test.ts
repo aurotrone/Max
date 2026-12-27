@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { text as readText } from "node:stream/consumers";
 import { expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import type { GatewayClient } from "./client.js";
 import type { GatewayServer } from "./server.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
@@ -17,7 +17,7 @@ const PAUSE_JOB_PROMPT = "PAUSE_JOB: check the fleet.";
 
 type ProviderRequest = { input?: Array<Record<string, unknown>> };
 type Row = { role: string; text: string };
-type HistoryMessage = { role?: string; content?: unknown; aurotroneDeliveryMirror?: unknown };
+type HistoryMessage = { role?: string; content?: unknown; maxDeliveryMirror?: unknown };
 
 function rows(request: ProviderRequest | undefined): Row[] {
   return (request?.input ?? []).map((item) => {
@@ -67,16 +67,16 @@ it(
   "shows real scheduler notices to the model once: quoted before the reply, or through the repair turn",
   { timeout: 240_000 },
   async () => {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       layout: "home",
-      prefix: "aurotrone-cron-pause-notice-",
+      prefix: "max-cron-pause-notice-",
       env: {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_PROVIDERS: "1",
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_PROVIDERS: "1",
       },
     });
     let gateway: { client: GatewayClient; server: Pick<GatewayServer, "close"> } | undefined;
@@ -142,7 +142,7 @@ it(
             },
             plugins: { slots: { memory: "none" } },
             tools: { profile: "minimal" },
-          } satisfies AurotroneConfig;
+          } satisfies MaxConfig;
           const start = async () =>
             await startGatewayWithClient({
               cfg: config,
@@ -188,7 +188,7 @@ it(
             }
           };
           const isCronNotice = (message: HistoryMessage) =>
-            JSON.stringify(message.aurotroneDeliveryMirror ?? null).includes('"pluginId":"cron"');
+            JSON.stringify(message.maxDeliveryMirror ?? null).includes('"pluginId":"cron"');
           const waitForNotice = async (sessionKey: string) => {
             const deadline = Date.now() + 60_000;
             for (;;) {

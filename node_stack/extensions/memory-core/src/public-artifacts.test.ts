@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import plugin from "../index.js";
 
@@ -13,14 +13,14 @@ afterEach(() => {
   resetPluginStateStoreForTests();
   vi.unstubAllEnvs();
 });
-const registerMemoryCapability = vi.fn<AurotronePluginApi["registerMemoryCapability"]>();
+const registerMemoryCapability = vi.fn<MaxPluginApi["registerMemoryCapability"]>();
 plugin.register(createTestPluginApi({ id: "memory-core", registerMemoryCapability }));
 const publicArtifacts = registerMemoryCapability.mock.calls[0]?.[0].publicArtifacts;
 assert(publicArtifacts, "expected memory-core to register public artifacts");
 
 it("lists the canonical memory root through the plugin, not the lowercase legacy root", async () => {
   const workspaceDir = tempDirs.make("memory-core-public-artifacts-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", workspaceDir);
+  vi.stubEnv("MAX_STATE_DIR", workspaceDir);
   const cfg = { agents: { entries: { main: { workspace: workspaceDir } } } };
   await fs.writeFile(path.join(workspaceDir, "memory.md"), "# Legacy memory\n");
   await expect(publicArtifacts.listArtifacts({ cfg })).resolves.toEqual([]);

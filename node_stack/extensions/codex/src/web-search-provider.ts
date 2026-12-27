@@ -1,7 +1,7 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import type { WebSearchProviderPlugin } from "aurotrone/plugin-sdk/provider-web-search-contract";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { resolvePluginConfigObject } from "max/plugin-sdk/plugin-config-runtime";
+import type { WebSearchProviderPlugin } from "max/plugin-sdk/provider-web-search-contract";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { createCodexWebSearchProviderBase } from "./web-search-provider.shared.js";
 
 const loadCodexWebSearchRuntime = createLazyRuntimeModule(

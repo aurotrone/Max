@@ -1,5 +1,5 @@
-import { buildOpenAICompatibleLiveModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+import { buildOpenAICompatibleLiveModelProviderConfig } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { buildSyntheticProvider, SYNTHETIC_MODEL_DISCOVERY } from "./provider-catalog.js";
 

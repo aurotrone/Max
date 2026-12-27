@@ -8,11 +8,11 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { registerTranscriptsCli } from "../cli/program/register.transcripts.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import { transcriptSessionExportKey, TranscriptsStore } from "../transcripts/store.js";
 import type {
   TranscriptSessionDescriptor as Session,
@@ -31,8 +31,8 @@ type ExportRow = { export_manifest_json: string; export_pending_json: string };
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   }),
@@ -40,12 +40,12 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 const suiteStateDir = tempDirs.make("transcript-export-digest-");
 let nextSessionId = 0;
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", suiteStateDir);
+  vi.stubEnv("MAX_STATE_DIR", suiteStateDir);
 });
 afterEach(() => vi.restoreAllMocks());
 
 async function seed(count: number, modified = false, missingMetadata = false) {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: suiteStateDir };
+  const env = { ...process.env, MAX_STATE_DIR: suiteStateDir };
   const store = new TranscriptsStore(path.join(suiteStateDir, "transcripts"), { env });
   const session: Session = {
     sessionId: `digest-recovery-${++nextSessionId}`,
@@ -68,7 +68,7 @@ async function seed(count: number, modified = false, missingMetadata = false) {
   const files = await store.materializeSessionArtifacts(session, "transcript");
   const raw = await fs.readFile(files.transcriptPath, "utf8");
   const hash = digest(raw);
-  const { db: database, path: dbPath } = openAurotroneStateDatabase({ env });
+  const { db: database, path: dbPath } = openMaxStateDatabase({ env });
   const read = () => {
     const row = database
       .prepare(
@@ -108,7 +108,7 @@ async function seed(count: number, modified = false, missingMetadata = false) {
 
 async function expectRecovery(result: Promise<string>, failed: boolean, metadataPath: string) {
   if (failed) {
-    await expect(result).rejects.toThrow("run aurotrone doctor --fix");
+    await expect(result).rejects.toThrow("run max doctor --fix");
   } else {
     expect((await result).trim()).toBe(metadataPath);
   }
@@ -120,7 +120,7 @@ async function runCli(args: string[]): Promise<string> {
     output += String(chunk);
     return true;
   });
-  const program = new Command().name("aurotrone");
+  const program = new Command().name("max");
   registerTranscriptsCli(program);
   await program.parseAsync(["transcripts", ...args], { from: "user" });
   return output;
@@ -171,7 +171,7 @@ it("preserves the published artifact when its lease is revoked after a temporary
   });
   try {
     await expect(store.materializeSessionArtifacts(session, "transcript")).rejects.toMatchObject({
-      code: "AUROTRONE_STATE_LEASE_LOST",
+      code: "MAX_STATE_LEASE_LOST",
     });
     await check(raw, hash, expect.arrayContaining(["transcript.jsonl"]));
     expect((await fs.readdir(files.sessionDir)).toSorted()).toEqual(filesBefore.toSorted());

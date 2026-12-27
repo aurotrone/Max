@@ -8,9 +8,9 @@ import {
   startMeetingAgentRealtimeEngine,
   startMeetingRealtimeEngine,
   type MeetingRealtimeAudioTransport,
-} from "aurotrone/plugin-sdk/meeting-runtime";
-import type { RealtimeTranscriptionProviderPlugin } from "aurotrone/plugin-sdk/realtime-transcription";
-import type { RealtimeVoiceProviderPlugin } from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/meeting-runtime";
+import type { RealtimeTranscriptionProviderPlugin } from "max/plugin-sdk/realtime-transcription";
+import type { RealtimeVoiceProviderPlugin } from "max/plugin-sdk/realtime-voice";
 import { afterEach, expect, it, vi } from "vitest";
 import { resolveGoogleMeetConfig } from "./config.js";
 
@@ -131,7 +131,7 @@ function voiceFixture(
 }
 
 function writeCommand(source: string): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "aurotrone-google-meet-bridge-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "max-google-meet-bridge-"));
   tempDirs.push(dir);
   const scriptPath = path.join(dir, "bridge-command.mjs");
   writeFileSync(scriptPath, source, { mode: 0o755 });

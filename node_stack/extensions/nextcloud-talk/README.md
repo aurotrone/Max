@@ -1,11 +1,11 @@
-# Aurotrone Nextcloud Talk
+# Max Nextcloud Talk
 
-Official Aurotrone channel plugin for Nextcloud Talk conversations.
+Official Max channel plugin for Nextcloud Talk conversations.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/nextcloud-talk
+max plugins install @max/nextcloud-talk
 ```
 
-Configure the Nextcloud server and Talk credentials in Aurotrone, then enable the conversations where agents should receive and send messages.
+Configure the Nextcloud server and Talk credentials in Max, then enable the conversations where agents should receive and send messages.

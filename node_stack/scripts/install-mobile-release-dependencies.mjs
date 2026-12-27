@@ -7,9 +7,9 @@ execFileSync(
   [
     "install",
     "--filter",
-    "@aurotrone/mermaid-renderer...",
+    "@max/mermaid-renderer...",
     "--filter",
-    "@aurotrone/gateway-protocol...",
+    "@max/gateway-protocol...",
     "--frozen-lockfile",
     "--prefer-offline",
     "--optional",

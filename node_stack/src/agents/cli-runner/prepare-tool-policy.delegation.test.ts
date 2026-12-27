@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { intersectSessionEventToolsAllow } from "../../auto-reply/reply/session-event-target.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { exactToolGrant, type ToolGrant } from "../../shared/tool-grant.js";
 import { createClaudeMcpCliBackend } from "../cli-backends.test-support.js";
 import { cliRuntimeExecutionMetadata } from "../cli-runtime-execution.js";
@@ -252,7 +252,7 @@ it("offers a CLI run only the names of an exact cap", async () => {
   expect(await offered(exactToolGrant(["write"]))).toEqual(["write"]);
 });
 
-const sandboxConfig: AurotroneConfig = {
+const sandboxConfig: MaxConfig = {
   agents: { defaults: { sandbox: { mode: "all" } } },
   tools: { sandbox: { tools: { alsoAllow: ["group:web"] } } },
 };

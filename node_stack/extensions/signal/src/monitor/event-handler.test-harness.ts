@@ -3,10 +3,10 @@ import type {
   ChannelInboundTurnPlan,
   PreparedInboundReply,
   runChannelInboundEvent,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-paths";
+} from "max/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import { resolveStorePath } from "max/plugin-sdk/session-store-paths";
 import { setSignalRuntime } from "../runtime.js";
 import type { SignalEventHandlerDeps } from "./event-handler.types.js";
 

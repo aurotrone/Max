@@ -31,7 +31,7 @@ Control sessions with slash commands in Discord. They use the account default ag
 To inspect the bot's effective permissions before joining:
 
 ```bash
-aurotrone channels capabilities --channel discord --target channel:<voice-channel-id>
+max channels capabilities --channel discord --target channel:<voice-channel-id>
 ```
 
 Auto-join example:
@@ -75,8 +75,8 @@ Auto-join example:
 
 | `voice.mode`            | Behavior                                                                                                                                                                                     |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `agent-proxy` (default) | A realtime voice model handles timing and playback and delegates substantive work to the routed Aurotrone agent, as if the speaker had typed the request.                                     |
-| `bidi`                  | The realtime model converses directly and can call the agent through `aurotrone_agent_consult`. Direct history stays with each speaker's connection; use the consult for shared room history. |
+| `agent-proxy` (default) | A realtime voice model handles timing and playback and delegates substantive work to the routed Max agent, as if the speaker had typed the request.                                     |
+| `bidi`                  | The realtime model converses directly and can call the agent through `max_agent_consult`. Direct history stays with each speaker's connection; use the consult for shared room history. |
 | `stt-tts`               | Batch speech-to-text, then an agent reply, then text-to-speech. New conversational turns are not admitted while a reply plays.                                                               |
 
 All speakers share one agent conversation and one playback queue, but each has a separate provider connection (at most eight per room). More speakers use more provider connections, and account limits apply. For example configs, see [Voice configuration examples](/channels/discord/voice-follow#configuration-examples).
@@ -88,7 +88,7 @@ Keys are under `channels.discord.voice`.
 | Key                          | Default                     | Behavior                                                                                                                                                                                                                                             |
 | ---------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled`                    | off without a `voice` block | Enables `/vc`, the voice runtime, and the `GuildVoiceStates` intent. `channels.discord.intents.voiceStates` can override the intent.                                                                                                                 |
-| `model`                      | routed agent model          | Model for the Aurotrone agent's voice replies and consults. Separate from `realtime.model`.                                                                                                                                                           |
+| `model`                      | routed agent model          | Model for the Max agent's voice replies and consults. Separate from `realtime.model`.                                                                                                                                                           |
 | `agentSession`               | the voice channel's session | `{ mode: "target", target: "channel:<text-channel-id>" }` uses an existing Discord text session.                                                                                                                                                     |
 | `autoJoin`                   | none                        | Channels to join at startup. With several entries for one guild, the last wins.                                                                                                                                                                      |
 | `autoJoin[].whenOccupied`    | `false`                     | `true` joins when the first human arrives and leaves after the last one departs. Bots do not count. Manual, follow-user, and transcript-only sessions are not disconnected.                                                                          |
@@ -97,9 +97,9 @@ Keys are under `channels.discord.voice`.
 | `tts`                        | `tts`                       | Overrides `tts` for `stt-tts` playback only, for example `tts.provider: "openai"` with `tts.providers.openai.speakerVoice`.                                                                                                                          |
 | `captureSilenceGraceMs`      | `2000`                      | Silence before a speech segment is finalized for STT. Raise it if normal pauses split transcripts.                                                                                                                                                   |
 | `connectTimeoutMs`           | `30000`                     | Wait for the initial voice connection.                                                                                                                                                                                                               |
-| `reconnectGraceMs`           | `15000`                     | Wait for a disconnected session to begin reconnecting. After that Aurotrone logs `discord voice: session ended` and rejoins if the channel is the guild's auto-join target, even after a moderator disconnect. `/vc leave` does not trigger a rejoin. |
+| `reconnectGraceMs`           | `15000`                     | Wait for a disconnected session to begin reconnecting. After that Max logs `discord voice: session ended` and rejoins if the channel is the guild's auto-join target, even after a moderator disconnect. `/vc leave` does not trigger a rejoin. |
 | `daveEncryption`             | `true`                      | Passed to `@discordjs/voice`.                                                                                                                                                                                                                        |
-| `decryptionFailureTolerance` | `24`                        | Passed to `@discordjs/voice`. Aurotrone also leaves and rejoins after repeated decrypt failures.                                                                                                                                                      |
+| `decryptionFailureTolerance` | `24`                        | Passed to `@discordjs/voice`. Max also leaves and rejoins after repeated decrypt failures.                                                                                                                                                      |
 
 In `stt-tts` mode, STT uses `tools.media.audio`.
 
@@ -109,9 +109,9 @@ Realtime settings, under `channels.discord.voice.realtime`:
 | ----------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `provider`, `model`, `speakerVoice` | provider default                                   | The realtime audio session, for example `gpt-realtime-2.1` with `cedar`.                                                                                                                                  |
 | `toolPolicy`                        | `"owner"` in `agent-proxy`                         | Consult tool access. `owner` gives owner speakers full owner-equivalent access.                                                                                                                           |
-| `consultPolicy`                     | `"always"` in `agent-proxy`; `"auto"` for GPT-Live | `always` strongly prefers the Aurotrone agent before substantive answers.                                                                                                                                  |
+| `consultPolicy`                     | `"always"` in `agent-proxy`; `"auto"` for GPT-Live | `always` strongly prefers the Max agent before substantive answers.                                                                                                                                  |
 | `requireWakeName`                   | adaptive                                           | OpenAI `agent-proxy` only. By default one human can talk freely; two or more must start or end a turn with a wake name. `true` always requires one, `false` never does.                                   |
-| `wakeNames`                         | agent `name` (or id) plus `Aurotrone`               | Wake names of one or two words.                                                                                                                                                                           |
+| `wakeNames`                         | agent `name` (or id) plus `Max`               | Wake names of one or two words.                                                                                                                                                                           |
 | `bargeIn`                           | provider setting                                   | Whether audible microphone input interrupts playback.                                                                                                                                                     |
 | `minBargeInAudioEndMs`              | `250`                                              | Minimum playback before a GA OpenAI Realtime barge-in truncates audio. Use `0` in low-echo rooms; raise it for echo. See [Echo and interruptions](/channels/discord/voice-follow#echo-and-interruptions). |
 | `bootstrapContextFiles`             | `IDENTITY.md`, `USER.md`, `SOUL.md`                | Profile files given to the realtime model. Use a subset, or `[]` for none. No other files are supported.                                                                                                  |
@@ -121,7 +121,7 @@ Realtime settings, under `channels.discord.voice.realtime`:
 - `/vc` and voice turns use Discord entries in `commands.ownerAllowFrom` for owner status. If none is configured, the account's `allowFrom` (or legacy `dm.allowFrom`) can authorize voice access without granting owner status. Agent tools follow the routed session's tool policy.
 - Per-channel Discord `systemPrompt` overrides apply to voice turns in that channel.
 - The agent receives the participant roster on join and silent updates as people come and go.
-- If a call closes while an agent reply is running, the reply goes to that voice channel's built-in text chat, regardless of `agentSession.target`. If the bot cannot post there, Aurotrone logs a warning and drops the reply.
+- If a call closes while an agent reply is running, the reply goes to that voice channel's built-in text chat, regardless of `agentSession.target`. If the bot cannot post there, Max logs a warning and drops the reply.
 - Authorized speakers can ask the agent to [change the call's voice](/channels/discord/voice-follow#change-the-voice-during-a-call).
 - Steering a running agent by voice requires a backend with [guarded input](/plugins/sdk-agent-harness/attempt-runtime#guarded-active-run-injection). Copilot lacks it; status, cancellation, and new requests still work.
 - If one speaker's realtime connection fails, others stay connected: check the `realtime speaker failed` log and speak again. If `/vc join` fails, check the `realtime session failed terminally` log and retry.
@@ -132,7 +132,7 @@ Realtime settings, under `channels.discord.voice.realtime`:
 ### GPT-Live in Discord
 
 GPT-Live must be selected explicitly. For the Codex GPT-Live route, sign in with
-`aurotrone models auth login --provider openai`, then configure:
+`max models auth login --provider openai`, then configure:
 
 ```json5
 {
@@ -161,7 +161,7 @@ See [OpenAI voice and speech](/providers/openai/voice-and-speech).
 
 GPT-Live controls response timing and interruption itself, so `bargeIn`,
 `minBargeInAudioEndMs`, and the OpenAI echo settings do not apply. Delegated tasks
-use the routed Aurotrone agent with the speaker's Discord identity and tool
+use the routed Max agent with the speaker's Discord identity and tool
 permissions.
 
 GPT-Live does not support wake-name gating or a forced consult. Explicit
@@ -171,7 +171,7 @@ host-controlled turns in a shared meeting.
 
 ## Voice messages
 
-Discord voice messages show a waveform preview and require OGG/Opus audio. Aurotrone converts any audio format and generates the waveform, but needs `ffmpeg` and `ffprobe` on the gateway host.
+Discord voice messages show a waveform preview and require OGG/Opus audio. Max converts any audio format and generates the waveform, but needs `ffmpeg` and `ffprobe` on the gateway host.
 
 - Provide a **local file path** (URLs are rejected).
 - Omit text content (Discord rejects text + voice message in the same payload).

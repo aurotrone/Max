@@ -1,5 +1,5 @@
 ---
-summary: "Index of the Aurotrone testing kit, one page per reader job"
+summary: "Index of the Max testing kit, one page per reader job"
 read_when:
   - Running tests locally or in CI
   - Adding regressions for model/provider bugs
@@ -7,7 +7,7 @@ read_when:
 title: "Testing"
 ---
 
-Aurotrone has three Vitest suites (unit/integration, e2e, live) plus Docker
+Max has three Vitest suites (unit/integration, e2e, live) plus Docker
 runners. This page covers what each suite covers, which command to run for a
 given workflow, how live tests discover credentials, and how to add
 regressions for real-world provider/model bugs.
@@ -15,8 +15,8 @@ regressions for real-world provider/model bugs.
 <Note>
 **QA stack (qa-lab, qa-channel, live transport lanes)** is documented separately:
 
-- [QA overview](https://docs.aurotrone.ai/concepts/qa-e2e-automation) - architecture, command surface, scenario authoring, and the Matrix live lane.
-- [Maturity scorecard](https://docs.aurotrone.ai/maturity/scorecard) - how release QA evidence supports stability and LTS decisions.
+- [QA overview](https://docs.max.ai/concepts/qa-e2e-automation) - architecture, command surface, scenario authoring, and the Matrix live lane.
+- [Maturity scorecard](https://docs.max.ai/maturity/scorecard) - how release QA evidence supports stability and LTS decisions.
 - [QA channel](../channels/qa-channel.md) - the synthetic transport plugin used by repo-backed scenarios.
 
 This page covers the regular test suites and Docker/Parallels runners. [QA-specific runners](#qa-specific-runners) below lists the concrete `qa` invocations and points back at the references above.
@@ -77,4 +77,4 @@ resolves. Each entry points at the page that now holds the content.
 - [Testing live](testing-live.md)
 - [Testing updates and plugins](testing-updates-plugins.md)
 - [CI](../ci.md)
-- [Aurotrone agent runtime workflow](../aurotrone-agent-runtime.md) - the build, test, and live-validation loop for agent runtime code in `src/agents/`
+- [Max agent runtime workflow](../max-agent-runtime.md) - the build, test, and live-validation loop for agent runtime code in `src/agents/`

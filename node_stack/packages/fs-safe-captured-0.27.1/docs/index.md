@@ -19,7 +19,7 @@ This is a **library-level guardrail**, not OS-level isolation. It does not repla
 ## Hello world
 
 ```ts
-import { root } from "@aurotrone/fs-safe";
+import { root } from "@max/fs-safe";
 
 const fs = await root("/safe/workspace", {
   hardlinks: "reject",
@@ -53,6 +53,6 @@ the [public API inventory](public-api.md) for individual runtime and type export
 
 ## Status
 
-Currently `0.x` — APIs are stable in shape but may be tightened before `1.0`. The [CHANGELOG](https://github.com/aurotrone/fs-safe/blob/main/CHANGELOG.md) tracks visible changes. Issues and PRs at the [GitHub repo](https://github.com/aurotrone/fs-safe).
+Currently `0.x` — APIs are stable in shape but may be tightened before `1.0`. The [CHANGELOG](https://github.com/max/fs-safe/blob/main/CHANGELOG.md) tracks visible changes. Issues and PRs at the [GitHub repo](https://github.com/max/fs-safe).
 
-Released under the [MIT license](https://github.com/aurotrone/fs-safe/blob/main/LICENSE).
+Released under the [MIT license](https://github.com/max/fs-safe/blob/main/LICENSE).

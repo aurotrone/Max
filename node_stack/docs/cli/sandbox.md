@@ -7,11 +7,11 @@ status: active
 
 Manage sandbox runtimes for isolated agent execution: Docker/Podman containers, SSH targets, or OpenShell backends.
 
-[`aurotrone agent exec`](/cli/agent#agent-exec) preserves a sandbox selected by the inherited config or `--config`, including its execution routing. Without a configured sandbox, its defaults allow full Gateway-host execution and restrict filesystem tools to `--cwd`. `--isolated` and `--auth-env-only` skip config inheritance and use those defaults.
+[`max agent exec`](/cli/agent#agent-exec) preserves a sandbox selected by the inherited config or `--config`, including its execution routing. Without a configured sandbox, its defaults allow full Gateway-host execution and restrict filesystem tools to `--cwd`. `--isolated` and `--auth-env-only` skip config inheritance and use those defaults.
 
 ## Commands
 
-### `aurotrone sandbox list`
+### `max sandbox list`
 
 List sandbox runtimes with status, backend, config match, age, idle time, and associated session/agent.
 
@@ -24,21 +24,21 @@ Age and idle time show `unknown` when the registry has no corresponding timestam
 Listing does not remove entries awaiting cleanup.
 
 ```bash
-aurotrone sandbox list
-aurotrone sandbox list --browser  # browser containers only
-aurotrone sandbox list --json
+max sandbox list
+max sandbox list --browser  # browser containers only
+max sandbox list --json
 ```
 
-### `aurotrone sandbox recreate`
+### `max sandbox recreate`
 
 Remove sandbox runtimes to force recreation with current config. Runtimes are recreated automatically the next time the agent is used.
 
 ```bash
-aurotrone sandbox recreate --all
-aurotrone sandbox recreate --agent mybot        # includes agent:mybot:* sub-sessions
-aurotrone sandbox recreate --session "agent:main:main"
-aurotrone sandbox recreate --browser --all      # only browser containers
-aurotrone sandbox recreate --all --force        # skip confirmation
+max sandbox recreate --all
+max sandbox recreate --agent mybot        # includes agent:mybot:* sub-sessions
+max sandbox recreate --session "agent:main:main"
+max sandbox recreate --browser --all      # only browser containers
+max sandbox recreate --all --force        # skip confirmation
 ```
 
 Options:
@@ -75,7 +75,7 @@ broaden to `--all`, or rewrite its recorded target to bypass validation.
 
 For `ssh` and OpenShell `remote`, recreate matters more than with Docker: the remote workspace becomes the source of truth after the initial seed, `recreate` deletes that remote workspace for the selected scope, and the next run reseeds it from the current local workspace.
 
-### `aurotrone sandbox recover`
+### `max sandbox recover`
 
 Local managed sandboxes leave changed regular files larger than 64 MiB in their
 sandbox, save other eligible changes, and continue with a notice listing every skipped path.
@@ -94,7 +94,7 @@ byte count, limit, and largest newly created files. When a file qualifies, the
 error includes an exact recovery command for a Gateway administrator:
 
 ```bash
-aurotrone sandbox recover --session agent:main:dashboard:example --path artifacts/archive.tgz
+max sandbox recover --session agent:main:dashboard:example --path artifacts/archive.tgz
 ```
 
 The command routes to the running Gateway with administrator authorization, or
@@ -116,16 +116,16 @@ command does not increase limits, change ignore rules, delete files, or reset th
 workspace. Remote-worker workspaces and already-staged reconciliation receipts
 are not supported by this recovery operation.
 
-The checkout-root `.aurotrone/tmp/` scratch directory is excluded from workspace
+The checkout-root `.max/tmp/` scratch directory is excluded from workspace
 synchronization, including recovery of older pending results. Toolchains and
 temporary files there stay in the runtime that created them and do not need this
 command. Save files that must synchronize outside that scratch directory.
 
 Project names and Git ignore rules are not proof that files are disposable. In
 particular, `.NET` projects may contain authored files or admitted inputs under
-`bin/` and `obj/`, and MSBuild can customize its output locations. Aurotrone does
+`bin/` and `obj/`, and MSBuild can customize its output locations. Max does
 not automatically exclude those directories, including for guest-created projects.
-Direct disposable build output into checkout-root `.aurotrone/tmp/` where possible;
+Direct disposable build output into checkout-root `.max/tmp/` where possible;
 otherwise explicitly select files for recovery. Other edits and unselected guest
 files remain eligible for normal reconciliation. The existing size and inventory
 bounds are unchanged.
@@ -144,19 +144,19 @@ exist, recovery refuses further mutation so you can inspect both copies.
 `--json` returns the destination, byte count, and recovery ID; supply your own
 `--recovery-id` when a machine caller must know the ID before dispatch.
 
-### `aurotrone sandbox explain`
+### `max sandbox explain`
 
 Inspect the effective sandbox mode/scope/workspace access, sandbox tool policy, and elevated-tool gates (with fix-it config key paths).
 
 The report keeps `workspaceRoot` as the configured sandbox root and separately shows the effective host workspace, backend runtime workdir, and Docker/Podman mount table. For `workspaceAccess: "rw"`, the effective host workspace is the agent workspace rather than a directory below `workspaceRoot`.
 
-For sandboxed Docker and Podman sessions, binds that container creation would refuse are listed separately under **Refused bind mounts** (`sandbox.refusedBinds` in JSON). If an override applies, the refusal names its config key. `aurotrone security audit` also warns about out-of-root sources and reserved targets against each agent's configured main-session workspace layout, without loading session-specific workspace overrides. Both commands report Podman bind targets that conflict with `/run/podman-init`.
+For sandboxed Docker and Podman sessions, binds that container creation would refuse are listed separately under **Refused bind mounts** (`sandbox.refusedBinds` in JSON). If an override applies, the refusal names its config key. `max security audit` also warns about out-of-root sources and reserved targets against each agent's configured main-session workspace layout, without loading session-specific workspace overrides. Both commands report Podman bind targets that conflict with `/run/podman-init`.
 
 ```bash
-aurotrone sandbox explain
-aurotrone sandbox explain --session agent:main:main
-aurotrone sandbox explain --agent work
-aurotrone sandbox explain --json
+max sandbox explain
+max sandbox explain --session agent:main:main
+max sandbox explain --agent work
+max sandbox explain --json
 ```
 
 Unlike `recreate --session`, this accepts short session names (for example `main`) and channel-prefixed aliases (for example `telegram:slash:123`) and expands them against the resolved agent. The `main` alias uses the configured `session.mainKey`.
@@ -165,15 +165,15 @@ Channel inference describes the applicable elevated-tool configuration; it does 
 
 ## Why recreate is needed
 
-Updating sandbox config does not affect running containers: existing runtimes keep their old settings, and idle runtimes are only pruned after `prune.idleHours` (default 24h). Regularly used agents can keep stale runtimes alive indefinitely. `aurotrone sandbox recreate` removes the old runtime so the next use rebuilds it from current config.
+Updating sandbox config does not affect running containers: existing runtimes keep their old settings, and idle runtimes are only pruned after `prune.idleHours` (default 24h). Regularly used agents can keep stale runtimes alive indefinitely. `max sandbox recreate` removes the old runtime so the next use rebuilds it from current config.
 
 <Tip>
-Prefer `aurotrone sandbox recreate` over manual backend-specific cleanup. It uses the Gateway's runtime registry and avoids mismatches when scope or session keys change.
+Prefer `max sandbox recreate` over manual backend-specific cleanup. It uses the Gateway's runtime registry and avoids mismatches when scope or session keys change.
 </Tip>
 
 ## Common triggers
 
-Run `aurotrone sandbox recreate --all` after any of these changes:
+Run `max sandbox recreate --all` after any of these changes:
 
 - Container sandbox image update: `agents.defaults.sandbox.docker.image`
 - Sandbox config: `agents.defaults.sandbox.*`
@@ -189,15 +189,15 @@ Runtimes are automatically recreated when the agent is next used.
 
 Sandbox runtime metadata lives in the shared SQLite state database. Older installs may have legacy registry files that regular reads no longer rewrite:
 
-- `~/.aurotrone/sandbox/containers.json`
-- `~/.aurotrone/sandbox/browsers.json`
-- one JSON shard per container/browser under `~/.aurotrone/sandbox/containers/` or `~/.aurotrone/sandbox/browsers/`
+- `~/.max/sandbox/containers.json`
+- `~/.max/sandbox/browsers.json`
+- one JSON shard per container/browser under `~/.max/sandbox/containers/` or `~/.max/sandbox/browsers/`
 
-Run `aurotrone doctor --fix` to migrate valid legacy entries into SQLite. Invalid legacy files are quarantined so a corrupt old registry cannot hide current runtime entries.
+Run `max doctor --fix` to migrate valid legacy entries into SQLite. Invalid legacy files are quarantined so a corrupt old registry cannot hide current runtime entries.
 
 ## Configuration
 
-Sandbox settings live in `~/.aurotrone/aurotrone.json` under `agents.defaults.sandbox` (per-agent overrides go in `agents.entries.*.sandbox`):
+Sandbox settings live in `~/.max/Max.json` under `agents.defaults.sandbox` (per-agent overrides go in `agents.entries.*.sandbox`):
 
 ```jsonc
 {
@@ -208,8 +208,8 @@ Sandbox settings live in `~/.aurotrone/aurotrone.json` under `agents.defaults.sa
         "backend": "docker", // docker, podman, ssh; openshell is plugin-provided
         "scope": "agent", // session, agent, shared
         "docker": {
-          "image": "aurotrone-sandbox:trixie-slim",
-          "containerPrefix": "aurotrone-sbx-",
+          "image": "max-sandbox:trixie-slim",
+          "containerPrefix": "max-sbx-",
           // ... more Docker options
         },
         "prune": {

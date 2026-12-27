@@ -1,4 +1,4 @@
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 type LoggerModule = typeof import("./logger.js");
@@ -9,25 +9,25 @@ const originalGetBuiltinModule = (
 
 async function importLoggerWithMockedTempResolver(params?: {
   nodeFsAvailable?: boolean;
-  resolvePreferredAurotroneTmpDir?: ReturnType<typeof vi.fn>;
+  resolvePreferredMaxTmpDir?: ReturnType<typeof vi.fn>;
 }): Promise<{
   module: LoggerModule;
-  resolvePreferredAurotroneTmpDir: ReturnType<typeof vi.fn>;
+  resolvePreferredMaxTmpDir: ReturnType<typeof vi.fn>;
 }> {
   vi.resetModules();
-  const resolvePreferredAurotroneTmpDir =
-    params?.resolvePreferredAurotroneTmpDir ??
+  const resolvePreferredMaxTmpDir =
+    params?.resolvePreferredMaxTmpDir ??
     vi.fn(() => {
-      throw new Error("resolvePreferredAurotroneTmpDir should not run during browser-safe import");
+      throw new Error("resolvePreferredMaxTmpDir should not run during browser-safe import");
     });
 
-  vi.doMock("../infra/tmp-aurotrone-dir.js", async () => {
-    const actual = await vi.importActual<typeof import("../infra/tmp-aurotrone-dir.js")>(
-      "../infra/tmp-aurotrone-dir.js",
+  vi.doMock("../infra/tmp-max-dir.js", async () => {
+    const actual = await vi.importActual<typeof import("../infra/tmp-max-dir.js")>(
+      "../infra/tmp-max-dir.js",
     );
     return {
       ...actual,
-      resolvePreferredAurotroneTmpDir,
+      resolvePreferredMaxTmpDir,
     };
   });
 
@@ -40,12 +40,12 @@ async function importLoggerWithMockedTempResolver(params?: {
     import.meta.url,
     `./logger.js?scope=${params?.nodeFsAvailable ? "node-safe" : "browser-safe"}`,
   );
-  return { module, resolvePreferredAurotroneTmpDir };
+  return { module, resolvePreferredMaxTmpDir };
 }
 
 describe("logging/logger import", () => {
   afterEach(() => {
-    vi.doUnmock("../infra/tmp-aurotrone-dir.js");
+    vi.doUnmock("../infra/tmp-max-dir.js");
     Object.defineProperty(process, "getBuiltinModule", {
       configurable: true,
       value: originalGetBuiltinModule,
@@ -53,35 +53,35 @@ describe("logging/logger import", () => {
   });
 
   it("does not qualify a file when constructing a silent logger", async () => {
-    const resolvePreferredAurotroneTmpDir = vi.fn(() => {
+    const resolvePreferredMaxTmpDir = vi.fn(() => {
       throw new Error("unexpected temp resolution");
     });
     const { module } = await importLoggerWithMockedTempResolver({
       nodeFsAvailable: true,
-      resolvePreferredAurotroneTmpDir,
+      resolvePreferredMaxTmpDir,
     });
 
-    expect(resolvePreferredAurotroneTmpDir).not.toHaveBeenCalled();
+    expect(resolvePreferredMaxTmpDir).not.toHaveBeenCalled();
 
     module.applyLoggingConfig(undefined);
     try {
       expect(module.getLogger().info("silent log")).toBeUndefined();
-      expect(resolvePreferredAurotroneTmpDir).not.toHaveBeenCalled();
+      expect(resolvePreferredMaxTmpDir).not.toHaveBeenCalled();
     } finally {
       module.resetLogger();
     }
   });
 
   it("disables file logging when imported in a browser-like environment", async () => {
-    const { module, resolvePreferredAurotroneTmpDir } = await importLoggerWithMockedTempResolver();
+    const { module, resolvePreferredMaxTmpDir } = await importLoggerWithMockedTempResolver();
 
     expect(await module.getResolvedLoggerSettings()).toStrictEqual({
       level: "silent",
-      file: "/tmp/aurotrone/aurotrone.log",
+      file: "/tmp/max/Max.log",
       maxFileBytes: 100 * 1024 * 1024,
     });
     expect(module.isFileLogLevelEnabled("info")).toBe(false);
     expect(module.getLogger().info("browser-safe")).toBeUndefined();
-    expect(resolvePreferredAurotroneTmpDir).not.toHaveBeenCalled();
+    expect(resolvePreferredMaxTmpDir).not.toHaveBeenCalled();
   });
 });

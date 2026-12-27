@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import { cleanupSessionResources } from "@aurotrone/ai/internal/runtime";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
+import { cleanupSessionResources } from "@max/ai/internal/runtime";
 import { expect, it } from "vitest";
 import { isCompactionSummaryRequest } from "../../test/helpers/compaction-summary-request.js";
 import { setRuntimeConfigSnapshot } from "../config/io.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { clearActivePluginRegistry } from "../plugins/runtime.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { runEmbeddedAgent } from "./embedded-agent-runner.js";
 import { clearEmbeddedSessionPromptStates } from "./embedded-agent-runner/session-prompt-state.js";
@@ -73,11 +73,11 @@ it(
   "replays a compacted in-flight tool turn identically in later runs",
   { timeout: TEST_TIMEOUT_MS },
   async () => {
-    await withAurotroneTestState({ label: "compaction-thinking-prefix" }, async (state) => {
+    await withMaxTestState({ label: "compaction-thinking-prefix" }, async (state) => {
       const pluginDir = state.path("probe-plugin");
       await fs.mkdir(pluginDir, { recursive: true });
       await fs.writeFile(
-        path.join(pluginDir, "aurotrone.plugin.json"),
+        path.join(pluginDir, "max.plugin.json"),
         JSON.stringify({
           id: "probe-proof",
           activation: { onStartup: true },
@@ -91,7 +91,7 @@ it(
           api.registerTool({ name: "cache_probe", label: "Cache probe", description: "Return a synthetic record.", parameters: { type: "object", properties: {} }, execute: async () => ({ content: [{ type: "text", text: "synthetic tool result" }] }) });
         }};`,
       );
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           entries: { main: { workspace: state.workspaceDir } },
           defaults: {
@@ -146,7 +146,7 @@ it(
         agentId: "main",
         sessionId,
         sessionKey,
-        storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+        storePath: path.join(state.agentDir(), "max-agent.sqlite"),
       };
       await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
       const seed = await SessionManager.openAsync(target, state.workspaceDir);
@@ -225,7 +225,7 @@ it(
             config,
             provider: PROVIDER,
             model: MODEL,
-            agentHarnessRuntimeOverride: "aurotrone",
+            agentHarnessRuntimeOverride: "max",
             modelSelectionLocked: true,
             codeModeOverride: false,
             thinkLevel: "medium",

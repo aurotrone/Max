@@ -19,7 +19,7 @@ describe("templates release", () => {
   const fixture = useLocalStateOwnerFixture();
 
   async function editedManagedAgent() {
-    const root = path.dirname(process.env.AUROTRONE_STATE_DIR!);
+    const root = path.dirname(process.env.MAX_STATE_DIR!);
     const { plan } = await makeProvenancePlan(root, {
       schemaVersion: 1,
       agent: { id: "worker", tools: { profile: "full", allow: ["read"] } },
@@ -31,7 +31,7 @@ describe("templates release", () => {
       ...fixture.config,
       agents: { entries: { [id]: { ...agent, tools: editedTools } } },
     };
-    await fs.writeFile(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
+    await fs.writeFile(process.env.MAX_CONFIG_PATH!, JSON.stringify(config));
     await setAppliedRuntimeConfigSnapshot(config, config);
     const resolveConsentAfterRestart = async () => {
       vi.resetModules();
@@ -53,7 +53,7 @@ describe("templates release", () => {
   it("lets an edited Template-managed agent run once the operator releases it", async () => {
     const { resolveConsentAfterRestart } = await editedManagedAgent();
     await expect(resolveConsentAfterRestart()).rejects.toThrow(
-      /edited after its Template consent.*aurotrone templates release worker/,
+      /edited after its Template consent.*max templates release worker/,
     );
 
     await runTemplatesReleaseCommand("worker", { yes: true });

@@ -1,5 +1,5 @@
-import { isOpenAIResponsesApi } from "@aurotrone/ai/transports";
-import { floorPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { isOpenAIResponsesApi } from "@max/ai/transports";
+import { floorPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
 import { formatSqliteSessionFileMarker } from "../../config/sessions/legacy-sqlite-marker.js";
 import { captureOwnedTranscriptWriteAssertion } from "../../config/sessions/transcript-write-context.js";
 import type { ContextEngineSessionTarget } from "../../context-engine/types.js";

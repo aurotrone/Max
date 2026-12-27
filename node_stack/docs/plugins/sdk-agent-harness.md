@@ -8,7 +8,7 @@ read_when:
   - You need to understand how the Codex plugin relates to model providers
 ---
 
-An **agent harness** is the low level executor for one prepared Aurotrone agent
+An **agent harness** is the low level executor for one prepared Max agent
 turn. It is not a model provider, not a channel, and not a tool registry. For
 the user-facing mental model, see [Agent runtimes](/concepts/agent-runtimes).
 
@@ -21,11 +21,11 @@ not supported plugin harness inputs.
 ## When to use a harness
 
 Register an agent harness when a model family has its own native session
-runtime and the normal Aurotrone provider transport is the wrong abstraction:
+runtime and the normal Max provider transport is the wrong abstraction:
 
 - a native coding-agent server that owns threads and compaction
 - a local CLI or daemon that must stream native plan/reasoning/tool events
-- a model runtime that needs its own resume id in addition to the Aurotrone
+- a model runtime that needs its own resume id in addition to the Max
   session transcript
 
 Do **not** register a harness just to add a new LLM API. For normal HTTP or
@@ -58,7 +58,7 @@ eight child pages below. The anchors from the single-page version still resolve 
 
 ### Harness selection and provider pairing
 
-[Agent harness selection policy](/plugins/sdk-agent-harness/selection-policy) — How Aurotrone picks a harness after provider and model resolution, and why a harness normally ships with a provider plugin.
+[Agent harness selection policy](/plugins/sdk-agent-harness/selection-policy) — How Max picks a harness after provider and model resolution, and why a harness normally ships with a provider plugin.
 
 - <a id="selection-policy"></a>[Selection policy](/plugins/sdk-agent-harness/selection-policy#selection-policy)
 - <a id="provider-plus-harness-pairing"></a>[Provider plus harness pairing](/plugins/sdk-agent-harness/selection-policy#provider-plus-harness-pairing)
@@ -106,8 +106,8 @@ eight child pages below. The anchors from the single-page version still resolve 
 
 ## Current limitations
 
-- Keep your existing imports from `aurotrone/plugin-sdk/agent-harness` and
-  `aurotrone/plugin-sdk/agent-harness-runtime`. Both paths are deprecated and
+- Keep your existing imports from `max/plugin-sdk/agent-harness` and
+  `max/plugin-sdk/agent-harness-runtime`. Both paths are deprecated and
   remain available. There is no replacement path or removal date. Retirement
   requires a shipped public replacement and a verified migration of an external
   plugin. Check the [registration example](/plugins/sdk-agent-harness/registration)

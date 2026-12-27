@@ -1,7 +1,7 @@
 import path from "node:path";
-import { isGatewayResponseFrame } from "@aurotrone/gateway-protocol/frame-guards";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
+import { isGatewayResponseFrame } from "@max/gateway-protocol/frame-guards";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
 import { expect, it, onTestFinished, vi } from "vitest";
 import type { RawData } from "ws";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
@@ -70,7 +70,7 @@ installGatewayTestHooks({
         token: gatewayToken,
         browserOrigin,
         prePairDevice: true,
-        client: { id: "aurotrone-control-ui", version: "test", platform: "web", mode: "webchat" },
+        client: { id: "max-control-ui", version: "test", platform: "web", mode: "webchat" },
         scopes: ["operator.read", "operator.write", "operator.admin"],
       });
     });
@@ -103,7 +103,7 @@ it.for(["browser", "system"] as const)(
     });
     const { provider, baseUrl, api, ...modelDefinition } = model;
     testState.sessionStorePath = path.join(
-      process.env.AUROTRONE_STATE_DIR!,
+      process.env.MAX_STATE_DIR!,
       "agents/main/sessions/sessions.json",
     );
     testState.agentConfig = {
@@ -142,7 +142,7 @@ it.for(["browser", "system"] as const)(
         [sessionKey]: {
           sessionId,
           updatedAt: Date.now(),
-          agentHarnessId: "aurotrone",
+          agentHarnessId: "max",
           permissionMode: "full",
         },
       },

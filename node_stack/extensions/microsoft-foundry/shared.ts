@@ -1,21 +1,21 @@
-import type { AuthConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AuthConfig } from "max/plugin-sdk/config-contracts";
 import {
   buildApiKeyCredential,
   type ProviderAuthResult,
   type SecretInput,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import {
   requiresClaudeMandatoryAdaptiveThinking,
   supportsClaudeAdaptiveThinking,
   supportsClaudeNativeXhighEffort,
   type ModelApi,
   type ModelDefinitionConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolveVendorModelRow } from "aurotrone/plugin-sdk/vendor-model-row-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { resolveVendorModelRow } from "max/plugin-sdk/vendor-model-row-runtime";
 
 export const PROVIDER_ID = "microsoft-foundry";
 export const DEFAULT_API = "openai-completions";

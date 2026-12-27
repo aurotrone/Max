@@ -114,6 +114,6 @@ export type ControlUiMockGateway = GatewayMethods & {
   socketUrls: () => string[];
 };
 export type MockGatewayWindow = Window & {
-  __AUROTRONE_CONTROL_UI_BASE_PATH__?: string;
-  aurotroneControlUiE2eGateway?: ControlUiMockGateway;
+  __MAX_CONTROL_UI_BASE_PATH__?: string;
+  maxControlUiE2eGateway?: ControlUiMockGateway;
 };

@@ -30,8 +30,8 @@ import { startGatewayBenchDiagnostics } from "./lib/gateway-bench-diagnostics.ts
 import { writeGatewayGcTraceMarker, readGatewayGcTrace } from "./lib/gateway-bench-profile.ts";
 
 const exec = promisify(execFile);
-const diagnostics = channel("aurotrone.worker.task");
-const gitDiagnostics = channel("aurotrone.git.operation");
+const diagnostics = channel("max.worker.task");
+const gitDiagnostics = channel("max.git.operation");
 const scenarios = [
   "inventory",
   "manifest",
@@ -444,8 +444,8 @@ function isolatedEnv(root: string): NodeJS.ProcessEnv {
     TEMP: process.env.TEMP,
     TMP: process.env.TMP,
     ...createBuildSmokeEnv(path.join(root, "home"), {}),
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "config.json"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "config.json"),
     NODE_ENV: "test",
     TZ: "UTC",
     GIT_CONFIG_NOSYSTEM: "1",
@@ -1337,7 +1337,7 @@ The HTTP probe measures the owner process, not a full Gateway RPC workload.`);
   const temporary =
     options.prepareRoot ??
     options.reuseRoot ??
-    (await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-workspace-benchmark-")));
+    (await fs.mkdtemp(path.join(os.tmpdir(), "max-workspace-benchmark-")));
   const results: Array<{
     scenario: Scenario;
     size: number;

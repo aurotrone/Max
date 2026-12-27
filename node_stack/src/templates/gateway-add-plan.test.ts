@@ -58,7 +58,7 @@ async function readGatewayPackageFixture(
     source: {
       ...source.source,
       kind: "package",
-      name: "@aurotrone/gateway-plan-fixture",
+      name: "@max/gateway-plan-fixture",
       integrityKind: "artifact",
     },
   };
@@ -152,8 +152,8 @@ describe("Gateway Template Add plan", () => {
     [3, 4],
     [10, 11],
   ])("allocates copy %i's successor %i without filling gaps", async (last, next) => {
-    const stateDir = tempDirs.make("aurotrone-templates-numbered-add-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    const stateDir = tempDirs.make("max-templates-numbered-add-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const source = await readFixture();
     const config = {
       agents: {
@@ -180,7 +180,7 @@ describe("Gateway Template Add plan", () => {
     ["its identity name", { identity: { name: "Workspace" } }, "Workspace 2"],
     ["no name", {}, undefined],
   ] as const)("names a copy of a Template without agent.name from %s", async (_, naming, name) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-templates-unnamed-copy-"));
+    vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-templates-unnamed-copy-"));
     const fixture = await readFixture();
     const source = {
       ...fixture,
@@ -234,15 +234,15 @@ describe("Gateway Template Add plan", () => {
   });
 
   it("rejects a reserved system agent ID like agents add", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-templates-reserved-add-"));
+    vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-templates-reserved-add-"));
     const fixture = await readFixture();
     const reserved = expect.objectContaining({ code: "reserved_agent_id" });
 
     const declared = await buildPlan({
       ...fixture,
-      manifest: { ...fixture.manifest, agent: { ...fixture.manifest.agent, id: "aurotrone" } },
+      manifest: { ...fixture.manifest, agent: { ...fixture.manifest.agent, id: "max" } },
     });
-    expect(declared.agent.finalId).toBe("aurotrone");
+    expect(declared.agent.finalId).toBe("max");
     expect(declared.blockers).toContainEqual(reserved);
 
     const pinned = await buildPlan(fixture, undefined, "crestodian");
@@ -270,9 +270,9 @@ describe("Gateway Template Add plan", () => {
     async (mode) => {
       const stateDir = path.join(
         realpathSync(os.tmpdir()),
-        "aurotrone-templates-gateway-default-root",
+        "max-templates-gateway-default-root",
       );
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       const mainWorkspace = path.join(stateDir, "workspace");
       const config =
         mode === "empty"
@@ -298,8 +298,8 @@ describe("Gateway Template Add plan", () => {
   );
 
   it("reviews a fresh sibling when Remove retained the previous workspace", async () => {
-    const stateDir = tempDirs.make("aurotrone-templates-gateway-readd-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    const stateDir = tempDirs.make("max-templates-gateway-readd-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const retained = path.join(stateDir, "workspace-workflow-operator");
     mkdirSync(retained);
     writeFileSync(path.join(retained, "USER.md"), "retained operator note");
@@ -322,7 +322,7 @@ describe("Gateway Template Add plan", () => {
   )(
     "preserves admitted workspace identity through $alias with $owner ownership",
     async ({ alias, owner }) => {
-      const root = realpathSync(tempDirs.make("aurotrone-templates-gateway-admitted-"));
+      const root = realpathSync(tempDirs.make("max-templates-gateway-admitted-"));
       const physicalRoot = path.join(root, "physical");
       const workspace = path.join(physicalRoot, "workspace");
       mkdirSync(workspace, { recursive: true });
@@ -387,8 +387,8 @@ describe("Gateway Template Add plan", () => {
     [2, 3],
     [1024, 1025],
   ])("skips %i occupied workspaces and selects sibling %i", async (occupied, next) => {
-    const stateDir = tempDirs.make("aurotrone-templates-gateway-siblings-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    const stateDir = tempDirs.make("max-templates-gateway-siblings-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const base = path.join(stateDir, "workspace-workflow-operator");
     for (let index = 1; index <= occupied; index += 1) {
       mkdirSync(index === 1 ? base : `${base}-${index}`);
@@ -399,8 +399,8 @@ describe("Gateway Template Add plan", () => {
   });
 
   it("skips a sibling claimed by another configured agent even when absent on disk", async () => {
-    const stateDir = tempDirs.make("aurotrone-templates-gateway-agent-sibling-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    const stateDir = tempDirs.make("max-templates-gateway-agent-sibling-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const base = path.join(stateDir, "workspace-workflow-operator");
     mkdirSync(base);
     const source = await readFixture();
@@ -416,8 +416,8 @@ describe("Gateway Template Add plan", () => {
   });
 
   it("changes plan integrity when the reviewed sibling becomes occupied", async () => {
-    const stateDir = tempDirs.make("aurotrone-templates-gateway-sibling-drift-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    const stateDir = tempDirs.make("max-templates-gateway-sibling-drift-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const base = path.join(stateDir, "workspace-workflow-operator");
     mkdirSync(base);
     const source = await readGatewayPackageFixture();
@@ -437,9 +437,9 @@ describe("Gateway Template Add plan", () => {
   it("keeps an explicitly configured workspace for a blocked agent", async () => {
     const stateDir = path.join(
       realpathSync(os.tmpdir()),
-      "aurotrone-templates-gateway-explicit-root",
+      "max-templates-gateway-explicit-root",
     );
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const source = await readFixture();
     const mainWorkspace = path.join(stateDir, "workspace");
     const explicitWorkspace = path.join(mainWorkspace, "existing-agent");
@@ -468,7 +468,7 @@ describe("Gateway Template Add plan", () => {
       const source = await readFixture();
       const workspace = path.join(
         realpathSync(os.tmpdir()),
-        "aurotrone-templates-gateway-deep-overlap",
+        "max-templates-gateway-deep-overlap",
       );
       const nested = path.join(workspace, "nested-agent");
       const plan = await buildTemplateAddPlan({
@@ -587,7 +587,7 @@ describe("Gateway Template Add plan", () => {
         },
       ],
     });
-    expect(projected.manifestDisclosure?.source.packageName).toBe("@aurotrone/gateway-plan-fixture");
+    expect(projected.manifestDisclosure?.source.packageName).toBe("@max/gateway-plan-fixture");
     expect(projected.manifestDisclosure?.manifestJson).toContain("${STATUSPAGE_TOKEN}");
     const response = JSON.stringify({ ...projected, manifestDisclosure: undefined });
     expect(response).not.toContain(source.source.packageRoot);

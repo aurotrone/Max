@@ -27,7 +27,7 @@ import {
 const testNodeExecPath = resolveTestNodeExecPath();
 
 const spawnMock = vi.hoisted(() => vi.fn());
-const resolvePreferredAurotroneTmpDirMock = vi.hoisted(() => vi.fn());
+const resolvePreferredMaxTmpDirMock = vi.hoisted(() => vi.fn());
 const forceKillChildProcessTreeMock = vi.hoisted(() => vi.fn());
 const findSystemdGatewayInstallationMock = vi.hoisted(() =>
   vi.fn<typeof import("../daemon/systemd-scope.js").findSystemdGatewayInstallation>(async () => ({
@@ -37,7 +37,7 @@ const findSystemdGatewayInstallationMock = vi.hoisted(() =>
 const tempRoots = createManagedHandoffTempDirTracker();
 const mockedHandoffLeaseCleanups = new Set<() => void>();
 const parents = new Set<ChildProcess>();
-const MOCK_INSTALL_ROOT = path.join(os.tmpdir(), `aurotrone-handoff-single-flight-${process.pid}`);
+const MOCK_INSTALL_ROOT = path.join(os.tmpdir(), `max-handoff-single-flight-${process.pid}`);
 
 function createReadyChild(
   pid: number,
@@ -75,14 +75,14 @@ vi.mock("../process/child-process-tree.js", async (importOriginal) => ({
   forceKillChildProcessTree: forceKillChildProcessTreeMock,
 }));
 
-vi.mock("./tmp-aurotrone-dir.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./tmp-aurotrone-dir.js")>()),
-  resolvePreferredAurotroneTmpDir: resolvePreferredAurotroneTmpDirMock,
+vi.mock("./tmp-max-dir.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./tmp-max-dir.js")>()),
+  resolvePreferredMaxTmpDir: resolvePreferredMaxTmpDirMock,
 }));
 
 beforeEach(async () => {
-  resolvePreferredAurotroneTmpDirMock.mockReturnValue(
-    tempRoots.make("aurotrone-handoff-coordinator-"),
+  resolvePreferredMaxTmpDirMock.mockReturnValue(
+    tempRoots.make("max-handoff-coordinator-"),
   );
   let pid = 24680;
   const liveChildren = new Set<number>();
@@ -132,7 +132,7 @@ const baseParams = {
   restartDrainTimeoutMs: 300_000,
   parentPid: process.pid,
   execPath: "/usr/local/bin/node",
-  argv1: "/opt/aurotrone/aurotrone.mjs",
+  argv1: "/opt/max/Max.mjs",
 };
 
 const mockedChild = (index = 0) =>
@@ -228,7 +228,7 @@ async function realHandoffFixture(prefix: string) {
       parentPid: parent.pid,
       execPath: testNodeExecPath,
       argv1,
-      env: { ...process.env, AUROTRONE_STATE_DIR: root },
+      env: { ...process.env, MAX_STATE_DIR: root },
       meta: {},
     });
   return { root, parent, start, cancel, claim, transfer, park, readRow, execute };
@@ -239,7 +239,7 @@ describe("managed service update handoff single-flight", () => {
     spawnMock,
     makeTempDir: (prefix) => tempRoots.make(prefix),
     setCoordinator: (directory) => {
-      resolvePreferredAurotroneTmpDirMock.mockReturnValue(directory);
+      resolvePreferredMaxTmpDirMock.mockReturnValue(directory);
     },
   });
   it.each([false, true])(
@@ -322,8 +322,8 @@ describe("managed service update handoff single-flight", () => {
   it("rejects an unwritable dueling install before spawning or reserving ownership", async () => {
     const system = {
       scope: "system" as const,
-      unitName: "aurotrone-gateway.service",
-      unitPath: "/etc/systemd/system/aurotrone-gateway.service",
+      unitName: "max-gateway.service",
+      unitPath: "/etc/systemd/system/max-gateway.service",
     };
     findSystemdGatewayInstallationMock.mockResolvedValue({
       kind: "dueling",
@@ -335,7 +335,7 @@ describe("managed service update handoff single-flight", () => {
       },
     });
     const { start, claim } = await mockHandoffFixture();
-    const root = await fs.realpath(tempRoots.make("aurotrone-system-scope-"));
+    const root = await fs.realpath(tempRoots.make("max-system-scope-"));
     const access = fs.access.bind(fs);
     const permission = vi.spyOn(fs, "access").mockImplementation(async (file, mode) => {
       if (String(file) === root && mode === (fs.constants.W_OK | fs.constants.X_OK)) {
@@ -349,11 +349,11 @@ describe("managed service update handoff single-flight", () => {
         root,
         handoffId: "system-handoff",
         supervisor: "systemd",
-        env: { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service" },
+        env: { MAX_SYSTEMD_UNIT: "max-gateway.service" },
       }),
     ).rejects.toMatchObject({
       reason: "managed-service-handoff-failed",
-      message: expect.stringContaining("sudo systemctl restart aurotrone-gateway.service"),
+      message: expect.stringContaining("sudo systemctl restart max-gateway.service"),
     });
     expect(spawnMock).not.toHaveBeenCalled();
     expect(
@@ -369,7 +369,7 @@ describe("managed service update handoff single-flight", () => {
       start({
         root,
         supervisor: "systemd",
-        env: { AUROTRONE_STATE_DIR: root },
+        env: { MAX_STATE_DIR: root },
       }),
     ).resolves.toMatchObject({ status: "started" });
     expect(spawnMock).toHaveBeenCalledOnce();
@@ -449,7 +449,7 @@ describe("managed service update handoff single-flight", () => {
     ["no longer exposes its process start identity", "unknown"],
   ])("rejects a helper claim when its operating-system process %s", async (_label, failure) => {
     const { start, claim, transfer, cancel } = await realHandoffFixture(
-      "aurotrone-helper-process-identity-",
+      "max-helper-process-identity-",
     );
     const processIdentity = await import("../shared/pid-alive.js");
     try {
@@ -478,7 +478,7 @@ describe("managed service update handoff single-flight", () => {
 
   it("reclaims only its exact dead detached helper before reopening the install root", async () => {
     const { root, start, cancel, readRow, execute } = await realHandoffFixture(
-      "aurotrone-dead-handoff-owner-",
+      "max-dead-handoff-owner-",
     );
     const processIdentity = await import("../shared/pid-alive.js");
     const { getFileLockProcessStartTime } = processIdentity;
@@ -599,7 +599,7 @@ describe("managed service update handoff single-flight", () => {
   });
 
   it("admits another update after a transferred no-op leaves the Gateway serving", async () => {
-    const { root, parent, start, transfer } = await realHandoffFixture("aurotrone-handoff-noop-");
+    const { root, parent, start, transfer } = await realHandoffFixture("max-handoff-noop-");
     const updaterPath = path.join(root, "updater.cjs");
     await fs.writeFile(
       updaterPath,
@@ -621,7 +621,7 @@ describe("managed service update handoff single-flight", () => {
 
   it("waits for the exact helper to release its lease after an immediate control-pipe EPIPE", async () => {
     const { root, start, cancel, park, readRow } = await realHandoffFixture(
-      "aurotrone-handoff-control-epipe-",
+      "max-handoff-control-epipe-",
     );
     const identity = requireOwner(await start());
     const helper = realChild();
@@ -680,7 +680,7 @@ describe("managed service update handoff single-flight", () => {
   });
 
   it("joins canonical aliases while distinct install roots remain independent", async () => {
-    const tempDir = tempRoots.make("aurotrone-handoff-root-");
+    const tempDir = tempRoots.make("max-handoff-root-");
     const root = path.join(tempDir, "install");
     const alias = path.join(tempDir, "install-alias");
     const otherRoot = path.join(tempDir, "other");
@@ -729,7 +729,7 @@ describe("managed service update handoff single-flight", () => {
       claim,
       readRow,
       execute,
-    } = await realHandoffFixture("aurotrone-cancel-owner-");
+    } = await realHandoffFixture("max-cancel-owner-");
     const { getFileLockProcessStartTime } = await import("../shared/pid-alive.js");
     const replacementStartIdentity = getFileLockProcessStartTime(process.pid);
     if (replacementStartIdentity === null) {

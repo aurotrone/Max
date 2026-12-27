@@ -28,7 +28,7 @@ describe("session target connection errors", () => {
     const rendered = formatCliFailureLines({
       title: "attach",
       error,
-      argv: ["node", "aurotrone", "attach"],
+      argv: ["node", "max", "attach"],
       env: {},
     }).join("\n");
     expect(rendered).toContain("gateway.remote.edgeAuth");

@@ -10,21 +10,21 @@ import { formatCliFailureLines } from "../cli/failure-output.js";
 import { quoteCliArg, quotePowerShellArg } from "../cli/quote-cli-arg.js";
 import { maybeStopManagedServiceBeforeMutableUpdate } from "../cli/update-cli/update-command-service-maintenance.js";
 import { mockSystemAccountHome } from "../daemon/service.test-helpers.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
-import * as tmpRoot from "../infra/tmp-aurotrone-dir.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
+import * as tmpRoot from "../infra/tmp-max-dir.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "../infra/update-managed-service-handoff-lease.js";
 import { createUpdateRun, recordUpdateRunStep } from "../infra/update-run-ledger.js";
 import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
 import { readConfiguredParsedLogTail } from "../logging/log-tail.js";
 import { flushLogger, resetLogger, setLoggerOverride } from "../logging/logger.js";
-import type { AurotroneDatabaseSchemaPreflight } from "../state/aurotrone-database-preflight.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { MaxDatabaseSchemaPreflight } from "../state/max-database-preflight.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { deleteTestEnvValue } from "../test-utils/env.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../test-utils/max-test-state.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import { VERSION } from "../version.js";
 import { fixtureGit } from "./doctor-git.test-support.js";
@@ -32,9 +32,9 @@ import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import { guardUpdateDoctorSchemaUpgrade } from "./doctor-update-schema-guard.js";
 import { externalDoctorEnv, pendingSchema } from "./doctor-update.test-support.js";
 
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: vi.fn(),
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRoot: vi.fn(),
 }));
 vi.mock("../cli/update-cli/update-command-service-maintenance.js", async (importOriginal) => ({
   ...(await importOriginal<
@@ -54,7 +54,7 @@ vi.mock("../infra/update-run-reader.js", async (importOriginal) => ({
 const activationReason =
   "The update parent must stop the managed Gateway before Doctor maintenance; Doctor left the service unchanged.";
 const maintenanceSuffix =
-  " Stop the Gateway service and other Aurotrone processes using this state, then run aurotrone doctor --fix from an independent shell.";
+  " Stop the Gateway service and other Max processes using this state, then run max doctor --fix from an independent shell.";
 const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
 const quote = process.platform === "win32" ? quotePowerShellArg : quoteCliArg;
 
@@ -62,7 +62,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(() => {
   const directory = fs.realpathSync(tempDirs.make("doctor-refusal-handoff-"));
   const binding = createManagedHandoffTestBinding(directory);
-  vi.spyOn(tmpRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(directory);
+  vi.spyOn(tmpRoot, "resolvePreferredMaxTmpDir").mockReturnValue(directory);
   vi.stubEnv("NODE_OPTIONS", `${process.env.NODE_OPTIONS ?? ""} ${binding.nodeOption}`.trim());
   binding.assertPath(resolveManagedUpdateLeaseDatabasePath());
   vi.clearAllMocks();
@@ -70,7 +70,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await flushLogger();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   setLoggerOverride(null);
   resetLogger();
   vi.restoreAllMocks();
@@ -90,7 +90,7 @@ type History =
 
 function createCheckout(root: string, history: History) {
   fs.mkdirSync(root, { recursive: true });
-  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
+  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "max" }));
   if (history === "npm") {
     return { previous: "", candidate: "" };
   }
@@ -139,38 +139,38 @@ function createCheckout(root: string, history: History) {
 async function withFixture(
   history: History,
   run: (fixture: {
-    state: AurotroneTestState;
+    state: MaxTestState;
     root: string;
     previous: string;
     candidate: string;
-    schemas: AurotroneDatabaseSchemaPreflight;
+    schemas: MaxDatabaseSchemaPreflight;
   }) => Promise<void>,
   running = true,
 ) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       scenario: "minimal",
       layout: "home",
       env: {
         ...buildUpdateDoctorEnv({ allowGatewayServiceRepair: true, allowGatewayActivation: false }),
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_CONTAINER_HINT: undefined,
-        AUROTRONE_SUPERVISOR_MODE: undefined,
-        AUROTRONE_SERVICE_MARKER: undefined,
-        AUROTRONE_SERVICE_KIND: undefined,
-        AUROTRONE_LAUNCHD_LABEL: undefined,
-        AUROTRONE_SYSTEMD_UNIT: undefined,
-        AUROTRONE_UPDATE_RUN_ID: undefined,
-        AUROTRONE_LOG_LEVEL: "warn",
-        AUROTRONE_DEBUG: undefined,
+        MAX_HOME: undefined,
+        MAX_PROFILE: undefined,
+        MAX_CONTAINER_HINT: undefined,
+        MAX_SUPERVISOR_MODE: undefined,
+        MAX_SERVICE_MARKER: undefined,
+        MAX_SERVICE_KIND: undefined,
+        MAX_LAUNCHD_LABEL: undefined,
+        MAX_SYSTEMD_UNIT: undefined,
+        MAX_UPDATE_RUN_ID: undefined,
+        MAX_LOG_LEVEL: "warn",
+        MAX_DEBUG: undefined,
       },
     },
     async (state) => {
-      deleteTestEnvValue("AUROTRONE_HOME");
+      deleteTestEnvValue("MAX_HOME");
       const root = state.path("checkout");
       const commits = createCheckout(root, history);
-      vi.mocked(resolveAurotronePackageRoot).mockResolvedValue(root);
+      vi.mocked(resolveMaxPackageRoot).mockResolvedValue(root);
       vi.mocked(maybeStopManagedServiceBeforeMutableUpdate).mockResolvedValue({
         stopped: false,
         inspected: true,
@@ -190,7 +190,7 @@ async function withFixture(
         trigger: "cli",
         before: { version: "2026.9.2" },
       });
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       await flushLogger();
       setLoggerOverride({
         level: "warn",
@@ -227,7 +227,7 @@ function maintenanceRefusal(root: string) {
   );
 }
 
-function schemaRefusal(schemas: AurotroneDatabaseSchemaPreflight) {
+function schemaRefusal(schemas: MaxDatabaseSchemaPreflight) {
   return refusalError(guardUpdateDoctorSchemaUpgrade({ schemas, runtime }));
 }
 
@@ -261,12 +261,12 @@ it.each([true, false])(
       async ({ root }) => {
         mockProcessPlatform("darwin");
         const error = await maintenanceRefusal(root);
-        expect(error.message).toContain("aurotrone gateway stop");
-        expect(error.message).toContain("aurotrone update repair");
+        expect(error.message).toContain("max gateway stop");
+        expect(error.message).toContain("max update repair");
         expect(error.message).toContain("If the stop command already returned successfully");
         expect(error.message).toContain("managed-service shutdown did not complete");
         expect(error.message).toContain(
-          `launchctl bootout gui/${process.getuid?.() ?? 501}/ai.aurotrone.gateway`,
+          `launchctl bootout gui/${process.getuid?.() ?? 501}/ai.max.gateway`,
         );
         expect(maybeStopManagedServiceBeforeMutableUpdate).toHaveBeenCalledExactlyOnceWith(
           expect.objectContaining({ phase: "inspect" }),
@@ -283,7 +283,7 @@ it.each([
   ["detached", "maintenance"],
 ] as const)("records %s recovery after %s refusal", async (history, kind) => {
   await withFixture(history, async ({ root, previous, state, schemas }) => {
-    const databasePath = resolveAurotroneStateSqlitePath(state.env);
+    const databasePath = resolveMaxStateSqlitePath(state.env);
     const before = fs.readFileSync(databasePath);
     const error = await (kind === "schema" ? schemaRefusal(schemas) : maintenanceRefusal(root));
     const output =
@@ -291,14 +291,14 @@ it.each([
         ? formatCliFailureLines({
             title: "CLI failed",
             error,
-            argv: ["node", "aurotrone", "doctor", "--non-interactive", "--fix"],
+            argv: ["node", "max", "doctor", "--non-interactive", "--fix"],
             env: process.env,
           }).join("\n")
         : error.message;
     const message = output.trimEnd().split("\n").slice(-10).join("\n");
     if (kind === "schema") {
       const reason =
-        "[aurotrone] Reason: Doctor refused update-time schema repair driven by Aurotrone 2026.9.2:";
+        "[max] Reason: Doctor refused update-time schema repair driven by Max 2026.9.2:";
       expect(message).toContain(reason);
       expect(message.indexOf(reason)).toBeLessThan(
         message.indexOf("The previous source is intact in Git."),
@@ -324,11 +324,11 @@ it.each([
 it("retains npm schema recovery and omits direct Doctor recovery for an update child", async () => {
   await withFixture("npm", async ({ root, schemas, state }) => {
     const expectedSchema =
-      "Doctor refused update-time schema repair driven by Aurotrone 2026.9.2: this updater reopens the ledger with old code after migration, and version publication could not be deferred safely.\n" +
+      "Doctor refused update-time schema repair driven by Max 2026.9.2: this updater reopens the ledger with old code after migration, and version publication could not be deferred safely.\n" +
       `agent database ${state.path("agent.sqlite")}: on-disk schema 1, this build's schema 2. ` +
       "The blocked schema change was not applied.\nLet the updater restore the previous package and exit. Then use an independent shell with the original service account, package prefix, profile, and state/config overrides.\n" +
-      `Manual update: aurotrone gateway stop && npm install -g aurotrone@${VERSION} --allow-scripts=aurotrone && aurotrone doctor --fix && aurotrone gateway start.\n` +
-      `Use the package manager that owns this install (pnpm: pnpm add -g --allow-build=aurotrone aurotrone@${VERSION}; Bun: bun add -g --trust aurotrone@${VERSION}). On npm 11.15 and earlier, omit --allow-scripts=aurotrone.`;
+      `Manual update: max gateway stop && npm install -g max@${VERSION} --allow-scripts=max && max doctor --fix && max gateway start.\n` +
+      `Use the package manager that owns this install (pnpm: pnpm add -g --allow-build=max max@${VERSION}; Bun: bun add -g --trust max@${VERSION}). On npm 11.15 and earlier, omit --allow-scripts=max.`;
     expect((await schemaRefusal(schemas)).message).toBe(expectedSchema);
     const maintenanceError = await maintenanceRefusal(root);
     expect(maintenanceError.message).toContain(
@@ -341,7 +341,7 @@ it("retains npm schema recovery and omits direct Doctor recovery for an update c
 
 it("keeps non-driver schema admission and maintenance refusal unchanged", async () => {
   await withFixture("detached", async ({ root, schemas }) => {
-    deleteTestEnvValue("AUROTRONE_UPDATE_IN_PROGRESS");
+    deleteTestEnvValue("MAX_UPDATE_IN_PROGRESS");
     await expect(guardUpdateDoctorSchemaUpgrade({ schemas, runtime })).resolves.toBeUndefined();
     vi.mocked(maybeStopManagedServiceBeforeMutableUpdate).mockResolvedValue({
       stopped: false,
@@ -376,7 +376,7 @@ it("preserves Git recovery instead of accepting its package-style early markers"
   await withFixture("detached", async ({ root, previous, schemas }) => {
     Object.assign(process.env, externalDoctorEnv());
     recordUpdateRunStep("3752a66b-275f-4fe0-b43b-1c9a7e6fe7ca", {
-      step: "aurotrone doctor",
+      step: "max doctor",
       status: "in_progress",
     });
     const error = await schemaRefusal(schemas);

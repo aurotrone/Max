@@ -9,7 +9,7 @@ import { SessionRowProjectionBinding } from "../src/gateway/session-row-projecti
 import { createSessionRowCapabilityReader } from "../src/gateway/session-row-projection-identities.js";
 import { withPluginRuntimeGatewayContextResolver } from "../src/plugins/runtime/gateway-request-scope.js";
 import { beginAgentDeletionJournal } from "../src/test-utils/agent-deletion-journal.js";
-import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../src/test-utils/max-test-state.js";
 
 const harness = {
   id: "codex",
@@ -26,7 +26,7 @@ it.each(["before preparation", "during tool construction"])(
   async (deletionTiming) => {
     const { buildDynamicToolsForTest, createParams, createRuntimeDynamicTool } =
       await loadCodexDynamicToolBuildTestFixture();
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const sessionKey = "agent:main:dashboard:harness-search";
       const entry: SessionEntry = {
         sessionId: "harness-search",

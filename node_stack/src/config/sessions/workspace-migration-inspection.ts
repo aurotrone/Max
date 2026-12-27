@@ -12,17 +12,17 @@ import {
   readJsonPredicateScalar,
   scanJsonObjectFields,
 } from "../../state/json-predicate-fields.js";
-import type { ExistingAgentSchemaMeta } from "../../state/aurotrone-agent-db-metadata.js";
+import type { ExistingAgentSchemaMeta } from "../../state/max-agent-db-metadata.js";
 import {
   assertCurrentAgentSchemaMetadata,
   assertSupportedAgentSchemaVersion,
   readExistingAgentSchemaMeta,
-} from "../../state/aurotrone-agent-db-schema-read.js";
+} from "../../state/max-agent-db-schema-read.js";
 import {
-  isIncognitoAurotroneAgentSqlitePath,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.paths.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+  isIncognitoMaxAgentSqlitePath,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.paths.js";
+import type { MaxConfig } from "../types.max.js";
 import { resolveSqliteScope } from "./session-accessor.sqlite-read-scope.js";
 import { toDatabaseOptions } from "./session-accessor.sqlite-scope-helpers.js";
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
@@ -31,7 +31,7 @@ export type WorkspaceMigrationSessionScope = {
   storePath: string;
   agentId: string;
   env: NodeJS.ProcessEnv;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 };
 
 export async function inspectWorkspaceMigrationSessions(
@@ -45,9 +45,9 @@ export async function inspectWorkspaceMigrationSessions(
   const owner = toDatabaseOptions(
     resolveSqliteScope({ ...scope, sessionKey: "" }, undefined, target),
   );
-  const pathname = resolveAurotroneAgentSqlitePath(owner);
+  const pathname = resolveMaxAgentSqlitePath(owner);
   if (
-    isIncognitoAurotroneAgentSqlitePath(pathname, owner) ||
+    isIncognitoMaxAgentSqlitePath(pathname, owner) ||
     !fs.statSync(pathname, { throwIfNoEntry: false })?.size
   ) {
     return [];

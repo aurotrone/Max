@@ -32,7 +32,7 @@ import {
 } from "../../src/infra/runtime-worker-url.js";
 import { toolingProbeRuntimeEntrypoints } from "./tooling-probe-runtime.test-support.mts";
 
-beforeEach(() => vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME", undefined));
+beforeEach(() => vi.stubEnv("MAX_CI_TEST_RUNTIME", undefined));
 afterEach(() => vi.unstubAllEnvs());
 
 function uiLog(files: Record<string, number>) {
@@ -94,7 +94,7 @@ function selectedCompactFixture(
   parentShardName = "dispatch-fixture",
 ) {
   const configs = ["test/vitest/vitest.gateway-server.config.ts"];
-  const env = { AUROTRONE_VITEST_MAX_WORKERS: "2" };
+  const env = { MAX_VITEST_MAX_WORKERS: "2" };
   const timingKey = splitTimingGeneration({
     configs,
     env,
@@ -104,7 +104,7 @@ function selectedCompactFixture(
   return {
     timingKey,
     text: [
-      `2026-08-27T23:00:00Z AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups([{ shard_name: parentShardName, timing_key: timingKey, configs, env, includePatterns }])}`,
+      `2026-08-27T23:00:00Z MAX_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups([{ shard_name: parentShardName, timing_key: timingKey, configs, env, includePatterns }])}`,
       compactLog(seconds, timingKey),
     ].join("\n"),
   };
@@ -121,7 +121,7 @@ function packedReleaseFixture() {
   const groups = stripes.map((includePatterns, index) => ({
     configs,
     includePatterns,
-    env: { AUROTRONE_VITEST_MAX_WORKERS: "2" },
+    env: { MAX_VITEST_MAX_WORKERS: "2" },
     shard_name: `fixture-${index + 1}`,
     timing_key: timingKeys[index],
   }));
@@ -130,9 +130,9 @@ function packedReleaseFixture() {
   return {
     timingKeys,
     text: [
-      line(0, `AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups(groups)}`),
-      line(0, "AUROTRONE_VITEST_MAX_WORKERS: 3"),
-      line(0, "AUROTRONE_CI_TEST_RUNTIME_POLICY: dual-all"),
+      line(0, `MAX_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups(groups)}`),
+      line(0, "MAX_VITEST_MAX_WORKERS: 3"),
+      line(0, "MAX_CI_TEST_RUNTIME_POLICY: dual-all"),
       line(
         0,
         "[shard:resources] logicalCpuCount=4 totalMemoryBytes=7516192768 requested plans=1 admitted plans=1",
@@ -173,7 +173,7 @@ const compactBaseline = (
 
 function boatLog(text: string, workers = 2): string {
   return [
-    `2026-08-27T23:00:00Z AUROTRONE_VITEST_MAX_WORKERS: ${workers}`,
+    `2026-08-27T23:00:00Z MAX_VITEST_MAX_WORKERS: ${workers}`,
     `2026-08-27T23:00:00Z [shard:resources] logicalCpuCount=16 totalMemoryBytes=${31 * 1024 ** 3} requested plans=1 admitted plans=1`,
     text,
   ].join("\n");
@@ -220,7 +220,7 @@ function samplerToolingLog(seconds: number) {
   const shard = "core-tooling-1-hosted-1";
   const [begin, end] = compactLog(seconds + 1, shard).split("\n");
   return [
-    `2026-08-27T23:00:00Z AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups([{ shard_name: shard, configs: ["test/vitest/vitest.tooling.config.ts"], includePatterns: [toolingFile] }])}`,
+    `2026-08-27T23:00:00Z MAX_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups([{ shard_name: shard, configs: ["test/vitest/vitest.tooling.config.ts"], includePatterns: [toolingFile] }])}`,
     begin,
     `2026-08-27T23:00:01Z [shard:${shard}] ✓ tooling ${toolingFile} (1 test) ${seconds * 1000}ms`,
     `2026-08-27T23:00:01Z [shard:${shard}] Duration ${seconds + 1}s`,
@@ -234,10 +234,10 @@ function samplerDirectLog(seconds: number) {
   const line = (second: number, body: string) =>
     `${new Date(Date.parse("2026-08-27T23:00:00Z") + second * 1000).toISOString()} ${body}`;
   return [
-    line(0, `AUROTRONE_NODE_TEST_TARGETS_JSON: ${JSON.stringify([target])}`),
+    line(0, `MAX_NODE_TEST_TARGETS_JSON: ${JSON.stringify([target])}`),
     line(
       0,
-      `AUROTRONE_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64: ${encodeNodeTestGroups([{ target, configs: [config], volume: {} }])}`,
+      `MAX_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64: ${encodeNodeTestGroups([{ target, configs: [config], volume: {} }])}`,
     ),
     line(0, `[shard:${target}] begin`),
     line(1, `[shard:${target}] [test] starting ${config}`),
@@ -280,7 +280,7 @@ type SamplerFixture = {
 };
 
 function createSamplerFixture(fixture: SamplerFixture) {
-  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "aurotrone-ci-refit-")));
+  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "max-ci-refit-")));
   const fakeGh = path.join(directory, "gh");
   const output = path.join(directory, "timings.json");
   const capturePath = path.join(directory, "capture.json");
@@ -340,7 +340,7 @@ if (args[1] === "--help") {
   const tooling = ci && endpoint.searchParams.get("event") === "pull_request";
   const packedRelease = ci && endpoint.searchParams.get("event") === "workflow_dispatch";
   const main = ci && !tooling && !packedRelease;
-  const rows = tooling ? fixture.toolingRuns || [] : packedRelease ? fixture.packedReleaseRuns || [] : main ? endpoint.searchParams.get("event") === "push" ? fixture.pushRuns || [] : fixture.runs : endpoint.pathname.includes("/aurotrone-release-checks.yml/") ? fixture.releaseRuns || [] : [];
+  const rows = tooling ? fixture.toolingRuns || [] : packedRelease ? fixture.packedReleaseRuns || [] : main ? endpoint.searchParams.get("event") === "push" ? fixture.pushRuns || [] : fixture.runs : endpoint.pathname.includes("/max-release-checks.yml/") ? fixture.releaseRuns || [] : [];
   const selected = main && fixture.runPages ? fixture.runPages[page - 1] || [] : slice(rows);
   const suppliedPage = fixture.workflowPages?.[endpoint.pathname.split("/").at(-2)]?.[page - 1];
   console.log(JSON.stringify(args.at(-1).startsWith("[.workflow_runs") ? selected : suppliedPage ?? {total_count: rows.length, workflow_runs: selected}));
@@ -449,7 +449,7 @@ if (args[1] === "--help") {
           timeout: 30_000,
           env: {
             ...process.env,
-            AUROTRONE_GH_BIN: mode === "replay" ? path.join(directory, "missing-gh") : fakeGh,
+            MAX_GH_BIN: mode === "replay" ? path.join(directory, "missing-gh") : fakeGh,
             GH_TOKEN: "fixture-token",
           },
         },
@@ -476,7 +476,7 @@ describe("CI test timing refit", () => {
       const key = "measured-group";
       const [begin, end] = compactLog(elapsed, key).split("\n");
       const text = [
-        `2026-08-27T23:00:00Z AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups([{ shard_name: key, configs: ["test/vitest/vitest.infra.config.ts"] }])}`,
+        `2026-08-27T23:00:00Z MAX_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups([{ shard_name: key, configs: ["test/vitest/vitest.infra.config.ts"] }])}`,
         `2026-08-27T23:00:00Z [shard:${key}] [test] passed 1 Vitest shard in 999s`,
         begin,
         ...(repeat ? [begin] : []),
@@ -500,9 +500,9 @@ describe("CI test timing refit", () => {
       const configs = ["test/vitest/vitest.auto-reply.config.ts"];
       const includePatterns = ["src/auto-reply/reply/agent-runner.test.ts"];
       const text = [
-        "2026-08-27T23:00:00Z AUROTRONE_CI_TEST_RUNTIME_POLICY: bun-all",
-        "2026-08-27T23:00:00Z AUROTRONE_VITEST_MAX_WORKERS: 2",
-        `2026-08-27T23:00:00Z AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups([{ shard_name: shard, timing_key: key, configs, includePatterns }])}`,
+        "2026-08-27T23:00:00Z MAX_CI_TEST_RUNTIME_POLICY: bun-all",
+        "2026-08-27T23:00:00Z MAX_VITEST_MAX_WORKERS: 2",
+        `2026-08-27T23:00:00Z MAX_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups([{ shard_name: shard, timing_key: key, configs, includePatterns }])}`,
         `2026-08-27T23:00:00.000Z [shard:bun:${key}] begin`,
         ...(runtimeBuild
           ? [
@@ -526,8 +526,8 @@ describe("CI test timing refit", () => {
                 configs,
                 includePatterns,
                 env: {
-                  AUROTRONE_CI_TEST_RUNTIME_POLICY: "bun-all",
-                  AUROTRONE_VITEST_MAX_WORKERS: "2",
+                  MAX_CI_TEST_RUNTIME_POLICY: "bun-all",
+                  MAX_VITEST_MAX_WORKERS: "2",
                 },
                 pretestBuildMode: "runtime",
                 seconds: 69,
@@ -1156,8 +1156,8 @@ describe("CI timing sampler provenance", () => {
     const { timingKey } = selectedCompactFixture(30);
     const log = (runtime: "node" | "bun") =>
       [
-        "2026-08-27T23:00:00Z AUROTRONE_CI_TEST_RUNTIME_POLICY: dual-all",
-        "2026-08-27T23:00:00Z AUROTRONE_CI_TEST_RUNTIME: " + runtime,
+        "2026-08-27T23:00:00Z MAX_CI_TEST_RUNTIME_POLICY: dual-all",
+        "2026-08-27T23:00:00Z MAX_CI_TEST_RUNTIME: " + runtime,
         selectedCompactFixture(runtime === "node" ? 30 : 40).text.replaceAll(
           `[shard:${timingKey}]`,
           `[shard:${runtime === "bun" ? "bun:" : ""}${timingKey}]`,
@@ -1666,7 +1666,7 @@ describe("CI timing sampler provenance", () => {
   });
 
   it("refits unchanged UI neighbors without fetching historical blobs for moved tests", () => {
-    const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "aurotrone-refit-history-")));
+    const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "max-refit-history-")));
     onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
     const origin = path.join(directory, "origin");
     const checkout = path.join(directory, "checkout");
@@ -1841,15 +1841,15 @@ describe("CI timing sampler provenance", () => {
         releaseRuns: release ? samplerRuns([10, 11], { event: "workflow_dispatch" }) : [],
       });
       reject(fixture, "newly eligible compact measurement", false);
-      expect(fixture.requestUrls().some((url) => url.includes("/workflows/aurotrone-"))).toBe(false);
+      expect(fixture.requestUrls().some((url) => url.includes("/workflows/max-"))).toBe(false);
     },
   );
 
   it("samples exact split extension job names across retry attempts", async () => {
     const log = (runtime: string) =>
       [
-        "2026-08-27T23:00:00Z AUROTRONE_CI_TEST_RUNTIME_POLICY: dual-all",
-        "2026-08-27T23:00:00Z AUROTRONE_CI_TEST_RUNTIME: " + runtime,
+        "2026-08-27T23:00:00Z MAX_CI_TEST_RUNTIME_POLICY: dual-all",
+        "2026-08-27T23:00:00Z MAX_CI_TEST_RUNTIME: " + runtime,
         compactLog(40, (runtime === "bun" ? "bun:" : "") + "split-extension"),
       ].join("\n");
     const fixture = createSamplerFixture({
@@ -1990,7 +1990,7 @@ describe("CI timing sampler provenance", () => {
     const fixture = makeFixture({
       releaseRuns: releases,
       workflowPages: {
-        "aurotrone-release-checks.yml": [
+        "max-release-checks.yml": [
           { total_count: 2, workflow_runs: [releases[0]!] },
           { total_count: 3, workflow_runs: releases },
           { total_count: 3, workflow_runs: [] },
@@ -2008,7 +2008,7 @@ describe("CI timing sampler provenance", () => {
     expect((await fixture.readCapture()).runs.map((run) => run.id)).toEqual([1, 2]);
     const requests = fixture.requestUrls();
     const pages = requests
-      .filter((url) => url.includes("/aurotrone-release-checks.yml/runs?"))
+      .filter((url) => url.includes("/max-release-checks.yml/runs?"))
       .map((url) => new URL(url, "https://api.github.com").searchParams);
     expect(pages.map((params) => params.get("page"))).toEqual(["1", "2"]);
     expect(pages.map((params) => params.get("per_page"))).toEqual(["100", "100"]);
@@ -2019,7 +2019,7 @@ describe("CI timing sampler provenance", () => {
     const release = samplerRun(3, { event: "workflow_dispatch" });
     const fixture = makeFixture({
       workflowPages: {
-        "aurotrone-release-checks.yml": [
+        "max-release-checks.yml": [
           { total_count: 3, workflow_runs: [release] },
           { total_count: 4, workflow_runs: [] },
         ],
@@ -2111,8 +2111,8 @@ describe("committed CI timing loader", () => {
 
   async function readTimings(contents: string) {
     vi.resetModules();
-    vi.stubEnv("AUROTRONE_CI_TEST_TIMINGS", undefined);
-    vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME_POLICY", undefined);
+    vi.stubEnv("MAX_CI_TEST_TIMINGS", undefined);
+    vi.stubEnv("MAX_CI_TEST_RUNTIME_POLICY", undefined);
     mockTimingFile(contents);
     const loader = await import("../../scripts/lib/ci-test-timings.mts");
     return { loader };
@@ -2140,9 +2140,9 @@ describe("committed CI timing loader", () => {
     };
     const { loader } = await readTimings(JSON.stringify(data));
     expectLoaded(loader, data);
-    vi.stubEnv("AUROTRONE_CI_TEST_TIMINGS", "0");
+    vi.stubEnv("MAX_CI_TEST_TIMINGS", "0");
     expectLoaded(loader, emptyTimings);
-    vi.stubEnv("AUROTRONE_CI_TEST_TIMINGS", undefined);
+    vi.stubEnv("MAX_CI_TEST_TIMINGS", undefined);
     expect(loader.readCompactGroupTimings("github")).toEqual({ group: 181 });
   });
   it("prefers matching runtime weights and retains historical estimates for unmeasured keys", async () => {
@@ -2168,13 +2168,13 @@ describe("committed CI timing loader", () => {
       }),
     );
     expect(loader.readCompactGroupTimings("blacksmith")).toEqual({ group: 100, unmeasured: 150 });
-    vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME_POLICY", "bun-all");
+    vi.stubEnv("MAX_CI_TEST_RUNTIME_POLICY", "bun-all");
     expect(loader.readCompactGroupTimings("blacksmith")).toEqual({ group: 60, unmeasured: 150 });
     expect(loader.readToolingFileTimings("blacksmith")).toEqual({ "file.test.ts": 30 });
-    vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME_POLICY", "dual-all");
+    vi.stubEnv("MAX_CI_TEST_RUNTIME_POLICY", "dual-all");
     expect(loader.readCompactGroupTimings("blacksmith")).toEqual({ group: 170, unmeasured: 150 });
     expect(loader.readToolingFileTimings("blacksmith")).toEqual({ "file.test.ts": 50 });
-    vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME_POLICY", "node");
+    vi.stubEnv("MAX_CI_TEST_RUNTIME_POLICY", "node");
     expect(loader.readCompactGroupTimings("blacksmith")).toEqual({ group: 100, unmeasured: 150 });
   });
 });

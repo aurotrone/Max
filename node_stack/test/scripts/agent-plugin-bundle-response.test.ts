@@ -84,7 +84,7 @@ describe("Agent Plugins bundle mock response", () => {
       { tool: { name: "tool_search", args: { query: target.name, limit: 1 } } },
     ],
     [
-      "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nCurrent fixture context\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+      "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nCurrent fixture context\n<<<END_MAX_INTERNAL_CONTEXT>>>",
       { text: "AGENT_BUNDLE_MCP_OK" },
     ],
   ])("scopes receipts to the current user turn (%s)", (content, expected) => {
@@ -96,7 +96,7 @@ describe("Agent Plugins bundle mock response", () => {
   it.each<[string, number, Partial<Round>]>([
     ["wrong search query", 0, { args: { query: "other", limit: 1 } }],
     ["ambiguous candidates", 0, { value: [target, { ...target, id: "other" }] }],
-    ["wrong candidate source", 0, { value: [{ ...target, source: "aurotrone" }] }],
+    ["wrong candidate source", 0, { value: [{ ...target, source: "max" }] }],
     ["wrong describe selector", 1, { args: { id: "other" } }],
     ["wrong described target", 1, { value: { ...described(), id: "other" } }],
     ["wrong call selector", 2, { args: { id: "other", args: {} } }],

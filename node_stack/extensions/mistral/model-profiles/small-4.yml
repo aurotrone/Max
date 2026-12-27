@@ -1,12 +1,12 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: mistral-small-4
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/5a16568e387e086ecf2d2027287202849d858d0e/extensions/mistral/aurotrone.plugin.json#L196-L248
+    - uri: https://github.com/max/Max/blob/5a16568e387e086ecf2d2027287202849d858d0e/extensions/mistral/max.plugin.json#L196-L248
       revision: 5a16568e387e086ecf2d2027287202849d858d0e
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [mistral]
   runtimes: [embedded]

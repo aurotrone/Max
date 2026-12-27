@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { theme } from "../../packages/terminal-core/src/theme.js";
 import {
@@ -8,16 +8,16 @@ import {
 import { hasConfiguredUnavailableCredentialStatus } from "../channels/account-snapshot-fields.js";
 import { buildChannelAccountNotes, formatChannelAllowFrom } from "../channels/account-summary.js";
 import { formatChannelStatusState } from "../channels/plugins/status-state.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { DEFAULT_ACCOUNT_ID } from "../routing/session-key.js";
 import { formatTimeAgo } from "./format-time/format-relative.ts";
 
 export async function buildChannelSummary(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options?: {
     colorize?: boolean;
     includeAllowFrom?: boolean;
-    sourceConfig?: AurotroneConfig;
+    sourceConfig?: MaxConfig;
   },
 ): Promise<string[]> {
   const lines: string[] = [];

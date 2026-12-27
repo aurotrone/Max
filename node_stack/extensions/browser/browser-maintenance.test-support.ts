@@ -1,8 +1,8 @@
-import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import type { AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { createPluginStateKeyedStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import type { MaxTestState } from "max/plugin-sdk/test-state";
 
-export async function setupMaintenance(state: AurotroneTestState, cdpUrl: string) {
+export async function setupMaintenance(state: MaxTestState, cdpUrl: string) {
   const remote = { driver: "existing-session" as const, cdpUrl };
   const config = { browser: { profiles: { remote } } };
   await state.writeConfig(config);

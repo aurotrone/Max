@@ -1,7 +1,7 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { normalizeMessageChannel } from "../utils/message-channel-core.js";
 import {
   parseToolsBySenderTypedKey,
@@ -104,7 +104,7 @@ function resolveCompiledToolsBySenderPolicy(
     }
     const typed = parseToolsBySenderTypedKey(trimmed);
     if (!typed) {
-      throw new Error('Untyped toolsBySender keys are retired. Run "aurotrone doctor --fix".');
+      throw new Error('Untyped toolsBySender keys are retired. Run "max doctor --fix".');
     }
     const key = normalizeTypedSenderKey(typed.value, typed.type);
     const bucket = buckets[typed.type];

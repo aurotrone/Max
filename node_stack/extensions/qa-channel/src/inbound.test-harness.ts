@@ -1,5 +1,5 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { onTestFinished, vi } from "vitest";
 import { setQaChannelRuntime } from "../api.js";
 import { handleQaInbound } from "./inbound.js";
@@ -20,8 +20,8 @@ export function createQaInboundParams(
       enabled: true,
       configured: true,
       baseUrl: "http://127.0.0.1:43123",
-      botUserId: "aurotrone",
-      botDisplayName: "Aurotrone QA",
+      botUserId: "max",
+      botDisplayName: "Max QA",
       pollTimeoutMs: 250,
       config: {
         allowFrom: ["*"],

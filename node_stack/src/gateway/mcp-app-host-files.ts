@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { stat, watch } from "node:fs";
 import path from "node:path";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   getMcpAppViewLease,
   type McpAppHostFile,
@@ -147,7 +147,7 @@ export async function prepareMcpAppHostFile(
       throw new Error("File is missing, unsafe, or too large");
     }
     const file = {
-      resourceUri: "aurotrone-file://" + randomUUID(),
+      resourceUri: "max-file://" + randomUUID(),
       name: path.basename(result.canonicalPath),
       rootDir,
       path: result.canonicalPath,

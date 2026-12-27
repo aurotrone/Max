@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import {
   resolveTelegramGroupRequireMention,
@@ -23,7 +23,7 @@ describe("resolveTelegramGroupRequireMention", () => {
         },
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 
   it("reads groups from a mixed-case account key", () => {
     expect(resolveTelegramGroupRequireMention({ cfg, groupId: "-100123", accountId: "work" })).toBe(
@@ -56,7 +56,7 @@ it.each([
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     expect(resolveTelegramToken(cfg, { accountId }).token).toBe("first");
     expect(resolveTelegramGroupToolPolicy({ cfg, accountId, groupId: "-1001" })).toEqual({
       deny: ["exec"],

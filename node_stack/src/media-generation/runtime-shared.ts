@@ -1,6 +1,6 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { clampTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { clampTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   buildCapabilityProviderDefaultRefs,
   resolveCapabilityModelRefForProviders,
@@ -28,7 +28,7 @@ import {
   resolveAgentModelPrimaryValue,
 } from "../config/model-input.js";
 import type { AgentModelConfig } from "../config/types.agents-shared.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { formatErrorMessage, toErrorObject } from "../infra/errors.js";
 import {
   isProviderApiKeyConfigured,
@@ -69,7 +69,7 @@ function isProviderHttpAuthError(error: unknown): boolean {
 async function enrichAuthFailureError(params: {
   error: unknown;
   provider: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir?: string;
   authStore?: AuthProfileStore;
   observedAuth?: ObservedProviderAuthResolution;
@@ -139,14 +139,14 @@ type PreparedMediaGenerationCandidate<TResult> =
 
 export async function runMediaGenerationCandidates<TProvider extends object, TResult>(params: {
   request: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentDir?: string;
     authStore?: AuthProfileStore;
     modelOverride?: string;
     autoProviderFallback?: boolean;
   };
   capability: "image" | "music" | "video";
-  listProviders: (cfg?: AurotroneConfig) => CapabilityProviderCandidate[];
+  listProviders: (cfg?: MaxConfig) => CapabilityProviderCandidate[];
   getProviderEnvVars?: typeof getProviderEnvVarsCore;
   getProvider: (providerId: string) => TProvider | undefined;
   prepareCandidate: (
@@ -270,14 +270,14 @@ export function resolveMediaProviderRequestTimeoutMs(params: {
 
 type CapabilityProviderCandidate = CapabilityModelProviderCandidate & {
   /** @deprecated Implement isConfiguredAsync so credential reads use the worker. Final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
-  isConfigured?: (ctx: { cfg?: AurotroneConfig; agentDir?: string }) => boolean;
-  isConfiguredAsync?: (ctx: { cfg?: AurotroneConfig; agentDir?: string }) => Promise<boolean>;
+  isConfigured?: (ctx: { cfg?: MaxConfig; agentDir?: string }) => boolean;
+  isConfiguredAsync?: (ctx: { cfg?: MaxConfig; agentDir?: string }) => Promise<boolean>;
 };
 
 type CapabilityFallbackParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir?: string;
-  listProviders: (cfg?: AurotroneConfig) => CapabilityProviderCandidate[];
+  listProviders: (cfg?: MaxConfig) => CapabilityProviderCandidate[];
 };
 
 function buildAutoCapabilityFallbackRefs(
@@ -295,12 +295,12 @@ function buildAutoCapabilityFallbackRefs(
 }
 
 type CapabilityModelCandidatesParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   modelConfig: AgentModelConfig | undefined;
   modelOverride?: string;
   parseModelRef: (raw: string | undefined) => ParsedProviderModelRef | null;
   agentDir?: string;
-  listProviders?: (cfg?: AurotroneConfig) => CapabilityProviderCandidate[];
+  listProviders?: (cfg?: MaxConfig) => CapabilityProviderCandidate[];
   autoProviderFallback?: boolean;
   capability?: "image" | "music" | "video";
 };

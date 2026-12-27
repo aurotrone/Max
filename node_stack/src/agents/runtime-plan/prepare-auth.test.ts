@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createApiKeyCredential } from "../auth-profiles/credential-fixtures.test-support.js";
 import { createOAuthRefreshFence } from "../auth-profiles/oauth-refresh-marker.js";
@@ -513,7 +513,7 @@ it("defers ambiguous routes to native Codex auth", () => {
     credentialSource: undefined,
     deferredRouteSupport: {
       requestTransportOverrides: "none",
-      runtimePolicy: { compatibleIds: ["aurotrone", "codex"] },
+      runtimePolicy: { compatibleIds: ["max", "codex"] },
     },
   });
   expect(resolveAgentHarnessPreparedAuthSupport({ plan })).toEqual({ source: "harness" });
@@ -543,7 +543,7 @@ it("keeps same-route candidates ahead of interleaved fallbacks", () => {
       secrets: {
         providers: { vault: { source: "file", path: "/tmp/secrets.json", mode: "json" } },
       },
-    } as AurotroneConfig,
+    } as MaxConfig,
     profiles: {
       "openai:invalid": {
         type: "api_key",
@@ -716,7 +716,7 @@ it("preserves explicit environment endpoints", () => {
     ...apiRoute,
     baseUrl: "https://relay.example.test/v1",
     requestTransportOverrides: "none",
-    runtimePolicy: { compatibleIds: ["aurotrone"] },
+    runtimePolicy: { compatibleIds: ["max"] },
   });
 });
 

@@ -43,7 +43,7 @@ export type ViewerAvatarProps = {
 };
 
 export const ViewerAvatar = defineSolidBridge<ViewerAvatarProps>(
-  "aurotrone-viewer-avatar",
+  "max-viewer-avatar",
   (props, host) => {
     host.style.display = "contents";
     const view = useIdentityAvatarView(() => ({
@@ -113,7 +113,7 @@ export type ViewerFacepileProps = {
 const mountedFacepiles = new Map<HTMLElement, ViewerFacepileProps>();
 
 export const ViewerFacepile = defineSolidBridge<ViewerFacepileProps>(
-  "aurotrone-viewer-facepile",
+  "max-viewer-facepile",
   (props, host) => {
     host.style.display = "contents";
     onSettled(() => {
@@ -173,11 +173,11 @@ export const ViewerFacepile = defineSolidBridge<ViewerFacepileProps>(
             )}
           </For>
           <Show when={overflowCount() > 0}>
-            <aurotrone-tooltip prop:content={overflowLabel()}>
+            <max-tooltip prop:content={overflowLabel()}>
               <span class="viewer-avatar viewer-avatar--overflow" aria-label={overflowLabel()}>
                 +{overflowCount()}
               </span>
-            </aurotrone-tooltip>
+            </max-tooltip>
           </Show>
         </span>
       </Show>
@@ -215,7 +215,7 @@ function FacepilePerson(props: {
   const avatar = <ParticipantAvatar user={props.user} markAsViewer={props.markAsViewer} />;
   let profileLink: HTMLAnchorElement | undefined;
   return (
-    <aurotrone-tooltip
+    <max-tooltip
       prop:content={presenceViewerLabel(props.user)}
       prop:descriptionTarget={link() ? () => profileLink ?? null : undefined}
     >
@@ -240,7 +240,7 @@ function FacepilePerson(props: {
           }}
         </Show>
       </span>
-    </aurotrone-tooltip>
+    </max-tooltip>
   );
 }
 
@@ -317,7 +317,7 @@ export function mountedViewerSessionKeys(root: HTMLElement): ReadonlySet<string>
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-viewer-avatar": ViewerAvatarElement;
-    "aurotrone-viewer-facepile": ViewerFacepileElement;
+    "max-viewer-avatar": ViewerAvatarElement;
+    "max-viewer-facepile": ViewerFacepileElement;
   }
 }

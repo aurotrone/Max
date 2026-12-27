@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as gitExec from "../../infra/git-exec.js";
 import * as gitWorker from "../../infra/git-worker.js";
@@ -67,9 +67,9 @@ const oldChunk = () =>
   });
 
 beforeEach(async () => {
-  const root = directories.make("aurotrone-restore-source-");
+  const root = directories.make("max-restore-source-");
   repo = await initialize(root);
-  env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   owner = new ManagedWorktreeService({
     env,
     getConfig: () => ({ worktreeAcceleration: false }),
@@ -226,7 +226,7 @@ it.each(["unacknowledged restore", "live checkout"] as const)(
           args[0] === "update-ref" &&
           args[1] === "-d" &&
           args.length === 3 &&
-          args[2] === `refs/aurotrone/removals/${removed.id}`
+          args[2] === `refs/max/removals/${removed.id}`
         ) {
           throw restoreFailure;
         }

@@ -4,7 +4,7 @@ import * as nodeSqlite from "../../../node-sqlite.mjs";
 import { runDoctorLintCli as runDoctorLintCliEntry } from "../../commands/doctor-lint.js";
 import { parseReleasedDoctorLintReport } from "../../infra/test-fixtures/update-doctor-lint.v2026-9-5.js";
 import { ExitError } from "../../runtime.js";
-import { UpdateSchemaRefusalError } from "../../state/aurotrone-update-schema-refusal.js";
+import { UpdateSchemaRefusalError } from "../../state/max-update-schema-refusal.js";
 import { restoreMocksAndGlobals } from "../../test-utils/mock-cleanup.js";
 import { withCliTty } from "../run-main.bare-root.test-support.js";
 import { expectNoCalls } from "./program.test-helpers.js";
@@ -79,7 +79,7 @@ async function runCli(input: string) {
   const program = new Command();
   registerMaintenanceCommands(program);
   const previousArgv = process.argv;
-  process.argv = [process.execPath, "aurotrone", ...args];
+  process.argv = [process.execPath, "max", ...args];
   try {
     await program.parseAsync(args, { from: "user" });
   } catch (error) {
@@ -152,12 +152,12 @@ describe("registered maintenance commands", () => {
       allowExec: false,
       nonInteractive: false,
     });
-    // Explicit `aurotrone doctor` scans live state: quick by default, full on request.
+    // Explicit `max doctor` scans live state: quick by default, full on request.
     expect(doctorCommand.mock.calls[0]?.[1].integrityCheck).toBe(integrityCheck);
   });
 
   it("leaves an update's post-install Doctor child without a live integrity scope", async () => {
-    vi.stubEnv("AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", "/tmp/result.json");
+    vi.stubEnv("MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", "/tmp/result.json");
     await runCli("doctor --fix --non-interactive --full-integrity-check");
     expect(doctorCommand.mock.calls[0]?.[1].integrityCheck).toBeUndefined();
   });
@@ -253,7 +253,7 @@ describe("registered maintenance commands", () => {
         databases: [],
         updaterVersion: "2026.9.2",
         targetVersion: "2026.9.4",
-        commands: expect.arrayContaining(["aurotrone doctor --fix"]),
+        commands: expect.arrayContaining(["max doctor --fix"]),
       },
     });
     expect(runtime.exit).toHaveBeenCalledWith(2);

@@ -13,7 +13,7 @@ const denial =
   "This connection doesn’t have read access to the scheduler’s status. Ask the person who manages your access to grant it.";
 const failed = "Synthetic scheduler status lookup is unavailable.";
 const job = cronJob("status-recovery", "Synthetic draft reminder");
-const capture = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const capture = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 async function screenshot(page: Page, name: string, target: Locator, additional: Locator[] = []) {
   if (capture) {

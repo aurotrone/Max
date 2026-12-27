@@ -93,7 +93,7 @@ export async function runHostedStopNativeProbe(params: {
               const summary =
                 action === "stop" ? "Scheduled Gateway stop" : "Scheduled Gateway restart";
               assert(lines.includes(summary));
-              assert(lines.includes(`[aurotrone] done: gateway.${action}`));
+              assert(lines.includes(`[max] done: gateway.${action}`));
               const audits = createSqliteAuditRecordStore<SystemAgentAuditEntry>({
                 scope: SYSTEM_AGENT_AUDIT_SCOPE,
                 maxEntries: SYSTEM_AGENT_AUDIT_MAX_ENTRIES,

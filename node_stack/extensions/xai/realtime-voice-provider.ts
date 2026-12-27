@@ -1,9 +1,9 @@
-import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { resolveAgentDir } from "max/plugin-sdk/agent-scope-runtime";
 import {
   isProviderAuthProfileConfigured,
   isProviderAuthProfileConfiguredAsync,
-} from "aurotrone/plugin-sdk/provider-auth";
-import type { RealtimeVoiceProviderPlugin } from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/provider-auth";
+import type { RealtimeVoiceProviderPlugin } from "max/plugin-sdk/realtime-voice";
 import {
   assertXaiRealtimeVoiceRequestSupported,
   createXaiRealtimeVoiceProviderMetadata,

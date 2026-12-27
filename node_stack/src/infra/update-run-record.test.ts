@@ -51,7 +51,7 @@ describe("failed update step summary", () => {
       label: "reason ahead of final outcome",
       input: {
         failureFacts: facts,
-        stderrTail: `[aurotrone] Reason: Doctor failed\n${reasonDetails}\n[aurotrone] Help: aurotrone --help\n${advice}`,
+        stderrTail: `[max] Reason: Doctor failed\n${reasonDetails}\n[max] Help: max --help\n${advice}`,
       },
       expected: reasonDetails.slice(0, 120),
     },
@@ -84,7 +84,7 @@ describe("failed update step summary", () => {
     const summary = summarizeUpdateStepFailure({
       ...step,
       failureFacts: facts,
-      stderrTail: `[aurotrone] Reason: Doctor failed\n${reason}\n[aurotrone] Help: aurotrone --help\n${outcome}`,
+      stderrTail: `[max] Reason: Doctor failed\n${reason}\n[max] Help: max --help\n${outcome}`,
     });
     expect(summary).toMatch(/^Exit code: 1; Connection refused:/u);
     expect(summary).toContain("checks phase timed out:");

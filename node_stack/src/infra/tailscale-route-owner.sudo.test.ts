@@ -19,7 +19,7 @@ afterEach(() => vi.unstubAllEnvs());
 it.runIf(process.platform !== "win32")(
   "stops its sudo-backed foreground process before readiness despite unprivileged EPERM",
   async ({ signal }) => {
-    const directory = tempDirs.make("aurotrone-tailscale-privileged-");
+    const directory = tempDirs.make("max-tailscale-privileged-");
     const fixture = fileURLToPath(
       new URL("../../test/fixtures/tailscale-privileged-fixture.mjs", import.meta.url),
     );
@@ -27,8 +27,8 @@ it.runIf(process.platform !== "win32")(
     vi.stubEnv("PATH", `${directory}${path.delimiter}${process.env.PATH ?? ""}`);
     const socketPath = path.join(directory, "claim.sock");
     const marker = path.join(directory, "stopped");
-    vi.stubEnv("AUROTRONE_TEST_TAILSCALE_FIXTURE_SOCKET", socketPath);
-    vi.stubEnv("AUROTRONE_TEST_TAILSCALE_FIXTURE_MARKER", marker);
+    vi.stubEnv("MAX_TEST_TAILSCALE_FIXTURE_SOCKET", socketPath);
+    vi.stubEnv("MAX_TEST_TAILSCALE_FIXTURE_MARKER", marker);
     const server = createServer();
     server.listen(socketPath);
     await once(server, "listening");

@@ -2,10 +2,10 @@ import { hostname } from "node:os";
 import path from "node:path";
 import * as pidAlive from "../shared/pid-alive.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  withAurotroneStateStartupMigrationCheckpointDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  withMaxStateStartupMigrationCheckpointDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { readGatewayLockProcessNamespace } from "./gateway-lock-payload.js";
 import { acquireGatewayLock } from "./gateway-lock.js";
 import { acquireGatewayOwnerLease, type GatewayOwnerLease } from "./gateway-owner-lease.js";
@@ -31,7 +31,7 @@ function seedOwner(
     machineIdentity?: string | null;
   } = {},
 ) {
-  withAurotroneStateStartupMigrationCheckpointDatabase(
+  withMaxStateStartupMigrationCheckpointDatabase(
     (db) => {
       db.prepare(
         `INSERT INTO state_leases
@@ -69,14 +69,14 @@ function acquireLock(
 
 export function createGatewayOwnerLeaseFixtures(makeTempDir: (prefix: string) => string) {
   function fixture() {
-    const env = { AUROTRONE_STATE_DIR: makeTempDir("aurotrone-gateway-owner-") };
-    const databasePath = resolveAurotroneStateSqlitePath(env);
+    const env = { MAX_STATE_DIR: makeTempDir("max-gateway-owner-") };
+    const databasePath = resolveMaxStateSqlitePath(env);
     const coordinator = acquireGatewayStateOwner({
       databasePath,
       payload: {
         pid: process.pid,
         createdAt: new Date().toISOString(),
-        configPath: path.join(env.AUROTRONE_STATE_DIR, "aurotrone.json"),
+        configPath: path.join(env.MAX_STATE_DIR, "max.json"),
         role: "gateway",
         processNamespace: readGatewayLockProcessNamespace(),
       },
@@ -116,7 +116,7 @@ export function createGatewayOwnerLeaseFixtures(makeTempDir: (prefix: string) =>
       seedOwner(env, params);
       setup?.(env);
     }
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     return env;
   }
 

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { reviewExecRequestWithConfiguredModel } from "aurotrone/plugin-sdk/agent-harness-exec-review-runtime";
+import { reviewExecRequestWithConfiguredModel } from "max/plugin-sdk/agent-harness-exec-review-runtime";
 import {
   embeddedAgentLog,
   hasNativeHookRelayInvocation,
@@ -8,10 +8,10 @@ import {
   resolveNativeHookRelayDeferredToolApproval,
   runBeforeToolCallHook,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { prepareSystemRunMutableFileApproval } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { prepareSystemRunMutableFileApproval } from "max/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handleCodexAppServerApprovalRequest } from "./approval-bridge.js";
 import { codexTestTurnIds } from "./codex-app-server.test-fixtures.js";
@@ -19,8 +19,8 @@ import { createCodexTestHostCapabilities } from "./host-capability.test-support.
 import { waitForPluginApprovalDecision } from "./plugin-approval-roundtrip.js";
 import type { JsonObject } from "./protocol.js";
 
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>()),
+vi.mock("max/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/agent-harness-runtime")>()),
   hasNativeHookRelayInvocation: vi.fn(() => false),
   invokeNativeHookRelay: vi.fn(),
   resolveNativeHookRelayDeferredToolApproval: vi.fn(),
@@ -30,9 +30,9 @@ vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => 
   })),
 }));
 
-vi.mock("aurotrone/plugin-sdk/agent-harness-exec-review-runtime", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/agent-harness-exec-review-runtime", async (importOriginal) => ({
   ...(await importOriginal<
-    typeof import("aurotrone/plugin-sdk/agent-harness-exec-review-runtime")
+    typeof import("max/plugin-sdk/agent-harness-exec-review-runtime")
   >()),
   reviewExecRequestWithConfiguredModel: vi.fn(),
 }));
@@ -148,7 +148,7 @@ let params: ReturnType<typeof createParams>;
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 async function createScript() {
-  const tempDir = tempDirs.make("aurotrone-codex-script-");
+  const tempDir = tempDirs.make("max-codex-script-");
   const scriptPath = path.join(tempDir, "script.sh");
   await fs.writeFile(scriptPath, "#!/bin/sh\necho approved\n");
   return { tempDir, scriptPath };
@@ -421,13 +421,13 @@ describe("Codex app-server approval bridge", () => {
       "not-json",
       "",
       0,
-      "Aurotrone native hook relay returned an unreadable Codex app-server approval result.",
+      "Max native hook relay returned an unreadable Codex app-server approval result.",
     ],
     [
       JSON.stringify({ hookSpecificOutput: { permissionDecision: "allow" } }),
       "",
       0,
-      "Aurotrone native hook relay returned a non-deny Codex app-server approval decision.",
+      "Max native hook relay returned a non-deny Codex app-server approval decision.",
     ],
     ["ignored stdout", "blocked from stderr", 1, "blocked from stderr"],
   ] as const)(
@@ -455,7 +455,7 @@ describe("Codex app-server approval bridge", () => {
           hook_event_name: "PreToolUse",
           tool_use_id: "cmd",
           tool_name: "Bash",
-          aurotrone_approval_mode: "report",
+          max_approval_mode: "report",
           cwd: "/workspace",
           session_id: "thread-1",
           turn_id: "turn-1",
@@ -597,7 +597,7 @@ describe("Codex app-server approval bridge", () => {
       decision: "decline",
       status: "denied",
       message:
-        "Aurotrone native hook relay unavailable for Codex app-server approval: native hook relay not found",
+        "Max native hook relay unavailable for Codex app-server approval: native hook relay not found",
     },
     {
       autoApprove: true,
@@ -631,7 +631,7 @@ describe("Codex app-server approval bridge", () => {
     expectHumanApproval();
   });
 
-  it("denies command approvals when Aurotrone tool policy rewrites params", async () => {
+  it("denies command approvals when Max tool policy rewrites params", async () => {
     beforeToolCall.mockResolvedValueOnce({
       blocked: false,
       params: {
@@ -654,11 +654,11 @@ describe("Codex app-server approval bridge", () => {
     approvalEvent(params, {
       status: "denied",
       message:
-        "Aurotrone tool policy rewrote Codex app-server approval params; refusing original request.",
+        "Max tool policy rewrote Codex app-server approval params; refusing original request.",
     });
   });
 
-  it("keeps Aurotrone plugin allow-always approvals scoped to one Codex request", async () => {
+  it("keeps Max plugin allow-always approvals scoped to one Codex request", async () => {
     beforeToolCall.mockResolvedValueOnce({
       blocked: false,
       params: {
@@ -785,7 +785,7 @@ describe("Codex app-server approval bridge", () => {
       "SYSTEM_RUN_DENIED: approval cannot safely bind this interpreter/runtime command";
     try {
       const result = await approve(
-        { command: "/bin/bash -c 'touch /tmp/aurotrone-probe && echo created'" },
+        { command: "/bin/bash -c 'touch /tmp/max-probe && echo created'" },
         { onNativeToolFailureDisposition },
       );
       expect(result).toEqual({ decision: "decline" });
@@ -864,7 +864,7 @@ describe("Codex app-server approval bridge", () => {
     const result = await approve({}, { method: "future/requestApproval" });
     expect(result).toEqual({
       decision: "decline",
-      reason: "Aurotrone codex app-server bridge does not grant native approvals yet.",
+      reason: "Max codex app-server bridge does not grant native approvals yet.",
     });
     expect(beforeToolCall).not.toHaveBeenCalled();
     expectHumanApproval();

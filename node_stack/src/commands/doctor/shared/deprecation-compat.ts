@@ -237,7 +237,7 @@ const DOCTOR_DEPRECATION_COMPAT_RECORDS = [
     replacement: "models.providers.<id>.timeoutSeconds",
     docsPath: "/gateway/config-agents",
     notes:
-      "Pre-June configs must pass through Aurotrone 2026.9.5 Doctor before upgrading; current Doctor no longer migrates this key.",
+      "Pre-June configs must pass through Max 2026.9.5 Doctor before upgrading; current Doctor no longer migrates this key.",
   }),
   julyDeprecatedCompatRecord("doctor-memory-search-owner-consolidation", {
     owner: "config",
@@ -263,7 +263,7 @@ const DOCTOR_DEPRECATION_COMPAT_RECORDS = [
     replacement: "agents.defaults.heartbeat and channels.defaults.heartbeat",
     docsPath: "/automation",
     notes:
-      "Pre-June configs must pass through Aurotrone 2026.9.5 Doctor before upgrading; current Doctor no longer migrates this key.",
+      "Pre-June configs must pass through Max 2026.9.5 Doctor before upgrading; current Doctor no longer migrates this key.",
   }),
   compatRecord("doctor-mcp-server-type-alias", "removal-pending", {
     owner: "config",
@@ -304,7 +304,7 @@ const DOCTOR_DEPRECATION_COMPAT_RECORDS = [
     replacement: "threadBindings.idleHours",
     docsPath: "/gateway/doctor/config-migrations#retired-state-and-config-formats",
     notes:
-      "Current Doctor refuses these inputs. Run Aurotrone 2026.9.5 Doctor with --fix before upgrading. Other plugins own their thread binding settings.",
+      "Current Doctor refuses these inputs. Run Max 2026.9.5 Doctor with --fix before upgrading. Other plugins own their thread binding settings.",
   }),
   compatRecord("doctor-channel-dm-aliases", "removal-pending", {
     owner: "channel",
@@ -462,7 +462,7 @@ const DOCTOR_DEPRECATION_COMPAT_RECORDS = [
     replacement: "Convert untyped sender IDs to id: keys. Preserve typed keys and the * wildcard.",
     docsPath: "/gateway/doctor/config-migrations#sender-tool-policies",
     notes:
-      "Aurotrone 2026.9.35 accepted unprefixed keys as sender IDs. Keep the repair for upgrades from that format. Strip a leading @ and preserve the first policy when IDs match without regard to case.",
+      "Max 2026.9.35 accepted unprefixed keys as sender IDs. Keep the repair for upgrades from that format. Strip a leading @ and preserve the first policy when IDs match without regard to case.",
   }),
 ] as const satisfies readonly DoctorDeprecationCompatRecord[];
 

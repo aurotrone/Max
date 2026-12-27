@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { prepareReplyWorkspace } from "../auto-reply/reply/reply-workspace.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { resolveBootstrapFilesForRun } from "./bootstrap-files.js";
 import { fileDiffersFromTemplate } from "./workspace-template-load.js";
 
@@ -16,14 +16,14 @@ vi.mock("./workspace-templates.js", async (importOriginal) => ({
   resolveWorkspaceTemplateSearchDirs: async () => [templates.dir],
 }));
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ layout: "state-only", prefix: "workspace-templates-" });
+  state = await createMaxTestState({ layout: "state-only", prefix: "workspace-templates-" });
   templates.dir = state.path("templates");
   await fs.mkdir(templates.dir);
 });
 afterEach(async () => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   await state.cleanup();
 });
 

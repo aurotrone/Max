@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { listAgentIds, withAgentRosterFactsBatch } from "../agents/agent-scope-config.js";
 import { applyGatewaySessionStoreAdmission } from "../config/sessions/combined-store-gateway.js";
 import type { CombinedSessionStoreScopeTargets } from "../config/sessions/combined-store.types.js";
@@ -7,7 +7,7 @@ import { isInternalSessionEffectsKey } from "../config/sessions/internal-session
 import { sessionStoreLane } from "../config/sessions/session-transcript-worker-resources.js";
 import { withSessionHistoryWorkerDatabases } from "../config/sessions/session-transcript-worker-runtime.js";
 import { MAX_SESSION_ROW_FACTS_KEYS } from "../config/sessions/session-transcript-worker.types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getPostgresPhysicalFactsForPath } from "../infra/database-engine/physical-facts.js";
 import { recordSessionRowSelection } from "../infra/gateway-work-metrics.js";
 import { getMainThreadTaskName } from "../infra/main-thread-stall.js";
@@ -19,7 +19,7 @@ import {
   parseAgentSessionKey,
 } from "../routing/session-key.js";
 import type { SessionRowChange } from "../sessions/session-row-changes.js";
-import { prepareAurotroneAgentDatabaseRegistrySnapshotRead } from "../state/aurotrone-agent-db-registry-listing.js";
+import { prepareMaxAgentDatabaseRegistrySnapshotRead } from "../state/max-agent-db-registry-listing.js";
 import { SessionRowFactsPending } from "./session-row-prepared-read.js";
 import * as records from "./session-row-projection-record.js";
 import { isSelectionRowInScope, selectUniqueSessionRow } from "./session-row-selection.js";
@@ -142,7 +142,7 @@ export function createSessionRowRegistryRead(owner: {
         .runAsOwner(async () => {
           const stores = owner.stores();
           const captured = [...stores.values()];
-          const registry = prepareAurotroneAgentDatabaseRegistrySnapshotRead(
+          const registry = prepareMaxAgentDatabaseRegistrySnapshotRead(
             { env: owner.env, includeIncompatibleSchemaVersions: true },
             (mutation, entries) =>
               mutation.kind === "upsert" &&
@@ -250,7 +250,7 @@ export function selectMatchingSessionRows<T extends SessionRowScopeTarget>(
 }
 
 export function prepareSessionRowScopes(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentIds: Iterable<string>,
   residentPaths: ReadonlyMap<string, string>,
   prepared: CombinedSessionStoreScopeTargets,
@@ -411,7 +411,7 @@ export function prepareSessionRowScopes(
 }
 
 type SessionRowEntrySelection = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   scope: ReturnType<typeof prepareSessionRowScopes>;
   byAgent: ReadonlyMap<string, ReadonlySet<string>>;
   byKey: ReadonlyMap<string, ReadonlySet<string>>;

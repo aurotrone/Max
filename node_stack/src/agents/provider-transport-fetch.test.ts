@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { Stream } from "openai/streaming";
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { Model } from "max/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { prepareModelRequestBody } from "../../packages/ai/src/transports/model-request-body.js";
 import { withinTest } from "../../test/helpers/promise.js";
@@ -170,13 +170,13 @@ describe("buildGuardedModelFetch", () => {
 
   it.each([
     ["arbitrary loopback proxy", "http://127.0.0.1:7799", undefined],
-    ["non-loopback capture endpoint", "http://aurotrone-capture:fixture@proxy.test:7799", undefined],
-    ["managed mode", "http://aurotrone-capture:fixture@127.0.0.1:7799", "1"],
+    ["non-loopback capture endpoint", "http://max-capture:fixture@proxy.test:7799", undefined],
+    ["managed mode", "http://max-capture:fixture@127.0.0.1:7799", "1"],
   ])("does not exempt %s from existing routing", async (_name, proxyUrl, managed) => {
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "1");
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_REQUIRE", "1");
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_URL", proxyUrl);
-    vi.stubEnv("AUROTRONE_PROXY_ACTIVE", managed);
+    vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "1");
+    vi.stubEnv("MAX_DEBUG_PROXY_REQUIRE", "1");
+    vi.stubEnv("MAX_DEBUG_PROXY_URL", proxyUrl);
+    vi.stubEnv("MAX_PROXY_ACTIVE", managed);
     try {
       await (await request()).text();
       expect(resolveProviderRequestPolicyConfigMock).toHaveBeenCalledWith(
@@ -190,8 +190,8 @@ describe("buildGuardedModelFetch", () => {
   });
 
   it("waits for local reconciliation and releases its lease after consuming the body", async () => {
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "1");
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_URL", "http://127.0.0.1:7799");
+    vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "1");
+    vi.stubEnv("MAX_DEBUG_PROXY_URL", "http://127.0.0.1:7799");
     const entered = createDeferredCore();
     const lease = createDeferredCore<{ release: () => void }>();
     const release = vi.fn();
@@ -565,7 +565,7 @@ describe("buildGuardedModelFetch", () => {
     ["10s", "30", null],
     ["0", "239", null],
   ] as const)("applies SDK retry cap %s to 429/%s", async (cap, retryAfter, expected) => {
-    process.env.AUROTRONE_SDK_RETRY_MAX_WAIT_SECONDS = cap;
+    process.env.MAX_SDK_RETRY_MAX_WAIT_SECONDS = cap;
     mockResponse(new Response(null, { status: 429, headers: { "retry-after": retryAfter } }));
     const response = await request();
     expect(response.status).toBe(429);

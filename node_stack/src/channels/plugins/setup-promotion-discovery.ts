@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   getOfficialExternalPluginCatalogEntry,
   getOfficialExternalPluginCatalogManifest,
@@ -9,7 +9,7 @@ import type { ChannelSetupPromotionSurface } from "./setup-promotion-helpers.js"
 
 export function resolveDiscoveredChannelSetupPromotionSurface(
   channelKey: string,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): ChannelSetupPromotionSurface | null {
   const registry = loadPluginManifestRegistryForPluginRegistry({
     config: cfg,

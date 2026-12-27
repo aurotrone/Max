@@ -1,6 +1,6 @@
 import { createServer, type IncomingHttpHeaders } from "node:http";
-import { createApiRegistry, createLlmRuntime } from "@aurotrone/ai";
-import type { Model, StreamOptions } from "@aurotrone/llm-core";
+import { createApiRegistry, createLlmRuntime } from "@max/ai";
+import type { Model, StreamOptions } from "@max/llm-core";
 import { describe, expect, it } from "vitest";
 import {
   closeHttpServer,
@@ -89,9 +89,9 @@ describe("registered managed completion API session affinity", () => {
         if (!streamFn) {
           throw new Error("Managed completion provider did not register");
         }
-        ensureCustomApiRegistered(registry, "aurotrone-openai-completions-transport", streamFn);
+        ensureCustomApiRegistered(registry, "max-openai-completions-transport", streamFn);
         const runtime = createLlmRuntime(registry);
-        for (const api of ["openai-completions", "aurotrone-openai-completions-transport"]) {
+        for (const api of ["openai-completions", "max-openai-completions-transport"]) {
           const dispatchModel: Model = { ...model, api };
           const response = await runtime.complete(
             dispatchModel,

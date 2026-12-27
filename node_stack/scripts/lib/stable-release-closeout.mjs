@@ -105,7 +105,7 @@ function readVerifiedAssetNames(assets) {
 }
 
 export function requiresLinuxUpdaterObservation({ release, existingManifest }) {
-  return ["latest.json", `Aurotrone-${release.tagName?.slice(1)}-linux.json`].some((name) => {
+  return ["latest.json", `Max-${release.tagName?.slice(1)}-linux.json`].some((name) => {
     const selectors = readReleaseAssets(release).filter((asset) => asset.name === name);
     const recorded = existingManifest?.githubReleaseAssets?.find((asset) => asset.name === name);
     return (
@@ -137,8 +137,8 @@ function recordsEqual(actual, expected) {
 function isCloseoutEvidenceAsset(assetName, tag) {
   const releaseVersion = tag.slice(1);
   return (
-    assetName === `aurotrone-${releaseVersion}-stable-main-closeout.json` ||
-    assetName === `aurotrone-${releaseVersion}-stable-main-closeout.json.sha256`
+    assetName === `max-${releaseVersion}-stable-main-closeout.json` ||
+    assetName === `max-${releaseVersion}-stable-main-closeout.json.sha256`
   );
 }
 
@@ -159,7 +159,7 @@ export function verifyStableMainCloseout(params) {
 
   if (mainVersion && !isStableReleaseVersionAtLeast(mainVersion, version)) {
     errors.push(
-      `main package.json version is ${mainVersion}, expected shipped version ${version} or a later stable Aurotrone CalVer.`,
+      `main package.json version is ${mainVersion}, expected shipped version ${version} or a later stable Max CalVer.`,
     );
   }
   if (tagPackageVersion && tagPackageVersion !== version) {
@@ -211,32 +211,32 @@ export function verifyStableMainCloseout(params) {
 
   const macAssetVersion = version;
   const universalMacAssets = [
-    `Aurotrone-${macAssetVersion}.zip`,
-    `Aurotrone-${macAssetVersion}.dmg`,
-    `Aurotrone-${macAssetVersion}.dSYM.zip`,
+    `Max-${macAssetVersion}.zip`,
+    `Max-${macAssetVersion}.dmg`,
+    `Max-${macAssetVersion}.dSYM.zip`,
   ];
   const thinMacVariants = requiresThinMacArtifacts(params.tag) ? ["arm64", "x86_64"] : [];
   const expectedMacAssets = [
     ...universalMacAssets,
     ...thinMacVariants.flatMap((arch) => [
-      `Aurotrone-${macAssetVersion}-${arch}.zip`,
-      `Aurotrone-${macAssetVersion}-${arch}.dmg`,
-      `Aurotrone-${macAssetVersion}-${arch}.dSYM.zip`,
+      `Max-${macAssetVersion}-${arch}.zip`,
+      `Max-${macAssetVersion}-${arch}.dmg`,
+      `Max-${macAssetVersion}-${arch}.dSYM.zip`,
     ]),
   ];
   const platformAssets = {
     macos: expectedMacAssets,
-    android: ["Aurotrone-Android-SHA256SUMS.txt", "Aurotrone-Android.apk"],
+    android: ["Max-Android-SHA256SUMS.txt", "Max-Android.apk"],
     windows: [
-      "AurotroneCompanion-SHA256SUMS.txt",
-      "AurotroneCompanion-Setup-arm64.exe",
-      "AurotroneCompanion-Setup-x64.exe",
+      "MaxCompanion-SHA256SUMS.txt",
+      "MaxCompanion-Setup-arm64.exe",
+      "MaxCompanion-Setup-x64.exe",
     ],
   };
   const allowedLateAssets = new Set([
     ...Object.values(platformAssets).flat(),
-    `Aurotrone-${tagVersion}-amd64.AppImage`,
-    `Aurotrone-${tagVersion}-amd64.deb`,
+    `Max-${tagVersion}-amd64.AppImage`,
+    `Max-${tagVersion}-amd64.deb`,
     "SHA256SUMS.linux-app.txt",
     "latest.json",
   ]);
@@ -288,7 +288,7 @@ export function verifyStableMainCloseout(params) {
         "New or changed Linux updater selector requires a validated observation bound to this carrier and asset digest.",
       );
     }
-    const immutableName = `Aurotrone-${tagVersion}-linux.json`;
+    const immutableName = `Max-${tagVersion}-linux.json`;
     const immutable = observedAssets.filter((asset) => asset.name === immutableName);
     if (immutable.length > 0) {
       const verified =
@@ -352,7 +352,7 @@ export function verifyStableMainCloseout(params) {
     ...thinMacVariants.map((arch) => ({
       name: `main appcast-${arch}.xml`,
       content: feed(`${arch === "arm64" ? "Arm64" : "X86_64"}Appcast`),
-      asset: `Aurotrone-${macAssetVersion}-${arch}.zip`,
+      asset: `Max-${macAssetVersion}-${arch}.zip`,
     })),
   ];
   const appcastWithdrawnAtCloseout = existingManifest?.appcast === "withdrawn";

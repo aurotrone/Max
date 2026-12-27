@@ -1,5 +1,5 @@
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
+import { resolveIntegerOption } from "max/plugin-sdk/number-runtime";
 import {
   externalContentStamp,
   nativeWebSearchCodecs,
@@ -13,9 +13,9 @@ import {
   resolveSearchTimeoutSeconds,
   type SearchConfigRecord,
   writeCachedSearchPayload,
-} from "aurotrone/plugin-sdk/provider-web-search";
-import { normalizeBoundedOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/provider-web-search";
+import { normalizeBoundedOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { PARALLEL_FREE_SESSION_ID_MAX_LENGTH } from "./parallel-free-web-search-provider.shared.js";
 
 const PARALLEL_MAX_SEARCH_COUNT = 40;
@@ -69,7 +69,7 @@ export async function executeParallelSearchRequest(params: {
       error: "invalid_search_queries",
       message:
         "search_queries must be a non-empty array of keyword strings (max 5, max 200 chars each). See https://docs.parallel.ai/search/best-practices.",
-      docs: "https://docs.aurotrone.ai/tools/parallel-search",
+      docs: "https://docs.max.ai/tools/parallel-search",
     };
   }
   const requestedCount = readPositiveIntegerParam(args, "count", {

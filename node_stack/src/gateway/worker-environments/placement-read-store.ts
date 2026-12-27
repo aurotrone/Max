@@ -1,5 +1,5 @@
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import {
   placementAuthorityOwnerFor,
   withLocalPlacementTurns,
@@ -13,7 +13,7 @@ export function createPlacementReadStore(params: {
     record: WorkerSessionPlacementRecord | undefined,
   ) => WorkerSessionPlacementRecord | undefined;
 }) {
-  const context = captureAurotroneStateWorkerContext({ path: params.path });
+  const context = captureMaxStateWorkerContext({ path: params.path });
   const owner = placementAuthorityOwnerFor(context.admission.identity);
   const decorate = (
     records: WorkerSessionPlacementRecord[],
@@ -28,7 +28,7 @@ export function createPlacementReadStore(params: {
     const inventorySequence =
       sessionIds === undefined && owner.pending.size === 0 ? owner.sequence : undefined;
     const publish = capturePlacementReplicaRead(context.admission.identity);
-    const records = await runAurotroneStateWorkerOperation(context, (scope) =>
+    const records = await runMaxStateWorkerOperation(context, (scope) =>
       scope.execute({ type: "workerPlacements.read", input: { sessionIds } }),
     );
     publish(records, sessionIds);
@@ -66,7 +66,7 @@ export function createPlacementReadStore(params: {
     async getWithMoveAsync(sessionId: string) {
       const id = required(sessionId, "session id");
       const publish = capturePlacementReplicaRead(context.admission.identity);
-      const result = await runAurotroneStateWorkerOperation(context, (scope) =>
+      const result = await runMaxStateWorkerOperation(context, (scope) =>
         scope.execute({ type: "workerPlacements.readWithMove", input: { sessionId: id } }),
       );
       publish(result.placement ? [result.placement] : [], [id]);
@@ -75,7 +75,7 @@ export function createPlacementReadStore(params: {
     },
     listAsync: () => read(),
     async listSessionIdentitiesAsync() {
-      const identities = await runAurotroneStateWorkerOperation(context, (scope) =>
+      const identities = await runMaxStateWorkerOperation(context, (scope) =>
         scope.execute({ type: "workerPlacements.readIdentities", input: {} }),
       );
       context.admission.assertCurrent();
@@ -91,7 +91,7 @@ export function createPlacementReadStore(params: {
     },
     async getPlacementMoveAsync(sessionId: string) {
       const id = required(sessionId, "move session id");
-      const move = await runAurotroneStateWorkerOperation(context, (scope) =>
+      const move = await runMaxStateWorkerOperation(context, (scope) =>
         scope.execute({
           type: "workerPlacements.readMove",
           input: { sessionId: id },
@@ -102,7 +102,7 @@ export function createPlacementReadStore(params: {
     },
     async listForReconcileAsync(sessionKey?: string) {
       const publish = capturePlacementReplicaRead(context.admission.identity);
-      const records = await runAurotroneStateWorkerOperation(context, (scope) =>
+      const records = await runMaxStateWorkerOperation(context, (scope) =>
         scope.execute({ type: "workerPlacements.readReconcile", input: { sessionKey } }),
       );
       publish(records);

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { createRuntimeDynamicTool } from "./dynamic-tool-build.test-support.js";
 import { setCodexTestToolFactory } from "./host-capability.test-support.js";
@@ -34,8 +34,8 @@ const upstream = vi.hoisted(() => ({
 }));
 
 vi.unmock("node:child_process");
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     async fetchWithSsrFGuard(args: Parameters<typeof actual.fetchWithSsrFGuard>[0]) {
@@ -65,7 +65,7 @@ vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
 
 setupRunAttemptTestHooks();
 
-/** An Aurotrone dynamic tool; Code Mode dispatches each nested call under an `exec-<uuid>` ID. */
+/** An Max dynamic tool; Code Mode dispatches each nested call under an `exec-<uuid>` ID. */
 const echoTool = {
   ...createRuntimeDynamicTool("fixture_echo"),
   parameters: {
@@ -99,20 +99,20 @@ const scenarios: Array<{
   sideEffects?: boolean;
 }> = [
   {
-    name: "an Aurotrone tool pass-through",
+    name: "an Max tool pass-through",
     calls: [["exec"], ["fixture_echo", "nested"]],
     dynamicCalls: 1,
     script: (body) => `text(await ${echo(body)}({text: "hello"}));`,
   },
   {
-    name: "an Aurotrone tool behind a helper",
+    name: "an Max tool behind a helper",
     calls: [["exec"], ["fixture_echo", "nested"]],
     dynamicCalls: 1,
     script: (body) =>
       `const run = async (text) => ${echo(body)}({text});\ntext(await run("hello"));`,
   },
   {
-    name: "two Aurotrone tool calls with computed output",
+    name: "two Max tool calls with computed output",
     calls: [["exec"], ["fixture_echo", "nested"], ["fixture_echo", "nested"]],
     dynamicCalls: 2,
     script: (body) =>

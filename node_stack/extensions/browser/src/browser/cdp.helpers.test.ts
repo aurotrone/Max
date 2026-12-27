@@ -1,9 +1,9 @@
 import { once } from "node:events";
 import type { Socket } from "node:net";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
-import { SsrFBlockedError, type SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
-import type { WebSocket, WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
+import { SsrFBlockedError, type SsrFPolicy } from "max/plugin-sdk/security-runtime";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
+import type { WebSocket, WebSocketServer } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   assertChromeMcpCdpTransportAllowed,
@@ -19,8 +19,8 @@ const mocks = vi.hoisted(() => ({
   bypass: vi.fn<(url: string) => (() => void) | undefined>(() => undefined),
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/runtime-env")>();
   return {
     ...actual,
     sleepWithAbort: (...args: Parameters<typeof actual.sleepWithAbort>) => {
@@ -32,12 +32,12 @@ vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
 });
 
 // mock-isolation: Keep managed proxy registration outside the socket fixture.
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime-internal", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime-internal", () => ({
   registerManagedProxyBrowserCdpBypass: mocks.bypass,
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: (...args: unknown[]) => mocks.fetch(...args),
 }));
 
@@ -68,8 +68,8 @@ const strictRemotePolicy = {
   allowedHostnames: ["1.1.1.1"],
 };
 const { resolvePinnedHostnameWithPolicy } = await vi.importActual<
-  typeof import("aurotrone/plugin-sdk/security-runtime")
->("aurotrone/plugin-sdk/security-runtime");
+  typeof import("max/plugin-sdk/security-runtime")
+>("max/plugin-sdk/security-runtime");
 
 function mockResponse(response: Response) {
   const release = vi.fn(async () => {});
@@ -194,7 +194,7 @@ function createProfile(overrides: Partial<ResolvedBrowserProfile> = {}): Resolve
     cdpHost: "172.29.128.1",
     cdpIsLoopback: false,
     color: "#123456",
-    driver: "aurotrone",
+    driver: "max",
     attachOnly: false,
     ...overrides,
     headless: overrides.headless ?? false,
@@ -324,7 +324,7 @@ function openTrackedSocket(...args: Parameters<typeof openCdpWebSocket>) {
   clientSockets.push(socket);
   return socket;
 }
-const fixtureAuthorization = `Basic ${Buffer.from("aurotrone:cdp-abort-test").toString("base64")}`;
+const fixtureAuthorization = `Basic ${Buffer.from("max:cdp-abort-test").toString("base64")}`;
 type CdpMessage = { id: number; method: string };
 
 function onCommand(
@@ -410,7 +410,7 @@ it("registers a managed-proxy bypass for the exact sanitized fetch URL", async (
   mocks.bypass.mockReturnValueOnce(release);
   mockResponse(new Response());
   const checked = await fetchCdpChecked(
-    "http://aurotrone:secret@127.0.0.1:9222/json/version",
+    "http://max:secret@127.0.0.1:9222/json/version",
     undefined,
     undefined,
     { dangerouslyAllowPrivateNetwork: false, allowedHostnames: ["*.corp.example"] },
@@ -550,7 +550,7 @@ it("aborts an authenticated 503 retry before opening another socket", async () =
   const sleeping = Promise.withResolvers<void>();
   mocks.sleep.mockImplementationOnce(() => sleeping.resolve());
   const pending = withCdpSocket(
-    wsUrl(server, "aurotrone:cdp-abort-test@127.0.0.1"),
+    wsUrl(server, "max:cdp-abort-test@127.0.0.1"),
     async () => "unexpected",
     {
       signal: controller.signal,
@@ -586,7 +586,7 @@ it("closes an authenticated socket when its opening handshake is aborted", async
   });
   try {
     const pending = withCdpSocket(
-      wsUrl(server, "aurotrone:cdp-abort-test@127.0.0.1"),
+      wsUrl(server, "max:cdp-abort-test@127.0.0.1"),
       async () => "unexpected",
       {
         handshakeTimeoutMs: 2000,

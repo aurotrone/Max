@@ -32,7 +32,7 @@ import {
 const { formatGatewayRestartFailure, renderRestartDiagnostics } =
   await import("./restart-health.js");
 
-const ownedPortUsage = portUsage([{ pid: 8000, commandLine: "aurotrone-gateway" }]);
+const ownedPortUsage = portUsage([{ pid: 8000, commandLine: "max-gateway" }]);
 const running = { status: "running", pid: 8000 } as const;
 
 describe("restart health", () => {
@@ -73,7 +73,7 @@ describe("restart health", () => {
             gateway: {
               auth: {
                 mode: "token",
-                token: { source: "store", provider: "default", id: "AUROTRONE_GATEWAY_TOKEN" },
+                token: { source: "store", provider: "default", id: "MAX_GATEWAY_TOKEN" },
               },
             },
           },
@@ -141,7 +141,7 @@ describe("restart health", () => {
       });
       expect(result.authenticationError).toBeUndefined();
       expect(renderRestartDiagnostics(result).join("\n")).toContain(
-        "Reconnect with credentials granted operator.read, then run aurotrone gateway status --deep.",
+        "Reconnect with credentials granted operator.read, then run max gateway status --deep.",
       );
       if (!scenario.ready) {
         expect(

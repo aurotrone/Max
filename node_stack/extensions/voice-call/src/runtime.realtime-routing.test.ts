@@ -1,13 +1,13 @@
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
 import type {
   RealtimeVoiceBridgeCreateRequest,
   RealtimeVoiceProviderPlugin,
-} from "aurotrone/plugin-sdk/realtime-voice";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/realtime-voice";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createVoiceCallStateRuntimeForTests } from "./manager.test-harness.js";
 import { MockProvider } from "./providers/mock.js";
@@ -64,7 +64,7 @@ describe("voice-call realtime route ownership", () => {
       capabilities: { initialGreetingUnavailableReason: reason },
     });
     const config = createVoiceCallBaseConfig();
-    config.store = tempDirs.make("aurotrone-voice-opening-");
+    config.store = tempDirs.make("max-voice-opening-");
     config.serve = { ...config.serve, port: 0 };
     config.realtime.enabled = true;
     config.maxConcurrentCalls = 2;
@@ -143,7 +143,7 @@ describe("voice-call realtime route ownership", () => {
     try {
       const config = createVoiceCallBaseConfig();
       config.agentId = "main";
-      config.store = tempDirs.make("aurotrone-voice-routing-");
+      config.store = tempDirs.make("max-voice-routing-");
       config.inboundPolicy = "open";
       config.maxConcurrentCalls = 2;
       config.staleCallReaperSeconds = 0;

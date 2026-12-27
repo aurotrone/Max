@@ -1,12 +1,12 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   getResolvedConfigEnvSecretRef,
   hasUnresolvedConfigPath,
 } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SecurityAuditFinding } from "./audit.types.js";
 
-export function collectSecretsInConfigFindings(cfg: AurotroneConfig): SecurityAuditFinding[] {
+export function collectSecretsInConfigFindings(cfg: MaxConfig): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   const password = normalizeOptionalString(cfg.gateway?.auth?.password) ?? "";
   if (
@@ -21,7 +21,7 @@ export function collectSecretsInConfigFindings(cfg: AurotroneConfig): SecurityAu
       detail:
         "gateway.auth.password is set in the config file; prefer environment variables for secrets when possible.",
       remediation:
-        "Prefer AUROTRONE_GATEWAY_PASSWORD (env) and remove gateway.auth.password from disk.",
+        "Prefer MAX_GATEWAY_PASSWORD (env) and remove gateway.auth.password from disk.",
     });
   }
 

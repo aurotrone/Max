@@ -10,7 +10,7 @@ import {
 import type { CronRunDiagnostic } from "./types.js";
 
 const webSearchWarning =
-  "web_search tool requested in toolsAllow but no web search provider is selected. Configure one with: aurotrone configure --section web, or set tools.web.search.provider.";
+  "web_search tool requested in toolsAllow but no web search provider is selected. Configure one with: max configure --section web, or set tools.web.search.provider.";
 const terminalMessage = "Code Mode could not resolve a configured MCP tool.";
 const fixedClock = { nowMs: () => 123 };
 

@@ -42,7 +42,7 @@ import {
   windowsAgentTurnConfigPatchScript,
   windowsAgentTurnScript,
   windowsFreshShellVersionScript,
-  windowsAurotroneResolver,
+  windowsMaxResolver,
   windowsPackageInstallScript,
   windowsScopedEnvFunction,
 } from "./powershell.ts";
@@ -51,7 +51,7 @@ import {
   buildCommonSmokeSummary,
   expectedPackageBuildCommit,
   expectedPackageTargetVersion,
-  extractLastAurotroneVersion,
+  extractLastMaxVersion,
   installSmokeRuntimeCompanions,
   npmRegistryEnv,
   packAndServeSmokeArtifact,
@@ -75,14 +75,14 @@ const WINDOWS_PACKAGE_INSTALL_TIMEOUT_MS = WINDOWS_PACKAGE_INSTALL_TIMEOUT_SECON
 const defaultOptions = (): WindowsOptions => ({
   ...smokeDefaultOptions,
   hostPort: 18426,
-  installUrl: "https://aurotrone.ai/install.ps1",
+  installUrl: "https://max.ai/install.ps1",
   skipLatestRefCheck: false,
-  snapshotHint: "pre-aurotrone-native-e2e-",
+  snapshotHint: "pre-max-native-e2e-",
   upgradeFromPackedMain: false,
   vmName: "Windows 11",
 });
 
-const windowsPortableGitPathScript = `$portableGit = Join-Path (Join-Path (Join-Path $env:LOCALAPPDATA 'Aurotrone\\deps') 'portable-git') ''
+const windowsPortableGitPathScript = `$portableGit = Join-Path (Join-Path (Join-Path $env:LOCALAPPDATA 'Max\\deps') 'portable-git') ''
 $env:PATH = "$portableGit\\cmd;$portableGit\\mingw64\\bin;$portableGit\\usr\\bin;$env:PATH"
 where.exe git.exe`;
 
@@ -92,20 +92,20 @@ function usage(): string {
 Options:
   --vm <name>                Parallels VM name. Default: "Windows 11"
   --snapshot-hint <name>     Snapshot name substring/fuzzy match.
-                             Default: newest "pre-aurotrone-native-e2e-*" snapshot
+                             Default: newest "pre-max-native-e2e-*" snapshot
   --mode <fresh|upgrade|both>
   --provider <openai|anthropic|minimax>
   --model <provider/model>    Override the model used for the agent-turn smoke.
   --api-key-env <var>        Host env var name for provider API key.
   --openai-api-key-env <var> Alias for --api-key-env (backward compatible)
-  --install-url <url>        Installer URL for latest release. Default: https://aurotrone.ai/install.ps1
+  --install-url <url>        Installer URL for latest release. Default: https://max.ai/install.ps1
   --host-port <port>         Host HTTP port for current-main tgz. Default: 18426
   --host-ip <ip>             Override Parallels host IP.
   --latest-version <ver>     Override npm latest version lookup.
   --install-version <ver>    Pin site-installer version/dist-tag for the baseline lane.
   --upgrade-from-packed-main
                              Upgrade lane: install packed current-main npm tgz as baseline,
-                             then run aurotrone update --channel dev.
+                             then run max update --channel dev.
   --target-package-spec <npm-spec>
                              Install this npm package tarball instead of packing current main.
   --npm-registry <url>       Registry used for target package installs.
@@ -115,7 +115,7 @@ Options:
   -h, --help                 Show help.
 
 Environment:
-  AUROTRONE_PARALLELS_DEV_TARGET_REF
+  MAX_PARALLELS_DEV_TARGET_REF
                              Pin the guest dev update to a full commit SHA.
 `;
 }
@@ -134,16 +134,16 @@ export function parseArgs(argv: string[]): WindowsOptions {
 class WindowsSmoke extends SmokeRunController<WindowsOptions> {
   private auth: ProviderAuth;
   private agentTimeoutSeconds = readPositiveIntEnv(
-    "AUROTRONE_PARALLELS_WINDOWS_AGENT_TIMEOUT_S",
+    "MAX_PARALLELS_WINDOWS_AGENT_TIMEOUT_S",
     2700,
   );
   private updateTimeoutSeconds = readPositiveIntEnv(
-    "AUROTRONE_PARALLELS_WINDOWS_UPDATE_TIMEOUT_S",
+    "MAX_PARALLELS_WINDOWS_UPDATE_TIMEOUT_S",
     1200,
   );
   private gatewayRecoveryAfterMs =
-    readPositiveIntEnv("AUROTRONE_PARALLELS_WINDOWS_GATEWAY_RECOVERY_AFTER_S", 180) * 1000;
-  private devTargetCommit = readGitCommitEnv("AUROTRONE_PARALLELS_DEV_TARGET_REF");
+    readPositiveIntEnv("MAX_PARALLELS_WINDOWS_GATEWAY_RECOVERY_AFTER_S", 180) * 1000;
+  private devTargetCommit = readGitCommitEnv("MAX_PARALLELS_DEV_TARGET_REF");
   private artifact: PackageArtifact | null = null;
   private minGitZipPath = "";
   private getMinGitZipPath = async (): Promise<string> =>
@@ -170,10 +170,10 @@ class WindowsSmoke extends SmokeRunController<WindowsOptions> {
   }
 
   async run(): Promise<void> {
-    this.runDir = await makeTempDir("aurotrone-parallels-windows.");
+    this.runDir = await makeTempDir("max-parallels-windows.");
     this.phases = new PhaseRunner(this.runDir);
     this.guest = new WindowsGuest(this.options.vmName, this.phases, () => this.guestEnv);
-    this.tgzDir = await makeTempDir("aurotrone-parallels-windows-tgz.");
+    this.tgzDir = await makeTempDir("max-parallels-windows-tgz.");
     try {
       validateSnapshotRestoreMode(this.options.mode, "Windows smoke");
       this.snapshot = shouldSkipSnapshotRestore()
@@ -253,7 +253,7 @@ class WindowsSmoke extends SmokeRunController<WindowsOptions> {
     );
     await this.phases.phase("fresh.preflight", 120, () => this.logGuestPreflight(true));
     await this.phases.phase("fresh.install-main", WINDOWS_PACKAGE_INSTALL_TIMEOUT_SECONDS, () =>
-      this.installMain("aurotrone-main-fresh.tgz"),
+      this.installMain("max-main-fresh.tgz"),
     );
     this.status.freshVersion = await this.extractLastVersion("fresh.install-main");
     await this.phases.phase("fresh.verify-main-version", 120, () => this.verifyTargetVersion());
@@ -261,13 +261,13 @@ class WindowsSmoke extends SmokeRunController<WindowsOptions> {
       installSmokeRuntimeCompanions({
         provider: this.options.provider,
         readCli: (args) =>
-          this.guestPowerShell(`Invoke-Aurotrone ${args.map(psSingleQuote).join(" ")}`, {
+          this.guestPowerShell(`Invoke-Max ${args.map(psSingleQuote).join(" ")}`, {
             readOnly: true,
           }),
         installCli: (args) =>
           this.guestPowerShellBackground(
             "install-companion",
-            `Invoke-Aurotrone ${args.map(psSingleQuote).join(" ")}\nif ($LASTEXITCODE -ne 0) { throw "runtime companion install failed with exit code $LASTEXITCODE" }`,
+            `Invoke-Max ${args.map(psSingleQuote).join(" ")}\nif ($LASTEXITCODE -ne 0) { throw "runtime companion install failed with exit code $LASTEXITCODE" }`,
             600_000,
           ),
       }),
@@ -294,7 +294,7 @@ class WindowsSmoke extends SmokeRunController<WindowsOptions> {
       `upgrade.install-${baseline}`,
       WINDOWS_PACKAGE_INSTALL_TIMEOUT_SECONDS,
       () =>
-        fromPackage ? this.installMain("aurotrone-main-upgrade.tgz") : this.installLatestRelease(),
+        fromPackage ? this.installMain("max-main-upgrade.tgz") : this.installLatestRelease(),
     );
     this.status.latestInstalledVersion = await this.extractLastVersion(
       `upgrade.install-${baseline}`,
@@ -343,7 +343,7 @@ class WindowsSmoke extends SmokeRunController<WindowsOptions> {
     script: string,
     options: { check?: boolean; timeoutMs?: number; readOnly?: boolean } = {},
   ): string {
-    return this.guest.powershell(`${windowsAurotroneResolver}\n${script}`, options);
+    return this.guest.powershell(`${windowsMaxResolver}\n${script}`, options);
   }
 
   private restoreSnapshot(): void {
@@ -421,9 +421,9 @@ class WindowsSmoke extends SmokeRunController<WindowsOptions> {
     throw new Error("Windows guest did not become ready");
   }
 
-  private logGuestPreflight(cleanAurotrone: boolean): void {
-    const cleanScript = cleanAurotrone
-      ? "npm.cmd uninstall -g aurotrone --no-fund --no-audit --loglevel=error 2>$null; $global:LASTEXITCODE = 0"
+  private logGuestPreflight(cleanMax: boolean): void {
+    const cleanScript = cleanMax
+      ? "npm.cmd uninstall -g max --no-fund --no-audit --loglevel=error 2>$null; $global:LASTEXITCODE = 0"
       : "";
     this.guestPowerShell(
       `$ErrorActionPreference = 'Continue'
@@ -444,8 +444,8 @@ ${cleanScript}`,
 $script = Invoke-RestMethod -Uri ${psSingleQuote(this.options.installUrl)} -TimeoutSec 120
 & ([scriptblock]::Create($script))${versionArg} -NoOnboard
 if ($LASTEXITCODE -ne 0) { throw "installer failed with exit code $LASTEXITCODE" }
-Invoke-Aurotrone --version
-      if ($LASTEXITCODE -ne 0) { throw "aurotrone --version failed with exit code $LASTEXITCODE" }`,
+Invoke-Max --version
+      if ($LASTEXITCODE -ne 0) { throw "max --version failed with exit code $LASTEXITCODE" }`,
       this.phases.remainingTimeoutMs(WINDOWS_PACKAGE_INSTALL_TIMEOUT_MS) ??
         WINDOWS_PACKAGE_INSTALL_TIMEOUT_MS,
     );
@@ -497,8 +497,8 @@ Invoke-Aurotrone --version
       `$ErrorActionPreference = 'Continue'
 $PSNativeCommandUseErrorActionPreference = $false
 Set-Item -Path ('Env:' + ${psSingleQuote(this.auth.apiKeyEnv)}) -Value ${psSingleQuote(this.auth.apiKeyValue)}
-Invoke-Aurotrone onboard --non-interactive --mode local --auth-choice ${psSingleQuote(this.auth.authChoice)}${tokenProviderArg} --secret-input-mode ref --gateway-port 18789 --gateway-bind loopback --install-daemon --skip-skills --skip-health --accept-risk --json
-if ($LASTEXITCODE -ne 0) { throw "aurotrone onboard failed with exit code $LASTEXITCODE" }
+Invoke-Max onboard --non-interactive --mode local --auth-choice ${psSingleQuote(this.auth.authChoice)}${tokenProviderArg} --secret-input-mode ref --gateway-port 18789 --gateway-bind loopback --install-daemon --skip-skills --skip-health --accept-risk --json
+if ($LASTEXITCODE -ne 0) { throw "max onboard failed with exit code $LASTEXITCODE" }
 ${this.windowsPluginIsolationScript()}`,
       720_000,
     );
@@ -528,7 +528,7 @@ ${this.windowsPluginIsolationScript()}`,
       commandTimeoutMs,
       env: this.guestEnv,
       onLaunchRetry: warn,
-      script: `${windowsAurotroneResolver}\n${script}`,
+      script: `${windowsMaxResolver}\n${script}`,
       timeoutMs: this.phases.remainingTimeoutMs(timeoutMs) ?? timeoutMs,
       vmName: this.options.vmName,
     });
@@ -536,13 +536,13 @@ ${this.windowsPluginIsolationScript()}`,
 
   private async runDevChannelUpdate(): Promise<void> {
     const devTargetEntry = this.devTargetCommit
-      ? `; AUROTRONE_UPDATE_DEV_TARGET_REF = ${psSingleQuote(this.devTargetCommit)}`
+      ? `; MAX_UPDATE_DEV_TARGET_REF = ${psSingleQuote(this.devTargetCommit)}`
       : "";
     await this.guestPowerShellBackground(
       "update-dev",
       `$ErrorActionPreference = 'Stop'
 ${windowsPortableGitPathScript}
-$configPath = Join-Path $env:USERPROFILE '.aurotrone\\aurotrone.json'
+$configPath = Join-Path $env:USERPROFILE '.max\\max.json'
 if (Test-Path $configPath) {
   $config = Get-Content $configPath -Raw | ConvertFrom-Json
 } else {
@@ -555,12 +555,12 @@ if ($null -eq $config.update) {
 $config.update | Add-Member -Force -MemberType NoteProperty -Name channel -Value 'dev'
 $config | ConvertTo-Json -Depth 100 | Set-Content -Path $configPath -Encoding utf8
 ${windowsScopedEnvFunction}
-$script:AurotroneUpdateExit = 0
-Invoke-WithScopedEnv @{ AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS = '1'${devTargetEntry} } {
-  Invoke-Aurotrone update --channel dev --yes --json --no-restart --timeout ${this.updateTimeoutSeconds}
-  $script:AurotroneUpdateExit = $LASTEXITCODE
+$script:MaxUpdateExit = 0
+Invoke-WithScopedEnv @{ MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS = '1'${devTargetEntry} } {
+  Invoke-Max update --channel dev --yes --json --no-restart --timeout ${this.updateTimeoutSeconds}
+  $script:MaxUpdateExit = $LASTEXITCODE
 }
-if ($script:AurotroneUpdateExit -ne 0) { throw "aurotrone update failed with exit code $script:AurotroneUpdateExit" }
+if ($script:MaxUpdateExit -ne 0) { throw "max update failed with exit code $script:MaxUpdateExit" }
 `,
       this.updatePhaseTimeoutMs,
       this.updateTimeoutSeconds * 1000 + 60_000,
@@ -575,13 +575,13 @@ if ($script:AurotroneUpdateExit -ne 0) { throw "aurotrone update failed with exi
     this.guestPowerShell(windowsFreshShellVersionScript, { readOnly: true });
     const status = this.guestPowerShell(
       `${windowsPortableGitPathScript}
-Invoke-Aurotrone update status --json`,
+Invoke-Max update status --json`,
       { readOnly: true },
     );
     assertDevChannelUpdate(status, this.devTargetCommit, () =>
       this.guestPowerShell(
         `${windowsPortableGitPathScript}
-$checkoutPath = Join-Path $env:USERPROFILE 'aurotrone'
+$checkoutPath = Join-Path $env:USERPROFILE 'max'
 git.exe -C $checkoutPath rev-parse HEAD`,
         { readOnly: true },
       ),
@@ -592,7 +592,7 @@ git.exe -C $checkoutPath rev-parse HEAD`,
     const gatewayArgs =
       action === "stop"
         ? `$gatewayArgs = @('gateway', 'stop')
-$stopHelp = (Invoke-Aurotrone gateway stop --help 2>&1 | Out-String)
+$stopHelp = (Invoke-Max gateway stop --help 2>&1 | Out-String)
 if ($stopHelp -match '(?m)^\\s+--force(?:\\s|$)') {
   $gatewayArgs += '--force'
 }`
@@ -602,7 +602,7 @@ if ($stopHelp -match '(?m)^\\s+--force(?:\\s|$)') {
       `$ErrorActionPreference = 'Continue'
 $PSNativeCommandUseErrorActionPreference = $false
 ${gatewayArgs}
-Invoke-Aurotrone @gatewayArgs
+Invoke-Max @gatewayArgs
 if ($LASTEXITCODE -ne 0) { throw "gateway ${action} failed with exit code $LASTEXITCODE" }`,
       420_000,
     );
@@ -615,7 +615,7 @@ if ($LASTEXITCODE -ne 0) { throw "gateway ${action} failed with exit code $LASTE
     const start = Date.now();
     while (Date.now() < deadline) {
       const probe = this.guestPowerShell(
-        "Invoke-Aurotrone gateway status --deep --require-rpc --timeout 30000 --json",
+        "Invoke-Max gateway status --deep --require-rpc --timeout 30000 --json",
         { check: false, timeoutMs: 60_000, readOnly: true },
       );
       const status = JSON.parse(probe || "{}") as { rpc?: { ok?: boolean } };
@@ -626,7 +626,7 @@ if ($LASTEXITCODE -ne 0) { throw "gateway ${action} failed with exit code $LASTE
         warn(
           `gateway-reachable recovery: gateway start after ${Math.floor((Date.now() - start) / 1000)}s`,
         );
-        this.guestPowerShell("Invoke-Aurotrone gateway start", {
+        this.guestPowerShell("Invoke-Max gateway start", {
           check: false,
           timeoutMs: 120_000,
         });
@@ -640,12 +640,12 @@ if ($LASTEXITCODE -ne 0) { throw "gateway ${action} failed with exit code $LASTE
   }
 
   private showGatewayStatusCompat(): void {
-    const help = this.guestPowerShell("Invoke-Aurotrone gateway status --help", {
+    const help = this.guestPowerShell("Invoke-Max gateway status --help", {
       check: false,
       readOnly: true,
     });
     const suffix = help.includes("--require-rpc") ? "--deep --require-rpc" : "--deep";
-    this.guestPowerShell(`Invoke-Aurotrone gateway status ${suffix}`, { readOnly: true });
+    this.guestPowerShell(`Invoke-Max gateway status ${suffix}`, { readOnly: true });
   }
 
   private verifyTurn(): Promise<void> {
@@ -674,7 +674,7 @@ ${windowsAgentTurnScript({
     '${resolveParallelsModelTimeoutSeconds("windows")}',
     '--json'
   )
-  $output = Invoke-Aurotrone @args 2>&1`,
+  $output = Invoke-Max @args 2>&1`,
   sessionId: "parallels-windows-smoke",
   retryOnCommandFailure: true,
 })}`,
@@ -683,7 +683,7 @@ ${windowsAgentTurnScript({
   }
 
   private async extractLastVersion(phaseName: string): Promise<string> {
-    return await extractLastAurotroneVersion(this.runDir, phaseName, /Aurotrone\s+([0-9][^\s]*)/gi);
+    return await extractLastMaxVersion(this.runDir, phaseName, /Max\s+([0-9][^\s]*)/gi);
   }
 
   protected async writeSummary(): Promise<string> {

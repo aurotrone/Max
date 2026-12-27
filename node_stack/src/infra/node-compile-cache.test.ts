@@ -3,10 +3,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { build } from "esbuild";
 import { afterEach, expect, it } from "vitest";
-import { resolveAurotroneCompileCacheDirectory } from "../../node-compile-cache.mjs";
+import { resolveMaxCompileCacheDirectory } from "../../node-compile-cache.mjs";
 import { collectPackageRootModules } from "../../scripts/lib/package-root-modules.mts";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { listDirectoryTreeStrict } from "./directory-walk.js";
@@ -20,7 +20,7 @@ const evalModule = (script: string, env: NodeJS.ProcessEnv = {}) =>
   run(process.execPath, ["--input-type=module", "--eval", script], { env });
 
 async function fileTree(files: Record<string, string> = {}) {
-  const root = tempDirs.make("aurotrone-cache-");
+  const root = tempDirs.make("max-cache-");
   for (const [name, contents] of Object.entries(files)) {
     const file = path.join(root, name);
     await fs.mkdir(path.dirname(file), { recursive: true });
@@ -31,14 +31,14 @@ async function fileTree(files: Record<string, string> = {}) {
 
 async function cacheFixture() {
   const root = await fileTree();
-  const cache = path.join(root, "aurotrone");
+  const cache = path.join(root, "max");
   const directory = path.join(cache, "2026.9.6", "1000-100");
   await fs.mkdir(directory, { recursive: true });
   return { root, cache, directory };
 }
 
 it("remains synchronously importable from CommonJS bundles", async () => {
-  const outfile = path.join(tempDirs.make("aurotrone-cache-commonjs-"), "cache.cjs");
+  const outfile = path.join(tempDirs.make("max-cache-commonjs-"), "cache.cjs");
   await build({
     entryPoints: [modulePath],
     outfile,
@@ -72,7 +72,7 @@ it("prewarms the release graph, respecting the disabled cache policy", async () 
     env: { ...env, NODE_COMPILE_CACHE: undefined, TMPDIR: root, TMP: root, TEMP: root },
   });
   const loaded = await fs.readFile(path.join(root, "loaded"), "utf8");
-  expect(loaded).toContain(path.join(root, "node-compile-cache", "aurotrone", "2026.10.1"));
+  expect(loaded).toContain(path.join(root, "node-compile-cache", "max", "2026.10.1"));
   expect((await fs.readdir(loaded)).length).toBeGreaterThan(0);
 });
 
@@ -82,9 +82,9 @@ it("does not activate native bytecode caching when disabled", async () => {
   const script = `
       import { enableCompileCache, getCompileCacheDir } from "node:module";
       import { setImmediate as nextTurn } from "node:timers/promises";
-      import { scheduleAurotroneCompileCacheFlush } from ${JSON.stringify(helperUrl.href)};
+      import { scheduleMaxCompileCacheFlush } from ${JSON.stringify(helperUrl.href)};
       enableCompileCache(${JSON.stringify(cache)});
-      scheduleAurotroneCompileCacheFlush();
+      scheduleMaxCompileCacheFlush();
       await nextTurn();
       process.stdout.write(String(getCompileCacheDir()));
     `;
@@ -103,8 +103,8 @@ it("still scopes an inherited Gateway cache without a real launcher channel", as
   const root = await fileTree();
   const { stdout } = await evalModule(
     `
-    import { resolveAurotroneCompileCacheRespawnEnv } from ${JSON.stringify(helperUrl.href)};
-    const env = resolveAurotroneCompileCacheRespawnEnv({
+    import { resolveMaxCompileCacheRespawnEnv } from ${JSON.stringify(helperUrl.href)};
+    const env = resolveMaxCompileCacheRespawnEnv({
       directory: ${JSON.stringify(path.join(root, "candidate-cache"))},
       foregroundGateway: true,
     });
@@ -112,23 +112,23 @@ it("still scopes an inherited Gateway cache without a real launcher channel", as
   `,
     {
       NODE_COMPILE_CACHE: path.join(root, "inherited-cache"),
-      AUROTRONE_LAUNCHER_IPC: "1",
+      MAX_LAUNCHER_IPC: "1",
     },
   );
   expect(JSON.parse(stdout)).toMatchObject({
     NODE_DISABLE_COMPILE_CACHE: "1",
-    AUROTRONE_PACKAGED_COMPILE_CACHE_RESPAWNED: "gateway",
+    MAX_PACKAGED_COMPILE_CACHE_RESPAWNED: "gateway",
     NODE_COMPILE_CACHE: path.join(root, "candidate-cache"),
   });
 });
 
 it("drops an inherited Gateway cache if the scoped Windows path is too long during Node recovery", async () => {
   const { stdout, stderr } = await evalModule(`
-    import { resolveAurotroneCompileCacheDirectory, resolveAurotroneCompileCacheRespawnEnv } from ${JSON.stringify(helperUrl.href)};
+    import { resolveMaxCompileCacheDirectory, resolveMaxCompileCacheRespawnEnv } from ${JSON.stringify(helperUrl.href)};
     Object.defineProperty(process, "platform", { value: "win32" });
     const env = { NODE_COMPILE_CACHE: process.cwd().padEnd(190, "a") };
-    const directory = resolveAurotroneCompileCacheDirectory({ installRoot: process.cwd(), env, foregroundGateway: true });
-    const next = resolveAurotroneCompileCacheRespawnEnv({ directory, env, foregroundGateway: true, replacingRuntime: true });
+    const directory = resolveMaxCompileCacheDirectory({ installRoot: process.cwd(), env, foregroundGateway: true });
+    const next = resolveMaxCompileCacheRespawnEnv({ directory, env, foregroundGateway: true, replacingRuntime: true });
     process.stdout.write(JSON.stringify(next ?? env));
   `);
   expect(stderr).toContain("Windows cache path exceeds 200 characters");
@@ -141,7 +141,7 @@ async function maintainCompileCache(directory: string) {
 
 it.each([
   ["another-app", "1000-100"],
-  ["aurotrone", "unowned"],
+  ["max", "unowned"],
 ])("preserves unqualified cache directories: %s/%s", async (owner, marker) => {
   const root = await fileTree({ [`${owner}/2026.9.6/2000-100/bytecode`]: "keep" });
   const version = path.join(root, owner, "2026.9.6");
@@ -160,17 +160,17 @@ it("keeps inherited cache namespaces flat and retains recently prepared builds",
   const root = await fileTree({ "package.json": '{"version":"2026.9.6"}' });
   await fs.mkdir(path.join(root, "dist"));
   const base = path.join(root, "cache");
-  let inherited = path.join(base, "aurotrone", "2026.9.6", "build-legacy");
+  let inherited = path.join(base, "max", "2026.9.6", "build-legacy");
   const directories = new Map<string, string>();
   for (let invocation = 0; invocation < 4; invocation++) {
     const buildId = `2026.9.7-release-c074824a27c${invocation % 2}-2026-09-29T23-33-45.013Z`;
     await fs.writeFile(path.join(root, "dist", "build-info.json"), JSON.stringify({ buildId }));
     const options = { installRoot: root, env: { NODE_COMPILE_CACHE: inherited } };
     const directory = expectDefined(
-      resolveAurotroneCompileCacheDirectory(options),
+      resolveMaxCompileCacheDirectory(options),
       "cache directory",
     );
-    expect(path.dirname(directory)).toBe(path.join(base, "aurotrone", "2026.9.6"));
+    expect(path.dirname(directory)).toBe(path.join(base, "max", "2026.9.6"));
     expect(path.basename(directory)).toMatch(/^[a-f0-9]{16}$/);
     if (directories.has(buildId)) {
       expect(directory).toBe(directories.get(buildId));
@@ -288,7 +288,7 @@ it("makes bounded progress through tiny entries without claiming an incomplete p
 it.each(["root", "version", "build"] as const)("rejects the %s cache symlink", async (boundary) => {
   const root = await fileTree({ "outside/keep": "keep" });
   const outside = path.join(root, "outside");
-  const cache = path.join(root, "cache", "aurotrone");
+  const cache = path.join(root, "cache", "max");
   const version = path.join(cache, "2026.9.6");
   const directory = path.join(version, "1000-100");
   const target = boundary === "root" ? cache : boundary === "version" ? version : directory;

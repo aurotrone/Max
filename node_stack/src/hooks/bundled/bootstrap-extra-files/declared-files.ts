@@ -1,8 +1,8 @@
 import { resolveExtraBootstrapPatterns } from "../../../agents/workspace-bootstrap-policy.js";
 import { loadExtraBootstrapFilesWithDiagnostics } from "../../../agents/workspace.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 export async function loadDeclaredExtraBootstrapFiles(params: {
-  config: AurotroneConfig | undefined;
+  config: MaxConfig | undefined;
   workspaceDir: string;
 }): ReturnType<typeof loadExtraBootstrapFilesWithDiagnostics> {
   const patterns = resolveExtraBootstrapPatterns(params.config);

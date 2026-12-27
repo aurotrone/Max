@@ -12,7 +12,7 @@ const { isDebugProxyGlobalFetchPatchInstalledMock } = vi.hoisted(() => ({
   isDebugProxyGlobalFetchPatchInstalledMock: vi.fn(() => false),
 }));
 
-vi.mock("aurotrone/plugin-sdk/proxy-capture", () => ({
+vi.mock("max/plugin-sdk/proxy-capture", () => ({
   isDebugProxyGlobalFetchPatchInstalled: isDebugProxyGlobalFetchPatchInstalledMock,
 }));
 
@@ -33,7 +33,7 @@ const mockWebClient = vi.mocked(SlackWebClient);
 
 const TEST_ENV_KEYS = [
   "SLACK_API_URL",
-  "AUROTRONE_SLACK_API_URL",
+  "MAX_SLACK_API_URL",
   "ALL_PROXY",
   "HTTPS_PROXY",
   "HTTP_PROXY",
@@ -42,8 +42,8 @@ const TEST_ENV_KEYS = [
   "http_proxy",
   "NO_PROXY",
   "no_proxy",
-  "AUROTRONE_PROXY_ACTIVE",
-  "AUROTRONE_PROXY_CA_FILE",
+  "MAX_PROXY_ACTIVE",
+  "MAX_PROXY_CA_FILE",
 ] as const;
 
 function requireFetch(options: WebClientOptions): NonNullable<WebClientOptions["fetch"]> {

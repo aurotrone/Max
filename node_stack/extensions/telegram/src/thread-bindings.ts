@@ -1,20 +1,20 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   resolveThreadBindingLifecycle,
   unregisterSessionBindingAdapter,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveNonNegativeIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { runQueuedStoreWrite } from "aurotrone/plugin-sdk/sqlite-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/conversation-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { resolveNonNegativeIntegerOption } from "max/plugin-sdk/number-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/routing";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { runQueuedStoreWrite } from "max/plugin-sdk/sqlite-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   createAccountScopedBindingAdapterV2,
   registerSessionBindingAdapterV2,
   resolveThreadBindingTargetKind,
   warnPluginSdkDeprecation,
-} from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
+} from "max/plugin-sdk/thread-bindings-session-runtime";
 import { getTelegramRuntime } from "./runtime.js";
 import type { TelegramRuntime } from "./runtime.types.js";
 import { loadTelegramSendModule } from "./send-runtime.js";
@@ -49,7 +49,7 @@ const DEFAULT_THREAD_BINDING_IDLE_TIMEOUT_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_THREAD_BINDING_MAX_AGE_MS = 0;
 const THREAD_BINDINGS_SWEEP_INTERVAL_MS = 60_000;
 type TelegramThreadBindingManagerParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string;
   persist?: boolean;
   idleTimeoutMs?: number;

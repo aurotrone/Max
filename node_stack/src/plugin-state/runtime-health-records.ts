@@ -1,4 +1,4 @@
-import { hasNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import { hasNonEmptyString } from "@max/normalization-core/string-coerce";
 import type { PluginStateEntry } from "./plugin-state-store.types.js";
 
 export type RuntimeHealthRecordEnvelope = {

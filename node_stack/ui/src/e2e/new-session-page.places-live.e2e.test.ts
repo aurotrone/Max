@@ -108,7 +108,7 @@ suite.define(() => {
     const { page, gateway } = await openCloud({
       agentModel: "anthropic/claude-sonnet-4-6",
       models: [
-        runtimeModel("claude-sonnet-4-6", "Claude Sonnet 4.6", "anthropic", "aurotrone"),
+        runtimeModel("claude-sonnet-4-6", "Claude Sonnet 4.6", "anthropic", "max"),
         runtimeModel("gpt-5.6-luna", "GPT-5.6 Luna", "openai", "codex"),
       ],
     });

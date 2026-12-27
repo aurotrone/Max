@@ -1,13 +1,13 @@
 # Permissions
 
-`@aurotrone/fs-safe/permissions` contains the curated mode and permission inspection helpers used by secure file reads and by applications that want to report actionable permission problems.
+`@max/fs-safe/permissions` contains the curated mode and permission inspection helpers used by secure file reads and by applications that want to report actionable permission problems.
 
 ```ts
 import {
   formatPermissionDetail,
   formatPermissionRemediation,
   inspectPathPermissions,
-} from "@aurotrone/fs-safe/permissions";
+} from "@max/fs-safe/permissions";
 
 const perms = await inspectPathPermissions("/var/lib/app/auth.token");
 console.log(formatPermissionDetail("/var/lib/app/auth.token", perms));
@@ -87,7 +87,7 @@ AppContainers ([nodejs/node#66374](https://github.com/nodejs/node/issues/66374),
 [libuv/libuv#5178](https://github.com/libuv/libuv/issues/5178)); fs-safe must not
 start the .NET helper or a Node helper child there.
 
-The low-level Windows ACL parser and `icacls` command builders live in `@aurotrone/fs-safe/advanced`:
+The low-level Windows ACL parser and `icacls` command builders live in `@max/fs-safe/advanced`:
 
 ```ts
 import {
@@ -98,7 +98,7 @@ import {
   parseIcaclsOutput,
   resolveWindowsUserPrincipal,
   summarizeWindowsAcl,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 
 inspectWindowsAcl(path, { env, exec });
 parseIcaclsOutput(output, targetPath);
@@ -147,7 +147,7 @@ that inject a custom `exec` implementation own that executor's deadline.
 Failed owner and ACL inspections retain `error` text and an optional
 `errorDetail: PermissionCommandFailure` with `command`, integer `durationMs`,
 `timedOut`, `exitCode`, `signal`, and `stderr`. The type is exported from both
-`@aurotrone/fs-safe/permissions` and `@aurotrone/fs-safe/advanced`. Built-in
+`@max/fs-safe/permissions` and `@max/fs-safe/advanced`. Built-in
 execution measures elapsed time; injected execFile-shaped failures receive
 best-effort command diagnostics. Plain errors have no `errorDetail`.
 Display reasons and stderr escape control characters and are limited to 400
@@ -190,7 +190,7 @@ staging can reject an incomplete descriptor and ignore inherit-only ACEs before
 applying its own exact SID policy:
 
 ```ts
-import { readOwnerAndDacl } from "@aurotrone/fs-safe/permissions";
+import { readOwnerAndDacl } from "@max/fs-safe/permissions";
 
 const facts = readOwnerAndDacl(stagingDirectory);
 if (facts.status === "unsupported-platform") {
@@ -252,7 +252,7 @@ Use `readOwnerAndDaclBatch()` when several paths, such as a directory and its
 ancestors, need inspection without blocking the caller's event loop:
 
 ```ts
-import { readOwnerAndDaclBatch } from "@aurotrone/fs-safe/permissions";
+import { readOwnerAndDaclBatch } from "@max/fs-safe/permissions";
 
 const facts = await readOwnerAndDaclBatch(stagingDirectories, { timeoutMs: 60_000 });
 ```
@@ -316,10 +316,10 @@ budget and documented failure behavior.
 
 ```ts
 import path from "node:path";
-import { createPrivateDirectory } from "@aurotrone/fs-safe/permissions";
+import { createPrivateDirectory } from "@max/fs-safe/permissions";
 
 const sqliteDirectory =
-  "C:\\Users\\me\\AppData\\Local\\Aurotrone\\private-databases";
+  "C:\\Users\\me\\AppData\\Local\\Max\\private-databases";
 await createPrivateDirectory(sqliteDirectory);
 await openSqlite(path.join(sqliteDirectory, "sessions.sqlite"));
 ```

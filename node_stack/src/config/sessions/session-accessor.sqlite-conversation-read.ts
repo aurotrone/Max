@@ -1,11 +1,11 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
   sqliteStringSet,
 } from "../../infra/kysely-sync.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
   isBindableConversationAddress,
   normalizeStoredConversationRef,
@@ -17,12 +17,12 @@ import { parseStoredConversationRouteContext } from "./conversation-route-contex
 import { parseSessionEntryJson } from "./session-accessor.sqlite-status.js";
 
 export function selectConversationRowsFromDatabase(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   options: ConversationReadQuery = {},
 ): ConversationRecord[] {
   const db = getNodeSqliteKysely<
     Pick<
-      AurotroneAgentKyselyDatabase,
+      MaxAgentKyselyDatabase,
       "conversations" | "session_conversations" | "session_windows" | "session_nodes"
     >
   >(database.db);
@@ -178,7 +178,7 @@ export function selectConversationRowsFromDatabase(
 }
 
 export function resolveConversationInDatabase(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   conversationRef: string,
 ): ConversationRecord | undefined {
   return selectConversationRowsFromDatabase(database, { conversationRef, limit: 1 })[0];

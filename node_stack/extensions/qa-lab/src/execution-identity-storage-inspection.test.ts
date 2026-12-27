@@ -22,8 +22,8 @@ beforeEach(async () => {
   gateway = env.gateway;
   stateDir = path.join(gateway.tempRoot, "inspection");
   await fs.mkdir(stateDir);
-  databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
-  gateway.runtimeEnv.AUROTRONE_STATE_DIR = stateDir;
+  databasePath = path.join(stateDir, "state", "max.sqlite");
+  gateway.runtimeEnv.MAX_STATE_DIR = stateDir;
   gateway.call = async () => {
     throw new Error("unexpected Gateway call");
   };

@@ -124,7 +124,7 @@ async function stageHistoricalResult(
       ? `\ngit-history ${JSON.stringify({ baseCommit: base.manifest.baseCommit, headCommit: base.manifest.baseCommit, descendsFromBase: false, unavailableReason: "Historical checkpoint without a Git export" })}`
       : "";
   const message = Buffer.from(
-    `Aurotrone worker workspace result\nversion ${version}\nbase-ref ${base.ref}\ncurrent-ref ${current.ref}\nbase-bytes ${Buffer.byteLength(base.raw)}\ncurrent-bytes ${Buffer.byteLength(current.raw)}${history}\n\n${base.raw}${current.raw}`,
+    `Max worker workspace result\nversion ${version}\nbase-ref ${base.ref}\ncurrent-ref ${current.ref}\nbase-bytes ${Buffer.byteLength(base.raw)}\ncurrent-bytes ${Buffer.byteLength(current.raw)}${history}\n\n${base.raw}${current.raw}`,
   );
   const chunks: Uint8Array[] = blobs.flatMap((blob) => [
     Buffer.from(`blob\nmark :${blob.mark}\ndata ${blob.content.byteLength}\n`),
@@ -133,7 +133,7 @@ async function stageHistoricalResult(
   ]);
   chunks.push(
     Buffer.from(
-      `commit ${ref}\nauthor Aurotrone <aurotrone@localhost> 0 +0000\ncommitter Aurotrone <aurotrone@localhost> 0 +0000\ndata ${message.byteLength}\n`,
+      `commit ${ref}\nauthor Max <max@localhost> 0 +0000\ncommitter Max <max@localhost> 0 +0000\ndata ${message.byteLength}\n`,
     ),
     message,
     Buffer.from("\ndeleteall\n"),

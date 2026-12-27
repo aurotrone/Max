@@ -2,7 +2,7 @@ import {
   emitTrustedDiagnosticEvent,
   hasPendingInternalDiagnosticEvent,
   type DiagnosticEventPayload,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
 import type { CodexDynamicToolRuntimeResponse } from "./dynamic-tool-response-state.js";
 import type { CodexDynamicToolCallParams } from "./protocol.js";
 

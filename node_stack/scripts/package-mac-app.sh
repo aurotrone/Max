@@ -10,21 +10,21 @@ source "$ROOT_DIR/scripts/lib/mac-pnpm.sh"
 source "$ROOT_DIR/scripts/lib/swift-toolchain.sh"
 source "$ROOT_DIR/scripts/lib/build-metadata.sh"
 source "$ROOT_DIR/scripts/lib/mac-app-bundle.sh"
-REUSE_SOURCE_BUILD="${AUROTRONE_MAC_REUSE_BUILD:-0}"
+REUSE_SOURCE_BUILD="${MAX_MAC_REUSE_BUILD:-0}"
 case "$REUSE_SOURCE_BUILD" in
   0 | 1) ;;
-  *) echo "ERROR: AUROTRONE_MAC_REUSE_BUILD must be 0 or 1." >&2; exit 1 ;;
+  *) echo "ERROR: MAX_MAC_REUSE_BUILD must be 0 or 1." >&2; exit 1 ;;
 esac
-CLOUD_WORKER_HOST="${AUROTRONE_MAC_CLOUD_WORKER_HOST:-0}"
+CLOUD_WORKER_HOST="${MAX_MAC_CLOUD_WORKER_HOST:-0}"
 case "$CLOUD_WORKER_HOST" in
   0 | 1) ;;
-  *) echo "ERROR: AUROTRONE_MAC_CLOUD_WORKER_HOST must be 0 or 1." >&2; exit 1 ;;
+  *) echo "ERROR: MAX_MAC_CLOUD_WORKER_HOST must be 0 or 1." >&2; exit 1 ;;
 esac
-APP_BUNDLE_NAME=Aurotrone.app
+APP_BUNDLE_NAME=Max.app
 if [[ "$CLOUD_WORKER_HOST" == "1" ]]; then
-  APP_BUNDLE_NAME=AurotroneCloudWorker.app
-  if [[ "${BUNDLE_ID:-ai.aurotrone.cloud-worker}" != ai.aurotrone.cloud-worker ]]; then
-    echo "ERROR: Cloud worker packaging requires BUNDLE_ID=ai.aurotrone.cloud-worker." >&2
+  APP_BUNDLE_NAME=MaxCloudWorker.app
+  if [[ "${BUNDLE_ID:-ai.max.cloud-worker}" != ai.max.cloud-worker ]]; then
+    echo "ERROR: Cloud worker packaging requires BUNDLE_ID=ai.max.cloud-worker." >&2
     exit 1
   fi
   if [[ "${ALLOW_ADHOC_SIGNING:-0}" == 1 || "${SIGN_IDENTITY:-}" == - ||
@@ -32,22 +32,22 @@ if [[ "$CLOUD_WORKER_HOST" == "1" ]]; then
     echo "ERROR: Cloud worker packaging requires a complete Developer ID signature." >&2
     exit 1
   fi
-  BUNDLE_ID=ai.aurotrone.cloud-worker
-elif [[ "${BUNDLE_ID:-}" == ai.aurotrone.cloud-worker ]]; then
-  echo "ERROR: Use AUROTRONE_MAC_CLOUD_WORKER_HOST=1 to build the cloud worker app." >&2
+  BUNDLE_ID=ai.max.cloud-worker
+elif [[ "${BUNDLE_ID:-}" == ai.max.cloud-worker ]]; then
+  echo "ERROR: Use MAX_MAC_CLOUD_WORKER_HOST=1 to build the cloud worker app." >&2
   exit 1
 fi
 DEFAULT_APP_ROOT="$ROOT_DIR/dist/$APP_BUNDLE_NAME"
-APP_ROOT="${AUROTRONE_PACKAGE_APP_ROOT:-$DEFAULT_APP_ROOT}"
+APP_ROOT="${MAX_PACKAGE_APP_ROOT:-$DEFAULT_APP_ROOT}"
 case "$APP_ROOT" in
   "$ROOT_DIR/dist/"*) ;;
   *)
-    echo "ERROR: AUROTRONE_PACKAGE_APP_ROOT must stay under $ROOT_DIR/dist" >&2
+    echo "ERROR: MAX_PACKAGE_APP_ROOT must stay under $ROOT_DIR/dist" >&2
     exit 1
     ;;
 esac
-if [[ "$CLOUD_WORKER_HOST" == "1" && "${APP_ROOT##*/}" != AurotroneCloudWorker.app ]]; then
-  echo "ERROR: Cloud worker output must be named AurotroneCloudWorker.app." >&2
+if [[ "$CLOUD_WORKER_HOST" == "1" && "${APP_ROOT##*/}" != MaxCloudWorker.app ]]; then
+  echo "ERROR: Cloud worker output must be named MaxCloudWorker.app." >&2
   exit 1
 fi
 APP_DESTINATION="$APP_ROOT"
@@ -55,18 +55,18 @@ APP_STAGE_DIR=""
 SWIFT_BUILD_PID=""
 SWIFT_BUILD_RESULTS=""
 BUILD_ROOT="$ROOT_DIR/apps/macos/.build"
-PRODUCT="Aurotrone"
-MLX_TTS_HELPER_PRODUCT="aurotrone-mlx-tts"
+PRODUCT="Max"
+MLX_TTS_HELPER_PRODUCT="max-mlx-tts"
 MLX_TTS_HELPER_ROOT="$ROOT_DIR/apps/macos-mlx-tts"
 MLX_TTS_HELPER_BUILD_ROOT="$MLX_TTS_HELPER_ROOT/.build"
-BUNDLE_ID="${BUNDLE_ID:-ai.aurotrone.mac.debug}"
+BUNDLE_ID="${BUNDLE_ID:-ai.max.mac.debug}"
 PKG_VERSION="$(cd "$ROOT_DIR" && node -p "require('./package.json').version" 2>/dev/null || echo "0.0.0")"
 BUILD_CONFIG="${BUILD_CONFIG:-debug}"
-SIGNING_VARIANT="${AUROTRONE_MAC_SIGNING_VARIANT:-standard}"
+SIGNING_VARIANT="${MAX_MAC_SIGNING_VARIANT:-standard}"
 case "$SIGNING_VARIANT" in
   standard | elevation-host) ;;
   *)
-    echo "ERROR: Unknown AUROTRONE_MAC_SIGNING_VARIANT value: $SIGNING_VARIANT (use standard|elevation-host)" >&2
+    echo "ERROR: Unknown MAX_MAC_SIGNING_VARIANT value: $SIGNING_VARIANT (use standard|elevation-host)" >&2
     exit 1
     ;;
 esac
@@ -80,23 +80,23 @@ fi
 
 
 
-SKIP_MLX_TTS="${AUROTRONE_SKIP_MLX_TTS:-0}"
+SKIP_MLX_TTS="${MAX_SKIP_MLX_TTS:-0}"
 if [[ "$SKIP_MLX_TTS" == "1" && "$BUILD_CONFIG" == "release" ]]; then
-  echo "ERROR: AUROTRONE_SKIP_MLX_TTS is not allowed for release builds; the MLX voice helper must ship in release." >&2
+  echo "ERROR: MAX_SKIP_MLX_TTS is not allowed for release builds; the MLX voice helper must ship in release." >&2
   exit 1
 fi
-BUILD_TS="$(aurotrone_resolve_build_timestamp)"
+BUILD_TS="$(max_resolve_build_timestamp)"
 if [[ "$BUILD_CONFIG" == "release" ]]; then
-  AUROTRONE_REQUIRE_BUILD_METADATA=1
+  MAX_REQUIRE_BUILD_METADATA=1
 fi
-BUILD_GIT_COMMIT="$(aurotrone_resolve_git_commit "$ROOT_DIR")"
+BUILD_GIT_COMMIT="$(max_resolve_git_commit "$ROOT_DIR")"
 if [[ "$BUILD_CONFIG" == "release" || "$REUSE_SOURCE_BUILD" == "1" ]]; then
   /bin/bash "$ROOT_DIR/scripts/apple-release-source-check.sh" \
     --root "$ROOT_DIR" \
     --expected-commit "$BUILD_GIT_COMMIT"
 fi
-export AUROTRONE_BUILD_TIMESTAMP="$BUILD_TS"
-if aurotrone_is_full_git_commit "$BUILD_GIT_COMMIT"; then
+export MAX_BUILD_TIMESTAMP="$BUILD_TS"
+if max_is_full_git_commit "$BUILD_GIT_COMMIT"; then
   export GIT_COMMIT="$BUILD_GIT_COMMIT"
 else
   unset GIT_COMMIT
@@ -118,7 +118,7 @@ fi
 IFS=' ' read -r -a BUILD_ARCHS <<< "$BUILD_ARCHS_VALUE"
 PRIMARY_ARCH="${BUILD_ARCHS[0]}"
 SPARKLE_PUBLIC_ED_KEY="${SPARKLE_PUBLIC_ED_KEY:-AGCY8w5vHirVfGGDGc8Szc5iuOqupZSh9pMj/Qs67XI=}"
-SPARKLE_FEED_URL="${SPARKLE_FEED_URL:-https://raw.githubusercontent.com/aurotrone/aurotrone/main/appcast.xml}"
+SPARKLE_FEED_URL="${SPARKLE_FEED_URL:-https://raw.githubusercontent.com/max/Max/main/appcast.xml}"
 AUTO_CHECKS=true
 if [[ "$BUNDLE_ID" == *.debug || "$CLOUD_WORKER_HOST" == "1" ]]; then
   SPARKLE_FEED_URL=""
@@ -158,9 +158,9 @@ if not isinstance(revision, str) or re.fullmatch(r"[0-9a-f]{40}", revision) is N
 print(revision, end="")
 PY
   )"
-  local expected="${AUROTRONE_EXPECTED_PEEKABOO_SOURCE_COMMIT:-}"
+  local expected="${MAX_EXPECTED_PEEKABOO_SOURCE_COMMIT:-}"
   if [[ -n "$expected" && ! "$expected" =~ ^[0-9a-f]{40}$ ]]; then
-    echo "ERROR: AUROTRONE_EXPECTED_PEEKABOO_SOURCE_COMMIT must be a full lowercase 40-character SHA" >&2
+    echo "ERROR: MAX_EXPECTED_PEEKABOO_SOURCE_COMMIT must be a full lowercase 40-character SHA" >&2
     return 1
   fi
   if [[ -n "$expected" && "$revision" != "$expected" ]]; then
@@ -317,8 +317,8 @@ if [[ "$REUSE_SOURCE_BUILD" == "1" ]]; then
 
   BUILD_TS="$(node --import "$ROOT_DIR/scripts/tsx.mjs" \
     "$ROOT_DIR/scripts/verify-mac-source-build.mts" "$ROOT_DIR" "$APP_VERSION" "$BUILD_GIT_COMMIT")"
-  export AUROTRONE_BUILD_TIMESTAMP="$BUILD_TS"
-  echo "📦 Reusing verified source runtime (AUROTRONE_MAC_REUSE_BUILD=1)"
+  export MAX_BUILD_TIMESTAMP="$BUILD_TS"
+  echo "📦 Reusing verified source runtime (MAX_MAC_REUSE_BUILD=1)"
 else
   if [[ "${SKIP_TSC:-0}" == "1" ]]; then
     echo "📦 SKIP_TSC no longer skips the app's private runtime; using the content-checked build cache"
@@ -326,7 +326,7 @@ else
   echo "📦 Building JS (pnpm build)"
 
 
-  export AUROTRONE_RUN_NODE_SKIP_DTS_BUILD="${AUROTRONE_RUN_NODE_SKIP_DTS_BUILD:-1}"
+  export MAX_RUN_NODE_SKIP_DTS_BUILD="${MAX_RUN_NODE_SKIP_DTS_BUILD:-1}"
   run_pnpm build
 fi
 
@@ -344,7 +344,7 @@ node "$ROOT_DIR/scripts/prepare-apple-mermaid.mjs"
 
 
 mkdir -p "$(dirname "$APP_DESTINATION")" "$ROOT_DIR/.artifacts"
-APP_STAGE_DIR="$(mktemp -d "$ROOT_DIR/.artifacts/.aurotrone-package.XXXXXX")"
+APP_STAGE_DIR="$(mktemp -d "$ROOT_DIR/.artifacts/.max-package.XXXXXX")"
 APP_ROOT="$APP_STAGE_DIR/$APP_BUNDLE_NAME"
 
 echo "🔨 Building $PRODUCT ($BUILD_CONFIG) [${BUILD_ARCHS[*]}]"
@@ -369,36 +369,36 @@ mkdir -p "$APP_ROOT/Contents/Resources"
 mkdir -p "$APP_ROOT/Contents/Frameworks"
 
 echo "📄 Copying Info.plist template"
-INFO_PLIST_SRC="$ROOT_DIR/apps/macos/Sources/Aurotrone/Resources/Info.plist"
+INFO_PLIST_SRC="$ROOT_DIR/apps/macos/Sources/Max/Resources/Info.plist"
 if [ ! -f "$INFO_PLIST_SRC" ]; then
   echo "ERROR: Info.plist template missing at $INFO_PLIST_SRC" >&2
   exit 1
 fi
 cp "$INFO_PLIST_SRC" "$APP_ROOT/Contents/Info.plist"
-PORT_GUARDIAN_STORAGE_VERSION="$(plist_print_required "$APP_ROOT/Contents/Info.plist" AurotronePortGuardianStorageVersion)"
+PORT_GUARDIAN_STORAGE_VERSION="$(plist_print_required "$APP_ROOT/Contents/Info.plist" MaxPortGuardianStorageVersion)"
 if [[ ! "$PORT_GUARDIAN_STORAGE_VERSION" =~ ^[1-9][0-9]*$ ]]; then
-  echo "ERROR: AurotronePortGuardianStorageVersion must be a positive integer." >&2
+  echo "ERROR: MaxPortGuardianStorageVersion must be a positive integer." >&2
   exit 1
 fi
 plist_set_string_required "$APP_ROOT/Contents/Info.plist" CFBundleIdentifier "$BUNDLE_ID"
 if [[ "$CLOUD_WORKER_HOST" == "1" ]]; then
-  plist_set_string_required "$APP_ROOT/Contents/Info.plist" CFBundleName "Aurotrone Cloud Worker"
-  plist_set_or_add_string "$APP_ROOT/Contents/Info.plist" CFBundleDisplayName "Aurotrone Cloud Worker"
-  /usr/libexec/PlistBuddy -c 'Add :AurotroneCloudWorkerHostVersion integer 1' "$APP_ROOT/Contents/Info.plist"
+  plist_set_string_required "$APP_ROOT/Contents/Info.plist" CFBundleName "Max Cloud Worker"
+  plist_set_or_add_string "$APP_ROOT/Contents/Info.plist" CFBundleDisplayName "Max Cloud Worker"
+  /usr/libexec/PlistBuddy -c 'Add :MaxCloudWorkerHostVersion integer 1' "$APP_ROOT/Contents/Info.plist"
   /usr/libexec/PlistBuddy -c 'Delete :CFBundleURLTypes' "$APP_ROOT/Contents/Info.plist"
 fi
 plist_set_string_required "$APP_ROOT/Contents/Info.plist" CFBundleShortVersionString "$APP_VERSION"
 plist_set_string_required "$APP_ROOT/Contents/Info.plist" CFBundleVersion "$APP_BUILD"
-plist_set_string_required "$APP_ROOT/Contents/Info.plist" AurotroneBuildTimestamp "$BUILD_TS"
-plist_set_string_required "$APP_ROOT/Contents/Info.plist" AurotroneGitCommit "$BUILD_GIT_COMMIT"
+plist_set_string_required "$APP_ROOT/Contents/Info.plist" MaxBuildTimestamp "$BUILD_TS"
+plist_set_string_required "$APP_ROOT/Contents/Info.plist" MaxGitCommit "$BUILD_GIT_COMMIT"
 RUNTIME_BUILD_ID="$(node -e 'console.log(require(process.argv[1]).buildId)' "$ROOT_DIR/dist/build-info.json")"
-plist_set_or_add_string "$APP_ROOT/Contents/Info.plist" AurotroneRuntimeBuildID "$RUNTIME_BUILD_ID"
+plist_set_or_add_string "$APP_ROOT/Contents/Info.plist" MaxRuntimeBuildID "$RUNTIME_BUILD_ID"
 plist_set_string_required "$APP_ROOT/Contents/Info.plist" PeekabooSourceCommit "$PEEKABOO_SOURCE_COMMIT"
 if [[ "$BUILD_CONFIG" == "release" ]]; then
-  EMBEDDED_GIT_COMMIT="$(plist_print_required "$APP_ROOT/Contents/Info.plist" AurotroneGitCommit)"
+  EMBEDDED_GIT_COMMIT="$(plist_print_required "$APP_ROOT/Contents/Info.plist" MaxGitCommit)"
   BRIDGE_SOURCE_COMMIT="$(plist_print_required "$APP_ROOT/Contents/Info.plist" PeekabooSourceCommit)"
   if [[ "$EMBEDDED_GIT_COMMIT" != "$BUILD_GIT_COMMIT" ]]; then
-    echo "ERROR: Release app Aurotrone source mismatch: AurotroneGitCommit='$EMBEDDED_GIT_COMMIT', expected='$BUILD_GIT_COMMIT'." >&2
+    echo "ERROR: Release app Max source mismatch: MaxGitCommit='$EMBEDDED_GIT_COMMIT', expected='$BUILD_GIT_COMMIT'." >&2
     exit 1
   fi
   if [[ "$BRIDGE_SOURCE_COMMIT" != "$PEEKABOO_SOURCE_COMMIT" ]]; then
@@ -411,32 +411,32 @@ plist_set_or_add_string "$APP_ROOT/Contents/Info.plist" SUPublicEDKey "$SPARKLE_
 plist_set_or_add_bool "$APP_ROOT/Contents/Info.plist" SUEnableAutomaticChecks "$AUTO_CHECKS"
 
 echo "🚚 Copying binary"
-cp "$BIN_PRIMARY" "$APP_ROOT/Contents/MacOS/Aurotrone"
+cp "$BIN_PRIMARY" "$APP_ROOT/Contents/MacOS/Max"
 if [[ "${#BUILD_ARCHS[@]}" -gt 1 ]]; then
   BIN_INPUTS=()
   for arch in "${BUILD_ARCHS[@]}"; do
     BIN_INPUTS+=("$(bin_for_arch "$arch")")
   done
-  /usr/bin/lipo -create "${BIN_INPUTS[@]}" -output "$APP_ROOT/Contents/MacOS/Aurotrone"
+  /usr/bin/lipo -create "${BIN_INPUTS[@]}" -output "$APP_ROOT/Contents/MacOS/Max"
 fi
-chmod +x "$APP_ROOT/Contents/MacOS/Aurotrone"
+chmod +x "$APP_ROOT/Contents/MacOS/Max"
 
-/usr/bin/codesign --remove-signature "$APP_ROOT/Contents/MacOS/Aurotrone" 2>/dev/null || true
+/usr/bin/codesign --remove-signature "$APP_ROOT/Contents/MacOS/Max" 2>/dev/null || true
 
 echo "🚚 Copying macOS control CLI"
-cp "$(mac_cli_bin_for_arch "$PRIMARY_ARCH")" "$APP_ROOT/Contents/MacOS/aurotrone-mac"
+cp "$(mac_cli_bin_for_arch "$PRIMARY_ARCH")" "$APP_ROOT/Contents/MacOS/max-mac"
 if [[ "${#BUILD_ARCHS[@]}" -gt 1 ]]; then
   MAC_CLI_BIN_INPUTS=()
   for arch in "${BUILD_ARCHS[@]}"; do
     MAC_CLI_BIN_INPUTS+=("$(mac_cli_bin_for_arch "$arch")")
   done
-  /usr/bin/lipo -create "${MAC_CLI_BIN_INPUTS[@]}" -output "$APP_ROOT/Contents/MacOS/aurotrone-mac"
+  /usr/bin/lipo -create "${MAC_CLI_BIN_INPUTS[@]}" -output "$APP_ROOT/Contents/MacOS/max-mac"
 fi
-chmod +x "$APP_ROOT/Contents/MacOS/aurotrone-mac"
-/usr/bin/codesign --remove-signature "$APP_ROOT/Contents/MacOS/aurotrone-mac" 2>/dev/null || true
+chmod +x "$APP_ROOT/Contents/MacOS/max-mac"
+/usr/bin/codesign --remove-signature "$APP_ROOT/Contents/MacOS/max-mac" 2>/dev/null || true
 
 if [[ "$SKIP_MLX_TTS" == "1" ]]; then
-  echo "🔇 Skipping MLX TTS helper copy (AUROTRONE_SKIP_MLX_TTS=1) — bundle omits Contents/MacOS/$MLX_TTS_HELPER_PRODUCT"
+  echo "🔇 Skipping MLX TTS helper copy (MAX_SKIP_MLX_TTS=1) — bundle omits Contents/MacOS/$MLX_TTS_HELPER_PRODUCT"
 else
   echo "🚚 Copying MLX TTS helper"
   cp "$(helper_bin_for_arch "$PRIMARY_ARCH")" "$APP_ROOT/Contents/MacOS/$MLX_TTS_HELPER_PRODUCT"
@@ -496,15 +496,15 @@ xcrun actool "$ROOT_DIR/apps/macos/Icon.icon" \
   --development-region en --target-device mac \
   --minimum-deployment-target "$(plist_print_required "$APP_ROOT/Contents/Info.plist" LSMinimumSystemVersion)" \
   --platform macosx
-mv "$APP_ROOT/Contents/Resources/Icon.icns" "$APP_ROOT/Contents/Resources/Aurotrone.icns"
-cp -R "$ROOT_DIR/apps/macos/Sources/Aurotrone/Resources/AppIcons" "$APP_ROOT/Contents/Resources/AppIcons"
+mv "$APP_ROOT/Contents/Resources/Icon.icns" "$APP_ROOT/Contents/Resources/Max.icns"
+cp -R "$ROOT_DIR/apps/macos/Sources/Max/Resources/AppIcons" "$APP_ROOT/Contents/Resources/AppIcons"
 
 echo "📦 Copying device model resources"
 rm -rf "$APP_ROOT/Contents/Resources/DeviceModels"
-cp -R "$ROOT_DIR/apps/macos/Sources/Aurotrone/Resources/DeviceModels" "$APP_ROOT/Contents/Resources/DeviceModels"
+cp -R "$ROOT_DIR/apps/macos/Sources/Max/Resources/DeviceModels" "$APP_ROOT/Contents/Resources/DeviceModels"
 
 echo "📦 Copying provider icon resources"
-PROVIDER_ICONS_SRC="$ROOT_DIR/apps/macos/Sources/Aurotrone/Resources/ProviderIcons"
+PROVIDER_ICONS_SRC="$ROOT_DIR/apps/macos/Sources/Max/Resources/ProviderIcons"
 if [ ! -d "$PROVIDER_ICONS_SRC" ]; then
   echo "ERROR: Provider icon resources missing at $PROVIDER_ICONS_SRC" >&2
   exit 1
@@ -572,9 +572,9 @@ done
 REQUIRED_SWIFTPM_RESOURCE_BUNDLES=(
   "GRDB_GRDB.bundle"
   "KeyboardShortcuts_KeyboardShortcuts.bundle"
-  "Aurotrone_Aurotrone.bundle"
-  "AurotroneKit_AurotroneKit.bundle"
-  "AurotroneKit_AurotroneChatUI.bundle"
+  "Max_Max.bundle"
+  "MaxKit_MaxKit.bundle"
+  "MaxKit_MaxChatUI.bundle"
   "SwiftMath_SwiftMath.bundle"
 )
 for resource_bundle in "${REQUIRED_SWIFTPM_RESOURCE_BUNDLES[@]}"; do
@@ -590,7 +590,7 @@ fi
 
 running_packaged_app_pids() {
   command -v pgrep >/dev/null 2>&1 || return 0
-  local app_binary="$APP_DESTINATION/Contents/MacOS/Aurotrone"
+  local app_binary="$APP_DESTINATION/Contents/MacOS/Max"
   local pid
   pgrep -x "$PRODUCT" 2>/dev/null | while IFS= read -r pid; do
     [[ "$pid" =~ ^[0-9]+$ ]] || continue
@@ -617,7 +617,7 @@ stop_packaged_app_if_running() {
     return 0
   fi
 
-  echo "⏹  Stopping packaged Aurotrone bundle (${pids[*]})"
+  echo "⏹  Stopping packaged Max bundle (${pids[*]})"
   kill "${pids[@]}" 2>/dev/null || true
   for _ in $(seq 1 40); do
     local alive=0
@@ -640,7 +640,7 @@ stop_packaged_app_if_running() {
     [[ "$alive" == "0" ]] && return 0
     sleep 0.1
   done
-  echo "ERROR: Packaged Aurotrone bundle did not exit: ${pids[*]}" >&2
+  echo "ERROR: Packaged Max bundle did not exit: ${pids[*]}" >&2
   return 1
 }
 
@@ -665,7 +665,7 @@ fi
 for arch in "${BUILD_ARCHS[@]}"; do
   if /usr/bin/arch -"$arch" /usr/bin/true 2>/dev/null; then
     env -i HOME="$APP_STAGE_DIR" PATH="/usr/bin:/bin:/usr/sbin:/sbin" TMPDIR="${TMPDIR:-/tmp}" \
-      AUROTRONE_SQLITE_LIBRARY="$APP_ROOT/Contents/Resources/runtime/lib/libsqlite3.dylib" \
+      MAX_SQLITE_LIBRARY="$APP_ROOT/Contents/Resources/runtime/lib/libsqlite3.dylib" \
       /usr/bin/arch -"$arch" "$APP_ROOT/Contents/Resources/runtime/bin/bun" \
       "$ROOT_DIR/scripts/verify-mac-runtime.mjs" \
       "$APP_ROOT/Contents/Resources/runtime" "$ROOT_DIR/dist/build-info.json" "$APP_ROOT"

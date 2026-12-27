@@ -1,6 +1,6 @@
 import { note } from "../../packages/terminal-core/src/note.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { ensureSqliteLibrarySelected } from "../infra/bun-sqlite-library.js";
 import { formatDatabaseStoreDiagnostic } from "../infra/database-engine/diagnostics-format.js";
@@ -13,7 +13,7 @@ import type {
 type InspectionOptions = { env?: NodeJS.ProcessEnv };
 
 function collectDatabaseEngineHealthFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   observed: ObservedDatabaseEngines = {},
 ): HealthFinding[] {
   const families = describeDatabaseEngineSelection(cfg);
@@ -28,7 +28,7 @@ function collectDatabaseEngineHealthFindings(
         message: `${family.label}: configured ${family.effective}, observed ${observed[family.id]!.join(" and ")}. Changing configuration does not migrate existing data.`,
         fixHint: family.fixedLocal
           ? "Restore the local SQLite safety store from its verified backup."
-          : `Keep the Gateway stopped and use aurotrone database port --family ${family.id} to migrate this family, or restore its matching engine selection.`,
+          : `Keep the Gateway stopped and use max database port --family ${family.id} to migrate this family, or restore its matching engine selection.`,
       });
     }
   }
@@ -36,7 +36,7 @@ function collectDatabaseEngineHealthFindings(
 }
 
 function stateRootFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   inspection: DoctorDatabaseEngineInspection,
 ): HealthFinding[] {
   const selected = describeDatabaseEngineSelection(cfg).find(
@@ -50,7 +50,7 @@ function stateRootFindings(
       source: "doctor",
       path,
       message: `Shared state root ${path}: physical=${physical.engine}, configured=${selected} (engine mismatch).`,
-      fixHint: `Restore the matching state-family engine setting, or stop the Gateway and use aurotrone database port --family state --to ${selected}.`,
+      fixHint: `Restore the matching state-family engine setting, or stop the Gateway and use max database port --family state --to ${selected}.`,
     }));
   if (inspection.discoveryFailed) {
     findings.push({
@@ -60,20 +60,20 @@ function stateRootFindings(
       path: "database.families.state.engine",
       message: "Database roots could not all be inspected.",
       fixHint:
-        "Verify the selected database connection and installed plugin inventory, then rerun aurotrone doctor.",
+        "Verify the selected database connection and installed plugin inventory, then rerun max doctor.",
     });
   }
   return findings;
 }
 
-async function inspect(cfg: AurotroneConfig, options: InspectionOptions) {
+async function inspect(cfg: MaxConfig, options: InspectionOptions) {
   const { inspectDoctorDatabaseEngines } = await import("./doctor-database-engine-inspection.js");
   const env = options.env ?? process.env;
   return inspectDoctorDatabaseEngines({ config: cfg, stateDir: resolveStateDir(env), env });
 }
 
 function collectInspectionFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   inspection: DoctorDatabaseEngineInspection,
 ) {
   const observed = { ...inspection.observed, state: undefined };
@@ -92,7 +92,7 @@ function collectInspectionFindings(
       severity: "warning",
       source: "doctor",
       path,
-      message: `SQLite path ${path} is on a network filesystem, where WAL can cause corruption. Aurotrone uses rollback journaling on supported network filesystems.`,
+      message: `SQLite path ${path} is on a network filesystem, where WAL can cause corruption. Max uses rollback journaling on supported network filesystems.`,
       fixHint:
         "Stop the Gateway, back up the state, and move the state directory and any custom database paths to a local disk before restarting.",
     })),
@@ -110,14 +110,14 @@ function collectInspectionFindings(
 }
 
 export async function collectDoctorDatabaseEngineHealthFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: InspectionOptions = {},
 ): Promise<HealthFinding[]> {
   return collectInspectionFindings(cfg, await inspect(cfg, options));
 }
 
 export async function noteDatabaseEngines(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: InspectionOptions = {},
 ): Promise<HealthFinding[]> {
   const inspection = await inspect(cfg, options);

@@ -38,7 +38,7 @@ suite.define(() => {
         },
       );
       await page.goto(suite.server.baseUrl + "reports");
-      const frame = page.frameLocator("aurotrone-plugin-page iframe");
+      const frame = page.frameLocator("max-plugin-page iframe");
       await frame.getByText("Work sessions unavailable", { exact: true }).waitFor();
       await frame.locator("[data-theme-toggle]").click();
       const theme = await frame.locator("html").getAttribute("data-theme");
@@ -77,7 +77,7 @@ suite.define(() => {
       );
       await page.goto(suite.server.baseUrl + "reports");
       const link = page
-        .frameLocator("aurotrone-plugin-page iframe")
+        .frameLocator("max-plugin-page iframe")
         .getByRole("link", { name: "Open in a new window" });
       expect(await link.boundingBox()).toMatchObject({ width: 34, height: 34 });
       expect(await link.locator("svg").boundingBox()).toMatchObject({ width: 16, height: 16 });

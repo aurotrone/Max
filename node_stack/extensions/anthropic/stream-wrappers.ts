@@ -1,8 +1,8 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import type { ModelRequestHeaders } from "aurotrone/plugin-sdk/llm";
-import { getEnvApiKey, streamSimple } from "aurotrone/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { resolveProviderEndpoint } from "aurotrone/plugin-sdk/provider-model-shared";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import type { ModelRequestHeaders } from "max/plugin-sdk/llm";
+import { getEnvApiKey, streamSimple } from "max/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "max/plugin-sdk/plugin-entry";
+import { resolveProviderEndpoint } from "max/plugin-sdk/provider-model-shared";
 import {
   applyAnthropicPayloadPolicyToParams,
   composeProviderStreamWrappers,
@@ -11,12 +11,12 @@ import {
   isAnthropicOAuthApiKey,
   resolveAnthropicPayloadPolicy,
   streamWithPayloadPatch,
-} from "aurotrone/plugin-sdk/provider-stream-shared";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/provider-stream-shared";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import {
   normalizeFastMode,
   normalizeLowercaseStringOrEmpty,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   normalizeAnthropicServiceTier,
   recordFastModeUnsupported,
@@ -30,14 +30,14 @@ const log = createSubsystemLogger("anthropic-stream");
 const ANTHROPIC_CONTEXT_1M_BETA_LEGACY = "context-1m-2025-08-07";
 const ANTHROPIC_FAST_MODE_BETA = "fast-mode-2026-02-01";
 const ANTHROPIC_FAST_MODE_COST_MULTIPLIER = 2;
-const AUROTRONE_DEFAULT_ANTHROPIC_BETAS = [
+const MAX_DEFAULT_ANTHROPIC_BETAS = [
   "fine-grained-tool-streaming-2025-05-14",
   "interleaved-thinking-2025-05-14",
 ] as const;
-const AUROTRONE_OAUTH_ANTHROPIC_BETAS = [
+const MAX_OAUTH_ANTHROPIC_BETAS = [
   "claude-code-20250219",
   "oauth-2025-04-20",
-  ...AUROTRONE_DEFAULT_ANTHROPIC_BETAS,
+  ...MAX_DEFAULT_ANTHROPIC_BETAS,
 ] as const;
 
 type DynamicFastMode = boolean | (() => boolean | undefined);
@@ -155,8 +155,8 @@ export function createAnthropicBetaHeadersWrapper(
     const effectiveBetas = betas.filter((beta) => beta !== ANTHROPIC_CONTEXT_1M_BETA_LEGACY);
 
     const openAuroBetas = isOauth
-      ? AUROTRONE_OAUTH_ANTHROPIC_BETAS
-      : AUROTRONE_DEFAULT_ANTHROPIC_BETAS;
+      ? MAX_OAUTH_ANTHROPIC_BETAS
+      : MAX_DEFAULT_ANTHROPIC_BETAS;
     const allBetas = [...openAuroBetas, ...effectiveBetas];
     return underlying(model, context, {
       ...options,

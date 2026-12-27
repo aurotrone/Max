@@ -1,7 +1,7 @@
 import { ErrorCodes, type ErrorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { PreparedModelRuntimePublicationSupersededError } from "../../agents/prepared-model-runtime.errors.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { registerChatAbortController } from "../chat-abort.js";
 import { errorShapeFromError } from "../error-shape.js";
 import type { readInProcessSubagentResume } from "../in-process-subagent-resume.js";
@@ -64,7 +64,7 @@ export function createAgentRunAdmissionRevalidator(options: {
     runId: string;
     assertGatewayWorkAdmissionAllowed: () => SessionEntry | undefined;
     client: AgentTurnPrincipal | null;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     resolvedSessionKey?: string;
     getAdmittedSessionId: () => string;
     hasGatewayAdmissionOutcome: () => boolean;

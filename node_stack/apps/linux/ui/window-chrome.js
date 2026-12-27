@@ -18,8 +18,8 @@
   let chromeUpdate = Promise.resolve();
   const applyState = (state) => {
     if (!enabled || !document.documentElement) return;
-    document.documentElement.classList.toggle("aurotrone-window-fullscreen", state.fullscreen);
-    document.documentElement.classList.toggle("aurotrone-window-unfocused", !state.focused);
+    document.documentElement.classList.toggle("max-window-fullscreen", state.fullscreen);
+    document.documentElement.classList.toggle("max-window-unfocused", !state.focused);
     if (maximize) {
       const label = state.maximized ? "Restore window" : "Maximize window";
       maximize.title = label;
@@ -39,8 +39,8 @@
       // the OS still reports the previous maximized state.
       if (action === "ready") applyState(state);
       if (state?.history) {
-        window.__AUROTRONE_NATIVE_HISTORY__ = state.history;
-        window.dispatchEvent(new CustomEvent("aurotrone:native-history-state", { detail: state.history }));
+        window.__MAX_NATIVE_HISTORY__ = state.history;
+        window.dispatchEvent(new CustomEvent("max:native-history-state", { detail: state.history }));
       }
       if (controls && (action === "ready" || action === "native-frame")) controls.hidden = modalOpen;
       if (errorNotice) errorNotice.hidden = true;
@@ -55,16 +55,16 @@
     chromeUpdate = chromeUpdate.then(() => request(!enabled || (modalOpen && !macos) ? "native-frame" : "ready"));
     return chromeUpdate;
   };
-  window.addEventListener("aurotrone:window-state", (event) => applyState(event.detail));
-  window.addEventListener("aurotrone:native-modal-state", (event) => {
+  window.addEventListener("max:window-state", (event) => applyState(event.detail));
+  window.addEventListener("max:native-modal-state", (event) => {
     if (!enabled) return;
     modalOpen = event.detail.open;
     // HTML modal dialogs make body siblings inert, including caption buttons.
     // Keep real OS controls available until the last modal closes.
     void syncChrome();
   });
-  window.addEventListener("aurotrone:window-history-changed", () => void request("state"));
-  window.addEventListener("aurotrone:native-browser-ready", () => {
+  window.addEventListener("max:window-history-changed", () => void request("state"));
+  window.addEventListener("max:native-browser-ready", () => {
     ready = true;
     if (enabled) void syncChrome().then(() => request("state"));
   });
@@ -92,7 +92,7 @@
   const drag = () => {
     if (!enabled || !press || press.defaultPrevented) return;
     if (macos) {
-      window.webkit?.messageHandlers?.aurotroneWindowDrag?.postMessage({ type: "window-drag" });
+      window.webkit?.messageHandlers?.maxWindowDrag?.postMessage({ type: "window-drag" });
     } else if (press.detail > 1 && press.detail % 2 === 0) {
       void request("toggle-maximize");
     } else {
@@ -109,15 +109,15 @@
       window.webkit.messageHandlers ??= {};
       const handlers = window.webkit.messageHandlers;
       // WebKit weakly caches its native registry wrapper; retain our adapter.
-      Object.defineProperty(window, "__AUROTRONE_WINDOW_HANDLERS__", { value: handlers, configurable: true });
-      Object.defineProperty(handlers, "aurotroneWindowDrag", {
+      Object.defineProperty(window, "__MAX_WINDOW_HANDLERS__", { value: handlers, configurable: true });
+      Object.defineProperty(handlers, "maxWindowDrag", {
         value: { postMessage: drag }, configurable: true,
       });
     }
     const root = document.documentElement;
     root.dataset.nativePlatform = config.platform;
-    root.classList.add("aurotrone-native-desktop");
-    root.classList.add(dashboard ? "aurotrone-native-web-chrome" : "aurotrone-companion-chrome");
+    root.classList.add("max-native-desktop");
+    root.classList.add(dashboard ? "max-native-web-chrome" : "max-companion-chrome");
     if (dashboard) {
       const style = document.createElement("style");
       style.textContent = config.css;
@@ -129,7 +129,7 @@
     };
     if (!macos) {
       const edge = document.createElement("div");
-      edge.className = "aurotrone-window-drag-edge";
+      edge.className = "max-window-drag-edge";
       edge.setAttribute("aria-hidden", "true");
       edge.addEventListener("mousedown", startDrag);
       document.body.append(edge);
@@ -140,7 +140,7 @@
     if (!macos) {
       controls = document.createElement("div");
       controls.hidden = true;
-      controls.className = "aurotrone-window-controls";
+      controls.className = "max-window-controls";
       controls.setAttribute("role", "group");
       controls.setAttribute("aria-label", "Window controls");
       for (const [action, label, shape] of [
@@ -161,16 +161,16 @@
       document.body.append(controls);
     }
     errorNotice = document.createElement("div");
-    errorNotice.className = "aurotrone-window-error";
+    errorNotice.className = "max-window-error";
     errorNotice.setAttribute("role", "alert");
     errorNotice.hidden = true;
     document.body.append(errorNotice);
     void syncChrome().then(() => request("state"));
   };
   if (dashboard) {
-    window.addEventListener("aurotrone:native-window-chrome-available", () => {
+    window.addEventListener("max:native-window-chrome-available", () => {
       enabled = true;
-      window.__AUROTRONE_NATIVE_WEB_CHROME__ = true;
+      window.__MAX_NATIVE_WEB_CHROME__ = true;
       if (document.readyState !== "loading") install();
     }, { once: true });
   }

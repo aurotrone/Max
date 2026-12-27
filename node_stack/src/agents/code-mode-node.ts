@@ -1,5 +1,5 @@
 import { channel } from "node:diagnostics_channel";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { GatewayScheduledJob, GatewaySchedulerScope } from "../infra/gateway-scheduler.js";
@@ -80,8 +80,8 @@ const idlePools = new Map<NodePool, { job: GatewayScheduledJob; expired: boolean
 const poolLifetimes = new WeakMap<LegacyPluginSdkResourceHost, NodePoolLifetime>();
 let nextPoolId = 0;
 const MAX_IDLE_POOLS = 8;
-const memoryPressure = channel("aurotrone.memory.critical");
-const gcStorm = channel("aurotrone.code-mode.gc-storm");
+const memoryPressure = channel("max.memory.critical");
+const gcStorm = channel("max.code-mode.gc-storm");
 let nextGcStormRetirementAt = 0;
 
 function removeIdlePool(owner: NodePool): void {

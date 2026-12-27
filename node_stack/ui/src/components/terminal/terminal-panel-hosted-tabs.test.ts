@@ -25,7 +25,7 @@ import {
   terminalOpenResult,
   type CreateGhosttyTerminalMock,
 } from "./terminal-panel.test-support.ts";
-import type { AurotroneTerminalPanel } from "./terminal-panel.ts";
+import type { MaxTerminalPanel } from "./terminal-panel.ts";
 import { observeTerminalRestoreInput } from "./terminal-restore-input.ts";
 
 const createGhosttyTerminalMock: CreateGhosttyTerminalMock = vi.fn();
@@ -40,13 +40,13 @@ panelTestStorage(
     vi.useRealTimers();
   },
   () => {
-    for (const panel of document.querySelectorAll<AurotroneTerminalPanel>(tagName)) {
+    for (const panel of document.querySelectorAll<MaxTerminalPanel>(tagName)) {
       panel.closeTerminalPanel();
     }
   },
 );
 
-async function mount(props: Partial<AurotroneTerminalPanel> = {}) {
+async function mount(props: Partial<MaxTerminalPanel> = {}) {
   let sequence = 0;
   let nextOpen: ReturnType<typeof createDeferred<SessionReply>> | undefined;
   const client: TerminalGatewayClient = createTerminalGatewayClient(async <T>(method: string) => {
@@ -71,7 +71,7 @@ async function mount(props: Partial<AurotroneTerminalPanel> = {}) {
   };
 }
 
-function mountActions(panel: AurotroneTerminalPanel) {
+function mountActions(panel: MaxTerminalPanel) {
   const container = document.body.appendChild(document.createElement("div"));
   const update = () => {
     const actions = panel.hostedActions;
@@ -294,7 +294,7 @@ describe("Terminal panel hosted tabs", () => {
   );
 });
 
-function createPanel(client: TerminalGatewayClient, props: Partial<AurotroneTerminalPanel> = {}) {
+function createPanel(client: TerminalGatewayClient, props: Partial<MaxTerminalPanel> = {}) {
   return mountPanel(tagName, { client, available: true, ...props }, !props.embedded);
 }
 
@@ -318,7 +318,7 @@ function createPickerClient(
   ) satisfies TerminalGatewayClient;
 }
 
-describe("AurotroneTerminalPanel accessibility", () => {
+describe("MaxTerminalPanel accessibility", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     createGhosttyTerminalMock.mockResolvedValue(createTerminalController());
@@ -326,7 +326,7 @@ describe("AurotroneTerminalPanel accessibility", () => {
 
   it("opens the base-mounted focused terminal in an isolated tab", async () => {
     localStorage.setItem(
-      "aurotrone.terminal.panel.v1",
+      "max.terminal.panel.v1",
       JSON.stringify({ open: true, dock: "right", height: 320, width: 520 }),
     );
     const open = vi.spyOn(window, "open").mockReturnValue(null);
@@ -334,7 +334,7 @@ describe("AurotroneTerminalPanel accessibility", () => {
     panel.client = createPickerClient();
     panel.available = true;
     document.body.append(panel);
-    panel.basePath = "/aurotrone";
+    panel.basePath = "/max";
     expect(panel.hostedActions).toBeUndefined();
     await waitForFast(() =>
       expect(panel.querySelector('[aria-label="Open terminal in new window"]')).not.toBeNull(),
@@ -344,7 +344,7 @@ describe("AurotroneTerminalPanel accessibility", () => {
     button(panel, "Open terminal in new window").click();
 
     expect(open).toHaveBeenCalledWith(
-      "http://localhost:3000/aurotrone/focus/terminal",
+      "http://localhost:3000/max/focus/terminal",
       "_blank",
       "noopener,noreferrer",
     );
@@ -593,7 +593,7 @@ function uploadClient(upload: (params: unknown, signal?: AbortSignal) => unknown
   );
 }
 
-function dropFiles(panel: AurotroneTerminalPanel, files: File[]) {
+function dropFiles(panel: MaxTerminalPanel, files: File[]) {
   const drop = new Event("drop", { bubbles: true, cancelable: true });
   Object.defineProperty(drop, "dataTransfer", {
     value: { types: ["Files"], files, dropEffect: "none" },
@@ -682,11 +682,11 @@ it.each(["retry", "expired-retry", "expired-insert", "expired-completion"] as co
       const name = (params as { name: string }).name;
       uploads.push(name);
       if (name === "scan final.pdf") {
-        return { path: "/tmp/aurotrone upload/scan final.pdf", size: 3 };
+        return { path: "/tmp/max upload/scan final.pdf", size: 3 };
       }
       return ++notesAttempts === 1
         ? failedUpload.promise
-        : { path: "/tmp/aurotrone upload/notes.txt", size: 4 };
+        : { path: "/tmp/max upload/notes.txt", size: 4 };
     });
     const panel = await mountReadyPanel(client);
     dropFiles(panel, [
@@ -713,7 +713,7 @@ it.each(["retry", "expired-retry", "expired-insert", "expired-completion"] as co
     };
     if (recovery === "expired-completion") {
       now += TERMINAL_UPLOAD_RETENTION_MS;
-      failedUpload.resolve({ path: "/tmp/aurotrone upload/notes.txt", size: 4 });
+      failedUpload.resolve({ path: "/tmp/max upload/notes.txt", size: 4 });
       await expectExpiredBatch();
       return;
     }
@@ -746,7 +746,7 @@ it.each(["retry", "expired-retry", "expired-insert", "expired-completion"] as co
 
     await waitForFast(() => {
       expect(controller.terminal.paste).toHaveBeenCalledWith(
-        "'/tmp/aurotrone upload/scan final.pdf' '/tmp/aurotrone upload/notes.txt'",
+        "'/tmp/max upload/scan final.pdf' '/tmp/max upload/notes.txt'",
       );
       expect(panel.querySelector(".tp-upload-card")).toBeNull();
     });
@@ -781,7 +781,7 @@ it.each(["cancel button", "tab close"] as const)(
     });
     if (trigger === "cancel button") {
       expect(panelButton(panel, ".tp-upload")?.disabled).toBe(false);
-      pendingUpload.resolve({ path: "/tmp/aurotrone upload/archive.zip", size: 3 });
+      pendingUpload.resolve({ path: "/tmp/max upload/archive.zip", size: 3 });
     } else {
       pendingUpload.reject(new Error("terminal closed"));
     }

@@ -38,7 +38,7 @@ async function withGatewayHome(
   files: (home: string) => Record<string, string>,
   run: (home: string) => Promise<void>,
 ): Promise<void> {
-  const home = tempDirs.make("aurotrone-run-main-env-");
+  const home = tempDirs.make("max-run-main-env-");
   for (const [relative, content] of Object.entries(files(home))) {
     const target = path.join(home, relative);
     await fs.mkdir(path.dirname(target), { recursive: true });
@@ -47,13 +47,13 @@ async function withGatewayHome(
   await withEnvAsync(
     {
       HOME: home,
-      AUROTRONE_HOME: home,
-      AUROTRONE_STATE_DIR: undefined,
-      AUROTRONE_CONFIG_PATH: undefined,
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
-      AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: undefined,
-      AUROTRONE_INCLUDE_ROOTS: undefined,
+      MAX_HOME: home,
+      MAX_STATE_DIR: undefined,
+      MAX_CONFIG_PATH: undefined,
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_PASSWORD: undefined,
+      MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: undefined,
+      MAX_INCLUDE_ROOTS: undefined,
       NODE_OPTIONS: undefined,
     },
     () => run(home),
@@ -67,8 +67,8 @@ describe("runCli exit behavior", () => {
     "parks the managed Gateway when a newer schema blocks %s",
     async (phase) => {
       const error = createNewerSqliteSchemaVersionError(
-        "Aurotrone state database",
-        "/tmp/aurotrone-startup/state/aurotrone.sqlite",
+        "Max state database",
+        "/tmp/max-startup/state/max.sqlite",
         14,
         13,
       );
@@ -102,8 +102,8 @@ describe("runCli exit behavior", () => {
     { label: "another command", args: ["status"] },
   ])("does not park the Gateway for a newer-schema failure during $label", async ({ args }) => {
     const error = createNewerSqliteSchemaVersionError(
-      "Aurotrone state database",
-      "/tmp/aurotrone-startup/state/aurotrone.sqlite",
+      "Max state database",
+      "/tmp/max-startup/state/max.sqlite",
       14,
       13,
     );
@@ -111,7 +111,7 @@ describe("runCli exit behavior", () => {
       makeProgram(args[0], vi.fn().mockRejectedValueOnce(error)),
     );
 
-    await withEnvAsync({ AUROTRONE_DISABLE_CLI_STARTUP_HELP_FAST_PATH: "1" }, async () => {
+    await withEnvAsync({ MAX_DISABLE_CLI_STARTUP_HELP_FAST_PATH: "1" }, async () => {
       await expect(runCli(cliArgs(...args))).rejects.toBe(error);
     });
 
@@ -125,7 +125,7 @@ describe("runCli exit behavior", () => {
       readConfigFileSnapshotMock.mockResolvedValue(
         validConfig(
           { cron: { store: "/tmp/included-a.json" }, gateway: { mode: "local" } },
-          { hash: "guarded", path: "/tmp/aurotrone.json", raw: "{}" },
+          { hash: "guarded", path: "/tmp/max.json", raw: "{}" },
         ),
       );
       await runCli(cliArgs("gateway"));
@@ -135,19 +135,19 @@ describe("runCli exit behavior", () => {
       const selected = validConfig(
         futureService
           ? {
-              env: { vars: { AUROTRONE_SERVICE_MARKER: "gateway" } },
+              env: { vars: { MAX_SERVICE_MARKER: "gateway" } },
               meta: { lastTouchedVersion: "9999.1.1" },
             }
           : { cron: { store: "/tmp/included-b.json" }, gateway: { mode: "local" } },
-        { hash: futureService ? "future" : "guarded", path: "/tmp/aurotrone.json", raw: "{}" },
+        { hash: futureService ? "future" : "guarded", path: "/tmp/max.json", raw: "{}" },
       );
       if (!futureService) {
         readConfigFileSnapshotMock.mockResolvedValue(selected);
       }
       await withEnvAsync(
         {
-          AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: futureService ? "1" : undefined,
-          AUROTRONE_SERVICE_MARKER: undefined,
+          MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: futureService ? "1" : undefined,
+          MAX_SERVICE_MARKER: undefined,
         },
         () =>
           withCliExitSpies(async (errorSpy, exitSpy) => {
@@ -159,7 +159,7 @@ describe("runCli exit behavior", () => {
             const message = futureService ? "start the gateway service" : "changed during startup";
             expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(message));
             if (futureService) {
-              expect(process.env.AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS).toBeUndefined();
+              expect(process.env.MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS).toBeUndefined();
             }
             expect(exitSpy).not.toHaveBeenCalled();
           }),
@@ -177,17 +177,17 @@ describe("runCli exit behavior", () => {
     ["force", ["--force"], undefined, 1],
     ["reset", ["--dev", "--reset"], undefined, 1],
   ] as const)("guards future config during %s startup", async (scope, flags, service, code) => {
-    const root = tempDirs.make("aurotrone-future-config-");
-    let configPath = path.join(root, "aurotrone.json");
+    const root = tempDirs.make("max-future-config-");
+    let configPath = path.join(root, "max.json");
     if (scope === "outside") {
-      const outside = tempDirs.make("aurotrone-future-config-outside-");
+      const outside = tempDirs.make("max-future-config-outside-");
       const link = path.join(root, "linked");
       await fs.symlink(outside, link, process.platform === "win32" ? "junction" : "dir");
-      configPath = path.join(link, "aurotrone.json");
+      configPath = path.join(link, "max.json");
     }
     const config = {
       meta: { lastTouchedVersion: "9999.1.1" },
-      ...(service === "config" ? { env: { vars: { AUROTRONE_SERVICE_MARKER: "gateway" } } } : {}),
+      ...(service === "config" ? { env: { vars: { MAX_SERVICE_MARKER: "gateway" } } } : {}),
     };
     readConfigFileSnapshotMock.mockResolvedValue({
       ...validConfig(config, { path: configPath }),
@@ -196,13 +196,13 @@ describe("runCli exit behavior", () => {
     await withEnvAsync(
       {
         ...buildUpdateRehearsalPathEnv(root),
-        AUROTRONE_UPDATE_IN_PROGRESS: "0",
-        AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-        AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-        AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: scope === "partial" ? undefined : "0",
-        AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
-        AUROTRONE_SERVICE_MARKER: service === "process" ? "gateway" : undefined,
-        AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: service ? "1" : undefined,
+        MAX_UPDATE_IN_PROGRESS: "0",
+        MAX_SERVICE_REPAIR_POLICY: "external",
+        MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+        MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: scope === "partial" ? undefined : "0",
+        MAX_COMPATIBILITY_HOST_VERSION: undefined,
+        MAX_SERVICE_MARKER: service === "process" ? "gateway" : undefined,
+        MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: service ? "1" : undefined,
       },
       () =>
         withCliExitSpies(async (errorSpy, exitSpy) => {
@@ -232,18 +232,18 @@ describe("runCli exit behavior", () => {
             expect(guidance).toContain(
               service
                 ? "verified pre-update backup"
-                : "AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1",
+                : "MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1",
             );
             if (service) {
-              expect(guidance).not.toContain("AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS");
+              expect(guidance).not.toContain("MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS");
             }
             expect(ensureCliExecutionBootstrapMock).not.toHaveBeenCalled();
             expect(readConfigFileSnapshotMock.mock.calls).toEqual([[readOnlyCoreOptions]]);
           }
           expect(config.meta.lastTouchedVersion).toBe("9999.1.1");
-          expect(process.env.AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS).toBeUndefined();
+          expect(process.env.MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS).toBeUndefined();
           if (service === "config") {
-            expect(process.env.AUROTRONE_SERVICE_MARKER).toBeUndefined();
+            expect(process.env.MAX_SERVICE_MARKER).toBeUndefined();
           }
         }),
     );
@@ -252,15 +252,15 @@ describe("runCli exit behavior", () => {
   it("loads state dotenv before a custom config-root fallback", async () => {
     await withGatewayHome(
       () => ({
-        ".aurotrone/.env": "AUROTRONE_GATEWAY_TOKEN=state-token\n",
+        ".max/.env": "MAX_GATEWAY_TOKEN=state-token\n",
         "profile/.env":
-          "AUROTRONE_GATEWAY_PASSWORD=config-root-password\nAUROTRONE_GATEWAY_TOKEN=config-root-token\n",
+          "MAX_GATEWAY_PASSWORD=config-root-password\nMAX_GATEWAY_TOKEN=config-root-token\n",
       }),
       async (home) => {
-        process.env.AUROTRONE_CONFIG_PATH = path.join(home, "profile", "aurotrone.json");
+        process.env.MAX_CONFIG_PATH = path.join(home, "profile", "max.json");
         await runCli(cliArgs("gateway"));
-        expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBe("state-token");
-        expect(process.env.AUROTRONE_GATEWAY_PASSWORD).toBe("config-root-password");
+        expect(process.env.MAX_GATEWAY_TOKEN).toBe("state-token");
+        expect(process.env.MAX_GATEWAY_PASSWORD).toBe("config-root-password");
       },
     );
   });
@@ -268,15 +268,15 @@ describe("runCli exit behavior", () => {
   it("re-guards config selection from a newly selected state dotenv", async () => {
     await withGatewayHome(
       (home) => ({
-        "state/.env": `AUROTRONE_CONFIG_PATH=${path.join(home, "state", "future.json")}\nAUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1\n`,
+        "state/.env": `MAX_CONFIG_PATH=${path.join(home, "state", "future.json")}\nMAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1\n`,
       }),
       async (home) => {
         const stateDir = path.join(home, "state");
         readConfigFileSnapshotMock.mockImplementation(async () =>
           validConfig(
-            process.env.AUROTRONE_CONFIG_PATH === path.join(stateDir, "future.json")
+            process.env.MAX_CONFIG_PATH === path.join(stateDir, "future.json")
               ? { meta: { lastTouchedVersion: "9999.1.1" } }
-              : { env: { vars: { AUROTRONE_STATE_DIR: stateDir } }, gateway: { mode: "local" } },
+              : { env: { vars: { MAX_STATE_DIR: stateDir } }, gateway: { mode: "local" } },
           ),
         );
         await withCliExitSpies(async (errorSpy) => {
@@ -289,21 +289,21 @@ describe("runCli exit behavior", () => {
           );
           expect(ensureCliExecutionBootstrapMock).not.toHaveBeenCalled();
           expect(readConfigFileSnapshotMock).toHaveBeenCalledTimes(2);
-          expect(process.env.AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS).toBeUndefined();
+          expect(process.env.MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS).toBeUndefined();
         });
       },
     );
   });
 
   it("does not apply environment variables from invalid config snapshots", async () => {
-    await withEnvAsync({ AUROTRONE_INCLUDE_ROOTS: undefined }, async () => {
+    await withEnvAsync({ MAX_INCLUDE_ROOTS: undefined }, async () => {
       readConfigFileSnapshotMock.mockResolvedValue({
         exists: true,
         issues: [{ message: "invalid", path: "gateway" }],
         legacyIssues: [],
         valid: false,
         sourceConfig: {
-          env: { vars: { AUROTRONE_INCLUDE_ROOTS: "/tmp/aurotrone-includes" } },
+          env: { vars: { MAX_INCLUDE_ROOTS: "/tmp/max-includes" } },
           gateway: { mode: "local" },
         },
       });
@@ -311,7 +311,7 @@ describe("runCli exit behavior", () => {
       await runCli(cliArgs("gateway"));
       await runGatewayBeforeHook();
 
-      expect(process.env.AUROTRONE_INCLUDE_ROOTS).toBeUndefined();
+      expect(process.env.MAX_INCLUDE_ROOTS).toBeUndefined();
       expect(readConfigFileSnapshotMock.mock.calls).toEqual([
         [readOnlyCoreOptions],
         [readOnlyCoreOptions],
@@ -328,17 +328,17 @@ describe("runCli exit behavior", () => {
   it("drops gateway.env selectors when the default state dotenv selects a custom state", async () => {
     await withGatewayHome(
       (home) => ({
-        ".aurotrone/.env": `AUROTRONE_STATE_DIR=${path.join(home, "selected-state")}\n`,
-        ".config/aurotrone/gateway.env":
-          "AUROTRONE_CONFIG_PATH=/tmp/wrong-aurotrone.json\nAUROTRONE_GATEWAY_TOKEN=fallback-token\n",
+        ".max/.env": `MAX_STATE_DIR=${path.join(home, "selected-state")}\n`,
+        ".config/max/gateway.env":
+          "MAX_CONFIG_PATH=/tmp/wrong-max.json\nMAX_GATEWAY_TOKEN=fallback-token\n",
         "selected-state/.env":
-          "AUROTRONE_GATEWAY_TOKEN=selected-token\nAUROTRONE_INCLUDE_ROOTS=/tmp/untrusted-include-root\nNODE_OPTIONS=--require /tmp/untrusted.js\n",
+          "MAX_GATEWAY_TOKEN=selected-token\nMAX_INCLUDE_ROOTS=/tmp/untrusted-include-root\nNODE_OPTIONS=--require /tmp/untrusted.js\n",
       }),
       async (home) => {
         await runCli(cliArgs("gateway"));
-        expect(process.env.AUROTRONE_STATE_DIR).toBe(path.join(home, "selected-state"));
-        expect(process.env.AUROTRONE_CONFIG_PATH).toBeUndefined();
-        expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBe("selected-token");
+        expect(process.env.MAX_STATE_DIR).toBe(path.join(home, "selected-state"));
+        expect(process.env.MAX_CONFIG_PATH).toBeUndefined();
+        expect(process.env.MAX_GATEWAY_TOKEN).toBe("selected-token");
       },
     );
   });
@@ -346,14 +346,14 @@ describe("runCli exit behavior", () => {
   it("preserves gateway.env selectors when the compatibility fallback selects the target", async () => {
     await withGatewayHome(
       (home) => ({
-        ".config/aurotrone/gateway.env": `AUROTRONE_STATE_DIR=${path.join(home, "selected-state")}\nAUROTRONE_GATEWAY_TOKEN=fallback-token\n`,
-        "selected-state/.env": "AUROTRONE_GATEWAY_TOKEN=selected-token\n",
+        ".config/max/gateway.env": `MAX_STATE_DIR=${path.join(home, "selected-state")}\nMAX_GATEWAY_TOKEN=fallback-token\n`,
+        "selected-state/.env": "MAX_GATEWAY_TOKEN=selected-token\n",
       }),
       async (home) => {
         await runCli(cliArgs("gateway"));
-        expect(process.env.AUROTRONE_STATE_DIR).toBe(path.join(home, "selected-state"));
-        expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBe("selected-token");
-        expect(process.env.AUROTRONE_INCLUDE_ROOTS).toBeUndefined();
+        expect(process.env.MAX_STATE_DIR).toBe(path.join(home, "selected-state"));
+        expect(process.env.MAX_GATEWAY_TOKEN).toBe("selected-token");
+        expect(process.env.MAX_INCLUDE_ROOTS).toBeUndefined();
         expect(process.env.NODE_OPTIONS).toBeUndefined();
       },
     );
@@ -362,28 +362,28 @@ describe("runCli exit behavior", () => {
   it("drops early target credentials when a later guard selects another state", async () => {
     await withGatewayHome(
       () => ({
-        ".aurotrone/.env": "AUROTRONE_GATEWAY_TOKEN=early-token\n",
-        "selected-state/.env": "AUROTRONE_GATEWAY_TOKEN=selected-token\n",
+        ".max/.env": "MAX_GATEWAY_TOKEN=early-token\n",
+        "selected-state/.env": "MAX_GATEWAY_TOKEN=selected-token\n",
       }),
       async (home) => {
         const selectedStateDir = path.join(home, "selected-state");
         let selectLateState = false;
         readConfigFileSnapshotMock.mockImplementation(async () =>
           validConfig(
-            selectLateState && process.env.AUROTRONE_STATE_DIR !== selectedStateDir
+            selectLateState && process.env.MAX_STATE_DIR !== selectedStateDir
               ? {
-                  env: { vars: { AUROTRONE_STATE_DIR: selectedStateDir } },
+                  env: { vars: { MAX_STATE_DIR: selectedStateDir } },
                   gateway: { mode: "local" },
                 }
               : { gateway: { mode: "local" } },
           ),
         );
         await runCli(cliArgs("gateway"));
-        expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBe("early-token");
+        expect(process.env.MAX_GATEWAY_TOKEN).toBe("early-token");
         selectLateState = true;
         await runGatewayBeforeHook();
-        expect(process.env.AUROTRONE_STATE_DIR).toBe(selectedStateDir);
-        expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBe("selected-token");
+        expect(process.env.MAX_STATE_DIR).toBe(selectedStateDir);
+        expect(process.env.MAX_GATEWAY_TOKEN).toBe("selected-token");
         expect(ensureCliExecutionBootstrapMock).toHaveBeenCalledOnce();
       },
     );
@@ -418,16 +418,16 @@ describe("runCli exit behavior", () => {
   it("does not let gateway.env authorize automatic mutations of a selected future config", async () => {
     await withGatewayHome(
       () => ({
-        ".config/aurotrone/gateway.env": "AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1\n",
+        ".config/max/gateway.env": "MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1\n",
       }),
       async (home) => {
         const futureConfigPath = path.join(home, "future.json");
         readConfigFileSnapshotMock.mockImplementation(async () =>
           validConfig(
-            process.env.AUROTRONE_CONFIG_PATH === futureConfigPath
+            process.env.MAX_CONFIG_PATH === futureConfigPath
               ? { meta: { lastTouchedVersion: "9999.1.1" } }
               : {
-                  env: { vars: { AUROTRONE_CONFIG_PATH: futureConfigPath } },
+                  env: { vars: { MAX_CONFIG_PATH: futureConfigPath } },
                   gateway: { mode: "local" },
                 },
           ),
@@ -441,7 +441,7 @@ describe("runCli exit behavior", () => {
             expect.stringContaining("run gateway state preparation"),
           );
           expect(ensureCliExecutionBootstrapMock).not.toHaveBeenCalled();
-          expect(process.env.AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS).toBeUndefined();
+          expect(process.env.MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS).toBeUndefined();
         });
       },
     );
@@ -450,28 +450,28 @@ describe("runCli exit behavior", () => {
   it("retains selected config paths and invocation reset targets", async () => {
     await withEnvAsync(
       {
-        AUROTRONE_CONFIG_PATH: "/tmp/aurotrone-invocation/aurotrone.json",
-        AUROTRONE_GATEWAY_TOKEN: undefined,
-        AUROTRONE_HOME: "/tmp/aurotrone-invocation-home",
-        AUROTRONE_INCLUDE_ROOTS: undefined,
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_STATE_DIR: "/tmp/aurotrone-invocation-state",
-        AUROTRONE_TEST_FAST: "1",
-        AUROTRONE_WORKSPACE_DIR: "/tmp/aurotrone-invocation-workspace",
+        MAX_CONFIG_PATH: "/tmp/max-invocation/max.json",
+        MAX_GATEWAY_TOKEN: undefined,
+        MAX_HOME: "/tmp/max-invocation-home",
+        MAX_INCLUDE_ROOTS: undefined,
+        MAX_PROFILE: undefined,
+        MAX_STATE_DIR: "/tmp/max-invocation-state",
+        MAX_TEST_FAST: "1",
+        MAX_WORKSPACE_DIR: "/tmp/max-invocation-workspace",
       },
       async () => {
         readConfigFileSnapshotMock.mockResolvedValue(
           validConfig({
             env: {
               vars: {
-                AUROTRONE_CONFIG_PATH: "/tmp/aurotrone-reset/aurotrone.json",
-                AUROTRONE_GATEWAY_TOKEN: "old-token",
-                AUROTRONE_HOME: "/tmp/aurotrone-reset-home",
-                AUROTRONE_INCLUDE_ROOTS: "/tmp/aurotrone-reset-includes",
-                AUROTRONE_PROFILE: "config-dev",
-                AUROTRONE_STATE_DIR: "/tmp/aurotrone-reset",
-                AUROTRONE_TEST_FAST: "0",
-                AUROTRONE_WORKSPACE_DIR: "/tmp/aurotrone-reset-workspace",
+                MAX_CONFIG_PATH: "/tmp/max-reset/max.json",
+                MAX_GATEWAY_TOKEN: "old-token",
+                MAX_HOME: "/tmp/max-reset-home",
+                MAX_INCLUDE_ROOTS: "/tmp/max-reset-includes",
+                MAX_PROFILE: "config-dev",
+                MAX_STATE_DIR: "/tmp/max-reset",
+                MAX_TEST_FAST: "0",
+                MAX_WORKSPACE_DIR: "/tmp/max-reset-workspace",
               },
             },
             gateway: { mode: "local" },
@@ -481,23 +481,23 @@ describe("runCli exit behavior", () => {
 
         await runGatewayBeforeHook({ reset: true });
 
-        expect(process.env.AUROTRONE_CONFIG_PATH).toBe("/tmp/aurotrone-invocation/aurotrone.json");
-        expect(process.env.AUROTRONE_HOME).toBe("/tmp/aurotrone-invocation-home");
-        expect(process.env.AUROTRONE_PROFILE).toBeUndefined();
-        expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/aurotrone-invocation-state");
-        expect(process.env.AUROTRONE_TEST_FAST).toBe("1");
-        expect(process.env.AUROTRONE_WORKSPACE_DIR).toBe("/tmp/aurotrone-invocation-workspace");
-        expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBeUndefined();
-        expect(process.env.AUROTRONE_INCLUDE_ROOTS).toBeUndefined();
+        expect(process.env.MAX_CONFIG_PATH).toBe("/tmp/max-invocation/max.json");
+        expect(process.env.MAX_HOME).toBe("/tmp/max-invocation-home");
+        expect(process.env.MAX_PROFILE).toBeUndefined();
+        expect(process.env.MAX_STATE_DIR).toBe("/tmp/max-invocation-state");
+        expect(process.env.MAX_TEST_FAST).toBe("1");
+        expect(process.env.MAX_WORKSPACE_DIR).toBe("/tmp/max-invocation-workspace");
+        expect(process.env.MAX_GATEWAY_TOKEN).toBeUndefined();
+        expect(process.env.MAX_INCLUDE_ROOTS).toBeUndefined();
         expect(ensureCliExecutionBootstrapMock).not.toHaveBeenCalled();
       },
     );
   });
 
   it("does not pass the release forwarding guard to commands started by the Gateway", async () => {
-    await withEnvAsync({ AUROTRONE_RELEASE_LAUNCHER_FORWARDED: "1" }, async () => {
+    await withEnvAsync({ MAX_RELEASE_LAUNCHER_FORWARDED: "1" }, async () => {
       commanderParseAsyncMock.mockImplementationOnce(async () => {
-        expect(process.env.AUROTRONE_RELEASE_LAUNCHER_FORWARDED).toBeUndefined();
+        expect(process.env.MAX_RELEASE_LAUNCHER_FORWARDED).toBeUndefined();
       });
       await runCli(cliArgs("gateway", "run"));
       expect(commanderParseAsyncMock).toHaveBeenCalled();
@@ -505,7 +505,7 @@ describe("runCli exit behavior", () => {
   });
 
   it("honors banner suppression on the gateway foreground fast path", async () => {
-    process.env.AUROTRONE_HIDE_BANNER = "1";
+    process.env.MAX_HIDE_BANNER = "1";
 
     await runCli(cliArgs("gateway"));
 
@@ -517,7 +517,7 @@ describe("runCli exit behavior", () => {
   it("keeps explicit database preflight isolated from default state selection", async () => {
     tryRouteCliMock.mockResolvedValueOnce(true);
 
-    await runCli(cliArgs("database", "preflight", "/tmp/aurotrone-candidate.sqlite", "--json"));
+    await runCli(cliArgs("database", "preflight", "/tmp/max-candidate.sqlite", "--json"));
 
     expect(loadDotEnvMock).not.toHaveBeenCalled();
     expect(loadConfigMock).not.toHaveBeenCalled();

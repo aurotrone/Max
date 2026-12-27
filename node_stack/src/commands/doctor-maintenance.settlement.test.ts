@@ -30,7 +30,7 @@ import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { withCommandProcessScope } from "../process/exec-spawn.js";
 import { defaultRuntime } from "../runtime.js";
 import * as databaseBackup from "../snapshot/database-backup.js";
-import { AurotroneAgentDatabaseLeaseActiveError } from "../state/aurotrone-agent-db-lease.js";
+import { MaxAgentDatabaseLeaseActiveError } from "../state/max-agent-db-lease.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import * as nocow from "./doctor-sqlite-nocow.js";
 
@@ -61,12 +61,12 @@ it.each([false, true])(
     );
     await drain;
     expect(stoppedOutput).toMatch(
-      /repair children have exited.*aurotrone doctor --fix.*After repair succeeds.*aurotrone gateway status --deep.*aurotrone gateway start/s,
+      /repair children have exited.*max doctor --fix.*After repair succeeds.*max gateway status --deep.*max gateway start/s,
     );
     expect(boundary.restart).toHaveBeenCalledOnce();
     expect(boundary.health).toHaveBeenCalledTimes(restartFails ? 0 : 1);
     if (restartFails) {
-      expect(runtimeError).toHaveBeenCalledWith(expect.stringContaining("aurotrone gateway start"));
+      expect(runtimeError).toHaveBeenCalledWith(expect.stringContaining("max gateway start"));
     }
   },
 );
@@ -228,7 +228,7 @@ it.each([
   "joins database $phase workers before releasing state custody ($cleanup)",
   async ({ phase, cleanup }) => {
     const barrier = cleanupBarrier();
-    const databaseGenerations = { "/synthetic/doctor-state/state/aurotrone.sqlite": null };
+    const databaseGenerations = { "/synthetic/doctor-state/state/max.sqlite": null };
     let reads = 0;
     vi.spyOn(updateState, "readUpdateDatabaseGenerationPairIsolated").mockImplementation(
       async () => {
@@ -322,7 +322,7 @@ it.each(["persistent", "transient"] as const)(
       expect(maintenance!.databaseWrites).toBeUndefined();
       const output = runtimeError.mock.calls.flat().join("\n");
       expect(output).toMatch(
-        /repair children have exited.*aurotrone doctor --fix.*After repair succeeds.*aurotrone gateway status --deep.*aurotrone gateway start/s,
+        /repair children have exited.*max doctor --fix.*After repair succeeds.*max gateway status --deep.*max gateway start/s,
       );
     }
   },
@@ -341,7 +341,7 @@ it("does not suggest an unsafe manual stop after a reported write-custody refusa
   const error = await begin().catch((reason: unknown) => reason);
   expect(error).toBeInstanceOf(Error);
   expect(String(error)).toContain(refusal.message);
-  expect(String(error)).not.toContain("Stop the Gateway service and other Aurotrone processes");
+  expect(String(error)).not.toContain("Stop the Gateway service and other Max processes");
   expect(boundary.restart).not.toHaveBeenCalled();
 });
 
@@ -374,7 +374,7 @@ it("preserves caller cancellation after a settled maintenance inspection", async
     };
   });
   boundary.gatewayAcquire.mockImplementation(() => {
-    throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/aurotrone.sqlite");
+    throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/max.sqlite");
   });
   await expect(withCommandProcessScope(() => begin(), controller.signal)).rejects.toBe(cancelled);
   expectCalls(1, "stop");
@@ -494,7 +494,7 @@ it("waits for the stopped Gateway to release lifecycle ownership", async () => {
   const acquire = boundary.gatewayAcquire.getMockImplementation()!;
   boundary.gatewayAcquire.mockImplementation(() => {
     if (ticks < 3) {
-      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/aurotrone.sqlite");
+      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/max.sqlite");
     }
     return acquire();
   });
@@ -557,10 +557,10 @@ it("restores a stopped service when post-stop ownership admission exceeds the pa
   const acquire = boundary.gatewayAcquire.getMockImplementation()!;
   boundary.gatewayAcquire
     .mockImplementationOnce(() => {
-      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/aurotrone.sqlite");
+      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/max.sqlite");
     })
     .mockImplementationOnce(() => {
-      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/aurotrone.sqlite");
+      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/max.sqlite");
     })
     .mockImplementationOnce(acquire);
   boundary.sleep.mockImplementation(async () => {
@@ -601,7 +601,7 @@ it("restores a service after state ownership fails without retaining a partial m
       };
     })
     .mockImplementationOnce(() => {
-      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/aurotrone.sqlite");
+      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/max.sqlite");
     });
   boundary.ownerAssert.mockImplementation(() => {
     throw new Error("state ownership changed before repair");
@@ -636,7 +636,7 @@ it.each(["acquired", "native-revoked", "install-drift"] as const)(
     const acquire = boundary.gatewayAcquire.getMockImplementation()!;
     boundary.gatewayAcquire.mockImplementation(() => {
       if (ticks < 2) {
-        throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/aurotrone.sqlite");
+        throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/max.sqlite");
       }
       gatewayHeld = true;
       return {
@@ -698,7 +698,7 @@ it.each(["acquired", "native-revoked", "install-drift"] as const)(
 it.each([false, true])(
   "restores within the shared stop budget when ownerless cleanup persists (stopFailed=%s)",
   async (stopFailed) => {
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
     let elapsed = 0;
     let parked = false;
     vi.spyOn(performance, "now").mockImplementation(() => elapsed);
@@ -706,7 +706,7 @@ it.each([false, true])(
       parked ? undefined : { state: "live", mode: "supervised" },
     );
     boundary.gatewayAcquire.mockImplementation(() => {
-      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/aurotrone.sqlite");
+      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/max.sqlite");
     });
     boundary.sleep.mockImplementation(async (ms: number) => {
       expect(parked).toBe(true);
@@ -727,7 +727,7 @@ it.each([false, true])(
     if (stopFailed) {
       expect(collectNestedErrorCandidates(refusal)).toContain(stopError);
     } else {
-      expect(String(refusal)).toContain("Aurotrone state database is busy at");
+      expect(String(refusal)).toContain("Max state database is busy at");
     }
     expect(elapsed).toBe(GATEWAY_SERVICE_STOP_TIMEOUT_MS);
     expectCalls(0, "ownerAssert", "lease", "close");
@@ -752,7 +752,7 @@ it("leaves the local Gateway stopped when repairing a remote profile", async () 
 it.each([false, true])(
   "leaves an already stopped Gateway stopped after update repair (public repair: %s)",
   async (reportStoppedService) => {
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
     boundary.stop.mockImplementation(async () => ({ ...settlement.stopped, stopped: false }));
     const maintenance = await beginDoctorMaintenance({
       root,
@@ -764,14 +764,14 @@ it.each([false, true])(
     expectCalls(0, "restart", "health");
     expect(maintenance!.warnings).toEqual(
       reportStoppedService
-        ? [expect.stringMatching(/Gateway service is stopped.*aurotrone gateway start/)]
+        ? [expect.stringMatching(/Gateway service is stopped.*max gateway start/)]
         : [],
     );
   },
 );
 
 const leaseGuidance =
-  "Doctor could not enter maintenance. An agent database is in use. Stop the Gateway and other Aurotrone processes or reboot, then rerun aurotrone doctor --fix.";
+  "Doctor could not enter maintenance. An agent database is in use. Stop the Gateway and other Max processes or reboot, then rerun max doctor --fix.";
 const leaseCode = "agent-database-lease-active";
 const leaseFact = { check: "doctor", code: leaseCode, message: leaseGuidance };
 const privateCause =
@@ -791,7 +791,7 @@ it("refuses an external active agent lease before serving-Gateway coordinator co
     })),
   );
   boundary.gatewayAcquire.mockImplementation(() => {
-    throw new Error("another Aurotrone process owns gateway-lifecycle");
+    throw new Error("another Max process owns gateway-lifecycle");
   });
   const refusal: unknown = await begin().catch((error: unknown) => error);
   expect(refusal).toBeInstanceOf(UpdateDoctorError);
@@ -811,7 +811,7 @@ it("refuses an external active agent lease before serving-Gateway coordinator co
 
 it("does not use an empty external lease observation to bypass coordinator contention", async () => {
   boundary.external.mockReturnValue(true);
-  const contention = new Error("another Aurotrone process owns gateway-lifecycle");
+  const contention = new Error("another Max process owns gateway-lifecycle");
   fail("gatewayAcquire", contention);
   const refusal: unknown = await begin().catch((error: unknown) => error);
   expect(refusal).toMatchObject({ cause: contention });
@@ -823,7 +823,7 @@ it("does not use an empty external lease observation to bypass coordinator conte
 it("rechecks external leases under the process owner after an empty observation", async () => {
   boundary.external.mockReturnValue(true);
   boundary.lease.mockImplementation(() => {
-    throw new AurotroneAgentDatabaseLeaseActiveError(privateCause);
+    throw new MaxAgentDatabaseLeaseActiveError(privateCause);
   });
   const refusal: unknown = await begin().catch((error: unknown) => error);
   expect(collectUpdateDoctorFailureFacts(refusal)).toEqual([leaseFact]);
@@ -843,7 +843,7 @@ it.each(["unknown", "unreadable"] as const)(
     const cause =
       schema === "unknown"
         ? Object.assign(new Error(privateCause), {
-            name: "AurotroneAgentDatabaseLeaseActiveError",
+            name: "MaxAgentDatabaseLeaseActiveError",
             code: leaseCode,
           })
         : new Error("synthetic unreadable schema");
@@ -854,7 +854,7 @@ it.each(["unknown", "unreadable"] as const)(
         indeterminate: [
           {
             kind: "state",
-            path: "/synthetic/doctor-state/state/aurotrone.sqlite",
+            path: "/synthetic/doctor-state/state/max.sqlite",
             reason: "not a database",
           },
         ],
@@ -885,7 +885,7 @@ it.each(["unknown", "unreadable"] as const)(
 );
 
 it("carries an actual typed lease refusal through Doctor IPC, finalization and public projection", async () => {
-  const cause = new AurotroneAgentDatabaseLeaseActiveError(privateCause);
+  const cause = new MaxAgentDatabaseLeaseActiveError(privateCause);
   fail("lease", cause);
   const refusal: unknown = await begin().catch((error: unknown) => error);
   expect(refusal).toBeInstanceOf(UpdateDoctorError);
@@ -899,7 +899,7 @@ it("carries an actual typed lease refusal through Doctor IPC, finalization and p
 
   const facts = collectUpdateDoctorFailureFacts(refusal);
   expect(facts).toEqual([leaseFact]);
-  vi.stubEnv("AUROTRONE_TMP_DIR", tempDirs.make("aurotrone-typed-refusal-"));
+  vi.stubEnv("MAX_TMP_DIR", tempDirs.make("max-typed-refusal-"));
   const resultPath = createUpdatePostInstallDoctorResultPath();
   await writeUpdatePostInstallDoctorResult({
     resultPath,
@@ -951,7 +951,7 @@ it("carries an actual typed lease refusal through Doctor IPC, finalization and p
 });
 
 it("retains the typed refusal and restoration failure in the aggregate", async () => {
-  const cause = new AurotroneAgentDatabaseLeaseActiveError(privateCause);
+  const cause = new MaxAgentDatabaseLeaseActiveError(privateCause);
   const restore = new Error("synthetic restoration failure");
   fail("lease", cause);
   boundary.resume.mockRejectedValue(restore);
@@ -969,7 +969,7 @@ it("retains the typed refusal and restoration failure in the aggregate", async (
 
 it("does not settle a typed refusal while command cleanup remains uncertain", async () => {
   const barrier = cleanupBarrier();
-  const cause = new AurotroneAgentDatabaseLeaseActiveError(privateCause);
+  const cause = new MaxAgentDatabaseLeaseActiveError(privateCause);
   boundary.lease.mockImplementation(() => {
     barrier.retain();
     throw cause;

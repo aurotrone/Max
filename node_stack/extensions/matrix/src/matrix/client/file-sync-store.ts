@@ -5,9 +5,9 @@ import {
   type ISyncResponse,
   type IStoredClientOpts,
 } from "matrix-js-sdk/lib/matrix.js";
-import { createAsyncLock } from "aurotrone/plugin-sdk/async-lock-runtime";
-import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createAsyncLock } from "max/plugin-sdk/async-lock-runtime";
+import { materializeErrorStack } from "max/plugin-sdk/error-runtime";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
 import { getMatrixRuntime } from "../../runtime.js";
 import { LogService } from "../sdk/logger.js";
 import { claimCurrentTokenStorageState } from "./storage.js";

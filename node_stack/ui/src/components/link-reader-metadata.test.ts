@@ -17,7 +17,7 @@ import "./link-reader-panel.tsx";
 
 const tag = "test-reader-metadata-" + crypto.randomUUID();
 customElements.define(tag, class extends LinkReaderHovercardProvider {});
-const url = "https://github.com/aurotrone/aurotrone/pull/99816";
+const url = "https://github.com/max/Max/pull/99816";
 const reader = {
   pluginId: "github",
   id: "items",
@@ -70,8 +70,8 @@ async function rehover(anchor: HTMLAnchorElement, delay = 120) {
   await vi.advanceTimersByTimeAsync(delay);
   await hover(anchor);
 }
-async function openPanel(props: Partial<HTMLElementTagNameMap["aurotrone-link-reader-panel"]>) {
-  const panel = Object.assign(document.createElement("aurotrone-link-reader-panel"), {
+async function openPanel(props: Partial<HTMLElementTagNameMap["max-link-reader-panel"]>) {
+  const panel = Object.assign(document.createElement("max-link-reader-panel"), {
     available: true,
     readers: [reader],
     ...props,

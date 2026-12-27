@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate as tick } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
   projectQaEvidenceScenarioOutcomes,
@@ -470,7 +470,7 @@ it("leaves only running progress when parent cleanup fails after worker completi
 });
 
 it("preserves nested publication ownership through concurrent worker runtime preparation", async () => {
-  vi.stubEnv("AUROTRONE_QA_SUITE_PROGRESS", "1");
+  vi.stubEnv("MAX_QA_SUITE_PROGRESS", "1");
   const stderrWrite = silenceStderr();
   const bothWorkersStarted = createDeferred<void>();
   const firstScenarioStarted = createDeferred<void>();

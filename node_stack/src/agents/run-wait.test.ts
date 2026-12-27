@@ -2,7 +2,7 @@ import {
   addTimerTimeoutGraceMs,
   MAX_DATE_TIMESTAMP_MS,
   MAX_TIMER_TIMEOUT_MS,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GatewayProtocolRequestError } from "../../packages/gateway-client/src/protocol-request.js";
 import { GatewayClientRequestError } from "../../packages/gateway-client/src/request-error.js";
@@ -79,7 +79,7 @@ function cappedHistoryReply() {
     messages: [
       {
         ...textAssistant("Report head\n...(truncated)..."),
-        __aurotrone: { id: "msg-1", truncated: true, reason: "display-cap" },
+        __max: { id: "msg-1", truncated: true, reason: "display-cap" },
       },
     ],
   };
@@ -122,7 +122,7 @@ describe("readLatestAssistantReply", () => {
     expect(result).toBe("older output");
   });
 
-  it("skips trailing transcript-only Aurotrone assistant mirrors for normal latest-reply reads", async () => {
+  it("skips trailing transcript-only Max assistant mirrors for normal latest-reply reads", async () => {
     callGatewayMock.mockResolvedValue({
       messages: [
         {
@@ -133,7 +133,7 @@ describe("readLatestAssistantReply", () => {
         {
           role: "assistant",
           content: [{ type: "text", text: "already delivered through message tool" }],
-          aurotroneMessageToolMirror: {
+          maxMessageToolMirror: {
             toolName: "message",
             toolCallId: "call-message-send",
           },
@@ -141,7 +141,7 @@ describe("readLatestAssistantReply", () => {
         },
         {
           role: "assistant",
-          provider: "aurotrone",
+          provider: "max",
           model: "gateway-injected",
           content: [{ type: "text", text: "gateway notice" }],
           timestamp: 12,

@@ -2,11 +2,11 @@
 summary: "IRC plugin setup, access controls, and troubleshooting"
 title: IRC
 read_when:
-  - You want to connect Aurotrone to IRC channels or DMs
+  - You want to connect Max to IRC channels or DMs
   - You are configuring IRC allowlists, group policy, or mention gating
 ---
 
-Use IRC when you want Aurotrone in classic channels (`#room`) and direct messages.
+Use IRC when you want Max in classic channels (`#room`) and direct messages.
 Install the official IRC plugin, then configure it under `channels.irc`.
 
 ## Quick start
@@ -14,10 +14,10 @@ Install the official IRC plugin, then configure it under `channels.irc`.
 1. Install the plugin:
 
 ```bash
-aurotrone plugins install @aurotrone/irc
+max plugins install @max/irc
 ```
 
-2. Set at least host, nick, and the channels to join in `~/.aurotrone/aurotrone.json`:
+2. Set at least host, nick, and the channels to join in `~/.max/Max.json`:
 
 ```json5
 {
@@ -27,8 +27,8 @@ aurotrone plugins install @aurotrone/irc
       host: "irc.example.com",
       port: 6697,
       tls: true,
-      nick: "aurotrone-bot",
-      channels: ["#aurotrone"],
+      nick: "max-bot",
+      channels: ["#max"],
     },
   },
 }
@@ -37,19 +37,19 @@ aurotrone plugins install @aurotrone/irc
 3. Verify the channel:
 
 ```bash
-aurotrone channels status --probe
+max channels status --probe
 ```
 
 Config changes follow [hot reload](/gateway/configuration/hot-reload). If the
-Gateway is offline, start it with `aurotrone gateway run`.
+Gateway is offline, start it with `max gateway run`.
 
 Prefer a private IRC server for bot coordination. If you intentionally use a public IRC network, common choices include Libera.Chat, OFTC, and Snoonet. Avoid predictable public channels for bot or swarm backchannel traffic.
 
 ## Inbound durability
 
-Aurotrone writes each accepted IRC `PRIVMSG` to its durable ingress queue before normal policy checks and agent dispatch. Pending or retryable messages survive a Gateway restart and remain serialized per channel or direct-message peer.
+Max writes each accepted IRC `PRIVMSG` to its durable ingress queue before normal policy checks and agent dispatch. Pending or retryable messages survive a Gateway restart and remain serialized per channel or direct-message peer.
 
-IRC does not provide a replayable delivery ID or resend messages missed by a disconnected client. Aurotrone therefore assigns a local ID that is stable only within the current TCP connection. The queue protects the local accept-to-dispatch window; it cannot recover a message that never reached Aurotrone or deduplicate a server resend across connections.
+IRC does not provide a replayable delivery ID or resend messages missed by a disconnected client. Max therefore assigns a local ID that is stable only within the current TCP connection. The queue protects the local accept-to-dispatch window; it cannot recover a message that never reached Max or deduplicate a server resend across connections.
 
 ## Connection settings
 
@@ -59,10 +59,10 @@ IRC does not provide a replayable delivery ID or resend messages missed by a dis
 | `port`                        | `6697` with TLS, `6667` plain | 1-65535                                                     |
 | `tls`                         | `true`                        | Set `false` only for intentional plaintext                  |
 | `nick`                        | none (required)               | Bot nick                                                    |
-| `username`                    | nick, else `aurotrone`         | IRC username                                                |
-| `realname`                    | `Aurotrone`                    | Realname/GECOS field                                        |
+| `username`                    | nick, else `max`         | IRC username                                                |
+| `realname`                    | `Max`                    | Realname/GECOS field                                        |
 | `password` / `passwordFile`   | none                          | Server password; file must be a regular file                |
-| `channels`                    | none                          | Channels to join (`["#aurotrone"]`)                          |
+| `channels`                    | none                          | Channels to join (`["#max"]`)                          |
 | `replyToMode`                 | `all`                         | Reply-reference mode: `off`, `first`, `all`, or `batched`   |
 | `accounts` / `defaultAccount` | none                          | Multi-account setup; env vars fill only the default account |
 
@@ -81,7 +81,7 @@ pending DMs from an earlier connection are discarded because IRC nicknames can
 change owners.
 
 A dropped network path can leave the socket open with nothing arriving. When the
-server has sent nothing for two minutes, Aurotrone sends it a `PING`; after four
+server has sent nothing for two minutes, Max sends it a `PING`; after four
 minutes of silence it closes the connection and reconnects.
 
 ## Outbound text
@@ -98,13 +98,13 @@ fails instead of reporting delivery. Reply references do not count as message co
 Send directly to a channel or nick with the message CLI:
 
 ```bash
-aurotrone message send --channel irc --target '#aurotrone' --message 'Hello from Aurotrone'
+max message send --channel irc --target '#max' --message 'Hello from Max'
 ```
 
 ## Security defaults
 
-- IRC uses raw TCP/TLS sockets outside Aurotrone operator-managed forward proxy routing. In deployments that require all egress through that forward proxy, set `channels.irc.enabled=false` unless direct IRC egress is explicitly approved.
-- `channels.irc.dmPolicy` defaults to `"pairing"`: unknown DM senders get a pairing code you approve with `aurotrone pairing approve irc <code>`.
+- IRC uses raw TCP/TLS sockets outside Max operator-managed forward proxy routing. In deployments that require all egress through that forward proxy, set `channels.irc.enabled=false` unless direct IRC egress is explicitly approved.
+- `channels.irc.dmPolicy` defaults to `"pairing"`: unknown DM senders get a pairing code you approve with `max pairing approve irc <code>`.
 - `channels.irc.groupPolicy` defaults to `"allowlist"`.
 - With `groupPolicy="allowlist"`, set `channels.irc.groups` to define allowed channels.
 - Use TLS (`channels.irc.tls=true`) unless you intentionally accept plaintext transport.
@@ -138,7 +138,7 @@ If you see logs like:
 - setting `channels.irc.groupAllowFrom` (global for all channels), or
 - setting per-channel sender allowlists: `channels.irc.groups["#channel"].allowFrom`
 
-Example (allow anyone in `#aurotrone` to talk to the bot):
+Example (allow anyone in `#max` to talk to the bot):
 
 ```json5
 {
@@ -146,7 +146,7 @@ Example (allow anyone in `#aurotrone` to talk to the bot):
     irc: {
       groupPolicy: "allowlist",
       groups: {
-        "#aurotrone": { allowFrom: ["*"] },
+        "#max": { allowFrom: ["*"] },
       },
     },
   },
@@ -155,7 +155,7 @@ Example (allow anyone in `#aurotrone` to talk to the bot):
 
 ## Reply triggering (mentions)
 
-Even if a channel is allowed (via `groupPolicy` + `groups`) and the sender is allowed, Aurotrone defaults to **mention-gating** in group contexts. The bot counts as mentioned when the message contains the connected bot nick or matches your configured mention patterns.
+Even if a channel is allowed (via `groupPolicy` + `groups`) and the sender is allowed, Max defaults to **mention-gating** in group contexts. The bot counts as mentioned when the message contains the connected bot nick or matches your configured mention patterns.
 
 That means you may see logs like `drop channel … (missing-mention)` unless the message includes a mention pattern that matches the bot.
 
@@ -167,7 +167,7 @@ To make the bot reply in an IRC channel **without needing a mention**, disable m
     irc: {
       groupPolicy: "allowlist",
       groups: {
-        "#aurotrone": {
+        "#max": {
           requireMention: false,
           allowFrom: ["*"],
         },
@@ -204,7 +204,7 @@ To reduce risk, restrict tools for that channel.
   channels: {
     irc: {
       groups: {
-        "#aurotrone": {
+        "#max": {
           allowFrom: ["*"],
           tools: {
             deny: ["group:runtime", "group:fs", "gateway", "nodes", "cron", "browser"],
@@ -225,7 +225,7 @@ Use `toolsBySender` to apply a stricter policy to `"*"` and a looser one to your
   channels: {
     irc: {
       groups: {
-        "#aurotrone": {
+        "#max": {
           allowFrom: ["*"],
           toolsBySender: {
             "*": {
@@ -245,7 +245,7 @@ Use `toolsBySender` to apply a stricter policy to `"*"` and a looser one to your
 Notes:
 
 - `toolsBySender` keys should use explicit prefixes (`channel:`, `id:`, `e164:`, `username:`, `name:`). For IRC use `id:` with the sender identity value: `id:alice` or `id:alice!~alice@203.0.113.7` for stronger matching.
-- Run `aurotrone doctor --fix` to migrate retired unprefixed keys to `id:` entries before starting the Gateway.
+- Run `max doctor --fix` to migrate retired unprefixed keys to `id:` entries before starting the Gateway.
 - The first matching sender policy wins; `"*"` is the wildcard fallback.
 
 For more on group access vs mention-gating (and how they interact), see: [/channels/groups](/channels/groups).

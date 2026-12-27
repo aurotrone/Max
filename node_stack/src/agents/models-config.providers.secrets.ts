@@ -1,6 +1,6 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { resolveConfigSecretRef } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveProviderSyntheticAuthWithPlugin } from "../plugins/provider-runtime.js";
 import { resolveNonEnvSecretRefApiKeyMarker } from "../secrets/provider-credential-values.js";
 import { secretRefKey } from "../secrets/ref-contract.js";
@@ -54,8 +54,8 @@ type CatalogAuth = {
 
 function resolveCatalogProviderEntryAuth(params: {
   provider: string;
-  config?: AurotroneConfig;
-  sourceConfigForSecrets?: AurotroneConfig;
+  config?: MaxConfig;
+  sourceConfigForSecrets?: MaxConfig;
   authStore: AuthProfileStore;
   env: NodeJS.ProcessEnv;
 }): CatalogAuth | undefined {
@@ -111,7 +111,7 @@ function resolveCatalogProviderEntryAuth(params: {
 }
 
 function resolveCatalogAuthProfileOrder(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env: NodeJS.ProcessEnv;
   provider: string;
   store: AuthProfileStore;
@@ -130,7 +130,7 @@ function resolveCatalogAuthProfileOrder(params: {
 }
 
 function resolveCatalogDirectAuthMode(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   provider: string,
 ): NonNullable<ReturnType<ProviderApiKeyResolver>["mode"]> {
   const mode = resolveDirectProviderCredentialMode({
@@ -144,7 +144,7 @@ function resolveCatalogDirectAuthMode(
 export function createProviderApiKeyResolverFromPreparedCredentials(
   env: NodeJS.ProcessEnv,
   credentials: Readonly<AuthStorageData>,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   workspaceDir?: string,
   selectedProfileIds?: ReadonlyMap<string, string>,
 ): ProviderApiKeyResolver {
@@ -194,7 +194,7 @@ export function createProviderApiKeyResolverFromPreparedCredentials(
 
 function createProviderAuthLookupCaches(
   env: NodeJS.ProcessEnv,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): () => ProviderAuthLookupCaches {
   let caches: ProviderAuthLookupCaches | undefined;
   return () => (caches ??= resolveProviderEnvAuthLookupMaps({ config, env }));
@@ -214,8 +214,8 @@ function resolveProviderIdForAuthFromCaches(
 export function createProviderApiKeyResolver(
   env: NodeJS.ProcessEnv,
   authStore: AuthProfileStore,
-  config?: AurotroneConfig,
-  sourceConfigForSecrets?: AurotroneConfig,
+  config?: MaxConfig,
+  sourceConfigForSecrets?: MaxConfig,
   workspaceDir?: string,
   syntheticAuthEnv = env,
 ): ProviderApiKeyResolver {
@@ -266,8 +266,8 @@ export function createProviderApiKeyResolver(
 export function createProviderAuthResolver(
   env: NodeJS.ProcessEnv,
   authStore: AuthProfileStore,
-  config?: AurotroneConfig,
-  sourceConfigForSecrets?: AurotroneConfig,
+  config?: MaxConfig,
+  sourceConfigForSecrets?: MaxConfig,
   workspaceDir?: string,
   syntheticAuthEnv = env,
 ): ProviderAuthResolver {
@@ -398,9 +398,9 @@ function resolveDirectCatalogAuth(
 
 function resolveConfigBackedProviderAuth(params: {
   provider: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
-  sourceConfigForSecrets?: AurotroneConfig;
+  sourceConfigForSecrets?: MaxConfig;
   workspaceDir?: string;
   syntheticAuthEnv?: NodeJS.ProcessEnv;
   authStore: AuthProfileStore;

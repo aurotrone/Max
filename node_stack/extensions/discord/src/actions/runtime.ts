@@ -1,12 +1,12 @@
-import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
+import type { AgentToolResult } from "max/plugin-sdk/agent-core";
 import {
   jsonResult,
   readPositiveIntegerParam,
   readReactionParams,
   readStringParam,
-} from "aurotrone/plugin-sdk/channel-actions";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-actions";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { createDiscordActionGate, resolveDefaultDiscordAccountId } from "../accounts.js";
 import type { Activity } from "../internal/plugin-contract.js";
 import { trackAddedDiscordReaction } from "../internal/reaction-tracking.js";
@@ -57,7 +57,7 @@ const messagingActions = new Set([
 
 export async function handleDiscordAction(
   params: Record<string, unknown>,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options?: DiscordMessagingActionOptions,
 ): Promise<AgentToolResult<unknown>> {
   const action = readStringParam(params, "action", { required: true });

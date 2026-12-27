@@ -1,14 +1,14 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi, type Mock } from "vitest";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import { readAuthProfileStoreForTest } from "../agents/auth-profiles/oauth-test-utils.js";
 import { splitTrailingAuthProfile } from "../agents/model-ref-profile.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { SetupModelAuthCandidate } from "./setup.model-auth.js";
 
-export function agentConfig(agents: NonNullable<AurotroneConfig["agents"]> = {}): AurotroneConfig {
+export function agentConfig(agents: NonNullable<MaxConfig["agents"]> = {}): MaxConfig {
   return {
     agents: {
       defaults: { workspace: "/tmp/global-workspace" },
@@ -19,7 +19,7 @@ export function agentConfig(agents: NonNullable<AurotroneConfig["agents"]> = {})
 }
 
 export function authCandidate(
-  config: AurotroneConfig,
+  config: MaxConfig,
   authProfiles: SetupModelAuthCandidate["authProfiles"] = [],
 ) {
   return { config, authProfiles, persistAuthProfiles: vi.fn(async () => {}) };
@@ -37,7 +37,7 @@ export function createEmptyWizardPrompter() {
   });
 }
 
-export function modelConfigWithApiKey(apiKey: string, agentDir: string): AurotroneConfig {
+export function modelConfigWithApiKey(apiKey: string, agentDir: string): MaxConfig {
   return {
     agents: {
       defaults: { model: { primary: "openai/gpt-5.5" } },
@@ -67,7 +67,7 @@ export function openAiAuthProfile(apiKey: string) {
 }
 
 export function expectSavedSetupCredential(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentDir: string,
   key: string,
 ): string {
@@ -109,7 +109,7 @@ export function registerSetupCompletionTests({
     runtime?: RuntimeEnv,
   ) => Promise<void>;
   createRuntime: (options?: { throwsOnExit?: boolean }) => RuntimeEnv;
-  readInitialConfig: (config: AurotroneConfig) => void;
+  readInitialConfig: (config: MaxConfig) => void;
 }): void {
   it("exits successfully after the auto-launched TUI returns", async () => {
     finalizeSetupWizard.mockResolvedValueOnce({ launchedTui: true });
@@ -117,7 +117,7 @@ export function registerSetupCompletionTests({
   });
 
   it("continues onboarding when search-provider installation fails", async () => {
-    const config: AurotroneConfig = { agents: { defaults: { workspace: "/tmp/workspace" } } };
+    const config: MaxConfig = { agents: { defaults: { workspace: "/tmp/workspace" } } };
     runSearchSetupFlow.mockResolvedValueOnce({
       outcome: "install-failed",
       config,

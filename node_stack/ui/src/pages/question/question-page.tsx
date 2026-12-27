@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { createMemo, createSignal, Errored, Loading, onSettled, Show } from "solid-js";
 import "../../styles/approval.css";
 import "../../styles/chat/question-card.css";
@@ -391,7 +391,7 @@ function QuestionPageContent(
 }
 
 export const QuestionPage = defineSolidBridge<QuestionPageProps>(
-  "aurotrone-question-page",
+  "max-question-page",
   (props, host) => QuestionPageContent(props, host),
   {
     properties: { questionId: { default: "", attribute: "question-id" } },
@@ -401,6 +401,6 @@ export const QuestionPage = defineSolidBridge<QuestionPageProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-question-page": SolidBridgeElement<QuestionPageProps>;
+    "max-question-page": SolidBridgeElement<QuestionPageProps>;
   }
 }

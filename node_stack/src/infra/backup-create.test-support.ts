@@ -1,21 +1,21 @@
 import * as tar from "tar/raw";
 import type { BackupResourceInventory } from "../commands/backup-resource-inventory.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../test-utils/max-test-state.js";
 import { backupCase, isolateBackupScratch } from "./backup-create-family.test-support.js";
 import type { BackupCreateResult } from "./backup-create.js";
 
-export const withIsolatedBackupState: typeof withAurotroneTestState = (options, run) =>
-  withAurotroneTestState(options, async (state) => {
+export const withIsolatedBackupState: typeof withMaxTestState = (options, run) =>
+  withMaxTestState(options, async (state) => {
     await isolateBackupScratch(state);
     return run(state);
   });
 
 export function isolatedBackupCase(options: Parameters<typeof backupCase>[0]) {
   return <Args extends unknown[]>(
-    run: (state: AurotroneTestState, ...args: Args) => Promise<void>,
+    run: (state: MaxTestState, ...args: Args) => Promise<void>,
   ) =>
     backupCase(options)(async (state, ...args: Args) => {
       await isolateBackupScratch(state);
@@ -42,8 +42,8 @@ export function createBackupClassificationInventory(stateDir: string): BackupRes
 export function makeBackupResult(overrides: Partial<BackupCreateResult> = {}): BackupCreateResult {
   return {
     createdAt: "2026-01-01T00:00:00.000Z",
-    archiveRoot: "aurotrone-backup-2026-01-01",
-    archivePath: "/tmp/aurotrone-backup.tar.gz",
+    archiveRoot: "max-backup-2026-01-01",
+    archivePath: "/tmp/max-backup.tar.gz",
     dryRun: false,
     includeWorkspace: true,
     onlyConfig: false,

@@ -1,12 +1,12 @@
 import "./session-authority.test-support.js";
-import type { AurotronePluginApi, PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createSessionVisibilityChecker } from "aurotrone/plugin-sdk/session-visibility";
+import type { MaxPluginApi, PluginRuntime } from "max/plugin-sdk/core";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createSessionVisibilityChecker } from "max/plugin-sdk/session-visibility";
 import { afterEach, vi } from "vitest";
 import { registerClickClackDiscussions } from "./register.js";
 
-vi.mock("aurotrone/plugin-sdk/session-discussion", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/session-discussion")>()),
+vi.mock("max/plugin-sdk/session-discussion", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/session-discussion")>()),
   registerSessionDiscussionProvider: vi.fn(),
 }));
 
@@ -18,9 +18,9 @@ afterEach(async () => {
 });
 
 export function captureDiscussionRegistration(runtime: PluginRuntime) {
-  const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
+  const registerTool = vi.fn<MaxPluginApi["registerTool"]>();
   const registerRuntimeLifecycle =
-    vi.fn<AurotronePluginApi["lifecycle"]["registerRuntimeLifecycle"]>();
+    vi.fn<MaxPluginApi["lifecycle"]["registerRuntimeLifecycle"]>();
   const registerAccess = vi
     .spyOn(createSessionVisibilityChecker, "registerScopedAccessProvider")
     .mockReturnValue(() => undefined);

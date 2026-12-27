@@ -1,6 +1,6 @@
 # Linux Node
 
-Add desktop notifications, camera capture, and location to a Linux Aurotrone
+Add desktop notifications, camera capture, and location to a Linux Max
 node. Each capability depends on the host's installed tools and permissions.
 
 ## Get started
@@ -13,5 +13,5 @@ Camera and location are off by default. Enable the capabilities you need in the
 plugin settings, restart the node service, and approve its updated command
 surface on the Gateway.
 
-See [Linux node capabilities](https://docs.aurotrone.ai/platforms/linux#node-capabilities)
+See [Linux node capabilities](https://docs.max.ai/platforms/linux#node-capabilities)
 for configuration, host requirements, and camera authorization.

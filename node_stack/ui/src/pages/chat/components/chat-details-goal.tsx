@@ -88,7 +88,7 @@ function GoalEditDialog(props: {
     }
   });
   return (
-    <aurotrone-modal-dialog
+    <max-modal-dialog
       label={t("chat.goals.edit")}
       prop:initialFocus={() => input}
       onModal-cancel={(event: Event) => {
@@ -138,16 +138,16 @@ function GoalEditDialog(props: {
             </Show>
           </Errored>
         </Show>
-        <aurotrone-modal-actions class="exec-approval-actions">
+        <max-modal-actions class="exec-approval-actions">
           <button class="btn" type="button" disabled={pending()} onClick={() => props.finish()}>
             {t("common.cancel")}
           </button>
           <button class="btn primary" type="submit" disabled={pending() || unchanged()}>
             {t("chat.goals.save")}
           </button>
-        </aurotrone-modal-actions>
+        </max-modal-actions>
       </form>
-    </aurotrone-modal-dialog>
+    </max-modal-dialog>
   );
 }
 

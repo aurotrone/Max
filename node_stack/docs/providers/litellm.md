@@ -1,21 +1,21 @@
 ---
-summary: "Run Aurotrone through LiteLLM Proxy for unified model access and cost tracking"
+summary: "Run Max through LiteLLM Proxy for unified model access and cost tracking"
 title: "LiteLLM"
 read_when:
-  - You want to route Aurotrone through a LiteLLM proxy
+  - You want to route Max through a LiteLLM proxy
   - You need cost tracking, logging, or model routing through LiteLLM
 ---
 
 [LiteLLM](https://litellm.ai) is an open-source LLM gateway with a unified API to 100+ model
-providers. Route Aurotrone through LiteLLM for centralized cost tracking, logging, virtual keys with
-spend limits, and backend failover without changing Aurotrone config.
+providers. Route Max through LiteLLM for centralized cost tracking, logging, virtual keys with
+spend limits, and backend failover without changing Max config.
 
 ## Quick start
 
 <Tabs>
   <Tab title="Onboarding (recommended)">
     ```bash
-    aurotrone onboard --auth-choice litellm-api-key
+    max onboard --auth-choice litellm-api-key
     ```
 
     Onboarding prompts for the proxy base URL. Press Enter to keep the `http://localhost:4000`
@@ -31,7 +31,7 @@ spend limits, and backend failover without changing Aurotrone config.
     For non-interactive setup against a remote proxy, pass the proxy URL explicitly:
 
     ```bash
-    aurotrone onboard --non-interactive --accept-risk --skip-health --auth-choice litellm-api-key \
+    max onboard --non-interactive --accept-risk --skip-health --auth-choice litellm-api-key \
       --litellm-api-key "$LITELLM_API_KEY" --custom-base-url "https://litellm.example/v1"
     ```
 
@@ -53,10 +53,10 @@ spend limits, and backend failover without changing Aurotrone config.
         litellm --model claude-opus-4-6
         ```
       </Step>
-      <Step title="Point Aurotrone to LiteLLM">
+      <Step title="Point Max to LiteLLM">
         ```bash
         export LITELLM_API_KEY="your-litellm-key"
-        aurotrone
+        max
         ```
       </Step>
     </Steps>
@@ -109,14 +109,14 @@ and makes the selected model available. Non-interactive onboarding retains its
 `litellm/claude-opus-4-6` default. To change it after setup:
 
 ```bash
-aurotrone models list --provider litellm --refresh --json
-aurotrone models set litellm/your-model-id
+max models list --provider litellm --refresh --json
+max models set litellm/your-model-id
 ```
 
 Interactive setup records the selected model in both merge and replace modes while preserving
 authored provider models. Non-interactive setup with an explicit proxy URL leaves the model list
 available for discovery in merge mode; replace mode keeps its documented default. Run
-`aurotrone models list --provider litellm --refresh --json` to refresh the proxy's model list.
+`max models list --provider litellm --refresh --json` to refresh the proxy's model list.
 Refresh reads `max_input_tokens` and `max_output_tokens` from each listing row or its
 `model_info` object and adopts them as `contextWindow` and `maxTokens`, even for the static
 starter `claude-opus-4-6` ID.
@@ -167,7 +167,7 @@ without a global private-network override. For a LAN-hosted proxy, set
 `models.providers.litellm.request.allowPrivateNetwork: true` because the API key is sent to that host.
 
 Backends that answer with image URLs (`data[].url`, for example `dall-e-3`) work like base64
-results: Aurotrone downloads URLs at the configured provider origin automatically. Other private
+results: Max downloads URLs at the configured provider origin automatically. Other private
 image hosts (including another port on loopback) require
 `models.providers.litellm.request.allowPrivateNetwork: true`. Redirects are checked at every hop.
 Downloads share the request deadline and the image size cap from `agents.defaults.mediaMaxMb`,
@@ -177,14 +177,14 @@ without sending the LiteLLM API key or configured HTTP credentials to the image 
 
 <AccordionGroup>
   <Accordion title="Virtual keys">
-    Create a dedicated key for Aurotrone with spend limits:
+    Create a dedicated key for Max with spend limits:
 
     ```bash
     curl -X POST "http://localhost:4000/key/generate" \
       -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
       -H "Content-Type: application/json" \
       -d '{
-        "key_alias": "aurotrone",
+        "key_alias": "max",
         "max_budget": 50.00,
         "budget_duration": "monthly"
       }'
@@ -210,7 +210,7 @@ without sending the LiteLLM API key or configured HTTP credentials to the image 
           api_key: os.environ/OPENAI_API_KEY
     ```
 
-    Aurotrone keeps requesting `claude-opus-4-6`; LiteLLM handles the routing.
+    Max keeps requesting `claude-opus-4-6`; LiteLLM handles the routing.
 
   </Accordion>
 
@@ -229,11 +229,11 @@ without sending the LiteLLM API key or configured HTTP credentials to the image 
 
   <Accordion title="Proxy behavior notes">
     - LiteLLM runs on `http://localhost:4000` by default.
-    - Aurotrone connects through LiteLLM's proxy-style OpenAI-compatible `/v1` endpoint.
+    - Max connects through LiteLLM's proxy-style OpenAI-compatible `/v1` endpoint.
     - Native-OpenAI-only request shaping does not apply through a configured LiteLLM base URL:
       no `service_tier`, no Responses `store`, no prompt-cache hints, no OpenAI reasoning-effort
       payload shaping.
-    - Hidden Aurotrone attribution headers (`originator`, `version`, `User-Agent`) are only sent to
+    - Hidden Max attribution headers (`originator`, `version`, `User-Agent`) are only sent to
       verified native OpenAI endpoints, so they are not injected on a custom LiteLLM base URL.
   </Accordion>
 </AccordionGroup>

@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { convertToLlm } from "../../../packages/agent-core/src/harness/messages.js";
 import { projectSessionEntryMessage } from "../../../packages/agent-core/src/harness/session/session.js";
@@ -11,12 +11,12 @@ import { resetLogger, setLoggerOverride } from "../../logging/logger.js";
 import { onSessionTranscriptUpdate } from "../../sessions/transcript-events.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  deferAurotroneAgentPostCommitPublication,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  deferMaxAgentPostCommitPublication,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { spawnNodeEvalSync } from "../../test-utils/node-process.js";
 import {
@@ -58,7 +58,7 @@ const scope = () => ({
   storePath: fixture.storePath(),
 });
 const options = () => toDatabaseOptions(resolveSqliteScope(scope()));
-const database = () => openAurotroneAgentDatabase(options());
+const database = () => openMaxAgentDatabase(options());
 const query = (sql: string) => database().db.prepare(sql);
 const rows = (sql: string) => query(sql).all();
 const pendingRows = (fields: string) =>
@@ -144,8 +144,8 @@ const finish = async (
   await receipt.settled?.();
 };
 const close = async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
 };
 const restart = async () => {
   rotateAgentEventLifecycleGeneration();
@@ -234,8 +234,8 @@ it.each([
         resetLogger();
       });
       expect(() =>
-        runAurotroneAgentWriteTransaction((current) => {
-          deferAurotroneAgentPostCommitPublication(current, () => {
+        runMaxAgentWriteTransaction((current) => {
+          deferMaxAgentPostCommitPublication(current, () => {
             throw new Error("postcommit observer failed");
           });
           promoteSync(receipt);
@@ -280,13 +280,13 @@ it("commits one collected message and retains exact source receipts across rewri
   const { sessionKey } = scope();
   const clients = [
     { id: "cli", mode: "cli", displayName: "CLI" },
-    { id: "aurotrone-control-ui", mode: "webchat" },
+    { id: "max-control-ui", mode: "webchat" },
   ] as const;
   const stageClient = (id: string, content: string, index: 0 | 1) =>
     stage(id, {
       message: {
         ...message(id, content),
-        __aurotrone: { transport: { clients: [clients[index]] } },
+        __max: { transport: { clients: [clients[index]] } },
       },
     });
   const first = await stageClient("collect-a", "First approved input", 0);
@@ -301,7 +301,7 @@ it("commits one collected message and retains exact source receipts across rewri
   expect(await actorPendingInputs()).toEqual([]);
   expect(appended).toMatchObject({ appended: true, messageId: aggregate.inputId });
   expect(
-    (await readSessionSubmittedInput(scope(), "collect-c:user"))?.["__aurotrone"],
+    (await readSessionSubmittedInput(scope(), "collect-c:user"))?.["__max"],
   ).toMatchObject({ transport: { clients } });
   expect(await listSessionPendingInputs(scope())).toEqual({ items: [], total: 0 });
   expect(await readSessionPendingInput(scope(), first.inputId)).toBeUndefined();
@@ -410,7 +410,7 @@ it.each(["empty-metadata", "transport-metadata", "changed-payload", "changed-sen
       provenance: { kind: "external_user", sourceTool: "original-source" },
       ...(empty
         ? {}
-        : { __aurotrone: { senderId: "original-sender", transport: originalTransport } }),
+        : { __max: { senderId: "original-sender", transport: originalTransport } }),
     };
     const source = await stage("legacy-client", { message: original });
     const aggregate = collect([source], message("legacy-collector"));
@@ -421,8 +421,8 @@ it.each(["empty-metadata", "transport-metadata", "changed-payload", "changed-sen
     const retry: PersistedUserTurnMessage = {
       ...original,
       ...(scenario === "changed-payload" ? { content: "Changed input" } : {}),
-      __aurotrone: {
-        ...original["__aurotrone"],
+      __max: {
+        ...original["__max"],
         ...(scenario === "changed-sender" ? { senderId: "different-sender" } : {}),
         requesterOrigin: {
           sessionKey: scope().sessionKey,
@@ -574,7 +574,7 @@ it.each([
   const runId = "announce:guarded-settle";
   const original = {
     ...settleMessage(runId),
-    __aurotrone: { senderIsOwner: false, senderId: "original" },
+    __max: { senderIsOwner: false, senderId: "original" },
   };
   const first = await stage(runId, { message: original, trackCompletion: true });
   if (state === "transcript") {
@@ -614,7 +614,7 @@ it.each([
       ...original,
       ...(difference === "content" ? { content: "different result" } : {}),
       ...(difference === "sender"
-        ? { __aurotrone: { senderIsOwner: false, senderId: "other" } }
+        ? { __max: { senderIsOwner: false, senderId: "other" } }
         : {}),
       provenance: {
         ...original.provenance,
@@ -778,13 +778,13 @@ it.each([
       throw new Error("rollback after consumption");
     };
     const expectRollback = () =>
-      expect(() => runAurotroneAgentWriteTransaction(consumeThenFail, options())).toThrow(
+      expect(() => runMaxAgentWriteTransaction(consumeThenFail, options())).toThrow(
         "rollback after consumption",
       );
     if (rollback === "outer") {
       expectRollback();
     } else {
-      runAurotroneAgentWriteTransaction(expectRollback, options());
+      runMaxAgentWriteTransaction(expectRollback, options());
     }
     expectStates([receipt, ...sources], "queued");
     await finish(receipt, "cancelled");
@@ -828,14 +828,14 @@ it("atomically retires legacy owed output without model context or duplicate dis
       `
         import { readFileSync } from "node:fs";
         import { mutatePendingInput } from "./src/config/sessions/session-pending-input-operations.kernel.ts";
-        import { closeAurotroneAgentDatabasesAsync, runAurotroneAgentWriteTransaction } from "./src/state/aurotrone-agent-db.ts";
+        import { closeMaxAgentDatabasesAsync, runMaxAgentWriteTransaction } from "./src/state/max-agent-db.ts";
         const { target, input, crash } = JSON.parse(readFileSync(0, "utf8"));
-        runAurotroneAgentWriteTransaction((database) => {
+        runMaxAgentWriteTransaction((database) => {
           mutatePendingInput(input, { writeTransaction: (_label, _owner, run) => run(database), admit() {} }, () => {});
           if (crash === "before") process.kill(process.pid, "SIGKILL");
         }, { agentId: target.agentId, path: target.storePath }, { operationLabel: "test.legacy-output" });
         if (crash === "after") process.kill(process.pid, "SIGKILL");
-        await closeAurotroneAgentDatabasesAsync();
+        await closeMaxAgentDatabasesAsync();
       `,
       {
         imports: ["./scripts/tsx.mjs"],

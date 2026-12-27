@@ -32,8 +32,8 @@ const { values } = parseArgs({
 assert(values.root, "--root is required");
 assert(values.engine === "sqlite" || values.engine === "postgres");
 const throughput = values.writers !== undefined;
-const trace = process.env.AUROTRONE_TURN_TRACE;
-assert(trace || throughput, "AUROTRONE_TURN_TRACE is required for count mode");
+const trace = process.env.MAX_TURN_TRACE;
+assert(trace || throughput, "MAX_TURN_TRACE is required for count mode");
 const writers = Number(values.writers ?? "4");
 const seconds = Number(values.seconds);
 assert(Number.isSafeInteger(writers) && writers > 0, "--writers must be a positive integer");
@@ -43,10 +43,10 @@ assert(Number.isSafeInteger(Number(values.turns)) && Number(values.turns) >= 0);
 assert(!throughput || !values["check-budget"], "--check-budget requires count mode");
 const root = path.resolve(values.root);
 fs.mkdirSync(root);
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
 fs.writeFileSync(
-  process.env.AUROTRONE_CONFIG_PATH,
+  process.env.MAX_CONFIG_PATH,
   JSON.stringify({
     agents: { entries: { main: {} } },
     ...(values.engine === "postgres"

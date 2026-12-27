@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
-export function enableDefaultOnboardingInternalHooks(cfg: AurotroneConfig): AurotroneConfig {
+export function enableDefaultOnboardingInternalHooks(cfg: MaxConfig): MaxConfig {
   const existingInternal = cfg.hooks?.internal;
   const entry = existingInternal?.entries?.["session-memory"];
   if (existingInternal?.enabled === false || entry?.enabled === false || entry?.enabled === true) {

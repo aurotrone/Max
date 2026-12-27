@@ -1,12 +1,12 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
 import {
   collectBaseArrayPaths,
   formatConfigPatchPath,
   isMergePatchObjectKeyAllowed,
 } from "../../config/patch-replace-paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isPlainObject } from "../../infra/plain-object.js";
 import { respondError } from "./response.js";
 import type { RespondFn } from "./types.js";
@@ -207,7 +207,7 @@ function collectDestructiveIdKeyedArrayEntryPatchPaths(params: {
 }
 
 export function rejectDestructiveArrayPatchWithoutIntent(params: {
-  currentConfig: AurotroneConfig;
+  currentConfig: MaxConfig;
   mergedConfig: unknown;
   patch: unknown;
   replacePaths: Set<string>;

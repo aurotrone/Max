@@ -2,13 +2,13 @@ import path from "node:path";
 import {
   createPluginRegistryFixture,
   registerTestPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-contracts";
+} from "max/plugin-sdk/plugin-test-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withTempConfig } from "../../gateway/test-temp-config.js";
 import { emitAgentEvent, resetAgentEventsForTest } from "../../infra/agent-events.js";
 import { getSessionEntry, upsertSessionEntry } from "../../plugin-sdk/session-store-runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { withPluginCommandExecution } from "../command-execution-lock.js";
 import { runPluginHostCleanup } from "../host-hook-cleanup.js";
 import {
@@ -33,11 +33,11 @@ import {
   waitForPluginRegistryRetirement,
 } from "../runtime.js";
 import { createPluginRecord } from "../status.test-helpers.js";
-import type { AurotronePluginApi } from "../types.js";
+import type { MaxPluginApi } from "../types.js";
 
 const PLUGIN_HOST_CLEANUP_TIMEOUT_MS = 5_000;
 
-function createRegisteredPlugin(pluginId: string, register: (api: AurotronePluginApi) => void) {
+function createRegisteredPlugin(pluginId: string, register: (api: MaxPluginApi) => void) {
   const fixture = createPluginRegistryFixture();
   registerTestPlugin({ ...fixture, record: createPluginRecord({ id: pluginId }), register });
   return fixture;
@@ -71,7 +71,7 @@ describe("plugin run context lifecycle", () => {
 
   it("keeps run-context APIs callable after registration closes", () => {
     const selection = { runId: "late-run", namespace: "state" };
-    let capturedApi: AurotronePluginApi | undefined;
+    let capturedApi: MaxPluginApi | undefined;
     const { config, registry } = createPluginRegistryFixture();
     registerTestPlugin({
       registry,
@@ -111,7 +111,7 @@ describe("plugin run context lifecycle", () => {
   it("blocks stale plugin API run-context access after registry replacement", () => {
     const readContext = contextReader("stale-run-context-plugin", "stale-run");
     const selection = { runId: "stale-run", namespace: "state" };
-    let capturedApi: AurotronePluginApi | undefined;
+    let capturedApi: MaxPluginApi | undefined;
     const { registry } = createRegisteredPlugin("stale-run-context-plugin", (api) => {
       capturedApi = api;
     });
@@ -139,7 +139,7 @@ describe("plugin run context lifecycle", () => {
 
   it("allows run-context mutations after a previous registry is restored active", () => {
     const selection = { runId: "restored-run", namespace: "state" };
-    let capturedApi: AurotronePluginApi | undefined;
+    let capturedApi: MaxPluginApi | undefined;
     const { registry } = createRegisteredPlugin("restored-run-context-plugin", (api) => {
       capturedApi = api;
     });
@@ -283,7 +283,7 @@ describe("plugin run context lifecycle", () => {
       const readContext = contextReader("filtered-terminal", "run-filtered-terminal");
       const pending = createDeferredCore();
       const handle = vi.fn<
-        Parameters<AurotronePluginApi["registerAgentEventSubscription"]>[0]["handle"]
+        Parameters<MaxPluginApi["registerAgentEventSubscription"]>[0]["handle"]
       >(async (_event, ctx) => {
         ctx.setRunContext("seen", { active: true });
         await pending.promise;
@@ -527,9 +527,9 @@ describe("plugin run context lifecycle", () => {
       });
     });
 
-    const openAuroState = await createAurotroneTestState({
+    const openAuroState = await createMaxTestState({
       layout: "state-only",
-      prefix: "aurotrone-run-context-restart-state-",
+      prefix: "max-run-context-restart-state-",
     });
     const storePath = path.join(openAuroState.stateDir, "sessions.json");
     const tempConfig = { session: { store: storePath } };

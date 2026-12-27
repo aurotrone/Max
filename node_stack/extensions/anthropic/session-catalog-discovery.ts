@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import { parseDateFirstTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+import { runTasksWithConcurrency } from "max/plugin-sdk/concurrency-runtime";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
+import { parseDateFirstTimestampMs } from "max/plugin-sdk/number-runtime";
 import {
   isRecord,
   normalizeBoundedOptionalString as readBoundedString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   type DesktopOverlay,
   emptyDesktopOverlay,

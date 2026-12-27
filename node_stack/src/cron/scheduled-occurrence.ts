@@ -1,9 +1,9 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { AdmittedRunOperatorAuthority } from "../agents/admitted-run-context.js";
 import type { OperationalRunInstanceRef } from "../agents/operational-run-instance.js";
 import type { TelegramPostingRestriction } from "../channels/telegram-posting-restrictions.types.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ScheduledRequesterCeiling } from "../gateway/scheduled-requester-ceiling.types.js";
 import type { ToolGrant } from "../shared/tool-grant.js";
 import type { DeliveryContext } from "../utils/delivery-context.types.js";
@@ -22,7 +22,7 @@ export type ScheduledExecutionContext = ScheduledExecutionFacts &
   }>;
 
 type ScheduledOccurrenceRun = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   runId: string;
   runSessionKey: string;
@@ -82,6 +82,6 @@ export function buildScheduledParentPauseNotice(params: {
   return [
     `⚠️ Automation "${name}" is paused because the conversation that created it, \`${pause.parentSessionKey}\`, is unavailable: ${cause}.`,
     "Its runs used that conversation's access, and no other access is used in its place.",
-    `Restore the conversation and run \`aurotrone automations enable ${params.job.id}\`, or recreate the automation from another conversation.`,
+    `Restore the conversation and run \`max automations enable ${params.job.id}\`, or recreate the automation from another conversation.`,
   ].join("\n");
 }

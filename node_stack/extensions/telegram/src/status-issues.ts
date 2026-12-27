@@ -1,15 +1,15 @@
 import type {
   ChannelAccountSnapshot,
   ChannelStatusIssue,
-} from "aurotrone/plugin-sdk/channel-contract";
-import { formatCliCommand } from "aurotrone/plugin-sdk/cli-runtime";
+} from "max/plugin-sdk/channel-contract";
+import { formatCliCommand } from "max/plugin-sdk/cli-runtime";
 import {
   appendMatchMetadata,
   isRecord,
   readAccountStatusSnapshot,
   collectIssuesForEnabledAccounts,
-} from "aurotrone/plugin-sdk/status-helpers";
-import { asFiniteNumber, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/status-helpers";
+import { asFiniteNumber, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 const TELEGRAM_CONNECT_GRACE_MS = 120_000;
 const TELEGRAM_POLLING_STALE_TRANSPORT_MS = 30 * 60_000;
@@ -54,8 +54,8 @@ export function collectTelegramStatusIssues(
         const lastStartAt = asFiniteNumber(account.lastStartAt) ?? null;
         const fix =
           mode === "polling"
-            ? `Run: ${formatCliCommand("aurotrone channels status --probe")} (or restart the gateway). Check the bot token, proxy/network settings, and logs if it persists.`
-            : `Run: ${formatCliCommand("aurotrone channels status --probe")} (or restart the gateway). Check the webhook URL, secret, TLS/proxy reachability, and Telegram setWebhook logs if it persists.`;
+            ? `Run: ${formatCliCommand("max channels status --probe")} (or restart the gateway). Check the bot token, proxy/network settings, and logs if it persists.`
+            : `Run: ${formatCliCommand("max channels status --probe")} (or restart the gateway). Check the webhook URL, secret, TLS/proxy reachability, and Telegram setWebhook logs if it persists.`;
         if (account.connected === false) {
           const withinStartupGrace =
             lastStartAt != null && now - lastStartAt < TELEGRAM_CONNECT_GRACE_MS;

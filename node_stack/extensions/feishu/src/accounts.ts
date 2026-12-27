@@ -1,13 +1,13 @@
 import {
-  type AurotroneConfig as AurotroneConfig,
+  type MaxConfig as MaxConfig,
   createAccountListHelpers,
   hasConfiguredAccountValue,
   normalizeAccountId,
   normalizeOptionalAccountId,
-} from "aurotrone/plugin-sdk/account-resolution";
-import { coerceSecretRef } from "aurotrone/plugin-sdk/secret-input";
-import { canResolveEnvSecretRefInReadOnlyPath } from "aurotrone/plugin-sdk/secret-ref-readonly";
-import { normalizeOptionalString as normalizeString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/account-resolution";
+import { coerceSecretRef } from "max/plugin-sdk/secret-input";
+import { canResolveEnvSecretRefInReadOnlyPath } from "max/plugin-sdk/secret-ref-readonly";
+import { normalizeOptionalString as normalizeString } from "max/plugin-sdk/string-coerce-runtime";
 import type {
   FeishuAccountConfig,
   FeishuConfig,
@@ -47,7 +47,7 @@ export class FeishuSecretRefUnavailableError extends Error {
 }
 
 function resolveFeishuSecretLike(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   value: unknown;
   path: string;
   mode: FeishuCredentialResolutionMode;
@@ -82,7 +82,7 @@ function resolveFeishuSecretLike(params: {
 function resolveFeishuBaseCredentials(
   cfg: FeishuConfig | undefined,
   mode: FeishuCredentialResolutionMode,
-  rootConfig?: AurotroneConfig,
+  rootConfig?: MaxConfig,
 ) {
   const appId = resolveFeishuSecretLike({
     cfg: rootConfig,
@@ -111,7 +111,7 @@ function resolveFeishuBaseCredentials(
 function resolveFeishuEventSecrets(
   cfg: FeishuConfig | undefined,
   mode: FeishuCredentialResolutionMode,
-  rootConfig?: AurotroneConfig,
+  rootConfig?: MaxConfig,
 ) {
   return {
     encryptKey:
@@ -133,7 +133,7 @@ function resolveFeishuEventSecrets(
 }
 
 export function mergeFeishuAccountConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
 ): MergedFeishuAccountConfig {
   const feishuCfg = cfg.channels?.feishu as FeishuConfig | undefined;
@@ -156,7 +156,7 @@ export function mergeFeishuAccountConfig(
 
 export function resolveFeishuCredentials(
   cfg?: FeishuConfig,
-  options?: { mode?: FeishuCredentialResolutionMode; rootConfig?: AurotroneConfig },
+  options?: { mode?: FeishuCredentialResolutionMode; rootConfig?: MaxConfig },
 ): {
   appId: string;
   appSecret: string;
@@ -172,12 +172,12 @@ export function resolveFeishuCredentials(
   return { ...base, ...resolveFeishuEventSecrets(cfg, mode, options?.rootConfig) };
 }
 
-export function inspectFeishuCredentials(cfg?: FeishuConfig, rootConfig?: AurotroneConfig) {
+export function inspectFeishuCredentials(cfg?: FeishuConfig, rootConfig?: MaxConfig) {
   return resolveFeishuCredentials(cfg, { mode: "inspect", rootConfig });
 }
 
 function buildResolvedFeishuAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   baseMode: FeishuCredentialResolutionMode;
   eventSecretMode: FeishuCredentialResolutionMode;
@@ -210,7 +210,7 @@ function buildResolvedFeishuAccount(params: {
   };
 }
 
-function resolveListedFeishuAccountKey(cfg: AurotroneConfig, accountId: string): string {
+function resolveListedFeishuAccountKey(cfg: MaxConfig, accountId: string): string {
   const trimmed = accountId.trim();
   const listedIds = listFeishuAccountIds(cfg);
   if (listedIds.includes(trimmed)) {
@@ -226,7 +226,7 @@ function resolveListedFeishuAccountKey(cfg: AurotroneConfig, accountId: string):
 }
 
 export function resolveFeishuAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): ResolvedFeishuAccount {
   return buildResolvedFeishuAccount({
@@ -238,7 +238,7 @@ export function resolveFeishuAccount(params: {
 
 export function resolveFeishuRuntimeAccount(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId?: string | null;
   },
   options?: { requireEventSecrets?: boolean },
@@ -250,7 +250,7 @@ export function resolveFeishuRuntimeAccount(
   });
 }
 
-export function listEnabledFeishuAccounts(cfg: AurotroneConfig): ResolvedFeishuAccount[] {
+export function listEnabledFeishuAccounts(cfg: MaxConfig): ResolvedFeishuAccount[] {
   return listFeishuAccountIds(cfg)
     .map((accountId) => resolveFeishuAccount({ cfg, accountId }))
     .filter((account) => account.enabled && account.configured);

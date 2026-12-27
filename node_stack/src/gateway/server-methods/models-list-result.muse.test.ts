@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
 import native from "../../../test/fixtures/model-catalog/muse-meta-expected.json" with { type: "json" };
 import { projectMetaMuseFixture } from "../../../test/helpers/meta-muse-catalog.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 
 it("projects the discovered Muse account without hiding recommended API/native twins or merging offerings", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { layout: "state-only", prefix: "meta-muse-picker-", agentEnv: "main" },
     async (state) => {
       const result = await projectMetaMuseFixture(state.root);

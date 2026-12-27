@@ -7,7 +7,7 @@ import { createModelRuntimeChoiceOwnerFixture } from "../agents/model-runtime-ch
 import * as openaiRoutes from "../agents/openai-model-routes.js";
 import { bindPreparedModelRuntimeAuth } from "../agents/prepared-model-runtime-auth.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
@@ -20,7 +20,7 @@ it("reports an expired selected sign-in with a recovery command", async () => {
       auth: { order: { openai: ["openai:private@example.test"] } },
     },
     agentId: "research",
-    runtimeId: "aurotrone",
+    runtimeId: "max",
     profiles: {
       "openai:private@example.test": oauthProfile({ refreshExpiresAt: 1 }),
       "openai:unused": oauthProfile(),
@@ -35,18 +35,18 @@ it("reports an expired selected sign-in with a recovery command", async () => {
     selectedUnavailableReason: result.unavailableReason,
   });
   expect(text).toContain(
-    "🔑 Auth: openai sign-in expired · run aurotrone models auth login --provider openai --agent research",
+    "🔑 Auth: openai sign-in expired · run max models auth login --provider openai --agent research",
   );
   expect(text).toContain("🌐 Endpoint: selected unavailable");
   expect(text).not.toContain("private@example.test");
 });
 
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   plugins: { entries: { codex: { enabled: true } } },
   agents: { defaults: { models: { "openai/gpt-5.4": { agentRuntime: { id: "codex" } } } } },
 };
 const platformEndpoint = "https://api.openai.com/v1";
-function credentialConfig(apiKey: string, auth?: "api-key"): AurotroneConfig {
+function credentialConfig(apiKey: string, auth?: "api-key"): MaxConfig {
   const openai = { baseUrl: platformEndpoint, models: [], apiKey, ...(auth ? { auth } : {}) };
   return { models: { providers: { openai } } };
 }
@@ -77,7 +77,7 @@ function statusAuth(options: {
   authLabelOverride?: string;
   current?: () => boolean;
   sessionEntry?: SessionEntry;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   nativeDiscovery?: { accountType: string; authMode?: string };
   profiles?: AuthProfileStore["profiles"];
   model?: { provider: string; id: string };
@@ -162,7 +162,7 @@ it.each(["display override", "configured key"] as const)(
       config: override
         ? cfg
         : { ...cfg, ...credentialConfig("configured-platform-key", "api-key") },
-      runtimeId: "aurotrone",
+      runtimeId: "max",
       ...(override ? { authLabelOverride: "oauth (personal account)" } : {}),
     });
     expect(result).toEqual({
@@ -196,7 +196,7 @@ it.each([
       "ollama-2:ambient": { type: "api_key", provider: "ollama-2", key: "unused-key" },
       "ollama-2:bound": { type: "api_key", provider: "ollama-2", key: "bound-key" },
     },
-    runtimeId: "aurotrone",
+    runtimeId: "max",
   });
   expect(result).toEqual({ authLabel: `api-key (${label})`, endpoint: undefined });
 });
@@ -205,12 +205,12 @@ it("identifies a selected environment credential without exposing its value", as
   vi.stubEnv("OPENAI_API_KEY", "synthetic-environment-key");
   const result = await statusAuth({
     config: credentialConfig("OPENAI_API_KEY"),
-    runtimeId: "aurotrone",
+    runtimeId: "max",
   });
   expect(result).toEqual({ authLabel: "api-key (environment)", endpoint: platformEndpoint });
 });
 
-it.each(["aurotrone", "codex"])(
+it.each(["max", "codex"])(
   "keeps a pinned personal SIWC account on Responses with %s despite native login",
   async (runtimeId) => {
     const profileId = "personal:gateway-owner:00000000-0000-4000-8000-000000000001";

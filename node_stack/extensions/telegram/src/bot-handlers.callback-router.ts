@@ -1,23 +1,23 @@
 import { randomUUID } from "node:crypto";
 import type { Context } from "grammy";
-import { resolveAgentDir, resolveDefaultModelForAgent } from "aurotrone/plugin-sdk/agent-runtime";
-import { parseExecApprovalCommandText } from "aurotrone/plugin-sdk/approval-reply-runtime";
-import { buildCommandsMessagePaginated } from "aurotrone/plugin-sdk/command-status";
-import { isUsageCostCommand } from "aurotrone/plugin-sdk/command-surface";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { agentControlText } from "aurotrone/plugin-sdk/interactive-runtime";
-import { applySessionModelSelection } from "aurotrone/plugin-sdk/model-session-runtime";
+import { resolveAgentDir, resolveDefaultModelForAgent } from "max/plugin-sdk/agent-runtime";
+import { parseExecApprovalCommandText } from "max/plugin-sdk/approval-reply-runtime";
+import { buildCommandsMessagePaginated } from "max/plugin-sdk/command-status";
+import { isUsageCostCommand } from "max/plugin-sdk/command-surface";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { agentControlText } from "max/plugin-sdk/interactive-runtime";
+import { applySessionModelSelection } from "max/plugin-sdk/model-session-runtime";
 import {
   formatModelsAvailableHeaderAsync,
   buildPreparedModelsProviderData,
   MODEL_PICKER_CHANGED_MESSAGE,
-} from "aurotrone/plugin-sdk/models-provider-runtime";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { danger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
-import { recordDeliveredCommandExchange } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { prepareSkillCommandsForAgents } from "aurotrone/plugin-sdk/skill-commands-runtime";
+} from "max/plugin-sdk/models-provider-runtime";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
+import { danger, logVerbose } from "max/plugin-sdk/runtime-env";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
+import { recordDeliveredCommandExchange } from "max/plugin-sdk/session-transcript-runtime";
+import { prepareSkillCommandsForAgents } from "max/plugin-sdk/skill-commands-runtime";
 import { withTelegramApiErrorLogging } from "./api-logging.js";
 import {
   hasTelegramApprovalCallbackPrefix,
@@ -614,7 +614,7 @@ export function createTelegramCallbackRouter({
           const runtimeText = `Runtime set to <b>${escapeTelegramHtml(applied.agentRuntime)}</b>${isDefaultSelection ? " from configured policy" : ""}.`;
           const scopeText = isDefaultSelection
             ? `Session model selection cleared.${defaultAuthProfileNotice ? ` ${defaultAuthProfileNotice}` : ""} ${runtimeText} New replies use the agent's configured default.`
-            : `Session-only model selection. ${runtimeText} The agent default in aurotrone.json is unchanged. This chat keeps the model selection across /new and /reset; use /model default -s to clear the session model selection.`;
+            : `Session-only model selection. ${runtimeText} The agent default in max.json is unchanged. This chat keeps the model selection across /new and /reset; use /model default -s to clear the session model selection.`;
           await showModelReply(`✅ Model ${actionText}\n\n${scopeText}`, [], {
             parse_mode: "HTML",
           });

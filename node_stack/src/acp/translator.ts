@@ -22,12 +22,12 @@ import type {
   SetSessionModeRequest,
   SetSessionModeResponse,
 } from "@agentclientprotocol/sdk";
-import { readMetadataNumber } from "@aurotrone/acp-core/meta";
-import { createInMemorySessionStore, type AcpSessionStore } from "@aurotrone/acp-core/session";
-import type { AcpServerOptions } from "@aurotrone/acp-core/types";
-import { resolveIntegerOption } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { readMetadataNumber } from "@max/acp-core/meta";
+import { createInMemorySessionStore, type AcpSessionStore } from "@max/acp-core/session";
+import type { AcpServerOptions } from "@max/acp-core/types";
+import { resolveIntegerOption } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { EventFrame } from "../../packages/gateway-protocol/src/index.js";
 import { GatewayClientRequestError, type GatewayClient } from "../gateway/client.js";
 import type { SessionsListResult } from "../gateway/session-utils.js";
@@ -577,7 +577,7 @@ export class AcpGatewayAgent {
       return;
     }
     throw new Error(
-      "ACP bridge mode does not support per-session MCP servers. Configure MCP on the Aurotrone gateway or agent instead.",
+      "ACP bridge mode does not support per-session MCP servers. Configure MCP on the Max gateway or agent instead.",
     );
   }
 

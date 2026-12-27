@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { makeAssistantMessageFixture } from "../test-helpers/assistant-message-fixtures.js";
 import { createModelFallbackConfig } from "../test-helpers/model-fallback-config-fixture.js";
 import { makeAttemptResult } from "./run.overflow-compaction.fixture.js";
@@ -18,7 +18,7 @@ import {
   loadSharedRunIntegrationHarness,
 } from "./run.shared-integration-harness.test-support.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let runEmbeddedAgent: Awaited<ReturnType<typeof loadSharedRunIntegrationHarness>>;
 
 describe("runEmbeddedAgent Codex server_error fallback handoff", () => {
@@ -66,7 +66,7 @@ describe("runEmbeddedAgent Codex server_error fallback handoff", () => {
     const promise = runEmbeddedAgent({
       ...createOverflowRunParams(state),
       runId: "run-codex-server-error-fallback",
-      agentHarnessRuntimeOverride: "aurotrone",
+      agentHarnessRuntimeOverride: "max",
       config,
     });
 

@@ -6,7 +6,7 @@ import { isMainThread } from "node:worker_threads";
 
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-function proofPath(move, root = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARCHIVE_PROOF_ROOT) {
+function proofPath(move, root = process.env.MAX_UPGRADE_SURVIVOR_ARCHIVE_PROOF_ROOT) {
   assert(root, "pre-cleanup archive observation directory missing");
   return path.join(root, `${hash(JSON.stringify([move.sourcePath, move.archivePath]))}.bin`);
 }
@@ -70,15 +70,15 @@ const delegatedDoctor =
   path.basename(process.argv[1] ?? "") === "update-migrated-finalize.worker.js";
 if (
   isMainThread &&
-  process.env.AUROTRONE_UPGRADE_SURVIVOR_SCENARIO === "legacy-operator-state" &&
-  process.env.AUROTRONE_UPGRADE_SURVIVOR_ARCHIVE_PROOF_ROOT &&
+  process.env.MAX_UPGRADE_SURVIVOR_SCENARIO === "legacy-operator-state" &&
+  process.env.MAX_UPGRADE_SURVIVOR_ARCHIVE_PROOF_ROOT &&
   (process.argv[2] === "doctor" || delegatedDoctor)
 ) {
   process.once("exit", () => {
     try {
       captureSessionArchives(
-        process.env.AUROTRONE_STATE_DIR,
-        process.env.AUROTRONE_UPGRADE_SURVIVOR_ARCHIVE_PROOF_ROOT,
+        process.env.MAX_STATE_DIR,
+        process.env.MAX_UPGRADE_SURVIVOR_ARCHIVE_PROOF_ROOT,
       );
     } catch {}
   });

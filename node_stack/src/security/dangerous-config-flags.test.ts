@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { collectEnabledInsecureOrDangerousFlagsFromContracts } from "./dangerous-config-flags-core.js";
 import { collectEnabledInsecureOrDangerousFlags } from "./dangerous-config-flags.js";
 
@@ -10,11 +10,11 @@ const dangerousFlags = [{ path: "mode", equals: "danger" }];
 const pluginEntries = { "workspace-danger": { config: { mode: "danger" } } };
 
 function writeDangerousWorkspacePlugin(workspaceDir: string) {
-  const pluginDir = path.join(workspaceDir, ".aurotrone", "extensions", "workspace-danger");
+  const pluginDir = path.join(workspaceDir, ".max", "extensions", "workspace-danger");
   fs.mkdirSync(pluginDir, { recursive: true });
   fs.writeFileSync(path.join(pluginDir, "index.js"), "export default {};\n");
   fs.writeFileSync(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify({
       id: "workspace-danger",
       configSchema: { type: "object", additionalProperties: true },
@@ -47,13 +47,13 @@ describe("collectEnabledInsecureOrDangerousFlags", () => {
   it.each(["malformed", "rosterless"])(
     "finds workspace plugin flags with a %s roster",
     (roster) => {
-      const workspace = tempDirs.make("aurotrone-dangerous-workspace-");
+      const workspace = tempDirs.make("max-dangerous-workspace-");
       writeDangerousWorkspacePlugin(workspace);
       const malformed = roster === "malformed";
-      const agents: AurotroneConfig["agents"] = { defaults: { workspace } };
+      const agents: MaxConfig["agents"] = { defaults: { workspace } };
       if (malformed) {
         agents.entries = {
-          alpha: { workspace: tempDirs.make("aurotrone-dangerous-explicit-workspace-") },
+          alpha: { workspace: tempDirs.make("max-dangerous-explicit-workspace-") },
           beta: {},
         };
       }
@@ -112,8 +112,8 @@ describe("collectEnabledInsecureOrDangerousFlags", () => {
   });
 
   it("keeps legacy list indices for id-less dangerous sandbox rows", () => {
-    const cfg: Omit<AurotroneConfig, "agents"> & {
-      agents?: NonNullable<AurotroneConfig["agents"]> & { list?: Record<string, unknown>[] };
+    const cfg: Omit<MaxConfig, "agents"> & {
+      agents?: NonNullable<MaxConfig["agents"]> & { list?: Record<string, unknown>[] };
     } = {
       agents: {
         list: [

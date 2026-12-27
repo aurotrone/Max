@@ -57,8 +57,8 @@ function writeFiles(root: string, files: Record<string, string>, mode?: number) 
   }
 }
 
-function makeSource(version: string, root = tempDirs.make("aurotrone-first-hop-source-")) {
-  writeJson(path.join(root, "package/package.json"), { name: "aurotrone", version });
+function makeSource(version: string, root = tempDirs.make("max-first-hop-source-")) {
+  writeJson(path.join(root, "package/package.json"), { name: "max", version });
   writeJson(path.join(root, "package/dist/build-info.json"), { version });
   const tarball = archive(root);
   const integrity = `sha512-${createHash("sha512").update(fs.readFileSync(tarball)).digest("base64")}`;
@@ -76,17 +76,17 @@ function recordedChunk(
 }
 
 function makePackageFixture({
-  root = tempDirs.make("aurotrone-first-hop-package-"),
+  root = tempDirs.make("max-first-hop-package-"),
   schemaVersions = { state: 1, agent: 1 },
   bridges = true,
   distFiles = emptyFiles,
 } = {}) {
   const version = "2026.8.1";
   writeJson(path.join(root, "package.json"), {
-    name: "aurotrone",
+    name: "max",
     version,
-    dependencies: { "@aurotrone/ai": "2026.8.1" },
-    aurotrone: { schemaVersions, updateAdmissionProtocol: 1 },
+    dependencies: { "@max/ai": "2026.8.1" },
+    max: { schemaVersions, updateAdmissionProtocol: 1 },
   });
   const files = {
     "build-info.json": JSON.stringify({ version, buildId: "old-build" }),
@@ -232,15 +232,15 @@ it.each(["member", "missing inventory"])("does not hide %s faults", async (fault
 });
 
 it("packs distinct self-update targets without changing the candidate artifact", async () => {
-  const root = tempDirs.make("aurotrone-same-schema-fixtures-");
+  const root = tempDirs.make("max-same-schema-fixtures-");
   const admissionModule = "check-release-Fixture1.mjs";
   makePackageFixture({
     root: path.join(root, "package"),
     distFiles: { [admissionModule]: "export {};\n" },
   });
   const uiFiles = {
-    "index.html": `<html data-aurotrone-control-ui-build-id="old-build-${"a".repeat(64)}"><script src="./assets/startup.js"></script></html>`,
-    "assets/startup.js": 'globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO = { buildId: "old-build" };',
+    "index.html": `<html data-max-control-ui-build-id="old-build-${"a".repeat(64)}"><script src="./assets/startup.js"></script></html>`,
+    "assets/startup.js": 'globalThis.MAX_CONTROL_UI_BUILD_INFO = { buildId: "old-build" };',
     "sw.js": 'const EMBEDDED_CACHE_VERSION = "old-build";',
   };
   writeFiles(path.join(root, "package/dist/control-ui"), uiFiles);
@@ -261,8 +261,8 @@ it("packs distinct self-update targets without changing the candidate artifact",
     expect(fs.existsSync(path.join(packageRoot, contentInventory))).toBe(true);
     const pkg = JSON.parse(member(output, "package.json").toString());
     expect(pkg.version).toBe(receipt.targetVersion);
-    expect(pkg.dependencies).toEqual({ "@aurotrone/ai": "2026.8.1" });
-    expect(pkg.aurotrone).toEqual({
+    expect(pkg.dependencies).toEqual({ "@max/ai": "2026.8.1" });
+    expect(pkg.max).toEqual({
       schemaVersions: { state: 1, agent: 1 },
       ...(sequence === 2 ? {} : { updateAdmissionProtocol: 1 }),
     });
@@ -316,7 +316,7 @@ it("packs distinct self-update targets without changing the candidate artifact",
 });
 
 it.skipIf(process.platform === "win32")("routes recorded sources", () => {
-  const root = fs.realpathSync(tempDirs.make("aurotrone-first-hop-docker-"));
+  const root = fs.realpathSync(tempDirs.make("max-first-hop-docker-"));
   const bin = path.join(root, "bin");
   const registry = path.join(root, "registry");
   const dockerArgs = path.join(root, "docker-args.json");
@@ -345,11 +345,11 @@ import { createHash } from "node:crypto";
 if (process.argv[2] === "run") {
   const args = process.argv.slice(3);
   fs.appendFileSync(process.env.DOCKER_ARGS_FILE, JSON.stringify(args) + "\\n");
-  const artifact = args.find(arg => arg.endsWith(":/tmp/aurotrone-update-first-hop-artifacts")).split(":")[0];
+  const artifact = args.find(arg => arg.endsWith(":/tmp/max-update-first-hop-artifacts")).split(":")[0];
   const sourceFile = path.join(artifact, "source.json");
   const source = fs.existsSync(sourceFile) ? JSON.parse(fs.readFileSync(sourceFile, "utf8")) : undefined;
   const inspect = (name) => {
-    const mount = args.find(arg => arg.endsWith(":/tmp/aurotrone-update-first-hop-" + name + ".tgz:ro"));
+    const mount = args.find(arg => arg.endsWith(":/tmp/max-update-first-hop-" + name + ".tgz:ro"));
     if (!mount) return undefined;
     const archive = mount.split(":")[0];
     const sha256 = createHash("sha256").update(fs.readFileSync(archive)).digest("hex");
@@ -364,11 +364,11 @@ if (process.argv[2] === "run") {
 import fs from "node:fs";
 import path from "node:path";
 const sources = ${JSON.stringify(sourceTarballs)};
-const version = process.argv[3].slice("aurotrone@".length);
+const version = process.argv[3].slice("max@".length);
 const filename = path.basename(sources[version]);
 fs.copyFileSync(sources[version], path.join(process.argv[process.argv.indexOf("--pack-destination") + 1], filename));
 const packed = { filename };
-process.stdout.write(JSON.stringify(version === "2026.9.2" ? { aurotrone: packed } : [packed]));
+process.stdout.write(JSON.stringify(version === "2026.9.2" ? { max: packed } : [packed]));
 `,
     },
     0o755,
@@ -380,18 +380,18 @@ process.stdout.write(JSON.stringify(version === "2026.9.2" ? { aurotrone: packed
       ...process.env,
       PATH: `${bin}:${process.env.PATH}`,
       DOCKER_ARGS_FILE: dockerArgs,
-      AUROTRONE_QA_ALLOW_UPDATE_FIRST_HOP: "1",
-      AUROTRONE_UPDATE_FIRST_HOP_DOCKER_RUN_TIMEOUT: "",
-      AUROTRONE_UPDATE_FIRST_HOP_E2E_SKIP_BUILD: "1",
-      AUROTRONE_UPDATE_FIRST_HOP_SOURCE_PACKAGE_TGZ: "",
-      AUROTRONE_UPDATE_FIRST_HOP_SCENARIO: "all",
-      AUROTRONE_UPDATE_FIRST_HOP_EXPECTED_MISSING_CHUNK: "shared-Y6bNiw2w.js",
-      AUROTRONE_UPDATE_FIRST_HOP_CANDIDATE_PACKAGE_TGZ: tarball,
-      AUROTRONE_UPDATE_FIRST_HOP_ARTIFACT_DIR: path.join(root, "artifacts"),
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: registry,
-      AUROTRONE_DOCKER_E2E_SELECTED_SHA: "a".repeat(40),
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: "2026.8.1",
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: "",
+      MAX_QA_ALLOW_UPDATE_FIRST_HOP: "1",
+      MAX_UPDATE_FIRST_HOP_DOCKER_RUN_TIMEOUT: "",
+      MAX_UPDATE_FIRST_HOP_E2E_SKIP_BUILD: "1",
+      MAX_UPDATE_FIRST_HOP_SOURCE_PACKAGE_TGZ: "",
+      MAX_UPDATE_FIRST_HOP_SCENARIO: "all",
+      MAX_UPDATE_FIRST_HOP_EXPECTED_MISSING_CHUNK: "shared-Y6bNiw2w.js",
+      MAX_UPDATE_FIRST_HOP_CANDIDATE_PACKAGE_TGZ: tarball,
+      MAX_UPDATE_FIRST_HOP_ARTIFACT_DIR: path.join(root, "artifacts"),
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: registry,
+      MAX_DOCKER_E2E_SELECTED_SHA: "a".repeat(40),
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: "2026.8.1",
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: "",
     },
     30_000,
   );
@@ -428,7 +428,7 @@ process.stdout.write(JSON.stringify(version === "2026.9.2" ? { aurotrone: packed
       );
     }
   }
-  const expectedChunkEnv = "AUROTRONE_UPDATE_FIRST_HOP_EXPECTED_MISSING_CHUNK=";
+  const expectedChunkEnv = "MAX_UPDATE_FIRST_HOP_EXPECTED_MISSING_CHUNK=";
   for (const [index, args] of invocations.entries()) {
     expect(args[args.indexOf("--cgroupns") + 1]).toBe("private");
     expect(args.find((arg) => arg.startsWith(expectedChunkEnv))).toBe(
@@ -437,14 +437,14 @@ process.stdout.write(JSON.stringify(version === "2026.9.2" ? { aurotrone: packed
     const timeout = args.slice(args.indexOf("timeout"), args.indexOf("timeout") + 3);
     expect(timeout).toEqual(["timeout", "--kill-after=30s", "3200s"]);
     expect(args[args.indexOf("--entrypoint") + 1]).toBe(
-      "/opt/aurotrone-e2e/scripts/e2e/lib/prepublish-plugin-registry.sh",
+      "/opt/max-e2e/scripts/e2e/lib/prepublish-plugin-registry.sh",
     );
     expect(args).toEqual(
       expect.arrayContaining([
-        `${registry}:/tmp/aurotrone-prepublish-plugin-registry:ro`,
-        `${tarball}:/tmp/aurotrone-update-first-hop-original.tgz:ro`,
-        "AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION=2026.8.1",
-        "AUROTRONE_UPDATE_FIRST_HOP_SCENARIO=all",
+        `${registry}:/tmp/max-prepublish-plugin-registry:ro`,
+        `${tarball}:/tmp/max-update-first-hop-original.tgz:ro`,
+        "MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION=2026.8.1",
+        "MAX_UPDATE_FIRST_HOP_SCENARIO=all",
         "bash",
         "scripts/e2e/lib/upgrade-survivor/update-first-hop-compat.sh",
       ]),
@@ -456,7 +456,7 @@ process.stdout.write(JSON.stringify(version === "2026.9.2" ? { aurotrone: packed
 });
 function transitionEvidence(root: string, ...args: string[]) {
   const executable = "scripts/e2e/lib/external-package-transition.mjs";
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+  const env = { ...process.env, MAX_STATE_DIR: root };
   const result = runProcess(process.execPath, [executable, ...args], env);
   expect(result.status, result.stderr).toBe(0);
   return JSON.parse(result.stdout);
@@ -468,23 +468,23 @@ it.each([
 ])(
   "stamps a future plugin with the core target it is served beside: $target",
   ({ target, expected }) => {
-    const root = tempDirs.make("aurotrone-future-plugin-");
+    const root = tempDirs.make("max-future-plugin-");
     writeJson(path.join(root, "package/package.json"), {
-      name: "@aurotrone/zalo",
+      name: "@max/zalo",
       version: "2026.11.5",
-      aurotrone: { build: { aurotroneVersion: "2026.11.5" } },
+      max: { build: { maxVersion: "2026.11.5" } },
     });
     const output = path.join(root, "future.tgz");
-    const receipt = packFuturePlugin(archive(root), output, 0, "@aurotrone/zalo", target);
+    const receipt = packFuturePlugin(archive(root), output, 0, "@max/zalo", target);
     const pkg = JSON.parse(member(output, "package.json").toString());
-    expect({ version: pkg.version, cohort: pkg.aurotrone.build.aurotroneVersion }).toEqual({
+    expect({ version: pkg.version, cohort: pkg.max.build.maxVersion }).toEqual({
       version: expected,
       cohort: expected,
     });
     expect(receipt.targetVersion).toBe(expected);
     expect(() =>
-      packFuturePlugin(archive(root), path.join(root, "other.tgz"), 0, "@aurotrone/other"),
-    ).toThrow("future plugin fixture requires @aurotrone/other");
+      packFuturePlugin(archive(root), path.join(root, "other.tgz"), 0, "@max/other"),
+    ).toThrow("future plugin fixture requires @max/other");
   },
 );
 
@@ -504,26 +504,26 @@ it.each(["2026.12.1-beta.1", "2026.12.1-beta.2"])(
     fs.copyFileSync(source, path.join(registryDir, "core.tgz"));
     const pluginRoot = path.join(root, "plugin");
     writeJson(path.join(pluginRoot, "package/package.json"), {
-      name: "@aurotrone/codex",
+      name: "@max/codex",
       version: "2026.11.12",
-      aurotrone: { build: { aurotroneVersion: "2026.11.12" } },
+      max: { build: { maxVersion: "2026.11.12" } },
     });
     archive(pluginRoot, path.join(registryDir, "codex.tgz"));
     const manifestPath = path.join(registryDir, "prepublish-plugin-registry.json");
     writeJson(manifestPath, {
-      schema: "aurotrone.prepublish-plugin-registry/v1",
+      schema: "max.prepublish-plugin-registry/v1",
       schemaVersion: 1,
       sourceSha: "a".repeat(40),
       candidateVersion: "2026.11.12",
       packages: [
         {
-          name: "@aurotrone/codex",
+          name: "@max/codex",
           version: "2026.11.12",
           tarball: "codex.tgz",
           sha256: sha256(fs.readFileSync(path.join(registryDir, "codex.tgz"))),
         },
         {
-          name: "aurotrone",
+          name: "max",
           version: "2026.11.12",
           tarball: "core.tgz",
           sha256: sha256(fs.readFileSync(source)),
@@ -535,18 +535,18 @@ it.each(["2026.12.1-beta.1", "2026.12.1-beta.2"])(
       expectedCandidateVersion: "2026.11.12",
       expectedManifestSha256: sha256(fs.readFileSync(manifestPath)),
       expectedSourceSha: "a".repeat(40),
-      requiredPackages: ["@aurotrone/codex"],
+      requiredPackages: ["@max/codex"],
     });
     expect(receipt.targetVersion).toBe("2026.12.2-first-hop.0");
     expect(member(receipt.tarball, "dist/index.js")).toEqual(member(source, "dist/index.js"));
     const stamped = JSON.parse(member(receipt.tarball, "package.json").toString());
-    expect(stamped.aurotrone).toEqual(originalManifest.aurotrone);
+    expect(stamped.max).toEqual(originalManifest.max);
     const verified = validatePrepublishPluginRegistryArtifact({
       artifactDir: receipt.registryDir!,
       expectedCandidateVersion: receipt.targetVersion,
       expectedManifestSha256: receipt.manifestSha256!,
       expectedSourceSha: "a".repeat(40),
-      requiredPackages: ["@aurotrone/codex"],
+      requiredPackages: ["@max/codex"],
     });
     expect(verified.manifest.packages.map((entry) => entry.version)).toEqual([
       "2026.12.2-first-hop.0",
@@ -572,9 +572,9 @@ it("stamps a container-local Git candidate without changing its source tree or p
   git("init", "--bare");
   const blob = execFileSync("git", ["-C", root, "hash-object", "-w", "--stdin"], {
     input: JSON.stringify({
-      name: "aurotrone",
+      name: "max",
       version: "2026.11.12",
-      aurotrone: { schemaVersions: { state: 7 } },
+      max: { schemaVersions: { state: 7 } },
     }),
     encoding: "utf8",
   }).trim();
@@ -592,17 +592,17 @@ it("stamps a container-local Git candidate without changing its source tree or p
   expect(git("rev-parse", `${receipt.candidate}^`)).toBe(source);
   expect(git("diff", "--name-only", source, receipt.candidate)).toBe("package.json");
   expect(JSON.parse(git("show", `${receipt.candidate}:package.json`))).toEqual({
-    name: "aurotrone",
+    name: "max",
     version: "2026.12.2-first-hop.0",
-    aurotrone: { schemaVersions: { state: 7 } },
+    max: { schemaVersions: { state: 7 } },
   });
   expect(firstHopCandidateVersion("2026.12.3", "2026.12.1-beta.2")).toBe("2026.12.3");
 });
 
 it("accepts applied content while schema publication is deferred", () => {
-  const root = tempDirs.make("aurotrone-external-transition-");
+  const root = tempDirs.make("max-external-transition-");
   fs.mkdirSync(path.join(root, "state"));
-  const database = new DatabaseSync(path.join(root, "state", "aurotrone.sqlite"));
+  const database = new DatabaseSync(path.join(root, "state", "max.sqlite"));
   database.exec(
     "PRAGMA user_version = 15; CREATE TABLE config_machine_state (state_key TEXT PRIMARY KEY, value_json TEXT)",
   );
@@ -615,7 +615,7 @@ it("accepts applied content while schema publication is deferred", () => {
 });
 
 it("records external installation without claiming an updater attempt", () => {
-  const root = tempDirs.make("aurotrone-external-transition-");
+  const root = tempDirs.make("max-external-transition-");
   writeJson(path.join(root, "schema-before.json"), { publishedVersion: 15, contentVersion: 15 });
   const schemaAfterDoctor = { publishedVersion: 15, contentVersion: 16 };
   writeJson(path.join(root, "schema-after-doctor.json"), schemaAfterDoctor);
@@ -630,9 +630,9 @@ it("records external installation without claiming an updater attempt", () => {
 it.skipIf(process.platform === "win32")(
   "accepts only protected database snapshots owned by successful lane updates",
   () => {
-    const root = tempDirs.make("aurotrone-first-hop-residue-");
+    const root = tempDirs.make("max-first-hop-residue-");
     const modules = path.join(root, "lib/node_modules");
-    const snapshot = path.join(modules, ".aurotrone.package-backup-42-123.databases");
+    const snapshot = path.join(modules, ".max.package-backup-42-123.databases");
     const receipt = path.join(root, "update.stdout");
     const inventory = path.join(root, "cleanup.json");
     const residue = path.join(root, "residue.txt");
@@ -649,7 +649,7 @@ it.skipIf(process.platform === "win32")(
     fs.mkdirSync(bin);
     fs.writeFileSync(path.join(snapshot, "state.sqlite"), "retained recovery bytes");
     fs.writeFileSync(
-      path.join(bin, "aurotrone"),
+      path.join(bin, "max"),
       '#!/bin/sh\n[ "$*" = "update cleanup --dry-run --json" ] || exit 2\ncat "$CLEANUP_INVENTORY"\nexit "${CLEANUP_EXIT:-0}"\n',
       { mode: 0o755 },
     );
@@ -717,12 +717,12 @@ it.skipIf(process.platform === "win32")(
     assert.notEqual(check({ status: "ok", run: { ...completed, status: "failed" } }).status, 0);
     assert.notEqual(check(undefined, undefined, "1").status, 0);
     for (const name of [
-      ".aurotrone-update-pending",
-      ".aurotrone.update-stage-pending",
-      ".aurotrone.package-backup-41-122",
-      "aurotrone.backup-old",
-      "aurotrone.rollback-pending",
-      ".aurotrone.package-backup-41-122.databases",
+      ".max-update-pending",
+      ".max.update-stage-pending",
+      ".max.package-backup-41-122",
+      "max.backup-old",
+      "max.rollback-pending",
+      ".max.package-backup-41-122.databases",
     ]) {
       const leftover = path.join(modules, name);
       fs.mkdirSync(leftover);

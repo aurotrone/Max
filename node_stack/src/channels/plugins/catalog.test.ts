@@ -16,14 +16,14 @@ vi.mock("../../plugins/channel-catalog-registry.js", () => ({
 
 const runningPackageRoot = vi.hoisted(() => ({ current: undefined as string | undefined }));
 
-vi.mock("../../infra/aurotrone-root.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../infra/aurotrone-root.js")>();
-  type PackageRootOptions = Parameters<typeof actual.resolveAurotronePackageRootSync>[0];
+vi.mock("../../infra/max-root.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../infra/max-root.js")>();
+  type PackageRootOptions = Parameters<typeof actual.resolveMaxPackageRootSync>[0];
   return {
     ...actual,
-    resolveAurotronePackageRootSync: (opts: PackageRootOptions) =>
+    resolveMaxPackageRootSync: (opts: PackageRootOptions) =>
       (opts.moduleUrl ? runningPackageRoot.current : undefined) ??
-      actual.resolveAurotronePackageRootSync(opts),
+      actual.resolveMaxPackageRootSync(opts),
   };
 });
 
@@ -37,7 +37,7 @@ import { getChannelPluginCatalogEntry } from "./catalog.js";
 const tempDirs: string[] = [];
 
 function makeRoot() {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-channel-catalog-")));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-channel-catalog-")));
   tempDirs.push(root);
   return root;
 }
@@ -102,7 +102,7 @@ function writeChannelCatalog(
   fs.writeFileSync(
     catalogPath,
     JSON.stringify({
-      entries: [{ name: `@example/${id}`, aurotrone: { channel, install } }],
+      entries: [{ name: `@example/${id}`, max: { channel, install } }],
     }),
   );
 }
@@ -147,9 +147,9 @@ describe("channel plugin catalog", () => {
     expect(findBundledChannelCatalogMetadata("shared-catalog")?.label).toBe("Updated catalog");
   });
 
-  it("ignores a generated catalog under a working directory named aurotrone", async () => {
+  it("ignores a generated catalog under a working directory named max", async () => {
     const checkout = makeRoot();
-    fs.writeFileSync(path.join(checkout, "package.json"), JSON.stringify({ name: "aurotrone" }));
+    fs.writeFileSync(path.join(checkout, "package.json"), JSON.stringify({ name: "max" }));
     writeChannelCatalog(
       path.join(checkout, "dist", "channel-catalog.json"),
       "checkout-catalog",
@@ -180,7 +180,7 @@ describe("channel plugin catalog", () => {
         entries: [
           {
             name: "@example/alias-owner",
-            aurotrone: {
+            max: {
               channel: {
                 id: "alias-owner",
                 label: "Alias owner",
@@ -191,7 +191,7 @@ describe("channel plugin catalog", () => {
           },
           {
             name: "@example/catalog-target",
-            aurotrone: { channel: { id: "catalog-target", label: "Exact target" } },
+            max: { channel: { id: "catalog-target", label: "Exact target" } },
           },
         ],
       }),
@@ -217,8 +217,8 @@ describe("channel plugin catalog", () => {
     listChannelCatalogEntriesMock.mockReturnValue([
       catalogEntry({ origin: "config" }),
       catalogEntry({
-        packageName: "@aurotrone/telegram",
-        install: { npmSpec: "@aurotrone/telegram@1.0.0" },
+        packageName: "@max/telegram",
+        install: { npmSpec: "@max/telegram@1.0.0" },
       }),
     ]);
 

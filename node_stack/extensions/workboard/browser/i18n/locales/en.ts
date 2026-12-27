@@ -149,7 +149,7 @@ export default {
       agent: "Board agent",
       agentLabel: "Sessions board · {name}",
       agentUnavailable:
-        "The board session didn’t open because Aurotrone couldn’t identify which agent to use.",
+        "The board session didn’t open because Max couldn’t identify which agent to use.",
       agentCreateFailed: "Couldn’t confirm that a session was created for this board.",
       writeUnavailable:
         "Board appearance was saved. Reconnect with write access to save session filters and columns.",

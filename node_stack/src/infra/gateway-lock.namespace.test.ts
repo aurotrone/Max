@@ -59,10 +59,10 @@ function resolveTestLockDir(env: NodeJS.ProcessEnv) {
 }
 
 async function makeEnv() {
-  const dir = tempDirs.make("aurotrone-gateway-lock-namespace-");
-  const configPath = path.join(dir, "aurotrone.json");
+  const dir = tempDirs.make("max-gateway-lock-namespace-");
+  const configPath = path.join(dir, "max.json");
   await fs.writeFile(configPath, "{}", "utf8");
-  return { ...process.env, AUROTRONE_STATE_DIR: dir, AUROTRONE_CONFIG_PATH: configPath };
+  return { ...process.env, MAX_STATE_DIR: dir, MAX_CONFIG_PATH: configPath };
 }
 
 async function acquireForTest(
@@ -202,10 +202,10 @@ describe("gateway lock namespaces", () => {
     "preserves Linux previous-boot classification with $kind machine evidence",
     async (row) => {
       const env = await makeEnv();
-      const namespace = mockLinuxNamespace(env.AUROTRONE_STATE_DIR);
+      const namespace = mockLinuxNamespace(env.MAX_STATE_DIR);
       vi.spyOn(machineIdentity, "readProcessMachineIdentity").mockReturnValue(row.localMachine);
       const payload = {
-        ...createLockPayload({ configPath: env.AUROTRONE_CONFIG_PATH, startTime: 1 }),
+        ...createLockPayload({ configPath: env.MAX_CONFIG_PATH, startTime: 1 }),
         machineIdentity: row.machine,
         processNamespace: {
           ...namespace,
@@ -317,9 +317,9 @@ describe("gateway lock namespaces", () => {
   ])(
     "uses process identity for a $state Windows owner despite boot disagreement",
     ({ startTime, dead, reclaim }) => {
-      const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-owner-boot-mismatch-") };
-      const databasePath = path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
-      vi.spyOn(os, "homedir").mockReturnValue(env.AUROTRONE_STATE_DIR);
+      const env = { MAX_STATE_DIR: tempDirs.make("max-owner-boot-mismatch-") };
+      const databasePath = path.join(env.MAX_STATE_DIR, "state", "max.sqlite");
+      vi.spyOn(os, "homedir").mockReturnValue(env.MAX_STATE_DIR);
       const platform = vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
       const boot = vi.spyOn(bootReader, "createManagedHandoffBootIdentityReader");
       boot.mockReturnValue(() => ({
@@ -341,7 +341,7 @@ describe("gateway lock namespaces", () => {
         pid: 2_147_483_647,
         ownerId: "previous-owner",
         createdAt: "2026-10-17T00:00:00.000Z",
-        configPath: path.join(env.AUROTRONE_STATE_DIR, "aurotrone.json"),
+        configPath: path.join(env.MAX_STATE_DIR, "max.json"),
         startTime: 123,
         processNamespace: {
           host: os.hostname(),
@@ -538,11 +538,11 @@ describe("gateway lock namespaces", () => {
 
   it("recovers automatically after a verified boot change on the same non-Windows host", async () => {
     const env = await makeEnv();
-    const namespace = mockLinuxNamespace(env.AUROTRONE_STATE_DIR);
-    const databasePath = path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
+    const namespace = mockLinuxNamespace(env.MAX_STATE_DIR);
+    const databasePath = path.join(env.MAX_STATE_DIR, "state", "max.sqlite");
     const ownerPath = resolveGatewayStateOwnerPath(databasePath);
     const record = JSON.stringify({
-      ...createLockPayload({ configPath: env.AUROTRONE_CONFIG_PATH, startTime: 1 }),
+      ...createLockPayload({ configPath: env.MAX_CONFIG_PATH, startTime: 1 }),
       ownerId: "previous-boot-owner",
       processNamespace: {
         ...namespace,
@@ -568,7 +568,7 @@ describe("gateway lock namespaces", () => {
     readGatewayLockProcessNamespace();
     platform.mockRestore();
     try {
-      const namespace = mockLinuxNamespace(env.AUROTRONE_STATE_DIR);
+      const namespace = mockLinuxNamespace(env.MAX_STATE_DIR);
       const paths = resolveGatewayLockPaths(env, resolveTestLockDir(env));
       const record = JSON.stringify({
         ...createLockPayload({ configPath: paths.configPath, startTime: 1 }),
@@ -579,7 +579,7 @@ describe("gateway lock namespaces", () => {
         fsSync.mkdirSync(path.dirname(file), { recursive: true });
         fsSync.writeFileSync(file, record);
       }
-      vi.stubEnv("AUROTRONE_GATEWAY_REQUIRE_NAMESPACE_PROOF", "1");
+      vi.stubEnv("MAX_GATEWAY_REQUIRE_NAMESPACE_PROOF", "1");
       await expect(acquireForTest(env).then((lock) => lock?.release())).rejects.toThrow(
         "cannot verify Gateway ownership",
       );
@@ -609,7 +609,7 @@ describe("gateway lock namespaces", () => {
     "bounds startup waiting for a %s foreign-namespace owner by its heartbeat expiry",
     async (kind) => {
       const env = await makeEnv();
-      const namespace = mockLinuxNamespace(env.AUROTRONE_STATE_DIR);
+      const namespace = mockLinuxNamespace(env.MAX_STATE_DIR);
       vi.spyOn(machineIdentity, "readProcessMachineIdentity").mockReturnValue("a".repeat(64));
       vi.useFakeTimers();
       const paths = resolveGatewayLockPaths(env, resolveTestLockDir(env));
@@ -707,7 +707,7 @@ describe("gateway lock namespaces", () => {
     "Doctor maintenance handles a %s container owner through shared admission",
     async (kind) => {
       const env = await makeEnv();
-      const namespace = mockLinuxNamespace(env.AUROTRONE_STATE_DIR);
+      const namespace = mockLinuxNamespace(env.MAX_STATE_DIR);
       vi.useFakeTimers();
       const began = Date.now();
       const paths = resolveGatewayLockPaths(env);
@@ -743,7 +743,7 @@ describe("gateway lock namespaces", () => {
       const log = vi.fn(() => waiting.resolve());
       let authorized = true;
       const admission = acquireDoctorGatewayMaintenanceOwner(
-        path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite"),
+        path.join(env.MAX_STATE_DIR, "state", "max.sqlite"),
         env,
         {
           options: { repair: true },
@@ -820,7 +820,7 @@ describe("gateway lock namespaces", () => {
 
   it("preserves a historical projection from a different host and boot before acquiring Gateway ownership", async () => {
     const env = await makeEnv();
-    const namespace = mockLinuxNamespace(env.AUROTRONE_STATE_DIR);
+    const namespace = mockLinuxNamespace(env.MAX_STATE_DIR);
     const { lockPath, configPath } = resolveLockPath(env);
     const payload = {
       ...createLockPayload({ configPath, startTime: 1, port: 18789 }),

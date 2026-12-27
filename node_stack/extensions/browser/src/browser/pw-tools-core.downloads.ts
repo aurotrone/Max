@@ -1,11 +1,11 @@
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   isPrivateNetworkAllowedByPolicy,
   normalizeHostname,
-} from "aurotrone/plugin-sdk/security-runtime";
-import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/security-runtime";
+import { readNonBlankString } from "max/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import type { Frame, Page } from "playwright-core";
 import { DEFAULT_BROWSER_DOWNLOAD_TIMEOUT_MS } from "./constants.js";
 import type { BrowserDownloadCandidate, BrowserDownloadResult } from "./download-types.js";
@@ -98,7 +98,7 @@ function createExplicitDownloadCapture(
 }
 
 function resolveImplicitDownloadRoot(): string {
-  return path.join(resolvePreferredAurotroneTmpDir(), "downloads");
+  return path.join(resolvePreferredMaxTmpDir(), "downloads");
 }
 
 type UploadOptions = NavigationTargetOptions & {

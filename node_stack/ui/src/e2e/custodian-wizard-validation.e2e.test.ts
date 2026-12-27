@@ -1,5 +1,5 @@
-import type { SystemAgentChatResult, WizardStep } from "@aurotrone/gateway-protocol";
-import { GATEWAY_SERVER_CAPS } from "@aurotrone/gateway-protocol/frame-guards";
+import type { SystemAgentChatResult, WizardStep } from "@max/gateway-protocol";
+import { GATEWAY_SERVER_CAPS } from "@max/gateway-protocol/frame-guards";
 import { expect, it } from "vitest";
 import {
   defaultControlUiFeatureMethods,
@@ -29,9 +29,9 @@ const reply = (text: string, step?: WizardStep): SystemAgentChatResult => ({
 });
 const install = (page: Parameters<typeof installMockGateway>[0], response: SystemAgentChatResult) =>
   installMockGateway(page, {
-    featureMethods: [...defaultControlUiFeatureMethods, "aurotrone.chat", "aurotrone.chat.history"],
+    featureMethods: [...defaultControlUiFeatureMethods, "max.chat", "max.chat.history"],
     featureCapabilities: [GATEWAY_SERVER_CAPS.SYSTEM_AGENT_WIZARD_CANCEL],
-    methodResponses: { "aurotrone.chat": response, "aurotrone.chat.history": { turns: [] } },
+    methodResponses: { "max.chat": response, "max.chat.history": { turns: [] } },
   });
 
 suite.define(() => {
@@ -42,7 +42,7 @@ suite.define(() => {
       const field = page.getByRole("textbox", { name: "Gateway port", exact: true });
       await field.fill("1878x");
       await gateway.setMethodResponse(
-        "aurotrone.chat",
+        "max.chat",
         reply("Use a port number from 1 to 65535, for example 18789.", port),
       );
       await page
@@ -54,12 +54,12 @@ suite.define(() => {
       });
       await error.waitFor();
       expect(await field.inputValue()).toBe("1878x");
-      expect((await gateway.getRequests("aurotrone.chat")).at(-1)?.params).toMatchObject({
+      expect((await gateway.getRequests("max.chat")).at(-1)?.params).toMatchObject({
         wizardAnswer: { stepId: "gateway-port", value: "1878x" },
       });
       await field.fill("18788");
       await gateway.setMethodResponse(
-        "aurotrone.chat",
+        "max.chat",
         reply("Choose a bind address.", {
           id: "bind-address",
           type: "text",
@@ -75,11 +75,11 @@ suite.define(() => {
       const next = page.getByRole("textbox", { name: "Bind address", exact: true });
       await next.waitFor();
       expect(await next.inputValue()).toBe("127.0.0.1");
-      expect((await gateway.getRequests("aurotrone.chat")).at(-1)?.params).toMatchObject({
+      expect((await gateway.getRequests("max.chat")).at(-1)?.params).toMatchObject({
         wizardAnswer: { stepId: "gateway-port", value: "18788" },
       });
       await gateway.setMethodResponse(
-        "aurotrone.chat",
+        "max.chat",
         reply("Setup cancelled. Nothing was changed beyond completed steps."),
       );
       await page.locator(".custodian__wizard-cancel").click();
@@ -87,7 +87,7 @@ suite.define(() => {
         .getByText("Setup cancelled. Nothing was changed beyond completed steps.", { exact: true })
         .waitFor();
       expect(await page.locator(".custodian__wizard-step").count()).toBe(0);
-      expect((await gateway.getRequests("aurotrone.chat")).at(-1)?.params).toMatchObject({
+      expect((await gateway.getRequests("max.chat")).at(-1)?.params).toMatchObject({
         wizardCancel: { stepId: "bind-address" },
       });
     });
@@ -107,7 +107,7 @@ suite.define(() => {
       const field = page.locator(".custodian__wizard-step input[type=password]");
       await field.fill("synthetic-private-value");
       await gateway.setMethodResponse(
-        "aurotrone.chat",
+        "max.chat",
         reply("That credential was rejected. Enter another value.", step),
       );
       await page
@@ -121,7 +121,7 @@ suite.define(() => {
       expect(await page.locator(".custodian__messages").textContent()).not.toContain(
         "synthetic-private-value",
       );
-      expect((await gateway.getRequests("aurotrone.chat")).at(-1)?.params).toMatchObject({
+      expect((await gateway.getRequests("max.chat")).at(-1)?.params).toMatchObject({
         wizardAnswer: { stepId: "credential", value: "synthetic-private-value" },
       });
     });

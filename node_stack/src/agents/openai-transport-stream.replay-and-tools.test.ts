@@ -1,5 +1,5 @@
-import type { Context } from "@aurotrone/llm-core";
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { Context } from "@max/llm-core";
+import type { Model } from "max/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 import { buildOpenAICompletionsParams } from "./openai-transport-stream.js";
@@ -157,7 +157,7 @@ describe("openai transport stream", () => {
           type: "reasoning",
           id: "rs_prior",
           encrypted_content: "ciphertext",
-          __aurotrone_replay: testing.buildOpenAIResponsesReasoningReplayMetadata(
+          __max_replay: testing.buildOpenAIResponsesReasoningReplayMetadata(
             proxyModel,
             options,
           ),
@@ -168,7 +168,7 @@ describe("openai transport stream", () => {
     const item = params.input?.find((entry) => entry.type === "reasoning");
     expectRecordFields(item, { type: "reasoning", encrypted_content: "ciphertext", summary: [] });
     expect(item?.id).toBeUndefined();
-    expect(item).not.toHaveProperty("__aurotrone_replay");
+    expect(item).not.toHaveProperty("__max_replay");
   });
 
   it("drops oversized GitHub Copilot Responses reasoning replay ids before send", () => {

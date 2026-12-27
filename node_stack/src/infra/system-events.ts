@@ -1,8 +1,8 @@
-import { estimateStringChars } from "@aurotrone/normalization-core/cjk-chars";
+import { estimateStringChars } from "@max/normalization-core/cjk-chars";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { SessionEntryCreationOperation } from "../config/sessions/session-accessor.sqlite-entry-cache.types.js";
 import type { CronJob } from "../cron/types.js";
 import { channelRouteDedupeKey } from "../plugin-sdk/channel-route.js";
@@ -69,20 +69,20 @@ type SessionQueue = {
   wakeRetry?: { waiters: Map<() => void, number>; flush: (slots?: number) => void };
 };
 
-const SYSTEM_EVENT_QUEUES_KEY = Symbol.for("aurotrone.systemEvents.queues");
+const SYSTEM_EVENT_QUEUES_KEY = Symbol.for("max.systemEvents.queues");
 
 const receiptSettlements = resolveGlobalSingleton(
-  Symbol.for("aurotrone.systemEvents.receiptSettlements"),
+  Symbol.for("max.systemEvents.receiptSettlements"),
   () => new WeakMap<SystemEvent, (adopted: boolean) => void>(),
 );
 
 const wakeEvents = resolveGlobalSingleton(
-  Symbol.for("aurotrone.systemEvents.wakeEvents"),
+  Symbol.for("max.systemEvents.wakeEvents"),
   () => new WeakSet<SystemEvent>(),
 );
 
 const systemEventIdentities = resolveGlobalSingleton(
-  Symbol.for("aurotrone.systemEvents.identities"),
+  Symbol.for("max.systemEvents.identities"),
   () => new WeakMap<SystemEvent, string>(),
 );
 
@@ -115,7 +115,7 @@ type AutomationNoticeOwner = {
 };
 
 const turnOwners = resolveGlobalSingleton(
-  Symbol.for("aurotrone.systemEvents.turnOwners"),
+  Symbol.for("max.systemEvents.turnOwners"),
   () =>
     new WeakMap<
       SystemEvent,

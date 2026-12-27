@@ -135,10 +135,10 @@ function withPeerState(
   env?: Record<string, string>,
 ) {
   const scenario = runQaGatewayTestFixture(context, async (lifetime) => {
-    const { withAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
+    const { withMaxTestState } = await import("../test-utils/max-test-state.js");
     let callbackFailure: { reason: unknown } | undefined;
     try {
-      await withAurotroneTestState(
+      await withMaxTestState(
         { label, env, verifyCleanup: lifetime.verifyCleanup },
         async () => {
           try {
@@ -208,7 +208,7 @@ export async function verifyCompositeAcquisition(
         await peer.close();
       });
       const { startConnectedServerWithClient } = await import("./test-helpers.server.js");
-      const previousToken = process.env.AUROTRONE_GATEWAY_TOKEN;
+      const previousToken = process.env.MAX_GATEWAY_TOKEN;
       context.signal.throwIfAborted();
       const started = startConnectedServerWithClient("synthetic-owned-token");
       const acquisition = peer.track(started).catch((error: unknown) => error);
@@ -217,7 +217,7 @@ export async function verifyCompositeAcquisition(
           closing.waitBefore(started, "Acquisition ended before server shutdown"),
           context.signal,
         );
-        expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBe("synthetic-owned-token");
+        expect(process.env.MAX_GATEWAY_TOKEN).toBe("synthetic-owned-token");
         expect(peer.isListening()).toBe(true);
         release.resolve();
         const result = await withinTest(acquisition, context.signal);
@@ -231,7 +231,7 @@ export async function verifyCompositeAcquisition(
         } else {
           expect(result).toBe(originalError);
         }
-        expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBe(
+        expect(process.env.MAX_GATEWAY_TOKEN).toBe(
           shutdown === "rejected" ? "synthetic-owned-token" : previousToken,
         );
         expect(peer.isListening()).toBe(shutdown === "rejected");
@@ -240,7 +240,7 @@ export async function verifyCompositeAcquisition(
         await acquisition;
       }
     },
-    { AUROTRONE_GATEWAY_TOKEN: "synthetic-prior-token" },
+    { MAX_GATEWAY_TOKEN: "synthetic-prior-token" },
   );
 }
 
@@ -267,7 +267,7 @@ describe("raw Gateway helper acquisition ownership", async () => {
         const startupError = new Error("synthetic server startup failure");
         mockPeerGateway(peer).mockRejectedValue(startupError);
         const { startServerWithClient } = await import("./test-helpers.server.js");
-        const previousToken = process.env.AUROTRONE_GATEWAY_TOKEN;
+        const previousToken = process.env.MAX_GATEWAY_TOKEN;
         context.signal.throwIfAborted();
         await withinTest(
           expect(peer.track(startServerWithClient("synthetic-owned-token"))).rejects.toBe(
@@ -275,9 +275,9 @@ describe("raw Gateway helper acquisition ownership", async () => {
           ),
           context.signal,
         );
-        expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBe(previousToken);
+        expect(process.env.MAX_GATEWAY_TOKEN).toBe(previousToken);
       },
-      { AUROTRONE_GATEWAY_TOKEN: "synthetic-prior-token" },
+      { MAX_GATEWAY_TOKEN: "synthetic-prior-token" },
     );
   });
 

@@ -1,9 +1,9 @@
-import { estimateBase64DecodedBytes } from "@aurotrone/media-core/base64";
+import { estimateBase64DecodedBytes } from "@max/media-core/base64";
 import {
   expectDefined,
   extractBalancedJsonFragments,
   stableStringify,
-} from "@aurotrone/normalization-core";
+} from "@max/normalization-core";
 import { parseRetryAfterHeadersSeconds } from "../internal/retry-after.js";
 import { CONDITIONAL_COMPARISON_PREFIX } from "./diagnostic-source-pattern.js";
 import {

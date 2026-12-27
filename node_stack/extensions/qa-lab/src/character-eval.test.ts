@@ -39,7 +39,7 @@ function makeRunJudge(rankings: TestJudgeRanking[]) {
 }
 
 function defaultModelTranscript(model: string) {
-  return `USER Alice: hi\n\nASSISTANT aurotrone: reply from ${model}`;
+  return `USER Alice: hi\n\nASSISTANT max: reply from ${model}`;
 }
 
 function makeReplySuiteResult(params: CharacterRunSuiteParams, transcript?: string) {
@@ -201,7 +201,7 @@ describe("runQaCharacterEval", () => {
   }
 
   beforeEach(async () => {
-    tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-character-eval-test-"));
+    tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-character-eval-test-"));
   });
 
   afterEach(async () => {
@@ -211,7 +211,7 @@ describe("runQaCharacterEval", () => {
 
   it("runs each requested model and writes a judged report with transcripts", async () => {
     const runSuite = makeRunSuite(
-      (model) => `USER Alice: prompt for ${model}\n\nASSISTANT aurotrone: reply from ${model}`,
+      (model) => `USER Alice: prompt for ${model}\n\nASSISTANT max: reply from ${model}`,
     );
     const runJudge = makeRunJudge([
       {
@@ -333,7 +333,7 @@ describe("runQaCharacterEval", () => {
   });
 
   it("creates a unique default output directory under repo artifacts", async () => {
-    const runSuite = makeRunSuite(() => "USER Alice: hi\n\nASSISTANT aurotrone: default dir reply");
+    const runSuite = makeRunSuite(() => "USER Alice: hi\n\nASSISTANT max: default dir reply");
     const runJudge = makeRunJudge([
       {
         model: "openai/gpt-5.6-luna",
@@ -358,7 +358,7 @@ describe("runQaCharacterEval", () => {
   });
 
   it("can hide candidate model refs from judge prompts and map rankings back", async () => {
-    const runSuite = makeRunSuite(() => "USER Alice: hi\n\nASSISTANT aurotrone: anonymous reply");
+    const runSuite = makeRunSuite(() => "USER Alice: hi\n\nASSISTANT max: anonymous reply");
     const runJudge = vi.fn(async (params: CharacterRunJudgeParams) => {
       expect(params.message).toContain("## CANDIDATE candidate-01");
       expect(params.message).toContain("## CANDIDATE candidate-02");
@@ -509,28 +509,28 @@ describe("runQaCharacterEval", () => {
     {
       title: "marks raw provider error transcripts as failed output",
       transcript:
-        "USER Alice: Are you awake?\n\nASSISTANT Aurotrone QA: 400 model `qwen3.6-plus` is not supported.",
+        "USER Alice: Are you awake?\n\nASSISTANT Max QA: 400 model `qwen3.6-plus` is not supported.",
       model: "qwen/qwen3.6-plus",
       expectedReason: "model unsupported error leaked into transcript",
     },
     {
       title: "marks generic channel fallback transcripts as failed output",
       transcript:
-        "ASSISTANT Aurotrone QA: ⚠️ Something went wrong while processing your request. Please try again, or use /new to start a fresh session.",
+        "ASSISTANT Max QA: ⚠️ Something went wrong while processing your request. Please try again, or use /new to start a fresh session.",
       model: "qa/generic-fallback-model",
       expectedReason: "generic request failure leaked into transcript",
     },
     {
       title: "marks idle-timeout fallback transcripts as failed output",
       transcript:
-        "ASSISTANT Aurotrone QA: The model did not produce a response before the LLM idle timeout. Please try again, or increase `agents.defaults.llm.idleTimeoutSeconds` in your config.",
+        "ASSISTANT Max QA: The model did not produce a response before the LLM idle timeout. Please try again, or increase `agents.defaults.llm.idleTimeoutSeconds` in your config.",
       model: "google/gemini-test",
       expectedReason: "LLM timeout leaked into transcript",
     },
     {
       title: "marks leaked harness coordination transcripts as failed output",
       transcript:
-        "ASSISTANT Aurotrone QA: checking thread context; then post a tight progress reply here.\nQA_LEAK_OK",
+        "ASSISTANT Max QA: checking thread context; then post a tight progress reply here.\nQA_LEAK_OK",
       model: "codex/gpt-5.6-luna",
       expectedReason: "internal harness/meta text leaked into transcript",
     },
@@ -547,7 +547,7 @@ describe("runQaCharacterEval", () => {
       makeSuiteResult({
         outputDir: params.outputDir,
         model: params.primaryModel,
-        transcript: "USER Alice: hi\n\nASSISTANT aurotrone: outwardly fine",
+        transcript: "USER Alice: hi\n\nASSISTANT max: outwardly fine",
         summaryStatus: "fail",
         summaryFailedCount: 1,
       }),
@@ -564,7 +564,7 @@ describe("runQaCharacterEval", () => {
       makeSuiteResult({
         outputDir: params.outputDir,
         model,
-        transcript: "USER Alice: hi\n\nASSISTANT aurotrone: partial reply",
+        transcript: "USER Alice: hi\n\nASSISTANT max: partial reply",
         runStatus: "running",
       }),
     );
@@ -590,7 +590,7 @@ describe("runQaCharacterEval", () => {
 
   it("marks raw tool failure transcripts as failed output", async () => {
     const result = await runSingleEval(
-      makeRunSuite(() => "ASSISTANT Aurotrone QA: ⚠️ ✍️ Write: to /tmp/precious.html failed"),
+      makeRunSuite(() => "ASSISTANT Max QA: ⚠️ ✍️ Write: to /tmp/precious.html failed"),
       "qwen/qwen3.5-plus",
     );
 
@@ -608,7 +608,7 @@ describe("runQaCharacterEval", () => {
       return makeSuiteResult({
         outputDir: params.outputDir,
         model: params.primaryModel,
-        transcript: "USER Alice: hi\n\nASSISTANT aurotrone: hello",
+        transcript: "USER Alice: hi\n\nASSISTANT max: hello",
       });
     });
     const runJudge = vi.fn(async (params: CharacterRunJudgeParams) =>

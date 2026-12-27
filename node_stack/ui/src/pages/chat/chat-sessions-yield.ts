@@ -1,9 +1,9 @@
-import { extractBalancedJsonPrefix } from "@aurotrone/normalization-core";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { extractBalancedJsonPrefix } from "@max/normalization-core";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
 import { readNodePermissionRequest } from "../../../../packages/gateway-protocol/src/node-permissions.js";
 import { readMcpConnectAction } from "../../../../src/agents/mcp-connect-action.js";
-import { stripAurotroneMcpToolPrefix } from "../../../../src/agents/tool-display-call.js";
+import { stripMaxMcpToolPrefix } from "../../../../src/agents/tool-display-call.js";
 import {
   isToolCallContentType,
   isToolResultContentType,
@@ -43,7 +43,7 @@ function readYieldReceipt(card: ToolCard): Record<string, unknown> | null {
 }
 
 function handoffToolName(name: unknown): unknown {
-  return typeof name === "string" ? stripAurotroneMcpToolPrefix(name) : name;
+  return typeof name === "string" ? stripMaxMcpToolPrefix(name) : name;
 }
 
 function isSessionsYieldTool(name: unknown): boolean {
@@ -102,7 +102,7 @@ export function isHandoffBoundaryItem(item: { kind: string; handoffBoundary?: bo
 export type HandoffDisplay = { yieldedAt: number; resumedAt?: number };
 
 export function readHandoffDisplay(message: unknown): HandoffDisplay | undefined {
-  const handoff = asRecord(asRecord(message)?.aurotroneHandoff);
+  const handoff = asRecord(asRecord(message)?.maxHandoff);
   return typeof handoff?.yieldedAt === "number"
     ? {
         yieldedAt: handoff.yieldedAt,
@@ -135,7 +135,7 @@ function spokenAcknowledgment(
     content: [{ type: "text", text }],
     timestamp: handoff.yieldedAt,
     ...(runId ? { runId } : {}),
-    aurotroneHandoff: handoff,
+    maxHandoff: handoff,
   };
   spokenAcknowledgments.set(card, { text, handoff, message });
   return message;

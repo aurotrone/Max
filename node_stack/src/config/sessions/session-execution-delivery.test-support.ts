@@ -1,19 +1,19 @@
 import type {
   AgentDatabaseExecutionScope,
-  AurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution-contract.js";
+  MaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution-contract.js";
 
-type ExecutionModule = typeof import("../../state/aurotrone-agent-execution.js");
+type ExecutionModule = typeof import("../../state/max-agent-execution.js");
 
 export function decorateSessionExecutionCaptures(
   actual: ExecutionModule,
   decorateWorker: (worker: AgentDatabaseExecutionScope) => AgentDatabaseExecutionScope,
-  release?: (owner: AurotroneAgentDatabaseExecution) => Promise<void>,
+  release?: (owner: MaxAgentDatabaseExecution) => Promise<void>,
 ): Pick<
   ExecutionModule,
-  "captureAurotroneAgentDatabaseExecution" | "captureAurotroneAgentDatabaseExecutionAsync"
+  "captureMaxAgentDatabaseExecution" | "captureMaxAgentDatabaseExecutionAsync"
 > {
-  const decorate = <Execution extends AurotroneAgentDatabaseExecution>(
+  const decorate = <Execution extends MaxAgentDatabaseExecution>(
     owner: Execution,
   ): Execution => ({
     ...owner,
@@ -25,11 +25,11 @@ export function decorateSessionExecutionCaptures(
     ...(release ? { release: () => release(owner) } : {}),
   });
   return {
-    captureAurotroneAgentDatabaseExecution: (
-      ...args: Parameters<typeof actual.captureAurotroneAgentDatabaseExecution>
-    ) => decorate(actual.captureAurotroneAgentDatabaseExecution(...args)),
-    captureAurotroneAgentDatabaseExecutionAsync: async (
-      ...args: Parameters<typeof actual.captureAurotroneAgentDatabaseExecutionAsync>
-    ) => decorate(await actual.captureAurotroneAgentDatabaseExecutionAsync(...args)),
+    captureMaxAgentDatabaseExecution: (
+      ...args: Parameters<typeof actual.captureMaxAgentDatabaseExecution>
+    ) => decorate(actual.captureMaxAgentDatabaseExecution(...args)),
+    captureMaxAgentDatabaseExecutionAsync: async (
+      ...args: Parameters<typeof actual.captureMaxAgentDatabaseExecutionAsync>
+    ) => decorate(await actual.captureMaxAgentDatabaseExecutionAsync(...args)),
   };
 }

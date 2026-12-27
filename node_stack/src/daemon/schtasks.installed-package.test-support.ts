@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { z } from "zod";
 import {
   hashFile,
@@ -328,7 +328,7 @@ export async function recordCapacityBoundary(
       expectedProfileState.push({
         profile,
         usage: await measureOwnedDirectory(
-          path.join(os.userInfo().homedir, `.aurotrone-${profile}`),
+          path.join(os.userInfo().homedir, `.max-${profile}`),
         ),
       });
     }
@@ -368,10 +368,10 @@ export function prefix(input: Input, key: string) {
   return path.join(input.installRoot, key);
 }
 export function packageRoot(installRoot: string) {
-  return path.join(installRoot, "node_modules", "aurotrone");
+  return path.join(installRoot, "node_modules", "max");
 }
 export function entry(installRoot: string) {
-  return path.join(packageRoot(installRoot), "aurotrone.mjs");
+  return path.join(packageRoot(installRoot), "max.mjs");
 }
 export function samePath(actual: string, expected: string) {
   assert.equal(path.resolve(actual).toLowerCase(), path.resolve(expected).toLowerCase());
@@ -388,8 +388,8 @@ export function boundedEnv(root: string, installRoot: string): NodeJS.ProcessEnv
       ].join(path.delimiter),
       HOME: os.userInfo().homedir,
       USERPROFILE: os.userInfo().homedir,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_CONFIG_PATH: path.join(root, "max.json"),
       APPDATA: path.join(root, "appdata"),
       LOCALAPPDATA: path.join(root, "local-appdata"),
       TEMP: path.join(root, "tmp"),
@@ -418,11 +418,11 @@ export async function readInput(inputPath: string) {
       assert.equal(receipt[field], pinned[field]);
     }
     const metadata = JSON.parse(await fs.readFile(receipt.metadata, "utf8"));
-    assert.equal(metadata.name, "aurotrone");
+    assert.equal(metadata.name, "max");
     assert.equal(metadata.version, pinned.version);
     assert.equal(
       metadata.dist.tarball,
-      `https://registry.npmjs.org/aurotrone/-/aurotrone-${pinned.version}.tgz`,
+      `https://registry.npmjs.org/max/-/max-${pinned.version}.tgz`,
     );
     assert.equal(metadata.dist.integrity, pinned.integrity);
     assert.equal(await hashFile(receipt.tarball), pinned.sha256);
@@ -440,7 +440,7 @@ async function verifyPackage(installRoot: string, version: string, commit: strin
   const build = JSON.parse(
     await fs.readFile(path.join(packageRoot(installRoot), "dist", "build-info.json"), "utf8"),
   );
-  assert.equal(pkg.name, "aurotrone");
+  assert.equal(pkg.name, "max");
   assert.equal(pkg.version, version);
   assert.equal(build.commit, commit);
   return hashInstall(installRoot);

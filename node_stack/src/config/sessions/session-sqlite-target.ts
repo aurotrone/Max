@@ -1,16 +1,16 @@
 import { lstatSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { LEGACY_IMPLICIT_AGENT_ID, normalizeAgentId } from "../../routing/session-key.js";
-import type { AurotroneRegisteredAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import { inspectAurotroneAgentDatabaseOwner } from "../../state/aurotrone-agent-db-owner-read.js";
+import type { MaxRegisteredAgentDatabase } from "../../state/max-agent-db-contract.js";
+import { inspectMaxAgentDatabaseOwner } from "../../state/max-agent-db-owner-read.js";
 import {
-  prepareAurotroneAgentDatabaseRegistrySnapshotRead,
-  listAurotroneRegisteredAgentDatabases,
-} from "../../state/aurotrone-agent-db-registry-listing.js";
+  prepareMaxAgentDatabaseRegistrySnapshotRead,
+  listMaxRegisteredAgentDatabases,
+} from "../../state/max-agent-db-registry-listing.js";
 import {
-  createAurotroneAgentDatabasePathMatcher,
-  isIncognitoAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.paths.js";
+  createMaxAgentDatabasePathMatcher,
+  isIncognitoMaxAgentSqlitePath,
+} from "../../state/max-agent-db.paths.js";
 import {
   listSqliteTargetCandidatePathsForSessionStorePath,
   parseSqliteTargetSuffixIndex,
@@ -47,7 +47,7 @@ type ResolveSqliteStoreTargetOptions = {
 };
 
 export type SessionStoreRegistryRead =
-  | readonly Pick<AurotroneRegisteredAgentDatabase, "agentId" | "path">[]
+  | readonly Pick<MaxRegisteredAgentDatabase, "agentId" | "path">[]
   | { status: "deferred" | "unavailable" };
 
 export class SessionStoreRegistryReadRequired extends Error {}
@@ -56,7 +56,7 @@ export function readSessionStoreRegistryRows(
   registry: SessionStoreRegistryRead | undefined,
   env?: NodeJS.ProcessEnv,
   onReadError?: (error: unknown) => never,
-): readonly Pick<AurotroneRegisteredAgentDatabase, "agentId" | "path">[] {
+): readonly Pick<MaxRegisteredAgentDatabase, "agentId" | "path">[] {
   if (registry && "status" in registry) {
     if (registry.status === "deferred") {
       throw new SessionStoreRegistryReadRequired("Session target discovery requires registry rows");
@@ -65,7 +65,7 @@ export function readSessionStoreRegistryRows(
     onReadError?.(error);
     throw error;
   }
-  return registry ?? listAurotroneRegisteredAgentDatabases({ env });
+  return registry ?? listMaxRegisteredAgentDatabases({ env });
 }
 
 export async function prepareSqliteTargetFromSessionStorePath(
@@ -79,7 +79,7 @@ export async function prepareSqliteTargetFromSessionStorePath(
     return unsuffixed;
   }
   const env = captureSessionTranscriptStorageEnvironment(options.env ?? process.env);
-  const registryRead = prepareAurotroneAgentDatabaseRegistrySnapshotRead({ env });
+  const registryRead = prepareMaxAgentDatabaseRegistrySnapshotRead({ env });
   const input = {
     storePath: path.resolve(storePath.trim()),
     agentId: options.agentId,
@@ -98,7 +98,7 @@ export async function prepareSqliteTargetFromSessionStorePath(
 
 function resolvePersistedOwners(
   pathname: string,
-  registeredDatabases: readonly Pick<AurotroneRegisteredAgentDatabase, "agentId" | "path">[],
+  registeredDatabases: readonly Pick<MaxRegisteredAgentDatabase, "agentId" | "path">[],
   isSameDatabasePath: (left: string, right: string) => boolean,
   options: Pick<ResolveSqliteStoreTargetOptions, "readCandidates" | "onReadError">,
 ) {
@@ -129,7 +129,7 @@ function resolveDatabaseOwner(
   const physicalPath = readCandidates
     ? assertSessionStoreReadCandidate(pathname, readCandidates)
     : pathname;
-  const owner = inspectAurotroneAgentDatabaseOwner(physicalPath);
+  const owner = inspectMaxAgentDatabaseOwner(physicalPath);
   return owner.status === "owned" ? normalizeAgentId(owner.agentId) : undefined;
 }
 
@@ -161,7 +161,7 @@ function resolveCustomStoreSqlitePath(params: {
     params.options.onReadError,
   );
   const isSameDatabasePath =
-    params.options.isSameDatabasePath ?? createAurotroneAgentDatabasePathMatcher();
+    params.options.isSameDatabasePath ?? createMaxAgentDatabasePathMatcher();
   const resolvePersistedOwner = (candidatePath: string) => {
     const { registeredOwners, databaseOwner } = resolvePersistedOwners(
       candidatePath,
@@ -280,7 +280,7 @@ export function resolveSqliteTargetFromSessionStorePath(
   const requestedAgentId = options.agentId ? normalizeAgentId(options.agentId) : undefined;
   if (
     requestedAgentId &&
-    isIncognitoAurotroneAgentSqlitePath(unsuffixedTarget.path, {
+    isIncognitoMaxAgentSqlitePath(unsuffixedTarget.path, {
       agentId: requestedAgentId,
       env: options.env,
     })
@@ -299,7 +299,7 @@ export function resolveSqliteTargetFromSessionStorePath(
     const { registeredOwners, databaseOwner } = resolvePersistedOwners(
       unsuffixedTarget.path,
       registeredDatabases,
-      options.isSameDatabasePath ?? createAurotroneAgentDatabasePathMatcher(),
+      options.isSameDatabasePath ?? createMaxAgentDatabasePathMatcher(),
       options,
     );
     const configuredDefaultAgentId = normalizeAgentId(

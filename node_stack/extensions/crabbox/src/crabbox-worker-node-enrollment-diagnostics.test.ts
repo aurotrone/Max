@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { runInNewContext } from "node:vm";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import * as processRunner from "./crabbox-process.js";
 import { collectCrabboxNodeEnrollmentEvidence } from "./crabbox-worker-node-enrollment-diagnostics.js";
@@ -16,7 +16,7 @@ it.each(["utf8", "utf16le"] as const)(
   "keeps the newest %s log line within the redacted evidence budget",
   async (encoding) => {
     const home = tempDirs.make("crabbox-evidence-");
-    const state = path.join(home, ".aurotrone", "cloud-workers", "cbx_evidence");
+    const state = path.join(home, ".max", "cloud-workers", "cbx_evidence");
     fs.mkdirSync(state, { recursive: true });
     const secret = "synthetic-evidence-secret-0123456789";
     const log = Buffer.from(

@@ -8,16 +8,16 @@ import {
   resolveSandboxContext,
   type AgentHarnessSideQuestionParamsV2,
   type AgentHarnessSideQuestionResult,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/agent-runtime";
-import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { resolveAgentWorkspaceDir } from "max/plugin-sdk/agent-runtime";
+import { resolveSessionAgentIdsStrict } from "max/plugin-sdk/agent-scope-runtime";
 import {
   loadCodexBundleMcpApprovalConfig,
   resolveCodexMcpToolOverridesForAgent,
-} from "aurotrone/plugin-sdk/codex-mcp-projection";
-import { loadExecApprovalsReadOnlyAsync } from "aurotrone/plugin-sdk/exec-approvals-runtime";
-import type { registerNativeHookRelayForBundledRuntime } from "aurotrone/plugin-sdk/native-hook-relay-runtime";
-import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/codex-mcp-projection";
+import { loadExecApprovalsReadOnlyAsync } from "max/plugin-sdk/exec-approvals-runtime";
+import type { registerNativeHookRelayForBundledRuntime } from "max/plugin-sdk/native-hook-relay-runtime";
+import { readStringField as readString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveCodexAppServerForModelProvider } from "./app-server-policy.js";
 import { handleCodexAppServerApprovalRequest } from "./approval-bridge.js";
 import { retireUnsafeCodexTurnClientBestEffort } from "./attempt-client-cleanup.js";
@@ -42,14 +42,14 @@ import {
   readCodexPluginConfig,
   readCodexRequirementsToml,
   resolveCodexAppServerHomeScope,
-  resolveAurotroneExecPolicyForCodexAppServer,
+  resolveMaxExecPolicyForCodexAppServer,
   resolveCodexModelBackedReviewerPolicyContext,
   shouldAutoApproveCodexAppServerApprovals,
   withMcpElicitationsApprovalPolicy,
 } from "./config.js";
 import {
   buildDynamicTools,
-  resolveCodexExternalSandboxPolicyForAurotroneSandbox,
+  resolveCodexExternalSandboxPolicyForMaxSandbox,
   resolveCodexMessageToolProvider,
   resolveCodexSandboxEnvironmentSelection,
   shouldEnableCodexAppServerNativeToolSurface,
@@ -200,7 +200,7 @@ export async function runCodexAppServerSideQuestion(
   });
   const agentWorkspaceDir =
     params.workspaceDir?.trim() || resolveAgentWorkspaceDir(params.cfg, sessionAgentId);
-  const execPolicy = resolveAurotroneExecPolicyForCodexAppServer({
+  const execPolicy = resolveMaxExecPolicyForCodexAppServer({
     permissionMode: params.sessionEntry.permissionMode,
     execOverrides: params.sessionEntry.permissionMode
       ? { mode: CODEX_SESSION_PERMISSION_EXEC_MODES[params.sessionEntry.permissionMode] }
@@ -431,7 +431,7 @@ export async function runCodexAppServerSideQuestion(
       });
       if (!environment) {
         throw new Error(
-          "Codex app-server did not register an Aurotrone sandbox exec-server environment.",
+          "Codex app-server did not register an Max sandbox exec-server environment.",
         );
       }
       sandboxEnvironment = environment;
@@ -576,7 +576,7 @@ export async function runCodexAppServerSideQuestion(
           return approvalResult.kind === "handled"
             ? approvalResult.response
             : createCodexElicitationResponse("decline", null, {
-                message: "Aurotrone Codex side questions do not support interactive MCP input.",
+                message: "Max Codex side questions do not support interactive MCP input.",
               });
         }
         if (request.method === "item/tool/requestUserInput") {
@@ -902,7 +902,7 @@ export async function runCodexAppServerSideQuestion(
                   ...(sandboxEnvironment
                     ? {
                         cwd: sandboxEnvironment.cwd,
-                        sandboxPolicy: resolveCodexExternalSandboxPolicyForAurotroneSandbox(
+                        sandboxPolicy: resolveCodexExternalSandboxPolicyForMaxSandbox(
                           params.sandbox ?? undefined,
                         ),
                         environments: resolveCodexSandboxEnvironmentSelection(

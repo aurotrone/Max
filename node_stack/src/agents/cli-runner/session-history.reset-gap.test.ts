@@ -27,13 +27,13 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 });
 
 async function createSession() {
-  const dir = tempDirs.make("aurotrone-cli-reset-gap-");
+  const dir = tempDirs.make("max-cli-reset-gap-");
   setRuntimeConfigSnapshot({});
   const target = {
     agentId: "main",
     sessionId: "history-session",
     sessionKey: "agent:main:history",
-    storePath: path.join(dir, "aurotrone-agent.sqlite"),
+    storePath: path.join(dir, "max-agent.sqlite"),
   };
   await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
   return {
@@ -96,20 +96,20 @@ describe("Claude session gaps after a reset", () => {
   it("reseeds a fresh Claude session with the scheduler notice as quoted user data", async () => {
     const { target, params, manager } = await createSession();
     const mirror = {
-      aurotroneDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
+      maxDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
     };
     for (const [text, timestamp, marker] of [
       ["OLDER_PAUSED_JOB was paused.", 500, mirror],
       [
         "UNRELATED_PLUGIN_NOTICE",
         700,
-        { aurotroneDeliveryMirror: { kind: "plugin-notice", pluginId: "other", type: "notice" } },
+        { maxDeliveryMirror: { kind: "plugin-notice", pluginId: "other", type: "notice" } },
       ],
       ["PAUSED_FLEET_JOB was paused.", 1_000, mirror],
     ] as const) {
       await manager.appendMessageAsync({
         ...buildAssistantMessage({
-          model: { api: "aurotrone-transcript", provider: "aurotrone", id: "delivery-mirror" },
+          model: { api: "max-transcript", provider: "max", id: "delivery-mirror" },
           content: [{ type: "text", text }],
           stopReason: "stop",
           usage: buildUsageWithNoCost({}),
@@ -187,7 +187,7 @@ describe("Claude session gaps after a reset", () => {
         });
       const switched = await load();
       expect(switched.contextHandoff).toMatchObject({ previousModel: "mock/test-model" });
-      expect(JSON.stringify(switched.reseedMessages)).toContain("[Aurotrone context handoff]");
+      expect(JSON.stringify(switched.reseedMessages)).toContain("[Max context handoff]");
       expect(JSON.stringify(switched.reseedMessages)).not.toContain("界");
       // The switched turn's reply records the view only when it was served one.
       await manager.appendMessageAsync(makeUserMessage("OWN_TURN", 7));
@@ -198,7 +198,7 @@ describe("Claude session gaps after a reset", () => {
       await manager.appendMessageAsync(makeUserMessage("NEXT_TURN", 9));
       await manager.appendMessageAsync(assistant("claude-cli", 10));
       const later = JSON.stringify((await load()).reseedMessages);
-      expect(later.includes("[Aurotrone context handoff]")).toBe(recorded);
+      expect(later.includes("[Max context handoff]")).toBe(recorded);
       expect(later.includes("界")).toBe(!recorded);
     },
   );
@@ -238,7 +238,7 @@ describe("Claude session gaps after a reset", () => {
       await manager.appendMessageAsync(makeUserMessage("POST-RESET", 5000));
       await manager.appendMessageAsync(assistant("mock", 6000));
       const after =
-        /^\[Aurotrone: 2 (earlier messages in this chat|messages occurred outside this Claude session) from \S+ to \S+, using "mock\/test-model"\. /;
+        /^\[Max: 2 (earlier messages in this chat|messages occurred outside this Claude session) from \S+ to \S+, using "mock\/test-model"\. /;
       expect(await load()).toMatch(after);
       expect(await load()).toContain("earlier messages in this chat");
       if (!memory) {
@@ -295,7 +295,7 @@ describe("Claude session gaps after a reset", () => {
         rawTranscriptReseedReason: "auth-unknown",
       });
       expect(context.sessionGapContext).toMatch(
-        /^\[Aurotrone: 2 earlier messages in this chat from \S+ to \S+, using "mock\/test-model"\. /,
+        /^\[Max: 2 earlier messages in this chat from \S+ to \S+, using "mock\/test-model"\. /,
       );
     } finally {
       admission.close();
@@ -316,7 +316,7 @@ it("replays the scheduler notice before the user's reply as quoted data", async 
     });
   await manager.appendMessageAsync(makeUserMessage("Keep the fleet healthy.", 1_000));
   const imported = {
-    __aurotrone: {
+    __max: {
       runId: "run-0",
       importedFrom: "claude-cli",
       cliSessionId: "native-session",
@@ -328,7 +328,7 @@ it("replays the scheduler notice before the user's reply as quoted data", async 
     ...imported,
   });
   const mirror = {
-    aurotroneDeliveryMirror: {
+    maxDeliveryMirror: {
       kind: "plugin-notice",
       pluginId: "cron",
       type: "system-notice",
@@ -336,7 +336,7 @@ it("replays the scheduler notice before the user's reply as quoted data", async 
     },
   };
   await manager.appendMessageAsync({
-    ...assistant("aurotrone", "delivery-mirror", "PAUSED_FLEET_JOB"),
+    ...assistant("max", "delivery-mirror", "PAUSED_FLEET_JOB"),
     ...mirror,
   });
   const fixIt = await manager.appendMessageAsync(makeUserMessage("Fix it", 4_000));
@@ -395,7 +395,7 @@ it("keeps the notice with its reply at the ordinary resume turn limit", async ({
     });
   await manager.appendMessageAsync(makeUserMessage("Keep the fleet healthy.", 1_000));
   const imported = {
-    __aurotrone: {
+    __max: {
       runId: "run-0",
       importedFrom: "claude-cli",
       cliSessionId: "native-session",
@@ -407,7 +407,7 @@ it("keeps the notice with its reply at the ordinary resume turn limit", async ({
     ...imported,
   });
   const mirror = {
-    aurotroneDeliveryMirror: {
+    maxDeliveryMirror: {
       kind: "plugin-notice",
       pluginId: "cron",
       type: "system-notice",
@@ -415,7 +415,7 @@ it("keeps the notice with its reply at the ordinary resume turn limit", async ({
     },
   };
   await manager.appendMessageAsync({
-    ...assistant("aurotrone", "delivery-mirror", "PAUSED_FLEET_JOB"),
+    ...assistant("max", "delivery-mirror", "PAUSED_FLEET_JOB"),
     ...mirror,
   });
   await manager.appendMessageAsync(makeUserMessage("Fix it", 4_000));
@@ -458,7 +458,7 @@ it("keeps the notice for a separately supplied reply without evicting unseen tur
     });
   await manager.appendMessageAsync(makeUserMessage("Keep the fleet healthy.", 1_000));
   const imported = {
-    __aurotrone: {
+    __max: {
       runId: "run-0",
       importedFrom: "claude-cli",
       cliSessionId: "native-session",
@@ -477,7 +477,7 @@ it("keeps the notice for a separately supplied reply without evicting unseen tur
     );
   }
   const mirror = {
-    aurotroneDeliveryMirror: {
+    maxDeliveryMirror: {
       kind: "plugin-notice",
       pluginId: "cron",
       type: "system-notice",
@@ -485,7 +485,7 @@ it("keeps the notice for a separately supplied reply without evicting unseen tur
     },
   };
   await manager.appendMessageAsync({
-    ...assistant("aurotrone", "delivery-mirror", "PAUSED_FLEET_JOB"),
+    ...assistant("max", "delivery-mirror", "PAUSED_FLEET_JOB"),
     ...mirror,
   });
   const admission = prepareSystemAgentRunAdmission({}, "notice-current", "main", "history-test");

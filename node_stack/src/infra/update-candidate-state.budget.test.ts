@@ -69,7 +69,7 @@ async function writeWorker(root: string, source: string) {
 }
 
 async function rehearsalScratch(root: string) {
-  return (await fs.readdir(root)).filter((name) => name.startsWith("aurotrone-update-canary-"));
+  return (await fs.readdir(root)).filter((name) => name.startsWith("max-update-canary-"));
 }
 
 function registerCleanup(
@@ -109,7 +109,7 @@ it("keeps state workers usable with debug logging and a missing temporary direct
   const root = await fs.realpath(tempDirs.make("state-worker-json-"));
   vi.spyOn(os, "tmpdir").mockReturnValue(path.join(root, "missing"));
   const stateDir = path.join(root, "source");
-  const database = path.join(stateDir, "state", "aurotrone.sqlite");
+  const database = path.join(stateDir, "state", "max.sqlite");
   await fs.mkdir(path.dirname(database), { recursive: true });
   {
     using db = openNodeSqliteDatabase(database);
@@ -122,9 +122,9 @@ it("keeps state workers usable with debug logging and a missing temporary direct
     sourceEnv: {
       HOME: root,
       USERPROFILE: root,
-      AUROTRONE_HOME: root,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_LOG_LEVEL: "debug",
+      MAX_HOME: root,
+      MAX_STATE_DIR: stateDir,
+      MAX_LOG_LEVEL: "debug",
     },
     databases: await readUpdateStateDatabaseSizes([database], workerOptions(root, signal)),
   };
@@ -164,11 +164,11 @@ it.skipIf(process.platform === "win32").for(["complete", "cancel"] as const)(
   { timeout: 30_000 },
   async (outcome, { signal, onTestFinished }) => {
     const releaseFixture = findVitestResourceOwner()?.claim();
-    // aurotrone-temp-dir: allow native cleanup uncertainty must retain worker inputs.
+    // max-temp-dir: allow native cleanup uncertainty must retain worker inputs.
     const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "backup-retained-")));
     const controller = new AbortController();
     const stateDir = path.join(root, "source");
-    const shared = path.join(stateDir, "state", "aurotrone.sqlite");
+    const shared = path.join(stateDir, "state", "max.sqlite");
     const second = path.join(root, "second.sqlite");
     const sources = [shared, second];
     const stagingRoot = path.join(root, "staging");
@@ -212,7 +212,7 @@ it.skipIf(process.platform === "win32").for(["complete", "cancel"] as const)(
         throw new Error("Worker cache root is not a real directory; fixture retained");
       }
       for (const entry of await fs.readdir(workerCacheRoot, { withFileTypes: true })) {
-        if (entry.name !== "aurotrone" || !entry.isDirectory()) {
+        if (entry.name !== "max" || !entry.isDirectory()) {
           throw unexpectedEntry("worker cache", entry);
         }
         const remaining = await fs.readdir(path.join(workerCacheRoot, entry.name), {
@@ -267,7 +267,7 @@ it.skipIf(process.platform === "win32").for(["complete", "cancel"] as const)(
           await fs.unlink(path.join(stagingRoot, entry.name));
           continue;
         }
-        if (!entry.isDirectory() || !entry.name.startsWith("aurotrone-sqlite-readonly-")) {
+        if (!entry.isDirectory() || !entry.name.startsWith("max-sqlite-readonly-")) {
           throw unexpectedEntry("staging", entry);
         }
         retireSnapshot(path.join(stagingRoot, entry.name));
@@ -296,8 +296,8 @@ it.skipIf(process.platform === "win32").for(["complete", "cancel"] as const)(
       const sizes = await Promise.all(sources.map(async (file) => (await fs.stat(file)).size));
       const sourceEnv = {
         HOME: root,
-        AUROTRONE_HOME: root,
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_HOME: root,
+        MAX_STATE_DIR: stateDir,
         BUN_RUNTIME_TRANSPILER_CACHE_PATH: "0",
       };
       const worker = {
@@ -387,7 +387,7 @@ fs.writeSync = function(...args) {
 
       const retained = (await fs.readdir(stagingRoot, { withFileTypes: true }))
         .filter(
-          (entry) => entry.isDirectory() && entry.name.startsWith("aurotrone-sqlite-readonly-"),
+          (entry) => entry.isDirectory() && entry.name.startsWith("max-sqlite-readonly-"),
         )
         .map((entry) => path.join(stagingRoot, entry.name));
       expect(retained).toHaveLength(2);
@@ -505,7 +505,7 @@ fs.writeSync = function(...args) {
 it.for([undefined, 600_000])(
   "honors the %s ms allowance during metadata inventory",
   async (timeoutMs, { signal, onTestFinished }) => {
-    const root = tempDirs.make("aurotrone-metadata-budget-");
+    const root = tempDirs.make("max-metadata-budget-");
     const file = path.join(root, "database.sqlite");
     const ready = path.join(root, "ready");
     const release = path.join(root, "release");
@@ -630,9 +630,9 @@ it.for([
     },
     { signal, onTestFinished },
   ) => {
-    const root = tempDirs.make("aurotrone-state-budget-");
+    const root = tempDirs.make("max-state-budget-");
     const stateDir = path.join(root, "source");
-    const database = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    const database = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
     await fs.mkdir(path.dirname(database), { recursive: true });
     const file = await fs.open(database, "w");
     await file.truncate(bytes);
@@ -654,7 +654,7 @@ it.for([
       if (request.mode === "discover") {
         process.stdout.write(JSON.stringify({
           files: [[${JSON.stringify(database)}, { spellings: [${JSON.stringify(database)}] }]],
-          sharedVersion: { path: path.join(request.stateDir, "state", "aurotrone.sqlite"), userVersion: null },
+          sharedVersion: { path: path.join(request.stateDir, "state", "max.sqlite"), userVersion: null },
         }));
       } else {
       if (request.mode !== "versions") throw new Error("Unexpected worker operation");
@@ -860,7 +860,7 @@ it.for([false, true])(
       failure = error;
     }
     expect(
-      createUpdateErrorFact("git update", failure, { AUROTRONE_STATE_DIR: root }),
+      createUpdateErrorFact("git update", failure, { MAX_STATE_DIR: root }),
     ).toMatchObject({
       check: "git update",
       code: "output-limit",
@@ -892,7 +892,7 @@ it("refuses a grown WAL family at the post-inventory capacity gate", async () =>
   const root = await fs.realpath(tempDirs.make("rehearsal-wal-growth-"));
   await materializeUpdateCandidateStateWorker(root);
   const stateDir = path.join(root, "source");
-  const database = path.join(stateDir, "state", "aurotrone.sqlite");
+  const database = path.join(stateDir, "state", "max.sqlite");
   await fs.mkdir(path.dirname(database), { recursive: true });
   const db = openNodeSqliteDatabase(database);
   try {

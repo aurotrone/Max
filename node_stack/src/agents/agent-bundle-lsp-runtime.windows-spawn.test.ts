@@ -133,7 +133,7 @@ async function capturedChildEnv(env?: Record<string, string>, serverName?: strin
 
 describe.skipIf(process.platform === "win32")("bundle LSP child environment", () => {
   it("withholds Gateway secrets while keeping process essentials", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "gateway-token-canary");
+    vi.stubEnv("MAX_GATEWAY_TOKEN", "gateway-token-canary");
     vi.stubEnv("OPENAI_API_KEY", "provider-key-canary");
     vi.stubEnv("OP_CONNECT_TOKEN", "secret-manager-canary");
     vi.stubEnv("PATH", "/usr/local/bin:/usr/bin");
@@ -143,7 +143,7 @@ describe.skipIf(process.platform === "win32")("bundle LSP child environment", ()
 
     const env = await capturedChildEnv();
 
-    expect(env).not.toHaveProperty("AUROTRONE_GATEWAY_TOKEN");
+    expect(env).not.toHaveProperty("MAX_GATEWAY_TOKEN");
     expect(env).not.toHaveProperty("OPENAI_API_KEY");
     expect(env).not.toHaveProperty("OP_CONNECT_TOKEN");
     expect(env.PATH).toBe("/usr/local/bin:/usr/bin");
@@ -220,7 +220,7 @@ describe.skipIf(process.platform === "win32")("bundle LSP child environment", ()
     expect(message).toMatch(
       /HTTPS_PROXY[^:]*VIRTUAL_ENV[^:]*: refused by the host exec env policy/,
     );
-    expect(message).toContain("https://docs.aurotrone.ai/plugins/bundles#lsp-server-environment");
+    expect(message).toContain("https://docs.max.ai/plugins/bundles#lsp-server-environment");
     expect(message).not.toContain("NPM_TOKEN");
     expect(message).not.toContain("GOMODCACHE");
     expect(message).not.toMatch(/canary|proxy-pass|proxy\.example/);

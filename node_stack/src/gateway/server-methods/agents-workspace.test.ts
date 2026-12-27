@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { callAgentHandler } from "./agents-mutate.test-support.js";
 import { agentsWorkspaceHandlers } from "./agents-workspace.js";
@@ -58,7 +58,7 @@ describe("agents.workspace RPC handlers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testRoot = fs.realpathSync(
-      fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-agents-workspace-test-")),
+      fs.mkdtempSync(path.join(os.tmpdir(), "max-agents-workspace-test-")),
     );
     workspaceRoot = path.join(testRoot, "workspace");
     fs.mkdirSync(workspaceRoot);

@@ -1,9 +1,9 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { collectManifestModelIdNormalizationPolicies } from "@aurotrone/model-catalog-core/provider-model-id-normalization";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { collectManifestModelIdNormalizationPolicies } from "@max/model-catalog-core/provider-model-id-normalization";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import officialExternalProviderCatalog from "../../scripts/lib/official-external-provider-catalog.json" with { type: "json" };
 import { MANIFEST_KEY } from "../compat/legacy-names.js";
 import { normalizeManifestProviderEndpoints } from "./manifest-capability-normalizers.js";

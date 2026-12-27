@@ -95,7 +95,7 @@ suite.define(() => {
             }),
         );
         await next.locator("aside.sidebar").waitFor();
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           await next.screenshot({
             path: path.join(suite.artifactDir, "new-tab-sidebar.png"),
             animations: "disabled",

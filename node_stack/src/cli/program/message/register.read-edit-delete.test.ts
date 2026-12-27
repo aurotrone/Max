@@ -68,19 +68,19 @@ describe("message read legacy option visibility", () => {
       name: "Bash",
       test: it.skipIf(process.platform === "win32"),
       complete: (program: Command) =>
-        runGeneratedBashCompletion(program, ["aurotrone", "message", "read", "--"]),
+        runGeneratedBashCompletion(program, ["max", "message", "read", "--"]),
     },
     {
       name: "Fish",
       test: itWithFish,
       complete: (program: Command) =>
-        runGeneratedFishCompletion(program, "aurotrone message read --"),
+        runGeneratedFishCompletion(program, "max message read --"),
     },
     {
       name: "PowerShell",
       test: itWithPowerShell,
       complete: (program: Command) =>
-        powerShellCompletion.complete(program, "aurotrone message read --"),
+        powerShellCompletion.complete(program, "max message read --"),
     },
   ];
   for (const engine of engines) {

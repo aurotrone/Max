@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { inspectGoogleChatAccount, resolveGoogleChatAccount } from "./accounts.js";
 import { googlechatMessageActions } from "./message-tool-api.js";
@@ -6,10 +6,10 @@ import { googlechatMessageActions } from "./message-tool-api.js";
 const unresolvedRef = {
   source: "env",
   provider: "default",
-  id: "AUROTRONE_TEST_MISSING_GOOGLE_CHAT_SERVICE_ACCOUNT",
+  id: "MAX_TEST_MISSING_GOOGLE_CHAT_SERVICE_ACCOUNT",
 } as const;
 
-function buildTwoAccountConfig(): AurotroneConfig {
+function buildTwoAccountConfig(): MaxConfig {
   return {
     channels: {
       googlechat: {
@@ -22,7 +22,7 @@ function buildTwoAccountConfig(): AurotroneConfig {
         },
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 describe("Google Chat message-tool SecretRef inspection", () => {
@@ -46,7 +46,7 @@ describe("Google Chat message-tool SecretRef inspection", () => {
       '{"client_email":"fallback@example.iam.gserviceaccount.com","private_key":"fallback"}',
     );
     const account = inspectGoogleChatAccount({
-      cfg: { channels: { googlechat: { serviceAccount: unresolvedRef } } } as AurotroneConfig,
+      cfg: { channels: { googlechat: { serviceAccount: unresolvedRef } } } as MaxConfig,
     });
     expect(account).toMatchObject({
       credentialSource: "none",

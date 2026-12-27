@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PreparedDecisionBillingFacts } from "../../decisions/host-billing.js";
 import {
   onTrustedInternalDiagnosticEvent,
@@ -27,7 +27,7 @@ const finalize = (rawUsage: unknown, facts: PreparedDecisionBillingFacts | undef
 it.each(["direct", "aggregate"] as const)(
   "estimates %s cost when no billed total is recorded",
   async (estimate) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       models: {
         providers: {
           fixture: {

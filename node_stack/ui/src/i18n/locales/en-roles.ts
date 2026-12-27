@@ -7,7 +7,7 @@ const enRoles = {
     editHint:
       "Role edits take effect when you select Save. People whose access changes reconnect automatically.",
     adminOnly:
-      "Only administrators can manage roles. Ask an administrator to give you a role with Gateway admin access. If nobody can, run aurotrone config unset gateway.roles.default on the Gateway host to stop applying roles to everyone.",
+      "Only administrators can manage roles. Ask an administrator to give you a role with Gateway admin access. If nobody can, run max config unset gateway.roles.default on the Gateway host to stop applying roles to everyone.",
     loading: "Loading roles…",
     loadFailed: "Couldn’t load roles.",
     peopleLoadFailed: "Couldn’t load who has each role.",
@@ -97,7 +97,7 @@ const enRoles = {
     toolsDefault: "Default tools",
     toolsCustom: "Only these tools",
     toolsDefaultHint:
-      "Every default participant tool, including defaults added by later Aurotrone versions.",
+      "Every default participant tool, including defaults added by later Max versions.",
     toolsCustomHint: "Exactly the tools you tick. Later defaults won’t be added.",
     toolAdded: "Added",
     toolsLockedHint:
@@ -134,7 +134,7 @@ const enRoles = {
       changed:
         "Someone changed this role after you opened it. Reload to see their change; your edits are kept until you discard them.",
       exists: "A role with that name already exists.",
-      missing: "Aurotrone couldn’t find this role.",
+      missing: "Max couldn’t find this role.",
       default: "The default role can’t be deleted. Choose another default first.",
       invalid: "Check the highlighted settings.",
     },

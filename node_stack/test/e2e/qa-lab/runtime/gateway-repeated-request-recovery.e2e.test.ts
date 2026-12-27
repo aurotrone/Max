@@ -207,7 +207,7 @@ it(
     });
     const { gateway } = harness;
     expect(gateway.runtimeEnv.QA_DIAGNOSTIC_STUCK_SESSION_ABORT_MS).toBe(String(QA_STALL_BOUND_MS));
-    expect(gateway.runtimeEnv.AUROTRONE_GATEWAY_HOST_LIFELINE).toBe("stdin");
+    expect(gateway.runtimeEnv.MAX_GATEWAY_HOST_LIFELINE).toBe("stdin");
 
     const baseline = await readStability(gateway);
     const baselineSeq = typeof baseline.lastSeq === "number" ? baseline.lastSeq : 0;

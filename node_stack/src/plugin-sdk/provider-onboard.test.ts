@@ -8,10 +8,10 @@ import {
   applyProviderConnectionConfig,
   createAliasOnlyPresetAppliers,
   OPENCODE_ZEN_DEFAULT_MODEL,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "./provider-onboard.js";
 
-function withDefaults(defaults: NonNullable<AurotroneConfig["agents"]>["defaults"]): AurotroneConfig {
+function withDefaults(defaults: NonNullable<MaxConfig["agents"]>["defaults"]): MaxConfig {
   return { agents: { defaults } };
 }
 

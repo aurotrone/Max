@@ -16,7 +16,7 @@ function splitProviderConfig(provider: string, providers: Record<string, unknown
 
 function speechProviderPicker(page: HTMLElement) {
   return () =>
-    [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find((candidate) =>
+    [...page.querySelectorAll<SelectPicker>("max-select-picker")].find((candidate) =>
       candidate.params.options.some((option) => option.value === "tts-local-cli"),
     );
 }

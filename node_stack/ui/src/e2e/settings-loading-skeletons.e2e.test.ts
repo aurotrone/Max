@@ -83,7 +83,7 @@ suite.define(() => {
         const hint = row.getByText(/Desktop sharing starts enabled/);
         const prematureHints = await hint.count();
         const artifacts =
-          process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+          process.env.MAX_CAPTURE_UI_PROOF === "1"
             ? createControlUiE2eArtifactDir("defensive-desktop")
             : undefined;
         const capture = async (name: string) => {
@@ -143,7 +143,7 @@ suite.define(() => {
         try {
           await page.goto(`${suite.server.baseUrl}settings/${id}`);
           await sidebar.request;
-          const header = page.locator(`aurotrone-${id}-page .content-header`);
+          const header = page.locator(`max-${id}-page .content-header`);
           await header.locator(".page-title").waitFor();
           await header.locator(".page-subtitle").waitFor();
           expect(await header.locator(".page-subtitle").textContent()).toBe(
@@ -179,7 +179,7 @@ suite.define(() => {
       await gateway.deferNext("models.authStatus");
       await gateway.deferNext("models.authStatus");
       await gateway.deferNext("models.authStatus");
-      const agentPicker = page.locator(".settings-sidebar__agent aurotrone-agent-select");
+      const agentPicker = page.locator(".settings-sidebar__agent max-agent-select");
       await agentPicker.locator(".agent-select__trigger").click();
       await agentPicker.getByRole("option", { name: "Reviewer", exact: true }).click();
       await expect
@@ -308,7 +308,7 @@ suite.define(() => {
     "keeps accepted Custodian history steady on reopen (empty: %s)",
     async (empty) => {
       await withPage(async (page) => {
-        const method = "aurotrone.changes.list";
+        const method = "max.changes.list";
         const result = {
           entries: empty
             ? []
@@ -435,7 +435,7 @@ suite.define(() => {
         });
         await page.goto(new URL("settings/secrets", suite.server.baseUrl).href);
         await gateway.waitForRequest("secrets.store.list");
-        const surface = page.locator("aurotrone-secrets-page");
+        const surface = page.locator("max-secrets-page");
         await surface.locator(".settings-loading-skeleton").waitFor();
         const empty = surface.getByText("No secrets yet.", { exact: false });
         expect(await empty.count()).toBe(0);
@@ -447,7 +447,7 @@ suite.define(() => {
         expect(await error.textContent()).toContain("Could not read the Secrets inventory");
         const falseEmpty = await empty.count();
         const artifacts =
-          process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+          process.env.MAX_CAPTURE_UI_PROOF === "1"
             ? createControlUiE2eArtifactDir("secrets-first-read")
             : undefined;
         if (artifacts) {

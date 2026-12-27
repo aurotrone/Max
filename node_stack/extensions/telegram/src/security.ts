@@ -1,9 +1,9 @@
-import { createScopedDmSecurityResolver } from "aurotrone/plugin-sdk/channel-config-helpers";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { createScopedDmSecurityResolver } from "max/plugin-sdk/channel-config-helpers";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
 import {
   createAllowlistProviderRouteAllowlistWarningCollector,
   createConditionalWarningCollector,
-} from "aurotrone/plugin-sdk/channel-policy";
+} from "max/plugin-sdk/channel-policy";
 import { mergeTelegramAccountConfig } from "./account-config.js";
 import { resolveDefaultTelegramAccountId } from "./account-selection.js";
 import type { ResolvedTelegramAccount } from "./accounts.js";

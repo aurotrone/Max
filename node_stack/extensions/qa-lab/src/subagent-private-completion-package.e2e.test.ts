@@ -6,11 +6,11 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { promisify } from "node:util";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
-import { writeGatewayRestartIntentSync } from "aurotrone/plugin-sdk/qa-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { GatewayClient } from "max/plugin-sdk/gateway-runtime";
+import { writeGatewayRestartIntentSync } from "max/plugin-sdk/qa-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import { closeQaHttpServer } from "./bus-server.js";
 import { createQaGatewayChild, type QaGatewayChild } from "./gateway-child.js";
@@ -25,7 +25,7 @@ import {
 
 const exec = promisify(execFile);
 const repoRoot = path.resolve(import.meta.dirname, "../../..");
-const candidateTarball = process.env.AUROTRONE_CURRENT_PACKAGE_TGZ;
+const candidateTarball = process.env.MAX_CURRENT_PACKAGE_TGZ;
 const releasedVersion = "2026.9.4";
 const privateMarker = /QA-PARENT-PRIVATE-CHILD[12]|qa-private-result\.png/u;
 const ordinaryMarker = QA_SUBAGENT_TERMINAL_MARKERS.silent;
@@ -175,9 +175,9 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   it("preserves ordinary state through Doctor upgrade and backup rollback without publishing private replies", async () => {
-    const prefix = tempDirs.make("aurotrone-private-package-");
-    const installedRoot = path.join(prefix, "lib", "node_modules", "aurotrone");
-    const cli = path.join(installedRoot, "aurotrone.mjs");
+    const prefix = tempDirs.make("max-private-package-");
+    const installedRoot = path.join(prefix, "lib", "node_modules", "max");
+    const cli = path.join(installedRoot, "max.mjs");
     const evidenceDir = path.join(repoRoot, ".crabbox", "captures", "issue-27445-package");
     await mkdir(evidenceDir, { recursive: true });
     const candidateSha256 = createHash("sha256")
@@ -190,7 +190,7 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
       JSON.parse(await readFile(path.join(repoRoot, "package.json"), "utf8")),
     );
     const candidateVersion = candidateManifest.version;
-    const candidateSchemaVersions = record(record(candidateManifest.aurotrone).schemaVersions);
+    const candidateSchemaVersions = record(record(candidateManifest.max).schemaVersions);
     const candidateAgentSchemaVersion = candidateSchemaVersions.agent;
     const candidateSharedSchemaVersion = candidateSchemaVersions.state;
     if (
@@ -205,7 +205,7 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
       );
     }
     const published = JSON.parse(
-      (await exec("npm", ["view", `aurotrone@${releasedVersion}`, "version", "dist", "--json"]))
+      (await exec("npm", ["view", `max@${releasedVersion}`, "version", "dist", "--json"]))
         .stdout,
     ) as { version: string; dist: { integrity: string; tarball: string } };
     expect(published.version).toBe(releasedVersion);
@@ -232,7 +232,7 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
         version: string;
       };
       expect(manifest.version).toBe(
-        spec === `aurotrone@${releasedVersion}` ? releasedVersion : candidateVersion,
+        spec === `max@${releasedVersion}` ? releasedVersion : candidateVersion,
       );
       const version = (
         await exec(process.execPath, [cli, "--version"], { cwd: prefix })
@@ -254,7 +254,7 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
         providerMode: "mock-openai",
         providerBaseUrl: `${heldProvider.baseUrl}/v1`,
         mockSessionObserverUrl: mock.sessionObserverUrl,
-        forcedRuntime: "aurotrone",
+        forcedRuntime: "max",
         transport: { requiredPluginIds: [], createGatewayConfig: () => ({}) },
         transportBaseUrl: "http://127.0.0.1",
         controlUiEnabled: false,
@@ -275,19 +275,19 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
           memory: { ...cfg.memory, search: { ...cfg.memory?.search, enabled: false } },
         }),
       });
-      expect(started.runtimeEnv.AUROTRONE_DEV_SOURCE_ROOT).toBeUndefined();
-      expect(started.runtimeEnv.AUROTRONE_BUNDLED_PLUGINS_DIR).toBeUndefined();
+      expect(started.runtimeEnv.MAX_DEV_SOURCE_ROOT).toBeUndefined();
+      expect(started.runtimeEnv.MAX_BUNDLED_PLUGINS_DIR).toBeUndefined();
       observer = await observeChat(started, events);
       return {
         gateway: started,
         agentDb: path.join(
-          started.runtimeEnv.AUROTRONE_STATE_DIR!,
+          started.runtimeEnv.MAX_STATE_DIR!,
           "agents",
           "qa",
           "agent",
-          "aurotrone-agent.sqlite",
+          "max-agent.sqlite",
         ),
-        stateDb: path.join(started.runtimeEnv.AUROTRONE_STATE_DIR!, "state", "aurotrone.sqlite"),
+        stateDb: path.join(started.runtimeEnv.MAX_STATE_DIR!, "state", "max.sqlite"),
       };
     }
 
@@ -516,7 +516,7 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
     ) {
       await observer?.stopAndWait();
       observer = undefined;
-      const originalState = gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+      const originalState = gateway.runtimeEnv.MAX_STATE_DIR;
       if (interruptedInput) {
         const info = record(await gateway.call("system.info", {}));
         expect(info.pid).toBe(gateway.pid);
@@ -550,7 +550,7 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
         }
         await mutate(context);
       });
-      expect(gateway.runtimeEnv.AUROTRONE_STATE_DIR).toBe(originalState);
+      expect(gateway.runtimeEnv.MAX_STATE_DIR).toBe(originalState);
       observer = await observeChat(gateway, events);
     }
 
@@ -571,7 +571,7 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
       ).toEqual([]);
       owner = undefined;
 
-      const releasedIdentity = await install(`aurotrone@${releasedVersion}`);
+      const releasedIdentity = await install(`max@${releasedVersion}`);
       ({ gateway, agentDb, stateDb } = await start());
       const ordinarySession = "agent:qa:package-released-ordinary";
       const ordinary = await ordinaryChild(ordinarySession);
@@ -826,7 +826,7 @@ describe.skipIf(!candidateTarball)("private completion installed-package compati
 
       let rollbackIdentity: Awaited<ReturnType<typeof install>> | undefined;
       await restartState(async ({ stateDir, configPath }) => {
-        rollbackIdentity = await install(`aurotrone@${releasedVersion}`);
+        rollbackIdentity = await install(`max@${releasedVersion}`);
         const target = path.join(prefix, "restored-backup");
         const restored = record(
           JSON.parse(

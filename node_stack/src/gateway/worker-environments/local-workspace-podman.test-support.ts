@@ -55,8 +55,8 @@ export async function proveRequiredPodmanWorkspace(
     import("../../agents/sandbox/registry.js"),
     import("../../process/exec.js"),
   ]);
-  const engineHome = process.env.AUROTRONE_TEST_PODMAN_HOME;
-  const engineRuntime = process.env.AUROTRONE_TEST_PODMAN_RUNTIME_DIR;
+  const engineHome = process.env.MAX_TEST_PODMAN_HOME;
+  const engineRuntime = process.env.MAX_TEST_PODMAN_RUNTIME_DIR;
   if (!engineHome || !engineRuntime) {
     throw new Error("Real Podman proof requires explicit engine HOME and runtime directory");
   }
@@ -89,7 +89,7 @@ export async function proveRequiredPodmanWorkspace(
   );
   const workspace = path.join(root, "agent");
   await fs.mkdir(workspace);
-  const config: import("../../config/types.aurotrone.js").AurotroneConfig = {
+  const config: import("../../config/types.max.js").MaxConfig = {
     agents: {
       entries: { main: { workspace } },
       defaults: {
@@ -100,7 +100,7 @@ export async function proveRequiredPodmanWorkspace(
           scope: "session",
           workspaceAccess: "none",
           prune: { idleHours: 0, maxAgeDays: 0 },
-          docker: { image: "localhost/aurotrone-sandbox:trixie-slim", network: "none" },
+          docker: { image: "localhost/max-sandbox:trixie-slim", network: "none" },
         },
       },
     },
@@ -202,17 +202,17 @@ export async function proveRequiredPodmanWorkspace(
     await withLocalWorkspaceProjection(owner, (state) => state.prepare());
     expect((await pausedState()).stdout.trim()).toBe("false");
     expect((await readLocalWorkspaceProjection(worktree.id))?.paused_runtimes_json).toBeNull();
-    const skillScaffold = path.join(sandbox.workspaceDir, ".aurotrone/sandbox-skills/skills");
+    const skillScaffold = path.join(sandbox.workspaceDir, ".max/sandbox-skills/skills");
     expect((await fs.stat(skillScaffold)).uid).toBe((await fs.stat(sandbox.workspaceDir)).uid);
     await writeGuest("source.txt", "real sandbox edit\n");
     await writeGuest(".gitignore", ".env.local\nguest-ignored/\n");
     await writeGuest("guest-ignored/data", "real ignored guest bytes\n");
-    await writeGuest(".aurotrone/project.json", "valid project content\n");
-    await expectRejected(writeGuest(".aurotrone/sandbox-skills/skills/forbidden", "must not write"));
+    await writeGuest(".max/project.json", "valid project content\n");
+    await expectRejected(writeGuest(".max/sandbox-skills/skills/forbidden", "must not write"));
     await expectText(worktree.path, "source.txt", "real sandbox edit\n");
     const result = await execSandbox(sandbox, {
       command:
-        'git status --porcelain && test ! -e .env.local && test -z "$GH_TOKEN$GITHUB_TOKEN" && ! touch .aurotrone/sandbox-skills/skills/.write-probe',
+        'git status --porcelain && test ! -e .env.local && test -z "$GH_TOKEN$GITHUB_TOKEN" && ! touch .max/sandbox-skills/skills/.write-probe',
       usePty: false,
       env: {},
     });
@@ -362,7 +362,7 @@ export async function proveRequiredPodmanWorkspace(
       "--name-only",
       published.workspaceTree,
     );
-    expect(publishedPaths).toContain(".aurotrone/project.json");
+    expect(publishedPaths).toContain(".max/project.json");
     expect(publishedPaths).not.toContain("sandbox-skills");
     expect(publishedPaths).not.toContain("guest-ignored");
     expect(await git(worktree.path, "show", `${published.workspaceTree}:source.txt`)).toBe(
@@ -376,7 +376,7 @@ export async function proveRequiredPodmanWorkspace(
     expect((await readRegistry()).entries).toEqual([]);
     await service.restore({ id: worktree.id });
     await expectText(worktree.path, "source.txt", "real sandbox edit\n");
-    await expectText(worktree.path, ".aurotrone/project.json", "valid project content\n");
+    await expectText(worktree.path, ".max/project.json", "valid project content\n");
     const restored = await resolveSandbox();
     expect(restored?.workspaceDir).toBe(sandbox.workspaceDir);
     await expectGuestText(restored!, "guest-ignored/data", "real ignored guest bytes\n");

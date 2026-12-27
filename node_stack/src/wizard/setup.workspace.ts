@@ -4,7 +4,7 @@ import {
   resolveOnboardingWorkspaceConflict,
   type OnboardingWorkspaceConflict,
 } from "../commands/onboard-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isMissingPathError } from "../infra/errno.js";
 import { extractErrorCode, formatErrorMessageWithCode } from "../infra/errors.js";
 import { displayPath, resolveUserPath } from "../utils.js";
@@ -48,7 +48,7 @@ export function validateSetupWorkspacePath(workspaceDir: string): string | undef
 }
 
 export async function resolveSetupWorkspaceSelection(params: {
-  baseConfig: AurotroneConfig;
+  baseConfig: MaxConfig;
   requestedWorkspaceDir: string;
   prompter: WizardPrompter;
   canConfirmMove?: boolean;

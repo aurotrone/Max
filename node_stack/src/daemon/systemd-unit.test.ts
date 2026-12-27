@@ -63,13 +63,13 @@ it("preserves explicit NODE_OPTIONS while omitting other empty values", () => {
 });
 
 it("renders the gateway unit with safe lifecycle policy and ordered environment directives", () => {
-  const unit = build(["/usr/bin/aurotrone", "gateway", "--name", "My Bot"], {
-    environmentFiles: ["/home/test/.aurotrone/.env"],
-    environment: { AUROTRONE_GATEWAY_PORT: "18789" },
+  const unit = build(["/usr/bin/max", "gateway", "--name", "My Bot"], {
+    environmentFiles: ["/home/test/.max/.env"],
+    environment: { MAX_GATEWAY_PORT: "18789" },
   });
   expect(unit.split("\n")).toEqual(
     expect.arrayContaining([
-      'ExecStart=/usr/bin/aurotrone gateway --name "My Bot"',
+      'ExecStart=/usr/bin/max gateway --name "My Bot"',
       "KillMode=mixed",
       "TimeoutStopSec=330",
       "TimeoutStartSec=30",
@@ -81,21 +81,21 @@ it("renders the gateway unit with safe lifecycle policy and ordered environment 
       "StartLimitIntervalSec=300",
       "RestartSec=5",
       "RestartPreventExitStatus=78",
-      "EnvironmentFile=-/home/test/.aurotrone/.env",
-      "Environment=AUROTRONE_GATEWAY_PORT=18789",
+      "EnvironmentFile=-/home/test/.max/.env",
+      "Environment=MAX_GATEWAY_PORT=18789",
     ]),
   );
-  expect(unit.indexOf("EnvironmentFile=-/home/test/.aurotrone/.env")).toBeLessThan(
-    unit.indexOf("Environment=AUROTRONE_GATEWAY_PORT=18789"),
+  expect(unit.indexOf("EnvironmentFile=-/home/test/.max/.env")).toBeLessThan(
+    unit.indexOf("Environment=MAX_GATEWAY_PORT=18789"),
   );
   expect(
-    build(["node", "node-host"], { environment: { AUROTRONE_SERVICE_KIND: "node" } }),
+    build(["node", "node-host"], { environment: { MAX_SERVICE_KIND: "node" } }),
   ).not.toContain("Delegate=");
 });
 
 it("rejects environment values with line breaks", () => {
   expect(() =>
-    build(["/usr/bin/aurotrone", "gateway", "start"], {
+    build(["/usr/bin/max", "gateway", "start"], {
       environment: { INJECT: "ok\nExecStartPre=/bin/touch /tmp/oc15789_rce" },
     }),
   ).toThrow(/CR or LF/);

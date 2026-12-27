@@ -3,15 +3,15 @@ import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js"
 import type { AgentDefaultsConfig } from "../../config/types.agent-defaults.js";
 import type { AgentEntryConfig } from "../../config/types.agents.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { connectUserModelAccount } from "../../state/user-model-accounts.js";
 import * as profileReader from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
 import { sessionTitleHandlers } from "./sessions-title.js";
 import type { GatewayClient, GatewayRequestContext, RespondFn } from "./types.js";
@@ -28,7 +28,7 @@ vi.mock("./session-catalog.js", () => ({
   resolveRegisteredCatalogCreateTarget: mocks.resolveRegisteredCatalogCreateTarget,
 }));
 
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: {
     entries: { main: {} },
     defaults: {
@@ -37,17 +37,17 @@ const cfg: AurotroneConfig = {
     },
   },
 };
-function modelConfig(defaults: AgentDefaultsConfig, main: AgentEntryConfig = {}): AurotroneConfig {
+function modelConfig(defaults: AgentDefaultsConfig, main: AgentEntryConfig = {}): MaxConfig {
   return {
     ...cfg,
     agents: { entries: { main }, defaults: { ...cfg.agents?.defaults, ...defaults } },
   };
 }
-function roleConfig(role: GatewayOperatorRoleDefinition, config = cfg): AurotroneConfig {
+function roleConfig(role: GatewayOperatorRoleDefinition, config = cfg): MaxConfig {
   return { ...config, gateway: { roles: { default: "limited", definitions: { limited: role } } } };
 }
 
-function operatorModelConfig(allow: string[]): AurotroneConfig {
+function operatorModelConfig(allow: string[]): MaxConfig {
   return roleConfig(
     {
       agents: "*",
@@ -65,7 +65,7 @@ function operatorModelConfig(allow: string[]): AurotroneConfig {
   );
 }
 
-let testState: AurotroneTestState;
+let testState: MaxTestState;
 let ownerId: string;
 let otherId: string;
 let personalAccountId: string;
@@ -73,7 +73,7 @@ let releaseProfileCatalog: (() => void) | undefined;
 
 type TitleCase = {
   params?: Record<string, unknown>;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   profile?: "owner" | "foreign" | "delegated" | "unidentified";
   personal?: boolean;
   error?: "INVALID_REQUEST" | "FORBIDDEN";
@@ -102,7 +102,7 @@ function connectedClient(profileId?: string): GatewayClient {
 
 async function prepare(
   params: Record<string, unknown>,
-  config: AurotroneConfig = cfg,
+  config: MaxConfig = cfg,
   client: GatewayClient | null = null,
   controls: { connections?: ReadonlySet<GatewayClient>; signal?: AbortSignal } = {},
 ) {
@@ -133,7 +133,7 @@ async function prepare(
 
 describe("sessions.title.prepare", () => {
   beforeAll(async () => {
-    testState = await createAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true });
+    testState = await createMaxTestState({ scenario: "minimal", prepareProfileCatalog: true });
     ownerId = ensureProfileForEmail("title-owner@example.test").id;
     otherId = ensureProfileForEmail("title-other@example.test").id;
     releaseProfileCatalog = (await profileReader.prepareUserProfileCatalog()).release;

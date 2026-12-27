@@ -3,8 +3,8 @@ import type { EngineConnection } from "../../infra/sql-connection.js";
 import { isPostgresSqlConnection, sqlPublicationAnchor } from "../../infra/sql-connection.js";
 import { stageSqliteTransactionState } from "../../infra/sqlite-post-commit.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { readTrackedStateDatabaseIdentity } from "../../state/aurotrone-state-db-handle.js";
+import { findMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { readTrackedStateDatabaseIdentity } from "../../state/max-state-db-handle.js";
 import type { AuthProfileStoreOwner } from "./types.js";
 
 type PendingPublication = {
@@ -14,7 +14,7 @@ type PendingPublication = {
 };
 
 const pending = resolveGlobalSingleton(
-  Symbol.for("aurotrone.authProfilePendingCommits"),
+  Symbol.for("max.authProfilePendingCommits"),
   () => new Set<PendingPublication>(),
 );
 
@@ -71,7 +71,7 @@ export function recordAuthProfileNativeCommit(database: EngineConnection): void 
   }
   const key =
     readTrackedStateDatabaseIdentity(database)?.canonicalPath ??
-    findAurotroneAgentDatabaseIdentity({ db: database })?.canonicalPath ??
+    findMaxAgentDatabaseIdentity({ db: database })?.canonicalPath ??
     resolveIdentityPathViaExistingAncestorSync(location);
   const commit = () => {
     for (const watch of pending) {

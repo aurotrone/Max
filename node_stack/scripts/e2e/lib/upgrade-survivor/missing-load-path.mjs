@@ -5,9 +5,9 @@ import path from "node:path";
 import { assertCompletedUpdate } from "../../../lib/update-receipt.mjs";
 import { readJson, writeJson } from "../fixtures/common.mjs";
 
-const runtimeRoot = process.env.AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT;
-const artifactRoot = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
-const configPath = process.env.AUROTRONE_CONFIG_PATH;
+const runtimeRoot = process.env.MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT;
+const artifactRoot = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+const configPath = process.env.MAX_CONFIG_PATH;
 assert(runtimeRoot && artifactRoot && configPath, "Missing isolated survivor paths");
 const pluginId = "survivor-unavailable-path";
 const pluginRoot = path.join(runtimeRoot, "custom-plugins", pluginId);
@@ -15,7 +15,7 @@ const evidenceRoot = path.join(artifactRoot, "missing-load-path");
 const fixturePath = path.join(evidenceRoot, "fixture.json");
 const registrationPath = path.join(evidenceRoot, "baseline-registration.json");
 const code = "configured-plugin-path-unavailable";
-const message = `Configured plugin load path is unavailable: ${pluginRoot}. Uninspected plugin configuration is preserved. Restore access to the path, then run \`aurotrone doctor --fix\`.`;
+const message = `Configured plugin load path is unavailable: ${pluginRoot}. Uninspected plugin configuration is preserved. Restore access to the path, then run \`max doctor --fix\`.`;
 
 function memberBytes(key, value, indentation) {
   return JSON.stringify({ [key]: value }, null, 2)
@@ -29,12 +29,12 @@ function seed() {
   const config = readJson(configPath);
   const registrationToken = randomUUID();
   writeJson(path.join(pluginRoot, "package.json"), {
-    name: "@aurotrone-test/survivor-unavailable-path",
+    name: "@max-test/survivor-unavailable-path",
     version: "1.0.0",
     type: "module",
-    aurotrone: { extensions: ["./index.mjs"] },
+    max: { extensions: ["./index.mjs"] },
   });
-  writeJson(path.join(pluginRoot, "aurotrone.plugin.json"), {
+  writeJson(path.join(pluginRoot, "max.plugin.json"), {
     id: pluginId,
     activation: { onStartup: true },
     configSchema: { type: "object", additionalProperties: true },
@@ -122,7 +122,7 @@ if (stage === "seed") {
     assert.equal(finding.severity, "warning");
     assert.equal(finding.target, "configured-unavailable");
     assert.equal(finding.message, message);
-    assert.equal(finding.fixHint, "aurotrone doctor --fix");
+    assert.equal(finding.fixHint, "max doctor --fix");
   } else if (stage === "ready") {
     assert.equal(readJson(path.join(artifactRoot, "readyz.json")).body.ready, true);
     assert.equal(readJson(path.join(artifactRoot, "status.json")).rpc.ok, true);

@@ -32,18 +32,18 @@ import { withSessionTranscriptProjectionReceipt } from "../config/sessions/sessi
 import { runWithSessionTranscriptReadFence } from "../config/sessions/session-transcript-read-fence.js";
 import { clearNodeSqliteKyselyCacheForDatabase } from "../infra/kysely-sync.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../state/max-agent-db-identity.js";
 import {
-  AurotroneAgentDatabaseReadOnlyScope,
-  withScopedAurotroneAgentDatabaseReadOnly,
-} from "../state/aurotrone-agent-db-readonly-scope.js";
-import { invalidateAurotroneAgentDatabaseValidation } from "../state/aurotrone-agent-db-validation-cache.js";
+  MaxAgentDatabaseReadOnlyScope,
+  withScopedMaxAgentDatabaseReadOnly,
+} from "../state/max-agent-db-readonly-scope.js";
+import { invalidateMaxAgentDatabaseValidation } from "../state/max-agent-db-validation-cache.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { expectMessageIds, messageEvent } from "./session-history-events.test-support.js";
 import type { PreparedSessionHistoryReadTarget } from "./session-history-read.types.js";
 import { createReadonlySessionHistoryReader } from "./session-history-readonly-reader.js";
@@ -57,7 +57,7 @@ type RecentOptions = Parameters<HistoryReader["readRecentSessionMessagesWithStat
 async function withHistory(
   read: (fixture: {
     target: HistoryTarget;
-    database: ReturnType<typeof openAurotroneAgentDatabase>;
+    database: ReturnType<typeof openMaxAgentDatabase>;
     reader: HistoryReader;
     readRecent: (
       options?: Partial<RecentOptions>,
@@ -65,7 +65,7 @@ async function withHistory(
   }) => Promise<void>,
   options: { sharedStore?: boolean } = {},
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const databasePath = options.sharedStore ? state.statePath("shared-history.sqlite") : undefined;
     const scope = {
       agentId: "main",
@@ -79,7 +79,7 @@ async function withHistory(
       messageEvent("requested-message", { role: "user", content: "Requested history" }),
     ]);
     await waitForSessionTranscriptProjection(scope);
-    const database = openAurotroneAgentDatabase({
+    const database = openMaxAgentDatabase({
       agentId: "main",
       env: state.env,
       ...(databasePath ? { path: databasePath } : {}),
@@ -135,7 +135,7 @@ it("pages retained cold branches and resets without changing cursor identity or 
         {
           role: "assistant",
           content: "Internal acknowledgement",
-          __aurotrone: { runId: "worker-run" },
+          __max: { runId: "worker-run" },
         },
         "worker-input",
       ),
@@ -144,7 +144,7 @@ it("pages retained cold branches and resets without changing cursor identity or 
         {
           role: "user",
           content: "Explain the result",
-          __aurotrone: { steerTargetRunId: "worker-run" },
+          __max: { steerTargetRunId: "worker-run" },
         },
         "worker-answer",
       ),
@@ -153,7 +153,7 @@ it("pages retained cold branches and resets without changing cursor identity or 
         {
           role: "assistant",
           content: "Visible result",
-          __aurotrone: { runId: "worker-run" },
+          __max: { runId: "worker-run" },
         },
         "human-steer",
       ),
@@ -187,7 +187,7 @@ it("pages retained cold branches and resets without changing cursor identity or 
       throw new Error("Expected initial display delta");
     }
     await replaceSessionEntry(transcript, { sessionId: "successor", updatedAt: 1 });
-    runAurotroneAgentWriteTransaction(({ db }) => {
+    runMaxAgentWriteTransaction(({ db }) => {
       db.prepare(
         "UPDATE session_windows SET previous_session_id = NULL, updated_at = 1, transcript_updated_at = 1 WHERE session_id = ?",
       ).run(transcript.sessionId);
@@ -251,7 +251,7 @@ it("continues byte-limited cold anchors in both directions across current and cl
     await replaceTranscriptEvents(transcript, events);
     await waitForSessionTranscriptProjection(transcript);
     await replaceSessionEntry(transcript, { sessionId: "successor", updatedAt: 1 });
-    runAurotroneAgentWriteTransaction(({ db }) => {
+    runMaxAgentWriteTransaction(({ db }) => {
       db.prepare(
         "UPDATE session_windows SET previous_session_id = NULL, updated_at = 1, transcript_updated_at = 1 WHERE session_id = ?",
       ).run(transcript.sessionId);
@@ -296,7 +296,7 @@ it.each(["entry", "actor"] as const)(
   "reuses %s accounting facts and reloads them after a transcript write",
   async (source) => {
     await withHistory(async ({ target, database, reader }) => {
-      const identity = readAurotroneAgentDatabaseIdentity(database);
+      const identity = readMaxAgentDatabaseIdentity(database);
       if (typeof identity.identity !== "string") {
         throw new Error("Accounting receipt proof requires a physical database");
       }
@@ -315,7 +315,7 @@ it.each(["entry", "actor"] as const)(
         target: actorTarget,
         lifetime: authority,
       });
-      const owner = new AurotroneAgentDatabaseReadOnlyScope();
+      const owner = new MaxAgentDatabaseReadOnlyScope();
 
       const options = { includeByteSize: true, includeUsage: false };
       const read = () => owner.run(target.database, () => reader.readTranscriptAccounting(options));
@@ -373,7 +373,7 @@ it.each([
   "reuses $mode artifact summaries without download payloads and invalidates after transcript writes",
   async ({ source, mode }) => {
     await withHistory(async ({ target, database }) => {
-      const owner = new AurotroneAgentDatabaseReadOnlyScope();
+      const owner = new MaxAgentDatabaseReadOnlyScope();
       const transcript = target.transcript;
       const message = (title: string, role = "assistant") => ({
         role,
@@ -413,7 +413,7 @@ it.each([
             {
               role: "user",
               content: [],
-              __aurotrone: {
+              __max: {
                 media: [
                   {
                     url: "media://inbound/catalog-upload.png",
@@ -453,7 +453,7 @@ it.each([
         const withDownload = await read(false, true);
         expect(withDownload.artifacts[0]).toMatchObject(source);
         expect(first.attachments?.messages).toMatchObject([
-          { __aurotrone: { id: "catalog-upload", seq: expect.any(Number) } },
+          { __max: { id: "catalog-upload", seq: expect.any(Number) } },
         ]);
         expect(withDownload.attachments).toEqual(first.attachments);
 
@@ -485,9 +485,9 @@ it.each(["cold", "warm", "policy", "receipt"] as const)(
   "keeps canonical admission and history materialization on one retained snapshot (%s)",
   async (admission) => {
     await withHistory(async ({ target, database, readRecent }) => {
-      const scope = new AurotroneAgentDatabaseReadOnlyScope();
+      const scope = new MaxAgentDatabaseReadOnlyScope();
       const retained = scope.run(target.database, () =>
-        withScopedAurotroneAgentDatabaseReadOnly(({ db }) => db, target.database),
+        withScopedMaxAgentDatabaseReadOnly(({ db }) => db, target.database),
       );
       if (!retained.found) {
         throw new Error("expected retained history reader");
@@ -514,7 +514,7 @@ it.each(["cold", "warm", "policy", "receipt"] as const)(
         if (admission === "policy") {
           setCanonicalSqliteSessionMainKey(database, "custom");
         } else if (admission === "receipt") {
-          invalidateAurotroneAgentDatabaseValidation(database.path, "a maintenance write");
+          invalidateMaxAgentDatabaseValidation(database.path, "a maintenance write");
         }
         clearNodeSqliteKyselyCacheForDatabase(connection);
         // oxlint-disable-next-line typescript/unbound-method -- Forward with the actual native reader.
@@ -560,7 +560,7 @@ it.each(["cold", "warm", "policy", "receipt"] as const)(
         });
         try {
           if (admission === "warm") {
-            await expect(read()).rejects.toThrow("aurotrone doctor --fix");
+            await expect(read()).rejects.toThrow("max doctor --fix");
           } else {
             const page = await read();
             expectMessageIds(page.messages, ["requested-message"]);
@@ -569,7 +569,7 @@ it.each(["cold", "warm", "policy", "receipt"] as const)(
           expect(selectedInTransaction).toBe(admission !== "warm");
           const selectedConnection = selectedConnections[0]!;
           expect(selectedConnection.isTransaction).toBe(false);
-          await expect(read()).rejects.toThrow("aurotrone doctor --fix");
+          await expect(read()).rejects.toThrow("max doctor --fix");
           expect(selectedConnection.isOpen).toBe(true);
         } finally {
           prepareSpy.mockRestore();
@@ -586,7 +586,7 @@ it.each(["cold", "warm", "policy", "receipt"] as const)(
 
 it("revalidates the retained handle between paged and anchored reader invocations", async () => {
   await withHistory(async ({ target, database, reader, readRecent }) => {
-    const scope = new AurotroneAgentDatabaseReadOnlyScope();
+    const scope = new MaxAgentDatabaseReadOnlyScope();
 
     try {
       await scope.run(target.database, async () => {
@@ -601,13 +601,13 @@ it("revalidates the retained handle between paged and anchored reader invocation
             maxMessages: 10,
             expectedReadWindow: first.readWindow,
           }),
-        ).rejects.toThrow("aurotrone doctor --fix");
+        ).rejects.toThrow("max doctor --fix");
         await expect(
           reader.readSessionMessagesAroundIdWithStatsAsync(target.transcript, {
             messageId: "requested-message",
             maxMessages: 10,
           }),
-        ).rejects.toThrow("aurotrone doctor --fix");
+        ).rejects.toThrow("max doctor --fix");
       });
     } finally {
       scope.close();
@@ -660,7 +660,7 @@ it.each(["missing", "successor", "retained"] as const)(
 
 it("revalidates canonical keys when repair publishes pending rows", async () => {
   await withHistory(async ({ target, database, readRecent }) => {
-    const firstScope = new AurotroneAgentDatabaseReadOnlyScope();
+    const firstScope = new MaxAgentDatabaseReadOnlyScope();
     try {
       await firstScope.run(target.database, () => readRecent());
     } finally {
@@ -675,7 +675,7 @@ it("revalidates canonical keys when repair publishes pending rows", async () => 
       .prepare("UPDATE session_nodes SET entry_valid = 1 WHERE session_key = ?")
       .run("Agent:main:readonly-history");
     markCanonicalSessionValidationPending(database, ["Agent:main:readonly-history"]);
-    await expect(readRecent()).rejects.toThrow("aurotrone doctor --fix");
+    await expect(readRecent()).rejects.toThrow("max doctor --fix");
   });
 });
 
@@ -692,7 +692,7 @@ it("revalidates unrelated lineage after a committed main-key policy change", asy
     database.db
       .prepare("UPDATE session_nodes SET parent_session_key = ? WHERE session_key = ?")
       .run("agent:main:unrecorded-parent", scope.sessionKey);
-    await expect(readRecent()).rejects.toThrow("aurotrone doctor --fix");
+    await expect(readRecent()).rejects.toThrow("max doctor --fix");
   });
 });
 
@@ -759,7 +759,7 @@ it("keeps display history separate from the current-turn context cutoff", async 
     if (!anchor) {
       throw new Error("expected requested message anchor");
     }
-    const retained = new AurotroneAgentDatabaseReadOnlyScope();
+    const retained = new MaxAgentDatabaseReadOnlyScope();
     try {
       await retained.run(target.database, async () => {
         await readRecent();

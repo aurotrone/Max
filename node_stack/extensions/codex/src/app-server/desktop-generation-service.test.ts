@@ -1,8 +1,8 @@
 import { EventEmitter } from "node:events";
 import type { FSWatcher } from "node:fs";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { AurotronePluginServiceContextV2 } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { MaxPluginServiceContextV2 } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   createCodexDesktopGenerationService,
@@ -44,7 +44,7 @@ class TestWatcher extends EventEmitter implements FSWatcher {
 
 let fingerprint: string;
 let watcher: TestWatcher;
-let context: AurotronePluginServiceContextV2;
+let context: MaxPluginServiceContextV2;
 let service: ReturnType<typeof createCodexDesktopGenerationService>;
 let stopped: boolean;
 const changed = vi.fn();

@@ -22,7 +22,7 @@ import type { CronJob } from "./types.js";
 
 const { createState, onTimer } = createSessionReaperTimerHarness();
 const log = createNoopLogger();
-const { makeStorePath } = createCronStoreHarness({ prefix: "aurotrone-cron-reaper-finally-" });
+const { makeStorePath } = createCronStoreHarness({ prefix: "max-cron-reaper-finally-" });
 let baseNow = 0;
 
 function dueJob(id: string): CronJob {
@@ -263,7 +263,7 @@ describe("CronService - session reaper runs in finally block (#31946)", () => {
     ]);
     expect(context.readExpired).toHaveBeenCalledExactlyOnceWith({
       agentId: "live",
-      env: { AUROTRONE_STATE_DIR: resolveStateDir() },
+      env: { MAX_STATE_DIR: resolveStateDir() },
       storePath: sessionStorePath,
       updatedBefore: baseNow - 24 * 3_600_000,
     });

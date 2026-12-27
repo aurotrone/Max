@@ -8,7 +8,7 @@ import * as backupConfigCapture from "../../infra/backup-config-capture.js";
 import { GatewayStateOwnerContentionError } from "../../infra/gateway-state-owner.js";
 import { runPackagePostInstallVerification } from "../../infra/package-update-verification-step.js";
 import { SqliteSchemaVersionError } from "../../infra/sqlite-user-version.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import {
   createDeferredConfiguredPluginRepairDoctorResult,
   UPDATE_POST_INSTALL_DOCTOR_ADVISORY_EXIT_CODE,
@@ -30,10 +30,10 @@ import {
 } from "../../process/exec-result.js";
 import * as processRunner from "../../process/exec.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import * as stateSnapshots from "../../state/aurotrone-state-db-readonly.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import * as stateSnapshots from "../../state/max-state-db-readonly.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createCommandResult as processResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { writeFixtureJson } from "../cli-fixtures.test-support.js";
@@ -86,15 +86,15 @@ async function writeReceipt(
 
 async function createDoctorFixture() {
   const root = tempDirs.make("update-package-doctor-");
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(root);
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(root);
   const env = {
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
   };
   await fs.mkdir(path.join(root, "dist"));
   await fs.writeFile(path.join(root, "dist", "entry.js"), "export {};\n");
   await writeFixtureJson(path.join(root, "package.json"), { version: "2026.9.4" });
-  await fs.writeFile(env.AUROTRONE_CONFIG_PATH, "{}\n");
+  await fs.writeFile(env.MAX_CONFIG_PATH, "{}\n");
   const doctor = (overrides: Partial<Parameters<typeof runPackageUpdateDoctor>[0]>) =>
     runPackageUpdateDoctor({ root, managedServiceEnv: env, progress: {}, ...overrides });
   return { root, env, doctor };
@@ -156,8 +156,8 @@ it.each([
   async ({ restart, contention, wrapped }) => {
     const { root, env, doctor } = await createDoctorFixture();
     const cause = contention
-      ? new GatewayStateOwnerContentionError(resolveAurotroneStateSqlitePath(env))
-      : new SqliteSchemaVersionError("This Aurotrone build cannot open your existing data.");
+      ? new GatewayStateOwnerContentionError(resolveMaxStateSqlitePath(env))
+      : new SqliteSchemaVersionError("This Max build cannot open your existing data.");
     const error = wrapped ? new Error("Cannot read shared state for discovery", { cause }) : cause;
     vi.spyOn(configCapture, "captureUpdateConfigSnapshot").mockRejectedValue(error);
     const spawn = vi.spyOn(processRunner, "runCommandWithTimeout");
@@ -183,8 +183,8 @@ it.each([
         },
       });
       expect(isFailedUpdateStep(step)).toBe(false);
-      expect(step.advisory?.message).toContain("aurotrone update status");
-      expect(step.advisory?.message).toContain("aurotrone doctor");
+      expect(step.advisory?.message).toContain("max update status");
+      expect(step.advisory?.message).toContain("max doctor");
       expect(results).toEqual([step]);
       expect(onStepComplete).toHaveBeenCalledWith(expect.objectContaining(step));
       const run = updateRun(env);
@@ -208,16 +208,16 @@ it.each(["missing", "malformed", "newer-schema", "changed-during-capture"] as co
     const originalInclude = '{"level":"info"}\n';
     const operatorInclude = '{"level":"debug"}\n';
     const completeGraph = includeState === "newer-schema";
-    const databasePath = resolveAurotroneStateSqlitePath(env);
-    const newerSchema = AUROTRONE_STATE_SCHEMA_VERSION + 1;
-    await fs.writeFile(env.AUROTRONE_CONFIG_PATH, originalRaw);
+    const databasePath = resolveMaxStateSqlitePath(env);
+    const newerSchema = MAX_STATE_SCHEMA_VERSION + 1;
+    await fs.writeFile(env.MAX_CONFIG_PATH, originalRaw);
     if (includeState === "malformed") {
       await fs.writeFile(includePath, '{"level": }\n');
     } else if (completeGraph || includeState === "changed-during-capture") {
       await fs.writeFile(includePath, originalInclude);
     }
     if (completeGraph) {
-      openAurotroneStateDatabase({ env });
+      openMaxStateDatabase({ env });
       await closeStateDatabaseForTest();
       const database = new DatabaseSync(databasePath);
       try {
@@ -253,7 +253,7 @@ it.each(["missing", "malformed", "newer-schema", "changed-during-capture"] as co
     });
     const onConfigSnapshot = vi.fn();
     const onStepComplete = vi.fn();
-    const stateRead = vi.spyOn(stateSnapshots, "withAurotroneStateDatabaseReadSnapshot");
+    const stateRead = vi.spyOn(stateSnapshots, "withMaxStateDatabaseReadSnapshot");
 
     const step = await runPackagePostInstallVerification(root, (candidateRoot, results) =>
       doctor({
@@ -269,7 +269,7 @@ it.each(["missing", "malformed", "newer-schema", "changed-during-capture"] as co
     expect(invokeDoctor).toHaveBeenCalledOnce();
     expect(onConfigSnapshot).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        path: env.AUROTRONE_CONFIG_PATH,
+        path: env.MAX_CONFIG_PATH,
         raw: originalRaw,
         doctorOwned: completeGraph,
       }),
@@ -309,7 +309,7 @@ it.each(["missing", "malformed", "newer-schema", "changed-during-capture"] as co
         }),
       );
     }
-    await expect(fs.readFile(env.AUROTRONE_CONFIG_PATH, "utf8")).resolves.toBe(originalRaw);
+    await expect(fs.readFile(env.MAX_CONFIG_PATH, "utf8")).resolves.toBe(originalRaw);
     if (includeState === "changed-during-capture") {
       expect(includeChanged).toBe(true);
       await expect(fs.readFile(includePath, "utf8")).resolves.toBe(operatorInclude);
@@ -410,8 +410,8 @@ it.each([
         expect.objectContaining({ runId: run.runId }),
       );
       expect(
-        getUpdateRun(run.runId, { env })?.steps.find((entry) => entry.step === "aurotrone doctor"),
-      ).toMatchObject({ step: "aurotrone doctor", status: "failed", exitCode });
+        getUpdateRun(run.runId, { env })?.steps.find((entry) => entry.step === "max doctor"),
+      ).toMatchObject({ step: "max doctor", status: "failed", exitCode });
       return;
     }
     expect(isFailedUpdateStep(step)).toBe(Boolean(reason));
@@ -472,17 +472,17 @@ it("leaves the run ledger unchanged while the activation Doctor child is pending
   try {
     await spawned.promise;
     expect(doctorEnv).toMatchObject({
-      AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
-      AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
-      AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-      AUROTRONE_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART: "1",
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+      MAX_SERVICE_REPAIR_POLICY: "external",
+      MAX_UPDATE_IN_PROGRESS: "1",
+      MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
+      MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+      MAX_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART: "1",
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
     });
     const admitted = getUpdateRun(runId, { env });
     expect(admitted?.steps.at(-1)).toMatchObject({
-      step: "aurotrone doctor",
+      step: "max doctor",
       status: "in_progress",
     });
     await vi.advanceTimersByTimeAsync(ABANDONED_UPDATE_RUN_MS + UPDATE_RUN_HEARTBEAT_MS);
@@ -500,14 +500,14 @@ it("leaves the run ledger unchanged while the activation Doctor child is pending
   expect(getUpdateRun(runId, { env })).toMatchObject({
     status: "running",
     steps: expect.arrayContaining([
-      expect.objectContaining({ step: "aurotrone doctor", status: "completed" }),
+      expect.objectContaining({ step: "max doctor", status: "completed" }),
     ]),
   });
 });
 
 it("records the activation Doctor's traced sections on its step and run record", async () => {
   const { root, env, doctor } = await createDoctorFixture();
-  vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", undefined);
+  vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", undefined);
   const { runId } = createUpdateRun({ trigger: "cli" }, { env });
   adoptUpdateRun(runId, { env });
   const run = { runId, env };
@@ -549,12 +549,12 @@ it("records the activation Doctor's traced sections on its step and run record",
   });
   const sections =
     "Doctor sections: maintenance.begin 0.1 s, database-preflight 12.3 s, config-flow 4.1 s, contributions 300.2 s, maintenance-ready 0.9 s; slowest contributions: gateway-services 250.0 s, plugins 40.0 s, sessions 9.0 s, skills 1.0 s, auth 0.7 s";
-  expect(doctorEnv?.AUROTRONE_GATEWAY_STARTUP_TRACE).toBe("1");
-  expect(step).toMatchObject({ name: "aurotrone doctor", exitCode: 0 });
+  expect(doctorEnv?.MAX_GATEWAY_STARTUP_TRACE).toBe("1");
+  expect(step).toMatchObject({ name: "max doctor", exitCode: 0 });
   expect(step?.diagnostics?.[0]).toBe(sections);
   expect(step?.stderrTail).toBe("real Doctor warning");
   expect(getUpdateRun(runId, { env })?.steps).toContainEqual(
-    expect.objectContaining({ step: "diagnostic:aurotrone doctor", detail: sections }),
+    expect.objectContaining({ step: "diagnostic:max doctor", detail: sections }),
   );
 });
 
@@ -619,7 +619,7 @@ it.each([
     expect(hasCommandProcessCleanupError(error)).toBe(cleanupUncertain);
     const consumedReceipt = cleanupUncertain ? undefined : receipt;
     const completion = {
-      name: "aurotrone doctor",
+      name: "max doctor",
       exitCode: 1,
       configChanges: consumedReceipt?.configChanges,
       configWriteRefusal: consumedReceipt?.configWriteRefusal,
@@ -643,7 +643,7 @@ it.each([
         failureFacts: expect.arrayContaining([
           ...(consumedReceipt?.failureFacts ?? []),
           expect.objectContaining({
-            check: "aurotrone doctor",
+            check: "max doctor",
             message: expect.stringContaining(failed.message),
           }),
         ]),
@@ -671,8 +671,8 @@ it("completes Doctor as failed when config attribution cannot read the settled o
   mockDoctor(async (options) => {
     expect(onStepComplete).not.toHaveBeenCalled();
     await writeReceipt(options, advisoryReceipt());
-    await fs.rename(env.AUROTRONE_CONFIG_PATH, `${env.AUROTRONE_CONFIG_PATH}.previous`);
-    await fs.mkdir(env.AUROTRONE_CONFIG_PATH);
+    await fs.rename(env.MAX_CONFIG_PATH, `${env.MAX_CONFIG_PATH}.previous`);
+    await fs.mkdir(env.MAX_CONFIG_PATH);
     return processResult({ code: UPDATE_POST_INSTALL_DOCTOR_ADVISORY_EXIT_CODE });
   });
   const error = await doctor({
@@ -685,14 +685,14 @@ it("completes Doctor as failed when config attribution cannot read the settled o
   expect(onConfigSnapshot).not.toHaveBeenCalled();
   expect(onStepComplete).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({
-      name: "aurotrone doctor",
+      name: "max doctor",
       exitCode: UPDATE_POST_INSTALL_DOCTOR_ADVISORY_EXIT_CODE,
       advisory: undefined,
     }),
   );
   expect(steps).toMatchObject([
     {
-      name: "aurotrone doctor",
+      name: "max doctor",
       exitCode: UPDATE_POST_INSTALL_DOCTOR_ADVISORY_EXIT_CODE,
     },
   ]);

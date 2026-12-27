@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import type { WebSocket } from "ws";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -70,8 +70,8 @@ async function withGatewayChatHarness(
     await sessionStoreFixture.reset();
     directories.cleanup();
     resetConfigRuntimeState();
-    if (process.env.AUROTRONE_CONFIG_PATH) {
-      await fs.rm(process.env.AUROTRONE_CONFIG_PATH, { force: true });
+    if (process.env.MAX_CONFIG_PATH) {
+      await fs.rm(process.env.MAX_CONFIG_PATH, { force: true });
     }
     ws.close();
   }
@@ -136,7 +136,7 @@ test("chat.history keeps the submitted documents instead of a second expanded Cl
         createTextTranscriptEvent("user", caption, {
           id,
           timestamp: Date.parse("2026-03-26T16:29:54.801Z"),
-          message: { __aurotrone: { media } },
+          message: { __max: { media } },
         }),
       ],
       sessionId,
@@ -149,10 +149,10 @@ test("chat.history keeps the submitted documents instead of a second expanded Cl
       expect.arrayContaining([
         expect.objectContaining({
           content: caption,
-          __aurotrone: expect.objectContaining({ externalId: "native-caption" }),
+          __max: expect.objectContaining({ externalId: "native-caption" }),
         }),
         expect.objectContaining({
-          __aurotrone: expect.objectContaining({
+          __max: expect.objectContaining({
             id,
             media: media.map((fact) => expect.objectContaining({ fileName: fact.fileName })),
             externalId: "native-document-turn",
@@ -202,7 +202,7 @@ test("chat.history refreshes a warm worker after an accepted document steer is s
         role: "user",
         content: caption,
         timestamp: Date.parse("2026-03-26T16:29:54.801Z"),
-        __aurotrone: { media },
+        __max: { media },
       },
     });
     const persisted = expectDefined(
@@ -216,22 +216,22 @@ test("chat.history refreshes a warm worker after an accepted document steer is s
     };
     const before = await page();
     expect(before).toMatchObject([
-      { __aurotrone: { id: persisted.messageId, externalId: "independent", media } },
+      { __max: { id: persisted.messageId, externalId: "independent", media } },
     ]);
     const { workers, workersCreated } = historyLane.pool.getSnapshot();
     expect(workers).toBe(1);
 
     await recorder.confirmSteerTargetRunIdForPersistence?.("active-run", identity);
     expect(recorder.getAdmissionReceipt()).toEqual(persisted.admission);
-    expect(recorder.getPersistedMessage?.()?.["__aurotrone"]).toMatchObject({ ...identity, media });
+    expect(recorder.getPersistedMessage?.()?.["__max"]).toMatchObject({ ...identity, media });
     const after = await page();
     expect(historyLane.pool.getSnapshot()).toMatchObject({ workers, workersCreated });
     expect(await fs.readFile(filePath, "utf8")).toBe(native);
     expect(after).toMatchObject([
-      { content: caption, __aurotrone: { id: "independent", externalId: "independent" } },
-      { content: caption, __aurotrone: { id: persisted.messageId, ...identity, media } },
+      { content: caption, __max: { id: "independent", externalId: "independent" } },
+      { content: caption, __max: { id: persisted.messageId, ...identity, media } },
     ]);
-    expect(after?.[0]?.["__aurotrone"]).not.toHaveProperty("media");
+    expect(after?.[0]?.["__max"]).not.toHaveProperty("media");
   });
 });
 
@@ -259,7 +259,7 @@ test("chat.history deduplicates a structured local Claude delivery with managed 
               { type: "text", text: "CLAUDE DELIVERY READY" },
               { type: "audio", url: managedAudioUrl, openUrl: managedAudioUrl },
             ],
-            aurotroneDelivery: { replyToId: "delivery-run-1" },
+            maxDelivery: { replyToId: "delivery-run-1" },
           },
         }),
       ],
@@ -275,7 +275,7 @@ test("chat.history deduplicates a structured local Claude delivery with managed 
       { type: "text", text: "CLAUDE DELIVERY READY" },
       { type: "audio", url: managedAudioUrl, openUrl: managedAudioUrl },
     ]);
-    expect(assistantMessages[0]?.["__aurotrone"]).toEqual(
+    expect(assistantMessages[0]?.["__max"]).toEqual(
       expect.objectContaining({
         importedFrom: "claude-cli",
         externalId: "assistant-delivery-ready",
@@ -330,7 +330,7 @@ test("chat.history pages the full local prefix and external-only claude-cli rows
     }
     const deliveredIdentities = new Set(
       messages.map((message) => {
-        const metadata = requireGatewayRecord(message["__aurotrone"], "history metadata");
+        const metadata = requireGatewayRecord(message["__max"], "history metadata");
         return typeof metadata.seq === "number"
           ? `seq:${metadata.seq}`
           : `id:${String(expectDefined(metadata.id, "history id"))}`;

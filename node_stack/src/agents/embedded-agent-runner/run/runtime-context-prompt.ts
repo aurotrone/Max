@@ -7,8 +7,8 @@ import {
   type UserMessage,
 } from "../../../llm/types.js";
 import {
-  isAurotroneSystemUpdateMessage,
-  AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
+  isMaxSystemUpdateMessage,
+  MAX_RUNTIME_CONTEXT_CUSTOM_TYPE,
   STEERING_RUNTIME_CONTEXT,
   SYSTEM_UPDATE_MESSAGE_CUSTOM_TYPE,
   RUNTIME_EVENT_USER_PROMPT,
@@ -27,7 +27,7 @@ export type RuntimeContextCustomMessage = {
   display: false;
   details:
     | {
-        source: "aurotrone-runtime-context";
+        source: "max-runtime-context";
         runtimeContextCarrier: true;
         beforeUserIdempotencyKey?: string;
         fragments?: RuntimeContextFragment[];
@@ -224,8 +224,8 @@ export function buildRuntimeContextCustomMessage(
   if (!trimmedRuntimeContext) {
     return undefined;
   }
-  return buildContextCustomMessage(trimmedRuntimeContext, AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE, {
-    source: "aurotrone-runtime-context",
+  return buildContextCustomMessage(trimmedRuntimeContext, MAX_RUNTIME_CONTEXT_CUSTOM_TYPE, {
+    source: "max-runtime-context",
     runtimeContextCarrier: true,
     ...(fragments?.length ? { fragments } : {}),
   });
@@ -260,7 +260,7 @@ const systemUpdateDetailsSchema = z.object({
 });
 
 export function projectSystemUpdateMessage(message: AgentMessage): AgentMessage | undefined {
-  if (message.role !== "custom" || !isAurotroneSystemUpdateMessage(message)) {
+  if (message.role !== "custom" || !isMaxSystemUpdateMessage(message)) {
     return undefined;
   }
   const details = systemUpdateDetailsSchema.safeParse(message.details);

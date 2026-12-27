@@ -1,6 +1,6 @@
 import { MatrixEvent } from "matrix-js-sdk/lib/matrix.js";
-import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import type { ChannelIngressMonitorLifecycle } from "aurotrone/plugin-sdk/channel-outbound";
+import { createChannelIngressQueueForTests } from "max/plugin-sdk/channel-ingress-test-runtime";
+import type { ChannelIngressMonitorLifecycle } from "max/plugin-sdk/channel-outbound";
 import { describe, expect, it, vi } from "vitest";
 import { installMatrixMonitorTestRuntime } from "../../test-runtime.js";
 import { matrixSyncResponse, useSyncStoreFixture } from "../client/sync-store.test-support.js";
@@ -35,7 +35,7 @@ const createEncryptedClient = () => {
 };
 
 describe("Matrix sync admission", () => {
-  const storage = useSyncStoreFixture("aurotrone-matrix-ingress-");
+  const storage = useSyncStoreFixture("max-matrix-ingress-");
   const createQueue = (now?: () => number) =>
     createChannelIngressQueueForTests<IngressPayload>({
       channelId: "matrix",

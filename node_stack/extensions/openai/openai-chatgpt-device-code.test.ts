@@ -1,5 +1,5 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resolveOpenAICodexAccessTokenExpiry } from "aurotrone/plugin-sdk/provider-auth";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resolveOpenAICodexAccessTokenExpiry } from "max/plugin-sdk/provider-auth";
 import { afterEach, expect, it, vi } from "vitest";
 import { cancelTrackedTextResponse } from "../test-support/streaming-error-response.js";
 import { loginOpenAICodexDeviceCode } from "./openai-chatgpt-device-code.js";
@@ -94,9 +94,9 @@ function expectPost(
   }
   expect(call[1]?.headers).toEqual({
     "Content-Type": contentType,
-    originator: "aurotrone",
+    originator: "max",
     version: "2026.3.22",
-    "User-Agent": "aurotrone/2026.3.22",
+    "User-Agent": "max/2026.3.22",
   });
 }
 
@@ -239,7 +239,7 @@ it.each(["", "auth.openai.com"])(
 
 it("requests a device code, polls for authorization, and exchanges OAuth tokens", async () => {
   vi.useFakeTimers();
-  vi.stubEnv("AUROTRONE_VERSION", "2026.3.22");
+  vi.stubEnv("MAX_VERSION", "2026.3.22");
   const access = accessToken({ "https://api.openai.com/profile": { email: "codex@example.com" } });
   const fetchMock = vi
     .fn<typeof fetch>()
@@ -458,7 +458,7 @@ it("names a certificate failure on the first request as a host network block", a
 
   const error = await startLogin(fetchMock).catch((caught: unknown) => caught);
   expect(error).toMatchObject({ reason: "host_network_blocked" });
-  expect((error as Error).message).not.toMatch(/brew|aurotrone /u);
+  expect((error as Error).message).not.toMatch(/brew|max /u);
 });
 
 it("reports a disabled device-code endpoint (HTTP 404) as unavailable", async () => {

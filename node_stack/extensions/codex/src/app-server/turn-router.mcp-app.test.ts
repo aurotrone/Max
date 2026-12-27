@@ -6,10 +6,10 @@ import {
   hasCodexAppServerSiblingRouteWork,
   type CodexAppServerServerRequest,
 } from "./turn-router.js";
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", () => ({
+vi.mock("max/plugin-sdk/agent-harness-runtime", () => ({
   embeddedAgentLog: { warn: vi.fn() },
 }));
-vi.mock("aurotrone/plugin-sdk/extension-shared", () => ({
+vi.mock("max/plugin-sdk/extension-shared", () => ({
   createDeferred: () => Promise.withResolvers(),
 }));
 vi.mock("./event-projector-diagnostics.js", () => ({

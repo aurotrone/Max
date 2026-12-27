@@ -1,14 +1,14 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { updateRunFixture } from "./update-run-fixture.test-support.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 function fixture(busyTimeoutMs?: number, trigger: "cli" | "api" = "cli") {
-  const options = { env: { AUROTRONE_STATE_DIR: dirs.make("update-diagnostics-") }, busyTimeoutMs };
+  const options = { env: { MAX_STATE_DIR: dirs.make("update-diagnostics-") }, busyTimeoutMs };
   return updateRunFixture(options, { trigger });
 }
 const recovery = { serviceRestartSafe: false, reason: "runtime-verification-failed" } as const;
@@ -153,7 +153,7 @@ it("keeps recovery observations atomic across a busy write without revising the 
       }),
       warn,
     );
-  const writer = new DatabaseSync(resolveAurotroneStateSqlitePath(options.env));
+  const writer = new DatabaseSync(resolveMaxStateSqlitePath(options.env));
   try {
     writer.exec("BEGIN IMMEDIATE");
     recordPending();

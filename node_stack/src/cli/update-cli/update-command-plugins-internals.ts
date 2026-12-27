@@ -1,10 +1,10 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import {
   ConfigReadOnlyError,
   NixModeConfigMutationError,
 } from "../../config/config-write-guard.js";
 import { ConfigMutationConflictError } from "../../config/mutation-conflict.js";
-import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { UpdateDoctorError } from "../../infra/update-doctor-result.js";
 import {
@@ -113,10 +113,10 @@ export function createPluginUpdateWarning(params: {
 }): PluginUpdateWarning {
   const command = formatCliCommand(
     params.kind === "load"
-      ? "aurotrone doctor --fix"
+      ? "max doctor --fix"
       : params.pluginId
-        ? `aurotrone plugins update ${params.pluginId}`
-        : "aurotrone update repair",
+        ? `max plugins update ${params.pluginId}`
+        : "max update repair",
     params.env,
   );
   const nextAction = `Run \`${command}\` to ${params.kind === "load" ? "check and repair the load problem" : "retry"}.`;
@@ -143,7 +143,7 @@ export function createOwedPluginStepWarning(
   return {
     reason: id,
     message: formatErrorMessage(error),
-    guidance: [formatCliCommand("aurotrone update repair")],
+    guidance: [formatCliCommand("max update repair")],
   };
 }
 
@@ -229,7 +229,7 @@ export function buildInvalidConfigPostCoreUpdateResult(snapshot: ConfigFileSnaps
   const failure = createUpdateConfigFailure(snapshot);
   const guidance = [
     ...(failure.nextAction ? [failure.nextAction] : []),
-    "Once the config loads successfully, rerun `aurotrone update repair`.",
+    "Once the config loads successfully, rerun `max update repair`.",
   ];
   const message = `Plugin post-update convergence skipped; refusing to restart the gateway with an unverified plugin set.\n${failure.message}`;
   return {

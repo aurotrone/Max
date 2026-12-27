@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { buildConversationIdentity } from "../config/sessions/conversation-identity.js";
 import { registerConversationAddresses } from "../config/sessions/conversation-registry.js";
@@ -7,7 +7,7 @@ import { memorySessionActorOwners } from "../config/sessions/session-actor-memor
 import { runWithSessionActorStorage } from "../config/sessions/session-actor-storage-binding.js";
 import { readSessionActorStorageResult } from "../config/sessions/session-actor-storage-result.js";
 import type { SessionMetadataOperations } from "../config/sessions/session-manager-write-contract.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { readSessionHistorySnapshotAsync } from "./session-history-state.js";
 import { readSessionPreviewItemsFromTranscriptAsync } from "./session-transcript-preview.js";
 import {
@@ -34,14 +34,14 @@ const memoryIO = await vi.hoisted(
 vi.mock("node:sqlite", memoryIO.sqlite("Gateway memory history opened SQLite"));
 vi.mock("node:worker_threads", memoryIO.worker("Gateway memory history allocated a worker"));
 
-const env = { AUROTRONE_STATE_DIR: "/synthetic/gateway-memory-history" };
+const env = { MAX_STATE_DIR: "/synthetic/gateway-memory-history" };
 const authority: SessionActorAuthority = { assertCurrent() {}, authorize() {} };
 const lifetime = { assertCurrent() {}, assertReadable() {} };
 afterEach(() => memorySessionActorOwners.reset());
 
 const messageIds = (messages: readonly unknown[]) =>
   messages.map((message) =>
-    isRecord(message) && isRecord(message["__aurotrone"]) ? message["__aurotrone"].id : undefined,
+    isRecord(message) && isRecord(message["__max"]) ? message["__max"].id : undefined,
   );
 
 async function readIds(result: Promise<readonly unknown[] | { messages: readonly unknown[] }>) {
@@ -70,7 +70,7 @@ function event(id: string, parentId: string | null, message: Record<string, unkn
 }
 
 async function fixture(sessionId = "one", agentId = "main", announce = false) {
-  const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId, env });
+  const storePath = resolveIncognitoMaxAgentSqlitePath({ agentId, env });
   const owner = memorySessionActorOwners.get({ agentId, path: storePath });
   const sessionKey = `agent:${agentId}:dashboard:incognito-${sessionId}`;
   const actor = await owner.acquire({ database: owner.identity, sessionKey }, lifetime);
@@ -187,7 +187,7 @@ it("serves queued writes through pages, exact reads, accounting, summaries, and 
       source: ["user", "answer", "next"],
       page: ["answer"],
       older: ["user", "answer"],
-      exact: { found: true, message: { __aurotrone: { id: "next" } } },
+      exact: { found: true, message: { __max: { id: "next" } } },
       matching: ["next"],
       accounting: { byteSize: expect.any(Number), usage: { promptTokens: 20, outputTokens: 3 } },
     });
@@ -306,7 +306,7 @@ it("hides out-of-page coordination errors and reveals output after an in-process
     content: [],
     stopReason: "error",
     errorMessage: "Internal failure",
-    __aurotrone: { runId: "coordination" },
+    __max: { runId: "coordination" },
   });
   await run(async () => {
     const hidden = await readById(scope, "coordination-error", {
@@ -318,12 +318,12 @@ it("hides out-of-page coordination errors and reveals output after an in-process
     await appendMessage("human-steer", "coordination-error", {
       role: "user",
       content: "Show me the result",
-      __aurotrone: { steerTargetRunId: "coordination" },
+      __max: { steerTargetRunId: "coordination" },
     });
     await appendMessage("visible-result", "human-steer", {
       role: "assistant",
       content: "Visible result",
-      __aurotrone: { runId: "coordination" },
+      __max: { runId: "coordination" },
     });
     const after = await readSessionHistorySnapshotAsync({ target: scope, limit: 1 });
     expect(messageIds(after.history.messages)).toEqual(["visible-result"]);
@@ -400,7 +400,7 @@ it("reads unbound Gateway transcript state after an in-process append without cr
     ...target.scope,
     agentId: "absent",
     sessionKey: "agent:absent:dashboard:incognito-missing",
-    storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "absent", env }),
+    storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: "absent", env }),
   };
   expect(await readCount(missing)).toBe(0);
   const emptyTitles = await readSessionTitleFieldsFromTranscriptAsync(missing);

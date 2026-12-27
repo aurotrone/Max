@@ -1,9 +1,9 @@
 import { withBundledPluginEnablementCompat } from "./bundled-compat.js";
 import { getGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-state.js";
-import { discoverAurotronePlugins, type PluginDiscoveryResult } from "./discovery.js";
+import { discoverMaxPlugins, type PluginDiscoveryResult } from "./discovery.js";
 import {
   acquirePluginRegistryWithInternalOverrides,
-  loadAurotronePluginsWithInternalOverrides,
+  loadMaxPluginsWithInternalOverrides,
 } from "./loader-runtime-load.js";
 import type { PluginLoadOptions } from "./loader.js";
 import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
@@ -44,7 +44,7 @@ type BundledCapabilityRuntimeParams = Pick<
 
 export function loadBundledCapabilityRuntimeRegistry(params: BundledCapabilityRuntimeParams) {
   const { options, overrides } = prepareBundledCapabilityRuntime(params);
-  return loadAurotronePluginsWithInternalOverrides(options, overrides);
+  return loadMaxPluginsWithInternalOverrides(options, overrides);
 }
 
 export function acquireBundledCapabilityRuntimeRegistry(params: BundledCapabilityRuntimeParams) {
@@ -54,7 +54,7 @@ export function acquireBundledCapabilityRuntimeRegistry(params: BundledCapabilit
 
 function prepareBundledCapabilityRuntime(params: BundledCapabilityRuntimeParams): {
   options: PluginLoadOptions & { cache: false; activate: false };
-  overrides: Parameters<typeof loadAurotronePluginsWithInternalOverrides>[1];
+  overrides: Parameters<typeof loadMaxPluginsWithInternalOverrides>[1];
 } {
   const { pluginIds: requestedPluginIds, ...loadOptions } = params;
   const env = params.env ?? process.env;
@@ -74,7 +74,7 @@ function prepareBundledCapabilityRuntime(params: BundledCapabilityRuntimeParams)
   const discovery = preparedRegistry
     ? undefined
     : (params.discovery ??
-      discoverAurotronePlugins({
+      discoverMaxPlugins({
         env,
         workspaceDir: params.workspaceDir,
         installRecords: params.installRecords,

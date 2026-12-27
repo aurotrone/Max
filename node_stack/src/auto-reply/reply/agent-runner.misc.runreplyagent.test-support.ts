@@ -39,7 +39,7 @@ export function sessionState(sessionKey: string, sessionEntry: SessionEntry) {
 export async function storedSession(
   overrides: Partial<SessionEntry> = {},
   sessionKey = "main",
-  tmp = tempDirs.make("aurotrone-reply-"),
+  tmp = tempDirs.make("max-reply-"),
 ) {
   const storePath = path.join(tmp, "sessions.json");
   const sessionEntry = sessionFixture(overrides);
@@ -144,11 +144,11 @@ vi.mock("../../agents/thinking-runtime.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../agents/thinking-runtime.js")>();
   return {
     ...actual,
-    resolveCandidateAgentRuntime: () => "aurotrone",
+    resolveCandidateAgentRuntime: () => "max",
     resolveCandidateThinkingLevel: (
       params: Parameters<typeof actual.resolveCandidateThinkingLevel>[0],
     ) => params.level,
-    resolveEffectiveAgentRuntime: () => "aurotrone",
+    resolveEffectiveAgentRuntime: () => "max",
   };
 });
 
@@ -209,7 +209,7 @@ vi.mock("../../utils/provider-utils.js", () => ({
 
 const loadCronStoreMock = vi.fn();
 vi.mock("../../cron/store.js", () => {
-  const resolveCronPath = (storePath?: string) => storePath ?? "/tmp/aurotrone-cron-store.json";
+  const resolveCronPath = (storePath?: string) => storePath ?? "/tmp/max-cron-store.json";
   return {
     loadCronJobsStore: (...args: unknown[]) => loadCronStoreMock(...args),
     loadCronStore: (...args: unknown[]) => loadCronStoreMock(...args),
@@ -254,7 +254,7 @@ type RunWithModelFallbackParams = TestModelFallbackRunnerParams & {
 };
 
 function setupAgentRunnerMocks(): void {
-  rootDir = tempDirs.make("aurotrone-run-reply-agent-");
+  rootDir = tempDirs.make("max-run-reply-agent-");
   vi.useRealTimers();
   registerCliBackendsForTest();
   clearRuntimeConfigSnapshot();

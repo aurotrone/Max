@@ -1,6 +1,6 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
   readSessionColdChunks,
   readVerifiedSessionColdChunk,
@@ -13,7 +13,7 @@ import { readInheritedThrough } from "./transcript-header.js";
 import { projectTranscriptNavigationFields } from "./transcript-navigation-fields.js";
 
 export function createSessionColdPayloadReader(
-  database: Pick<AurotroneAgentDatabase, "db" | "path">,
+  database: Pick<MaxAgentDatabase, "db" | "path">,
   sessionId: string,
 ) {
   const archive = readSessionColdTranscript(database.db, sessionId);
@@ -58,7 +58,7 @@ export function createSessionColdPayloadReader(
 }
 
 export function readSessionColdForkPrefix(
-  database: Pick<AurotroneAgentDatabase, "db" | "path">,
+  database: Pick<MaxAgentDatabase, "db" | "path">,
   { sessionId, messageId }: InheritedTranscriptMessage,
 ) {
   const archive = readSessionColdTranscript(database.db, sessionId);

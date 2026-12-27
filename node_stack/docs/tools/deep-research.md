@@ -41,8 +41,8 @@ Practical prompts:
 
 - **Web comparison:** _"Run deep research comparing the 2026 river restoration
   totals across state and federal reports, and call out any conflicting numbers."_
-- **Domain-scoped check:** _"Use deep research to summarize Aurotrone's latest
-  release notes, restricting sources to `docs.aurotrone.ai` and `github.com`."_
+- **Domain-scoped check:** _"Use deep research to summarize Max's latest
+  release notes, restricting sources to `docs.max.ai` and `github.com`."_
 - **Local document synthesis:** _"Run deep research over these three vendor
   proposals I'm pasting below and highlight unresolved pricing gaps."_ (When you
   supply documents, public web search stays off unless you ask to mix in web
@@ -252,4 +252,4 @@ Deterministic tests cover the controller, evidence ledger, registered provider
 transport, recovery, and cancellation. They do not establish live provider
 access, cancellation latency, billing, retention compliance, or research quality.
 No native-service or OAuth live qualification is implied. See
-[Research adapters](https://github.com/aurotrone/aurotrone/blob/main/contributing/plugins/research-adapters.md) for the versioned provider contract.
+[Research adapters](https://github.com/max/Max/blob/main/contributing/plugins/research-adapters.md) for the versioned provider contract.

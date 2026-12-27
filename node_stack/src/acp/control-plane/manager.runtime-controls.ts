@@ -3,9 +3,9 @@ import type {
   AcpRuntimeCapabilities,
   AcpRuntimeHandle,
   AcpRuntimeStatus,
-} from "@aurotrone/acp-core/runtime/types";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/acp-core/runtime/types";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   AcpRuntimeError,
   formatAcpErrorChain,

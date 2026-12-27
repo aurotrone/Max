@@ -1,6 +1,6 @@
 import { realpathSync } from "node:fs";
 import { resolveRuntimeContextWindow } from "../agents/defaults.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { NODE_WORKER_INFERENCE_SETUP_ERROR } from "../infra/node-runner-inventory.js";
 import type { WorkerLaunchDescriptor } from "../worker/launch-descriptor.js";
 import type { NativeInferenceStartup } from "../worker/native-inference-startup.js";
@@ -16,7 +16,7 @@ export type NodeWorkerNativeInferenceSnapshot = {
 };
 
 export async function snapshotNodeWorkerNativeInference(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
   platform: NodeJS.Platform = process.platform,
 ): Promise<NodeWorkerNativeInferenceSnapshot | undefined> {
@@ -98,7 +98,7 @@ export function resolveNodeWorkerNativeInferenceWorkspace(
   if (!snapshot.models.has(ref)) {
     throw new Error(
       `Worker-local inference model ${ref} is unavailable on this node. Configure it under ` +
-        "models.providers with a usable credential in the node aurotrone.json, then restart " +
+        "models.providers with a usable credential in the node max.json, then restart " +
         "the node host.",
     );
   }

@@ -4,9 +4,9 @@ import net from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { CreateSandboxBackendParams, SandboxBackendHandle } from "aurotrone/plugin-sdk/sandbox";
-import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import type { CreateSandboxBackendParams, SandboxBackendHandle } from "max/plugin-sdk/sandbox";
+import { createSandboxTestContext } from "max/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import {
   buildOpenShellPolicyYaml,
@@ -27,13 +27,13 @@ import {
   createOpenShellRuntimeEntryFixture,
 } from "./openshell.test-support.js";
 
-const AUROTRONE_OPENSHELL_E2E = process.env.AUROTRONE_E2E_OPENSHELL === "1";
-const AUROTRONE_OPENSHELL_E2E_TIMEOUT_MS = 12 * 60_000;
-const AUROTRONE_OPENSHELL_COMMAND =
-  process.env.AUROTRONE_E2E_OPENSHELL_COMMAND?.trim() || "openshell";
-const AUROTRONE_OPENSHELL_CONFIG_HOME =
-  process.env.AUROTRONE_E2E_OPENSHELL_CONFIG_HOME?.trim() || null;
-const AUROTRONE_OPENSHELL_HOST_IP = process.env.AUROTRONE_E2E_OPENSHELL_HOST_IP;
+const MAX_OPENSHELL_E2E = process.env.MAX_E2E_OPENSHELL === "1";
+const MAX_OPENSHELL_E2E_TIMEOUT_MS = 12 * 60_000;
+const MAX_OPENSHELL_COMMAND =
+  process.env.MAX_E2E_OPENSHELL_COMMAND?.trim() || "openshell";
+const MAX_OPENSHELL_CONFIG_HOME =
+  process.env.MAX_E2E_OPENSHELL_CONFIG_HOME?.trim() || null;
+const MAX_OPENSHELL_HOST_IP = process.env.MAX_E2E_OPENSHELL_HOST_IP;
 
 const CUSTOM_IMAGE_DOCKERFILE = `FROM python:3.13-slim
 
@@ -45,7 +45,7 @@ RUN groupadd -g 1000660000 sandbox && \\
     useradd -m -u 1000660000 -g sandbox sandbox && \\
     install -d -o sandbox -g sandbox /sandbox
 
-RUN echo "aurotrone-openshell-e2e" > /opt/openshell-e2e-marker.txt
+RUN echo "max-openshell-e2e" > /opt/openshell-e2e-marker.txt
 
 USER sandbox
 WORKDIR /sandbox
@@ -211,7 +211,7 @@ HTTPServer(("0.0.0.0", 8000), Handler).serve_forever()
       "--detach",
       "--rm",
       "--label",
-      `aurotrone.ai/openshell-e2e-gateway=${gatewayName}`,
+      `max.ai/openshell-e2e-gateway=${gatewayName}`,
       "-e",
       `RESPONSE_BODY=${responseBody}`,
       "-p",
@@ -271,24 +271,24 @@ it.each<[string, string, string | null]>([
 });
 
 it
-  .runIf(process.platform !== "win32" && AUROTRONE_OPENSHELL_E2E)
+  .runIf(process.platform !== "win32" && MAX_OPENSHELL_E2E)
   .each(["mirror", "remote"] as const)(
   "runs remote and mirrored sandboxes in a non-default OpenShell workspace with %s stress",
-  { timeout: AUROTRONE_OPENSHELL_E2E_TIMEOUT_MS },
+  { timeout: MAX_OPENSHELL_E2E_TIMEOUT_MS },
   async (stressMode) => {
     if (!(await commandSucceeds("docker", ["version"]))) {
       throw new Error("OpenShell E2E requires a working Docker daemon");
     }
-    if (!(await commandSucceeds(AUROTRONE_OPENSHELL_COMMAND, ["--help"]))) {
-      throw new Error(`OpenShell CLI is unavailable: ${AUROTRONE_OPENSHELL_COMMAND}`);
+    if (!(await commandSucceeds(MAX_OPENSHELL_COMMAND, ["--help"]))) {
+      throw new Error(`OpenShell CLI is unavailable: ${MAX_OPENSHELL_COMMAND}`);
     }
-    if (!AUROTRONE_OPENSHELL_CONFIG_HOME) {
+    if (!MAX_OPENSHELL_CONFIG_HOME) {
       throw new Error(
-        "OpenShell E2E requires AUROTRONE_E2E_OPENSHELL_CONFIG_HOME because tests isolate HOME and XDG_CONFIG_HOME",
+        "OpenShell E2E requires MAX_E2E_OPENSHELL_CONFIG_HOME because tests isolate HOME and XDG_CONFIG_HOME",
       );
     }
-    const openshellConfigHome = AUROTRONE_OPENSHELL_CONFIG_HOME;
-    const gatewayName = await activeOpenShellGateway(AUROTRONE_OPENSHELL_COMMAND, {
+    const openshellConfigHome = MAX_OPENSHELL_CONFIG_HOME;
+    const gatewayName = await activeOpenShellGateway(MAX_OPENSHELL_COMMAND, {
       ...process.env,
       XDG_CONFIG_HOME: openshellConfigHome,
     });
@@ -309,7 +309,7 @@ it
     const scopeSuffix = `${process.pid}-${Date.now()}`;
     const scopeKey = `session:openshell-e2e-deny:${scopeSuffix}`;
     const testRunId = `${process.pid.toString(36)}${Date.now().toString(36)}`;
-    const imageTag = `aurotrone-openshell-e2e:${testRunId}`;
+    const imageTag = `max-openshell-e2e:${testRunId}`;
     const openShellWorkspace = `oc-w-${testRunId.slice(-14)}`;
     let hostPolicyServer: Awaited<ReturnType<typeof startHostPolicyServer>> | undefined;
     let mirrorSocketServer: net.Server | undefined;
@@ -329,7 +329,7 @@ it
     };
 
     const pluginConfig = resolveOpenShellPluginConfig({
-      command: AUROTRONE_OPENSHELL_COMMAND,
+      command: MAX_OPENSHELL_COMMAND,
       gateway: gatewayName,
       workspace: openShellWorkspace,
       from: imageTag,
@@ -381,8 +381,8 @@ it
       for (const key of ["HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"]) {
         vi.stubEnv(key, env[key]);
       }
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(rootDir, "aurotrone.json"));
-      vi.stubEnv("AUROTRONE_INTERNAL_WORKER_TMPDIR", path.join(rootDir, "mirror-tmp"));
+      vi.stubEnv("MAX_CONFIG_PATH", path.join(rootDir, "max.json"));
+      vi.stubEnv("MAX_INTERNAL_WORKER_TMPDIR", path.join(rootDir, "mirror-tmp"));
       hostPolicyServer = await startHostPolicyServer(gatewayName);
       for (const directory of [
         workspaceDir,
@@ -404,7 +404,7 @@ it
         { recursive: true },
       );
       await runCommand({
-        command: AUROTRONE_OPENSHELL_COMMAND,
+        command: MAX_OPENSHELL_COMMAND,
         args: ["workspace", "create", "--name", openShellWorkspace],
         env,
         timeoutMs: 30_000,
@@ -461,7 +461,7 @@ it
           buildOpenShellPolicyYaml({
             port: policyPort,
             binaryPath,
-            hostIp: AUROTRONE_OPENSHELL_HOST_IP,
+            hostIp: MAX_OPENSHELL_HOST_IP,
           }),
           "utf8",
         );
@@ -476,7 +476,7 @@ it
       expect(execResult.code).toBe(0);
       const stdout = execResult.stdout.trim();
       expect(stdout).toContain("/sandbox");
-      expect(stdout).toContain("aurotrone-openshell-e2e");
+      expect(stdout).toContain("max-openshell-e2e");
       expect(stdout).toContain("seed-from-local");
 
       const manager = createOpenShellSandboxBackendManager({ pluginConfig });
@@ -502,7 +502,7 @@ it
       );
 
       const verifyResult = await runCommand({
-        command: AUROTRONE_OPENSHELL_COMMAND,
+        command: MAX_OPENSHELL_COMMAND,
         args: ["--workspace", openShellWorkspace, "sandbox", "ssh-config", backend.runtimeId],
         env,
         timeoutMs: 60_000,
@@ -660,7 +660,7 @@ it
         await expect(fs.stat(sshConfigPath!)).rejects.toMatchObject({ code: "ENOENT" });
         await expectExec(
           candidate,
-          "test -z \"$(find /tmp -maxdepth 1 -name 'aurotrone-sandbox-exec-*' -print)\" && printf recovered",
+          "test -z \"$(find /tmp -maxdepth 1 -name 'max-sandbox-exec-*' -print)\" && printf recovered",
           "recovered",
         );
       }
@@ -678,7 +678,7 @@ it
         async () => {
           if (workspaceCreated) {
             await cleanupOpenShellWorkspace({
-              command: AUROTRONE_OPENSHELL_COMMAND,
+              command: MAX_OPENSHELL_COMMAND,
               env,
               workspace: openShellWorkspace,
               sandboxNames: [backend, mirrorBackend, overlapBackend, allowBackend].map(

@@ -3,20 +3,20 @@ import path from "node:path";
 import {
   createRuntimeEnv,
   createTestWizardPrompter,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   acquireTestPortBlock,
   jsonResponse,
   requestUrl,
   withStateDirEnv,
-} from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { resolveAuthProfileOrder } from "../../agents/auth-profiles/order.js";
 import { loadPersistedAuthProfileStore } from "../../agents/auth-profiles/persisted.js";
 import { upsertAuthProfileAsync } from "../../agents/auth-profiles/profiles.js";
 import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "../../agents/auth-profiles/store-runtime.js";
 import { writeFixtureJson } from "../../cli/cli-fixtures.test-support.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { unstubGlobalsAndEnvs } from "../../test-utils/mock-cleanup.js";
 import { createTestModelDefinition } from "../test-runtime-config-helpers.js";
 import { runModelsAuthLoginFlowCore } from "./auth.js";
@@ -58,8 +58,8 @@ it("removes copied xAI thinking fields from disk through runModelsAuthLoginFlowC
   const gatewayPort = await acquireTestPortBlock({ offsets: [0] });
   onTestFinished(() => gatewayPort.release());
   await withStateDirEnv("xai-login-config-", async ({ stateDir }) => {
-    const configPath = path.join(stateDir, "aurotrone.json");
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    const configPath = path.join(stateDir, "max.json");
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     const model = createTestModelDefinition("grok-4.6", {
       name: "Grok fixture",
       reasoning: true,
@@ -142,8 +142,8 @@ it.each(["xai", "x-ai"])(
     const gatewayPort = await acquireTestPortBlock({ offsets: [0] });
     onTestFinished(() => gatewayPort.release());
     await withStateDirEnv("xai-login-order-", async ({ stateDir }) => {
-      const configPath = path.join(stateDir, "aurotrone.json");
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+      const configPath = path.join(stateDir, "max.json");
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
       await writeFixtureJson(configPath, {
         gateway: { mode: "local", port: gatewayPort.port },
         plugins: { allow: ["xai"] },
@@ -173,7 +173,7 @@ it.each(["xai", "x-ai"])(
       const profileId = result.profiles[0]?.profileId ?? "";
       const agentDir = path.join(stateDir, "agents", "main", "agent");
       expect(loadPersistedAuthProfileStore(agentDir)?.order).toBeUndefined();
-      const saved: AurotroneConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
+      const saved: MaxConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
       expect(saved.auth).toEqual({
         profiles: {
           "xai:manual": { provider: keyProvider, mode: "api_key" },
@@ -198,8 +198,8 @@ it.each([
     const gatewayPort = await acquireTestPortBlock({ offsets: [0] });
     onTestFinished(() => gatewayPort.release());
     await withStateDirEnv("xai-relogin-name-", async ({ stateDir }) => {
-      const configPath = path.join(stateDir, "aurotrone.json");
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+      const configPath = path.join(stateDir, "max.json");
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
       await writeFixtureJson(configPath, {
         gateway: { mode: "local", port: gatewayPort.port },
         plugins: { allow: ["xai"] },

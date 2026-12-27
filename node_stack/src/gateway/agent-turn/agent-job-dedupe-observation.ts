@@ -1,6 +1,6 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { buildAgentRunTerminalOutcome } from "../../agents/agent-run-terminal-outcome.js";
 import { normalizeAgentRunTerminalReplySnapshot } from "../../agents/agent-run-terminal-reply.js";
 import { formatErrorMessageForDisplay } from "../../infra/error-diagnostics.js";

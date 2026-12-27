@@ -16,11 +16,11 @@ import {
   recordUpdateRunStep,
 } from "../../infra/update-run-ledger.js";
 import { loadUpdateRecovery } from "../../infra/update-run-recovery.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
 import { verifyUpdatedGateway } from "./update-command-verification.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
@@ -85,14 +85,14 @@ function operatorRestart() {
   };
 }
 function gitResult(buildId: string | undefined) {
-  return resultFixture("/tmp/aurotrone-configured-ui-update", {
+  return resultFixture("/tmp/max-configured-ui-update", {
     mode: "git",
     after: { version: "2026.9.1", buildId },
   });
 }
 async function serviceHistory(prefix: string, root?: string) {
   const home = tempDirs.make(prefix);
-  const env = { HOME: home, AUROTRONE_STATE_DIR: home };
+  const env = { HOME: home, MAX_STATE_DIR: home };
   const { runId } = createUpdateRun({ trigger: "cli" }, { env });
   const ledger = await vi.importActual<typeof import("../../infra/update-run-ledger.js")>(
     "../../infra/update-run-ledger.js",
@@ -126,7 +126,7 @@ describe("maybeRestartService", () => {
       portUsage: {
         port: 18789,
         status: "busy",
-        listeners: [{ pid: 8000, commandLine: "aurotrone-gateway" }],
+        listeners: [{ pid: 8000, commandLine: "max-gateway" }],
         hints: [],
       },
       healthy: true,
@@ -183,7 +183,7 @@ describe("maybeRestartService", () => {
     "accepts readiness only for the original live executor and healthy service: %s",
     async (change) => {
       const home = tempDirs.make("readiness-live-executor-");
-      const options = { env: { HOME: home, AUROTRONE_STATE_DIR: home } };
+      const options = { env: { HOME: home, MAX_STATE_DIR: home } };
       const admitted = createUpdateRun({ trigger: "cli" }, options);
       let current = true;
       const fence = {
@@ -265,9 +265,9 @@ describe("maybeRestartService", () => {
         result: updateResult,
         serviceEnv: {
           ...options.env,
-          ...(pluginOnly ? { AUROTRONE_PROFILE: "service-profile" } : {}),
+          ...(pluginOnly ? { MAX_PROFILE: "service-profile" } : {}),
           ...(change === "initial-plugin-unavailable"
-            ? { AUROTRONE_CONTAINER_HINT: "service-box" }
+            ? { MAX_CONTAINER_HINT: "service-box" }
             : {}),
         },
         gatewayPort: 18789,
@@ -366,8 +366,8 @@ describe("maybeRestartService", () => {
         if (pluginOnly) {
           const retry =
             change === "initial-plugin-unavailable"
-              ? "aurotrone --container service-box doctor --fix"
-              : "aurotrone --profile service-profile doctor --fix";
+              ? "max --container service-box doctor --fix"
+              : "max --profile service-profile doctor --fix";
           expect(result.pluginWarnings).toEqual([
             expect.objectContaining({
               pluginId: "fixture",
@@ -385,7 +385,7 @@ describe("maybeRestartService", () => {
 
   it("refuses a supplied legacy readiness context before any probe or acknowledgement", async () => {
     const home = tempDirs.make("readiness-retained-refusal-");
-    const options = { env: { HOME: home, AUROTRONE_STATE_DIR: home } };
+    const options = { env: { HOME: home, MAX_STATE_DIR: home } };
     const admitted = createUpdateRun({ trigger: "cli" }, options);
     const runtime = {
       root: home,
@@ -447,7 +447,7 @@ describe("maybeRestartService", () => {
     );
     const install = {
       name: "managed-service-install",
-      command: "aurotrone gateway install --force --port 18789 --json",
+      command: "max gateway install --force --port 18789 --json",
       cwd: "/fixture/root",
       durationMs: 24_000,
       exitCode: 0,
@@ -475,7 +475,7 @@ describe("maybeRestartService", () => {
   ])(
     "keeps a Windows two-prefix reconciliation available ($outcome, $profile)",
     async ({ outcome, profile }, { onTestFinished }) => {
-      vi.stubEnv("AUROTRONE_PROFILE", "caller");
+      vi.stubEnv("MAX_PROFILE", "caller");
       onTestFinished(() => {
         vi.unstubAllEnvs();
       });
@@ -487,7 +487,7 @@ describe("maybeRestartService", () => {
         await fs.mkdir(path.join(root, "dist"), { recursive: true });
         await fs.writeFile(
           path.join(root, "package.json"),
-          JSON.stringify({ name: "aurotrone", version: gateway.version }),
+          JSON.stringify({ name: "max", version: gateway.version }),
         );
         await fs.writeFile(path.join(root, "dist/index.js"), "export {};\n");
       }
@@ -542,7 +542,7 @@ describe("maybeRestartService", () => {
         opts: { json: true },
         refreshServiceEnv: true,
         definitionRecovery: {},
-        serviceEnv: { HOME: home, AUROTRONE_PROFILE: profile },
+        serviceEnv: { HOME: home, MAX_PROFILE: profile },
         requireRunningServiceAfterRestart: true,
         serviceUpdateVerdict: {
           kind: "owned",
@@ -572,7 +572,7 @@ describe("maybeRestartService", () => {
         if (outcome !== "definition unchanged") {
           expect(result.steps[0]?.advisory?.message).toContain(outcome);
         }
-        const cli = profile === "default" ? "aurotrone" : "aurotrone --profile work";
+        const cli = profile === "default" ? "max" : "max --profile work";
         expect(result.steps).toEqual([
           expect.objectContaining({
             command: `${cli} gateway install --force`,
@@ -598,7 +598,7 @@ describe("maybeRestartService", () => {
       const home = tempDirs.make("stopped-service-guidance-");
       vi.stubEnv("HOME", home);
       mockSystemAccountHome();
-      const stateDir = path.join(home, profile === "default" ? ".aurotrone" : ".aurotrone-work");
+      const stateDir = path.join(home, profile === "default" ? ".max" : ".max-work");
       const result = resultFixture(undefined);
       expect(
         prepareUpdateServiceResult({
@@ -614,9 +614,9 @@ describe("maybeRestartService", () => {
             running: false,
             serviceEnv: {
               HOME: home,
-              AUROTRONE_PROFILE: profile,
-              AUROTRONE_STATE_DIR: stateDir,
-              AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+              MAX_PROFILE: profile,
+              MAX_STATE_DIR: stateDir,
+              MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
             },
             servicePort: 19989,
             serviceUpdateVerdict: {
@@ -629,7 +629,7 @@ describe("maybeRestartService", () => {
           },
         }),
       ).toBe(false);
-      const cli = profile === "default" ? "aurotrone" : "aurotrone --profile work";
+      const cli = profile === "default" ? "max" : "max --profile work";
       expect(result.steps).toEqual([
         expect.objectContaining({
           command: `${cli} gateway install --force --port 19989`,
@@ -745,13 +745,13 @@ describe("maybeRestartService", () => {
       const runtime = {
         status: "stopped",
         systemd: {
-          unit: "aurotrone-gateway.service",
+          unit: "max-gateway.service",
           ...(scenario === "unmasked"
             ? {}
             : {
                 startRefusal: {
                   reason: "masked" as const,
-                  message: "Run `systemctl --user unmask aurotrone-gateway.service`, then retry.",
+                  message: "Run `systemctl --user unmask max-gateway.service`, then retry.",
                 },
               }),
         },
@@ -761,7 +761,7 @@ describe("maybeRestartService", () => {
       onTestFinished(() => serviceSpy.mockRestore());
       if (!scenario.endsWith("health observation")) {
         mocks.runUpdatedInstallGatewayCommand.mockRejectedValueOnce(
-          new Error("systemctl restart failed: Unit aurotrone-gateway.service is masked."),
+          new Error("systemctl restart failed: Unit max-gateway.service is masked."),
         );
       } else {
         mocks.waitForGatewayHealthyRestart.mockResolvedValueOnce({
@@ -809,7 +809,7 @@ describe("maybeRestartService", () => {
           expect.objectContaining({
             exitCode: 0,
             advisory: expect.objectContaining({
-              message: expect.stringMatching(/SERVICE-DEFINITION.*unmask.*aurotrone gateway start/),
+              message: expect.stringMatching(/SERVICE-DEFINITION.*unmask.*max gateway start/),
             }),
           }),
         );
@@ -847,14 +847,14 @@ describe("maybeRestartService", () => {
     "stages the release launcher without restarting when --no-restart leaves the service on the %s",
     async (serviceStarts, { onTestFinished }) => {
       const home = await fs.realpath(tempDirs.make("update-git-no-restart-"));
-      const prefix = path.join(home, ".aurotrone", "git-install");
+      const prefix = path.join(home, ".max", "git-install");
       const { releaseRoot } = await createGitReleaseDirs(prefix);
       const checkout = path.join(home, "checkout");
       for (const root of [releaseRoot, checkout]) {
         await fs.mkdir(path.join(root, "dist"), { recursive: true });
         await fs.writeFile(
           path.join(root, "package.json"),
-          JSON.stringify({ name: "aurotrone", version: gateway.version }),
+          JSON.stringify({ name: "max", version: gateway.version }),
         );
         await fs.writeFile(path.join(root, "dist", "index.js"), "export {};\n");
       }
@@ -863,20 +863,20 @@ describe("maybeRestartService", () => {
         await fs.rm(gitReleaseSlot(prefix));
         await fs.symlink(checkout, gitReleaseSlot(prefix));
         await fs.writeFile(
-          path.join(checkout, "aurotrone.mjs"),
-          gitReleaseForwardingEntry(path.join(prefix, "aurotrone-launcher.mjs")),
+          path.join(checkout, "max.mjs"),
+          gitReleaseForwardingEntry(path.join(prefix, "max-launcher.mjs")),
         );
       }
       const entry =
         serviceStarts === "launcher"
-          ? path.join(prefix, "aurotrone-launcher.mjs")
+          ? path.join(prefix, "max-launcher.mjs")
           : path.join(checkout, "dist", "index.js");
       const managedService = createMockGatewayService({
         isLoaded: async () => true,
         readRuntime: async () => ({ status: "stopped", systemd: { managerUid: 1001 } }),
         readCommand: async () => ({
           programArguments: ["/usr/bin/node", entry, "gateway"],
-          environment: { AUROTRONE_SERVICE_MARKER: "aurotrone", AUROTRONE_SERVICE_KIND: "gateway" },
+          environment: { MAX_SERVICE_MARKER: "max", MAX_SERVICE_KIND: "gateway" },
         }),
         ...(serviceStarts === "stage-failed"
           ? {
@@ -909,7 +909,7 @@ describe("maybeRestartService", () => {
         expect(managedService.stage).toHaveBeenCalledWith(
           expect.objectContaining({
             programArguments: expect.arrayContaining([
-              path.join(prefix, "aurotrone-launcher.mjs"),
+              path.join(prefix, "max-launcher.mjs"),
               "gateway",
               "--port",
               "18789",

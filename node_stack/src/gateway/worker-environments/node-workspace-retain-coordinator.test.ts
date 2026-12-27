@@ -31,8 +31,8 @@ const node = createNodeWorkerBundleTestNode({
   },
 });
 
-function receipt(bundleHash: string, aurotroneVersion = "2026.8.9") {
-  return { bundleHash, aurotroneVersion, protocolFeatures: [], installKind: "bundle" };
+function receipt(bundleHash: string, maxVersion = "2026.8.9") {
+  return { bundleHash, maxVersion, protocolFeatures: [], installKind: "bundle" };
 }
 
 const previousHash = "b".repeat(64);

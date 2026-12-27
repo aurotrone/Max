@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { DeferredHookWake } from "../../cron/wake-contract.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { resetGatewayWorkAdmission } from "../../process/gateway-work-admission.js";
@@ -23,7 +23,7 @@ const enqueueSessionEventMock = vi.fn((_text: string, _options: Record<string, u
   };
 });
 const runCronIsolatedAgentTurnMock = vi.fn();
-const loadConfigMock = vi.fn<() => AurotroneConfig>();
+const loadConfigMock = vi.fn<() => MaxConfig>();
 const logHooksWarnMock = vi.fn((message: string) => {
   if (
     message === "hook terminal event not delivered" ||
@@ -61,7 +61,7 @@ const payload = (wakeMode: HookPayload["wakeMode"]): HookPayload => ({
   delivery: { mode: "none" },
 });
 
-const globalConfig = (systemAgentId: "main" | "work", includeMain = true): AurotroneConfig => ({
+const globalConfig = (systemAgentId: "main" | "work", includeMain = true): MaxConfig => ({
   agents: {
     ownership: "explicit",
     defaults: { systemAgent: { agentId: systemAgentId } },

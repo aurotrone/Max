@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import * as agentHarnessRuntime from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { withPluginRuntimeRegistryScope } from "aurotrone/plugin-sdk/channel-test-helpers";
+import * as agentHarnessRuntime from "max/plugin-sdk/agent-harness-runtime";
+import { withPluginRuntimeRegistryScope } from "max/plugin-sdk/channel-test-helpers";
 import {
   createPluginRecord,
   createPluginRegistry,
   createPluginRuntimeMock,
   disposePluginRegistryInstances,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { setCodexTestToolFactory } from "./host-capability.test-support.js";
@@ -122,7 +122,7 @@ describe("Codex workspace instruction snapshots", () => {
   it("refreshes an empty legacy snapshot when AGENTS.md appears", async () => {
     const { params, agentsPath } = await workspace();
     const started = await attempt(params);
-    expect(started.instructions).not.toContain("Aurotrone Agent Workspace Instructions");
+    expect(started.instructions).not.toContain("Max Agent Workspace Instructions");
     const binding = await readCodexAppServerBinding(params.sessionFile);
     assert(binding);
     await writeCodexAppServerBinding(params.sessionFile, {

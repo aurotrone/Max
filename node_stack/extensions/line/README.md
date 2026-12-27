@@ -1,11 +1,11 @@
-# Aurotrone LINE
+# Max LINE
 
-Official Aurotrone channel plugin for LINE Bot API chats.
+Official Max channel plugin for LINE Bot API chats.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/line
+max plugins install @max/line
 ```
 
-Configure LINE channel credentials in Aurotrone, then connect the bot to the chats where agents should receive and send messages.
+Configure LINE channel credentials in Max, then connect the bot to the chats where agents should receive and send messages.

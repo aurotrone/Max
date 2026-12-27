@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { readSessionEntryRow } from "../config/sessions/session-accessor.sqlite-entry-read.js";
 import { resolveWorkerVisibleHistoryProjection } from "../config/sessions/session-accessor.sqlite-history-projection.worker.js";
 import { readRecentSessionTranscriptHistoryEventsFromProjection } from "../config/sessions/session-accessor.sqlite-history-query.js";
@@ -9,8 +9,8 @@ import {
   SessionTranscriptStorageUnavailableError,
 } from "../config/sessions/session-transcript-projection-error.js";
 import type { SessionPreviewWorkerInput } from "../config/sessions/session-transcript-worker.types.js";
-import type { AurotroneAgentReadOnlyDatabase } from "../state/aurotrone-agent-db-readonly-open.js";
-import { withScopedAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly-scope.js";
+import type { MaxAgentReadOnlyDatabase } from "../state/max-agent-db-readonly-open.js";
+import { withScopedMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly-scope.js";
 import { buildSessionPreviewItems } from "./session-display-projection.js";
 import type { SessionPreviewItem } from "./session-utils.types.js";
 
@@ -67,9 +67,9 @@ function readSessionDisplayPreviewItems(
 
 export function readSessionPreviewItemsReadOnly(
   { database: databaseTarget, target, env, maxItems, maxChars }: SessionPreviewWorkerInput,
-  retainedDatabase?: AurotroneAgentReadOnlyDatabase,
+  retainedDatabase?: MaxAgentReadOnlyDatabase,
 ): SessionPreviewItem[] {
-  const read = (database: AurotroneAgentReadOnlyDatabase) =>
+  const read = (database: MaxAgentReadOnlyDatabase) =>
     readWithCanonicalSessionAdmission(database, () => {
       if (target.entryValidationKey !== undefined) {
         readSessionEntryRow(database, target.entryValidationKey);
@@ -98,7 +98,7 @@ export function readSessionPreviewItemsReadOnly(
   if (retainedDatabase) {
     return read(retainedDatabase);
   }
-  const result = withScopedAurotroneAgentDatabaseReadOnly(read, {
+  const result = withScopedMaxAgentDatabaseReadOnly(read, {
     ...databaseTarget,
     ...(env ? { env } : {}),
   });

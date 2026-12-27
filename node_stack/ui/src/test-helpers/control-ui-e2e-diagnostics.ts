@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { withTimeout } from "@max/fs-safe/advanced";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { ConsoleMessage, Frame, Page, Request } from "playwright";
 import { agentRouteFromPath, isRouteId, pathForRoute } from "../app-route-paths.ts";
 import { createControlUiE2eArtifactDir } from "./control-ui-e2e-artifacts.ts";
@@ -140,10 +140,10 @@ export async function installControlUiE2eUnhandledRejectionRing(page: Page): Pro
   await page.addInitScript(() => {
     type Rejection = { at: string; reason: unknown };
     const windowWithDiagnostics = window as Window & {
-      __AUROTRONE_CONTROL_UI_E2E_UNHANDLED_REJECTIONS__?: Rejection[];
+      __MAX_CONTROL_UI_E2E_UNHANDLED_REJECTIONS__?: Rejection[];
     };
     const events: Rejection[] = [];
-    windowWithDiagnostics["__AUROTRONE_CONTROL_UI_E2E_UNHANDLED_REJECTIONS__"] = events;
+    windowWithDiagnostics["__MAX_CONTROL_UI_E2E_UNHANDLED_REJECTIONS__"] = events;
     window.addEventListener("unhandledrejection", (event) => {
       let reason: unknown;
       if (event.reason instanceof Error) {
@@ -397,7 +397,7 @@ async function captureControlUiE2eFailureDiagnosticsUnsafe(
     },
   };
   console.error("[control-ui-e2e] failure state", JSON.stringify(publicSummary));
-  const configuredDir = process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR?.trim();
+  const configuredDir = process.env.MAX_UI_E2E_DIAGNOSTIC_DIR?.trim();
   const artifactDir = createControlUiE2eArtifactDir(
     "failure",
     configuredDir ||

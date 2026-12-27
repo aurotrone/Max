@@ -1,7 +1,7 @@
 import type {
   readChannelAllowFromStore,
   readChannelAllowFromStoreSync,
-} from "aurotrone/plugin-sdk/channel-pairing";
+} from "max/plugin-sdk/channel-pairing";
 import { expectTypeOf } from "vitest";
 
 expectTypeOf<typeof readChannelAllowFromStoreSync>().toExtend<

@@ -1,7 +1,7 @@
-import { isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isStringArray } from "@max/normalization-core/record-coerce";
 
 export const TEMPLATE_INSTALL_RECORD_ADOPTED_SCHEMA_VERSION =
-  "aurotrone.templateInstallRecord.v3" as const;
+  "max.templateInstallRecord.v3" as const;
 
 export type TemplateAgentOrigin = "created" | "adopted";
 
@@ -35,8 +35,8 @@ export function decodeTemplateAgentOwnership(
     return { origin: "adopted", paths: parsed.paths };
   }
   if (
-    schemaVersion !== "aurotrone.templateInstallRecord.v1" &&
-    schemaVersion !== "aurotrone.templateInstallRecord.v2"
+    schemaVersion !== "max.templateInstallRecord.v1" &&
+    schemaVersion !== "max.templateInstallRecord.v2"
   ) {
     throw new Error(`Unsupported Template install record schema ${JSON.stringify(schemaVersion)}.`);
   }

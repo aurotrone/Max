@@ -1,5 +1,5 @@
-import { readProviderRefusalReview } from "@aurotrone/llm-core/diagnostics";
-import { readStringField } from "@aurotrone/normalization-core/record-coerce";
+import { readProviderRefusalReview } from "@max/llm-core/diagnostics";
+import { readStringField } from "@max/normalization-core/record-coerce";
 import type { AssistantHistoryMessage } from "../../../llm/types.js";
 import type { EmbeddedAgentMeta } from "../types.js";
 

@@ -1,5 +1,5 @@
 import { toUSVString } from "node:util";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { parseStoredJson } from "./plugin-state-error.js";
 import { readCommittedPluginStateNamespace } from "./plugin-state-namespace-owner.js";
 import {
@@ -29,7 +29,7 @@ export async function capturePluginStateNativeBindingFacts(
   assertValueCurrent?: (value: unknown) => void,
 ): Promise<PluginStatePinnedEntry> {
   const { options } = store;
-  const context = captureAurotroneStateWorkerContext({ env: options.env });
+  const context = captureMaxStateWorkerContext({ env: options.env });
   const identity = () => context.admission.identity.key;
   const scope = { pluginId: options.pluginId, namespace: options.namespace, key };
   const assertPublicationCurrent = () => {

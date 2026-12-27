@@ -28,7 +28,7 @@ export function prepareMemoryFlushPrefix(attempt: EmbeddedRunAttemptParams, agen
     !route ||
     !matchesSystemPromptModel(route, attempt) ||
     route.harness !==
-      (attempt.agentHarnessRuntimeOverride ?? attempt.agentHarnessId ?? "aurotrone") ||
+      (attempt.agentHarnessRuntimeOverride ?? attempt.agentHarnessId ?? "max") ||
     route.personalProfile !== (attempt.sessionUserProfileId ?? null) ||
     pin.historyId !==
       resolvePromptHistoryId({

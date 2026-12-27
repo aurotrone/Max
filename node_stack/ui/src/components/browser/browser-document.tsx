@@ -1,4 +1,4 @@
-import type { ControlUiFocusTarget } from "@aurotrone/session-url-contract";
+import type { ControlUiFocusTarget } from "@max/session-url-contract";
 import { createMemo, Show } from "solid-js";
 import type { ApplicationContext } from "../../app/context.ts";
 import { resolveControlUiAuthToken } from "../../app/control-ui-auth.ts";
@@ -75,14 +75,14 @@ export function BrowserDocumentContent(props: { value: BrowserDocumentViewProps 
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-browser-document": HTMLElement & {
+    "max-browser-document": HTMLElement & {
       props: BrowserDocumentProps | null;
     };
   }
 }
 
 export const BrowserDocument = defineSolidBridge<{ props: BrowserDocumentProps | null }>(
-  "aurotrone-browser-document",
+  "max-browser-document",
   (props, host) => {
     host.style.display = "contents";
     return <BrowserDocumentContent value={props.props} />;

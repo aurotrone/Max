@@ -1,6 +1,6 @@
-import { getProviderEnvVars as getImageProviderEnvVars } from "aurotrone/plugin-sdk/image-generation-core";
-import { listKnownProviderAuthEnvVarNames as listAuthEnvVarNames } from "aurotrone/plugin-sdk/provider-auth";
-import { resolveProviderAuthEnvVarCandidates } from "aurotrone/plugin-sdk/provider-env-vars";
+import { getProviderEnvVars as getImageProviderEnvVars } from "max/plugin-sdk/image-generation-core";
+import { listKnownProviderAuthEnvVarNames as listAuthEnvVarNames } from "max/plugin-sdk/provider-auth";
+import { resolveProviderAuthEnvVarCandidates } from "max/plugin-sdk/provider-env-vars";
 import { describe, expect, it } from "vitest";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 

@@ -1,5 +1,5 @@
 import { performance } from "node:perf_hooks";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, test, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { AgentHarnessPreflightError } from "../../agents/harness/errors.js";
@@ -18,7 +18,7 @@ import {
   waitForDiagnosticEventsDrained,
   type DiagnosticEventPayload,
 } from "../../infra/diagnostic-events.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { WorkspaceResultLimitError } from "../worker-environments/workspace-inventory-limits.js";
 import * as agentDispatch from "./chat-send-agent-dispatch.js";
@@ -28,7 +28,7 @@ import * as workspace from "./session-create-project.js";
 test.each(["admission_wait", "workspace_readiness"] as const)(
   "attributes accepted dispatch %s without charging model execution",
   async (phase) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       await loadOrCreateProcessDeviceIdentityAsync();
       const sessionKey = "agent:main:startup-timing";
       const sessionId = "startup-timing-session";
@@ -183,13 +183,13 @@ test.each([
         }),
       },
     ),
-    notice: "The request was interrupted because Aurotrone storage is busy.",
+    notice: "The request was interrupted because Max storage is busy.",
     diagnostic: undefined,
   },
   {
     name: "storage capacity",
     failure: Object.assign(new Error("database or disk is full"), { code: "SQLITE_FULL" }),
-    notice: "Aurotrone couldn't save your conversation because the disk is full.",
+    notice: "Max couldn't save your conversation because the disk is full.",
     diagnostic: undefined,
   },
   {
@@ -208,7 +208,7 @@ test.each([
       new WorkspaceResultLimitError("Private workspace /private/project exceeds its byte limit."),
       "test-backend",
     ),
-    notice: "This workspace exceeds Aurotrone's file or size limits.",
+    notice: "This workspace exceeds Max's file or size limits.",
     diagnostic: undefined,
   },
   {
@@ -219,7 +219,7 @@ test.each([
       }),
       "test-backend",
     ),
-    notice: "This workspace exceeds Aurotrone's file or size limits.",
+    notice: "This workspace exceeds Max's file or size limits.",
     diagnostic: undefined,
   },
   {
@@ -232,7 +232,7 @@ test.each([
       "Error: private credentials /private/worktree database is locked WORKSPACE_RESULT_LIMIT",
   },
 ])("preserves $name through accepted chat.send", async ({ failure, notice, diagnostic }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     await loadOrCreateProcessDeviceIdentityAsync();
     const sessionKey = "agent:main:startup-storage-failure";
     const sessionId = "startup-storage-failure-session";

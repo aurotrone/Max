@@ -1,8 +1,8 @@
-import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
+import { defineChannelSetupContract } from "max/plugin-sdk/channel-setup";
 import {
   createEnvPatchedAccountSetupAdapter,
   type ChannelSetupAdapter,
-} from "aurotrone/plugin-sdk/setup-runtime";
+} from "max/plugin-sdk/setup-runtime";
 
 const discordSetupAdapter: ChannelSetupAdapter = createEnvPatchedAccountSetupAdapter({
   channelKey: "discord",

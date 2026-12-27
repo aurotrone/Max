@@ -1,11 +1,11 @@
 import { randomBytes } from "node:crypto";
-import { redactSensitiveUrl } from "@aurotrone/net-policy/redact-sensitive-url";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { redactSensitiveUrl } from "@max/net-policy/redact-sensitive-url";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { stylePromptMessage } from "../../packages/terminal-core/src/prompt-style.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import {
   captureRuntimeConfigAsyncReader,
-  type AurotroneConfig,
+  type MaxConfig,
   CONFIG_PATH,
   readConfigFileSnapshot,
   replaceConfigFile,
@@ -231,7 +231,7 @@ export async function runGmailSetup(opts: GmailSetupOptions) {
     throw new Error(formatCommandResult("gog gmail watch start", watch));
   }
 
-  const nextConfig: AurotroneConfig = {
+  const nextConfig: MaxConfig = {
     ...baseConfig,
     hooks: {
       ...baseConfig.hooks,
@@ -302,7 +302,7 @@ export async function runGmailSetup(opts: GmailSetupOptions) {
   defaultRuntime.log(`- push endpoint: ${summary.pushEndpoint}`);
   defaultRuntime.log(`- hook url: ${hookUrl}`);
   defaultRuntime.log(`- config: ${displayPath(CONFIG_PATH)}`);
-  defaultRuntime.log(`Next: ${formatCliCommand("aurotrone webhooks gmail run")}`);
+  defaultRuntime.log(`Next: ${formatCliCommand("max webhooks gmail run")}`);
 }
 
 export async function runGmailService(opts: GmailRunOptions) {

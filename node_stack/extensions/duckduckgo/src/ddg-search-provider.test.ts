@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { SearchConfigRecord } from "aurotrone/plugin-sdk/provider-web-search";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { SearchConfigRecord } from "max/plugin-sdk/provider-web-search";
 import type { MockInstance } from "vitest";
 import { afterEach, assert, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { hangingFetchUntilAbort } from "../../test-support/hanging-fetch.test-support.js";
@@ -16,7 +16,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-function createSearchTool(config: AurotroneConfig = {}, searchConfig?: SearchConfigRecord) {
+function createSearchTool(config: MaxConfig = {}, searchConfig?: SearchConfigRecord) {
   const tool = createDuckDuckGoWebSearchProvider().createTool({ config, searchConfig });
   assert(tool, "Expected tool definition");
   return tool;
@@ -43,7 +43,7 @@ async function search(query: string, html?: string) {
 
 it.each([4.5, 11])("rejects invalid count %s before searching", async (count) => {
   const tool = createSearchTool();
-  await expect(tool.execute({ query: "aurotrone docs", count })).rejects.toThrow(
+  await expect(tool.execute({ query: "max docs", count })).rejects.toThrow(
     "count must be an integer from 1 to 10.",
   );
   expect(fetch).not.toHaveBeenCalled();
@@ -194,7 +194,7 @@ it("uses an honest User-Agent and returns the first two valid results with their
   const result = await tool.execute({ query: "DuckDuckGo valid result count", count: 2 });
   expect(fetch).toHaveBeenCalledOnce();
   const userAgent = new Headers(fetch.mock.calls[0]?.[1]?.headers).get("User-Agent");
-  expect(userAgent).toMatch(/^aurotrone-duckduckgo\//);
+  expect(userAgent).toMatch(/^max-duckduckgo\//);
   expect(userAgent).not.toMatch(/Mozilla|Chrome|AppleWebKit/);
   const expected = [
     { url: "https://example.com/first", snippet: expect.stringContaining("First snippet") },
@@ -217,7 +217,7 @@ it.each([
     { tools: { web: { search: { cacheTtlMinutes: 0 } } } },
     { maxResults, timeoutSeconds: 2 },
   );
-  const result = await tool.execute({ query: "aurotrone docs", count });
+  const result = await tool.execute({ query: "max docs", count });
   expect(result.results).toHaveLength(2);
 });
 

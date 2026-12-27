@@ -1,9 +1,9 @@
 ---
 doc-schema-version: 1
-summary: "Ask Aurotrone, the Home dock, the operator terminal, and the browser panel"
+summary: "Ask Max, the Home dock, the operator terminal, and the browser panel"
 read_when:
   - Opening a terminal or browser beside a conversation
-  - Using Ask Aurotrone for setup and repair
+  - Using Ask Max for setup and repair
   - Using the Home dock
 title: "Panels and docks"
 sidebarTitle: "Panels and docks"
@@ -26,13 +26,13 @@ disclosure. Task progress remains independently collapsible. If the connection
 drops, progress shows **Disconnected · Activity may be outdated** while keeping
 the saved steps visible. A failed refresh keeps the last update and offers a retry.
 
-## Aurotrone system care
+## Max system care
 
-Open **Settings → Ask Aurotrone** for setup and repair, or choose **Ask Aurotrone** from the command palette to open the right panel. Both share one machine-wide conversation stored on the Gateway. Closing the UI lets the turn finish. Reopen it to see the reply. The panel hides while the full page is open. It starts at 400 pixels and remembers widths from 360 to 480 pixels. On phones it opens full width and preserves the desktop width.
+Open **Settings → Ask Max** for setup and repair, or choose **Ask Max** from the command palette to open the right panel. Both share one machine-wide conversation stored on the Gateway. Closing the UI lets the turn finish. Reopen it to see the reply. The panel hides while the full page is open. It starts at 400 pixels and remembers widths from 360 to 480 pixels. On phones it opens full width and preserves the desktop width.
 
 If no provider is configured, choose **Connect an AI provider**. If runtime verification fails, the conversation shows the error. **Retry** checks the runtime again and preserves your draft and earlier messages. Sending resumes after verification succeeds.
 
-Ask Aurotrone has its own identity. Greetings and command planning use the configured owner's model and runtime policy without loading that owner's workspace persona files, such as `SOUL.md` and `IDENTITY.md`.
+Ask Max has its own identity. Greetings and command planning use the configured owner's model and runtime policy without loading that owner's workspace persona files, such as `SOUL.md` and `IDENTITY.md`.
 
 With a [required worker](/gateway/cloud-workers/native-inference), the Gateway answers setup questions with its own model while the required worker is connected as the session's sandbox. To inspect or change the Gateway, use Settings or type an exact command such as `config get gateway.port`. The Gateway asks for confirmation before applying changes.
 
@@ -42,11 +42,11 @@ Each chat message carries the Control UI page you are currently viewing as an un
 
 Guided channel setup, workspace skills setup, web-search provider setup, and local Gateway setup run as hosted wizards inside the chat. Wizard questions stay in the conversation, secret steps mask input in the browser, and successful config-backed flows are audited and re-validated. If a chosen web-search provider needs a plugin install and that install fails, setup stops and reports the failure instead of pretending the provider is configured.
 
-For Gateway setup, say `configure gateway` to choose the port, bind address, token or password auth, and Tailscale exposure. Before the first question, the web surface warns that applying the saved settings requires a restart that may disconnect the chat or require a new Control UI sign-in. The wizard changes config only; say `restart gateway` when you are ready to apply it. It manages only a local Gateway, so remote mode changes stay in `aurotrone onboard` or `aurotrone configure`.
+For Gateway setup, say `configure gateway` to choose the port, bind address, token or password auth, and Tailscale exposure. Before the first question, the web surface warns that applying the saved settings requires a restart that may disconnect the chat or require a new Control UI sign-in. The wizard changes config only; say `restart gateway` when you are ready to apply it. It manages only a local Gateway, so remote mode changes stay in `max onboard` or `max configure`.
 
-Say `import memory` to copy detected local memory into the existing default agent workspace. This flow does not change config or import credentials or skills, needs no Gateway restart, and distinguishes confirmed imports, nothing to import, provider failures, and failures where some files may already have been copied. Finish onboarding first if the default workspace does not exist. See [Import agent memory](/web/control-ui/settings#import-assistant-memory) for the broader page that can target another agent or replace existing imports, and [`aurotrone setup`](/cli/aurotrone) for the operation and approval contract.
+Say `import memory` to copy detected local memory into the existing default agent workspace. This flow does not change config or import credentials or skills, needs no Gateway restart, and distinguishes confirmed imports, nothing to import, provider failures, and failures where some files may already have been copied. Finish onboarding first if the default workspace does not exist. See [Import agent memory](/web/control-ui/settings#import-assistant-memory) for the broader page that can target another agent or replace existing imports, and [`max setup`](/cli/max) for the operation and approval contract.
 
-Outside onboarding, this page can show at most one dismissible event chip per visit. It stays silent for routine Gateway traffic and reacts only to health snapshots that report a disabled configuration reloader, a configured channel disconnect/degradation, a failed channel check, or unavailable channel credentials. A newer event replaces the pending chip only when it is more severe; dismissing or using the chip silences event prompts for that visit. Clicking the chip sends its diagnosis question as a real `aurotrone.chat` message, so the transcript records the request and Aurotrone performs the diagnosis. Onboarding never shows these event chips.
+Outside onboarding, this page can show at most one dismissible event chip per visit. It stays silent for routine Gateway traffic and reacts only to health snapshots that report a disabled configuration reloader, a configured channel disconnect/degradation, a failed channel check, or unavailable channel credentials. A newer event replaces the pending chip only when it is more severe; dismissing or using the chip silences event prompts for that visit. Clicking the chip sends its diagnosis question as a real `max.chat` message, so the transcript records the request and Max performs the diagnosis. Onboarding never shows these event chips.
 
 ## Home dock
 
@@ -71,7 +71,7 @@ The reference stays out of your message text, and the Home dock does not show **
 ## Plugin conversation docks
 
 A plugin page can offer an action to open its conversation beside the page.
-It shares Home’s chat pane, drafts, and attachments. A plugin conversation dock has its own resize range and can move between the right and bottom edges. Opening it replaces Home, Ask Aurotrone,
+It shares Home’s chat pane, drafts, and attachments. A plugin conversation dock has its own resize range and can move between the right and bottom edges. Opening it replaces Home, Ask Max,
 or another conversation dock. It stays open across page navigation and hides
 while the same conversation is open as the Chat or Dashboard page. Closing
 leaves no dock open. Read-only access and session errors follow the normal
@@ -86,9 +86,9 @@ When the terminal is disabled or your connection lacks admin access, the main te
 
 On Linux and macOS, a Gateway running on Bun uses Bun's native PTY without a
 Node runtime only on builds providing `Bun.Terminal.pause()` and `resume()`,
-such as the Aurotrone Bun fork builds that also carry the macOS child-exit fix.
+such as the Max Bun fork builds that also carry the macOS child-exit fix.
 Other Bun releases use a Node helper for terminal I/O. Keep Node available on
-the Gateway's `PATH`; Aurotrone skips Bun's `node` shim, and an unavailable Node
+the Gateway's `PATH`; Max skips Bun's `node` shim, and an unavailable Node
 executable produces a startup error with installation guidance. Windows keeps
 `node-pty`. See [Bun compatibility](/install/bun-compatibility#known-limitations).
 
@@ -99,11 +99,11 @@ not return. Reload the Control UI page to pick up the updated content security
 policy.
 
 <Warning>
-A Gateway-local terminal is an unconfined host shell that inherits the Gateway process environment. If the Gateway can read credentials or write configuration files, an operator with this shell can too. Direct file writes bypass Gateway API restrictions such as `AUROTRONE_CONFIG_READONLY`.
+A Gateway-local terminal is an unconfined host shell that inherits the Gateway process environment. If the Gateway can read credentials or write configuration files, an operator with this shell can too. Direct file writes bypass Gateway API restrictions such as `MAX_CONFIG_READONLY`.
 
-If Gateway operators should not have this host access, start the Gateway with `AUROTRONE_DISABLE_GATEWAY_LOCAL_TERMINALS=1`. This deployment control blocks Gateway-local terminals while preserving authorized terminals on connected nodes. Gateway configuration cannot change it; change the launch environment and restart the Gateway to change it. [Gateway-hosted automation](/automation/cron-jobs/managing-jobs#configuration) requires a separate control.
+If Gateway operators should not have this host access, start the Gateway with `MAX_DISABLE_GATEWAY_LOCAL_TERMINALS=1`. This deployment control blocks Gateway-local terminals while preserving authorized terminals on connected nodes. Gateway configuration cannot change it; change the launch environment and restart the Gateway to change it. [Gateway-hosted automation](/automation/cron-jobs/managing-jobs#configuration) requires a separate control.
 
-Aurotrone refuses terminal sessions for agents with `sandbox.mode: "all"`; changing an active agent to that mode closes its existing and in-flight terminal sessions.
+Max refuses terminal sessions for agents with `sandbox.mode: "all"`; changing an active agent to that mode closes its existing and in-flight terminal sessions.
 </Warning>
 
 Use **Ctrl + backtick** to toggle the **Terminal** tab in the selected Chat pane's unified side panel. You can also open **Terminal** from the panel's **+** menu. The shared panel docks right or bottom, resizes with the browser viewport, can expand over the Chat pane, and keeps multiple shell tabs. The dock remains available for ad-hoc operator shells. Starting a native CLI from **New session**, or opening a Claude Code or Codex catalog session in the terminal, opens the [main terminal page](/web/urls#terminal-urls), keeping the sidebar and application chrome while replacing the composer. See [Gateway configuration](/gateway/configuration-reference#gateway) for `gateway.terminal.enabled` and the optional `gateway.terminal.shell` override.
@@ -137,7 +137,7 @@ Owner-authorized, unsandboxed agents can use the `terminal` tool to list, read, 
 
 The `terminal` tool is not offered when `gateway.terminal.enabled` is `false`.
 
-Drag one or more files onto the active terminal, paste an image into the terminal input, or use the paperclip button to choose files. Aurotrone stages each file on the machine that owns the PTY and pastes shell-quoted absolute paths at the cursor; it never presses Enter or executes the input. A compact batch indicator shows the current file and completed count. Cancel stops the remaining batch without pasting paths; a failed transfer stays visible so you can retry from that file without re-uploading completed files. Choose **Insert uploaded paths** to finish a failed batch using only its completed files, then select any remaining files separately. If the batch stays open until its early uploads may have expired, cancel it and choose the files again.
+Drag one or more files onto the active terminal, paste an image into the terminal input, or use the paperclip button to choose files. Max stages each file on the machine that owns the PTY and pastes shell-quoted absolute paths at the cursor; it never presses Enter or executes the input. A compact batch indicator shows the current file and completed count. Cancel stops the remaining batch without pasting paths; a failed transfer stays visible so you can retry from that file without re-uploading completed files. Choose **Insert uploaded paths** to finish a failed batch using only its completed files, then select any remaining files separately. If the batch stays open until its early uploads may have expired, cancel it and choose the files again.
 
 Images, PDFs, archives, and other file types are accepted up to 16 MiB per file. New uploads must fit within shared limits of 256 MiB and 64 files per staging directory, including files from other terminal tabs and previous processes. When either limit is reached, move or remove staged files, or wait for cleanup, then retry. Existing unexpired files are not evicted to make room, including uploads retained above these limits after an upgrade. Staged files use a private system-temporary directory on POSIX hosts (directory mode `0700`, file mode `0600`) or a directory under the user-profile ACL boundary on Windows, plus a 24-hour cleanup timer, so move or copy anything you need to keep.
 
@@ -149,7 +149,7 @@ Path insertion supports PowerShell, `cmd.exe`, and recognized POSIX shells (`sh`
 
 Paired-node Codex, Claude Code, OpenCode, and Pi terminals also support uploaded-path insertion, including Windows paths with spaces and apostrophes. The inserted input remains editable and is never automatically submitted.
 
-Claude Code and Codex sessions discovered in the sessions sidebar open their native CLI in the main terminal page. In **Settings › Chat**, set **Open Codex/Claude threads in** to **Terminal** to make a normal row click open `codex resume` or `claude --resume`; the default remains the read-only Aurotrone viewer. A row's right-click or kebab menu always offers both choices, and the viewer header includes **Open in terminal** when that session is eligible.
+Claude Code and Codex sessions discovered in the sessions sidebar open their native CLI in the main terminal page. In **Settings › Chat**, set **Open Codex/Claude threads in** to **Terminal** to make a normal row click open `codex resume` or `claude --resume`; the default remains the read-only Max viewer. A row's right-click or kebab menu always offers both choices, and the viewer header includes **Open in terminal** when that session is eligible.
 
 Catalog-opening requests already queued by an older version finish once in the dock after upgrading. New requests use the main terminal page; the page does not persist catalog-opening intents.
 

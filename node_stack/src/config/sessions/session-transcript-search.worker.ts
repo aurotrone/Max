@@ -16,14 +16,14 @@ import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import type { WorkerTaskChannel } from "../../infra/worker-task-server.js";
 import { toAgentStoreSessionKey } from "../../routing/session-key.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db-contract.js";
 import {
-  retainAurotroneAgentDatabaseReadOnly,
-  withAurotroneAgentDatabaseReadOnly,
-  type AurotroneAgentReadOnlyDatabase,
-} from "../../state/aurotrone-agent-db-readonly.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
-import { agentTranscriptSearchSchema } from "../../state/aurotrone-agent-search-schema.js";
+  retainMaxAgentDatabaseReadOnly,
+  withMaxAgentDatabaseReadOnly,
+  type MaxAgentReadOnlyDatabase,
+} from "../../state/max-agent-db-readonly.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
+import { agentTranscriptSearchSchema } from "../../state/max-agent-search-schema.js";
 import { resolveSqliteReadScope, toDatabaseOptions } from "./session-accessor.sqlite-scope.js";
 import {
   boundSessionTranscriptSearchSnippet,
@@ -47,11 +47,11 @@ import type {
 
 export function searchSessionTranscriptsReadOnlySync(
   params: SessionTranscriptSearchParams,
-  preparedDatabase?: AurotroneAgentDatabaseOptions,
+  preparedDatabase?: MaxAgentDatabaseOptions,
 ): SessionTranscriptSearchReadResult {
   const validated = { ...params, query: validateSessionTranscriptSearchQuery(params.query) };
   const options = preparedDatabase ?? toDatabaseOptions(resolveSqliteReadScope(params));
-  const result = withAurotroneAgentDatabaseReadOnly(
+  const result = withMaxAgentDatabaseReadOnly(
     (database) =>
       runSqliteReadSnapshotSync(
         database.db,
@@ -71,12 +71,12 @@ export function searchSessionTranscriptsReadOnlySync(
 
 export async function searchSessionTranscriptsFiltered(
   params: SessionTranscriptSearchParams,
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   channel: WorkerTaskChannel,
   assertCurrent: () => void,
 ): Promise<SessionTranscriptSearchReadResult> {
   const validated = { ...params, query: validateSessionTranscriptSearchQuery(params.query) };
-  const retained = retainAurotroneAgentDatabaseReadOnly(options);
+  const retained = retainMaxAgentDatabaseReadOnly(options);
   if (!retained.found) {
     return { found: false, hits: [], truncated: false };
   }
@@ -111,7 +111,7 @@ export async function searchSessionTranscriptsFiltered(
 }
 
 function* readSessionTranscriptSearch(
-  database: AurotroneAgentReadOnlyDatabase,
+  database: MaxAgentReadOnlyDatabase,
   params: SessionTranscriptSearchParams,
   filtered: boolean,
 ): Generator<string[], SessionTranscriptSearchReadResult, boolean[]> {

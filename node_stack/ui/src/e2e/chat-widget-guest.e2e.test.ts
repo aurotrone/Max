@@ -36,11 +36,11 @@ suite.define(() => {
               role: "toolResult",
               toolName: "show_widget",
               toolCallId: "saved-call",
-              __aurotrone: { id: "saved-result", seq: 1 },
+              __max: { id: "saved-result", seq: 1 },
               content: textContent(
                 JSON.stringify({
                   kind: "canvas",
-                  view: { id: docId, url: `/__aurotrone__/canvas/documents/${docId}/index.html` },
+                  view: { id: docId, url: `/__max__/canvas/documents/${docId}/index.html` },
                   presentation: {
                     target: "assistant_message",
                     title: "Saved preview",
@@ -53,13 +53,13 @@ suite.define(() => {
             },
             chatMessage("assistant", "Here is the saved conversation preview.", {
               timestamp: 1_700_000_000_001,
-              __aurotrone: { id: "saved-reply", seq: 2 },
+              __max: { id: "saved-reply", seq: 2 },
             }),
           ]).slice(-1),
           methodResponses: { "canvas.document.view": canvasView(html) },
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-        const widget = page.locator(".chat-thread aurotrone-canvas-widget-view");
+        const widget = page.locator(".chat-thread max-canvas-widget-view");
         await widget.waitFor();
         const inner = widget.locator("iframe").contentFrame().frameLocator("iframe");
         await inner.getByRole("heading", { name: "Saved conversation preview" }).waitFor();

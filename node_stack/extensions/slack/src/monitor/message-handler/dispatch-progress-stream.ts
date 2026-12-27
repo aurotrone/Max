@@ -2,10 +2,10 @@ import type { AnyChunk } from "@slack/types";
 import type {
   ChannelProgressDraftCompositorSnapshot,
   ChannelProgressDraftLine,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import { danger, logVerbose, warn } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/channel-outbound";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import { danger, logVerbose, warn } from "max/plugin-sdk/runtime-env";
 import { formatSlackError } from "../../errors.js";
 import {
   buildSlackProgressStreamChunks,

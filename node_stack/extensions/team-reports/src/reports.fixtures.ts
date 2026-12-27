@@ -1,7 +1,7 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import type { GithubCounts } from "./types.js";
 
-export type Complete = AurotronePluginApi["runtime"]["llm"]["complete"];
+export type Complete = MaxPluginApi["runtime"]["llm"]["complete"];
 
 export function githubCounts(total = 0): GithubCounts {
   return {

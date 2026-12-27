@@ -127,10 +127,10 @@ async function evictOldestSession(
 }
 
 export const systemAgentHandlers: GatewayRequestHandlers = {
-  "aurotrone.setup.welcome": openFirstRunWelcome,
-  "aurotrone.setup.welcome.start": startFirstRunWelcome,
-  "aurotrone.chat.history": defineValidatedGatewayHandler(
-    "aurotrone.chat.history",
+  "max.setup.welcome": openFirstRunWelcome,
+  "max.setup.welcome.start": startFirstRunWelcome,
+  "max.chat.history": defineValidatedGatewayHandler(
+    "max.chat.history",
     validateSystemAgentChatHistoryParams,
     async (options) => {
       const { params, respond } = options;
@@ -143,16 +143,16 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       respond(true, { turns }, undefined);
     },
   ),
-  "aurotrone.setup.detect": defineValidatedGatewayHandler(
-    "aurotrone.setup.detect",
+  "max.setup.detect": defineValidatedGatewayHandler(
+    "max.setup.detect",
     validateSystemAgentSetupDetectParams,
     async ({ params, respond }) => {
       const { detectSetupInference } = await import("../../system-agent/setup-inference.js");
       respond(true, await detectSetupInference(params.agentId), undefined);
     },
   ),
-  "aurotrone.setup.options": defineValidatedGatewayHandler(
-    "aurotrone.setup.options",
+  "max.setup.options": defineValidatedGatewayHandler(
+    "max.setup.options",
     validateSystemAgentSetupDetectParams,
     async ({ params, respond }) => {
       const { listManualSetupInferenceDetection } =
@@ -160,8 +160,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       respond(true, await listManualSetupInferenceDetection(params.agentId), undefined);
     },
   ),
-  "aurotrone.setup.auto": defineValidatedGatewayHandler(
-    "aurotrone.setup.auto",
+  "max.setup.auto": defineValidatedGatewayHandler(
+    "max.setup.auto",
     validateSystemAgentSetupAutoParams,
     async ({ context, respond }) => {
       try {
@@ -175,8 +175,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       }
     },
   ),
-  "aurotrone.setup.verify": defineValidatedGatewayHandler(
-    "aurotrone.setup.verify",
+  "max.setup.verify": defineValidatedGatewayHandler(
+    "max.setup.verify",
     validateSystemAgentSetupVerifyParams,
     async ({ params, respond, context }) => {
       await runSystemAgentGatewayTask(async () => {
@@ -189,8 +189,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       });
     },
   ),
-  "aurotrone.setup.runtime.start": defineValidatedGatewayHandler(
-    "aurotrone.setup.runtime.start",
+  "max.setup.runtime.start": defineValidatedGatewayHandler(
+    "max.setup.runtime.start",
     validateSystemAgentSetupRuntimeStartParams,
     async (request) => {
       const { params } = request;
@@ -216,8 +216,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       });
     },
   ),
-  "aurotrone.setup.auth.start": defineValidatedGatewayHandler(
-    "aurotrone.setup.auth.start",
+  "max.setup.auth.start": defineValidatedGatewayHandler(
+    "max.setup.auth.start",
     validateSystemAgentSetupAuthStartParams,
     async (request) => {
       const { sessionId, ...activation } = request.params;
@@ -231,8 +231,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       });
     },
   ),
-  "aurotrone.setup.activate.start": defineValidatedGatewayHandler(
-    "aurotrone.setup.activate.start",
+  "max.setup.activate.start": defineValidatedGatewayHandler(
+    "max.setup.activate.start",
     validateSystemAgentSetupActivateStartParams,
     async (request) => {
       const { sessionId, ...activation } = request.params;
@@ -244,8 +244,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       });
     },
   ),
-  "aurotrone.setup.prepare.start": defineValidatedGatewayHandler(
-    "aurotrone.setup.prepare.start",
+  "max.setup.prepare.start": defineValidatedGatewayHandler(
+    "max.setup.prepare.start",
     validateSystemAgentSetupAuthStartParams,
     async (request) => {
       const { sessionId, ...activation } = request.params;
@@ -280,8 +280,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       });
     },
   ),
-  "aurotrone.setup.activate": defineValidatedGatewayHandler(
-    "aurotrone.setup.activate",
+  "max.setup.activate": defineValidatedGatewayHandler(
+    "max.setup.activate",
     validateSystemAgentSetupActivateParams,
     async ({ params, respond }) => {
       try {
@@ -301,13 +301,13 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       }
     },
   ),
-  "aurotrone.chat": withSystemAgentTemplateRequests(async (options) => {
+  "max.chat": withSystemAgentTemplateRequests(async (options) => {
     const { params: rawParams, respond, client, context } = options;
     const reject = (error: ReturnType<typeof errorShape>) => respond(false, undefined, error);
     const authority = readGatewayRequestMutationAuthority(options);
     const approvalSignals = getGatewayToolCallerIdentity()?.approvalSignals;
     const params = sanitizeSystemAgentChatParams(rawParams);
-    if (!assertValidParams(params, validateSystemAgentChatParams, "aurotrone.chat", respond)) {
+    if (!assertValidParams(params, validateSystemAgentChatParams, "max.chat", respond)) {
       return;
     }
     const inputError = getSystemAgentChatInputError(params);
@@ -321,7 +321,7 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
     const assertSessionCurrent = () => {
       if (context.systemAgentSessions.get(params.sessionId) !== ownedSession) {
         throw new Error(
-          "This Aurotrone chat changed while the change was being saved. Check the current settings before making a new request.",
+          "This Max chat changed while the change was being saved. Check the current settings before making a new request.",
         );
       }
     };
@@ -354,11 +354,11 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
     let requestEnded = false;
     const askWorker = async (message?: string) => {
       if (!workerSession) {
-        throw new Error("This Ask Aurotrone chat has no required worker.");
+        throw new Error("This Ask Max chat has no required worker.");
       }
       const assertCurrent = () => {
         if (requestEnded) {
-          throw new Error("This Ask Aurotrone request has ended.");
+          throw new Error("This Ask Max request has ended.");
         }
         authority.assertCurrent();
         assertInitializationCurrent();
@@ -391,13 +391,13 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
           reject(authenticatedProfileUnavailableError());
           return undefined;
         }
-        reject(errorShape(ErrorCodes.INVALID_REQUEST, "Aurotrone caller identity unavailable."));
+        reject(errorShape(ErrorCodes.INVALID_REQUEST, "Max caller identity unavailable."));
         return undefined;
       }
       const boundSession = sessions.get(sessionId);
       if (boundSession && boundSession.ownerKey !== ownerKey) {
         reject(
-          errorShape(ErrorCodes.INVALID_REQUEST, "Aurotrone session belongs to another caller.", {
+          errorShape(ErrorCodes.INVALID_REQUEST, "Max session belongs to another caller.", {
             details: buildSystemAgentSessionInvalidatedErrorDetails(),
           }),
         );
@@ -422,8 +422,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
           errorShape(
             ErrorCodes.INVALID_REQUEST,
             params.wizardCancel !== undefined
-              ? "No active Aurotrone chat session is awaiting that wizard cancel."
-              : "No active Aurotrone chat session is awaiting that wizard answer.",
+              ? "No active Max chat session is awaiting that wizard cancel."
+              : "No active Max chat session is awaiting that wizard answer.",
             { details: buildSystemAgentSessionInvalidatedErrorDetails() },
           ),
         );
@@ -439,7 +439,7 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
         reject(
           errorShape(
             ErrorCodes.UNAVAILABLE,
-            "The required worker profile changed. Start a new Ask Aurotrone session.",
+            "The required worker profile changed. Start a new Ask Max session.",
             { details: buildSystemAgentSessionInvalidatedErrorDetails() },
           ),
         );
@@ -472,7 +472,7 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
           reject(
             errorShape(
               ErrorCodes.UNAVAILABLE,
-              `Aurotrone requires working inference: ${inference.error}`,
+              `Max requires working inference: ${inference.error}`,
               {
                 details: buildSystemAgentInferenceUnavailableErrorDetails(),
               },
@@ -659,7 +659,7 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
           ...(workerSession ? { askWorker } : {}),
         });
         if (!turnReply) {
-          reject(errorShape(ErrorCodes.INVALID_REQUEST, "Aurotrone chat input is missing."));
+          reject(errorShape(ErrorCodes.INVALID_REQUEST, "Max chat input is missing."));
           return undefined;
         }
         reply = turnReply;

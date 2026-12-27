@@ -111,7 +111,7 @@ suite.define(() => {
           await search.fill("5.5");
           const options = menu.locator("[data-chat-model-option]:visible");
           await expect.poll(() => options.count()).toBe(3);
-          if (process.env.AUROTRONE_PICKER_RANKING_PROOF === "1") {
+          if (process.env.MAX_PICKER_RANKING_PROOF === "1") {
             const frame = await takeControlUiScreenshotFrame(
               page,
               menu,

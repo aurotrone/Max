@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import * as sqliteTarget from "../config/sessions/session-sqlite-target.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -89,7 +89,7 @@ async function withPendingStartupInspection(
 ) {
   vi.useFakeTimers();
   const root = tempDirs.make("request-startup-inspection-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
   const pathname = path.join(root, "agent.sqlite");
   writeFileSync(pathname, "synthetic identity; native preparation is separate proof");
   vi.spyOn(deletionJournal, "readAgentDeletionJournalStatusInWorker").mockResolvedValue("absent");
@@ -136,7 +136,7 @@ async function withPendingStartupInspection(
 }
 
 function useSharedStore(context: ReturnType<typeof requestContext>, databasePath: string) {
-  const sharedConfig: AurotroneConfig = {
+  const sharedConfig: MaxConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: {}, ops: {} },
@@ -272,7 +272,7 @@ it.each(["ready", "revoked", "changed config", "timeout", "cancelled"] as const)
   async (outcome) => {
     await withPendingStartupInspection(
       async ({ authorize, context, client, databasePath, complete }) => {
-        let liveConfig: AurotroneConfig = cfg;
+        let liveConfig: MaxConfig = cfg;
         context.getRuntimeConfig = () => liveConfig;
         const discovery =
           createDeferredCore<
@@ -472,7 +472,7 @@ it("shares captured metadata during consumption while reading current policy", (
   const owner = createSessionRowProjectionFixture({ cfg, store: {} });
   const initial = owner.state;
   let current = initial;
-  let policy: AurotroneConfig = cfg;
+  let policy: MaxConfig = cfg;
   vi.spyOn(owner, "getPolicyConfig").mockImplementation(() => policy);
   const state = vi.fn(() => current);
   Object.defineProperty(owner, "state", { get: state });

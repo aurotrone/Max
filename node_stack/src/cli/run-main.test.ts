@@ -1,7 +1,7 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import process from "node:process";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveManifestCommandAliasOwnerInRegistry } from "../plugins/manifest-command-aliases.js";
 import type * as ProcessSupervisorModule from "../process/supervisor/index.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -15,7 +15,7 @@ import {
 } from "./run-main-policy.js";
 import { runCli } from "./run-main.js";
 
-const cliArgs = (...args: string[]) => ["node", "aurotrone", ...args];
+const cliArgs = (...args: string[]) => ["node", "max", ...args];
 vi.mock("node:process", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:process")>()),
   default: Object.create(globalThis.process, {
@@ -68,7 +68,7 @@ vi.mock("../logging/console.js", async (importOriginal) => ({
 
 describe("CLI host admission and Gateway fast-path parsing", () => {
   const previousExitCode = process.exitCode;
-  const pathEnv = captureEnv(["PATH", "AUROTRONE_PATH_BOOTSTRAPPED"]);
+  const pathEnv = captureEnv(["PATH", "MAX_PATH_BOOTSTRAPPED"]);
   beforeEach(() => {
     process.exitCode = undefined;
     runGatewayCommand.mockClear();
@@ -217,7 +217,7 @@ describe("plugin command policy", () => {
     ).toContain("plugins.entries.browser.enabled=false");
   });
 
-  it.each<[string, string, boolean, AurotroneConfig]>([
+  it.each<[string, string, boolean, MaxConfig]>([
     [
       "voicecall",
       "voice-call",

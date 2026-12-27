@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { bundledPluginFile } from "aurotrone/plugin-sdk/test-fixtures";
+import { bundledPluginFile } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { withEnv } from "../test-utils/env.js";
@@ -11,7 +11,7 @@ import { mkdirSafeDir } from "./test-helpers/fs-fixtures.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const createBase = createPluginSdkAliasFixtureFactory(() =>
-  tempDirs.make("aurotrone-sdk-alias-memo-"),
+  tempDirs.make("max-sdk-alias-memo-"),
 );
 function fixture(packageExports?: Record<string, unknown>) {
   const value = createBase({ packageExports });
@@ -25,7 +25,7 @@ describe("buildPluginLoaderAliasMap memoization", () => {
   it("returns the same object reference for identical effective context", () => {
     const { root, entry } = fixture();
 
-    withEnv({ AUROTRONE_DEV_SOURCE_ROOT: root }, () => {
+    withEnv({ MAX_DEV_SOURCE_ROOT: root }, () => {
       const first = buildPluginLoaderAliasMap(entry);
       const reads = (["readFileSync", "statSync", "existsSync", "realpathSync"] as const).map(
         (name) => vi.spyOn(fs, name),
@@ -83,6 +83,6 @@ describe("buildPluginLoaderAliasMap memoization", () => {
     const productionAliases = aliases("production");
 
     expect(developmentAliases).toBe(productionAliases);
-    expect(productionAliases["aurotrone/plugin-sdk/core"]).toBe(fs.realpathSync(srcFile));
+    expect(productionAliases["max/plugin-sdk/core"]).toBe(fs.realpathSync(srcFile));
   });
 });

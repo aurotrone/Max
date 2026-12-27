@@ -17,7 +17,7 @@ vi.mock("../plugins/bundled-dir.js", async (importOriginal) => {
   return {
     ...actual,
     resolveBundledPluginsDir: (env: NodeJS.ProcessEnv = process.env) =>
-      env.AUROTRONE_BUNDLED_PLUGINS_DIR ?? actual.resolveBundledPluginsDir(env),
+      env.MAX_BUNDLED_PLUGINS_DIR ?? actual.resolveBundledPluginsDir(env),
   };
 });
 
@@ -35,13 +35,13 @@ describe("list command deprecation warnings", () => {
     "%s list emits no DEP_PLUGIN_SDK warning for saved auth",
     async (command) => {
       const stateDir = makePluginLoaderTempDir();
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       const persistedAuthPath = path.join(stateDir, "linked-auth");
       const asyncProbePath = path.join(stateDir, "async-probe");
       const { channelId, pluginDir } = writeBundledSetupChannelPlugin({ persistedAuthPath });
       const packagePath = path.join(pluginDir, "package.json");
       const pkg = JSON.parse(fs.readFileSync(packagePath, "utf8"));
-      pkg.aurotrone.channel.persistedAuthState.exportNameAsync = "hasAuthAsync";
+      pkg.max.channel.persistedAuthState.exportNameAsync = "hasAuthAsync";
       fs.writeFileSync(packagePath, JSON.stringify(pkg));
       fs.writeFileSync(
         path.join(pluginDir, "auth-state.cjs"),
@@ -56,7 +56,7 @@ describe("list command deprecation warnings", () => {
   };`,
       );
       fs.writeFileSync(persistedAuthPath, "linked");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       fs.writeFileSync(
         configPath,
         JSON.stringify({
@@ -64,7 +64,7 @@ describe("list command deprecation warnings", () => {
           plugins: { allow: [channelId], entries: { [channelId]: { enabled: true } } },
         }),
       );
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
       const warnings: { code?: string }[] = [];
       const onWarning = (warning: Error & { code?: string }) =>
         warnings.push({ code: warning.code });

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { text as consumeText } from "node:stream/consumers";
-import { readSecretFileSync } from "@aurotrone/fs-safe/secret";
+import { readSecretFileSync } from "@max/fs-safe/secret";
 import { parseVaultSecretId } from "./vault-secret-id.js";
 
 const KUBERNETES_SERVICE_ACCOUNT_TOKEN_PATH = "/var/run/secrets/kubernetes.io/serviceaccount/token";
@@ -60,7 +60,7 @@ function readVaultCredentialFile(filePath, label, emptyMessage) {
 }
 
 function resolveVaultAuthMethod() {
-  const method = normalizeVaultOptionalString(process.env.AUROTRONE_VAULT_AUTH_METHOD) ?? "token";
+  const method = normalizeVaultOptionalString(process.env.MAX_VAULT_AUTH_METHOD) ?? "token";
   if (
     method === "token" ||
     method === "token_file" ||
@@ -69,7 +69,7 @@ function resolveVaultAuthMethod() {
   ) {
     return method;
   }
-  throw new Error("AUROTRONE_VAULT_AUTH_METHOD must be token, token_file, jwt, or kubernetes.");
+  throw new Error("MAX_VAULT_AUTH_METHOD must be token, token_file, jwt, or kubernetes.");
 }
 
 function resolveVaultTokenEnv() {
@@ -93,18 +93,18 @@ function resolveVaultTokenFile() {
 }
 
 function resolveKvMount() {
-  return process.env.AUROTRONE_VAULT_KV_MOUNT?.trim().replace(/^\/+|\/+$/gu, "") || "secret";
+  return process.env.MAX_VAULT_KV_MOUNT?.trim().replace(/^\/+|\/+$/gu, "") || "secret";
 }
 
 function resolveKvVersion() {
-  const raw = process.env.AUROTRONE_VAULT_KV_VERSION?.trim();
+  const raw = process.env.MAX_VAULT_KV_VERSION?.trim();
   if (!raw || raw === "2") {
     return 2;
   }
   if (raw === "1") {
     return 1;
   }
-  throw new Error("AUROTRONE_VAULT_KV_VERSION must be 1 or 2.");
+  throw new Error("MAX_VAULT_KV_VERSION must be 1 or 2.");
 }
 
 function encodePath(pathValue) {
@@ -207,28 +207,28 @@ function addVaultNamespaceHeader(headers) {
 }
 
 function resolveVaultAuthMount(method) {
-  return process.env.AUROTRONE_VAULT_AUTH_MOUNT?.trim().replace(/^\/+|\/+$/gu, "") || method;
+  return process.env.MAX_VAULT_AUTH_MOUNT?.trim().replace(/^\/+|\/+$/gu, "") || method;
 }
 
 function resolveVaultAuthRole(method) {
-  const role = normalizeVaultOptionalString(process.env.AUROTRONE_VAULT_AUTH_ROLE);
+  const role = normalizeVaultOptionalString(process.env.MAX_VAULT_AUTH_ROLE);
   if (!role) {
-    throw new Error(`AUROTRONE_VAULT_AUTH_ROLE is required for ${method} auth.`);
+    throw new Error(`MAX_VAULT_AUTH_ROLE is required for ${method} auth.`);
   }
   return role;
 }
 
 function resolveVaultJwt(method) {
   const jwtFile =
-    normalizeVaultOptionalString(process.env.AUROTRONE_VAULT_JWT_FILE) ??
+    normalizeVaultOptionalString(process.env.MAX_VAULT_JWT_FILE) ??
     (method === "kubernetes" ? KUBERNETES_SERVICE_ACCOUNT_TOKEN_PATH : undefined);
   if (!jwtFile) {
-    throw new Error("AUROTRONE_VAULT_JWT_FILE is required for jwt auth.");
+    throw new Error("MAX_VAULT_JWT_FILE is required for jwt auth.");
   }
   return readVaultCredentialFile(
     jwtFile,
     "Vault JWT",
-    "AUROTRONE_VAULT_JWT_FILE did not contain a JWT.",
+    "MAX_VAULT_JWT_FILE did not contain a JWT.",
   );
 }
 

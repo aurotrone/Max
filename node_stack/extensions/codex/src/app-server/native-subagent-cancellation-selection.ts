@@ -1,4 +1,4 @@
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
 import type {
   ChildState,
   NativeDescendantCancellation,

@@ -40,8 +40,8 @@ for (const name of ["home", "tmp"]) {
   fs.mkdirSync(path.join(directory, name));
 }
 process.env.HOME = path.join(directory, "home");
-process.env.AUROTRONE_HOME = process.env.HOME;
-process.env.AUROTRONE_STATE_DIR = directory;
+process.env.MAX_HOME = process.env.HOME;
+process.env.MAX_STATE_DIR = directory;
 process.env.TMPDIR = path.join(directory, "tmp");
 const { createContainerEnvFile }: typeof import("../../src/infra/container-env-file.js") =
   await import(

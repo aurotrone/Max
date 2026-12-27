@@ -1,11 +1,11 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { fstatSync } from "node:fs";
-import { createPipe } from "@aurotrone/fs-safe/pipe";
+import { createPipe } from "@max/fs-safe/pipe";
 import { describe, expect, it, vi } from "vitest";
 import { prepareSecretInputStdio, type SpawnStdioEntry } from "./spawn-secret-input.js";
 
-vi.mock("@aurotrone/fs-safe/pipe", { spy: true });
+vi.mock("@max/fs-safe/pipe", { spy: true });
 
 class ControlledSecretStream extends EventEmitter {
   private writeCallback: ((error?: Error | null) => void) | undefined;

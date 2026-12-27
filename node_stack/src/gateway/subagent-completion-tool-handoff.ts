@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import {
   isFutureDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type {
   SubagentCompletionToolHandoffRegistration,
   TrustedSubagentCompletionHandoff,
@@ -17,7 +17,7 @@ type SubagentCompletionToolHandoffEntry = SubagentCompletionToolHandoffRegistrat
 };
 
 const handoffs = resolveGlobalMap<string, SubagentCompletionToolHandoffEntry>(
-  Symbol.for("aurotrone.subagentCompletionToolHandoffs"),
+  Symbol.for("max.subagentCompletionToolHandoffs"),
   "close-and-restart",
 );
 

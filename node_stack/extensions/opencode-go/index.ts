@@ -1,15 +1,15 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { ProviderAuthContext } from "max/plugin-sdk/plugin-entry";
 import {
   buildOauthProviderAuthResult,
   resolveOAuthApiKeyMarker,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { resolveFirstProviderCatalogAuth } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-auth";
+import { runLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { resolveFirstProviderCatalogAuth } from "max/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import { buildProviderReplayFamilyHooks } from "max/plugin-sdk/provider-model-shared";
 import { OPENCODE_GO_DEFAULT_MODEL_REF } from "./onboard.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import {
   buildOpencodeGoLiveProviderConfig,
   buildStaticOpencodeGoProviderConfig,
@@ -28,7 +28,7 @@ const loadConsoleOAuth = createLazyRuntimeModule(() => import("./console-oauth.j
 async function signInWithOpencodeConsole(ctx: ProviderAuthContext) {
   const credentials = await (await loadConsoleOAuth()).loginOpencodeConsole(ctx);
   const notes = [
-    "Aurotrone is signed in to the OpenCode Console workspace you picked for Go. Tokens refresh automatically.",
+    "Max is signed in to the OpenCode Console workspace you picked for Go. Tokens refresh automatically.",
   ];
   ctx.assertCurrent?.();
   const credentialOnly = {

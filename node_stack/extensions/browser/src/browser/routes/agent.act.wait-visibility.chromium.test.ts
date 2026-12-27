@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { Browser, Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import * as navigationGuard from "../navigation-guard.js";
@@ -26,7 +26,7 @@ const button = (attributes = "") => `<button id="target" ${attributes}>Ready</bu
 const contents = (children = "") => `<div id="target" style="display:contents">${children}</div>`;
 const markPredicate = '() => { document.title = "predicate ran"; return true; }';
 
-describe.runIf(process.env.AUROTRONE_BROWSER_WAIT_E2E === "1")(
+describe.runIf(process.env.MAX_BROWSER_WAIT_E2E === "1")(
   "existing-session selector wait visibility in Chromium",
   () => {
     let browser: Browser;

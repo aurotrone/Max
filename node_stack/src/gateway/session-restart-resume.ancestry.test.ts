@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { persistAgentSession } from "../agents/command/attempt-execution.shared.js";
 import { createSubagentRunRecord } from "../agents/subagent-test-fixtures.test-helpers.js";
@@ -13,12 +13,12 @@ import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { resolveDefaultSessionStorePath } from "../config/sessions/paths.js";
 import { loadExactSessionEntry } from "../config/sessions/session-accessor.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../infra/agent-run-registry.js";
 import { withSessionTurn } from "../sessions/session-controller.admission.js";
 import { captureSessionTarget } from "../sessions/session-controller.target.js";
 import { ensureGatewayOwnerProfile } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { registerChatAbortController } from "./chat-abort.js";
 import { decideChannelOwnerPrincipal } from "./operator-admission.js";
 import { captureChannelOperatorRunAuthority } from "./operator-run-authority.js";
@@ -34,12 +34,12 @@ import {
   spyOnResumeSources,
 } from "./session-restart-resume.lifecycle.test-support.js";
 
-const restartConfig = (): AurotroneConfig => ({
+const restartConfig = (): MaxConfig => ({
   agents: { entries: { main: {} } },
   commands: { ownerAllowFrom: ["discord:111", "discord:222"] },
 });
 
-function requesterAuthority(cfg: AurotroneConfig, senderId = "111") {
+function requesterAuthority(cfg: MaxConfig, senderId = "111") {
   const principal = expectDefined(
     decideChannelOwnerPrincipal(cfg, { channelId: "discord", accountId: "default", senderId }),
     "configured restart requester",
@@ -47,7 +47,7 @@ function requesterAuthority(cfg: AurotroneConfig, senderId = "111") {
   return captureChannelOperatorRunAuthority({ ...principal, getRuntimeConfig: () => cfg });
 }
 
-function recordedRequester(cfg: AurotroneConfig, senderId = "111") {
+function recordedRequester(cfg: MaxConfig, senderId = "111") {
   return expectDefined(
     captureQueuedOperatorRecoverySource(requesterAuthority(cfg, senderId)),
     "recorded restart requester",
@@ -64,7 +64,7 @@ it.each([
 ] as const)(
   "keeps a later yielded root's requester separate from its adopted child (%s)",
   (custody) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const cfg = restartConfig();
       setRuntimeConfigSnapshot(cfg);
       const originalSource = recordedRequester(cfg, "111");
@@ -257,7 +257,7 @@ it.each([
 it.each(["nested-hidden", "direct-visible"] as const)(
   "resumes a running %s spawned worker itself, not its finished root",
   (kind) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const cfg = restartConfig();
       setRuntimeConfigSnapshot(cfg);
       const profile = ensureGatewayOwnerProfile("Restart owner");
@@ -346,7 +346,7 @@ it.each(["nested-hidden", "direct-visible"] as const)(
 it.each(["delegated", "ordinary"] as const)(
   "keeps chat recovery in its physical store when the same key in another store is %s",
   (kind) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const cfg = restartConfig();
       setRuntimeConfigSnapshot(cfg);
       const source = recordedRequester(cfg);

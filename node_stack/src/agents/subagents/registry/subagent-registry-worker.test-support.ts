@@ -1,9 +1,9 @@
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
-import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import { subagentRuns } from "./subagent-registry-memory.js";
 import {
@@ -22,10 +22,10 @@ export function postimages(rows: Iterable<readonly [string, SubagentRunRecord | 
 }
 
 export function useSubagentRegistryWorkerFixture() {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   beforeAll(async () => {
-    state = await createAurotroneTestState({ scenario: "minimal", applyEnv: true });
-    openAurotroneStateDatabase();
+    state = await createMaxTestState({ scenario: "minimal", applyEnv: true });
+    openMaxStateDatabase();
   });
   beforeEach(() => {
     subagentRuns.clear();

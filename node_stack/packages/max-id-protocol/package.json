@@ -1,0 +1,11 @@
+{
+  "name": "@max/max-id-protocol",
+  "version": "0.0.0-private",
+  "private": true,
+  "description": "Max ID remote access protocol contracts (v1-draft).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  }
+}

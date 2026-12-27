@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { resolveDiscordAccount } from "./accounts.js";
 import { discordSecurityAdapter } from "./security.js";
 
 describe("discordSecurityAdapter.resolveDmPolicy", () => {
   it("classifies snowflake entries verified and tag entries mutable", () => {
-    const cfg = { channels: { discord: { token: "test-token" } } } as AurotroneConfig;
+    const cfg = { channels: { discord: { token: "test-token" } } } as MaxConfig;
     const account = resolveDiscordAccount({ cfg, accountId: "default" });
     const policy = discordSecurityAdapter.resolveDmPolicy?.({
       cfg,
@@ -28,7 +28,7 @@ describe("discordSecurityAdapter.collectWarnings", () => {
           groupPolicy: "open",
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const account = resolveDiscordAccount({ cfg, accountId: "default" });
 
     expect(

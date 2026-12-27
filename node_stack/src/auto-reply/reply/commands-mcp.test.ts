@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { REDACTED_SENTINEL } from "../../config/redact-snapshot.js";
 import { OutboundDeliveryError } from "../../infra/outbound/deliver-types.js";
@@ -15,7 +15,7 @@ const mcpServers = vi.hoisted(() => new Map<string, Record<string, unknown>>());
 function configuredServers() {
   return {
     ok: true,
-    path: "/tmp/aurotrone.json",
+    path: "/tmp/max.json",
     config: {},
     mcpServers: Object.fromEntries(mcpServers),
   };
@@ -199,7 +199,7 @@ it.each(["billing-server", ""])("privately shows redacted MCP config: %s", async
   const result = await runMcp(`/mcp show ${name}`, { group: true });
   expectPrivateReply(result, ["owner-1"], "sent the details to the owner privately", [
     "billing-server",
-    "/tmp/aurotrone.json",
+    "/tmp/max.json",
     secret,
   ]);
   expect(privateReplies).toHaveLength(1);
@@ -233,8 +233,8 @@ it.each(["no private owner target", "private delivery failure"])(
     const groupText = result.reply?.text ?? "";
     expect(groupText).toBe(
       route === "no private owner target"
-        ? "Aurotrone couldn’t find a private chat with an owner for the MCP configuration. If you’re an owner, run /mcp show in a direct chat with Aurotrone."
-        : "Aurotrone couldn’t send the MCP configuration to an owner privately. If you’re an owner, run /mcp show in a direct chat with Aurotrone.",
+        ? "Max couldn’t find a private chat with an owner for the MCP configuration. If you’re an owner, run /mcp show in a direct chat with Max."
+        : "Max couldn’t send the MCP configuration to an owner privately. If you’re an owner, run /mcp show in a direct chat with Max.",
     );
     expect(deliverOutboundPayloads).toHaveBeenCalledTimes(
       route === "no private owner target" ? 0 : 1,
@@ -245,7 +245,7 @@ it.each(["no private owner target", "private delivery failure"])(
 it.each([
   [
     "adapter_returned_no_identity",
-    "MCP server configuration is sensitive. Aurotrone can’t confirm private delivery to the owner yet.",
+    "MCP server configuration is sensitive. Max can’t confirm private delivery to the owner yet.",
   ],
   [
     "cancelled_by_reply_payload_sending_hook",
@@ -261,7 +261,7 @@ it.each([
   expectPrivateReply(await showGroupMcpConfig(), ["owner-1"], acknowledgement, [
     "sent the details",
     "billing-server",
-    "/tmp/aurotrone.json",
+    "/tmp/max.json",
   ]);
 });
 
@@ -323,7 +323,7 @@ it.each([
       released ? ["owner-1", "owner-2"] : ["owner-1"],
       released
         ? "sent the details to the owner privately"
-        : "MCP server configuration is sensitive. Aurotrone can’t confirm private delivery to the owner yet.",
+        : "MCP server configuration is sensitive. Max can’t confirm private delivery to the owner yet.",
       released ? ["billing-server", "private-billing-mcp"] : ["sent the details", "billing-server"],
     );
   },

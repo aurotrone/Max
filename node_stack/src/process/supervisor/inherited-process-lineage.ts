@@ -1,7 +1,7 @@
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 
 const inherited = resolveGlobalSingleton(
-  Symbol.for("aurotrone.inheritedProcessLineage"),
+  Symbol.for("max.inheritedProcessLineage"),
   (): { fds?: readonly number[]; nativeProcessOwner?: string } => ({}),
 );
 

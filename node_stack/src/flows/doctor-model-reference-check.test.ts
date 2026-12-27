@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { UTILITY_MODEL_NOT_OFFERED_NOTE } from "../commands/models/list.status-utility.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as gateway from "../gateway/call.js";
 import * as gatewayLock from "../infra/gateway-lock.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
@@ -17,7 +17,7 @@ beforeEach(() => {
     createdAt: "fixture",
   });
 });
-const detect = (cfg: AurotroneConfig, env?: NodeJS.ProcessEnv) =>
+const detect = (cfg: MaxConfig, env?: NodeJS.ProcessEnv) =>
   modelReferenceCheck.detect({
     mode: "lint",
     env,
@@ -114,7 +114,7 @@ it("uses only prepared Gateway warnings in Doctor", async () => {
     target: "xai",
     message: "Model discovery authentication was rejected for xai (profile xai:work).",
     fixHint:
-      "Open Models in the Control UI to check sign-in and catalog access, then run aurotrone models list --refresh.",
+      "Open Models in the Control UI to check sign-in and catalog access, then run max models list --refresh.",
   });
   expect(findings[2]).toMatchObject({
     checkId: "core/doctor/model-references",
@@ -122,7 +122,7 @@ it("uses only prepared Gateway warnings in Doctor", async () => {
     target: "offline",
     message: "Model discovery is unavailable for offline.",
     fixHint:
-      "Check provider credentials and models.providers.offline.baseUrl on the selected Gateway, then run aurotrone models list --refresh.",
+      "Check provider credentials and models.providers.offline.baseUrl on the selected Gateway, then run max models list --refresh.",
   });
   expect(findings[3]).toMatchObject({
     checkId: "core/doctor/model-references",
@@ -130,7 +130,7 @@ it("uses only prepared Gateway warnings in Doctor", async () => {
     target: "ollama",
     message: "Model discovery is unavailable for ollama.",
     fixHint:
-      "Check provider credentials and models.providers.ollama.baseUrl on the selected Gateway, then run aurotrone models list --refresh.",
+      "Check provider credentials and models.providers.ollama.baseUrl on the selected Gateway, then run max models list --refresh.",
   });
   expect(call).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({
@@ -147,7 +147,7 @@ it("uses only prepared Gateway warnings in Doctor", async () => {
 });
 
 it("notes when the Gateway substituted the main model for an unoffered utility model", async () => {
-  const cfg: AurotroneConfig = { agents: { defaults: { model: "fixture/primary" } } };
+  const cfg: MaxConfig = { agents: { defaults: { model: "fixture/primary" } } };
   setCurrentPluginMetadataSnapshot(
     createPluginMetadataSnapshotFixture(
       {

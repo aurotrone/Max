@@ -40,10 +40,10 @@ const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const writeJson = (file, value) =>
   fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
 function paths() {
-  const runtime = process.env.AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT;
-  const artifacts = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
-  const state = process.env.AUROTRONE_STATE_DIR;
-  const config = process.env.AUROTRONE_CONFIG_PATH;
+  const runtime = process.env.MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT;
+  const artifacts = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+  const state = process.env.MAX_STATE_DIR;
+  const config = process.env.MAX_CONFIG_PATH;
   assert(runtime && artifacts && state && config, "Missing isolated survivor paths");
   assert(path.resolve(state).startsWith(`${path.resolve(runtime)}/`));
   assert(path.resolve(config).startsWith(`${path.resolve(state)}/`));
@@ -52,7 +52,7 @@ function paths() {
     artifacts,
     state,
     config,
-    database: path.join(state, "state/aurotrone.sqlite"),
+    database: path.join(state, "state/max.sqlite"),
     fixture: path.join(artifacts, "cron-requester-fixture.json"),
     service: path.join(artifacts, "cron-requester-service.json"),
   };
@@ -87,7 +87,7 @@ function boundedScopes(actual, ceiling = scopes) {
 }
 async function connect(packageRoot) {
   const WebSocket = createRequire(path.join(packageRoot, "package.json"))("ws");
-  const client = { id: "aurotrone-macos", version: "1.0.0", platform: "linux", mode: "ui" };
+  const client = { id: "max-macos", version: "1.0.0", platform: "linux", mode: "ui" };
   const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
   const rawKey = publicKey.export({ type: "spki", format: "der" }).subarray(-32);
   const deviceId = crypto.createHash("sha256").update(rawKey).digest("hex");
@@ -406,9 +406,9 @@ function configure(p) {
 }
 async function publishedArchive(p, version) {
   assert(published[version], "Unaudited published producer");
-  const archive = path.join(p.runtime, `aurotrone-${version}.tgz`);
+  const archive = path.join(p.runtime, `max-${version}.tgz`);
   if (!fs.existsSync(archive)) {
-    const response = await fetch(`https://registry.npmjs.org/aurotrone/-/aurotrone-${version}.tgz`);
+    const response = await fetch(`https://registry.npmjs.org/max/-/max-${version}.tgz`);
     assert(response.ok && response.body, "Published archive download failed");
     await pipeline(
       Readable.fromWeb(response.body),
@@ -448,8 +448,8 @@ async function verifyPublished(p, root, version) {
       {
         env: {
           ...process.env,
-          AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
-          AUROTRONE_DOCKER_E2E_SELECTED_SHA: published[version].commit,
+          MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
+          MAX_DOCKER_E2E_SELECTED_SHA: published[version].commit,
         },
         stdio: "inherit",
       },

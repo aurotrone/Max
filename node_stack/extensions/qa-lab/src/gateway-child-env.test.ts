@@ -16,17 +16,17 @@ describe("QA child service identity", () => {
 
   it("keeps cron suppression under the child's runtime controls", async () => {
     expect(
-      (await setup.prepare({}, { AUROTRONE_SKIP_CRON: "1" })).env.AUROTRONE_SKIP_CRON,
+      (await setup.prepare({}, { MAX_SKIP_CRON: "1" })).env.MAX_SKIP_CRON,
     ).toBeUndefined();
     expect(
       (
         await setup.prepare(
           {
-            runtimeEnvPatch: { AUROTRONE_SKIP_CRON: "1" },
+            runtimeEnvPatch: { MAX_SKIP_CRON: "1" },
           },
-          { AUROTRONE_SKIP_CRON: "1" },
+          { MAX_SKIP_CRON: "1" },
         )
-      ).env.AUROTRONE_SKIP_CRON,
+      ).env.MAX_SKIP_CRON,
     ).toBe("1");
   });
 
@@ -34,42 +34,42 @@ describe("QA child service identity", () => {
     "keeps %s supervision out of QA-owned children",
     async (source) => {
       const supervisorEnv = {
-        AUROTRONE_SUPERVISOR_MODE: "external",
-        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway",
-        LAUNCH_JOB_LABEL: "ai.aurotrone.gateway",
-        LAUNCH_JOB_NAME: "ai.aurotrone.gateway",
-        XPC_SERVICE_NAME: "ai.aurotrone.gateway",
-        AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service",
+        MAX_SUPERVISOR_MODE: "external",
+        MAX_LAUNCHD_LABEL: "ai.max.gateway",
+        LAUNCH_JOB_LABEL: "ai.max.gateway",
+        LAUNCH_JOB_NAME: "ai.max.gateway",
+        XPC_SERVICE_NAME: "ai.max.gateway",
+        MAX_SYSTEMD_UNIT: "max-gateway.service",
         INVOCATION_ID: "synthetic-parent-invocation",
         SYSTEMD_EXEC_PID: "1234",
         JOURNAL_STREAM: "8:1234",
-        AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Gateway",
-        AUROTRONE_SERVICE_MARKER: "aurotrone",
-        AUROTRONE_SERVICE_KIND: "gateway",
+        MAX_WINDOWS_TASK_NAME: "Max Gateway",
+        MAX_SERVICE_MARKER: "max",
+        MAX_SERVICE_KIND: "gateway",
       };
       const child = await setup.prepare(
         {
           runtimeEnvPatch:
             source === "runtime patch"
-              ? { ...supervisorEnv, AUROTRONE_PROFILE: "operator" }
+              ? { ...supervisorEnv, MAX_PROFILE: "operator" }
               : undefined,
         },
-        source === "parent" ? { ...supervisorEnv, AUROTRONE_PROFILE: "operator" } : {},
+        source === "parent" ? { ...supervisorEnv, MAX_PROFILE: "operator" } : {},
       );
       const { env } = child;
 
       for (const key of Object.keys(supervisorEnv)) {
         expect(env[key], key).toBeUndefined();
       }
-      expect(env.AUROTRONE_NO_RESPAWN).toBe("1");
-      expect(env.AUROTRONE_GATEWAY_HOST_LIFELINE).toBe("stdin");
-      expect(env.AUROTRONE_PROFILE).toMatch(/^[a-z0-9][a-z0-9_-]{0,63}$/u);
-      expect(env.AUROTRONE_PROFILE).not.toBe("operator");
-      expect(env.AUROTRONE_PROFILE).not.toBe("default");
-      expect(env.AUROTRONE_PROFILE).toBe((await child.prepareAttempt()).env.AUROTRONE_PROFILE);
-      expect(env.AUROTRONE_PROFILE).not.toBe((await setup.prepare()).env.AUROTRONE_PROFILE);
-      expect(env.AUROTRONE_STATE_DIR).toBe(child.stateDir);
-      expect(env.AUROTRONE_CONFIG_PATH).toBe(child.configPath);
+      expect(env.MAX_NO_RESPAWN).toBe("1");
+      expect(env.MAX_GATEWAY_HOST_LIFELINE).toBe("stdin");
+      expect(env.MAX_PROFILE).toMatch(/^[a-z0-9][a-z0-9_-]{0,63}$/u);
+      expect(env.MAX_PROFILE).not.toBe("operator");
+      expect(env.MAX_PROFILE).not.toBe("default");
+      expect(env.MAX_PROFILE).toBe((await child.prepareAttempt()).env.MAX_PROFILE);
+      expect(env.MAX_PROFILE).not.toBe((await setup.prepare()).env.MAX_PROFILE);
+      expect(env.MAX_STATE_DIR).toBe(child.stateDir);
+      expect(env.MAX_CONFIG_PATH).toBe(child.configPath);
     },
   );
 });

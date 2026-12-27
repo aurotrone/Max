@@ -1,7 +1,7 @@
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import { applyModelCompatPatch } from "aurotrone/plugin-sdk/provider-model-shared";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import { applyModelCompatPatch } from "max/plugin-sdk/provider-model-shared";
 import { applyCerebrasConfig } from "./onboard.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { CEREBRAS_MODEL_DISCOVERY } from "./provider-catalog.js";
 
 const PROVIDER_ID = "cerebras";

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createHarness, persistedLiveDigest } from "./session-observer.test-utils.js";
 
 describe("session observer run bookkeeping", () => {
@@ -48,7 +48,7 @@ describe("session observer run bookkeeping", () => {
         defaults: { utilityModel: "openai/gpt-test" },
         entries: { main: {}, work: {} },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const digest = persistedLiveDigest({ agentId: "work", sessionKey: "global" });
     const readSession = vi.fn(() => ({
       sessionId: "global-session-id",

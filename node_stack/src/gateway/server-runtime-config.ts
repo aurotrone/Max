@@ -1,11 +1,11 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveControlUiAllowedOrigins } from "../config/gateway-control-ui-origins.js";
 import type {
   GatewayAuthConfig,
   GatewayBindMode,
   GatewayTailscaleConfig,
 } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isVitestRuntimeEnv } from "../infra/env.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
@@ -70,7 +70,7 @@ export function assertGatewayRuntimeSecurityConfig(
     GatewayRuntimeConfig,
     "bindHost" | "controlUiEnabled" | "resolvedAuth" | "tailscaleMode"
   > & {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     port: number;
   },
 ): void {
@@ -88,7 +88,7 @@ export function assertGatewayRuntimeSecurityConfig(
   assertGatewayAuthConfigured(resolvedAuth, cfg.gateway?.auth);
   if (tailscaleMode === "funnel" && authMode !== "password") {
     throw new GatewayEffectiveConfigConflictError(
-      "tailscale funnel requires gateway auth mode=password (set gateway.auth.password or AUROTRONE_GATEWAY_PASSWORD)",
+      "tailscale funnel requires gateway auth mode=password (set gateway.auth.password or MAX_GATEWAY_PASSWORD)",
     );
   }
   if (isUnsafeGatewayTailscaleNoAuth({ authMode, tailscaleMode })) {
@@ -103,7 +103,7 @@ export function assertGatewayRuntimeSecurityConfig(
   }
   if (!isLoopbackHost(bindHost) && !hasSharedSecret && authMode !== "trusted-proxy") {
     throw new GatewayEffectiveConfigConflictError(
-      `refusing to bind gateway to ${bindHost}:${params.port} without auth (set gateway.auth.token/password, or set AUROTRONE_GATEWAY_TOKEN/AUROTRONE_GATEWAY_PASSWORD; legacy environment variables are ignored)`,
+      `refusing to bind gateway to ${bindHost}:${params.port} without auth (set gateway.auth.token/password, or set MAX_GATEWAY_TOKEN/MAX_GATEWAY_PASSWORD; legacy environment variables are ignored)`,
     );
   }
   if (
@@ -124,7 +124,7 @@ export function assertGatewayRuntimeSecurityConfig(
 }
 
 export async function resolveGatewayRuntimeConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   port: number;
   bind?: GatewayBindMode;
   host?: string;
@@ -147,10 +147,10 @@ export async function resolveGatewayRuntimeConfig(params: {
         .join(", ");
       process.emitWarning(
         [
-          `Legacy ${detectedPrefixes} environment variables were detected (${legacyVarCount} total), but Aurotrone only reads AUROTRONE_* names now.`,
-          "Rename them by replacing the legacy prefix with AUROTRONE_; the old names are ignored.",
+          `Legacy ${detectedPrefixes} environment variables were detected (${legacyVarCount} total), but Max only reads MAX_* names now.`,
+          "Rename them by replacing the legacy prefix with MAX_; the old names are ignored.",
         ].join("\n"),
-        { code: "AUROTRONE_LEGACY_ENV_VARS", type: "DeprecationWarning" },
+        { code: "MAX_LEGACY_ENV_VARS", type: "DeprecationWarning" },
       );
       warned = true;
     }

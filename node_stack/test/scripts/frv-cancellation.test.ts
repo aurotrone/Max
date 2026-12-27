@@ -32,8 +32,8 @@ const runUrl = (id: number) => `https://github.com/${REPOSITORY}/actions/runs/${
 const telegramRun = (id: number, attempt = 1, nonce = "c") => ({
   ...runFor(child("releaseChecks", "303"), 1, null),
   id,
-  display_title: `Aurotrone Release Telegram QA release-checks-303-${attempt}-${nonce.repeat(32)}`,
-  path: ".github/workflows/aurotrone-release-telegram-qa.yml",
+  display_title: `Max Release Telegram QA release-checks-303-${attempt}-${nonce.repeat(32)}`,
+  path: ".github/workflows/max-release-telegram-qa.yml",
 });
 
 function cancellationFixture(
@@ -374,7 +374,7 @@ else console.log(JSON.stringify(response));
             PATH: `${directory}${delimiter}${process.env.PATH}`,
             HOME: directory,
             GH_TOKEN: "synthetic-fixture",
-            AUROTRONE_GH_BIN: script,
+            MAX_GH_BIN: script,
           },
         },
       );

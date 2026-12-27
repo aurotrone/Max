@@ -3,7 +3,7 @@ import {
   createConfigResolutionFacts,
   setConfigResolutionFacts,
 } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as containerEnvironment from "../infra/container-environment.js";
 import { resolveGatewayRuntimeConfig } from "./server-runtime-config.js";
 
@@ -27,11 +27,11 @@ const TRUSTED_PROXY_AUTH = {
 
 const TOKEN_AUTH = { mode: "token" as const, token: "test-token-123" };
 
-function gateway(config: AurotroneConfig["gateway"]): AurotroneConfig {
+function gateway(config: MaxConfig["gateway"]): MaxConfig {
   return { gateway: config };
 }
 
-function resolve(cfg: AurotroneConfig, host?: string) {
+function resolve(cfg: MaxConfig, host?: string) {
   return resolveGatewayRuntimeConfig({ cfg, port: 18789, host });
 }
 
@@ -48,7 +48,7 @@ describe("resolveGatewayRuntimeConfig", () => {
       "disables hooks and warns without blocking startup for %s credentials",
       async (kind) => {
         hooksWarn.mockClear();
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           gateway: { bind: "loopback", auth: TOKEN_AUTH },
           hooks: { enabled: true, token: "synthetic-unresolved-hook-value" },
         };
@@ -116,7 +116,7 @@ describe("resolveGatewayRuntimeConfig", () => {
   });
 
   describe("token/password auth modes", () => {
-    beforeEach(() => vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", undefined));
+    beforeEach(() => vi.stubEnv("MAX_GATEWAY_TOKEN", undefined));
 
     afterEach(() => vi.unstubAllEnvs());
 
@@ -131,7 +131,7 @@ describe("resolveGatewayRuntimeConfig", () => {
         name: "token mode without token",
         cfg: gateway({ bind: "lan", auth: { mode: "token" } }),
         expectedMessage:
-          "gateway auth mode is token, but no token was configured (set gateway.auth.token or AUROTRONE_GATEWAY_TOKEN)",
+          "gateway auth mode is token, but no token was configured (set gateway.auth.token or MAX_GATEWAY_TOKEN)",
       },
       {
         name: "lan binding with explicit none auth",
@@ -217,7 +217,7 @@ describe("resolveGatewayRuntimeConfig", () => {
     afterEach(() => vi.restoreAllMocks());
 
     const authenticated = { auth: TOKEN_AUTH, controlUi: { allowedOrigins } };
-    it.each<[string, NonNullable<AurotroneConfig["gateway"]>, string]>([
+    it.each<[string, NonNullable<MaxConfig["gateway"]>, string]>([
       ["auto", authenticated, "0.0.0.0"],
       ["explicit loopback", { bind: "loopback", auth: { mode: "none" } }, "127.0.0.1"],
       ["implicit serve loopback", { auth: TOKEN_AUTH, tailscale: { mode: "serve" } }, "127.0.0.1"],
@@ -234,7 +234,7 @@ describe("resolveGatewayRuntimeConfig", () => {
       expect((await resolve(gateway(config))).bindHost).toBe(bindHost);
     });
 
-    it.each<[string, NonNullable<AurotroneConfig["gateway"]>, string]>([
+    it.each<[string, NonNullable<MaxConfig["gateway"]>, string]>([
       [
         "auto-bind without origins",
         { auth: TOKEN_AUTH },

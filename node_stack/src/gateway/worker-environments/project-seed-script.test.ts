@@ -14,7 +14,7 @@ import { gitMaintenanceEnvironment } from "../../infra/git-maintenance-env.js";
 import { createProjectSeedScript } from "./project-seed-script.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const url = "https://github.com/aurotrone/synthetic-preparation.git";
+const url = "https://github.com/max/synthetic-preparation.git";
 const token = "synthetic-inherited-project-token";
 const execFileAsync = promisify(execFile);
 const read = (file: string) => fs.readFile(file, "utf8");
@@ -52,8 +52,8 @@ async function fixture(fail = false, networkUrl?: string) {
     }).trim();
   const codeWitness = path.join(root, "repository-code-ran");
   const setupScript = `#!/bin/sh\nprintf 'unexpected setup execution\\n' > '${codeWitness}'\nexit 97\n`;
-  await fs.mkdir(path.join(repository, ".aurotrone"));
-  await fs.writeFile(path.join(repository, ".aurotrone", "worktree-setup.sh"), setupScript, {
+  await fs.mkdir(path.join(repository, ".max"));
+  await fs.writeFile(path.join(repository, ".max", "worktree-setup.sh"), setupScript, {
     mode: 0o755,
   });
   git(repository, ["init", "--quiet"]);
@@ -211,8 +211,8 @@ describe("public repository project seeds", () => {
     expectReady(f.run({ repository: f.transport }));
     expect(JSON.parse(await read(f.inheritedAuthWitness))).toEqual([]);
     expect(await read(path.join(f.seed, "input.txt"))).toBe("pinned A\n");
-    expect((await fs.readdir(f.seed)).toSorted()).toEqual([".git", ".aurotrone", "input.txt"]);
-    expect(await read(path.join(f.seed, ".aurotrone", "worktree-setup.sh"))).toBe(f.setupScript);
+    expect((await fs.readdir(f.seed)).toSorted()).toEqual([".git", ".max", "input.txt"]);
+    expect(await read(path.join(f.seed, ".max", "worktree-setup.sh"))).toBe(f.setupScript);
     expect(f.git(f.seed, ["rev-parse", "HEAD"])).toBe(f.baseCommit);
     expect(f.git(f.seed, ["rev-list", "--count", "HEAD"])).toBe("1");
     expect(f.git(f.seed, ["remote", "get-url", "origin"])).toBe(url);

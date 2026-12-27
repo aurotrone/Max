@@ -10,7 +10,7 @@ import { patchSessionEntryCore } from "../../../config/sessions/session-accessor
 import { captureSessionEntryCurrentCheckAsyncInternal } from "../../../config/sessions/session-entry-current-check.js";
 import { callGateway } from "../../../gateway/call.js";
 import { runSessionMutation } from "../../../sessions/session-controller.lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../../state/max-state-db.js";
 import { createAgentsWaitTool } from "../../tools/agents-wait-tool.js";
 import { persistSubagentSessionTiming } from "./subagent-registry-helpers.js";
 import {
@@ -274,7 +274,7 @@ describe("subagent registry persistence", () => {
       updatedAt: run.execution.endedAt,
     });
 
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const restored = loadSubagentRegistryFromSqlite().get(run.runId);
 
     expect(restored).toMatchObject({

@@ -1,7 +1,7 @@
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeProviderModelFixture } from "../../agents/test-helpers/provider-model-fixture.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { withPluginRuntimePluginScope } from "./gateway-request-scope.js";
 import { createRuntimeLlm } from "./runtime-llm.runtime.js";
@@ -30,14 +30,14 @@ const authToken = `${[
   .map((part) => Buffer.from(JSON.stringify(part)).toString("base64url"))
   .join(".")}.signature`;
 
-const cfg = { agents: { defaults: { model: `openai/${modelId}` } } } satisfies AurotroneConfig;
+const cfg = { agents: { defaults: { model: `openai/${modelId}` } } } satisfies MaxConfig;
 
 const policy = { allowModelOverride: true, allowedModels: [`openai/${modelId}`] };
 const pluginCfg = {
   ...cfg,
   plugins: { entries: { "trusted-plugin": { llm: policy } } },
-} satisfies AurotroneConfig;
-const selection = { provider: "openai", modelId, agentDir: "/tmp/aurotrone-agent" };
+} satisfies MaxConfig;
+const selection = { provider: "openai", modelId, agentDir: "/tmp/max-agent" };
 const verdict = '{"classification":"safe","reason":"fixture"}';
 
 function preparedOauthModel(

@@ -1,5 +1,5 @@
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveOAuthApiKeyMarker, type OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { resolveOAuthApiKeyMarker, type OAuthCredential } from "max/plugin-sdk/provider-auth";
 import { afterEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { CHUTES_BASE_URL } from "./models.js";

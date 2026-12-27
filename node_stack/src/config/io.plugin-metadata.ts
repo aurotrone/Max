@@ -25,9 +25,9 @@ import {
 } from "../plugins/plugin-metadata-snapshot.js";
 import { normalizePluginPolicyId } from "../plugins/plugin-policy-id.js";
 import { preparePluginRegistrySnapshotReader } from "../plugins/plugin-registry-snapshot.js";
-import { withSynchronousArtifactPreservingStateSnapshot } from "../state/aurotrone-state-db-readonly.js";
+import { withSynchronousArtifactPreservingStateSnapshot } from "../state/max-state-db-readonly.js";
 import { cloneEnvWithPlatformSemantics } from "./config-env-vars.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 import type { PluginInstallRecord } from "./types.plugins.js";
 
 function mergeRegistries(registries: readonly PluginManifestRegistry[]): PluginManifestRegistry {
@@ -60,7 +60,7 @@ function mergeRegistries(registries: readonly PluginManifestRegistry[]): PluginM
 }
 
 export function discoverConfigWidePluginManifestRegistry(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   workspaceDir?: string;
   artifactPreservingReadOnly?: boolean;
@@ -84,7 +84,7 @@ export function discoverConfigWidePluginManifestRegistry(params: {
 }
 
 type ResolveConfigWidePluginMetadataParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
   stateDir?: string;
   allowCurrent?: boolean;

@@ -59,9 +59,9 @@ function requireIncludedCounts(prompt: string): [included: number, total: number
 }
 
 const COMPACT_OMITTED_NOTICE =
-  "⚠️ Skills catalog using compact format (descriptions omitted). Run `aurotrone skills check` to audit.";
+  "⚠️ Skills catalog using compact format (descriptions omitted). Run `max skills check` to audit.";
 const COMPACT_SHORTENED_NOTICE =
-  "⚠️ Skills catalog using compact format (descriptions shortened). Run `aurotrone skills check` to audit.";
+  "⚠️ Skills catalog using compact format (descriptions shortened). Run `max skills check` to audit.";
 const manySkills = (count: number) =>
   Array.from({ length: count }, (_, i) => makeSkill(`skill-${i}`, "A".repeat(800)));
 
@@ -69,7 +69,7 @@ describe("applySkillsPromptLimits (via buildWorkspaceSkillsPrompt)", () => {
   let envSnapshot: SkillsHomeEnvSnapshot;
 
   beforeEach(() => {
-    envSnapshot = setMockSkillsHomeEnv("/Users/aurotrone-test-user");
+    envSnapshot = setMockSkillsHomeEnv("/Users/max-test-user");
   });
 
   afterEach(() => restoreMockSkillsHomeEnv(envSnapshot));
@@ -132,7 +132,7 @@ describe("applySkillsPromptLimits (via buildWorkspaceSkillsPrompt)", () => {
       const shortened = mode !== "identities";
       const notice =
         mode === "count"
-          ? "⚠️ Skills truncated: included 10 of 30 (compact format, descriptions shortened). Run `aurotrone skills check` to audit."
+          ? "⚠️ Skills truncated: included 10 of 30 (compact format, descriptions shortened). Run `max skills check` to audit."
           : shortened
             ? COMPACT_SHORTENED_NOTICE
             : COMPACT_OMITTED_NOTICE;
@@ -188,7 +188,7 @@ describe("applySkillsPromptLimits (via buildWorkspaceSkillsPrompt)", () => {
         format === "compact"
           ? COMPACT_SHORTENED_NOTICE
           : format === "count-limited"
-            ? "⚠️ Skills truncated: included 1 of 2. Run `aurotrone skills check` to audit."
+            ? "⚠️ Skills truncated: included 1 of 2. Run `max skills check` to audit."
             : "";
       const catalog =
         format === "compact" ? formatSkillsCompact(skills) : formatSkillsForPromptCore(skills);
@@ -228,7 +228,7 @@ describe("applySkillsPromptLimits (via buildWorkspaceSkillsPrompt)", () => {
       makeSkill(
         `skill-${i}`,
         "A".repeat(800),
-        `${home}/.aurotrone/workspace/skills/skill-${i}/SKILL.md`,
+        `${home}/.max/workspace/skills/skill-${i}/SKILL.md`,
       ),
     );
     const compactedSkills = skills.map((s) => ({
@@ -268,7 +268,7 @@ describe("applySkillsPromptLimits (via buildWorkspaceSkillsPrompt)", () => {
   it("resolvedSkills in snapshot keeps canonical paths, not compacted", async () => {
     const home = os.homedir();
     const skills = Array.from({ length: 5 }, (_, i) =>
-      makeSkill(`skill-${i}`, "A skill", `${home}/.aurotrone/workspace/skills/skill-${i}/SKILL.md`),
+      makeSkill(`skill-${i}`, "A skill", `${home}/.max/workspace/skills/skill-${i}/SKILL.md`),
     );
     const snapshot = await buildSkillSnapshot("/fake", {
       entries: skills.map(makeEntry),
@@ -305,8 +305,8 @@ describe("compactSkillPaths", () => {
 
   it("refreshes home prefixes for each prompt catalog", async () => {
     for (const name of ["first-home", "second-home"]) {
-      const home = path.join(path.parse(os.homedir()).root, "aurotrone-compact-test", name);
-      const prompt = await withEnvAsync({ HOME: home, AUROTRONE_HOME: undefined }, () =>
+      const home = path.join(path.parse(os.homedir()).root, "max-compact-test", name);
+      const prompt = await withEnvAsync({ HOME: home, MAX_HOME: undefined }, () =>
         promptAt(home, path.join(home, "skills", "dynamic-home"), "dynamic-home"),
       );
       expect(prompt).toContain("<location>~/skills/dynamic-home/SKILL.md</location>");
@@ -319,41 +319,41 @@ describe("compactSkillPaths", () => {
     async (folder) => {
       const root = path.parse(os.homedir()).root;
       const home = path.join(root, "data");
-      const state = path.join(home, ".aurotrone");
+      const state = path.join(home, ".max");
       const dir = path.join(state, folder, "test-skill");
       const prompt = await withEnvAsync(
         {
           HOME: home,
-          AUROTRONE_HOME: home,
-          AUROTRONE_STATE_DIR: state,
-          AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
+          MAX_HOME: home,
+          MAX_STATE_DIR: state,
+          MAX_CONFIG_PATH: path.join(state, "max.json"),
         },
         () => promptAt(path.join(root, "workspace"), dir),
       );
       expect(prompt).toContain(`<location>${path.join(dir, "SKILL.md")}</location>`);
-      expect(prompt).not.toContain(`~/.aurotrone/${folder}/test-skill/SKILL.md`);
+      expect(prompt).not.toContain(`~/.max/${folder}/test-skill/SKILL.md`);
     },
   );
 
   it("compacts managed skill paths when OS-home tilde reaches the same path", async () => {
     const home = os.homedir();
-    const state = path.join(home, ".aurotrone");
+    const state = path.join(home, ".max");
     const dir = path.join(state, "skills", "test-skill");
     const prompt = await withEnvAsync(
       {
         HOME: home,
-        AUROTRONE_STATE_DIR: state,
-        AUROTRONE_HOME: undefined,
+        MAX_STATE_DIR: state,
+        MAX_HOME: undefined,
       },
       () => promptAt(path.join(home, "workspace"), dir),
     );
-    expect(prompt).toContain("<location>~/.aurotrone/skills/test-skill/SKILL.md</location>");
+    expect(prompt).toContain("<location>~/.max/skills/test-skill/SKILL.md</location>");
     expect(prompt).not.toContain(`<location>${path.join(dir, "SKILL.md")}</location>`);
   });
 
   it("preserves POSIX literal backslashes after home compaction", async () => {
     const home = os.homedir();
-    const prompt = await promptAt(home, path.join(home, ".aurotrone-test-skills\\literal-skill"));
+    const prompt = await promptAt(home, path.join(home, ".max-test-skills\\literal-skill"));
     const location = prompt.match(/<location>([^<]+)<\/location>/)?.[1];
     expect(location).toContain("~/");
     expect(location).toContain("\\literal-skill");

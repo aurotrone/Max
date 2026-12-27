@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { UpdateRunRecord, UpdateRunStep } from "./update-run-record.js";
 
 const OWED_STEP_PREFIX = "finalize:owed:";
@@ -7,21 +7,21 @@ const OWED_REASON_LIMIT = 500;
 const UPDATE_OWED_STEPS = {
   "shell-completion": {
     label: "Shell completion refresh",
-    retry: "Retried by the next `aurotrone update`; run `aurotrone update repair` to retry it now.",
+    retry: "Retried by the next `max update`; run `max update repair` to retry it now.",
   },
   "service-definition": {
     label: "Gateway service definition refresh",
     retry:
-      "Settled once the service starts the updated install; the next update to a new version rechecks it, and `aurotrone update repair` rechecks it when it runs finalization.",
+      "Settled once the service starts the updated install; the next update to a new version rechecks it, and `max update repair` rechecks it when it runs finalization.",
   },
   "plugin-convergence": {
     label: "Plugin convergence",
-    retry: "Retried by the next `aurotrone update`; run `aurotrone update repair` to retry it now.",
+    retry: "Retried by the next `max update`; run `max update repair` to retry it now.",
   },
   "post-plugin-doctor": {
     label: "Post-plugin Doctor",
     retry:
-      "Settled when `aurotrone update` next completes Doctor after changing plugins; run `aurotrone update repair` to retry it now.",
+      "Settled when `max update` next completes Doctor after changing plugins; run `max update repair` to retry it now.",
   },
 } as const;
 
@@ -118,6 +118,6 @@ export function owesAutomaticPluginRetry(
 export function formatUpdateOwedStep(step: Pick<UpdateOwedStep, "id" | "reason">): string {
   const { label, retry } = isUpdateOwedStepId(step.id)
     ? UPDATE_OWED_STEPS[step.id]
-    : { label: `Update step ${step.id}`, retry: "Update Aurotrone to a version that retries it." };
+    : { label: `Update step ${step.id}`, retry: "Update Max to a version that retries it." };
   return `${label} is owed: ${step.reason.replace(/[.\s]+$/u, "")}. ${retry}`;
 }

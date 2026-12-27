@@ -22,7 +22,7 @@ suite.define(() => {
               { type: "toolCall", id: "check", name: "read", arguments: { path: "checks.txt" } },
             ],
             timestamp: 2000,
-            __aurotrone: { runId: "check-run" },
+            __max: { runId: "check-run" },
           },
           {
             role: "toolResult",
@@ -30,7 +30,7 @@ suite.define(() => {
             toolName: "read",
             content: "12 passed, 0 failed.",
             timestamp: 3000,
-            __aurotrone: { runId: "check-run" },
+            __max: { runId: "check-run" },
           },
           {
             role: "assistant",
@@ -38,24 +38,24 @@ suite.define(() => {
             content: answerText,
             stopReason: "stop",
             timestamp: 4000,
-            __aurotrone: { id: "answer", runId: "check-run" },
+            __max: { id: "answer", runId: "check-run" },
           },
         ];
         const text =
           '💾 Learned: updated staging-checks (check rollback); created release-summary (report checks). Say "undo" to revert this skill change.';
         const notice = {
           role: "assistant",
-          provider: "aurotrone",
+          provider: "max",
           model: "delivery-mirror",
-          api: "aurotrone-transcript",
+          api: "max-transcript",
           stopReason: "stop",
           timestamp: 5000,
           content: [{ type: "text", text }],
           idempotencyKey: "skill-workshop-notice:review-run",
-          __aurotrone: { id: "learned", idempotencyKey: "skill-workshop-notice:review-run" },
+          __max: { id: "learned", idempotencyKey: "skill-workshop-notice:review-run" },
           ...(format === "marked"
             ? {
-                aurotroneDeliveryMirror: {
+                maxDeliveryMirror: {
                   kind: "plugin-notice",
                   pluginId: "skill-workshop",
                   type: "skills-changed",
@@ -73,7 +73,7 @@ suite.define(() => {
         };
         const gateway = await installMockGateway(page, { sessionKey, historyMessages: history });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('max-chat-pane[aria-hidden="false"]');
         const answer = pane.getByText(answerText, { exact: true });
         const worked = pane.locator(".chat-work-group > .chat-activity-group__summary");
         const noticeText = (name: string) =>

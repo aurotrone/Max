@@ -69,7 +69,7 @@ function settleRegistryScope(completion: Promise<unknown>, held: PluginRegistry[
 }
 
 export const ExpiredPluginRegistryScopeError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.expiredPluginRegistryScopeError"),
+  Symbol.for("max.expiredPluginRegistryScopeError"),
   () =>
     class extends Error {
       constructor() {

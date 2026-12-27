@@ -1,5 +1,5 @@
-import type { ExecApprovalRequestPayload } from "aurotrone/plugin-sdk/approval-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ExecApprovalRequestPayload } from "max/plugin-sdk/approval-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { slackApprovalCapability } from "./approval-native.js";
 import { slackChannelConfigUiHints } from "./config-ui-hints.js";
@@ -12,11 +12,11 @@ import {
   shouldSuppressLocalSlackExecApprovalPrompt,
 } from "./exec-approvals.js";
 
-type SlackConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["slack"]>;
+type SlackConfig = NonNullable<NonNullable<MaxConfig["channels"]>["slack"]>;
 function buildConfig(
   execApprovals?: SlackConfig["execApprovals"],
   channelOverrides?: Partial<SlackConfig>,
-): AurotroneConfig {
+): MaxConfig {
   return {
     channels: {
       slack: {
@@ -26,12 +26,12 @@ function buildConfig(
         execApprovals,
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 const availability = slackApprovalCapability.nativeRuntimeAsync!.availability;
 function shouldHandle(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   request: ExecApprovalRequestPayload,
   accountId?: string,
 ) {
@@ -43,14 +43,14 @@ function shouldHandle(
   });
 }
 
-function clientEnabled(cfg: AurotroneConfig) {
+function clientEnabled(cfg: MaxConfig) {
   return isSlackExecApprovalClientEnabled({ cfg });
 }
 
-function authorized(cfg: AurotroneConfig, ...senderIds: string[]) {
+function authorized(cfg: MaxConfig, ...senderIds: string[]) {
   return senderIds.map((senderId) => isSlackExecApprovalAuthorizedSender({ cfg, senderId }));
 }
-function withOwners(ownerAllowFrom: string[], enabled: true | "auto" = true): AurotroneConfig {
+function withOwners(ownerAllowFrom: string[], enabled: true | "auto" = true): MaxConfig {
   return { ...buildConfig({ enabled }), commands: { ownerAllowFrom } };
 }
 
@@ -103,7 +103,7 @@ describe("slack exec approvals", () => {
       ["U456"],
       [true],
     ],
-  ] satisfies Array<[string, AurotroneConfig, string[], string[], boolean[]]>)(
+  ] satisfies Array<[string, MaxConfig, string[], string[], boolean[]]>)(
     "resolves and authorizes %s",
     (_name, cfg, approvers, senders, allowed) => {
       expect(getSlackExecApprovalApprovers({ cfg })).toStrictEqual(approvers);
@@ -141,7 +141,7 @@ describe("slack exec approvals", () => {
           ],
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     expect(authorized(cfg, "U123TARGET", "u123target", "U999OTHER")).toEqual([true, true, false]);
   });

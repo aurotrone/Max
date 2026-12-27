@@ -1,14 +1,14 @@
 ---
-summary: "End-to-end architecture of Aurotrone memory: tiers, provenance, recall lanes, the user model, and standing intents"
+summary: "End-to-end architecture of Max memory: tiers, provenance, recall lanes, the user model, and standing intents"
 title: "Memory architecture"
 sidebarTitle: "Memory architecture"
 read_when:
-  - You want the complete picture of how Aurotrone memory works end to end
+  - You want the complete picture of how Max memory works end to end
   - You want to understand why memory behaves differently for trusted and untrusted content
   - You are deciding which memory surface a new feature or plugin should write to
 ---
 
-Memory Core, Aurotrone's default memory plugin, uses plain files and one SQLite
+Memory Core, Max's default memory plugin, uses plain files and one SQLite
 index, organized into tiers with different trust levels, write rules, and injection behavior. This
 page explains the whole system: what gets written where, how content earns its
 way into long-term memory, how recall works on every turn, and how the system
@@ -90,11 +90,11 @@ Classification is conservative: content whose provenance cannot be determined
 is treated as `untrusted` if externally derived and `system` if it contains runtime instructions.
 It is never defaulted to `owner`.
 
-`aurotrone memory forget` uses stored origins to remove tracked entries derived from selected sessions. See [Memory provenance and deletion](/concepts/memory-provenance) for retained-data boundaries.
+`max memory forget` uses stored origins to remove tracked entries derived from selected sessions. See [Memory provenance and deletion](/concepts/memory-provenance) for retained-data boundaries.
 
 ## Trust boundaries and limits
 
-Anyone with workspace write access can edit the files that supply memory. Aurotrone classifies session content by sender.
+Anyone with workspace write access can edit the files that supply memory. Max classifies session content by sender.
 
 Content origin also propagates within a turn. A tool result or execution error
 with a network marker taints the rest of the turn. Subsequent assistant messages
@@ -180,7 +180,7 @@ turn runs inside a Git repository with `memory-core` selected, memory written by
 that work carries a trailing project annotation:
 
 ```markdown
-- Use the release helper for package validation. <!-- project: github.com/aurotrone/aurotrone -->
+- Use the release helper for package validation. <!-- project: github.com/max/Max -->
 ```
 
 The identity comes from the normalized `origin` remote, so ordinary clones and
@@ -197,7 +197,7 @@ evicts the least-recent key beyond that cap. This set is ephemeral runtime
 state: it is not persisted or restored, so a new session or process starts with
 an empty set. The current repository identity remains a separate prepared fact
 used for write annotations; new repository-specific memories receive only that
-current key, not the whole active set. Aurotrone passes that key to memory prompt
+current key, not the whole active set. Max passes that key to memory prompt
 sections as `projectKey`, and `memory-core` owns the instruction that asks the
 agent to add the annotation. Other memory providers receive the same key but get
 no annotation instruction from core, so they can store project scope in their
@@ -254,7 +254,7 @@ storing intentions as prose in a memory file is the least reliable design
 available: prospective recall degrades sharply with context length even
 while retrospective recall stays near perfect, and models cannot be trusted
 to re-infer cancellation (TriggerBench, arXiv:2606.23459; ProEvent-class
-event benchmarks). Aurotrone therefore compiles intentions out of the model:
+event benchmarks). Max therefore compiles intentions out of the model:
 
 - **Time-based intents** ("remind me Friday") become cron jobs via
   [scheduled tasks](/automation/cron-jobs) at the moment they are uttered.
@@ -279,7 +279,7 @@ Memory is the persistence layer an injection attack wants: plant an
 instruction once, have it re-injected forever. Memory poisoning is a
 recognized attack class (OWASP Agentic Applications ASI06; memory injection
 research such as MINJA, arXiv:2503.03704), and detection-based defenses
-measure poorly. Aurotrone defends structurally:
+measure poorly. Max defends structurally:
 
 - **Unforgeable provenance.** Origin labels live in SQLite columns written
   by classification code, never parsed out of memory text. Prose claiming

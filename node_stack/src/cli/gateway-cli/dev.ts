@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { extractFrontmatterBlock } from "../../../packages/markdown-core/src/frontmatter.js";
 import { publishBootstrapFile } from "../../agents/workspace-bootstrap-publish.js";
 import { runWorkspaceFilesystemOperation } from "../../agents/workspace-filesystem.js";
@@ -42,7 +42,7 @@ async function loadDevTemplate(name: string, fallback: string): Promise<string> 
 
 const resolveDevWorkspaceDir = (env: NodeJS.ProcessEnv = process.env): string => {
   const baseDir = resolveDefaultAgentWorkspaceDir(env, os.homedir);
-  const profile = normalizeOptionalLowercaseString(env.AUROTRONE_PROFILE);
+  const profile = normalizeOptionalLowercaseString(env.MAX_PROFILE);
   if (profile === "dev") {
     return baseDir;
   }
@@ -56,7 +56,7 @@ async function ensureDevWorkspace(dir: string) {
     const [agents, soul, identity, user] = await Promise.all([
       loadDevTemplate(
         "AGENTS.dev.md",
-        `# AGENTS.md - Aurotrone Dev Workspace\n\nDefault dev workspace for aurotrone gateway --dev.\n`,
+        `# AGENTS.md - Max Dev Workspace\n\nDefault dev workspace for max gateway --dev.\n`,
       ),
       loadDevTemplate(
         "SOUL.dev.md",

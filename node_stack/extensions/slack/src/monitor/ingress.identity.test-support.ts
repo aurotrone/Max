@@ -1,11 +1,11 @@
 import { createHmac } from "node:crypto";
 import { App, HTTPReceiver, SocketModeReceiver } from "@slack/bolt";
-import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import type { FinalizedMsgContext } from "aurotrone/plugin-sdk/reply-runtime";
-import { createMockIncomingRequest, createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
+import { createChannelIngressQueueForTests } from "max/plugin-sdk/channel-ingress-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import type { FinalizedMsgContext } from "max/plugin-sdk/reply-runtime";
+import { createMockIncomingRequest, createMockServerResponse } from "max/plugin-sdk/test-env";
 import { setSlackRuntime } from "../runtime.js";
 import type { SlackMessageEvent } from "../types.js";
 import { registerSlackMessageEvents } from "./events/messages.js";
@@ -18,7 +18,7 @@ import {
 } from "./message-handler/prepare.test-helpers.js";
 
 export async function withSlackIngressIdentityTestHarness(
-  { cfg, runtime, stateDir }: { cfg: AurotroneConfig; runtime: PluginRuntime; stateDir: string },
+  { cfg, runtime, stateDir }: { cfg: MaxConfig; runtime: PluginRuntime; stateDir: string },
   run: (harness: {
     contexts: FinalizedMsgContext[];
     receiveSocket: (user: string) => Promise<void>;

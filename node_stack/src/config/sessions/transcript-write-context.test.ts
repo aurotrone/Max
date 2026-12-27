@@ -1,9 +1,9 @@
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState as State,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState as State,
+} from "../../test-utils/max-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   appendTranscriptMessageSync,
@@ -39,11 +39,11 @@ function withWriteTarget<A extends unknown[]>(
   run: (target: Target, state: State, ...args: A) => Promise<void>,
 ) {
   return (...args: A) =>
-    withAurotroneTestState(
+    withMaxTestState(
       { label: "owned-transcript-commit", scenario: "minimal" },
       async (state) => {
         setRuntimeConfigSnapshot({});
-        await run(makeTarget(path.join(state.agentDir(), "aurotrone-agent.sqlite")), state, ...args);
+        await run(makeTarget(path.join(state.agentDir(), "max-agent.sqlite")), state, ...args);
       },
     );
 }
@@ -231,7 +231,7 @@ it.each([false, true])(
 );
 
 const runningTarget = {
-  ...makeTarget("/state/agents/main/aurotrone-agent.sqlite", "running"),
+  ...makeTarget("/state/agents/main/max-agent.sqlite", "running"),
   expectedLifecycleRevision: "rev-3",
   expectedWriterRunId: "run-running",
 };
@@ -256,21 +256,21 @@ it("scopes writer fences to matching keys and targets while retaining the ambien
 it.each(["withOwned", "bindOwned"] as const)(
   "retains the admitted environment across a queued assertion from %s",
   withWriteTarget(async (target, state, entry: "withOwned" | "bindOwned") => {
-    const rootA = { AUROTRONE_STATE_DIR: state.stateDir, AUROTRONE_SUPERVISOR_MODE: "external" };
-    const rootB = { ...rootA, AUROTRONE_STATE_DIR: state.path("other-state") };
+    const rootA = { MAX_STATE_DIR: state.stateDir, MAX_SUPERVISOR_MODE: "external" };
+    const rootB = { ...rootA, MAX_STATE_DIR: state.path("other-state") };
     const callerEnv: NodeJS.ProcessEnv = { ...rootA };
     const requestedEnv: NodeJS.ProcessEnv = { ...rootA };
     const { controller, context } = revocableOwner({ ...target, env: callerEnv });
     const captureAssertions = () => ({
       admitted: captureGuard({ ...target, env: requestedEnv }),
       otherRoot: captureGuard({ ...target, env: rootB }),
-      otherSupervisor: captureGuard({ ...target, env: { AUROTRONE_STATE_DIR: state.stateDir } }),
+      otherSupervisor: captureGuard({ ...target, env: { MAX_STATE_DIR: state.stateDir } }),
     });
     const changeOwnerEnvironment = () => {
-      callerEnv.AUROTRONE_STATE_DIR = rootB.AUROTRONE_STATE_DIR;
-      delete callerEnv.AUROTRONE_SUPERVISOR_MODE;
-      state.envVars.AUROTRONE_STATE_DIR = rootB.AUROTRONE_STATE_DIR;
-      state.envVars.AUROTRONE_SUPERVISOR_MODE = undefined;
+      callerEnv.MAX_STATE_DIR = rootB.MAX_STATE_DIR;
+      delete callerEnv.MAX_SUPERVISOR_MODE;
+      state.envVars.MAX_STATE_DIR = rootB.MAX_STATE_DIR;
+      state.envVars.MAX_SUPERVISOR_MODE = undefined;
       state.applyEnv();
     };
     const retained = await (async () => {
@@ -284,8 +284,8 @@ it.each(["withOwned", "bindOwned"] as const)(
       changeOwnerEnvironment();
       return await Promise.resolve().then(bound);
     })();
-    requestedEnv.AUROTRONE_STATE_DIR = rootB.AUROTRONE_STATE_DIR;
-    delete requestedEnv.AUROTRONE_SUPERVISOR_MODE;
+    requestedEnv.MAX_STATE_DIR = rootB.MAX_STATE_DIR;
+    delete requestedEnv.MAX_SUPERVISOR_MODE;
     await Promise.resolve();
     expect(retained.admitted).not.toThrow();
     expect.soft(retained.otherRoot).toThrow(ReboundError);
@@ -299,7 +299,7 @@ it.each(["withOwned", "bindOwned"] as const)(
 it.each([false, true])(
   "keeps partial-ID fence matching inside the captured environment (partial owner=%s)",
   withWriteTarget(async (target, state, partialOwner: boolean) => {
-    const env = { AUROTRONE_STATE_DIR: state.stateDir };
+    const env = { MAX_STATE_DIR: state.stateDir };
     const fullTarget = { ...target, env };
     const partialTarget = { sessionKey: target.sessionKey, storePath: target.storePath, env };
     const fence = { expectedLifecycleRevision: "env-revision", expectedWriterRunId: "env-run" };
@@ -310,7 +310,7 @@ it.each([false, true])(
         expect(writerFence({ sessionTarget: request })).toEqual(fence);
         const otherRoot = {
           ...request,
-          env: { AUROTRONE_STATE_DIR: state.path("other-state") },
+          env: { MAX_STATE_DIR: state.path("other-state") },
         };
         expect(writerFence({ sessionTarget: otherRoot })).toBeUndefined();
       },
@@ -321,7 +321,7 @@ it.each([false, true])(
 it(
   "keeps the original initial writer only for its captured storage environment",
   withWriteTarget(async (target, state) => {
-    const scoped = { ...target, env: { AUROTRONE_STATE_DIR: state.stateDir } };
+    const scoped = { ...target, env: { MAX_STATE_DIR: state.stateDir } };
     const initialWriter: InitialSessionTranscriptWriter = {
       writerRunId: "initial-environment-run",
       committedFence: undefined,
@@ -331,7 +331,7 @@ it(
     };
     await withWrites(owner(scoped, { initialWriter }), async () => {
       expect(initialWriterFor({ sessionTarget: scoped })).toBe(initialWriter);
-      const otherRoot = { ...scoped, env: { AUROTRONE_STATE_DIR: state.path("other-state") } };
+      const otherRoot = { ...scoped, env: { MAX_STATE_DIR: state.path("other-state") } };
       expect(() => initialWriterFor({ sessionTarget: otherRoot })).toThrow(ReboundError);
     });
   }),

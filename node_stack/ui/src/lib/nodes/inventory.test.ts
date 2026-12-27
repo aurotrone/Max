@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import type { PairedDevice } from "./index.ts";
 import {

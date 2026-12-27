@@ -1,4 +1,4 @@
-# Aurotrone QA Scenarios
+# Max QA Scenarios
 
 Canonical scenario source now lives in:
 

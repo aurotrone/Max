@@ -14,7 +14,7 @@ import {
   shouldFilterLegacySessionRecordsByTarget,
   type LegacySessionStoreTarget,
 } from "../config/sessions/legacy-store-inspection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { sha256Hex } from "./crypto-digest.js";
 import { recoverEmptyRetainedTranscript } from "./deferred-plugin-session-empty.js";
 import {
@@ -76,7 +76,7 @@ export function deferredSessionDatabaseIntegrityOk(
 }
 
 export async function verifyDeferredSessionDatabase(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   target: LegacySessionStoreTarget;
   sqlitePath: string;
   env: NodeJS.ProcessEnv;
@@ -91,7 +91,7 @@ export async function verifyDeferredSessionDatabase(params: {
   const snapshot = readOnlySqliteValidationSnapshot(target);
   if (!snapshot.ok || !params.integrityOk) {
     throw new Error(
-      `Cannot verify retained session history against ${params.sqlitePath}; inspect SQLite integrity with ${formatCliCommand("aurotrone doctor --session-sqlite validate", params.env)}. Sources remain protected.`,
+      `Cannot verify retained session history against ${params.sqlitePath}; inspect SQLite integrity with ${formatCliCommand("max doctor --session-sqlite validate", params.env)}. Sources remain protected.`,
     );
   }
   const resolved = new Map(params.sources.map((source) => [source.originalPath, source.path]));
@@ -124,7 +124,7 @@ export async function verifyDeferredSessionDatabase(params: {
       snapshot.snapshot.sessionKeysBySessionId.get(record.entry.sessionId) !== record.sessionKey
     ) {
       throw new Error(
-        `Retained session ${record.sessionKey} is not present in ${params.sqlitePath}; sources remain protected. Preserve ${record.transcriptPath ?? target.storePath} and its backups. Restore the intended session from a verified backup to ${params.sqlitePath}, then run ${formatCliCommand("aurotrone doctor --session-sqlite recover --session-sqlite-all-agents", params.env)} against the same state directory. Canonical edits and deletions were not replayed.`,
+        `Retained session ${record.sessionKey} is not present in ${params.sqlitePath}; sources remain protected. Preserve ${record.transcriptPath ?? target.storePath} and its backups. Restore the intended session from a verified backup to ${params.sqlitePath}, then run ${formatCliCommand("max doctor --session-sqlite recover --session-sqlite-all-agents", params.env)} against the same state directory. Canonical edits and deletions were not replayed.`,
       );
     }
   }

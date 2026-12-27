@@ -109,7 +109,7 @@ describe("setOcPath", () => {
     ['{"items":[1,2]}', "items.+", "3", '{"items":[1,2,3]}', false],
     ['{"items":[1,3]}', "items.+1", "2", '{"items":[1,2,3]}', false],
   ])("edits JSONC %s at %s", (raw, path, value, expected, valueJson) => {
-    const result = edit(parseJsonc(raw), "oc://aurotrone.json/" + path, value, { valueJson });
+    const result = edit(parseJsonc(raw), "oc://max.json/" + path, value, { valueJson });
     expect(JSON.parse(result.raw)).toEqual(JSON.parse(expected));
   });
 
@@ -142,7 +142,7 @@ describe("setOcPath", () => {
   ])("rejects invalid edit at %s %s with %s (%s)", expectEditError);
 
   it.each([
-    [parseJsonc('{ "limit": 1 }'), "oc://aurotrone.json/limit", "1e999", "parse-error"],
+    [parseJsonc('{ "limit": 1 }'), "oc://max.json/limit", "1e999", "parse-error"],
     [parseYaml("name: x\n"), "oc://X.yaml/name", "{}", "not-writable"],
     [parseMd("---\nname: x\n---\n"), "oc://X.md/[frontmatter]/name", "{}", "not-writable"],
   ])("rejects invalid JSON-value replacement at %s %s", (ast, uri, value, reason) => {

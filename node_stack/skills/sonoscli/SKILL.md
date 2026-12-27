@@ -4,7 +4,7 @@ description: "Control Sonos speakers (discover/status/play/volume/group)."
 homepage: https://sonoscli.sh
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "🔊",
         "requires": { "bins": ["sonos"] },
@@ -13,7 +13,7 @@ metadata:
             {
               "id": "go",
               "kind": "go",
-              "module": "github.com/aurotrone/sonoscli/cmd/sonos@latest",
+              "module": "github.com/max/sonoscli/cmd/sonos@latest",
               "bins": ["sonos"],
               "label": "Install sonoscli (go)",
             },

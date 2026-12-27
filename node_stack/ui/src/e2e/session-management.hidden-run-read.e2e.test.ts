@@ -24,7 +24,7 @@ type TrafficWindow = MockGatewayWindow & { hiddenRunReadTraffic?: ReadTraffic };
 function installReadTrafficProbe() {
   const target = window as TrafficWindow;
   const traffic: ReadTraffic = { active: 0, peak: 0, completedTargets: 0, batches: [] };
-  const mock = target.aurotroneControlUiE2eGateway!;
+  const mock = target.maxControlUiE2eGateway!;
   const rosterReads = () =>
     mock
       .findRequests("sessions.list")
@@ -116,7 +116,7 @@ suite.define(() => {
           await page.getByRole("menuitem", { name: "Mark as read", exact: true }).click();
         } else {
           await parentRow.getByRole("link").click();
-          await page.locator('aurotrone-chat-pane[aria-hidden="false"]').waitFor();
+          await page.locator('max-chat-pane[aria-hidden="false"]').waitFor();
           if (entry === "reconnect") {
             await gateway.setOnline(false);
             await waitForControlUiGatewayReconnecting(page);

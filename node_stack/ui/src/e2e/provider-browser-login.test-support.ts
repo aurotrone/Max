@@ -6,16 +6,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page } from "playwright";
 import { expect } from "vitest";
-import type { AurotroneConfig } from "../../../src/config/types.aurotrone.ts";
+import type { MaxConfig } from "../../../src/config/types.max.ts";
 import {
   PROXY_FIXTURE_CERTIFICATE,
   PROXY_FIXTURE_KEY,
 } from "../../../src/test-helpers/proxy-tls-fixture.ts";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 
@@ -27,7 +27,7 @@ export const loginSessionKey = "agent:main:browser-login";
 export const loginHistoryMarker = "Existing fixture history.";
 
 type ProviderBrowserLoginBootstrap = (context: {
-  instance: AurotroneTestInstance;
+  instance: MaxTestInstance;
   startCandidate: () => Promise<void>;
   seedConversation: () => Promise<void>;
 }) => Promise<void>;
@@ -38,22 +38,22 @@ export type ProviderBrowserLoginOptions = {
   bootstrap?: ProviderBrowserLoginBootstrap;
   firstRun?: boolean;
   beforeModelListing?: () => Promise<void>;
-  agents?: AurotroneConfig["agents"];
+  agents?: MaxConfig["agents"];
 };
 
 export const localModelName = "Local fixture model";
 
 export async function startProviderBrowserLoginFixture(options: ProviderBrowserLoginOptions = {}) {
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "provider-browser-login",
     cwd: options.cwd,
     entrypoint: options.entrypoint,
     env: {
       VITEST: "1",
-      AUROTRONE_DISABLE_BONJOUR: "1",
-      AUROTRONE_TAILNET_DNS: "files.proxy.test",
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_SKIP_PROVIDERS: undefined,
+      MAX_DISABLE_BONJOUR: "1",
+      MAX_TAILNET_DNS: "files.proxy.test",
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_SKIP_PROVIDERS: undefined,
     },
   });
   const root = instance.state.path("browser-login-fixture");
@@ -226,11 +226,11 @@ export async function startProviderBrowserLoginFixture(options: ProviderBrowserL
     );
     const startCandidate = async () => {
       Object.assign(instance.env, {
-        AUROTRONE_TEST_TAILSCALE_BINARY: shim,
-        AUROTRONE_TEST_TAILSCALE_FIXTURE_MARKER: edgeConfig,
+        MAX_TEST_TAILSCALE_BINARY: shim,
+        MAX_TEST_TAILSCALE_FIXTURE_MARKER: edgeConfig,
         NODE_EXTRA_CA_CERTS: certPath,
       });
-      const config: AurotroneConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
+      const config: MaxConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
       await instance.state.writeConfig({
         ...config,
         gateway: {
@@ -333,7 +333,7 @@ export async function startProviderBrowserLoginFixture(options: ProviderBrowserL
 
 export async function connectPairedGateway(
   page: Page,
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
 ): Promise<void> {
   const secret = page.getByLabel("Gateway secret", { exact: true });
   await secret.waitFor();

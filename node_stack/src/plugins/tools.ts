@@ -1,4 +1,4 @@
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import { isKnownCoreToolId } from "../agents/core-tool-facts.js";
 import { compileGlobPatterns, matchesAnyGlobPattern } from "../agents/glob-pattern.js";
 import {
@@ -57,7 +57,7 @@ import {
   samePluginToolSource,
 } from "./tool-inspection-state.js";
 import { setPluginToolMeta } from "./tool-metadata.js";
-import type { AurotronePluginToolContext } from "./types.js";
+import type { MaxPluginToolContext } from "./types.js";
 
 function normalizeDenylist(list?: string[]) {
   return compileGlobPatterns({
@@ -88,11 +88,11 @@ type PreparedPluginToolRuntime = {
 };
 
 function resolvePluginToolLoadState(params: {
-  context: AurotronePluginToolContext;
+  context: MaxPluginToolContext;
   toolAllowlist?: string[];
   toolDenylist?: string[];
   allowGatewaySubagentBinding?: boolean;
-  hasAuthForProvider?: AurotronePluginToolContext["hasAuthForProvider"];
+  hasAuthForProvider?: MaxPluginToolContext["hasAuthForProvider"];
   env?: NodeJS.ProcessEnv;
   preparedRuntime?: PreparedPluginToolRuntime;
 }) {
@@ -187,7 +187,7 @@ function resolvePluginToolLoadState(params: {
 }
 
 type PluginToolResolutionParams = {
-  context: AurotronePluginToolContext;
+  context: MaxPluginToolContext;
   assertInvocationCurrent?: () => void;
   bindExecutionCapabilities?: Parameters<
     typeof createPluginToolFactoryContext
@@ -197,7 +197,7 @@ type PluginToolResolutionParams = {
   toolDenylist?: string[];
   suppressNameConflicts?: boolean;
   allowGatewaySubagentBinding?: boolean;
-  hasAuthForProvider?: AurotronePluginToolContext["hasAuthForProvider"];
+  hasAuthForProvider?: MaxPluginToolContext["hasAuthForProvider"];
   env?: NodeJS.ProcessEnv;
   runtimeRegistry?: PluginRegistry;
   preparedRuntime?: PreparedPluginToolRuntime;

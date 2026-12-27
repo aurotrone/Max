@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../../config/config.js";
+import type { MaxConfig } from "../../../config/config.js";
 import { replaceTranscriptEvents } from "../../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import {
   captureGatewayDeviceRevocation,
@@ -39,7 +39,7 @@ afterEach(async () => {
 
 describe("session-memory gateway admission", () => {
   it("keeps detached manual-reset slug generation admitted after the request returns", async () => {
-    const tempDir = tempDirs.make("aurotrone-session-memory-admission-");
+    const tempDir = tempDirs.make("max-session-memory-admission-");
     const sessionId = "manual-reset-session";
     const sessionKey = "agent:main:main";
     const storePath = path.join(tempDir, "sessions.json");
@@ -47,7 +47,7 @@ describe("session-memory gateway admission", () => {
       agents: { defaults: { workspace: tempDir, model: "example/primary" } },
       hooks: { internal: { entries: { "session-memory": { enabled: true, llmSlug: true } } } },
       session: { store: storePath },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     await replaceTranscriptEvents(
       { agentId: "main", sessionId, sessionKey, storePath },
       ["user", "assistant"].map((role, index) => ({
@@ -57,7 +57,7 @@ describe("session-memory gateway admission", () => {
         message: {
           role,
           content: "Keep a descriptive memory filename",
-          __aurotrone: { senderIsOwner: true },
+          __max: { senderIsOwner: true },
         },
       })),
     );
@@ -91,7 +91,7 @@ describe("session-memory gateway admission", () => {
     await withEnvAsync(
       {
         NODE_ENV: "production",
-        AUROTRONE_TEST_FAST: undefined,
+        MAX_TEST_FAST: undefined,
         VITEST: undefined,
         VITEST_POOL_ID: undefined,
         VITEST_WORKER_ID: undefined,

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseConcreteConfigPath } from "../shared/dot-path.js";
 import { resolveMergedAccountConfig } from "./channel-account-config.js";
 import { setConfigValueAtPath } from "./config-paths.js";
-import type { AurotroneConfig } from "./config.js";
+import type { MaxConfig } from "./config.js";
 import {
   resolveChannelGroupPolicy,
   resolveChannelGroupRequireMention,
@@ -18,7 +18,7 @@ import {
 
 describe("resolveChannelGroupPolicy", () => {
   const whatsapp = (config: Record<string, unknown>) =>
-    ({ channels: { whatsapp: config } }) as AurotroneConfig;
+    ({ channels: { whatsapp: config } }) as MaxConfig;
 
   it.each(["ops.team", "Ops Team", "ops-team"])(
     "uses group restrictions from the Telegram account stored as %s",
@@ -32,7 +32,7 @@ describe("resolveChannelGroupPolicy", () => {
             accounts: { [accountKey]: { groupPolicy: "allowlist", groups }, other: {} },
           },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const params = { cfg, channel: "telegram", accountId: "ops-team" } as const;
       const scope = {
         tree: buildChannelGroupsScopeTree(cfg, "telegram", "ops-team"),
@@ -57,7 +57,7 @@ describe("resolveChannelGroupPolicy", () => {
       channels: {
         telegram: { groupPolicy: "open", accounts: { "Ops Team": { groupPolicy: "allowlist" } } },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     expect(
       resolveChannelGroupPolicy({
         cfg,
@@ -153,7 +153,7 @@ describe("resolveChannelGroupPolicy", () => {
           accounts: { default: { botToken: "123:default", groups } },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     expect(
       resolveChannelGroupPolicy({ cfg, channel: "telegram", groupId, accountId: "default" }),
     ).toMatchObject({ allowlistEnabled: true, allowed });
@@ -191,7 +191,7 @@ describe("resolveChannelGroupsConfigPath", () => {
             accounts: { [accountKey]: accountGroups ? { groups: accountGroups } : {} },
           },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const groups = resolveChannelGroups(cfg, "imessage", accountId);
       const groupsPath = resolveChannelGroupsConfigPath({
         cfg,
@@ -240,7 +240,7 @@ describe("resolveChannelGroupsConfigPath", () => {
       groups: { sibling: { requireMention: false } },
       accounts: { Work: { groups: {} }, ...(multiple ? { Other: {} } : {}) },
     };
-    const cfg = { channels: { line: channelConfig } } satisfies AurotroneConfig;
+    const cfg = { channels: { line: channelConfig } } satisfies MaxConfig;
     const groups = shallow
       ? resolveMergedAccountConfig<{ groups?: Record<string, { requireMention?: boolean }> }>({
           channelConfig,
@@ -262,7 +262,7 @@ describe("resolveChannelGroupsConfigPath", () => {
     ({ accountId, expected }) => {
       const cfg = {
         channels: { signal: { accounts: { Work: {}, default: {} } } },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       expect(
         resolveChannelGroupsConfigPath({ cfg, channel: "signal", accountId, groups: undefined }),
       ).toBe(expected);
@@ -273,7 +273,7 @@ describe("resolveChannelGroupsConfigPath", () => {
     const account = { groups: {} };
     const cfg = {
       channels: { signal: { accounts: { Work: account, work: account } } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     expect(
       resolveChannelGroupsConfigPath({
         cfg,
@@ -333,7 +333,7 @@ describe("resolveToolsBySender", () => {
         toolsBySender: { alice: { deny: ["exec"] }, "*": { allow: ["exec"] } },
         senderId: "alice",
       }),
-    ).toThrow('Untyped toolsBySender keys are retired. Run "aurotrone doctor --fix".');
+    ).toThrow('Untyped toolsBySender keys are retired. Run "max doctor --fix".');
   });
 
   it.each(["id:alice:example.invalid", "channel:matrix:alice:example.invalid"])(

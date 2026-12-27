@@ -610,7 +610,7 @@ describe("audit run explanation", () => {
         remediation: [
           {
             code: "select_execution_id",
-            text: "Select one candidate with aurotrone audit --execution <id> --explain.",
+            text: "Select one candidate with max audit --execution <id> --explain.",
           },
         ],
       },

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { runReleaseWatch } from "../../scripts/release-watch.mts";
 
-const repo = "aurotrone/aurotrone";
+const repo = "max/Max";
 const tag = "v2026.11.5-beta.1";
 const tooling = { head_branch: "release-publish/bbbbbbbbbbbb-7", head_sha: "b".repeat(40) };
 const at = (minute: number) => `2026-11-04T03:${String(minute).padStart(2, "0")}:00Z`;
@@ -20,7 +20,7 @@ const run = (id: number, file: string, title: string, fields: object = {}) => ({
   ...fields,
 });
 const parentTitle = (file: string, parent = "900/2") => `${file} [${tag}] publish parent=${parent}`;
-const parent = run(900, "aurotrone-release-publish.yml", "Aurotrone Release Publish", {
+const parent = run(900, "max-release-publish.yml", "Max Release Publish", {
   run_attempt: 2,
   actor: { login: "release-manager" },
   repository: { full_name: repo },
@@ -42,8 +42,8 @@ const runs = [
     status: "waiting",
     conclusion: null,
   }),
-  run(904, "aurotrone-npm-release.yml", parentTitle("aurotrone-npm-release.yml")),
-  run(953, "aurotrone-npm-release.yml", parentTitle("aurotrone-npm-release.yml"), {
+  run(904, "max-npm-release.yml", parentTitle("max-npm-release.yml")),
+  run(953, "max-npm-release.yml", parentTitle("max-npm-release.yml"), {
     head_sha: "e".repeat(40),
   }),
 ];
@@ -56,7 +56,7 @@ const job = (id: number, name: string, conclusion: string) => ({
 });
 const jobs: Record<string, object[]> = {
   904: [
-    job(1, "publish_aurotrone_npm", "success"),
+    job(1, "publish_max_npm", "success"),
     job(2, "Notify Windows of published Gateway packages", "failure"),
   ],
 };
@@ -131,7 +131,7 @@ describe("release:watch", () => {
         .mockClear();
       const expiry = new Date(Date.now() + minutes * 60_000).toISOString();
       const waiting = { status: "waiting", conclusion: null };
-      const publisher = job(9, "Publish plugins, then Aurotrone", "success");
+      const publisher = job(9, "Publish plugins, then Max", "success");
       const list = [
         {
           ...job(8, "Resolve release target", "success"),

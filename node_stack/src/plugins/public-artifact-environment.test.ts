@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { clearBundledDiscoveryModeMemo } from "./bundled-discovery-state.js";
 import { resolvePluginDocumentExtractors } from "./document-extractors.runtime.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
@@ -19,7 +19,7 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     clearBundledDiscoveryModeMemo();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -34,7 +34,7 @@ const artifacts = [
 ] as const;
 
 function environment(marker: string) {
-  const root = dirs.make("aurotrone-public-artifact-env-");
+  const root = dirs.make("max-public-artifact-env-");
   const bundledDir = path.join(root, "bundled");
   const pluginDir = path.join(bundledDir, PLUGIN_ID);
   const workspaceDir = path.join(root, "workspace");
@@ -53,8 +53,8 @@ function environment(marker: string) {
     },
   };
   writeArtifacts(pluginDir, {
-    "aurotrone.plugin.json": manifest,
-    "package.json": { type: "commonjs", aurotrone: { extensions: ["./index.js"] } },
+    "max.plugin.json": manifest,
+    "package.json": { type: "commonjs", max: { extensions: ["./index.js"] } },
     "index.js":
       "throw new Error('Public artifact resolution must not activate the runtime entry');\n",
   });
@@ -73,10 +73,10 @@ module.exports.createFixture${suffix} = () => ({
   return {
     env: {
       VITEST: "true",
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_BUNDLED_PLUGINS_DIR: bundledDir,
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
     },
     workspaceDir,
     manifestRecords: [createPluginManifestRecordFixture({ ...manifest, rootDir: pluginDir })],

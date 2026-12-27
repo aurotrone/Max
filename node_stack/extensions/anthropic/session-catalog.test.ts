@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
-  AurotronePluginApi,
-  AurotronePluginNodeHostCommand,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { SessionCatalogProvider as RegisteredSessionCatalogProvider } from "aurotrone/plugin-sdk/session-catalog";
+  MaxPluginApi,
+  MaxPluginNodeHostCommand,
+} from "max/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import type { SessionCatalogProvider as RegisteredSessionCatalogProvider } from "max/plugin-sdk/session-catalog";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   desktopFixtureDataDir,
@@ -44,24 +44,24 @@ function bindTestCatalogOwner(provider: RegisteredSessionCatalogProvider): Sessi
   } as SessionCatalogProvider;
 }
 
-function registerClaudeSessionCatalog(api: AurotronePluginApi): void {
+function registerClaudeSessionCatalog(api: MaxPluginApi): void {
   registerClaudeSessionDiscovery({
     ...api,
     registerNodeHostCommand: api.registerNodeHostCommand ?? (() => {}),
   });
 }
 
-function createClaudeSessionNodeHostCommands(): AurotronePluginNodeHostCommand[] {
-  const commands: AurotronePluginNodeHostCommand[] = [];
+function createClaudeSessionNodeHostCommands(): MaxPluginNodeHostCommand[] {
+  const commands: MaxPluginNodeHostCommand[] = [];
   registerClaudeSessionDiscovery({
     id: "anthropic",
     config: {},
     runtime: createPluginRuntimeMock(),
     registerSessionCatalog: () => {},
-    registerNodeHostCommand: (command: AurotronePluginNodeHostCommand) => {
+    registerNodeHostCommand: (command: MaxPluginNodeHostCommand) => {
       commands.push(command);
     },
-  } as unknown as AurotronePluginApi);
+  } as unknown as MaxPluginApi);
   return commands;
 }
 
@@ -87,7 +87,7 @@ function captureCatalogProvider(runtime: PluginRuntime): SessionCatalogProvider 
     registerSessionCatalog: (candidate: RegisteredSessionCatalogProvider) => {
       provider = bindTestCatalogOwner(candidate);
     },
-  } as unknown as AurotronePluginApi);
+  } as unknown as MaxPluginApi);
   if (!provider) {
     throw new Error("expected Anthropic session catalog registration");
   }
@@ -104,7 +104,7 @@ const nodeHostMocks = await vi.hoisted(async () => {
 });
 
 // mock-isolation: Shared owner preserves real exports with fresh command-resolution mocks.
-vi.mock("aurotrone/plugin-sdk/node-host", nodeHostMocks.mockRuntime);
+vi.mock("max/plugin-sdk/node-host", nodeHostMocks.mockRuntime);
 
 const projectFile = (home: string, ...parts: string[]) =>
   path.join(home, ".claude", "projects", "-workspace", ...parts);
@@ -120,7 +120,7 @@ async function writeClaudeExecutable(directory: string, source = "#!/bin/sh\n"):
 }
 
 async function createHome(): Promise<string> {
-  const home = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-claude-catalog-"));
+  const home = await fs.mkdtemp(path.join(os.tmpdir(), "max-claude-catalog-"));
   homes.push(home);
   return home;
 }
@@ -199,7 +199,7 @@ function writeTranscript(
   });
 }
 
-function routedConfig(model = "claude-opus-4-8"): AurotroneConfig {
+function routedConfig(model = "claude-opus-4-8"): MaxConfig {
   return {
     agents: {
       defaults: { models: { [`anthropic/${model}`]: { agentRuntime: { id: "claude-cli" } } } },
@@ -254,7 +254,7 @@ async function writeDesktopSession(
   await writeDesktopMetadata(desktopFixtureDataDir(home), "fixture", {
     sessionId: DESKTOP_SESSION_ID,
     cliSessionId: sessionId,
-    cwd: "/work/aurotrone",
+    cwd: "/work/max",
     title: "Desktop session",
     ...metadata,
   });
@@ -740,7 +740,7 @@ describe("Claude session catalog", () => {
   );
 
   it("refreshes creation availability when a non-default Claude CLI route changes", () => {
-    let config: AurotroneConfig = {};
+    let config: MaxConfig = {};
     const provider = captureCatalogProvider(
       createPluginRuntimeMock({ config: { current: () => config } }),
     );
@@ -760,7 +760,7 @@ describe("Claude session catalog", () => {
     {
       policy: "runtime",
       research: {
-        models: { "anthropic/claude-opus-4-8": { agentRuntime: { id: "aurotrone" } } },
+        models: { "anthropic/claude-opus-4-8": { agentRuntime: { id: "max" } } },
       },
     },
     {
@@ -779,7 +779,7 @@ describe("Claude session catalog", () => {
           research: { ...research },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const provider = captureCatalogProvider(
       createPluginRuntimeMock({ config: { current: () => config } }),
     );
@@ -1772,7 +1772,7 @@ describe("Claude session catalog", () => {
     const api = {
       runtime: {},
       registerSessionCatalog,
-    } as unknown as AurotronePluginApi;
+    } as unknown as MaxPluginApi;
     registerClaudeSessionCatalog(api);
     expect(registerSessionCatalog).toHaveBeenCalledWith(
       expect.objectContaining({ id: "claude", label: "Claude Code" }),

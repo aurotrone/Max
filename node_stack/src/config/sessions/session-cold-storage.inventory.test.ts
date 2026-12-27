@@ -12,12 +12,12 @@ import {
   createAgentDatabaseInspectionRefusal,
   recordAgentDatabaseAdmissions,
 } from "../../state/agent-database-admission.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { getSessionColdStorageStatus } from "./session-cold-storage-status.js";
 import { runSessionColdStorageMaintenance } from "./session-cold-storage.js";
 import {
@@ -27,7 +27,7 @@ import {
 } from "./session-cold-storage.test-support.js";
 import { historyLane, sessionStoreLane } from "./session-transcript-worker-resources.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let fixture: Awaited<ReturnType<typeof createSessionColdStorageFixture>>;
 let embeddedBytes: number;
 let embeddedBlob: Buffer;
@@ -49,7 +49,7 @@ const emptyInventory = (storePath: string) => ({
   walBytes: 0,
 });
 beforeAll(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal" });
+  state = await createMaxTestState({ scenario: "minimal" });
   fixture = await createSessionColdStorageFixture(state.statePath("shared.sqlite"));
   await runSessionColdStorageMaintenance({ config: maintenanceConfig(fixture.scope.storePath) });
   const directory = state.statePath("cold");
@@ -58,7 +58,7 @@ beforeAll(async () => {
   embeddedBlob = await fs.readFile(path.join(directory, archives[0]!));
   embeddedBytes = embeddedBlob.length;
   setStorage(fixture.database(), "sqlite");
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
 });
 afterEach(() => vi.restoreAllMocks());
 afterAll(() => state.cleanup());
@@ -66,7 +66,7 @@ afterAll(() => state.cleanup());
 it.each(["sqlite", "file"] as const)(
   "reports current %s archive storage without parent SQLite",
   async (storage) => {
-    const missing = state.statePath("missing", "aurotrone-agent.sqlite");
+    const missing = state.statePath("missing", "max-agent.sqlite");
     const foreign =
       storage === "file" ? openNodeSqliteDatabase(fixture.scope.storePath) : undefined;
     if (foreign) {
@@ -108,7 +108,7 @@ it.each(["sqlite", "file"] as const)(
 );
 
 it("refuses a replaced source while its worker inventory is delayed", async () => {
-  const missing = state.statePath("delayed", "aurotrone-agent.sqlite");
+  const missing = state.statePath("delayed", "max-agent.sqlite");
   await fs.mkdir(path.dirname(missing), { recursive: true });
   const entered = createDeferredCore();
   const release = createDeferredCore();

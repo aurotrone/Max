@@ -1,10 +1,10 @@
 import "../../test/dom.setup.ts";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
 import type {
   ControlUiAgentPickerProps,
   ControlUiComponents,
-} from "aurotrone/plugin-sdk/control-ui";
+} from "max/plugin-sdk/control-ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createGatewaySession,

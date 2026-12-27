@@ -27,7 +27,7 @@ const suite = createControlUiE2eSuite({
   trackBrowserContexts: true,
   unavailableMessage: (executablePath) => `Playwright Chromium is unavailable at ${executablePath}`,
 });
-const captureProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 let artifactDir: string;
 beforeEach(() => {
   if (captureProof) {
@@ -372,7 +372,7 @@ suite.define(() => {
     );
     await waitForSessionDiff(page);
     const presentedFiles = page.locator(
-      'aurotrone-chat-pane[aria-hidden="false"] .session-diff__filename',
+      'max-chat-pane[aria-hidden="false"] .session-diff__filename',
     );
     const firstFileToggle = page.locator(".session-diff__file-toggle").first();
     expect(await firstFileToggle.getAttribute("aria-expanded")).toBe("false");
@@ -395,7 +395,7 @@ suite.define(() => {
     await expect.poll(reads).toEqual(sessionPatches);
     expect(
       await firstFileToggle.evaluate((element) =>
-        element.closest("aurotrone-chat-pane")?.getAttribute("aria-hidden"),
+        element.closest("max-chat-pane")?.getAttribute("aria-hidden"),
       ),
     ).toBe("true");
 
@@ -423,7 +423,7 @@ suite.define(() => {
 
     await expect
       .poll(() => page.locator(".session-diff .session-diff__note").textContent())
-      .toBe("Aurotrone couldn’t find or read a Git repository for this workspace.");
+      .toBe("Max couldn’t find or read a Git repository for this workspace.");
     expect(await gateway.getRequests("sessions.files.list")).toHaveLength(0);
     expect(await reviewReads(gateway)).toEqual([allChanges]);
   });
@@ -452,7 +452,7 @@ suite.define(() => {
     await page.getByRole("menuitem", { name: "Commits", exact: true }).click();
     await page.getByRole("menuitemradio", { name: "abc1234 Earlier review change" }).click();
     await text(review, ".session-diff__note").toBe(
-      "Aurotrone can’t show this commit here. Choose All changes.",
+      "Max can’t show this commit here. Choose All changes.",
     );
     await scope.click();
     await page.getByRole("menuitemradio", { name: "All changes", exact: true }).click();
@@ -653,7 +653,7 @@ suite.define(() => {
     await gateway.deferNext("sessions.diff", uncommitted, { exactParams: true });
     await scopeControl.click();
     await page.getByRole("menuitemradio", { name: "Uncommitted", exact: true }).click();
-    await expect.poll(() => panel.locator("aurotrone-panel-loading-skeleton").count()).toBe(1);
+    await expect.poll(() => panel.locator("max-panel-loading-skeleton").count()).toBe(1);
     expect(await panel.locator(".session-diff__file").count()).toBe(0);
     await gateway.resolveDeferred("sessions.diff", undefined, {
       match: uncommitted,
@@ -671,7 +671,7 @@ suite.define(() => {
     await page
       .getByRole("menuitemradio", { name: "abc1234 First feature change", exact: true })
       .click();
-    await expect.poll(() => panel.locator("aurotrone-panel-loading-skeleton").count()).toBe(1);
+    await expect.poll(() => panel.locator("max-panel-loading-skeleton").count()).toBe(1);
     expect(await panel.locator(".session-diff__file").count()).toBe(0);
     await gateway.resolveDeferred("sessions.diff", undefined, { match: commit, exactParams: true });
     await expect.poll(() => scopeControl.textContent()).toBe("abc1234 First feature change");
@@ -715,7 +715,7 @@ suite.define(() => {
         reviewPatches((await diffRequests()).slice(startupReads.length), sessionKey),
       )
       .toEqual([patch]);
-    await expect.poll(() => panel.locator("aurotrone-panel-loading-skeleton").count()).toBe(1);
+    await expect.poll(() => panel.locator("max-panel-loading-skeleton").count()).toBe(1);
     expect(await filenames.allTextContents()).toEqual([]);
     await gateway.resolveDeferred("sessions.diff", undefined, { match: patch, exactParams: true });
     await expect.poll(() => filenames.allTextContents()).toEqual(["notes.md"]);
@@ -737,7 +737,7 @@ suite.define(() => {
       });
     }
     expect(await filenames.allTextContents()).toEqual(["notes.md"]);
-    expect(await panel.locator("aurotrone-panel-loading-skeleton").count()).toBe(0);
+    expect(await panel.locator("max-panel-loading-skeleton").count()).toBe(0);
     expect(await panel.getByRole("button", { name: "Refresh changes" }).isDisabled()).toBe(true);
     expect(
       await panel
@@ -782,7 +782,7 @@ suite.define(() => {
     expect(await reviewReads(gateway)).toEqual([]);
     await activateChatHeaderPanelAction(page, "Show session changes");
     await text(page, ".session-diff .session-diff__note").toBe(
-      "Aurotrone couldn’t find or read a Git repository for this workspace.",
+      "Max couldn’t find or read a Git repository for this workspace.",
     );
     const startupReads = await gateway.getRequests("sessions.diff");
     expect(reviewPatches(startupReads)).toEqual([allChanges]);

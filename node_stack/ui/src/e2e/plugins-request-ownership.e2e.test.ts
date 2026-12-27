@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { Locator, Page } from "playwright";
 import { expect, it } from "vitest";
 import { createPluginDeclaredSurface } from "../../../test/helpers/plugin-declared-surface.ts";
@@ -17,7 +17,7 @@ import { createUpdateRunFixture } from "../test-helpers/update-run.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Plugin request ownership" });
-const capture = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const capture = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const featureMethods = [
   "config.get",
   "config.schema",
@@ -119,7 +119,7 @@ async function captureSettled(page: Page, name: string, surface: Locator = page.
     const dir = createControlUiE2eArtifactDir(name);
     await writeFile(
       path.join(dir, "result.png"),
-      await takeControlUiViewportScreenshot(page, surface, [page.locator("aurotrone-plugins-page")]),
+      await takeControlUiViewportScreenshot(page, surface, [page.locator("max-plugins-page")]),
     );
   }
 }
@@ -231,7 +231,7 @@ suite.define(() => {
       expect(request.params).toEqual({ source: "aurohub", packageName: "beta" });
       await gateway.resolveDeferred("plugins.catalog.get", alpha);
       await captureSettled(page, "plugin-installing-ownership");
-      expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
+      expect(await page.locator("max-modal-dialog").count()).toBe(0);
       expect(await gateway.getRequests("plugins.install")).toHaveLength(1);
       await gateway.rejectDeferred("plugins.install", {
         code: "UNAVAILABLE",
@@ -288,7 +288,7 @@ suite.define(() => {
           await expect.poll(() => install.isDisabled()).toBe(true);
           await expect
             .poll(() => install.getAttribute("title"))
-            .toBe("Paused while Aurotrone updates");
+            .toBe("Paused while Max updates");
           expect(await page.locator(".oc-banner[role=status]").count()).toBe(0);
           if (touch) {
             const bounds = await install.boundingBox();
@@ -304,7 +304,7 @@ suite.define(() => {
               .poll(() =>
                 page
                   .getByRole("tooltip")
-                  .filter({ hasText: "Paused while Aurotrone updates" })
+                  .filter({ hasText: "Paused while Max updates" })
                   .isVisible(),
               )
               .toBe(true);
@@ -324,7 +324,7 @@ suite.define(() => {
           });
           await expect
             .poll(() => install.getAttribute("title"))
-            .toBe("Paused while Aurotrone updates");
+            .toBe("Paused while Max updates");
           await captureSettled(
             page,
             touch ? "plugin-update-reconciliation-touch" : "plugin-update-reconciliation",

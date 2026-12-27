@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as bootstrapFiles from "./bootstrap-files.js";
 import * as identity from "./identity.js";
 import {
@@ -13,7 +13,7 @@ import { REALTIME_VOICE_AGENT_CONTEXT_INSTRUCTIONS as framing } from "./realtime
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let workspaceDir: string;
-let config: AurotroneConfig;
+let config: MaxConfig;
 type ContextOptions = Omit<
   Parameters<typeof resolveRealtimeVoiceAgentContextInstructions>[0],
   "config" | "agentId"
@@ -23,7 +23,7 @@ const bootstrap = (options: ContextOptions = {}) =>
 const voice = (options: ContextOptions = {}) =>
   resolveRealtimeVoiceAgentContextInstructions({ config, agentId: "main", ...options });
 beforeEach(() => {
-  workspaceDir = tempDirs.make("aurotrone-realtime-bootstrap-");
+  workspaceDir = tempDirs.make("max-realtime-bootstrap-");
   config = {
     agents: { defaults: { workspace: workspaceDir }, entries: { main: {} } },
   };
@@ -50,14 +50,14 @@ it.each([1, 1_000])("bounds %i-line profiles without leaking paths", async (line
     files: lines === 1 ? undefined : ["IDENTITY.md", "USER.md", "SOUL.md"],
   });
   for (const text of [
-    "Aurotrone realtime voice profile context",
+    "Max realtime voice profile context",
     "### IDENTITY.md\nName: Wilfred",
     "### USER.md\nUser likes concise answers.",
     "### SOUL.md\nWarm and dry.",
   ]) {
     expect(instructions).toContain(text);
   }
-  expect(instructions).not.toMatch(/AGENTS\.md|Do not load me here\.|aurotrone_agent_consult/u);
+  expect(instructions).not.toMatch(/AGENTS\.md|Do not load me here\.|max_agent_consult/u);
   expect(instructions).not.toContain(workspaceDir);
   expect(instructions?.length).toBeLessThanOrEqual(12_000);
 });
@@ -111,7 +111,7 @@ it.each([false, true])(
       expect(instructions).not.toContain("Configured identity:");
       expect(warn).toHaveBeenCalledWith(expect.stringContaining("identity unavailable"));
     } else {
-      const prefix = `${framing}\n\nConfigured identity:\n- Name: Wilfred\n- Emoji: 🦞\n- Vibe: dry\n- Theme: friendly\n- Creature/persona: lobster\n\nAurotrone realtime voice profile context:`;
+      const prefix = `${framing}\n\nConfigured identity:\n- Name: Wilfred\n- Emoji: 🦞\n- Vibe: dry\n- Theme: friendly\n- Creature/persona: lobster\n\nMax realtime voice profile context:`;
       expect(instructions.startsWith(prefix)).toBe(true);
     }
   },

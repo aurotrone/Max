@@ -1,4 +1,4 @@
-import { definePage, type RouteLoaderOptions } from "@aurotrone/uirouter";
+import { definePage, type RouteLoaderOptions } from "@max/uirouter";
 import { routePageSpec } from "../../app-route-paths.ts";
 import type { SolidRouteProps } from "../../app-route-types.tsx";
 import type { ApplicationContext } from "../../app/context.ts";

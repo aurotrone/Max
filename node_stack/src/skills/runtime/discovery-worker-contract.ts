@@ -1,5 +1,5 @@
-import type { FsSafeNativeMode } from "@aurotrone/fs-safe/config";
-import type { FsSafeErrorCode, FsSafeErrorDetails } from "@aurotrone/fs-safe/errors";
+import type { FsSafeNativeMode } from "@max/fs-safe/config";
+import type { FsSafeErrorCode, FsSafeErrorDetails } from "@max/fs-safe/errors";
 import type { SandboxFsPreparation } from "../../agents/sandbox/fs-bridge.types.js";
 import type {
   resolveSandboxFsPreparation,
@@ -36,13 +36,13 @@ export function captureSkillsDiscoveryEnvironment() {
   return {
     HOME: process.env.HOME,
     USERPROFILE: process.env.USERPROFILE,
-    AUROTRONE_HOME: process.env.AUROTRONE_HOME,
-    AUROTRONE_PROFILE: process.env.AUROTRONE_PROFILE,
-    AUROTRONE_STATE_DIR: process.env.AUROTRONE_STATE_DIR,
-    AUROTRONE_CONFIG_PATH: process.env.AUROTRONE_CONFIG_PATH,
-    AUROTRONE_BUNDLED_SKILLS_DIR: process.env.AUROTRONE_BUNDLED_SKILLS_DIR,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: process.env.AUROTRONE_BUNDLED_PLUGINS_DIR,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS,
+    MAX_HOME: process.env.MAX_HOME,
+    MAX_PROFILE: process.env.MAX_PROFILE,
+    MAX_STATE_DIR: process.env.MAX_STATE_DIR,
+    MAX_CONFIG_PATH: process.env.MAX_CONFIG_PATH,
+    MAX_BUNDLED_SKILLS_DIR: process.env.MAX_BUNDLED_SKILLS_DIR,
+    MAX_BUNDLED_PLUGINS_DIR: process.env.MAX_BUNDLED_PLUGINS_DIR,
+    MAX_DISABLE_BUNDLED_PLUGINS: process.env.MAX_DISABLE_BUNDLED_PLUGINS,
     PREFIX: process.env.PREFIX,
     ANDROID_DATA: process.env.ANDROID_DATA,
   };

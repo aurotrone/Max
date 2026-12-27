@@ -11,7 +11,7 @@ const tempDirs: string[] = [];
 
 beforeEach(() => {
   vi.resetModules();
-  vi.stubEnv("AUROTRONE_CI_TEST_TIMINGS", undefined);
+  vi.stubEnv("MAX_CI_TEST_TIMINGS", undefined);
 });
 
 afterEach(() => {
@@ -31,7 +31,7 @@ const qaLabFiles = [
   "extensions/qa-lab/src/control-ui-automation-management.real-gateway.e2e.test.ts",
   "extensions/qa-lab/src/control-ui-media-transcript.real-gateway.e2e.test.ts",
   "extensions/qa-lab/src/session-host-command-state.real-gateway.e2e.test.ts",
-  "extensions/qa-lab/src/control-ui-aurotrone-delegation.real-gateway.e2e.test.ts",
+  "extensions/qa-lab/src/control-ui-max-delegation.real-gateway.e2e.test.ts",
 ] as const;
 const serialGatewayFiles =
   `browser-dictation-recovery browser-pair-code browser-talk-end-detach chat-github-tool-surface chat-provider-failure-cause chat-send-leaf-ancestor chat-session-file-names chat-steer-deferred-custody chat-stop-external-run chat-steer-send-now chat-video-original chat-yield-pending-reply deepseek-search desktop-resize gateway-fresh-visit guest-owner-filter labs-graduation plugin-inline-view session-management.new-nested theme-startup template-upload`
@@ -326,11 +326,11 @@ function probeOwnership(
       env: {
         ...process.env,
         CI: "1",
-        AUROTRONE_VITEST_INCLUDE_FILE: "",
-        AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY: options.skipRealGateway ? "1" : "",
-        AUROTRONE_UI_E2E_SKIP_PRODUCTION_ARTIFACT: options.skipProductionArtifact ? "1" : "",
-        AUROTRONE_UI_E2E_PRODUCTION_ARTIFACT_ROOT: options.productionArtifact ? canonicalRoot : "",
-        AUROTRONE_UI_E2E_DEPLOYMENT_ARTIFACT_ROOT: options.reuseProductionArtifact
+        MAX_VITEST_INCLUDE_FILE: "",
+        MAX_UI_E2E_SKIP_REAL_GATEWAY: options.skipRealGateway ? "1" : "",
+        MAX_UI_E2E_SKIP_PRODUCTION_ARTIFACT: options.skipProductionArtifact ? "1" : "",
+        MAX_UI_E2E_PRODUCTION_ARTIFACT_ROOT: options.productionArtifact ? canonicalRoot : "",
+        MAX_UI_E2E_DEPLOYMENT_ARTIFACT_ROOT: options.reuseProductionArtifact
           ? canonicalRoot
           : "",
       },

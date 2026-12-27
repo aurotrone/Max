@@ -1,6 +1,6 @@
 # Session Share
 
-Let teammates read selected Aurotrone conversations from another Gateway.
+Let teammates read selected Max conversations from another Gateway.
 Session Share publishes user and assistant text in a read-only session catalog;
 the source operator chooses which session groups to share.
 
@@ -13,5 +13,5 @@ state directory, and configuration as its Gateway.
 Pair it with the receiver using the guide's two-command allowlist for session
 listings and reads. The source must stay connected for browsing.
 
-See the [Session Share guide](https://docs.aurotrone.ai/plugins/session-share) for
+See the [Session Share guide](https://docs.max.ai/plugins/session-share) for
 pairing, viewer permissions, and sharing boundaries.

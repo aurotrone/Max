@@ -135,7 +135,7 @@ test("session:patch hook mutations cannot change the response path", async () =>
   const resolved = {
     modelProvider: "anthropic",
     model: "claude-opus-4-6",
-    agentRuntime: { id: "aurotrone", source: "implicit" },
+    agentRuntime: { id: "max", source: "implicit" },
     runtimeSelectionLocked: false,
   };
   const patched = await rpcOk<{ entry: { label?: string }; resolved: typeof resolved }>(

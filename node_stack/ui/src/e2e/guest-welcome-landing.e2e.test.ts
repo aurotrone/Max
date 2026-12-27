@@ -44,7 +44,7 @@ function guestScenario(
     featureMethods: [...defaultControlUiFeatureMethods, GUEST_WELCOME_ENSURE_METHOD],
     sessionTranscripts: {
       [welcome.key]: {
-        messages: [chatMessage("assistant", "Welcome to Aurotrone Team, Sam.", { timestamp: 1 })],
+        messages: [chatMessage("assistant", "Welcome to Max Team, Sam.", { timestamp: 1 })],
       },
       [shared.key]: {
         messages: [chatMessage("assistant", "Onboarding notes.", { timestamp: 1 })],
@@ -66,7 +66,7 @@ const onSession = (sessionId: string) => (url: URL) =>
   decodeURIComponent(url.pathname).includes(sessionId);
 const visitedKeys = (page: Page) =>
   page.evaluate(() =>
-    Object.keys(localStorage).filter((key) => key.startsWith("aurotrone.guestWelcome.visited.v1:")),
+    Object.keys(localStorage).filter((key) => key.startsWith("max.guestWelcome.visited.v1:")),
   );
 
 async function expectQuietLanding(
@@ -85,7 +85,7 @@ suite.define(() => {
       const gateway = await installMockGateway(page, guestScenario(ready(false)));
       await page.goto(suite.server.baseUrl);
       await expectBrowser(page).toHaveURL(onSession(welcome.sessionId));
-      await expectBrowser(page.getByText("Welcome to Aurotrone Team, Sam.")).toBeVisible();
+      await expectBrowser(page.getByText("Welcome to Max Team, Sam.")).toBeVisible();
       expect(await gateway.getRequests(GUEST_WELCOME_ENSURE_METHOD)).toHaveLength(1);
       expect((await gateway.waitForRequest(GUEST_WELCOME_ENSURE_METHOD)).params).toEqual({});
       expect(await visitedKeys(page)).toHaveLength(1);
@@ -157,7 +157,7 @@ suite.define(() => {
         .filter({ hasText: "Couldn’t set up your welcome session. Try again." });
       await expectBrowser(failure).toContainText("Roboauro is busy right now.");
       expect(await label.evaluate((el) => el.getBoundingClientRect().left)).toBe(pendingEdge);
-      await page.locator(`aurotrone-app-sidebar [data-session-key="${shared.key}"]`).first().click();
+      await page.locator(`max-app-sidebar [data-session-key="${shared.key}"]`).first().click();
       await expectBrowser(page.getByText("Onboarding notes.")).toBeVisible();
       await expectBrowser(failure).toBeVisible();
 

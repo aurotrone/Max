@@ -203,7 +203,7 @@ export async function confirmAndStartUpdateRuntime(
         let closeButton: HTMLButtonElement | undefined;
         updateView = (next) => setView(() => next);
         return (
-          <aurotrone-modal-dialog
+          <max-modal-dialog
             prop:initialFocus={() => (closeButton?.isConnected ? closeButton : cancelButton)}
             label={view.route.title}
             description={view.body}
@@ -284,7 +284,7 @@ export async function confirmAndStartUpdateRuntime(
                   )}
                 </Show>
               </div>
-              <aurotrone-modal-actions class="oc-dialog__footer">
+              <max-modal-actions class="oc-dialog__footer">
                 <Show
                   when={view.finished || view.showRecovery}
                   fallback={
@@ -371,9 +371,9 @@ export async function confirmAndStartUpdateRuntime(
                     </button>
                   </Show>
                 </Show>
-              </aurotrone-modal-actions>
+              </max-modal-actions>
             </div>
-          </aurotrone-modal-dialog>
+          </max-modal-dialog>
         );
       }, host);
     };

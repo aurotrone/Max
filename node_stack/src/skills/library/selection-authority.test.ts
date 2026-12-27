@@ -18,12 +18,12 @@ import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import * as workerStore from "../../infra/sqlite-worker-store.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import * as stateReads from "../../state/max-state-db-readonly.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
 import {
-  closeAurotroneStateDatabaseAsync as closeDatabase,
-  openAurotroneStateDatabase as openDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync as closeDatabase,
+  openMaxStateDatabase as openDatabase,
+} from "../../state/max-state-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import {
   linkEmail,
@@ -281,7 +281,7 @@ it("skips empty-session SQL and refreshes committed profile and library facts", 
   });
   onTestFinished((await prepareUserProfileCatalog(options)).release);
   const { db } = openDatabase(options);
-  using reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+  using reads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
   const before = await prepareSession(admin, options);
   const request = reads.mock.calls.find(([, command]) => command.type === "skillLibrary.read")?.[1];
   reads.mockRestore();
@@ -547,7 +547,7 @@ it.each(["role", "alias", "upload expiry"])("rechecks %s after publish", async (
 
 const noop = () => {};
 const inRoot = <T>(root: string, run: () => Promise<T>) =>
-  withEnvAsync({ AUROTRONE_STATE_DIR: root }, run);
+  withEnvAsync({ MAX_STATE_DIR: root }, run);
 const resourceContent =
   "---\nname: guide\ndescription: Saved procedure\n---\n# Guide\nRead references/data.bin.\n";
 function snapshotFor(...pins: NonNullable<SkillSnapshot["librarySelections"]>): SkillSnapshot {
@@ -650,7 +650,7 @@ it.each(["ordinary", "artifact-preserving", "disposable"] as const)(
         await stateReads.withArtifactPreservingStateReads(run);
       } else if (mode === "disposable") {
         await stateReads.withArtifactPreservingStateReads(() =>
-          stateReads.withDisposableAurotroneStateReads(databasePath, run),
+          stateReads.withDisposableMaxStateReads(databasePath, run),
         );
       } else {
         await run();
@@ -674,9 +674,9 @@ it("reads both phases from the active snapshot without fetching hidden manifests
   );
   snapshot.librarySelections!.push(libraryPin(hidden.entry));
   await closeDatabase();
-  const execute = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+  const execute = vi.spyOn(stateReads, "executeExistingMaxStateRead");
   await inRoot(root, () =>
-    stateReads.withAurotroneStateDatabaseReadSnapshot(async () => {
+    stateReads.withMaxStateDatabaseReadSnapshot(async () => {
       const database = openDatabase(options);
       database.db
         .prepare(
@@ -739,7 +739,7 @@ it.each(["root", "authority", "admission", "selection", "descriptions", "manifes
       try {
         await entered.promise;
         if (change === "root") {
-          process.env.AUROTRONE_STATE_DIR = other;
+          process.env.MAX_STATE_DIR = other;
         } else if (change === "authority") {
           current = false;
         } else if (change === "admission") {
@@ -760,7 +760,7 @@ it.each(["root", "authority", "admission", "selection", "descriptions", "manifes
             value: [{ name: originalPin.name, description: "Saved procedure" }],
           });
           if (change === "root") {
-            expect(fs.existsSync(path.join(other, "state", "aurotrone.sqlite"))).toBe(false);
+            expect(fs.existsSync(path.join(other, "state", "max.sqlite"))).toBe(false);
           } else {
             expect(loadSelection([originalPin])[0]?.skill.name).toBe(originalPin.name);
           }
@@ -775,7 +775,7 @@ it.each(["root", "authority", "admission", "selection", "descriptions", "manifes
 
 it.each(["file", "table"] as const)("keeps missing %s storage absent", async (missing) => {
   const root = tempDirs.make("skill-library-missing-read-");
-  const options = { env: { AUROTRONE_STATE_DIR: root } };
+  const options = { env: { MAX_STATE_DIR: root } };
   if (missing === "table") {
     openDatabase(options);
     await closeDatabase();
@@ -786,7 +786,7 @@ it.each(["file", "table"] as const)("keeps missing %s storage absent", async (mi
   expect(() => selection.assertPreparedSkillLibrarySelection(pins)).not.toThrow();
   await inRoot(root, () => expectCode(deliver(snapshot, noop), "NOT_FOUND"));
   if (missing === "file") {
-    expect(fs.existsSync(path.join(root, "state", "aurotrone.sqlite"))).toBe(false);
+    expect(fs.existsSync(path.join(root, "state", "max.sqlite"))).toBe(false);
   } else {
     expect(tableExists(openDatabase(options).db, "skill_library_entries")).toBe(false);
   }
@@ -803,8 +803,8 @@ it.each(["workspace", "library"] as const)("preserves the first %s error", async
       frontmatter: {},
       filePath: path.join(root, name, "SKILL.md"),
       baseDir: path.join(root, name),
-      source: "aurotrone-workspace",
-      sourceOptions: { source: "aurotrone-workspace" },
+      source: "max-workspace",
+      sourceOptions: { source: "max-workspace" },
     }),
   );
   const [workspace, library] = skills;

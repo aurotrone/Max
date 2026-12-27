@@ -16,7 +16,7 @@ it.skipIf(!isLiveTestEnabled())(
         agents: {
           defaults: {
             model: { primary: "openai/gpt-6.1-sol" },
-            models: { "openai/gpt-6.1-sol": { agentRuntime: { id: "aurotrone" } } },
+            models: { "openai/gpt-6.1-sol": { agentRuntime: { id: "max" } } },
             thinkingDefault: "low",
             skipBootstrap: true,
             skills: [],

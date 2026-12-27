@@ -8,12 +8,12 @@ import {
   writePersistedAuthProfileStoreRaw,
 } from "../agents/auth-profiles/sqlite.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   collectAuthProfileHealthFindings,
   inspectAuthProfileHealth,
@@ -43,11 +43,11 @@ afterEach(() => {
 });
 
 function withFleet(
-  run: (state: AurotroneTestState, cfg: AurotroneConfig) => Promise<void>,
+  run: (state: MaxTestState, cfg: MaxConfig) => Promise<void>,
   relocated = true,
 ) {
-  return withAurotroneTestState({ prefix: "aurotrone-doctor-auth-" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  return withMaxTestState({ prefix: "max-doctor-auth-" }, async (state) => {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries: { alpha: {}, beta: {} } },
       plugins: { enabled: false },
     };
@@ -61,13 +61,13 @@ function withFleet(
 function profiles(value: AuthProfileStore["profiles"], dir?: string) {
   writePersistedAuthProfileStoreRaw({ version: 1, profiles: value }, dir);
 }
-function doctorFixtureConfig(config: unknown): AurotroneConfig {
-  return config as AurotroneConfig;
+function doctorFixtureConfig(config: unknown): MaxConfig {
+  return config as MaxConfig;
 }
 const profileId = "diagnostic-provider:shared";
 const recoveryHint =
-  "Re-authenticate with `aurotrone models auth login --provider diagnostic-provider --profile-id 'diagnostic-provider:shared'`.";
-const inspect = (cfg: AurotroneConfig, repair = false) =>
+  "Re-authenticate with `max models auth login --provider diagnostic-provider --profile-id 'diagnostic-provider:shared'`.";
+const inspect = (cfg: MaxConfig, repair = false) =>
   inspectAuthProfileHealth({
     cfg,
     prompter: createDoctorPrompter({
@@ -112,7 +112,7 @@ describe("Doctor shared auth health", () => {
           target: "diagnostic-provider:missing",
           path: resolveAuthProfileDatabasePath(agentDir),
           requirement: "missing_ordered_profile",
-          fixHint: expect.stringContaining("aurotrone models auth list --agent alpha"),
+          fixHint: expect.stringContaining("max models auth list --agent alpha"),
         }),
         expect.objectContaining({
           target: profileId,
@@ -145,7 +145,7 @@ describe("Doctor shared auth health", () => {
         expect.objectContaining({
           target: "openai:default",
           requirement: "missing_credential",
-          fixHint: expect.stringContaining("aurotrone models auth login --provider openai"),
+          fixHint: expect.stringContaining("max models auth login --provider openai"),
         }),
       ]);
       expect(cliCredentials.readCodex).not.toHaveBeenCalled();
@@ -272,10 +272,10 @@ it("reports legacy shared auth until its owner is relocated", async () => {
     expect(await collectSharedAuthStoreFindings(state.env)).toEqual([
       expect.objectContaining({
         category: "recommended",
-        fixHint: expect.stringContaining("aurotrone doctor --fix"),
+        fixHint: expect.stringContaining("max doctor --fix"),
       }),
     ]);
-    const env = { ...state.env, AUROTRONE_STATE_DIR: state.statePath("relocated") };
+    const env = { ...state.env, MAX_STATE_DIR: state.statePath("relocated") };
     writeConfigMachineState("auth.sharedStore", { location: "state-db" }, { env });
     expect(await collectSharedAuthStoreFindings(env)).toEqual([]);
   }, false);

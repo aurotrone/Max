@@ -19,7 +19,7 @@ afterEach(async () => {
 });
 
 async function makeRoot(): Promise<string> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-node-prefix-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-node-prefix-"));
   roots.push(root);
   return root;
 }
@@ -34,7 +34,7 @@ function nvmNode(root: string, version: string): string {
 }
 
 function nvmScript(root: string, version: string): string {
-  return path.join(root, ".nvm/versions/node", version, "lib/node_modules/aurotrone/dist/index.js");
+  return path.join(root, ".nvm/versions/node", version, "lib/node_modules/max/dist/index.js");
 }
 
 describe("gateway node version prefix", () => {
@@ -68,7 +68,7 @@ describe("gateway node version prefix", () => {
     });
     expect(issue?.message).toContain("v24.22.1");
     expect(issue?.message).toContain("v24.16.0");
-    expect(issue?.message).toContain("stops the gateway before Aurotrone can start");
+    expect(issue?.message).toContain("stops the gateway before Max can start");
   });
 
   it("reports a missing package path while the other Node binary still exists", async () => {
@@ -120,11 +120,11 @@ describe("gateway node version prefix", () => {
       const repair = describeGatewayNodeVersionRepair({
         code: GATEWAY_NODE_PREFIX_SKEW,
         entrypointPath:
-          "C:/Users/example/fnm/node-versions/v24.16.0/installation/node_modules/aurotrone/dist/index.js",
+          "C:/Users/example/fnm/node-versions/v24.16.0/installation/node_modules/max/dist/index.js",
         plannedNodePath: "C:/Users/example/fnm/node-versions/v24.22.1/installation/node.exe",
       });
       expect(repair.action).toContain(
-        "aurotrone gateway install --runtime-path C:/Users/example/fnm/node-versions/v24.16.0/installation/node.exe --force",
+        "max gateway install --runtime-path C:/Users/example/fnm/node-versions/v24.16.0/installation/node.exe --force",
       );
     });
   });
@@ -132,7 +132,7 @@ describe("gateway node version prefix", () => {
   it("ignores package paths outside a version manager", async () => {
     const root = await makeRoot();
     const nodePath = path.join(root, "usr/bin/node");
-    const entrypointPath = path.join(root, "usr/lib/node_modules/aurotrone/dist/index.js");
+    const entrypointPath = path.join(root, "usr/lib/node_modules/max/dist/index.js");
     await writeFile(nodePath);
     await expect(
       auditGatewayNodeVersionChange({ nodePath, entrypointPath }),
@@ -157,7 +157,7 @@ describe("gateway node version prefix", () => {
     const message = formatGatewayNodePrefixStartupWarning({
       nodePath: "/home/example/.local/share/fnm/node-versions/v24.22.1/installation/bin/node",
       packageRoot:
-        "/home/example/.local/share/fnm/node-versions/v22.22.0/installation/lib/node_modules/aurotrone",
+        "/home/example/.local/share/fnm/node-versions/v22.22.0/installation/lib/node_modules/max",
     });
     expect(message).toContain("Gateway Node v24.22.1 (");
     expect(message).toContain("does not own this install (v22.22.0 at ");
@@ -171,7 +171,7 @@ describe("gateway node version prefix", () => {
       const entrypointPath = path.join(
         root,
         directory,
-        "node-versions/v24.16.0/installation/lib/node_modules/aurotrone/dist/index.js",
+        "node-versions/v24.16.0/installation/lib/node_modules/max/dist/index.js",
       );
       await writeFile(nodePath);
       await writeFile(entrypointPath);
@@ -196,7 +196,7 @@ describe("gateway node version prefix", () => {
     const root = await makeRoot();
     const nodePath = nvmNode(root, "v24.22.1");
     const versionDir = path.join(root, ".nvm/versions/node/v24.16.0");
-    const entrypointPath = path.join(versionDir, "lib/node_modules/aurotrone/dist/index.js");
+    const entrypointPath = path.join(versionDir, "lib/node_modules/max/dist/index.js");
     await writeFile(nodePath);
     await fs.mkdir(versionDir, { recursive: true });
     const stat = fs.stat.bind(fs);
@@ -223,12 +223,12 @@ describe("gateway node version prefix", () => {
   it("tells a startup warning to select the install Node explicitly", () => {
     const warning = formatGatewayNodePrefixStartupWarning({
       nodePath: "/home/example/.nvm/versions/node/v24.22.1/bin/node",
-      packageRoot: "/home/example/.nvm/versions/node/v24.16.0/lib/node_modules/aurotrone",
+      packageRoot: "/home/example/.nvm/versions/node/v24.16.0/lib/node_modules/max",
     });
     expect(warning).toContain("does not own this install");
     expect(warning).toContain("Doctor keeps this supported Node");
     expect(warning).toContain(
-      "aurotrone gateway install --runtime-path /home/example/.nvm/versions/node/v24.16.0/bin/node --force",
+      "max gateway install --runtime-path /home/example/.nvm/versions/node/v24.16.0/bin/node --force",
     );
     expect(warning).not.toContain("doctor --fix` to point");
   });

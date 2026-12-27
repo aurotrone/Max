@@ -1,7 +1,7 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.js";
 import type { CliDeps } from "../cli/deps.types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveInternalHookSelection } from "../hooks/configured.js";
 import { captureDeliveryQueueStateContext } from "../infra/delivery-queue-state-context.js";
 import type { GatewayActiveWorkInspectors } from "../infra/gateway-active-work.js";
@@ -47,8 +47,8 @@ export async function startGatewayPostAttachRuntime(params: {
   scheduler: GatewayScheduler;
   minimalTestGateway: boolean;
   updateCanary?: boolean;
-  cfgAtStart: AurotroneConfig;
-  getConfig: () => AurotroneConfig;
+  cfgAtStart: MaxConfig;
+  getConfig: () => MaxConfig;
   port: number;
   log: {
     info: (msg: string) => void;
@@ -61,8 +61,8 @@ export async function startGatewayPostAttachRuntime(params: {
   getClientConnIds: (filter?: (client: GatewayClient) => boolean) => ReadonlySet<string>;
   broadcastPluginEvent?: import("./server-broadcast-types.js").GatewayPluginEventBroadcastFn;
   controlUiRootLifecycle?: GatewayControlUiRootLifecycle;
-  gatewayPluginConfigAtStart: AurotroneConfig;
-  activationSourceConfig: AurotroneConfig;
+  gatewayPluginConfigAtStart: MaxConfig;
+  activationSourceConfig: MaxConfig;
   pluginManifestRecords: readonly PluginManifestRecord[];
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   ambientEnvTriggers?: AmbientEnvTriggerPolicy;

@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../../../src/config/types.max.js";
 import type { ConfigSnapshot } from "../api/types.ts";
 import type { ControlUiMockGatewayScenario } from "./control-ui-e2e.ts";
 
@@ -33,7 +33,7 @@ function createTeamScaleConfig() {
     mcp: { servers: {} },
     tts: { maxTextLength: 4096 },
   };
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     ...display,
     models: {
       providers: Object.fromEntries(
@@ -56,7 +56,7 @@ function createTeamScaleConfig() {
     },
   };
   const snapshot: ConfigSnapshot = {
-    path: "/synthetic/aurotrone.json",
+    path: "/synthetic/max.json",
     exists: true,
     valid: true,
     raw: JSON.stringify(config),

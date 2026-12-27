@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { asNonArrayRecord, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { asNonArrayRecord, uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import { buildLiveQaApprovalForwardingConfig } from "../shared/live-approval-config.js";
 import { requireLiveQaEnv } from "../shared/live-credential-env.js";
 import {
@@ -18,12 +18,12 @@ function validateSlackQaRuntimeEnv(runtimeEnv: SlackQaRuntimeEnv, label: string)
 
 export function resolveSlackQaRuntimeEnv(env: NodeJS.ProcessEnv = process.env): SlackQaRuntimeEnv {
   const runtimeEnv = {
-    channelId: requireLiveQaEnv(env, "AUROTRONE_QA_SLACK_CHANNEL_ID"),
-    driverBotToken: requireLiveQaEnv(env, "AUROTRONE_QA_SLACK_DRIVER_BOT_TOKEN"),
-    sutBotToken: requireLiveQaEnv(env, "AUROTRONE_QA_SLACK_SUT_BOT_TOKEN"),
-    sutAppToken: requireLiveQaEnv(env, "AUROTRONE_QA_SLACK_SUT_APP_TOKEN"),
+    channelId: requireLiveQaEnv(env, "MAX_QA_SLACK_CHANNEL_ID"),
+    driverBotToken: requireLiveQaEnv(env, "MAX_QA_SLACK_DRIVER_BOT_TOKEN"),
+    sutBotToken: requireLiveQaEnv(env, "MAX_QA_SLACK_SUT_BOT_TOKEN"),
+    sutAppToken: requireLiveQaEnv(env, "MAX_QA_SLACK_SUT_APP_TOKEN"),
   };
-  return validateSlackQaRuntimeEnv(runtimeEnv, "AUROTRONE_QA_SLACK");
+  return validateSlackQaRuntimeEnv(runtimeEnv, "MAX_QA_SLACK");
 }
 
 export function parseSlackQaCredentialPayload(payload: unknown): SlackQaRuntimeEnv {
@@ -91,7 +91,7 @@ export function instrumentSlackPostMessage(client: WebClient) {
 }
 
 export function buildSlackQaConfig(
-  baseCfg: AurotroneConfig,
+  baseCfg: MaxConfig,
   params: {
     channelId: string;
     driverBotUserId: string;
@@ -101,7 +101,7 @@ export function buildSlackQaConfig(
     sutAppToken: string;
     sutBotToken: string;
   },
-): AurotroneConfig {
+): MaxConfig {
   const codexApprovalConfig = params.overrides?.codexApproval === true;
   const progressOverrides = params.overrides?.progress;
   const primaryModel = params.primaryModel;

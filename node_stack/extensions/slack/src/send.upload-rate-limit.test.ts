@@ -1,12 +1,12 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { withServer } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { createSlackWriteClient } from "./client.js";
 import { sendMessageSlack } from "./send.js";
 
-vi.mock("aurotrone/plugin-sdk/outbound-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/outbound-media")>()),
+vi.mock("max/plugin-sdk/outbound-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/outbound-media")>()),
   loadOutboundMediaFromUrl: async () => ({
     buffer: Buffer.from("synthetic upload"),
     contentType: "text/plain",
@@ -15,10 +15,10 @@ vi.mock("aurotrone/plugin-sdk/outbound-media", async (importOriginal) => ({
   }),
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: async (
-    params: Parameters<typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>[0],
+    params: Parameters<typeof import("max/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>[0],
   ) => {
     params.beforeRequest?.();
     return {

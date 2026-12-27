@@ -124,18 +124,18 @@ const enGitHub = {
     statusUnavailable: "Couldn’t load publication status",
     statusUnknown: "Outcome unknown",
     unknown:
-      "Aurotrone can’t confirm whether GitHub completed the publication. If you select Retry publication, it uses the original request and account.",
+      "Max can’t confirm whether GitHub completed the publication. If you select Retry publication, it uses the original request and account.",
     target: "Pull request: {repository} \u2192 {base}",
     pushTarget: "Push: {repository} \u00b7 {branch}",
     snapshot: "Original accepted snapshot",
     head: "HEAD",
     workspace: "Workspace tree",
     personalWorkspace:
-      "Wait for work to finish and bring it back to the computer running Aurotrone to publish with My GitHub.",
+      "Wait for work to finish and bring it back to the computer running Max to publish with My GitHub.",
     unidentified: "Sign in with a personal profile to use My GitHub.",
     sharedUnavailable: {
       unavailable:
-        "No GitHub account is available on the computer running Aurotrone. Sign in with gh auth login on the computer running Aurotrone, or add an account in Settings \u2192 Profile \u2192 GitHub accounts. My GitHub is separate and optional.",
+        "No GitHub account is available on the computer running Max. Sign in with gh auth login on the computer running Max, or add an account in Settings \u2192 Profile \u2192 GitHub accounts. My GitHub is separate and optional.",
       changed: "The shared GitHub account changed. Reload and try publishing again.",
       rate_limited:
         "GitHub’s rate limit is blocking account verification. Wait, then select Refresh publication instead of reconnecting.",
@@ -144,7 +144,7 @@ const enGitHub = {
       unsupported_workspace:
         "This session needs its own workspace with a supported GitHub repository to publish a pull request here. Reconnecting GitHub won’t help.",
       unknown:
-        "Couldn’t verify the publishing account. Reload and try again, or check gh auth status on the computer running Aurotrone. Accounts in Settings are optional; My GitHub is separate.",
+        "Couldn’t verify the publishing account. Reload and try again, or check gh auth status on the computer running Max. Accounts in Settings are optional; My GitHub is separate.",
     },
   },
 } satisfies TranslationMap;

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Command } from "commander";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isRich, theme } from "../../../packages/terminal-core/src/theme.js";
@@ -23,7 +23,7 @@ import {
 } from "../../process/gateway-work-admission.js";
 import { ExitError } from "../../runtime.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 
 const mocks = await vi.hoisted(async () => ({
   runtime: vi.mocked(
@@ -102,8 +102,8 @@ describe("cron CLI delivery suppression readback", () => {
   it("distinguishes intentional silence from failures across repeated runs of one stored job", async ({
     signal,
   }) => {
-    await withAurotroneTestState(
-      { layout: "home", prefix: "aurotrone-cron-cli-suppression-" },
+    await withMaxTestState(
+      { layout: "home", prefix: "max-cron-cli-suppression-" },
       async (state) => {
         await state.writeConfig({});
         const storePath = state.statePath("cron", "jobs.json");

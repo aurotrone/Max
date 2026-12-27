@@ -35,7 +35,7 @@ async function probe(
 }
 
 if (!isMainThread) {
-  const output = process.env.AUROTRONE_BENCH_RETAINED_WORKER_DIR;
+  const output = process.env.MAX_BENCH_RETAINED_WORKER_DIR;
   assert(output);
   await probe(path.join(output, `worker-${process.pid}-${threadId}`), "startup-start", "start");
 } else {
@@ -73,18 +73,18 @@ if (!isMainThread) {
   }
   Object.assign(process.env, {
     HOME: path.join(root, "home"),
-    AUROTRONE_HOME: path.join(root, "home"),
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_HOME: path.join(root, "home"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
     TMPDIR: path.join(root, "tmp"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_BENCH_RETAINED_WORKER_DIR: output,
-    AUROTRONE_BENCH_BASELINE_DIR: values["owner-dir"]
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_BENCH_RETAINED_WORKER_DIR: output,
+    MAX_BENCH_BASELINE_DIR: values["owner-dir"]
       ? path.resolve(values["owner-dir"])
       : path.join(root, "empty-overlay"),
   });
   fs.writeFileSync(
-    process.env.AUROTRONE_CONFIG_PATH!,
+    process.env.MAX_CONFIG_PATH!,
     JSON.stringify({ plugins: { enabled: false } }),
   );
   await import("./worker-retained-heap-preload.js");
@@ -135,8 +135,8 @@ if (!isMainThread) {
   };
   syncBuiltinESMExports();
 
-  const agentDb = await import("../../src/state/aurotrone-agent-db.js");
-  const stateDb = await import("../../src/state/aurotrone-state-db.js");
+  const agentDb = await import("../../src/state/max-agent-db.js");
+  const stateDb = await import("../../src/state/max-state-db.js");
   const { markCanonicalSessionValidationPending } =
     await import("../../src/config/sessions/session-canonical-key.js");
   const { hasPendingCanonicalSessionValidation } =
@@ -151,8 +151,8 @@ if (!isMainThread) {
     await import("../../src/infra/database-engine/admission-scope.js");
   installDatabaseProcessRole("gateway");
   const options = { agentId: "main", env: process.env };
-  let database = agentDb.openAurotroneAgentDatabase(options);
-  agentDb.runAurotroneAgentWriteTransaction(({ db }) => {
+  let database = agentDb.openMaxAgentDatabase(options);
+  agentDb.runMaxAgentWriteTransaction(({ db }) => {
     const insert = db.prepare(
       "INSERT INTO session_nodes (session_key,current_session_id,entry_json,entry_valid,updated_at) VALUES (?,?,?,1,1)",
     );
@@ -176,7 +176,7 @@ if (!isMainThread) {
   const measurements = [];
   try {
     for (let iteration = 0; iteration < iterations; iteration++) {
-      database = agentDb.openAurotroneAgentDatabase(options);
+      database = agentDb.openMaxAgentDatabase(options);
       const sessionId = `synthetic-delete-${iteration}`;
       const sessionKey = `agent:main:subagent:${sessionId}`;
       if (operation === "canonical") {
@@ -198,7 +198,7 @@ if (!isMainThread) {
               : {}),
           },
         );
-        agentDb.runAurotroneAgentWriteTransaction(({ db }) => {
+        agentDb.runMaxAgentWriteTransaction(({ db }) => {
           db.prepare(
             "INSERT INTO transcript_rewrite_watermarks (session_id,generation,updated_at) VALUES (?,?,1)",
           ).run(sessionId, `generation-${iteration}`);
@@ -256,7 +256,7 @@ if (!isMainThread) {
             0,
           );
         });
-        await agentDb.closeAurotroneAgentDatabasesAsync();
+        await agentDb.closeMaxAgentDatabasesAsync();
       }
       const observation = observations[previous]!;
       assert(observation.exitedAt !== undefined, "Owner close must join the measured worker");
@@ -322,8 +322,8 @@ if (!isMainThread) {
         .filter((item) => item.exitedAt === undefined)
         .map((item) => item.worker.terminate()),
     );
-    await agentDb.closeAurotroneAgentDatabasesAsync();
-    await stateDb.closeAurotroneStateDatabaseAsync();
+    await agentDb.closeMaxAgentDatabasesAsync();
+    await stateDb.closeMaxStateDatabaseAsync();
     await (await import("esbuild")).stop();
   }
 }

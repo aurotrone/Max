@@ -41,9 +41,9 @@ it.each(["settles", "closes", "repair-closes"] as const)(
     schedulerClock.current = clock.clock;
     const port = await getFreePort();
     const state = await fixture.createGatewayStartupTestState(`gateway-post-ready-${outcome}`, {
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+      MAX_TEST_MINIMAL_GATEWAY: "1",
     });
-    state.envVars.AUROTRONE_TEST_MINIMAL_GATEWAY = undefined;
+    state.envVars.MAX_TEST_MINIMAL_GATEWAY = undefined;
     const startup = createDeferred();
     const repairRelease = createDeferred();
     const resumed = vi.fn<(closing: boolean) => void>();

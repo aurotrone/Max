@@ -6,10 +6,10 @@ import {
 } from "../infra/shared-worker-host-endpoint.js";
 import { createSqliteWorkerTransferOwner } from "../infra/sqlite-worker-transfer.js";
 import { serveOwnedWorkerTasks } from "../infra/worker-task-server.js";
-import { assertAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
-import { withFreshAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly-open.js";
-import { AurotroneAgentDatabaseReadOnlyScope } from "../state/aurotrone-agent-db-readonly-scope.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
+import { assertMaxAgentDatabaseIdentity } from "../state/max-agent-db-identity.js";
+import { withFreshMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly-open.js";
+import { MaxAgentDatabaseReadOnlyScope } from "../state/max-agent-db-readonly-scope.js";
+import type { DB as MaxAgentKyselyDatabase } from "../state/max-agent-db.generated.js";
 import type {
   WorkerOperationHandlers,
   WorkerOperations,
@@ -41,12 +41,12 @@ if (parentPort && (workerData?.pluginCatalogRead === true || isSharedWorkerHostI
       if (!channel) {
         throw new Error("Plugin catalog read requires a result channel");
       }
-      const scope = new AurotroneAgentDatabaseReadOnlyScope();
+      const scope = new MaxAgentDatabaseReadOnlyScope();
       let catalogs;
       try {
         const result = scope.read((database) => {
           if (input.expectedIdentity) {
-            assertAurotroneAgentDatabaseIdentity(database, input.expectedIdentity);
+            assertMaxAgentDatabaseIdentity(database, input.expectedIdentity);
           }
           return readPluginModelCatalogEntries(
             database.db,
@@ -96,11 +96,11 @@ export const pluginModelCatalogCredentialReadOperations = {
     const { env } = stateOptions();
     const credentials = new Set(input.credentials);
     return input.candidates.filter((candidate) => {
-      const result = withFreshAurotroneAgentDatabaseReadOnly(
+      const result = withFreshMaxAgentDatabaseReadOnly(
         ({ db }) =>
           executeSqliteQuerySync(
             db,
-            getNodeSqliteKysely<Pick<AurotroneAgentKyselyDatabase, "cache_entries">>(db)
+            getNodeSqliteKysely<Pick<MaxAgentKyselyDatabase, "cache_entries">>(db)
               .selectFrom("cache_entries")
               .select("value_json")
               .where("scope", "in", [

@@ -1,8 +1,8 @@
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
 import { sanitizeUserFacingText } from "../../agents/embedded-agent-helpers/sanitize-user-facing-text.js";
 import { renderUserFacingText } from "../../agents/embedded-agent-helpers/user-facing-text.js";
 import { settleProgressVisibilityCallbackResult } from "../../channels/progress-visibility.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createStructuredOutboundPayloadPlan } from "../../infra/outbound/payloads.js";
 import { hasOutboundReplyContent } from "../../plugin-sdk/reply-payload.js";
 import { hasCommittedReplyOperationOutcome } from "../../sessions/session-controller.js";
@@ -267,7 +267,7 @@ export function prepareReplyRunPresentation(
     | "blockStreamingEnabled"
     | "blockReplyChunking"
   >,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   blockReplyTimeoutMs: number,
 ) {
   const { followupRun, sessionCtx, sessionKey, opts, blockStreamingEnabled, blockReplyChunking } =

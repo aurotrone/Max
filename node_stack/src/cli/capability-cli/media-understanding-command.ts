@@ -1,4 +1,4 @@
-import { mimeTypeFromFilePath } from "@aurotrone/media-core/mime";
+import { mimeTypeFromFilePath } from "@max/media-core/mime";
 import type { Command } from "commander";
 import { findDecisionReason } from "../../../packages/media-understanding-common/src/format.js";
 import { resolveFilesystemPath } from "../../infra/home-dir.js";

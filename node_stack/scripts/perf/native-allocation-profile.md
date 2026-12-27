@@ -65,8 +65,8 @@ mkdir /absolute/new-committer-profile/home
 env -i PATH="$PATH" HOME=/absolute/new-committer-profile/home CI=1 \
   LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libjemalloc.so.2 \
   MALLOC_CONF=background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:1000,prof:true,lg_prof_sample:19 \
-  AUROTRONE_NATIVE_PROFILE_DIR=/absolute/new-committer-profile \
-  AUROTRONE_NATIVE_PROFILE_ADDON=/absolute/native-allocation-profile.node \
+  MAX_NATIVE_PROFILE_DIR=/absolute/new-committer-profile \
+  MAX_NATIVE_PROFILE_ADDON=/absolute/native-allocation-profile.node \
   node --import ./scripts/perf/native-allocation-profile.mjs \
   --import ./scripts/tsx.mjs scripts/bench-worker-transcript-commit.ts \
   --runs 1 --native-profile

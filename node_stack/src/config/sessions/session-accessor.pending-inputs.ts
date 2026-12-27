@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { AgentRunTerminalOutcome } from "../../agents/agent-run-terminal-outcome.types.js";
 import { decodeRequesterOrigin, type RequesterOrigin } from "../../agents/requester-origin.js";
 import {
@@ -18,7 +18,7 @@ import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contrac
 import { cancelSelfSnoozeForUserInput } from "../../sessions/session-self-snooze.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import { rethrowIncognitoSessionError } from "../../state/incognito-session-error.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import {
   preparePendingInputRequest,
   resolveCommittedPendingInputRequestHash,
@@ -120,7 +120,7 @@ function ownerReceipt(
   queuedReplay?: true,
 ): SessionPendingInputReceipt {
   const message = parseSessionPendingInputMessage(owner.messageJson);
-  owner.requesterOrigin ??= decodeRequesterOrigin(message["__aurotrone"]?.requesterOrigin);
+  owner.requesterOrigin ??= decodeRequesterOrigin(message["__max"]?.requesterOrigin);
   const receipt: SessionPendingInputReceipt = {
     get state() {
       return !queuedReplay && (owner.consumed || owner.sources?.every((source) => source.consumed))
@@ -194,9 +194,9 @@ export function bindSessionPendingInputSources(
   );
   const collectedMessage = { ...message };
   if (clients.length) {
-    collectedMessage["__aurotrone"] = {
-      ...message["__aurotrone"],
-      transport: { ...asOptionalRecord(message["__aurotrone"]?.transport), clients },
+    collectedMessage["__max"] = {
+      ...message["__max"],
+      transport: { ...asOptionalRecord(message["__max"]?.transport), clients },
     };
   }
   const messageJson = JSON.stringify(sanitizeTranscriptMessageForStorage(collectedMessage));
@@ -292,7 +292,7 @@ export function stageSessionPendingInput(
       return inputActor ? accept() : store.withAdmission(accept, admission !== undefined);
     };
     return admission
-      ? runAurotroneAgentWriteAdmission(toDatabaseOptions(admission), stage)
+      ? runMaxAgentWriteAdmission(toDatabaseOptions(admission), stage)
       : stage();
   });
 }

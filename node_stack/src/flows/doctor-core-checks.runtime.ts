@@ -2,7 +2,7 @@ import { formatUnsupportedNodeVersionMessage } from "../../node-version.mjs";
 import { tryResolveSoleAgentId } from "../agents/agent-scope.js";
 import { shouldManageGatewayService } from "../commands/doctor-service-repair-policy.js";
 import { collectUnavailableAgentSkills } from "../commands/doctor-skills-core.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isNodeRuntime } from "../daemon/runtime-binary.js";
 import { resolveNodeRuntimeInfo } from "../daemon/runtime-paths.js";
 import { summarizeGatewayServiceLayout } from "../daemon/service-layout.js";
@@ -10,7 +10,7 @@ import { getSystemdCgroupHygieneSummary } from "../daemon/service-runtime.js";
 import { resolveGatewayService, readGatewayServiceState } from "../daemon/service.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { formatInstallOwnerMessage, readInstallOwner } from "../infra/install-owner.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import {
   formatLocalAudioSelection,
   inspectLocalAudioSelection,
@@ -22,7 +22,7 @@ import type { HealthCheckContext, HealthFinding } from "./health-checks.js";
 const PROVIDER_CATALOG_ORDERS = ["simple", "profile", "paired", "late"] as const;
 const PROVIDER_CATALOG_ORDER_SET = new Set<ProviderCatalogOrder>(PROVIDER_CATALOG_ORDERS);
 
-export function detectUnavailableSkills(cfg: AurotroneConfig, workspaceDir: string) {
+export function detectUnavailableSkills(cfg: MaxConfig, workspaceDir: string) {
   const report = buildWorkspaceSkillStatus(workspaceDir, {
     config: cfg,
     agentId: tryResolveSoleAgentId(cfg),
@@ -91,13 +91,13 @@ export async function collectGatewayDaemonFindings(
       `Gateway service status could not be determined: ${state.loadState.detail}`,
       ownerHint ??
         service.unsupportedReason ??
-        "Run `aurotrone gateway status --deep`, restore service-manager access, and retry.",
+        "Run `max gateway status --deep`, restore service-manager access, and retry.",
     );
     return findings;
   }
   if (!state.installed) {
     const owner = await readInstallOwner(
-      await resolveAurotronePackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] }),
+      await resolveMaxPackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] }),
     );
     if (owner) {
       return [
@@ -111,7 +111,7 @@ export async function collectGatewayDaemonFindings(
     }
     warn(
       "Gateway service is not installed.",
-      "Run `aurotrone gateway install` to install the service.",
+      "Run `max gateway install` to install the service.",
       "gateway.mode",
     );
     return findings;
@@ -136,7 +136,7 @@ export async function collectGatewayDaemonFindings(
                   ...(runtime.status === "unsupported"
                     ? [formatUnsupportedNodeVersionMessage(runtime.version)]
                     : []),
-                  "Repair the Node runtime, then run `aurotrone gateway install`.",
+                  "Repair the Node runtime, then run `max gateway install`.",
                 ].join("\n"),
             }
           : {}),
@@ -146,7 +146,7 @@ export async function collectGatewayDaemonFindings(
   if (state.loadState.status === "not-loaded") {
     warn(
       "Gateway service is installed but not loaded.",
-      ownerHint ?? "Start the installed service with `aurotrone gateway start`.",
+      ownerHint ?? "Start the installed service with `max gateway start`.",
     );
   }
   const runtime = state.runtime;
@@ -156,7 +156,7 @@ export async function collectGatewayDaemonFindings(
       status
         ? `Gateway service runtime is ${status}, not running.`
         : "Gateway service is loaded but runtime status could not confirm it is running.",
-      "Run `aurotrone gateway status --deep` to inspect the service before choosing a recovery action.",
+      "Run `max gateway status --deep` to inspect the service before choosing a recovery action.",
     );
   }
   if (state.runtime?.missingGuiSession) {
@@ -251,7 +251,7 @@ function groupProviderCatalogsForDoctor(providers: readonly ProviderPlugin[]): {
 }
 
 export async function collectProviderCatalogProjectionFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   workspaceDir?: string,
 ): Promise<readonly HealthFinding[]> {
   const { runProviderStaticCatalog } = await import("../plugins/provider-discovery.js");

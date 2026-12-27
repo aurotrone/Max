@@ -16,7 +16,7 @@ export function observeCandidateGoalUsage(
     error?: unknown;
   },
 ) {
-  if (target.goalUsageUnavailable || (!candidate.cli && candidate.runtime !== "aurotrone")) {
+  if (target.goalUsageUnavailable || (!candidate.cli && candidate.runtime !== "max")) {
     return;
   }
   const meta = candidate.meta;

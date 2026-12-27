@@ -20,11 +20,11 @@ suite.define(() => {
     (required) =>
       suite.withPage({ locale: "en-US", serviceWorkers: "block" }, async ({ page }) => {
         const sessionKey = "agent:main:worker-inference";
-        const runtime = nativeRuntime("aurotrone", "remote-exec") satisfies NonNullable<
+        const runtime = nativeRuntime("max", "remote-exec") satisfies NonNullable<
           GatewayAgentRow["agentRuntime"]
         >;
         const refusal =
-          "This cloud device runs models on the worker, which Aurotrone sessions no longer support. Ask an operator to switch it to Gateway inference, or choose another destination if one is available.";
+          "This cloud device runs models on the worker, which Max sessions no longer support. Ask an operator to switch it to Gateway inference, or choose another destination if one is available.";
         const workerProfile = {
           id: "studio-device",
           providerId: "device",

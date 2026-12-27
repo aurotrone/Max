@@ -1,9 +1,9 @@
-import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/retry-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { materializeErrorStack } from "max/plugin-sdk/error-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/retry-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/security-runtime";
+import type { SsrFPolicy } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import { cdpNetworkLogs } from "./cdp-network-log.js";
 import { withManagedProxyForCdpUrl, withNoProxyForCdpUrl } from "./cdp-proxy-bypass.js";

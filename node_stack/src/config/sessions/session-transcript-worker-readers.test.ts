@@ -10,7 +10,7 @@ import type { InternalSessionEntry } from "./types.js";
 const storageStateDir = path.resolve("synthetic-worker-state");
 const storagePath = path.join(storageStateDir, "agents", "main", "agent.sqlite");
 const storageEnv = new Proxy(
-  { AUROTRONE_STATE_DIR: storageStateDir, SYNTHETIC_VALUE: "worker-env-sentinel" },
+  { MAX_STATE_DIR: storageStateDir, SYNTHETIC_VALUE: "worker-env-sentinel" },
   {},
 );
 type Readers = ReturnType<typeof createSessionHistoryWorkerReaders>;
@@ -217,8 +217,8 @@ it.each(["archives", "corpus", "targets", "exact entries", "row facts"] as const
     Object.defineProperty(process, "platform", { value: "win32" });
     try {
       const env = cloneEnvWithPlatformSemantics({
-        aurotrone_state_dir: stateDir,
-        Aurotrone_Supervisor_Mode: "external",
+        max_state_dir: stateDir,
+        Max_Supervisor_Mode: "external",
         UNRELATED_VALUE: "synthetic",
         GITHUB_TOKEN: "synthetic-credential",
       });
@@ -226,8 +226,8 @@ it.each(["archives", "corpus", "targets", "exact entries", "row facts"] as const
         createSessionHistoryWorkerRequestStub(async (prepare) => {
           const request = structuredClone(prepare());
           const expectedEnv = {
-            AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_SUPERVISOR_MODE: "external",
+            MAX_STATE_DIR: stateDir,
+            MAX_SUPERVISOR_MODE: "external",
           };
           switch (request.kind) {
             case "session-row-facts":

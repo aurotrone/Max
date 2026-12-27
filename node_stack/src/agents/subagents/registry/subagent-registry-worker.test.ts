@@ -29,16 +29,16 @@ import {
 import * as gatewayAdmission from "../../../process/gateway-work-admission.js";
 import * as sessionStateNotices from "../../../sessions/session-state-notices.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { clearAurotroneDatabaseQuarantine } from "../../../state/aurotrone-quarantine-store.js";
-import { seedAurotroneDatabaseQuarantine } from "../../../state/aurotrone-quarantine-store.test-support.js";
-import * as stateReads from "../../../state/aurotrone-state-db-readonly.js";
+import { clearMaxDatabaseQuarantine } from "../../../state/max-quarantine-store.js";
+import { seedMaxDatabaseQuarantine } from "../../../state/max-quarantine-store.test-support.js";
+import * as stateReads from "../../../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
-import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
+import * as stateWorker from "../../../state/max-state-worker-store.js";
 import { collectForRetentionCheck } from "../../../test-utils/retention.js";
 import {
   addSession,
@@ -97,9 +97,9 @@ function interceptChunks(
   onChunk: (value: unknown, forward: () => void) => void,
   signal?: AbortSignal,
 ) {
-  const read = stateReads.executeExistingAurotroneStateRead;
+  const read = stateReads.executeExistingMaxStateRead;
   return vi
-    .spyOn(stateReads, "executeExistingAurotroneStateRead")
+    .spyOn(stateReads, "executeExistingMaxStateRead")
     .mockImplementation((options, command, readOptions) =>
       read(options, command, {
         ...readOptions,
@@ -171,13 +171,13 @@ it("joins a cancelled stream without publishing partial restored rows", async ()
 it("refuses quarantined registry reads in the worker without replacing resident publication", async () => {
   const durable = entry("quarantined-durable");
   seed(durable);
-  const pathname = openAurotroneStateDatabase().path;
-  await closeAurotroneStateDatabaseAsync();
+  const pathname = openMaxStateDatabase().path;
+  await closeMaxStateDatabaseAsync();
   const resident = entry("retained-resident");
   subagentRuns.set(resident.runId, resident);
   const revision = getSubagentRegistryPublicationRevision();
   const reason = "synthetic registry quarantine";
-  seedAurotroneDatabaseQuarantine({ env: fixture.state.env, kind: "state", path: pathname, reason });
+  seedMaxDatabaseQuarantine({ env: fixture.state.env, kind: "state", path: pathname, reason });
   const staging = vi.spyOn(snapshotSource, "startSqliteReadOnlyLocationAsync");
   const hostSql = observeParentSqlite();
   try {
@@ -190,8 +190,8 @@ it("refuses quarantined registry reads in the worker without replacing resident 
   } finally {
     hostSql.restore();
     staging.mockRestore();
-    clearAurotroneDatabaseQuarantine(pathname, { env: fixture.state.env });
-    await closeAurotroneStateDatabaseAsync();
+    clearMaxDatabaseQuarantine(pathname, { env: fixture.state.env });
+    await closeMaxStateDatabaseAsync();
   }
 });
 
@@ -301,8 +301,8 @@ it.each(["after acknowledgment", "lost acknowledgment", "missing receipt"] as co
       fault === "lost acknowledgment"
         ? new SqliteWorkerError("Synthetic registry settlement failure", "outcome-unknown")
         : new Error("Synthetic registry settlement failure");
-    const run = stateWorker.runAurotroneStateWorkerOperation;
-    vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementationOnce(
+    const run = stateWorker.runMaxStateWorkerOperation;
+    vi.spyOn(stateWorker, "runMaxStateWorkerOperation").mockImplementationOnce(
       (context, operation, options) => {
         let admission: operationAdmission.SqliteWorkerOperationAdmission | undefined;
         const loseReceipt = () => {
@@ -362,7 +362,7 @@ it.each(["after acknowledgment", "lost acknowledgment", "missing receipt"] as co
 
 it("publishes overlapping durable and runtime-only mutations in FIFO order", async () => {
   await register({ ...entry("overlap"), cleanupHandled: false });
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const registrationRows = await prepareSubagentRegistrationRows(
     "agent:main:subagent:overlap",
     [],
@@ -412,7 +412,7 @@ it("publishes overlapping durable and runtime-only mutations in FIFO order", asy
 });
 
 it("releases unrelated registration rows while following new owners and deletion receipts", async () => {
-  vi.stubEnv("AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", "1");
+  vi.stubEnv("MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", "1");
   const child = "agent:main:subagent:retained-registration";
   async function capture() {
     seed(
@@ -422,7 +422,7 @@ it("releases unrelated registration rows while following new owners and deletion
     const preparedRows = await prepareSubagentRegistrationRows(
       child,
       ["selected"],
-      captureAurotroneStateWorkerContext(),
+      captureMaxStateWorkerContext(),
     );
     const retired = weak(getSubagentRunsSnapshotForRead(new Map()).get("unrelated")!);
     clearSubagentRunsReadCacheForTest();
@@ -446,7 +446,7 @@ it("selects registration rows in owner order without traversing unrelated live r
     entry("unrelated"),
   );
   await restore();
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const prepare = () => prepareSubagentRegistrationRows(child, ["explicit"], context);
   const initial = await prepare();
   expect([...initial().keys()]).toEqual(["first", "explicit"]);
@@ -475,7 +475,7 @@ it("persists prepared-only registration without resurrecting it after a queued d
   const preparedRows = await prepareSubagentRegistrationRows(
     original.childSessionKey,
     [original.runId],
-    captureAurotroneStateWorkerContext(),
+    captureMaxStateWorkerContext(),
   );
   const { reached, release } = holdFirstAck();
   const deletion = mutateSubagentRuns([original.runId], () => postimages([[original.runId, null]]));
@@ -507,7 +507,7 @@ it("persists prepared-only registration without resurrecting it after a queued d
 it("fences an uncertain row through source close until canonical restoration", async () => {
   await register(entry("uncertain"));
   const failure = new SqliteWorkerError("synthetic lost transport outcome", "outcome-unknown");
-  const execute = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
+  const execute = vi.spyOn(stateWorker, "runMaxStateWorkerOperation");
   execute.mockRejectedValueOnce(failure);
   await expect(change("uncertain", { label: "not acknowledged" })).rejects.toMatchObject({
     outcome: "unknown",
@@ -518,8 +518,8 @@ it("fences an uncertain row through source close until canonical restoration", a
   await expect(change("uncertain", blocked)).rejects.toMatchObject({ outcome: "unknown" });
   expect(blocked).not.toHaveBeenCalled();
   execute.mockRestore();
-  await closeAurotroneStateDatabaseAsync();
-  openAurotroneStateDatabase();
+  await closeMaxStateDatabaseAsync();
+  openMaxStateDatabase();
   await expect(change("uncertain", blocked)).rejects.toMatchObject({ outcome: "unknown" });
   expect(blocked).not.toHaveBeenCalled();
   await restore();
@@ -613,7 +613,7 @@ it("settles a plugin-origin requester cohort and killed-child cleanup during shu
       throw new Error("Stress fixture unexpectedly called the Gateway");
     }),
   );
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const completions = children.map((child) =>
     change(child.runId, (row) => {
       row.execution = { status: "terminal", startedAt: 1, endedAt: 2, outcome: { status: "ok" } };
@@ -673,7 +673,7 @@ it("settles a plugin-origin requester cohort and killed-child cleanup during shu
 });
 
 it("installs captured raw postimages and runtime custody before notifying every projection", async () => {
-  vi.stubEnv("AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", "1");
+  vi.stubEnv("MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", "1");
   await register(entry("changed"), entry("removed"));
   await restore();
   const { reached, release } = holdFirstAck();
@@ -731,7 +731,7 @@ it("installs captured raw postimages and runtime custody before notifying every 
 
 it("leaves the native writer free while initial registry admission waits", async () => {
   await register(entry("admission-lock"));
-  using writer = probe.writerLock(openAurotroneStateDatabase().path);
+  using writer = probe.writerLock(openMaxStateDatabase().path);
   const admission = probe.admission(operationAdmission, (request, grant, admit) => {
     writer.observe(request.stage);
     admit(request, grant);
@@ -749,7 +749,7 @@ it.each(["accepted", "revoked"] as const)(
   "takes the first grant once before a busy registry BEGIN when the commit is %s",
   (result) => {
     seed(entry("pending"));
-    const database = openAurotroneStateDatabase();
+    const database = openMaxStateDatabase();
     const busy = Object.assign(new Error("writer busy"), { errcode: 5 });
     const timeouts: (number | undefined)[] = [];
     const stages: string[] = [];
@@ -776,7 +776,7 @@ it.each(["accepted", "revoked"] as const)(
             timeouts.push(options?.busyTimeoutMs);
             const attempt = () =>
               operationAdmission.withSqliteWorkerOperationAdmission({ port: port1 }, () =>
-                runAurotroneStateWriteTransaction(
+                runMaxStateWriteTransaction(
                   operation,
                   { database },
                   {
@@ -844,7 +844,7 @@ it.each(["transaction", "commit"] as const)(
 );
 
 it("keeps an acknowledged row and notifies readers when its custody callback fails", async () => {
-  vi.stubEnv("AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", "1");
+  vi.stubEnv("MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", "1");
   await register({ ...entry("callback"), execution: { status: "queued" } });
   await restore();
   const readStates = () =>
@@ -885,7 +885,7 @@ it.each(["before ACK", "inside failing callback"] as const)(
     const stop = subscribeSubagentRunChanges("persistence", observed);
     const revision = getSubagentRegistryPublicationRevision();
     const replaceSource = () => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(fixture.state.stateDir, "replacement"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(fixture.state.stateDir, "replacement"));
     };
     const pending = change(
       "source",
@@ -977,7 +977,7 @@ it("releases serialized payloads while their immutable registry rows remain resi
   expect(binding.deref()).toBeUndefined();
   expect(subagentRuns.get(resident.runId)).toBe(resident);
   expect(bindImmutableSubagentRun(resident)).toEqual(expected);
-  using worker = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
+  using worker = vi.spyOn(stateWorker, "runMaxStateWorkerOperation");
   await change(resident.runId, {});
   expect(worker).not.toHaveBeenCalled();
 });

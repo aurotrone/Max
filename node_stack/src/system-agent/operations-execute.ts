@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { buildAgentMainSessionKey, normalizeAgentId } from "../routing/session-key.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { TuiBoundGateway } from "../tui/tui-types.js";
@@ -37,23 +37,23 @@ import type { SystemAgentOperation, SystemAgentOperationResult } from "./operati
 const INTERACTIVE_SETUP_GUIDANCE = {
   "skills-setup": [
     "Skills setup needs an interactive session.",
-    "Run `aurotrone setup` and say `configure skills`,",
-    "or run `aurotrone configure --section skills` for the terminal wizard.",
+    "Run `max setup` and say `configure skills`,",
+    "or run `max configure --section skills` for the terminal wizard.",
   ],
   "search-setup": [
     "Web search setup needs an interactive session.",
-    "Run `aurotrone setup` and say `configure search`,",
-    "or run `aurotrone configure --section web` for the masked terminal wizard.",
+    "Run `max setup` and say `configure search`,",
+    "or run `max configure --section web` for the masked terminal wizard.",
   ],
   "gateway-config-setup": [
     "Gateway configuration needs an interactive session.",
-    "Run `aurotrone setup` and say `configure gateway`,",
-    "or run `aurotrone configure --section gateway` for the masked terminal wizard.",
+    "Run `max setup` and say `configure gateway`,",
+    "or run `max configure --section gateway` for the masked terminal wizard.",
   ],
   "memory-import": [
     "Memory import needs an interactive session.",
     "Open the Memory page in the Control UI,",
-    "or run `aurotrone onboard` for the terminal wizard.",
+    "or run `max onboard` for the terminal wizard.",
   ],
 };
 
@@ -292,8 +292,8 @@ export async function executeSystemAgentOperation(
       runtime.log(
         [
           `Connecting ${operation.channel} needs an interactive session.`,
-          "Run `aurotrone setup` and say `connect " + operation.channel + "`,",
-          "or run `aurotrone channels add` for the terminal wizard.",
+          "Run `max setup` and say `connect " + operation.channel + "`,",
+          "or run `max channels add` for the terminal wizard.",
         ].join("\n"),
       );
       return { applied: false };
@@ -310,22 +310,22 @@ export async function executeSystemAgentOperation(
       return { applied: false };
     case "model-accounts":
       runtime.log(
-        "Manage your personal accounts in Settings → Profile → Connected accounts, or run `aurotrone models accounts list` / `aurotrone models accounts login <provider>`. Check the Gateway, person, and Personal scope before signing in. Nothing has changed.",
+        "Manage your personal accounts in Settings → Profile → Connected accounts, or run `max models accounts list` / `max models accounts login <provider>`. Check the Gateway, person, and Personal scope before signing in. Nothing has changed.",
       );
       return { applied: false };
     case "open-setup": {
       const command =
         operation.target === "guided"
-          ? "aurotrone onboard"
+          ? "max onboard"
           : operation.target === "classic"
-            ? "aurotrone onboard --classic"
+            ? "max onboard --classic"
             : operation.target === "channels"
-              ? `aurotrone channels add${operation.channel ? ` --channel ${operation.channel}` : ""}`
+              ? `max channels add${operation.channel ? ` --channel ${operation.channel}` : ""}`
               : operation.target === "search"
-                ? "aurotrone configure --section web"
-                : "aurotrone configure --section gateway";
+                ? "max configure --section web"
+                : "max configure --section gateway";
       runtime.log(
-        `This session cannot host an interactive wizard. Run \`${command}\` on the machine running Aurotrone.`,
+        `This session cannot host an interactive wizard. Run \`${command}\` on the machine running Max.`,
       );
       return { applied: false };
     }
@@ -378,8 +378,8 @@ export async function executeSystemAgentOperation(
     case "plugin-uninstall": {
       if (await isPluginBackingDefaultInferenceRoute(operation.pluginId)) {
         const message = [
-          `Uninstalling ${operation.pluginId} could remove the provider behind Aurotrone's own active inference route.`,
-          `Removing it has to happen with Aurotrone stopped: run \`aurotrone plugins uninstall ${operation.pluginId}\` on the machine running it.`,
+          `Uninstalling ${operation.pluginId} could remove the provider behind Max's own active inference route.`,
+          `Removing it has to happen with Max stopped: run \`max plugins uninstall ${operation.pluginId}\` on the machine running it.`,
         ].join("\n");
         runtime.log(message);
         return { applied: false, message };
@@ -388,7 +388,7 @@ export async function executeSystemAgentOperation(
         const { runPluginUninstallCommand } = await import("../cli/plugins-uninstall-command.js");
         if (await isPluginBackingDefaultInferenceRoute(operation.pluginId)) {
           throw new Error(
-            `Uninstall aborted: ${operation.pluginId} now backs the active inference route. Removing it has to happen with Aurotrone stopped: run \`aurotrone plugins uninstall ${operation.pluginId}\` on the machine running it.`,
+            `Uninstall aborted: ${operation.pluginId} now backs the active inference route. Removing it has to happen with Max stopped: run \`max plugins uninstall ${operation.pluginId}\` on the machine running it.`,
           );
         }
         await ctx.commit(() =>
@@ -419,7 +419,7 @@ export async function executeSystemAgentOperation(
       }
       if (operation.model?.trim()) {
         throw new Error(
-          "Aurotrone cannot save an explicit per-agent model until that new route can be live-tested. Retry without `model`; the new agent inherits the verified default, then use `set_default_model` with agentId to live-test and save its own model.",
+          "Max cannot save an explicit per-agent model until that new route can be live-tested. Retry without `model`; the new agent inherits the verified default, then use `set_default_model` with agentId to live-test and save its own model.",
         );
       }
       return await apply("agents.create", async (ctx) => {
@@ -510,7 +510,7 @@ export async function executeSystemAgentOperation(
     }
     case "doctor-fix":
       runtime.log(
-        "Doctor repairs can change the inference route that powers this session, so they run with Aurotrone stopped: `aurotrone doctor --fix` on the machine running it.",
+        "Doctor repairs can change the inference route that powers this session, so they run with Max stopped: `max doctor --fix` on the machine running it.",
       );
       return { applied: false };
     case "status": {
@@ -630,8 +630,8 @@ export async function executeSystemAgentOperation(
       if (result?.exitReason === "return-to-system-agent") {
         runtime.log(
           result.systemAgentMessage
-            ? `[aurotrone] returned from agent with request: ${result.systemAgentMessage}`
-            : "[aurotrone] returned from agent",
+            ? `[max] returned from agent with request: ${result.systemAgentMessage}`
+            : "[max] returned from agent",
         );
         return { applied: false, returnToShell: true, nextInput: result.systemAgentMessage };
       }

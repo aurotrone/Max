@@ -12,11 +12,11 @@ What `workspaceAccess` exposes to the sandbox, how a role-required sandbox caps 
 
 | Value            | Behavior                                                                                                                  |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `none` (default) | Tools can read and write an isolated sandbox workspace under `~/.aurotrone/sandboxes`; the agent workspace is not exposed. |
+| `none` (default) | Tools can read and write an isolated sandbox workspace under `~/.max/sandboxes`; the agent workspace is not exposed. |
 | `ro`             | Mounts the agent workspace read-only at `/agent` (disables `write`/`edit`/`apply_patch`).                                 |
 | `rw`             | Mounts the agent workspace read/write at `/workspace`.                                                                    |
 
-For a role-required sandbox, Aurotrone caps `rw` at `ro` and logs an `agent/sandbox`
+For a role-required sandbox, Max caps `rw` at `ro` and logs an `agent/sandbox`
 warning, so guests never share the writable agent workspace. Other sessions keep their
 configured access.
 
@@ -55,8 +55,8 @@ publication. Changes from a completed command are saved to it automatically.
 - Changes in submodule worktrees cannot be staged on the host. Publish them inside the sandbox or from a trusted local checkout.
 - Host credentials are never copied in. Use the session's managed GitHub publication action to publish.
 
-On copy-on-write filesystems, Aurotrone can clone a prepared pnpm dependency tree. The
-default store is in the container's disposable `/tmp/aurotrone-deps`. An explicit
+On copy-on-write filesystems, Max can clone a prepared pnpm dependency tree. The
+default store is in the container's disposable `/tmp/max-deps`. An explicit
 `PNPM_CONFIG_STORE_DIR` (or the older `npm_config_store_dir`) or command-line store
 takes precedence. Package lifecycle scripts still run.
 
@@ -67,14 +67,14 @@ attachments. These paths stay in the sandbox and are not synchronized, recovered
 published:
 
 - Git metadata (`.git`) at the root or in nested repositories
-- ignored build outputs under root `dist/` and `.cache/aurotrone-bun/`; tracked or previously accepted files stay protected
-- `.aurotrone/tmp/`, `.aurotrone/tools/`, `.aurotrone/.pnpm-store/`, `.aurotrone/sandbox-skills`
-- `.cache/vitest/`, `.cache/bun-transpiler/`, `.cache/aurotrone/bun/`, `.cache/ms-playwright/`
+- ignored build outputs under root `dist/` and `.cache/max-bun/`; tracked or previously accepted files stay protected
+- `.max/tmp/`, `.max/tools/`, `.max/.pnpm-store/`, `.max/sandbox-skills`
+- `.cache/vitest/`, `.cache/bun-transpiler/`, `.cache/max/bun/`, `.cache/ms-playwright/`
 - `.local/share/pnpm/store/`, `artifacts/task-environment/local/share/pnpm/store/`
 - `.artifacts/vitest-workers/`, `.artifacts/vitest-worker-cache/`, `.artifacts/vitest-shard-timings.json`, `.artifacts/dist-artifacts.lock/`, `.artifacts/build-all-cache/`, `.artifacts/build-cache-inputs/`
 
 Save durable reports outside these paths; other `.artifacts/` files are kept. Use
-`.aurotrone/tmp/` for disposable files that file tools need later. Keep `TMPDIR`,
+`.max/tmp/` for disposable files that file tools need later. Keep `TMPDIR`,
 `TMP`, and `TEMP` at their inherited values, because tools such as Chromium need short
 paths for Unix sockets.
 
@@ -85,7 +85,7 @@ is 768 MiB. Remote-worker results, host-to-sandbox imports, and GitHub publicati
 reject oversized files instead.
 
 Archive and expiry refuse to remove a workspace with uncopied changes. A Gateway
-administrator can use [`aurotrone sandbox recover`](/cli/sandbox#aurotrone-sandbox-recover)
+administrator can use [`max sandbox recover`](/cli/sandbox#max-sandbox-recover)
 to preserve a newly created sandbox file.
 
 For Git-backed native-node and SSH workspaces, captures include tracked and non-ignored
@@ -175,13 +175,13 @@ the result says so; generation and delivery still succeed.
 
 ## Skills
 
-The `read` tool is sandbox-rooted, so Aurotrone provides eligible skills as read-only
+The `read` tool is sandbox-rooted, so Max provides eligible skills as read-only
 copies:
 
 | Access | Skill location                                                                                                                        |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `none` | Mirrored into the sandbox workspace (`.../skills`). Other private files stay writable.                                                |
-| `rw`   | Workspace skills at `/workspace/skills`; eligible managed, bundled, or plugin skills at `/workspace/.aurotrone/sandbox-skills/skills`. |
+| `rw`   | Workspace skills at `/workspace/skills`; eligible managed, bundled, or plugin skills at `/workspace/.max/sandbox-skills/skills`. |
 
 <Warning>
 With SSH and OpenShell, shell execution relies on the remote host or OpenShell policy

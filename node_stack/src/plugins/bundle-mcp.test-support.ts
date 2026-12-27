@@ -9,7 +9,7 @@ export function createBundleMcpTempHarness() {
 }
 
 export function resolveBundlePluginRoot(homeDir: string, pluginId: string) {
-  return path.join(homeDir, ".aurotrone", "extensions", pluginId);
+  return path.join(homeDir, ".max", "extensions", pluginId);
 }
 
 export async function writeBundleTextFiles(
@@ -69,8 +69,8 @@ export async function withBundleHomeEnv<T>(
     {
       HOME: homeDir,
       USERPROFILE: homeDir,
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_STATE_DIR: undefined,
+      MAX_HOME: undefined,
+      MAX_STATE_DIR: undefined,
     },
     () => run({ homeDir, workspaceDir }),
   );

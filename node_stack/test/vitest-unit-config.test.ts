@@ -6,7 +6,7 @@ import {
   createUnitVitestConfigWithOptions,
 } from "./vitest/vitest.unit.config.ts";
 
-const patterns = createPatternFileHelper("aurotrone-vitest-unit-config-");
+const patterns = createPatternFileHelper("max-vitest-unit-config-");
 afterEach(() => patterns.cleanup());
 
 describe("unit vitest config", () => {
@@ -25,14 +25,14 @@ describe("unit vitest config", () => {
       const options = { argv: ["node", "vitest", "run", ...plan.forwardedArgs] };
       const env = excludeAll
         ? {
-            AUROTRONE_VITEST_EXTRA_EXCLUDE_FILE: patterns.writePatternFile("exclude.json", targets),
+            MAX_VITEST_EXTRA_EXCLUDE_FILE: patterns.writePatternFile("exclude.json", targets),
           }
         : {};
       const cliConfig = createUnitVitestConfigWithOptions(env, options).test!;
       const routedConfig = createUnitVitestConfigWithOptions(
         {
           ...env,
-          AUROTRONE_VITEST_INCLUDE_FILE: patterns.writePatternFile(
+          MAX_VITEST_INCLUDE_FILE: patterns.writePatternFile(
             "include.json",
             plan.includePatterns,
           ),

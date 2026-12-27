@@ -49,8 +49,8 @@ let contextPath: string;
 let stdout: string;
 const unit: SystemdServiceReadTarget = {
   scope: "system",
-  unitName: "aurotrone-gateway.service",
-  unitPath: "/etc/systemd/system/aurotrone-gateway.service",
+  unitName: "max-gateway.service",
+  unitPath: "/etc/systemd/system/max-gateway.service",
 };
 
 const account = (username: string, uid: number) => ({
@@ -60,13 +60,13 @@ const account = (username: string, uid: number) => ({
   homedir: `/home/${username}`,
   shell: "/bin/sh",
 });
-const otherInstall = ["/usr/bin/node", "/opt/other/aurotrone/dist/index.js"];
+const otherInstall = ["/usr/bin/node", "/opt/other/max/dist/index.js"];
 
 function mismatch(overrides: Partial<SystemdServiceAccountMismatch> = {}) {
   return new SystemdServiceAccountRefusalError({
     unitName: unit.unitName,
     unitPath: unit.unitPath,
-    serviceUser: "aurotrone",
+    serviceUser: "max",
     programArguments: ["/usr/bin/node", path.join(root, "dist", "index.js"), "gateway"],
     workingDirectory: "",
     ...overrides,
@@ -91,16 +91,16 @@ beforeEach(() => {
   Object.defineProperty(process, "platform", { ...platform, value: "linux" });
   vi.spyOn(os, "userInfo").mockReturnValue(account("root", 0));
   home = dirs.make("service-account-admission-");
-  root = path.join(home, "prefix", "lib", "node_modules", "aurotrone");
+  root = path.join(home, "prefix", "lib", "node_modules", "max");
   stateDir = path.join(home, "root-state");
   fs.mkdirSync(path.join(root, "dist"), { recursive: true });
   fs.writeFileSync(path.join(root, "dist", "index.js"), "");
   fs.mkdirSync(stateDir);
   writeFixtureJsonSync(path.join(root, "package.json"), {
-    name: "aurotrone",
+    name: "max",
     version: "2026.11.10",
   });
-  fs.writeFileSync(path.join(stateDir, "aurotrone.json"), "{ not json");
+  fs.writeFileSync(path.join(stateDir, "max.json"), "{ not json");
   contextPath = path.join(home, "context.json");
   const context: UpdateAdmissionContext = {
     protocol: 1,
@@ -111,7 +111,7 @@ beforeEach(() => {
       installKind: "package",
       packageManager: "npm",
     },
-    target: { spec: "aurotrone@latest", version: null, source: "registry", channel: "stable" },
+    target: { spec: "max@latest", version: null, source: "registry", channel: "stable" },
     request: { yes: true, noRestart: false, acceptCapabilities: false, json: false },
     run: { id: "service-account-admission-fixture" },
     supervisor: { version: "2026.11.10", host: "fixture", pid: process.pid },
@@ -124,11 +124,11 @@ beforeEach(() => {
   }
   for (const [key, value] of Object.entries({
     HOME: home,
-    AUROTRONE_HOME: undefined,
-    AUROTRONE_PROFILE: undefined,
-    AUROTRONE_CONFIG_PATH: undefined,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_HOME: undefined,
+    MAX_PROFILE: undefined,
+    MAX_CONFIG_PATH: undefined,
+    MAX_STATE_DIR: stateDir,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   })) {
     vi.stubEnv(key, value);
   }
@@ -157,10 +157,10 @@ describe("candidate admission for a system unit run by another account", () => {
     expect(verdict.reasons[0]?.code).toBe("service-account-mismatch");
     expect(verdict.reasons[0]?.message).toContain(`this update runs as ${username}`);
     expect(verdict.reasons[0]?.message).toContain(
-      `sudo systemctl stop aurotrone-gateway.service && sudo npm i -g --allow-scripts=aurotrone --prefix ${path.join(home, "prefix")} aurotrone@latest --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed aurotrone-gateway.service || true) && sudo systemctl start aurotrone-gateway.service`,
+      `sudo systemctl stop max-gateway.service && sudo npm i -g --allow-scripts=max --prefix ${path.join(home, "prefix")} max@latest --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed max-gateway.service || true) && sudo systemctl start max-gateway.service`,
     );
     expect(verdict.reasons[0]?.message).toContain(
-      "https://docs.aurotrone.ai/install/updating#linux-system-service-run-by-another-account",
+      "https://docs.max.ai/install/updating#linux-system-service-run-by-another-account",
     );
     expect(verdict.reasons[0]?.nextAction).toBeTruthy();
     expect(verdict.reasons[0]?.message).toContain(verdict.reasons[0]?.nextAction);
@@ -181,7 +181,7 @@ describe("candidate admission for a system unit run by another account", () => {
     });
     const verdict = await admit();
     expect(verdict.reasons[0]?.message).toContain(
-      `sudo systemctl stop company-gateway.service && sudo npm i -g --allow-scripts=aurotrone --prefix ${path.join(home, "prefix")} aurotrone@latest --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed company-gateway.service || true) && sudo systemctl start company-gateway.service`,
+      `sudo systemctl stop company-gateway.service && sudo npm i -g --allow-scripts=max --prefix ${path.join(home, "prefix")} max@latest --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed company-gateway.service || true) && sudo systemctl start company-gateway.service`,
     );
     expect(verdict.verdict).toBe("refuse");
   });
@@ -190,30 +190,30 @@ describe("candidate admission for a system unit run by another account", () => {
     {
       name: "npm's conventional prefix",
       manager: "npm",
-      packagePath: "usr/local/lib/node_modules/aurotrone",
+      packagePath: "usr/local/lib/node_modules/max",
       globalPath: "usr/local/lib/node_modules",
       install: (base: string) =>
-        `sudo npm i -g --allow-scripts=aurotrone --prefix ${base}/usr/local aurotrone@2026.11.12 --no-fund --no-audit --loglevel=error --min-release-age=0`,
+        `sudo npm i -g --allow-scripts=max --prefix ${base}/usr/local max@2026.11.12 --no-fund --no-audit --loglevel=error --min-release-age=0`,
     },
     {
       name: "a custom npm prefix",
       manager: "npm",
-      packagePath: "custom prefix/lib/node_modules/aurotrone",
+      packagePath: "custom prefix/lib/node_modules/max",
       globalPath: "custom prefix/lib/node_modules",
       install: (base: string) =>
-        `sudo npm i -g --allow-scripts=aurotrone --prefix '${base}/custom prefix' aurotrone@2026.11.12 --no-fund --no-audit --loglevel=error --min-release-age=0`,
+        `sudo npm i -g --allow-scripts=max --prefix '${base}/custom prefix' max@2026.11.12 --no-fund --no-audit --loglevel=error --min-release-age=0`,
     },
     {
       name: "pnpm's global project",
       manager: "pnpm",
-      packagePath: "pnpm/global/5/node_modules/aurotrone",
+      packagePath: "pnpm/global/5/node_modules/max",
       globalPath: "pnpm/global/5/node_modules",
       install: undefined,
     },
     {
       name: "Bun's global project",
       manager: "bun",
-      packagePath: "bun/install/global/node_modules/aurotrone",
+      packagePath: "bun/install/global/node_modules/max",
       globalPath: "bun/install/global/node_modules",
       install: undefined,
     },
@@ -227,7 +227,7 @@ describe("candidate admission for a system unit run by another account", () => {
     context.installation.canonicalRoot = fs.realpathSync(root);
     context.installation.packageManager = row.manager;
     context.installation.globalRoot = path.join(home, row.globalPath);
-    context.target.spec = "aurotrone@2026.11.12";
+    context.target.spec = "max@2026.11.12";
     fs.writeFileSync(contextPath, JSON.stringify(context));
     systemd.readCommand.mockRejectedValue(mismatch());
 
@@ -237,14 +237,14 @@ describe("candidate admission for a system unit run by another account", () => {
     const message = verdict.reasons[0]?.message;
     if (row.install) {
       expect(message).toContain(
-        `sudo systemctl stop aurotrone-gateway.service && ${row.install(home)} && (sudo systemctl reset-failed aurotrone-gateway.service || true) && sudo systemctl start aurotrone-gateway.service`,
+        `sudo systemctl stop max-gateway.service && ${row.install(home)} && (sudo systemctl reset-failed max-gateway.service || true) && sudo systemctl start max-gateway.service`,
       );
     } else {
-      expect(message).toContain("sudo systemctl stop aurotrone-gateway.service");
+      expect(message).toContain("sudo systemctl stop max-gateway.service");
       expect(message).toContain(
-        "https://docs.aurotrone.ai/install/updating#linux-system-service-run-by-another-account",
+        "https://docs.max.ai/install/updating#linux-system-service-run-by-another-account",
       );
-      expect(message).toContain("sudo systemctl start aurotrone-gateway.service");
+      expect(message).toContain("sudo systemctl start max-gateway.service");
       expect(message).not.toContain(`sudo ${row.manager}`);
       expect(message).not.toContain("sudo env");
     }
@@ -259,7 +259,7 @@ describe("candidate admission for a system unit run by another account", () => {
     const verdict = await admit();
 
     expect(verdict.reasons[0]?.message).toContain(
-      `sudo systemctl stop aurotrone-gateway.service && sudo npm i -g '--allow-scripts=${requestedArchive}' --prefix ${path.join(home, "prefix")} '${requestedArchive}' --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed aurotrone-gateway.service || true) && sudo systemctl start aurotrone-gateway.service`,
+      `sudo systemctl stop max-gateway.service && sudo npm i -g '--allow-scripts=${requestedArchive}' --prefix ${path.join(home, "prefix")} '${requestedArchive}' --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed max-gateway.service || true) && sudo systemctl start max-gateway.service`,
     );
   });
 
@@ -289,11 +289,11 @@ describe("candidate admission for a system unit run by another account", () => {
     const message = verdict.reasons[0]?.message;
 
     expect(process.exitCode).toBe(3);
-    expect(message).toContain("sudo systemctl stop aurotrone-gateway.service");
+    expect(message).toContain("sudo systemctl stop max-gateway.service");
     expect(message).toContain(
-      "https://docs.aurotrone.ai/install/updating#linux-system-service-run-by-another-account",
+      "https://docs.max.ai/install/updating#linux-system-service-run-by-another-account",
     );
-    expect(message).toContain("sudo systemctl start aurotrone-gateway.service");
+    expect(message).toContain("sudo systemctl start max-gateway.service");
     expect(message).not.toContain("sudo npm");
   });
 

@@ -51,7 +51,7 @@ fs.mkdirSync(directory);
 for (const name of ["home", "tmp", "workspace"]) {
   fs.mkdirSync(path.join(directory, name));
 }
-const configPath = path.join(directory, "aurotrone.json");
+const configPath = path.join(directory, "max.json");
 const prefsPath = path.join(directory, "tts.json");
 fs.writeFileSync(
   configPath,
@@ -72,10 +72,10 @@ fs.writeFileSync(
 process.env = createGatewayBenchEnv(path.join(directory, "home"), configPath, {
   startupTrace: false,
   caseEnv: {
-    AUROTRONE_STATE_DIR: directory,
-    AUROTRONE_TTS_PREFS: prefsPath,
+    MAX_STATE_DIR: directory,
+    MAX_TTS_PREFS: prefsPath,
     TMPDIR: path.join(directory, "tmp"),
-    AUROTRONE_SKIP_CHANNELS: "1",
+    MAX_SKIP_CHANNELS: "1",
   },
 });
 const baselineLoads = new Set<string>();
@@ -105,7 +105,7 @@ writeGatewayGcTraceMarker("identify-start", profilePath);
 global.gc();
 writeGatewayGcTraceMarker("identify-stop", profilePath);
 const workerProbe = new Int32Array(new SharedArrayBuffer(4 * Int32Array.BYTES_PER_ELEMENT));
-workerThreads.setEnvironmentData("aurotrone.synthetic-tts-fsync", {
+workerThreads.setEnvironmentData("max.synthetic-tts-fsync", {
   control: workerProbe.buffer,
   delayMs: fsyncDelayMs,
 });
@@ -132,7 +132,7 @@ const ready = Promise.withResolvers<void>();
 const peer = new GatewayClient({
   url: `ws://127.0.0.1:${port}`,
   origin: `http://127.0.0.1:${port}`,
-  clientName: "aurotrone-control-ui",
+  clientName: "max-control-ui",
   mode: "webchat",
   platform: "web",
   instanceId: "synthetic-tts-fsync",
@@ -322,7 +322,7 @@ try {
   Atomics.store(workerProbe, 0, 0);
   fs.fsyncSync = originalSync;
   workerThreads.Worker = OriginalWorker;
-  workerThreads.setEnvironmentData("aurotrone.synthetic-tts-fsync", undefined);
+  workerThreads.setEnvironmentData("max.synthetic-tts-fsync", undefined);
   syncBuiltinESMExports();
   loop.disable();
   observer.disconnect();

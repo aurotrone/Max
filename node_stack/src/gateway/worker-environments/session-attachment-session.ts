@@ -2,13 +2,13 @@ import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { readResolvedSessionStoreTargetsInWorker } from "../../config/sessions/session-accessor.entry-read-runtime.js";
 import { retainPreparedSessionEntryPredicate } from "../../config/sessions/session-accessor.sqlite-entry-cache-publication-state.js";
 import { withSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../../config/types.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import type { MaxConfig } from "../../config/types.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-resources.js";
 import type { WorkerEnvironmentSessionIdentity } from "./session-attachment.js";
 
 export async function prepareWorkerEnvironmentAttachmentSession(
   identity: WorkerEnvironmentSessionIdentity,
-  options: { getConfig: () => AurotroneConfig; isStopping: () => boolean },
+  options: { getConfig: () => MaxConfig; isStopping: () => boolean },
 ) {
   const cfg = options.getConfig();
   const sessionStorePath = () =>
@@ -55,7 +55,7 @@ export async function prepareWorkerEnvironmentAttachmentSession(
               before?.lifecycleRevision === after?.lifecycleRevision &&
               before?.incognito === after?.incognito,
           });
-          unregister = registerAurotroneAgentDatabaseAsyncResource({
+          unregister = registerMaxAgentDatabaseAsyncResource({
             agentId: owner.source.agentId,
             path: owner.source.path,
             revoke: release,

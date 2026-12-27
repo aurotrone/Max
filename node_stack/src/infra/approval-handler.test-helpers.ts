@@ -56,7 +56,7 @@ export function createSystemAgentChangeRequest(
   sessionId: string,
 ): SystemAgentApprovalRequestPayload {
   return {
-    title: "Aurotrone change",
+    title: "Max change",
     description: "restart the Gateway",
     command: "restart the Gateway",
     proposalHash: "a".repeat(64),

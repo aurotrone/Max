@@ -25,7 +25,7 @@ export function resolveBundledPluginReloadSource(rootDir: string): BundledPlugin
     const ownership = readRuntimeDependencyOwnership(hostRoot);
     if (!ownership) {
       throw new Error(
-        "Bundled plugin reload requires build ownership metadata; rebuild Aurotrone first.",
+        "Bundled plugin reload requires build ownership metadata; rebuild Max first.",
       );
     }
     for (const [chunk, owners] of Object.entries(ownership.chunks)) {

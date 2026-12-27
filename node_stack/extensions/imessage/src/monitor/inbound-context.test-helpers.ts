@@ -1,4 +1,4 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
 import { expect } from "vitest";
 import { createInboundDecisionParams } from "./inbound-decision.test-support.js";
 

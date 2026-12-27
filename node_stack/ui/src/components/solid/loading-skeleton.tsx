@@ -90,7 +90,7 @@ export function ConnectingSplash(props: {
   status?: string;
   renderContent?: () => SolidJSX.Element;
 }) {
-  const basePath = document.documentElement.dataset.aurotroneControlUiBasePath ?? "";
+  const basePath = document.documentElement.dataset.maxControlUiBasePath ?? "";
   const pathname = location.pathname.slice(basePath.length) || "/";
   const route = /^\/new\/?$/.test(pathname)
     ? "new"
@@ -103,7 +103,7 @@ export function ConnectingSplash(props: {
           : /^\/chat(?:\/|$)/.test(pathname) && !new URLSearchParams(location.search).has("catalog")
             ? "chat"
             : "other";
-  const sidebar = document.getElementById("aurotrone-status-sidebar");
+  const sidebar = document.getElementById("max-status-sidebar");
   return (
     <main
       class="connect-splash connect-splash--skeleton"

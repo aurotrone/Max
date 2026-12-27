@@ -21,7 +21,7 @@ const FALLBACK_ANSWER = "Here is the stability summary for batch 7.";
 const OLDEST_SEED = "seed-alpha";
 const REFUSED_PROMPT = "Summarize the stability data for batch 7.";
 const OLDEST_REPLY = `${OLDEST_SEED} reading 1499:`;
-const HANDOFF_POINTER = "[Aurotrone context handoff]";
+const HANDOFF_POINTER = "[Max context handoff]";
 
 function seedAnswer(marker: string): string {
   return Array.from(
@@ -109,9 +109,9 @@ it("answers a classifier refusal from the configured fallback and keeps the sess
         transportBaseUrl: "http://127.0.0.1",
         controlUiEnabled: false,
         runtimeEnvPatch: {
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_SKIP_CHANNELS: "1",
-          AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_SKIP_CHANNELS: "1",
+          MAX_TEST_MINIMAL_GATEWAY: "1",
         },
         mutateConfig: ({ plugins: _plugins, ...config }) => config,
       });

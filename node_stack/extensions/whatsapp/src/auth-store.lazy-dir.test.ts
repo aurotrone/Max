@@ -1,21 +1,21 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/routing";
-import { captureEnv } from "aurotrone/plugin-sdk/test-env";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/routing";
+import { captureEnv } from "max/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 
 it("resolves active-profile directories after import and preserves the legacy string export", async () => {
-  const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR", "AUROTRONE_OAUTH_DIR"]);
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-wa-profile-"));
+  const envSnapshot = captureEnv(["MAX_STATE_DIR", "MAX_OAUTH_DIR"]);
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-wa-profile-"));
   try {
-    delete process.env.AUROTRONE_STATE_DIR;
-    delete process.env.AUROTRONE_OAUTH_DIR;
+    delete process.env.MAX_STATE_DIR;
+    delete process.env.MAX_OAUTH_DIR;
     vi.resetModules();
     const authStore = await import("./auth-store.js");
     const accounts = await import("./accounts.js");
 
-    process.env.AUROTRONE_STATE_DIR = stateDir;
+    process.env.MAX_STATE_DIR = stateDir;
     const expected = path.join(stateDir, "credentials", "whatsapp", DEFAULT_ACCOUNT_ID);
     expect(authStore.resolveDefaultWebAuthDir()).toBe(expected);
     expect(accounts.listWhatsAppAuthDirs({})).toEqual([expected]);

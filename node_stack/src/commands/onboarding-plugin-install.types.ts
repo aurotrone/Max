@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginCapabilityConsentHandler } from "../plugins/capability-consent.js";
 import type { PluginPackageInstall } from "../plugins/manifest.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -9,11 +9,11 @@ export type OnboardingPluginInstallEntry = {
   label: string;
   install: PluginPackageInstall;
   trustedSourceLinkedOfficialInstall?: boolean;
-  versionBoundToAurotrone?: boolean;
+  versionBoundToMax?: boolean;
 };
 
 export type OnboardingPluginInstallOptions = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   entry: OnboardingPluginInstallEntry;
   prompter: WizardPrompter;
   runtime: RuntimeEnv;
@@ -29,7 +29,7 @@ export type OnboardingPluginInstallOptions = {
 };
 
 export type OnboardingPluginInstallResult = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   installed: boolean;
   pluginId: string;
   status: "installed" | "skipped" | "failed" | "timed_out";

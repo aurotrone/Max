@@ -5,7 +5,7 @@ description: "Upgrade checklist for the platform-native package split."
 
 # Migrating from 0.5 to 0.6
 
-Version 0.6 moves native bindings out of the root `@aurotrone/fs-safe` tarball
+Version 0.6 moves native bindings out of the root `@max/fs-safe` tarball
 and into exact-version platform packages. This removes unrelated operating
 system and architecture binaries from each installation.
 
@@ -15,7 +15,7 @@ Package managers select one binding by OS, CPU, and Linux libc. A normal
 install needs no command change:
 
 ```bash
-pnpm add @aurotrone/fs-safe
+pnpm add @max/fs-safe
 ```
 
 If a deployment currently installs 0.5 with `--omit=optional`, `--no-optional`,
@@ -39,7 +39,7 @@ in `auto` and `off` mode while preserving the creation-time protected DACL.
 1. Remove any option or policy that omits optional dependencies when native
    support is required.
 2. Regenerate every lockfile or shrinkwrap file consumed by deployment.
-3. Verify that the lock contains the matching `@aurotrone/fs-safe-*` package.
+3. Verify that the lock contains the matching `@max/fs-safe-*` package.
 4. Run a native-required operation on every deployed OS/libc target.
 5. Keep an `FS_SAFE_NATIVE_MODE=off` lane when the guarded JavaScript fallback
    is part of the application contract.

@@ -8,8 +8,8 @@ import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
 import { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import { assertAgentDeletionRecoveryHoldPredicate } from "../state/agent-deletion-journal-recovery.kernel.js";
 import { assertAgentDeletionWorkerPredicate } from "../state/agent-deletion.worker.js";
-import { ensureColumn } from "../state/aurotrone-state-db-schema-helpers.js";
-import { assertAurotroneStateLeaseWorkerOwnedInTransaction } from "../state/aurotrone-state-lease-worker.js";
+import { ensureColumn } from "../state/max-state-db-schema-helpers.js";
+import { assertMaxStateLeaseWorkerOwnedInTransaction } from "../state/max-state-lease-worker.js";
 import type { WorkerWriteOperationContext } from "../state/worker-operation-registry.js";
 import { assertSandboxStateOwnerPathCurrent } from "./sandbox/state-owner-path.js";
 import { assertWorkspaceFilesystemEvidence } from "./workspace-state-guard.js";
@@ -263,7 +263,7 @@ export const workspaceStateOperations = {
         const deletion = input.deletion;
         const assertCurrent = (stage: "transaction" | "commit") => {
           if (deletion) {
-            assertAurotroneStateLeaseWorkerOwnedInTransaction(
+            assertMaxStateLeaseWorkerOwnedInTransaction(
               writer.db,
               deletion.lease,
               "write",

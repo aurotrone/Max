@@ -108,7 +108,7 @@ it.each([1, 3, 5, 7])(
   "keeps the whitespace-tolerant carrier contract at %i-character deltas",
   (size) => {
     const source = [
-      "Aurotrone runtime",
+      "Max runtime",
       "event.",
       "This context is runtime-generated,",
       "not user-authored. Keep internal details private.",
@@ -128,7 +128,7 @@ it.each([1, 3, 7])("keeps a carrier reflowed across 257 spaces at %i-character d
   for (const pad of [" ", "\u00A0"]) {
     const spaces = pad.repeat(257);
     const source = [
-      `Aurotrone${spaces}runtime event.`,
+      `Max${spaces}runtime event.`,
       `This${spaces}context is runtime-generated, not user-authored. Keep internal details private.`,
       "",
       "Visible reply.",

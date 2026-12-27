@@ -52,7 +52,7 @@ export function findLegacySystemAgentOwnerIssue(raw: unknown) {
     ? {
         path: "agents",
         message:
-          'Legacy ambient operations have no system-agent owner; run "aurotrone doctor --fix" to set agents.defaults.systemAgent.agentId from the default agent.',
+          'Legacy ambient operations have no system-agent owner; run "max doctor --fix" to set agents.defaults.systemAgent.agentId from the default agent.',
       }
     : undefined;
 }
@@ -64,7 +64,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_SYSTEM_AGENT: LegacyConfigMigratio
       {
         path: ["crestodian"],
         message:
-          'crestodian config was retired; system-agent rescue now uses built-in policy. Run "aurotrone doctor --fix" to remove it.',
+          'crestodian config was retired; system-agent rescue now uses built-in policy. Run "max doctor --fix" to remove it.',
       },
     ],
     apply: (raw, changes) => {

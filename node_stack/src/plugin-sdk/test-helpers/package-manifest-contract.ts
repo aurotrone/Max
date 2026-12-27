@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { compareAurotroneVersions } from "../../config/version.js";
+import { compareMaxVersions } from "../../config/version.js";
 import { parseMinHostVersionRequirement } from "../../plugins/min-host-version.js";
 
 type PackageManifest = {
   dependencies?: Record<string, string>;
   optionalDependencies?: Record<string, string>;
-  aurotrone?: {
+  max?: {
     install?: {
       minHostVersion?: string;
     };
@@ -56,18 +56,18 @@ export function describePackageManifestContract(params: PackageManifestContractP
       it("declares a parseable minHostVersion floor at or above the baseline", () => {
         const manifest = readPackageManifest(packagePath);
         const requirement = parseMinHostVersionRequirement(
-          manifest.aurotrone?.install?.minHostVersion ?? null,
+          manifest.max?.install?.minHostVersion ?? null,
         );
 
         expect(
           requirement,
-          `${packagePath} should declare aurotrone.install.minHostVersion`,
+          `${packagePath} should declare max.install.minHostVersion`,
         ).not.toBeNull();
         if (!requirement) {
           return;
         }
 
-        const comparison = compareAurotroneVersions(
+        const comparison = compareMaxVersions(
           requirement.minimumLabel,
           minHostVersionBaseline,
         );
@@ -78,7 +78,7 @@ export function describePackageManifestContract(params: PackageManifestContractP
 
         expect(
           comparison,
-          `${packagePath} should require at least Aurotrone ${minHostVersionBaseline}`,
+          `${packagePath} should require at least Max ${minHostVersionBaseline}`,
         ).toBeGreaterThanOrEqual(0);
       });
     }

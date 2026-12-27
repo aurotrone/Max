@@ -28,9 +28,9 @@ export function parsePublicationCliValues(command, argv) {
 }
 
 export function npmRegistryReadbackDeadline() {
-  const timeoutMs = Number(process.env.AUROTRONE_NPM_READBACK_TIMEOUT_MS ?? 60 * 60_000);
+  const timeoutMs = Number(process.env.MAX_NPM_READBACK_TIMEOUT_MS ?? 60 * 60_000);
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > 2_147_483_647) {
-    throw new Error("AUROTRONE_NPM_READBACK_TIMEOUT_MS must be a positive integer <= 2147483647.");
+    throw new Error("MAX_NPM_READBACK_TIMEOUT_MS must be a positive integer <= 2147483647.");
   }
   return Date.now() + timeoutMs;
 }

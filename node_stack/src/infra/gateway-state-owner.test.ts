@@ -8,10 +8,10 @@ import { resolveGatewayLockDir } from "../config/paths.js";
 import * as pidAlive from "../shared/pid-alive.js";
 import { stateNativeProcessEntrypoints } from "../state/native-process-runtime.test-support.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import {
   GatewayLockNamespaceError,
   readGatewayLockProcessNamespace,
@@ -55,7 +55,7 @@ function ownerPayload(root: string, pid = process.pid) {
   return {
     pid,
     createdAt: new Date().toISOString(),
-    configPath: path.join(root, "aurotrone.json"),
+    configPath: path.join(root, "max.json"),
     processNamespace: readGatewayLockProcessNamespace(),
   };
 }
@@ -76,7 +76,7 @@ const directories = useAutoCleanupTempDirTracker((cleanup) =>
     for (const release of cleanups.splice(0).toReversed()) {
       await release();
     }
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -96,8 +96,8 @@ function schemaLease(
 let root: string;
 let databasePath: string;
 beforeEach(() => {
-  root = directories.make("aurotrone-state-owner-");
-  databasePath = path.join(root, "state", "aurotrone.sqlite");
+  root = directories.make("max-state-owner-");
+  databasePath = path.join(root, "state", "max.sqlite");
 });
 function expectExistence(present: boolean, ...paths: string[]) {
   expect(paths.map((pathname) => fs.existsSync(pathname))).toEqual(paths.map(() => present));
@@ -131,13 +131,13 @@ describe("Gateway state ownership", () => {
 
   it.skipIf(process.platform === "win32")("rejects a retargeted captured owner alias", () => {
     gatewayOwner(databasePath, root);
-    const alias = path.join(directories.make("aurotrone-owner-alias-"), "root");
+    const alias = path.join(directories.make("max-owner-alias-"), "root");
     fs.symlinkSync(root, alias);
-    const captured = captureGatewayStateOwner(path.join(alias, "state", "aurotrone.sqlite"))!;
-    const otherRoot = directories.make("aurotrone-owner-successor-");
-    gatewayOwner(path.join(otherRoot, "state", "aurotrone.sqlite"), otherRoot);
+    const captured = captureGatewayStateOwner(path.join(alias, "state", "max.sqlite"))!;
+    const otherRoot = directories.make("max-owner-successor-");
+    gatewayOwner(path.join(otherRoot, "state", "max.sqlite"), otherRoot);
     expect(() => captured.assertCurrent(databasePath)).not.toThrow();
-    expect(() => captured.assertCurrent(path.join(otherRoot, "state", "aurotrone.sqlite"))).toThrow(
+    expect(() => captured.assertCurrent(path.join(otherRoot, "state", "max.sqlite"))).toThrow(
       GatewayStateOwnerContentionError,
     );
     fs.unlinkSync(alias);
@@ -154,7 +154,7 @@ describe("Gateway state ownership", () => {
         if (
           typeof pathname === "string" &&
           path.dirname(path.dirname(pathname)) === systemTmp &&
-          path.basename(path.dirname(pathname)).startsWith("aurotrone-state-owners") &&
+          path.basename(path.dirname(pathname)).startsWith("max-state-owners") &&
           typeof flags === "number" &&
           (flags & fs.constants.O_CREAT) !== 0
         ) {
@@ -165,20 +165,20 @@ describe("Gateway state ownership", () => {
       const owner = retain(
         await acquireGatewayLock({
           allowInTests: true,
-          env: { AUROTRONE_STATE_DIR: root },
+          env: { MAX_STATE_DIR: root },
           timeoutMs: 0,
         }),
       );
       owner.assertCurrent();
       expect(path.relative(fs.realpathSync(root), owner.lockPath)).not.toMatch(/^\.\./u);
-      expect(tryAcquireGatewayStateOwner(path.join(root, "state", "aurotrone.sqlite"))).toBeNull();
+      expect(tryAcquireGatewayStateOwner(path.join(root, "state", "max.sqlite"))).toBeNull();
     },
   );
 
   it.each(["after native open", "partial publication", "publication becomes maintenance"] as const)(
     "joins a transient schema owner for a created but uninitialized database: %s",
     async (arrival) => {
-      databasePath = path.join(root, "aurotrone.sqlite");
+      databasePath = path.join(root, "max.sqlite");
       fs.writeFileSync(databasePath, "");
       const databaseLocation = path.toNamespacedPath(fs.realpathSync(databasePath));
       const marker = markerPath(databasePath);
@@ -226,12 +226,12 @@ describe("Gateway state ownership", () => {
         return "ok";
       });
       if (becomesMaintenance) {
-        expect(() => openAurotroneStateDatabase({ path: databasePath })).toThrow(
+        expect(() => openMaxStateDatabase({ path: databasePath })).toThrow(
           "offline maintenance",
         );
         expect(fs.statSync(databasePath).size).toBe(0);
       } else {
-        const database = openAurotroneStateDatabase({ path: databasePath });
+        const database = openMaxStateDatabase({ path: databasePath });
         expect(
           database.db.prepare("SELECT role FROM schema_meta WHERE meta_key = 'primary'").get(),
         ).toEqual({ role: "global" });
@@ -244,7 +244,7 @@ describe("Gateway state ownership", () => {
   it.each(["incomplete publication", "persistent malformed publication"] as const)(
     "keeps one cold-open budget across %s and never waits on its own PID",
     async (observation) => {
-      databasePath = path.join(root, "aurotrone.sqlite");
+      databasePath = path.join(root, "max.sqlite");
       const marker = markerPath(databasePath);
       cleanups.push(() => fs.rmSync(marker, { force: true }));
       let owner = 0;
@@ -305,12 +305,12 @@ describe("Gateway state ownership", () => {
     "keeps worker-verified custody bound to the captured target after an alias changes",
     async () => {
       gatewayOwner(databasePath, root);
-      const otherRoot = directories.make("aurotrone-state-owner-other-");
-      const otherPath = path.join(otherRoot, "state", "aurotrone.sqlite");
+      const otherRoot = directories.make("max-state-owner-other-");
+      const otherPath = path.join(otherRoot, "state", "max.sqlite");
       schemaLease(otherPath);
-      const alias = path.join(directories.make("aurotrone-state-owner-alias-"), "root");
+      const alias = path.join(directories.make("max-state-owner-alias-"), "root");
       fs.symlinkSync(root, alias);
-      const aliasPath = path.join(alias, "state", "aurotrone.sqlite");
+      const aliasPath = path.join(alias, "state", "max.sqlite");
       const access = await captureStateDatabaseAccess(aliasPath);
       fs.unlinkSync(alias);
       fs.symlinkSync(otherRoot, alias);
@@ -362,7 +362,7 @@ describe("Gateway state ownership", () => {
       await acquireGatewayLock({
         allowInTests: true,
         timeoutMs: 0,
-        env: { AUROTRONE_STATE_DIR: root },
+        env: { MAX_STATE_DIR: root },
         lockDir: path.join(root, "custom-locks"),
       }),
     );
@@ -445,13 +445,13 @@ describe("Gateway state ownership", () => {
   );
 
   it("blocks a foreign ordinary writer while a standalone schema lease owns state", async () => {
-    const options = { env: { AUROTRONE_STATE_DIR: root } };
-    databasePath = openAurotroneStateDatabase(options).path;
-    closeAurotroneStateDatabaseForTest();
+    const options = { env: { MAX_STATE_DIR: root } };
+    databasePath = openMaxStateDatabase(options).path;
+    closeMaxStateDatabaseForTest();
     const schema = schemaLease();
     try {
       schema.run(() =>
-        runAurotroneStateWriteTransaction(({ db }) => {
+        runMaxStateWriteTransaction(({ db }) => {
           db.prepare(
             "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
           ).run("schema-owner-proof", "true", 1);
@@ -463,19 +463,19 @@ describe("Gateway state ownership", () => {
           ...workerArgv(stateUrl).slice(0, -1),
           "--input-type=module",
           "--eval",
-          `import { runAurotroneStateWriteTransaction, closeAurotroneStateDatabaseForTest } from ${JSON.stringify(stateUrl.href)};
+          `import { runMaxStateWriteTransaction, closeMaxStateDatabaseForTest } from ${JSON.stringify(stateUrl.href)};
           try {
-            runAurotroneStateWriteTransaction(({ db }) => {
+            runMaxStateWriteTransaction(({ db }) => {
               db.prepare("INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)").run("foreign-schema-intrusion", "true", 2);
             });
             process.stdout.write(JSON.stringify({ committed: true }));
           } catch (error) {
             process.stdout.write(JSON.stringify({ refused: error.message }));
           } finally {
-            closeAurotroneStateDatabaseForTest();
+            closeMaxStateDatabaseForTest();
           }`,
         ],
-        { ...process.env, AUROTRONE_STATE_DIR: root },
+        { ...process.env, MAX_STATE_DIR: root },
         30_000,
       );
       expect(child.status).toBe(0);
@@ -490,10 +490,10 @@ describe("Gateway state ownership", () => {
       expect(readRecord(projectionPath(root))).toMatchObject({
         role: "agent-embedded",
       });
-      expect(() => openAurotroneStateDatabase(options)).toThrow(StateDatabaseMaintenanceScopeError);
+      expect(() => openMaxStateDatabase(options)).toThrow(StateDatabaseMaintenanceScopeError);
       schema.run(() => {
         expect(
-          openAurotroneStateDatabase(options)
+          openMaxStateDatabase(options)
             .db.prepare(
               "SELECT state_key FROM config_machine_state WHERE state_key IN ('schema-owner-proof', 'foreign-schema-intrusion') ORDER BY state_key",
             )
@@ -501,16 +501,16 @@ describe("Gateway state ownership", () => {
         ).toEqual([{ state_key: "schema-owner-proof" }]);
       });
     } finally {
-      schema.run(() => closeAurotroneStateDatabaseForTest());
+      schema.run(() => closeMaxStateDatabaseForTest());
       schema.release();
     }
-    expect(() => openAurotroneStateDatabase(options)).not.toThrow();
-    closeAurotroneStateDatabaseForTest();
+    expect(() => openMaxStateDatabase(options)).not.toThrow();
+    closeMaxStateDatabaseForTest();
   });
 
   it("shares actual transient schema custody until the final same-process borrower settles", async () => {
     const stateDir = path.join(root, "absent");
-    databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    databasePath = path.join(stateDir, "state", "max.sqlite");
     const first = schemaLease();
     first.assertCurrent();
     expect(hasActiveGatewayStateOwner(databasePath)).toBe(false);
@@ -597,7 +597,7 @@ describe("Gateway state ownership", () => {
 
   it("retries owned-directory cleanup after releasing the final physical lock", async () => {
     const stateDir = path.join(fs.realpathSync(root), "absent");
-    databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    databasePath = path.join(stateDir, "state", "max.sqlite");
     const lease = schemaLease();
     const directory = resolveGatewayLockDir(stateDir);
     const rmdir = fs.rmdirSync.bind(fs);
@@ -624,7 +624,7 @@ describe("Gateway state ownership", () => {
     "preserves %s projection directories during cleanup",
     async (kind) => {
       const stateDir = path.join(fs.realpathSync(root), "absent");
-      databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+      databasePath = path.join(stateDir, "state", "max.sqlite");
       const lease = schemaLease();
       const directory = resolveGatewayLockDir(stateDir);
       const sentinel = path.join(directory, "published.txt");
@@ -694,7 +694,7 @@ describe("Gateway state ownership", () => {
             GatewayLockNamespaceError,
           );
           expect(() =>
-            readGatewayOwnerLease({ env: { AUROTRONE_STATE_DIR: root }, current: true }),
+            readGatewayOwnerLease({ env: { MAX_STATE_DIR: root }, current: true }),
           ).not.toThrow();
           expect(fs.readFileSync(pathname, "utf8")).toBe(raw);
         }
@@ -794,7 +794,7 @@ describe("Gateway state ownership", () => {
           for (const role of ["sqlite-maintenance", "skill-workshop-apply"] as const) {
             fs.writeFileSync(pathname, JSON.stringify({ ...record, role }));
             expect(() => assertStateDatabaseAccessAllowed(databasePath)).toThrow(
-              `offline maintenance by ${role} process ${record.pid}, started ${record.createdAt}; retry when it finishes. For update progress, run \`aurotrone update status --json\``,
+              `offline maintenance by ${role} process ${record.pid}, started ${record.createdAt}; retry when it finishes. For update progress, run \`max update status --json\``,
             );
           }
           for (const raw of ["{", JSON.stringify({ ...record, role: "unknown" })]) {

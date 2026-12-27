@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it } from "vitest";
 import { cleanupTempDirs } from "../helpers/temp-dir.js";
 import { makeStoredZip } from "./actions-artifact-zip.test-support.js";
@@ -159,7 +159,7 @@ function authenticatedFixtureReceipt<T>(receipt: T) {
   return {
     receipt,
     signature: createHmac("sha256", "fixture-secret")
-      .update(JSON.stringify(["aurotrone-boat-receipt-v1", "f".repeat(40), receipt]))
+      .update(JSON.stringify(["max-boat-receipt-v1", "f".repeat(40), receipt]))
       .digest("hex"),
   };
 }
@@ -213,7 +213,7 @@ function loggedFixtureReceipts(f: ReturnType<typeof recoveryFixture>) {
   return (["vm", "runner"] as const)
     .map((kind) => {
       const sealed = JSON.stringify(authenticatedFixtureReceipt(JSON.parse(f.value(kind))));
-      return `2026-01-01T00:00:00Z AUROTRONE_BOAT_RECEIPT_V1 ${kind} ${Buffer.from(sealed).toString("base64")}`;
+      return `2026-01-01T00:00:00Z MAX_BOAT_RECEIPT_V1 ${kind} ${Buffer.from(sealed).toString("base64")}`;
     })
     .join("\n");
 }
@@ -266,7 +266,7 @@ linuxRunnerTest("seals each validated receipt without exposing the hosted key", 
       authenticatedFixtureReceipt(JSON.parse(receipt)),
     );
     expect(result.stdout.trim()).toBe(
-      `AUROTRONE_BOAT_RECEIPT_V1 ${kind} ${Buffer.from(readFileSync(file, "utf8")).toString("base64")}`,
+      `MAX_BOAT_RECEIPT_V1 ${kind} ${Buffer.from(readFileSync(file, "utf8")).toString("base64")}`,
     );
     expect(statSync(file).mode & 0o777).toBe(0o600);
     expect(`${result.stdout}${result.stderr}`).not.toContain("fixture-secret");
@@ -294,10 +294,10 @@ linuxRunnerTest.each(["forged", "duplicate", "oversized", "malformed"])(
       mode === "duplicate"
         ? `${log}\n${log}`
         : mode === "oversized"
-          ? `AUROTRONE_BOAT_RECEIPT_V1 vm ${"A".repeat(5500)}`
+          ? `MAX_BOAT_RECEIPT_V1 vm ${"A".repeat(5500)}`
           : mode === "malformed"
-            ? `AUROTRONE_BOAT_RECEIPT_V1 vm ${Buffer.from("leakmark private malformed JSON").toString("base64")}`
-            : `AUROTRONE_BOAT_RECEIPT_V1 vm ${Buffer.from(JSON.stringify({ receipt: {}, signature: "0".repeat(64) })).toString("base64")}`;
+            ? `MAX_BOAT_RECEIPT_V1 vm ${Buffer.from("leakmark private malformed JSON").toString("base64")}`
+            : `MAX_BOAT_RECEIPT_V1 vm ${Buffer.from(JSON.stringify({ receipt: {}, signature: "0".repeat(64) })).toString("base64")}`;
     const result = f.recover();
     expect(result.status).not.toBe(0);
     expect(result.stderr).not.toContain("leakmark");
@@ -334,7 +334,7 @@ linuxRunnerTest("does not ignore an invalid runner log when its VM artifact exis
   const f = recoveryFixture();
   f.history.artifacts = f.history.artifacts.filter((artifact) => artifact.name.endsWith("-vm"));
   f.history.logs[String(f.job.id)] =
-    `AUROTRONE_BOAT_RECEIPT_V1 runner ${Buffer.from(JSON.stringify({ receipt: {}, signature: "0".repeat(64) })).toString("base64")}`;
+    `MAX_BOAT_RECEIPT_V1 runner ${Buffer.from(JSON.stringify({ receipt: {}, signature: "0".repeat(64) })).toString("base64")}`;
   const result = f.recover();
   expect(result.status).not.toBe(0);
   expect(result.stderr).toContain("not authenticated");

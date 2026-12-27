@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { formatCliCommand } from "../cli/command-format.js";
 import { ConfigMutationConflictError } from "../config/mutate.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { committedConfigFiles } from "./committed-config.test-support.js";
 import {
   EMPTY_CONFIG_SNAPSHOT,
@@ -16,14 +16,14 @@ const { configureCommandFromSectionsArg } = await import("./configure.commands.j
 
 const written = () => mocks.writeConfigFile.mock.calls.at(-1)![0];
 const configureWeb = () => runConfigureWizard({ sections: ["web"] });
-const nativeSearchConfig: AurotroneConfig = {
+const nativeSearchConfig: MaxConfig = {
   auth: { profiles: { "openai:default": { provider: "openai", mode: "oauth" } } },
 };
-const copilotConfig = (config: Record<string, string>): AurotroneConfig => ({
+const copilotConfig = (config: Record<string, string>): MaxConfig => ({
   plugins: { entries: { "github-copilot": { enabled: false, config } } },
 });
 
-function agentConfig(config: AurotroneConfig) {
+function agentConfig(config: MaxConfig) {
   setupBaseWizardState(config);
   mocks.readConfigFileSnapshot.mockResolvedValue({
     ...EMPTY_CONFIG_SNAPSHOT,
@@ -66,7 +66,7 @@ describe("runConfigureWizard", () => {
     const runtime = mocks.runtime;
     await runConfigureWizard({});
     expect(mocks.clackOutro).toHaveBeenCalledWith(
-      "Config invalid. Run `aurotrone doctor --fix` to apply supported repairs, then re-run configure.",
+      "Config invalid. Run `max doctor --fix` to apply supported repairs, then re-run configure.",
     );
     expect(runtime.exit).toHaveBeenCalledWith(1);
     expect(mocks.clackSelect).not.toHaveBeenCalled();
@@ -74,7 +74,7 @@ describe("runConfigureWizard", () => {
   });
 
   it("dispatches the memory section and persists its verified choice without gateway setup", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       memory: { search: { cache: { enabled: false } } },
     };
     setupBaseWizardState(config);
@@ -148,7 +148,7 @@ describe("runConfigureWizard", () => {
     const config = copilotConfig({ region: "us-east-1" });
     const updated = copilotConfig({ region: "us-east-1", accessToken: "plugin-wrote-this" });
     queueWizardPrompts({ select: [], confirm: [] });
-    const snapshot = (source: AurotroneConfig, hash: string) => ({
+    const snapshot = (source: MaxConfig, hash: string) => ({
       ...EMPTY_CONFIG_SNAPSHOT,
       config: source,
       sourceConfig: source,
@@ -172,7 +172,7 @@ describe("runConfigureWizard", () => {
     expect(mocks.replaceConfigFile).toHaveBeenCalledTimes(2);
     expect(mocks.writeConfigFile).toHaveBeenCalledOnce();
     expect(mocks.readConfigFileSnapshot).toHaveBeenCalledTimes(3);
-    expect(written().agents?.defaults?.workspace).toContain("/.aurotrone/workspace");
+    expect(written().agents?.defaults?.workspace).toContain("/.max/workspace");
     expect(written().plugins).toEqual(updated.plugins);
   });
 
@@ -245,7 +245,7 @@ describe("runConfigureWizard", () => {
   });
 
   it("removes channel config without selecting an agent", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { ownership: "explicit", entries: { alpha: {}, beta: {} } },
     };
     agentConfig(config);
@@ -263,8 +263,8 @@ describe("runConfigureWizard", () => {
     expect(runtime.error).toHaveBeenCalledOnce();
     const message = runtime.error.mock.calls[0]?.[0];
     expect(message).toContain("requires an interactive terminal (TTY)");
-    expect(message).toContain(formatCliCommand("aurotrone config set"));
-    expect(message).toContain(formatCliCommand("aurotrone config validate"));
+    expect(message).toContain(formatCliCommand("max config set"));
+    expect(message).toContain(formatCliCommand("max config validate"));
     expect(mocks.clackIntro).not.toHaveBeenCalled();
     expect(mocks.writeConfigFile).not.toHaveBeenCalled();
   });

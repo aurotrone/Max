@@ -1,5 +1,5 @@
 import os from "node:os";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { assertConfigWriteAllowedInCurrentMode } from "../config/config-write-guard.js";
@@ -125,8 +125,8 @@ const mockConfig = (config: Record<string, unknown> = {}) =>
 
 const publicUrl = "https://aurohub.ai";
 const mirrorUrl = "https://mirror.example.test";
-const explicitPublicEnv = { AUROTRONE_AUROHUB_URL: ` ${publicUrl}/ `, AUROHUB_URL: mirrorUrl };
-const diffsPackage = "@aurotrone/diffs";
+const explicitPublicEnv = { MAX_AUROHUB_URL: ` ${publicUrl}/ `, AUROHUB_URL: mirrorUrl };
+const diffsPackage = "@max/diffs";
 const catalogIntegrity = `sha256-${Buffer.from("a".repeat(64), "hex").toString("base64")}`;
 const emptyManifest = { providers: [], channels: [], channelConfigs: {}, providerAuthChoices: [] };
 
@@ -170,7 +170,7 @@ function mockInstalledPlugin(id: string, packageName: string, aurohubUrl = publi
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 beforeEach(() => {
-  vi.spyOn(os, "homedir").mockReturnValue(tempDirs.make("aurotrone-managed-install-home-"));
+  vi.spyOn(os, "homedir").mockReturnValue(tempDirs.make("max-managed-install-home-"));
   clearManagedPluginCatalogCache();
   for (const mock of Object.values(mocks)) {
     mock.mockReset();
@@ -197,7 +197,7 @@ it("requires artifact consent before a linked source is enabled or recorded", as
   const params: Parameters<typeof installManagedPluginSource>[0] = {
     request: { source: "local", path: dir, recordSource: "path", mode: "install", link: true },
     snapshot: { config: {}, baseHash: undefined, writeOptions: {} },
-    env: { AUROTRONE_STATE_DIR: tempDirs.make("managed-linked-state") },
+    env: { MAX_STATE_DIR: tempDirs.make("managed-linked-state") },
   };
   await expect(installManagedPluginSource(params)).rejects.toMatchObject({
     capabilityConsent: { pluginId: "linked", reviewToken: consent.reviewToken },
@@ -213,8 +213,8 @@ it("requires artifact consent before a linked source is enabled or recorded", as
 
 it("refuses managed installs in Nix mode before config or artifact work", async () => {
   await expect(
-    installPlugin({ source: "official", pluginId: "diffs" }, { env: { AUROTRONE_NIX_MODE: "1" } }),
-  ).rejects.toThrow("AUROTRONE_NIX_MODE=1");
+    installPlugin({ source: "official", pluginId: "diffs" }, { env: { MAX_NIX_MODE: "1" } }),
+  ).rejects.toThrow("MAX_NIX_MODE=1");
   expect(mocks.readConfig).not.toHaveBeenCalled();
   expect(mocks.aurohubInstall).not.toHaveBeenCalled();
   expect(mocks.npmInstall).not.toHaveBeenCalled();
@@ -224,12 +224,12 @@ it("refuses managed installs in Nix mode before config or artifact work", async 
 it.each([
   [diffsPackage, "diffs", "impostor", {}, "2026.6.11"],
   [diffsPackage, "diffs", "impostor", explicitPublicEnv, "2026.6.11"],
-  ["@aurotrone/bluebubbles", undefined, "bluebubbles", {}, undefined],
+  ["@max/bluebubbles", undefined, "bluebubbles", {}, undefined],
   ["sonos", "sonos", "impostor", {}, undefined],
 ] as const)(
   "uses only declared public identity: %s / %j",
   async (name, declared, actual, env, version) => {
-    vi.stubEnv("AUROTRONE_AUROHUB_URL", "https://ambient.example.test");
+    vi.stubEnv("MAX_AUROHUB_URL", "https://ambient.example.test");
     vi.stubEnv("AUROHUB_URL", "https://ambient-legacy.example.test");
     mockConfig({ update: { channel: "beta" } });
     if (name === diffsPackage) {
@@ -239,9 +239,9 @@ it.each([
         {
           id: name,
           state: "available",
-          publisher: { id: "aurotrone", trust: "official" },
+          publisher: { id: "max", trust: "official" },
           install: { candidates: [{ sourceRef: "public-aurohub", package: name }] },
-          ...(declared ? { aurotrone: { plugin: { id: declared } } } : {}),
+          ...(declared ? { max: { plugin: { id: declared } } } : {}),
         },
       ]);
     }
@@ -272,8 +272,8 @@ it.each([
 ] as const)(
   "keeps custom registry authority despite ambient public env (%s)",
   async (_label, primary, legacy, channel, constrained) => {
-    const env = { AUROTRONE_AUROHUB_URL: primary, AUROHUB_URL: legacy };
-    vi.stubEnv("AUROTRONE_AUROHUB_URL", publicUrl);
+    const env = { MAX_AUROHUB_URL: primary, AUROHUB_URL: legacy };
+    vi.stubEnv("MAX_AUROHUB_URL", publicUrl);
     vi.stubEnv("AUROHUB_URL", publicUrl);
     mockConfig({ update: { channel } });
     mockHostedOfficialCatalog(mocks.officialCatalog, [hostedFeedDiffsEntry]);
@@ -308,10 +308,10 @@ it("never falls back after npm security refusal", async () => {
   const failure = { code: "security_scan_blocked", error: "untrusted package" };
   mockHostedOfficialCatalog(mocks.officialCatalog, [
     {
-      name: "@aurotrone/diffs",
-      aurotrone: {
+      name: "@max/diffs",
+      max: {
         plugin: { id: "diffs" },
-        install: { npmSpec: "@aurotrone/diffs", aurohubSpec: "aurohub:@aurotrone/diffs" },
+        install: { npmSpec: "@max/diffs", aurohubSpec: "aurohub:@max/diffs" },
       },
     },
   ]);
@@ -334,7 +334,7 @@ it("never falls back after npm security refusal", async () => {
 it.each([
   {
     valid: false,
-    reason: "Config invalid; run `aurotrone doctor --fix` before installing plugins.",
+    reason: "Config invalid; run `max doctor --fix` before installing plugins.",
   },
   { valid: true, reason: "Plugin settings belong to an external include." },
 ])("projects config refusal without the snapshot: valid=$valid", async ({ valid, reason }) => {
@@ -372,7 +372,7 @@ it.each([
 ] as const)(
   "preserves release selection, source identity and integrity: %s",
   async (_label, aurohubUrl, host, channel, versions, refused) => {
-    vi.stubEnv("AUROTRONE_COMPATIBILITY_HOST_VERSION", host);
+    vi.stubEnv("MAX_COMPATIBILITY_HOST_VERSION", host);
     vi.spyOn(currentMetadata, "getProcessGatewayPluginMetadataSnapshot").mockReturnValue(undefined);
     const config = {
       update: { channel },
@@ -388,7 +388,7 @@ it.each([
             ...hostedFeedDiffsEntry.install.candidates,
             {
               sourceRef: "public-npm",
-              package: "@aurotrone/diffs",
+              package: "@max/diffs",
               version: "2026.6.11",
               integrity: "sha512-test",
             },
@@ -418,7 +418,7 @@ it.each([
     }
     const warn = vi.fn();
     const install = installPlugin(reviewedOfficial("diffs"), {
-      env: { AUROTRONE_AUROHUB_URL: aurohubUrl },
+      env: { MAX_AUROHUB_URL: aurohubUrl },
       logger: { warn },
     });
     if (refused) {
@@ -459,7 +459,7 @@ it.each([
 );
 
 it("preserves an explicit digest instead of selecting the host cohort", async () => {
-  const name = "@aurotrone/perplexity-plugin";
+  const name = "@max/perplexity-plugin";
   const expectedIntegrity = `sha256-${"b".repeat(64)}`;
   mockInstalledPlugin("perplexity", name);
   await installPlugin({ ...reviewedAuroHub(name), version: "latest", expectedIntegrity });

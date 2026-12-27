@@ -26,7 +26,7 @@ it.each(["ai", "aria", "text"] as const)(
       ok: true,
       payload: {
         result: payload,
-        route: { status: "resolved", profile: "aurotrone", driver: "aurotrone" },
+        route: { status: "resolved", profile: "max", driver: "max" },
       },
     });
     const result = await createBrowserTool().execute("read-observation", {
@@ -34,7 +34,7 @@ it.each(["ai", "aria", "text"] as const)(
       ...(format === "text" ? {} : { snapshotFormat: format }),
       target: "node",
       targetId: "read-tab",
-      profile: "aurotrone",
+      profile: "max",
     });
     const details = result.details;
     if (

@@ -1,4 +1,4 @@
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import {
   getAgentEventLifecycleGeneration,
   isAgentEventLifecycleGenerationCurrent,
@@ -6,8 +6,8 @@ import {
 import { hasSqliteWorkerOutcomeUnknown } from "../../../infra/sqlite-worker-contract.js";
 import { getGatewayContextResolver } from "../../../plugins/runtime/gateway-request-scope.js";
 import { assertionSucceeds } from "../../../shared/assertion.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import {
   prepareSwarmCollectorCompletion,
   prepareTerminatedCollectorLaunch,
@@ -46,7 +46,7 @@ function requiresRegistryRestore(error: unknown): boolean {
 
 export function registerRequiredQueuedSubagent(params: {
   entry: SubagentRunRecord;
-  context: AurotroneStateWorkerContext;
+  context: MaxStateWorkerContext;
   manager: Pick<SubagentManagerOptions, "runs" | "getRunsForChildSession" | "getRuntimeConfig">;
   activate: () => void;
   assertCurrent?: () => void;
@@ -81,7 +81,7 @@ export function registerRequiredQueuedSubagent(params: {
       context.admission,
     );
     if (
-      captureAurotroneStateWorkerContext().admission.identity.key !==
+      captureMaxStateWorkerContext().admission.identity.key !==
         context.admission.identity.key ||
       !isAgentEventLifecycleGenerationCurrent(lifecycleGeneration)
     ) {
@@ -295,7 +295,7 @@ export function registerRequiredQueuedSubagent(params: {
         for (;;) {
           if (
             !isAgentEventLifecycleGenerationCurrent(lifecycleGeneration) ||
-            captureAurotroneStateWorkerContext().admission.identity.key !==
+            captureMaxStateWorkerContext().admission.identity.key !==
               context.admission.identity.key ||
             !currentEntry()
           ) {

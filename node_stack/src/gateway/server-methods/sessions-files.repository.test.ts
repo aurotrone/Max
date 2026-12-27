@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { createNoisyPngBuffer } from "../../../test/helpers/image-fixtures.js";
 import { resolveLocalPathToCwd, selectReadPath } from "../../agents/sessions/tools/path-utils.js";
@@ -21,9 +21,9 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { NodeWorkerWorkspaceRuntime } from "../../node-host/node-worker-workspace.js";
 import { runSessionMutation } from "../../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db.js";
 import { createSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { execNodeEvalSync } from "../../test-utils/node-process.js";
@@ -226,7 +226,7 @@ beforeEach(async () => {
   sessionKey = "agent:main:repository";
   vi.clearAllMocks();
   gatewayRoot = createWorkspaceFixture("repository-files-gateway-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", gatewayRoot);
+  vi.stubEnv("MAX_STATE_DIR", gatewayRoot);
   nodeRoot = createWorkspaceFixture("repository-files-node-");
   generation = 1;
   active = true;
@@ -278,8 +278,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseByPathAsync(path.join(gatewayRoot, "state.sqlite"));
-  await closeAurotroneAgentDatabasesAsync(gatewayRoot);
+  await closeMaxStateDatabaseByPathAsync(path.join(gatewayRoot, "state.sqlite"));
+  await closeMaxAgentDatabasesAsync(gatewayRoot);
   clearRuntimeConfigSnapshot();
   vi.unstubAllEnvs();
   removeWorkspaceFixture(nodeRoot);
@@ -383,7 +383,7 @@ it("keeps incognito repository downloads alive after their RPC planning borrow e
   sessionKey = "agent:main:dashboard:incognito-repository-download";
   source = await createRepository("https://example.test/private.git");
   await bindBase(baseCommit, baseManifestHash);
-  const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" });
+  const storePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main" });
   onTestFinished(() =>
     memorySessionActorOwners.closeDatabase({ agentId: "main", path: storePath }),
   );
@@ -441,7 +441,7 @@ it("downloads original live repository bytes in bounded windows and rejects stal
   for (const filePath of [
     "../outside",
     "/etc/passwd",
-    path.join(nodeRoot, ".aurotrone/tmp/report.txt"),
+    path.join(nodeRoot, ".max/tmp/report.txt"),
   ]) {
     expect(await files.error("download", filePath, undefined, connection)).toMatchObject({
       details: { type: "session_file_not_found", reason: "outside_session_boundary" },
@@ -894,13 +894,13 @@ it("reads an existing device folder on its device, never the Gateway copy", asyn
     return { ...result, stdout: JSON.stringify(output) };
   });
   for (const spelling of spellings) {
-    await expect(files.request("get", spelling)).rejects.toThrow("Update Aurotrone on the device");
+    await expect(files.request("get", spelling)).rejects.toThrow("Update Max on the device");
     // Downloads may report the refusal as a rejection or an error response.
     const refusedDownload = await files.request("download", spelling, undefined, connection).then(
       (result) => JSON.stringify(result),
       (error: unknown) => String(error),
     );
-    expect(refusedDownload).toContain("Update Aurotrone on the device");
+    expect(refusedDownload).toContain("Update Max on the device");
   }
   run.mockImplementation(currentReader);
   const download = await files.ok("download", "notes.txt", undefined, connection);
@@ -1514,7 +1514,7 @@ it.skipIf(process.platform === "win32")(
     });
     for (const selection of ["docs\\archive", "@team/docs\\archive", "./@team/docs\\archive"]) {
       await expect(files.request("list", { path: selection })).rejects.toThrow(
-        "Update Aurotrone on the device",
+        "Update Max on the device",
       );
     }
   },
@@ -1607,7 +1607,7 @@ it("opens a folder literally named ~ from browse and search, then downloads what
     return { ...result, stdout: JSON.stringify(output) };
   });
   await expect(files.request("list", { path: "./~" })).rejects.toThrow(
-    "Update Aurotrone on the device",
+    "Update Max on the device",
   );
   // An older reader opens the entry but rereads it as home to download; refuse that too.
   run.mockImplementation(async (command) => {
@@ -1622,7 +1622,7 @@ it("opens a folder literally named ~ from browse and search, then downloads what
     (result) => JSON.stringify(result),
     (error: unknown) => String(error),
   );
-  expect(refused).toContain("Update Aurotrone on the device");
+  expect(refused).toContain("Update Max on the device");
 
   run.mockImplementation(currentReader);
   expect(await openAndDownload("~/~/report.txt")).toEqual(tildeFile);

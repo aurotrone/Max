@@ -92,7 +92,7 @@ function fastRoute(fields: Partial<ModelCatalogEntry>, target: FastInput["fastMo
   };
 }
 
-function runtime(id = "aurotrone", source: "model" | "session" = "model") {
+function runtime(id = "max", source: "model" | "session" = "model") {
   return { id, source };
 }
 
@@ -358,13 +358,13 @@ it("retains current Fast support without offering a denied model", () => {
 
 const alternative = { agentRuntime: runtime("codex"), available: true, supportsFastMode: true };
 it.each<[Partial<ModelCatalogEntry> | null, string, boolean | undefined]>([
-  [{}, "aurotrone", true],
-  [null, "aurotrone", undefined],
-  [{ serviceTiers: undefined }, "aurotrone", undefined],
-  [{ available: undefined }, "aurotrone", undefined],
-  [{ available: false }, "aurotrone", undefined],
-  [{ id: "another-entry" }, "aurotrone", undefined],
-  [{ agentRuntime: runtime("codex") }, "aurotrone", undefined],
+  [{}, "max", true],
+  [null, "max", undefined],
+  [{ serviceTiers: undefined }, "max", undefined],
+  [{ available: undefined }, "max", undefined],
+  [{ available: false }, "max", undefined],
+  [{ id: "another-entry" }, "max", undefined],
+  [{ agentRuntime: runtime("codex") }, "max", undefined],
   [{ runtimeChoices: [alternative] }, "codex", undefined],
   [
     {
@@ -513,7 +513,7 @@ it.each([true, "auto"] as const)(
 it("preserves the wire preference without route recovery capability", () => {
   expectFast(
     fastRoute({
-      agentRuntime: { id: "aurotrone", source: "model" },
+      agentRuntime: { id: "max", source: "model" },
       supportsServiceTierRecovery: false,
       serviceTiers: ["priority"],
     }),

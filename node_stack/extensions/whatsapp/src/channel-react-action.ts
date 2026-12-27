@@ -1,10 +1,10 @@
-import { readBooleanParam } from "aurotrone/plugin-sdk/boolean-param";
-import { jsonResult } from "aurotrone/plugin-sdk/channel-actions";
+import { readBooleanParam } from "max/plugin-sdk/boolean-param";
+import { jsonResult } from "max/plugin-sdk/channel-actions";
 import {
   canonicalizeBase64,
   estimateBase64DecodedBytes,
   type OutboundMediaAccess,
-} from "aurotrone/plugin-sdk/media-runtime";
+} from "max/plugin-sdk/media-runtime";
 import {
   isWhatsAppGroupJid,
   resolveAuthorizedWhatsAppOutboundTarget,
@@ -15,7 +15,7 @@ import {
   normalizeWhatsAppTarget,
   readStringParam,
   sendMessageWhatsApp,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "./channel-react-action.runtime.js";
 
 const WHATSAPP_CHANNEL = "whatsapp" as const;
@@ -23,7 +23,7 @@ const WHATSAPP_CHANNEL = "whatsapp" as const;
 type WhatsAppMessageActionParams = {
   action: string;
   params: Record<string, unknown>;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   requesterSenderId?: string | null;
   mediaAccess?: OutboundMediaAccess;

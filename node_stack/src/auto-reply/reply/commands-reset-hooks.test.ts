@@ -1,8 +1,8 @@
 import path from "node:path";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { expectObjectFields, mockCall } from "../../test-utils/mock-call-assertions.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
@@ -12,7 +12,7 @@ import { maybeHandleResetCommand } from "./commands-reset.js";
 import { buildSessionCommandTestParams } from "./commands-session-params.test-support.js";
 import type { HandleCommandsParams } from "./commands-types.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-soft-reset-tombstone-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-soft-reset-tombstone-");
 
 const triggerInternalHookMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const routeReplyMock = vi.hoisted(() =>
@@ -66,7 +66,7 @@ vi.mock("./route-reply.js", async (importOriginal) => ({
 
 function buildResetParams(
   commandBody: string,
-  cfg: AurotroneConfig = resetCommandConfig,
+  cfg: MaxConfig = resetCommandConfig,
   ctxOverrides?: Partial<MsgContext>,
 ): HandleCommandsParams {
   const ctx = {
@@ -98,7 +98,7 @@ function buildResetParams(
     {
       ctx,
       cfg,
-      workspaceDir: "/tmp/aurotrone-commands",
+      workspaceDir: "/tmp/max-commands",
       provider: "whatsapp",
       model: "test-model",
     },
@@ -141,7 +141,7 @@ function firstHookEvent(): Record<string, unknown> {
   return requireRecord(mockCall(triggerInternalHookMock)[0], "hook event");
 }
 
-const resetCommandConfig: AurotroneConfig = {
+const resetCommandConfig: MaxConfig = {
   commands: { text: true },
   channels: { whatsapp: { allowFrom: ["*"] } },
 };
@@ -190,7 +190,7 @@ describe("handleCommands reset hooks", () => {
       ...(native ? { sessionKey: target } : {}),
     });
     if (native) {
-      expectObjectFields(event.context, { workspaceDir: "/tmp/aurotrone-commands" });
+      expectObjectFields(event.context, { workspaceDir: "/tmp/max-commands" });
     }
   });
 

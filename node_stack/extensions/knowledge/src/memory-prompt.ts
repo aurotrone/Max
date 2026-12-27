@@ -1,7 +1,7 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 
 type Prompt = NonNullable<
-  Parameters<AurotronePluginApi["registerMemoryCapability"]>[0]["promptBuilder"]
+  Parameters<MaxPluginApi["registerMemoryCapability"]>[0]["promptBuilder"]
 >;
 
 export const buildKnowledgeMemoryPrompt: Prompt = (params) => {

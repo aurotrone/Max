@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
-import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveGatewayPort } from "max/plugin-sdk/gateway-config-runtime";
+import { isLoopbackHost } from "max/plugin-sdk/ssrf-runtime";
 import {
   resolveBrowserConfig,
   resolveFirstExtensionProfileName,
@@ -39,7 +39,7 @@ function buildGatewayExtensionRelayUrl(raw: string): URL {
 }
 
 export async function buildBrowserExtensionPairing(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   gatewayUrl?: string;
   localTransport?: "relay" | "gateway";
   profile?: string;

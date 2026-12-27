@@ -42,11 +42,11 @@ export async function writeHotReloadTerminalCatalog(root: string): Promise<strin
       name: "qa-hot-reload-shell",
       version: "1.0.0",
       type: "module",
-      aurotrone: { extensions: ["./index.mjs"] },
+      max: { extensions: ["./index.mjs"] },
     }),
   );
   await fs.writeFile(
-    path.join(directory, "aurotrone.plugin.json"),
+    path.join(directory, "max.plugin.json"),
     JSON.stringify({
       id: "qa-hot-reload-shell",
       name: "Hot reload synthetic CLI catalog",
@@ -172,7 +172,7 @@ export async function proveHotReloadTerminalLifecycle({
   });
   await context.addInitScript(
     ({ gatewayUrl, token }) => {
-      Object.assign(window, { __AUROTRONE_NATIVE_CONTROL_AUTH__: { gatewayUrl, token } });
+      Object.assign(window, { __MAX_NATIVE_CONTROL_AUTH__: { gatewayUrl, token } });
     },
     { gatewayUrl: gateway.wsUrl, token: gateway.token },
   );
@@ -201,7 +201,7 @@ export async function proveHotReloadTerminalLifecycle({
     const bootstrap = JSON.parse(bootstrapResponse.text) as ControlUiBootstrapConfig;
     assert.equal(bootstrap.terminalEnabled, enabled);
   };
-  const terminalPanel = page.locator(".sidebar-region__right-runtime aurotrone-terminal-panel");
+  const terminalPanel = page.locator(".sidebar-region__right-runtime max-terminal-panel");
 
   await proveGroup("gateway.terminal.enabled", async () => {
     await runQaGatewayFixture(

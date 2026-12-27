@@ -9,16 +9,16 @@ import {
 import { acquireGatewayTestClient } from "../../../helpers/gateway-client.js";
 import { writeOpenAiResponsesText } from "../../../helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../helpers/max-test-instance.js";
 import { runQaGatewayTestFixture } from "../../../helpers/qa-gateway-test-lifetime.js";
 
 it(
   "replays a committed creation across Gateway processes without starting its task twice",
   { timeout: 240_000 },
   async (context) => {
-    let gateway: AurotroneTestInstance | undefined;
+    let gateway: MaxTestInstance | undefined;
     let client: Awaited<ReturnType<typeof acquireGatewayTestClient>> | undefined;
     let modelRequests = 0;
     const provider = createTrackedProvider((_raw, response, request) => {
@@ -39,7 +39,7 @@ it(
       async ({ signal, verifyCleanup }) => {
         await verifyBuiltGatewayHead(process.cwd(), signal);
         const model = buildMockOpenAiResponsesProvider(await provider.listen(), "replay-fixture");
-        gateway = await createAurotroneTestInstance({
+        gateway = await createMaxTestInstance({
           name: "session-create-restart",
           cwd: process.cwd(),
           signal,
@@ -50,9 +50,9 @@ it(
             no_proxy: "127.0.0.1,localhost,::1",
             VITEST: undefined,
             NODE_ENV: "production",
-            AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-            AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+            MAX_TEST_MINIMAL_GATEWAY: "0",
+            MAX_BUNDLED_PLUGINS_DIR: undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: undefined,
           },
         });
         const instance = gateway;
@@ -74,7 +74,7 @@ it(
               model: { primary: model.modelRef, fallbacks: [] },
               models: {
                 [model.modelRef]: {
-                  agentRuntime: { id: "aurotrone" },
+                  agentRuntime: { id: "max" },
                   params: { transport: "sse", openaiWsWarmup: false },
                 },
               },

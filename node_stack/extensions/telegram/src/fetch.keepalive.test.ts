@@ -4,10 +4,10 @@ import { readFile } from "node:fs/promises";
 import { createServer, type Socket } from "node:net";
 import { setImmediate } from "node:timers/promises";
 import { Api } from "grammy";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { makeProxyFetch } from "aurotrone/plugin-sdk/fetch-runtime";
-import { PROXY_FIXTURE_HOST, withProxyFixture, withServer } from "aurotrone/plugin-sdk/test-env";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { makeProxyFetch } from "max/plugin-sdk/fetch-runtime";
+import { PROXY_FIXTURE_HOST, withProxyFixture, withServer } from "max/plugin-sdk/test-env";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resolveMedia } from "./bot/delivery.resolve-media.js";
 import type { TelegramContext } from "./bot/types.js";
@@ -25,9 +25,9 @@ beforeEach(() => {
     "all_proxy",
     "NO_PROXY",
     "no_proxy",
-    "AUROTRONE_PROXY_URL",
-    "AUROTRONE_PROXY_ACTIVE",
-    "AUROTRONE_DEBUG_PROXY_ENABLED",
+    "MAX_PROXY_URL",
+    "MAX_PROXY_ACTIVE",
+    "MAX_DEBUG_PROXY_ENABLED",
   ]) {
     vi.stubEnv(key, undefined);
   }
@@ -178,7 +178,7 @@ it("recovers a Telegram media download from a real mid-body TCP reset on the nex
   const payload = Buffer.from("recovered-after-real-tcp-reset");
   let getFileCalls = 0;
   const downloadPaths: string[] = [];
-  await withAurotroneTestState({ label: "telegram-real-tcp-reset-media" }, async () => {
+  await withMaxTestState({ label: "telegram-real-tcp-reset-media" }, async () => {
     await withServer(
       (request, response) => {
         request.resume();
@@ -250,7 +250,7 @@ it("recovers a Telegram media download from a real mid-body TCP reset on the nex
 });
 
 it("downloads distinct concurrent attachments, cancels an in-flight body, and recovers through SOCKS", async () => {
-  await withAurotroneTestState({ label: "telegram-socks-media" }, async () => {
+  await withMaxTestState({ label: "telegram-socks-media" }, async () => {
     await withProxyFixture(async ({ socksProxy, waitForSocketsClosed }) => {
       const token = "12345:fixture-token";
       const apiRoot = `http://${PROXY_FIXTURE_HOST}`;

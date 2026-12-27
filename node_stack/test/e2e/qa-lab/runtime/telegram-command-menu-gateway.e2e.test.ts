@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { withServer, withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { withServer, withTempDir } from "max/plugin-sdk/test-env";
 import { expect, test } from "vitest";
 import {
   createQaGatewayChild,
@@ -42,12 +42,12 @@ async function writeLocalizedCommandPlugin(params: { repoRoot: string; workspace
   const writePluginJson = (name: string, value: unknown) =>
     fs.writeFile(path.join(pluginDir, name), `${JSON.stringify(value, null, 2)}\n`);
   await writePluginJson("package.json", {
-    name: `@aurotrone/${LOCALIZED_PLUGIN_ID}`,
+    name: `@max/${LOCALIZED_PLUGIN_ID}`,
     version: "0.0.0",
     type: "module",
-    aurotrone: { extensions: ["./index.js"] },
+    max: { extensions: ["./index.js"] },
   });
-  await writePluginJson("aurotrone.plugin.json", {
+  await writePluginJson("max.plugin.json", {
     id: LOCALIZED_PLUGIN_ID,
     name: "Telegram Menu Localization E2E",
     description: "Provides localized command-menu fixtures for Gateway proof.",
@@ -121,7 +121,7 @@ test("registers pressure-prioritized Telegram menus through a real Gateway", asy
       void handleRequest(req, res);
     },
     async (apiRoot) =>
-      await withTempDir("aurotrone-telegram-menu-", async (workspace) => {
+      await withTempDir("max-telegram-menu-", async (workspace) => {
         let mock: Awaited<ReturnType<typeof startQaMockOpenAiServer>> | undefined;
         const gatewayOwner = createQaGatewayChild();
         try {
@@ -169,8 +169,8 @@ test("registers pressure-prioritized Telegram menus through a real Gateway", asy
                 },
               },
               runtimeEnvPatch: {
-                AUROTRONE_SKIP_CHANNELS: undefined,
-                AUROTRONE_SKIP_PROVIDERS: undefined,
+                MAX_SKIP_CHANNELS: undefined,
+                MAX_SKIP_PROVIDERS: undefined,
               },
               mutateConfig: (cfg) => {
                 cfg.bindings = [

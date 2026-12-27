@@ -1,13 +1,13 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   normalizeStringEntries,
   normalizeTrimmedStringList,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import type { AnyChannelPlugin as ChannelPlugin } from "../channels/plugins/types.plugin.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 function isConversationLikeIdentity(value: string): boolean {
   const normalized = value.toLowerCase();
@@ -34,7 +34,7 @@ export function shouldUseFromAsSenderFallback(params: {
 
 export type AllowFromParams = {
   plugin?: ChannelPlugin;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 };
 

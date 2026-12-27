@@ -1,5 +1,5 @@
-import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { buildModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import type { ModelsListParams } from "../../../packages/gateway-protocol/src/schema/model-catalog.js";
 import { sanitizeTerminalText } from "../../../packages/terminal-core/src/safe-text.js";
 import { colorize, theme } from "../../../packages/terminal-core/src/theme.js";
@@ -96,15 +96,15 @@ async function runModelsListCommand(
       });
       if (refreshOwner) {
         const [
-          { prepareAurotroneAgentDatabaseExecution },
+          { prepareMaxAgentDatabaseExecution },
           { resolveAuthProfileDatabasePath },
           { prepareLocalCapabilityAccountSecrets },
         ] = await Promise.all([
-          import("../../state/aurotrone-agent-execution.js"),
+          import("../../state/max-agent-execution.js"),
           import("../../agents/auth-profiles/sqlite.js"),
           import("../../cli/capability-cli/local-account-secrets.js"),
         ]);
-        await prepareAurotroneAgentDatabaseExecution(
+        await prepareMaxAgentDatabaseExecution(
           { agentId, path: resolveAuthProfileDatabasePath(agentDir), env: refreshOwner.env },
           refreshOwner.assertCurrent,
           refreshOwner.signal,

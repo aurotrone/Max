@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/diagnostics-otel",
+  "name": "@max/diagnostics-otel",
   "version": "2026.12.15",
-  "description": "Aurotrone diagnostics OpenTelemetry exporter for metrics, traces, and logs.",
+  "description": "Max diagnostics OpenTelemetry exporter for metrics, traces, and logs.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
@@ -24,15 +24,15 @@
     "@opentelemetry/semantic-conventions": "1.44.0"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/diagnostics-otel",
-      "npmSpec": "@aurotrone/diagnostics-otel",
+      "aurohubSpec": "aurohub:@max/diagnostics-otel",
+      "npmSpec": "@max/diagnostics-otel",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.4.25"
     },
@@ -40,7 +40,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

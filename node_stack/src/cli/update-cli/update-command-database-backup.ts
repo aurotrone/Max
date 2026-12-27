@@ -24,10 +24,10 @@ import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import type { UpdateStepResult } from "../../infra/update-step-result.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  prepareAurotroneStateDatabaseRemoval,
-} from "../../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseByPathAsync,
+  prepareMaxStateDatabaseRemoval,
+} from "../../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import type { MutableUpdateExecutionParams } from "./update-command-execution.types.js";
 import {
   readUpdateCandidateSource,
@@ -42,7 +42,7 @@ async function acquireUpdateCaptureOwnership(env: NodeJS.ProcessEnv | undefined)
   let maintenance: Awaited<ReturnType<typeof acquireGatewayLock>> = null;
   let unavailable: string | undefined;
   try {
-    if (hasActiveGatewayStateOwner(resolveAurotroneStateSqlitePath(env))) {
+    if (hasActiveGatewayStateOwner(resolveMaxStateSqlitePath(env))) {
       throw new Error("This process still owns a running Gateway");
     }
     maintenance = await acquireGatewayLock({
@@ -72,7 +72,7 @@ export async function assertUpdatePostgresCaptureOwnership(params: {
   if (unavailable !== undefined) {
     throw new UpdatePreMutationError(
       "database-engine-preflight",
-      `Update refused before changing the install: PostgreSQL database backup requires exclusive state ownership (${unavailable}). Stop the Gateway through its service owner, then rerun aurotrone update.`,
+      `Update refused before changing the install: PostgreSQL database backup requires exclusive state ownership (${unavailable}). Stop the Gateway through its service owner, then rerun max update.`,
     );
   }
 }
@@ -151,12 +151,12 @@ export async function captureUpdateDatabases(params: {
   params.assertCurrent();
   const source = await readUpdateCandidateSource(env, execution.legacyConfigPlan);
   params.assertCurrent();
-  const [{ captureRetainedNativeWorkerSource }, { retireIdleAurotroneStateReadWorkers }] =
+  const [{ captureRetainedNativeWorkerSource }, { retireIdleMaxStateReadWorkers }] =
     await Promise.all([
       import("../../infra/worker-native-lifecycle.js"),
-      import("../../state/aurotrone-state-read-worker.js"),
+      import("../../state/max-state-read-worker.js"),
     ]);
-  await retireIdleAurotroneStateReadWorkers(captureRetainedNativeWorkerSource());
+  await retireIdleMaxStateReadWorkers(captureRetainedNativeWorkerSource());
   params.assertCurrent();
   const ownership = await acquireUpdateCaptureOwnership(env);
   const maintenance = ownership.maintenance;
@@ -169,8 +169,8 @@ export async function captureUpdateDatabases(params: {
       if (maintenance) {
         if (process.platform === "win32") {
           try {
-            const exclusion = await prepareAurotroneStateDatabaseRemoval(
-              resolveAurotroneStateSqlitePath(env),
+            const exclusion = await prepareMaxStateDatabaseRemoval(
+              resolveMaxStateSqlitePath(env),
               params.assertCurrent,
             );
             exclusion.release();
@@ -185,7 +185,7 @@ export async function captureUpdateDatabases(params: {
             unavailable = "another SQLite connection is active";
           }
         } else {
-          await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+          await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
         }
         params.assertCurrent();
         maintenance.assertCurrent();
@@ -340,7 +340,7 @@ export async function restoreFailedUpdateDatabases(params: {
       cwd: params.backup.directory,
       durationMs: Date.now() - startedAt,
       exitCode: 1,
-      stderrTail: `${reason}. Current databases were preserved. Keep the retained snapshots at ${params.backup.directory}; run aurotrone doctor from the candidate version to inspect recovery before downgrading.`,
+      stderrTail: `${reason}. Current databases were preserved. Keep the retained snapshots at ${params.backup.directory}; run max doctor from the candidate version to inspect recovery before downgrading.`,
     };
     params.result.steps.push(step);
     await reportUpdateStepCompletion(params.progress, { ...step, index: 0, total: 0 });

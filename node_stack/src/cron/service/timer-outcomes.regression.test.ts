@@ -17,7 +17,7 @@ import {
 import type { RestartRecoveryOperatorSource } from "../../gateway/operator-run-recovery-source.codec.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { formatErrorMessageWithCode } from "../../infra/errors.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { runCronCommandJob } from "../command-runner.js";
 import { buildScheduledExecutionContext } from "../execution-context.js";
 import { CronOperatorSourceError } from "../operator-source-error.js";
@@ -304,7 +304,7 @@ it("keeps the same refusal in trigger and payload failures as distinct incidents
   const before = job.state.failureAlertIncident?.signature;
   fail("payload");
   const [notified, streak] = (job.state.failureAlertIncident?.signature ?? "").split("~");
-  const legacy = sandboxRefusal.replace(/^Aurotrone did not /u, "I did not ");
+  const legacy = sandboxRefusal.replace(/^Max did not /u, "I did not ");
   expect(notified).not.toBe(before?.split("~")[0]);
   expect(streak).toBe(
     `${sha256Hex(formatCronScriptFailure("payload", "internal_error", legacy))}@2`,
@@ -317,7 +317,7 @@ it("keeps the same refusal in trigger and payload failures as distinct incidents
 it.each([
   {
     name: "unrecognized message",
-    error: triggerError("Aurotrone did not authorize this script. Provider unavailable."),
+    error: triggerError("Max did not authorize this script. Provider unavailable."),
   },
   { name: "extra indentation", error: triggerError(" " + sandboxRefusal) },
   {
@@ -340,14 +340,14 @@ it.each([
     error: formatCronScriptFailure(
       "payload",
       "internal_error",
-      "Aurotrone did not authorize this script. Provider unavailable.",
+      "Max did not authorize this script. Provider unavailable.",
     ),
     metadata: cronScriptFailureMetadata("payload", "internal_error"),
   },
   {
     name: "operator-source recovery envelope with an unrelated cause",
     error: new CronOperatorSourceError(
-      new Error("Aurotrone did not start this request. Provider unavailable."),
+      new Error("Max did not start this request. Provider unavailable."),
     ).message,
     metadata: { errorClassification: { kind: "permanent" } as const },
   },
@@ -904,7 +904,7 @@ it.each(["timer maintenance", "startup catch-up"] as const)(
 
     const order: string[] = [];
     const enqueueSessionEvent = vi.fn(() => {
-      const persisted = openAurotroneStateDatabase()
+      const persisted = openMaxStateDatabase()
         .db.prepare("SELECT enabled FROM cron_jobs WHERE store_key = ? AND job_id = ?")
         .get(cronStoreKey(store.storePath), malformed.id) as { enabled: number };
       expect(persisted.enabled).toBe(0);
@@ -1049,7 +1049,7 @@ it("replaces the retained end when a manual failure schedules a retry", () => {
 
 it.each([
   { failure: "command exited with code 1", argv: [process.execPath, "-e", "process.exit(1)"] },
-  { failure: "ENOENT", argv: ["aurotrone-command-that-does-not-exist"] },
+  { failure: "ENOENT", argv: ["max-command-that-does-not-exist"] },
 ])("rearms a source-bound one-shot on Enable after $failure", async ({ argv, failure }) => {
   const { job, apply } = outcomeFixture(startedAt, {
     schedule: { kind: "at", at: new Date(startedAt).toISOString() },

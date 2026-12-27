@@ -1,9 +1,9 @@
 import {
   createAccountListHelpers,
   resolveChannelMediaMaxBytes,
-} from "aurotrone/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/account-id";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { CoreConfig, QaChannelAccountConfig, ResolvedQaChannelAccount } from "./types.js";
 
 const DEFAULT_POLL_TIMEOUT_MS = 1_000;
@@ -33,8 +33,8 @@ export function resolveQaChannelAccount(params: {
   const baseEnabled = params.cfg.channels?.["qa-channel"]?.enabled !== false;
   const enabled = baseEnabled && merged.enabled !== false;
   const baseUrl = merged.baseUrl?.trim() ?? "";
-  const botUserId = merged.botUserId?.trim() || "aurotrone";
-  const botDisplayName = merged.botDisplayName?.trim() || "Aurotrone QA";
+  const botUserId = merged.botUserId?.trim() || "max";
+  const botDisplayName = merged.botDisplayName?.trim() || "Max QA";
   return {
     accountId,
     enabled,

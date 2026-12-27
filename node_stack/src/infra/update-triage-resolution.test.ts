@@ -97,12 +97,12 @@ const gitHead = (sha: string) => createCommandResult({ stdout: `${sha}\n` });
 
 function validate(
   savedFailure = failure(),
-  env: NodeJS.ProcessEnv = { AUROTRONE_STATE_DIR: "/fixture/state" },
+  env: NodeJS.ProcessEnv = { MAX_STATE_DIR: "/fixture/state" },
   signal = new AbortController().signal,
 ) {
   return validateTriageUpdateResolution({
     failure: savedFailure,
-    installRoot: "/fixture/aurotrone",
+    installRoot: "/fixture/max",
     env,
     signal,
     validateDoctor,
@@ -172,8 +172,8 @@ it("does not invent a target for an error-only artifact", async () => {
   expectStopped(
     await validate({ error: "Update failed" }),
     "Cannot establish the update target.",
-    "`aurotrone update status --json`",
-    "`aurotrone update repair`",
+    "`max update status --json`",
+    "`max update repair`",
   );
 });
 
@@ -181,7 +181,7 @@ it("does not resolve revoked authority from healthy state", async () => {
   failedRun.reason = "requester-revoked";
   expect(await validate()).toMatchObject({
     ok: false,
-    summary: expect.stringContaining("`aurotrone update repair`"),
+    summary: expect.stringContaining("`max update repair`"),
     stopReason: expect.stringContaining(
       "No resolution predicate for update failure requester-revoked",
     ),

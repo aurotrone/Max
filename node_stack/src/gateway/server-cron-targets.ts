@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { uuidv7 } from "../../packages/agent-core/src/harness/session/uuid.js";
 import type { AdmittedRunOperatorAuthority } from "../agents/admitted-run-context.js";
 import { resolveAgentEntry, tryResolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
@@ -28,7 +28,7 @@ import {
 } from "../config/sessions.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { matchesSessionGeneration } from "../config/sessions/session-delivery-generation.types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { activeCronJobNoticeIds, isCronJobActive } from "../cron/active-jobs.js";
 import { resolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import type { ScheduledRequesterRef } from "../cron/execution-context.js";
@@ -158,7 +158,7 @@ export function createGatewayCronTargetResolver(
   };
 
   const resolveCronSessionKey = (paramsValue: {
-    runtimeConfig: AurotroneConfig;
+    runtimeConfig: MaxConfig;
     agentId: string;
     requestedSessionKey?: string | null;
   }) => {

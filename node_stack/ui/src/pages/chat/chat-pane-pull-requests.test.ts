@@ -35,7 +35,7 @@ import { createRenderTestChatPane, createTestChatPane } from "./chat-pane.test-s
 import { handlePageGatewayEvent } from "./chat-state-events.test-support.ts";
 import { reduceChatSessionProjection } from "./history-merge.ts";
 
-const repository = { owner: "aurotrone", repo: "aurotrone" };
+const repository = { owner: "max", repo: "max" };
 const branch = { ...repository, branch: "feature/demo" };
 
 function pullRequest(
@@ -46,7 +46,7 @@ function pullRequest(
     number,
     ...branch,
     title: `Pull request ${number}`,
-    url: `https://github.com/aurotrone/aurotrone/pull/${number}`,
+    url: `https://github.com/max/Max/pull/${number}`,
     state,
   };
 }
@@ -332,8 +332,8 @@ it("retires hidden publication feedback while retaining the admitted write and i
     requestId,
     publisher: shared,
     status: "published",
-    url: "https://github.com/aurotrone/aurotrone/pull/111532",
-    repository: "aurotrone/aurotrone",
+    url: "https://github.com/max/Max/pull/111532",
+    repository: "max/Max",
     branch: "feature/publication",
     headCommit: "a".repeat(40),
   };
@@ -454,7 +454,7 @@ it.each(["session switch", "disconnect", "branch switch"] as const)(
     push({
       branch: {
         ...branch,
-        createUrl: "https://github.com/aurotrone/aurotrone/pull/new/feature/demo",
+        createUrl: "https://github.com/max/Max/pull/new/feature/demo",
       },
       pullRequests: [pullRequest(111532, "open")],
     });
@@ -632,7 +632,7 @@ it.each([
   request.mockClear();
   const message = (text: string) => ({
     role: "assistant",
-    content: [{ type: "text", text: `${text} https://github.com/aurotrone/aurotrone/pull/111532` }],
+    content: [{ type: "text", text: `${text} https://github.com/max/Max/pull/111532` }],
   });
   const deliver = (payload: Record<string, unknown>) =>
     handlePageGatewayEvent(state, {
@@ -654,7 +654,7 @@ it.each([
   if (mode === "stream") {
     deliver({
       state: "delta",
-      deltaText: "Opened https://github.com/aurotrone/aurotrone/pull/111532 ",
+      deltaText: "Opened https://github.com/max/Max/pull/111532 ",
     });
     await nextFrame();
   }

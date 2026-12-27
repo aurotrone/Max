@@ -6,7 +6,7 @@ import type { ModelsListParams } from "../../../packages/gateway-protocol/src/sc
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
 import * as preparedModelCatalog from "../../agents/prepared-model-catalog.js";
-import * as tmpDirOwner from "../../infra/tmp-aurotrone-dir.js";
+import * as tmpDirOwner from "../../infra/tmp-max-dir.js";
 import { createSuiteTempRootTracker } from "../../test-helpers/temp-dir.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import { waitForCatalogPublication } from "./models-auth-catalog.test-support.js";
@@ -28,13 +28,13 @@ const coordinatorRoots = createSuiteTempRootTracker({ prefix: "native-catalog-co
 beforeAll(() => coordinatorRoots.setup());
 beforeEach(async () => {
   vi.spyOn(preparedModelCatalog, "prewarmDefaultNativeModelCatalog").mockResolvedValue(undefined);
-  vi.spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir").mockReturnValue(
+  vi.spyOn(tmpDirOwner, "resolvePreferredMaxTmpDir").mockReturnValue(
     await coordinatorRoots.make("coordinator"),
   );
 });
 afterAll(async () => {
   vi.mocked(preparedModelCatalog.prewarmDefaultNativeModelCatalog).mockRestore();
-  vi.mocked(tmpDirOwner.resolvePreferredAurotroneTmpDir).mockRestore();
+  vi.mocked(tmpDirOwner.resolvePreferredMaxTmpDir).mockRestore();
   await coordinatorRoots.cleanup();
 });
 
@@ -45,9 +45,9 @@ it.for([false, true])(
     await using state = await createModelsTestState("native-catalog-lifecycle", {
       layout: "state-only",
       env: {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: withProviderCredentials ? "1" : undefined,
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: withProviderCredentials ? "1" : undefined,
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       },
     });
     const provider = "native-lifecycle-fixture";
@@ -124,7 +124,7 @@ it.for([false, true])(
     const { baseUrl } = listening;
     try {
       const pluginRoot = withProviderCredentials ? "native-plugin" : "bundled/native-plugin";
-      await state.writeJson(`${pluginRoot}/aurotrone.plugin.json`, {
+      await state.writeJson(`${pluginRoot}/max.plugin.json`, {
         id: provider,
         providers: [provider, otherProvider],
         cliBackends: [harness],
@@ -162,7 +162,7 @@ it.for([false, true])(
           formatApiKey: credential => credential.access,
           staticCatalog: ${withProviderCredentials ? "false" : "true"} && providerId === ${JSON.stringify(provider)} ? {
             order: "simple", async run() {
-              return { provider: require("./aurotrone.plugin.json").modelCatalog.providers[${JSON.stringify(provider)}] };
+              return { provider: require("./max.plugin.json").modelCatalog.providers[${JSON.stringify(provider)}] };
             },
           } : undefined,
           catalog: { order: "profile", async run(ctx) {
@@ -179,7 +179,7 @@ it.for([false, true])(
     };`,
       );
       if (!withProviderCredentials) {
-        state.envVars.AUROTRONE_BUNDLED_PLUGINS_DIR = state.statePath("bundled");
+        state.envVars.MAX_BUNDLED_PLUGINS_DIR = state.statePath("bundled");
         state.applyEnv();
       }
       const token = "native-lifecycle-gateway-token";
@@ -396,7 +396,7 @@ it("models.list discovers credential-free providers at startup and explicitly re
 }) => {
   await using state = await createModelsTestState("credential-free-catalog", {
     layout: "state-only",
-    env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
+    env: { MAX_TEST_MINIMAL_GATEWAY: undefined },
   });
   const provider = "credential-free-fixture";
   let requests = 0;
@@ -462,10 +462,10 @@ it("keeps the warm acpx menu on alias reload but not plugin disablement", async 
   await using state = await createModelsTestState("acpx-alias", {
     layout: "state-only",
     env: {
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: resolve("extensions"),
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: resolve("extensions"),
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
     },
   });
   const provider = "acp-antigravity";

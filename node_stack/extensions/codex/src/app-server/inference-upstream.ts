@@ -1,5 +1,5 @@
-import { generateSecureToken } from "aurotrone/plugin-sdk/secure-random-runtime";
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { generateSecureToken } from "max/plugin-sdk/secure-random-runtime";
+import type { SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
 import type { CodexResponsesOAuth } from "./responses-oauth.js";
 
 export type CodexInferenceUpstreamOptions = {

@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import type { SessionObserverDigest } from "../../packages/gateway-protocol/src/schema/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { AgentEventPayload } from "../infra/agent-events.js";
 import {
   createSessionEventSubscriberRegistry,
@@ -13,7 +13,7 @@ import { createSessionObserver } from "./session-observer.js";
 const cfg = {
   gateway: { controlUi: { sessionObserver: true } },
   agents: { defaults: { utilityModel: "openai/gpt-test" } },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
 let eventSequence = 0;
 
@@ -49,7 +49,7 @@ export function modelMessage(
     text: JSON.stringify(value),
     provider: "openai",
     model: "gpt-test",
-    owner: { kind: "harness", id: "aurotrone" },
+    owner: { kind: "harness", id: "max" },
   };
 }
 
@@ -119,7 +119,7 @@ export function createHarness(options?: {
   prepareModel?: ReturnType<typeof vi.fn<typeof observerModel.defaultPrepareModel>>;
   persistDigest?: ReturnType<typeof vi.fn<(params: PersistDigestParams) => Promise<unknown>>>;
   readSession?: ReturnType<typeof vi.fn>;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }) {
   const subscribers = createSessionMessageSubscriberRegistry();
   const sessionEventSubscribers = createSessionEventSubscriberRegistry();

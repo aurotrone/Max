@@ -19,7 +19,7 @@ export async function openChatDetails(page: Page | Locator): Promise<Locator> {
   await pane.locator(headers).filter({ visible: true }).first().waitFor();
   await waitForLayoutSettled(
     pane.page(),
-    "aurotrone-chat-pane :is(.agent-chat__header--mobile, .sidebar-region__header, [data-region-header])",
+    "max-chat-pane :is(.agent-chat__header--mobile, .sidebar-region__header, [data-region-header])",
   );
   const details = visibleDetails(pane);
   if (!(await details.isVisible())) {

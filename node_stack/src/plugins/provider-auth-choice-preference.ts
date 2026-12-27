@@ -1,10 +1,10 @@
 import { resolveLegacyOnboardAuthChoice } from "../commands/auth-choice-legacy.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveManifestProviderAuthChoice } from "./provider-auth-choices.js";
 
 export async function resolvePreferredProviderForAuthChoice(params: {
   choice: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   includeUntrustedWorkspacePlugins?: boolean;
 }): Promise<string | undefined> {

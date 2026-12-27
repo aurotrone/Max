@@ -15,8 +15,8 @@ function command(
 }
 
 export const CORE_CLI_COMMAND_DESCRIPTORS: readonly NamedCommandDescriptor[] = [
-  command("setup", "Chat with Aurotrone; onboard when setup is incomplete", false),
-  command("crestodian", "Deprecated: use aurotrone setup", false, { hidden: true }),
+  command("setup", "Chat with Max; onboard when setup is incomplete", false),
+  command("crestodian", "Deprecated: use max setup", false, { hidden: true }),
   command(
     "onboard",
     "Guided setup for auth, models, Gateway, workspace, channels, and skills",
@@ -33,7 +33,7 @@ export const CORE_CLI_COMMAND_DESCRIPTORS: readonly NamedCommandDescriptor[] = [
     true,
     { machineOutput: ({ argv }) => isConfigMachineOutput(argv) },
   ),
-  command("templates", "Author and add Aurotrone Templates", true, {
+  command("templates", "Author and add Max Templates", true, {
     parentDefaultHelp: true,
   }),
   command("backup", "Create, verify, and restore backup archives and SQLite snapshots", true),
@@ -66,7 +66,7 @@ export const CORE_CLI_COMMAND_DESCRIPTORS: readonly NamedCommandDescriptor[] = [
   command("reset", "Reset local config/state (keeps the CLI installed)", false),
   command("uninstall", "Uninstall the gateway service + local data", false),
   command("message", "Send, read, and manage messages and channel actions", true),
-  command("mcp", "Manage Aurotrone mcp.servers config and channel bridge", true, {
+  command("mcp", "Manage Max mcp.servers config and channel bridge", true, {
     parentDefaultHelp: true,
   }),
   command("transcripts", "Inspect stored transcripts", true),

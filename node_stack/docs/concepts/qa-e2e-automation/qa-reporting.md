@@ -18,9 +18,9 @@ The report should answer:
 - What follow-up scenarios are worth adding
 
 For the inventory of available scenarios - useful when sizing follow-up work
-or wiring a new transport - run `pnpm aurotrone qa coverage` (add `--json`
+or wiring a new transport - run `pnpm max qa coverage` (add `--json`
 for machine-readable output). When choosing focused proof for a touched
-behavior or file path, run `pnpm aurotrone qa coverage --match <query>`. The
+behavior or file path, run `pnpm max qa coverage --match <query>`. The
 match report searches scenario metadata, docs refs, code refs, coverage IDs,
 plugins, and provider requirements, then prints matching `qa suite
 --scenario ...` targets. Generated commands preserve declared channel-driver
@@ -116,8 +116,8 @@ not create a release requirement.
 Inspect an existing artifact without starting QA:
 
 ```bash
-pnpm aurotrone qa coverage --evidence path/to/qa-evidence.json
-pnpm aurotrone qa coverage --evidence path/to/qa-evidence.json --json --output gaps.json
+pnpm max qa coverage --evidence path/to/qa-evidence.json
+pnpm max qa coverage --evidence path/to/qa-evidence.json --json --output gaps.json
 ```
 
 The report lists every active taxonomy coverage ID, including unmapped and
@@ -173,7 +173,7 @@ For character and style checks, run the same scenario across multiple live
 model refs and write a judged Markdown report:
 
 ```bash
-pnpm aurotrone qa character-eval \
+pnpm max qa character-eval \
   --model openai/gpt-5.6-luna,thinking=medium,fast \
   --model openai/gpt-5.2,thinking=xhigh \
   --model openai/gpt-5,thinking=xhigh \

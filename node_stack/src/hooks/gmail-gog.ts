@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveBrewExecutable } from "../infra/brew.js";
 import { resolveExecutablePath } from "../infra/executable-path.js";
 import {
@@ -23,7 +23,7 @@ export type GogUpgrade = {
 };
 export type GogUpgradeInspection = GogUpgrade | { eligible: false; reason: string };
 
-const GOG_FORMULAE = new Set(["gogcli", "aurotrone/tap/gogcli", "aurotrone/tap/gogcli"]);
+const GOG_FORMULAE = new Set(["gogcli", "max/tap/gogcli", "max/tap/gogcli"]);
 
 function completeOutput(result: SpawnResult): boolean {
   if (result.cleanup === "uncertain") {

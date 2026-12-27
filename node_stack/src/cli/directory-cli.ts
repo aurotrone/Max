@@ -1,7 +1,7 @@
 import {
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { Command } from "commander";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import {
@@ -66,14 +66,14 @@ export function registerDirectoryCli(program: Command) {
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone directory self --channel slack", "Show the connected account identity."],
+          ["max directory self --channel slack", "Show the connected account identity."],
           [
-            'aurotrone directory peers list --channel slack --query "alice"',
+            'max directory peers list --channel slack --query "alice"',
             "Search contact/user IDs by name.",
           ],
-          ["aurotrone directory groups list --channel discord", "List available groups/channels."],
+          ["max directory groups list --channel discord", "List available groups/channels."],
           [
-            "aurotrone directory groups members --channel discord --group-id <id>",
+            "max directory groups members --channel discord --group-id <id>",
             "List members for a specific group.",
           ],
         ])}\n${formatDocsHelp("/cli/directory")}`,
@@ -135,7 +135,7 @@ export function registerDirectoryCli(program: Command) {
     const plugin = selection.plugin;
     if (!plugin) {
       if (explicitChannel && !selectedChannelId) {
-        const list = formatCliCommand("aurotrone channels list --all --json");
+        const list = formatCliCommand("max channels list --all --json");
         throwExpectedCliError(
           `Unknown channel "${sanitizeTerminalText(explicitChannel)}". Run \`${list}\` and use a key under "chat" as the --channel ID.`,
         );

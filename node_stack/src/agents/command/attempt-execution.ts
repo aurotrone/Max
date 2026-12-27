@@ -190,7 +190,7 @@ export async function runAgentAttempt(params: AgentAttemptParams) {
   const bootstrapPromptWarningSignaturesSeen = resolveBootstrapWarningSignaturesSeen(
     params.sessionEntry?.systemPromptReport,
   );
-  const requestedAgentHarnessId = isRawModelRun ? "aurotrone" : undefined;
+  const requestedAgentHarnessId = isRawModelRun ? "max" : undefined;
   const sessionRuntimeOverride = isRawModelRun ? undefined : params.agentHarnessRuntimeOverride;
   const route = isRawModelRun
     ? isCliProvider(params.providerOverride, params.cfg)
@@ -248,7 +248,7 @@ export async function runAgentAttempt(params: AgentAttemptParams) {
       agentId: params.sessionAgentId,
     });
   const agentHarnessPolicy = isRawModelRun
-    ? ({ runtime: "aurotrone", runtimeSource: "model" } as const)
+    ? ({ runtime: "max", runtimeSource: "model" } as const)
     : sessionRuntimeOverride
       ? ({ runtime: sessionRuntimeOverride, runtimeSource: "model" } as const)
       : resolveAvailableAgentHarnessPolicy({
@@ -299,8 +299,8 @@ export async function runAgentAttempt(params: AgentAttemptParams) {
   const embeddedAgentHarnessOverride =
     requestedAgentHarnessId ??
     sessionRuntimeOverride ??
-    (agentHarnessPolicy.runtime === "aurotrone" && agentHarnessPolicy.runtimeSource !== "implicit"
-      ? "aurotrone"
+    (agentHarnessPolicy.runtime === "max" && agentHarnessPolicy.runtimeSource !== "implicit"
+      ? "max"
       : undefined);
   if (!isRawModelRun && isCliExecutionProvider) {
     const { runCliAgent } = await import("../cli-runner.js");

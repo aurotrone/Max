@@ -11,7 +11,7 @@ import {
   activateSecretsRuntimeSnapshotStateIfCurrent as restoreIfCurrent,
 } from "../../secrets/runtime-state.js";
 import { prepareSecretsRuntimeSnapshot } from "../../secrets/runtime.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db.js";
 import { withEnv, withEnvAsync } from "../../test-utils/env.js";
 import {
   loadPersistedAuthProfileStore as readPersistedStore,
@@ -128,7 +128,7 @@ describe("explicit auth state ownership", () => {
       }
       bindSnapshot(second, agentDir);
       const prepared = await prepare(first, agentDir);
-      await closeAurotroneAgentDatabaseByPathAsync(first.agentPath);
+      await closeMaxAgentDatabaseByPathAsync(first.agentPath);
       if (bookkeepingOwner === "cleared-local") {
         await updateAuthProfileStoreWithLock({
           stateDir: second.stateDir,
@@ -178,7 +178,7 @@ describe("explicit auth state ownership", () => {
         seedRoot("second"),
         seedRoot(currentKey),
       ]);
-      const agentDir = tempDirs.make("aurotrone-auth-owner-rebound-agent-");
+      const agentDir = tempDirs.make("max-auth-owner-rebound-agent-");
       const agentPath = resolveAuthProfileDatabasePath(agentDir);
       if (mode === "rollback") {
         await persistProfile(first, "local", apiKey("stable-local"), agentDir);
@@ -200,13 +200,13 @@ describe("explicit auth state ownership", () => {
       const revision = activeRevision();
       const expected = mode === "rollback" ? first : third;
       if (mode === "rollback") {
-        await closeAurotroneAgentDatabaseByPathAsync(agentPath);
+        await closeMaxAgentDatabaseByPathAsync(agentPath);
         await update(second, agentDir, { usageStats: { local: { lastUsed: 25 } } });
       }
       if (mode !== "rollback") {
         withEnv(third.env, () => setSnapshot(store(currentKey), agentDir));
       }
-      vi.stubEnv("AUROTRONE_STATE_DIR", third.stateDir);
+      vi.stubEnv("MAX_STATE_DIR", third.stateDir);
       if (mode === "graft") {
         const prepared = await prepare(first, agentDir);
         graftAuthState(prepared.snapshot);
@@ -231,7 +231,7 @@ describe("explicit auth state ownership", () => {
   it("rejects a prepared snapshot after a scope-only owner transition", async () => {
     const first = await seedRoot("same");
     const second = await seedRoot("same");
-    const agentDir = tempDirs.make("aurotrone-auth-owner-stale-preparation-");
+    const agentDir = tempDirs.make("max-auth-owner-stale-preparation-");
     withEnv(first.env, () => setSnapshot(store("same"), agentDir));
     const prepared = await prepare(first, agentDir, () => store("same"));
     withEnv(second.env, () => setSnapshot(store("same"), agentDir));
@@ -255,7 +255,7 @@ describe("explicit auth state ownership", () => {
       return { baseline, owned, revision: activeRevision() };
     });
     expect(snapshotAt(first.agentPath)).toBeUndefined();
-    vi.stubEnv("AUROTRONE_STATE_DIR", second.stateDir);
+    vi.stubEnv("MAX_STATE_DIR", second.stateDir);
     restoreActive(captured.baseline, captured.owned, captured.revision);
     expect(snapshotAt(first.agentPath)?.profiles.shared).toEqual(apiKey("first"));
     await update(first, undefined, { profiles: { shared: apiKey("updated-first") } });
@@ -265,8 +265,8 @@ describe("explicit auth state ownership", () => {
 
   it("ignores agent relocation when the selected shared owner is the state database", async () => {
     const root = await seedRoot("first");
-    const relocated = tempDirs.make("aurotrone-auth-owner-irrelevant-relocation-");
-    withEnv({ ...root.env, AUROTRONE_AGENT_DIR: relocated }, () => {
+    const relocated = tempDirs.make("max-auth-owner-irrelevant-relocation-");
+    withEnv({ ...root.env, MAX_AGENT_DIR: relocated }, () => {
       setSnapshot(readStore(root.agentDir), root.agentDir);
     });
     await update(root, undefined, { profiles: { shared: apiKey("updated") } });
@@ -278,7 +278,7 @@ describe("explicit auth state ownership", () => {
     "rejects %s whose explicit state root disagrees with its owner",
     async (operation) => {
       const root = await seedRoot("first");
-      const otherStateDir = tempDirs.make("aurotrone-auth-owner-mismatch-");
+      const otherStateDir = tempDirs.make("max-auth-owner-mismatch-");
       const baseline = capturePersistence(undefined, { stateDir: root.stateDir });
       if (operation === "save") {
         expect(() =>
@@ -382,11 +382,11 @@ describe("explicit auth state ownership", () => {
       expires: Date.now() + 600_000,
     };
     await persistProfile(second, "oauth", oauth);
-    vi.stubEnv("AUROTRONE_STATE_DIR", second.stateDir);
+    vi.stubEnv("MAX_STATE_DIR", second.stateDir);
     await persistProfile(first, "oauth", oauth, first.agentDir);
     expect(readPersistedStore(first.agentDir)?.profiles.oauth).toEqual(oauth);
     await persistProfile(first, "oauth", oauth);
-    const freshAgentDir = tempDirs.make("aurotrone-auth-owner-fresh-agent-");
+    const freshAgentDir = tempDirs.make("max-auth-owner-fresh-agent-");
     await update(first, freshAgentDir, { profiles: { oauth } });
     expect(readPersistedStore(freshAgentDir)?.profiles.oauth).toBeUndefined();
     expect(readPersistedStore(first.agentDir)?.profiles.oauth).toEqual(oauth);

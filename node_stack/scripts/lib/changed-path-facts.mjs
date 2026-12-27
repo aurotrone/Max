@@ -20,11 +20,11 @@ const SURFACE_PATTERNS = [
   ["testFixture", /^test-fixtures\//u],
   [
     "rootTooling",
-    /^\.agents\/skills\/(?:aurotrone-pr-maintainer\/scripts\/github-activity\.sh|aurotrone-changelog-update\/scripts\/verify-release-notes\.mjs)$/u,
+    /^\.agents\/skills\/(?:max-pr-maintainer\/scripts\/github-activity\.sh|max-changelog-update\/scripts\/verify-release-notes\.mjs)$/u,
   ],
   [
     "rootTooling",
-    /^(?:scripts\/|test\/vitest\/|\.github\/|\.vscode\/|config\/|deploy\/|git-hooks\/|Dockerfile\.sandbox(?:-(?:browser|common))?$|Makefile$|docker-setup\.sh$|setup-podman\.sh$|aurotrone\.podman\.env$|skills\/pyproject\.toml$|vitest(?:\..+)?\.config\.ts$|tsconfig.*\.json$|\.dockerignore$|\.gitignore$|\.jscpd\.json$|\.npmignore$|\.pre-commit-config\.yaml$|\.swiftformat$|\.swiftlint\.yml$|\.oxlint.*|\.oxfmt.*)/u,
+    /^(?:scripts\/|test\/vitest\/|\.github\/|\.vscode\/|config\/|deploy\/|git-hooks\/|Dockerfile\.sandbox(?:-(?:browser|common))?$|Makefile$|docker-setup\.sh$|setup-podman\.sh$|max\.podman\.env$|skills\/pyproject\.toml$|vitest(?:\..+)?\.config\.ts$|tsconfig.*\.json$|\.dockerignore$|\.gitignore$|\.jscpd\.json$|\.npmignore$|\.pre-commit-config\.yaml$|\.swiftformat$|\.swiftlint\.yml$|\.oxlint.*|\.oxfmt.*)/u,
   ],
   ["legacyRootAsset", /^assets\//u],
 ];

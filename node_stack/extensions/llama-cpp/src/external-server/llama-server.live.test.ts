@@ -4,9 +4,9 @@ import {
   type Context,
   type Model,
   type SimpleStreamOptions,
-} from "aurotrone/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { extractNonEmptyAssistantText, isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+} from "max/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "max/plugin-sdk/plugin-entry";
+import { extractNonEmptyAssistantText, isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import {
   createLiveValueTool,

@@ -1,13 +1,13 @@
 ---
 summary: "QQ Bot setup, config, and usage"
 read_when:
-  - You want to connect Aurotrone to QQ
+  - You want to connect Max to QQ
   - You need QQ Bot credential setup
   - You want QQ Bot group or private chat support
 title: QQ bot
 ---
 
-QQ Bot connects to Aurotrone via the official QQ Bot API (WebSocket gateway).
+QQ Bot connects to Max via the official QQ Bot API (WebSocket gateway).
 C2C private chat and group `@`-mentions are the primary chat types, with rich
 media (images, voice, video, files). Guild channel messages are supported for
 text and remote-URL images only; voice, video, file uploads, and local/Base64
@@ -19,12 +19,12 @@ Status: official downloadable plugin.
 ## Install
 
 ```bash
-aurotrone plugins install @tencent-connect/aurotrone-qqbot
+max plugins install @tencent-connect/max-qqbot
 ```
 
-If the bot was installed as `@aurotrone/qqbot` under plugin id `qqbot`,
-`aurotrone plugins update qqbot` and `aurotrone update` rewrite it to
-`@tencent-connect/aurotrone-qqbot` under plugin id `aurotrone-qqbot`. Channel
+If the bot was installed as `@max/qqbot` under plugin id `qqbot`,
+`max plugins update qqbot` and `max update` rewrite it to
+`@tencent-connect/max-qqbot` under plugin id `max-qqbot`. Channel
 config stays under `channels.qqbot`.
 
 ## Setup
@@ -41,26 +41,26 @@ Save the AppSecret before leaving the QQ Open Platform page; otherwise, you will
 4. Add the channel:
 
 ```bash
-aurotrone channels add --channel qqbot --token "AppID:AppSecret"
+max channels add --channel qqbot --token "AppID:AppSecret"
 ```
 
-5. Check `aurotrone channels status --probe`; start the Gateway if it is offline. Config changes follow [hot reload](/gateway/configuration/hot-reload).
+5. Check `max channels status --probe`; start the Gateway if it is offline. Config changes follow [hot reload](/gateway/configuration/hot-reload).
 
 ## Inbound durability
 
-For QQ gateway turn events, Aurotrone persists the raw event before advancing the saved gateway resume sequence. Pending or retryable turns survive a Gateway restart, remain serialized per conversation, and use the provider event ID to suppress duplicate queue entries while the active or retained completion record exists.
+For QQ gateway turn events, Max persists the raw event before advancing the saved gateway resume sequence. Pending or retryable turns survive a Gateway restart, remain serialized per conversation, and use the provider event ID to suppress duplicate queue entries while the active or retained completion record exists.
 
-If durable admission fails, Aurotrone terminates the current gateway socket without advancing the sequence. The reconnect/resume path can then request the uncommitted event again. Delivery is still at least once across the queue-to-agent boundary, so a crash during handoff can replay a turn.
+If durable admission fails, Max terminates the current gateway socket without advancing the sequence. The reconnect/resume path can then request the uncommitted event again. Delivery is still at least once across the queue-to-agent boundary, so a crash during handoff can replay a turn.
 
 Interactive setup:
 
 ```bash
-aurotrone channels add
+max channels add
 ```
 
 The wizard also offers QR-code binding as an alternative to typing AppID/AppSecret
 manually: scan the code with the phone app tied to the target QQ Bot to complete
-binding. Aurotrone persists the returned credentials under the account's config
+binding. Max persists the returned credentials under the account's config
 scope.
 
 ## Configure
@@ -73,7 +73,7 @@ Minimal config:
     qqbot: {
       enabled: true,
       dmPolicy: "open",
-      allowFrom: ["aurotrone:approval-disabled"],
+      allowFrom: ["max:approval-disabled"],
       appId: "YOUR_APP_ID",
       clientSecret: "YOUR_APP_SECRET",
     },
@@ -82,7 +82,7 @@ Minimal config:
 ```
 
 These examples keep direct messages open with `dmPolicy: "open"` while the
-`aurotrone:approval-disabled` marker leaves native approval actions disabled.
+`max:approval-disabled` marker leaves native approval actions disabled.
 To enable those actions, replace the marker with specific approver QQ OpenIDs.
 
 Default-account env vars (top-level account only):
@@ -99,7 +99,7 @@ of the channel config. For an environment-backed secret:
     qqbot: {
       enabled: true,
       dmPolicy: "open",
-      allowFrom: ["aurotrone:approval-disabled"],
+      allowFrom: ["max:approval-disabled"],
       appId: "YOUR_APP_ID",
       clientSecret: {
         source: "env",
@@ -128,7 +128,7 @@ For a file-backed AppSecret, configure a `singleValue` file provider:
     qqbot: {
       enabled: true,
       dmPolicy: "open",
-      allowFrom: ["aurotrone:approval-disabled"],
+      allowFrom: ["max:approval-disabled"],
       appId: "YOUR_APP_ID",
       clientSecret: { source: "file", provider: "qqbot_secret", id: "value" },
     },
@@ -138,13 +138,13 @@ For a file-backed AppSecret, configure a `singleValue` file provider:
 
 Notes:
 
-- `aurotrone channels add --channel qqbot --token-file ...` sets the AppSecret
+- `max channels add --channel qqbot --token-file ...` sets the AppSecret
   only; `appId` must already be set in config or `QQBOT_APP_ID`. Run
-  `aurotrone doctor --fix` afterward to migrate the legacy file setting.
+  `max doctor --fix` afterward to migrate the legacy file setting.
 - `clientSecret` accepts plaintext or an environment-, file-, exec-, or
-  store-backed SecretRef. Aurotrone resolves the reference before handing the
+  store-backed SecretRef. Max resolves the reference before handing the
   credential to the QQ Bot plugin.
-- `clientSecretFile` is a migration-only legacy setting. `aurotrone doctor --fix`
+- `clientSecretFile` is a migration-only legacy setting. `max doctor --fix`
   replaces it with a file-backed `clientSecret` SecretRef. New configurations
   should use `clientSecret` directly.
 - Top-level credentials and environment fallbacks belong only to the default
@@ -169,7 +169,7 @@ Notes:
 - `streaming.nativeTransport: true` streams C2C (DM) replies through QQ's
   official `stream_messages` API; group/channel targets are unaffected.
 - Legacy `streaming: true|false` scalars and the `streaming.c2cStreamApi` key
-  migrate to this shape via `aurotrone doctor --fix`.
+  migrate to this shape via `max doctor --fix`.
 - `/bot-streaming on|off` toggles the same config from a DM.
 
 ### Access policy
@@ -191,7 +191,7 @@ Notes:
 
 ### Multi-account setup
 
-Run multiple QQ bots under a single Aurotrone instance:
+Run multiple QQ bots under a single Max instance:
 
 ```json5
 {
@@ -199,14 +199,14 @@ Run multiple QQ bots under a single Aurotrone instance:
     qqbot: {
       enabled: true,
       dmPolicy: "open",
-      allowFrom: ["aurotrone:approval-disabled"],
+      allowFrom: ["max:approval-disabled"],
       appId: "111111111",
       clientSecret: { source: "env", provider: "default", id: "QQBOT_DEFAULT_SECRET" },
       accounts: {
         bot2: {
           enabled: true,
           dmPolicy: "open",
-          allowFrom: ["aurotrone:approval-disabled"],
+          allowFrom: ["max:approval-disabled"],
           appId: "222222222",
           clientSecret: { source: "env", provider: "default", id: "QQBOT_BOT2_SECRET" },
         },
@@ -230,7 +230,7 @@ unchanged account can retain its last-known-good credential; see
 Add a second bot via CLI:
 
 ```bash
-aurotrone channels add --channel qqbot --account bot2 --token "222222222:secret-of-bot-2"
+max channels add --channel qqbot --account bot2 --token "222222222:secret-of-bot-2"
 ```
 
 ### Group chats
@@ -287,7 +287,7 @@ entry overrides those defaults for one group. Group settings:
 | `safety` | `/help`, `/btw`, `/stop` stay visible in the group; sensitive commands (`/config`, `/tools`, `/bash`, etc.) must be run in private chat.      |
 | `strict` | Only group-session controls needed for strict operation are allowed. `/stop` still works so an authorized sender can interrupt an active run. |
 
-Old QQBot `toolPolicy` entries are retired. Run `aurotrone doctor --fix` to migrate them to `tools`.
+Old QQBot `toolPolicy` entries are retired. Run `max doctor --fix` to migrate them to `tools`.
 
 Activation modes are `mention` and `always`. `requireMention: true` maps to
 `mention`; `requireMention: false` maps to `always`. A session-level activation
@@ -374,7 +374,7 @@ Built-in commands intercepted before the AI queue:
 | `/bot-ping`          | —         | any          | Latency test                                                                   |
 | `/bot-help`          | —         | any          | List all commands                                                              |
 | `/bot-me`            | —         | private only | Show the sender's QQ user ID (openid) for `allowFrom` / `groupAllowFrom` setup |
-| `/bot-version`       | —         | private only | Show the Aurotrone framework version and plugin version                         |
+| `/bot-version`       | —         | private only | Show the Max framework version and plugin version                         |
 | `/bot-upgrade`       | —         | private only | Show the QQBot upgrade guide link                                              |
 | `/bot-approve`       | allowlist | private only | Manage command-execution approval config (on / off / always / reset / status)  |
 | `/bot-logs`          | allowlist | private only | Export recent gateway logs as a file                                           |
@@ -403,14 +403,14 @@ default.
 ## Media and storage
 
 - Inbound, outbound, and gateway-bridge media share one payload root under
-  `~/.aurotrone/media/qqbot` (honoring `AUROTRONE_HOME` when set), so uploads,
+  `~/.max/media/qqbot` (honoring `MAX_HOME` when set), so uploads,
   downloads, and transcode caches stay under one guarded directory.
 - Rich media delivery for C2C and group targets goes through one `sendMedia`
   path. Local files and in-memory buffers of 5&nbsp;MiB or more use QQ's
   chunked upload endpoints; smaller payloads and remote-URL/Base64 sources use
   the one-shot upload API.
 - If a hot upgrade interrupts the Gateway before it finishes writing
-  `aurotrone.json`, the plugin restores the last-known `appId` / `clientSecret`
+  `max.json`, the plugin restores the last-known `appId` / `clientSecret`
   for that account from an internal snapshot on the next start (never
   overwriting an intentional config change), so re-scanning the QR code is not
   required.
@@ -430,7 +430,7 @@ default.
 - **Proactive messages not arriving:** QQ may block bot-initiated messages if
   the user has not interacted recently.
 - **Bot replies "gone to Mars":** correct `appId` and `clientSecret`, then
-  check `aurotrone channels status --probe` after
+  check `max channels status --probe` after
   [hot reload](/gateway/configuration/hot-reload).
 - **Voice not transcribed:** configure `channels.qqbot.stt` or
   `tools.media.audio`, and check that the provider is reachable.

@@ -1,8 +1,8 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { resolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import { listAgentIds } from "../agents/agent-scope.js";
 import { hasAvailableAuthForProvider } from "../agents/model-auth.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { RuntimeEnv } from "../runtime.js";
 import {
   resolveSystemAgentConfiguredRouteFromConfig,
@@ -28,7 +28,7 @@ const PROVIDER_WIDE_FAILURE_STATUSES = new Set(["timeout", "unavailable"]);
 type InferenceFallbackParams = {
   requestingAgentId?: string;
   runtime: RuntimeEnv;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 };
 
 type ConfiguredRoutePolicy = {
@@ -158,7 +158,7 @@ export async function verifySystemAgentInferenceWithFallback(
     lastFailure ?? {
       ok: false,
       status: "unknown",
-      error: "Aurotrone could not verify a usable inference route. Check model setup and try again.",
+      error: "Max could not verify a usable inference route. Check model setup and try again.",
     }
   );
 }

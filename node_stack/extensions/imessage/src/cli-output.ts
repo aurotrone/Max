@@ -1,5 +1,5 @@
-import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { runCommandWithTimeout } from "max/plugin-sdk/process-runtime";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { expandIMessageUserPath } from "./cli-path.js";
 
 const IMESSAGE_CLI_STDOUT_MAX_BYTES = 8 * 1024 * 1024;

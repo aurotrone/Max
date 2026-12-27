@@ -1,14 +1,14 @@
-import { AsyncWorkScope } from "aurotrone/plugin-sdk/concurrency-runtime";
-import type { callGatewayFromCli } from "aurotrone/plugin-sdk/gateway-runtime";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
-import { createNonExitingRuntime, defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import { AsyncWorkScope } from "max/plugin-sdk/concurrency-runtime";
+import type { callGatewayFromCli } from "max/plugin-sdk/gateway-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
+import { createNonExitingRuntime, defaultRuntime } from "max/plugin-sdk/runtime-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const gatewayMocks = vi.hoisted(() => ({
   callGatewayFromCli: vi.fn<typeof callGatewayFromCli>(async () => ({ ok: true })),
 }));
 // mock-isolation: Exercise request policy without opening a real Gateway transport.
-vi.mock("aurotrone/plugin-sdk/gateway-runtime", () => gatewayMocks);
+vi.mock("max/plugin-sdk/gateway-runtime", () => gatewayMocks);
 const { callBrowserRequest, runBrowserCliRequest } = await import("./browser-cli-shared.js");
 const gateway = gatewayMocks.callGatewayFromCli;
 const request = (timeout?: string) =>
@@ -63,7 +63,7 @@ it("caps parent timeout values to Node's safe timer range", async () => {
 it.each([true, false])(
   "preserves failure and interruption output policy (json=%s)",
   async (json) => {
-    process.argv = `node aurotrone browser ${json ? "--json " : ""}resize 640 480`.split(" ");
+    process.argv = `node max browser ${json ? "--json " : ""}resize 640 480`.split(" ");
     const failure = new Error("Request refused");
     gateway.mockRejectedValueOnce(failure);
     const run = (method: "GET" | "POST", path = "/resize", query?: { labels: boolean }) =>

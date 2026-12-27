@@ -41,7 +41,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withDiagnosticsTimelineObserver } from "../../infra/diagnostics-timeline.js";
 import { gitNullConfigPath } from "../../infra/git-exec.js";
 import * as gitExec from "../../infra/git-exec.js";
@@ -135,12 +135,12 @@ async function checkClones(signal: AbortSignal, check: (checkout: string) => Pro
 beforeAll(async () => {
   vi.stubEnv("GIT_CONFIG_GLOBAL", gitNullConfigPath());
   vi.stubEnv("GIT_CONFIG_SYSTEM", gitNullConfigPath());
-  const root = directories.make("aurotrone-dependency-template-");
+  const root = directories.make("max-dependency-template-");
   source = path.join(root, "source");
-  env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   await fs.mkdir(source);
   await git(source, "init", "--quiet", "--template=", "-b", "main");
-  await git(source, "config", "user.name", "Aurotrone Test");
+  await git(source, "config", "user.name", "Max Test");
   await git(source, "config", "user.email", "test@example.invalid");
   await write(source, "source.ts", sourceText);
   await write(source, "pnpm-lock.yaml", firstLock);
@@ -207,7 +207,7 @@ async function cloneLocalWorkspaceTemplate(
 }
 
 async function fixture(signal: AbortSignal) {
-  const root = directories.make("aurotrone-dependency-consumers-");
+  const root = directories.make("max-dependency-consumers-");
   const templateRoot = path.join(root, "templates");
   await fs.mkdir(templateRoot);
   return async (name: string, commit = baseCommit) => {
@@ -218,7 +218,7 @@ async function fixture(signal: AbortSignal) {
       source,
       repoRoot: source,
       baseCommit: commit,
-      branch: `aurotrone/${name}`,
+      branch: `max/${name}`,
       destination,
       temporaryRoot,
       templateRoot,
@@ -290,7 +290,7 @@ it("refreshes source and lockfile changes without rewriting unchanged files", as
   expect((await fs.readFile(indexPath)).equals(originalIndex)).toBe(true);
   expect(await read(second, dependencyFile)).toBe(firstLock);
   expect(await read(first, dependencyFile)).toBe("consumer edit\n");
-  expect(await git(second, "branch", "--show-current")).toBe("aurotrone/second");
+  expect(await git(second, "branch", "--show-current")).toBe("max/second");
   expect(mocks.install).toHaveBeenCalledOnce();
   await git(source, "replace", sourceCommit, baseCommit);
   let refreshed: string[];
@@ -393,9 +393,9 @@ it("refreshes source and lockfile changes without rewriting unchanged files", as
       commit === baseCommit ? sourceText : "export const version = 'updated';\n",
     );
     if (commit === baseCommit) {
-      await withEnvAsync({ AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR }, async () => {
+      await withEnvAsync({ MAX_STATE_DIR: env.MAX_STATE_DIR }, async () => {
         const image = createSolidPngBuffer(1, 1, { r: 255, g: 0, b: 0 });
-        const original = path.join(env.AUROTRONE_STATE_DIR!, "media/inbound/template-photo.png");
+        const original = path.join(env.MAX_STATE_DIR!, "media/inbound/template-photo.png");
         await fs.mkdir(path.dirname(original), { recursive: true });
         await fs.writeFile(original, image);
         const media = [
@@ -600,7 +600,7 @@ it.for(["none", "same", "previous"])(
       );
       vi.stubEnv("GIT_CONFIG_PARAMETERS", undefined);
       expect(await git(projectionPath, "config", "--get-all", "remote.origin.url")).toBe(url);
-      expect(await git(projectionPath, "config", "--get-all", "aurotrone.projection")).toBe("true");
+      expect(await git(projectionPath, "config", "--get-all", "max.projection")).toBe("true");
       const config = await read(projectionPath, ".git/config");
       for (const remote of ["origin", url.slice(0, -4), url]) {
         expect(config.split(`[remote "${remote}"]`)).toHaveLength(2);
@@ -656,7 +656,7 @@ it.for([
 });
 
 it("rebuilds source when an installer populates a submodule", async ({ signal }) => {
-  const root = directories.make("aurotrone-nested-dependency-");
+  const root = directories.make("max-nested-dependency-");
   const nested = path.join(root, "nested");
   const marker = path.join(root, "filter-ran");
   const filter = path.join(root, "filter.cjs");
@@ -664,7 +664,7 @@ it("rebuilds source when an installer populates a submodule", async ({ signal })
   mocks.backend.mockResolvedValue(backend);
   await fs.mkdir(nested);
   await git(nested, "init", "--quiet", "--template=", "-b", "main");
-  await git(nested, "config", "user.name", "Aurotrone Test");
+  await git(nested, "config", "user.name", "Max Test");
   await git(nested, "config", "user.email", "test@example.invalid");
   await write(nested, "notes.txt", "initial\n");
   await git(nested, "add", ".");
@@ -703,9 +703,9 @@ it("rebuilds source when an installer populates a submodule", async ({ signal })
 });
 
 function prewarmFixture() {
-  const state = directories.make("aurotrone-dependency-prewarm-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", state);
-  const config: AurotroneConfig = {
+  const state = directories.make("max-dependency-prewarm-");
+  vi.stubEnv("MAX_STATE_DIR", state);
+  const config: MaxConfig = {
     agents: {
       defaults: { sandbox: { mode: "non-main" } },
       entries: { main: { workspace: source } },
@@ -732,7 +732,7 @@ function prewarmFixture() {
         source,
         repoRoot: source,
         baseCommit,
-        branch: "aurotrone/prior-session",
+        branch: "max/prior-session",
         destination: path.join(templateRoot, "prior-session"),
         temporaryRoot: templateRoot,
         templateRoot,
@@ -868,7 +868,7 @@ it("starts sandbox chats from ready dependencies while the default branch advanc
   };
   const worktrees: string[] = [];
   const chats: Promise<Awaited<ReturnType<typeof prepareLocalSandboxWorkspace>>>[] = [];
-  const measurement = process.env.AUROTRONE_SANDBOX_TEMPLATE_BENCH === "1";
+  const measurement = process.env.MAX_SANDBOX_TEMPLATE_BENCH === "1";
   const attributes = ".git/info/attributes";
   const filterConfig = "filter.template-fixture.clean";
   await warmed.seed(signal);
@@ -905,7 +905,7 @@ it("starts sandbox chats from ready dependencies while the default branch advanc
       const agentId = `test-${index}`;
       const sessionKey = `agent:${agentId}:dashboard:${id}`;
       const canonical = path.join(warmed.state, id);
-      const branch = "aurotrone/" + id;
+      const branch = "max/" + id;
       const commit = index === 0 ? sourceCommit : index === 4 ? changedCommit : next;
       await git(source, "worktree", "add", "--quiet", "-b", branch, canonical, commit);
       worktrees.push(canonical);
@@ -1065,7 +1065,7 @@ it("joins background preparation through the allocation owner", async ({ signal 
         source,
         repoRoot: source,
         baseCommit: selectedCommit,
-        branch: "aurotrone/first-session",
+        branch: "max/first-session",
         destination,
         temporaryRoot: templateRoot,
         templateRoot,
@@ -1109,7 +1109,7 @@ it("prepares the current base of a previously sandboxed project with sandbox mod
         source,
         repoRoot: source,
         baseCommit: commit,
-        branch: `aurotrone/${name}`,
+        branch: `max/${name}`,
         destination: path.join(templateRoot, name),
         temporaryRoot: templateRoot,
         templateRoot,
@@ -1185,7 +1185,7 @@ it.each([false, true])(
         source,
         repoRoot: source,
         baseCommit,
-        branch: "aurotrone/pinned-session",
+        branch: "max/pinned-session",
         destination: path.join(templateRoot, "pinned-session"),
         temporaryRoot: templateRoot,
         templateRoot,

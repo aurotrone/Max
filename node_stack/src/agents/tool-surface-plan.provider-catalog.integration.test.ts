@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { acquireBundledCapabilityRuntimeRegistry } from "../plugins/bundled-capability-runtime.js";
 import type { ProviderPlugin } from "../plugins/types.js";
@@ -17,7 +17,7 @@ beforeAll(async () => {
     config: { plugins: { allow: ["minimax"], entries: { minimax: { enabled: true } } } },
     env: {
       ...process.env,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions", import.meta.url)),
+      MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions", import.meta.url)),
     },
   });
   release = captured.release;

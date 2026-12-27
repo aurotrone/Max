@@ -2,7 +2,7 @@ import type { ApplicationGateway } from "./gateway.ts";
 import type { NativeGateway } from "./native-gateways.runtime.ts";
 
 type NativeGatewaysWindow = Window & {
-  __AUROTRONE_NATIVE_GATEWAY_HEALTH__?: { gatewayUrl: string; health: NativeGateway["health"] };
+  __MAX_NATIVE_GATEWAY_HEALTH__?: { gatewayUrl: string; health: NativeGateway["health"] };
 };
 
 export function startNativeGatewayHealthReporting(gateway: ApplicationGateway): () => void {
@@ -10,12 +10,12 @@ export function startNativeGatewayHealthReporting(gateway: ApplicationGateway): 
   const nativeWindow = window as NativeGatewaysWindow;
   const publish = (health: NativeGateway["health"]) => {
     const gatewayUrl = gateway.connection.gatewayUrl;
-    const previous = nativeWindow["__AUROTRONE_NATIVE_GATEWAY_HEALTH__"];
+    const previous = nativeWindow["__MAX_NATIVE_GATEWAY_HEALTH__"];
     if (previous?.gatewayUrl === gatewayUrl && previous.health === health) {
       return;
     }
-    nativeWindow["__AUROTRONE_NATIVE_GATEWAY_HEALTH__"] = { gatewayUrl, health };
-    window.dispatchEvent(new Event("aurotrone:native-gateway-health-changed"));
+    nativeWindow["__MAX_NATIVE_GATEWAY_HEALTH__"] = { gatewayUrl, health };
+    window.dispatchEvent(new Event("max:native-gateway-health-changed"));
   };
   const refresh = () => {
     const { phase, lastError } = gateway.snapshot;

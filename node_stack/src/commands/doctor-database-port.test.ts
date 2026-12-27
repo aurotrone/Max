@@ -1,26 +1,26 @@
 import fs from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { DatabasePortError } from "../infra/database-engine/port-command.worker.js";
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import { createPluginCache, retirePluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { doctorDatabasePort, type DatabasePortOptions } from "./doctor-database-port.js";
 
 async function checkSelection(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: DatabasePortOptions,
   expected: RegExp | { phase: string; engine: string; stores: never[] },
   preserveStore = false,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     await state.writeConfig(config);
     const before = await fs.readFile(state.configPath);
-    const store = preserveStore && (await state.writeText("state/aurotrone.sqlite", retained));
+    const store = preserveStore && (await state.writeText("state/max.sqlite", retained));
     const filesBefore = store && (await tree(state.stateDir));
     const result = expect(doctorDatabasePort(options));
     if (expected instanceof RegExp) {
@@ -49,9 +49,9 @@ describe("native Windows database port", () => {
   ] satisfies DatabasePortOptions[])(
     "refuses with supported alternatives before touching files (%j)",
     async (options) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
         await state.writeConfig({ database: { engine: "sqlite" } });
-        const database = await state.writeText("state/aurotrone.sqlite", retained);
+        const database = await state.writeText("state/max.sqlite", retained);
         const configBefore = await fs.readFile(state.configPath);
         const filesBefore = await tree(state.stateDir);
         const platform = vi.spyOn(process, "platform", "get").mockReturnValue("win32");
@@ -124,12 +124,12 @@ describe.skipIf(process.platform === "win32")("database port Doctor contract pre
     { status: "healthy", source: "module.exports = {};" },
     { status: "unavailable", source: 'throw new Error("fixture contract load failed");' },
   ])("handles the $status Doctor contract of an undeclared plugin", async ({ status, source }) => {
-    await withAurotroneTestState(
-      { scenario: "minimal", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+    await withMaxTestState(
+      { scenario: "minimal", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const plugin = "port-fixture";
         const root = `extensions/${plugin}`;
-        await state.writeJson(`${root}/aurotrone.plugin.json`, {
+        await state.writeJson(`${root}/max.plugin.json`, {
           id: plugin,
           configSchema: { type: "object" },
         });
@@ -155,9 +155,9 @@ describe.skipIf(process.platform === "win32")("database port Doctor contract pre
           return;
         }
 
-        openAurotroneStateDatabase({ env: state.env });
-        await closeAurotroneStateDatabaseAsync();
-        const database = state.statePath("state", "aurotrone.sqlite");
+        openMaxStateDatabase({ env: state.env });
+        await closeMaxStateDatabaseAsync();
+        const database = state.statePath("state", "max.sqlite");
         const before = await fs.readFile(database);
         const configBefore = await fs.readFile(state.configPath);
         const port = runPort({ family: "state", to: "postgres" });

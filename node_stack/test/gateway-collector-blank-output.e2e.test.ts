@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import type { GatewayClient } from "../src/gateway/client.js";
 import {
@@ -25,7 +25,7 @@ import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
 } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 import { createTempDirTracker } from "./helpers/temp-dir.js";
@@ -78,7 +78,7 @@ it.skipIf(process.platform === "win32").for([
   "after four collected helpers, the parent $name",
   { timeout: 180_000 },
   async ({ stop, blanks, recovery }, { signal, onTestFailed }) => {
-    const timeline = path.join(tempDirs.make("aurotrone-collector-timeline-"), "timeline.jsonl");
+    const timeline = path.join(tempDirs.make("max-collector-timeline-"), "timeline.jsonl");
     const rootKey = `agent:main:dashboard:collector-${stop}-${blanks}`;
     const failed = createDeferred<never>();
     void failed.promise.catch(() => {});
@@ -176,7 +176,7 @@ it.skipIf(process.platform === "win32").for([
     const base = restartResumeConfig(
       buildMockOpenAiResponsesProvider(`http://127.0.0.1:${reservation.claim.port}/v1`),
     );
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: `collector-${stop}-${blanks}`,
       signal,
       config: {
@@ -186,8 +186,8 @@ it.skipIf(process.platform === "win32").for([
       },
       env: {
         ...restartEnv,
-        AUROTRONE_NO_RESPAWN: "1",
-        AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: timeline,
+        MAX_NO_RESPAWN: "1",
+        MAX_DIAGNOSTICS_TIMELINE_PATH: timeline,
       },
     });
     let client: GatewayClient | undefined;

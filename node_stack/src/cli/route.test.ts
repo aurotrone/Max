@@ -84,13 +84,13 @@ describe("tryRouteCli", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     originalEnv = captureEnv([
-      "AUROTRONE_DISABLE_ROUTE_FIRST",
-      "AUROTRONE_HIDE_BANNER",
-      "AUROTRONE_LOG_LEVEL",
+      "MAX_DISABLE_ROUTE_FIRST",
+      "MAX_HIDE_BANNER",
+      "MAX_LOG_LEVEL",
     ]);
-    delete process.env.AUROTRONE_DISABLE_ROUTE_FIRST;
-    delete process.env.AUROTRONE_HIDE_BANNER;
-    delete process.env.AUROTRONE_LOG_LEVEL;
+    delete process.env.MAX_DISABLE_ROUTE_FIRST;
+    delete process.env.MAX_HIDE_BANNER;
+    delete process.env.MAX_LOG_LEVEL;
     originalForceStderr = loggingState.forceConsoleToStderr;
     loggingState.forceConsoleToStderr = false;
   });
@@ -220,7 +220,7 @@ describe("tryRouteCli", () => {
   ])(
     "forwards parsed arguments for %s",
     async (command, expected, singleArgument, handler = runRouteMock) => {
-      await expect(tryRouteCli(["node", "aurotrone", ...command.split(" ")])).resolves.toBe(true);
+      await expect(tryRouteCli(["node", "max", ...command.split(" ")])).resolves.toBe(true);
 
       expect(handler).toHaveBeenCalledExactlyOnceWith(
         ...(singleArgument ? [expected] : [expected, defaultRuntime]),
@@ -231,7 +231,7 @@ describe("tryRouteCli", () => {
 
   it("routes local runtime intent without config or plugin startup", async () => {
     await expect(
-      tryRouteCli(["node", "aurotrone", "gateway", "status", "--runtime-intent-only", "--json"]),
+      tryRouteCli(["node", "max", "gateway", "status", "--runtime-intent-only", "--json"]),
     ).resolves.toBe(true);
     expect(daemonStatusMock).toHaveBeenCalledWith(
       expect.objectContaining({ runtimeIntentOnly: true, json: true }),
@@ -273,11 +273,11 @@ describe("tryRouteCli", () => {
       (command) => `${command} --wat`,
     ),
   ])("defers malformed routed argv %s without observing startup", async (command) => {
-    await expect(tryRouteCli(["node", "aurotrone", ...command.split(" ")])).resolves.toBe(false);
+    await expect(tryRouteCli(["node", "max", ...command.split(" ")])).resolves.toBe(false);
     expectNoBootstrap();
     expect(ensureCliExecutionBootstrap).not.toHaveBeenCalled();
     expect(applyCliExecutionStartupPresentation).not.toHaveBeenCalled();
-    expect(process.env.AUROTRONE_LOG_LEVEL).toBeUndefined();
+    expect(process.env.MAX_LOG_LEVEL).toBeUndefined();
     expect(emitCliBannerMock).not.toHaveBeenCalled();
     expect(runRouteMock).not.toHaveBeenCalled();
     expect(loggingState.forceConsoleToStderr).toBe(false);
@@ -297,7 +297,7 @@ describe("tryRouteCli", () => {
       });
 
       await expect(
-        tryRouteCli(["node", "aurotrone", ...command.split(" ")], { machineOutput }),
+        tryRouteCli(["node", "max", ...command.split(" ")], { machineOutput }),
       ).resolves.toBe(true);
       expect(ensureConfigReadyMock).not.toHaveBeenCalled();
       expect(runRouteMock).toHaveBeenCalledOnce();
@@ -310,11 +310,11 @@ describe("tryRouteCli", () => {
 
   it("uses the last valid routed log level option", async () => {
     await expect(
-      tryRouteCli(["node", "aurotrone", "--log-level", "debug", "status", "--log-level=trace"]),
+      tryRouteCli(["node", "max", "--log-level", "debug", "status", "--log-level=trace"]),
     ).resolves.toBe(true);
 
     expect(ensureConfigReadyMock).not.toHaveBeenCalled();
     expect(runRouteMock).toHaveBeenCalledTimes(1);
-    expect(process.env.AUROTRONE_LOG_LEVEL).toBe("trace");
+    expect(process.env.MAX_LOG_LEVEL).toBe("trace");
   });
 });

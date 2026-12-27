@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { raftPlugin } from "./channel.js";
 
 const detectBinaryMock = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/setup-tools", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/setup-tools")>()),
+vi.mock("max/plugin-sdk/setup-tools", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/setup-tools")>()),
   detectBinary: detectBinaryMock,
 }));
 
@@ -37,7 +37,7 @@ describe("Raft channel plugin", () => {
             profile: "test-profile",
           },
         },
-      } as AurotroneConfig;
+      } as MaxConfig;
       const account = raftPlugin.config.resolveAccount(cfg, "default");
 
       const result = await raftPlugin.status!.probeAccount!({

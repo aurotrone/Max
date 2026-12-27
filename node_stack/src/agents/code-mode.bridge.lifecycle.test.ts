@@ -1,5 +1,5 @@
 import { getEventListeners } from "node:events";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { attachInternalToolExecutionPreparer } from "../../packages/agent-core/src/internal-hooks.js";
 import { runWithAgentToolExecutionContext } from "../../packages/agent-core/src/tool-execution-context.js";
@@ -8,7 +8,7 @@ import { clearRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { resolveDefaultSessionStorePath } from "../config/sessions/paths.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { recordDiagnosticToolExecutionDeadline } from "../infra/diagnostic-tool-execution-liveness.js";
-import type { AurotronePluginToolContext } from "../plugins/types.js";
+import type { MaxPluginToolContext } from "../plugins/types.js";
 import * as childAdapter from "../process/supervisor/adapters/child.js";
 import * as processSupervisor from "../process/supervisor/index.js";
 import { createProcessSupervisor } from "../process/supervisor/supervisor.js";
@@ -74,8 +74,8 @@ function createHarness(params: Parameters<typeof subscribeHarness>[0]) {
       harness.executeTool({
         tool: target,
         toolName: target.name,
-        toolId: `aurotrone:${overrides.sourceName ?? "core"}:${target.name}`,
-        source: "aurotrone",
+        toolId: `max:${overrides.sourceName ?? "core"}:${target.name}`,
+        source: "max",
         toolCallId,
         input: {},
         acceptResultBeforeProjection: async (result) => result,
@@ -508,7 +508,7 @@ describe("Code Mode subscribed bridge lifecycle", () => {
     async (parent) => {
       await import("./session-placement-admission.js");
       const { createAutoReviewTool } = await loadBundledPluginFacade<{
-        createAutoReviewTool: (context: AurotronePluginToolContext<2>) => AnyAgentTool | null;
+        createAutoReviewTool: (context: MaxPluginToolContext<2>) => AnyAgentTool | null;
       }>({ pluginId: "autoreview", artifactBasename: "api.js" });
       vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
       vi.setSystemTime(10);
@@ -528,7 +528,7 @@ describe("Code Mode subscribed bridge lifecycle", () => {
           assertInvocationCurrent() {},
           assertCompleteResult() {},
           modelExecution: {
-            cliEntryPath: "/fixture/aurotrone.mjs",
+            cliEntryPath: "/fixture/max.mjs",
             async run() {
               throw new Error("The stalled helper must not start a reviewer");
             },

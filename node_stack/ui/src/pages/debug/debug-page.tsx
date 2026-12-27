@@ -549,7 +549,7 @@ export function DebugPage() {
   }
 
   return (
-    <aurotrone-debug-page
+    <max-debug-page
       ref={(element) => {
         host = element;
       }}
@@ -558,6 +558,6 @@ export function DebugPage() {
       <SettingsWorkspace>
         <DebugPageView />
       </SettingsWorkspace>
-    </aurotrone-debug-page>
+    </max-debug-page>
   );
 }

@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import type { SessionSqliteMigrationMoveKind } from "../infra/session-sqlite-migration-manifest.js";
-import { closeAurotroneAgentDatabasesForTest as closeDatabases } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest as closeDatabases } from "../state/max-agent-db.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { restoreSessionSqliteMigrationRun as restoreRun } from "./doctor-session-sqlite-restore.js";
 import {

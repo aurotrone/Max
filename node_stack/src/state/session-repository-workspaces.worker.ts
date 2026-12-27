@@ -2,9 +2,9 @@ import { requestSessionEntryCurrentAdmission } from "../config/sessions/session-
 import type { SessionEntryCurrentSource } from "../config/sessions/session-entry-current.types.js";
 import { deferSqliteWorkerCommitReceipt } from "../infra/sqlite-worker-operation-admission.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-} from "./aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+} from "./max-state-db.js";
 import {
   acceptSessionRepositoryWorkspaceCheckpointInDatabase,
   bindSessionRepositoryWorkspaceBaseInDatabase,
@@ -77,9 +77,9 @@ export const repositoryWorkspaceOperations = {
 } satisfies WorkerOperationHandlers;
 
 function mutate(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   operationLabel: string,
-  operation: (db: AurotroneStateDatabase["db"]) => RepositoryWorkspaceMutationResult,
+  operation: (db: MaxStateDatabase["db"]) => RepositoryWorkspaceMutationResult,
   sessionEntryCurrentSource?: SessionEntryCurrentSource,
 ): RepositoryWorkspaceMutationResult {
   const admit = (stage: "transaction" | "commit", facts: unknown) =>
@@ -88,7 +88,7 @@ function mutate(
       { stage, facts },
       { lookup: "logical" },
     );
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       admit("transaction", undefined);
       const { result, receipt } = repositoryWorkspacePublication.capture(db, () => operation(db));

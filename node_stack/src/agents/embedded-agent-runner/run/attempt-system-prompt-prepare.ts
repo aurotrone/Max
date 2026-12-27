@@ -24,7 +24,7 @@ import {
   buildBootstrapTruncationReportMeta,
 } from "../../bootstrap-budget.js";
 import { buildCodeModeCatalogPrompt, hasCallableCodeModeShell } from "../../code-mode.js";
-import { resolveAurotroneReferencePaths } from "../../docs-path.js";
+import { resolveMaxReferencePaths } from "../../docs-path.js";
 import {
   buildCurrentTurnInstructions,
   splitExtraSystemPrompt,
@@ -100,7 +100,7 @@ export async function prepareEmbeddedAttemptSystemPrompt(params: {
     recordPrepWait?: EmbeddedAttemptSetup["recordPrepWait"];
     getProviderRuntimeHandle: () => import("../../../plugins/provider-hook-runtime.js").ProviderRuntimePluginHandle;
   };
-  referencePaths?: Awaited<ReturnType<typeof resolveAurotroneReferencePaths>>;
+  referencePaths?: Awaited<ReturnType<typeof resolveMaxReferencePaths>>;
   remoteWorkspace?: boolean;
   workerPlacement?: boolean;
   toolSchemaDirectoryPrompt?: () => string | undefined;
@@ -266,7 +266,7 @@ export async function prepareEmbeddedAttemptSystemPrompt(params: {
         blind: attempt.blindPrompt,
       }),
       params.referencePaths ??
-        resolveAurotroneReferencePaths({
+        resolveMaxReferencePaths({
           sandbox: params.setup.sandbox,
           workspaceDir: params.setup.effectiveWorkspace,
           argv1: process.argv[1],

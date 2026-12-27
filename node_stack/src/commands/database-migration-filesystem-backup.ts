@@ -1,6 +1,6 @@
 import path from "node:path";
 import { z } from "zod";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveUserPath } from "../infra/home-dir.js";
 import {
   parseUpdateStateInspectionWorker,
@@ -10,7 +10,7 @@ import {
 export async function createDatabaseMigrationFilesystemBackup(params: {
   output: string;
   stateDir: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   signal: AbortSignal;
 }): Promise<void> {

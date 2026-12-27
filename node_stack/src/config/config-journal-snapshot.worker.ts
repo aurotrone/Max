@@ -1,4 +1,4 @@
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import { upsertConfigSnapshotAuditRecordInDatabase } from "./config-journal-snapshot.kernel.js";
 import {
@@ -17,7 +17,7 @@ export const configSnapshotOperations = {
     },
     { open, stateOptions },
   ) =>
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) =>
         patchConfigHealthEntryInDatabase(
           db,
@@ -33,7 +33,7 @@ export const configSnapshotOperations = {
     input: Parameters<typeof upsertConfigSnapshotAuditRecordInDatabase>[1],
     { open, stateOptions },
   ) =>
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => upsertConfigSnapshotAuditRecordInDatabase(db, input),
       { ...stateOptions(), database: open() },
     ),

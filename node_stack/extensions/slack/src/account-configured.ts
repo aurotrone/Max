@@ -1,6 +1,6 @@
-import { hasConfiguredAccountValue } from "aurotrone/plugin-sdk/account-resolution";
-import type { SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { hasConfiguredSecretInput } from "aurotrone/plugin-sdk/secret-input";
+import { hasConfiguredAccountValue } from "max/plugin-sdk/account-resolution";
+import type { SlackAccountConfig } from "max/plugin-sdk/config-contracts";
+import { hasConfiguredSecretInput } from "max/plugin-sdk/secret-input";
 
 type SlackCredentialAccount = {
   identity: "bot" | "user";

@@ -3,8 +3,8 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord, bundledPluginFile } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import { createRequireRecord, bundledPluginFile } from "max/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import {
   runWatch,
@@ -15,7 +15,7 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 
 const VOICE_CALL_README = bundledPluginFile("voice-call", "README.md");
-const VOICE_CALL_MANIFEST = bundledPluginFile("voice-call", "aurotrone.plugin.json");
+const VOICE_CALL_MANIFEST = bundledPluginFile("voice-call", "max.plugin.json");
 const VOICE_CALL_PACKAGE = bundledPluginFile("voice-call", "package.json");
 
 function observe(
@@ -147,7 +147,7 @@ function requireSpawnOptions(spawn: ReturnType<typeof vi.fn>, callIndex: number)
 it.each(["resolve", "reject"] as const)(
   "holds the watch lock through close %s",
   async (outcome) => {
-    await withTestDir({ prefix: "aurotrone-watch-close-" }, async (cwd) => {
+    await withTestDir({ prefix: "max-watch-close-" }, async (cwd) => {
       const closing = createDeferredCore();
       const child = createKillableChild();
       const spawn = vi.fn(() => child);
@@ -273,17 +273,17 @@ it("starts the runner before loading fs-safe", async () => {
   const loading = createDeferredCore<typeof watch>();
   const loadWatcher = vi.fn(() => loading.promise);
   const runPromise = run({
-    env: { LAUNCH_JOB_LABEL: "ai.aurotrone.gateway" },
+    env: { LAUNCH_JOB_LABEL: "ai.max.gateway" },
     loadWatcher,
   });
   await watchReady();
   expect(spawn).toHaveBeenCalledTimes(1);
   const spawnEnv = requireRecord(requireSpawnOptions(spawn, 0).env, "spawn env");
   expect(spawnEnv).toMatchObject({
-    LAUNCH_JOB_LABEL: "ai.aurotrone.gateway",
-    AUROTRONE_NO_RESPAWN: "1",
+    LAUNCH_JOB_LABEL: "ai.max.gateway",
+    MAX_NO_RESPAWN: "1",
   });
-  expect(spawnEnv.AUROTRONE_TRACE_SYNC_IO).toBeUndefined();
+  expect(spawnEnv.MAX_TRACE_SYNC_IO).toBeUndefined();
   expect(loadWatcher).toHaveBeenCalledTimes(1);
   expect(spawn.mock.invocationCallOrder[0]).toBeLessThan(
     expectDefined(loadWatcher.mock.invocationCallOrder[0], "loader call"),
@@ -349,7 +349,7 @@ it("repairs a failed Gateway with Doctor and restarts", async () => {
 it("honors disabled auto Doctor", async () => {
   const { child, spawn, watcher, run } = createWatchHarness();
   const runPromise = run({
-    env: { AUROTRONE_GATEWAY_WATCH_AUTO_DOCTOR: "0" },
+    env: { MAX_GATEWAY_WATCH_AUTO_DOCTOR: "0" },
   });
   await watchReady();
   child.emit("exit", 1, null);
@@ -451,7 +451,7 @@ it("waits for the build when a deferred child exits", async () => {
 
 it.for([0, 9_000])("replaces the prior lock holder after its %dms drain", async (drainMs) => {
   const { child, spawn, watcher, fakeProcess, run } = createWatchHarness();
-  await withTestDir({ prefix: "aurotrone-watch-node-lock-" }, async (cwd) => {
+  await withTestDir({ prefix: "max-watch-node-lock-" }, async (cwd) => {
     const lockPath = resolveTestWatchLockPath(cwd, ["gateway", "--force"]);
     fs.mkdirSync(path.dirname(lockPath), { recursive: true });
     fs.writeFileSync(

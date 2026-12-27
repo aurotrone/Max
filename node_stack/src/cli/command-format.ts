@@ -1,6 +1,6 @@
 import { normalizeProfileName } from "./profile-utils.js";
 
-const CLI_PREFIX_RE = /^(?:(?:pnpm|npm|bunx|npx)\s+)?aurotrone(?=\s|$)/;
+const CLI_PREFIX_RE = /^(?:(?:pnpm|npm|bunx|npx)\s+)?max(?=\s|$)/;
 const CONTAINER_FLAG_RE = /(?:^|\s)--container(?:\s|=|$)/;
 const PROFILE_FLAG_RE = /(?:^|\s)--profile(?:\s|=|$)/;
 const DEV_FLAG_RE = /(?:^|\s)--dev(?:\s|$)/;
@@ -11,9 +11,9 @@ export function formatCliCommand(
   command: string,
   env: Record<string, string | undefined> = process.env,
 ): string {
-  const rawContainer = env.AUROTRONE_CONTAINER_HINT?.trim();
+  const rawContainer = env.MAX_CONTAINER_HINT?.trim();
   const container = rawContainer && CONTAINER_HINT_RE.test(rawContainer) ? rawContainer : undefined;
-  const profile = normalizeProfileName(env.AUROTRONE_PROFILE);
+  const profile = normalizeProfileName(env.MAX_PROFILE);
   if (!container && !profile) {
     return command;
   }

@@ -310,9 +310,9 @@ export function registerControlUiDeviceTokenSuite(): void {
     ws2.close();
     await server.close();
     if (prevToken === undefined) {
-      delete process.env.AUROTRONE_GATEWAY_TOKEN;
+      delete process.env.MAX_GATEWAY_TOKEN;
     } else {
-      process.env.AUROTRONE_GATEWAY_TOKEN = prevToken;
+      process.env.MAX_GATEWAY_TOKEN = prevToken;
     }
   });
 }

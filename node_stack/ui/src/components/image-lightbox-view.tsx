@@ -78,7 +78,7 @@ export function LightboxChrome(props: {
       <Show
         when={props.isVideo}
         fallback={
-          <aurotrone-modal-actions class="lightbox-footer">
+          <max-modal-actions class="lightbox-footer">
             <LightboxImageDownload
               focusableRef={props.focusableRef}
               onDownload={props.onDownloadImage}
@@ -95,7 +95,7 @@ export function LightboxChrome(props: {
                 <Icon name="externalLink" />
               </a>
             </Show>
-          </aurotrone-modal-actions>
+          </max-modal-actions>
         }
       >
         {}
@@ -137,7 +137,7 @@ export function LightboxImage(
 
 function LightboxVideoOriginal(props: { focusableRef: FocusableRef; url: string }) {
   return (
-    <aurotrone-modal-actions class="lightbox-footer">
+    <max-modal-actions class="lightbox-footer">
       <a
         ref={props.focusableRef()}
         class="action open-original"
@@ -153,7 +153,7 @@ function LightboxVideoOriginal(props: { focusableRef: FocusableRef; url: string 
           <Icon name="externalLink" />
         </span>
       </a>
-    </aurotrone-modal-actions>
+    </max-modal-actions>
   );
 }
 

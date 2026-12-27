@@ -13,7 +13,7 @@ import { isManagedReleaseLauncher, writeLauncher, TRIAL_BUDGET_MS } from "./laun
 import type { Trial } from "./store.js";
 
 async function switchLink(target: string, prefix: string) {
-  const slot = path.join(prefix, "aurotrone");
+  const slot = path.join(prefix, "max");
   await fs.rm(slot, { force: true });
   await fs.symlink(path.resolve(prefix, target), slot, "junction");
 }
@@ -36,20 +36,20 @@ async function fixture(
   oldSource = "console.log('OLD'); ready();",
   stop = "process.exit(23)",
 ) {
-  const state = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-launcher-"));
+  const state = await fs.mkdtemp(path.join(os.tmpdir(), "max-launcher-"));
   cleanups.push(() => fs.rm(state, { recursive: true, force: true }));
   const prefix = path.join(state, "git-install");
   const common = `
-    if (process.env.AUROTRONE_RELEASE_LAUNCHER_FORWARDED !== '1') throw new Error('release forwarding loop guard missing');
-    process.on('message', message => { if (message.type === 'aurotrone.stop') { console.log('STOP'); ${stop}; } });
-    const ready = () => process.send({type:'aurotrone.ready',buildId:'new-build'});
-    process.on('message', message => { if (message.type === 'aurotrone.trial') console.log('READY ' + JSON.stringify(message.trial)); });
+    if (process.env.MAX_RELEASE_LAUNCHER_FORWARDED !== '1') throw new Error('release forwarding loop guard missing');
+    process.on('message', message => { if (message.type === 'max.stop') { console.log('STOP'); ${stop}; } });
+    const ready = () => process.send({type:'max.ready',buildId:'new-build'});
+    process.on('message', message => { if (message.type === 'max.trial') console.log('READY ' + JSON.stringify(message.trial)); });
   `;
   for (const [id, source] of [
     ["old", oldSource],
     ["new", newSource],
   ]) {
-    const root = path.join(prefix, "releases", id!, "aurotrone");
+    const root = path.join(prefix, "releases", id!, "max");
     await fs.mkdir(path.join(root, "dist"), { recursive: true });
     await fs.writeFile(
       path.join(root, "package.json"),
@@ -58,10 +58,10 @@ async function fixture(
     await fs.writeFile(path.join(root, "dist", "index.js"), common + source);
     await fs.writeFile(
       path.join(root, "dist", "entry.js"),
-      "if (process.env.AUROTRONE_RELEASE_LAUNCHER_FORWARDED !== '1') throw new Error('release forwarding loop guard missing'); console.log('ENTRY ' + JSON.stringify(process.argv.slice(2)))",
+      "if (process.env.MAX_RELEASE_LAUNCHER_FORWARDED !== '1') throw new Error('release forwarding loop guard missing'); console.log('ENTRY ' + JSON.stringify(process.argv.slice(2)))",
     );
   }
-  await switchLink("releases/old/aurotrone", prefix);
+  await switchLink("releases/old/max", prefix);
   const launcher = await writeLauncher(prefix);
   const clock = path.join(state, "clock.mjs");
   await fs.writeFile(
@@ -75,7 +75,7 @@ async function fixture(
       childProcess.fork = (...args) => {
         child = fork(...args);
         child.on("message", message => {
-          if (message.type === "aurotrone.trial") {
+          if (message.type === "max.trial") {
             setImmediate(() => console.log("MIGRATION SETTLED"));
           }
         });
@@ -180,8 +180,8 @@ async function pending(prefix: string) {
     createdAt: 0,
     attempts: 0,
     runId: "test-run",
-    target: "releases/new/aurotrone",
-    previous: "releases/old/aurotrone",
+    target: "releases/new/max",
+    previous: "releases/old/max",
     version: "2.0.0",
     buildId: "new-build",
   };
@@ -201,11 +201,11 @@ async function writeManifest(
 describe("resident update launcher", () => {
   it("runs a selected CLI entry that is already awaiting the launcher", async () => {
     const { prefix, launcher } = await fixture("ready();");
-    const entry = path.join(prefix, "releases", "old", "aurotrone", "dist", "entry.js");
+    const entry = path.join(prefix, "releases", "old", "max", "dist", "entry.js");
     await fs.writeFile(
       entry,
       `
-        if (process.env.AUROTRONE_RELEASE_LAUNCHER_FORWARDED !== '1') {
+        if (process.env.MAX_RELEASE_LAUNCHER_FORWARDED !== '1') {
           await import(${JSON.stringify(pathToFileURL(launcher).href)});
         } else {
           console.log(JSON.stringify(process.argv.slice(2)));
@@ -216,7 +216,7 @@ describe("resident update launcher", () => {
       entry,
       ["update", "status"],
       undefined,
-      { AUROTRONE_RELEASE_LAUNCHER_FORWARDED: "" },
+      { MAX_RELEASE_LAUNCHER_FORWARDED: "" },
       resolveTestNodeExecPath(),
     );
     expect(await once(run.child, "close"), run.stderr()).toEqual([0, null]);
@@ -242,8 +242,8 @@ describe("resident update launcher", () => {
       attempts: 1,
       outcome: { status: "succeeded", buildId: "new-build" },
     });
-    expect(await fs.realpath(path.join(prefix, "aurotrone"))).toBe(
-      path.join(prefix, "releases/new/aurotrone"),
+    expect(await fs.realpath(path.join(prefix, "max"))).toBe(
+      path.join(prefix, "releases/new/max"),
     );
   });
 
@@ -288,8 +288,8 @@ describe("resident update launcher", () => {
     expect(await fs.readFile(database, "utf8")).toBe("old state");
     await expect(fs.stat(database + "-wal")).rejects.toMatchObject({ code: "ENOENT" });
     await expect(fs.stat(added)).rejects.toMatchObject({ code: "ENOENT" });
-    expect(await fs.realpath(path.join(prefix, "aurotrone"))).toBe(
-      path.join(prefix, "releases/old/aurotrone"),
+    expect(await fs.realpath(path.join(prefix, "max"))).toBe(
+      path.join(prefix, "releases/old/max"),
     );
     expect(await readTrial(prefix)).toMatchObject({
       phase: "rolled-back",
@@ -306,7 +306,7 @@ describe("resident update launcher", () => {
 
   it("restores only the target manifest, including external files, without consuming global add receipts", async () => {
     const { state, prefix, launcher } = await fixture("process.exit(78);");
-    const external = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-external-restore-"));
+    const external = await fs.mkdtemp(path.join(os.tmpdir(), "max-external-restore-"));
     cleanups.push(() => fs.rm(external, { recursive: true, force: true }));
     const database = path.join(state, "state.sqlite");
     const outside = path.join(external, "store.sqlite");
@@ -434,7 +434,7 @@ describe("resident update launcher", () => {
 
   it("restarts a serving release exiting 78 after 1, 2 and 5 seconds", async () => {
     const { prefix, launcher, clock } = await fixture("console.log('START'); process.exit(78);");
-    await switchLink("releases/new/aurotrone", prefix);
+    await switchLink("releases/new/max", prefix);
     const run = start(launcher, undefined, clock);
     let starts = 1;
     for (const delay of [1000, 2000, 5000]) {
@@ -468,8 +468,8 @@ describe("resident update launcher", () => {
         stderrTail: expect.not.stringContaining("admission.live-owner"),
       },
     });
-    expect(await fs.realpath(path.join(prefix, "aurotrone"))).toBe(
-      path.join(prefix, "releases/old/aurotrone"),
+    expect(await fs.realpath(path.join(prefix, "max"))).toBe(
+      path.join(prefix, "releases/old/max"),
     );
     run.child.kill("SIGTERM");
     await run.exited;
@@ -482,7 +482,7 @@ describe("resident update launcher", () => {
       if (!fs.existsSync(count)) { fs.writeFileSync(count, 'once'); process.exit(0); }
       console.log('SECOND');
     `);
-    await switchLink("releases/new/aurotrone", prefix);
+    await switchLink("releases/new/max", prefix);
     const run = start(launcher);
     await output(run.child, "SECOND", run.stdout);
     run.child.kill("SIGTERM");
@@ -499,7 +499,7 @@ describe("resident update launcher", () => {
         import fs from 'node:fs';
         console.log('OLD');
         process.stdin.once('data', () => {
-          const file = new URL('../../../../aurotrone-launcher.mjs', import.meta.url);
+          const file = new URL('../../../../max-launcher.mjs', import.meta.url);
           fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('\\n', "\\nconsole.log('RELOADED ' + process.pid); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);\\n"));
           process.exit(1); // 1 s crash backoff before the reload: counted only if the exit age survives execve.
         });
@@ -576,7 +576,7 @@ describe("resident update launcher", () => {
   it("names the stopped candidate's open phase and readiness in the deadline rollback", async () => {
     const { prefix, launcher, clock } = await fixture(
       `
-      process.send({ type: 'aurotrone.trial', phase: 'trial' });
+      process.send({ type: 'max.trial', phase: 'trial' });
       console.log('MIGRATED');
     `,
       undefined,
@@ -601,7 +601,7 @@ describe("resident update launcher", () => {
 
   it("restores the old release ten minutes after migration settles, not twenty", async () => {
     const { prefix, launcher, clock } = await fixture(`
-      process.send({ type: 'aurotrone.trial', phase: 'trial' });
+      process.send({ type: 'max.trial', phase: 'trial' });
       console.log('MIGRATED');
     `);
     await pending(prefix);
@@ -623,7 +623,7 @@ describe("resident update launcher", () => {
     const { prefix, launcher, clock } = await fixture(`
       process.on('message', message => {
         if (message.type === 'fixture.ready') {
-          process.send({ type: 'aurotrone.trial', phase: 'trial' });
+          process.send({ type: 'max.trial', phase: 'trial' });
           ready();
         }
       });
@@ -662,16 +662,16 @@ describe("resident update launcher", () => {
       const { state, prefix, launcher } = await fixture("ready();");
       const trial = {
         ...(await pending(prefix)),
-        config: path.join(state, ".aurotrone", "aurotrone.json"),
+        config: path.join(state, ".max", "max.json"),
       };
       await writeTrial(trial, prefix);
       const args =
         selector === "profile" ? ["--profile", "other", "gateway", "run"] : ["gateway", "run"];
       const run = start(launcher, args, undefined, {
-        AUROTRONE_HOME: selector === "home" ? path.join(state, "other") : state,
-        AUROTRONE_PROFILE: "default",
-        AUROTRONE_STATE_DIR: "",
-        AUROTRONE_CONFIG_PATH: "",
+        MAX_HOME: selector === "home" ? path.join(state, "other") : state,
+        MAX_PROFILE: "default",
+        MAX_STATE_DIR: "",
+        MAX_CONFIG_PATH: "",
       });
       await output(run.child, "READY", run.stdout);
       expect(run.stdout()).toContain("READY null");
@@ -683,7 +683,7 @@ describe("resident update launcher", () => {
   it("does not count attempts, commit, or roll back when another Gateway uses the trial slot", async () => {
     const { state, prefix, launcher, clock } = await fixture(`
       process.on("message", message => {
-        if (message.type === "aurotrone.trial") {
+        if (message.type === "max.trial") {
           console.error("other Gateway stderr");
           process.exit(78);
         }
@@ -700,22 +700,22 @@ describe("resident update launcher", () => {
     await writeTrial(trial, prefix);
     await switchLink(trial.target, prefix);
     const run = start(launcher, undefined, clock, {
-      AUROTRONE_STATE_DIR: path.join(state, "other"),
-      AUROTRONE_CONFIG_PATH: "",
+      MAX_STATE_DIR: path.join(state, "other"),
+      MAX_CONFIG_PATH: "",
     });
     await output(run.child, "READY", run.stdout);
     expect(run.stdout()).toContain("READY null");
     await output(run.child, "TIMER 1000", run.stdout);
     await expect.poll(run.stderr).toContain("other Gateway stderr");
     expect(await readTrial(prefix)).toEqual(trial);
-    expect(await fs.realpath(path.join(prefix, "aurotrone"))).toBe(path.join(prefix, trial.target));
+    expect(await fs.realpath(path.join(prefix, "max"))).toBe(path.join(prefix, trial.target));
   });
 
   it.each([
     ["the matching config path", "other", "~/owner.json", ""],
     ["this install's state directory through an alias", "alias", "", ""],
     ["default selection only", "", "", ""],
-    ["a state directory whose dotenv selects the config", "other", "", "AUROTRONE_CONFIG_PATH="],
+    ["a state directory whose dotenv selects the config", "other", "", "MAX_CONFIG_PATH="],
   ])(
     "commits a trial for a Gateway selected by %s",
     async (_name, stateDir, configPath, dotenv) => {
@@ -729,10 +729,10 @@ describe("resident update launcher", () => {
       }
       const run = start(launcher, undefined, undefined, {
         HOME: state,
-        AUROTRONE_HOME: "",
-        AUROTRONE_PROFILE: "",
-        AUROTRONE_STATE_DIR: stateDir && path.join(state, stateDir),
-        AUROTRONE_CONFIG_PATH: configPath,
+        MAX_HOME: "",
+        MAX_PROFILE: "",
+        MAX_STATE_DIR: stateDir && path.join(state, stateDir),
+        MAX_CONFIG_PATH: configPath,
       });
       await output(run.child, "READY", run.stdout);
       expect(await readTrial(prefix)).toMatchObject({
@@ -747,19 +747,19 @@ describe("resident update launcher", () => {
     const { state, prefix, launcher } = await fixture("ready();");
     const trial = {
       ...(await pending(prefix)),
-      config: path.join(state, "primary", "aurotrone.json"),
+      config: path.join(state, "primary", "max.json"),
     };
     await writeTrial(trial, prefix);
     for (const profile of ["rescue", "primary"]) {
       const dir = path.join(state, profile);
-      const config = path.join(dir, "aurotrone.json");
+      const config = path.join(dir, "max.json");
       await fs.mkdir(dir);
       await fs.writeFile(config, JSON.stringify({ $include: "settings.json" }));
       await fs.writeFile(path.join(dir, "settings.json"), '{"gateway":{"mode":"local"}}');
       const run = start(launcher, undefined, undefined, {
-        AUROTRONE_HOME: state,
-        AUROTRONE_STATE_DIR: dir,
-        AUROTRONE_CONFIG_PATH: config,
+        MAX_HOME: state,
+        MAX_STATE_DIR: dir,
+        MAX_CONFIG_PATH: config,
       });
       await output(run.child, "READY", run.stdout);
       run.child.kill();
@@ -776,28 +776,28 @@ describe("resident update launcher", () => {
     const { prefix, launcher } = await fixture("ready();");
     await pending(prefix);
     await fs.rename(
-      path.join(prefix, "aurotrone"),
-      path.join(prefix, ".aurotrone.release-link-interrupted"),
+      path.join(prefix, "max"),
+      path.join(prefix, ".max.release-link-interrupted"),
     );
     const run = start(launcher, ["gateway", "status"]);
     expect((await run.exited)[0]).toBe(0);
     expect(run.stdout()).toContain('ENTRY ["gateway","status"]');
     expect(await readTrial(prefix)).toMatchObject({ phase: "pending", attempts: 0 });
-    expect(await fs.realpath(path.join(prefix, "aurotrone"))).toBe(
-      path.join(prefix, "releases/old/aurotrone"),
+    expect(await fs.realpath(path.join(prefix, "max"))).toBe(
+      path.join(prefix, "releases/old/max"),
     );
   });
 });
 
 it("recognizes any release's unedited launcher and keeps an edited one custom", async () => {
   const { prefix, launcher } = await fixture("ready();");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.dirname(prefix) };
-  const digestLine = /^\/\/ Aurotrone launcher digest: .*\n/m;
+  const env = { ...process.env, MAX_STATE_DIR: path.dirname(prefix) };
+  const digestLine = /^\/\/ Max launcher digest: .*\n/m;
   const unsigned = (await fs.readFile(launcher, "utf8")).replace(digestLine, "");
   const sign = (body: string) =>
     body.replace(
       "\n",
-      `\n// Aurotrone launcher digest: ${createHash("sha256").update(body).digest("hex")}\n`,
+      `\n// Max launcher digest: ${createHash("sha256").update(body).digest("hex")}\n`,
     );
   // Another release's launcher, unknown to this build.
   await fs.writeFile(launcher, sign(`${unsigned}// another release\n`));
@@ -810,16 +810,16 @@ it("recognizes any release's unedited launcher and keeps an edited one custom", 
 it("refreshes old format-4 content once without downgrading a newer launcher", async () => {
   const { prefix, launcher } = await fixture("ready();");
   expect(await writeLauncher(path.relative(process.cwd(), prefix))).toBe(launcher);
-  await fs.writeFile(launcher, "// Aurotrone launcher format: 4\n// old launcher content\n");
+  await fs.writeFile(launcher, "// Max launcher format: 4\n// old launcher content\n");
   await writeLauncher(prefix);
   const refreshed = await fs.readFile(launcher, "utf8");
-  expect(refreshed).toContain("// Aurotrone launcher format: 4\n");
+  expect(refreshed).toContain("// Max launcher format: 4\n");
   expect(refreshed).not.toContain("// old launcher content");
   const installed = await fs.stat(launcher);
   await writeLauncher(prefix);
   expect((await fs.stat(launcher)).ino).toBe(installed.ino);
   for (const format of [5, Number.MAX_SAFE_INTEGER]) {
-    const content = `// Aurotrone launcher format: ${format}\n`;
+    const content = `// Max launcher format: ${format}\n`;
     await fs.writeFile(launcher, content);
     await writeLauncher(prefix);
     await writeGitReleaseLauncher(prefix);

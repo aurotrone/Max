@@ -13,28 +13,28 @@ import { makeModel } from "../agents/embedded-agent-runner/model.test-harness.js
 import { readConfigFileSnapshot } from "../config/config.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { loadSessionEntry, replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import { loadCronJobsStore, resolveCronJobsStorePath, saveCronJobsStore } from "../cron/store.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { spawnTerminalPty } from "../process/terminal-pty.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import type { DB } from "../state/max-state-db.generated.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
   clearUserProfileAuthLink,
   listUserProfileAuthLinks,
   setUserProfileAuthLink,
 } from "../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 
 const anthropicProfile = () => ({ provider: "anthropic", mode: "api_key" }) as const;
 const apiKeyProfile = (key: string) => ({ type: "api_key" as const, provider: "anthropic", key });
 
-function expectConfigReferences(config: AurotroneConfig, renamed: string) {
+function expectConfigReferences(config: MaxConfig, renamed: string) {
   const defaults = config.agents?.defaults;
   expect(config.auth?.order?.anthropic).toEqual([renamed]);
   expect(config.models?.providers).toMatchObject({
@@ -63,11 +63,11 @@ function expectConfigReferences(config: AurotroneConfig, renamed: string) {
 }
 
 async function runDoctor(env: NodeJS.ProcessEnv) {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   const result = spawnSync(
     process.execPath,
-    ["aurotrone.mjs", "doctor", "--fix", "--non-interactive", "--no-workspace-suggestions"],
+    ["max.mjs", "doctor", "--fix", "--non-interactive", "--no-workspace-suggestions"],
     {
       cwd: fileURLToPath(new URL("../../", import.meta.url)),
       env: { ...env, VITEST: undefined },
@@ -80,14 +80,14 @@ async function runDoctor(env: NodeJS.ProcessEnv) {
 }
 
 async function runInteractiveDoctor(env: NodeJS.ProcessEnv, expectImport: boolean) {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   const ptyEnv = Object.fromEntries(
     Object.entries({
       ...env,
       NODE_ENV: undefined,
       VITEST: undefined,
-      AUROTRONE_NO_RESPAWN: "1",
+      MAX_NO_RESPAWN: "1",
       TERM: "xterm-256color",
       NO_COLOR: "1",
     }).filter((entry): entry is [string, string] => entry[1] !== undefined),
@@ -95,7 +95,7 @@ async function runInteractiveDoctor(env: NodeJS.ProcessEnv, expectImport: boolea
   const deadline = performance.now() + 60_000;
   const child = await spawnTerminalPty({
     file: process.execPath,
-    args: ["aurotrone.mjs", "doctor"],
+    args: ["max.mjs", "doctor"],
     cwd: fileURLToPath(new URL("../../", import.meta.url)),
     cols: 240,
     rows: 40,
@@ -138,7 +138,7 @@ async function runInteractiveDoctor(env: NodeJS.ProcessEnv, expectImport: boolea
         }
         child.write("y");
       } else if (
-        /^(?:Rebuild stale Control UI assets now|Build Control UI assets now|Update Aurotrone from git before running doctor|Migrate generated provider model catalogs into agent SQLite now|Repair model credentials in agent SQLite now|Tighten permissions on .+ to (?:700|600)|Disable \d+ unavailable skills in config|Enable \w+ shell completion for aurotrone|Create .+ at .+)\?$/.test(
+        /^(?:Rebuild stale Control UI assets now|Build Control UI assets now|Update Max from git before running doctor|Migrate generated provider model catalogs into agent SQLite now|Repair model credentials in agent SQLite now|Tighten permissions on .+ to (?:700|600)|Disable \d+ unavailable skills in config|Enable \w+ shell completion for max|Create .+ at .+)\?$/.test(
           question,
         )
       ) {
@@ -163,7 +163,7 @@ async function runInteractiveDoctor(env: NodeJS.ProcessEnv, expectImport: boolea
 }
 
 function readStoredLinks(profileId: string): unknown {
-  const { db } = openAurotroneStateDatabase();
+  const { db } = openMaxStateDatabase();
   const row = executeSqliteQueryTakeFirstSync(
     db,
     getNodeSqliteKysely<Pick<DB, "secret_store_entries">>(db)
@@ -193,18 +193,18 @@ it.each([
 ] as const)(
   "preserves selected accounts with an %s, an older installed plugin, and on repeat",
   async (_name, interactive, occupied, renamed, reference) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
-        prefix: "aurotrone-doctor-auth-consumers-",
+        prefix: "max-doctor-auth-consumers-",
         scenario: "external-service",
         env: {
           DBUS_SESSION_BUS_ADDRESS: undefined,
           DBUS_SYSTEM_BUS_ADDRESS: undefined,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions", import.meta.url)),
+          MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions", import.meta.url)),
         },
       },
       async (state) => {
-        const manifest = await state.writeJson("old-llm-task/aurotrone.plugin.json", {
+        const manifest = await state.writeJson("old-llm-task/max.plugin.json", {
           id: "llm-task",
           doctorContract: { configRepair: true },
           configSchema: {
@@ -234,7 +234,7 @@ it.each([
           }
         `,
         );
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           gateway: {
             mode: "local",
             port: await getFreePort(),
@@ -395,7 +395,7 @@ it.each([
             authProfileOverride: unmapped,
             modelFallback: { ...sessionEntry.modelFallback, prevAuthProfileOverride: unmapped },
           },
-          protected: { ...sessionEntry, agentHarnessId: "aurotrone", modelSelectionLocked: true },
+          protected: { ...sessionEntry, agentHarnessId: "max", modelSelectionLocked: true },
         };
         const sessionScope = (name: string) => ({
           agentId: "main",

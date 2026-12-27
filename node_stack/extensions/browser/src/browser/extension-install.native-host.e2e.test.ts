@@ -2,7 +2,7 @@ import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
+import { listDirectoryTreeStrict } from "max/plugin-sdk/file-access-runtime";
 import { describe, expect, it } from "vitest";
 import { relayTestKey } from "../../chrome-extension/relay-key.test-support.js";
 import {
@@ -27,7 +27,7 @@ const writePrivate = (file: string, content: string, mode = 0o600) =>
 const writeJson = (file: string, value: unknown) =>
   writePrivate(file, `${JSON.stringify(value)}\n`);
 const extensionArgs = (...args: string[]) => [
-  path.resolve("aurotrone.mjs"),
+  path.resolve("max.mjs"),
   "browser",
   "extension",
   ...args,
@@ -46,8 +46,8 @@ async function cliFixture(configText = "{ invalid config") {
         timeout: 20_000,
         env: {
           HOME: value.homeDir,
-          AUROTRONE_STATE_DIR: value.stateDir,
-          AUROTRONE_CONFIG_PATH: config,
+          MAX_STATE_DIR: value.stateDir,
+          MAX_CONFIG_PATH: config,
           BUN_RUNTIME_TRANSPILER_CACHE_PATH: "0",
         },
       }),
@@ -109,8 +109,8 @@ describe.skipIf(process.platform === "win32")("native host registration", () => 
       const manifest = path.join(directory, "manifest.json");
       await writePrivate(launcher, "fixture owned launcher", 0o700);
       await writeJson(manifest, {
-        name: "ai.aurotrone.browser_bootstrap",
-        description: "Aurotrone browser extension bootstrap",
+        name: "ai.max.browser_bootstrap",
+        description: "Max browser extension bootstrap",
         path: launcher,
         type: "stdio",
         allowed_origins: [origin],
@@ -157,12 +157,12 @@ describe.skipIf(process.platform === "win32")("native host registration", () => 
     const child = value.invoke(extensionArgs(...args));
     expect(child.status).toBe(1);
     const stderr = child.stderr.toString("utf8");
-    expect(stderr).toContain("[aurotrone] The CLI command failed.");
+    expect(stderr).toContain("[max] The CLI command failed.");
     expect(stderr).toContain(`Invalid config at ${value.config}:`);
     expect(stderr).toContain(
       "- <root>: JSON5 parse failed: SyntaxError: JSON5: invalid character 'c' at 1:11",
     );
-    expect(stderr).toContain("[aurotrone] For help, run `aurotrone doctor`.");
+    expect(stderr).toContain("[max] For help, run `max doctor`.");
     expect(await fs.readFile(value.config, "utf8")).toBe("{ invalid config");
   });
 
@@ -171,8 +171,8 @@ describe.skipIf(process.platform === "win32")("native host registration", () => 
     async (entryMode) => {
       const value = await fixture();
       const stateDir = path.join(value.root, "custom state's dir");
-      const configPath = path.join(value.root, "custom config's dir", "aurotrone.json");
-      const context = { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_CONFIG_PATH: configPath };
+      const configPath = path.join(value.root, "custom config's dir", "max.json");
+      const context = { MAX_STATE_DIR: stateDir, MAX_CONFIG_PATH: configPath };
       const relayPort = 19_031;
       const token = relayTestKey(4);
       const deps = {
@@ -226,12 +226,12 @@ describe.skipIf(process.platform === "win32")("native host registration", () => 
         install({
           browserProfile: "e2e",
           requireCurrentLaunchContext: true,
-          deps: { ...deps, env: { ...deps.env, AUROTRONE_CONFIG_PATH: undefined } },
+          deps: { ...deps, env: { ...deps.env, MAX_CONFIG_PATH: undefined } },
         }),
-      ).rejects.toThrow("AUROTRONE_CONFIG_PATH");
+      ).rejects.toThrow("MAX_CONFIG_PATH");
       expect(await fs.readFile(registration.manifestPath)).toEqual(savedManifest);
       expect(await fs.readFile(manifest.path)).toEqual(savedLauncher);
-      const gatewayStatePath = path.join(stateDir, "state", "aurotrone.sqlite");
+      const gatewayStatePath = path.join(stateDir, "state", "max.sqlite");
       const configBefore = await fs.readFile(configPath);
       await expect(fs.stat(gatewayStatePath)).rejects.toMatchObject({ code: "ENOENT" });
       const host = spawnSync(

@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 
 const TOOL_REACTION_EMOJIS = new Map([
   ["bash", "🛠️"],
@@ -32,7 +32,7 @@ const TOOL_REACTION_EMOJIS = new Map([
   ["dismiss_task", "🗑️"],
   ["skill_workshop", "🧰"],
   ["skill_library", "🧰"],
-  ["aurotrone", "🦀"],
+  ["max", "🦀"],
   ["gateway", "🔌"],
   ["plugins", "🧩"],
   ["exec", "🛠️"],

@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadAurotronePlugins,
+  loadMaxPlugins,
   makePluginLoaderTempDir,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
@@ -65,7 +65,7 @@ function writeMemoryPlugin(id: string, dir: string, manifestExtra: Record<string
       },
     };`,
   });
-  const manifestPath = path.join(dir, "aurotrone.plugin.json");
+  const manifestPath = path.join(dir, "max.plugin.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8")) as Record<string, unknown>;
   fs.writeFileSync(
     manifestPath,
@@ -90,7 +90,7 @@ function loadMemoryPlugins(params: {
   );
   const store = writeMemoryPlugin("memory-store", path.join(root, "store"));
   delete (globalThis as FixtureGlobal)[modesKey];
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: {
       load: { paths: [owner.file, store.file] },
       allow: [owner.id, store.id],
@@ -103,7 +103,7 @@ function loadMemoryPlugins(params: {
       },
     },
   };
-  const registry = loadAurotronePlugins({
+  const registry = loadMaxPlugins({
     cache: false,
     activate: params.activate,
     workspaceDir: root,
@@ -128,8 +128,8 @@ it.each([true, false])(
   "keeps independently activated workspace services out of passive registration (activate: %s)",
   (activate) => {
     const root = makePluginLoaderTempDir();
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = root;
-    delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+    process.env.MAX_BUNDLED_PLUGINS_DIR = root;
+    delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
     const plugin = writePlugin({
       id: "memory-core",
       dir: path.join(root, "memory-core"),
@@ -145,12 +145,12 @@ it.each([true, false])(
         api.registerGatewayMethod("memory.fixture", () => {});
       `,
     });
-    const manifest = path.join(plugin.dir, "aurotrone.plugin.json");
+    const manifest = path.join(plugin.dir, "max.plugin.json");
     fs.writeFileSync(
       manifest,
       JSON.stringify({ ...JSON.parse(fs.readFileSync(manifest, "utf8")), kind: "memory" }),
     );
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       activate,
       workspaceDir: root,

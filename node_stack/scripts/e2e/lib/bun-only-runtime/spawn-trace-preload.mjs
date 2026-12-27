@@ -37,7 +37,7 @@ for (const name of ["spawn", "spawnSync"]) {
     let record;
     let tracePath;
     try {
-      tracePath = process.env.AUROTRONE_BUN_ONLY_SPAWN_TRACE;
+      tracePath = process.env.MAX_BUN_ONLY_SPAWN_TRACE;
       const arrayForm = Array.isArray(args[0]);
       const cmd = arrayForm ? args[0] : args[0]?.cmd;
       const options = arrayForm ? args[1] : args[0];

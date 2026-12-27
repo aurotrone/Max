@@ -1,6 +1,6 @@
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import { DEFAULT_MISSING_TOOL_RESULT_TEXT } from "@aurotrone/llm-core/types";
-import type { Api, Context } from "aurotrone/plugin-sdk/llm";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
+import { DEFAULT_MISSING_TOOL_RESULT_TEXT } from "@max/llm-core/types";
+import type { Api, Context } from "max/plugin-sdk/llm";
 import { expect, it } from "vitest";
 import { transformMessages } from "../../packages/ai/src/transcript-transform.js";
 import { buildAnthropicRequest } from "../../packages/ai/src/transports/anthropic-messages.js";

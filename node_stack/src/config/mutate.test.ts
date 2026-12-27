@@ -2,7 +2,7 @@ import fsNode from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import * as tmpDirOwner from "../infra/tmp-aurotrone-dir.js";
+import * as tmpDirOwner from "../infra/tmp-max-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -46,11 +46,11 @@ import {
   setRuntimeConfigSnapshot,
   setRuntimeConfigSnapshotRefreshHandler,
 } from "./runtime-snapshot.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.js";
 
 type MockValidationIssue = { path: string; message: string };
 type MockValidationResult =
-  | { ok: true; config: AurotroneConfig; warnings: MockValidationIssue[] }
+  | { ok: true; config: MaxConfig; warnings: MockValidationIssue[] }
   | { ok: false; issues: MockValidationIssue[]; warnings: MockValidationIssue[] };
 type ConfigIOReadForWrite = ReturnType<
   typeof import("./io.js").createConfigIO
@@ -79,7 +79,7 @@ const ioMocks = vi.hoisted(() => {
   };
 });
 const validationMocks = vi.hoisted(() => ({
-  validateConfigObjectWithPlugins: vi.fn((config: AurotroneConfig): MockValidationResult => ({
+  validateConfigObjectWithPlugins: vi.fn((config: MaxConfig): MockValidationResult => ({
     ok: true,
     config,
     warnings: [],
@@ -117,18 +117,18 @@ const allowConfigPathWrite = () => {};
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 const enabledPlugin = { plugins: { entries: { demo: { enabled: true } } } };
 const pluginInclude = { plugins: { $include: "./config/plugins.json5" } };
-const tokenConfig = (token: string): AurotroneConfig => ({
+const tokenConfig = (token: string): MaxConfig => ({
   gateway: { auth: { mode: "token", token } },
 });
 const snapshotOf = (
   hash: string,
-  sourceConfig: AurotroneConfig = {},
+  sourceConfig: MaxConfig = {},
   options: Omit<Parameters<typeof createSnapshot>[0], "hash" | "sourceConfig"> = {},
 ) => createSnapshot({ hash, sourceConfig, ...options });
 const agentConfig = (
-  entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {},
+  entries: NonNullable<MaxConfig["agents"]>["entries"] = {},
   ownership?: "explicit",
-): AurotroneConfig => ({ agents: { entries, ...(ownership ? { ownership } : {}) } });
+): MaxConfig => ({ agents: { entries, ...(ownership ? { ownership } : {}) } });
 function agentSnapshot(
   hash: string,
   entries: Parameters<typeof agentConfig>[0] = {},
@@ -147,7 +147,7 @@ function brokenInclude(snapshot: ConfigFileSnapshot, includePath: string, failur
 
 function includeIO(configPath: string, options: Parameters<typeof createActualConfigIO>[0] = {}) {
   return createActualConfigIO({
-    env: { ...process.env, AUROTRONE_CONFIG_PATH: configPath },
+    env: { ...process.env, MAX_CONFIG_PATH: configPath },
     observe: false,
     pluginValidation: "skip",
     ...options,
@@ -172,7 +172,7 @@ async function includeWriteOptions(
 async function replaceInclude(
   snapshot: ConfigFileSnapshot,
   includePath: string,
-  nextConfig: AurotroneConfig = enabledPlugin,
+  nextConfig: MaxConfig = enabledPlugin,
   writeOptions: ConfigWriteOptions = {},
   io?: Parameters<typeof replaceConfigFile>[0]["io"],
 ) {
@@ -188,7 +188,7 @@ async function replaceInclude(
 function replacePrepared(
   snapshot: ConfigFileSnapshot,
   writeOptions: ConfigWriteOptions,
-  nextConfig: AurotroneConfig,
+  nextConfig: MaxConfig,
   configIO: ReturnType<typeof includeIO>,
 ) {
   return replaceConfigFile({
@@ -220,11 +220,11 @@ function installRefreshHandler(
 }
 
 describe("config mutate helpers", () => {
-  const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-config-mutate-" });
-  const originalNixMode = process.env.AUROTRONE_NIX_MODE;
+  const suiteRootTracker = createSuiteTempRootTracker({ prefix: "max-config-mutate-" });
+  const originalNixMode = process.env.MAX_NIX_MODE;
 
   async function pluginFixture(
-    plugins: NonNullable<AurotroneConfig["plugins"]> = { entries: {} },
+    plugins: NonNullable<MaxConfig["plugins"]> = { entries: {} },
     initialPluginsRaw = json(plugins),
   ) {
     const { configPath, pluginsPath } = await createPluginIncludeFixture(
@@ -238,7 +238,7 @@ describe("config mutate helpers", () => {
   async function rawFixture(
     name: string,
     raws: Record<string, string>,
-    directory = ".aurotrone",
+    directory = ".max",
     links: Record<string, string> = {},
   ) {
     const home = await suiteRootTracker.make(name);
@@ -250,7 +250,7 @@ describe("config mutate helpers", () => {
     for (const [link, target] of Object.entries(links)) {
       await fs.symlink(file(target), file(link));
     }
-    const configPath = file("aurotrone.json");
+    const configPath = file("max.json");
     return { file, raws, configPath };
   }
 
@@ -271,18 +271,18 @@ describe("config mutate helpers", () => {
 
   beforeAll(async () => {
     await suiteRootTracker.setup();
-    vi.spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir").mockReturnValue(
+    vi.spyOn(tmpDirOwner, "resolvePreferredMaxTmpDir").mockReturnValue(
       await suiteRootTracker.make("coordinator"),
     );
   });
 
   afterAll(async () => {
     if (originalNixMode === undefined) {
-      delete process.env.AUROTRONE_NIX_MODE;
+      delete process.env.MAX_NIX_MODE;
     } else {
-      process.env.AUROTRONE_NIX_MODE = originalNixMode;
+      process.env.MAX_NIX_MODE = originalNixMode;
     }
-    vi.mocked(tmpDirOwner.resolvePreferredAurotroneTmpDir).mockRestore();
+    vi.mocked(tmpDirOwner.resolvePreferredMaxTmpDir).mockRestore();
     await suiteRootTracker.cleanup();
   });
 
@@ -290,7 +290,7 @@ describe("config mutate helpers", () => {
     vi.clearAllMocks();
     resetConfigRuntimeState();
     validationMocks.validateConfigObjectWithPlugins.mockImplementation(
-      (config: AurotroneConfig) => ({
+      (config: MaxConfig) => ({
         ok: true,
         config,
         warnings: [],
@@ -300,7 +300,7 @@ describe("config mutate helpers", () => {
       (snapshot: { hash?: string }) => snapshot.hash ?? null,
     );
     fileLockMocks.withFileLock.mockImplementation(async (_filePath, _options, fn) => await fn());
-    delete process.env.AUROTRONE_NIX_MODE;
+    delete process.env.MAX_NIX_MODE;
   });
 
   it("retries transform mutations on stale config conflicts", async () => {
@@ -343,12 +343,12 @@ describe("config mutate helpers", () => {
   });
 
   it("captures retry ownership before checking a caller base hash", async () => {
-    const initial = agentSnapshot("hash-1", {}, "/tmp/first-aurotrone.json");
-    const fresh = agentSnapshot("hash-2", {}, "/tmp/second-aurotrone.json");
+    const initial = agentSnapshot("hash-1", {}, "/tmp/first-max.json");
+    const fresh = agentSnapshot("hash-2", {}, "/tmp/second-max.json");
     ioMocks.readConfigFileSnapshotForWrite
       .mockResolvedValueOnce(readResult(initial, { ownedConfigPathForWrite: initial.path }))
       .mockResolvedValueOnce(readResult(fresh, { ownedConfigPathForWrite: fresh.path }));
-    const transform = vi.fn((config: AurotroneConfig) => ({ nextConfig: config }));
+    const transform = vi.fn((config: MaxConfig) => ({ nextConfig: config }));
 
     await expect(
       transformConfigFileWithRetry({
@@ -416,8 +416,8 @@ describe("config mutate helpers", () => {
       const configuredDir = path.join(root, "configured");
       await fs.mkdir(realConfigDir);
       await fs.symlink(realConfigDir, configuredDir);
-      const configPath = path.join(configuredDir, "aurotrone.json");
-      const lockPath = path.join(realConfigDir, "aurotrone.json.lock");
+      const configPath = path.join(configuredDir, "max.json");
+      const lockPath = path.join(realConfigDir, "max.json.lock");
       const failure = Object.assign(new Error(`EACCES: permission denied, open '${lockPath}'`), {
         code: "EACCES",
         path: lockPath,
@@ -426,7 +426,7 @@ describe("config mutate helpers", () => {
       const snapshot = createSnapshot({ hash: "hash-1", path: configPath, sourceConfig: {} });
 
       await expect(replaceConfigFile({ snapshot, nextConfig: {} })).rejects.toMatchObject({
-        message: `Aurotrone cannot write to the config directory ${configuredDir}. Fix its ownership or permissions, then try again. Underlying error: ${failure.message}`,
+        message: `Max cannot write to the config directory ${configuredDir}. Fix its ownership or permissions, then try again. Underlying error: ${failure.message}`,
         cause: failure,
       });
     },
@@ -434,7 +434,7 @@ describe("config mutate helpers", () => {
 
   it("preserves a permission failure raised outside the config directory", async () => {
     const configDir = await suiteRootTracker.make("lock-unrelated-permission");
-    const configPath = path.join(configDir, "aurotrone.json");
+    const configPath = path.join(configDir, "max.json");
     const failure = Object.assign(
       new Error("EACCES: permission denied, open '/elsewhere/secret'"),
       {
@@ -449,9 +449,9 @@ describe("config mutate helpers", () => {
   });
 
   it("refuses Nix-managed config writes before touching disk", async () => {
-    await withEnvAsync({ AUROTRONE_NIX_MODE: "1" }, async () => {
+    await withEnvAsync({ MAX_NIX_MODE: "1" }, async () => {
       await expect(replaceConfigFile({ nextConfig: { gateway: { port: 19001 } } })).rejects.toThrow(
-        "AUROTRONE_NIX_MODE=1",
+        "MAX_NIX_MODE=1",
       );
       expect(ioMocks.writeConfigFile).not.toHaveBeenCalled();
     });
@@ -477,7 +477,7 @@ describe("config mutate helpers", () => {
       name: "shared fragment alias in a merged sibling",
       directory: "",
       files: {
-        "aurotrone.json": {
+        "max.json": {
           plugins: {
             entries: {
               alpha: { $include: "./fragment.json5" },
@@ -493,7 +493,7 @@ describe("config mutate helpers", () => {
     {
       name: "nested delegate shadowed by a same-path include array",
       files: {
-        "aurotrone.json": { plugins: { $include: ["./delegate.json5", "./override.json5"] } },
+        "max.json": { plugins: { $include: ["./delegate.json5", "./override.json5"] } },
         "delegate.json5": { $include: "./nested.json5" },
         "nested.json5": { entries: { demo: { enabled: false } } },
         "override.json5": { entries: { demo: { enabled: false } } },
@@ -503,7 +503,7 @@ describe("config mutate helpers", () => {
     {
       name: "parent include with two nested changed children",
       files: {
-        "aurotrone.json": { agents: { entries: { $include: "./entries.json5" } } },
+        "max.json": { agents: { entries: { $include: "./entries.json5" } } },
         "entries.json5": {
           alpha: { $include: "./alpha.json5" },
           beta: { $include: "./beta.json5" },
@@ -554,14 +554,14 @@ describe("config mutate helpers", () => {
     const { file, configPath, configIO, snapshot, writeOptions } = await configFixture(
       "numeric-object-key-include",
       {
-        "aurotrone.json": {
+        "max.json": {
           channels: { discord: { guilds: { "123456789": { $include: "./guild.json5" } } } },
         },
         "guild.json5": { requireMention: true },
       },
     );
     const guildPath = file("guild.json5");
-    const nextConfig = structuredClone(snapshot.sourceConfig) as AurotroneConfig;
+    const nextConfig = structuredClone(snapshot.sourceConfig) as MaxConfig;
     nextConfig.channels!.discord!.guilds!["123456789"]!.requireMention = false;
     expect(resolveConfigIncludeWriteBoundary({ snapshot, nextConfig })).toEqual({
       boundaryPath: ["channels", "discord", "guilds", "123456789"],
@@ -633,8 +633,8 @@ describe("config mutate helpers", () => {
         await fs.writeFile(configPath, '{"gateway":{"mode":"local","port":18789}}\n');
       }
       const rootRaw = await fs.readFile(configPath, "utf8");
-      const selectedPath = path.join(home, "unrelated", "aurotrone.json");
-      await withEnvAsync({ AUROTRONE_CONFIG_PATH: selectedPath }, async () => {
+      const selectedPath = path.join(home, "unrelated", "max.json");
+      await withEnvAsync({ MAX_CONFIG_PATH: selectedPath }, async () => {
         const io = includeIO(configPath, { configPath, env: { ...process.env } });
         const fallbackWrite = vi.fn(io.writeConfigFile);
         const refusal = new Error(`custom ${kind} authority revoked during transform`);
@@ -707,7 +707,7 @@ describe("config mutate helpers", () => {
     "retains reader-owned environment through an include reread: %s",
     async (outcome) => {
       const home = await suiteRootTracker.make("include-env-owner");
-      const configPath = path.join(home, "aurotrone.json");
+      const configPath = path.join(home, "max.json");
       const envPath = path.join(home, "env.json");
       const rootRaw = JSON.stringify({ env: { $include: "./env.json" } });
       const includeRaw = '{"vars":{}}\n';
@@ -715,8 +715,8 @@ describe("config mutate helpers", () => {
       await fs.writeFile(envPath, includeRaw);
       const env: NodeJS.ProcessEnv = {
         HOME: home,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_STATE_DIR: path.join(home, "state"),
+        MAX_CONFIG_PATH: configPath,
+        MAX_STATE_DIR: path.join(home, "state"),
         REMOVED: "external",
       };
       let reads = 0;
@@ -739,7 +739,7 @@ describe("config mutate helpers", () => {
             } else {
               delete env.REPLACED;
             }
-            env.AUROTRONE_CONFIG_PATH = path.join(home, "other.json");
+            env.MAX_CONFIG_PATH = path.join(home, "other.json");
           }
           return result;
         },
@@ -793,7 +793,7 @@ describe("config mutate helpers", () => {
       const { file, raws, configIO, snapshot, writeOptions } = await configFixture(
         "nested-include-chain",
         {
-          "aurotrone.json": { plugins: { $include: "./delegate.json5" } },
+          "max.json": { plugins: { $include: "./delegate.json5" } },
           "delegate.json5": { $include: "./leaf.json5" },
           "leaf.json5": { entries: { demo: { enabled: false } } },
           "other.json5": { entries: { demo: { enabled: false } } },
@@ -904,8 +904,8 @@ describe("config mutate helpers", () => {
     async () => {
       const home = await suiteRootTracker.make("missing-include-symlink-escape");
       const outside = await suiteRootTracker.make("missing-include-symlink-outside");
-      const configPath = path.join(home, ".aurotrone", "aurotrone.json");
-      const linkPath = path.join(home, ".aurotrone", "link");
+      const configPath = path.join(home, ".max", "max.json");
+      const linkPath = path.join(home, ".max", "link");
       const pluginsPath = path.join(linkPath, "plugins.json5");
       const outsidePluginsPath = path.join(outside, "plugins.json5");
       await fs.mkdir(path.dirname(configPath), { recursive: true });
@@ -937,7 +937,7 @@ describe("config mutate helpers", () => {
           baseHash: snapshot.hash,
           nextConfig: enabledPlugin,
           io: {
-            env: { AUROTRONE_INCLUDE_ROOTS: outside },
+            env: { MAX_INCLUDE_ROOTS: outside },
             readConfigFileSnapshotForWrite: ioMocks.readConfigFileSnapshotForWrite,
             writeConfigFile: ioMocks.writeConfigFile,
           },
@@ -1008,7 +1008,7 @@ describe("config mutate helpers", () => {
   it("warns before a single-file include write with plugin validation skipped", async () => {
     const pluginsRaw = "{\n  // Keep this plugin note.\n  entries: {},\n}\n";
     const { configPath, pluginsPath, snapshot } = await pluginFixture({ entries: {} }, pluginsRaw);
-    const nextConfig: AurotroneConfig = {
+    const nextConfig: MaxConfig = {
       plugins: { entries: { "strict-plugin": { enabled: true } } },
     };
     ioMocks.readConfigFileSnapshotForWrite.mockResolvedValue(
@@ -1092,11 +1092,11 @@ describe("config mutate helpers", () => {
     const envKey = "OC";
     const parsed = { ...tokenConfig("${OC}"), env: { $include: "./config/env.json5" } };
     const { configPath, file } = await rawFixture("include-managed-deferred-restart-env", {
-      "aurotrone.json": json(parsed),
+      "max.json": json(parsed),
       "config/env.json5": json({ vars: { [envKey]: "live" } }),
     });
     const envPath = file("config/env.json5");
-    const restartConfig = (value: string, token = value): AurotroneConfig => ({
+    const restartConfig = (value: string, token = value): MaxConfig => ({
       ...tokenConfig(token),
       env: { vars: { [envKey]: value } },
     });
@@ -1120,7 +1120,7 @@ describe("config mutate helpers", () => {
         parsed: snapshot.parsed,
       },
     );
-    let preflightSource: AurotroneConfig | undefined;
+    let preflightSource: MaxConfig | undefined;
     const releaseOwner = registerManagedRuntimeConfigWriteOwner(
       configPath,
       async (sourceConfig) => {
@@ -1203,7 +1203,7 @@ describe("config mutate helpers", () => {
     let activeConfigPath = configPath;
     const assertConfigPathForWrite = () => {
       if (fsNode.readFileSync(pluginsPath, "utf-8") !== initialPluginsRaw) {
-        activeConfigPath = "/tmp/other-aurotrone.json";
+        activeConfigPath = "/tmp/other-max.json";
       }
       if (activeConfigPath !== configPath) {
         throw new ConfigMutationConflictError("config path changed since last load", {
@@ -1245,7 +1245,7 @@ describe("config mutate helpers", () => {
       }
       return await io.readConfigFileSnapshotForWrite(options);
     };
-    const transform = vi.fn((config: AurotroneConfig) => ({
+    const transform = vi.fn((config: MaxConfig) => ({
       nextConfig: {
         ...config,
         plugins: {
@@ -1282,7 +1282,7 @@ describe("config mutate helpers", () => {
       const outside = await suiteRootTracker.make("include-preflight-parent-swap-outside");
       const { configPath, pluginsPath } = await createPluginIncludeFixture(home);
       const includeDir = path.dirname(pluginsPath);
-      const movedIncludeDir = path.join(home, ".aurotrone", "config-original");
+      const movedIncludeDir = path.join(home, ".max", "config-original");
       const outsidePluginsPath = path.join(outside, "plugins.json5");
       const snapshot = brokenInclude(
         includeSnapshot(configPath, { plugins: {} }),
@@ -1320,7 +1320,7 @@ describe("config mutate helpers", () => {
   it("does not re-substitute resolved root values during include preflight", async () => {
     const parsed = { ...tokenConfig("$${ROOT_LITERAL_TOKEN}"), ...pluginInclude };
     const { configPath, file } = await rawFixture("include-root-escaped-env", {
-      "aurotrone.json": json(parsed),
+      "max.json": json(parsed),
       "config/plugins.json5": json({ entries: {} }),
     });
     const pluginsPath = file("config/plugins.json5");
@@ -1332,7 +1332,7 @@ describe("config mutate helpers", () => {
       },
       { path: configPath, parsed },
     );
-    const observedSources: AurotroneConfig[] = [];
+    const observedSources: MaxConfig[] = [];
 
     installRefreshHandler(({ sourceConfig }) => {
       observedSources.push(sourceConfig);
@@ -1356,7 +1356,7 @@ describe("config mutate helpers", () => {
     async (concurrent) => {
       const { configPath, pluginsPath, initialPluginsRaw, snapshot } = await pluginFixture();
       const env: NodeJS.ProcessEnv = {};
-      const envKey = "AUROTRONE_TEST_INCLUDE_ROLLBACK_ENV";
+      const envKey = "MAX_TEST_INCLUDE_ROLLBACK_ENV";
       const concurrentRaw = json({ entries: { concurrent: { enabled: true } } });
       const refreshed = readResult(includeSnapshot(configPath, enabledPlugin));
       if (concurrent) {
@@ -1413,7 +1413,7 @@ describe("config mutate helpers", () => {
     });
     const nextConfig = {
       plugins: { entries: { "strict-plugin": { enabled: "yes" } } },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
     validationMocks.validateConfigObjectWithPlugins.mockReturnValue({
       ok: false,
       issues: [{ path: "plugins.entries.strict-plugin.enabled", message: "Expected boolean" }],
@@ -1440,7 +1440,7 @@ describe("config mutate helpers", () => {
       gateway: { mode: "local" },
       agents: { list: [{ id: "main" }] },
     };
-    const sourceConfig: AurotroneConfig = {
+    const sourceConfig: MaxConfig = {
       gateway: { mode: "local" },
       plugins: { entries: {} },
       agents: { entries: { main: {} } },
@@ -1451,7 +1451,7 @@ describe("config mutate helpers", () => {
     await fs.writeFile(configPath, rootRaw, "utf-8");
     await fs.writeFile(pluginsPath, pluginsRaw, "utf-8");
     ioMocks.readConfigFileSnapshotForWrite.mockResolvedValue(readResult(snapshot));
-    const nextConfig: AurotroneConfig = {
+    const nextConfig: MaxConfig = {
       ...sourceConfig,
       gateway: { mode: "local" },
       plugins: { entries: { demo: { enabled: true } } },
@@ -1476,13 +1476,13 @@ describe("config mutate helpers", () => {
   });
 
   it("preflights injected root writers before persisting", async () => {
-    const initialConfig = { gateway: { mode: "local" } } satisfies AurotroneConfig;
+    const initialConfig = { gateway: { mode: "local" } } satisfies MaxConfig;
     const initialRaw = json(initialConfig);
     const { configPath } = await rawFixture("injected-root-runtime-preflight", {
-      "aurotrone.json": initialRaw,
+      "max.json": initialRaw,
     });
     const snapshot = snapshotOf("hash-injected-root", initialConfig, { path: configPath });
-    const nextConfig: AurotroneConfig = {
+    const nextConfig: MaxConfig = {
       gateway: {
         mode: "local",
         auth: {
@@ -1491,7 +1491,7 @@ describe("config mutate helpers", () => {
         },
       },
     };
-    const injectedWrite = vi.fn(async (config: AurotroneConfig, options?: ConfigWriteOptions) => {
+    const injectedWrite = vi.fn(async (config: MaxConfig, options?: ConfigWriteOptions) => {
       await options?.preCommitRuntimePreflight?.(config);
       await fs.writeFile(configPath, json(config), "utf-8");
       return { persistedHash: "hash-written", persistedConfig: config };

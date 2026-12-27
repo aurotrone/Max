@@ -19,7 +19,7 @@ export async function attachLauncher(params: {
 }): Promise<{ launcher: string; previous: string }> {
   const { prefix, runningRoot, env, warn = console.warn } = params;
   const launcher = await writeLauncher(prefix);
-  const slot = path.join(prefix, "aurotrone");
+  const slot = path.join(prefix, "max");
   if (!params.selected && (await fs.realpath(slot).catch(() => null)) !== runningRoot) {
     await switchLink(path.relative(prefix, runningRoot), prefix);
   }
@@ -47,7 +47,7 @@ export async function markForwarding(root: string, launcher: string, env = proce
   if (!gitDir && (await usesProfileLauncher(launcher, env))) {
     return;
   }
-  const marker = gitDir?.isDirectory() ? ".git/aurotrone-launcher" : ".aurotrone-launcher";
+  const marker = gitDir?.isDirectory() ? ".git/max-launcher" : ".max-launcher";
   await fs.writeFile(path.join(root, marker), `${launcher}\n`);
 }
 

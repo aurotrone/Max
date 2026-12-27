@@ -24,7 +24,7 @@ const scheduling = (maxWorkers: number, throttledBySystem = false) => ({
 
 it("sizes separately bundled project configs against one host reading", async () => {
   const store = globalThis as Record<PropertyKey, unknown>;
-  const snapshotKey = Symbol.for("aurotrone.vitestSchedulingHostInfo");
+  const snapshotKey = Symbol.for("max.vitestSchedulingHostInfo");
   const savedSnapshot = Object.getOwnPropertyDescriptor(store, snapshotKey);
   const load = vi.spyOn(os, "loadavg").mockReturnValue([0, 0, 0]);
   const constrainedMemory = vi.spyOn(process, "constrainedMemory").mockReturnValue(32 * GiB);
@@ -73,7 +73,7 @@ it.each([
   [{ cpuCount: 2, loadAverage1m: 1.5, freeMemoryBytes: 0, availableMemoryBytes: 0 }, {}, [1, true]],
   [
     { constrainedMemoryBytes: 16 * GiB, availableMemoryBytes: 0 },
-    { AUROTRONE_TEST_WORKERS: "4" },
+    { MAX_TEST_WORKERS: "4" },
     [4, false],
   ],
   [{ cpuCount: 8, totalMemoryBytes: 31 * GiB, loadAverage1m: 4 }, { CI: "true" }, [7, false]],
@@ -81,7 +81,7 @@ it.each([
   [{ cpuCount: 64, totalMemoryBytes: 512 * GiB, freeMemoryBytes: undefined }, {}, [16, false]],
   [
     { cpuCount: 10, totalMemoryBytes: 24 * GiB, freeMemoryBytes: 3 * GiB },
-    { AUROTRONE_VITEST_DISABLE_SYSTEM_THROTTLE: "1" },
+    { MAX_VITEST_DISABLE_SYSTEM_THROTTLE: "1" },
     [4, false],
   ],
 ] as const)("schedules host %j with %j", (readings, env, [maxWorkers, throttledBySystem]) => {
@@ -92,19 +92,19 @@ it.each([
   expect(resolveLocalFullSuiteProfile(env, host)).toEqual(profile(Math.min(maxWorkers, 10)));
 });
 it.each([
-  [{ AUROTRONE_LOCAL_CHECK: "0" }, "1"],
-  [{ GITHUB_ACTIONS: "yes", AUROTRONE_LOCAL_CHECK: "0" }, "0"],
+  [{ MAX_LOCAL_CHECK: "0" }, "1"],
+  [{ GITHUB_ACTIONS: "yes", MAX_LOCAL_CHECK: "0" }, "0"],
 ] as const)("normalizes local-check policy for %j", (env, expected) => {
   expect(resolveLocalVitestEnv({ ...env, PATH: "/usr/bin" })).toEqual({
     ...env,
     PATH: "/usr/bin",
-    AUROTRONE_LOCAL_CHECK: expected,
+    MAX_LOCAL_CHECK: expected,
   });
 });
 
 it.each([
-  ["AUROTRONE_VITEST_MAX_WORKERS", "8x"],
-  ["AUROTRONE_TEST_WORKERS", "1e0"],
+  ["MAX_VITEST_MAX_WORKERS", "8x"],
+  ["MAX_TEST_WORKERS", "1e0"],
 ] as const)("rejects malformed explicit worker limit %s", (key, value) => {
   expect(() => resolveLocalVitestScheduling({ [key]: value }, hostInfo({}), "threads")).toThrow(
     `${key} must be a positive integer; got: ${value}`,

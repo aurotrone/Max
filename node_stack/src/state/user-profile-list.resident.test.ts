@@ -4,16 +4,16 @@ import { describe, expect, it, vi } from "vitest";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseByPath,
-  closeAurotroneStateDatabaseByPathAsync,
-} from "./aurotrone-state-db-cache.js";
-import * as stateReads from "./aurotrone-state-db-readonly.js";
-import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+  closeMaxStateDatabaseByPath,
+  closeMaxStateDatabaseByPathAsync,
+} from "./max-state-db-cache.js";
+import * as stateReads from "./max-state-db-readonly.js";
+import { tableExists } from "./max-state-db-schema-helpers.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "./aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "./max-state-db.js";
+import { captureMaxStateWorkerContext } from "./max-state-worker-context.js";
 import {
   fenceUserProfileMutationAuthority,
   onUserProfilesChanged,
@@ -56,7 +56,7 @@ function fixture(filename?: string) {
     access: (id: string) => profiles.captureResidentUserProfileAccess(id, options),
     resolve: (id: string) => profiles.resolveUserProfileReference(id, options),
     bindings: (id: string) =>
-      readUserProfileEmailBindings(openAurotroneStateDatabase(options).db, id)
+      readUserProfileEmailBindings(openMaxStateDatabase(options).db, id)
         .map(({ bindingId }) => {
           if (bindingId === null) {
             throw new Error("Test alias binding was not initialized");
@@ -104,7 +104,7 @@ function syncAccount(options: Options, email: string, accountId: number, login: 
 }
 
 const spyOnQueries = (options: Options) =>
-  vi.spyOn(openAurotroneStateDatabase(options).db, "prepare");
+  vi.spyOn(openMaxStateDatabase(options).db, "prepare");
 type CreatedProfiles<Names extends string[]> = {
   [Index in keyof Names]: ReturnType<typeof ensureProfileForEmail>;
 };
@@ -120,11 +120,11 @@ async function replaceStore<Names extends string[]>(
   ...names: Names
 ): Promise<CreatedProfiles<Names>>;
 async function replaceStore(options: Options, ...names: string[]) {
-  await closeAurotroneStateDatabaseByPathAsync(options.path);
+  await closeMaxStateDatabaseByPathAsync(options.path);
   fs.renameSync(options.path, `${options.path}.old`);
   const replacement = fixture();
   const created = createProfiles(replacement, ...names);
-  await closeAurotroneStateDatabaseByPathAsync(replacement.path);
+  await closeMaxStateDatabaseByPathAsync(replacement.path);
   fs.renameSync(replacement.path, options.path);
   return created;
 }
@@ -160,7 +160,7 @@ describe("resident profile display and reference catalog", () => {
     const profile = ensureProfileForEmail(subject, options);
     expect(profile.displayName).toBeNull();
     expect(
-      openAurotroneStateDatabase(options)
+      openMaxStateDatabase(options)
         .db.prepare("SELECT display_name FROM user_profiles WHERE id = ?")
         .get(profile.id),
     ).toEqual({ display_name: null });
@@ -202,8 +202,8 @@ describe("resident profile display and reference catalog", () => {
     const profile = ensureProfileForEmail("changing@example.test", options);
     const fetched = createDeferredCore();
     const resume = createDeferredCore();
-    const execute = stateReads.executeExistingAurotroneStateRead;
-    vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementationOnce(
+    const execute = stateReads.executeExistingMaxStateRead;
+    vi.spyOn(stateReads, "executeExistingMaxStateRead").mockImplementationOnce(
       async (...args) => {
         const reply = await execute(...args);
         fetched.resolve();
@@ -224,7 +224,7 @@ describe("resident profile display and reference catalog", () => {
   it("never opens native storage from an unprepared runtime read", async () => {
     const options = fixture();
     const profile = ensureProfileForEmail("cold@example.test", options);
-    const native = vi.spyOn(stateReads, "withExistingAurotroneStateDatabaseReadOnly");
+    const native = vi.spyOn(stateReads, "withExistingMaxStateDatabaseReadOnly");
     const queries = spyOnQueries(options);
     expect(profiles.readUserProfileIdentity(profile.id, options)).toBeUndefined();
     expect(options.aliases(profile.id)).toEqual(new Set([profile.id]));
@@ -250,7 +250,7 @@ describe("resident profile display and reference catalog", () => {
     expect(fs.existsSync(options.path)).toBe(false);
     const profile = ensureProfileForEmail("appeared@example.test", options);
     expect(profiles.isUserProfileCatalogReady(options.path)).toBe(false);
-    const database = openAurotroneStateDatabase(options);
+    const database = openMaxStateDatabase(options);
     await database.walMaintenance.stop();
     const native = vi.spyOn(database.db, "prepare");
     const current = await prepareCatalog(options);
@@ -273,7 +273,7 @@ describe("resident profile display and reference catalog", () => {
     expect(catalog.readCurrentIdentity(alias.id)?.profileId).toBe(alias.id);
     linkEmail("alias@example.test", target.id, options);
     setUserProfileRole(target.id, "reader", options);
-    const admission = captureAurotroneStateWorkerContext(options).admission;
+    const admission = captureMaxStateWorkerContext(options).admission;
     const native = spyOnQueries(options);
     expect(profiles.readResidentUserProfileId(alias.id, options)).toBe(target.id);
     expect(options.identity(alias.id)?.role).toBe("reader");
@@ -412,7 +412,7 @@ describe("resident profile display and reference catalog", () => {
         ]);
       } else if (producer === "email") {
         const returned = options.bindings(first.id);
-        closeAurotroneStateDatabaseByPath(options.path);
+        closeMaxStateDatabaseByPath(options.path);
         expect(options.bindings(first.id)).toEqual(returned);
         expect(options.bindings(target.id)).toEqual(targetBindings);
       }
@@ -440,7 +440,7 @@ describe("resident profile display and reference catalog", () => {
       const seen = vi.fn(() => profiles.isUserProfileCatalogReady(options.path));
       releases.push(onUserProfilesChanged(seen));
       if (admission === "native") {
-        openAurotroneStateDatabase(options);
+        openMaxStateDatabase(options);
         expect(seen.mock.results.map((result) => result.value)).toEqual([false]);
       }
       expect(() => access.assertCurrent()).toThrow();
@@ -489,7 +489,7 @@ describe("resident profile display and reference catalog", () => {
       }));
       releases.push(sessionChanges.subscribe(seen), onUserProfilesChanged(published));
       const rollback = () =>
-        runAurotroneStateWriteTransaction(() => {
+        runMaxStateWriteTransaction(() => {
           merge();
           setDisplayName(second.id, "Rolled back", options);
           setUserProfileRole(second.id, "rolled-back-role", options);
@@ -511,8 +511,8 @@ describe("resident profile display and reference catalog", () => {
         expect(seen).not.toHaveBeenCalled();
       };
       expectRollback();
-      runAurotroneStateWriteTransaction(expectRollback, options);
-      runAurotroneStateWriteTransaction(() => {
+      runMaxStateWriteTransaction(expectRollback, options);
+      runMaxStateWriteTransaction(() => {
         merge();
         expect(options.aliases(second.id)).toEqual(new Set([second.id]));
         expect(readUserProfileAliasRevision()).toBe(aliasRevision);
@@ -623,7 +623,7 @@ describe("resident profile display and reference catalog", () => {
 
   it.each([false, true])("does not create missing alias storage (database=%s)", async (exists) => {
     const options = fixture();
-    const db = exists ? openAurotroneStateDatabase(options).db : undefined;
+    const db = exists ? openMaxStateDatabase(options).db : undefined;
     expect(options.aliases("missing")).toEqual(new Set(["missing"]));
     if (db) {
       expect(tableExists(db, "user_profiles")).toBe(false);
@@ -650,19 +650,19 @@ describe("resident profile display and reference catalog", () => {
 
   it("honors path precedence and drops handle-bound aliases after reopen", async () => {
     const options = fixture();
-    const other = fixture(path.join("state", "aurotrone.sqlite"));
+    const other = fixture(path.join("state", "max.sqlite"));
     const [source, target] = createProfiles(options, "source", "target");
     linkEmail("source@example.test", target.id, options);
     const catalog = await prepareCatalog(options);
-    const env = { AUROTRONE_STATE_DIR: path.dirname(path.dirname(other.path)) };
+    const env = { MAX_STATE_DIR: path.dirname(path.dirname(other.path)) };
     expect(profiles.readUserProfileAliases(target.id, { ...options, env })).toEqual(
       new Set([source.id, target.id]),
     );
     expect(profiles.readUserProfileAliases(target.id, { env })).toEqual(new Set([target.id]));
     expect(fs.existsSync(other.path)).toBe(false);
     catalog.release();
-    closeAurotroneStateDatabaseByPath(options.path);
-    openAurotroneStateDatabase(options)
+    closeMaxStateDatabaseByPath(options.path);
+    openMaxStateDatabase(options)
       .db.prepare("DELETE FROM user_profiles WHERE id = ?")
       .run(source.id);
     await prepareCatalog(options);
@@ -676,7 +676,7 @@ describe("resident profile display and reference catalog", () => {
     const [target, alias] = createProfiles(options, "target", "alias");
     linkEmail("alias@example.test", target.id, options);
     const dangling = ensureProfileForEmail("dangling@example.test", options);
-    const { db } = openAurotroneStateDatabase(options);
+    const { db } = openMaxStateDatabase(options);
     db.prepare("UPDATE user_profiles SET merged_into = ? WHERE id = ?").run("missing", dangling.id);
     db.prepare("UPDATE user_profiles SET created_at = ? WHERE id = ?").run(
       9223372036854775807n,
@@ -695,7 +695,7 @@ describe("resident profile display and reference catalog", () => {
     expect(displays.get(requestedId)).toMatchObject({ id: boundId, displayName: "Native text" });
 
     const nonStrictOptions = fixture();
-    const nonStrictDb = openAurotroneStateDatabase(nonStrictOptions).db;
+    const nonStrictDb = openMaxStateDatabase(nonStrictOptions).db;
     nonStrictDb.exec(`
       CREATE TABLE user_profiles (
         id TEXT PRIMARY KEY, display_name TEXT, avatar BLOB, avatar_mime TEXT,
@@ -718,7 +718,7 @@ describe("resident profile display and reference catalog", () => {
     const visible = ensureProfileForEmail("visible@example.test", options);
     const prefix = visible.id.slice(0, 8);
     const dormant = `${prefix}-ffff-ffff-ffff-ffffffffffff`;
-    const { db } = openAurotroneStateDatabase(options);
+    const { db } = openMaxStateDatabase(options);
     db.prepare(
       "INSERT INTO user_profiles (id, display_name, created_at, updated_at) VALUES (?, ?, ?, ?)",
     ).run(dormant, "Dormant person", 1, 1);
@@ -769,12 +769,12 @@ describe("resident profile display and reference catalog", () => {
     const canonical = fixture();
     const [source, target] = createProfiles(canonical, "alias-source", "alias-target");
     setUserProfileRole(source.id, "reader", canonical);
-    closeAurotroneStateDatabaseByPath(canonical.path);
+    closeMaxStateDatabaseByPath(canonical.path);
     const alias = fixture("alias.sqlite");
     fs.symlinkSync(canonical.path, alias.path);
     const other = fixture();
     const privateProfile = ensureProfileForEmail("private@example.test", other);
-    const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+    const reads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
     const readers = await Promise.all(
       Array.from({ length: 50 }, (_, index) => [
         profiles.prepareUserProfileCatalog(index % 2 ? alias : canonical),
@@ -798,7 +798,7 @@ describe("resident profile display and reference catalog", () => {
       "userProfiles.catalog",
     ]);
     reads.mockClear();
-    const { db } = openAurotroneStateDatabase(canonical);
+    const { db } = openMaxStateDatabase(canonical);
     expect(reads).not.toHaveBeenCalled();
     const reopened = vi.spyOn(db, "prepare");
     expect(canonical.display(source.id).displayName).toBe("alias-source");
@@ -827,9 +827,9 @@ describe("resident profile display and reference catalog", () => {
     native.mockRestore();
 
     const oldIdentity = await prepareIdentity(target.id, alias);
-    await closeAurotroneStateDatabaseByPathAsync(alias.path);
+    await closeMaxStateDatabaseByPathAsync(alias.path);
     const [nextSource, nextTarget] = await replaceStore(canonical, "next-source", "next-target");
-    openAurotroneStateDatabase(canonical);
+    openMaxStateDatabase(canonical);
     expect(() => oldIdentity.readCurrentFacts()).toThrow();
     reads.mockClear();
     await prepareCatalog(canonical);

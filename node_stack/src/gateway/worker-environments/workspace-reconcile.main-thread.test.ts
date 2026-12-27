@@ -90,7 +90,7 @@ it.each(["state-selection", "retirement"] as const)(
     let patchPath: string | undefined;
     const write = fs.writeFile;
     vi.spyOn(fs, "writeFile").mockImplementation(async (...args) => {
-      if (typeof args[0] === "string" && args[0].includes("aurotrone-workspace-apply-input-")) {
+      if (typeof args[0] === "string" && args[0].includes("max-workspace-apply-input-")) {
         patchPath = args[0];
       }
       return await write(...args);
@@ -191,7 +191,7 @@ it("transfers large apply and recovery bytes outside the admitted command and cl
     const target = args[0];
     if (
       typeof target === "string" &&
-      /aurotrone-workspace-(?:apply|recovery)-input-/u.test(target)
+      /max-workspace-(?:apply|recovery)-input-/u.test(target)
     ) {
       artifacts.push(target);
     }

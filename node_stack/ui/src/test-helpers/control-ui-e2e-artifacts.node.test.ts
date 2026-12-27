@@ -72,8 +72,8 @@ it.each([
   const configured = root === "configured" ? makeTempDir(tempDirs, "proof-root-") : undefined;
   const parent = explicit ? makeTempDir(tempDirs, "proof-explicit-") : undefined;
   const rawRoot = configured ? `  ${configured}  ` : root;
-  vi.stubEnv("AUROTRONE_UI_E2E_ARTIFACT_DIR", rawRoot);
-  vi.stubEnv("AUROTRONE_CAPTURE_UI_PROOF", "0");
+  vi.stubEnv("MAX_UI_E2E_ARTIFACT_DIR", rawRoot);
+  vi.stubEnv("MAX_CAPTURE_UI_PROOF", "0");
   const directory = createControlUiE2eArtifactDir("allocator-regression", parent);
   if (!parent && !configured) {
     tempDirs.push(directory);
@@ -84,6 +84,6 @@ it.each([
   if (parent) {
     expect(readdirSync(parent)).toEqual([path.basename(directory)]);
   }
-  expect(process.env.AUROTRONE_CAPTURE_UI_PROOF).toBe("0");
-  expect(process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR).toBe(rawRoot);
+  expect(process.env.MAX_CAPTURE_UI_PROOF).toBe("0");
+  expect(process.env.MAX_UI_E2E_ARTIFACT_DIR).toBe(rawRoot);
 });

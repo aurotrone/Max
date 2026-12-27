@@ -1,8 +1,8 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { hasOutboundReplyContent } from "aurotrone/plugin-sdk/reply-payload";
+} from "@max/normalization-core/string-coerce";
+import { hasOutboundReplyContent } from "max/plugin-sdk/reply-payload";
 import {
   readAgentTerminalPayloadSnapshot,
   type AgentTerminalSnapshot,

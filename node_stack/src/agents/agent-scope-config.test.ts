@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { retainLegacyDefaultAgentId } from "../config/legacy.default-agent-owner.js";
 import type {
   LegacyAgentListEntry,
-  AurotroneConfigWithLegacyRoster,
+  MaxConfigWithLegacyRoster,
 } from "../config/legacy.roster.js";
 import {
   clearRuntimeConfigSnapshot,
@@ -11,7 +11,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import * as agentRoster from "./agent-roster.js";
 import {
@@ -43,18 +43,18 @@ import {
 
 vi.unmock("./agent-scope-config.js");
 
-function fleet(agents: NonNullable<AurotroneConfig["agents"]>): AurotroneConfig {
+function fleet(agents: NonNullable<MaxConfig["agents"]>): MaxConfig {
   return { agents };
 }
 const twoAgents = () => fleet({ entries: { main: {}, ops: {} } });
-const explicitFleet = (agentId?: string): AurotroneConfigWithLegacyRoster => ({
+const explicitFleet = (agentId?: string): MaxConfigWithLegacyRoster => ({
   agents: {
     ownership: "explicit",
     defaults: { systemAgent: { agentId } },
     entries: { ops: { default: true }, research: {} },
   },
 });
-const legacy = (list?: LegacyAgentListEntry[]): AurotroneConfigWithLegacyRoster => ({
+const legacy = (list?: LegacyAgentListEntry[]): MaxConfigWithLegacyRoster => ({
   agents: { list },
 });
 
@@ -93,11 +93,11 @@ describe("agent roster resolution", () => {
 
   it.each([undefined, "testprof"])("keeps configured-agent guidance runnable: %s", (profile) => {
     const cfg = twoAgents();
-    vi.stubEnv("AUROTRONE_PROFILE", profile);
+    vi.stubEnv("MAX_PROFILE", profile);
     try {
       expect(configuredAgent(cfg, "ops")).toBe("ops");
       expect(() => configuredAgent(cfg, "nope-zzz")).toThrow(
-        `Unknown agent id "nope-zzz". Run aurotrone${profile ? ` --profile ${profile}` : ""} agents list to see configured agents.`,
+        `Unknown agent id "nope-zzz". Run max${profile ? ` --profile ${profile}` : ""} agents list to see configured agents.`,
       );
     } finally {
       vi.unstubAllEnvs();
@@ -198,10 +198,10 @@ describe("agent roster resolution", () => {
     const config = fleet({
       ownership: "explicit",
       defaults: { systemAgent: { agentId: "beta" } },
-      entries: { alpha: {}, beta: { agentDir: "/tmp/aurotrone-beta-agent" } },
+      entries: { alpha: {}, beta: { agentDir: "/tmp/max-beta-agent" } },
     });
 
-    expect(defaultAgentDir(config)).toBe(path.resolve("/tmp/aurotrone-beta-agent"));
+    expect(defaultAgentDir(config)).toBe(path.resolve("/tmp/max-beta-agent"));
   });
 
   it("uses the recorded explicit owner ahead of migration provenance and retired markers", () => {
@@ -399,12 +399,12 @@ describe("agent roster resolution", () => {
   });
 
   it("keeps the implicit default workspace inside an overridden state directory", () => {
-    const stateDir = "/srv/aurotrone-scratch";
+    const stateDir = "/srv/max-scratch";
 
     expect(
       resolveAgentWorkspaceDir({}, "main", {
         HOME: "/home/operator",
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_STATE_DIR: stateDir,
       }),
     ).toBe(path.resolve(stateDir, "workspace"));
   });

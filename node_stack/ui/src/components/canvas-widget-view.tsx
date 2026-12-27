@@ -20,13 +20,13 @@ type CanvasWidgetViewContent = {
   readonly previewFrameSize: { width: number; height: number } | undefined;
   startInspection: (listener: WidgetInspectionListener) => (() => void) | undefined;
 };
-export type AurotroneCanvasWidgetView = SolidBridgeElement<
+export type MaxCanvasWidgetView = SolidBridgeElement<
   CanvasWidgetViewProps,
   CanvasWidgetViewContent
 >;
 
 export const CanvasWidgetView = defineSolidBridge<CanvasWidgetViewProps, CanvasWidgetViewContent>(
-  "aurotrone-canvas-widget-view",
+  "max-canvas-widget-view",
   (props, host) => {
     host.style.display = "contents";
     host.style.minHeight = "";
@@ -168,6 +168,6 @@ export const CanvasWidgetView = defineSolidBridge<CanvasWidgetViewProps, CanvasW
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-canvas-widget-view": AurotroneCanvasWidgetView;
+    "max-canvas-widget-view": MaxCanvasWidgetView;
   }
 }

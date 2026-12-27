@@ -3,8 +3,8 @@ import { isTruthyEnvValue } from "../infra/env.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 
 const restartTraceLog = createSubsystemLogger("gateway");
-const RESTART_TRACE_HANDOFF_STARTED_AT_ENV = "AUROTRONE_GATEWAY_RESTART_TRACE_STARTED_AT_MS";
-const RESTART_TRACE_HANDOFF_LAST_AT_ENV = "AUROTRONE_GATEWAY_RESTART_TRACE_LAST_AT_MS";
+const RESTART_TRACE_HANDOFF_STARTED_AT_ENV = "MAX_GATEWAY_RESTART_TRACE_STARTED_AT_MS";
+const RESTART_TRACE_HANDOFF_LAST_AT_ENV = "MAX_GATEWAY_RESTART_TRACE_LAST_AT_MS";
 const RESTART_TRACE_HANDOFF_MAX_AGE_MS = 10 * 60_000;
 const CLOSE_STEP_SLOW_MS = 1_000;
 const CLOSE_PENDING_REPORT_MS = 5_000;
@@ -40,7 +40,7 @@ function nowMs(): number {
 }
 
 function isRestartTraceEnabled(): boolean {
-  return isTruthyEnvValue(process.env.AUROTRONE_GATEWAY_RESTART_TRACE);
+  return isTruthyEnvValue(process.env.MAX_GATEWAY_RESTART_TRACE);
 }
 
 function formatMetricKey(key: string): string {

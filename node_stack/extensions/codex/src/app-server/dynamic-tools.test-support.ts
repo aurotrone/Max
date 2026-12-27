@@ -1,10 +1,10 @@
-import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
-import type { AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentToolResult } from "max/plugin-sdk/agent-core";
+import type { AnyAgentTool } from "max/plugin-sdk/agent-harness";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { vi } from "vitest";
 import { createCodexDynamicToolBridge } from "./dynamic-tools.js";
 import type {

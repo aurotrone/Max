@@ -5,7 +5,7 @@ import { readDebugProxyChildEndpoint, type DebugProxySettings } from "./env.js";
 import { finalizeCaptureStoreAsync } from "./store-lifecycle.js";
 import type { AsyncDebugProxyCaptureWriter } from "./store.types.js";
 
-export const DEBUG_PROXY_CHILD_CAPTURE_PATH = "/.aurotrone/debug-proxy-capture";
+export const DEBUG_PROXY_CHILD_CAPTURE_PATH = "/.max/debug-proxy-capture";
 
 export function createDebugProxyChildCaptureStore(settings: DebugProxySettings) {
   const credentials = readDebugProxyChildEndpoint();

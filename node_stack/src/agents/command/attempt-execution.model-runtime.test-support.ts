@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 export function createCliRuntimeExecutionProviderMock() {
   return ({
@@ -7,7 +7,7 @@ export function createCliRuntimeExecutionProviderMock() {
     modelId,
   }: {
     provider?: string;
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     modelId?: string;
   }) => {
     const key = provider && modelId ? `${provider}/${modelId}` : undefined;

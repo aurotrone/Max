@@ -1,7 +1,7 @@
 ---
-summary: "Use GMI Cloud's OpenAI-compatible API with Aurotrone"
+summary: "Use GMI Cloud's OpenAI-compatible API with Max"
 read_when:
-  - You want to run Aurotrone with GMI Cloud models
+  - You want to run Max with GMI Cloud models
   - You need the GMI provider id, key, or endpoint
 title: "GMI Cloud"
 ---
@@ -15,7 +15,7 @@ and config; GMI-specific values are below.
 | Property        | Value                                    |
 | --------------- | ---------------------------------------- |
 | Provider id     | `gmi` (aliases: `gmi-cloud`, `gmicloud`) |
-| Package         | `@aurotrone/gmi-provider`                 |
+| Package         | `@max/gmi-provider`                 |
 | Auth env var    | `GMI_API_KEY`                            |
 | Onboarding flag | `--auth-choice gmi-api-key`              |
 | Direct CLI flag | `--gmi-api-key <key>`                    |
@@ -26,7 +26,7 @@ and config; GMI-specific values are below.
 ## Models
 
 The catalog seeds common routes. Your account may not have access to all of
-them; run `aurotrone models list --provider gmi` to check.
+them; run `max models list --provider gmi` to check.
 
 | Model ref                          | Input        | Context   | Max output |
 | ---------------------------------- | ------------ | --------- | ---------- |

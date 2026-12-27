@@ -3,10 +3,10 @@ import {
   saveAuthProfileStore,
   type AuthProfileStore,
   type OAuthCredential,
-} from "aurotrone/plugin-sdk/agent-runtime";
-import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/agent-runtime";
+import { observeHostDataSql } from "max/plugin-sdk/sqlite-runtime-testing";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import {
   createCodexResponsesOAuth,
@@ -32,7 +32,7 @@ function expectNoDatabaseWork(assertCurrent: () => void) {
 it.each(["shared", "agent"] as const)(
   "keeps prepared %s OAuth guards SQL-free and denies a revoked bearer before native fetch",
   async (scope) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const config = { plugins: { enabled: false } };
       await state.writeConfig(config);
       const profileId = "openai:token-sharing:authority";

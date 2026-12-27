@@ -1,13 +1,13 @@
 ---
-summary: "CLI reference for `aurotrone pairing` (approve/list pairing requests)"
+summary: "CLI reference for `max pairing` (approve/list pairing requests)"
 read_when:
   - You're using pairing-mode DMs and need to approve senders
 title: "Pairing CLI"
 ---
 
-# `aurotrone pairing`
+# `max pairing`
 
-Approve or inspect DM pairing requests for channels that support pairing (chat DMs only - node/device pairing uses [`aurotrone devices`](/cli/devices)).
+Approve or inspect DM pairing requests for channels that support pairing (chat DMs only - node/device pairing uses [`max devices`](/cli/devices)).
 
 Related: [Pairing flow](/channels/pairing)
 
@@ -29,14 +29,14 @@ pending requests and channel allowlist before retrying.
 ## Commands
 
 ```bash
-aurotrone pairing list telegram
-aurotrone pairing list --channel telegram --account work
-aurotrone pairing list telegram --json
+max pairing list telegram
+max pairing list --channel telegram --account work
+max pairing list telegram --json
 
-aurotrone pairing approve <code>
-aurotrone pairing approve telegram <code>
-aurotrone pairing approve telegram <code> --owner
-aurotrone pairing approve --channel telegram --account work <code> --notify
+max pairing approve <code>
+max pairing approve telegram <code>
+max pairing approve telegram <code> --owner
+max pairing approve --channel telegram --account work <code> --notify
 ```
 
 Use `--account <accountId>` to restrict either command to one channel account.
@@ -70,9 +70,9 @@ Approve a pending pairing code and grant that sender DM access. Command ownershi
 
 Usage:
 
-- `aurotrone pairing approve <channel> <code>`
-- `aurotrone pairing approve --channel <channel> <code>`
-- `aurotrone pairing approve <code>` when exactly one pairing-capable channel is configured
+- `max pairing approve <channel> <code>`
+- `max pairing approve --channel <channel> <code>`
+- `max pairing approve <code>` when exactly one pairing-capable channel is configured
 
 Options:
 
@@ -88,7 +88,7 @@ running Gateway, using the approved request's account.
 
 Approval no longer automatically makes a sender the command owner. Pass `--owner` with `pairing approve` to opt in, matching the Control UI's separate `operator.admin`-protected checkbox. If `commands.ownerAllowFrom` has no owner configured, the CLI records the approved sender as the first command owner. It writes an account-qualified entry such as `account:telegram:work:123456789` for the selected channel account. Existing global entries such as `telegram:123456789` remain supported. Later pairing approvals never replace or expand `commands.ownerAllowFrom`, even with `--owner`.
 
-Without `--owner`, an owner-less setup prints a hint after the approval message explaining that the sender is not an owner and that `--owner` opts in during approval. The pairing code is consumed by approval; to configure an owner afterward, run [`aurotrone doctor`](/cli/doctor) for the exact config command rather than reusing the code.
+Without `--owner`, an owner-less setup prints a hint after the approval message explaining that the sender is not an owner and that `--owner` opts in during approval. The pairing code is consumed by approval; to configure an owner afterward, run [`max doctor`](/cli/doctor) for the exact config command rather than reusing the code.
 
 The CLI performs this config bootstrap and optional `--notify` only after an
 acknowledged approval. They retain their existing local config/reload and channel
@@ -96,10 +96,10 @@ notification contracts; they do not run after a refused or uncertain RPC result.
 
 The command owner is the human operator account allowed to run owner-only commands and approve dangerous actions. Those actions include `/diagnostics`, `/export-session`, `/export-trajectory`, `/config`, and exec approvals. Pairing only lets a sender talk to the agent. It does not by itself grant owner privileges; the one-time bootstrap requires `--owner`.
 
-If you approved a sender before the first-owner bootstrap shipped in 2026.4.29, run [`aurotrone doctor`](/cli/doctor). It warns when no command owner is configured. It also shows the exact `aurotrone config set commands.ownerAllowFrom ...` command to fix it.
+If you approved a sender before the first-owner bootstrap shipped in 2026.4.29, run [`max doctor`](/cli/doctor). It warns when no command owner is configured. It also shows the exact `max config set commands.ownerAllowFrom ...` command to fix it.
 
 ## Related
 
 - [CLI reference](/cli)
 - [Channel pairing](/channels/pairing)
-- [`aurotrone qr`](/cli/qr) — mobile/device bootstrap QR and setup code, not a channel DM pairing code
+- [`max qr`](/cli/qr) — mobile/device bootstrap QR and setup code, not a channel DM pairing code

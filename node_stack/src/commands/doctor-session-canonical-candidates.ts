@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { listAgentIds } from "../agents/agent-scope-config.js";
 import { resolveAgentMainSessionKey } from "../config/sessions/main-session.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
@@ -8,7 +8,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { resolveDeliveryProvenCanonicalSessionKey } from "../config/sessions/store-entry.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveSessionStoreAgentId,
   resolveStoredSessionKeyForAgentStore,
@@ -25,7 +25,7 @@ import {
   parseAgentSessionKey,
 } from "../routing/session-key.js";
 import { matrixDmThreadEventId } from "../sessions/session-key-utils.js";
-import { createAurotroneAgentDatabasePathMatcher } from "../state/aurotrone-agent-db.paths.js";
+import { createMaxAgentDatabasePathMatcher } from "../state/max-agent-db.paths.js";
 
 export type CanonicalSessionCandidate = {
   agentId: string;
@@ -59,7 +59,7 @@ type CanonicalSessionRepairGroup = {
 };
 
 function collectCanonicalSessionCandidateFacts(
-  params: { cfg: AurotroneConfig; env: NodeJS.ProcessEnv },
+  params: { cfg: MaxConfig; env: NodeJS.ProcessEnv },
   stores: readonly ExistingAgentDatabaseTarget[],
 ): CanonicalSessionCandidateFact[] {
   const defaultAgentRemoved = !listAgentIds(params.cfg).includes(DEFAULT_AGENT_ID);
@@ -193,7 +193,7 @@ function collectCanonicalSessionCandidateFacts(
 
 export function resolveCanonicalSessionDestination(params: {
   canonicalKey: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   sourceAgentId?: string;
 }) {
@@ -217,11 +217,11 @@ export function resolveCanonicalSessionDestination(params: {
 export type CanonicalPlacementKey = { agentId: string; foldedKey: string; canonicalKey: string };
 
 export function collectCanonicalSessionRepairPlan(
-  params: { cfg: AurotroneConfig; env: NodeJS.ProcessEnv },
+  params: { cfg: MaxConfig; env: NodeJS.ProcessEnv },
   stores: readonly ExistingAgentDatabaseTarget[],
 ) {
   const candidates = collectCanonicalSessionCandidateFacts(params, stores);
-  const isSameDatabasePath = createAurotroneAgentDatabasePathMatcher();
+  const isSameDatabasePath = createMaxAgentDatabasePathMatcher();
   const byCanonicalKey = groupRecords(candidates, (candidate) => {
     const sentinelOwner =
       candidate.canonicalKey === "global" || candidate.canonicalKey === "unknown"

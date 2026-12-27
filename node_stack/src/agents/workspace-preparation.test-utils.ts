@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import * as writerQueue from "../shared/store-writer-queue.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import { createTestCheckpoint, createEnteredGate } from "./entered-gate.test-support.js";
 import * as workspaceBootstrap from "./workspace-bootstrap-publish.js";
 import { holdWorkspacePreparationSnapshot } from "./workspace-preparation-queue.test-support.js";
@@ -34,7 +34,7 @@ export function registerWorkspacePreparationTests({
   expectCompletedWithoutBootstrap,
   expectPathMissing,
 }: {
-  getFixture: () => { state: AurotroneTestState; tempDir: string };
+  getFixture: () => { state: MaxTestState; tempDir: string };
   expectBootstrapSeeded: (dir: string) => Promise<void>;
   expectCompletedWithoutBootstrap: (dir: string) => Promise<void>;
   expectPathMissing: (filePath: string) => Promise<void>;

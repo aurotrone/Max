@@ -1,5 +1,5 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type {
   CommandEntry,
   CommandsListResult,
@@ -23,7 +23,7 @@ import {
 import type { CommandArgChoice } from "../../auto-reply/commands-registry.types.js";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   getPluginCommandEntrySpecs,
   getPluginCommandEntrySpecsFromRegistrations,
@@ -35,7 +35,7 @@ import type { ExecutionSkillWorkspace } from "../../skills/loading/workspace-ski
 export async function buildCommandsListResult(params: {
   sessionEntry?: SessionEntry;
   sessionKey?: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   projectSkillRoot?: ExecutionSkillWorkspace;
   provider?: string;

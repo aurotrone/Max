@@ -410,7 +410,7 @@ it.each(["9.4 identity-less", "9.6 numeric", "9.6 bridge", "9.7 exact"] as const
     const executor = store.processIdentity(process.ppid);
     const runId = randomUUID();
     const spawnerKey =
-      version === "9.6 bridge" ? `${root}/.aurotrone-update-child-${randomUUID()}` : root;
+      version === "9.6 bridge" ? `${root}/.max-update-child-${randomUUID()}` : root;
     const action: ManagedHandoffLease["action"] = {
       kind: "update",
       ...(version === "9.7 exact" ? { mutationProtocol: "original-cancellation-v1" } : {}),
@@ -465,7 +465,7 @@ it.each(["9.4 identity-less", "9.6 numeric", "9.6 bridge", "9.7 exact"] as const
       identity: typeof databaseIdentity,
       legacy = false,
     ): UpdateCommandChildGrant => {
-      const childKey = `${sender.key}/.aurotrone-update-child-${randomUUID()}${legacy ? "" : `-lineage-${childLineageDigest(parent.lease, sender, parent.lease, identity)}`}`;
+      const childKey = `${sender.key}/.max-update-child-${randomUUID()}${legacy ? "" : `-lineage-${childLineageDigest(parent.lease, sender, parent.lease, identity)}`}`;
       const childPayload = legacy
         ? payloadFor(store.processIdentity(process.pid), { kind: "update" }, executor)
         : payloadFor(sender.executor, sender.action);

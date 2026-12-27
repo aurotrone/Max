@@ -31,7 +31,7 @@ env:
 jobs:
   boat_nightly_runner:
     name: Provision Boat nightly runner
-    if: github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main' && !cancelled() && (vars.AUROTRONE_CI_RUNNER_BACKEND == 'boat' || (github.event_name == 'workflow_dispatch' && inputs.operation == 'runner-canary'))
+    if: github.repository == 'max/Max' && github.ref == 'refs/heads/main' && !cancelled() && (vars.MAX_CI_RUNNER_BACKEND == 'boat' || (github.event_name == 'workflow_dispatch' && inputs.operation == 'runner-canary'))
     runs-on: ubuntu-24.04
     # Reserve 10 minutes for recovery plus the original 30-minute provisioning budget.
     timeout-minutes: 40
@@ -86,7 +86,7 @@ jobs:
   runner_canary:
     name: Verify Boat runner scheduling
     needs: [boat_nightly_runner]
-    if: "!cancelled() && github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.operation == 'runner-canary' && needs.boat_nightly_runner.result == 'success'"
+    if: "!cancelled() && github.repository == 'max/Max' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.operation == 'runner-canary' && needs.boat_nightly_runner.result == 'success'"
     runs-on: >-
       ${{ fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON(vars.BOAT_RELEASE_RUNNER_GROUP),
       toJSON(needs.boat_nightly_runner.outputs.nightly_label))) }}
@@ -133,13 +133,13 @@ jobs:
 
   validate:
     needs: [boat_nightly_runner]
-    if: "!cancelled() && (github.event_name != 'workflow_dispatch' || inputs.operation != 'runner-canary') && (vars.AUROTRONE_CI_RUNNER_BACKEND != 'boat' || needs.boat_nightly_runner.result == 'success') && github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main'"
+    if: "!cancelled() && (github.event_name != 'workflow_dispatch' || inputs.operation != 'runner-canary') && (vars.MAX_CI_RUNNER_BACKEND != 'boat' || needs.boat_nightly_runner.result == 'success') && github.repository == 'max/Max' && github.ref == 'refs/heads/main'"
     # The helper watches the parent for up to 720 minutes, like the parent's own
     # release_decision waiter, so this job uses that job's runner and budget.
     runs-on: >-
-      ${{ vars.AUROTRONE_CI_RUNNER_BACKEND == 'boat' &&
+      ${{ vars.MAX_CI_RUNNER_BACKEND == 'boat' &&
       fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON(vars.BOAT_RELEASE_RUNNER_GROUP),
-      toJSON(needs.boat_nightly_runner.outputs.nightly_label))) || (vars.AUROTRONE_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON(vars.AUROTRONE_RELEASE_RUNNER_GROUP), toJSON(vars.AUROTRONE_CI_RUNNER_BACKEND == 'github' && 'ubuntu-24.04' || 'blacksmith-2vcpu-ubuntu-2404'))) || (vars.AUROTRONE_CI_RUNNER_BACKEND == 'github' && 'ubuntu-24.04' || 'blacksmith-2vcpu-ubuntu-2404')) }}
+      toJSON(needs.boat_nightly_runner.outputs.nightly_label))) || (vars.MAX_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON(vars.MAX_RELEASE_RUNNER_GROUP), toJSON(vars.MAX_CI_RUNNER_BACKEND == 'github' && 'ubuntu-24.04' || 'blacksmith-2vcpu-ubuntu-2404'))) || (vars.MAX_CI_RUNNER_BACKEND == 'github' && 'ubuntu-24.04' || 'blacksmith-2vcpu-ubuntu-2404')) }}
     timeout-minutes: 720
     permissions:
       # Dispatch the parent and read its runs and evidence artifacts.
@@ -184,7 +184,7 @@ jobs:
   cleanup_boat_nightly_runner:
     name: Remove Boat nightly runner
     needs: [boat_nightly_runner, validate]
-    if: always() && github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main' && (vars.AUROTRONE_CI_RUNNER_BACKEND == 'boat' || (github.event_name == 'workflow_dispatch' && inputs.operation == 'runner-canary'))
+    if: always() && github.repository == 'max/Max' && github.ref == 'refs/heads/main' && (vars.MAX_CI_RUNNER_BACKEND == 'boat' || (github.event_name == 'workflow_dispatch' && inputs.operation == 'runner-canary'))
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'runner-canary' && 25 || 15 }}
     permissions:

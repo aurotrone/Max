@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import { expectBytesEqual } from "../../test/helpers/file-snapshots.js";
 import { formatCliFailureLines } from "../cli/failure-output.js";
-import * as packageRoot from "../infra/aurotrone-root.js";
+import * as packageRoot from "../infra/max-root.js";
 import * as sqliteSnapshot from "../infra/sqlite-snapshot-source.js";
 import * as driver from "../infra/update-run-driver.js";
 import {
@@ -10,10 +10,10 @@ import {
   finishUpdateRun,
   recordUpdateRunStep,
 } from "../infra/update-run-ledger.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import * as databasePreflight from "./doctor-database-preflight.js";
 import {
@@ -40,7 +40,7 @@ type Scenario = {
 };
 
 async function inspectDoctor(scenario: Scenario) {
-  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  return withMaxTestState({ scenario: "minimal" }, async (state) => {
     const recorded = { host: "update-fixture", pid: 4000, startIdentity: "100" };
     const run = createUpdateRun({
       trigger: "cli",
@@ -61,7 +61,7 @@ async function inspectDoctor(scenario: Scenario) {
       finishUpdateRun(run.runId, { status: "failed", reason: "fixture-finished" });
     }
     await closeStateDatabaseForTest();
-    const databasePath = resolveAurotroneStateSqlitePath();
+    const databasePath = resolveMaxStateSqlitePath();
     const before = fs.readFileSync(databasePath);
     const snapshotPath = state.path("diagnostic.sqlite");
     const cleanup = () => {
@@ -78,7 +78,7 @@ async function inspectDoctor(scenario: Scenario) {
     });
     const schemas = pendingSchema(databasePath, scenario.databaseKind ?? "state", 17, 19);
     vi.spyOn(databasePreflight, "prepareDoctorDatabasePreflight").mockResolvedValue(schemas);
-    vi.spyOn(packageRoot, "resolveAurotronePackageRoot").mockResolvedValue(null);
+    vi.spyOn(packageRoot, "resolveMaxPackageRoot").mockResolvedValue(null);
     vi.spyOn(driver, "readUpdateRunDriver").mockReturnValue(recorded);
     mockProcessPlatform(scenario.platform ?? "win32");
     vi.spyOn(driver, "inspectUpdateRunDriver").mockImplementation((observed) =>
@@ -88,7 +88,7 @@ async function inspectDoctor(scenario: Scenario) {
       vi.stubEnv(name, value);
     }
     if (scenario.update === false) {
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", undefined);
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", undefined);
     }
     let error: unknown;
     const result = await (
@@ -129,7 +129,7 @@ it.each(refusalScenarios)(
     const parentOutput = formatCliFailureLines({
       title: "CLI failed",
       error,
-      argv: ["node", "aurotrone", "doctor", "--fix", "--non-interactive"],
+      argv: ["node", "max", "doctor", "--fix", "--non-interactive"],
       env: {},
     })
       .join("\n")
@@ -139,8 +139,8 @@ it.each(refusalScenarios)(
       .slice(-40)
       .join("\n");
     for (const text of [
-      "Doctor refused update-time schema repair driven by Aurotrone 2026.9.4:",
-      "aurotrone gateway stop && npm install -g aurotrone@",
+      "Doctor refused update-time schema repair driven by Max 2026.9.4:",
+      "max gateway stop && npm install -g max@",
       "original service account, package prefix, profile, and state/config overrides",
     ]) {
       expect(parentOutput).toContain(text);

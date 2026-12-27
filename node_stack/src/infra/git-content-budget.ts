@@ -1,7 +1,7 @@
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
-const budget = resolveGlobalSingleton(Symbol.for("aurotrone.gitContentBudget"), () => ({
+const budget = resolveGlobalSingleton(Symbol.for("max.gitContentBudget"), () => ({
   active: 0,
   activeInteractive: 0,
   waiters: new Set<() => void>(),

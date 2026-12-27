@@ -1,7 +1,7 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream, type Model } from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream, type Model } from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { buildOpenAICompletionsParams } from "max/plugin-sdk/provider-transport-runtime";
 import { expect, it } from "vitest";
 import { runSingleProviderCatalog } from "../test-support/provider-model-test-helpers.js";
 import plugin from "./index.js";
@@ -25,7 +25,7 @@ it.each([
   ["openai/gpt-5.4", "high", undefined, undefined],
   ["gpt-5.6-sol", "high", undefined, undefined],
   ["other/gpt-5.6-sol", "high", undefined, undefined],
-  ["openai/gpt-5.6-sol", "none", "aurotrone-openai-completions-transport", "openai-completions"],
+  ["openai/gpt-5.6-sol", "none", "max-openai-completions-transport", "openai-completions"],
   ["openai/gpt-5.6-sol", "high", "openai-completions", "openai-responses"],
   ["openai/gpt-5.6-sol", "high", "openai-responses", undefined],
 ] as const)(

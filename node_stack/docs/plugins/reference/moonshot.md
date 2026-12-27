@@ -1,5 +1,5 @@
 ---
-summary: "Adds Moonshot model provider support to Aurotrone."
+summary: "Adds Moonshot model provider support to Max."
 read_when:
   - You are installing, configuring, or auditing the moonshot plugin
 title: "Moonshot plugin reference"
@@ -7,15 +7,15 @@ title: "Moonshot plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Adds Moonshot model provider support to Aurotrone.
+Adds Moonshot model provider support to Max.
 
 ## Distribution
 
-- Package: `@aurotrone/moonshot-provider`
-- Install route: npm or AuroHub: `@aurotrone/moonshot-provider`
+- Package: `@max/moonshot-provider`
+- Install route: npm or AuroHub: `@max/moonshot-provider`
 
 ## Surface
 

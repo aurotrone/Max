@@ -6,7 +6,7 @@ import {
   type SessionsProcessesListResult,
   type SessionsProcessesStopResult,
 } from "../../../packages/gateway-protocol/src/schema/session-processes.js";
-import { AUROTRONE_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
+import { MAX_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
 import {
   readBackgroundProcesses,
   stopBackgroundProcess,
@@ -139,7 +139,7 @@ async function observeProcesses(options: GatewayRequestHandlerOptions, stop: boo
             agentId: selected.agentId,
             sessionKey: selected.key,
             assertCurrent,
-          })) !== AUROTRONE_AGENT_RUNTIME_ID))
+          })) !== MAX_AGENT_RUNTIME_ID))
     ) {
       throw new Error(
         "This session's remote process owner is unavailable. Reconnect its worker and retry.",

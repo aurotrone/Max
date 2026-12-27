@@ -169,7 +169,7 @@ flow:
                 args:
                   - pageId:
                       ref: uiPageId
-                    selector: aurotrone-app
+                    selector: max-app
                     timeoutMs:
                       expr: liveTurnTimeoutMs(env, 45000)
               - call: waitForCondition

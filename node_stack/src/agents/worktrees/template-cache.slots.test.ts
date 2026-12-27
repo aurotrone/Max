@@ -21,7 +21,7 @@ let backend: string;
 
 beforeEach(() => {
   root = directories.make("sandbox-template-slots-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   env = { ...process.env };
   now = Date.now();
   installs = [];

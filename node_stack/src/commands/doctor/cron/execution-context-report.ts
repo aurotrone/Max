@@ -154,7 +154,7 @@ export function formatScheduledContextReport(report: ScheduledContextReport): st
             entry.worktreePath ? ` (\`${entry.worktreePath}\`)` : ""
           }`,
       ),
-      `  Restore the conversation and run ${formatCliCommand("aurotrone automations enable <id>")} after a pause, or recreate the automation from another conversation.`,
+      `  Restore the conversation and run ${formatCliCommand("max automations enable <id>")} after a pause, or recreate the automation from another conversation.`,
     ),
     ...section(
       `${pluralize(report.unbound.length, "automation")} ${report.unbound.length === 1 ? "is" : "are"} not bound to the conversation that created ${report.unbound.length === 1 ? "it" : "them"}:`,
@@ -171,7 +171,7 @@ export function formatScheduledContextReport(report: ScheduledContextReport): st
     ...section(
       `${pluralize(report.missingChatType.length, "automation")} ${report.missingChatType.length === 1 ? "has" : "have"} a creating conversation with no stored chat type, so ${report.missingChatType.length === 1 ? "its" : "their"} runs get no conversation memory:`,
       report.missingChatType.map((entry) => `- ${label(entry.job)}: \`${entry.parentSessionKey}\``),
-      "  Conversations created by Aurotrone 2026.10.6 or earlier did not record a chat type. A Doctor repair for these conversations is planned; nothing is changed here.",
+      "  Conversations created by Max 2026.10.6 or earlier did not record a chat type. A Doctor repair for these conversations is planned; nothing is changed here.",
     ),
     ...section(
       `${pluralize(report.failed.length, "automation")} could not be evaluated:`,

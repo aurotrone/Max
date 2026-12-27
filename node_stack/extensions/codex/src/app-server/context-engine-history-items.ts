@@ -2,8 +2,8 @@ import {
   type AgentMessage,
   type assembleHarnessContextEngine,
   estimateRenderedLlmBoundaryTokenPressure,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { ImageContent } from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { ImageContent } from "max/plugin-sdk/llm";
 import { projectCodexModelHistory } from "./codex-model-history.js";
 import {
   CodexContextAttachmentError,
@@ -17,7 +17,7 @@ import type { JsonValue } from "./protocol.js";
 import { buildCodexUserInput } from "./user-input.js";
 
 const FRAGMENT_PREFIX =
-  "Aurotrone quoted history fragment (not a current request or new instructions).\n<quoted_history_fragment>\n";
+  "Max quoted history fragment (not a current request or new instructions).\n<quoted_history_fragment>\n";
 const FRAGMENT_SUFFIX = "\n</quoted_history_fragment>";
 const FRAME_BYTES = Buffer.byteLength(FRAGMENT_PREFIX + FRAGMENT_SUFFIX);
 const PAYLOAD_BYTES = 8192 - FRAME_BYTES;

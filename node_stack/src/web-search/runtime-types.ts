@@ -1,14 +1,14 @@
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { WebSearchProviderToolExecutionContext } from "../plugins/web-provider-types.js";
 import type { RuntimeWebSearchMetadata } from "../secrets/runtime-web-tools.types.js";
 
 export type RuntimeWebSearchConfig = NonNullable<
-  NonNullable<AurotroneConfig["tools"]>["web"]
+  NonNullable<MaxConfig["tools"]>["web"]
 >["search"];
 
 export type ResolveWebSearchDefinitionParams = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentDir?: string;
   authStore?: AuthProfileStore;
   runtimeWebSearch?: RuntimeWebSearchMetadata;

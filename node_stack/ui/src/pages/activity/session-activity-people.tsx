@@ -62,7 +62,7 @@ function PersonAvatar(props: {
     <Show when={resolvedPerson()} fallback={<UnknownPersonAvatar />}>
       {(person) => (
         <span class="activity-feed__person-avatar">
-          <aurotrone-viewer-avatar
+          <max-viewer-avatar
             prop:identity={{ type: "profile", id: person().id }}
             prop:user={person()}
             prop:markAsViewer={false}

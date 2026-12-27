@@ -14,7 +14,7 @@ import { assertStaleDoctorGatewayStopped } from "../commands/doctor-maintenance-
 import * as doctorMaintenance from "../commands/doctor-maintenance.js";
 import { runDoctorSessionSqlite } from "../commands/doctor-session-sqlite.js";
 import { loadExactSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { cronRunLogEntryToDetail } from "../cron/run-history-detail.js";
 import { CronService } from "../cron/service.js";
 import { resolveCronJobsStorePathFromConfig } from "../cron/store.js";
@@ -46,12 +46,12 @@ import * as packageJson from "../infra/package-json.js";
 import { createDoctorServiceInspectionBudget } from "../infra/update-doctor-deadline.js";
 import * as builtRuntime from "../infra/update-git-runtime.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import { runDoctorHealthFlow } from "./doctor-health.js";
 const { mocks, createDoctorRuntime, createDoctorConfig, stubDoctorEnv, withDoctorState } =
   await import("./doctor-health.test-support.js");
@@ -85,16 +85,16 @@ async function expectRefusal(
     failureFacts: facts,
   });
   for (const command of commands) {
-    await expect(run).rejects.toThrow(formatCliCommand(`aurotrone ${command}`, env));
+    await expect(run).rejects.toThrow(formatCliCommand(`max ${command}`, env));
   }
 }
 function resultState(
-  run: (state: AurotroneTestState, resultPath: string, before: Buffer) => Promise<void>,
+  run: (state: MaxTestState, resultPath: string, before: Buffer) => Promise<void>,
 ) {
   return withDoctorState(async (state) => {
     await state.writeConfig({});
     const resultPath = state.path("doctor-result.json");
-    vi.stubEnv("AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", resultPath);
+    vi.stubEnv("MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", resultPath);
     await run(state, resultPath, fs.readFileSync(state.configPath));
   });
 }
@@ -110,7 +110,7 @@ function snapshot(runtime: GatewayServiceRuntime, port: number) {
   };
 }
 
-function managedService(state: AurotroneTestState, events: string[] = []) {
+function managedService(state: MaxTestState, events: string[] = []) {
   let running = true;
   let pid = 4200;
   mocks.resident.mockImplementation(() => (running ? { pid } : undefined));
@@ -128,12 +128,12 @@ function managedService(state: AurotroneTestState, events: string[] = []) {
     readCommand: async () => ({
       programArguments: [
         process.execPath,
-        path.join(process.cwd(), "aurotrone.mjs"),
+        path.join(process.cwd(), "max.mjs"),
         "gateway",
         "--port",
         "19754",
       ],
-      environment: { AUROTRONE_STATE_DIR: state.stateDir, AUROTRONE_CONFIG_PATH: state.configPath },
+      environment: { MAX_STATE_DIR: state.stateDir, MAX_CONFIG_PATH: state.configPath },
     }),
     readRuntime: async (): Promise<GatewayServiceRuntime> => ({
       status: running ? "running" : "stopped",
@@ -170,16 +170,16 @@ function inspectStaleBuild() {
 
 beforeEach(() => {
   stubDoctorEnv({
-    AUROTRONE_UPDATE_IN_PROGRESS: "1",
-    AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
-    AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-    AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: undefined,
-    AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: undefined,
-    AUROTRONE_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART: undefined,
-    AUROTRONE_UPDATE_RUN_HANDOFF: undefined,
-    AUROTRONE_UPDATE_RUN_ID: undefined,
-    AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH: undefined,
-    AUROTRONE_SERVICE_REPAIR_POLICY: undefined,
+    MAX_UPDATE_IN_PROGRESS: "1",
+    MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
+    MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+    MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: undefined,
+    MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: undefined,
+    MAX_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART: undefined,
+    MAX_UPDATE_RUN_HANDOFF: undefined,
+    MAX_UPDATE_RUN_ID: undefined,
+    MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH: undefined,
+    MAX_SERVICE_REPAIR_POLICY: undefined,
   });
   mocks.config.mockReset().mockReturnValue({});
   mocks.packageRoot.mockReturnValue(process.cwd());
@@ -212,7 +212,7 @@ it.each([
   "keeps update Doctor successful with a %s heartbeat runtime owner",
   async (ownership) => {
     await resultState(async (state, resultPath) => {
-      const cfg: AurotroneConfig = createDoctorConfig(state);
+      const cfg: MaxConfig = createDoctorConfig(state);
       const missingRunOwner = ownership === "missing-run-owner";
       const legacyDefault = ownership === "legacy-default";
       if (legacyDefault) {
@@ -234,7 +234,7 @@ it.each([
       const replayFinishedRun = ownership === "notification" || disabledDuringConversion;
       const offline =
         ownership === "stopped" || missingRunOwner || legacyDefault || replayFinishedRun;
-      const storeKey = runAurotroneStateWriteTransaction(
+      const storeKey = runMaxStateWriteTransaction(
         ({ db }) => {
           const key = resolveCronStoreKeyInDatabase(db, storePath, state.env);
           const job = upsertCronJobRow(
@@ -316,7 +316,7 @@ it.each([
         { env: state.env },
       );
       const read = () =>
-        withExistingAurotroneStateDatabaseReadOnly(
+        withExistingMaxStateDatabaseReadOnly(
           ({ db }) => ({
             rows: loadCronRows(db, storeKey),
             history: readCronRunRecordsInDatabase(db),
@@ -350,7 +350,7 @@ it.each([
             expect(await service.readRuntime()).toMatchObject({ status: "stopped" });
           }
           if (legacyDefault) {
-            runAurotroneStateWriteTransaction(
+            runMaxStateWriteTransaction(
               (database) => {
                 const [job] = decodeDoctorHeartbeatJobRows(loadCronRows(database.db, storeKey));
                 expect(job).toBeDefined();
@@ -410,7 +410,7 @@ it.each([
           expect(recovered.state.lastDurationMs).toBe(500);
           expect(after.history).toHaveLength(1);
           expect(
-            withExistingAurotroneStateDatabaseReadOnly(
+            withExistingMaxStateDatabaseReadOnly(
               ({ db }) => readCronQuarantinedJobsInDatabase(db, storeKey),
               { env: state.env },
             ),
@@ -704,7 +704,7 @@ it("records advisory restoration when the service runs without verified readines
           "Gateway started after Doctor maintenance, but readiness was not verified",
           "synthetic readiness failure",
           ...["status --deep", "diagnostics export"].map((command) =>
-            formatCliCommand(`aurotrone gateway ${command}`, state.env),
+            formatCliCommand(`max gateway ${command}`, state.env),
           ),
         ].map((warning) => expect.stringContaining(warning)),
       ),
@@ -723,12 +723,12 @@ it.each([false, true])(
   "refuses repair behind a live legacy tempfile lock (external=%s)",
   async (external) => {
     if (external) {
-      vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", "external");
+      vi.stubEnv("MAX_SERVICE_REPAIR_POLICY", "external");
     }
     await resultState(async (state, resultPath, configBefore) => {
       const legacyTmpDir = state.path("legacy-tmp");
       const uid = process.getuid?.();
-      const lockDir = path.join(legacyTmpDir, uid === undefined ? "aurotrone" : `aurotrone-${uid}`);
+      const lockDir = path.join(legacyTmpDir, uid === undefined ? "max" : `max-${uid}`);
       fs.mkdirSync(lockDir, { recursive: true });
       const configHash = createHash("sha256").update(state.configPath).digest("hex").slice(0, 8);
       const lockPath = path.join(lockDir, `gateway.${configHash}.lock`);
@@ -760,7 +760,7 @@ it.each([false, true])(
         expectUncalled(service.stop, service.restart, mocks.config, mocks.runContributions);
         expect(fs.readFileSync(state.configPath)).toEqual(configBefore);
         expect(fs.readFileSync(lockPath, "utf8")).toBe(lockBefore);
-        expect(fs.existsSync(resolveAurotroneStateSqlitePath(state.env))).toBe(false);
+        expect(fs.existsSync(resolveMaxStateSqlitePath(state.env))).toBe(false);
         expectResult(resultPath, {
           status: "error",
           configHash: "unchanged",

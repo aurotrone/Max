@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import {
@@ -13,7 +13,7 @@ import {
   runOutsideGatewayRootWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { readCronRunHistoryPageForTests } from "./run-history.test-support.js";
 import { CronService } from "./service.js";
@@ -78,8 +78,8 @@ async function withReceiver(
   const receiver = await createWebhookReceiver();
   const crons: CronService[] = [];
   try {
-    await withAurotroneTestState(
-      { layout: "state-only", prefix: `aurotrone-cron-${prefix}-` },
+    await withMaxTestState(
+      { layout: "state-only", prefix: `max-cron-${prefix}-` },
       async (state) => {
         const storePath = state.path("cron", "jobs.json");
         try {
@@ -293,8 +293,8 @@ describe("cron delivery outcomes", { concurrent: false }, () => {
   it.each(["transport", "admission"] as const)(
     "falls back to the exact job owner when Gateway alert %s rejects",
     async (failure) => {
-      await withAurotroneTestState(
-        { layout: "state-only", prefix: "aurotrone-cron-alert-fallback-" },
+      await withMaxTestState(
+        { layout: "state-only", prefix: "max-cron-alert-fallback-" },
         async (state) => {
           const enqueueSystemEvent = vi.fn();
           const enqueueSessionEvent = vi.fn<NonNullable<CronServiceDeps["enqueueSessionEvent"]>>();

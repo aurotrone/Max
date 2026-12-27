@@ -4,11 +4,11 @@ import { createRequire } from "node:module";
 import type {
   ChannelMessageSendTextContext,
   MessageReceipt,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { loadOutboundMediaFromUrl } from "aurotrone/plugin-sdk/outbound-media";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { loadOutboundMediaFromUrl } from "max/plugin-sdk/outbound-media";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import { vi } from "vitest";
 import { zalouserPlugin } from "./channel.js";
 import { setZalouserRuntime } from "./runtime.js";
@@ -141,7 +141,7 @@ function createSdkContext(
 
 export class SendHarness {
   readonly profile = "handoff-test";
-  readonly cfg: AurotroneConfig = { channels: { zalouser: { profile: this.profile } } };
+  readonly cfg: MaxConfig = { channels: { zalouser: { profile: this.profile } } };
   readonly requests: SentRequest[] = [];
   readonly cookieWaits: Gate[] = [];
   private readonly gates: Gate[] = [];

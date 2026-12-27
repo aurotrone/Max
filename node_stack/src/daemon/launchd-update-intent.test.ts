@@ -13,7 +13,7 @@ import { readGatewayLockProcessNamespace } from "../infra/gateway-lock-payload.j
 import { resolveGatewayLockPaths } from "../infra/gateway-lock.js";
 import { readGatewayOwnerLease } from "../infra/gateway-owner-lease.js";
 import { writeGatewayRestartIntentSync } from "../infra/restart-intent.js";
-import * as tempRoot from "../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../infra/tmp-max-dir.js";
 import {
   createManagedHandoffLeaseStore,
   resolveManagedUpdateLeaseDatabasePath,
@@ -22,8 +22,8 @@ import * as exec from "../process/exec.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import * as pidIdentity from "../shared/pid-alive.js";
 import { getFileLockProcessStartTime, isPidAlive } from "../shared/pid-alive.js";
-import * as existingWrites from "../state/aurotrone-state-db-existing-write.js";
-import * as stateDb from "../state/aurotrone-state-db.js";
+import * as existingWrites from "../state/max-state-db-existing-write.js";
+import * as stateDb from "../state/max-state-db.js";
 import * as launchctl from "./launchd-exec.js";
 import { buildLaunchAgentPlist } from "./launchd-plist.js";
 import { decodeLaunchAgentPlistFixture } from "./launchd-plist.test-support.js";
@@ -50,11 +50,11 @@ let atBootout: unknown;
 let mutations: string[];
 let revoked: boolean;
 let cleanupServingChild: (() => Promise<void>) | undefined;
-const label = "ai.aurotrone.private-update-intent-test";
+const label = "ai.max.private-update-intent-test";
 const runId = "native-intent-test-run";
 const ownerError = "Cannot verify a live serving Gateway owner";
 
-const database = () => stateDb.openAurotroneStateDatabase({ env: effectiveEnv }).db;
+const database = () => stateDb.openMaxStateDatabase({ env: effectiveEnv }).db;
 const intentRow = () =>
   database().prepare("SELECT pid, reason, updated_at_ms FROM gateway_restart_intent").get();
 const run = (sql: string, ...params: SQLInputValue[]) =>
@@ -64,7 +64,7 @@ const run = (sql: string, ...params: SQLInputValue[]) =>
 const writeJson = (file: string, value: unknown) => fs.writeFileSync(file, JSON.stringify(value));
 async function startChild(source: string) {
   child = spawn(process.execPath, ["-e", source], {
-    env: { HOME: root, AUROTRONE_STATE_DIR: effectiveEnv.AUROTRONE_STATE_DIR },
+    env: { HOME: root, MAX_STATE_DIR: effectiveEnv.MAX_STATE_DIR },
     stdio: ["ignore", "pipe", "pipe"],
   });
   closed = once(child, "close");
@@ -105,8 +105,8 @@ function expectPreserved() {
   expect([mutations, intentRow(), isPidAlive(pid)]).toEqual([[], undefined, true]);
 }
 function interceptIntent(after: (recorded: boolean) => void, fail = false) {
-  const write = existingWrites.runExistingAurotroneStateWriteTransaction;
-  vi.spyOn(existingWrites, "runExistingAurotroneStateWriteTransaction").mockImplementation(
+  const write = existingWrites.runExistingMaxStateWriteTransaction;
+  vi.spyOn(existingWrites, "runExistingMaxStateWriteTransaction").mockImplementation(
     (mutate, options, contract) => {
       const intent = contract.operationLabel === "gateway.restart-intent.write";
       if (intent && fail) {
@@ -157,8 +157,8 @@ async function transferred() {
   mutateHandoff("payload_json = ?", JSON.stringify(payload));
   const meta = path.join(root, "handoff-meta.json");
   writeJson(meta, { version: 1, meta: { root, runId, handoffId: "handoff-owner" } });
-  env.AUROTRONE_UPDATE_RUN_HANDOFF = "1";
-  env.AUROTRONE_CONTROL_PLANE_UPDATE_SENTINEL_META = meta;
+  env.MAX_UPDATE_RUN_HANDOFF = "1";
+  env.MAX_CONTROL_PLANE_UPDATE_SENTINEL_META = meta;
   return { store, payload, meta };
 }
 
@@ -171,25 +171,25 @@ beforeEach(async () => {
   });
   root = fs.realpathSync(dirs.make("launchd-update-intent-"));
   fs.mkdirSync(path.join(root, "dist"));
-  writeJson(path.join(root, "package.json"), { name: "aurotrone", version: "2026.9.4" });
+  writeJson(path.join(root, "package.json"), { name: "max", version: "2026.9.4" });
   fs.writeFileSync(path.join(root, "dist", "index.js"), "// private service definition fixture\n");
   const tmp = path.join(root, "private-tmp");
   fs.mkdirSync(tmp, { mode: 0o700 });
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(tmp);
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(tmp);
   expect(resolveManagedUpdateLeaseDatabasePath()).toBe(
     path.join(tmp, "managed-update-handoffs.sqlite"),
   );
   expect(fs.realpathSync(path.dirname(resolveManagedUpdateLeaseDatabasePath()))).toBe(tmp);
   env = {
     HOME: root,
-    AUROTRONE_STATE_DIR: path.join(root, "caller-state"),
-    AUROTRONE_LAUNCHD_LABEL: label,
+    MAX_STATE_DIR: path.join(root, "caller-state"),
+    MAX_LAUNCHD_LABEL: label,
   };
   effectiveEnv = {
-    AUROTRONE_STATE_DIR: path.join(root, "service-state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "service.json"),
+    MAX_STATE_DIR: path.join(root, "service-state"),
+    MAX_CONFIG_PATH: path.join(root, "service.json"),
   };
-  fs.writeFileSync(effectiveEnv.AUROTRONE_CONFIG_PATH!, "{}");
+  fs.writeFileSync(effectiveEnv.MAX_CONFIG_PATH!, "{}");
   await startChild("process.stdout.write('ready\\n'); setInterval(()=>{}, 60000)");
   vi.spyOn(serviceMembership, "inspectServiceProcessMembershipSync").mockImplementation((target) =>
     target === pid ? "outside" : "unknown",
@@ -314,7 +314,7 @@ afterEach(async () => {
   cleanupServingChild = undefined;
   await cleanup?.();
   await closeChild();
-  stateDb.closeAurotroneStateDatabaseForTest();
+  stateDb.closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -328,7 +328,7 @@ it.each(["direct-original", "transferred", "already-stopped", "explicit-stop"])(
       await closeChild();
       run("DELETE FROM state_leases WHERE scope='gateway-owner'");
     } else if (mode === "explicit-stop") {
-      env.AUROTRONE_UPDATE_RUN_HANDOFF = "1";
+      env.MAX_UPDATE_RUN_HANDOFF = "1";
     }
     await stop(mode !== "explicit-stop");
     expect(atBootout).toEqual(
@@ -337,7 +337,7 @@ it.each(["direct-original", "transferred", "already-stopped", "explicit-stop"])(
     expect(mutations).toEqual(["bootout"]);
     expect(isPidAlive(pid)).toBe(false);
     if (authentic) {
-      expect(fs.existsSync(env.AUROTRONE_STATE_DIR!)).toBe(false);
+      expect(fs.existsSync(env.MAX_STATE_DIR!)).toBe(false);
     }
   },
 );
@@ -387,7 +387,7 @@ it.each(["missing", "missing-marker", "wrong-run", "replaced", "wrong-pid", "sta
   async (fault) => {
     const { store, payload, meta } = await transferred();
     if (fault === "missing-marker") {
-      delete env.AUROTRONE_UPDATE_RUN_HANDOFF;
+      delete env.MAX_UPDATE_RUN_HANDOFF;
     }
     if (fault === "missing") {
       fs.rmSync(meta);

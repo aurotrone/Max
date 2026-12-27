@@ -572,7 +572,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_RETIRED: LegacyConfigMigrationSpec
       {
         path: ["hooks", "internal", "handlers"],
         message:
-          'hooks.internal.handlers is retired. Move each module to a managed/workspace hook directory with HOOK.md + handler file before running "aurotrone doctor --fix"; the fix removes retired registrations and does not materialize executable files.',
+          'hooks.internal.handlers is retired. Move each module to a managed/workspace hook directory with HOOK.md + handler file before running "max doctor --fix"; the fix removes retired registrations and does not materialize executable files.',
       },
     ],
     apply: (raw, changes) => {

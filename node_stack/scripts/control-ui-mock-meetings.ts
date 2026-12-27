@@ -2,7 +2,7 @@ import type {
   TranscriptSessionSummary,
   TranscriptsGetResult,
   TranscriptsListResult,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 
 const HOUR_MS = 3_600_000;
 const MINUTE_MS = 60_000;
@@ -149,7 +149,7 @@ function buildNotes(session: TranscriptSessionSummary): TranscriptsGetResult["su
       "## Risks",
       "- Leave time for mobile testing.",
       "## Follow-up command",
-      "```\naurotrone transcripts export --format markdown --selector 2026-10-31/onboarding-review --output ./notes/onboarding-review.md\n```",
+      "```\nmax transcripts export --format markdown --selector 2026-10-31/onboarding-review --output ./notes/onboarding-review.md\n```",
     ].join("\n\n"),
   };
 }

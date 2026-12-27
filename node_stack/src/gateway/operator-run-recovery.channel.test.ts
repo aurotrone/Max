@@ -1,13 +1,13 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { getCommandOwnerAuthority } from "../auto-reply/command-owner-authority.js";
 import { prepareInternalGetReplyOptions } from "../auto-reply/reply/get-reply.types.js";
 import { withAdminIngress } from "../channels/message-access/operator-authority.test-support.js";
 import { resolvePendingInputEndCause } from "../sessions/user-turn-transcript-processing.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { changeCanonicalUserChannelIdentity } from "../state/user-channel-identity-operations.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { decodeQueuedOperatorRecoverySource } from "./operator-run-recovery-source.codec.js";
@@ -29,7 +29,7 @@ it.each(["unlink", "reassign"] as const)(
       const queuedPath = path.join(state.stateDir, "queued-member.json");
       await writeFile(queuedPath, JSON.stringify(captureQueuedOperatorRecoverySource(original)));
       retire();
-      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(state.env));
+      await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(state.env));
       const source = decodeQueuedOperatorRecoverySource(
         JSON.parse(await readFile(queuedPath, "utf8")),
       );

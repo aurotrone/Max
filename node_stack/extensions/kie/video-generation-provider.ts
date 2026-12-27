@@ -1,9 +1,9 @@
 import {
   downloadGeneratedVideoAsset,
   resolveGeneratedMediaMaxBytes,
-} from "aurotrone/plugin-sdk/media-generation-runtime";
-import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
-import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/media-generation-runtime";
+import { isProviderApiKeyConfiguredAsync } from "max/plugin-sdk/provider-auth";
+import { resolveApiKeyForProvider } from "max/plugin-sdk/provider-auth-runtime";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
@@ -11,15 +11,15 @@ import {
   postJsonResponse,
   resolveProviderHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
-} from "aurotrone/plugin-sdk/provider-http";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-http";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type {
   GeneratedVideoAsset,
   VideoGenerationModeCapabilities,
   VideoGenerationProvider,
   VideoGenerationProviderCapabilities,
   VideoGenerationSourceAsset,
-} from "aurotrone/plugin-sdk/video-generation";
+} from "max/plugin-sdk/video-generation";
 
 type ModelInput = {
   durations?: readonly number[];
@@ -383,7 +383,7 @@ export function buildKieVideoGenerationProvider(): VideoGenerationProvider {
             `${uploadHttp.baseUrl}/api/file-base64-upload`,
             {
               base64Data,
-              uploadPath: "aurotrone/video-inputs",
+              uploadPath: "max/video-inputs",
             },
             uploadHttp,
           );

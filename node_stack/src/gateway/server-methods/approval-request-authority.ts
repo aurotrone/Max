@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { getAgentRunApprovalSessionId } from "../../infra/agent-run-registry.js";
 import {
   bindApprovalAuditSource,

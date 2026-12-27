@@ -6,8 +6,8 @@ import { acquireDebugProxyCaptureStoreAsync } from "../proxy-capture/store.async
 import type { DebugProxyCliStore } from "../proxy-capture/store.types.js";
 import type { CaptureWorkerOperations } from "../proxy-capture/store.worker-contract.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import { runWithLocalStateOwner } from "./local-state-owner.js";
 import { registerSignalExitGate } from "./signal-exit-barrier.js";
 
@@ -37,11 +37,11 @@ export function withProxyCaptureOwner<T>(
                   method: "debugProxy.capture",
                   params: { command: { type, input: wireInput } },
                   target: "debug proxy capture",
-                  recoveryCommand: "aurotrone proxy sessions",
+                  recoveryCommand: "max proxy sessions",
                   assertTargetCurrent: assertCurrent,
                   runLocal: ({ assertCurrent: assertOwnerCurrent }) =>
-                    runAurotroneStateWorkerOperation(
-                      captureAurotroneStateWorkerContext({ env }),
+                    runMaxStateWorkerOperation(
+                      captureMaxStateWorkerContext({ env }),
                       (scope) => scope.execute({ type, input }),
                       { assertCurrent: assertOwnerCurrent },
                     ),
@@ -54,7 +54,7 @@ export function withProxyCaptureOwner<T>(
               controller.signal.throwIfAborted();
               return await action(
                 {
-                  dbPath: path.join(resolveStateDir(env), "state", "aurotrone.sqlite"),
+                  dbPath: path.join(resolveStateDir(env), "state", "max.sqlite"),
                   upsertSession: (input) => execute("capture.upsertSession", input),
                   endSession: (sessionId, endedAt = Date.now()) =>
                     execute("capture.endSession", { sessionId, endedAt }),

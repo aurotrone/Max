@@ -1,9 +1,9 @@
 ---
 title: "Agent runtime architecture"
-summary: "How Aurotrone structures the built-in agent runtime: code layout, boundaries, resource manifests, and runtime selection."
+summary: "How Max structures the built-in agent runtime: code layout, boundaries, resource manifests, and runtime selection."
 ---
 
-Aurotrone owns the built-in agent runtime. Runtime code lives under `src/agents/`, model/provider transport lives under `src/llm/`, and `aurotrone/plugin-sdk/*` barrels expose the plugin-facing contracts.
+Max owns the built-in agent runtime. Runtime code lives under `src/agents/`, model/provider transport lives under `src/llm/`, and `max/plugin-sdk/*` barrels expose the plugin-facing contracts.
 
 ## Runtime Layout
 
@@ -11,16 +11,16 @@ Aurotrone owns the built-in agent runtime. Runtime code lives under `src/agents/
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/agents/embedded-agent-runner/` | Built-in attempt loop (`run.ts`, `run/`), model selection and provider normalization (`model*.ts`), per-provider request params (`extra-params.*`), compaction, transcript and session wiring.                            |
 | `src/agents/sessions/`              | Session persistence (`session-manager.ts`), resource discovery (`package-manager.ts`, `resource-loader.ts`), in-session `extensions` loading, prompt templates, skills, themes, and TUI-backed tool renderers (`tools/`). |
-| `packages/agent-core/`              | Reusable agent core (`@aurotrone/agent-core`): agent loop, harness types, messages, compaction helpers, prompt templates, skills, and session storage contracts.                                                           |
-| `src/agents/runtime/`               | Aurotrone facade that wires `@aurotrone/agent-core` to the plugin SDK LLM runtime and re-exports it plus local proxy utilities.                                                                                             |
-| `src/agents/agent-tools*.ts`        | Aurotrone-owned tool definitions, parameter schemas, tool policy, before/after tool-call adapters, and host/sandbox edit tools.                                                                                            |
+| `packages/agent-core/`              | Reusable agent core (`@max/agent-core`): agent loop, harness types, messages, compaction helpers, prompt templates, skills, and session storage contracts.                                                           |
+| `src/agents/runtime/`               | Max facade that wires `@max/agent-core` to the plugin SDK LLM runtime and re-exports it plus local proxy utilities.                                                                                             |
+| `src/agents/agent-tools*.ts`        | Max-owned tool definitions, parameter schemas, tool policy, before/after tool-call adapters, and host/sandbox edit tools.                                                                                            |
 | `src/agents/agent-hooks/`           | Built-in runtime hooks: compaction safeguard, compaction instructions, context pruning.                                                                                                                                   |
 | `src/agents/harness/`               | Harness registry, selection policy, and lifecycle for the built-in and plugin-registered harnesses.                                                                                                                       |
 | `src/llm/`                          | Model/provider registry, transport helpers, and provider-specific stream implementations (`src/llm/providers/`).                                                                                                          |
 
 ## Boundaries
 
-Core calls the built-in runtime through Aurotrone modules and SDK barrels. No external agent framework packages remain. Plugins use documented `aurotrone/plugin-sdk/*` entrypoints and do not import `src/**` internals.
+Core calls the built-in runtime through Max modules and SDK barrels. No external agent framework packages remain. Plugins use documented `max/plugin-sdk/*` entrypoints and do not import `src/**` internals.
 
 `@earendil-works/pi-tui` remains a third-party dependency: a terminal component toolkit used by the local TUI and session tool renderers. Internalizing it would be a separate vendoring effort.
 
@@ -38,11 +38,11 @@ references when a provider replaces fields such as `content` or `usage`.
 
 ## Manifests
 
-Resource packages declare Aurotrone resources in `package.json` metadata. Entries are file paths or globs relative to the package root:
+Resource packages declare Max resources in `package.json` metadata. Entries are file paths or globs relative to the package root:
 
 ```json
 {
-  "aurotrone": {
+  "max": {
     "extensions": ["extensions/index.ts"],
     "skills": ["skills/*.md"],
     "prompts": ["prompts/*.md"],
@@ -55,11 +55,11 @@ Resource types not listed in a manifest fall back to discovery of conventional `
 
 ## Runtime Selection
 
-- The built-in runtime id is `aurotrone`. The legacy alias `pi` normalizes to `aurotrone`. The alias `codex-app-server` normalizes to `codex`.
+- The built-in runtime id is `max`. The legacy alias `pi` normalizes to `max`. The alias `codex-app-server` normalizes to `codex`.
 - Plugin harnesses register additional runtime ids (for example `codex`).
 - Runtime policy is model/provider-scoped `agentRuntime.id` config (model entry wins over provider entry). Unset or `default` resolves to `auto`.
-- `auto` selects a registered plugin harness that supports the effective provider route, otherwise the built-in Aurotrone runtime. A provider or model prefix alone never selects a harness.
-- OpenAI may select `codex` implicitly. This happens only for an exact official HTTPS Platform Responses or ChatGPT Responses route with no authored request override. Completions adapters, custom endpoints, and routes with authored request behavior stay on `aurotrone`. Plaintext official HTTP endpoints are rejected. See [OpenAI implicit agent runtime](https://docs.aurotrone.ai/providers/openai/runtimes#implicit-agent-runtime).
+- `auto` selects a registered plugin harness that supports the effective provider route, otherwise the built-in Max runtime. A provider or model prefix alone never selects a harness.
+- OpenAI may select `codex` implicitly. This happens only for an exact official HTTPS Platform Responses or ChatGPT Responses route with no authored request override. Completions adapters, custom endpoints, and routes with authored request behavior stay on `max`. Plaintext official HTTP endpoints are rejected. See [OpenAI implicit agent runtime](https://docs.max.ai/providers/openai/runtimes#implicit-agent-runtime).
 
 ## Model Runtime Generations
 
@@ -76,17 +76,17 @@ Auth-triggered publication allows up to two fresh-generation retries for superse
 ## Compute workers
 
 Code-mode execution, compaction planning, and file-tool planning use the reusable `WorkerTaskPool`.
-Its scheduler and task protocol live in the private `@aurotrone/worker-runtime`
-package. The Aurotrone host adapter owns native worker creation, resource custody,
+Its scheduler and task protocol live in the private `@max/worker-runtime`
+package. The Max host adapter owns native worker creation, resource custody,
 and process accounting. Plugins use the public
-[worker SDK entrypoints](https://docs.aurotrone.ai/plugins/sdk-overview/infrastructure#worker-task-admission).
+[worker SDK entrypoints](https://docs.max.ai/plugins/sdk-overview/infrastructure#worker-task-admission).
 
 The package keeps task results, execution settlement, and resource release as
 separate facts. A retained task can return a result while its owner still holds
 the worker and input charge. Native operations, database resources, and cleanup
 receipts make that distinction necessary; a general-purpose task queue alone
 does not replace those owners. The
-[package contributor guide](https://github.com/aurotrone/aurotrone/blob/main/packages/worker-runtime/README.md)
+[package contributor guide](https://github.com/max/Max/blob/main/packages/worker-runtime/README.md)
 explains the host boundary, async context lifetime, and reproducible benchmarks.
 
 These compute pools share a CPU admission limit of `max(1, availableParallelism() - 1)`
@@ -133,7 +133,7 @@ preparation settles.
 Waiting compute pools request checkpoints from code-mode host exchanges so that
 nested work can progress. Idle workers release CPU admission and retire after
 the pool's idle timeout. Local `node:diagnostics_channel` subscribers to
-`aurotrone.worker.task` can observe queue, preparation, execution wall time,
+`max.worker.task` can observe queue, preparation, execution wall time,
 message transfer time, and pending task/input counts. These events contain no
 task inputs; execution wall time includes worker startup and host waits.
 
@@ -146,5 +146,5 @@ An actual provider HTTP 408 retains the provider timeout and fallback policy.
 
 ## Related
 
-- [Aurotrone agent runtime workflow](aurotrone-agent-runtime.md)
-- [Agent runtimes](https://docs.aurotrone.ai/concepts/agent-runtimes)
+- [Max agent runtime workflow](max-agent-runtime.md)
+- [Agent runtimes](https://docs.max.ai/concepts/agent-runtimes)

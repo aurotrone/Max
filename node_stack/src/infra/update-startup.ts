@@ -2,14 +2,14 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   asDateTimestampMs,
   timestampMsToIsoString,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import type {
   UpdateAvailable,
   UpdateScheduleState,
 } from "../../packages/gateway-protocol/src/index.js";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { computeNextRunAtMs } from "../cron/schedule.js";
 import {
   readConfigMachineStateAsync,
@@ -91,7 +91,7 @@ const ONE_HOUR_MS = 60 * 60 * 1000;
 const AUTO_STABLE_DELAY_HOURS = 6;
 const AUTO_STABLE_JITTER_HOURS = 12;
 
-function autoScheduleWindow(cfg: AurotroneConfig, nowMs: number): number | undefined {
+function autoScheduleWindow(cfg: MaxConfig, nowMs: number): number | undefined {
   const expr = cfg.update?.auto?.schedule;
   if (!expr) {
     return undefined;
@@ -103,7 +103,7 @@ function autoScheduleWindow(cfg: AurotroneConfig, nowMs: number): number | undef
     : undefined;
 }
 
-function hasRecentAutoAttempt(cfg: AurotroneConfig, lastAttemptAt: number | null, nowMs: number) {
+function hasRecentAutoAttempt(cfg: MaxConfig, lastAttemptAt: number | null, nowMs: number) {
   if (lastAttemptAt === null || !Number.isFinite(lastAttemptAt)) {
     return false;
   }
@@ -115,7 +115,7 @@ function hasRecentAutoAttempt(cfg: AurotroneConfig, lastAttemptAt: number | null
 }
 
 export function resolveCheckIntervalMs(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   installKind?: UpdateCheckResult["installKind"],
 ): number {
   const channel = normalizeUpdateChannel(cfg.update?.channel) ?? DEFAULT_PACKAGE_CHANNEL;
@@ -233,7 +233,7 @@ async function recordAutoUpdateAttempt(version: string): Promise<void> {
 
 export async function runGatewayUpdateCheck(
   params: {
-    getConfig: () => AurotroneConfig;
+    getConfig: () => MaxConfig;
     log: { info: (msg: string, meta?: Record<string, unknown>) => void };
     isNixMode: boolean;
     allowInTests?: boolean;
@@ -303,7 +303,7 @@ async function runGatewayUpdateCheckOwned(
         current.update?.auto?.enabled === true &&
         current.update?.auto?.schedule === configuredSchedule &&
         current.update?.checkOnStart !== false &&
-        !isTruthyEnvValue(process.env.AUROTRONE_NO_AUTO_UPDATE) &&
+        !isTruthyEnvValue(process.env.MAX_NO_AUTO_UPDATE) &&
         !isGatewayExternallySupervised() &&
         resolveEffectiveUpdateChannel({
           configChannel: normalizeUpdateChannel(current.update?.channel),
@@ -410,7 +410,7 @@ async function runGatewayUpdateCheckOwned(
   };
   lifecycle.announceDevGitUpdate = announceDevGitUpdate;
   const autoEnabled = Boolean(cfg.update?.auto?.enabled);
-  const autoDisabledByEnv = isTruthyEnvValue(process.env.AUROTRONE_NO_AUTO_UPDATE);
+  const autoDisabledByEnv = isTruthyEnvValue(process.env.MAX_NO_AUTO_UPDATE);
   if (cfg.update?.checkOnStart === false || autoDisabledByEnv) {
     const schedule = getUpdateSchedule();
     const install = lifecycle.installStatus?.status;
@@ -682,7 +682,7 @@ async function runGatewayUpdateCheckOwned(
     const shouldNotify =
       state.lastNotifiedVersion !== resolved.version || state.lastNotifiedTag !== tag;
     if (shouldNotify) {
-      const updateNotice = `update available (${tag}): v${resolved.version} (current v${VERSION}). Run: ${formatCliCommand("aurotrone update")}`;
+      const updateNotice = `update available (${tag}): v${resolved.version} (current v${VERSION}). Run: ${formatCliCommand("max update")}`;
       const note = telemetryUpdate?.note
         ? sanitizeTerminalText(telemetryUpdate.note).trim().slice(0, 500)
         : undefined;
@@ -732,7 +732,7 @@ async function runGatewayUpdateCheckOwned(
       retryChannel !== undefined &&
       Boolean(
         detectRespawnSupervisor(process.env, process.platform, {
-          includeLinuxAurotroneGatewayServiceMarker: true,
+          includeLinuxMaxGatewayServiceMarker: true,
         }),
       ) &&
       (await readOwedPluginRetry());

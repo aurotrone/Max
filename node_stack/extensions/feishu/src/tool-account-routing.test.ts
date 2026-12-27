@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
-import type { AurotronePluginApi } from "../runtime-api.js";
+import type { MaxPluginApi } from "../runtime-api.js";
 import { registerFeishuBitableTools } from "./bitable.js";
 import { registerFeishuChatTools } from "./chat.js";
 import { registerFeishuDocTools } from "./docx.js";
@@ -42,7 +42,7 @@ const registers = {
   perm: registerFeishuPermTools,
   bitable: registerFeishuBitableTools,
 };
-function registerAll(api: AurotronePluginApi) {
+function registerAll(api: MaxPluginApi) {
   for (const register of Object.values(registers)) {
     register(api);
   }
@@ -62,7 +62,7 @@ function createConfig(params: {
   toolsB?: FeishuToolsConfig;
   defaultAccount?: string;
   accounts?: Record<string, FeishuAccountConfig>;
-}): AurotronePluginApi["config"] {
+}): MaxPluginApi["config"] {
   return {
     channels: {
       feishu: {
@@ -75,14 +75,14 @@ function createConfig(params: {
         },
       },
     },
-  } as AurotronePluginApi["config"];
+  } as MaxPluginApi["config"];
 }
 
 function createPunctuationConfig(params: {
   topTools?: FeishuToolsConfig;
   toolsSales: FeishuToolsConfig;
   salesEnabled?: boolean;
-}): AurotronePluginApi["config"] {
+}): MaxPluginApi["config"] {
   return {
     channels: {
       feishu: {
@@ -100,7 +100,7 @@ function createPunctuationConfig(params: {
         },
       },
     },
-  } as AurotronePluginApi["config"];
+  } as MaxPluginApi["config"];
 }
 
 function resolveAccountTool(

@@ -1,38 +1,38 @@
 import type { LogRecord } from "@opentelemetry/api-logs";
-import { normalizeDiagnosticValue } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { normalizeDiagnosticValue } from "max/plugin-sdk/diagnostic-runtime";
 import type {
   DiagnosticEventPayload,
   DiagnosticTraceContext,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { redactSensitiveText } from "max/plugin-sdk/security-runtime";
 import { SECURITY_TARGET_NAME_VALUE_RE } from "./service-constants.js";
 import { normalizeOtelLogString } from "./service-content-normalization.js";
 import type { SecuritySeverityText } from "./service-types.js";
 
 const DROPPED_OTEL_ATTRIBUTE_KEYS = new Set([
-  "aurotrone.callId",
-  "aurotrone.call_id",
-  "aurotrone.chatId",
-  "aurotrone.chat_id",
-  "aurotrone.messageId",
-  "aurotrone.message_id",
-  "aurotrone.parentSpanId",
-  "aurotrone.parent_span_id",
-  "aurotrone.runId",
-  "aurotrone.run_id",
-  "aurotrone.sessionId",
-  "aurotrone.session_id",
-  "aurotrone.sessionKey",
-  "aurotrone.session_key",
-  "aurotrone.spanId",
-  "aurotrone.span_id",
-  "aurotrone.toolCallId",
-  "aurotrone.tool_call_id",
-  "aurotrone.traceId",
-  "aurotrone.trace_id",
+  "max.callId",
+  "max.call_id",
+  "max.chatId",
+  "max.chat_id",
+  "max.messageId",
+  "max.message_id",
+  "max.parentSpanId",
+  "max.parent_span_id",
+  "max.runId",
+  "max.run_id",
+  "max.sessionId",
+  "max.session_id",
+  "max.sessionKey",
+  "max.session_key",
+  "max.spanId",
+  "max.span_id",
+  "max.toolCallId",
+  "max.tool_call_id",
+  "max.traceId",
+  "max.trace_id",
 ]);
 const IDENTITY_DETAIL_KEYS = new Set(
-  [...DROPPED_OTEL_ATTRIBUTE_KEYS].map((key) => key.slice("aurotrone.".length)),
+  [...DROPPED_OTEL_ATTRIBUTE_KEYS].map((key) => key.slice("max.".length)),
 );
 const MAX_OTEL_LOG_ATTRIBUTE_COUNT = 64;
 const MAX_OTEL_LOG_ATTRIBUTE_VALUE_CHARS = 4 * 1024;
@@ -100,7 +100,7 @@ export function writeStdoutDiagnosticLogRecord(params: {
   const { logRecord, serviceName, traceContext } = params;
   const line = {
     ts: otelLogTimestampIso(logRecord.timestamp),
-    signal: "aurotrone.diagnostic.log",
+    signal: "max.diagnostic.log",
     "service.name": serviceName,
     severityText: logRecord.severityText,
     severityNumber: logRecord.severityNumber,
@@ -174,7 +174,7 @@ export function assignOtelLogEventAttributes(
   attributes: Record<string, string | number | boolean>,
   eventAttributes: Record<string, string | number | boolean> | undefined,
 ): void {
-  assignOtelEventAttributes(attributes, eventAttributes, "aurotrone.");
+  assignOtelEventAttributes(attributes, eventAttributes, "max.");
 }
 
 export function securitySeverityText(
@@ -204,59 +204,59 @@ export function assignOtelSecurityAttributes(
       assignOtelLogAttribute(attributes, key, normalizeDiagnosticValue(value));
     }
   };
-  assignOtelLogAttribute(attributes, "aurotrone.security.event_id", evt.eventId);
-  assignOtelLogAttribute(attributes, "aurotrone.security.category", evt.category);
+  assignOtelLogAttribute(attributes, "max.security.event_id", evt.eventId);
+  assignOtelLogAttribute(attributes, "max.security.category", evt.category);
   assignOtelLogAttribute(
     attributes,
-    "aurotrone.security.action",
+    "max.security.action",
     normalizeDiagnosticValue(evt.action),
   );
-  assignOtelLogAttribute(attributes, "aurotrone.security.outcome", evt.outcome);
-  assignOtelLogAttribute(attributes, "aurotrone.security.severity", evt.severity);
-  assignOptionalNormalized("aurotrone.security.reason", evt.reason);
+  assignOtelLogAttribute(attributes, "max.security.outcome", evt.outcome);
+  assignOtelLogAttribute(attributes, "max.security.severity", evt.severity);
+  assignOptionalNormalized("max.security.reason", evt.reason);
   if (evt.actor) {
-    assignOtelLogAttribute(attributes, "aurotrone.security.actor.kind", evt.actor.kind);
-    assignOptionalNormalized("aurotrone.security.actor.id_hash", evt.actor.idHash);
-    assignOptionalNormalized("aurotrone.security.actor.device_id_hash", evt.actor.deviceIdHash);
-    assignOptionalNormalized("aurotrone.security.actor.channel", evt.actor.channel);
-    assignOptionalNormalized("aurotrone.security.actor.role", evt.actor.role);
+    assignOtelLogAttribute(attributes, "max.security.actor.kind", evt.actor.kind);
+    assignOptionalNormalized("max.security.actor.id_hash", evt.actor.idHash);
+    assignOptionalNormalized("max.security.actor.device_id_hash", evt.actor.deviceIdHash);
+    assignOptionalNormalized("max.security.actor.channel", evt.actor.channel);
+    assignOptionalNormalized("max.security.actor.role", evt.actor.role);
     if (evt.actor.scopes?.length) {
       assignOtelLogAttribute(
         attributes,
-        "aurotrone.security.actor.scopes",
+        "max.security.actor.scopes",
         evt.actor.scopes.map((scope) => normalizeDiagnosticValue(scope)).join(","),
       );
     }
   }
   if (evt.target) {
-    assignOtelLogAttribute(attributes, "aurotrone.security.target.kind", evt.target.kind);
-    assignOptionalNormalized("aurotrone.security.target.id_hash", evt.target.idHash);
+    assignOtelLogAttribute(attributes, "max.security.target.kind", evt.target.kind);
+    assignOptionalNormalized("max.security.target.id_hash", evt.target.idHash);
     if (evt.target.name) {
       assignOtelLogAttribute(
         attributes,
-        "aurotrone.security.target.name",
+        "max.security.target.name",
         securityTargetNameAttr(evt.target.name),
       );
     }
-    assignOptionalNormalized("aurotrone.security.target.owner", evt.target.owner);
+    assignOptionalNormalized("max.security.target.owner", evt.target.owner);
   }
   if (evt.policy) {
-    assignOptionalNormalized("aurotrone.security.policy.id", evt.policy.id);
+    assignOptionalNormalized("max.security.policy.id", evt.policy.id);
     if (evt.policy.decision) {
-      assignOtelLogAttribute(attributes, "aurotrone.security.policy.decision", evt.policy.decision);
+      assignOtelLogAttribute(attributes, "max.security.policy.decision", evt.policy.decision);
     }
-    assignOptionalNormalized("aurotrone.security.policy.reason", evt.policy.reason);
+    assignOptionalNormalized("max.security.policy.reason", evt.policy.reason);
   }
   if (evt.control) {
-    assignOptionalNormalized("aurotrone.security.control.id", evt.control.id);
+    assignOptionalNormalized("max.security.control.id", evt.control.id);
     if (evt.control.family) {
-      assignOtelLogAttribute(attributes, "aurotrone.security.control.family", evt.control.family);
+      assignOtelLogAttribute(attributes, "max.security.control.family", evt.control.family);
     }
   }
   assignOtelEventAttributes(
     attributes,
     evt.attributes,
-    "aurotrone.security.attribute.",
+    "max.security.attribute.",
     normalizeDiagnosticValue,
   );
 }

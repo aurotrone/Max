@@ -30,7 +30,7 @@ import {
   type SystemAgentVerifiedInferenceBinding,
 } from "./verified-inference.js";
 
-const SYSTEM_AGENT_TOOL_NAME = "aurotrone";
+const SYSTEM_AGENT_TOOL_NAME = "max";
 
 export type SystemAgentTurnDirective =
   import("../agents/tools/system-agent-tool.js").SystemAgentToolDirective;
@@ -67,7 +67,7 @@ export function createSystemAgentSession(
     throw new SystemAgentInferenceUnavailableError("agent-turn", [], "setup");
   }
   return {
-    sessionId: `aurotrone-${randomUUID()}`,
+    sessionId: `max-${randomUUID()}`,
     verifiedInference,
     proposalRef: {},
   };
@@ -151,7 +151,7 @@ function resolveSystemAgentCliToolAvailability(
     return { native: [], openAuro: [SYSTEM_AGENT_TOOL_NAME] };
   }
   const backendId = backend?.id ?? "unknown";
-  throw new Error(`CLI backend ${backendId} cannot enforce Aurotrone's exact tool availability`);
+  throw new Error(`CLI backend ${backendId} cannot enforce Max's exact tool availability`);
 }
 
 async function mirrorSystemAgentToolStateFromEvents(params: {
@@ -173,7 +173,7 @@ async function mirrorSystemAgentToolStateFromEvents(params: {
       return;
     }
     const name = typeof evt.data.name === "string" ? evt.data.name : "";
-    if (name !== "aurotrone" && !name.endsWith("__aurotrone")) {
+    if (name !== "max" && !name.endsWith("__max")) {
       return;
     }
     const args =
@@ -207,7 +207,7 @@ export async function runSystemAgentTurn(
   try {
     expectedAgentHarnessRuntimeArtifact =
       resolveSystemAgentExpectedAgentHarnessRuntimeArtifact(binding);
-    workspaceDir = path.join(resolveStateDir(), "aurotrone", "workspace");
+    workspaceDir = path.join(resolveStateDir(), "max", "workspace");
     await fs.mkdir(workspaceDir, { recursive: true });
   } catch (error) {
     return throwSystemAgentInferenceUnavailable({
@@ -217,7 +217,7 @@ export async function runSystemAgentTurn(
     });
   }
 
-  const runId = `aurotrone-turn-${randomUUID()}`;
+  const runId = `max-turn-${randomUUID()}`;
   const sessionManager = params.session.sessionManager ?? SessionManager.inMemory(workspaceDir);
   params.session.sessionManager = sessionManager;
   const preparedRunAdmission = prepareSystemAgentRunAdmission(
@@ -256,8 +256,8 @@ export async function runSystemAgentTurn(
     timeoutMs: resolveAgentTimeoutMs({ cfg: plan.runConfig }),
     thinkLevel: "off" as const,
     runId,
-    messageChannel: "aurotrone",
-    messageProvider: "aurotrone",
+    messageChannel: "max",
+    messageProvider: "max",
     terminalReplyExpectation: "result-required" as const,
     disableTrajectory: true,
   };
@@ -325,8 +325,8 @@ export async function runSystemAgentTurn(
       result = await runEmbedded({
         ...shared,
         lane: CommandLane.SystemAgentInference,
-        toolsAllow: ["aurotrone"],
-        toolExecutionAllow: ["aurotrone"],
+        toolsAllow: ["max"],
+        toolExecutionAllow: ["max"],
         systemAgentTool,
         disableMessageTool: true,
         agentHarnessRuntimeOverride: plan.agentHarnessRuntimeOverride,

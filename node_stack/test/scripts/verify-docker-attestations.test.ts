@@ -9,7 +9,7 @@ import {
 
 const imageDigest = "sha256:1111111111111111111111111111111111111111111111111111111111111111";
 const attestationDigest = "sha256:2222222222222222222222222222222222222222222222222222222222222222";
-const imageRef = "ghcr.io/aurotrone/aurotrone:test";
+const imageRef = "ghcr.io/max/Max:test";
 
 function createIndex() {
   return {
@@ -66,10 +66,10 @@ describe("verify-docker-attestations", () => {
 
   it("parses required platforms and image refs", () => {
     expect(
-      parseArgs(["--platform", "linux/amd64", "--platform", "linux/arm64", "ghcr.io/aurotrone/app"]),
+      parseArgs(["--platform", "linux/amd64", "--platform", "linux/arm64", "ghcr.io/max/app"]),
     ).toEqual({
       help: false,
-      imageRefs: ["ghcr.io/aurotrone/app"],
+      imageRefs: ["ghcr.io/max/app"],
       requiredPlatforms: [
         { architecture: "amd64", os: "linux", variant: undefined },
         { architecture: "arm64", os: "linux", variant: undefined },
@@ -85,8 +85,8 @@ describe("verify-docker-attestations", () => {
   });
 
   it("resolves digest refs from tagged image refs", () => {
-    expect(imageRefForDigest("localhost:5000/aurotrone:main", imageDigest)).toBe(
-      `localhost:5000/aurotrone@${imageDigest}`,
+    expect(imageRefForDigest("localhost:5000/max:main", imageDigest)).toBe(
+      `localhost:5000/max@${imageDigest}`,
     );
   });
 
@@ -97,7 +97,7 @@ describe("verify-docker-attestations", () => {
         artifactType: "application/vnd.unknown",
       }),
     ).toEqual([
-      `ghcr.io/aurotrone/aurotrone:test: linux/amd64 attestation ${attestationDigest} has unexpected artifactType "application/vnd.unknown"`,
+      `ghcr.io/max/Max:test: linux/amd64 attestation ${attestationDigest} has unexpected artifactType "application/vnd.unknown"`,
     ]);
   });
 
@@ -106,13 +106,13 @@ describe("verify-docker-attestations", () => {
     index.manifests = index.manifests.slice(0, 1);
 
     expect(errorsFor(index)).toEqual([
-      "ghcr.io/aurotrone/aurotrone:test: missing attestation manifest for linux/amd64",
+      "ghcr.io/max/Max:test: missing attestation manifest for linux/amd64",
     ]);
   });
 
   it("reports missing SBOM or provenance predicates", () => {
     expect(errorsFor(createIndex(), createAttestation(["https://spdx.dev/Document"]))).toEqual([
-      "ghcr.io/aurotrone/aurotrone:test: linux/amd64 missing predicate https://slsa.dev/provenance/v1",
+      "ghcr.io/max/Max:test: linux/amd64 missing predicate https://slsa.dev/provenance/v1",
     ]);
   });
 });

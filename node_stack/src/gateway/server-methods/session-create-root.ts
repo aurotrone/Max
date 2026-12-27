@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type {
   ErrorShape,
   SessionsCreateParams,
@@ -14,7 +14,7 @@ import {
 import { resolveAgentWorkspaceDir } from "../../agents/agent-scope.js";
 import { resolveSandboxRuntimeStatus } from "../../agents/sandbox/runtime-status.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { isPathInside } from "../../infra/path-guards.js";
 import { ADMIN_SCOPE } from "../method-scopes.js";
@@ -29,7 +29,7 @@ type PreparedSessionCreateRoot = {
 };
 
 export async function prepareSessionCreateRequestedCwd(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   requestedCwd?: string;
   requestedExecNode?: string;
   permissionMode?: SessionsCreateParams["permissionMode"];
@@ -64,7 +64,7 @@ export async function prepareSessionCreateRequestedCwd(params: {
 }
 
 export async function prepareSessionCreateFilesystemRoot(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   requestedExecNode?: string;
   requestedProjectId?: string;
   enforceSandboxContainment: boolean;
@@ -130,7 +130,7 @@ export function resolveSessionCreateRootParameters(
 }
 
 export async function prepareSessionForkFilesystemRoot(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   parent: InternalSessionEntry;
   targetAgentId: string;
   sessionKey: string;

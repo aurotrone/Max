@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import { forgetMemoryEntries } from "../memory-forget.js";
 import * as cpuRuntime from "./manager-cpu-worker-runtime.js";

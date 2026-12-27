@@ -1,12 +1,12 @@
 import { channel } from "node:diagnostics_channel";
 import { createServer, type ServerResponse } from "node:http";
 import { setImmediate } from "node:timers/promises";
-import { streamAnthropic } from "@aurotrone/ai/internal/anthropic";
+import { streamAnthropic } from "@max/ai/internal/anthropic";
 import {
   createAnthropicMessagesTransportStreamFn,
   createOpenAICompletionsTransportStreamFn,
   createOpenAIResponsesTransportStreamFn,
-} from "@aurotrone/ai/transports";
+} from "@max/ai/transports";
 import type { DiagnosticsChannel } from "undici";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -384,7 +384,7 @@ describe.each(anthropicTransports)("guarded Anthropic $name observations", (tran
   it.for(["success", "421 replay", "refusal", "abort after headers"])(
     "%s keeps request identities separate from peer receipts",
     async (scenario, { signal }) => {
-      vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "0");
+      vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "0");
       const headersReceived = createDeferred();
       const peerClosed = createDeferred();
       const terminalsReceived = createDeferred();

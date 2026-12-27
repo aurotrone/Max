@@ -4,7 +4,7 @@ import {
   registerLegacyHeartbeatDriverTests,
 } from "./doctor-config-preflight.legacy-driver.test-support.js";
 
-const describeLive = process.env.AUROTRONE_LIVE_TEST === "1" ? describe : describe.skip;
+const describeLive = process.env.MAX_LIVE_TEST === "1" ? describe : describe.skip;
 
 describeLive("Doctor legacy updater process proofs", () => {
   registerLegacyDriverTests(["valid", "valid managed v1", "valid managed pnpm"]);

@@ -1,5 +1,5 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { memoryStorage } from "../config/sessions/session-actor-memory-publication.test-support.js";
@@ -31,10 +31,10 @@ const lifetime = { assertCurrent() {}, assertReadable() {} };
 const cfg = { agents: { entries: { main: {} } } };
 const location = {
   agentId: "main",
-  path: "/synthetic/sharing/agents/main/agent/incognito-aurotrone-agent.sqlite",
+  path: "/synthetic/sharing/agents/main/agent/incognito-max-agent.sqlite",
 };
 const scope = { cfg, sessionKey, agentId: location.agentId };
-beforeEach(() => vi.stubEnv("AUROTRONE_STATE_DIR", "/synthetic/sharing"));
+beforeEach(() => vi.stubEnv("MAX_STATE_DIR", "/synthetic/sharing"));
 afterEach(() => {
   vi.unstubAllEnvs();
   memorySessionActorOwners.closeDatabase(location);
@@ -102,7 +102,7 @@ it("prepares unbound sharing facts and observes committed creation and membershi
           cfg: {
             ...cfg,
             session: {
-              store: "/synthetic/other/agents/main/agent/incognito-aurotrone-agent.sqlite",
+              store: "/synthetic/other/agents/main/agent/incognito-max-agent.sqlite",
             },
           },
           sessionKey,

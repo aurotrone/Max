@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../../config/runtime-snapshot.js";
 import { decideTurnGrant } from "../../../gateway/operator-admission.js";
@@ -11,7 +11,7 @@ import {
   getPluginRuntimeGatewayRequestScope,
   withPluginRuntimeGatewayRequestScope,
 } from "../../../plugins/runtime/gateway-request-scope.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { createAdmittedRunOperatorAuthority } from "../../admitted-run-context.js";
 import { createParticipationTestAuthority } from "../../participation-ceiling.test-support.js";
 import { SUBAGENT_ENDED_REASON_KILLED } from "./subagent-lifecycle-events.js";
@@ -155,7 +155,7 @@ export function registerCompletedFollowupAuthorityTests({
   it.each(["original", "successor"] as const)(
     "keeps completed-result and followup custody independent when the %s result is released",
     (releasedOwner) =>
-      withAurotroneTestState({ scenario: "minimal" }, async () => {
+      withMaxTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         const context = createContext();
         const resolveGatewayContext = () => context;

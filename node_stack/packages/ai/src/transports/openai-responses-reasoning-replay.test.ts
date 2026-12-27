@@ -1,4 +1,4 @@
-import type { AssistantMessage, Context } from "@aurotrone/llm-core";
+import type { AssistantMessage, Context } from "@max/llm-core";
 import { describe, expect, it } from "vitest";
 import { makeTextToolResult } from "../../../../test/helpers/text-tool-result.js";
 import { convertResponsesMessages as convertProviderResponsesMessages } from "../providers/openai-responses-shared.js";
@@ -53,7 +53,7 @@ describe("OpenAI Responses reasoning replay", () => {
     ({ convert }) => {
       const reasoning = {
         ...thinking({ type: "reasoning", id: "rs_tool", summary: [] }),
-        aurotroneReasoningReplay: metadata,
+        maxReasoningReplay: metadata,
       };
       const toolCall = {
         type: "toolCall" as const,
@@ -112,7 +112,7 @@ describe("OpenAI Responses reasoning replay", () => {
           summary: [],
           ...(encryptedContent === undefined ? {} : { encrypted_content: encryptedContent }),
         };
-        const block = { ...thinking(item), aurotroneReasoningReplay: metadata };
+        const block = { ...thinking(item), maxReasoningReplay: metadata };
         const input = convert({ messages: [createAssistant([block])] });
         const { id: _id, ...wire } = item;
         expect(input).toEqual(encryptedContent ? [wire] : []);
@@ -144,7 +144,7 @@ describe("OpenAI Responses reasoning replay", () => {
       ]) {
         const block = {
           ...thinking(item),
-          ...(replayMetadata === undefined ? {} : { aurotroneReasoningReplay: replayMetadata }),
+          ...(replayMetadata === undefined ? {} : { maxReasoningReplay: replayMetadata }),
         };
         const input = convert({ messages: [createAssistant([block])] });
         const preservesUnattributed = name === "provider-owned" && replayMetadata === undefined;

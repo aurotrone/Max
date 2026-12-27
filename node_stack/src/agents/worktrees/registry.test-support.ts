@@ -1,4 +1,4 @@
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import {
   findLiveRegistryWorktreeByOwnerInDatabase,
   getRegistryWorktreeInDatabase,
@@ -11,7 +11,7 @@ export function getRegistryWorktree(
   env: NodeJS.ProcessEnv,
   id: string,
 ): ManagedWorktreeRecord | undefined {
-  return getRegistryWorktreeInDatabase(openAurotroneStateDatabase({ env }).db, id);
+  return getRegistryWorktreeInDatabase(openMaxStateDatabase({ env }).db, id);
 }
 
 export function findLiveRegistryWorktreeByOwner(
@@ -20,7 +20,7 @@ export function findLiveRegistryWorktreeByOwner(
   ownerId: string,
 ): ManagedWorktreeRecord | undefined {
   return findLiveRegistryWorktreeByOwnerInDatabase(
-    openAurotroneStateDatabase({ env }).db,
+    openMaxStateDatabase({ env }).db,
     ownerKind,
     ownerId,
   );
@@ -32,10 +32,10 @@ export function findLiveRegistryWorktreeByPath(
 ): ManagedWorktreeRecord | undefined {
   return worktreeReadOperations["worktrees.findLiveByPath"](
     { path: worktreePath },
-    openAurotroneStateDatabase({ env }).db,
+    openMaxStateDatabase({ env }).db,
   ).value;
 }
 
 export function listRegistryWorktrees(env: NodeJS.ProcessEnv): ManagedWorktreeRecord[] {
-  return listRegistryWorktreesInDatabase(openAurotroneStateDatabase({ env }).db);
+  return listRegistryWorktreesInDatabase(openMaxStateDatabase({ env }).db);
 }

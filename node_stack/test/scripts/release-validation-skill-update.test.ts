@@ -12,12 +12,12 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const execFileAsync = promisify(execFile);
 const testNodeExecPath = resolveTestNodeExecPath();
 const checkerSource = path.resolve(
-  process.env.AUROTRONE_TEST_RELEASE_VALIDATION_CHECKER ??
-    ".agents/skills/aurotrone-release-validation/scripts/check-update.mjs",
+  process.env.MAX_TEST_RELEASE_VALIDATION_CHECKER ??
+    ".agents/skills/max-release-validation/scripts/check-update.mjs",
 );
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const writeJson = (file: string, value: unknown) => writeFile(file, JSON.stringify(value));
-const updateCommand = ["aurotrone", "skills", "update", "@aurotrone/release-validation", "--global"];
+const updateCommand = ["max", "skills", "update", "@max/release-validation", "--global"];
 
 function expectNoUpdate(result: Awaited<ReturnType<typeof runChecker>>, status: string) {
   expect(result.status).toBe(status);
@@ -27,19 +27,19 @@ function expectNoUpdate(result: Awaited<ReturnType<typeof runChecker>>, status: 
 async function runChecker(
   scriptPath: string,
   workspace: string,
-  envOverrides: NodeJS.ProcessEnv = { AUROTRONE_STATE_DIR: workspace },
+  envOverrides: NodeJS.ProcessEnv = { MAX_STATE_DIR: workspace },
 ) {
   const preloadPath = path.join(path.dirname(workspace), "mock-fetch.mjs");
   await writeFile(
     preloadPath,
     `globalThis.fetch = async (input) => {
       const url = new URL(input instanceof Request ? input.url : String(input));
-      if (url.searchParams.get("ownerHandle") !== "aurotrone") {
+      if (url.searchParams.get("ownerHandle") !== "max") {
         throw new Error("missing owner-qualified AuroHub detail lookup");
       }
       return new Response(JSON.stringify({
         latestVersion: { version: "0.1.7" },
-        owner: { handle: "aurotrone" },
+        owner: { handle: "max" },
       }), { status: 200, headers: { "content-type": "application/json" } });
     };\n`,
   );
@@ -80,7 +80,7 @@ test.each([".aurohub", ".aurodhub"])(
     };
     await mkdir(path.join(skillDirectory, metadataDirectory));
     const originPath = path.join(skillDirectory, metadataDirectory, "origin.json");
-    const receipt = { installedAt: 1, ownerHandle: "aurotrone", skillFile, fileTreeSha256 };
+    const receipt = { installedAt: 1, ownerHandle: "max", skillFile, fileTreeSha256 };
     const origin = {
       ...receipt,
       version: 1,
@@ -105,12 +105,12 @@ test.each([".aurohub", ".aurodhub"])(
     const stateLink = path.join(fixture, "state-link");
     await symlink(workspace, stateLink, process.platform === "win32" ? "junction" : "dir");
     for (const env of [
-      { AUROTRONE_STATE_DIR: stateLink },
+      { MAX_STATE_DIR: stateLink },
       {
-        AUROTRONE_STATE_DIR: "",
-        AUROTRONE_CONFIG_PATH: path.join(workspace, "custom-aurotrone.json"),
+        MAX_STATE_DIR: "",
+        MAX_CONFIG_PATH: path.join(workspace, "custom-max.json"),
       },
-      { AUROTRONE_HOME: fixture, AUROTRONE_STATE_DIR: "~/workspace" },
+      { MAX_HOME: fixture, MAX_STATE_DIR: "~/workspace" },
     ]) {
       expect((await check(env)).update?.command).toContain("--global");
     }
@@ -125,7 +125,7 @@ test.each([".aurohub", ".aurodhub"])(
     await writeJson(originPath, {
       ...origin,
       registry: " https://aurohub.ai/ ",
-      ownerHandle: " Aurotrone ",
+      ownerHandle: " Max ",
     });
     expect(await check()).toMatchObject({
       status: "update-available",

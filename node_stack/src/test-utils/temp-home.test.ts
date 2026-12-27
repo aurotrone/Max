@@ -8,20 +8,20 @@ import { runExclusiveSessionStoreWrite } from "../config/sessions/store-writer.j
 import { resolveEffectiveHomeDir } from "../infra/home-dir.js";
 import { withTempHomeCore } from "../plugin-sdk/test-helpers/temp-home.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
-  captureAurotroneStateDatabaseReadAdmission,
-  closeAurotroneStateDatabaseByPathAsync,
-  registerAurotroneStateDatabaseAsyncResource,
-} from "../state/aurotrone-state-db-cache.js";
+  captureMaxStateDatabaseReadAdmission,
+  closeMaxStateDatabaseByPathAsync,
+  registerMaxStateDatabaseAsyncResource,
+} from "../state/max-state-db-cache.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { captureEnv, captureFullEnv, withEnvAsync } from "./env.js";
 import { createTempHomeEnv } from "./temp-home.js";
 
@@ -35,9 +35,9 @@ describe("createTempHomeEnv", () => {
   it.each(["shared", "plugin-sdk"] as const)(
     "closes a configured agent database anywhere in the owned %s home before removal",
     async (fixtureKind) => {
-      const prefix = `aurotrone-temp-home-${fixtureKind}-`;
+      const prefix = `max-temp-home-${fixtureKind}-`;
       let home = "";
-      let database: ReturnType<typeof openAurotroneAgentDatabase> | undefined;
+      let database: ReturnType<typeof openMaxAgentDatabase> | undefined;
       let databaseOpenAtRemoval: boolean | undefined;
       const remove = fs.rm;
       const removeSpy = vi.spyOn(fs, "rm").mockImplementation(async (target, options) => {
@@ -49,9 +49,9 @@ describe("createTempHomeEnv", () => {
       });
       const openConfiguredDatabase = (fixtureHome: string) => {
         home = fixtureHome;
-        database = openAurotroneAgentDatabase({
+        database = openMaxAgentDatabase({
           agentId: "main",
-          env: { ...process.env, AUROTRONE_STATE_DIR: path.join(home, ".aurotrone") },
+          env: { ...process.env, MAX_STATE_DIR: path.join(home, ".max") },
           path: path.join(home, "configured-sessions.sqlite"),
         });
       };
@@ -72,10 +72,10 @@ describe("createTempHomeEnv", () => {
         expect(database?.db.isOpen).toBe(false);
       } finally {
         removeSpy.mockRestore();
-        await closeAurotroneAgentDatabasesAsync();
-        closeAurotroneAgentDatabasesForTest();
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxAgentDatabasesAsync();
+        closeMaxAgentDatabasesForTest();
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
         if (home) {
           await fs.rm(home, { recursive: true, force: true });
         }
@@ -89,19 +89,19 @@ describe("createTempHomeEnv", () => {
       "USERPROFILE",
       "HOMEDRIVE",
       "HOMEPATH",
-      "AUROTRONE_HOME",
-      "AUROTRONE_STATE_DIR",
+      "MAX_HOME",
+      "MAX_STATE_DIR",
     ];
     const environment = captureEnv(envKeys);
     const previous = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
-    const sandbox = tempDirs.make("aurotrone-temp-home-drain-");
+    const sandbox = tempDirs.make("max-temp-home-drain-");
     const temporary = await createTempHomeEnv(path.join(path.basename(sandbox), "home-"));
-    const stateDir = path.join(temporary.home, ".aurotrone");
-    const databasePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
-    const admission = captureAurotroneStateDatabaseReadAdmission(databasePath);
+    const stateDir = path.join(temporary.home, ".max");
+    const databasePath = resolveMaxStateSqlitePath({ MAX_STATE_DIR: stateDir });
+    const admission = captureMaxStateDatabaseReadAdmission(databasePath);
     const failure = new Error("fixture resource still owns its state");
     let rejectClose = true;
-    const unregister = registerAurotroneStateDatabaseAsyncResource({
+    const unregister = registerMaxStateDatabaseAsyncResource({
       close: async (identity) => {
         if (identity?.key === admission.identity.key && rejectClose) {
           throw failure;
@@ -116,7 +116,7 @@ describe("createTempHomeEnv", () => {
       expect(await fs.readFile(marker, "utf8")).toBe("retained fixture");
     } finally {
       rejectClose = false;
-      await closeAurotroneStateDatabaseByPathAsync(databasePath);
+      await closeMaxStateDatabaseByPathAsync(databasePath);
       unregister();
       environment.restore();
       await temporary.restore();
@@ -134,8 +134,8 @@ describe("createTempHomeEnv", () => {
       const marker = path.join(sibling.home, "keep.txt");
       await fs.writeFile(marker, "sibling");
       try {
-        await withEnvAsync({ USERPROFILE: undefined, AUROTRONE_STATE_DIR: "" }, async () => {
-          const keys = ["HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "AUROTRONE_STATE_DIR"];
+        await withEnvAsync({ USERPROFILE: undefined, MAX_STATE_DIR: "" }, async () => {
+          const keys = ["HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "MAX_STATE_DIR"];
           const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
           const snapshot = captureEnv(keys);
           const fault = new Error(`failed ${stage} acquisition`);
@@ -181,23 +181,23 @@ describe("createTempHomeEnv", () => {
   );
 
   it("isolates home env vars from an inherited override and restores them on cleanup", async () => {
-    const sandbox = tempDirs.make("aurotrone-temp-home-");
+    const sandbox = tempDirs.make("max-temp-home-");
     const callerHome = path.join(os.tmpdir(), "caller-home");
-    await withEnvAsync({ AUROTRONE_HOME: callerHome }, async () => {
+    await withEnvAsync({ MAX_HOME: callerHome }, async () => {
       const previousHome = process.env.HOME;
       const previousUserProfile = process.env.USERPROFILE;
-      const previousStateDir = process.env.AUROTRONE_STATE_DIR;
+      const previousStateDir = process.env.MAX_STATE_DIR;
       const previousEffectiveHome = resolveEffectiveHomeDir();
       const tempHome = await createTempHomeEnv(path.join(path.basename(sandbox), "home-"));
       try {
         expect(process.env.HOME).toBe(tempHome.home);
         expect(process.env.USERPROFILE).toBe(tempHome.home);
-        expect(process.env.AUROTRONE_STATE_DIR).toBe(path.join(tempHome.home, ".aurotrone"));
+        expect(process.env.MAX_STATE_DIR).toBe(path.join(tempHome.home, ".max"));
         expect(resolveEffectiveHomeDir()).toBe(tempHome.home);
         const homeStat = await fs.stat(tempHome.home);
         expect(homeStat.isDirectory()).toBe(true);
         if (process.platform !== "win32") {
-          const stateStat = await fs.stat(path.join(tempHome.home, ".aurotrone"));
+          const stateStat = await fs.stat(path.join(tempHome.home, ".max"));
           expect(homeStat.mode & 0o777).toBe(0o700);
           expect(stateStat.mode & 0o777).toBe(0o700);
         }
@@ -206,8 +206,8 @@ describe("createTempHomeEnv", () => {
       }
       expect(process.env.HOME).toBe(previousHome);
       expect(process.env.USERPROFILE).toBe(previousUserProfile);
-      expect(process.env.AUROTRONE_STATE_DIR).toBe(previousStateDir);
-      expect(process.env.AUROTRONE_HOME).toBe(callerHome);
+      expect(process.env.MAX_STATE_DIR).toBe(previousStateDir);
+      expect(process.env.MAX_HOME).toBe(callerHome);
       expect(resolveEffectiveHomeDir()).toBe(previousEffectiveHome);
       await expectPathMissing(tempHome.home);
       expect(await fs.readdir(sandbox)).toEqual([]);
@@ -251,8 +251,8 @@ describe("withTempHome acquisition", () => {
     await fs.writeFile(path.join(callerHome, "keep"), "caller-owned");
     await withEnvAsync(
       {
-        AUROTRONE_HOME: callerHome,
-        AUROTRONE_STATE_DIR: path.join(callerHome, ".aurotrone"),
+        MAX_HOME: callerHome,
+        MAX_STATE_DIR: path.join(callerHome, ".max"),
         ACQUISITION_ADDED: undefined,
         ACQUISITION_CHANGED: "",
         ACQUISITION_DELETED: "caller",

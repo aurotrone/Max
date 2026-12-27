@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { extractEmbeddingUsage } from "../../../llm-core/src/usage-cost.js";
 import { resolveAzureApiVersionRequestTarget } from "./azure-api-version-request.js";
 import { readEmbeddingVectors } from "./embedding-vectors.js";
@@ -8,7 +8,7 @@ import {
   embeddingResponseLogMeta,
 } from "./embeddings-debug.js";
 import type { EmbeddingProviderCallOptions } from "./embeddings.types.js";
-import type { SsrFPolicy } from "./aurotrone-runtime-network.js";
+import type { SsrFPolicy } from "./max-runtime-network.js";
 import { postJson } from "./post-json.js";
 import type { RemoteEmbeddingRequestAuth } from "./remote-http.js";
 

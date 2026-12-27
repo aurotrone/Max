@@ -28,7 +28,7 @@ it("recognizes a canonical policy notice with the legacy tool-effects suffix", (
 
 it("does not treat dns inside a generated path as a network failure", () => {
   const raw =
-    "git checkout has no commits: /tmp/aurotrone-session-worktree-source-recovery-0Dns0Y/workspace. Create an initial commit, then retry.";
+    "git checkout has no commits: /tmp/max-session-worktree-source-recovery-0Dns0Y/workspace. Create an initial commit, then retry.";
   expect(transportError(raw)).toBeUndefined();
 });
 
@@ -115,7 +115,7 @@ it("extracts the final upstream rejection from a proxy failure envelope", () => 
 it("does not return raw HTML after an HTTP reason phrase", () => {
   const raw = "HTTP 502 Bad Gateway\n\n<!doctype html><html><body><h1>502</h1></body></html>";
   expect(formatError(raw)).toBe(
-    "Couldn't reach the AI service. Try again in a moment. If it continues, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+    "Couldn't reach the AI service. Try again in a moment. If it continues, open Settings → Logs in the Max app or run `max logs --follow`.",
   );
 });
 

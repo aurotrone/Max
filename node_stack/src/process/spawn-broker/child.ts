@@ -2,7 +2,7 @@ import { AsyncResource } from "node:async_hooks";
 import type { ChildProcess, MessageOptions, SendHandle, Serializable } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { Socket } from "node:net";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { createDeferredCore } from "../../shared/deferred.js";
 import type { SpawnInitiation } from "../spawn-initiation.js";
 import type { BrokerSpawnInitiation } from "./ipc.js";
@@ -32,7 +32,7 @@ type ChildMessage = Exclude<
 >;
 
 export class BrokerChild extends EventEmitter implements ChildProcess {
-  private readonly callbackContext = new AsyncResource("AurotroneSpawnBrokerChild");
+  private readonly callbackContext = new AsyncResource("MaxSpawnBrokerChild");
   pid: number | undefined;
   stdin: ChildProcess["stdin"] = null;
   stdout: ChildProcess["stdout"] = null;

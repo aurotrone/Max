@@ -3,9 +3,9 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { performance } from "node:perf_hooks";
-import { appendRegularFileSync } from "@aurotrone/fs-safe/advanced";
+import { appendRegularFileSync } from "@max/fs-safe/advanced";
 import { hasObservedModelUsage } from "../agents/usage.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { CommandQueueWait } from "../process/command-queue.types.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import type { DiagnosticBaseEvent } from "./diagnostic-event-snapshot.js";
@@ -17,7 +17,7 @@ import { getActiveDiagnosticTraceContext } from "./diagnostic-trace-context.js";
 import { isTruthyEnvValue } from "./env.js";
 import { runWithMainThreadTask } from "./main-thread-stall.js";
 
-const AUROTRONE_DIAGNOSTICS_TIMELINE_SCHEMA_VERSION = "aurotrone.diagnostics.v1";
+const MAX_DIAGNOSTICS_TIMELINE_SCHEMA_VERSION = "max.diagnostics.v1";
 const MAX_PENDING_TIMELINE_BYTES = 64 * 1024;
 
 type DiagnosticsTimelineEventType =
@@ -118,7 +118,7 @@ type DiagnosticsTimelineSpanOptions = DiagnosticsTimelineOptions &
   };
 
 export type DiagnosticsTimelineOptions = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
 };
 
@@ -128,7 +128,7 @@ type ActiveDiagnosticsTimelineSpan = Pick<
 > & { spanId: string };
 
 type StartedDiagnosticsTimelineSpan = ActiveDiagnosticsTimelineSpan & {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env: NodeJS.ProcessEnv;
   startedAt: number;
   omitErrorMessage?: boolean;
@@ -210,7 +210,7 @@ export function observeDiagnosticsTimelinePhases(initialPhase: string) {
   };
 }
 const timelineWriter = resolveGlobalSingleton(
-  Symbol.for("aurotrone.diagnosticsTimelineWriter"),
+  Symbol.for("max.diagnosticsTimelineWriter"),
   () => {
     type Capture = { path: string; id: string; sequence: number; failedWrites: number };
     let capture: Capture | undefined;
@@ -299,14 +299,14 @@ export function flushDiagnosticsTimeline(): void {
 
 export function isDiagnosticsTimelineEnabled(options: DiagnosticsTimelineOptions = {}): boolean {
   const { config, env = process.env } = options;
-  const path = env.AUROTRONE_DIAGNOSTICS_TIMELINE_PATH;
+  const path = env.MAX_DIAGNOSTICS_TIMELINE_PATH;
   if (typeof path !== "string" || path.trim().length === 0) {
     return false;
   }
   return (
     isDiagnosticFlagEnabled("timeline", config, env) ||
     isDiagnosticFlagEnabled("diagnostics.timeline", config, env) ||
-    isTruthyEnvValue(env.AUROTRONE_DIAGNOSTICS)
+    isTruthyEnvValue(env.MAX_DIAGNOSTICS)
   );
 }
 
@@ -341,12 +341,12 @@ function normalizeAttributes(
 function serializeTimelineEvent(event: DiagnosticsTimelineEvent, env: NodeJS.ProcessEnv): string {
   const attributes = normalizeAttributes(event.attributes);
   const normalized = {
-    schemaVersion: AUROTRONE_DIAGNOSTICS_TIMELINE_SCHEMA_VERSION,
+    schemaVersion: MAX_DIAGNOSTICS_TIMELINE_SCHEMA_VERSION,
     type: event.type,
     timestamp: event.timestamp ?? new Date().toISOString(),
     name: event.name,
-    ...(env.AUROTRONE_DIAGNOSTICS_RUN_ID ? { runId: env.AUROTRONE_DIAGNOSTICS_RUN_ID } : {}),
-    ...(env.AUROTRONE_DIAGNOSTICS_ENV ? { envName: env.AUROTRONE_DIAGNOSTICS_ENV } : {}),
+    ...(env.MAX_DIAGNOSTICS_RUN_ID ? { runId: env.MAX_DIAGNOSTICS_RUN_ID } : {}),
+    ...(env.MAX_DIAGNOSTICS_ENV ? { envName: env.MAX_DIAGNOSTICS_ENV } : {}),
     pid: process.pid,
     ...(event.runId ? { runId: event.runId } : {}),
     ...(event.envName ? { envName: event.envName } : {}),
@@ -382,7 +382,7 @@ export function emitDiagnosticsTimelineEvent(
   if (!isDiagnosticsTimelineEnabled(options)) {
     return;
   }
-  const path = env.AUROTRONE_DIAGNOSTICS_TIMELINE_PATH?.trim();
+  const path = env.MAX_DIAGNOSTICS_TIMELINE_PATH?.trim();
   if (!path) {
     return;
   }

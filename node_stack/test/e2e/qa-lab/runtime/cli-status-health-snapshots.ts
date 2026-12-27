@@ -68,7 +68,7 @@ async function runStoppedCli(
       {
         cwd: command.cwd,
         encoding: "utf8",
-        env: { ...runtimeEnv, AUROTRONE_CLI: "1" },
+        env: { ...runtimeEnv, MAX_CLI: "1" },
         maxBuffer: 1024 * 1024,
         timeout: COMMAND_TIMEOUT_MS,
       },
@@ -174,7 +174,7 @@ export async function runCliStatusHealthSnapshots(repoRoot: string): Promise<Jso
       throw new Error("stopped human status did not identify the isolated Gateway target");
     }
     if (
-      !/Fix reachability first:\s+aurotrone\s+(?:--profile\s+\S+\s+)?gateway probe/u.test(
+      !/Fix reachability first:\s+max\s+(?:--profile\s+\S+\s+)?gateway probe/u.test(
         humanOutput,
       )
     ) {

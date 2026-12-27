@@ -1,24 +1,24 @@
 import { Buffer } from "node:buffer";
 import { isIP } from "node:net";
-import { createNodeProxyAgent } from "aurotrone/plugin-sdk/fetch-runtime";
+import { createNodeProxyAgent } from "max/plugin-sdk/fetch-runtime";
 import {
   computeBackoff,
   sleepWithAbort,
   warn,
   type RuntimeEnv,
-} from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/runtime-env";
 import {
   asOptionalRecord,
   normalizeOptionalString,
   readStringValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
 import {
   type ClientOptions,
   type RawData,
   startWebSocketKeepalive,
   WebSocket,
-} from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/websocket-runtime";
 import { formatSlackError } from "../errors.js";
 import type { SlackSendIdentity } from "../send.js";
 import { parseSlackMessageEvent, type SlackMessageEvent } from "../types.js";

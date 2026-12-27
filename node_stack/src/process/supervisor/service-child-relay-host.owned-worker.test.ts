@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -11,18 +11,18 @@ import { NodeWorkerLaunchStore } from "../../node-host/node-worker-launch-store.
 import { requireNodeWorkerProcessIdentity } from "../../node-host/node-worker-process-identity.js";
 import { isPidDefinitelyDead } from "../../shared/pid-alive.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { killPidIfAlive } from "../../test-utils/process-tree.js";
 import { createServiceChildRelayAdapter } from "./service-child-relay-host.js";
 import type { ProcessExtinctionResult } from "./types.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -40,12 +40,12 @@ it
   "runs a real owned worker through its IPC start gate and output drain (%s)",
   { timeout: 20_000 },
   async (action, { signal }) => {
-    const home = tempDirs.make("aurotrone-owned-worker-gate-");
+    const home = tempDirs.make("max-owned-worker-gate-");
     const env = {
       HOME: home,
       PATH: process.env.PATH,
-      AUROTRONE_STATE_DIR: path.join(home, "state"),
-      AUROTRONE_CONFIG_PATH: path.join(home, "aurotrone.json"),
+      MAX_STATE_DIR: path.join(home, "state"),
+      MAX_CONFIG_PATH: path.join(home, "max.json"),
     };
     const store = new NodeWorkerLaunchStore(new NodeWorkerJournalWorker({ env }));
     const supervisor = requireNodeWorkerProcessIdentity(process.pid);
@@ -88,7 +88,7 @@ it
         `
             const fs = require("node:fs");
             process.on("message", (message) => {
-              if (message.type !== "aurotrone-worker-start-v1" ||
+              if (message.type !== "max-worker-start-v1" ||
                   !Array.isArray(message.lineageFds) || message.lineageFds.length === 0 ||
                   message.lineageFds.some((fd) => !Number.isSafeInteger(fd) || fd < 3)) {
                 process.exit(42);
@@ -148,7 +148,7 @@ it
         cleanupMode: adapter.treeOwnership ?? "owned-anchor",
       });
       if (action === "journal-write-failed") {
-        openAurotroneStateDatabase({ env }).db.exec(`
+        openMaxStateDatabase({ env }).db.exec(`
           CREATE TRIGGER abort_lineage_settlement
           BEFORE UPDATE OF ${adapter.treeOwnership ? "descendants_reaped ON node_worker_launch_process_scopes" : "lineage_settled ON node_worker_launch_cleanup"}
           BEGIN SELECT RAISE(ABORT, 'synthetic journal write failure'); END;
@@ -196,7 +196,7 @@ it
         expect(onWorkerMessage).toHaveBeenCalledWith({
           phase: "started",
           message: {
-            type: "aurotrone-worker-start-v1",
+            type: "max-worker-start-v1",
             lineageFds: expect.any(Array),
             ...(action !== "force-descendant"
               ? { nativeProcessOwner: expect.stringMatching(/^file:/u) }

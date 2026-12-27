@@ -88,17 +88,17 @@ if (values.seed) {
     worktreeFiles,
     worktreeFileBytes: 128,
   });
-  const { runAurotroneStateWriteTransaction, closeAurotroneStateDatabaseAsync } =
-    await import("../../src/state/aurotrone-state-db.ts");
+  const { runMaxStateWriteTransaction, closeMaxStateDatabaseAsync } =
+    await import("../../src/state/max-state-db.ts");
   const { updateRegistryWorktreeInDatabase, insertRegistryWorktreeInDatabase } =
     await import("../../src/agents/worktrees/registry-run-end.worker.ts");
   const { resolveRepositoryIdentity } =
     await import("../../src/agents/worktrees/repository-paths.ts");
   const {
-    runAurotroneAgentWriteTransaction,
-    openAurotroneAgentDatabase,
-    closeAurotroneAgentDatabasesAsync,
-  } = await import("../../src/state/aurotrone-agent-db.ts");
+    runMaxAgentWriteTransaction,
+    openMaxAgentDatabase,
+    closeMaxAgentDatabasesAsync,
+  } = await import("../../src/state/max-agent-db.ts");
   const { writeSessionEntry, readExactSessionEntryRow } =
     await import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts");
   const { appendTranscriptEventsInTransaction } =
@@ -128,7 +128,7 @@ if (values.seed) {
     if (!values["removed-worktrees"]) {
       writeFileSync(path.join(worktreePath, dirtyName), dirtyBytes(index));
     }
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) =>
         insertRegistryWorktreeInDatabase(db, {
           record: {
@@ -148,7 +148,7 @@ if (values.seed) {
         }),
       { env },
     );
-    runAurotroneAgentWriteTransaction((database) => {
+    runMaxAgentWriteTransaction((database) => {
       const row = readExactSessionEntryRow(database, scope.sessionKey);
       assert(row);
       writeSessionEntry(
@@ -215,7 +215,7 @@ if (values.seed) {
             runId: `delete-run-${index}`,
             ts,
             line: JSON.stringify({
-              traceSchema: "aurotrone-trajectory",
+              traceSchema: "max-trajectory",
               schemaVersion: 1,
               traceId: scope.sessionId,
               source: "runtime",
@@ -230,7 +230,7 @@ if (values.seed) {
           });
         }
       }
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         (database) =>
           appendTranscriptEventsInTransaction(
             database,
@@ -241,14 +241,14 @@ if (values.seed) {
       );
       appendSqliteTrajectoryRuntimeEventsWithWriter(
         { sessionId: scope.sessionId, events: trajectory },
-        openAurotroneAgentDatabase(databaseOptions),
+        openMaxAgentDatabase(databaseOptions),
         (label, write) =>
-          runAurotroneAgentWriteTransaction(write, databaseOptions, { operationLabel: label }),
+          runMaxAgentWriteTransaction(write, databaseOptions, { operationLabel: label }),
       );
     }
     if (values["removed-worktrees"]) {
       execFileSync("git", ["-C", project.repoRoot, "worktree", "remove", worktreePath], { env });
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         ({ db }) => updateRegistryWorktreeInDatabase(db, { id, patch: { removedAt: summary.now } }),
         { env },
       );
@@ -257,7 +257,7 @@ if (values.seed) {
   cipher.final();
   for (const worktree of summary.projectWorktrees) {
     execFileSync("git", ["-C", worktree.repoRoot, "worktree", "remove", worktree.path], { env });
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) =>
         updateRegistryWorktreeInDatabase(db, {
           id: worktree.id,
@@ -266,8 +266,8 @@ if (values.seed) {
       { env },
     );
   }
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   const shape = {
     samples,
     toolCalls,
@@ -281,7 +281,7 @@ if (values.seed) {
 }
 const fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
 assert(
-  fixture.format === "aurotrone-team-shape-v1" && fixture.sessionCount === 10800,
+  fixture.format === "max-team-shape-v1" && fixture.sessionCount === 10800,
   "requires the synthetic fixture",
 );
 const shape = JSON.parse(readFileSync(path.join(root, "delete-shape.json"), "utf8"));
@@ -289,38 +289,38 @@ assert(!crashAfterDelete || !shape.removedWorktrees, "crash proof requires a liv
 const output = path.join(root, `delete-${Date.now()}`);
 const snapshotBarrier = path.join(output, "before-snapshot");
 mkdirSync(output);
-const cfg = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
+const cfg = JSON.parse(readFileSync(path.join(root, "max.json"), "utf8"));
 cfg.plugins = {
   ...cfg.plugins,
   enabled: true,
   allow: [...TEAM_STRESS_PLUGIN_IDS],
   entries: Object.fromEntries(TEAM_STRESS_PLUGIN_IDS.map((id) => [id, { enabled: true }])),
 };
-writeFileSync(path.join(output, "aurotrone.json"), JSON.stringify(cfg));
+writeFileSync(path.join(output, "max.json"), JSON.stringify(cfg));
 const preload = fileURLToPath(new URL("./session-delete-phases-loader.mjs", import.meta.url));
-const env = createGatewayBenchEnv(path.join(root, "home"), path.join(output, "aurotrone.json"), {
+const env = createGatewayBenchEnv(path.join(root, "home"), path.join(output, "max.json"), {
   startupTrace: false,
   caseEnv: {
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_PROFILE: "delete-benchmark",
+    MAX_STATE_DIR: root,
+    MAX_PROFILE: "delete-benchmark",
     TMPDIR: path.join(root, "tmp"),
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-delete-benchmark",
-    AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.delete-benchmark",
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SYSTEMD_UNIT: "max-gateway-delete-benchmark",
+    MAX_LAUNCHD_LABEL: "ai.max.delete-benchmark",
     ...(phasesEnabled
-      ? { NODE_OPTIONS: `--import=${preload}`, AUROTRONE_DELETE_PHASE_OUTPUT: output }
+      ? { NODE_OPTIONS: `--import=${preload}`, MAX_DELETE_PHASE_OUTPUT: output }
       : {}),
-    ...(crashAfterDelete ? { AUROTRONE_DELETE_SNAPSHOT_BARRIER: snapshotBarrier } : {}),
+    ...(crashAfterDelete ? { MAX_DELETE_SNAPSHOT_BARRIER: snapshotBarrier } : {}),
   },
 });
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_CONFIG_PATH: path.join(output, "aurotrone.json"),
+  MAX_STATE_DIR: root,
+  MAX_CONFIG_PATH: path.join(output, "max.json"),
 });
 const { loadTranscriptEvents, loadSessionEntry } =
   await import("../../src/config/sessions/session-accessor.ts");
 const { readSessionArchiveText } = await import("../../test/helpers/session-archive.ts");
-const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.ts");
+const { closeMaxAgentDatabasesAsync } = await import("../../src/state/max-agent-db.ts");
 const { loadSqliteTrajectoryRuntimeEventRowsSync } =
   await import("../../src/trajectory/runtime-store.sqlite.ts");
 const { readSessionColdMetadataInWorker } =
@@ -358,7 +358,7 @@ for (let index = 700; index < 700 + samples; index++) {
     ),
   });
 }
-await closeAurotroneAgentDatabasesAsync();
+await closeMaxAgentDatabasesAsync();
 const log = createWriteStream(path.join(output, "gateway.log"));
 const launch = () => {
   const child = spawn(process.execPath, buildGatewayBenchChildArgs(values.entry, port), {
@@ -390,7 +390,7 @@ const results: Array<{
   trajectoryBytes: number;
 }> = [];
 const walSize = () =>
-  statSync(path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite-wal"), {
+  statSync(path.join(root, "agents", "main", "agent", "max-agent.sqlite-wal"), {
     throwIfNoEntry: false,
   })?.size ?? 0;
 async function rpc(method: string, params: unknown) {
@@ -504,8 +504,8 @@ try {
       assert(
         readFileSync(path.join(target.worktreePath, dirtyName)).equals(dirtyBytes(target.index)),
       );
-      await closeAurotroneAgentDatabasesAsync();
-      delete env.AUROTRONE_DELETE_SNAPSHOT_BARRIER;
+      await closeMaxAgentDatabasesAsync();
+      delete env.MAX_DELETE_SNAPSHOT_BARRIER;
       child = launch();
       await connect();
       const job = (await rpc("worktrees.gc", {})) as WorktreesGcResult;
@@ -614,5 +614,5 @@ for (const target of targets) {
     "trajectory rows must be reclaimed",
   );
 }
-await closeAurotroneAgentDatabasesAsync();
+await closeMaxAgentDatabasesAsync();
 console.log(`Verified exact archives and absent session entries: ${output}`);

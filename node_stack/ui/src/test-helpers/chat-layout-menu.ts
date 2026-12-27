@@ -1,4 +1,4 @@
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
+import { withTimeout } from "@max/fs-safe/advanced";
 import type { JSHandle, Locator, Page } from "playwright";
 import { waitForLayoutSettled } from "../pages/chat/chat-layout.browser.test-support.ts";
 import { observeChatLayoutMenu } from "./chat-layout-menu-diagnostics.ts";
@@ -13,7 +13,7 @@ const panelsToggle = (pane: Locator, mobile: boolean) =>
 async function waitForPanelLayout(pane: Locator): Promise<void> {
   const headers = ".agent-chat__header--mobile, .sidebar-region__header, [data-region-header]";
   await pane.locator(headers).filter({ visible: true }).first().waitFor();
-  await waitForLayoutSettled(pane.page(), "aurotrone-chat-pane :is(" + headers + ")");
+  await waitForLayoutSettled(pane.page(), "max-chat-pane :is(" + headers + ")");
 }
 
 export async function openChatDashboardMenu(scope: Page | Locator): Promise<Locator> {
@@ -40,14 +40,14 @@ export function nativePane(scope: Page | Locator): Locator {
   if ("mainFrame" in scope) {
     return scope
       .locator(
-        ".chat-pane-cache__pane--active, .chat-split-view__cell--active aurotrone-chat-pane.chat-split-view__pane",
+        ".chat-pane-cache__pane--active, .chat-split-view__cell--active max-chat-pane.chat-split-view__pane",
       )
       .filter({ visible: true })
       .first();
   }
   return scope
-    .locator("xpath=ancestor-or-self::aurotrone-chat-pane[1]")
-    .or(scope.locator("aurotrone-chat-pane").filter({ visible: true }))
+    .locator("xpath=ancestor-or-self::max-chat-pane[1]")
+    .or(scope.locator("max-chat-pane").filter({ visible: true }))
     .first();
 }
 
@@ -56,7 +56,7 @@ async function openSessionActions(pane: Locator): Promise<Locator> {
     .locator(".chat-header-session-menu__trigger")
     .filter({ visible: true })
     .first();
-  const menu = trigger.locator("xpath=ancestor::aurotrone-chat-header-session-menu[1]");
+  const menu = trigger.locator("xpath=ancestor::max-chat-header-session-menu[1]");
   if (!(await menu.locator(".oc-menu:visible").count())) {
     await trigger.click();
   }

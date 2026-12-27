@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { CliBackendConfig } from "../plugins/cli-backend.types.js";
 import type { CliOutput } from "./cli-output-contracts.js";
 import { parseCliJson } from "./cli-output-json.js";
@@ -29,8 +29,8 @@ export function formatCliOutputError(
   const sessionId = normalizeCliContextValue(attribution.sessionId);
   const cliSessionId = normalizeCliContextValue(output.sessionId);
   const context = [
-    runId ? `Aurotrone run: ${runId}.` : undefined,
-    sessionId ? `Aurotrone session: ${sessionId}.` : undefined,
+    runId ? `Max run: ${runId}.` : undefined,
+    sessionId ? `Max session: ${sessionId}.` : undefined,
     cliSessionId ? `Claude session: ${cliSessionId}.` : undefined,
   ].filter((entry): entry is string => Boolean(entry));
   const maxTurns = terminalFailure.reason === "max_turns";

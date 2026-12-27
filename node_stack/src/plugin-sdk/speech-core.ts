@@ -46,7 +46,7 @@ export {
 export { resolveEffectiveTtsConfig } from "../tts/tts-config.js";
 export type { TtsConfigResolutionContext } from "../tts/tts-config.js";
 export { normalizeTtsAutoMode, TTS_AUTO_MODES } from "../tts/tts-auto-mode.js";
-export { asOptionalRecord as asObject } from "@aurotrone/normalization-core/record-coerce";
+export { asOptionalRecord as asObject } from "@max/normalization-core/record-coerce";
 export {
   asBoolean,
   asFiniteNumber,

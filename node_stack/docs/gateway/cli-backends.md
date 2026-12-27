@@ -7,12 +7,12 @@ read_when:
 title: "CLI backends"
 ---
 
-Aurotrone can run agent turns through a local AI CLI, such as Claude Code or Gemini CLI, instead of calling the provider API itself. A CLI backend can be an agent's primary runtime or a fallback. A backend with `bundleMcp: true` receives Gateway tools through a loopback MCP bridge.
+Max can run agent turns through a local AI CLI, such as Claude Code or Gemini CLI, instead of calling the provider API itself. A CLI backend can be an agent's primary runtime or a fallback. A backend with `bundleMcp: true` receives Gateway tools through a loopback MCP bridge.
 
 CLI backends are not ACP. For ACP session controls, thread binding, and persistent external coding sessions, use [ACP Agents](/tools/acp-agents). To build a backend, see [CLI backend plugins](/plugins/cli-backend-plugins).
 
 <Warning>
-Local CLI processes use the native agent's permissions. A chat that requires sandboxing cannot switch to a host CLI unless the backend can disable native file and command tools and use Aurotrone's guarded tools instead. Otherwise, an administrator can choose **Continue for this session** to use the native permissions; a model-initiated runtime change cannot grant this. See [sandbox modes](/gateway/sandboxing/modes-scope-and-backend).
+Local CLI processes use the native agent's permissions. A chat that requires sandboxing cannot switch to a host CLI unless the backend can disable native file and command tools and use Max's guarded tools instead. Otherwise, an administrator can choose **Continue for this session** to use the native permissions; a model-initiated runtime change cannot grant this. See [sandbox modes](/gateway/sandboxing/modes-scope-and-backend).
 </Warning>
 
 ## Quick start
@@ -20,21 +20,21 @@ Local CLI processes use the native agent's permissions. A chat that requires san
 The bundled Anthropic plugin registers the `claude-cli` backend. With Claude Code installed and logged in on the Gateway host, select it for Anthropic models:
 
 ```bash
-aurotrone models auth login --provider anthropic --method cli --set-default
-aurotrone agent --agent main --message "hi"
+max models auth login --provider anthropic --method cli --set-default
+max agent --agent main --message "hi"
 ```
 
-`main` is the default agent id when no explicit agent list is configured. Choosing **Claude CLI** in `aurotrone onboard` writes the same config.
+`main` is the default agent id when no explicit agent list is configured. Choosing **Claude CLI** in `max onboard` writes the same config.
 
-The login keeps standard `anthropic/*` model refs. It sets `agentRuntime: { id: "claude-cli" }` on Claude model entries without a runtime and on an `"anthropic/*"` entry, so later Claude models also use Claude Code. An entry for a specific model that names another runtime wins. Legacy `claude-cli/*` refs still work, and `aurotrone doctor --fix` rewrites saved ones.
+The login keeps standard `anthropic/*` model refs. It sets `agentRuntime: { id: "claude-cli" }` on Claude model entries without a runtime and on an `"anthropic/*"` entry, so later Claude models also use Claude Code. An entry for a specific model that names another runtime wins. Legacy `claude-cli/*` refs still work, and `max doctor --fix` rewrites saved ones.
 
-If other Claude models fail with a missing Anthropic API key, the config lacks the `"anthropic/*"` entry. `aurotrone doctor --fix` and `aurotrone update` add it when the default model is an Anthropic model pinned to `claude-cli` and no Anthropic credential is configured (auth profile, provider API key, or `ANTHROPIC_API_KEY`/`ANTHROPIC_OAUTH_TOKEN`).
+If other Claude models fail with a missing Anthropic API key, the config lacks the `"anthropic/*"` entry. `max doctor --fix` and `max update` add it when the default model is an Anthropic model pinned to `claude-cli` and no Anthropic credential is configured (auth profile, provider API key, or `ANTHROPIC_API_KEY`/`ANTHROPIC_OAUTH_TOKEN`).
 
 The Gateway service must have the CLI on its `PATH`. For a nonstandard executable path or arguments, register a [CLI backend plugin](/plugins/cli-backend-plugins).
 
 ### Utility completions
 
-Activity recaps, session titles, conversation labels, progress narration, and tool-call titles use the selected model's runtime. With a Claude CLI primary and no `agents.defaults.utilityModel`, Aurotrone uses the recommended Haiku model through Claude CLI, even if an Anthropic API credential is available. An explicit utility model or runtime pin wins.
+Activity recaps, session titles, conversation labels, progress narration, and tool-call titles use the selected model's runtime. With a Claude CLI primary and no `agents.defaults.utilityModel`, Max uses the recommended Haiku model through Claude CLI, even if an Anthropic API credential is available. An explicit utility model or runtime pin wins.
 
 Utility completions need a backend that can run without tools. Config validation, Doctor, and status warn when the selected one cannot; choose another utility model or `utilityModel.fallbacks`.
 
@@ -47,7 +47,7 @@ To use the Anthropic API for utility work, set its runtime on the utility model:
       models: {
         "anthropic/claude-opus-5": { agentRuntime: { id: "claude-cli" } },
         // Always HTTP, even with no provider credential configured.
-        "anthropic/claude-haiku-4-5": { agentRuntime: { id: "aurotrone" } },
+        "anthropic/claude-haiku-4-5": { agentRuntime: { id: "max" } },
       },
     },
   },
@@ -73,7 +73,7 @@ Keep the model ref in its standard form and select the CLI runtime per model:
 }
 ```
 
-Credentials remain in Aurotrone auth profiles or the owning plugin's config. Command, argv, environment, parsing, session, image, and watchdog behavior is plugin code registered with `api.registerCliBackend(...)`, not `aurotrone.json` config.
+Credentials remain in Max auth profiles or the owning plugin's config. Command, argv, environment, parsing, session, image, and watchdog behavior is plugin code registered with `api.registerCliBackend(...)`, not `max.json` config.
 
 ## Using it as a fallback
 
@@ -103,18 +103,18 @@ The runtime pin applies to the model, so an `anthropic/*` primary and fallback c
 ## How it works
 
 1. Select the backend from the model's runtime policy (`agentRuntime.id`), or from the provider prefix of a standalone backend's model ref (`acme-cli/...`).
-2. Build the system prompt from the same Aurotrone prompt and workspace context.
+2. Build the system prompt from the same Max prompt and workspace context.
 3. Run the CLI with a session id, if supported. `claude-cli` keeps its subprocess warm across compatible turns.
 4. Parse the output (JSON or plain text) and return the final text.
 5. Save the session id so follow-ups reuse the same CLI session.
 
-With `tools.fs.workspaceOnly: true` (global or per agent), turns use Aurotrone tools through the MCP bridge so file access follows the workspace policy. Aurotrone refuses to start the turn if the backend does not support bundled MCP and exact tool selection.
+With `tools.fs.workspaceOnly: true` (global or per agent), turns use Max tools through the MCP bridge so file access follows the workspace policy. Max refuses to start the turn if the backend does not support bundled MCP and exact tool selection.
 
 With Claude CLI, a successful `sessions_yield` or a confirmed final `message` reply to the current conversation ends the turn. An intentional yield does not trigger model fallback.
 
 ### Keeping Claude Code orchestration tools on managed turns
 
-Managed Claude turns use Aurotrone's policy-filtered MCP tools. They also keep two Claude Code tools by default:
+Managed Claude turns use Max's policy-filtered MCP tools. They also keep two Claude Code tools by default:
 
 - `ToolSearch` loads tool definitions on demand. `tools.toolSearch: false` (or `{ enabled: false }`) sends every definition upfront.
 - `WebSearch` searches the web, billed to the Claude login.
@@ -140,18 +140,18 @@ Choose the kept tools per agent or for every agent. A list replaces the default,
 
 To turn native web search off, set `default: []`, or `agents.<id>: []` for one agent. Only these tools are accepted:
 
-- `Agent` and `Workflow` add orchestration. Their descendants act through the same Aurotrone tools as the parent. `Agent` offers only built-in subagent types, not custom ones in `~/.claude/agents/` or `.claude/agents/`.
-- `WebSearch` is kept only while tool policy allows `web_search`, `tools.web.search` is enabled, and no Aurotrone search provider is pinned (`tools.web.search.provider`). While kept, it replaces the managed `web_search`. Verified child completions refuse `WebSearch` calls.
+- `Agent` and `Workflow` add orchestration. Their descendants act through the same Max tools as the parent. `Agent` offers only built-in subagent types, not custom ones in `~/.claude/agents/` or `.claude/agents/`.
+- `WebSearch` is kept only while tool policy allows `web_search`, `tools.web.search` is enabled, and no Max search provider is pinned (`tools.web.search.provider`). While kept, it replaces the managed `web_search`. Verified child completions refuse `WebSearch` calls.
 
 `WebFetch` is not offered because it would bypass `web_fetch`'s network guards. `Skill` is not offered either.
 
 - Claude settings, instruction files, auto-memory, hooks, plugins, slash commands, Chrome, and Claude-only MCP servers are excluded. Scheduled wake-ups, cron creation, background shell commands, and monitors are blocked.
 - Restricted senders, delegated execution, turns with an explicit tool cap, guarded permissions, and node-command routing receive no native execution tools. Workspace-only and optional sandboxed turns can keep only `WebSearch`.
-- Native calls pass through `before_tool_call`, where `WebSearch` appears as `web_search`. Aurotrone's exec policy and approvals do not apply to them, so a permitted call runs without an approval prompt.
-- When an agent or workflow requests a worktree, Aurotrone creates a source-only [managed worktree](/concepts/managed-worktrees) with the task's permissions, without running repository hooks, filters, setup scripts, or Git transports. If objects are missing, fetch them through an authorized Git action and retry.
+- Native calls pass through `before_tool_call`, where `WebSearch` appears as `web_search`. Max's exec policy and approvals do not apply to them, so a permitted call runs without an approval prompt.
+- When an agent or workflow requests a worktree, Max creates a source-only [managed worktree](/concepts/managed-worktrees) with the task's permissions, without running repository hooks, filters, setup scripts, or Git transports. If objects are missing, fetch them through an authorized Git action and retry.
 - Calls by descendants do not emit `after_tool_call`, and `sessions_yield` does not wait for them. Descendants still running when the turn ends are stopped.
 
-Changing the available tool names starts one fresh Claude Code session and logs `cli session reset` with `reason=prompt-tools`. The Aurotrone chat is kept.
+Changing the available tool names starts one fresh Claude Code session and logs `cli session reset` with `reason=prompt-tools`. The Max chat is kept.
 
 **Configured MCP servers** (`mcp.servers` and enabled bundle-MCP servers) stay available as `<safe-server>__<safe-tool>`, filtered by `tools.allow` and `tools.deny`. Their `initialize` instructions reach the CLI. Requester-scoped servers (per-requester OAuth or a plugin connection resolver) use the current turn's verified sender and list only a sign-in tool until then. A turn without a verified sender, such as an automation, refuses the call and never uses another account.
 
@@ -162,31 +162,31 @@ Changing the available tool names starts one fresh Claude Code session and logs 
 
 ```bash
 # Return to the 48-hour default:
-aurotrone config unset agents.defaults.timeoutSeconds
+max config unset agents.defaults.timeoutSeconds
 
 # Or choose an explicit 12-hour limit:
-aurotrone config set agents.defaults.timeoutSeconds 43200
+max config set agents.defaults.timeoutSeconds 43200
 ```
 
-[`aurotrone agent`](/cli/agent) uses the same deadline unless you pass `--timeout`.
+[`max agent`](/cli/agent) uses the same deadline unless you pass `--timeout`.
 
 Background work started inside a CLI stops with its subprocess when the turn hits its limit. For durable long work, use a detached [sub-agent](/tools/subagents), which has no run timeout by default, or an [ACP agent](/tools/acp-agents).
 
-Managed Claude CLI turns use Aurotrone's `exec` and `process` for shell work; native `Bash` is disabled. A command still running after the default 10-second yield window returns a process handle, and its completion wakes the conversation when notifications are enabled. Otherwise, use `process poll`.
+Managed Claude CLI turns use Max's `exec` and `process` for shell work; native `Bash` is disabled. A command still running after the default 10-second yield window returns a process handle, and its completion wakes the conversation when notifications are enabled. Otherwise, use `process poll`.
 
 ### Claude CLI specifics
 
-Aurotrone talks directly to the installed Claude Code executable. Claude Code owns its login and subscription. Agent turns never read, save, refresh, or forward native tokens (usage polling is separate; see [Usage tracking](/concepts/usage-tracking)).
+Max talks directly to the installed Claude Code executable. Claude Code owns its login and subscription. Agent turns never read, save, refresh, or forward native tokens (usage polling is separate; see [Usage tracking](/concepts/usage-tracking)).
 
-- **Version.** Aurotrone-managed Claude runs require Claude Code 2.1.299 or newer. Run `claude --version` and `claude update` on the execution host, then restart the Gateway.
-- **Memory.** Before starting another warm process, Aurotrone needs 1024 MiB of available host memory and closes idle processes if needed. On a small VPS, set `agents.defaults.cliLiveSessionMinFreeMiB` to a lower whole number such as `512`, or `0` to skip the check. Lower values increase out-of-memory risk. At most 16 sessions stay warm.
+- **Version.** Max-managed Claude runs require Claude Code 2.1.299 or newer. Run `claude --version` and `claude update` on the execution host, then restart the Gateway.
+- **Memory.** Before starting another warm process, Max needs 1024 MiB of available host memory and closes idle processes if needed. On a small VPS, set `agents.defaults.cliLiveSessionMinFreeMiB` to a lower whole number such as `512`, or `0` to skip the check. Lower values increase out-of-memory risk. At most 16 sessions stay warm.
 - **Restarts.** A changed model, system prompt, or tool surface starts a new subprocess. The saved Claude session keeps the conversation.
 - **Stop hooks.** If a Claude Code Stop hook rejects a reply, channels that deliver one final reply get only the accepted rewrite.
-- **Tool names.** Claude Code sees Aurotrone tools as `mcp__aurotrone__<name>` and can load a deferred one with `select:mcp__aurotrone__<name>`.
-- **Permissions.** Aurotrone always uses Claude Code's default permission mode and checks that each native tool is available to the run, even when Claude settings would preapprove it. Aurotrone's exec policy does not gate Claude's own tools or third-party MCP tools Claude calls.
-- **Questions.** `AskUserQuestion` uses Aurotrone's `ask_user` flow. If the user skips a question, Claude continues with its best judgment.
+- **Tool names.** Claude Code sees Max tools as `mcp__max__<name>` and can load a deferred one with `select:mcp__max__<name>`.
+- **Permissions.** Max always uses Claude Code's default permission mode and checks that each native tool is available to the run, even when Claude settings would preapprove it. Max's exec policy does not gate Claude's own tools or third-party MCP tools Claude calls.
+- **Questions.** `AskUserQuestion` uses Max's `ask_user` flow. If the user skips a question, Claude continues with its best judgment.
 - **Skills.** Selected skills stay in the system prompt, or load as a temporary plugin (`--plugin-dir`) where native plugins are kept.
-- **Environment.** Aurotrone sets `CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS=1` to keep the prompt cache valid. Git tools still work.
+- **Environment.** Max sets `CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS=1` to keep the prompt cache valid. Git tools still work.
 
 `/think` levels map to Claude Code's `--effort` flag and, for models that allow fixed thinking budgets, to `MAX_THINKING_TOKENS`:
 
@@ -203,14 +203,14 @@ Aurotrone talks directly to the installed Claude Code executable. Claude Code ow
 
 ### Claude browser tools and 1Password sign-in
 
-Claude Code can drive Chrome through the [Claude in Chrome extension](https://code.claude.com/docs/en/chrome), including [1Password for Claude](/gateway/1password#browser-sign-in-with-1password-for-claude). The bundled backend does not enable it. Register a [CLI backend plugin](/plugins/cli-backend-plugins) that appends `--chrome` to the launch args of a `claude-stream-json` backend. Aurotrone forces `--no-chrome` on runs with a restricted tool policy. Its exec policy does not gate the browser tools; use a `before_tool_call` plugin to restrict them. Someone must be at the Gateway host to approve credential use.
+Claude Code can drive Chrome through the [Claude in Chrome extension](https://code.claude.com/docs/en/chrome), including [1Password for Claude](/gateway/1password#browser-sign-in-with-1password-for-claude). The bundled backend does not enable it. Register a [CLI backend plugin](/plugins/cli-backend-plugins) that appends `--chrome` to the launch args of a `claude-stream-json` backend. Max forces `--no-chrome` on runs with a restricted tool policy. Its exec policy does not gate the browser tools; use a `before_tool_call` plugin to restrict them. Someone must be at the Gateway host to approve credential use.
 
 ### Claude authentication
 
 | Method                   | Command                                                                                                                                                  |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Native login             | On the Gateway host: `claude auth login`, `claude auth status --text`, then `aurotrone models auth login --provider anthropic --method cli --set-default` |
-| Saved subscription token | `aurotrone models auth paste-token --provider anthropic`                                                                                                  |
+| Native login             | On the Gateway host: `claude auth login`, `claude auth status --text`, then `max models auth login --provider anthropic --method cli --set-default` |
+| Saved subscription token | `max models auth paste-token --provider anthropic`                                                                                                  |
 
 - Native login does not supply an Anthropic HTTP API key. HTTP callers must use the `claude-cli` runtime or an API credential.
 - New sessions use saved subscription credentials in the configured account order. Existing sessions keep their account until you select another or remove its profile. If it was removed, select a connected account or sign in again under **Models**, then retry.
@@ -254,12 +254,12 @@ Each session records the first identified CLI account that runs it, as a private
 When history is withheld, the transcript stays intact. Claude receives a notice with the count, time range, and models of earlier messages, and can read them through `sessions_history` when tool policy allows. Native resume of the same Claude session is unaffected. A plan or token change does not change the account; moving it between the native login and a forwarded credential does.
 
 <Warning>
-With `attestNativeLogin` on, Aurotrone reads the access token the Claude process would use (Keychain first, then `.credentials.json`) and sends it only to `https://api.anthropic.com/api/oauth/profile`, with a 3 second timeout. It never refreshes, writes, logs, or stores the token. While the option is off, history recovery never reads or sends it.
+With `attestNativeLogin` on, Max reads the access token the Claude process would use (Keychain first, then `.credentials.json`) and sends it only to `https://api.anthropic.com/api/oauth/profile`, with a 3 second timeout. It never refreshes, writes, logs, or stores the token. While the option is off, history recovery never reads or sends it.
 </Warning>
 
 ### Reseed history cap
 
-A fresh CLI session seeded from an Aurotrone transcript receives at most 12,288 characters of history (about 3,000 tokens) by default. Claude CLI backends scale this with the model's context window, up to a fixed ceiling.
+A fresh CLI session seeded from an Max transcript receives at most 12,288 characters of history (about 3,000 tokens) by default. Claude CLI backends scale this with the model's context window, up to a fixed ceiling.
 
 ## Fallback prelude from claude-cli sessions
 
@@ -269,14 +269,14 @@ A turn that called a tool and then exceeded the stream output limit (`CLI JSONL 
 
 ## Images
 
-Approved images reach Claude as native image blocks. Aurotrone disables Claude's automatic `@file` expansion. Plugin authors declare image-path support with `imageArg`:
+Approved images reach Claude as native image blocks. Max disables Claude's automatic `@file` expansion. Plugin authors declare image-path support with `imageArg`:
 
 ```json5
 imageArg: "--image",
 imageMode: "repeat"
 ```
 
-Without `imageArg`, Aurotrone writes images to temp files and appends their paths to the prompt.
+Without `imageArg`, Max writes images to temp files and appends their paths to the prompt.
 
 Images come from the current turn's attachments and explicit references, including reply-to media. A Claude CLI fork on the Gateway host can receive up to eight saved images from the spawning message. With `tools.fs.workspaceOnly: true`, image paths in prompt text must be inside the agent workspace.
 
@@ -302,7 +302,7 @@ The bundled Anthropic plugin registers for `claude-cli`:
 | Key                   | Value                                                                                                                                                                                                                  |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `command`             | `claude`                                                                                                                                                                                                               |
-| `args`                | `-p --output-format stream-json --include-partial-messages --verbose --setting-sources user --allowedTools mcp__aurotrone__* --disallowedTools ScheduleWakeup,CronCreate,CronList,Bash(run_in_background:true),Monitor` |
+| `args`                | `-p --output-format stream-json --include-partial-messages --verbose --setting-sources user --allowedTools mcp__max__* --disallowedTools ScheduleWakeup,CronCreate,CronList,Bash(run_in_background:true),Monitor` |
 | `output` / `input`    | `jsonl` / `stdin`                                                                                                                                                                                                      |
 | `liveSession`         | `claude-stdio`                                                                                                                                                                                                         |
 | `modelArg`            | `--model`                                                                                                                                                                                                              |
@@ -328,7 +328,7 @@ The bundled Google plugin registers for `google-gemini-cli`:
 | `sessionMode`             | `existing`                                                                             |
 | `sessionIdFields`         | `["session_id", "sessionId"]`                                                          |
 
-Gemini CLI must be on `PATH` as `gemini` (`brew install gemini-cli` or `npm install -g @google/gemini-cli`), and the model needs a supported Gemini API key profile. Existing valid Gemini CLI OAuth profiles still work, but Aurotrone does not create or repair them. Usage comes from `stats` when `usage` is absent; `stats.cached` becomes `cacheRead`.
+Gemini CLI must be on `PATH` as `gemini` (`brew install gemini-cli` or `npm install -g @google/gemini-cli`), and the model needs a supported Gemini API key profile. Existing valid Gemini CLI OAuth profiles still work, but Max does not create or repair them. Usage comes from `stats` when `usage` is absent; `stats.cached` becomes `cacheRead`.
 
 <a id="text-transform-overlays" />
 
@@ -380,18 +380,18 @@ Add `manualCompaction` only when its command compacts the resumed session in pla
 
 ## Bundle MCP overlays
 
-With `bundleMcp: true`, Aurotrone starts a loopback HTTP MCP server for the CLI process and merges enabled bundle-MCP servers into the backend's MCP config. A per-run grant (`AUROTRONE_MCP_TOKEN`) limits access to the current attempt, session, account, and channel. The config is strict even when no MCP servers are enabled.
+With `bundleMcp: true`, Max starts a loopback HTTP MCP server for the CLI process and merges enabled bundle-MCP servers into the backend's MCP config. A per-run grant (`MAX_MCP_TOKEN`) limits access to the current attempt, session, account, and channel. The config is strict even when no MCP servers are enabled.
 
-- `claude-cli` uses a generated MCP config file. If Claude Code reports the `aurotrone` server as not connected during startup, the turn fails. Failed optional servers do not cause this.
-- `google-gemini-cli` uses a generated system settings file. Gemini CLI 0.60.0 and later ignore one not owned by root, so non-root runs on macOS or Linux that use an Aurotrone-staged Gemini home carry the servers in user settings. A run with an exact tool list denies every other tool. It ignores `GEMINI_CLI_TRUST_WORKSPACE`, so workspace `.gemini/settings.json` hooks do not run.
+- `claude-cli` uses a generated MCP config file. If Claude Code reports the `max` server as not connected during startup, the turn fails. Failed optional servers do not cause this.
+- `google-gemini-cli` uses a generated system settings file. Gemini CLI 0.60.0 and later ignore one not owned by root, so non-root runs on macOS or Linux that use an Max-staged Gemini home carry the servers in user settings. A run with an exact tool list denies every other tool. It ignores `GEMINI_CLI_TRUST_WORKSPACE`, so workspace `.gemini/settings.json` hooks do not run.
 
 **Messages.** Channel-origin turns can use the `message` tool for permitted reads and same-conversation actions, including reactions, until the turn ends.
 
-**Automations** created through the bridge without a finite `toolsAllow` follow the owner session's tool policy. A finite list is capped to the bridge's tools. When a run keeps native `Bash` for `exec`, the saved automation keeps its Gateway host target, and exec calls that request another host or a node fail. Run `aurotrone cron edit <id> --tools exec` to change it; this replaces the tool list.
+**Automations** created through the bridge without a finite `toolsAllow` follow the owner session's tool policy. A finite list is capped to the bridge's tools. When a run keeps native `Bash` for `exec`, the saved automation keeps its Gateway host target, and exec calls that request another host or a node fail. Run `max cron edit <id> --tools exec` to change it; this replaces the tool list.
 
 **Node exec.** Backends that keep their native shell can also receive a node-only `exec` tool when policy permits it and a connected node advertises `system.run`. With several eligible nodes, select one explicitly. With `tools.exec.host: "node"`, Claude's native Bash still runs on the Gateway host while the bridge `exec` targets the node.
 
-**Tool policy.** `tools.allow` and `tools.deny` also limit MCP servers that a backend passes natively. For example, `agents.entries.research.tools.allow: ["docs__read_docs"]` exposes only that tool from the `docs` namespace, while `deny: ["docs__delete_*"]` removes matching siblings. A server with no permitted tools is omitted and reported. Keep this policy in Aurotrone configuration.
+**Tool policy.** `tools.allow` and `tools.deny` also limit MCP servers that a backend passes natively. For example, `agents.entries.research.tools.allow: ["docs__read_docs"]` exposes only that tool from the `docs` namespace, while `deny: ["docs__delete_*"]` removes matching siblings. A server with no permitted tools is omitted and reported. Keep this policy in Max configuration.
 
 **Restricted runs**, such as cron jobs with `toolsAllow`, disable Claude's native tools and user, project, and local customizations (hooks, plugins, agents, skills, and `CLAUDE.md`). Backends that cannot enforce an exact tool list refuse to run.
 
@@ -402,8 +402,8 @@ With `bundleMcp: true`, Aurotrone starts a loopback HTTP MCP server for the CLI 
 Set `CLAUDE_CONFIG_DIR` in the Gateway's environment to give its local `claude-cli` runs a dedicated configuration directory. Use absolute paths and restart the Gateway afterward. For a separate login, first run these as the Gateway's OS user:
 
 ```bash
-CLAUDE_CONFIG_DIR=/home/me/.aurotrone/claude-home claude auth login
-CLAUDE_CONFIG_DIR=/home/me/.aurotrone/claude-home claude auth status --text
+CLAUDE_CONFIG_DIR=/home/me/.max/claude-home claude auth login
+CLAUDE_CONFIG_DIR=/home/me/.max/claude-home claude auth status --text
 ```
 
 On Linux and Windows, you can keep the existing login while using separate settings. Set `CLAUDE_SECURESTORAGE_CONFIG_DIR` to the directory that contains `.credentials.json` (usually `~/.claude`):
@@ -412,7 +412,7 @@ On Linux and Windows, you can keep the existing login while using separate setti
 {
   env: {
     vars: {
-      CLAUDE_CONFIG_DIR: "/home/me/.aurotrone/claude-home",
+      CLAUDE_CONFIG_DIR: "/home/me/.max/claude-home",
       CLAUDE_SECURESTORAGE_CONFIG_DIR: "/home/me/.claude",
     },
   },
@@ -421,7 +421,7 @@ On Linux and Windows, you can keep the existing login while using separate setti
 
 On macOS, a nonempty secure-storage directory selects its own Keychain entry and does not reuse the default login. Set only `CLAUDE_CONFIG_DIR` and log in for that directory.
 
-When the two directories differ, Aurotrone cannot attest the native login for [history recovery](#history-account-boundaries). Native resume still works.
+When the two directories differ, Max cannot attest the native login for [history recovery](#history-account-boundaries). Native resume still works.
 
 <a id="limitations" />
 
@@ -434,8 +434,8 @@ When the two directories differ, Aurotrone cannot attest the native login for [h
 | No session continuity | Check the plugin's `sessionArgs` and `sessionMode`.                                                                            |
 | Images ignored        | Check the plugin's `imageArg` and the CLI's file-path support.                                                                 |
 | Output-limit error    | The turn stops, but the Claude session is kept and the next turn can resume it.                                                |
-| Claude Code fails     | Check the run error or `aurotrone logs` for the redacted stderr. Warm-process stderr can include earlier turns.                 |
-| Cleanup error         | A new session waits for the previous one to close. If it repeats, check `aurotrone logs` and the backend's remaining processes. |
+| Claude Code fails     | Check the run error or `max logs` for the redacted stderr. Warm-process stderr can include earlier turns.                 |
+| Cleanup error         | A new session waits for the previous one to close. If it repeats, check `max logs` and the backend's remaining processes. |
 | No live text          | Some backends buffer output until exit. Structured output depends on the CLI's own JSON format.                                |
 
 ## Related

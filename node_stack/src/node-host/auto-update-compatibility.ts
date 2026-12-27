@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
-import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
+import { resolveMaxCliInvocation } from "../../cli-invocation.mjs";
 import { tryReadJson } from "../infra/json-files.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { statIfExists } from "../infra/path-existence.js";
@@ -16,25 +16,25 @@ import {
 import { prepareSqliteReadOnlyLocation } from "../infra/sqlite-snapshot-source.js";
 import { prepareGitCandidateNodeRuntime } from "../infra/update-runner-git-node-preflight.js";
 import { runCommandWithTimeout } from "../process/exec.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { readAgentDatabasePreflightTargets } from "../state/aurotrone-agent-db-registry.read.js";
-import { preflightAurotroneDatabaseSchemas } from "../state/aurotrone-database-preflight.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { readAgentDatabasePreflightTargets } from "../state/max-agent-db-registry.read.js";
+import { preflightMaxDatabaseSchemas } from "../state/max-database-preflight.js";
 import {
-  parsePackageAurotroneSchemaVersions,
-  type AurotroneSchemaVersions,
-} from "../state/aurotrone-schema-versions.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  parsePackageMaxSchemaVersions,
+  type MaxSchemaVersions,
+} from "../state/max-schema-versions.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 
 const MANUAL_UPDATE_GUIDANCE =
-  "Update Aurotrone manually with aurotrone update, then restart the node.";
+  "Update Max manually with max update, then restart the node.";
 
 export function assertNodeRuntimeSchemaVersions(
-  schemaVersions: AurotroneSchemaVersions | undefined,
-): asserts schemaVersions is AurotroneSchemaVersions {
+  schemaVersions: MaxSchemaVersions | undefined,
+): asserts schemaVersions is MaxSchemaVersions {
   if (
-    schemaVersions?.state !== AUROTRONE_STATE_SCHEMA_VERSION ||
-    schemaVersions.agent !== AUROTRONE_AGENT_SCHEMA_VERSION
+    schemaVersions?.state !== MAX_STATE_SCHEMA_VERSION ||
+    schemaVersions.agent !== MAX_AGENT_SCHEMA_VERSION
   ) {
     throw new Error(
       `Node auto-update deferred: the release changes database schemas. ${MANUAL_UPDATE_GUIDANCE}`,
@@ -44,19 +44,19 @@ export function assertNodeRuntimeSchemaVersions(
 
 export async function readNodeRuntimeUpdateManifest(packageRoot: string): Promise<{
   version: string;
-  schemaVersions: AurotroneSchemaVersions;
+  schemaVersions: MaxSchemaVersions;
 }> {
   const manifest = asNullableRecord(
     await tryReadJson<unknown>(path.join(packageRoot, "package.json"), { maxBytes: 1024 * 1024 }),
   );
   const version = normalizeNullableString(manifest?.version);
-  if (manifest?.name !== "aurotrone" || !version) {
-    throw new Error("Node auto-update candidate has no valid Aurotrone package manifest.");
+  if (manifest?.name !== "max" || !version) {
+    throw new Error("Node auto-update candidate has no valid Max package manifest.");
   }
-  const schemaVersions = parsePackageAurotroneSchemaVersions(manifest);
+  const schemaVersions = parsePackageMaxSchemaVersions(manifest);
   assertNodeRuntimeSchemaVersions(schemaVersions);
   for (const relativePath of [
-    "aurotrone.mjs",
+    "max.mjs",
     "node-host-launcher.mjs",
     "dist/node-host-launcher-bootstrap.js",
   ]) {
@@ -90,8 +90,8 @@ export async function assertNodeRuntimeUpdateCompatible(params: {
       nodeRuntimeFailure.stderrTail ?? "Node runtime is incompatible with the update.",
     );
   }
-  const env = { ...process.env, AUROTRONE_STATE_DIR: params.stateDir };
-  const current = await preflightAurotroneDatabaseSchemas({
+  const env = { ...process.env, MAX_STATE_DIR: params.stateDir };
+  const current = await preflightMaxDatabaseSchemas({
     env,
     signal: params.signal,
     supportedVersions: schemaVersions,
@@ -107,7 +107,7 @@ export async function assertNodeRuntimeUpdateCompatible(params: {
       : "existing databases require migration or repair.";
     throw new Error(`Node auto-update deferred: ${reason} ${MANUAL_UPDATE_GUIDANCE}`);
   }
-  const statePath = resolveAurotroneStateSqlitePath(env);
+  const statePath = resolveMaxStateSqlitePath(env);
   if (!(await statIfExists(statePath))) {
     return;
   }
@@ -131,7 +131,7 @@ export async function assertNodeRuntimeUpdateCompatible(params: {
         sourcePath,
         (await fs.stat(consolidated)).size,
       );
-      const invocation = resolveAurotroneCliInvocation({
+      const invocation = resolveMaxCliInvocation({
         execArgv: resolveRuntimeArgs(),
         entryPath: fileURLToPath(
           resolveExternalPackageRuntimeEntrypointUrl("cliLauncher", params.packageRoot),
@@ -156,8 +156,8 @@ export async function assertNodeRuntimeUpdateCompatible(params: {
       } catch {}
       const expectedSchema =
         agentId === undefined
-          ? "aurotrone.state-schema-preflight.v1"
-          : "aurotrone.agent-schema-preflight.v1";
+          ? "max.state-schema-preflight.v1"
+          : "max.agent-schema-preflight.v1";
       if (result.code !== 0 || report?.schema !== expectedSchema || report.status !== "exact") {
         const detail = normalizeNullableString(report?.reason) ?? result.stderr.trim();
         throw new Error(

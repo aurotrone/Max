@@ -19,7 +19,7 @@ describe("canonical persisted media", () => {
     },
     {
       name: "facts-only",
-      message: { __aurotrone: { media: [canonicalFact] } },
+      message: { __max: { media: [canonicalFact] } },
       expected: [{ ...canonicalFact, kind: "image" }],
     },
     {
@@ -32,7 +32,7 @@ describe("canonical persisted media", () => {
       message: {
         MediaPath: "/media/legacy-conflict.jpg",
         MediaType: "image/jpeg",
-        __aurotrone: { media: [canonicalFact] },
+        __max: { media: [canonicalFact] },
       },
       expected: [{ ...canonicalFact, kind: "image" }],
     },
@@ -41,7 +41,7 @@ describe("canonical persisted media", () => {
       message: {
         MediaPaths: ["", "/media/second.png"],
         MediaTypes: ["", "image/png"],
-        __aurotrone: { media: [{ url: "https://example.test/first" }] },
+        __max: { media: [{ url: "https://example.test/first" }] },
       },
       expected: [
         { url: "https://example.test/first" },
@@ -65,7 +65,7 @@ describe("canonical persisted media", () => {
 
   it("normalizes serialized sparse nulls without losing attachment positions", () => {
     const media = readPersistedMediaFacts({
-      __aurotrone: { media: [null, canonicalFact] },
+      __max: { media: [null, canonicalFact] },
     });
 
     expect(media).toHaveLength(2);
@@ -85,11 +85,11 @@ describe("canonical persisted media", () => {
       MediaTranscribedIndexes: [0],
       MediaStaged: true,
       MediaWorkspaceDir: "/media/workspace",
-      __aurotrone: { traceId: "trace-1", media: [{ messageId: "m1" }] },
+      __max: { traceId: "trace-1", media: [{ messageId: "m1" }] },
     });
 
     expect(result.message).toEqual({
-      __aurotrone: {
+      __max: {
         traceId: "trace-1",
         media: [
           expect.objectContaining({
@@ -113,7 +113,7 @@ describe("canonical persisted media", () => {
 
   it("round-trips duration and dimensions in canonical persisted facts", () => {
     const result = canonicalizePersistedUserMessageMedia({
-      __aurotrone: {
+      __max: {
         media: [
           {
             path: "/media/clip.mp4",
@@ -154,14 +154,14 @@ describe("canonical persisted media", () => {
       MediaPaths: ["/media/a.png", "/media/b.png"],
       MediaUrls: ["file:///media/a.png"],
       MediaUrl: "file:///media/a.png",
-      __aurotrone: { traceId: "trace-1" },
+      __max: { traceId: "trace-1" },
     });
 
     expect(result.changed).toBe(true);
     expect(result.message).toEqual({
       id: "msg-1",
       Body: "two attachments",
-      __aurotrone: {
+      __max: {
         traceId: "trace-1",
         media: [
           expect.objectContaining({ path: "/media/a.png", url: "file:///media/a.png" }),
@@ -186,7 +186,7 @@ describe("canonical persisted media", () => {
     const result = canonicalizePersistedUserMessageMedia({
       MediaPaths: ["/media/a.bin", "/media/b.pdf"],
       MediaTypes: ["application/pdf"],
-      __aurotrone: {
+      __max: {
         media: [
           { path: "/media/a.bin", contentType: "application/octet-stream" },
           { path: "/media/b.pdf", contentType: "application/pdf" },
@@ -208,12 +208,12 @@ describe("canonical persisted media", () => {
       MediaPaths: ["", "/media/b.png"],
       MediaType: "image",
       MediaTypes: ["image/png"],
-      __aurotrone: {
+      __max: {
         media: [{}, { path: "/media/b.png", contentType: "image/png" }],
       },
     });
 
-    expect((result.message["__aurotrone"] as { media: unknown[] }).media).toEqual([
+    expect((result.message["__max"] as { media: unknown[] }).media).toEqual([
       {},
       expect.objectContaining({ path: "/media/b.png", contentType: "image/png" }),
     ]);
@@ -222,7 +222,7 @@ describe("canonical persisted media", () => {
   it("removes a conflicting top-level media copy", () => {
     const result = canonicalizePersistedUserMessageMedia({
       media: [{ path: "/media/runtime.png", contentType: "image/png" }],
-      __aurotrone: { media: [canonicalFact] },
+      __max: { media: [canonicalFact] },
     });
 
     expect(result.message).not.toHaveProperty("media");
@@ -375,7 +375,7 @@ describe("canonical image media facts", () => {
 
   it("keeps persisted filename SVG and TIFF aligned with the canonical image owner", () => {
     const media = readPersistedMediaFacts({
-      __aurotrone: {
+      __max: {
         media: [
           { path: "/tmp/diagram.svg" },
           { path: "/tmp/scan.tiff", contentType: "application/octet-stream" },

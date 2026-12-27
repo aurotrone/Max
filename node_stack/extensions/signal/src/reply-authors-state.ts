@@ -1,4 +1,4 @@
-import type { MediaPlaceholderTextFact } from "aurotrone/plugin-sdk/channel-inbound";
+import type { MediaPlaceholderTextFact } from "max/plugin-sdk/channel-inbound";
 type SignalReplyContextRecordBase = {
   accountId: string;
   conversationKey: string;
@@ -14,7 +14,7 @@ export type SignalReplyContextRecord = SignalReplyContextRecordBase &
         author: string;
         body?: string;
         media?: MediaPlaceholderTextFact[];
-        sentByAurotrone?: true;
+        sentByMax?: true;
       }
     | { kind: "ambiguous" }
   );

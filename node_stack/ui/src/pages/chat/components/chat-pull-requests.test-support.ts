@@ -13,16 +13,16 @@ function fixture<T>(create: () => T) {
 
 export const pullRequest = fixture<ControlUiSessionPullRequest>(() => ({
   number: 103469,
-  owner: "aurotrone",
-  repo: "aurotrone",
+  owner: "max",
+  repo: "max",
   branch: "claude/browser-tabs-tighter-header",
   title: "fix(macos): tighten the link-browser tab header",
-  url: "https://github.com/aurotrone/aurotrone/pull/103469",
+  url: "https://github.com/max/Max/pull/103469",
   state: "open",
   additions: 4,
   deletions: 3,
   checks: { state: "passing", passed: 5, failed: 0, skipped: 1, running: 0 },
-  checksUrl: "https://github.com/aurotrone/aurotrone/pull/103469/checks",
+  checksUrl: "https://github.com/max/Max/pull/103469/checks",
 }));
 
 export const publication = fixture<GitHubPublicationView>(() => ({
@@ -46,12 +46,12 @@ export const publication = fixture<GitHubPublicationView>(() => ({
 }));
 
 export const sessionBranch = fixture<ControlUiSessionBranch>(() => ({
-  owner: "aurotrone",
-  repo: "aurotrone",
+  owner: "max",
+  repo: "max",
   branch: "claude/cloud-workers-live-events",
   additions: 2819,
   deletions: 205,
-  createUrl: "https://github.com/aurotrone/aurotrone/pull/new/claude/cloud-workers-live-events",
+  createUrl: "https://github.com/max/Max/pull/new/claude/cloud-workers-live-events",
 }));
 
 const views = new WeakMap<HTMLElement, ReturnType<typeof mountSolid<ChatPullRequestsProps>>>();

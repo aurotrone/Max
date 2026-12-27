@@ -168,7 +168,7 @@ it.each([false, true])(
 );
 
 it("rejects invalid profile and canceled request before install", async () => {
-  await expect(setup("install", { profile: "aurotrone" })).rejects.toThrow(
+  await expect(setup("install", { profile: "max" })).rejects.toThrow(
     "extension browser profile",
   );
   await expect(setup("install", { signal: AbortSignal.abort() })).rejects.toThrow();

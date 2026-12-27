@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
 import { beforeEach, describe, expect, it } from "vitest";
 import { setMatrixRuntime } from "../../runtime.js";
 import {

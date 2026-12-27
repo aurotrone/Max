@@ -1,7 +1,7 @@
-import * as capture from "aurotrone/plugin-sdk/proxy-capture";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import * as capture from "max/plugin-sdk/proxy-capture";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { withServer } from "max/plugin-sdk/test-env";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import { installDebugProxyTestResetHooks } from "../test-support/debug-proxy-env-test-helpers.js";
 import { buildOpenAISpeechProvider } from "./speech-provider.js";
@@ -75,9 +75,9 @@ it("preserves audio byte limits and transport timeouts over TCP", async () => {
 
 it("persists audio capture through finalization and closes the rejected upstream socket", async () => {
   proxyReset.captureProxyEnv();
-  const state = await createAurotroneTestState({ layout: "state-only", prefix: "binary-tcp-" });
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "1");
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_SESSION_ID", "binary-audio");
+  const state = await createMaxTestState({ layout: "state-only", prefix: "binary-tcp-" });
+  vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "1");
+  vi.stubEnv("MAX_DEBUG_PROXY_SESSION_ID", "binary-audio");
   const closed = vi.fn();
   let mediaResponses = 0;
   try {
@@ -97,7 +97,7 @@ it("persists audio capture through finalization and closes the rejected upstream
         await expect(requestAudio(baseUrl)).rejects.toThrow("malformed audio response");
         await vi.waitFor(() => expect(closed).toHaveBeenCalled());
         await capture.finalizeDebugProxyCaptureAsync();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         const reopened = capture.createDebugProxyCaptureReaderAsync({ env: process.env });
         const persisted = await reopened.getSessionEvents("binary-audio", 20);
         expect(persisted.some((event) => event.kind === "request")).toBe(true);

@@ -49,7 +49,7 @@ flow:
             senderId: driver
             senderName: QA Driver
             text:
-              expr: "`@aurotrone reply exactly: ${config.expectedMarker}`"
+              expr: "`@max reply exactly: ${config.expectedMarker}`"
         - waitForOutbound:
             conversation:
               id: { ref: config.conversationId }

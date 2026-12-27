@@ -1,11 +1,11 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { writeConsoleDiagnosticWarning } from "./json-console-line.js";
 import { ALLOWED_LOG_LEVELS, type LogLevel, tryParseLogLevel } from "./levels.js";
 import { redactToolPayloadText } from "./redact.js";
 import { loggingState } from "./state.js";
 
 export function resolveEnvLogLevelOverride(): LogLevel | undefined {
-  const trimmed = normalizeOptionalString(process.env.AUROTRONE_LOG_LEVEL) ?? "";
+  const trimmed = normalizeOptionalString(process.env.MAX_LOG_LEVEL) ?? "";
   if (!trimmed) {
     loggingState.invalidEnvLogLevelValue = null;
     return undefined;
@@ -17,7 +17,7 @@ export function resolveEnvLogLevelOverride(): LogLevel | undefined {
   }
   if (loggingState.invalidEnvLogLevelValue !== trimmed) {
     loggingState.invalidEnvLogLevelValue = trimmed;
-    const message = `[aurotrone] Ignoring invalid AUROTRONE_LOG_LEVEL="${redactToolPayloadText(trimmed)}" (allowed: ${ALLOWED_LOG_LEVELS.join("|")}).`;
+    const message = `[max] Ignoring invalid MAX_LOG_LEVEL="${redactToolPayloadText(trimmed)}" (allowed: ${ALLOWED_LOG_LEVELS.join("|")}).`;
     writeConsoleDiagnosticWarning(message);
   }
   return undefined;

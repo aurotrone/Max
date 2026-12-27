@@ -42,9 +42,9 @@ const service = vi.hoisted(() => ({
 }));
 const executor = vi.hoisted(() => ({ current: true }));
 
-vi.mock("../../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: async () => path.dirname(path.dirname(process.argv[1]!)),
+vi.mock("../../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../infra/max-root.js")>()),
+  resolveMaxPackageRoot: async () => path.dirname(path.dirname(process.argv[1]!)),
 }));
 vi.mock("../update-cli/update-command-executor.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../update-cli/update-command-executor.js")>()),
@@ -81,7 +81,7 @@ const sqliteCapabilities = {
 };
 
 function parseInstall(args: string[]) {
-  const program = new Command().name("aurotrone");
+  const program = new Command().name("max");
   addGatewayServiceCommands(program.command("gateway"));
   return program.parseAsync(["gateway", "install", ...args], { from: "user" });
 }
@@ -132,10 +132,10 @@ it.each([true, false])(
             ]
           : []),
       ]);
-      const launcher = path.join(root, ".aurotrone-wrapper-test/bin/aurotrone");
+      const launcher = path.join(root, ".max-wrapper-test/bin/max");
       if (verifiedPackage) {
         expect((await fs.stat(launcher)).mode & 0o111).not.toBe(0);
-        expect(await fs.readlink(path.join(root, ".aurotrone/bin/aurotrone"))).toBe(launcher);
+        expect(await fs.readlink(path.join(root, ".max/bin/max"))).toBe(launcher);
       } else {
         await expect(fs.lstat(launcher)).rejects.toMatchObject({ code: "ENOENT" });
       }
@@ -156,22 +156,22 @@ beforeEach(async () => {
   defaultRuntime.exit.mockImplementation(() => {
     throw exit;
   });
-  const home = tempDirs.make("aurotrone-install-wrapper-");
-  const state = path.join(home, ".aurotrone-wrapper-test");
+  const home = tempDirs.make("max-install-wrapper-");
+  const state = path.join(home, ".max-wrapper-test");
   for (const [key, value] of Object.entries({
     HOME: home,
     PATH: "/usr/bin:/bin",
     SHELL: "/bin/bash",
     ZDOTDIR: undefined,
     XDG_CONFIG_HOME: undefined,
-    AUROTRONE_HOME: "",
-    AUROTRONE_PROFILE: "wrapper-test",
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
-    AUROTRONE_WRAPPER: "",
-    AUROTRONE_LAUNCHD_LABEL: "",
-    AUROTRONE_GATEWAY_TOKEN: "",
-    AUROTRONE_GATEWAY_PASSWORD: "",
+    MAX_HOME: "",
+    MAX_PROFILE: "wrapper-test",
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: path.join(state, "max.json"),
+    MAX_WRAPPER: "",
+    MAX_LAUNCHD_LABEL: "",
+    MAX_GATEWAY_TOKEN: "",
+    MAX_GATEWAY_PASSWORD: "",
   })) {
     vi.stubEnv(key, value);
   }
@@ -190,10 +190,10 @@ beforeEach(async () => {
   service.readCommand.mockReset().mockResolvedValue(null);
   service.readRuntime.mockReset();
   await fs.writeFile(
-    path.join(state, "aurotrone.json"),
+    path.join(state, "max.json"),
     JSON.stringify({ gateway: { mode: "local", bind: "loopback", auth: { mode: "none" } } }),
   );
-  await fs.writeFile(path.join(home, "package.json"), JSON.stringify({ name: "aurotrone" }));
+  await fs.writeFile(path.join(home, "package.json"), JSON.stringify({ name: "max" }));
   entrypoint = path.join(home, "dist", "index.js");
   await fs.mkdir(path.dirname(entrypoint));
   await fs.writeFile(entrypoint, "");
@@ -226,7 +226,7 @@ function supplyExecutorInput(rebind = false) {
 
 it("retries the forced refresh config read before replacing the loaded service", async () => {
   const io = await import("../../config/io.js");
-  const state = process.env.AUROTRONE_STATE_DIR;
+  const state = process.env.MAX_STATE_DIR;
   if (!state) {
     throw new Error("missing test state directory");
   }

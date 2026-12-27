@@ -1,1 +1,1 @@
-export { hasRetryableConnectionErrorCode, isTransientNetworkError } from "@aurotrone/ai/diagnostics";
+export { hasRetryableConnectionErrorCode, isTransientNetworkError } from "@max/ai/diagnostics";

@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   ChatInputReceipts,
@@ -56,7 +56,7 @@ function queuedInput(id: string, acceptedAt: number, messageId?: string, runId =
     acceptedAt,
     state: "queued",
     queued: true,
-    message: { role: "user", content: id, ...(messageId ? { __aurotrone: { id: messageId } } : {}) },
+    message: { role: "user", content: id, ...(messageId ? { __max: { id: messageId } } : {}) },
   } satisfies ChatPendingInputsPage["items"][number];
 }
 

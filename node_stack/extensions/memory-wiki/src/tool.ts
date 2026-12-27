@@ -1,12 +1,12 @@
 import path from "node:path";
-import { optionalFiniteNumberSchema } from "aurotrone/plugin-sdk/channel-actions";
-import type { MemoryCallerContext } from "aurotrone/plugin-sdk/memory-host-search";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
-import { textResult } from "aurotrone/plugin-sdk/tool-results";
+import { optionalFiniteNumberSchema } from "max/plugin-sdk/channel-actions";
+import type { MemoryCallerContext } from "max/plugin-sdk/memory-host-search";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import { asNonArrayRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
+import { textResult } from "max/plugin-sdk/tool-results";
 import { Type, type Static } from "typebox";
-import type { AnyAgentTool, AurotroneConfig } from "../api.js";
+import type { AnyAgentTool, MaxConfig } from "../api.js";
 import { applyMemoryWikiMutation, normalizeMemoryWikiMutationInput } from "./apply.js";
 import {
   WIKI_SEARCH_BACKENDS,
@@ -132,7 +132,7 @@ type WikiToolMemoryContext = {
   agentId?: string;
   agentSessionKey?: string;
   sandboxed?: boolean;
-  conversationRecall?: AurotronePluginToolContext["conversationRecall"];
+  conversationRecall?: MaxPluginToolContext["conversationRecall"];
   signal?: AbortSignal;
   memoryContext?: MemoryCallerContext;
   refreshSources?: () => void;
@@ -140,7 +140,7 @@ type WikiToolMemoryContext = {
 
 export function createWikiStatusTool(
   config: ResolvedMemoryWikiConfig,
-  appConfig?: AurotroneConfig,
+  appConfig?: MaxConfig,
   memoryContext: WikiToolMemoryContext = {},
 ): AnyAgentTool {
   return {
@@ -162,7 +162,7 @@ export function createWikiStatusTool(
 
 export function createWikiSearchTool(
   config: ResolvedMemoryWikiConfig,
-  appConfig?: AurotroneConfig,
+  appConfig?: MaxConfig,
   memoryContext: WikiToolMemoryContext = {},
 ): AnyAgentTool {
   return {
@@ -230,7 +230,7 @@ export function createWikiSearchTool(
 
 export function createWikiLintTool(
   config: ResolvedMemoryWikiConfig,
-  appConfig?: AurotroneConfig,
+  appConfig?: MaxConfig,
   { signal }: WikiToolMemoryContext = {},
 ): AnyAgentTool {
   return {
@@ -270,7 +270,7 @@ export function createWikiLintTool(
 
 export function createWikiApplyTool(
   config: ResolvedMemoryWikiConfig,
-  appConfig?: AurotroneConfig,
+  appConfig?: MaxConfig,
   { signal }: WikiToolMemoryContext = {},
 ): AnyAgentTool {
   return {
@@ -294,7 +294,7 @@ export function createWikiApplyTool(
 
 export function createWikiGetTool(
   config: ResolvedMemoryWikiConfig,
-  appConfig?: AurotroneConfig,
+  appConfig?: MaxConfig,
   memoryContext: WikiToolMemoryContext = {},
 ): AnyAgentTool {
   return {

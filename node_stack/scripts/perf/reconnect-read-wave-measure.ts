@@ -23,7 +23,7 @@ import { buildDeviceAuthPayloadV3 } from "../../packages/gateway-client/src/devi
 import { resolveModelCatalogConnect } from "../../packages/gateway-client/src/model-catalog-connect.ts";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
+import type { MaxConfig } from "../../src/config/types.max.ts";
 import {
   publicKeyRawBase64UrlFromEd25519Pem,
   signEd25519Payload,
@@ -78,12 +78,12 @@ const fixture: unknown = JSON.parse(
   readFileSync(path.join(root, "team-shape-summary.json"), "utf8"),
 );
 assert(
-  isRecord(fixture) && fixture.format === "aurotrone-team-shape-v1",
+  isRecord(fixture) && fixture.format === "max-team-shape-v1",
   "generated fixture required",
 );
 assert(typeof fixture.sessionCount === "number" && fixture.sessionCount >= clientCount);
 const token = "synthetic-reconnect-read-wave-token";
-const configPath = path.join(output, "aurotrone.json");
+const configPath = path.join(output, "max.json");
 const timeoutMs = 120_000;
 const wireSamples: Array<{
   window: string;
@@ -102,7 +102,7 @@ if (observerArgs !== null) {
 
 async function observeGateway() {
   assert(
-    process.send && process.env.AUROTRONE_STATE_DIR === root,
+    process.send && process.env.MAX_STATE_DIR === root,
     "private benchmark child required",
   );
   writeFileSync(path.join(output, "gateway.pid"), `${process.pid}\n`);
@@ -311,7 +311,7 @@ async function observeGateway() {
     }
     events.push(event);
   };
-  const channels = ["aurotrone.gateway.rpc", "aurotrone.worker.task", "aurotrone.session.list"].map(
+  const channels = ["max.gateway.rpc", "max.worker.task", "max.session.list"].map(
     (name) => {
       const source = channel(name);
       const listener = (event: unknown) => record(name, event);
@@ -451,8 +451,8 @@ async function observeGateway() {
           );
           if (window.startsWith("wave-")) {
             for (const source of [
-              "aurotrone.gateway.rpc",
-              "aurotrone.worker.task",
+              "max.gateway.rpc",
+              "max.worker.task",
               "worker.request",
             ]) {
               assert(
@@ -541,7 +541,7 @@ async function runController() {
   const buildId = readBuildIdFromBuildInfoForModuleUrl(pathToFileURL(entry).href);
   assert(buildId, "Compiled Gateway build identity required");
   mkdirSync(output, { recursive: false });
-  const cfg: AurotroneConfig = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
+  const cfg: MaxConfig = JSON.parse(readFileSync(path.join(root, "max.json"), "utf8"));
   cfg.gateway = {
     ...cfg.gateway,
     port,
@@ -604,9 +604,9 @@ async function runController() {
         env: createGatewayBenchEnv(path.join(root, "home"), configPath, {
           startupTrace: false,
           caseEnv: {
-            AUROTRONE_STATE_DIR: root,
+            MAX_STATE_DIR: root,
             TMPDIR: path.join(root, "tmp"),
-            AUROTRONE_SKIP_CHANNELS: "1",
+            MAX_SKIP_CHANNELS: "1",
           },
         }),
         detached: true,
@@ -674,7 +674,7 @@ async function runController() {
       "operator.pairing",
     ];
     const client = {
-      id: "aurotrone-control-ui",
+      id: "max-control-ui",
       version: "synthetic",
       buildId,
       platform: "web",

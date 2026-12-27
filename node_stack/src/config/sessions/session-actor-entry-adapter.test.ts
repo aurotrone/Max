@@ -8,7 +8,7 @@ import {
   createWorkspaceFilesystemSource,
 } from "../../agents/workspace-state-guard.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { setCanonicalUserPreferences } from "../../state/user-preferences.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
@@ -36,7 +36,7 @@ import { resolveMaintenanceConfigFromInput } from "./store-maintenance.js";
 import { createSessionTranscriptHeader } from "./transcript-header.js";
 import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
-const pinDirs = useSessionStoreTempDirs(afterAll, "aurotrone-memory-pin-scope-");
+const pinDirs = useSessionStoreTempDirs(afterAll, "max-memory-pin-scope-");
 
 const authority = { assertCurrent() {}, authorize() {} };
 const lifetime = { assertCurrent() {}, assertReadable() {} };
@@ -93,10 +93,10 @@ afterEach(async () => {
 });
 
 async function fixture(name: string, stateDir = `/synthetic/actor-entry-adapter/${name}`) {
-  const env = { AUROTRONE_STATE_DIR: stateDir };
+  const env = { MAX_STATE_DIR: stateDir };
   const options = {
     agentId: "main",
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
   };
   owned.push(options);
   const owner = memorySessionActorOwners.get(options);
@@ -422,10 +422,10 @@ describe("generic session entry APIs with actor memory storage", () => {
     });
   });
   it("keeps absent replacement reads noncreating and rejects required writes", async () => {
-    const env = { AUROTRONE_STATE_DIR: "/synthetic/actor-entry-adapter/absent-replacement" };
+    const env = { MAX_STATE_DIR: "/synthetic/actor-entry-adapter/absent-replacement" };
     const scope = {
       agentId: "main",
-      storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+      storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
       sessionKeys: ["agent:main:dashboard:incognito-absent-replacement"],
     };
     const update = (rows: unknown[]) => {
@@ -450,7 +450,7 @@ describe("generic session entry APIs with actor memory storage", () => {
     const { actor, binding, scope } = await fixture("cross-agent-replacement");
     const target = {
       agentId: "other",
-      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "other", env: scope.env }),
+      path: resolveIncognitoMaxAgentSqlitePath({ agentId: "other", env: scope.env }),
     };
     owned.push(target);
     const owner = memorySessionActorOwners.get(target);
@@ -541,12 +541,12 @@ describe("selected actor storage binding", () => {
       expect(
         getBinding({
           sessionKey,
-          storePath: path.join(env.AUROTRONE_STATE_DIR, "agents/main/sessions/sessions.json"),
+          storePath: path.join(env.MAX_STATE_DIR, "agents/main/sessions/sessions.json"),
         })?.actor,
       ).toBe(binding.actor);
-      const foreign = resolveIncognitoAurotroneAgentSqlitePath({
+      const foreign = resolveIncognitoMaxAgentSqlitePath({
         agentId: "main",
-        env: { AUROTRONE_STATE_DIR: "/synthetic/actor-storage-binding/foreign" },
+        env: { MAX_STATE_DIR: "/synthetic/actor-storage-binding/foreign" },
       });
       expect(() => getBinding({ sessionKey, storePath: foreign })).toThrow("another owner");
     });

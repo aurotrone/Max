@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { LINUX_CA_BUNDLE_PATHS } from "../bootstrap/node-startup-env.js";
 import { resolveExecutableFromPathEnv } from "../infra/executable-path.js";
 import { isPathInside } from "../infra/path-guards.js";
@@ -29,9 +29,9 @@ type NodeWorkerContainerExpectedOwner = {
 const DEFAULT_NODE_WORKER_CONTAINER_IMAGE = "node:24.24.0-slim";
 const CONTAINER_REVALIDATION_TIMEOUT_MS = 30_000;
 
-const HOST_LABEL = "aurotrone.node-worker.host";
-const GATEWAY_LABEL = "aurotrone.node-worker.gateway";
-const LAUNCH_LABEL = "aurotrone.node-worker.launch";
+const HOST_LABEL = "max.node-worker.host";
+const GATEWAY_LABEL = "max.node-worker.gateway";
+const LAUNCH_LABEL = "max.node-worker.launch";
 const CONTAINER_NODE_EXECUTABLE = "node";
 const CONTAINER_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
 const CONTAINER_ID_PATTERN = /^[a-f0-9]{64}$/u;
@@ -267,7 +267,7 @@ export async function createNodeWorkerContainer(
     .update(`${params.gatewayNamespace}\0${params.launchId}`)
     .digest("hex")
     .slice(0, 32);
-  const containerName = `aurotrone-node-worker-${namespace.slice(0, 12)}-${launchHash}`;
+  const containerName = `max-node-worker-${namespace.slice(0, 12)}-${launchHash}`;
   const args = [
     "create",
     "--interactive",
@@ -331,7 +331,7 @@ export async function createNodeWorkerContainer(
     }
   }
   if (containerEnv.NODE_COMPILE_CACHE !== undefined) {
-    containerEnv.NODE_COMPILE_CACHE = "/tmp/aurotrone-node-worker-compile-cache";
+    containerEnv.NODE_COMPILE_CACHE = "/tmp/max-node-worker-compile-cache";
   }
   for (const [key, value] of Object.entries(containerEnv).toSorted(([left], [right]) =>
     left.localeCompare(right),

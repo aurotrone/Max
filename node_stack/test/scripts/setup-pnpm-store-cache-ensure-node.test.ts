@@ -33,18 +33,18 @@ function runDownload(root: string, lines: string[], env: NodeJS.ProcessEnv = {},
   return runShell([strict ? "set -euo pipefail" : "set -uo pipefail", ...lines], {
     ...process.env,
     PATH: `${helperBin}:${process.env.PATH ?? ""}`,
-    AUROTRONE_FAKE_CURL_LOG: join(root, "curl.log"),
+    MAX_FAKE_CURL_LOG: join(root, "curl.log"),
     ...env,
   });
 }
 
 const archiveSetup = (platform: string, extract = true) => [
-  "aurotrone_prepend_node_bin() { :; }",
-  `aurotrone_node_download_platform() { printf '${platform}\\n'; }`,
+  "max_prepend_node_bin() { :; }",
+  `max_node_download_platform() { printf '${platform}\\n'; }`,
   ...(extract ? [platform === "win-x64" ? "pwsh() { :; }" : "tar() { :; }"] : []),
 ];
 const download = (root: string) =>
-  `RUNNER_TEMP=${JSON.stringify(root)} aurotrone_download_node "24.22.1"`;
+  `RUNNER_TEMP=${JSON.stringify(root)} max_download_node "24.22.1"`;
 
 function writeExecutable(binDir: string, name: string, body: string) {
   mkdirSync(binDir, { recursive: true });
@@ -69,7 +69,7 @@ function writeFakeCurl(binDir: string) {
     binDir,
     "curl",
     `set -euo pipefail
-printf '%s\\n' "$*" >> "$AUROTRONE_FAKE_CURL_LOG"
+printf '%s\\n' "$*" >> "$MAX_FAKE_CURL_LOG"
 output=""
 url=""
 while [[ $# -gt 0 ]]; do
@@ -79,7 +79,7 @@ while [[ $# -gt 0 ]]; do
     *) shift ;;
   esac
 done
-if [[ -n "\${AUROTRONE_FAKE_CURL_FAIL_SUFFIX:-}" && "$url" == *"\${AUROTRONE_FAKE_CURL_FAIL_SUFFIX:-}" ]]; then
+if [[ -n "\${MAX_FAKE_CURL_FAIL_SUFFIX:-}" && "$url" == *"\${MAX_FAKE_CURL_FAIL_SUFFIX:-}" ]]; then
   if [[ -n "$output" ]]; then
     printf '%s' 'partial archive' > "$output"
   fi
@@ -101,7 +101,7 @@ function runEnsureNode(root: string, requested: string, extraEnv: NodeJS.Process
     [
       "set -e",
       ...(extraEnv.PATH ? [`export PATH=${JSON.stringify(extraEnv.PATH)}`] : []),
-      `aurotrone_ensure_node "${requested}"`,
+      `max_ensure_node "${requested}"`,
       "command -v node",
       "node -p 'process.versions.node'",
     ],
@@ -127,7 +127,7 @@ describe("setup-pnpm-store-cache ensure-node", () => {
       expect(setup.uses).toBeUndefined();
       expect(typeof setup.run).toBe("string");
 
-      const root = temps.make("aurotrone-screenshot-node-");
+      const root = temps.make("max-screenshot-node-");
       const helper = join(
         root,
         ".ci-harness/.github/actions/setup-pnpm-store-cache/ensure-node.sh",
@@ -160,8 +160,8 @@ describe("setup-pnpm-store-cache ensure-node", () => {
             REQUESTED_NODE_VERSION: selection === "toolcache" ? requested : "99.99.99",
             RUNNER_TOOL_CACHE: toolcache,
             RUNNER_TEMP: root,
-            AUROTRONE_NODE_TOOLCHAIN_ROOT: join(root, "downloaded", "node"),
-            AUROTRONE_CONTAINER_TOOL_CACHE: join(root, "missing-container"),
+            MAX_NODE_TOOLCHAIN_ROOT: join(root, "downloaded", "node"),
+            MAX_CONTAINER_TOOL_CACHE: join(root, "missing-container"),
             GITHUB_PATH: join(root, "github-path"),
             FORBIDDEN_LOG: forbiddenLog,
           },
@@ -226,7 +226,7 @@ describe("setup-pnpm-store-cache ensure-node", () => {
     { ...localHit, runnerOs: "Windows" },
     { ...localHit, runnerEnvironment: "github-hosted" },
   ])("runs the shipped local/restore/download flow: %j", (scenario) => {
-    const root = temps.make("aurotrone-node-action-");
+    const root = temps.make("max-node-action-");
     const steps = (
       parse(readFileSync(".github/actions/setup-node-env/action.yml", "utf8")) as {
         runs: { steps: WorkflowStep[] };
@@ -243,7 +243,7 @@ describe("setup-pnpm-store-cache ensure-node", () => {
     if (scenario.toolcache) {
       writeFakeNode(toolcacheBin, scenario.toolcache);
     }
-    const toolchain = join(root, "aurotrone-node-toolchain", "node");
+    const toolchain = join(root, "max-node-toolchain", "node");
     if (scenario.local) {
       const node = writeFakeNode(bin, scenario.local);
       writeFileSync(
@@ -265,15 +265,15 @@ describe("setup-pnpm-store-cache ensure-node", () => {
       PATH: `${bin}:/usr/bin:/bin`,
       RUNNER_TEMP: root,
       RUNNER_TOOL_CACHE: runnerToolcache,
-      AUROTRONE_CONTAINER_TOOL_CACHE: join(root, "missing"),
+      MAX_CONTAINER_TOOL_CACHE: join(root, "missing"),
       GITHUB_ACTION_PATH: resolve(".github/actions/setup-node-env"),
       GITHUB_PATH: githubPath,
       GITHUB_OUTPUT: output,
-      AUROTRONE_FAKE_CURL_LOG: join(root, "curl.log"),
+      MAX_FAKE_CURL_LOG: join(root, "curl.log"),
     };
     const context = {
       eventName: "pull_request" as const,
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       runAttempt: 1,
       runnerEnvironment:
         scenario.runnerEnvironment === "github-hosted"
@@ -319,8 +319,8 @@ describe("setup-pnpm-store-cache ensure-node", () => {
     }
     const result = runStep(setup);
     expect(result.status, result.stderr).toBe(scenario.status);
-    const calls = existsSync(env.AUROTRONE_FAKE_CURL_LOG)
-      ? readFileSync(env.AUROTRONE_FAKE_CURL_LOG, "utf8").trim().split("\n")
+    const calls = existsSync(env.MAX_FAKE_CURL_LOG)
+      ? readFileSync(env.MAX_FAKE_CURL_LOG, "utf8").trim().split("\n")
       : [];
     expect(calls).toHaveLength(scenario.downloads);
     if (scenario.status === 0) {
@@ -333,7 +333,7 @@ describe("setup-pnpm-store-cache ensure-node", () => {
   it.skipIf(process.platform === "win32")(
     "probes aliased toolcaches once before selecting a later compatible Node",
     () => {
-      const root = temps.make("aurotrone-ensure-node-");
+      const root = temps.make("max-ensure-node-");
       const activeBin = join(root, "active");
       writeFakeNode(activeBin, "20.20.0");
       const toolcache = join(root, "toolcache");
@@ -354,8 +354,8 @@ describe("setup-pnpm-store-cache ensure-node", () => {
         RUNNER_TOOL_CACHE: toolcache,
         AGENT_TOOLSDIRECTORY: alias,
         ACTIONS_RUNNER_TOOL_CACHE: `${toolcache}/`,
-        AUROTRONE_NODE_TOOLCHAIN_ROOT: "",
-        AUROTRONE_CONTAINER_TOOL_CACHE: container,
+        MAX_NODE_TOOLCHAIN_ROOT: "",
+        MAX_CONTAINER_TOOL_CACHE: container,
       });
 
       expect(result.status, result.stderr).toBe(0);
@@ -368,7 +368,7 @@ describe("setup-pnpm-store-cache ensure-node", () => {
   it.skipIf(process.platform === "win32")(
     "still searches a real root after a direct node-directory symlink",
     () => {
-      const root = temps.make("aurotrone-ensure-node-");
+      const root = temps.make("max-ensure-node-");
       const activeBin = join(root, "active");
       writeFakeNode(activeBin, "20.20.0");
       writeExecutable(activeBin, "curl", "exit 97");
@@ -382,11 +382,11 @@ describe("setup-pnpm-store-cache ensure-node", () => {
 
       const result = runEnsureNode(root, "24.22.1", {
         PATH: `${activeBin}:${process.env.PATH ?? ""}`,
-        AUROTRONE_NODE_TOOLCHAIN_ROOT: alias,
+        MAX_NODE_TOOLCHAIN_ROOT: alias,
         RUNNER_TOOL_CACHE: toolcache,
         AGENT_TOOLSDIRECTORY: "",
         ACTIONS_RUNNER_TOOL_CACHE: "",
-        AUROTRONE_CONTAINER_TOOL_CACHE: join(root, "missing"),
+        MAX_CONTAINER_TOOL_CACHE: join(root, "missing"),
       });
 
       expect(result.status, result.stderr).toBe(0);
@@ -397,20 +397,20 @@ describe("setup-pnpm-store-cache ensure-node", () => {
   );
 
   it("handles missing toolcache roots under nounset", () => {
-    const root = temps.make("aurotrone-ensure-node-");
-    const result = runShell(["set -euo pipefail", `aurotrone_find_toolcache_node "99.99.99"`], {
+    const root = temps.make("max-ensure-node-");
+    const result = runShell(["set -euo pipefail", `max_find_toolcache_node "99.99.99"`], {
       PATH: process.env.PATH ?? "",
       RUNNER_TOOL_CACHE: join(root, "missing-toolcache"),
       AGENT_TOOLSDIRECTORY: join(root, "missing-agent-tools"),
       ACTIONS_RUNNER_TOOL_CACHE: join(root, "missing-actions-cache"),
-      AUROTRONE_CONTAINER_TOOL_CACHE: join(root, "missing-container-cache"),
+      MAX_CONTAINER_TOOL_CACHE: join(root, "missing-container-cache"),
     });
     expect(result.status).toBe(1);
     expect(result.stderr).not.toContain("unbound variable");
   });
 
   it("normalizes Windows toolcache paths for Git Bash before prepending PATH", () => {
-    const root = temps.make("aurotrone-ensure-node-");
+    const root = temps.make("max-ensure-node-");
     const activeBin = join(root, "active", "bin");
     writeFakeNode(activeBin, "22.22.3");
     const toolcacheBin = join(root, "toolcache", "node", "24.22.1", "x64");
@@ -430,7 +430,7 @@ esac`,
       "set -e",
       `export PATH=${JSON.stringify(`${helperBin}:${activeBin}:${process.env.PATH ?? ""}`)}`,
       `export GITHUB_PATH=${JSON.stringify(githubPath)}`,
-      `aurotrone_prepend_node_bin "C:\\\\hostedtoolcache\\\\windows/node/24.22.1/x64"`,
+      `max_prepend_node_bin "C:\\\\hostedtoolcache\\\\windows/node/24.22.1/x64"`,
       "command -v node",
       "node -p 'process.versions.node'",
       `cat "${githubPath}"`,
@@ -442,14 +442,14 @@ esac`,
   });
 
   it("repairs PATH from the container-mounted GitHub Actions toolcache", () => {
-    const root = temps.make("aurotrone-ensure-node-");
+    const root = temps.make("max-ensure-node-");
     const activeBin = join(root, "active", "bin");
     writeFakeNode(activeBin, "20.20.0");
     const toolcacheBin = join(root, "__t", "node", "24.99.99", "x64", "bin");
     const toolcacheNode = writeFakeNode(toolcacheBin, "24.99.99");
     const result = runEnsureNode(root, "24.99.99", {
       PATH: `${activeBin}:${process.env.PATH ?? ""}`,
-      AUROTRONE_CONTAINER_TOOL_CACHE: join(root, "__t"),
+      MAX_CONTAINER_TOOL_CACHE: join(root, "__t"),
       RUNNER_TOOL_CACHE: join(root, "hostedtoolcache"),
     });
 
@@ -459,7 +459,7 @@ esac`,
   });
 
   it("prefers the repo-owned cached toolchain over an image toolcache below the floor", () => {
-    const root = temps.make("aurotrone-ensure-node-");
+    const root = temps.make("max-ensure-node-");
     const activeBin = join(root, "active", "bin");
     writeFakeNode(activeBin, "20.20.0");
     writeFakeNode(join(root, "toolcache", "node", "24.13.0", "x64", "bin"), "24.13.0");
@@ -468,7 +468,7 @@ esac`,
     const result = runEnsureNode(root, "24.x", {
       PATH: `${activeBin}:${process.env.PATH ?? ""}`,
       RUNNER_TOOL_CACHE: join(root, "toolcache"),
-      AUROTRONE_NODE_TOOLCHAIN_ROOT: join(root, "cached", "node"),
+      MAX_NODE_TOOLCHAIN_ROOT: join(root, "cached", "node"),
     });
 
     expect(result.status).toBe(0);
@@ -479,7 +479,7 @@ esac`,
 
   it("enforces patched Node 24 and 26 wildcard minimums", () => {
     const match = (actual: string, requested: string) =>
-      runShell([`aurotrone_node_version_matches "${actual}" "${requested}"`]).status;
+      runShell([`max_node_version_matches "${actual}" "${requested}"`]).status;
     expect(match("24.14.1", "24.x")).toBe(1);
     expect(match("24.22.1", "24.x")).toBe(1);
     expect(match("24.24.0", "24.x")).toBe(0);
@@ -489,11 +489,11 @@ esac`,
   });
 
   it("replaces a rejected payload in the cached toolchain root instead of accreting", () => {
-    const root = temps.make("aurotrone-ensure-node-");
+    const root = temps.make("max-ensure-node-");
     const toolchainRoot = join(root, "toolchain", "node");
     writeFakeNode(join(toolchainRoot, "v24.13.0-linux-x64", "bin"), "24.13.0");
     const result = runDownload(root, [...archiveSetup("linux-x64"), download(root)], {
-      AUROTRONE_NODE_TOOLCHAIN_ROOT: toolchainRoot,
+      MAX_NODE_TOOLCHAIN_ROOT: toolchainRoot,
     });
 
     expect(result.status, result.stderr).toBe(0);
@@ -502,10 +502,10 @@ esac`,
   });
 
   it("bounds every Node distribution request", () => {
-    const root = temps.make("aurotrone-ensure-node-");
+    const root = temps.make("max-ensure-node-");
     const curlLog = join(root, "curl.log");
     const result = runDownload(root, [
-      'aurotrone_resolve_node_download_version "24.x"',
+      'max_resolve_node_download_version "24.x"',
       ...archiveSetup("win-x64"),
       download(root),
       ...archiveSetup("linux-x64"),
@@ -534,7 +534,7 @@ esac`,
   it.skipIf(process.platform === "win32")(
     "recovers the requested Node after an archive connection reset",
     async () => {
-      const root = temps.make("aurotrone-node-reset-");
+      const root = temps.make("max-node-reset-");
       const distribution = "node-v24.22.1-linux-x64";
       writeFakeNode(join(root, distribution, "bin"), "24.22.1");
       const packed = spawnSync("tar", ["-cJf", "-", "-C", root, distribution]);
@@ -572,7 +572,7 @@ esac`,
               "  done",
               '  command curl "${args[@]}"',
               "}",
-              'aurotrone_download_node "24.22.1"',
+              'max_download_node "24.22.1"',
               "node -p 'process.versions.node'",
             ].join("\n"),
           ],
@@ -586,8 +586,8 @@ esac`,
               NO_PROXY: "127.0.0.1",
               RUNNER_TEMP: root,
               RUNNER_TOOL_CACHE: join(root, "missing"),
-              AUROTRONE_CONTAINER_TOOL_CACHE: join(root, "missing"),
-              AUROTRONE_NODE_TOOLCHAIN_ROOT: join(root, "toolchain"),
+              MAX_CONTAINER_TOOL_CACHE: join(root, "missing"),
+              MAX_NODE_TOOLCHAIN_ROOT: join(root, "toolchain"),
               GITHUB_PATH: join(root, "github-path"),
             },
           },
@@ -635,11 +635,11 @@ esac`,
   );
 
   it("removes a partial POSIX archive after a timed-out download", () => {
-    const root = temps.make("aurotrone-ensure-node-");
+    const root = temps.make("max-ensure-node-");
     const result = runDownload(
       root,
       [...archiveSetup("linux-x64", false), download(root)],
-      { AUROTRONE_FAKE_CURL_FAIL_SUFFIX: ".tar.xz" },
+      { MAX_FAKE_CURL_FAIL_SUFFIX: ".tar.xz" },
       false,
     );
 

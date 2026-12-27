@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,

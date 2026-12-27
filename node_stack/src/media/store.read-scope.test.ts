@@ -5,18 +5,18 @@ import fsSync from "node:fs";
 import fs, { type FileHandle } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
-import { DEFAULT_WORKER_PENDING_BYTES } from "@aurotrone/worker-runtime";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
+import { DEFAULT_WORKER_PENDING_BYTES } from "@max/worker-runtime";
 import { afterEach, aroundEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import * as workerMutationAuthority from "../infra/worker-mutation-authority.js";
 import { withChannelReadAuthority } from "../shared/channel-read-authority.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { saveRemoteMedia } from "./fetch.js";
 import { mediaNativeProcessEntrypoints } from "./native-process-runtime.test-support.js";
 import { saveMediaBuffer, saveMediaSource, saveMediaStream } from "./store.js";
@@ -55,7 +55,7 @@ function revocableRead(message = "Session media authority changed") {
     run: <T>(operation: () => Promise<T>) => withChannelReadAuthority(assertCurrent, operation),
   };
 }
-async function mediaFixture(state: AurotroneTestState, subdir: string, prepare: boolean) {
+async function mediaFixture(state: MaxTestState, subdir: string, prepare: boolean) {
   const dir = state.statePath("media", subdir);
   if (prepare) {
     await fs.mkdir(dir, { recursive: true });
@@ -84,9 +84,9 @@ function observeOpen(
 }
 
 describe("read-owned media publication", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   aroundEach((runTest) =>
-    withAurotroneTestState({ layout: "state-only" }, async (current) => {
+    withMaxTestState({ layout: "state-only" }, async (current) => {
       state = current;
       await runTest();
     }),
@@ -512,7 +512,7 @@ it("rejects a changed parent alias without deleting its new destination", async 
   const preserved = path.join(replacementMedia, "existing.txt");
   await fs.writeFile(preserved, "existing user attachment");
   await fs.symlink(original, alias, process.platform === "win32" ? "junction" : "dir");
-  vi.stubEnv("AUROTRONE_STATE_DIR", alias);
+  vi.stubEnv("MAX_STATE_DIR", alias);
   const stream = (async function* () {
     yield bytes;
     await fs.unlink(alias);

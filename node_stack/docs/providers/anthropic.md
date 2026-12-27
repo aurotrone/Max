@@ -1,12 +1,12 @@
 ---
-summary: "Use Anthropic Claude via API keys or Claude CLI in Aurotrone"
+summary: "Use Anthropic Claude via API keys or Claude CLI in Max"
 read_when:
-  - You want to use Anthropic models in Aurotrone
+  - You want to use Anthropic models in Max
   - You want to browse Claude CLI or Claude Desktop sessions across paired computers
 title: "Anthropic"
 ---
 
-Anthropic builds the **Claude** model family. Aurotrone supports two auth routes:
+Anthropic builds the **Claude** model family. Max supports two auth routes:
 
 - **API key**: Anthropic API access with usage-based billing.
 - **Claude CLI**: reuse an existing Claude Code login on the same host.
@@ -19,7 +19,7 @@ each model once per route:
 
 | Picker label                         | Meaning                                                                      |
 | ------------------------------------ | ---------------------------------------------------------------------------- |
-| **API / API · Aurotrone**             | Uses the configured Anthropic API connection.                                |
+| **API / API · Max**             | Uses the configured Anthropic API connection.                                |
 | **Claude CLI / Claude CLI · native** | Runs through Claude Code, with its native login or a selected saved account. |
 | **Configured route**                 | No resolved runtime to show, or a Default row that clears a pinned runtime.  |
 
@@ -40,10 +40,10 @@ the direct API.
       </Step>
       <Step title="Run onboarding">
         ```bash
-        aurotrone onboard
+        max onboard
         # choose: Anthropic API key
         # or pass the key directly:
-        aurotrone onboard --anthropic-api-key "$ANTHROPIC_API_KEY"
+        max onboard --anthropic-api-key "$ANTHROPIC_API_KEY"
         ```
 
         Setup asks for an optional **Anthropic workspace ID**. Enter the
@@ -54,7 +54,7 @@ the direct API.
       </Step>
       <Step title="Verify the model is available">
         ```bash
-        aurotrone models list --provider anthropic
+        max models list --provider anthropic
         ```
       </Step>
     </Steps>
@@ -82,31 +82,31 @@ the direct API.
         claude --version
         claude auth status --text
         claude auth login   # if not logged in
-        claude update       # if the installed build is incompatible; then restart Aurotrone
+        claude update       # if the installed build is incompatible; then restart Max
         ```
       </Step>
       <Step title="Run onboarding">
         ```bash
-        aurotrone onboard
+        max onboard
         # choose: Claude CLI
         ```
       </Step>
       <Step title="Verify the model is available">
         ```bash
-        aurotrone models list --refresh --provider anthropic
+        max models list --refresh --provider anthropic
         ```
       </Step>
     </Steps>
 
-    - Claude owns the login. Aurotrone never reads, stores, refreshes, or forwards its tokens.
-    - The model list comes from Claude Code, so it reflects your account's restrictions and shows new models without an Aurotrone upgrade.
-    - New sessions can also use saved subscription credentials, including tokens saved with `aurotrone models auth paste-token --provider anthropic`, without `claude auth login`. A saved `anthropic` API key needs explicit account selection. Existing sessions keep their account.
-    - Native tool calls pass through Aurotrone's `before_tool_call` policy, but Aurotrone exec approvals do not gate Claude's own tools.
+    - Claude owns the login. Max never reads, stores, refreshes, or forwards its tokens.
+    - The model list comes from Claude Code, so it reflects your account's restrictions and shows new models without an Max upgrade.
+    - New sessions can also use saved subscription credentials, including tokens saved with `max models auth paste-token --provider anthropic`, without `claude auth login`. A saved `anthropic` API key needs explicit account selection. Existing sessions keep their account.
+    - Native tool calls pass through Max's `before_tool_call` policy, but Max exec approvals do not gate Claude's own tools.
 
     See [CLI Backends](/gateway/cli-backends) for setup and runtime details.
 
     <Warning>
-    Aurotrone must run on the same host as the Claude CLI login. For Docker, log in
+    Max must run on the same host as the Claude CLI login. For Docker, log in
     inside a persisted container home; see
     [Claude CLI backend in Docker](/install/docker#claude-cli-backend-in-docker).
     Other containers such as [Podman](/install/podman) do not mount host
@@ -120,7 +120,7 @@ the direct API.
     with an API key or token** > **Anthropic setup-token**, or run:
 
     ```bash
-    aurotrone models auth login --provider anthropic --method setup-token
+    max models auth login --provider anthropic --method setup-token
     ```
 
     ### Config example
@@ -164,12 +164,12 @@ the direct API.
 ## Usage and cost tracking
 
 - **Subscription and setup tokens** show quota windows and any extra-usage budget.
-- **File-backed Claude CLI logins** show the same windows in `/status`, `aurotrone status --usage`, and Control UI **Usage**, when `claude-cli` is in use and no other Anthropic credential reports them.
+- **File-backed Claude CLI logins** show the same windows in `/status`, `max status --usage`, and Control UI **Usage**, when `claude-cli` is in use and no other Anthropic credential reports them.
 - **Admin API keys** (`ANTHROPIC_ADMIN_KEY`, `ANTHROPIC_ADMIN_API_KEY`, or an `sk-ant-admin...` provider credential) show 30 days of actual organization cost in Control UI **Usage**, from Anthropic's [Usage and Cost API](https://platform.claude.com/docs/en/manage-claude/usage-cost-api).
 
 ## Models
 
-Select a model with `aurotrone models set anthropic/claude-opus-5-5`. New setups
+Select a model with `max models set anthropic/claude-opus-5-5`. New setups
 default to Opus 5.5.
 
 | Model ref                     | Aliases                              | Input / output per 1M tokens                 | Cache read / 5-min write |
@@ -219,7 +219,7 @@ Override per message with `/think:<level>`, or set `params: { thinking: "high" }
 the model entry in `agents.defaults.models`.
 
 - For Opus 5.5, Sonnet 5.5, Fable, and Mythos, new `/think minimal` and `/think adaptive` directives are rejected. Use `/think low`, or `/think default` for the model default.
-- On Claude 5 and later, Aurotrone omits custom sampling parameters. It also omits manual thinking budgets and assistant prefills for Opus and Sonnet 5 and 5.5.
+- On Claude 5 and later, Max omits custom sampling parameters. It also omits manual thinking budgets and assistant prefills for Opus and Sonnet 5 and 5.5.
 - Opus 5.5, Opus 5, Sonnet 5.5, Sonnet 5, and Haiku 5.5 do not use Priority Tier. Haiku 5.5 also has no native fast mode or server-side fallback.
 - Custom `anthropic-messages` providers use the same Fable settings, including for IDs such as `Claude Gateway/claude-fable-5-1`.
 
@@ -229,7 +229,7 @@ See Anthropic's [adaptive thinking](https://platform.claude.com/docs/en/build-wi
 
 ### Tool calls and retained thinking
 
-- **Forced tools:** Opus 5.5, Sonnet 5.5, and Fable 5.1 do not accept forced tool calls; Aurotrone sends `auto` instead. Say in the prompt when a particular tool must run.
+- **Forced tools:** Opus 5.5, Sonnet 5.5, and Fable 5.1 do not accept forced tool calls; Max sends `auto` instead. Say in the prompt when a particular tool must run.
 - **Progress updates:** Opus 5.5, Sonnet 5.5, Fable, and Mythos send [short notes between tool calls](https://platform.claude.com/docs/en/build-with-claude/thinking#progress-updates), shown as normal replies.
 - **Continuity:** these models tie earlier thinking to the exact conversation so far. Switching Claude model or `/think` level drops earlier thinking from Fable, Opus 5.5, and Sonnet 5.5, and switching back does not restore it. Choose both at session start when reasoning continuity matters. Changing provider, transport, or account, or compacting, also starts over. See [Session prefix stability](/reference/prompt-caching#session-prefix-stability).
 - **Pruning:** with `contextPruning.mode: "cache-ttl"`, direct API-key requests use [server-side tool-result clearing](/concepts/session-pruning#direct-anthropic-api-key-requests), which keeps thinking.
@@ -239,10 +239,10 @@ deprecated and ignored.
 
 ## Live model discovery
 
-With an Anthropic API key, Aurotrone gets new models from Anthropic's models endpoint.
+With an Anthropic API key, Max gets new models from Anthropic's models endpoint.
 Their thinking and effort support appears as `params.claudeCapabilities`; an unknown
 model without that data stays hidden. Without a key, or if the endpoint is
-unreachable, Aurotrone uses its built-in list.
+unreachable, Max uses its built-in list.
 
 <a id="safety-refusal-fallback-claude-fable-5" />
 <a id="safety-refusal-fallback-(claude-opus-5-and-fable-5)" />
@@ -257,14 +257,14 @@ billed at the model that answered. If every turn must stay on the requested
 model, do not use these models through this path.
 </Warning>
 
-On direct API-key requests to `api.anthropic.com`, Aurotrone sends the
+On direct API-key requests to `api.anthropic.com`, Max sends the
 `server-side-fallback-2026-07-01` beta header and `fallbacks: "default"`. When the
 classifier refuses, Anthropic sends the request to its recommended model, which does
 not need to be in your fallback chain. Sonnet 5.5 falls back to Sonnet 5 for `cyber`
 and `frontier_llm`, at the same price.
 
 - Rate limits, overloads, and server errors use normal [model failover](/concepts/model-failover) instead.
-- If the refusal comes mid-reply, the partial text is kept and the fallback model continues from it. Aurotrone's cost estimate does not include that partial.
+- If the refusal comes mid-reply, the partial text is kept and the fallback model continues from it. Max's cost estimate does not include that partial.
 - If the fallback model also refuses, [safety refusal failover](/concepts/model-failover#safety-refusal-failover) tries your next configured fallback (every category except `reasoning_extraction`). With none left, the turn fails with the refusal.
 - The message records a `provider_fallback` diagnostic with `fromModel` and `toModel`, and `responseModel` names the model that answered.
 - OAuth (including Claude CLI), proxies, Bedrock, Vertex, and Foundry skip the server-side step and go straight to safety refusal failover.
@@ -318,7 +318,7 @@ their own profile. Discovery reads at most 64 MiB across 10,000 files, then repo
 use `sessions.catalog.list` and `sessions.catalog.read` (`operator.read`).
 
 To continue a Gateway-local `claude-cli` session, type in its composer
-(`sessions.catalog.continue`, `operator.write`). Aurotrone copies up to 200 items or
+(`sessions.catalog.continue`, `operator.write`). Max copies up to 200 items or
 512 KiB into a new session; the original stays untouched.
 
 To continue Claude CLI sessions on a headless node, set this on the node and restart
@@ -351,7 +351,7 @@ view-only. See
 
     - It costs twice the standard rates, for example `$16/$80` per million input/output tokens for Fable 5.2, `$8/$40` for Opus 5.5, and `$10/$50` for Opus 5 and Opus 4.8.
     - Your account needs fast-mode access and a non-zero fast-mode rate limit; otherwise Anthropic returns a `429`.
-    - If Anthropic rejects fast mode for a model, Aurotrone resends at standard speed and stops offering it for that model.
+    - If Anthropic rejects fast mode for a model, Max resends at standard speed and stops offering it for that model.
     - On Claude CLI, `/fast on` starts Claude Code with `--fast-mode on` for models that support it.
     - OAuth/subscription tokens, proxies, Bedrock, Vertex, and Foundry never use fast mode.
     - For other direct Anthropic models, `/fast on` sends `service_tier: "auto"` and off sends `service_tier: "standard_only"`. Explicit `serviceTier` or `service_tier` params win. Sonnet 5.5 and Sonnet 5 support neither.
@@ -366,7 +366,7 @@ view-only. See
   <Accordion title="1M context window">
     The Claude 5.x models above, plus Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6,
     get a 1M context window automatically, if your Anthropic credential has access.
-    They ignore `params.context1m`, and Aurotrone drops the retired
+    They ignore `params.context1m`, and Max drops the retired
     `context-1m-2025-08-07` beta from `anthropicBeta`.
 
     On Claude CLI, older models such as Sonnet 4.6 need an eligible `[1m]` model ref
@@ -384,7 +384,7 @@ view-only. See
     | `default` | string[] | `["WebSearch"]` | List for every agent. `[]` turns native web search off. |
     | `agents.<id>` | string[] | | Replaces the list for one agent. |
 
-    `WebSearch` is billed to the Claude login and replaces Aurotrone's `web_search`.
+    `WebSearch` is billed to the Claude login and replaces Max's `web_search`.
     It is available only while the agent's tool policy allows `web_search`, web
     search is enabled, and no `tools.web.search.provider` is set.
 
@@ -414,14 +414,14 @@ view-only. See
 
 <AccordionGroup>
   <Accordion title="Claude CLI login could not be verified">
-    Aurotrone waits up to 10 seconds for `claude auth status --json`, so a timeout
+    Max waits up to 10 seconds for `claude auth status --json`, so a timeout
     does not mean you are logged out. Run it as the Gateway user, then retry setup. If
     it reports `loggedIn: false`, run `claude auth login` first.
   </Accordion>
 
   <Accordion title="Claude CLI OAuth session expired or could not be refreshed">
     Run `claude auth login` as the Gateway user on the Gateway host, then retry the
-    turn. Do not copy an OAuth token into Aurotrone.
+    turn. Do not copy an OAuth token into Max.
   </Accordion>
 
   <Accordion title="401 errors / token suddenly invalid">
@@ -429,15 +429,15 @@ view-only. See
   </Accordion>
 
   <Accordion title='No API key found for provider "anthropic"'>
-    Check the agent with `aurotrone models status --agent <agentId>`, then configure an Anthropic API key on the Gateway host or set up auth for that agent. Copying auth between agents follows the [agent copy portability policy](/auth-credential-semantics#agent-copy-portability). Claude CLI logins are separate; see [Getting started](/providers/anthropic#getting-started).
+    Check the agent with `max models status --agent <agentId>`, then configure an Anthropic API key on the Gateway host or set up auth for that agent. Copying auth between agents follows the [agent copy portability policy](/auth-credential-semantics#agent-copy-portability). Claude CLI logins are separate; see [Getting started](/providers/anthropic#getting-started).
   </Accordion>
 
   <Accordion title='No credentials found for profile "anthropic:default"'>
-    Run `aurotrone models status` to see which auth profile is active. Re-run onboarding, or configure an API key for that profile.
+    Run `max models status` to see which auth profile is active. Re-run onboarding, or configure an API key for that profile.
   </Accordion>
 
   <Accordion title="No available auth profile (all in cooldown)">
-    Check `aurotrone models status --json` for `auth.unusableProfiles`. Another Anthropic model may still work. Add another profile or wait for the cooldown.
+    Check `max models status --json` for `auth.unusableProfiles`. Another Anthropic model may still work. Add another profile or wait for the cooldown.
   </Accordion>
 </AccordionGroup>
 

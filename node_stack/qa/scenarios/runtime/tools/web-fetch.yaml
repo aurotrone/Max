@@ -7,7 +7,7 @@ scenario:
   coverage:
     primary:
       - web-search.web-fetch-exposure
-  objective: Verify web_fetch preserves arguments and result shape across Aurotrone and Codex.
+  objective: Verify web_fetch preserves arguments and result shape across Max and Codex.
   successCriteria:
     - Effective tools expose web_fetch.
     - Live Codex proof records matching tool_search call/output receipts linked to both target results.
@@ -34,14 +34,14 @@ scenario:
       toolCoverage:
         family: web_fetch
         actualTool: web_fetch
-        bucket: aurotrone-dynamic-integration
-        expectedLayer: aurotrone-dynamic
-        capabilityLayer: aurotrone-dynamic-searchable
+        bucket: max-dynamic-integration
+        expectedLayer: max-dynamic
+        capabilityLayer: max-dynamic-searchable
         required: true
         codexDefaultImpact: P4
         qaImpact: P1
         action: hard gate searchable discovery and call/result proof in live Codex plus the core runtime-pair lane
-        reason: web_fetch is deferred behind the Aurotrone namespace for Codex and must be discovered before its target call/result can count as live proof.
+        reason: web_fetch is deferred behind the Max namespace for Codex and must be discovered before its target call/result can count as live proof.
       promptSnippet: "target=web_fetch"
       failurePromptSnippet: "failure target=web_fetch"
 

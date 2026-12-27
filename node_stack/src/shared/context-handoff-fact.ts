@@ -1,8 +1,8 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 
 /**
  * The switch view a reply's request was served instead of the whole history, as the selector
- * records it on that request's replies (`__aurotrone.contextHandoff`). Counts only, never content.
+ * records it on that request's replies (`__max.contextHandoff`). Counts only, never content.
  */
 export type ContextHandoffFact = {
   /** `provider/model` that answered before the view. */
@@ -27,7 +27,7 @@ export function readContextHandoffFact(message: unknown): ContextHandoffFact | u
     return undefined;
   }
   return readContextHandoff(
-    asOptionalRecord(record["__aurotrone"])?.contextHandoff,
+    asOptionalRecord(record["__max"])?.contextHandoff,
     `${record.provider}/${record.model}`,
   );
 }

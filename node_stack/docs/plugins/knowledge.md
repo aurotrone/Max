@@ -1,5 +1,5 @@
 ---
-summary: "Knowledge: an evidence-backed Markdown vault, memory provider, Scribes, and Control UI explorer for Aurotrone agents"
+summary: "Knowledge: an evidence-backed Markdown vault, memory provider, Scribes, and Control UI explorer for Max agents"
 read_when:
   - You want agents to remember decisions, preferences, people, and projects with retained source evidence
   - You are choosing between memory-core, memory-wiki, and Knowledge
@@ -15,7 +15,7 @@ relationship keeps its supporting source excerpt, every change is journaled with
 automatic local Git checkpoints, and you can inspect everything in a read-only
 **Knowledge** explorer and project **Timeline** inside the Control UI.
 
-Knowledge ships with Aurotrone and stays off until you select it as the memory
+Knowledge ships with Max and stays off until you select it as the memory
 provider. Switching takes one config line, hot-reloads without a Gateway
 restart, and leaves your existing `memory-core` files untouched.
 
@@ -73,7 +73,7 @@ store, they can see memories copied into it.
 Done means every selected note was verified as imported or reviewed with nothing to save.
 If a note cannot be read or confirmed, the import stays incomplete.
 
-If an import fails, Aurotrone tries to restore Memory Core without overwriting
+If an import fails, Max tries to restore Memory Core without overwriting
 newer settings. Original files and any facts already imported stay in place.
 Retry the switch to pick up unfinished work. If the browser closes or loses
 its connection, check each agent under **Knowledge → Scribes**. Run **Learn
@@ -176,8 +176,8 @@ turns: each turn moves to the new version at its next model step
 runtime registration and the live service:
 
 ```bash
-aurotrone plugins inspect knowledge --runtime --json
-aurotrone gateway call plugins.sessionAction --params '{"pluginId":"knowledge","actionId":"status","payload":{}}' --json
+max plugins inspect knowledge --runtime --json
+max gateway call plugins.sessionAction --params '{"pluginId":"knowledge","actionId":"status","payload":{}}' --json
 ```
 
 Open **Knowledge** in the Control UI sidebar. Native UI from enabled bundled
@@ -265,7 +265,7 @@ layout, authority table, and limits.
 ## Where Knowledge keeps data
 
 Knowledge keeps all state under the Gateway state directory
-(`~/.aurotrone` by default, or `$AUROTRONE_STATE_DIR`):
+(`~/.max` by default, or `$MAX_STATE_DIR`):
 
 ```text
 <state dir>/knowledge/
@@ -368,7 +368,7 @@ See [Local history](/plugins/knowledge/local-history).
 A daily pass (03:30 Gateway host time by default) links claims that
 `knowledge_remember` saved without a subject to the one entity page they name.
 It never calls a model or creates pages. It runs only while `writesEnabled` is
-`true`. It uses the plugin service scheduler, not Aurotrone automations.
+`true`. It uses the plugin service scheduler, not Max automations.
 
 See [Maintenance](/plugins/knowledge/maintenance).
 
@@ -398,7 +398,7 @@ Knowledge does not share the core worker host.
 The **Scribes** tab starts conversations that keep a store up to date on their
 own: consolidating unlinked claims after maintenance, learning from conversations
 once or daily, and importing Memory once. Each follows a bundled skill; the
-Scribes tab sets up ongoing scribes as Aurotrone automations, which needs a
+Scribes tab sets up ongoing scribes as Max automations, which needs a
 Gateway administrator.
 
 See [Scribes](/plugins/knowledge/scribes).
@@ -430,13 +430,13 @@ Knowledge does not replace workspace bootstrap files, standing intents,
 ## Moving from a linked or path install
 
 Earlier releases shipped Knowledge as a separate package installed with
-`aurotrone plugins install` or loaded from a checkout. That copy can still take
+`max plugins install` or loaded from a checkout. That copy can still take
 precedence over the bundled one:
 
 - A path in `plugins.load.paths` always wins over a bundled plugin.
-  `aurotrone plugins install --link` adds such a path and also creates an install
+  `max plugins install --link` adds such a path and also creates an install
   record.
-- A tracked global install from `aurotrone plugins install` wins over a packaged
+- A tracked global install from `max plugins install` wins over a packaged
   bundled copy. A bundled copy compiled inside a source checkout wins over a
   tracked install.
 
@@ -445,7 +445,7 @@ remove that path. The slot and `plugins.entries.knowledge` settings stay as they
 are.
 
 If Knowledge has an install record, uninstalling it also clears its settings.
-`aurotrone plugins uninstall` removes `plugins.entries.knowledge.config`, resets
+`max plugins uninstall` removes `plugins.entries.knowledge.config`, resets
 `plugins.slots.memory` to `memory-core`, and leaves an
 `plugins.entries.knowledge.enabled: false` marker that also blocks the bundled
 copy. Restore those settings afterwards:
@@ -456,8 +456,8 @@ copy. Restore those settings afterwards:
    `plugins.load.paths` entry, but does not delete the linked checkout.
 
    ```bash
-   aurotrone plugins uninstall knowledge --dry-run
-   aurotrone plugins uninstall knowledge
+   max plugins uninstall knowledge --dry-run
+   max plugins uninstall knowledge
    ```
 
 3. Re-enable the plugin to replace the marker, then set
@@ -465,13 +465,13 @@ copy. Restore those settings afterwards:
    `plugins.entries.knowledge.config`.
 
    ```bash
-   aurotrone plugins enable knowledge
+   max plugins enable knowledge
    ```
 
 4. Confirm that the bundled copy is loaded:
 
    ```bash
-   aurotrone plugins inspect knowledge --runtime --json
+   max plugins inspect knowledge --runtime --json
    ```
 
 Vault data and plugin state live under `<state dir>/knowledge/`, not in the

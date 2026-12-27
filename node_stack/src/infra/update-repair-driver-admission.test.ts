@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 it("points a pending activation at Gateway start instead of support", () => {
   const stateDir = dirs.make("pending-activation-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const writeTrial = (runId: string) => {
     fs.mkdirSync(path.join(stateDir, "git-install", "releases"), { recursive: true });
     fs.writeFileSync(
@@ -36,12 +36,12 @@ it("points a pending activation at Gateway start instead of support", () => {
     }
   };
   const guidance =
-    "prepared and waiting for the next Gateway start; activate it with `aurotrone --profile work gateway start` (`aurotrone --profile work gateway restart` if the Gateway is running, `aurotrone --profile work gateway run` without a Gateway service); if the new version cannot start, the previous version is restored. A node-only host never starts it; run `aurotrone --profile work update` there instead";
-  vi.stubEnv("AUROTRONE_PROFILE", "work");
+    "prepared and waiting for the next Gateway start; activate it with `max --profile work gateway start` (`max --profile work gateway restart` if the Gateway is running, `max --profile work gateway run` without a Gateway service); if the new version cannot start, the previous version is restored. A node-only host never starts it; run `max --profile work update` there instead";
+  vi.stubEnv("MAX_PROFILE", "work");
 
   writeTrial("other-run");
   expect(repairRefusal()).toContain("otherwise contact support");
-  expect(staleUpdateRunGuidance(run)).toContain("run `aurotrone update repair`");
+  expect(staleUpdateRunGuidance(run)).toContain("run `max update repair`");
 
   writeTrial("pending-run");
   expect(repairRefusal()).toBe(`Update pending-run: ${guidance}.`);

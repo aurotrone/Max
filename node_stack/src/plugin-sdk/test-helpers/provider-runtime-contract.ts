@@ -1,5 +1,5 @@
-import { normalizeModelCatalog } from "@aurotrone/model-catalog-core/model-catalog-normalize";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { normalizeModelCatalog } from "@max/model-catalog-core/model-catalog-normalize";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPluginMetadataSnapshot } from "../../config/plugin-auto-enable.test-helpers.js";
 import {
@@ -193,7 +193,7 @@ export function describeAnthropicProviderRuntimeContract(
       });
 
       expect(hint).toContain("suggested profile: anthropic:oauth-user@example.com");
-      expect(hint).toContain("aurotrone doctor --yes");
+      expect(hint).toContain("max doctor --yes");
     });
   });
 }
@@ -230,7 +230,7 @@ export function describeGithubCopilotProviderRuntimeContract(
                 hooks: [],
                 rootDir: "/fixtures/github-copilot",
                 source: "/fixtures/github-copilot/index.js",
-                manifestPath: "/fixtures/github-copilot/aurotrone.plugin.json",
+                manifestPath: "/fixtures/github-copilot/max.plugin.json",
                 modelCatalog: normalizeModelCatalog(
                   {
                     providers: { "github-copilot": manifestCatalog },
@@ -296,9 +296,9 @@ export function describeGithubCopilotProviderRuntimeContract(
         ["minimal", "low"],
         ["xhigh", "xhigh"],
       ] as const)("sends static GPT-5.4 mini %s thinking as %s", async (level, effort) => {
-        const { createApiRegistry, createLlmRuntime } = await import("@aurotrone/ai");
+        const { createApiRegistry, createLlmRuntime } = await import("@max/ai");
         const { streamOpenAIResponses, streamSimpleOpenAIResponses } =
-          await import("@aurotrone/ai/internal/openai");
+          await import("@max/ai/internal/openai");
         const { config, model } = await resolveStaticModel("gpt-5.4-mini");
         const provider = getProvider("github-copilot");
         const profile = provider.resolveThinkingProfile?.({
@@ -520,7 +520,7 @@ export function describeOpenAIProviderRuntimeContract(
       const selection = {
         provider: "openai",
         modelId: "gpt-6.1-sol",
-        agentRuntimeId: "aurotrone",
+        agentRuntimeId: "max",
         modelRegistry: registry,
       };
       const model = provider.resolveDynamicModel?.({
@@ -540,7 +540,7 @@ export function describeOpenAIProviderRuntimeContract(
       ).toMatchObject({ api: "openai-responses", contextTokens: 272_000 });
     });
 
-    it("keeps Aurotrone cost metadata but applies Codex context metadata for gpt-5.5 models", () => {
+    it("keeps Max cost metadata but applies Codex context metadata for gpt-5.5 models", () => {
       const provider = getProvider("openai");
       const manifestModel = createManifestModel("gpt-5.5", {
         api: "openai-chatgpt-responses",

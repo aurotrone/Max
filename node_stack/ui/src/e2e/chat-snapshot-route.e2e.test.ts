@@ -8,7 +8,7 @@ import { createControlUiSessionRow } from "../test-helpers/control-ui-session-fi
 import { readOutboxQueue } from "./chat-outbox-payloads.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 const suite = createControlUiE2eSuite({ name: "Snapshot route admission" });
 const id = "b1c2cd3c-1234-4321-9876-123456789abc";
@@ -37,7 +37,7 @@ async function openCachedRoute(page: Page) {
   await gateway.resolveDeferred("chat.startup");
   await page.getByText(transcript, { exact: true }).waitFor();
   await page.waitForFunction(() =>
-    Object.keys(localStorage).some((key) => key.startsWith("aurotrone.control.bootRecord.v1:")),
+    Object.keys(localStorage).some((key) => key.startsWith("max.control.bootRecord.v1:")),
   );
   await page.evaluate(async () => {
     const pane = document.querySelector(".chat-pane-cache__pane--active");
@@ -82,7 +82,7 @@ suite.define(() => {
         expect(await pane.locator(".chat-send-btn--send").isDisabled()).toBe(true);
         expect(await gateway.getRequests("chat.send")).toHaveLength(0);
         await gateway.resolveDeferred("sessions.resolve", { ok: true, ...row });
-        await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().routeReady === true);
+        await page.waitForFunction(() => window.maxControlUi?.snapshot().routeReady === true);
         await pane.locator(".chat-header-session-menu__trigger").click();
         expect(await rename.isEnabled()).toBe(true);
       },
@@ -122,7 +122,7 @@ suite.define(() => {
         await gateway.resolveDeferred("sessions.resolve", { ok: true, ...row });
         await gateway.resolveDeferred("chat.startup");
         await page.getByText(transcript, { exact: true }).waitFor();
-        await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().routeReady === true);
+        await page.waitForFunction(() => window.maxControlUi?.snapshot().routeReady === true);
         expect(new URL(page.url()).pathname).toMatch(/^\/chat\/main\//);
         expect((await composer.inputValue()).trimEnd()).toBe(
           "Keep this draft across route admission reconnect",
@@ -181,7 +181,7 @@ suite.define(() => {
           await gateway.resolveDeferred("sessions.resolve", resolution);
           if (outcome === "same") {
             await page.waitForFunction(
-              () => window.aurotroneControlUi?.snapshot().routeReady === true,
+              () => window.maxControlUi?.snapshot().routeReady === true,
             );
             const sent = await gateway.waitForRequest("chat.send");
             expect(sent.params).toMatchObject({
@@ -315,7 +315,7 @@ suite.define(() => {
             await gateway.resolveDeferred("chat.startup");
             await page.getByText(transcript, { exact: true }).waitFor();
             await page.waitForFunction(
-              () => window.aurotroneControlUi?.snapshot().routeReady === true,
+              () => window.maxControlUi?.snapshot().routeReady === true,
             );
             expect(await gateway.getRequests("sessions.resolve")).toHaveLength(1);
           }
@@ -351,7 +351,7 @@ suite.define(() => {
         const resolution = { ok: true, ...row };
         await gateway.setMethodResponse("sessions.resolve", resolution);
         await gateway.resolveDeferred("sessions.resolve", resolution);
-        await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().routeReady === true);
+        await page.waitForFunction(() => window.maxControlUi?.snapshot().routeReady === true);
         expect((await gateway.waitForRequest("chat.send")).params).toMatchObject({
           message: draft,
         });

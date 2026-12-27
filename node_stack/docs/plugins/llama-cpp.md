@@ -1,21 +1,21 @@
 ---
 summary: "Run GGUF chat with managed or existing llama.cpp servers and managed local embeddings"
 read_when:
-  - You want Aurotrone to install and manage a local llama.cpp server
+  - You want Max to install and manage a local llama.cpp server
   - You want a local model recommendation for your Gateway hardware
-  - You want Aurotrone to connect to an existing llama-server
+  - You want Max to connect to an existing llama-server
   - You want memory search embeddings from a local GGUF model
   - You are configuring memory.search.provider = "local"
 title: "llama.cpp Provider"
 sidebarTitle: "llama.cpp Provider"
 ---
 
-The bundled `llama-cpp` plugin runs local GGUF models. Aurotrone can manage a local
+The bundled `llama-cpp` plugin runs local GGUF models. Max can manage a local
 `llama-server` or connect to one that you operate. Both use `llama-cpp/<model>`
 references. Choose llama.cpp in onboarding:
 
 ```bash
-aurotrone onboard
+max onboard
 ```
 
 ## Llama.app catalog and inference
@@ -48,7 +48,7 @@ catalog never downloads, loads, or unloads models.
 ### Set up the app connection
 
 1. Get the app from [llama.app](https://llama.app/), download a model in it, and
-   keep the app open. Aurotrone does not install the app or choose a model.
+   keep the app open. Max does not install the app or choose a model.
 2. Choose **Llama** in provider setup.
 
 Fresh automatic setup prefers a usable model served by the Llama app on the Gateway
@@ -66,16 +66,16 @@ A successful setup probe does not prove that tools or vision work.
 
 | Setup choice          | Process owner                 | Local embeddings |
 | --------------------- | ----------------------------- | ---------------- |
-| Managed local server  | Aurotrone                      | Yes              |
+| Managed local server  | Max                      | Yes              |
 | Existing llama-server | You or an external supervisor | No               |
 
-If `models.providers.llama-cpp.localService` exists, Aurotrone manages the process.
+If `models.providers.llama-cpp.localService` exists, Max manages the process.
 Without it, `baseUrl` identifies an existing endpoint. Switching choices rewrites
 these settings on the same provider.
 
 ## Managed local server
 
-Choose **Managed local server** when Aurotrone should install, start, and stop the
+Choose **Managed local server** when Max should install, start, and stop the
 server. The model is installed and runs on the **Gateway host**, not on the
 computer running your browser. The managed loopback server needs no API key; an
 existing `apiKey` SecretRef stays in your config but is not used.
@@ -139,7 +139,7 @@ older than ten minutes before it measures free space.
 | Windows CUDA | NVIDIA driver 551.78 or newer and compute capability 5.0 or newer.                                                                                                                      |
 
 If an NVIDIA GPU has no compatible managed CUDA build, setup uses the CPU and says so in
-the confirmation. Aurotrone does not auto-select ROCm, SYCL, OpenVINO, or Vulkan builds. For other
+the confirmation. Max does not auto-select ROCm, SYCL, OpenVINO, or Vulkan builds. For other
 acceleration, run a compatible server yourself and choose **Existing llama-server**.
 
 On Linux, llmman can serve on an NVIDIA (CUDA, llmman 0.1.694 or newer), AMD (ROCm),
@@ -162,7 +162,7 @@ configured.
 `memory.search.outputDimensionality` shortens local embedding vectors. Use a GGUF
 model that supports dimensionality reduction; asking for more than the model returns
 fails. If an index still holds native-size vectors, rebuild it with
-`aurotrone memory index --force --agent <id>`.
+`max memory index --force --agent <id>`.
 
 ### Set up only local embeddings
 
@@ -171,8 +171,8 @@ managed server and the configured embedding model (about 0.3 GB by default) afte
 you agree, and does not change your chat model:
 
 ```bash
-aurotrone config set memory.search.provider local
-aurotrone models auth login --provider llama-cpp --method local
+max config set memory.search.provider local
+max models auth login --provider llama-cpp --method local
 ```
 
 If you use `--profile`, use the same profile for both commands.
@@ -183,11 +183,11 @@ remove those entries (and move chat routes to another provider) before retrying.
 For unattended setup, agree to the download with a flag:
 
 ```bash
-aurotrone config set memory.search.provider local
-aurotrone onboard --non-interactive --accept-risk \
+max config set memory.search.provider local
+max onboard --non-interactive --accept-risk \
   --auth-choice llama-cpp --llama-cpp-embedding-only
-aurotrone memory index --force
-aurotrone memory status --deep
+max memory index --force
+max memory status --deep
 ```
 
 This flag is not available in v2026.10.5; use the interactive commands there. It
@@ -197,7 +197,7 @@ fails before downloading. Managed chat models always need interactive setup.
 
 ### Use your own llama-server build
 
-To have Aurotrone start your own build, configure the whole provider entry, not just
+To have Max start your own build, configure the whole provider entry, not just
 the executable path. The build must support router presets (`--models-preset`) and
 reloading them with `GET /models?reload=1`. Use absolute paths on the Gateway host,
 a free loopback port, and a new, writable preset path. Set `contextTokens` to a size
@@ -240,13 +240,13 @@ your model and host can handle.
 Save it as a JSON5 file, then apply and test it:
 
 ```bash
-aurotrone config patch --file <file>
-aurotrone infer model run --model llama-cpp/my-model --prompt "Hello"
+max config patch --file <file>
+max infer model run --model llama-cpp/my-model --prompt "Hello"
 ```
 
 For embeddings, set `memory.search.provider` to `local` and
 `memory.search.local.modelPath` to your embedding GGUF's absolute path, then run
-`aurotrone memory status --deep`. You do not need to run managed setup.
+`max memory status --deep`. You do not need to run managed setup.
 
 ### Use another managed GGUF
 
@@ -272,7 +272,7 @@ reference, and run managed setup again:
 
 `modelPath` accepts local paths, cache-relative filenames, full `hf:` file URIs, and
 HTTPS GGUF URLs that publish a SHA-256 response digest. The default cache is
-`~/.aurotrone/models/llama.cpp`; `modelCacheDir` overrides it. Setup keeps your
+`~/.max/models/llama.cpp`; `modelCacheDir` overrides it. Setup keeps your
 selected model, shows the download size when known, and asks before downloading.
 
 ### Faster replies with a helper model
@@ -293,7 +293,7 @@ whether to turn the helper on. To change the choice, run setup again, or choose
 effect when setup finishes. Turning it on also moves the model from the CPU to the
 graphics card. Answers can be worded slightly differently.
 
-If the model no longer fits on the graphics card, Aurotrone turns the helper off, logs
+If the model no longer fits on the graphics card, Max turns the helper off, logs
 a warning, and answers with the model alone. It stays off until you turn it on in
 setup. Other pairs need your own [existing llama-server](/plugins/llama-cpp#existing-llama-server).
 
@@ -303,12 +303,12 @@ Automatic media setup needs a **Linux x64 Gateway with CPU execution**. On other
 hosts, configure another image provider. Run this on the Gateway host:
 
 ```bash
-aurotrone models auth login --provider llama-cpp --method local-media
+max models auth login --provider llama-cpp --method local-media
 ```
 
 Setup shows the host, backend, downloads, and memory budget, and asks before it
 downloads anything. It runs one OCR and one vision check and saves the configuration
-only when both pass. Updating Aurotrone never activates these routes.
+only when both pass. Updating Max never activates these routes.
 
 | Role   | Recipe               | Model + projector download | Model memory budget |
 | ------ | -------------------- | -------------------------- | ------------------- |
@@ -353,7 +353,7 @@ settings stay intact. Before you run it:
 To select the OCR route from the CLI:
 
 ```bash
-aurotrone infer image describe --file ./receipt.png \
+max infer image describe --file ./receipt.png \
   --model llama-cpp/glm-ocr-q8_0 --timeout-ms 600000 --json
 ```
 
@@ -394,31 +394,31 @@ The official Docker image listens on port 8080 inside the container: publish
     ```
 
   </Step>
-  <Step title="Configure Aurotrone">
-    Run `aurotrone onboard`, choose **Existing llama-server**, and enter the
+  <Step title="Configure Max">
+    Run `max onboard`, choose **Existing llama-server**, and enter the
     endpoint, as a URL or as a host such as `localhost:9931`. Enable API-key
     authentication only when the server or proxy requires it.
 
   </Step>
   <Step title="Select the model">
     ```bash
-    aurotrone models list --provider llama-cpp
-    aurotrone models set llama-cpp/my-model
+    max models list --provider llama-cpp
+    max models set llama-cpp/my-model
     ```
   </Step>
 </Steps>
 
-Aurotrone reads `/health`, `/models` (or `/v1/models`), and `/props`. Discovery never
+Max reads `/health`, `/models` (or `/v1/models`), and `/props`. Discovery never
 loads, unloads, or downloads models. After you load a model yourself, refresh its
 context and tool facts:
 
 ```bash
-aurotrone models list --provider llama-cpp --refresh
+max models list --provider llama-cpp --refresh
 ```
 
 Refresh does not change your explicit overrides. It reports authentication or
 availability errors; fix the server or credentials, then refresh again. Until a model
-is loaded, Aurotrone can assume 128,000 tokens and no tool support.
+is loaded, Max can assume 128,000 tokens and no tool support.
 
 Older setup versions may have saved `contextWindow: 128000`,
 `contextTokens: 128000`, and `compat.supportsTools: false` for unloaded models. If you
@@ -449,7 +449,7 @@ rejected. For initial setup:
 
 ```bash
 export LLAMA_SERVER_API_KEY="<API_KEY>"
-aurotrone onboard
+max onboard
 ```
 
 When the endpoint changes, setup does not send the old endpoint's credentials to the
@@ -457,7 +457,7 @@ new one. Supply a new key if it needs one, with `--llama-server-api-key <API_KEY
 non-interactive setup:
 
 ```bash
-aurotrone onboard \
+max onboard \
   --non-interactive \
   --accept-risk \
   --auth-choice llama-cpp-existing-server \
@@ -512,7 +512,7 @@ embedding model explicitly:
 }
 ```
 
-After you change the embedding model, run `aurotrone memory status --index`. Memory
+After you change the embedding model, run `max memory status --index`. Memory
 search, including keyword search, pauses until the index is rebuilt. Indexes built by
 older versions without EmbeddingGemma task prefixes rebuild once on their own, and
 usable keyword search stays available during that rebuild.
@@ -522,7 +522,7 @@ usable keyword search stays available during that rebuild.
 Fresh managed setup selects EmbeddingGemma 2 Q8_0 (768 dimensions, text only). During
 an update, Doctor pins an existing setup that never named a model to EmbeddingGemma
 300M, so its index keeps working. Explicit and per-agent model choices are kept. If
-you upgrade a package or source install directly, run `aurotrone doctor --fix` before
+you upgrade a package or source install directly, run `max doctor --fix` before
 restarting.
 
 Set `memory.search.local.modelPath` explicitly in these cases:
@@ -538,9 +538,9 @@ To switch from 300M to EmbeddingGemma 2:
    overrides.
 2. Rerun managed setup, or install a compatible build at your own executable path. The
    preset section name `embeddinggemma-300m-qat-q8_0` stays the same.
-3. Rebuild each agent with `aurotrone memory index --force --agent <id>`, following the
+3. Rebuild each agent with `max memory index --force --agent <id>`, following the
    [memory CLI's offline maintenance procedure](/cli/memory).
-4. Verify with `aurotrone memory status --deep --agent <id>`.
+4. Verify with `max memory status --deep --agent <id>`.
 
 The models' vectors are not compatible, and memory search is paused until the rebuild
 finishes. To undo, restore the previous model, and rebuild if you already rebuilt.
@@ -557,7 +557,7 @@ Managed setup downloads these files on the **Gateway host**:
 | Windows Visual C++ runtime, when the installed runtime cannot start the server | Microsoft download service                                              | Install the required runtime on the host or provide a working custom server        |
 
 Check each failing download from the Gateway host, including redirect destinations.
-Aurotrone does not select a mirror or disable TLS or checksum verification. To route
+Max does not select a mirror or disable TLS or checksum verification. To route
 downloads through a proxy, configure the [Network Proxy](/security/network-proxy) for
 the Gateway process and [validate it](/cli/proxy#validate).
 
@@ -570,7 +570,7 @@ need upstream metadata after a restart.
 
 ## Troubleshooting
 
-- **Managed setup:** run `aurotrone doctor` and `aurotrone memory status --deep`.
+- **Managed setup:** run `max doctor` and `max memory status --deep`.
 - **Server health:** check `/health`, `/models`, and `/props`. HTTP 503 means loading.
   A missing `/metrics` is harmless.
 - **No tools:** use a tool-capable Jinja template (`/props`:
@@ -579,8 +579,8 @@ need upstream metadata after a restart.
   Redistributable.
 - **Missing Linux library:** for `libssl.so.3` or `libcrypto.so.3`, install OpenSSL 3
   (`libssl3t64` or `libssl3`); OpenSSL 4 does not replace it. For `libgomp.so.1`,
-  install `libgomp1`. Then rerun llama.cpp setup, run `aurotrone memory status --deep`,
-  and retry `aurotrone memory index --force`. Existing indexes are preserved.
+  install `libgomp1`. Then rerun llama.cpp setup, run `max memory status --deep`,
+  and retry `max memory index --force`. Existing indexes are preserved.
 - **The setup tool check fails:** retry after reviewing the model's tool support, or
   choose another model.
 - **Compaction or memory-flush timeouts:** see

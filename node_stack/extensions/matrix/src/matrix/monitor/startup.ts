@@ -1,5 +1,5 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { RuntimeLogger } from "max/plugin-sdk/plugin-runtime";
 import type { CoreConfig, MatrixConfig } from "../../types.js";
 import type { MatrixAuth } from "../client.js";
 import type { MatrixClient } from "../sdk.js";
@@ -25,7 +25,7 @@ const loadMatrixStartupMaintenanceDeps = createLazyRuntimeModule(() =>
     import("./startup-verification.js"),
   ]).then(([configUpdateModule, deviceHealthModule, profileModule, startupVerificationModule]) => ({
     updateMatrixAccountConfig: configUpdateModule.updateMatrixAccountConfig,
-    listStaleAurotroneMatrixDevices: deviceHealthModule.listStaleAurotroneMatrixDevices,
+    listStaleMaxMatrixDevices: deviceHealthModule.listStaleMaxMatrixDevices,
     syncMatrixOwnProfile: profileModule.syncMatrixOwnProfile,
     ensureMatrixStartupVerification: startupVerificationModule.ensureMatrixStartupVerification,
   })),
@@ -93,12 +93,12 @@ export async function runMatrixStartupMaintenance(params: {
 
   try {
     throwIfMatrixStartupAborted(params.abortSignal);
-    const staleAurotroneDevices = runtimeDeps.listStaleAurotroneMatrixDevices(
+    const staleMaxDevices = runtimeDeps.listStaleMaxMatrixDevices(
       await params.client.listOwnDevices(),
     );
-    if (staleAurotroneDevices.length > 0) {
+    if (staleMaxDevices.length > 0) {
       params.logger.warn(
-        `matrix: stale Aurotrone devices detected for ${params.auth.userId}: ${staleAurotroneDevices.map((device) => device.deviceId).join(", ")}. Run 'aurotrone matrix devices prune-stale --account ${params.effectiveAccountId}' to keep encrypted-room trust healthy.`,
+        `matrix: stale Max devices detected for ${params.auth.userId}: ${staleMaxDevices.map((device) => device.deviceId).join(", ")}. Run 'max matrix devices prune-stale --account ${params.effectiveAccountId}' to keep encrypted-room trust healthy.`,
       );
     }
   } catch (err) {
@@ -128,7 +128,7 @@ export async function runMatrixStartupMaintenance(params: {
       startupVerification.kind === "request-failed"
     ) {
       params.logger.info(
-        "matrix: device not verified — run 'aurotrone matrix verify device <key>' to enable E2EE",
+        "matrix: device not verified — run 'max matrix verify device <key>' to enable E2EE",
       );
       if (startupVerification.kind === "pending") {
         params.logger.info(

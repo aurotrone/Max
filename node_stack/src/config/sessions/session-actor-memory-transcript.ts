@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   decodeMetadataAppendEvent,
   sessionMetadataAppendNeedsReload,
@@ -10,7 +10,7 @@ import {
   resolveTerminalAssistantTranscriptRunId,
 } from "../../sessions/transcript-events.js";
 import { extractAssistantPhaseText } from "../../shared/chat-message-content.js";
-import type { AurotroneStateWorkerErrorPayload } from "../../state/aurotrone-state-worker-error.js";
+import type { MaxStateWorkerErrorPayload } from "../../state/max-state-worker-error.js";
 import { resolveSqliteSessionKey } from "./session-accessor.sqlite-scope-helpers.js";
 import type { TranscriptMessageAppendResult } from "./session-accessor.types.js";
 import type { SessionActorAppend, SessionActorAppendCommitted } from "./session-actor-contract.js";
@@ -156,7 +156,7 @@ export function createSessionActorMemoryTranscript(options: {
       try {
         value.reload = { ok: true, value: readSessionActorMemoryHistory(state, input.view.limits) };
       } catch (error) {
-        const reloadError: AurotroneStateWorkerErrorPayload | undefined =
+        const reloadError: MaxStateWorkerErrorPayload | undefined =
           error instanceof Error
             ? {
                 version: 1,

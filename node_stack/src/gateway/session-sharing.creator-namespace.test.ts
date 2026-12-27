@@ -1,13 +1,13 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { assignSessionOwner, upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { attributeDelegatedSessionCreator } from "../config/sessions/session-entry-provenance.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { linkEmail } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import type { GatewayClient, GatewayRequestContext } from "./server-methods/types.js";
 import { resolveSessionMutationAuthorizationAsync } from "./session-sharing-authorization-async.js";
 import {
@@ -17,7 +17,7 @@ import {
 } from "./session-sharing.js";
 import { canReceivePreparedSessionEvent } from "./session-sharing.test-utils.js";
 
-const readerConfig = (): AurotroneConfig => ({
+const readerConfig = (): MaxConfig => ({
   gateway: {
     roles: {
       default: "reader",
@@ -36,11 +36,11 @@ const profileClient = (profileId: string) =>
     connect: { scopes: ["operator.read", "operator.write"] },
     authenticatedUserProfile: { profileId },
   }) as GatewayClient;
-const receive = (cfg: AurotroneConfig, client: GatewayClient, sessionKey: string) =>
+const receive = (cfg: MaxConfig, client: GatewayClient, sessionKey: string) =>
   canReceivePreparedSessionEvent({ cfg, client: client as never, sessionKeys: [sessionKey] });
 const withProfiles = (run: () => Promise<void>) =>
-  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, run);
-const sharingTarget = async (cfg: AurotroneConfig, sessionKey: string) =>
+  withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, run);
+const sharingTarget = async (cfg: MaxConfig, sessionKey: string) =>
   expectDefined(await resolveSessionSharingTargetAsync({ cfg, sessionKey }), "persisted session");
 
 describe("creator namespace authorization", () => {

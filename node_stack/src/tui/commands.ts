@@ -1,5 +1,5 @@
 import type { SlashCommand } from "@earendil-works/pi-tui";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { CommandEntry } from "../../packages/gateway-protocol/src/index.js";
 import {
   listChatCommands,
@@ -11,7 +11,7 @@ import {
   type ReasoningLevel,
   type VerboseLevel,
 } from "../auto-reply/thinking.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 
 const VERBOSE_LEVELS = ["on", "off", "full"] satisfies VerboseLevel[];
 const TRACE_LEVELS = ["on", "off"];
@@ -35,7 +35,7 @@ export function isTuiBtwCommand(text: string): boolean {
 }
 
 type SlashCommandOptions = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   provider?: string;
   model?: string;
   agentRuntime?: string;
@@ -114,9 +114,9 @@ const TUI_COMMAND_ROWS = [
   ["agent", "Switch agent (or open picker)", "/agent <id> (or /agents)"],
   ["agents", "Open agent picker"],
   [
-    "aurotrone",
-    "Return to Aurotrone",
-    "/aurotrone [request]",
+    "max",
+    "Return to Max",
+    "/max [request]",
     undefined,
     { aliases: [{ name: "crestodian", hidden: true }] },
   ],

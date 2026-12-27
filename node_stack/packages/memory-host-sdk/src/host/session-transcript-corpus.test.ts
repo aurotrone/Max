@@ -4,11 +4,11 @@ import path from "node:path";
 import { StatementSync } from "node:sqlite";
 import { deserialize } from "node:v8";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { describe, expect, it, vi } from "vitest";
 import { upsertSessionEntryCore } from "../../../../src/config/sessions/session-accessor.js";
 import * as transcriptStats from "../../../../src/config/sessions/session-accessor.sqlite-transcript-stats-read.js";
@@ -16,31 +16,31 @@ import { markCanonicalSessionValidationPending } from "../../../../src/config/se
 import { seedCanonicalSessionValidation } from "../../../../src/config/sessions/session-canonical-validation.js";
 import * as transcriptResources from "../../../../src/config/sessions/session-transcript-worker-resources.js";
 import { runSqliteImmediateTransactionSync } from "../../../../src/infra/sqlite-transaction.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../../../src/state/aurotrone-agent-db-lifecycle.js";
-import { registerAurotroneAgentDatabase } from "../../../../src/state/aurotrone-agent-db-registry.js";
+import { closeMaxAgentDatabasesAsync } from "../../../../src/state/max-agent-db-lifecycle.js";
+import { registerMaxAgentDatabase } from "../../../../src/state/max-agent-db-registry.js";
 import {
-  getAurotroneAgentDatabaseIfOpen,
-  openAurotroneAgentDatabase,
-} from "../../../../src/state/aurotrone-agent-db.js";
-import { tableExists } from "../../../../src/state/aurotrone-state-db-schema-helpers.js";
-import { openAurotroneStateDatabase } from "../../../../src/state/aurotrone-state-db.js";
+  getMaxAgentDatabaseIfOpen,
+  openMaxAgentDatabase,
+} from "../../../../src/state/max-agent-db.js";
+import { tableExists } from "../../../../src/state/max-state-db-schema-helpers.js";
+import { openMaxStateDatabase } from "../../../../src/state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../../src/test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../../../src/test-utils/max-test-state.js";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { observeSqliteReadSql } from "../../../../test/helpers/sqlite-statement-execution-counter.js";
 import { listSessionTranscriptCorpusEntriesForAgent as listCorpus } from "./session-files.js";
 import { readSessionTranscriptCorpusInventory } from "./session-transcript-corpus.worker.js";
 
-async function withCorpusState(run: (state: AurotroneTestState) => Promise<void>) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+async function withCorpusState(run: (state: MaxTestState) => Promise<void>) {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     await run(state);
   });
 }
 
-async function configureStore(state: AurotroneTestState, storePath: string) {
+async function configureStore(state: MaxTestState, storePath: string) {
   const config = { session: { store: storePath } };
   await state.writeConfig(config);
   setRuntimeConfigSnapshot(config);
@@ -99,7 +99,7 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
       await withCorpusState(async (state) => {
         const storePath = path.join(state.sessionsDir(), "sessions.json");
         const { sessionKey, expected } = await seedSession(storePath, "corpus-admission");
-        const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+        const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
         const { db } = database;
         const commands: string[] = [];
         // oxlint-disable-next-line typescript/unbound-method -- call preserves the intercepted worker receiver.
@@ -147,13 +147,13 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
         if (readOnly) {
           expect(validity()).toBe(0);
           expect(db.isOpen).toBe(true);
-          expect(getAurotroneAgentDatabaseIfOpen({ agentId: "main", env: state.env })?.db).toBe(db);
+          expect(getMaxAgentDatabaseIfOpen({ agentId: "main", env: state.env })?.db).toBe(db);
           runSqliteImmediateTransactionSync(db, () => {
             markCanonicalSessionValidationPending(database, [sessionKey]);
           });
-          await closeAurotroneAgentDatabasesAsync(state.stateDir);
+          await closeMaxAgentDatabasesAsync(state.stateDir);
           expect(db.isOpen).toBe(false);
-          await expect(listCorpus("main", options)).rejects.toThrow("aurotrone doctor --fix");
+          await expect(listCorpus("main", options)).rejects.toThrow("max doctor --fix");
         } else {
           expect(commands).toContain("session.entry.patch.commit");
           expect(commands.filter((command) => command === "session.entry.read")).toEqual([]);
@@ -212,7 +212,7 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
           },
           { sessionId: "cron-thread", updatedAt: 1 },
         );
-        const { db } = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+        const { db } = openMaxAgentDatabase({ agentId: "main", env: state.env });
         if (!archiveTablePresent) {
           db.exec("DROP TABLE session_transcript_archives");
         }
@@ -271,12 +271,12 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
           /^\s*select\b[\s\S]*\bfrom\s+["`]?session_nodes\b/i.test(sql) &&
           /\bentry_json\b|\*/i.test(sql.split(/\bfrom\b/i)[0]!);
         try {
-          const { db } = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+          const { db } = openMaxAgentDatabase({ agentId: "main", env: state.env });
           expect(
             db.prepare('select "session_key", "entry_json" from "session_nodes" where 0').all(),
           ).toEqual([]);
           expect(observed.queries.filter(isSummaryRead)).toHaveLength(1);
-          await closeAurotroneAgentDatabasesAsync(state.stateDir);
+          await closeMaxAgentDatabasesAsync(state.stateDir);
           observed.queries.length = 0;
           parse.mockClear();
           const entries = await listCorpus("main", {
@@ -353,8 +353,8 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
     await withCorpusState(async (state) => {
       const storePath = path.join(state.sessionsDir(), "sessions.json");
       const { sessionKey } = await seedSession(storePath, "revision-corpus");
-      const { path: agentPath } = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
-      const leases = openAurotroneStateDatabase({ env: state.env }).db.prepare(
+      const { path: agentPath } = openMaxAgentDatabase({ agentId: "main", env: state.env });
+      const leases = openMaxStateDatabase({ env: state.env }).db.prepare(
         "SELECT lease_id FROM agent_database_leases WHERE path = ?",
       );
       const admitted = new Set(leases.all(agentPath).map((row) => row.lease_id));
@@ -382,7 +382,7 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
       await withCorpusState(async (state) => {
         const sessionsDir = state.statePath("custom-sessions");
         const storePath = path.join(sessionsDir, "sessions.json");
-        const unsuffixedDatabase = path.join(sessionsDir, "aurotrone-agent.sqlite");
+        const unsuffixedDatabase = path.join(sessionsDir, "max-agent.sqlite");
         await fs.mkdir(sessionsDir, { recursive: true });
         await configureStore(state, storePath);
         if (change === "config") {
@@ -391,7 +391,7 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
             { sessionId: "original", updatedAt: 1 },
           );
         } else {
-          registerAurotroneAgentDatabase({ agentId: "ops", path: unsuffixedDatabase });
+          registerMaxAgentDatabase({ agentId: "ops", path: unsuffixedDatabase });
         }
         const { entered, release, discoverySpy } = pauseDirectoryDiscovery(sessionsDir);
         const listing = listCorpus("main", {
@@ -412,7 +412,7 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
               { sessionId: "fresh", updatedAt: 2 },
             );
           } else {
-            Reflect.set(process.env, "AUROTRONE_STATE_DIR", state.statePath("replacement-state"));
+            Reflect.set(process.env, "MAX_STATE_DIR", state.statePath("replacement-state"));
           }
           release.resolve();
           const entries = await listing;
@@ -424,7 +424,7 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
             expect(entries.every((entry) => entry.storePath === storePath)).toBe(true);
           } else {
             expect(entries).toEqual([]);
-            expect(fsSync.existsSync(path.join(sessionsDir, "aurotrone-agent.main.sqlite"))).toBe(
+            expect(fsSync.existsSync(path.join(sessionsDir, "max-agent.main.sqlite"))).toBe(
               !readOnly,
             );
             expect(fsSync.existsSync(unsuffixedDatabase)).toBe(false);
@@ -435,7 +435,7 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
         } finally {
           release.resolve();
           await listing.finally(() => {
-            Reflect.set(process.env, "AUROTRONE_STATE_DIR", state.stateDir);
+            Reflect.set(process.env, "MAX_STATE_DIR", state.stateDir);
             discoverySpy.mockRestore();
           });
         }

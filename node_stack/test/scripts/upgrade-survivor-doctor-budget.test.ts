@@ -19,11 +19,11 @@ function seedState(sessions: number, events: number, cronJobs: number, pluginRoo
   const root = tempDirs.make("survivor-doctor-state-");
   for (const [relative, tables] of [
     [
-      "agents/main/agent/aurotrone-agent.sqlite",
+      "agents/main/agent/max-agent.sqlite",
       { session_nodes: sessions, transcript_events: events },
     ],
-    ["agents/ops/agent/aurotrone-agent.sqlite", { session_nodes: 0, transcript_events: 0 }],
-    ["state/aurotrone.sqlite", { cron_jobs: cronJobs }],
+    ["agents/ops/agent/max-agent.sqlite", { session_nodes: 0, transcript_events: 0 }],
+    ["state/max.sqlite", { cron_jobs: cronJobs }],
   ] as const) {
     const file = path.join(root, relative);
     mkdirSync(path.dirname(file), { recursive: true });
@@ -66,10 +66,10 @@ it.each([
   const artifacts = tempDirs.make("survivor-doctor-budget-");
   const clock = path.join(artifacts, "clock");
   writeFileSync(clock, "0");
-  const script = `source scripts/lib/aurotrone-e2e-instance.sh
+  const script = `source scripts/lib/max-e2e-instance.sh
 ${assertIdempotence}
 date() { cat "$CLOCK"; }
-aurotrone_e2e_maybe_timeout() {
+max_e2e_maybe_timeout() {
   printf '%s' "$ELAPSED" >"$CLOCK"
 }
 node() {
@@ -85,13 +85,13 @@ assert_volume_idempotence
     PATH: process.env.PATH,
     TMPDIR: artifacts,
     GITHUB_ACTIONS: "false",
-    AUROTRONE_STATE_DIR: testCase.large ? largeState : emptyState,
-    AUROTRONE_UPGRADE_SURVIVOR_VOLUME_SESSIONS: "1",
-    AUROTRONE_UPGRADE_SURVIVOR_VOLUME_EVENTS_PER_SESSION: "1",
-    AUROTRONE_UPGRADE_SURVIVOR_VOLUME_CRON_JOBS: "1",
+    MAX_STATE_DIR: testCase.large ? largeState : emptyState,
+    MAX_UPGRADE_SURVIVOR_VOLUME_SESSIONS: "1",
+    MAX_UPGRADE_SURVIVOR_VOLUME_EVENTS_PER_SESSION: "1",
+    MAX_UPGRADE_SURVIVOR_VOLUME_CRON_JOBS: "1",
     ...(testCase.override === undefined
       ? {}
-      : { AUROTRONE_UPGRADE_SURVIVOR_VOLUME_IDEMPOTENCE_BUDGET_SECONDS: testCase.override }),
+      : { MAX_UPGRADE_SURVIVOR_VOLUME_IDEMPOTENCE_BUDGET_SECONDS: testCase.override }),
     ARTIFACT_ROOT: artifacts,
     CLOCK: clock,
     ELAPSED: String(testCase.elapsed),

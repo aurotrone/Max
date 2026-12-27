@@ -7,18 +7,18 @@ import { listDirectoryTreeStrictSync } from "../../infra/directory-walk.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-database-admission.js";
 import * as integrity from "../../infra/sqlite-integrity-worker.js";
 import * as writerQueue from "../../shared/store-writer-queue.js";
-import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { invalidateAurotroneAgentDatabaseValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
+import { closeCachedMaxAgentDatabase } from "../../state/max-agent-db-lifecycle.js";
+import { invalidateMaxAgentDatabaseValidation } from "../../state/max-agent-db-validation-cache.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  getAurotroneAgentDatabaseIfOpen,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  getMaxAgentDatabaseIfOpen,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config.js";
 import { resolveStateDir } from "../paths.js";
 import {
@@ -65,11 +65,11 @@ afterEach(async () => {
       setImmediate(resolve);
     });
   }
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   memorySessionActorOwners.reset();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   resetConfigRuntimeState();
@@ -84,18 +84,18 @@ function own<T>(promise: Promise<T>): Promise<T> {
 
 function fixture(sessionKey = "agent:main:admission") {
   const root = roots.make("session-patch-admission-");
-  const env = { AUROTRONE_STATE_DIR: root };
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  const env = { MAX_STATE_DIR: root };
+  vi.stubEnv("MAX_STATE_DIR", root);
   const scope = { agentId: "main", env, sessionKey };
   replaceSessionEntrySync(scope, { sessionId: "original", updatedAt: 1 });
-  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
+  const database = openMaxAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
   return { root, env, scope, database, databasePath: database.path };
 }
 
 async function memoryFixture() {
   const root = roots.make("session-memory-patch-admission-");
-  const env = { AUROTRONE_STATE_DIR: root };
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  const env = { MAX_STATE_DIR: root };
+  vi.stubEnv("MAX_STATE_DIR", root);
   const scope = { agentId: "main", env, sessionKey: "agent:main:dashboard:incognito-admission" };
   await createSessionEntryWithTranscript(scope, () => ({
     ok: true,
@@ -105,17 +105,17 @@ async function memoryFixture() {
 }
 
 function evictHandle(databasePath: string) {
-  const database = getAurotroneAgentDatabaseIfOpen({ agentId: "main", path: databasePath });
+  const database = getMaxAgentDatabaseIfOpen({ agentId: "main", path: databasePath });
   if (!database) {
     throw new Error("Fixture lost its cached handle before eviction");
   }
-  closeCachedAurotroneAgentDatabase(database);
+  closeCachedMaxAgentDatabase(database);
   expect(database.db.isOpen).toBe(false);
 }
 
 function closeCold(f: ReturnType<typeof fixture>) {
   evictHandle(f.databasePath);
-  invalidateAurotroneAgentDatabaseValidation(f.databasePath, "a maintenance write");
+  invalidateMaxAgentDatabaseValidation(f.databasePath, "a maintenance write");
   revokeSqliteDatabaseAdmissionsForPath(f.databasePath);
 }
 
@@ -131,8 +131,8 @@ it.each(["sessions.json", "custom.json"])(
   "keeps concurrent first writes in one custom store (%s)",
   async (filename) => {
     const root = roots.make("session-patch-first-writes-");
-    const env = { AUROTRONE_STATE_DIR: root };
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    const env = { MAX_STATE_DIR: root };
+    vi.stubEnv("MAX_STATE_DIR", root);
     const storePath = path.join(root, "custom-store", filename);
     const entries = ["first", "second", "third"].map((name) => ({
       sessionKey: `agent:main:${name}`,
@@ -254,14 +254,14 @@ it.each([true])("captures the queued state owner before admission (ambient=%s)",
       scope,
       () => {
         expect(
-          getAurotroneAgentDatabaseIfOpen({ agentId: "main", path: f.databasePath }),
+          getMaxAgentDatabaseIfOpen({ agentId: "main", path: f.databasePath }),
         ).toBeUndefined();
         return { label: "original owner" };
       },
       { skipMaintenance: true },
     ),
   );
-  vi.stubEnv("AUROTRONE_STATE_DIR", successor);
+  vi.stubEnv("MAX_STATE_DIR", successor);
   evictHandle(f.databasePath);
   release.resolve();
   await blocker;
@@ -276,7 +276,7 @@ it.each([true])("captures the queued state owner before admission (ambient=%s)",
 it("keeps the physical database owner for logical rows in a shared store", async () => {
   const f = fixture();
   const storePath = path.join(f.root, "shared.sqlite");
-  openAurotroneAgentDatabase({ agentId: "main", env: f.env, path: storePath });
+  openMaxAgentDatabase({ agentId: "main", env: f.env, path: storePath });
   const main = { ...f.scope, storePath, sessionKey: "agent:main:kept" };
   const secondary = { ...main, agentId: "secondary", sessionKey: "agent:secondary:shared" };
   replaceSessionEntrySync(main, { sessionId: "kept", updatedAt: 1 });
@@ -288,7 +288,7 @@ it("keeps the physical database owner for logical rows in a shared store", async
         secondary,
         () => {
           expect(
-            getAurotroneAgentDatabaseIfOpen({ agentId: "main", path: storePath }),
+            getMaxAgentDatabaseIfOpen({ agentId: "main", path: storePath }),
           ).toBeUndefined();
           return { label: "shared owner" };
         },
@@ -298,12 +298,12 @@ it("keeps the physical database owner for logical rows in a shared store", async
   ).resolves.toMatchObject({ sessionId: "secondary", label: "shared owner" });
   expect(loadSessionEntry(main)).toMatchObject({ sessionId: "kept" });
   expect(
-    openAurotroneAgentDatabase({ agentId: "main", env: f.env, path: storePath })
+    openMaxAgentDatabase({ agentId: "main", env: f.env, path: storePath })
       .db.prepare("SELECT agent_id FROM schema_meta")
       .get(),
   ).toMatchObject({ agent_id: "main" });
   expect(
-    fs.existsSync(path.join(f.root, "agents", "secondary", "agent", "aurotrone-agent.sqlite")),
+    fs.existsSync(path.join(f.root, "agents", "secondary", "agent", "max-agent.sqlite")),
   ).toBe(false);
 });
 
@@ -318,16 +318,16 @@ it.each(["relative native reopen"] as const)(
     const cwd = vi.spyOn(process, "cwd").mockReturnValue(home);
     const env: NodeJS.ProcessEnv = {
       HOME: home,
-      AUROTRONE_HOME: home,
-      AUROTRONE_CONFIG_PATH: path.join(ownerRoot, "aurotrone.json"),
-      AUROTRONE_STATE_DIR: "state",
+      MAX_HOME: home,
+      MAX_CONFIG_PATH: path.join(ownerRoot, "max.json"),
+      MAX_STATE_DIR: "state",
     };
-    vi.stubEnv("AUROTRONE_STATE_DIR", ownerRoot);
+    vi.stubEnv("MAX_STATE_DIR", ownerRoot);
     const scope = { agentId: "main", env, sessionKey: "agent:main:root-selection" };
-    const original = { ...scope, env: { ...env, AUROTRONE_STATE_DIR: ownerRoot } };
+    const original = { ...scope, env: { ...env, MAX_STATE_DIR: ownerRoot } };
     expect(resolveStateDir(env)).toBe(ownerRoot);
     replaceSessionEntrySync(original, { sessionId: "original", updatedAt: 1 });
-    const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(original)));
+    const database = openMaxAgentDatabase(toDatabaseOptions(resolveSqliteScope(original)));
     const selectedPath = database.path;
     const shiftOwner = () => {
       cwd.mockReturnValue(successor);
@@ -362,7 +362,7 @@ it.each(["relative native reopen"] as const)(
       sessionId: "original",
       label: "retained selected root",
     });
-    expect(env.AUROTRONE_STATE_DIR).toBe("state");
+    expect(env.MAX_STATE_DIR).toBe("state");
     expect(listDirectoryTreeStrictSync(successor).map((entry) => entry.relativePath)).toEqual([]);
   },
 );

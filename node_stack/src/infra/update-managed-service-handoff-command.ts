@@ -1,6 +1,6 @@
 import {
   isStandaloneRuntimeExecutable,
-  resolveAurotroneCliInvocation,
+  resolveMaxCliInvocation,
 } from "../../cli-invocation.mjs";
 import { formatCliCommand } from "../cli/command-format.js";
 import { isBunRuntime, isNodeRuntime } from "../daemon/runtime-binary.js";
@@ -46,8 +46,8 @@ export function resolveManagedServiceCliArgv(
       isStandaloneRuntimeExecutable(execPath) ||
       (!isNodeRuntime(execPath) && !isBunRuntime(execPath)))
       ? execPath
-      : "aurotrone";
-  const invocation = resolveAurotroneCliInvocation({
+      : "max";
+  const invocation = resolveMaxCliInvocation({
     execPath: command,
     entryPath: argv1 || null,
     execArgv: argv1 ? resolveRuntimeArgs(command) : [],

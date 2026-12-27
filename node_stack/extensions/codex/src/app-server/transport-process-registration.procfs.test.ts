@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { createPluginStateSyncKeyedStore } from "aurotrone/plugin-sdk/plugin-state-store-runtime";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { createPluginStateSyncKeyedStore } from "max/plugin-sdk/plugin-state-store-runtime";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import {
   terminateCodexAppServerDescendants,
@@ -64,13 +64,13 @@ function addProcess(pid: number, ppid: number, state = "S", threads = 1) {
   procfs.files.set(procFile(pid, "cmdline"), command.replaceAll(" ", "\0"));
 }
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let store: ReturnType<typeof createPluginStateSyncKeyedStore<typeof registration>>;
 let kill: MockInstance<typeof process.kill>;
 
 describe.skipIf(process.platform !== "linux")("Codex procfs registration", () => {
   beforeEach(async () => {
-    state = await createAurotroneTestState({ prefix: "codex-registration-procfs-" });
+    state = await createMaxTestState({ prefix: "codex-registration-procfs-" });
     store = createPluginStateSyncKeyedStore("codex", registrationStoreOptions);
     kill = vi.spyOn(process, "kill").mockImplementation(() => {
       throw new Error("unexpected signal");

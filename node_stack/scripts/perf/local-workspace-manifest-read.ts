@@ -9,7 +9,7 @@ import { DatabaseSync } from "node:sqlite";
 import { deserialize, GCProfiler, serialize } from "node:v8";
 import { inflateRawSync, zstdCompressSync, zstdDecompressSync } from "node:zlib";
 import type { LocalWorkspacePreparation } from "../../src/gateway/worker-environments/local-workspace-cas.js";
-import type { DB } from "../../src/state/aurotrone-state-db.generated.js";
+import type { DB } from "../../src/state/max-state-db.generated.js";
 import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 
 const files = Number(process.argv[2] ?? 80_000);
@@ -49,7 +49,7 @@ assert.ok(
   "database must be new",
 );
 assert.ok(!reuse || existsSync(databasePath), "reuse requires an existing fixture");
-if (process.env.AUROTRONE_BENCH_BASELINE_DIR) {
+if (process.env.MAX_BENCH_BASELINE_DIR) {
   await import("./worker-retained-heap-preload.js");
 }
 const { createLocalWorkspaceManifestTree, localWorkspaceManifestRootReference } =
@@ -153,8 +153,8 @@ const databaseBytes = () => (databasePath === ":memory:" ? null : statSync(datab
 if (!reuse) {
   if (options.includes("--sweep")) {
     const { extractSqliteTableSchema } = await import("../../src/infra/sqlite-schema-sql.js");
-    const { AUROTRONE_STATE_SCHEMA_SQL } = await import("../../src/state/aurotrone-state-schema.js");
-    db.exec(extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, "config_machine_state"));
+    const { MAX_STATE_SCHEMA_SQL } = await import("../../src/state/max-state-schema.js");
+    db.exec(extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, "config_machine_state"));
     beginLocalWorkspaceSweepInDatabase(db);
     beginLocalWorkspaceSweepInDatabase(db);
   }
@@ -193,7 +193,7 @@ const treeCount = executeSqliteQueryTakeFirstSync(
 )?.count;
 if (options.includes("--sweep")) {
   db.exec("PRAGMA mmap_size=0; PRAGMA cache_size=-2048");
-  const pager = pagerExtension ? db.prepare("SELECT aurotrone_pager_misses() AS misses") : undefined;
+  const pager = pagerExtension ? db.prepare("SELECT max_pager_misses() AS misses") : undefined;
   const pageSize = Number(db.prepare("PRAGMA page_size").get()!.page_size);
   const inspector = new Session();
   const samples = [];

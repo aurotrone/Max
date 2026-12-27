@@ -9,11 +9,11 @@ export function appendRawStream(
   createPayload: () => Record<string, unknown>,
   sessionKey: string | undefined,
 ) {
-  if (!isTruthyEnvValue(process.env.AUROTRONE_RAW_STREAM) || isIncognitoSessionKey(sessionKey)) {
+  if (!isTruthyEnvValue(process.env.MAX_RAW_STREAM) || isIncognitoSessionKey(sessionKey)) {
     return;
   }
   const rawStreamPath =
-    process.env.AUROTRONE_RAW_STREAM_PATH?.trim() ||
+    process.env.MAX_RAW_STREAM_PATH?.trim() ||
     path.join(resolveStateDir(), "logs", "raw-stream.jsonl");
   try {
     const content = `${JSON.stringify(createPayload())}\n`;

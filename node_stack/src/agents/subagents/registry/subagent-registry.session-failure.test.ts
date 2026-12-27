@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, assert, expect, it } from "vitest";
 import * as runtimeConfig from "../../../config/runtime-snapshot.js";
 import * as sessions from "../../../config/sessions/session-accessor.js";
@@ -8,7 +8,7 @@ import {
   setDiagnosticsEnabledForProcess,
 } from "../../../infra/diagnostic-events.js";
 import { onWorkerRequestMetrics } from "../../../infra/worker-request-diagnostics.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import {
   createSubagentRunRecord,
   expectRecordFields,
@@ -20,7 +20,7 @@ afterEach(runtimeConfig.clearRuntimeConfigSnapshot);
 it.each(["error", "timeout"] as const)(
   "persists a bounded %s reason and child notice",
   (outcomeStatus) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       runtimeConfig.setRuntimeConfigSnapshot({});
       const target = {
         agentId: "main",

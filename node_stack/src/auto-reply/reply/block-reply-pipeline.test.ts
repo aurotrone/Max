@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { waitForAbortSignal as waitForAbort } from "../../infra/abort-signal.js";
 import {

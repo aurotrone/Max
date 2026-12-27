@@ -27,7 +27,7 @@ suite.define(() => {
         if (width === 390) {
           await page.locator(".topbar-nav-toggle").click();
         }
-        const picker = page.locator(".settings-sidebar__agent aurotrone-agent-select");
+        const picker = page.locator(".settings-sidebar__agent max-agent-select");
         const trigger = picker.locator(".agent-select__trigger");
         const openPicker = async () => {
           await picker.waitFor();
@@ -46,7 +46,7 @@ suite.define(() => {
         const writer = picker.getByRole("option", { name: "Writer", exact: true });
         await selected.waitFor({ state: "visible" });
 
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const proofDir = createControlUiE2eArtifactDir(`agent-select-layout-${width}`);
           await page.screenshot({
             path: path.join(proofDir, "agent-picker.png"),

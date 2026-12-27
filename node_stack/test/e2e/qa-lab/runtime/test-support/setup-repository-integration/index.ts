@@ -1,9 +1,9 @@
-import type { AurotronePluginApi, RepositoryIntegration } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi, RepositoryIntegration } from "max/plugin-sdk/plugin-entry";
 import { SETUP_PROOF_GITHUB_TOKEN } from "./api.js";
 
 export default {
   id: "setup-proof-repository",
-  register(api: AurotronePluginApi) {
+  register(api: MaxPluginApi) {
     const preparedCapacity = api.pluginConfig?.preparedCapacity;
     if (preparedCapacity !== "image" && preparedCapacity !== "repository") {
       throw new Error("Setup proof requires an explicit prepared capacity kind");

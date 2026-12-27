@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { withSessionState } from "../../agents/sessions/session-manager-fixtures.test-support.js";
 import { SessionManager } from "../../agents/sessions/session-manager.js";
@@ -26,7 +26,7 @@ it("budgets rendered user evidence while retaining tool receipts and the current
       role: "user",
       content: "Original user text",
       timestamp: 1,
-      __aurotrone: {
+      __max: {
         upstreamUserText: "Storage-only native prompt. ".repeat(2000),
         modelPromptProjection: { version: 1, text: "Rendered group and user evidence" },
         senderId: "alice-42",

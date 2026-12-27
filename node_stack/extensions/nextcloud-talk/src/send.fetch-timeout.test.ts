@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { expectDefined } from "@max/normalization-core";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { withServer } from "max/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { resolveNextcloudTalkAccount } from "./accounts.js";
 import { probeNextcloudTalkBotResponseFeature } from "./bot-preflight.js";

@@ -110,6 +110,6 @@ it("reports legacy expiry in manual failure reports", async () => {
   const record = failed({ reason: "legacy-driver-expired" });
   const text = (await failureReport(record)).body;
   expect(text).toContain(
-    "A 2026.9.2-era update never progressed past admission; treated as abandoned after 24 h; run `aurotrone update` to retry.",
+    "A 2026.9.2-era update never progressed past admission; treated as abandoned after 24 h; run `max update` to retry.",
   );
 });

@@ -30,7 +30,7 @@ const WORKFLOW_PATH = ".github/workflows/docker-release-prepare.yml";
 const PRODUCER_WORKFLOWS = new Set([
   ".github/workflows/full-release-validation.yml",
   ".github/workflows/full-release-artifacts.yml",
-  ".github/workflows/aurotrone-release-publish.yml",
+  ".github/workflows/max-release-publish.yml",
   ".github/workflows/docker-image-refresh.yml",
   WORKFLOW_PATH,
 ]);
@@ -273,20 +273,20 @@ set -eu
 smoke_home="$(mktemp -d)"
 smoke_cwd="$(mktemp -d)"
 trap 'rm -rf "$smoke_home" "$smoke_cwd"' EXIT
-export HOME="$smoke_home" USERPROFILE="$smoke_home" AUROTRONE_HOME="$smoke_home"
-export AUROTRONE_NO_ONBOARD=1 AUROTRONE_SUPPRESS_NOTES=1 AUROTRONE_DISABLE_BUNDLED_PLUGINS=1
-export AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK=1 AWS_EC2_METADATA_DISABLED=true
+export HOME="$smoke_home" USERPROFILE="$smoke_home" MAX_HOME="$smoke_home"
+export MAX_NO_ONBOARD=1 MAX_SUPPRESS_NOTES=1 MAX_DISABLE_BUNDLED_PLUGINS=1
+export MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK=1 AWS_EC2_METADATA_DISABLED=true
 export AWS_CONFIG_FILE="$smoke_home/aws-config" AWS_SHARED_CREDENTIALS_FILE="$smoke_home/aws-credentials"
 cd "$smoke_cwd"
 # One-shot agent runs do not seed starter files; persistent agent creation does.
-node /app/aurotrone.mjs agents add workspace-bootstrap-smoke --non-interactive --workspace "$smoke_cwd/workspace" --json
+node /app/max.mjs agents add workspace-bootstrap-smoke --non-interactive --workspace "$smoke_cwd/workspace" --json
 for file in AGENTS.md SOUL.md IDENTITY.md USER.md BOOTSTRAP.md; do
   if [ ! -f "$smoke_cwd/workspace/$file" ]; then echo "Missing bootstrapped workspace file: $file"; exit 1; fi
 done
 `;
 
 function smokeImage(directory, architecture, variant, configDigest) {
-  const image = `aurotrone-release-smoke:${architecture}-${variant}`;
+  const image = `max-release-smoke:${architecture}-${variant}`;
   run(
     "skopeo",
     [
@@ -1007,7 +1007,7 @@ async function main() {
         manifest,
         revalidateAuthority,
         payloadDirectory: values.directory,
-        images: [`ghcr.io/${env.GITHUB_REPOSITORY.toLowerCase()}`, "docker.io/aurotrone/aurotrone"],
+        images: [`ghcr.io/${env.GITHUB_REPOSITORY.toLowerCase()}`, "docker.io/max/Max"],
       });
       appendFileSync(env.GITHUB_OUTPUT, `vcr_source_digests<<EOF\n${sourceDigests}\nEOF\n`);
       appendFileSync(

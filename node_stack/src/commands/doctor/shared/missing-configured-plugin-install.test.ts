@@ -1,12 +1,12 @@
 import "./missing-configured-plugin-install.suite.test-support.js";
 import fs from "node:fs";
 import path from "node:path";
-import { root as fsSafeRoot, type Root } from "@aurotrone/fs-safe/root";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { root as fsSafeRoot, type Root } from "@max/fs-safe/root";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { PLUGIN_CAPABILITY_CONSENT_REQUIRED } from "../../../../packages/gateway-protocol/src/capability-consent-error-details.js";
-import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { MaxConfig } from "../../../config/types.js";
 import {
   installPackageDir,
   requestDeferredPackageDirInstall,
@@ -27,8 +27,8 @@ import { isTrustedOfficialPluginInstallRecord } from "../../../plugins/official-
 import { withPluginLifecycleLease } from "../../../plugins/plugin-lifecycle-lease.js";
 import { createColdPluginFixture } from "../../../plugins/test-helpers/cold-plugin-fixtures.js";
 import { seedInstalledPluginIndex } from "../../../plugins/test-helpers/installed-plugin-index.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../../../state/max-state-db.paths.js";
 import { VERSION } from "../../../version.js";
 import { collectConfiguredNpmPluginTargets } from "./missing-configured-plugin-install.targets.js";
 import {
@@ -79,7 +79,7 @@ function readPluginFiles(dir: string) {
 
 function matrixChannel(
   install: { npmSpec: string; defaultChoice?: "npm" } | { aurohubSpec: string } = {
-    npmSpec: "@aurotrone/plugin-matrix@1.2.3",
+    npmSpec: "@max/plugin-matrix@1.2.3",
   },
 ) {
   return { id: "matrix", pluginId: "matrix", meta: { label: "Matrix" }, install };
@@ -87,7 +87,7 @@ function matrixChannel(
 
 function mockMissingDiscord() {
   const records = installedRecords("discord", {
-    spec: "@aurotrone/discord",
+    spec: "@max/discord",
     installPath: "/missing/discord",
   });
   mocks.loadInstalledPluginIndexInstallRecords.mockResolvedValue(records);
@@ -95,21 +95,21 @@ function mockMissingDiscord() {
     id: "discord",
     pluginId: "discord",
     meta: { label: "Discord" },
-    install: { npmSpec: "@aurotrone/discord" },
+    install: { npmSpec: "@max/discord" },
   };
   return { records, channel };
 }
 
 function mockBundledChannel(records: ReturnType<typeof installedRecords>, rootDir?: string) {
   mocks.loadInstalledPluginIndexInstallRecords.mockResolvedValue(records);
-  mockCurrentBundledPlugin("bundleddemo", "@aurotrone/bundleddemo", rootDir);
+  mockCurrentBundledPlugin("bundleddemo", "@max/bundleddemo", rootDir);
   mocks.listChannelPluginCatalogEntries.mockReturnValue([
     {
       id: "bundleddemo",
       pluginId: "bundleddemo",
       origin: "bundled",
       meta: { label: "Matrix" },
-      install: { npmSpec: "@aurotrone/bundleddemo" },
+      install: { npmSpec: "@max/bundleddemo" },
     },
   ]);
   mocks.loadPluginMetadataSnapshot.mockReturnValue({
@@ -117,7 +117,7 @@ function mockBundledChannel(records: ReturnType<typeof installedRecords>, rootDi
       {
         id: "bundleddemo",
         origin: "bundled",
-        packageName: "@aurotrone/bundleddemo",
+        packageName: "@max/bundleddemo",
         channels: ["bundleddemo"],
       },
     ],
@@ -139,13 +139,13 @@ function mockInstalledCodex(installDir: string, version: string, spec: string) {
   const writePackageVersion = (nextVersion: string) =>
     fs.writeFileSync(
       packageFile,
-      JSON.stringify({ name: "@aurotrone/codex", version: nextVersion }),
+      JSON.stringify({ name: "@max/codex", version: nextVersion }),
     );
   writePackageVersion(version);
   const records = installedRecords("codex", {
     spec,
-    resolvedName: "@aurotrone/codex",
-    resolvedSpec: `@aurotrone/codex@${version}`,
+    resolvedName: "@max/codex",
+    resolvedSpec: `@max/codex@${version}`,
     resolvedVersion: version,
     version,
     integrity: "sha512-old-codex",
@@ -156,13 +156,13 @@ function mockInstalledCodex(installDir: string, version: string, spec: string) {
 }
 
 function braveRepairFixture(root: string) {
-  const env = { ...testEnv, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const env = { ...testEnv, MAX_STATE_DIR: path.join(root, "state") };
   const extensionsDir = path.join(root, "extensions");
   const installDir = path.join(extensionsDir, "brave");
-  const cfg = { tools: { web: { search: { provider: "brave" } } } } satisfies AurotroneConfig;
+  const cfg = { tools: { web: { search: { provider: "brave" } } } } satisfies MaxConfig;
   const priorRecord = {
     source: "npm" as const,
-    spec: "@aurotrone/brave-plugin@2026.5.1-beta.1",
+    spec: "@max/brave-plugin@2026.5.1-beta.1",
     installPath: installDir,
   };
   mocks.resolveDefaultPluginExtensionsDir.mockReturnValue(extensionsDir);
@@ -177,7 +177,7 @@ function stageBraveReplacement(installDir: string, sourceDir: string) {
   createColdPluginFixture({
     rootDir: sourceDir,
     pluginId: "brave",
-    packageName: "@aurotrone/brave-plugin",
+    packageName: "@max/brave-plugin",
     packageVersion: "2026.5.12",
   });
   return oldPayload;
@@ -199,8 +199,8 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     await useRealCapabilityConsent();
     const { installPluginDirectoryIntoExtensions } =
       await import("../../../plugins/install-shared.js");
-    const installDir = tempDirs.make("aurotrone-doctor-ambiguous-owner-");
-    const sourceDir = tempDirs.make("aurotrone-doctor-ambiguous-source-");
+    const installDir = tempDirs.make("max-doctor-ambiguous-owner-");
+    const sourceDir = tempDirs.make("max-doctor-ambiguous-source-");
     for (const rootDir of [installDir, sourceDir]) {
       createColdPluginFixture({ rootDir, pluginId: "demo", packageName: "@example/demo" });
     }
@@ -209,7 +209,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     const record = { source: "npm" as const, spec: "@example/demo", installPath: installDir };
     const records = { demo: record, alias: { ...record } };
     const originalRecords = structuredClone(records);
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: { entries: { demo: { enabled: true }, later: { enabled: true } } },
     };
     const originalConfig = structuredClone(cfg);
@@ -224,7 +224,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       channelPluginEntry({ id: "later", npmSpec: "@example/later" }),
     ]);
     mocks.updateNpmInstalledPlugins.mockImplementation(
-      async ({ config }: { config: AurotroneConfig }) => ({ config, changed: false, outcomes: [] }),
+      async ({ config }: { config: MaxConfig }) => ({ config, changed: false, outcomes: [] }),
     );
     installNpm.mockImplementation(
       async (params: { onBeforePluginArtifactCommit: PluginInstallArtifactConsentHandler }) =>
@@ -276,8 +276,8 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     "preserves a %s installed artifact when replacement capability consent is pending",
     async (previousState) => {
       await useRealCapabilityConsent();
-      const installDir = tempDirs.make("aurotrone-doctor-retained-consent-");
-      const stageDir = tempDirs.make("aurotrone-doctor-staged-consent-");
+      const installDir = tempDirs.make("max-doctor-retained-consent-");
+      const stageDir = tempDirs.make("max-doctor-staged-consent-");
       for (const [rootDir, widened] of [
         [installDir, false],
         [stageDir, true],
@@ -285,7 +285,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
         createColdPluginFixture({
           rootDir,
           pluginId: "codex",
-          packageName: "@aurotrone/codex",
+          packageName: "@max/codex",
           packageVersion: "2026.5.6",
           manifest: {
             contracts: { tools: widened ? ["fixture.read", "fixture.write"] : ["fixture.read"] },
@@ -294,8 +294,8 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       }
       const originalFiles = readPluginFiles(installDir);
       const records = installedRecords("codex", {
-        spec: "@aurotrone/codex",
-        resolvedSpec: "@aurotrone/codex@2026.5.6",
+        spec: "@max/codex",
+        resolvedSpec: "@max/codex@2026.5.6",
         resolvedVersion: "2026.5.6",
         integrity: "sha512-previous",
         installPath: installDir,
@@ -321,7 +321,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
             : [],
       });
       mocks.listOfficialExternalPluginCatalogEntries.mockReturnValue([
-        officialPluginEntry({ id: "codex", npmSpec: "@aurotrone/codex" }),
+        officialPluginEntry({ id: "codex", npmSpec: "@max/codex" }),
       ]);
       let committed = false;
       installNpm.mockImplementation(
@@ -334,7 +334,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
           committed = true;
           return successfulInstall({
             pluginId: "codex",
-            npmSpec: "@aurotrone/codex",
+            npmSpec: "@max/codex",
             targetDir: stageDir,
           });
         },
@@ -378,19 +378,19 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       spec: "@example/demo",
       resolvedSpec: "@example/demo@1.0.0",
       resolvedVersion: "1.0.0",
-      installPath: path.join(tempDirs.make("aurotrone-doctor-missing-consent-"), "missing"),
+      installPath: path.join(tempDirs.make("max-doctor-missing-consent-"), "missing"),
       integrity: "sha512-previous",
     });
     const updatedSibling = {
       source: "npm",
       spec: "@example/sibling",
       version: "2.0.0",
-      installPath: tempDirs.make("aurotrone-doctor-sibling-"),
+      installPath: tempDirs.make("max-doctor-sibling-"),
     };
     records.sibling = { ...updatedSibling, version: "1.0.0" };
     mocks.loadInstalledPluginIndexInstallRecords.mockResolvedValue(records);
     mocks.updateNpmInstalledPlugins.mockImplementation(
-      async ({ config }: { config: AurotroneConfig }) => ({
+      async ({ config }: { config: MaxConfig }) => ({
         config: {
           ...config,
           plugins: {
@@ -436,7 +436,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       await import("../../../plugins/update-capability-consent.js");
     const { ManagedPluginLifecycleError } =
       await import("../../../plugins/management-lifecycle-error.js");
-    const root = fs.realpathSync(tempDirs.make("aurotrone-doctor-consent-order-"));
+    const root = fs.realpathSync(tempDirs.make("max-doctor-consent-order-"));
     const npmRoot = path.join(root, "npm");
     const pluginIds = ["demo", "other"];
     const records = Object.fromEntries(
@@ -550,7 +550,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       const { runPostCorePluginConvergence } = await import("./post-core-plugin-convergence.js");
       const convergence = await runPostCorePluginConvergence({
         cfg: { plugins: { entries: { demo: { enabled: true }, other: { enabled: true } } } },
-        env: { AUROTRONE_STATE_DIR: path.join(root, "state") },
+        env: { MAX_STATE_DIR: path.join(root, "state") },
         baselineInstallRecords: records,
         onCapabilityConsent,
       });
@@ -601,7 +601,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     "reviews doctor $source artifact capabilities through post-core convergence, accepted=$accepted",
     async ({ source, accepted }) => {
       await useRealCapabilityConsent();
-      const root = tempDirs.make("aurotrone-doctor-consent-");
+      const root = tempDirs.make("max-doctor-consent-");
       const npmRoot = path.join(root, "npm");
       const packageName = "@example/matrix";
       const artifactDir = path.join(root, "artifact");
@@ -652,7 +652,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       const consent = vi.fn<PluginCapabilityConsentHandler>(async (review) => ({
         reviewToken: review.reviewToken,
       }));
-      const cfg: AurotroneConfig = configuredPlugin("matrix");
+      const cfg: MaxConfig = configuredPlugin("matrix");
       const result = await repairMissingConfiguredPluginInstalls({
         cfg,
         env: testEnv,
@@ -688,7 +688,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       const { runPostCorePluginConvergence } = await import("./post-core-plugin-convergence.js");
       const convergence = await runPostCorePluginConvergence({
         cfg,
-        env: { AUROTRONE_STATE_DIR: path.join(root, "state") },
+        env: { MAX_STATE_DIR: path.join(root, "state") },
         baselineInstallRecords: {},
         ...(accepted ? { onCapabilityConsent: consent } : {}),
       });
@@ -711,9 +711,9 @@ describe("repairMissingConfiguredPluginInstalls", () => {
   );
 
   function pendingBaseline() {
-    const root = tempDirs.make("aurotrone-doctor-baseline-");
-    const env = { ...testEnv, AUROTRONE_STATE_DIR: path.join(root, "state") };
-    const cfg = { plugins: { enabled: false } } satisfies AurotroneConfig;
+    const root = tempDirs.make("max-doctor-baseline-");
+    const env = { ...testEnv, MAX_STATE_DIR: path.join(root, "state") };
+    const cfg = { plugins: { enabled: false } } satisfies MaxConfig;
     const records = { retained: { source: "npm" as const, spec: "retained@1.0.0" } };
     const baselineRecords = { replacement: { source: "npm" as const, spec: "replacement@2.0.0" } };
     return { env, cfg, records, baselineRecords };
@@ -745,7 +745,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       expect(await readPersistedInstalledPluginIndex({ env })).toEqual(before);
       expect(before?.installRecords).toEqual(records);
     } finally {
-      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+      await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
     }
   });
 
@@ -787,7 +787,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       expect(await readPersistedInstalledPluginIndex({ env })).toEqual(before);
       expect(before?.installRecords).toEqual(records);
     } finally {
-      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+      await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
     }
   });
 
@@ -796,23 +796,23 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       security: { installPolicy: { enabled: true } },
       update: { channel: "beta" },
       channels: { matrix: { enabled: true, homeserver: "https://matrix.example.org" } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     installAuroHub.mockResolvedValueOnce({
       ok: false,
       code: "version_not_found",
-      error: "Version not found on AuroHub: @aurotrone/plugin-matrix@beta.",
+      error: "Version not found on AuroHub: @max/plugin-matrix@beta.",
     });
     mocks.listChannelPluginCatalogEntries.mockReturnValue([
-      matrixChannel({ aurohubSpec: "aurohub:@aurotrone/plugin-matrix" }),
+      matrixChannel({ aurohubSpec: "aurohub:@max/plugin-matrix" }),
     ]);
 
     const result = await repairConfiguredPlugins(cfg);
 
     expect(mockCallArg(installAuroHub, 0)).toMatchObject({
-      spec: "aurohub:@aurotrone/plugin-matrix@beta",
+      spec: "aurohub:@max/plugin-matrix@beta",
     });
     expect(mockCallArg(installAuroHub, 1)).toMatchObject({
-      spec: "aurohub:@aurotrone/plugin-matrix",
+      spec: "aurohub:@max/plugin-matrix",
     });
     expect(result.notices).toBeUndefined();
     expect(result.warnings).toEqual([]);
@@ -822,7 +822,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     const cfg = {
       security: { installPolicy: { enabled: true } },
       channels: { matrix: { enabled: true, homeserver: "https://matrix.example.org" } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const reviewNotice =
       "╭─ REVIEW RECOMMENDED - AuroHub has not completed a fresh clean check ─╮\n" +
       "│ • Status:            security scan is pending                         │\n" +
@@ -839,20 +839,20 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       },
     );
     mocks.listChannelPluginCatalogEntries.mockReturnValue([
-      matrixChannel({ aurohubSpec: "aurohub:@aurotrone/plugin-matrix@stable" }),
+      matrixChannel({ aurohubSpec: "aurohub:@max/plugin-matrix@stable" }),
     ]);
 
-    const result = await repairConfiguredPlugins(cfg, { AUROTRONE_UPDATE_IN_PROGRESS: "1" });
+    const result = await repairConfiguredPlugins(cfg, { MAX_UPDATE_IN_PROGRESS: "1" });
 
     const auroHubCall = expectRecordFields(mockCallArg(installAuroHub), {
-      spec: await expectedAuroHubInstallSpec("aurohub:@aurotrone/plugin-matrix@stable"),
+      spec: await expectedAuroHubInstallSpec("aurohub:@max/plugin-matrix@stable"),
       expectedPluginId: "matrix",
       config: cfg,
     });
     expect(auroHubCall.logger).toEqual(expect.objectContaining({ terminalLinks: false }));
     expect(installNpm).not.toHaveBeenCalled();
     expect(result.changes).toEqual([
-      'Installed missing configured plugin "matrix" from aurohub:@aurotrone/plugin-matrix@stable.',
+      'Installed missing configured plugin "matrix" from aurohub:@max/plugin-matrix@stable.',
     ]);
     expect(result.notices).toContain(reviewNotice);
     expect(result.notices?.[0]).not.toContain("\u001b");
@@ -863,8 +863,8 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     const records = {
       demo: {
         source: "aurohub",
-        spec: "aurohub:@aurotrone/plugin-demo@stable",
-        aurohubPackage: "@aurotrone/plugin-demo",
+        spec: "aurohub:@max/plugin-demo@stable",
+        aurohubPackage: "@max/plugin-demo",
         installPath: "/missing/demo",
       },
     };
@@ -878,7 +878,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
           status: "skipped",
           code: "aurohub_download_blocked",
           message:
-            'Skipped demo AuroHub update: AuroHub release "@aurotrone/plugin-demo@1.2.4" cannot be installed because AuroHub flagged it as blocked or malicious. Review the security details above or choose a different version. Existing installed plugin left unchanged.',
+            'Skipped demo AuroHub update: AuroHub release "@max/plugin-demo@1.2.4" cannot be installed because AuroHub flagged it as blocked or malicious. Review the security details above or choose a different version. Existing installed plugin left unchanged.',
         },
       ],
     });
@@ -890,7 +890,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     );
     expect(result.changes).toStrictEqual([]);
     expect(result.warnings).toStrictEqual([
-      'Skipped demo AuroHub update: AuroHub release "@aurotrone/plugin-demo@1.2.4" cannot be installed because AuroHub flagged it as blocked or malicious. Review the security details above or choose a different version. Existing installed plugin left unchanged.',
+      'Skipped demo AuroHub update: AuroHub release "@max/plugin-demo@1.2.4" cannot be installed because AuroHub flagged it as blocked or malicious. Review the security details above or choose a different version. Existing installed plugin left unchanged.',
     ]);
   });
 
@@ -903,28 +903,28 @@ describe("repairMissingConfiguredPluginInstalls", () => {
 
     expect(installAuroHub).not.toHaveBeenCalled();
     expectRecordFields(mockCallArg(installNpm), {
-      spec: "@aurotrone/plugin-matrix@1.2.3",
-      extensionsDir: "/tmp/aurotrone-plugins",
+      spec: "@max/plugin-matrix@1.2.3",
+      extensionsDir: "/tmp/max-plugins",
       expectedPluginId: "matrix",
       trustedSourceLinkedOfficialInstall: true,
     });
     const records = mockCallArg(persistRecords);
     expectRecordFields((records as Record<string, unknown>).matrix, {
       source: "npm",
-      spec: "@aurotrone/plugin-matrix@1.2.3",
-      installPath: "/tmp/aurotrone-plugins/matrix",
+      spec: "@max/plugin-matrix@1.2.3",
+      installPath: "/tmp/max-plugins/matrix",
     });
     expect(mockCallArg(persistRecords, 0, 1)).toEqual(
       expectedIndexWriteOptions({}, { ...testEnv, ...env }),
     );
     expect(result.changes).toEqual([
-      'Installed missing configured plugin "matrix" from @aurotrone/plugin-matrix@1.2.3.',
+      'Installed missing configured plugin "matrix" from @max/plugin-matrix@1.2.3.',
     ]);
     expect(result.warnings).toStrictEqual([]);
   });
 
   it.each([undefined, "1"])(
-    "installs missing plugins only outside Nix mode and keeps recorded repairs (AUROTRONE_NIX_MODE=%s)",
+    "installs missing plugins only outside Nix mode and keeps recorded repairs (MAX_NIX_MODE=%s)",
     async (nixMode) => {
       const { records, channel } = mockMissingDiscord();
       mocks.updateNpmInstalledPlugins.mockResolvedValue({
@@ -939,7 +939,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       mocks.listChannelPluginCatalogEntries.mockReturnValue([
         channel,
         {
-          ...matrixChannel({ npmSpec: "@aurotrone/plugin-matrix" }),
+          ...matrixChannel({ npmSpec: "@max/plugin-matrix" }),
           trustedSourceLinkedOfficialInstall: true,
         },
       ]);
@@ -952,7 +952,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
             matrix: { enabled: true, homeserver: "https://matrix.example.org" },
           },
         },
-        { AUROTRONE_NIX_MODE: nixMode },
+        { MAX_NIX_MODE: nixMode },
       );
 
       expect(mocks.updateNpmInstalledPlugins).toHaveBeenCalledWith(
@@ -972,15 +972,15 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     "preserves the selected release while repairing official plugins (installed=$installed)",
     async ({ installed, expectedVersion }) => {
       const pluginId = "duckduckgo";
-      const packageName = "@aurotrone/duckduckgo-plugin";
+      const packageName = "@max/duckduckgo-plugin";
       const coreVersion = "2026.9.3";
       const latestVersion = "2026.9.4";
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         update: { channel: "stable" },
         plugins: { entries: { [pluginId]: { enabled: true } } },
       };
-      const env = { ...testEnv, AUROTRONE_COMPATIBILITY_HOST_VERSION: coreVersion };
-      const installPath = tempDirs.make("aurotrone-doctor-pinned-duckduckgo-");
+      const env = { ...testEnv, MAX_COMPATIBILITY_HOST_VERSION: coreVersion };
+      const installPath = tempDirs.make("max-doctor-pinned-duckduckgo-");
       const records = installed
         ? installedRecords(pluginId, {
             spec: `${packageName}@2026.8.1`,
@@ -1098,15 +1098,15 @@ describe("repairMissingConfiguredPluginInstalls", () => {
   });
 
   it("removes stale managed install records when the configured plugin is bundled", async () => {
-    const sourceRoot = tempDirs.make("aurotrone-bundled-record-retirement-");
-    fs.writeFileSync(path.join(sourceRoot, "package.json"), JSON.stringify({ name: "aurotrone" }));
+    const sourceRoot = tempDirs.make("max-bundled-record-retirement-");
+    fs.writeFileSync(path.join(sourceRoot, "package.json"), JSON.stringify({ name: "max" }));
     fs.mkdirSync(path.join(sourceRoot, "src"));
     fs.mkdirSync(path.join(sourceRoot, "extensions"));
     const bundledRoot = path.join(sourceRoot, "dist", "extensions", "bundleddemo");
     fs.mkdirSync(bundledRoot, { recursive: true });
-    const env = { ...testEnv, AUROTRONE_DEV_SOURCE_ROOT: sourceRoot };
+    const env = { ...testEnv, MAX_DEV_SOURCE_ROOT: sourceRoot };
     const records = installedRecords("bundleddemo", {
-      spec: "@aurotrone/bundleddemo",
+      spec: "@max/bundleddemo",
       installPath: "/missing/bundleddemo",
     });
     const cfg = mockBundledChannel(records, bundledRoot);
@@ -1128,18 +1128,18 @@ describe("repairMissingConfiguredPluginInstalls", () => {
   });
 
   it("repairs a hollow official external install in a source checkout", async () => {
-    const root = tempDirs.make("aurotrone-external-companion-");
+    const root = tempDirs.make("max-external-companion-");
     const installPath = path.join(root, "payload");
     const repairedPath = path.join(root, "repaired");
     fs.mkdirSync(repairedPath);
-    fs.writeFileSync(path.join(repairedPath, "package.json"), '{"name":"@aurotrone/google-meet"}');
+    fs.writeFileSync(path.join(repairedPath, "package.json"), '{"name":"@max/google-meet"}');
     fs.mkdirSync(installPath);
 
     const records = {
       "google-meet": {
         source: "npm",
-        spec: "@aurotrone/google-meet",
-        resolvedName: "@aurotrone/google-meet",
+        spec: "@max/google-meet",
+        resolvedName: "@max/google-meet",
         installPath,
       },
     };
@@ -1151,16 +1151,16 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       successfulUpdate("google-meet", repairedRecords),
     );
     mocks.loadPluginMetadataSnapshot.mockReturnValue({
-      plugins: [{ id: "google-meet", origin: "npm", packageName: "@aurotrone/google-meet" }],
+      plugins: [{ id: "google-meet", origin: "npm", packageName: "@max/google-meet" }],
       diagnostics: [],
     });
-    mockCurrentBundledPlugin("google-meet", "@aurotrone/google-meet");
+    mockCurrentBundledPlugin("google-meet", "@max/google-meet");
     mocks.listOfficialExternalPluginCatalogEntries.mockReturnValue([
       {
         id: "google-meet",
         label: "Google Meet",
-        install: { npmSpec: "@aurotrone/google-meet" },
-        aurotrone: { id: "google-meet", install: { npmSpec: "@aurotrone/google-meet" } },
+        install: { npmSpec: "@max/google-meet" },
+        max: { id: "google-meet", install: { npmSpec: "@max/google-meet" } },
       },
     ]);
 
@@ -1178,8 +1178,8 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     const records = {
       bundleddemo: {
         source: "aurohub",
-        spec: "aurohub:@aurotrone/bundleddemo-fork@stable",
-        aurohubPackage: "@aurotrone/bundleddemo-fork",
+        spec: "aurohub:@max/bundleddemo-fork@stable",
+        aurohubPackage: "@max/bundleddemo-fork",
         installPath: "/missing/bundleddemo-fork",
       },
     };
@@ -1199,9 +1199,9 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       mockNpmRegistryTags({ beta: version, latest: "2026.7.9" });
       await useRealCapabilityConsent();
       useManifestCatalogResolvers();
-      const root = tempDirs.make("aurotrone-orphaned-plugin-repair-");
+      const root = tempDirs.make("max-orphaned-plugin-repair-");
       const npmRoot = path.join(root, "npm");
-      const packageName = "@aurotrone/codex";
+      const packageName = "@max/codex";
       const packageDir =
         layout === "legacy"
           ? path.join(npmRoot, "node_modules", ...packageName.split("/"))
@@ -1262,8 +1262,8 @@ describe("repairMissingConfiguredPluginInstalls", () => {
         cfg: { ...configuredPlugin("codex"), update: { channel: "stable" } },
         env: {
           ...testEnv,
-          AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1",
-          AUROTRONE_COMPATIBILITY_HOST_VERSION: version,
+          MAX_UPDATE_POST_CORE_CONVERGENCE: "1",
+          MAX_COMPATIBILITY_HOST_VERSION: version,
         },
         onCapabilityConsent: consent,
       });
@@ -1307,12 +1307,12 @@ describe("repairMissingConfiguredPluginInstalls", () => {
         channels: { discord: { enabled: true, token: "secret" } },
       },
       {
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
       },
     );
     const detail =
-      'Skipped package-manager repair for configured plugin "discord" during package update; rerun "aurotrone doctor --fix" after the update completes.';
+      'Skipped package-manager repair for configured plugin "discord" during package update; rerun "max doctor --fix" after the update completes.';
     expect(mocks.updateNpmInstalledPlugins).not.toHaveBeenCalled();
     expect(installAuroHub).not.toHaveBeenCalled();
     expect(installNpm).not.toHaveBeenCalled();
@@ -1329,13 +1329,13 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     const records = {
       brave: {
         source: "npm" as const,
-        spec: "@aurotrone/brave-plugin",
-        installPath: "/tmp/aurotrone-plugins/brave",
+        spec: "@max/brave-plugin",
+        installPath: "/tmp/max-plugins/brave",
       },
       discord: {
         source: "npm" as const,
-        spec: "@aurotrone/discord",
-        installPath: "/tmp/aurotrone-plugins/discord",
+        spec: "@max/discord",
+        installPath: "/tmp/max-plugins/discord",
       },
     };
     mocks.loadInstalledPluginIndexInstallRecords.mockResolvedValue(records);
@@ -1359,16 +1359,16 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       {
         id: "codex",
         label: "Codex",
-        install: { npmSpec: "@aurotrone/codex", defaultChoice: "npm" },
+        install: { npmSpec: "@max/codex", defaultChoice: "npm" },
       },
       {
         id: "diagnostics-otel",
         label: "Diagnostics OpenTelemetry",
-        install: { npmSpec: "@aurotrone/diagnostics-otel", defaultChoice: "npm" },
+        install: { npmSpec: "@max/diagnostics-otel", defaultChoice: "npm" },
       },
     ]);
 
-    const cfg: AurotroneConfigWithLegacyRoster = {
+    const cfg: MaxConfigWithLegacyRoster = {
       plugins: { enabled: false, entries: { "diagnostics-otel": { enabled: true } } },
       channels: {
         matrix: { homeserver: "https://matrix.example.org" },
@@ -1389,7 +1389,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     installNpm.mockResolvedValueOnce(
       successfulInstall({
         pluginId: "codex",
-        npmSpec: "@aurotrone/codex",
+        npmSpec: "@max/codex",
         version: VERSION,
       }),
     );
@@ -1402,7 +1402,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
         spec: expectedCodexInstallSpec(),
       }),
     );
-    expect(result.records.codex).toMatchObject({ spec: "@aurotrone/codex", version: VERSION });
+    expect(result.records.codex).toMatchObject({ spec: "@max/codex", version: VERSION });
     expect(result.warnings).toEqual([]);
   });
 
@@ -1437,16 +1437,16 @@ describe("repairMissingConfiguredPluginInstalls", () => {
   );
 
   it("preserves exact npm selector intent when refreshing a stale Codex runtime plugin", async () => {
-    const installDir = tempDirs.make("aurotrone-plugin-stub-repair-");
+    const installDir = tempDirs.make("max-plugin-stub-repair-");
     const installedVersion = "2026.5.6";
-    mockInstalledCodex(installDir, installedVersion, `@aurotrone/codex@${installedVersion}`);
+    mockInstalledCodex(installDir, installedVersion, `@max/codex@${installedVersion}`);
     mocks.loadPluginMetadataSnapshot.mockReturnValue(codexSnapshot(installedVersion));
     const expectedIntegrity = "sha512-new-codex";
-    const expectedSpec = `@aurotrone/codex@${VERSION}`;
+    const expectedSpec = `@max/codex@${VERSION}`;
     installNpm.mockResolvedValueOnce(
       successfulInstall({
         pluginId: "codex",
-        npmSpec: "@aurotrone/codex",
+        npmSpec: "@max/codex",
         version: VERSION,
         resolution: { integrity: "sha512-new-codex" },
       }),
@@ -1455,13 +1455,13 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       {
         id: "codex",
         label: "Codex",
-        install: { npmSpec: "@aurotrone/codex", defaultChoice: "npm", expectedIntegrity },
+        install: { npmSpec: "@max/codex", defaultChoice: "npm", expectedIntegrity },
       },
     ]);
 
     const result = await repairConfiguredPlugins(
       { agents: { defaults: { model: "openai/gpt-5.5" } } },
-      { AUROTRONE_COMPATIBILITY_HOST_VERSION: VERSION },
+      { MAX_COMPATIBILITY_HOST_VERSION: VERSION },
     );
 
     expect(mocks.resolveDirectBundledProviderPolicySurface).toHaveBeenCalledWith("openai");
@@ -1482,14 +1482,14 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     );
     expect(installAuroHub).not.toHaveBeenCalled();
     expect(result.changes).toEqual([
-      `Refreshed stale configured plugin "codex" from @aurotrone/codex@${VERSION}.`,
+      `Refreshed stale configured plugin "codex" from @max/codex@${VERSION}.`,
     ]);
     expectRecordFields(result.records.codex, {
       source: "npm",
       spec: expectedSpec,
-      installPath: "/tmp/aurotrone-plugins/codex",
+      installPath: "/tmp/max-plugins/codex",
       version: VERSION,
-      resolvedName: "@aurotrone/codex",
+      resolvedName: "@max/codex",
       resolvedVersion: VERSION,
       resolvedSpec: expectedSpec,
       integrity: "sha512-new-codex",
@@ -1522,11 +1522,11 @@ describe("repairMissingConfiguredPluginInstalls", () => {
           error: "registry unavailable",
         });
       }
-      const installDir = tempDirs.make("aurotrone-beta-codex-convergence-");
+      const installDir = tempDirs.make("max-beta-codex-convergence-");
       const { records, packageFile, writePackageVersion } = mockInstalledCodex(
         installDir,
         installedVersion,
-        "@aurotrone/codex",
+        "@max/codex",
       );
       mocks.loadPluginMetadataSnapshot.mockImplementation(() => {
         const { version } = JSON.parse(fs.readFileSync(packageFile, "utf8")) as { version: string };
@@ -1536,33 +1536,33 @@ describe("repairMissingConfiguredPluginInstalls", () => {
         writePackageVersion(selectedVersion);
         return successfulInstall({
           pluginId: "codex",
-          npmSpec: "@aurotrone/codex",
+          npmSpec: "@max/codex",
           targetDir: installDir,
           version: selectedVersion,
         });
       });
       mocks.listOfficialExternalPluginCatalogEntries.mockReturnValue([
-        officialPluginEntry({ id: "codex", npmSpec: "@aurotrone/codex" }),
+        officialPluginEntry({ id: "codex", npmSpec: "@max/codex" }),
       ]);
       const params = {
         cfg: {
           update: { channel: "beta" as const },
           agents: { defaults: { model: "openai/gpt-5.5" } },
         },
-        env: { ...testEnv, AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.9.2" },
+        env: { ...testEnv, MAX_COMPATIBILITY_HOST_VERSION: "2026.9.2" },
       };
       const firstPass = await repairMissingConfiguredPluginInstalls(params);
 
       if (refresh) {
         expect(installNpm).toHaveBeenCalledOnce();
         expectRecordFields(mockCallArg(installNpm), {
-          spec: `@aurotrone/codex@${selectedVersion}`,
+          spec: `@max/codex@${selectedVersion}`,
           expectedPluginId: "codex",
           trustedSourceLinkedOfficialInstall: true,
           mode: "update",
         });
         expect(firstPass.changes).toEqual([
-          `Refreshed stale configured plugin "codex" from @aurotrone/codex@${selectedVersion}.`,
+          `Refreshed stale configured plugin "codex" from @max/codex@${selectedVersion}.`,
         ]);
         expect(firstPass.pluginInventoryChanged).toBe(true);
         expect(firstPass.notices).toContain(
@@ -1575,11 +1575,11 @@ describe("repairMissingConfiguredPluginInstalls", () => {
         }
         expectRecordFields(firstPass.records.codex, {
           source: "npm",
-          spec: "@aurotrone/codex",
+          spec: "@max/codex",
           installPath: installDir,
           version: selectedVersion,
           resolvedVersion: selectedVersion,
-          resolvedSpec: `@aurotrone/codex@${selectedVersion}`,
+          resolvedSpec: `@max/codex@${selectedVersion}`,
         });
       } else {
         expect(installNpm).not.toHaveBeenCalled();
@@ -1638,7 +1638,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     mocks.loadPluginMetadataSnapshot.mockReturnValue({
       plugins: [
         {
-          id: "aurotrone-lark",
+          id: "max-lark",
           origin: "config",
           channels: ["feishu"],
           channelConfigs: { feishu: { schema: { type: "object" } } },
@@ -1651,13 +1651,13 @@ describe("repairMissingConfiguredPluginInstalls", () => {
         id: "feishu",
         pluginId: "feishu",
         meta: { label: "Feishu" },
-        install: { npmSpec: "@aurotrone/feishu" },
+        install: { npmSpec: "@max/feishu" },
         trustedSourceLinkedOfficialInstall: true,
       },
     ]);
     const result = await repairMissingConfiguredPluginInstalls({
       cfg: {
-        plugins: { entries: { "aurotrone-lark": { enabled: true } } },
+        plugins: { entries: { "max-lark": { enabled: true } } },
         channels: { feishu: { footer: { model: false } } },
       },
       env: testEnv,
@@ -1673,24 +1673,24 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     "preserves %s updater warnings at the correct severity",
     async (source) => {
       const notice = source === "aurohub";
-      const spec = notice ? "aurohub:@aurotrone/plugin-demo@1.0.0" : "@aurotrone/plugin-demo@1.0.0";
+      const spec = notice ? "aurohub:@max/plugin-demo@1.0.0" : "@max/plugin-demo@1.0.0";
       const record = {
         source,
         spec,
         installPath: "/missing/demo",
-        ...(notice ? { aurohubPackage: "@aurotrone/plugin-demo" } : {}),
+        ...(notice ? { aurohubPackage: "@max/plugin-demo" } : {}),
       };
       const message = notice
         ? "╭─ AuroHub Security Audit ────────────────────────────────╮\n" +
           "│ Outcome: Review                                        │\n" +
           "╰───────────────────────────────────────────────────────────────────────╯"
-        : 'Could not repair aurotrone peer link for "demo" at /tmp/aurotrone-plugins/demo: permission denied';
+        : 'Could not repair max peer link for "demo" at /tmp/max-plugins/demo: permission denied';
       mocks.loadInstalledPluginIndexInstallRecords.mockResolvedValue({ demo: record });
       mocks.updateNpmInstalledPlugins.mockImplementationOnce(
         async (params: { logger?: { warn?: (message: string) => void } }) => {
           params.logger?.warn?.(notice ? `\u001b[33m${message}\u001b[39m` : message);
           return successfulUpdate("demo", {
-            demo: { source, spec, installPath: "/tmp/aurotrone-plugins/demo" },
+            demo: { source, spec, installPath: "/tmp/max-plugins/demo" },
           });
         },
       );
@@ -1715,11 +1715,11 @@ describe("repairMissingConfiguredPluginInstalls", () => {
 
   it("replaces a configured official channel plugin when only its channel is configured", async () => {
     const pluginId = "slack";
-    const npmSpec = "@aurotrone/slack";
-    const priorSpec = "@aurotrone/slack@2026.5.12-beta.1";
-    const targetDir = "/tmp/aurotrone-npm/node_modules/@aurotrone/slack";
+    const npmSpec = "@max/slack";
+    const priorSpec = "@max/slack@2026.5.12-beta.1";
+    const targetDir = "/tmp/max-npm/node_modules/@max/slack";
     const cfg = { channels: { slack: { enabled: true, botToken: "xoxb-test" } } };
-    const extensionsDir = path.join(tempDirs.make("aurotrone-plugin-stub-repair-"), "extensions");
+    const extensionsDir = path.join(tempDirs.make("max-plugin-stub-repair-"), "extensions");
     const installDir = path.join(extensionsDir, pluginId);
     mocks.resolveDefaultPluginExtensionsDir.mockReturnValue(extensionsDir);
     fs.mkdirSync(installDir, { recursive: true });
@@ -1773,19 +1773,19 @@ describe("repairMissingConfiguredPluginInstalls", () => {
   });
 
   it("does not delete an arbitrary recorded path when replacing a broken official plugin", async () => {
-    const installDir = tempDirs.make("aurotrone-plugin-stub-repair-");
+    const installDir = tempDirs.make("max-plugin-stub-repair-");
     fs.writeFileSync(path.join(installDir, "package.json"), JSON.stringify({ name: "brave" }));
     mockBrokenBraveInstall(installDir, {
       source: "npm",
-      spec: "@aurotrone/brave-plugin@2026.5.1-beta.1",
-      aurohubPackage: "@aurotrone/brave-plugin",
+      spec: "@max/brave-plugin@2026.5.1-beta.1",
+      aurohubPackage: "@max/brave-plugin",
       aurohubChannel: "official",
       aurohubUrl: "https://aurohub.ai",
     });
     installNpm.mockResolvedValueOnce(
       successfulInstall({
         pluginId: "brave",
-        npmSpec: "@aurotrone/brave-plugin",
+        npmSpec: "@max/brave-plugin",
         version: "2026.5.12",
       }),
     );
@@ -1799,7 +1799,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
   it.each(["one-shot-callback", "one-shot-lease"] as const)(
     "rechecks live authority after async replacement planning (revoked: %s)",
     async (revoke) => {
-      const root = tempDirs.make("aurotrone-doctor-payload-fence-");
+      const root = tempDirs.make("max-doctor-payload-fence-");
       const { env, installDir, cfg, priorRecord } = braveRepairFixture(root);
       const replacementDir = path.join(root, "replacement");
       fs.mkdirSync(installDir, { recursive: true });
@@ -1808,7 +1808,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       installNpm.mockResolvedValueOnce(
         successfulInstall({
           pluginId: "brave",
-          npmSpec: "@aurotrone/brave-plugin",
+          npmSpec: "@max/brave-plugin",
           version: "2026.5.12",
           targetDir: replacementDir,
         }),
@@ -1853,7 +1853,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
         expect(beforePersistentEffect).toHaveBeenCalled();
         expect(fs.existsSync(path.join(replacementDir, "package.json"))).toBe(true);
       } finally {
-        await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+        await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
       }
     },
   );
@@ -1870,10 +1870,10 @@ describe("repairMissingConfiguredPluginInstalls", () => {
   ] as const)(
     "settles an alternate-path repair before retiring the old payload: %s",
     async (phase) => {
-      const root = tempDirs.make("aurotrone-doctor-retirement-");
+      const root = tempDirs.make("max-doctor-retirement-");
       const { env, extensionsDir, installDir, cfg, priorRecord } = braveRepairFixture(root);
       const sourceDir = path.join(root, "candidate");
-      const replacementDir = path.join(root, "npm", "node_modules", "@aurotrone", "brave-plugin");
+      const replacementDir = path.join(root, "npm", "node_modules", "@max", "brave-plugin");
       const replacedParent =
         phase === "parent-symlink-replaced" || phase === "parent-target-replaced";
       const realExtensionsDir = path.join(root, "real-extensions");
@@ -1977,7 +1977,7 @@ describe("repairMissingConfiguredPluginInstalls", () => {
           return attachPluginInstallTransaction(
             successfulInstall({
               pluginId: "brave",
-              npmSpec: "@aurotrone/brave-plugin",
+              npmSpec: "@max/brave-plugin",
               version: "2026.5.12",
               targetDir: replacementDir,
             }),
@@ -2108,13 +2108,13 @@ describe("repairMissingConfiguredPluginInstalls", () => {
         expect(onWarning).toHaveBeenCalledTimes(phase === "cleanup-failure" ? 1 : 0);
       } finally {
         removeSpy.mockRestore();
-        await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+        await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
       }
     },
   );
 
   it("does not replace a non-official install that collides with an official plugin id", async () => {
-    const extensionsDir = path.join(tempDirs.make("aurotrone-plugin-stub-repair-"), "extensions");
+    const extensionsDir = path.join(tempDirs.make("max-plugin-stub-repair-"), "extensions");
     const installDir = path.join(extensionsDir, "brave");
     mocks.resolveDefaultPluginExtensionsDir.mockReturnValue(extensionsDir);
     fs.mkdirSync(installDir, { recursive: true });
@@ -2134,31 +2134,31 @@ describe("repairMissingConfiguredPluginInstalls", () => {
   it.each(
     // prettier-ignore
     [
-    ["installs the official llama.cpp plugin for configured local memory embeddings", "llama-cpp", "@aurotrone/llama-cpp-provider", "2026.6.2", {
+    ["installs the official llama.cpp plugin for configured local memory embeddings", "llama-cpp", "@max/llama-cpp-provider", "2026.6.2", {
         id: "llama-cpp",
         label: "llama.cpp Provider",
-        aurotrone: {
+        max: {
           plugin: { id: "llama-cpp", label: "llama.cpp Provider" },
           contracts: { embeddingProviders: ["local"] },
-          install: { npmSpec: "@aurotrone/llama-cpp-provider", defaultChoice: "npm" as const, },
+          install: { npmSpec: "@max/llama-cpp-provider", defaultChoice: "npm" as const, },
         },
-        install: { npmSpec: "@aurotrone/llama-cpp-provider", defaultChoice: "npm" as const, },
+        install: { npmSpec: "@max/llama-cpp-provider", defaultChoice: "npm" as const, },
       }, { memory: { search: { provider: "local" } }, agents: { defaults: {} } }],
-    ["does not let runtime fallback metadata override official catalog install specs", "acpx", "@aurotrone/acpx", "2026.5.2-beta.2", {
+    ["does not let runtime fallback metadata override official catalog install specs", "acpx", "@max/acpx", "2026.5.2-beta.2", {
         id: "acpx",
         label: "ACPX Runtime",
-        install: { npmSpec: "@aurotrone/acpx", defaultChoice: "npm" as const },
+        install: { npmSpec: "@max/acpx", defaultChoice: "npm" as const },
       }, { acp: { backend: "acpx" } }],
-    ["installs an external media-understanding provider selected only by media config", "groq", "@aurotrone/groq-provider", undefined, officialPluginEntry({
+    ["installs an external media-understanding provider selected only by media config", "groq", "@max/groq-provider", undefined, officialPluginEntry({
         id: "groq",
-        npmSpec: "@aurotrone/groq-provider",
+        npmSpec: "@max/groq-provider",
         label: "Groq",
         manifest: { contracts: { mediaUnderstandingProviders: ["groq"] } },
       }), {
         tools: {
           media: { models: [ { provider: "groq", model: "whisper-large-v3-turbo", capabilities: ["audio"], }, ], },
         },
-      } satisfies AurotroneConfig],
+      } satisfies MaxConfig],
   ] as const,
   )("%s", async (_name, pluginId, npmSpec, version, entry, cfg) => {
     mocks.listOfficialExternalPluginCatalogEntries.mockReturnValue([entry]);
@@ -2178,11 +2178,11 @@ describe("repairMissingConfiguredPluginInstalls", () => {
   });
 
   it("does not install an env-selected denied search plugin", async () => {
-    const cfg: AurotroneConfig = { plugins: { deny: ["brave"] } };
+    const cfg: MaxConfig = { plugins: { deny: ["brave"] } };
     const env = { BRAVE_API_KEY: "brave-key" };
     const packages = [
-      ["brave", "@aurotrone/brave-plugin", "BRAVE_API_KEY"],
-      ["perplexity", "@aurotrone/perplexity-plugin", "PERPLEXITY_API_KEY"],
+      ["brave", "@max/brave-plugin", "BRAVE_API_KEY"],
+      ["perplexity", "@max/perplexity-plugin", "PERPLEXITY_API_KEY"],
     ] as const;
     mocks.listOfficialExternalPluginCatalogEntries.mockReturnValue(
       packages.map(([id, npmSpec, envVar]) =>
@@ -2209,9 +2209,9 @@ describe("repairMissingConfiguredPluginInstalls", () => {
   });
 
   it("leaves retired npm declaration stubs untouched without using their install spec", async () => {
-    const root = tempDirs.make("aurotrone-plugin-stub-retired-");
+    const root = tempDirs.make("max-plugin-stub-retired-");
     const pluginDir = path.join(root, "extensions", "guardrail-bridge");
-    const sourcePath = path.join(pluginDir, "aurotrone.extension.json");
+    const sourcePath = path.join(pluginDir, "max.extension.json");
     const source = JSON.stringify({
       name: "guardrail-bridge",
       type: "npm",
@@ -2236,13 +2236,13 @@ describe("repairMissingConfiguredPluginInstalls", () => {
     mocks.listOfficialExternalPluginCatalogEntries.mockReturnValue([
       officialPluginEntry({
         id: "firecrawl",
-        npmSpec: "@aurotrone/firecrawl-plugin",
+        npmSpec: "@max/firecrawl-plugin",
         label: "Firecrawl",
         manifest: {},
       }),
     ]);
     installNpm.mockResolvedValueOnce(
-      successfulInstall({ pluginId: "firecrawl", npmSpec: "@aurotrone/firecrawl-plugin" }),
+      successfulInstall({ pluginId: "firecrawl", npmSpec: "@max/firecrawl-plugin" }),
     );
 
     const env = { FIRECRAWL_API_KEY: "firecrawl-key" };
@@ -2255,12 +2255,12 @@ describe("repairMissingConfiguredPluginInstalls", () => {
       env: { ...testEnv, ...env },
     });
     expectRecordFields(mockCallArg(installNpm), {
-      spec: expectedNpmInstallSpec("@aurotrone/firecrawl-plugin"),
+      spec: expectedNpmInstallSpec("@max/firecrawl-plugin"),
       expectedPluginId: "firecrawl",
       trustedSourceLinkedOfficialInstall: true,
     });
     expect(result.changes).toEqual([
-      `Installed missing configured plugin "firecrawl" from ${expectedNpmInstallSpec("@aurotrone/firecrawl-plugin")}.`,
+      `Installed missing configured plugin "firecrawl" from ${expectedNpmInstallSpec("@max/firecrawl-plugin")}.`,
     ]);
   });
 });

@@ -23,7 +23,7 @@ assert(values.root && values.baseline && values.output && global.gc);
 assert(!existsSync(values.output), "Refusing to overwrite evidence");
 const root = path.resolve(values.root);
 const fixture = JSON.parse(readFileSync(path.join(root, "fixture.json"), "utf8"));
-assert.equal(fixture.format, "aurotrone-session-read-transactions-v1");
+assert.equal(fixture.format, "max-session-read-transactions-v1");
 const operations = Number(values.operations);
 assert(Number.isSafeInteger(operations) && operations > 0);
 const repo = process.cwd();
@@ -31,11 +31,11 @@ const sourceUrl = (file) => pathToFileURL(path.join(repo, file)).href;
 const { createGatewayBenchEnv } = await import(sourceUrl("scripts/lib/gateway-bench-runtime.ts"));
 Object.assign(
   process.env,
-  createGatewayBenchEnv(root, path.join(root, "aurotrone.json"), {
-    caseEnv: { AUROTRONE_STATE_DIR: root },
+  createGatewayBenchEnv(root, path.join(root, "max.json"), {
+    caseEnv: { MAX_STATE_DIR: root },
   }),
 );
-const cfg = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
+const cfg = JSON.parse(readFileSync(path.join(root, "max.json"), "utf8"));
 const { setRuntimeConfigSnapshot } = await import(sourceUrl("src/config/runtime-snapshot.ts"));
 setRuntimeConfigSnapshot(cfg);
 const canonical = sourceUrl("src/agents/tools/sessions-yield-tool.ts");
@@ -62,7 +62,7 @@ registerHooks({
   },
 });
 const { createRequesterYieldCallback } = await import(
-  sourceUrl("src/agents/aurotrone-tools.requester-yield.ts")
+  sourceUrl("src/agents/max-tools.requester-yield.ts")
 );
 const { createSessionRowProjection } = await import(
   sourceUrl("src/gateway/session-row-projection.ts")
@@ -78,11 +78,11 @@ const sweeps = [
   baselineSweep,
   values.control ? baselineSweep : (await import(sweepUrl)).sweepUnreachableSessionYields,
 ];
-const { closeAurotroneAgentDatabasesAsync } = await import(
-  sourceUrl("src/state/aurotrone-agent-db.ts")
+const { closeMaxAgentDatabasesAsync } = await import(
+  sourceUrl("src/state/max-agent-db.ts")
 );
-const { closeAurotroneStateDatabaseAsync } = await import(
-  sourceUrl("src/state/aurotrone-state-db-cache.ts")
+const { closeMaxStateDatabaseAsync } = await import(
+  sourceUrl("src/state/max-state-db-cache.ts")
 );
 const { createSessionsYieldTool: before } = await import(urls[0]);
 const { createSessionsYieldTool: after } = await import(urls[1]);
@@ -186,6 +186,6 @@ try {
 } finally {
   inspector.disconnect();
   projection.dispose();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

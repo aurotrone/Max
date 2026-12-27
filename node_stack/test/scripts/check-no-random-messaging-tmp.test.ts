@@ -24,7 +24,7 @@ describe("check-no-random-messaging-tmp", () => {
   });
 
   it("allows plugin test support while rejecting runtime tmpdir calls through the guard", async () => {
-    const root = tempDirs.make("aurotrone-messaging-tmp-guard-");
+    const root = tempDirs.make("max-messaging-tmp-guard-");
     vi.spyOn(repoRoot, "resolveRepoRoot").mockReturnValue(root);
     const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
     const writeSource = (
@@ -66,7 +66,7 @@ describe("check-no-random-messaging-tmp", () => {
       new Set(Object.keys(runtimeSources).map((relativePath) => `- ${relativePath}:2`)),
     );
     expect(errorLog).toHaveBeenLastCalledWith(
-      "Use resolvePreferredAurotroneTmpDir() or plugin-sdk temp helpers instead of host tmp defaults.",
+      "Use resolvePreferredMaxTmpDir() or plugin-sdk temp helpers instead of host tmp defaults.",
     );
   });
 

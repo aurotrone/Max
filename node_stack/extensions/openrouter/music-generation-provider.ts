@@ -1,18 +1,18 @@
-import { toImageDataUrl } from "aurotrone/plugin-sdk/image-generation";
-import { resolveGeneratedMediaMaxBytes } from "aurotrone/plugin-sdk/media-generation-runtime";
-import { canonicalizeBase64, estimateBase64DecodedBytes } from "aurotrone/plugin-sdk/media-runtime";
+import { toImageDataUrl } from "max/plugin-sdk/image-generation";
+import { resolveGeneratedMediaMaxBytes } from "max/plugin-sdk/media-generation-runtime";
+import { canonicalizeBase64, estimateBase64DecodedBytes } from "max/plugin-sdk/media-runtime";
 import type {
   MusicGenerationProvider,
   MusicGenerationSourceImage,
-} from "aurotrone/plugin-sdk/music-generation";
-import { resolvePositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
-import { assertOkOrThrowHttpError, postJsonRequest } from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/music-generation";
+import { resolvePositiveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { isProviderApiKeyConfiguredAsync } from "max/plugin-sdk/provider-auth";
+import { assertOkOrThrowHttpError, postJsonRequest } from "max/plugin-sdk/provider-http";
 import {
   asOptionalRecord,
   isRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { resolveOpenRouterGenerationRequestContext } from "./generation-request-context.js";
 
 const DEFAULT_OPENROUTER_MUSIC_MODEL = "google/lyria-3-pro-preview";

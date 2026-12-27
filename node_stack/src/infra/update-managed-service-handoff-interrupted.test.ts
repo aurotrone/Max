@@ -197,7 +197,7 @@ itUnix(
       verification: { recovery: { serviceRestartSafe: false, dataAtRisk: "unreadable-state" } },
     });
     expect(result.log).toContain("data at risk (unreadable-state)");
-    expect(result.log).toContain("aurotrone update repair and aurotrone gateway status --deep");
+    expect(result.log).toContain("max update repair and max gateway status --deep");
     expect(result.log).not.toMatch(
       /unverified installed runtime executed|Cannot find module|ERR_MODULE_NOT_FOUND|failed to finalize update run/,
     );

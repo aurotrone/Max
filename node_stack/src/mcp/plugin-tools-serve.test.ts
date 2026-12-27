@@ -9,7 +9,7 @@ import {
   resetAdjustedParamsByToolCallIdForTests,
 } from "../agents/agent-tools.before-tool-call.state.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
@@ -26,7 +26,7 @@ import { createTool, textResult, withMcpConnection } from "./tools-mcp.test-supp
 
 const callGatewayTool = vi.hoisted(() => vi.fn());
 const getRuntimeConfigMock = vi.hoisted(() =>
-  vi.fn<() => AurotroneConfig>(() => ({ plugins: { enabled: true } })),
+  vi.fn<() => MaxConfig>(() => ({ plugins: { enabled: true } })),
 );
 const acquireStandalonePluginToolRegistryMock = vi.hoisted(() =>
   vi.fn<typeof import("../plugins/tools.js").acquireStandalonePluginToolRegistry>(),
@@ -116,7 +116,7 @@ function beforeToolCall(handler: (...args: unknown[]) => unknown) {
 
 describe("plugin tools MCP server", () => {
   it("rejects a non-agent session identity from the managed bridge", async () => {
-    vi.stubEnv("AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY", "research-session");
+    vi.stubEnv("MAX_TOOLS_MCP_AGENT_SESSION_KEY", "research-session");
     await expect(
       acquirePluginToolsForMcp({
         config: { plugins: { enabled: true } } as never,
@@ -155,7 +155,7 @@ describe("plugin tools MCP server", () => {
         },
       },
     } as never;
-    vi.stubEnv("AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY", "agent:research:acp:session-1");
+    vi.stubEnv("MAX_TOOLS_MCP_AGENT_SESSION_KEY", "agent:research:acp:session-1");
     const acquisition = await acquirePluginToolsForMcp({ config });
     const handlers = createPluginToolsMcpHandlers(acquisition.resolveTools());
 
@@ -308,8 +308,8 @@ describe("Codex supervision MCP server", () => {
     expect(acquireStandalonePluginToolRegistryMock.mock.calls[0]?.[0]?.context.senderIsOwner).toBe(
       true,
     );
-    vi.stubEnv("AUROTRONE_CODEX_SUPERVISOR_ALLOW_RAW_TRANSCRIPTS", "1");
-    vi.stubEnv("AUROTRONE_CODEX_SUPERVISOR_ALLOW_WRITE_CONTROLS", "1");
+    vi.stubEnv("MAX_CODEX_SUPERVISOR_ALLOW_RAW_TRANSCRIPTS", "1");
+    vi.stubEnv("MAX_CODEX_SUPERVISOR_ALLOW_WRITE_CONTROLS", "1");
     const appServer = { transport: "websocket", url: "ws://127.0.0.1:4500" };
     const config = {
       plugins: {

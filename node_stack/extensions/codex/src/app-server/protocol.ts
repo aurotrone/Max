@@ -1,4 +1,4 @@
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type {
   CodexCommandExecParams,
   CodexCommandExecResponse,
@@ -111,7 +111,7 @@ export type CodexDynamicToolFunctionSpec = JsonObject & {
   deferLoading?: boolean;
 };
 
-export const CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE = "aurotrone_direct";
+export const CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE = "max_direct";
 
 export type CodexDynamicToolSpec =
   | CodexDynamicToolFunctionSpec

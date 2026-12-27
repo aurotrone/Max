@@ -12,7 +12,7 @@ describe("buildCredentialSafetyPrompt", () => {
     const prompt = buildCredentialSafetyPrompt(input);
 
     expect(prompt.split("\n")).toHaveLength(lines);
-    expect(prompt.includes("aurotrone channels add <channel>")).toBe(lines === 4);
+    expect(prompt.includes("max channels add <channel>")).toBe(lines === 4);
     expect(prompt.includes("User-supplied credentials:")).toBe(lines > 2);
     expect(prompt.includes("without repeating values")).toBe(lines > 2);
     expect(prompt.includes("say how they were used or stored")).toBe(lines > 2);
@@ -31,7 +31,7 @@ describe("buildCredentialSafetyPrompt", () => {
       expect(prompt).toContain("Permission blocks:");
       expect(prompt).toContain("User-supplied credentials:");
       expect(prompt).not.toContain("Group login or pairing:");
-      expect(prompt).not.toContain("aurotrone channels add <channel>");
+      expect(prompt).not.toContain("max channels add <channel>");
     },
   );
 });

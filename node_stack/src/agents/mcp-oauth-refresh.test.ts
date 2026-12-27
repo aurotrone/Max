@@ -1,7 +1,7 @@
 import type { FetchLike } from "@modelcontextprotocol/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import * as leaseAcquisition from "../state/aurotrone-state-lease-acquisition.js";
+import * as leaseAcquisition from "../state/max-state-lease-acquisition.js";
 import { withMcpOAuthBearer } from "./mcp-oauth-fetch.js";
 import { operatorMcpOAuthIdentity, requesterMcpOAuthIdentity } from "./mcp-oauth-identity.js";
 import { readMcpOAuthStore } from "./mcp-oauth-store.js";
@@ -58,7 +58,7 @@ describe("MCP OAuth provider", () => {
       expect(reading).toHaveBeenCalledOnce();
       expect(resourceFetch).not.toHaveBeenCalled();
       expect(authMock).not.toHaveBeenCalled();
-    }, "aurotrone-mcp-oauth-cancelled-read-");
+    }, "max-mcp-oauth-cancelled-read-");
   });
 
   it("sends only the current requester's stored bearer through the resource fetch path", async () => {
@@ -79,9 +79,9 @@ describe("MCP OAuth provider", () => {
         );
 
       await withMcpOAuthTestLease(IDENTITY.storeKey, async () => {
-        const acquire = leaseAcquisition.acquireAurotroneStateLease;
+        const acquire = leaseAcquisition.acquireMaxStateLease;
         using acquisition = vi
-          .spyOn(leaseAcquisition, "acquireAurotroneStateLease")
+          .spyOn(leaseAcquisition, "acquireMaxStateLease")
           .mockImplementation((params) => acquire({ ...params, waitMs: 0 }));
         await expect(send(IDENTITY)).resolves.toMatchObject({ status: 200 });
         await expect(send(requester)).resolves.toMatchObject({ status: 200 });
@@ -99,7 +99,7 @@ describe("MCP OAuth provider", () => {
         null,
       ]);
       expect(authMock).not.toHaveBeenCalled();
-    }, "aurotrone-mcp-oauth-bearer-held-lease-");
+    }, "max-mcp-oauth-bearer-held-lease-");
   });
 
   it("does not restore a stale challenge after a concurrent refresh rotates the token", async () => {
@@ -135,7 +135,7 @@ describe("MCP OAuth provider", () => {
       expect(
         (await readMcpOAuthStore(IDENTITY.storeKey)).pendingAuthorizationChallenge,
       ).toBeUndefined();
-    }, "aurotrone-mcp-oauth-concurrent-challenge-");
+    }, "max-mcp-oauth-concurrent-challenge-");
   });
 
   it("does not let a completed refresh resurrect a concurrent logout", async () => {
@@ -170,6 +170,6 @@ describe("MCP OAuth provider", () => {
           provider.tokens(),
         ),
       ).toBeUndefined();
-    }, "aurotrone-mcp-oauth-refresh-logout-");
+    }, "max-mcp-oauth-refresh-logout-");
   });
 });

@@ -15,8 +15,8 @@ import { onceFrame } from "../../scripts/e2e/lib/gateway-network/ws-frames.mts";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const timeoutKey = "AUROTRONE_GATEWAY_NETWORK_CLIENT_CONNECT_TIMEOUT_MS";
-const fallbackKey = "AUROTRONE_GATEWAY_NETWORK_CONNECT_READY_TIMEOUT_MS";
+const timeoutKey = "MAX_GATEWAY_NETWORK_CLIENT_CONNECT_TIMEOUT_MS";
+const fallbackKey = "MAX_GATEWAY_NETWORK_CONNECT_READY_TIMEOUT_MS";
 const suspensionMethods = [
   "gateway.suspend.prepare",
   "gateway.suspend.status",

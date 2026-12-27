@@ -252,7 +252,7 @@ describe("Crabbox CLI operations", () => {
         ...item,
         argv: [
           "-e",
-          "console.log(JSON.stringify({args:process.argv.slice(1),leak:!!process.env.AUROTRONE_STATE_DIR}))",
+          "console.log(JSON.stringify({args:process.argv.slice(1),leak:!!process.env.MAX_STATE_DIR}))",
           "--",
           ...args,
         ],

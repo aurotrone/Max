@@ -69,7 +69,7 @@ async function fixture() {
   const fleet: ControlUiRegistration<ControlUiContributions["navigation"]> = {
     key: "fleet/overview",
     pluginId: "fleet",
-    value: { id: "overview", label: "Aurotrone Fleet", icon: "server", page: { id: "overview" } },
+    value: { id: "overview", label: "Max Fleet", icon: "server", page: { id: "overview" } },
     host,
     signal: abort.signal,
   };
@@ -240,7 +240,7 @@ describe("Pages navigation identity", () => {
     state.registrations.navigation = [state.fleet];
     state.notifyPlugins();
     await settleLitElement(sidebar);
-    expect(pageEntry(sidebar, fleetKey).label.textContent).toBe("Aurotrone Fleet");
+    expect(pageEntry(sidebar, fleetKey).label.textContent).toBe("Max Fleet");
     state.provider.remove();
     await settleLitElement(sidebar);
     expect(state.listeners.size).toBe(0);

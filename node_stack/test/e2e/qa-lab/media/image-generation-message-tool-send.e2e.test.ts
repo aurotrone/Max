@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import { useMediaGateway } from "./media-gateway.test-support.js";
 
@@ -7,7 +7,7 @@ const MODEL_REF = "mock-openai/gpt-5.6-luna";
 const CONVERSATION = { id: "image-message-tool-send", kind: "group" as const };
 const CAPTION = "QA-MESSAGE-TOOL-IMAGE-CAPTION";
 
-function configure(config: AurotroneConfig): AurotroneConfig {
+function configure(config: MaxConfig): MaxConfig {
   const openAiProvider = config.models?.providers?.openai;
   if (!openAiProvider) {
     throw new Error("openai image provider is missing from QA gateway config");
@@ -32,7 +32,7 @@ describe("image generation after a message-tool send", () => {
       mutateConfig: configure,
     });
     const mediaDir = path.join(
-      String(gateway.runtimeEnv.AUROTRONE_STATE_DIR),
+      String(gateway.runtimeEnv.MAX_STATE_DIR),
       "media",
       "tool-image-generation",
     );
@@ -42,7 +42,7 @@ describe("image generation after a message-tool send", () => {
       conversation: CONVERSATION,
       senderId: "qa-image-operator",
       senderName: "QA Image Operator",
-      text: `@aurotrone image message tool send qa check. media dir: \`${mediaDir}\``,
+      text: `@max image message tool send qa check. media dir: \`${mediaDir}\``,
     });
     const outbound = () =>
       state

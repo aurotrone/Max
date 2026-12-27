@@ -2,9 +2,9 @@ import { isDeepStrictEqual } from "node:util";
 import { PreparedModelRuntimePublicationSupersededError } from "../../agents/prepared-model-runtime.errors.js";
 import { retainPreparedSessionEntryPredicate } from "../../config/sessions/session-accessor.sqlite-entry-cache-publication-state.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-resources.js";
 import { hasSessionReadAccessChanged } from "../session-sharing-policy.js";
 import { resolveSessionStoreIdentity } from "../session-store-key.js";
 import { retainGatewaySessionEntryReadOnly } from "../session-utils-read-lifetime.js";
@@ -21,7 +21,7 @@ function sameMetadataEntry(previous: SessionEntry | undefined, current: SessionE
 }
 
 export async function prepareChatMetadataSessionRead(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   assertRequestCurrent: () => void;
@@ -96,7 +96,7 @@ export async function prepareChatMetadataSessionRead(params: {
         );
         for (const source of sources.values()) {
           releases.push(
-            registerAurotroneAgentDatabaseAsyncResource({
+            registerMaxAgentDatabaseAsyncResource({
               ...source,
               revoke: release,
               close: async () => {

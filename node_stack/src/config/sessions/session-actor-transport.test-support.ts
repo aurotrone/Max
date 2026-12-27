@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { vi } from "vitest";
 import type { SqliteWorkerCommand } from "../../infra/sqlite-worker-contract.js";
 import {
@@ -12,11 +12,11 @@ import {
   type SqliteWorkerOperationContext,
   type SqliteWorkerOperationSettlement,
 } from "../../infra/sqlite-worker-operation-settlement.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
-import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
+import type { AgentWorkerOperationContext } from "../../state/max-agent-operation-context.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import type { SessionActorOperations } from "./session-actor-contract.js";
 import { createSessionActorReplica } from "./session-actor-replica.js";
@@ -47,7 +47,7 @@ type Fault = {
 function createFixture() {
   const fixture = createSessionCompoundWorkerFixture();
   const { database } = fixture;
-  const identity = readAurotroneAgentDatabaseIdentity(database);
+  const identity = readMaxAgentDatabaseIdentity(database);
   const target = sessionActorFileTarget(database, fixture.scope.sessionKey);
   const options = { agentId: "main", path: database.path };
   const commands: string[] = [];
@@ -83,7 +83,7 @@ function createFixture() {
         open: () => database,
         admit: (stage, publication, transferList) => admit(stage, publication, transferList),
         writeTransaction: (_label, _owner, write) => {
-          const result = runAurotroneAgentWriteTransaction((db) => {
+          const result = runMaxAgentWriteTransaction((db) => {
             const value = write(db);
             if (fault.transactionError) {
               throw fault.transactionError;
@@ -102,7 +102,7 @@ function createFixture() {
   const transport: SessionActorTransport = {
     agentId: options.agentId,
     run(operation, authorize) {
-      return runAurotroneAgentWorkerWrite(options, async () => {
+      return runMaxAgentWorkerWrite(options, async () => {
         async function execute<Key extends keyof SessionActorOperations>(command: {
           type: Key;
           input: SessionActorOperations[Key]["input"];
@@ -237,7 +237,7 @@ function createFixture() {
         kernel = createKernel();
       },
       nativePatch(this: void, updatedAt: number) {
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           (db) =>
             writeSessionEntry(db, fixture.scope.sessionKey, {
               ...fixture.read()!,
@@ -257,7 +257,7 @@ function createFixture() {
 export async function withActor(
   run: (fixture: ReturnType<typeof createFixture>["value"]) => Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const fixture = createFixture();
     try {
       await run(fixture.value);

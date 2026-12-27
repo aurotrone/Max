@@ -31,7 +31,7 @@ assert(Number.isSafeInteger(sessions) && sessions >= 4);
 const output = path.resolve(values.output);
 await mkdir(path.dirname(output), { recursive: true });
 const root = await mkdtemp(path.join(path.dirname(output), "delivery-state-"));
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const agents = ["main", "ops", "research", "review"];
 const cfg = {
   agents: {
@@ -60,8 +60,8 @@ const hook = registerHooks({
     };
   },
 });
-const agentDb = await import("../../src/state/aurotrone-agent-db.js");
-const stateDb = await import("../../src/state/aurotrone-state-db.js");
+const agentDb = await import("../../src/state/max-agent-db.js");
+const stateDb = await import("../../src/state/max-state-db.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
@@ -74,7 +74,7 @@ try {
     const count =
       Math.floor(sessions / agents.length) + (agentIndex < sessions % agents.length ? 1 : 0);
     for (let start = 0; start < count; start += 100) {
-      agentDb.runAurotroneAgentWriteTransaction(
+      agentDb.runMaxAgentWriteTransaction(
         (database) => {
           for (let index = start; index < Math.min(count, start + 100); index++) {
             const key = `agent:${agentId}:${index === 0 ? "main" : `subagent:synthetic-${index}`}`;
@@ -204,7 +204,7 @@ try {
   console.log(JSON.stringify(report));
 } finally {
   hook.deregister();
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  await stateDb.closeAurotroneStateDatabaseAsync();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  await stateDb.closeMaxStateDatabaseAsync();
   await rm(root, { recursive: true, force: true });
 }

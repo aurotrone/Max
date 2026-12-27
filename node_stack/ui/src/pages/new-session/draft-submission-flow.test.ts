@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { GatewayPendingRequests } from "../../../../packages/gateway-client/src/pending-request.js";
 import { SESSION_CREATE_RETRY_WINDOW_MS } from "../../../../packages/gateway-protocol/src/index.js";
@@ -26,8 +26,8 @@ import {
 afterEach(resetSubmissionMocks);
 
 const REMOTE_PROJECT = {
-  identity: "aurotrone/aurotrone",
-  cloneUrl: "https://github.com/aurotrone/aurotrone.git",
+  identity: "max/Max",
+  cloneUrl: "https://github.com/max/Max.git",
 };
 const placementAccess = {
   methods: ["sessions.create", "sessions.dispatch"],
@@ -227,7 +227,7 @@ describe("DraftSubmissionFlow", () => {
         expect(flow).toMatchObject({
           error:
             storage === "unavailable before create"
-              ? "Aurotrone couldn’t prepare to start this session on a device. Your draft is still available."
+              ? "Max couldn’t prepare to start this session on a device. Your draft is still available."
               : "Check session setup. placement recovery storage is unavailable",
           message: "Keep my model and runtime",
         });
@@ -377,7 +377,7 @@ describe("DraftSubmissionFlow", () => {
           mimeType: "text/plain",
         },
       });
-      expect(retained?.message?.["__aurotrone"]).toMatchObject({
+      expect(retained?.message?.["__max"]).toMatchObject({
         humanMentions: [{ profileId: "profile-alex", start: 0, end: 5, access: "suggest" }],
       });
       expect(getChatAttachmentDataUrl(attachment)).toBeNull();
@@ -434,7 +434,7 @@ describe("DraftSubmissionFlow", () => {
     flow.synchronizeSubmission();
     expect(flow.pendingMessage).toBeNull();
     expect(
-      context.chatSubmissions.readCreateMessage(originalParams!.key!)?.["__aurotrone"].humanMentions,
+      context.chatSubmissions.readCreateMessage(originalParams!.key!)?.["__max"].humanMentions,
     ).toEqual([{ profileId: "profile-original", start: 0, end: 5 }]);
     await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(2));
     expect(create.mock.calls[1]?.[0]).toEqual(originalParams);

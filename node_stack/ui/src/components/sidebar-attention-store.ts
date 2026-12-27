@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { GatewayBrowserClient } from "../api/gateway.ts";
 import type { CronCompactJob, CronJob, ModelAuthStatusResult } from "../api/types.ts";
 import { pendingReconnectReply } from "../app/connection-bootstrap.ts";
@@ -152,7 +152,7 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
     this.#stopSubscriptions = [
       sources.gateway.subscribe(() => this.#synchronizeGateway()),
       sources.config.subscribe(() => {
-        this.refreshAurotroneId();
+        this.refreshMaxId();
         this.#requestAutomationRecovery();
       }),
       sources.gateway.subscribeEvents((event) => {
@@ -161,8 +161,8 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
           this.#gatewayHealth?.refresh();
         } else if (event.event === "tick") {
           this.#gatewayHealth?.refresh();
-        } else if (event.event === "aurotroneId.people.changed") {
-          this.refreshAurotroneId();
+        } else if (event.event === "maxId.people.changed") {
+          this.refreshMaxId();
         } else if (event.event === "cron") {
           this.#applyCronEvent(event.payload);
           if (document.visibilityState === "hidden") {
@@ -202,7 +202,7 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
   #requestAutomationRecovery(disabledAutomations = false) {
     if (
       this.#automationRecoveryRequested ||
-      (!disabledAutomations && this.sources.config.current.aurotroneIdEnabled !== true)
+      (!disabledAutomations && this.sources.config.current.maxIdEnabled !== true)
     ) {
       return;
     }
@@ -589,8 +589,8 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
                 this.#reconcileDismissals(agentId);
                 this.#scheduleHealthRefresh();
                 this.onChange();
-                if (!this.sources.config.current.aurotroneIdEnabled) {
-                  this.refreshAurotroneId();
+                if (!this.sources.config.current.maxIdEnabled) {
+                  this.refreshMaxId();
                 }
               }
             }
@@ -608,13 +608,13 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
     this.#scheduleHealthRefresh();
   }
 
-  refreshAurotroneId(): void {
+  refreshMaxId(): void {
     const generation = ++this.#openAuroIdReadGeneration;
     const snapshot = this.sources.gateway.snapshot;
     const client = snapshot.client;
     const revision = this.sources.gateway.connectionRevision;
     const scope = gatewayPresentationScope(this.sources.gateway);
-    const enabled = this.sources.config.current.aurotroneIdEnabled === true;
+    const enabled = this.sources.config.current.maxIdEnabled === true;
     const current = () =>
       !this.#disposed &&
       generation === this.#openAuroIdReadGeneration &&
@@ -804,14 +804,14 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
     this.#cronRetryAt = undefined;
     this.#scheduleHealthRefresh();
     this.#load();
-    this.refreshAurotroneId();
+    this.refreshMaxId();
   }
 
   readonly #refreshDeferred = () => {
     this.#scheduleHealthRefresh();
     if (document.visibilityState === "visible") {
       this.#gatewayHealth?.refresh();
-      this.refreshAurotroneId();
+      this.refreshMaxId();
       this.onChange();
       if (this.#cronRefreshNeeded) {
         this.#load(false);

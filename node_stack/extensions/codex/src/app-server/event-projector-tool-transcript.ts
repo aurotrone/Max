@@ -2,15 +2,15 @@ import path from "node:path";
 import {
   createAgentHarnessToolCallMessage,
   createAgentHarnessToolResultMessage,
-} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+} from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   embeddedAgentLog,
   runAgentHarnessAfterToolCallHook,
   type AgentMessage,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { withToolResultContentSource } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { asDateTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
-import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { withToolResultContentSource } from "max/plugin-sdk/agent-harness-tool-runtime";
+import { asDateTimestampMs } from "max/plugin-sdk/number-runtime";
+import { readStringField as readString } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import {
   codeModeCommandFailed,
@@ -58,7 +58,7 @@ import type { CodexTranscriptCheckpointEntry } from "./transcript-checkpoint.js"
 import { attachCodexMirrorIdentity } from "./upstream-prompt-provenance.js";
 
 const MISSING_TOOL_RESULT_ERROR =
-  "Aurotrone recorded a native Codex tool.call without a matching tool.result before the turn completed.";
+  "Max recorded a native Codex tool.call without a matching tool.result before the turn completed.";
 const NATIVE_PATCH_REJECTION_RE =
   /^\s*(?:patch rejected:\s*writing outside of the project;\s*rejected by user approval settings|apply_patch verification failed:\s*\S[\s\S]*)\s*$/iu;
 const NATIVE_COMMAND_WORKSPACE_REJECTION_RE =
@@ -428,8 +428,8 @@ export class CodexToolTranscriptProjection {
       isError: result.isError,
     });
     result.content = replacement.content;
-    const metadata = Reflect.get(result, "__aurotrone");
-    Reflect.set(result, "__aurotrone", {
+    const metadata = Reflect.get(result, "__max");
+    Reflect.set(result, "__max", {
       ...(isJsonObject(metadata) ? metadata : {}),
       toolOutput: { source: "provider-response", modelInput: "unverified" },
     });
@@ -746,7 +746,7 @@ export class CodexToolTranscriptProjection {
     );
     return {
       ...message,
-      __aurotrone: {
+      __max: {
         toolOutput: {
           source: response === undefined ? "execution" : "provider-response",
           modelInput: "unverified",

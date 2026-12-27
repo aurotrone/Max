@@ -61,7 +61,7 @@ flow:
             senderId: qa-driver
             senderName: QA Driver
             text:
-              expr: "`@aurotrone Cron parent QA check: ready. Reply exactly \\`${config.readyMarker}\\`.`"
+              expr: "`@max Cron parent QA check: ready. Reply exactly \\`${config.readyMarker}\\`.`"
         - call: waitForCondition
           args:
             - lambda:
@@ -162,7 +162,7 @@ flow:
               afterTs:
                 ref: pausedRunStartedAt
         - assert:
-            expr: "pausedRun.status === 'skipped' && String(pausedRun.error ?? '').includes(parentSessionKey) && String(pausedRun.error ?? '').includes('it was archived') && String(pausedRun.error ?? '').includes(`aurotrone automations enable ${jobId}`)"
+            expr: "pausedRun.status === 'skipped' && String(pausedRun.error ?? '').includes(parentSessionKey) && String(pausedRun.error ?? '').includes('it was archived') && String(pausedRun.error ?? '').includes(`max automations enable ${jobId}`)"
             message:
               expr: "`archived parent did not pause the run: ${JSON.stringify(pausedRun)}`"
         - call: env.gateway.call

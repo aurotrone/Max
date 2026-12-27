@@ -3,10 +3,10 @@ import { expect } from "vitest";
 import type { ControlUiLinkReaderPreview } from "../../../src/shared/control-ui-link-reader.js";
 
 export const pullPreviewResponse = {
-  url: "https://github.com/aurotrone/aurotrone/pull/99816",
-  subtitle: "aurotrone/aurotrone #99816",
-  author: "aurotrone",
-  authorUrl: "https://github.com/aurotrone",
+  url: "https://github.com/max/Max/pull/99816",
+  subtitle: "max/Max #99816",
+  author: "max",
+  authorUrl: "https://github.com/max",
   coAuthors: ["ada", "mira", "lin"].map((name) => ({
     name,
     imageUrl:
@@ -25,7 +25,7 @@ export const pullPreviewResponse = {
   updatedAt: "2026-07-04T09:53:55Z",
 } satisfies ControlUiLinkReaderPreview;
 
-export const PULL_HREF = "https://github.com/aurotrone/aurotrone/pull/99816";
+export const PULL_HREF = "https://github.com/max/Max/pull/99816";
 export const PULL_COMMENT_HREF = `${PULL_HREF}#issuecomment-123`;
 
 export async function expectModifiedNavigation(

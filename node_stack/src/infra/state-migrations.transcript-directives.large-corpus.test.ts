@@ -3,26 +3,26 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareTranscriptPayload } from "../config/sessions/transcript-payload.js";
-import { closeAurotroneAgentDatabases } from "../state/aurotrone-agent-db-lifecycle.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabases } from "../state/max-agent-db-lifecycle.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { closeMaxStateDatabase } from "../state/max-state-db.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { prepareTrajectoryPayload } from "../trajectory/runtime-payload.js";
 import { mergeProcessEnv } from "./process-env.js";
 
 const tempDir = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
-    closeAurotroneAgentDatabases();
-    closeAurotroneStateDatabase();
+    closeMaxAgentDatabases();
+    closeMaxStateDatabase();
     cleanup();
   });
 });
 
 it("completes compressed history under a 256 MiB heap with long nonmatching and candidate scans", () => {
   const stateDir = tempDir.make("transcript-directive-corpus-");
-  const database = openAurotroneAgentDatabase({
+  const database = openMaxAgentDatabase({
     agentId: "main",
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
   });
   const rowsPerSession = 4_096;
   const payloads = ["unchanged", "[[candidate"].map((data) =>
@@ -101,8 +101,8 @@ it("completes compressed history under a 256 MiB heap with long nonmatching and 
     );
   database.db.exec("COMMIT");
   const databasePath = database.path;
-  closeAurotroneAgentDatabases();
-  closeAurotroneStateDatabase();
+  closeMaxAgentDatabases();
+  closeMaxStateDatabase();
   const loaderTempDir = tempDir.make("loader-", stateDir);
   const result = spawnSync(
     resolveTestNodeExecPath(),
@@ -124,7 +124,7 @@ it("completes compressed history under a 256 MiB heap with long nonmatching and 
       env: mergeProcessEnv([
         process.env,
         {
-          AUROTRONE_STATE_DIR: stateDir,
+          MAX_STATE_DIR: stateDir,
           TMPDIR: loaderTempDir,
           TMP: loaderTempDir,
           TEMP: loaderTempDir,

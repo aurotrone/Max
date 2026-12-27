@@ -40,7 +40,7 @@ it.each([true, false])("orders and trims report sections (full=%s)", async (full
   const lines = await buildStatusCommandReportLines(params);
   const output = lines.join("\n");
   expect(lines.filter((line) => line.startsWith("# "))).toEqual([
-    "# Aurotrone status",
+    "# Max status",
     "# Overview",
     ...(full ? ["# Plugin compatibility"] : []),
     "# Security audit",
@@ -51,18 +51,18 @@ it.each([true, false])("orders and trims report sections (full=%s)", async (full
   if (full) {
     expect(output).toContain("# Overview\ntable:Item+Value:1\n\n# Plugin compatibility");
     expect(output).toContain(
-      "# System events\ntable:Event:5\n… +1 more\n\n# Health\ntable:Item+Status+Detail:1\n\n# Usage\nusage line\n\nFAQ: https://docs.aurotrone.ai/help/faq",
+      "# System events\ntable:Event:5\n… +1 more\n\n# Health\ntable:Item+Status+Detail:1\n\n# Usage\nusage line\n\nFAQ: https://docs.max.ai/help/faq",
     );
   } else {
     expect(output).toContain(
-      "# Channels\nNo channels configured\n\n# Sessions\nNo sessions\n\nFAQ: https://docs.aurotrone.ai/help/faq",
+      "# Channels\nNo channels configured\n\n# Sessions\nNo sessions\n\nFAQ: https://docs.max.ai/help/faq",
     );
   }
   expect(output).not.toContain(" \n\t");
   expect(output).toContain(
-    "FAQ: https://docs.aurotrone.ai/help/faq\nTroubleshooting: https://docs.aurotrone.ai/help/troubleshooting\nSupport: https://community.aurotrone.ai/",
+    "FAQ: https://docs.max.ai/help/faq\nTroubleshooting: https://docs.max.ai/help/troubleshooting\nSupport: https://community.max.ai/",
   );
-  expect(lines.at(-1)).toBe("  Need to test channels? aurotrone status --deep");
+  expect(lines.at(-1)).toBe("  Need to test channels? max status --deep");
 });
 
 it("uses legacy token totals and hides empty cache usage in the verbose session table", async () => {

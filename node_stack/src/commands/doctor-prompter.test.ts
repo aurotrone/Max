@@ -79,7 +79,7 @@ it.each([
   "applies non-interactive repair policy (force=%s, update=%s)",
   async (force, update, runtimeRepair, aggressive) => {
     if (update) {
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
     }
     const prompter = makePrompter({ repair: true, nonInteractive: true, force }, false);
     expect([
@@ -110,7 +110,7 @@ it("requires an explicit interactive choice for an ambiguous repair under --fix"
   for (const options of [{ yes: true }, { repair: true, nonInteractive: true }]) {
     await expect(choose(options)).resolves.toBeUndefined();
   }
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
   await expect(choose({ repair: true })).resolves.toBeUndefined();
 });
 
@@ -123,7 +123,7 @@ it("collects a typed identity only from an interactive repair", async () => {
   await expect(
     makePrompter({ repair: true }, false).requestRepairText("Server ID"),
   ).resolves.toBeUndefined();
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
   await expect(
     makePrompter({ repair: true }).requestRepairText("Server ID"),
   ).resolves.toBeUndefined();

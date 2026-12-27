@@ -10,9 +10,9 @@ import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.js";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { enterControlUiSession } from "../test-helpers/control-ui-session-entry.ts";
@@ -38,7 +38,7 @@ const before = [
 const after = before.map((line) =>
   line.replace('"before"', '"after"').replace("label + count", "label + count * 2"),
 );
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 let workspace: string;
 let longBefore: string[], longAfter: string[];
@@ -95,10 +95,10 @@ const suite = createControlUiE2eSuite({
         },
         () => provider.claim.release(),
       );
-    const owner = await createAurotroneTestInstance({
+    const owner = await createMaxTestInstance({
       name: profile,
       entrypoint: ["scripts/run-node.mjs", "--profile", profile],
-      env: { AUROTRONE_PROFILE: profile },
+      env: { MAX_PROFILE: profile },
     }).catch(async (error: unknown) => {
       await releaseProvider();
       throw error;
@@ -198,11 +198,11 @@ suite.define(() => {
       async ({ page }) => {
         await page.addInitScript(() => {
           localStorage.setItem(
-            "aurotrone:control-ui:community-invite:v3",
+            "max:control-ui:community-invite:v3",
             JSON.stringify({ dismissedAtMs: 1770000000000 }),
           );
           localStorage.setItem(
-            "aurotrone.control.sessionDiff.v1",
+            "max.control.sessionDiff.v1",
             JSON.stringify({ split: true, wrap: false }),
           );
         });

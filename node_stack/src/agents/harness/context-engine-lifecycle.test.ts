@@ -1,4 +1,4 @@
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import type { AgentMessage } from "max/plugin-sdk/agent-core";
 import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
 import { mainSessionTarget } from "../../../test/helpers/main-session-target.js";
 import { buildMemorySystemPromptAddition } from "../../context-engine/delegate.js";
@@ -19,7 +19,7 @@ import {
 } from "../../plugins/memory-state.test-fixtures.js";
 import { limitHistoryTurns } from "../embedded-agent-runner/history.js";
 import * as pressure from "../embedded-agent-runner/run/preemptive-compaction.js";
-import { AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE } from "../internal-runtime-context.js";
+import { MAX_RUNTIME_CONTEXT_CUSTOM_TYPE } from "../internal-runtime-context.js";
 import {
   assembleHarnessContextEngine,
   bootstrapHarnessContextEngine,
@@ -47,7 +47,7 @@ function registerTestContextEngine(
 function runtimeContextMessage(content: string, timestamp: number): AgentMessage {
   return {
     role: "custom",
-    customType: AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
+    customType: MAX_RUNTIME_CONTEXT_CUSTOM_TYPE,
     content,
     display: false,
     timestamp,
@@ -460,7 +460,7 @@ describe("harness context engine lifecycle", () => {
       runtimeSettings?: ContextEngineRuntimeSettings;
       sessionTarget?: ContextEngineRuntimeContext["sessionTarget"];
     }> = [];
-    const sessionTarget = mainSessionTarget(sessionId, sessionKey, "/tmp/state/aurotrone.sqlite");
+    const sessionTarget = mainSessionTarget(sessionId, sessionKey, "/tmp/state/max.sqlite");
     const bootstrapRuntimeContext = {
       transcriptStorage: { kind: "sqlite" as const },
       sessionTarget,

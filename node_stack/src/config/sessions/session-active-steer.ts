@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { captureSessionTarget } from "../../sessions/session-controller.lifecycle.js";
 import { captureReplyMessageInjectionTarget } from "../../sessions/session-controller.message-injection.js";
 import { getSessionControllerOperation } from "../../sessions/session-controller.state.js";
@@ -66,7 +66,7 @@ export function compareSessionActiveSteerInput(input: {
   requestIdentity?: string;
   message: string;
 }): boolean | "unverifiable" | undefined {
-  const stored = asOptionalRecord(input.submitted["__aurotrone"]?.activeSteer);
+  const stored = asOptionalRecord(input.submitted["__max"]?.activeSteer);
   if (!input.intent) {
     return stored ? true : undefined;
   }
@@ -85,7 +85,7 @@ export function compareSessionActiveSteerInput(input: {
   ) {
     return true;
   }
-  const identity = input.submitted["__aurotrone"]?.chatRequestIdentity;
+  const identity = input.submitted["__max"]?.chatRequestIdentity;
   if (typeof identity === "string") {
     return identity !== input.requestIdentity;
   }

@@ -31,7 +31,7 @@ async function prepareState(directory, config) {
   const isolated = structuredClone(config);
   isolated.gateway.port = port;
   isolated.logging = { file: path.join(directory, "gateway.log") };
-  const configPath = path.join(directory, "aurotrone.json");
+  const configPath = path.join(directory, "max.json");
   fs.writeFileSync(configPath, `${JSON.stringify(isolated, null, 2)}\n`);
   return {
     configPath,
@@ -40,8 +40,8 @@ async function prepareState(directory, config) {
       TMPDIR: process.env.TMPDIR,
       LANG: "en_US.UTF-8",
       HOME: path.join(directory, "home"),
-      AUROTRONE_STATE_DIR: directory,
-      AUROTRONE_CONFIG_PATH: configPath,
+      MAX_STATE_DIR: directory,
+      MAX_CONFIG_PATH: configPath,
       NO_COLOR: "1",
       CI: "true",
     },
@@ -49,11 +49,11 @@ async function prepareState(directory, config) {
 }
 
 function run(state, directory, name, args, expected = 0) {
-  console.log(`${name}: pnpm aurotrone ${args.join(" ")}`);
+  console.log(`${name}: pnpm max ${args.join(" ")}`);
   const fd = fs.openSync(path.join(directory, `${name}.log`), "w");
   let result;
   try {
-    result = spawnSync("pnpm", ["aurotrone", ...args], {
+    result = spawnSync("pnpm", ["max", ...args], {
       cwd: root,
       env: state.env,
       stdio: ["ignore", fd, fd],
@@ -72,7 +72,7 @@ function run(state, directory, name, args, expected = 0) {
 async function startup(directory, config, requireReady = true) {
   const state = await prepareState(directory, config);
   const output = fs.createWriteStream(path.join(directory, "startup.log"));
-  const child = spawn("pnpm", ["aurotrone", "gateway", "run"], {
+  const child = spawn("pnpm", ["max", "gateway", "run"], {
     cwd: root,
     env: state.env,
     detached: true,

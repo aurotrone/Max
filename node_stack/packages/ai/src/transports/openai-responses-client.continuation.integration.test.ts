@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
-import type { Context, Model, SimpleStreamOptions, StreamOptions, Tool } from "@aurotrone/llm-core";
-import { normalizeModelCatalog } from "@aurotrone/model-catalog-core/model-catalog-normalize";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { Context, Model, SimpleStreamOptions, StreamOptions, Tool } from "@max/llm-core";
+import { normalizeModelCatalog } from "@max/model-catalog-core/model-catalog-normalize";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, describe, expect, it, onTestFinished } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../../test/helpers/promise.js";
 import { makeTextToolResult } from "../../../../test/helpers/text-tool-result.js";
@@ -93,13 +93,13 @@ it("continues a session fork from its source's last response without taking the 
   const writerOptions = {
     ...options,
     sessionId,
-    headers: { "x-aurotrone-session-id": sessionId },
+    headers: { "x-max-session-id": sessionId },
     [PROVIDER_STATE_SCOPE]: claimConversationProviderState(sessionId),
   };
   const forkOptions = {
     ...options,
     sessionId: "fork-run",
-    headers: { "x-aurotrone-session-id": "fork-run" },
+    headers: { "x-max-session-id": "fork-run" },
     maxTokens: 64,
     [PROVIDER_STATE_SOURCE]: sessionId,
   };
@@ -207,7 +207,7 @@ it.each([true, false])(
             const request = {
               ...(payload as Record<string, unknown>),
               store,
-              metadata: { aurotrone_turn_id: `turn-${turn}` },
+              metadata: { max_turn_id: `turn-${turn}` },
             };
             prepared.push(structuredClone(request));
             return request;
@@ -275,7 +275,7 @@ it.each([true, false])(
 it("preserves reasoning controls in concurrent same-session SSE requests", async () => {
   const manifest: unknown = JSON.parse(
     readFileSync(
-      new URL("../../../../extensions/openai/aurotrone.plugin.json", import.meta.url),
+      new URL("../../../../extensions/openai/max.plugin.json", import.meta.url),
       "utf8",
     ),
   );

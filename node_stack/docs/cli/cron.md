@@ -1,17 +1,17 @@
 ---
-summary: "CLI reference for `aurotrone automations` (schedule and run background jobs)"
+summary: "CLI reference for `max automations` (schedule and run background jobs)"
 read_when:
   - You want scheduled jobs and wakeups
   - You are debugging automation execution and logs
 title: "Automations (cron)"
 ---
 
-# `aurotrone automations`
+# `max automations`
 
-Manage automation jobs for the Gateway scheduler. The command registers as `aurotrone cron` with `aurotrone automations` as an alias. Every subcommand below works with either spelling.
+Manage automation jobs for the Gateway scheduler. The command registers as `max cron` with `max automations` as an alias. Every subcommand below works with either spelling.
 
 <Tip>
-Run `aurotrone automations --help` for the full command surface. See [Automations](/automation/cron-jobs) for the conceptual guide.
+Run `max automations --help` for the full command surface. See [Automations](/automation/cron-jobs) for the conceptual guide.
 </Tip>
 
 <Note>
@@ -38,10 +38,10 @@ File inputs for `--script`, `--trigger-script`, and `scratch --file` must be reg
 
 ## Create jobs quickly
 
-`aurotrone automations create` is an alias for `aurotrone automations add`. For new jobs, put the schedule first and the prompt second:
+`max automations create` is an alias for `max automations add`. For new jobs, put the schedule first and the prompt second:
 
 ```bash
-aurotrone automations create "0 7 * * *" \
+max automations create "0 7 * * *" \
   "Summarize overnight updates." \
   --name "Morning brief" \
   --agent ops
@@ -56,16 +56,16 @@ create and the stored value on edit. System-event jobs reject
 Use `--webhook <url>` when the job should POST the finished payload instead of delivering to a chat target:
 
 ```bash
-aurotrone automations create "0 18 * * 1-5" \
+max automations create "0 18 * * 1-5" \
   "Summarize today's deploys as JSON." \
   --name "Deploy digest" \
-  --webhook "https://example.invalid/aurotrone/cron"
+  --webhook "https://example.invalid/max/cron"
 ```
 
-Use `--command` for script-based shell-style jobs that run inside the Aurotrone scheduler without starting an isolated agent/model run:
+Use `--command` for script-based shell-style jobs that run inside the Max scheduler without starting an isolated agent/model run:
 
 ```bash
-aurotrone automations create "*/15 * * * *" \
+max automations create "*/15 * * * *" \
   --name "Queue depth check" \
   --command "scripts/check-queue.sh" \
   --command-cwd "/srv/app" \
@@ -74,7 +74,7 @@ aurotrone automations create "*/15 * * * *" \
   --to "-1001234567890"
 ```
 
-`--command <shell>` stores the Gateway host's shell: `argv: ["sh", "-lc", <shell>]` on macOS and Linux, or `argv: ["cmd.exe", "/d", "/s", "/c", <shell>]` on Windows, where the command uses `cmd.exe` syntax such as `%VAR%`. If the Gateway cannot report its platform, the command fails and asks for `--command-argv`. A Windows job that fails with `spawn sh ENOENT` has a stored `sh -lc` argv; rerun `aurotrone cron edit <job-id> --command <shell>` to store the Windows shell. Use `--command-argv '["node","scripts/report.mjs"]'` for exact argv execution. Command jobs capture stdout/stderr, record normal run history, and route output through the same `announce`, `webhook`, or `none` delivery modes as isolated jobs. A command that prints only `NO_REPLY` is suppressed.
+`--command <shell>` stores the Gateway host's shell: `argv: ["sh", "-lc", <shell>]` on macOS and Linux, or `argv: ["cmd.exe", "/d", "/s", "/c", <shell>]` on Windows, where the command uses `cmd.exe` syntax such as `%VAR%`. If the Gateway cannot report its platform, the command fails and asks for `--command-argv`. A Windows job that fails with `spawn sh ENOENT` has a stored `sh -lc` argv; rerun `max cron edit <job-id> --command <shell>` to store the Windows shell. Use `--command-argv '["node","scripts/report.mjs"]'` for exact argv execution. Command jobs capture stdout/stderr, record normal run history, and route output through the same `announce`, `webhook`, or `none` delivery modes as isolated jobs. A command that prints only `NO_REPLY` is suppressed.
 
 `automations add|edit --display-name <name>` labels list and detail views.
 For on-exit and Gateway-hosted stream prompts, a non-admin owner's `--name` changes only this label.
@@ -171,13 +171,13 @@ An isolated job created from a conversation with `announce` and no external rout
 
 ### Binding older jobs to their conversation
 
-Older jobs may name their conversation only by session key. They run with that conversation's current memory, and keep running without it if the conversation is removed or archived. Binding is not needed for memory. To bind one so later runs use the conversation's resources as a linked child run, ask the agent in that conversation to bind it (the automations tool's `bind` action) from an owner turn: a Control UI administrator or the configured channel owner. Bind refuses jobs recorded to another conversation, jobs already bound, and turns without owner authority. `aurotrone automations bind` from a shell has no conversation and is refused. A bind from an authenticated Control UI turn also stores that turn's operator source, so each occurrence rechecks the device and access grant.
+Older jobs may name their conversation only by session key. They run with that conversation's current memory, and keep running without it if the conversation is removed or archived. Binding is not needed for memory. To bind one so later runs use the conversation's resources as a linked child run, ask the agent in that conversation to bind it (the automations tool's `bind` action) from an owner turn: a Control UI administrator or the configured channel owner. Bind refuses jobs recorded to another conversation, jobs already bound, and turns without owner authority. `max automations bind` from a shell has no conversation and is refused. A bind from an authenticated Control UI turn also stores that turn's operator source, so each occurrence rechecks the device and access grant.
 
-Removing an automation with an active run requests cancellation of that run; the JSON response includes `activeRunCancellationRequested: true`. An admitted automation can remove its own job without cancelling its active run; if the caller cannot be confirmed as that exact run, self-removal fails without changes. Isolated session cleanup can report `sessionCleanup: "pending"` until the run stops. Run history is kept. If session cleanup fails, find the session with `aurotrone sessions list --json` and retry with `aurotrone sessions delete <key> --yes`.
+Removing an automation with an active run requests cancellation of that run; the JSON response includes `activeRunCancellationRequested: true`. An admitted automation can remove its own job without cancelling its active run; if the caller cannot be confirmed as that exact run, self-removal fails without changes. Isolated session cleanup can report `sessionCleanup: "pending"` until the run stops. Run history is kept. If session cleanup fails, find the session with `max sessions list --json` and retry with `max sessions delete <key> --yes`.
 
 ## Delivery
 
-`aurotrone automations add`, `aurotrone automations list`, and `aurotrone automations show <job-id>` preview the resolved delivery route. For `channel: "last"`, the preview shows a conversation commit, the resolved channel route, or why delivery will be blocked.
+`max automations add`, `max automations list`, and `max automations show <job-id>` preview the resolved delivery route. For `channel: "last"`, the preview shows a conversation commit, the resolved channel route, or why delivery will be blocked.
 
 Provider-prefixed targets can disambiguate unresolved announce channels. For example, `to: "telegram:123"` selects Telegram when `delivery.channel` is omitted or `last`. Only prefixes advertised by the loaded plugin are provider selectors. If `delivery.channel` is explicit, the prefix must match that channel. `channel: "whatsapp"` with `to: "telegram:123"` is rejected. Service prefixes such as `imessage:` and `sms:` remain channel-owned target syntax.
 
@@ -231,7 +231,7 @@ An explicitly selected failure topic requests a direct alert. After a move, the 
 Failure notifications resolve in this order:
 
 1. Route fields in the job's `failureAlert` object.
-2. `delivery.failureDestination` on the job, layered over the global destination fields on `cron.failureAlert` (`mode`, `channel`, `to`, `accountId`). `aurotrone doctor --fix` merges a legacy `cron.failureDestination` block into them.
+2. `delivery.failureDestination` on the job, layered over the global destination fields on `cron.failureAlert` (`mode`, `channel`, `to`, `accountId`). `max doctor --fix` merges a legacy `cron.failureDestination` block into them.
 3. The job's primary announce target (when neither of the above resolves to a concrete destination).
 
 Jobs with one of those routes send a failure notice from the first failure, with a 1-hour cooldown; the same unresolved failure repeats at most daily. Owned jobs send it to their owner conversation's agent, which fixes the problem or tells you. A per-job or global `failureAlert` object turns on and tunes the policy even without a route. `failureAlert: false` disables execution and required-delivery failure alerts for the job. Global `enabled: false` disables inheritance unless the job has its own `failureAlert`. `delivery.bestEffort: true` suppresses inherited/default execution alerts, but not an explicit per-job policy. Terminal one-shot failures bypass `after`. Operator cancellations and runs ended by a Gateway restart stay quiet. For failures that stop an automation, see [Disabled automations](/automation/cron-jobs/delivery#retired-models-and-disabled-jobs).
@@ -272,21 +272,21 @@ Recurring jobs use exponential retry backoff after consecutive errors: 30s, 1m, 
 
 For provider network failures, request timeouts, overloads, rate limits, and server errors (not the job's own execution timeout), the scheduler first re-runs the job after 30s, 1m, and 5m (or at the next scheduled run when sooner), and alerts only if those also fail.
 
-Skipped runs are tracked separately from execution errors. They do not affect retry backoff, but `aurotrone automations edit <job-id> --failure-alert-include-skipped` can opt failure alerts into repeated skipped-run notifications.
+Skipped runs are tracked separately from execution errors. They do not affect retry backoff, but `max automations edit <job-id> --failure-alert-include-skipped` can opt failure alerts into repeated skipped-run notifications.
 
-A local configured model provider has a base URL on loopback, on a private network, or on `.local`. For isolated jobs that target such a provider with `api: "ollama"` or `api: "openai-completions"`, the scheduler first checks that the endpoint accepts connections. If it does not, the run is recorded as `skipped` and retried on a later schedule; the result is reused for 5 minutes. After starting the server, use **Run Now** (`aurotrone automations run <job-id>`) to check a previously unreachable endpoint again immediately.
+A local configured model provider has a base URL on loopback, on a private network, or on `.local`. For isolated jobs that target such a provider with `api: "ollama"` or `api: "openai-completions"`, the scheduler first checks that the endpoint accepts connections. If it does not, the run is recorded as `skipped` and retried on a later schedule; the result is reused for 5 minutes. After starting the server, use **Run Now** (`max automations run <job-id>`) to check a previously unreachable endpoint again immediately.
 
-Automation jobs and run history live in the SQLite state database. Edit schedules with `aurotrone automations add|edit|remove`. If legacy `jobs.json`, `<name>-state.json`, or `runs/*.jsonl` files remain, install Aurotrone `2026.9.7` and run `aurotrone doctor --fix` before upgrading to the latest version. Supported `jobs-quarantine.json` sidecars are still imported and archived with a `.migrated` suffix.
+Automation jobs and run history live in the SQLite state database. Edit schedules with `max automations add|edit|remove`. If legacy `jobs.json`, `<name>-state.json`, or `runs/*.jsonl` files remain, install Max `2026.9.7` and run `max doctor --fix` before upgrading to the latest version. Supported `jobs-quarantine.json` sidecars are still imported and archived with a `.migrated` suffix.
 
 ### Manual runs
 
-Manually running a disabled job does not enable its schedule or create automatic retries. Use `aurotrone automations enable <job-id>` to resume scheduled runs.
+Manually running a disabled job does not enable its schedule or create automatic retries. Use `max automations enable <job-id>` to resume scheduled runs.
 
-`aurotrone automations run <job-id>` force-runs by default and returns once the Gateway queues the run, with `{ ok: true, enqueued: true, runId }`; the job may still be waiting for a slot. Use the returned `runId` to inspect the result:
+`max automations run <job-id>` force-runs by default and returns once the Gateway queues the run, with `{ ok: true, enqueued: true, runId }`; the job may still be waiting for a slot. Use the returned `runId` to inspect the result:
 
 ```bash
-aurotrone automations run <job-id>
-aurotrone automations runs <job-id> --run-id <run-id>
+max automations run <job-id>
+max automations runs <job-id> --run-id <run-id>
 ```
 
 A forced run skips the job's `trigger.script` condition gate and executes the payload directly. An `agentTurn` payload therefore wakes the model even if the gate would return `fire: false`. The `automations` tool also skips the gate when called with `action: "run", runMode: "force"`; its default `runMode` is `"due"`.
@@ -294,7 +294,7 @@ A forced run skips the job's `trigger.script` condition gate and executes the pa
 Add `--wait` when a script should block until that exact queued run records a terminal status:
 
 ```bash
-aurotrone automations run <job-id> --wait --wait-timeout 10m --poll-interval 2s
+max automations run <job-id> --wait --wait-timeout 10m --poll-interval 2s
 ```
 
 With `--wait`, the CLI calls `cron.run`, then polls `cron.runs` for the returned `runId`. JSON reports payload execution as `status` and whole-run completion as `completionStatus`. The command exits `0` only for `completionStatus: "succeeded"`. `failed`, `unknown`, execution errors or skips, a missing `runId`, and timeout expiry exit non-zero (default `10m`, polled every `2s` by default). `--poll-interval` must be greater than zero. Completed JSON output is flushed before exit, so it can be piped to a JSON reader.
@@ -323,7 +323,7 @@ The automation `--model` is a **job primary**, not a chat-session `/model` overr
 
 When every local provider is unreachable, `automations runs` and `automations show` show the skipped status and reason; start the provider or correct its endpoint. Repeated preflight skips alert through the failure-alert route without `failureAlert.includeSkipped`; explicit alert opt-outs still apply. Recurring jobs stay enabled and resume once the endpoint is reachable.
 
-`aurotrone doctor` reports jobs that already have `payload.model` set, including provider namespace counts and mismatches against `agents.defaults.model`. Use that check when auth, provider, or billing behavior looks different between live chat and scheduled jobs.
+`max doctor` reports jobs that already have `payload.model` set, including provider namespace counts and mismatches against `agents.defaults.model`. Use that check when auth, provider, or billing behavior looks different between live chat and scheduled jobs.
 
 ### Isolated automation model precedence
 
@@ -367,7 +367,7 @@ Isolated runs count a run as denied only from structured denial metadata (exec-t
 
 ## Migrating older jobs
 
-Run `aurotrone doctor --fix` to convert supported July 2026 and later heartbeat
+Run `max doctor --fix` to convert supported July 2026 and later heartbeat
 configuration and monitor jobs to ordinary editable agent-turn automations.
 After migration, edit or disable the job itself; config reloads, restarts, and later
 Doctor runs do not overwrite edits or recreate deleted jobs. Legacy `system heartbeat` controls apply only to converted/default jobs. See [Heartbeat migration](/gateway/heartbeat).
@@ -380,7 +380,7 @@ inherited from the caller, both modes queue the event immediately. See
 [system event timing](/cli/system#system-event).
 
 <Note>
-If you have automation jobs from before the current delivery and store format, run `aurotrone doctor --fix`. Doctor normalizes legacy job fields (`jobId`, `schedule.cron`, top-level delivery fields including `threadId`, and payload `provider` aliases) and migrates `notify: true` jobs using the legacy `cron.webhook` config key to explicit webhook delivery, then removes that key.
+If you have automation jobs from before the current delivery and store format, run `max doctor --fix`. Doctor normalizes legacy job fields (`jobId`, `schedule.cron`, top-level delivery fields including `threadId`, and payload `provider` aliases) and migrates `notify: true` jobs using the legacy `cron.webhook` config key to explicit webhook delivery, then removes that key.
 </Note>
 
 ## Common edits
@@ -388,37 +388,37 @@ If you have automation jobs from before the current delivery and store format, r
 Update delivery settings without changing the message:
 
 ```bash
-aurotrone automations edit <job-id> --announce --channel telegram --to "123456789"
+max automations edit <job-id> --announce --channel telegram --to "123456789"
 ```
 
 Disable delivery for an isolated job:
 
 ```bash
-aurotrone automations edit <job-id> --no-deliver
+max automations edit <job-id> --no-deliver
 ```
 
 Enable lightweight bootstrap context for an isolated job:
 
 ```bash
-aurotrone automations edit <job-id> --light-context
+max automations edit <job-id> --light-context
 ```
 
 Announce to a specific channel:
 
 ```bash
-aurotrone automations edit <job-id> --announce --channel slack --to "channel:C1234567890"
+max automations edit <job-id> --announce --channel slack --to "channel:C1234567890"
 ```
 
 Announce to a Telegram forum topic:
 
 ```bash
-aurotrone automations edit <job-id> --announce --channel telegram --to "-1001234567890" --thread-id 42
+max automations edit <job-id> --announce --channel telegram --to "-1001234567890" --thread-id 42
 ```
 
 Create an isolated job with lightweight bootstrap context:
 
 ```bash
-aurotrone automations create "0 7 * * *" \
+max automations create "0 7 * * *" \
   "Summarize overnight updates." \
   --name "Lightweight morning brief" \
   --session isolated \
@@ -431,7 +431,7 @@ aurotrone automations create "0 7 * * *" \
 Create a command job with exact argv, cwd, env, stdin, and output limits:
 
 ```bash
-aurotrone automations create "*/30 * * * *" \
+max automations create "*/30 * * * *" \
   --name "Position export" \
   --command-argv '["node","scripts/export-position.mjs"]' \
   --command-cwd "/srv/app" \
@@ -440,7 +440,7 @@ aurotrone automations create "*/30 * * * *" \
   --timeout-seconds 120 \
   --no-output-timeout-seconds 30 \
   --output-max-bytes 65536 \
-  --webhook "https://example.invalid/aurotrone/cron"
+  --webhook "https://example.invalid/max/cron"
 ```
 
 ## Common admin commands
@@ -448,22 +448,22 @@ aurotrone automations create "*/30 * * * *" \
 Manual run and inspection:
 
 ```bash
-aurotrone automations list
-aurotrone automations list --agent ops
-aurotrone automations list --all --agent ops --query backup --json
-aurotrone automations get <job-id>
-aurotrone automations get <job-id> --json
-aurotrone automations show <job-id>
-aurotrone automations run <job-id>
-aurotrone automations run <job-id> --due
-aurotrone automations run <job-id> --wait --wait-timeout 10m
-aurotrone automations run <job-id> --wait --wait-timeout 10m --poll-interval 2s
-aurotrone automations runs <job-id> --limit 50
-aurotrone automations runs <job-id> --limit 50 --json
-aurotrone automations runs <job-id> --run-id <run-id>
-aurotrone automations runs <job-id> --status error --query timeout
-aurotrone automations runs <job-id> --delivery-status not-delivered
-aurotrone automations runs <job-id> --sort asc --offset 200 --limit 50
+max automations list
+max automations list --agent ops
+max automations list --all --agent ops --query backup --json
+max automations get <job-id>
+max automations get <job-id> --json
+max automations show <job-id>
+max automations run <job-id>
+max automations run <job-id> --due
+max automations run <job-id> --wait --wait-timeout 10m
+max automations run <job-id> --wait --wait-timeout 10m --poll-interval 2s
+max automations runs <job-id> --limit 50
+max automations runs <job-id> --limit 50 --json
+max automations runs <job-id> --run-id <run-id>
+max automations runs <job-id> --status error --query timeout
+max automations runs <job-id> --delivery-status not-delivered
+max automations runs <job-id> --sort asc --offset 200 --limit 50
 ```
 
 `automations runs` is the preferred spelling. `cron runs` and the leaf-local
@@ -476,7 +476,7 @@ searches run summaries and errors, case-insensitively. `--sort asc|desc` selects
 `--offset <n>` advances through the result set using the page metadata returned
 by the previous command.
 
-`aurotrone automations list` shows enabled jobs across agents by default, including jobs whose owner cannot be resolved. Pass `--all` to include disabled jobs, or `--agent <id>` to filter by the effective normalized agent ID. Ownership resolves from the job's declared agent, its agent-scoped session key, then the configured system agent. Unresolved jobs do not match an agent filter. The `cron list` alias has the same behavior.
+`max automations list` shows enabled jobs across agents by default, including jobs whose owner cannot be resolved. Pass `--all` to include disabled jobs, or `--agent <id>` to filter by the effective normalized agent ID. Ownership resolves from the job's declared agent, its agent-scoped session key, then the configured system agent. Unresolved jobs do not match an agent filter. The `cron list` alias has the same behavior.
 
 `--query <text>` searches job IDs, names, descriptions, declared agent IDs, and
 display names, case-insensitively, and combines with `--all`, `--agent`, and
@@ -485,9 +485,9 @@ display names, case-insensitively, and combines with `--all`, `--agent`, and
 
 The human-readable Agent ID column shows the effective owner. JSON list rows preserve the declared `agentId` and include `effectiveAgentId`, which is `null` when ownership is unresolved.
 
-A job with an unresolved owner is skipped with an explanation in `state.lastError`; other jobs continue. To repair it, run `aurotrone doctor --fix`, set `agents.defaults.systemAgent.agentId`, or run `aurotrone cron edit <job-id> --agent <id>`.
+A job with an unresolved owner is skipped with an explanation in `state.lastError`; other jobs continue. To repair it, run `max doctor --fix`, set `agents.defaults.systemAgent.agentId`, or run `max cron edit <job-id> --agent <id>`.
 
-`--json` always requests JSON output. Commands whose product is already a machine-readable result emit JSON results by default: `add`/`create`, `status`, `enable`, `disable`, `rm`/`remove`/`delete`, `run`, `edit`, `get`, and `runs`. They accept `--json` as the explicit machine-output spelling. `aurotrone automations get <job-id>` returns the stored job JSON directly. Use `automations show <job-id>` when you want the human-readable view with delivery-route preview.
+`--json` always requests JSON output. Commands whose product is already a machine-readable result emit JSON results by default: `add`/`create`, `status`, `enable`, `disable`, `rm`/`remove`/`delete`, `run`, `edit`, `get`, and `runs`. They accept `--json` as the explicit machine-output spelling. `max automations get <job-id>` returns the stored job JSON directly. Use `automations show <job-id>` when you want the human-readable view with delivery-route preview.
 
 `list` and `show` use human-readable output by default and switch to JSON with `--json`. `scratch` reads raw scratch content by default. With `--json` it prints the scratch plus revision metadata. Scratch writes return the revision result as JSON by default, and accept `--json` as the explicit machine-output spelling.
 
@@ -502,11 +502,11 @@ When a job is waiting to retry admission, `list` and `show` display `waiting` an
 Private per-job scratch for checklists and other run context:
 
 ```bash
-aurotrone automations scratch <job-id>                  # print current scratch content
-aurotrone automations scratch <job-id> --json           # scratch plus revision metadata
-aurotrone automations scratch <job-id> --set "text"     # replace scratch with exact text
-aurotrone automations scratch <job-id> --file notes.md  # replace scratch from a file (- for stdin)
-aurotrone automations scratch <job-id> --unset          # remove the scratch row
+max automations scratch <job-id>                  # print current scratch content
+max automations scratch <job-id> --json           # scratch plus revision metadata
+max automations scratch <job-id> --set "text"     # replace scratch with exact text
+max automations scratch <job-id> --file notes.md  # replace scratch from a file (- for stdin)
+max automations scratch <job-id> --unset          # remove the scratch row
 ```
 
 Scratch is stored in the shared state database, capped at 256 KiB, and never included in `automations list`/`automations get`/`automations runs` output. Writes fail if scratch changed since the command read it; pass `--expected-revision <n>` to pin a revision. Present scratch becomes bounded model prompt context, so do not store secrets in it. See [Job scratch and quiet results](/automation/cron-jobs/payloads#job-scratch-and-quiet-results) for self-scoped scratch and result actions.
@@ -519,35 +519,35 @@ regardless of scratch content.
 Agent and session retargeting:
 
 ```bash
-aurotrone automations edit <job-id> --agent ops
-aurotrone automations edit <job-id> --clear-agent
-aurotrone automations edit <job-id> --session current
-aurotrone automations edit <job-id> --session "session:daily-brief"
+max automations edit <job-id> --agent ops
+max automations edit <job-id> --clear-agent
+max automations edit <job-id> --session current
+max automations edit <job-id> --session "session:daily-brief"
 ```
 
 Changing the agent on a linked isolated job changes who runs it, not which conversation created it.
 
-`aurotrone automations add` warns when `--agent` is omitted on agent-turn or script jobs. Ownership then resolves from an agent-qualified `--session-key`, then `agents.defaults.systemAgent.agentId` (or the sole agent); it is not pinned to `main`. If no owner resolves, creation fails.
+`max automations add` warns when `--agent` is omitted on agent-turn or script jobs. Ownership then resolves from an agent-qualified `--session-key`, then `agents.defaults.systemAgent.agentId` (or the sole agent); it is not pinned to `main`. If no owner resolves, creation fails.
 
 Delivery tweaks:
 
 ```bash
-aurotrone automations edit <job-id> --announce --channel slack --to "channel:C1234567890"
-aurotrone automations edit <job-id> --webhook "https://example.invalid/aurotrone/cron"
-aurotrone automations edit <job-id> --best-effort-deliver
-aurotrone automations edit <job-id> --no-best-effort-deliver
-aurotrone automations edit <job-id> --no-deliver
+max automations edit <job-id> --announce --channel slack --to "channel:C1234567890"
+max automations edit <job-id> --webhook "https://example.invalid/max/cron"
+max automations edit <job-id> --best-effort-deliver
+max automations edit <job-id> --no-best-effort-deliver
+max automations edit <job-id> --no-deliver
 ```
 
 ### History across automations
 
-Use `aurotrone automations runs --all` to query the existing Gateway history across
+Use `max automations runs --all` to query the existing Gateway history across
 visible automations without looking up each job ID. Filters and pagination apply
 to the combined history:
 
 ```bash
-aurotrone automations runs --all --status error --limit 20
-aurotrone automations runs --all --sort asc --offset 20 --limit 20
+max automations runs --all --status error --limit 20
+max automations runs --all --sort asc --offset 20 --limit 20
 ```
 
 Do not combine `--all` with a positional job ID or `--id`.

@@ -4,12 +4,12 @@ import fs from "node:fs/promises";
 import { createServer as createHttpServer } from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import { STREAM_ERROR_FALLBACK_TEXT } from "@aurotrone/ai/internal/shared";
-import { isCloudModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { Api, Model } from "aurotrone/plugin-sdk/llm";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
+import { STREAM_ERROR_FALLBACK_TEXT } from "@max/ai/internal/shared";
+import { isCloudModelRef } from "@max/model-catalog-core/model-catalog-refs";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { Api, Model } from "max/plugin-sdk/llm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   listenLoopback,
@@ -54,7 +54,7 @@ import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { getApiKeyForModelCore, type ResolvedProviderAuth } from "../agents/model-auth.js";
 import { normalizeProviderId } from "../agents/model-selection.js";
 import { resolveBuiltInModelSuppressionFromManifest } from "../agents/model-suppression.js";
-import { ensureAurotroneModelsJson } from "../agents/models-config.js";
+import { ensureMaxModelsJson } from "../agents/models-config.js";
 import { resolveProviderIdForAuth } from "../agents/provider-auth-aliases.js";
 import {
   appendLiveModelCandidates,
@@ -85,8 +85,8 @@ import {
   getOwnedSessionTranscriptWriterFence,
   withOwnedSessionTranscriptWrites,
 } from "../config/sessions/transcript-write-context.js";
-import type { ModelsConfig, ModelProviderConfig, AurotroneConfig } from "../config/types.js";
-import { AurotroneSchema } from "../config/zod-schema.js";
+import type { ModelsConfig, ModelProviderConfig, MaxConfig } from "../config/types.js";
+import { MaxSchema } from "../config/zod-schema.js";
 import {
   captureAgentRunLifecycleGeneration,
   withAgentRunLifecycleGeneration,
@@ -176,15 +176,15 @@ import type { GatewayServer } from "./server-public.js";
 import { loadSessionEntryAsync } from "./session-entry-load.test-support.js";
 import { readSessionMessagesAsync } from "./session-transcript-readers.js";
 
-const ZAI_FALLBACK = isTruthyEnvValue(process.env.AUROTRONE_LIVE_GATEWAY_ZAI_FALLBACK);
+const ZAI_FALLBACK = isTruthyEnvValue(process.env.MAX_LIVE_GATEWAY_ZAI_FALLBACK);
 const REQUIRE_PROFILE_KEYS = isLiveProfileKeyModeEnabled();
-const PROVIDERS = parseFilter(process.env.AUROTRONE_LIVE_GATEWAY_PROVIDERS);
-const GATEWAY_LIVE_SMOKE = isTruthyEnvValue(process.env.AUROTRONE_LIVE_GATEWAY_SMOKE);
+const PROVIDERS = parseFilter(process.env.MAX_LIVE_GATEWAY_PROVIDERS);
+const GATEWAY_LIVE_SMOKE = isTruthyEnvValue(process.env.MAX_LIVE_GATEWAY_SMOKE);
 const GATEWAY_LIVE_OPENAI_API_DEFAULT = isTruthyEnvValue(
-  process.env.AUROTRONE_LIVE_GATEWAY_OPENAI_API_DEFAULT,
+  process.env.MAX_LIVE_GATEWAY_OPENAI_API_DEFAULT,
 );
 const THINKING_LEVEL = resolveGatewayLiveThinkingLevel({
-  raw: process.env.AUROTRONE_LIVE_GATEWAY_THINKING,
+  raw: process.env.MAX_LIVE_GATEWAY_THINKING,
   smoke: GATEWAY_LIVE_SMOKE,
 });
 const ENABLE_EXTRA_TOOL_PROBES = !GATEWAY_LIVE_SMOKE;
@@ -196,7 +196,7 @@ const GATEWAY_LIVE_UNBOUNDED_TIMEOUT_MS = 60 * 60 * 1000;
 const GATEWAY_LIVE_MAX_TIMEOUT_MS = 2 * 60 * 60 * 1000;
 const GATEWAY_LIVE_PROBE_TIMEOUT_MS = Math.max(
   30_000,
-  toInt(process.env.AUROTRONE_LIVE_GATEWAY_STEP_TIMEOUT_MS, 90_000),
+  toInt(process.env.MAX_LIVE_GATEWAY_STEP_TIMEOUT_MS, 90_000),
 );
 const GATEWAY_LIVE_SETUP_TIMEOUT_MS = resolveGatewayLiveSetupTimeoutMs();
 const GATEWAY_LIVE_MODEL_TIMEOUT_MS = resolveGatewayLiveModelTimeoutMs();
@@ -206,7 +206,7 @@ const GATEWAY_LIVE_AGENT_RUN_TIMEOUT_MS = resolveGatewayLiveAgentRunTimeoutMs();
 const GATEWAY_LIVE_AGENT_WAIT_TIMEOUT_MS = resolveGatewayLiveAgentWaitTimeoutMs();
 const GATEWAY_LIVE_HEARTBEAT_MS = Math.max(
   1_000,
-  toInt(process.env.AUROTRONE_LIVE_GATEWAY_HEARTBEAT_MS, 30_000),
+  toInt(process.env.MAX_LIVE_GATEWAY_HEARTBEAT_MS, 30_000),
 );
 const GATEWAY_LIVE_STRIP_SCAFFOLDING_MODEL_KEYS = new Set([
   "google/gemini-3-flash-preview",
@@ -217,10 +217,10 @@ const GATEWAY_LIVE_STRIP_SCAFFOLDING_MODEL_KEYS = new Set([
 ]);
 const GATEWAY_LIVE_AGENT_ID = "dev";
 const GATEWAY_LIVE_OPERATOR_SCOPES = [READ_SCOPE, WRITE_SCOPE];
-const GATEWAY_LIVE_CONFIG_TEST_WORKSPACE = path.join(os.tmpdir(), "aurotrone-live-config-test");
+const GATEWAY_LIVE_CONFIG_TEST_WORKSPACE = path.join(os.tmpdir(), "max-live-config-test");
 const GATEWAY_LIVE_CONFIG_TEST_AGENT_DIR = path.join(
   os.tmpdir(),
-  "aurotrone-live-config-test-agent",
+  "max-live-config-test-agent",
 );
 const GATEWAY_LIVE_EXEC_READ_NONCE_MISS_SKIP_MODEL_KEYS = new Set([
   "fireworks/accounts/fireworks/models/glm-5",
@@ -235,11 +235,11 @@ const GATEWAY_LIVE_TOOL_NONCE_MISS_SKIP_MODEL_KEYS = new Set([
 const GATEWAY_LIVE_MAX_MODELS = resolveGatewayLiveMaxModels();
 const GATEWAY_LIVE_FALLBACK_POOL_SIZE = 2;
 const GATEWAY_LIVE_SUITE_TIMEOUT_MS = resolveGatewayLiveSuiteTimeoutMs(GATEWAY_LIVE_MAX_MODELS);
-const QUIET_LIVE_LOGS = process.env.AUROTRONE_LIVE_TEST_QUIET !== "0";
+const QUIET_LIVE_LOGS = process.env.MAX_LIVE_TEST_QUIET !== "0";
 
-const localExecHistoryModel = process.env.AUROTRONE_LIVE_EXEC_HISTORY_LOCAL_MODEL?.trim();
+const localExecHistoryModel = process.env.MAX_LIVE_EXEC_HISTORY_LOCAL_MODEL?.trim();
 const describeLive =
-  !localExecHistoryModel && isLiveTestEnabled(["AUROTRONE_LIVE_GATEWAY"]) ? describe : describe.skip;
+  !localExecHistoryModel && isLiveTestEnabled(["MAX_LIVE_GATEWAY"]) ? describe : describe.skip;
 
 function parseFilter(raw?: string): Set<string> | null {
   const trimmed = raw?.trim();
@@ -382,22 +382,22 @@ function toInt(value: string | undefined, fallback: number): number {
 }
 
 function resolveGatewayLiveSetupTimeoutMs(
-  raw = process.env.AUROTRONE_LIVE_GATEWAY_SETUP_TIMEOUT_MS,
+  raw = process.env.MAX_LIVE_GATEWAY_SETUP_TIMEOUT_MS,
 ): number {
   return Math.max(1_000, toInt(raw, 180_000));
 }
 
 function resolveGatewayLiveMaxModels(): number {
-  const gatewayRaw = process.env.AUROTRONE_LIVE_GATEWAY_MAX_MODELS?.trim();
+  const gatewayRaw = process.env.MAX_LIVE_GATEWAY_MAX_MODELS?.trim();
   if (gatewayRaw) {
     return Math.max(0, toInt(gatewayRaw, 0));
   }
-  const rawModels = process.env.AUROTRONE_LIVE_GATEWAY_MODELS?.trim();
+  const rawModels = process.env.MAX_LIVE_GATEWAY_MODELS?.trim();
   const useSmallModels = rawModels === "small";
   const useExplicitModels =
     Boolean(rawModels) && rawModels !== "modern" && rawModels !== "all" && !useSmallModels;
   return resolveHighSignalLiveModelLimit({
-    rawMaxModels: process.env.AUROTRONE_LIVE_MAX_MODELS,
+    rawMaxModels: process.env.MAX_LIVE_MAX_MODELS,
     useExplicitModels,
     defaultLimit: useSmallModels
       ? DEFAULT_SMALL_LIVE_MODEL_LIMIT
@@ -465,8 +465,8 @@ function resolveGatewayLiveSuiteTimeoutMs(maxModels: number): number {
 }
 
 function resolveGatewayLiveModelTimeoutMs(
-  gatewayModelTimeoutRaw = process.env.AUROTRONE_LIVE_GATEWAY_MODEL_TIMEOUT_MS,
-  liveModelTimeoutRaw = process.env.AUROTRONE_LIVE_MODEL_TIMEOUT_MS,
+  gatewayModelTimeoutRaw = process.env.MAX_LIVE_GATEWAY_MODEL_TIMEOUT_MS,
+  liveModelTimeoutRaw = process.env.MAX_LIVE_MODEL_TIMEOUT_MS,
   stepTimeoutMs = GATEWAY_LIVE_PROBE_TIMEOUT_MS,
 ): number {
   const requested = toInt(gatewayModelTimeoutRaw, toInt(liveModelTimeoutRaw, 300_000));
@@ -710,10 +710,10 @@ function enterProductionEnvForLiveRun() {
   const previous = {
     vitest: process.env.VITEST,
     nodeEnv: process.env.NODE_ENV,
-    testFast: process.env.AUROTRONE_TEST_FAST,
+    testFast: process.env.MAX_TEST_FAST,
   };
   delete process.env.VITEST;
-  delete process.env.AUROTRONE_TEST_FAST;
+  delete process.env.MAX_TEST_FAST;
   process.env.NODE_ENV = "production";
   return previous;
 }
@@ -729,9 +729,9 @@ function restoreProductionEnvForLiveRun(previous: {
     process.env.VITEST = previous.vitest;
   }
   if (previous.testFast === undefined) {
-    delete process.env.AUROTRONE_TEST_FAST;
+    delete process.env.MAX_TEST_FAST;
   } else {
-    process.env.AUROTRONE_TEST_FAST = previous.testFast;
+    process.env.MAX_TEST_FAST = previous.testFast;
   }
   if (previous.nodeEnv === undefined) {
     delete process.env.NODE_ENV;
@@ -1172,40 +1172,40 @@ describe("resolveGatewayLiveSuiteTimeoutMs", () => {
 });
 
 describe("resolveGatewayLiveMaxModels", () => {
-  const originalGatewayModels = process.env.AUROTRONE_LIVE_GATEWAY_MODELS;
-  const originalGatewayMax = process.env.AUROTRONE_LIVE_GATEWAY_MAX_MODELS;
-  const originalSharedMax = process.env.AUROTRONE_LIVE_MAX_MODELS;
+  const originalGatewayModels = process.env.MAX_LIVE_GATEWAY_MODELS;
+  const originalGatewayMax = process.env.MAX_LIVE_GATEWAY_MAX_MODELS;
+  const originalSharedMax = process.env.MAX_LIVE_MAX_MODELS;
 
   afterEach(() => {
-    restoreOptionalEnv("AUROTRONE_LIVE_GATEWAY_MODELS", originalGatewayModels);
-    restoreOptionalEnv("AUROTRONE_LIVE_GATEWAY_MAX_MODELS", originalGatewayMax);
-    restoreOptionalEnv("AUROTRONE_LIVE_MAX_MODELS", originalSharedMax);
+    restoreOptionalEnv("MAX_LIVE_GATEWAY_MODELS", originalGatewayModels);
+    restoreOptionalEnv("MAX_LIVE_GATEWAY_MAX_MODELS", originalGatewayMax);
+    restoreOptionalEnv("MAX_LIVE_MAX_MODELS", originalSharedMax);
   });
 
   it("defaults modern gateway sweeps to the curated high-signal cap", () => {
-    delete process.env.AUROTRONE_LIVE_GATEWAY_MODELS;
-    delete process.env.AUROTRONE_LIVE_GATEWAY_MAX_MODELS;
-    delete process.env.AUROTRONE_LIVE_MAX_MODELS;
+    delete process.env.MAX_LIVE_GATEWAY_MODELS;
+    delete process.env.MAX_LIVE_GATEWAY_MAX_MODELS;
+    delete process.env.MAX_LIVE_MAX_MODELS;
 
     expect(resolveGatewayLiveMaxModels()).toBe(DEFAULT_HIGH_SIGNAL_LIVE_MODEL_LIMIT);
   });
 
   it("defaults small gateway sweeps to the curated small-model cap", () => {
-    process.env.AUROTRONE_LIVE_GATEWAY_MODELS = "small";
-    delete process.env.AUROTRONE_LIVE_GATEWAY_MAX_MODELS;
-    delete process.env.AUROTRONE_LIVE_MAX_MODELS;
+    process.env.MAX_LIVE_GATEWAY_MODELS = "small";
+    delete process.env.MAX_LIVE_GATEWAY_MAX_MODELS;
+    delete process.env.MAX_LIVE_MAX_MODELS;
 
     expect(resolveGatewayLiveMaxModels()).toBe(DEFAULT_SMALL_LIVE_MODEL_LIMIT);
   });
 
   it("keeps explicit gateway model lists uncapped unless a cap is provided", () => {
-    process.env.AUROTRONE_LIVE_GATEWAY_MODELS = "openai/gpt-5.5,anthropic/claude-opus-4-6";
-    delete process.env.AUROTRONE_LIVE_GATEWAY_MAX_MODELS;
-    delete process.env.AUROTRONE_LIVE_MAX_MODELS;
+    process.env.MAX_LIVE_GATEWAY_MODELS = "openai/gpt-5.5,anthropic/claude-opus-4-6";
+    delete process.env.MAX_LIVE_GATEWAY_MAX_MODELS;
+    delete process.env.MAX_LIVE_MAX_MODELS;
 
     expect(resolveGatewayLiveMaxModels()).toBe(0);
 
-    process.env.AUROTRONE_LIVE_GATEWAY_MAX_MODELS = "2";
+    process.env.MAX_LIVE_GATEWAY_MAX_MODELS = "2";
     expect(resolveGatewayLiveMaxModels()).toBe(2);
   });
 });
@@ -1280,7 +1280,7 @@ const DEFAULT_BEDROCK_LIVE_REGION = "us-east-1";
 
 function resolveDefaultBedrockLiveBaseUrl(
   params: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     env?: NodeJS.ProcessEnv;
   } = {},
 ): string {
@@ -1294,7 +1294,7 @@ function resolveDefaultBedrockLiveBaseUrl(
   return `https://bedrock-runtime.${region}.amazonaws.com`;
 }
 
-function resolveBedrockDiscoveryRegion(cfg: AurotroneConfig | undefined): string | undefined {
+function resolveBedrockDiscoveryRegion(cfg: MaxConfig | undefined): string | undefined {
   const pluginConfig = cfg?.plugins?.entries?.["amazon-bedrock"]?.config;
   if (!isRecord(pluginConfig)) {
     return undefined;
@@ -1584,7 +1584,7 @@ describe("resolveGatewayLiveModelThinkingLevel", () => {
   });
 
   it.each(["gpt-5.6", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"])(
-    "preserves Aurotrone Ultra for openai/%s",
+    "preserves Max Ultra for openai/%s",
     (id) => {
       expect(
         resolveGatewayLiveModelThinkingLevel({
@@ -1670,7 +1670,7 @@ describe("resolveGatewayLiveModelThinkingLevel", () => {
     };
     expect(resolveGatewayLiveModelThinkingLevel({ model, requestedLevel: "off" })).toBe("low");
 
-    const cfg = AurotroneSchema.parse(
+    const cfg = MaxSchema.parse(
       buildLiveGatewayConfig({
         cfg: {},
         candidates: [model],
@@ -1789,7 +1789,7 @@ describe("buildLiveGatewayConfig", () => {
     });
 
     const serialized = JSON.stringify(cfg);
-    expect(AurotroneSchema.safeParse(JSON.parse(serialized)).success).toBe(false);
+    expect(MaxSchema.safeParse(JSON.parse(serialized)).success).toBe(false);
   });
 
   it("pins the runtime while retaining a non-Ultra fixture default", () => {
@@ -1802,7 +1802,7 @@ describe("buildLiveGatewayConfig", () => {
 
     expect(cfg.agents?.defaults?.thinkingDefault).toBe("medium");
     expect(cfg.agents?.defaults?.models?.["openai/gpt-5.5"]).toEqual({
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
     });
   });
 
@@ -1923,7 +1923,7 @@ describe("buildLiveGatewayConfig", () => {
       deleteTestEnvValue("AWS_PROFILE");
       deleteTestEnvValue("AWS_CONFIG_FILE");
       deleteTestEnvValue("AWS_SHARED_CREDENTIALS_FILE");
-      setTestEnvValue("HOME", path.join(os.tmpdir(), `aurotrone-empty-aws-home-${randomUUID()}`));
+      setTestEnvValue("HOME", path.join(os.tmpdir(), `max-empty-aws-home-${randomUUID()}`));
 
       const cfg = buildLiveGatewayConfig({
         cfg: {},
@@ -2084,7 +2084,7 @@ describe("buildLiveGatewayConfig", () => {
   ] as const) {
     it(name, async () => {
       const previous = captureEnv(GATEWAY_LIVE_AWS_ENV_KEYS);
-      const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-bedrock-aws-home-"));
+      const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "max-bedrock-aws-home-"));
       try {
         const awsDir = path.join(tempHome, ".aws");
         await fs.mkdir(awsDir, { recursive: true });
@@ -2115,7 +2115,7 @@ describe("buildLiveGatewayConfig", () => {
 
   it("prefers AWS credentials profile regions over config profile regions", async () => {
     const previous = captureEnv(GATEWAY_LIVE_AWS_ENV_KEYS);
-    const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-bedrock-aws-home-"));
+    const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "max-bedrock-aws-home-"));
     try {
       const awsDir = path.join(tempHome, ".aws");
       await fs.mkdir(awsDir, { recursive: true });
@@ -2160,22 +2160,22 @@ describe("enterProductionEnvForLiveRun", () => {
     const previous = {
       vitest: process.env.VITEST,
       nodeEnv: process.env.NODE_ENV,
-      testFast: process.env.AUROTRONE_TEST_FAST,
+      testFast: process.env.MAX_TEST_FAST,
     };
     process.env.VITEST = "1";
     process.env.NODE_ENV = "test";
-    process.env.AUROTRONE_TEST_FAST = "1";
+    process.env.MAX_TEST_FAST = "1";
 
     const runtimeEnv = enterProductionEnvForLiveRun();
     try {
       expect(process.env.VITEST).toBeUndefined();
       expect(process.env.NODE_ENV).toBe("production");
-      expect(process.env.AUROTRONE_TEST_FAST).toBeUndefined();
+      expect(process.env.MAX_TEST_FAST).toBeUndefined();
     } finally {
       restoreProductionEnvForLiveRun(runtimeEnv);
       restoreOptionalEnv("VITEST", previous.vitest);
       restoreOptionalEnv("NODE_ENV", previous.nodeEnv);
-      restoreOptionalEnv("AUROTRONE_TEST_FAST", previous.testFast);
+      restoreOptionalEnv("MAX_TEST_FAST", previous.testFast);
     }
   });
 });
@@ -2924,11 +2924,11 @@ describe("buildLiveGatewayAuthProfileStore", () => {
   });
 
   it("copies selected portable discovery credentials without mutating the ambient auth store", async () => {
-    const previousStateDir = process.env.AUROTRONE_STATE_DIR;
+    const previousStateDir = process.env.MAX_STATE_DIR;
     const ambientStateDir = await fs.mkdtemp(
-      path.join(os.tmpdir(), "aurotrone-live-ambient-state-"),
+      path.join(os.tmpdir(), "max-live-ambient-state-"),
     );
-    process.env.AUROTRONE_STATE_DIR = ambientStateDir;
+    process.env.MAX_STATE_DIR = ambientStateDir;
     const ambientAgentDir = resolveDefaultAgentDir({});
     const ambientStore: AuthProfileStore = {
       version: 1,
@@ -2955,7 +2955,7 @@ describe("buildLiveGatewayAuthProfileStore", () => {
     try {
       expect(existsSync(path.join(ambientStateDir, "agents"))).toBe(false);
       await withEnvAsync(
-        { AUROTRONE_LIVE_TEST: "1", AUROTRONE_LIVE_USE_REAL_HOME: undefined },
+        { MAX_LIVE_TEST: "1", MAX_LIVE_USE_REAL_HOME: undefined },
         async () => {
           const testEnv = await installTestEnv({ loadProfileEnv: false });
           try {
@@ -2979,7 +2979,7 @@ describe("buildLiveGatewayAuthProfileStore", () => {
                 store: ensureAuthProfileStore(discoveryAgentDir, { allowKeychainPrompt: false }),
               });
               saveAuthProfileStore(prepared, discoveryAgentDir);
-              await ensureAurotroneModelsJson(
+              await ensureMaxModelsJson(
                 { plugins: { enabled: false }, models: { mode: "replace", providers: {} } },
                 discoveryAgentDir,
                 { providerDiscoveryProviderIds: [] },
@@ -3000,9 +3000,9 @@ describe("buildLiveGatewayAuthProfileStore", () => {
         await cleanupSessionStateForTest({ stateDir: ambientStateDir });
       } finally {
         if (previousStateDir === undefined) {
-          delete process.env.AUROTRONE_STATE_DIR;
+          delete process.env.MAX_STATE_DIR;
         } else {
-          process.env.AUROTRONE_STATE_DIR = previousStateDir;
+          process.env.MAX_STATE_DIR = previousStateDir;
         }
       }
       await fs.rm(ambientStateDir, { recursive: true, force: true });
@@ -3762,7 +3762,7 @@ async function requestGatewayAgentText(params: {
 
 type GatewayModelSuiteParams = {
   label: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   candidates: PreparedGatewayLiveModelCandidate[];
   authProfileStore: AuthProfileStore;
   allowNotFoundSkip: boolean;
@@ -4379,7 +4379,7 @@ const OPENAI_LIVE_DEFAULT_BASE_URL = "https://api.openai.com/v1";
 
 function resolveOpenAIUltraUpstreamBaseUrl(params: {
   candidate: Model;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): string {
   const providerConfig = params.cfg.models?.providers?.openai;
   const configuredModel = providerConfig?.models?.find((model) => model.id === params.candidate.id);
@@ -4501,7 +4501,7 @@ function createStaticLiveModelRegistry(models: Array<Model>): LiveModelRegistry 
 
 async function loadAuthBackedLiveModelRegistry(params: {
   agentDir: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   providerList: string[] | undefined;
 }): Promise<{
   authProfileStore: AuthProfileStore;
@@ -4549,17 +4549,17 @@ async function loadAuthBackedLiveModelRegistry(params: {
 
 describe("loadAuthBackedLiveModelRegistry", () => {
   it("keeps effective configured models in focused live discovery", async () => {
-    const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-registry-"));
+    const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-live-registry-"));
     await withEnvAsync(
       {
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
       },
       async () => {
         clearRuntimeConfigSnapshot();
         try {
           const provider = "configured-live-fixture";
-          const cfg: AurotroneConfig = {
+          const cfg: MaxConfig = {
             plugins: { enabled: false },
             models: {
               providers: {
@@ -4633,7 +4633,7 @@ function mergeLiveProviderConfig(params: {
 
 function buildLiveProviderConfigs(params: {
   candidates: Array<Model>;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): Record<string, ModelProviderConfig> {
   const providers: Record<string, ModelProviderConfig> = {};
   for (const model of params.candidates) {
@@ -4650,7 +4650,7 @@ function buildLiveProviderConfigs(params: {
 
 function buildLiveProviderConfig(params: {
   model: Model;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ModelProviderConfig {
   const { model } = params;
   const provider = normalizeProviderId(model.provider);
@@ -4674,23 +4674,23 @@ function buildLiveProviderConfig(params: {
 }
 
 async function resolveGatewayLiveRequestedModels(): Promise<string | undefined> {
-  const configured = process.env.AUROTRONE_LIVE_GATEWAY_MODELS?.trim();
+  const configured = process.env.MAX_LIVE_GATEWAY_MODELS?.trim();
   if (!GATEWAY_LIVE_OPENAI_API_DEFAULT) {
     return configured;
   }
   if (configured) {
     throw new Error(
-      "AUROTRONE_LIVE_GATEWAY_OPENAI_API_DEFAULT cannot be combined with AUROTRONE_LIVE_GATEWAY_MODELS",
+      "MAX_LIVE_GATEWAY_OPENAI_API_DEFAULT cannot be combined with MAX_LIVE_GATEWAY_MODELS",
     );
   }
   if (!PROVIDERS || PROVIDERS.size !== 1 || !PROVIDERS.has("openai")) {
     throw new Error(
-      "AUROTRONE_LIVE_GATEWAY_OPENAI_API_DEFAULT requires AUROTRONE_LIVE_GATEWAY_PROVIDERS=openai",
+      "MAX_LIVE_GATEWAY_OPENAI_API_DEFAULT requires MAX_LIVE_GATEWAY_PROVIDERS=openai",
     );
   }
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) {
-    throw new Error("AUROTRONE_LIVE_GATEWAY_OPENAI_API_DEFAULT requires OPENAI_API_KEY");
+    throw new Error("MAX_LIVE_GATEWAY_OPENAI_API_DEFAULT requires OPENAI_API_KEY");
   }
   const { detectInferenceBackends } = await import("../commands/onboard-inference.js");
   const probes = await import("../system-agent/probes.js");
@@ -4715,12 +4715,12 @@ async function resolveGatewayLiveRequestedModels(): Promise<string | undefined> 
 }
 
 function buildLiveGatewayConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   candidates: Array<Model>;
   liveAgentDir: string;
   liveAgentWorkspaceDir: string;
   providerOverrides?: Record<string, ModelProviderConfig>;
-}): AurotroneConfig {
+}): MaxConfig {
   const providerOverrides = params.providerOverrides ?? {};
   const lmstudioProvider = params.cfg.models?.providers?.lmstudio;
   const baseProviders = params.cfg.models?.providers ?? {};
@@ -4754,7 +4754,7 @@ function buildLiveGatewayConfig(params: {
       workspace: params.liveAgentWorkspaceDir,
       sandbox: { mode: "off" },
     },
-  } satisfies NonNullable<AurotroneConfig["agents"]>["entries"];
+  } satisfies NonNullable<MaxConfig["agents"]>["entries"];
   const baseModels = params.cfg.models;
   return {
     ...isolateLiveGatewayConfig(params.cfg),
@@ -4769,7 +4769,7 @@ function buildLiveGatewayConfig(params: {
         models: Object.fromEntries(
           params.candidates.map((m) => [
             `${m.provider}/${m.id}`,
-            { agentRuntime: { id: "aurotrone" as const } },
+            { agentRuntime: { id: "max" as const } },
           ]),
         ),
       },
@@ -4782,15 +4782,15 @@ function buildLiveGatewayConfig(params: {
 }
 
 function sanitizeAuthConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   store: AuthProfileStore;
-}): AurotroneConfig["auth"] | undefined {
+}): MaxConfig["auth"] | undefined {
   const auth = params.cfg.auth;
   if (!auth) {
     return auth;
   }
 
-  let profiles: NonNullable<AurotroneConfig["auth"]>["profiles"] | undefined;
+  let profiles: NonNullable<MaxConfig["auth"]>["profiles"] | undefined;
   if (auth.profiles) {
     profiles = {};
     for (const [profileId, profile] of Object.entries(auth.profiles)) {
@@ -4830,7 +4830,7 @@ function sanitizeAuthConfig(params: {
 }
 
 function buildMinimaxProviderOverride(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   api: "openai-completions" | "anthropic-messages";
   baseUrl: string;
 }): ModelProviderConfig | null {
@@ -4857,13 +4857,13 @@ async function runGatewayModelSuite(params: GatewayModelSuiteParams) {
   );
   if (ultraCandidates.length > 0 && ultraCandidates.length !== params.candidates.length) {
     throw new Error(
-      "AUROTRONE_LIVE_GATEWAY_THINKING=ultra requires an explicit GPT-5.6 OpenAI model list",
+      "MAX_LIVE_GATEWAY_THINKING=ultra requires an explicit GPT-5.6 OpenAI model list",
     );
   }
   const previousEnv = snapshotLiveEnv([
-    "AUROTRONE_DISABLE_BONJOUR",
-    "AUROTRONE_LOG_LEVEL",
-    "AUROTRONE_AGENT_DIR",
+    "MAX_DISABLE_BONJOUR",
+    "MAX_LOG_LEVEL",
+    "MAX_AGENT_DIR",
   ]);
   const { startGatewayServerCore } = await import("./server-start.js");
   let runtimeEnv: ReturnType<typeof enterProductionEnvForLiveRun> | undefined;
@@ -4879,26 +4879,26 @@ async function runGatewayModelSuite(params: GatewayModelSuiteParams) {
     clearRuntimeConfigSnapshot();
     runtimeEnv = enterProductionEnvForLiveRun();
 
-    process.env.AUROTRONE_SKIP_CHANNELS = "1";
-    process.env.AUROTRONE_SKIP_GMAIL_WATCHER = "1";
-    process.env.AUROTRONE_SKIP_CRON = "1";
-    process.env.AUROTRONE_SKIP_CANVAS_HOST = "1";
+    process.env.MAX_SKIP_CHANNELS = "1";
+    process.env.MAX_SKIP_GMAIL_WATCHER = "1";
+    process.env.MAX_SKIP_CRON = "1";
+    process.env.MAX_SKIP_CANVAS_HOST = "1";
     if (QUIET_LIVE_LOGS) {
-      process.env.AUROTRONE_DISABLE_BONJOUR = "1";
-      process.env.AUROTRONE_LOG_LEVEL = "silent";
+      process.env.MAX_DISABLE_BONJOUR = "1";
+      process.env.MAX_LOG_LEVEL = "silent";
     }
 
     const token = `test-${randomUUID()}`;
-    process.env.AUROTRONE_GATEWAY_TOKEN = token;
+    process.env.MAX_GATEWAY_TOKEN = token;
     const agentId = GATEWAY_LIVE_AGENT_ID;
 
     const isolatedStore = buildLiveGatewayAuthProfileStore({
       store: params.authProfileStore,
       candidates: params.candidates,
     });
-    const tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-state-"));
+    const tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-live-state-"));
     cleanupTempStateDir = tempStateDir;
-    setTestEnvValue("AUROTRONE_STATE_DIR", tempStateDir);
+    setTestEnvValue("MAX_STATE_DIR", tempStateDir);
     const tempAgentDir: string | undefined = path.join(
       tempStateDir,
       "agents",
@@ -4911,17 +4911,17 @@ async function runGatewayModelSuite(params: GatewayModelSuiteParams) {
     if (tempSessionAgentDir !== tempAgentDir) {
       saveAuthProfileStore(isolatedStore, tempSessionAgentDir);
     }
-    setTestEnvValue("AUROTRONE_AGENT_DIR", tempAgentDir);
+    setTestEnvValue("MAX_AGENT_DIR", tempAgentDir);
 
     const workspaceDir = path.join(tempStateDir, "workspace-dev");
     await prepareLiveGatewayWorkspace(workspaceDir);
     const nonceA = `tool-read-alpha-${randomBytes(4).toString("hex")}`;
     const nonceB = `tool-read-beta-${randomBytes(4).toString("hex")}`;
-    const toolProbePath = path.join(workspaceDir, ".aurotrone-live-tool-probe.txt");
+    const toolProbePath = path.join(workspaceDir, ".max-live-tool-probe.txt");
     cleanupToolProbePath = toolProbePath;
     await fs.writeFile(toolProbePath, `testMarkerA=${nonceA}\ntestMarkerB=${nonceB}\n`);
 
-    const sanitizedCfg: AurotroneConfig = {
+    const sanitizedCfg: MaxConfig = {
       ...params.cfg,
       auth: sanitizeAuthConfig({ cfg: params.cfg, store: isolatedStore }),
       ...(ultraCandidates.length > 0
@@ -4947,11 +4947,11 @@ async function runGatewayModelSuite(params: GatewayModelSuiteParams) {
       liveAgentWorkspaceDir: workspaceDir,
       providerOverrides: params.providerOverrides,
     });
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-"));
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-live-"));
     cleanupTempDir = tempDir;
-    const tempConfigPath = path.join(tempDir, "aurotrone.json");
+    const tempConfigPath = path.join(tempDir, "max.json");
     await fs.writeFile(tempConfigPath, `${JSON.stringify(nextCfg, null, 2)}\n`);
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", tempConfigPath);
+    setTestEnvValue("MAX_CONFIG_PATH", tempConfigPath);
 
     const liveProviders = nextCfg.models?.providers;
     if (liveProviders && Object.keys(liveProviders).length > 0) {
@@ -5219,11 +5219,11 @@ async function runGatewayModelSuite(params: GatewayModelSuiteParams) {
                     idempotencyKey: `idem-${runIdTool}-tool-${toolReadAttempt + 1}`,
                     modelKey,
                     message: strictReply
-                      ? "Aurotrone live tool probe (local, safe): " +
+                      ? "Max live tool probe (local, safe): " +
                         "Follow the advertised tool interface; if tools are behind Code Mode, invoke them through Code Mode. " +
                         `read the local file ${JSON.stringify(toolProbePath)} using the available file-reading tool. ` +
                         "Then reply with exactly the two test marker values from that file, separated by one space. No extra text."
-                      : "Aurotrone live tool probe (local, safe): " +
+                      : "Max live tool probe (local, safe): " +
                         "Follow the advertised tool interface; if tools are behind Code Mode, invoke them through Code Mode. " +
                         `read the local file ${JSON.stringify(toolProbePath)} using the available file-reading tool. ` +
                         "Then reply with the two test marker values you read (include both).",
@@ -5315,13 +5315,13 @@ async function runGatewayModelSuite(params: GatewayModelSuiteParams) {
                     idempotencyKey: `idem-${runIdTool}-exec-read-${execReadAttempt + 1}`,
                     modelKey,
                     message: strictReply
-                      ? "Aurotrone live tool probe (local, safe): " +
+                      ? "Max live tool probe (local, safe): " +
                         "Follow the advertised tool interface; if tools are behind Code Mode, invoke them through Code Mode. " +
                         "use the available shell-execution tool to run this command: " +
                         `mkdir -p "${tempDir}" && printf '%s' '${nonceC}' > "${toolWritePath}". ` +
                         `Then read the local file ${JSON.stringify(toolWritePath)} using the available file-reading tool. ` +
                         "Then reply with exactly the nonce text from that file. No extra text."
-                      : "Aurotrone live tool probe (local, safe): " +
+                      : "Max live tool probe (local, safe): " +
                         "Follow the advertised tool interface; if tools are behind Code Mode, invoke them through Code Mode. " +
                         "use the available shell-execution tool to run this command: " +
                         `mkdir -p "${tempDir}" && printf '%s' '${nonceC}' > "${toolWritePath}". ` +
@@ -5454,7 +5454,7 @@ async function runGatewayModelSuite(params: GatewayModelSuiteParams) {
                 );
                 const toolOnlyPath = path.join(
                   workspaceDir,
-                  `.aurotrone-live-tool-only-${index + 1}-${attempt + 1}.txt`,
+                  `.max-live-tool-only-${index + 1}-${attempt + 1}.txt`,
                 );
                 const toolOnlyNonceA = `tool-read-alpha-${randomBytes(4).toString("hex")}`;
                 const toolOnlyNonceB = `tool-read-beta-${randomBytes(4).toString("hex")}`;
@@ -6046,7 +6046,7 @@ describeLive("gateway live (dev agent, profile keys)", () => {
         }
         logProgress("[all-models] preparing models.json");
         await withGatewayLiveSetupTimeout(
-          ensureAurotroneModelsJson(cfg, discoveryAgentDir, {
+          ensureMaxModelsJson(cfg, discoveryAgentDir, {
             workspaceDir,
             ...(providerList ? { providerDiscoveryProviderIds: providerList } : {}),
             onProviderCatalogOutcome: ({ provider, status, rejectionScope }) =>
@@ -6288,7 +6288,7 @@ describeLive("gateway live (dev agent, profile keys)", () => {
         );
         if (candidatePool.length < candidates.length) {
           logProgress(
-            `[all-models] retained ${candidatePool.length}/${candidates.length} candidates for ${successfulModelTarget} successful model(s) via AUROTRONE_LIVE_GATEWAY_MAX_MODELS=${maxModels}`,
+            `[all-models] retained ${candidatePool.length}/${candidates.length} candidates for ${successfulModelTarget} successful model(s) via MAX_LIVE_GATEWAY_MAX_MODELS=${maxModels}`,
           );
         }
         expect(candidatePool.length).toBeGreaterThan(0);
@@ -6346,16 +6346,16 @@ describeLive("gateway live (dev agent, profile keys)", () => {
     }
     clearRuntimeConfigSnapshot();
     const runtimeEnv = enterProductionEnvForLiveRun();
-    const previousEnv = snapshotLiveEnv(["AUROTRONE_AGENT_DIR"]);
+    const previousEnv = snapshotLiveEnv(["MAX_AGENT_DIR"]);
     const { startGatewayServerCore } = await import("./server-start.js");
 
-    process.env.AUROTRONE_SKIP_CHANNELS = "1";
-    process.env.AUROTRONE_SKIP_GMAIL_WATCHER = "1";
-    process.env.AUROTRONE_SKIP_CRON = "1";
-    process.env.AUROTRONE_SKIP_CANVAS_HOST = "1";
+    process.env.MAX_SKIP_CHANNELS = "1";
+    process.env.MAX_SKIP_GMAIL_WATCHER = "1";
+    process.env.MAX_SKIP_CRON = "1";
+    process.env.MAX_SKIP_CANVAS_HOST = "1";
 
     const token = `test-${randomUUID()}`;
-    process.env.AUROTRONE_GATEWAY_TOKEN = token;
+    process.env.MAX_GATEWAY_TOKEN = token;
 
     let server: GatewayServer | undefined;
     let client: GatewayClient | undefined;
@@ -6364,7 +6364,7 @@ describeLive("gateway live (dev agent, profile keys)", () => {
     let tempStateDir: string | undefined;
     try {
       const cfg = await readLiveTestConfig();
-      await ensureAurotroneModelsJson(cfg);
+      await ensureMaxModelsJson(cfg);
 
       const agentDir = resolveDefaultAgentDir(cfg);
       const hostStore = ensureAuthProfileStore(agentDir, {
@@ -6403,13 +6403,13 @@ describeLive("gateway live (dev agent, profile keys)", () => {
       }
 
       const agentId = GATEWAY_LIVE_AGENT_ID;
-      tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-zai-state-"));
-      setTestEnvValue("AUROTRONE_STATE_DIR", tempStateDir);
+      tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-live-zai-state-"));
+      setTestEnvValue("MAX_STATE_DIR", tempStateDir);
       const workspaceDir = path.join(tempStateDir, "workspace-dev");
       await prepareLiveGatewayWorkspace(workspaceDir);
       const nonceA = randomUUID();
       const nonceB = randomUUID();
-      toolProbePath = path.join(workspaceDir, ".aurotrone-live-zai-fallback.txt");
+      toolProbePath = path.join(workspaceDir, ".max-live-zai-fallback.txt");
       await fs.writeFile(toolProbePath, `nonceA=${nonceA}\nnonceB=${nonceB}\n`);
 
       const isolatedStore = buildLiveGatewayAuthProfileStore({
@@ -6421,9 +6421,9 @@ describeLive("gateway live (dev agent, profile keys)", () => {
       });
       const tempAgentDir = path.join(tempStateDir, "agents", agentId, "agent");
       saveAuthProfileStore(isolatedStore, tempAgentDir);
-      setTestEnvValue("AUROTRONE_AGENT_DIR", tempAgentDir);
+      setTestEnvValue("MAX_AGENT_DIR", tempAgentDir);
 
-      const sanitizedCfg: AurotroneConfig = {
+      const sanitizedCfg: MaxConfig = {
         ...cfg,
         auth: sanitizeAuthConfig({ cfg, store: isolatedStore }),
       };
@@ -6433,10 +6433,10 @@ describeLive("gateway live (dev agent, profile keys)", () => {
         liveAgentDir: tempAgentDir,
         liveAgentWorkspaceDir: workspaceDir,
       });
-      tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-zai-"));
-      const tempConfigPath = path.join(tempDir, "aurotrone.json");
+      tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-live-zai-"));
+      const tempConfigPath = path.join(tempDir, "max.json");
       await fs.writeFile(tempConfigPath, `${JSON.stringify(nextCfg, null, 2)}\n`);
-      setTestEnvValue("AUROTRONE_CONFIG_PATH", tempConfigPath);
+      setTestEnvValue("MAX_CONFIG_PATH", tempConfigPath);
       clearRuntimeConfigSnapshot();
 
       const liveProviders = nextCfg.models?.providers;

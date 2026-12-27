@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { MeetingPlatformAdapter } from "max/plugin-sdk/meeting-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import type { GoogleMeetConfig, GoogleMeetMode } from "../config.js";
 import { GOOGLE_MEET_PLATFORM_ADAPTER } from "./google-meet-platform-adapter.js";
 import {
@@ -66,7 +66,7 @@ export function readChromeMeetTranscript(
 
 export function recoverCurrentMeetTab(
   params: Omit<ChromeBrowserRouteParams, "nodeId"> & {
-    fullConfig?: AurotroneConfig;
+    fullConfig?: MaxConfig;
     mode?: GoogleMeetMode;
     readOnly?: boolean;
     trackedMeetingUrl?: string;

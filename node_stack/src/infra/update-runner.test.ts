@@ -8,7 +8,7 @@ import { resolveUpdateInstallSurface } from "./update-runner-install-surface.js"
 
 vi.mock("node:child_process", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:child_process")>()),
-  execFileSync: vi.fn(() => "/tmp/aurotrone-test-global-npmrc\n"),
+  execFileSync: vi.fn(() => "/tmp/max-test-global-npmrc\n"),
 }));
 
 it("owns default updater subprocess trees", async () => {
@@ -17,13 +17,13 @@ it("owns default updater subprocess trees", async () => {
     .mockResolvedValue(createCommandResult());
   using _ = vi
     .spyOn(updateGlobal, "createGlobalInstallEnv")
-    .mockResolvedValue({ AUROTRONE_UPDATE_TEST_ENV: "1" });
+    .mockResolvedValue({ MAX_UPDATE_TEST_ENV: "1" });
   const { runCommand } = await buildUpdateCommandRunner();
   const cwd = process.cwd();
   await runCommand(["pnpm", "install"], { cwd, timeoutMs: 500 });
   expect(runCommandWithTimeout).toHaveBeenCalledWith(["pnpm", "install"], {
     cwd,
-    env: { AUROTRONE_UPDATE_TEST_ENV: "1" },
+    env: { MAX_UPDATE_TEST_ENV: "1" },
     killProcessTree: true,
     timeoutMs: 500,
   });

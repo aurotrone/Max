@@ -1,4 +1,4 @@
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
 import { formatCliCommand } from "../cli/command-format.js";
 import { shellEscapeBackslash } from "../shared/shell-quote.js";
 
@@ -11,7 +11,7 @@ export function buildProviderReauthCommand(
     return undefined;
   }
   return formatCliCommand(
-    `aurotrone models auth login --provider ${shellEscapeBackslash(trimmed)} --force`,
+    `max models auth login --provider ${shellEscapeBackslash(trimmed)} --force`,
     env,
   );
 }

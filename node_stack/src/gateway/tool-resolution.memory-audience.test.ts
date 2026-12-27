@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { createAurotroneTools } from "../agents/aurotrone-tools.js";
+import type { createMaxTools } from "../agents/max-tools.js";
 import type { MemoryAudience } from "../plugins/memory-provider-types.js";
 
 const createTools = vi.hoisted(() =>
-  vi.fn((_args: Parameters<typeof createAurotroneTools>[0]): unknown[] => []),
+  vi.fn((_args: Parameters<typeof createMaxTools>[0]): unknown[] => []),
 );
 
 // mock-isolation: Observe plugin tool options without constructing plugin or channel tools.
-vi.mock("../agents/aurotrone-tools.js", () => ({
-  createAurotroneToolsAsync: async (...args: Parameters<typeof createTools>) => createTools(...args),
+vi.mock("../agents/max-tools.js", () => ({
+  createMaxToolsAsync: async (...args: Parameters<typeof createTools>) => createTools(...args),
 }));
 
 import { resolveGatewayScopedTools } from "./tool-resolution.js";

@@ -15,13 +15,13 @@ import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import * as snapshots from "../../infra/sqlite-transaction.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import * as archiveWorkers from "./session-accessor.sqlite-archive.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { replaceTranscriptEvents } from "./session-accessor.sqlite-transcript-write.test-support.js";
@@ -47,16 +47,16 @@ import { readPreparedSessionCompactionInWorker } from "./session-compaction-prep
 import { MAX_COMPRESSED_EVENT_BYTES } from "./transcript-payload-read.js";
 import { prepareColdTranscriptPayload } from "./transcript-payload.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let fixture: Awaited<ReturnType<typeof createSessionColdStorageFixture>>;
 let seedPath: string;
 let aliasStorePath: string;
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal" });
+  state = await createMaxTestState({ scenario: "minimal" });
   fixture = await createSessionColdStorageFixture(state.statePath("selection.sqlite"));
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   seedPath = state.statePath("selection-seed.sqlite");
   await fs.copyFile(fixture.scope.storePath, seedPath);
   aliasStorePath = state.statePath("alias", "selection.sqlite");
@@ -72,8 +72,8 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 });
 afterAll(async () => {
   await state.cleanup();
@@ -633,7 +633,7 @@ it("retains an embedded archive when its window gains an admitted owner after pr
       "UPDATE session_transcript_cold_archives SET storage = 'sqlite', archive_blob = ? WHERE session_id = ?",
     )
     .run(bytes, historicalId);
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
 
   const delayed = delayPreparation();
   const pending = maintain(config);
@@ -780,7 +780,7 @@ it("records a verdict only after a complete clean scan from the first row", asyn
     maxSeq,
   );
   db.exec("DROP TABLE session_transcript_cold_cleanup_marks");
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   expect(selectColdCleanup(store)).toMatchObject({
     cleanupSessionIds: [],
     cleanupMarkVerdicts: [],
@@ -936,7 +936,7 @@ it("pins the cleanup rule that a verified mark stands for to its rule version", 
 it("does not install the mark table on a store without file archives", async () => {
   const store = await createSessionColdStorageFixture(state.statePath("quiet-marks.sqlite"));
   store.database().exec("DROP TABLE session_transcript_cold_cleanup_marks");
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   expect(selectColdCleanup(store)).toMatchObject({
     cleanupSessionIds: [],
     cleanupMarkVerdicts: [],

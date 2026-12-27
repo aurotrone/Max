@@ -8,7 +8,7 @@ import type { GatewayServer } from "../../../src/gateway/server-public.ts";
 import { loadOrCreateDeviceIdentity } from "../../../src/infra/device-identity.ts";
 import { setUserProfileRole } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
-import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
+import { createMaxTestState } from "../../../src/test-utils/max-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { acquireGatewayTestClient } from "../../../test/helpers/gateway-client.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
@@ -42,12 +42,12 @@ const suite = createControlUiE2eSuite({
 suite.define(() => {
   it("restores a saved profile over a stale mirror even when the last-seen snapshot matches", async () => {
     const port = await getFreePort();
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "theme-startup",
       env: {
         ...deviceGatewayEnv,
-        AUROTRONE_GATEWAY_PASSWORD: undefined,
-        AUROTRONE_GATEWAY_TOKEN: undefined,
+        MAX_GATEWAY_PASSWORD: undefined,
+        MAX_GATEWAY_TOKEN: undefined,
       },
     });
     let gateway: GatewayServer | undefined;
@@ -100,7 +100,7 @@ suite.define(() => {
           {
             url: gatewayUrl.href,
             origin,
-            clientName: "aurotrone-control-ui",
+            clientName: "max-control-ui",
             mode: "webchat",
             role: "operator",
             scopes: ["operator.read", "operator.write"],
@@ -244,7 +244,7 @@ suite.define(() => {
           url.hash = new URLSearchParams({ gatewayUrl: gatewayUrl.href }).toString();
           await page.goto(url.href);
           await page
-            .locator("aurotrone-gateway-url-confirmation")
+            .locator("max-gateway-url-confirmation")
             .getByRole("button", { name: `Switch to ${gatewayUrl.host}`, exact: true })
             .click();
           await waitForControlUiGatewayReady(page);
@@ -261,11 +261,11 @@ suite.define(() => {
                 }
                 sessionStorage.setItem("theme-proof-seeded", "1");
                 localStorage.setItem(
-                  `aurotrone.control.settings.v1:${scope}`,
+                  `max.control.settings.v1:${scope}`,
                   JSON.stringify({ gatewayUrl: url, theme: "auro", themeMode: "system" }),
                 );
                 localStorage.setItem(
-                  `aurotrone.control.serverPrefs.v1:${url}:profile:${profileId}`,
+                  `max.control.serverPrefs.v1:${url}:profile:${profileId}`,
                   JSON.stringify({ theme: "knot", themeMode: "dark" }),
                 );
               },
@@ -279,7 +279,7 @@ suite.define(() => {
             url.hash = new URLSearchParams({ gatewayUrl: gatewayUrl.href }).toString();
             await page.goto(url.href);
             await page
-              .locator("aurotrone-gateway-url-confirmation")
+              .locator("max-gateway-url-confirmation")
               .getByRole("button", { name: `Switch to ${gatewayUrl.host}`, exact: true })
               .click();
             await waitForControlUiGatewayReady(page);
@@ -305,7 +305,7 @@ suite.define(() => {
                   .poll(() => page.locator(".settings-theme-card--knot").getAttribute("class"))
                   .toContain("settings-theme-card--active");
               } finally {
-                const surface = page.locator("aurotrone-app");
+                const surface = page.locator("max-app");
                 const frame = await takeControlUiScreenshotFrame(
                   page,
                   surface,
@@ -325,15 +325,15 @@ suite.define(() => {
           async ({ page }) => {
             await page.addInitScript(
               ({ url, scope }) => {
-                window["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = { gatewayUrl: url, token: null };
+                window["__MAX_NATIVE_CONTROL_AUTH__"] = { gatewayUrl: url, token: null };
                 const previous = `ws://${location.host}`;
-                localStorage.setItem(`aurotrone.control.currentGateway.v1:${previous}`, previous);
+                localStorage.setItem(`max.control.currentGateway.v1:${previous}`, previous);
                 localStorage.setItem(
-                  `aurotrone.control.settings.v1:${previous}`,
+                  `max.control.settings.v1:${previous}`,
                   JSON.stringify({ gatewayUrl: previous, theme: "auro", themeMode: "system" }),
                 );
                 localStorage.setItem(
-                  `aurotrone.control.settings.v1:${scope}`,
+                  `max.control.settings.v1:${scope}`,
                   JSON.stringify({
                     gatewayUrl: url,
                     theme: "knot",
@@ -360,7 +360,7 @@ suite.define(() => {
                 .toBe(gatewayUrl.href);
               const frame = await takeControlUiScreenshotFrame(
                 page,
-                page.locator("aurotrone-app"),
+                page.locator("max-app"),
                 [],
                 { animations: "disabled" },
               );
@@ -372,7 +372,7 @@ suite.define(() => {
                 await page.evaluate(
                   (scope) =>
                     JSON.parse(
-                      localStorage.getItem(`aurotrone.control.settings.v1:${scope}`) ?? "{}",
+                      localStorage.getItem(`max.control.settings.v1:${scope}`) ?? "{}",
                     ),
                   gatewayOriginScope(gatewayUrl.href),
                 ),

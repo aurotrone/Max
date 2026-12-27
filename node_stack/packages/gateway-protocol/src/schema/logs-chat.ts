@@ -1,9 +1,9 @@
 import {
   asDateTimestampMs,
   MAX_DATE_TIMESTAMP_MS,
-} from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { Static } from "typebox";
 import { Type } from "typebox";
 import { CHAT_APP_CONTEXT_LIMITS } from "../chat-app-context.js";

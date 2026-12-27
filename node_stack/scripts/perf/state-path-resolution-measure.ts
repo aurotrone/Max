@@ -3,8 +3,8 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { resolveStateDir } from "../../src/config/state-dir.js";
 import { readAgentDatabaseAdmissionRefusal } from "../../src/state/agent-database-admission.js";
-import { resolveAurotroneAgentSqlitePath } from "../../src/state/aurotrone-agent-db.paths.js";
-import { resolveAurotroneStateSqlitePath } from "../../src/state/aurotrone-state-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../../src/state/max-agent-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../src/state/max-state-db.paths.js";
 import { startConnectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
 const { values } = parseArgs({
@@ -27,20 +27,20 @@ if (!globalThis.gc) {
   throw new Error("Run with --expose-gc");
 }
 const roots = [
-  { AUROTRONE_STATE_DIR: "/synthetic/aurotrone/first" },
-  { AUROTRONE_STATE_DIR: "/synthetic/aurotrone/second" },
+  { MAX_STATE_DIR: "/synthetic/max/first" },
+  { MAX_STATE_DIR: "/synthetic/max/second" },
 ] as const;
 const agentOptions = { agentId: "worker", env: roots[0] };
 const explicit = { ...agentOptions, path: "/synthetic/custom.sqlite" };
-const defaultEnvironment = { AUROTRONE_HOME: "/synthetic/home" };
+const defaultEnvironment = { MAX_HOME: "/synthetic/home" };
 const preparedEnvironment = {
   ...defaultEnvironment,
-  AUROTRONE_STATE_DIR: resolveStateDir(defaultEnvironment),
+  MAX_STATE_DIR: resolveStateDir(defaultEnvironment),
 };
 const defaultAdmission = { env: defaultEnvironment };
 const preparedAdmission = { env: preparedEnvironment };
 const coldRoots = Array.from({ length: iterations }, (_, index) => ({
-  AUROTRONE_STATE_DIR: `/synthetic/cold/${index}`,
+  MAX_STATE_DIR: `/synthetic/cold/${index}`,
 }));
 const workloads: Record<string, (index: number) => string> = {
   "default-admission": () =>
@@ -48,11 +48,11 @@ const workloads: Record<string, (index: number) => string> = {
   "prepared-admission": () =>
     readAgentDatabaseAdmissionRefusal("worker", preparedAdmission)?.code ?? "",
   "state-dir": () => resolveStateDir(roots[0]),
-  "state-db": () => resolveAurotroneStateSqlitePath(roots[0]),
-  "agent-db": () => resolveAurotroneAgentSqlitePath(agentOptions),
-  "interleaved-state-db": (index) => resolveAurotroneStateSqlitePath(roots[index % 2]),
-  "explicit-agent-db": () => resolveAurotroneAgentSqlitePath(explicit),
-  "cold-state-db": (index) => resolveAurotroneStateSqlitePath(coldRoots[index]!),
+  "state-db": () => resolveMaxStateSqlitePath(roots[0]),
+  "agent-db": () => resolveMaxAgentSqlitePath(agentOptions),
+  "interleaved-state-db": (index) => resolveMaxStateSqlitePath(roots[index % 2]),
+  "explicit-agent-db": () => resolveMaxAgentSqlitePath(explicit),
+  "cold-state-db": (index) => resolveMaxStateSqlitePath(coldRoots[index]!),
 };
 const inspector = new Session();
 inspector.connect();

@@ -22,7 +22,7 @@ export async function startGitHubVolumeFixture(options: {
   onUnexpected: (route: string) => void;
   onRequest: (request: GitHubVolumeRequest) => void;
 }) {
-  const repository = "/repos/aurotrone-fixture/soak";
+  const repository = "/repos/max-fixture/soak";
   const { forkCandidates, validators } = options;
   const head = "a".repeat(40);
   let firstAccountRequestAt: number | undefined;
@@ -32,7 +32,7 @@ export async function startGitHubVolumeFixture(options: {
     title: "Synthetic dashboard pull request",
     state: "open",
     draft: false,
-    html_url: "https://github.com/aurotrone-fixture/soak/pull/17",
+    html_url: "https://github.com/max-fixture/soak/pull/17",
     created_at: "2026-10-01T00:00:00Z",
     updated_at: "2026-10-01T00:00:00Z",
     merged_at: null,
@@ -40,9 +40,9 @@ export async function startGitHubVolumeFixture(options: {
     head: {
       sha: head,
       ref: branch,
-      repo: { full_name: forkCandidates ? "fixture-fork/repo-two" : "aurotrone-fixture/soak" },
+      repo: { full_name: forkCandidates ? "fixture-fork/repo-two" : "max-fixture/soak" },
     },
-    base: { ref: "main", repo: { name: "soak", owner: { login: "aurotrone-fixture" } } },
+    base: { ref: "main", repo: { name: "soak", owner: { login: "max-fixture" } } },
     additions: 125,
     deletions: 52,
     changed_files: 8,
@@ -76,7 +76,7 @@ export async function startGitHubVolumeFixture(options: {
         private: false,
         visibility: "public",
         fork: false,
-        full_name: "aurotrone-fixture/soak",
+        full_name: "max-fixture/soak",
         default_branch: "main",
       };
     } else if (url.pathname === repository + "/issues/1") {
@@ -111,7 +111,7 @@ export async function startGitHubVolumeFixture(options: {
           status: "completed",
           conclusion: "success",
           output: { title: "Synthetic check", summary: "test detail ".repeat(24) },
-          html_url: `https://github.com/aurotrone-fixture/soak/actions/runs/${id}`,
+          html_url: `https://github.com/max-fixture/soak/actions/runs/${id}`,
         })),
       };
     } else if (url.pathname.endsWith("/status")) {

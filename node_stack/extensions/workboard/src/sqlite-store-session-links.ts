@@ -1,8 +1,8 @@
-import { normalizeSessionKeyForComparison } from "aurotrone/plugin-sdk/session-key-runtime";
+import { normalizeSessionKeyForComparison } from "max/plugin-sdk/session-key-runtime";
 import {
   getNodeSqliteKysely,
   iterateSqliteQuerySync,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import type { WorkboardCardReadScope } from "./persistence-types.js";
 import { requiredString, stringValue, type WorkboardCardDatabase } from "./sqlite-store-records.js";
 import type { WorkboardSqlConnection } from "./sqlite-store-schema.js";

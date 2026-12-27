@@ -2,7 +2,7 @@ import syncFs from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { afterEach, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot, createConfigIO, replaceConfigFile } from "../../config/config.js";
 import {
@@ -12,12 +12,12 @@ import {
   setRuntimeConfigSnapshot,
   setRuntimeConfigSnapshotRefreshHandler,
 } from "../../config/runtime-snapshot.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { persistRequestedUpdateChannel } from "./update-command-config.js";
 import {
   withUpdateCommandExecutor,
@@ -30,12 +30,12 @@ const raw = '{"channel":"stable"}\n';
 const readFiles = (...files: string[]) =>
   Promise.all(files.map((file) => fs.readFile(file, "utf8")));
 
-async function createExecutorPaths(state: AurotroneTestState) {
+async function createExecutorPaths(state: MaxTestState) {
   const control = state.path("control");
   const root = state.path("install");
   await fs.mkdir(control, { mode: 0o700 });
   await fs.mkdir(root);
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(control);
   return {
     revoke: () => revokeExecutor(control, root),
     run: <T>(
@@ -50,7 +50,7 @@ async function createExecutorPaths(state: AurotroneTestState) {
 }
 
 async function writeChannelFixture(
-  state: AurotroneTestState,
+  state: MaxTestState,
   relativePath = "./channel.json",
   extraConfig: Record<string, unknown> = {},
 ) {
@@ -86,7 +86,7 @@ function revokeExecutor(control: string, root: string) {
 }
 
 it("rolls back an include channel when config selection changes during refresh", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const { include, originalRoot, snapshot, persist } = await writeChannelFixture(state);
     setRuntimeConfigSnapshot(snapshot.runtimeConfig, snapshot.sourceConfig);
     const previousRuntime = getRuntimeConfigSnapshot();
@@ -94,7 +94,7 @@ it("rolls back an include channel when config selection changes during refresh",
     const unsubscribe = registerRuntimeConfigWriteListener(notified);
     const refresh = vi.fn(async () => {
       await Promise.resolve();
-      process.env.AUROTRONE_CONFIG_PATH = state.statePath("reselected.json");
+      process.env.MAX_CONFIG_PATH = state.statePath("reselected.json");
       return false;
     });
     setRuntimeConfigSnapshotRefreshHandler({ preflight: () => true, refresh });
@@ -111,7 +111,7 @@ it("rolls back an include channel when config selection changes during refresh",
         originalRoot,
       ]);
     } finally {
-      process.env.AUROTRONE_CONFIG_PATH = state.configPath;
+      process.env.MAX_CONFIG_PATH = state.configPath;
       unsubscribe();
       setRuntimeConfigSnapshotRefreshHandler(null);
       resetConfigRuntimeState();
@@ -120,7 +120,7 @@ it("rolls back an include channel when config selection changes during refresh",
 });
 
 it("changes an include-owned requested update channel under a live executor", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const executor = await createExecutorPaths(state);
     const unrelated = state.statePath("logging.json");
     await fs.writeFile(unrelated, '{"level":"info"}\n');
@@ -152,7 +152,7 @@ it.each([
   { phase: "committed", fault: "revoked" },
   { phase: "committed", fault: "replacement" },
 ])("preserves include state when $phase authority is $fault", async ({ phase, fault }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const executor = await createExecutorPaths(state);
     const preparing = phase === "prepare";
     const { include, originalRoot, persist } = await writeChannelFixture(
@@ -170,7 +170,7 @@ it.each([
           const open = fs.open;
           vi.spyOn(fs, "open").mockImplementation(async (...args) => {
             const handle = await open(...args);
-            if (!reached && String(args[0]).includes("aurotrone-config-backup")) {
+            if (!reached && String(args[0]).includes("max-config-backup")) {
               reached = true;
               if (fault === "expired") {
                 vi.spyOn(Date, "now").mockReturnValue(now + 120_000);
@@ -242,7 +242,7 @@ it.each([
 });
 
 it("migrates a nested internal sandbox fragment under the original executor", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const executor = await createExecutorPaths(state);
     await state.writeConfig({
       plugins: { enabled: false },

@@ -1,60 +1,60 @@
-import { describeWebhookAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import { formatAllowFromLowercase } from "aurotrone/plugin-sdk/allow-from";
+import { describeWebhookAccountSnapshot } from "max/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import { formatAllowFromLowercase } from "max/plugin-sdk/allow-from";
 import {
   adaptScopedAccountAccessor,
   createScopedChannelConfigAdapter,
   createScopedDmSecurityResolver,
   mapAllowFromEntries,
-} from "aurotrone/plugin-sdk/channel-config-helpers";
-import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
+} from "max/plugin-sdk/channel-config-helpers";
+import type { ChannelAccountSnapshot } from "max/plugin-sdk/channel-contract";
 import {
   buildChannelConfigSchema,
   buildChannelOutboundSessionRoute,
   createChatChannelPlugin,
   type ChannelPlugin,
-} from "aurotrone/plugin-sdk/channel-core";
+} from "max/plugin-sdk/channel-core";
 import {
   defineChannelMessageAdapter,
   type MessageReceipt,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import {
   buildOpenGroupPolicyRestrictSendersWarning,
   buildOpenGroupPolicyWarning,
   createConditionalWarningCollector,
   createOpenProviderGroupPolicyWarningCollector,
-} from "aurotrone/plugin-sdk/channel-policy";
+} from "max/plugin-sdk/channel-policy";
 import {
   createAttachedChannelResultAdapter,
   createEmptyChannelResult,
-} from "aurotrone/plugin-sdk/channel-send-result";
+} from "max/plugin-sdk/channel-send-result";
 import {
   buildTokenChannelStatusSummary,
   PAIRING_APPROVED_MESSAGE,
-} from "aurotrone/plugin-sdk/channel-status";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createStaticReplyToModeResolver } from "aurotrone/plugin-sdk/conversation-runtime";
+} from "max/plugin-sdk/channel-status";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createStaticReplyToModeResolver } from "max/plugin-sdk/conversation-runtime";
 import {
   createChannelDirectoryAdapter,
   listResolvedDirectoryUserEntriesFromAllowFrom,
-} from "aurotrone/plugin-sdk/directory-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+} from "max/plugin-sdk/directory-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   convertMarkdownTables,
   resolveMarkdownTableMode,
-} from "aurotrone/plugin-sdk/markdown-table-runtime";
-import { sendPayloadWithChunkedTextAndMedia } from "aurotrone/plugin-sdk/reply-payload";
+} from "max/plugin-sdk/markdown-table-runtime";
+import { sendPayloadWithChunkedTextAndMedia } from "max/plugin-sdk/reply-payload";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
   resolveEnabledConfiguredAccountId,
   standardDmPolicyOpenIssue,
-} from "aurotrone/plugin-sdk/status-helpers";
+} from "max/plugin-sdk/status-helpers";
 import {
   chunkTextForOutbound,
   sanitizeAssistantVisibleText,
-} from "aurotrone/plugin-sdk/text-chunking";
-import { extractToolSend } from "aurotrone/plugin-sdk/tool-send";
+} from "max/plugin-sdk/text-chunking";
+import { extractToolSend } from "max/plugin-sdk/tool-send";
 import {
   inspectZaloAccount,
   isZaloAccountConfigured,
@@ -94,7 +94,7 @@ const zaloSetupWizard = createZaloSetupWizardProxy(
 const zaloTextChunkLimit = 2000;
 
 async function sendZaloDelivery(ctx: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   to: string;
   text: string;
   accountId?: string | null;
@@ -152,7 +152,7 @@ const resolveZaloDmPolicy = createScopedDmSecurityResolver<ResolvedZaloAccount>(
 });
 
 const collectZaloSecurityWarnings = createOpenProviderGroupPolicyWarningCollector<{
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedZaloAccount;
 }>({
   providerConfigPresent: (cfg) => cfg.channels?.zalo !== undefined,

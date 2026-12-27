@@ -1,6 +1,6 @@
 import { hasOrphanedSqliteSidecars } from "../../infra/sqlite-files.js";
 import { createRetainedAgentDatabaseMatcher } from "../../state/agent-deletion-discovery.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { resolveConfiguredAgentDatabaseTargets, type SessionStoreTarget } from "./targets.js";
 
 export function selectSessionStoreMaintenanceTargets<
@@ -8,7 +8,7 @@ export function selectSessionStoreMaintenanceTargets<
 >(
   targets: T[],
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     env: NodeJS.ProcessEnv;
     onExcluded?: (sqlitePath: string) => void;
   },

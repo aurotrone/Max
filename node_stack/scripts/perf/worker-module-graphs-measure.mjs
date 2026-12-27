@@ -54,11 +54,11 @@ for (const name of ["home", "tmp", "state", "repository", "plugin", "scratch"]) 
 }
 Object.assign(process.env, {
   HOME: path.join(state, "home"),
-  AUROTRONE_HOME: path.join(state, "home"),
-  AUROTRONE_STATE_DIR: path.join(state, "state"),
+  MAX_HOME: path.join(state, "home"),
+  MAX_STATE_DIR: path.join(state, "state"),
   TMPDIR: path.join(state, "tmp"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-  AUROTRONE_BUNDLED_SKILLS_DIR: path.join(state, "absent"),
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_BUNDLED_SKILLS_DIR: path.join(state, "absent"),
 });
 installBaselineHook(values["baseline-dir"]);
 const { runGitBytes, runGitBuffered } =
@@ -89,10 +89,10 @@ await fs.writeFile(
 await fs.writeFile(entry, "export const fixture = 42;\n");
 const environment = {
   HOME: process.env.HOME,
-  AUROTRONE_HOME: process.env.AUROTRONE_HOME,
-  AUROTRONE_STATE_DIR: process.env.AUROTRONE_STATE_DIR,
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-  AUROTRONE_BUNDLED_SKILLS_DIR: process.env.AUROTRONE_BUNDLED_SKILLS_DIR,
+  MAX_HOME: process.env.MAX_HOME,
+  MAX_STATE_DIR: process.env.MAX_STATE_DIR,
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_BUNDLED_SKILLS_DIR: process.env.MAX_BUNDLED_SKILLS_DIR,
 };
 const pluginContributions = [];
 for (let index = 0; index < pluginCount; index++) {
@@ -149,7 +149,7 @@ for (let workspace = 0; workspace < 4; workspace++) {
           workspaceDir: directory,
           managedSkillsDir: skills,
           pluginSkillRoots: [],
-          roots: [{ dir: skills, source: "aurotrone-workspace", tier: "workspace" }],
+          roots: [{ dir: skills, source: "max-workspace", tier: "workspace" }],
         },
         limits: {
           maxCandidatesPerRoot: 100,
@@ -201,10 +201,10 @@ for (let index = 0; index < 100; index++) {
 }
 const initialization = Buffer.from(
   JSON.stringify({
-    __aurotroneCatalog: [],
-    __aurotroneNamespaces: [],
-    __aurotroneApiFiles: [],
-    __aurotroneSwarmEnabled: false,
+    __maxCatalog: [],
+    __maxNamespaces: [],
+    __maxApiFiles: [],
+    __maxSwarmEnabled: false,
   }),
 );
 const initBuffer = new SharedArrayBuffer(initialization.length);
@@ -371,7 +371,7 @@ for (const [name, relative] of Object.entries(entries)) {
   };
   try {
     await ready.promise;
-    worker.postMessage({ type: "aurotrone.worker-task-port", port: tasks.port2 }, [tasks.port2]);
+    worker.postMessage({ type: "max.worker-task-port", port: tasks.port2 }, [tasks.port2]);
     await taskReady.promise;
     const cold = await diagnose("inspect");
     let resolveHandle;
@@ -381,12 +381,12 @@ for (const [name, relative] of Object.entries(entries)) {
         captureId: 1,
         rootDir: plugin,
         entryFile: entry,
-        storage: { stateDir: process.env.AUROTRONE_STATE_DIR, placement: "temporary" },
+        storage: { stateDir: process.env.MAX_STATE_DIR, placement: "temporary" },
         installRoots: {
           extensionsDir: plugin,
           gitDir: path.join(state, "git"),
           npmDir: path.join(state, "npm"),
-          stateDir: process.env.AUROTRONE_STATE_DIR,
+          stateDir: process.env.MAX_STATE_DIR,
         },
         readOnly: true,
         scratch: path.join(state, "scratch"),
@@ -405,7 +405,7 @@ for (const [name, relative] of Object.entries(entries)) {
               { agentId: "main", sessionId: "missing-1" },
               { agentId: "main", sessionId: "missing-2" },
             ],
-            env: { AUROTRONE_STATE_DIR: path.join(state, "state") },
+            env: { MAX_STATE_DIR: path.join(state, "state") },
           }
         : name === "memory-search"
           ? { kind: "prewarm" }

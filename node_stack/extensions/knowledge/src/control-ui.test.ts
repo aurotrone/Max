@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type * as UI from "aurotrone/plugin-sdk/control-ui";
+import type * as UI from "max/plugin-sdk/control-ui";
 import { expect, it, onTestFinished, vi } from "vitest";
 import plugin from "./control-ui.js";
 import type { MaintenanceStatus } from "./maintenance-contract.js";
@@ -567,7 +567,7 @@ it("explains unavailable store vocabulary and points to Review issues", async ()
     $(".knowledge-ontology > p")?.textContent,
   ]).toEqual([
     "Couldn’t load this store’s vocabulary",
-    "You can still read your records, but Aurotrone can’t check their types. Select Review issues for details.",
+    "You can still read your records, but Max can’t check their types. Select Review issues for details.",
   ]);
 });
 
@@ -655,7 +655,7 @@ it("explains the ranked search display limit when another page exists", async ()
   );
   await shows("521 matches");
   expect($(".knowledge-content .knowledge-notice")?.textContent).toBe(
-    "Aurotrone shows up to 520 results per search. Narrow your search to focus the results.",
+    "Max shows up to 520 results per search. Narrow your search to focus the results.",
   );
 });
 
@@ -714,7 +714,7 @@ it.each(["claim", "page"] as const)("labels unverified sources on a %s", async (
     "Source not verified",
     "Source not verified",
     "Source not verified",
-    "Aurotrone couldn’t verify the saved file or the cited passage.",
+    "Max couldn’t verify the saved file or the cited passage.",
   ]);
 });
 

@@ -75,7 +75,7 @@ allowed_sandbox_modes = ["read-only", "danger-full-access"]`,
     openai,
   ],
   [restrictedSandbox, unrestricted, { pluginConfig: { appServer: { mode: "yolo" } } }],
-  [restrictedSandbox, unrestricted, { env: { AUROTRONE_CODEX_APP_SERVER_MODE: "yolo" } }],
+  [restrictedSandbox, unrestricted, { env: { MAX_CODEX_APP_SERVER_MODE: "yolo" } }],
   [
     restrictedSandbox,
     unrestricted,

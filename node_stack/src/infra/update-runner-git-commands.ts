@@ -14,13 +14,13 @@ import type { UpdateStepResult } from "./update-step-result.js";
 
 const BUILD_MAX_OLD_SPACE_MB = 8192;
 const DEV_PREFLIGHT_LINT_ENV: NodeJS.ProcessEnv = {
-  AUROTRONE_LOCAL_CHECK: "1",
-  AUROTRONE_LOCAL_CHECK_MODE: "throttled",
+  MAX_LOCAL_CHECK: "1",
+  MAX_LOCAL_CHECK_MODE: "throttled",
 };
-const DEV_PREFLIGHT_LINT_OPT_IN_ENV = "AUROTRONE_UPDATE_PREFLIGHT_LINT";
+const DEV_PREFLIGHT_LINT_OPT_IN_ENV = "MAX_UPDATE_PREFLIGHT_LINT";
 
 const PREFLIGHT_TEMP_PREFIX =
-  process.platform === "win32" ? "ocu-pf-" : ".aurotrone-update-preflight-";
+  process.platform === "win32" ? "ocu-pf-" : ".max-update-preflight-";
 const WINDOWS_PREFLIGHT_BASE_DIR = "ocu";
 
 export type StepFactory = (
@@ -58,8 +58,8 @@ export async function describeUnsupportedGit(
   const required = `Git ${MINIMUM_GIT_VERSION.join(".")} or newer`;
   const location = resolveExecutablePath("git", { cwd: options.cwd, useCache: false });
   return location
-    ? `Update refused: Git ${found} at ${location} is too old for Git-checkout updates. Replace it with ${required}, then retry aurotrone update. No changes were made.`
-    : `Update refused: Git ${found} is too old for Git-checkout updates. Install ${required}, then retry aurotrone update. No changes were made.`;
+    ? `Update refused: Git ${found} at ${location} is too old for Git-checkout updates. Replace it with ${required}, then retry max update. No changes were made.`
+    : `Update refused: Git ${found} is too old for Git-checkout updates. Install ${required}, then retry max update. No changes were made.`;
 }
 
 export async function resolveGitNoLazyFetchArgs(
@@ -154,13 +154,13 @@ function resolveBuildNodeOptions(baseOptions: string | undefined): string {
 export function resolveGitUpdateCommandEnv(
   env: NodeJS.ProcessEnv = process.env,
 ): NodeJS.ProcessEnv {
-  return { ...env, AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD ?? "1" };
+  return { ...env, MAX_RUN_NODE_SKIP_DTS_BUILD: env.MAX_RUN_NODE_SKIP_DTS_BUILD ?? "1" };
 }
 
 export function resolveBuildEnv(env: NodeJS.ProcessEnv, buildCacheRoot: string): NodeJS.ProcessEnv {
   return {
     ...env,
-    AUROTRONE_UPDATE_IN_PROGRESS: "1",
+    MAX_UPDATE_IN_PROGRESS: "1",
     NODE_OPTIONS: resolveBuildNodeOptions(env.NODE_OPTIONS ?? process.env.NODE_OPTIONS),
     BUILD_ALL_CACHE_ROOT: buildCacheRoot,
   };
@@ -191,7 +191,7 @@ export async function prepareCandidateCommandEnv(
 ): Promise<{ env: NodeJS.ProcessEnv; restoreWorkspace?: () => Promise<void> }> {
   const effectiveEnv: NodeJS.ProcessEnv = {
     ...(env ?? process.env),
-    AUROTRONE_DEV_SOURCE_ROOT: cwd,
+    MAX_DEV_SOURCE_ROOT: cwd,
   };
   if (manager !== "pnpm") {
     return { env: effectiveEnv };

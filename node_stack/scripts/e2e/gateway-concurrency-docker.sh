@@ -8,33 +8,33 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-gateway-concurrency-e2e" AUROTRONE_GATEWAY_CONCURRENCY_E2E_IMAGE)"
-ARTIFACT_DIR="${AUROTRONE_GATEWAY_CONCURRENCY_ARTIFACT_DIR:-$ROOT_DIR/.artifacts/gateway-concurrency}"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-gateway-concurrency-e2e" MAX_GATEWAY_CONCURRENCY_E2E_IMAGE)"
+ARTIFACT_DIR="${MAX_GATEWAY_CONCURRENCY_ARTIFACT_DIR:-$ROOT_DIR/.artifacts/gateway-concurrency}"
 mkdir -p "$ARTIFACT_DIR"
 
 docker_e2e_build_or_reuse "$IMAGE_NAME" gateway-concurrency "$ROOT_DIR/scripts/e2e/Dockerfile" "$ROOT_DIR"
 
 BENCH_ARGS=(
   --entry /app/dist/entry.js
-  --concurrency "${AUROTRONE_GATEWAY_CONCURRENCY:-12}"
-  --session-count "${AUROTRONE_GATEWAY_CONCURRENCY_SESSIONS:-48}"
-  --history-clients "${AUROTRONE_GATEWAY_CONCURRENCY_HISTORY_CLIENTS:-3}"
-  --history-burst "${AUROTRONE_GATEWAY_CONCURRENCY_HISTORY_BURST:-5}"
-  --session-updates "${AUROTRONE_GATEWAY_CONCURRENCY_SESSION_UPDATES:-0}"
-  --session-update-clients "${AUROTRONE_GATEWAY_CONCURRENCY_SESSION_UPDATE_CLIENTS:-4}"
-  --subscribers "${AUROTRONE_GATEWAY_CONCURRENCY_SUBSCRIBERS:-6}"
-  --stream-chunk-delay-ms "${AUROTRONE_GATEWAY_CONCURRENCY_STREAM_DELAY_MS:-1000}"
-  --timeout-ms "${AUROTRONE_GATEWAY_CONCURRENCY_TIMEOUT_MS:-180000}"
+  --concurrency "${MAX_GATEWAY_CONCURRENCY:-12}"
+  --session-count "${MAX_GATEWAY_CONCURRENCY_SESSIONS:-48}"
+  --history-clients "${MAX_GATEWAY_CONCURRENCY_HISTORY_CLIENTS:-3}"
+  --history-burst "${MAX_GATEWAY_CONCURRENCY_HISTORY_BURST:-5}"
+  --session-updates "${MAX_GATEWAY_CONCURRENCY_SESSION_UPDATES:-0}"
+  --session-update-clients "${MAX_GATEWAY_CONCURRENCY_SESSION_UPDATE_CLIENTS:-4}"
+  --subscribers "${MAX_GATEWAY_CONCURRENCY_SUBSCRIBERS:-6}"
+  --stream-chunk-delay-ms "${MAX_GATEWAY_CONCURRENCY_STREAM_DELAY_MS:-1000}"
+  --timeout-ms "${MAX_GATEWAY_CONCURRENCY_TIMEOUT_MS:-180000}"
   --output /artifacts/gateway-concurrency.json
   --json
 )
-if [[ "${AUROTRONE_GATEWAY_CONCURRENCY_VISIBLE_OBSERVER:-1}" == "1" ]]; then
+if [[ "${MAX_GATEWAY_CONCURRENCY_VISIBLE_OBSERVER:-1}" == "1" ]]; then
   BENCH_ARGS+=(--visible-observer)
 fi
-if [[ "${AUROTRONE_GATEWAY_CONCURRENCY_TOOL_EVENTS:-0}" == "1" ]]; then
+if [[ "${MAX_GATEWAY_CONCURRENCY_TOOL_EVENTS:-0}" == "1" ]]; then
   BENCH_ARGS+=(--tool-events)
 fi
-if [[ "${AUROTRONE_GATEWAY_CONCURRENCY_DIAGNOSTICS_TIMELINE:-1}" == "0" ]]; then
+if [[ "${MAX_GATEWAY_CONCURRENCY_DIAGNOSTICS_TIMELINE:-1}" == "0" ]]; then
   BENCH_ARGS+=(--no-diagnostics-timeline)
 fi
 

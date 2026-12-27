@@ -16,7 +16,7 @@ pack_native_plugin_ui_fixture() {
 
 prepare_native_plugin_ui_upgrade() {
   native_plugin_ui_upgrade_enabled || return 0
-  aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install aurotrone-survivor-native-ui@1.0.0 --force
+  max_e2e_fixture_plugin_command max -- plugins install max-survivor-native-ui@1.0.0 --force
   node scripts/e2e/lib/upgrade-survivor/native-plugin-ui.mjs configure omitted
   native_plugin_ui_opt_out capture
 }
@@ -42,21 +42,21 @@ native_plugin_ui_opt_out() (
   fi
   ARTIFACT_ROOT="$source_artifacts/native-ui-opt-out"
   mkdir -p "$ARTIFACT_ROOT" "$probe/home" "$probe/state"
-  export HOME="$probe/home" USERPROFILE="$probe/home" AUROTRONE_HOME="$probe/home"
-  export AUROTRONE_STATE_DIR="$probe/state" AUROTRONE_CONFIG_PATH="$probe/state/aurotrone.json"
-  export AUROTRONE_TEST_WORKSPACE_DIR="$probe/state/workspace" AUROTRONE_GATEWAY_PORT=18789
-  unset AUROTRONE_PROFILE AUROTRONE_AGENT_DIR PI_CODING_AGENT_DIR DISCORD_BOT_TOKEN TELEGRAM_BOT_TOKEN
+  export HOME="$probe/home" USERPROFILE="$probe/home" MAX_HOME="$probe/home"
+  export MAX_STATE_DIR="$probe/state" MAX_CONFIG_PATH="$probe/state/max.json"
+  export MAX_TEST_WORKSPACE_DIR="$probe/state/workspace" MAX_GATEWAY_PORT=18789
+  unset MAX_PROFILE MAX_AGENT_DIR PI_CODING_AGENT_DIR DISCORD_BOT_TOKEN TELEGRAM_BOT_TOKEN
   export npm_config_prefix="$probe/npm-prefix" NPM_CONFIG_PREFIX="$probe/npm-prefix"
   export PATH="$npm_config_prefix/bin:$PATH"
-  export AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_ROOT"
-  BASELINE_PACKAGE_ROOT="$npm_config_prefix/lib/node_modules/aurotrone"
+  export MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_ROOT"
+  BASELINE_PACKAGE_ROOT="$npm_config_prefix/lib/node_modules/max"
   UPDATE_JSON="$ARTIFACT_ROOT/update.json"
   UPDATE_ERR="$ARTIFACT_ROOT/update.err"
   POST_UPDATE_VALIDATE_JSON="$ARTIFACT_ROOT/post-update-validate.json"
   POST_UPDATE_VALIDATE_ERR="$ARTIFACT_ROOT/post-update-validate.err"
   GATEWAY_LOG="$ARTIFACT_ROOT/baseline-gateway.log"
   SYSTEMCTL_SHIM_PID_FILE="$ARTIFACT_ROOT/systemctl-shim.pid"
-  export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE="$SYSTEMCTL_SHIM_PID_FILE"
+  export MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE="$SYSTEMCTL_SHIM_PID_FILE"
   gateway_pid=""
   update_repair_required=0
   initial_update_observation_root=""
@@ -64,7 +64,7 @@ native_plugin_ui_opt_out() (
   if [ "$mode" = capture ]; then
     cp "$source_artifacts/native-ui-fixture.tgz" "$ARTIFACT_ROOT/native-ui-fixture.tgz"
     [ "$(read_installed_version)" = "$baseline_version" ] || return 1
-    aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install aurotrone-survivor-native-ui@1.0.0 --force
+    max_e2e_fixture_plugin_command max -- plugins install max-survivor-native-ui@1.0.0 --force
     node scripts/e2e/lib/upgrade-survivor/native-plugin-ui.mjs configure false
     start_gateway
     node scripts/e2e/lib/upgrade-survivor/native-plugin-ui.mjs probe baseline false "$baseline_version"

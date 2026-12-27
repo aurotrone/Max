@@ -1,4 +1,4 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
 import { createMemo, createSignal } from "solid-js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { SkillStatusEntry, SkillStatusReport } from "../../api/types.ts";

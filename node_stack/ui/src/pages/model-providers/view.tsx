@@ -56,7 +56,7 @@ function AddProvider(props: ModelProvidersViewProps) {
     props.unconfiguredProviders.find((entry) => entry.id === props.addProviderId);
   return (
     <Show when={props.addProviderOpen}>
-      <aurotrone-modal-dialog
+      <max-modal-dialog
         label={t(
           props.addProviderProfileId
             ? "modelProviders.apiKey.replaceNamed"
@@ -103,7 +103,7 @@ function AddProvider(props: ModelProvidersViewProps) {
             </Show>
             {renderMutationMessage(props.messages.add)}
           </div>
-          <aurotrone-modal-actions class="oc-dialog__footer model-setup-wizard__footer">
+          <max-modal-actions class="oc-dialog__footer model-setup-wizard__footer">
             <button class="btn" disabled={busy()} onClick={() => props.onAddProviderToggle()}>
               {t(props.addStartChat ? "common.close" : "common.cancel")}
             </button>
@@ -142,9 +142,9 @@ function AddProvider(props: ModelProvidersViewProps) {
                 </button>
               )}
             </Show>
-          </aurotrone-modal-actions>
+          </max-modal-actions>
         </div>
-      </aurotrone-modal-dialog>
+      </max-modal-dialog>
     </Show>
   );
 }
@@ -427,7 +427,7 @@ export function renderModelProvidersPageShell(props: {
         subtitle={
           <>
             {t("subtitles.modelProviders")}{" "}
-            <LearnMoreLink url={"https://docs.aurotrone.ai/concepts/model-providers"} />
+            <LearnMoreLink url={"https://docs.max.ai/concepts/model-providers"} />
           </>
         }
       />

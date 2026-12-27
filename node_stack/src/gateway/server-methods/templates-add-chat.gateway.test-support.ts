@@ -5,11 +5,11 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { getRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import type { DedupeEntry } from "../server-shared.js";
 import { createDeletionCron } from "./agents-delete.fixture.test-support.js";
 import { templatesAddHandlers } from "./templates-add.js";
@@ -17,8 +17,8 @@ import type { GatewayRequestHandlerOptions, RespondFn } from "./types.js";
 
 export async function withGateway(
   run: (gateway: {
-    state: AurotroneTestState;
-    config: () => AurotroneConfig;
+    state: MaxTestState;
+    config: () => MaxConfig;
     root: string;
     cron: ReturnType<typeof createDeletionCron>["cron"];
     cronAddCount: () => number;
@@ -27,22 +27,22 @@ export async function withGateway(
     status: (requestId: string, agentId: string, recoveryScope?: string) => Promise<unknown>;
     workspace: (agentId: string) => string;
   }) => Promise<void>,
-  entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {},
-  tools?: AurotroneConfig["tools"],
+  entries: NonNullable<MaxConfig["agents"]>["entries"] = {},
+  tools?: MaxConfig["tools"],
   hostModels: ModelChoice[] | Error = [],
 ) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "template-chat-add",
       env: {
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
-        AUROTRONE_AUROHUB_URL: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+        MAX_AUROHUB_URL: undefined,
         AUROHUB_URL: undefined,
       },
     },
     async (state) => {
-      let config: AurotroneConfig = {
+      let config: MaxConfig = {
         ...(tools ? { tools } : {}),
         gateway: { controlUi: { experimental: { templates: true } } },
         agents: {
@@ -50,7 +50,7 @@ export async function withGateway(
           ...(Object.keys(entries).length > 0 ? { ownership: "explicit" as const } : {}),
           defaults: { model: "ollama/test-model" },
         },
-        plugins: { entries: { "expedia-aurotrone": { enabled: false } } },
+        plugins: { entries: { "expedia-max": { enabled: false } } },
       };
       await state.writeConfig(config);
       setRuntimeConfigSnapshot(config);

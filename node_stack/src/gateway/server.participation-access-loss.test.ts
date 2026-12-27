@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
@@ -16,7 +16,7 @@ import {
   requestRpcSourceCancellation,
 } from "../sessions/session-controller.rpc-sources.js";
 import { hasReplyOperationExecutionStarted } from "../sessions/session-controller.state.js";
-import { STOPPED_PARTIAL_MODEL_TAG } from "../shared/transcript-only-aurotrone-assistant.js";
+import { STOPPED_PARTIAL_MODEL_TAG } from "../shared/transcript-only-max-assistant.js";
 import type * as ChatAbortLifecycle from "./chat-abort-lifecycle-internal.js";
 import { withInvitedGuestGateway } from "./guest-session-access.test-support.js";
 import * as abortMetadata from "./server-methods/chat-aborted-partial.js";

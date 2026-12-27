@@ -22,9 +22,9 @@ export function renderAgentWorkspaceInstructionSnapshot(
     return { files, instructions: "" };
   }
   const lines = [
-    "## Aurotrone Agent Workspace Instructions",
+    "## Max Agent Workspace Instructions",
     "",
-    "Aurotrone loaded this bounded snapshot from the configured agent workspace.",
+    "Max loaded this bounded snapshot from the configured agent workspace.",
     "",
   ];
   for (const file of files) {

@@ -14,7 +14,7 @@ import type { AuthProfileStore } from "../../agents/auth-profiles/types.js";
 import { model as createModel, row } from "../../agents/model-catalog-fixtures.test-support.js";
 import * as openAIModelRoutes from "../../agents/openai-model-routes.js";
 import type { AgentModelConfig } from "../../config/types.agents-shared.js";
-import type { ModelDefinitionConfig, AurotroneConfig } from "../../config/types.js";
+import type { ModelDefinitionConfig, MaxConfig } from "../../config/types.js";
 import * as gateway from "../../gateway/call.js";
 import * as gatewayLock from "../../infra/gateway-lock.js";
 import { getCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
@@ -32,13 +32,13 @@ const mocks = vi.hoisted(() => {
   };
   return {
     store,
-    resolveAgentDir: vi.fn().mockReturnValue("/tmp/aurotrone-agent"),
-    resolveAgentWorkspaceDir: vi.fn().mockReturnValue("/tmp/aurotrone-agent/workspace"),
+    resolveAgentDir: vi.fn().mockReturnValue("/tmp/max-agent"),
+    resolveAgentWorkspaceDir: vi.fn().mockReturnValue("/tmp/max-agent/workspace"),
     ensureAuthProfileStore: vi.fn().mockReturnValue(store),
     getRuntimeAuthProfileStoreSnapshot: vi.fn(),
     loadPersistedAuthProfileStore: vi.fn().mockReturnValue(store),
     resolveAuthStorePathForDisplayAsync: vi.fn(
-      async (agentDir?: string) => `${agentDir ?? "/tmp/aurotrone-agent"}/auth-profiles.json`,
+      async (agentDir?: string) => `${agentDir ?? "/tmp/max-agent"}/auth-profiles.json`,
     ),
     resolveEnvApiKey: vi.fn((_provider: string): { apiKey: string; source: string } | null => null),
     resolveProviderEnvAuthLookupMaps: vi.fn().mockReturnValue({
@@ -48,7 +48,7 @@ const mocks = vi.hoisted(() => {
     }),
     listProviderEnvAuthLookupKeys: vi.fn(() => ["anthropic", "google", "openai", "openai"]),
     listKnownProviderEnvApiKeyNames: vi.fn(() => Object.values(envCandidateMap).flat().toSorted()),
-    createConfigIO: vi.fn(() => ({ configPath: "/tmp/aurotrone-dev/aurotrone.json" })),
+    createConfigIO: vi.fn(() => ({ configPath: "/tmp/max-dev/max.json" })),
     loadConfig: vi.fn(),
     loadProviderUsageSummary: vi.fn().mockResolvedValue(undefined),
     runAuthProbes: vi
@@ -82,7 +82,7 @@ vi.mock("../../agents/agent-scope.js", async (importOriginal) => ({
   resolveAgentWorkspaceDir: mocks.resolveAgentWorkspaceDir,
 }));
 vi.mock("../../agents/workspace.js", () => ({
-  resolveDefaultAgentWorkspaceDir: vi.fn().mockReturnValue("/tmp/aurotrone-agent/workspace"),
+  resolveDefaultAgentWorkspaceDir: vi.fn().mockReturnValue("/tmp/max-agent/workspace"),
 }));
 vi.mock("../../agents/auth-profiles/paths.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../agents/auth-profiles/paths.js")>()),
@@ -229,7 +229,7 @@ it.each([false, true])("keeps exact configured aliases (reverse=%s)", async (rev
   const models = Object.fromEntries(
     ids.map((id) => [`custom/${id}`, { alias: id === "model" ? "flat" : "nested" }]),
   );
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     ...statusConfig(nested, [flat], false, {
       models,
       utilityModel: "nested",
@@ -275,20 +275,20 @@ it("keeps configured model controls out of text status while preserving JSON", a
 
 function codexRoute(
   status: string,
-  effective = { kind: "profiles", detail: "/tmp/aurotrone-agent/auth-profiles.json" },
+  effective = { kind: "profiles", detail: "/tmp/max-agent/auth-profiles.json" },
 ) {
   return { provider: "openai", runtime: "codex", authProvider: "openai", status, effective };
 }
 
 function configureAgents(
   defaults: AgentDefaults,
-  entries: NonNullable<AurotroneConfig["agents"]>["entries"],
+  entries: NonNullable<MaxConfig["agents"]>["entries"],
   ownership?: "explicit",
 ) {
   mocks.loadConfig.mockReturnValue({ agents: { defaults, entries, ownership } });
 }
 
-type AgentDefaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+type AgentDefaults = NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>;
 function statusConfig(
   primary: string,
   fallbacks: string[] = [],
@@ -350,7 +350,7 @@ describe("modelsStatusCommand auth overview", () => {
     mocks.store.profiles = {};
     mocks.resolveRuntimeSyntheticAuthProviderRefs.mockReturnValue(["claude-cli"]);
     mocks.resolveProviderSyntheticAuthWithPlugin.mockReturnValue({
-      apiKey: "aurotrone:claude-cli-native-auth",
+      apiKey: "max:claude-cli-native-auth",
       source: "Claude CLI native auth",
       mode: "oauth",
       nativeAuth: { runtime: "claude-cli", mode: "oauth", display: { kind: "subscription" } },
@@ -391,12 +391,12 @@ describe("modelsStatusCommand auth overview", () => {
       expectText(text, "Unavailable auth profiles", `cooldown:${classification ?? reason}`);
       if (!classification) {
         expect(payload.auth.unusableProfiles[0].recoveryHint).toBe(
-          "Re-authenticate with `aurotrone models auth login --provider anthropic --profile-id 'anthropic:default'`.",
+          "Re-authenticate with `max models auth login --provider anthropic --profile-id 'anthropic:default'`.",
         );
         expectText(
           text,
           "anthropic:default (anthropic) cooldown:session_expired",
-          "aurotrone models auth login --provider anthropic",
+          "max models auth login --provider anthropic",
         );
       }
     },
@@ -405,7 +405,7 @@ describe("modelsStatusCommand auth overview", () => {
   it("keeps status metadata scoped while another operation publishes metadata", async () => {
     const scope = {
       config: mocks.loadConfig(),
-      workspaceDir: "/tmp/aurotrone-agent/workspace",
+      workspaceDir: "/tmp/max-agent/workspace",
       env: process.env,
     };
     const catalogStarted = createDeferred();
@@ -481,16 +481,16 @@ describe("modelsStatusCommand auth overview", () => {
     expect(payload.allowed).toEqual(allowed);
   });
 
-  it("honors AUROTRONE_AGENT_DIR when no --agent override is provided", async () => {
+  it("honors MAX_AGENT_DIR when no --agent override is provided", async () => {
     const { payload } = await withEnvAsync(
-      { AUROTRONE_AGENT_DIR: "/tmp/aurotrone-isolated-agent" },
+      { MAX_AGENT_DIR: "/tmp/max-isolated-agent" },
       () => jsonStatus(),
     );
 
-    expect(mocks.ensureAuthProfileStore).toHaveBeenCalledWith("/tmp/aurotrone-isolated-agent");
+    expect(mocks.ensureAuthProfileStore).toHaveBeenCalledWith("/tmp/max-isolated-agent");
     expect(payload).toMatchObject({
-      agentDir: "/tmp/aurotrone-isolated-agent",
-      auth: { storePath: "/tmp/aurotrone-isolated-agent/auth-profiles.json" },
+      agentDir: "/tmp/max-isolated-agent",
+      auth: { storePath: "/tmp/max-isolated-agent/auth-profiles.json" },
     });
   });
 
@@ -499,7 +499,7 @@ describe("modelsStatusCommand auth overview", () => {
       {},
       { jeremiah: { model: { primary: "openai/gpt-4", fallbacks: ["openai/gpt-3.5"] } } },
     );
-    mocks.resolveAgentDir.mockReturnValue("/tmp/aurotrone-agent-custom");
+    mocks.resolveAgentDir.mockReturnValue("/tmp/max-agent-custom");
     mocks.resolveEnvApiKey.mockImplementation((provider) =>
       provider === "openai"
         ? { apiKey: "synthetic-openai-key", source: "shell env: OPENAI_API_KEY" }
@@ -509,7 +509,7 @@ describe("modelsStatusCommand auth overview", () => {
     const { payload } = await jsonStatus({ agent: "Jeremiah" });
     expect(payload).toMatchObject({
       agentId: "jeremiah",
-      agentDir: "/tmp/aurotrone-agent-custom",
+      agentDir: "/tmp/max-agent-custom",
       defaultModel: "openai/gpt-4",
       fallbacks: ["openai/gpt-3.5"],
       modelConfig: { defaultSource: "agent", fallbacksSource: "agent" },
@@ -517,7 +517,7 @@ describe("modelsStatusCommand auth overview", () => {
     expect(payload.auth.providers).toContainEqual(
       expect.objectContaining({
         provider: "openai",
-        effective: { kind: "profiles", detail: "/tmp/aurotrone-agent-custom/auth-profiles.json" },
+        effective: { kind: "profiles", detail: "/tmp/max-agent-custom/auth-profiles.json" },
       }),
     );
   });
@@ -973,7 +973,7 @@ describe("modelsStatusCommand auth overview", () => {
       modelConfig: { defaultSource: "defaults", fallbacksSource: "defaults" },
     });
     expectText(output, "Default (defaults)", `Fallbacks (${fallbacks.length}) (defaults)`);
-    expect(mocks.ensureAuthProfileStore).toHaveBeenLastCalledWith("/tmp/aurotrone-agent");
+    expect(mocks.ensureAuthProfileStore).toHaveBeenLastCalledWith("/tmp/max-agent");
   });
 
   it("reports rejected and unavailable provider catalog outcomes", async () => {
@@ -1004,9 +1004,9 @@ describe("modelsStatusCommand auth overview", () => {
 
     const { runtime: localRuntime, payload } = await jsonStatus();
     expect(localRuntime.error.mock.calls.flat()).toEqual([
-      "Model discovery authentication was rejected for xai (profile xai:work). Open Models in the Control UI to check sign-in and catalog access, then run aurotrone models list --refresh.",
-      "Model discovery is unavailable for offline. Check provider credentials and models.providers.offline.baseUrl on the selected Gateway, then run aurotrone models list --refresh.",
-      "Model discovery is unavailable for ollama. Check provider credentials and models.providers.ollama.baseUrl on the selected Gateway, then run aurotrone models list --refresh.",
+      "Model discovery authentication was rejected for xai (profile xai:work). Open Models in the Control UI to check sign-in and catalog access, then run max models list --refresh.",
+      "Model discovery is unavailable for offline. Check provider credentials and models.providers.offline.baseUrl on the selected Gateway, then run max models list --refresh.",
+      "Model discovery is unavailable for ollama. Check provider credentials and models.providers.ollama.baseUrl on the selected Gateway, then run max models list --refresh.",
     ]);
     expect(localRuntime.log).toHaveBeenCalledOnce();
     expect(payload).not.toHaveProperty("providerOutcomes");

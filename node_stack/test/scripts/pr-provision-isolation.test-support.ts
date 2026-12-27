@@ -23,7 +23,7 @@ export function createProvisionIsolationFixture(directory: string, canonical: st
   const launches = join(root, "provisioner-launches.txt");
   const observations = join(root, "provisioner-stores.jsonl");
   const preload = join(root, "provisioner-store-preload.mjs");
-  const stateDatabase = join(repository, ".local", "pr-state", "state", "aurotrone.sqlite");
+  const stateDatabase = join(repository, ".local", "pr-state", "state", "max.sqlite");
   const snapshotCache = join(repository, ".local", "pr-state", "snapshot-cache");
   writeFileSync(launches, "");
   writeFileSync(observations, "");
@@ -79,9 +79,9 @@ function assertPrivateState(location) {
   const scopedBackup = location.startsWith(stateDatabase + '.pre-startup-migration-') &&
     /^[a-f0-9-]+\\.scoped\\.bak$/.test(location.slice((stateDatabase + '.pre-startup-migration-').length));
   const staged = path.relative(snapshotCache, location).split(path.sep);
-  const snapshot = staged.length >= 4 && /^aurotrone(?:-\\d+)?$/.test(staged[0]) &&
+  const snapshot = staged.length >= 4 && /^max(?:-\\d+)?$/.test(staged[0]) &&
     /^sqlite-[a-f0-9]{24}$/.test(staged[1]) &&
-    staged.slice(2, -1).every(name => /^aurotrone-sqlite-readonly-v2-[A-Za-z0-9]{6}$/.test(name)) &&
+    staged.slice(2, -1).every(name => /^max-sqlite-readonly-v2-[A-Za-z0-9]{6}$/.test(name)) &&
     ['owner.sqlite', 'database.sqlite', 'database.sqlite.partial'].includes(staged.at(-1));
   assert(location === stateDatabase || location === clientDatabase || scopedBackup || snapshot,
     'Unexpected provisioning SQLite store: ' + location);
@@ -170,8 +170,8 @@ if (provisioner) {
   try {
     await import(pathToFileURL(entry).href);
   } finally {
-    const {closeAurotroneStateDatabaseAsync} = await importSource('src/state/aurotrone-state-db.ts');
-    await closeAurotroneStateDatabaseAsync();
+    const {closeMaxStateDatabaseAsync} = await importSource('src/state/max-state-db.ts');
+    await closeMaxStateDatabaseAsync();
   }
 }
 `,

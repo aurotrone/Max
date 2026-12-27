@@ -14,7 +14,7 @@ The workflow builds the exact trusted `main` commit at dispatch (`github.sha`);
 there is no caller-selected source ref or second checkout. The main-only job
 condition and pinned checkout keep the helper and application on that same commit.
 Build preparation fixes `GIT_COMMIT` to that full SHA and
-`AUROTRONE_BUILD_TIMESTAMP` to that commit’s UTC committer time (`.000Z`), removing
+`MAX_BUILD_TIMESTAMP` to that commit’s UTC committer time (`.000Z`), removing
 wall-clock drift in build metadata. This does not establish bit-reproducible
 compiler or executable output. Both
 macOS deployment-target variables are `27.0`. The pinned compiler and its
@@ -26,7 +26,7 @@ binary’s minimum OS. This experiment does **not** support the Mac app’s macO
 15.0 floor. A separately built and qualified compiler profile is required for
 that release target.
 
-The workflow uses the existing [standalone builder](https://docs.aurotrone.ai/install/standalone), including
+The workflow uses the existing [standalone builder](https://docs.max.ai/install/standalone), including
 its complete default plugin selection. C2, original-TypeScript, Intel, Linux,
 and universal application packaging are outside this first workflow. Successful
 version/help smoke is a packaging check, not full runtime qualification.
@@ -73,7 +73,7 @@ Evidence includes exact source/compiler identities, runtime/UI/AOT phase wall an
 CPU time, one-second sampled process-tree peak RSS, and Darwin `time -l` output.
 The sampled tree peak is a lower bound; short-lived peaks may be missed. The
 artifact is a tar archive that preserves permissions and sidecar symlinks; it
-includes `aurotrone`, `runtime/`, `manifest.json`, and an explicit unsigned
+includes `max`, `runtime/`, `manifest.json`, and an explicit unsigned
 experiment descriptor. Keep the full directory together. Do not install it over
 a production app or use it as notarized distribution evidence.
 

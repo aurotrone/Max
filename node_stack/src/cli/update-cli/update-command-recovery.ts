@@ -21,8 +21,8 @@ import {
   UpdateRecoveryRequiredError,
 } from "../../infra/update-run-recovery.js";
 import { readCurrentGitUpdateRecovery } from "../../infra/update-runner-git-recovery.js";
-import { openDoctorStateSchemaReadAdmission } from "../../state/aurotrone-state-db-doctor-schema.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { openDoctorStateSchemaReadAdmission } from "../../state/max-state-db-doctor-schema.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import type { MutableUpdateExecutionParams } from "./update-command-execution.types.js";
 import { captureUpdateCommandExecutorAuthority } from "./update-command-executor-capabilities.js";
@@ -132,7 +132,7 @@ export async function assertUpdateCommandPackageFinalization(
     const env = cloneEnvWithPlatformSemantics(
       params.ownedManagedUpdateEnv ?? params.opts.run?.env ?? process.env,
     );
-    const targetPath = resolveAurotroneStateSqlitePath(env);
+    const targetPath = resolveMaxStateSqlitePath(env);
     const pluginCohort = run && executor ? { runId: run.runId, fence: executor } : undefined;
     const selected = { env, path: targetPath, pluginCohort };
     await assertUpdateRecoveryAdmission(selected);
@@ -141,7 +141,7 @@ export async function assertUpdateCommandPackageFinalization(
       selected,
     );
     assertCurrent();
-    if (run && resolveAurotroneStateSqlitePath(run.env) !== targetPath) {
+    if (run && resolveMaxStateSqlitePath(run.env) !== targetPath) {
       const history = { env: cloneEnvWithPlatformSemantics(run.env ?? process.env), pluginCohort };
       await assertUpdateRecoveryAdmission(history);
       assertUpdateRecoveryAdmissionFacts(

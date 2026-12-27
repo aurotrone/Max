@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { readPersistedMediaFacts } from "../../media/media-facts.js";
 import { resolveAttemptFsWorkspaceOnly } from "../embedded-agent-runner/run/attempt-prompt-helpers.js";
 import type { EmbeddedRunAttemptParams } from "../embedded-agent-runner/run/types.js";
@@ -8,7 +8,7 @@ import { bindHarnessReplyMedia } from "./reply-media.js";
 
 export function bindHarnessMedia(params: {
   attempt: Partial<EmbeddedRunAttemptParams>;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   assertActive: () => void;
   signal: AbortSignal;
 }) {

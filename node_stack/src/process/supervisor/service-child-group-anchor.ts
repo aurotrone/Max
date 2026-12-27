@@ -4,8 +4,8 @@ import { closeSync } from "node:fs";
 import { createRequire, flushCompileCache } from "node:module";
 import { Socket } from "node:net";
 import type { Readable } from "node:stream";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type * as lineageWriter from "../../node-host/node-worker-lineage-completion.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { monotonicNow, remainingMonotonicMs as left } from "../../shared/monotonic-time.js";
@@ -496,7 +496,7 @@ export function runServiceChildGroupAnchor(): void {
         workerStarted = true;
         command.send(
           {
-            type: "aurotrone-worker-start-v1",
+            type: "max-worker-start-v1",
             lineageFds: workerLineageFds,
             ...(start.nativeProcessOwner ? { nativeProcessOwner: start.nativeProcessOwner } : {}),
           },

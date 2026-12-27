@@ -26,7 +26,7 @@ const actionStep = (action: string) =>
   );
 const baseContext = {
   eventName: "workflow_dispatch",
-  repository: "aurotrone/aurotrone",
+  repository: "max/Max",
   runAttempt: 1,
 } as const;
 const candidatePackage = "synthetic candidate package\n";
@@ -35,7 +35,7 @@ function fixture(
   label: string,
   inherited: NodeJS.ProcessEnv = { SystemRoot: process.env.SystemRoot, BASH_ENV: "", ENV: "" },
 ) {
-  const root = tempDirs.make(`aurotrone-published-driver-${label}-`);
+  const root = tempDirs.make(`max-published-driver-${label}-`);
   const file = (name: string, content?: string) => {
     const target = path.join(root, name);
     if (content !== undefined) {
@@ -63,7 +63,7 @@ function fixture(
 
 it.each([
   { paths: ["src\\infra\\update-runner.ts"], expected: true },
-  { paths: ["src/state/aurotrone-state-lease.ts"], expected: false },
+  { paths: ["src/state/max-state-lease.ts"], expected: false },
   { paths: null, expected: true },
   { paths: [""], expected: true },
 ])("retains dispatch owner selection for $paths: $expected", ({ paths, expected }) => {
@@ -82,7 +82,7 @@ it.each<
   ["pull_request", "src/daemon/systemd.ts", true],
   ["push", "src/agents/context-window-guard.ts", true],
   ["workflow_dispatch", "src/plugins/plugin-native-assignments.ts", true],
-  ["schedule", "src/state/aurotrone-state-db-open.ts", true],
+  ["schedule", "src/state/max-state-db-open.ts", true],
   ["pull_request", "scripts/update-gateway.sh", false],
   ["workflow_dispatch", "src/infra/update-runner.ts", false, true],
 ] as const)(
@@ -98,8 +98,8 @@ it.each<
       scopeEnv:
         eventName === "schedule"
           ? {
-              AUROTRONE_CI_VALIDATION_TIER: "main",
-              AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40),
+              MAX_CI_VALIDATION_TIER: "main",
+              MAX_CI_WORKFLOW_REVISION: "a".repeat(40),
             }
           : {},
     });
@@ -138,7 +138,7 @@ it("passes the candidate companion registry through the native installer job", (
     prepublishPluginRegistryManifestSha256: "a".repeat(64),
   };
   const registryJson = JSON.stringify(registry);
-  const caller = readWorkflow(".github/workflows/aurotrone-cross-os-release-checks-reusable.yml")
+  const caller = readWorkflow(".github/workflows/max-cross-os-release-checks-reusable.yml")
     .jobs.linux_shell_installer;
   const forwarded = evaluateWorkflowExpression(caller.with.prepublish_plugin_registry_json, {
     ...baseContext,
@@ -229,7 +229,7 @@ it
   const before = "a".repeat(32);
   const middle = "b".repeat(32);
   const after = "c".repeat(32);
-  const unit = "aurotrone-gateway.service";
+  const unit = "max-gateway.service";
   const version = scenario === "wrong-version" ? "2026.11.35" : "2026.11.34";
   const start = (id: string, pid: string) => [
     {
@@ -296,7 +296,7 @@ it
   f.file("native.sh", readFileSync("scripts/e2e/install-cli-stopped-systemd.sh", "utf8"));
   f.executable("id", [
     "#!/bin/bash",
-    "if [[ $1 == -un ]]; then echo aurotrone-e2e; else echo 1002; fi",
+    "if [[ $1 == -un ]]; then echo max-e2e; else echo 1002; fi",
   ]);
   f.executable("curl", ["#!/bin/bash", "exit 0"]);
   f.executable("npm", ["#!/bin/bash", "exit 0"]);
@@ -313,7 +313,7 @@ it
       --property=InvocationID) if [[ -f installed ]]; then echo ${after}; else echo ${before}; fi ;;
       --property=MainPID) if [[ -f switched ]]; then echo 55; elif [[ -f installed ]]; then echo 43; else echo 41; fi ;;
       --property=FragmentPath) echo "$HOME/.config/systemd/user/${scenario === "wrong-unit" ? "other.service" : unit}" ;;
-      --property=ExecStart) echo "$HOME/.local/lib/node_modules/aurotrone/dist/index.js gateway --port ${scenario === "wrong-port" ? 1234 : 28789}" ;;
+      --property=ExecStart) echo "$HOME/.local/lib/node_modules/max/dist/index.js gateway --port ${scenario === "wrong-port" ? 1234 : 28789}" ;;
       --property=ActiveState) echo active ;;
       *) exit 1 ;;
     esac`,
@@ -321,15 +321,15 @@ it
   f.file(
     "install.sh",
     `touch installed
-    if [[ "$AUROTRONE_DIAGNOSTIC_EXPECTED_BUILD" == "${candidate}" ]]; then echo 'archive available'; fi
-    cp package/dist/build-info.json "$HOME/.local/lib/node_modules/aurotrone/dist/"
+    if [[ "$MAX_DIAGNOSTIC_EXPECTED_BUILD" == "${candidate}" ]]; then echo 'archive available'; fi
+    cp package/dist/build-info.json "$HOME/.local/lib/node_modules/max/dist/"
     ${disk ? "echo 'Could not check whether the Gateway was running; leaving it unchanged'" : ":"}
     echo 'Doctor: maintenance begin'
     ${disk ? ":" : "echo 'WARNING: The running Gateway restarted itself for the replaced installation during this stop; its service was inspected again and the restarted process is drained and stopped instead.'"}
     echo 'Stopped the managed Gateway for Doctor repair.'
     echo 'Doctor: maintenance finish'
-    echo 'Restarted systemd service: aurotrone-gateway.service'
-    ${scenario.endsWith("duplicate-restore") ? "echo 'Restarted systemd service: aurotrone-gateway.service'" : ":"}
+    echo 'Restarted systemd service: max-gateway.service'
+    ${scenario.endsWith("duplicate-restore") ? "echo 'Restarted systemd service: max-gateway.service'" : ":"}
     ${scenario === "missing-doctor" || scenario === "disk-no-verify" ? ":" : "echo 'Gateway restarted and verified after Doctor maintenance.'"}
     ${disk ? ":" : "echo 'Warning: Replaced stale Gateway PID 41 through its service manager; verified 2026.11.34 build candidate after Doctor maintenance.'"}
     echo 'Doctor: maintenance release'
@@ -403,7 +403,7 @@ it
         runtime: { state: "active", status: "running", pid, systemd: { scope: "user", unit } },
         layout: {
           packageRootReal:
-            scenario === "wrong-install" ? "/other" : f.file(".local/lib/node_modules/aurotrone"),
+            scenario === "wrong-install" ? "/other" : f.file(".local/lib/node_modules/max"),
         },
       },
       gateway: { port: 28789, portSource: "service args" },
@@ -420,10 +420,10 @@ it
   };
   const result = f.run(
     `
-    mkdir -p .local/bin .local/lib/node_modules/aurotrone/dist
-    echo '{"version":"2026.11.33","buildId":"${published}"}' > .local/lib/node_modules/aurotrone/dist/build-info.json
+    mkdir -p .local/bin .local/lib/node_modules/max/dist
+    echo '{"version":"2026.11.33","buildId":"${published}"}' > .local/lib/node_modules/max/dist/build-info.json
     tar -czf candidate.tgz package
-    cat > .local/bin/aurotrone <<'SH'
+    cat > .local/bin/max <<'SH'
 #!/bin/bash
 case "$*" in
   'gateway status '*)
@@ -434,15 +434,15 @@ case "$*" in
       echo '${endpoint("old")}'
     fi ;;
   'gateway install '*)
-    mkdir -p .aurotrone/state
-    node -e 'const db = new (require("node:sqlite").DatabaseSync)(".aurotrone/state/aurotrone.sqlite");
+    mkdir -p .max/state
+    node -e 'const db = new (require("node:sqlite").DatabaseSync)(".max/state/max.sqlite");
       db.exec("CREATE TABLE gateway_boot_lifecycle(pid,started_at_ms,completed_at_ms,outcome,reason)");
       const row = db.prepare("INSERT INTO gateway_boot_lifecycle VALUES (?,?,?,?,?)");
       for (const boot of ${JSON.stringify(boots)}) row.run(...boot);' ;;
-  --version) echo 'Aurotrone 2026.11.34' ;;
+  --version) echo 'Max 2026.11.34' ;;
 esac
 SH
-    chmod +x .local/bin/aurotrone
+    chmod +x .local/bin/max
     bash native.sh candidate.tgz install.sh published-running`,
     { HOME: f.file(".") },
   );
@@ -506,15 +506,15 @@ SH
 });
 
 it.each([
-  ["2026.11.34", "extended-stable/2026.11.33", "aurotrone@2026.11.33", "published-running"],
-  ["2026.11.34", "extended-stable/2026.11.33", "aurotrone@2026.10.34", ""],
-  ["2026.11.34", "", "aurotrone@2026.11.33", ""],
-  ["2026.11.35", "extended-stable/2026.11.33", "aurotrone@2026.11.33", ""],
+  ["2026.11.34", "extended-stable/2026.11.33", "max@2026.11.33", "published-running"],
+  ["2026.11.34", "extended-stable/2026.11.33", "max@2026.10.34", ""],
+  ["2026.11.34", "", "max@2026.11.33", ""],
+  ["2026.11.35", "extended-stable/2026.11.33", "max@2026.11.33", ""],
   ["2026.12.12", "", "", ""],
-  ["2026.12.16", "main", "aurotrone@2026.12.15", "resident"],
+  ["2026.12.16", "main", "max@2026.12.15", "resident"],
   ["2026.12.18-beta.2", "", "", "resident"],
 ])("routes native installer %s on %j from %j to %j", (version, target, baseline, expected) => {
-  const caller = readWorkflow(".github/workflows/aurotrone-cross-os-release-checks-reusable.yml")
+  const caller = readWorkflow(".github/workflows/max-cross-os-release-checks-reusable.yml")
     .jobs.linux_shell_installer;
   const context = {
     ...baseContext,
@@ -533,7 +533,7 @@ it.each([
     f.file(`scripts/lib/${name}`, readFileSync(`scripts/lib/${name}`, "utf8"));
   }
   f.file("installer-source/scripts/install.sh", "exit 1");
-  f.file("package/package.json", JSON.stringify({ name: "aurotrone", version }));
+  f.file("package/package.json", JSON.stringify({ name: "max", version }));
   f.executable("sudo", ["#!/bin/bash", 'printf "%s" "${!#}" > scenario']);
   const step = requiredWorkflowStep(
     updateWorkflow.jobs["shell-installer"].steps,
@@ -589,7 +589,7 @@ it.each<[number, number, boolean, boolean, boolean?]>([
     const f = fixture("budget", process.env);
     const actualSha256 = createHash("sha256").update(candidatePackage).digest("hex");
     const expectedSha256 = checksumMismatch ? "0".repeat(64) : actualSha256;
-    f.file(".artifacts/published-driver-package/aurotrone-candidate.tgz", candidatePackage);
+    f.file(".artifacts/published-driver-package/max-candidate.tgz", candidatePackage);
     f.file("summary.md", "");
     f.executable("date", ["#!/bin/sh", "echo 1000"]);
     f.executable("timeout", [
@@ -629,7 +629,7 @@ it.each([
   ["workflow_dispatch", true, {}],
   ["workflow_dispatch", false, { ref: "refs/heads/release" }],
   ["schedule", false, { hit: "true" }],
-  ["push", false, { repository: "contributor/aurotrone" }],
+  ["push", false, { repository: "contributor/max" }],
 ] as const)("cache authorization: %s / allowed=%s / %j", (eventName, allowed, overrides) => {
   const prepare = updateStep("Prepare main published driver seed");
   const save = actionStep("actions/cache/save@");
@@ -705,7 +705,7 @@ it.each([0, 42])(
       CELL_SCRIPT: path.resolve("scripts/e2e/published-driver-update-docker.sh"),
       CANDIDATE: f.file("candidate.tgz"),
       ARTIFACTS: f.file("artifacts"),
-      AUROTRONE_SKIP_DOCKER_BUILD: "1",
+      MAX_SKIP_DOCKER_BUILD: "1",
     });
     expect(direct.status, `${direct.stdout}${direct.stderr}`).toBe(commandExit);
     const calls: string[][] = f
@@ -742,7 +742,7 @@ it.each([
     const driver = readWorkflow(
       ".github/workflows/ci-published-driver-update.yml",
     ).jobs.update.steps.find((step: WorkflowStep) => step.id === "driver");
-    const root = tempDirs.make("aurotrone-frozen-published-driver-");
+    const root = tempDirs.make("max-frozen-published-driver-");
     const bin = path.join(root, "bin");
     const lib = path.join(root, "scripts/lib");
     const output = path.join(root, "outputs");
@@ -766,8 +766,8 @@ it.each([
         ENV: "",
         TARGET_CONTEXT_REF: targetContextRef,
         QUALIFICATION_BASELINES_JSON: JSON.stringify({
-          upgradeBaseline: "aurotrone@2026.9.37",
-          upgradeSurvivorBaselines: ["aurotrone@2026.10.10", "aurotrone@2026.9.37"],
+          upgradeBaseline: "max@2026.9.37",
+          upgradeSurvivorBaselines: ["max@2026.10.10", "max@2026.9.37"],
         }),
         DRIVER_CACHE_MODE: "restore",
         GITHUB_OUTPUT: output,

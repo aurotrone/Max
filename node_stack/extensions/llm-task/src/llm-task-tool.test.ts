@@ -15,7 +15,7 @@ function completionResult(params: Parameters<Complete>[0], text = "{}"): Complet
     model,
     agentId: "main",
     usage: {},
-    execution: { mode: "isolated-agent-runtime", owner: { kind: "harness", id: "aurotrone" } },
+    execution: { mode: "isolated-agent-runtime", owner: { kind: "harness", id: "max" } },
     audit: { caller: { kind: "plugin", id: "llm-task" } },
   };
 }

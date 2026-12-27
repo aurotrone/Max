@@ -1,10 +1,10 @@
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
-import { DEFAULT_WORKER_PENDING_TASKS, WorkerTaskError } from "@aurotrone/worker-runtime";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
+import { DEFAULT_WORKER_PENDING_TASKS, WorkerTaskError } from "@max/worker-runtime";
 import { KeyedAsyncQueue } from "../../plugin-sdk/keyed-async-queue.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 
 const sqliteTranscriptArchiveWorkerQueue = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteTranscriptArchiveWorkerQueue"),
+  Symbol.for("max.sqliteTranscriptArchiveWorkerQueue"),
   () => ({ queue: new KeyedAsyncQueue(), pending: 0 }),
 );
 const SQLITE_TRANSCRIPT_ARCHIVE_WORKER_QUEUE_KEY = "lifecycle-archive";

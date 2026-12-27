@@ -30,7 +30,7 @@ import {
   memoryCapabilityFixtureSource,
   memoryPublicArtifactsFixtureSource,
 } from "./loader-fixture-builders.test-support.js";
-import { loadAurotronePlugins } from "./loader.js";
+import { loadMaxPlugins } from "./loader.js";
 import {
   makePluginLoaderTempDir,
   mkdirSafe,
@@ -78,7 +78,7 @@ import {
 afterEach(globalAfterEach0);
 afterAll(globalAfterAll1);
 
-describe("loadAurotronePlugins", () => {
+describe("loadMaxPlugins", () => {
   it("rejects a repeated named legacy hook before adding another executable handler", () => {
     useNoBundledPlugins();
     const plugin = writePlugin({
@@ -178,7 +178,7 @@ describe("loadAurotronePlugins", () => {
       );`,
     });
     for (const plugin of [first, second]) {
-      writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
+      writeFixtureJson(plugin.dir, "max.plugin.json", {
         id: plugin.id,
         configSchema: { type: "object" },
       });
@@ -186,7 +186,7 @@ describe("loadAurotronePlugins", () => {
 
     clearInternalHooks();
 
-    loadAurotronePlugins({
+    loadMaxPlugins({
       cache: false,
       workspaceDir: first.dir,
       onlyPluginIds: ["hook-context-first", "hook-context-second"],
@@ -356,7 +356,7 @@ describe("loadAurotronePlugins", () => {
         },
       },
       onlyPluginIds: ["activation-replacement"],
-    } satisfies Parameters<typeof loadAurotronePlugins>[0];
+    } satisfies Parameters<typeof loadMaxPlugins>[0];
     const hookInit = vi
       .spyOn(hookRunnerGlobal, "initializeGlobalHookRunner")
       .mockImplementationOnce(() => {
@@ -364,7 +364,7 @@ describe("loadAurotronePlugins", () => {
       });
 
     try {
-      expect(() => loadAurotronePlugins(replacementOptions)).toThrow("hook activation failed");
+      expect(() => loadMaxPlugins(replacementOptions)).toThrow("hook activation failed");
     } finally {
       hookInit.mockRestore();
     }
@@ -378,7 +378,7 @@ describe("loadAurotronePlugins", () => {
     expect(getPluginCommandSpecs().map((command) => command.name)).toEqual(["prior"]);
     expect(priorAuthority!()).toBe(true);
 
-    const activated = loadAurotronePlugins(replacementOptions);
+    const activated = loadMaxPlugins(replacementOptions);
     expect(activated.commands.map((entry) => entry.command.name)).toEqual(["replacement"]);
     expect(getPluginCommandSpecs().map((command) => command.name)).toEqual(["replacement"]);
     expect(priorAuthority!()).toBe(false);
@@ -442,8 +442,8 @@ describe("loadAurotronePlugins", () => {
     fs.writeFileSync(
       path.join(scopedDir, "package.json"),
       JSON.stringify({
-        name: "@aurotrone/scoped-provider",
-        aurotrone: { extensions: ["./index.cjs"] },
+        name: "@max/scoped-provider",
+        max: { extensions: ["./index.cjs"] },
       }),
       "utf-8",
     );
@@ -464,8 +464,8 @@ describe("loadAurotronePlugins", () => {
     fs.writeFileSync(
       path.join(unscopedDir, "package.json"),
       JSON.stringify({
-        name: "@aurotrone/unscoped-provider",
-        aurotrone: { extensions: ["./index.cjs"] },
+        name: "@max/unscoped-provider",
+        max: { extensions: ["./index.cjs"] },
       }),
       "utf-8",
     );
@@ -484,10 +484,10 @@ describe("loadAurotronePlugins", () => {
       enabledByDefault: true,
       providers: ["unscoped-provider"],
     });
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
-    delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+    process.env.MAX_BUNDLED_PLUGINS_DIR = bundledDir;
+    delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
 
-    const scoped = loadAurotronePlugins({
+    const scoped = loadMaxPlugins({
       cache: false,
       activate: false,
       config: {
@@ -511,8 +511,8 @@ describe("loadAurotronePlugins", () => {
     fs.writeFileSync(
       path.join(bundledPluginDir, "package.json"),
       JSON.stringify({
-        name: "@aurotrone/notify-host",
-        aurotrone: { extensions: ["./index.cjs"] },
+        name: "@max/notify-host",
+        max: { extensions: ["./index.cjs"] },
       }),
       "utf-8",
     );
@@ -526,10 +526,10 @@ describe("loadAurotronePlugins", () => {
       });`,
     });
     updatePluginManifest(bundled, { enabledByDefault: true });
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
-    delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+    process.env.MAX_BUNDLED_PLUGINS_DIR = bundledDir;
+    delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
 
-    const bundledRegistry = loadAurotronePlugins({
+    const bundledRegistry = loadMaxPlugins({
       cache: false,
       config: { plugins: { allow: ["notify-host"] } },
       onlyPluginIds: ["notify-host"],
@@ -546,7 +546,7 @@ describe("loadAurotronePlugins", () => {
         handle: async () => "{}",
       });`,
     });
-    const externalRegistry = loadAurotronePlugins({
+    const externalRegistry = loadMaxPlugins({
       cache: false,
       workspaceDir: external.dir,
       config: {
@@ -797,15 +797,15 @@ describe("loadAurotronePlugins", () => {
         },
       },
       onlyPluginIds: ["cached-legacy-hook"],
-    } satisfies Parameters<typeof loadAurotronePlugins>[0];
+    } satisfies Parameters<typeof loadMaxPlugins>[0];
 
-    loadAurotronePlugins(loadOptions);
+    loadMaxPlugins(loadOptions);
     const firstEvent = createInternalHookEvent("gateway", "startup", "gateway:startup");
     await triggerInternalHook(firstEvent);
     expect(firstEvent.messages).toEqual(["cached-hook-fired"]);
 
     setActivePluginRegistry(createEmptyPluginRegistry());
-    loadAurotronePlugins(loadOptions);
+    loadMaxPlugins(loadOptions);
 
     const cachedEvent = createInternalHookEvent("gateway", "startup", "gateway:startup");
     await triggerInternalHook(cachedEvent);
@@ -837,9 +837,9 @@ describe("loadAurotronePlugins", () => {
         },
       },
       onlyPluginIds: ["cached-command-interactive"],
-    } satisfies Parameters<typeof loadAurotronePlugins>[0];
+    } satisfies Parameters<typeof loadMaxPlugins>[0];
 
-    const registry = loadAurotronePlugins(loadOptions);
+    const registry = loadMaxPlugins(loadOptions);
     expect(getPluginCommandSpecs()).toEqual([
       { name: "hue", description: "Control Hue lights", acceptsArgs: false },
     ]);
@@ -863,7 +863,7 @@ describe("loadAurotronePlugins", () => {
     commitPluginInteractiveCallbackDedupe(dedupeKey, 1_000);
     expect(claimPluginInteractiveCallbackDedupe(dedupeKey, 1_001)).toBe(false);
 
-    loadAurotronePlugins(loadOptions);
+    loadMaxPlugins(loadOptions);
     expect(claimPluginInteractiveCallbackDedupe(dedupeKey, 1_002)).toBe(false);
 
     setActivePluginRegistry(createEmptyPluginRegistry());
@@ -876,7 +876,7 @@ describe("loadAurotronePlugins", () => {
       ),
     ).toBeNull();
 
-    loadAurotronePlugins(loadOptions);
+    loadMaxPlugins(loadOptions);
 
     expect(getPluginCommandSpecs()).toEqual([
       { name: "hue", description: "Control Hue lights", acceptsArgs: false },
@@ -931,16 +931,16 @@ describe("loadAurotronePlugins", () => {
       },
     ];
 
-    const first = loadAurotronePlugins(options);
+    const first = loadMaxPlugins(options);
     await expect(listActiveMemoryPublicArtifacts({ cfg: {} as never })).resolves.toEqual(
       expectedArtifacts,
     );
 
     setActivePluginRegistry(createEmptyPluginRegistry());
 
-    const second = loadAurotronePlugins(options);
+    const second = loadMaxPlugins(options);
     expect(second === first).toBe(false);
-    expect(loadAurotronePlugins(options) === second).toBe(true);
+    expect(loadMaxPlugins(options) === second).toBe(true);
     await expect(listActiveMemoryPublicArtifacts({ cfg: {} as never })).resolves.toEqual(
       expectedArtifacts,
     );
@@ -976,7 +976,7 @@ describe("loadAurotronePlugins", () => {
         slots: { memory: "capability-survives-memory" },
       },
     };
-    loadAurotronePlugins({
+    loadMaxPlugins({
       cache: false,
       workspaceDir: memoryPlugin.dir,
       config: activateConfig,
@@ -997,7 +997,7 @@ describe("loadAurotronePlugins", () => {
       expectedArtifacts,
     );
 
-    loadAurotronePlugins({
+    loadMaxPlugins({
       cache: false,
       activate: false,
       workspaceDir: memoryPlugin.dir,
@@ -1029,7 +1029,7 @@ describe("loadAurotronePlugins", () => {
       },
     };
 
-    const snapshot = loadAurotronePlugins({
+    const snapshot = loadMaxPlugins({
       activate: false,
       cache: false,
       workspaceDir: plugin.dir,
@@ -1039,7 +1039,7 @@ describe("loadAurotronePlugins", () => {
     expect(snapshot.providers.map((entry) => entry.provider.id)).toEqual(["discovery-provider"]);
     expect(snapshot.tools.flatMap((entry) => entry.names)).toContain("discovery_tool");
 
-    const active = loadAurotronePlugins({
+    const active = loadMaxPlugins({
       cache: false,
       workspaceDir: plugin.dir,
       config,
@@ -1162,15 +1162,15 @@ describe("loadAurotronePlugins", () => {
       logger: { info: register, warn: vi.fn(), error: vi.fn() },
     };
 
-    const first = loadAurotronePlugins(options);
-    const second = loadAurotronePlugins(options);
+    const first = loadMaxPlugins(options);
+    const second = loadMaxPlugins(options);
 
     expect(second).toBe(first);
     expect(register).toHaveBeenCalledExactlyOnceWith("registered");
     expect(first.commands.map((entry) => entry.command.name)).toEqual(["snapshot-command"]);
     expect(getPluginCommandSpecs()).toStrictEqual([]);
 
-    const active = loadAurotronePlugins({
+    const active = loadMaxPlugins({
       workspaceDir: plugin.dir,
       config: options.config,
       onlyPluginIds: ["snapshot-cache"],
@@ -1201,13 +1201,13 @@ describe("loadAurotronePlugins", () => {
       },
     };
 
-    const first = loadAurotronePlugins(options);
+    const first = loadMaxPlugins(options);
     expectGlobalHookRunner(getGlobalHookRunner());
 
     resetGlobalHookRunner();
     expect(getGlobalHookRunner()).toBeNull();
 
-    const second = loadAurotronePlugins(options);
+    const second = loadMaxPlugins(options);
     expect(second).toBe(first);
     expectGlobalHookRunner(getGlobalHookRunner());
 
@@ -1225,7 +1225,7 @@ describe("loadAurotronePlugins", () => {
       registration: `api.on("message_sent", () => undefined);`,
     });
 
-    loadAurotronePlugins({
+    loadMaxPlugins({
       workspaceDir: firstPlugin.dir,
       config: {
         plugins: {
@@ -1237,7 +1237,7 @@ describe("loadAurotronePlugins", () => {
     });
     expect(expectGlobalHookRunner(getGlobalHookRunner()).hasHooks("subagent_ended")).toBe(true);
 
-    loadAurotronePlugins({
+    loadMaxPlugins({
       workspaceDir: secondPlugin.dir,
       config: {
         plugins: {
@@ -1287,19 +1287,19 @@ describe("loadAurotronePlugins", () => {
           expectedFirstSource: pluginA.file,
           expectedSecondSource: pluginB.file,
           loadFirst: () =>
-            loadAurotronePlugins({
+            loadMaxPlugins({
               ...options,
               env: {
                 ...process.env,
-                AUROTRONE_BUNDLED_PLUGINS_DIR: bundledA,
+                MAX_BUNDLED_PLUGINS_DIR: bundledA,
               },
             }),
           loadSecond: () =>
-            loadAurotronePlugins({
+            loadMaxPlugins({
               ...options,
               env: {
                 ...process.env,
-                AUROTRONE_BUNDLED_PLUGINS_DIR: bundledB,
+                MAX_BUNDLED_PLUGINS_DIR: bundledB,
               },
             }),
         };
@@ -1344,25 +1344,25 @@ describe("loadAurotronePlugins", () => {
           expectedFirstSource: pluginA.file,
           expectedSecondSource: pluginB.file,
           loadFirst: () =>
-            loadAurotronePlugins({
+            loadMaxPlugins({
               ...options,
               env: {
                 ...process.env,
                 HOME: homeA,
-                AUROTRONE_HOME: undefined,
-                AUROTRONE_STATE_DIR: stateDir,
-                AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
+                MAX_HOME: undefined,
+                MAX_STATE_DIR: stateDir,
+                MAX_BUNDLED_PLUGINS_DIR: bundledDir,
               },
             }),
           loadSecond: () =>
-            loadAurotronePlugins({
+            loadMaxPlugins({
               ...options,
               env: {
                 ...process.env,
                 HOME: homeB,
-                AUROTRONE_HOME: undefined,
-                AUROTRONE_STATE_DIR: stateDir,
-                AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
+                MAX_HOME: undefined,
+                MAX_STATE_DIR: stateDir,
+                MAX_BUNDLED_PLUGINS_DIR: bundledDir,
               },
             }),
         };

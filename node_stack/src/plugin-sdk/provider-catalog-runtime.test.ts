@@ -6,7 +6,7 @@ import { setImmediate as waitForImmediate } from "node:timers/promises";
 import {
   augmentModelCatalogWithProviderPlugins as augmentCatalog,
   resolvePluginProviders as resolveProviders,
-} from "aurotrone/plugin-sdk/provider-catalog-runtime";
+} from "max/plugin-sdk/provider-catalog-runtime";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import {
   createScheduledGatewayRunner as scheduledRunner,
@@ -57,7 +57,7 @@ function resolverContext(resolver: Parameters<typeof bindGatewayContextResolver>
 
 function pluginContext(id: string, plugin: ReturnType<typeof writePlugin>, providers: string[]) {
   fs.writeFileSync(
-    path.join(plugin.dir, "aurotrone.plugin.json"),
+    path.join(plugin.dir, "max.plugin.json"),
     JSON.stringify({
       id,
       providers,
@@ -68,8 +68,8 @@ function pluginContext(id: string, plugin: ReturnType<typeof writePlugin>, provi
     config: { plugins: { allow: [id], load: { paths: [plugin.file] }, slots: { memory: "none" } } },
     env: {
       HOME: plugin.dir,
-      AUROTRONE_STATE_DIR: plugin.dir + "/state",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: plugin.dir + "/state",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
   };
 }
@@ -99,7 +99,7 @@ it("forwards auth and catalog operations without loading the aggregate provider 
   });
   try {
     const runtime = await import("../plugins/provider-runtime.runtime.js");
-    const catalog = await import("aurotrone/plugin-sdk/provider-catalog-runtime");
+    const catalog = await import("max/plugin-sdk/provider-catalog-runtime");
     await expect(
       runtime.formatProviderAuthProfileApiKeyWithPlugin({
         provider: id,
@@ -445,8 +445,8 @@ it.each([false, true])(
 
 it("retains context-only Gateway provider resources after a foreign ambient host closes", async () => {
   const { withLocalGatewayRequestScope } = await import("../gateway/local-request-context.js");
-  const { createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
-  const testState = await createAurotroneTestState({ label: "sdk-context-only-owner" });
+  const { createMaxTestState } = await import("../test-utils/max-test-state.js");
+  const testState = await createMaxTestState({ label: "sdk-context-only-owner" });
   await using fixture = await nativeProviderFixture();
   const owner = fixture.host;
   const foreign = fixture.makeHost();

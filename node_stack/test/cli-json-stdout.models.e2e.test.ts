@@ -2,10 +2,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../src/config/config.js";
+import type { MaxConfig } from "../src/config/config.js";
 import { extractSqliteTableSchema } from "../src/infra/sqlite-schema-sql.js";
 import { readRemoteModelCatalog } from "../src/model-catalog/remote-store.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../src/state/aurotrone-state-schema.js";
+import { MAX_STATE_SCHEMA_SQL } from "../src/state/max-state-schema.js";
 import { createNodeEvalArgs } from "../src/test-utils/node-process.js";
 import {
   withCliHome,
@@ -21,12 +21,12 @@ import { runNodeScript } from "./helpers/run-node-script.js";
 
 it("preserves saved credentials when an explicit model agent is rejected", async () => {
   await withCliHome(async (home) => {
-    const stateDir = path.join(home, ".aurotrone");
-    const configPath = path.join(home, "aurotrone.json");
+    const stateDir = path.join(home, ".max");
+    const configPath = path.join(home, "max.json");
     const workspace = path.join(home, "workspace");
     const profileId = "openai:manual";
     const fakeKey = `sk-${"synthetic".repeat(4)}`;
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       gateway: { mode: "local" },
       plugins: { enabled: false },
       agents: {
@@ -37,10 +37,10 @@ it("preserves saved credentials when an explicit model agent is rejected", async
     await fs.mkdir(workspace, { recursive: true });
     await writeJson(configPath, config, true);
     const env = {
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_TEST_FAST: undefined,
-      AUROTRONE_NO_RESPAWN: "1",
+      MAX_CONFIG_PATH: configPath,
+      MAX_STATE_DIR: stateDir,
+      MAX_TEST_FAST: undefined,
+      MAX_NO_RESPAWN: "1",
       CI: "1",
       NO_COLOR: "1",
     };
@@ -82,9 +82,9 @@ it("preserves saved credentials when an explicit model agent is rejected", async
       import { createHash } from "node:crypto";
       import fs from "node:fs";
       import path from "node:path";
-      import { ensureAuthProfileStoreAsync } from "aurotrone/plugin-sdk/provider-auth";
-      const config = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8"));
-      const agentDir = path.join(process.env.AUROTRONE_STATE_DIR, "agents", "main", "agent");
+      import { ensureAuthProfileStoreAsync } from "max/plugin-sdk/provider-auth";
+      const config = JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8"));
+      const agentDir = path.join(process.env.MAX_STATE_DIR, "agents", "main", "agent");
       const store = await ensureAuthProfileStoreAsync(agentDir, {
         config,
         readOnly: true,
@@ -131,7 +131,7 @@ it("preserves saved credentials when an explicit model agent is rejected", async
     for (const agent of ["客服", "---", "🚀", "", "   "]) {
       const result = run(["models", "auth", "logout", profileId, "--agent", agent, "--yes"], 1);
       const message = agent.trim()
-        ? `Unknown agent id "${agent}". Use "aurotrone agents list" to see configured agents.`
+        ? `Unknown agent id "${agent}". Use "max agents list" to see configured agents.`
         : "--agent must not be blank";
       expect(result.stderr.trim()).toBe(message);
       await expectPreserved();
@@ -143,7 +143,7 @@ it("preserves saved credentials when an explicit model agent is rejected", async
       const result = run(["models", "status", "--agent", agent], 1);
       expect(result.stdout).toBe("");
       expect(result.stderr.trim().split("\n")).toEqual([
-        `Unknown agent id "${displayed}". Use "aurotrone agents list" to see configured agents.`,
+        `Unknown agent id "${displayed}". Use "max agents list" to see configured agents.`,
       ]);
       await expectPreserved();
     }
@@ -159,11 +159,11 @@ it("preserves saved credentials when an explicit model agent is rejected", async
 });
 
 async function seedPendingStateMigration(stateDir: string) {
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   await fs.mkdir(path.dirname(databasePath), { recursive: true });
   const database = new DatabaseSync(databasePath);
   try {
-    database.exec(extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, "schema_meta"));
+    database.exec(extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, "schema_meta"));
   } finally {
     database.close();
   }
@@ -175,7 +175,7 @@ it.each([
   { group: "image-fallbacks", payload: { fallbacks: ["fixture/image-backup"] } },
 ])("lists $group with an unresolved provider credential", async ({ group, payload }) => {
   await withCliHome(async (home) => {
-    const configPath = path.join(home, "aurotrone.json");
+    const configPath = path.join(home, "max.json");
     await writeJson(configPath, {
       gateway: { mode: "local" },
       plugins: { enabled: false },
@@ -193,7 +193,7 @@ it.each([
           fixture: {
             baseUrl: "http://127.0.0.1:9914/v1",
             api: "openai-completions",
-            apiKey: { source: "env", provider: "default", id: "AUROTRONE_FIXTURE_ABSENT_API_KEY" },
+            apiKey: { source: "env", provider: "default", id: "MAX_FIXTURE_ABSENT_API_KEY" },
             models: [],
           },
         },
@@ -201,7 +201,7 @@ it.each([
     });
     const result = runIsolatedCli(home, ["models", group, "list", "--json"], {
       inheritEnvironment: false,
-      env: { AUROTRONE_CONFIG_PATH: configPath, AUROTRONE_NO_RESPAWN: "1", NO_COLOR: "1" },
+      env: { MAX_CONFIG_PATH: configPath, MAX_NO_RESPAWN: "1", NO_COLOR: "1" },
       source: [
         'import net from "node:net";',
         'net.Socket.prototype.connect = function () { throw new Error("AUTOQA_NETWORK_FORBIDDEN"); };',
@@ -259,8 +259,8 @@ it.each(["--plain", "--json"])(
 it("preserves model catalog refresh success payloads and persisted rows", async () => {
   await withCliHome(async (tempHome) => {
     const stateDir = path.join(tempHome, "isolated-state");
-    const configPath = path.join(tempHome, "aurotrone.json");
-    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const configPath = path.join(tempHome, "max.json");
+    const databasePath = path.join(stateDir, "state", "max.sqlite");
     const generatedAt = Date.now() + 60_000;
     const bundle = {
       schemaVersion: 1,
@@ -298,8 +298,8 @@ it("preserves model catalog refresh success payloads and persisted rows", async 
         tempHome,
         ["models", ...args],
         {
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: configPath,
+          MAX_STATE_DIR: stateDir,
         },
         { execArgv: [`--import=data:text/javascript;base64,${preloadFor(response)}`] },
       );

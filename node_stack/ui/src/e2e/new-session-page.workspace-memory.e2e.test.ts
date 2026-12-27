@@ -1,5 +1,5 @@
 import path from "node:path";
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
 import type { BrowserContextOptions, Page } from "playwright";
 import { expect, it } from "vitest";
 import { selectChatModel } from "../test-helpers/select-picker-e2e.ts";
@@ -72,7 +72,7 @@ async function seedPreferences(
       localStorage.setItem(key, JSON.stringify({ agents }));
     },
     {
-      key: `aurotrone.new-session.preferences.v1:${gatewayOriginScope(gatewayUrl)}`,
+      key: `max.new-session.preferences.v1:${gatewayOriginScope(gatewayUrl)}`,
       agents: agentPreferences,
     },
   );
@@ -99,7 +99,7 @@ async function mainPreference(
   return page.evaluate((patch) => {
     const key = Array.from({ length: localStorage.length }, (_, index) =>
       localStorage.key(index),
-    ).find((candidate) => candidate?.startsWith("aurotrone.new-session.preferences.v1:"));
+    ).find((candidate) => candidate?.startsWith("max.new-session.preferences.v1:"));
     const value = key
       ? (JSON.parse(localStorage.getItem(key) ?? "null") as {
           agents?: Record<string, Record<string, unknown>>;
@@ -460,7 +460,7 @@ suite.define(() => {
     await waitForRequestCount(gateway, 2, "users.prefs.get", {}, { exactParams: true });
     await waitForRequestCount(gateway, 1, "users.prefs.set");
     await gateway.deferNext("users.prefs.set");
-    const newSession = page.locator("aurotrone-new-session-page");
+    const newSession = page.locator("max-new-session-page");
     await selectChatModel(newSession, "openai/gpt-5.5");
     await waitForRequestCount(gateway, 2, "users.prefs.set");
     expect((await gateway.getRequests("users.prefs.set")).at(-1)?.params).toMatchObject({
@@ -520,7 +520,7 @@ suite.define(() => {
     await placeTrigger.click();
     await button(page, "New worktree", true).click();
     await page.keyboard.press("Escape");
-    const newSession = page.locator("aurotrone-new-session-page");
+    const newSession = page.locator("max-new-session-page");
     const modelSelect = newSession.locator('[data-chat-model-select="true"]');
     await selectChatModel(newSession, "anthropic/claude-sonnet-4-6");
     await navigateInApp(page, "chat");
@@ -581,8 +581,8 @@ suite.define(() => {
     await gateway.setMethodResponse("agents.list", mainAgentList(MOVED_WORKSPACE));
     await page.reload();
     await navigateInApp(page, "new-session");
-    await expectLabel(placeTrigger, "aurotrone-next");
-    const newSession = page.locator("aurotrone-new-session-page");
+    await expectLabel(placeTrigger, "max-next");
+    const newSession = page.locator("max-new-session-page");
     await selectChatModel(newSession, "anthropic/claude-sonnet-4-6");
     expect(await mainPreference(page)).toMatchObject({
       workspace: MOVED_WORKSPACE,
@@ -610,10 +610,10 @@ suite.define(() => {
       message: `Error: ENOENT: no such file or directory, scandir '${PICKED}'`,
     });
     const placeTrigger = page.locator("#new-session-project-trigger");
-    await expectLabel(placeTrigger, "aurotrone");
+    await expectLabel(placeTrigger, "max");
     const pickedListRequests = (await gateway.getRequests("fs.listDir", { path: PICKED })).length;
     await returnToDraft(page);
-    await expectLabel(placeTrigger, "aurotrone");
+    await expectLabel(placeTrigger, "max");
     await expectAttribute(page.locator("#new-session-checkout-trigger"), "data-worktree", "false");
     await waitForRequestCount(gateway, pickedListRequests, "fs.listDir", { path: PICKED });
     await message.fill("use the repaired preference");
@@ -636,7 +636,7 @@ suite.define(() => {
       home: "/home/peter",
       entries: [],
     });
-    await expectLabel(placeTrigger, "aurotrone");
+    await expectLabel(placeTrigger, "max");
     await page.locator(".new-session-page__message").fill("keep the newer choice");
     await button(page, "Start session").click();
     const create = await gateway.waitForRequest("sessions.create");

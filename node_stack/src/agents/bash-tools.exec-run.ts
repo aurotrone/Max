@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { ToolInterruptedByUser } from "../../packages/agent-core/src/tool-interruption.js";
 import type { ShellCallReceipt } from "../config/sessions/transcript-shell-receipt.js";
 import { createAbortError } from "../infra/abort-signal.js";
@@ -23,7 +23,7 @@ import { readSessionWatchdogFailure } from "../sessions/session-controller.watch
 import { isOneShotRunSessionKey } from "../sessions/session-key-utils.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
-import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateReadWorkerContext } from "../state/max-state-worker-context.js";
 import { bindAgentToolAvailability } from "./agent-tool-availability.js";
 import { reserveServiceSlot } from "./bash-process-adopted.js";
 import { markBackgrounded } from "./bash-process-registry.js";
@@ -118,7 +118,7 @@ export function createExecTool(defaults?: RunnerExecToolDefaults) {
       : Promise.resolve(defaults.preparedStoreEnvironment);
   const resolveStoreEnv = () => {
     if (storeEnvPromise === undefined) {
-      const context = captureAurotroneStateReadWorkerContext();
+      const context = captureMaxStateReadWorkerContext();
       storeEnvPromise = import("../secrets/store/secret-store.js").then((store) =>
         store.readSecretStoreExecEnvironment({
           includeSecretSentinels: secretEgressEnabled,
@@ -130,7 +130,7 @@ export function createExecTool(defaults?: RunnerExecToolDefaults) {
     return storeEnvPromise;
   };
   const defaultBackgroundMs = clampWithDefault(
-    defaults?.backgroundMs ?? readEnvInt("AUROTRONE_BASH_YIELD_MS", "PI_BASH_YIELD_MS"),
+    defaults?.backgroundMs ?? readEnvInt("MAX_BASH_YIELD_MS", "PI_BASH_YIELD_MS"),
     10_000,
     10,
     MAX_EXEC_YIELD_MS,

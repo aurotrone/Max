@@ -3,15 +3,15 @@ import {
   AgentHarnessPreflightError,
   toolPolicy,
   type EmbeddedRunAttemptParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   createExactToolMatcher,
   type ToolGrantOptions,
-} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+} from "max/plugin-sdk/agent-harness-tool-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexAppInventorySnapshot } from "./app-inventory-cache.js";
 import { readCodexAppRuntimeTools, type CodexAppRuntimeTool } from "./app-runtime-tools.js";
 import { isCodexAppServerRequestTimeoutError, type CodexAppServerClient } from "./client.js";
@@ -66,7 +66,7 @@ export function buildScheduledCodexAppServerConnectionIdentity(
   const start = appServer.start;
   return crypto
     .createHash("sha256")
-    .update("aurotrone:codex:scheduled-app-server:v1\0")
+    .update("max:codex:scheduled-app-server:v1\0")
     .update(
       JSON.stringify({
         transport: start.transport,

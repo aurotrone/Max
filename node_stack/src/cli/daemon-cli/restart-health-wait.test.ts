@@ -146,7 +146,7 @@ describe("restart health", () => {
     }
     const snapshot = await waitForRunningGateway({
       service,
-      env: { AUROTRONE_UPDATE_IN_PROGRESS: "1" },
+      env: { MAX_UPDATE_IN_PROGRESS: "1" },
       expectedVersion: boundAtMs === undefined ? undefined : "2026.9.4",
     });
     expectWait(snapshot, "timeout", elapsedMs);
@@ -187,13 +187,13 @@ describe("restart health", () => {
   it("accepts the selected LaunchAgent after its temporarily unloaded job returns", async () => {
     setPlatform("darwin");
     const env = {
-      HOME: tempDirs.make("aurotrone-launchd-settle-"),
-      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.settle-fixture",
+      HOME: tempDirs.make("max-launchd-settle-"),
+      MAX_LAUNCHD_LABEL: "ai.max.settle-fixture",
     };
     const plistPath = resolveLaunchAgentPlistPath(env);
     await fs.mkdir(path.dirname(plistPath), { recursive: true });
     await fs.writeFile(plistPath, "<plist/>");
-    const target = `gui/${process.getuid?.() ?? 501}/${env.AUROTRONE_LAUNCHD_LABEL}`;
+    const target = `gui/${process.getuid?.() ?? 501}/${env.MAX_LAUNCHD_LABEL}`;
     vi.mocked(execLaunchctl).mockImplementation(async (args) => {
       if (args[1] !== target || monotonicClock.nowMs === 0) {
         return { code: 113, stdout: "", stderr: "Could not find service", termination: "exit" };
@@ -206,7 +206,7 @@ describe("restart health", () => {
       };
     });
     serveHealth({ server: { version: "2026.4.24", connId: "new" } });
-    inspectPortUsage.mockResolvedValue(portUsage([{ pid: 8000, commandLine: "aurotrone-gateway" }]));
+    inspectPortUsage.mockResolvedValue(portUsage([{ pid: 8000, commandLine: "max-gateway" }]));
     const snapshot = await waitForRunningGateway({
       service: { readRuntime: readLaunchAgentRuntime, readCommand: async () => null },
       env,
@@ -234,7 +234,7 @@ describe("restart health", () => {
         ready() ? { status: "running", pid: 8000 } : { status: "stopped" },
       );
       inspectPortUsage.mockImplementation(async () =>
-        portUsage(ready() ? [{ pid: 8000, commandLine: "aurotrone-gateway" }] : []),
+        portUsage(ready() ? [{ pid: 8000, commandLine: "max-gateway" }] : []),
       );
       serveHealth();
       const snapshot = await waitForRunningGateway({
@@ -260,7 +260,7 @@ describe("restart health", () => {
   });
 
   it("fails immediately when a reachable gateway omits build identity", async () => {
-    inspectPortUsage.mockResolvedValue(portUsage([{ pid: 8000, commandLine: "aurotrone-gateway" }]));
+    inspectPortUsage.mockResolvedValue(portUsage([{ pid: 8000, commandLine: "max-gateway" }]));
     serveHealth({ server: { version: "2026.4.26", connId: "legacy" } });
 
     const snapshot = await waitForRunningGateway({

@@ -87,7 +87,7 @@ it.each(["user", "system", "reset-failed"] as const)(
       }
       return {
         scope: at === "system" ? "system" : "user",
-        unitName: "aurotrone-gateway.service",
+        unitName: "max-gateway.service",
         unitPath: path.join(root, "gateway.service"),
       };
     });

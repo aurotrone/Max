@@ -34,7 +34,7 @@ describe("renderSystemdUnavailableHints", () => {
   it("renders generic Linux recovery hints outside WSL", () => {
     expect(renderSystemdUnavailableHints({ kind: "generic_unavailable" })).toEqual([
       "systemd user services are unavailable; install/enable systemd or run the gateway under your supervisor.",
-      `If you're in a container, run the gateway in the foreground instead of \`${formatCliCommand("aurotrone gateway")}\`.`,
+      `If you're in a container, run the gateway in the foreground instead of \`${formatCliCommand("max gateway")}\`.`,
     ]);
   });
 
@@ -43,12 +43,12 @@ describe("renderSystemdUnavailableHints", () => {
       "systemd user services are unavailable; install/enable systemd or run the gateway under your supervisor.",
       "On a headless server (SSH/no desktop session): run `sudo loginctl enable-linger $(whoami)` to persist your systemd user session across logins.",
       "Also check that XDG_RUNTIME_DIR is set: `export XDG_RUNTIME_DIR=/run/user/$(id -u)`, then retry.",
-      `If you're in a container, run the gateway in the foreground instead of \`${formatCliCommand("aurotrone gateway")}\`.`,
+      `If you're in a container, run the gateway in the foreground instead of \`${formatCliCommand("max gateway")}\`.`,
     ]);
   });
 
   it("skips headless recovery hints when container context is known", () => {
-    const env = { AUROTRONE_CONTAINER_HINT: "sandbox" };
+    const env = { MAX_CONTAINER_HINT: "sandbox" };
     expect(
       renderSystemdUnavailableHints({
         kind: "user_bus_unavailable",
@@ -56,7 +56,7 @@ describe("renderSystemdUnavailableHints", () => {
       }),
     ).toEqual([
       "systemd user services are unavailable; install/enable systemd or run the gateway under your supervisor.",
-      `If you're in a container, run the gateway in the foreground instead of \`${formatCliCommand("aurotrone gateway", env)}\`.`,
+      `If you're in a container, run the gateway in the foreground instead of \`${formatCliCommand("max gateway", env)}\`.`,
     ]);
   });
 });

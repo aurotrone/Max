@@ -5,16 +5,16 @@ import {
   resolveMeetingBrowserNode,
   type MeetingBrowserCandidateTab,
   type MeetingBrowserRequestParams,
-} from "aurotrone/plugin-sdk/meeting-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { sleep } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/meeting-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { sleep } from "max/plugin-sdk/runtime-env";
 import {
   asRecord,
   asOptionalObjectRecord,
   readStringValue,
   filterStringEntries,
   asFiniteNumber,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { GoogleMeetBrowserManualActionError } from "../browser-manual-action-error.js";
 import type { GoogleMeetConfig } from "../config.js";
 import { GOOGLE_MEET_BROWSER_NODE_ADAPTER } from "./google-meet-platform-constants.js";
@@ -123,7 +123,7 @@ const CREATE_MEET_FROM_BROWSER_SCRIPT = `async () => {
     return true;
   };
   if (!current().startsWith("https://meet.google.com/")) {
-    return manualActionFor("google-login-required", "Sign in to Google in the Aurotrone browser profile, then retry meeting creation.");
+    return manualActionFor("google-login-required", "Sign in to Google in the Max browser profile, then retry meeting creation.");
   }
   const href = current();
   if (meetUrlPattern.test(href)) {
@@ -142,16 +142,16 @@ const CREATE_MEET_FROM_BROWSER_SCRIPT = `async () => {
     return { browserUrl: href, browserTitle: document.title, notes, retryAfterMs: 1000 };
   }
   if (/do you want people to hear you in the meeting/i.test(pageText)) {
-    return manualActionFor("meet-audio-choice-required", "Meet is showing the microphone choice. Click Use microphone in the Aurotrone browser profile, then retry meeting creation.", href);
+    return manualActionFor("meet-audio-choice-required", "Meet is showing the microphone choice. Click Use microphone in the Max browser profile, then retry meeting creation.", href);
   }
   if (/allow.*(microphone|camera)|blocked.*(microphone|camera)|permission.*(microphone|camera)/i.test(pageText)) {
-    return manualActionFor("meet-permission-required", "Allow microphone/camera permissions for Meet in the Aurotrone browser profile, then retry meeting creation.", href);
+    return manualActionFor("meet-permission-required", "Allow microphone/camera permissions for Meet in the Max browser profile, then retry meeting creation.", href);
   }
   if (/couldn't create|unable to create/i.test(pageText)) {
-    return manualActionFor("browser-control-unavailable", "Resolve the Google Meet page prompt in the Aurotrone browser profile, then retry meeting creation.", href);
+    return manualActionFor("browser-control-unavailable", "Resolve the Google Meet page prompt in the Max browser profile, then retry meeting creation.", href);
   }
   if (location.hostname.toLowerCase() === "accounts.google.com" || /use your google account|to continue to google meet|choose an account|sign in to (join|continue)/i.test(pageText)) {
-    return manualActionFor("google-login-required", "Sign in to Google in the Aurotrone browser profile, then retry meeting creation.", href);
+    return manualActionFor("google-login-required", "Sign in to Google in the Max browser profile, then retry meeting creation.", href);
   }
   return {
     retryAfterMs: 500,

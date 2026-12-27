@@ -1,5 +1,5 @@
 import type { LookupAddress } from "node:dns";
-import type { DispatcherAwareRequestInit } from "aurotrone/plugin-sdk/runtime-fetch";
+import type { DispatcherAwareRequestInit } from "max/plugin-sdk/runtime-fetch";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSendHarness, type SendHarness } from "./send.handoff.test-support.js";
 
@@ -87,9 +87,9 @@ beforeEach(() => {
     "https_proxy",
     "all_proxy",
     "no_proxy",
-    "AUROTRONE_PROXY_ACTIVE",
-    "AUROTRONE_PROXY_CA_FILE",
-    "AUROTRONE_DEBUG_PROXY_ENABLED",
+    "MAX_PROXY_ACTIVE",
+    "MAX_PROXY_CA_FILE",
+    "MAX_DEBUG_PROXY_ENABLED",
   ]) {
     vi.stubEnv(name, undefined);
   }
@@ -102,7 +102,7 @@ beforeEach(() => {
     return harness.fetch(input, init);
   };
   vi.stubGlobal("fetch", ambientFetch);
-  vi.stubGlobal("__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__", {
+  vi.stubGlobal("__MAX_TEST_UNDICI_RUNTIME_DEPS__", {
     Agent: FixtureAgent,
     EnvHttpProxyAgent: FixtureEnvHttpProxyAgent,
     ProxyAgent: FixtureProxyAgent,
@@ -149,8 +149,8 @@ describe("Zalouser guarded media handoff", () => {
   it.each([false, true])("downloads through the guarded dispatcher (proxy=%s)", async (proxy) => {
     const proxyUrl = "http://proxy.example.com:8080";
     if (proxy) {
-      vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
-      vi.stubEnv("AUROTRONE_PROXY_CA_FILE", "/__aurotrone_zalouser_test__/absent-ca.pem");
+      vi.stubEnv("MAX_PROXY_ACTIVE", "1");
+      vi.stubEnv("MAX_PROXY_CA_FILE", "/__max_zalouser_test__/absent-ca.pem");
       vi.stubEnv("HTTPS_PROXY", proxyUrl);
     }
     const result = await harness.send("message.media", { text: "", mediaUrl });

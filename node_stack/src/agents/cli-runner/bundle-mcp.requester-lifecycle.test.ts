@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
@@ -23,7 +23,7 @@ import { prepareNativeMcpTestConfig } from "./bundle-mcp.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("keeps requester tools callable across static native preflight until session closure", async () => {
-  const workspaceDir = tempDirs.make("aurotrone-mcp-requester-discovery-");
+  const workspaceDir = tempDirs.make("max-mcp-requester-discovery-");
   const sessions = new Set<string>();
   const deleted: string[] = [];
   const server = await startMcpHttpFixture(async (request, response) => {
@@ -71,11 +71,11 @@ it("keeps requester tools callable across static native preflight until session 
   const scheduler = createTestGatewayScheduler();
   try {
     await setSessionMcpRuntimeScheduler(scheduler);
-    await withEnvAsync({ AUROTRONE_STATE_DIR: workspaceDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: workspaceDir }, async () => {
       await withPluginRuntimeRegistryScope(registry.registry, async () => {
         const manager = getSessionMcpRuntimeTestManager();
         expect(manager.listSessionIds()).not.toContain(sessionId);
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           plugins: { enabled: false },
           mcp: {
             servers: {

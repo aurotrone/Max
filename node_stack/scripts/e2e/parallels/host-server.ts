@@ -146,7 +146,7 @@ export async function startNpmRegistryServer(input: {
     die("npm registry server requires at least one package");
   }
   const port = allocateHostPort();
-  const portFile = path.join(tmpdir(), `aurotrone-npm-registry-${randomUUID()}.port`);
+  const portFile = path.join(tmpdir(), `max-npm-registry-${randomUUID()}.port`);
   const packageArgs = input.packages.flatMap((pkg) => [pkg.name, pkg.version, pkg.tarballPath]);
   const child = spawn(
     process.execPath,
@@ -154,9 +154,9 @@ export async function startNpmRegistryServer(input: {
     {
       env: {
         ...process.env,
-        AUROTRONE_NPM_REGISTRY_BIND_HOST: "0.0.0.0",
-        AUROTRONE_NPM_REGISTRY_PORT: String(port),
-        AUROTRONE_NPM_REGISTRY_UPSTREAM: "https://registry.npmjs.org",
+        MAX_NPM_REGISTRY_BIND_HOST: "0.0.0.0",
+        MAX_NPM_REGISTRY_PORT: String(port),
+        MAX_NPM_REGISTRY_UPSTREAM: "https://registry.npmjs.org",
       },
       stdio: ["ignore", "pipe", "pipe"],
     },

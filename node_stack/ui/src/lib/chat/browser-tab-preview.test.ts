@@ -53,7 +53,7 @@ describe("browser tab selection", () => {
     const failed = { ...browserResult("failed"), isError: true };
     const running = {
       role: "assistant",
-      __aurotroneToolStreamLive: true,
+      __maxToolStreamLive: true,
       content: [
         { type: "toolcall", id: "running", name: "browser", arguments: {} },
         { type: "toolresult", id: "running", name: "browser", details: older.details },

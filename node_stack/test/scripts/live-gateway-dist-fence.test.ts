@@ -17,8 +17,8 @@ import { createSuiteTempRootTracker } from "../../src/test-helpers/temp-dir.js";
 import { withMockedPlatform } from "../../src/test-utils/vitest-spies.js";
 import { createDeferred } from "../helpers/promise.js";
 
-const dirs = createSuiteTempRootTracker({ prefix: "aurotrone-live-dist-" });
-const defaultUnit = "aurotrone-gateway.service";
+const dirs = createSuiteTempRootTracker({ prefix: "max-live-dist-" });
+const defaultUnit = "max-gateway.service";
 type FenceResult = Awaited<ReturnType<typeof resolveLiveManagedGatewayDistFence>>;
 let tmp: string;
 beforeEach(async () => {
@@ -32,7 +32,7 @@ function baseState(overrides: Partial<GatewayServiceState> = {}): GatewayService
     loadState: { status: "loaded" },
     running: false,
     env: {},
-    command: gatewayCommand("/srv/aurotrone"),
+    command: gatewayCommand("/srv/max"),
     ...overrides,
   };
 }
@@ -120,16 +120,16 @@ function stateForPackage(root: string, overrides: Partial<GatewayServiceState> =
 const unitBody = [
   "[Service]",
   "ExecStart=/usr/bin/node /srv/worker/dist/index.js gateway",
-  "Environment=AUROTRONE_SERVICE_MARKER=aurotrone",
-  "Environment=AUROTRONE_SERVICE_KIND=gateway",
+  "Environment=MAX_SERVICE_MARKER=max",
+  "Environment=MAX_SERVICE_KIND=gateway",
   "",
 ].join("\n");
 
 async function packagePair(root: string) {
   const checkout = path.join(root, "checkout"),
     other = path.join(root, "other");
-  await writeAurotronePackage(checkout);
-  await writeAurotronePackage(other);
+  await writeMaxPackage(checkout);
+  await writeMaxPackage(other);
   return { checkout, other };
 }
 
@@ -179,8 +179,8 @@ it.each([[], ["--profile", "dev"], ["--profile=dev"], ["--dev"]].map((options) =
   "fences the loaded command and names its recovery owner with root options %j",
   async (rootOptions) => {
     const savedDefinition = path.join(tmp, "saved-definition");
-    await writeAurotronePackage(tmp);
-    await writeAurotronePackage(savedDefinition);
+    await writeMaxPackage(tmp);
+    await writeMaxPackage(savedDefinition);
     const result = await inspectFixtureGateway(tmp, async (_binding, input) => ({
       ...runningUnit(tmp, defaultUnit, process.pid),
       command: gatewayCommand(
@@ -188,7 +188,7 @@ it.each([[], ["--profile", "dev"], ["--profile=dev"], ["--dev"]].map((options) =
         rootOptions,
       ),
     }));
-    expectRefusal(result, path.join(tmp, "dist", "index.js"), defaultUnit, "aurotrone update");
+    expectRefusal(result, path.join(tmp, "dist", "index.js"), defaultUnit, "max update");
   },
 );
 
@@ -205,7 +205,7 @@ it.each([
 ] satisfies [string, GatewayServiceState["runtime"], boolean][])(
   "classifies a %s service using its native state",
   async (_name, runtime, refuse) => {
-    await writeAurotronePackage(tmp);
+    await writeMaxPackage(tmp);
     const result = await inspectFixtureGateway(tmp, async () => stateForPackage(tmp, { runtime }));
     expect(result.refuse).toBe(refuse);
   },
@@ -222,7 +222,7 @@ it.each([
   { code: "EPERM", refuse: true },
   { code: "ESRCH", refuse: false },
 ])("distinguishes a $code PID probe when matching dist", async ({ code, refuse }) => {
-  await writeAurotronePackage(tmp);
+  await writeMaxPackage(tmp);
   const kill = vi.spyOn(process, "kill").mockImplementation(() => {
     throw Object.assign(new Error(`synthetic ${code}`), { code });
   });
@@ -244,7 +244,7 @@ it.each(["service", "layout"])("fails open when %s inspection throws", async (ph
     restoreAfter(layout);
   }
   expect(
-    await inspectFixtureGateway("/synthetic/aurotrone", async () => {
+    await inspectFixtureGateway("/synthetic/max", async () => {
       if (phase === "service") {
         throw new Error("no service manager");
       }
@@ -253,9 +253,9 @@ it.each(["service", "layout"])("fails open when %s inspection throws", async (ph
   ).toEqual({ refuse: false });
 });
 
-async function writeAurotronePackage(packageRoot: string) {
+async function writeMaxPackage(packageRoot: string) {
   await fs.mkdir(path.join(packageRoot, "dist"), { recursive: true });
-  await fs.writeFile(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}\n');
+  await fs.writeFile(path.join(packageRoot, "package.json"), '{"name":"max"}\n');
   await fs.writeFile(path.join(packageRoot, "dist", "index.js"), "gateway\n");
 }
 
@@ -292,13 +292,13 @@ function redirectReads(redirect: (file: string) => string) {
 
 it.each([
   { entry: "src/entry.ts", distPresent: true, refuse: false },
-  { entry: "aurotrone.mjs", distPresent: true, refuse: true },
-  { entry: "aurotrone.mjs", distPresent: false, refuse: false },
+  { entry: "max.mjs", distPresent: true, refuse: true },
+  { entry: "max.mjs", distPresent: false, refuse: false },
   { entry: "dist/index.js", distPresent: false, refuse: false },
 ])(
   "distinguishes dist use by a live $entry command (dist present: $distPresent)",
   async ({ entry, distPresent, refuse }) => {
-    await writeAurotronePackage(tmp);
+    await writeMaxPackage(tmp);
     const entrypoint = path.join(tmp, entry);
     await fs.mkdir(path.dirname(entrypoint), { recursive: true });
     await fs.writeFile(entrypoint, "// synthetic service entrypoint\n");
@@ -320,11 +320,11 @@ it.each([
 it.each([false, true])(
   "compares the physical release behind current (same checkout: %s)",
   async (sameCheckout) => {
-    const managedRoot = path.join(tmp, "aurotrone");
+    const managedRoot = path.join(tmp, "max");
     const release = path.join(tmp, "releases", "selected");
     const current = path.join(tmp, "current");
-    await writeAurotronePackage(managedRoot);
-    await writeAurotronePackage(release);
+    await writeMaxPackage(managedRoot);
+    await writeMaxPackage(release);
     await fs.symlink(release, current);
     const result = await inspectFixtureGateway(sameCheckout ? release : managedRoot, async () =>
       baseState({
@@ -345,38 +345,38 @@ it.each([false, true])(
 
 it.each([1, 2])("names every overlapping live profile (%i siblings)", async (count) => {
   const other = path.join(tmp, "other");
-  await writeAurotronePackage(tmp);
-  await writeAurotronePackage(other);
+  await writeMaxPackage(tmp);
+  await writeMaxPackage(other);
   const profiles = count === 1 ? ["fenceproof"] : ["work", "fenceproof"];
   const result = await inspectFixtureGateway(
     tmp,
     async (binding) => {
       const profile =
         count === 1
-          ? binding.env.AUROTRONE_SYSTEMD_UNIT === "aurotrone-gateway-fenceproof.service"
+          ? binding.env.MAX_SYSTEMD_UNIT === "max-gateway-fenceproof.service"
             ? "fenceproof"
             : undefined
-          : binding.env.AUROTRONE_PROFILE;
+          : binding.env.MAX_PROFILE;
       if (!profile) {
         return count === 1
           ? stateForPackage(other, { runtime: { status: "stopped", pid: undefined } })
           : baseState({ command: null });
       }
-      return runningUnit(tmp, `aurotrone-gateway-${profile}.service`, 4242);
+      return runningUnit(tmp, `max-gateway-${profile}.service`, 4242);
     },
     {
       bindings: profiles.map((profile) => ({
         env: {
-          AUROTRONE_PROFILE: profile,
-          ...(count === 1 ? { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-fenceproof.service" } : {}),
+          MAX_PROFILE: profile,
+          ...(count === 1 ? { MAX_SYSTEMD_UNIT: "max-gateway-fenceproof.service" } : {}),
         },
       })),
     },
   );
   const message = expectRefusal(
     result,
-    "aurotrone update",
-    ...profiles.flatMap((profile) => [profile, `aurotrone-gateway-${profile}.service`]),
+    "max update",
+    ...profiles.flatMap((profile) => [profile, `max-gateway-${profile}.service`]),
   );
   expect(message).not.toContain("profiles default, fenceproof");
 });
@@ -396,10 +396,10 @@ it.each(["saved environment", "root argv"] as const)(
       launcher,
       [
         "@echo off",
-        'set "AUROTRONE_WINDOWS_TASK_NAME=Services\\Recovery"',
-        `set "AUROTRONE_PROFILE=${profileSource === "root argv" ? "stale" : "rescue"}"`,
-        'set "AUROTRONE_SERVICE_MARKER=aurotrone"',
-        'set "AUROTRONE_SERVICE_KIND=gateway"',
+        'set "MAX_WINDOWS_TASK_NAME=Services\\Recovery"',
+        `set "MAX_PROFILE=${profileSource === "root argv" ? "stale" : "rescue"}"`,
+        'set "MAX_SERVICE_MARKER=max"',
+        'set "MAX_SERVICE_KIND=gateway"',
         `"${process.execPath}" "${path.join(checkout, "dist", "index.js")}" ${profileSource === "root argv" ? "--profile rescue " : ""}gateway run < NUL`,
       ].join("\r\n"),
     );
@@ -425,14 +425,14 @@ it.each(["saved environment", "root argv"] as const)(
     const mocks = [signals, removals, renames, writes, native, probe, inventory, files];
     try {
       await withMockedPlatform("win32", async () => {
-        const env = { HOME: tmp, USERPROFILE: tmp, AUROTRONE_PROFILE: "selected" };
+        const env = { HOME: tmp, USERPROFILE: tmp, MAX_PROFILE: "selected" };
         const result = await resolveLiveManagedGatewayDistFence(checkout, { env });
         expectRefusal(result, `Scheduled Task ${JSON.stringify("Services\\Recovery")}`);
         const bindings = await gatewayBindings.discoverManagedGatewayBindings(env);
         expect(bindings).toHaveLength(1);
         expect(bindings[0]?.env).toMatchObject({
-          AUROTRONE_PROFILE: "rescue",
-          AUROTRONE_WINDOWS_TASK_NAME: "Services\\Recovery",
+          MAX_PROFILE: "rescue",
+          MAX_WINDOWS_TASK_NAME: "Services\\Recovery",
         });
         await expect(
           gatewayBindings.readManagedGatewayBindingState(bindings[0]!),
@@ -465,21 +465,21 @@ it.each(["saved environment", "root argv"] as const)(
 );
 
 it.skipIf(process.platform === "win32").each([
-  ["literal", "Environment=AUROTRONE_PROFILE=fenceproof", "custom-rescue.service"],
-  ["spaced", "Environment = AUROTRONE_PROFILE=fenceproof", "custom-rescue.service"],
+  ["literal", "Environment=MAX_PROFILE=fenceproof", "custom-rescue.service"],
+  ["spaced", "Environment = MAX_PROFILE=fenceproof", "custom-rescue.service"],
   [
     "last assignment",
-    "Environment=AUROTRONE_PROFILE=stale\nEnvironment=AUROTRONE_PROFILE=fenceproof",
+    "Environment=MAX_PROFILE=stale\nEnvironment=MAX_PROFILE=fenceproof",
     "custom-rescue.service",
   ],
   [
     "spaced reset",
-    "Environment=AUROTRONE_PROFILE=stale\nEnvironment =\nEnvironment=AUROTRONE_SERVICE_MARKER=aurotrone\nEnvironment=AUROTRONE_SERVICE_KIND=gateway",
-    "aurotrone-gateway-fenceproof.service",
+    "Environment=MAX_PROFILE=stale\nEnvironment =\nEnvironment=MAX_SERVICE_MARKER=max\nEnvironment=MAX_SERVICE_KIND=gateway",
+    "max-gateway-fenceproof.service",
   ],
   [
     "section and case",
-    "Environment=AUROTRONE_PROFILE=fenceproof\n[Unit]\nEnvironment=AUROTRONE_PROFILE=wrong-section\n[Service]\nenvironment=AUROTRONE_PROFILE=wrong-case",
+    "Environment=MAX_PROFILE=fenceproof\n[Unit]\nEnvironment=MAX_PROFILE=wrong-section\n[Service]\nenvironment=MAX_PROFILE=wrong-case",
     "custom-rescue.service",
   ],
 ] as const)(
@@ -495,7 +495,7 @@ it.skipIf(process.platform === "win32").each([
       };
       const { checkout, other, env, bindings } = await systemdFixture(siblingUnit, metadata, {
         ...hostConnection,
-        AUROTRONE_PROFILE: "selected",
+        MAX_PROFILE: "selected",
       });
       expect(bindings).toHaveLength(2);
       expect(bindings.map((binding) => binding.systemdReadTarget?.unitName)).toEqual(
@@ -504,7 +504,7 @@ it.skipIf(process.platform === "win32").each([
       expect(bindings.every((binding) => binding.scope === "user")).toBe(true);
       for (const binding of bindings) {
         expect(binding.env).toMatchObject(hostConnection);
-        expect(binding.env.AUROTRONE_PROFILE).toBeUndefined();
+        expect(binding.env.MAX_PROFILE).toBeUndefined();
       }
 
       const result = await inspectFixtureGateway(
@@ -515,14 +515,14 @@ it.skipIf(process.platform === "win32").each([
             : runningUnit(other, defaultUnit, 76),
         { env, bindings },
       );
-      expect(expectRefusal(result, siblingUnit, "aurotrone update")).not.toContain(
+      expect(expectRefusal(result, siblingUnit, "max update")).not.toContain(
         "profiles default, fenceproof",
       );
     }),
 );
 
 it("continues to a live sibling after a Startup file read exhausts its inspection budget", async () => {
-  await writeAurotronePackage(tmp);
+  await writeMaxPackage(tmp);
   const startupPath = "C:\\Startup\\stalled.cmd";
   const pending = createDeferred<Awaited<ReturnType<typeof fs.readFile>>>();
   const entered = createDeferred();
@@ -546,11 +546,11 @@ it("continues to a live sibling after a Startup file read exhausts its inspectio
         async (binding, input) =>
           input?.windowsStartupEntry
             ? readState(gatewayService.resolveGatewayService(), input)
-            : stateForPackage(tmp, { running: binding.env.AUROTRONE_PROFILE === "live" }),
+            : stateForPackage(tmp, { running: binding.env.MAX_PROFILE === "live" }),
         {
           bindings: [
             { env: {}, windowsStartupEntry: startupPath },
-            { env: { AUROTRONE_PROFILE: "live" } },
+            { env: { MAX_PROFILE: "live" } },
           ],
         },
       );
@@ -576,7 +576,7 @@ it("continues to a live sibling after a Startup file read exhausts its inspectio
 it.each([true, false])(
   "keeps distinct Startup file bindings when only the second holds dist (running=%s)",
   async (running) => {
-    await writeAurotronePackage(tmp);
+    await writeMaxPackage(tmp);
     const first = "C:\\Startup\\same-label.cmd";
     const second = "C:\\Startup\\same-label.vbs";
     const result = await inspectFixtureGateway(
@@ -589,7 +589,7 @@ it.each([true, false])(
       {
         bindings: [first, second].map((windowsStartupEntry) => ({
           scope: "user",
-          env: { AUROTRONE_PROFILE: "rescue" },
+          env: { MAX_PROFILE: "rescue" },
           windowsStartupEntry,
         })),
       },
@@ -597,8 +597,8 @@ it.each([true, false])(
     expect(result.refuse).toBe(running);
     if (result.refuse) {
       expect(result.message).toContain(`Startup entry ${JSON.stringify(second)}`);
-      expect(result.message).not.toContain("aurotrone gateway stop --profile rescue");
-      expect(result.message).not.toContain("aurotrone update");
+      expect(result.message).not.toContain("max gateway stop --profile rescue");
+      expect(result.message).not.toContain("max update");
       expect(result.message).not.toContain("matching service stop");
     }
   },
@@ -607,9 +607,9 @@ it.each([true, false])(
 it.skipIf(process.platform !== "linux")(
   "refuses a live system template instance while a separate user Gateway is installed",
   async () => {
-    const unitPath = "/etc/systemd/system/aurotrone@.service";
+    const unitPath = "/etc/systemd/system/max@.service";
     const { checkout, other, env, bindings } = await systemdFixture(unitPath);
-    const instanceName = `aurotrone@${os.userInfo().username}.service`;
+    const instanceName = `max@${os.userInfo().username}.service`;
     expect(bindings.find((binding) => binding.scope === "user")).toMatchObject({
       systemdReadTarget: { unitName: defaultUnit },
     });
@@ -630,6 +630,6 @@ it.skipIf(process.platform !== "linux")(
       },
       { env, bindings },
     );
-    expectRefusal(result, instanceName, "aurotrone update");
+    expectRefusal(result, instanceName, "max update");
   },
 );

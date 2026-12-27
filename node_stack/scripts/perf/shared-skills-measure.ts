@@ -29,10 +29,10 @@ const names = Array.from(
 await fs.mkdir(workspace, { recursive: true });
 for (const [key, value] of Object.entries({
   HOME: workspace,
-  AUROTRONE_HOME: workspace,
-  AUROTRONE_STATE_DIR: path.join(workspace, "state"),
-  AUROTRONE_BUNDLED_SKILLS_DIR: path.join(workspace, "bundled"),
-  AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(workspace, "plugins"),
+  MAX_HOME: workspace,
+  MAX_STATE_DIR: path.join(workspace, "state"),
+  MAX_BUNDLED_SKILLS_DIR: path.join(workspace, "bundled"),
+  MAX_BUNDLED_PLUGINS_DIR: path.join(workspace, "plugins"),
 })) {
   process.env[key] = value;
 }
@@ -53,7 +53,7 @@ const request = {
     roots: [
       {
         dir: path.join(workspace, "skills"),
-        source: "aurotrone-workspace",
+        source: "max-workspace",
         tier: "workspace" as const,
       },
     ],

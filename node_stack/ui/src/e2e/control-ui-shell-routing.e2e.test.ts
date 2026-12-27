@@ -87,7 +87,7 @@ async function startBasePathProxy(upstreamBaseUrl: string) {
         body = Buffer.from(
           body
             .toString("utf8")
-            .replace("<html", `<html data-aurotrone-control-ui-base-path="${basePath}"`),
+            .replace("<html", `<html data-max-control-ui-base-path="${basePath}"`),
         );
       }
       response.end(body);
@@ -127,8 +127,8 @@ suite.define(() => {
         url.searchParams.set("gatewayUrl", target);
         await page.goto(url.href);
 
-        const confirmation = page.locator("aurotrone-gateway-url-confirmation");
-        await waitForConfirmModal(page, confirmation.locator("aurotrone-modal-dialog"));
+        const confirmation = page.locator("max-gateway-url-confirmation");
+        await waitForConfirmModal(page, confirmation.locator("max-modal-dialog"));
         const note = confirmation.locator(".gateway-switch__note");
         await expectBrowser(note).toBeVisible();
         await expectBrowser(note).toContainText(host, { useInnerText: true });
@@ -151,7 +151,7 @@ suite.define(() => {
       {
         locale: "en-US",
         recordVideo:
-          process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+          process.env.MAX_CAPTURE_UI_PROOF === "1"
             ? { dir: suite.artifactDir, size: { height: 720, width: 1280 } }
             : undefined,
         serviceWorkers: "block",
@@ -166,8 +166,8 @@ suite.define(() => {
         const response = await page.goto(url.href, { waitUntil: "domcontentloaded" });
         expect(response?.status()).toBe(200);
 
-        const confirmation = page.locator("aurotrone-gateway-url-confirmation");
-        await waitForConfirmModal(page, confirmation.locator("aurotrone-modal-dialog"));
+        const confirmation = page.locator("max-gateway-url-confirmation");
+        await waitForConfirmModal(page, confirmation.locator("max-modal-dialog"));
         await confirmation.getByText(explicitGatewayUrl, { exact: true }).waitFor();
         expect(await confirmation.getByText(explicitGatewayUrl, { exact: true }).count()).toBe(1);
         await confirmation
@@ -175,13 +175,13 @@ suite.define(() => {
           .click();
 
         await gateway.waitForRequest("connect");
-        await page.locator("aurotrone-app-shell").waitFor();
-        await page.locator("aurotrone-chat-page").waitFor();
+        await page.locator("max-app-shell").waitFor();
+        await page.locator("max-chat-page").waitFor();
 
         expect(new URL(page.url()).pathname).toBe(`${basePath}/chat/main`);
         expect(new URL(page.url()).hash).toBe("");
         expect((await gateway.getSocketUrls()).at(-1)).toBe(explicitGatewayUrl);
-        expect(await page.locator("html").getAttribute("data-aurotrone-control-ui-base-path")).toBe(
+        expect(await page.locator("html").getAttribute("data-max-control-ui-base-path")).toBe(
           basePath,
         );
 

@@ -1,4 +1,4 @@
-export { AurotroneContainer } from "./container.js";
+export { MaxContainer } from "./container.js";
 
 interface ContainerStub {
   fetch(request: Request): Promise<Response>;
@@ -9,18 +9,18 @@ interface ContainerNamespace {
 }
 
 interface WorkerEnv {
-  AUROTRONE_CONTAINER: ContainerNamespace;
+  MAX_CONTAINER: ContainerNamespace;
 }
 
 interface WorkerHandler {
   fetch(request: Request, env: WorkerEnv): Promise<Response>;
 }
 
-const INSTALLATION_INSTANCE = "aurotrone-installation";
+const INSTALLATION_INSTANCE = "max-installation";
 
 const worker: WorkerHandler = {
   async fetch(request, env) {
-    return env.AUROTRONE_CONTAINER.getByName(INSTALLATION_INSTANCE).fetch(request);
+    return env.MAX_CONTAINER.getByName(INSTALLATION_INSTANCE).fetch(request);
   },
 };
 

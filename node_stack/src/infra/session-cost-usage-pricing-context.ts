@@ -1,5 +1,5 @@
-import type { ModelCostConfig } from "@aurotrone/llm-core";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ModelCostConfig } from "@max/llm-core";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   captureModelCostPricing,
   resolveModelCostConfigFingerprint,
@@ -16,14 +16,14 @@ import {
 import type { ParsedTranscriptEntry } from "./session-cost-usage.types.js";
 
 export async function resolveUsageCostPricingFingerprint(
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   agentDir?: string,
 ): Promise<string> {
   return await resolveModelCostConfigFingerprint(config, agentDir);
 }
 
 export async function prepareUsageCostPricing(
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   agentDir?: string,
 ): Promise<CapturedModelCostPricing> {
   return await racePromiseWithAbortSignal(
@@ -34,7 +34,7 @@ export async function prepareUsageCostPricing(
 }
 
 export async function createUsageCostResolver(
-  params?: { config?: AurotroneConfig; agentDir?: string },
+  params?: { config?: MaxConfig; agentDir?: string },
   pricing?: CapturedModelCostPricing,
   cache = true,
 ): Promise<UsageCostResolver> {

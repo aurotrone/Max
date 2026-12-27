@@ -1,4 +1,4 @@
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
 import {
   extractAssistantTextForPhase,
   resolveAssistantMessagePhase,
@@ -17,7 +17,7 @@ export function isProviderVoiceTranscript(message: unknown): boolean {
   const record = asRecord(message);
   return (
     record?.role === "assistant" &&
-    asRecord(record["__aurotrone"])?.voiceTranscript === "provider-owned"
+    asRecord(record["__max"])?.voiceTranscript === "provider-owned"
   );
 }
 
@@ -26,7 +26,7 @@ export function explicitlyAbortedRunId(message: unknown): string | undefined {
   if (disposition !== null) {
     return disposition === "aborted" ? transcriptRunId(message) : undefined;
   }
-  const abort = asRecord(asRecord(message)?.aurotroneAbort);
+  const abort = asRecord(asRecord(message)?.maxAbort);
   return abort?.aborted === true && typeof abort.runId === "string" ? abort.runId : undefined;
 }
 
@@ -35,7 +35,7 @@ export function assistantMessageIsInterrupted(message: unknown): boolean {
   const stopReason = typeof record?.stopReason === "string" ? record.stopReason.toLowerCase() : "";
   return (
     readLiveTerminalDisposition(message) !== null ||
-    asRecord(record?.aurotroneAbort)?.aborted === true ||
+    asRecord(record?.maxAbort)?.aborted === true ||
     ["aborted", "cancelled", "canceled", "timeout", "timed_out"].includes(stopReason)
   );
 }
@@ -52,7 +52,7 @@ export function resolveAssistantReplyPhase(message: unknown) {
     return phase;
   }
   const record = asRecord(message);
-  const metadata = asRecord(record?.["__aurotrone"]);
+  const metadata = asRecord(record?.["__max"]);
   return metadata?.mirrorOrigin === "codex-app-server" &&
     metadata.runTerminal === true &&
     record?.stopReason === "stop" &&
@@ -65,7 +65,7 @@ export function assistantMessageCanOwnTurnActions(message: unknown, explicitOnly
   const record = asRecord(message);
   const phase = resolveAssistantReplyPhase(message);
   const stopReason = record?.stopReason;
-  const metadata = asRecord(record?.["__aurotrone"]);
+  const metadata = asRecord(record?.["__max"]);
   if (
     !(extractTextCached(message)?.trim() || extractMessageMediaText(message)) ||
     assistantMessageIsInterrupted(message) ||
@@ -82,7 +82,7 @@ export function assistantMessageCanOwnTurnActions(message: unknown, explicitOnly
 
 export function hasTerminalRunOutcome(message: unknown, runId: string): boolean {
   const record = asRecord(message);
-  const metadata = asRecord(record?.["__aurotrone"]);
+  const metadata = asRecord(record?.["__max"]);
   if (
     isLiveTerminalForRun(message, runId) ||
     metadata?.runTerminal === true ||

@@ -50,7 +50,7 @@ function captureOutput(chunks: string[]) {
   };
 }
 async function auditFixture(packageNames: string[]) {
-  const root = await createTempDirAsync("aurotrone-audit-");
+  const root = await createTempDirAsync("max-audit-");
   await writeFile(
     path.join(root, "pnpm-lock.yaml"),
     [
@@ -362,7 +362,7 @@ it.each([
     const fixture = await auditFixture(packages);
     let requests = 0;
     let cancellations = 0;
-    vi.stubEnv("AUROTRONE_PNPM_AUDIT_BULK_TIMEOUT_MS", "10");
+    vi.stubEnv("MAX_PNPM_AUDIT_BULK_TIMEOUT_MS", "10");
     const audit = fixture.run(async (_input, init) => {
       requests++;
       expect(Object.keys(requestPayload(init))).toHaveLength(401);

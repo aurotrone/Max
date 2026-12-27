@@ -32,7 +32,7 @@ export function showPluginMcpPreview(server: PluginMcpPreview, signal: AbortSign
   }
   return withPromiseModalHost<undefined>({ signal, value: undefined }, ({ render, finish }) => {
     render(() => (
-      <aurotrone-modal-dialog
+      <max-modal-dialog
         class="plugin-mcp-dialog"
         label={title}
         onModal-cancel={() => finish(undefined)}
@@ -71,7 +71,7 @@ export function showPluginMcpPreview(server: PluginMcpPreview, signal: AbortSign
             {missingConnection ? <p>{t("pluginsPage.mcpDetails.unavailable")}</p> : undefined}
           </div>
         </article>
-      </aurotrone-modal-dialog>
+      </max-modal-dialog>
     ));
   });
 }

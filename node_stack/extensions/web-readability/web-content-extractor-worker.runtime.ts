@@ -2,11 +2,11 @@ import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
   WorkerTaskPool,
-} from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/process-runtime";
 import type {
   WebContentExtractionRequest,
   WebContentExtractionResult,
-} from "aurotrone/plugin-sdk/web-content-extractor";
+} from "max/plugin-sdk/web-content-extractor";
 
 const pool = new WorkerTaskPool<WebContentExtractionRequest, WebContentExtractionResult | null>({
   workerUrl: resolveRuntimeWorkerUrl(

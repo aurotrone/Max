@@ -48,8 +48,8 @@ function fixture(features: string[] = []) {
   const navigateAndWait = vi.fn(async () => {});
   const elements: HTMLElement[] = [];
   const mountPane = () => {
-    const page = document.createElement("aurotrone-chat-page");
-    const pane = document.createElement("aurotrone-chat-pane");
+    const page = document.createElement("max-chat-page");
+    const pane = document.createElement("max-chat-pane");
     pane.active = true;
     page.append(pane);
     document.body.append(page);
@@ -79,12 +79,12 @@ function fixture(features: string[] = []) {
     agentSelection: { state: { selectedId: "main" } },
     navigateAndWait,
   } as unknown as ApplicationContext;
-  vi.stubGlobal("__AUROTRONE_NATIVE_EMBED__", {
+  vi.stubGlobal("__MAX_NATIVE_EMBED__", {
     platform: "macos",
     formFactor: "desktop",
     surface: "conversation",
   });
-  vi.stubGlobal("__AUROTRONE_NATIVE_CONVERSATION__", { contract: 1, features });
+  vi.stubGlobal("__MAX_NATIVE_CONVERSATION__", { contract: 1, features });
   const reply = vi.fn((_message: Record<string, unknown>): Promise<unknown> =>
     Promise.resolve(success),
   );
@@ -95,16 +95,16 @@ function fixture(features: string[] = []) {
       return reply(message);
     },
   };
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneConversation: handler } });
+  vi.stubGlobal("webkit", { messageHandlers: { maxConversation: handler } });
   const bridge = createNativeConversationBridge(context)!;
   cleanups.push(() => bridge.dispose());
   const documentId = (
     window as Window &
-      typeof globalThis & { __AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__: { documentId: string } }
-  )["__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__"].documentId;
+      typeof globalThis & { __MAX_NATIVE_CONVERSATION_DOCUMENT__: { documentId: string } }
+  )["__MAX_NATIVE_CONVERSATION_DOCUMENT__"].documentId;
   const command = (type: string, payload: unknown, extra: Record<string, unknown> = {}) =>
     window.dispatchEvent(
-      new CustomEvent("aurotrone:native-conversation-command", {
+      new CustomEvent("max:native-conversation-command", {
         detail: { contract: 1, documentId, requestId: "request-1", type, payload, ...extra },
       }),
     );
@@ -247,7 +247,7 @@ describe("native conversation contract", () => {
       const unavailable = [result(false, "request-1", "unavailable")];
       const early = owner === "superseded" || owner === "detached" ? unavailable : [];
       f.expectResults(shown, ...early);
-      const menu = document.createElement("aurotrone-chat-header-session-menu");
+      const menu = document.createElement("max-chat-header-session-menu");
       const rendered = createDeferred<boolean>();
       const openMenu = vi.fn(() => true);
       Object.defineProperty(menu, "updateComplete", { value: rendered.promise });
@@ -268,11 +268,11 @@ describe("native conversation contract", () => {
     const f = fixture();
     f.bridge.dispose();
     for (const capability of [undefined, { contract: 2 }]) {
-      vi.stubGlobal("__AUROTRONE_NATIVE_CONVERSATION__", capability);
+      vi.stubGlobal("__MAX_NATIVE_CONVERSATION__", capability);
       expect(createNativeConversationBridge(f.context)).toBeNull();
     }
-    vi.stubGlobal("__AUROTRONE_NATIVE_CONVERSATION__", { contract: 1 });
-    vi.stubGlobal("webkit", { messageHandlers: { aurotroneConversation: { postMessage: false } } });
+    vi.stubGlobal("__MAX_NATIVE_CONVERSATION__", { contract: 1 });
+    vi.stubGlobal("webkit", { messageHandlers: { maxConversation: { postMessage: false } } });
     expect(createNativeConversationBridge(f.context)).toBeNull();
   });
 

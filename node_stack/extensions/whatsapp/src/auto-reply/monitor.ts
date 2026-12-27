@@ -1,12 +1,12 @@
 import type { WAMessageKey } from "baileys";
-import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "aurotrone/plugin-sdk/approval-handler-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
-import { shouldDebounceTextInbound } from "aurotrone/plugin-sdk/channel-inbound";
-import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
-import { formatCliCommand } from "aurotrone/plugin-sdk/cli-runtime";
-import { drainPendingDeliveries } from "aurotrone/plugin-sdk/delivery-queue-runtime";
-import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "max/plugin-sdk/approval-handler-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
+import { shouldDebounceTextInbound } from "max/plugin-sdk/channel-inbound";
+import { registerChannelRuntimeContext } from "max/plugin-sdk/channel-runtime-context";
+import { formatCliCommand } from "max/plugin-sdk/cli-runtime";
+import { drainPendingDeliveries } from "max/plugin-sdk/delivery-queue-runtime";
+import { resolvePromptHistoryLimit } from "max/plugin-sdk/number-runtime";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
 import {
   registerUnhandledRejectionHandler,
   getChildLogger,
@@ -14,8 +14,8 @@ import {
   formatDurationPrecise,
   warn,
   type RuntimeEnv,
-} from "aurotrone/plugin-sdk/runtime-env";
-import { enqueueSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
+} from "max/plugin-sdk/runtime-env";
+import { enqueueSystemEvent } from "max/plugin-sdk/system-event-runtime";
 import { resolveWhatsAppMediaMaxBytes } from "../accounts.js";
 import { WHATSAPP_AUTH_UNSTABLE_CODE, WhatsAppAuthUnstableError } from "../auth-store.js";
 import {
@@ -333,18 +333,18 @@ export async function monitorWebChannel(
             );
           } else if (decision.healthState === "logged-out") {
             runtime.error(
-              `WhatsApp session logged out during setup. Run \`${formatCliCommand("aurotrone channels login --channel whatsapp")}\` to relink.`,
+              `WhatsApp session logged out during setup. Run \`${formatCliCommand("max channels login --channel whatsapp")}\` to relink.`,
             );
           } else if (decision.healthState === "conflict") {
             runtime.error(
-              `WhatsApp Web connection closed during setup (status ${normalized.statusLabel}: session conflict). Resolve conflicting WhatsApp Web sessions, then restart the channel. To force a fresh QR, run \`${formatCliCommand("aurotrone channels logout --channel whatsapp")}\` before \`${formatCliCommand("aurotrone channels login --channel whatsapp")}\`. Stopping web monitoring.`,
+              `WhatsApp Web connection closed during setup (status ${normalized.statusLabel}: session conflict). Resolve conflicting WhatsApp Web sessions, then restart the channel. To force a fresh QR, run \`${formatCliCommand("max channels logout --channel whatsapp")}\` before \`${formatCliCommand("max channels login --channel whatsapp")}\`. Stopping web monitoring.`,
             );
           } else {
             runtime.error(
               `WhatsApp Web connection closed during setup (${setupStatus}) after ${decision.reconnectAttempts}/${reconnectPolicy.maxAttempts} attempts. ` +
                 (setup5xx
                   ? "Restart the channel and check the disconnect reason if it fails again."
-                  : `Relink with \`${formatCliCommand("aurotrone channels login --channel whatsapp")}\` if the issue persists.`),
+                  : `Relink with \`${formatCliCommand("max channels login --channel whatsapp")}\` if the issue persists.`),
             );
           }
           await controller.shutdown();
@@ -524,7 +524,7 @@ export async function monitorWebChannel(
 
         if (decision.healthState === "logged-out") {
           runtime.error(
-            `WhatsApp session logged out. Run \`${formatCliCommand("aurotrone channels login --channel whatsapp")}\` to relink.`,
+            `WhatsApp session logged out. Run \`${formatCliCommand("max channels login --channel whatsapp")}\` to relink.`,
           );
         } else if (decision.healthState === "conflict") {
           reconnectLogger.warn(
@@ -536,7 +536,7 @@ export async function monitorWebChannel(
             "web reconnect: non-retryable close status; stopping monitor",
           );
           runtime.error(
-            `WhatsApp Web connection closed (status ${decision.normalized.statusLabel}: session conflict). Resolve conflicting WhatsApp Web sessions, then restart the channel. To force a fresh QR, run \`${formatCliCommand("aurotrone channels logout --channel whatsapp")}\` before \`${formatCliCommand("aurotrone channels login --channel whatsapp")}\`. Stopping web monitoring.`,
+            `WhatsApp Web connection closed (status ${decision.normalized.statusLabel}: session conflict). Resolve conflicting WhatsApp Web sessions, then restart the channel. To force a fresh QR, run \`${formatCliCommand("max channels logout --channel whatsapp")}\` before \`${formatCliCommand("max channels login --channel whatsapp")}\`. Stopping web monitoring.`,
           );
         } else {
           reconnectLogger.warn(

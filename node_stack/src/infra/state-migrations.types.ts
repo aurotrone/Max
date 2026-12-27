@@ -156,7 +156,7 @@ export type MigrationMessages = {
 };
 
 export const LEGACY_STATE_MIGRATION_PLAN_SCHEMA_VERSION =
-  "aurotrone.legacyStateMigrationPlan.v1" as const;
+  "max.legacyStateMigrationPlan.v1" as const;
 
 export type LegacyStateMigrationMode = "automatic" | "doctor";
 

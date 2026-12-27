@@ -286,8 +286,8 @@ describe("workspace attachment preparation", () => {
   afterEach(restoreMocksAndEnvs);
 
   it.each([false, true])("finishes short reads (close failure: %s)", async (closeFailure) => {
-    const stateDir = tempDirs.make("aurotrone-attachment-prefix-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    const stateDir = tempDirs.make("max-attachment-prefix-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const mediaDir = path.join(stateDir, "media");
     await fs.mkdir(mediaDir);
     const filePath = path.join(mediaDir, "attachment");

@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { JSX } from "@solidjs/web";
 import {
   action,
@@ -235,7 +235,7 @@ function McpServerNote(props: {
 
 function McpServerCommand(props: { server: McpServerSummary }) {
   const command = () =>
-    `aurotrone mcp ${props.server.auth === "oauth" ? "login" : "probe"} ${quoteShellArg(props.server.name)}`;
+    `max mcp ${props.server.auth === "oauth" ? "login" : "probe"} ${quoteShellArg(props.server.name)}`;
   return (
     <Show when={props.server.signIn !== "profile" && props.server.signIn !== "requester"}>
       <div class="mcp-command">
@@ -567,7 +567,7 @@ export function McpServersCard(props: McpServersCardProps) {
     });
 
   return (
-    <aurotrone-mcp-servers-card>
+    <max-mcp-servers-card>
       <div class="mcp-server-list">
         <SettingsSection
           title={t("mcpPage.servers")}
@@ -670,7 +670,7 @@ export function McpServersCard(props: McpServersCardProps) {
         </SettingsSection>
       </div>
       <Show when={view.formOpen}>
-        <aurotrone-modal-dialog
+        <max-modal-dialog
           prop:initialFocus={() => addNameInput ?? null}
           label={t("mcpServers.add")}
           onModal-cancel={(event) => {
@@ -698,12 +698,12 @@ export function McpServersCard(props: McpServersCardProps) {
               onCancel={closeForm}
             />
           </div>
-        </aurotrone-modal-dialog>
+        </max-modal-dialog>
       </Show>
       <WizardLogin
         controller={login}
         options={{ doneMessage: t("mcpServers.authenticationSaved") }}
       />
-    </aurotrone-mcp-servers-card>
+    </max-mcp-servers-card>
   );
 }

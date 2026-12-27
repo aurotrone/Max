@@ -62,8 +62,8 @@ export async function describeManagedHandoffBlocker(
   pending = "handoff settlement is pending",
 ): Promise<string> {
   let detail = pending;
-  const statusCommand = formatCliCommand("aurotrone update status", env);
-  const repairCommand = formatCliCommand("aurotrone update repair", env);
+  const statusCommand = formatCliCommand("max update status", env);
+  const repairCommand = formatCliCommand("max update repair", env);
   const guidance = `Check \`${statusCommand}\`. If the updater has exited, run \`${repairCommand}\` from a terminal outside the Gateway; repair verifies owners and children before releasing custody. Do not delete the update lock.`;
   try {
     const held = await store?.read(root);

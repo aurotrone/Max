@@ -7,7 +7,7 @@ title: "Mobile privacy disclosure review"
 ---
 
 Use this guide to compare a mobile release candidate's data flows with
-[Aurotrone's public privacy policy](https://aurotrone.ai/privacy), in-app disclosure,
+[Max's public privacy policy](https://max.ai/privacy), in-app disclosure,
 and store declarations. Privacy and product owners review recipient, purpose,
 consent, retention, and deletion claims before the website owner publishes policy
 changes or release owners update store declarations.
@@ -67,7 +67,7 @@ from user-run Gateway processing when reviewing the public policy.
 ## Reconcile each disclosure
 
 1. Trace device, Gateway, relay, and provider flows using synthetic data for
-   [the release candidate](https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mobile-store-release-readiness.md). Record
+   [the release candidate](https://github.com/max/Max/blob/main/contributing/platforms/mobile-store-release-readiness.md). Record
    access, transfer, processing, consent, and retention separately.
 2. Have the privacy owner review the factual discrepancies and the product owner
    resolve any consent or recipient decisions.

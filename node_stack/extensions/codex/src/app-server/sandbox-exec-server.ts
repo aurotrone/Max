@@ -3,10 +3,10 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { createServer, type IncomingMessage } from "node:http";
 import { isIP } from "node:net";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import type { SandboxContext } from "aurotrone/plugin-sdk/sandbox";
-import { rejectWebSocketUpgrade } from "aurotrone/plugin-sdk/websocket-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import type { SandboxContext } from "max/plugin-sdk/sandbox";
+import { rejectWebSocketUpgrade } from "max/plugin-sdk/websocket-runtime";
 import type { RawData, WebSocket, WebSocketServer } from "ws";
 import type { CodexAppServerClient } from "./client.js";
 import type { CodexAppServerStartOptions } from "./config.js";
@@ -23,9 +23,9 @@ import type { SandboxChildOwner } from "./sandbox-exec-server/sandbox-child.js";
 import { CodexSandboxExecSession } from "./sandbox-exec-server/session.js";
 import type {
   CodexNodeExecServerLease,
-  AurotroneExecServer,
-  AurotroneLeasedExecServer,
-  AurotroneNodeExecServer,
+  MaxExecServer,
+  MaxLeasedExecServer,
+  MaxNodeExecServer,
 } from "./sandbox-exec-server/types.js";
 import { codexWebSocketDataToBuffer } from "./websocket-data.js";
 
@@ -63,10 +63,10 @@ export async function ensureCodexSandboxExecServerEnvironment(params: {
   }
   if (!canExposeLocalExecServerToAppServer(params.appServerStartOptions)) {
     throw new Error(
-      "Aurotrone Codex exec-server uses a local loopback URL and cannot be registered with a remote Codex app-server.",
+      "Max Codex exec-server uses a local loopback URL and cannot be registered with a remote Codex app-server.",
     );
   }
-  const { server: execServer, nodeLease } = await acquireAurotroneExecServer({
+  const { server: execServer, nodeLease } = await acquireMaxExecServer({
     ...params,
     sandbox: params.sandbox,
   });
@@ -95,7 +95,7 @@ export async function ensureCodexSandboxExecServerEnvironment(params: {
         if (ownership.authorityPath) {
           execServer.processAuthorities?.delete(ownership.authorityPath);
         }
-        void closeAurotroneExecServerIfUnused(execServer).catch((error: unknown) => {
+        void closeMaxExecServerIfUnused(execServer).catch((error: unknown) => {
           embeddedAgentLog.warn("codex sandbox exec-server client cleanup failed", {
             error: error instanceof Error ? error.message : String(error),
           });
@@ -108,7 +108,7 @@ export async function ensureCodexSandboxExecServerEnvironment(params: {
     }
   }
   const environmentId = nodeLease
-    ? `aurotrone-node-${nodeLease.id}`
+    ? `max-node-${nodeLease.id}`
     : processAuthority
       ? `${execServer.environmentId}-${processAuthority.id}`
       : execServer.environmentId;
@@ -130,7 +130,7 @@ export async function ensureCodexSandboxExecServerEnvironment(params: {
     if (nodeLease && "node" in execServer) {
       closeCodexNodeExecServerLease(execServer, nodeLease);
     }
-    await releaseAurotroneExecServer(execServer);
+    await releaseMaxExecServer(execServer);
     throw error;
   }
   const environment = {
@@ -159,7 +159,7 @@ export async function releaseCodexSandboxExecServerEnvironment(
       codexNodeExecServerLeases.delete(environment);
       closeCodexNodeExecServerLease(server, nodeLease);
     }
-    await releaseAurotroneExecServer(server);
+    await releaseMaxExecServer(server);
   }
 }
 
@@ -184,18 +184,18 @@ function canExposeLocalExecServerToAppServer(
   );
 }
 
-async function acquireAurotroneExecServer(params: {
+async function acquireMaxExecServer(params: {
   sandbox: SandboxContext;
   runtime?: PluginRuntime;
   signal?: AbortSignal;
   onExecutionDisconnect?: (error: Error) => void;
-}): Promise<{ server: AurotroneLeasedExecServer; nodeLease?: CodexNodeExecServerLease }> {
+}): Promise<{ server: MaxLeasedExecServer; nodeLease?: CodexNodeExecServerLease }> {
   const { sandbox, runtime, signal, onExecutionDisconnect } = params;
   const key = readCodexPlacementNodeId(sandbox) ? sandbox.runtimeId : sandbox;
   while (true) {
     let promise = sandboxExecServerRegistry.servers.get(key);
     if (!promise) {
-      const created = startAurotroneExecServer(sandbox);
+      const created = startMaxExecServer(sandbox);
       sandboxExecServerRegistry.servers.set(key, created);
       void created.catch(() => {
         if (sandboxExecServerRegistry.servers.get(key) === created) {
@@ -211,7 +211,7 @@ async function acquireAurotroneExecServer(params: {
         return { server };
       }
       if (!runtime || !signal) {
-        await releaseAurotroneExecServer(server);
+        await releaseMaxExecServer(server);
         throw new Error("Codex node execution requires an active runtime and attempt.");
       }
       try {
@@ -255,7 +255,7 @@ async function acquireAurotroneExecServer(params: {
           });
         return { server, nodeLease };
       } catch (error) {
-        await releaseAurotroneExecServer(server);
+        await releaseMaxExecServer(server);
         throw error;
       }
     }
@@ -309,7 +309,7 @@ async function listenForSandbox(runtimeId: string, authPath: string, server: Web
   return shared.listener.address();
 }
 
-async function startAurotroneExecServer(sandbox: SandboxContext): Promise<AurotroneLeasedExecServer> {
+async function startMaxExecServer(sandbox: SandboxContext): Promise<MaxLeasedExecServer> {
   const backend = sandbox.backend;
   const fsBridge = sandbox.fsBridge;
   const placementNodeId = readCodexPlacementNodeId(sandbox);
@@ -324,14 +324,14 @@ async function startAurotroneExecServer(sandbox: SandboxContext): Promise<Aurotr
     connection = { kind: "node", id: placementNodeId };
   } else {
     if (!backend) {
-      throw new Error("Aurotrone sandbox backend is unavailable.");
+      throw new Error("Max sandbox backend is unavailable.");
     }
     if (!fsBridge) {
       throw new Error("Sandbox filesystem bridge is unavailable.");
     }
     connection = { kind: "sandbox", backend, fsBridge };
   }
-  const authPath = `/aurotrone-${randomUUID()}`;
+  const authPath = `/max-${randomUUID()}`;
   const server = new websocket.WebSocketServer({
     ...(placementNodeId ? { host: "127.0.0.1", port: 0 } : { noServer: true }),
     maxPayload:
@@ -354,9 +354,9 @@ async function startAurotroneExecServer(sandbox: SandboxContext): Promise<Aurotr
     ? server.address()
     : await listenForSandbox(sandbox.runtimeId, authPath, server);
   if (!address || typeof address === "string") {
-    throw new Error("Aurotrone Codex exec-server did not bind to a TCP port.");
+    throw new Error("Max Codex exec-server did not bind to a TCP port.");
   }
-  const environmentId = `aurotrone-sandbox-${randomUUID()}`;
+  const environmentId = `max-sandbox-${randomUUID()}`;
   const url = `ws://127.0.0.1:${address.port}${authPath}`;
   const common = {
     authPath,
@@ -369,7 +369,7 @@ async function startAurotroneExecServer(sandbox: SandboxContext): Promise<Aurotr
     children: new Set<SandboxChildOwner>(),
     cleanupTasks: new Set<Promise<void>>(),
   };
-  const execServer: AurotroneLeasedExecServer =
+  const execServer: MaxLeasedExecServer =
     connection.kind === "node"
       ? { ...common, node: { id: connection.id, leases: new Map() } }
       : {
@@ -411,7 +411,7 @@ async function startAurotroneExecServer(sandbox: SandboxContext): Promise<Aurotr
 }
 
 function isExecServerCapabilityPath(
-  execServer: AurotroneLeasedExecServer,
+  execServer: MaxLeasedExecServer,
   pathname: string,
 ): boolean {
   return (
@@ -420,16 +420,16 @@ function isExecServerCapabilityPath(
   );
 }
 
-async function releaseAurotroneExecServer(execServer: AurotroneLeasedExecServer): Promise<void> {
+async function releaseMaxExecServer(execServer: MaxLeasedExecServer): Promise<void> {
   if (execServer.closed) {
     return;
   }
   execServer.refCount = Math.max(0, execServer.refCount - 1);
-  await closeAurotroneExecServerIfUnused(execServer);
+  await closeMaxExecServerIfUnused(execServer);
 }
 
-async function closeAurotroneExecServerIfUnused(
-  execServer: AurotroneLeasedExecServer,
+async function closeMaxExecServerIfUnused(
+  execServer: MaxLeasedExecServer,
 ): Promise<void> {
   if (execServer.refCount > 0 || (!("node" in execServer) && execServer.clients.size > 0)) {
     return;
@@ -495,7 +495,7 @@ function isWorkspaceIdentityString(value: unknown): value is string {
 }
 
 function readClaimableCodexNodeExecServerLease(
-  execServer: AurotroneNodeExecServer,
+  execServer: MaxNodeExecServer,
   requestUrl: URL,
 ): CodexNodeExecServerLease | undefined {
   const leaseId = requestUrl.searchParams.get("lease");
@@ -504,7 +504,7 @@ function readClaimableCodexNodeExecServerLease(
 }
 
 function handleNodeConnection(
-  execServer: AurotroneNodeExecServer,
+  execServer: MaxNodeExecServer,
   socket: WebSocket,
   requestUrl: URL,
 ): void {
@@ -522,7 +522,7 @@ function handleNodeConnection(
 }
 
 function closeCodexNodeExecServerLease(
-  execServer: AurotroneNodeExecServer,
+  execServer: MaxNodeExecServer,
   lease: CodexNodeExecServerLease,
 ): void {
   execServer.node.leases.delete(lease.id);
@@ -534,7 +534,7 @@ function closeCodexNodeExecServerLease(
 }
 
 function handleClosedCodexNodeExecServerLease(
-  execServer: AurotroneNodeExecServer,
+  execServer: MaxNodeExecServer,
   lease: CodexNodeExecServerLease,
   result: { failed: boolean; error?: unknown },
 ): void {
@@ -558,7 +558,7 @@ function handleClosedCodexNodeExecServerLease(
 }
 
 function handleConnection(
-  execServer: AurotroneExecServer,
+  execServer: MaxExecServer,
   socket: WebSocket,
   processAuthority?: CodexNativeProcessClient,
 ): void {
@@ -591,7 +591,7 @@ function handleConnection(
 }
 
 function trackExecServerCleanup(
-  execServer: AurotroneLeasedExecServer,
+  execServer: MaxLeasedExecServer,
   cleanup: Promise<void>,
   failureMessage: string,
 ): void {

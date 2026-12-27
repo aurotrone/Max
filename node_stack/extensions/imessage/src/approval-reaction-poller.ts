@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { asDateTimestampMs, asPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { asDateTimestampMs, asPositiveFiniteNumber } from "max/plugin-sdk/number-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import type { IMessageApprovalGatewayRuntime } from "./approval-gateway-types.js";
 import {
   listPendingIMessageApprovalReactionPollTargets,
@@ -63,7 +63,7 @@ async function listRecentChatIds(client: IMessageRpcClient): Promise<number[]> {
 export async function pollPendingIMessageApprovalReactions(params: {
   signal?: AbortSignal;
   client: IMessageRpcClient;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   allowRecentChatDiscovery?: boolean;
   gatewayRuntime?: IMessageApprovalGatewayRuntime;

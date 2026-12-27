@@ -17,7 +17,7 @@ const nativeHost = "extensions/browser/src/browser/extension-install.native-host
 const discord = "test/e2e/qa-lab/plugins/discord-show-widget-contextual-presenter.e2e.test.ts";
 const execApproval = "src/agents/bash-tools.exec-gateway-approval.e2e.test.ts";
 const local = "src/tui/tui-pty-local.e2e.test.ts";
-const built = { AUROTRONE_TUI_PTY_USE_BUILT_CLI: "1" };
+const built = { MAX_TUI_PTY_USE_BUILT_CLI: "1" };
 const reply = "test/vitest/vitest.auto-reply.config.ts";
 const delivery = "src/auto-reply/reply/dispatch-from-config.delivery.test.ts";
 const gatewayServer = "test/vitest/vitest.gateway-server.config.ts";
@@ -183,7 +183,7 @@ it.each<ReturnType<typeof runtimeWorkers> & { env?: NodeJS.ProcessEnv; pattern?:
       config: tui,
       files: [local],
       env: built,
-      pattern: "launches aurotrone|control-channel",
+      pattern: "launches max|control-channel",
       runtime: false,
     },
     {

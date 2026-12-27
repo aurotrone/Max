@@ -33,7 +33,7 @@ function installTerminal(page: Page, sessionId: string, reattach = false) {
 }
 function hasNerdFontStatus(status: "loaded" | "error") {
   return [...document.fonts].some(
-    (font) => font.family.includes("Aurotrone Nerd Symbols") && font.status === status,
+    (font) => font.family.includes("Max Nerd Symbols") && font.status === status,
   );
 }
 const expectFontStatus = (page: Page, status: "loaded" | "error") =>
@@ -55,7 +55,7 @@ suite.define(() => {
         await canvas.waitFor();
         const glyphs =
           "\uf007 \uf07b \ue0a0 \uf013 \uf120 \uf17c \uf121 \udb80\udf44 \ue0b0 \ue0b2";
-        const output = `\x1b[?25lAurotrone ${glyphs}\r\n\x1b[1m${glyphs}\x1b[0m café naïve λ → 日本語\r\n`;
+        const output = `\x1b[?25lMax ${glyphs}\r\n\x1b[1m${glyphs}\x1b[0m café naïve λ → 日本語\r\n`;
         await gateway.emitGatewayEvent("terminal.data", {
           sessionId: "font-proof",
           seq: output.length,
@@ -77,7 +77,7 @@ suite.define(() => {
         const initial = await terminalState();
         expect(initial.width).toBe(initial.cssWidth * initial.dpr);
         expect(initial.family).toContain('"JetBrains Mono"');
-        expect(initial.text).toContain("Aurotrone");
+        expect(initial.text).toContain("Max");
         const settings = await context.newPage();
         await installMockGateway(settings);
         await settings.goto(suite.server.baseUrl + "settings/appearance");

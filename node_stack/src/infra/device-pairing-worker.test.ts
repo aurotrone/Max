@@ -2,10 +2,10 @@ import { afterAll, assert, beforeAll, beforeEach, expect, test, vi } from "vites
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import { approveBootstrapDevicePairing } from "./device-pairing-approval.js";
 import {
   isPairedDeviceTokenIdentityCurrent,
@@ -44,7 +44,7 @@ import * as queries from "./kysely-sync.js";
 import { sqliteWorkerOwnerProbe as probe } from "./sqlite-worker-owner-probe.test-support.js";
 
 let baseDir: string;
-let database: ReturnType<typeof openAurotroneStateDatabase>;
+let database: ReturnType<typeof openMaxStateDatabase>;
 const readState = () => readDevicePairingStoreStateFromDatabase(database.db);
 const paired = () => getPairedDevice("paired-rich", baseDir);
 const operator = { deviceId: "paired-rich", role: "operator", scopes: ["operator.read"] };
@@ -81,20 +81,20 @@ async function withUnreadableSibling(kind: "paired" | "pending", run: () => Prom
 }
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    await closeAurotroneStateDatabaseByPathAsync(database.path);
+    await closeMaxStateDatabaseByPathAsync(database.path);
     cleanup();
   }),
 );
 
 beforeAll(() => {
   baseDir = tempDirs.make("pairing-worker-contract-");
-  database = openAurotroneStateDatabase({
-    env: { ...process.env, AUROTRONE_STATE_DIR: baseDir },
+  database = openMaxStateDatabase({
+    env: { ...process.env, MAX_STATE_DIR: baseDir },
   });
 });
 
 beforeEach(async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", baseDir);
+  vi.stubEnv("MAX_STATE_DIR", baseDir);
   await withDevicePairingLock(async () => {});
   const now = Date.now();
   const state: DevicePairingStoreState = {
@@ -183,7 +183,7 @@ test("keeps public list, lookup, and pending bytes while executing no host queri
     expect(await getPairedDevice(missing, baseDir)).toBeNull();
   }
   using unavailable = vi
-    .spyOn(stateReads, "executeExistingAurotroneStateRead")
+    .spyOn(stateReads, "executeExistingMaxStateRead")
     .mockRejectedValue(new Error("reader busy"));
   expect(JSON.stringify(await getPairedDevice(" paired-rich ", baseDir))).toBe(
     JSON.stringify(native.pairedByDeviceId["paired-rich"]),
@@ -275,7 +275,7 @@ test("publishes reconnect metadata, token issuance, and node facts without readi
   const originalBinding = getPublishedPairedDeviceBinding("paired-rich", baseDir);
   expect(originalBinding).not.toBeNull();
   const unavailable = vi
-    .spyOn(stateReads, "executeExistingAurotroneStateRead")
+    .spyOn(stateReads, "executeExistingMaxStateRead")
     .mockRejectedValueOnce(new Error("synthetic unavailable pairing read"));
   try {
     await expect(getPendingDevicePairing("unavailable", baseDir)).rejects.toThrow(
@@ -452,8 +452,8 @@ test("rechecks the original operator generation through reopened read-only pairi
   const state = readState();
   state.pairedByDeviceId[deviceId]!.publicKey = "synthetic-isolated-key";
   persistDevicePairingStoreState(state, isolatedDir, "both");
-  const isolatedDatabase = openAurotroneStateDatabase({
-    env: { ...process.env, AUROTRONE_STATE_DIR: isolatedDir },
+  const isolatedDatabase = openMaxStateDatabase({
+    env: { ...process.env, MAX_STATE_DIR: isolatedDir },
   });
   try {
     const original = await loadPairedDevicePairingStoreRecordReadOnly(deviceId, isolatedDir);
@@ -464,7 +464,7 @@ test("rechecks the original operator generation through reopened read-only pairi
       scopes,
     });
     assert(identity, "Original admitted operator token has no generation");
-    await closeAurotroneStateDatabaseByPathAsync(isolatedDatabase.path);
+    await closeMaxStateDatabaseByPathAsync(isolatedDatabase.path);
     const reopened = await loadPairedDevicePairingStoreRecordReadOnly(deviceId, isolatedDir);
     expect(isPairedDeviceTokenIdentityCurrent(reopened, "operator", identity, scopes)).toBe(true);
     await expect(
@@ -473,7 +473,7 @@ test("rechecks the original operator generation through reopened read-only pairi
     const rotated = await loadPairedDevicePairingStoreRecordReadOnly(deviceId, isolatedDir);
     expect(isPairedDeviceTokenIdentityCurrent(rotated, "operator", identity, scopes)).toBe(false);
   } finally {
-    await closeAurotroneStateDatabaseByPathAsync(isolatedDatabase.path);
+    await closeMaxStateDatabaseByPathAsync(isolatedDatabase.path);
   }
 });
 

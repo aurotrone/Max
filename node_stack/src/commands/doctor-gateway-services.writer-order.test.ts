@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as configModule from "../config/config.js";
 import { readConfigFileSnapshot, type ConfigFileSnapshot } from "../config/config.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import { runWriteConfigHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { runGatewayServicesHealth } from "../flows/doctor-health-contribution-runners.gateway.js";
 import {
@@ -13,7 +13,7 @@ import {
   readSecretStoreValue,
   writeSecretStoreEntry,
 } from "../secrets/store/secret-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { VERSION } from "../version.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -72,21 +72,21 @@ function withGatewayServiceHome(run: (home: string) => Promise<void>, env: NodeJ
     });
     return withEnvAsync(
       {
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_NIX_MODE: undefined,
-        AUROTRONE_CONFIG_READONLY: undefined,
-        AUROTRONE_SERVICE_REPAIR_POLICY: undefined,
-        AUROTRONE_SUPERVISOR_MODE: undefined,
-        AUROTRONE_SERVICE_KIND: undefined,
-        AUROTRONE_SYSTEMD_UNIT: undefined,
-        AUROTRONE_LAUNCHD_LABEL: undefined,
-        AUROTRONE_WINDOWS_TASK_NAME: undefined,
-        AUROTRONE_UPDATE_IN_PROGRESS: undefined,
-        AUROTRONE_GATEWAY_TOKEN: undefined,
-        AUROTRONE_GATEWAY_PASSWORD: undefined,
-        AUROTRONE_GATEWAY_PORT: undefined,
-        AUROTRONE_WRAPPER: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_PROFILE: undefined,
+        MAX_NIX_MODE: undefined,
+        MAX_CONFIG_READONLY: undefined,
+        MAX_SERVICE_REPAIR_POLICY: undefined,
+        MAX_SUPERVISOR_MODE: undefined,
+        MAX_SERVICE_KIND: undefined,
+        MAX_SYSTEMD_UNIT: undefined,
+        MAX_LAUNCHD_LABEL: undefined,
+        MAX_WINDOWS_TASK_NAME: undefined,
+        MAX_UPDATE_IN_PROGRESS: undefined,
+        MAX_GATEWAY_TOKEN: undefined,
+        MAX_GATEWAY_PASSWORD: undefined,
+        MAX_GATEWAY_PORT: undefined,
+        MAX_WRAPPER: undefined,
         KUBERNETES_SERVICE_HOST: undefined,
         KUBERNETES_SERVICE_PORT: undefined,
         ...env,
@@ -99,7 +99,7 @@ function withGatewayServiceHome(run: (home: string) => Promise<void>, env: NodeJ
 const readText = (file: string) => fs.readFile(file, "utf8");
 const readFiles = (files: string[]) => Promise.all(files.map(readText));
 function planService(home: string, environment: Record<string, string> = {}) {
-  const programArguments = [process.execPath, path.join(home, "aurotrone.mjs"), "gateway"];
+  const programArguments = [process.execPath, path.join(home, "max.mjs"), "gateway"];
   service.readCommand.mockResolvedValue({ programArguments, environment });
   service.buildPlan.mockResolvedValue({ programArguments, environment: {} });
 }
@@ -127,7 +127,7 @@ describe("Doctor gateway config writer ordering", () => {
   });
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   });
 
   it.each([false, true])(
@@ -135,7 +135,7 @@ describe("Doctor gateway config writer ordering", () => {
     async (existing) => {
       await withGatewayServiceHome(async (home) => {
         const token = "doctor-service-synthetic-credential";
-        const configPath = await writeAurotroneConfig(home, {
+        const configPath = await writeMaxConfig(home, {
           gateway: { mode: "local" },
           plugins: { enabled: false },
           secrets: { providers: { team: { source: "store" } } },
@@ -156,7 +156,7 @@ describe("Doctor gateway config writer ordering", () => {
         planService(home);
         service.install.mockResolvedValue(undefined);
         ctx.prompter.confirmRuntimeRepair = async () => true;
-        await withEnvAsync({ AUROTRONE_GATEWAY_TOKEN: token }, () => runGatewayServicesHealth(ctx));
+        await withEnvAsync({ MAX_GATEWAY_TOKEN: token }, () => runGatewayServicesHealth(ctx));
 
         const bytes = await fs.readFile(configPath, "utf8");
         expect(bytes.includes(token)).toBe(false);
@@ -181,7 +181,7 @@ describe("Doctor gateway config writer ordering", () => {
     "uses Doctor's persisted baseline through service repair (%s)",
     async (outcome) => {
       await withGatewayServiceHome(async (home) => {
-        const configPath = await writeAurotroneConfig(home, {
+        const configPath = await writeMaxConfig(home, {
           gateway: { mode: "local" },
           plugins: { enabled: false },
         });
@@ -193,7 +193,7 @@ describe("Doctor gateway config writer ordering", () => {
         const before = await readFiles(paths);
         const baseline = ctx.cfgForPersistence;
         const token = "recovered-fixture-token";
-        planService(home, { AUROTRONE_GATEWAY_TOKEN: token });
+        planService(home, { MAX_GATEWAY_TOKEN: token });
         let installed: ConfigFileSnapshot | undefined;
         let installedBaseline: typeof ctx.cfg | undefined;
         service.install.mockImplementation(async () => {
@@ -295,17 +295,17 @@ describe("Doctor gateway config writer ordering", () => {
     await withDoctorConfigPreflightHome(async (home) => {
       await withEnvAsync(
         {
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_PROFILE: undefined,
-          AUROTRONE_NIX_MODE: undefined,
-          AUROTRONE_CONFIG_READONLY: undefined,
-          AUROTRONE_UPDATE_IN_PROGRESS: "1",
-          AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-          AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: undefined,
-          AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: defer,
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_PROFILE: undefined,
+          MAX_NIX_MODE: undefined,
+          MAX_CONFIG_READONLY: undefined,
+          MAX_UPDATE_IN_PROGRESS: "1",
+          MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+          MAX_UPDATE_POST_CORE_CONVERGENCE: undefined,
+          MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: defer,
         },
         async () => {
-          const configPath = await writeAurotroneConfig(home, {
+          const configPath = await writeMaxConfig(home, {
             meta: { lastTouchedVersion: legacyVersion },
             ...(model ? { agents: { defaults: { model } } } : {}),
             gateway: { mode: "local" },
@@ -342,7 +342,7 @@ describe("Doctor gateway config writer ordering", () => {
 
   it("refuses mixed include repairs before service changes after an earlier config commit", async () => {
     await withGatewayServiceHome(async (home) => {
-      const configPath = await writeAurotroneConfig(home, {
+      const configPath = await writeMaxConfig(home, {
         browser: { $include: "./browser.json" },
         gateway: { mode: "local" },
         plugins: { enabled: false },
@@ -361,7 +361,7 @@ describe("Doctor gateway config writer ordering", () => {
 
       ctx.cfg = { ...ctx.cfg, browser: { ...ctx.cfg.browser, enabled: false } };
       const candidateBeforeService = ctx.cfg;
-      planService(home, { AUROTRONE_GATEWAY_TOKEN: "recovered-fixture-token" });
+      planService(home, { MAX_GATEWAY_TOKEN: "recovered-fixture-token" });
       ctx.prompter.confirmRuntimeRepair = async () => true;
 
       await runGatewayServicesHealth(ctx);

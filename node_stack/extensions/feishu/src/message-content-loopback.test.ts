@@ -1,7 +1,7 @@
 import { text as readText } from "node:stream/consumers";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { withServer } from "max/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { resolveFeishuMediaList } from "./bot-content.js";
 import { feishuPlugin } from "./channel.js";
 import { FeishuConfigSchema } from "./config-schema.js";
@@ -19,8 +19,8 @@ const mergeId = "om_loopback_merge_forward";
 const senderId = "ou_loopback_merge_child_sender";
 const textBody = (text: string) => ({ content: JSON.stringify({ text }) });
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/runtime-env")>();
   return { ...actual, logVerbose: mockLogVerbose };
 });
 
@@ -155,7 +155,7 @@ it("authenticates Feishu reads and sticker sends over the real SDK without expos
         actions: { sticker: true },
         stickerSets: { [appId]: { file_sticker_received: ["赞👍"] } },
       };
-      const config = (resolveSenderNames?: boolean): AurotroneConfig => ({
+      const config = (resolveSenderNames?: boolean): MaxConfig => ({
         channels: {
           feishu: {
             ...FeishuConfigSchema.parse({ ...feishu, resolveSenderNames }),

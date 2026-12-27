@@ -1,4 +1,4 @@
-name: aurotrone-codeql-channel-runtime-boundary-critical-quality
+name: max-codeql-channel-runtime-boundary-critical-quality
 
 disable-default-queries: true
 

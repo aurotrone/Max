@@ -1,5 +1,5 @@
 import { setImmediate as nextEventLoopTurn } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { GENERIC_EXTERNAL_RUN_FAILURE_TEXT } from "../../agents/failover/user-copy.js";
@@ -8,7 +8,7 @@ import { createChannelPartialDeliveryError } from "../../channels/turn/delivery-
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "../../config/config.js";
 import type { PendingFinalDeliveryState } from "../../config/sessions/pending-final-delivery-types.js";
 import { createMemorySessionActorOwner } from "../../config/sessions/session-actor-memory.js";
@@ -25,7 +25,7 @@ import {
 } from "../../infra/outbound/deliver-types.js";
 import type { SessionBindingRecord } from "../../infra/outbound/session-binding-service.js";
 import type { PluginTargetedInboundClaimOutcome } from "../../plugins/hooks.test-fixtures.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { getReplyPayloadMetadata, setReplyPayloadMetadata } from "../reply-payload.js";
 import type { MsgContext } from "../templating.js";
@@ -72,8 +72,8 @@ const NO_VISIBLE_REPLY_FALLBACK_TEXT = MISSING_REPLY_NOTICE_TEXT;
 
 function createHistoryContext(body: string, messageSid: string) {
   return buildTestCtx({
-    Provider: "aurotrone",
-    Surface: "aurotrone",
+    Provider: "max",
+    Surface: "max",
     OriginatingChannel: "slack",
     OriginatingTo: "user:U123",
     To: "user:U123",
@@ -87,7 +87,7 @@ function createHistoryContext(body: string, messageSid: string) {
   });
 }
 
-function createPreparedRuntimeSnapshot(config: AurotroneConfig) {
+function createPreparedRuntimeSnapshot(config: MaxConfig) {
   return Object.freeze({
     agentId: "main",
     agentDir: "/tmp/prepared-agent",
@@ -125,7 +125,7 @@ function createHeldDeliveryDispatcher() {
 beforeAll(globalBeforeAll0);
 
 describe("dispatchReplyFromConfig", () => {
-  const captionedTtsConfig = { tts: { auto: "always" } } satisfies AurotroneConfig;
+  const captionedTtsConfig = { tts: { auto: "always" } } satisfies MaxConfig;
 
   beforeEach(() => {
     clearRuntimeConfigSnapshot();
@@ -328,7 +328,7 @@ describe("dispatchReplyFromConfig", () => {
     mockPluginBoundDiscordBinding({
       bindingId: "binding-command-escape-denied",
       targetSessionKey: "plugin-binding:codex:abc123",
-      pluginRoot: "/Users/huntharo/github/aurotrone-app-server",
+      pluginRoot: "/Users/huntharo/github/max-app-server",
       detachHint: "/codex detach",
     });
     const cfg = emptyConfig;
@@ -357,7 +357,7 @@ describe("dispatchReplyFromConfig", () => {
       expect.objectContaining({ channel: "discord", accountId: "default" }),
     );
     expect(hookMocks.runner.runInboundClaimForPluginOutcome).toHaveBeenCalledWith(
-      "aurotrone-codex-app-server",
+      "max-codex-app-server",
       expect.objectContaining({ content: "/codex detach" }),
       expect.objectContaining({
         pluginBinding: expect.objectContaining({ bindingId: "binding-command-escape-denied" }),
@@ -780,8 +780,8 @@ describe("dispatchReplyFromConfig", () => {
       const { result, processedOutcome } = await withDispatchProcessedOutcomeSink(() =>
         dispatchReplyFromConfig({
           ctx: buildTestCtx({
-            Provider: "aurotrone",
-            Surface: "aurotrone",
+            Provider: "max",
+            Surface: "max",
             OriginatingChannel: "slack",
             OriginatingTo: "user:U123",
             To: "user:U123",
@@ -820,7 +820,7 @@ describe("dispatchReplyFromConfig", () => {
     mockPluginBoundDiscordBinding({
       bindingId: "binding-dm-1",
       targetSessionKey: "plugin-binding:codex:dm123",
-      pluginRoot: "/Users/huntharo/github/aurotrone-app-server",
+      pluginRoot: "/Users/huntharo/github/max-app-server",
       conversationId: "user:1177378744822943744",
     });
     const cfg = emptyConfig;
@@ -855,7 +855,7 @@ describe("dispatchReplyFromConfig", () => {
           { accountId?: unknown; channelId?: unknown; conversationId?: unknown },
         ]
       | undefined;
-    expect(inboundClaimCall?.[0]).toBe("aurotrone-codex-app-server");
+    expect(inboundClaimCall?.[0]).toBe("max-codex-app-server");
     expect(inboundClaimCall?.[1]?.channel).toBe("discord");
     expect(inboundClaimCall?.[1]?.accountId).toBe("default");
     expect(inboundClaimCall?.[1]?.conversationId).toBe("1480574946919846079");
@@ -884,7 +884,7 @@ describe("dispatchReplyFromConfig", () => {
         conversationId: "channel:missing-plugin",
       },
       pluginName: "Codex App Server",
-      pluginRoot: "/Users/huntharo/github/aurotrone-app-server",
+      pluginRoot: "/Users/huntharo/github/max-app-server",
       detachHint: "/codex_detach",
     });
 
@@ -901,7 +901,7 @@ describe("dispatchReplyFromConfig", () => {
       });
       const dispatcher = createDispatcher();
       const replyResolver = vi.fn(
-        async () => ({ text: "aurotrone fallback" }) satisfies ReplyPayload,
+        async () => ({ text: "max fallback" }) satisfies ReplyPayload,
       );
       await dispatchTestReply(
         buildTestCtx({
@@ -934,7 +934,7 @@ describe("dispatchReplyFromConfig", () => {
     }
   });
 
-  it("falls back to Aurotrone when the bound plugin is loaded but has no inbound_claim handler", async () => {
+  it("falls back to Max when the bound plugin is loaded but has no inbound_claim handler", async () => {
     setNoAbort();
     mockPluginBindingClaim({
       status: "no_handler",
@@ -944,11 +944,11 @@ describe("dispatchReplyFromConfig", () => {
       bindingId: "binding-no-handler-1",
       targetSessionKey: "plugin-binding:codex:nohandler123",
       pluginName: "Codex App Server",
-      pluginRoot: "/Users/huntharo/github/aurotrone-app-server",
+      pluginRoot: "/Users/huntharo/github/max-app-server",
       conversationId: "channel:no-handler",
     });
     const dispatcher = createDispatcher();
-    const replyResolver = vi.fn(async () => ({ text: "aurotrone fallback" }) satisfies ReplyPayload);
+    const replyResolver = vi.fn(async () => ({ text: "max fallback" }) satisfies ReplyPayload);
 
     await dispatchTestReply(
       createRoutedTestCtx("discord", "discord:channel:no-handler", {
@@ -981,7 +981,7 @@ describe("dispatchReplyFromConfig", () => {
       bindingId: "binding-declined-1",
       targetSessionKey: "plugin-binding:codex:declined123",
       pluginName: "Codex App Server",
-      pluginRoot: "/Users/huntharo/github/aurotrone-app-server",
+      pluginRoot: "/Users/huntharo/github/max-app-server",
       detachHint: "/codex_detach",
       conversationId: "channel:declined",
     });
@@ -1018,7 +1018,7 @@ describe("dispatchReplyFromConfig", () => {
       bindingId: "binding-error-1",
       targetSessionKey: "plugin-binding:codex:error123",
       pluginName: "Codex App Server",
-      pluginRoot: "/Users/huntharo/github/aurotrone-app-server",
+      pluginRoot: "/Users/huntharo/github/max-app-server",
       conversationId: "channel:error",
     });
     const dispatcher = createDispatcher();
@@ -1032,7 +1032,7 @@ describe("dispatchReplyFromConfig", () => {
         RawBody: "hello",
         Body: "hello",
       }),
-      { diagnostics: { enabled: true } } as AurotroneConfig,
+      { diagnostics: { enabled: true } } as MaxConfig,
       dispatcher,
       replyResolver,
     );
@@ -1062,7 +1062,7 @@ describe("dispatchReplyFromConfig", () => {
 
   it("marks diagnostics skipped for duplicate inbound messages", async () => {
     setNoAbort();
-    const cfg = { diagnostics: { enabled: true } } as AurotroneConfig;
+    const cfg = { diagnostics: { enabled: true } } as MaxConfig;
     const ctx = buildTestCtx({
       OriginatingChannel: "whatsapp",
       OriginatingTo: "whatsapp:+15555550123",
@@ -1102,7 +1102,7 @@ describe("dispatchReplyFromConfig", () => {
 
   it("keeps duplicate skip diagnostics inside the active inbound trace", async () => {
     setNoAbort();
-    const cfg = { diagnostics: { enabled: true } } as AurotroneConfig;
+    const cfg = { diagnostics: { enabled: true } } as MaxConfig;
     const ctx = buildTestCtx({
       OriginatingChannel: "whatsapp",
       OriginatingTo: "whatsapp:+15555550123",
@@ -1149,7 +1149,7 @@ describe("dispatchReplyFromConfig", () => {
 
   it("releases inbound dedupe when dispatch fails before completion", async () => {
     setNoAbort();
-    const cfg = { diagnostics: { enabled: true } } as AurotroneConfig;
+    const cfg = { diagnostics: { enabled: true } } as MaxConfig;
     const ctx = buildTestCtx({
       OriginatingChannel: "whatsapp",
       OriginatingTo: "whatsapp:+15555550124",
@@ -1163,7 +1163,7 @@ describe("dispatchReplyFromConfig", () => {
     });
     const replyResolver = vi
       .fn<
-        (_ctx: MsgContext, _opts?: GetReplyOptions, _cfg?: AurotroneConfig) => Promise<ReplyPayload>
+        (_ctx: MsgContext, _opts?: GetReplyOptions, _cfg?: MaxConfig) => Promise<ReplyPayload>
       >()
       .mockRejectedValueOnce(new Error("dispatch failed"))
       .mockResolvedValueOnce({ text: "retry succeeds" });
@@ -1262,7 +1262,7 @@ describe("dispatchReplyFromConfig", () => {
     const runtimeCfg = {
       agents: { defaults: { userTimezone: "UTC" } },
       messages: { responsePrefix: "[test]" },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const preparedRuntimeModule = await import("../../agents/prepared-model-runtime.js");
     const preparedLookup = vi
       .spyOn(preparedRuntimeModule, "loadPublishedGatewayReplyDispatchRuntime")
@@ -1270,14 +1270,14 @@ describe("dispatchReplyFromConfig", () => {
 
     const overrideCfg = {
       agents: { defaults: { userTimezone: "America/New_York" } },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
-    let receivedCfg: AurotroneConfig | undefined;
+    let receivedCfg: MaxConfig | undefined;
     let receivedPreparedRuntime: unknown;
     const replyResolver = async (
       _ctx: MsgContext,
       _opts?: GetReplyOptions,
-      cfgArg?: AurotroneConfig,
+      cfgArg?: MaxConfig,
       preparedRuntime?: unknown,
     ) => {
       receivedCfg = cfgArg;
@@ -1310,8 +1310,8 @@ describe("dispatchReplyFromConfig", () => {
     setNoAbort();
     const cfg = {
       agents: { defaults: { userTimezone: "America/Los_Angeles" } },
-    } as AurotroneConfig;
-    let receivedCfg: AurotroneConfig | undefined;
+    } as MaxConfig;
+    let receivedCfg: MaxConfig | undefined;
 
     await dispatchTestReply(
       buildTestCtx({ Provider: "discord", Surface: "discord" }),
@@ -1331,9 +1331,9 @@ describe("dispatchReplyFromConfig", () => {
     setNoAbort();
     const runtimeCfg = {
       agents: { defaults: { userTimezone: "America/New_York" } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     setRuntimeConfigSnapshot(runtimeCfg);
-    let receivedCfg: AurotroneConfig | undefined;
+    let receivedCfg: MaxConfig | undefined;
 
     await dispatchTestReply(
       buildTestCtx({ Provider: "discord", Surface: "discord" }),
@@ -1368,10 +1368,10 @@ describe("dispatchReplyFromConfig", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const runtimeCfg = {
       agents: { defaults: { userTimezone: "America/Edmonton" } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const preparedRuntimeModule = await import("../../agents/prepared-model-runtime.js");
     const preparedLookup = vi
       .spyOn(preparedRuntimeModule, "loadPublishedGatewayReplyDispatchRuntime")
@@ -1379,11 +1379,11 @@ describe("dispatchReplyFromConfig", () => {
     const dispatcher = createDispatcher();
     const ctx = buildTestCtx({ Provider: "discord", Surface: "discord" });
 
-    let receivedCfg: AurotroneConfig | undefined;
+    let receivedCfg: MaxConfig | undefined;
     const replyResolver = async (
       _ctx: MsgContext,
       _opts?: GetReplyOptions,
-      cfgArg?: AurotroneConfig,
+      cfgArg?: MaxConfig,
     ) => {
       receivedCfg = getPreparedReplyDispatchRuntime()?.config ?? cfgArg;
       if (receivedCfg?.plugins?.entries?.firecrawl) {
@@ -1938,7 +1938,7 @@ describe("dispatchReplyFromConfig", () => {
     setNoAbort();
     const cfg = {
       agents: { defaults: { verboseDefault: "on" } },
-    } as const satisfies AurotroneConfig;
+    } as const satisfies MaxConfig;
     const ctx = buildTestCtx({ Provider: "whatsapp" });
     const delivered: ReplyPayload[] = [];
     const deliveryStarted = createDeferred();
@@ -2010,7 +2010,7 @@ describe("dispatchReplyFromConfig", () => {
     setNoAbort();
     const cfg = {
       agents: { defaults: { verboseDefault: "on" } },
-    } as const satisfies AurotroneConfig;
+    } as const satisfies MaxConfig;
     const ctx = buildTestCtx({ Provider: "whatsapp" });
     const { delivered, deliveryStarted, deliveryGate, dispatcher } = createHeldDeliveryDispatcher();
     const onItemEvent = vi.fn();
@@ -2466,9 +2466,9 @@ describe("dispatchReplyFromConfig", () => {
         deliveries: [{ id: "original", state: completionState }],
       };
       const sessionKey = "agent:main:dashboard:incognito-pending-block";
-      const storePath = resolveIncognitoAurotroneAgentSqlitePath({
+      const storePath = resolveIncognitoMaxAgentSqlitePath({
         agentId: "main",
-        env: { AUROTRONE_STATE_DIR: "/synthetic/dispatch-pending-block" },
+        env: { MAX_STATE_DIR: "/synthetic/dispatch-pending-block" },
       });
       const owner = createMemorySessionActorOwner({ agentId: "main", path: storePath });
       const actor = await owner.acquire(

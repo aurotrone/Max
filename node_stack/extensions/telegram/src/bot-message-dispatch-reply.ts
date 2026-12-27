@@ -2,14 +2,14 @@ import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
   type ChannelInboundTurnPlan,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import type {
   LivePreviewDeliveryResult,
   OutboundPayloadPlan,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { normalizeMessagePresentation } from "aurotrone/plugin-sdk/interactive-runtime";
-import type { dispatchReplyWithBufferedBlockDispatcher } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { normalizeMessagePresentation } from "max/plugin-sdk/interactive-runtime";
+import type { dispatchReplyWithBufferedBlockDispatcher } from "max/plugin-sdk/reply-dispatch-runtime";
 import {
   isFastModeAutoProgressPayload,
   isReplyPayloadNonTerminalToolErrorWarning,
@@ -18,8 +18,8 @@ import {
   resolveSendableOutboundReplyParts,
   stripReplyPayloadResponsePrefix,
   type ReplyPayload,
-} from "aurotrone/plugin-sdk/reply-payload";
-import { danger } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/reply-payload";
+import { danger } from "max/plugin-sdk/runtime-env";
 import {
   deliverFinalAnswerText,
   handlePreviewFinalizedResult,

@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { stableStringify } from "@aurotrone/normalization-core";
+import { stableStringify } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { inspectTemplatePluginCapabilities } from "../templates/plugin-capability-probe.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { auroHubSecurityResponse } from "./aurohub.test-fixtures.js";
@@ -37,17 +37,17 @@ vi.mock("./official-external-plugin-catalog.js", async (importOriginal) => ({
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const createAuroHubArchive = createAuroHubArchiveFactory(afterEach);
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 async function createEnv(root: string) {
   const env = {
-    AUROTRONE_HOME: path.join(root, "home"),
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+    MAX_HOME: path.join(root, "home"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
   };
-  await fs.writeFile(env.AUROTRONE_CONFIG_PATH, "{}");
+  await fs.writeFile(env.MAX_CONFIG_PATH, "{}");
   return env;
 }
 
@@ -69,13 +69,13 @@ async function writeJson(root: string, file: string, value: unknown) {
 }
 
 function packageManifest(extensions = ["./index.js"], name = "@example/auro-audit") {
-  return { name, version: "1.0.0", aurotrone: { extensions } };
+  return { name, version: "1.0.0", max: { extensions } };
 }
 
 async function readInstalled(env: NodeJS.ProcessEnv) {
   const dir = path.join(resolveDefaultPluginExtensionsDir(env), "auro-audit");
   return {
-    artifact: await fs.readFile(path.join(dir, "aurotrone.plugin.json")),
+    artifact: await fs.readFile(path.join(dir, "max.plugin.json")),
     record: (await readPersistedInstalledPluginIndexInstallRecordsAsync({ env }))?.["auro-audit"],
   };
 }
@@ -84,7 +84,7 @@ async function writePluginSource(root: string, tool: string): Promise<string> {
   const sourceDir = path.join(root, "source");
   await fs.mkdir(sourceDir, { recursive: true });
   await writeJson(sourceDir, "package.json", packageManifest(["./index.js"]));
-  await writeJson(sourceDir, "aurotrone.plugin.json", manifest("auro-audit", [tool]));
+  await writeJson(sourceDir, "max.plugin.json", manifest("auro-audit", [tool]));
   await fs.writeFile(path.join(sourceDir, "index.js"), "export {};\n");
   return sourceDir;
 }
@@ -95,7 +95,7 @@ type InstallOptions = Omit<
 > & { mode?: "update" };
 
 async function localFixture() {
-  const root = dirs.make("aurotrone-auro-plugin-");
+  const root = dirs.make("max-auro-plugin-");
   const sourceDir = await writePluginSource(root, "audit.read");
   const env = await createEnv(root);
   const install = ({ mode, ...options }: InstallOptions = {}) =>
@@ -122,7 +122,7 @@ async function withLocalFixture(
 async function findStagedPluginArtifactDir(env: NodeJS.ProcessEnv): Promise<string> {
   const extensionsDir = resolveDefaultPluginExtensionsDir(env);
   const stages = (await fs.readdir(extensionsDir)).filter((entry) =>
-    entry.startsWith(".aurotrone-install-stage-"),
+    entry.startsWith(".max-install-stage-"),
   );
   expect(stages).toHaveLength(1);
   return path.join(extensionsDir, stages[0]!);
@@ -131,21 +131,21 @@ async function findStagedPluginArtifactDir(env: NodeJS.ProcessEnv): Promise<stri
 async function replaceStagedTools(env: NodeJS.ProcessEnv, tools: string[]) {
   await writeJson(
     await findStagedPluginArtifactDir(env),
-    "aurotrone.plugin.json",
+    "max.plugin.json",
     manifest("auro-audit", tools),
   );
 }
 
 it("denies an official AuroHub plugin before artifact and record commit, then installs after review", async () => {
-  const root = dirs.make("aurotrone-official-auro-plugin-consent-");
+  const root = dirs.make("max-official-auro-plugin-consent-");
   const archive = await createAuroHubArchive({
-    "package.json": JSON.stringify(packageManifest(undefined, "@aurotrone/diffs")),
-    "aurotrone.plugin.json": JSON.stringify(manifest("diffs", ["audit.read"])),
+    "package.json": JSON.stringify(packageManifest(undefined, "@max/diffs")),
+    "max.plugin.json": JSON.stringify(manifest("diffs", ["audit.read"])),
     "index.js": "export {};\n",
   });
   aurohub.detail.mockResolvedValue({
     package: {
-      name: "@aurotrone/diffs",
+      name: "@max/diffs",
       displayName: "Diffs",
       family: "code-plugin",
       channel: "official",
@@ -160,15 +160,15 @@ it("denies an official AuroHub plugin before artifact and record commit, then in
     version: { version: "1.0.0", sha256hash: archive.integrity },
   });
   aurohub.download.mockResolvedValue({ ...archive, cleanup: async () => {} });
-  aurohub.security.mockResolvedValue(auroHubSecurityResponse("@aurotrone/diffs", "1.0.0"));
+  aurohub.security.mockResolvedValue(auroHubSecurityResponse("@max/diffs", "1.0.0"));
   const env = {
     ...(await createEnv(root)),
-    AUROTRONE_AUROHUB_URL: undefined,
+    MAX_AUROHUB_URL: undefined,
     AUROHUB_URL: undefined,
   };
   const request = {
     source: "aurohub" as const,
-    packageName: "@aurotrone/diffs",
+    packageName: "@max/diffs",
     version: "1.0.0",
     expectedIntegrity: archive.integrity,
   };
@@ -192,7 +192,7 @@ it("denies an official AuroHub plugin before artifact and record commit, then in
       (await readPersistedInstalledPluginIndexInstallRecordsAsync({ env }))?.diffs,
     ).toMatchObject({
       source: "aurohub",
-      aurohubPackage: "@aurotrone/diffs",
+      aurohubPackage: "@max/diffs",
       integrity: archive.integrity,
     });
   });
@@ -200,7 +200,7 @@ it("denies an official AuroHub plugin before artifact and record commit, then in
 
 it("plans the conversation-access grant that the install review approves", async () => {
   await withLocalFixture(async ({ sourceDir, env, install }) => {
-    await writeJson(sourceDir, "aurotrone.plugin.json", {
+    await writeJson(sourceDir, "max.plugin.json", {
       ...manifest("auro-audit", ["audit.read"]),
       contracts: { tools: ["audit.read"], conversationAccess: ["read"] },
     });
@@ -270,7 +270,7 @@ it("rejects sibling-entry drift even when the merged capability token is unchang
       await fs.writeFile(path.join(sourceDir, name, name + ".js"), "export {};\n");
       await writeJson(
         sourceDir,
-        name + "/aurotrone.plugin.json",
+        name + "/max.plugin.json",
         manifest("auro-audit-" + name, ["audit.child"]),
       );
     }

@@ -1,5 +1,5 @@
 import { EditorView } from "@codemirror/view";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { createDeferred } from "../../../../../test/helpers/promise.js";
@@ -42,7 +42,7 @@ async function mountFile(
 ): Promise<DetailPanel> {
   content.draftKey ??= crypto.randomUUID();
   files.push(content);
-  const panel = document.createElement("aurotrone-chat-detail-panel") as DetailPanel;
+  const panel = document.createElement("max-chat-detail-panel") as DetailPanel;
   Object.assign(panel, { filePresentation: presentation });
   panel.content = content;
   const container = createChatSidebarContainer();
@@ -293,8 +293,8 @@ describe("chat file editor", () => {
 
   it("keeps desktop wrap local to each document", async () => {
     await desktopViewport();
-    localStorage.setItem("aurotrone.control.fileView.wrap.v1", "true");
-    onTestFinished(() => localStorage.removeItem("aurotrone.control.fileView.wrap.v1"));
+    localStorage.setItem("max.control.fileView.wrap.v1", "true");
+    onTestFinished(() => localStorage.removeItem("max.control.fileView.wrap.v1"));
     const panel = await mountFile(file("first"), 720, "desktop");
     expect(button(panel, "Disable word wrap").getAttribute("aria-pressed")).toBe("true");
     await click(panel, "Disable word wrap");
@@ -339,7 +339,7 @@ describe("chat file editor", () => {
   });
 
   it("wraps long lines at the panel width when word wrap is on and remembers the choice", async () => {
-    localStorage.removeItem("aurotrone.control.fileView.wrap.v1");
+    localStorage.removeItem("max.control.fileView.wrap.v1");
     const panel = await mountFile(
       file(`export const value = "${"long-content-".repeat(80)}";`, { path: "x.ts", name: "x.ts" }),
       320,
@@ -362,11 +362,11 @@ describe("chat file editor", () => {
     );
     await openMobileFileActions(panel);
     expect(button(panel, "Disable word wrap").getAttribute("aria-checked")).toBe("true");
-    expect(localStorage.getItem("aurotrone.control.fileView.wrap.v1")).toBe("true");
+    expect(localStorage.getItem("max.control.fileView.wrap.v1")).toBe("true");
     await click(panel, "Disable word wrap");
     await expect.poll(() => scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
-    expect(localStorage.getItem("aurotrone.control.fileView.wrap.v1")).toBe("false");
-    localStorage.removeItem("aurotrone.control.fileView.wrap.v1");
+    expect(localStorage.getItem("max.control.fileView.wrap.v1")).toBe("false");
+    localStorage.removeItem("max.control.fileView.wrap.v1");
   });
 
   it.each([
@@ -444,7 +444,7 @@ describe("chat file editor", () => {
       const tooltipTrigger = control === "input" ? button(panel, "Close") : focusTarget;
       await userEvent.hover(editorOf(panel));
       await userEvent.hover(tooltipTrigger);
-      const tooltip = tooltipTrigger.closest("aurotrone-tooltip")!;
+      const tooltip = tooltipTrigger.closest("max-tooltip")!;
       await expect.poll(() => tooltip.hasAttribute("open")).toBe(true);
       await userEvent.keyboard("{Escape}");
       await expect.poll(() => tooltip.hasAttribute("open")).toBe(false);

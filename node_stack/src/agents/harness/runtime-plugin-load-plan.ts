@@ -1,6 +1,6 @@
-import { findNormalizedProviderValue } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { findNormalizedProviderValue } from "@max/model-catalog-core/provider-id";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withActivatedPluginIds } from "../../plugins/activation-context.js";
 import { resolveManifestActivationPluginIds } from "../../plugins/activation-planner.js";
 import { normalizePluginsConfigWithResolverCore } from "../../plugins/config-normalization-shared.js";
@@ -27,7 +27,7 @@ import {
 } from "../../plugins/providers.js";
 import {
   isDefaultAgentRuntimeId,
-  AUROTRONE_AGENT_RUNTIME_ID,
+  MAX_AGENT_RUNTIME_ID,
   normalizeOptionalAgentRuntimeId,
 } from "../agent-runtime-id.js";
 import { collectConfiguredAgentHarnessRuntimes } from "../harness-runtimes.js";
@@ -44,13 +44,13 @@ export type AgentHarnessPluginSelection = {
 
 export type RuntimePluginLoadPurpose = "agent" | "model-catalog" | "isolated-completion";
 
-function restrictiveAllowlistOmitsPlugin(config: AurotroneConfig | undefined, pluginId: string) {
+function restrictiveAllowlistOmitsPlugin(config: MaxConfig | undefined, pluginId: string) {
   const allow = config?.plugins?.allow ?? [];
   return allow.length > 0 && !allow.includes(pluginId);
 }
 
 function resolveSelectedMemoryPluginIds(params: {
-  config: AurotroneConfig | undefined;
+  config: MaxConfig | undefined;
   metadataSnapshot: PluginMetadataSnapshot;
 }): string[] {
   if (isTestDefaultMemorySlotDisabled(params.config ?? {})) {
@@ -86,7 +86,7 @@ function resolveSelectedMemoryPluginIds(params: {
 }
 
 export function resolveAgentRuntimePluginSelections(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   selections: readonly AgentHarnessPluginSelection[],
   configuredHarnessRuntimes: readonly string[] = collectConfiguredAgentHarnessRuntimes(
     config ?? {},
@@ -103,7 +103,7 @@ export function resolveAgentRuntimePluginSelections(
 }
 
 function resolveAgentRuntimeMetadataPluginIds(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   selections: readonly AgentHarnessPluginSelection[];
   shorthandModelIds?: readonly string[];
   index: InstalledPluginIndex;
@@ -147,7 +147,7 @@ function resolveAgentRuntimeMetadataPluginIds(params: {
     selections
       .map((selection) => resolveSelectedAgentHarnessRuntime(selection, params.config))
       .filter(
-        (runtime) => !isDefaultAgentRuntimeId(runtime) && runtime !== AUROTRONE_AGENT_RUNTIME_ID,
+        (runtime) => !isDefaultAgentRuntimeId(runtime) && runtime !== MAX_AGENT_RUNTIME_ID,
       ),
   );
   if (!lookup.hasAgentHarnessOwners(runtimeIds)) {
@@ -167,7 +167,7 @@ function resolveAgentRuntimeMetadataPluginIds(params: {
 }
 
 export function createAgentRuntimeMetadataPluginIdScope(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir: string;
   selections: readonly AgentHarnessPluginSelection[];
   shorthandModelIds?: readonly string[];
@@ -192,7 +192,7 @@ export function createAgentRuntimeMetadataPluginIdScope(params: {
 
 function resolveSelectedProviderOwnerPluginIds(params: {
   provider: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   metadataSnapshot?: PluginMetadataSnapshot;
 }): string[] {
@@ -251,7 +251,7 @@ function resolveSelectedProviderOwnerPluginIds(params: {
 export function resolveAgentHarnessOwnerPluginIds(params: {
   runtime: string;
   provider: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   providerOwnerPluginIds?: readonly string[];
   metadataSnapshot?: PluginMetadataSnapshot;
@@ -283,10 +283,10 @@ export function resolveAgentHarnessOwnerPluginIds(params: {
 }
 
 function withRuntimePluginIdsAllowed(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   pluginIds: readonly string[],
   materializeAllowlist: boolean,
-): AurotroneConfig | undefined {
+): MaxConfig | undefined {
   const existingAllowlist = config?.plugins?.allow ?? [];
   if (pluginIds.length === 0 || (!materializeAllowlist && existingAllowlist.length === 0)) {
     return config;
@@ -309,7 +309,7 @@ function withRuntimePluginIdsAllowed(
 
 export function resolveSelectedAgentHarnessRuntime(
   selection: AgentHarnessPluginSelection,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ) {
   const requestedRuntime = normalizeOptionalAgentRuntimeId(selection.runtime);
   return requestedRuntime && !isDefaultAgentRuntimeId(requestedRuntime)
@@ -324,10 +324,10 @@ export function resolveSelectedAgentHarnessRuntime(
 
 export function requiresAgentHarnessPluginSelection(
   selection: AgentHarnessPluginSelection,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): boolean {
   const runtime = resolveSelectedAgentHarnessRuntime(selection, config);
-  if (isDefaultAgentRuntimeId(runtime) || runtime === AUROTRONE_AGENT_RUNTIME_ID) {
+  if (isDefaultAgentRuntimeId(runtime) || runtime === MAX_AGENT_RUNTIME_ID) {
     return false;
   }
   return (
@@ -337,7 +337,7 @@ export function requiresAgentHarnessPluginSelection(
 }
 
 export function resolveAgentRuntimePluginSelectionOwners(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir: string;
   selections: readonly AgentHarnessPluginSelection[];
   metadataSnapshot: PluginMetadataSnapshot;
@@ -381,14 +381,14 @@ export function resolveAgentRuntimePluginSelectionOwners(params: {
 }
 
 export function resolveAgentRuntimePluginLoadPlan(params: {
-  config?: AurotroneConfig;
-  activationSourceConfig?: AurotroneConfig;
+  config?: MaxConfig;
+  activationSourceConfig?: MaxConfig;
   workspaceDir: string;
   basePluginIds?: readonly string[];
   selections: readonly AgentHarnessPluginSelection[];
   metadataSnapshot: PluginMetadataSnapshot;
   purpose?: RuntimePluginLoadPurpose;
-}): { config?: AurotroneConfig; pluginIds?: string[] } {
+}): { config?: MaxConfig; pluginIds?: string[] } {
   let config = params.config;
   const includeAgentOwners = params.purpose === undefined || params.purpose === "agent";
   const memoryPluginIds = includeAgentOwners

@@ -1,8 +1,8 @@
 import { onTestFinished, vi } from "vitest";
 import type { SqliteWorkerCommand } from "../../../infra/sqlite-worker-contract.js";
-import type { AurotroneStateWorkerOperations } from "../../../state/aurotrone-state-worker-contract.js";
-import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
-import type { DomainScope } from "../../../state/aurotrone-state-worker-store.types.js";
+import type { MaxStateWorkerOperations } from "../../../state/max-state-worker-contract.js";
+import * as stateWorker from "../../../state/max-state-worker-store.js";
+import type { DomainScope } from "../../../state/max-state-worker-store.types.js";
 import {
   acknowledgeMockSubagentRegistryWrite,
   createSubagentRunRecord,
@@ -49,9 +49,9 @@ export function createSubagentSweeperHarness(
   runs = new Map<string, SubagentRunRecord>(),
 ) {
   runs.set(entry.runId, entry);
-  const execute = stateWorker.runAurotroneStateWorkerOperation;
+  const execute = stateWorker.runMaxStateWorkerOperation;
   const worker = vi
-    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+    .spyOn(stateWorker, "runMaxStateWorkerOperation")
     .mockImplementation(async (owner, run, options) => {
       options?.assertCurrent?.();
       return run({
@@ -59,7 +59,7 @@ export function createSubagentSweeperHarness(
           .fn()
           .mockImplementation(
             async (
-              command: SqliteWorkerCommand<AurotroneStateWorkerOperations>,
+              command: SqliteWorkerCommand<MaxStateWorkerOperations>,
               executeOptions: Parameters<DomainScope["execute"]>[1],
             ) => {
               if (command.type !== "subagents.persistChanges") {

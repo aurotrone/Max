@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, expect, it, vi } from "vitest";
 import { setReplyPayloadMetadata } from "../../auto-reply/reply-payload.js";
 import { attachReplyDispatchUndeliveredFallback } from "../../auto-reply/reply/reply-dispatcher.js";
@@ -18,7 +18,7 @@ import {
   expectDispatched,
 } from "./run-channel-turn.delivery.test-helpers.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-channel-settlement-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-channel-settlement-");
 
 it.each([
   { label: "successful observer", observerThrows: false, sibling: false },

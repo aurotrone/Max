@@ -1,5 +1,5 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { loadFreshIMessageReplyCacheForTest } from "../test-support/runtime.js";
 import {
@@ -59,7 +59,7 @@ async function buildContext(
 }
 
 async function captureDropLog() {
-  const runtimeEnv = await import("aurotrone/plugin-sdk/runtime-env");
+  const runtimeEnv = await import("max/plugin-sdk/runtime-env");
   const log = vi.spyOn(runtimeEnv, "logVerbose").mockImplementation(() => {});
   onTestFinished(() => log.mockRestore());
   return log;
@@ -249,7 +249,7 @@ describe("buildIMessageInboundContext", () => {
     const projectionCfg = Object.defineProperty({}, "channels", {
       enumerable: true,
       get: getChannels,
-    }) as AurotroneConfig;
+    }) as MaxConfig;
     const { ctxPayload, imessageTo } = await buildContext("current", {
       cfg: projectionCfg,
       accountService: "sms",

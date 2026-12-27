@@ -1,4 +1,4 @@
-import { parseBooleanValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { parseBooleanValue } from "max/plugin-sdk/string-coerce-runtime";
 import type { QaSuiteScenarioResult } from "./suite-types.js";
 
 export async function runQaScenarioWithFlakeRetry(
@@ -28,7 +28,7 @@ function appendNodeOption(raw: string | undefined, option: string) {
 }
 
 export function shouldCaptureGatewayHeapCheckpoints(env: NodeJS.ProcessEnv = process.env) {
-  return parseBooleanValue(env.AUROTRONE_QA_GATEWAY_HEAP_CHECKPOINTS) === true;
+  return parseBooleanValue(env.MAX_QA_GATEWAY_HEAP_CHECKPOINTS) === true;
 }
 
 export function buildQaGatewayHeapCheckpointRuntimeEnvPatch(

@@ -19,7 +19,7 @@ suite.define(() => {
         serviceWorkers: "block",
         viewport: { width: 1280, height: 900 },
         recordVideo:
-          process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+          process.env.MAX_CAPTURE_UI_PROOF === "1"
             ? { dir: suite.artifactDir, size: { width: 1280, height: 900 } }
             : undefined,
       },

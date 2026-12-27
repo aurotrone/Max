@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../../test/helpers/promise.js";
 import { waitForSolid } from "../../../test-helpers/solid-settle.ts";
@@ -29,7 +29,7 @@ type FullMessageResult = Awaited<ReturnType<SidebarFullMessageLoader>>;
 const previewMessage = {
   role: "assistant",
   content: "Preview\n...(truncated)...",
-  __aurotrone: { id: "assistant-full-1", truncated: true },
+  __max: { id: "assistant-full-1", truncated: true },
   timestamp: 1_000,
 };
 
@@ -132,9 +132,9 @@ describe("chat transcript full-message recovery", () => {
         role: "assistant",
         content: [
           { type: "text", text: markdown },
-          { type: "aurotrone_pairing_qr", terminalText: "Synthetic QR" },
+          { type: "max_pairing_qr", terminalText: "Synthetic QR" },
         ],
-        aurotroneResponsesInputReplay: { text: "Server replay only" },
+        maxResponsesInputReplay: { text: "Server replay only" },
       },
     });
     await pending.promise;
@@ -227,7 +227,7 @@ describe("chat transcript full-message recovery", () => {
       ok: true,
       message: {
         role: "assistant",
-        __aurotrone: { id: "oversized-tools" },
+        __max: { id: "oversized-tools" },
         content: [
           { type: "toolCall", id: "large-result", name: "exec", arguments: { command: "check" } },
           {
@@ -247,7 +247,7 @@ describe("chat transcript full-message recovery", () => {
         {
           role: "assistant",
           content: "[chat.history omitted: message too large]",
-          __aurotrone: { id: "oversized-tools", truncated: true, reason: "oversized" },
+          __max: { id: "oversized-tools", truncated: true, reason: "oversized" },
         },
       ],
     };
@@ -403,7 +403,7 @@ describe("chat transcript full-message recovery", () => {
         message: {
           ...previewMessage,
           role: "user",
-          __aurotrone: { id: "pending:accepted-1", truncated: true },
+          __max: { id: "pending:accepted-1", truncated: true },
         },
       },
     ];
@@ -437,7 +437,7 @@ describe("chat transcript full-message recovery", () => {
         {
           ...previewMessage,
           content: "Current source body.",
-          __aurotrone: { id: "assistant-full-1" },
+          __max: { id: "assistant-full-1" },
         },
       ],
     });

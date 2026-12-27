@@ -3,9 +3,9 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { readConfigMachineStateWithMetadata } from "../test-utils/config-machine-state.js";
 import { readTuiLastSessionKey } from "../tui/tui-last-session.js";
 import {
@@ -26,7 +26,7 @@ function writeLegacyStore(stateDir: string, value: unknown): string {
 const pointer = (sessionKey = "agent:main:tui-123", updatedAt = 100) => ({ sessionKey, updatedAt });
 
 function fixture(value: unknown = { terminal: pointer() }) {
-  const stateDir = tempDirs.make("aurotrone-tui-migration-");
+  const stateDir = tempDirs.make("max-tui-migration-");
   const sourcePath = writeLegacyStore(stateDir, value);
   return {
     stateDir,
@@ -58,19 +58,19 @@ function fixture(value: unknown = { terminal: pointer() }) {
 }
 
 function seedPointer(stateDir: string, updatedAt: number): void {
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) =>
       db
         .prepare(
           "INSERT INTO config_machine_state(state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
         )
         .run("tui.lastSession.terminal", JSON.stringify("agent:main:current"), updatedAt),
-    { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } },
+    { env: { ...process.env, MAX_STATE_DIR: stateDir } },
   );
 }
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
@@ -110,7 +110,7 @@ describe("legacy TUI last-session migration", () => {
     await state.check(result, "agent:main:tui-123");
     expect(
       readConfigMachineStateWithMetadata<string>("tui.lastSession.terminal", {
-        env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+        env: { ...process.env, MAX_STATE_DIR: stateDir },
       }),
     ).toEqual({ value: "agent:main:tui-123", updatedAtMs: 100 });
     await expect(read("heartbeat")).resolves.toBeNull();

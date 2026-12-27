@@ -2,15 +2,15 @@ import type { Server } from "node:http";
 import { isIPv6, type AddressInfo } from "node:net";
 import { promisify } from "node:util";
 import express from "express";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { isLoopbackHost } from "max/plugin-sdk/ssrf-runtime";
 import {
   escapeHtml,
   openAuroMascotStyles,
   openAuroWordmarkTextSvg,
-  renderAurotroneMascot,
-} from "aurotrone/plugin-sdk/status-page";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  renderMaxMascot,
+} from "max/plugin-sdk/status-page";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { deleteBridgeAuthForPort, setBridgeAuthForPort } from "./bridge-auth-registry.js";
 import type { ResolvedBrowserConfig } from "./config.js";
 import { listenBrowserHttpServer } from "./http-listen.js";
@@ -62,7 +62,7 @@ function buildNoVncBootstrapHtml(params: ResolvedNoVncObserver): string {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="referrer" content="no-referrer" />
   <meta name="color-scheme" content="light" />
-  <title>Aurotrone noVNC Observer</title>
+  <title>Max noVNC Observer</title>
   <style>
     /* Gateway status-page tokens and geometry, with the observer's existing light theme. */
     :root{color-scheme:light;--bg:#f8f8f8;--text:#353535;--text-strong:#202020;--muted:#5e5e5e;--accent:#bd4531;--mascot-ground:radial-gradient(closest-side,rgb(32 32 32/.16),rgb(32 32 32/.06) 60%,transparent);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.55;letter-spacing:-.01em;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
@@ -89,7 +89,7 @@ function buildNoVncBootstrapHtml(params: ResolvedNoVncObserver): string {
   <div class="shell"><div class="content">
     <header class="topbar">${openAuroWordmarkTextSvg}</header>
     <main><div class="body">
-      <h1>${renderAurotroneMascot("aurotrone-mascot-shell")}Opening sandbox observer…</h1>
+      <h1>${renderMaxMascot("max-mascot-shell")}Opening sandbox observer…</h1>
       <p>If it doesn’t open, <a href="${escapeHtml(targetUrl)}">continue to the observer</a>.</p>
     </div></main>
   </div></div>

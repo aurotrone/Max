@@ -1,12 +1,12 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { synologyChatDoctor } from "./doctor.js";
 
-async function collectWarnings(cfg: AurotroneConfig): Promise<string[]> {
+async function collectWarnings(cfg: MaxConfig): Promise<string[]> {
   return (
     (await synologyChatDoctor.collectPreviewWarnings?.({
       cfg,
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     })) ?? []
   );
 }
@@ -27,7 +27,7 @@ describe("synologyChatDoctor", () => {
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const repair = synologyChatDoctor.normalizeCompatibilityConfig?.({ cfg });
     expect(repair?.config.channels?.["synology-chat"]).toEqual({
       dmPolicy: "allowlist",

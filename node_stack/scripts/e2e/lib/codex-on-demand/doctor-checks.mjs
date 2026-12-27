@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 
 for (const only of [undefined, "codex/managed-app-server"]) {
   const args = ["doctor", "--lint", "--json", ...(only ? ["--only", only] : [])];
-  const result = spawnSync("aurotrone", args, { encoding: "utf8", timeout: 120_000 });
+  const result = spawnSync("max", args, { encoding: "utf8", timeout: 120_000 });
   if (result.error || (result.status !== 0 && result.status !== 1)) {
     throw new Error(
       `doctor failed before producing findings: ${result.error?.message ?? result.stderr}`,

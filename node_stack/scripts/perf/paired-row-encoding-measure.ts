@@ -23,9 +23,9 @@ const output = path.resolve(values.output);
 mkdirSync(output, { recursive: false });
 const stateDir = path.join(output, "state");
 mkdirSync(stateDir);
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_HOME = stateDir;
-const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_HOME = stateDir;
+const env = { ...process.env, MAX_STATE_DIR: stateDir };
 const owner = new URL("../../src/infra/device-pairing-store.ts", import.meta.url);
 const baselineUrl = new URL(`${owner.href}?row-encoding-baseline`);
 const baselineSource = readFileSync(path.resolve(values["baseline-source"]), "utf8");
@@ -42,12 +42,12 @@ const hooks = registerHooks({
 const candidate = await import("../../src/infra/device-pairing-store.ts");
 const baseline: typeof candidate = await import(baselineUrl.href);
 hooks.deregister();
-const state = await import("../../src/state/aurotrone-state-db.ts");
-const { closeAurotroneStateDatabaseByPathAsync } =
-  await import("../../src/state/aurotrone-state-db-cache.ts");
+const state = await import("../../src/state/max-state-db.ts");
+const { closeMaxStateDatabaseByPathAsync } =
+  await import("../../src/state/max-state-db-cache.ts");
 const { runWithSqliteWorkerStateContext } =
   await import("../../src/infra/sqlite-worker-state-context.ts");
-const database = state.openAurotroneStateDatabase({ env });
+const database = state.openMaxStateDatabase({ env });
 const devices: Record<string, PairedDevice> = Object.fromEntries(
   Array.from({ length: 65 }, (_, index) => {
     const deviceId = `synthetic-node-${index}`;
@@ -108,7 +108,7 @@ const pairs = 5;
 function run(module: typeof candidate, count: number) {
   let rejected = 0;
   runWithSqliteWorkerStateContext({ environment: env }, () =>
-    state.runAurotroneStateWriteTransaction(
+    state.runMaxStateWriteTransaction(
       () =>
         module.withDevicePairingStoreDatabase(
           database,
@@ -177,7 +177,7 @@ try {
     }
   }
 } finally {
-  await closeAurotroneStateDatabaseByPathAsync(database.path);
+  await closeMaxStateDatabaseByPathAsync(database.path);
   rmSync(stateDir, { recursive: true });
   writeFileSync(
     path.join(output, "report.json"),

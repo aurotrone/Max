@@ -11,12 +11,12 @@ import { persistAuthProfileBatch } from "../agents/auth-profiles/upsert-with-loc
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-model-runtime.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { onAgentEvent } from "../infra/agent-events.js";
 import "../llm/ai-transport-host.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { resetSessionControllerStateForTest } from "../sessions/session-lifecycle-admission.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import {
   apiKeyProfile,
@@ -49,7 +49,7 @@ it.each(["server_error", "rate_limit_exceeded"])(
   "retains provider %s through accepted session continuation and rearms the one-shot",
   async (code) => {
     const reason = code === "server_error" ? "server_error" : "rate_limit";
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "cron-session-transient",
         env: {
@@ -65,9 +65,9 @@ it.each(["server_error", "rate_limit_exceeded"])(
       },
       async (state) => {
         installPrivateUpdateHandoffStore(state.root);
-        await fs.mkdir(path.join(state.workspaceDir, ".aurotrone"), { recursive: true });
+        await fs.mkdir(path.join(state.workspaceDir, ".max"), { recursive: true });
         await fs.writeFile(
-          path.join(state.workspaceDir, ".aurotrone", "settings.json"),
+          path.join(state.workspaceDir, ".max", "settings.json"),
           JSON.stringify({ retry: { provider: { maxRetries: 0 } } }),
         );
         let requests = 0;
@@ -90,7 +90,7 @@ it.each(["server_error", "rate_limit_exceeded"])(
           }
         });
         try {
-          const cfg: AurotroneConfig = {
+          const cfg: MaxConfig = {
             plugins: { allow: ["openai"], slots: { memory: "none" } },
             skills: { load: { watch: false } },
             tools: { deny: ["*"] },

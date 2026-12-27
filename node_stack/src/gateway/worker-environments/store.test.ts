@@ -6,16 +6,16 @@ import {
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import type { WorkerProfile, WorkerSshEndpoint } from "../../plugins/types.js";
 import { recordAgentProvenance } from "../../state/agent-provenance.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../../state/aurotrone-state-db-readonly.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { withMaxStateDatabaseReadSnapshot } from "../../state/max-state-db-readonly.js";
 import {
-  assertAurotroneStateDatabaseForMaintenance,
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  assertMaxStateDatabaseForMaintenance,
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import type { QueuedOperatorRecoverySource } from "../operator-run-recovery-source.codec.js";
 import { hashWorkerCredential } from "./credential.js";
@@ -27,8 +27,8 @@ import { createWorkerEnvironmentStoreKernel } from "./store.kernel.js";
 describe("worker environment snapshot writer", () => {
   const tempDirs = useStateDatabaseTempDirs();
   it("rejects null, empty, and non-object snapshots before the writer persists them", () => {
-    const database = openAurotroneStateDatabase({
-      env: { AUROTRONE_STATE_DIR: tempDirs.make("worker-snapshot-") },
+    const database = openMaxStateDatabase({
+      env: { MAX_STATE_DIR: tempDirs.make("worker-snapshot-") },
     });
     const writer = createWorkerEnvironmentStoreKernel(database, () => 1_000);
     for (const encoded of ["null", "{}", "[]", "42", '"profile"']) {
@@ -50,7 +50,7 @@ describe("worker environment snapshot writer", () => {
 describe("worker environment store", () => {
   const tempDirs = useStateDatabaseTempDirs();
   let root: string;
-  let database: AurotroneStateDatabase;
+  let database: MaxStateDatabase;
   let store: WorkerEnvironmentStore;
   let nowMs: number;
   const {
@@ -70,19 +70,19 @@ describe("worker environment store", () => {
   });
 
   beforeEach(async () => {
-    root = tempDirs.make("aurotrone-worker-env-");
-    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    root = tempDirs.make("max-worker-env-");
+    database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
     nowMs = 1_000;
     store = await createWorkerEnvironmentStore({ database, now: () => nowMs });
   });
 
   async function closeDatabase() {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   }
   async function reopen() {
     await closeDatabase();
-    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
     store = await createWorkerEnvironmentStore({ database, now: () => nowMs });
   }
 
@@ -125,7 +125,7 @@ describe("worker environment store", () => {
     } finally {
       raw.close();
     }
-    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
     store = await createWorkerEnvironmentStore({ database, now: () => nowMs });
     const inventory = store.listForDisplay();
     expect(inventory.environments.map((row) => row.environmentId)).toEqual(["healthy"]);
@@ -229,7 +229,7 @@ describe("worker environment store", () => {
       );
 
     await expect(create("live-agent")).resolves.toMatchObject({ state: "requested" });
-    await withAurotroneStateDatabaseReadSnapshot(async () => {
+    await withMaxStateDatabaseReadSnapshot(async () => {
       await recordAgentProvenance("worker", { createdVia: "operator" }, { ...options, nowMs: 42 });
       await expect(create("replaced-agent")).rejects.toThrow("Agent incarnation changed");
     }, options);
@@ -294,18 +294,18 @@ describe("worker environment store", () => {
     current.exec("DROP TABLE worker_environment_ssh_fallback_ports;");
     current.close();
 
-    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
     const table = () =>
       database.db
         .prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name = ?")
         .get("worker_environment_ssh_fallback_ports");
     expect(table()).toBeUndefined();
     expect(database.db.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+      user_version: MAX_STATE_SCHEMA_VERSION,
     });
 
     expect(() =>
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         () => {
           ensureWorkerEnvironmentStoreSchema(database);
           throw new Error("refused environment mutation");
@@ -314,7 +314,7 @@ describe("worker environment store", () => {
       ),
     ).toThrow("refused environment mutation");
     expect(table()).toBeUndefined();
-    runAurotroneStateWriteTransaction(() => ensureWorkerEnvironmentStoreSchema(database), {
+    runMaxStateWriteTransaction(() => ensureWorkerEnvironmentStoreSchema(database), {
       database,
     });
     expect(table()).toEqual({ name: "worker_environment_ssh_fallback_ports" });
@@ -323,7 +323,7 @@ describe("worker environment store", () => {
     await createWorkerEnvironmentStore({ database, now: () => nowMs });
     expect(table()).toEqual({ name: "worker_environment_ssh_fallback_ports" });
     expect(() =>
-      assertAurotroneStateDatabaseForMaintenance(database.db, {
+      assertMaxStateDatabaseForMaintenance(database.db, {
         pathname: database.path,
       }),
     ).not.toThrow();
@@ -457,7 +457,7 @@ describe("worker environment store", () => {
       UPDATE worker_environments
       SET
         bootstrap_bundle_hash = NULL,
-        bootstrap_aurotrone_version = NULL,
+        bootstrap_max_version = NULL,
         bootstrap_protocol_features_json = NULL
       WHERE environment_id = 'worker-rebootstrap';
     `);

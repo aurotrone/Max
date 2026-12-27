@@ -1,5 +1,5 @@
-import type { Model } from "@aurotrone/llm-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { Model } from "@max/llm-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 
 export function isResponsesServiceTierRejection(error: unknown): boolean {
   if (!isRecord(error)) {

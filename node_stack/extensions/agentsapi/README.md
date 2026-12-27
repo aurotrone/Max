@@ -1,7 +1,7 @@
 # Agents API harness
 
 The `agentsapi` harness runs commands and file operations in an OpenAI-hosted Linux
-VM by default, while Aurotrone handles channel messaging and configured Gateway
+VM by default, while Max handles channel messaging and configured Gateway
 tools. It uses OpenAI API-key authentication.
 
 API keys authenticate requests and are not part of the native conversation's
@@ -53,29 +53,29 @@ rows, and refused migrations retain their saved identity for recovery; no
 replacement session is silently allocated. Changing native search restrictions requires a reset, not migration.
 
 Normal updates retain their existing pre-upgrade backup and rollback workflow.
-Before a manual package replacement, back up Aurotrone state. Successful
+Before a manual package replacement, back up Max state. Successful
 conversion is forward-only: to return to a release that requires
 `authFingerprint`, restore its matching pre-upgrade state backup, not just the
 older binary. All managed executor bindings are now unsupported, including
 records predating plugin ownership or startup completion. Retire those sessions
-with the previous Aurotrone version and original controller plugin first.
+with the previous Max version and original controller plugin first.
 
-Start with the [setup and supported features guide](https://docs.aurotrone.ai/plugins/agentsapi).
+Start with the [setup and supported features guide](https://docs.max.ai/plugins/agentsapi).
 Enable the `agentsapi` plugin and select it for the model through
 `agents.defaults.models["openai/<model>"].agentRuntime.id: "agentsapi"`.
 Replace `<model>` with a model available to your Agents API project. Enabling the
 plugin alone does not select the runtime. Provider-scoped and per-agent model
 overrides are covered in the
-[harness configuration reference](https://docs.aurotrone.ai/plugins/sdk-agent-harness/runtime-config).
+[harness configuration reference](https://docs.max.ai/plugins/sdk-agent-harness/runtime-config).
 
 Multi-user Gateways are not supported by the Agents API MVP.
 
 The opt-in live regression uses an isolated Gateway and synthetic files. Supply
-`OPENAI_API_KEY` and set `AUROTRONE_LIVE_AGENTS_API_MODEL` to a model available to
+`OPENAI_API_KEY` and set `MAX_LIVE_AGENTS_API_MODEL` to a model available to
 your Agents API project, then run:
 
 ```bash
-AUROTRONE_LIVE_AGENTS_API=1 pnpm test:live test/gateway-agentsapi.live.test.ts
+MAX_LIVE_AGENTS_API=1 pnpm test:live test/gateway-agentsapi.live.test.ts
 ```
 
 It verifies native execution, Gateway functions, disabled web search, follow-up
@@ -109,7 +109,7 @@ want to send. The global `tools.web.search.enabled: false` setting and the
 session’s Web search disable override remove native `web_search` declarations
 from new sessions. A change to the effective search setting requires a new or
 reset session before inference can continue. Each entry requires a `type` string; other tool options are passed
-unchanged to the session's `agent.tools`. Aurotrone does not maintain an enum of
+unchanged to the session's `agent.tools`. Max does not maintain an enum of
 tool types or options; the API validates them and reports unsupported values.
 
 An empty list sends no native tool declarations and disables native web search.
@@ -118,7 +118,7 @@ set `nativeTools` to `[{ "type": "programmatic_tool_calling", "enabled": false }
 See the native API's [web-search guide](https://developers.openai.com/api/docs/guides/agents-api/tools/web-search)
 and [programmatic tool calling guide](https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling#agents-api).
 
-The list does not filter Aurotrone functions, MCP servers, installed plugins, or
+The list does not filter Max functions, MCP servers, installed plugins, or
 environment-provided shell and file tools. Those retain their existing settings;
 shell and file tools come from the execution environment without entries here.
 Existing sessions keep the tools selected at creation. Restart the Gateway after
@@ -156,7 +156,7 @@ without an explicit include list and wildcard filters are unsupported. The harne
 logs an error and omits unsupported servers, including stdio, Gateway OAuth,
 requester-scoped connections, legacy SSE, custom TLS, unsupported filters, and
 headers it cannot resolve. Other supported servers remain available. Set an
-explicit Streamable HTTP transport; URL-only definitions retain Aurotrone's legacy
+explicit Streamable HTTP transport; URL-only definitions retain Max's legacy
 SSE interpretation and are omitted. Connection/request timeouts and parallel-call
 settings remain controlled by the native API.
 
@@ -167,16 +167,16 @@ replace the existing native session. Sessions without HTTP MCP configuration
 retain their existing bindings.
 
 Stdio MCP forwarding is a deferred implementation gap. Command-based servers are
-not forwarded, and Aurotrone does not start them on the Gateway for this harness.
+not forwarded, and Max does not start them on the Gateway for this harness.
 The Agents API already supports executor-managed stdio MCP processes; forwarding
 their command, arguments, working directory and environment is future adapter work.
 
-Ordinary conversation attempts run Aurotrone's shared `before_prompt_build` hook,
+Ordinary conversation attempts run Max's shared `before_prompt_build` hook,
 including tool-authorized recall and heartbeat prompt contributions. Per-turn
 `prependContext` and `appendContext` are applied on both new and resumed sessions.
 System-prompt additions and overrides are captured only when the native session
 is created. Updating system instructions on an existing native session is an MVP
-implementation gap; reset the Aurotrone session to adopt those changes. The harness
+implementation gap; reset the Max session to adopt those changes. The harness
 does not move system instructions into user messages. Hook `toolsAllow` restrictions
 are ignored because the harness cannot enforce turn-scoped restrictions across
 Gateway and native tools. Turns continue with the hook's prompt context even for
@@ -255,7 +255,7 @@ explicit session reset before further native session writes. These settings are
 unused for self-hosted sessions.
 
 For setup, deployment choices, and a shared-host example, see the
-[self-hosted execution guide](https://docs.aurotrone.ai/plugins/agentsapi#self-hosted-execution).
+[self-hosted execution guide](https://docs.max.ai/plugins/agentsapi#self-hosted-execution).
 Each native session needs its own executor process. All executors can share one
 persistent VM, remote host, container, and workspace, or use separate environments.
 Shared files and credentials are subject to host permissions, not session isolation.
@@ -265,19 +265,19 @@ Self-hosted execution requires an external lifecycle owner, such as the
 It receives `agent.session.action_required` with an `environment_connection`
 action, retrieves the session through the authenticated API, and uses
 `session.environment.id` and the unchanged `session.environment.remote_url`.
-The host-prepared Aurotrone workspace path must already exist at the same
+The host-prepared Max workspace path must already exist at the same
 absolute path on the executor. The external owner manages startup,
 reconnection, and cleanup. Route only its intended sessions to it.
 
 Use one lifecycle owner per session and provision its host and credentials.
 Input submission has a 60-second HTTP deadline, including connection wait;
-the API's longer connection window does not extend it. Aurotrone settles native
+the API's longer connection window does not extend it. Max settles native
 work before discarding a binding on reset or deletion. Missing authentication
 or failed native settlement preserves the binding so the operator can retry.
 It does not delete remote conversation history or stop external executors.
 
 `executorController` configuration and `api.registerAgentExecutorController`
-are no longer supported. Before upgrading, use the previous Aurotrone version
+are no longer supported. Before upgrading, use the previous Max version
 and original controller plugin to retire all controlled sessions, verify their
 executors stopped, then remove the configuration key and set up external
 lifecycle ownership. There is no automatic ownership transfer. The new version
@@ -299,7 +299,7 @@ explicit dormant-environment conflict, the harness submits the actual user input
 to the same native session with attachment-availability feedback. It omits the
 entire current batch's execution paths, including partial uploads, because native
 recovery can replace the workspace. Earlier files do not establish the contents
-of new attachments. The native service owns recovery; Aurotrone does not send a
+of new attachments. The native service owns recovery; Max does not send a
 wake-up message or create a replacement session. Other upload errors still fail
 the attempt.
 Self-hosted input attachments use the
@@ -324,18 +324,18 @@ instructions, so the per-turn feedback remains necessary. System instructions
 guide model planning; they do not prevent host-side attachment preprocessing.
 Gateway sandbox placement is a separate unsupported configuration and produces
 a specific preflight error without retrying other models on the same harness.
-Gateway function availability follows the configured Aurotrone tool policy.
+Gateway function availability follows the configured Max tool policy.
 Native Agents API apps and connectors are not configured by this
 plugin, and the Gateway image-generation tool is not exposed.
 
 For self-hosted sessions, `hostExecutorSkillDirectories` lists absolute paths on
 the executor host machine. These directories must already be set up with the
 skill files and be available to the Agents API harness through the executor.
-Aurotrone sends the paths as the Agents API `capability_directories` field; it does
+Max sends the paths as the Agents API `capability_directories` field; it does
 not copy or install files or resolve these paths against the Gateway's filesystem.
 Install any supporting scripts and dependencies on the executor host as well.
 The Agents API harness discovers skills in these directories and reads their
-contents through the executor. Aurotrone's per-skill eligibility filters do not apply to this
+contents through the executor. Max's per-skill eligibility filters do not apply to this
 explicit native discovery list; choose only directories you intend to expose.
 Gateway tool policies continue to apply to Gateway functions.
 Sessions created without skill directories remain valid when the list is
@@ -343,15 +343,15 @@ omitted or empty. Changing a nonempty list requires a session reset.
 The list is unused for hosted sessions.
 
 Changing the environment, self-hosted workspace, or skill directories requires resetting the
-Aurotrone session. Existing hosted bindings remain valid with the setting omitted
+Max session. Existing hosted bindings remain valid with the setting omitted
 or explicitly `openai_hosted`. No saved session is reset or migrated automatically.
 
-The Gateway must be the only writer to each native session bound to Aurotrone.
-Send messages, steering, and interrupts through Aurotrone. Do not also write to
+The Gateway must be the only writer to each native session bound to Max.
+Send messages, steering, and interrupts through Max. Do not also write to
 that native session from another API client or a Gateway with independent state.
 Keep write credentials under the trusted Gateway operator's control. This
 exclusivity is a deployment requirement, not API-enforced session isolation.
-Binding leases coordinate Aurotrone attempts; tool execution retains current
+Binding leases coordinate Max attempts; tool execution retains current
 ownership and cancellation checks. External concurrent writers are unsupported.
 
 Message and steering submissions, tool results, and cancellation events retry
@@ -368,19 +368,19 @@ Gateway tool declarations. Reset an existing session to adopt the new tool
 surface. Changing its model still requires a reset; changing its API key does not
 reset the saved binding and remains subject to the service permissions above.
 
-Child sessions use the same Gateway tool-policy filtering as other Aurotrone
+Child sessions use the same Gateway tool-policy filtering as other Max
 runtimes, including inherited restrictions and the child's role. Denied session
 and control tools stay unavailable. Policies that restrict native shell, file,
 or native web-search access are rejected before the native session starts or
 resumes; the MVP cannot narrow those native capabilities.
 
 Token accounting reads stored native turn records after settlement, since
-completion stream events can omit usage. Each Aurotrone attempt counts its new
+completion stream events can omit usage. Each Max attempt counts its new
 coordinator turns once, including work superseded by steering. Earlier turns in
 the same native session are excluded. Cached input is counted separately from
 uncached input; reasoning tokens remain included in output tokens.
 
-Successful assistant messages retain those totals in the Aurotrone transcript.
+Successful assistant messages retain those totals in the Max transcript.
 When a Gateway tool ends the native turn, a transcript entry with no assistant
 content retains usage without publishing another reply.
 Run results and completion hooks also retain usage reported for interrupted or

@@ -19,7 +19,7 @@ import { fixtureFiles } from "./script-fixture-files.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function fixture() {
-  const root = tempDirs.make("aurotrone-source-entries-");
+  const root = tempDirs.make("max-source-entries-");
   fs.mkdirSync(path.join(root, "src"));
   fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}\n');
   const contents = "export const value: number = 42;\n";
@@ -33,9 +33,9 @@ describe("standalone original-source entries", () => {
   it("assigns package-owned worker wrappers to their isolated plugin build", () => {
     const loader = pathToFileURL(path.resolve("scripts/lib/bun-standalone-source-entries.mjs"));
     const env = { ...process.env };
-    delete env.AUROTRONE_TSDOWN_CACHE_PENDING;
-    delete env.AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS;
-    delete env.AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS;
+    delete env.MAX_TSDOWN_CACHE_PENDING;
+    delete env.MAX_BUNDLED_PLUGIN_BUILD_IDS;
+    delete env.MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS;
     const result = execFileSync(
       "node",
       [
@@ -85,7 +85,7 @@ console.log(JSON.stringify(["catalog-page", "session-history"].map((name) => {
         "--eval",
         `const { loadStandaloneSourceEntries } = await import(${JSON.stringify(loader.href)});
 const entries = await loadStandaloneSourceEntries({ sourceRoot: process.cwd() });
-console.log(JSON.stringify(entries.unmappedWorkers(["aurotrone.mjs", "node-compile-cache.mjs"])));`,
+console.log(JSON.stringify(entries.unmappedWorkers(["max.mjs", "node-compile-cache.mjs"])));`,
       ],
       { cwd: root, encoding: "utf8", timeout: 30_000 },
     );
@@ -117,7 +117,7 @@ console.log(JSON.stringify(entries.unmappedWorkers(["aurotrone.mjs", "node-compi
       "dist/extensions/example/index.js",
       "dist/extensions/example/private-hash.mjs",
       "dist/discovered-worker.mjs",
-      "aurotrone.mjs",
+      "max.mjs",
       "packages/runtime/dist/index.mjs",
       "node_modules/dependency/index.js",
       "../standalone-worker-threads.cjs",
@@ -127,7 +127,7 @@ console.log(JSON.stringify(entries.unmappedWorkers(["aurotrone.mjs", "node-compi
       "dist/plugin-sdk/public.js",
       "dist/extensions/example/index.js",
       "dist/discovered-worker.mjs",
-      "aurotrone.mjs",
+      "max.mjs",
       "packages/runtime/dist/index.mjs",
       "node_modules/dependency/index.js",
       "../standalone-worker-threads.cjs",
@@ -201,11 +201,11 @@ console.log(JSON.stringify(entries.unmappedWorkers(["aurotrone.mjs", "node-compi
     const { root } = fixture();
     const packageDir = path.join(root, "extensions/plugin");
     writeJsonFile(path.join(packageDir, "package.json"), {
-      name: "@aurotrone/plugin",
+      name: "@max/plugin",
       version: "1.0.0",
       type: "module",
       dependencies: { dependency: "1.0.0" },
-      aurotrone: { extensions: ["./index.ts"], build: { runtimeFormat: "cjs" } },
+      max: { extensions: ["./index.ts"], build: { runtimeFormat: "cjs" } },
     });
     fs.writeFileSync(path.join(packageDir, "index.ts"), "export const value: number = 42;\n");
     const plan = resolvePluginNpmRuntimeBuildPlan({ repoRoot: root, packageDir });
@@ -233,10 +233,10 @@ console.log(JSON.stringify(entries.unmappedWorkers(["aurotrone.mjs", "node-compi
     expect(entry?.config).toBe(config);
     expect(entry?.configIndex).toBeUndefined();
     expect(entry?.semanticInputsKnown).toBe(true);
-    expect(config.deps.alwaysBundle("aurotrone/plugin-sdk/text-grapheme")).toBe(true);
-    expect(config.deps.neverBundle("aurotrone/plugin-sdk/text-grapheme")).toBe(false);
+    expect(config.deps.alwaysBundle("max/plugin-sdk/text-grapheme")).toBe(true);
+    expect(config.deps.neverBundle("max/plugin-sdk/text-grapheme")).toBe(false);
     expect(config.deps.neverBundle("dependency/subpath")).toBe(true);
-    expect(config.deps.neverBundle("aurotrone/plugin-sdk/host-owned")).toBe(true);
+    expect(config.deps.neverBundle("max/plugin-sdk/host-owned")).toBe(true);
   });
 
   it("refuses a hashed entry contract that needs the emitting compiler's metadata", () => {
@@ -265,14 +265,14 @@ console.log(JSON.stringify(entries.unmappedWorkers(["aurotrone.mjs", "node-compi
     const workers = [
       "dist/worker.mjs",
       "dist/self-hash.mjs",
-      "aurotrone.mjs",
+      "max.mjs",
       "dist/extensions/example/launcher.mjs",
     ];
     const index = createStandaloneSourceEntries({
       sourceRoot: root,
       configs: [config],
       workerEntries: workers,
-      originalJavaScriptEntries: ["aurotrone.mjs", "dist/extensions/example/launcher.mjs"],
+      originalJavaScriptEntries: ["max.mjs", "dist/extensions/example/launcher.mjs"],
     });
     expect(index.unmappedWorkers(workers)).toEqual(["dist/self-hash.mjs"]);
     expect(index.resolve("dist/worker.mjs")?.relativeSource).toBe("src/owner.ts");

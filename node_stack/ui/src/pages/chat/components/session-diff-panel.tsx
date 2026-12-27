@@ -629,7 +629,7 @@ export function SessionDiffPanel(props: SessionDiffProps) {
   };
   let panel!: HTMLElement;
   return (
-    <aurotrone-session-diff
+    <max-session-diff
       ref={(element) => (panel = element)}
       role="region"
       aria-label={t("chat.sessionDiff.title")}
@@ -681,14 +681,14 @@ export function SessionDiffPanel(props: SessionDiffProps) {
           />
         )}
       </Show>
-    </aurotrone-session-diff>
+    </max-session-diff>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-session-diff": HTMLAttributes<HTMLElement>;
+      "max-session-diff": HTMLAttributes<HTMLElement>;
     }
   }
 }

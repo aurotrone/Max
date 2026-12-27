@@ -1,9 +1,9 @@
 import {
   asOptionalObjectRecord,
   asOptionalRecord,
-} from "@aurotrone/normalization-core/record-coerce";
-import { hasNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeSingleOrTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/record-coerce";
+import { hasNonEmptyString } from "@max/normalization-core/string-coerce";
+import { normalizeSingleOrTrimmedStringList } from "@max/normalization-core/string-normalization";
 import {
   hasReplyPayloadSpeechContent,
   isReplyPayloadTerminalContent,
@@ -97,13 +97,13 @@ export function isIntermediateAssistantTranscriptMessage(message: unknown): bool
   if (record.stopReason !== undefined && record.stopReason !== "stop") {
     return false;
   }
-  if (hasNonEmptyString(asOptionalRecord(record.aurotroneAsyncDelivery)?.itemId)) {
+  if (hasNonEmptyString(asOptionalRecord(record.maxAsyncDelivery)?.itemId)) {
     return true;
   }
   const phase = resolveAssistantMessagePhase(message);
   if (phase !== undefined) {
     return phase === "commentary";
   }
-  const fallback = asOptionalRecord(record.aurotroneStreamFallback);
+  const fallback = asOptionalRecord(record.maxStreamFallback);
   return fallback?.source === "segment" && hasNonEmptyString(fallback.itemId);
 }

@@ -46,7 +46,7 @@ import {
 import { SessionSnapshotStore } from "./session-snapshot-store.ts";
 import { writeSnapshotFixture } from "./session-snapshot.test-support.ts";
 
-const DB = "aurotrone-chat-snapshots";
+const DB = "max-chat-snapshots";
 function boardSnapshot(cacheKey: string, message: string, receivedAtMs = 100) {
   return {
     ...snapshot(message),
@@ -151,7 +151,7 @@ describe("persistent chat session snapshots", () => {
     vi.stubGlobal("Blob", NodeBlob);
     const thumbnail = new Blob([new Uint8Array([1, 2, 3])], { type: "image/webp" });
     const saved = {
-      ...snapshot({ role: "assistant", content: "Synthetic image", __aurotrone: { id: "reply" } }),
+      ...snapshot({ role: "assistant", content: "Synthetic image", __max: { id: "reply" } }),
       rowDisplay: {
         reply: {
           links: { "session:agent:main:linked": { title: "Synthetic linked task" } },
@@ -388,7 +388,7 @@ describe("persistent chat session snapshots", () => {
         deltaCursor: "cursor-1",
         historyState: historyState(
           mode === "pairing"
-            ? [{ type: "aurotrone_pairing_qr", data: "synthetic-private-pairing" }]
+            ? [{ type: "max_pairing_qr", data: "synthetic-private-pairing" }]
             : "Follow up.",
           mode !== "legacy",
           mode === "referenceable" ? true : mode === "slash-only" ? false : undefined,
@@ -486,7 +486,7 @@ describe("persistent chat session snapshots", () => {
   it.each(["direct", "prewarmed"])("retires a v16 display-trimmed snapshot (%s)", async (mode) => {
     const messages = Array.from({ length: 82 }, (_, index) => index + 1)
       .filter((seq) => seq !== 1 && seq !== 8)
-      .map((seq) => ({ role: "assistant", __aurotrone: { id: `m${seq}`, seq } }));
+      .map((seq) => ({ role: "assistant", __max: { id: `m${seq}`, seq } }));
     await putRawRecord(
       sessionKey,
       {
@@ -701,7 +701,7 @@ describe("persistent chat session snapshots", () => {
       const setItem = vi.spyOn(localStorage, "setItem");
       await (scope === "all" ? clearStoredChatSnapshots() : deleteStoredChatSnapshot(deleted));
       const broadcast = setItem.mock.calls.findLast(
-        ([storageKey]) => storageKey === "aurotrone.control.chatSnapshots.invalidate.v1",
+        ([storageKey]) => storageKey === "max.control.chatSnapshots.invalidate.v1",
       )?.[1];
       expect(broadcast).toBeDefined();
       if (scope === "all") {
@@ -712,7 +712,7 @@ describe("persistent chat session snapshots", () => {
         await store.flush();
         window.dispatchEvent(
           new StorageEvent("storage", {
-            key: "aurotrone.control.chatSnapshots.invalidate.v1",
+            key: "max.control.chatSnapshots.invalidate.v1",
             newValue: peerValue,
           }),
         );

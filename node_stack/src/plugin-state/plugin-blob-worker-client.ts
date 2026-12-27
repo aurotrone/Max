@@ -4,9 +4,9 @@ import {
   reserveSqliteWorkerInputPreparation,
   type SqliteWorkerInputPreparation,
 } from "../infra/sqlite-worker-store.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { wrapPluginBlobError } from "./plugin-blob-store.sqlite.js";
 import type {
   PluginBlobEntry,
@@ -28,16 +28,16 @@ async function execute<Key extends keyof PluginBlobWorkerOperations>(
   command: { type: Key; input: PluginBlobWorkerOperations[Key]["input"] },
   prepare?: () => SqliteWorkerInputPreparation,
 ): Promise<PluginBlobWorkerOperations[Key]["output"]> {
-  const databasePath = resolveAurotroneStateSqlitePath(env ?? process.env);
+  const databasePath = resolveMaxStateSqlitePath(env ?? process.env);
   const description = pluginBlobWorkerOperations[command.type];
   let dispatched = false;
   let preparation: SqliteWorkerInputPreparation | undefined;
   try {
     preparation = prepare?.();
-    const context = captureAurotroneStateWorkerContext({ path: databasePath, env });
-    const { runAurotroneStateWorkerOperation } =
-      await import("../state/aurotrone-state-worker-store.js");
-    return await runAurotroneStateWorkerOperation(
+    const context = captureMaxStateWorkerContext({ path: databasePath, env });
+    const { runMaxStateWorkerOperation } =
+      await import("../state/max-state-worker-store.js");
+    return await runMaxStateWorkerOperation(
       context,
       async (scope: Scope) => {
         dispatched = true;
@@ -124,9 +124,9 @@ export function clearPluginBlobsInWorker(params: Input<"pluginBlob.clear">): Pro
 }
 
 function readPluginBlob(command: PluginBlobReadCommand, env?: NodeJS.ProcessEnv) {
-  const databasePath = resolveAurotroneStateSqlitePath(env ?? process.env);
+  const databasePath = resolveMaxStateSqlitePath(env ?? process.env);
   const operation = command.type === "pluginBlob.lookup" ? "lookup" : "entries";
-  return executeExistingAurotroneStateRead({ path: databasePath, env }, command, {
+  return executeExistingMaxStateRead({ path: databasePath, env }, command, {
     mapError: (error, phase) =>
       wrapPluginBlobError(
         error,

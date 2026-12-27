@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import {
@@ -12,11 +12,11 @@ import { resolveSelectedModelCredential } from "../../agents/model-auth-selected
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import { createPreparedAccountCatalogAccess } from "../../agents/prepared-model-runtime.catalog-auth.js";
 import { PreparedModelRuntimePublicationSupersededError } from "../../agents/prepared-model-runtime.errors.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { connectUserModelAccount } from "../../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   readPreparedCatalog,
   registerGatewayModelCatalogPrivateAccess,
@@ -48,9 +48,9 @@ const catalogModel = (
 
 function modelConfig(
   ids: string[],
-  runtime = "aurotrone",
+  runtime = "max",
   pickerRuntimes?: string[],
-): AurotroneConfig {
+): MaxConfig {
   return {
     agents: {
       defaults: {
@@ -91,7 +91,7 @@ function preparePublic(context: ReturnType<typeof createModelsListTestContext>) 
   });
 }
 
-it.each(["codex", "aurotrone"])(
+it.each(["codex", "max"])(
   "respects native Standard-only limits on the %s picker row",
   async (runtime) => {
     const model = catalogModel("synthetic-native-speed");
@@ -106,7 +106,7 @@ it.each(["codex", "aurotrone"])(
         runAttempt: vi.fn(),
       },
     });
-    const cfg = modelConfig([model.id], runtime, ["codex", "aurotrone"]);
+    const cfg = modelConfig([model.id], runtime, ["codex", "max"]);
     cfg.models = {
       providers: {
         openai: { ...platformRoute, auth: "api-key", apiKey: apiCredential.key, models: [] },
@@ -133,7 +133,7 @@ it.each(["codex", "aurotrone"])(
     const codex = choices.find((choice) => choice?.agentRuntime?.id === "codex");
     expect(codex?.available).toBe(true);
     expect(codex?.supportsFastMode).toBe(false);
-    expect(choices.find((choice) => choice?.agentRuntime?.id === "aurotrone")?.serviceTiers).toEqual(
+    expect(choices.find((choice) => choice?.agentRuntime?.id === "max")?.serviceTiers).toEqual(
       advertisedTiers,
     );
   },
@@ -180,7 +180,7 @@ it.each(["profile", "direct"] as const)(
     });
     const route = {
       modelId: model.id,
-      runtimeId: "aurotrone",
+      runtimeId: "max",
       api: platformRoute.api,
       baseUrl: platformRoute.baseUrl,
     };
@@ -218,7 +218,7 @@ it.each(["profile", "direct"] as const)(
 it.each(["profile", "direct"] as const)(
   "offers %s API keys only the tiers their account advertises for each model",
   (source) =>
-    withAurotroneTestState(
+    withMaxTestState(
       {
         layout: "state-only",
         prefix: "api-key-tiers-",
@@ -260,7 +260,7 @@ it.each(["profile", "direct"] as const)(
                     [ids[1], ["priority"]],
                   ].map(([modelId, serviceTiers]) => ({
                     modelId: modelId as string,
-                    runtimeId: "aurotrone",
+                    runtimeId: "max",
                     api: platformRoute.api,
                     baseUrl: platformRoute.baseUrl,
                     serviceTiers: serviceTiers as string[],
@@ -276,10 +276,10 @@ it.each(["profile", "direct"] as const)(
       },
     ),
 );
-it.for(["codex", "aurotrone"] as const)(
+it.for(["codex", "max"] as const)(
   "filters Codex tiers with %s selected while retaining account scope",
   async (selectedRuntime, { signal }) =>
-    withAurotroneTestState(
+    withMaxTestState(
       {
         layout: "state-only",
         prefix: "model-tiers-",
@@ -288,7 +288,7 @@ it.for(["codex", "aurotrone"] as const)(
       },
       async (state) => {
         const model = catalogModel("synthetic-tier-model", subscriptionFields);
-        const cfg = modelConfig([model.id], selectedRuntime, ["codex", "aurotrone"]);
+        const cfg = modelConfig([model.id], selectedRuntime, ["codex", "max"]);
         cfg.agents!.defaults!.workspace = state.workspaceDir;
         const human = ensureProfileForEmail("tier-owner@example.test");
         const connectAccount = (token: string) =>
@@ -397,7 +397,7 @@ it.for(["codex", "aurotrone"] as const)(
         });
         filteredTiers = ["priority"];
         expect(readRuntime(a, "codex")?.serviceTiers).toEqual(["priority"]);
-        expect(readRuntime(a, "aurotrone")).not.toHaveProperty("serviceTiers");
+        expect(readRuntime(a, "max")).not.toHaveProperty("serviceTiers");
         filteredTiers = ["priority", "ultrafast", "unadvertised-tier"];
         expect(readRuntime(a, "codex")?.serviceTiers).toEqual(advertisedTiers);
         filteredTiers = undefined;
@@ -437,7 +437,7 @@ it.for(["codex", "aurotrone"] as const)(
         expect(a.isCurrent()).toBe(false);
         current = false;
         expect(readRuntime(a, "codex")?.serviceTiers).toBeUndefined();
-        expect(readRuntime(a, "aurotrone")?.serviceTiers).toBeUndefined();
+        expect(readRuntime(a, "max")?.serviceTiers).toBeUndefined();
         await expect(buildModelsListResult(requestParams(accountA, true))).rejects.toThrow(
           PreparedModelRuntimePublicationSupersededError,
         );
@@ -476,7 +476,7 @@ it("publishes provider tier restrictions through the model catalog projection", 
           status: "ready",
           modelServiceTiers: ids.map((modelId) => ({
             modelId,
-            runtimeId: "aurotrone",
+            runtimeId: "max",
             api: platformRoute.api,
             baseUrl: platformRoute.baseUrl,
             serviceTiers: ["default", "priority", "ultrafast"],
@@ -501,7 +501,7 @@ it("publishes provider tier restrictions through the model catalog projection", 
   }
 });
 
-it("asks speed policy about the implicit Aurotrone runtime a row will use", async () => {
+it("asks speed policy about the implicit Max runtime a row will use", async () => {
   const provider = "example-router";
   const ids = ["synthetic-priority-route", "synthetic-standard-route"];
   const pluginRegistry = createEmptyPluginRegistry();
@@ -513,7 +513,7 @@ it("asks speed policy about the implicit Aurotrone runtime a row will use", asyn
       label: "Example router",
       auth: [],
       resolveFastModeSupport: ({ modelId, runtimeId }) =>
-        runtimeId === "aurotrone" ? modelId === ids[0] : undefined,
+        runtimeId === "max" ? modelId === ids[0] : undefined,
     },
   });
   const context = createModelsListTestContext({
@@ -534,7 +534,7 @@ it("asks speed policy about the implicit Aurotrone runtime a row will use", asyn
   ] as const) {
     const row = models.find((candidate) => candidate.id === ids[index]);
     expect(row?.agentRuntime).toMatchObject({
-      id: "aurotrone",
+      id: "max",
       source: "implicit",
       cloudPlacementExecutionMode: "remote-exec",
     });

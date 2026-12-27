@@ -89,15 +89,15 @@ describe("Browser panel streaming", () => {
 
   it("streams over the remote-access loader's socket when one carries the page", async () => {
     const root = document.documentElement;
-    root.setAttribute("data-aurotrone-id-enabled", "true");
-    root.setAttribute("data-aurotrone-control-ui-base-path", "");
+    root.setAttribute("data-max-id-enabled", "true");
+    root.setAttribute("data-max-control-ui-base-path", "");
     const carried: TestScreencastSocket[] = [];
     const createWebSocket = vi.fn((url: string) => {
       const socket = new TestScreencastSocket(url);
       carried.push(socket);
       return socket as unknown as WebSocket;
     });
-    vi.stubGlobal("__aurotroneTransport", { createWebSocket });
+    vi.stubGlobal("__maxTransport", { createWebSocket });
     try {
       const { controller } = setup();
       const pending = controller.refreshAll();
@@ -111,8 +111,8 @@ describe("Browser panel streaming", () => {
       await flush();
       expectFrame(controller, 0);
     } finally {
-      root.removeAttribute("data-aurotrone-id-enabled");
-      root.removeAttribute("data-aurotrone-control-ui-base-path");
+      root.removeAttribute("data-max-id-enabled");
+      root.removeAttribute("data-max-control-ui-base-path");
     }
   });
 

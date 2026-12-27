@@ -1,5 +1,5 @@
-import { readBooleanParam } from "aurotrone/plugin-sdk/boolean-param";
-import { readPositiveIntegerParam, readStringParam } from "aurotrone/plugin-sdk/channel-actions";
+import { readBooleanParam } from "max/plugin-sdk/boolean-param";
+import { readPositiveIntegerParam, readStringParam } from "max/plugin-sdk/channel-actions";
 import type { ResolvedSlackAccount } from "./accounts.js";
 import { hasSlackTeamScopedPolicy } from "./action-read-policy.js";
 import type { SlackConversationListOptions, SlackTokenWorkspace } from "./conversation-list.js";

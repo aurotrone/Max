@@ -67,16 +67,16 @@ it.for([
       ["--import", "tsx", join(copiedRoot, sparseFiles[0]!)],
       directory,
       testRunnerFixtureEnv({
-        AUROTRONE_CI_TEST_RUNTIME_POLICY: "node",
-        AUROTRONE_E2E_USE_PREBUILT_DIST: "",
-        AUROTRONE_NODE_TEST_ENV_JSON: "{}",
-        AUROTRONE_NODE_TEST_GROUPS_JSON: JSON.stringify([
+        MAX_CI_TEST_RUNTIME_POLICY: "node",
+        MAX_E2E_USE_PREBUILT_DIST: "",
+        MAX_NODE_TEST_ENV_JSON: "{}",
+        MAX_NODE_TEST_GROUPS_JSON: JSON.stringify([
           { configs: ["old.config.ts"], shard_name: "frozen-proof" },
         ]),
-        AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: "",
-        AUROTRONE_NODE_TEST_TARGETS_JSON: "[]",
-        AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: mode === "frozen-list" ? '["list"]' : "[]",
-        AUROTRONE_NODE_TEST_PLAN_CONCURRENCY: "1",
+        MAX_NODE_TEST_GROUPS_GZIP_BASE64: "",
+        MAX_NODE_TEST_TARGETS_JSON: "[]",
+        MAX_NODE_TEST_VITEST_ARGS_JSON: mode === "frozen-list" ? '["list"]' : "[]",
+        MAX_NODE_TEST_PLAN_CONCURRENCY: "1",
       }),
     );
     const unshared =

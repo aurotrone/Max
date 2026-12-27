@@ -1,21 +1,21 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withTempDirSync } from "../test-helpers/temp-dir.js";
 import { withEnv } from "../test-utils/env.js";
 import { shouldIncludeHook } from "./config.js";
 import { buildWorkspaceHookStatus } from "./hooks-status.js";
 import type { HookEntry } from "./types.js";
 
-const ENV_NAME = "AUROTRONE_TEST_HOOK_REQUIRED_ENV";
+const ENV_NAME = "MAX_TEST_HOOK_REQUIRED_ENV";
 const HOOK_NAME = "required-env-hook";
 
 const entry: HookEntry = {
   hook: {
     name: HOOK_NAME,
     description: "Requires an environment variable",
-    source: "aurotrone-bundled",
+    source: "max-bundled",
     filePath: "/tmp/HOOK.md",
     baseDir: "/tmp",
     handlerPath: "/tmp/handler.js",
@@ -27,7 +27,7 @@ const entry: HookEntry = {
   },
 };
 
-function configWithEnv(value: string): AurotroneConfig {
+function configWithEnv(value: string): MaxConfig {
   return {
     hooks: {
       internal: {
@@ -39,14 +39,14 @@ function configWithEnv(value: string): AurotroneConfig {
   };
 }
 
-function evaluate(config?: AurotroneConfig) {
+function evaluate(config?: MaxConfig) {
   const runtimeIncluded = shouldIncludeHook({ entry, config });
   const status = buildWorkspaceHookStatus("/tmp", { entries: [entry], config }).hooks[0];
   return { runtimeIncluded, status };
 }
 
 it("includes a hook after an accepted binary is installed on unchanged PATH", () => {
-  withTempDirSync({ prefix: "aurotrone-hook-binary-" }, (binDir) => {
+  withTempDirSync({ prefix: "max-hook-binary-" }, (binDir) => {
     const binaryEntry: HookEntry = {
       ...entry,
       metadata: { events: ["command:new"], requires: { anyBins: ["fixture-hook-tool"] } },

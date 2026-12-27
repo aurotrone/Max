@@ -55,9 +55,9 @@ export function refreshResolvedBrowserConfigFromDisk(params: {
         (key) => before[key] !== nextProfile[key],
       );
       const currentUsesLocalManagedLaunch =
-        before.driver === "aurotrone" && !before.attachOnly && before.cdpIsLoopback;
+        before.driver === "max" && !before.attachOnly && before.cdpIsLoopback;
       const nextUsesLocalManagedLaunch =
-        nextProfile.driver === "aurotrone" && !nextProfile.attachOnly && nextProfile.cdpIsLoopback;
+        nextProfile.driver === "max" && !nextProfile.attachOnly && nextProfile.cdpIsLoopback;
       if ((before.engine ?? "chromium") !== (nextProfile.engine ?? "chromium")) {
         changed.push("engine");
       }

@@ -14,7 +14,7 @@ import {
 import { delimiter, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createContext, runInContext } from "node:vm";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, beforeAll, describe, expect, vi, type TestContext } from "vitest";
 import { parse } from "yaml";
 import {
@@ -253,7 +253,7 @@ describe("publication dispatch transport", () => {
         processFixture,
         check,
       ) => {
-        const root = processFixture.createTempDir("aurotrone-publication-transport-");
+        const root = processFixture.createTempDir("max-publication-transport-");
         for (const file of PUBLICATION_TRANSPORT_PATHS) {
           const destination = join(root, "workflow", file);
           mkdirSync(dirname(destination), { recursive: true });
@@ -270,7 +270,7 @@ require("node:fs").appendFileSync(${JSON.stringify(calls)}, JSON.stringify(args)
 if (JSON.stringify(args) !== ${JSON.stringify(
             JSON.stringify([
               "api",
-              `repos/aurotrone/aurotrone/compare/${identity.sha}...main`,
+              `repos/max/Max/compare/${identity.sha}...main`,
               "--method",
               "GET",
               "--jq",
@@ -322,7 +322,7 @@ console.log('{"status":"identical"}');
           const env: Record<string, string> = {
             PATH: [bin, dirname(nodeExecutable), process.env.PATH ?? ""].join(delimiter),
             HOME: root,
-            GITHUB_REPOSITORY: "aurotrone/aurotrone",
+            GITHUB_REPOSITORY: "max/Max",
             GITHUB_OUTPUT: output,
           };
           Object.assign(env, workflowEnv(step.env, evaluate));
@@ -458,7 +458,7 @@ async function fixture(
     aurohubPublication?: Record<string, AuroHubPublicationState>;
     pluginVersion?: string;
     npmOnlyPlugin?: boolean;
-    absentNpmPackage?: "aurotrone" | "@aurotrone/demo-plugin" | "@aurotrone/gateway-client";
+    absentNpmPackage?: "max" | "@max/demo-plugin" | "@max/gateway-client";
     includeCorePackage?: boolean;
     latestDependency?: boolean;
     advisoryCount?: number;
@@ -501,7 +501,7 @@ async function fixture(
   }
   git(target, "init", "-q");
   const version = options.version ?? "2026.9.9";
-  writeJson(target, "package.json", { name: "aurotrone", version, type: "module" });
+  writeJson(target, "package.json", { name: "max", version, type: "module" });
   const androidVersion = JSON.stringify({
     version: options.androidPin ?? version.split("-")[0],
   });
@@ -525,7 +525,7 @@ async function fixture(
         const manifest = readJson(manifestPath);
         const names = Array.from({ length: options.advisoryCount }, (_, n) => `advisory-${n}`);
         manifest.dependencies = Object.fromEntries(names.map((name) => [name, "1.2.3"]));
-        manifest.aurotrone.release.requireLatestDependencies = names;
+        manifest.max.release.requireLatestDependencies = names;
         writeFileSync(manifestPath, JSON.stringify(manifest));
       }
       write(
@@ -536,9 +536,9 @@ async function fixture(
     }
     if (options.includeCorePackage) {
       writeJson(directory, "packages/gateway-client/package.json", {
-        name: "@aurotrone/gateway-client",
+        name: "@max/gateway-client",
         version,
-        aurotrone: { release: { publishToNpm: true } },
+        max: { release: { publishToNpm: true } },
       });
     }
   };
@@ -769,9 +769,9 @@ globalThis.fetch = async (input, init = {}) => {
       return response('{"versions":{"1.2.3":{}},"dist-tags":{"latest":"1.2.3"},"padding":"' + "x".repeat(15 * 1024 * 1024) + '"}');
     }
     if (${JSON.stringify(options.registry)} === "npm-absent" &&
-        url.pathname === ${JSON.stringify(`/${encodeURIComponent(options.absentNpmPackage ?? "@aurotrone/demo-plugin")}`)}) return response("", 404);
+        url.pathname === ${JSON.stringify(`/${encodeURIComponent(options.absentNpmPackage ?? "@max/demo-plugin")}`)}) return response("", 404);
     if (${JSON.stringify(options.registry)} === "abort-peer") {
-      if (url.pathname === "/aurotrone") {
+      if (url.pathname === "/max") {
         await new Promise((resolve) => setTimeout(resolve, 10));
         return response("denied", 403);
       }
@@ -796,7 +796,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.pathname.endsWith("/trusted-publisher")) {
     return response({ trustedPublisher: ${JSON.stringify(options.registry)} === "missing-trust" ? null : {
       provider: ${JSON.stringify(options.registry)} === "prepared-trust" ? "other-provider" : "github-actions",
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       workflowFilename: "plugin-aurohub-release.yml",
       environment: null
     } });
@@ -809,7 +809,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (options.legacyPlatforms) {
     write(
       tooling,
-      ".github/workflows/aurotrone-release-publish.yml",
+      ".github/workflows/max-release-publish.yml",
       [
         "jobs:",
         "  publish:",
@@ -907,7 +907,7 @@ globalThis.fetch = async (input, init = {}) => {
     join(bin, "gh"),
     `#!${process.execPath}
 const args = process.argv.slice(2);
-if (args[0] === "api" && args[1] === "repos/aurotrone/aurotrone/actions/artifacts/456") {
+if (args[0] === "api" && args[1] === "repos/max/Max/actions/artifacts/456") {
   require("node:fs").appendFileSync(${JSON.stringify(requests)}, JSON.stringify(args) + "\\n");
   process.stdout.write(require("node:fs").readFileSync(${JSON.stringify(join(temporary, "upload-artifact.json"))}));
   process.exit(0);
@@ -916,7 +916,7 @@ if (${Boolean(options.qualification)}) {
   const fs = require("node:fs");
   const endpoint = args.find(arg => arg.startsWith("repos/"));
   fs.appendFileSync(${JSON.stringify(requests)}, JSON.stringify(args) + "\\n");
-  if (endpoint === "repos/aurotrone/aurotrone/actions/artifacts/70/zip") {
+  if (endpoint === "repos/max/Max/actions/artifacts/70/zip") {
     if (${Boolean(options.legacyGhArchive)} && args.includes("--allow-escape-sequences")) {
       fs.writeSync(2, "unknown flag: --allow-escape-sequences\\n\\nUsage: gh api <endpoint> [flags]\\n");
       process.exit(1);
@@ -936,13 +936,13 @@ const expected = ${JSON.stringify(
       toolingFullRef === "refs/heads/main"
         ? [
             "api",
-            `repos/aurotrone/aurotrone/compare/${toolingSha}...main`,
+            `repos/max/Max/compare/${toolingSha}...main`,
             "--method",
             "GET",
             "--jq",
             "{status}",
           ]
-        : ["api", `repos/aurotrone/aurotrone/git/ref/heads/${toolingRef}`, "--method", "GET"],
+        : ["api", `repos/max/Max/git/ref/heads/${toolingRef}`, "--method", "GET"],
     )};
 if (JSON.stringify(args) !== JSON.stringify(expected)) {
   require("node:fs").appendFileSync(${JSON.stringify(forbidden)}, "unexpected gh request");
@@ -1021,10 +1021,10 @@ process.stdout.write(${JSON.stringify(
       sha: toolingSha,
       ref: toolingFullRef,
       ref_name: toolingRef,
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       run_id: "123",
       run_attempt: 1,
-      workflow_ref: `aurotrone/aurotrone/${workflowPath}@${toolingFullRef}`,
+      workflow_ref: `max/Max/${workflowPath}@${toolingFullRef}`,
     },
   };
   const evaluate = createEvaluator(context);
@@ -1137,7 +1137,7 @@ process.stdout.write(${JSON.stringify(
       GIT_CONFIG_GLOBAL: "/dev/null",
       GIT_CONFIG_NOSYSTEM: "1",
       GIT_NO_LAZY_FETCH: "1",
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       GITHUB_RUN_ID: "123",
       GITHUB_RUN_ATTEMPT: "1",
       GITHUB_SHA: toolingSha,
@@ -1225,7 +1225,7 @@ globalThis.Date = class extends OriginalDate {
   const observationText = existsSync(observationPath) ? readFileSync(observationPath, "utf8") : "";
   for (const privateValue of [
     root,
-    "aurotrone-publication-source-",
+    "max-publication-source-",
     "publication-parent-env-canary",
     '"packageDir"',
   ]) {
@@ -1276,7 +1276,7 @@ globalThis.Date = class extends OriginalDate {
     if (!scratchCleanedByOwner) {
       const scratch = dirname(snapshot);
       check(workerBoundary.home).toBe(join(scratch, "worker-home"));
-      check(scratch).toContain("aurotrone-publication-source-");
+      check(scratch).toContain("max-publication-source-");
       rmSync(scratch, { recursive: true, force: true });
     }
   }
@@ -1356,8 +1356,8 @@ globalThis.Date = class extends OriginalDate {
 const stable = "2026.9.9";
 const beta = "2026.9.9-beta.1";
 const extended = "2026.8.33";
-const pluginName = "@aurotrone/demo-plugin";
-const coreName = "@aurotrone/gateway-client";
+const pluginName = "@max/demo-plugin";
+const coreName = "@max/gateway-client";
 const releaseRef = "release/2026.9.9";
 
 function npmBootstrap(
@@ -1368,7 +1368,7 @@ function npmBootstrap(
     pluginVersion: string;
     route: string;
     npmDistTag: string;
-    absentNpmPackage: "aurotrone" | "@aurotrone/demo-plugin" | "@aurotrone/gateway-client";
+    absentNpmPackage: "max" | "@max/demo-plugin" | "@max/gateway-client";
     registry: "npm-absent" | "npm-empty-history";
     npmOnlyPlugin: boolean;
   }> = {},
@@ -1398,7 +1398,7 @@ describe("FRV publication source metadata acquisition", () => {
       mkdirSync(source);
       git(source, "init", "-q");
       git(source, "config", "uploadpack.allowFilter", "true");
-      writeJson(source, "package.json", { name: "aurotrone" });
+      writeJson(source, "package.json", { name: "max" });
       for (const id of ["alpha", "beta"]) {
         writeJson(source, `extensions/${id}/package.json`, { name: id });
         write(source, `extensions/${id}/README.md`, `# ${id}\n`);
@@ -1513,11 +1513,11 @@ describe("FRV required registry admission", () => {
           check(actualRequests).toEqual(
             expect.arrayContaining(
               [
-                [npm, "/aurotrone"],
-                [npm, "/%40aurotrone%2Fdemo-plugin"],
-                [aurohub, "/api/v1/packages/%40aurotrone%2Fdemo-plugin"],
-                [aurohub, "/api/v1/packages/%40aurotrone%2Fdemo-plugin/trusted-publisher"],
-                [aurohub, `/api/v1/packages/%40aurotrone%2Fdemo-plugin/versions/${version}`],
+                [npm, "/max"],
+                [npm, "/%40max%2Fdemo-plugin"],
+                [aurohub, "/api/v1/packages/%40max%2Fdemo-plugin"],
+                [aurohub, "/api/v1/packages/%40max%2Fdemo-plugin/trusted-publisher"],
+                [aurohub, `/api/v1/packages/%40max%2Fdemo-plugin/versions/${version}`],
               ].map(([origin, path]) => ({ kind: "request", origin, path })),
             ),
           );
@@ -1543,16 +1543,16 @@ describe("FRV observation worker boundary", () => {
     withCommand(async (processFixture, check) => {
       const publications: Record<string, AuroHubPublicationState> = {
         [pluginName]: { state: "absent" },
-        "@aurotrone/demo-1": { state: "published" },
-        "@aurotrone/demo-2": { state: "pending", stage: "staging" },
-        "@aurotrone/demo-3": { state: "pending", stage: "checks", attemptId: "attempt_checks" },
-        "@aurotrone/demo-4": {
+        "@max/demo-1": { state: "published" },
+        "@max/demo-2": { state: "pending", stage: "staging" },
+        "@max/demo-3": { state: "pending", stage: "checks", attemptId: "attempt_checks" },
+        "@max/demo-4": {
           state: "pending",
           stage: "finalization",
           attemptId: "attempt_final",
         },
-        "@aurotrone/demo-5": { state: "failed", recoverable: true, attemptId: "attempt_recover" },
-        "@aurotrone/demo-6": { state: "failed", recoverable: false },
+        "@max/demo-5": { state: "failed", recoverable: true, attemptId: "attempt_recover" },
+        "@max/demo-6": { state: "failed", recoverable: false },
       };
       const result = await fixture(processFixture, check, {
         registry: "healthy",
@@ -1563,9 +1563,9 @@ describe("FRV observation worker boundary", () => {
       const { observations } = result;
       check(observations.plans.aurohub).toMatchObject({
         candidates: [pluginName],
-        skippedPublished: ["@aurotrone/demo-1"],
-        pendingPublication: ["@aurotrone/demo-2", "@aurotrone/demo-3", "@aurotrone/demo-4"],
-        failedPublication: ["@aurotrone/demo-5", "@aurotrone/demo-6"],
+        skippedPublished: ["@max/demo-1"],
+        pendingPublication: ["@max/demo-2", "@max/demo-3", "@max/demo-4"],
+        failedPublication: ["@max/demo-5", "@max/demo-6"],
       });
       for (const [name, publication] of Object.entries(publications)) {
         const entry = { name, publication, alreadyPublished: publication.state === "published" };
@@ -1596,7 +1596,7 @@ describe("FRV observation worker boundary", () => {
       delete missingBucket.plans.aurohub.pendingPublication;
       check(() => createPublicationObservations(source, missingBucket)).toThrow("incomplete");
       const republish = structuredClone(observations);
-      republish.plans.aurohub.candidates.push("@aurotrone/demo-2");
+      republish.plans.aurohub.candidates.push("@max/demo-2");
       check(() => createPublicationObservations(source, republish)).toThrow("outcome mismatch");
       const legacy = structuredClone(observations);
       for (const row of legacy.aurohub) {
@@ -1616,7 +1616,7 @@ describe("FRV observation worker boundary", () => {
     }),
   );
   publicationIt.concurrent.for([
-    npmBootstrap("root package", false, { absentNpmPackage: "aurotrone" }),
+    npmBootstrap("root package", false, { absentNpmPackage: "max" }),
     npmBootstrap("core package", false, { absentNpmPackage: coreName }),
     npmBootstrap("stable plugin on latest", true),
     npmBootstrap("beta plugin with stable parent", true, { pluginVersion: beta }),
@@ -1708,7 +1708,7 @@ describe("FRV observation worker boundary", () => {
         result.observations.npm.filter((entry: { required: boolean }) => entry.required),
       ).toEqual(
         expect.arrayContaining([
-          expect.objectContaining({ name: "aurotrone", outcome: "observed" }),
+          expect.objectContaining({ name: "max", outcome: "observed" }),
           expect.objectContaining({ name: pluginName, outcome: "observed" }),
         ]),
       );
@@ -1898,7 +1898,7 @@ describe("FRV publication source admission", () => {
       selection: selectedPlugins(pluginName),
     }),
     rejection("unknown selected package", /unknown|not found|not publishable/iu, {
-      selection: selectedPlugins("@aurotrone/unknown"),
+      selection: selectedPlugins("@max/unknown"),
     }),
     rejection(
       "core plus selected plugins",
@@ -1955,7 +1955,7 @@ describe("FRV publication source admission", () => {
       });
       check(result.status, result.stderr).toBe(0);
       const archiveRequests = result.requests.filter((args) =>
-        args.includes("repos/aurotrone/aurotrone/actions/artifacts/70/zip"),
+        args.includes("repos/max/Max/actions/artifacts/70/zip"),
       );
       check(archiveRequests).toHaveLength(2);
       check(archiveRequests[0]).toContain("--allow-escape-sequences");
@@ -2108,11 +2108,11 @@ describe("FRV publication source admission", () => {
         check(result.requests).toEqual([
           [
             "api",
-            `repos/aurotrone/aurotrone/git/ref/${toolingFullRef.slice("refs/".length)}`,
+            `repos/max/Max/git/ref/${toolingFullRef.slice("refs/".length)}`,
             "--method",
             "GET",
           ],
-          ["api", "repos/aurotrone/aurotrone/actions/artifacts/456"],
+          ["api", "repos/max/Max/actions/artifacts/456"],
         ]);
       },
     ),
@@ -2135,7 +2135,7 @@ describe("FRV publication source admission", () => {
       });
       check(result.fact?.projection?.packages).toEqual(
         expect.arrayContaining([
-          { name: "aurotrone", version: stable, targets: ["npm"] },
+          { name: "max", version: stable, targets: ["npm"] },
           { name: pluginName, version: stable, targets: ["aurohub", "npm"] },
         ]),
       );
@@ -2208,7 +2208,7 @@ describe("FRV publication source admission", () => {
     withCase(
       async ([version, route, npmDistTag, targetContextRef, expected], processFixture, check) => {
         const publisher = parse(
-          readFileSync(join(repo, ".github/workflows/aurotrone-release-publish.yml"), "utf8"),
+          readFileSync(join(repo, ".github/workflows/max-release-publish.yml"), "utf8"),
         ) as Workflow;
         const enabled = createEvaluator({
           inputs: {
@@ -2584,7 +2584,7 @@ describe("publication source intent and durable binding", () => {
           },
         }),
       ).toThrow("trustedWorkflowFullRef mismatch");
-      const validPackage = { name: "aurotrone", version: stable, targets: ["npm"] };
+      const validPackage = { name: "max", version: stable, targets: ["npm"] };
       const projection = { version: stable, packages: [validPackage], platforms: [] };
       const admitted = createPublicationSourceFact(
         {

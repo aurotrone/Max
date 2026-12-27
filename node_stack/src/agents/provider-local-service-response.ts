@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { readResponseTextPrefix } from "../infra/http-body.js";
 import { truncateUtf8Suffix } from "../utils/utf8-truncate.js";
 import { redactProviderResponseErrorText } from "./provider-request-header-redaction.js";

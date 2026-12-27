@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import type { QaBusMessage } from "aurotrone/plugin-sdk/qa-channel-protocol";
+import type { QaBusMessage } from "max/plugin-sdk/qa-channel-protocol";
 import type { QaBusState } from "./bus-state.js";
 import {
   findFailureOutboundMessage,

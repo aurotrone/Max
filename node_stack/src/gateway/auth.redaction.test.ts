@@ -62,7 +62,7 @@ it("rejects a redacted local password fallback without rejecting proxy mode", as
 });
 
 it("keeps the corrupted store entry and Doctor remedy in the startup refusal", async () => {
-  const ref = { source: "store", provider: "default", id: "AUROTRONE_GATEWAY_TOKEN" } as const;
+  const ref = { source: "store", provider: "default", id: "MAX_GATEWAY_TOKEN" } as const;
   const activate = createRuntimeSecretsActivator({
     logSecrets: { info() {}, warn() {}, error() {} },
     emitStateEvent() {},
@@ -84,5 +84,5 @@ it("keeps the corrupted store entry and Doctor remedy in the startup refusal", a
   expect(failure).toBeInstanceOf(Error);
   expect(String(failure)).toContain(ref.id);
   expect(String(failure)).toContain("redaction placeholder");
-  expect(String(failure)).toContain("aurotrone doctor --fix");
+  expect(String(failure)).toContain("max doctor --fix");
 });

@@ -73,7 +73,7 @@ it("loads real Workboard scope metadata for SRE baseline and storm fixtures", ()
   prepareSreFixturePlugins(storm);
   prepareSreFixturePlugins(storm);
   expect(storm).toEqual(baseline);
-  const standalone: import("../../src/config/types.aurotrone.js").AurotroneConfig = {
+  const standalone: import("../../src/config/types.max.js").MaxConfig = {
     plugins: { enabled: false },
   };
   prepareSreFixturePlugins(standalone);
@@ -117,12 +117,12 @@ describe("committed stress receipt reader", () => {
     expect(getRuntimeConfigSnapshot()).toBeNull();
     const config = { session: { store: scope.storePath } };
     const read = await createTeamStressCommittedReceiptReader(config, {
-      AUROTRONE_STATE_DIR: fixture.path("unrelated-state"),
+      MAX_STATE_DIR: fixture.path("unrelated-state"),
     });
     expect(getRuntimeConfigSnapshot()).toBe(config);
     await expect(read(scope.sessionKey, scope.sessionId, "committed")).resolves.toEqual({
       ...message,
-      __aurotrone: expect.objectContaining({ id: "committed", seq: 1 }),
+      __max: expect.objectContaining({ id: "committed", seq: 1 }),
     });
     await expect(read(scope.sessionKey, scope.sessionId, "missing")).resolves.toBeUndefined();
   });
@@ -354,7 +354,7 @@ it.for([false, true])(
     const status = await runManagedCommand({
       bin: process.execPath,
       args: ["--input-type=module", "-e", script],
-      env: { ...process.env, AUROTRONE_SRE_EVIDENCE_PATH: output },
+      env: { ...process.env, MAX_SRE_EVIDENCE_PATH: output },
       stdio: ["ignore", "ignore", "pipe", "ipc"],
       timeoutMs: 10_000,
       signal: AbortSignal.any([signal, abort.signal]),
@@ -390,7 +390,7 @@ it.for([false, true])(
       expect(evidence.preparedAt).toBeGreaterThanOrEqual(evidence.initializedAt);
     }
     expect(evidence).toMatchObject({
-      format: "aurotrone-team-sre-preload-v1",
+      format: "max-team-sre-preload-v1",
       mode: "root-pileup",
       window: { start, end: start + 1000 },
       effect: { start, end: start + 1000, prepared: prepare },
@@ -498,7 +498,7 @@ it("validates attained built-in preload effects against this source and workload
     fs.writeFileSync(
       path.join(resultDir, "sre-preload.json"),
       JSON.stringify({
-        format: "aurotrone-team-sre-preload-v1",
+        format: "max-team-sre-preload-v1",
         mode,
         sourceSha256: sha256,
         initializedAt: 900,
@@ -618,7 +618,7 @@ it("separates strict event parity from optional body delivery and compares tool 
 it("rejects empty tool bodies without identifying structure even when every viewer agrees", () => {
   for (const message of [
     { role: "toolResult", content: [] },
-    { role: "custom", customType: "aurotrone.nested-tool.v1", details: { result: { content: [] } } },
+    { role: "custom", customType: "max.nested-tool.v1", details: { result: { content: [] } } },
   ]) {
     const receipts = createTeamStressFanoutReceipts(2, [], { requiresBody: () => true });
     receipts.trackForeground(["parent"], false);
@@ -652,7 +652,7 @@ it("compares whole delivered messages, including stop reasons and nested inputs"
     ],
     ["one", "two"].map((input) => ({
       role: "custom",
-      customType: "aurotrone.nested-tool.v1",
+      customType: "max.nested-tool.v1",
       details: { toolName: "read", toolCallId: "one", input, result: { content: [] } },
     })),
   ];
@@ -970,7 +970,7 @@ it("uses committed nested-tool details rather than a successful content fallback
     });
     await receipts.verifyCommittedReceipts(async () => ({
       role: "custom",
-      customType: "aurotrone.nested-tool.v1",
+      customType: "max.nested-tool.v1",
       display: false,
       details,
       content: [block],
@@ -1099,7 +1099,7 @@ it("requires nested-tool errors and coordination receipts despite successful dis
       session: {},
       message: {
         role: "custom",
-        customType: "aurotrone.nested-tool.v1",
+        customType: "max.nested-tool.v1",
         details: { toolName: "read", toolCallId: "call", ...extra },
         content: [block],
       },
@@ -1190,10 +1190,10 @@ it.each([false, true])(
       ],
       env: {
         ...process.env,
-        AUROTRONE_HOME: root,
-        AUROTRONE_STATE_DIR: root,
-        AUROTRONE_CONFIG_PATH: path.join(root, "config.json"),
-        AUROTRONE_SRE_EVIDENCE_PATH: path.join(root, "sre-preload.json"),
+        MAX_HOME: root,
+        MAX_STATE_DIR: root,
+        MAX_CONFIG_PATH: path.join(root, "config.json"),
+        MAX_SRE_EVIDENCE_PATH: path.join(root, "sre-preload.json"),
       },
       stdio: ["ignore", "ignore", "pipe", "ipc"],
       signal: abort.signal,
@@ -1341,7 +1341,7 @@ it.each([null, "true", "false"])("rejects malformed authoritative nested isError
     session: { hasActiveRun: true },
     message: {
       role: "custom",
-      customType: "aurotrone.nested-tool.v1",
+      customType: "max.nested-tool.v1",
       details: { toolName: "read", toolCallId: "call", isError },
       content: [{ type: "toolResult", toolName: "read", toolCallId: "call", content: [] }],
     },
@@ -1357,7 +1357,7 @@ it("rejects sustained half-rate root injection while allowing bounded jitter", (
     fs.writeFileSync(
       path.join(resultDir, "sre-preload.json"),
       JSON.stringify({
-        format: "aurotrone-team-sre-preload-v1",
+        format: "max-team-sre-preload-v1",
         mode: "root-pileup",
         sourceSha256: sha256,
         initializedAt: 900,
@@ -1422,7 +1422,7 @@ it("uses nested display fallback only when the result is absent", () => {
     receipts.trackForeground(["parent"], false);
     const message = {
       role: "custom",
-      customType: "aurotrone.nested-tool.v1",
+      customType: "max.nested-tool.v1",
       content: [block],
       details: {
         toolName: "read",
@@ -1516,7 +1516,7 @@ it("fingerprints workspace build links and their runtime inputs without test cac
       "junction",
     );
   };
-  write("package.json", '{"name":"aurotrone","type":"module","exports":{".":"./dist/entry.js"}}');
+  write("package.json", '{"name":"max","type":"module","exports":{".":"./dist/entry.js"}}');
   write("pnpm-workspace.yaml", "verifyDepsBeforeRun: false\n");
   write(
     "pnpm-lock.yaml",
@@ -1525,31 +1525,31 @@ it("fingerprints workspace build links and their runtime inputs without test cac
   write("packages/import-a/package.json", '{"name":"import-a"}');
   write("packages/import-b/package.json", '{"name":"import-b"}');
   link("examples/selected", "packages/import-a");
-  write("ui/package.json", '{"name":"aurotrone-control-ui"}');
+  write("ui/package.json", '{"name":"max-control-ui"}');
   write("ui/src/runtime.ts", "export const ui=1;");
-  write("examples/ai-chat/package.json", '{"name":"@aurotrone/example-ai-chat"}');
-  write("tools/solid-lint/package.json", '{"name":"@aurotrone/solid-lint"}');
-  link("node_modules/.pnpm/node_modules/aurotrone-control-ui", "ui");
-  link("node_modules/.pnpm/node_modules/@aurotrone/example-ai-chat", "examples/ai-chat");
-  link("node_modules/.pnpm/node_modules/@aurotrone/solid-lint", "tools/solid-lint");
-  write("aurotrone.mjs", "import './dist/entry.js';");
+  write("examples/ai-chat/package.json", '{"name":"@max/example-ai-chat"}');
+  write("tools/solid-lint/package.json", '{"name":"@max/solid-lint"}');
+  link("node_modules/.pnpm/node_modules/max-control-ui", "ui");
+  link("node_modules/.pnpm/node_modules/@max/example-ai-chat", "examples/ai-chat");
+  link("node_modules/.pnpm/node_modules/@max/solid-lint", "tools/solid-lint");
+  write("max.mjs", "import './dist/entry.js';");
   write("dist/entry.js", "export const gateway=1;");
   write("packages/plugin-sdk/src/core.ts", "export * from '../../../src/plugin-sdk/core.js';");
   write("src/plugin-sdk/core.ts", "export const api=1;");
   write("node_modules/.pnpm/dependency/node_modules/dependency/index.js", "export const dep=1;");
   write("extensions/codex/node_modules/.bin/tool", "node tool.js");
-  link("dist/extensions/codex/node_modules/@aurotrone/plugin-sdk", "packages/plugin-sdk");
+  link("dist/extensions/codex/node_modules/@max/plugin-sdk", "packages/plugin-sdk");
   link(
     "dist/extensions/codex/node_modules/dependency",
     "node_modules/.pnpm/dependency/node_modules/dependency",
   );
   link("dist/extensions/codex/node_modules/.bin", "extensions/codex/node_modules/.bin");
   write(
-    "dist/extensions/node_modules/aurotrone/package.json",
-    '{"name":"aurotrone","exports":{".":"../../../entry.js"}}',
+    "dist/extensions/node_modules/max/package.json",
+    '{"name":"max","exports":{".":"../../../entry.js"}}',
   );
-  link("extensions/codex/node_modules/aurotrone", "");
-  link("dist/extensions/codex/node_modules/aurotrone", "dist/extensions/node_modules/aurotrone");
+  link("extensions/codex/node_modules/max", "");
+  link("dist/extensions/codex/node_modules/max", "dist/extensions/node_modules/max");
   link("dist-runtime/extensions/codex", "dist/extensions/codex");
   const bin = path.join(directory, "extensions/codex/node_modules/.bin/tool");
   if (process.platform !== "win32") {
@@ -1579,7 +1579,7 @@ it("fingerprints workspace build links and their runtime inputs without test cac
     "src/plugin-sdk/core.ts",
     "extensions/codex/node_modules/.bin/tool",
     "package.json",
-    "aurotrone.mjs",
+    "max.mjs",
     "ui/src/runtime.ts",
     "examples/ai-chat/package.json",
     "tools/solid-lint/package.json",

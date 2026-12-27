@@ -10,7 +10,7 @@ const roots = useAutoCleanupTempDirTracker(afterAll);
 const database = {
   engine: "postgres",
   postgres: {
-    connection: { source: "env", provider: "default", id: "AUROTRONE_MISSING_REPAIR_DSN" },
+    connection: { source: "env", provider: "default", id: "MAX_MISSING_REPAIR_DSN" },
   },
 };
 const writeJson = (file: string, value: unknown) => fs.writeFile(file, JSON.stringify(value));
@@ -41,9 +41,9 @@ const batch = (entries: [string, unknown][]) => [
 ];
 
 async function fixture(existingState = false) {
-  const root = roots.make("aurotrone-database-config-repair-");
-  const configPath = path.join(root, "aurotrone.json");
-  const statePath = path.join(root, "state", "aurotrone.sqlite");
+  const root = roots.make("max-database-config-repair-");
+  const configPath = path.join(root, "max.json");
+  const statePath = path.join(root, "state", "max.sqlite");
   const originalConfig = JSON.stringify({ database, gateway: { mode: "local" } });
   await fs.writeFile(configPath, originalConfig);
   if (existingState) {
@@ -51,8 +51,8 @@ async function fixture(existingState = false) {
     await fs.writeFile(statePath, originalState);
   }
   const env: NodeJS.ProcessEnv = stateOwnerEnv(root, {
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_DEBUG: "1",
+    MAX_STATE_DIR: root,
+    MAX_DEBUG: "1",
   });
   return {
     root,
@@ -67,7 +67,7 @@ async function fixture(existingState = false) {
     async checkState() {
       if (existingState) {
         expect(await fs.readFile(statePath)).toEqual(originalState);
-        expect(await fs.readdir(path.dirname(statePath))).toEqual(["aurotrone.sqlite"]);
+        expect(await fs.readdir(path.dirname(statePath))).toEqual(["max.sqlite"]);
       } else {
         await expect(fs.access(statePath)).rejects.toMatchObject({ code: "ENOENT" });
       }
@@ -81,7 +81,7 @@ it.each(["set", "batch", "patch", "unset", "fast unset"] as const)(
     const f = await fixture(true);
     await writeJson(f.configPath, { database, ...preservedConfig });
     const connection = "database.postgres.connection.id";
-    const repaired = "AUROTRONE_REPAIRED_DSN";
+    const repaired = "MAX_REPAIRED_DSN";
     const patchPath = path.join(f.root, "patch.json");
     if (command === "patch") {
       await writeJson(patchPath, { database: { postgres: { connection: { id: repaired } } } });
@@ -184,23 +184,23 @@ it("reports malformed PostgreSQL config before resolving its missing credentials
 
 it("validates the redirected source after selecting its engine", async () => {
   const { root, env } = await fixture();
-  const bootstrapDir = path.join(root, ".aurotrone");
+  const bootstrapDir = path.join(root, ".max");
   const targetDir = path.join(root, "redirected");
-  const targetPath = path.join(targetDir, "aurotrone.json");
+  const targetPath = path.join(targetDir, "max.json");
   await fs.mkdir(bootstrapDir);
   await fs.mkdir(targetDir);
-  await writeJson(path.join(bootstrapDir, "aurotrone.json"), {
-    env: { vars: { AUROTRONE_STATE_DIR: targetDir } },
+  await writeJson(path.join(bootstrapDir, "max.json"), {
+    env: { vars: { MAX_STATE_DIR: targetDir } },
   });
   await writeJson(targetPath, { gateway: { port: "invalid" } });
   const result = await runStateOwnerCli(
-    { ...env, AUROTRONE_CONFIG_PATH: undefined, AUROTRONE_STATE_DIR: undefined },
+    { ...env, MAX_CONFIG_PATH: undefined, MAX_STATE_DIR: undefined },
     ["config", "validate", "--json"],
   );
   expect(result.code, result.stderr).toBe(1);
   expect(JSON.parse(result.stdout)).toMatchObject({ valid: false, path: targetPath });
   for (const dir of [bootstrapDir, targetDir]) {
-    await expect(fs.access(path.join(dir, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
+    await expect(fs.access(path.join(dir, "state", "max.sqlite"))).rejects.toMatchObject({
       code: "ENOENT",
     });
   }

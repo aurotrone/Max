@@ -203,7 +203,7 @@ jobs:
                 --image "${repository}:${VERSION}" \
                 --workdir /app \
                 --env "EXPECTED_VERSION=${VERSION}" \
-                -- /bin/sh -lc 'test "$(node -p "require(\"./package.json\").version")" = "${EXPECTED_VERSION}" && node aurotrone.mjs --version' \
+                -- /bin/sh -lc 'test "$(node -p "require(\"./package.json\").version")" = "${EXPECTED_VERSION}" && node max.mjs --version' \
                 2>&1
             )"
             status=$?
@@ -262,7 +262,7 @@ jobs:
           node scripts/container-registry-readback.mjs \
             --version "${VERSION}" \
             --docker-image "ghcr.io/${GITHUB_REPOSITORY}" \
-            --docker-image "docker.io/aurotrone/aurotrone" \
+            --docker-image "docker.io/max/Max" \
             --vercel-image "${TARGET_IMAGE}" \
             "${browser_args[@]}"
 

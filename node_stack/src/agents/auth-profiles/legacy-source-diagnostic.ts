@@ -1,6 +1,6 @@
 import fs from "node:fs";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import { materializeErrorStack } from "../../infra/error-graph-internal.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { shortenHomePath } from "../../utils.js";
@@ -231,7 +231,7 @@ export class AuthProfileMigrationRequiredError extends Error {
     this.affectedProviders = affectedProviders;
   }
 
-  blocksProvider(provider?: string, config?: AurotroneConfig): boolean {
+  blocksProvider(provider?: string, config?: MaxConfig): boolean {
     if (!provider || !this.affectedProviders) {
       return true;
     }
@@ -305,7 +305,7 @@ export function markAuthProfileMigrationRequired(
 export function assertAuthProfileMigrationStateAtDatabasePath(
   databasePath: string,
   provider?: string,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   deferScopedRefusals = false,
 ): void {
   const error = migrationRequiredByDatabase.get(databasePath);
@@ -321,7 +321,7 @@ export function assertAuthProfileMigrationStateAtDatabasePath(
 export function assertAuthProfileCredentialMigrationStateAtDatabasePath(
   databasePath: string,
   provider: string,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): void {
   const error = migrationRequiredByDatabase.get(databasePath);
   if (!error) {
@@ -344,7 +344,7 @@ export function assertAuthProfileMigrationCandidates(params: {
   candidates: readonly LegacyAuthProfileSource[];
   hasCredentials: () => boolean;
   provider?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   deferScopedRefusals?: boolean;
 }): void {
   assertAuthProfileMigrationStateAtDatabasePath(
@@ -425,7 +425,7 @@ export function assertAuthProfileMigrationReady(
   agentDir?: string,
   env?: NodeJS.ProcessEnv,
   provider?: string,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   deferScopedRefusals = false,
 ): void {
   assertAuthProfileMigrationCandidates({

@@ -15,7 +15,7 @@ import { resolveSessionModelRef } from "../../agents/session-model-ref.js";
 import { captureRuntimeConfig } from "../../config/runtime-source-projection.js";
 import { resolveCollapsedSessionAuthPinSource } from "../../config/sessions/auth-profile-override-provenance.js";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { resolveSessionPinnedHarnessId } from "../../sessions/agent-harness-session-key.js";
 import {
@@ -55,7 +55,7 @@ export type PreparedChatMetadataProjection = Awaited<
 export function readPreparedChatMetadata(
   projection: Pick<PreparedChatMetadataProjection, "read" | "agent">,
   readParams: ChatMetadataReadParams,
-  config: AurotroneConfig,
+  config: MaxConfig,
   acpMeta: SessionAcpMeta | null,
   runtimeOwnership: AgentHarnessSessionRuntimeOwnership | undefined,
   readAccountSelection?: Awaited<ReturnType<typeof prepareChatAccountSelection>>,
@@ -94,7 +94,7 @@ export function readPreparedChatMetadata(
 
 export async function prepareSessionAcpMeta(
   params: Pick<ChatMetadataReadParams, "agentId" | "sessionKey" | "sessionEntry">,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<SessionAcpMeta | null> {
   if (!params.sessionKey) {
     return null;
@@ -178,7 +178,7 @@ export async function prepareChatMetadataModelProjection(params: {
 
 export function resolveSessionCatalogProfiles(
   sessionEntry: ChatMetadataSessionEntry | undefined,
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
 ): {
   preferredProfileId?: string;
@@ -238,14 +238,14 @@ export function hasSessionCatalogContext(
 
 export function resolveRequiredWorkerInferenceProfileId(
   readParams: ChatMetadataReadParams,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): string | undefined {
   const required = config.cloudWorkers?.requiredProfile;
   const profile = required ? config.cloudWorkers?.profiles?.[required] : undefined;
   const runtime =
     resolveSessionPinnedHarnessId(readParams.sessionEntry) ??
     normalizeOptionalAgentRuntimeId(readParams.sessionEntry?.agentRuntimeOverride);
-  return (isDefaultAgentRuntimeId(runtime) || runtime === "aurotrone") &&
+  return (isDefaultAgentRuntimeId(runtime) || runtime === "max") &&
     profile &&
     workerInferenceMetadata({ providerId: profile.provider, profileSnapshot: profile }).inference
     ? required
@@ -255,7 +255,7 @@ export function resolveRequiredWorkerInferenceProfileId(
 export function projectSessionModelCatalog(
   readParams: ChatMetadataReadParams,
   models: ModelChoice[],
-  config: AurotroneConfig,
+  config: MaxConfig,
   ownership: AgentHarnessSessionRuntimeOwnership | undefined,
   availability: "hidden" | "admitted" = "hidden",
 ): ModelChoice[] {
@@ -267,7 +267,7 @@ export function projectSessionModelCatalog(
     (readParams.workerInference === "worker" || requiredWorker !== undefined) &&
     !readParams.draftAccountSelection &&
     (!entry?.agentRuntimeOverride?.trim() ||
-      normalizeOptionalAgentRuntimeId(entry.agentRuntimeOverride) === "aurotrone") &&
+      normalizeOptionalAgentRuntimeId(entry.agentRuntimeOverride) === "max") &&
     !(entry?.authProfileOverride?.trim() && authProfileSource === "user");
   if (!nativeAuth && !workerAuth) {
     return models;
@@ -296,7 +296,7 @@ export function projectSessionModelCatalog(
     }
     const configuredWorkerModel =
       workerAuth &&
-      (!model.agentRuntime || model.agentRuntime.id === "aurotrone") &&
+      (!model.agentRuntime || model.agentRuntime.id === "max") &&
       configuredWorkerModels.has(identityKey(model));
     const renderedSelection =
       model.provider === renderedModel?.provider && model.id === renderedModel.model;

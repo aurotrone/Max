@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
-import type { ProviderFetchUsageSnapshotContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import type { ProviderFetchUsageSnapshotContext } from "max/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
+import * as ssrfRuntime from "max/plugin-sdk/ssrf-runtime";
+import { withServer } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import openrouterPlugin from "./index.js";
 

@@ -1,5 +1,5 @@
 import { performance } from "node:perf_hooks";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { captureRuntimeConfigAsyncReader } from "../config/io.runtime.js";
 import {
@@ -12,8 +12,8 @@ import { readRestoredSessionTranscript } from "../config/sessions/session-cold-s
 import { readSessionColdTranscript } from "../config/sessions/session-cold-storage-state.js";
 import { runSessionColdStorageMaintenance } from "../config/sessions/session-cold-storage.js";
 import { maintenanceConfig } from "../config/sessions/session-cold-storage.test-support.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { chatHistoryHandlers } from "./server-methods/chat-history-handler.js";
 import { createHistoryReadContext } from "./server-methods/chat-history.test-helpers.js";
 import { identifiedClient } from "./server-methods/sessions-read-cache.test-support.js";
@@ -25,12 +25,12 @@ import {
 } from "./session-transcript-read-target.js";
 import { readSessionMessagesMatchingIdAsync } from "./session-transcript-readers.js";
 
-it.runIf(process.env.AUROTRONE_HISTORY_COLD_BENCH === "1")(
+it.runIf(process.env.MAX_HISTORY_COLD_BENCH === "1")(
   "measures cold chat.history and repeated exact message lookup caller CPU",
   () =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       await captureRuntimeConfigAsyncReader()();
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+      const database = openMaxAgentDatabase({ agentId: "main" });
       const scope = {
         agentId: "main",
         sessionKey: "agent:main:cold-bench",

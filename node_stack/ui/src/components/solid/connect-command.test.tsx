@@ -6,7 +6,7 @@ import { ConnectCommand } from "./connect-command.tsx";
 
 const clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, "clipboard");
 const writeText = vi.fn<(text: string) => Promise<void>>();
-const command = "aurotrone connect https://gateway.example/j/synthetic-code --service";
+const command = "max connect https://gateway.example/j/synthetic-code --service";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -47,7 +47,7 @@ describe("connection command", () => {
   it("copies the displayed command after it changes", async () => {
     const [value, setValue] = createSignal(command);
     const view = mountSolid(() => <ConnectCommand command={value()} />);
-    const next = "aurotrone connect https://gateway.example/j/refreshed-code --service";
+    const next = "max connect https://gateway.example/j/refreshed-code --service";
     setValue(next);
     flush();
     expect(view.container.querySelector("code")?.textContent).toBe(next);

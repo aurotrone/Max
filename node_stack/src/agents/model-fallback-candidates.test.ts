@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
 import {
   adoptCurrentPluginMetadataSnapshotIfAbsent,
@@ -29,11 +29,11 @@ import type { ModelFallbackCandidate } from "./model-fallback.types.js";
 import { createModelFallbackConfig } from "./test-helpers/model-fallback-config-fixture.js";
 import { makeProviderModelFixture } from "./test-helpers/provider-model-fixture.js";
 
-type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+type Defaults = NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>;
 function imageConfig(
   imageModel: Defaults["imageModel"],
   models?: Defaults["models"],
-): AurotroneConfig {
+): MaxConfig {
   return { agents: { defaults: { imageModel, models } } };
 }
 function candidate(
@@ -45,7 +45,7 @@ function candidate(
   return { provider, model, routeOrigin, routeResolution };
 }
 function runImage(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   metadataSnapshot = createPluginMetadataSnapshotFixture(),
   options: {
     modelOverride?: string;
@@ -68,7 +68,7 @@ const customProvider = {
 };
 
 it("preserves literal requested model namespaces while deduplicating fallback routes", () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     ...createModelFallbackConfig("custom/model", [
       "custom/custom/model",
       "custom/model",
@@ -116,7 +116,7 @@ describe("resolveImageFallbackCandidates", () => {
   ] as const)(
     "uses one captured view for a bare $kind with provider API $api",
     async ({ kind, api }) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         ...imageConfig(
           { primary: "pick", fallbacks: ["backup"] },
           {
@@ -165,7 +165,7 @@ describe("resolveImageFallbackCandidates", () => {
   });
 
   it("records unresolved configured entries without changing the resolved chain", async () => {
-    const warnLogs = createWarnLogCapture("aurotrone-image-fallback-candidates-test");
+    const warnLogs = createWarnLogCapture("max-image-fallback-candidates-test");
     const cfg = imageConfig({
       primary: "openai/",
       fallbacks: ["anthropic/claude-sonnet-4-6", "/vision"],
@@ -191,7 +191,7 @@ type ChainOptions = Omit<
   "cfg" | "provider" | "model"
 >;
 function chain(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   provider: string,
   model: string,
   options: ChainOptions = {},
@@ -234,7 +234,7 @@ describe("fallback candidates across provider generations", () => {
 
   it("keeps fallback candidates current as provider registration adds hooks", () => {
     const provider = "registering-fallback";
-    const cfg: AurotroneConfig = { agents: { defaults: {} } };
+    const cfg: MaxConfig = { agents: { defaults: {} } };
     const metadataSnapshot = makeMetadata(provider);
     const builder = createTestPluginRegistry();
     const record = createPluginRecord({ id: provider });
@@ -264,10 +264,10 @@ describe("fallback candidates across provider generations", () => {
   });
 
   it("refreshes native candidates when an agent switches to and from ACP", () => {
-    const agent: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string] = {
+    const agent: NonNullable<NonNullable<MaxConfig["agents"]>["entries"]>[string] = {
       model: "agent/pinned",
     };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: { model: { primary: "native/primary", fallbacks: ["native/backup"] } },
         entries: { worker: agent },
@@ -290,7 +290,7 @@ describe("fallback candidates across provider generations", () => {
 
   it("refreshes cached primary candidates when agent utility selection or separation changes", () => {
     const provider = "utility-cache-agent";
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { defaults: {}, entries: { worker: {} } },
       models: { providers: { [provider]: configuredModels(provider, ["small", "large"]) } },
     };
@@ -325,7 +325,7 @@ describe("fallback candidates across provider generations", () => {
 
   describe("captured requested policy", () => {
     const provider = "captured-policy";
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { defaults: { models: {} } },
       plugins: { load: { paths: ["/tmp/fallback-captured-policy/plugin"] } },
     };
@@ -387,7 +387,7 @@ describe("fallback candidates across provider generations", () => {
       const provider = `fallback-${scope}`;
       const requestedModel = origin === "configured-primary" ? "other" : "primary";
       const runtimeInput = "release";
-      const cfg: AurotroneConfig = createModelFallbackConfig(
+      const cfg: MaxConfig = createModelFallbackConfig(
         `${provider}/${origin === "configured-primary" ? "latest" : "primary"}`,
         origin === "configured-primary" ? [] : [`${provider}/latest`],
       );
@@ -446,7 +446,7 @@ describe("fallback candidates across provider generations", () => {
 
   it("preserves the appended-primary normalization guard for a configured row", () => {
     const provider = "guarded-primary";
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: { enabled: true },
       agents: { defaults: { model: { primary: `${provider}/latest`, fallbacks: [] } } },
       models: {

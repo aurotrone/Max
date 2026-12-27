@@ -1,5 +1,5 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import { truncateWithMarker } from "@aurotrone/normalization-core/utf16-slice";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
+import { truncateWithMarker } from "@max/normalization-core/utf16-slice";
 import { wrapExternalContent } from "./external-content.js";
 
 const DEFAULT_MAX_CHARS = 800;

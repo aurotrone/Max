@@ -45,7 +45,7 @@ describe("terminal auth resolution", () => {
       retryState: { emptyResponseAttempts: 1 },
     });
     expect(text).toContain(expected);
-    expect(text).toContain("aurotrone configure");
+    expect(text).toContain("max configure");
   });
 
   it("does not replace timeout suppression with auth guidance", async () => {

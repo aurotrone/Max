@@ -1,5 +1,5 @@
 import { createDeferred } from "../../test/helpers/promise.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 
 export function createStartupGate(afterRelease: () => void = () => {}) {
   const entered = createDeferred();
@@ -19,19 +19,19 @@ export function createGatewayStartupTestState(
   label: string,
   env: Record<string, string | undefined> = {},
 ) {
-  return createAurotroneTestState({
+  return createMaxTestState({
     label,
     layout: "home",
     env: {
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
+      MAX_GATEWAY_PASSWORD: undefined,
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_TEST_MINIMAL_GATEWAY: "0",
       VITEST: "1",
       ...env,
     },

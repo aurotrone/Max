@@ -4,15 +4,15 @@ import { isSessionDeliveryGenerationRevokedError } from "../../../config/session
 import { withSessionEntryReadOnlyInWorker } from "../../../config/sessions/session-entry-read-runtime.js";
 import { acquireTranscriptLease } from "../../../config/sessions/transcript-lease.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { logVerbose } from "../../../globals.js";
 import { throwCollectedErrors } from "../../../infra/error-graph-internal.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../../infra/sqlite-worker-contract.js";
 import { isIncognitoSessionKey } from "../../../routing/session-key.js";
 import { chatRef } from "../../../sessions/chat-ref.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
-import { runAurotroneAgentWriteAdmission } from "../../../state/aurotrone-agent-write-admission.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
+import { runMaxAgentWriteAdmission } from "../../../state/max-agent-write-admission.js";
 import type { AgentRunSessionTarget } from "../../run-session-target.types.js";
 import { resolveSubagentChildAuthority } from "./subagent-child-owner-match.js";
 import { resolveSubagentChildSessionOwner } from "./subagent-child-session-owner.js";
@@ -64,7 +64,7 @@ export function prepareSubagentKillSessionReads(
 }
 
 export async function prepareSubagentKillSession(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   sessionKey: string,
   assertOwner: () => void,
   expected?: AgentRunSessionTarget,
@@ -158,7 +158,7 @@ export async function prepareSubagentKillSession(
           throw new Error("Subagent session changed during cancellation preparation");
         }
         const generationStorePath = isIncognitoSessionKey(sessionKey)
-          ? resolveIncognitoAurotroneAgentSqlitePath({ agentId, env })
+          ? resolveIncognitoMaxAgentSqlitePath({ agentId, env })
           : storePath;
         const database = {
           agentId: owner.scope?.databaseAgentId ?? agentId,
@@ -190,7 +190,7 @@ export async function prepareSubagentKillSession(
           assertCurrent,
           prepareRead,
           withPublication: (run) =>
-            runAurotroneAgentWriteAdmission(database, async () => {
+            runMaxAgentWriteAdmission(database, async () => {
               try {
                 for (let pending = prepareRead(); pending; pending = prepareRead()) {
                   await pending;

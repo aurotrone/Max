@@ -5,10 +5,10 @@ import type { runPostCorePluginConvergence } from "../../commands/doctor/shared/
 import { createTestConfigSnapshot } from "../../commands/test-runtime-config-helpers.js";
 import type { readConfigFileSnapshot as ReadConfigFileSnapshot } from "../../config/config.js";
 import type {
-  AurotroneConfig,
+  MaxConfig,
   ConfigFileSnapshot,
   ConfigValidationIssue,
-} from "../../config/types.aurotrone.js";
+} from "../../config/types.max.js";
 import { writeJsonFixture } from "./update-cli-package.test-support.js";
 import type { completePostCorePluginUpdate } from "./update-command-fresh-doctor.js";
 import { createPostCorePluginUpdateResult } from "./update-command-plugins-internals.js";
@@ -19,7 +19,7 @@ export function createChangedPostCoreUpdateOptions(
   overrides: Partial<PostCoreUpdateOptions> = {},
 ): PostCoreUpdateOptions {
   return {
-    root: "/tmp/aurotrone-updated-root",
+    root: "/tmp/max-updated-root",
     pluginUpdate: createPostCorePluginUpdateResult({
       status: "ok",
       changed: true,
@@ -44,12 +44,12 @@ export function createConfigValidationFailure(
   });
 }
 
-export function createUpdateCliBaseSnapshot(config: AurotroneConfig): ConfigFileSnapshot {
-  return createTestConfigSnapshot(config, config, "/tmp/aurotrone-config.json");
+export function createUpdateCliBaseSnapshot(config: MaxConfig): ConfigFileSnapshot {
+  return createTestConfigSnapshot(config, config, "/tmp/max-config.json");
 }
 
 export const pluginSyncResult = (
-  config: AurotroneConfig,
+  config: MaxConfig,
   changed = false,
   overrides: {
     warnings?: string[];
@@ -68,7 +68,7 @@ export const pluginSyncResult = (
   },
 });
 
-export const npmPluginUpdateResult = (config: AurotroneConfig) => ({
+export const npmPluginUpdateResult = (config: MaxConfig) => ({
   changed: false,
   config,
   outcomes: [],
@@ -102,12 +102,12 @@ export function mockPostCoreConvergenceOnce(
   }));
 }
 
-export const stableConfig = (overrides: Omit<AurotroneConfig, "update"> = {}): AurotroneConfig => ({
+export const stableConfig = (overrides: Omit<MaxConfig, "update"> = {}): MaxConfig => ({
   update: { channel: "stable" },
   ...overrides,
 });
 
-export const stableWhatsAppConfig = (): AurotroneConfig =>
+export const stableWhatsAppConfig = (): MaxConfig =>
   stableConfig({
     channels: {
       whatsapp: { enabled: true, dmPolicy: "pairing" },
@@ -115,7 +115,7 @@ export const stableWhatsAppConfig = (): AurotroneConfig =>
   });
 
 export function createUpdateCliConfigFixtures(deps: {
-  baseConfig: AurotroneConfig;
+  baseConfig: MaxConfig;
   baseSnapshot: ConfigFileSnapshot;
   readConfigFileSnapshot: typeof ReadConfigFileSnapshot;
   syncPluginsForUpdateChannel: Mock;
@@ -135,7 +135,7 @@ export function createUpdateCliConfigFixtures(deps: {
       );
     },
     configSnapshot: (
-      config: AurotroneConfig,
+      config: MaxConfig,
       overrides: Partial<ConfigFileSnapshot> = {},
     ): ConfigFileSnapshot => {
       return {
@@ -150,7 +150,7 @@ export function createUpdateCliConfigFixtures(deps: {
     },
     mockPostDoctorSnapshot: (
       configPath: string,
-      config: AurotroneConfig,
+      config: MaxConfig,
       options: { preserveParsed?: boolean } = {},
     ) => {
       vi.mocked(deps.readConfigFileSnapshot).mockResolvedValue(
@@ -163,14 +163,14 @@ export function createUpdateCliConfigFixtures(deps: {
       );
     },
     setupPostCoreConfigFixture: async (params: {
-      backupConfig?: AurotroneConfig;
-      postDoctorConfig: AurotroneConfig;
-      preUpdateConfig?: AurotroneConfig;
+      backupConfig?: MaxConfig;
+      postDoctorConfig: MaxConfig;
+      preUpdateConfig?: MaxConfig;
       snapshotSuffix?: ".bak" | ".pre-update";
       preserveParsed?: boolean;
     }) => {
-      const tempDir = deps.createCaseDir("aurotrone-update");
-      const configPath = path.join(tempDir, "aurotrone.json");
+      const tempDir = deps.createCaseDir("max-update");
+      const configPath = path.join(tempDir, "max.json");
       await fs.mkdir(tempDir, { recursive: true });
       if (params.preUpdateConfig) {
         await writeJsonFixture(

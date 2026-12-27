@@ -22,7 +22,7 @@ Every job carries exactly one payload kind, chosen by flag:
 | Command       | `--command <shell>` or `--command-argv <json>` | A shell/process on the Gateway host, no model call         |
 | Script        | `--script <file\|->`                           | A headless code-mode script using the owning agent's tools |
 
-Use `aurotrone automations list --all` to list enabled and disabled jobs. Doctor converts heartbeat monitors into editable `agentTurn` jobs; see [Heartbeat migration](/gateway/heartbeat). The Skill Workshop curator payload (`skillCollectionReview`) is retired: the Gateway deletes those rows on load, and the declaration key namespace `skill-collection-review:<agentId>` stays reserved. See [Unused-skill cleanup](/tools/skill-workshop#unused-skill-cleanup).
+Use `max automations list --all` to list enabled and disabled jobs. Doctor converts heartbeat monitors into editable `agentTurn` jobs; see [Heartbeat migration](/gateway/heartbeat). The Skill Workshop curator payload (`skillCollectionReview`) is retired: the Gateway deletes those rows on load, and the declaration key namespace `skill-collection-review:<agentId>` stays reserved. See [Unused-skill cleanup](/tools/skill-workshop#unused-skill-cleanup).
 
 ### Agent-turn options
 
@@ -97,13 +97,13 @@ An agent-created job cannot use another conversation’s saved workspace or work
 
 A job created by an authenticated channel requester runs with that linked person's current role and identity scopes; a configured command owner keeps its owner grant. A recorded human owner must still match the channel identity. A sender with no recorded owner runs in the sandbox it would get now: none for a command owner, the linked profile's role, or `gateway.roles.default` when unlinked.
 
-An account-bound job created by a verified local administrator can read through its saved creator account. Executable edits need fresh authorization, and remote management cannot supply it. Blocked jobs show a `reauthorizationRequired` count in `aurotrone automations status` and a flag on each job. Re-save the `toolsAllow` cap from the creator's authenticated turn, or recreate the job from the intended account.
+An account-bound job created by a verified local administrator can read through its saved creator account. Executable edits need fresh authorization, and remote management cannot supply it. Blocked jobs show a `reauthorizationRequired` count in `max automations status` and a flag on each job. Re-save the `toolsAllow` cap from the creator's authenticated turn, or recreate the job from the intended account.
 
 ### Inference account continuity
 
 Scheduled runs use the same account order, keys, and fallbacks as an interactive turn of that agent. Main-session system events use the main session's model. Tool and delivery accounts are separate.
 
-To pin an account, use `model@profile`, for example `aurotrone automations edit <jobId> --model "openai/gpt-4.1@work"`. List accounts with `aurotrone gateway call models.authStatus`. For Claude CLI's native login, select `anthropic/<model>@anthropic:claude-cli`.
+To pin an account, use `model@profile`, for example `max automations edit <jobId> --model "openai/gpt-4.1@work"`. List accounts with `max gateway call models.authStatus`. For Claude CLI's native login, select `anthropic/<model>@anthropic:claude-cli`.
 
 - A pinned run uses only that account. If the profile no longer exists, the run stops before inference; choose another profile or remove the pin with `--model <provider/model>`.
 - Older user-selected account bindings stay pinned while their profile exists. Older automatic bindings are ignored. Changing the model or agent removes an older binding.
@@ -122,7 +122,7 @@ Fast mode for isolated runs resolves from stored session `fastMode`, then `agent
 
 #### Local endpoint preflight
 
-Before an isolated run, Aurotrone opens a TCP connection to configured `api: "ollama"` and `api: "openai-completions"` providers whose `baseUrl` is loopback, private-network, or `.local`. Providers with [`localService`](/gateway/local-model-services) and endpoints behind a managed proxy are not probed.
+Before an isolated run, Max opens a TCP connection to configured `api: "ollama"` and `api: "openai-completions"` providers whose `baseUrl` is loopback, private-network, or `.local`. Providers with [`localService`](/gateway/local-model-services) and endpoints behind a managed proxy are not probed.
 
 - The run is marked `skipped` only when every candidate in the fallback chain is unreachable.
 - Results are shared for 5 minutes across scheduled runs; **Run Now** checks again immediately.
@@ -138,8 +138,8 @@ context even though it is omitted from job-list and history responses.
 </Warning>
 
 ```bash
-aurotrone automations scratch <job-id> --set "Check only for newly blocked work."
-aurotrone automations scratch <job-id> --json
+max automations scratch <job-id> --set "Check only for newly blocked work."
+max automations scratch <job-id> --json
 ```
 
 Use `--unset` to remove scratch and `--expected-revision <n>` to pin a known revision on writes. During a run, the `automations` tool exposes these self-scoped actions:
@@ -163,7 +163,7 @@ When an agent-turn automation's exec needs approval, the run waits for a connect
 </Note>
 
 ```bash
-aurotrone automations create "*/15 * * * *" \
+max automations create "*/15 * * * *" \
   --name "Queue depth check" \
   --command "scripts/check-queue.sh" \
   --command-cwd "/srv/app" \
@@ -172,7 +172,7 @@ aurotrone automations create "*/15 * * * *" \
   --to "-1001234567890"
 ```
 
-`--command <shell>` runs through `sh -lc` on macOS and Linux, or `cmd.exe /d /s /c` on Windows (use `cmd.exe` syntax such as `%VAR%`). Use `--command-argv '["node","scripts/report.mjs"]'` for exact argv without shell parsing, or when the Gateway cannot report its platform. If a Windows job fails with `spawn sh ENOENT`, run `aurotrone cron edit <job-id> --command <shell>` to store the Windows shell.
+`--command <shell>` runs through `sh -lc` on macOS and Linux, or `cmd.exe /d /s /c` on Windows (use `cmd.exe` syntax such as `%VAR%`). Use `--command-argv '["node","scripts/report.mjs"]'` for exact argv without shell parsing, or when the Gateway cannot report its platform. If a Windows job fails with `spawn sh ENOENT`, run `max cron edit <job-id> --command <shell>` to store the Windows shell.
 
 | Flag                          | Effect                                             |
 | ----------------------------- | -------------------------------------------------- |
@@ -187,14 +187,14 @@ On `automations edit`, `--command-env` replaces all stored overrides; repeat eve
 
 Delivery sends stdout, or stderr if stdout is empty, or a labeled block if both are present. Output of only `NO_REPLY` posts nothing. Exit code `0` records `ok`; a non-zero exit, signal, or timeout records `error` and can trigger failure alerts.
 
-On Linux, children left in the command's process group are stopped after it exits (a service started with `setsid` keeps running). If the Gateway crashes mid-command, the run is recorded as interrupted and not replayed. Scheduled backups on Linux require the full Gateway install; see [Install the full Aurotrone Gateway on Linux](/platforms/linux#cli-and-ssh-alternative).
+On Linux, children left in the command's process group are stopped after it exits (a service started with `setsid` keeps running). If the Gateway crashes mid-command, the run is recorded as interrupted and not replayed. Scheduled backups on Linux require the full Gateway install; see [Install the full Max Gateway on Linux](/platforms/linux#cli-and-ssh-alternative).
 
 ### Script payloads
 
 Script payloads run headlessly in the code-mode executor, without an agent turn. They are on by default; `cron.triggers.enabled: false` disables script payloads, condition triggers, and stream schedules. Script jobs support only `main` and `isolated` session targets.
 
 ```bash
-aurotrone automations create "0 * * * *" \
+max automations create "0 * * * *" \
   --name "Hourly queue check" \
   --script ./automation/check-queue.js \
   --script-timeout-seconds 300 \

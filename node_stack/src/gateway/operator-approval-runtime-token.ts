@@ -2,7 +2,7 @@ import { createHmac, randomBytes } from "node:crypto";
 import { readExecApprovalsSocket } from "../infra/exec-approvals-socket.js";
 import { safeEqualSecret } from "../security/secret-equal.js";
 
-const APPROVAL_RUNTIME_TOKEN_CONTEXT = "aurotrone:gateway-approval-runtime-token:v1";
+const APPROVAL_RUNTIME_TOKEN_CONTEXT = "max:gateway-approval-runtime-token:v1";
 
 let fallbackApprovalRuntimeToken: string | null = null;
 

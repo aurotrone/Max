@@ -24,7 +24,7 @@ import {
 } from "../../sessions/session-controller.js";
 import { captureCurrentReplyMessageInjectionTarget } from "../../sessions/session-controller.message-injection.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { ReplyPayload } from "../types.js";
 import type { AgentTurnParams } from "./agent-runner-execution.types.js";
 import {
@@ -76,7 +76,7 @@ describe("queued turn steering", () => {
   it.each(["gateway", "collected"] as const)(
     "accepts successive Gateway steers into a %s followup after an older source completed",
     async (source) => {
-      const root = tempDirs.make("aurotrone-followup-steering-");
+      const root = tempDirs.make("max-followup-steering-");
       const target = {
         agentId: "main",
         sessionKey: "agent:main:queued-steering",
@@ -323,7 +323,7 @@ describe("queued turn steering", () => {
 
 describe("queued ingress acceptance", () => {
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+    vi.stubEnv("MAX_TEST_FAST", "0");
     vi.useFakeTimers();
   });
   afterEach(() => {
@@ -339,7 +339,7 @@ describe("queued ingress acceptance", () => {
   ] as const)(
     "bounds %s preparation failures while preserving exclusive ingress (multiple inputs: %s)",
     async (mode, multipleInputs) => {
-      await withAurotroneTestState({ label: "queued-ingress-retry" }, async (testState) => {
+      await withMaxTestState({ label: "queued-ingress-retry" }, async (testState) => {
         const preparation = multipleInputs
           ? vi
               .spyOn(sandboxRuntime, "readSandboxRuntimeStatusesForDelivery")
@@ -464,13 +464,13 @@ describe("queued ingress acceptance", () => {
   )(
     "persists $sourceKind custody before ingress completion and handles $failure without replay",
     async ({ sourceKind, failure }) => {
-      await withAurotroneTestState({ label: "queued-ingress-acceptance" }, async (testState) => {
+      await withMaxTestState({ label: "queued-ingress-acceptance" }, async (testState) => {
         setRuntimeConfigSnapshot({});
         const target = {
           agentId: "main",
           sessionKey: "agent:main:queued-ingress",
           sessionId: "queued-session",
-          storePath: path.join(testState.agentDir("main"), "aurotrone-agent.sqlite"),
+          storePath: path.join(testState.agentDir("main"), "max-agent.sqlite"),
         };
         const entry: SessionEntry = { sessionId: target.sessionId, updatedAt: 1 };
         await replaceSessionEntry(target, entry);

@@ -1,8 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { formatConfigPatchPath, isMergePatchObjectKeyAllowed } from "./patch-replace-paths.js";
 import type { ModelDefinitionConfig } from "./types.models.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export function projectRuntimeChangesOntoSource(
   sourceConfig: unknown,
@@ -68,12 +68,12 @@ export function projectRuntimeChangesOntoSource(
 }
 
 export function projectSetupConfigChanges(
-  current: AurotroneConfig,
-  base: AurotroneConfig,
-  candidate: AurotroneConfig,
-): AurotroneConfig {
+  current: MaxConfig,
+  base: MaxConfig,
+  candidate: MaxConfig,
+): MaxConfig {
   // SAFETY: All three inputs are typed configs; projection only copies their values at the same paths.
-  const next = projectRuntimeChangesOntoSource(current, base, candidate) as AurotroneConfig;
+  const next = projectRuntimeChangesOntoSource(current, base, candidate) as MaxConfig;
   for (const [id, provider] of Object.entries(next.models?.providers ?? {})) {
     const saved = current.models?.providers?.[id]?.models;
     const before = base.models?.providers?.[id]?.models;

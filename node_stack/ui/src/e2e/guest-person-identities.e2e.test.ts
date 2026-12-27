@@ -175,7 +175,7 @@ suite.define(() => {
           animations: "disabled",
           elements: [menu],
         });
-        const stage = process.env.AUROTRONE_GUEST_IDENTITY_PROOF_STAGE ?? "after";
+        const stage = process.env.MAX_GUEST_IDENTITY_PROOF_STAGE ?? "after";
         await writeFile(path.join(suite.artifactDir, stage + ".png"), frame.png);
         await writeFile(
           path.join(suite.artifactDir, stage + "-owners.png"),

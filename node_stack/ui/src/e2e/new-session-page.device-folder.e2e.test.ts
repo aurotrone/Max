@@ -1,4 +1,4 @@
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { expect as browser } from "playwright/test";
 import { expect, it } from "vitest";
@@ -18,7 +18,7 @@ const DEVICE_FOLDER_MODELS = ["worker", "remote"].map<ModelCatalogEntry>((id) =>
   provider: "example",
   available: true,
   agentRuntime: {
-    id: id === "worker" ? "aurotrone" : "remote",
+    id: id === "worker" ? "max" : "remote",
     source: "model",
     cloudPlacementSupported: true,
     cloudPlacementExecutionMode: "remote-exec",

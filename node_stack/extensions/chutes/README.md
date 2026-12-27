@@ -1,12 +1,12 @@
-# Aurotrone Chutes Provider
+# Max Chutes Provider
 
-Official Aurotrone provider plugin for Chutes.
+Official Max provider plugin for Chutes.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/chutes-provider
-aurotrone gateway restart
+max plugins install @max/chutes-provider
+max gateway restart
 ```
 
-See <https://docs.aurotrone.ai/providers/chutes> for setup and configuration.
+See <https://docs.max.ai/providers/chutes> for setup and configuration.

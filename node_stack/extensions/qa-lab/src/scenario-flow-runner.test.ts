@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { extractToolPayload as extractQaToolPayload } from "aurotrone/plugin-sdk/tool-payload";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { extractToolPayload as extractQaToolPayload } from "max/plugin-sdk/tool-payload";
 import { describe, expect, it } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { QaSuiteScenarioSkipError } from "./errors.js";
@@ -178,11 +178,11 @@ function createPlanningEvidenceFixture(
       failureMessage: "missing Codex harness progress_card signal",
     };
   }
-  if (scenario.execution.runtime === "aurotrone" && artifactFile) {
+  if (scenario.execution.runtime === "max" && artifactFile) {
     return {
       scenario,
       outboundText: `Built ${artifactFile}`,
-      failureMessage: "missing Aurotrone progress_card signal",
+      failureMessage: "missing Max progress_card signal",
     };
   }
   throw new Error(`unsupported planning evidence metadata: ${scenario.id}`);
@@ -408,7 +408,7 @@ function runGoalFlow(order: GoalFlowOrder) {
           receipt.kind === "nested"
             ? {
                 role: "custom",
-                customType: "aurotrone.nested-tool.v1",
+                customType: "max.nested-tool.v1",
                 display: true,
                 excludeFromContext: true,
                 content: "",
@@ -432,14 +432,14 @@ function runGoalFlow(order: GoalFlowOrder) {
                 toolName: "update_goal",
                 isError: false,
                 timestamp,
-                __aurotrone: { runId },
+                __max: { runId },
                 ...goalResult,
               };
         const terminal = (id: string, text: string) => ({
           message: {
             role: "assistant",
             stopReason: "stop",
-            __aurotrone: {
+            __max: {
               runId: id,
               ...(receipt.kind !== "nested"
                 ? { mirrorOrigin: "codex-app-server", runTerminal: true }
@@ -453,7 +453,7 @@ function runGoalFlow(order: GoalFlowOrder) {
           message: {
             role: "user",
             content: "continue",
-            __aurotrone: { transport: { messageId: inbound.id } },
+            __max: { transport: { messageId: inbound.id } },
           },
         };
         const read = {

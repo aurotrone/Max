@@ -45,14 +45,14 @@ export function writePluginInspectFixture(
   mkdirSync(binDir, { recursive: true });
   const inspectionPath = join(binDir, "plugin-inspections.json");
   writeFileSync(inspectionPath, JSON.stringify(inspections));
-  const fixtureScript = join(binDir, "aurotrone");
+  const fixtureScript = join(binDir, "max");
   writeFileSync(
     fixtureScript,
     `#!/usr/bin/env node
 import fs from "node:fs";
 const args = process.argv.slice(2);
-if (process.env.AUROTRONE_TEST_AUROTRONE_ARGV_LOG) {
-  fs.appendFileSync(process.env.AUROTRONE_TEST_AUROTRONE_ARGV_LOG, args.join(" ") + "\\n");
+if (process.env.MAX_TEST_MAX_ARGV_LOG) {
+  fs.appendFileSync(process.env.MAX_TEST_MAX_ARGV_LOG, args.join(" ") + "\\n");
 }
 if (args.join(" ") === "plugins install --help") {
   console.log("  --accept-capabilities  Accept capabilities");
@@ -73,7 +73,7 @@ if (args.join(" ") === "plugins install --help") {
 import { syncBuiltinESMExports } from "node:module";
 const execFileSync = childProcess.execFileSync;
 childProcess.execFileSync = (file, args, options) => {
-  if (file === "aurotrone") {
+  if (file === "max") {
     return execFileSync(process.execPath, [${JSON.stringify(fixtureScript)}, ...args], options);
   }
   return execFileSync(file, args, options);

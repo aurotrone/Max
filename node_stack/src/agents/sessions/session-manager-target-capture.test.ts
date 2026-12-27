@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdir, symlink } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";
 import {
@@ -12,8 +12,8 @@ import {
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import { runWithSessionTranscriptReadFence } from "../../config/sessions/session-transcript-read-fence.js";
 import { withSessionTranscriptWriteAssertion as withAuthority } from "../../config/sessions/transcript-write-context.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { isRecordedModelFallbackStop } from "../model-fallback-stop.js";
 import { sessionScope, withSessionState } from "./session-manager-fixtures.test-support.js";
 import * as metadataRuntime from "./session-manager-metadata-runtime.js";
@@ -89,11 +89,11 @@ it.each(["binding", "authority"] as const)(
 it.each(["persistent", "incognito"] as const)(
   "recovers the %s non-message receipt only from a view containing the append",
   (storage) =>
-    withAurotroneTestState({ label: "append-recovery" }, async (state) => {
+    withMaxTestState({ label: "append-recovery" }, async (state) => {
       const memory = storage === "incognito";
       const target = sessionScope(
         memory
-          ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" })
+          ? resolveIncognitoMaxAgentSqlitePath({ agentId: "main" })
           : state.path("sessions.json"),
         memory ? "dashboard:incognito-append-recovery" : "append-recovery",
       );
@@ -169,7 +169,7 @@ it.each([
 ] as const)(
   "$entry captures $storePath before reads and callbacks can change cwd",
   ({ entry, storePath, linked }) =>
-    withAurotroneTestState({ label: "manager-target-capture" }, async (state) => {
+    withMaxTestState({ label: "manager-target-capture" }, async (state) => {
       const previousCwd = process.cwd();
       const firstDir = state.path("first");
       const secondDir = state.path("second");
@@ -213,7 +213,7 @@ it.each([
         const id = await manager.appendThinkingLevelChange("high");
         expect.soft(manager.getSessionTarget()).toMatchObject({
           ...first,
-          env: { AUROTRONE_STATE_DIR: state.stateDir },
+          env: { MAX_STATE_DIR: state.stateDir },
         });
         expect
           .soft(await loadTranscriptEvents(first))

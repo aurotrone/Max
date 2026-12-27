@@ -32,7 +32,7 @@ it.each(["disjoint", "overlapping", "unknown", "retargeted"] as const)(
         await fs.mkdir(path.join(directory, "dist"), { recursive: true });
         await fs.writeFile(
           path.join(directory, "package.json"),
-          JSON.stringify({ name: "aurotrone" }),
+          JSON.stringify({ name: "max" }),
         );
         await fs.writeFile(path.join(directory, "dist", "entry.js"), "export {};\n");
       }
@@ -44,9 +44,9 @@ it.each(["disjoint", "overlapping", "unknown", "retargeted"] as const)(
       });
       mocks.service.mockReturnValue(service);
       vi.spyOn(gatewayBindings, "discoverManagedGatewayBindings").mockResolvedValue([
-        { env: { AUROTRONE_SYSTEMD_UNIT: "unloaded-user" } },
+        { env: { MAX_SYSTEMD_UNIT: "unloaded-user" } },
         {
-          env: { AUROTRONE_SYSTEMD_UNIT: "loaded-system" },
+          env: { MAX_SYSTEMD_UNIT: "loaded-system" },
           systemdReadTarget: {
             scope: "system",
             unitName: "loaded-system",
@@ -61,7 +61,7 @@ it.each(["disjoint", "overlapping", "unknown", "retargeted"] as const)(
         readLocation.mockRejectedValue(new Error("loaded command unavailable"));
       } else {
         readLocation.mockImplementation(async (env) =>
-          env.AUROTRONE_SYSTEMD_UNIT === "unloaded-user"
+          env.MAX_SYSTEMD_UNIT === "unloaded-user"
             ? { kind: "not-loaded" }
             : {
                 kind: "command",
@@ -111,7 +111,7 @@ it.each(["overlapping", "unknown", "incomplete inventory", "recovered disjoint"]
       const invoking = path.join(home, "invoking");
       for (const directory of [root, invoking]) {
         await fs.mkdir(path.join(directory, "dist"), { recursive: true });
-        await fs.writeFile(path.join(directory, "package.json"), '{"name":"aurotrone"}');
+        await fs.writeFile(path.join(directory, "package.json"), '{"name":"max"}');
         await fs.writeFile(path.join(directory, "dist", "entry.js"), "export {};");
       }
       const command = (directory: string) => ({
@@ -123,12 +123,12 @@ it.each(["overlapping", "unknown", "incomplete inventory", "recovered disjoint"]
         unitName: "sibling",
         unitPath: "/fixture/sibling",
       };
-      const sibling = { env: { AUROTRONE_SYSTEMD_UNIT: "sibling" }, systemdReadTarget: target };
+      const sibling = { env: { MAX_SYSTEMD_UNIT: "sibling" }, systemdReadTarget: target };
       const denied = Object.assign(new Error("protected sibling environment"), { code: "EACCES" });
       const service = createMockGatewayService({
         readCommand: vi.fn(async (serviceEnv) => {
           if (
-            serviceEnv?.AUROTRONE_SYSTEMD_UNIT === "sibling" &&
+            serviceEnv?.MAX_SYSTEMD_UNIT === "sibling" &&
             scenario !== "recovered disjoint"
           ) {
             throw denied;

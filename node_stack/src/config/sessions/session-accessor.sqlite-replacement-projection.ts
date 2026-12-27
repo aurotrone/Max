@@ -1,14 +1,14 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { isMainThread } from "node:worker_threads";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import {
-  readAurotroneAgentDatabaseIdentity,
-  type AurotroneAgentDatabaseIdentity,
-} from "../../state/aurotrone-agent-db-identity.js";
-import { deferAurotroneAgentPostCommitPublication } from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { supportsAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
+  readMaxAgentDatabaseIdentity,
+  type MaxAgentDatabaseIdentity,
+} from "../../state/max-agent-db-identity.js";
+import { deferMaxAgentPostCommitPublication } from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { supportsMaxAgentDatabaseExecution } from "../../state/max-agent-execution.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
@@ -20,7 +20,7 @@ import type {
 import type { SessionCreationSnapshot } from "./session-accessor.sqlite-creation-read.js";
 import {
   captureNativeSessionWorkerDeletion,
-  runSqliteSessionDeletionTransaction as runAurotroneAgentWriteTransaction,
+  runSqliteSessionDeletionTransaction as runMaxAgentWriteTransaction,
 } from "./session-accessor.sqlite-deletion.js";
 import { prepareSessionIdentityPublication } from "./session-accessor.sqlite-identity.js";
 import { finalizeSessionEntryMaintenancePlansAfterWriterReleaseBestEffort } from "./session-accessor.sqlite-maintenance.js";
@@ -253,9 +253,9 @@ async function applySqliteSessionEntryReplacementProjection<T, TReplacement>(
       return (await params.update([])).result;
     }
     const env = cloneEnvWithPlatformSemantics(
-      params.env ?? { AUROTRONE_STATE_DIR: path.resolve(captured.path, "../../../..") },
+      params.env ?? { MAX_STATE_DIR: path.resolve(captured.path, "../../../..") },
     );
-    env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+    env.MAX_STATE_DIR = resolveStateDir(env);
     const memoryParams = { ...params, env };
     if (
       captured.binding?.agentId === captured.agentId &&
@@ -289,7 +289,7 @@ async function applySqliteSessionEntryReplacementProjection<T, TReplacement>(
     }
   }
   const env = cloneEnvWithPlatformSemantics(params.env ?? process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   target.env = env;
   const admission =
     !creation && isMainThread ? resolveSqliteWriteAdmissionScope(target) : undefined;
@@ -297,7 +297,7 @@ async function applySqliteSessionEntryReplacementProjection<T, TReplacement>(
     creation?.scope ??
     admission ??
     (isMainThread ? await prepareSqliteScope(target) : resolveSqliteScope(target));
-  scope.path ??= resolveAurotroneAgentSqlitePath(toDatabaseOptions(scope));
+  scope.path ??= resolveMaxAgentSqlitePath(toDatabaseOptions(scope));
   const preparedWrite = await runPreparedSqliteSessionWrite(
     scope,
     async (preparedScope) => {
@@ -314,16 +314,16 @@ async function applySqliteSessionEntryReplacementProjection<T, TReplacement>(
       const resolved = { ...preparedScope, env };
       const databaseOptions = {
         ...toDatabaseOptions(resolved),
-        path: resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolved)),
+        path: resolveMaxAgentSqlitePath(toDatabaseOptions(resolved)),
       };
       const useWorker =
         creation !== undefined ||
         params.memberSourceRoleImport !== undefined ||
-        (isMainThread && supportsAurotroneAgentDatabaseExecution(databaseOptions));
+        (isMainThread && supportsMaxAgentDatabaseExecution(databaseOptions));
       const readNative = () =>
         withSqliteSessionDatabase(databaseOptions, (database) => ({
           ...readSessionEntryReplacementState(database, params),
-          databaseIdentity: readAurotroneAgentDatabaseIdentity(database).identity,
+          databaseIdentity: readMaxAgentDatabaseIdentity(database).identity,
         }));
       const absentCreation =
         creation &&
@@ -331,7 +331,7 @@ async function applySqliteSessionEntryReplacementProjection<T, TReplacement>(
         creation.creationSnapshot.targetEntry === undefined &&
         creation.creationSnapshot.legacyKeys.length === 0;
       const snapshot: SessionEntryReplacementState & {
-        databaseIdentity?: AurotroneAgentDatabaseIdentity;
+        databaseIdentity?: MaxAgentDatabaseIdentity;
       } = absentCreation
         ? {
             entries: [],
@@ -514,10 +514,10 @@ async function applySqliteSessionEntryReplacementProjection<T, TReplacement>(
                     owned,
                     resolved.env,
                     (source) => {
-                      const committed = runAurotroneAgentWriteTransaction(
+                      const committed = runMaxAgentWriteTransaction(
                         (database) => {
                           if (params.onLifecycleCommitted || params.onCommittedEntries) {
-                            deferAurotroneAgentPostCommitPublication(database, () => {
+                            deferMaxAgentPostCommitPublication(database, () => {
                               params.onCommittedEntries?.(
                                 result.current,
                                 result.patchDiffBaselines,

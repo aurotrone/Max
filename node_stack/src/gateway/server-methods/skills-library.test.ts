@@ -25,7 +25,7 @@ import * as libraryBundle from "../../skills/library/bundle.js";
 import { seedSkillLibrarySelection } from "../../skills/library/selection.js";
 import { mutateSkillLibrary, saveSkillLibrary } from "../../skills/library/service.js";
 import type { SkillLibraryAuthority } from "../../skills/library/store.js";
-import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
+import * as stateReads from "../../state/max-state-db-readonly.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
@@ -66,7 +66,7 @@ const image = {
 function retainedFilesHarness() {
   const root = temps.make();
   currentStateDir = root;
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
   const alice = ensureProfileForEmail("alice@example.test");
   const bob = ensureProfileForEmail("bob@example.test");
   const cfg = { gateway: { uploads: { enabled: true } } };
@@ -470,7 +470,7 @@ describe("session skill library projection and activation", () => {
   it("exposes exact private pins only while session access remains current", async () => {
     const root = temps.make();
     currentStateDir = root;
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    vi.stubEnv("MAX_STATE_DIR", root);
     const alice = ensureProfileForEmail("alice@example.test");
     const bob = ensureProfileForEmail("bob@example.test");
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -524,8 +524,8 @@ describe("session skill library projection and activation", () => {
       } as unknown as GatewayRequestHandlerOptions);
       return respond.mock.calls[0]!;
     };
-    const executeRead = stateReads.executeExistingAurotroneStateRead;
-    using reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+    const executeRead = stateReads.executeExistingMaxStateRead;
+    using reads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
     const listed = await call("skills.library.list", { sessionKey: key, scope: "team" });
     expect(listed[0]).toBe(true);
     const projection = listed[1] as SkillsLibraryListResult;

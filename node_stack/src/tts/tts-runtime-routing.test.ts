@@ -23,7 +23,7 @@ import {
   textToSpeech,
   textToSpeechCore,
   transcodeAudioBufferMock,
-  type AurotroneConfig,
+  type MaxConfig,
   type SpeechListVoicesRequest,
   type TtsConfig,
 } from "./tts-runtime.test-support.js";
@@ -31,7 +31,7 @@ import * as ttsSettings from "./tts-settings.js";
 
 const { resolveExplicitTtsOverridesAsync } = await import("./tts-request.js");
 
-const mockConfig = (providerConfig: Record<string, unknown>): AurotroneConfig => ({
+const mockConfig = (providerConfig: Record<string, unknown>): MaxConfig => ({
   tts: { enabled: true, provider: "mock", providers: { mock: providerConfig } },
 });
 const expectVoiceMemo = (mediaExtension: string) =>
@@ -56,7 +56,7 @@ describe("TTS runtime native voice-note routing", () => {
     try {
       const result = await textToSpeech({
         text: "```ts\nconst answer = 42;\n```",
-        cfg: createTtsConfig("aurotrone-speech-core-code-convert-test"),
+        cfg: createTtsConfig("max-speech-core-code-convert-test"),
       });
 
       expect(result.success).toBe(true);
@@ -71,7 +71,7 @@ describe("TTS runtime native voice-note routing", () => {
   });
 
   it("speaks the start of a Talk reply over maxTextLength and still rejects it for plain TTS", async () => {
-    const cfg = createTtsConfig("aurotrone-speech-core-talk-length-test", { maxTextLength: 20 });
+    const cfg = createTtsConfig("max-speech-core-talk-length-test", { maxTextLength: 20 });
     const text = "**Long** reply that keeps going well past the limit.";
     synthesizeMock.mockClear();
 
@@ -91,7 +91,7 @@ describe("TTS runtime native voice-note routing", () => {
     const result = await textToSpeechCore(
       {
         text: "Store this synthesized reply.",
-        cfg: createTtsConfig("aurotrone-speech-core-persistence-failure-test"),
+        cfg: createTtsConfig("max-speech-core-persistence-failure-test"),
       },
       async () => {
         throw new Error("Media exceeds configured limit");
@@ -168,7 +168,7 @@ describe("TTS runtime native voice-note routing", () => {
     const pending = textToSpeechCore(
       {
         text: "Read this aloud.",
-        cfg: createTtsConfig("aurotrone-speech-conversion-cleanup"),
+        cfg: createTtsConfig("max-speech-conversion-cleanup"),
         channel: "voice-memo-chat",
         signal: controller.signal,
       },
@@ -626,7 +626,7 @@ describe("TTS runtime native voice-note routing", () => {
   });
 
   it("prepares fallback preferences once and reads their current provider after preparation", async () => {
-    const dir = mkdtempSync(path.join(realpathSync(os.tmpdir()), "aurotrone-explicit-overrides-"));
+    const dir = mkdtempSync(path.join(realpathSync(os.tmpdir()), "max-explicit-overrides-"));
     const prefsPath = path.join(dir, "tts.json");
     const cfg = { tts: { provider: "previous", prefsPath } };
     installSpeechProviders([

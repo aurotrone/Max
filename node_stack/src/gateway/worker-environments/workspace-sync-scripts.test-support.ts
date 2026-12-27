@@ -40,7 +40,7 @@ export async function createScriptWorkspace(root: string) {
   const workspace = path.join(root, "workspace");
   await Promise.all([fs.mkdir(home), fs.mkdir(workspace)]);
   const env = { ...process.env, HOME: home };
-  const manifestRoot = path.join(home, ".aurotrone-worker", "manifests");
+  const manifestRoot = path.join(home, ".max-worker", "manifests");
   const readManifest = async (ref: string): Promise<WorkerWorkspaceManifest> =>
     JSON.parse(await fs.readFile(path.join(manifestRoot, ref.slice(7) + ".json"), "utf8"));
   return {
@@ -61,9 +61,9 @@ export async function initializeScriptGitWorkspace(workspace: string, stagedPath
     ["add", stagedPath],
     [
       "-c",
-      "user.name=Aurotrone Test",
+      "user.name=Max Test",
       "-c",
-      "user.email=test@aurotrone.invalid",
+      "user.email=test@max.invalid",
       "commit",
       "--quiet",
       "-m",

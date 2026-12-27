@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { stripAnsi } from "../../../packages/terminal-core/src/ansi.js";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
 import {
@@ -22,7 +22,7 @@ import {
 import { collectChangedConfigPaths } from "../../config/include-write-boundary.js";
 import type { ConfigWriteOptions } from "../../config/io.js";
 import { ConfigMutationConflictError } from "../../config/mutation-conflict.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
 import { readPackageVersion } from "../../infra/package-json.js";
 import { comparePackageUpdateVersions } from "../../infra/package-update-utils.js";
@@ -95,7 +95,7 @@ export async function updatePluginsAfterCoreUpdate(params: {
   assertCurrent?: () => void;
   channel: UpdateChannel;
   configSnapshot: Awaited<ReturnType<typeof readConfigFileSnapshot>>;
-  configBaseline?: AurotroneConfig;
+  configBaseline?: MaxConfig;
   configWriteOptions: ConfigWriteOptions;
   configChanged?: boolean;
   restoredAuthoredChannels?: unknown;
@@ -171,14 +171,14 @@ export async function updatePluginsAfterCoreUpdate(params: {
         ? {
             reason: "plugin-config-conflict",
             message:
-              "Plugin finalization deferred because config changed. Run `aurotrone plugins doctor` or `aurotrone doctor --fix` to finish plugin repair.",
-            guidance: ["aurotrone plugins doctor", "aurotrone doctor --fix"],
+              "Plugin finalization deferred because config changed. Run `max plugins doctor` or `max doctor --fix` to finish plugin repair.",
+            guidance: ["max plugins doctor", "max doctor --fix"],
           }
         : createOwedPluginStepWarning("plugin-convergence", error);
       if (!params.json) {
         const notice = configConflict
           ? warning.message
-          : `Plugin convergence did not complete: ${warning.message}. Plugins stay on their previous versions; the next \`aurotrone update\` or \`aurotrone update repair\` retries it.`;
+          : `Plugin convergence did not complete: ${warning.message}. Plugins stay on their previous versions; the next \`max update\` or \`max update repair\` retries it.`;
         (params.runtime ?? defaultRuntime).log(theme.warn(notice));
       }
       return createPostCorePluginUpdateResult({ status: "warning", warnings: [warning] });
@@ -458,7 +458,7 @@ async function updatePluginsAfterCoreUpdateWithLease(
       reason: unavailable ? "plugin-target-unavailable" : "retained-plugin-pin",
       message,
       guidance: unavailable
-        ? [formatCliCommand(`aurotrone plugins update ${outcome.pluginId}`)]
+        ? [formatCliCommand(`max plugins update ${outcome.pluginId}`)]
         : ["Keep the pin if intentional; replacing it is an explicit operator choice."],
     });
     if (unavailable) {
@@ -490,7 +490,7 @@ async function updatePluginsAfterCoreUpdateWithLease(
     if (params.restoredAuthoredChannels !== undefined) {
       nextConfig = {
         ...nextConfig,
-        channels: structuredClone(params.restoredAuthoredChannels) as AurotroneConfig["channels"],
+        channels: structuredClone(params.restoredAuthoredChannels) as MaxConfig["channels"],
       };
     }
     setDeferredPluginMigrationConfigFacts(

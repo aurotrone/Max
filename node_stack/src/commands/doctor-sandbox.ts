@@ -23,10 +23,10 @@ import {
 } from "../agents/sandbox/docker.js";
 import type { SandboxConfig } from "../agents/sandbox/types.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding, HealthRepairEffect } from "../flows/health-checks.js";
 import { hasErrnoCode } from "../infra/errno.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { archiveRetiredStateFiles } from "../infra/state-migrations.retired-archive.js";
 import { createRetiredStateInspectionError } from "../infra/state-migrations.retired-files.js";
 import { runCommandWithTimeout, runExec } from "../process/exec.js";
@@ -42,7 +42,7 @@ import type { DoctorPrompter } from "./doctor-prompter.js";
 const SANDBOX_REGISTRY_FILES_CHECK_ID = "core/doctor/sandbox/registry-files";
 
 function resolveSandboxScript(scriptRel: string) {
-  const root = resolveAurotronePackageRootSync({ argv1: process.argv[1] });
+  const root = resolveMaxPackageRootSync({ argv1: process.argv[1] });
   if (!root) {
     return null;
   }
@@ -54,7 +54,7 @@ async function runSandboxScript(scriptRel: string, runtime: RuntimeEnv): Promise
   const script = resolveSandboxScript(scriptRel);
   if (!script) {
     note(
-      `Unable to locate ${scriptRel} in this Aurotrone installation. Run it from a trusted source checkout.`,
+      `Unable to locate ${scriptRel} in this Max installation. Run it from a trusted source checkout.`,
       "Sandbox",
     );
     return false;
@@ -125,7 +125,7 @@ type CodexHealthSelection = ReturnType<
 
 async function probeCodexBwrapNamespaces(
   api: Extract<CodexHealthSelection, { status: "available" }>["api"],
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: SandboxHealthOptions,
   local?: { localAgentIds: string[]; sessionAgentIds: string[] },
 ): Promise<CodexBwrapNamespaceProbe> {
@@ -186,7 +186,7 @@ type EnabledSandboxBackend = {
   agentId?: string;
 };
 
-function resolveEnabledSandboxBackends(cfg: AurotroneConfig) {
+function resolveEnabledSandboxBackends(cfg: MaxConfig) {
   const roleRequired = Object.values(cfg.gateway?.roles?.definitions ?? {}).some(
     (role) => role.sandbox === "required",
   );
@@ -246,7 +246,7 @@ function resolveDistinctImageTargets(group: readonly EnabledSandboxBackend[]) {
 }
 
 export async function noteCodexBwrapNamespaceWarnings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: SandboxHealthOptions = {},
   prompter?: Pick<DoctorPrompter, "repairMode" | "confirmRuntimeRepair">,
 ): Promise<void> {
@@ -326,7 +326,7 @@ export async function noteCodexBwrapNamespaceWarnings(
           : [
               "Ask the host administrator to check Bubblewrap's user and network namespace permissions for the Gateway service user.",
             ]),
-        `Rerun ${formatCliCommand("aurotrone doctor")} as the Gateway service user, then retry the tool.`,
+        `Rerun ${formatCliCommand("max doctor")} as the Gateway service user, then retry the tool.`,
       ].join("\n"),
       "Sandbox",
     );
@@ -353,7 +353,7 @@ function noteUnverifiedCodexSandbox(probe: { reason: string; command?: string })
       "Doctor could not verify the Codex bwrap network sandbox.",
       ...(probe.command ? [`Check command: ${probe.command}`] : []),
       `Check result: ${probe.reason}`,
-      `Resolve the check result above, then rerun ${formatCliCommand("aurotrone doctor")} to check Codex's host namespace policy.`,
+      `Resolve the check result above, then rerun ${formatCliCommand("max doctor")} to check Codex's host namespace policy.`,
     ].join("\n"),
     "Sandbox",
   );
@@ -383,8 +383,8 @@ function noteContainerNamespaceFailure(
     `Check command: ${probe.command}`,
     `Check result: ${probe.reason}`,
     "",
-    "Fix the host namespace policy for the Aurotrone service user, then restart the gateway.",
-    "Prefer an AppArmor profile that grants the required namespaces to the Aurotrone service process.",
+    "Fix the host namespace policy for the Max service user, then restart the gateway.",
+    "Prefer an AppArmor profile that grants the required namespaces to the Max service process.",
     "`kernel.apparmor_restrict_unprivileged_userns=0` is a host-wide fallback with security tradeoffs; use it only when that host posture is acceptable.",
     "Do not add broad Docker container privileges just to satisfy nested bwrap; that weakens the outer sandbox.",
   ];
@@ -427,7 +427,7 @@ async function handleMissingSandboxImage(
 
   const buildHint =
     params.buildScript === "scripts/sandbox-image-build.sh"
-      ? `Run ${formatCliCommand("aurotrone doctor --fix")} to build it with ${params.buildScript}.`
+      ? `Run ${formatCliCommand("max doctor --fix")} to build it with ${params.buildScript}.`
       : params.buildScript
         ? `Build it with ${params.buildScript}.`
         : "Build or pull it first.";
@@ -484,7 +484,7 @@ function resolveSandboxImageTargets(enabled: EnabledSandboxBackend) {
 }
 
 export async function checkSandboxImageRepairPending(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<DoctorMaintenancePending> {
   for (const group of groupByContainerEngine(resolveEnabledSandboxBackends(cfg).enabled)) {
     const engine = group[0]!.containerEngine!;
@@ -503,7 +503,7 @@ export async function checkSandboxImageRepairPending(
 }
 
 export async function maybeRepairSandboxImages(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   runtime: RuntimeEnv,
   prompter: DoctorPrompter,
 ): Promise<string[]> {
@@ -553,7 +553,7 @@ async function repairContainerEngineImages(
         ? "- Stop requiring a sandbox: set gateway.roles.definitions.<role>.sandbox to inherit"
         : agentId
           ? `- Disable sandbox mode: set sandbox.mode to off for agent "${agentId}"`
-          : "- Disable sandbox mode: aurotrone config set agents.defaults.sandbox.mode off",
+          : "- Disable sandbox mode: max config set agents.defaults.sandbox.mode off",
     ];
     note(lines.join("\n"), "Sandbox");
     return [lines.join("\n")];
@@ -587,7 +587,7 @@ function formatLegacyRegistryInspectionLine(file: LegacySandboxRegistryInspectio
 }
 
 function legacySandboxRegistryUpgradeHint(): string {
-  return `Run ${formatCliCommand("aurotrone doctor --fix")} to archive retired registry files. Sandbox containers are recreated on demand; consult the archive for old container names before removing unused containers.`;
+  return `Run ${formatCliCommand("max doctor --fix")} to archive retired registry files. Sandbox containers are recreated on demand; consult the archive for old container names before removing unused containers.`;
 }
 
 export async function detectLegacySandboxRegistryFileIssues(): Promise<
@@ -700,7 +700,7 @@ export async function maybeRepairSandboxRegistryFiles(
   );
 }
 
-export function noteSandboxScopeWarnings(cfg: AurotroneConfig) {
+export function noteSandboxScopeWarnings(cfg: MaxConfig) {
   const globalSandbox = cfg.agents?.defaults?.sandbox;
   const warnings: string[] = [];
 

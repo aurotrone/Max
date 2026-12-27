@@ -1,18 +1,18 @@
-import { installChannelDmPolicyContractSuite } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { installChannelDmPolicyContractSuite } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createQueuedWizardPrompter,
   createSetupWizardAdapter,
   createTestWizardPrompter,
   runSetupWizardConfigure,
   runSetupWizardPrepare,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { WizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import type { WizardPrompter } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSlackSetupWizardBase, slackSetupContract } from "./setup-core.js";
 import { buildSlackSetupLines } from "./setup-shared.js";
 
-function slackConfig(slack: NonNullable<AurotroneConfig["channels"]>["slack"]): AurotroneConfig {
+function slackConfig(slack: NonNullable<MaxConfig["channels"]>["slack"]): MaxConfig {
   return { channels: { slack } };
 }
 
@@ -111,12 +111,12 @@ describe("slackSetupWizard.prepare", () => {
     const manifest = requireFirstStringArg(plain, "Slack manifest plain text");
     expect(JSON.parse(manifest)).toEqual({
       display_information: {
-        name: "Aurotrone",
-        description: "Aurotrone app for Aurotrone",
+        name: "Max",
+        description: "Max app for Max",
       },
       features: {
         bot_user: {
-          display_name: "Aurotrone",
+          display_name: "Max",
           always_online: true,
         },
         app_home: {
@@ -125,13 +125,13 @@ describe("slackSetupWizard.prepare", () => {
           messages_tab_read_only_enabled: false,
         },
         agent_view: {
-          agent_description: "Aurotrone connects Slack Agent View conversations to Aurotrone agents.",
+          agent_description: "Max connects Slack Agent View conversations to Max agents.",
           suggested_prompts: expect.any(Array),
         },
         slash_commands: [
           {
-            command: "/aurotrone",
-            description: "Send a message to Aurotrone",
+            command: "/max",
+            description: "Send a message to Max",
             should_escape: false,
           },
         ],
@@ -202,7 +202,7 @@ describe("slackSetupWizard.prepare", () => {
 
     const result = await runSetupWizardConfigure({
       configure,
-      cfg: {} as AurotroneConfig,
+      cfg: {} as MaxConfig,
       prompter: queued.prompter,
       options: { secretInputMode: "plaintext" as const },
     });
@@ -342,7 +342,7 @@ describe("slackSetupWizard.prepare", () => {
   });
 
   it.each([
-    { name: "new setup", cfg: {} as AurotroneConfig },
+    { name: "new setup", cfg: {} as MaxConfig },
     {
       name: "switch from user identity",
       cfg: slackConfig({ postAs: "user" }),
@@ -477,7 +477,7 @@ describe("slackSetupWizard.status", () => {
   ])("treats a complete user-identity $name account as configured", async ({ slack }) => {
     expect(
       await slackSetupWizard.status.resolveConfigured({
-        cfg: { channels: { slack } } as AurotroneConfig,
+        cfg: { channels: { slack } } as MaxConfig,
       }),
     ).toBe(true);
   });

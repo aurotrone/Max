@@ -3,12 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { refreshStartupPluginQuarantine } from "../commands/doctor-config-preflight-plugin-verification.js";
-import { maybeRepairPluginAurotroneHostLinks } from "../commands/doctor-plugin-host-links.js";
-import { repairInstalledAurotroneHostLinks } from "./plugin-peer-link.js";
+import { maybeRepairPluginMaxHostLinks } from "../commands/doctor-plugin-host-links.js";
+import { repairInstalledMaxHostLinks } from "./plugin-peer-link.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 import { seedInstalledPluginIndex } from "./test-helpers/installed-plugin-index.js";
 
-const makeTempDir = usePluginTempDir(afterEach, "aurotrone-plugin-peer-link-git", () => {
+const makeTempDir = usePluginTempDir(afterEach, "max-plugin-peer-link-git", () => {
   vi.unstubAllGlobals();
 });
 
@@ -31,14 +31,14 @@ const layouts = [
 function gitPeerFixture(layout: (typeof layouts)[number] = "owned") {
   const home = fs.realpathSync(makeTempDir());
   const namedProfile = layout === "shared prefix named profile";
-  const stateDir = path.join(home, namedProfile ? ".aurotrone-work" : ".aurotrone");
-  const prefix = path.join(home, ".aurotrone", "git-install");
+  const stateDir = path.join(home, namedProfile ? ".max-work" : ".max");
+  const prefix = path.join(home, ".max", "git-install");
   const packagePath =
-    layout === "legacy release slot" ? path.join("lib", "node_modules", "aurotrone") : "aurotrone";
+    layout === "legacy release slot" ? path.join("lib", "node_modules", "max") : "max";
   const hostA = path.join(prefix, "releases", "host-a", packagePath);
   const hostB = path.join(prefix, "releases", "host-b", packagePath);
   for (const host of [hostA, hostB]) {
-    writePackage(host, { name: "aurotrone" });
+    writePackage(host, { name: "max" });
   }
   const slot = path.join(prefix, packagePath);
   fs.mkdirSync(path.dirname(slot), { recursive: true });
@@ -48,25 +48,25 @@ function gitPeerFixture(layout: (typeof layouts)[number] = "owned") {
   const spec = `git:${gitUrl}@${gitCommit}`;
   const digest = createHash("sha256").update(spec).digest("hex").slice(0, 16);
   const packageDir = path.join(stateDir, "git", `git-${digest}`, "repo");
-  writePackage(packageDir, { name: "peer-plugin", peerDependencies: { aurotrone: "*" } });
+  writePackage(packageDir, { name: "peer-plugin", peerDependencies: { max: "*" } });
   fs.mkdirSync(path.join(packageDir, ".git"));
   fs.writeFileSync(path.join(packageDir, ".git", "HEAD"), `${gitCommit}\n`);
-  const link = path.join(packageDir, "node_modules", "aurotrone");
+  const link = path.join(packageDir, "node_modules", "max");
   let previous = hostA;
   if (layout === "other host link") {
-    const otherPrefix = path.join(home, ".aurotrone-other", "git-install");
-    previous = path.join(otherPrefix, "releases", "host-a", "aurotrone");
-    writePackage(previous, { name: "aurotrone" });
-    fs.symlinkSync(previous, path.join(otherPrefix, "aurotrone"), "junction");
+    const otherPrefix = path.join(home, ".max-other", "git-install");
+    previous = path.join(otherPrefix, "releases", "host-a", "max");
+    writePackage(previous, { name: "max" });
+    fs.symlinkSync(previous, path.join(otherPrefix, "max"), "junction");
   }
   if (layout === "local package copy") {
-    writePackage(link, { name: "aurotrone", version: "1.0.0" });
+    writePackage(link, { name: "max", version: "1.0.0" });
   } else {
     fs.mkdirSync(path.dirname(link));
     fs.symlinkSync(previous, link, "junction");
   }
 
-  vi.stubGlobal("__aurotroneStandaloneRootUrl", new URL(`file://${hostB}/`).href);
+  vi.stubGlobal("__maxStandaloneRootUrl", new URL(`file://${hostB}/`).href);
   const options = {
     extensionsDir: path.join(stateDir, "extensions"),
     managedNpmRoots: [],
@@ -84,12 +84,12 @@ function gitPeerFixture(layout: (typeof layouts)[number] = "owned") {
     stateDir,
     env: {
       HOME: home,
-      ...(namedProfile ? { AUROTRONE_PROFILE: "work" } : {}),
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+      ...(namedProfile ? { MAX_PROFILE: "work" } : {}),
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
     },
     logger: {},
-  } satisfies Parameters<typeof repairInstalledAurotroneHostLinks>[0];
+  } satisfies Parameters<typeof repairInstalledMaxHostLinks>[0];
   return { options, link, hostB, previous };
 }
 
@@ -100,13 +100,13 @@ describe("registered Git plugin host links", () => {
       layout === "owned" ||
       layout === "shared prefix named profile" ||
       layout === "legacy release slot";
-    const result = await repairInstalledAurotroneHostLinks({
+    const result = await repairInstalledMaxHostLinks({
       ...options,
       beforePersistentEffect:
         layout === "replaced during preparation"
           ? () => {
               fs.unlinkSync(link);
-              writePackage(link, { name: "aurotrone", version: "1.0.0" });
+              writePackage(link, { name: "max", version: "1.0.0" });
             }
           : undefined,
     });
@@ -126,35 +126,35 @@ describe("registered Git plugin host links", () => {
     }
   });
 
-  const oldApp = "runtime/host-a/lib/node_modules/aurotrone";
-  const newApp = "runtime/host-b/lib/node_modules/aurotrone";
+  const oldApp = "runtime/host-a/lib/node_modules/max";
+  const newApp = "runtime/host-b/lib/node_modules/max";
   it.each([
     { name: "app build from an old app build", host: newApp, from: oldApp, repaired: true },
     {
       name: "app build from an old release",
       host: newApp,
-      from: "git-install/releases/host-a/aurotrone",
+      from: "git-install/releases/host-a/max",
       repaired: true,
     },
     {
       name: "release from an old app build",
-      host: "git-install/releases/host-b/aurotrone",
+      host: "git-install/releases/host-b/max",
       from: oldApp,
       repaired: true,
     },
-    { name: "app build, user's folder", host: newApp, from: "../src/aurotrone", repaired: false },
+    { name: "app build, user's folder", host: newApp, from: "../src/max", repaired: false },
     { name: "app build, other state", host: newApp, from: `../.other/${oldApp}`, repaired: false },
-  ])("rebinds Aurotrone.app runtime links ($name)", async ({ host, from, repaired }) => {
+  ])("rebinds Max.app runtime links ($name)", async ({ host, from, repaired }) => {
     const { options, link } = gitPeerFixture();
     const hostRoot = path.join(options.stateDir, host);
     const previous = path.join(options.stateDir, from);
-    writePackage(hostRoot, { name: "aurotrone" });
-    writePackage(previous, { name: "aurotrone" });
+    writePackage(hostRoot, { name: "max" });
+    writePackage(previous, { name: "max" });
     fs.unlinkSync(link);
     fs.symlinkSync(previous, link, "junction");
-    vi.stubGlobal("__aurotroneStandaloneRootUrl", new URL(`file://${hostRoot}/`).href);
+    vi.stubGlobal("__maxStandaloneRootUrl", new URL(`file://${hostRoot}/`).href);
 
-    const result = await repairInstalledAurotroneHostLinks({
+    const result = await repairInstalledMaxHostLinks({
       ...options,
       gatewayStart: host === newApp,
     });
@@ -163,16 +163,16 @@ describe("registered Git plugin host links", () => {
     expect(fs.realpathSync(link)).toBe(repaired ? hostRoot : previous);
   });
 
-  it("moves a link to an Aurotrone.app build at Gateway start but not from Doctor", async () => {
+  it("moves a link to an Max.app build at Gateway start but not from Doctor", async () => {
     const { options, link, previous } = gitPeerFixture();
     const hostRoot = path.join(options.stateDir, newApp);
-    writePackage(hostRoot, { name: "aurotrone" });
-    vi.stubGlobal("__aurotroneStandaloneRootUrl", new URL(`file://${hostRoot}/`).href);
+    writePackage(hostRoot, { name: "max" });
+    vi.stubGlobal("__maxStandaloneRootUrl", new URL(`file://${hostRoot}/`).href);
     const { env, installRecords } = options;
     const cfg = { plugins: { allow: ["peer-plugin"] } };
     await seedInstalledPluginIndex(installRecords, { config: cfg, env });
 
-    await maybeRepairPluginAurotroneHostLinks({ env, prompter: { shouldRepair: true } });
+    await maybeRepairPluginMaxHostLinks({ env, prompter: { shouldRepair: true } });
     expect(fs.realpathSync(link)).toBe(previous);
 
     await refreshStartupPluginQuarantine({ cfg, env });
@@ -188,7 +188,7 @@ describe("registered Git plugin host links", () => {
 
       let effects = 0;
       await expect(
-        repairInstalledAurotroneHostLinks({
+        repairInstalledMaxHostLinks({
           ...options,
           logger,
           beforePersistentEffect: async () => {
@@ -203,11 +203,11 @@ describe("registered Git plugin host links", () => {
       expect(logger.info).not.toHaveBeenCalled();
       expect(logger.warn).not.toHaveBeenCalled();
 
-      const result = await repairInstalledAurotroneHostLinks({
+      const result = await repairInstalledMaxHostLinks({
         ...options,
         logger,
         beforePersistentEffect: intervening
-          ? () => writePackage(link, { name: "aurotrone", version: "2.0.0" })
+          ? () => writePackage(link, { name: "max", version: "2.0.0" })
           : undefined,
       });
 
@@ -215,7 +215,7 @@ describe("registered Git plugin host links", () => {
       if (intervening) {
         expect(fs.lstatSync(link).isDirectory()).toBe(true);
         expect(JSON.parse(fs.readFileSync(path.join(link, "package.json"), "utf8"))).toEqual({
-          name: "aurotrone",
+          name: "max",
           version: "2.0.0",
         });
         expect(logger.info).not.toHaveBeenCalled();

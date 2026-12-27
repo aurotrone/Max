@@ -11,7 +11,7 @@ import {
   replaceSessionEntrySync,
 } from "../../../config/sessions/session-accessor.js";
 import { sessionStoreLane } from "../../../config/sessions/session-transcript-worker-resources.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { createReplyOperation } from "../../../sessions/session-controller.js";
 import { sessionChanges } from "../../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
@@ -306,7 +306,7 @@ describe("model chat and native model ownership", () => {
 
   it("retains admitted account routes when projecting native model capabilities", async () => {
     for (const authoredContextTokenCap of [undefined, 500_000]) {
-      const config: AurotroneConfig = {};
+      const config: MaxConfig = {};
       if (authoredContextTokenCap !== undefined) {
         config.models = {
           providers: {
@@ -391,7 +391,7 @@ describe("model chat and native model ownership", () => {
                   api: "openai-chatgpt-responses",
                   baseUrl: "https://chatgpt.com/backend-api/codex",
                   authRequirement: "subscription",
-                  runtimePolicy: { compatibleIds: ["aurotrone", "codex"] },
+                  runtimePolicy: { compatibleIds: ["max", "codex"] },
                 },
               });
               expect(fixture.generation.resolveDynamicModel).not.toHaveBeenCalled();
@@ -405,7 +405,7 @@ describe("model chat and native model ownership", () => {
 
   it("keeps model and plugin ownership across usage writes and subsequent turns", async () => {
     const fixture = await createFixture();
-    for (const observation of [undefined, "codex", "aurotrone"]) {
+    for (const observation of [undefined, "codex", "max"]) {
       if (observation) {
         const prepared = prepareSessionUsageUpdate({
           modelUsed: "fixture-model",
@@ -465,7 +465,7 @@ describe("model chat and native model ownership", () => {
   it.each(["openai", "anthropic"])(
     "keeps a supervised connection independent of outer %s model/auth config on both turns",
     async (provider) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           defaults: {
             models: {
@@ -507,11 +507,11 @@ describe("model chat and native model ownership", () => {
   it.each(["pending", "materialized"] as const)(
     "defers explicit profile validation for a %s supervised native identity",
     async (identity) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           defaults: {
             model: { primary: "anthropic/claude-sonnet-4-6" },
-            modelProfile: "aurotrone/openai-gpt-5",
+            modelProfile: "max/openai-gpt-5",
           },
         },
       };
@@ -554,12 +554,12 @@ describe("model chat and native model ownership", () => {
   );
 
   it.each([
-    ["aurotrone/openai-gpt-5", true],
-    ["aurotrone/anthropic-sonnet-5-5", false],
+    ["max/openai-gpt-5", true],
+    ["max/anthropic-sonnet-5-5", false],
   ] as const)(
     "validates %s against the host-auth native identity",
     async (modelProfile, applies) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           defaults: {
             model: { primary: "anthropic/claude-sonnet-4-6" },

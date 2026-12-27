@@ -39,10 +39,10 @@ If you run the Gateway from a source checkout, skip installation and enable the
 plugin below. For a packaged Gateway, install Team Reports:
 
 ```bash
-aurotrone plugins install @aurotrone/team-reports
+max plugins install @max/team-reports
 ```
 
-Then add the following to your Aurotrone configuration, replacing the example
+Then add the following to your Max configuration, replacing the example
 organization, team, and login with your own:
 
 ```json5
@@ -80,8 +80,8 @@ If you changed its process environment, restart it with the updated environment.
 Then check the plugin:
 
 ```bash
-aurotrone team-reports status --json
-aurotrone dashboard
+max team-reports status --json
+max dashboard
 ```
 
 Startup does not trigger a report job. The first scheduled run collects
@@ -93,7 +93,7 @@ the run, stored periods, next scheduled times, and source warnings. To request a
 report immediately, use:
 
 ```bash
-aurotrone team-reports generate --intraday
+max team-reports generate --intraday
 ```
 
 Generation returns a run ID before collection and summarization finish. Check
@@ -151,7 +151,7 @@ All keys below live under `plugins.entries.team-reports.config`. Unknown keys
 are rejected. Configuration changes reload the running plugin with the default
 hybrid reload mode; see [Hot reload](/gateway/configuration/hot-reload). Secrets
 resolve when the report service starts. After rotating a file, exec, or store
-secret, run `aurotrone plugins reload team-reports`. Environment changes require
+secret, run `max plugins reload team-reports`. Environment changes require
 restarting the Gateway with the updated environment.
 
 | Key               | Default                   | Behavior                                                                                                                                                                                                                                                               |
@@ -354,12 +354,12 @@ The CLI talks to the running Gateway and supports `--json` plus the standard
 generation needs `operator.admin`.
 
 ```bash
-aurotrone team-reports status --json
-aurotrone team-reports list --json
-aurotrone team-reports show day 2026-08-20
-aurotrone team-reports show week 2026-W34 --markdown
-aurotrone team-reports generate --date 2026-08-20
-aurotrone team-reports generate --intraday
+max team-reports status --json
+max team-reports list --json
+max team-reports show day 2026-08-20
+max team-reports show week 2026-W34 --markdown
+max team-reports generate --date 2026-08-20
+max team-reports generate --intraday
 ```
 
 With no date or `--intraday`, generation selects yesterday. `--intraday`
@@ -397,10 +397,10 @@ closed-day generation.
 **The Reports tab is missing or unavailable.** Confirm the plugin is enabled,
 allowed by `plugins.allow` if present, and the Control UI session has
 `operator.read`. If it remains unavailable after fixing its configuration, run
-`aurotrone plugins reload team-reports`.
+`max plugins reload team-reports`.
 For an unavailable frame, check HTTPS or trusted loopback access and third-party-cookie policy.
 
-**There are no reports yet.** Run `aurotrone team-reports status --json`. The first
+**There are no reports yet.** Run `max team-reports status --json`. The first
 automatic collection waits for its scheduled time, and collection or model calls may still be running.
 Use `generate --intraday` for today's partial report. `/latest/` requires at
 least one closed daily report.
@@ -411,7 +411,7 @@ status and the report. Failed-run errors name each affected period and source
 excluded repositories, and Discord bot access to each configured channel and
 its history. Rate limits can delay a run. Regenerate affected days once access
 or rate limits recover, then refresh aggregates. After rotating a file, exec, or
-store secret, run `aurotrone plugins reload team-reports`; environment changes
+store secret, run `max plugins reload team-reports`; environment changes
 require a Gateway restart with the updated environment.
 
 Rate-limited advisory requests wait and retry. An HTTP 403 or 404 returned to

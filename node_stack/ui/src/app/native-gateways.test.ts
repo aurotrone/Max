@@ -6,7 +6,7 @@ import {
   installEmbedderGatewayTestBridge,
 } from "../test-helpers/embedder-gateways.ts";
 
-const EVENT = "aurotrone:native-gateways-changed";
+const EVENT = "max:native-gateways-changed";
 const snapshot = {
   gateways: [
     { ...embedderSnapshot.gateways[0], kind: "local" as const },
@@ -27,9 +27,9 @@ afterEach(() => {
   for (const [type, listener] of vi.mocked(window.addEventListener).mock.calls) {
     window.removeEventListener(type, listener);
   }
-  document.documentElement.removeAttribute("data-aurotrone-remote-ingress");
+  document.documentElement.removeAttribute("data-max-remote-ingress");
   document.body.replaceChildren();
-  Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_GATEWAYS__");
+  Reflect.deleteProperty(window, "__MAX_NATIVE_GATEWAYS__");
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   Reflect.deleteProperty(window, "webkit");
@@ -37,7 +37,7 @@ afterEach(() => {
 
 function installBridge() {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneGateways: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { maxGateways: { postMessage } } });
   return postMessage;
 }
 
@@ -47,7 +47,7 @@ describe("native gateways", () => {
     ["This Mac", "This Mac"],
   ])("uses a shell's local label with a neutral fallback (%s)", async (name, expected) => {
     installBridge();
-    vi.stubGlobal("__AUROTRONE_NATIVE_GATEWAYS__", {
+    vi.stubGlobal("__MAX_NATIVE_GATEWAYS__", {
       ...snapshot,
       gateways: [{ ...snapshot.gateways[0], name }],
     });
@@ -63,7 +63,7 @@ describe("native gateways", () => {
 
   it("initializes from the native global and posts actions", async () => {
     const postMessage = installBridge();
-    Object.assign(window, { __AUROTRONE_NATIVE_GATEWAYS__: snapshot });
+    Object.assign(window, { __MAX_NATIVE_GATEWAYS__: snapshot });
     const capability = await nativeCapability();
 
     expect(capability).not.toBeNull();
@@ -108,7 +108,7 @@ describe("embedder gateways", () => {
     async (context) => {
       const bridge = installEmbedderGatewayTestBridge();
       if (context === "unmarked frame") {
-        document.documentElement.removeAttribute("data-aurotrone-remote-ingress");
+        document.documentElement.removeAttribute("data-max-remote-ingress");
       } else {
         vi.stubGlobal("parent", window);
       }
@@ -120,7 +120,7 @@ describe("embedder gateways", () => {
   it("rejects foreign sources and malformed envelopes or gateway fields without publishing", async () => {
     const bridge = installEmbedderGatewayTestBridge();
     const nativePost = installBridge();
-    Object.assign(window, { __AUROTRONE_NATIVE_GATEWAYS__: snapshot });
+    Object.assign(window, { __MAX_NATIVE_GATEWAYS__: snapshot });
     const capability = (await nativeCapability())!;
     expect(capability.snapshot).toBeNull();
     expect(capability.openWindow).toBeUndefined();
@@ -128,14 +128,14 @@ describe("embedder gateways", () => {
     bridge.publish();
     const listener = vi.fn();
     capability.subscribe(listener);
-    const data = { type: "aurotrone.embedder.gateways", version: 1, snapshot: embedderSnapshot };
+    const data = { type: "max.embedder.gateways", version: 1, snapshot: embedderSnapshot };
     const localGateway = { ...embedderSnapshot.gateways[0], kind: "local" };
     for (const source of [window, null]) {
       window.dispatchEvent(new MessageEvent("message", { source, data }));
     }
     for (const invalid of [
       null,
-      { ...data, type: "aurotrone.embedder.hello" },
+      { ...data, type: "max.embedder.hello" },
       { ...data, version: 2 },
       { ...data, snapshot: { ...embedderSnapshot, currentId: 3 } },
       { ...data, snapshot: { ...embedderSnapshot, gateways: [{}] } },

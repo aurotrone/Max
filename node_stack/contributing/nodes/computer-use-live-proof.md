@@ -1,6 +1,6 @@
 # Computer use live proofs
 
-Maintainer-only proof routes for [Computer use](https://docs.aurotrone.ai/nodes/computer-use).
+Maintainer-only proof routes for [Computer use](https://docs.max.ai/nodes/computer-use).
 
 ## Linux Gateway live proof
 
@@ -8,7 +8,7 @@ From a built source checkout on Linux, install the managed desktop prerequisites
 
 ```bash
 node --import ./scripts/tsx.mjs scripts/dev/computer-use-gateway-live-proof.ts \
-  --artifacts /tmp/aurotrone-gateway-computer-proof
+  --artifacts /tmp/max-gateway-computer-proof
 ```
 
 Use an empty output directory. The proof starts an isolated Gateway and managed desktop with no paired nodes, captures screenshots, types into Mousepad and reads the text back, then verifies generation fencing and joined process cleanup. It requires no model credentials and leaves screenshots, a redacted log, and `result.json` in the output directory.
@@ -26,9 +26,9 @@ Both paths generate a fresh proof-only token in private config files: `gateway.a
 Build a signed app from a clean, committed checkout, choose a fresh profile and non-default loopback port, and prepare the two config views:
 
 ```bash
-scratch="$(mktemp -d /tmp/aurotrone-cu-live.XXXXXX)"
+scratch="$(mktemp -d /tmp/max-cu-live.XXXXXX)"
 scripts/dev/computer-use-macos-live-rig.sh prepare \
-  cu-live-proof 29431 "$PWD/dist/Aurotrone.app" "$scratch" peekaboo
+  cu-live-proof 29431 "$PWD/dist/Max.app" "$scratch" peekaboo
 ```
 
 Run the emitted `gateway` and `app` commands in separate terminals. The split config is intentional: the externally launched daemon reads a scratch config with `gateway.mode: "local"`, while the app profile reads `gateway.mode: "remote"`, direct transport, and the daemon's loopback URL. If the app reads local mode, its Port Guardian owns the route instead of joining the external daemon. The rig keeps its validated launch fields in non-executable `rig.json`; later commands reject unknown fields or paths that do not match the scratch/profile layout. It also seeds a dedicated `node` identity, completed onboarding, unpaused state, Computer Control, and the checkout path used to start the debug node worker. There is no separate node-mode toggle.
@@ -44,7 +44,7 @@ scripts/dev/computer-use-macos-live-rig.sh proof \
   "$scratch" peekaboo "Computer Use Fixture" "background proof" "Editor"
 ```
 
-The proof runner first requires the sole connected computer node to advertise the requested provider, then executes `screenshot`, `list_windows`, `get_window_state`, background element click and type, and re-observes the window. It saves the structured result and target-window before/after images under the scratch directory and fails unless the provider matches, the target started non-frontmost, the frontmost app and cursor stayed unchanged, target content changed, and the final effect was confirmed or a structured refusal. Restart the isolated app with the other provider and rerun the same proof. Do not use port `18789`, the default profile, or `/Applications/Aurotrone.app` for this rig.
+The proof runner first requires the sole connected computer node to advertise the requested provider, then executes `screenshot`, `list_windows`, `get_window_state`, background element click and type, and re-observes the window. It saves the structured result and target-window before/after images under the scratch directory and fails unless the provider matches, the target started non-frontmost, the frontmost app and cursor stayed unchanged, target content changed, and the final effect was confirmed or a structured refusal. Restart the isolated app with the other provider and rerun the same proof. Do not use port `18789`, the default profile, or `/Applications/Max.app` for this rig.
 
 ### Linux X11 through Crabbox
 
@@ -63,9 +63,9 @@ Run everything below inside that new shell:
 ```bash
 export DISPLAY=:99 XDG_SESSION_TYPE=x11 NO_AT_BRIDGE=0
 Xvfb "$DISPLAY" -screen 0 1280x800x24 -nolisten tcp &
-openbox >/tmp/aurotrone-cu-openbox.log 2>&1 &
+openbox >/tmp/max-cu-openbox.log 2>&1 &
 
-scratch="$(mktemp -d /tmp/aurotrone-cu-live.XXXXXX)"
+scratch="$(mktemp -d /tmp/max-cu-live.XXXXXX)"
 scripts/dev/computer-use-macos-live-rig.sh prepare-linux \
   cu-linux-live-proof 29431 "$scratch"
 ```
@@ -76,9 +76,9 @@ Execute the same proof runner against the non-frontmost GTK fixture:
 
 ```bash
 scripts/dev/computer-use-macos-live-rig.sh proof \
-  "$scratch" cua "Aurotrone CUA X11 Target" "W3-LINUX CONFIRMED"
+  "$scratch" cua "Max CUA X11 Target" "W3-LINUX CONFIRMED"
 ```
 
 The result and `window-before.png` / `window-after.png` stay under the scratch directory. A confirmed mutation must preserve the sentinel as the active X11 window and leave the pointer unchanged. An upstream `background_unavailable` or `background_occluded` result is valid refusal evidence only when it remains structured and no foreground retry is attempted. The rig rejects native Wayland even when `DISPLAY` is also present for XWayland; switch to X11 instead of claiming Wayland coverage.
 
-After either proof, stop only the Gateway, app/node, and fixture processes you launched for the rig. Retain only inspected proof results and synthetic captures, then remove the task-owned scratch directory. On macOS, also remove the fresh proof profile directory (`~/.aurotrone-<profile>`) and its `ai.aurotrone.mac.profile.<profile>` defaults domain. Never clean up the operator profile or Gateway.
+After either proof, stop only the Gateway, app/node, and fixture processes you launched for the rig. Retain only inspected proof results and synthetic captures, then remove the task-owned scratch directory. On macOS, also remove the fresh proof profile directory (`~/.max-<profile>`) and its `ai.max.mac.profile.<profile>` defaults domain. Never clean up the operator profile or Gateway.

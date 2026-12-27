@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { startMcpLifecycleServer } from "./agent-bundle-mcp-lifecycle.test-support.js";
@@ -20,7 +20,7 @@ import { resolveConversationCapabilityProfile } from "./conversation-capability-
 import { createEnteredGate } from "./entered-gate.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const emptyConfig: AurotroneConfig = { plugins: { enabled: false }, mcp: { servers: {} } };
+const emptyConfig: MaxConfig = { plugins: { enabled: false }, mcp: { servers: {} } };
 const expectRead = (result: Promise<unknown>, text: string) =>
   expect(result).resolves.toMatchObject({ content: [{ text }] });
 
@@ -38,7 +38,7 @@ async function createFixture(workspaceDir: string) {
   });
   return {
     input: (sessionId: string, endpoint: string, sessionKey = `agent:main:${sessionId}`) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         plugins: { enabled: false },
         mcp: {
           servers: { probe: { transport: "streamable-http", url: `${server.url}${endpoint}` } },
@@ -62,7 +62,7 @@ async function withMcpFixture(
 ) {
   const workspaceDir = tempDirs.make("mcp-retirement-boundary-");
   const fixture = await createFixture(workspaceDir);
-  await withEnvAsync({ AUROTRONE_STATE_DIR: workspaceDir }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: workspaceDir }, async () => {
     await disposeAllSessionMcpRuntimes();
     const scheduler = createTestGatewayScheduler();
     await setSessionMcpRuntimeScheduler(scheduler);

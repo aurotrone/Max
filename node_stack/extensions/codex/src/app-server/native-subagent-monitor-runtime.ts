@@ -2,9 +2,9 @@ import {
   captureAgentHarnessCompletionCustody,
   createAgentHarnessCompletionEventSink,
   deliverAgentHarnessCompletion,
-} from "aurotrone/plugin-sdk/agent-harness-completion";
-import { embeddedAgentLog, formatErrorMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+} from "max/plugin-sdk/agent-harness-completion";
+import { embeddedAgentLog, formatErrorMessage } from "max/plugin-sdk/agent-harness-runtime";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
 import { defineCodexBuildState } from "../build-state.js";
 import {
   interruptCodexTurnAndWaitBestEffort,
@@ -77,7 +77,7 @@ export function createCodexNativeSubagentMonitorRuntime<T extends NativeMonitorC
   Monitor: T,
 ) {
   const monitors = defineCodexBuildState(
-    "aurotrone.codexNativeSubagentMonitors",
+    "max.codexNativeSubagentMonitors",
     () => new WeakMap<CodexAppServerClient, NativeMonitor>(),
   )();
 

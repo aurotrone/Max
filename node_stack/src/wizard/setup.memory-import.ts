@@ -4,7 +4,7 @@ import {
   withMemoryMigrationOffers,
   type MemoryMigrationOffer,
 } from "../commands/migrate/memory-import.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { t } from "./i18n/index.js";
@@ -37,7 +37,7 @@ async function showSkipHint(prompter: WizardPrompter): Promise<void> {
 }
 
 export async function runSetupMemoryImportStep(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId?: string;
   prompter: WizardPrompter;
   runtime: RuntimeEnv;

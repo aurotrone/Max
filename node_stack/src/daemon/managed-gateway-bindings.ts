@@ -1,7 +1,7 @@
 import path from "node:path";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { resolveGatewayProfileSuffix } from "./constants.js";
-import { listManagedAurotroneGatewayServices } from "./inspect.js";
+import { listManagedMaxGatewayServices } from "./inspect.js";
 import type { LoadedLaunchAgentState } from "./launchd-runtime.js";
 import { resolveTaskName } from "./schtasks-layout.js";
 import type { GatewayServiceEnv, SystemdServiceReadTarget } from "./service-types.js";
@@ -49,16 +49,16 @@ export async function readManagedGatewayBindingState(
 
 function bindingSelectorKey(binding: ManagedGatewayBinding): string {
   return [
-    resolveGatewayProfileSuffix(binding.env.AUROTRONE_PROFILE),
+    resolveGatewayProfileSuffix(binding.env.MAX_PROFILE),
     binding.scope ?? binding.systemdReadTarget?.scope ?? "",
     binding.systemdReadTarget?.unitPath ?? "",
     binding.launchAgentPlistPath ?? "",
     binding.windowsStartupEntry
       ? path.win32.normalize(binding.windowsStartupEntry).toLowerCase()
       : "",
-    binding.env.AUROTRONE_SYSTEMD_UNIT ?? "",
-    binding.env.AUROTRONE_LAUNCHD_LABEL ?? "",
-    binding.env.AUROTRONE_WINDOWS_TASK_NAME ?? "",
+    binding.env.MAX_SYSTEMD_UNIT ?? "",
+    binding.env.MAX_LAUNCHD_LABEL ?? "",
+    binding.env.MAX_WINDOWS_TASK_NAME ?? "",
   ].join("\0");
 }
 
@@ -85,7 +85,7 @@ function hostBindingEnv(
 }
 
 function profileEnvFields(profile: string): GatewayServiceEnv {
-  return profile === "default" ? {} : { AUROTRONE_PROFILE: profile };
+  return profile === "default" ? {} : { MAX_PROFILE: profile };
 }
 
 export async function discoverManagedGatewayBindings(
@@ -114,21 +114,21 @@ export async function discoverManagedGatewayBindings(
     }
   }
   try {
-    const { services, errors } = await listManagedAurotroneGatewayServices(env);
+    const { services, errors } = await listManagedMaxGatewayServices(env);
     if (options.requireComplete && errors.length > 0) {
       throw new Error("Managed Gateway inventory could not be completely inspected.");
     }
     for (const svc of services) {
       if (svc.platform === "linux") {
         const unitName = resolveSystemdTemplateInstanceName(svc.label, {
-          AUROTRONE_SYSTEMD_UNIT: svc.label,
+          MAX_SYSTEMD_UNIT: svc.label,
         });
         push({
           scope: svc.scope,
           ...(svc.sourcePath
             ? { systemdReadTarget: { scope: svc.scope, unitName, unitPath: svc.sourcePath } }
             : {}),
-          env: hostBindingEnv(env, { AUROTRONE_SYSTEMD_UNIT: unitName }),
+          env: hostBindingEnv(env, { MAX_SYSTEMD_UNIT: unitName }),
         });
         continue;
       }
@@ -136,7 +136,7 @@ export async function discoverManagedGatewayBindings(
         push({
           scope: svc.scope,
           ...(svc.sourcePath ? { launchAgentPlistPath: svc.sourcePath } : {}),
-          env: hostBindingEnv(env, { AUROTRONE_LAUNCHD_LABEL: svc.label }),
+          env: hostBindingEnv(env, { MAX_LAUNCHD_LABEL: svc.label }),
         });
         continue;
       }
@@ -155,7 +155,7 @@ export async function discoverManagedGatewayBindings(
         scope: "system",
         env: hostBindingEnv(env, {
           ...profileEnvFields(svc.windowsProfile),
-          AUROTRONE_WINDOWS_TASK_NAME: svc.label.replace(/^\\+/, "").trim() || svc.label,
+          MAX_WINDOWS_TASK_NAME: svc.label.replace(/^\\+/, "").trim() || svc.label,
         }),
       });
     }

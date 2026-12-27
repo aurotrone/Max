@@ -45,7 +45,7 @@ function fakeRepeatedToken(chars: readonly string[], length = 40): string {
 }
 
 describe("diagnostic support redaction", () => {
-  const tempDir = path.join(os.tmpdir(), "aurotrone-support-redaction-test");
+  const tempDir = path.join(os.tmpdir(), "max-support-redaction-test");
   const npmLayoutRefusal =
     "The npm global install layout cannot stage a candidate. Reinstall with npm into its default global layout, then retry the update.";
 
@@ -105,7 +105,7 @@ describe("diagnostic support redaction", () => {
   it.each([
     ['"dist/index.js": fields=size,mtimeNs,ctimeNs,sha256', true],
     ['"node_modules/.package-lock.json": fields=added', true],
-    ['"node_modules/@aurotrone/fs-safe/index.js": fields=sha256', true],
+    ['"node_modules/@max/fs-safe/index.js": fields=sha256', true],
     ['".": fields=dev:ino,mode', true],
     ['"/private/state.js": fields=sha256', false],
     ['"../private/state.js": fields=sha256', false],
@@ -138,11 +138,11 @@ describe("diagnostic support redaction", () => {
       true,
     ],
     [
-      'journal "operation.sqlite" unsafe: mode=0600 nlink=2 uid=1000; expected owner-only mode nlink=1. Run aurotrone doctor --fix.',
+      'journal "operation.sqlite" unsafe: mode=0600 nlink=2 uid=1000; expected owner-only mode nlink=1. Run max doctor --fix.',
       true,
     ],
     [
-      'journal "operation.sqlite" unsafe: mode=0600 nlink=2 uid=1000; expected owner-only mode nlink=1. Run aurotrone doctor --fix. private-text',
+      'journal "operation.sqlite" unsafe: mode=0600 nlink=2 uid=1000; expected owner-only mode nlink=1. Run max doctor --fix. private-text',
       false,
     ],
     [
@@ -220,7 +220,7 @@ describe("diagnostic support redaction", () => {
     ["sentinel transaction refused", " on private-host.example"],
     ["sentinel transaction unavailable", " for token=synthetic-private-token"],
     ["pipe closed", " for private-host.example token=synthetic-private-token"],
-    ["SQLite file generation changed while reading", ": /private/example/aurotrone.sqlite"],
+    ["SQLite file generation changed while reading", ": /private/example/max.sqlite"],
     ["SQLite file generation did not stabilize", " during confirmation: /private/example/a.sqlite"],
     [
       "SQLite source did not stabilize; (reason=wal-copy-unstable, attempts=10)",
@@ -261,19 +261,19 @@ describe("diagnostic support redaction", () => {
     [npmLayoutRefusal, npmLayoutRefusal],
     [`${npmLayoutRefusal} private-customer-text`, "[redacted-diagnostic]"],
     [
-      "Gateway readiness was not verified; service status: running; startup phase: private-customer-text. Check aurotrone --profile private-customer gateway status --deep.",
-      "Gateway readiness was not verified; service status: running. Check aurotrone gateway status --deep.",
+      "Gateway readiness was not verified; service status: running; startup phase: private-customer-text. Check max --profile private-customer gateway status --deep.",
+      "Gateway readiness was not verified; service status: running. Check max gateway status --deep.",
     ],
     [
-      "Gateway readiness was not verified; service status: stopped; startup phase: /private/customer/startup. Check aurotrone gateway status --deep.",
-      "Gateway readiness was not verified; service status: stopped. Check aurotrone gateway status --deep.",
+      "Gateway readiness was not verified; service status: stopped; startup phase: /private/customer/startup. Check max gateway status --deep.",
+      "Gateway readiness was not verified; service status: stopped. Check max gateway status --deep.",
     ],
     [
-      "Gateway readiness was not verified; service status: unknown; startup phase: waiting for managed service. Check aurotrone gateway status --deep.",
-      "Gateway readiness was not verified; service status: unknown. Check aurotrone gateway status --deep.",
+      "Gateway readiness was not verified; service status: unknown; startup phase: waiting for managed service. Check max gateway status --deep.",
+      "Gateway readiness was not verified; service status: unknown. Check max gateway status --deep.",
     ],
     [
-      "Gateway readiness was not verified; service status: running-private-customer. Check aurotrone gateway status --deep.",
+      "Gateway readiness was not verified; service status: running-private-customer. Check max gateway status --deep.",
       "[redacted-diagnostic]",
     ],
     ["private-customer startup failed", "[redacted-diagnostic]"],
@@ -287,7 +287,7 @@ describe("diagnostic support redaction", () => {
     const redaction = {
       env: {
         HOME: tempDir,
-        AUROTRONE_STATE_DIR: tempDir,
+        MAX_STATE_DIR: tempDir,
       },
       stateDir: tempDir,
     };
@@ -306,7 +306,7 @@ describe("diagnostic support redaction", () => {
       sanitizeSupportConfigValue(
         {
           args: ["--token", "--dash-prefixed-value", "--port", "8080"],
-          extraArgs: [`--password-file=${opaque}\n${opaque}`, "__AUROTRONE_REDACTED__"],
+          extraArgs: [`--password-file=${opaque}\n${opaque}`, "__MAX_REDACTED__"],
           mcpArgs: ["--url", `https://user:${opaque}@mcp.example/sse`, `${tempDir}/config.json`],
           values: [
             "--token",
@@ -323,7 +323,7 @@ describe("diagnostic support redaction", () => {
       mcpArgs: [
         "--url",
         "https://<redacted>:<redacted>@mcp.example/sse",
-        "$AUROTRONE_STATE_DIR/config.json",
+        "$MAX_STATE_DIR/config.json",
       ],
       values: [
         "--token",
@@ -338,7 +338,7 @@ describe("diagnostic support redaction", () => {
     const redaction = {
       env: {
         HOME: tempDir,
-        AUROTRONE_STATE_DIR: tempDir,
+        MAX_STATE_DIR: tempDir,
       },
       stateDir: tempDir,
     };
@@ -442,13 +442,13 @@ describe("diagnostic support redaction", () => {
       ["room !support-room:matrix.example.com", "room <redacted-matrix-room>"],
       ["event $F0Zlxky8bavuqH6MK75Av_c7UWFLp550WTQ1EA-F0KM", "event <redacted-matrix-event>"],
       ["event $UPPERCASEMATRIXEVENTID", "event <redacted-matrix-event>"],
-      ["event $AUROTRONE_STATE_DIR_PRIVATE", "event <redacted-matrix-event>"],
-      ["event $AUROTRONE_STATE_DIR1", "event <redacted-matrix-event>"],
-      ["event $PREFIX_AUROTRONE_STATE_DIR", "event <redacted-matrix-event>"],
+      ["event $MAX_STATE_DIR_PRIVATE", "event <redacted-matrix-event>"],
+      ["event $MAX_STATE_DIR1", "event <redacted-matrix-event>"],
+      ["event $PREFIX_MAX_STATE_DIR", "event <redacted-matrix-event>"],
       ["notify @support_bot now", "notify <redacted-handle> now"],
-      ["notify @aurotrone now", "notify <redacted-handle> now"],
+      ["notify @max now", "notify <redacted-handle> now"],
       ["package @private_team/codex", "package <redacted-handle>/codex"],
-      ["package @aurotrone_private/codex", "package <redacted-handle>/codex"],
+      ["package @max_private/codex", "package <redacted-handle>/codex"],
       ["phone 15555551212", "phone <redacted-id>"],
       [
         `config password = ${["support", "password", "1234567890"].join("-")}`,
@@ -479,18 +479,18 @@ describe("diagnostic support redaction", () => {
     }
   });
 
-  it.each(["@aurotrone/codex", "@aurotrone/codex@latest", "@aurotrone/codex@2026.9.3"])(
+  it.each(["@max/codex", "@max/codex@latest", "@max/codex@2026.9.3"])(
     "preserves install guidance for %s beside private diagnostics across support handoffs",
     (packageSpec) => {
       const redaction = { env: {}, stateDir: tempDir };
-      const command = `aurotrone plugins install ${packageSpec}`;
+      const command = `max plugins install ${packageSpec}`;
       const input =
         `Unable to resolve Codex doctor health API: install the official Codex plugin with ${command}\n` +
-        `Config: ${tempDir}/aurotrone.json; contact @support_bot or alice@example.com\n` +
+        `Config: ${tempDir}/max.json; contact @support_bot or alice@example.com\n` +
         "Endpoint: https://gateway.example/ws?token=synthetic-secret&ok=1";
       const expected =
         `Unable to resolve Codex doctor health API: install the official Codex plugin with ${command}\n` +
-        "Config: $AUROTRONE_STATE_DIR/aurotrone.json; contact <redacted-handle> or <redacted-email>\n" +
+        "Config: $MAX_STATE_DIR/max.json; contact <redacted-handle> or <redacted-email>\n" +
         "Endpoint: https://gateway.example/ws?token=<redacted>&ok=1";
 
       const sanitized = redactSupportString(input, redaction);
@@ -504,7 +504,7 @@ describe("diagnostic support redaction", () => {
     const redaction = {
       env: {
         HOME: tempDir,
-        AUROTRONE_STATE_DIR: tempDir,
+        MAX_STATE_DIR: tempDir,
       },
       stateDir: tempDir,
     };
@@ -514,7 +514,7 @@ describe("diagnostic support redaction", () => {
       `abcd${truncationSuffix}`,
     );
 
-    const redactedPathPrefix = `$AUROTRONE_STATE_DIR${path.sep}`;
+    const redactedPathPrefix = `$MAX_STATE_DIR${path.sep}`;
     expect(
       redactSupportString(path.join(tempDir, "abcd😀tail"), redaction, {
         maxLength: redactedPathPrefix.length + 5,
@@ -524,7 +524,7 @@ describe("diagnostic support redaction", () => {
 
   it("redacts absolute path prefixes after the working directory disappears", () => {
     const home = path.join(os.tmpdir(), "support-redaction-home");
-    const stateDir = path.join(home, ".aurotrone");
+    const stateDir = path.join(home, ".max");
     const redaction = { env: { HOME: home }, stateDir };
     const cwd = vi.spyOn(process, "cwd").mockImplementation(() => {
       throw Object.assign(new Error("uv_cwd"), { code: "ENOENT" });
@@ -532,7 +532,7 @@ describe("diagnostic support redaction", () => {
     try {
       for (let attempt = 0; attempt < 2; attempt += 1) {
         expect(redactSupportString(`failed at ${stateDir}/logs/gateway.log`, redaction)).toBe(
-          "failed at $AUROTRONE_STATE_DIR/logs/gateway.log",
+          "failed at $MAX_STATE_DIR/logs/gateway.log",
         );
       }
     } finally {
@@ -542,17 +542,17 @@ describe("diagnostic support redaction", () => {
 
   it("redacts Windows USERPROFILE paths when HOME is unset", () => {
     const userProfile = "C:\\Users\\support-user";
-    const stateDir = `${userProfile}\\AppData\\Roaming\\aurotrone`;
+    const stateDir = `${userProfile}\\AppData\\Roaming\\max`;
     const redaction = {
       env: {
         USERPROFILE: userProfile,
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_STATE_DIR: stateDir,
       },
       stateDir,
     };
 
     expect(redactSupportString(`${stateDir}\\logs\\gateway.log`, redaction)).toBe(
-      "$AUROTRONE_STATE_DIR\\logs\\gateway.log",
+      "$MAX_STATE_DIR\\logs\\gateway.log",
     );
     expect(
       redactSupportString(`failed at ${userProfile}\\Documents\\snapshot-error.txt`, redaction),
@@ -570,14 +570,14 @@ describe("diagnostic support redaction", () => {
           command: {
             programArguments: [
               "node",
-              `${userProfile}\\aurotrone\\dist\\index.js`,
+              `${userProfile}\\max\\dist\\index.js`,
               "--config",
-              `${stateDir}\\aurotrone.json`,
+              `${stateDir}\\max.json`,
               `--aws-secret-access-key=${fakeAwsSecretAccessKey()}`,
               "--awsSecretAccessKey",
               fakeAwsSecretAccessKey(),
             ],
-            sourcePath: "c:\\users\\support-user\\AppData\\Local\\aurotrone\\gateway-service.json",
+            sourcePath: "c:\\users\\support-user\\AppData\\Local\\max\\gateway-service.json",
           },
         },
       },
@@ -586,22 +586,22 @@ describe("diagnostic support redaction", () => {
     const serialized = JSON.stringify(status);
     expect(serialized).not.toContain("support-user");
     expect(serialized).not.toContain(fakeAwsSecretAccessKey());
-    expect(serialized).toContain("~\\\\aurotrone\\\\dist\\\\index.js");
-    expect(serialized).toContain("$AUROTRONE_STATE_DIR\\\\aurotrone.json");
+    expect(serialized).toContain("~\\\\max\\\\dist\\\\index.js");
+    expect(serialized).toContain("$MAX_STATE_DIR\\\\max.json");
     expect(serialized).toContain("--aws-secret-access-key=<redacted>");
     expect(serialized).toContain("--awsSecretAccessKey");
-    expect(serialized).toContain("~\\\\AppData\\\\Local\\\\aurotrone\\\\gateway-service.json");
+    expect(serialized).toContain("~\\\\AppData\\\\Local\\\\max\\\\gateway-service.json");
   });
 });
 
 it("preserves exact typed lease guidance without widening maintenance prose", () => {
   const context = { env: {}, stateDir: "/synthetic/state" };
   const guidance =
-    "Doctor could not enter maintenance. An agent database is in use. Stop the Gateway and other Aurotrone processes or reboot, then rerun aurotrone doctor --fix.";
+    "Doctor could not enter maintenance. An agent database is in use. Stop the Gateway and other Max processes or reboot, then rerun max doctor --fix.";
   expect(redactPublicSupportDiagnosticLine(guidance, context)).toBe(guidance);
   for (const input of [
     guidance + " /private/state.db token=fixture-only-token alice@example.invalid",
-    "Doctor could not enter maintenance. AurotroneAgentDatabaseLeaseActiveError: private message",
+    "Doctor could not enter maintenance. MaxAgentDatabaseLeaseActiveError: private message",
   ]) {
     for (const prefix of ["", "DoctorMaintenanceRefusalError: "]) {
       expect(redactPublicSupportDiagnosticLine(`${prefix}${input}`, context)).toBe(

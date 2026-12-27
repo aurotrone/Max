@@ -1,10 +1,10 @@
 import path from "node:path";
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
 import type {
   PluginDeclaredSurface,
   PluginInstalledComponents,
 } from "../../packages/gateway-protocol/src/schema/plugins.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadHookEntriesFromDir } from "../hooks/discovery.js";
 import { resolvePluginSkillDetails } from "../skills/loading/plugin-skills.js";
 import { inspectBundleLspRuntimeSupport } from "./bundle-lsp.js";
@@ -30,7 +30,7 @@ export function emptyInstalledPluginComponents(): PluginInstalledComponents {
 export function projectInstalledPluginComponents(params: {
   manifest?: PluginManifestRecord;
   declared: PluginDeclaredSurface;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): PluginInstalledComponents {
   const { manifest, declared } = params;
   const skillDetails = manifest?.rootDir
@@ -82,7 +82,7 @@ export function projectInstalledPluginComponents(params: {
               dir: path.resolve(manifest.rootDir, dir),
               rootDir: manifest.rootDir,
               pluginId: manifest.id,
-              source: "aurotrone-plugin",
+              source: "max-plugin",
             }).some(({ hook }) => Boolean(hook.handlerPath)),
           ),
         )

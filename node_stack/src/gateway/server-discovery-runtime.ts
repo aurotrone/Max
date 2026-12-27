@@ -2,7 +2,7 @@ import path from "node:path";
 import {
   clampTimerTimeoutMs,
   parseStrictPositiveInteger,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { raceWithTimeout } from "../../packages/retry/src/index.js";
 import type { DiscoveryConfig, MdnsDiscoveryMode } from "../config/types.gateway.js";
 import { isTruthyEnvValue } from "../infra/env.js";
@@ -18,22 +18,22 @@ import { runExec } from "../process/exec.js";
 function formatBonjourInstanceName(displayName: string) {
   const trimmed = displayName.trim();
   if (!trimmed) {
-    return "Aurotrone";
+    return "Max";
   }
-  if (/aurotrone/i.test(trimmed)) {
+  if (/max/i.test(trimmed)) {
     return trimmed;
   }
-  return `${trimmed} (Aurotrone)`;
+  return `${trimmed} (Max)`;
 }
 
 function resolveBonjourCliPath(): string | undefined {
-  const envPath = process.env.AUROTRONE_CLI_PATH?.trim();
+  const envPath = process.env.MAX_CLI_PATH?.trim();
   if (envPath) {
     return envPath;
   }
 
   const execDir = path.dirname(process.execPath);
-  const siblingCli = path.join(execDir, "aurotrone");
+  const siblingCli = path.join(execDir, "max");
   if (isRegularFile(siblingCli)) {
     return siblingCli;
   }
@@ -44,13 +44,13 @@ function resolveBonjourCliPath(): string | undefined {
   }
 
   const cwd = process.cwd();
-  return [path.join(cwd, "dist", "index.js"), path.join(cwd, "bin", "aurotrone")].find(
+  return [path.join(cwd, "dist", "index.js"), path.join(cwd, "bin", "max")].find(
     isRegularFile,
   );
 }
 
 async function resolveTailnetDnsHint(opts?: { enabled?: boolean }): Promise<string | undefined> {
-  const envValue = process.env.AUROTRONE_TAILNET_DNS?.trim().replace(/\.$/, "");
+  const envValue = process.env.MAX_TAILNET_DNS?.trim().replace(/\.$/, "");
   if (envValue) {
     return envValue;
   }
@@ -139,7 +139,7 @@ export async function startGatewayDiscovery(params: {
     }
     const localEnabled =
       generation.mode !== "off" &&
-      !isTruthyEnvValue(process.env.AUROTRONE_DISABLE_BONJOUR) &&
+      !isTruthyEnvValue(process.env.MAX_DISABLE_BONJOUR) &&
       process.env.NODE_ENV !== "test" &&
       !process.env.VITEST;
     const minimal = generation.mode !== "full";
@@ -156,7 +156,7 @@ export async function startGatewayDiscovery(params: {
       gatewayTlsEnabled: params.gatewayTls?.enabled ?? false,
       gatewayTlsFingerprintSha256: generation.tlsFingerprint,
       gatewayDirectReachable: params.gatewayDirectReachable === true,
-      sshPort: minimal ? undefined : (parseTcpPort(process.env.AUROTRONE_SSH_PORT) ?? undefined),
+      sshPort: minimal ? undefined : (parseTcpPort(process.env.MAX_SSH_PORT) ?? undefined),
       tailnetDns,
       cliPath: minimal ? undefined : resolveBonjourCliPath(),
       minimal,
@@ -192,7 +192,7 @@ export async function startGatewayDiscovery(params: {
     const advertiseTimeoutMs =
       clampTimerTimeoutMs(
         parseStrictPositiveInteger(
-          process.env.AUROTRONE_GATEWAY_DISCOVERY_ADVERTISE_TIMEOUT_MS?.trim(),
+          process.env.MAX_GATEWAY_DISCOVERY_ADVERTISE_TIMEOUT_MS?.trim(),
         ),
       ) ?? 5_000;
     for (const [entry, advertisement] of generation.services) {

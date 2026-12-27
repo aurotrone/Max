@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { FsSafeError } from "aurotrone/plugin-sdk/security-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { FsSafeError } from "max/plugin-sdk/security-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyMemoryWikiMutation } from "./apply.js";
 import { importChatGptConversations } from "./chatgpt-import.js";
@@ -20,8 +20,8 @@ const securityRuntimeMock = vi.hoisted(() => ({
   readTextFailureInjected: false,
 }));
 
-vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
+vi.mock("max/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/security-runtime")>();
   return {
     ...actual,
     readRegularFile: async (params: Parameters<typeof actual.readRegularFile>[0]) => {
@@ -49,8 +49,8 @@ const { createTempDir, createVault } = createMemoryWikiTestHarness();
 
 async function addNotes(pagePath: string, note: string) {
   const page = (await fs.readFile(pagePath, "utf8")).replace(
-    "<!-- aurotrone:human:start -->\n<!-- aurotrone:human:end -->",
-    () => `<!-- aurotrone:human:start -->\n${note}\n<!-- aurotrone:human:end -->`,
+    "<!-- max:human:start -->\n<!-- max:human:end -->",
+    () => `<!-- max:human:start -->\n${note}\n<!-- max:human:end -->`,
   );
   await fs.writeFile(pagePath, page, "utf8");
 }
@@ -166,15 +166,15 @@ describe("memory-wiki existing-page read retry", () => {
     "refuses ChatGPT re-import when handwritten Notes are missing the %s marker",
     async (missing) => {
       const { config, exportDir, pagePath } = await createChatGptImportFixture(
-        "```html\n<!-- aurotrone:human:start -->\nExample\n<!-- aurotrone:human:end -->\n```",
+        "```html\n<!-- max:human:start -->\nExample\n<!-- max:human:end -->\n```",
       );
       const page = (await fs.readFile(pagePath, "utf8")).replace(
-        "## Notes\n<!-- aurotrone:human:start -->\n<!-- aurotrone:human:end -->",
+        "## Notes\n<!-- max:human:start -->\n<!-- max:human:end -->",
         [
           "## Notes",
-          ...(missing === "closing" ? ["<!-- aurotrone:human:start -->"] : []),
+          ...(missing === "closing" ? ["<!-- max:human:start -->"] : []),
           "Keep this handwritten note.",
-          ...(missing === "opening" ? ["<!-- aurotrone:human:end -->"] : []),
+          ...(missing === "opening" ? ["<!-- max:human:end -->"] : []),
         ].join("\n"),
       );
       await fs.writeFile(pagePath, page);
@@ -216,7 +216,7 @@ describe("memory-wiki existing-page read retry", () => {
         update = fixture.update;
       }
       const page = await fs.readFile(pagePath, "utf8");
-      const end = page.indexOf("<!-- aurotrone:human:end -->");
+      const end = page.indexOf("<!-- max:human:end -->");
       const malformed = Buffer.concat([
         Buffer.from(`${page.slice(0, end)}Human note: caf`),
         Buffer.from([0xe9]),
@@ -385,11 +385,11 @@ describe("memory-wiki existing-page read retry", () => {
 
   it("refreshes ChatGPT code examples while preserving handwritten Notes verbatim", async () => {
     const transcript = (version: string) =>
-      `~~~html\n<!-- aurotrone:human:start -->\nCode ${version}\n<!-- aurotrone:human:end -->\n~~~`;
+      `~~~html\n<!-- max:human:start -->\nCode ${version}\n<!-- max:human:end -->\n~~~`;
     const { config, exportDir, pagePath } = await createChatGptImportFixture(transcript("v1"));
     const userNote = [
       "Energy identity $$E=mc^2$$ and match $& and prefix $` and suffix $' end.",
-      "Example marker: <!-- aurotrone:human:end -->",
+      "Example marker: <!-- max:human:end -->",
       "Keep this trailing handwritten note.",
     ].join("\n");
     await addNotes(pagePath, userNote);

@@ -1,5 +1,5 @@
-import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { runExistingMaxStateWriteTransaction } from "../state/max-state-db-existing-write.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { inspectNewerRecoveryHistory, needsPostCoreRepair } from "./update-run-activity.js";
 import type { UpdateRunLedgerOptions } from "./update-run-codec.js";
@@ -68,7 +68,7 @@ export function reconcileUpdateRunCandidatesInWorker(
   const { candidates, selection: input, busyTimeoutMs, redactPaths } = command;
   const options = { ...stateOptions, busyTimeoutMs, redactPaths };
   assertCurrent("transaction");
-  return runExistingAurotroneStateWriteTransaction(
+  return runExistingMaxStateWriteTransaction(
     ({ db }) => {
       const selected = candidates.flatMap(({ record }) => {
         const current = readUpdateRunRecord(db, record.runId);
@@ -86,7 +86,7 @@ export function reconcileUpdateRunCandidatesInWorker(
           history.incomplete
         ) {
           throw new Error(
-            "Update history changed during inspection and now needs post-core maintenance. Retry aurotrone update repair; if the managed Gateway cannot stop, run aurotrone gateway stop --force first.",
+            "Update history changed during inspection and now needs post-core maintenance. Retry max update repair; if the managed Gateway cannot stop, run max gateway stop --force first.",
           );
         }
       }
@@ -149,7 +149,7 @@ export function reconcileUpdateRunCandidatesInWorker(
               rule === LEGACY_UPDATE_RUN_EXPIRED_REASON || rule === "handoff-terminated"
                 ? rule
                 : "abandoned",
-            nextAction: "Run `aurotrone update repair` before retrying the update.",
+            nextAction: "Run `max update repair` before retrying the update.",
           });
         }
         const saved = persistRun(db, record, options);

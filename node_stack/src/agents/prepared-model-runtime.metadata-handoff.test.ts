@@ -2,7 +2,7 @@
 import { usePreparedModelRuntimeHarness } from "./prepared-model-runtime.test-harness.js";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { diffConfigPaths } from "../gateway/config-diff.js";
 import { buildGatewayReloadPlan } from "../gateway/config-reload-plan.js";
 import {
@@ -49,7 +49,7 @@ describe("prepared model runtime metadata handoff", () => {
         return registry;
       },
     );
-    const config = (model: string): AurotroneConfig => ({
+    const config = (model: string): MaxConfig => ({
       agents: {
         defaults: { models: { "fixture/a": {}, "fixture/b": {} } },
         entries: { worker: { model } },
@@ -105,7 +105,7 @@ describe("prepared model runtime metadata handoff", () => {
       .spyOn(manifestEligibility, "loadManifestMetadataSnapshot")
       .mockReturnValue(captured);
     const previousRegistry = captureActivePluginRegistrySnapshot();
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { model: "fixture/raw" }, entries: { pro: {} } },
     };
     mocks.configuredAgentIds = ["pro"];
@@ -137,7 +137,7 @@ describe("prepared model runtime metadata handoff", () => {
       const original = getPreparedModelRuntimeSnapshot(fixture.agentInput("pro", config))!;
       discovery.mockClear().mockReturnValue(metadata("ambient"));
       mocks.configuredAgentIds = ["pro", "new-agent"];
-      const nextConfig: AurotroneConfig = {
+      const nextConfig: MaxConfig = {
         agents: { ...config.agents, entries: { pro: {}, "new-agent": {} } },
       };
 
@@ -168,26 +168,26 @@ describe("auth replacement publication", () => {
   const dispatch = (agentId = "default") => loadPublishedDispatch({ agentId });
   const staticOptions = { gatewayLifecycle: true, catalogMode: "static" as const };
   const build = () => createDeferred<Record<string, never>>();
-  const refreshConfigured = (config: AurotroneConfig = {}) =>
+  const refreshConfigured = (config: MaxConfig = {}) =>
     refresh(config, { gatewayLifecycle: true });
-  async function start(agentIds = ["default"], config: AurotroneConfig = {}) {
+  async function start(agentIds = ["default"], config: MaxConfig = {}) {
     mocks.configuredAgentIds = agentIds;
     await refreshConfigured(config);
   }
-  async function staticSnapshot(config: AurotroneConfig = {}) {
+  async function staticSnapshot(config: MaxConfig = {}) {
     mocks.configuredAgentIds = ["default"];
     await refresh(config, staticOptions);
     return prepare(fixture.agentInput("default", config));
   }
   const waitForBuilds = (count: number) =>
-    vi.waitFor(() => expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledTimes(count));
+    vi.waitFor(() => expect(mocks.ensureMaxModelsJson).toHaveBeenCalledTimes(count));
   function holdBuilds(...builds: ReturnType<typeof build>[]) {
     for (const pending of builds) {
-      mocks.ensureAurotroneModelsJson.mockImplementationOnce(async () => await pending.promise);
+      mocks.ensureMaxModelsJson.mockImplementationOnce(async () => await pending.promise);
     }
   }
   function routeBuilds(builds: Record<string, ReturnType<typeof build>>) {
-    mocks.ensureAurotroneModelsJson.mockImplementation(async (_config, directory) => {
+    mocks.ensureMaxModelsJson.mockImplementation(async (_config, directory) => {
       const pending = Object.entries(builds).find(([id]) => agentDir(id) === directory)?.[1];
       return pending ? await pending.promise : {};
     });
@@ -264,7 +264,7 @@ describe("auth replacement publication", () => {
     mutate("other");
     await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(3));
     // One failed component blocks the global notification, not the successful owner's check.
-    mocks.ensureAurotroneModelsJson
+    mocks.ensureMaxModelsJson
       .mockImplementationOnce(async () => ({}))
       .mockRejectedValueOnce(new Error("other failed"));
     mutate("worker");
@@ -274,7 +274,7 @@ describe("auth replacement publication", () => {
     mocks.configuredAgentIds.push("new-agent");
     await using work = pendingWork();
     const pending = work.build();
-    mocks.ensureAurotroneModelsJson.mockImplementationOnce(pending.run);
+    mocks.ensureMaxModelsJson.mockImplementationOnce(pending.run);
     const publication = work.track(refresh({}, scoped));
     await pending.started;
     mutate("other");
@@ -299,7 +299,7 @@ describe("auth replacement publication", () => {
     const { events, unregister } = observePhases();
     work.defer(unregister);
     let defaultBuildCount = 0;
-    mocks.ensureAurotroneModelsJson.mockImplementation(async (_config, directory) => {
+    mocks.ensureMaxModelsJson.mockImplementation(async (_config, directory) => {
       if (directory !== agentDir("default")) {
         return {};
       }
@@ -358,7 +358,7 @@ describe("auth replacement publication", () => {
     builds.default.resolve({});
     builds.worker.resolve({});
     await vi.waitFor(() =>
-      expect(mocks.ensureAurotroneModelsJson.mock.calls.length).toBeGreaterThanOrEqual(6),
+      expect(mocks.ensureMaxModelsJson.mock.calls.length).toBeGreaterThanOrEqual(6),
     );
 
     builds.research.reject(refreshError);

@@ -3,8 +3,8 @@ import { createWriteStream } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { withUpdateCommandExecutor } from "../cli/update-cli/update-command-executor.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -41,7 +41,7 @@ import { runStep } from "../infra/update-runner-command.js";
 import type { CommandRunner } from "../infra/update-runner-types.js";
 import { withCommandProcessScope } from "../process/exec-spawn.js";
 import { runCommandWithTimeout } from "../process/exec.js";
-import { parsePackageAurotroneSchemaVersions } from "../state/aurotrone-schema-versions.js";
+import { parsePackageMaxSchemaVersions } from "../state/max-schema-versions.js";
 import { preparePackage } from "../update/prepare-package.js";
 import { buildTimeoutAbortSignal } from "../utils/fetch-timeout.js";
 import {
@@ -65,10 +65,10 @@ export async function prepareNodeRuntimeUpdate(params: {
 }): Promise<PreparedNodeRuntimeUpdate> {
   const version = params.targetVersion.trim();
   if (!isExactRegistryVersion(version)) {
-    throw new Error("Node auto-update requires an exact published Aurotrone version.");
+    throw new Error("Node auto-update requires an exact published Max version.");
   }
   params.signal?.throwIfAborted();
-  const spec = `aurotrone@${version}`;
+  const spec = `max@${version}`;
   const manager = process.versions.bun && process.platform !== "win32" ? "bun" : "npm";
   const registryTarget = resolveUpdateRegistryTarget();
   const registryManifest =
@@ -107,16 +107,16 @@ export async function prepareNodeRuntimeUpdate(params: {
     }
     metadata = resolved.metadata;
   }
-  if (metadata.name !== "aurotrone" || metadata.version !== version || !metadata.integrity) {
+  if (metadata.name !== "max" || metadata.version !== version || !metadata.integrity) {
     throw new Error(
       "Node auto-update registry metadata does not identify the requested release and integrity.",
     );
   }
   assertNodeRuntimeSchemaVersions(
-    parsePackageAurotroneSchemaVersions({
+    parsePackageMaxSchemaVersions({
       name: metadata.name,
       version: metadata.version,
-      aurotrone: metadata.packageAurotrone,
+      max: metadata.packageMax,
     }),
   );
   const integrity = metadata.integrity;
@@ -141,7 +141,7 @@ export async function prepareNodeRuntimeUpdate(params: {
     generationRoot: string,
   ): Promise<PreparedNodeRuntimeUpdate | { invalidRuntime: string }> => {
     const layout = resolveNpmGlobalPrefixLayoutFromPrefix(generationRoot);
-    const packageRoot = path.join(layout.globalRoot, "aurotrone");
+    const packageRoot = path.join(layout.globalRoot, "max");
     const prepared = { runtimeRoot: generationRoot, packageRoot, version, integrity };
 
     return await withUpdateCommandExecutor(randomUUID(), async (executor) => {
@@ -166,7 +166,7 @@ export async function prepareNodeRuntimeUpdate(params: {
         return prepared;
       }
 
-      return await withInstallWorkspace("aurotrone-node-update-", async (workspace) => {
+      return await withInstallWorkspace("max-node-update-", async (workspace) => {
         assertCurrent();
         let archivePath: string;
         if (registryManifest) {
@@ -230,7 +230,7 @@ export async function prepareNodeRuntimeUpdate(params: {
           if (!packed.ok) {
             throw new Error(packed.error);
           }
-          if (packed.metadata.name !== "aurotrone" || packed.metadata.version !== version) {
+          if (packed.metadata.name !== "max" || packed.metadata.version !== version) {
             throw new Error("Node auto-update archive does not match the requested release.");
           }
           const drift = await resolveNpmIntegrityDriftWithDefaultMessage({
@@ -246,8 +246,8 @@ export async function prepareNodeRuntimeUpdate(params: {
         const env = await createGlobalInstallEnv(
           {
             ...process.env,
-            AUROTRONE_STATE_DIR: path.join(workspace, "state"),
-            AUROTRONE_CONFIG_PATH: path.join(workspace, "aurotrone.json"),
+            MAX_STATE_DIR: path.join(workspace, "state"),
+            MAX_CONFIG_PATH: path.join(workspace, "max.json"),
             ...(manager === "bun"
               ? {
                   BUN_INSTALL_GLOBAL_DIR: path.dirname(layout.globalRoot),
@@ -329,7 +329,7 @@ export async function prepareNodeRuntimeUpdate(params: {
           timeoutMs: AUTO_UPDATE_STEP_TIMEOUT_MS,
           pkgRoot: packageRoot,
           honorPackageRoot: true,
-          packageName: "aurotrone",
+          packageName: "max",
           ...(manager === "bun" ? { env } : {}),
         });
         if (
@@ -361,7 +361,7 @@ export async function prepareNodeRuntimeUpdate(params: {
         const result = await runGlobalPackageUpdateSteps({
           installTarget,
           installSpec: archivePath,
-          packageName: "aurotrone",
+          packageName: "max",
           runCommand,
           runStep: runInstallStep,
           timeoutMs: AUTO_UPDATE_STEP_TIMEOUT_MS,

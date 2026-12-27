@@ -102,7 +102,7 @@ it("keeps a worker with missing parent admission conservative for its lifetime",
 it.each([
   [
     "diagnostic override",
-    { env: { AUROTRONE_DIAGNOSTICS: "sqlite.close.conservative" } },
+    { env: { MAX_DIAGNOSTICS: "sqlite.close.conservative" } },
     false,
     "diagnostic flag",
     0,

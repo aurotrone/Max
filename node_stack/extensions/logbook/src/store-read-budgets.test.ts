@@ -4,8 +4,8 @@ import { DatabaseSync } from "node:sqlite";
 import {
   openNodeSqliteDatabase,
   type SqliteWorkerBackend,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/sqlite-worker-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { LogbookOperations } from "./store-contract.js";
 import { createSqliteWorkerBackend } from "./store.worker.js";
@@ -21,8 +21,8 @@ const reads = vi.hoisted(() => ({
 const preparations = vi.hoisted(() => new Map<string, number>());
 const batchReads = vi.hoisted(() => [] as string[][]);
 const schemaStatements = vi.hoisted(() => [] as string[]);
-vi.mock("aurotrone/plugin-sdk/sqlite-worker-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/sqlite-worker-runtime")>();
+vi.mock("max/plugin-sdk/sqlite-worker-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/sqlite-worker-runtime")>();
   return {
     ...actual,
     openNodeSqliteDatabase: (...args: Parameters<typeof actual.openNodeSqliteDatabase>) => {

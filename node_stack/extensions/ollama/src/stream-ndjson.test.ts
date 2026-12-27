@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import { createClosedChunkStream } from "../../test-support/streaming-error-response.js";
 import { parseNdjsonStream } from "./stream-ndjson.js";
@@ -50,13 +50,13 @@ describe("parseNdjsonStream", () => {
     const reader = mockNdjsonReader([`${prefix}\u{1f600}tail`], { trailingNewline: false });
 
     await expect(expectNoParsedChunks(reader)).rejects.toMatchObject({
-      message: "Aurotrone transport error: malformed_streaming_fragment",
+      message: "Max transport error: malformed_streaming_fragment",
     });
   });
 
   it.each(["null"])("rejects non-object NDJSON records: %s", async (record) => {
     await expect(expectNoParsedChunks(mockNdjsonReader([record]))).rejects.toThrow(
-      "Aurotrone transport error: malformed_streaming_fragment",
+      "Max transport error: malformed_streaming_fragment",
     );
   });
 });

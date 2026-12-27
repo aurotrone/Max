@@ -1,6 +1,6 @@
 import { pickConfigEnvValues } from "../config/config-env-values.js";
 import { resolveStateDir, stateDirectoryEnvironmentKeys } from "../config/state-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadAuthProfileStoreForRuntimeAsync } from "./auth-profiles.js";
 import {
   assertAuthProfileMigrationStateAtDatabasePath,
@@ -13,21 +13,21 @@ import { assertRuntimeProviderSecretOwnerAvailable } from "./model-auth-runtime-
 
 const authStoreEnvironmentKeys = [
   ...stateDirectoryEnvironmentKeys,
-  "AUROTRONE_AGENT_DIR",
-  "AUROTRONE_OAUTH_DIR",
-  "AUROTRONE_SUPERVISOR_MODE",
+  "MAX_AGENT_DIR",
+  "MAX_OAUTH_DIR",
+  "MAX_SUPERVISOR_MODE",
 ];
 
 export async function assertProviderAuthReady(params: {
   provider: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentDir?: string;
 }): Promise<void> {
   const env = pickConfigEnvValues(
     getScopedAuthProfileEnv() ?? process.env,
     authStoreEnvironmentKeys,
   );
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const databasePath = params.agentDir
     ? resolveAuthProfileDatabasePath(params.agentDir)
     : undefined;

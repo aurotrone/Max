@@ -20,9 +20,9 @@ const DEFAULT_RAW_SCHEMA_ERROR =
 const GATEWAY_SCHEMA_ERRORS = [
   String.raw`LLM request rejected: The following tools cannot be used with reasoning\.effort \'minimal\'\: web\_search\.`,
   "provider rejected the request schema or tool payload",
-  "The AI service couldn't accept this request. Try a new conversation with /new, or choose another model in the Aurotrone app.",
+  "The AI service couldn't accept this request. Try a new conversation with /new, or choose another model in the Max app.",
 ];
-const SUCCESS_MARKER = "AUROTRONE_SCHEMA_E2E_OK";
+const SUCCESS_MARKER = "MAX_SCHEMA_E2E_OK";
 
 function readExpectedRawSchemaError() {
   return process.env.RAW_SCHEMA_ERROR?.trim() || DEFAULT_RAW_SCHEMA_ERROR;
@@ -37,9 +37,9 @@ function resolveGatewayPort(env = process.env) {
 }
 
 async function gatewayAgent(params) {
-  const token = process.env.AUROTRONE_GATEWAY_TOKEN;
+  const token = process.env.MAX_GATEWAY_TOKEN;
   if (!token) {
-    throw new Error("missing PORT/AUROTRONE_GATEWAY_TOKEN");
+    throw new Error("missing PORT/MAX_GATEWAY_TOKEN");
   }
   const port = resolveGatewayPort();
 

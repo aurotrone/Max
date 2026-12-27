@@ -1,8 +1,8 @@
 import type { ModelApi } from "../../../config/model-config-vocabulary.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { createSubsystemLogger } from "../../../logging/subsystem.js";
 import { isUserModelAuthProfileId } from "../../../state/user-model-account-id.js";
-import { AUROTRONE_AGENT_RUNTIME_ID } from "../../agent-runtime-id.js";
+import { MAX_AGENT_RUNTIME_ID } from "../../agent-runtime-id.js";
 import { resolveAgentDir } from "../../agent-scope-config.js";
 import { ensureAuthProfileStoreWithoutExternalProfilesAsync } from "../../auth-profiles.js";
 import { resolveRunEntryCliRuntime } from "../../embedded-agent-runner/run-entry-runtime.js";
@@ -69,7 +69,7 @@ function describeSpawnAuth(
 type SpawnModelTransport = { api?: ModelApi; baseUrl?: string };
 
 function resolveSpawnModelTransport(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   provider: string;
   model: string;
   owner?: { modelCatalog?: { entries: readonly ModelCatalogEntry[] } };
@@ -88,7 +88,7 @@ function resolveSpawnModelTransport(params: {
 }
 
 async function resolveSpawnRuntime(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   provider: string;
   model: string;
@@ -175,7 +175,7 @@ async function evaluatePreparedSpawnAuth(params: {
 }
 
 export async function resolveSpawnBillingRoute(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   workspaceDir?: string;
   provider: string;
@@ -239,7 +239,7 @@ export async function resolveSpawnBillingRoute(params: {
     if (
       !preparedAuthStore &&
       evaluation.availability === false &&
-      resolvedRuntime !== AUROTRONE_AGENT_RUNTIME_ID
+      resolvedRuntime !== MAX_AGENT_RUNTIME_ID
     ) {
       return { resolvedRuntime, resolvedAuth: "unknown" };
     }

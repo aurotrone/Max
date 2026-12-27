@@ -1,5 +1,5 @@
-import { toErrorObject as toLintErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { toErrorObject as toLintErrorObject } from "@max/normalization-core/error-coercion";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import { sleepWithAbort } from "../infra/backoff.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {

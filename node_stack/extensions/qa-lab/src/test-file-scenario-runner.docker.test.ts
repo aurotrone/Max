@@ -39,13 +39,13 @@ const makeTempRepo = (prefix: string) => harness.makeTempRepo(prefix);
 type RunOptions = Parameters<typeof runQaTestFileScenarios>[0];
 type PrepareOptions = Parameters<typeof prepareDockerE2eEnvironment>[0];
 type ScriptExecution = Extract<RunOptions["scenarios"][number]["execution"], { kind: "script" }>;
-const packageInfo = { name: "aurotrone", version: "2026.8.1", sha256: "b".repeat(64) };
+const packageInfo = { name: "max", version: "2026.8.1", sha256: "b".repeat(64) };
 const registryInfo = { candidateVersion: "2026.8.1", manifestSha256: "c".repeat(64) };
 const commandResult = (exitCode = 0, stdout = "", stderr = "") => ({ exitCode, stdout, stderr });
 
 function candidateManifest(repoRoot?: string, registry = false, packageName = "candidate.tgz") {
   return {
-    schema: "aurotrone.qa-docker-candidate/v1",
+    schema: "max.qa-docker-candidate/v1",
     schemaVersion: 1,
     sourceSha: "a".repeat(40),
     candidate: repoRoot
@@ -91,7 +91,7 @@ async function writeSummary(
   command: QaScenarioCommandExecution,
   statuses: Record<string, number> = { "gateway-network": 0 },
 ) {
-  const logDir = command.env.AUROTRONE_DOCKER_ALL_LOG_DIR;
+  const logDir = command.env.MAX_DOCKER_ALL_LOG_DIR;
   if (!logDir) {
     throw new Error("missing Docker scheduler log dir");
   }
@@ -134,20 +134,20 @@ it("prepares the exact Docker lane union in a sanitized bound environment", asyn
   const runCommand = vi.fn(async (command: QaScenarioCommandExecution) => {
     expect(command.env).toMatchObject({
       KEEP_ME: "yes",
-      AUROTRONE_DOCKER_ALL_LANES: "gateway-network,openai-chat-tools,onboard",
-      AUROTRONE_DOCKER_E2E_REPO_ROOT: repoRoot,
+      MAX_DOCKER_ALL_LANES: "gateway-network,openai-chat-tools,onboard",
+      MAX_DOCKER_E2E_REPO_ROOT: repoRoot,
     });
-    expect(command.env).not.toHaveProperty("AUROTRONE_DOCKER_ALL_BUILD");
-    expect(command.env).not.toHaveProperty("AUROTRONE_CURRENT_PACKAGE_TGZ");
-    expect(command.env).not.toHaveProperty("AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR");
-    return writeDockerCandidateManifest(command, candidateManifest(repoRoot, true, "aurotrone.tgz"));
+    expect(command.env).not.toHaveProperty("MAX_DOCKER_ALL_BUILD");
+    expect(command.env).not.toHaveProperty("MAX_CURRENT_PACKAGE_TGZ");
+    expect(command.env).not.toHaveProperty("MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR");
+    return writeDockerCandidateManifest(command, candidateManifest(repoRoot, true, "max.tgz"));
   });
   const env = await prepare(repoRoot, {
     env: {
       KEEP_ME: "yes",
-      AUROTRONE_DOCKER_ALL_BUILD: "1",
-      AUROTRONE_CURRENT_PACKAGE_TGZ: "/stale.tgz",
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: "/stale-registry",
+      MAX_DOCKER_ALL_BUILD: "1",
+      MAX_CURRENT_PACKAGE_TGZ: "/stale.tgz",
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: "/stale-registry",
     },
     runCommand,
     scenarios: [
@@ -164,14 +164,14 @@ it("prepares the exact Docker lane union in a sanitized bound environment", asyn
   expect(Object.isFrozen(env)).toBe(true);
   expect(env).toEqual({
     KEEP_ME: "yes",
-    AUROTRONE_DOCKER_E2E_REPO_ROOT: repoRoot,
-    AUROTRONE_DOCKER_E2E_SELECTED_SHA: "a".repeat(40),
-    AUROTRONE_CURRENT_PACKAGE_TGZ: path.join(repoRoot, "aurotrone.tgz"),
-    AUROTRONE_CURRENT_PACKAGE_VERSION: "2026.8.1",
-    AUROTRONE_CURRENT_PACKAGE_SHA256: "b".repeat(64),
-    AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: path.join(repoRoot, "registry"),
-    AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: "2026.8.1",
-    AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: "c".repeat(64),
+    MAX_DOCKER_E2E_REPO_ROOT: repoRoot,
+    MAX_DOCKER_E2E_SELECTED_SHA: "a".repeat(40),
+    MAX_CURRENT_PACKAGE_TGZ: path.join(repoRoot, "max.tgz"),
+    MAX_CURRENT_PACKAGE_VERSION: "2026.8.1",
+    MAX_CURRENT_PACKAGE_SHA256: "b".repeat(64),
+    MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: path.join(repoRoot, "registry"),
+    MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: "2026.8.1",
+    MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: "c".repeat(64),
   });
 });
 
@@ -207,7 +207,7 @@ it("keeps prepared Docker receipts immutable and rejects launch/environment mism
     runtime: { id: null, version: null },
     package: {
       kind: "npm-tarball",
-      spec: "aurotrone",
+      spec: "max",
       version: "2026.8.1",
       integrity: `sha256:${"b".repeat(64)}`,
     },
@@ -231,7 +231,7 @@ it("keeps prepared Docker receipts immutable and rejects launch/environment mism
         outputDir: path.join(repoRoot, mismatch),
         env: {
           ...env,
-          ...(mismatch === "package" ? { AUROTRONE_CURRENT_PACKAGE_SHA256: "d".repeat(64) } : {}),
+          ...(mismatch === "package" ? { MAX_CURRENT_PACKAGE_SHA256: "d".repeat(64) } : {}),
         },
         evidenceAnchors: owner.anchors,
         runCommand,
@@ -269,16 +269,16 @@ describe("qa test file scenario runner", () => {
       runCommand: async (command) => {
         commands.push(command);
         const exitCode = commands.length === 1 ? 1 : 0;
-        const names = command.env.AUROTRONE_DOCKER_ALL_LANES!.split(",");
+        const names = command.env.MAX_DOCKER_ALL_LANES!.split(",");
         await writeSummary(command, Object.fromEntries(names.map((name) => [name, exitCode])));
         return commandResult(exitCode, `actual batch ${commands.length}`);
       },
     });
     expect(prepareCommand).toHaveBeenCalledTimes(1);
-    expect(prepareCommand.mock.calls[0]![0].env.AUROTRONE_DOCKER_ALL_LANES).toBe(
+    expect(prepareCommand.mock.calls[0]![0].env.MAX_DOCKER_ALL_LANES).toBe(
       "gateway-network,openai-chat-tools",
     );
-    expect(commands.map((command) => command.env.AUROTRONE_DOCKER_ALL_LANES)).toEqual([
+    expect(commands.map((command) => command.env.MAX_DOCKER_ALL_LANES)).toEqual([
       "gateway-network,openai-chat-tools",
       "gateway-network",
     ]);
@@ -296,9 +296,9 @@ describe("qa test file scenario runner", () => {
 
   it("keeps hostile inherited Docker state out of a prepared package-free run", async () => {
     const repoRoot = await makeTempRepo("qa-docker-replace-env-");
-    vi.stubEnv("AUROTRONE_DOCKER_ALL_POISON", "hostile");
-    vi.stubEnv("AUROTRONE_CURRENT_PACKAGE_TGZ", "/hostile.tgz");
-    vi.stubEnv("AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR", "/hostile-registry");
+    vi.stubEnv("MAX_DOCKER_ALL_POISON", "hostile");
+    vi.stubEnv("MAX_CURRENT_PACKAGE_TGZ", "/hostile.tgz");
+    vi.stubEnv("MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR", "/hostile-registry");
     const prepared = await prepare(repoRoot, {
       env: { ...process.env, KEEP_ME: "yes" },
       scenarios: [makeDockerE2eScenario("one", "gateway-network")],
@@ -311,10 +311,10 @@ describe("qa test file scenario runner", () => {
       envMode: "replace",
       scenarios: [makeDockerE2eScenario("one", "gateway-network")],
       runCommand: async (command) => {
-        expect(command.env.AUROTRONE_DOCKER_ALL_POISON).toBeUndefined();
-        expect(command.env.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR).toBeUndefined();
-        expect(command.env.AUROTRONE_CURRENT_PACKAGE_TGZ).toBe(undefined);
-        expect(command.env.AUROTRONE_DOCKER_E2E_REPO_ROOT).toBe(repoRoot);
+        expect(command.env.MAX_DOCKER_ALL_POISON).toBeUndefined();
+        expect(command.env.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR).toBeUndefined();
+        expect(command.env.MAX_CURRENT_PACKAGE_TGZ).toBe(undefined);
+        expect(command.env.MAX_DOCKER_E2E_REPO_ROOT).toBe(repoRoot);
         await writeSummary(command);
         return commandResult();
       },
@@ -355,7 +355,7 @@ describe("qa test file scenario runner", () => {
       runCommand: async (command) => {
         const isDocker = command.args[0] === "scripts/test-docker-all.mjs";
         const scenarioId = isDocker
-          ? command.env.AUROTRONE_DOCKER_ALL_LANE_TIMEOUT_MS === "3000"
+          ? command.env.MAX_DOCKER_ALL_LANE_TIMEOUT_MS === "3000"
             ? "long-docker"
             : "short-docker"
           : path.basename(command.args[2]!, ".ts");
@@ -437,10 +437,10 @@ describe("qa test file scenario runner", () => {
       args: ["scripts/test-docker-all.mjs"],
       command: process.execPath,
       env: {
-        AUROTRONE_DOCKER_ALL_FAIL_FAST: "0",
-        AUROTRONE_DOCKER_ALL_LANES:
+        MAX_DOCKER_ALL_FAIL_FAST: "0",
+        MAX_DOCKER_ALL_LANES:
           "openai-chat-tools,bundled-plugin-install-uninstall,gateway,gateway-network",
-        AUROTRONE_DOCKER_ALL_LANE_TIMEOUT_MS: "1800000",
+        MAX_DOCKER_ALL_LANE_TIMEOUT_MS: "1800000",
       },
     });
     expect(result.results).toMatchObject([

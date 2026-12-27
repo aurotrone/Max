@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import type { SessionActorAuthority } from "./session-actor-contract.js";
 import type {
@@ -53,7 +53,7 @@ const ids = (events: readonly unknown[]) =>
   events.flatMap((event) => (isRecord(event) && typeof event.id === "string" ? [event.id] : []));
 const messageIds = (messages: readonly unknown[]) =>
   messages.flatMap((item) =>
-    isRecord(item) && isRecord(item["__aurotrone"]) ? [item["__aurotrone"].id] : [],
+    isRecord(item) && isRecord(item["__max"]) ? [item["__max"].id] : [],
   );
 const bytes = (...events: unknown[]) =>
   Buffer.byteLength(events.map((event) => JSON.stringify(event)).join("\n"));
@@ -197,14 +197,14 @@ describe("memory actor history", () => {
     });
     expect(messageIds(historical.messages)).toEqual(["old-user", "old-answer"]);
     expect(historical.messages[1]).toMatchObject({
-      __aurotrone: { truncated: true, reason: "oversized" },
+      __max: { truncated: true, reason: "oversized" },
     });
     const anchored = await read("around-id", {
       options: { messageId: "old-answer", direction: "older", maxMessages: 10 },
     });
     expect(messageIds(anchored.messages)).toEqual(["old-user", "old-answer"]);
     expect(anchored.messages[1]).toMatchObject({
-      __aurotrone: { truncated: true, reason: "oversized" },
+      __max: { truncated: true, reason: "oversized" },
     });
     expect(
       await read("by-id", {
@@ -314,17 +314,17 @@ describe("memory actor history", () => {
       const expectPage = (messages: readonly unknown[], count = 3) => {
         expect(messageIds(messages)).toEqual(identities.slice(0, count));
         messages.forEach((value, index) => {
-          assert(isRecord(value) && isRecord(value["__aurotrone"]));
+          assert(isRecord(value) && isRecord(value["__max"]));
           expect(value.role).toBe(roles[index]);
           if (mask & (1 << index)) {
             expect(value.content).toEqual([
               { type: "text", text: "[chat.history omitted: message too large]" },
             ]);
-            expect(value["__aurotrone"]).toMatchObject({ truncated: true, reason: "oversized" });
+            expect(value["__max"]).toMatchObject({ truncated: true, reason: "oversized" });
           } else {
             expect(value.content).toBe(contents[index]);
-            expect(value["__aurotrone"].truncated).toBeUndefined();
-            expect(value["__aurotrone"].reason).toBeUndefined();
+            expect(value["__max"].truncated).toBeUndefined();
+            expect(value["__max"].reason).toBeUndefined();
           }
         });
         expect(Buffer.byteLength(JSON.stringify(messages))).toBeLessThan(8 * 1024 * 1024);
@@ -362,7 +362,7 @@ describe("memory actor history", () => {
         assert(exact.found && !exact.oversized && isRecord(exact.message));
         expect(exact.message.role).toBe(roles[index]);
         expect(exact.message.content).toBe(contents[index]);
-        expect(isRecord(exact.message["__aurotrone"]) && exact.message["__aurotrone"].truncated).toBe(
+        expect(isRecord(exact.message["__max"]) && exact.message["__max"].truncated).toBe(
           undefined,
         );
       }
@@ -479,7 +479,7 @@ describe("memory actor history", () => {
       message("old", null, "user", "old-body-".repeat(4000)),
       compaction("old", "new"),
       message("new", "compact", "user", "Current", {
-        __aurotrone: { upstreamUserText: "private-prompt", runId: "run" },
+        __max: { upstreamUserText: "private-prompt", runId: "run" },
       }),
     ];
     const { actor, read } = await fixture(events);
@@ -531,7 +531,7 @@ describe("memory actor history facts", () => {
       message("user", null, "user", "Question"),
       message("old-answer", "user", "assistant", "Old branch", {
         idempotencyKey: "old-result",
-        __aurotrone: { runId: "old-run" },
+        __max: { runId: "old-run" },
       }),
     ]);
     expect(await read("title", {})).toEqual({
@@ -541,7 +541,7 @@ describe("memory actor history facts", () => {
     const [, title] = await Promise.all([
       append(
         message("new-answer", "user", "assistant", "**New** branch", {
-          __aurotrone: { runId: "new-run" },
+          __max: { runId: "new-run" },
         }),
       ),
       read("title", {}),
@@ -643,7 +643,7 @@ describe("memory actor history facts", () => {
       type: "custom",
       id: "prompt",
       parentId: "reply",
-      customType: "aurotrone.system-prompt",
+      customType: "max.system-prompt",
       data: { prefix: "x".repeat(150_000), routeKey: "r", historyId: "h" },
     };
     const { read } = await fixture([question, reply, checkpoint]);
@@ -687,7 +687,7 @@ describe("memory actor history facts", () => {
 
   it("updates usage and turn taint at the next input and preserves unavailable usage barriers", async () => {
     const tool = toolResult("tool", "usage", "Network result", {
-      __aurotrone: { resultContentSource: "network" },
+      __max: { resultContentSource: "network" },
     });
     const { storage, append } = await fixture([
       message("user", null, "user", "Question"),
@@ -859,15 +859,15 @@ describe("memory actor history facts", () => {
 
   it("returns raw tail identities while attaching only selected-run active messages", async () => {
     const answer = message("answer", "user", "assistant", "Current answer", {
-      __aurotrone: { runId: "target" },
+      __max: { runId: "target" },
     });
     const { read } = await fixture([
       message("user", null, "user", "Question"),
       message("retired", "user", "assistant", "Abandoned branch", {
-        __aurotrone: { runId: "target" },
+        __max: { runId: "target" },
       }),
       answer,
-      message("other", "answer", "assistant", "Other run", { __aurotrone: { runId: "other" } }),
+      message("other", "answer", "assistant", "Other run", { __max: { runId: "other" } }),
       message("followup", "other", "user", "Next question"),
     ]);
     const facts = await read("anchors", {

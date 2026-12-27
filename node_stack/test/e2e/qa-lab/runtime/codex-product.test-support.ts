@@ -6,7 +6,7 @@ import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
 } from "../../../helpers/fixture-receipts.js";
-import { createAurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../../helpers/max-test-instance.js";
 
 export async function createCodexReceiptClient(root: string) {
   const receipts = await openFixtureReceiptChannel();
@@ -18,7 +18,7 @@ export async function createCodexReceiptClient(root: string) {
   return { receipts, receiptClientUrl: pathToFileURL(clientPath).href };
 }
 
-type InstanceOptions = Parameters<typeof createAurotroneTestInstance>[0];
+type InstanceOptions = Parameters<typeof createMaxTestInstance>[0];
 
 export async function createCodexProductInstance({
   receiptClientUrl,
@@ -37,13 +37,13 @@ export async function createCodexProductInstance({
   const { CODEX_APP_SERVER_VERSION } = await loadBundledPluginFacade<{
     CODEX_APP_SERVER_VERSION: string;
   }>({ pluginId: "codex", artifactBasename: "test-api.js" });
-  return createAurotroneTestInstance({
+  return createMaxTestInstance({
     ...options,
     env: {
-      AUROTRONE_AGENT_HARNESS_FALLBACK: "none",
-      AUROTRONE_QA_CODEX_APP_SERVER_VERSION: CODEX_APP_SERVER_VERSION,
-      AUROTRONE_SKIP_PROVIDERS: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_AGENT_HARNESS_FALLBACK: "none",
+      MAX_QA_CODEX_APP_SERVER_VERSION: CODEX_APP_SERVER_VERSION,
+      MAX_SKIP_PROVIDERS: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
       ...options.env,
     },
     config: {

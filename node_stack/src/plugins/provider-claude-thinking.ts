@@ -9,7 +9,7 @@ import {
   requiresClaudeMandatoryAdaptiveThinking,
   supportsClaudeAdaptiveThinking,
   supportsClaudeNativeXhighEffort,
-} from "@aurotrone/llm-core/model-contracts/anthropic";
+} from "@max/llm-core/model-contracts/anthropic";
 import type { ProviderThinkingProfile } from "./provider-thinking.types.js";
 
 const BASE_CLAUDE_THINKING_LEVELS = [

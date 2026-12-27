@@ -9,8 +9,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-plugin-lifecycle-matrix-e2e" AUROTRONE_PLUGIN_LIFECYCLE_MATRIX_E2E_IMAGE)"
-SKIP_BUILD="${AUROTRONE_PLUGIN_LIFECYCLE_MATRIX_E2E_SKIP_BUILD:-0}"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-plugin-lifecycle-matrix-e2e" MAX_PLUGIN_LIFECYCLE_MATRIX_E2E_IMAGE)"
+SKIP_BUILD="${MAX_PLUGIN_LIFECYCLE_MATRIX_E2E_SKIP_BUILD:-0}"
 LIMITS_SUMMARY=""
 cleanup() {
   if [[ -n "$LIMITS_SUMMARY" ]]; then
@@ -25,16 +25,16 @@ trap cleanup EXIT
 
 DOCKER_ENV_ARGS=(
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-  -e AUROTRONE_SKIP_CHANNELS=1
-  -e AUROTRONE_SKIP_PROVIDERS=1
+  -e MAX_SKIP_CHANNELS=1
+  -e MAX_SKIP_PROVIDERS=1
 )
 if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
-  LIMITS_SUMMARY="$(mktemp "${TMPDIR:-/tmp}/aurotrone-plugin-lifecycle-limits.XXXXXX")"
+  LIMITS_SUMMARY="$(mktemp "${TMPDIR:-/tmp}/max-plugin-lifecycle-limits.XXXXXX")"
   chmod 666 "$LIMITS_SUMMARY"
   DOCKER_ENV_ARGS+=(
     -e GITHUB_ACTIONS
-    -e GITHUB_STEP_SUMMARY=/tmp/aurotrone-limits-summary.md
-    -v "$LIMITS_SUMMARY:/tmp/aurotrone-limits-summary.md"
+    -e GITHUB_STEP_SUMMARY=/tmp/max-limits-summary.md
+    -v "$LIMITS_SUMMARY:/tmp/max-limits-summary.md"
   )
 fi
 
@@ -61,14 +61,14 @@ append_positive_number_env() {
   DOCKER_ENV_ARGS+=(-e "$name=$value")
 }
 
-append_positive_int_env AUROTRONE_PLUGIN_LIFECYCLE_PHASE_TIMEOUT_MS
-append_positive_int_env AUROTRONE_PLUGIN_LIFECYCLE_TIMEOUT_KILL_GRACE_MS
-append_positive_int_env AUROTRONE_PLUGIN_LIFECYCLE_METRIC_POLL_MS
-append_positive_int_env AUROTRONE_PLUGIN_LIFECYCLE_MAX_RSS_KB
-append_positive_int_env AUROTRONE_PLUGIN_LIFECYCLE_MAX_WALL_MS
-append_positive_number_env AUROTRONE_PLUGIN_LIFECYCLE_MAX_CPU_CORE_RATIO
+append_positive_int_env MAX_PLUGIN_LIFECYCLE_PHASE_TIMEOUT_MS
+append_positive_int_env MAX_PLUGIN_LIFECYCLE_TIMEOUT_KILL_GRACE_MS
+append_positive_int_env MAX_PLUGIN_LIFECYCLE_METRIC_POLL_MS
+append_positive_int_env MAX_PLUGIN_LIFECYCLE_MAX_RSS_KB
+append_positive_int_env MAX_PLUGIN_LIFECYCLE_MAX_WALL_MS
+append_positive_number_env MAX_PLUGIN_LIFECYCLE_MAX_CPU_CORE_RATIO
 
-PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz plugin-lifecycle-matrix "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}")"
+PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz plugin-lifecycle-matrix "${MAX_CURRENT_PACKAGE_TGZ:-}")"
 docker_e2e_package_mount_args "$PACKAGE_TGZ"
 
 docker_e2e_build_or_reuse "$IMAGE_NAME" plugin-lifecycle-matrix "$ROOT_DIR/scripts/e2e/Dockerfile" "$ROOT_DIR" "bare" "$SKIP_BUILD"

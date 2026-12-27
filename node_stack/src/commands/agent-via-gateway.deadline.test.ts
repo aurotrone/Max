@@ -1,11 +1,11 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { agentCliCommand } from "./agent-via-gateway.js";
 import { gatewaySuccessReply, remoteGatewayConfig } from "./agent-via-gateway.test-support.js";
 
 const callGateway = vi.hoisted(() => vi.fn());
-const config = vi.hoisted((): { current: Partial<AurotroneConfig> } => ({ current: {} }));
+const config = vi.hoisted((): { current: Partial<MaxConfig> } => ({ current: {} }));
 
 // mock-isolation: the CLI must dispatch with this fixture config, not the operator's.
 vi.mock("../config/gateway-dispatch-config.js", () => ({
@@ -28,7 +28,7 @@ const runtime: RuntimeEnv = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubEnv("AUROTRONE_GATEWAY_URL", "");
+  vi.stubEnv("MAX_GATEWAY_URL", "");
   callGateway.mockResolvedValue(gatewaySuccessReply("done"));
 });
 

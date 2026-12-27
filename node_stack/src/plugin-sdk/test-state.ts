@@ -1,5 +1,5 @@
 export {
-  createAurotroneTestState,
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";

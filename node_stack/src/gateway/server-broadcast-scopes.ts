@@ -1,5 +1,5 @@
 import { isProxy } from "node:util/types";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { operatorScopeSatisfied } from "../shared/operator-scope-compat.js";
 import {
   GATEWAY_EVENT_DEVICE_PAIR_CHANGED,
@@ -47,8 +47,8 @@ const EVENT_SCOPE_GUARDS: Record<string, string[]> = {
   heartbeat: [READ_SCOPE],
   "plugin.approval.requested": [APPROVALS_SCOPE],
   "plugin.approval.resolved": [APPROVALS_SCOPE],
-  "aurotrone.approval.requested": [APPROVALS_SCOPE],
-  "aurotrone.approval.resolved": [APPROVALS_SCOPE],
+  "max.approval.requested": [APPROVALS_SCOPE],
+  "max.approval.resolved": [APPROVALS_SCOPE],
   presence: [SESSION_READ_SCOPE],
   shutdown: [],
   "gateway.suspension": [],

@@ -1,21 +1,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as storage from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as storage from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
-  openAurotroneAgentDatabase,
+  openMaxAgentDatabase,
   openNodeSqliteDatabase,
-  resolveAurotroneAgentSqlitePath,
+  resolveMaxAgentSqlitePath,
   tableExists,
-} from "aurotrone/plugin-sdk/sqlite-runtime";
-import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
+} from "max/plugin-sdk/sqlite-runtime";
+import * as sqliteRuntime from "max/plugin-sdk/sqlite-runtime";
 import {
   requireNativeSqliteDatabase,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import * as sqliteWorkerRuntime from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import * as sqliteWorkerRuntime from "max/plugin-sdk/sqlite-worker-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { createDoctorContext } from "../doctor-contract-api.test-support.js";
 import { SESSION_EVIDENCE_NAMESPACE, SHORT_TERM_RECALL_NAMESPACE } from "./memory-core-state.js";
@@ -93,7 +93,7 @@ describe("memory forget source removal", () => {
         corpus,
         `[main/sessions/main/target#L1] ${quote}\n[main/sessions/main/target#L2] User: never published.\n`,
       );
-      const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
+      const db = requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId: "main" }).db);
       storage.ensureMemoryIndexSchema({ db, cacheEnabled: true, ftsEnabled: true });
       const index = memoryIndexFixture(db);
       await h.write("MEMORY.md", when === "before" ? "Edited note.\n" : `- ${quote}\n`);
@@ -165,7 +165,7 @@ describe("memory forget source removal", () => {
         await h.recordOrigins(ids.map((id) => memoryOrigin(key, id)));
       }
       await h.write("MEMORY.md", `${quote}\nKeep this.\n`);
-      const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
+      const db = requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId: "main" }).db);
       storage.ensureMemoryIndexSchema({ db, cacheEnabled: true, ftsEnabled: true });
       memoryIndexFixture(db).chunk("stale", "memory/old.md", { source: "memory", text: quote });
       await (
@@ -194,7 +194,7 @@ describe("memory forget source removal", () => {
   );
 
   it("skips unselectable sources while preserving explicit file removals", async () => {
-    const { db, path: databasePath } = openAurotroneAgentDatabase({ agentId: "main" });
+    const { db, path: databasePath } = openMaxAgentDatabase({ agentId: "main" });
     db.prepare(`INSERT INTO memory_index_sources (path, source, hash, mtime, size)
       VALUES ('memory/retained.md', 'memory', 'retained', 1, 1)`).run();
     const request = indexRequest(databasePath, "MEMORY.md", ["target"]);
@@ -208,7 +208,7 @@ describe("memory forget source removal", () => {
   });
 
   it("streams indexed chunk text instead of materializing the full index", async () => {
-    const { db, path: databasePath } = openAurotroneAgentDatabase({ agentId: "main" });
+    const { db, path: databasePath } = openMaxAgentDatabase({ agentId: "main" });
     memoryIndexFixture(db).chunk("selected", "memory/selected.md", {
       source: "memory",
       text: "Selected indexed detail.",
@@ -237,7 +237,7 @@ describe("memory forget source removal", () => {
   });
 
   it("returns every chunk for a path larger than the runtime argument limit", async () => {
-    const { db, path: databasePath } = openAurotroneAgentDatabase({ agentId: "main" });
+    const { db, path: databasePath } = openMaxAgentDatabase({ agentId: "main" });
     const count = 150_000;
     const insert = db.prepare(`INSERT INTO memory_index_chunks
       (id, path, source, start_line, end_line, hash, model, text, embedding, updated_at)
@@ -268,7 +268,7 @@ describe("memory forget source removal", () => {
   });
 
   it("counts fts and vector rows past the sqlite bind-variable limit for one selected session", async () => {
-    const { db, path: databasePath } = openAurotroneAgentDatabase({ agentId: "main" });
+    const { db, path: databasePath } = openMaxAgentDatabase({ agentId: "main" });
     db.exec("CREATE VIRTUAL TABLE memory_index_chunks_fts USING fts5(id, path, source)");
     expect(
       (
@@ -316,7 +316,7 @@ describe("memory forget source removal", () => {
   });
 
   it("applies a forget past the sqlite bind-variable limit without stranding chunks", async () => {
-    const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
+    const db = requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId: "main" }).db);
     expect((await storage.loadSqliteVecExtension({ db })).ok).toBe(true);
     const indexData = memoryIndexFixture(db);
     db.exec(
@@ -349,8 +349,8 @@ describe("memory forget source removal", () => {
   });
 
   it("retains planning input and placement across dispatch without creating missing stores", async () => {
-    const options = { agentId: "main", env: { AUROTRONE_STATE_DIR: h.stateDir } };
-    const db = openAurotroneAgentDatabase(options).db;
+    const options = { agentId: "main", env: { MAX_STATE_DIR: h.stateDir } };
+    const db = openMaxAgentDatabase(options).db;
     db.prepare(`INSERT INTO memory_index_chunks
       (id, path, source, start_line, end_line, hash, model, text, embedding, updated_at)
       VALUES ('selected', 'memory/selected.md', 'memory', 1, 1, 'hash', 'test', ?, x'', 1)`).run(
@@ -370,8 +370,8 @@ describe("memory forget source removal", () => {
     const alternate = path.join(h.stateDir, "uncreated-alternate");
     try {
       selection.corpusSnippets.clear();
-      options.env.AUROTRONE_STATE_DIR = alternate;
-      vi.stubEnv("AUROTRONE_STATE_DIR", alternate);
+      options.env.MAX_STATE_DIR = alternate;
+      vi.stubEnv("MAX_STATE_DIR", alternate);
       release.resolve();
       const plan = await reading;
       expect(plan.chunks).toEqual([
@@ -391,7 +391,7 @@ describe("memory forget source removal", () => {
       release.resolve();
       await reading.catch(() => undefined);
       transport.mockRestore();
-      vi.stubEnv("AUROTRONE_STATE_DIR", h.stateDir);
+      vi.stubEnv("MAX_STATE_DIR", h.stateDir);
     }
   });
 
@@ -405,10 +405,10 @@ describe("memory forget source removal", () => {
   ] as const)(
     "refuses %s during source validation without repairing its source",
     async (failure, message) => {
-      openAurotroneAgentDatabase({ agentId: "main" });
-      const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
-      await closeAurotroneAgentDatabasesAsync(h.stateDir);
-      closeAurotroneAgentDatabasesForTest(h.stateDir);
+      openMaxAgentDatabase({ agentId: "main" });
+      const databasePath = resolveMaxAgentSqlitePath({ agentId: "main" });
+      await closeMaxAgentDatabasesAsync(h.stateDir);
+      closeMaxAgentDatabasesForTest(h.stateDir);
       const original = await fs.readFile(databasePath);
       try {
         if (failure === "unreadable source") {
@@ -437,20 +437,20 @@ describe("memory forget source removal", () => {
             : origins();
         await expect(reading()).rejects.toThrow(
           failure === "missing required table"
-            ? /missing table memory_index_chunks; run aurotrone doctor --fix to repair it/
+            ? /missing table memory_index_chunks; run max doctor --fix to repair it/
             : message,
         );
         await expect(
           planMemoryIndex(indexSelection(), {
             agentId: "main",
             path: databasePath,
-            env: { AUROTRONE_STATE_DIR: h.stateDir },
+            env: { MAX_STATE_DIR: h.stateDir },
           }),
         ).rejects.toThrow(message);
         expect(await fs.readFile(databasePath)).toEqual(beforeRead);
       } finally {
-        await closeAurotroneAgentDatabasesAsync(h.stateDir);
-        closeAurotroneAgentDatabasesForTest(h.stateDir);
+        await closeMaxAgentDatabasesAsync(h.stateDir);
+        closeMaxAgentDatabasesForTest(h.stateDir);
         await fs.writeFile(databasePath, original);
       }
     },
@@ -473,11 +473,11 @@ describe("memory forget source removal", () => {
       const memoryPath = h.path("MEMORY.md");
       const retained = added
         ? "Unrelated amber detail stays.\n"
-        : "<!-- aurotrone-memory-promotion:survivor-entry -->\n- Retained amber detail.\n";
-      const content = `<!-- aurotrone-memory-promotion:${selected.entryKey} -->\n- Selected violet detail.\n${retained}`;
+        : "<!-- max-memory-promotion:survivor-entry -->\n- Retained amber detail.\n";
+      const content = `<!-- max-memory-promotion:${selected.entryKey} -->\n- Selected violet detail.\n${retained}`;
       await fs.writeFile(memoryPath, content);
       const db = added
-        ? requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db)
+        ? requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId: "main" }).db)
         : undefined;
       if (db) {
         memoryIndexFixture(db).chunk("selected-snapshot", "MEMORY.md", {
@@ -551,9 +551,9 @@ describe("memory forget source removal", () => {
     await h.recordOrigins([origin]);
     const memoryPath = h.path("MEMORY.md");
     const content =
-      "<!-- aurotrone-memory-promotion:selected-entry -->\n- Selected violet detail.\n";
+      "<!-- max-memory-promotion:selected-entry -->\n- Selected violet detail.\n";
     await fs.writeFile(memoryPath, content);
-    const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
+    const db = requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId: "main" }).db);
     const load = storage.loadSqliteVecExtension;
     const loaded = await load({ db });
     expect(loaded.ok).toBe(true);
@@ -573,9 +573,9 @@ describe("memory forget source removal", () => {
     const borrowCaptured = createDeferred<void>();
     const resume = createDeferred<void>();
     let intercepted = false;
-    const open = sqliteRuntime.openAurotroneAgentSqliteWorkerStoreV2;
+    const open = sqliteRuntime.openMaxAgentSqliteWorkerStoreV2;
     const openSpy = vi
-      .spyOn(sqliteRuntime, "openAurotroneAgentSqliteWorkerStoreV2")
+      .spyOn(sqliteRuntime, "openMaxAgentSqliteWorkerStoreV2")
       .mockImplementation(async (...args) => {
         const [options, , worker] = args;
         if (options.path === db.location() && !intercepted) {
@@ -618,11 +618,11 @@ describe("memory forget source removal", () => {
           );
         }),
       ]);
-      closeAurotroneAgentDatabasesForTest(h.stateDir);
+      closeMaxAgentDatabasesForTest(h.stateDir);
       expect(db.isOpen).toBe(false);
-      await closeAurotroneAgentDatabasesAsync(h.stateDir);
+      await closeMaxAgentDatabasesAsync(h.stateDir);
       const successor = requireNativeSqliteDatabase(
-        openAurotroneAgentDatabase({ agentId: "main" }).db,
+        openMaxAgentDatabase({ agentId: "main" }).db,
       );
       expect(successor === db).toBe(false);
       const successorLoaded = await load({ db: successor });
@@ -643,13 +643,13 @@ describe("memory forget source removal", () => {
       resume.resolve();
       openSpy.mockRestore();
       await Promise.allSettled([forgetting]);
-      await closeAurotroneAgentDatabasesAsync(h.stateDir);
+      await closeMaxAgentDatabasesAsync(h.stateDir);
     }
   });
 
   it("forgets 32 sessions and preserves other sources", async () => {
     const sessionCount = 32;
-    const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
+    const db = requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId: "main" }).db);
     const indexData = memoryIndexFixture(db);
     const sessionIds = Array.from({ length: sessionCount }, (_, index) => `target-${index}`);
     const paths = Array.from(
@@ -681,7 +681,7 @@ describe("memory forget source removal", () => {
     );
   });
   it("keeps the index intact when batched admission fails", async () => {
-    const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
+    const db = requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId: "main" }).db);
     const sessionIds = Array.from({ length: 130 }, (_, index) => `target-${index}`);
     const indexData = memoryIndexFixture(db);
     indexData.source("sessions/main/target-0.jsonl", "sessions", "keep-until-admitted");
@@ -718,7 +718,7 @@ describe("memory forget source removal", () => {
 
   it("does not infer hook or participant facts for an archived-only session", async () => {
     await seedMemoryForgetSession("archived", "gmail");
-    const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
+    const db = requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId: "main" }).db);
     db.prepare(
       `INSERT INTO session_participants
          (session_key, identity_namespace, actor_id, contribution_count, first_prompted_at, last_prompted_at)
@@ -739,7 +739,7 @@ describe("memory forget source removal", () => {
   });
   it("previews and forgets selected chunks before optional provenance exists", async () => {
     await seedMemoryForgetSession("target");
-    const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
+    const db = requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId: "main" }).db);
     const indexData = memoryIndexFixture(db);
     indexData.chunk("target", "sessions/main/target.jsonl", { text: "retained session body" });
     indexData.chunk("keep", "sessions/main/other.jsonl", { text: "retained session body" });

@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import type { MessagePresentationButton } from "aurotrone/plugin-sdk/interactive-runtime";
+import type { ChannelMessageActionContext } from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import type { MessagePresentationButton } from "max/plugin-sdk/interactive-runtime";
 import {
   addTestHook,
   initializeGlobalHookRunner,
@@ -12,15 +12,15 @@ import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { getSessionBindingService } from "aurotrone/plugin-sdk/session-binding-runtime";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { getSessionBindingService } from "max/plugin-sdk/session-binding-runtime";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
-  createAurotroneTestState,
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "aurotrone/plugin-sdk/test-state";
+  createMaxTestState,
+  withMaxTestState,
+  type MaxTestState,
+} from "max/plugin-sdk/test-state";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { getOrCreateAccountThrottler } from "./account-throttler.js";
 import { apiThrottler } from "./bot.runtime.js";
@@ -72,19 +72,19 @@ describe("Telegram registered adapter conformance over HTTP", () => {
   const requestFields = (index = 0) => requests[index]!.fields;
   const expectFields = (expected: Record<string, unknown>, index = 0) =>
     expect(requestFields(index)).toMatchObject(expected);
-  type TelegramConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["telegram"]>;
+  type TelegramConfig = NonNullable<NonNullable<MaxConfig["channels"]>["telegram"]>;
   const accountConfig = (
     name: string,
     account: NonNullable<TelegramConfig["accounts"]>[string],
     defaults: TelegramConfig = {},
-  ): AurotroneConfig => ({ channels: { telegram: { ...defaults, accounts: { [name]: account } } } });
+  ): MaxConfig => ({ channels: { telegram: { ...defaults, accounts: { [name]: account } } } });
   const registeredSend = telegramPlugin.message!.send!.payload!;
   type PayloadOptions = Parameters<typeof registeredSend>[0];
   const sendPayload = (
     body: PayloadOptions["payload"],
     options: Partial<Omit<PayloadOptions, "payload">> = {},
   ) => registeredSend({ cfg, to: "123", text: body.text ?? "", payload: body, ...options });
-  let actionCfg: AurotroneConfig;
+  let actionCfg: MaxConfig;
   const action = (
     name: ChannelMessageActionContext["action"],
     params: Record<string, unknown>,
@@ -212,7 +212,7 @@ describe("Telegram registered adapter conformance over HTTP", () => {
   });
 
   it("rejects ambiguous account ownership before dispatch and sends with an explicit owner", async () => {
-    const ownerCfg: AurotroneConfig = {
+    const ownerCfg: MaxConfig = {
       ...cfg,
       agents: { ownership: "explicit", entries: { main: {}, other: {} } },
     };
@@ -276,7 +276,7 @@ describe("Telegram registered adapter conformance over HTTP", () => {
   );
 
   it.each(["host", "legacy", "album"])("keeps %s media under host custody", async (mode) => {
-    await withAurotroneTestState({ prefix: "telegram-registered-media-" }, async () => {
+    await withMaxTestState({ prefix: "telegram-registered-media-" }, async () => {
       setActivePluginRegistry(telegramRegistry());
       const selectedCfg = accountConfig(
         "media",
@@ -530,9 +530,9 @@ describe("Telegram registered adapter conformance over HTTP", () => {
   });
 
   describe("registered durable action delivery", () => {
-    let state: AurotroneTestState;
+    let state: MaxTestState;
     beforeEach(async () => {
-      state = await createAurotroneTestState({ layout: "state-only", prefix: "telegram-actions-" });
+      state = await createMaxTestState({ layout: "state-only", prefix: "telegram-actions-" });
       actionCfg = structuredClone(cfg);
       actionCfg.session = { store: path.join(state.stateDir, "{agentId}", "sessions.json") };
       setTelegramPluginStateRuntimeForTests();

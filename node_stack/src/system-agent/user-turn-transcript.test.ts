@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { installModelPromptProjection } from "../agents/embedded-agent-runner/run/attempt-llm-boundary.js";
 import { SessionManager } from "../agents/sessions/index.js";
@@ -25,7 +25,7 @@ it("projects a detached system-agent prompt without requiring a durable admissio
     await expect(transform([message])).resolves.toMatchObject([
       {
         role: "user",
-        __aurotrone: {
+        __max: {
           modelPromptProjection: { version: 1, text: "Check the configured model. Reply OK." },
         },
       },
@@ -34,7 +34,7 @@ it("projects a detached system-agent prompt without requiring a durable admissio
     expect(manager.getEntries()).toMatchObject([
       { type: "message", message: { role: "user", content: "Check the configured model." } },
     ]);
-    expect(message["__aurotrone"]?.modelPromptProjection).toBeUndefined();
+    expect(message["__max"]?.modelPromptProjection).toBeUndefined();
   } finally {
     restore();
   }

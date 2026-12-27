@@ -1,11 +1,11 @@
 import type { AgentDatabaseAdmissionRefusal } from "./agent-database-admission.js";
 import type { AgentInputRecoveryAdmission } from "./agent-database-preparation-context.js";
-import type { AgentSchemaInspection } from "./aurotrone-agent-schema-inspection.js";
-import type { AurotroneDatabaseSchemaPreflight } from "./aurotrone-database-preflight.types.js";
+import type { AgentSchemaInspection } from "./max-agent-schema-inspection.js";
+import type { MaxDatabaseSchemaPreflight } from "./max-database-preflight.types.js";
 
 export type PendingAgentDatabaseInspection = {
   target: { agentId?: string; path: string };
-  result: Promise<AurotroneDatabaseSchemaPreflight>;
+  result: Promise<MaxDatabaseSchemaPreflight>;
 };
 export type AgentRestartInputRecovery = Pick<
   AgentInputRecoveryAdmission,

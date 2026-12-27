@@ -1,12 +1,12 @@
 import { isDeepStrictEqual } from "node:util";
-import { AUROTRONE_AGENT_RUNTIME_ID } from "../agents/agent-runtime-id.js";
+import { MAX_AGENT_RUNTIME_ID } from "../agents/agent-runtime-id.js";
 import type { SessionPlacementAdmissionProvider } from "../agents/session-placement-admission.js";
 import {
   assertRequiredWorkerSelection,
   RequiredWorkerProfileError,
 } from "../config/required-worker-profile.js";
 import { composeSessionSourceAssertion } from "../config/sessions/session-source-authority.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { bindGatewayDeviceRevocation } from "./device-revocation.js";
 import { repositoryChatDispatchCredentialReader } from "./repository-dispatch.js";
 import { withGatewayWorkerSessionAdmission } from "./server-worker-placement-dispatch-admission.js";
@@ -20,9 +20,9 @@ import {
 import type { coordinateWorkerPlacementDispatch } from "./worker-environments/placement-dispatch-coordinator.js";
 
 export function createRequiredWorkerSessionPreparation(options: {
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   dispatch: Pick<ReturnType<typeof coordinateWorkerPlacementDispatch>, "ensurePlacement">;
-  /** Refuses a target that can't host Aurotrone sessions (native Windows) before provisioning. */
+  /** Refuses a target that can't host Max sessions (native Windows) before provisioning. */
   targetError?: (profileId: string) => string | undefined;
 }): NonNullable<SessionPlacementAdmissionProvider["withRequiredSession"]> {
   return async (identity, task, authorize, signal, preparation) => {
@@ -125,7 +125,7 @@ export function createRequiredWorkerSessionPreparation(options: {
             runSetupScript: false,
             readNativeCredential,
             devicePlacement:
-              resolveWorkerPlacementCapabilities(AUROTRONE_AGENT_RUNTIME_ID).devicePlacement,
+              resolveWorkerPlacementCapabilities(MAX_AGENT_RUNTIME_ID).devicePlacement,
           },
           assertCurrent,
           authorizeDispatch: assertPolicyCurrent,

@@ -9,7 +9,7 @@ import {
   publicKeyRawBase64UrlFromPem,
 } from "../../infra/device-identity.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { expectNoCalls } from "../daemon-cli/lifecycle-assertions.test-support.js";
 import { ExpectedCliError } from "../expected-cli-error.js";
 import { registerNodeCli } from "./register.js";
@@ -27,8 +27,8 @@ function runNodeIdentity(json = false, identity?: string) {
 let stateDir: string;
 let stdout: string[];
 beforeEach(() => {
-  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-node-identity-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-node-identity-"));
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   stdout = [];
   for (const method of ["log", "error", "exit"] as const) {
     vi.spyOn(defaultRuntime, method).mockImplementation(() => {});
@@ -39,7 +39,7 @@ beforeEach(() => {
   });
 });
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   fs.rmSync(stateDir, { recursive: true, force: true });
@@ -49,7 +49,7 @@ it("fails closed without minting an identity", async () => {
   await expect(runNodeIdentity()).rejects.toThrow(ExpectedCliError);
   expectNoCalls(defaultRuntime.error, defaultRuntime.exit, defaultRuntime.log);
   expect(defaultRuntime.writeStdout).not.toHaveBeenCalled();
-  for (const file of ["client/credentials.sqlite", "state/aurotrone.sqlite"]) {
+  for (const file of ["client/credentials.sqlite", "state/max.sqlite"]) {
     expect(fs.existsSync(path.join(stateDir, file))).toBe(false);
   }
 });
@@ -58,7 +58,7 @@ it.each([undefined, "node"])(
   "prints existing identity %s as JSON without database writes",
   async (identityKey) => {
     const identity = loadOrCreateDeviceIdentity({ identityKey });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const prepare = vi.spyOn(DatabaseSync.prototype, "prepare");
     const exec = vi.spyOn(DatabaseSync.prototype, "exec");
     await runNodeIdentity(true, identityKey);

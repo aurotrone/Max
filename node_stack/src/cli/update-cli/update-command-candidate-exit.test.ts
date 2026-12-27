@@ -74,18 +74,18 @@ afterEach(cleanupUpdateCommandTest);
 it("settles a failed candidate without inference repair and preserves its process exit", async () => {
   const base = dirs.make("candidate-repair-exit-");
   const stateDir = path.join(base, "state");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   await fs.mkdir(stateDir);
   await fs.writeFile(configPath, "{}");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", "");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", "");
   const env = { ...process.env };
   const globalRoot = path.join(base, "prefix", "lib", "node_modules");
   const target = createNpmTarget(globalRoot);
-  const root = path.join(globalRoot, "aurotrone");
+  const root = path.join(globalRoot, "max");
   await writePackageRoot(root, "2026.9.3");
-  const launcher = path.join(base, "prefix", "bin", "aurotrone");
+  const launcher = path.join(base, "prefix", "bin", "max");
   await fs.mkdir(path.dirname(launcher), { recursive: true });
   await fs.writeFile(launcher, "original launcher");
   const run = { runId: createUpdateRun({ trigger: "cli" }, { env }).runId, env };
@@ -101,9 +101,9 @@ it("settles a failed candidate without inference repair and preserves its proces
       if (!prefix) {
         throw new Error("Missing stage prefix");
       }
-      await writePackageRoot(path.join(prefix, "lib", "node_modules", "aurotrone"), "2026.9.4");
+      await writePackageRoot(path.join(prefix, "lib", "node_modules", "max"), "2026.9.4");
       await fs.mkdir(path.join(prefix, "bin"), { recursive: true });
-      await fs.writeFile(path.join(prefix, "bin", "aurotrone"), "candidate launcher");
+      await fs.writeFile(path.join(prefix, "bin", "max"), "candidate launcher");
     } else {
       throw new Error(`Unexpected package command: ${argv.join(" ")}`);
     }
@@ -163,7 +163,7 @@ it("settles a failed candidate without inference repair and preserves its proces
     recoveryState: { triageTarget: { env } },
     prepareMutableUpdate: async () => {},
     packageTargetSchemaVersions: { state: 15, agent: 19 },
-    packageInstallSpec: "aurotrone@2026.9.4",
+    packageInstallSpec: "max@2026.9.4",
     packageTargetVersion: "2026.9.4",
     packageInstallTarget: target,
     opts,

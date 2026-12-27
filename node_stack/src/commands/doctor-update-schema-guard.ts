@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { lstatSync, realpathSync, statSync, type BigIntStats } from "node:fs";
 import path from "node:path";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { resolveMaxCliInvocation } from "../../cli-invocation.mjs";
 import { formatCliJsonFailure } from "../cli/failure-output.js";
 import { exitCliAfterOutput } from "../cli/one-shot-exit.js";
 import { resolveStateDir } from "../config/paths.js";
@@ -26,14 +26,14 @@ import {
 } from "../infra/update-run-driver.js";
 import { UpdateRunRecordSchema } from "../infra/update-run-schema.js";
 import { defaultRuntime, type RuntimeEnv, writeRuntimeJson } from "../runtime.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { openDoctorStateSchemaReadAdmission } from "../state/aurotrone-state-db-doctor-schema.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { readStateSchemaPublicationBlocker } from "../state/aurotrone-state-schema-publication.js";
-import { assertGatewayServiceSchemaMigrationAllowed } from "../state/aurotrone-state-service-installation.js";
-import { UpdateSchemaRefusalError } from "../state/aurotrone-update-schema-refusal.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { openDoctorStateSchemaReadAdmission } from "../state/max-state-db-doctor-schema.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import type { DB } from "../state/max-state-db.generated.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { readStateSchemaPublicationBlocker } from "../state/max-state-schema-publication.js";
+import { assertGatewayServiceSchemaMigrationAllowed } from "../state/max-state-service-installation.js";
+import { UpdateSchemaRefusalError } from "../state/max-update-schema-refusal.js";
 import { VERSION } from "../version.js";
 import type { BackupSqliteSnapshotFact } from "./backup-resource-inventory.js";
 import {
@@ -58,7 +58,7 @@ function sameSnapshotFile(
 }
 
 async function readDrivingUpdater(sharedContentUpgrade = false) {
-  const snapshot = await prepareSqliteReadOnlyLocation(resolveAurotroneStateSqlitePath(), {
+  const snapshot = await prepareSqliteReadOnlyLocation(resolveMaxStateSqlitePath(), {
     preserveSourceArtifacts: true,
   });
   try {
@@ -135,10 +135,10 @@ async function readDrivingUpdater(sharedContentUpgrade = false) {
         version: blocker.updaterVersion,
         canDeferStateSchema: tableExists(database, "config_machine_state"),
         earlyDoctorRunning:
-          row?.status === "running" && stepStatus("aurotrone doctor") === "in_progress",
+          row?.status === "running" && stepStatus("max doctor") === "in_progress",
         postCoreStarted:
           row?.status === "running" &&
-          stepStatus("aurotrone doctor") === "completed" &&
+          stepStatus("max doctor") === "completed" &&
           stepStatus("post-update verification") === "in_progress",
       };
     } finally {
@@ -165,7 +165,7 @@ export async function guardUpdateDoctorSchemaUpgrade(options: {
   statePublicationOnly?: boolean;
   preserveSourceArtifacts?: true;
 }): Promise<DoctorDatabasePreflight | undefined> {
-  if (process.env.AUROTRONE_UPDATE_IN_PROGRESS !== "1") {
+  if (process.env.MAX_UPDATE_IN_PROGRESS !== "1") {
     return undefined;
   }
   const rehearsal = options.statePublicationOnly
@@ -209,12 +209,12 @@ export async function guardUpdateDoctorSchemaUpgrade(options: {
     updater.earlyDoctorRunning &&
     !updater.postCoreStarted &&
     isUpdatePackageSwapInProgress(process.env) &&
-    process.env.AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE === "1" &&
+    process.env.MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE === "1" &&
     process.env[POST_CORE_UPDATE_ENV] !== "1" &&
-    process.env.AUROTRONE_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART === "1" &&
-    process.env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR === "0" &&
-    process.env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION === "0" &&
-    process.env.AUROTRONE_SERVICE_REPAIR_POLICY === "external";
+    process.env.MAX_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART === "1" &&
+    process.env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR === "0" &&
+    process.env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION === "0" &&
+    process.env.MAX_SERVICE_REPAIR_POLICY === "external";
   const blockedMigrations = schemas.pendingMigrations.filter((database) =>
     updater.requiresReadableSharedContent
       ? database.kind === "state" && database.supportedVersion > 17
@@ -229,7 +229,7 @@ export async function guardUpdateDoctorSchemaUpgrade(options: {
   const postCoreRecovery = {
     message:
       "The update has already committed its package. Complete Doctor repair with the installed compatible build before restarting the Gateway; package rollback cannot undo migrated state.",
-    commands: ["aurotrone doctor --fix", "aurotrone gateway start"],
+    commands: ["max doctor --fix", "max gateway start"],
   };
   const recovery = updater.postCoreStarted
     ? postCoreRecovery
@@ -253,7 +253,7 @@ export async function guardUpdateDoctorSchemaUpgrade(options: {
         recovery,
       });
     const authority = options.postCoreSchemaRepair;
-    const maintenance = getAurotroneDatabaseMaintenanceScope();
+    const maintenance = getMaxDatabaseMaintenanceScope();
     if (
       authority?.runId === updater.runId &&
       updater.postCoreStarted &&
@@ -429,12 +429,12 @@ export async function preflightUpdateDoctorCli(options: {
   );
   if (pending) {
     const managedUpdate =
-      process.env.AUROTRONE_UPDATE_IN_PROGRESS === "1" &&
-      Boolean(process.env.AUROTRONE_UPDATE_RUN_ID?.trim()) &&
+      process.env.MAX_UPDATE_IN_PROGRESS === "1" &&
+      Boolean(process.env.MAX_UPDATE_RUN_ID?.trim()) &&
       resolveDoctorUpdateAdmission(process.env).readContinuation() !== undefined;
     if (!managedUpdate) {
       assertGatewayServiceSchemaMigrationAllowed(
-        resolveAurotroneStateSqlitePath(),
+        resolveMaxStateSqlitePath(),
         pending.foundVersion,
         pending.supportedVersion,
       );
@@ -444,7 +444,7 @@ export async function preflightUpdateDoctorCli(options: {
 }
 
 export async function preflightUpdatePackageLifecycle(): Promise<void> {
-  if (process.platform !== "win32" || process.env.AUROTRONE_UPDATE_IN_PROGRESS !== "1") {
+  if (process.platform !== "win32" || process.env.MAX_UPDATE_IN_PROGRESS !== "1") {
     return;
   }
   let updater: DrivingUpdater | undefined;
@@ -495,7 +495,7 @@ async function rehearseDeferredUpdateDoctorSchemaForParent(
   assertParent();
   const [
     { createConfigIO },
-    { resolveAurotronePackageRoot },
+    { resolveMaxPackageRoot },
     { resolveUpdateInstallKind },
     { prepareUpdateCandidateRehearsal },
     { resolveGatewayInstallEntrypoint },
@@ -503,14 +503,14 @@ async function rehearseDeferredUpdateDoctorSchemaForParent(
     { resolveSqliteInspectionBudget },
   ] = await Promise.all([
     import("../config/io.js"),
-    import("../infra/aurotrone-root.js"),
+    import("../infra/max-root.js"),
     import("../infra/update-check.js"),
     import("../infra/update-candidate-rehearsal.js"),
     import("../daemon/gateway-entrypoint.js"),
     import("../process/exec.js"),
     import("../infra/sqlite-readonly-worker.js"),
   ]);
-  const root = await resolveAurotronePackageRoot({
+  const root = await resolveMaxPackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
   });
@@ -576,7 +576,7 @@ async function rehearseDeferredUpdateDoctorSchemaForParent(
     [];
   try {
     await rehearsal.prepareRuntime(assertParent);
-    const env = { ...rehearsal.env, AUROTRONE_UPDATE_IN_PROGRESS: "0" };
+    const env = { ...rehearsal.env, MAX_UPDATE_IN_PROGRESS: "0" };
     const { inspectPreparedDoctorRehearsal } =
       await import("./doctor-update-rehearsal-inventory.js");
     const admitted = await inspectPreparedDoctorRehearsal({
@@ -597,7 +597,7 @@ async function rehearseDeferredUpdateDoctorSchemaForParent(
     runtime.log(JSON.stringify(admitted.fact));
     admitted.assertPrepared();
     writerStarted = true;
-    const invocation = resolveAurotroneCliInvocation({
+    const invocation = resolveMaxCliInvocation({
       entryPath: entry,
       execArgv: [],
       args: [
@@ -653,7 +653,7 @@ async function rehearseDeferredUpdateDoctorSchemaForParent(
   if (failure) {
     throw failure.error;
   }
-  const warning = `Validated schema repair on private copies for Aurotrone ${selected.updaterVersion}; live databases are unchanged. Repair is deferred to the fresh post-core updater.`;
+  const warning = `Validated schema repair on private copies for Max ${selected.updaterVersion}; live databases are unchanged. Repair is deferred to the fresh post-core updater.`;
   const { UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV, writeUpdatePostInstallDoctorResult } =
     await import("../infra/update-doctor-result.js");
   const resultPath = process.env[UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV];

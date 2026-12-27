@@ -10,7 +10,7 @@ permissions: {}
 jobs:
   recover:
     if: >-
-      github.repository == 'aurotrone/aurotrone' &&
+      github.repository == 'max/Max' &&
       github.event.workflow_run.conclusion == 'failure' &&
       github.event.workflow_run.run_attempt == 1 &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
@@ -48,7 +48,7 @@ jobs:
               ...context.repo, run_id: run.id, attempt_number: 1, per_page: 100,
             });
             const failed = jobs.filter((job) => job.conclusion === 'failure');
-            const boat = failed.filter((job) => job.name !== 'aurotrone/ci-gate');
+            const boat = failed.filter((job) => job.name !== 'max/ci-gate');
             if (!boat.length || jobs.some((job) => !['success', 'failure', 'skipped'].includes(job.conclusion))) return;
             for (const job of boat) {
               const failures = job.steps.filter((step) => step.conclusion === 'failure');

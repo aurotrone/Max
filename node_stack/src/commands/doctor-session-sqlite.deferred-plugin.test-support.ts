@@ -5,19 +5,19 @@ import { patchSessionEntryCore } from "../config/sessions/session-accessor.sqlit
 import { deleteSessionEntryLifecycle } from "../config/sessions/session-accessor.sqlite-lifecycle.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   readDeferredPluginMigrations,
   recordDeferredPluginMigrations,
 } from "../infra/deferred-plugin-migrations.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { recordLegacyMigrationRun } from "../infra/state-migrations.receipts.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
 
 function writeJson(file: string, value: unknown) {
@@ -40,7 +40,7 @@ export function addDeferredPluginSessions(storePath: string, count: number) {
   writeJson(storePath, entries);
 }
 
-export async function seedStaleDeferredPluginSessionImport(state: AurotroneTestState) {
+export async function seedStaleDeferredPluginSessionImport(state: MaxTestState) {
   const fixture = await seedDeferredPluginSessionSource(state, "default", "brave");
   const index = JSON.parse(fs.readFileSync(fixture.storePath, "utf8"));
   for (const key of Object.keys(index)) {
@@ -61,7 +61,7 @@ export async function seedStaleDeferredPluginSessionImport(state: AurotroneTestS
     allAgents: true,
     mode: "import",
   });
-  const foreignReport = runAurotroneStateWriteTransaction(
+  const foreignReport = runMaxStateWriteTransaction(
     ({ db }) => {
       const kind = "deferred-plugin-session-import";
       const row = db
@@ -79,7 +79,7 @@ export async function seedStaleDeferredPluginSessionImport(state: AurotroneTestS
     },
     { env: state.env },
   );
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   const sqlitePath = resolveSqliteTargetFromSessionStorePath(fixture.storePath, fixture.scope).path;
   using db = openNodeSqliteDatabase(sqlitePath);
   db.prepare("DELETE FROM transcript_events WHERE session_id = ?").run("legacy-kept");
@@ -109,11 +109,11 @@ export async function editAndDeleteImportedSessions(
   ).resolves.toMatchObject({ deleted: true });
 }
 
-export function seedConcurrentDeferredPluginMigration(state: AurotroneTestState, pluginId: string) {
+export function seedConcurrentDeferredPluginMigration(state: MaxTestState, pluginId: string) {
   const previous = readDeferredPluginMigrations({ env: state.env }).find(
     (pending) => pending.pluginId === pluginId,
   );
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) =>
       recordLegacyMigrationRun(db, {
         runId: `deferred-plugin-migration:${pluginId}`,
@@ -124,7 +124,7 @@ export function seedConcurrentDeferredPluginMigration(state: AurotroneTestState,
           ...previous,
           pluginId,
           reason: "A concurrent Doctor found additional migration work.",
-          command: "aurotrone doctor --fix",
+          command: "max doctor --fix",
           requiresStateMigration: true,
         }),
         upsert: true,
@@ -134,12 +134,12 @@ export function seedConcurrentDeferredPluginMigration(state: AurotroneTestState,
 }
 
 export async function seedDeferredPluginSessionSource(
-  state: AurotroneTestState,
+  state: MaxTestState,
   layout: "external" | "default" | "legacy-root" = "external",
   pluginId = "fixture-plugin",
   missingTranscript?: "declared" | "metadata-only",
 ) {
-  openAurotroneStateDatabase({ env: state.env });
+  openMaxStateDatabase({ env: state.env });
   const sessionsDir =
     layout === "external"
       ? path.join(state.root, "external-sessions")
@@ -179,7 +179,7 @@ export async function seedDeferredPluginSessionSource(
     };
   }
   writeJson(storePath, records);
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { entries: { main: {} } },
     ...(layout === "external" ? { session: { store: storePath } } : {}),
   };
@@ -191,8 +191,8 @@ export async function seedDeferredPluginSessionSource(
         reason: "The configured plugin is not installed.",
         command:
           pluginId === "codex"
-            ? "aurotrone plugins install @aurotrone/codex"
-            : "aurotrone plugins install @example/fixture-plugin",
+            ? "max plugins install @max/codex"
+            : "max plugins install @example/fixture-plugin",
         ...(layout === "external" ? { configPaths: [["session", "store"]] } : {}),
       },
     ],

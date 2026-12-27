@@ -1,8 +1,8 @@
 import type { Chat } from "grammy/types";
-import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
-import { parseStrictInteger, parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isStringArray } from "max/plugin-sdk/collection-input-runtime";
+import { parseStrictInteger, parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/routing";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { getTelegramRuntime } from "./runtime.js";
 
 const TELEGRAM_POLL_REGISTRY_NAMESPACE = "telegram.poll-registry";

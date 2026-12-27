@@ -1,14 +1,14 @@
 import { toUSVString } from "node:util";
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import type {
   SessionEntryCurrentCheck,
   SessionEntriesCurrentCheck,
 } from "../config/sessions/session-entry-current.types.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { validatePluginStateComparison } from "./plugin-state-observation.js";
 import { createPluginStateOperation, deletePluginStateKeys } from "./plugin-state-operation.js";
 import {
@@ -118,10 +118,10 @@ function createReadAvailabilityAssertion(
   options: PreparedKeyedStoreOptions,
   assertCurrent?: () => void,
 ) {
-  let context: ReturnType<typeof captureAurotroneStateWorkerContext> | undefined;
+  let context: ReturnType<typeof captureMaxStateWorkerContext> | undefined;
   return () => {
     assertCurrent?.();
-    context ??= captureAurotroneStateWorkerContext({ env: options.env });
+    context ??= captureMaxStateWorkerContext({ env: options.env });
     (context.assertPublicationCurrent ?? context.admission.assertCurrent)();
     const identity = context.admission.identity.key;
     if (isPluginStatePublicationUnavailable(identity)) {
@@ -632,7 +632,7 @@ export function createCorePluginStateKeyedStoreV2<T>(
 }
 
 export type PreparedCorePluginStateReplacement = {
-  context: AurotroneStateWorkerContext;
+  context: MaxStateWorkerContext;
   input: PluginStateWorkerRequests["pluginState.replace"]["input"];
 };
 
@@ -640,7 +640,7 @@ export function prepareCorePluginStateReplacement<T>(
   options: OpenAsyncKeyedStoreOptions & { ownerId: `core:${string}` },
 ) {
   const prepared = prepareKeyedStoreOptions(options.ownerId, options);
-  const context = captureAurotroneStateWorkerContext({ env: prepared.env });
+  const context = captureMaxStateWorkerContext({ env: prepared.env });
   const scope = { ...prepared, context };
   const prepare = (entries: ReadonlyMap<string, T>): PreparedCorePluginStateReplacement => ({
     context,
@@ -673,7 +673,7 @@ export async function replaceCorePluginStateEntry(
   opts?: { ttlMs?: number; assertCurrent?: () => void },
 ): Promise<void> {
   const prepared = prepareKeyedStoreOptions(options.ownerId, options);
-  const context = captureAurotroneStateWorkerContext({ env: prepared.env });
+  const context = captureMaxStateWorkerContext({ env: prepared.env });
   const normalizedKey = validateKey(key);
   const scope = { ...prepared, context, assertCurrent: opts?.assertCurrent };
   let entry: PreparedRegisterParams;
@@ -701,7 +701,7 @@ export function createCorePluginStateSyncKeyedStore<T>(
 export function resetPluginStateStoreForTests(options: { closeDatabase?: boolean } = {}): void {
   if (options.closeDatabase !== false) {
     closePluginStateDatabase();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
   }
   optionPolicy.clear();
 }

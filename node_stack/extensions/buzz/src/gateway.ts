@@ -1,12 +1,12 @@
-import type { ChannelGatewayContextV2 } from "aurotrone/plugin-sdk/channel-contract";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
-import { attachChannelToResult } from "aurotrone/plugin-sdk/channel-send-result";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
-import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
-import { computeBackoff, sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+import type { ChannelGatewayContextV2 } from "max/plugin-sdk/channel-contract";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
+import { attachChannelToResult } from "max/plugin-sdk/channel-send-result";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { channelReadyPatch } from "max/plugin-sdk/gateway-runtime";
+import type { HistoryEntry } from "max/plugin-sdk/reply-history";
+import { computeBackoff, sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 import { resolveBuzzAccountConfig } from "./account-config.js";
 import { sendBuzzTextOneShot, startBuzzBus, type BuzzBus } from "./buzz-bus.js";
 import { handleBuzzInbound } from "./inbound.js";
@@ -34,7 +34,7 @@ export function getActiveBuzzBus(accountId: string): BuzzBus | undefined {
 }
 
 function resolveBuzzProfileName(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedBuzzAccount;
   channelIds: string[];
 }): string {
@@ -55,12 +55,12 @@ function resolveBuzzProfileName(params: {
     ),
   );
   if (agentIds.size !== 1) {
-    return "Aurotrone";
+    return "Max";
   }
   const agentId = agentIds.values().next().value;
   return agentId
-    ? runtime.agent.resolveAgentIdentity(params.cfg, agentId)?.name?.trim() || "Aurotrone"
-    : "Aurotrone";
+    ? runtime.agent.resolveAgentIdentity(params.cfg, agentId)?.name?.trim() || "Max"
+    : "Max";
 }
 
 export async function startBuzzGatewayAccount(ctx: ChannelGatewayContextV2<ResolvedBuzzAccount>) {
@@ -235,7 +235,7 @@ export const buzzOutboundAdapter = {
     threadId,
     replyToId,
   }: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     to: string;
     text: string;
     accountId?: string | null;
@@ -279,7 +279,7 @@ export const buzzOutboundAdapter = {
 };
 
 export async function sendBuzzTyping(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   to: string;
   accountId?: string | null;
   threadId?: string | number | null;

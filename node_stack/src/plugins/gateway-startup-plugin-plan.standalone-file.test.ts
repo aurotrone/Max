@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadGatewayStartupPluginPlan } from "./gateway-startup-plugin-ids.js";
 import { getPluginLoaderCacheState } from "./registry-lifecycle.js";
 
@@ -31,16 +31,16 @@ describe("gateway startup plan for standalone plugin files", () => {
       starts: false,
     },
   ])("plans a configured file selected by $name: $starts", ({ plugins, starts }) => {
-    const root = tempDirs.make("aurotrone-standalone-startup-");
-    vi.stubEnv("AUROTRONE_HOME", root);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+    const root = tempDirs.make("max-standalone-startup-");
+    vi.stubEnv("MAX_HOME", root);
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
     const env = { ...process.env };
     const source = path.join(root, "maintenance-access.cjs");
     writeFileSync(source, `module.exports = { id: "maintenance-access", register() {} };`);
     const config = {
       plugins: { ...plugins, load: { paths: [source] }, slots: { memory: "none" } },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     const plan = loadGatewayStartupPluginPlan({ config, env, workspaceDir: root });
 
@@ -48,14 +48,14 @@ describe("gateway startup plan for standalone plugin files", () => {
   });
 
   it("plans an equal-ID mixed-case context engine through canonical policy", () => {
-    const root = tempDirs.make("aurotrone-mixed-case-startup-");
-    vi.stubEnv("AUROTRONE_HOME", root);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+    const root = tempDirs.make("max-mixed-case-startup-");
+    vi.stubEnv("MAX_HOME", root);
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
     const source = path.join(root, "mixed-engine.cjs");
     writeFileSync(source, `module.exports = { id: "MiXeD-demo", register() {} };`);
     writeFileSync(
-      path.join(root, "aurotrone.plugin.json"),
+      path.join(root, "max.plugin.json"),
       JSON.stringify({
         id: "MiXeD-demo",
         kind: "context-engine",
@@ -63,7 +63,7 @@ describe("gateway startup plan for standalone plugin files", () => {
         configSchema: { type: "object" },
       }),
     );
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         load: { paths: [source] },
         allow: ["unrelated"],

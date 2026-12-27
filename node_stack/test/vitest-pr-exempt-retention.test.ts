@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import {
   createNodeTestShardBundles,
@@ -48,7 +48,7 @@ function createPrExemptCensus() {
       for (const config of ${JSON.stringify(configs)}) {
         const module = await import(pathToFileURL(path.resolve(config)).href);
         const root = config === "test/vitest/vitest.ui-e2e.config.ts"
-          ? module.createUiE2eVitestConfig({ ...process.env, AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY: "0" }, [])
+          ? module.createUiE2eVitestConfig({ ...process.env, MAX_UI_E2E_SKIP_REAL_GATEWAY: "0" }, [])
           : module.default;
         projects[config] = (root.test.projects ?? [root]).map(project => {
           if (!project || typeof project !== "object" || !project.test) {
@@ -69,7 +69,7 @@ function createPrExemptCensus() {
       ),
       {
         encoding: "utf8",
-        env: { ...process.env, AUROTRONE_VITEST_INCLUDE_FILE: undefined },
+        env: { ...process.env, MAX_VITEST_INCLUDE_FILE: undefined },
         maxBuffer: 4 * 1024 * 1024,
       },
     ),

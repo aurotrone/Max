@@ -1,5 +1,5 @@
-import { normalizeOptionalString as readLogString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeOptionalString as readLogString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   RealtimeTranscriptionProviderPlugin,
   RealtimeVoiceProviderPlugin,
@@ -94,7 +94,7 @@ export function meetingOutputBytesPerMs(audioFormat: MeetingRealtimeAudioFormat)
 
 export async function resolveMeetingRealtimeProvider(params: {
   config: MeetingRealtimeProviderSelectionConfig;
-  fullConfig: AurotroneConfig;
+  fullConfig: MaxConfig;
   providers?: RealtimeVoiceProviderPlugin[];
 }): Promise<ResolvedRealtimeVoiceProvider> {
   const providerId = params.config.realtime.voiceProvider ?? params.config.realtime.provider;
@@ -113,7 +113,7 @@ export async function resolveMeetingRealtimeProvider(params: {
 
 export async function resolveMeetingRealtimeTranscriptionProvider(params: {
   config: MeetingRealtimeProviderSelectionConfig;
-  fullConfig: AurotroneConfig;
+  fullConfig: MaxConfig;
   providers?: RealtimeTranscriptionProviderPlugin[];
 }) {
   const providers = params.providers ?? listRealtimeTranscriptionProviders(params.fullConfig);
@@ -155,7 +155,7 @@ export async function resolveMeetingRealtimeTranscriptionProvider(params: {
 
 export function buildMeetingSpeakExactUserMessage(text: string): string {
   return [
-    "Speak this exact Aurotrone answer to the meeting, without adding, removing, or rephrasing words.",
+    "Speak this exact Max answer to the meeting, without adding, removing, or rephrasing words.",
     `Answer: ${JSON.stringify(text)}`,
   ].join("\n");
 }

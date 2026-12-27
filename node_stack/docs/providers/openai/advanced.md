@@ -10,11 +10,11 @@ sidebarTitle: "Advanced configuration"
 
 ## GPT-5 prompt contribution
 
-Aurotrone adds a behavior contract (persona persistence, execution safety, tool
+Max adds a behavior contract (persona persistence, execution safety, tool
 discipline, output shape, completion checks, verification) and an optional
 friendly style only to GPT-5 prompts. GPT-6 models, including Astra and Sol,
-get the shared instructions only. Native Codex threads also use Aurotrone's base
-instructions; if you supply your own Codex base instructions, Aurotrone sends its
+get the shared instructions only. Native Codex threads also use Max's base
+instructions; if you supply your own Codex base instructions, Max sends its
 policy as developer instructions instead. This setting controls the friendly
 style:
 
@@ -40,20 +40,20 @@ style:
   </Tab>
   <Tab title="CLI">
     ```bash
-    aurotrone config set plugins.entries.openai.config.personality off
+    max config set plugins.entries.openai.config.personality off
     ```
   </Tab>
 </Tabs>
 
 Values are case-insensitive. The retired `agents.defaults.promptOverlays` key
-is rejected by config validation; `aurotrone doctor --fix` migrates its
+is rejected by config validation; `max doctor --fix` migrates its
 personality value into `plugins.entries.openai.config.personality`.
 
 ## Advanced configuration
 
 `transport` and `serviceTier` are embedded-provider request settings: they keep
-an `auto` route on Aurotrone instead of selecting Codex, and can select the
-Aurotrone fallback even with `agentRuntime.id: "codex"`. `fastMode` /
+an `auto` route on Max instead of selecting Codex, and can select the
+Max fallback even with `agentRuntime.id: "codex"`. `fastMode` /
 `fast_mode` and cutoff keys do not affect runtime selection. See
 [Runtime selection](/concepts/agent-runtimes#runtime-selection).
 
@@ -83,7 +83,7 @@ Aurotrone fallback even with `agentRuntime.id: "codex"`. `fastMode` /
         defaults: {
           models: {
             "openai/gpt-5.5": {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               params: { transport: "auto" },
             },
           },
@@ -101,7 +101,7 @@ Aurotrone fallback even with `agentRuntime.id: "codex"`. `fastMode` /
   </Accordion>
 
   <Accordion title="Fast mode">
-    Aurotrone exposes a shared fast-mode toggle for `openai/*`:
+    Max exposes a shared fast-mode toggle for `openai/*`:
 
     - **Chat/UI:** `/fast status|auto|on|off|ultrafast|default`
     - **Config:** `agents.defaults.models["<provider>/<model>"].params.fastMode`
@@ -124,7 +124,7 @@ Aurotrone fallback even with `agentRuntime.id: "codex"`. `fastMode` /
     locally; configured fallback models can run without that tier. Custom
     endpoints and ChatGPT account catalogs keep their own tier policy.
 
-    If OpenAI rejects `service_tier` before any output, Aurotrone retries at the
+    If OpenAI rejects `service_tier` before any output, Max retries at the
     next slower tier. After two consecutive Ultrafast rejections on the same
     account and model, requests use Fast for ten minutes or twenty requests,
     then probe Ultrafast again; this cooldown resets on Gateway restart. If a
@@ -138,7 +138,7 @@ Aurotrone fallback even with `agentRuntime.id: "codex"`. `fastMode` /
         defaults: {
           models: {
             "openai/gpt-5.5": {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               params: { fastMode: "auto", fastAutoOnSeconds: 30 },
             },
           },
@@ -150,7 +150,7 @@ Aurotrone fallback even with `agentRuntime.id: "codex"`. `fastMode` /
     <Note>
     The full precedence is inline message, stored session, per-agent default,
     global default, per-model `params.fastMode`, then off. `/fast default`
-    clears only the session layer. `/status` reports the resolved Aurotrone
+    clears only the session layer. `/status` reports the resolved Max
     policy and runtime, not the upstream service tier actually honored or
     returned. See [Thinking levels](/tools/thinking#fast-mode-%2Ffast) and
     [Codex harness](/plugins/codex-harness/commands#shared-fast-mode-and-codex-fast-mode).
@@ -169,9 +169,9 @@ Aurotrone fallback even with `agentRuntime.id: "codex"`. `fastMode` /
 
   <Accordion title="OpenAI API Fast mode with service_tier">
     OpenAI now calls this API product Fast mode; it was formerly Priority
-    processing. Aurotrone sends the wire value
+    processing. Max sends the wire value
     `service_tier = "priority"`. Set an explicit tier per
-    model on the embedded Aurotrone runtime:
+    model on the embedded Max runtime:
 
     ```json5
     {
@@ -179,7 +179,7 @@ Aurotrone fallback even with `agentRuntime.id: "codex"`. `fastMode` /
         defaults: {
           models: {
             "openai/gpt-5.5": {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               params: { serviceTier: "priority" },
             },
           },
@@ -206,7 +206,7 @@ Aurotrone fallback even with `agentRuntime.id: "codex"`. `fastMode` /
 
   <Accordion title="Saved item conflicts (Responses API)">
     If the server rejects saved items with `item_conflict` before output starts,
-    Aurotrone retries once with saved conversation text and tool results, without
+    Max retries once with saved conversation text and tool results, without
     the rejected item IDs or reasoning, and saves the repair in the transcript.
     After output starts, the repair applies to the next request (`deferred`);
     the same turn retries only when the run is provably replay-safe. Gateway logs
@@ -215,7 +215,7 @@ Aurotrone fallback even with `agentRuntime.id: "codex"`. `fastMode` /
     `/compact`, or switching models. Subagent completion deliveries retry up to
     three times.
 
-    OpenAI Responses sessions on the embedded runtime compact with Aurotrone's own
+    OpenAI Responses sessions on the embedded runtime compact with Max's own
     [checkpoint](/concepts/compaction) on every route.
 
   </Accordion>
@@ -237,7 +237,7 @@ Aurotrone fallback even with `agentRuntime.id: "codex"`. `fastMode` /
     Setting `"strict-agentic"` explicitly is a no-op: it is already the default
     on supported models and inert on other provider/model pairs.
 
-    With `strict-agentic` active, Aurotrone:
+    With `strict-agentic` active, Max:
     - Makes `progress_card` available for substantial work unless `tools.updatePlan` disables it
     - Retries structurally empty or reasoning-only turns with a visible-answer
       continuation
@@ -250,7 +250,7 @@ Aurotrone fallback even with `agentRuntime.id: "codex"`. `fastMode` /
   </Accordion>
 
   <Accordion title="Native vs OpenAI-compatible routes">
-    Aurotrone treats direct OpenAI, Codex, and Azure OpenAI endpoints
+    Max treats direct OpenAI, Codex, and Azure OpenAI endpoints
     differently from generic OpenAI-compatible `/v1` proxies:
 
     **Native routes** (`openai/*`, Azure OpenAI):
@@ -287,7 +287,7 @@ Aurotrone fallback even with `agentRuntime.id: "codex"`. `fastMode` /
     { extraBody: { safety_identifier: "<stable-user-id-hash>" } }
     ```
 
-    Supply a stable, non-PII hash yourself; Aurotrone does not derive it from
+    Supply a stable, non-PII hash yourself; Max does not derive it from
     user identity. This passthrough applies on the embedded runtime only, not to
     `api: "openai-responses"` models or native Codex.
 

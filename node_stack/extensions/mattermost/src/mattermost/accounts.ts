@@ -1,18 +1,18 @@
 import {
   createAccountListHelpers,
   hasConfiguredAccountValue,
-} from "aurotrone/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+} from "max/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/account-id";
 import {
   resolveChannelStreamingBlockEnabled,
   resolveChannelPreviewStreamMode,
   type StreamingMode,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import {
   resolveSecretInputString,
   type SecretInputStringResolutionMode,
-} from "aurotrone/plugin-sdk/secret-input";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/secret-input";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type {
   MattermostAccountConfig,
   MattermostChatMode,
@@ -20,7 +20,7 @@ import type {
   MattermostReplyToMode,
 } from "../types.js";
 import { createMattermostClient, normalizeMattermostBaseUrl } from "./client.js";
-import type { AurotroneConfig } from "./runtime-api.js";
+import type { MaxConfig } from "./runtime-api.js";
 
 type MattermostTokenSource = "env" | "config" | "none";
 type MattermostBaseUrlSource = "env" | "config" | "none";
@@ -72,7 +72,7 @@ function resolveMattermostRequireMention(config: MattermostAccountConfig): boole
 }
 
 function resolveMattermostAccountWithMode(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   mode: SecretInputStringResolutionMode;
 }): ResolvedMattermostAccount {
@@ -128,7 +128,7 @@ function resolveMattermostAccountWithMode(params: {
 }
 
 export function resolveMattermostAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): ResolvedMattermostAccount {
   return resolveMattermostAccountWithMode({ ...params, mode: "strict" });
@@ -165,7 +165,7 @@ export function createMattermostAccountClient(
 }
 
 export function inspectMattermostAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }) {
   const account = resolveMattermostAccountWithMode({ ...params, mode: "inspect" });

@@ -15,12 +15,12 @@ import { alertCallArg, setupFailureAlertSuite } from "./service.failure-alert.te
 const runCronIsolatedAgentTurn = await harness.loadRunCronIsolatedAgentTurn();
 setupRunCronIsolatedAgentTurnSuite();
 const { withFailureAlertCron } = setupFailureAlertSuite();
-const accountHint = "Check or add a provider account under Models in the Aurotrone app.";
+const accountHint = "Check or add a provider account under Models in the Max app.";
 const accountScenarios = ["last_account_missing", "earlier_account_missing"] as const;
 const isAccountScenario = (scenario: string): scenario is (typeof accountScenarios)[number] =>
   accountScenarios.some((candidate) => candidate === scenario);
 const apiKeyError = "401: authentication failed (status=503): api key revoked";
-const keyHint = "Check or replace the provider’s API key under Models in the Aurotrone app.";
+const keyHint = "Check or replace the provider’s API key under Models in the Max app.";
 const models: ModelFallbackCandidate[] = [
   { provider: "openai", model: "gpt-5.4", routeOrigin: "requested", routeResolution: "resolved" },
   {
@@ -180,7 +180,7 @@ type AggregateCapture = {
 
 const oauthError = "OAuth token refresh failed for openai: invalid_grant. Please sign in again.";
 const loginHint =
-  "Your model provider needs a new login. Send /login openai from a private chat or the Aurotrone app.";
+  "Your model provider needs a new login. Send /login openai from a private chat or the Max app.";
 
 function failWithSummary(scenario: Scenario): never {
   const attempts: FallbackAttempt[] = [];

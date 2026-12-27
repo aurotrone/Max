@@ -1,12 +1,12 @@
-import { parseProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { parseProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   hasSessionActiveAutoModelFallback,
   hasSessionAutoModelSelection,
   resolveSessionModelOverrideRouteResolution,
 } from "../../config/sessions/model-override-provenance.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import {
   isModelSelectionLocked,
@@ -59,7 +59,7 @@ function resolveDeferredSelection(params: Parameters<typeof prepareCommandModelC
 }
 
 export function prepareCommandModelCatalog(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionEntry: SessionEntry | undefined;
   hasExplicitRunOverride: boolean;

@@ -9,7 +9,7 @@ import type { PluginRequesterModelCatalog } from "../src/plugins/model-catalog.t
 import { extractFirstTextBlock } from "../src/shared/chat-message-content.js";
 import { createOpenAiResponsesModelConfig } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 
 const CUSTOM = "family-proof";
 const SESSION_KEY = "agent:main:family-proof";
@@ -54,7 +54,7 @@ it(
     const pluginDir = path.join(root, "family-reader");
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.writeFile(
-      path.join(pluginDir, "aurotrone.plugin.json"),
+      path.join(pluginDir, "max.plugin.json"),
       JSON.stringify({
         id: "family-reader",
         activation: { onStartup: true },
@@ -85,7 +85,7 @@ it(
     config.agents!.defaults!.models = Object.fromEntries(
       visible.map((ref) => [
         ref,
-        ref === `${CUSTOM}/${CUSTOM}` ? { agentRuntime: { id: "aurotrone" } } : {},
+        ref === `${CUSTOM}/${CUSTOM}` ? { agentRuntime: { id: "max" } } : {},
       ]),
     );
     config.plugins = {
@@ -93,15 +93,15 @@ it(
       load: { paths: [pluginDir] },
       entries: { "family-reader": { enabled: true } },
     };
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "plugin-requester-family",
       config,
       env: {
         AUROROUTER_API_KEY: "synthetic-router-key",
         KIMICODE_API_KEY: "synthetic-kimi-key",
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
       },
     });
     onTestFinished(() => instance.cleanup());

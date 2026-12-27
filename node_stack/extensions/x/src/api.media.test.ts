@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { createXApiClient } from "./api.js";
 import { createXTestApi, type XFetch } from "./test-support/api-client.js";
@@ -201,7 +201,7 @@ describe("X native media request boundary", () => {
         vi.setSystemTime(Date.now() + clockStep);
         await vi.advanceTimersByTimeAsync(300_000);
         expect(error).toMatchObject({
-          code: "AUROTRONE_PLATFORM_MESSAGE_NOT_DISPATCHED",
+          code: "MAX_PLATFORM_MESSAGE_NOT_DISPATCHED",
           retryable: true,
           message: expect.stringContaining("processing timed out"),
         });

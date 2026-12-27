@@ -1,9 +1,9 @@
-import { parseProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import { parseProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
 import {
   findNormalizedProviderKey,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/model-catalog-core/provider-id";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { toAgentEntriesRecord } from "../agents/agent-scope-config.js";
 import type { AuthProfileCredential } from "../agents/auth-profiles/types.js";
 import { isNonSecretApiKeyMarker } from "../agents/model-auth-markers.js";
@@ -12,14 +12,14 @@ import { applyMergePatch } from "../config/merge-patch.js";
 import { mergeAgentModelEntryForConfig } from "../config/model-input.js";
 import { materializeModelPolicyAllowlist } from "../config/model-policy-allowlist-migration.js";
 import { resolveMergedModelProviderEntry } from "../config/model-provider-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import { materializeUtilityModelSeparation } from "../config/utility-model-separation-migration.js";
 import { normalizeAgentId, normalizeAgentIdStrict } from "../routing/session-key.js";
 
 type SystemAgentModelSelectionParams = {
-  config: AurotroneConfig;
-  previousConfig?: AurotroneConfig | null;
+  config: MaxConfig;
+  previousConfig?: MaxConfig | null;
   model: string;
   modelTarget?: "utility";
   targetAgentId?: string;
@@ -30,7 +30,7 @@ type SystemAgentModelSelectionParams = {
 
 export async function createSystemAgentModelSelectionUpdater(
   params: Omit<SystemAgentModelSelectionParams, "config" | "previousConfig">,
-): Promise<(config: AurotroneConfig, previousConfig?: AurotroneConfig | null) => AurotroneConfig> {
+): Promise<(config: MaxConfig, previousConfig?: MaxConfig | null) => MaxConfig> {
   const [agentScope, modelConfig, runtimePolicy] = await Promise.all([
     import("../agents/agent-scope.js"),
     import("../commands/models/shared.js"),
@@ -149,15 +149,15 @@ export async function createSystemAgentModelSelectionUpdater(
 
 export async function applySystemAgentModelSelection(
   params: SystemAgentModelSelectionParams,
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   const update = await createSystemAgentModelSelectionUpdater(params);
   return update(params.config, params.previousConfig);
 }
 
 export function withCodexHomeScope(
-  config: AurotroneConfig,
+  config: MaxConfig,
   homeScope: "agent" | "user",
-): AurotroneConfig {
+): MaxConfig {
   const entry = config.plugins?.entries?.codex;
   const pluginConfig = entry?.config ?? {};
   return {
@@ -182,11 +182,11 @@ export function withCodexHomeScope(
 }
 
 export function prepareSetupModelRuntime(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   modelRef: string;
   agentId: string;
   agentRuntimeId?: string;
-}): { config: AurotroneConfig; agentRuntimeId?: string } {
+}): { config: MaxConfig; agentRuntimeId?: string } {
   const agentRuntimeId =
     params.agentRuntimeId ??
     resolveModelRuntimePolicy({
@@ -223,7 +223,7 @@ export function prepareSetupModelRuntime(params: {
   };
 }
 
-export function mergeSavedSetupInferenceConfig(base: AurotroneConfig, saved: unknown): unknown {
+export function mergeSavedSetupInferenceConfig(base: MaxConfig, saved: unknown): unknown {
   const savedProviders =
     isRecord(saved) && isRecord(saved.models) ? saved.models.providers : undefined;
   if (!isRecord(savedProviders)) {
@@ -240,8 +240,8 @@ export function mergeSavedSetupInferenceConfig(base: AurotroneConfig, saved: unk
 }
 
 export function projectSetupInferenceConfig(params: {
-  base: AurotroneConfig;
-  prepared: AurotroneConfig;
+  base: MaxConfig;
+  prepared: MaxConfig;
   modelRef: string;
   sourceModelRef?: string;
   agentId: string;
@@ -249,7 +249,7 @@ export function projectSetupInferenceConfig(params: {
   credential?: AuthProfileCredential;
   pluginId?: string;
   agentRuntimeId?: string;
-}): AurotroneConfig {
+}): MaxConfig {
   const config = structuredClone(params.base);
   if (params.profileId) {
     const profile = params.prepared.auth?.profiles?.[params.profileId];

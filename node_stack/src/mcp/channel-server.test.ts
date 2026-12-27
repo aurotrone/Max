@@ -3,8 +3,8 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 import { GatewayClientRequestError } from "../../packages/gateway-client/src/request-error.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { AurotroneChannelBridge } from "./channel-bridge.js";
-import { serveAurotroneChannelMcp } from "./channel-server.js";
+import { MaxChannelBridge } from "./channel-bridge.js";
+import { serveMaxChannelMcp } from "./channel-server.js";
 import type { SessionMessagePayload } from "./channel-shared.js";
 
 const transportState = vi.hoisted((): { next?: InMemoryTransport } => ({}));
@@ -35,12 +35,12 @@ afterEach(async () => {
 });
 
 function createBridge() {
-  const bridge = new AurotroneChannelBridge({}, { claudeChannelMode: "off", verbose: false });
+  const bridge = new MaxChannelBridge({}, { claudeChannelMode: "off", verbose: false });
   resources.push(bridge);
   return bridge;
 }
 
-function receiveMessage(bridge: AurotroneChannelBridge, payload: SessionMessagePayload) {
+function receiveMessage(bridge: MaxChannelBridge, payload: SessionMessagePayload) {
   return (
     bridge as unknown as {
       handleSessionMessageEvent: (payload: SessionMessagePayload) => Promise<void>;
@@ -79,13 +79,13 @@ function notifications<T>(client: Client, method: string, params: z.ZodType<T>) 
 async function connectMcpWithoutGateway(claudeChannelMode: "on" | "off" = "off") {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   transportState.next = serverTransport;
-  const started = createDeferredCore<AurotroneChannelBridge>();
+  const started = createDeferredCore<MaxChannelBridge>();
   const startSpy = vi
-    .spyOn(AurotroneChannelBridge.prototype, "start")
-    .mockImplementation(async function (this: AurotroneChannelBridge) {
+    .spyOn(MaxChannelBridge.prototype, "start")
+    .mockImplementation(async function (this: MaxChannelBridge) {
       started.resolve(this);
     });
-  const serving = serveAurotroneChannelMcp({
+  const serving = serveMaxChannelMcp({
     claudeChannelMode,
     verbose: false,
   });
@@ -124,7 +124,7 @@ function userMessage(
 }
 
 function attachReadyGateway(
-  bridge: AurotroneChannelBridge,
+  bridge: MaxChannelBridge,
   gatewayRequest: ReturnType<typeof vi.fn>,
 ) {
   const bridgeInternals = bridge as unknown as {
@@ -142,7 +142,7 @@ async function flushMcpNotifications() {
   await Promise.resolve();
 }
 
-describe("aurotrone channel mcp server", () => {
+describe("max channel mcp server", () => {
   test.each([2, 4])("pages through sessions for up to %i routed conversations", async (limit) => {
     const mcp = await connectMcpWithoutGateway();
     const skipped = [{ key: "other", lastChannel: "discord", lastTo: "123" }, { key: "unrouted" }];
@@ -192,7 +192,7 @@ describe("aurotrone channel mcp server", () => {
     const transcript = [
       { id: "msg-1", role: "assistant", content: "transcript" },
       {
-        __aurotrone: { id: "attachment" },
+        __max: { id: "attachment" },
         role: "assistant",
         content: [{ type: "text", text: "attached image" }, inlineImage],
       },
@@ -247,7 +247,7 @@ describe("aurotrone channel mcp server", () => {
       const gatewayRequest = gatewayResponses({
         "chat.message.get": {
           ok: true,
-          message: { id: "media-1", role: "user", content, __aurotrone: { media: [media] } },
+          message: { id: "media-1", role: "user", content, __max: { media: [media] } },
         },
       });
       attachReadyGateway(mcp.bridge, gatewayRequest);
@@ -259,7 +259,7 @@ describe("aurotrone channel mcp server", () => {
 
       expect(result.structuredContent).toHaveProperty("attachments", [
         ...attachments,
-        { type: "aurotrone_media", media: { ...media, transcribed: false } },
+        { type: "max_media", media: { ...media, transcribed: false } },
       ]);
       expect(gatewayRequest).toHaveBeenCalledWith("chat.message.get", {
         sessionKey: "agent:main:main",

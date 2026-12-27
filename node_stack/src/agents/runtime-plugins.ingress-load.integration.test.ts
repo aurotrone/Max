@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeEach, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   makePluginLoaderTempDir,
@@ -14,7 +14,7 @@ afterAll(cleanupPluginLoaderFixturesForTest);
 beforeEach(useNoBundledPlugins);
 
 type Probe = { ticks: number; seen: Record<string, number>; evaluations: number };
-const probeKey = "__aurotroneIngressLoadProbe";
+const probeKey = "__maxIngressLoadProbe";
 
 function writeProbePlugin(id: string) {
   return writePlugin({
@@ -26,7 +26,7 @@ module.exports = { id: ${JSON.stringify(id)}, register() {} };`,
   });
 }
 
-function configFor(plugins: ReturnType<typeof writePlugin>[]): AurotroneConfig {
+function configFor(plugins: ReturnType<typeof writePlugin>[]): MaxConfig {
   return {
     plugins: {
       load: { paths: plugins.map((plugin) => plugin.file) },

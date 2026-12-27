@@ -4,10 +4,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { Worker } from "node:worker_threads";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { expect, it, vi } from "vitest";
 import { createEnteredGate, waitForGate } from "../agents/entered-gate.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import { createPluginRecord } from "../plugins/loader-records.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
@@ -25,11 +25,11 @@ import {
   resetGatewayWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { createGatewayMemoryCloseRegistryFactory } from "./server-close.memory.test-support.js";
 import type { createGatewayKernel } from "./server-kernel.js";
@@ -59,13 +59,13 @@ const beforeSettlement = (
 
 async function createFixture(label: string) {
   const original = captureActivePluginRegistrySnapshot();
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label,
     layout: "home",
-    env: { ...KERNEL_TEST_ENV, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+    env: { ...KERNEL_TEST_ENV, MAX_DISABLE_BUNDLED_PLUGINS: "1" },
   });
   state.applyEnv();
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: { enabled: true },
     agents: {
       defaults: { workspace: state.workspaceDir, model: { primary: "openai/gpt-5.6-luna" } },
@@ -144,10 +144,10 @@ it("settles accepted Memory sync before closing its existing executor", async ({
     });
     const manager = await openManager(fixture, memory);
     assert(manager.sync && manager.close);
-    const agentPath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: fixture.state.env });
+    const agentPath = resolveMaxAgentSqlitePath({ agentId: "main", env: fixture.state.env });
     const requests = () => messages.mock.calls.map(([request]) => request);
     const agentOpen = expect.objectContaining({ type: "open", databasePath: agentPath });
-    const shared = openAurotroneStateDatabase({ env: fixture.state.env });
+    const shared = openMaxStateDatabase({ env: fixture.state.env });
     const readLeases = () =>
       shared.db
         .prepare("SELECT lease_id FROM agent_database_leases WHERE path = ? ORDER BY lease_id")
@@ -315,16 +315,16 @@ it("closes memory and channel transports after the requesting plugin scope ends"
 
 it("closes one managed memory runtime exactly once across repeated owner close calls", async () => {
   const discoveryEnv = captureEnv([
-    "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
-    "AUROTRONE_BUNDLED_PLUGINS_DIR",
+    "MAX_DISABLE_BUNDLED_PLUGINS",
+    "MAX_BUNDLED_PLUGINS_DIR",
   ]);
   using _ = {
     [Symbol.dispose]: () => discoveryEnv.restore(),
   };
-  setTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "0");
+  setTestEnvValue("MAX_DISABLE_BUNDLED_PLUGINS", "0");
   const originalDiscoveryEnv = {
-    disabled: process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS,
-    directory: process.env.AUROTRONE_BUNDLED_PLUGINS_DIR,
+    disabled: process.env.MAX_DISABLE_BUNDLED_PLUGINS,
+    directory: process.env.MAX_BUNDLED_PLUGINS_DIR,
   };
   const fixture = await createFixture("gateway-shared-memory-close");
   const close = vi.fn(async () => {});
@@ -347,7 +347,7 @@ it("closes one managed memory runtime exactly once across repeated owner close c
   }
   vi.unstubAllEnvs();
   expect({
-    disabled: process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS,
-    directory: process.env.AUROTRONE_BUNDLED_PLUGINS_DIR,
+    disabled: process.env.MAX_DISABLE_BUNDLED_PLUGINS,
+    directory: process.env.MAX_BUNDLED_PLUGINS_DIR,
   }).toEqual(originalDiscoveryEnv);
 });

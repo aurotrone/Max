@@ -5,24 +5,24 @@ import type { SessionEntry } from "../config/sessions.js";
 import { loadSessionEntry, replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
 import * as sessionGroupCategories from "../config/sessions/session-group-categories.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { runAurotroneAgentWriteTransaction } from "../state/aurotrone-agent-db.js";
-import * as stateDatabase from "../state/aurotrone-state-db.js";
+import { runMaxAgentWriteTransaction } from "../state/max-agent-db.js";
+import * as stateDatabase from "../state/max-state-db.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+  closeMaxStateDatabaseByPathAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   ensureSessionGroupCatalog,
   mutateSessionGroupCatalog,
@@ -45,9 +45,9 @@ import { SessionMutationAuthorizationChangedError } from "./session-mutation-aut
 describe("session groups catalog", () => {
   let root: string;
   let env: NodeJS.ProcessEnv;
-  let state: AurotroneTestState;
-  const cfg = {} as AurotroneConfig;
-  const groupCfg: AurotroneConfig = {
+  let state: MaxTestState;
+  const cfg = {} as MaxConfig;
+  const groupCfg: MaxConfig = {
     agents: {
       ownership: "explicit",
       defaults: { systemAgent: { agentId: "main" } },
@@ -69,7 +69,7 @@ describe("session groups catalog", () => {
   const groupDefaults = (name: string, cwd: string, worktree = true) => ({ name, cwd, worktree });
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({ scenario: "empty", layout: "state-only" });
+    state = await createMaxTestState({ scenario: "empty", layout: "state-only" });
     root = state.stateDir;
     env = state.env;
     await ensureSessionGroupCatalog(env);
@@ -171,7 +171,7 @@ describe("session groups catalog", () => {
     expect(readConfigMachineState("sidebar.sectionOrder", { env })).toEqual(expectedSectionOrder);
 
     await put(["Beta", "Alpha"]);
-    const { db } = openAurotroneStateDatabase({ env });
+    const { db } = openMaxStateDatabase({ env });
     expect(readSessionGroupCatalogSnapshot(db)).toMatchObject({
       groups: groups("Beta", "Alpha"),
       sectionOrder: expectedSectionOrder,
@@ -205,13 +205,13 @@ describe("session groups catalog", () => {
   });
 
   it("keeps a stale defaults update schema-free on a legacy database", async () => {
-    const { db } = openAurotroneStateDatabase({ env });
+    const { db } = openMaxStateDatabase({ env });
     db.exec("ALTER TABLE session_groups DROP COLUMN cwd;");
     db.exec("ALTER TABLE session_groups DROP COLUMN worktree;");
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
 
     expect(await defaults("Missing", "/repos/missing")).toBeNull();
-    const columns = openAurotroneStateDatabase({ env })
+    const columns = openMaxStateDatabase({ env })
       .db.prepare("PRAGMA table_info(session_groups)")
       .all() as Array<{ name: string }>;
     const columnNames = columns.map((column) => column.name);
@@ -224,7 +224,7 @@ describe("session groups catalog", () => {
     requireNodeSqlite();
     const counters = observeMainThreadSql();
     try {
-      const operation = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
+      const operation = vi.spyOn(stateWorker, "runMaxStateWorkerOperation");
       expect(await register("Work")).toBe(false);
       expect(operation).not.toHaveBeenCalled();
       expect(catalog().groups).toEqual(groups("Work"));
@@ -257,7 +257,7 @@ describe("session groups catalog", () => {
     const originalEnv = { ...env };
     const redirectedRoot = path.join(root, "redirected");
     const registrations = ["First", "Second", "First"].map(register);
-    env.AUROTRONE_STATE_DIR = redirectedRoot;
+    env.MAX_STATE_DIR = redirectedRoot;
     expect(await Promise.all(registrations)).toEqual([true, true, false]);
     expect(readSessionGroupCatalog(originalEnv)).toEqual({
       groups: groups("Existing", "Work", "First", "Second"),
@@ -276,7 +276,7 @@ describe("session groups catalog", () => {
     await put(["Work", "Travel"]);
     const aliasPath = path.join(root, "alias");
     await fs.symlink(root, aliasPath, process.platform === "win32" ? "junction" : "dir");
-    const aliasEnv = { ...env, AUROTRONE_STATE_DIR: aliasPath };
+    const aliasEnv = { ...env, MAX_STATE_DIR: aliasPath };
     await ensureSessionGroupCatalog(aliasEnv);
     expect(readSessionGroupCatalog(aliasEnv).groups).toEqual(catalog().groups);
 
@@ -289,9 +289,9 @@ describe("session groups catalog", () => {
     expect(readSessionGroupCatalog(aliasEnv).groups).toEqual(groups("Travel", "Work"));
     expect(readSessionGroupCatalog(aliasEnv).sectionOrder).toEqual(["category:Travel", "work"]);
 
-    await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(aliasEnv));
+    await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(aliasEnv));
     const { DatabaseSync } = requireNodeSqlite();
-    const offline = new DatabaseSync(resolveAurotroneStateSqlitePath(env));
+    const offline = new DatabaseSync(resolveMaxStateSqlitePath(env));
     try {
       offline.prepare("UPDATE session_groups SET position = ? WHERE name = ?").run(2, "Travel");
     } finally {
@@ -331,8 +331,8 @@ describe("session groups catalog", () => {
         stages.push(request.stage);
       },
     );
-    const originalTransaction = stateDatabase.runAurotroneStateWriteTransaction;
-    vi.spyOn(stateDatabase, "runAurotroneStateWriteTransaction").mockImplementationOnce(
+    const originalTransaction = stateDatabase.runMaxStateWriteTransaction;
+    vi.spyOn(stateDatabase, "runMaxStateWriteTransaction").mockImplementationOnce(
       (operation, options, transactionOptions) => {
         originalTransaction(
           ({ db }) => {
@@ -346,7 +346,7 @@ describe("session groups catalog", () => {
       },
     );
 
-    const database = openAurotroneStateDatabase({ env });
+    const database = openMaxStateDatabase({ env });
     expect(
       mutateSessionGroupCatalogInDatabase(database, { kind: "register", name: "Travel" }, env)
         .changed,
@@ -498,7 +498,7 @@ describe("session groups catalog", () => {
           if (!removed) {
             removed = true;
             queueMicrotask(() => {
-              stateDatabase.runAurotroneStateWriteTransaction(
+              stateDatabase.runMaxStateWriteTransaction(
                 ({ db }) => {
                   db.prepare("DELETE FROM session_groups WHERE name = ?").run("New");
                 },
@@ -577,7 +577,7 @@ describe("session groups catalog", () => {
             if (lateAgent === "main") {
               expect(session.category()).toBe("New");
             }
-            runAurotroneAgentWriteTransaction(
+            runMaxAgentWriteTransaction(
               (database) => {
                 writeSessionEntry(database, lateKey, member("late"));
               },

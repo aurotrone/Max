@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import type {
   PluginStateCompareIntent,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { CrabboxOperatingSystem } from "./crabbox-worker-profile.js";
 import {
   normalizeRecipePreparation,
@@ -25,7 +25,7 @@ import {
   type WarmProfileRecord,
 } from "./crabbox-worker-warm-image-records.js";
 
-export type CrabboxState = Pick<AurotronePluginApi["runtime"]["state"], "openKeyedStoreV2">;
+export type CrabboxState = Pick<MaxPluginApi["runtime"]["state"], "openKeyedStoreV2">;
 
 export class CrabboxWarmImageRequestError extends Error {}
 const WARM_IMAGE_MAX_ALLOCATIONS = 256;
@@ -45,7 +45,7 @@ export async function assertCrabboxWarmImageMigrationReady(state: CrabboxState):
   const leases = openLegacyLeases(state);
   if ((await leases.count()) > 0) {
     throw new Error(
-      "Crabbox has legacy worker allocations whose original image choices are unknown; run aurotrone doctor --fix and follow its provider-cleanup recovery instructions before provisioning workers.",
+      "Crabbox has legacy worker allocations whose original image choices are unknown; run max doctor --fix and follow its provider-cleanup recovery instructions before provisioning workers.",
     );
   }
 }
@@ -53,7 +53,7 @@ export async function assertCrabboxWarmImageMigrationReady(state: CrabboxState):
 export function admitCrabboxWarmImageProfile(record: WarmProfileRecord | undefined) {
   if (record && record.version !== 3) {
     throw new Error(
-      "Crabbox warm-image state requires migration; run aurotrone doctor --fix before provisioning workers.",
+      "Crabbox warm-image state requires migration; run max doctor --fix before provisioning workers.",
     );
   }
   const preparationKey = (value: unknown) =>
@@ -117,7 +117,7 @@ export function admitCrabboxWarmImageProfile(record: WarmProfileRecord | undefin
               allocation.captureSkipped.length > 1024)),
       ))
   ) {
-    throw new Error("Crabbox warm-image preparation state is invalid; run aurotrone doctor --fix.");
+    throw new Error("Crabbox warm-image preparation state is invalid; run max doctor --fix.");
   }
   if (!record || record.recipePreparation === undefined) {
     return record;
@@ -303,7 +303,7 @@ export function openCrabboxWarmImageStore(state: CrabboxState, env?: NodeJS.Proc
     );
     if (entries.length > 1) {
       throw new Error(
-        `Crabbox lease ${id} has conflicting warm-image owners; run aurotrone doctor --fix.`,
+        `Crabbox lease ${id} has conflicting warm-image owners; run max doctor --fix.`,
       );
     }
     const entry = entries[0];
@@ -645,7 +645,7 @@ export async function recoverCrabboxWarmImageCapture(
       })))
     ) {
       throw new Error(
-        "Legacy allocation selector is absent or changed; rerun aurotrone crabbox warm-images --json. No state was changed.",
+        "Legacy allocation selector is absent or changed; rerun max crabbox warm-images --json. No state was changed.",
       );
     }
     return;
@@ -661,7 +661,7 @@ export async function recoverCrabboxWarmImageCapture(
     }))
   ) {
     throw new Error(
-      "Capture selector is absent or changed; rerun aurotrone crabbox warm-images --json. No state was changed.",
+      "Capture selector is absent or changed; rerun max crabbox warm-images --json. No state was changed.",
     );
   }
 }

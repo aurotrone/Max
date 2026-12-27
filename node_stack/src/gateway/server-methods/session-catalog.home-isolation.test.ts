@@ -54,15 +54,15 @@ async function call(
 
 function withProfile<T>(profile: string | undefined, run: () => Promise<T>): Promise<T> {
   const home = os.userInfo().homedir;
-  const stateDir = path.join(home, profile ? `.aurotrone-${profile}` : ".aurotrone");
+  const stateDir = path.join(home, profile ? `.max-${profile}` : ".max");
   return withEnvAsync(
     {
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_PROFILE: profile,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+      MAX_HOME: undefined,
+      MAX_PROFILE: profile,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
     },
     run,
   );

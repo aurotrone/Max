@@ -54,7 +54,7 @@ beforeEach(() => {
 it("authenticates, verifies membership, and publishes a native mentioned thread event", async () => {
   const driver = await createBuzzQaRelayDriver({ credentials, onMessage: vi.fn(async () => {}) });
   const sent = await driver.sendMessage({
-    text: "@aurotrone hello",
+    text: "@max hello",
     mentionSut: true,
     threadId: "root-event",
     replyToId: "parent-event",
@@ -63,7 +63,7 @@ it("authenticates, verifies membership, and publishes a native mentioned thread 
   expect(relayMocks.publish.mock.calls[0]?.[0]).toMatchObject({
     id: sent.eventId,
     kind: 9,
-    content: "@aurotrone hello",
+    content: "@max hello",
     tags: [
       ["h", credentials.roomId],
       ["e", "root-event", "", "root"],

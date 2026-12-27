@@ -41,7 +41,7 @@ if(mode==='accounting') {
       const reply=payload=>send({type:'res',id:req.id,ok:true,payload});
       if(req.method==='chat.send') {
         const p=req.params, id=p.idempotencyKey, warm=id.endsWith('-0');
-        const token=p.message.match(/AUROTRONE_E2E_[A-Z0-9_]+/)[0];
+        const token=p.message.match(/MAX_E2E_[A-Z0-9_]+/)[0];
         const event=(state,runId,extra={})=>send({type:'event',event:'chat',payload:{state,runId,sessionKey:p.sessionKey,...extra}});
         if(!warm && mode==='disconnect'){socket.close();return;}
         if(!warm && (mode==='timeout'||mode==='cancel')){reply({runId:id,status:'started'});process.send({type:'active'});return;}
@@ -75,7 +75,7 @@ async function main() {
     runtime && parent,
     "Usage: node --import ./scripts/tsx.mjs scripts/bench-gateway-control-ui-proof.ts <gateway-runtime> <delegated-cgroup-parent>",
   );
-  const root = mkdtempSync(path.join(tmpdir(), "aurotrone-control-ui-proof-"));
+  const root = mkdtempSync(path.join(tmpdir(), "max-control-ui-proof-"));
   const fixtureFile = path.join(root, "fixture.cjs");
   writeFileSync(fixtureFile, fixture);
   const receipts: unknown[] = [];
@@ -108,9 +108,9 @@ async function main() {
           env: {
             PATH: process.env.PATH,
             HOME: root,
-            AUROTRONE_BENCH_PARENT_PID: String(process.pid),
-            AUROTRONE_BENCH_CGROUP: resources.directory,
-            AUROTRONE_BENCH_WORKERS: workers,
+            MAX_BENCH_PARENT_PID: String(process.pid),
+            MAX_BENCH_CGROUP: resources.directory,
+            MAX_BENCH_WORKERS: workers,
             BENCH_WS_MODULE: fileURLToPath(import.meta.resolve("ws")),
           },
         },

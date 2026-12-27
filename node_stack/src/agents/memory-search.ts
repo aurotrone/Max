@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../config/config.js";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../config/config.js";
 import {
   normalizeConfiguredMemoryExtraPaths,
   resolveRememberAcrossConversations,
@@ -11,7 +11,7 @@ import {
 import { getMemoryEmbeddingProvider } from "../plugins/memory-embedding-provider-runtime.js";
 import { assertSecretOwnerAvailable } from "../secrets/runtime-degraded-state.js";
 import { runtimeMemorySecretOwnerId } from "../secrets/runtime-memory-secret-owner.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { clampNumber } from "../utils.js";
 import { resolveAgentConfig } from "./agent-scope.js";
 
@@ -103,14 +103,14 @@ export function isSameMemorySearchProvider(left?: string, right?: string): boole
   return canonical(left) === canonical(right);
 }
 
-function getConfiguredMemoryEmbeddingProvider(providerId: string, cfg: AurotroneConfig) {
+function getConfiguredMemoryEmbeddingProvider(providerId: string, cfg: MaxConfig) {
   if (normalizeProviderId(providerId) === "none") {
     return undefined;
   }
   return getMemoryEmbeddingProvider(providerId, cfg);
 }
 
-export function resolveMemorySearchSourceConfig(cfg: AurotroneConfig, agentId: string) {
+export function resolveMemorySearchSourceConfig(cfg: MaxConfig, agentId: string) {
   const defaults = cfg.memory?.search;
   const overrides = resolveAgentConfig(cfg, agentId)?.memory?.search;
   const enabled = overrides?.enabled ?? defaults?.enabled ?? true;
@@ -157,7 +157,7 @@ export function resolveMemorySearchSourceConfig(cfg: AurotroneConfig, agentId: s
   };
 }
 
-export function resolveMemorySearchIndexConfig(cfg: AurotroneConfig, agentId: string) {
+export function resolveMemorySearchIndexConfig(cfg: MaxConfig, agentId: string) {
   const sourceConfig = resolveMemorySearchSourceConfig(cfg, agentId);
   if (!sourceConfig.enabled) {
     return null;
@@ -188,7 +188,7 @@ export function resolveMemorySearchIndexConfig(cfg: AurotroneConfig, agentId: st
   };
 }
 
-function produceMemorySearchConfig(cfg: AurotroneConfig, agentId: string) {
+function produceMemorySearchConfig(cfg: MaxConfig, agentId: string) {
   const indexConfig = resolveMemorySearchIndexConfig(cfg, agentId);
   if (!indexConfig) {
     return null;
@@ -290,7 +290,7 @@ function produceMemorySearchConfig(cfg: AurotroneConfig, agentId: string) {
     local: { modelPath: overrides?.local?.modelPath ?? defaults?.local?.modelPath },
     store: {
       driver: "sqlite" as const,
-      databasePath: resolveAurotroneAgentSqlitePath({ agentId, env: process.env }),
+      databasePath: resolveMaxAgentSqlitePath({ agentId, env: process.env }),
       fts: {
         tokenizer:
           overrides?.store?.fts?.tokenizer ?? defaults?.store?.fts?.tokenizer ?? "unicode61",
@@ -310,7 +310,7 @@ function produceMemorySearchConfig(cfg: AurotroneConfig, agentId: string) {
 }
 
 export function resolveMemorySearchConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ): ResolvedMemorySearchConfig | null {
   return produceMemorySearchConfig(cfg, agentId);
@@ -333,7 +333,7 @@ function resolveSyncConfig() {
 }
 
 export function resolveMemorySearchSyncConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ): ResolvedMemorySearchSyncConfig | null {
   const defaults = cfg.memory?.search;

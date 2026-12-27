@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type {
   PluginStateEntry,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import { getOptionalVoiceCallStateRuntime, type VoiceCallStateRuntime } from "../runtime-state.js";
 import { CallRecordSchema, TerminalStates, type CallId, type CallRecord } from "../types.js";
 import {
@@ -52,7 +52,7 @@ function createCallRecordStateStores(
   if (!state) {
     throw new Error("Voice Call state runtime not initialized");
   }
-  const env = { ...process.env, AUROTRONE_STATE_DIR: storePath };
+  const env = { ...process.env, MAX_STATE_DIR: storePath };
   return {
     events: state.openKeyedStoreV2<CallRecordEventMeta>({
       namespace: CALL_RECORD_EVENTS_NAMESPACE,

@@ -1,7 +1,7 @@
 import {
   parseProviderModelRef,
   type ProviderModelRef,
-} from "@aurotrone/model-catalog-core/model-catalog-refs";
+} from "@max/model-catalog-core/model-catalog-refs";
 
 export type ParsedGenerationModelRef = ProviderModelRef;
 

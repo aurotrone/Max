@@ -37,7 +37,7 @@ import {
 } from "./test-helpers/console-snapshot.js";
 
 let snapshot: ConsoleSnapshot;
-const logPathTracker = createSuiteLogPathTracker("aurotrone-log-");
+const logPathTracker = createSuiteLogPathTracker("max-log-");
 
 beforeAll(async () => {
   await logPathTracker.setup();
@@ -295,7 +295,7 @@ describe("enableConsoleCapture", () => {
     const warn = vi.fn();
     console.warn = warn;
 
-    withEnv({ AUROTRONE_CONFIG_PATH: configPath, MISSING_LOG_FILE: undefined }, () => {
+    withEnv({ MAX_CONFIG_PATH: configPath, MISSING_LOG_FILE: undefined }, () => {
       createSubsystemLogger("sensitive-one\nsensitive-two").warn(
         "prefix sensitive-one\nsensitive-two suffix",
         {
@@ -337,7 +337,7 @@ describe("enableConsoleCapture", () => {
     const error = vi.fn();
     console.error = error;
 
-    withEnv({ AUROTRONE_CONFIG_PATH: configPath, MISSING_LOG_FILE: undefined }, () => {
+    withEnv({ MAX_CONFIG_PATH: configPath, MISSING_LOG_FILE: undefined }, () => {
       enableConsoleCapture();
       console.trace("custom-only-secret");
     });
@@ -425,7 +425,7 @@ describe("enableConsoleCapture", () => {
   });
 
   it("uses the current applied logger generation for each forwarded console call", async () => {
-    vi.stubEnv("AUROTRONE_TEST_FILE_LOG", "1");
+    vi.stubEnv("MAX_TEST_FILE_LOG", "1");
     const firstFile = tempLogPath();
     const secondFile = tempLogPath();
     applyLoggingConfig({ level: "info", file: firstFile });
@@ -447,7 +447,7 @@ describe("enableConsoleCapture", () => {
   ])(
     "routes non-subsystem $name logs through one file and console sink",
     async ({ log, consoleMethod }) => {
-      vi.stubEnv("AUROTRONE_TEST_RUNTIME_LOG", "1");
+      vi.stubEnv("MAX_TEST_RUNTIME_LOG", "1");
       const logPath = tempLogPath();
       setLoggerOverride({ level: "info", file: logPath });
       const consoleSpy = vi.fn();
@@ -511,10 +511,10 @@ describe("enableConsoleCapture", () => {
           "Authorization: Bearer fake-bearer",
           "Proxy-Authorization: Basic ZmFrZTpwYXNz",
           '{"authorization":"Bearer fake-json"}',
-          "x-aurotrone-token: fake-gateway",
+          "x-max-token: fake-gateway",
           "token=fake-assignment",
-          "aurotrone --token fake-option",
-          "aurotrone --token registered-console-fixture",
+          "max --token fake-option",
+          "max --token registered-console-fixture",
           "https://bot:fake-password@example.test/?token=fake-query",
           "https://api.telegram.org/bot123456789:FAKE_not_a_real_bot_token/getMe",
           "vendor " + vendorToken,
@@ -528,10 +528,10 @@ describe("enableConsoleCapture", () => {
           "Authorization: Bearer ***",
           "Proxy-Authorization: Basic ***",
           '{"authorization":"***"}',
-          "x-aurotrone-token: ***",
+          "x-max-token: ***",
           "token=***",
-          "aurotrone --token ***",
-          "aurotrone --token ***",
+          "max --token ***",
+          "max --token ***",
           "https://bot:***@example.test/?token=***",
           "https://api.telegram.org/bot123456…oken/getMe",
           "vendor " + vendorToken,
@@ -547,7 +547,7 @@ describe("enableConsoleCapture", () => {
       applyLoggingConfig({
         redactPatterns: [
           "Authorization: Bearer fake-bearer; marker=([a-z-]+)",
-          "x-aurotrone-token",
+          "x-max-token",
           "(fake-overlap suffix)",
           "tag=(internal)",
         ],
@@ -558,7 +558,7 @@ describe("enableConsoleCapture", () => {
       enableConsoleCapture();
 
       console.log(
-        "Authorization: Bearer fake-bearer; marker=fake-marker\nx-aurotrone-token: fake-token\n--token fake-overlap suffix\nx-pomerium-jwt-assertion=fake&%72egion=west&region=west&tag=internal",
+        "Authorization: Bearer fake-bearer; marker=fake-marker\nx-max-token: fake-token\n--token fake-overlap suffix\nx-pomerium-jwt-assertion=fake&%72egion=west&region=west&tag=internal",
       );
 
       const line = String(mockCall(log)[0]);

@@ -7,8 +7,8 @@ import {
   decodeUtf8Input,
   Utf8InputError,
   type PluginDoctorStateMigration,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { movePathWithCopyFallback } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { movePathWithCopyFallback } from "max/plugin-sdk/security-runtime";
 import { resolveAcpxPluginConfig } from "./config.js";
 import {
   hashAcpxProcessCommand,
@@ -183,10 +183,10 @@ export async function adoptAcpxStateDirectory(input: StateDirectoryInput) {
     result.stateDir = !published && legacyFallback ? source : input.stateDir;
     result.warnings.push(
       published
-        ? `ACPX state adopted at ${input.stateDir}; migration cleanup needs attention: ${String(error)}. Run aurotrone doctor --fix.`
+        ? `ACPX state adopted at ${input.stateDir}; migration cleanup needs attention: ${String(error)}. Run max doctor --fix.`
         : legacyFallback
           ? `ACPX state migration failed: ${String(error)}. Using ${source} for this process; set plugins.entries.acpx.config.stateDir to ${JSON.stringify(source)} to keep the old location.`
-          : `ACPX state migration could not be inspected: ${String(error)}. Keeping ${input.stateDir}; run aurotrone doctor --fix.`,
+          : `ACPX state migration could not be inspected: ${String(error)}. Keeping ${input.stateDir}; run max doctor --fix.`,
     );
   }
   return result;
@@ -206,7 +206,7 @@ function sessionDirectory(
 ): string {
   if (!input.serviceWorkspaceDir) {
     throw new Error(
-      "ACP ownership repair requires the Gateway service workspace; upgrade Aurotrone Doctor.",
+      "ACP ownership repair requires the Gateway service workspace; upgrade Max Doctor.",
     );
   }
   return path.join(
@@ -228,7 +228,7 @@ async function legacyRecords(
   const ids = names
     .filter((name) => name.endsWith(".json"))
     .map((name) => decodeURIComponent(name.slice(0, -5)))
-    .filter((id) => !id.startsWith("agent:") && !id.startsWith(".aurotrone-owner-"));
+    .filter((id) => !id.startsWith("agent:") && !id.startsWith(".max-owner-"));
   if (ids.length === 0) {
     return { directory, ids };
   }
@@ -404,7 +404,7 @@ async function migrateRecord(
   if (!source) {
     throw new Error("pinned ACPX reader rejected the source record");
   }
-  const temporaryDirectory = await fs.mkdtemp(path.join(directory, ".aurotrone-owner-"));
+  const temporaryDirectory = await fs.mkdtemp(path.join(directory, ".max-owner-"));
   const temporarySessions = path.join(temporaryDirectory, "sessions");
   const temporaryPath = recordPath(temporarySessions, recordId);
   try {
@@ -562,7 +562,7 @@ export const acpxSessionOwnerMigration: PluginDoctorStateMigration = {
     } catch (error) {
       return {
         preview: [
-          `ACPX legacy state could not be inspected: ${String(error)}. Run aurotrone doctor --fix.`,
+          `ACPX legacy state could not be inspected: ${String(error)}. Run max doctor --fix.`,
         ],
       };
     }
@@ -570,7 +570,7 @@ export const acpxSessionOwnerMigration: PluginDoctorStateMigration = {
     return ids.length
       ? {
           preview: [
-            `ACP backend has ${ids.length} unqualified record(s). Stop the Gateway and run aurotrone doctor --fix; ambiguous histories remain intact.`,
+            `ACP backend has ${ids.length} unqualified record(s). Stop the Gateway and run max doctor --fix; ambiguous histories remain intact.`,
           ],
         }
       : null;

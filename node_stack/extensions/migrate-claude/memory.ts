@@ -3,11 +3,11 @@ import path from "node:path";
 import {
   canonicalPathFromExistingAncestor,
   isPathInside,
-} from "aurotrone/plugin-sdk/file-access-runtime";
-import { createMigrationItem, MIGRATION_REASON_TARGET_EXISTS } from "aurotrone/plugin-sdk/migration";
-import type { PlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
-import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
-import type { MigrationItem } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/file-access-runtime";
+import { createMigrationItem, MIGRATION_REASON_TARGET_EXISTS } from "max/plugin-sdk/migration";
+import type { PlannedMigrationTargets } from "max/plugin-sdk/migration-runtime";
+import { lstatIfExists } from "max/plugin-sdk/path-existence-runtime";
+import type { MigrationItem } from "max/plugin-sdk/plugin-entry";
 import {
   CLAUDE_AUTO_MEMORY_MAX_FILES,
   CLAUDE_AUTO_MEMORY_MAX_SCAN_ENTRIES,
@@ -54,7 +54,7 @@ async function assertSafeMemoryDestination(
     isPathInside(canonicalTarget, boundary.source)
   ) {
     throw new Error(
-      "Claude Code auto-memory source and Aurotrone import destination must be separate directories.",
+      "Claude Code auto-memory source and Max import destination must be separate directories.",
     );
   }
 }
@@ -152,7 +152,7 @@ export async function buildMemoryItems(params: {
             : targetConflict
               ? MIGRATION_REASON_TARGET_EXISTS
               : undefined,
-          message: "Copy Claude Code auto-memory Markdown into the Aurotrone memory index.",
+          message: "Copy Claude Code auto-memory Markdown into the Max memory index.",
           details: {
             sourceType: "claude-auto-memory",
             sourceLabel: "Claude Code auto-memory",

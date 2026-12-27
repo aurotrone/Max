@@ -1,9 +1,9 @@
 import { expect, it, onTestFinished } from "vitest";
 import { deferSqlitePostCommitPublication } from "../../infra/sqlite-post-commit.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import { worktreeRegistryPublication } from "./registry-publication.js";
 import {
   insertRegistryWorktreeInDatabase,
@@ -16,10 +16,10 @@ import { useWorktreeStateRoots } from "./state-fixture.test-support.js";
 const dirs = useWorktreeStateRoots();
 
 it("installs the whole committed registry batch before observers and discards savepoint/outer rollback", () => {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: dirs.make("worktree-publication-") };
-  const database = openAurotroneStateDatabase({ env });
-  const record = makeWorktreeRecord(env.AUROTRONE_STATE_DIR, "first", {
-    path: `${env.AUROTRONE_STATE_DIR}/first`,
+  const env = { ...process.env, MAX_STATE_DIR: dirs.make("worktree-publication-") };
+  const database = openMaxStateDatabase({ env });
+  const record = makeWorktreeRecord(env.MAX_STATE_DIR, "first", {
+    path: `${env.MAX_STATE_DIR}/first`,
     ownerId: "agent:main:first",
   });
   const installed = new Map<string, unknown>();
@@ -34,7 +34,7 @@ it("installs the whole committed registry batch before observers and discards sa
   onTestFinished(unsubscribeFacts);
   const observe = () =>
     deferSqlitePostCommitPublication(database.db, () => observed.push([...installed.keys()]));
-  const write = (run: () => void) => runAurotroneStateWriteTransaction(run, { env, database });
+  const write = (run: () => void) => runMaxStateWriteTransaction(run, { env, database });
   const update = (patch: WorktreeRegistryPatch) =>
     updateRegistryWorktreeInDatabase(database.db, { id: "first", patch });
   const expectFact = (value: object) =>
@@ -56,7 +56,7 @@ it("installs the whole committed registry batch before observers and discards sa
       record: {
         ...record,
         id: "second",
-        path: `${env.AUROTRONE_STATE_DIR}/second`,
+        path: `${env.MAX_STATE_DIR}/second`,
         branch: "second",
       },
     });
@@ -74,8 +74,8 @@ it("installs the whole committed registry batch before observers and discards sa
   write(() => update({ lastActiveAt: 1, removedAt: undefined, snapshotRef: undefined }));
   expect(database.db.prepare("SELECT total_changes() AS count").get()).toEqual(before);
   expect(installed.size).toBe(0);
-  write(() => update({ snapshotRef: "refs/aurotrone/snapshots/first" }));
-  expectFact({ snapshot_ref: "refs/aurotrone/snapshots/first" });
+  write(() => update({ snapshotRef: "refs/max/snapshots/first" }));
+  expectFact({ snapshot_ref: "refs/max/snapshots/first" });
   write(() => update({ snapshotRef: undefined }));
   expectFact({ snapshot_ref: null });
 });

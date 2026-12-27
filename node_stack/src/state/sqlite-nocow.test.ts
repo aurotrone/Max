@@ -6,21 +6,21 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "./aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "./max-agent-db.js";
+import { openMaxStateDatabase } from "./max-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   await closeStateDatabaseForTest();
 });
 
 it("prepares both store directories before SQLite creates files and skips existing stores", async () => {
-  const root = fs.realpathSync(tempDirs.make("aurotrone-nocow-open-"));
-  await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
+  const root = fs.realpathSync(tempDirs.make("max-nocow-open-"));
+  await withEnvAsync({ MAX_STATE_DIR: root }, async () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
     const nativeStatfs = fs.statfsSync(root);
     vi.spyOn(fs, "statfsSync").mockReturnValue(Object.assign(nativeStatfs, { type: 0x9123683e }));
@@ -34,16 +34,16 @@ it("prepares both store directories before SQLite creates files and skips existi
       prepared.add(directory);
       return { pid: 1, output: [], stdout: "", stderr: "", status: 0, signal: null };
     });
-    const state = openAurotroneStateDatabase();
-    const agent = openAurotroneAgentDatabase({ agentId: "main" });
+    const state = openMaxStateDatabase();
+    const agent = openMaxAgentDatabase({ agentId: "main" });
     expect(prepared).toEqual(new Set([path.dirname(state.path), path.dirname(agent.path)]));
     expect(state.db.prepare("PRAGMA quick_check").get()).toEqual({ quick_check: "ok" });
     expect(agent.db.prepare("PRAGMA quick_check").get()).toEqual({ quick_check: "ok" });
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     await closeStateDatabaseForTest();
     chattr.mockClear();
-    openAurotroneStateDatabase();
-    openAurotroneAgentDatabase({ agentId: "main" });
+    openMaxStateDatabase();
+    openMaxAgentDatabase({ agentId: "main" });
     expect(chattr).not.toHaveBeenCalled();
   });
 });

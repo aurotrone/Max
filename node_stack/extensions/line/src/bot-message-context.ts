@@ -1,5 +1,5 @@
 import type { webhook } from "@line/bot-sdk";
-import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
+import { recordChannelActivity } from "max/plugin-sdk/channel-activity-runtime";
 import {
   formatInboundMediaUnavailableText,
   formatInboundEnvelope,
@@ -9,37 +9,37 @@ import {
   toLocationContext,
   type BuildChannelInboundEventContextParams,
   type ChannelInboundMediaInput,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import type {
   ChannelIngressContextBinding,
   ResolvedChannelMessageIngress,
-} from "aurotrone/plugin-sdk/channel-ingress-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-ingress-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   getSessionBindingService,
   inspectRuntimeConversationBindingRoute,
   type ConfiguredBindingRouteResult,
   type RuntimeConversationBindingRouteResult,
-} from "aurotrone/plugin-sdk/conversation-binding-runtime";
+} from "max/plugin-sdk/conversation-binding-runtime";
 import {
   ensureConfiguredBindingRouteReady,
   resolvePinnedMainDmOwnerFromAllowlist,
   resolveConfiguredBindingRoute,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { agentControlText } from "aurotrone/plugin-sdk/interactive-runtime";
-import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
+} from "max/plugin-sdk/conversation-runtime";
+import { agentControlText } from "max/plugin-sdk/interactive-runtime";
+import type { HistoryEntry } from "max/plugin-sdk/reply-history";
 import {
   parseAgentSessionKey,
   resolveAgentRoute,
   resolveInboundLastRouteSessionKey,
   type ResolvedAgentRoute,
-} from "aurotrone/plugin-sdk/routing";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/routing";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import {
   normalizeOptionalString,
   normalizeStringEntries,
   readNonEmptyStringPreservingWhitespace,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeLineAllowEntry } from "./bot-access.js";
 import { resolveLineGroupConfigEntry } from "./group-keys.js";
 import { resolveLineMentionStrippedText } from "./mentions.js";
@@ -64,7 +64,7 @@ interface BuildLineMessageContextParams {
   allMedia: MediaRef[];
   mediaUnavailable?: boolean;
   missingParts?: number;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedLineAccount;
   preparedRoute?: PreparedLineInboundRoute;
   commandAuthorized: boolean;
@@ -108,7 +108,7 @@ export function getLineSourceInfo(source: EventSource): LineSourceInfo {
 
 export async function prepareLineInboundRoute(params: {
   source: EventSource;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedLineAccount;
 }): Promise<PreparedLineInboundRoute> {
   const { userId, groupId, roomId, isGroup } = getLineSourceInfo(params.source);
@@ -179,7 +179,7 @@ export async function prepareLineInboundRoute(params: {
 
 async function resolveLineInboundRoute(params: {
   source: EventSource;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedLineAccount;
   preparedRoute?: PreparedLineInboundRoute;
 }) {
@@ -272,7 +272,7 @@ function extractNativeMediaKind(
 type LineSourceInfoWithPeerId = LineSourceInfo & { peerId: string };
 
 async function finalizeLineInboundContext<Event extends MessageEvent | PostbackEvent>(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedLineAccount;
   event: Event;
   route: ResolvedAgentRoute;
@@ -541,7 +541,7 @@ export async function buildLineMessageContext(params: BuildLineMessageContextPar
 
 export async function buildLinePostbackContext(params: {
   event: PostbackEvent;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedLineAccount;
   commandAuthorized: boolean;
   resolveChannelIngress?: (

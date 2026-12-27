@@ -1,9 +1,9 @@
 import type { GroupMetadata, WASocket, WAMessageKey, proto } from "baileys";
-import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { getChildLogger, info } from "aurotrone/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { racePromiseWithAbortSignal, raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { registerChannelRuntimeContext } from "max/plugin-sdk/channel-runtime-context";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { getChildLogger, info } from "max/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { racePromiseWithAbortSignal, raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import {
   WHATSAPP_CONNECTION_CONTROLLER_CAPABILITY,
   WHATSAPP_CONNECTION_OWNER_PENDING_CAPABILITY,
@@ -40,7 +40,7 @@ const WHATSAPP_LOGIN_RESTART_MESSAGE =
 const WHATSAPP_LOGIN_TIMEOUT_RESTART_MESSAGE =
   "WhatsApp connection timed out before login; retrying with a fresh socket…";
 const WHATSAPP_LOGGED_OUT_RELINK_MESSAGE =
-  "WhatsApp reported the session is logged out. Cleared cached web session; please rerun aurotrone channels login and scan the QR again.";
+  "WhatsApp reported the session is logged out. Cleared cached web session; please rerun max channels login and scan the QR again.";
 const WHATSAPP_LOGIN_AUTH_UNSTABLE_MESSAGE =
   "WhatsApp connected, but saving the linked credentials has not settled on disk yet. Retry login in a moment.";
 const WHATSAPP_LOGIN_AUTH_NOT_PERSISTED_MESSAGE =
@@ -152,7 +152,7 @@ export function closeWaSocket(
 ): void {
   try {
     if (typeof sock?.end === "function") {
-      void Promise.resolve(sock.end(new Error("Aurotrone WhatsApp socket close"))).catch(
+      void Promise.resolve(sock.end(new Error("Max WhatsApp socket close"))).catch(
         async () => await closeWebSocketBestEffort(sock),
       );
       return;
@@ -819,7 +819,7 @@ export class WhatsAppConnectionController {
 
   private async finishSocketCleanup(cleanup: WhatsAppSocketCleanup): Promise<void> {
     if (!cleanup.socketClosed) {
-      await closeWhatsAppSocketAndWait(cleanup.sock, "Aurotrone WhatsApp socket close");
+      await closeWhatsAppSocketAndWait(cleanup.sock, "Max WhatsApp socket close");
       cleanup.socketClosed = true;
     }
     const queueResult = await waitForCredsSaveQueueWithTimeout(this.authDir);

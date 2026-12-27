@@ -32,7 +32,7 @@ const [checkout, ...args] = process.argv.slice(1);
 const gitEnv = { ...process.env };
 for (const key of ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_PREFIX", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"]) delete gitEnv[key];
 function git(root, args, missing = false) {
-  const result = spawnSync(process.env.AUROTRONE_PR_GIT || "git", ["-C", root, ...args], {
+  const result = spawnSync(process.env.MAX_PR_GIT || "git", ["-C", root, ...args], {
     env: gitEnv, encoding: "utf8", timeout: 10_000, stdio: ["ignore", "pipe", "pipe"],
   });
   if (missing && result.status === 1) return "";
@@ -55,7 +55,7 @@ function contained(root, path) {
 }
 try {
   const canonical = realpathSync(dirname(git(checkout, ["rev-parse", "--path-format=absolute", "--git-common-dir"])));
-  const requested = process.env.AUROTRONE_PR_TOOLING_ROOT || git(canonical, ["config", "--path", "--get", "aurotrone.pr.toolingRoot"], true);
+  const requested = process.env.MAX_PR_TOOLING_ROOT || git(canonical, ["config", "--path", "--get", "max.pr.toolingRoot"], true);
   const root = realpathSync(resolve(canonical, requested || "."));
   if (realpathSync(git(root, ["rev-parse", "--show-toplevel"])) !== root ||
       git(root, ["config", "--bool", "--get", "core.sparseCheckout"], true) === "true" ||

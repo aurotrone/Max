@@ -1,6 +1,6 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
+import type { MaxConfig } from "../config/types.max.js";
 import { redactToolPayloadTextWithConfig } from "../logging/redact.js";
 import type { RegisteredPluginCommand } from "./command-registry-state.js";
 import { resolveManifestCommandAliasOwnerInRegistry } from "./manifest-command-aliases.js";
@@ -39,7 +39,7 @@ export type PluginCommandDispatchContext = Readonly<{
   sessionFile?: PluginCommandContext["sessionFile"];
   authProfileId?: string;
   commandBody: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   from?: PluginCommandContext["from"];
   to?: PluginCommandContext["to"];
   originatingTo?: string;
@@ -238,7 +238,7 @@ export async function executePluginCommandDispatch(
       240,
     );
     return {
-      text: `⚠️ Plugin "${selection.plugin.id}" failed to load: ${reason}. Run \`aurotrone doctor\` and check the gateway logs.`,
+      text: `⚠️ Plugin "${selection.plugin.id}" failed to load: ${reason}. Run \`max doctor\` and check the gateway logs.`,
     };
   }
   const { executeRegisteredPluginCommand } = await import("./plugin-command-execution.js");

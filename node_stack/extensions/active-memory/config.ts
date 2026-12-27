@@ -1,18 +1,18 @@
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { isPathInside } from "max/plugin-sdk/file-access-runtime";
 import {
   parseStrictPositiveInteger,
   resolveIntegerOption,
-} from "aurotrone/plugin-sdk/number-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/number-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import {
   asOptionalRecord,
   normalizeOptionalString,
   normalizeStringEntries,
   normalizeTrimmedStringList,
   uniqueStrings,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   ACTIVE_MEMORY_RESERVED_TOOLS_ALLOW,
   DEFAULT_ACTIVE_MEMORY_TOOLS_ALLOW,
@@ -83,7 +83,7 @@ function normalizeConfiguredToolsAllow(value: unknown): string[] | undefined {
 }
 
 function resolveDefaultToolsAllow(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   recallToolNames: readonly string[] | undefined,
 ): string[] {
   const providerTools = normalizeIdentifierList(recallToolNames);
@@ -114,7 +114,7 @@ export function resolveSafeTranscriptDir(baseSessionsDir: string, transcriptDir:
 }
 
 export function resolvePersistentTranscriptBaseDir(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   agentId: string,
 ): string {
   return path.join(
@@ -148,7 +148,7 @@ export function isMissingRegisteredMemoryToolsError(
 
 export function normalizePluginConfig(
   pluginConfig: unknown,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   recallToolNames?: readonly string[],
 ): ResolvedActiveRecallPluginConfig {
   const raw = (
@@ -248,9 +248,9 @@ export function normalizePluginConfig(
   };
 }
 
-export function readActiveMemoryConfig(api: AurotronePluginApi): AurotroneConfig {
+export function readActiveMemoryConfig(api: MaxPluginApi): MaxConfig {
   try {
-    return api.runtime.config.current() as AurotroneConfig;
+    return api.runtime.config.current() as MaxConfig;
   } catch {
     return api.config;
   }

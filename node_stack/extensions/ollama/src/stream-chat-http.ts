@@ -1,8 +1,8 @@
-import { redactProviderResponseErrorText } from "aurotrone/plugin-sdk/provider-http";
-import { readResponseTextPrefix } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { redactProviderResponseErrorText } from "max/plugin-sdk/provider-http";
+import { readResponseTextPrefix } from "max/plugin-sdk/response-limit-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "max/plugin-sdk/text-utility-runtime";
 
 export async function openOllamaChatResponse(params: {
   request: Parameters<typeof fetchWithSsrFGuard>[0];

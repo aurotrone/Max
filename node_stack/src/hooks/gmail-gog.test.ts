@@ -24,7 +24,7 @@ const schemaResult = (flags = ["token-env", "hook-token-env"]) =>
 
 beforeEach(async () => {
   mocks.run.mockReset().mockResolvedValue(schemaResult());
-  const bin = tempDirs.make("aurotrone-gmail-gog-bin-");
+  const bin = tempDirs.make("max-gmail-gog-bin-");
   await writeExecutable(path.join(bin, "gog"));
   vi.stubEnv("PATH", bin);
 });
@@ -122,7 +122,7 @@ async function writeExecutable(file: string) {
 }
 
 async function createBrewFixture() {
-  const root = tempDirs.make("aurotrone-gmail-gog-");
+  const root = tempDirs.make("max-gmail-gog-");
   const rack = path.join(root, "Cellar", "gogcli");
   const binary = path.join(rack, "0.47.1", "bin", "gog");
   const bin = path.join(root, "bin");
@@ -134,7 +134,7 @@ async function createBrewFixture() {
   const state = {
     pinned: false,
     secure: false,
-    formula: "aurotrone/tap/gogcli",
+    formula: "max/tap/gogcli",
     gogPaths: new Set([selected]),
     mutations: [] as string[],
     mutate: async (_command: string): Promise<SpawnResult> => success(),

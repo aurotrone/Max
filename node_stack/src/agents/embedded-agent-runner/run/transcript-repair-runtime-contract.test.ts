@@ -3,7 +3,7 @@ import {
   QUEUED_USER_MESSAGE_MARKER,
   structuredOrphanLeaf,
   textOrphanLeaf,
-} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+} from "max/plugin-sdk/agent-runtime-test-contracts";
 import { describe, expect, it } from "vitest";
 import { mergeOrphanedTrailingUserPrompt } from "./attempt-prompt-helpers.js";
 

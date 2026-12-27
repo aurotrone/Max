@@ -14,7 +14,7 @@ import {
 import { openSqliteWorkerStore } from "./sqlite-worker-store.js";
 import type { FixtureOpenInput, FixtureOperations } from "./sqlite-worker-store.test-support.js";
 
-const { stores, databasePath } = useSqliteWorkerStoreFixture("aurotrone-sqlite-worker-existing-");
+const { stores, databasePath } = useSqliteWorkerStoreFixture("max-sqlite-worker-existing-");
 async function open(
   file: string,
   existingOnly = false,

@@ -1,9 +1,9 @@
-import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { resolvePluginConfigObject } from "max/plugin-sdk/plugin-config-runtime";
+import type { ProviderCatalogContext } from "max/plugin-sdk/provider-catalog-shared";
 import type {
   ModelProviderConfig,
   ProviderPlugin,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   OLLAMA_DEFAULT_API_KEY,
   OLLAMA_PROVIDER_ID,

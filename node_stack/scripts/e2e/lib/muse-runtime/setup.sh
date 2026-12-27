@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 MODE="${1:?expected mode}"
 export NPM_CONFIG_PREFIX="$HOME/.npm-global"
 export PATH="$NPM_CONFIG_PREFIX/bin:$HOME/.local/bin:$PATH"
-mkdir -p "$AUROTRONE_STATE_DIR" "$XDG_CONFIG_HOME" "$HOME/.local/bin"
-chmod 700 "$AUROTRONE_STATE_DIR" "$XDG_CONFIG_HOME"
-echo '{}' >"$AUROTRONE_CONFIG_PATH"
-aurotrone_e2e_install_package /tmp/muse-install.log
+mkdir -p "$MAX_STATE_DIR" "$XDG_CONFIG_HOME" "$HOME/.local/bin"
+chmod 700 "$MAX_STATE_DIR" "$XDG_CONFIG_HOME"
+echo '{}' >"$MAX_CONFIG_PATH"
+max_e2e_install_package /tmp/muse-install.log
 node --input-type=module <<'NODE'
 import fs from 'node:fs';
 for (const name of ['muse', 'meta']) {
@@ -21,8 +21,8 @@ for (const name of ['muse', 'meta']) {
 NODE
 npm install --prefix /tmp/plugins/muse --omit=dev --ignore-scripts --no-audit --no-fund
 
-aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install --link --force /tmp/plugins/meta
-aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install --link --force /tmp/plugins/muse
+max_e2e_fixture_plugin_command max -- plugins install --link --force /tmp/plugins/meta
+max_e2e_fixture_plugin_command max -- plugins install --link --force /tmp/plugins/muse
 if [ "$MODE" != live ]; then
   cat >"$HOME/.local/bin/muse" <<'BIN'
 #!/usr/bin/env bash

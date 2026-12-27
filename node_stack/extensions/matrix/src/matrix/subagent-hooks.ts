@@ -1,5 +1,5 @@
-import { getSessionBindingService } from "aurotrone/plugin-sdk/conversation-binding-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { getSessionBindingService } from "max/plugin-sdk/conversation-binding-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   getMatrixThreadBindingManager,
   listAllBindings,

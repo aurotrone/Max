@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { clearMemoryPluginState } from "../../../plugins/memory-state.test-fixtures.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../../state/max-agent-db.js";
 import {
   cleanupTempPaths,
   createContextEngineAttemptRunner,
@@ -27,7 +27,7 @@ export function useContextEngineAttemptHarness(sessionKey: string) {
     vi.restoreAllMocks();
   });
   afterAll(async () => {
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     await cleanupTempPaths(suiteTempPaths);
   });
   beforeAll(preloadRunEmbeddedAttemptForTests);

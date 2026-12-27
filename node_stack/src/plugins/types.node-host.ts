@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
-export type AurotronePluginNodeHostCommandAvailabilityContext = {
-  config: AurotroneConfig;
+export type MaxPluginNodeHostCommandAvailabilityContext = {
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 };
 
-export type AurotronePluginNodeHostCommandIo = {
+export type MaxPluginNodeHostCommandIo = {
   emitChunk(chunk: string): Promise<void>;
   onInput(callback: (payloadJSON: string) => void): void;
   frames?: {
@@ -15,7 +15,7 @@ export type AurotronePluginNodeHostCommandIo = {
   signal: AbortSignal;
 };
 
-export type AurotronePluginNodeWorkspace = {
+export type MaxPluginNodeWorkspace = {
   workspaceDir: string;
   environmentId: string;
   sessionId: string;
@@ -23,7 +23,7 @@ export type AurotronePluginNodeWorkspace = {
   sessionKey: string;
 };
 
-export type AurotronePluginNodeWorkspaceLease = {
+export type MaxPluginNodeWorkspaceLease = {
   workspaceDir: string;
   homeDir?: string;
   release: () => void;
@@ -34,35 +34,35 @@ export type AurotronePluginNodeWorkspaceLease = {
   };
 };
 
-export type AurotronePluginNodeHostCommandContext = {
+export type MaxPluginNodeHostCommandContext = {
   sendNodeEvent(event: string, payload: unknown): Promise<unknown>;
   sessionKey?: string;
   signal?: AbortSignal;
   prepareExecAuthorization?: (source: "human-approved" | "session-full") => () => void;
   /** @deprecated Use acquireManagedWorkspaceAsync; final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
-  acquireManagedWorkspace?: (request: AurotronePluginNodeWorkspace) => {
+  acquireManagedWorkspace?: (request: MaxPluginNodeWorkspace) => {
     workspaceDir: string;
     homeDir?: string;
     release: () => void;
   };
   acquireManagedWorkspaceAsync?: (
-    request: AurotronePluginNodeWorkspace,
-  ) => Promise<AurotronePluginNodeWorkspaceLease>;
+    request: MaxPluginNodeWorkspace,
+  ) => Promise<MaxPluginNodeWorkspaceLease>;
 };
 
-type AurotronePluginNodeHostCommandBase = {
+type MaxPluginNodeHostCommandBase = {
   command: string;
   cap?: string;
   dangerous?: boolean;
-  prepare?: (context: AurotronePluginNodeHostCommandAvailabilityContext) => Promise<void> | void;
-  isAvailable?: (context: AurotronePluginNodeHostCommandAvailabilityContext) => boolean;
+  prepare?: (context: MaxPluginNodeHostCommandAvailabilityContext) => Promise<void> | void;
+  isAvailable?: (context: MaxPluginNodeHostCommandAvailabilityContext) => boolean;
   watchAvailability?: (
-    context: AurotronePluginNodeHostCommandAvailabilityContext,
+    context: MaxPluginNodeHostCommandAvailabilityContext,
     onChange: () => void,
   ) => (() => void | Promise<void>) | void;
   onDisconnect?: () => Promise<void> | void;
   hasActiveWork?: () => boolean;
-  computerUse?: (context: AurotronePluginNodeHostCommandAvailabilityContext) => unknown;
+  computerUse?: (context: MaxPluginNodeHostCommandAvailabilityContext) => unknown;
   agentTool?: {
     name: string;
     description: string;
@@ -72,11 +72,11 @@ type AurotronePluginNodeHostCommandBase = {
   };
 };
 
-export type AurotronePluginNodeHostCommand = AurotronePluginNodeHostCommandBase & {
+export type MaxPluginNodeHostCommand = MaxPluginNodeHostCommandBase & {
   duplex?: boolean | "optional";
   handle: (
     paramsJSON?: string | null,
-    io?: AurotronePluginNodeHostCommandIo,
-    context?: AurotronePluginNodeHostCommandContext,
+    io?: MaxPluginNodeHostCommandIo,
+    context?: MaxPluginNodeHostCommandContext,
   ) => Promise<string>;
 };

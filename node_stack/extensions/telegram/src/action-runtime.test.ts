@@ -1,18 +1,18 @@
 import path from "node:path";
 import type { Message } from "grammy/types";
-import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { ChannelMessageActionContext } from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createTestRegistry,
   getActivePluginRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
-import { captureEnv } from "aurotrone/plugin-sdk/test-env";
-import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
+import { captureEnv } from "max/plugin-sdk/test-env";
+import { awaitGateBeforeSettlement, withinTest } from "max/plugin-sdk/test-fixtures";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { telegramPlugin } from "./channel.js";
 import {
@@ -35,9 +35,9 @@ import { getTopicName, resolveTelegramDirectTopicNameCacheScope } from "./topic-
 describe("Telegram registered action authority and input contracts", () => {
   const fixture = useTelegramHttpFixture();
   const { requests, endpoints, rejections } = fixture;
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let env = captureEnv([]);
-  let cfg: AurotroneConfig;
+  let cfg: MaxConfig;
   const trusted = {
     conversationReadOrigin: "delegated" as const,
     requesterAccountId: "default",
@@ -64,7 +64,7 @@ describe("Telegram registered action authority and input contracts", () => {
   beforeEach(async () => {
     env = captureEnv(["TELEGRAM_BOT_TOKEN"]);
     delete process.env.TELEGRAM_BOT_TOKEN;
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       layout: "state-only",
       prefix: "telegram-actions-http-",
     });

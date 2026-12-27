@@ -1,4 +1,4 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
 declare const runtime: {
   channel: { inbound: { buildContext: typeof buildChannelInboundEventContext } };
 };

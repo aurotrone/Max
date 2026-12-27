@@ -2,22 +2,22 @@ import fs from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import * as json5 from "json5";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { acquireGatewayLock, type GatewayLockHandle } from "../../infra/gateway-lock.js";
 import { registerSealedRuntime } from "../../infra/sealed-runtime-registry.js";
 import { setLoggerOverride } from "../../logging/logger.js";
 import { resolveSandboxContext } from "../../plugin-sdk/agent-harness-runtime.js";
 import { createPluginRuntime } from "../../plugins/runtime/index.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { registerSandboxBackend } from "./backend.js";
 import { readRegistry } from "./registry.js";
 
-const root = process.env.AUROTRONE_HOME!;
+const root = process.env.MAX_HOME!;
 const control = path.join(root, "control");
 fs.mkdirSync(control, { recursive: true });
 registerSealedRuntime({ json5, resolveSecureTempRoot: () => control });
-const logging = { file: process.env.AUROTRONE_TEST_LOG_FILE };
+const logging = { file: process.env.MAX_TEST_LOG_FILE };
 setLoggerOverride(logging);
 let backendCalls = 0;
 const unusedCommand = async () => {
@@ -35,7 +35,7 @@ const restoreBackend = registerSandboxBackend("docker", async (params) => {
   };
 });
 const runtime = createPluginRuntime();
-function makeConfig(mode: "all" | "off"): AurotroneConfig {
+function makeConfig(mode: "all" | "off"): MaxConfig {
   const sandbox = {
     mode,
     scope: "session",
@@ -53,7 +53,7 @@ function makeConfig(mode: "all" | "off"): AurotroneConfig {
   };
 }
 const config = makeConfig("all");
-fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify({ ...config, logging }));
+fs.writeFileSync(process.env.MAX_CONFIG_PATH!, JSON.stringify({ ...config, logging }));
 
 async function callApis(phase: string, selectedConfig = config, workspaceRoot = root) {
   const outcomes = [];
@@ -95,13 +95,13 @@ const send = (phase: string, data: unknown = {}) =>
   process.stdout.write(`sdk-owner-proof:${JSON.stringify({ phase, data })}\n`);
 const workerRoot = path.join(root, "worker-shaped");
 fs.mkdirSync(workerRoot);
-const workerConfigPath = path.join(workerRoot, "aurotrone.json");
+const workerConfigPath = path.join(workerRoot, "max.json");
 fs.writeFileSync(workerConfigPath, JSON.stringify({ logging }));
 const sandboxOffConfig = makeConfig("off");
 
 async function closeDatabases() {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }
 
 let owner: GatewayLockHandle | null = null;
@@ -123,17 +123,17 @@ try {
       owner = null;
       send(phase);
     } else if (phase === "worker-off") {
-      const stateDir = process.env.AUROTRONE_STATE_DIR;
-      const configPath = process.env.AUROTRONE_CONFIG_PATH;
+      const stateDir = process.env.MAX_STATE_DIR;
+      const configPath = process.env.MAX_CONFIG_PATH;
       try {
-        process.env.AUROTRONE_STATE_DIR = path.join(workerRoot, "state");
-        process.env.AUROTRONE_CONFIG_PATH = workerConfigPath;
+        process.env.MAX_STATE_DIR = path.join(workerRoot, "state");
+        process.env.MAX_CONFIG_PATH = workerConfigPath;
         const result = await callApis(phase, { plugins: { enabled: false } }, workerRoot);
         await closeDatabases();
         send(phase, result);
       } finally {
-        process.env.AUROTRONE_STATE_DIR = stateDir;
-        process.env.AUROTRONE_CONFIG_PATH = configPath;
+        process.env.MAX_STATE_DIR = stateDir;
+        process.env.MAX_CONFIG_PATH = configPath;
       }
     } else if (phase.startsWith("foreign-") || phase.startsWith("offline-")) {
       const result = await callApis(phase, phase.endsWith("-off") ? sandboxOffConfig : config);

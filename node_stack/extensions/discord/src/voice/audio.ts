@@ -8,11 +8,11 @@ import {
   type OpusDecoderHandle as LibopusDecoder,
   type OpusEncoderHandle as LibopusEncoder,
 } from "libopus-wasm";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveFfmpegBin } from "aurotrone/plugin-sdk/media-ffmpeg";
-import { createStreamingPcmResampler } from "aurotrone/plugin-sdk/realtime-voice-provider";
-import { logVerbose, shouldLogVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { tempWorkspace, resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { resolveFfmpegBin } from "max/plugin-sdk/media-ffmpeg";
+import { createStreamingPcmResampler } from "max/plugin-sdk/realtime-voice-provider";
+import { logVerbose, shouldLogVerbose } from "max/plugin-sdk/runtime-env";
+import { tempWorkspace, resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 
 const SAMPLE_RATE = 48_000;
 const CHANNELS = 2;
@@ -417,7 +417,7 @@ export async function writeVoiceWavFile(
 ): Promise<{ path: string; cleanup: () => Promise<void> }> {
   const wav = buildWavBuffer(chunks);
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
+    rootDir: resolvePreferredMaxTmpDir(),
     prefix: "discord-voice-",
   });
   try {

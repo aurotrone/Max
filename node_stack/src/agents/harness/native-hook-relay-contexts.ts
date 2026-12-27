@@ -1,5 +1,5 @@
 import type { Server } from "node:http";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginHookToolRequesterContext } from "../../plugins/hook-types.js";
 import type {
   BeforeToolCallFailureDisposition,
@@ -38,7 +38,7 @@ export type NativeHookRelayRegistration = {
   agentId?: string;
   sessionId: string;
   sessionKey?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   deferMcpToolApprovals?: boolean;
   runId: string;
   channelId?: string;
@@ -80,7 +80,7 @@ export type RegisterNativeHookRelayParams = {
   agentId?: string;
   sessionId: string;
   sessionKey?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   autoApproveMcpTools?: boolean;
   projectedMcpServers?: CodexMcpServersConfig;
   runId: string;

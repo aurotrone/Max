@@ -149,9 +149,9 @@ it("inserts the displayed tour suggestion into the draft", () => {
     />
   ));
   const tour = [...view.container.querySelectorAll<HTMLButtonElement>("button")].find((button) =>
-    button.textContent?.includes("Tour Aurotrone’s code and docs"),
+    button.textContent?.includes("Tour Max’s code and docs"),
   );
   expect(tour).toBeDefined();
   tour!.click();
-  expect(drafts).toEqual(["Tour Aurotrone’s code and docs"]);
+  expect(drafts).toEqual(["Tour Max’s code and docs"]);
 });

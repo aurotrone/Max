@@ -3,7 +3,7 @@ import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { EOL } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { beforeAll, expect, vi } from "vitest";
 import { parse } from "yaml";
 import { createCommandTest, type CommandFixture } from "../helpers/command-fixture.js";
@@ -122,7 +122,7 @@ function createAncestryFixture(
   targetDistance: number,
   related = true,
 ): AncestryFixture {
-  const root = command.createTempDir("aurotrone-release-ancestry-");
+  const root = command.createTempDir("max-release-ancestry-");
   const origin = join(root, "origin.git");
   fixtureGit(root, ["init", "--quiet", "--bare", origin]);
   const commits: string[] = [];
@@ -155,7 +155,7 @@ function createAncestryFixture(
 function createProvisionalMergeBaseFixture(
   command: CommandFixture,
 ): AncestryFixture & { base: string } {
-  const root = command.createTempDir("aurotrone-release-ancestry-provisional-");
+  const root = command.createTempDir("max-release-ancestry-provisional-");
   const origin = join(root, "origin.git");
   fixtureGit(root, ["init", "--quiet", "--bare", origin]);
   const commits = Array.from({ length: 341 }, (_, index) =>
@@ -593,7 +593,7 @@ it.for([
 ] as const)(
   "recovers real base history: %s",
   async ([_label, depth, shallow, blockDeepen, unavailable], { command }) => {
-    const root = command.createTempDir("aurotrone-ensure-base-");
+    const root = command.createTempDir("max-ensure-base-");
     const origin = join(root, "origin.git");
     const checkout = join(root, "checkout");
     const commandLog = join(root, "git-commands.log");
@@ -1312,7 +1312,7 @@ posixIt(
     expect(report.publication?.generatedA).toBe("desired-a");
     expectReport(report, { authHeaderPresent: false }, { fetches: 1 });
     expect(report.githubSummary).toBe(
-      "Generated pull request: https://github.com/aurotrone/aurotrone/pull/1\n",
+      "Generated pull request: https://github.com/max/Max/pull/1\n",
     );
     expect(report.output).toContain("retrying once under the same lease");
   },

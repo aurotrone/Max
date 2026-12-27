@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-aurotrone_node_version_matches() {
+max_node_version_matches() {
   local actual="$1"
   local requested="$2"
   if [[ -z "$requested" ]]; then
@@ -10,9 +10,9 @@ aurotrone_node_version_matches() {
     *x)
       [[ "${actual%%.*}" == "${requested%%.*}" ]] || return 1
       if [[ "${requested%%.*}" == "24" ]]; then
-        aurotrone_node_version_at_least "$actual" "24.24.0"
+        max_node_version_at_least "$actual" "24.24.0"
       elif [[ "${requested%%.*}" == "26" ]]; then
-        aurotrone_node_version_at_least "$actual" "26.15.1"
+        max_node_version_at_least "$actual" "26.15.1"
       else
         (( ${requested%%.*} > 26 ))
       fi
@@ -29,7 +29,7 @@ aurotrone_node_version_matches() {
   esac
 }
 
-aurotrone_node_version_at_least() {
+max_node_version_at_least() {
   local actual="$1"
   local minimum="$2"
   local actual_major actual_minor actual_patch minimum_major minimum_minor minimum_patch
@@ -51,11 +51,11 @@ aurotrone_node_version_at_least() {
   (( actual_patch >= minimum_patch ))
 }
 
-aurotrone_active_node_version() {
+max_active_node_version() {
   node -p 'process.versions.node' 2>/dev/null || true
 }
 
-aurotrone_prepend_node_bin() {
+max_prepend_node_bin() {
   local node_bin_dir="$1"
   local github_path_dir="${2:-$node_bin_dir}"
   local shell_node_bin_dir="$node_bin_dir"
@@ -74,7 +74,7 @@ aurotrone_prepend_node_bin() {
   hash -r
 }
 
-aurotrone_find_toolcache_node() {
+max_find_toolcache_node() {
   local requested_node="$1"
   local roots=()
   local root
@@ -82,11 +82,11 @@ aurotrone_find_toolcache_node() {
   # predates our engines floor it is the only candidate that can satisfy the
   # request without a network round trip.
   for root in \
-    "${AUROTRONE_NODE_TOOLCHAIN_ROOT:-}" \
+    "${MAX_NODE_TOOLCHAIN_ROOT:-}" \
     "${RUNNER_TOOL_CACHE:-}" \
     "${AGENT_TOOLSDIRECTORY:-}" \
     "${ACTIONS_RUNNER_TOOL_CACHE:-}" \
-    "${AUROTRONE_CONTAINER_TOOL_CACHE:-/__t}" \
+    "${MAX_CONTAINER_TOOL_CACHE:-/__t}" \
     "/opt/hostedtoolcache" \
     "/home/runner/_work/_tool" \
     "/Users/runner/hostedtoolcache" \
@@ -115,7 +115,7 @@ aurotrone_find_toolcache_node() {
     # cached distributions are shallower. Do not scan bundled npm trees.
     while IFS= read -r candidate; do
       candidate_version="$("$candidate" -p 'process.versions.node' 2>/dev/null || true)"
-      if aurotrone_node_version_matches "$candidate_version" "$requested_node"; then
+      if max_node_version_matches "$candidate_version" "$requested_node"; then
         printf '%s\n' "$candidate"
         return 0
       fi
@@ -124,7 +124,7 @@ aurotrone_find_toolcache_node() {
   return 1
 }
 
-aurotrone_resolve_node_download_version() {
+max_resolve_node_download_version() {
   local requested_node="$1"
   if [[ "$requested_node" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     [[ "$requested_node" == v* ]] && printf '%s\n' "$requested_node" || printf 'v%s\n' "$requested_node"
@@ -137,8 +137,8 @@ aurotrone_resolve_node_download_version() {
   [[ "$prefix" == *. ]] || prefix="${prefix}."
   curl -fSL --no-progress-meter --connect-timeout 10 --max-time 120 --retry 2 --retry-delay 2 \
     https://nodejs.org/dist/index.json 2> >(sed 's/^Warning: /::warning::/' >&2) |
-    AUROTRONE_NODE_PREFIX="$prefix" python3 -c 'import json, os, sys
-prefix = os.environ["AUROTRONE_NODE_PREFIX"]
+    MAX_NODE_PREFIX="$prefix" python3 -c 'import json, os, sys
+prefix = os.environ["MAX_NODE_PREFIX"]
 for item in json.load(sys.stdin):
     version = item.get("version", "")
     if version.startswith(prefix):
@@ -147,7 +147,7 @@ for item in json.load(sys.stdin):
 '
 }
 
-aurotrone_node_download_platform() {
+max_node_download_platform() {
   local os_name arch_name
   os_name="$(uname -s)"
   arch_name="$(uname -m)"
@@ -166,23 +166,23 @@ aurotrone_node_download_platform() {
   esac
 }
 
-aurotrone_download_node() {
+max_download_node() {
   local requested_node="$1"
   local version platform archive_url archive_path install_root temp_root
-  version="$(aurotrone_resolve_node_download_version "$requested_node")"
-  platform="$(aurotrone_node_download_platform)" || return 1
+  version="$(max_resolve_node_download_version "$requested_node")"
+  platform="$(max_node_download_platform)" || return 1
   temp_root="${RUNNER_TEMP:-/tmp}"
   if command -v cygpath >/dev/null 2>&1; then
     temp_root="$(cygpath -u "$temp_root" 2>/dev/null || printf '%s\n' "$temp_root")"
   fi
-  install_root="${temp_root}/aurotrone-node-${version}-${platform}"
+  install_root="${temp_root}/max-node-${version}-${platform}"
   # Land inside the cached root when one is configured so the post-job save
   # publishes this download for the next run instead of repeating it. Clear the
   # root first: reaching here means any restored payload was rejected, and
   # keeping it would ride along in every future save and grow without bound.
-  if [[ -n "${AUROTRONE_NODE_TOOLCHAIN_ROOT:-}" ]]; then
-    rm -rf "${AUROTRONE_NODE_TOOLCHAIN_ROOT:?}"
-    install_root="${AUROTRONE_NODE_TOOLCHAIN_ROOT}/${version}-${platform}"
+  if [[ -n "${MAX_NODE_TOOLCHAIN_ROOT:-}" ]]; then
+    rm -rf "${MAX_NODE_TOOLCHAIN_ROOT:?}"
+    install_root="${MAX_NODE_TOOLCHAIN_ROOT}/${version}-${platform}"
   fi
   if [[ "$platform" == win-* ]]; then
     local ps_archive_path ps_install_root ps_bin_dir node_bin_dir
@@ -203,13 +203,13 @@ aurotrone_download_node() {
     node_bin_dir="$install_root/node-${version}-${platform}"
     if command -v pwsh >/dev/null 2>&1; then
       pwsh -NoLogo -NoProfile -Command "Expand-Archive -LiteralPath '${ps_archive_path}' -DestinationPath '${ps_install_root}' -Force"
-      aurotrone_prepend_node_bin "$node_bin_dir" "$ps_bin_dir"
+      max_prepend_node_bin "$node_bin_dir" "$ps_bin_dir"
     elif command -v powershell.exe >/dev/null 2>&1; then
       powershell.exe -NoLogo -NoProfile -Command "Expand-Archive -LiteralPath '${ps_archive_path}' -DestinationPath '${ps_install_root}' -Force"
-      aurotrone_prepend_node_bin "$node_bin_dir" "$ps_bin_dir"
+      max_prepend_node_bin "$node_bin_dir" "$ps_bin_dir"
     else
       unzip -q "$archive_path" -d "$install_root"
-      aurotrone_prepend_node_bin "$node_bin_dir"
+      max_prepend_node_bin "$node_bin_dir"
     fi
   else
     archive_url="https://nodejs.org/dist/${version}/node-${version}-${platform}.tar.xz"
@@ -227,11 +227,11 @@ aurotrone_download_node() {
       return 1
     fi
     rm -f "$archive_path"
-    aurotrone_prepend_node_bin "$install_root/bin"
+    max_prepend_node_bin "$install_root/bin"
   fi
 }
 
-aurotrone_select_local_node() {
+max_select_local_node() {
   local requested_node="${1:-}"
   requested_node="${requested_node#v}"
   if [[ -z "$requested_node" ]]; then
@@ -239,31 +239,31 @@ aurotrone_select_local_node() {
   fi
 
   local active_node_version node_bin
-  active_node_version="$(aurotrone_active_node_version)"
-  if aurotrone_node_version_matches "$active_node_version" "$requested_node"; then
+  active_node_version="$(max_active_node_version)"
+  if max_node_version_matches "$active_node_version" "$requested_node"; then
     echo "Using active Node ${active_node_version} at $(command -v node)"
     return 0
   fi
 
-  node_bin="$(aurotrone_find_toolcache_node "$requested_node" || true)"
+  node_bin="$(max_find_toolcache_node "$requested_node" || true)"
   [[ -n "$node_bin" ]] || return 1
   echo "Using Node $("$node_bin" -p 'process.versions.node') from $node_bin"
-  aurotrone_prepend_node_bin "$(dirname "$node_bin")"
-  aurotrone_node_version_matches "$(aurotrone_active_node_version)" "$requested_node"
+  max_prepend_node_bin "$(dirname "$node_bin")"
+  max_node_version_matches "$(max_active_node_version)" "$requested_node"
 }
 
-aurotrone_ensure_node() {
+max_ensure_node() {
   local requested_node="${1:-}"
   requested_node="${requested_node#v}"
-  if aurotrone_select_local_node "$requested_node"; then
+  if max_select_local_node "$requested_node"; then
     return 0
   fi
 
-  aurotrone_download_node "$requested_node" || true
+  max_download_node "$requested_node" || true
 
   local active_node_version
-  active_node_version="$(aurotrone_active_node_version)"
-  if ! aurotrone_node_version_matches "$active_node_version" "$requested_node"; then
+  active_node_version="$(max_active_node_version)"
+  if ! max_node_version_matches "$active_node_version" "$requested_node"; then
     echo "::error::Expected Node '${requested_node}', but active node is '${active_node_version:-missing}' at $(command -v node || true)"
     return 1
   fi

@@ -5,8 +5,8 @@ import { ingestMemoryWikiSource } from "./ingest.js";
 import { createMemoryWikiTestHarness } from "./test-helpers.js";
 
 const { createTempDir, createVault } = createMemoryWikiTestHarness();
-const START = "<!-- aurotrone:human:start -->";
-const END = "<!-- aurotrone:human:end -->";
+const START = "<!-- max:human:start -->";
+const END = "<!-- max:human:end -->";
 const EMPTY_NOTES = `${START}\n${END}`;
 
 async function createSourceFixture(content = "first body\n") {
@@ -48,9 +48,9 @@ describe("ingestMemoryWikiSource human notes", () => {
   });
 
   it.each([
-    ["closing", `${START}\nHANDWRITTEN NOTE MUST SURVIVE`, /aurotrone:human:end/i],
-    ["opening", `HANDWRITTEN NOTE MUST SURVIVE\n${END}`, /aurotrone:human:start/i],
-    ["opening and closing", "HANDWRITTEN NOTE MUST SURVIVE", /aurotrone:human:start/i],
+    ["closing", `${START}\nHANDWRITTEN NOTE MUST SURVIVE`, /max:human:end/i],
+    ["opening", `HANDWRITTEN NOTE MUST SURVIVE\n${END}`, /max:human:start/i],
+    ["opening and closing", "HANDWRITTEN NOTE MUST SURVIVE", /max:human:start/i],
   ] as const)(
     "preserves the source page when handwritten Notes are missing the %s marker",
     async (_name, malformedNotes, missingMarker) => {

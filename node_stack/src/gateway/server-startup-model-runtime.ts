@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import type { GatewayStartupTrace } from "./server-startup-trace.js";
 
 export async function hydrateConfiguredExternalCliAuth(params: {
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   log: { warn: (msg: string) => void };
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const [scope, configured, store, external] = await Promise.all([
     import("../agents/agent-scope.js"),
     import("../agents/prepared-model-runtime.configured.js"),
@@ -48,8 +48,8 @@ export async function hydrateConfiguredExternalCliAuth(params: {
 }
 
 export async function publishConfiguredModelRuntimeSnapshots(params: {
-  cfg: AurotroneConfig;
-  getConfig?: () => AurotroneConfig | Promise<AurotroneConfig>;
+  cfg: MaxConfig;
+  getConfig?: () => MaxConfig | Promise<MaxConfig>;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   workspaceDir?: string;
   startupTrace?: GatewayStartupTrace;

@@ -107,7 +107,7 @@ const ROOT_TEST_ENTRY_GLOBS = [
   // Generated handoff preload and resolver shims import this helper by URL.
   "test/helpers/managed-handoff-isolation.ts!",
   // The Windows CLI lifetime test launches this isolated probe by path.
-  "test/helpers/aurotrone-test-instance.cli.test-support.mjs!",
+  "test/helpers/max-test-instance.cli.test-support.mjs!",
   // The public QA Gateway child launches this transport proxy by path.
   "test/fixtures/qa-gateway-rpc-proxy.mjs!",
   // The memory upgrade test preloads the offline guard and launches the fixture server by path.
@@ -152,7 +152,7 @@ const ROOT_TEST_ENTRY_GLOBS = [
   // The proxy owner test spawns this capture child through resolveRuntimeWorkerUrl.
   "src/proxy-capture/child-transport.process.test-support.ts!",
   // The PostgreSQL state owner test resolves this worker through resolveRuntimeWorkerUrl.
-  "src/state/aurotrone-state-db.postgres.test-support.ts!",
+  "src/state/max-state-db.postgres.test-support.ts!",
   // `pnpm ui:parity` runs this opt-in Vitest config by path; it includes the capture suite.
   "scripts/control-ui-parity/vitest.config.ts!",
   "scripts/control-ui-parity/capture-suite.ts!",

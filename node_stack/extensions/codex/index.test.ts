@@ -1,25 +1,25 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { MaxPluginApi } from "max/plugin-sdk/core";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import {
   ensureAuthProfileStore,
   ensureAuthProfileStoreAsync,
   resolveAuthProfileOrder,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { resolveProviderIdForAuth } from "aurotrone/plugin-sdk/provider-auth-aliases";
+} from "max/plugin-sdk/provider-auth";
+import { resolveProviderIdForAuth } from "max/plugin-sdk/provider-auth-aliases";
 import {
-  closeAurotroneStateDatabaseAsync,
+  closeMaxStateDatabaseAsync,
   observeHostDataSql,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { describe, expect, it, vi } from "vitest";
 import { createCodexAppServerAgentHarness } from "./harness.js";
 import plugin from "./index.js";
@@ -53,7 +53,7 @@ const explicitAgentConfig = {
     ownership: "explicit",
     entries: { main: {}, auroblocker: {}, blockdigest: {} },
   },
-} as AurotroneConfig;
+} as MaxConfig;
 
 const modelAuth = {
   ensureAuthProfileStore,
@@ -112,7 +112,7 @@ function registerPlugin(overrides: Parameters<typeof createTestPluginApi>[0] = {
     registerNodeInvokePolicy: vi.fn(),
     registerProvider: vi.fn(),
     registerSessionCatalog: vi.fn(),
-    registerTool: vi.fn<AurotronePluginApi["registerTool"]>(),
+    registerTool: vi.fn<MaxPluginApi["registerTool"]>(),
   };
   plugin.register(createCodexTestApi({ ...registrations, ...overrides }));
   return registrations;
@@ -131,7 +131,7 @@ function pluginEntry(config: unknown, enabled?: boolean) {
 describe("codex plugin", () => {
   it("persists managed exclusions through the registered harness and catalog without parent SQLite", async () => {
     const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "codex-managed-worker-"));
-    const env = { AUROTRONE_STATE_DIR: stateDir };
+    const env = { MAX_STATE_DIR: stateDir };
     const options = {
       namespace: CODEX_MANAGED_THREAD_NAMESPACE,
       maxEntries: CODEX_MANAGED_THREAD_MAX_ENTRIES,
@@ -237,13 +237,13 @@ describe("codex plugin", () => {
         value: original,
       });
       expect(rows.every((row) => row.expiresAt === undefined)).toBe(true);
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       await expect(
         createPluginStateKeyedStoreForTests<StoredCodexManagedThread>("codex", options).entries(),
       ).resolves.toEqual(rows);
     } finally {
       vi.restoreAllMocks();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       resetPluginStateStoreForTests();
       fs.rmSync(stateDir, { recursive: true, force: true });
     }

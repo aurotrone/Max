@@ -22,7 +22,7 @@ export function installCaptureCreateProbe(target, delayMs, armPath) {
         ? "source"
         : prefix === "admission-" && path.basename(path.dirname(args[0])) === "native"
           ? "native"
-          : prefix === "aurotrone-plugin-build-"
+          : prefix === "max-plugin-build-"
             ? "recovery"
             : undefined;
     if (kind) {

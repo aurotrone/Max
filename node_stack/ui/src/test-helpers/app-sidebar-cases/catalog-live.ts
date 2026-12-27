@@ -154,7 +154,7 @@ describe("AppSidebar session catalog pagination", () => {
     expect(section?.textContent).not.toContain("Offline Node");
   });
 
-  it("shows a catalog-owned Aurotrone session only in its catalog section", async () => {
+  it("shows a catalog-owned Max session only in its catalog section", async () => {
     const gateway = createGatewayHarness({} as GatewayBrowserClient);
     const backingSessionKey = "agent:main:claude-bound";
     const rowSelector = `[data-session-key="${backingSessionKey}"]`;
@@ -208,7 +208,7 @@ describe("AppSidebar session catalog pagination", () => {
     expect(linkedRow?.querySelector("[data-sidebar-session-archive]")).not.toBeNull();
     linkedRow?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     await sidebar.updateComplete;
-    const linkedMenu = dom.query<TestSessionMenu>("aurotrone-session-menu");
+    const linkedMenu = dom.query<TestSessionMenu>("max-session-menu");
     await linkedMenu?.updateComplete;
     expect(linkedMenu?.querySelector('[data-shortcut="a"]')).not.toBeNull();
     expect(linkedMenu?.querySelector('[data-shortcut="d"]')).not.toBeNull();

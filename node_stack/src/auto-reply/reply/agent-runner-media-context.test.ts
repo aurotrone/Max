@@ -2,23 +2,23 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { getReplyPayloadMetadata } from "../reply-payload.js";
 import { buildReplyMediaContextParams } from "./agent-runner-media-context.js";
 import { createReplyMediaContext } from "./reply-media-paths.js";
 import { createMockFollowupRun } from "./test-helpers.js";
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ layout: "state-only" });
+  state = await createMaxTestState({ layout: "state-only" });
 });
 afterEach(async () => {
   await state?.cleanup();
 });
 
 async function normalizeMainSessionReplyMedia(runtimePolicySessionKey?: string) {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       defaults: {
         sandbox: {

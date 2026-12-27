@@ -18,8 +18,8 @@ function attributed(
 }
 
 it.each([
-  ["/work/aurotrone", "/work/aurotrone/.claude/worktrees/fix-1"],
-  ["C:\\Users\\dev\\aurotrone", "C:\\Users\\dev\\aurotrone\\.claude\\worktrees\\fix-1"],
+  ["/work/max", "/work/max/.claude/worktrees/fix-1"],
+  ["C:\\Users\\dev\\max", "C:\\Users\\dev\\max\\.claude\\worktrees\\fix-1"],
 ])(
   "groups %s checkouts behind custom groups and leaves missing paths ungrouped",
   (cwd, worktree) => {
@@ -41,7 +41,7 @@ it.each([
       ]),
     ).toEqual([
       ["custom:Release", "custom:Release", "Release", ["grouped"]],
-      [`project:${cwd}`, cwd, "aurotrone", ["project", "worktree"]],
+      [`project:${cwd}`, cwd, "max", ["project", "worktree"]],
     ]);
     expect(result.ungrouped.map((item) => item.threadId)).toEqual(["missing", "blank"]);
   },

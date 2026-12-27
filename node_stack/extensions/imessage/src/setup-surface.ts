@@ -2,8 +2,8 @@ import {
   createDetectedBinaryStatus,
   setSetupChannelEnabled,
   type ChannelSetupWizard,
-} from "aurotrone/plugin-sdk/setup";
-import { detectBinary } from "aurotrone/plugin-sdk/setup-tools";
+} from "max/plugin-sdk/setup";
+import { detectBinary } from "max/plugin-sdk/setup-tools";
 import { resolveIMessageAccount } from "./accounts.js";
 import { installIMessageCli } from "./install-imsg.js";
 import {

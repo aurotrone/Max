@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { onTestFinished, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import type {
@@ -11,14 +11,14 @@ import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-work
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import * as workerStore from "../../infra/sqlite-worker-store.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
-import * as databaseMaintenance from "../../state/aurotrone-state-db-async-lifecycle.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { createMaxDatabaseMaintenanceScope } from "../../state/max-state-db-async-lifecycle.js";
+import * as databaseMaintenance from "../../state/max-state-db-async-lifecycle.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import type { SqliteSessionReclamationPlan } from "./session-accessor.sqlite-lifecycle-types.js";
@@ -125,7 +125,7 @@ export function maintenancePolicy(
   });
 }
 
-export function maintenanceFixture(state: AurotroneTestState) {
+export function maintenanceFixture(state: MaxTestState) {
   const storePath = path.join(state.sessionsDir(), "sessions.json");
   const scope = (sessionKey: string) => ({ sessionKey, storePath });
   const seed = (
@@ -155,11 +155,11 @@ export function maintenanceFixture(state: AurotroneTestState) {
   return { state, storePath, scope, seed, databaseOptions, plan };
 }
 
-export function maintenancePreparationFixture(state: AurotroneTestState) {
+export function maintenancePreparationFixture(state: MaxTestState) {
   const fixture = maintenanceFixture(state);
   const active = fixture.seed("agent:main:preparation-active", "active");
   const stale = fixture.seed("agent:main:preparation-stale", "stale", 1);
-  const database = openAurotroneAgentDatabase(fixture.databaseOptions);
+  const database = openMaxAgentDatabase(fixture.databaseOptions);
   const archivedEntries = [{ sessionKey: stale.sessionKey, sessionId: "stale" }];
   return { active, stale, database, plan: fixture.plan(active.sessionKey), archivedEntries };
 }
@@ -211,12 +211,12 @@ export function createSessionMaintenanceKickStore(fixture: {
   key: string;
   pruneAfterMs: number;
   workerMaintenance: boolean;
-  maintenanceScopes: Array<ReturnType<typeof createAurotroneDatabaseMaintenanceScope>>;
+  maintenanceScopes: Array<ReturnType<typeof createMaxDatabaseMaintenanceScope>>;
 }) {
   const { storePath, key, pruneAfterMs, workerMaintenance, maintenanceScopes } = fixture;
   const maintenance = workerMaintenance
     ? undefined
-    : createAurotroneDatabaseMaintenanceScope({
+    : createMaxDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent() {},
         assertDatabaseAccess() {},
@@ -227,8 +227,8 @@ export function createSessionMaintenanceKickStore(fixture: {
     vi.spyOn(maintenanceKick, "kickSessionEntryMaintenanceAfterWrite").mockImplementation(
       (request) => maintenance.run(() => kick(request)),
     );
-    const captureResource = databaseMaintenance.captureAurotroneDatabaseMaintenanceResource;
-    vi.spyOn(databaseMaintenance, "captureAurotroneDatabaseMaintenanceResource").mockImplementation(
+    const captureResource = databaseMaintenance.captureMaxDatabaseMaintenanceResource;
+    vi.spyOn(databaseMaintenance, "captureMaxDatabaseMaintenanceResource").mockImplementation(
       (resource, scope) => {
         const captured = captureResource(resource, scope);
         return scope === maintenance
@@ -256,12 +256,12 @@ export function createSessionMaintenanceKickStore(fixture: {
     return result;
   });
   const scope = { agentId: "main", path: storePath };
-  const database = openAurotroneAgentDatabase(scope);
+  const database = openMaxAgentDatabase(scope);
   const updatedAt = Date.now();
-  runAurotroneAgentWriteTransaction((owner) => {
+  runMaxAgentWriteTransaction((owner) => {
     writeSessionEntry(owner, key, { sessionId: "age-kick", updatedAt });
   }, scope);
-  const identity = readAurotroneAgentDatabaseIdentity(database);
+  const identity = readMaxAgentDatabaseIdentity(database);
   vi.useFakeTimers({ toFake: ["Date", "performance", "setTimeout", "clearTimeout"] });
   vi.setSystemTime(updatedAt);
   const maintenanceConfig: ResolvedSessionMaintenanceConfig = {

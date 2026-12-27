@@ -476,7 +476,7 @@ describe("executeFollowupTurn", () => {
   ])("queued fast auto progress: %s", async (_name, verboseLevel, opts, accepted, deliveries) => {
     const payload = {
       text: "💨Fast: auto-on",
-      channelData: { aurotroneProgressKind: "fast-mode-auto" },
+      channelData: { maxProgressKind: "fast-mode-auto" },
     } satisfies ReplyPayload;
     const onChannelToolResult = vi.fn(() => accepted);
     const onDurableToolResult = vi.fn(async () => {});

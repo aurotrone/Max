@@ -2,16 +2,16 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import {
   parseStrictPositiveInteger,
   resolveOptionalIntegerOption,
-} from "@aurotrone/normalization-core/number-coercion";
-import { truncateWithMarker } from "@aurotrone/normalization-core/utf16-slice";
-import { raceWithTimeout } from "@aurotrone/retry";
+} from "@max/normalization-core/number-coercion";
+import { truncateWithMarker } from "@max/normalization-core/utf16-slice";
+import { raceWithTimeout } from "@max/retry";
 import { beginCleanupStep, finishCleanupStep } from "../infra/agent-cleanup-metrics.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { trackAsyncWork } from "../shared/async-work-scope.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 const oneShotCleanup = resolveGlobalSingleton(
-  Symbol.for("aurotrone.oneShotCleanupOutcome"),
+  Symbol.for("max.oneShotCleanupOutcome"),
   () => new AsyncLocalStorage<{ uncertain: boolean }>(),
 );
 
@@ -47,8 +47,8 @@ export function createAgentCleanupScope() {
 }
 
 const AGENT_CLEANUP_STEP_TIMEOUT_MS = 10_000;
-const AGENT_CLEANUP_STEP_TIMEOUT_ENV = "AUROTRONE_AGENT_CLEANUP_TIMEOUT_MS";
-const TRAJECTORY_FLUSH_TIMEOUT_ENV = "AUROTRONE_TRAJECTORY_FLUSH_TIMEOUT_MS";
+const AGENT_CLEANUP_STEP_TIMEOUT_ENV = "MAX_AGENT_CLEANUP_TIMEOUT_MS";
+const TRAJECTORY_FLUSH_TIMEOUT_ENV = "MAX_TRAJECTORY_FLUSH_TIMEOUT_MS";
 const CLEANUP_TIMEOUT_DETAILS_MAX_CHARS = 512;
 
 const CLEANUP_TIMEOUT_DETAILS_TRUNCATED_SUFFIX = "...[truncated]";
@@ -128,7 +128,7 @@ async function settleAgentCleanupStep(
   if (timeoutMs === undefined) {
     const env = params.env ?? process.env;
     timeoutMs =
-      (params.step === "aurotrone-trajectory-flush"
+      (params.step === "max-trajectory-flush"
         ? parseStrictPositiveInteger(env[TRAJECTORY_FLUSH_TIMEOUT_ENV])
         : undefined) ??
       parseStrictPositiveInteger(env[AGENT_CLEANUP_STEP_TIMEOUT_ENV]) ??

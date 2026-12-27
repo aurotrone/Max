@@ -12,13 +12,13 @@ import {
   applyWorkspaceMigrationReceiptMove,
   prepareWorkspaceMigrationReceiptMove,
 } from "../infra/state-migrations.workspace-setup-receipts.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
 import { resolveUserPath } from "../utils.js";
 import {
   createWorkspaceStateIdentity,
@@ -36,7 +36,7 @@ type WorkspaceDatabase = Pick<
   DB,
   "workspace_setup_state" | "workspace_path_aliases" | "workspace_generated_bootstrap_hashes"
 >;
-type WorkspaceDatabaseHandle = Pick<ReturnType<typeof openAurotroneStateDatabase>, "db" | "path">;
+type WorkspaceDatabaseHandle = Pick<ReturnType<typeof openMaxStateDatabase>, "db" | "path">;
 
 function directoryIdentity(workspacePath: string): string | undefined {
   try {
@@ -104,7 +104,7 @@ export type RepointedWorkspaceAliasFacts = {
 
 export function detectRepointedWorkspaceAlias(
   workspaceDir: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): RepointedWorkspaceAliasFacts | undefined {
   const aliases = resolveWorkspaceStateAliases(workspaceDir);
   const lexical = aliases[0]!;
@@ -114,7 +114,7 @@ export function detectRepointedWorkspaceAlias(
   if (!pathMayExistSync(resolveUserPath(workspaceDir))) {
     return undefined;
   }
-  return withExistingAurotroneStateDatabaseReadOnly(
+  return withExistingMaxStateDatabaseReadOnly(
     (database) =>
       runSqliteReadSnapshotSync(
         database.db,
@@ -227,7 +227,7 @@ export function inspectWorkspaceAliasMove(
 export async function rebindRepointedWorkspaceAlias(
   workspaceDir: string,
   expected: RepointedWorkspaceAliasFacts,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
   configuredWorkspaceDirs: readonly string[] = [workspaceDir],
   verifyConfiguration?: () => Promise<void>,
 ) {
@@ -244,7 +244,7 @@ export async function rebindRepointedWorkspaceAlias(
   }
   const stored = createWorkspaceStateIdentity(expected.storedWorkspacePath);
   const current = createWorkspaceStateIdentity(expected.currentWorkspacePath);
-  const database = openAurotroneStateDatabase(options);
+  const database = openMaxStateDatabase(options);
   const receipts = await prepareWorkspaceMigrationReceiptMove({
     database: database.db,
     storedIdentity: stored,
@@ -257,7 +257,7 @@ export async function rebindRepointedWorkspaceAlias(
   if (filesystem.kind === "blocked") {
     return filesystem.outcome;
   }
-  return runAurotroneStateWriteTransaction((writeDatabase) => {
+  return runMaxStateWriteTransaction((writeDatabase) => {
     const state = readWorkspaceMoveState(writeDatabase, stored);
     if (JSON.stringify(state) !== JSON.stringify(expected.state)) {
       return "repoint-changed" as const;

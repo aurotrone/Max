@@ -1,19 +1,19 @@
-import type { PluginCapabilityCatalogHostContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginCapabilityCatalogHostContext } from "max/plugin-sdk/plugin-entry";
 import {
   measureTranscriptDeltaBytes,
   type RealtimeTranscriptionProviderConfig,
   type RealtimeTranscriptionProviderPlugin,
   type RealtimeTranscriptionWebSocketTransport,
-} from "aurotrone/plugin-sdk/realtime-transcription-provider";
+} from "max/plugin-sdk/realtime-transcription-provider";
 import {
   normalizeResolvedSecretInputString,
   normalizeSecretInput,
-} from "aurotrone/plugin-sdk/secret-input";
+} from "max/plugin-sdk/secret-input";
 import {
   asOptionalRecord as readRecord,
   normalizeOptionalString,
   parseFiniteNumber as readFiniteNumber,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { MISTRAL_REALTIME_TRANSCRIPTION_DEFAULTS } from "./model-profiles/realtime-transcription.generated.js";
 
 type MistralRealtimeTranscriptionEncoding =

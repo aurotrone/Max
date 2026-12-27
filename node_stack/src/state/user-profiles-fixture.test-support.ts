@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "./aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "./max-state-db.js";
 import { prepareUserProfileCatalog } from "./user-profile-list.js";
 import { syncGitHubIdentity } from "./user-profile-writes.worker.js";
 
@@ -19,13 +19,13 @@ export function useProfileDatabase(prefix: string) {
       for (const release of releases.splice(0)) {
         release();
       }
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       cleanup();
     });
   });
   beforeEach(() => {
-    options.path = join(tempDirs.make(prefix), "aurotrone.sqlite");
+    options.path = join(tempDirs.make(prefix), "max.sqlite");
   });
   return {
     options,
@@ -53,14 +53,14 @@ export function useProfileDatabase(prefix: string) {
 }
 
 export function useProfileState(
-  options: Parameters<typeof createAurotroneTestState>[0] = { layout: "state-only" },
+  options: Parameters<typeof createMaxTestState>[0] = { layout: "state-only" },
   beforeCleanup = () => {},
 ) {
-  let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
+  let state: Awaited<ReturnType<typeof createMaxTestState>> | undefined;
   let release = () => {};
   beforeEach(async () => {
     state = undefined;
-    state = await createAurotroneTestState(options);
+    state = await createMaxTestState(options);
   });
   afterEach(async () => {
     beforeCleanup();

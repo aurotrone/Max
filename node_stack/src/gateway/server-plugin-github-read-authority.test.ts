@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
@@ -8,10 +8,10 @@ import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
 } from "../plugin-sdk/plugin-test-contracts.js";
-import type { AurotronePluginDefinition } from "../plugins/types.js";
+import type { MaxPluginDefinition } from "../plugins/types.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { createGatewayMethodRegistry } from "./methods/registry.js";
 import { controlUiHandlers } from "./server-methods/control-ui.js";
 import { createContext } from "./server-plugin-in-process-dispatch.test-support.js";
@@ -23,12 +23,12 @@ import {
 import { resetTestPluginRegistry, setTestPluginRegistry } from "./test-helpers.plugin-registry.js";
 
 const { default: github } = await loadBundledPluginFacade<{
-  default: AurotronePluginDefinition;
+  default: MaxPluginDefinition;
 }>({ pluginId: "github", artifactBasename: "index.ts" });
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
+let state: Awaited<ReturnType<typeof createMaxTestState>> | undefined;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal" });
+  state = await createMaxTestState({ scenario: "minimal" });
 });
 afterEach(async () => {
   resetTestPluginRegistry();

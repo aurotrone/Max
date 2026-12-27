@@ -6,10 +6,10 @@ import {
   setConfigResolutionFacts,
 } from "./resolution-facts.js";
 import { describeConfigSnapshotInputChange } from "./snapshot-inputs.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.js";
 
 const snapshot: ConfigFileSnapshot = {
-  path: "/config/aurotrone.json",
+  path: "/config/max.json",
   exists: true,
   valid: true,
   raw: '{ gateway: { port: "${PORT}" } }',
@@ -28,7 +28,7 @@ describe("config snapshot input identity", () => {
   function resolveTokenSnapshot(env: NodeJS.ProcessEnv): ConfigFileSnapshot {
     const parsed = { gateway: { auth: { token: "${TOKEN}" } } };
     const { resolvedConfigRaw, resolutionFacts } = resolveConfigForRead(parsed, env);
-    const sourceConfig = resolvedConfigRaw as AurotroneConfig;
+    const sourceConfig = resolvedConfigRaw as MaxConfig;
     setConfigResolutionFacts(sourceConfig, resolutionFacts);
     return {
       ...snapshot,

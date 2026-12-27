@@ -52,7 +52,7 @@ suite.define(() => {
           {
             role: "assistant",
             content: [{ type: "text", text: reply }],
-            aurotroneDeliveryMirror: {
+            maxDeliveryMirror: {
               kind: "message-tool-source-reply",
               final: false,
               toolCallId: "here",
@@ -79,7 +79,7 @@ suite.define(() => {
           await closed.first().click();
         }
         const labels = await thread.locator(".chat-tool-row__title:visible").allTextContents();
-        if (process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1") {
+        if (process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1") {
           await thread.screenshot({
             path: `${suite.artifactDir}/external-source-message-rows.png`,
             animations: "disabled",

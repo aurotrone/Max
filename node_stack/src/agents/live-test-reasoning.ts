@@ -1,4 +1,4 @@
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { Model } from "max/plugin-sdk/llm";
 import { resolveThinkingProfile } from "../auto-reply/thinking.js";
 import { projectRuntimeThinkingEntry } from "./model-thinking-compat.js";
 
@@ -26,7 +26,7 @@ export function resolveLiveTestReasoning(
     provider: model.provider,
     model: model.id,
     catalog: [projectRuntimeThinkingEntry(model)],
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
   });
   if (profile.levels.some((level) => level.id === preferred)) {
     return preferred;

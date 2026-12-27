@@ -60,7 +60,7 @@ async function admitTriageScope() {
         !parentIdentityCurrent())
   ) {
     throw new Error(
-      "automatic triage primary ownership changed before native admission; run aurotrone triage manually",
+      "automatic triage primary ownership changed before native admission; run max triage manually",
     );
   }
   const scope = await inspectTriageScope();

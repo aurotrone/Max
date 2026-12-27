@@ -13,23 +13,23 @@ describe("update config failure guidance", () => {
   it.each([
     {
       kind: "syntax error",
-      files: { "aurotrone.json": '{\n  "gateway": {\n' },
+      files: { "max.json": '{\n  "gateway": {\n' },
       error: /JSON5 parse failed: .*at 3:1/u,
       fact: "Configuration file syntax error",
       nextAction: (home: string) =>
-        `Fix the syntax error in ${nodePath.join(home, "aurotrone.json")}, then rerun the update.`,
+        `Fix the syntax error in ${nodePath.join(home, "max.json")}, then rerun the update.`,
     },
     {
       kind: "circular include",
       files: {
-        "aurotrone.json": '{ "$include": "a.json5" }',
+        "max.json": '{ "$include": "a.json5" }',
         "a.json5": '{ "$include": "b.json5" }',
         "b.json5": '{ "$include": "a.json5" }',
       },
       error: /Circular include detected: .*a\.json5 -> .*b\.json5 -> .*a\.json5/u,
       fact: "Configuration include error",
       nextAction: (home: string) =>
-        `Fix the $include entries in ${nodePath.join(home, "aurotrone.json")} and the files it includes, then rerun the update.`,
+        `Fix the $include entries in ${nodePath.join(home, "max.json")} and the files it includes, then rerun the update.`,
     },
   ])("reports a config $kind as a file to fix, not a Doctor repair", async (fixture) => {
     const home = tempDirs.make("update-config-source-");
@@ -39,8 +39,8 @@ describe("update config failure guidance", () => {
     const snapshot = await createConfigIO({
       env: {
         HOME: home,
-        AUROTRONE_STATE_DIR: nodePath.join(home, "state"),
-        AUROTRONE_CONFIG_PATH: nodePath.join(home, "aurotrone.json"),
+        MAX_STATE_DIR: nodePath.join(home, "state"),
+        MAX_CONFIG_PATH: nodePath.join(home, "max.json"),
       },
       observe: false,
       pluginValidation: "core-only",
@@ -74,7 +74,7 @@ describe("update config failure guidance", () => {
     "preserves config access and live maintenance guidance ($expectedCode)",
     ({ code, contention, expectedCode, guidance }) => {
       const snapshot = createConfigFileSnapshot({
-        path: "/fixture/aurotrone.json",
+        path: "/fixture/max.json",
         exists: true,
         raw: null,
         parsed: null,
@@ -117,7 +117,7 @@ describe("update config failure guidance", () => {
         ...(retired ? { heartbeat: { every: rejectedValue } } : {}),
       };
       const snapshot = createConfigFileSnapshot({
-        path: "/fixture/aurotrone.json",
+        path: "/fixture/max.json",
         exists: true,
         raw: rejectedValue,
         parsed: {},
@@ -141,7 +141,7 @@ describe("update config failure guidance", () => {
           "configuration contains retired fields that current Doctor cannot migrate",
         );
         expect(failure.nextAction).toMatch(
-          /Install Aurotrone 2026\.9\.5[\s\S]*aurotrone doctor --fix/,
+          /Install Max 2026\.9\.5[\s\S]*max doctor --fix/,
         );
         expect(failure.nextAction).not.toContain("consolidate");
       } else if (manual) {
@@ -149,7 +149,7 @@ describe("update config failure guidance", () => {
           "Back up the root config, included files, and persisted state",
         );
         expect(failure.nextAction).toContain(
-          "temporarily consolidate the original legacy config into one aurotrone.json",
+          "temporarily consolidate the original legacy config into one max.json",
         );
         expect(failure.nextAction).toContain(
           "Preserve roster order, legacy markers, environment and secret references",
@@ -158,10 +158,10 @@ describe("update config failure guidance", () => {
           "split the repaired config back into includes and validate again",
         );
         expect(failure.nextAction).toContain(
-          "https://docs.aurotrone.ai/gateway/doctor/config-migrations#agent-roster-migration",
+          "https://docs.max.ai/gateway/doctor/config-migrations#agent-roster-migration",
         );
       } else {
-        expect(failure.nextAction).toMatch(/^Run `aurotrone doctor --fix`/);
+        expect(failure.nextAction).toMatch(/^Run `max doctor --fix`/);
         expect(failure.nextAction).not.toContain("consolidate");
       }
       expect(
@@ -181,7 +181,7 @@ describe("update config failure guidance", () => {
       { path: "gateway.port", message: "Rejected synthetic-private-rejected-value" },
     ];
     const snapshot = createConfigFileSnapshot({
-      path: "/fixture/aurotrone.json",
+      path: "/fixture/max.json",
       exists: true,
       raw: "{}",
       parsed: {},
@@ -210,7 +210,7 @@ describe("update config failure guidance", () => {
 
   it("strips terminal control sequences from unrecognized key names", () => {
     const snapshot = createConfigFileSnapshot({
-      path: "/fixture/aurotrone.json",
+      path: "/fixture/max.json",
       exists: true,
       raw: "{}",
       parsed: {},
@@ -230,7 +230,7 @@ describe("update config failure guidance", () => {
 
   it("strips terminal control sequences from the config file to fix", () => {
     const snapshot = createConfigFileSnapshot({
-      path: "/fixture/aurotrone.json",
+      path: "/fixture/max.json",
       exists: true,
       raw: "{",
       parsed: {},

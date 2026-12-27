@@ -1,6 +1,6 @@
 # Hugging Face
 
-Use hosted models through Hugging Face Inference Providers. Aurotrone connects to
+Use hosted models through Hugging Face Inference Providers. Max connects to
 Hugging Face's router and discovers available models; it does not download or run
 the model weights locally.
 
@@ -9,15 +9,15 @@ the model weights locally.
 Create a Hugging Face token with permission to call Inference Providers, then run:
 
 ```bash
-aurotrone onboard --auth-choice huggingface-api-key
+max onboard --auth-choice huggingface-api-key
 ```
 
 The Gateway also accepts `HUGGINGFACE_HUB_TOKEN` or `HF_TOKEN`. Browse the catalog
-with `aurotrone models list --provider huggingface`, then choose a model your
+with `max models list --provider huggingface`, then choose a model your
 account can access.
 
 Model availability and supported inputs depend on the selected inference
-provider. See the [Hugging Face guide](https://docs.aurotrone.ai/providers/huggingface)
+provider. See the [Hugging Face guide](https://docs.max.ai/providers/huggingface)
 for token setup, routing, and model configuration.
 
 ## Optional Hub tools
@@ -46,7 +46,7 @@ The configuration equivalent is:
 
 Operator-level `mcp.servers["hugging-face"]` overrides remain authoritative.
 
-Existing installations of `@aurotrone/hugging-face` remain supported and retain their
+Existing installations of `@max/hugging-face` remain supported and retain their
 connection and enablement. Both integrations use the same `hugging-face` MCP server
 name and endpoint, so the optional declaration does not create a second connection.
 The legacy package is not automatically removed and its saved credentials are not

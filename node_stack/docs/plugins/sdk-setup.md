@@ -5,10 +5,10 @@ sidebarTitle: "Setup and config"
 read_when:
   - You are adding a setup wizard to a plugin
   - You need to understand setup-entry.ts vs index.ts
-  - You are defining plugin config schemas or package.json aurotrone metadata
+  - You are defining plugin config schemas or package.json max metadata
 ---
 
-Reference for plugin packaging (`package.json` metadata), manifests (`aurotrone.plugin.json`), setup entries, and config schemas.
+Reference for plugin packaging (`package.json` metadata), manifests (`max.plugin.json`), setup entries, and config schemas.
 
 <Tip>
 **Looking for a walkthrough?** The how-to guides cover packaging in context: [Channel plugins](/plugins/sdk-channel-plugins#step-1-package-and-manifest) and [Provider plugins](/plugins/sdk-provider-plugins#step-1-package-and-manifest).
@@ -16,16 +16,16 @@ Reference for plugin packaging (`package.json` metadata), manifests (`aurotrone.
 
 ## Package metadata
 
-Your `package.json` needs an `aurotrone` field that tells the plugin system what your plugin provides:
+Your `package.json` needs an `max` field that tells the plugin system what your plugin provides:
 
 <Tabs>
   <Tab title="Channel plugin">
     ```json
     {
-      "name": "@myorg/aurotrone-my-channel",
+      "name": "@myorg/max-my-channel",
       "version": "1.0.0",
       "type": "module",
-      "aurotrone": {
+      "max": {
         "extensions": ["./index.ts"],
         "setupEntry": "./setup-entry.ts",
         "channel": {
@@ -38,25 +38,25 @@ Your `package.json` needs an `aurotrone` field that tells the plugin system what
     ```
   </Tab>
   <Tab title="Provider plugin / AuroHub baseline">
-    ```json aurotrone-aurohub-package.json
+    ```json max-aurohub-package.json
     {
-      "name": "@myorg/aurotrone-my-plugin",
+      "name": "@myorg/max-my-plugin",
       "version": "1.0.0",
       "type": "module",
       "dependencies": {
         "typebox": "1.4.3"
       },
       "peerDependencies": {
-        "aurotrone": ">=2026.3.24-beta.2"
+        "max": ">=2026.3.24-beta.2"
       },
-      "aurotrone": {
+      "max": {
         "extensions": ["./index.ts"],
         "compat": {
           "pluginApi": ">=2026.3.24-beta.2",
           "minGatewayVersion": "2026.3.24-beta.2"
         },
         "build": {
-          "aurotroneVersion": "2026.3.24-beta.2",
+          "maxVersion": "2026.3.24-beta.2",
           "pluginSdkVersion": "2026.3.24-beta.2"
         }
       }
@@ -69,7 +69,7 @@ Your `package.json` needs an `aurotrone` field that tells the plugin system what
 Publishing externally on AuroHub requires `compat` and `build`. Shared publish snippets live in `docs/snippets/plugin-publish/`.
 </Note>
 
-### `aurotrone` fields
+### `max` fields
 
 | Field               | Type       | Meaning                                                                                                                          |
 | ------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -78,14 +78,14 @@ Publishing externally on AuroHub requires `compat` and `build`. Shared publish s
 | `setupEntry`        | `string`   | Optional lightweight [setup entry](#setup-entry).                                                                                |
 | `runtimeSetupEntry` | `string`   | Built JavaScript peer for `setupEntry`. Requires `setupEntry`.                                                                   |
 | `plugin`            | `object`   | `{ id, label }` fallback identity when there is no channel or provider metadata.                                                 |
-| `channel`           | `object`   | [Channel catalog metadata](/plugins/sdk-setup#aurotrone-channel).                                                                 |
-| `install`           | `object`   | [Install hints](/plugins/sdk-setup#aurotrone-install).                                                                            |
+| `channel`           | `object`   | [Channel catalog metadata](/plugins/sdk-setup#max-channel).                                                                 |
+| `install`           | `object`   | [Install hints](/plugins/sdk-setup#max-install).                                                                            |
 | `startup`           | `object`   | Startup behavior flags.                                                                                                          |
 | `compat`            | `object`   | Supported `pluginApi` version range. Required for external AuroHub publishes.                                                    |
 
-Provider ids (`providers: string[]`) belong in `aurotrone.plugin.json`, not here. See [Plugin manifest](/plugins/manifest).
+Provider ids (`providers: string[]`) belong in `max.plugin.json`, not here. See [Plugin manifest](/plugins/manifest).
 
-### `aurotrone.channel`
+### `max.channel`
 
 Package metadata for channel discovery and setup surfaces before runtime loads.
 
@@ -114,7 +114,7 @@ Package metadata for channel discovery and setup surfaces before runtime loads.
 
 ```json
 {
-  "aurotrone": {
+  "max": {
     "channel": {
       "id": "my-channel",
       "label": "My Channel",
@@ -135,10 +135,10 @@ Package metadata for channel discovery and setup surfaces before runtime loads.
 
 ### Channel-owned setup fields
 
-Define setup fields once in runtime code with `defineChannelSetupContract(...)` and publish the matching projection under `aurotrone.channel.setup.fields`. The metadata lets `aurotrone channels add <channel-id> --help` and `aurotrone channels add --channel <channel-id> --help` list the channel's options without loading the plugin.
+Define setup fields once in runtime code with `defineChannelSetupContract(...)` and publish the matching projection under `max.channel.setup.fields`. The metadata lets `max channels add <channel-id> --help` and `max channels add --channel <channel-id> --help` list the channel's options without loading the plugin.
 
 ```ts
-import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
+import { defineChannelSetupContract } from "max/plugin-sdk/channel-setup";
 
 export const setupContract = defineChannelSetupContract({
   fields: {
@@ -163,7 +163,7 @@ export const setupContract = defineChannelSetupContract({
 
 ```json
 {
-  "aurotrone": {
+  "max": {
     "channel": {
       "id": "example",
       "setup": {
@@ -190,11 +190,11 @@ export const setupContract = defineChannelSetupContract({
 - Each key must equal the camelCased name of its long CLI flag, such as `apiToken` for `--api-token`. Boolean fields may add `cli.negatedFlags` for a `--no-*` form.
 - `channel`, `account`, and the account display `name` stay in the shared control envelope.
 - For a boolean `useEnv` field, set `envVars` to the environment variable names the runtime requires. Non-interactive setup then rejects `--use-env` before writing config when any is empty. Set `envVarMode: "any"` when one is enough.
-- The `setup`/`ChannelSetupInput` adapter stays available for existing external plugins. New plugins should expose `setupContract`, which Aurotrone prefers when both are present.
+- The `setup`/`ChannelSetupInput` adapter stays available for existing external plugins. New plugins should expose `setupContract`, which Max prefers when both are present.
 
 Use `afterAccountConfigWritten` (or a wizard's `afterConfigWritten`) for connection checks and other work that requires saved configuration. The callbacks run after the write succeeds, with a `cfg` reread from the committed file and `${VAR}` references resolved. Failures are post-setup warnings and do not undo the saved configuration.
 
-### `aurotrone.install`
+### `max.install`
 
 This is package metadata, not manifest metadata.
 
@@ -204,18 +204,18 @@ This is package metadata, not manifest metadata.
 | `npmSpec`                    | `string`                            | npm spec for fallback flows. Choices from npm require trusted catalog metadata with a registry `npmSpec`.                                                                                              |
 | `localPath`                  | `string`                            | Local development or bundled install path.                                                                                                                                                             |
 | `defaultChoice`              | `"aurohub"` \| `"npm"` \| `"local"` | Preferred source when several are available.                                                                                                                                                           |
-| `minHostVersion`             | `string`                            | Minimum Aurotrone version, `>=x.y.z` or `>=x.y.z-prerelease`. Older hosts skip external plugins; invalid strings are rejected.                                                                          |
+| `minHostVersion`             | `string`                            | Minimum Max version, `>=x.y.z` or `>=x.y.z-prerelease`. Older hosts skip external plugins; invalid strings are rejected.                                                                          |
 | `expectedIntegrity`          | `string`                            | Expected npm dist integrity, usually `sha512-...`, enforced on install and update. Pair it with an exact version in `npmSpec`.                                                                         |
-| `allowInvalidConfigRecovery` | `boolean`                           | Bundled plugins only. Lets reinstall repair a missing bundled plugin path or a stale `channels.<id>` entry for the same plugin. Other broken config still stops and points to `aurotrone doctor --fix`. |
+| `allowInvalidConfigRecovery` | `boolean`                           | Bundled plugins only. Lets reinstall repair a missing bundled plugin path or a stale `channels.<id>` entry for the same plugin. Other broken config still stops and points to `max doctor --fix`. |
 | `requiredPlatformPackages`   | `string[]`                          | Platform-specific npm aliases verified during npm install.                                                                                                                                             |
 
 Pinned npm install:
 
 ```json
 {
-  "aurotrone": {
+  "max": {
     "install": {
-      "npmSpec": "@wecom/wecom-aurotrone-plugin@1.2.3",
+      "npmSpec": "@wecom/wecom-max-plugin@1.2.3",
       "expectedIntegrity": "sha512-REPLACE_WITH_NPM_DIST_INTEGRITY",
       "defaultChoice": "npm"
     }
@@ -223,7 +223,7 @@ Pinned npm install:
 }
 ```
 
-Interactive onboarding uses these hints to offer AuroHub, npm, or local install for plugins that expose provider auth choices or channel metadata before runtime loads. Keep "what to show" in `aurotrone.plugin.json` and "how to install it" in `package.json`.
+Interactive onboarding uses these hints to offer AuroHub, npm, or local install for plugins that expose provider auth choices or channel metadata before runtime loads. Keep "what to show" in `max.plugin.json` and "how to install it" in `package.json`.
 
 ### Setup-time gateway methods
 
@@ -231,13 +231,13 @@ Keep gateway RPC methods on a plugin-specific prefix. Reserved core admin namesp
 
 ## Plugin manifest
 
-Every native plugin must ship an `aurotrone.plugin.json` in the package root, so Aurotrone can validate config without executing plugin code. Even plugins with no config must ship a schema; an empty one is valid. Add `channels` for channel plugins and `providers` for provider plugins.
+Every native plugin must ship an `max.plugin.json` in the package root, so Max can validate config without executing plugin code. Even plugins with no config must ship a schema; an empty one is valid. Add `channels` for channel plugins and `providers` for provider plugins.
 
 ```json
 {
   "id": "my-channel",
   "name": "My Channel",
-  "description": "Adds My Channel to Aurotrone",
+  "description": "Adds My Channel to Max",
   "channels": ["my-channel"],
   "configSchema": {
     "type": "object",
@@ -256,11 +256,11 @@ See [Plugin manifest](/plugins/manifest) for the full schema reference.
 
 ## Setup entry
 
-`setup-entry.ts` is a lightweight alternative to `index.ts`. Aurotrone loads it for onboarding, config repair, and channels that are disabled or enabled but unconfigured:
+`setup-entry.ts` is a lightweight alternative to `index.ts`. Max loads it for onboarding, config repair, and channels that are disabled or enabled but unconfigured:
 
 ```typescript
 // setup-entry.ts
-import { defineSetupPluginEntry } from "aurotrone/plugin-sdk/channel-core";
+import { defineSetupPluginEntry } from "max/plugin-sdk/channel-core";
 import { myChannelPlugin } from "./src/channel.js";
 
 export default defineSetupPluginEntry(myChannelPlugin);
@@ -268,7 +268,7 @@ export default defineSetupPluginEntry(myChannelPlugin);
 
 Register only the channel plugin object and, when needed, setup-time runtime surfaces through `registerSetupRuntime`. Leave out CLI registrations, background services, heavy imports (crypto, SDKs), and gateway methods only needed after startup.
 
-Bundled workspace channels with setup-safe exports in sidecar modules can use `defineBundledChannelSetupEntry(...)` from `aurotrone/plugin-sdk/channel-entry-contract`, which also supports an optional `runtime` export.
+Bundled workspace channels with setup-safe exports in sidecar modules can use `defineBundledChannelSetupEntry(...)` from `max/plugin-sdk/channel-entry-contract`, which also supports an optional `runtime` export.
 
 ### Narrow setup helper imports
 
@@ -280,7 +280,7 @@ In setup-only paths, prefer the narrow subpaths over the broader `plugin-sdk/set
 | `plugin-sdk/setup-tools`   | Setup/install CLI, archive, and docs helpers | `formatCliCommand`, `detectBinary`, `extractArchive`, `resolveBrewExecutable`, `formatDocsLink`, `CONFIG_DIR`                                                                                                                                                                                                         |
 | `plugin-sdk/setup`         | The full toolbox                             | Includes config-patch helpers such as `moveSingleAccountChannelSectionToDefaultAccount(...)`                                                                                                                                                                                                                          |
 
-`createSetupTranslator(...)` handles fixed wizard copy. It uses the first nonblank value from `AUROTRONE_LOCALE`, `LC_ALL`, `LC_MESSAGES`, and `LANG`, then falls back to English. Set `AUROTRONE_LOCALE=en` to force English. Keep plugin-specific setup text in plugin-owned code.
+`createSetupTranslator(...)` handles fixed wizard copy. It uses the first nonblank value from `MAX_LOCALE`, `LC_ALL`, `LC_MESSAGES`, and `LANG`, then falls back to English. Set `MAX_LOCALE=en` to force English. Keep plugin-specific setup text in plugin-owned code.
 
 ### Channel-owned setup input fields
 
@@ -290,7 +290,7 @@ narrow your own setup fields, or validate them with a plugin-owned schema at the
 adapter boundary:
 
 ```typescript
-import type { ChannelSetupAdapter, ChannelSetupInput } from "aurotrone/plugin-sdk/channel-setup";
+import type { ChannelSetupAdapter, ChannelSetupInput } from "max/plugin-sdk/channel-setup";
 
 type AcmeSetupInput = ChannelSetupInput & {
   workspaceId?: string;
@@ -321,7 +321,7 @@ boundary. New and bundled plugins must not rely on them.
 
 ### Channel-owned single-account promotion
 
-When a channel upgrades from a single-account top-level config to `channels.<id>.accounts.*`, Aurotrone moves account-scoped values into `accounts.default`. If exactly one named account already exists, or `defaultAccount` points at an existing custom key, the Matrix plugin promotes into that account instead.
+When a channel upgrades from a single-account top-level config to `channels.<id>.accounts.*`, Max moves account-scoped values into `accounts.default`. If exactly one named account already exists, or `defaultAccount` points at an existing custom key, the Matrix plugin promotes into that account instead.
 
 Extend or narrow the promotion through the setup adapter:
 
@@ -334,7 +334,7 @@ Extend or narrow the promotion through the setup adapter:
 
 Adapters that omit `singleAccountKeysToMove` keep a legacy promotion tier for already-published plugins. Each legacy key is deleted as soon as its published readers migrate, with no version boundary.
 
-Declare `aurotrone.setupFeatures.configPromotion` in `package.json` so Doctor can honor the choice for bundled, installed, and disabled plugins:
+Declare `max.setupFeatures.configPromotion` in `package.json` so Doctor can honor the choice for bundled, installed, and disabled plugins:
 
 - `true` loads the declarations from the lightweight setup entry. The setup-only surface and the full channel plugin must expose the same declarations.
 - `"preserve-root"` declares a plugin-owned root layout without executing the plugin. Also put the runtime declaration on the adapter passed to `defineChannelSetupContract`. It does not change helpers that explicitly migrate a base name; use a selected-account writer when the root remains an implicit identity.
@@ -370,7 +370,7 @@ Plugin config is validated against the JSON Schema in your manifest. Users confi
 `buildChannelConfigSchema` converts a Zod schema into the `ChannelConfigSchema` wrapper:
 
 ```typescript
-import { buildChannelConfigSchema } from "aurotrone/plugin-sdk/channel-config-schema";
+import { buildChannelConfigSchema } from "max/plugin-sdk/channel-config-schema";
 import { z } from "zod";
 
 const accountSchema = z.object({
@@ -385,14 +385,14 @@ const configSchema = buildChannelConfigSchema(accountSchema);
 
 If you author the contract as JSON Schema or TypeBox, pass it to `buildJsonChannelConfigSchema` from the same subpath, for example `buildJsonChannelConfigSchema(Type.Object({ token: Type.Optional(Type.String()) }))`.
 
-Third-party plugins must also mirror the generated JSON Schema into `aurotrone.plugin.json#channelConfigs`, so config, setup, and UI surfaces can inspect `channels.<id>` without loading runtime code.
+Third-party plugins must also mirror the generated JSON Schema into `max.plugin.json#channelConfigs`, so config, setup, and UI surfaces can inspect `channels.<id>` without loading runtime code.
 
 ## Setup wizards
 
-Channel plugins can provide interactive setup wizards for `aurotrone onboard` through a `ChannelSetupWizard` object on the `ChannelPlugin`:
+Channel plugins can provide interactive setup wizards for `max onboard` through a `ChannelSetupWizard` object on the `ChannelPlugin`:
 
 ```typescript
-import type { ChannelSetupWizard } from "aurotrone/plugin-sdk/channel-setup";
+import type { ChannelSetupWizard } from "max/plugin-sdk/channel-setup";
 
 const setupWizard: ChannelSetupWizard = {
   channel: "my-channel",
@@ -447,15 +447,15 @@ Shared helpers:
 Publish external plugins to [AuroHub](/aurohub), then install:
 
 ```bash
-aurotrone plugins install @myorg/aurotrone-my-plugin            # AuroHub by default
-aurotrone plugins install aurohub:@myorg/aurotrone-my-plugin    # AuroHub only
-aurotrone plugins install npm:@myorg/aurotrone-my-plugin        # npm directly
+max plugins install @myorg/max-my-plugin            # AuroHub by default
+max plugins install aurohub:@myorg/max-my-plugin    # AuroHub only
+max plugins install npm:@myorg/max-my-plugin        # npm directly
 ```
 
 Only bare plugin ids without a version or tag can select a bundled copy or official catalog entry. Use `aurohub:`, `npm:`, `git:`, or `npm-pack:` to select the source explicitly; see [Manage plugins](/plugins/manage-plugins). Place in-repo plugins under the bundled plugin workspace tree; the build discovers them.
 
 <Info>
-npm-sourced installs go into a per-plugin project under `~/.aurotrone/npm/projects` with lifecycle scripts disabled (`--ignore-scripts`). Keep dependency trees pure JS/TS and avoid packages that require `postinstall` builds.
+npm-sourced installs go into a per-plugin project under `~/.max/npm/projects` with lifecycle scripts disabled (`--ignore-scripts`). Keep dependency trees pure JS/TS and avoid packages that require `postinstall` builds.
 </Info>
 
 <Note>

@@ -1,13 +1,13 @@
-# @aurotrone/diagnostics-prometheus
+# @max/diagnostics-prometheus
 
-Official Prometheus diagnostics exporter for Aurotrone.
+Official Prometheus diagnostics exporter for Max.
 
-This plugin exposes Aurotrone Gateway runtime metrics in Prometheus text format for Prometheus, Grafana, VictoriaMetrics, and compatible scrapers.
+This plugin exposes Max Gateway runtime metrics in Prometheus text format for Prometheus, Grafana, VictoriaMetrics, and compatible scrapers.
 
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/diagnostics-prometheus
+max plugins install @max/diagnostics-prometheus
 ```
 
 Restart the Gateway after installing or updating the plugin.
@@ -18,10 +18,10 @@ Enable the plugin and set the scrape endpoint options in `plugins.entries.diagno
 
 The full config surface, metric names, and scrape examples live in the docs:
 
-- https://docs.aurotrone.ai/gateway/prometheus
+- https://docs.max.ai/gateway/prometheus
 
 ## Package
 
 - Plugin id: `diagnostics-prometheus`
-- Package: `@aurotrone/diagnostics-prometheus`
-- Minimum Aurotrone host: `2026.4.25`
+- Package: `@max/diagnostics-prometheus`
+- Minimum Max host: `2026.4.25`

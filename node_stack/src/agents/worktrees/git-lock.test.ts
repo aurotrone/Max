@@ -38,7 +38,7 @@ describe("Git worktree locks", () => {
   const initialize = useManagedWorktreeTestRepository();
 
   async function setupWorktree(): Promise<ManagedWorktreeRecord> {
-    const root = await fs.realpath(tempDirs.make("aurotrone-git-lock-"));
+    const root = await fs.realpath(tempDirs.make("max-git-lock-"));
     const repo = await initialize(root);
     const worktreePath = path.join(root, "wt-lock");
     await git(repo, "worktree", "add", "-b", "wt-lock", worktreePath, "HEAD");
@@ -60,18 +60,18 @@ describe("Git worktree locks", () => {
     expect(await lockedReason(record.repoRoot, record.path)).toBe("held by hand");
   });
 
-  it("reclaims a lock left behind by a dead Aurotrone process", async () => {
+  it("reclaims a lock left behind by a dead Max process", async () => {
     const record = await setupWorktree();
     const stalePid = await exitedPid();
-    await setLock(record, `aurotrone pid=${stalePid}`);
+    await setLock(record, `max pid=${stalePid}`);
     expect(await lockState(record)).toEqual({ kind: "dead", pid: stalePid });
 
     await expect(lockWorktreeForProcess(record)).resolves.toBe(true);
 
-    expect(await lockedReason(record.repoRoot, record.path)).toBe(`aurotrone pid=${process.pid}`);
+    expect(await lockedReason(record.repoRoot, record.path)).toBe(`max pid=${process.pid}`);
   });
 
-  it.each([`aurotrone pid=${process.ppid}`, "held by hand"])(
+  it.each([`max pid=${process.ppid}`, "held by hand"])(
     "keeps another owner's lock: %s",
     async (reason) => {
       const record = await setupWorktree();
@@ -87,6 +87,6 @@ describe("Git worktree locks", () => {
 
     await expect(lockWorktreeForProcess(record)).resolves.toBe(false);
 
-    expect(await lockedReason(record.repoRoot, record.path)).toBe(`aurotrone pid=${process.pid}`);
+    expect(await lockedReason(record.repoRoot, record.path)).toBe(`max pid=${process.pid}`);
   });
 });

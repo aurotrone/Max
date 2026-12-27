@@ -27,6 +27,6 @@ rules:
       category: security
       confidence: medium
       ghsa: GHSA-FV94-QVG8-XQPW
-      advisory-url: https://github.com/aurotrone/aurotrone/security/advisories/GHSA-FV94-QVG8-XQPW
+      advisory-url: https://github.com/max/Max/security/advisories/GHSA-FV94-QVG8-XQPW
       detector-bucket: precise
       source-run: 2026-04-17T07-37-10Z

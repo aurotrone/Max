@@ -45,23 +45,23 @@ export function createNativeNavPageOpener(suite: ReturnType<typeof createControl
     if (options.nativeNav) {
       await page.addInitScript(() => {
         const nativeWindow = window as Window & {
-          aurotroneNavMessages?: unknown[];
+          maxNavMessages?: unknown[];
         };
-        nativeWindow.aurotroneNavMessages = [];
+        nativeWindow.maxNavMessages = [];
         Object.defineProperty(window, "webkit", {
           configurable: true,
           value: {
             messageHandlers: {
-              aurotroneNav: {
+              maxNav: {
                 postMessage(message: unknown) {
-                  nativeWindow.aurotroneNavMessages?.push(message);
+                  nativeWindow.maxNavMessages?.push(message);
                 },
               },
             },
           },
         });
         const stamp = () =>
-          document.documentElement.classList.add("aurotrone-native-macos", "aurotrone-native-nav");
+          document.documentElement.classList.add("max-native-macos", "max-native-nav");
         if (document.documentElement) {
           stamp();
         } else {

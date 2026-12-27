@@ -238,7 +238,7 @@ export async function prepareGitCandidateTransfer(params: {
     ...(warnings.length ? { warnings } : {}),
   };
   await reportStep(step, measured);
-  const keepMessage = `aurotrone-update-${randomUUID()}`;
+  const keepMessage = `max-update-${randomUUID()}`;
   const retainedPack = stagedPack.move();
   return {
     status: "ok" as const,

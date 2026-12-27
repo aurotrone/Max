@@ -14,7 +14,7 @@ type DevicePairingStoreCache = {
 };
 
 const cache = resolveGlobalSingleton<{ value: DevicePairingStoreCache | undefined }>(
-  Symbol.for("aurotrone.devicePairingStoreCache"),
+  Symbol.for("max.devicePairingStoreCache"),
   () => ({ value: undefined }),
 );
 

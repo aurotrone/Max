@@ -8,17 +8,17 @@ import * as operationAdmission from "../infra/sqlite-worker-operation-admission.
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "./aurotrone-state-db-cache.js";
-import { ensureRepositoryWorkspacePendingResultSchema } from "./aurotrone-state-db-schema-additive.js";
-import { tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
+import { closeMaxStateDatabaseByPathAsync } from "./max-state-db-cache.js";
+import { ensureRepositoryWorkspacePendingResultSchema } from "./max-state-db-schema-additive.js";
+import { tableExists, tableHasColumn } from "./max-state-db-schema-helpers.js";
 import {
-  isAurotroneStateDatabaseOpen,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "./aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
-import * as stateWorker from "./aurotrone-state-worker-store.js";
+  isMaxStateDatabaseOpen,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "./max-state-db.js";
+import { resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
+import * as stateWorker from "./max-state-worker-store.js";
 import {
   createSessionRepositoryWorkspaceStore,
   findSessionRepositoryWorkspaces,
@@ -54,7 +54,7 @@ afterEach(async () => {
   }
   vi.restoreAllMocks();
   for (const root of roots.splice(0)) {
-    await closeAurotroneStateDatabaseByPathAsync(path.join(root, "aurotrone.sqlite"));
+    await closeMaxStateDatabaseByPathAsync(path.join(root, "max.sqlite"));
     await fs.rm(root, { recursive: true, force: true });
   }
 });
@@ -91,8 +91,8 @@ it("rolls back a revoked native commit without publishing changed repository fac
 
 it("returns the committed workspace identity when ordinary result delivery fails", async () => {
   const { store } = await fixture();
-  const execute = stateWorker.runAurotroneStateWorkerOperation;
-  vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementationOnce(
+  const execute = stateWorker.runMaxStateWorkerOperation;
+  vi.spyOn(stateWorker, "runMaxStateWorkerOperation").mockImplementationOnce(
     async (...args) => {
       await execute(...args);
       throw new Error("result delivery failed after native settlement");
@@ -150,10 +150,10 @@ it("fences detached absence while its removal settles", async () => {
 });
 
 async function fixture() {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-repository-owner-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-repository-owner-"));
   roots.push(root);
-  const database = openAurotroneStateDatabase({ path: path.join(root, "aurotrone.sqlite") });
-  const transaction = <T>(write: () => T) => runAurotroneStateWriteTransaction(write, { database });
+  const database = openMaxStateDatabase({ path: path.join(root, "max.sqlite") });
+  const transaction = <T>(write: () => T) => runMaxStateWriteTransaction(write, { database });
   const rollback = (write: () => void) => {
     expect(() =>
       transaction(() => {
@@ -179,11 +179,11 @@ function observeChanges() {
 }
 
 it("captures a lazy store location and retains it across environment changes and reopen", async () => {
-  await withAurotroneTestState({ scenario: "empty" }, async (state) => {
-    const firstPath = resolveAurotroneStateSqlitePath();
-    const secondPath = resolveAurotroneStateSqlitePath({
+  await withMaxTestState({ scenario: "empty" }, async (state) => {
+    const firstPath = resolveMaxStateSqlitePath();
+    const secondPath = resolveMaxStateSqlitePath({
       ...process.env,
-      AUROTRONE_STATE_DIR: state.statePath("second"),
+      MAX_STATE_DIR: state.statePath("second"),
     });
     try {
       const store = createSessionRepositoryWorkspaceStore();
@@ -192,20 +192,20 @@ it("captures a lazy store location and retains it across environment changes and
       expect(store.artifactPath(workspaceId)).toBe(
         path.join(path.dirname(firstPath), "repository-workspaces", `${workspaceId}.git`),
       );
-      expect.soft(isAurotroneStateDatabaseOpen(firstPath)).toBe(false);
+      expect.soft(isMaxStateDatabaseOpen(firstPath)).toBe(false);
       await expect.soft(fs.stat(firstPath)).rejects.toMatchObject({ code: "ENOENT" });
 
-      vi.stubEnv("AUROTRONE_STATE_DIR", state.statePath("second"));
+      vi.stubEnv("MAX_STATE_DIR", state.statePath("second"));
       const initial = await store.create(source);
       expect(await store.get(initial.workspaceId)).toEqual(initial);
-      expect(isAurotroneStateDatabaseOpen(firstPath)).toBe(false);
-      await closeAurotroneStateDatabaseByPathAsync(firstPath);
+      expect(isMaxStateDatabaseOpen(firstPath)).toBe(false);
+      await closeMaxStateDatabaseByPathAsync(firstPath);
       expect(await store.find(source)).toEqual(initial);
-      expect(isAurotroneStateDatabaseOpen(secondPath)).toBe(false);
+      expect(isMaxStateDatabaseOpen(secondPath)).toBe(false);
       await expect(fs.stat(secondPath)).rejects.toMatchObject({ code: "ENOENT" });
     } finally {
-      await closeAurotroneStateDatabaseByPathAsync(firstPath);
-      await closeAurotroneStateDatabaseByPathAsync(secondPath);
+      await closeMaxStateDatabaseByPathAsync(firstPath);
+      await closeMaxStateDatabaseByPathAsync(secondPath);
       vi.unstubAllEnvs();
     }
   });
@@ -227,8 +227,8 @@ it("retries rolled-back first-use pending owner DDL and preserves the committed 
   expect(hasPendingRepositoryColumn()).toBe(false);
   transaction(() => ensureRepositoryWorkspacePendingResultSchema(database.db));
   expect(hasPendingRepositoryColumn()).toBe(true);
-  await closeAurotroneStateDatabaseByPathAsync(database.path);
-  expect(hasPendingRepositoryColumn(openAurotroneStateDatabase({ path: database.path }).db)).toBe(
+  await closeMaxStateDatabaseByPathAsync(database.path);
+  expect(hasPendingRepositoryColumn(openMaxStateDatabase({ path: database.path }).db)).toBe(
     true,
   );
 });
@@ -247,7 +247,7 @@ it("creates one stable logical-session owner without widening replayed setup int
   const initial = await store.create(source);
   expect(await store.create({ ...source, runSetupScript: true })).toEqual(initial);
   expect(initial.runSetupScript).toBe(false);
-  expect(initial.branch).toBe(`aurotrone/${initial.workspaceId}`);
+  expect(initial.branch).toBe(`max/${initial.workspaceId}`);
   expect((await store.create({ ...source, branchPrefix: "auroson" })).branch).toBe(initial.branch);
   const prefixed = await store.create({
     ...source,
@@ -302,7 +302,7 @@ it("publishes committed workspace revisions, rejects stale checkpoints, and reti
   const checkpoint = {
     workspaceId: bound.workspaceId,
     expectedRevision: bound.revision,
-    checkpointRef: "refs/aurotrone/worker-results/turn-1",
+    checkpointRef: "refs/max/worker-results/turn-1",
     manifestHash: `sha256:${"c".repeat(64)}`,
     assertCurrent,
   };
@@ -332,7 +332,7 @@ it("publishes committed workspace revisions, rejects stale checkpoints, and reti
     manifestHash: checkpoint.manifestHash,
     revision: bound.revision + 1,
   });
-  await closeAurotroneStateDatabaseByPathAsync(database.path);
+  await closeMaxStateDatabaseByPathAsync(database.path);
   expect(() => prepared.current()).toThrow();
   expect(await store.get(initial.workspaceId)).toEqual(accepted);
   await store.delete({ workspaceId: initial.workspaceId, assertCurrent });
@@ -346,10 +346,10 @@ it("reopens an owner and finishes only its artifact cleanup while database close
   const workspace = await original.create(source);
   const sibling = await original.create({ ...source, sessionKey: "agent:main:sibling" });
   await fs.mkdir(original.artifactPath(sibling.workspaceId), { recursive: true });
-  await closeAurotroneStateDatabaseByPathAsync(database.path);
+  await closeMaxStateDatabaseByPathAsync(database.path);
   const store = createSessionRepositoryWorkspaceStore({ path: database.path });
   expect(await store.find(source)).toEqual(workspace);
-  const reopened = openAurotroneStateDatabase({ path: database.path });
+  const reopened = openMaxStateDatabase({ path: database.path });
   const artifact = store.artifactPath(workspace.workspaceId);
   await fs.mkdir(artifact, { recursive: true });
   const removing = createDeferredCore();
@@ -362,11 +362,11 @@ it("reopens an owner and finishes only its artifact cleanup while database close
     }
     await remove(target, options);
   });
-  let closing: ReturnType<typeof closeAurotroneStateDatabaseByPathAsync> | undefined;
+  let closing: ReturnType<typeof closeMaxStateDatabaseByPathAsync> | undefined;
   let closed = false;
   const unsubscribe = sessionChanges.subscribe((change) => {
     if ("sessionKey" in change && change.sessionKey === source.sessionKey) {
-      closing = closeAurotroneStateDatabaseByPathAsync(database.path);
+      closing = closeMaxStateDatabaseByPathAsync(database.path);
       void closing.then(() => {
         closed = true;
       });
@@ -413,7 +413,7 @@ it.runIf(process.platform !== "win32")(
       sessionKey: "agent:main:replacement",
     });
     await fs.mkdir(replacement.store.artifactPath(workspace.workspaceId), { recursive: true });
-    await closeAurotroneStateDatabaseByPathAsync(replacement.database.path);
+    await closeMaxStateDatabaseByPathAsync(replacement.database.path);
     const replacementBytes = await fs.readFile(replacement.database.path);
     const root = path.dirname(database.path);
     const replacementRoot = path.dirname(replacement.database.path);
@@ -445,7 +445,7 @@ it.runIf(process.platform !== "win32")(
       for (const undo of restore) {
         undo();
       }
-      await closeAurotroneStateDatabaseByPathAsync(database.path);
+      await closeMaxStateDatabaseByPathAsync(database.path);
     }
     expect(await store.get(workspace.workspaceId)).toBeUndefined();
     expect(await replacement.store.get(successor.workspaceId)).toEqual(successor);

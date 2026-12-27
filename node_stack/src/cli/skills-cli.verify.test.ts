@@ -65,7 +65,7 @@ describe("skills verify CLI", () => {
   beforeEach(() => {
     mocks.stdout.length = 0;
     mocks.errors.length = 0;
-    mocks.workspaceDir = tempDirs.make("aurotrone-skill-verify-cli-");
+    mocks.workspaceDir = tempDirs.make("max-skill-verify-cli-");
     mocks.verify.mockReset();
     mocks.card.mockReset();
     vi.clearAllMocks();
@@ -79,7 +79,7 @@ describe("skills verify CLI", () => {
 
   function payload(): {
     ok?: boolean;
-    aurotrone?: { trust?: { state?: string; label?: string }; verifiedSourceUrl?: string };
+    max?: { trust?: { state?: string; label?: string }; verifiedSourceUrl?: string };
     artifact?: unknown;
   } {
     return JSON.parse(mocks.stdout.at(-1) ?? "{}");
@@ -124,7 +124,7 @@ describe("skills verify CLI", () => {
     mocks.verify.mockResolvedValueOnce(verification({ decision: "unscanned" }));
     await expect(runCommand(requestedReference)).rejects.toThrow("__exit__:1");
     expectVerification({ slug: "html", requestedReference });
-    expect(payload().aurotrone?.trust).toEqual({
+    expect(payload().max?.trust).toEqual({
       state: "not-scanned-by-aurohub",
       label: "Not scanned by AuroHub",
     });
@@ -158,7 +158,7 @@ describe("skills verify CLI", () => {
     await expect(runCommand("nonexistent-skill-xyz", "--card")).rejects.toThrow("__exit__:1");
     expect(mocks.stdout).toStrictEqual([]);
     expect(mocks.errors).toStrictEqual([
-      'Skill "nonexistent-skill-xyz" not found on AuroHub. Run `aurotrone skills search nonexistent-skill-xyz` to find the right skill reference.',
+      'Skill "nonexistent-skill-xyz" not found on AuroHub. Run `max skills search nonexistent-skill-xyz` to find the right skill reference.',
     ]);
     expect(mocks.errors.join("\n")).not.toMatch(/\/api\/v1\/|\(404\)|remote-controlled/u);
   });
@@ -170,7 +170,7 @@ describe("skills verify CLI", () => {
       verification({
         provenance: {
           source: "server-resolved-github-import",
-          repo: "aurotrone/skills",
+          repo: "max/skills",
           commit: "0123456789abcdef0123456789abcdef01234567",
           path: "agentreceipt",
         },
@@ -186,9 +186,9 @@ describe("skills verify CLI", () => {
     expectVerification({ slug: "agentreceipt", version: "1.2.3" });
     const result = payload();
     expect(result.ok).toBe(true);
-    expect(result.aurotrone).toMatchObject({
+    expect(result.max).toMatchObject({
       verifiedSourceUrl:
-        "https://github.com/aurotrone/skills/tree/0123456789abcdef0123456789abcdef01234567/agentreceipt",
+        "https://github.com/max/skills/tree/0123456789abcdef0123456789abcdef01234567/agentreceipt",
     });
     expect(result.artifact).toEqual({
       sourceFingerprint: "source-without-card",
@@ -240,7 +240,7 @@ describe("skills verify CLI", () => {
 
     await runCommand("agentreceipt");
 
-    expect(payload().aurotrone?.verifiedSourceUrl).toBeUndefined();
+    expect(payload().max?.verifiedSourceUrl).toBeUndefined();
     expectSuccess();
   });
 });

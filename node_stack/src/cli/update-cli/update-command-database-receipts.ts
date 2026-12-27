@@ -12,8 +12,8 @@ import {
 } from "../../infra/update-doctor-scan-receipts.js";
 import type { UpdateStepResult } from "../../infra/update-step-result.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 
 const historicalScans = new WeakMap<UpdateDatabaseBackup, UpdateDoctorHistoricalScans>();
 
@@ -26,7 +26,7 @@ export async function observeUpdateParentDatabaseWrites(
     assertCurrent?: () => void;
   },
 ): Promise<void> {
-  const pathname = resolveAurotroneStateSqlitePath(options.env);
+  const pathname = resolveMaxStateSqlitePath(options.env);
   const key = resolveUpdateSqlitePath(pathname);
   if (!Object.hasOwn(backup.sourceGenerations, key)) {
     return;
@@ -35,7 +35,7 @@ export async function observeUpdateParentDatabaseWrites(
   const refuse = (error: unknown) =>
     (backup.restoreRefusal ??= `update ledger database generation could not be observed: ${formatErrorMessage(error)}`);
   try {
-    await closeAurotroneStateDatabaseByPathAsync(pathname);
+    await closeMaxStateDatabaseByPathAsync(pathname);
   } catch (error) {
     refuse(error);
     throw error;

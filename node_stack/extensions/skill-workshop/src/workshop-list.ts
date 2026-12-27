@@ -1,7 +1,7 @@
 import path from "node:path";
-import type { SkillsWorkshopListResult } from "@aurotrone/gateway-protocol";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { canonicalizePath } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
+import type { SkillsWorkshopListResult } from "@max/gateway-protocol";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { canonicalizePath } from "max/plugin-sdk/skill-workshop-host-runtime";
 import { resolveSkillWorkshopConfig } from "./config.js";
 import { listWorkshopDrafts } from "./drafts.js";
 import { listWorkshopArchive, listWorkshopSkills } from "./library.js";
@@ -9,7 +9,7 @@ import { getWorkshopRuntime } from "./runtime.js";
 import { resolveWorkshopSkillsDir } from "./skills-root.js";
 
 export async function buildSkillsWorkshopListResult(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
 }): Promise<SkillsWorkshopListResult> {
   const { config, agentId } = params;

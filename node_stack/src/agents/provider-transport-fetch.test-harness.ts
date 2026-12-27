@@ -121,13 +121,13 @@ export function installProviderTransportFetchTestHooks() {
       .mockReturnValue({ allowPrivateNetwork: false });
     shouldUseEnvHttpProxyForUrlMock.mockClear().mockReturnValue(false);
     withTrustedEnvProxyGuardedFetchModeMock.mockClear();
-    delete process.env.AUROTRONE_DEBUG_PROXY_ENABLED;
-    delete process.env.AUROTRONE_DEBUG_PROXY_URL;
-    delete process.env.AUROTRONE_SDK_RETRY_MAX_WAIT_SECONDS;
+    delete process.env.MAX_DEBUG_PROXY_ENABLED;
+    delete process.env.MAX_DEBUG_PROXY_URL;
+    delete process.env.MAX_SDK_RETRY_MAX_WAIT_SECONDS;
   });
 
   afterEach(() => {
-    delete process.env.AUROTRONE_SDK_RETRY_MAX_WAIT_SECONDS;
+    delete process.env.MAX_SDK_RETRY_MAX_WAIT_SECONDS;
   });
 }
 

@@ -28,10 +28,10 @@ export function createTuiStartupRelease(tempDir: string, opts: TuiStartupFixture
   };
   return {
     env: {
-      AUROTRONE_TUI_PTY_STARTUP_RELEASE_PATH: opts.holdStartupHistory
+      MAX_TUI_PTY_STARTUP_RELEASE_PATH: opts.holdStartupHistory
         ? startupReleasePath
         : undefined,
-      AUROTRONE_TUI_PTY_SESSION_DESCRIPTION_RELEASE_PATH: opts.holdSessionDescription
+      MAX_TUI_PTY_SESSION_DESCRIPTION_RELEASE_PATH: opts.holdSessionDescription
         ? startupReleasePath
         : undefined,
     },
@@ -53,10 +53,10 @@ export function createTuiStartupRelease(tempDir: string, opts: TuiStartupFixture
 
 export const TUI_PTY_STARTUP_SESSION_FIXTURE = {
   returnedState: `
-        const returnStateKey = process.env.AUROTRONE_TUI_PTY_RETURN_STATE_KEY;
+        const returnStateKey = process.env.MAX_TUI_PTY_RETURN_STATE_KEY;
         if (returnStateKey) {
           const database = new DatabaseSync(
-            join(process.env.AUROTRONE_STATE_DIR!, "state", "aurotrone.sqlite"),
+            join(process.env.MAX_STATE_DIR!, "state", "max.sqlite"),
             { readOnly: true },
           );
           try {
@@ -73,13 +73,13 @@ export const TUI_PTY_STARTUP_SESSION_FIXTURE = {
   `,
   variables: (failInitialHistory: boolean) => `
       let failInitialHistory = ${JSON.stringify(failInitialHistory)};
-      const restoreDelayMs = Number(process.env.AUROTRONE_TUI_PTY_RESTORE_DELAY_MS ?? 0);
-      const restoreFailures = Number(process.env.AUROTRONE_TUI_PTY_RESTORE_FAILURES ?? 0);
+      const restoreDelayMs = Number(process.env.MAX_TUI_PTY_RESTORE_DELAY_MS ?? 0);
+      const restoreFailures = Number(process.env.MAX_TUI_PTY_RESTORE_FAILURES ?? 0);
       const reconnectHistoryDelayMs = Number(
-        process.env.AUROTRONE_TUI_PTY_RECONNECT_HISTORY_DELAY_MS ?? 0,
+        process.env.MAX_TUI_PTY_RECONNECT_HISTORY_DELAY_MS ?? 0,
       );
       let restoreAttempts = 0;
-      let reconnectDuringRestore = process.env.AUROTRONE_TUI_PTY_RECONNECT_DURING_RESTORE === "1";
+      let reconnectDuringRestore = process.env.MAX_TUI_PTY_RECONNECT_DURING_RESTORE === "1";
   `,
   sessionInventory: `
       const sessionDefaults = () => ({
@@ -89,8 +89,8 @@ export const TUI_PTY_STARTUP_SESSION_FIXTURE = {
         thinkingLevels,
       });
       const fixtureSessions = () => enablePickerFixture ? [
-        sessionEntry(process.env.AUROTRONE_TUI_PTY_MAIN_SESSION_KEY ?? "main"),
-        ...Array.from({ length: Number(process.env.AUROTRONE_TUI_PTY_DECOY_COUNT ?? 0) }, (_, index) => ({
+        sessionEntry(process.env.MAX_TUI_PTY_MAIN_SESSION_KEY ?? "main"),
+        ...Array.from({ length: Number(process.env.MAX_TUI_PTY_DECOY_COUNT ?? 0) }, (_, index) => ({
           ...sessionEntry(pickerSessionKey + "-decoy-" + index),
           label: pickerSessionKey + " label " + index,
         })),
@@ -113,7 +113,7 @@ export const TUI_PTY_STARTUP_SESSION_FIXTURE = {
             await new Promise((resolve) => setTimeout(resolve, reconnectHistoryDelayMs));
           }
   `,
-  historyBarrier: `const startupReleasePath = process.env.AUROTRONE_TUI_PTY_STARTUP_RELEASE_PATH;
+  historyBarrier: `const startupReleasePath = process.env.MAX_TUI_PTY_STARTUP_RELEASE_PATH;
           if (startupReleasePath) {
             record("startupHistoryPending", { sessionKey });
             while (!existsSync(startupReleasePath)) {
@@ -128,7 +128,7 @@ export const TUI_PTY_STARTUP_SESSION_FIXTURE = {
             this.onDisconnected?.("fixture reconnect during restore");
             queueMicrotask(() => this.onConnected?.());
           }
-          const descriptionReleasePath = process.env.AUROTRONE_TUI_PTY_SESSION_DESCRIPTION_RELEASE_PATH;
+          const descriptionReleasePath = process.env.MAX_TUI_PTY_SESSION_DESCRIPTION_RELEASE_PATH;
           if (descriptionReleasePath) {
             record("sessionDescriptionPending", { sessionKey: opts.sessionKey });
             while (!existsSync(descriptionReleasePath)) {

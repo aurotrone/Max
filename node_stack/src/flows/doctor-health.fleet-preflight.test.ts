@@ -3,18 +3,18 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import fs, { readFileSync as read } from "node:fs";
 import path from "node:path";
-import { expectDefined as required } from "@aurotrone/normalization-core";
-import * as processIdentity from "@aurotrone/proc-safe/identity";
+import { expectDefined as required } from "@max/normalization-core";
+import * as processIdentity from "@max/proc-safe/identity";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { migrationStepInput } from "../infra/state-migrations.step.test-support.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 const { mocks, createDoctorRuntime, stubDoctorEnv } =
   await import("./doctor-health.test-support.js");
 {
-  const agents = await import("../state/aurotrone-agent-db.js");
-  const state = await import("../state/aurotrone-state-db.js");
-  await agents.closeAurotroneAgentDatabasesAsync();
-  await state.closeAurotroneStateDatabaseAsync();
+  const agents = await import("../state/max-agent-db.js");
+  const state = await import("../state/max-state-db.js");
+  await agents.closeMaxAgentDatabasesAsync();
+  await state.closeMaxStateDatabaseAsync();
   vi.resetModules();
 }
 const { withUpdateCommandExecutor } = await import("../cli/update-cli/update-command-executor.js");
@@ -25,7 +25,7 @@ const { beginDoctorMaintenance } = await import("../commands/doctor-maintenance.
 const { hashConfigRaw } = await import("../config/io.read-helpers.js");
 const { resolveStateDir } = await import("../config/paths.js");
 const { resolveConfiguredAgentDatabaseTargets } = await import("../config/sessions/targets.js");
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 const { migrateLegacyMediaPersistence } =
   await import("../infra/state-migrations.media-persistence.js");
 const { createLegacyStateMigrationStepReceipt } =
@@ -38,26 +38,26 @@ const { inspectUpdateRunDriver, readUpdateRunDriver } =
   await import("../infra/update-run-driver.js");
 const { createUpdateRun, listUpdateRuns } = await import("../infra/update-run-ledger.js");
 const { listAgentDatabaseAdmissionRefusals } = await import("../state/agent-database-admission.js");
-const { closeAurotroneAgentDatabasesAsync, openAurotroneAgentDatabase } =
-  await import("../state/aurotrone-agent-db.js");
-const databasePreflight = await import("../state/aurotrone-database-preflight.js");
-const { getAurotroneDatabaseMaintenanceScope } =
-  await import("../state/aurotrone-state-db-async-lifecycle.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../state/aurotrone-state-db.js");
+const { closeMaxAgentDatabasesAsync, openMaxAgentDatabase } =
+  await import("../state/max-agent-db.js");
+const databasePreflight = await import("../state/max-database-preflight.js");
+const { getMaxDatabaseMaintenanceScope } =
+  await import("../state/max-state-db-async-lifecycle.js");
+const { closeMaxStateDatabaseAsync } = await import("../state/max-state-db.js");
 const { resolveInitialDoctorHealthContributions } =
   await import("./doctor-health-contributions-initial.js");
 const { runDoctorHealthFlow } = await import("./doctor-health.js");
 
-vi.mock("@aurotrone/proc-safe/identity", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/proc-safe/identity")>();
+vi.mock("@max/proc-safe/identity", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/proc-safe/identity")>();
   return { ...actual, readProcessAncestry: vi.fn(actual.readProcessAncestry) };
 });
 
-const { withAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
+const { withMaxTestState } = await import("../test-utils/max-test-state.js");
 const withDoctorState: typeof import("./doctor-health.test-support.js").withDoctorState = (
   run,
   env,
-) => withAurotroneTestState({ scenario: "minimal", env }, run);
+) => withMaxTestState({ scenario: "minimal", env }, run);
 
 const repairOptions = { repair: true, nonInteractive: true };
 
@@ -97,26 +97,26 @@ function readCapturedConfig(directory: string, sourcePath: string) {
 
 it("preserves original config bytes before Doctor relocates and repairs legacy state", async () => {
   await withDoctorState(async (state) => {
-    const legacyRoot = path.join(state.home, ".aurotrone");
-    const legacyConfig = path.join(legacyRoot, "aurotrone.json");
+    const legacyRoot = path.join(state.home, ".max");
+    const legacyConfig = path.join(legacyRoot, "max.json");
     const original = Buffer.from("// original operator formatting\n{ gateway: { port: 19101 } }\n");
     fs.writeFileSync(state.configPath, original);
     fs.renameSync(state.stateDir, legacyRoot);
     stubDoctorEnv({
-      AUROTRONE_TEST_FAST: "0",
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_STATE_DIR: undefined,
-      AUROTRONE_CONFIG_PATH: undefined,
-      AUROTRONE_UPDATE_IN_PROGRESS: undefined,
-      AUROTRONE_UPDATE_RUN_ID: undefined,
-      AUROTRONE_SERVICE_REPAIR_POLICY: "external",
+      MAX_TEST_FAST: "0",
+      MAX_HOME: undefined,
+      MAX_STATE_DIR: undefined,
+      MAX_CONFIG_PATH: undefined,
+      MAX_UPDATE_IN_PROGRESS: undefined,
+      MAX_UPDATE_RUN_ID: undefined,
+      MAX_SERVICE_REPAIR_POLICY: "external",
     });
     mocks.packageRoot.mockReturnValue(process.cwd());
     const runtime = createDoctorRuntime();
     let captured: ReturnType<typeof readCapturedConfig> | undefined;
     const loadConfig = configFlow.loadAndMaybeMigrateDoctorConfig;
     vi.spyOn(configFlow, "loadAndMaybeMigrateDoctorConfig").mockImplementation(async (params) => {
-      const scope = required(getAurotroneDatabaseMaintenanceScope(), "Lost maintenance scope");
+      const scope = required(getMaxDatabaseMaintenanceScope(), "Lost maintenance scope");
       expect(scope.ownsSchemaMaintenance).toBe(true);
       scope.assertOwnerCurrent();
       expect(fs.existsSync(legacyRoot)).toBe(false);
@@ -156,9 +156,9 @@ it("reuses the admitted original capture and refuses changed evidence before Doc
     fs.writeFileSync(state.configPath, original);
     const driver = required(readUpdateRunDriver(), "Missing actual process identity");
     const run = createUpdateRun({ trigger: "cli", origin: { driver } }, { env: state.env });
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
-    vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", run.runId);
-    vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", "external");
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
+    vi.stubEnv("MAX_UPDATE_RUN_ID", run.runId);
+    vi.stubEnv("MAX_SERVICE_REPAIR_POLICY", "external");
     const installRoot = state.path("installation");
     fs.mkdirSync(installRoot);
     mocks.packageRoot.mockReturnValue(installRoot);
@@ -177,7 +177,7 @@ it("reuses the admitted original capture and refuses changed evidence before Doc
       let baseline: Awaited<ReturnType<typeof captureUpdateRecoveryBaseline>>;
       try {
         baseline = await maintenance.run(() => {
-          const scope = required(getAurotroneDatabaseMaintenanceScope(), "Lost capture scope");
+          const scope = required(getMaxDatabaseMaintenanceScope(), "Lost capture scope");
           return captureUpdateRecoveryBaseline({
             runId: run.runId,
             installRoot,
@@ -209,8 +209,8 @@ it("reuses the admitted original capture and refuses changed evidence before Doc
           originalRecoveryCapture: { runId: run.runId, installRoot, ref },
         });
       const { readProcessAncestry: readAncestry } = await vi.importActual<
-        typeof import("@aurotrone/proc-safe/identity")
-      >("@aurotrone/proc-safe/identity");
+        typeof import("@max/proc-safe/identity")
+      >("@max/proc-safe/identity");
       vi.mocked(processIdentity.readProcessAncestry).mockImplementation((pid, options) => {
         const observed = readAncestry(pid, { ...options, throughPid: process.pid });
         if (!observed || options?.throughPid === process.pid) {
@@ -222,7 +222,7 @@ it("reuses the admitted original capture and refuses changed evidence before Doc
         [19112, undefined],
         [19113, run.runId],
       ] as const) {
-        vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", inheritedRunId);
+        vi.stubEnv("MAX_UPDATE_RUN_ID", inheritedRunId);
         const current = `{ "gateway": { "port": ${port} } }\n`;
         fs.writeFileSync(state.configPath, current);
         await doctor(current);
@@ -305,18 +305,18 @@ it("reuses the admitted original capture and refuses changed evidence before Doc
 
 it("shares one fleet preflight with Doctor admission and its health contribution", async () => {
   await withDoctorState(async (state) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { entries: { main: {}, second: {}, third: {}, fourth: {} } },
     };
     await state.writeConfig(cfg);
     mocks.config.mockReturnValue(cfg);
     for (const agentId of Object.keys(cfg.agents!.entries!)) {
-      openAurotroneAgentDatabase({ agentId, env: state.env });
+      openMaxAgentDatabase({ agentId, env: state.env });
     }
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     installAdmissionContribution();
-    const inspect = vi.spyOn(databasePreflight, "preflightAurotroneDatabaseSchemas");
+    const inspect = vi.spyOn(databasePreflight, "preflightMaxDatabaseSchemas");
     const runtime = createDoctorRuntime();
     await runDoctorHealthFlow(runtime, { nonInteractive: true });
 
@@ -336,7 +336,7 @@ it.each(["hardlink", "relocated-copy"] as const)(
       const cleanerDirectory = state.statePath("agents", "cleaner");
       const configuredAlias = state.statePath("agent-alias");
       const sessionAlias = state.statePath("session-alias");
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           entries: { main: {}, cleaner: { agentDir: path.join(configuredAlias, "agent") } },
         },
@@ -344,10 +344,10 @@ it.each(["hardlink", "relocated-copy"] as const)(
           store: path.join(sessionAlias, "agents", "{agentId}", "sessions", "sessions.json"),
         },
       };
-      const ownerPath = openAurotroneAgentDatabase({ agentId: "main", env: state.env }).path;
-      await closeAurotroneAgentDatabasesAsync();
-      await closeAurotroneStateDatabaseAsync();
-      const physicalCopyPath = path.join(cleanerDirectory, "agent", "aurotrone-agent.sqlite");
+      const ownerPath = openMaxAgentDatabase({ agentId: "main", env: state.env }).path;
+      await closeMaxAgentDatabasesAsync();
+      await closeMaxStateDatabaseAsync();
+      const physicalCopyPath = path.join(cleanerDirectory, "agent", "max-agent.sqlite");
       fs.mkdirSync(path.dirname(physicalCopyPath), { recursive: true });
       if (kind === "hardlink") {
         fs.linkSync(ownerPath, physicalCopyPath);
@@ -360,16 +360,16 @@ it.each(["hardlink", "relocated-copy"] as const)(
       await state.writeConfig(cfg);
       mocks.config.mockReturnValue(cfg);
       installAdmissionContribution();
-      const inspect = vi.spyOn(databasePreflight, "preflightAurotroneDatabaseSchemas");
+      const inspect = vi.spyOn(databasePreflight, "preflightMaxDatabaseSchemas");
       const loadConfig = configFlow.loadAndMaybeMigrateDoctorConfig;
       vi.spyOn(configFlow, "loadAndMaybeMigrateDoctorConfig").mockImplementation(async (params) => {
         const result = await loadConfig(params);
         if (kind === "relocated-copy") {
-          await closeAurotroneAgentDatabasesAsync();
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxAgentDatabasesAsync();
+          await closeMaxStateDatabaseAsync();
           fs.renameSync(originalRoot, relocatedRoot);
           fs.symlinkSync(relocatedRoot, originalRoot, "dir");
-          process.env.AUROTRONE_STATE_DIR = relocatedRoot;
+          process.env.MAX_STATE_DIR = relocatedRoot;
         }
         const repaired = await migrateLegacyMediaPersistence({
           env: process.env,
@@ -389,7 +389,7 @@ it.each(["hardlink", "relocated-copy"] as const)(
         };
       });
       const prepared = await prepareDoctorDatabasePreflight();
-      const refusedPath = path.join(configuredAlias, "agent", "aurotrone-agent.sqlite");
+      const refusedPath = path.join(configuredAlias, "agent", "max-agent.sqlite");
       expect(prepared.agentRefusals).toEqual([
         expect.objectContaining({
           agentId: "cleaner",
@@ -410,11 +410,11 @@ it.each(["hardlink", "relocated-copy"] as const)(
       );
       const currentCopyPath =
         kind === "relocated-copy"
-          ? path.join(relocatedRoot, "agents", "cleaner", "agent", "aurotrone-agent.sqlite")
+          ? path.join(relocatedRoot, "agents", "cleaner", "agent", "max-agent.sqlite")
           : physicalCopyPath;
       const backups = fs
         .readdirSync(path.dirname(currentCopyPath))
-        .filter((name) => name.startsWith("aurotrone-agent.sqlite.corrupt-"));
+        .filter((name) => name.startsWith("max-agent.sqlite.corrupt-"));
       if (kind === "hardlink") {
         expect(backups).toEqual([]);
         expect(fs.statSync(currentCopyPath).ino).toBe(fs.statSync(ownerPath).ino);

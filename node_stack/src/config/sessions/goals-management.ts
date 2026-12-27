@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
-import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
-import { executeAurotroneAgentWorkerPublication } from "../../state/aurotrone-agent-worker-store.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db-contract.js";
+import type { MaxAgentDatabaseExecution } from "../../state/max-agent-execution-contract.js";
+import { executeMaxAgentWorkerPublication } from "../../state/max-agent-worker-store.js";
 import type { SessionGoalManagementInput } from "./goals-operations.types.js";
 import type {
   SessionGoalManagementCandidate,
@@ -22,9 +22,9 @@ import {
 } from "./session-source-authority.js";
 
 export async function mutateSessionGoalInWorker(
-  database: AurotroneAgentDatabaseOptions & { path: string },
+  database: MaxAgentDatabaseOptions & { path: string },
   agentId: string,
-  execution: AurotroneAgentDatabaseExecution,
+  execution: MaxAgentDatabaseExecution,
   input: SessionGoalManagementInput,
   assertion: SessionSourceAssertion | undefined,
 ): Promise<SessionGoalManagementResult> {
@@ -65,7 +65,7 @@ export async function mutateSessionGoalInWorker(
     },
     run: (worker, commit) =>
       commit(() =>
-        executeAurotroneAgentWorkerPublication<
+        executeMaxAgentWorkerPublication<
           SessionGoalManagementOperations,
           "session.goal.mutate"
         >(worker, {

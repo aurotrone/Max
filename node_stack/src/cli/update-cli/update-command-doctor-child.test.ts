@@ -21,20 +21,20 @@ import {
   recordUpdateRunStepAsync,
 } from "../../infra/update-run-write.async.js";
 import { defaultRuntime } from "../../runtime.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { createUpdateProgress } from "./progress.js";
 import { runUpdateDoctorProcess } from "./update-command-doctor-child.js";
 import { withUpdateStateReleasedAcrossRestart } from "./update-command-state-handoff.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterAll);
-afterAll(() => closeAurotroneStateDatabaseAsync());
-afterEach(() => closeAurotroneStateDatabaseAsync());
+afterAll(() => closeMaxStateDatabaseAsync());
+afterEach(() => closeMaxStateDatabaseAsync());
 
 it.each([0, 23])("readmits the baseEnv database after Doctor exits with %s", async (exitCode) => {
   const root = dirs.make("doctor-schema-handoff-");
-  const env = { HOME: root, AUROTRONE_STATE_DIR: path.join(root, "doctor-state") };
+  const env = { HOME: root, MAX_STATE_DIR: path.join(root, "doctor-state") };
   const run = createUpdateRun({ trigger: "cli" }, { env });
   const result = await runUpdateDoctorProcess(
     { runId: run.runId, root },
@@ -43,9 +43,9 @@ it.each([0, 23])("readmits the baseEnv database after Doctor exits with %s", asy
       "-e",
       `const {DatabaseSync}=require('node:sqlite');
        const db=new DatabaseSync(process.argv[1]);
-       db.exec(${JSON.stringify(`BEGIN IMMEDIATE; PRAGMA user_version=${AUROTRONE_STATE_SCHEMA_VERSION + 1}; UPDATE schema_meta SET schema_version=${AUROTRONE_STATE_SCHEMA_VERSION + 1} WHERE meta_key='primary'; COMMIT;`)});
+       db.exec(${JSON.stringify(`BEGIN IMMEDIATE; PRAGMA user_version=${MAX_STATE_SCHEMA_VERSION + 1}; UPDATE schema_meta SET schema_version=${MAX_STATE_SCHEMA_VERSION + 1} WHERE meta_key='primary'; COMMIT;`)});
        db.close(); process.exitCode=${exitCode};`,
-      resolveAurotroneStateSqlitePath(env),
+      resolveMaxStateSqlitePath(env),
     ],
     {
       baseEnv: env,
@@ -59,9 +59,9 @@ it.each([0, 23])("readmits the baseEnv database after Doctor exits with %s", asy
 
 it("keeps live progress observation from refusing the Doctor's exclusive state custody", async () => {
   const root = dirs.make("doctor-progress-custody-");
-  const env = { HOME: root, AUROTRONE_STATE_DIR: path.join(root, "doctor-state") };
+  const env = { HOME: root, MAX_STATE_DIR: path.join(root, "doctor-state") };
   const run = createUpdateRun({ trigger: "cli" }, { env });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const log = vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});
   const presentation = createUpdateProgress(true, { runId: run.runId, env });
   try {
@@ -77,7 +77,7 @@ it("keeps live progress observation from refusing the Doctor's exclusive state c
          const db=new DatabaseSync(process.argv[1]);
          db.exec("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE; ROLLBACK;");
          db.close();`,
-        resolveAurotroneStateSqlitePath(env),
+        resolveMaxStateSqlitePath(env),
       ],
       {
         baseEnv: env,
@@ -102,7 +102,7 @@ const successorUrl = resolveRuntimeWorkerUrl(
 );
 
 async function startUpdate() {
-  const env = { AUROTRONE_STATE_DIR: dirs.make("update-state-handoff-") };
+  const env = { MAX_STATE_DIR: dirs.make("update-state-handoff-") };
   const options = { env };
   const { runId } = await createUpdateRunAsync({ trigger: "cli" }, options);
   await recordUpdateRunPhaseAsync(runId, "restarting", {}, options);
@@ -110,7 +110,7 @@ async function startUpdate() {
     runId,
     env,
     options,
-    live: path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite"),
+    live: path.join(env.MAX_STATE_DIR, "state", "max.sqlite"),
   };
 }
 

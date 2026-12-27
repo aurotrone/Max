@@ -59,7 +59,7 @@ function workflowContext(context: Context) {
   const outputs = (value: Record<string, string>) => ({ outputs: value });
   return {
     eventName: context.eventName ?? ("schedule" as const),
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     runAttempt: 1,
     preflightOutputs: { cache_write_allowed: String(context.authorized ?? true) },
     matrix: { phase: context.phase ?? "tests" },

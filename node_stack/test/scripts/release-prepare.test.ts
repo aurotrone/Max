@@ -101,11 +101,11 @@ describe("release preparation", () => {
     expect(Buffer.byteLength(result.stderr)).toBeGreaterThan(2 * 1024 * 1024);
   });
   it("binds the shadow plan to complete generated diffs beyond the former capture limit", async () => {
-    const rootDir = tempDirs.make("aurotrone-release-prepare-");
+    const rootDir = tempDirs.make("max-release-prepare-");
     const git = (args: string[]) => execFileSync("git", args, { cwd: rootDir });
     git(["init", "-q"]);
-    git(["config", "user.email", "release-test@aurotrone.invalid"]);
-    git(["config", "user.name", "Aurotrone Release Test"]);
+    git(["config", "user.email", "release-test@max.invalid"]);
+    git(["config", "user.name", "Max Release Test"]);
     writeFileSync(path.join(rootDir, "package.json"), '{"version":"2026.7.2"}\n');
     writeFileSync(path.join(rootDir, "generated.txt"), `${"a".repeat(33 * 1024 * 1024)}\n`);
     git(["add", "."]);

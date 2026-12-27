@@ -1,13 +1,13 @@
 import { EventEmitter, once } from "node:events";
-import { createAssistantMessageEventStream } from "@aurotrone/ai/event-stream";
-import { createEmptyTransportUsage } from "@aurotrone/ai/transports";
+import { createAssistantMessageEventStream } from "@max/ai/event-stream";
+import { createEmptyTransportUsage } from "@max/ai/transports";
 import type {
   AssistantMessage,
   AssistantMessageEvent,
   Context,
   Message,
   UserMessage,
-} from "@aurotrone/llm-core";
+} from "@max/llm-core";
 import { Type } from "typebox";
 import { makeProviderModel } from "../../ai/src/providers/provider-model.test-support.js";
 import { createAssistantOutput } from "../../ai/src/transports/assistant-output.js";

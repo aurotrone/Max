@@ -20,7 +20,7 @@ function fileWriter(root: string) {
 }
 
 function pluginAssetFixture(initialScripts: Record<string, unknown> = {}) {
-  const rootDir = tempDirs.make("aurotrone-plugin-assets-");
+  const rootDir = tempDirs.make("max-plugin-assets-");
   const pluginDir = path.join(rootDir, "extensions", "canvas");
   const write = fileWriter(pluginDir);
   const writePackage = (overrides: Record<string, unknown>) => {
@@ -31,12 +31,12 @@ function pluginAssetFixture(initialScripts: Record<string, unknown> = {}) {
       ...overrides,
     };
     write("package.json", {
-      name: "@aurotrone/canvas-plugin",
-      aurotrone: { assetScripts },
+      name: "@max/canvas-plugin",
+      max: { assetScripts },
     });
   };
   writePackage(initialScripts);
-  write("aurotrone.plugin.json", { id: "canvas" });
+  write("max.plugin.json", { id: "canvas" });
   return { rootDir, pluginDir, writePackage, write: fileWriter(rootDir) };
 }
 
@@ -46,7 +46,7 @@ const git = (cwd: string, ...args: string[]) =>
   execFileSync("git", args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
 
 it("creates a missing Discord SDK bundle without rewriting it when unchanged", async () => {
-  const rootDir = tempDirs.make("aurotrone-discord-sdk-");
+  const rootDir = tempDirs.make("max-discord-sdk-");
   const outputPath = path.join(rootDir, "embedded-app-sdk.mjs");
   const build = vi.fn(async () => ({ outputFiles: [{ text: "export const sdk = true;\n" }] }));
 
@@ -97,22 +97,22 @@ it("refreshes generated output metadata without recreating the watcher", async (
 
 it("keeps browser manifest producers early while deferring selected isolated hooks", async () => {
   const { rootDir, write } = pluginAssetFixture();
-  write("package.json", { name: "aurotrone", version: "1.0.0" });
+  write("package.json", { name: "max", version: "1.0.0" });
   for (const id of ["isolated", "manifest-writer", "unselected", "untracked"]) {
     const writePlugin = fileWriter(path.join(rootDir, "extensions", id));
     writePlugin("package.json", {
       name: `@fixture/${id}`,
-      aurotrone: {
+      max: {
         extensions: ["./index.ts"],
         build: { bundledDist: false },
         release: { publishToNpm: true },
         assetScripts: {
           build: "node build.mjs",
-          ...(id === "manifest-writer" ? { buildOutputs: ["dist/aurotrone.plugin.json"] } : {}),
+          ...(id === "manifest-writer" ? { buildOutputs: ["dist/max.plugin.json"] } : {}),
         },
       },
     });
-    writePlugin("aurotrone.plugin.json", { id: `${id}-alias` });
+    writePlugin("max.plugin.json", { id: `${id}-alias` });
     writePlugin("index.ts", "export {};\n");
   }
   git(rootDir, "init", "--quiet");
@@ -121,8 +121,8 @@ it("keeps browser manifest producers early while deferring selected isolated hoo
     "add",
     ...["canvas", "isolated", "manifest-writer", "unselected"].map((id) => `extensions/${id}`),
   );
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS", "canvas,isolated,manifest-writer");
-  vi.stubEnv("AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS", undefined);
+  vi.stubEnv("MAX_BUNDLED_PLUGIN_BUILD_IDS", "canvas,isolated,manifest-writer");
+  vi.stubEnv("MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS", undefined);
   try {
     const readIds = async (deferIsolated = false) =>
       (await readHooks(rootDir, { deferIsolated })).map(({ pluginDir }) =>
@@ -134,7 +134,7 @@ it("keeps browser manifest producers early while deferring selected isolated hoo
     expect(
       (await readHooks(rootDir, { plugins: ["isolated-alias"] })).map((hook) => hook.pluginId),
     ).toEqual(["isolated"]);
-    vi.stubEnv("AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS", "isolated,manifest-writer");
+    vi.stubEnv("MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS", "isolated,manifest-writer");
     expect(await readIds(true)).toEqual(allIds);
   } finally {
     vi.unstubAllEnvs();
@@ -144,7 +144,7 @@ it("keeps browser manifest producers early while deferring selected isolated hoo
 it("prepares release assets only for plugins present in the built distribution", async () => {
   const { rootDir } = pluginAssetFixture({ package: "node scripts/package-runtime.mjs" });
   await expect(readHooks(rootDir, { phase: "package" })).resolves.toEqual([]);
-  fileWriter(rootDir)("dist/extensions/canvas/package.json", { name: "@aurotrone/canvas" });
+  fileWriter(rootDir)("dist/extensions/canvas/package.json", { name: "@max/canvas" });
   const hooks = await readHooks(rootDir, { phase: "package" });
   expect(hooks).toMatchObject([{ phase: "package", command: "node scripts/package-runtime.mjs" }]);
 });
@@ -164,18 +164,18 @@ it("keeps package hook progress off the packager's machine-readable stdout", () 
         "-e",
         `const { runBundledPluginAssetHooks } = await import(${JSON.stringify(assetsUrl)});
 await runBundledPluginAssetHooks({ phase: "package", rootDir: ${JSON.stringify(rootDir)} });
-process.stdout.write("/out/aurotrone.tgz\\n");`,
+process.stdout.write("/out/max.tgz\\n");`,
       ],
       { encoding: "utf8" },
     );
 
   const skipped = runPackagePhase();
-  expect(skipped).toMatchObject({ status: 0, stdout: "/out/aurotrone.tgz\n" });
+  expect(skipped).toMatchObject({ status: 0, stdout: "/out/max.tgz\n" });
   expect(skipped.stderr).toContain("No bundled plugin asset package hooks; skipping.");
 
-  write("dist/extensions/canvas/package.json", { name: "@aurotrone/canvas" });
+  write("dist/extensions/canvas/package.json", { name: "@max/canvas" });
   const packaged = runPackagePhase();
-  expect(packaged).toMatchObject({ status: 0, stdout: "/out/aurotrone.tgz\n" });
+  expect(packaged).toMatchObject({ status: 0, stdout: "/out/max.tgz\n" });
   expect(packaged.stderr).toContain("[canvas] package: node scripts/package-runtime.mjs");
   expect(packaged.stderr).toContain("hook stdout");
   expect(packaged.stderr).toContain("hook stderr");

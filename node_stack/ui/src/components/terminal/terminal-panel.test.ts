@@ -20,7 +20,7 @@ import {
   type CreateGhosttyTerminalMock,
   type CreateOptions,
 } from "./terminal-panel.test-support.ts";
-import type { AurotroneTerminalPanel } from "./terminal-panel.ts";
+import type { MaxTerminalPanel } from "./terminal-panel.ts";
 import { terminalIntentQueue } from "./terminal-pending-actions.ts";
 
 const createGhosttyTerminalMock: CreateGhosttyTerminalMock = vi.fn();
@@ -77,9 +77,9 @@ function embeddedSessionClient(sessionId: string): TerminalGatewayClient {
   };
 }
 
-describe("AurotroneTerminalPanel", () => {
+describe("MaxTerminalPanel", () => {
   beforeAll(async () => {
-    await import("@aurotrone/libterminal/browser");
+    await import("@max/libterminal/browser");
   });
 
   beforeEach(async () => {
@@ -105,7 +105,7 @@ describe("AurotroneTerminalPanel", () => {
 
   it("restores persisted open state when a mounted tag upgrades lazily", async () => {
     localStorage.setItem(
-      "aurotrone.terminal.panel.v1",
+      "max.terminal.panel.v1",
       JSON.stringify({ open: true, dock: "bottom", height: 320, width: 520 }),
     );
     const tagName = `test-lazy-terminal-panel-${crypto.randomUUID()}`;
@@ -116,7 +116,7 @@ describe("AurotroneTerminalPanel", () => {
     document.body.append(element);
 
     defineTestTerminalPanelElement(createGhosttyTerminalMock, tagName);
-    const panel = element as unknown as AurotroneTerminalPanel;
+    const panel = element as unknown as MaxTerminalPanel;
     await panel.updateComplete;
     await waitForFast(() => expect(panel.terminalPanelOpen).toBe(true));
   });
@@ -160,7 +160,7 @@ describe("AurotroneTerminalPanel", () => {
       expect(request.mock.calls.filter(([method]) => method === "terminal.open")).toHaveLength(1);
       await waitForFast(() => expect(terminalIntentQueue.hasActions).toBe(false));
     } finally {
-      container.querySelector("aurotrone-terminal-panel")?.closeTerminalPanel();
+      container.querySelector("max-terminal-panel")?.closeTerminalPanel();
       mounted.unmount();
       container.remove();
     }
@@ -200,12 +200,12 @@ describe("AurotroneTerminalPanel", () => {
       expect(container.querySelector(".tp-composer input")).not.toBeNull();
       setThemeMode("light");
       flush();
-      await container.querySelector("aurotrone-terminal-panel")!.updateComplete;
+      await container.querySelector("max-terminal-panel")!.updateComplete;
       expect(container.querySelector(".tp-session-menu")).toBeNull();
       expect(container.querySelector(".tp-composer input")).not.toBeNull();
       await waitForFast(() => expect(terminalIntentQueue.hasActions).toBe(false));
     } finally {
-      container.querySelector("aurotrone-terminal-panel")?.closeTerminalPanel();
+      container.querySelector("max-terminal-panel")?.closeTerminalPanel();
       mounted.unmount();
       container.remove();
     }
@@ -228,7 +228,7 @@ describe("AurotroneTerminalPanel", () => {
       expect(container.querySelector(".tp-viewport--covered")).toBeNull();
       await waitForFast(() => expect(terminalIntentQueue.hasActions).toBe(false));
     } finally {
-      container.querySelector("aurotrone-terminal-panel")?.closeTerminalPanel();
+      container.querySelector("max-terminal-panel")?.closeTerminalPanel();
       mounted.unmount();
       container.remove();
     }
@@ -238,7 +238,7 @@ describe("AurotroneTerminalPanel", () => {
     "moves the persisted $dock dock into main content and back by destination",
     async ({ dock, label }) => {
       localStorage.setItem(
-        "aurotrone.terminal.panel.v1",
+        "max.terminal.panel.v1",
         JSON.stringify({ open: true, dock, height: 320, width: 520 }),
       );
       const panel = mount(TERMINAL_PANEL_ELEMENT_NAME, { available: true }, false);
@@ -249,7 +249,7 @@ describe("AurotroneTerminalPanel", () => {
 
       expect(panel.querySelector(".tp")?.classList.contains("tp--main")).toBe(true);
       expect(panel.querySelector(".tp-resizer")).toBeNull();
-      expect(JSON.parse(localStorage.getItem("aurotrone.terminal.panel.v1") ?? "{}")).toMatchObject({
+      expect(JSON.parse(localStorage.getItem("max.terminal.panel.v1") ?? "{}")).toMatchObject({
         open: true,
         dock: "main",
       });
@@ -293,7 +293,7 @@ describe("AurotroneTerminalPanel", () => {
       expect(calls("terminal.open")).toEqual([{ agentId: "ops", cols: 100, rows: 30 }]);
     });
     expect(createOptions?.terminalOptions?.fontSize).toBe(11);
-    expect(createOptions?.terminalOptions?.fontFamily).toContain("Aurotrone Nerd Symbols");
+    expect(createOptions?.terminalOptions?.fontFamily).toContain("Max Nerd Symbols");
     expect(getComputedStyle(createOptions!.parent).caretColor).toBe("rgba(0, 0, 0, 0)");
     await waitForFast(() => {
       expect(calls("terminal.resize")).toContainEqual({
@@ -585,7 +585,7 @@ describe("AurotroneTerminalPanel", () => {
     });
     expect(requests.some(({ method }) => method === "terminal.input")).toBe(false);
     await panel.updateComplete;
-    expect(panel.querySelector("aurotrone-panel-empty-state")).toBeNull();
+    expect(panel.querySelector("max-panel-empty-state")).toBeNull();
   });
 
   it("closes a session-scoped terminal cancelled after its open response", async () => {
@@ -643,7 +643,7 @@ describe("AurotroneTerminalPanel", () => {
     "reconciles a persisted session after a %s attach failure",
     async (failure) => {
       const sessionId = failure === "missing" ? "gone-1" : "live-1";
-      sessionStorage.setItem("aurotrone.terminal.sessions.v1", JSON.stringify([sessionId]));
+      sessionStorage.setItem("max.terminal.sessions.v1", JSON.stringify([sessionId]));
       const controller = createTerminalController();
       if (failure === "missing") {
         createGhosttyTerminalMock.mockResolvedValue(controller);
@@ -701,7 +701,7 @@ describe("AurotroneTerminalPanel", () => {
       );
       expect(requests.filter((entry) => entry.method === "terminal.attach")).toHaveLength(1);
       expect(controller.write).not.toHaveBeenCalled();
-      expect(sessionStorage.getItem("aurotrone.terminal.sessions.v1")).toBe(
+      expect(sessionStorage.getItem("max.terminal.sessions.v1")).toBe(
         JSON.stringify(failure === "missing" ? [] : [sessionId]),
       );
     },
@@ -730,7 +730,7 @@ describe("AurotroneTerminalPanel", () => {
     const panel = mount(TERMINAL_PANEL_ELEMENT_NAME, { client, available: true }, false);
     panel.toggle();
     await waitForFast(() =>
-      expect(sessionStorage.getItem("aurotrone.terminal.sessions.v1")).toBe(
+      expect(sessionStorage.getItem("max.terminal.sessions.v1")).toBe(
         JSON.stringify(["current-1"]),
       ),
     );
@@ -743,7 +743,7 @@ describe("AurotroneTerminalPanel", () => {
         "synthetic terminal list unavailable",
       ),
     );
-    expect(sessionStorage.getItem("aurotrone.terminal.sessions.v1")).toBe(
+    expect(sessionStorage.getItem("max.terminal.sessions.v1")).toBe(
       JSON.stringify(["current-1"]),
     );
     expect(panel.querySelector(".tp-session-menu")).toBeNull();
@@ -865,7 +865,7 @@ describe("AurotroneTerminalPanel", () => {
     const panel = mount(TERMINAL_PANEL_ELEMENT_NAME, { client, available: true }, false);
     panel.toggle();
     await waitForFast(() => {
-      expect(sessionStorage.getItem("aurotrone.terminal.sessions.v1")).toBe(
+      expect(sessionStorage.getItem("max.terminal.sessions.v1")).toBe(
         JSON.stringify(["current-1"]),
       );
     });
@@ -876,7 +876,7 @@ describe("AurotroneTerminalPanel", () => {
     await waitForFast(() =>
       expect(panel.textContent).toContain("Couldn’t connect to this terminal session. Try again."),
     );
-    expect(sessionStorage.getItem("aurotrone.terminal.sessions.v1")).toBe(
+    expect(sessionStorage.getItem("max.terminal.sessions.v1")).toBe(
       JSON.stringify(["current-1"]),
     );
   });
@@ -986,7 +986,7 @@ describe("AurotroneTerminalPanel", () => {
     panel.toggle();
 
     await waitForFast(() => {
-      expect(sessionStorage.getItem("aurotrone.terminal.sessions.v1")).toContain("old-session");
+      expect(sessionStorage.getItem("max.terminal.sessions.v1")).toContain("old-session");
     });
     panel.client = newClient;
     await panel.updateComplete;
@@ -1063,7 +1063,7 @@ describe("AurotroneTerminalPanel", () => {
     const panel = mount(TERMINAL_PANEL_ELEMENT_NAME, { client, available: true }, false);
     panel.toggle();
     await waitForFast(() => {
-      expect(sessionStorage.getItem("aurotrone.terminal.sessions.v1")).toContain("session-1");
+      expect(sessionStorage.getItem("max.terminal.sessions.v1")).toContain("session-1");
     });
 
     listener?.({

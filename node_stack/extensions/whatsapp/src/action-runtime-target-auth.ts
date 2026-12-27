@@ -1,10 +1,10 @@
-import { ToolAuthorizationError } from "aurotrone/plugin-sdk/channel-actions";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { ToolAuthorizationError } from "max/plugin-sdk/channel-actions";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { resolveWhatsAppAccount } from "./accounts.js";
 import { resolveWhatsAppOutboundTarget } from "./resolve-outbound-target.js";
 
 export function resolveAuthorizedWhatsAppOutboundTarget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   chatJid: string;
   accountId?: string;
   actionLabel: string;

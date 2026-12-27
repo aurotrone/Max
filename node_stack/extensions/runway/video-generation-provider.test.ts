@@ -3,20 +3,20 @@ import {
   createRuntimeEnv,
   requireRegisteredProvider,
   resolveProviderPluginChoice,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
   requireFirstPostJsonRecordRequest,
-} from "aurotrone/plugin-sdk/provider-http-test-mocks";
-import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
+} from "max/plugin-sdk/provider-http-test-mocks";
+import { omitNullRequestHeaders } from "max/plugin-sdk/provider-request-headers";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import type { VideoGenerationRequest } from "aurotrone/plugin-sdk/video-generation";
-import { generateVideo as generateVideoRuntime } from "aurotrone/plugin-sdk/video-generation-runtime";
+  type MaxConfig,
+} from "max/plugin-sdk/runtime-config-snapshot";
+import type { VideoGenerationRequest } from "max/plugin-sdk/video-generation";
+import { generateVideo as generateVideoRuntime } from "max/plugin-sdk/video-generation-runtime";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { testVideoGenerationDeadlines } from "../test-support/video-generation-deadline.test-support.js";
 import plugin from "./index.js";
@@ -74,7 +74,7 @@ function mockSuccessfulTask(
 }
 
 type ApiKey = string | { source: "file"; provider: string; id: string };
-function providerConfig(apiKey: ApiKey): AurotroneConfig {
+function providerConfig(apiKey: ApiKey): MaxConfig {
   return { models: { providers: { runway: { baseUrl: "", models: [], apiKey } } } };
 }
 
@@ -371,9 +371,9 @@ it.each([4, 6])("rejects %i seconds for legacy veo3 before egress", async (durat
 it("authenticates video generation with a resolved file SecretRef provider overlay", async () => {
   const sourceConfig = providerConfig({ source: "file", provider: "x", id: "/runway" });
   setRuntimeConfigSnapshot(providerConfig("runway-resolved-test-key"), sourceConfig);
-  const providerAuth = await import("aurotrone/plugin-sdk/provider-auth-runtime");
+  const providerAuth = await import("max/plugin-sdk/provider-auth-runtime");
   const realAuth = await vi.importActual<typeof providerAuth>(
-    "aurotrone/plugin-sdk/provider-auth-runtime",
+    "max/plugin-sdk/provider-auth-runtime",
   );
   await vi
     .mocked(providerAuth.resolveApiKeyForProvider)
@@ -402,7 +402,7 @@ it("keeps the resolved proxy and private-network route while polling", async () 
 
   await generateVideo();
 
-  const { fetchWithSsrFGuard } = await import("aurotrone/plugin-sdk/ssrf-runtime");
+  const { fetchWithSsrFGuard } = await import("max/plugin-sdk/ssrf-runtime");
   expect(fetchWithSsrFGuard).toHaveBeenCalledWith(
     expect.objectContaining({
       url: "https://api.dev.runwayml.com/v1/tasks/task-1",

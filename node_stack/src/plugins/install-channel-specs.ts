@@ -3,7 +3,7 @@ import {
   isExactSemverVersion,
   isPrereleaseSemverVersion,
   parseRegistryNpmSpec,
-  resolveAurotroneReleaseCohortVersion,
+  resolveMaxReleaseCohortVersion,
   type NpmSpecResolution,
   type ParsedRegistryNpmSpec,
 } from "../infra/npm-registry-spec.js";
@@ -117,7 +117,7 @@ export function resolveStableOfficialPluginSpec(params: {
   const parsed = parseRegistryNpmSpec(params.spec);
   return params.updateChannel === "stable" &&
     parsed?.name === params.officialPackageName &&
-    parsed?.name.startsWith("@aurotrone/") &&
+    parsed?.name.startsWith("@max/") &&
     parsed?.selectorKind === "tag" &&
     /^(latest|alpha|beta|next|rc|canary|nightly|dev)$/i.test(parsed.selector ?? "")
     ? `${parsed.name}@latest`
@@ -154,7 +154,7 @@ function resolveCoreBoundNpmSpec(
         );
       }
       const installVersion = params.versionBoundToCore
-        ? resolveAurotroneReleaseCohortVersion(coreVersion)
+        ? resolveMaxReleaseCohortVersion(coreVersion)
         : coreVersion;
       return `${target.name}@${installVersion}`;
     }
@@ -175,7 +175,7 @@ export async function resolveNpmInstallSpecsForUpdateChannel(
     return {
       installSpec: result.ok ? installSpec : params.spec,
       recordSpec: params.spec,
-      minimumStableVersion: resolveAurotroneReleaseCohortVersion(params.coreVersion!),
+      minimumStableVersion: resolveMaxReleaseCohortVersion(params.coreVersion!),
       ...(result.ok ? { npmResolution: result.metadata } : {}),
     };
   }
@@ -265,13 +265,13 @@ async function resolveNewestCompatibleBetaChannelVersion(params: {
       findNewestCompatibleNpmResolution,
       resolvePrereleaseChannel,
     },
-    { validateAurotronePackageInstallCompatibility },
+    { validateMaxPackageInstallCompatibility },
   ] = await Promise.all([import("./install-npm-metadata.js"), import("./package-compat.js")]);
   const validate = (resolution: NpmSpecResolution) =>
-    validateAurotronePackageInstallCompatibility({
+    validateMaxPackageInstallCompatibility({
       currentHostVersion: hostVersion,
       pluginId: params.packageName,
-      packageMetadata: resolution.packageAurotrone,
+      packageMetadata: resolution.packageMax,
     });
   const selectedError = validate(params.selected);
   if (!selectedError || !canResolveAroundCompatibilityError(selectedError)) {
@@ -326,7 +326,7 @@ export async function resolveAuroHubInstallSpecsForUpdateChannel(params: {
       installSpec,
       recordSpec: params.spec,
       ...(params.followStableChannel
-        ? { minimumStableVersion: resolveAurotroneReleaseCohortVersion(params.coreVersion!) }
+        ? { minimumStableVersion: resolveMaxReleaseCohortVersion(params.coreVersion!) }
         : {}),
       ...(npmSpec &&
       params.updateChannel === "stable" &&

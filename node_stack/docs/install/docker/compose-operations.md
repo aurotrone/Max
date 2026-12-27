@@ -17,7 +17,7 @@ Existing copies downloaded with `curl` are not automatically uninstalled. Remove
 the `source ~/.aurodock/aurodock-helpers.sh` line from your shell startup file
 (`~/.zshrc` or `~/.bashrc`), then start a new shell. If you sourced a checkout copy
 from `scripts/aurodock/` or the older `scripts/shell-helpers/` path, remove that
-source line instead. Keep your Aurotrone state, credentials, workspace, project
+source line instead. Keep your Max state, credentials, workspace, project
 `.env`, and volumes.
 
 Run commands from the directory containing your `docker-compose.yml`. **Keep the
@@ -38,31 +38,31 @@ needed. See [Manual flow](/install/docker#manual-flow) for setup and extra mount
 
 | Task             | Command                                                            |
 | ---------------- | ------------------------------------------------------------------ |
-| Start            | `docker compose up -d aurotrone-gateway`                            |
+| Start            | `docker compose up -d max-gateway`                            |
 | Stop the stack   | `docker compose down`                                              |
-| Restart          | `docker compose restart aurotrone-gateway`                          |
+| Restart          | `docker compose restart max-gateway`                          |
 | Container status | `docker compose ps`                                                |
-| Follow logs      | `docker compose logs -f aurotrone-gateway`                          |
-| Gateway shell    | `docker compose exec aurotrone-gateway bash`                        |
-| CLI              | `docker compose run --rm aurotrone-cli <command>`                   |
-| Dashboard URL    | `docker compose run --rm aurotrone-cli dashboard --no-open`         |
-| List devices     | `docker compose run --rm aurotrone-cli devices list`                |
-| Approve a device | `docker compose run --rm aurotrone-cli devices approve <requestId>` |
-| Inspect config   | `docker compose run --rm aurotrone-cli config get <path>`           |
+| Follow logs      | `docker compose logs -f max-gateway`                          |
+| Gateway shell    | `docker compose exec max-gateway bash`                        |
+| CLI              | `docker compose run --rm max-cli <command>`                   |
+| Dashboard URL    | `docker compose run --rm max-cli dashboard --no-open`         |
+| List devices     | `docker compose run --rm max-cli devices list`                |
+| Approve a device | `docker compose run --rm max-cli devices approve <requestId>` |
+| Inspect config   | `docker compose run --rm max-cli config get <path>`           |
 
 Start the gateway before using the shell or CLI commands. For a custom host port,
 adjust the printed dashboard URL as described in [Containerized Gateway](/install/docker#containerized-gateway).
 Use [Health checks](/install/docker#health-checks) to verify the gateway and
-[Update Aurotrone](/install/docker-vm-runtime#update-aurotrone) for image updates.
+[Update Max](/install/docker-vm-runtime#update-max) for image updates.
 
-The `aurotrone-cli` service shares the Gateway's PID namespace
-(`pid: "service:aurotrone-gateway"`) as well as its network, so ownership checks
+The `max-cli` service shares the Gateway's PID namespace
+(`pid: "service:max-gateway"`) as well as its network, so ownership checks
 can see the Gateway's processes and config or channel changes reach the running
 Gateway. Keep both settings if you define your own CLI service; sharing the
 network alone does not share the PID namespace. Stopping or recreating the
-Gateway container also ends any running `aurotrone-cli` container.
+Gateway container also ends any running `max-cli` container.
 You can also run the TUI inside the Gateway container with
-`docker compose exec aurotrone-gateway aurotrone tui`. A different PID namespace
+`docker compose exec max-gateway max tui`. A different PID namespace
 cannot inspect the original Gateway's processes. `tui --local` starts an embedded
 agent and is not a PID-namespace workaround for shared state.
 
@@ -73,26 +73,26 @@ restart of the same container with its default hostname can take over
 immediately. See [Container restarts and replacements](/gateway/gateway-lock#container-restarts-and-replacements).
 
 Token setup belongs to the [Docker setup flow](/install/docker#containerized-gateway).
-If you need the Control UI token, read `AUROTRONE_GATEWAY_TOKEN` privately from the
+If you need the Control UI token, read `MAX_GATEWAY_TOKEN` privately from the
 project `.env`. [`config get <path>`](/cli/config) redacts sensitive values; it
 does not reveal the full token.
 
 <AccordionGroup>
   <Accordion title="Enable agent sandbox for Docker gateway">
     ```bash
-    export AUROTRONE_SANDBOX=1
+    export MAX_SANDBOX=1
     ./scripts/docker/setup.sh
     ```
 
     Custom socket path (e.g. rootless Docker):
 
     ```bash
-    export AUROTRONE_SANDBOX=1
-    export AUROTRONE_DOCKER_SOCKET=/run/user/1000/docker.sock
+    export MAX_SANDBOX=1
+    export MAX_DOCKER_SOCKET=/run/user/1000/docker.sock
     ./scripts/docker/setup.sh
     ```
 
-    The script mounts `docker.sock` only after sandbox prerequisites pass. If sandbox setup can't complete, it resets `agents.defaults.sandbox.mode` to `off`. Codex code mode is disabled for turns where the Aurotrone sandbox is active (see [Sandboxing § Docker backend](/gateway/sandboxing#docker-backend)); never mount the host Docker socket into agent sandbox containers.
+    The script mounts `docker.sock` only after sandbox prerequisites pass. If sandbox setup can't complete, it resets `agents.defaults.sandbox.mode` to `off`. Codex code mode is disabled for turns where the Max sandbox is active (see [Sandboxing § Docker backend](/gateway/sandboxing#docker-backend)); never mount the host Docker socket into agent sandbox containers.
 
   </Accordion>
 
@@ -100,37 +100,37 @@ does not reveal the full token.
     Disable Compose pseudo-TTY allocation with `-T`:
 
     ```bash
-    docker compose run -T --rm aurotrone-cli gateway probe
-    docker compose run -T --rm aurotrone-cli devices list --json
+    docker compose run -T --rm max-cli gateway probe
+    docker compose run -T --rm max-cli devices list --json
     ```
 
   </Accordion>
 
   <Accordion title="Shared-network security note">
-    `aurotrone-cli` uses `network_mode: "service:aurotrone-gateway"` and `pid: "service:aurotrone-gateway"` so CLI commands can reach the gateway over `127.0.0.1` and verify that it owns the shared state. Treat this as a shared trust boundary: the CLI container can also see and signal Gateway processes. The compose config drops `NET_RAW`/`NET_ADMIN` and enables `no-new-privileges` on both `aurotrone-gateway` and `aurotrone-cli`.
+    `max-cli` uses `network_mode: "service:max-gateway"` and `pid: "service:max-gateway"` so CLI commands can reach the gateway over `127.0.0.1` and verify that it owns the shared state. Treat this as a shared trust boundary: the CLI container can also see and signal Gateway processes. The compose config drops `NET_RAW`/`NET_ADMIN` and enables `no-new-privileges` on both `max-gateway` and `max-cli`.
   </Accordion>
 
-  <Accordion title="Docker Desktop DNS failures in aurotrone-cli">
-    Some Docker Desktop setups fail DNS lookups from the shared-network `aurotrone-cli` sidecar after `NET_RAW` is dropped, showing up as `EAI_AGAIN` during npm-backed commands like `aurotrone plugins install`. Keep the default hardened compose file for normal operation. The override below restores default capabilities for the `aurotrone-cli` container only — use it for the one-off command that needs registry access, not as your default invocation:
+  <Accordion title="Docker Desktop DNS failures in max-cli">
+    Some Docker Desktop setups fail DNS lookups from the shared-network `max-cli` sidecar after `NET_RAW` is dropped, showing up as `EAI_AGAIN` during npm-backed commands like `max plugins install`. Keep the default hardened compose file for normal operation. The override below restores default capabilities for the `max-cli` container only — use it for the one-off command that needs registry access, not as your default invocation:
 
     ```bash
     printf '%s\n' \
       'services:' \
-      '  aurotrone-cli:' \
+      '  max-cli:' \
       '    cap_drop: !reset []' \
       > docker-compose.cli-no-dropped-caps.local.yml
 
-    docker compose -f docker-compose.yml -f docker-compose.cli-no-dropped-caps.local.yml run --rm aurotrone-cli plugins install <package>
+    docker compose -f docker-compose.yml -f docker-compose.cli-no-dropped-caps.local.yml run --rm max-cli plugins install <package>
     ```
 
-    If you already created a long-running `aurotrone-cli` container, recreate it with the same override — `docker compose exec`/`docker exec` can't change Linux capabilities on an already-created container.
+    If you already created a long-running `max-cli` container, recreate it with the same override — `docker compose exec`/`docker exec` can't change Linux capabilities on an already-created container.
 
   </Accordion>
 
   <Accordion title="Permissions and EACCES">
-    The image runs as `node` (UID 1000). For a first-run permission error, [prepare the host directories](/install/docker#prepare-the-host-directories), including the auth-profile secrets directory. If an existing installation still fails, check the owner and permissions of the specific Aurotrone file or directory named in the error. Do not recursively change ownership of a mounted project.
+    The image runs as `node` (UID 1000). For a first-run permission error, [prepare the host directories](/install/docker#prepare-the-host-directories), including the auth-profile secrets directory. If an existing installation still fails, check the owner and permissions of the specific Max file or directory named in the error. Do not recursively change ownership of a mounted project.
 
-    The same mismatch can show up as `blocked plugin candidate: suspicious ownership (... uid=1000, expected uid=0 or root)` followed by `plugin present but blocked` — the process uid and the mounted plugin directory owner disagree. Prefer running as the default uid 1000 and fixing the bind mount ownership. Only chown `/path/to/aurotrone-config/npm` to `root:root` if you intentionally run Aurotrone as root long term.
+    The same mismatch can show up as `blocked plugin candidate: suspicious ownership (... uid=1000, expected uid=0 or root)` followed by `plugin present but blocked` — the process uid and the mounted plugin directory owner disagree. Prefer running as the default uid 1000 and fixing the bind mount ownership. Only chown `/path/to/max-config/npm` to `root:root` if you intentionally run Max as root long term.
 
   </Accordion>
 
@@ -152,7 +152,7 @@ does not reveal the full token.
 
     The same Dockerfile preserves the production runtime contract: digest-pinned
     Node and Bun bases, non-root uid 1000, `tini`, the built-in health check, and
-    the `/usr/local/bin/aurotrone` symlink. Dependabot refreshes the reviewed base
+    the `/usr/local/bin/max` symlink. Dependabot refreshes the reviewed base
     digests; do not replace them with floating `FROM node:24-trixie` tags.
 
   </Accordion>
@@ -160,11 +160,11 @@ does not reveal the full token.
   <Accordion title="Power-user container options">
     The default image is security-first and runs as non-root `node`. For a more full-featured container:
 
-    1. **Persist `/home/node`**: `export AUROTRONE_HOME_VOLUME="aurotrone_home"`
-    2. **Bake system deps**: `export AUROTRONE_IMAGE_APT_PACKAGES="git curl jq"`
-    3. **Bake Python deps**: `export AUROTRONE_IMAGE_PIP_PACKAGES="requests==2.32.5 humanize==4.14.0"`
-    4. **Bake Playwright Chromium**: `export AUROTRONE_INSTALL_BROWSER=1`, or use the official `-browser` image tag
-    5. **Persist browser downloads and caches**: use `AUROTRONE_HOME_VOLUME` or `AUROTRONE_EXTRA_MOUNTS`. Aurotrone auto-detects the image's Playwright-managed Chromium on Linux.
+    1. **Persist `/home/node`**: `export MAX_HOME_VOLUME="max_home"`
+    2. **Bake system deps**: `export MAX_IMAGE_APT_PACKAGES="git curl jq"`
+    3. **Bake Python deps**: `export MAX_IMAGE_PIP_PACKAGES="requests==2.32.5 humanize==4.14.0"`
+    4. **Bake Playwright Chromium**: `export MAX_INSTALL_BROWSER=1`, or use the official `-browser` image tag
+    5. **Persist browser downloads and caches**: use `MAX_HOME_VOLUME` or `MAX_EXTRA_MOUNTS`. Max auto-detects the image's Playwright-managed Chromium on Linux.
 
   </Accordion>
 
@@ -182,9 +182,9 @@ does not reveal the full token.
 CLI cost depends on the command: some commands load plugins and open database
 connections, while lightweight commands such as `config file` do less work.
 Running CLI jobs inside the Gateway container
-(`docker compose exec aurotrone-gateway aurotrone <command>`) or through the one-shot
-`aurotrone-cli` service (`docker compose run --rm aurotrone-cli <command>`) still
-competes for the same host resources and shared Aurotrone state. The supplied
+(`docker compose exec max-gateway max <command>`) or through the one-shot
+`max-cli` service (`docker compose run --rm max-cli <command>`) still
+competes for the same host resources and shared Max state. The supplied
 Compose file reserves no CPU or memory for those jobs. Avoid overlapping
 scheduled CLI polls on a busy host; use the Gateway's
 [HTTP probes](/install/docker#health-checks) for routine health checks.
@@ -202,7 +202,7 @@ budget, add this service setting to your existing Compose configuration:
 
 ```yaml
 services:
-  aurotrone-gateway:
+  max-gateway:
     stop_grace_period: 340s
 ```
 
@@ -222,11 +222,11 @@ PostgreSQL-backed agent data. See
 
 Runtime images contain production Node.js dependencies only. Release builds pin the base image by digest and apply current Debian security updates with `apt-get dist-upgrade`; the `-browser` variant installs the Chromium version pinned by its Playwright release.
 
-Scanner totals can include Debian findings that the distribution marks `wont-fix`. To rebuild locally against current base and package metadata, run `docker build --pull -t aurotrone:local .`.
+Scanner totals can include Debian findings that the distribution marks `wont-fix`. To rebuild locally against current base and package metadata, run `docker build --pull -t max:local .`.
 
 ## Weekly image refreshes
 
-The `latest*`, `main*`, and `extended-stable*` moving tags are rebuilt weekly from the same tagged release source so they pick up current OS security updates between Aurotrone releases. Stable and extended-stable refreshes remain separate, and beta images are not rebuilt on this schedule.
+The `latest*`, `main*`, and `extended-stable*` moving tags are rebuilt weekly from the same tagged release source so they pick up current OS security updates between Max releases. Stable and extended-stable refreshes remain separate, and beta images are not rebuilt on this schedule.
 
 Each refresh also publishes a dated tag such as `2026.8.1-r20260820` (plus `-slim` and `-browser` variants). Plain version tags and dated `-rYYYYMMDD` tags are immutable; pin either form when you do not want a deployment to follow a moving tag.
 

@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import type { ProgressCard, ProgressCardChangedEvent } from "@aurotrone/gateway-protocol";
+import type { ProgressCard, ProgressCardChangedEvent } from "@max/gateway-protocol";
 import { createComponent, createMemo } from "solid-js";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -120,7 +120,7 @@ describe("chat pane assistant identity snapshots", () => {
       await waitForSolid(() =>
         expect(container.querySelector(".chat-thread-inner")).not.toBeNull(),
       );
-      expect(container.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
+      expect(container.querySelector("max-panel-loading-skeleton")).toBeNull();
 
       state.currentSessionId = "cached-session";
       state.chatMessages = [{ role: "assistant", content: "Cached mission briefing." }];
@@ -476,7 +476,7 @@ describe("global chat pane feature ownership", () => {
       const draw = async () => {
         await pane.updateComplete;
         renderChatPropsInto(container, pane.chatProps!, pane.context);
-        if (container.querySelector("aurotrone-chat-question-card")) {
+        if (container.querySelector("max-chat-question-card")) {
           await questionPanelIn(container);
         }
       };

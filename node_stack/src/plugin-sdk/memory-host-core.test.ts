@@ -9,7 +9,7 @@ import {
   resetPluginStateStoreForTests,
 } from "../plugin-state/plugin-state-store.js";
 import { clearMemoryPluginState } from "../plugins/memory-state.test-fixtures.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
 import { listMemoryHostPublicArtifacts } from "./memory-host-core.js";
 import { appendMemoryHostEvent } from "./memory-host-events.js";
 
@@ -40,7 +40,7 @@ describe("memory-host-core helpers", () => {
     fixtureRoot = await createFixtureRoot("memory-host-core-");
     workspaceDir = path.join(fixtureRoot, "workspace");
     cfg = workspaceConfig(workspaceDir);
-    vi.stubEnv("AUROTRONE_STATE_DIR", fixtureRoot);
+    vi.stubEnv("MAX_STATE_DIR", fixtureRoot);
     await fs.mkdir(workspaceDir);
   });
   const listArtifacts = () => listMemoryHostPublicArtifacts({ cfg });
@@ -59,7 +59,7 @@ describe("memory-host-core helpers", () => {
     await createPluginStateKeyedStore("memory-core", {
       namespace: "memory-host.events",
       maxEntries: 10_000,
-      env: { ...process.env, AUROTRONE_STATE_DIR: fixtureRoot },
+      env: { ...process.env, MAX_STATE_DIR: fixtureRoot },
     }).clear();
   }
   function onExportOpen(exportPath: string, at: number, effect: () => Promise<void>) {
@@ -87,7 +87,7 @@ describe("memory-host-core helpers", () => {
   }
   afterEach(async () => {
     clearMemoryPluginState();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
@@ -108,7 +108,7 @@ describe("memory-host-core helpers", () => {
 
   it("lists readable workspaces without requiring workspace-root writes", async () => {
     try {
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(fixtureRoot, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(fixtureRoot, "state"));
       await fs.writeFile(path.join(workspaceDir, "MEMORY.md"), "# Read-only memory\n", "utf8");
       await appendMemoryHostEvent(workspaceDir, recallEvent("read-only"));
       await fs.chmod(workspaceDir, 0o500);
@@ -130,7 +130,7 @@ describe("memory-host-core helpers", () => {
     async () => {
       let eventExportPath: string | undefined;
       try {
-        vi.stubEnv("AUROTRONE_STATE_DIR", path.join(fixtureRoot, "state"));
+        vi.stubEnv("MAX_STATE_DIR", path.join(fixtureRoot, "state"));
         await appendMemoryHostEvent(workspaceDir, recallEvent("unreadable export"));
         eventExportPath = await requireExportPath();
         await fs.chmod(eventExportPath, 0o000);
@@ -149,12 +149,12 @@ describe("memory-host-core helpers", () => {
     async () => {
       const externalMemoryDir = path.join(fixtureRoot, "external-memory");
       const stateDir = path.join(fixtureRoot, "state");
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       await fs.mkdir(stateDir);
       const externalExport = await resolveExpectedExportPath(stateDir, externalMemoryDir);
       const externalOwner = path.join(
         path.dirname(externalExport),
-        ".aurotrone-memory-host-events-owner.json",
+        ".max-memory-host-events-owner.json",
       );
       await fs.mkdir(path.dirname(externalExport), { recursive: true });
       await fs.writeFile(externalExport, '{"type":"external"}\n', "utf8");
@@ -185,20 +185,20 @@ describe("memory-host-core helpers", () => {
 
   it("does not let an orphaned owner marker authorize a later workspace file", async () => {
     const stateDir = path.join(fixtureRoot, "state");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     await appendMemoryHostEvent(workspaceDir, recallEvent("expected export"));
     const stateHash = await directoryHash(stateDir);
     const workspaceHash = await directoryHash(workspaceDir);
     const exportDir = path.join(workspaceDir, "memory", "events", stateHash);
     const exportPath = path.join(exportDir, "memory-host-events.jsonl");
-    const ownerPath = path.join(exportDir, ".aurotrone-memory-host-events-owner.json");
+    const ownerPath = path.join(exportDir, ".max-memory-host-events-owner.json");
     const expectedContent = `${JSON.stringify(recallEvent("expected export"))}\n`;
     await fs.mkdir(exportDir, { recursive: true });
     await fs.writeFile(
       ownerPath,
       `${JSON.stringify({
         schemaVersion: 3,
-        kind: "aurotrone-memory-host-events-export",
+        kind: "max-memory-host-events-export",
         stateHash,
         workspaceHash,
         pendingContentSha256: createHash("sha256").update(expectedContent).digest("hex"),
@@ -220,7 +220,7 @@ describe("memory-host-core helpers", () => {
     await appendMemoryHostEvent(workspaceDir, event);
     const exportPath = await resolveExpectedExportPath();
     onExportOpen(exportPath, 4, async () => {
-      await fs.rename(exportPath, `${exportPath}.aurotrone-created`);
+      await fs.rename(exportPath, `${exportPath}.max-created`);
       const replacement = await originalOpen(exportPath, "wx", 0o600);
       try {
         await replacement.writeFile(expectedContent, "utf8");
@@ -241,7 +241,7 @@ describe("memory-host-core helpers", () => {
   });
 
   it("omits the event export when a workspace path component is a file", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(fixtureRoot, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(fixtureRoot, "state"));
     await fs.writeFile(path.join(workspaceDir, "MEMORY.md"), "# Still visible\n", "utf8");
     await fs.writeFile(path.join(workspaceDir, "memory"), "user file\n", "utf8");
     await appendMemoryHostEvent(workspaceDir, recallEvent("blocked export"));
@@ -340,7 +340,7 @@ describe("memory-host-core helpers", () => {
     const exportStat = await fs.stat(eventExportPath, { bigint: true });
     const exportOwner = JSON.parse(
       await fs.readFile(
-        path.join(path.dirname(eventExportPath), ".aurotrone-memory-host-events-owner.json"),
+        path.join(path.dirname(eventExportPath), ".max-memory-host-events-owner.json"),
         "utf8",
       ),
     ) as { fileDev?: string; fileIno?: string };
@@ -418,7 +418,7 @@ describe("memory-host-core helpers", () => {
     const replacement = '{"owner":"workspace"}\n';
     const expectedExportPath = await prepareExport(clearEvents);
     onExportOpen(expectedExportPath, 2, async () => {
-      await fs.rename(expectedExportPath, `${expectedExportPath}.aurotrone-owned`);
+      await fs.rename(expectedExportPath, `${expectedExportPath}.max-owned`);
       await fs.writeFile(expectedExportPath, replacement, "utf8");
     });
 
@@ -492,7 +492,7 @@ describe("memory-host-core helpers", () => {
   it("keeps public event exports isolated across state directories", async () => {
     const exports: string[] = [];
     for (const profile of ["profile-a", "profile-b"]) {
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(fixtureRoot, profile));
+      vi.stubEnv("MAX_STATE_DIR", path.join(fixtureRoot, profile));
       await appendMemoryHostEvent(workspaceDir, recallEvent(profile));
       const artifact = (await listArtifacts()).find((candidate) => candidate.kind === "event-log");
       if (!artifact) {

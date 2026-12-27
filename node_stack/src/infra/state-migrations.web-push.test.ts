@@ -3,14 +3,14 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import {
@@ -38,8 +38,8 @@ describe("legacy Web Push Doctor migration", () => {
   let envSnapshot: ReturnType<typeof captureEnv> | undefined;
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     afterEach(async () => {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       envSnapshot?.restore();
       envSnapshot = undefined;
       cleanup();
@@ -47,9 +47,9 @@ describe("legacy Web Push Doctor migration", () => {
   });
 
   beforeEach(() => {
-    stateDir = tempDirs.make("aurotrone-web-push-migration-");
-    envSnapshot ??= captureEnv(["AUROTRONE_STATE_DIR", "AUROTRONE_VAPID_SUBJECT"]);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    stateDir = tempDirs.make("max-web-push-migration-");
+    envSnapshot ??= captureEnv(["MAX_STATE_DIR", "MAX_VAPID_SUBJECT"]);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
   });
 
   function subscription(overrides: Partial<WebPushSubscription> = {}): WebPushSubscription {
@@ -67,7 +67,7 @@ describe("legacy Web Push Doctor migration", () => {
     return {
       publicKey: "legacy-public-key",
       privateKey: "legacy-private-key",
-      subject: "https://aurotrone.ai",
+      subject: "https://max.ai",
       ...overrides,
     };
   }
@@ -112,7 +112,7 @@ describe("legacy Web Push Doctor migration", () => {
   }
 
   function seedSubscription(endpointHash: string, value: WebPushSubscription): void {
-    const database = openAurotroneStateDatabase();
+    const database = openMaxStateDatabase();
     executeSqliteQuerySync(
       database.db,
       getNodeSqliteKysely<WebPushDatabase>(database.db)
@@ -193,9 +193,9 @@ describe("legacy Web Push Doctor migration", () => {
 
   it("requires exclusive state ownership before reading or committing legacy state", async () => {
     const { subscriptionsPath } = await writeSubscriptions();
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     const blocked = await withGatewayLockHeld(env, 18_789, () => migrate({ env }));
-    expect(blocked.warnings[0]).toContain("Aurotrone state database is busy");
+    expect(blocked.warnings[0]).toContain("Max state database is busy");
     expect(fs.existsSync(subscriptionsPath)).toBe(true);
     expect(await listWebPushSubscriptions(stateDir)).toEqual([]);
     await expectMigration(undefined, { env });
@@ -204,13 +204,13 @@ describe("legacy Web Push Doctor migration", () => {
   });
 
   it("routes explicit Doctor repair through the Web Push SQLite importer", async () => {
-    const cfg: AurotroneConfig = {};
+    const cfg: MaxConfig = {};
     const env = {
       ...process.env,
       HOME: stateDir,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-      AUROTRONE_AGENT_DIR: undefined,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+      MAX_AGENT_DIR: undefined,
       PI_CODING_AGENT_DIR: undefined,
     };
     const expectedSubscription = subscription();
@@ -245,14 +245,14 @@ describe("legacy Web Push Doctor migration", () => {
       "mailto:l@example.com",
     ],
   ])("normalizes a %s", async (_label, legacySubject, injectedSubject, expectedSubject) => {
-    setTestEnvValue("AUROTRONE_VAPID_SUBJECT", "mailto:ambient@example.com");
+    setTestEnvValue("MAX_VAPID_SUBJECT", "mailto:ambient@example.com");
     const legacyKeys = vapidKeys({ subject: legacySubject ?? "" });
     if (legacySubject === undefined) {
       delete (legacyKeys as Partial<VapidKeyPair>).subject;
     }
     await writeLegacyState({ vapid: legacyKeys });
     await expectMigration(undefined, {
-      env: { ...process.env, AUROTRONE_VAPID_SUBJECT: injectedSubject },
+      env: { ...process.env, MAX_VAPID_SUBJECT: injectedSubject },
     });
     expect((await readPersistedVapidKeyPair(stateDir))?.subject).toBe(expectedSubject);
   });
@@ -280,7 +280,7 @@ describe("legacy Web Push Doctor migration", () => {
           : vapidKeys();
     const paths = await writeLegacyState({ subscriptions, vapid });
     await expectMigration(warning, {
-      env: { ...process.env, AUROTRONE_VAPID_SUBJECT: "mailto:fallback@example.com" },
+      env: { ...process.env, MAX_VAPID_SUBJECT: "mailto:fallback@example.com" },
     });
     await expectStored();
     expectFiles(true, paths.subscriptionsPath, paths.vapidKeysPath);
@@ -375,7 +375,7 @@ describe("legacy Web Push Doctor migration", () => {
     if (ancestor && process.platform === "win32") {
       return;
     }
-    const outside = tempDirs.make("aurotrone-web-push-outside-");
+    const outside = tempDirs.make("max-web-push-outside-");
     const { subscriptionsPath } = await writeSubscriptions([subscription()], undefined, outside);
     const link = path.join(stateDir, "push", ...(ancestor ? [] : ["web-push-subscriptions.json"]));
     await fsp.mkdir(path.dirname(link), { recursive: true });

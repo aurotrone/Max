@@ -18,10 +18,10 @@ const suite = createControlUiE2eSuite({
   name: "Control UI settings layout mocked Gateway E2E",
   startServerBeforeBrowser: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
-const proofEnabled = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const proofEnabled = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 async function captureSettingsLayout(page: Page, filename: string) {
   if (!proofEnabled) {
@@ -55,7 +55,7 @@ const mobileGeometryCases = [
 
 suite.define(() => {
   it("loads provider-settings copy after New Session and Chat without startup errors", async () => {
-    const recordVisuals = process.env.AUROTRONE_UI_E2E_RECORD === "1";
+    const recordVisuals = process.env.MAX_UI_E2E_RECORD === "1";
     await suite.withPage(
       createControlUiE2eContextOptions(),
       async ({ context, page: firstPage }) => {
@@ -268,7 +268,7 @@ suite.define(() => {
         .poll(() => page.locator(".shell").getAttribute("class"))
         .toContain("shell--nav-drawer-open");
       const settingsSidebar = page.locator(".settings-sidebar");
-      await settingsSidebar.getByRole("link", { name: "Ask Aurotrone" }).click();
+      await settingsSidebar.getByRole("link", { name: "Ask Max" }).click();
       await waitForControlUiRoute(page, { pathname: "/custodian", routeId: "custodian" });
       const custodianInsets = await page.evaluate(() => {
         const content = document.querySelector<HTMLElement>("main.content");
@@ -354,7 +354,7 @@ suite.define(() => {
     const context = await suite.browser.newContext(createDarkDesktopControlUiContextOptions());
     const page = await context.newPage();
     const config = {
-      messages: { queueLimit: 5, responsePrefix: "[Aurotrone]" },
+      messages: { queueLimit: 5, responsePrefix: "[Max]" },
       tts: { auto: "off" },
     };
     const schema = {
@@ -384,7 +384,7 @@ suite.define(() => {
     await installMockGateway(page, {
       methodResponses: {
         "config.get": {
-          path: "~/.aurotrone/aurotrone.json",
+          path: "~/.max/Max.json",
           exists: true,
           raw: `${JSON.stringify(config, null, 2)}\n`,
           hash: "communications-config-hash",
@@ -398,11 +398,11 @@ suite.define(() => {
           uiHints: {
             messages: {
               label: "Messages",
-              docsUrl: "https://docs.aurotrone.ai/concepts/messages",
+              docsUrl: "https://docs.max.ai/concepts/messages",
             },
             "messages.queueLimit": { advanced: false },
             "messages.responsePrefix": { advanced: true },
-            tts: { label: "Voice", docsUrl: "https://docs.aurotrone.ai/tts" },
+            tts: { label: "Voice", docsUrl: "https://docs.max.ai/tts" },
           },
           version: "communications-layout",
           generatedAt: new Date(0).toISOString(),

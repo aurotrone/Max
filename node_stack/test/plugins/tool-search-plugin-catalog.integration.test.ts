@@ -13,7 +13,7 @@ import type { AnyAgentTool } from "../../src/agents/tools/common.js";
 import { createTestPluginApi } from "../../src/plugin-sdk/plugin-test-api.js";
 import { getPluginToolMeta, setPluginToolMeta } from "../../src/plugins/tool-metadata.js";
 import { acquireStandalonePluginToolRegistry } from "../../src/plugins/tools.js";
-import type { AurotronePluginApi } from "../../src/plugins/types.js";
+import type { MaxPluginApi } from "../../src/plugins/types.js";
 import { loadBundledPluginFacade } from "../../src/test-utils/bundled-plugin-public-surface.js";
 
 it.each(["feishu", "file-transfer"])(
@@ -40,12 +40,12 @@ it.each(["feishu", "file-transfer"])(
     });
     if (pluginId === "feishu") {
       const surface = await loadBundledPluginFacade<{
-        registerFeishuBitableTools(api: AurotronePluginApi): void;
+        registerFeishuBitableTools(api: MaxPluginApi): void;
       }>({ pluginId, artifactBasename: "api.js" });
       surface.registerFeishuBitableTools(api);
     } else {
       const surface = await loadBundledPluginFacade<{
-        default: { register(api: AurotronePluginApi): void };
+        default: { register(api: MaxPluginApi): void };
       }>({ pluginId, artifactBasename: "index.js" });
       surface.default.register(api);
     }
@@ -99,7 +99,7 @@ it("exposes memory search on the first hosted turn and respects the turn's tool 
     context: { config, agentId: "main" },
     env: {
       ...process.env,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions", import.meta.url)),
+      MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions", import.meta.url)),
     },
   });
   onTestFinished(plugins.release);

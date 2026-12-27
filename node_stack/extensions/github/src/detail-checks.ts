@@ -1,4 +1,4 @@
-import type { ControlUiLinkReaderDocument } from "aurotrone/plugin-sdk/control-ui-link-reader";
+import type { ControlUiLinkReaderDocument } from "max/plugin-sdk/control-ui-link-reader";
 import { ControlUiGitHubError, isRecord, requiredString } from "./github-api.js";
 
 type Checks = NonNullable<ControlUiLinkReaderDocument["checks"]>;

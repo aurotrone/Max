@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 const { callGateway, open } = vi.hoisted(() => ({ callGateway: vi.fn(), open: vi.fn() }));
 const manifest = vi.hoisted(() => ({
@@ -34,7 +34,7 @@ it.each([true, false])("resolves Doctor credentials (available=%s)", async (avai
     provider: { health: async () => ({ status: "ready" }), close: async () => {} },
   });
   const credential = { source: "exec", provider: "fixture", id: "token" } as const;
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     memory: { search: { provider: "none" } },
     plugins: {
       slots: { memory: "knowledge" },

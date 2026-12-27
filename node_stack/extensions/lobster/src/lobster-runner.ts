@@ -4,9 +4,9 @@ import { Readable, Writable } from "node:stream";
 import {
   extractErrorCode,
   toErrorObject as toLintErrorObject,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/error-runtime";
+import { isPathInside } from "max/plugin-sdk/file-access-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import type { LobsterSchemaCompiler } from "./lobster-schema-compiler.js";
 
 type LobsterInputRequest = {
@@ -183,9 +183,9 @@ async function detectWorkflowFile(candidate: string, cwd: string) {
 }
 
 async function loadEmbeddedToolRuntimeFromPackage(): Promise<EmbeddedToolRuntime> {
-  const { getRuntimeExecutionProfile } = await import("aurotrone/plugin-sdk/runtime-profile");
+  const { getRuntimeExecutionProfile } = await import("max/plugin-sdk/runtime-profile");
   const profile = getRuntimeExecutionProfile();
-  const coreSpecifier = ["@aurotrone", "lobster", "core"].join("/");
+  const coreSpecifier = ["@max", "lobster", "core"].join("/");
   const runtime = (await import(coreSpecifier)) as EmbeddedToolPackage;
   if (profile !== "embedded-aot") {
     return runtime;

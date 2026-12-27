@@ -2,12 +2,12 @@ import type { ClientOptions, RequestContext } from "@microsoft/teams.common";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/ssrf-runtime";
 import { prepareMSTeamsConnectorRequest } from "../send-handoff.js";
 
-const PRIVATE_QA_BUILD_ENV = "AUROTRONE_BUILD_PRIVATE_QA";
-const PRIVATE_QA_NONCE_HEADER = "x-aurotrone-msteams-qa-nonce";
-const PRIVATE_QA_RUNTIME_SYMBOL = Symbol.for("aurotrone.msteams.privateQaRuntime");
+const PRIVATE_QA_BUILD_ENV = "MAX_BUILD_PRIVATE_QA";
+const PRIVATE_QA_NONCE_HEADER = "x-max-msteams-qa-nonce";
+const PRIVATE_QA_RUNTIME_SYMBOL = Symbol.for("max.msteams.privateQaRuntime");
 
 type PrivateQaEnv = Partial<Record<typeof PRIVATE_QA_BUILD_ENV, string>>;
 
@@ -91,7 +91,7 @@ export function resolveMSTeamsPrivateQaRuntime(
     return undefined;
   }
   if (env[PRIVATE_QA_BUILD_ENV] !== "1") {
-    throw new Error("Microsoft Teams private QA runtime requires AUROTRONE_BUILD_PRIVATE_QA=1");
+    throw new Error("Microsoft Teams private QA runtime requires MAX_BUILD_PRIVATE_QA=1");
   }
   const connectorUrl = bootstrap.connectorUrl?.trim();
   const nonce = bootstrap.nonce?.trim();

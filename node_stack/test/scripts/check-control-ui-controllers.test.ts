@@ -61,7 +61,7 @@ function git(cwd: string, args: string[]) {
 }
 
 function createFixture(source = "export {};\n", dirs = tempDirs) {
-  const root = dirs.make("aurotrone-controller-guard-");
+  const root = dirs.make("max-controller-guard-");
   write(root, "ui/src/view.ts", source);
   for (const pattern of [
     "createEffect",
@@ -89,7 +89,7 @@ function fixture(source = "export {};\n") {
     return createFixture(source);
   }
   template ??= createFixture(undefined, templates);
-  const root = tempDirs.make("aurotrone-controller-guard-");
+  const root = tempDirs.make("max-controller-guard-");
   fs.cpSync(template, root, { recursive: true, mode: fs.constants.COPYFILE_FICLONE });
   return root;
 }

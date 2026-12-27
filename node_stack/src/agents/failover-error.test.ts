@@ -424,7 +424,7 @@ describe("failover diagnostic isolation", () => {
     "normalizes local-profile HTTP status from a %s error without changing its owner",
     (shape) => {
       const message =
-        'Codex app-server auth profile "openai:default" was not found. Select an existing OpenAI profile or sign in again with Aurotrone, then retry.';
+        'Codex app-server auth profile "openai:default" was not found. Select an existing OpenAI profile or sign in again with Max, then retry.';
       const cause = new Error("profile store lookup missed");
       const context = {
         provider: "openai",
@@ -470,7 +470,7 @@ describe("failover diagnostic isolation", () => {
     expect(describeFailoverError(original).status).toBe(401);
     expect(normalized).toMatchObject({ reason: "auth", status: 401, cause: original });
     expect(buildFailoverRemediationHint(normalized)).toBe(
-      "Re-authenticate with: aurotrone models auth login --provider 'openai' --force",
+      "Re-authenticate with: max models auth login --provider 'openai' --force",
     );
   });
 
@@ -572,16 +572,16 @@ describe("buildFailoverRemediationHint", () => {
       provider: "google-gemini-cli",
     });
     expect(buildFailoverRemediationHint(err)).toBe(
-      "Authenticate in Gemini CLI directly, or configure a supported Google API key with: aurotrone configure",
+      "Authenticate in Gemini CLI directly, or configure a supported Google API key with: max configure",
     );
   });
 
   it("quotes provider ids that contain shell metacharacters", () => {
     expect(buildProviderReauthCommand("custom;touch /tmp/pwned")).toBe(
-      "aurotrone models auth login --provider 'custom;touch /tmp/pwned' --force",
+      "max models auth login --provider 'custom;touch /tmp/pwned' --force",
     );
     expect(buildProviderReauthCommand("custom'provider")).toBe(
-      "aurotrone models auth login --provider 'custom'\\''provider' --force",
+      "max models auth login --provider 'custom'\\''provider' --force",
     );
   });
 
@@ -661,7 +661,7 @@ describe("isNonProviderRuntimeCoordinationError", () => {
     ).toBe(true);
     expectReason(
       new Error(
-        "Aurotrone recorded a native Codex tool.call without a matching tool.result before the turn completed.",
+        "Max recorded a native Codex tool.call without a matching tool.result before the turn completed.",
       ),
       null,
     );

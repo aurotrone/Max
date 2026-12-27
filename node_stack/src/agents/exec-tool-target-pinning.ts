@@ -1,5 +1,5 @@
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { requireValidExecTarget } from "../infra/exec-approvals-core.js";
 import { markToolExecutionNotStarted } from "./tool-effect-receipt.js";
 import type { AnyAgentTool } from "./tools/common.js";
@@ -17,7 +17,7 @@ type CronScheduledToolProjection = Readonly<{
 }>;
 
 const scheduledToolProjections = new WeakMap<object, CronScheduledToolProjection>();
-const pinnedTargetArguments = Symbol("aurotrone.pinnedExecTargetArguments");
+const pinnedTargetArguments = Symbol("max.pinnedExecTargetArguments");
 
 const EXEC_POLICY_PARAMETER_NAMES = new Set(["host", "security", "ask"]);
 const NODE_EXEC_PARAMETER_NAMES = new Set(["command", "workdir", "env", "timeoutSeconds", "node"]);

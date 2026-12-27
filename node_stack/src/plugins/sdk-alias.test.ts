@@ -5,7 +5,7 @@ import {
   bundledDistPluginFile,
   bundledPluginFile,
   bundledPluginRoot,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { withEnv, withEnvAsync } from "../test-utils/env.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
@@ -33,7 +33,7 @@ async function getCreateJiti() {
 }
 
 const fixtureTempDirs: string[] = [];
-const fixtureRoot = makeTrackedTempDir("aurotrone-sdk-alias-root", fixtureTempDirs);
+const fixtureRoot = makeTrackedTempDir("max-sdk-alias-root", fixtureTempDirs);
 let tempDirIndex = 0;
 
 function writeFile(file: string, content: string) {
@@ -46,16 +46,16 @@ function makeTempDir() {
   return dir;
 }
 
-function createTrustedAurotronePackageFixture(version: string) {
+function createTrustedMaxPackageFixture(version: string) {
   const root = makeTempDir();
-  writeFile(path.join(root, "aurotrone.mjs"), "export {};\n");
+  writeFile(path.join(root, "max.mjs"), "export {};\n");
   writeFile(
     path.join(root, "package.json"),
     JSON.stringify(
       {
-        name: "aurotrone",
+        name: "max",
         version,
-        bin: { aurotrone: "aurotrone.mjs" },
+        bin: { max: "max.mjs" },
         exports: { "./plugin-sdk/core": { default: "./dist/plugin-sdk/core.js" } },
       },
       null,
@@ -95,8 +95,8 @@ function createCoreSdkFixture() {
 
 function sdkSubpaths(aliases: Record<string, string | undefined>) {
   return Object.keys(aliases)
-    .filter((key) => key.startsWith("aurotrone/plugin-sdk/"))
-    .map((key) => key.slice("aurotrone/plugin-sdk/".length))
+    .filter((key) => key.startsWith("max/plugin-sdk/"))
+    .map((key) => key.slice("max/plugin-sdk/".length))
     .toSorted();
 }
 
@@ -115,7 +115,7 @@ function aliasesForInstalledPlugin(
   return withCwd(plugin.packageRoot, () =>
     buildPluginLoaderAliasMap(
       plugin.pluginEntry,
-      path.join(hostRoot, "aurotrone.mjs"),
+      path.join(hostRoot, "max.mjs"),
       undefined,
       "dist",
     ),
@@ -160,7 +160,7 @@ function writeWorkspacePackageExports(
     path.join(root, "packages", packageDir, "package.json"),
     JSON.stringify(
       {
-        name: `@aurotrone/${packageDir}`,
+        name: `@max/${packageDir}`,
         exports: Object.fromEntries(
           subpaths.map((subpath) => {
             const exportKey = subpath ? `./${subpath}` : ".";
@@ -187,7 +187,7 @@ function writeWorkspaceAliasFixtures(root: string, fixtures: readonly WorkspaceA
     const slash = specifier.indexOf("/");
     const packageDir = slash < 0 ? specifier : specifier.slice(0, slash);
     const entryStem = sourceStem ?? (slash < 0 ? "index" : specifier.slice(slash + 1));
-    const alias = `@aurotrone/${specifier}`;
+    const alias = `@max/${specifier}`;
     const files = writeWorkspacePackageEntry({
       root,
       packageDir,
@@ -211,7 +211,7 @@ function createPluginRuntimeAliasFixture(params?: { srcBody?: string; distBody?:
   mkdirSafeDir(path.dirname(distFile));
   writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "aurotrone", type: "module" }, null, 2),
+    JSON.stringify({ name: "max", type: "module" }, null, 2),
   );
   writeFile(srcFile, params?.srcBody ?? "export const createPluginRuntime = () => ({});\n");
   writeFile(distFile, params?.distBody ?? "export const createPluginRuntime = () => ({});\n");
@@ -258,7 +258,7 @@ function createBundledPluginPackagePublicSurfaceAliasFixture() {
   mkdirSafeDir(distExtensionRoot);
   writeFile(
     path.join(extensionRoot, "package.json"),
-    JSON.stringify({ name: "@aurotrone/slack", type: "module" }, null, 2),
+    JSON.stringify({ name: "@max/slack", type: "module" }, null, 2),
   );
   const sourceApiPath = path.join(extensionRoot, "api.ts");
   const sourceRuntimeApiPath = path.join(extensionRoot, "runtime-api.ts");
@@ -308,13 +308,13 @@ function writeInstalledPluginEntry(params: {
 function createUserInstalledPluginSdkAliasFixture() {
   const { fixture, sourcePluginEntryPath, sourceChannelRuntimePath } =
     createPluginSdkAliasTargetFixture();
-  const externalPluginRoot = path.join(makeTempDir(), ".aurotrone/extensions/demo");
+  const externalPluginRoot = path.join(makeTempDir(), ".max/extensions/demo");
   const externalPluginEntry = path.join(externalPluginRoot, "index.ts");
   mkdirSafeDir(externalPluginRoot);
   writeFile(
     externalPluginEntry,
     [
-      'import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";',
+      'import { definePluginEntry } from "max/plugin-sdk/plugin-entry";',
       'export default definePluginEntry({ id: "demo", register() {} });',
       "",
     ].join("\n"),
@@ -355,18 +355,18 @@ function expectPluginSdkAliasTargets(
   if (params.channelRuntimePath) {
     expectAliasTarget(
       aliases,
-      "aurotrone/plugin-sdk/channel-runtime-context",
+      "max/plugin-sdk/channel-runtime-context",
       params.channelRuntimePath,
     );
     expectAliasTarget(
       aliases,
-      "@aurotrone/plugin-sdk/channel-runtime-context",
+      "@max/plugin-sdk/channel-runtime-context",
       params.channelRuntimePath,
     );
   }
   if (params.pluginEntryPath) {
-    expectAliasTarget(aliases, "aurotrone/plugin-sdk/plugin-entry", params.pluginEntryPath);
-    expectAliasTarget(aliases, "@aurotrone/plugin-sdk/plugin-entry", params.pluginEntryPath);
+    expectAliasTarget(aliases, "max/plugin-sdk/plugin-entry", params.pluginEntryPath);
+    expectAliasTarget(aliases, "@max/plugin-sdk/plugin-entry", params.pluginEntryPath);
   }
 }
 
@@ -386,8 +386,8 @@ function listPluginSdkExportedSubpaths(params: {
       params.devSourceRoot,
     ),
   )
-    .filter((key) => key.startsWith("aurotrone/plugin-sdk/"))
-    .map((key) => key.slice("aurotrone/plugin-sdk/".length))
+    .filter((key) => key.startsWith("max/plugin-sdk/"))
+    .map((key) => key.slice("max/plugin-sdk/".length))
     .toSorted();
 }
 
@@ -438,27 +438,27 @@ describe("plugin sdk alias helpers", () => {
     writeFile(sourcePrivateQaRuntimePath, "export const qaRuntime = true;\n");
     const sourcePluginEntry = writeDemoEntry(fs.realpathSync(fixture.root));
 
-    const subpaths = withEnv({ AUROTRONE_ENABLE_PRIVATE_QA_CLI: undefined }, () =>
+    const subpaths = withEnv({ MAX_ENABLE_PRIVATE_QA_CLI: undefined }, () =>
       listPluginSdkExportedSubpaths({ modulePath: sourcePluginEntry }),
     );
     const aliases = withEnv(
-      { AUROTRONE_ENABLE_PRIVATE_QA_CLI: undefined, NODE_ENV: undefined },
+      { MAX_ENABLE_PRIVATE_QA_CLI: undefined, NODE_ENV: undefined },
       () => buildPluginLoaderAliasMap(sourcePluginEntry),
     );
 
     expect(subpaths).toEqual(["core", "qa-runner-runtime"]);
-    expectAliasTarget(aliases, "aurotrone/plugin-sdk/qa-runner-runtime", sourceQaRunnerPath);
-    expect(aliases["aurotrone/plugin-sdk/qa-runtime"]).toBeUndefined();
+    expectAliasTarget(aliases, "max/plugin-sdk/qa-runner-runtime", sourceQaRunnerPath);
+    expect(aliases["max/plugin-sdk/qa-runtime"]).toBeUndefined();
 
     const { pluginEntry: externalEntry } = writeInstalledPluginEntry({
       installRoot: makeTempDir(),
       packageName: "@example/external",
     });
     const externalAliases = withEnv(
-      { AUROTRONE_ENABLE_PRIVATE_QA_CLI: undefined, NODE_ENV: undefined },
-      () => buildPluginLoaderAliasMap(externalEntry, path.join(fixture.root, "aurotrone.mjs")),
+      { MAX_ENABLE_PRIVATE_QA_CLI: undefined, NODE_ENV: undefined },
+      () => buildPluginLoaderAliasMap(externalEntry, path.join(fixture.root, "max.mjs")),
     );
-    expect(externalAliases["aurotrone/plugin-sdk/qa-runner-runtime"]).toBeUndefined();
+    expect(externalAliases["max/plugin-sdk/qa-runner-runtime"]).toBeUndefined();
   });
 
   it("does not reuse a non-private cached subpath list after private qa gets enabled", () => {
@@ -484,7 +484,7 @@ describe("plugin sdk alias helpers", () => {
       }),
     ).toEqual(["core"]);
 
-    const privateSubpaths = withEnv({ AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1" }, () =>
+    const privateSubpaths = withEnv({ MAX_ENABLE_PRIVATE_QA_CLI: "1" }, () =>
       listPluginSdkExportedSubpaths({
         modulePath: path.join(fixture.root, "src/plugins/loader.ts"),
       }),
@@ -500,7 +500,7 @@ describe("plugin sdk alias helpers", () => {
 
   it.each([
     {
-      name: "does not derive plugin-sdk subpaths from cwd fallback when package root is not an Aurotrone root",
+      name: "does not derive plugin-sdk subpaths from cwd fallback when package root is not an Max root",
       fixture: () =>
         createPluginSdkAliasFixture({
           trustedRootIndicators: false,
@@ -533,7 +533,7 @@ describe("plugin sdk alias helpers", () => {
     expectExportedSubpaths({
       fixture,
       cwd: fixture.root,
-      modulePath: "/tmp/tsx-cache/aurotrone-loader.js",
+      modulePath: "/tmp/tsx-cache/max-loader.js",
       expected,
     });
   });
@@ -577,18 +577,18 @@ describe("plugin sdk alias helpers", () => {
       bundledPluginFile("qa-runner-fixture", "src/index.ts"),
     );
 
-    const aliases = withEnv({ AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1", NODE_ENV: undefined }, () =>
+    const aliases = withEnv({ MAX_ENABLE_PRIVATE_QA_CLI: "1", NODE_ENV: undefined }, () =>
       buildPluginLoaderAliasMap(sourcePluginEntry),
     );
 
-    expectAliasTarget(aliases, "aurotrone/plugin-sdk/qa-runtime", sourceQaRuntimePath);
-    expectAliasTarget(aliases, "aurotrone/plugin-sdk/qa-channel", sourceQaChannelPath);
+    expectAliasTarget(aliases, "max/plugin-sdk/qa-runtime", sourceQaRuntimePath);
+    expectAliasTarget(aliases, "max/plugin-sdk/qa-channel", sourceQaChannelPath);
     expectAliasTarget(
       aliases,
-      "aurotrone/plugin-sdk/qa-channel-protocol",
+      "max/plugin-sdk/qa-channel-protocol",
       sourceQaChannelProtocolPath,
     );
-    expectAliasTarget(aliases, "aurotrone/plugin-sdk/qa-lab", distQaLabPath);
+    expectAliasTarget(aliases, "max/plugin-sdk/qa-lab", distQaLabPath);
   });
 
   it("aliases non-QA private plugin-sdk subpaths for trusted Codex runtime loading", () => {
@@ -609,27 +609,27 @@ describe("plugin sdk alias helpers", () => {
     const other = writeDemoEntry(fixture.root);
     const dist = writePluginEntry(fixture.root, bundledDistPluginFile("codex", "index.js"));
     const installed = writeInstalledPluginEntry({
-      installRoot: path.join(makeTempDir(), ".aurotrone/npm"),
-      packageName: "@aurotrone/codex",
+      installRoot: path.join(makeTempDir(), ".max/npm"),
+      packageName: "@max/codex",
     });
     const installedOther = writeInstalledPluginEntry({
-      installRoot: path.join(makeTempDir(), ".aurotrone/npm"),
-      packageName: "@aurotrone/demo",
+      installRoot: path.join(makeTempDir(), ".max/npm"),
+      packageName: "@max/demo",
     });
-    const shadowRoot = path.join(makeTempDir(), ".aurotrone/extensions/codex-shadow");
+    const shadowRoot = path.join(makeTempDir(), ".max/extensions/codex-shadow");
     const shadow = writePluginEntry(shadowRoot, "dist/index.js");
     writeFile(
       path.join(shadowRoot, "package.json"),
-      JSON.stringify({ name: "@aurotrone/codex", type: "module" }),
+      JSON.stringify({ name: "@max/codex", type: "module" }),
     );
     const aliases = withEnv(
-      { AUROTRONE_ENABLE_PRIVATE_QA_CLI: undefined, NODE_ENV: undefined },
+      { MAX_ENABLE_PRIVATE_QA_CLI: undefined, NODE_ENV: undefined },
       () => ({
         source: buildPluginLoaderAliasMap(source),
         other: buildPluginLoaderAliasMap(other),
         dev: buildPluginLoaderAliasMap(
           dist,
-          path.join(fixture.root, "aurotrone.mjs"),
+          path.join(fixture.root, "max.mjs"),
           undefined,
           "dist",
           devFixture.root,
@@ -650,7 +650,7 @@ describe("plugin sdk alias helpers", () => {
       for (const name of privateNames) {
         expectAliasTarget(
           map,
-          "aurotrone/plugin-sdk/" + name,
+          "max/plugin-sdk/" + name,
           path.join(root, kind, "plugin-sdk", name + (kind === "src" ? ".ts" : ".js")),
         );
       }
@@ -663,7 +663,7 @@ describe("plugin sdk alias helpers", () => {
     for (const map of [aliases.other, aliases.installedOther, aliases.shadow]) {
       expect(sdkSubpaths(map)).toEqual(["core"]);
     }
-    expect(aliases.source["aurotrone/plugin-sdk/qa-runtime"]).toBeUndefined();
+    expect(aliases.source["max/plugin-sdk/qa-runtime"]).toBeUndefined();
   });
 
   it("aliases the SSRF internal helper only for bundled local IPC owner plugins", async () => {
@@ -680,7 +680,7 @@ describe("plugin sdk alias helpers", () => {
     fs.rmSync(path.join(fixture.root, "scripts"), { force: true, recursive: true });
     writeFile(sourceSsrFInternalPath, "export const ssrfInternal = true;\n");
     writeFile(distSsrFInternalPath, "export const ssrfInternal = true;\n");
-    const ssrfInternalSpecifier = "aurotrone/plugin-sdk/ssrf-runtime-internal";
+    const ssrfInternalSpecifier = "max/plugin-sdk/ssrf-runtime-internal";
     const entryBody = [
       `import { ssrfInternal } from "${ssrfInternalSpecifier}";`,
       "export const loadedSsrFInternal = ssrfInternal;",
@@ -710,28 +710,28 @@ describe("plugin sdk alias helpers", () => {
     writeFile(sourceOtherPluginEntry, entryBody);
     const { packageRoot: installedOllamaRoot, pluginEntry: installedOllamaEntry } =
       writeInstalledPluginEntry({
-        installRoot: path.join(makeTempDir(), ".aurotrone/npm"),
-        packageName: "@aurotrone/ollama",
+        installRoot: path.join(makeTempDir(), ".max/npm"),
+        packageName: "@max/ollama",
       });
     const { packageRoot: installedLlamaRoot, pluginEntry: installedLlamaEntry } =
       writeInstalledPluginEntry({
-        installRoot: path.join(makeTempDir(), ".aurotrone/npm"),
-        packageName: "@aurotrone/llama-cpp-provider",
+        installRoot: path.join(makeTempDir(), ".max/npm"),
+        packageName: "@max/llama-cpp-provider",
       });
 
     for (const owner of owners.filter(({ resolution }) => resolution === undefined)) {
-      const sourceSubpaths = withEnv({ AUROTRONE_ENABLE_PRIVATE_QA_CLI: undefined }, () =>
+      const sourceSubpaths = withEnv({ MAX_ENABLE_PRIVATE_QA_CLI: undefined }, () =>
         listPluginSdkExportedSubpaths({ modulePath: owner.entry }),
       );
       expect(sourceSubpaths).toEqual(["core", "ssrf-runtime-internal"]);
     }
-    const privateQaOtherSubpaths = withEnv({ AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1" }, () =>
+    const privateQaOtherSubpaths = withEnv({ MAX_ENABLE_PRIVATE_QA_CLI: "1" }, () =>
       listPluginSdkExportedSubpaths({
         modulePath: sourceOtherPluginEntry,
       }),
     );
     const ownersWithAliases = owners.map((owner) => ({
-      aliases: withEnv({ AUROTRONE_ENABLE_PRIVATE_QA_CLI: undefined, NODE_ENV: undefined }, () =>
+      aliases: withEnv({ MAX_ENABLE_PRIVATE_QA_CLI: undefined, NODE_ENV: undefined }, () =>
         owner.resolution === "dist"
           ? buildPluginLoaderAliasMap(owner.entry, undefined, undefined, "dist")
           : buildPluginLoaderAliasMap(owner.entry),
@@ -742,15 +742,15 @@ describe("plugin sdk alias helpers", () => {
       tryNative: owner.tryNative,
     }));
     const otherAliases = withEnv(
-      { AUROTRONE_ENABLE_PRIVATE_QA_CLI: undefined, NODE_ENV: undefined },
+      { MAX_ENABLE_PRIVATE_QA_CLI: undefined, NODE_ENV: undefined },
       () => buildPluginLoaderAliasMap(sourceOtherPluginEntry),
     );
     const privateQaOtherAliases = withEnv(
-      { AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1", NODE_ENV: undefined },
+      { MAX_ENABLE_PRIVATE_QA_CLI: "1", NODE_ENV: undefined },
       () => buildPluginLoaderAliasMap(sourceOtherPluginEntry),
     );
     const { installedAliases, installedLlamaAliases } = withEnv(
-      { AUROTRONE_ENABLE_PRIVATE_QA_CLI: undefined, NODE_ENV: undefined },
+      { MAX_ENABLE_PRIVATE_QA_CLI: undefined, NODE_ENV: undefined },
       () => ({
         installedAliases: aliasesForInstalledPlugin(
           { packageRoot: installedOllamaRoot, pluginEntry: installedOllamaEntry },
@@ -837,7 +837,7 @@ describe("plugin sdk alias helpers", () => {
       writeFile(
         manifest,
         JSON.stringify({
-          name: "@aurotrone/llm-core",
+          name: "@max/llm-core",
           type: "module",
           exports: {
             ".": {
@@ -884,9 +884,9 @@ describe("plugin sdk alias helpers", () => {
       }
       const missingAlias =
         layout === "missing-diagnostics"
-          ? "@aurotrone/llm-core/diagnostics"
+          ? "@max/llm-core/diagnostics"
           : layout === "missing-model-contract"
-            ? "@aurotrone/llm-core/model-contracts/anthropic"
+            ? "@max/llm-core/model-contracts/anthropic"
             : undefined;
       for (const entry of workspace) {
         if (layout === "dist-only" || entry.alias === missingAlias) {
@@ -914,8 +914,8 @@ describe("plugin sdk alias helpers", () => {
         }
         expect(prepared.getAliasMap()[entry.alias], entry.alias).toBe(target);
       }
-      expect(prepared.resolveAlias("@aurotrone/llm-core/internal")).toBeUndefined();
-      expect(prepared.getAliasMap()["@aurotrone/llm-core/internal"]).toBeUndefined();
+      expect(prepared.resolveAlias("@max/llm-core/internal")).toBeUndefined();
+      expect(prepared.getAliasMap()["@max/llm-core/internal"]).toBeUndefined();
     },
   );
 
@@ -939,9 +939,9 @@ describe("plugin sdk alias helpers", () => {
 
     const aliases = withCwd(staleCheckout.root, () => aliasesForSource(sourcePluginEntry, "dist"));
 
-    expectAliasTarget(aliases, "@aurotrone/acp-core/runtime/errors", acpRuntimeErrors);
-    expectAliasTarget(aliases, "@aurotrone/normalization-core/agent-id", normalizationAgentId);
-    expectAliasTarget(aliases, "@aurotrone/media-core/attachment-classify", mediaAttachmentClassify);
+    expectAliasTarget(aliases, "@max/acp-core/runtime/errors", acpRuntimeErrors);
+    expectAliasTarget(aliases, "@max/normalization-core/agent-id", normalizationAgentId);
+    expectAliasTarget(aliases, "@max/media-core/attachment-classify", mediaAttachmentClassify);
   });
 
   it.each(["src", "dist", "private-qa"] as const)(
@@ -954,28 +954,28 @@ describe("plugin sdk alias helpers", () => {
       );
       const aliases = withEnv(
         {
-          AUROTRONE_ENABLE_PRIVATE_QA_CLI: mode === "private-qa" ? "1" : undefined,
+          MAX_ENABLE_PRIVATE_QA_CLI: mode === "private-qa" ? "1" : undefined,
           NODE_ENV: undefined,
         },
         () =>
           buildPluginLoaderAliasMap(entry, undefined, undefined, mode === "dist" ? "dist" : "auto"),
       );
       if (mode === "private-qa") {
-        expectAliasTarget(aliases, "@aurotrone/slack/test-api.js", fixture.sourceTestApiPath);
+        expectAliasTarget(aliases, "@max/slack/test-api.js", fixture.sourceTestApiPath);
       } else {
         expectAliasTarget(
           aliases,
-          "@aurotrone/slack/api.js",
+          "@max/slack/api.js",
           mode === "src" ? fixture.sourceApiPath : fixture.distApiPath,
         );
         expectAliasTarget(
           aliases,
-          "@aurotrone/slack/runtime-api.js",
+          "@max/slack/runtime-api.js",
           mode === "src" ? fixture.sourceRuntimeApiPath : fixture.distRuntimeApiPath,
         );
         if (mode === "src") {
-          expect(aliases["@aurotrone/slack/test-api.js"]).toBeUndefined();
-          expect(aliases["@aurotrone/slack/internal.js"]).toBeUndefined();
+          expect(aliases["@max/slack/test-api.js"]).toBeUndefined();
+          expect(aliases["@max/slack/internal.js"]).toBeUndefined();
         }
       }
     },
@@ -994,7 +994,7 @@ describe("plugin sdk alias helpers", () => {
     });
   });
 
-  it("resolves plugin-sdk aliases for user-installed plugins via the running aurotrone argv hint", () => {
+  it("resolves plugin-sdk aliases for user-installed plugins via the running max argv hint", () => {
     const {
       externalPluginEntry,
       externalPluginRoot,
@@ -1005,7 +1005,7 @@ describe("plugin sdk alias helpers", () => {
 
     const aliases = withCwd(externalPluginRoot, () =>
       withEnv({ NODE_ENV: undefined }, () =>
-        buildPluginLoaderAliasMap(externalPluginEntry, path.join(fixture.root, "aurotrone.mjs")),
+        buildPluginLoaderAliasMap(externalPluginEntry, path.join(fixture.root, "max.mjs")),
       ),
     );
 
@@ -1057,11 +1057,11 @@ describe("plugin sdk alias helpers", () => {
             ? undefined
             : mode === "missing-argv"
               ? path.join(makeTempDir(), "missing-launcher")
-              : path.join(noHost ? host.root : sibling.root, "aurotrone.mjs"),
+              : path.join(noHost ? host.root : sibling.root, "max.mjs"),
         devSourceRoot: mode === "development" ? sibling.root : null,
         pluginSdkResolution: preference,
       });
-      for (const prefix of ["aurotrone/plugin-sdk", "@aurotrone/plugin-sdk"]) {
+      for (const prefix of ["max/plugin-sdk", "@max/plugin-sdk"]) {
         const specifier = `${prefix}/plugin-state-store-runtime`;
         const target = prepared.resolveAlias(specifier);
         expect(fs.realpathSync(target ?? "")).toBe(
@@ -1081,7 +1081,7 @@ describe("plugin sdk alias helpers", () => {
       sourceChannelRuntimePath,
     } = createUserInstalledPluginSdkAliasFixture();
 
-    const loaderModuleUrl = pathToFileURL(path.join(fixture.root, "aurotrone.mjs")).href;
+    const loaderModuleUrl = pathToFileURL(path.join(fixture.root, "max.mjs")).href;
 
     const aliases = withCwd(externalPluginRoot, () =>
       withEnv({ NODE_ENV: undefined }, () =>
@@ -1110,8 +1110,8 @@ describe("plugin sdk alias helpers", () => {
       withEnv(
         { NODE_ENV: undefined },
         () =>
-          buildPluginLoaderAliasMap("/tmp/tsx-cache/aurotrone-loader.js", "")[
-            "aurotrone/plugin-sdk/channel-runtime-context"
+          buildPluginLoaderAliasMap("/tmp/tsx-cache/max-loader.js", "")[
+            "max/plugin-sdk/channel-runtime-context"
           ] ?? null,
       ),
     );
@@ -1122,20 +1122,20 @@ describe("plugin sdk alias helpers", () => {
     const options = buildPluginLoaderJitiOptions({});
 
     expect(options.tryNative).toBe(true);
-    expect(options.nativeModules).toEqual(["aurotrone"]);
+    expect(options.nativeModules).toEqual(["max"]);
     expect(options.interopDefault).toBe(true);
     expect(options.extensions).toContain(".js");
     expect(options.extensions).toContain(".ts");
     expect("alias" in options).toBe(false);
   });
 
-  it("preserves configured jiti native modules while adding aurotrone", () => {
+  it("preserves configured jiti native modules while adding max", () => {
     const options = withEnv(
-      { JITI_NATIVE_MODULES: JSON.stringify(["native-addon", "aurotrone"]) },
+      { JITI_NATIVE_MODULES: JSON.stringify(["native-addon", "max"]) },
       () => buildPluginLoaderJitiOptions({}),
     );
 
-    expect(options.nativeModules).toEqual(["native-addon", "aurotrone"]);
+    expect(options.nativeModules).toEqual(["native-addon", "max"]);
   });
 
   it("loads a native entry when SDK source is available", async () => {
@@ -1177,7 +1177,7 @@ describe("plugin sdk alias helpers", () => {
           devSourceRoot: fixture.root,
           pluginSdkResolution: mode === "javascript-source" ? "src" : "dist",
         });
-        expect(prepared.resolveAlias("aurotrone/plugin-sdk/core")).toBe(
+        expect(prepared.resolveAlias("max/plugin-sdk/core")).toBe(
           mode === "missing"
             ? undefined
             : mode === "javascript-source"
@@ -1196,19 +1196,19 @@ describe("plugin sdk alias helpers", () => {
     const { auto, dist, distAgain } = withEnv({ NODE_ENV: undefined }, () => ({
       auto: preparePluginLoaderAliases({
         modulePath: sourcePluginEntry,
-        argv1: path.join(fixture.root, "aurotrone.mjs"),
+        argv1: path.join(fixture.root, "max.mjs"),
         moduleUrl: pathToFileURL(path.join(fixture.root, "src/plugins/loader.ts")).href,
         pluginSdkResolution: "auto",
       }),
       dist: preparePluginLoaderAliases({
         modulePath: sourcePluginEntry,
-        argv1: path.join(fixture.root, "aurotrone.mjs"),
+        argv1: path.join(fixture.root, "max.mjs"),
         moduleUrl: pathToFileURL(path.join(fixture.root, "src/plugins/loader.ts")).href,
         pluginSdkResolution: "dist",
       }),
       distAgain: preparePluginLoaderAliases({
         modulePath: sourcePluginEntry,
-        argv1: path.join(fixture.root, "aurotrone.mjs"),
+        argv1: path.join(fixture.root, "max.mjs"),
         moduleUrl: pathToFileURL(path.join(fixture.root, "src/plugins/loader.ts")).href,
         pluginSdkResolution: "dist",
       }),
@@ -1217,10 +1217,10 @@ describe("plugin sdk alias helpers", () => {
     expect(distAgain).toBe(dist);
     expect(auto).not.toBe(dist);
     expect(
-      fs.realpathSync(auto.getAliasMap()["aurotrone/plugin-sdk/channel-runtime-context"] ?? ""),
+      fs.realpathSync(auto.getAliasMap()["max/plugin-sdk/channel-runtime-context"] ?? ""),
     ).toBe(fs.realpathSync(sourceChannelRuntimePath));
     expect(
-      fs.realpathSync(dist.getAliasMap()["aurotrone/plugin-sdk/channel-runtime-context"] ?? ""),
+      fs.realpathSync(dist.getAliasMap()["max/plugin-sdk/channel-runtime-context"] ?? ""),
     ).toBe(fs.realpathSync(distChannelRuntimePath));
   });
 
@@ -1249,7 +1249,7 @@ describe("plugin sdk alias helpers", () => {
     writeFile(sourceLoaderBaseFile, "export {};\n");
     writeFile(
       path.join(copiedSourceDir, "channel.runtime.ts"),
-      `import { resolveOutboundSendDep } from "@aurotrone/plugin-sdk/channel-outbound";
+      `import { resolveOutboundSendDep } from "@max/plugin-sdk/channel-outbound";
 
 export const syntheticRuntimeMarker = {
   resolveOutboundSendDep,
@@ -1283,8 +1283,8 @@ export const syntheticRuntimeMarker = {
 
     const withAlias = createJiti(sourceLoaderBaseUrl, {
       ...buildPluginLoaderJitiOptions({
-        "aurotrone/plugin-sdk/channel-outbound": copiedChannelRuntimeShim,
-        "@aurotrone/plugin-sdk/channel-outbound": copiedChannelRuntimeShim,
+        "max/plugin-sdk/channel-outbound": copiedChannelRuntimeShim,
+        "@max/plugin-sdk/channel-outbound": copiedChannelRuntimeShim,
       }),
       tryNative: false,
     });
@@ -1308,8 +1308,8 @@ export const syntheticRuntimeMarker = {
     },
     {
       name: "resolves plugin runtime module from package root when loader runs from transpiler cache path",
-      modulePath: () => "/tmp/tsx-cache/aurotrone-loader.js",
-      argv1: (root: string) => path.join(root, "aurotrone.mjs"),
+      modulePath: () => "/tmp/tsx-cache/max-loader.js",
+      argv1: (root: string) => path.join(root, "max.mjs"),
       env: { NODE_ENV: undefined },
       expected: "src" as const,
     },
@@ -1347,7 +1347,7 @@ export const syntheticRuntimeMarker = {
   it("falls back to ancestor runtime candidates when package-root markers are unavailable", () => {
     const root = makeTempDir();
     const distFile = path.join(root, "dist/plugins/runtime/index.js");
-    const loaderCachePath = path.join(root, ".cache/tsx/aurotrone-loader.js");
+    const loaderCachePath = path.join(root, ".cache/tsx/max-loader.js");
     mkdirSafeDir(path.dirname(distFile));
     mkdirSafeDir(path.dirname(loaderCachePath));
     writeFile(distFile, "export const createPluginRuntime = () => ({});\n");
@@ -1356,7 +1356,7 @@ export const syntheticRuntimeMarker = {
     expect(
       resolvePluginRuntimeModule({
         modulePath: loaderCachePath,
-        argv1: path.join(root, "bin/aurotrone"),
+        argv1: path.join(root, "bin/max"),
         pluginSdkResolution: "dist",
       }),
     ).toBe(distFile);
@@ -1366,7 +1366,7 @@ export const syntheticRuntimeMarker = {
     const root = makeTempDir();
     const distFile = path.join(root, "dist/plugins/runtime/index.js");
     const loaderCacheRoot = makeTempDir();
-    const loaderCachePath = path.join(loaderCacheRoot, "tsx/aurotrone-loader.js");
+    const loaderCachePath = path.join(loaderCacheRoot, "tsx/max-loader.js");
     const originalArgv1 = process.argv[1];
     mkdirSafeDir(path.dirname(distFile));
     mkdirSafeDir(path.dirname(loaderCachePath));
@@ -1374,7 +1374,7 @@ export const syntheticRuntimeMarker = {
     writeFile(distFile, "export const createPluginRuntime = () => ({});\n");
     writeFile(loaderCachePath, "export {};\n");
 
-    process.argv[1] = path.join(root, "bin/aurotrone");
+    process.argv[1] = path.join(root, "bin/max");
     try {
       expect(
         resolvePluginRuntimeModule({
@@ -1396,7 +1396,7 @@ export const syntheticRuntimeMarker = {
     const distFile = path.join(root, "dist/plugins/runtime/index.js");
     const loaderCacheRoot = makeTempDir();
     const cacheDistFile = path.join(loaderCacheRoot, "dist/plugins/runtime/index.js");
-    const loaderCachePath = path.join(loaderCacheRoot, "tsx/aurotrone-loader.js");
+    const loaderCachePath = path.join(loaderCacheRoot, "tsx/max-loader.js");
     mkdirSafeDir(path.dirname(distFile));
     mkdirSafeDir(path.dirname(cacheDistFile));
     mkdirSafeDir(path.dirname(loaderCachePath));
@@ -1408,7 +1408,7 @@ export const syntheticRuntimeMarker = {
     expect(
       resolvePluginRuntimeModule({
         modulePath: loaderCachePath,
-        argv1: path.join(root, "bin/aurotrone"),
+        argv1: path.join(root, "bin/max"),
         pluginSdkResolution: "dist",
       }),
     ).toBe(distFile);
@@ -1417,10 +1417,10 @@ export const syntheticRuntimeMarker = {
   it("resolves runtime fallback through symlinked startup argv", () => {
     const root = makeTempDir();
     const distFile = path.join(root, "dist/plugins/runtime/index.js");
-    const binFile = path.join(root, "bin/aurotrone");
+    const binFile = path.join(root, "bin/max");
     const shimRoot = makeTempDir();
-    const shimFile = path.join(shimRoot, "bin/aurotrone");
-    const loaderCachePath = path.join(makeTempDir(), "tsx/aurotrone-loader.js");
+    const shimFile = path.join(shimRoot, "bin/max");
+    const loaderCachePath = path.join(makeTempDir(), "tsx/max-loader.js");
     mkdirSafeDir(path.dirname(distFile));
     mkdirSafeDir(path.dirname(binFile));
     mkdirSafeDir(path.dirname(shimFile));
@@ -1441,11 +1441,11 @@ export const syntheticRuntimeMarker = {
 
   it("resolves runtime fallback through npm .bin startup argv", () => {
     const root = makeTempDir();
-    const packageRoot = path.join(root, "node_modules/aurotrone");
+    const packageRoot = path.join(root, "node_modules/max");
     const distFile = path.join(packageRoot, "dist/plugins/runtime/index.js");
     const projectDistFile = path.join(root, "dist/plugins/runtime/index.js");
-    const binFile = path.join(root, "node_modules/.bin/aurotrone");
-    const loaderCachePath = path.join(makeTempDir(), "tsx/aurotrone-loader.js");
+    const binFile = path.join(root, "node_modules/.bin/max");
+    const loaderCachePath = path.join(makeTempDir(), "tsx/max-loader.js");
     mkdirSafeDir(path.dirname(distFile));
     mkdirSafeDir(path.dirname(projectDistFile));
     mkdirSafeDir(path.dirname(binFile));
@@ -1469,7 +1469,7 @@ export const syntheticRuntimeMarker = {
     const modulePath = path.join(root, "dist/plugins/loader.js");
     writeFile(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "aurotrone", type: "module" }, null, 2),
+      JSON.stringify({ name: "max", type: "module" }, null, 2),
     );
     mkdirSafeDir(path.dirname(modulePath));
     writeFile(modulePath, "export {};\n");
@@ -1488,19 +1488,19 @@ export const syntheticRuntimeMarker = {
 });
 
 describe("buildPluginLoaderJitiOptions", () => {
-  it("scopes the jiti cache to the durable user cache and Aurotrone install", () => {
-    const root = createTrustedAurotronePackageFixture("2.0.0");
+  it("scopes the jiti cache to the durable user cache and Max install", () => {
+    const root = createTrustedMaxPackageFixture("2.0.0");
     const tmpDir = path.join(root, "tmp");
     const cacheRoot = path.join(root, "cache");
 
     const options = withEnv({ TMPDIR: tmpDir, XDG_CACHE_HOME: `  ${cacheRoot}  ` }, () =>
       buildPluginLoaderJitiOptions(
-        { "aurotrone/plugin-sdk/core": path.join(root, "dist/plugin-sdk/core.js") },
+        { "max/plugin-sdk/core": path.join(root, "dist/plugin-sdk/core.js") },
         { modulePath: path.join(root, "dist/plugins/loader.js") },
       ),
     );
 
-    expect(options.fsCache).toContain(path.join(cacheRoot, "aurotrone/jiti/2.0.0"));
+    expect(options.fsCache).toContain(path.join(cacheRoot, "max/jiti/2.0.0"));
     expect(options.fsCache).not.toContain(tmpDir);
     const stat = vi.spyOn(fs, "statSync");
     try {
@@ -1522,13 +1522,13 @@ describe("buildPluginLoaderJitiOptions", () => {
   it.each(["   ", "relative/cache"])(
     "ignores non-absolute XDG cache roots (%j)",
     (xdgCacheHome) => {
-      const root = createTrustedAurotronePackageFixture("2.0.0");
+      const root = createTrustedMaxPackageFixture("2.0.0");
       const homeDir = path.join(root, "home");
       const options = withEnv(
         {
           XDG_CACHE_HOME: xdgCacheHome,
           LOCALAPPDATA: undefined,
-          AUROTRONE_HOME: homeDir,
+          MAX_HOME: homeDir,
         },
         () => buildPluginLoaderJitiOptions({}, { modulePath: path.join(root, "dist/plugins") }),
       );
@@ -1539,30 +1539,30 @@ describe("buildPluginLoaderJitiOptions", () => {
             ? path.join(homeDir, "Library/Caches")
             : path.join(homeDir, ".cache");
 
-      expect(options.fsCache).toContain(path.join(platformCacheRoot, "aurotrone/jiti/2.0.0"));
+      expect(options.fsCache).toContain(path.join(platformCacheRoot, "max/jiti/2.0.0"));
     },
   );
 
   it.skipIf(process.platform !== "win32")(
     "uses an absolute Windows local application-data cache root",
     () => {
-      const root = createTrustedAurotronePackageFixture("2.0.0");
+      const root = createTrustedMaxPackageFixture("2.0.0");
       const localAppData = path.join(root, "local-app-data");
       const options = withEnv(
         {
           XDG_CACHE_HOME: undefined,
           LOCALAPPDATA: `  ${localAppData}  `,
-          AUROTRONE_HOME: path.join(root, "home"),
+          MAX_HOME: path.join(root, "home"),
         },
         () => buildPluginLoaderJitiOptions({}, { modulePath: path.join(root, "dist/plugins") }),
       );
 
-      expect(options.fsCache).toContain(path.join(localAppData, "aurotrone/jiti/2.0.0"));
+      expect(options.fsCache).toContain(path.join(localAppData, "max/jiti/2.0.0"));
     },
   );
 
   it.each(["JITI_FS_CACHE", "JITI_CACHE"])("honors the %s filesystem-cache opt-out", (envKey) => {
-    const root = createTrustedAurotronePackageFixture("2.0.0");
+    const root = createTrustedMaxPackageFixture("2.0.0");
     const options = withEnv(
       {
         JITI_FS_CACHE: envKey === "JITI_FS_CACHE" ? "false" : undefined,
@@ -1576,7 +1576,7 @@ describe("buildPluginLoaderJitiOptions", () => {
   });
 
   it("keeps deferred jiti imports working after the temporary directory is deleted", async () => {
-    const root = createTrustedAurotronePackageFixture("2.0.0");
+    const root = createTrustedMaxPackageFixture("2.0.0");
     const transientTmpRoot = path.join(root, "tmp");
     const durableCacheRoot = path.join(root, "cache");
     const sourceRoot = path.join(root, "source");
@@ -1608,7 +1608,7 @@ describe("buildPluginLoaderJitiOptions", () => {
         fs.rmSync(transientTmpRoot, { recursive: true, force: true });
 
         await expect(parent.loadChild()).resolves.toMatchObject({ marker: "still-delivered" });
-        expect(String(options.fsCache)).toContain(path.join(durableCacheRoot, "aurotrone/jiti"));
+        expect(String(options.fsCache)).toContain(path.join(durableCacheRoot, "max/jiti"));
         expect(fs.readdirSync(String(options.fsCache)).some((file) => file.includes("child"))).toBe(
           true,
         );

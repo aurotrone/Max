@@ -13,15 +13,15 @@ same output directory. Phases distinguish setup, admission, publication, and pru
 assert(process.env.MEMORY_PUBLICATION_OUT, "Set MEMORY_PUBLICATION_OUT");
 const output = path.resolve(process.env.MEMORY_PUBLICATION_OUT);
 fs.mkdirSync(output, { recursive: true });
-process.env.AUROTRONE_STATE_DIR = path.join(output, "state");
-process.env.AUROTRONE_CONFIG_PATH = path.join(output, "aurotrone.json");
+process.env.MAX_STATE_DIR = path.join(output, "state");
+process.env.MAX_CONFIG_PATH = path.join(output, "max.json");
 const phase = (name) => fs.writeFileSync(path.join(output, "phase"), name);
 const load = (file) => import(pathToFileURL(path.join(process.cwd(), file)).href);
 phase("setup");
 const { installDatabaseProcessRole } = await load("src/infra/database-engine/admission-scope.ts");
 installDatabaseProcessRole("cli-oneshot");
-const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } = await load(
-  "src/state/aurotrone-agent-db.ts",
+const { openMaxAgentDatabase, closeMaxAgentDatabasesAsync } = await load(
+  "src/state/max-agent-db.ts",
 );
 const { openNodeSqliteDatabase } = await load("src/infra/node-sqlite.ts");
 const { bindSqliteWorkerBackend } = await load(
@@ -30,7 +30,7 @@ const { bindSqliteWorkerBackend } = await load(
 const { readMemoryShadowIdentity, readMemoryConnectionPragmas } = await load(
   "extensions/memory-core/src/memory/manager-shadow-task.ts",
 );
-const target = openAurotroneAgentDatabase({
+const target = openMaxAgentDatabase({
   agentId: "fixture",
   path: path.join(output, "agent.sqlite"),
 });
@@ -100,5 +100,5 @@ try {
   shadowBackend?.close();
   shadow?.close();
   backend.close();
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
 }

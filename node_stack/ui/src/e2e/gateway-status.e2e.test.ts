@@ -34,11 +34,11 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl);
         const heading = page.getByRole("heading", {
-          name: "Connecting to Aurotrone",
+          name: "Connecting to Max",
           exact: true,
         });
         await heading.waitFor();
-        await page.locator("aurotrone-app-sidebar").waitFor({ state: "attached" });
+        await page.locator("max-app-sidebar").waitFor({ state: "attached" });
         if (width < 900) {
           await page.locator(".topbar--navigation-locked").waitFor({ state: "attached" });
           expect(
@@ -48,13 +48,13 @@ suite.define(() => {
               .count(),
           ).toBe(0);
           expect(await page.locator(".topnav-shell__actions").first().isVisible()).toBe(false);
-          expect(await page.getByRole("img", { name: "Aurotrone", exact: true }).isVisible()).toBe(
+          expect(await page.getByRole("img", { name: "Max", exact: true }).isVisible()).toBe(
             true,
           );
         }
-        const shell = await page.locator("aurotrone-app-shell").elementHandle();
+        const shell = await page.locator("max-app-shell").elementHandle();
         expect(shell).not.toBeNull();
-        expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
+        expect(await page.locator("max-login-gate").count()).toBe(0);
         await expect
           .poll(async () => (await gateway.getRequests("connect")).length)
           .toBeGreaterThan(0);
@@ -62,7 +62,7 @@ suite.define(() => {
         const skeleton = page.locator(".sidebar-connection-skeleton");
         await skeleton.waitFor({ state: "attached" });
         expect(
-          await page.locator("aurotrone-app-sidebar .sidebar-shell__content").textContent(),
+          await page.locator("max-app-sidebar .sidebar-shell__content").textContent(),
         ).not.toContain("Sessions");
         expect(await page.locator(".gateway-identity-placeholder").count()).toBeGreaterThanOrEqual(
           width < 900 ? 1 : 2,
@@ -74,7 +74,7 @@ suite.define(() => {
               nodes.every((node) => getComputedStyle(node).animationName === "none"),
             ),
         ).toBe(true);
-        if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+        if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
           await page.locator(".topbar-brand img").evaluateAll(async (images) => {
             for (const image of images) {
               if (image instanceof HTMLImageElement && image.getBoundingClientRect().width > 0) {
@@ -87,7 +87,7 @@ suite.define(() => {
             await page.screenshot({ animations: "disabled" }),
           );
         }
-        if (width === 1280 && process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+        if (width === 1280 && process.env.MAX_UI_E2E_ARTIFACT_DIR) {
           await page.emulateMedia({ colorScheme: "dark" });
           await page.evaluate(
             () =>
@@ -107,9 +107,9 @@ suite.define(() => {
           details: { reason: "startup-sidecars" },
           retryable: true,
         });
-        await page.getByRole("heading", { name: "Aurotrone is starting", exact: true }).waitFor();
+        await page.getByRole("heading", { name: "Max is starting", exact: true }).waitFor();
         expect(await page.locator(".gateway-connection-view button").count()).toBe(0);
-        if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+        if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
           await writeFile(
             path.join(suite.artifactDir, "starting-" + width + ".png"),
             await page.screenshot({ animations: "disabled" }),
@@ -127,7 +127,7 @@ suite.define(() => {
             .waitFor();
           expect(await page.locator(".topbar--navigation-locked").count()).toBe(0);
         }
-        if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+        if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
           await page.locator(".topbar-brand img").evaluateAll(async (images) => {
             for (const image of images) {
               if (image instanceof HTMLImageElement && image.getBoundingClientRect().width > 0) {
@@ -146,7 +146,7 @@ suite.define(() => {
         ] as const) {
           await gateway.emitGatewayEvent("gateway.suspension", { phase });
           await page.getByText(status, { exact: true }).filter({ visible: true }).first().waitFor();
-          if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+          if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
             await writeFile(
               path.join(suite.artifactDir, phase + "-" + width + ".png"),
               await page.screenshot({ animations: "disabled" }),
@@ -160,7 +160,7 @@ suite.define(() => {
           .filter({ visible: true })
           .first()
           .waitFor();
-        if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+        if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
           await writeFile(
             path.join(suite.artifactDir, "restarting-" + width + ".png"),
             await page.screenshot({ animations: "disabled" }),
@@ -174,14 +174,14 @@ suite.define(() => {
     await withPage(width, async ({ page }) => {
       const gateway = await installMockGateway(page, { deferredMethods: ["connect"] });
       await page.goto(suite.server.baseUrl);
-      await page.getByRole("heading", { name: "Connecting to Aurotrone", exact: true }).waitFor();
+      await page.getByRole("heading", { name: "Connecting to Max", exact: true }).waitFor();
       await expect
         .poll(async () => (await gateway.getRequests("connect")).length)
         .toBeGreaterThan(0);
       await gateway.setOnline(false);
       await page.getByRole("heading", { name: "Still connecting", exact: true }).waitFor();
       expect(await page.locator(".gateway-connection-view button").count()).toBe(0);
-      if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+      if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
         await writeFile(
           path.join(suite.artifactDir, "retrying-" + width + ".png"),
           await page.screenshot({ animations: "disabled" }),
@@ -197,7 +197,7 @@ suite.define(() => {
     await withPage(1280, async ({ page }) => {
       const gateway = await installMockGateway(page, { deferredMethods: ["connect"] });
       await page.goto(suite.server.baseUrl);
-      await page.getByRole("heading", { name: "Connecting to Aurotrone", exact: true }).waitFor();
+      await page.getByRole("heading", { name: "Connecting to Max", exact: true }).waitFor();
       await expect
         .poll(async () => (await gateway.getRequests("connect")).length)
         .toBeGreaterThan(0);
@@ -212,7 +212,7 @@ suite.define(() => {
         },
       });
       await refreshed;
-      await page.getByRole("heading", { name: "Connecting to Aurotrone", exact: true }).waitFor();
+      await page.getByRole("heading", { name: "Connecting to Max", exact: true }).waitFor();
       expect(await page.getByRole("button", { name: "Try again", exact: true }).count()).toBe(0);
       await expect
         .poll(async () => (await gateway.getRequests("connect")).length)
@@ -373,7 +373,7 @@ suite.define(() => {
             worktree: {
               id: "offline-status",
               branch: "feature/offline-status",
-              repoRoot: "/workspace/aurotrone",
+              repoRoot: "/workspace/max",
             },
           },
         ],
@@ -470,7 +470,7 @@ suite.define(() => {
       async ({ page }) => {
         await page.addInitScript(() => {
           Object.assign(window, {
-            __AUROTRONE_NATIVE_GATEWAYS__: {
+            __MAX_NATIVE_GATEWAYS__: {
               currentId: "profile:studio",
               gateways: [
                 {
@@ -483,7 +483,7 @@ suite.define(() => {
                 },
               ],
             },
-            webkit: { messageHandlers: { aurotroneGateways: { postMessage() {} } } },
+            webkit: { messageHandlers: { maxGateways: { postMessage() {} } } },
           });
         });
         const gateway = await installMockGateway(page, {

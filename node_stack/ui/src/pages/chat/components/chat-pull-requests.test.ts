@@ -38,7 +38,7 @@ function published(requestId: string, url = pullRequest().url) {
     requestId,
     status: "published" as const,
     url,
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     branch: pullRequest().branch,
     headCommit: "a".repeat(40),
   };
@@ -85,7 +85,7 @@ describe("ChatPullRequests", () => {
       "Couldn’t refresh pull request status. If you have a pull request link, check GitHub for the latest.",
     );
     expect(warning?.getAttribute("aria-label")).not.toContain("rate limit");
-    expect(text(".chat-pr__number")).toBe("aurotrone/aurotrone#103469");
+    expect(text(".chat-pr__number")).toBe("max/Max#103469");
   });
 
   it.each(["merged", "older receipt", "recovery"] as const)(
@@ -113,7 +113,7 @@ describe("ChatPullRequests", () => {
         publication: publication({
           result: published(
             "receipt",
-            kind === "older receipt" ? "https://github.com/aurotrone/aurotrone/pull/1" : undefined,
+            kind === "older receipt" ? "https://github.com/max/Max/pull/1" : undefined,
           ),
           error: kind === "recovery" ? "Response lost." : null,
           onNewAction,
@@ -121,11 +121,11 @@ describe("ChatPullRequests", () => {
         }),
       });
       expect(container.querySelectorAll(".chat-pr")).toHaveLength(1);
-      expect(text(".chat-pr__number")).toBe("aurotrone/aurotrone#103469");
+      expect(text(".chat-pr__number")).toBe("max/Max#103469");
       if (kind === "merged") {
         expect(query(".chat-pr")?.getAttribute("data-state")).toBe("merged");
-        expect(query("aurotrone-chat-ci-automation")).toBeNull();
-        expect(query(".chat-pr__diff, aurotrone-chat-ci-details, .chat-pr__warning")).toBeNull();
+        expect(query("max-chat-ci-automation")).toBeNull();
+        expect(query(".chat-pr__diff, max-chat-ci-details, .chat-pr__warning")).toBeNull();
         expect(query(".chat-pr__publication-outcome, .chat-pr__create")).toBeNull();
         expect(container.querySelector<HTMLButtonElement>(".chat-pr__dismiss")?.disabled).toBe(
           false,
@@ -240,13 +240,13 @@ describe("ChatPullRequests", () => {
       paint({ branch, publication: publication(patch) });
     draw({
       result: {
-        ...published("publication-1", "https://github.com/aurotrone/aurotrone/pull/125200"),
-        branch: "aurotrone/ui-fix",
+        ...published("publication-1", "https://github.com/max/Max/pull/125200"),
+        branch: "max/ui-fix",
         publisher: { source: "personal", accountId: 2, login: "alice-tools" },
       },
     });
     expect(container.querySelector<HTMLAnchorElement>(".chat-pr__create")?.href).toBe(
-      "https://github.com/aurotrone/aurotrone/pull/125200",
+      "https://github.com/max/Max/pull/125200",
     );
     expect(text(".chat-pr__branch")).toBe(branch.branch);
     expect(query(".chat-pr__diff")).not.toBeNull();
@@ -281,7 +281,7 @@ describe("ChatPullRequests", () => {
     expect(retry?.textContent).toContain("Retry publication");
     expect(container.textContent).toContain("Repository write permission is missing.");
     expect(container.textContent).toContain(
-      "Aurotrone can’t confirm whether GitHub completed the publication. If you select Retry publication, it uses the original request and account.",
+      "Max can’t confirm whether GitHub completed the publication. If you select Retry publication, it uses the original request and account.",
     );
     expect(query("a.chat-pr__create")).toBeNull();
   });
@@ -316,8 +316,8 @@ describe("branch row dismissal", () => {
 
 describe("publication pull request", () => {
   it("folds only a confirmed published receipt into the listed PR it names", () => {
-    const listed = pullRequest({ owner: "Aurotrone", number: 42 });
-    const receipt = published("receipt", "https://github.com/aurotrone/aurotrone/pull/42");
+    const listed = pullRequest({ owner: "Max", number: 42 });
+    const receipt = published("receipt", "https://github.com/max/Max/pull/42");
 
     expect(publicationPullRequest(publication({ result: receipt }), [listed])).toBe(listed);
     expect(
@@ -354,17 +354,17 @@ describe("dismissed pull request storage", () => {
   it("keeps branches that differ only in case distinct", () => {
     const ids = dismissChatPullRequest(
       "agent:main:main",
-      chatBranchId(sessionBranch({ owner: "Aurotrone", branch: "Feature" })),
+      chatBranchId(sessionBranch({ owner: "Max", branch: "Feature" })),
     );
 
-    expect(ids.has(chatBranchId(sessionBranch({ owner: "aurotrone", branch: "Feature" })))).toBe(
+    expect(ids.has(chatBranchId(sessionBranch({ owner: "max", branch: "Feature" })))).toBe(
       true,
     );
     expect(ids.has(chatBranchId(sessionBranch({ branch: "feature" })))).toBe(false);
   });
 
   it("ignores malformed stored payloads", () => {
-    localStorage.setItem("aurotrone.chat.dismissedPullRequests", "not json");
+    localStorage.setItem("max.chat.dismissedPullRequests", "not json");
     expect(listDismissedChatPullRequests("agent:main:main").size).toBe(0);
   });
 });
@@ -390,8 +390,8 @@ describe("CI job details", () => {
   const details = (
     overrides: Partial<ControlUiSessionPullRequestCheckDetails> = {},
   ): ControlUiSessionPullRequestCheckDetails => ({
-    owner: "aurotrone",
-    repo: "aurotrone",
+    owner: "max",
+    repo: "max",
     number: 103469,
     headSha,
     status: "ready",
@@ -403,7 +403,7 @@ describe("CI job details", () => {
         conclusion: "failure",
         startedAt: "2026-09-14T00:00:00Z",
         completedAt: "2026-09-14T00:01:12Z",
-        detailsUrl: "https://github.com/aurotrone/aurotrone/actions/runs/10/job/30",
+        detailsUrl: "https://github.com/max/Max/actions/runs/10/job/30",
         steps: [
           { number: 3, name: "Lint sources", status: "completed", conclusion: "failure" },
           { number: 1, name: "Set up job", status: "completed", conclusion: "success" },
@@ -440,7 +440,7 @@ describe("CI job details", () => {
       request,
       props,
       get element() {
-        return container.querySelector<ChatCiDetailsElement>("aurotrone-chat-ci-details")!;
+        return container.querySelector<ChatCiDetailsElement>("max-chat-ci-details")!;
       },
       disclosure,
       disconnect() {

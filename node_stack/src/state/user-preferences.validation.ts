@@ -1,4 +1,4 @@
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import {
   normalizeBackgroundPreference,
   USER_BACKGROUND_PREFERENCE_KEY,

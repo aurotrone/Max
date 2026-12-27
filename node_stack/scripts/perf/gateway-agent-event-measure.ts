@@ -26,9 +26,9 @@ const root = path.dirname(output);
 mkdirSync(root, { recursive: true });
 Object.assign(process.env, {
   HOME: root,
-  AUROTRONE_HOME: root,
-  AUROTRONE_STATE_DIR: path.join(root, "state"),
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+  MAX_HOME: root,
+  MAX_STATE_DIR: path.join(root, "state"),
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
 });
 const integer = (raw: string, label: string) =>
   parseStrictIntegerOption({ raw, label, min: 1, fallback: 1 });

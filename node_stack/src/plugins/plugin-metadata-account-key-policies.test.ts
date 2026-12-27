@@ -10,7 +10,7 @@ import {
 import { createColdPluginFixture } from "./test-helpers/cold-plugin-fixtures.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 
-const makePluginDir = usePluginTempDir(afterEach, "aurotrone-account-policy-", () => {
+const makePluginDir = usePluginTempDir(afterEach, "max-account-policy-", () => {
   clearPluginMetadataLifecycleCaches();
 });
 
@@ -55,9 +55,9 @@ describe("channel account-key metadata ownership", () => {
           },
           env: {
             ...process.env,
-            AUROTRONE_HOME: rootDir,
-            AUROTRONE_STATE_DIR: path.join(rootDir, "state"),
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_HOME: rootDir,
+            MAX_STATE_DIR: path.join(rootDir, "state"),
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
           },
           allowCurrent: false,
         });

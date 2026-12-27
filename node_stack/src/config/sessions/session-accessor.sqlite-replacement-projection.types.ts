@@ -1,4 +1,4 @@
-import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
+import type { MaxAgentDatabaseExecution } from "../../state/max-agent-execution-contract.js";
 import type {
   SessionEntryReplacementCommit,
   SessionEntryWorkerLifecycle,
@@ -15,7 +15,7 @@ export type ReplacementProjectionOptions = {
   creationOperation?: SessionEntryReplacementCommit["creationOperation"];
   fieldPatch?: SessionEntryReplacementCommit["fieldPatch"];
   onCommittedEntries?: SessionEntryWorkerLifecycle["onCommittedEntries"];
-  retainedExecution?: AurotroneAgentDatabaseExecution;
+  retainedExecution?: MaxAgentDatabaseExecution;
   followRegistration?: SessionEntryCreateWithTranscriptOptions["followRegistration"];
   assertCommitAllowed?: () => void;
   withCommit?: SessionEntryCreateWithTranscriptOptions["withCommit"];

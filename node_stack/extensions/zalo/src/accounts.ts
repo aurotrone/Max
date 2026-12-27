@@ -1,8 +1,8 @@
-import { createAccountListHelpers } from "aurotrone/plugin-sdk/account-helpers";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { SecretInputStringResolutionMode } from "aurotrone/plugin-sdk/secret-input";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createAccountListHelpers } from "max/plugin-sdk/account-helpers";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { SecretInputStringResolutionMode } from "max/plugin-sdk/secret-input";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveZaloToken } from "./token.js";
 import type { ResolvedZaloAccount, ZaloAccountConfig, ZaloConfig } from "./types.js";
 
@@ -22,7 +22,7 @@ const {
 export { listZaloAccountIds, resolveDefaultZaloAccountId };
 
 function resolveZaloAccountWithMode(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   mode: SecretInputStringResolutionMode;
 }): ResolvedZaloAccount {
@@ -54,13 +54,13 @@ function resolveZaloAccountWithMode(params: {
 }
 
 export function resolveZaloAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): ResolvedZaloAccount {
   return resolveZaloAccountWithMode({ ...params, mode: "strict" });
 }
 
-export function inspectZaloAccount(params: { cfg: AurotroneConfig; accountId?: string | null }) {
+export function inspectZaloAccount(params: { cfg: MaxConfig; accountId?: string | null }) {
   const account = resolveZaloAccountWithMode({ ...params, mode: "inspect" });
   return {
     ...account,

@@ -2,23 +2,23 @@ import {
   MAX_TIMER_TIMEOUT_MS,
   positiveSecondsToSafeMilliseconds,
   resolveExpiresAtMsFromDurationMs,
-} from "aurotrone/plugin-sdk/number-runtime";
-import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
-import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
-import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/number-runtime";
+import type { ProviderAuthContext } from "max/plugin-sdk/plugin-entry";
+import type { OAuthCredential } from "max/plugin-sdk/provider-auth";
+import { readProviderJsonObjectResponse } from "max/plugin-sdk/provider-http";
 import {
   createOAuthRefreshError,
   createOAuthRefreshResponseError,
   type OAuthCredentials,
   throwIfOAuthLoginAborted,
-} from "aurotrone/plugin-sdk/provider-oauth-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asFiniteNumberInRange } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { sleep } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/provider-oauth-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { asFiniteNumberInRange } from "max/plugin-sdk/string-coerce-runtime";
+import { sleep } from "max/plugin-sdk/text-utility-runtime";
 
 const CONSOLE_ORIGIN = "https://opencode.ai";
 const CONSOLE_URL = `${CONSOLE_ORIGIN}/console`;
-const CLIENT_ID = "aurotrone";
+const CLIENT_ID = "max";
 const REQUEST_TIMEOUT_MS = 30_000;
 
 class OpencodeConsoleOAuthError extends Error {
@@ -146,7 +146,7 @@ export async function loginOpencodeConsole(ctx: ProviderAuthContext): Promise<OA
       title: "OpenCode Console sign-in",
       code: userCode,
       expiresInMinutes: Math.ceil((expiresAt - Date.now()) / 60_000),
-      message: "Confirm this code, then pick the workspace Aurotrone should use.",
+      message: "Confirm this code, then pick the workspace Max should use.",
     });
   } else {
     await ctx.prompter.note(

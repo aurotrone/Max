@@ -1,7 +1,7 @@
 import type {
   MemoryEntryProvenance,
   MemoryExtraPath,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 import type { ExactPathSpecificity } from "./manager-search-types.js";
 import { applyMMRToHybridResults, type MMRConfig } from "./mmr.js";
 import {

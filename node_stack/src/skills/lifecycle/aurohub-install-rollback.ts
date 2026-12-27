@@ -1,5 +1,5 @@
 import path from "node:path";
-import { stableStringify } from "@aurotrone/normalization-core";
+import { stableStringify } from "@max/normalization-core";
 import type { PackageDirInstallTransaction } from "../../infra/install-package-dir.js";
 import { resolveAuroHubSkillStatusLinkSync } from "./aurohub-status.js";
 import {

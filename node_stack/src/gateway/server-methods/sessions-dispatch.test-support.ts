@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, vi } from "vitest";
 import type {
   SessionsDispatchParams,
@@ -104,7 +104,7 @@ vi.mock("../session-utils.js", async (importOriginal) => {
       }
       let storePath = sessionTargets.get(target);
       if (!storePath) {
-        storePath = path.join(tempDirs.make("aurotrone-dispatch-session-"), "sessions.json");
+        storePath = path.join(tempDirs.make("max-dispatch-session-"), "sessions.json");
         for (const [sessionKey, entry] of Object.entries(target.store)) {
           replaceSessionEntrySync({ agentId: target.agentId, storePath, sessionKey }, entry);
         }
@@ -185,7 +185,7 @@ export function makeSessionTarget(entry?: DispatchSessionEntry) {
   }
   return {
     agentId: "main",
-    storePath: "/tmp/aurotrone-agent.sqlite",
+    storePath: "/tmp/max-agent.sqlite",
     canonicalKey: dispatchTestSessionKey,
     storeKeys: [dispatchTestSessionKey],
     store,

@@ -57,7 +57,7 @@ suite.define(() => {
         ).toBe(true);
         const advice = row.locator(".settings-row__desc").filter({ hasText: "check its sign-in" });
         const premature = await advice.count();
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(
             page,
             row,
@@ -81,7 +81,7 @@ suite.define(() => {
         await page.locator(".model-providers__installed-agents").getByRole("button").click();
         await expect.poll(() => row.textContent()).toContain("Models available");
         expect(await advice.count()).toBe(0);
-        expect(await gateway.getRequests("aurotrone.setup.runtime.start")).toHaveLength(0);
+        expect(await gateway.getRequests("max.setup.runtime.start")).toHaveLength(0);
         expect(premature, before ?? "Initial row must not demand sign-in before discovery").toBe(0);
       },
     );

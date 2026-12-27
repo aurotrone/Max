@@ -5,7 +5,7 @@ import {
 } from "../../../config/deferred-plugin-migration-config.js";
 import { resolveConfigWidePluginMetadataSnapshot } from "../../../config/io.plugin-metadata.js";
 import { ConfigMutationConflictError } from "../../../config/mutation-conflict.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { loadInstalledPluginIndexInstallRecordsSync } from "../../../plugins/installed-plugin-index-records.js";
 import { resolvePluginManifestInstallOwner } from "../../../plugins/manifest-install-owner.js";
@@ -28,7 +28,7 @@ type InstalledPluginIdOwner = {
 
 export type InstalledPluginIdRecovery = ReadonlyMap<string, InstalledPluginIdOwner>;
 
-async function resolveInstalledPluginIdOwners(config: AurotroneConfig, env: NodeJS.ProcessEnv) {
+async function resolveInstalledPluginIdOwners(config: MaxConfig, env: NodeJS.ProcessEnv) {
   await using cache = createPluginCache();
   return withPluginCache(cache, () => {
     const records = loadInstalledPluginIndexInstallRecordsSync({ env });
@@ -108,7 +108,7 @@ async function resolveInstalledPluginIdOwners(config: AurotroneConfig, env: Node
 }
 
 export async function recoverInstalledPluginConfigIds(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
   repair?: {
     previousRecovery: InstalledPluginIdRecovery | undefined;
@@ -116,7 +116,7 @@ export async function recoverInstalledPluginConfigIds(
     records: Record<string, PluginInstallRecord>;
   },
 ): Promise<{
-  config: AurotroneConfig;
+  config: MaxConfig;
   changes: string[];
   notices: string[];
   recovery: InstalledPluginIdRecovery;
@@ -166,7 +166,7 @@ export async function recoverInstalledPluginConfigIds(
 }
 
 export async function assertInstalledPluginIdRecoveryCurrent(
-  config: AurotroneConfig,
+  config: MaxConfig,
   recovery: InstalledPluginIdRecovery | undefined,
   env: NodeJS.ProcessEnv,
 ): Promise<void> {

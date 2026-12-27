@@ -1,5 +1,5 @@
 import type { AcpxRuntime as UpstreamRuntime } from "acpx/runtime";
-import { createLazyRuntimeMethodBinder } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeMethodBinder } from "max/plugin-sdk/lazy-runtime";
 import type {
   AcpRuntime,
   AcpRuntimeCapabilities,

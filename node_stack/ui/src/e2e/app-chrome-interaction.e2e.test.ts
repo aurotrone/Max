@@ -59,8 +59,8 @@ suite.define(() => {
         models: [
           {
             contextWindow: 1_000_000,
-            id: "gpt-5.6-sol-aurotrone",
-            name: "openai/gpt-5.6-sol-aurotrone",
+            id: "gpt-5.6-sol-max",
+            name: "openai/gpt-5.6-sol-max",
             provider: "openai",
           },
           ...scrollModels,

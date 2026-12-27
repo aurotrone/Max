@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { resolveExplicitConfigWriteTarget } from "../../channels/plugins/config-writes.js";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
 import { normalizeChatChannelId } from "../../channels/registry.js";
@@ -247,7 +247,7 @@ export const handleAllowlistCommand: CommandHandler = async (params, allowTextCo
     }
     if (supportsStore && storeReadFailed) {
       lines.push(
-        "Paired allowFrom (store): unavailable (read failed). Retry this command; if it still fails, run aurotrone doctor.",
+        "Paired allowFrom (store): unavailable (read failed). Retry this command; if it still fails, run max doctor.",
       );
     } else if (supportsStore && storeAllowFrom.length > 0) {
       lines.push(`Paired allowFrom (store): ${formatEntryList(normalizeValues(storeAllowFrom))}`);

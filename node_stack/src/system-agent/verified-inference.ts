@@ -28,7 +28,7 @@ import type { ResolvedProviderAuth } from "../agents/model-auth-runtime-shared.j
 import { resolveApiKeyForProviderCore } from "../agents/model-auth.js";
 import { cloneConfigWithResolutionFacts } from "../config/resolution-facts.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import { normalizePluginsConfig } from "../plugins/config-state.js";
 import { passesManifestOwnerBasePolicy } from "../plugins/manifest-owner-policy.js";
 import { loadPluginRegistrySnapshot } from "../plugins/plugin-registry.js";
@@ -58,7 +58,7 @@ type SystemAgentVerifiedExecutionRoute =
     });
 
 type SystemAgentVerifiedInferenceState = Readonly<{
-  config: AurotroneConfig;
+  config: MaxConfig;
   route: SystemAgentVerifiedExecutionRoute;
 }>;
 
@@ -112,7 +112,7 @@ export function resolveSystemAgentExpectedAgentHarnessRuntimeArtifact(
 ): ExpectedAgentHarnessRuntimeArtifact | undefined {
   if (
     binding.execution.runner !== "embedded" ||
-    binding.execution.agentHarnessRuntimeOverride === "aurotrone"
+    binding.execution.agentHarnessRuntimeOverride === "max"
   ) {
     return undefined;
   }
@@ -165,7 +165,7 @@ function loadRouteAuthProfileStore(
 }
 
 function projectRelevantPlugins(
-  config: AurotroneConfig,
+  config: MaxConfig,
   route: SystemAgentConfiguredRouteIdentity | null,
   ownerPluginIds: readonly string[],
 ): unknown {
@@ -205,7 +205,7 @@ function projectOwnerPluginRuntime(record: SystemAgentOwnerPluginRegistryRecord)
 }
 
 function projectOwnerPluginRuntimes(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   route: SystemAgentConfiguredRoute;
   ownerPluginIds: readonly string[];
 }): readonly SystemAgentOwnerPluginRuntimeIdentity[] {
@@ -229,7 +229,7 @@ function projectOwnerPluginRuntimes(params: {
 }
 
 function projectOwnerPluginArtifacts(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   route: SystemAgentConfiguredRoute;
   ownerPluginIds: readonly string[];
 }): SystemAgentOwnerPluginArtifactIdentity[] {
@@ -259,7 +259,7 @@ function projectOwnerPluginArtifacts(params: {
   });
 }
 async function projectVerifiedExecutionFingerprint(
-  config: AurotroneConfig,
+  config: MaxConfig,
   route: SystemAgentVerifiedExecutionRoute,
   ownerPluginIds: readonly string[],
 ) {
@@ -284,7 +284,7 @@ async function projectVerifiedExecutionFingerprint(
 }
 
 function resolveRouteHarnessOwnerPluginIds(
-  config: AurotroneConfig,
+  config: MaxConfig,
   route: SystemAgentConfiguredRoute,
 ): string[] {
   if (route.runner !== "embedded") {
@@ -298,7 +298,7 @@ function resolveRouteHarnessOwnerPluginIds(
       modelId: route.model,
       agentId: route.agentId,
     }).runtime;
-  if (runtime === "aurotrone") {
+  if (runtime === "max") {
     return [];
   }
   const workspaceDir = resolveAgentWorkspaceDir(config, route.agentId, process.env);
@@ -311,7 +311,7 @@ function resolveRouteHarnessOwnerPluginIds(
 }
 
 function resolveRouteOwnerPluginIds(
-  config: AurotroneConfig,
+  config: MaxConfig,
   route: SystemAgentConfiguredRoute,
 ): string[] {
   const workspaceDir = resolveAgentWorkspaceDir(config, route.agentId, process.env);
@@ -335,7 +335,7 @@ function resolveRouteOwnerPluginIds(
 }
 
 export function captureSystemAgentOwnerPluginArtifacts(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   executionRoute: SystemAgentConfiguredRoute;
 }): SystemAgentOwnerPluginArtifactSnapshot {
   const ownerPluginIds = resolveRouteOwnerPluginIds(params.config, params.executionRoute);
@@ -386,7 +386,7 @@ async function resolveExecutionAuthFingerprint(
       }
     }
     if (kind === "plugin-harness") {
-      if (route.agentHarnessRuntimeOverride === "aurotrone") {
+      if (route.agentHarnessRuntimeOverride === "max") {
         return undefined;
       }
       return fingerprintOpaqueRuntimeOwner({
@@ -453,7 +453,7 @@ async function resolveExecutionAuthFingerprint(
         credential,
       });
     }
-    if (route.agentHarnessRuntimeOverride !== "aurotrone") {
+    if (route.agentHarnessRuntimeOverride !== "max") {
       const harnessId = route.agentHarnessRuntimeOverride;
       const harness = getRegisteredAgentHarness(harnessId)?.harness;
       if (harness?.authBootstrap === "harness") {
@@ -575,7 +575,7 @@ export async function createSystemAgentVerifiedInferenceBinding(params: {
     }
   }
   const pluginHarnessId =
-    execution.runner === "embedded" && successfulHarnessId !== "aurotrone"
+    execution.runner === "embedded" && successfulHarnessId !== "max"
       ? successfulHarnessId
       : undefined;
   if (pluginHarnessId) {
@@ -740,7 +740,7 @@ export async function resolveSystemAgentVerifiedInferenceState(
     }
   } else if (
     binding.execution.runner === "embedded" &&
-    binding.execution.agentHarnessRuntimeOverride !== "aurotrone"
+    binding.execution.agentHarnessRuntimeOverride !== "max"
   ) {
     const harnessId = binding.execution.agentHarnessRuntimeOverride;
     const artifactId = binding.auth.runtimeArtifactId?.trim();

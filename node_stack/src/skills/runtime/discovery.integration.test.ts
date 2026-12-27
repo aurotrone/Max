@@ -56,7 +56,7 @@ function request(dir = workspace): WorkspaceSkillSourceRequest {
   return {
     sourcePlan: {
       workspaceDir: dir,
-      roots: [{ dir: skills, source: "aurotrone-workspace", tier: "workspace" }],
+      roots: [{ dir: skills, source: "max-workspace", tier: "workspace" }],
       pluginSkillRoots: [],
       managedSkillsDir: skills,
     },
@@ -232,7 +232,7 @@ it("retires idle discovery workers while retaining the catalog and explicit refr
     }
     const exited = once(worker, "exit", { signal: AbortSignal.timeout(5_000) });
     clock.mockReturnValue(1_000);
-    channel("aurotrone.memory.critical").publish(undefined);
+    channel("max.memory.critical").publish(undefined);
     await expect(
       withinTest(exited, signal),
       "idle discovery worker exits after critical pressure",
@@ -297,7 +297,7 @@ it("applies config refresh on the healthy worker and drops departed sources", as
 
 it("batches fresh agent discovery without separate root-planning passes", async () => {
   const other = temporary.make("skills-batch-agent-");
-  vi.stubEnv("AUROTRONE_BUNDLED_SKILLS_DIR", temporary.make("skills-batch-bundled-"));
+  vi.stubEnv("MAX_BUNDLED_SKILLS_DIR", temporary.make("skills-batch-bundled-"));
   const config = agentConfig({ main: { workspace }, second: { workspace: other } });
   await Promise.all([write("Original"), write("Other", other)]);
   const tasks = vi.spyOn(WorkerTaskPool.prototype, "run");
@@ -373,7 +373,7 @@ it("republishes a read whose registration a config refresh retired mid-scan", as
 
 it("keeps watching disabled after config refresh supersedes a skill status read", async () => {
   await write("Original instructions");
-  vi.stubEnv("AUROTRONE_BUNDLED_SKILLS_DIR", temporary.make("skills-watch-disabled-bundled-"));
+  vi.stubEnv("MAX_BUNDLED_SKILLS_DIR", temporary.make("skills-watch-disabled-bundled-"));
   const config = {
     ...agentConfig({ main: { workspace } }),
     skills: { load: { watch: true } },
@@ -445,21 +445,21 @@ it("still fails a read whose registration a shutdown retired mid-scan", async ()
 it("keeps each source environment while refreshing a reused worker's plans and prompt paths", async () => {
   const firstHome = temporary.make("skills-first-home-");
   const secondHome = temporary.make("skills-second-home-");
-  const writeManaged = (home: string, text: string) => write(text, home, ".aurotrone/skills/guide");
+  const writeManaged = (home: string, text: string) => write(text, home, ".max/skills/guide");
   const config = { plugins: { enabled: false }, skills: { load: { extraDirs: ["~/extra"] } } };
   const prepare = async (home: string, description: string) => {
     await writeManaged(home, description);
     vi.stubEnv("HOME", home);
     vi.stubEnv("USERPROFILE", home);
-    vi.stubEnv("AUROTRONE_HOME", path.join(home, "effective-home"));
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone"));
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", undefined);
-    vi.stubEnv("AUROTRONE_BUNDLED_SKILLS_DIR", path.join(home, "bundled"));
+    vi.stubEnv("MAX_HOME", path.join(home, "effective-home"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(home, ".max"));
+    vi.stubEnv("MAX_CONFIG_PATH", undefined);
+    vi.stubEnv("MAX_BUNDLED_SKILLS_DIR", path.join(home, "bundled"));
     const planned = await plannedSource(workspace, { config });
     expect(planned.plan).toMatchObject({
       userHomeDir: home,
-      stateDir: path.join(home, ".aurotrone"),
-      managedSkillsDir: path.join(home, ".aurotrone", "skills"),
+      stateDir: path.join(home, ".max"),
+      managedSkillsDir: path.join(home, ".max", "skills"),
       bundledSkillsDir: path.join(home, "bundled"),
       roots: expect.arrayContaining([
         expect.objectContaining({ dir: path.join(home, "effective-home", "extra") }),
@@ -556,7 +556,7 @@ it.each([false, true])(
       await write("Personal", home, ".agents/skills/guide");
     }
     const input = request();
-    input.sourcePlan.roots = [{ dir: skills, source: "aurotrone-workspace", tier: "workspace" }];
+    input.sourcePlan.roots = [{ dir: skills, source: "max-workspace", tier: "workspace" }];
     expect(await descriptions(input, false)).toEqual(missing ? [] : ["Personal"]);
     const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
     const { watch, ready } = observeWatchAdmission();

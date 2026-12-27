@@ -47,7 +47,7 @@ const workflowToolingClosure = [
   "scripts/lib/numeric-options.mjs",
 ];
 const maxRecordBytes = 256 * 1024;
-const prefix = "AUROTRONE_FROZEN_TARGET_";
+const prefix = "MAX_FROZEN_TARGET_";
 const shellOwners = {
   "release-typed-onboarding": [
     "typed_onboarding_contract",
@@ -82,9 +82,9 @@ const shellOwners = {
   "upgrade-survivor": [
     ["upgrade_survivor_capabilities", "upgrade_skill_library_contract"],
     [
-      "AUROTRONE_FROZEN_UPGRADE_SURVIVOR_SKILL_LIBRARY_MODE",
-      "AUROTRONE_FROZEN_UPGRADE_SURVIVOR_TOOL_SEARCH_RECIPE",
-      "AUROTRONE_FROZEN_UPGRADE_SURVIVOR_MEMBERSHIP_MODE",
+      "MAX_FROZEN_UPGRADE_SURVIVOR_SKILL_LIBRARY_MODE",
+      "MAX_FROZEN_UPGRADE_SURVIVOR_TOOL_SEARCH_RECIPE",
+      "MAX_FROZEN_UPGRADE_SURVIVOR_MEMBERSHIP_MODE",
     ],
   ],
 };
@@ -107,14 +107,14 @@ const supportFiles = {
     "auth-profile-store-assertions.mjs",
     "env-limits.mjs",
     "text-file-utils.mjs",
-    "aurotrone-state-paths.mjs",
+    "max-state-paths.mjs",
     "fixtures/common.mjs",
   ],
   "codex-on-demand": [
     "auth-profile-store-assertions.mjs",
     "codex-install-utils.mjs",
     "codex-release-package-assertions.mjs",
-    "aurotrone-state-paths.mjs",
+    "max-state-paths.mjs",
     "plugin-index-sqlite.mjs",
     "fixtures/common.mjs",
     "env-limits.mjs",
@@ -122,7 +122,7 @@ const supportFiles = {
   ],
   "kitchen-sink-plugin": [
     "env-limits.mjs",
-    "aurotrone-state-paths.mjs",
+    "max-state-paths.mjs",
     "plugin-index-sqlite.mjs",
     "plugin-uninstall-assertions.mjs",
     "text-file-utils.mjs",
@@ -138,7 +138,7 @@ const supportFiles = {
     "fixtures/mock-openai-config.mjs",
     "env-limits.mjs",
     "text-file-utils.mjs",
-    "aurotrone-state-paths.mjs",
+    "max-state-paths.mjs",
     "plugin-uninstall-assertions.mjs",
     "release-assertion-files.mjs",
     "package-compat.mjs",
@@ -155,7 +155,7 @@ const selectedMetadata = {
     "scripts/e2e/lib/fixtures/mock-openai-config.mjs",
   ],
   "session-runtime-context": [
-    "src/state/aurotrone-agent-db-session-migrations.ts",
+    "src/state/max-agent-db-session-migrations.ts",
     "src/commands/doctor-session-transcripts.ts",
     "src/agents/embedded-agent-runner/run/runtime-context-prompt.ts",
     "src/config/zod-schema.session.ts",
@@ -205,7 +205,7 @@ async function planWorkflowAdmission(input) {
   );
   if (
     input.version !== 2 ||
-    input.repository !== "aurotrone/aurotrone" ||
+    input.repository !== "max/Max" ||
     !["parent", "release-checks", "reusable", "package"].includes(input.workflow)
   ) {
     throw new Error("invalid workflow admission identity");
@@ -287,7 +287,7 @@ async function planWorkflowAdmission(input) {
   }
   if (
     !/^[a-f0-9]{64}$/u.test(input.binding.inputsDigest) ||
-    !input.binding.workflowRef?.startsWith(`aurotrone/aurotrone/.github/workflows/`)
+    !input.binding.workflowRef?.startsWith(`max/Max/.github/workflows/`)
   ) {
     throw new Error("missing workflow input binding");
   }
@@ -471,7 +471,7 @@ async function planWorkflowAdmission(input) {
         normalizeUpgradeSurvivorBaselineSpec(options.upgradeSurvivorBaseline),
         ...parseUpgradeSurvivorBaselineSpecs(options.upgradeSurvivorBaselines),
       ];
-      if (!specs[0] || specs.some((spec) => !/^aurotrone@[0-9]/u.test(spec))) {
+      if (!specs[0] || specs.some((spec) => !/^max@[0-9]/u.test(spec))) {
         throw new Error("unresolved upgrade baselines at the execution boundary");
       }
       specs.forEach(assertSupportedUpgradeSurvivorBaselineSpec);
@@ -641,7 +641,7 @@ async function preflightWorkflow(input) {
     plan.sourcePaths.includes("scripts/lib/update-compat-inventory.json")
   ) {
     const selected = verified.createFrozenTargetSource(input.selected.root, input.selected.sha);
-    const { version, aurotrone } = JSON.parse(required(selected, "package.json"));
+    const { version, max } = JSON.parse(required(selected, "package.json"));
     const { parseReleaseVersion } = await import("./lib/release-version.mjs");
     if (
       typeof version !== "string" ||
@@ -669,7 +669,7 @@ async function preflightWorkflow(input) {
       )
     ) {
       const { supportsUpdateSchemas } = await import("./lib/update-compat-contract.mjs");
-      const target = aurotrone?.schemaVersions;
+      const target = max?.schemaVersions;
       if (!target || !supportsUpdateSchemas(target, target)) {
         throw new Error("invalid first-hop target schemas");
       }
@@ -924,7 +924,7 @@ async function preflightFrozenTargetContracts(
     ],
     "admission request",
   );
-  if (input.version !== 1 || input.repository !== "aurotrone/aurotrone") {
+  if (input.version !== 1 || input.repository !== "max/Max") {
     throw new Error("invalid admission identity");
   }
   const allow = boolean(input.allowFrozenTargetScenarioOmissions);
@@ -1038,9 +1038,9 @@ async function preflightFrozenTargetContracts(
   const env = {
     PATH: process.env.PATH,
     LANG: "C.UTF-8",
-    AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: allow ? "1" : "0",
-    AUROTRONE_SELECTED_SHA: input.selected.sha,
-    AUROTRONE_TOOLING_SHA: input.tooling.sha,
+    MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: allow ? "1" : "0",
+    MAX_SELECTED_SHA: input.selected.sha,
+    MAX_TOOLING_SHA: input.tooling.sha,
   };
   const deadline = Date.now() + 60_000;
   const shell = (command, args) => {
@@ -1108,7 +1108,7 @@ async function preflightFrozenTargetContracts(
       const output = shell(
         `${[fn]
           .flat()
-          .map((name) => `aurotrone_resolve_frozen_${name} "$1" "$2";`)
+          .map((name) => `max_resolve_frozen_${name} "$1" "$2";`)
           .join(" ")} shift 2; for key in "$@"; do printf "%s\\0" "\${!key}"; done`,
         [roots.selected, roots.tooling, ...names],
       ).split("\0");
@@ -1138,7 +1138,7 @@ async function preflightFrozenTargetContracts(
       if (missing !== undefined) {
         args.push(missing);
       }
-      const value = shell('aurotrone_resolve_frozen_target_file "$@"', args).trimEnd();
+      const value = shell('max_resolve_frozen_target_file "$@"', args).trimEnd();
       contract.files.push(bindPath(value));
     }
     if (consumer === "codex-on-demand") {
@@ -1151,7 +1151,7 @@ async function preflightFrozenTargetContracts(
     }
     if (consumer === "update-corrupt-plugin") {
       required(sources.tooling, "scripts/lib/update-compat-contract.mjs");
-      required(sources.tooling, "scripts/lib/aurotrone-e2e-instance.sh");
+      required(sources.tooling, "scripts/lib/max-e2e-instance.sh");
       required(sources.tooling, "scripts/lib/docker-e2e-watchdog.mjs");
       required(sources.tooling, "scripts/lib/direct-run.mjs");
     }
@@ -1168,7 +1168,7 @@ async function preflightFrozenTargetContracts(
       contract.modes.releaseTrain = train;
       if (train === "extended-stable") {
         const dir = "scripts/e2e/lib/upgrade-survivor";
-        const selected = shell('aurotrone_resolve_frozen_target_file "$@"', [
+        const selected = shell('max_resolve_frozen_target_file "$@"', [
           roots.selected,
           dir,
         ]).trimEnd();
@@ -1212,7 +1212,7 @@ async function preflightFrozenTargetContracts(
           "scripts/e2e/lib/env-limits.mjs",
           "scripts/e2e/lib/text-file-utils.mjs",
         ]) {
-          const selectedFile = shell('aurotrone_resolve_frozen_target_file "$@"', [
+          const selectedFile = shell('max_resolve_frozen_target_file "$@"', [
             roots.selected,
             path,
           ]).trimEnd();

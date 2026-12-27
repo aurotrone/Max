@@ -1,16 +1,16 @@
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
-import { root, type Root } from "@aurotrone/fs-safe";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok } from "@aurotrone/normalization-core/result";
+import { root, type Root } from "@max/fs-safe";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { err, ok } from "@max/normalization-core/result";
 import { z } from "zod";
-import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/max-state-db-readonly.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
 import {
-  openAurotroneStateDatabaseForDoctor,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabaseForDoctor,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { openClientCredentialCustodyAsync } from "./client-credential-store.js";
 import {
   normalizeExecApprovalsInternal,
@@ -131,7 +131,7 @@ export function detectLegacyExecApprovals(params: {
   stateDir: string;
   doctorOnlyStateMigrations?: boolean;
 }): LegacyExecApprovalsDetection {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: params.stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: params.stateDir };
   const sourcePath = resolveExecApprovalsPath(env);
   const sourcePresent = legacyMigrationSourceOrClaimMayExist(sourcePath, DOCTOR_CLAIM_SUFFIX);
   return {
@@ -158,7 +158,7 @@ export async function detectStartupLegacyExecApprovals(params: {
     return detected;
   }
   try {
-    const facts = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+    const facts = await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
       ({ db }) => readLegacyExecApprovalsPreparationFacts(db, sourcePath),
       { env },
     );
@@ -290,7 +290,7 @@ function retainLegacyExecApprovals(
 ): LegacyExecApprovalsDiagnostic {
   const diagnostic = {
     code,
-    message: `${code}: Retained legacy exec approvals at ${sourcePath}; no legacy policy or socket credentials were imported. Canonical SQLite approvals remain authoritative; without canonical policy, exec remains unavailable. An older node host or external writer may still be writing this file. Stop the Gateway and node hosts, then reconcile this file with a verified copy of the intended exec policy; preserve existing SQLite policy. Run \`aurotrone doctor --fix\` against the same state directory.`,
+    message: `${code}: Retained legacy exec approvals at ${sourcePath}; no legacy policy or socket credentials were imported. Canonical SQLite approvals remain authoritative; without canonical policy, exec remains unavailable. An older node host or external writer may still be writing this file. Stop the Gateway and node hosts, then reconcile this file with a verified copy of the intended exec policy; preserve existing SQLite policy. Run \`max doctor --fix\` against the same state directory.`,
   };
   recordStartupMigrationWarnings([diagnostic.message]);
   return diagnostic;
@@ -390,7 +390,7 @@ async function decideAndRecordMigration(params: {
   sourceKey: string;
   decision: MigrationDecision;
 }> {
-  const source = await openAurotroneStateDatabaseForDoctor({ env: params.env });
+  const source = await openMaxStateDatabaseForDoctor({ env: params.env });
   const capturedLegacyFile =
     params.emptyStub?.file ?? (params.snapshot.legacy.ok ? params.snapshot.legacy.value : null);
   using credentials =
@@ -401,7 +401,7 @@ async function decideAndRecordMigration(params: {
   const runId = `${sourceKey}:${params.snapshot.sha256.slice(0, 16)}`;
   const now = Date.now();
   const write = () =>
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         const canonical = readExecApprovalsConfigRow(db);
         const { legacy, legacyFile, decision, removeSource } = decideLegacyExecApprovals({

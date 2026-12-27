@@ -1,10 +1,10 @@
-import { createRealtimeVoiceAudioQueue } from "aurotrone/plugin-sdk/realtime-voice-audio-queue";
+import { createRealtimeVoiceAudioQueue } from "max/plugin-sdk/realtime-voice-audio-queue";
 import {
   createLazyRealtimeVoiceBridgeLifecycle,
   REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ,
   type RealtimeVoiceProviderPlugin,
-} from "aurotrone/plugin-sdk/realtime-voice-provider";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/realtime-voice-provider";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 const isConfigured: NonNullable<RealtimeVoiceProviderPlugin["isConfigured"]> = ({
   providerConfig,

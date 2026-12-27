@@ -1,7 +1,7 @@
 import { deferSqlitePostCommitPublication } from "../../infra/sqlite-post-commit.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import type { MaxStateDatabase } from "../../state/max-state-db-contract.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import type { CronStoreFile } from "../types.js";
 import { readCronJobNamesInDatabase } from "./job-name.kernel.js";
 import { readCronStoreFingerprints } from "./row-codec.js";
@@ -20,10 +20,10 @@ type SaveCommand = {
   };
 }[keyof CronStoreSaveWorkerOperations];
 
-export function executeCronStoreSaveCommand(command: SaveCommand, database: AurotroneStateDatabase) {
+export function executeCronStoreSaveCommand(command: SaveCommand, database: MaxStateDatabase) {
   let committed = false;
   try {
-    const result = runAurotroneStateWriteTransaction(
+    const result = runMaxStateWriteTransaction(
       ({ db }) => {
         let value: CronStoreFile | undefined;
         if (command.type === "cron.saveChanges") {

@@ -32,7 +32,7 @@ scenario:
     channel: qa-channel
     retryCount: 0
     timeoutMs: 420000
-    summary: Run with `pnpm aurotrone qa suite --provider-mode live-frontier --cli-auth-mode subscription --model claude-cli/claude-sonnet-4-6 --alt-model claude-cli/claude-sonnet-4-6 --scenario cron-claude-cli-owner-management`.
+    summary: Run with `pnpm max qa suite --provider-mode live-frontier --cli-auth-mode subscription --model claude-cli/claude-sonnet-4-6 --alt-model claude-cli/claude-sonnet-4-6 --scenario cron-claude-cli-owner-management`.
     config:
       requiredProviderMode: live-frontier
       requiredProvider: claude-cli
@@ -68,7 +68,7 @@ flow:
             expr: "state.getSnapshot().messages.filter((row) => row.direction === 'outbound').length"
         - set: sent
           value:
-            expr: "await transport.sendInbound({ conversation: { id: config.conversationId, kind: 'group' }, senderId: 'qa-cli-owner', senderName: 'QA Owner', text: `@aurotrone Use the automations tool: first get the automation with jobId ${job.id}, then update it with enabled set to false. If both calls succeed, reply exactly ${config.doneMarker}. If any call fails, reply ${config.failedMarker} followed by the exact error text.` })"
+            expr: "await transport.sendInbound({ conversation: { id: config.conversationId, kind: 'group' }, senderId: 'qa-cli-owner', senderName: 'QA Owner', text: `@max Use the automations tool: first get the automation with jobId ${job.id}, then update it with enabled set to false. If both calls succeed, reply exactly ${config.doneMarker}. If any call fails, reply ${config.failedMarker} followed by the exact error text.` })"
         - set: reply
           value:
             expr: "await waitForCondition(() => state.getSnapshot().messages.filter((row) => row.direction === 'outbound').slice(sinceIndex).find((row) => row.conversation.id === config.conversationId && (row.text.includes(config.doneMarker) || row.text.includes(config.failedMarker))), liveTurnTimeoutMs(env, 300000), 500)"

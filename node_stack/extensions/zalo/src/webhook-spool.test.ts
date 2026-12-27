@@ -1,5 +1,5 @@
-import { closeAurotroneStateDatabaseForTest } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createChannelIngressMonitor } from "aurotrone/plugin-sdk/channel-outbound";
+import { closeMaxStateDatabaseForTest } from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createChannelIngressMonitor } from "max/plugin-sdk/channel-outbound";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { zaloWebhookIngressRuntime } from "./webhook-spool.js";
 import {
@@ -17,8 +17,8 @@ vi.mock("./runtime.js", () => ({
   getZaloRuntime: () => ({ state: { openChannelIngressQueue: () => selectedQueue } }),
 }));
 
-vi.mock("aurotrone/plugin-sdk/channel-outbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-outbound")>();
+vi.mock("max/plugin-sdk/channel-outbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-outbound")>();
   return { ...actual, createChannelIngressMonitor: vi.fn(actual.createChannelIngressMonitor) };
 });
 
@@ -71,7 +71,7 @@ function rawEvent(params: Parameters<typeof createZaloWebhookTestEvent>[0]): str
 }
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 

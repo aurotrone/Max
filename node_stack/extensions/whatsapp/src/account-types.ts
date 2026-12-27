@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 
 export type WhatsAppAccountConfig = NonNullable<
-  NonNullable<NonNullable<AurotroneConfig["channels"]>["whatsapp"]>["accounts"]
+  NonNullable<NonNullable<MaxConfig["channels"]>["whatsapp"]>["accounts"]
 >[string];

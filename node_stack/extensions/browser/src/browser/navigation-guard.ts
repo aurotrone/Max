@@ -6,13 +6,13 @@ import {
   resolvePinnedHostnameWithPolicy,
   type LookupFn,
   type SsrFPolicy,
-} from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/security-runtime";
 import { isOperatorOnlyBrowserPageUrl } from "./cdp-target-filter.js";
 
 const NETWORK_NAVIGATION_PROTOCOLS = new Set(["http:", "https:"]);
 const SAFE_NON_NETWORK_URLS = new Set(["about:blank"]);
 const BROWSER_NAVIGATION_CREDENTIALS_BLOCKED_MESSAGE =
-  "Navigation blocked: URL-embedded credentials are not supported for page navigation. Set HTTP Basic auth with `aurotrone browser set credentials <username> <password>` or use an authenticated browser profile.";
+  "Navigation blocked: URL-embedded credentials are not supported for page navigation. Set HTTP Basic auth with `max browser set credentials <username> <password>` or use an authenticated browser profile.";
 
 function isAllowedNonNetworkNavigationUrl(parsed: URL): boolean {
   return SAFE_NON_NETWORK_URLS.has(parsed.href);
@@ -156,7 +156,7 @@ export async function assertChromeMcpNavigationAllowed(
   await assertBrowserNavigationAllowed(opts);
   if (requiresInspectableBrowserNavigationRedirectsForUrl(opts.url, opts.ssrfPolicy)) {
     throw new InvalidBrowserNavigationUrlError(
-      'Navigation blocked: strict browser SSRF policy requires redirect-hop inspection, which existing-session (Chrome MCP) profiles cannot provide; use a profile with driver "aurotrone" for strict navigation',
+      'Navigation blocked: strict browser SSRF policy requires redirect-hop inspection, which existing-session (Chrome MCP) profiles cannot provide; use a profile with driver "max" for strict navigation',
     );
   }
 }

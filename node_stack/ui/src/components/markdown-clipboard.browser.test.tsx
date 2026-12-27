@@ -87,7 +87,7 @@ async function mountCopy(surface: "code" | "table" | "mermaid" | "message") {
     );
     button = owner.querySelector(selectors[surface]);
   } else if (surface === "mermaid") {
-    const diagram = document.createElement("aurotrone-mermaid");
+    const diagram = document.createElement("max-mermaid");
     diagram.source = "flowchart LR\nA --> B";
     owner.append(diagram);
     await diagram.updateComplete;
@@ -186,7 +186,7 @@ describe("Markdown clipboard operation lifetime", () => {
             window.dispatchEvent(
               new MessageEvent("message", {
                 source: frame.contentWindow,
-                data: { type: "aurotrone:widget-snapshot", id: request.id, dataUrl },
+                data: { type: "max:widget-snapshot", id: request.id, dataUrl },
               }),
             );
           });
@@ -296,7 +296,7 @@ describe("Markdown clipboard operation lifetime", () => {
   it("retires a Mermaid copy when its source changes on the connected element", async () => {
     const pending = delayFirstWrite();
     const { owner, button } = await mountCopy("mermaid");
-    const diagram = owner.querySelector("aurotrone-mermaid")!;
+    const diagram = owner.querySelector("max-mermaid")!;
     button.click();
     diagram.source = "flowchart LR\nC --> D";
     await diagram.updateComplete;

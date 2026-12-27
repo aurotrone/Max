@@ -23,7 +23,7 @@ Use this when your plugin needs to replace or extend the default context
 pipeline rather than just add memory search or hooks.
 
 ```ts
-import { buildMemorySystemPromptAddition } from "aurotrone/plugin-sdk/core";
+import { buildMemorySystemPromptAddition } from "max/plugin-sdk/core";
 
 export default function (api) {
   api.registerContextEngine("lossless-auro", (ctx) => ({
@@ -79,7 +79,7 @@ threads retain tool continuity. Tool-result text is not secret-masked.
 
 Engines that keep their own message store follow the host transcript with
 `readSessionTranscriptVisibleMessageDelta(...)` from
-`aurotrone/plugin-sdk/context-engine-transcript-runtime`. Persist the returned
+`max/plugin-sdk/context-engine-transcript-runtime`. Persist the returned
 opaque cursor as the engine's watermark, so each `bootstrap` reads only new
 entries, and pass `start: "reset-window"` so a fresh drain begins at the latest
 same-session reset. See
@@ -93,7 +93,7 @@ implemented and delegate it explicitly:
 import {
   buildMemorySystemPromptAddition,
   delegateCompactionToRuntime,
-} from "aurotrone/plugin-sdk/core";
+} from "max/plugin-sdk/core";
 
 export default function (api) {
   api.registerContextEngine("my-memory-engine", (ctx) => ({

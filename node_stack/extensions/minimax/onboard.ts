@@ -1,10 +1,10 @@
-import { findNormalizedProviderValue } from "aurotrone/plugin-sdk/provider-auth";
+import { findNormalizedProviderValue } from "max/plugin-sdk/provider-auth";
 import {
   applyAgentDefaultModelPrimary,
   applyOnboardAuthAgentModelsAndProviders,
   type ModelProviderConfig,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/provider-onboard";
+  type MaxConfig,
+} from "max/plugin-sdk/provider-onboard";
 import {
   buildMinimaxApiModelDefinition,
   MINIMAX_API_BASE_URL,
@@ -13,10 +13,10 @@ import {
 import { MINIMAX_DEFAULT_MODEL_ID } from "./provider-models.js";
 
 function applyMinimaxApiProviderConfigWithBaseUrl(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   modelId: string,
   baseUrl: string,
-): AurotroneConfig {
+): MaxConfig {
   const providers = { ...cfg.models?.providers } as Record<string, ModelProviderConfig>;
   const existingProvider = providers.minimax ?? findNormalizedProviderValue(providers, "minimax");
   const existingModels = existingProvider?.models ?? [];
@@ -53,9 +53,9 @@ function applyMinimaxApiProviderConfigWithBaseUrl(
 }
 
 function createMinimaxApiConfigPair(baseUrl: string) {
-  const provider = (cfg: AurotroneConfig, modelId = MINIMAX_DEFAULT_MODEL_ID): AurotroneConfig =>
+  const provider = (cfg: MaxConfig, modelId = MINIMAX_DEFAULT_MODEL_ID): MaxConfig =>
     applyMinimaxApiProviderConfigWithBaseUrl(cfg, modelId, baseUrl);
-  const defaults = (cfg: AurotroneConfig, modelId = MINIMAX_DEFAULT_MODEL_ID): AurotroneConfig =>
+  const defaults = (cfg: MaxConfig, modelId = MINIMAX_DEFAULT_MODEL_ID): MaxConfig =>
     applyAgentDefaultModelPrimary(provider(cfg, modelId), `minimax/${modelId}`);
   return { provider, defaults };
 }

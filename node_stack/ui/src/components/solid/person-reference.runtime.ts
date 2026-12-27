@@ -1,4 +1,4 @@
-import type { UsersMentionableParams, UsersMentionableResult } from "@aurotrone/gateway-protocol";
+import type { UsersMentionableParams, UsersMentionableResult } from "@max/gateway-protocol";
 import { userProfileDisplayName } from "../../../../src/shared/user-profile-display-name.js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { selectApplicationSession } from "../../app/agent-selection.ts";

@@ -20,7 +20,7 @@ function fixture() {
     nodeVersion: process.version,
     platform: "darwin",
     arch: "arm64",
-    buildArgs: ["-scheme", "AurotroneUITests", "build-for-testing"],
+    buildArgs: ["-scheme", "MaxUITests", "build-for-testing"],
     generatorArgs: ["ios:gen"],
   };
   const write = (relative: string, text = "fixture bytes") => {
@@ -30,17 +30,17 @@ function fixture() {
     return file;
   };
   const build = vi.fn(async () => {
-    write("AurotroneUITests_iphonesimulator.xctestrun", "fixture test configuration");
+    write("MaxUITests_iphonesimulator.xctestrun", "fixture test configuration");
     for (const bundle of [
-      "Aurotrone.app",
-      "AurotroneUITests-Runner.app",
-      "AurotroneUITests-Runner.app/PlugIns/AurotroneUITests.xctest",
+      "Max.app",
+      "MaxUITests-Runner.app",
+      "MaxUITests-Runner.app/PlugIns/MaxUITests.xctest",
     ]) {
       write(`Debug-iphonesimulator/${bundle}/Info.plist`);
       const executable = path.basename(bundle).replace(/\.(app|xctest)$/u, "");
       fs.chmodSync(write(`Debug-iphonesimulator/${bundle}/${executable}`), 0o755);
     }
-    const framework = "Debug-iphonesimulator/Aurotrone.app/Frameworks/Fixture.framework";
+    const framework = "Debug-iphonesimulator/Max.app/Frameworks/Fixture.framework";
     const library = write(`${framework}/Versions/A/Fixture`);
     fs.symlinkSync("A", path.join(path.dirname(path.dirname(library)), "Current"));
   });
@@ -91,14 +91,14 @@ describe("retained iOS qualification native build", () => {
       await prepareIOSReleaseNativeBuild(options);
       const executable = path.join(
         options.buildDir,
-        "DerivedData/Build/Products/Debug-iphonesimulator/Aurotrone.app/Aurotrone",
+        "DerivedData/Build/Products/Debug-iphonesimulator/Max.app/Max",
       );
       if (change === "missing") {
         fs.rmSync(executable);
       } else if (change === "changed") {
         fs.writeFileSync(executable, "changed app");
       } else if (change === "extra") {
-        write("Debug-iphonesimulator/Aurotrone.app/unrecorded.dylib");
+        write("Debug-iphonesimulator/Max.app/unrecorded.dylib");
       } else if (change === "mode") {
         fs.chmodSync(executable, 0o644);
       } else {
@@ -130,7 +130,7 @@ describe("retained iOS qualification native build", () => {
   it("rejects a lone test-run file before admitting native products", async () => {
     const { options, write } = fixture();
     options.build.mockImplementation(async () => {
-      write("AurotroneUITests_iphonesimulator.xctestrun", "test configuration only");
+      write("MaxUITests_iphonesimulator.xctestrun", "test configuration only");
     });
     await expect(prepareIOSReleaseNativeBuild(options)).rejects.toThrow(
       "native-build-products-incomplete",

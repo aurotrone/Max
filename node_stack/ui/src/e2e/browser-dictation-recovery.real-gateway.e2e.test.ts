@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { devices, type BrowserContext, type Page } from "playwright";
 import { expect, it } from "vitest";
 import WebSocket from "ws";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { createDeferred } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.js";
 import {
@@ -21,7 +21,7 @@ import {
 import { waitForCommittedComposerDraft } from "./settle.test-support.ts";
 
 const transcript = "Please save these notes for the next planning meeting.";
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let gateway: Awaited<ReturnType<typeof connectChatGateway>>;
 let startedPath: string;
 let releasePath: string;
@@ -248,7 +248,7 @@ suite.define(() => {
               await stop.tap();
               await waitForTranscriber();
             }
-            if (mode === "reconnect" && process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+            if (mode === "reconnect" && process.env.MAX_CAPTURE_UI_PROOF === "1") {
               await page.screenshot({
                 path: path.join(suite.artifactDir, "dictation-recording.png"),
                 animations: "disabled",
@@ -257,7 +257,7 @@ suite.define(() => {
             await transport.cut();
             if (mode !== "reopen") {
               await waitForControlUiGatewayReconnecting(page);
-              if (mode === "reconnect" && process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+              if (mode === "reconnect" && process.env.MAX_CAPTURE_UI_PROOF === "1") {
                 await pane
                   .getByText(/Dictation stopped because the Gateway disconnected/)
                   .waitFor();
@@ -296,7 +296,7 @@ suite.define(() => {
               });
               await insert.waitFor();
               expect(await restoredComposer.inputValue()).toBe(typed);
-              if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+              if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
                 await active.screenshot({
                   path: path.join(suite.artifactDir, "dictation-recovery-insert.png"),
                   animations: "disabled",
@@ -308,7 +308,7 @@ suite.define(() => {
             await expect.poll(() => restoredComposer.inputValue()).toBe(expected);
             expect(transport.recoveredIds()).toEqual([transport.recordingId()]);
             expect(transport.sends()).toBe(0);
-            if (mode === "reconnect" && process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+            if (mode === "reconnect" && process.env.MAX_CAPTURE_UI_PROOF === "1") {
               await active.screenshot({
                 path: path.join(suite.artifactDir, "dictation-recovered.png"),
                 animations: "disabled",

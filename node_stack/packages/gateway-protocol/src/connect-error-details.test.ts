@@ -94,7 +94,7 @@ it.each([
   failure(
     "pairing-required",
     { details: pairingDetails, message: "connect failed" },
-    "aurotrone devices approve --latest",
+    "max devices approve --latest",
     "scope upgrade pending approval (requestId: req-123)",
   ),
   failure("device-identity-required", {
@@ -104,13 +104,13 @@ it.each([
   failure(
     "pairing-required",
     { reason: "gateway closed (1008): pairing required" },
-    "aurotrone devices approve --latest",
+    "max devices approve --latest",
   ),
-  failure("scope-mismatch", failed("scope mismatch"), "aurotrone devices list"),
+  failure("scope-mismatch", failed("scope mismatch"), "max devices list"),
   failure(
     "auth-rejected",
     failed("device token mismatch"),
-    "aurotrone devices rotate --device <deviceId> --role operator",
+    "max devices rotate --device <deviceId> --role operator",
   ),
   ...["AUTH_DEVICE_TOKEN_STALE", "AUTH_DEVICE_TOKEN_LEGACY"].map((code) =>
     failure(

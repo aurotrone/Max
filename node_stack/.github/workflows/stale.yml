@@ -44,7 +44,7 @@ permissions: {}
 
 jobs:
   stale-lifecycle:
-    if: ${{ github.repository == 'aurotrone/aurotrone' }}
+    if: ${{ github.repository == 'max/Max' }}
     concurrency:
       group: barnacle-stale-lifecycle
       cancel-in-progress: false

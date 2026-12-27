@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveCodexAppServerHomeDir } from "./auth-start-options.js";
 import {
   assertDirectoryIdentityStable,
@@ -23,7 +23,7 @@ import {
 } from "./desktop-app-paths.js";
 
 const MARKETPLACE_NAME = "openai-bundled";
-const UNIFIED_SOURCE_FINGERPRINT = ".aurotrone-unified-source-fingerprint";
+const UNIFIED_SOURCE_FINGERPRINT = ".max-unified-source-fingerprint";
 const activeInstalls = new Map<string, Promise<string>>();
 
 function resolveCodexManagedBundledMarketplacePath(codexHome: string): string {

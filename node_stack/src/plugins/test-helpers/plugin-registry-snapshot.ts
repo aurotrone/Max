@@ -13,7 +13,7 @@ export function writeRegistryPackagePlugin(
   fs.mkdirSync(rootDir, { recursive: true });
   fs.writeFileSync(path.join(rootDir, "index.ts"), "export default { register() {} };\n", "utf8");
   fs.writeFileSync(
-    path.join(rootDir, "aurotrone.plugin.json"),
+    path.join(rootDir, "max.plugin.json"),
     JSON.stringify({
       id: pluginId,
       name: pluginId,

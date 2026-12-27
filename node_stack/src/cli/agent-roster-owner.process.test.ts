@@ -4,9 +4,9 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { acquireGatewayLock, type GatewayLockHandle } from "../infra/gateway-lock.js";
 import {
-  openAurotroneStateDatabase,
-  closeAurotroneStateDatabaseAsync,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  closeMaxStateDatabaseAsync,
+} from "../state/max-state-db.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { localStateOwnerFixtureEntrypoint } from "./cli-entrypoint.test-support.js";
 import { stateOwnerEnv } from "./cli-process-fixture.test-support.js";
@@ -25,7 +25,7 @@ let config: string;
 let fixture: ReturnType<typeof createFixture>;
 
 beforeAll(async () => {
-  root = roots.make("aurotrone-agent-roster-owner-");
+  root = roots.make("max-agent-roster-owner-");
   fixture = createFixture(root);
   claim = await acquireTestPortBlock({ offsets: [0] });
   config = JSON.stringify({
@@ -33,8 +33,8 @@ beforeAll(async () => {
     gateway: { mode: "local", port: claim.port },
   });
   await fs.writeFile(fixture.configPath, config);
-  openAurotroneStateDatabase({ env: fixture.env });
-  await closeAurotroneStateDatabaseAsync();
+  openMaxStateDatabase({ env: fixture.env });
+  await closeMaxStateDatabaseAsync();
   owner = await lock(fixture.env, claim.port);
   expect(owner).not.toBeNull();
 });
@@ -82,7 +82,7 @@ it("creates the roster and workspace after the Gateway releases ownership", asyn
 });
 
 it("completes offline onboarding and releases ownership for Gateway startup", async () => {
-  const offline = createFixture(roots.make("aurotrone-onboard-offline-"));
+  const offline = createFixture(roots.make("max-onboard-offline-"));
   const workspace = path.join(offline.env.HOME, "workspace");
   const result = await offline.run([
     ..."onboard --non-interactive --accept-risk --agent-name first --workspace".split(" "),

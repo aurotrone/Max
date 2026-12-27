@@ -1,7 +1,7 @@
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { logDebug } from "aurotrone/plugin-sdk/logging-core";
-import { saveRemoteMedia } from "aurotrone/plugin-sdk/media-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { logDebug } from "max/plugin-sdk/logging-core";
+import { saveRemoteMedia } from "max/plugin-sdk/media-runtime";
 import {
   getDiscordEndpointRuntime,
   resolveDiscordEndpointMediaGuard,

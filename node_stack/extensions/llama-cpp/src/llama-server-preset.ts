@@ -5,8 +5,8 @@ import {
 } from "./defaults.js";
 import { LLAMA_CPP_MODEL_RECIPES, type LlamaCppDraftRecipe } from "./model-catalog.js";
 
-const CATALOG_DRAFT_MARKER = "; Aurotrone managed draft companion";
-const CATALOG_DRAFT_END_MARKER = "; End of Aurotrone managed draft companion";
+const CATALOG_DRAFT_MARKER = "; Max managed draft companion";
+const CATALOG_DRAFT_END_MARKER = "; End of Max managed draft companion";
 
 export type ManagedLlamaModel = {
   id: string;

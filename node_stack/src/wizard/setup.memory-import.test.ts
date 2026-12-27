@@ -14,7 +14,7 @@ vi.mock("../commands/migrate/memory-import.js", async (importOriginal) => ({
   ) => await run(mocks.offers),
 }));
 const config = {
-  agents: { defaults: { workspace: "/tmp/aurotrone-memory-step" }, entries: { main: {} } },
+  agents: { defaults: { workspace: "/tmp/max-memory-step" }, entries: { main: {} } },
 };
 const runtime = (): RuntimeEnv => ({ log: vi.fn(), error: vi.fn(), exit: vi.fn() as never });
 function offer(id: string, label: string, count = 1): MemoryMigrationOffer {
@@ -22,7 +22,7 @@ function offer(id: string, label: string, count = 1): MemoryMigrationOffer {
     providerId: id,
     label,
     source: `/source/${id}`,
-    target: "/tmp/aurotrone-memory-step",
+    target: "/tmp/max-memory-step",
     plannedIds: Array.from({ length: count }, (_, i) => `${id}:${i}`),
     conflicts: 0,
     apply: vi.fn(async () => ({
@@ -64,7 +64,7 @@ describe("runSetupMemoryImportStep", () => {
     const notes = JSON.stringify(vi.mocked(prompter.note).mock.calls);
     expect(notes).toContain("Memory import page");
     expect(notes).toContain("2 already imported");
-    expect(notes).not.toContain("aurotrone migrate");
+    expect(notes).not.toContain("max migrate");
   });
   it("applies only selected offers", async () => {
     const codex = offer("codex", "Codex", 2);

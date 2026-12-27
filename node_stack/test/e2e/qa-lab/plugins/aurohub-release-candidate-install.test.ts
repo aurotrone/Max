@@ -90,12 +90,12 @@ for (const [
   expectedModelName,
 ] of modelCases) {
   it(`writes blocked evidence with ${name}`, async () => {
-    const artifactBase = tempDirs.make("aurotrone-aurohub-release-evidence-");
-    const missingTarballEnv = "AUROTRONE_TEST_MISSING_RELEASE_CANDIDATE_TARBALL";
+    const artifactBase = tempDirs.make("max-aurohub-release-evidence-");
+    const missingTarballEnv = "MAX_TEST_MISSING_RELEASE_CANDIDATE_TARBALL";
     vi.stubEnv(missingTarballEnv, "");
     vi.stubEnv("OPENAI_API_KEY", "");
-    vi.stubEnv("AUROTRONE_PARALLELS_OPENAI_MODEL", model);
-    vi.stubEnv("AUROTRONE_PARALLELS_WINDOWS_OPENAI_MODEL", windowsModel);
+    vi.stubEnv("MAX_PARALLELS_OPENAI_MODEL", model);
+    vi.stubEnv("MAX_PARALLELS_WINDOWS_OPENAI_MODEL", windowsModel);
 
     const result = await runAuroHubReleaseCandidateInstallProducer({
       artifactBase,

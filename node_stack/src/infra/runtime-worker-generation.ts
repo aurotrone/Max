@@ -12,7 +12,7 @@ export type RuntimeWorkerGeneration = {
 
 type GenerationScope = { generation?: RuntimeWorkerGeneration };
 const scope = resolveGlobalSingleton(
-  Symbol.for("aurotrone.runtimeWorkerGeneration"),
+  Symbol.for("max.runtimeWorkerGeneration"),
   () => new AsyncLocalStorage<GenerationScope>(),
 );
 export function captureRuntimeWorkerGenerationContext() {
@@ -80,7 +80,7 @@ export async function withRuntimeWorkerGeneration<T>(
         }
         if (terminated.some((result) => result.status === "rejected")) {
           retainedDirectory?.(
-            "retained updater worker termination failed after settlement; retry aurotrone update cleanup after this process exits",
+            "retained updater worker termination failed after settlement; retry max update cleanup after this process exits",
           );
           return;
         }

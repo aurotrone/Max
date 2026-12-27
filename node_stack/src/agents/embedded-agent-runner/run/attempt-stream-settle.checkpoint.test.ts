@@ -1,8 +1,8 @@
-import { defaultLlmRuntime } from "@aurotrone/ai/internal/runtime";
+import { defaultLlmRuntime } from "@max/ai/internal/runtime";
 import {
   createOpenAICompletionsTransportStreamFn,
   type buildOpenAICompletionsParams,
-} from "@aurotrone/ai/transports";
+} from "@max/ai/transports";
 import { afterEach, expect, it, vi } from "vitest";
 import { makeTextToolResult } from "../../../../test/helpers/text-tool-result.js";
 import { bindStreamLlmRuntime } from "../../../llm/model-runtime-binding.js";
@@ -15,7 +15,7 @@ import {
   attachModelProviderRuntimePluginHandle,
   type ProviderRuntimePluginHandle,
 } from "../../../plugins/provider-hook-runtime.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { toToolDefinitions } from "../../agent-tool-definition-adapter.js";
 import type { StreamFn } from "../../runtime/index.js";
 import {
@@ -45,7 +45,7 @@ it.each([
   { surface: "retired tool", visible: ["read"], deferred: ["other"], native: false },
 ])("pairs the active cold checkpoint against the effective tool catalog: $surface", async (row) => {
   const { visible, deferred, native } = row;
-  await withAurotroneTestState({ label: "deferred-checkpoint" }, async (state) => {
+  await withMaxTestState({ label: "deferred-checkpoint" }, async (state) => {
     let request: ReturnType<typeof buildOpenAICompletionsParams> | undefined;
     // Capture serialization, then stop at the final request hook.
     const capture = new AbortController();

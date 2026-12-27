@@ -1,5 +1,5 @@
-import { withTrustedEnvProxyGuardedFetchMode } from "aurotrone/plugin-sdk/fetch-runtime";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { withTrustedEnvProxyGuardedFetchMode } from "max/plugin-sdk/fetch-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
 import {
   buildLiveModelProviderConfig,
   buildOpenAICompatibleLiveModels,
@@ -7,19 +7,19 @@ import {
   readLiveModelCatalogPositiveSafeIntegerField,
   readLiveModelCatalogStringField,
   resolveOpenAICompatibleModelDefaults,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
 import {
   buildManifestModelProviderConfig,
   normalizeOpenRouterModelReasoning,
-} from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { resolveDefaultModelMaxTokens } from "aurotrone/plugin-sdk/provider-model-shared";
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-types";
-import { resolveEffortThinkingProfile } from "aurotrone/plugin-sdk/provider-thinking-runtime";
+} from "max/plugin-sdk/provider-catalog-shared";
+import { resolveDefaultModelMaxTokens } from "max/plugin-sdk/provider-model-shared";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-types";
+import { resolveEffortThinkingProfile } from "max/plugin-sdk/provider-thinking-runtime";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedHostname,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+} from "max/plugin-sdk/ssrf-runtime";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const HUGGINGFACE_MANIFEST_CATALOG = manifest.modelCatalog.providers.huggingface;
 export const HUGGINGFACE_BASE_URL = HUGGINGFACE_MANIFEST_CATALOG.baseUrl;

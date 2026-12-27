@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { resolveInboundDebounceMs } from "../auto-reply/inbound-debounce.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import {
   createChannelInboundDebouncer,
   shouldDebounceTextInbound,
@@ -37,7 +37,7 @@ describe("createChannelInboundDebouncer", () => {
       vi.useFakeTimers();
       try {
         const flushed: string[][] = [];
-        let cfg: AurotroneConfig = {
+        let cfg: MaxConfig = {
           messages: {
             inbound: {
               debounceMs: 10,

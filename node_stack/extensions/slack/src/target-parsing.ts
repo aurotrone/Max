@@ -6,7 +6,7 @@ import {
   type MessagingTarget,
   type MessagingTargetKind,
   type MessagingTargetParseOptions,
-} from "aurotrone/plugin-sdk/channel-targets";
+} from "max/plugin-sdk/channel-targets";
 
 export type SlackTargetKind = MessagingTargetKind;
 

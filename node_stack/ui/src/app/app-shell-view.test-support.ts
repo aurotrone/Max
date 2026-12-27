@@ -10,7 +10,7 @@ import { bootstrapApplication } from "./bootstrap.ts";
 export async function mountShell(waitForSidebar = true) {
   const runtime = bootstrapApplication();
   const { owner, dispose } = createRoot((disposeRoot) => ({
-    owner: new ShellOwner(document.createElement("aurotrone-app-shell"), runtime),
+    owner: new ShellOwner(document.createElement("max-app-shell"), runtime),
     dispose: disposeRoot,
   }));
   owner.routeState = { routeId: "chat" };
@@ -52,7 +52,7 @@ export async function mountShell(waitForSidebar = true) {
     refresh();
     await owner.navigationSidebar.updateComplete;
     if (withTopbar) {
-      await query<SolidBridgeElement<object>>("aurotrone-app-topbar")!.updateComplete;
+      await query<SolidBridgeElement<object>>("max-app-topbar")!.updateComplete;
     }
     flush();
   };

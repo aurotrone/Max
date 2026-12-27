@@ -1,4 +1,4 @@
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
 import {
   ErrorCodes,
   errorShape,

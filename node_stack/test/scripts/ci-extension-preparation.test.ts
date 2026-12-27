@@ -16,7 +16,7 @@ function makeShard(name: string, seconds: number): Shard {
     shardName: name,
     configs: [name],
     includePatterns: [`${name}.test.ts`],
-    env: { AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify([`--${name}`]) },
+    env: { MAX_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify([`--${name}`]) },
     pretestBuildMode: "runtime",
     predictedSeconds: preparation + seconds,
     predictedTestSeconds: seconds,

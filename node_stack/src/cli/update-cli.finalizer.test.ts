@@ -1,7 +1,7 @@
 import path from "node:path";
 import { Command } from "commander";
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import {
   finishUpdateRun,
@@ -29,7 +29,7 @@ import {
 } from "./update-cli/update-cli-config.test-support.js";
 import {
   writeJsonFixture,
-  writeAurotronePackageFixture,
+  writeMaxPackageFixture,
 } from "./update-cli/update-cli-package.test-support.js";
 
 await vi.hoisted(() => import("./update-cli-mocks.test-support.js"));
@@ -41,20 +41,20 @@ describe("update-cli", () => {
   const repairArgs = ["doctor", "--repair", "--non-interactive"];
   const quietRepairArgs = [...repairArgs, "--no-workspace-suggestions"];
   const validationArgs = ["config", "validate", "--json"];
-  const snapshot = (config: AurotroneConfig, hash: string) =>
+  const snapshot = (config: MaxConfig, hash: string) =>
     f.configSnapshot(config, { parsed: f.baseSnapshot.parsed, hash });
   const finalize = (options: Parameters<typeof update.updateFinalizeCommand>[0] = {}) =>
     update.updateFinalizeCommand({ json: true, ...options });
-  const syncChanged = async ({ config }: { config?: AurotroneConfig }) =>
+  const syncChanged = async ({ config }: { config?: MaxConfig }) =>
     pluginSyncResult(config ?? f.baseConfig, true);
   const mockFreshEntrypoint = () => {
     vi.mocked(update.resolveGatewayInstallEntrypoint).mockResolvedValue(entrypoint);
   };
   const runCli = async (args: string[]) => {
     const program = new Command();
-    program.name("aurotrone").exitOverride();
+    program.name("max").exitOverride();
     update.registerUpdateCli(program);
-    await program.parseAsync(["node", "aurotrone", "update", ...args]);
+    await program.parseAsync(["node", "max", "update", ...args]);
   };
 
   it.each([
@@ -82,7 +82,7 @@ describe("update-cli", () => {
         return;
       }
       mocks.pathExists.mockImplementation(async (candidate: string) =>
-        candidate.endsWith("aurotrone.mjs"),
+        candidate.endsWith("max.mjs"),
       );
       mocks.syncPluginsForUpdateChannel.mockImplementation(syncChanged);
       const readiness = await import("./update-cli/update-command-post-plugin-readiness.js");
@@ -148,8 +148,8 @@ describe("update-cli", () => {
       mockFreshEntrypoint();
       await withEnvAsync(
         {
-          AUROTRONE_STATE_DIR: f.tempDirs.make("aurotrone-finalizer-options-"),
-          ...(postCore ? { AUROTRONE_UPDATE_POST_CORE: "1" } : {}),
+          MAX_STATE_DIR: f.tempDirs.make("max-finalizer-options-"),
+          ...(postCore ? { MAX_UPDATE_POST_CORE: "1" } : {}),
         },
         () => runCli([...(consent ? ["--accept-capabilities"] : []), leaf, "--json", "--yes"]),
       );
@@ -187,7 +187,7 @@ describe("update-cli", () => {
       f.setTty(false);
       mockFreshEntrypoint();
       f.mockCompletionCacheRefresh({ code, stderr: "still EACCES" });
-      const root = code ? "/opt/other-aurotrone" : await update.updateCliShared.resolveUpdateRoot();
+      const root = code ? "/opt/other-max" : await update.updateCliShared.resolveUpdateRoot();
       f.primeServiceCommand(["node", path.join(root, "dist", "index.js"), "gateway", "run"]);
       const earlier = update.createUpdateRun({ trigger: "cli" }).runId;
       recordUpdateRunOwedStep(earlier, "shell-completion", "EACCES: permission denied");
@@ -214,7 +214,7 @@ describe("update-cli", () => {
       expect(output.owedSteps).toEqual(code ? owed : undefined);
       if (code) {
         expect(getErrorOutput()).toContain(
-          "Warning: Gateway service definition refresh is owed: install failed. Settled once the service starts the updated install; the next update to a new version rechecks it, and `aurotrone update repair` rechecks it when it runs finalization.",
+          "Warning: Gateway service definition refresh is owed: install failed. Settled once the service starts the updated install; the next update to a new version rechecks it, and `max update repair` rechecks it when it runs finalization.",
         );
       }
       expect(update.defaultRuntime.exit).not.toHaveBeenCalledWith(1);
@@ -244,16 +244,16 @@ describe("update-cli", () => {
       if (!requestedChannel) {
         vi.mocked(update.resolveGatewayInstallEntrypoint)
           .mockResolvedValueOnce(entrypoint)
-          .mockResolvedValueOnce("/tmp/aurotrone-entry.mjs");
+          .mockResolvedValueOnce("/tmp/max-entry.mjs");
       }
       const preDoctorConfig = {
         update: { channel: "stable" },
         ...(!requestedChannel ? { plugins: { entries: { pre: { enabled: true } } } } : {}),
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const postDoctorConfig = {
         update: { channel: "beta" },
         ...(!requestedChannel ? { plugins: { entries: { post: { enabled: true } } } } : {}),
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       let currentSnapshot = snapshot(preDoctorConfig, "pre-doctor");
       const postDoctorSnapshot = snapshot(postDoctorConfig, "post-doctor");
       const postDoctorRecords = {
@@ -296,16 +296,16 @@ describe("update-cli", () => {
       const freshDoctorCall = vi
         .mocked(update.runExec)
         .mock.calls.find(
-          ([, args]) => args[0] === "/tmp/aurotrone-entry.mjs" && args.includes("doctor"),
+          ([, args]) => args[0] === "/tmp/max-entry.mjs" && args.includes("doctor"),
         );
-      expect(freshDoctorCall?.[1]).toEqual(["/tmp/aurotrone-entry.mjs", ...quietRepairArgs]);
+      expect(freshDoctorCall?.[1]).toEqual(["/tmp/max-entry.mjs", ...quietRepairArgs]);
       expect(freshDoctorCall?.[2]).toMatchObject({
         cwd: process.cwd(),
         env: {
-          AUROTRONE_UPDATE_IN_PROGRESS: "1",
-          AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
-          AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-          AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1",
+          MAX_UPDATE_IN_PROGRESS: "1",
+          MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
+          MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+          MAX_UPDATE_POST_CORE_CONVERGENCE: "1",
         },
       });
       expect(syncPluginCall()?.channel).toBe("beta");
@@ -325,14 +325,14 @@ describe("update-cli", () => {
   );
 
   it("updateFinalizeCommand restores channels from the RPC pre-update config payload", async () => {
-    const tempDir = f.createCaseDir("aurotrone-rpc-finalize");
-    const entryPath = await writeAurotronePackageFixture(tempDir, "2026.6.18", {
+    const tempDir = f.createCaseDir("max-rpc-finalize");
+    const entryPath = await writeMaxPackageFixture(tempDir, "2026.6.18", {
       entrySource: "export {};\n",
     });
-    vi.mocked(update.resolveAurotronePackageRoot).mockResolvedValue(tempDir);
+    vi.mocked(update.resolveMaxPackageRoot).mockResolvedValue(tempDir);
     f.mockFileBackedPathExists();
     const sourceConfigPath = path.join(tempDir, "source-config.json");
-    const preUpdateConfig: AurotroneConfig = {
+    const preUpdateConfig: MaxConfig = {
       channels: { whatsapp: { enabled: true, dmPolicy: "pairing" } },
     };
     await writeJsonFixture(sourceConfigPath, {
@@ -343,7 +343,7 @@ describe("update-cli", () => {
       snapshot({ meta: { lastTouchedVersion: "2026.6.18" } }, "post-doctor"),
     );
 
-    await withEnvAsync({ AUROTRONE_UPDATE_POST_CORE_SOURCE_CONFIG_PATH: sourceConfigPath }, () =>
+    await withEnvAsync({ MAX_UPDATE_POST_CORE_SOURCE_CONFIG_PATH: sourceConfigPath }, () =>
       finalize(),
     );
 
@@ -367,7 +367,7 @@ describe("update-cli", () => {
   it("updateFinalizeCommand converges on the effective channel from env without persisting update.channel", async () => {
     mockFreshEntrypoint();
     vi.mocked(update.readConfigFileSnapshot).mockResolvedValue(snapshot({}, "no-channel"));
-    await withEnvAsync({ AUROTRONE_UPDATE_EFFECTIVE_CHANNEL: "dev" }, () => finalize());
+    await withEnvAsync({ MAX_UPDATE_EFFECTIVE_CHANNEL: "dev" }, () => finalize());
     expect(syncPluginCall()?.channel).toBe("dev");
     expect(syncPluginCall()?.config?.update?.channel).toBeUndefined();
     const persistedDevChannel = vi

@@ -3,12 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerMemoryCli } from "./cli.js";
 
 const fixture = vi.hoisted(() => ({
-  admit: vi.fn<typeof import("aurotrone/plugin-sdk/cli-state-owner").runWithLocalStateOwner>(),
+  admit: vi.fn<typeof import("max/plugin-sdk/cli-state-owner").runWithLocalStateOwner>(),
   runtimeLoaded: vi.fn(),
 }));
 
 // mock-isolation: Keep physical ownership in core's integration test; stop before domain work.
-vi.mock("aurotrone/plugin-sdk/cli-state-owner", () => ({
+vi.mock("max/plugin-sdk/cli-state-owner", () => ({
   runWithLocalStateOwner: fixture.admit,
 }));
 

@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { Command } from "commander";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { VoiceCallRuntime } from "./runtime-entry.js";
@@ -16,16 +16,16 @@ vi.mock("./runtime-entry.js", () => ({
   createVoiceCallRuntime: vi.fn(async () => runtimeStub),
 }));
 
-vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/gateway-runtime")>()),
+vi.mock("max/plugin-sdk/gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/gateway-runtime")>()),
   callGatewayFromCli: callGatewayFromCliMock,
 }));
 
 const resolveSandboxedSessionCreationMock = vi.hoisted(() =>
   vi.fn<(...args: unknown[]) => Promise<unknown>>(async () => undefined),
 );
-vi.mock("aurotrone/plugin-sdk/realtime-voice", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/realtime-voice")>()),
+vi.mock("max/plugin-sdk/realtime-voice", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/realtime-voice")>()),
   resolveSandboxedSessionCreation: resolveSandboxedSessionCreationMock,
 }));
 
@@ -175,7 +175,7 @@ async function runVoiceCallCli(
   args: string[],
   pluginConfig: Record<string, unknown> = { provider: "mock" },
 ): Promise<string> {
-  vi.stubEnv("AUROTRONE_CLI", "1");
+  vi.stubEnv("MAX_CLI", "1");
   const program = new Command();
   let output = "";
   const writeSpy = vi.spyOn(process.stdout, "write").mockImplementation(((chunk: unknown) => {
@@ -210,7 +210,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   delete (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("aurotrone.voice-call.runtimeCoordinator")
+    Symbol.for("max.voice-call.runtimeCoordinator")
   ];
 });
 
@@ -223,7 +223,7 @@ it("defaults canonical plugin config to an enabled mock runtime", async () => {
 });
 
 it("does not start the webhook runtime for CLI-only plugin loading", async () => {
-  vi.stubEnv("AUROTRONE_CLI", "1");
+  vi.stubEnv("MAX_CLI", "1");
   await setupActive();
   expect(createVoiceCallRuntime).not.toHaveBeenCalled();
 });

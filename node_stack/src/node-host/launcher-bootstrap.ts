@@ -3,9 +3,9 @@ import { applyCliProfileEnv, parseCliProfileArgs } from "../cli/profile.js";
 import { resolveStateDir } from "../config/state-dir.js";
 import { loadGlobalRuntimeDotEnvFilesCore } from "../infra/dotenv-global-core.js";
 
-export { compareAurotroneReleaseVersions } from "../infra/npm-registry-spec.js";
+export { compareMaxReleaseVersions } from "../infra/npm-registry-spec.js";
 export { holdPackageReleaseLease } from "../infra/package-release-lease.js";
-export { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+export { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 export { watchNodeHostParentStdin } from "./launcher-client.js";
 
 export function resolveNodeHostLauncherStateDir(
@@ -23,7 +23,7 @@ export function resolveNodeHostLauncherStateDir(
   loadGlobalRuntimeDotEnvFilesCore({
     env,
     stateEnvPath: path.join(resolveStateDir(env), ".env"),
-    onWarning: (message) => process.stderr.write(`aurotrone: ${message}\n`),
+    onWarning: (message) => process.stderr.write(`max: ${message}\n`),
   });
   return resolveStateDir(env);
 }

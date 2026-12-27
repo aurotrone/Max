@@ -1,12 +1,12 @@
-import { createAgentHarnessAssistantMessage } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+import { createAgentHarnessAssistantMessage } from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   AgentHarnessModelRequestPolicyError,
   formatErrorMessage,
   type AgentMessage,
   type NormalizedUsage,
   type AgentHarnessAttemptParamsV2,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { AssistantMessage } from "max/plugin-sdk/llm";
 import type { CodexAsyncQuestion } from "./async-questions.js";
 import {
   codexProviderRefusalDiagnostics,
@@ -33,7 +33,7 @@ export type AssistantMessageOptions = {
 };
 
 export type CodexAsyncAssistantMessage = AssistantMessage & {
-  aurotroneAsyncDelivery: { itemId: string; questions?: CodexAsyncQuestion[] };
+  maxAsyncDelivery: { itemId: string; questions?: CodexAsyncQuestion[] };
 };
 
 export function applyCodexAssistantTerminalOutcome(
@@ -98,10 +98,10 @@ export function createAssistantCommentaryMessage(
   timestamp: number,
 ): AssistantMessage {
   const message: AssistantMessage & {
-    aurotroneStreamFallback: { replacementText: string; source: "segment"; itemId: string };
+    maxStreamFallback: { replacementText: string; source: "segment"; itemId: string };
   } = {
     ...createNonterminalAssistantMessage(params, [{ type: "text", text }], timestamp),
-    aurotroneStreamFallback: {
+    maxStreamFallback: {
       replacementText: text,
       source: "segment",
       itemId,
@@ -124,7 +124,7 @@ export function createAssistantAsyncDelivery(
     itemId,
     message: {
       ...createNonterminalAssistantMessage(params, [{ type: "text", text }], timestamp),
-      aurotroneAsyncDelivery: { itemId, ...(questions ? { questions } : {}) },
+      maxAsyncDelivery: { itemId, ...(questions ? { questions } : {}) },
     },
     text,
   };

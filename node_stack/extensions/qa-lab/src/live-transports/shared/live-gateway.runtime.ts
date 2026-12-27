@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   createQaGatewayChild,
   type QaGatewayChild,
@@ -22,7 +22,7 @@ function omitMemoryCoreEntry<T extends Record<string, unknown> | undefined>(entr
   return rest as T;
 }
 
-function prepareLiveTransportGatewayConfig(cfg: AurotroneConfig): AurotroneConfig {
+function prepareLiveTransportGatewayConfig(cfg: MaxConfig): MaxConfig {
   return {
     ...cfg,
     plugins: {
@@ -55,7 +55,7 @@ type QaLiveGatewayParams = {
     requiredPluginIds: readonly string[];
     createGatewayConfig: (params: {
       baseUrl: string;
-    }) => Pick<AurotroneConfig, "channels" | "messages">;
+    }) => Pick<MaxConfig, "channels" | "messages">;
   };
   transportBaseUrl: string;
   controlUiAllowedOrigins?: string[];
@@ -68,7 +68,7 @@ type QaLiveGatewayParams = {
   claudeCliAuthMode?: QaCliBackendAuthMode;
   controlUiEnabled?: boolean;
   mockAuthAgentIds?: readonly string[];
-  mutateConfig?: (cfg: AurotroneConfig) => AurotroneConfig;
+  mutateConfig?: (cfg: MaxConfig) => MaxConfig;
   runtimeEnvPatch?: NodeJS.ProcessEnv;
   mockProviderOptions?: Pick<
     QaMockOpenAiServerOptions,

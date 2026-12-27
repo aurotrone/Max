@@ -9,8 +9,8 @@ it("packs an external consumer that uses only the exported entrypoint and a cust
           AgentsCreateParams, ArtifactSummary, ArtifactsDownloadResult,
           EnvironmentSummary, EnvironmentsListResult, SessionCreateParams, SessionSendParams,
           ToolInvokeParams, ToolInvokeResult,
-        } from "@aurotrone/sdk";
-        import type * as Protocol from "@aurotrone/gateway-protocol";
+        } from "@max/sdk";
+        import type * as Protocol from "@max/gateway-protocol";
 
         type Equal<Left, Right> =
           (<Value>() => Value extends Left ? 1 : 2) extends
@@ -32,8 +32,8 @@ it("packs an external consumer that uses only the exported entrypoint and a cust
           issues: [{
             code: "update-required",
             action: "update-and-reconnect",
-            updateCommand: "aurotrone update",
-            headlessReconnectCommand: "aurotrone node restart",
+            updateCommand: "max update",
+            headlessReconnectCommand: "max node restart",
           }],
           worker: {
             providerId: "worker-provider", state: "ready", ageMs: 1, attachedSessionIds: [],
@@ -50,7 +50,7 @@ it("packs an external consumer that uses only the exported entrypoint and a cust
       `);
     await consumer.run(`
         import assert from "node:assert/strict";
-        import { GatewayClientTransport, Aurotrone, normalizeGatewayEvent } from "@aurotrone/sdk";
+        import { GatewayClientTransport, Max, normalizeGatewayEvent } from "@max/sdk";
 
         assert.equal(typeof GatewayClientTransport, "function");
         const event = normalizeGatewayEvent({
@@ -60,7 +60,7 @@ it("packs an external consumer that uses only the exported entrypoint and a cust
         assert.equal(event.type, "run.started");
 
         let closed = false;
-        const client = new Aurotrone({ transport: {
+        const client = new Max({ transport: {
           async request(method, params, options) {
             assert.equal(method, "agent.wait");
             assert.deepEqual(params, { runId: "packed-run", timeoutMs: 25 });

@@ -82,12 +82,12 @@ it.skipIf(process.platform === "win32")(
     const aliasPrefix = path.join(fixtures.root, "live-alias");
     fs.symlinkSync(path.join(fixtures.root, "live"), aliasPrefix, "dir");
     const aliasGlobalRoot = path.join(aliasPrefix, "lib", "node_modules");
-    const aliasPackageRoot = path.join(aliasGlobalRoot, "aurotrone");
-    const absentAliasPackageRoot = path.join(aliasGlobalRoot, "absent-aurotrone");
+    const aliasPackageRoot = path.join(aliasGlobalRoot, "max");
+    const absentAliasPackageRoot = path.join(aliasGlobalRoot, "absent-max");
     expect(resolveUpdateInstallRoot(absentAliasPackageRoot)).toBe(
-      path.join(fs.realpathSync.native(aliasGlobalRoot), "absent-aurotrone"),
+      path.join(fs.realpathSync.native(aliasGlobalRoot), "absent-max"),
     );
-    const danglingAliasPackageRoot = path.join(aliasGlobalRoot, "dangling-aurotrone");
+    const danglingAliasPackageRoot = path.join(aliasGlobalRoot, "dangling-max");
     fs.symlinkSync(path.join(fixtures.root, "missing-target"), danglingAliasPackageRoot, "dir");
     expect(resolveUpdateInstallRoot(danglingAliasPackageRoot)).toBe(
       path.resolve(danglingAliasPackageRoot),
@@ -99,7 +99,7 @@ it.skipIf(process.platform === "win32")(
       expect(result.status, result.step.stderrTail ?? undefined).toBe("committed");
       expect(transaction).toBeDefined();
       await transaction!.complete({ activationVerified: true }, fence.assertCurrent);
-      expect(manifest(f.packageRoot)).toEqual({ name: "aurotrone", version: "2.0.0" });
+      expect(manifest(f.packageRoot)).toEqual({ name: "max", version: "2.0.0" });
     });
   }),
 );
@@ -129,7 +129,7 @@ it.skipIf(process.platform === "win32").each(["owned", "replacement"] as const)(
       const record = openPackageActivationJournal(anchor).read();
       expect(record.phase).toBe("publication-complete");
       expect(record.publications).toEqual([
-        { name: "aurotrone", identity: packageActivationIdentity(f.launcher, "launcher") },
+        { name: "max", identity: packageActivationIdentity(f.launcher, "launcher") },
       ]);
       expect(transaction).toBeDefined();
       expect(reads).toEqual({ previous: 2, candidate: 1 });
@@ -166,7 +166,7 @@ it.skipIf(process.platform === "win32").each(["owned", "replacement"] as const)(
         await fixtures.writePostCoreCapability(f.params.stage.packageRoot);
         fs.mkdirSync(f.params.stage.layout.binDir, { recursive: true });
         fs.writeFileSync(
-          path.join(f.params.stage.layout.binDir, "aurotrone"),
+          path.join(f.params.stage.layout.binDir, "max"),
           "candidate launcher\n",
         );
         const { result: next, transaction: nextTransaction } = await runPublicationSwap(f, fence);
@@ -268,7 +268,7 @@ it.skipIf(process.platform === "win32")(
     await writePackageRoot(f.params.stage.packageRoot, "2.0.0");
     await fixtures.writePostCoreCapability(f.params.stage.packageRoot);
     fs.mkdirSync(f.params.stage.layout.binDir, { recursive: true });
-    fs.writeFileSync(path.join(f.params.stage.layout.binDir, "aurotrone"), "candidate launcher\n");
+    fs.writeFileSync(path.join(f.params.stage.layout.binDir, "max"), "candidate launcher\n");
     await withRetainedUpdateRuntime(
       pathToFileURL(path.join(f.packageRoot, "dist/index.js")).href,
       async (retain) => {

@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import { mock } from "node:test";
-import type { AurotroneConfig } from "../../dist/config/types.aurotrone.js";
+import type { MaxConfig } from "../../dist/config/types.max.js";
 import { createE2eStateDir } from "./lib/temp-state-dir.ts";
 
 const inference = await import("../../dist/system-agent/setup-inference.js");
@@ -34,7 +34,7 @@ function assert(condition: unknown, message: string): asserts condition {
   }
 }
 
-function makeParams(commandBody: string, cfg: AurotroneConfig, isGroup = false) {
+function makeParams(commandBody: string, cfg: MaxConfig, isGroup = false) {
   return {
     cfg,
     command: {
@@ -56,7 +56,7 @@ function makeParams(commandBody: string, cfg: AurotroneConfig, isGroup = false) 
   } as Parameters<typeof handleSystemAgentCommand>[0];
 }
 
-async function invoke(commandBody: string, cfg: AurotroneConfig, isGroup = false): Promise<string> {
+async function invoke(commandBody: string, cfg: MaxConfig, isGroup = false): Promise<string> {
   const result: CommandResult = await handleSystemAgentCommand(
     makeParams(commandBody, cfg, isGroup),
     true,
@@ -68,7 +68,7 @@ async function invoke(commandBody: string, cfg: AurotroneConfig, isGroup = false
   return text;
 }
 
-async function invokeRescue(commandBody: string, cfg: AurotroneConfig): Promise<string> {
+async function invokeRescue(commandBody: string, cfg: MaxConfig): Promise<string> {
   const result = await runSystemAgentRescueMessage({
     cfg,
     command: makeParams(commandBody, cfg).command,
@@ -81,12 +81,12 @@ async function invokeRescue(commandBody: string, cfg: AurotroneConfig): Promise<
 }
 
 async function main() {
-  const tempState = await createE2eStateDir("aurotrone-aurotrone-");
+  const tempState = await createE2eStateDir("max-max-");
   tempState.registerExitCleanup();
   const stateDir = tempState.stateDir;
-  const configPath = process.env.AUROTRONE_CONFIG_PATH ?? path.join(stateDir, "aurotrone.json");
-  process.env.AUROTRONE_STATE_DIR = stateDir;
-  process.env.AUROTRONE_CONFIG_PATH = configPath;
+  const configPath = process.env.MAX_CONFIG_PATH ?? path.join(stateDir, "max.json");
+  process.env.MAX_STATE_DIR = stateDir;
+  process.env.MAX_CONFIG_PATH = configPath;
   await fs.mkdir(stateDir, { recursive: true });
   await fs.writeFile(
     configPath,
@@ -101,67 +101,67 @@ async function main() {
   );
   clearConfigCache();
 
-  const denied = await invoke("/aurotrone status", {
+  const denied = await invoke("/max status", {
     systemAgent: { rescue: { enabled: true } },
     agents: { defaults: { sandbox: { mode: "all" } } },
   });
   assert(denied.includes("sandboxing is active"), "sandboxed rescue was not denied");
 
-  const cfg: AurotroneConfig = {};
-  const refusedTui = await invoke("/aurotrone talk to agent", cfg);
+  const cfg: MaxConfig = {};
+  const refusedTui = await invoke("/max talk to agent", cfg);
   assert(
     refusedTui.includes("cannot open the local TUI"),
     "remote rescue TUI handoff was not refused",
   );
 
-  const plan = await invokeRescue("/aurotrone set default model openai/gpt-5.2", cfg);
+  const plan = await invokeRescue("/max set default model openai/gpt-5.2", cfg);
   assert(
-    plan.includes("Reply /aurotrone yes to apply"),
+    plan.includes("Reply /max yes to apply"),
     "persistent change did not require approval",
   );
-  const applied = await invokeRescue("/aurotrone yes", cfg);
+  const applied = await invokeRescue("/max yes", cfg);
   assert(applied.includes("Default model: openai/gpt-5.2"), "approved change did not apply");
 
-  const configValid = await invoke("/aurotrone validate config", cfg);
+  const configValid = await invoke("/max validate config", cfg);
   assert(configValid.includes("Config valid:"), "config validation did not report valid config");
 
-  const configSetPlan = await invoke("/aurotrone config set gateway.port 19001", cfg);
+  const configSetPlan = await invoke("/max config set gateway.port 19001", cfg);
   assert(
-    configSetPlan.includes("Reply /aurotrone yes to apply"),
+    configSetPlan.includes("Reply /max yes to apply"),
     "generic config set did not require approval",
   );
-  const configSetApplied = await invoke("/aurotrone yes", cfg);
-  assert(configSetApplied.includes("[aurotrone] done: config.set"), "generic config set failed");
+  const configSetApplied = await invoke("/max yes", cfg);
+  assert(configSetApplied.includes("[max] done: config.set"), "generic config set failed");
 
   const refPlan = await invoke(
-    "/aurotrone config set-ref gateway.auth.token env AUROTRONE_GATEWAY_TOKEN",
+    "/max config set-ref gateway.auth.token env MAX_GATEWAY_TOKEN",
     cfg,
   );
   assert(
-    refPlan.includes("Reply /aurotrone yes to apply"),
+    refPlan.includes("Reply /max yes to apply"),
     "SecretRef set did not require approval",
   );
-  const refApplied = await invoke("/aurotrone yes", cfg);
-  assert(refApplied.includes("[aurotrone] done: config.setRef"), "SecretRef set failed");
+  const refApplied = await invoke("/max yes", cfg);
+  assert(refApplied.includes("[max] done: config.setRef"), "SecretRef set failed");
 
   const setupPlan = await invokeRescue(
-    "/aurotrone setup workspace /tmp/aurotrone-setup model openai/gpt-5.2",
+    "/max setup workspace /tmp/max-setup model openai/gpt-5.2",
     cfg,
   );
-  assert(setupPlan.includes("Reply /aurotrone yes to apply"), "setup did not require approval");
-  const setupApplied = await invokeRescue("/aurotrone yes", cfg);
-  assert(setupApplied.includes("[aurotrone] done: aurotrone.setup"), "setup did not apply");
+  assert(setupPlan.includes("Reply /max yes to apply"), "setup did not require approval");
+  const setupApplied = await invokeRescue("/max yes", cfg);
+  assert(setupApplied.includes("[max] done: max.setup"), "setup did not apply");
 
-  const agentPlan = await invoke("/aurotrone create agent work workspace /tmp/aurotrone-work", cfg);
+  const agentPlan = await invoke("/max create agent work workspace /tmp/max-work", cfg);
   assert(
-    agentPlan.includes("Reply /aurotrone yes to apply"),
+    agentPlan.includes("Reply /max yes to apply"),
     "agent creation did not require approval",
   );
-  const agentApplied = await invoke("/aurotrone yes", cfg);
-  assert(agentApplied.includes("[aurotrone] done: agents.create"), "agent creation did not apply");
+  const agentApplied = await invoke("/max yes", cfg);
+  assert(agentApplied.includes("[max] done: agents.create"), "agent creation did not apply");
 
   const gatewayRestarts: string[] = [];
-  const gatewayCommand = makeParams("/aurotrone restart gateway", cfg).command;
+  const gatewayCommand = makeParams("/max restart gateway", cfg).command;
   const gatewayHostLifecycle: NonNullable<
     NonNullable<Parameters<typeof runSystemAgentRescueMessage>[0]["deps"]>["gatewayHostLifecycle"]
   > = {
@@ -180,33 +180,33 @@ async function main() {
       isGroup: false,
       deps: { setupSurface: "gateway", gatewayHostLifecycle },
     });
-  const gatewayPlan = await runGatewayCommand("/aurotrone restart gateway");
+  const gatewayPlan = await runGatewayCommand("/max restart gateway");
   assert(
-    gatewayPlan?.includes("Reply /aurotrone yes to apply"),
+    gatewayPlan?.includes("Reply /max yes to apply"),
     "gateway restart did not require approval",
   );
-  const pluginList = await runGatewayCommand("/aurotrone plugins list");
+  const pluginList = await runGatewayCommand("/max plugins list");
   assert(
     pluginList?.includes("Plugins") || pluginList?.includes("No plugins found."),
     "read-only rescue command did not return the packaged plugin inventory",
   );
-  const revokedApproval = await runGatewayCommand("/aurotrone yes");
+  const revokedApproval = await runGatewayCommand("/max yes");
   assert(
-    revokedApproval === "No pending Aurotrone rescue change is waiting for approval.",
+    revokedApproval === "No pending Max rescue change is waiting for approval.",
     "fresh rescue command did not revoke the older pending change",
   );
   assert(gatewayRestarts.length === 0, "revoked gateway restart was invoked");
-  await runGatewayCommand("/aurotrone restart gateway");
-  const gatewayApplied = await runGatewayCommand("/aurotrone yes");
+  await runGatewayCommand("/max restart gateway");
+  const gatewayApplied = await runGatewayCommand("/max yes");
   assert(
-    gatewayApplied?.includes("[aurotrone] done: gateway.restart"),
+    gatewayApplied?.includes("[max] done: gateway.restart"),
     "gateway restart did not apply",
   );
   assert(gatewayRestarts.length === 1, "gateway host restart was not requested once");
   assert(gatewayRestarts[0] === "restart", "gateway requested the wrong host action");
 
   const doctorRuns: string[] = [];
-  const doctorCommand = makeParams("/aurotrone doctor fix", cfg).command;
+  const doctorCommand = makeParams("/max doctor fix", cfg).command;
   const doctorSpawn = mock.method(childProcess, "spawn", () => {
     doctorRuns.push("doctor");
     throw new Error("Remote rescue unexpectedly launched a Doctor subprocess");
@@ -217,7 +217,7 @@ async function main() {
     doctorReply = await runSystemAgentRescueMessage({
       cfg,
       command: doctorCommand,
-      commandBody: "/aurotrone doctor fix",
+      commandBody: "/max doctor fix",
       agentId: "default",
       isGroup: false,
     });
@@ -226,13 +226,13 @@ async function main() {
     syncBuiltinESMExports();
   }
   assert(
-    doctorReply?.includes("aurotrone doctor --fix"),
+    doctorReply?.includes("max doctor --fix"),
     "remote doctor fix did not point to the local repair command",
   );
   assert(doctorRuns.length === 0, "remote rescue must not invoke doctor repair");
   assert(inferenceChecks > 0, "packaged inference fixture was not invoked");
 
-  const updatedConfig = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+  const updatedConfig = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
   const updatedModel = updatedConfig.agents?.defaults?.model;
   assert(
     (typeof updatedModel === "string" ? updatedModel : updatedModel?.primary) === "openai/gpt-5.2",
@@ -243,15 +243,15 @@ async function main() {
     updatedConfig.gateway?.auth?.token &&
       typeof updatedConfig.gateway.auth.token === "object" &&
       "id" in updatedConfig.gateway.auth.token &&
-      updatedConfig.gateway.auth.token.id === "AUROTRONE_GATEWAY_TOKEN",
+      updatedConfig.gateway.auth.token.id === "MAX_GATEWAY_TOKEN",
     "SecretRef set did not update gateway.auth.token",
   );
   assert(
-    updatedConfig.agents?.defaults?.workspace === "/tmp/aurotrone-setup",
+    updatedConfig.agents?.defaults?.workspace === "/tmp/max-setup",
     "setup did not update default workspace",
   );
   assert(
-    updatedConfig.agents?.entries?.work?.workspace === "/tmp/aurotrone-work",
+    updatedConfig.agents?.entries?.work?.workspace === "/tmp/max-work",
     "agent config was not updated",
   );
 
@@ -265,7 +265,7 @@ async function main() {
     ["config.setDefaultModel", "model audit operation missing"],
     ["config.set", "config set audit missing"],
     ["config.setRef", "SecretRef config audit missing"],
-    ["aurotrone.setup", "setup audit missing"],
+    ["max.setup", "setup audit missing"],
   ] as const) {
     assert(
       audits.some((audit) => audit.operation === operation),
@@ -283,7 +283,7 @@ async function main() {
     "gateway restart audit operation missing",
   );
 
-  console.log("Aurotrone rescue Docker E2E passed");
+  console.log("Max rescue Docker E2E passed");
 }
 
 main()

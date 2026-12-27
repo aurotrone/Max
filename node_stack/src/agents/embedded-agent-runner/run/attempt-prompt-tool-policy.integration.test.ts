@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { setPluginToolMeta } from "../../../plugins/tool-metadata.js";
 import {
   gateAgentToolExecution,
@@ -103,10 +103,10 @@ describe("prompt tool policy with the session registry", () => {
     { mode: "tools", include: [{ source: "mcp" }] },
     { mode: "tools", include: [] },
     false,
-  ] satisfies Array<NonNullable<NonNullable<AurotroneConfig["tools"]>["toolSearch"]>>)(
+  ] satisfies Array<NonNullable<NonNullable<MaxConfig["tools"]>["toolSearch"]>>)(
     "does not grant a direct client shadow through its native plugin: %j",
     async (toolSearch) => {
-      const config: AurotroneConfig = { tools: { codeMode: false, toolSearch } };
+      const config: MaxConfig = { tools: { codeMode: false, toolSearch } };
       const catalogRef = createToolSearchCatalogRef();
       const native = ["acme_lookup", "acme_status"].map((name) => {
         const tool = createStubTool(name);

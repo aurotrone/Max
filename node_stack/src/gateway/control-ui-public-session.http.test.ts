@@ -5,10 +5,10 @@ import nodePath from "node:path";
 import {
   buildPublicSessionPlayerAssetPath,
   buildControlUiPublicSessionSharePath,
-} from "@aurotrone/session-url-contract/public-share";
+} from "@max/session-url-contract/public-share";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
@@ -52,10 +52,10 @@ vi.mock("./control-ui-public-session-token.js", () => ({
   mintPublicSessionWidgetToken: widgetToken,
 }));
 
-const TEST_CONFIG: AurotroneConfig = {
+const TEST_CONFIG: MaxConfig = {
   gateway: { publicOrigin: "https://gateway.example.test" },
 };
-const PROXY_CONFIG: AurotroneConfig = {
+const PROXY_CONFIG: MaxConfig = {
   gateway: { ...TEST_CONFIG.gateway, trustedProxies: ["10.0.0.1"] },
 };
 const LOCATOR = {
@@ -76,7 +76,7 @@ const PUBLIC_SESSION = {
 
 const servers = new Set<Server>();
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-function createPublicGateway(basePath = "", config: AurotroneConfig = TEST_CONFIG): Server {
+function createPublicGateway(basePath = "", config: MaxConfig = TEST_CONFIG): Server {
   const context = createGatewayRequestContext(makeContextParams());
   context.resolveGatewayContext = () => context;
   const projection = createSessionRowProjectionFixture({ cfg: config, store: {} });
@@ -215,12 +215,12 @@ describe("anonymous public session HTTP boundary", () => {
         `${basePath}/share/session/card.png?token=`,
         'property="og:image:width" content="1200"',
         'property="og:image:height" content="630"',
-        'name="twitter:image:alt" content="Launch notes · Aurotrone public session"',
+        'name="twitter:image:alt" content="Launch notes · Max public session"',
         "The public viewer is ready.",
         `href="${basePath}/fonts/instrument-sans.css"`,
       );
       expect(html).not.toContain("<video");
-      expect(html).not.toMatch(/agent:demo|séssion\.123|new WebSocket|aurotrone-app/);
+      expect(html).not.toMatch(/agent:demo|séssion\.123|new WebSocket|max-app/);
       expect(responseHeader(response, "Cache-Control")).toBe("no-store");
       expect(responseHeader(response, "Referrer-Policy")).toBe("no-referrer");
       const csp = responseHeader(response, "Content-Security-Policy");
@@ -235,7 +235,7 @@ describe("anonymous public session HTTP boundary", () => {
       expect(reader).not.toHaveBeenCalled();
 
       const privateApi = await send(server, {
-        path: `${basePath}/__aurotrone__/assistant-media?source=missing.png`,
+        path: `${basePath}/__max__/assistant-media?source=missing.png`,
       });
       expect(privateApi.res.statusCode).toBe(401);
       reader.mockResolvedValueOnce({
@@ -516,7 +516,7 @@ describe("anonymous public session HTTP boundary", () => {
 
       const preview = await send(server, { path: "/share/dashboard/example/private-name" });
       expect(preview.res.statusCode).toBe(200);
-      expect(preview.getBody()).toContain("Aurotrone dashboard");
+      expect(preview.getBody()).toContain("Max dashboard");
       expect(reader).not.toHaveBeenCalled();
     } finally {
       suspension?.release();
@@ -690,7 +690,7 @@ describe("anonymous public session HTTP boundary", () => {
     const html = response.getBody();
     expectText(
       html,
-      `<title>${"a".repeat(199)} · Aurotrone</title>`,
+      `<title>${"a".repeat(199)} · Max</title>`,
       `property="og:title" content="${"a".repeat(199)}"`,
     );
     expect(html).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/u);

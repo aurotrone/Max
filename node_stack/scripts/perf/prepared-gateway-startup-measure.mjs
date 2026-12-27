@@ -20,7 +20,7 @@ const { values } = parseArgs({
 assert(values["state-dir"] && values.output, "--state-dir and --output are required");
 const state = fs.realpathSync(values["state-dir"]);
 const fixture = JSON.parse(fs.readFileSync(path.join(state, "team-shape-summary.json"), "utf8"));
-assert.equal(fixture.format, "aurotrone-team-shape-v1");
+assert.equal(fixture.format, "max-team-shape-v1");
 const port = Number(values.port);
 const timeoutMs = Number(values["timeout-ms"]);
 assert(Number.isSafeInteger(port) && port >= 40000 && port <= 65535);
@@ -51,15 +51,15 @@ const child = spawn(
       TMPDIR: `${state}/tmp`,
       CI: "1",
       NO_COLOR: "1",
-      AUROTRONE_HOME: `${state}/home`,
-      AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: `${state}/aurotrone.json`,
-      AUROTRONE_PROFILE: fixture.profile,
-      AUROTRONE_NO_RESPAWN: "1",
-      AUROTRONE_EXEC_SHELL_SNAPSHOT: "0",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_GATEWAY_STARTUP_TRACE: "1",
-      AUROTRONE_DISABLE_BONJOUR: "1",
+      MAX_HOME: `${state}/home`,
+      MAX_STATE_DIR: state,
+      MAX_CONFIG_PATH: `${state}/max.json`,
+      MAX_PROFILE: fixture.profile,
+      MAX_NO_RESPAWN: "1",
+      MAX_EXEC_SHELL_SNAPSHOT: "0",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_GATEWAY_STARTUP_TRACE: "1",
+      MAX_DISABLE_BONJOUR: "1",
     },
     stdio: ["ignore", log, log],
   },

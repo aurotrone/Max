@@ -62,7 +62,7 @@ export function isPendingUpdateRunActivation(record: UpdateRunRecord): boolean {
 }
 
 function pendingActivationGuidance(record: UpdateRunRecord): string | undefined {
-  const run = (command: string) => `\`${formatCliCommand(`aurotrone ${command}`)}\``;
+  const run = (command: string) => `\`${formatCliCommand(`max ${command}`)}\``;
   return isPendingUpdateRunActivation(record)
     ? `prepared and waiting for the next Gateway start; activate it with ${run("gateway start")} (${run("gateway restart")} if the Gateway is running, ${run("gateway run")} without a Gateway service); if the new version cannot start, the previous version is restored. A node-only host never starts it; run ${run("update")} there instead`
     : undefined;
@@ -88,7 +88,7 @@ export function formatUpdateRunOwnership(record: UpdateRunRecord): string {
   const unrecorded = hasUnrecordedUpdateRunDriver(record)
     ? "; unrecorded adopter: PID and host not recorded, liveness: not observed"
     : "";
-  return `Update ${record.runId} remains recorded as running (${record.phase}); ${owners}${unrecorded}; started ${new Date(record.createdAtMs).toISOString()} (age ${age(record.createdAtMs)}), last activity ${new Date(activity).toISOString()} (age ${age(activity)}). Repair could not verify that the recorded update work stopped; it did not assume the update resumed. Check each named host or supervisor: this host cannot safely determine liveness when a driver is shown as "not observed". If a driver is active, wait for it or stop it through its owning host or supervisor. If this is the same machine after a rename, restore its recorded hostname before retrying \`aurotrone update repair\`; otherwise contact support.`;
+  return `Update ${record.runId} remains recorded as running (${record.phase}); ${owners}${unrecorded}; started ${new Date(record.createdAtMs).toISOString()} (age ${age(record.createdAtMs)}), last activity ${new Date(activity).toISOString()} (age ${age(activity)}). Repair could not verify that the recorded update work stopped; it did not assume the update resumed. Check each named host or supervisor: this host cannot safely determine liveness when a driver is shown as "not observed". If a driver is active, wait for it or stop it through its owning host or supervisor. If this is the same machine after a rename, restore its recorded hostname before retrying \`max update repair\`; otherwise contact support.`;
 }
 
 export function isFreshUnacknowledgedAbandonedUpdateRun(record: UpdateRunRecord): boolean {
@@ -154,7 +154,7 @@ export function inspectUpdateRunDriverAbandonment(
 export function staleUpdateRunGuidance(record: UpdateRunRecord): string | undefined {
   return isStaleIdentitylessUpdateRun(record)
     ? (pendingActivationGuidance(record) ??
-        `no activity since ${new Date(updateRunLastActivity(record)).toISOString()}; if no update is running, run \`aurotrone update repair\` or start a new \`aurotrone update\``)
+        `no activity since ${new Date(updateRunLastActivity(record)).toISOString()}; if no update is running, run \`max update repair\` or start a new \`max update\``)
     : undefined;
 }
 

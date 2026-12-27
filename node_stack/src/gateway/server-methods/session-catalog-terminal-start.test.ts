@@ -130,7 +130,7 @@ describe("sessions.catalog.startTerminal", () => {
         },
       ],
       ErrorCodes.FORBIDDEN,
-      expect.stringContaining('Aurotrone did not start a session with agent "main"'),
+      expect.stringContaining('Max did not start a session with agent "main"'),
     ],
     [
       "refuses sandboxed agents before requesting a terminal plan",
@@ -155,7 +155,7 @@ describe("sessions.catalog.startTerminal", () => {
   });
 
   it("rechecks local cwd after the provider plan resolves", async () => {
-    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-catalog-start-"));
+    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "max-catalog-start-"));
     const { promise: planGate, resolve: releasePlan } = createDeferred();
     const startTerminalSession = vi.fn(async () => {
       await planGate;
@@ -195,16 +195,16 @@ describe("sessions.catalog.startTerminal", () => {
     });
     activeProvider = provider({ startTerminalSession: startTerminalSession as never });
     const home = os.userInfo().homedir;
-    const stateDir = path.join(home, ".aurotrone-dev");
+    const stateDir = path.join(home, ".max-dev");
 
     const respond = await withEnvAsync(
       {
         HOME: home,
         USERPROFILE: home,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_PROFILE: "dev",
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+        MAX_HOME: undefined,
+        MAX_PROFILE: "dev",
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
       },
       async () => await call(request()),
     );
@@ -216,7 +216,7 @@ describe("sessions.catalog.startTerminal", () => {
     );
   });
 
-  it("reuses terminal.open admission and ownership without an Aurotrone model target", async () => {
+  it("reuses terminal.open admission and ownership without an Max model target", async () => {
     const cwd = process.cwd();
     const resolveCreateSession = vi.fn(() => undefined);
     const startTerminalSession = vi.fn(async () => ({

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Client } from "pg";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { describeAdmittedDatabaseStores } from "../infra/database-engine/admitted-diagnostics.js";
 import { formatDatabaseStoreDiagnostic } from "../infra/database-engine/diagnostics-format.js";
 import type { DatabaseStoreDiagnostic } from "../infra/database-engine/diagnostics.js";
@@ -18,8 +18,8 @@ import {
   resolvePackageActivationJournalPath,
 } from "../infra/package-update-activation-paths.js";
 import { retireSqliteDatabaseAdmissionForPath } from "../infra/sqlite-database-admission.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
 import { inspectDoctorDatabaseEngines } from "./doctor-database-engine-inspection.js";
 import {
   buildStatusDatabaseStoreRows,
@@ -29,15 +29,15 @@ import {
 const fixtureAdmissionPaths = new Set<string>();
 
 export const diagnosticPaths = {
-  state: "state/aurotrone.sqlite",
-  agent: "agents/main/agent/aurotrone-agent.sqlite",
+  state: "state/max.sqlite",
+  agent: "agents/main/agent/max-agent.sqlite",
   workboard: "plugins/workboard/workboard.sqlite",
   logbook: "logbook/logbook.sqlite",
   "team-reports": "plugins/team-reports/team-reports.sqlite",
 };
 export const matrixRoot =
-  "matrix/accounts/retained/server__user/1111111111111111/state/aurotrone.sqlite";
-export const retainedAgentRoot = "agents/retained/agent/aurotrone-agent.sqlite";
+  "matrix/accounts/retained/server__user/1111111111111111/state/max.sqlite";
+export const retainedAgentRoot = "agents/retained/agent/max-agent.sqlite";
 
 function fixtureStores(root: string) {
   return [
@@ -47,7 +47,7 @@ function fixtureStores(root: string) {
   ].map(([family, relative]) => ({ family: family!, file: path.join(root, relative!) }));
 }
 
-export function diagnosticConfig(connection?: string): AurotroneConfig {
+export function diagnosticConfig(connection?: string): MaxConfig {
   return {
     plugins: {
       entries: Object.fromEntries<{ enabled: boolean }>(
@@ -68,14 +68,14 @@ function initializeSqlite(file: string, descriptor: PortDescriptor) {
   db.exec(`PRAGMA user_version = ${descriptor.version}`);
   if (descriptor.id === "state") {
     db.prepare("INSERT INTO schema_meta VALUES ('primary', 'global', ?, NULL, NULL, 1, 1)").run(
-      AUROTRONE_STATE_SCHEMA_VERSION,
+      MAX_STATE_SCHEMA_VERSION,
     );
     db.prepare("INSERT INTO config_machine_state VALUES ('state.schema.contentVersion', ?, 1)").run(
-      String(AUROTRONE_STATE_SCHEMA_VERSION),
+      String(MAX_STATE_SCHEMA_VERSION),
     );
   } else if (descriptor.id === "agent") {
     db.prepare("INSERT INTO schema_meta VALUES ('primary', 'agent', ?, 'main', NULL, 1, 1)").run(
-      AUROTRONE_AGENT_SCHEMA_VERSION,
+      MAX_AGENT_SCHEMA_VERSION,
     );
   } else if (descriptor.id === "workboard") {
     db.prepare("INSERT INTO workboard_schema_migrations VALUES (?, 1)").run(
@@ -109,7 +109,7 @@ export async function createDiagnosticStores(root: string) {
 
 async function admittedStatusOutput(
   root: string,
-  config: AurotroneConfig,
+  config: MaxConfig,
   descriptors: Map<string, PortDescriptor>,
   connection?: string,
 ) {
@@ -157,18 +157,18 @@ export async function portDiagnosticStore(params: {
   {
     using anchor = openNodeSqliteDatabase(file);
     anchor.exec(
-      "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+      "CREATE TABLE max_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
     );
     anchor
-      .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
+      .prepare("INSERT INTO max_engine_anchor VALUES (?, 'postgres', ?)")
       .run(storeId, namespace);
   }
   await descriptor.admit?.(file, { connection: params.connection, schemaPrefix: "doctor_proof" });
 }
 
 const currentCoreSchemaVersions = new Map([
-  ["state", AUROTRONE_STATE_SCHEMA_VERSION],
-  ["agent", AUROTRONE_AGENT_SCHEMA_VERSION],
+  ["state", MAX_STATE_SCHEMA_VERSION],
+  ["agent", MAX_AGENT_SCHEMA_VERSION],
 ]);
 
 function snapshotStoreSchema(store: DatabaseStoreDiagnostic) {
@@ -213,7 +213,7 @@ export async function inspectDiagnosticStores(root: string, config = diagnosticC
     await inspectDoctorDatabaseEngines({
       config,
       stateDir: root,
-      env: { AUROTRONE_STATE_DIR: root, HOME: path.join(root, "home") },
+      env: { MAX_STATE_DIR: root, HOME: path.join(root, "home") },
     })
   ).stores!;
 }
@@ -237,7 +237,7 @@ function expectedAdmittedStatus([defaultEngine, postgresFamily]: StatusExpectati
   ] as const;
   const issue = "Status reports admitted facts; unobserved facts remain unknown.";
   const nextStep =
-    "Run aurotrone doctor on the Gateway host for physical connectivity, schema migrations, and ownership diagnostics.";
+    "Run max doctor on the Gateway host for physical connectivity, schema migrations, and ownership diagnostics.";
   const facts = {
     admittedExtensions: null,
     backup: null,
@@ -283,7 +283,7 @@ function expectedAdmittedStatus([defaultEngine, postgresFamily]: StatusExpectati
 
 export async function diagnosticOutput(
   root: string,
-  config: AurotroneConfig,
+  config: MaxConfig,
   descriptors: Map<string, PortDescriptor>,
   stores: DatabaseStoreDiagnostic | DatabaseStoreDiagnostic[],
   expectedStatus: StatusExpectation,
@@ -310,7 +310,7 @@ export async function diagnosticOutput(
     .replaceAll(root, "<state>")
     .replaceAll(process.cwd(), "<install>")
     .replaceAll(os.tmpdir(), "<temporary>")
-    .replaceAll(/aurotrone-\d+/g, "aurotrone-<uid>")
+    .replaceAll(/max-\d+/g, "max-<uid>")
     .replaceAll(/doctor_proof_[a-f0-9]+/g, "<namespace>")
     .replaceAll(/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/g, "<store-id>");
   if (normalizedConnection) {

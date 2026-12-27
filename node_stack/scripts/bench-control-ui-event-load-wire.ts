@@ -8,7 +8,7 @@ import { parseArgs } from "node:util";
 import { isRecord } from "../packages/normalization-core/src/record-coerce.ts";
 import type { GatewayClient } from "../src/gateway/client.ts";
 import type { GatewayServer } from "../src/gateway/server.ts";
-import { createAurotroneTestState } from "../src/test-utils/aurotrone-test-state.ts";
+import { createMaxTestState } from "../src/test-utils/max-test-state.ts";
 import { reserveTestPortListener } from "../src/test-utils/port-claims.ts";
 import { writeOpenAiResponsesSse } from "../test/helpers/openai-responses-sse.ts";
 import { runQaGatewayFixture } from "../test/helpers/qa-gateway-cleanup.ts";
@@ -18,7 +18,7 @@ const { values } = parseArgs({ options: { output: { type: "string" } } });
 assert(values.output, "--output must name a new directory");
 const output = path.resolve(values.output);
 await mkdir(output);
-const state = await createAurotroneTestState({
+const state = await createMaxTestState({
   prefix: path.relative(os.tmpdir(), path.join(output, "state-")),
   applyEnv: true,
 });
@@ -162,7 +162,7 @@ await runQaGatewayFixture(
           model: "openai/synthetic-event-load",
           models: {
             "openai/synthetic-event-load": {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               params: { transport: "sse", openaiWsWarmup: false },
             },
           },
@@ -179,7 +179,7 @@ await runQaGatewayFixture(
             api: "openai-responses",
             apiKey: "synthetic-loopback-only",
             baseUrl: `http://127.0.0.1:${model.claim.port}/v1`,
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             request: { allowPrivateNetwork: true },
             models: [
               {
@@ -239,7 +239,7 @@ await runQaGatewayFixture(
     observer = await connectGatewayClient({
       url: `ws://127.0.0.1:${port}`,
       origin: `http://127.0.0.1:${port}`,
-      clientName: "aurotrone-control-ui",
+      clientName: "max-control-ui",
       mode: "webchat",
       scopes: ["operator.admin"],
       caps: [

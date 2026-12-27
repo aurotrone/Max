@@ -1,4 +1,4 @@
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
 import type {
   NodeWorkerPreparedWorkspaceBinding,
   NodeWorkerPreparedWorkspaceRegistration,
@@ -15,7 +15,7 @@ export type { NodeWorkerPreparedWorkspaceRow } from "./node-worker-prepared-work
 export class NodeWorkerPreparedWorkspaceStore {
   private readonly worker: NodeWorkerJournalWorker;
   private readonly mutations = new Set<string>();
-  constructor(private readonly options: Pick<AurotroneStateDatabaseOptions, "env" | "path">) {
+  constructor(private readonly options: Pick<MaxStateDatabaseOptions, "env" | "path">) {
     this.worker = new NodeWorkerJournalWorker({
       env: options.env,
       path: options.path,

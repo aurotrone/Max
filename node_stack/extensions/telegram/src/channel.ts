@@ -1,36 +1,36 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
 import {
   buildDmGroupAccountAllowlistAdapter,
   createNestedAllowlistOverrideResolver,
-} from "aurotrone/plugin-sdk/allowlist-config-edit";
-import { clearAccountFieldsFromConfigSection } from "aurotrone/plugin-sdk/channel-config-helpers";
+} from "max/plugin-sdk/allowlist-config-edit";
+import { clearAccountFieldsFromConfigSection } from "max/plugin-sdk/channel-config-helpers";
 import {
   buildChannelOutboundSessionRoute,
   buildThreadAwareOutboundSessionRoute,
   createChatChannelPlugin,
   type ChannelPlugin,
-} from "aurotrone/plugin-sdk/channel-core";
+} from "max/plugin-sdk/channel-core";
 import {
   createAccountStatusSink,
   createChannelMessageAdapterFromOutbound,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createPairingPrefixStripper } from "aurotrone/plugin-sdk/channel-pairing";
+} from "max/plugin-sdk/channel-outbound";
+import { createPairingPrefixStripper } from "max/plugin-sdk/channel-pairing";
 import {
   PAIRING_APPROVED_MESSAGE,
   buildTokenChannelStatusSummary,
   projectCredentialSnapshotFields,
-} from "aurotrone/plugin-sdk/channel-status";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createChannelDirectoryAdapter } from "aurotrone/plugin-sdk/directory-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { channelBlockedPatch } from "aurotrone/plugin-sdk/gateway-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { resolveAgentRoute, type RoutePeer } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/channel-status";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createChannelDirectoryAdapter } from "max/plugin-sdk/directory-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { channelBlockedPatch } from "max/plugin-sdk/gateway-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { resolveAgentRoute, type RoutePeer } from "max/plugin-sdk/routing";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/status-helpers";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   findTelegramTokenOwnerAccountId,
   formatDuplicateTelegramTokenReason,
@@ -187,7 +187,7 @@ const telegramChannelOutbound = createTelegramOutboundAdapter({
   preferFinalAssistantVisibleText: true,
 });
 
-const telegramMessageAdapter = createChannelMessageAdapterFromOutbound<AurotroneConfig>({
+const telegramMessageAdapter = createChannelMessageAdapterFromOutbound<MaxConfig>({
   id: "telegram",
   live: {
     capabilities: {

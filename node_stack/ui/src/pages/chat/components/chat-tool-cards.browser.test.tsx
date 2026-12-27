@@ -50,7 +50,7 @@ describe("tool activity layout", () => {
     setCard({
       ...direct,
       name: "dispatch_action",
-      args: { id: "aurotrone:core:exec", args: { command: "cd /tmp && printf wrapped" } },
+      args: { id: "max:core:exec", args: { command: "cd /tmp && printf wrapped" } },
     });
     flush();
     expect(command()).toBe("printf wrapped");

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { parseInlineSessionDirectives } from "./directive-handling.parse.js";
 import { maybeHandleQueueDirective } from "./directive-handling.queue-validation.js";
 
-function queue(command: string, cfg: AurotroneConfig = {}) {
+function queue(command: string, cfg: MaxConfig = {}) {
   return maybeHandleQueueDirective({
     directives: parseInlineSessionDirectives(command),
     cfg,

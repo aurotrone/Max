@@ -13,14 +13,14 @@ export type GatewayPostgresOwner = {
 
 const HEARTBEAT_MS = 10_000;
 const TIMEOUT_MS = 10_000;
-const APPLICATION = "aurotrone-gateway-owner";
+const APPLICATION = "max-gateway-owner";
 type OwnerQuery = QueryConfig<string[]> & { query_timeout: number };
 const log = createSubsystemLogger("gateway");
 let reportedHolder: string | undefined;
 
 function ownerLockKey(schemaPrefix: string): string {
   return createHash("sha256")
-    .update(`aurotrone.gateway-owner:${schemaPrefix}`)
+    .update(`max.gateway-owner:${schemaPrefix}`)
     .digest()
     .readBigInt64BE()
     .toString();

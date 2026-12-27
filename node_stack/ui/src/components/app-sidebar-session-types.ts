@@ -1,5 +1,5 @@
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
-import { asNullableObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
+import { asNullableObjectRecord } from "@max/normalization-core/record-coerce";
 import type { SessionParticipant } from "../../../packages/gateway-protocol/src/schema/session-participant.js";
 import type {
   SessionPlacementDiskSpace,
@@ -393,21 +393,21 @@ export function sidebarSessionStateId(key: string): string {
   return `sidebar-session-state-${encodeURIComponent(key)}`;
 }
 
-const SIDEBAR_SESSION_GROUPING_STORAGE_KEY = "aurotrone:sidebar:sessions:grouping";
-const SIDEBAR_SESSION_PROJECT_GROUPS_STORAGE_KEY = "aurotrone:sidebar:sessions:project-groups";
-const SIDEBAR_SESSION_CATALOG_GROUPING_STORAGE_KEY = "aurotrone:sidebar:sessions:catalog-grouping";
-const SIDEBAR_SESSION_SHOW_PREVIEW_STORAGE_KEY = "aurotrone:sidebar:sessions:show-preview";
-const SIDEBAR_SESSION_SHOW_CRON_STORAGE_KEY = "aurotrone:sidebar:sessions:show-cron";
-const SIDEBAR_SESSION_SHOW_SYSTEM_STORAGE_KEY = "aurotrone:sidebar:sessions:show-system";
-const SIDEBAR_SESSION_STATUS_FILTER_STORAGE_KEY = "aurotrone:sidebar:sessions:status-filter";
-const SIDEBAR_SESSION_SORT_MODE_STORAGE_KEY = "aurotrone:sidebar:sessions:sort-mode";
+const SIDEBAR_SESSION_GROUPING_STORAGE_KEY = "max:sidebar:sessions:grouping";
+const SIDEBAR_SESSION_PROJECT_GROUPS_STORAGE_KEY = "max:sidebar:sessions:project-groups";
+const SIDEBAR_SESSION_CATALOG_GROUPING_STORAGE_KEY = "max:sidebar:sessions:catalog-grouping";
+const SIDEBAR_SESSION_SHOW_PREVIEW_STORAGE_KEY = "max:sidebar:sessions:show-preview";
+const SIDEBAR_SESSION_SHOW_CRON_STORAGE_KEY = "max:sidebar:sessions:show-cron";
+const SIDEBAR_SESSION_SHOW_SYSTEM_STORAGE_KEY = "max:sidebar:sessions:show-system";
+const SIDEBAR_SESSION_STATUS_FILTER_STORAGE_KEY = "max:sidebar:sessions:status-filter";
+const SIDEBAR_SESSION_SORT_MODE_STORAGE_KEY = "max:sidebar:sessions:sort-mode";
 const SIDEBAR_SESSION_COLLAPSED_SECTIONS_STORAGE_KEY =
-  "aurotrone:sidebar:sessions:collapsed-sections";
-const SIDEBAR_HIDDEN_SESSION_CATALOGS_STORAGE_KEY = "aurotrone:sidebar:sessions:hidden-catalogs";
+  "max:sidebar:sessions:collapsed-sections";
+const SIDEBAR_HIDDEN_SESSION_CATALOGS_STORAGE_KEY = "max:sidebar:sessions:hidden-catalogs";
 const SIDEBAR_SESSION_OWNER_FILTER_STORAGE_PREFIX =
-  "aurotrone.control.sidebarSessionOwnerFilter.v1:";
+  "max.control.sidebarSessionOwnerFilter.v1:";
 export const SIDEBAR_HIDDEN_SESSION_CATALOGS_CHANGED_EVENT =
-  "aurotrone:sidebar-hidden-catalogs-changed";
+  "max:sidebar-hidden-catalogs-changed";
 
 export function loadStoredSidebarSessionsGrouping(): SidebarSessionsGrouping {
   return normalizeSidebarSessionsGrouping(

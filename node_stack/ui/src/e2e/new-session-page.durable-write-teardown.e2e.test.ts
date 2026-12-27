@@ -33,11 +33,11 @@ async function rawDraftMatches(
   return page.evaluate(
     async ({ attachmentCount, text }) => {
       const databases = await indexedDB.databases();
-      if (!databases.some((database) => database.name === "aurotrone-control-ui")) {
+      if (!databases.some((database) => database.name === "max-control-ui")) {
         return false;
       }
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open("aurotrone-control-ui");
+        const request = indexedDB.open("max-control-ui");
         request.addEventListener("success", () => resolve(request.result), { once: true });
         request.addEventListener(
           "error",
@@ -219,7 +219,7 @@ suite.define(() => {
 
       await firstPage.evaluate(
         ({ previewLabel, finalText: messageText }) => {
-          const host = document.querySelector("aurotrone-new-session-page")!;
+          const host = document.querySelector("max-new-session-page")!;
           const state = (globalThis as DurableWriteTeardownGlobal).durableWriteTeardown;
           const observer = new MutationObserver(() => {
             if (

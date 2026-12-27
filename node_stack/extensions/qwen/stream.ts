@@ -1,26 +1,26 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 import {
   clampThinkingLevel,
   resolveOpenAIModelReasoningEfforts,
   resolveOpenAIRequestReasoning,
   streamSimple,
-} from "aurotrone/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "max/plugin-sdk/plugin-entry";
 import {
   normalizeProviderId,
   resolveProviderEndpoint,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   createPayloadPatchStreamWrapper,
   isOpenAICompatibleThinkingEnabled,
   normalizeOpenAICompatibleReasoningReplay,
   setQwenChatTemplateThinking,
   wrapProviderPayloadHook,
-} from "aurotrone/plugin-sdk/provider-stream-shared";
+} from "max/plugin-sdk/provider-stream-shared";
 import {
   asOptionalObjectRecord,
   asOptionalRecord as asPayloadRecord,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   isQwen38ModelId,
   isQwen4MaxModelId,

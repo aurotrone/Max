@@ -23,7 +23,7 @@ type QueuedChatInputAdmission = {
 };
 
 export const queuedChatInputAdmission = resolveGlobalSingleton(
-  Symbol.for("aurotrone.queuedChatInputAdmission"),
+  Symbol.for("max.queuedChatInputAdmission"),
   () => new AsyncLocalStorage<QueuedChatInputAdmission>(),
 );
 

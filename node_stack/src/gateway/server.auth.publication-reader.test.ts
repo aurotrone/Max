@@ -1,7 +1,7 @@
 import { X509Certificate } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { describe, expect, test } from "vitest";
 import type { WebSocket } from "ws";
 import type { HelloOk } from "../../packages/gateway-protocol/src/index.js";
@@ -135,7 +135,7 @@ describe.each([PUBLICATION_READ_SCOPE, PUBLICATION_STEER_SCOPE])(
       "admits a signed writer over fingerprint-pinned WSS without a human",
       async ({ signal }) => {
         await configure(true);
-        const stateDir = process.env.AUROTRONE_STATE_DIR;
+        const stateDir = process.env.MAX_STATE_DIR;
         if (!stateDir) {
           throw new Error("Missing isolated gateway fixture directory");
         }

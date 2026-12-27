@@ -52,7 +52,7 @@ requests and rehydrates persisted prompt state; it does not restart a Gateway
 process or cover retained HTTP continuation requests.
 This is included in default stable/full validation; beta without soak retains
 its deferred repo/live coverage. See
-[Prompt-cache regression coverage](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing/suites.md#prompt-cache-regression-coverage)
+[Prompt-cache regression coverage](https://github.com/max/Max/blob/main/contributing/help/testing/suites.md#prompt-cache-regression-coverage)
 for commands, estimated cost, and the distinction from offline admitted-agent
 and authenticated Gateway chat/subagent-completion coverage with an in-process server
 stop/start.
@@ -81,7 +81,7 @@ Use `live_suite_filter` with `rerun_group=live-e2e` when one live suite failed.
 The former `release-checks` aggregate retry handle is invalid. It silently
 expanded to every release-check lane, including package and Docker setup. Pick
 one concrete group after classifying the failed surface.
-The umbrella/controller also rejects `qa`; direct `Aurotrone Release Checks`
+The umbrella/controller also rejects `qa`; direct `Max Release Checks`
 dispatches may use it only as a deliberate manual aggregate of `qa-parity` and
 `qa-live`. Live and QA-live filters must match their owning group; cross-OS
 filters are also accepted for `all`.
@@ -115,7 +115,7 @@ stable/full evidence, soak, and blocking performance.
 
 Skipped or deferred attempts are never reported as passed. When
 `live_suite_filter` explicitly requests a gated QA live lane such as Discord,
-WhatsApp, or Slack, the matching `AUROTRONE_RELEASE_QA_*_LIVE_CI_ENABLED` repo
+WhatsApp, or Slack, the matching `MAX_RELEASE_QA_*_LIVE_CI_ENABLED` repo
 variable must be enabled; otherwise input capture fails instead of silently skipping the lane.
 Use controller groups `qa-parity` or `qa-live` for fresh QA evidence. A direct
-manual `Aurotrone Release Checks` dispatch may use `qa` to aggregate both.
+manual `Max Release Checks` dispatch may use `qa` to aggregate both.

@@ -11,7 +11,7 @@ export function createRunnerFixtureEnv(): NodeJS.ProcessEnv {
       ([key, value]) =>
         value !== undefined &&
         !key.startsWith("VITEST") &&
-        !key.startsWith("AUROTRONE_VITEST") &&
+        !key.startsWith("MAX_VITEST") &&
         key !== "GITHUB_ACTIONS",
     ),
   );
@@ -23,7 +23,7 @@ export async function withRunnerFixture(
 ) {
   const parent = path.join(repoRoot, ".artifacts", name);
   await fs.mkdir(parent, { recursive: true });
-  // aurotrone-temp-dir: allow retains failed or unjoined child fixtures for diagnosis.
+  // max-temp-dir: allow retains failed or unjoined child fixtures for diagnosis.
   const root = await fs.mkdtemp(path.join(parent, "run-"));
   try {
     await fs.symlink(path.dirname(vitestDir), path.join(root, "node_modules"), "junction");

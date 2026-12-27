@@ -1,4 +1,4 @@
-import { readResponseTextLimited } from "aurotrone/plugin-sdk/provider-http";
+import { readResponseTextLimited } from "max/plugin-sdk/provider-http";
 import { UrbitAuthError } from "./errors.js";
 import { urbitFetch } from "./fetch.js";
 

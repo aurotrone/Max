@@ -11,9 +11,9 @@ sidebarTitle: "Device commands"
 ## macOS widget panel
 
 ```bash
-aurotrone nodes canvas present --node <idOrNameOrIp>
-aurotrone nodes canvas hide --node <idOrNameOrIp>
-aurotrone nodes canvas navigate "/__aurotrone__/canvas/documents/<document-id>/index.html" --node <idOrNameOrIp>
+max nodes canvas present --node <idOrNameOrIp>
+max nodes canvas hide --node <idOrNameOrIp>
+max nodes canvas navigate "/__max__/canvas/documents/<document-id>/index.html" --node <idOrNameOrIp>
 ```
 
 Notes:
@@ -31,18 +31,18 @@ Notes:
 Photos (`jpg`):
 
 ```bash
-aurotrone nodes camera list --node <idOrNameOrIp>
-aurotrone nodes camera snap --node <idOrNameOrIp>            # default: one node-selected photo
-aurotrone nodes camera snap --node <idOrNameOrIp> --facing front
-aurotrone nodes camera snap --node <idOrNameOrIp> --facing both # front then back (2 saved paths)
-aurotrone nodes camera snap --node <idOrNameOrIp> --device-id <id> --max-width 1200 --quality 0.9 --delay-ms 2000
+max nodes camera list --node <idOrNameOrIp>
+max nodes camera snap --node <idOrNameOrIp>            # default: one node-selected photo
+max nodes camera snap --node <idOrNameOrIp> --facing front
+max nodes camera snap --node <idOrNameOrIp> --facing both # front then back (2 saved paths)
+max nodes camera snap --node <idOrNameOrIp> --device-id <id> --max-width 1200 --quality 0.9 --delay-ms 2000
 ```
 
 Video clips (`mp4`):
 
 ```bash
-aurotrone nodes camera clip --node <idOrNameOrIp> --duration 10s
-aurotrone nodes camera clip --node <idOrNameOrIp> --duration 3000 --no-audio
+max nodes camera clip --node <idOrNameOrIp> --duration 10s
+max nodes camera clip --node <idOrNameOrIp> --duration 3000 --no-audio
 ```
 
 Notes:
@@ -56,8 +56,8 @@ Notes:
 Supported nodes expose `screen.record` (mp4). Example:
 
 ```bash
-aurotrone nodes screen record --node <idOrNameOrIp> --duration 10s --fps 10
-aurotrone nodes screen record --node <idOrNameOrIp> --duration 10s --fps 10 --no-audio
+max nodes screen record --node <idOrNameOrIp> --duration 10s --fps 10
+max nodes screen record --node <idOrNameOrIp> --duration 10s --fps 10 --no-audio
 ```
 
 Notes:
@@ -75,8 +75,8 @@ Nodes expose `location.get` when Location is enabled in settings.
 CLI helper:
 
 ```bash
-aurotrone nodes location get --node <idOrNameOrIp>
-aurotrone nodes location get --node <idOrNameOrIp> --accuracy precise --max-age 15000 --location-timeout 10000
+max nodes location get --node <idOrNameOrIp>
+max nodes location get --node <idOrNameOrIp> --accuracy precise --max-age 15000 --location-timeout 10000
 ```
 
 Notes:
@@ -90,7 +90,7 @@ Notes:
 
 Android nodes can expose `sms.send` and `sms.search` when the user grants **SMS** permission and the device supports telephony. Both commands are dangerous-by-default: the gateway operator must also add them to `gateway.nodes.commands.allow` before they can be invoked (see [Command policy](/nodes/command-policy#command-policy)).
 
-For read-only SMS search, opt in explicitly in `aurotrone.json`:
+For read-only SMS search, opt in explicitly in `max.json`:
 
 ```json5
 {
@@ -107,7 +107,7 @@ Add `sms.send` separately only when the node should also send messages. Granting
 Low-level invoke:
 
 ```bash
-aurotrone nodes invoke --node <idOrNameOrIp> --command sms.send --params '{"to":"+15555550123","message":"Hello from Aurotrone"}'
+max nodes invoke --node <idOrNameOrIp> --command sms.send --params '{"to":"+15555550123","message":"Hello from Max"}'
 ```
 
 Notes:
@@ -140,8 +140,8 @@ The `nodes` agent tool's `invoke` action accepts `invokeTimeoutMs`. Unless
 Example invokes:
 
 ```bash
-aurotrone nodes invoke --node <idOrNameOrIp> --command device.status --params '{}'
-aurotrone nodes invoke --node <idOrNameOrIp> --command device.apps --params '{"limit":10}'
-aurotrone nodes invoke --node <idOrNameOrIp> --command notifications.list --params '{}'
-aurotrone nodes invoke --node <idOrNameOrIp> --command photos.latest --params '{"limit":1}'
+max nodes invoke --node <idOrNameOrIp> --command device.status --params '{}'
+max nodes invoke --node <idOrNameOrIp> --command device.apps --params '{"limit":10}'
+max nodes invoke --node <idOrNameOrIp> --command notifications.list --params '{}'
+max nodes invoke --node <idOrNameOrIp> --command photos.latest --params '{"limit":1}'
 ```

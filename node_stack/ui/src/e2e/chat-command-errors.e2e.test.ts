@@ -34,9 +34,9 @@ suite.define(() => {
     await summary.waitFor();
     expect(await composer(page).inputValue()).toBe("Keep this draft while the command finishes.");
     expect(await gateway.getRequests("chat.send")).toHaveLength(0);
-    if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+    if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
       const directory = createControlUiE2eArtifactDir("copy-c8-after");
-      const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
+      const pane = page.locator("max-chat-pane.chat-pane-cache__pane--active");
       const frame = await takeControlUiScreenshotFrame(page, pane, [summary, composer(page)], {
         elements: [page.locator(".chat-queue")],
         animations: "disabled",

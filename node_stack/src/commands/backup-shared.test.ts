@@ -21,7 +21,7 @@ describe.each([
 
   it("expands tilde from the effective home", () => {
     const home = path.resolve("effective-home");
-    vi.stubEnv("AUROTRONE_HOME", home);
+    vi.stubEnv("MAX_HOME", home);
     expect(resolve("~/backups ", "--target")).toBe(
       path.join(home, literal ? "backups " : "backups"),
     );

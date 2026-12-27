@@ -1,4 +1,4 @@
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   listDeepInfraImageGenCatalog,

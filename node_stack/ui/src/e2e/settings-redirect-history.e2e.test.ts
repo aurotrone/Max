@@ -10,14 +10,14 @@ const cases = [
     name: "removed General control",
     source: "/settings/general#settings-general-language",
     destination: "/settings/appearance?section=__appearance__#settings-language",
-    surface: "aurotrone-config-page",
+    surface: "max-config-page",
     title: "Appearance",
   },
   {
     name: "moved Channels section",
     source: "/settings/communications?section=channels",
     destination: "/settings/channels",
-    surface: "aurotrone-channels-page",
+    surface: "max-channels-page",
     title: "Channels",
   },
 ] as const;

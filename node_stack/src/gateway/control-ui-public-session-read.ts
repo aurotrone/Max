@@ -1,10 +1,10 @@
-import { MAX_IMAGE_BYTES } from "@aurotrone/media-core/constants";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { MAX_IMAGE_BYTES } from "@max/media-core/constants";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { listAgentIds } from "../agents/agent-scope-config.js";
 import { resolveSessionPublicShare } from "../config/sessions/session-public-share.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../config/sessions/session-store-owner.js";
 import { findTranscriptEvent } from "../config/sessions/session-transcript-match.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { jsonUtf8Bytes } from "../infra/json-utf8-bytes.js";
 import { assertExistingDatabaseIdentity } from "../infra/sqlite-worker-identity.js";
 import { isIncognitoSessionKey, parseAgentSessionKey } from "../routing/session-key.js";
@@ -46,7 +46,7 @@ type PublicSessionShareReadResult = {
 const PUBLIC_SESSION_MAX_MESSAGES = 100;
 
 function oversizedMessageSequence(message: unknown): number | undefined {
-  const metadata = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]);
+  const metadata = asOptionalRecord(asOptionalRecord(message)?.["__max"]);
   return metadata?.truncated === true &&
     metadata.reason === "oversized" &&
     typeof metadata.seq === "number"
@@ -228,7 +228,7 @@ async function readVisiblePage(scope: SessionTranscriptReadScope, offset: number
 }
 
 function readAuthorizedTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   locator: PublicSessionShareLocator,
   projection: SessionRowProjection,
 ) {
@@ -276,7 +276,7 @@ function readAuthorizedTarget(
 }
 
 export function readPublicSessionShareTitle(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   locator: PublicSessionShareLocator,
   projection: SessionRowProjection,
 ) {
@@ -285,7 +285,7 @@ export function readPublicSessionShareTitle(
 }
 
 export function isPublicSessionShareActive(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   locator: PublicSessionShareLocator,
   projection: SessionRowProjection,
 ): boolean {
@@ -293,7 +293,7 @@ export function isPublicSessionShareActive(
 }
 
 export async function readPublicSessionShare(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   locator: PublicSessionShareLocator,
   options: {
     offset?: number;
@@ -360,7 +360,7 @@ export async function readPublicSessionShare(
   });
 }
 export async function readPublicSessionMessage(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   locator: PublicSessionShareLocator,
   options: { entryId: string; projection: SessionRowProjection },
 ): Promise<Record<string, unknown> | null> {
@@ -404,7 +404,7 @@ export async function readPublicSessionMessage(
 }
 
 export async function readPublicSessionWidget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   locator: PublicSessionShareLocator,
   options: { docId: string; projection: SessionRowProjection },
 ): Promise<boolean> {

@@ -1,11 +1,11 @@
-import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+import type { EngineConnection } from "max/plugin-sdk/database-engine-worker-runtime";
 import {
-  openAurotroneAgentDatabaseReadOnly,
-  retainAurotroneAgentDatabaseReadOnly,
+  openMaxAgentDatabaseReadOnly,
+  retainMaxAgentDatabaseReadOnly,
   loadSqliteVecExtension,
-  readAurotroneAgentDatabaseIdentity,
-  withAurotroneAgentDatabaseReadOnly,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
+  readMaxAgentDatabaseIdentity,
+  withMaxAgentDatabaseReadOnly,
+} from "max/plugin-sdk/memory-core-host-engine-knn";
 import {
   isPostgresSqlConnection,
   getDatabaseEngineSelection,
@@ -14,7 +14,7 @@ import {
   readCuratedProjectMemoryCandidates,
   MEMORY_INDEX_FTS_TABLE,
   MEMORY_INDEX_STATE_TABLE,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
@@ -22,8 +22,8 @@ import {
   getAdmittedSqliteSchemaFacts,
   tableExists,
   tableHasColumn,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
-import { serveWorkerTasks } from "aurotrone/plugin-sdk/worker-task-server";
+} from "max/plugin-sdk/sqlite-worker-runtime";
+import { serveWorkerTasks } from "max/plugin-sdk/worker-task-server";
 import { readMemoryOriginsInWorker } from "../memory-entry-origin-reads.js";
 import type {
   MemoryOriginReadInput,
@@ -140,7 +140,7 @@ serveWorkerTasks(async (input): Promise<MemorySearchWorkerOutput> => {
   }
   if (request.kind === "presence") {
     if (getDatabaseEngineSelection()?.effectiveEngines.agent === "postgres") {
-      const result = withAurotroneAgentDatabaseReadOnly(
+      const result = withMaxAgentDatabaseReadOnly(
         ({ db }) => {
           if (!tableExists(db, MEMORY_INDEX_STATE_TABLE)) {
             return false;
@@ -165,7 +165,7 @@ serveWorkerTasks(async (input): Promise<MemorySearchWorkerOutput> => {
     return readMemoryOriginsInWorker(request);
   }
   if (request.kind === "recall-metadata") {
-    const result = withAurotroneAgentDatabaseReadOnly(
+    const result = withMaxAgentDatabaseReadOnly(
       ({ db }) => readMemoryRecallData(db, request),
       { agentId: request.agentId, path: request.databasePath },
     );
@@ -177,8 +177,8 @@ serveWorkerTasks(async (input): Promise<MemorySearchWorkerOutput> => {
   const target = { agentId: request.agentId, path: request.databasePath };
   const opened =
     request.kind === "vector-load"
-      ? openAurotroneAgentDatabaseReadOnly(target, { allowExtension: true })
-      : retainAurotroneAgentDatabaseReadOnly(target);
+      ? openMaxAgentDatabaseReadOnly(target, { allowExtension: true })
+      : retainMaxAgentDatabaseReadOnly(target);
   if (!opened.found) {
     if (opened.reason === "database-missing" && request.kind === "admission") {
       return { kind: "admission", admission: { hasIndex: false, ftsAvailable: false } };
@@ -223,10 +223,10 @@ serveWorkerTasks(async (input): Promise<MemorySearchWorkerOutput> => {
             ftsAvailable:
               hasIndex &&
               (postgres
-                ? tableHasColumn(db, "memory_index_chunks", "aurotrone_search")
+                ? tableHasColumn(db, "memory_index_chunks", "max_search")
                 : schema!.tables.has(MEMORY_INDEX_FTS_TABLE)),
             facts: hasIndex ? readMemoryDatabaseFacts(db) : undefined,
-            identity: readAurotroneAgentDatabaseIdentity(opened.database),
+            identity: readMaxAgentDatabaseIdentity(opened.database),
           },
         };
       }

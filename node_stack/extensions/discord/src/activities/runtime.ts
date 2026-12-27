@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   isDiscordAccountEnabledForRuntime,
   listDiscordAccountIds,
@@ -22,11 +22,11 @@ export class DiscordActivitiesRuntime {
 
   constructor(
     readonly store: DiscordActivityStore,
-    private readonly getCurrentConfig: () => AurotroneConfig,
+    private readonly getCurrentConfig: () => MaxConfig,
     private readonly env: NodeJS.ProcessEnv = process.env,
   ) {}
 
-  currentConfig(): AurotroneConfig {
+  currentConfig(): MaxConfig {
     return selectDiscordActivitiesRuntimeConfig(this.getCurrentConfig());
   }
 

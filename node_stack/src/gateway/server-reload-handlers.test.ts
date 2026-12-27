@@ -37,7 +37,7 @@ import {
   createRuntimeConfigWriteApplication,
   type RuntimeConfigWriteApplicationStatus,
 } from "../config/runtime-write-application.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveCronJobsStorePathFromConfigAsync } from "../cron/store.js";
 import {
   consumeGatewayRestartIntent,
@@ -85,7 +85,7 @@ import {
   getActiveSecretsRuntimeSnapshotRevision,
   type PreparedSecretsRuntimeSnapshot,
 } from "../secrets/runtime.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import {
   createGatewaySchedulerClock,
@@ -221,13 +221,13 @@ function installWhatsAppReloadPlugin() {
   );
 }
 
-const whatsappConfig = (selfChatMode = false): AurotroneConfig => ({
+const whatsappConfig = (selfChatMode = false): MaxConfig => ({
   gateway: { reload: {} },
   channels: { whatsapp: { enabled: true, selfChatMode } },
 });
 
 const configWrite = (
-  config: AurotroneConfig,
+  config: MaxConfig,
   hash: string,
   revision = 1,
   overrides: Partial<ConfigWriteNotification> = {},
@@ -334,7 +334,7 @@ function startManagedGatewayConfigReloader(params: ManagedReloaderTestParams) {
 }
 
 type GmailWatcherRestartParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   log: {
     info: (msg: string) => void;
     warn: (msg: string) => void;
@@ -354,14 +354,14 @@ const hoisted = vi.hoisted(() => ({
   activeEmbeddedRunCount: { value: 0 },
   activeEmbeddedRunSessionIds: [] as string[],
   activeEmbeddedRunSessionKeys: [] as string[],
-  runtimeConfig: { value: { session: { store: "/tmp/active-sessions.json" } } as AurotroneConfig },
-  assertAurotroneDatabasesReady: vi.fn(() => {}),
+  runtimeConfig: { value: { session: { store: "/tmp/active-sessions.json" } } as MaxConfig },
+  assertMaxDatabasesReady: vi.fn(() => {}),
   applyLoggingConfig: vi.fn(),
   resetSkillSnapshotConfigFingerprintCache: vi.fn(),
   reloadEvents: [] as string[],
-  loadModelCatalog: vi.fn(async (_params: { config: AurotroneConfig }) => []),
+  loadModelCatalog: vi.fn(async (_params: { config: MaxConfig }) => []),
   resetModelCatalogCache: vi.fn(() => {}),
-  advancePreparedModelRuntimeConfig: vi.fn((_cfg: AurotroneConfig) => {}),
+  advancePreparedModelRuntimeConfig: vi.fn((_cfg: MaxConfig) => {}),
   markPreparedModelRuntimeSnapshotsStale: vi.fn(
     (
       _reason?: string,
@@ -376,9 +376,9 @@ const hoisted = vi.hoisted(() => ({
     (_gateId: symbol | undefined, _error: unknown) => {},
   ),
   refreshPreparedModelRuntimeSnapshots: vi.fn(
-    async (_cfg: AurotroneConfig, _options?: { catalogMode?: "live" | "static" }) => {},
+    async (_cfg: MaxConfig, _options?: { catalogMode?: "live" | "static" }) => {},
   ),
-  refreshContextWindowCache: vi.fn(async (_cfg: AurotroneConfig) => {}),
+  refreshContextWindowCache: vi.fn(async (_cfg: MaxConfig) => {}),
   buildGatewayCronService: vi.fn((_params?: { env?: NodeJS.ProcessEnv }) => ({
     cron: { start: vi.fn(async () => {}), stop: vi.fn() },
     storePath: "/tmp/rebuilt-cron.json",
@@ -408,8 +408,8 @@ vi.mock("../sessions/session-controller.queries.js", async (importOriginal) => (
   listActiveSessionRunKeys: () => hoisted.activeEmbeddedRunSessionKeys,
 }));
 
-vi.mock("../state/aurotrone-database-preflight.js", () => ({
-  assertAurotroneDatabasesReady: hoisted.assertAurotroneDatabasesReady,
+vi.mock("../state/max-database-preflight.js", () => ({
+  assertMaxDatabasesReady: hoisted.assertMaxDatabasesReady,
 }));
 
 vi.mock("../logging/logger.js", async (importOriginal) => ({
@@ -423,7 +423,7 @@ vi.mock("../skills/runtime/snapshot-config-fingerprint.js", async (importOrigina
 }));
 
 vi.mock("../agents/model-catalog.js", () => ({
-  loadModelCatalog: (params: { config: AurotroneConfig }) => {
+  loadModelCatalog: (params: { config: MaxConfig }) => {
     hoisted.reloadEvents.push("load-model-catalog");
     return hoisted.loadModelCatalog(params);
   },
@@ -446,7 +446,7 @@ vi.mock("../agents/prepared-model-runtime.js", () => ({
   rejectPendingPreparedModelRuntimeReplacement:
     hoisted.rejectPendingPreparedModelRuntimeReplacement,
   refreshPreparedModelRuntimeSnapshots: (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     options?: { catalogMode?: "live" | "static" },
   ) => {
     hoisted.reloadEvents.push("refresh-prepared-model-runtime");
@@ -456,7 +456,7 @@ vi.mock("../agents/prepared-model-runtime.js", () => ({
 
 vi.mock("../agents/context.js", () => ({
   resetContextWindowCache: vi.fn(),
-  refreshContextWindowCache: async (cfg: AurotroneConfig) => {
+  refreshContextWindowCache: async (cfg: MaxConfig) => {
     hoisted.reloadEvents.push("refresh-context-window");
     await hoisted.refreshContextWindowCache(cfg);
   },
@@ -489,7 +489,7 @@ async function withReloadChannelManager(
     start: ReturnType<typeof vi.fn<ReloadHandlerParams["startChannel"]>>;
     stop: ReturnType<typeof vi.fn<ReloadHandlerParams["stopChannel"]>>;
   }) => Promise<void>,
-  getRuntimeConfig: () => AurotroneConfig = () => ({}),
+  getRuntimeConfig: () => MaxConfig = () => ({}),
 ) {
   let closing = false;
   const monitors: Array<{ signal: AbortSignal; finished: Promise<void> }> = [];
@@ -731,10 +731,10 @@ async function createManagedRestartSequenceHarness(
   });
   await reloader.ready;
   const writeConfig = (
-    config: AurotroneConfig,
+    config: MaxConfig,
     hash: string,
     revision: number,
-    runtimeConfig: AurotroneConfig = config,
+    runtimeConfig: MaxConfig = config,
   ) => {
     const listener = writeListenerRef.current;
     assert(listener, "Expected config write listener to be registered");
@@ -750,7 +750,7 @@ async function createManagedRestartSequenceHarness(
   return {
     acceptTerminalConfig,
     activateRuntimeSecrets,
-    assertRestartReady: hoisted.assertAurotroneDatabasesReady,
+    assertRestartReady: hoisted.assertMaxDatabasesReady,
     deferredConfig,
     initialConfig,
     invalidConfig,
@@ -798,8 +798,8 @@ beforeEach((context) => {
   process.on("SIGUSR2", testGatewayRestartListener);
   restartTesting.resetRestartSignalState();
   resetProcessRegistryForTests();
-  delete process.env.AUROTRONE_SKIP_CHANNELS;
-  delete process.env.AUROTRONE_SKIP_PROVIDERS;
+  delete process.env.MAX_SKIP_CHANNELS;
+  delete process.env.MAX_SKIP_PROVIDERS;
   hoisted.resetSkillSnapshotConfigFingerprintCache.mockClear();
   hoisted.applyLoggingConfig.mockClear();
 });
@@ -818,7 +818,7 @@ afterEach(async () => {
   hoisted.activeEmbeddedRunCount.value = 0;
   hoisted.activeEmbeddedRunSessionIds.length = hoisted.activeEmbeddedRunSessionKeys.length = 0;
   hoisted.runtimeConfig.value = { session: { store: "/tmp/active-sessions.json" } };
-  hoisted.assertAurotroneDatabasesReady.mockClear();
+  hoisted.assertMaxDatabasesReady.mockClear();
   hoisted.reloadEvents.length = 0;
   hoisted.advancePreparedModelRuntimeConfig.mockClear();
   hoisted.markPreparedModelRuntimeSnapshotsStale.mockClear();
@@ -847,7 +847,7 @@ async function runManagedOwnershipScenario(params: {
       ? { secrets: { providers: { default: { source: "file" as const, path: "/old" } } } }
       : {}),
     hooks: { enabled: true, token: "test-token", path: "/old" },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const configA = {
     ...providerSource,
     gateway: {
@@ -861,7 +861,7 @@ async function runManagedOwnershipScenario(params: {
     ...(params.resolvedProviderRotation
       ? { channels: { slack: { streaming: { mode: "partial" as const } } } }
       : {}),
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const writeListenerRef = createConfigWriteListenerRef();
   const { promise: accepted, resolve: resolveAccepted } = createDeferred();
   const acceptTerminalConfig = vi.fn(() => resolveAccepted?.());
@@ -869,9 +869,9 @@ async function runManagedOwnershipScenario(params: {
   const prepareTerminalConfig = vi.fn();
   const reconcileRuntimePolicy = vi.fn();
   const requestRecoveryRestart = vi.fn(() => ({ status: "emitted" as const }));
-  const resolvedConfigs: AurotroneConfig[] = [];
+  const resolvedConfigs: MaxConfig[] = [];
   const activateRuntimeSecrets = createMockRuntimeSecretsActivator(async (config) => {
-    const resolved: AurotroneConfig = {
+    const resolved: MaxConfig = {
       ...config,
       ...(params.resolvedProviderRotation ? providerConfig("synthetic-new-provider-key") : {}),
       ...(params.sharedAuthRotation
@@ -881,7 +881,7 @@ async function runManagedOwnershipScenario(params: {
     resolvedConfigs.push(resolved);
     return makePreparedSecretsSnapshot(config, { config: resolved });
   });
-  const initialRuntimeConfig: AurotroneConfig = {
+  const initialRuntimeConfig: MaxConfig = {
     ...initialConfig,
     ...(params.resolvedProviderRotation ? providerConfig("synthetic-old-provider-key") : {}),
     ...(params.sharedAuthRotation
@@ -983,15 +983,15 @@ async function withManagedChannelSecretFixture(
     accountScopedRestart?: boolean;
   },
   run: (fixture: {
-    initialSource: AurotroneConfig;
-    nextSource: (providerPath: string, hot?: boolean) => AurotroneConfig;
+    initialSource: MaxConfig;
+    nextSource: (providerPath: string, hot?: boolean) => MaxConfig;
     oldPath: string;
     newPath: string;
     missingPath: string;
     starts: Array<{ accountId: string; token: unknown }>;
     stops: string[];
     manager: ReturnType<typeof createChannelManager>;
-    write: (config: AurotroneConfig) => Promise<RuntimeConfigWriteApplicationStatus>;
+    write: (config: MaxConfig) => Promise<RuntimeConfigWriteApplicationStatus>;
     reloadPlugin: () => Promise<void>;
     failStop: () => void;
     failStart: () => void;
@@ -1002,7 +1002,7 @@ async function withManagedChannelSecretFixture(
     restartEmitted: Promise<void>;
   }) => Promise<void>,
 ) {
-  const fixtureDir = fs.realpathSync(autoCleanupTempDirs.make("aurotrone-channel-secret-reload-"));
+  const fixtureDir = fs.realpathSync(autoCleanupTempDirs.make("max-channel-secret-reload-"));
   const oldPath = path.join(fixtureDir, "old.json");
   const newPath = path.join(fixtureDir, "next.json");
   const missingPath = path.join(fixtureDir, "missing.json");
@@ -1012,7 +1012,7 @@ async function withManagedChannelSecretFixture(
   writeToken(newPath, "new-channel-token");
   const ref = { source: "file" as const, provider: "channel", id: "/token" };
   const shape = options.shape ?? "named";
-  const initialSource: AurotroneConfig = {
+  const initialSource: MaxConfig = {
     gateway: { reload: { mode: "hot" } },
     secrets: { providers: { channel: { source: "file", path: oldPath, mode: "json" } } },
     channels: {
@@ -1024,7 +1024,7 @@ async function withManagedChannelSecretFixture(
             : { accounts: { root: { botToken: "independent" }, ada: { botToken: ref } } },
     },
   };
-  const readChannel = (config: AurotroneConfig) => {
+  const readChannel = (config: MaxConfig) => {
     const channel = config.channels?.mattermost;
     if (!isRecord(channel) || !isRecord(channel.accounts)) {
       throw new Error("Expected channel-account fixture");
@@ -1088,7 +1088,7 @@ async function withManagedChannelSecretFixture(
     channelFields: ["botToken"],
     mode: "account-inheritance",
   });
-  const prepare = async (sourceConfig: AurotroneConfig) => {
+  const prepare = async (sourceConfig: MaxConfig) => {
     const config = structuredClone(sourceConfig);
     const context = createResolverContext({ sourceConfig, env: {} });
     contract.collectRuntimeConfigAssignments({ config, context });
@@ -1478,7 +1478,7 @@ describe("managed reload transaction ownership", () => {
 });
 
 describe("gateway hot reload model state", () => {
-  function expectPreparedModelRefresh(config: AurotroneConfig, agentIds?: Set<string>) {
+  function expectPreparedModelRefresh(config: MaxConfig, agentIds?: Set<string>) {
     expect(hoisted.refreshPreparedModelRuntimeSnapshots).toHaveBeenCalledWith(config, {
       allowGatewaySubagentBinding: true,
       catalogMode: "static",
@@ -1531,7 +1531,7 @@ describe("gateway hot reload model state", () => {
   ])(
     "$name before refreshing a removed provider without discovery",
     async ({ providerKey, nextProviderKey, authoredBaseUrl, cachedBaseUrl, removed }) => {
-      const root = autoCleanupTempDirs.make("aurotrone-provider-removal-reload-");
+      const root = autoCleanupTempDirs.make("max-provider-removal-reload-");
       const agentDirs = [path.join(root, "main"), path.join(root, "secondary")] as const;
       const initialConfig = {
         agents: {
@@ -1549,8 +1549,8 @@ describe("gateway hot reload model state", () => {
             },
           },
         },
-      } as AurotroneConfig;
-      const nextConfig: AurotroneConfig = {
+      } as MaxConfig;
+      const nextConfig: MaxConfig = {
         agents: initialConfig.agents,
         models: {
           providers: nextProviderKey
@@ -1615,27 +1615,27 @@ describe("gateway hot reload model state", () => {
           expect(loadPersistedPluginModelCatalogsReadOnly(agentDir)).toEqual(expected);
         }
       } finally {
-        await closeAurotroneAgentDatabasesAsync();
+        await closeMaxAgentDatabasesAsync();
       }
     },
   );
 
   it("keeps a supervised on-exit child alive exactly once across lazy cron reload", ({ signal }) =>
     fixtureLifetime.run(async () => {
-      const fixtureDir = autoCleanupTempDirs.make("aurotrone-cron-exit-reload-");
+      const fixtureDir = autoCleanupTempDirs.make("max-cron-exit-reload-");
       const { markerPath, releasePath, command, childStarted, spawning, spawn } =
         await createSupervisedExitWatcherFixture(fixtureDir);
       const config = {
         agents: { defaults: { heartbeat: { every: "0m" } } },
         session: { mainKey: "main", store: path.join(fixtureDir, "sessions.json") },
         cron: { enabled: true, store: path.join(fixtureDir, "jobs.json") },
-      } as AurotroneConfig;
+      } as MaxConfig;
       const previousCronFactory = hoisted.buildGatewayCronService.getMockImplementation();
       assert(previousCronFactory, "expected the default cron test factory");
       let state: ReturnType<ReloadHandlerParams["getState"]> | undefined;
 
-      vi.stubEnv("AUROTRONE_STATE_DIR", fixtureDir);
-      vi.stubEnv("AUROTRONE_SKIP_CRON", "0");
+      vi.stubEnv("MAX_STATE_DIR", fixtureDir);
+      vi.stubEnv("MAX_SKIP_CRON", "0");
       hoisted.runtimeConfig.value = config;
       setRuntimeConfigSnapshot(config, config);
 
@@ -1805,8 +1805,8 @@ describe("gateway hot reload model state", () => {
   it.each(["preparation", "policy"] as const)(
     "drains a replaced cron only after commit when managed %s fails",
     async (failure) => {
-      const initialConfig = { cron: { enabled: false } } satisfies AurotroneConfig;
-      const nextConfig = { cron: { enabled: true } } satisfies AurotroneConfig;
+      const initialConfig = { cron: { enabled: false } } satisfies MaxConfig;
+      const nextConfig = { cron: { enabled: true } } satisfies MaxConfig;
       activateSecretsRuntimeSnapshot(makePreparedSecretsSnapshot(initialConfig));
       const { requestRecoveryRestart, restartEmitted } = createRecoveryRestartMock();
       const handlers = createReloadHandlersForTest({ recovery: requestRecoveryRestart });
@@ -1960,7 +1960,7 @@ describe("gateway hot reload model state", () => {
           changedPaths: ["agents.defaults.workspace"],
           hotReasons: ["agents.defaults.workspace"],
         }),
-        { agents: { defaults: { workspace: "/tmp/next-workspace" } } } as AurotroneConfig,
+        { agents: { defaults: { workspace: "/tmp/next-workspace" } } } as MaxConfig,
       ),
     ).rejects.toThrow(
       "config reload requires a managed gateway restart owner for irreversible hot reload",
@@ -1984,8 +1984,8 @@ describe("gateway hot reload model state", () => {
     },
   ])("refreshes context metadata when a workspace change $label", async (testCase) => {
     const { applyHotReload } = createReloadHandlersForTest();
-    const previousConfig = testCase.previousConfig as AurotroneConfig;
-    const nextConfig = testCase.nextConfig as AurotroneConfig;
+    const previousConfig = testCase.previousConfig as MaxConfig;
+    const nextConfig = testCase.nextConfig as MaxConfig;
     setRuntimeConfigSnapshot(previousConfig);
     const changedPaths = diffConfigPaths(previousConfig, nextConfig);
     expect(changedPaths).toEqual([testCase.expectedPath]);
@@ -2011,7 +2011,7 @@ registerGatewaySupersededReloadTests({
 
 describe("gateway hot reload commit policy", () => {
   it("reloads configured workspace hooks when expanding to an explicit multi-agent roster", async () => {
-    const root = autoCleanupTempDirs.make("aurotrone-hook-roster-reload-");
+    const root = autoCleanupTempDirs.make("max-hook-roster-reload-");
     const beforeWorkspace = path.join(root, "before");
     const afterWorkspace = path.join(root, "after");
     for (const [workspace, message] of [
@@ -2026,7 +2026,7 @@ describe("gateway hot reload commit policy", () => {
           "---",
           "name: roster-workspace",
           "description: Configured workspace hook fixture",
-          'metadata: {"aurotrone":{"events":["command:new"]}}',
+          'metadata: {"max":{"events":["command:new"]}}',
           "---",
         ].join("\n"),
       );
@@ -2035,11 +2035,11 @@ describe("gateway hot reload commit policy", () => {
         `export default async function(event) { event.messages.push(${JSON.stringify(message)}); }\n`,
       );
     }
-    const beforeConfig: AurotroneConfig = {
+    const beforeConfig: MaxConfig = {
       agents: { defaults: { workspace: beforeWorkspace }, entries: { main: {} } },
       hooks: { internal: { enabled: true, entries: { "roster-workspace": { enabled: true } } } },
     };
-    const afterConfig: AurotroneConfig = {
+    const afterConfig: MaxConfig = {
       ...beforeConfig,
       agents: {
         ownership: "explicit",
@@ -2051,7 +2051,7 @@ describe("gateway hot reload commit policy", () => {
     const { createInternalHookEvent, triggerInternalHook } =
       await import("../hooks/internal-hooks.js");
     const { applyHotReload } = createReloadHandlersForTest();
-    let previousConfig: AurotroneConfig = {};
+    let previousConfig: MaxConfig = {};
     try {
       for (const [config, message] of [
         [beforeConfig, "before roster expansion"],
@@ -2085,7 +2085,7 @@ describe("gateway hot reload commit policy", () => {
     const activeState = setState.mock.calls.at(-1)?.[0];
     expect(activeState?.hooksConfig?.token).toBe("synthetic-active-secret");
     setState.mockClear();
-    const candidate: AurotroneConfig = { hooks: { enabled: true, token: "pending-secret-value" } };
+    const candidate: MaxConfig = { hooks: { enabled: true, token: "pending-secret-value" } };
     setConfigResolutionFacts(
       candidate,
       createConfigResolutionFacts([{ varName: "MISSING_HOOK_SECRET", configPath: "hooks.token" }]),
@@ -2098,7 +2098,7 @@ describe("gateway hot reload commit policy", () => {
   });
 
   it("preserves the active hook transform cache across rejected and policy-only reloads", async () => {
-    const configDir = autoCleanupTempDirs.make("aurotrone-rejected-hook-reload-");
+    const configDir = autoCleanupTempDirs.make("max-rejected-hook-reload-");
     const transformsRoot = path.join(configDir, "hooks", "transforms");
     fs.mkdirSync(transformsRoot, { recursive: true });
     const transformPath = path.join(transformsRoot, "reloadable.mjs");
@@ -2415,7 +2415,7 @@ describe("gateway channel hot reload handlers", () => {
   async function withDiscordAccountResolver(
     listAccountIds: () => string[],
     run: () => Promise<void>,
-    resolveAccount: (cfg: AurotroneConfig, accountId?: string | null) => unknown = () => ({}),
+    resolveAccount: (cfg: MaxConfig, accountId?: string | null) => unknown = () => ({}),
   ) {
     const registry = createTestRegistry([
       {
@@ -2636,7 +2636,7 @@ describe("gateway channel hot reload handlers", () => {
 });
 
 describe("gateway Gmail hot reload handlers", () => {
-  function createGmailConfig(account: string): AurotroneConfig {
+  function createGmailConfig(account: string): MaxConfig {
     return {
       gateway: { reload: {} },
       hooks: { enabled: true, token: "test-token", gmail: { account } },
@@ -2646,15 +2646,15 @@ describe("gateway Gmail hot reload handlers", () => {
   it("retries managed no-op reloads without publishing superseded secret failures", async () => {
     vi.useFakeTimers();
     const writeListenerRef = createConfigWriteListenerRef();
-    const initialConfig: AurotroneConfig = {
+    const initialConfig: MaxConfig = {
       gateway: { reload: {} },
       messages: { visibleReplies: "automatic" },
     };
-    const nextConfig: AurotroneConfig = {
+    const nextConfig: MaxConfig = {
       gateway: { reload: {} },
       messages: { visibleReplies: "message_tool" },
     };
-    const snapshot = (config: AurotroneConfig) => makePreparedSecretsSnapshot(config);
+    const snapshot = (config: MaxConfig) => makePreparedSecretsSnapshot(config);
     let preparationAttempt = 0;
     const prepareSnapshot = vi.fn<
       NonNullable<Parameters<typeof createTestRuntimeSecretsActivator>[0]>
@@ -2720,7 +2720,7 @@ describe("gateway Gmail hot reload handlers", () => {
 
   it("refreshes owner refs when only the resolved source snapshot changes", async () => {
     await prepareSharedAuthStoreOwnership();
-    const authAgentDir = "/tmp/aurotrone-source-only-auth-owner";
+    const authAgentDir = "/tmp/max-source-only-auth-owner";
     const authProfileId = "openai:source-only";
     const authOwnerId = resolveAuthProfileSecretOwnerId({
       agentDir: authAgentDir,
@@ -2730,11 +2730,11 @@ describe("gateway Gmail hot reload handlers", () => {
     const secondRef = { source: "env" as const, provider: "default", id: "TTS_SECOND" };
     const thirdRef = { source: "env" as const, provider: "default", id: "TTS_THIRD" };
     const fourthRef = { source: "env" as const, provider: "default", id: "TTS_FOURTH" };
-    const sourceConfig = (ref: typeof firstRef): AurotroneConfig => ({
+    const sourceConfig = (ref: typeof firstRef): MaxConfig => ({
       gateway: { reload: {} },
       tts: { providers: { elevenlabs: { apiKey: ref } } },
     });
-    const runtimeConfig: AurotroneConfig = {
+    const runtimeConfig: MaxConfig = {
       gateway: { reload: {} },
       tts: { providers: { elevenlabs: { apiKey: String(42) } } },
     };
@@ -2857,7 +2857,7 @@ describe("gateway Gmail hot reload handlers", () => {
         return publishConfigWrite(listener, notification);
       };
       expect(watcher.adapter.start).toHaveBeenCalledOnce();
-      watcher.emit("change", "/tmp/aurotrone.json");
+      watcher.emit("change", "/tmp/max.json");
       await initialPromoted.promise;
       expect(activateRuntimeSecrets.prepareSnapshot).not.toHaveBeenCalled();
 
@@ -2988,7 +2988,7 @@ describe("gateway Gmail hot reload handlers", () => {
   });
 
   it("rejects ownerless irreversible plans but applies safe hot plans", async () => {
-    const initialConfig: AurotroneConfig = {
+    const initialConfig: MaxConfig = {
       gateway: {
         port: 18789,
         reload: {},
@@ -3002,7 +3002,7 @@ describe("gateway Gmail hot reload handlers", () => {
       logging: { level: "info" },
     };
     const terminalPolicy = createTerminalLaunchPolicy(initialConfig);
-    const prepareTerminalConfig = vi.fn((plan: GatewayReloadPlan, nextConfig: AurotroneConfig) => {
+    const prepareTerminalConfig = vi.fn((plan: GatewayReloadPlan, nextConfig: MaxConfig) => {
       terminalPolicy.prepareConfig(nextConfig, { restartPending: plan.restartGateway });
     });
     const reconcileRuntimePolicy = vi.fn();
@@ -3031,7 +3031,7 @@ describe("gateway Gmail hot reload handlers", () => {
     });
     await reloader.ready;
     let revision = 0;
-    const writeConfig = (config: AurotroneConfig, hash: string) => {
+    const writeConfig = (config: MaxConfig, hash: string) => {
       const listener = writer.ref.current;
       assert(listener, "Expected config write listener to be registered");
       return publishConfigWrite(listener, configWrite(config, hash, ++revision));
@@ -3065,7 +3065,7 @@ describe("gateway Gmail hot reload handlers", () => {
           },
           surface: "irreversible hot reload",
         },
-      ] satisfies Array<{ label: string; config: AurotroneConfig; surface: string }>;
+      ] satisfies Array<{ label: string; config: MaxConfig; surface: string }>;
 
       for (const testCase of rejectedConfigs) {
         const application = writeConfig(testCase.config, `${testCase.label}-unsupported`);
@@ -3085,7 +3085,7 @@ describe("gateway Gmail hot reload handlers", () => {
         logReload.error.mockClear();
       }
 
-      const safeConfig: AurotroneConfig = {
+      const safeConfig: MaxConfig = {
         ...initialConfig,
         gateway: { ...initialConfig.gateway, terminal: { enabled: false } },
         logging: { level: "debug" },
@@ -3112,13 +3112,13 @@ describe("gateway Gmail hot reload handlers", () => {
       vi.useFakeTimers();
       const clock = createGatewaySchedulerClock();
       const scheduler = createTestGatewayScheduler(clock.clock);
-      const initialConfig: AurotroneConfig = {
+      const initialConfig: MaxConfig = {
         gateway: { reload: {}, terminal: { enabled: true } },
       };
-      const disabledConfig: AurotroneConfig = {
+      const disabledConfig: MaxConfig = {
         gateway: { reload: {}, terminal: { enabled: false } },
       };
-      const rejectedConfig: AurotroneConfig =
+      const rejectedConfig: MaxConfig =
         kind === "disabled"
           ? disabledConfig
           : {
@@ -3178,7 +3178,7 @@ describe("gateway Gmail hot reload handlers", () => {
         requestRecoveryRestart,
       });
       await reloader.ready;
-      const writeConfig = (config: AurotroneConfig, revision: number) => {
+      const writeConfig = (config: MaxConfig, revision: number) => {
         if (!writeListenerRef.current) {
           throw new Error("Expected managed config writer");
         }
@@ -3256,14 +3256,14 @@ describe("gateway Gmail hot reload handlers", () => {
         reload: {},
         terminal: { enabled: true },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const rejectedConfig = {
       gateway: {
         port: 18790,
         reload: {},
         terminal: { enabled: false },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const writer = createDirectConfigWriteFixture(initialConfig);
     const writeListenerRef = writer.ref;
     const terminalPolicy = createTerminalLaunchPolicy(initialConfig);
@@ -3360,13 +3360,13 @@ describe("gateway Gmail hot reload handlers", () => {
       vi.useFakeTimers();
       const { clock, scheduler } = createConfigReloadTestClock();
       const harness = await createManagedRestartSequenceHarness({ scheduler });
-      const configA: AurotroneConfig =
+      const configA: MaxConfig =
         kind !== "hot recovery"
           ? harness.deferredConfig
           : {
               ...harness.initialConfig,
               agents: {
-                defaults: { workspace: autoCleanupTempDirs.make("aurotrone-reload-recovery-") },
+                defaults: { workspace: autoCleanupTempDirs.make("max-reload-recovery-") },
               },
             };
       if (kind === "hot recovery") {
@@ -3416,7 +3416,7 @@ describe("gateway Gmail hot reload handlers", () => {
         expect(harness.requestRecoveryRestart).not.toHaveBeenCalled();
         expect(harness.reloader.isConfigReloadSettled()).toBe(false);
 
-        const acceptedConfig: AurotroneConfig = { ...configA, logging: { level: "debug" } };
+        const acceptedConfig: MaxConfig = { ...configA, logging: { level: "debug" } };
         const acceptedPromotion = harness.nextPromotion();
         harness.writeConfig(acceptedConfig, "accepted-a-plus-logging", 3);
         await clock.wake();
@@ -3440,7 +3440,7 @@ describe("gateway Gmail hot reload handlers", () => {
   it("keeps unchanged config unsettled until metadata hot replacement completes", async () => {
     vi.useFakeTimers();
     const watcher = installWatcherMock();
-    const config: AurotroneConfig = { gateway: { reload: {} } };
+    const config: MaxConfig = { gateway: { reload: {} } };
     const started = createDeferred();
     const release = createDeferred();
     const requestRecoveryRestart = vi.fn(() => ({ status: "emitted" as const }));
@@ -3475,7 +3475,7 @@ describe("gateway Gmail hot reload handlers", () => {
       expect(reloader.isConfigReloadSettled()).toBe(true);
       expect(reloadPlugins).toHaveBeenCalledOnce();
       expect(requestRecoveryRestart).not.toHaveBeenCalled();
-      watcher.emit("change", "/tmp/aurotrone.json");
+      watcher.emit("change", "/tmp/max.json");
       await vi.advanceTimersByTimeAsync(300);
       await waitForFast(() => expect(reloader.isConfigReloadSettled()).toBe(true));
       expect(reloadPlugins).toHaveBeenCalledOnce();
@@ -3581,7 +3581,7 @@ describe("gateway Gmail hot reload handlers", () => {
         ...harness.deferredConfig.gateway,
         auth: { mode: "token" as const, token: "resolved-restart-token" },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     harness.setSecretUnavailable("RESTART_A_TOKEN");
 
     try {
@@ -3818,11 +3818,11 @@ describe("gateway Gmail hot reload handlers", () => {
     const initialConfig = {
       gateway: { reload: {} },
       hooks: { enabled: true, token: "test-token", path: "/old" },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const nextConfig = {
       gateway: { reload: {} },
       hooks: { enabled: true, token: "test-token", path: "/next" },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const initialSnapshot = makePreparedSecretsSnapshot(initialConfig);
     const refreshedSnapshot: PreparedSecretsRuntimeSnapshot = {
       ...initialSnapshot,
@@ -3960,7 +3960,7 @@ describe("gateway Gmail hot reload handlers", () => {
       signalSpy.mockImplementation(() => signaled.resolve());
       const writeListenerRef = createConfigWriteListenerRef();
       const initialConfig = createGmailConfig("old@example.com");
-      const nextConfig: AurotroneConfig = {
+      const nextConfig: MaxConfig = {
         ...createGmailConfig("next@example.com"),
         models: { providers: {} },
       };
@@ -4024,11 +4024,11 @@ describe("gateway plugin hot reload handlers", () => {
   );
 
   it("skips channel work when the candidate env adds a skip flag", async () => {
-    const envKey = "AUROTRONE_SKIP_PROVIDERS";
+    const envKey = "MAX_SKIP_PROVIDERS";
     const previousValue = process.env[envKey];
     delete process.env[envKey];
     const targetEnv: NodeJS.ProcessEnv = {};
-    const nextConfig = { env: { vars: { [envKey]: "1" } } } satisfies AurotroneConfig;
+    const nextConfig = { env: { vars: { [envKey]: "1" } } } satisfies MaxConfig;
     const runtimeEnv = prepareConfigRuntimeEnv({
       previousConfig: {},
       nextConfig,
@@ -4079,29 +4079,29 @@ describe("gateway plugin hot reload handlers", () => {
     expect(targetEnv[envKey]).toBe("1");
     expectCalls(0, stopChannel, startChannel);
     expect(logChannels.info).toHaveBeenCalledWith(
-      "skipping channel reload (AUROTRONE_SKIP_CHANNELS=1 or AUROTRONE_SKIP_PROVIDERS=1)",
+      "skipping channel reload (MAX_SKIP_CHANNELS=1 or MAX_SKIP_PROVIDERS=1)",
     );
   });
 
   it("passes isolated candidate env to plugin planning and publishes it with cron", async () => {
-    const envKey = "AUROTRONE_TEST_HOT_RELOAD_SERVICE_ENV";
+    const envKey = "MAX_TEST_HOT_RELOAD_SERVICE_ENV";
     const targetEnv: NodeJS.ProcessEnv = { [envKey]: "old" };
     const initialConfig = {
       gateway: { reload: {} },
       cron: { enabled: false },
       plugins: { enabled: false },
       env: { vars: { [envKey]: "old" } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const nextConfig = {
       ...initialConfig,
       cron: { enabled: true },
       plugins: { enabled: true },
       env: { vars: { [envKey]: "candidate" } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const compareConfig = {
       ...nextConfig,
       env: initialConfig.env,
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     applyConfigEnvVars(initialConfig, targetEnv, { lowerPrecedenceEnv: initialConfig.env.vars });
     const runtimeEnv = prepareConfigRuntimeEnv({
       previousConfig: initialConfig,
@@ -4268,8 +4268,8 @@ describe("deferred channel reload lifecycle cancellation", () => {
   afterEach(() => {
     hoisted.activeAgentRunCount.value = 0;
     vi.useRealTimers();
-    delete process.env.AUROTRONE_SKIP_CHANNELS;
-    delete process.env.AUROTRONE_SKIP_PROVIDERS;
+    delete process.env.MAX_SKIP_CHANNELS;
+    delete process.env.MAX_SKIP_PROVIDERS;
   });
 
   const createTestHandlers = (
@@ -4460,7 +4460,7 @@ describe("deferred channel reload lifecycle cancellation", () => {
 
   it("finishes committed runtime work before settling its receipt", async () => {
     const initialConfig = whatsappConfig();
-    const nextConfig: AurotroneConfig = {
+    const nextConfig: MaxConfig = {
       ...initialConfig,
       channels: whatsappConfig(true).channels,
       plugins: { entries: { fixture: { enabled: true } } },
@@ -4535,7 +4535,7 @@ describe("deferred channel reload lifecycle cancellation", () => {
       continuePlugin.resolve();
       await deferredChannels.promise;
       expect(logReload.warn).toHaveBeenCalledWith(expect.stringContaining("deferring until"));
-      watcher.emit("change", "/tmp/aurotrone.json");
+      watcher.emit("change", "/tmp/max.json");
       blocker.release();
       await expect(request).resolves.toBe("applied");
       expectCalls(1, channels.stop, channels.start);

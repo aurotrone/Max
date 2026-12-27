@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { admitModelTurn, completionConfig } from "../agents/bash-tools.lifecycle.test-support.js";
 import { runEmbeddedAgent } from "../agents/embedded-agent.js";
@@ -37,7 +37,7 @@ await Promise.all([
   ),
 ]);
 
-const keyHint = "Check or replace the provider’s API key under Models in the Aurotrone app.";
+const keyHint = "Check or replace the provider’s API key under Models in the Max app.";
 const namedKey = "agent:main:synthetic-automation";
 const named = "session:agent:main:synthetic-automation";
 const sendAlert = { channel: "matrix", to: "!session-alert:matrix-qa.test", after: 1 } as const;

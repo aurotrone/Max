@@ -2,15 +2,15 @@ import { isUtf8 } from "node:buffer";
 import syncFs from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readRegularFile } from "@aurotrone/fs-safe/advanced";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { readRegularFile } from "@max/fs-safe/advanced";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { listAgentIds, resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { resolveBootstrapMaxChars } from "../agents/embedded-agent-helpers/bootstrap.js";
 import { DEFAULT_AGENTS_FILENAME, DEFAULT_TOOLS_FILENAME } from "../agents/workspace.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { publishFileNoClobber, syncDirectoryIfSupported } from "../infra/directory-durability.js";
 import { formatErrorMessage as errorMessage } from "../infra/errors.js";
@@ -48,7 +48,7 @@ const LEGACY_TOOLS_MD_TEMPLATE =
   "Skills are shared. Your setup is yours. Keeping them apart means you can update skills without losing your notes, and share skills without leaking your infrastructure.\n\n---\n\nAdd whatever helps you do your job. This is your cheat sheet.\n\n## Related\n\n- [Agent workspace](/concepts/agent-workspace)\n";
 
 const LEGACY_TOOLS_DEV_MD_TEMPLATE =
-  "# TOOLS.md - User Tool Notes (editable)\n\nThis file is for _your_ notes about external tools and conventions. It does not define which tools exist; Aurotrone provides built-in tools internally, and skills add the rest.\n\n## Examples\n\n### imsg\n\n" +
+  "# TOOLS.md - User Tool Notes (editable)\n\nThis file is for _your_ notes about external tools and conventions. It does not define which tools exist; Max provides built-in tools internally, and skills add the rest.\n\n## Examples\n\n### imsg\n\n" +
   "- Send an iMessage/SMS: describe who/what, confirm before sending.\n- Prefer short messages; avoid sending secrets.\n\n### sag\n\n" +
   "- Text-to-speech: specify voice, target speaker/room, and whether to stream.\n\nAdd whatever else you want the assistant to know about your local toolchain.\n\n## Related\n\n- [TOOLS.md template](/reference/templates/TOOLS)\n";
 const LEGACY_TOOLS_DEV_FALLBACK =
@@ -124,7 +124,7 @@ type ToolsMdMigrationWorkspaceTarget = {
 };
 
 function resolveToolsMdMigrationWorkspaceTargets(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): ToolsMdMigrationWorkspaceTarget[] {
   const targets = new Map<string, ToolsMdMigrationWorkspaceTarget>();
   for (const agentId of listAgentIds(cfg)) {
@@ -341,12 +341,12 @@ function ensureLocalNotesHeading(content: string): string {
 }
 
 export async function collectToolsMdMigrationFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<readonly HealthFinding[]> {
   const MIGRATION_FINDING_DEFAULTS = {
     checkId: "core/doctor/tools-md-migration",
     severity: "warning",
-    fixHint: `Run ${formatCliCommand("aurotrone doctor --fix")} to merge TOOLS.md into AGENTS.md.`,
+    fixHint: `Run ${formatCliCommand("max doctor --fix")} to merge TOOLS.md into AGENTS.md.`,
   } as const;
   const findings: HealthFinding[] = [];
   for (const target of resolveToolsMdMigrationWorkspaceTargets(cfg)) {
@@ -394,7 +394,7 @@ export async function collectToolsMdMigrationFindings(
 }
 
 export async function checkToolsMdMigrationPending(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<DoctorMaintenancePending> {
   for (const target of resolveToolsMdMigrationWorkspaceTargets(cfg)) {
     if (await readToolsMd(target.workspaceDir)) {
@@ -405,7 +405,7 @@ export async function checkToolsMdMigrationPending(
 }
 
 export async function maybeMigrateToolsMd(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   shouldRepair: boolean;
   env?: NodeJS.ProcessEnv;
 }): Promise<ToolsMdMigrationResult> {

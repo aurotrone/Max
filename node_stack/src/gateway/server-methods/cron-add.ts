@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import {
   ErrorCodes,
   errorShape,

@@ -16,13 +16,13 @@ import type { observeDiagnosticsTimelinePhases } from "../infra/diagnostics-time
 import { getSqliteDatabaseAdmissionSourceForPath } from "../infra/sqlite-database-admission.js";
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import { assertDatabaseFileIdentity } from "../infra/sqlite-worker-identity.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { prepareAurotroneAgentDatabaseRegistrySnapshotRead } from "../state/aurotrone-agent-db-registry-listing.js";
-import { registerAurotroneAgentDatabaseReadCandidateResource } from "../state/aurotrone-agent-db-resources.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { prepareMaxAgentDatabaseRegistrySnapshotRead } from "../state/max-agent-db-registry-listing.js";
+import { registerMaxAgentDatabaseReadCandidateResource } from "../state/max-agent-db-resources.js";
 import {
-  getPendingAurotroneAgentDatabasePreparation,
-  readPendingAurotroneAgentDatabaseIdentity,
-} from "../state/aurotrone-agent-execution.js";
+  getPendingMaxAgentDatabasePreparation,
+  readPendingMaxAgentDatabaseIdentity,
+} from "../state/max-agent-execution.js";
 import { SessionMutationFactsUnavailableError } from "./session-sharing-incognito.js";
 import type {
   SessionFactsRequest,
@@ -158,9 +158,9 @@ export function createSessionSharingFactAcquisition(
             (source) =>
               source.agentId === agentId &&
               source.identity === readMissingDatabaseIdentity() &&
-              source.schemaVersion === AUROTRONE_AGENT_SCHEMA_VERSION,
+              source.schemaVersion === MAX_AGENT_SCHEMA_VERSION,
           ));
-      const registry = prepareAurotroneAgentDatabaseRegistrySnapshotRead({ env }, registryFilter);
+      const registry = prepareMaxAgentDatabaseRegistrySnapshotRead({ env }, registryFilter);
       if (storage) {
         const { followRegistration, assertCurrent } = registry;
         params.releases.push(
@@ -178,16 +178,16 @@ export function createSessionSharingFactAcquisition(
       if (
         storageReady !== undefined ||
         getSqliteDatabaseAdmissionSourceForPath(candidate.path) ||
-        readPendingAurotroneAgentDatabaseIdentity(candidate.physicalPath)
+        readPendingMaxAgentDatabaseIdentity(candidate.physicalPath)
       ) {
         return undefined;
       }
-      return getPendingAurotroneAgentDatabasePreparation(candidate.physicalPath);
+      return getPendingMaxAgentDatabasePreparation(candidate.physicalPath);
     },
     retainCandidate(candidate: SessionStoreReadCandidate) {
       for (const pathname of new Set([candidate.path, candidate.physicalPath])) {
         params.releases.push(
-          registerAurotroneAgentDatabaseReadCandidateResource({
+          registerMaxAgentDatabaseReadCandidateResource({
             ...candidate,
             path: pathname,
             revoke: params.release,

@@ -34,7 +34,7 @@ export async function createGitUpdateFixture(
     }
     if (argv[0] === process.execPath && argv.at(-1) === "--version") {
       const pkg = JSON.parse(await readText(path.join(options.cwd!, "package.json")));
-      return { code: 0, stdout: `Aurotrone ${pkg.version}\n`, stderr: "" };
+      return { code: 0, stdout: `Max ${pkg.version}\n`, stderr: "" };
     }
     if (argv[0] !== "pnpm") {
       throw new Error(`Unexpected command: ${argv.join(" ")}`);
@@ -68,7 +68,7 @@ export async function createGitUpdateFixture(
       fixture.events.push("validate");
     },
     update(opts: GitUpdateOptions = {}): Promise<UpdateRunResult> {
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(directory, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(directory, "state"));
       return updateGitRelease({
         gitRoot: checkout.root,
         runCommand: fixture.runCommand,
@@ -141,7 +141,7 @@ export async function writeGitFixtureManifest(
   await fs.writeFile(
     path.join(root, "package.json"),
     JSON.stringify({
-      name: "aurotrone",
+      name: "max",
       version: "2026.9.1",
       packageManager: "pnpm@12.0.0",
       ...overrides,
@@ -152,7 +152,7 @@ export async function writeGitFixtureManifest(
 async function createGitFixtureCheckout(directory: string, manifest: Record<string, unknown> = {}) {
   isolateGitIdentity();
   const seed = await getOrCreatePromise(gitFixtureSeeds, JSON.stringify(manifest), async () => {
-    const seedDirectory = await fs.realpath(gitFixtureDirectories.make("aurotrone-git-seed-"));
+    const seedDirectory = await fs.realpath(gitFixtureDirectories.make("max-git-seed-"));
     return { directory: seedDirectory, ...(await createGitFixtureSeed(seedDirectory, manifest)) };
   });
   copyTreeCloseOnExec(seed.directory, directory);
@@ -173,12 +173,12 @@ async function createGitFixtureSeed(directory: string, manifest: Record<string, 
   const remote = path.join(directory, "remote");
   await fs.mkdir(remote);
   await runFixtureGit(remote, "init", "--initial-branch=main");
-  await runFixtureGit(remote, "config", "user.name", "Aurotrone Test");
-  await runFixtureGit(remote, "config", "user.email", "aurotrone@example.com");
+  await runFixtureGit(remote, "config", "user.name", "Max Test");
+  await runFixtureGit(remote, "config", "user.email", "max@example.com");
   await writeGitFixtureManifest(remote, manifest);
   await fs.mkdir(path.join(remote, "packages", "runtime"), { recursive: true });
   await writeFixtureFiles(remote, {
-    "aurotrone.mjs": "export {};\n",
+    "max.mjs": "export {};\n",
     "packages/runtime/index.js": "module.exports = require('./node_modules/nested.cjs');",
     ".gitignore": "node_modules/\ndist/\ndist-runtime/\n.artifacts\n.pnpm\ncache/\n",
   });
@@ -186,8 +186,8 @@ async function createGitFixtureSeed(directory: string, manifest: Record<string, 
   await runFixtureGit(remote, "commit", "-m", "base");
   const beforeSha = await runFixtureGit(remote, "rev-parse", "HEAD");
   await runFixtureGit(directory, "clone", "--quiet", remote, root);
-  await runFixtureGit(root, "config", "user.name", "Aurotrone Test");
-  await runFixtureGit(root, "config", "user.email", "aurotrone@example.com");
+  await runFixtureGit(root, "config", "user.name", "Max Test");
+  await runFixtureGit(root, "config", "user.email", "max@example.com");
   return { root, remote, beforeSha };
 }
 

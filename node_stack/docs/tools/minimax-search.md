@@ -7,7 +7,7 @@ read_when:
 title: "MiniMax search"
 ---
 
-Aurotrone supports MiniMax as a `web_search` provider through the MiniMax
+Max supports MiniMax as a `web_search` provider through the MiniMax
 Token Plan search API. It returns structured search results with titles, URLs,
 snippets, and related queries.
 
@@ -23,13 +23,13 @@ snippets, and related queries.
     Set `MINIMAX_CODE_PLAN_KEY` in the Gateway environment, or configure via:
 
     ```bash
-    aurotrone configure --section web
+    max configure --section web
     ```
 
   </Step>
 </Steps>
 
-Aurotrone also accepts `MINIMAX_CODING_API_KEY`, `MINIMAX_OAUTH_TOKEN`, and
+Max also accepts `MINIMAX_CODING_API_KEY`, `MINIMAX_OAUTH_TOKEN`, and
 `MINIMAX_API_KEY` as env aliases, checked in that order after
 `MINIMAX_CODE_PLAN_KEY`. `MINIMAX_API_KEY` should point at a search-enabled
 Token Plan credential; ordinary MiniMax model API keys may not be accepted by
@@ -63,7 +63,7 @@ the Token Plan search endpoint.
 
 **Environment alternative:** set `MINIMAX_CODE_PLAN_KEY`, `MINIMAX_CODING_API_KEY`,
 `MINIMAX_OAUTH_TOKEN`, or `MINIMAX_API_KEY` in the Gateway environment.
-For a gateway install, put it in `~/.aurotrone/.env`.
+For a gateway install, put it in `~/.max/.env`.
 
 ## Region selection
 
@@ -72,7 +72,7 @@ MiniMax Search uses these endpoints:
 - Global: `https://api.minimax.io/v1/coding_plan/search`
 - CN: `https://api.minimaxi.com/v1/coding_plan/search`
 
-Aurotrone resolves the region in this order:
+Max resolves the region in this order:
 
 1. Plugin-owned `plugins.entries.minimax.config.webSearch.region`, when set.
 2. `MINIMAX_API_HOST`, when it points at a `minimaxi.com` host.
@@ -93,7 +93,7 @@ can satisfy the MiniMax Search bearer credential.
 | Parameter | Type    | Constraints     | Description                                                                 |
 | --------- | ------- | --------------- | --------------------------------------------------------------------------- |
 | `query`   | string  | required        | Search query string.                                                        |
-| `count`   | integer | 1-10, default 5 | Number of results to return. Aurotrone trims the returned list to this size. |
+| `count`   | integer | 1-10, default 5 | Number of results to return. Max trims the returned list to this size. |
 
 Provider-specific filters are not currently supported.
 

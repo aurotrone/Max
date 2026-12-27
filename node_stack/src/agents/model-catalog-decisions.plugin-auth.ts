@@ -1,5 +1,5 @@
-import { normalizeProviderIdForAuth } from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeProviderIdForAuth } from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { resolvePluginOwnedProviderAuthWith } from "../plugins/provider-auth-scope.js";
 import { resolveLoadedProviderRuntimePlugin } from "../plugins/provider-hook-runtime.js";
@@ -15,7 +15,7 @@ export function createCatalogPluginAuth({
   pluginRegistry,
   oauthRefreshProviders,
 }: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   workspaceDir: string | undefined;
   metadataSnapshot: PluginMetadataSnapshot;
   pluginRegistry: PluginRegistry | undefined;

@@ -40,7 +40,7 @@ export async function createHarnessUpdateSession(
     {
       agentId: target.agentId,
       ...(isIncognitoSessionKey(target.sourceSessionKey) ? { incognito: true } : {}),
-      ...(target.model ? { model: target.model, agentRuntime: "aurotrone" as const } : {}),
+      ...(target.model ? { model: target.model, agentRuntime: "max" as const } : {}),
       message: t("chat.recovery.harnessUpdatePrompt", { summary }),
     },
     { signal: target.signal },

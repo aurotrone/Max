@@ -1,4 +1,4 @@
-import { normalizeOptionalString as resolveOptionalStringParam } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString as resolveOptionalStringParam } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,

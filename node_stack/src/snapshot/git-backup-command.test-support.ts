@@ -1,7 +1,7 @@
 import { backupGitCreateCommand } from "../commands/backup-git.js";
 import { defaultRuntime } from "../runtime.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 
 try {
   const agentId = process.argv[3];
@@ -11,6 +11,6 @@ try {
     json: true,
   });
 } finally {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

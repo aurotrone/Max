@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 
 const applyPluginAutoEnableMock = vi.hoisted(() => vi.fn());
 const getActivePluginRegistryMock = vi.hoisted(() => vi.fn());
@@ -39,7 +39,7 @@ vi.mock("../plugins/plugin-metadata-snapshot.js", async (importOriginal) => ({
 const { runSecurityAuditCore } = await import("./audit.js");
 
 function createAuditOptions(params: {
-  sourceConfig: AurotroneConfig;
+  sourceConfig: MaxConfig;
   plugins: Parameters<typeof runSecurityAuditCore>[0]["plugins"];
 }): Parameters<typeof runSecurityAuditCore>[0] {
   return {
@@ -50,8 +50,8 @@ function createAuditOptions(params: {
     includeFilesystem: false,
     deep: false,
     deepTimeoutMs: 5000,
-    stateDir: "/tmp/aurotrone-test-state",
-    configPath: "/tmp/aurotrone-test-config.json",
+    stateDir: "/tmp/max-test-state",
+    configPath: "/tmp/max-test-config.json",
     plugins: params.plugins,
     loadPluginSecurityCollectors: true,
     configSnapshot: null,
@@ -131,7 +131,7 @@ describe("security audit read-only plugin scope", () => {
     expect(resolveConfiguredChannelPluginIdsParams.config).toBe(sourceConfig);
     expect(resolveConfiguredChannelPluginIdsParams.activationSourceConfig).toBe(sourceConfig);
     expect(resolveConfiguredChannelPluginIdsParams.env).toStrictEqual({
-      AUROTRONE_STATE_DIR: "/tmp/aurotrone-test-state",
+      MAX_STATE_DIR: "/tmp/max-test-state",
     });
 
     const loadSnapshotParams = requireFirstMockArg(
@@ -189,7 +189,7 @@ describe("security audit read-only plugin scope", () => {
 
     await runSecurityAuditCore({
       ...options,
-      env: { AUROTRONE_STATE_DIR: "/profile-a" },
+      env: { MAX_STATE_DIR: "/profile-a" },
       stateDir: "/profile-b",
     });
 
@@ -244,8 +244,8 @@ describe("security audit read-only plugin scope", () => {
       env: {},
       includeFilesystem: false,
       plugins: [],
-      stateDir: "/tmp/aurotrone-test-state",
-      configPath: "/tmp/aurotrone-test-config.json",
+      stateDir: "/tmp/max-test-state",
+      configPath: "/tmp/max-test-config.json",
     });
 
     expect(getActivePluginRegistryMock).not.toHaveBeenCalled();

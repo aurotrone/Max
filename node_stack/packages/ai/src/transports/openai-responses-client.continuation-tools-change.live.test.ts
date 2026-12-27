@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Context, Model, Tool } from "@aurotrone/llm-core";
+import type { Context, Model, Tool } from "@max/llm-core";
 import OpenAI from "openai";
 import { describe, expect, it } from "vitest";
 import { writerState } from "../provider-state.test-support.js";
@@ -10,8 +10,8 @@ import type { OpenAIResponsesOptions } from "./openai-responses-contracts.js";
 import { captureOpenAIResponses } from "./openai-responses-live-capture.test-support.js";
 
 const apiKey = process.env.OPENAI_API_KEY ?? "";
-const describeLive = process.env.AUROTRONE_LIVE_TEST === "1" && apiKey ? describe : describe.skip;
-const modelId = process.env.AUROTRONE_LIVE_RESPONSES_MODEL || "gpt-5.6-luna";
+const describeLive = process.env.MAX_LIVE_TEST === "1" && apiKey ? describe : describe.skip;
+const modelId = process.env.MAX_LIVE_RESPONSES_MODEL || "gpt-5.6-luna";
 const model = makeProviderModel("openai-responses", "openai", modelId, {
   baseUrl: "https://api.openai.com/v1",
   contextWindow: 200_000,

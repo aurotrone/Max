@@ -15,7 +15,7 @@ const PARENT_TERMINATION_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"];
 
 const usage = () => {
   console.error(
-    "Usage: assertions.mjs <run-with-timeout|assert-bun-version|assert-image-providers|assert-aurotrone-trusted|assert-release-versions|configure-runtime|assert-gateway-diagnostics|assert-agent-turn> [...]",
+    "Usage: assertions.mjs <run-with-timeout|assert-bun-version|assert-image-providers|assert-max-trusted|assert-release-versions|configure-runtime|assert-gateway-diagnostics|assert-agent-turn> [...]",
   );
   process.exit(2);
 };
@@ -85,9 +85,9 @@ const resolveSignalExitCode = (signal) => {
 
 const runWithTimeout = async (timeout, command, commandArgs) => {
   const killGrace = parsePositiveNumber(
-    process.env.AUROTRONE_BUN_GLOBAL_SMOKE_TIMEOUT_KILL_GRACE_MS ??
+    process.env.MAX_BUN_GLOBAL_SMOKE_TIMEOUT_KILL_GRACE_MS ??
       String(DEFAULT_TIMEOUT_KILL_GRACE_MS),
-    "AUROTRONE_BUN_GLOBAL_SMOKE_TIMEOUT_KILL_GRACE_MS",
+    "MAX_BUN_GLOBAL_SMOKE_TIMEOUT_KILL_GRACE_MS",
   );
   const child = spawn(command, commandArgs, {
     detached: process.platform !== "win32",
@@ -214,7 +214,7 @@ if (mode === "assert-bun-version") {
 }
 
 if (mode === "assert-image-providers") {
-  const raw = process.env.AUROTRONE_IMAGE_PROVIDERS_JSON ?? "";
+  const raw = process.env.MAX_IMAGE_PROVIDERS_JSON ?? "";
   let parsed;
   try {
     parsed = JSON.parse(raw);
@@ -248,7 +248,7 @@ if (mode === "assert-release-versions") {
   const aiManifest = JSON.parse(fs.readFileSync(aiManifestPath, "utf8"));
   const rootVersion = rootManifest.version;
   const aiVersion = aiManifest.version;
-  const rootAiVersion = rootManifest.dependencies?.["@aurotrone/ai"];
+  const rootAiVersion = rootManifest.dependencies?.["@max/ai"];
   if (
     typeof rootVersion !== "string" ||
     typeof aiVersion !== "string" ||
@@ -256,30 +256,30 @@ if (mode === "assert-release-versions") {
     rootAiVersion !== aiVersion
   ) {
     throw new Error(
-      `candidate version mismatch: aurotrone=${String(rootVersion)}, dependency=${String(rootAiVersion)}, @aurotrone/ai=${String(aiVersion)}`,
+      `candidate version mismatch: max=${String(rootVersion)}, dependency=${String(rootAiVersion)}, @max/ai=${String(aiVersion)}`,
     );
   }
   process.stdout.write(aiVersion);
   process.exit(0);
 }
 
-if (mode === "assert-aurotrone-trusted") {
+if (mode === "assert-max-trusted") {
   const [packageRoot, globalManifestPath, untrustedOutputPath] = args;
   if (!packageRoot || !globalManifestPath || !untrustedOutputPath) {
     usage();
   }
   const globalManifest = JSON.parse(fs.readFileSync(globalManifestPath, "utf8"));
-  if (!globalManifest.trustedDependencies?.includes?.("aurotrone")) {
-    throw new Error("Bun global manifest does not trust Aurotrone lifecycle scripts");
+  if (!globalManifest.trustedDependencies?.includes?.("max")) {
+    throw new Error("Bun global manifest does not trust Max lifecycle scripts");
   }
   const untrustedOutput = fs.readFileSync(untrustedOutputPath, "utf8");
-  if (/(?:^|\s)(?:\.?[\\/])?node_modules[\\/]aurotrone(?:\s|@|$)/imu.test(untrustedOutput)) {
-    throw new Error(`Aurotrone lifecycle scripts remain blocked by Bun:\n${untrustedOutput}`);
+  if (/(?:^|\s)(?:\.?[\\/])?node_modules[\\/]max(?:\s|@|$)/imu.test(untrustedOutput)) {
+    throw new Error(`Max lifecycle scripts remain blocked by Bun:\n${untrustedOutput}`);
   }
-  const pendingPath = path.join(packageRoot, ".aurotrone-lifecycle-pending");
-  const legacyGuardPath = path.join(packageRoot, "dist", "aurotrone-install-guard");
+  const pendingPath = path.join(packageRoot, ".max-lifecycle-pending");
+  const legacyGuardPath = path.join(packageRoot, "dist", "max-install-guard");
   if (fs.existsSync(pendingPath) || fs.existsSync(legacyGuardPath)) {
-    throw new Error("Aurotrone package lifecycle did not complete");
+    throw new Error("Max package lifecycle did not complete");
   }
   process.exit(0);
 }

@@ -15,7 +15,7 @@ type WorkspaceIconProps = {
 type WorkspaceIconView = (props: Partial<WorkspaceIconProps>) => JSX.Element;
 
 export const WorkspaceIcon: WorkspaceIconView = defineSolidBridge<WorkspaceIconProps>(
-  "aurotrone-workspace-icon",
+  "max-workspace-icon",
   (props, host) => {
     host.style.display = "contents";
     const [revision, refresh] = createSignal(0, { ownedWrite: true });
@@ -68,6 +68,6 @@ export const WorkspaceIcon: WorkspaceIconView = defineSolidBridge<WorkspaceIconP
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-workspace-icon": SolidBridgeElement<WorkspaceIconProps>;
+    "max-workspace-icon": SolidBridgeElement<WorkspaceIconProps>;
   }
 }

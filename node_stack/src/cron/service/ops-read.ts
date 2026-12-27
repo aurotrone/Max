@@ -1,7 +1,7 @@
 import { performance } from "node:perf_hooks";
 import { isMainThread, threadId } from "node:worker_threads";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { tryResolveCronJobEffectiveAgentId } from "../agent-id.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import {
@@ -38,7 +38,7 @@ async function readSnapshot(
   if (cached?.storeRevision === storeRevision && cached.source === source) {
     return cached;
   }
-  const sqlitePath = resolveAurotroneStateSqlitePath();
+  const sqlitePath = resolveMaxStateSqlitePath();
   const storedJobs = state.store?.jobs ?? [];
   return (state.readSnapshot = {
     storeRevision,

@@ -37,12 +37,12 @@ for (const directory of ["home", "state", "tmp", "worker-profiles"]) {
   fs.mkdirSync(path.join(root, directory));
 }
 Object.assign(process.env, {
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: path.join(root, "state"),
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: path.join(root, "state"),
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
   TMPDIR: path.join(root, "tmp"),
 });
-fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, "{}\n");
+fs.writeFileSync(process.env.MAX_CONFIG_PATH!, "{}\n");
 const builtRoot = path.resolve(values["built-root"]);
 const sourceOwner = new URL(
   "../../src/config/sessions/session-transcript-worker-resources.ts",
@@ -75,14 +75,14 @@ registerHooks({
   },
 });
 if (values.mode === "allocation") {
-  process.env.AUROTRONE_BENCH_POOL_CHURN_DIR = path.join(root, "worker-profiles");
+  process.env.MAX_BENCH_POOL_CHURN_DIR = path.join(root, "worker-profiles");
   await import("./worker-pool-churn-preload.mjs");
 }
-const { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync } =
-  await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
-const { resolveAurotroneAgentSqlitePath } =
-  await import("../../src/state/aurotrone-agent-db.paths.js");
+const { runMaxAgentWriteTransaction, closeMaxAgentDatabasesAsync } =
+  await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
+const { resolveMaxAgentSqlitePath } =
+  await import("../../src/state/max-agent-db.paths.js");
 const { withSessionHistoryWorkerDatabase } =
   await import("../../src/config/sessions/session-transcript-worker-runtime.js");
 const { historyLane, transcriptSearchLane, sessionStoreLane } =
@@ -99,10 +99,10 @@ const lanes = [historyLane, transcriptSearchLane, sessionStoreLane];
 const database = {
   agentId: "main",
   env: process.env,
-  path: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+  path: resolveMaxAgentSqlitePath({ agentId: "main" }),
 };
 const seededAt = performance.now();
-runAurotroneAgentWriteTransaction(({ db }) => {
+runMaxAgentWriteTransaction(({ db }) => {
   const node = db.prepare(`INSERT INTO session_nodes
     (session_key,current_session_id,entry_json,updated_at,status,entry_valid)
     VALUES (?,?,?,?,'done',1)`);
@@ -121,8 +121,8 @@ runAurotroneAgentWriteTransaction(({ db }) => {
     window.run(id, key, index + 1, index + 1, index + 1);
   }
 }, database);
-await closeAurotroneAgentDatabasesAsync();
-await closeAurotroneStateDatabaseAsync();
+await closeMaxAgentDatabasesAsync();
+await closeMaxStateDatabaseAsync();
 const seedMs = performance.now() - seededAt;
 const script = "session-transcript.worker.js";
 const percentile = (samples: number[]) => {
@@ -136,7 +136,7 @@ const percentile = (samples: number[]) => {
 };
 const stages: object[] = [];
 let activeQueueSamples: number[] | undefined;
-const taskChannel = channel("aurotrone.worker.task");
+const taskChannel = channel("max.worker.task");
 const observeTask = (message: unknown) => {
   if (
     message &&
@@ -288,7 +288,7 @@ try {
 } finally {
   inspector?.disconnect();
   taskChannel.unsubscribe(observeTask);
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   clearInterval(keepAlive);
 }

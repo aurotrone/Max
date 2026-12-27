@@ -186,10 +186,10 @@ describe("renderPluginCatalogResults", () => {
   it("shows placeholders when the first browse starts after the initial render", async () => {
     const props = baseProps({ result: null, featured: [], trending: [] });
     const { container, ui } = await mount(props);
-    ui.node("aurotrone-panel-empty-state").not.toBeNull();
+    ui.node("max-panel-empty-state").not.toBeNull();
     update(container, { ...props, remoteError: "AuroHub unavailable" });
     ui.content(".callout.warn").toContain("AuroHub unavailable");
-    ui.node("aurotrone-panel-empty-state").toBeNull();
+    ui.node("max-panel-empty-state").toBeNull();
     container.querySelector<HTMLButtonElement>(".callout.warn button")!.click();
     expect(props.onRetry).toHaveBeenCalledOnce();
 
@@ -198,7 +198,7 @@ describe("renderPluginCatalogResults", () => {
     update(container, { ...props, reads });
     await waitForSolid(() => {
       ui.node(".plugin-catalog-grid--skeleton").not.toBeNull();
-      ui.node("aurotrone-panel-empty-state").toBeNull();
+      ui.node("max-panel-empty-state").toBeNull();
     });
 
     update(container, { ...props, reads, result: { items: [plugin("tool")] } });
@@ -217,7 +217,7 @@ describe("renderPluginCatalogResults", () => {
     });
     const { container, ui } = await mount(props);
     ui.content(".callout.warn").toContain("AuroHub unavailable");
-    ui.node("aurotrone-panel-empty-state").toBeNull();
+    ui.node("max-panel-empty-state").toBeNull();
     container.querySelector<HTMLButtonElement>(".callout.warn button")!.click();
     expect(props.onRetry).toHaveBeenCalledOnce();
 
@@ -226,7 +226,7 @@ describe("renderPluginCatalogResults", () => {
     ui.content(".callout.warn").toContain("AuroHub unavailable");
 
     update(container, { ...props, remoteError: null });
-    await waitForSolid(() => ui.node("aurotrone-panel-empty-state").not.toBeNull());
+    await waitForSolid(() => ui.node("max-panel-empty-state").not.toBeNull());
     ui.node(".callout.warn").toBeNull();
   });
 
@@ -573,7 +573,7 @@ describe("renderPluginCatalogResults", () => {
         ui.all(".plugin-catalog-grid--results .plugin-catalog-card").toHaveLength(
           kind === "empty" ? 0 : 1,
         );
-        expect(container.querySelector("aurotrone-panel-empty-state") !== null).toBe(
+        expect(container.querySelector("max-panel-empty-state") !== null).toBe(
           kind === "empty",
         );
       }
@@ -583,7 +583,7 @@ describe("renderPluginCatalogResults", () => {
   it("uses only resolved artwork, preferring installed package icons", async () => {
     const imageUrl = "https://example.com/icon.png";
     const cases = [
-      plugin("official-package", { catalog: { packageName: "@aurotrone/whatsapp" } }),
+      plugin("official-package", { catalog: { packageName: "@max/whatsapp" } }),
       plugin("community-package", {
         catalog: { packageName: "@community/whatsapp" },
         local: { pluginId: "whatsapp" },
@@ -810,7 +810,7 @@ describe("renderPluginCatalogResults", () => {
 
     update(container, { ...props, category: "channels", result: { items: [listedLater] } });
     await waitForSolid(() =>
-      ui.content("aurotrone-panel-empty-state").toContain("Everything here is already installed."),
+      ui.content("max-panel-empty-state").toContain("Everything here is already installed."),
     );
     ui.all(".plugin-catalog-card").toHaveLength(0);
 

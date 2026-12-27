@@ -30,7 +30,7 @@ private conversations with one per-agent setting:
 The setting defaults on for personal installs: global `session.dmScope` must be
 unset or `"main"`, and no binding may override `session.dmScope`. Any configured
 DM isolation defaults it off. An explicit `true` or `false` always wins. When
-enabled, Aurotrone indexes that agent's session transcripts and runs an Active
+enabled, Max indexes that agent's session transcripts and runs an Active
 Memory retrieval pass before eligible private replies. The pass can read
 relevant transcript excerpts from the same agent's other private conversations.
 It excludes the conversation already being answered.
@@ -51,14 +51,14 @@ eligible replies. An intentional no-intent skip or an unavailable search adds a
 short hidden outcome note instead of recalled transcript context. This tells
 the main model that recall did not run or could not finish without exposing
 provider errors. Timeout and empty results keep their existing behavior.
-Aurotrone's built-in memory provider supports this protected transcript-recall
+Max's built-in memory provider supports this protected transcript-recall
 path. Other memory providers keep their own recall behavior but do not
-automatically receive private transcript authorization. `aurotrone doctor`
+automatically receive private transcript authorization. `max doctor`
 reports an unsupported provider or missing `memory_search` tool.
 
 ## Advanced Active Memory quick start
 
-Paste into `aurotrone.json` for an advanced safe default: plugin on, scoped to
+Paste into `max.json` for an advanced safe default: plugin on, scoped to
 `main`, direct-message sessions only, model inherited from the session.
 
 ```json5
@@ -92,7 +92,7 @@ the Gateway reloads the plugin runtime automatically and no manual restart is
 needed. If you want to force a full restart anyway, run:
 
 ```bash
-aurotrone gateway restart
+max gateway restart
 ```
 
 To inspect it live in a conversation:

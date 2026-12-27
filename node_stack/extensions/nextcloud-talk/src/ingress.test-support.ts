@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import * as sqliteRuntimeTesting from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import * as sqliteRuntimeTesting from "max/plugin-sdk/sqlite-runtime-testing";
 import type { createNextcloudTalkWebhookSpool } from "./webhook-spool.js";
 
 type IngressFixture = {
@@ -19,8 +19,8 @@ export async function cleanupIngressFixture({ stateDir, spools }: IngressFixture
     result.status === "rejected" ? [result.reason] : [],
   );
   try {
-    await sqliteRuntimeTesting.closeAurotroneStateDatabaseByPathAsync(
-      path.join(stateDir, "state", "aurotrone.sqlite"),
+    await sqliteRuntimeTesting.closeMaxStateDatabaseByPathAsync(
+      path.join(stateDir, "state", "max.sqlite"),
     );
     await fs.rm(stateDir, { recursive: true, force: true });
   } catch (error) {

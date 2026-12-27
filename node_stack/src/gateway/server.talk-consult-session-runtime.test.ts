@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import * as cliRunner from "../agents/cli-runner.js";
 import { createSteeredCliMessageInjection } from "../agents/cli-runner/execute-plugin.steered-transcript.js";
@@ -373,7 +373,7 @@ it.each([undefined, "abort", "voice"] as const)(
 );
 
 it("retains exactly one embedded yielded acknowledgement and late result through real command dispatch", async () => {
-  await prepare({}, "aurotrone");
+  await prepare({}, "max");
   const append = vi.fn(() => true);
   const batch = {
     requesterAgentId: "main",

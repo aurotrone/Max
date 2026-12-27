@@ -3,7 +3,7 @@ import { posix as posixPath, win32 as win32Path } from "node:path";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { listAgentIds, resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginMetadataSnapshotScopeRunner } from "../plugins/current-plugin-metadata-snapshot.js";
 import type { SkillStatusEntry } from "../skills/discovery/status.js";
 import { buildWorkspaceSkillStatus } from "../skills/discovery/status.js";
@@ -68,11 +68,11 @@ function describeGhConfigDirHint(skills: SkillStatusEntry[]): string[] {
     const candidateDir = paths.join(home, ".config", "gh");
     if (candidateDir !== effective && existsSync(paths.join(candidateDir, "hosts.yml"))) {
       return [
-        "GitHub CLI auth was found at a different HOME than the one this Aurotrone process uses.",
+        "GitHub CLI auth was found at a different HOME than the one this Max process uses.",
         `  Process gh config dir: ${effective}`,
         `  Authenticated config:  ${candidateDir} (contains hosts.yml)`,
         `  Authenticated HOME:    ${home}`,
-        `  Fix: set GH_CONFIG_DIR=${candidateDir} on the Aurotrone service environment, then restart the gateway.`,
+        `  Fix: set GH_CONFIG_DIR=${candidateDir} on the Max service environment, then restart the gateway.`,
       ];
     }
   }
@@ -80,10 +80,10 @@ function describeGhConfigDirHint(skills: SkillStatusEntry[]): string[] {
 }
 
 export async function maybeRepairSkillReadiness(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prompter: DoctorPrompter;
   runWithPluginMetadataSnapshot?: PluginMetadataSnapshotScopeRunner;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const agentIds = listAgentIds(params.cfg);
   const scopes = agentIds.map((agentId) => ({
     agentId,
@@ -151,10 +151,10 @@ export async function maybeRepairSkillReadiness(params: {
         );
       }
       if (includesGlobalCandidate && !willRepair) {
-        lines.push(`Disable unused skills: ${formatCliCommand("aurotrone doctor --fix")}`);
+        lines.push(`Disable unused skills: ${formatCliCommand("max doctor --fix")}`);
       }
       lines.push(
-        `Inspect details: ${formatCliCommand("aurotrone skills check --agent <id>")} or ${formatCliCommand("aurotrone skills info <name> --agent <id>")}`,
+        `Inspect details: ${formatCliCommand("max skills check --agent <id>")} or ${formatCliCommand("max skills info <name> --agent <id>")}`,
       );
       note(`${prefix}${lines.join("\n")}`, "Skills");
     }

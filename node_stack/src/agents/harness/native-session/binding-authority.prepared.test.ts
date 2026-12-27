@@ -17,10 +17,10 @@ import { assertNoRetainedSessionSharingReads } from "../../../config/sessions/se
 import * as sessionReads from "../../../config/sessions/session-entry-read-runtime.js";
 import { testing } from "../../../sessions/session-controller.test-support.js";
 import { sessionChanges } from "../../../sessions/session-row-changes.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../../state/aurotrone-agent-db-lifecycle.js";
-import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
-import { runAurotroneAgentWriteAdmission } from "../../../state/aurotrone-agent-write-admission.js";
-import { createAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../../state/max-agent-db-lifecycle.js";
+import { resolveMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
+import { runMaxAgentWriteAdmission } from "../../../state/max-agent-write-admission.js";
+import { createMaxTestState } from "../../../test-utils/max-test-state.js";
 import {
   bindWorkerToolPreparation,
   prepareReplyToolAuthorityCallerRead,
@@ -47,7 +47,7 @@ it.each([
   "legacy-allowed",
   "source-replaced",
 ] as const)("keeps fresh tool policy and native lineage at final admission: %s", async (change) => {
-  const state = await createAurotroneTestState({ scenario: "minimal" });
+  const state = await createMaxTestState({ scenario: "minimal" });
   onTestFinished(() => state.cleanup());
   const env = state.env;
   await captureRuntimeConfigAsyncReader()();
@@ -55,10 +55,10 @@ it.each([
     agentId: "main",
     sessionKey: nativeKey,
     env,
-    storePath: resolveAurotroneAgentSqlitePath({ agentId: "main", env }),
+    storePath: resolveMaxAgentSqlitePath({ agentId: "main", env }),
   };
   await upsertSessionEntryCore(nativeRead, { sessionId: "native", updatedAt: 1 });
-  await closeAurotroneAgentDatabaseByPathAsync(nativeRead.storePath, "main");
+  await closeMaxAgentDatabaseByPathAsync(nativeRead.storePath, "main");
   const authority = createNativeSessionBindingAuthority(
     [
       {
@@ -76,8 +76,8 @@ it.each([
     { agentId: "policy", sessionKey: policyKey },
     { sessionId: "policy", updatedAt: 1, sandboxMode: "off" },
   );
-  await closeAurotroneAgentDatabaseByPathAsync(
-    resolveAurotroneAgentSqlitePath({ agentId: "policy", env }),
+  await closeMaxAgentDatabaseByPathAsync(
+    resolveMaxAgentSqlitePath({ agentId: "policy", env }),
     "policy",
   );
   const run = createQueueTestRun({ prompt: "authority" });
@@ -174,7 +174,7 @@ it.each([
       change === "policy" ? { sandboxMode: undefined } : { label: "renamed" },
     );
   } else if (change === "malformed") {
-    await runAurotroneAgentWriteAdmission({ agentId: "policy", env }, ({ canonicalPath }) => {
+    await runMaxAgentWriteAdmission({ agentId: "policy", env }, ({ canonicalPath }) => {
       {
         using corrupted = new DatabaseSync(canonicalPath);
         corrupted

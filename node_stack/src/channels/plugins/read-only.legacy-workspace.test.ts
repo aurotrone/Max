@@ -20,7 +20,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 function workspacePlugin(workspaceDir: string, channelId: string) {
-  const rootDir = path.join(workspaceDir, ".aurotrone", "extensions", `${channelId}-plugin`);
+  const rootDir = path.join(workspaceDir, ".max", "extensions", `${channelId}-plugin`);
   fs.mkdirSync(rootDir, { recursive: true });
   return createColdPluginFixture({
     rootDir,
@@ -61,7 +61,7 @@ describe("read-only channel plugin workspace discovery", () => {
       };
       const stateDir = path.join(root, "state");
       const resolution = resolveReadOnlyChannelPluginsForConfig(config, {
-        env: { ...createColdPluginHermeticEnv(root), AUROTRONE_STATE_DIR: stateDir },
+        env: { ...createColdPluginHermeticEnv(root), MAX_STATE_DIR: stateDir },
         stateDir,
         includePersistedAuthState: false,
       });

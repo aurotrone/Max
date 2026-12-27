@@ -1,25 +1,25 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { HealthCheck, HealthFinding } from "aurotrone/plugin-sdk/health";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { AurotronePluginServiceV2 } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { HealthCheck, HealthFinding } from "max/plugin-sdk/health";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { MaxPluginServiceV2 } from "max/plugin-sdk/plugin-entry";
 import {
   CODEX_NATIVE_PROFILE_IMPORT_COMMAND,
   formatCodexAuthProfileUnavailableMessage,
 } from "./app-server/auth-profile-recovery.js";
 
 const loadAgentRuntime = createLazyRuntimeModule(async () => {
-  const { loadAuthProfileStoreForRuntimeAsync } = await import("aurotrone/plugin-sdk/agent-runtime");
+  const { loadAuthProfileStoreForRuntimeAsync } = await import("max/plugin-sdk/agent-runtime");
   return { loadAuthProfileStoreForRuntimeAsync };
 });
 const loadAgentScopeRuntime = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/agent-scope-runtime"),
+  () => import("max/plugin-sdk/agent-scope-runtime"),
 );
 
 const CHECK_ID = "codex/native-profile-recovery";
 const PROFILE_ID = "openai:default";
 
 async function collectFindings(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<HealthFinding[]> {
   const declared = config.auth?.profiles?.[PROFILE_ID];
@@ -46,7 +46,7 @@ async function collectFindings(
         source: "codex",
         severity: "warning",
         message: `Could not inspect OpenAI auth profiles for agent "${agentId}": ${error instanceof Error ? error.message : String(error)}`,
-        fixHint: "aurotrone doctor --fix",
+        fixHint: "max doctor --fix",
       });
     }
   }
@@ -70,7 +70,7 @@ export const codexNativeProfileRecoveryHealthCheck: HealthCheck = {
   detect: (ctx) => collectFindings(ctx.cfg, ctx.env ?? process.env),
 };
 
-export const codexNativeProfileRecoveryService: AurotronePluginServiceV2 = {
+export const codexNativeProfileRecoveryService: MaxPluginServiceV2 = {
   id: CHECK_ID,
   apiVersion: 2,
   start(ctx) {
@@ -80,7 +80,7 @@ export const codexNativeProfileRecoveryService: AurotronePluginServiceV2 = {
       async run() {
         const findings = await collectFindings(ctx.config, {
           ...process.env,
-          AUROTRONE_STATE_DIR: ctx.stateDir,
+          MAX_STATE_DIR: ctx.stateDir,
         });
         if (!ctx.scheduler.signal.aborted) {
           for (const finding of findings) {

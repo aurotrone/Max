@@ -23,7 +23,7 @@ import {
   captureManifest,
   runWorkspaceCommand,
 } from "../../node-host/node-worker-workspace-commands.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { requireGit } from "./git.js";
 import { ManagedWorktreeService } from "./service.js";
 import { initializeManagedWorktreeTestRepository } from "./service.test-support.js";
@@ -38,7 +38,7 @@ vi.mock("../sandbox/context.js", () => ({
 
 afterEach(() => {
   resetConfigRuntimeState();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -50,15 +50,15 @@ it("retains private staged inputs through reconciliation and restore without pub
     await fs.writeFile(path.join(repo, "media/inbound/project.png"), png);
     await fs.writeFile(
       path.join(repo, ".gitignore"),
-      "unrelated-private.txt\nmedia/inbound/aurotrone-staged-*/\n",
+      "unrelated-private.txt\nmedia/inbound/max-staged-*/\n",
     );
-    const explicitInput = `media/inbound/aurotrone-staged-${"d".repeat(64)}/input-secret.txt`;
+    const explicitInput = `media/inbound/max-staged-${"d".repeat(64)}/input-secret.txt`;
     await fs.mkdir(path.dirname(path.join(repo, explicitInput)), { recursive: true });
     await fs.writeFile(path.join(repo, explicitInput), `fixture bytes: ${explicitInput}\n`);
     await fs.writeFile(path.join(repo, ".worktreeinclude"), `${explicitInput}\n`);
     await requireGit(repo, ["add", ".gitignore", ".worktreeinclude", "media/inbound/project.png"]);
     await requireGit(repo, ["commit", "-qm", "project-owned inputs"]);
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(home, "state") };
+    const env = { ...process.env, MAX_STATE_DIR: path.join(home, "state") };
     setRuntimeConfigSnapshot({}, {});
     const service = new ManagedWorktreeService({ env });
     const worktree = await service.create({ repoRoot: repo, name: "inputs", baseRef: "HEAD" });
@@ -157,7 +157,7 @@ it("retains private staged inputs through reconciliation and restore without pub
       referenceManifestRef: base.manifestRef,
     });
     const raw = await fs.readFile(
-      path.join(home, ".aurotrone-worker", "manifests", `${manifestRef.slice(7)}.json`),
+      path.join(home, ".max-worker", "manifests", `${manifestRef.slice(7)}.json`),
       "utf8",
     );
     const current = parseWorkerWorkspaceManifest(raw, manifestRef);
@@ -214,12 +214,12 @@ it("retains private staged inputs through reconciliation and restore without pub
     );
     await expect(fs.readFile(path.join(cwd, "media/inbound/project.png"))).resolves.toEqual(png);
     await expect(fs.readFile(path.join(cwd, ".gitignore"), "utf8")).resolves.toBe(
-      "unrelated-private.txt\nmedia/inbound/aurotrone-staged-*/\n",
+      "unrelated-private.txt\nmedia/inbound/max-staged-*/\n",
     );
     await expect(fs.readFile(path.join(cwd, ".worktreeinclude"), "utf8")).resolves.toBe(
       `${explicitInput}\n`,
     );
     await assertPublication(cwd);
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
   });
 });

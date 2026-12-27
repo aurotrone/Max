@@ -1,4 +1,4 @@
-import type { AssistantMessage, Context, Model, ToolResultMessage } from "@aurotrone/llm-core";
+import type { AssistantMessage, Context, Model, ToolResultMessage } from "@max/llm-core";
 import type { ResponseOutputItem } from "openai/resources/responses/responses.js";
 import { expect, it } from "vitest";
 import { makeTextToolResult } from "../../../../test/helpers/text-tool-result.js";
@@ -123,7 +123,7 @@ it.each([
       messages: ["first", "second"].flatMap((turn) => [
         user(turn),
         {
-          ...user(`Aurotrone runtime context:\n${turn} context`),
+          ...user(`Max runtime context:\n${turn} context`),
           timestamp: 0,
           runtimeContext: {},
         },
@@ -141,10 +141,10 @@ it.each([
     expect(withSteering).toMatchObject(
       [
         "first",
-        "Aurotrone runtime context:\nfirst context",
+        "Max runtime context:\nfirst context",
         "first answer",
         "second",
-        "Aurotrone runtime context:\nsecond context",
+        "Max runtime context:\nsecond context",
         "second answer",
         "steering",
       ].map((text) => ({ content: [{ text }] })),
@@ -163,7 +163,7 @@ const toolRound = (id: string) => [
 ];
 const carrierMessage = (text: string) => ({
   role: "user" as const,
-  content: `Aurotrone runtime context:\n${text}`,
+  content: `Max runtime context:\n${text}`,
   timestamp: 0,
   runtimeContext: {},
 });

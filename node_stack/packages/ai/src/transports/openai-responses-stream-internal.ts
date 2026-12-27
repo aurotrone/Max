@@ -1,9 +1,9 @@
-import { appendAssistantThinking } from "@aurotrone/llm-core/event-stream";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { appendAssistantThinking } from "@max/llm-core/event-stream";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeStringifiedOptionalString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { ResponseOutputItem } from "openai/resources/responses/responses.js";
 import {
   extendResponsesMessageText,
@@ -289,7 +289,7 @@ export async function processResponsesStream<TApi extends Api>(
       stage: "responses",
       abort: options?.abortFirstEventStream,
       onTimeout: options?.onFirstEventTimeout,
-      hint: "The provider may be stalled while parsing the tool payload; retry with a smaller tool surface or enable AUROTRONE_DEBUG_MODEL_PAYLOAD=tools to inspect exposed tools.",
+      hint: "The provider may be stalled while parsing the tool payload; retry with a smaller tool surface or enable MAX_DEBUG_MODEL_PAYLOAD=tools to inspect exposed tools.",
     }),
     options?.signal,
   );

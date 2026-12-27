@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { getGlobalHookRunner } from "max/plugin-sdk/plugin-runtime";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/plugin-test-api";
 import {
   createPluginRecord,
   createPluginRegistry,
@@ -17,25 +17,25 @@ import {
   resetGlobalHookRunner,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-paths";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { resolveStorePath } from "max/plugin-sdk/session-store-paths";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import {
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-  runAurotroneAgentWriteAdmission,
-} from "aurotrone/plugin-sdk/sqlite-runtime";
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+  runMaxAgentWriteAdmission,
+} from "max/plugin-sdk/sqlite-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
   useSqliteWorkerFault,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "../index.js";
-import manifest from "../aurotrone.plugin.json" with { type: "json" };
+import manifest from "../max.plugin.json" with { type: "json" };
 import { createStandingIntentExecutor } from "./standing-intents-tool.js";
 import {
   createStandingIntent,
@@ -84,8 +84,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
         resetPluginRuntimeStateForTest();
       }
       await closeAgents();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       cleanup();
     } finally {
       vi.unstubAllEnvs();
@@ -96,7 +96,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 let stateDir: string;
 beforeEach(() => {
   stateDir = tempDirs.make("standing-intent-async-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
 });
 
 function keep<T>(work: Promise<T>): Promise<T> {
@@ -114,7 +114,7 @@ async function holdWriter(beforeRelease?: () => void, beforeLock?: () => Promise
   };
   const database = {
     agentId: target.agentId,
-    path: resolveAurotroneAgentSqlitePath({ agentId: target.agentId }),
+    path: resolveMaxAgentSqlitePath({ agentId: target.agentId }),
   };
   await upsertSessionEntry({
     ...target,
@@ -125,13 +125,13 @@ async function holdWriter(beforeRelease?: () => void, beforeLock?: () => Promise
   const finish = createDeferred<void>();
   releases.push(finish.resolve);
   const done = keep(
-    runAurotroneAgentWriteAdmission(database, async () => {
+    runMaxAgentWriteAdmission(database, async () => {
       entered.resolve();
       await finish.promise;
       beforeRelease?.();
     }),
   );
-  const drain = () => runAurotroneAgentWriteAdmission(database, () => undefined);
+  const drain = () => runMaxAgentWriteAdmission(database, () => undefined);
   writerDrains.push(drain);
   await Promise.race([entered.promise, done]);
   return { entered: entered.promise, release: finish.resolve, done, drain };
@@ -158,21 +158,21 @@ async function queue<T>(start: () => Promise<T>) {
 }
 
 async function closeAgents(directory?: string) {
-  await closeAurotroneAgentDatabasesAsync(directory);
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync(directory);
+  closeMaxAgentDatabasesForTest();
 }
 
 function withDatabase<T>(filename: string, read: (db: DatabaseSync) => T) {
   using db = new DatabaseSync(filename, { readOnly: true });
   return read(db);
 }
-type IntentDatabase = ReturnType<typeof openAurotroneAgentDatabase>["db"];
+type IntentDatabase = ReturnType<typeof openMaxAgentDatabase>["db"];
 const rowCount = (db: IntentDatabase) =>
   db.prepare("SELECT COUNT(*) AS count FROM standing_intents").get()?.count;
 const storedStatus = (db: IntentDatabase, id: string) =>
   db.prepare("SELECT status FROM standing_intents WHERE id = ?").get(id)?.status;
 async function readDurable<T>(read: (db: DatabaseSync) => T) {
-  const filename = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+  const filename = resolveMaxAgentSqlitePath({ agentId: "main" });
   await closeAgents();
   return withDatabase(filename, read);
 }
@@ -212,13 +212,13 @@ async function seed(options: Partial<Parameters<typeof createStandingIntent>[0]>
 }
 
 function readStored(id: string) {
-  return openAurotroneAgentDatabase({ agentId: "main" })
+  return openMaxAgentDatabase({ agentId: "main" })
     .db.prepare("SELECT status, fire_count, expires_at FROM standing_intents WHERE id = ?")
     .get(id);
 }
 
 async function registerHooks(knowledge?: "full" | "memory-backend") {
-  const config: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+  const config: MaxConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
   if (knowledge) {
     config.plugins = {
       slots: { memory: "knowledge" },
@@ -320,7 +320,7 @@ describe("standing-intent admitted operations", () => {
     expect(readStored(main.id)?.status).toBe("expired");
     expect(predecessor.gateway.nextWakeAtMs).toBe(6_000);
     await predecessor.clock.advanceTo(6_000);
-    expect(storedStatus(openAurotroneAgentDatabase({ agentId: "other" }).db, other.id)).toBe(
+    expect(storedStatus(openMaxAgentDatabase({ agentId: "other" }).db, other.id)).toBe(
       "expired",
     );
     expect(predecessor.gateway.nextWakeAtMs).toBeNull();
@@ -343,7 +343,7 @@ describe("standing-intent admitted operations", () => {
     await clock.wake();
     const match = () => matchStandingIntents({ agentId: "main", prompt: "launch", nowMs: 1_000 });
     await expect(match()).resolves.toEqual([]);
-    expect(fs.existsSync(resolveAurotroneAgentSqlitePath({ agentId: "main" }))).toBe(false);
+    expect(fs.existsSync(resolveMaxAgentSqlitePath({ agentId: "main" }))).toBe(false);
 
     const other = await seed({ agentId: "other" });
     await expect(
@@ -443,7 +443,7 @@ describe("standing-intent admitted operations", () => {
 
   it("restores first-use schema and creates once under the queued writer", async () => {
     const held = await holdWriter();
-    const db = openAurotroneAgentDatabase({ agentId: "main" }).db;
+    const db = openMaxAgentDatabase({ agentId: "main" }).db;
     db.exec("DROP TABLE standing_intents; DROP TABLE standing_intents_fts");
     const schemaExists = () =>
       db.prepare("SELECT name FROM sqlite_schema WHERE name = 'standing_intents'").get();
@@ -563,7 +563,7 @@ describe("standing-intent admitted operations", () => {
   it("preserves a queued live caller after an expired hook and a cold database reopen", async () => {
     const existing = await seed();
     const { runner } = await registerHooks();
-    const held = await holdWriter(undefined, () => closeAurotroneAgentDatabasesAsync(stateDir));
+    const held = await holdWriter(undefined, () => closeMaxAgentDatabasesAsync(stateDir));
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const hookWork = keep(promptHook(runner));
     await expectWaiting(hookWork, held.entered);
@@ -581,26 +581,26 @@ describe("standing-intent admitted operations", () => {
 
   it("refuses a queued create when its original database path is replaced", async () => {
     const replacementState = tempDirs.make("standing-intent-replacement-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", replacementState);
+    vi.stubEnv("MAX_STATE_DIR", replacementState);
     const replacement = await seed();
-    const replacementPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+    const replacementPath = resolveMaxAgentSqlitePath({ agentId: "main" });
     await closeAgents();
 
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const original = await seed();
-    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+    const databasePath = resolveMaxAgentSqlitePath({ agentId: "main" });
     const retiredPath = `${databasePath}.retired`;
     await closeAgents();
     const { dev, ino } = fs.statSync(databasePath);
     expect(fs.statSync(replacementPath)).not.toMatchObject({ dev, ino });
 
     const held = await holdWriter(() => {
-      closeAurotroneAgentDatabasesForTest();
+      closeMaxAgentDatabasesForTest();
       expect(sourceDb.isOpen).toBe(false);
       fs.renameSync(databasePath, retiredPath);
       fs.renameSync(replacementPath, databasePath);
     });
-    const sourceDb = openAurotroneAgentDatabase({ agentId: "main" }).db;
+    const sourceDb = openMaxAgentDatabase({ agentId: "main" }).db;
     const work = keep(seed());
     await expectWaiting(work, held.entered);
     held.release();
@@ -652,11 +652,11 @@ describe("standing-intent admitted operations", () => {
   });
 
   it("retains the admitted database identity when the ambient state path changes", async () => {
-    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+    const databasePath = resolveMaxAgentSqlitePath({ agentId: "main" });
     const { work, release } = await queue(() => seed());
     const replacementState = tempDirs.make("standing-intent-other-state-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", replacementState);
-    const otherPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+    vi.stubEnv("MAX_STATE_DIR", replacementState);
+    const otherPath = resolveMaxAgentSqlitePath({ agentId: "main" });
     release();
     const created = await work;
     expect(fs.existsSync(otherPath)).toBe(false);

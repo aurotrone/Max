@@ -43,7 +43,7 @@ async function observeSendMotion(page: Page, prompt: string) {
     const thread = document.querySelector<HTMLElement>(".chat-thread")!;
     const scrollTo = thread.scrollTo.bind(thread);
     const probe: SendMotionProbe = { frames: [], scrolls: [], stop: () => {} };
-    window.aurotroneSendMotion = probe;
+    window.maxSendMotion = probe;
     let firstBubble: HTMLElement | undefined;
     let frame = 0;
     thread.scrollTo = function (options?: ScrollToOptions | number, y?: number) {
@@ -92,7 +92,7 @@ async function observeSendMotion(page: Page, prompt: string) {
 
 async function finishSendMotion(page: Page, reducedMotion: string) {
   const { frames, scrolls, endDistance } = await page.evaluate(() => {
-    const probe = window.aurotroneSendMotion!;
+    const probe = window.maxSendMotion!;
     probe.stop();
     const thread = document.querySelector<HTMLElement>(".chat-thread")!;
     return {
@@ -138,9 +138,9 @@ async function finishSendMotion(page: Page, reducedMotion: string) {
 
 declare global {
   interface Window {
-    aurotroneMotionArrivals?: number;
-    aurotroneSendMotion?: SendMotionProbe;
-    aurotroneFirstWheel?: FirstWheelProbe;
+    maxMotionArrivals?: number;
+    maxSendMotion?: SendMotionProbe;
+    maxFirstWheel?: FirstWheelProbe;
   }
 }
 
@@ -158,7 +158,7 @@ suite.define(() => {
           `### Geometry message ${index + 1}\n\n${"Keep the visible conversation steady while earlier rows are measured. ".repeat(5)}`,
           {
             timestamp: now - (240 - index) * 60_000,
-            __aurotrone: { id: "geometry-" + index, seq: index + 1 },
+            __max: { id: "geometry-" + index, seq: index + 1 },
           },
         ),
       ),
@@ -193,7 +193,7 @@ suite.define(() => {
         done: false,
         trusted: false,
       };
-      window.aurotroneFirstWheel = probe;
+      window.maxFirstWheel = probe;
       const sample = () => {
         probe.frames.push({
           connected: element.contains(anchor),
@@ -236,8 +236,8 @@ suite.define(() => {
       );
     });
     await page.mouse.wheel(0, 40);
-    await page.waitForFunction(() => window.aurotroneFirstWheel?.done === true);
-    const observed = await page.evaluate(() => window.aurotroneFirstWheel!);
+    await page.waitForFunction(() => window.maxFirstWheel?.done === true);
+    const observed = await page.evaluate(() => window.maxFirstWheel!);
     const before = observed.frames[0]!;
     expect(observed.trusted).toBe(true);
     expect(observed.shifts).toEqual([]);
@@ -272,7 +272,7 @@ suite.define(() => {
         reducedMotion,
       });
       await page.addInitScript(() => {
-        window.aurotroneMotionArrivals = 0;
+        window.maxMotionArrivals = 0;
         document.addEventListener("animationstart", (event) => {
           if (
             event.animationName !== "chat-message-enter" ||
@@ -280,7 +280,7 @@ suite.define(() => {
           ) {
             return;
           }
-          window.aurotroneMotionArrivals!++;
+          window.maxMotionArrivals!++;
         });
       });
       const gateway = await installMockGateway(page, {
@@ -290,7 +290,7 @@ suite.define(() => {
             `Existing message ${index}\nA retained conversation with enough detail to scroll.`,
             {
               timestamp: Date.now() - (40 - index) * 60_000,
-              __aurotrone: { id: "old-" + index, seq: index + 1 },
+              __max: { id: "old-" + index, seq: index + 1 },
             },
           ),
         ),
@@ -298,7 +298,7 @@ suite.define(() => {
       await page.goto(suite.server.baseUrl + "chat");
       await page.getByText("Existing message 39", { exact: false }).waitFor();
       await waitForChatScrollIdle(page);
-      expect(await page.evaluate(() => window.aurotroneMotionArrivals)).toBe(0);
+      expect(await page.evaluate(() => window.maxMotionArrivals)).toBe(0);
       const prompt =
         "Make this feel fast and smooth" + "\nKeep every detail steady.".repeat(lines - 1);
       await page.locator(".agent-chat__composer-combobox textarea").fill(prompt);
@@ -331,7 +331,7 @@ suite.define(() => {
         await page.locator(".chat-bubble").getByText(text, { exact: true }).waitFor();
       }
       await waitForChatScrollIdle(page);
-      expect(await page.evaluate(() => window.aurotroneMotionArrivals)).toBe(
+      expect(await page.evaluate(() => window.maxMotionArrivals)).toBe(
         reducedMotion === "reduce" ? 0 : 1,
       );
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

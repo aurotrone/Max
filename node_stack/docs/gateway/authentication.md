@@ -10,7 +10,7 @@ title: "Authentication"
 This page covers **model provider** authentication (API keys, OAuth, Claude CLI reuse, Anthropic setup-token). For **gateway connection** authentication (token, password, trusted-proxy), see [Configuration](/gateway/configuration) and [Trusted Proxy Auth](/gateway/trusted-proxy-auth).
 </Note>
 
-Aurotrone supports OAuth and API keys for model providers. For an always-on gateway host, an API key is the most predictable option; subscription/OAuth flows work too when they match your provider account model.
+Max supports OAuth and API keys for model providers. For an always-on gateway host, an API key is the most predictable option; subscription/OAuth flows work too when they match your provider account model.
 
 - Full OAuth flow and storage layout: [/concepts/oauth](/concepts/oauth)
 - SecretRef-based auth (`env`/`file`/`exec`/`store` providers): [Secrets Management](/gateway/secrets)
@@ -19,17 +19,17 @@ Aurotrone supports OAuth and API keys for model providers. For an always-on gate
 ## Recommended setup: API key (any provider)
 
 1. Create an API key in your provider console.
-2. Put it on the **gateway host** (the machine running `aurotrone gateway`):
+2. Put it on the **gateway host** (the machine running `max gateway`):
 
 ```bash
 export <PROVIDER>_API_KEY="..."
-aurotrone models status
+max models status
 ```
 
-3. If the gateway runs under systemd/launchd, put the key in `~/.aurotrone/.env` so the daemon can read it:
+3. If the gateway runs under systemd/launchd, put the key in `~/.max/.env` so the daemon can read it:
 
 ```bash
-cat >> ~/.aurotrone/.env <<'EOF'
+cat >> ~/.max/.env <<'EOF'
 <PROVIDER>_API_KEY=...
 EOF
 ```
@@ -37,11 +37,11 @@ EOF
 4. Restart the gateway process (or the daemon), then re-check:
 
 ```bash
-aurotrone models status
-aurotrone doctor
+max models status
+max doctor
 ```
 
-`aurotrone onboard` can also store API keys for daemon use if you don't want to manage env vars yourself. See [Environment variables](/help/environment) for the full env-loading precedence (`env.shellEnv`, `~/.aurotrone/.env`, systemd/launchd).
+`max onboard` can also store API keys for daemon use if you don't want to manage env vars yourself. See [Environment variables](/help/environment) for the full env-loading precedence (`env.shellEnv`, `~/.max/.env`, systemd/launchd).
 
 ## Anthropic: Claude CLI reuse
 
@@ -53,12 +53,12 @@ Host setup for Claude CLI reuse:
 # Run on the gateway host
 claude auth login
 claude auth status --text
-aurotrone models auth login --provider anthropic --method cli --set-default
+max models auth login --provider anthropic --method cli --set-default
 ```
 
-This is two steps: log Claude Code into Anthropic on the host, then tell Aurotrone to route Anthropic models through the local `claude-cli` backend.
+This is two steps: log Claude Code into Anthropic on the host, then tell Max to route Anthropic models through the local `claude-cli` backend.
 
-The installed `claude` process reads and refreshes its own native login. By default, Aurotrone uses a non-secret route marker rather than copying its tokens. Set `CLAUDE_CONFIG_DIR` on the Gateway process and use the same directory for `claude auth login` to keep this login separate from your personal Claude CLI login. To share an existing file-backed login with separate settings instead, see [separate Claude configuration](/gateway/cli-backends#separate-claude-configuration). Aurotrone-managed setup tokens and API keys remain separate credentials.
+The installed `claude` process reads and refreshes its own native login. By default, Max uses a non-secret route marker rather than copying its tokens. Set `CLAUDE_CONFIG_DIR` on the Gateway process and use the same directory for `claude auth login` to keep this login separate from your personal Claude CLI login. To share an existing file-backed login with separate settings instead, see [separate Claude configuration](/gateway/cli-backends#separate-claude-configuration). Max-managed setup tokens and API keys remain separate credentials.
 
 The gateway service must resolve `claude` on `PATH`. If a deployment needs a
 nonstandard executable path, register a wrapper through a
@@ -69,24 +69,24 @@ nonstandard executable path, register a wrapper through a
 Run `claude setup-token` on any machine with Claude Code installed. It prints a long-lived token starting with `sk-ant-oat01-`. Store it on the gateway host with:
 
 ```bash
-aurotrone models auth login --provider anthropic --method setup-token
+max models auth login --provider anthropic --method setup-token
 ```
 
-The command requires an interactive TTY. See [`aurotrone models`](/cli/models#auth-profiles) for the auth-profile commands that manage the stored token afterwards, and [Anthropic](/providers/anthropic) for the provider-side details.
+The command requires an interactive TTY. See [`max models`](/cli/models#auth-profiles) for the auth-profile commands that manage the stored token afterwards, and [Anthropic](/providers/anthropic) for the provider-side details.
 
 ## Manual token entry
 
 Works for any provider; writes the per-agent SQLite auth store and updates config:
 
 ```bash
-aurotrone models auth paste-token --provider openrouter
+max models auth paste-token --provider openrouter
 ```
 
-Aurotrone reads auth profiles from each agent's `aurotrone-agent.sqlite`. Endpoint details (`baseUrl`, `api`, model ids, headers, timeouts) belong under `models.providers.<id>` in `aurotrone.json` or `models.json`, not in auth profiles.
+Max reads auth profiles from each agent's `max-agent.sqlite`. Endpoint details (`baseUrl`, `api`, model ids, headers, timeouts) belong under `models.providers.<id>` in `max.json` or `models.json`, not in auth profiles.
 
-If an older install still has `auth-profiles.json`, `auth-state.json`, or a flat shape like `{ "openrouter": { "apiKey": "..." } }`, run `aurotrone doctor --fix` to import it into SQLite; doctor keeps timestamped backups beside the original JSON files.
+If an older install still has `auth-profiles.json`, `auth-state.json`, or a flat shape like `{ "openrouter": { "apiKey": "..." } }`, run `max doctor --fix` to import it into SQLite; doctor keeps timestamped backups beside the original JSON files.
 
-External auth routes such as Bedrock `auth: "aws-sdk"` aren't credentials. For a named Bedrock route, set `auth.profiles.<id>.mode: "aws-sdk"` in `aurotrone.json` — don't write `type: "aws-sdk"` into the auth profile store. `aurotrone doctor --fix` migrates legacy AWS SDK markers from the credential store into config metadata.
+External auth routes such as Bedrock `auth: "aws-sdk"` aren't credentials. For a named Bedrock route, set `auth.profiles.<id>.mode: "aws-sdk"` in `max.json` — don't write `type: "aws-sdk"` into the auth profile store. `max doctor --fix` migrates legacy AWS SDK markers from the credential store into config metadata.
 
 ### SecretRef-backed credentials
 
@@ -97,27 +97,27 @@ External auth routes such as Bedrock `auth: "aws-sdk"` aren't credentials. For a
 ## Checking model auth status
 
 ```bash
-aurotrone models status
-aurotrone doctor
+max models status
+max doctor
 ```
 
 Automation-friendly check, exit `1` when expired/missing, `2` when expiring:
 
 ```bash
-aurotrone models status --check
+max models status --check
 ```
 
 Live auth checks (add `--probe-provider`, `--probe-profile`, `--probe-timeout`, `--probe-concurrency`, or `--probe-max-tokens` to narrow scope):
 
 ```bash
-aurotrone models status --probe
+max models status --probe
 ```
 
 Notes:
 
 - Check rows can come from auth profiles, env credentials, or `models.json`.
 - If `auth.order.<provider>` omits a stored profile, the check reports `excluded_by_auth_order` for that profile instead of trying it.
-- If auth exists but Aurotrone can't resolve a model that can be tested for that provider, the check reports `status: no_model`.
+- If auth exists but Max can't resolve a model that can be tested for that provider, the check reports `status: no_model`.
 - Rate-limit cooldowns can be model-scoped: a profile cooling down for one model can still serve a sibling model on the same provider.
 
 Optional ops scripts (systemd/Termux): [Auth monitoring scripts](/help/scripts#auth-monitoring-scripts).
@@ -128,14 +128,14 @@ Some providers retry a request with an alternate configured key when a call hits
 
 Key priority order per provider:
 
-1. `AUROTRONE_LIVE_<PROVIDER>_KEY` (single override, pins one key)
+1. `MAX_LIVE_<PROVIDER>_KEY` (single override, pins one key)
 2. `<PROVIDER>_API_KEYS` (comma/space/semicolon-separated list)
 3. `<PROVIDER>_API_KEY`
 4. `<PROVIDER>_API_KEY_*` (any env var with this prefix)
 
 Google providers (`google`, `google-vertex`) additionally fall back to `GOOGLE_API_KEY`. The combined list is deduplicated before use.
 
-Aurotrone rotates to the next key only when the error message matches: `rate_limit`, `rate limit`, `429`, `quota exceeded`/`quota_exceeded`, `resource exhausted`/`resource_exhausted`, or `too many requests`. Other errors are not retried with alternate keys. If all keys fail, the final error from the last attempt is returned.
+Max rotates to the next key only when the error message matches: `rate_limit`, `rate limit`, `429`, `quota exceeded`/`quota_exceeded`, `resource exhausted`/`resource_exhausted`, or `too many requests`. Other errors are not retried with alternate keys. If all keys fail, the final error from the last attempt is returned.
 
 <Note>
 Provider-specific phrases like `ThrottlingException`, `concurrency limit reached`, or `workers_ai ... quota limit exceeded` drive **failover/retry classification** (switching models or providers on repeated failure), a separate mechanism from API-key rotation above.
@@ -145,7 +145,7 @@ Removing saved auth does not revoke the key at the provider — rotate or revoke
 
 ## Removing provider auth while the gateway is running
 
-When you remove provider auth through the gateway control plane, Aurotrone deletes the saved auth profiles for that provider and aborts active chat/agent runs whose selected model provider matches the removed one. Aborted runs emit the normal cancellation/lifecycle events with `stopReason: "auth-revoked"`, so connected clients can show the run stopped because credentials were removed.
+When you remove provider auth through the gateway control plane, Max deletes the saved auth profiles for that provider and aborts active chat/agent runs whose selected model provider matches the removed one. Aborted runs emit the normal cancellation/lifecycle events with `stopReason: "auth-revoked"`, so connected clients can show the run stopped because credentials were removed.
 
 ## Controlling which credential is used
 
@@ -156,8 +156,8 @@ OpenAI API-key profiles and ChatGPT/Codex OAuth profiles both use the standard p
 If you see `openai-codex` in older config, auth profile ids, or `auth.order.openai-codex`, treat it as legacy migration input — don't create new `openai-codex` profiles. Run:
 
 ```bash
-aurotrone doctor --fix
-aurotrone models auth list --provider openai
+max doctor --fix
+max models auth list --provider openai
 ```
 
 Doctor rewrites legacy `openai-codex:*` profile ids and `auth.order.openai-codex` entries to the current `openai` route. For OpenAI-specific model/runtime routing, see [OpenAI](/providers/openai).
@@ -165,8 +165,8 @@ Doctor rewrites legacy `openai-codex:*` profile ids and `auth.order.openai-codex
 ### During login (CLI)
 
 ```bash
-aurotrone models auth login --provider openai --profile-id openai:ritsuko
-aurotrone models auth login --provider openai --profile-id openai:lain
+max models auth login --provider openai --profile-id openai:ritsuko
+max models auth login --provider openai --profile-id openai:lain
 ```
 
 `--profile-id` keeps multiple OAuth logins for the same provider separate inside one agent.
@@ -174,7 +174,7 @@ aurotrone models auth login --provider openai --profile-id openai:lain
 `--force` deletes the saved auth profiles for that provider in the selected agent directory, then reruns the same auth flow. Use it when a saved profile is stuck, expired, or tied to the wrong account. It doesn't revoke credentials at the provider.
 
 ```bash
-aurotrone models auth login --provider anthropic --force
+max models auth login --provider anthropic --force
 ```
 
 ### Per-session (chat command)
@@ -189,12 +189,12 @@ Changes to `auth.order` affect automatic profile selection. `/new` and `/reset` 
 Auth order overrides are stored in that agent's SQLite auth state:
 
 ```bash
-aurotrone models auth order get --provider anthropic
-aurotrone models auth order set --provider anthropic anthropic:default
-aurotrone models auth order clear --provider anthropic
+max models auth order get --provider anthropic
+max models auth order set --provider anthropic anthropic:default
+max models auth order clear --provider anthropic
 ```
 
-Use `--agent <id>` to target a specific agent; omit it to use the configured default agent. `aurotrone models status --probe` shows omitted stored profiles as `excluded_by_auth_order` rather than silently skipping them.
+Use `--agent <id>` to target a specific agent; omit it to use the configured default agent. `max models status --probe` shows omitted stored profiles as `excluded_by_auth_order` rather than silently skipping them.
 
 ## Troubleshooting
 
@@ -203,12 +203,12 @@ Use `--agent <id>` to target a specific agent; omit it to use the configured def
 Configure an Anthropic API key on the **gateway host**, or set up the [Anthropic setup-token](#anthropic-setup-token) path, then re-check:
 
 ```bash
-aurotrone models status
+max models status
 ```
 
 ### Token expiring/expired
 
-Run `aurotrone models status` to see which profile is expiring. If an Anthropic token profile is missing or expired, refresh it via [setup-token](#anthropic-setup-token) or migrate to an Anthropic API key.
+Run `max models status` to see which profile is expiring. If an Anthropic token profile is missing or expired, refresh it via [setup-token](#anthropic-setup-token) or migrate to an Anthropic API key.
 
 ## Related
 

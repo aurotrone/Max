@@ -2,7 +2,7 @@ import { formatCliCommand } from "../cli/command-format.js";
 import type { ManagedGatewayUpdateVerdict } from "../cli/update-cli/update-command-service-context-types.js";
 import type { PreManagedServiceStop } from "../cli/update-cli/update-command-service-maintenance.js";
 import { isManagedGatewayServiceOffline } from "../cli/update-cli/update-command-service-publication.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   ServiceInspectionError,
   findServiceOwnershipRefusal,
@@ -20,7 +20,7 @@ import { DoctorMaintenanceRefusalError, UpdateDoctorError } from "../infra/updat
 import { createUpdateFailureFact, type UpdateFailureFact } from "../infra/update-failure-facts.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import type { RuntimeEnv } from "../runtime.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { traceDoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 import type { createDoctorMaintenanceState } from "./doctor-maintenance-state.js";
 import type { DoctorOptions } from "./doctor-prompter.js";
@@ -40,10 +40,10 @@ export async function finishDoctorGatewayMaintenance(params: {
     "env" | "owner" | "resources"
   >;
   stopped: boolean;
-  config: AurotroneConfig | undefined;
+  config: MaxConfig | undefined;
   assertCustody?: () => void;
   release: (assertCurrent: () => void) => Promise<Error | undefined>;
-  restore: (config: AurotroneConfig, assertCurrent: () => void) => Promise<void>;
+  restore: (config: MaxConfig, assertCurrent: () => void) => Promise<void>;
   isCleanupUncertain: () => boolean;
 }) {
   let cfg = params.config;
@@ -51,7 +51,7 @@ export async function finishDoctorGatewayMaintenance(params: {
   const owner = state.owner;
   const restoration =
     params.stopped && owner
-      ? reserveGatewayStateRestoration(resolveAurotroneStateSqlitePath(state.env), () =>
+      ? reserveGatewayStateRestoration(resolveMaxStateSqlitePath(state.env), () =>
           owner.assertCurrent(),
         )
       : undefined;
@@ -126,7 +126,7 @@ export async function resolveUnstoppedGatewayRestoration(params: {
   ) {
     return {
       restore: false,
-      warning: `Gateway service is stopped and remains stopped; update repair does not start a Gateway that a failed update or the operator stopped. Start it with \`${formatCliCommand("aurotrone gateway start", serviceEnv)}\`, then check \`${formatCliCommand("aurotrone gateway status --deep", serviceEnv)}\`.`,
+      warning: `Gateway service is stopped and remains stopped; update repair does not start a Gateway that a failed update or the operator stopped. Start it with \`${formatCliCommand("max gateway start", serviceEnv)}\`, then check \`${formatCliCommand("max gateway status --deep", serviceEnv)}\`.`,
     };
   }
   return { restore: false };
@@ -137,8 +137,8 @@ export async function restoreDoctorGatewayService(params: {
   serviceEnv: NodeJS.ProcessEnv;
   root: string;
   env: NodeJS.ProcessEnv;
-  cfg: AurotroneConfig;
-  writeConfig?: (nextConfig: AurotroneConfig) => Promise<AurotroneConfig>;
+  cfg: MaxConfig;
+  writeConfig?: (nextConfig: MaxConfig) => Promise<MaxConfig>;
   options: DoctorOptions;
   runtime: RuntimeEnv;
   signal: AbortSignal;
@@ -282,7 +282,7 @@ export async function restoreDoctorGatewayService(params: {
       if (inspection.kind === "owned-offline") {
         return true;
       }
-      const warning = `Warning: Gateway activation skipped (${inspection.kind}): ${inspection.reason} Run ${formatCliCommand("aurotrone gateway status --deep", env)} before starting it.`;
+      const warning = `Warning: Gateway activation skipped (${inspection.kind}): ${inspection.reason} Run ${formatCliCommand("max gateway status --deep", env)} before starting it.`;
       warnings.push(warning);
       params.runtime.log(warning);
       return false;
@@ -323,7 +323,7 @@ export async function restoreDoctorGatewayService(params: {
       }
     }
     const reportDisabledTask = () => {
-      const warning = `Gateway Scheduled Task is disabled, so Doctor left the Gateway stopped. Start it with \`${formatCliCommand("aurotrone gateway start", serviceEnv)}\` (this re-enables the task), then check \`${formatCliCommand("aurotrone gateway status --deep", serviceEnv)}\`.`;
+      const warning = `Gateway Scheduled Task is disabled, so Doctor left the Gateway stopped. Start it with \`${formatCliCommand("max gateway start", serviceEnv)}\` (this re-enables the task), then check \`${formatCliCommand("max gateway status --deep", serviceEnv)}\`.`;
       warnings.push(warning);
       params.runtime.log(warning);
     };
@@ -459,7 +459,7 @@ export async function restoreDoctorGatewayService(params: {
         }
       }
       if (originalInstallation.requiresInstallRootRefresh) {
-        const message = `Gateway service still targets ${originalInstallation.root}; Doctor could not reconcile it with ${root}. The previous installation remains stopped because state compatibility is unverified. Run ${formatCliCommand("aurotrone gateway install --force", env)} from the intended install.`;
+        const message = `Gateway service still targets ${originalInstallation.root}; Doctor could not reconcile it with ${root}. The previous installation remains stopped because state compatibility is unverified. Run ${formatCliCommand("max gateway install --force", env)} from the intended install.`;
         warnings.push(message);
         params.runtime.log(message);
         return undefined;
@@ -531,7 +531,7 @@ export async function recordDoctorGatewayRestorationRefusal({
       : outcome === "restored"
         ? "The previous service definition was restored from its captured backup."
         : "Restoration was not verified; inspect the current service before replacing it.";
-  const message = `Doctor could not finish Gateway installation or activation under its maintenance authority (${outcome}). ${recovery} Run \`${formatCliCommand("aurotrone gateway status --deep", serviceEnv)}\`; after the active maintenance or update finishes, run \`${formatDaemonServiceInstallCommand(serviceEnv, before.servicePort)}\` from the active CLI. Reason: ${error.message}`;
+  const message = `Doctor could not finish Gateway installation or activation under its maintenance authority (${outcome}). ${recovery} Run \`${formatCliCommand("max gateway status --deep", serviceEnv)}\`; after the active maintenance or update finishes, run \`${formatDaemonServiceInstallCommand(serviceEnv, before.servicePort)}\` from the active CLI. Reason: ${error.message}`;
   failureFacts.push(
     createUpdateFailureFact(
       {

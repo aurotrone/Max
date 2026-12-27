@@ -65,16 +65,16 @@ async function recordRun(
   const readList = (file: string | undefined): string[] | undefined =>
     file ? JSON.parse(readFileSync(file, "utf8")) : undefined;
   const exitCode = await runShardPlans([plan], {
-    env: { AUROTRONE_CI_TEST_RUNTIME_POLICY: "bun-all", ...baseEnv },
+    env: { MAX_CI_TEST_RUNTIME_POLICY: "bun-all", ...baseEnv },
     scratchDir: tempDirs.make("runtime-"),
     runChild: async (args, env) => {
       calls.push({
-        runtime: env.AUROTRONE_VITEST_RUNTIME,
+        runtime: env.MAX_VITEST_RUNTIME,
         args,
-        includes: readList(env.AUROTRONE_VITEST_INCLUDE_FILE),
-        members: readList(env.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE),
+        includes: readList(env.MAX_VITEST_INCLUDE_FILE),
+        members: readList(env.MAX_VITEST_POST_SHARD_INCLUDE_FILE),
       });
-      return failNode && env.AUROTRONE_VITEST_RUNTIME === "node" ? 1 : 0;
+      return failNode && env.MAX_VITEST_RUNTIME === "node" ? 1 : 0;
     },
   });
   return { calls, exitCode };
@@ -119,7 +119,7 @@ it.each([
     const runtimes = bothHosts && policy !== "node" ? ["node", "bun"] : ["node"];
     const { calls } = await recordRun(
       { kind: "target", name: "exact", target },
-      { AUROTRONE_CI_TEST_RUNTIME_POLICY: policy },
+      { MAX_CI_TEST_RUNTIME_POLICY: policy },
     );
     expect(
       calls.map(({ runtime, args }) => ({
@@ -157,7 +157,7 @@ it.each([
     const expectedNode = [...files, ...bothHosts].map((file) => path.resolve(file)).toSorted();
     const ownerRoot = `${path.resolve(root)}${path.sep}`;
     for (const policy of ["node", "bun-all", "dual-all"] as const) {
-      const { calls } = await recordRun(plan, { AUROTRONE_CI_TEST_RUNTIME_POLICY: policy });
+      const { calls } = await recordRun(plan, { MAX_CI_TEST_RUNTIME_POLICY: policy });
       expect(requiresBun(plan.plan, policy)).toBe(policy !== "node");
       expect(calls.map(({ runtime }) => runtime)).toEqual(
         policy === "node" ? ["node"] : ["node", "bun"],
@@ -189,7 +189,7 @@ it.each(["bun-all", "dual-all"] as const)(
     ];
     const { calls } = await recordRun(
       { kind: "group", name: "gateway-methods", plan: { configs, includePatterns } },
-      { AUROTRONE_CI_TEST_RUNTIME_POLICY: policy },
+      { MAX_CI_TEST_RUNTIME_POLICY: policy },
     );
     expectIncludes(calls, includePatterns);
     expect(calls[0]!.args.slice(0, 2)).toEqual(configs);
@@ -215,7 +215,7 @@ it.each(["node", "bun-all", "dual-all"] as const)(
       const includePatterns = [...nodeOnly, ...bunOnly, ...bothHosts];
       const { calls, exitCode } = await recordRun(
         group("mixed", configs, includePatterns),
-        { AUROTRONE_CI_TEST_RUNTIME_POLICY: policy },
+        { MAX_CI_TEST_RUNTIME_POLICY: policy },
         true,
       );
       expect(exitCode).toBe(1);
@@ -240,8 +240,8 @@ it("preserves include files and Node exceptions for unknown configs", async () =
   const includeFile = path.join(scratch, "includes.json");
   writeFileSync(includeFile, JSON.stringify([path.resolve(nodeFile), path.resolve(bunFile)]));
   const { calls } = await recordRun(group("unknown", "unknown.config.ts"), {
-    AUROTRONE_VITEST_INCLUDE_FILE: includeFile,
-    AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(["--retry=2", "--", "context"]),
+    MAX_VITEST_INCLUDE_FILE: includeFile,
+    MAX_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(["--retry=2", "--", "context"]),
   });
   expectIncludes(calls, [path.resolve(nodeFile), path.resolve(bunFile)]);
   expect(calls[1]!.args).toEqual([
@@ -296,10 +296,10 @@ it.each(["patterns", "include-file", "post-shard-file"])(
     const { calls } = await recordRun(
       group("ui", "ui/vitest.config.ts", source === "patterns" ? uiFiles : undefined),
       {
-        AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(["--shard=1/2"]),
-        ...(source !== "patterns" ? { AUROTRONE_VITEST_INCLUDE_FILE: includeFile } : {}),
+        MAX_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(["--shard=1/2"]),
+        ...(source !== "patterns" ? { MAX_VITEST_INCLUDE_FILE: includeFile } : {}),
         ...(source === "post-shard-file"
-          ? { AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE: includeFile }
+          ? { MAX_VITEST_POST_SHARD_INCLUDE_FILE: includeFile }
           : {}),
       },
     );

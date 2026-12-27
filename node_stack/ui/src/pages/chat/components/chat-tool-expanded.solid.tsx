@@ -1,5 +1,5 @@
-import { asNullableRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asNullableRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { For, Show, createMemo, createSignal } from "solid-js";
 import { CopyButton } from "../../../components/solid/copy-button.tsx";
 import { Icon } from "../../../components/solid/icon.tsx";
@@ -373,7 +373,7 @@ export function ExpandedToolCardContent(props: ToolCardContentProps) {
   const outcome = () => output().outcome;
   const sidebarAction = () => (
     <Show when={props.options.onOpenSidebar}>
-      <aurotrone-tooltip prop:content={t("chat.toolCards.openDetailsTooltip")}>
+      <max-tooltip prop:content={t("chat.toolCards.openDetailsTooltip")}>
         <button
           class="chat-tool-card__action-btn"
           type="button"
@@ -384,7 +384,7 @@ export function ExpandedToolCardContent(props: ToolCardContentProps) {
             <Icon name="panelRightOpen" />
           </span>
         </button>
-      </aurotrone-tooltip>
+      </max-tooltip>
     </Show>
   );
   return (

@@ -41,7 +41,7 @@ vi.mock("./stale-chunk-reload.ts", async (importOriginal) => {
   };
 });
 
-const storageKey = "aurotrone:lazy-event";
+const storageKey = "max:lazy-event";
 type PaletteShell = Omit<ReturnType<typeof createShellOwner>, never> & {
   shellChrome: ShellChromeOwner;
 };

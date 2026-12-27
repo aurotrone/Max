@@ -1,12 +1,12 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { validateDecisionReceiptV1 } from "../../packages/gateway-protocol/src/audit-run-validators.js";
 import type { DecisionReceiptV1 } from "../../packages/gateway-protocol/src/schema/audit-run.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
 import { pseudonymizeExecutionIdentityRef } from "./audit-identity.js";
 import { recordExecutionDecisionFactInDatabase } from "./execution-decision-facts.js";
 import type { ExecutionDecisionWork } from "./execution-decision-work.types.js";
@@ -23,7 +23,7 @@ type ExecutionDecisionReceiptFacts = ExecutionDecisionWork["receipt"];
 type ExecutionDecisionWorkSink = (work: ExecutionDecisionWork) => boolean;
 
 const state = resolveGlobalSingleton<{ sink: ExecutionDecisionWorkSink | undefined }>(
-  Symbol.for("aurotrone.executionDecisionWorkSink"),
+  Symbol.for("max.executionDecisionWorkSink"),
   () => ({ sink: undefined }),
 );
 
@@ -181,13 +181,13 @@ export function parseExecutionDecisionWork(value: unknown): ExecutionDecisionWor
 
 export function processExecutionDecisionWorkInDatabase(
   value: unknown,
-  options: AurotroneStateDatabaseOptions & {
-    database: AurotroneStateDatabase;
+  options: MaxStateDatabaseOptions & {
+    database: MaxStateDatabase;
     deferPrune?: boolean;
   },
 ): "inserted" | "existing" {
   const work = parseExecutionDecisionWork(value);
-  const db = openAurotroneStateDatabase(options).db;
+  const db = openMaxStateDatabase(options).db;
   const resourceRef = work.refs?.resource
     ? pseudonymizeExecutionIdentityRef({
         db,

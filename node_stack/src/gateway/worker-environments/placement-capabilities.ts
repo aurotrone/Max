@@ -1,4 +1,4 @@
-import { AUROTRONE_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
+import { MAX_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
 import { getRegisteredAgentHarness } from "../../agents/harness/registry.js";
 import type {
   WorkerPlacementExecutionMode,
@@ -15,10 +15,10 @@ export function resolveWorkerPlacementRuntimeChangeError(
 ): string | undefined {
   const { executionMode } = next;
   if (next.devicePlacement?.sandboxExec && environment?.inference === "worker") {
-    return `${sessionLabel} runs on a cloud device placed with worker-local inference, which Aurotrone runtimes don't support. Keep the current runtime, or stop the cloud device and dispatch again with Gateway inference.`;
+    return `${sessionLabel} runs on a cloud device placed with worker-local inference, which Max runtimes don't support. Keep the current runtime, or stop the cloud device and dispatch again with Gateway inference.`;
   }
   if (deviceFolder && next.devicePlacement?.sandboxExec !== true) {
-    return `${sessionLabel} runs in a device folder, which only Aurotrone runtimes support while placement is ${placement.state}. Keep an Aurotrone model, or create a session in another workspace.`;
+    return `${sessionLabel} runs in a device folder, which only Max runtimes support while placement is ${placement.state}. Keep an Max model, or create a session in another workspace.`;
   }
   if (executionMode === placement.executionMode) {
     return undefined;
@@ -33,7 +33,7 @@ export function resolveWorkerPlacementCapabilities(runtime: string): {
   devicePlacement?: WorkerDevicePlacementRequirement;
 } {
   const runtimeId = runtime.trim();
-  if (runtimeId === AUROTRONE_AGENT_RUNTIME_ID) {
+  if (runtimeId === MAX_AGENT_RUNTIME_ID) {
     return {
       executionMode: "remote-exec",
       devicePlacement: { requiredNodeCommands: [], consumesWorkerSlot: false, sandboxExec: true },

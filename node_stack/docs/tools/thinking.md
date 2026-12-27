@@ -19,7 +19,7 @@ Start a message with `/t <level>`, `/think:<level>`, or `/thinking <level>`. You
 | `xhigh`      | "ultrathink+" (GPT-5.2+ and Codex models, Claude Opus 4.7+). Aliases: `x-high`, `x_high`, `extra-high`, `extra high`, `extra_high`                                                                       |
 | `adaptive`   | Provider-managed adaptive thinking (Claude 4.6 on Anthropic/Bedrock, Claude Opus 4.7+, Google Gemini 2.5)                                                                                                |
 | `max`        | Provider max reasoning (Claude Opus 4.7+; Ollama's highest native `think` effort). Alias: `maximum`                                                                                                      |
-| `ultra`      | Aurotrone planning, execution, verification, and sub-agent orchestration at the highest supported effort. All models on the Aurotrone and Claude Code runtimes; supported native reasoning models on Codex |
+| `ultra`      | Max planning, execution, verification, and sub-agent orchestration at the highest supported effort. All models on the Max and Claude Code runtimes; supported native reasoning models on Codex |
 | `persistent` | Extended reasoning on GPT-6.3 Astra. Alias: `persist`                                                                                                                                                    |
 
 Menus and pickers show only the levels the selected model, route, and runtime support. The Control UI Effort picker shows **Default** only when none are confirmed; typed `/think` levels still work. Ultra is a separate toggle. A typed directive for an unsupported native level is rejected with that model's valid options.
@@ -38,7 +38,7 @@ Switching models keeps your saved preference. Each run uses a supported level in
 | OpenAI GPT                                                                      | `off` sends `reasoning.effort: "none"` on supported Platform/API-key routes. Subscription routes without `none` keep the provider default, so `off` does not guarantee zero reasoning. Supervised native Codex threads keep their own settings.                                                                                                |
 | Codex runtime                                                                   | `ultra` delegates work at a model-specific effort (GPT-6 Astra uses `xhigh`). `/btw` stays at `off`.                                                                                                                                                                                                                                           |
 | Google Gemini                                                                   | Gemini 2.5 supports `adaptive` (`thinkingBudget: -1`). Gemini 3, Gemini 4, Gemini Helium, and Gemma 4 use discrete `thinkingLevel` values and do not expose `adaptive`; saved `adaptive` falls back to `medium`. Rows with `thinkingLevelMap: { xhigh: "xhigh" }` (such as Gemini 4 Hydrogen) send `thinkingLevel: XHIGH`; others send `HIGH`. |
-| MiniMax M2.x (`minimax`, `minimax-portal`)                                      | Aurotrone sends `thinking: { type: "disabled" }` by default, but [M2.x ignores it](https://platform.minimax.io/docs/api-reference/text-anthropic-api#thinking-control), so `off` does not suppress reasoning tokens or `reasoning_content`. M3.x uses the provider's adaptive thinking.                                                         |
+| MiniMax M2.x (`minimax`, `minimax-portal`)                                      | Max sends `thinking: { type: "disabled" }` by default, but [M2.x ignores it](https://platform.minimax.io/docs/api-reference/text-anthropic-api#thinking-control), so `off` does not suppress reasoning tokens or `reasoning_content`. M3.x uses the provider's adaptive thinking.                                                         |
 | Z.AI (`zai/*`)                                                                  | Binary `on`/`off` for most GLM models.                                                                                                                                                                                                                                                                                                         |
 | Z.AI GLM-5.2                                                                    | `off`, `low`, `high`, `max`; default `off`. `low` and `high` send `reasoning_effort: "high"`; `max` sends `reasoning_effort: "max"`.                                                                                                                                                                                                           |
 | Z.AI GLM-5.3                                                                    | `low`, `high`, `max`; default `max`. `off`, `minimal`, and `low` send `reasoning_effort: "low"`; `medium` and `high` send `"high"`; `xhigh`, `adaptive`, and `max` send `"max"`.                                                                                                                                                               |
@@ -46,9 +46,9 @@ Switching models keeps your saved preference. Each run uses a supported level in
 | Moonshot Kimi K3 (`moonshot/kimi-k3`)                                           | Always `max`; sends `reasoning_effort: "max"`.                                                                                                                                                                                                                                                                                                 |
 | Kimi Code K3 (`kimi/k3`, `kimi/k3-256k`)                                        | Full ladder; default `high`. `off` sends `thinking.type: "disabled"`; `minimal`/`low` map to low, `medium`/`high`/`adaptive` to high, `xhigh`/`max` to max. Kimi Code refs also include `kimi/kimi-for-coding` and `kimi/kimi-for-coding-highspeed`.                                                                                           |
 | Kimi K2.7 Code (`moonshot/kimi-k2.7-code`, `moonshot/kimi-k2.7-code-highspeed`) | Always thinks; exposes only `on`.                                                                                                                                                                                                                                                                                                              |
-| Other `moonshot/*`                                                              | `off` sends `thinking: { type: "disabled" }`; any other level sends `thinking: { type: "enabled" }`. With K2 thinking enabled, Aurotrone normalizes `tool_choice` to `auto` unless it is `auto` or `none`.                                                                                                                                      |
+| Other `moonshot/*`                                                              | `off` sends `thinking: { type: "disabled" }`; any other level sends `thinking: { type: "enabled" }`. With K2 thinking enabled, Max normalizes `tool_choice` to `auto` unless it is `auto` or `none`.                                                                                                                                      |
 
-**Persistent.** GPT-6.3 Astra supports `/think persistent` on direct OpenAI Responses, through AuroRouter when its catalog advertises a 24-hour reasoning deadline, and when Codex lists it. Codex owns its budget. On Aurotrone, a [24-hour deadline](https://developers.openai.com/api/docs/guides/persistent-reasoning) spans one turn and its tool calls. This can cost more. Stop and normal timeouts still apply. Choose another level to switch back.
+**Persistent.** GPT-6.3 Astra supports `/think persistent` on direct OpenAI Responses, through AuroRouter when its catalog advertises a 24-hour reasoning deadline, and when Codex lists it. Codex owns its budget. On Max, a [24-hour deadline](https://developers.openai.com/api/docs/guides/persistent-reasoning) spans one turn and its tool calls. This can cost more. Stop and normal timeouts still apply. Choose another level to switch back.
 
 **Ultra.** Ultra selects the highest supported native effort and adds planning and verification guidance. Delegation guidance appears only when `sessions_spawn` is available; Ultra grants no tools. On managed Claude Code turns, Claude's own subagents and workflows are available only when an operator keeps them with `managedNativeTools` (see [CLI backends](/gateway/cli-backends#keeping-claude-code-orchestration-tools-on-managed-turns)). Nonreasoning models stay nonreasoning.
 
@@ -115,14 +115,14 @@ If the model default does not take effect, send `/think default` to clear a save
 
 ## Setting a session default
 
-- Send **only** the directive, for example `/think:medium` or `/t high`. It sticks for the current session (per-sender by default). Aurotrone confirms (`Thinking level set to high.` / `Thinking disabled.`), or rejects an invalid level and changes nothing.
+- Send **only** the directive, for example `/think:medium` or `/t high`. It sticks for the current session (per-sender by default). Max confirms (`Thinking level set to high.` / `Thinking disabled.`), or rejects an invalid level and changes nothing.
 - `/think default` clears the override. Aliases: `inherit`, `clear`, `reset`, `unpin`.
 - `/think off` stores an explicit off override.
 - `/think` with no argument shows the current level.
 
 ## Application by agent
 
-- **Embedded Aurotrone**: the resolved level goes to the in-process agent runtime.
+- **Embedded Max**: the resolved level goes to the in-process agent runtime.
 - **Claude CLI backend**: levels map to Claude Code `--effort` and a matching `MAX_THINKING_TOKENS`, used only by models that allow fixed budgets. `adaptive` removes both and leaves thinking to Claude Code's own settings. See [CLI backends](/gateway/cli-backends).
 
 ## Fast mode (/fast)
@@ -147,7 +147,7 @@ A different provider or model starts at Standard unless you request a speed for 
 
 `auto` starts each model call in fast mode until a cutoff, then sends later calls without it. The cutoff defaults to 60 seconds; change it with `agents.defaults.models["<provider>/<model>"].params.fastAutoOnSeconds`.
 
-`params.fastMode` does not select a runtime. Pin `agentRuntime.id: "aurotrone"` or `agentRuntime.id: "codex"` when a recipe depends on one.
+`params.fastMode` does not select a runtime. Pin `agentRuntime.id: "max"` or `agentRuntime.id: "codex"` when a recipe depends on one.
 
 | Provider                           | Fast mode mapping                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -157,7 +157,7 @@ A different provider or model starts at Standard unless you request a speed for 
 | `minimax/*` (Anthropic-compatible) | On rewrites `MiniMax-M2.7` to `MiniMax-M2.7-highspeed`.                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `google/*` (`google-interactions`) | On sends `service_tier=priority`; off omits it. Explicit `serviceTier` / `service_tier` params (`standard`, `flex`, `priority`) win.                                                                                                                                                                                                                                                                                                                          |
 
-Requesting a tier does not guarantee that your account gets it or that responses are faster. ChatGPT accounts need authenticated catalog support for Ultrafast. `/status` reports the Aurotrone policy (`on`, `off`, or `auto`), not the tier the provider used. See [OpenAI Fast mode](/providers/openai/advanced#advanced-configuration).
+Requesting a tier does not guarantee that your account gets it or that responses are faster. ChatGPT accounts need authenticated catalog support for Ultrafast. `/status` reports the Max policy (`on`, `off`, or `auto`), not the tier the provider used. See [OpenAI Fast mode](/providers/openai/advanced#advanced-configuration).
 
 The Control UI disables Fast choices that have no effect on the selected request. Saved preferences stay visible and clearable.
 
@@ -197,7 +197,7 @@ Levels: `on|off|stream`. Alias: `/reason`. `/reasoning` with no argument shows t
 | `stream` | Reasoning streams while the reply generates, where the channel supports it; the final answer omits it | Shown during generation, hidden when the run ends |
 | `off`    | Hidden                                                                                                | Hidden                                            |
 
-Malformed `<think>` tags from local models stay hidden, unless the whole reply is wrapped in one unclosed tag and would otherwise be empty; then Aurotrone delivers the text without the tag. If a reply hits its output token limit before any visible answer, Aurotrone reports that instead of showing unfinished reasoning.
+Malformed `<think>` tags from local models stay hidden, unless the whole reply is wrapped in one unclosed tag and would otherwise be empty; then Max delivers the text without the tag. If a reply hits its output token limit before any visible answer, Max reports that instead of showing unfinished reasoning.
 
 ## Related
 
@@ -222,7 +222,7 @@ Malformed `<think>` tags from local models stay hidden, unless the whole reply i
 
 For plugin authors:
 
-- Provider plugins expose `resolveThinkingProfile(ctx)` to define a model's supported levels and default. Plugins that proxy Claude models should reuse `resolveClaudeThinkingProfile(modelId)` from `aurotrone/plugin-sdk/provider-model-shared`.
+- Provider plugins expose `resolveThinkingProfile(ctx)` to define a model's supported levels and default. Plugins that proxy Claude models should reuse `resolveClaudeThinkingProfile(modelId)` from `max/plugin-sdk/provider-model-shared`.
 - Each level has a stored `id` (`off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `adaptive`, `max`, or `ultra`) and an optional display `label`. Binary providers use `{ id: "low", label: "on" }`.
 - Profile hooks receive merged catalog facts when available: `reasoning`, `thinkingLevelMap`, `compat.thinkingFormat`, `compat.supportsReasoningEffort`, and `compat.supportedReasoningEfforts`. Expose custom levels only when the request contract supports them. A `null` entry in `thinkingLevelMap` removes that level.
 - Tool plugins validate an explicit override with `api.runtime.agent.resolveThinkingPolicy({ provider, model, agentRuntime })` plus `api.runtime.agent.normalizeThinkingLevel(...)`. Pass `agentRuntime` when the tool owns the execution path, and `catalog` so custom `compat.supportedReasoningEfforts` count.

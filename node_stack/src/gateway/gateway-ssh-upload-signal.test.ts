@@ -2,14 +2,14 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import { createServer, type ServerResponse } from "node:http";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../test/helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { shellEscape } from "../agents/sandbox/remote-shell-command.js";
@@ -67,7 +67,7 @@ it.runIf(process.platform !== "win32")(
         `export PATH=${shellEscape(endpointBin)}:"$PATH"`,
         "for command do :; done",
         'case "$command" in',
-        "  *aurotrone-sandbox-upload*)",
+        "  *max-sandbox-upload*)",
         `    if [ -f ${shellEscape(armed)} ]; then`,
         `      cat > ${shellEscape(archive)}`,
         "      ulimit -c 0",
@@ -100,7 +100,7 @@ it.runIf(process.platform !== "win32")(
         writeReadCall(response, expectDefined(requestedPaths.shift(), "queued read"), requestIndex);
       }
     });
-    let instance: AurotroneTestInstance | undefined;
+    let instance: MaxTestInstance | undefined;
     let client: GatewayChatClient | undefined;
     await runQaGatewayFixture(
       async () => {
@@ -115,7 +115,7 @@ it.runIf(process.platform !== "win32")(
           `http://127.0.0.1:${address.port}/v1`,
           "upload-fixture",
         );
-        instance = await createAurotroneTestInstance({
+        instance = await createMaxTestInstance({
           name: "gateway-ssh-upload",
           config: {
             plugins: { slots: { memory: "none" } },
@@ -125,7 +125,7 @@ it.runIf(process.platform !== "win32")(
                 model: { primary: provider.modelRef },
                 models: {
                   [provider.modelRef]: {
-                    agentRuntime: { id: "aurotrone" },
+                    agentRuntime: { id: "max" },
                     params: { transport: "sse", openaiWsWarmup: false },
                   },
                 },
@@ -153,8 +153,8 @@ it.runIf(process.platform !== "win32")(
             },
           },
           env: {
-            AUROTRONE_SKIP_PROVIDERS: undefined,
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_SKIP_PROVIDERS: undefined,
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
           },
         });
         await instance.startGateway();

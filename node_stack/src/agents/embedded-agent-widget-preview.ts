@@ -1,6 +1,6 @@
-import { parseStreamingJson } from "@aurotrone/ai/internal/runtime";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { parseStreamingJson } from "@max/ai/internal/runtime";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { emitAgentEvent } from "../infra/agent-events.js";
 import {
   WIDGET_INPUT_PREVIEW_MAX_CHARS,
@@ -67,7 +67,7 @@ export function createWidgetInputPreviewCapture() {
         try {
           const { id, input } = readToolSearchCallArgs(args, catalog);
           const entry = findToolSearchCatalogEntry(catalog, id);
-          return entry.source === "aurotrone" &&
+          return entry.source === "max" &&
             entry.name === "show_widget" &&
             entry.sourceName === "core"
             ? asOptionalRecord(input)

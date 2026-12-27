@@ -1,9 +1,9 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { resolveStateDir } from "../config/paths.js";
 import {
   parsePublicConfigDiagnosticLines,
@@ -15,7 +15,7 @@ import {
 } from "../logging/diagnostic-support-redaction.js";
 import { StateLeaseLossSchema, type StateLeaseLoss } from "../shared/state-lease-loss.js";
 import { UPDATE_FOREIGN_DESTINATION_REASON } from "../shared/update-outcome.js";
-import { AurotroneStateLeaseError } from "../state/aurotrone-state-lease-error.js";
+import { MaxStateLeaseError } from "../state/max-state-lease-error.js";
 import { formatDiskSpaceBytes } from "./disk-space.js";
 import {
   collectErrorGraphCandidates,
@@ -25,7 +25,7 @@ import {
   readErrorName,
 } from "./errors.js";
 import { npmFailurePackageName } from "./npm-error.js";
-import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "./max-root.js";
 import { findUpdateCaptureSpaceError } from "./update-capture-space.js";
 import { formatUpdateFailureFact, type UpdateFailureFact } from "./update-failure-facts-format.js";
 import { isPublicUpdateFailureCode } from "./update-failure-public-codes.js";
@@ -78,7 +78,7 @@ function normalizeDestinationFailure(
       typeof value !== "string" ||
       containsAsciiControlCharacter(value) ||
       /[`\u2028\u2029]/u.test(value) ||
-      !/^(?:[/\\]|[A-Za-z]:[/\\]|~[/\\]|\$AUROTRONE_STATE_DIR(?:[/\\]|$))/u.test(value)
+      !/^(?:[/\\]|[A-Za-z]:[/\\]|~[/\\]|\$MAX_STATE_DIR(?:[/\\]|$))/u.test(value)
     ) {
       return "[redacted-path]";
     }
@@ -132,7 +132,7 @@ export function createUpdateErrorFact(
     ...(readErrorMetadata(() => readErrorCauses(current)) ?? []),
     readErrorMetadata(() => current.cause),
   ]).map((current) => {
-    if (current instanceof AurotroneStateLeaseError) {
+    if (current instanceof MaxStateLeaseError) {
       leaseLoss ??= current.loss;
     }
     const rawName = readErrorMetadata(() =>
@@ -165,7 +165,7 @@ export function createUpdateErrorFact(
   const primary = errors[0];
   const stack = readErrorMetadata(() => (error instanceof Error ? error.stack : undefined));
   const root = readErrorMetadata(() =>
-    resolveAurotronePackageRootSync({ moduleUrl: import.meta.url }),
+    resolveMaxPackageRootSync({ moduleUrl: import.meta.url }),
   );
   const prefixes = root
     ? [`${root.replaceAll("\\", "/")}/`, pathToFileURL(`${root}${path.sep}`).href]

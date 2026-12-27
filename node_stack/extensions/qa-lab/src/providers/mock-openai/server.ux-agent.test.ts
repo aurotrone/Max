@@ -23,7 +23,7 @@ const tools = [
   },
   {
     type: "namespace",
-    name: "aurotrone",
+    name: "max",
     tools: ["dispatch_action", "tool_search", "tool_describe"].map((name) => ({
       type: "function",
       name,

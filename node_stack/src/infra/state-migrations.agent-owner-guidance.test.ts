@@ -12,14 +12,14 @@ import {
 } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
-import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "../state/aurotrone-agent-db-lease.js";
+import { invalidateMaxAgentDatabaseIntegrityBeforeMutation } from "../state/max-agent-db-lease.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { assertMaxDatabasesReady } from "../state/max-database-preflight.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { discoverDatabases } from "../state/state-upgrade-databases.js";
 import { upgradeStateOnGatewayStart } from "../state/state-upgrade-startup.js";
 import { migrateLegacyMediaPersistence } from "./state-migrations.media-persistence.js";
@@ -31,8 +31,8 @@ import { migrationStepInput } from "./state-migrations.step.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
@@ -40,20 +40,20 @@ it.each([
   { agentId: "worker", profile: undefined },
   { agentId: "a".repeat(64), profile: "p".repeat(64) },
 ])("reports corrupt $agentId recovery in Gateway and Doctor", async ({ agentId, profile }) => {
-  vi.stubEnv("AUROTRONE_PROFILE", profile);
-  vi.stubEnv("AUROTRONE_CONTAINER_HINT", undefined);
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-database-recovery-") };
-  const pathname = openAurotroneAgentDatabase({ agentId, env }).path;
-  await closeAurotroneAgentDatabaseByPathAsync(pathname, agentId);
-  closeAurotroneStateDatabaseForTest();
+  vi.stubEnv("MAX_PROFILE", profile);
+  vi.stubEnv("MAX_CONTAINER_HINT", undefined);
+  const env = { MAX_STATE_DIR: tempDirs.make("agent-database-recovery-") };
+  const pathname = openMaxAgentDatabase({ agentId, env }).path;
+  await closeMaxAgentDatabaseByPathAsync(pathname, agentId);
+  closeMaxStateDatabaseForTest();
   const damaged = fs.readFileSync(pathname);
   damaged.write("XXXXXXXXX", 0);
-  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
+  invalidateMaxAgentDatabaseIntegrityBeforeMutation(pathname);
   fs.writeFileSync(pathname, damaged);
-  const command = `aurotrone${profile ? ` --profile ${profile}` : ""} doctor --session-sqlite recover --session-sqlite-agent ${agentId}`;
+  const command = `max${profile ? ` --profile ${profile}` : ""} doctor --session-sqlite recover --session-sqlite-agent ${agentId}`;
   const config = { agents: { entries: { [agentId]: {} }, defaults: { systemAgent: { agentId } } } };
   await withAgentDatabaseStartupAdmission(
-    () => assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config }),
+    () => assertMaxDatabasesReady({ env, operation: "gateway-startup", config }),
     { deferInspections: false },
   );
   expect
@@ -69,37 +69,37 @@ it.each([
 });
 
 it("classifies a corrupt agent database once at the opener", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-database-owner-") };
-  const pathname = openAurotroneAgentDatabase({ agentId: "beta", env }).path;
-  await closeAurotroneAgentDatabaseByPathAsync(pathname, "beta");
-  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
+  const env = { MAX_STATE_DIR: tempDirs.make("agent-database-owner-") };
+  const pathname = openMaxAgentDatabase({ agentId: "beta", env }).path;
+  await closeMaxAgentDatabaseByPathAsync(pathname, "beta");
+  invalidateMaxAgentDatabaseIntegrityBeforeMutation(pathname);
   fs.writeFileSync(pathname, Buffer.alloc(4096, "X"));
   let refused: unknown;
   try {
-    openAurotroneAgentDatabase({ agentId: "beta", env });
+    openMaxAgentDatabase({ agentId: "beta", env });
   } catch (error) {
     refused = error;
   }
   expect(refused).toBeInstanceOf(AgentDatabaseAdmissionError);
-  expect(() => openAurotroneAgentDatabase({ agentId: "beta", env })).toThrow(refused as Error);
+  expect(() => openMaxAgentDatabase({ agentId: "beta", env })).toThrow(refused as Error);
   expect(listAgentDatabaseAdmissionRefusals({ env })).toEqual([
     (refused as AgentDatabaseAdmissionError).refusal,
   ]);
 });
 
 it.each(["main", "beta"])("starts with corrupt %s but fails the update canary", async (agentId) => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-database-canary-") };
-  const healthy = openAurotroneAgentDatabase({ agentId: agentId === "main" ? "beta" : "main", env });
-  const pathname = openAurotroneAgentDatabase({ agentId, env }).path;
-  await closeAurotroneAgentDatabaseByPathAsync(healthy.path);
-  await closeAurotroneAgentDatabaseByPathAsync(pathname, agentId);
-  closeAurotroneStateDatabaseForTest();
-  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
+  const env = { MAX_STATE_DIR: tempDirs.make("agent-database-canary-") };
+  const healthy = openMaxAgentDatabase({ agentId: agentId === "main" ? "beta" : "main", env });
+  const pathname = openMaxAgentDatabase({ agentId, env }).path;
+  await closeMaxAgentDatabaseByPathAsync(healthy.path);
+  await closeMaxAgentDatabaseByPathAsync(pathname, agentId);
+  closeMaxStateDatabaseForTest();
+  invalidateMaxAgentDatabaseIntegrityBeforeMutation(pathname);
   fs.writeFileSync(pathname, Buffer.alloc(4096, "X"));
   const config = { agents: { entries: { main: {}, beta: {} } } };
   const ready = (updateCanary: boolean) =>
     withAgentDatabaseStartupAdmission(
-      () => assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config }),
+      () => assertMaxDatabasesReady({ env, operation: "gateway-startup", config }),
       { deferInspections: false, updateCanary },
     );
   await ready(false);
@@ -108,21 +108,21 @@ it.each(["main", "beta"])("starts with corrupt %s but fails the update canary", 
 
 it("fails the update canary on a malformed agent store by naming the agent, not the shared store", async () => {
   const stateDir = tempDirs.make("agent-database-canary-malformed-");
-  const configPath = `${stateDir}/aurotrone.json`;
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  const configPath = `${stateDir}/max.json`;
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
   const env = { ...process.env };
   const config = {
     gateway: { mode: "local" as const },
     agents: { entries: { main: {}, beta: {} } },
   };
   fs.writeFileSync(configPath, JSON.stringify(config));
-  const healthy = openAurotroneAgentDatabase({ agentId: "main", env });
-  const pathname = openAurotroneAgentDatabase({ agentId: "beta", env }).path;
-  await closeAurotroneAgentDatabaseByPathAsync(healthy.path);
-  await closeAurotroneAgentDatabaseByPathAsync(pathname, "beta");
-  closeAurotroneStateDatabaseForTest();
-  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
+  const healthy = openMaxAgentDatabase({ agentId: "main", env });
+  const pathname = openMaxAgentDatabase({ agentId: "beta", env }).path;
+  await closeMaxAgentDatabaseByPathAsync(healthy.path);
+  await closeMaxAgentDatabaseByPathAsync(pathname, "beta");
+  closeMaxStateDatabaseForTest();
+  invalidateMaxAgentDatabaseIntegrityBeforeMutation(pathname);
   const checkpoint = new DatabaseSync(pathname);
   checkpoint.exec("PRAGMA wal_checkpoint(TRUNCATE)");
   checkpoint.close();
@@ -142,7 +142,7 @@ it("fails the update canary on a malformed agent store by naming the agent, not 
       withLiveStateReads(async () => {
         try {
           await upgradeStateOnGatewayStart(env, () => true);
-          await assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config });
+          await assertMaxDatabasesReady({ env, operation: "gateway-startup", config });
         } catch (error) {
           rethrowStartupConfigFailure(error);
         }
@@ -156,46 +156,46 @@ it("fails the update canary on a malformed agent store by naming the agent, not 
   expect(failure).toBeInstanceOf(Error);
   const message = (failure as Error).message;
   expect(message).toContain("--session-sqlite-agent beta");
-  expect(message).not.toContain(`${stateDir}/state/aurotrone.sqlite`);
+  expect(message).not.toContain(`${stateDir}/state/max.sqlite`);
   expect(message).not.toContain("backup restore");
 });
 
 it("fails the update canary on a corrupt leftover agent store", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-database-canary-leftover-") };
-  const healthy = openAurotroneAgentDatabase({ agentId: "main", env });
-  const pathname = openAurotroneAgentDatabase({ agentId: "ghost", env }).path;
-  await closeAurotroneAgentDatabaseByPathAsync(healthy.path);
-  await closeAurotroneAgentDatabaseByPathAsync(pathname, "ghost");
-  closeAurotroneStateDatabaseForTest();
-  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
+  const env = { MAX_STATE_DIR: tempDirs.make("agent-database-canary-leftover-") };
+  const healthy = openMaxAgentDatabase({ agentId: "main", env });
+  const pathname = openMaxAgentDatabase({ agentId: "ghost", env }).path;
+  await closeMaxAgentDatabaseByPathAsync(healthy.path);
+  await closeMaxAgentDatabaseByPathAsync(pathname, "ghost");
+  closeMaxStateDatabaseForTest();
+  invalidateMaxAgentDatabaseIntegrityBeforeMutation(pathname);
   fs.writeFileSync(pathname, Buffer.alloc(4096, "X"));
   const config = { agents: { entries: { main: {} } } };
   const ready = (updateCanary: boolean) =>
     withAgentDatabaseStartupAdmission(
-      () => assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config }),
+      () => assertMaxDatabasesReady({ env, operation: "gateway-startup", config }),
       { deferInspections: false, updateCanary },
     );
-  await discoverDatabases(env.AUROTRONE_STATE_DIR, config, env, { skipCorruptAgentStores: true });
+  await discoverDatabases(env.MAX_STATE_DIR, config, env, { skipCorruptAgentStores: true });
   await expect(ready(true)).rejects.toThrow("--session-sqlite-agent ghost");
   await ready(false);
 });
 
 it("fails the update canary on every distinct refusal for one agent", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-database-canary-mixed-") };
-  const pathname = openAurotroneAgentDatabase({ agentId: "main", env }).path;
-  await closeAurotroneAgentDatabaseByPathAsync(pathname, "main");
-  closeAurotroneStateDatabaseForTest();
-  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
+  const env = { MAX_STATE_DIR: tempDirs.make("agent-database-canary-mixed-") };
+  const pathname = openMaxAgentDatabase({ agentId: "main", env }).path;
+  await closeMaxAgentDatabaseByPathAsync(pathname, "main");
+  closeMaxStateDatabaseForTest();
+  invalidateMaxAgentDatabaseIntegrityBeforeMutation(pathname);
   const writer = new DatabaseSync(pathname);
   writer.prepare("UPDATE schema_meta SET agent_id = ? WHERE meta_key = 'primary'").run("foreign");
   writer.close();
   const malformed = Object.assign(new Error("database disk image is malformed"), { errcode: 11 });
-  classifyAgentDatabaseFailure("main", `${env.AUROTRONE_STATE_DIR}/old/main.sqlite`, malformed, {
+  classifyAgentDatabaseFailure("main", `${env.MAX_STATE_DIR}/old/main.sqlite`, malformed, {
     env,
   });
   const config = { agents: { entries: { main: {} } } };
   const canary = withAgentDatabaseStartupAdmission(
-    () => assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config }),
+    () => assertMaxDatabasesReady({ env, operation: "gateway-startup", config }),
     { deferInspections: false, updateCanary: true },
   );
   await expect(canary).rejects.toThrow(
@@ -205,17 +205,17 @@ it("fails the update canary on every distinct refusal for one agent", async () =
 
 it.each([
   { agentId: "ghost", failsReadiness: false },
-  { agentId: "aurotrone", failsReadiness: true },
+  { agentId: "max", failsReadiness: true },
   { agentId: "crestodian", failsReadiness: true },
 ])(
   "keeps corrupt $agentId visible to discovery; readiness fails: $failsReadiness",
   async ({ agentId, failsReadiness }) => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-database-leftover-") };
-    const pathname = openAurotroneAgentDatabase({ agentId, env }).path;
-    await closeAurotroneAgentDatabaseByPathAsync(pathname, agentId);
-    invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
+    const env = { MAX_STATE_DIR: tempDirs.make("agent-database-leftover-") };
+    const pathname = openMaxAgentDatabase({ agentId, env }).path;
+    await closeMaxAgentDatabaseByPathAsync(pathname, agentId);
+    invalidateMaxAgentDatabaseIntegrityBeforeMutation(pathname);
     fs.writeFileSync(pathname, Buffer.alloc(4096, "X"));
-    expect(() => openAurotroneAgentDatabase({ agentId, env })).toThrow(AgentDatabaseAdmissionError);
+    expect(() => openMaxAgentDatabase({ agentId, env })).toThrow(AgentDatabaseAdmissionError);
     const refusals = listAgentDatabaseAdmissionRefusals({ env });
     expect(refusals.map((refusal) => refusal.agentId)).toEqual([agentId]);
     const config = { agents: { entries: { main: {} } } };
@@ -246,13 +246,13 @@ it.each([
 });
 
 it("keeps a managed restart strict for a corrupt agent that cannot be isolated", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-database-restart-") };
-  const pathname = openAurotroneAgentDatabase({ agentId: "main", env }).path;
-  await closeAurotroneAgentDatabaseByPathAsync(pathname, "main");
-  closeAurotroneStateDatabaseForTest();
-  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
+  const env = { MAX_STATE_DIR: tempDirs.make("agent-database-restart-") };
+  const pathname = openMaxAgentDatabase({ agentId: "main", env }).path;
+  await closeMaxAgentDatabaseByPathAsync(pathname, "main");
+  closeMaxStateDatabaseForTest();
+  invalidateMaxAgentDatabaseIntegrityBeforeMutation(pathname);
   fs.writeFileSync(pathname, Buffer.alloc(4096, "X"));
   await expect(
-    assertAurotroneDatabasesReady({ env, operation: "gateway-restart", config: {} }),
+    assertMaxDatabasesReady({ env, operation: "gateway-restart", config: {} }),
   ).rejects.toThrow();
 });

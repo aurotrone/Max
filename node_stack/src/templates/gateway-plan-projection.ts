@@ -1,6 +1,6 @@
 import path from "node:path";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { stableStringify } from "@max/normalization-core";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import type {
   TemplateActionEffect,
   TemplateConfiguredAccess,
@@ -9,7 +9,7 @@ import type {
   TemplateScheduledJobs,
 } from "../../packages/gateway-protocol/src/schema/templates.js";
 import type { AgentConfig } from "../config/types.agents.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeAuroHubSha256Integrity } from "../infra/aurohub-integrity.js";
 import { mapNestedStrings } from "../shared/map-nested-strings.js";
 import { digestTemplateValue } from "./digest.js";
@@ -197,7 +197,7 @@ function sealTemplateLifecyclePlan(
   canonicalPlanIntegrity: string,
 ): TemplateLifecyclePlanResult {
   const planIntegrity = `sha256:${sha256Hex(stableStringify({ canonicalPlanIntegrity, plan }))}`;
-  return { schemaVersion: "aurotrone.templatesGatewayPlan.v1", planIntegrity, ...plan };
+  return { schemaVersion: "max.templatesGatewayPlan.v1", planIntegrity, ...plan };
 }
 
 function canonicalizeTemplateSourcePlan(value: unknown, sourceRoot: string): unknown {
@@ -245,7 +245,7 @@ function projectPlanBlockerMessage(diagnostic: TemplateAddPlan["blockers"][numbe
     return templateMcpServerCollisionMessage(diagnostic.mcpServerName);
   }
   if (diagnostic.code !== "plugin_disabled") {
-    return "Resolve this Aurotrone state conflict before continuing.";
+    return "Resolve this Max state conflict before continuing.";
   }
   return diagnostic.allowlistPluginId
     ? templatePluginAllowlistReviewMessage(diagnostic.allowlistPluginId)
@@ -256,7 +256,7 @@ export function projectTemplateAddPlan(
   plan: TemplateAddPlan,
   sourceRoot: string,
   pluginReviews: TemplatePluginReview[],
-  config: AurotroneConfig,
+  config: MaxConfig,
   source?: Extract<TemplateReadResult, { ok: true }>,
 ): TemplateLifecyclePlanResult {
   const effectBlockers: Array<{ code: string; path: string; message: string }> = [];
@@ -276,7 +276,7 @@ export function projectTemplateAddPlan(
         action: action.action,
         blocked: action.blocked,
       },
-      action.blocked ? { reason: "Current Aurotrone state blocks this action." } : {},
+      action.blocked ? { reason: "Current Max state blocks this action." } : {},
       !action.blocked &&
         action.kind === "cronJob" &&
         action.id.startsWith("$portable-heartbeat") &&

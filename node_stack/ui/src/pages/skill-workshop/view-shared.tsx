@@ -3,7 +3,7 @@ import type {
   SkillsWorkshopReadResult,
   SkillWorkshopChange,
   SkillWorkshopSkillSummary,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import { Show } from "solid-js";
 import type { ApplicationContext } from "../../app/context.ts";
 import { Icon, type IconName } from "../../components/solid/icon.tsx";

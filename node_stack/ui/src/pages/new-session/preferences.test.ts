@@ -27,7 +27,7 @@ const placement: NewSessionPreference = {
   workspace: "/workspace",
   folder: "/workspace/project",
   where: { kind: "cloud", id: "build-fleet" },
-  projectId: "aurotrone",
+  projectId: "max",
   worktree: true,
   freshWorkspace: false,
   baseRef: "main",

@@ -1,6 +1,6 @@
 # Third-party notices
 
-Aurotrone FaceTime is MIT licensed. Native helper source and its adapted
+Max FaceTime is MIT licensed. Native helper source and its adapted
 third-party notices live in `the upstream base project`, which owns the signed
 and notarized binary release.
 
@@ -13,6 +13,6 @@ and requires SHA-256
 `e9de179da54ed55ff27876990f3a2dcfefa66e6bd6cfcba448a8564eabdf3e89`.
 
 BlackHole is GPL-3.0 licensed. Its name, logo, and branding are reserved for
-official binaries. Aurotrone renames the locally built driver and does not
+official binaries. Max renames the locally built driver and does not
 distribute BlackHole source, generated driver bundles, or BlackHole-branded
 binaries in the plugin or native helper archive.

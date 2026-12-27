@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const baselineVersion = "2026.9.4";
 const baselineCommit = "3a9d69db306cd7f081e06254cb89c4bcc14a7107";
-const baselineUrl = "https://registry.npmjs.org/aurotrone/-/aurotrone-2026.9.4.tgz";
+const baselineUrl = "https://registry.npmjs.org/max/-/max-2026.9.4.tgz";
 const baselineIntegrity =
   "sha512-lTQpEEe1Xm3u2PCHaPEr+vP8paGk1vLdHuzdItsNToaLI6hAqRVvgJYg+GxukJhETJp4tPy/S1Gftl4KuB8n7A==";
 
@@ -68,11 +68,11 @@ export function readWorkerCellPackageIdentity(packageRoot) {
       files[relative] = { sha256: hashFile(file, "sha256")[0].digest("hex"), size: stat.size };
     }
   };
-  for (const relative of ["package.json", "aurotrone.mjs", "dist"]) {
+  for (const relative of ["package.json", "max.mjs", "dist"]) {
     visit(relative);
   }
   const manifest = readJson(path.join(packageRoot, "package.json"));
-  assert.equal(manifest.name, "aurotrone");
+  assert.equal(manifest.name, "max");
   const buildInfo = readJson(path.join(packageRoot, "dist/build-info.json"));
   assert.equal(buildInfo.version, manifest.version);
   assert.match(buildInfo.commit, /^[a-f0-9]{40}$/u);
@@ -169,7 +169,7 @@ function inspectTarball(tarball, runtimeRoot) {
         "-C",
         scratch,
         "package/package.json",
-        "package/aurotrone.mjs",
+        "package/max.mjs",
         "package/dist",
       ],
       { stdio: ["ignore", "pipe", "pipe"] },
@@ -182,18 +182,18 @@ function inspectTarball(tarball, runtimeRoot) {
 
 async function main() {
   const [mode, packageRoot, candidateTarball, baselineIdentityPath] = process.argv.slice(2);
-  const artifacts = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
-  const runtimeRoot = process.env.AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT;
+  const artifacts = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+  const runtimeRoot = process.env.MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT;
   assert(artifacts && runtimeRoot && packageRoot, "Missing isolated worker-cell paths");
   if (mode === "baseline") {
     const installedVersion = readJson(path.join(packageRoot, "package.json")).version;
     const currentCronBaseline =
-      process.env.AUROTRONE_UPGRADE_SURVIVOR_SCENARIO === "cron-owner-doctor" &&
+      process.env.MAX_UPGRADE_SURVIVOR_SCENARIO === "cron-owner-doctor" &&
       installedVersion === "2026.9.7";
     const published = currentCronBaseline
       ? {
           version: "2026.9.7",
-          url: "https://registry.npmjs.org/aurotrone/-/aurotrone-2026.9.7.tgz",
+          url: "https://registry.npmjs.org/max/-/max-2026.9.7.tgz",
           integrity:
             "sha512-/8N2LnfTFQPvnZizi8qKSFfnLQaPvSG3Cb4xo1YV7b4JhYiUc43ZNRpXJ01bWghLK0Ezk3HVeo/DGHcIRQwRWA==",
         }
@@ -217,7 +217,7 @@ async function main() {
     });
     writeJson(path.join(artifacts, "baseline-package-identity.json"), {
       url: published.url,
-      cli: fs.realpathSync(path.join(packageRoot, "aurotrone.mjs")),
+      cli: fs.realpathSync(path.join(packageRoot, "max.mjs")),
       ...expected,
     });
   } else if (mode === "candidate") {
@@ -225,7 +225,7 @@ async function main() {
     const expected = inspectTarball(candidateTarball, runtimeRoot);
     assert.equal(
       expected.buildInfo.commit,
-      process.env.AUROTRONE_DOCKER_E2E_SELECTED_SHA,
+      process.env.MAX_DOCKER_E2E_SELECTED_SHA,
       "Candidate build commit must equal the selected source SHA",
     );
     if (baselineIdentityPath) {
@@ -271,7 +271,7 @@ async function main() {
       files: expectedFiles,
     });
     writeJson(path.join(artifacts, "installed-package-identity.json"), {
-      cli: fs.realpathSync(path.join(packageRoot, "aurotrone.mjs")),
+      cli: fs.realpathSync(path.join(packageRoot, "max.mjs")),
       ...actual,
     });
   } else {

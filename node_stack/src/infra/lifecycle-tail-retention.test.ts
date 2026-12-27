@@ -15,7 +15,7 @@ it.for([
 ] as const)(
   "releases completed caller context from %s",
   async ([resource, collected], { signal }) => {
-    const root = fixture.createTempDir("aurotrone-lifecycle-tail-retention-");
+    const root = fixture.createTempDir("max-lifecycle-tail-retention-");
     const executable =
       resource === "worker-pool" || resource === "cleanup-deadline" ? process.execPath : undefined;
     const result = await fixture.track(
@@ -28,7 +28,7 @@ it.for([
           root,
           resource,
         ],
-        { ...process.env, HOME: root, AUROTRONE_STATE_DIR: root, NODE_OPTIONS: "" },
+        { ...process.env, HOME: root, MAX_STATE_DIR: root, NODE_OPTIONS: "" },
         undefined,
         {
           signal,

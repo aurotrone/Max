@@ -1,5 +1,5 @@
 import { afterEach, assert, expect, it } from "vitest";
-import { formatIrohEndpointKey } from "../../packages/aurotrone-id-protocol/src/index.js";
+import { formatIrohEndpointKey } from "../../packages/max-id-protocol/src/index.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -8,10 +8,10 @@ import type {
   GatewayIngressPrincipal,
   GatewayIngressPrincipalRecovery,
 } from "../plugins/gateway-ingress.types.js";
-import { createAurotroneIdAuthority } from "./aurotrone-id/authority.js";
-import { MEMBER_ROLE_PRESETS } from "./aurotrone-id/member-role-presets.test-support.js";
-import { linkedAuro } from "./aurotrone-id/aurotrone-id.test-support.js";
-import { setAurotroneIdTunnelPrincipalLookup } from "./aurotrone-id/tunnel-principal.js";
+import { createMaxIdAuthority } from "./max-id/authority.js";
+import { MEMBER_ROLE_PRESETS } from "./max-id/member-role-presets.test-support.js";
+import { linkedAuro } from "./max-id/max-id.test-support.js";
+import { setMaxIdTunnelPrincipalLookup } from "./max-id/tunnel-principal.js";
 import { captureGatewayIngressPersonPrincipal } from "./remote-ingress-principal-admission.js";
 import {
   registerIngressPrincipalRecovery,
@@ -21,7 +21,7 @@ import { createContext } from "./server-plugin-in-process-dispatch.test-support.
 import { gatewayConnect, gatewayProfile } from "./server/client-fixtures.test-support.js";
 
 afterEach(() => {
-  setAurotroneIdTunnelPrincipalLookup(undefined);
+  setMaxIdTunnelPrincipalLookup(undefined);
   clearRuntimeConfigSnapshot();
 });
 
@@ -44,13 +44,13 @@ it("keeps the original app admission through recovery without revoking independe
       invite_id: null,
     });
   expect(await auro.authority.submit(await add(), "tunnel")).toMatchObject({ ok: true });
-  setAurotroneIdTunnelPrincipalLookup((key) => auro.authority.currentPeer(key));
+  setMaxIdTunnelPrincipalLookup((key) => auro.authority.currentPeer(key));
   const principal = await auro.authority.resolvePeer(peerKey);
   assert(principal, "Missing signed member admission");
   const captured = captureGatewayIngressPersonPrincipal({
     connect: gatewayConnect(["operator.read"]),
     authenticatedUserProfile: gatewayProfile(profileId),
-    internal: { authenticatedOperator: true, aurotroneIdPrincipal: principal },
+    internal: { authenticatedOperator: true, maxIdPrincipal: principal },
   });
   const grants = new Map<string, string>([
     ["delegated", JSON.stringify(captured)],
@@ -86,8 +86,8 @@ it("keeps the original app admission through recovery without revoking independe
       ["operator.read"],
     );
   const reloadAuthority = async () => {
-    const reloaded = createAurotroneIdAuthority(auro.store);
-    setAurotroneIdTunnelPrincipalLookup(
+    const reloaded = createMaxIdAuthority(auro.store);
+    setMaxIdTunnelPrincipalLookup(
       (key) => reloaded.currentPeer(key),
       async () => {
         await reloaded.load();
@@ -121,7 +121,7 @@ it("keeps the original app admission through recovery without revoking independe
         "tunnel",
       ),
     ).toMatchObject({ ok: true });
-    setAurotroneIdTunnelPrincipalLookup((key) => auro.authority.currentPeer(key));
+    setMaxIdTunnelPrincipalLookup((key) => auro.authority.currentPeer(key));
     expect(original.signal.aborted).toBe(true);
     expect(original.assertCurrent).toThrow();
     await expect(restore()).rejects.toMatchObject({
@@ -133,7 +133,7 @@ it("keeps the original app admission through recovery without revoking independe
     await expect(restore()).rejects.toMatchObject({
       name: "OperatorRefusalError",
     });
-    setAurotroneIdTunnelPrincipalLookup(undefined);
+    setMaxIdTunnelPrincipalLookup(undefined);
     await expect(restore()).rejects.toMatchObject({
       name: "OperatorRefusalError",
     });

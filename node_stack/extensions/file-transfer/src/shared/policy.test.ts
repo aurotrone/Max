@@ -5,11 +5,11 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 const getRuntimeConfigMock = vi.fn();
 const mutateConfigFileMock = vi.fn();
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: () => getRuntimeConfigMock(),
 }));
-vi.mock("aurotrone/plugin-sdk/config-mutation", () => ({
+vi.mock("max/plugin-sdk/config-mutation", () => ({
   mutateConfigFile: (input: unknown) => mutateConfigFileMock(input),
 }));
 
@@ -28,8 +28,8 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 afterAll(() => {
-  vi.doUnmock("aurotrone/plugin-sdk/runtime-config-snapshot");
-  vi.doUnmock("aurotrone/plugin-sdk/config-mutation");
+  vi.doUnmock("max/plugin-sdk/runtime-config-snapshot");
+  vi.doUnmock("max/plugin-sdk/config-mutation");
   vi.resetModules();
 });
 
@@ -117,7 +117,7 @@ describe("evaluateFilePolicy — default deny", () => {
     const result = read("/tmp/report-secret.txt", sharedIdentity);
 
     expect(result).toMatchObject({ ok: false, code: "POLICY_MIGRATION_REQUIRED", askable: false });
-    expect(result.ok ? "" : result.reason).toContain("aurotrone file-transfer approvals migrate");
+    expect(result.ok ? "" : result.reason).toContain("max file-transfer approvals migrate");
   });
 });
 

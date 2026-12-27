@@ -20,7 +20,7 @@ import type {
   MemorySessionTarget,
 } from "../config/sessions/session-memory-targets.types.js";
 import { resolveMemorySessionTargetsInWorker } from "../config/sessions/session-transcript-inventory-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { isIncognitoSessionKey, normalizeAgentId } from "../routing/session-key.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
@@ -31,7 +31,7 @@ export type {
 } from "../config/sessions/session-memory-targets.types.js";
 
 export async function loadMemorySearchSessionStore(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: {
     agentId?: string;
     sessionKeys: readonly string[];

@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import { vi } from "vitest";
 import type { MemoryDB } from "./lancedb-store.js";
 import { registerMemoryCli } from "./memory-cli.js";
@@ -35,7 +35,7 @@ export function createMemoryCliHarness(
     throw new Error("in-process native count must not run");
   };
   registerMemoryCli(
-    { registerCli } as unknown as AurotronePluginApi,
+    { registerCli } as unknown as MaxPluginApi,
     {
       ...(params.statsSource ? { count } : { search, query, list }),
       close: dbClose,
@@ -50,6 +50,6 @@ export function createMemoryCliHarness(
     }),
     params.statsSource ?? { dbPath: "/fixture/memory" },
   );
-  const run = (...args: string[]) => program.parseAsync(["node", "aurotrone", "ltm", ...args]);
+  const run = (...args: string[]) => program.parseAsync(["node", "max", "ltm", ...args]);
   return { close, dbClose, embed, optimize, run, query, search, list };
 }

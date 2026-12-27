@@ -1,11 +1,11 @@
 import type { App } from "@slack/bolt";
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, expect, it, vi } from "vitest";
 import { installSlackTestRuntime } from "../../test-runtime.test-support.js";
 import { createSlackMessageHandler } from "../message-handler.js";
@@ -24,8 +24,8 @@ vi.mock("../message-handler/pipeline.runtime.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../message-handler/pipeline.runtime.js")>()),
   dispatchPreparedSlackMessage: dispatched,
 }));
-vi.mock("aurotrone/plugin-sdk/system-event-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/system-event-runtime")>()),
+vi.mock("max/plugin-sdk/system-event-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/system-event-runtime")>()),
   enqueueRoutedSystemEvent: vi.fn(),
 }));
 
@@ -38,7 +38,7 @@ afterEach(() => {
 
 let tapId = 0;
 function setup({ debounceMs = 0, agentView = false } = {}) {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     session: { store: store.makeTmpStorePath().storePath },
     messages: { inbound: { debounceMs } },
     channels: {
@@ -107,14 +107,14 @@ function setup({ debounceMs = 0, agentView = false } = {}) {
             {
               type: "actions",
               block_id: "choices",
-              elements: [{ type: "button", action_id: "aurotrone:callback_button:1:1" }],
+              elements: [{ type: "button", action_id: "max:callback_button:1:1" }],
             },
           ],
         },
       },
       action: {
         type: "button",
-        action_id: "aurotrone:callback_button:1:1",
+        action_id: "max:callback_button:1:1",
         block_id: "choices",
         action_ts: tapTs,
         value: "::pick:a",

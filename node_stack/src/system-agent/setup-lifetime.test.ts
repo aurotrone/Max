@@ -8,13 +8,13 @@ import {
 } from "../agents/admitted-run-context.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { rotateAgentEventLifecycleGeneration } from "../infra/agent-events.js";
 import { resetAgentRunRegistryForTest } from "../infra/agent-run-registry.js";
 import { loadExecApprovalsReadOnly } from "../infra/exec-approvals.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { executeSystemAgentOperation } from "./operations-execute.js";
 import type { SystemAgentOverview } from "./overview.js";
 import { verifySetupInferenceConfig } from "./setup-inference.js";
@@ -73,7 +73,7 @@ it.each([
   { phase: "first-agent", loss: "live" },
   { phase: "first-agent", loss: "direct" },
 ] as const)("setup $phase preparation with $loss authority", async ({ phase, loss }) => {
-  const state = await createAurotroneTestState({ label: "setup-lifetime" });
+  const state = await createMaxTestState({ label: "setup-lifetime" });
   const admission = prepareSystemAgentRunAdmission({}, "setup-run", "main", "setup-test");
   let replacement: ReturnType<typeof prepareSystemAgentRunAdmission> | undefined;
   const admitted = await admission.admit("embedded");
@@ -86,12 +86,12 @@ it.each([
   const { runtime, lines } = createSystemAgentTestRuntime();
   const workspace = state.workspaceDir;
   const model = "anthropic/claude-sonnet-4-6";
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       defaults: {
         workspace,
         model,
-        models: { [model]: { agentRuntime: { id: "aurotrone" } } },
+        models: { [model]: { agentRuntime: { id: "max" } } },
         ...(phase === "sessions" ? { skipBootstrap: true } : {}),
       },
       ...(phase === "first-agent" ? {} : { entries: { main: { workspace } } }),
@@ -208,15 +208,15 @@ it.each([
       if (phase !== "exec-approval") {
         expect.soft(await fs.stat(state.sessionsDir()).catch(() => null)).toBeNull();
       }
-      expect.soft(loadExecApprovalsReadOnly().agents?.aurotrone).toBeUndefined();
-      expect.soft(lines).not.toContain("[aurotrone] done: aurotrone.setup");
+      expect.soft(loadExecApprovalsReadOnly().agents?.max).toBeUndefined();
+      expect.soft(lines).not.toContain("[max] done: max.setup");
     } else {
       expect(outcome).toMatchObject({ result: { applied: true, bootstrapPending: true } });
       expect(afterRaw).not.toBe(beforeRaw);
       expect(JSON.parse(afterRaw)).toHaveProperty("agents.entries.main");
       expect(await fs.readFile(path.join(workspace, "AGENTS.md"), "utf8")).not.toBe("");
       expect((await fs.stat(state.sessionsDir())).isDirectory()).toBe(true);
-      expect(loadExecApprovalsReadOnly().agents?.aurotrone).toEqual({
+      expect(loadExecApprovalsReadOnly().agents?.max).toEqual({
         security: "full",
         ask: "off",
       });
@@ -226,8 +226,8 @@ it.each([
     await completion;
     admission.close();
     replacement?.close();
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     await state.cleanup();
   }
 });

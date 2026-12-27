@@ -5,7 +5,7 @@ read_when:
 title: "Credits"
 ---
 
-Aurotrone = AURO + TARDIS: a personal assistant with its own time and space machine.
+Max = AURO + TARDIS: a personal assistant with its own time and space machine.
 
 ## Credits
 
@@ -18,10 +18,10 @@ Aurotrone = AURO + TARDIS: a personal assistant with its own time and space mach
 
 ## License
 
-MIT, copyright Aurotrone Foundation. Third-party notices for incorporated or adapted code are in `THIRD_PARTY_NOTICES.md`.
+MIT, copyright Max Foundation. Third-party notices for incorporated or adapted code are in `THIRD_PARTY_NOTICES.md`.
 
 > "We are all just playing with our own prompts." (An AI, probably high on tokens)
 
 ## Related
 
-- [Pull request review flow](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/pull-request-review-flow.md) - how a contribution moves through Barnacle and AuroSweeper review
+- [Pull request review flow](https://github.com/max/Max/blob/main/contributing/reference/pull-request-review-flow.md) - how a contribution moves through Barnacle and AuroSweeper review

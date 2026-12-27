@@ -12,7 +12,7 @@ import {
 import { sendMessage } from "../infra/outbound/message.js";
 import type { SpawnInput } from "../process/supervisor/types.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { buildSystemRunPreparePayload } from "../test-utils/system-run-prepare-payload.js";
 import { createExecTool as createExecToolImpl } from "./bash-tools.exec-run.js";
 import { callGatewayTool } from "./tools/gateway.js";
@@ -87,7 +87,7 @@ vi.mock("../process/supervisor/index.js", async () => {
       spawn: async (input: SpawnInput) => {
         localSpawn(input);
         const command =
-          input.env?.AUROTRONE_EXEC_SCRIPT ?? ("argv" in input ? input.argv.join(" ") : "");
+          input.env?.MAX_EXEC_SCRIPT ?? ("argv" in input ? input.argv.join(" ") : "");
         const inlineOutput = ["delayed-ok", "approval-one", "approval-two", "allow-always"].find(
           (value) => command.includes(value),
         );
@@ -253,19 +253,19 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  tempDir = tempDirs.make("aurotrone-exec-approvals-");
+  tempDir = tempDirs.make("max-exec-approvals-");
   vi.stubEnv("HOME", tempDir);
   vi.stubEnv("USERPROFILE", tempDir);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(tempDir, ".aurotrone"));
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", undefined);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_STATE_DIR", path.join(tempDir, ".max"));
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", undefined);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
   vi.mocked(callGatewayTool).mockReset();
   vi.mocked(sendMessage).mockClear();
 });
 
 afterEach(() => {
   vi.clearAllMocks();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 

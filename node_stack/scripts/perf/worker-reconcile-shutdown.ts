@@ -50,12 +50,12 @@ const script = fileURLToPath(import.meta.url);
 const toolingRoot = fileURLToPath(new URL("../../", import.meta.url));
 
 async function fixture(mode: string) {
-  process.env.AUROTRONE_STATE_DIR = stateDir;
-  process.env.AUROTRONE_CONFIG_PATH = path.join(output, "aurotrone.json");
-  const state = await import("../../src/state/aurotrone-state-db.js");
+  process.env.MAX_STATE_DIR = stateDir;
+  process.env.MAX_CONFIG_PATH = path.join(output, "max.json");
+  const state = await import("../../src/state/max-state-db.js");
   const { createWorkerEnvironmentStore } =
     await import("../../src/gateway/worker-environments/store.js");
-  const database = state.openAurotroneStateDatabase();
+  const database = state.openMaxStateDatabase();
   const store = await createWorkerEnvironmentStore({ database });
   try {
     if (mode === "seed") {
@@ -91,7 +91,7 @@ async function fixture(mode: string) {
     writeFileSync(path.join(output, `${mode}.json`), JSON.stringify(record, null, 2));
   } finally {
     await store.close();
-    await state.closeAurotroneStateDatabaseAsync();
+    await state.closeMaxStateDatabaseAsync();
     await (await import("../../src/logging/logger.js")).flushLogger();
   }
 }
@@ -143,7 +143,7 @@ async function writePlugin() {
   const pluginDir = path.join(output, "plugins", providerId);
   await fs.mkdir(pluginDir, { recursive: true });
   writeFileSync(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify({
       id: providerId,
       activation: { onStartup: true },
@@ -156,7 +156,7 @@ async function writePlugin() {
     `
 const fs = require("node:fs");
 const path = require("node:path");
-const marker = (name) => fs.writeFileSync(path.join(${JSON.stringify(output)}, process.env.AUROTRONE_FIXTURE_PHASE + "-" + name), String(Date.now()));
+const marker = (name) => fs.writeFileSync(path.join(${JSON.stringify(output)}, process.env.MAX_FIXTURE_PHASE + "-" + name), String(Date.now()));
 module.exports = {
   id: ${JSON.stringify(providerId)},
   register(api) {
@@ -169,7 +169,7 @@ module.exports = {
         if (!${Boolean(reconcileMinutes)}) return { status: "active" };
         if (lease.leaseId !== ${JSON.stringify(leaseId)}) throw new Error("Inspection changed the lease");
         const attempt = { startedAtMs: Date.now(), leaseId: lease.leaseId };
-        const events = path.join(${JSON.stringify(output)}, process.env.AUROTRONE_FIXTURE_PHASE + "-inspect.jsonl");
+        const events = path.join(${JSON.stringify(output)}, process.env.MAX_FIXTURE_PHASE + "-inspect.jsonl");
         fs.appendFileSync(events, JSON.stringify(attempt) + "\\n");
         marker("inspect-entered");
         await new Promise((resolve, reject) => {
@@ -185,7 +185,7 @@ module.exports = {
       async destroy(lease) {
         if (lease.leaseId !== ${JSON.stringify(leaseId)}) throw new Error("Replay changed the lease");
         marker("destroy-entered");
-        if (process.env.AUROTRONE_FIXTURE_PHASE === "restart") {
+        if (process.env.MAX_FIXTURE_PHASE === "restart") {
           marker("destroy-confirmed");
           return;
         }
@@ -228,7 +228,7 @@ async function main() {
       cwd: root,
       env: createGatewayBenchEnv(output, configPath, {
         restartTrace: true,
-        caseEnv: { AUROTRONE_FIXTURE_PHASE: phase, TMPDIR: path.join(output, "tmp") },
+        caseEnv: { MAX_FIXTURE_PHASE: phase, TMPDIR: path.join(output, "tmp") },
       }),
       stdio: ["ignore", log.fd, log.fd],
     });

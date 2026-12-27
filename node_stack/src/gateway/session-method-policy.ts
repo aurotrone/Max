@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 
 type SessionMutationTargetField =
   | "key"
@@ -43,7 +43,7 @@ const SESSION_TARGET_POLICY_BY_METHOD = new Map<string, SessionTargetPolicy>([
   ["mcp.app.updateModelContext", { fields: ["sessionKey"], required: true }],
   ["message.action", { fields: ["sessionKey"], runStart: true }],
   ["plugins.sessionAction", { fields: ["sessionKey"] }],
-  ["aurotrone.setup.welcome.start", { fields: ["sessionKey"], required: true, runStart: true }],
+  ["max.setup.welcome.start", { fields: ["sessionKey"], required: true, runStart: true }],
   ["progressCard.get", { fields: ["sessionKey"], required: true }],
   ["progressCard.put", { fields: ["sessionKey"], required: true }],
   ["progressCard.refresh", { fields: ["sessionKey"], required: true, runStart: true }],

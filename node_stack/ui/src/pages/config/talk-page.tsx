@@ -1,4 +1,4 @@
-import type { TalkCatalogResult } from "@aurotrone/gateway-protocol";
+import type { TalkCatalogResult } from "@max/gateway-protocol";
 import type { JSX } from "@solidjs/web";
 import { action, createMemo, createOptimistic, createSignal, onSettled } from "solid-js";
 import { GatewayRequestError } from "../../api/gateway-connect-errors.ts";
@@ -729,7 +729,7 @@ export function TalkSettingsPage(props: TalkSettingsPageProps) {
     return () => voiceWake.flush();
   });
   return (
-    <aurotrone-talk-settings>
+    <max-talk-settings>
       <Talk
         presentationRetired={props.presentationRetired}
         nativeDeviceSettings={context.nativeDeviceSettings}
@@ -782,6 +782,6 @@ export function TalkSettingsPage(props: TalkSettingsPageProps) {
         )}
         editor={props.buildEditor?.()}
       />
-    </aurotrone-talk-settings>
+    </max-talk-settings>
   );
 }

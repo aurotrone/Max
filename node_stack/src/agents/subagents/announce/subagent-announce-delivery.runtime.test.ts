@@ -1,8 +1,8 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../../config/config.js";
 import { upsertSessionEntryCore } from "../../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import * as agentPreflight from "../../../gateway/agent-turn/agent-request-preflight.js";
 import { WRITE_SCOPE } from "../../../gateway/method-scopes.js";
 import type {
@@ -19,7 +19,7 @@ import {
   withPluginRuntimeGatewayContextResolver,
   withPluginRuntimeGatewayRequestScope,
 } from "../../../plugins/runtime/gateway-request-scope.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { sendSubagentAnnounceDirectly } from "./subagent-announce-direct-delivery.js";
 
 function createContext(handlers: GatewayRequestHandlers): GatewayRequestContext {
@@ -32,7 +32,7 @@ describe("subagent announce Gateway instance dispatch", () => {
   it.each(["own", "foreign"] as const)(
     "delivers a public child completion with retained session scope only to an %s requester",
     async (owner) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
         const cfg = {
           session: { store: state.path("sessions.sqlite") },
           gateway: {
@@ -47,7 +47,7 @@ describe("subagent announce Gateway instance dispatch", () => {
               },
             },
           },
-        } satisfies AurotroneConfig;
+        } satisfies MaxConfig;
         setRuntimeConfigSnapshot(cfg);
         const client = roleClient("view", "completion-owner");
         client.connect.scopes = ["operator.sessions.write"];

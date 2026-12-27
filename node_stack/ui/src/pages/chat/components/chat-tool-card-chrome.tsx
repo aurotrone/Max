@@ -71,9 +71,9 @@ export function ChatToolIcon(
 ) {
   const attributes = omit(props, "name", "tool", "children");
   return (
-    <aurotrone-chat-tool-icon {...attributes}>
+    <max-chat-tool-icon {...attributes}>
       <ToolIcon name={props.name} tool={props.tool} />
-    </aurotrone-chat-tool-icon>
+    </max-chat-tool-icon>
   );
 }
 

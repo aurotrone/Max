@@ -2,14 +2,14 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { supportsClaudeInHistorySystemMessages } from "@aurotrone/llm-core/model-contracts/anthropic";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AssistantMessage, Message, Tool } from "aurotrone/plugin-sdk/llm";
+import { supportsClaudeInHistorySystemMessages } from "@max/llm-core/model-contracts/anthropic";
+import { expectDefined } from "@max/normalization-core";
+import type { AssistantMessage, Message, Tool } from "max/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { createUserTurnTranscriptRecorder } from "../sessions/user-turn-transcript.js";
-import { disposeAurotroneAgentDatabaseByPath } from "../state/aurotrone-agent-db-disposal.js";
+import { disposeMaxAgentDatabaseByPath } from "../state/max-agent-db-disposal.js";
 import { captureEnv, setTestEnvValue, withEnvAsync } from "../test-utils/env.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import {
@@ -208,7 +208,7 @@ async function runEmbeddedCacheProbe(params: {
   suffix: string;
   transport?: "sse" | "websocket";
   promptSections?: number;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   toolLoop?: boolean;
 }): Promise<CacheRun> {
   const sessionPaths = buildRunnerSessionPaths(params.sessionId);
@@ -535,34 +535,34 @@ describeCacheLive("embedded agent runner prompt caching (live)", () => {
     await import("./prepared-model-runtime.js");
     (
       (globalThis as Record<PropertyKey, unknown>)[
-        Symbol.for("aurotrone.preparedModelRuntimeTestApi")
+        Symbol.for("max.preparedModelRuntimeTestApi")
       ] as { setModelRuntimeBuildTimeoutMsForTest(timeoutMs: number): void }
     ).setModelRuntimeBuildTimeoutMsForTest(10 * 60_000);
     const rootDir = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-cache-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "max-live-cache-")),
     );
     const agentDir = path.join(rootDir, "agents", "main", "agent");
     liveRunnerPaths = {
       rootDir,
       agentDir,
-      storePath: path.join(agentDir, "aurotrone-agent.sqlite"),
+      storePath: path.join(agentDir, "max-agent.sqlite"),
     };
     liveCacheTraceFile = path.join(rootDir, "cache-trace.jsonl");
     liveTestPngBase64 = (await fs.readFile(LIVE_TEST_PNG_URL)).toString("base64");
     previousCacheTraceEnv = captureEnv([
-      "AUROTRONE_CACHE_TRACE",
-      "AUROTRONE_PROMPT_CACHE_ASSERT",
-      "AUROTRONE_CACHE_TRACE_FILE",
-      "AUROTRONE_CACHE_TRACE_MESSAGES",
-      "AUROTRONE_CACHE_TRACE_PROMPT",
-      "AUROTRONE_CACHE_TRACE_SYSTEM",
+      "MAX_CACHE_TRACE",
+      "MAX_PROMPT_CACHE_ASSERT",
+      "MAX_CACHE_TRACE_FILE",
+      "MAX_CACHE_TRACE_MESSAGES",
+      "MAX_CACHE_TRACE_PROMPT",
+      "MAX_CACHE_TRACE_SYSTEM",
     ]);
-    setTestEnvValue("AUROTRONE_PROMPT_CACHE_ASSERT", "1");
-    setTestEnvValue("AUROTRONE_CACHE_TRACE", "1");
-    setTestEnvValue("AUROTRONE_CACHE_TRACE_FILE", liveCacheTraceFile);
-    setTestEnvValue("AUROTRONE_CACHE_TRACE_MESSAGES", "0");
-    setTestEnvValue("AUROTRONE_CACHE_TRACE_PROMPT", "0");
-    setTestEnvValue("AUROTRONE_CACHE_TRACE_SYSTEM", "0");
+    setTestEnvValue("MAX_PROMPT_CACHE_ASSERT", "1");
+    setTestEnvValue("MAX_CACHE_TRACE", "1");
+    setTestEnvValue("MAX_CACHE_TRACE_FILE", liveCacheTraceFile);
+    setTestEnvValue("MAX_CACHE_TRACE_MESSAGES", "0");
+    setTestEnvValue("MAX_CACHE_TRACE_PROMPT", "0");
+    setTestEnvValue("MAX_CACHE_TRACE_SYSTEM", "0");
   }, 120_000);
 
   afterAll(async () => {
@@ -570,7 +570,7 @@ describeCacheLive("embedded agent runner prompt caching (live)", () => {
     previousCacheTraceEnv = undefined;
     liveCacheTraceFile = undefined;
     if (liveRunnerPaths) {
-      await disposeAurotroneAgentDatabaseByPath(liveRunnerPaths.storePath);
+      await disposeMaxAgentDatabaseByPath(liveRunnerPaths.storePath);
       await fs.rm(liveRunnerPaths.rootDir, { recursive: true, force: true });
     }
     liveRunnerPaths = undefined;
@@ -909,8 +909,8 @@ describeCacheLive("embedded agent runner prompt caching (live)", () => {
 
         await withEnvAsync(
           {
-            AUROTRONE_ANTHROPIC_PAYLOAD_LOG: "1",
-            AUROTRONE_ANTHROPIC_PAYLOAD_LOG_FILE: payloadFile,
+            MAX_ANTHROPIC_PAYLOAD_LOG: "1",
+            MAX_ANTHROPIC_PAYLOAD_LOG_FILE: payloadFile,
           },
           async () => {
             const probe = {

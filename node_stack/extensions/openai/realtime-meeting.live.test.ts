@@ -1,14 +1,14 @@
 import {
   startMeetingRealtimeEngine,
   type MeetingRealtimeAudioTransport,
-} from "aurotrone/plugin-sdk/meeting-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { readPcm16AudioStats } from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/meeting-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { readPcm16AudioStats } from "max/plugin-sdk/realtime-voice";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { buildOpenAIRealtimeVoiceProvider } from "./realtime-voice-provider.js";
 import { buildOpenAISpeechProvider } from "./speech-provider.js";
 
-const live = process.env.AUROTRONE_LIVE_TEST === "1" && process.env.AUROTRONE_LIVE_GPT_LIVE === "1";
+const live = process.env.MAX_LIVE_TEST === "1" && process.env.MAX_LIVE_GPT_LIVE === "1";
 
 describe.skipIf(!live)("GPT-Live through the shared meeting engine", () => {
   it("delegates participant speech and returns audible output with open input", async ({

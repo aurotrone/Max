@@ -1,4 +1,4 @@
-import type { ChannelMessageToolDiscovery } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelMessageToolDiscovery } from "max/plugin-sdk/channel-contract";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginRuntime } from "../runtime-api.js";
 import { matrixMessageActions } from "./actions.js";
@@ -11,7 +11,7 @@ const lookupStoredCredentials = vi.fn<() => Promise<MatrixCredentialStateRecord 
 const runtimeStub = {
   config: { current: () => ({}) },
   state: {
-    resolveStateDir: () => "/tmp/aurotrone-matrix-test",
+    resolveStateDir: () => "/tmp/max-matrix-test",
     openKeyedStoreV2: () => ({ lookup: lookupStoredCredentials }),
   },
 } as unknown as PluginRuntime;

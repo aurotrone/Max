@@ -1,12 +1,12 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: deepseek-flash
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/b63b1e1ee193ce89448550b133dd2cfe26cba503/extensions/deepseek/aurotrone.plugin.json
+    - uri: https://github.com/max/Max/blob/b63b1e1ee193ce89448550b133dd2cfe26cba503/extensions/deepseek/max.plugin.json
       revision: b63b1e1ee193ce89448550b133dd2cfe26cba503
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [deepseek]
   runtimes: [embedded]

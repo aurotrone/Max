@@ -1,5 +1,5 @@
 import os from "node:os";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import type { ResourceProfile } from "../../infra/gateway-resource-profile.js";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { gatewaySpawnBrokerState } from "./context-state.js";

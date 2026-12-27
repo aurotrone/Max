@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { resolveStateDir } from "../config/state-dir.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import {
   parseLegacyExecApprovals,
   resolveExecApprovalsDisplayPath,
@@ -32,8 +32,8 @@ describe("exec approvals state directory", () => {
   afterEach(resetExecApprovalsMigrationGateForTest);
 
   it("uses an environment-only profile for legacy file, socket, and display paths", () => {
-    const env = { HOME: pathTestHome, AUROTRONE_PROFILE: "work" };
-    const expectedRoot = path.join(pathTestHome, ".aurotrone-work");
+    const env = { HOME: pathTestHome, MAX_PROFILE: "work" };
+    const expectedRoot = path.join(pathTestHome, ".max-work");
 
     expect(resolveStateDir(env)).toBe(expectedRoot);
     expect(resolveExecApprovalsPath(env)).toBe(path.join(expectedRoot, "exec-approvals.json"));
@@ -41,14 +41,14 @@ describe("exec approvals state directory", () => {
       path.join(expectedRoot, "exec-approvals.sock"),
     );
     expect(resolveExecApprovalsDisplayPath(env)).toBe(
-      `~/.aurotrone-work/${path.join("state", "aurotrone.sqlite#exec_approvals_config")}`,
+      `~/.max-work/${path.join("state", "max.sqlite#exec_approvals_config")}`,
     );
   });
 
   it("ignores pending legacy approvals in the default root for a named profile", () => {
     const home = makeExecApprovalsTempDir();
-    const env = { HOME: home, AUROTRONE_PROFILE: "work" };
-    const stateDir = path.join(home, ".aurotrone");
+    const env = { HOME: home, MAX_PROFILE: "work" };
+    const stateDir = path.join(home, ".max");
     fs.mkdirSync(stateDir);
     fs.writeFileSync(path.join(stateDir, "exec-approvals.json"), legacyPolicy);
 
@@ -57,73 +57,73 @@ describe("exec approvals state directory", () => {
 
   it("blocks pending legacy approvals in the named profile and names its directory", () => {
     const home = makeExecApprovalsTempDir();
-    const env = { HOME: home, AUROTRONE_PROFILE: "work" };
-    const stateDir = path.join(home, ".aurotrone-work");
+    const env = { HOME: home, MAX_PROFILE: "work" };
+    const stateDir = path.join(home, ".max-work");
     fs.mkdirSync(stateDir);
     fs.writeFileSync(path.join(stateDir, "exec-approvals.json"), legacyPolicy);
 
     expect(() => assertNoPendingLegacyExecApprovals({ env })).toThrow(
       expect.objectContaining({
         constructor: ExecApprovalsMigrationRequiredError,
-        message: expect.stringContaining(`with AUROTRONE_STATE_DIR set to ${stateDir}`),
+        message: expect.stringContaining(`with MAX_STATE_DIR set to ${stateDir}`),
       }),
     );
   });
 
-  it("prefers AUROTRONE_STATE_DIR over the profile", () => {
+  it("prefers MAX_STATE_DIR over the profile", () => {
     const stateDir = path.join(pathTestHome, "custom-state");
     const env = {
       HOME: pathTestHome,
-      AUROTRONE_PROFILE: "work",
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_PROFILE: "work",
+      MAX_STATE_DIR: stateDir,
     };
 
     expect(resolveExecApprovalsPath(env)).toBe(path.join(stateDir, "exec-approvals.json"));
     expect(resolveExecApprovalsSocketPath(env)).toBe(path.join(stateDir, "exec-approvals.sock"));
     expect(resolveExecApprovalsDisplayPath(env)).toBe(
-      path.join(stateDir, "state", "aurotrone.sqlite#exec_approvals_config"),
+      path.join(stateDir, "state", "max.sqlite#exec_approvals_config"),
     );
   });
 
   it.each([
     { name: "only HOME", overrides: {} },
-    { name: "the default profile", overrides: { AUROTRONE_PROFILE: "default" } },
-    { name: "an invalid profile", overrides: { AUROTRONE_PROFILE: "../invalid" } },
+    { name: "the default profile", overrides: { MAX_PROFILE: "default" } },
+    { name: "an invalid profile", overrides: { MAX_PROFILE: "../invalid" } },
   ])("uses the default exec approvals paths with $name", ({ overrides }) => {
     const env: NodeJS.ProcessEnv = { HOME: pathTestHome, ...overrides };
-    const expectedRoot = path.join(pathTestHome, ".aurotrone");
+    const expectedRoot = path.join(pathTestHome, ".max");
 
     expect(resolveExecApprovalsPath(env)).toBe(path.join(expectedRoot, "exec-approvals.json"));
     expect(resolveExecApprovalsSocketPath(env)).toBe(
       path.join(expectedRoot, "exec-approvals.sock"),
     );
     expect(resolveExecApprovalsDisplayPath(env)).toBe(
-      `~/.aurotrone/${path.join("state", "aurotrone.sqlite#exec_approvals_config")}`,
+      `~/.max/${path.join("state", "max.sqlite#exec_approvals_config")}`,
     );
   });
 
-  it("displays the absolute exec approvals path with AUROTRONE_HOME", () => {
-    const env = { HOME: pathTestHome, AUROTRONE_HOME: path.join(pathTestHome, "custom-home") };
-    const expectedRoot = path.join(env.AUROTRONE_HOME, ".aurotrone");
+  it("displays the absolute exec approvals path with MAX_HOME", () => {
+    const env = { HOME: pathTestHome, MAX_HOME: path.join(pathTestHome, "custom-home") };
+    const expectedRoot = path.join(env.MAX_HOME, ".max");
 
     expect(resolveExecApprovalsPath(env)).toBe(path.join(expectedRoot, "exec-approvals.json"));
     expect(resolveExecApprovalsSocketPath(env)).toBe(
       path.join(expectedRoot, "exec-approvals.sock"),
     );
     expect(resolveExecApprovalsDisplayPath(env)).toBe(
-      path.join(expectedRoot, "state", "aurotrone.sqlite#exec_approvals_config"),
+      path.join(expectedRoot, "state", "max.sqlite#exec_approvals_config"),
     );
   });
 
   it("keeps the bare Doctor instruction for the default root", () => {
     const home = makeExecApprovalsTempDir();
     const env = { HOME: home };
-    const stateDir = path.join(home, ".aurotrone");
+    const stateDir = path.join(home, ".max");
     fs.mkdirSync(stateDir);
     fs.writeFileSync(path.join(stateDir, "exec-approvals.json"), legacyPolicy);
 
     expect(() => assertNoPendingLegacyExecApprovals({ env })).toThrow(
-      /Run `aurotrone doctor --fix` before using exec approvals\.$/,
+      /Run `max doctor --fix` before using exec approvals\.$/,
     );
   });
 });
@@ -139,10 +139,10 @@ describe("exec approvals config", () => {
 
   it("merges wildcard allowlist entries with agent entries", async () => {
     const dir = makeExecApprovalsTempDir();
-    const prevAurotroneHome = process.env.AUROTRONE_HOME;
+    const prevMaxHome = process.env.MAX_HOME;
 
     try {
-      process.env.AUROTRONE_HOME = dir;
+      process.env.MAX_HOME = dir;
       saveExecApprovals({
         version: 1,
         agents: {
@@ -157,11 +157,11 @@ describe("exec approvals config", () => {
         "/usr/bin/uname",
       ]);
     } finally {
-      closeAurotroneStateDatabaseForTest();
-      if (prevAurotroneHome === undefined) {
-        delete process.env.AUROTRONE_HOME;
+      closeMaxStateDatabaseForTest();
+      if (prevMaxHome === undefined) {
+        delete process.env.MAX_HOME;
       } else {
-        process.env.AUROTRONE_HOME = prevAurotroneHome;
+        process.env.MAX_HOME = prevMaxHome;
       }
     }
   });

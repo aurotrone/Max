@@ -1,4 +1,4 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/core";
+import { definePluginEntry } from "max/plugin-sdk/core";
 
 export default definePluginEntry({
   id: "qa-lab",

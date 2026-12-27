@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { SessionsSearchHit } from "../../../packages/gateway-protocol/src/index.js";
 import type { GatewayBrowserClient } from "../api/gateway.ts";
 import type {
@@ -133,7 +133,7 @@ function getCommandPaletteBaseItems(
     ...(
       [
         [desktopAvailable, "desktop", "palette.items.desktop", "monitor"],
-        [custodianAvailable, "custodian", "nav.askAurotrone", "lobster"],
+        [custodianAvailable, "custodian", "nav.askMax", "lobster"],
       ] as const
     ).flatMap(([available, panel, labelKey, icon]) =>
       available

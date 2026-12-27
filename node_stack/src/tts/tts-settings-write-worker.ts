@@ -1,5 +1,5 @@
 import path from "node:path";
-import { finallyRetainedOperation } from "@aurotrone/worker-runtime/lifecycle";
+import { finallyRetainedOperation } from "@max/worker-runtime/lifecycle";
 import { resolveStateDir } from "../config/paths.js";
 import { resolveRuntimeProcessEntrypointUrl } from "../infra/runtime-process-url.js";
 import {
@@ -24,7 +24,7 @@ type TtsPreferenceWriter = {
 };
 
 const owners = resolveGlobalSingleton(
-  Symbol.for("aurotrone.ttsPreferenceWriters"),
+  Symbol.for("max.ttsPreferenceWriters"),
   () => new WeakMap<RetainedNativeWorkerSource, TtsPreferenceWriter>(),
 );
 

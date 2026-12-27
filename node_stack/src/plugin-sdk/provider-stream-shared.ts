@@ -1,12 +1,12 @@
 import {
   resolveOpenAIReasoningEffortForModel,
   type OpenAIResponsesOptions,
-} from "@aurotrone/ai/internal/openai";
+} from "@max/ai/internal/openai";
 import {
   createEmptyTransportUsage,
   resolveOpenAIReasoningEffortMap,
-} from "@aurotrone/ai/transports";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/ai/transports";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import {
   createPromotedPlainTextToolCallBlock,
   createPromotedPlainTextToolCallEvents,
@@ -33,24 +33,24 @@ import { mapAssistantMessageStream } from "../llm/utils/stream-wrapper.js";
 import { createCodeRegionResolver } from "../shared/text/code-regions.js";
 import { assertProviderStreamEvent } from "./provider-stream-event-normalization.js";
 export { stripReasoningReplayPayload } from "./provider-reasoning-replay.js";
-export { recordSuppressedReasoning } from "@aurotrone/llm-core/diagnostics";
+export { recordSuppressedReasoning } from "@max/llm-core/diagnostics";
 export {
   applyOpenAICompletionsToolReasoning,
   resolveOpenAICompletionsResponseFormat,
-} from "@aurotrone/ai/internal/openai";
+} from "@max/ai/internal/openai";
 export {
   isGoogleGemini3FlashModel,
   isGoogleGemini3ProModel,
   isGoogleGemini3ThinkingLevelModel,
-} from "@aurotrone/ai/internal/google-model-family";
+} from "@max/ai/internal/google-model-family";
 export {
   applyAnthropicRefusal,
   applyAnthropicThinkingBindingControls,
   isAnthropicOAuthApiKey,
   resolveAnthropicThinkingEffort,
-} from "@aurotrone/ai/internal/anthropic";
-export { createDeferredEventBuffer } from "@aurotrone/ai/internal/runtime";
-export { notifyLlmRequestActivity, onLlmRequestActivity } from "@aurotrone/ai/internal/runtime";
+} from "@max/ai/internal/anthropic";
+export { createDeferredEventBuffer } from "@max/ai/internal/runtime";
+export { notifyLlmRequestActivity, onLlmRequestActivity } from "@max/ai/internal/runtime";
 export { buildAssistantMessage } from "../agents/stream-message-shared.js";
 export {
   boundToolCallArgumentsForReplay,
@@ -61,7 +61,7 @@ export {
   sortPromptCacheToolsByName,
   splitSystemPromptRelocatableBoundary,
   stripSystemPromptCacheBoundary,
-} from "@aurotrone/ai/internal/shared";
+} from "@max/ai/internal/shared";
 export {
   applyProviderPayloadHook,
   createEmptyTransportUsage,
@@ -71,7 +71,7 @@ export {
   MALFORMED_STREAMING_FRAGMENT_ERROR_MESSAGE,
   notifyProviderHttpResponse,
   parseTerminalToolCallArguments,
-} from "@aurotrone/ai/transports";
+} from "@max/ai/transports";
 
 type ProviderWrapStreamFnContext = import("../plugins/types.js").ProviderWrapStreamFnContext;
 
@@ -272,13 +272,13 @@ export function createOpenAIHostedWebSearchWrapper(
     model,
     context,
     options?: Parameters<StreamFn>[2] &
-      Pick<OpenAIResponsesOptions, "aurotroneCodeModeAllowedHostedToolTypes">,
+      Pick<OpenAIResponsesOptions, "maxCodeModeAllowedHostedToolTypes">,
   ) => {
     if (!shouldPatch({ model, context, options })) {
       return underlying(model, context, options);
     }
     return streamWithPayloadPatch(underlying, model, context, options, (payload) => {
-      options?.aurotroneCodeModeAllowedHostedToolTypes?.add("web_search");
+      options?.maxCodeModeAllowedHostedToolTypes?.add("web_search");
       const existingTools = Array.isArray(payload.tools) ? payload.tools : [];
       const filteredTools = existingTools.filter((tool) => {
         const record = asOptionalObjectRecord(tool);
@@ -682,7 +682,7 @@ export {
   applyAnthropicEphemeralCacheControlMarkers,
   applyAnthropicPayloadPolicyToParams,
   resolveAnthropicPayloadPolicy,
-} from "@aurotrone/ai/transports";
+} from "@max/ai/transports";
 export {
   createMoonshotThinkingWrapper,
   resolveMoonshotThinkingKeep,
@@ -695,5 +695,5 @@ export { wrapProviderPayloadHook } from "../llm/providers/stream-wrappers/stream
 export { mapAssistantMessageStream };
 export { createToolStreamWrapper } from "../llm/providers/stream-wrappers/zai.js";
 
-export { applyCompletionsAnthropicCacheControl } from "@aurotrone/ai/transports";
-export { projectCopilotRequestFacts } from "@aurotrone/ai/internal/shared";
+export { applyCompletionsAnthropicCacheControl } from "@max/ai/transports";
+export { projectCopilotRequestFacts } from "@max/ai/internal/shared";

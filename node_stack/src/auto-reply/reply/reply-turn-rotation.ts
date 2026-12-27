@@ -9,7 +9,7 @@ import {
   observeReplyRunCompletions,
   type ReplyRunAdmissionSource,
 } from "../../sessions/session-controller.state.js";
-import type { AurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { MaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 
 type ReplyRotationSource = ReplyRunAdmissionSource & { fromBarrier: boolean };
 
@@ -67,7 +67,7 @@ export function createReplyTurnRotationEvidence(params: {
     },
     recordCompletedOperation(
       operation: ReplyOperation,
-      databaseIdentity: AurotroneAgentDatabaseIdentity | undefined,
+      databaseIdentity: MaxAgentDatabaseIdentity | undefined,
     ) {
       if (lifecycleAdmissionByOperation.get(operation)?.databaseIdentity !== databaseIdentity) {
         return;
@@ -94,7 +94,7 @@ export function createReplyTurnRotationEvidence(params: {
     hasExpectedSessionRotation(target: {
       expectedSessionId: string | undefined;
       sessionId: string | undefined;
-      databaseIdentity: AurotroneAgentDatabaseIdentity | undefined;
+      databaseIdentity: MaxAgentDatabaseIdentity | undefined;
     }): boolean {
       const registeredOperation = controller.active;
       const rotationSources = [...waitedRotations.values()];

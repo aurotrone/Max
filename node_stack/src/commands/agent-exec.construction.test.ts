@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   fixtureReceiptClientSource,
@@ -31,9 +31,9 @@ it("bounds blocked private-input construction through the shipped CLI command", 
 }) => {
   const receipts = await openFixtureReceiptChannel();
   onTestFinished(() => receipts.close());
-  const root = tempDirs.make("aurotrone-agent-exec-service-construction-");
+  const root = tempDirs.make("max-agent-exec-service-construction-");
   const pidPath = path.join(root, "command.pid");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const createSecretData = vi.fn(() => Buffer.alloc(8 * 1024 * 1024, 97));
   vi.spyOn(cliBackends, "resolveRuntimeCliBackends").mockReturnValue([
     {
@@ -73,7 +73,7 @@ setInterval(() => {}, 1000);`,
   });
 
   vi.stubEnv("NODE_DISABLE_COMPILE_CACHE", "1");
-  vi.stubEnv("AUROTRONE_SERVICE_MARKER", "aurotrone");
+  vi.stubEnv("MAX_SERVICE_MARKER", "max");
   const supervisor = createProcessSupervisor();
   vi.spyOn(processSupervisor, "getProcessSupervisor").mockReturnValue(supervisor);
   const spawn = supervisor.spawn.bind(supervisor);

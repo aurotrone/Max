@@ -1,5 +1,5 @@
 import { once } from "node:events";
-import { WORKBOARD_STATUSES, type WorkboardCard } from "@aurotrone/workboard-contract";
+import { WORKBOARD_STATUSES, type WorkboardCard } from "@max/workboard-contract";
 import type { Locator, Page } from "playwright";
 import { expect, it } from "vitest";
 import { GATEWAY_SERVER_CAPS } from "../../../packages/gateway-protocol/src/server-capabilities.js";
@@ -88,7 +88,7 @@ const canvasDocumentHistory = (title: string, viewId: string) =>
   canvasHistory({
     title,
     viewId,
-    url: `/__aurotrone__/canvas/documents/${viewId}/index.html`,
+    url: `/__max__/canvas/documents/${viewId}/index.html`,
     preferredHeight: 240,
     sandbox: "scripts",
   });
@@ -486,7 +486,7 @@ suite.define(() => {
     await pin.click();
 
     await expect.poll(async () => (await gateway.getRequests("board.widget.put")).length).toBe(1);
-    const toast = page.locator("aurotrone-toast-host .app-toast");
+    const toast = page.locator("max-toast-host .app-toast");
     await toast.waitFor();
     expect(await toast.textContent()).toContain("Couldn’t pin to dashboard. Try again.");
     expect(await pin.isEnabled()).toBe(true);
@@ -519,7 +519,7 @@ suite.define(() => {
       await expect.poll(() => widget.textContent()).toContain(card.title);
       const accessory = page.locator(".workboard-session-chip");
       await expect.poll(() => accessory.textContent()).toContain(card.title);
-      const nativeView = page.locator("aurotrone-plugin-view").filter({ has: widget });
+      const nativeView = page.locator("max-plugin-view").filter({ has: widget });
       const original = await nativeView.elementHandle();
       expect(original).not.toBeNull();
       const expectPresented = (presented: boolean) =>

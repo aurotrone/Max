@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { Command } from "commander";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { defaultRuntime } from "max/plugin-sdk/runtime-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCliRuntimeCapture } from "../../test-support.js";
 import {
@@ -22,10 +22,10 @@ const boundary = vi.hoisted(() => ({
   readToken: vi.fn(),
   connect: vi.fn(),
   ensureToken: vi.fn(),
-  config: vi.fn<() => AurotroneConfig>(),
+  config: vi.fn<() => MaxConfig>(),
 }));
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   captureRuntimeConfigAsyncReader: () => async () => boundary.config(),
 }));
 vi.mock("../browser/extension-install.js", async (original) => {
@@ -83,15 +83,15 @@ async function setup(
     options.registeredConfig === "custom"
       ? path.join(f.root, "saved custom config.json")
       : options.registeredConfig === "default"
-        ? path.join(f.stateDir, "aurotrone.json")
+        ? path.join(f.stateDir, "max.json")
         : undefined;
   let now = 0;
   const deps = {
     ...f.deps,
     env: {
       ...f.deps.env,
-      AUROTRONE_STATE_DIR: f.stateDir,
-      AUROTRONE_CONFIG_PATH: registeredConfigPath,
+      MAX_STATE_DIR: f.stateDir,
+      MAX_CONFIG_PATH: registeredConfigPath,
     },
     now: () => now,
     sleep: async (ms: number) => {
@@ -117,7 +117,7 @@ async function setup(
     profile: "Default",
     entries: { [installedId]: { location: 4, path: seeded.installedCopy.path, state: 1 } },
   });
-  const configPath = registeredConfigPath ?? path.join(f.stateDir, "aurotrone.json");
+  const configPath = registeredConfigPath ?? path.join(f.stateDir, "max.json");
   const cfg = makeConfig();
   await fs.writeFile(configPath, JSON.stringify(cfg), { mode: 0o600 });
   const keyPath = path.join(f.stateDir, "credentials", "browser-extension-relay.secret");
@@ -208,7 +208,7 @@ describe("POSIX bundle migration", () => {
     "refuses $action from a different config before effects (legacy=$legacy, profile=$profile)",
     async ({ legacy, action, profile }) => {
       const f = await setup(platform, { legacy, registeredConfig: "custom", relocate: false });
-      const callerConfigPath = path.join(f.stateDir, "aurotrone.json");
+      const callerConfigPath = path.join(f.stateDir, "max.json");
       const callerConfig = {
         browser: {
           defaultProfile: "other",
@@ -219,14 +219,14 @@ describe("POSIX bundle migration", () => {
         },
       };
       await fs.writeFile(callerConfigPath, JSON.stringify(callerConfig), { mode: 0o600 });
-      boundary.deps = { ...f.deps, env: { ...f.deps.env, AUROTRONE_CONFIG_PATH: undefined } };
+      boundary.deps = { ...f.deps, env: { ...f.deps.env, MAX_CONFIG_PATH: undefined } };
       f.config.mockReturnValue(callerConfig);
       const copy = path.join(f.stateDir, "browser", "chrome-extension", "background.js");
       const paths = [f.manifestPath, f.manifest.path, callerConfigPath, copy];
       const assertUnchanged = await preserveFiles(...paths);
       const copyInode = (await fs.stat(copy)).ino;
       await expect(f.run(action, profile)).rejects.toThrow("__exit__:1");
-      expect(f.error).toHaveBeenCalledWith(expect.stringContaining("AUROTRONE_CONFIG_PATH"));
+      expect(f.error).toHaveBeenCalledWith(expect.stringContaining("MAX_CONFIG_PATH"));
       expect(boundary.readToken).not.toHaveBeenCalled();
       expect(boundary.connect).not.toHaveBeenCalled();
       await assertUnchanged();
@@ -237,7 +237,7 @@ describe("POSIX bundle migration", () => {
 
   it("accepts an implicit default config matching the explicitly registered default", async () => {
     const f = await setup(platform, { registeredConfig: "default", relocate: false });
-    boundary.deps = { ...f.deps, env: { ...f.deps.env, AUROTRONE_CONFIG_PATH: undefined } };
+    boundary.deps = { ...f.deps, env: { ...f.deps.env, MAX_CONFIG_PATH: undefined } };
     const launcherBefore = await fs.readFile(f.manifest.path);
     await f.run("install");
     expect(f.exit).not.toHaveBeenCalled();

@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolvePathViaExistingAncestorSync } from "../../infra/boundary-path.js";
 import { isSqliteLockError } from "../../infra/sqlite-error-diagnostics.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
@@ -164,7 +164,7 @@ function providerAuthStoreOwners(requestedAgentDir?: string): Array<string | und
 }
 
 export async function removeProviderAuthProfilesWithLock(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   provider: string;
   agentDir?: string;
   profileIds?: readonly string[];
@@ -284,7 +284,7 @@ export type AuthProfileRemovalScope = {
 
 async function prepareAuthProfileRemovalPeers(
   targets: readonly AuthProfileRemovalTarget[],
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<OAuthRefreshGenerationPeer[]> {
   const peers = new Map<string, OAuthRefreshGenerationPeer>();
   for (const target of targets) {
@@ -364,7 +364,7 @@ async function readRemovalProfileState(
 
 async function removeAuthProfileTargetsWithLocks(
   targets: readonly AuthProfileRemovalTarget[],
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<AuthProfileRemovalResult> {
   const lockKeys: OAuthProfileLockKey[] = targets.flatMap((target) =>
     [...target.expectedProfiles].flatMap(([profileId, credential]) =>
@@ -492,7 +492,7 @@ async function removeAuthProfileTargetsWithLocks(
       throw new AggregateError(
         failures,
         restored
-          ? "Catalog cleanup failed; saved credentials were restored. Rerun the same `aurotrone models auth logout` command to finish removing cached copies."
+          ? "Catalog cleanup failed; saved credentials were restored. Rerun the same `max models auth logout` command to finish removing cached copies."
           : "Catalog cleanup failed and concurrent auth changes prevented full restoration. Inspect the current auth profiles before retrying logout.",
         { cause: error },
       );
@@ -505,7 +505,7 @@ async function removeAuthProfileTargetsWithLocks(
 }
 
 export async function removeAuthProfilesAcrossOwnerStores(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   provider?: string;
   agentDir?: string;
   profileIds: readonly string[];

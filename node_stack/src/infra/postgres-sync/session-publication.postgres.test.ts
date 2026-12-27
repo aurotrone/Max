@@ -20,8 +20,8 @@ import {
   isSessionEntryPublicationSourceCurrent,
 } from "../../config/sessions/session-entry-publication-source.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { loadOwners } from "../../state/aurotrone-agent-db.postgres.test-support.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { loadOwners } from "../../state/max-agent-db.postgres.test-support.js";
 import { withEngineStoreAdmission } from "../database-engine/admission-scope.js";
 import { installDatabaseEngineSelection } from "../database-engine/context.js";
 import { resetDatabaseEngineSelectionForTest } from "../database-engine/context.test-support.js";
@@ -36,13 +36,13 @@ const { connection, prefix, client, directories } = harness;
 let root: string;
 let rootPath: string;
 let owners: Awaited<ReturnType<typeof loadOwners>>;
-let database: ReturnType<typeof owners.openAurotroneAgentDatabase>;
+let database: ReturnType<typeof owners.openMaxAgentDatabase>;
 if (connection) {
   owners = await loadOwners();
 }
 harness.onClose(async () => {
   if (database) {
-    withEngineStoreAdmission(() => owners.closeAurotroneAgentDatabaseByPath(database.path));
+    withEngineStoreAdmission(() => owners.closeMaxAgentDatabaseByPath(database.path));
   }
   if (root) {
     await owners.cleanupSessionStateForTest({ stateDir: root, rootPath });
@@ -62,7 +62,7 @@ function scopeFor(name: string) {
 }
 
 function targetFor(sessionKey: string) {
-  const identity = readAurotroneAgentDatabaseIdentity(database);
+  const identity = readMaxAgentDatabaseIdentity(database);
   return {
     sessionKey,
     database: {
@@ -93,29 +93,29 @@ describe.skipIf(!connection)("PostgreSQL committed session publications", () => 
   beforeAll(async () => {
     rootPath = directories.make("pg-session-publication-");
     root = await createAliasedSessionStateRoot(rootPath);
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    vi.stubEnv("MAX_STATE_DIR", root);
     installDatabaseEngineSelection({
       effectiveEngines: resolveDatabaseFamilyEngines({ database: { engine: "postgres" } }),
       postgres: { connection: connection!, schemaPrefix: prefix },
     });
     await client.query("CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public");
     database = withEngineStoreAdmission(() =>
-      owners.openAurotroneAgentDatabase({ agentId: "main" }),
+      owners.openMaxAgentDatabase({ agentId: "main" }),
     );
   });
-  beforeEach(() => vi.stubEnv("AUROTRONE_STATE_DIR", root));
+  beforeEach(() => vi.stubEnv("MAX_STATE_DIR", root));
 
   it.each([undefined, "different store", "changed writer"] as const)(
     "compacts through a symlinked state root (refusal=%s)",
     async (refusal) => {
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+      vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
       await captureRuntimeConfigAsyncReader()();
       const canonical = {
         ...scopeFor("compaction"),
-        storePath: readAurotroneAgentDatabaseIdentity(database).canonicalPath,
+        storePath: readMaxAgentDatabaseIdentity(database).canonicalPath,
         sessionId: `alias-compaction-${refusal ?? "success"}`,
         sessionKey: `agent:main:compaction-${refusal ?? "success"}`,
-        env: { AUROTRONE_STATE_DIR: root },
+        env: { MAX_STATE_DIR: root },
       };
       await assertCompactionPathAlias(
         { ...canonical, storePath: database.path },
@@ -126,10 +126,10 @@ describe.skipIf(!connection)("PostgreSQL committed session publications", () => 
   );
 
   it("reuses the actor through admitted PG path aliases without crossing database identities", async () => {
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
     await captureRuntimeConfigAsyncReader()();
     const otherDatabase = withEngineStoreAdmission(() =>
-      owners.openAurotroneAgentDatabase({
+      owners.openMaxAgentDatabase({
         agentId: "main",
         path: path.join(path.dirname(database.path), "other.sqlite"),
       }),
@@ -137,7 +137,7 @@ describe.skipIf(!connection)("PostgreSQL committed session publications", () => 
     try {
       await assertSessionActorPathAliasReuse(database, otherDatabase);
     } finally {
-      withEngineStoreAdmission(() => owners.closeAurotroneAgentDatabaseByPath(otherDatabase.path));
+      withEngineStoreAdmission(() => owners.closeMaxAgentDatabaseByPath(otherDatabase.path));
     }
   });
 
@@ -244,7 +244,7 @@ describe.skipIf(!connection)("PostgreSQL committed session publications", () => 
         outcome === "unknown commit" ? failAfterStatement(db, "COMMIT", failure) : undefined;
       expect(() =>
         withEngineStoreAdmission(() =>
-          owners.runAurotroneAgentWriteTransaction(
+          owners.runMaxAgentWriteTransaction(
             (current) => {
               writeSessionEntry(current, scope.sessionKey, {
                 sessionId: scope.sessionKey,

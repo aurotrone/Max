@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { isPendingBackgroundResultMessage } from "../../../../packages/agent-core/src/harness/session/background-result-placement.js";
 import type { AgentMessage } from "../../../../packages/agent-core/src/types.js";
 import {
@@ -40,9 +40,9 @@ import type { PersistedUserTurnMessage } from "../../../sessions/user-turn-input
 import type { UserTurnTranscriptRecorder } from "../../../sessions/user-turn-transcript.types.js";
 import { MODEL_FALLBACK_NOTICE_KIND } from "../../../shared/model-fallback-notice.js";
 import {
-  isAurotroneDeliveryMirrorAssistantMessage,
+  isMaxDeliveryMirrorAssistantMessage,
   PLUGIN_NOTICE_KIND,
-} from "../../../shared/transcript-only-aurotrone-assistant.js";
+} from "../../../shared/transcript-only-max-assistant.js";
 import {
   AGENT_RUN_RESTART_ABORT_ERROR,
   AGENT_RUN_RESTART_ABORT_ERROR_CODE,
@@ -81,7 +81,7 @@ function isInterruptedTurnEntry(
 ): boolean {
   if (entry.type === "custom_message") {
     return (
-      entry.customType === "aurotrone:turn-aborted" ||
+      entry.customType === "max:turn-aborted" ||
       (entry.customType === WORKSPACE_HISTORY_NOTE_TRANSCRIPT_TYPE &&
         entry.excludeFromContext === true) ||
       (allowForeignFailureReceipt && isContextExcludedForeignFailureReceipt(entry, runId))
@@ -97,12 +97,12 @@ function isInterruptedTurnEntry(
   if (
     (message.role === "user" || message.role === "assistant") &&
     Reflect.get(message, "excludeFromContext") === true &&
-    asOptionalRecord(Reflect.get(message, "__aurotrone"))?.contextFreeCommand === true
+    asOptionalRecord(Reflect.get(message, "__max"))?.contextFreeCommand === true
   ) {
     return true;
   }
-  const delivery = isAurotroneDeliveryMirrorAssistantMessage(message)
-    ? asOptionalRecord(Reflect.get(message, "aurotroneDeliveryMirror"))
+  const delivery = isMaxDeliveryMirrorAssistantMessage(message)
+    ? asOptionalRecord(Reflect.get(message, "maxDeliveryMirror"))
     : undefined;
   if (
     isPendingBackgroundResultMessage(message) ||
@@ -111,13 +111,13 @@ function isInterruptedTurnEntry(
   ) {
     return true;
   }
-  if (Reflect.get(message, "__aurotrone")?.runId !== runId) {
+  if (Reflect.get(message, "__max")?.runId !== runId) {
     return false;
   }
   if (message.role !== "assistant") {
     return message.role === "toolResult";
   }
-  if (isAurotroneDeliveryMirrorAssistantMessage(message)) {
+  if (isMaxDeliveryMirrorAssistantMessage(message)) {
     return delivery?.kind === "message-tool-source-reply" && delivery.final === false;
   }
   return (
@@ -482,7 +482,7 @@ export async function preparePersistedCurrentUserTurn(params: {
       ((current.message.role === "user" &&
         Reflect.get(current.message, "idempotencyKey") === message.idempotencyKey) ||
         (current.message.role === "assistant" &&
-          Reflect.get(current.message, "__aurotrone")?.runId === runId &&
+          Reflect.get(current.message, "__max")?.runId === runId &&
           (current.message.stopReason === "error" ||
             (params.fallbackReason === "timeout" && current.message.stopReason === "aborted") ||
             (params.fallbackReason === "format" && current.message.stopReason === "length"))))

@@ -172,13 +172,13 @@ const promptCases = [
     value: "label",
     expected: {
       message: expect.stringContaining("Workspace"),
-      initialValue: "~/.aurotrone/workspace",
+      initialValue: "~/.max/workspace",
       placeholder: "path",
     },
     run: (p: ReturnType<typeof createClackPrompter>, navigation?: WizardPromptNavigation) =>
       p.text({
         message: "Workspace",
-        initialValue: "~/.aurotrone/workspace",
+        initialValue: "~/.max/workspace",
         placeholder: "path",
         navigation,
       }),

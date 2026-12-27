@@ -10,7 +10,7 @@ read_when:
 
 [Liquid AI's Decision models](https://docs.liquid.ai/lfm/models/d1) return
 Boolean probabilities, choices, and rubric scores from text, JSON, or images.
-Aurotrone connects directly to Liquid's native API. No OpenRouter account or
+Max connects directly to Liquid's native API. No OpenRouter account or
 TypeSafe credential is required.
 
 The `liquid-ai` plugin is an unpublished candidate. These instructions require a
@@ -22,9 +22,9 @@ the package metadata alone does not mean it is available on npm or AuroHub.
 From that checkout, install the local plugin and restart the Gateway:
 
 ```bash
-pnpm aurotrone plugins install ./extensions/liquid-ai
-pnpm aurotrone gateway restart
-pnpm aurotrone models auth login --provider liquid-ai --method api-key
+pnpm max plugins install ./extensions/liquid-ai
+pnpm max gateway restart
+pnpm max models auth login --provider liquid-ai --method api-key
 ```
 
 Enter your Liquid AI API key in the protected prompt. The provider also recognizes
@@ -83,7 +83,7 @@ Configured generation or routing parameters, including inherited agent defaults,
 are rejected instead of silently discarded. The native endpoint has no chat
 parameter contract.
 
-Aurotrone preserves the native Boolean probability, selected label, fractional
+Max preserves the native Boolean probability, selected label, fractional
 score, confidence, and rounded distributions. It does not normalize estimates
 or derive a score from the returned probabilities. Missing actual cost remains
 missing. Liquid reports input usage and zero output tokens; the adapter does
@@ -96,7 +96,7 @@ questions, must be smaller than 4,500,000 bytes. The host also limits decoded
 images to 4 MiB and text/JSON evidence to its normal Decision bounds. An image
 must use at most 10,000 patches, calculated as
 `ceil(width / 32) * ceil(height / 32)`, with an aspect ratio no greater than
-100:1. Aurotrone checks dimensions before sending; it never fetches remote image
+100:1. Max checks dimensions before sending; it never fetches remote image
 URLs, resizes evidence, or silently splits a batch. The JSON-body bound can reject
 an image that fits the decoded-image bound.
 

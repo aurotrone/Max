@@ -1,7 +1,7 @@
 import { isArtifactPreservingStateRead } from "../../state/artifact-preserving-state-reads.js";
 import { readConfigMachineStateAsync } from "../../state/config-machine-state-async.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
 import {
   cacheSharedAuthStoreOwnershipAtPath,
   getPreparedSharedAuthStoreOwnership,
@@ -13,7 +13,7 @@ import {
 import type { SharedAuthStoreOwnership } from "./types.js";
 
 export async function resolveSharedAuthStoreOwnershipAsync(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
 ): Promise<SharedAuthStoreOwnership> {
   const databasePath = context.admission.databasePath;
   const cached = getSharedAuthStoreOwnershipAtPath(databasePath);
@@ -38,14 +38,14 @@ export async function prepareSharedAuthStoreOwnership(
 ): Promise<SharedAuthStoreOwnership> {
   return (
     getPreparedSharedAuthStoreOwnership(env) ??
-    resolveSharedAuthStoreOwnershipAsync(captureAurotroneStateWorkerContext({ env }))
+    resolveSharedAuthStoreOwnershipAsync(captureMaxStateWorkerContext({ env }))
   );
 }
 
 export async function reloadSharedAuthStoreOwnership(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<SharedAuthStoreOwnership> {
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const value = await readConfigMachineStateAsync(
     SHARED_AUTH_STORE_STATE_KEY,
     { path: context.admission.databasePath, env: context.environment },

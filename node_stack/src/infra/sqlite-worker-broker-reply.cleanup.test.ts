@@ -32,8 +32,8 @@ vi.mock("node:child_process", () =>
   effects.forbid("spawn", "spawnSync", "exec", "execSync", "execFile", "execFileSync", "fork"),
 );
 // mock-isolation: Settlement must not enter native retention or transfer owners.
-vi.mock("../state/aurotrone-state-worker-error.js", () =>
-  effects.forbid("retainAurotroneStateWorkerErrorPayload"),
+vi.mock("../state/max-state-worker-error.js", () =>
+  effects.forbid("retainMaxStateWorkerErrorPayload"),
 );
 // mock-isolation: Pure settlement must not retain native admission.
 vi.mock("./sqlite-transaction.js", () => effects.forbid("retainSqliteWriteAdmissionService"));

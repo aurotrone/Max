@@ -11,7 +11,7 @@ import { createAnthropicPayloadLogger } from "../../anthropic-payload-log.js";
 import { createCacheTrace } from "../../cache-trace.js";
 import { bindCodeModeSessionStore } from "../../code-mode-session-store.js";
 import { DEFAULT_CONTEXT_TOKENS } from "../../defaults.js";
-import { getAurotroneSystemUpdateKind } from "../../internal-runtime-context.js";
+import { getMaxSystemUpdateKind } from "../../internal-runtime-context.js";
 import { MODEL_WITHOUT_TOOLS_SURFACE } from "../../model-tool-support.js";
 import type { AgentSession, SessionManager } from "../../sessions/index.js";
 import { withSessionManagerAppend } from "../../sessions/session-manager-append-admission.js";
@@ -179,7 +179,7 @@ export async function prepareEmbeddedAttemptSessionRuntime(input: {
     api: attempt.model.api,
     baseUrl: attempt.model.baseUrl,
     personalProfile: attempt.sessionUserProfileId,
-    harness: attempt.agentHarnessRuntimeOverride ?? attempt.agentHarnessId ?? "aurotrone",
+    harness: attempt.agentHarnessRuntimeOverride ?? attempt.agentHarnessId ?? "max",
     surface: offersProjectMove ? `${toolSurface}:project-move` : toolSurface,
   });
   const rankingEnabled =
@@ -356,7 +356,7 @@ export async function prepareEmbeddedAttemptSessionRuntime(input: {
   let projectedSystemPrompt: string | undefined;
   const sessionTools: { refresh?: () => void } = {};
   const isPromptUpdate = (message: unknown) =>
-    getAurotroneSystemUpdateKind(message) === "prompt-update";
+    getMaxSystemUpdateKind(message) === "prompt-update";
   const prepareSystemPromptUpdate: SystemPromptUpdatePreparation | undefined =
     usesSystemPromptSeries
       ? async (nextPrompt: string, freshlyRendered = false, permissionNotice?: string) => {
@@ -698,7 +698,7 @@ export async function prepareEmbeddedAttemptSessionRuntime(input: {
     }
   }
   resources.trajectoryRecorder = trajectoryRecorder;
-  if (process.env.AUROTRONE_BUILD_PRIVATE_QA === "1" && trajectoryRecorder && toolSearchCatalogRef) {
+  if (process.env.MAX_BUILD_PRIVATE_QA === "1" && trajectoryRecorder && toolSearchCatalogRef) {
     const recorder = trajectoryRecorder;
     const catalogRef = toolSearchCatalogRef;
     catalogRef.recordSearchDiscovery = (data) => recorder.recordEvent("tool.search.result", data);

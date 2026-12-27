@@ -1,5 +1,5 @@
-import type { LegacyInteractiveReply } from "aurotrone/plugin-sdk/interactive-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { LegacyInteractiveReply } from "max/plugin-sdk/interactive-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 export type SlackAuthoredTextPlacement = "none" | "blocks" | "outside-blocks";
 

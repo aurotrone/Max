@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { ToolProfileId } from "../../src/config/types.tools.js";
 
 export type OpenAiResponsesModelServer = {
@@ -13,14 +13,14 @@ export function createOpenAiResponsesModelConfig(params: {
   modelId: string;
   reasoning: boolean;
   toolProfile: ToolProfileId;
-}): AurotroneConfig {
+}): MaxConfig {
   const modelRef = `${params.providerId}/${params.modelId}`;
   return {
     plugins: { slots: { memory: "none" } },
     agents: {
       defaults: {
         model: { primary: modelRef },
-        models: { [modelRef]: { agentRuntime: { id: "aurotrone" } } },
+        models: { [modelRef]: { agentRuntime: { id: "max" } } },
         skipBootstrap: true,
         skills: [],
       },

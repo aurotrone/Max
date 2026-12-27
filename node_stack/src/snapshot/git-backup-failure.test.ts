@@ -4,9 +4,9 @@ import os from "node:os";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { dumpGitBackupDatabase, restoreGitBackupDirectory } from "./git-backup-codec.js";
 
 it.each(["invalid-json", "hash-mismatch", "read-error", "staging-open"] as const)(
@@ -17,10 +17,10 @@ it.each(["invalid-json", "hash-mismatch", "read-error", "staging-open"] as const
     const outputPath = path.join(root, "dump");
     const targetPath = path.join(root, "restored.sqlite");
     try {
-      const database = openAurotroneStateDatabase({ path: sourcePath }).db;
+      const database = openMaxStateDatabase({ path: sourcePath }).db;
       database.exec("CREATE TABLE content (id INTEGER PRIMARY KEY, body TEXT NOT NULL)");
       database.prepare("INSERT INTO content VALUES (?, ?)").run(1, "original");
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       const manifest = await dumpGitBackupDatabase({
         snapshotPath: sourcePath,
         outputPath,
@@ -58,7 +58,7 @@ it.each(["invalid-json", "hash-mismatch", "read-error", "staging-open"] as const
       ).toEqual([]);
     } finally {
       vi.restoreAllMocks();
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       await fs.rm(root, { recursive: true, force: true });
     }
   },

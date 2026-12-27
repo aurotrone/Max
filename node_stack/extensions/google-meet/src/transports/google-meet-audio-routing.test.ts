@@ -1,12 +1,12 @@
 import { runInNewContext } from "node:vm";
 import { JSDOM } from "jsdom";
-import { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
+import { MeetingPlatformAdapter } from "max/plugin-sdk/meeting-runtime";
 import { assert, expect, it, vi } from "vitest";
 import { meetStatusScript } from "./google-meet-page-scripts.js";
 import { GOOGLE_MEET_PLATFORM_ADAPTER } from "./google-meet-platform-adapter.js";
 
 const label = "BlackHole 2ch (Virtual)";
-const outputLabel = (name: string) => (name.includes("Aurotrone") ? "Aurotrone Meeting Audio" : name);
+const outputLabel = (name: string) => (name.includes("Max") ? "Max Meeting Audio" : name);
 const ready = (health: Parameters<typeof MeetingPlatformAdapter.isRealtimeRouteReady>[1]) =>
   MeetingPlatformAdapter.isRealtimeRouteReady("agent", health);
 const microphoneMenu = `<button aria-haspopup="menu" aria-label="Microphone: ${label}"></button>`;
@@ -48,7 +48,7 @@ async function inspectAudioPage(
         autoJoin: false,
         captionSessionId: "session-1",
         captureCaptions: false,
-        guestName: "Aurotrone Agent",
+        guestName: "Max Agent",
         readOnly: options.readOnly,
       })})()`,
       {
@@ -125,8 +125,8 @@ it.each([true, false])(
 
 it.each([
   ["BlackHole 2ch", true],
-  ["Monitor of Aurotrone Meeting Audio", true],
-  ["Aurotrone Meeting Audio", false],
+  ["Monitor of Max Meeting Audio", true],
+  ["Max Meeting Audio", false],
 ] as const)("routes %s only after input verification (%s)", async (deviceLabel, verified) => {
   const { health } = await inspectAudioPage(
     `<select aria-label="Microphone"><option>MacBook Microphone</option>${verified ? `<option>${deviceLabel}</option>` : ""}</select>`,
@@ -150,7 +150,7 @@ it.each([
     ...(verified
       ? { audioInputDeviceLabel: deviceLabel, audioOutputDeviceLabel: outputLabel(deviceLabel) }
       : {
-          audioInputRouteError: "Meet did not confirm Aurotrone Meeting Audio as its microphone.",
+          audioInputRouteError: "Meet did not confirm Max Meeting Audio as its microphone.",
           manualAction: { reason: "meet-audio-choice-required" },
         }),
   });
@@ -177,8 +177,8 @@ it.each([
     URL,
     location: { href },
     window: {
-      __aurotroneMeetAudioSession: owns ? "session-1" : "session-2",
-      __aurotroneMeetPlayback: { early: true },
+      __maxMeetAudioSession: owns ? "session-1" : "session-2",
+      __maxMeetPlayback: { early: true },
     },
     document: {
       querySelectorAll: () => [
@@ -197,7 +197,7 @@ it("parses input-route health and retries until both routes are ready", () => {
     inCall: true,
     micMuted: false,
     audioInputRouted: true,
-    audioInputDeviceLabel: "Aurotrone Meeting Audio",
+    audioInputDeviceLabel: "Max Meeting Audio",
     audioOutputRouted: false,
     manualAction: { reason: "meet-audio-choice-required", message: "Select the virtual speaker" },
   };

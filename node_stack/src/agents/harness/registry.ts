@@ -65,8 +65,8 @@ export function registerAgentHarness(
   const id = harness.id.trim();
   const harnesses = requireActivePluginRegistry().agentHarnesses;
   const pluginId = resolveDirectPluginRegistrationOwner(options?.ownerPluginId) ?? "core";
-  if (id === "aurotrone") {
-    throw new Error('agent harness id "aurotrone" is reserved for the built-in runtime');
+  if (id === "max") {
+    throw new Error('agent harness id "max" is reserved for the built-in runtime');
   }
   if (
     options?.nativeCompaction &&

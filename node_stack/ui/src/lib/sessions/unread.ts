@@ -1,5 +1,5 @@
-import { ErrorCodes } from "@aurotrone/gateway-client/browser";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { ErrorCodes } from "@max/gateway-client/browser";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { resolveGatewayReadRetryDelayMs } from "../gateway-availability.ts";
 
 export class SessionUnreadPatchGuard {

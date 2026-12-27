@@ -7,7 +7,7 @@ import { isMainThread } from "node:worker_threads";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
 if (isMainThread) {
-  const directory = process.env.AUROTRONE_PERF_RESTART_METRICS_DIR;
+  const directory = process.env.MAX_PERF_RESTART_METRICS_DIR;
   assert(directory, "Restart metrics require an explicit evidence directory");
   const { onDiagnosticEvent } = await import("../../src/infra/diagnostic-events.ts");
   const inspector = new Session();

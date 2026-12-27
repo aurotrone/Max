@@ -1,5 +1,5 @@
-import type { ProgressCard, ProgressCardGetParams } from "@aurotrone/gateway-protocol";
-import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
+import type { ProgressCard, ProgressCardGetParams } from "@max/gateway-protocol";
+import { MAX_DATE_TIMESTAMP_MS } from "@max/normalization-core/number-coercion";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { GatewayRequestError } from "../api/gateway-connect-errors.ts";

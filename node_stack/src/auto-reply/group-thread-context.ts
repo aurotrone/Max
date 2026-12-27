@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { ExecutionIdentityAdmissionToken } from "../audit/execution-identity-admission.js";
 import type {
   PluginHookMessageContext,
@@ -32,7 +32,7 @@ type GroupThreadScope = {
 };
 
 const turns = resolveGlobalSingleton(
-  Symbol.for("aurotrone.groupThreadContext"),
+  Symbol.for("max.groupThreadContext"),
   () => new AsyncLocalStorage<GroupThreadScope & { active: boolean }>(),
 );
 
@@ -46,7 +46,7 @@ type ToolReplyCapture = {
   source?: ToolReplySource;
 };
 const toolReplies = resolveGlobalSingleton(
-  Symbol.for("aurotrone.groupThreadToolReplies"),
+  Symbol.for("max.groupThreadToolReplies"),
   () => new AsyncLocalStorage<ToolReplyCapture>(),
 );
 

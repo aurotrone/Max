@@ -15,11 +15,11 @@ import { acquireFileLockSync } from "../infra/file-lock-manager.js";
 import { resolveGatewayStateOwnerPath } from "../infra/gateway-state-owner.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
 import { getCliProcessTestTimeout } from "./cli-process-child.test-helpers.js";
 
@@ -28,29 +28,29 @@ const tempDirs = createFixtureLifetime();
 afterEach(() => tempDirs.cleanup());
 
 function createFixture() {
-  const root = tempDirs.createTempDir("aurotrone-service-capability-");
+  const root = tempDirs.createTempDir("max-service-capability-");
   const stateDir = path.join(root, "state");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   fs.writeFileSync(configPath, '{"gateway":{"mode":"local"}}\n');
   const env = {
     PATH: process.env.PATH,
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_NO_RESPAWN: "1",
+    MAX_HOME: root,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_NO_RESPAWN: "1",
     NODE_DISABLE_COMPILE_CACHE: "1",
-    AUROTRONE_HIDE_BANNER: "1",
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_DEBUG_PROXY_ENABLED: "1",
-    AUROTRONE_UPDATE_IN_PROGRESS: "1",
+    MAX_HIDE_BANNER: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_DEBUG_PROXY_ENABLED: "1",
+    MAX_UPDATE_IN_PROGRESS: "1",
   };
-  const databasePath = openAurotroneStateDatabase({ env }).path;
-  closeAurotroneStateDatabaseForTest();
+  const databasePath = openMaxStateDatabase({ env }).path;
+  closeMaxStateDatabaseForTest();
   const legacy = new DatabaseSync(databasePath);
-  legacy.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};
-    UPDATE schema_meta SET schema_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};`);
+  legacy.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION - 1};
+    UPDATE schema_meta SET schema_version = ${MAX_STATE_SCHEMA_VERSION - 1};`);
   legacy.close();
   const entry = fileURLToPath(resolveRuntimeWorkerUrl(cliRecoveryEntrypoints.cli));
   const source = /\.[cm]?ts$/u.test(entry);
@@ -160,7 +160,7 @@ it(
       }
       const version = await fixture.run(["--version"]);
       expect(version.code, version.stderr).toBe(0);
-      expect(version.stdout).toMatch(/^Aurotrone /u);
+      expect(version.stdout).toMatch(/^Max /u);
       expect(fixture.probeOperations()).toEqual(["ready", "ready", "ready"]);
       expect(snapshotState(fixture.stateDir)).toEqual(before);
     } finally {

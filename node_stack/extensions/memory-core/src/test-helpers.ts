@@ -3,23 +3,23 @@ import path from "node:path";
 import {
   ensureMemoryEntryOriginsSchema,
   recordMemoryEntryOriginsInDatabase,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import {
-  openAurotroneAgentDatabase,
-  withAurotroneAgentDatabaseWrite,
-} from "aurotrone/plugin-sdk/sqlite-runtime";
+  openMaxAgentDatabase,
+  withMaxAgentDatabaseWrite,
+} from "max/plugin-sdk/sqlite-runtime";
 import {
   requireNativeSqliteDatabase,
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { runSqliteImmediateTransactionSync } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+  closeMaxAgentDatabasesForTest,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { runSqliteImmediateTransactionSync } from "max/plugin-sdk/sqlite-worker-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { afterAll, beforeAll } from "vitest";
 import { configureMemoryCoreState } from "./memory-core-state.js";
 import {
@@ -30,7 +30,7 @@ import {
 const MEMORY_CORE_PLUGIN_ID = "memory-core";
 
 export function readMemoryForgetTombstonesForTest(params: { agentId: string }) {
-  const { db } = openAurotroneAgentDatabase(params);
+  const { db } = openMaxAgentDatabase(params);
   return db
     .prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = ?")
     .get("memory_session_tombstones")
@@ -45,7 +45,7 @@ export function readMemoryForgetTombstonesForTest(params: { agentId: string }) {
 export async function seedMemoryEntryOriginsForTest(
   params: Parameters<typeof recordMemoryEntryOriginsInDatabase>[1],
 ) {
-  return await withAurotroneAgentDatabaseWrite({ agentId: params.agentId }, ({ db }) => {
+  return await withMaxAgentDatabaseWrite({ agentId: params.agentId }, ({ db }) => {
     const native = requireNativeSqliteDatabase(db);
     ensureMemoryEntryOriginsSchema(native);
     return runSqliteImmediateTransactionSync(native, () =>
@@ -57,7 +57,7 @@ export async function seedMemoryEntryOriginsForTest(
 export function seedMemoryForgetTombstones(
   params: Parameters<typeof recordMemorySessionTombstonesInDatabase>[1],
 ): number {
-  const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: params.agentId }).db);
+  const db = requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId: params.agentId }).db);
   ensureMemorySessionTombstones(db);
   return recordMemorySessionTombstonesInDatabase(db, params);
 }
@@ -83,7 +83,7 @@ export function createMemoryCoreTestHarness() {
   beforeAll(async () => {
     await configureMemoryCoreStateForTests();
     fixtureRoot = await fs.mkdtemp(
-      path.join(resolvePreferredAurotroneTmpDir(), "memory-core-test-fixtures-"),
+      path.join(resolvePreferredMaxTmpDir(), "memory-core-test-fixtures-"),
     );
   });
 
@@ -91,8 +91,8 @@ export function createMemoryCoreTestHarness() {
     if (!fixtureRoot) {
       return;
     }
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     await fs.rm(fixtureRoot, { recursive: true, force: true });
     resetMemoryCoreStateForTests();

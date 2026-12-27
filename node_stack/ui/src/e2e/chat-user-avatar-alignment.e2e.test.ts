@@ -35,7 +35,7 @@ suite.define(() => {
           {
             role: "user",
             content: [{ type: "text", text: "Review this portrait." }],
-            __aurotrone: {
+            __max: {
               senderIdentity: { type: "profile", id: "riley" },
               senderName: "Riley",
               senderProfileAvatarUrl: "/api/users/riley/avatar?v=1",
@@ -53,7 +53,7 @@ suite.define(() => {
           .poll(() =>
             page.evaluate(() =>
               Object.keys(localStorage).some((key) =>
-                key.startsWith("aurotrone.control.bootRecord.v1:"),
+                key.startsWith("max.control.bootRecord.v1:"),
               ),
             ),
           )
@@ -104,7 +104,7 @@ suite.define(() => {
           {
             role: "user",
             content: [{ type: "text", text: "Review this image." }],
-            __aurotrone: {
+            __max: {
               senderIdentity: { type: "profile", id: "riley" },
               senderName: "Riley",
               senderProfileAvatarUrl: "/api/users/riley/avatar",
@@ -175,7 +175,7 @@ suite.define(() => {
         historyMessages: [
           {
             role: "user",
-            __aurotrone: {
+            __max: {
               senderIdentity: { type: "profile", id: self ? "alex" : "riley" },
               senderName: self ? "Alex" : "Riley",
             },

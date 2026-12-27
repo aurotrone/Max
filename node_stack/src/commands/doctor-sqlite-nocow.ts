@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
-import { root as fsSafeRoot } from "@aurotrone/fs-safe/root";
+import { root as fsSafeRoot } from "@max/fs-safe/root";
 import { z } from "zod";
 import { requireDirectorySync, syncDirectory } from "../infra/directory-durability.js";
 import { copyFileHandle, hashFileDescriptorSync } from "../infra/file-descriptor.js";
@@ -50,7 +50,7 @@ export function inspectDoctorSqliteNoCow(paths: readonly string[]) {
       ) {
         result.paths.push(pathname);
         result.notes.push(
-          `SQLite store on btrfs without NOCOW: ${pathname}. Run aurotrone doctor --fix to rewrite it while the Gateway is stopped.`,
+          `SQLite store on btrfs without NOCOW: ${pathname}. Run max doctor --fix to rewrite it while the Gateway is stopped.`,
         );
       }
     } catch (error) {
@@ -153,7 +153,7 @@ const identitySchema = z.object({
   ino: z.string().regex(/^\d+$/u),
 });
 const markerSchema = z.object({
-  owner: z.literal("aurotrone-sqlite-nocow-v1"),
+  owner: z.literal("max-sqlite-nocow-v1"),
   directory: z.string(),
   staging: identitySchema,
   files: z.array(
@@ -408,7 +408,7 @@ export async function repairDoctorSqliteNoCow(params: {
       backup = fs.mkdtempSync(`${directory}.nocow-backup-`);
       setSqliteDirectoryNoCow(backup);
       const marker = {
-        owner: "aurotrone-sqlite-nocow-v1",
+        owner: "max-sqlite-nocow-v1",
         directory,
         staging: fileIdentity(fs.statSync(backup, { bigint: true })),
         files: rewrites.map((pathname) => ({
@@ -511,7 +511,7 @@ export async function repairDoctorSqliteNoCow(params: {
         result.warnings.push(`NOCOW staging cleanup failed: ${String(cleanupError)}`);
       }
       result.warnings.push(
-        `SQLite NOCOW repair skipped for ${directory}: ${String(error)}. Originals remain in place or in ${backup ?? "their original directory"}. Required: GNU mv with --exchange/--no-copy, fuser (psmisc), getfacl/setfacl (acl). See https://docs.aurotrone.ai/reference/database-schemas/integrity-and-recovery#btrfs-and-nocow.`,
+        `SQLite NOCOW repair skipped for ${directory}: ${String(error)}. Originals remain in place or in ${backup ?? "their original directory"}. Required: GNU mv with --exchange/--no-copy, fuser (psmisc), getfacl/setfacl (acl). See https://docs.max.ai/reference/database-schemas/integrity-and-recovery#btrfs-and-nocow.`,
       );
     } finally {
       if (rewritten.size > 0) {

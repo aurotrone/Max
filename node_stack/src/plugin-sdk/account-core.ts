@@ -1,4 +1,4 @@
-export type { AurotroneConfig } from "../config/config.js";
+export type { MaxConfig } from "../config/config.js";
 
 export { createAccountActionGate } from "../channels/plugins/account-action-gate.js";
 export {

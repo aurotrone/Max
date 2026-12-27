@@ -1,12 +1,12 @@
-# Aurotrone Qianfan Provider
+# Max Qianfan Provider
 
-Official Aurotrone provider plugin for Qianfan.
+Official Max provider plugin for Qianfan.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/qianfan-provider
-aurotrone gateway restart
+max plugins install @max/qianfan-provider
+max gateway restart
 ```
 
-See <https://docs.aurotrone.ai/providers/qianfan> for setup and configuration.
+See <https://docs.max.ai/providers/qianfan> for setup and configuration.

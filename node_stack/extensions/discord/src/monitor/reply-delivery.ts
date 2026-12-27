@@ -1,20 +1,20 @@
-import { formatReasoningMessage, resolveAgentAvatar } from "aurotrone/plugin-sdk/agent-runtime";
-import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { formatReasoningMessage, resolveAgentAvatar } from "max/plugin-sdk/agent-runtime";
+import { createChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
 import {
   buildOutboundSessionContext,
   listMessageReceiptPlatformIds,
   sendDurableMessageBatch,
   type OutboundIdentity,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import type {
   MarkdownTableMode,
-  AurotroneConfig,
+  MaxConfig,
   ReplyToMode,
-} from "aurotrone/plugin-sdk/config-contracts";
-import type { ChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/config-contracts";
+import type { ChunkMode } from "max/plugin-sdk/reply-chunking";
+import type { ReplyPayload } from "max/plugin-sdk/reply-dispatch-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import type { RequestClient } from "../internal/discord.js";
 import { sendMessageDiscord, sendVoiceMessageDiscord } from "../send.js";
 import type { DiscordAllowedMentions } from "../send.shared.js";
@@ -85,7 +85,7 @@ function resolveBoundThreadBinding(params: {
 }
 
 function resolveBindingIdentity(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   binding: DiscordThreadBindingLookupRecord | undefined,
 ): OutboundIdentity | undefined {
   if (!binding) {
@@ -122,7 +122,7 @@ function formatDiscordReasoningPayload(payload: ReplyPayload): ReplyPayload {
 }
 
 export async function deliverDiscordReply(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   replies: ReplyPayload[];
   target: string;
   token: string;

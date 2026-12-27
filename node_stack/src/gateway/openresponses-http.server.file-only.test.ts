@@ -57,9 +57,9 @@ async function postInput(input: unknown, instructions?: string) {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-aurotrone-scopes": "operator.write",
+      "x-max-scopes": "operator.write",
     },
-    body: JSON.stringify({ model: "aurotrone", input, instructions }),
+    body: JSON.stringify({ model: "max", input, instructions }),
   });
   expect(res.status, await res.text()).toBe(200);
   expect(agentCommandMock).toHaveBeenCalledTimes(1);
@@ -210,9 +210,9 @@ describe("OpenResponses file-only input that renders to images", () => {
     }));
     const res = await fetch(`http://127.0.0.1:${port}/v1/responses`, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-aurotrone-scopes": "operator.write" },
+      headers: { "content-type": "application/json", "x-max-scopes": "operator.write" },
       body: JSON.stringify({
-        model: "aurotrone",
+        model: "max",
         input: [message(parts), message("Answer without fetching history.")],
       }),
     });

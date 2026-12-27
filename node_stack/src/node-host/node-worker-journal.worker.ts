@@ -2,7 +2,7 @@ import {
   canonicalize,
   isOlderSnapshot,
   mergeFreshnessState,
-} from "../../packages/aurotrone-id-protocol/src/index.js";
+} from "../../packages/max-id-protocol/src/index.js";
 import { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import { updateConfigMachineStateInDatabase } from "../state/config-machine-state-write.js";
 import type {
@@ -20,15 +20,15 @@ import { NodeWorkerLaunchKernel } from "./node-worker-launch-store.kernel.js";
 import { NodeWorkerPreparedWorkspaceKernel } from "./node-worker-prepared-workspace-store.kernel.js";
 import { NodeWorkerTurnKernel } from "./node-worker-turn-store.kernel.js";
 import {
-  sameNodeHostAurotroneIdIdentity,
-  sameNodeHostAurotroneIdScope,
-  type SavedNodeHostAurotroneIdTarget,
-} from "./aurotrone-id-target.js";
+  sameNodeHostMaxIdIdentity,
+  sameNodeHostMaxIdScope,
+  type SavedNodeHostMaxIdTarget,
+} from "./max-id-target.js";
 
 function mergeTargetTrust(
-  current: SavedNodeHostAurotroneIdTarget,
-  candidate: SavedNodeHostAurotroneIdTarget,
-): SavedNodeHostAurotroneIdTarget {
+  current: SavedNodeHostMaxIdTarget,
+  candidate: SavedNodeHostMaxIdTarget,
+): SavedNodeHostMaxIdTarget {
   if (current.v === 2 || candidate.v === 2) {
     if (
       current.v !== 2 ||
@@ -36,7 +36,7 @@ function mergeTargetTrust(
       (current.route.revision === candidate.route.revision &&
         current.route.routeDigest !== candidate.route.routeDigest)
     ) {
-      throw new Error("Aurotrone ID has conflicting node routes");
+      throw new Error("Max ID has conflicting node routes");
     }
     return current.route.revision > candidate.route.revision ? current : candidate;
   }
@@ -44,7 +44,7 @@ function mergeTargetTrust(
     current.pin.binding_seq === candidate.pin.binding_seq &&
     canonicalize(current.evidence.binding.body) !== canonicalize(candidate.evidence.binding.body)
   ) {
-    throw new Error("Aurotrone ID has conflicting bindings at the same sequence");
+    throw new Error("Max ID has conflicting bindings at the same sequence");
   }
   const binding = current.pin.binding_seq > candidate.pin.binding_seq ? current : candidate;
   const freshness = candidate.freshness
@@ -58,21 +58,21 @@ function mergeGatewayTrust(
   candidate: NodeHostGatewayConfig | undefined,
 ): NodeHostGatewayConfig | undefined {
   if (
-    current?.kind !== "aurotrone-id" ||
-    candidate?.kind !== "aurotrone-id" ||
-    !current.aurotroneId ||
-    !candidate.aurotroneId ||
-    !sameNodeHostAurotroneIdIdentity(current.aurotroneId, candidate.aurotroneId)
+    current?.kind !== "max-id" ||
+    candidate?.kind !== "max-id" ||
+    !current.maxId ||
+    !candidate.maxId ||
+    !sameNodeHostMaxIdIdentity(current.maxId, candidate.maxId)
   ) {
     return candidate;
   }
   return {
-    kind: "aurotrone-id",
-    aurotroneId: {
-      ...mergeTargetTrust(current.aurotroneId, candidate.aurotroneId),
-      relayUrl: candidate.aurotroneId.relayUrl,
-      ...(candidate.aurotroneId.discoveryUrl
-        ? { discoveryUrl: candidate.aurotroneId.discoveryUrl }
+    kind: "max-id",
+    maxId: {
+      ...mergeTargetTrust(current.maxId, candidate.maxId),
+      relayUrl: candidate.maxId.relayUrl,
+      ...(candidate.maxId.discoveryUrl
+        ? { discoveryUrl: candidate.maxId.discoveryUrl }
         : {}),
     },
   };
@@ -115,17 +115,17 @@ function configureNodeHostInWorker(
   );
 }
 
-function refreshNodeHostAurotroneIdTargetInWorker(
+function refreshNodeHostMaxIdTargetInWorker(
   [input]: [
     {
       nodeId: string;
-      expected: SavedNodeHostAurotroneIdTarget;
-      target: SavedNodeHostAurotroneIdTarget;
+      expected: SavedNodeHostMaxIdTarget;
+      target: SavedNodeHostMaxIdTarget;
       updatedAtMs: number;
     },
   ],
   { write }: WorkerWriteOperationContext,
-): { target: SavedNodeHostAurotroneIdTarget; superseded: boolean } {
+): { target: SavedNodeHostMaxIdTarget; superseded: boolean } {
   return write(
     ({ db }) => {
       requestSqliteWorkerOperationAdmission({
@@ -138,16 +138,16 @@ function refreshNodeHostAurotroneIdTargetInWorker(
         "nodeHost.config",
         (stored) => {
           const existing = stored === undefined ? undefined : normalizeStoredNodeHostConfig(stored);
-          const current = existing?.gateway?.aurotroneId;
+          const current = existing?.gateway?.maxId;
           if (
             !existing ||
             existing.nodeId !== input.nodeId ||
-            existing.gateway?.kind !== "aurotrone-id" ||
+            existing.gateway?.kind !== "max-id" ||
             !current ||
-            !sameNodeHostAurotroneIdScope(current, input.expected) ||
-            !sameNodeHostAurotroneIdScope(current, input.target)
+            !sameNodeHostMaxIdScope(current, input.expected) ||
+            !sameNodeHostMaxIdScope(current, input.target)
           ) {
-            throw new Error("Aurotrone ID node configuration changed during refresh");
+            throw new Error("Max ID node configuration changed during refresh");
           }
           const target = mergeTargetTrust(current, input.target);
           result.target = target;
@@ -168,14 +168,14 @@ function refreshNodeHostAurotroneIdTargetInWorker(
                 );
           return {
             ...existing,
-            gateway: { kind: "aurotrone-id", aurotroneId: target },
+            gateway: { kind: "max-id", maxId: target },
           };
         },
         input.updatedAtMs,
       );
       return result;
     },
-    { operationLabel: "node-host.refresh-aurotrone-id-target" },
+    { operationLabel: "node-host.refresh-max-id-target" },
   );
 }
 
@@ -203,7 +203,7 @@ const turn = journalKernel(
 
 export const nodeWorkerJournalOperations = {
   "nodeWorker.configure": configureNodeHostInWorker,
-  "nodeWorker.refreshAurotroneIdTarget": refreshNodeHostAurotroneIdTargetInWorker,
+  "nodeWorker.refreshMaxIdTarget": refreshNodeHostMaxIdTargetInWorker,
   "nodeWorker.prepared.find": preparedRead((kernel) => kernel.find.bind(kernel)),
   "nodeWorker.prepared.list": preparedRead((kernel) => kernel.list.bind(kernel)),
   "nodeWorker.prepared.register": preparedWrite((kernel) => kernel.register.bind(kernel)),

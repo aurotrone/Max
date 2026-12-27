@@ -5,30 +5,30 @@ import { listGitTrackedFiles } from "../../test-utils/repo-files.js";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../../..");
 const LEGACY_MODEL_CATALOG_BRIDGES = new Map([
-  [path.join(REPO_ROOT, "src/agents/provider-id.ts"), "@aurotrone/model-catalog-core/provider-id"],
+  [path.join(REPO_ROOT, "src/agents/provider-id.ts"), "@max/model-catalog-core/provider-id"],
   [
     path.join(REPO_ROOT, "src/model-catalog/refs.ts"),
-    "@aurotrone/model-catalog-core/model-catalog-refs",
+    "@max/model-catalog-core/model-catalog-refs",
   ],
   [
     path.join(REPO_ROOT, "src/model-catalog/normalize.ts"),
-    "@aurotrone/model-catalog-core/model-catalog-normalize",
+    "@max/model-catalog-core/model-catalog-normalize",
   ],
   [
     path.join(REPO_ROOT, "src/model-catalog/types.ts"),
-    "@aurotrone/model-catalog-core/model-catalog-types",
+    "@max/model-catalog-core/model-catalog-types",
   ],
   [
     path.join(REPO_ROOT, "src/config/model-refs.ts"),
-    "@aurotrone/model-catalog-core/configured-model-refs",
+    "@max/model-catalog-core/configured-model-refs",
   ],
   [
     path.join(REPO_ROOT, "src/shared/provider-model-id-normalization.ts"),
-    "@aurotrone/model-catalog-core/provider-model-id-normalization",
+    "@max/model-catalog-core/provider-model-id-normalization",
   ],
   [
     path.join(REPO_ROOT, "src/plugin-sdk/provider-model-id-normalize.ts"),
-    "@aurotrone/model-catalog-core/provider-model-id-normalize",
+    "@max/model-catalog-core/provider-model-id-normalize",
   ],
 ]);
 

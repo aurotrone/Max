@@ -41,7 +41,7 @@ beforeEach(() => {
   Object.defineProperty(process, "connected", { configurable: true, value: true, writable: true });
   process.disconnect = disconnect.mockReset();
   runtime.releaseProcessStdin.mockReset();
-  vi.stubEnv("AUROTRONE_DEBUG", undefined);
+  vi.stubEnv("MAX_DEBUG", undefined);
 });
 
 afterEach(() => {

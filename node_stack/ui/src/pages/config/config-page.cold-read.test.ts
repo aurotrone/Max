@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRouter } from "@aurotrone/uirouter";
+import { expectDefined } from "@max/normalization-core";
+import { createRouter } from "@max/uirouter";
 import { createComponent, createRoot } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred as deferred } from "../../../../test/helpers/promise.js";
@@ -147,13 +147,13 @@ describe("ConfigPage cold reads", () => {
     const { gateway } = source;
     const runtimeConfig = createRuntimeConfigCapability(gateway);
     const postMessage = vi.fn();
-    vi.stubGlobal("webkit", { messageHandlers: { aurotroneNotifications: { postMessage } } });
+    vi.stubGlobal("webkit", { messageHandlers: { maxNotifications: { postMessage } } });
     const nativeNotifications = expectDefined(
       createNativeNotificationsCapability(),
       "native owner",
     );
     window.dispatchEvent(
-      new CustomEvent("aurotrone:native-notifications-status", {
+      new CustomEvent("max:native-notifications-status", {
         detail: { permission: "notDetermined" },
       }),
     );
@@ -274,7 +274,7 @@ describe("ConfigPage cold reads", () => {
         [...sidebar.querySelectorAll<HTMLInputElement>(".settings-toggle__input")].at(-1);
       expect(mounted.container.querySelector("#config-sections-tab-ui")).not.toBeNull();
       expect(request).not.toHaveBeenCalled();
-      expect(sidebar.querySelector("aurotrone-select-picker")).toBeNull();
+      expect(sidebar.querySelector("max-select-picker")).toBeNull();
       sidebar.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
       await waitForSolid(() => {
         expect(reads).toBe(1);
@@ -285,7 +285,7 @@ describe("ConfigPage cold reads", () => {
         expect(sidebar.textContent).toContain("Synthetic lower settings failed"),
       );
       expect(mounted.container.querySelector("#settings-appearance-typography")).toBe(typography);
-      expect(sidebar.querySelector("aurotrone-select-picker")).toBeNull();
+      expect(sidebar.querySelector("max-select-picker")).toBeNull();
       expectDefined(
         sidebar.querySelector<HTMLButtonElement>(".config-content-callout button"),
         "retry",

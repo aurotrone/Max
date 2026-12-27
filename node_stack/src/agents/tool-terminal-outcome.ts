@@ -1,5 +1,5 @@
-import { asOptionalRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord as asRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { buildPluginToolMetadataKey } from "../plugins/tool-metadata.js";
 import {
   consumeTrackedToolExecutionStarted,
@@ -11,7 +11,7 @@ import type { EmbeddedRunAttemptParams } from "./embedded-agent-runner/run/types
 import { extractToolErrorMessage } from "./embedded-agent-tool-results.js";
 import {
   isToolCallDispatcherName,
-  stripAurotroneMcpToolPrefix,
+  stripMaxMcpToolPrefix,
   unwrapToolCallForDisplay,
 } from "./tool-display-call.js";
 import {
@@ -29,7 +29,7 @@ import { TOOL_DESCRIBE_RAW_TOOL_NAME, TOOL_SEARCH_RAW_TOOL_NAME } from "./tool-s
 const knowledgeRememberOwner = buildPluginToolMetadataKey("knowledge", "knowledge_remember");
 
 function isToolDiscovery(toolName: string): boolean {
-  const name = normalizeToolPolicyName(stripAurotroneMcpToolPrefix(toolName));
+  const name = normalizeToolPolicyName(stripMaxMcpToolPrefix(toolName));
   return name === TOOL_SEARCH_RAW_TOOL_NAME || name === TOOL_DESCRIBE_RAW_TOOL_NAME;
 }
 

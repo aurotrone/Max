@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { onTestFinished } from "vitest";
 import type { GatewayRequestContext } from "../../../gateway/server-methods/types.js";
 import { resolvePreparedRunAdmission } from "../../admitted-run-context.js";

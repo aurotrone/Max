@@ -1,5 +1,5 @@
-import { runInDetachedAsyncContext } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+import { runInDetachedAsyncContext } from "max/plugin-sdk/concurrency-runtime";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 import { defineCodexBuildState } from "../build-state.js";
 import type { CodexAppServerClient } from "./client.js";
 import type { CodexAppServerStartOptions } from "./config-contracts.js";
@@ -147,7 +147,7 @@ export function ownCodexStartup<T>(
 }
 
 export const getSharedCodexAppServerClientState = defineCodexBuildState(
-  "aurotrone.codexAppServerClientState",
+  "max.codexAppServerClientState",
   (): SharedCodexAppServerClientState => ({
     clients: new Map(),
     liveClients: new Set(),

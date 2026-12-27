@@ -86,8 +86,8 @@ function hostedFeedEntry({
     }),
     title,
     ...fields,
-    publisher: { id: "aurotrone", trust: "official" },
-    aurotrone: pluginId
+    publisher: { id: "max", trust: "official" },
+    max: pluginId
       ? {
           plugin: { id: pluginId, label: title },
           catalog: { featured: catalogFeatured, order },
@@ -103,7 +103,7 @@ function compositionEntry(
 ) {
   return {
     featured: true,
-    aurotrone: {
+    max: {
       plugin: { id, label: id },
       catalog: { featured: true, order },
       install,
@@ -131,7 +131,7 @@ describe("plugin management Featured authority", () => {
   it("orders live featured packages by when they were featured", async () => {
     const entry = (name: string, title: string, order: number, featuredAt?: number) =>
       hostedFeedEntry({
-        packageName: `@aurotrone/${name}`,
+        packageName: `@max/${name}`,
         title,
         featured: true,
         order,
@@ -146,9 +146,9 @@ describe("plugin management Featured authority", () => {
     const catalog = await list();
 
     expect(catalog.plugins.map((plugin) => plugin.id)).toEqual([
-      "@aurotrone/newest-featured",
-      "@aurotrone/older-popular",
-      "@aurotrone/legacy-featured",
+      "@max/newest-featured",
+      "@max/older-popular",
+      "@max/legacy-featured",
     ]);
     expect(catalog.plugins.map((plugin) => plugin.featuredAt)).toEqual([200, 100, undefined]);
   });
@@ -164,14 +164,14 @@ describe("plugin management Featured authority", () => {
     [
       "legacy hosted row without featured",
       undefined,
-      { packageName: "@aurotrone/diffs", title: "Diffs" },
+      { packageName: "@max/diffs", title: "Diffs" },
       { id: "diffs", featured: false, install: { source: "official", pluginId: "diffs" } },
     ],
     [
       "stale embedded curation on an unmatched live package",
       undefined,
       {
-        packageName: "@aurotrone/new-tool",
+        packageName: "@max/new-tool",
         title: "New Tool",
         featured: false,
         pluginId: "new-tool",
@@ -186,9 +186,9 @@ describe("plugin management Featured authority", () => {
         id: "diffs",
         name: "Diffs",
         origin: "global",
-        installRecord: { source: "npm", spec: "@aurotrone/diffs" },
+        installRecord: { source: "npm", spec: "@max/diffs" },
       },
-      { packageName: "@aurotrone/diffs", title: "Diffs", featured: false },
+      { packageName: "@max/diffs", title: "Diffs", featured: false },
       { id: "diffs", installed: true, featured: false, order: 40 },
     ],
   ])("uses hosted curation for %s", async (_name, local, feed, expected) => {
@@ -203,13 +203,13 @@ describe("plugin management Featured authority", () => {
       {
         id: "firecrawl",
         name: "firecrawl",
-        packageName: "@aurotrone/firecrawl-plugin",
+        packageName: "@max/firecrawl-plugin",
         featured: false,
-        description: "Optional Aurotrone capability.",
+        description: "Optional Max capability.",
       },
       [
         hostedFeedEntry({
-          packageName: "@aurotrone/firecrawl-plugin",
+          packageName: "@max/firecrawl-plugin",
           title: "FireCrawl",
           featured: true,
           featuredAt,
@@ -226,13 +226,13 @@ describe("plugin management Featured authority", () => {
       id: "firecrawl",
       name: "FireCrawl",
       description,
-      packageName: "@aurotrone/firecrawl-plugin",
+      packageName: "@max/firecrawl-plugin",
       featured: true,
       featuredAt,
       order: 10,
       hasIcon: true,
     });
-    expect(await icons("firecrawl")).toEqual(aurohubIcon("@aurotrone/firecrawl-plugin"));
+    expect(await icons("firecrawl")).toEqual(aurohubIcon("@max/firecrawl-plugin"));
   });
 
   it("does not identify a package-less private bundled plugin by hosted runtime id", async () => {
@@ -266,7 +266,7 @@ describe("plugin management Featured authority", () => {
       id: "diffs",
       name: "Diffs",
       origin: "global" as const,
-      installRecord: { source: "npm", spec: "@aurotrone/diffs" },
+      installRecord: { source: "npm", spec: "@max/diffs" },
     },
     { id: "published-plugin", name: "Published bundled plugin", origin: "bundled" as const },
   ])(
@@ -274,16 +274,16 @@ describe("plugin management Featured authority", () => {
     async (plugin) => {
       mocks.bundledEntries = [
         compositionEntry(plugin.id, {
-          aurohubSpec: `aurohub:@aurotrone/${plugin.id}`,
-          npmSpec: `@aurotrone/${plugin.id}`,
+          aurohubSpec: `aurohub:@max/${plugin.id}`,
+          npmSpec: `@max/${plugin.id}`,
         }),
       ];
       setCatalog(plugin);
 
       expectOnlyPlugin(await list(), {
         id: plugin.id,
-        packageName: `@aurotrone/${plugin.id}`,
-        aurohubPackage: `@aurotrone/${plugin.id}`,
+        packageName: `@max/${plugin.id}`,
+        aurohubPackage: `@max/${plugin.id}`,
         featured: false,
         order: 10,
       });
@@ -291,13 +291,13 @@ describe("plugin management Featured authority", () => {
   );
 
   it("preserves npm-only bundled curation outside the hosted producer identity", async () => {
-    mocks.bundledEntries = [compositionEntry("acpx", { npmSpec: "@aurotrone/acpx" })];
+    mocks.bundledEntries = [compositionEntry("acpx", { npmSpec: "@max/acpx" })];
     setCatalog({
       id: "acpx",
       name: "ACP Runtime",
       origin: "global",
-      packageName: "@aurotrone/acpx",
-      installRecord: { source: "npm", spec: "@aurotrone/acpx" },
+      packageName: "@max/acpx",
+      installRecord: { source: "npm", spec: "@max/acpx" },
     });
 
     expectOnlyPlugin(await list(), { id: "acpx", featured: true, order: 10 });
@@ -309,7 +309,7 @@ describe("plugin management Featured authority", () => {
       name: "New Tool",
       origin: "global",
       packageName: null,
-      installRecord: aurohubRecord("@aurotrone/new-tool"),
+      installRecord: aurohubRecord("@max/new-tool"),
     });
 
     expectOnlyPlugin(await list(), { id: "new-tool", featured: false, order: 10 });

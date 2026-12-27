@@ -1,4 +1,4 @@
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
 import { assertConversationAuthority } from "./conversation-authority.js";
 import type { SessionEntryPatchOptions } from "./session-accessor.sqlite-contract.js";
 import { resolveConversationInDatabase } from "./session-accessor.sqlite-conversation-read.js";
@@ -30,7 +30,7 @@ type SessionEntryPatchMutation = {
 };
 
 export function replaceSessionEntryInDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
   entry: SessionEntry,
 ): SessionEntryIdentityChange {
@@ -45,11 +45,11 @@ export function replaceSessionEntryInDatabase(
 }
 
 export function applySessionEntryPatchInDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   params: SessionEntryPatchWriteIntent & {
     operationLabel: "session-entry.patch" | "session-entry-target.patch";
     validateCanonicalKeys: boolean;
-    readSnapshot: (database: AurotroneAgentDatabase) => SqliteLifecycleTargetSnapshot;
+    readSnapshot: (database: MaxAgentDatabase) => SqliteLifecycleTargetSnapshot;
     prepared: SqliteLifecycleTargetSnapshot;
     sessionKey: string;
     writeBase: SessionEntry;
@@ -69,7 +69,7 @@ export function applySessionEntryPatchInDatabase(
 }
 
 export function writeSessionEntryPatchInDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   params: Pick<
     Parameters<typeof applySessionEntryPatchInDatabase>[1],
     "sessionKey" | "writeBase" | "next" | "options" | keyof SessionEntryPatchWriteIntent

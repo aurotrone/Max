@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { wrapToolWithBeforeToolCallHook } from "../agents/agent-tools.before-tool-call.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setEmbeddedMode } from "../infra/embedded-mode.js";
 import {
   EmbeddedPluginApprovalBroker,
@@ -13,7 +13,7 @@ import {
 import type { PluginApprovalRequest } from "../infra/plugin-approvals.js";
 import { resetGlobalHookRunner } from "./hook-runner-global.js";
 import { installPluginFromPath } from "./install.js";
-import { clearPluginRegistryLoadCache, loadAurotronePlugins } from "./loader.js";
+import { clearPluginRegistryLoadCache, loadMaxPlugins } from "./loader.js";
 import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.js";
 import { resetPluginRuntimeStateForTest } from "./runtime.js";
 import { resolvePluginTools } from "./tools.js";
@@ -25,10 +25,10 @@ const toolName = "approval_effect_probe";
 let probeRoot: string;
 
 beforeEach(() => {
-  probeRoot = tempDirs.make("aurotrone-approval-install-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(probeRoot, "state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(probeRoot, "config.json"));
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  probeRoot = tempDirs.make("max-approval-install-");
+  vi.stubEnv("MAX_STATE_DIR", path.join(probeRoot, "state"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(probeRoot, "config.json"));
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
 });
 
 function resetRuntime() {
@@ -52,8 +52,8 @@ function writeProbePackage(root: string, version: "1.0.0" | "2.0.0") {
   const entry = `probe-${version}.cjs`;
   const writeJson = (name: string, value: unknown) =>
     fs.writeFileSync(path.join(dir, name), JSON.stringify(value));
-  writeJson("package.json", { name: pluginId, version, aurotrone: { extensions: [`./${entry}`] } });
-  writeJson("aurotrone.plugin.json", {
+  writeJson("package.json", { name: pluginId, version, max: { extensions: [`./${entry}`] } });
+  writeJson("max.plugin.json", {
     id: pluginId,
     contracts: { trustedToolPolicies: ["approve-probe"], tools: [toolName] },
     configSchema: {
@@ -130,14 +130,14 @@ async function exerciseProbe(params: {
   resetRuntime();
   const output = path.join(params.root, `${params.label}.txt`);
   const trace = path.join(params.root, `${params.label}.jsonl`);
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: {
       allow: [pluginId],
       load: { paths: [params.installed] },
       entries: { [pluginId]: { enabled: true, config: { output, trace, mode: params.mode } } },
     },
   };
-  const registry = loadAurotronePlugins({
+  const registry = loadMaxPlugins({
     config,
     workspaceDir: params.root,
     cache: false,

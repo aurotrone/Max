@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 /* @vitest-environment jsdom */
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { retainGatewayResponsePayload } from "../../../../packages/gateway-client/src/protocol-request.js";
 import {
@@ -77,7 +77,7 @@ function mountProfiles(
     runtimeConfig,
     view,
     page: expectDefined(
-      view.container.querySelector("aurotrone-cloud-workers-page"),
+      view.container.querySelector("max-cloud-workers-page"),
       "Cloud workers page",
     ),
   };
@@ -120,7 +120,7 @@ it("links separately to the cloud worker docs and the Crabbox backend reference"
       ?.getAttribute("href");
   try {
     await waitForSolid(() =>
-      expect(hrefFor("Docs")).toBe("https://docs.aurotrone.ai/gateway/cloud-workers"),
+      expect(hrefFor("Docs")).toBe("https://docs.max.ai/gateway/cloud-workers"),
     );
     expectDefined(
       page.querySelector<HTMLElement>(".settings-disclosure > summary"),

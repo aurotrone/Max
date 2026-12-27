@@ -96,8 +96,8 @@ it("keeps the update pending until the authorized publisher resumes the original
         cwd: fileURLToPath(new URL("../../../", import.meta.url)),
         env: {
           ...process.env,
-          AUROTRONE_STATE_DIR: owner.stateDir,
-          AUROTRONE_CONFIG_PATH: path.join(owner.stateDir, "aurotrone.json"),
+          MAX_STATE_DIR: owner.stateDir,
+          MAX_CONFIG_PATH: path.join(owner.stateDir, "max.json"),
         },
         encoding: "utf8",
         stdio: "pipe",

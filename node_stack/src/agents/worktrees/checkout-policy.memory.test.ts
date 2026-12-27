@@ -5,17 +5,17 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { usesSourceOnlyWorktreeGit } from "./checkout-policy.js";
 import type { ManagedWorktreeRecord } from "./types.js";
 
 afterEach(() => memorySessionActorOwners.reset());
 
 it("uses current memory custody and sandbox policy for repository programs without host SQL", async () => {
-  await withAurotroneTestState({ label: "memory-worktree-policy" }, async (state) => {
+  await withMaxTestState({ label: "memory-worktree-policy" }, async (state) => {
     const sessionKey = "agent:main:dashboard:incognito-worktree";
-    const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
+    const storePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env: state.env });
     const scope = { agentId: "main", sessionKey, storePath, env: state.env };
     const record: ManagedWorktreeRecord = {
       id: "worktree",

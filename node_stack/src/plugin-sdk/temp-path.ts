@@ -1,7 +1,7 @@
 export {
   buildRandomTempFilePath,
   createTempDownloadTarget,
-  resolvePreferredAurotroneTmpDir,
+  resolvePreferredMaxTmpDir,
   sanitizeTempFileName,
   withTempDownloadPath,
 } from "../infra/temp-download.js";
@@ -10,7 +10,7 @@ export {
   type TempWorkspaceOptions,
   type TempWorkspaceSync,
   withTempWorkspaceSync,
-} from "@aurotrone/fs-safe/temp";
+} from "@max/fs-safe/temp";
 
 export {
   tempWorkspace,

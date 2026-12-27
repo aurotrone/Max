@@ -3,14 +3,14 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { isSqliteSchemaVersionError } from "../../../infra/sqlite-user-version.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../../state/aurotrone-state-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../../state/max-state-db-contract.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../../state/max-state-db.paths.js";
 import { collectLegacyCronStoreHealthFindings, maybeRepairLegacyCronStore } from "./index.js";
 import {
   applyLegacyCronStoreRepair,
@@ -27,14 +27,14 @@ let fixtureDatabase: DatabaseSync | undefined;
 const futureSchemaSql = `
   CREATE TABLE preserved_sentinel (value TEXT NOT NULL) STRICT;
   INSERT INTO preserved_sentinel (value) VALUES ('keep-me');
-  PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1};
+  PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1};
 `;
 
 afterEach(async () => {
   fixtureDatabase?.close();
   fixtureDatabase = undefined;
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   if (tempRoot) {
     await fs.rm(tempRoot, { recursive: true, force: true });
@@ -49,20 +49,20 @@ async function writeFutureSchema(databasePath: string): Promise<void> {
 }
 
 async function createFixture(futureSchema = true) {
-  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-doctor-cron-schema-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempRoot);
+  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-doctor-cron-schema-"));
+  vi.stubEnv("MAX_STATE_DIR", tempRoot);
   const storePath = path.join(tempRoot, "cron", "jobs.json");
   const quarantinePath = path.join(tempRoot, "cron", "jobs-quarantine.json");
   await fs.mkdir(path.dirname(storePath), { recursive: true });
   await fs.writeFile(quarantinePath, JSON.stringify({ version: 1, jobs: [] }), "utf8");
 
-  const databasePath = resolveAurotroneStateSqlitePath();
+  const databasePath = resolveMaxStateSqlitePath();
   if (futureSchema) {
     await writeFutureSchema(databasePath);
   }
 
   return {
-    cfg: { cron: { store: storePath } } as AurotroneConfig,
+    cfg: { cron: { store: storePath } } as MaxConfig,
     databasePath,
     storePath,
     quarantinePath,
@@ -93,7 +93,7 @@ async function expectSchemaRefusalWithoutMutation(
   await expect(snapshotFixture(fixture)).resolves.toEqual(before);
 }
 
-const entrypoints: Record<string, (cfg: AurotroneConfig) => Promise<unknown>> = {
+const entrypoints: Record<string, (cfg: MaxConfig) => Promise<unknown>> = {
   health: (cfg) => collectLegacyCronStoreHealthFindings({ cfg }),
   interactive: (cfg) =>
     maybeRepairLegacyCronStore({ cfg, options: {}, prompter: { confirm: vi.fn() } }),
@@ -142,8 +142,8 @@ it("fails closed if the schema advances between inspection and repair", async ()
   const fixture = await createFixture(false);
   const state = await loadLegacyCronRepairState({ cfg: fixture.cfg });
   expect(state).not.toBeNull();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   await writeFutureSchema(fixture.databasePath);
 
   await expectSchemaRefusalWithoutMutation(fixture, () =>

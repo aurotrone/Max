@@ -1,14 +1,14 @@
 ---
 summary: "Plugin manifest + JSON schema requirements (strict config validation)"
 read_when:
-  - You are building an Aurotrone plugin
+  - You are building an Max plugin
   - You need to ship a plugin config schema or debug plugin validation errors
 title: "Plugin manifest"
 ---
 
-Every native Aurotrone plugin **must** ship `aurotrone.plugin.json` in the **plugin root**. Aurotrone reads it to discover the plugin and validate its configuration **without executing plugin code**. A missing or invalid manifest is a plugin error and blocks config validation.
+Every native Max plugin **must** ship `max.plugin.json` in the **plugin root**. Max reads it to discover the plugin and validate its configuration **without executing plugin code**. A missing or invalid manifest is a plugin error and blocks config validation.
 
-Compatible bundles use their own manifest files, which Aurotrone detects but does not validate against this schema. See [Plugin bundles](/plugins/bundles):
+Compatible bundles use their own manifest files, which Max detects but does not validate against this schema. See [Plugin bundles](/plugins/bundles):
 
 | Bundle                                     | Manifest                                                                              |
 | ------------------------------------------ | ------------------------------------------------------------------------------------- |
@@ -128,7 +128,7 @@ Native manifests are parsed as JSON5, so comments, trailing commas, and unquoted
 - <a id="modelcatalog-reference"></a>[`modelCatalog`](/plugins/manifest/models#modelcatalog-reference)
 - <a id="modelidnormalization-reference"></a>[`modelIdNormalization`](/plugins/manifest/models#modelidnormalization-reference)
 - <a id="modelpricing-reference"></a>[`modelPricing`](/plugins/manifest/models#modelpricing-reference)
-- <a id="aurotrone-provider-index"></a>[Aurotrone Provider Index](/plugins/manifest/models#aurotrone-provider-index)
+- <a id="max-provider-index"></a>[Max Provider Index](/plugins/manifest/models#max-provider-index)
 
 ### Provider fields
 
@@ -180,7 +180,7 @@ Native manifests are parsed as JSON5, so comments, trailing commas, and unquoted
 ### Manifest and package.json fields
 
 - <a id="manifest-versus-package.json"></a><a id="manifest-versus-package-json"></a>[Manifest versus `package.json`](/plugins/manifest/package-json#manifest-versus-package-json)
-- <a id="package.json-fields-that-affect-discovery"></a><a id="package-json-fields-that-affect-discovery"></a>[`package.json#aurotrone` fields](/plugins/manifest/package-json#package-json-fields-that-affect-discovery)
+- <a id="package.json-fields-that-affect-discovery"></a><a id="package-json-fields-that-affect-discovery"></a>[`package.json#max` fields](/plugins/manifest/package-json#package-json-fields-that-affect-discovery)
 - <a id="discovery-precedence-(duplicate-plugin-ids)"></a><a id="discovery-precedence-duplicate-plugin-ids"></a>[Discovery precedence](/plugins/manifest/package-json#discovery-precedence-duplicate-plugin-ids)
 
 ## Top-level field reference
@@ -221,7 +221,7 @@ Only `id` and `configSchema` are required.
 | `syntheticAuthRefs`                  | `string[]`                   | Provider or CLI backend refs whose synthetic auth hook is checked during cold model discovery.                                                                                                                      |
 | `nonSecretAuthMarkers`               | `string[]`                   | Bundled plugins only: placeholder API key values that stand for non-secret local, OAuth, or ambient credentials.                                                                                                    |
 | `commandAliases`                     | `object[]`                   | Command names that should produce plugin-aware config and CLI diagnostics.                                                                                                                                          |
-| `cliCommands`                        | `object[]`                   | Root commands shown in `aurotrone --help`. Each needs `name`, `description`, and `hasSubcommands`.                                                                                                                   |
+| `cliCommands`                        | `object[]`                   | Root commands shown in `max --help`. Each needs `name`, `description`, and `hasSubcommands`.                                                                                                                   |
 | `providerUsageAuthEnvVars`           | `Record<string, string[]>`   | Usage or billing credentials. Used for usage discovery and secret scrubbing, never for inference.                                                                                                                   |
 | `providerAuthAliases`                | `Record<string, AuthAlias>`  | Provider ids that reuse another provider for auth lookup. See [Auth aliases](#auth-aliases).                                                                                                                        |
 | `providerAuthChoices`                | `object[]`                   | Auth choices for onboarding pickers and CLI flags.                                                                                                                                                                  |
@@ -231,7 +231,7 @@ Only `id` and `configSchema` are required.
 | `doctorContract`                     | `object`                     | Doctor-contract surfaces the plugin artifact exports.                                                                                                                                                               |
 | `doctorHealthChecks`                 | `boolean`                    | Declares health-check registration in the plugin's public API. Read by the Codex doctor health API.                                                                                                                 |
 | `sessionRouteStateOwners`            | `object[]`                   | Session-route ownership for doctor cleanup. Each entry has `id`, `label`, and optional `providerIds`, `runtimeIds`, `cliSessionKeys`, and `authProfilePrefixes`.                                                    |
-| `qaRunners`                          | `object[]`                   | QA runners for the shared [`aurotrone qa`](/concepts/qa-e2e-automation) host.                                                                                                                                        |
+| `qaRunners`                          | `object[]`                   | QA runners for the shared [`max qa`](/concepts/qa-e2e-automation) host.                                                                                                                                        |
 | `uiCapabilities`                     | `string[]`                   | UI contribution kinds shown without activation. Omitted means unspecified; `[]` declares none. See [UI capabilities](/plugins/manifest/surfaces#ui-capabilities).                                                   |
 | `dashboard`                          | `object`                     | Dashboard widget data bindings and action verbs. See [dashboard reference](/plugins/manifest/surfaces#dashboard-reference).                                                                                         |
 | `mcpServers`                         | `Record<string, object>`     | Static MCP servers available while the plugin is enabled. Operator `mcp.servers` entries with the same name override or disable them. See [MCP server reference](/plugins/manifest/surfaces#mcp-server-reference).  |
@@ -265,7 +265,7 @@ An `AuthAlias` is a provider id string, or an object with `provider` and `baseUr
 
 `contextEngineIds` is an optional nonempty list for context-engine plugins. IDs are case-sensitive, nonblank, and cannot be `legacy` or `none`. A single engine can be selected automatically during installation; several require an explicit choice. See [Plugin and engine IDs](/concepts/context-engine#plugin-and-engine-ids).
 
-Declare the kind in this manifest. Runtime-entry `AurotronePluginDefinition.kind` was deprecated on 2026-07-25 and remains only as a fallback for older external plugins; its removal gate is 2026-10-01. See the [compatibility policy](/plugins/sdk-migration/compatibility-policy#compatibility-policy).
+Declare the kind in this manifest. Runtime-entry `MaxPluginDefinition.kind` was deprecated on 2026-07-25 and remains only as a fallback for older external plugins; its removal gate is 2026-10-01. See the [compatibility policy](/plugins/sdk-migration/compatibility-policy#compatibility-policy).
 
 ### Live provider catalogs
 
@@ -308,7 +308,7 @@ Before installation, prompts appear only if the registry publishes `recommendedP
 
 In the Control UI, choosing a prompt runs the normal install or enable flow, including capability review, then opens a new chat with the plugin mention and text in the composer. It never sends automatically. The draft can open before credentials or configuration are complete.
 
-On macOS, AuroHub can open the same flow with `aurotrone://plugins/try?name=<package>&example=<digest>`, where the digest is the lowercase hex SHA-256 of the normalized prompt's UTF-8 bytes. If the prompt no longer exists, only the plugin page opens. `aurotrone://plugins/install` links open the plugin page.
+On macOS, AuroHub can open the same flow with `max://plugins/try?name=<package>&example=<digest>`, where the digest is the lowercase hex SHA-256 of the normalized prompt's UTF-8 bytes. If the prompt no longer exists, only the plugin page opens. `max://plugins/install` links open the plugin page.
 
 ## Recipes
 
@@ -367,7 +367,7 @@ Active categories, in browse order:
 ## JSON Schema requirements
 
 - **Every plugin must ship a JSON Schema**, even if it accepts no config, for example `{ "type": "object", "additionalProperties": false }`.
-- Aurotrone validates config against it when config is read or written, and before the plugin loads.
+- Max validates config against it when config is read or written, and before the plugin loads.
 - Local `$ref` JSON Pointer fragments support URI percent-encoding. Use `~1` for a slash within a key and `~0` for a tilde.
 - Bundled plugin schemas are strict. If you fork one and add `plugins.entries.<id>.config.myNewKey`, also add `myNewKey` to `configSchema.properties`, or config validation rejects it:
 
@@ -401,7 +401,7 @@ Each family you export is complete, including an empty array. Families you omit 
 
 ### Cloud worker profile suggestions
 
-`contracts.workerProfileSuggestions` lists worker provider IDs whose plugin ships `worker-profile-api.ts` (or its built JavaScript). It exports `discoverWorkerProfile`, typed as `WorkerProfileSuggestionDiscovery` from `aurotrone/plugin-sdk/plugin-entry`, and returns a proposed config entry or `undefined`.
+`contracts.workerProfileSuggestions` lists worker provider IDs whose plugin ships `worker-profile-api.ts` (or its built JavaScript). It exports `discoverWorkerProfile`, typed as `WorkerProfileSuggestionDiscovery` from `max/plugin-sdk/plugin-entry`, and returns a proposed config entry or `undefined`.
 
 The Gateway loads it only when no cloud profiles exist, even with `activation.onStartup: false`. Disablement, allowlists, and deny lists still apply. Keep the module lightweight. It may inspect local CLI configuration and machine catalogs, but must not allocate machines or change configuration. The `refresh` option rechecks discovery when an administrator adopts the suggestion.
 

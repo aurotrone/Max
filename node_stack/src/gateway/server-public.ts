@@ -1,4 +1,4 @@
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.js";
 import type { GatewayActiveWorkSnapshot } from "../infra/gateway-active-work.js";
 import type { GatewaySuspendHandoffOwner } from "../infra/gateway-suspend-coordinator.js";
@@ -48,10 +48,10 @@ export type GatewayServer = {
 };
 
 export type GatewayServerOptions = {
-  openAuroIdAuthority?: import("./aurotrone-id/live-authority.js").LiveAuthorityInputs;
+  openAuroIdAuthority?: import("./max-id/live-authority.js").LiveAuthorityInputs;
   dangerouslyAllowWorkerMessagesAsUser?: string;
   stateSchemaReader?: ReturnType<
-    typeof import("../state/aurotrone-agent-schema-inspection-worker.js").prestartGatewayStateSchemaReader
+    typeof import("../state/max-agent-schema-inspection-worker.js").prestartGatewayStateSchemaReader
   >;
   gatewayStateOwner?: Pick<
     import("../infra/gateway-lock.js").GatewayLockHandle,

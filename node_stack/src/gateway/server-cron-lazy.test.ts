@@ -38,7 +38,7 @@ describe("createLazyGatewayCronState", () => {
     cron = createCronService();
     state = {
       cron,
-      storePath: "/tmp/aurotrone-cron.json",
+      storePath: "/tmp/max-cron.json",
       cronEnabled: true,
       reconcileExitWatchers: vi.fn(async () => {}),
       reconcileStreamWatchers: vi.fn(async () => {}),
@@ -331,7 +331,7 @@ describe("createLazyGatewayCronState", () => {
 
 function createParams() {
   return {
-    storePath: "/tmp/aurotrone-cron.json",
+    storePath: "/tmp/max-cron.json",
     scheduler: createTestGatewayScheduler(),
     cfg: {},
     deps: {} as CliDeps,

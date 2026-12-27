@@ -10,9 +10,9 @@ import {
 import { DoctorMaintenanceRefusalError } from "../../infra/update-doctor-result.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import { isAgentDatabaseCorruptionRefusal } from "../../state/agent-database-admission.js";
-import { AurotroneDatabaseSchemaPreflightError } from "../../state/aurotrone-database-preflight.messages.js";
-import type { AurotroneDatabaseSchemaPreflight } from "../../state/aurotrone-database-preflight.types.js";
-import { isAurotroneStateWriteContentionError } from "../../state/aurotrone-state-ownership.js";
+import { MaxDatabaseSchemaPreflightError } from "../../state/max-database-preflight.messages.js";
+import type { MaxDatabaseSchemaPreflight } from "../../state/max-database-preflight.types.js";
+import { isMaxStateWriteContentionError } from "../../state/max-state-ownership.js";
 import { readOwnGatewayServiceCommand } from "../run-main-service-installation.js";
 
 const ACTIVATION_CONTENTION_RETRY_MS = 5_000;
@@ -29,14 +29,14 @@ function isTransientStateContention(error: unknown): boolean {
   }
   return causes.some(
     (cause) =>
-      isAurotroneStateWriteContentionError(cause) ||
+      isMaxStateWriteContentionError(cause) ||
       (cause instanceof DoctorMaintenanceRefusalError &&
         cause.refusal.kind === "deferred" &&
         cause.refusal.reason === "agent-database-in-use"),
   );
 }
 
-function assertRepairable(schemas: AurotroneDatabaseSchemaPreflight): void {
+function assertRepairable(schemas: MaxDatabaseSchemaPreflight): void {
   const problems = [
     ...schemas.indeterminate.map((entry) => `${entry.path}: ${entry.reason}`),
     ...(schemas.agentRefusals ?? [])
@@ -46,7 +46,7 @@ function assertRepairable(schemas: AurotroneDatabaseSchemaPreflight): void {
   if (problems.length) {
     throw new StartupMaintenanceRequiredError(
       "state-migrations",
-      `Systemd activation left unverifiable state unchanged. Run aurotrone doctor to inspect it.\n${problems.join("\n")}`,
+      `Systemd activation left unverifiable state unchanged. Run max doctor to inspect it.\n${problems.join("\n")}`,
     );
   }
 }
@@ -57,8 +57,8 @@ export async function prepareSystemdGatewayActivation(params: {
 }): Promise<void> {
   if (
     process.platform !== "linux" ||
-    process.env.AUROTRONE_SERVICE_MARKER !== "aurotrone" ||
-    process.env.AUROTRONE_SERVICE_KIND !== "gateway" ||
+    process.env.MAX_SERVICE_MARKER !== "max" ||
+    process.env.MAX_SERVICE_KIND !== "gateway" ||
     !(await readOwnGatewayServiceCommand(process.env))
   ) {
     return;
@@ -68,7 +68,7 @@ export async function prepareSystemdGatewayActivation(params: {
     // build supports (a rolled-back update trial) and refuses the rest itself.
     const initial = await prepareDoctorDatabasePreflight({ skipCorruptAgentStores: true }).catch(
       (error: unknown) => {
-        if (error instanceof AurotroneDatabaseSchemaPreflightError) {
+        if (error instanceof MaxDatabaseSchemaPreflightError) {
           return undefined;
         }
         throw error;
@@ -81,7 +81,7 @@ export async function prepareSystemdGatewayActivation(params: {
     if (!(await params.beforeStatePreparation())) {
       throw new Error("Systemd activation config changed before repair; retry startup.");
     }
-    params.runtime.log("Systemd activation: backing up and migrating older Aurotrone databases.");
+    params.runtime.log("Systemd activation: backing up and migrating older Max databases.");
     const { beginDoctorMaintenance } = await import("../../commands/doctor-maintenance.js");
     let announcedWait = false;
     const maintenance = await acquireWithWait({
@@ -102,7 +102,7 @@ export async function prepareSystemdGatewayActivation(params: {
         if (retry && !announcedWait) {
           announcedWait = true;
           params.runtime.log(
-            "Systemd activation: Aurotrone state is busy; waiting for it to be released.",
+            "Systemd activation: Max state is busy; waiting for it to be released.",
           );
         }
         return retry;
@@ -146,11 +146,11 @@ export async function prepareSystemdGatewayActivation(params: {
         if (discovery) {
           discovery.versionMigrations = prepared.versionMigrations;
         }
-        const { prepareAurotroneStateDatabaseSchema } =
-          await import("../../state/aurotrone-state-db.js");
+        const { prepareMaxStateDatabaseSchema } =
+          await import("../../state/max-state-db.js");
         const { migrateLegacyMediaPersistence } =
           await import("../../infra/state-migrations.media-persistence.js");
-        report(await prepareAurotroneStateDatabaseSchema({ env: process.env }, "doctor"));
+        report(await prepareMaxStateDatabaseSchema({ env: process.env }, "doctor"));
         report(
           await migrateLegacyMediaPersistence({ env: process.env, preparedDiscovery: discovery }),
         );
@@ -164,7 +164,7 @@ export async function prepareSystemdGatewayActivation(params: {
     }
     if (isTransientStateContention(error)) {
       params.runtime.error(
-        `Systemd activation: Aurotrone state is still busy; exiting so systemd retries. ${formatErrorMessage(error)}`,
+        `Systemd activation: Max state is still busy; exiting so systemd retries. ${formatErrorMessage(error)}`,
       );
       throw error;
     }

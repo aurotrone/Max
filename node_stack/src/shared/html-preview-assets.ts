@@ -1,4 +1,4 @@
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
 import {
   defaultTreeAdapter,
   ErrorCodes,

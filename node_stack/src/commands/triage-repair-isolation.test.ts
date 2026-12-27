@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import * as configPaths from "../config/paths.js";
 import * as repairRuntime from "../infra/update-repair-agent.runtime.js";
 import { repairRoute } from "../infra/update-repair-agent.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import * as doctorPolicy from "./doctor-service-repair-policy.js";
 import { triageCommand } from "./triage.js";
@@ -27,7 +27,7 @@ vi.mock("../agents/embedded-agent-runner/run-entry.js", () => ({
   }) => {
     const { provider, model } = params.selection;
     const result = await params.runCandidate(provider, model, {
-      agentHarnessRuntimeOverride: "aurotrone",
+      agentHarnessRuntimeOverride: "max",
     });
     return { result, provider, model, terminal: { outcome: { status: "ok" } } };
   },
@@ -39,7 +39,7 @@ vi.mock("../process/exec.js", async (original) => ({
 }));
 vi.mock("../daemon/gateway-entrypoint.js", async (original) => ({
   ...(await original<typeof import("../daemon/gateway-entrypoint.js")>()),
-  resolveGatewayInstallEntrypoint: async (root: string) => path.join(root, "aurotrone.mjs"),
+  resolveGatewayInstallEntrypoint: async (root: string) => path.join(root, "max.mjs"),
 }));
 vi.mock("../cli/update-cli/update-command-service-maintenance.js", () => ({
   maybeStopManagedServiceBeforeMutableUpdate: mocks.serviceStop,
@@ -54,17 +54,17 @@ afterEach(() => {
 it.each([false, true])(
   "triage repairs synthetic state without Doctor service effects and restores policy (throws=%s)",
   async (throws) => {
-    await withAurotroneTestState({ layout: "split" }, async (state) => {
+    await withMaxTestState({ layout: "split" }, async (state) => {
       vi.spyOn(configPaths, "isDefaultInstallIdentity").mockReturnValue(true);
       vi.spyOn(doctorPolicy, "shouldManageGatewayService").mockResolvedValue(true);
       const keys = [
-        "AUROTRONE_SERVICE_REPAIR_POLICY",
-        "AUROTRONE_SUPERVISOR_MODE",
-        "AUROTRONE_UPDATE_IN_PROGRESS",
-        "AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR",
-        "AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION",
-        "AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE",
-        "AUROTRONE_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART",
+        "MAX_SERVICE_REPAIR_POLICY",
+        "MAX_SUPERVISOR_MODE",
+        "MAX_UPDATE_IN_PROGRESS",
+        "MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR",
+        "MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION",
+        "MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE",
+        "MAX_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART",
       ];
       keys.forEach((key) => vi.stubEnv(key, undefined));
       const config = {

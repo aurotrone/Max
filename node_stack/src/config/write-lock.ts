@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { assertDirectoryIdentitySync, readDirectoryIdentity } from "@aurotrone/fs-safe/advanced";
+import { assertDirectoryIdentitySync, readDirectoryIdentity } from "@max/fs-safe/advanced";
 import { isMissingPathError } from "../infra/errno.js";
 import { throwCollectedErrors } from "../infra/error-graph-internal.js";
 import { formatErrorMessage, isErrno } from "../infra/errors.js";
@@ -202,7 +202,7 @@ export async function withConfigWriteLock<T>(
       throw error;
     }
     throw new Error(
-      `Aurotrone cannot write to the config directory ${configDir}. Fix its ownership or permissions, then try again. Underlying error: ${formatErrorMessage(error)}`,
+      `Max cannot write to the config directory ${configDir}. Fix its ownership or permissions, then try again. Underlying error: ${formatErrorMessage(error)}`,
       { cause: error },
     );
   });

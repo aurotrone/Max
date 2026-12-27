@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { rollbackChatGptImportRun } from "./chatgpt-import.js";
 import { configureMemoryWikiCompiledCacheStore } from "./compiled-cache.js";
@@ -30,8 +30,8 @@ const rootControl = vi.hoisted(() => ({
   lists: [] as Array<{ rootDir: string; calls: [string, ...unknown[]][] }>,
 }));
 
-vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
+vi.mock("max/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/security-runtime")>();
   const { observeRootMoves } = await import("./guarded-root.test-support.js");
   return {
     ...actual,
@@ -69,7 +69,7 @@ function configureDurableImportRunStore(
   stateDir: string,
   afterWrite?: (record: ChatGptImportRunRecord) => Promise<void>,
 ): void {
-  const env = { ...process.env, HOME: stateDir, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, HOME: stateDir, MAX_STATE_DIR: stateDir };
   const store = createMemoryWikiImportRunStateStore(<T>(options: OpenKeyedStoreOptions) =>
     createPluginStateKeyedStoreForTests<T>("memory-wiki", { ...options, env }),
   );
@@ -93,7 +93,7 @@ async function createRollbackVault(initialize = true) {
   configureDurableImportRunStore(stateDir);
   const relativePath = "sources/target.md";
   const targetPath = path.join(vault.rootDir, relativePath);
-  const runDir = path.join(vault.rootDir, ".aurotrone-wiki", "import-runs", runId);
+  const runDir = path.join(vault.rootDir, ".max-wiki", "import-runs", runId);
   async function seed({
     createdPaths = [],
     updatedPaths = [],
@@ -217,7 +217,7 @@ describe("ChatGPT import rollback recovery", () => {
     expect(repeated.preservedPaths).toStrictEqual(retried.preservedPaths);
     [rootControl.moves, ...fileSpies].forEach((spy) => expect(spy).not.toHaveBeenCalled());
     for (const [target] of remove.mock.calls) {
-      expect(target).toBe(path.join(run.rootDir, ".aurotrone-wiki", "mutation.lock"));
+      expect(target).toBe(path.join(run.rootDir, ".max-wiki", "mutation.lock"));
     }
     expect(compileControl.calls).toBe(compileCalls);
     await expectText(path.join(run.rootDir, preserved?.recoveryPath ?? ""), imported);

@@ -17,11 +17,11 @@ import {
 } from "../infra/session-sqlite-migration-manifest.js";
 import { admitSqliteSchema } from "../infra/sqlite-schema-facts.js";
 import { isSqlitePathOnBtrfs } from "../infra/sqlite-wal-filesystem.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { restoreAndClearMocks } from "../test-utils/mock-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareDoctorDatabasePreflight } from "./doctor-database-preflight.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import {
@@ -64,10 +64,10 @@ let fixture: ReturnType<typeof createDoctorNoCowToolFixture>;
 const nativeStatfs = fs.statfsSync;
 
 beforeEach(() => {
-  root = tempDirs.make("aurotrone-nocow-");
+  root = tempDirs.make("max-nocow-");
   directory = path.join(root, "state");
   fs.mkdirSync(directory);
-  sqlitePath = path.join(directory, "aurotrone.sqlite");
+  sqlitePath = path.join(directory, "max.sqlite");
   fixture = createDoctorNoCowToolFixture(root);
 });
 afterEach(restoreAndClearMocks);
@@ -95,7 +95,7 @@ function rewrite(
   return repairDoctorSqliteNoCow({
     paths: [sqlitePath],
     stateDir: root,
-    env: { ...process.env, AUROTRONE_STATE_DIR: root },
+    env: { ...process.env, MAX_STATE_DIR: root },
     assertCurrent,
     ...overrides,
   });
@@ -168,7 +168,7 @@ it("refuses a store opened after copying before the real exchange", async () => 
 it.skipIf(process.platform !== "linux").each([false, true])(
   "rewrites stores after Doctor drains native, admission and retained reader descriptors (close fails: %s)",
   async (closeFails) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "external-service", label: "doctor-nocow-owner" },
       async () => {
         await useNativeTools(
@@ -182,9 +182,9 @@ it.skipIf(process.platform !== "linux").each([false, true])(
         let unregister = () => {};
         try {
           const paths = await maintenance!.run(async () => {
-            const state = openAurotroneStateDatabase();
+            const state = openMaxStateDatabase();
             const agents = ["main", "secondary", "unconfigured"].map((agentId) =>
-              openAurotroneAgentDatabase({ agentId }),
+              openMaxAgentDatabase({ agentId }),
             );
             for (const agent of agents) {
               loadPersistedAuthProfileStore(path.dirname(agent.path));
@@ -325,12 +325,12 @@ it.each(["exchange-timeout", "different-owner"] as const)(
       vi.mocked(spawnSync).mock.calls.filter(([command]) => command === "getfacl").length,
     ).toBeLessThanOrEqual(2);
     const backup = fs.readdirSync(root).find((name) => name.startsWith("state.nocow-backup-"))!;
-    expect(fs.statSync(path.join(root, backup, "aurotrone.sqlite")).ino).toBe(original.ino);
+    expect(fs.statSync(path.join(root, backup, "max.sqlite")).ino).toBe(original.ino);
     expect(fs.readFileSync(path.join(directory, "sibling.txt"), "utf8")).toBe("preserve me");
     expectDatabaseValue(sqlitePath, "payload", "in the WAL");
     if (outcome === "different-owner") {
       const targetCall = chown.mock.calls.findIndex(([pathname]) =>
-        String(pathname).endsWith("aurotrone.sqlite"),
+        String(pathname).endsWith("max.sqlite"),
       );
       expect(targetCall).toBeGreaterThanOrEqual(0);
       const target = chown.mock.calls[targetCall]?.[0];
@@ -396,7 +396,7 @@ it.skipIf(process.platform === "win32").each(["access", "default", "denied-grant
     expect(fixture.acls.get(directory)).toBe(directoryAcl);
     if (kind !== "denied-grant") {
       const stagedFile = [...fixture.acls.keys()].find(
-        (pathname) => pathname.includes(".nocow-backup-") && pathname.endsWith("aurotrone.sqlite"),
+        (pathname) => pathname.includes(".nocow-backup-") && pathname.endsWith("max.sqlite"),
       )!;
       expect(fixture.acls.get(stagedFile)).toBe(fileAcl);
     }
@@ -455,18 +455,18 @@ it.each([false, true])(
     const interrupted = fs
       .readdirSync(root)
       .find((name) => name.startsWith("state.nocow-backup-") && !name.endsWith("unknown"))!;
-    const retained = path.join(root, interrupted, "aurotrone.sqlite");
+    const retained = path.join(root, interrupted, "max.sqlite");
     const original = fs.statSync(retained).ino;
     fixture.beforeExchange = undefined;
     const progress = vi.fn();
     const result = await rewrite(undefined, {
-      env: { AUROTRONE_STATE_DIR: root },
+      env: { MAX_STATE_DIR: root },
       log: progress,
     });
     expect(result.warnings).toEqual([]);
     expect(fs.statSync(sqlitePath).ino).toBe(installed);
     expect(fs.statSync(retained).ino).toBe(original);
-    expect(fs.existsSync(path.join(root, interrupted, "aurotrone.sqlite-wal"))).toBe(false);
+    expect(fs.existsSync(path.join(root, interrupted, "max.sqlite-wal"))).toBe(false);
     expect(fs.readFileSync(path.join(unknown, "keep"), "utf8")).toBe("unknown data");
     if (!checkpoint) {
       expect(progress.mock.calls.some(([message]) => message.includes("(0/2)"))).toBe(true);
@@ -547,7 +547,7 @@ describe("Doctor NOCOW recovery identities", () => {
   }
 
   async function prepareCompletedBackup() {
-    const maintenance = createAurotroneDatabaseMaintenanceScope({
+    const maintenance = createMaxDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent: () => {},
     });
@@ -576,7 +576,7 @@ describe("Doctor NOCOW recovery identities", () => {
   }
 
   beforeEach(async () => {
-    env = { ...process.env, AUROTRONE_STATE_DIR: root };
+    env = { ...process.env, MAX_STATE_DIR: root };
     using database = new DatabaseSync(sqlitePath);
     database.exec(
       "PRAGMA user_version = 1; CREATE TABLE preserved (value TEXT NOT NULL); INSERT INTO preserved VALUES ('before migration');",
@@ -594,7 +594,7 @@ describe("Doctor NOCOW recovery identities", () => {
   });
 
   it("has backup completion pending only under schema maintenance until it is recorded", async () => {
-    const maintenance = createAurotroneDatabaseMaintenanceScope({
+    const maintenance = createMaxDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent: () => {},
     });

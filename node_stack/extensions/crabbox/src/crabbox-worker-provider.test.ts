@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   type WorkerProfile,
   type WorkerProvider,
   WorkerProviderError,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
-import * as secretEgressRuntime from "aurotrone/plugin-sdk/secret-egress-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import type { SpawnResult } from "max/plugin-sdk/process-runtime";
+import * as secretEgressRuntime from "max/plugin-sdk/secret-egress-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ensureManagedCrabboxBinary, type CrabboxBinary } from "./crabbox-managed-binary.js";
 import type { CrabboxCommandRunner } from "./crabbox-worker-command.js";
@@ -19,7 +19,7 @@ import {
   commandResult,
   createProviderTestHarness,
   nodeEnrollmentFixture,
-  AUROTRONE_ROOT,
+  MAX_ROOT,
 } from "./crabbox-worker-provider.test-support.js";
 import {
   CRABBOX_WARMUP_TIMEOUT_MS,
@@ -32,22 +32,22 @@ import {
 // mock-isolation: Exercise provider lifecycle without downloading or executing a managed binary.
 vi.mock("./crabbox-managed-binary.js", () => ({ ensureManagedCrabboxBinary: vi.fn() }));
 
-vi.mock("aurotrone/plugin-sdk/secret-egress-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/secret-egress-runtime")>()),
+vi.mock("max/plugin-sdk/secret-egress-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/secret-egress-runtime")>()),
   withSetupSecretEgress: vi.fn(),
 }));
 
 const SETUP_SECRETS = {
   ARTIFACT_TOKEN: { source: "store", provider: "default", id: "ARTIFACT_TOKEN" },
 } as const;
-const SETUP_SENTINEL = "aurotrone-secret-sentinel:fixture-artifact-token";
+const SETUP_SENTINEL = "max-secret-sentinel:fixture-artifact-token";
 const HOST_PROXY = "http://fixture-proxy-grant@127.0.0.1:4321";
 const CA_BUNDLE = "-----BEGIN CERTIFICATE-----\npublic-ca-fixture\n-----END CERTIFICATE-----";
 const revokeSetupGrant = vi.fn();
 
 const OPERATION_ID = `provision:v2:${"0".repeat(64)}`;
 const LEASE_ID = "cbx_6071fc2062a6";
-const SIBLING_BINARY = path.resolve(AUROTRONE_ROOT, "../crabbox/bin/crabbox");
+const SIBLING_BINARY = path.resolve(MAX_ROOT, "../crabbox/bin/crabbox");
 
 const CLASSLESS_PROFILE = { provider: "aws", ttl: "24h", idleTimeout: "60m" };
 const PROFILE = { ...CLASSLESS_PROFILE, class: "standard", warmImage: false };
@@ -55,7 +55,7 @@ const SETUP_PROFILE = { ...PROFILE, setup: "install-node", setupSecrets: SETUP_S
 type ProvisionOptions = Parameters<WorkerProvider["provision"]>[2];
 const { createProvider } = createProviderTestHarness(
   { isExecutable: (candidate) => candidate === SIBLING_BINARY },
-  "aurotrone-crabbox-provider-",
+  "max-crabbox-provider-",
 );
 beforeEach(() => {
   revokeSetupGrant.mockReset();
@@ -91,7 +91,7 @@ function inspectJson(overrides: Record<string, unknown> = {}): string {
     id: LEASE_ID,
     providerMetadata: { instanceProfileAttached: false },
     state: "running",
-    sshUser: "aurotrone",
+    sshUser: "max",
     ready: true,
     ...overrides,
   });
@@ -264,8 +264,8 @@ it.each([
 
 it("runs profile setup with sentinels while keeping the proxy and enrollment credentials separate", async () => {
   vi.stubEnv("ARTIFACT_TOKEN", "unforwarded-host-value");
-  vi.stubEnv("CRABBOX_ENV_ALLOW", "AUROTRONE_UNSELECTED_SECRET");
-  vi.stubEnv("AUROTRONE_UNSELECTED_SECRET", "unselected-secret");
+  vi.stubEnv("CRABBOX_ENV_ALLOW", "MAX_UNSELECTED_SECRET");
+  vi.stubEnv("MAX_UNSELECTED_SECRET", "unselected-secret");
   let enrollmentProfile: string | undefined;
   const enrollmentEnv = {
     CRABBOX_WORKER_BOOTSTRAP_TOKEN: JSON.stringify({
@@ -331,7 +331,7 @@ it("runs profile setup with sentinels while keeping the proxy and enrollment cre
     "export no_proxy='localhost,127.0.0.1,::1'",
     "export NODE_USE_ENV_PROXY='1'",
     "trap 'rm -rf --",
-    "export CURL_CA_BUNDLE='/tmp/aurotrone-setup-egress.",
+    "export CURL_CA_BUNDLE='/tmp/max-setup-egress.",
     setup,
   ]);
   const secrets = [HOST_PROXY, "unforwarded-host-value", "unselected-secret", "secret-setup-value"];
@@ -597,7 +597,7 @@ it.each(["preparation", "setup", "completion", "diagnostics"] as const)(
           return {
             mode: "resume" as const,
             deviceId: "device-bound",
-            aurotroneVersion: "2026.8.1",
+            maxVersion: "2026.8.1",
             nodeBootstrap: createNodeBootstrapFixture(),
             displayName: "Bound worker",
             signal: controller.signal,

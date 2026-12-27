@@ -4,21 +4,21 @@ import { syncBuiltinESMExports } from "node:module";
 import { expect, it as baseIt, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { applySessionEntryCanonicalReplacements } from "./session-accessor.sqlite-replacement-projection.js";
 import { withSessionEntryWorker } from "./session-accessor.sqlite-replacement-worker.js";
 import { resolveSqliteScope, toDatabaseOptions } from "./session-accessor.sqlite-scope.js";
 
-const it = baseIt.extend<{ state: AurotroneTestState }>({
+const it = baseIt.extend<{ state: MaxTestState }>({
   state: [
-    async ({ task: _task }, use) => withAurotroneTestState({ scenario: "minimal" }, use),
+    async ({ task: _task }, use) => withMaxTestState({ scenario: "minimal" }, use),
     { auto: true },
   ],
 });
@@ -28,7 +28,7 @@ it("does not recapture synchronous filesystem identity during a public replaceme
 }) => {
   const databasePath = state.statePath("replacement.sqlite");
   const sessionKey = "agent:main:writer-acquisition";
-  const agentDatabasePath = resolveAurotroneAgentSqlitePath(
+  const agentDatabasePath = resolveMaxAgentSqlitePath(
     toDatabaseOptions(
       resolveSqliteScope({
         agentId: "main",
@@ -95,8 +95,8 @@ it.for(["fifo", "retire", "appeared", "replaced"] as const)(
     const options = { agentId: "main", path: state.statePath("queued.sqlite"), env: state.env };
     const successorPath = state.statePath("successor.sqlite");
     if (mode === "appeared" || mode === "replaced") {
-      openAurotroneAgentDatabase({ ...options, path: successorPath });
-      await closeAurotroneAgentDatabaseByPathAsync(successorPath, options.agentId);
+      openMaxAgentDatabase({ ...options, path: successorPath });
+      await closeMaxAgentDatabaseByPathAsync(successorPath, options.agentId);
       if (mode === "replaced") {
         await fsPromises.copyFile(successorPath, options.path);
       }
@@ -147,7 +147,7 @@ it.for(["fifo", "retire", "appeared", "replaced"] as const)(
       await Promise.race([entered.promise, first]);
       expect(blocked).toBe(true);
       if (mode === "retire") {
-        await closeAurotroneAgentDatabaseByPathAsync(options.path, options.agentId);
+        await closeMaxAgentDatabaseByPathAsync(options.path, options.agentId);
       } else if (mode === "fifo") {
         second = run("second");
       } else {

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { MessageChannel } from "node:worker_threads";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import { getDatabaseEngineInput } from "../../infra/database-engine/context.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import {
@@ -14,12 +14,12 @@ import {
   deferSqliteWorkerCommitReceipt,
   requestSqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
-import { withFreshAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
+import { withFreshMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly-open.js";
 import {
   withArtifactPreservingStateReads,
-  withExistingAurotroneStateDatabaseReadOnly,
-} from "../../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+  withExistingMaxStateDatabaseReadOnly,
+} from "../../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { personalCredentialPublication } from "../../state/user-model-account-authority.js";
 import {
   encodeUserModelAuthProfile,
@@ -84,7 +84,7 @@ function readAuthProfileSource(
   }
   try {
     if (source.kind === "agent") {
-      const result = withFreshAurotroneAgentDatabaseReadOnly(
+      const result = withFreshMaxAgentDatabaseReadOnly(
         ({ db }) => readAuthProfileRows(db, source.databasePath, "agent"),
         { agentId: source.agentId, path: source.databasePath, env: options.env },
         { snapshot: true },
@@ -92,7 +92,7 @@ function readAuthProfileSource(
       return result.found ? result.value : missing;
     }
     return (
-      withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
+      withExistingMaxStateDatabaseReadOnly(({ db }) => {
         const read = () => readAuthProfileRows(db, source.databasePath, "shared-state");
         return isPostgresSqlConnection(db) ? runSqliteReadSnapshotSync(db, read) : read();
       }, options) ?? missing
@@ -109,7 +109,7 @@ export const authProfileOperations = {
   ) => {
     const database = open();
     requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
-    return runAurotroneStateWriteTransaction(
+    return runMaxStateWriteTransaction(
       ({ db }) => {
         const result = enrollAuthProfileAuthorizationInDatabase(db, "shared-state", input);
         requestSqliteWorkerOperationAdmission({ stage: "commit", facts: undefined });
@@ -160,7 +160,7 @@ export const authProfileOperations = {
     return committed;
   },
   "authProfiles.update": (input: AuthStoreUpdateInput, { stateOptions }) =>
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         updateAuthProfileStoreInDatabase(db, "shared-state", input);
         requestSqliteWorkerOperationAdmission({ stage: "commit", facts: undefined });
@@ -174,7 +174,7 @@ export const authProfileOperations = {
     { stateOptions },
   ): AuthProfileUsageResult => {
     requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
-    return runAurotroneStateWriteTransaction(
+    return runMaxStateWriteTransaction(
       ({ db, path }) => {
         const receipt = recordAuthProfileUsageInDatabase(db, path, "shared-state", input);
         requestSqliteWorkerOperationAdmission({ stage: "commit", facts: undefined });

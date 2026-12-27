@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createTestConfigFileStore } from "../commands/test-runtime-config-helpers.js";
 import { resolveConfigWriteFollowUp } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { expectPartialCall } from "../test-utils/expect-partial-call.js";
 import { recordInstalledPluginIndexInstallOwner } from "./installed-plugin-index-install-owner.js";
@@ -73,7 +73,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function mockConfig(
   configPath: string,
-  source: AurotroneConfig | (() => AurotroneConfig),
+  source: MaxConfig | (() => MaxConfig),
   hash = "base-hash",
 ) {
   mocks.readConfig.mockImplementation(async () => {
@@ -146,9 +146,9 @@ describe("plugin management uninstall channel ownership", () => {
   });
 
   it("refuses a wider Gateway uninstall plan before writing for an exact request", async () => {
-    const root = tempDirs.make("aurotrone-exact-uninstall-");
+    const root = tempDirs.make("max-exact-uninstall-");
     const records = { alpha: { source: "path" as const, installPath: root, sourcePath: root } };
-    mockConfig(path.join(root, "aurotrone.json"), {
+    mockConfig(path.join(root, "max.json"), {
       plugins: { entries: { alpha: { enabled: true } } },
     });
     mocks.installRecords.mockResolvedValue(records);
@@ -159,7 +159,7 @@ describe("plugin management uninstall channel ownership", () => {
       uninstallManagedPlugin({
         pluginId: "alpha",
         exactOnly: true,
-        env: { AUROTRONE_STATE_DIR: root },
+        env: { MAX_STATE_DIR: root },
       }),
     ).rejects.toThrow("outside the approved target");
     expect(mocks.replaceConfig).not.toHaveBeenCalled();
@@ -169,10 +169,10 @@ describe("plugin management uninstall channel ownership", () => {
   it("preserves manifest channel ownership when uninstalling a disabled channel plugin", async () => {
     const enabled = false;
     const channelIds = ["owned-channel", "owned-channel-backup"];
-    const root = tempDirs.make("aurotrone-managed-linked-uninstall-");
-    const configPath = path.join(root, "aurotrone.json");
+    const root = tempDirs.make("max-managed-linked-uninstall-");
+    const configPath = path.join(root, "max.json");
     const pluginId = "custom-plugin";
-    const installPath = "/tmp/aurotrone-managed-linked-custom-plugin";
+    const installPath = "/tmp/max-managed-linked-custom-plugin";
     const installRecord = { source: "path", sourcePath: installPath, installPath } as const;
     const channels = {
       [pluginId]: { enabled: true },
@@ -190,7 +190,7 @@ describe("plugin management uninstall channel ownership", () => {
 
     const result = await uninstallManagedPlugin({
       pluginId,
-      env: { AUROTRONE_STATE_DIR: root },
+      env: { MAX_STATE_DIR: root },
     });
 
     expect(mocks.commitRecords).toHaveBeenCalledWith(
@@ -208,9 +208,9 @@ describe("plugin management uninstall channel ownership", () => {
 
   it("fails closed when an owner record has no authoritative child metadata", async () => {
     const pluginId = "custom-plugin";
-    const installPath = "/tmp/aurotrone-managed-missing-children";
+    const installPath = "/tmp/max-managed-missing-children";
     const installRecord = { source: "path", sourcePath: installPath, installPath } as const;
-    mockConfig("/tmp/aurotrone.json", { plugins: { entries: { [pluginId]: { enabled: true } } } });
+    mockConfig("/tmp/max.json", { plugins: { entries: { [pluginId]: { enabled: true } } } });
     mocks.installRecords.mockResolvedValue({ [pluginId]: installRecord });
     mocks.metadata.mockReturnValue({
       index: {
@@ -229,9 +229,9 @@ describe("plugin management uninstall channel ownership", () => {
 
   it("fails closed when an orphan record path overlaps a discovered plugin", async () => {
     const pluginId = "orphaned-plugin";
-    const installPath = "/tmp/aurotrone-managed-conflicting-orphan";
+    const installPath = "/tmp/max-managed-conflicting-orphan";
     const installRecord = { source: "path", sourcePath: installPath, installPath } as const;
-    mockConfig("/tmp/aurotrone.json", {});
+    mockConfig("/tmp/max.json", {});
     mocks.installRecords.mockResolvedValue({ [pluginId]: installRecord });
     mocks.metadata.mockReturnValue({
       index: {
@@ -256,8 +256,8 @@ describe("plugin management uninstall channel ownership", () => {
   it.each([false, true])(
     "preserves another channel owner during managed orphan uninstall: %s",
     async (claimed) => {
-      const root = tempDirs.make("aurotrone-managed-orphan-uninstall-");
-      const configPath = path.join(root, "aurotrone.json");
+      const root = tempDirs.make("max-managed-orphan-uninstall-");
+      const configPath = path.join(root, "max.json");
       const configFiles = createTestConfigFileStore();
       const pluginId = "orphaned-plugin";
       const installRecord = {
@@ -265,14 +265,14 @@ describe("plugin management uninstall channel ownership", () => {
         sourcePath: path.join(root, "missing-orphan-source"),
         installPath: path.join(root, "missing-orphan-install"),
       } as const;
-      let config: AurotroneConfig = {
+      let config: MaxConfig = {
         plugins: { entries: { [pluginId]: { enabled: true } } },
         channels: { [pluginId]: { enabled: true }, unknown: { enabled: true } },
       };
       await fs.writeFile(configPath, JSON.stringify(config));
       mockConfig(configPath, () => config);
       mocks.replaceConfig.mockImplementation(
-        async ({ sourceConfig }: { sourceConfig: AurotroneConfig }) => {
+        async ({ sourceConfig }: { sourceConfig: MaxConfig }) => {
           config = sourceConfig;
           await fs.writeFile(configPath, JSON.stringify(config));
           return configFiles.write(config, configPath);
@@ -299,7 +299,7 @@ describe("plugin management uninstall channel ownership", () => {
 
       const result = await uninstallManagedPlugin({
         pluginId,
-        env: { AUROTRONE_STATE_DIR: root },
+        env: { MAX_STATE_DIR: root },
       });
 
       expect(mocks.commitRecords).toHaveBeenCalledWith(
@@ -332,8 +332,8 @@ describe("plugin management uninstall channel ownership", () => {
   ] as const)(
     "keeps uninstall scope for a $aliasKind alias (exact record: $exactRecord, allow only: $allowOnly)",
     async ({ aliasKind, exactRecord, allowOnly }) => {
-      const root = tempDirs.make("aurotrone-managed-uninstall-scope-");
-      const configPath = path.join(root, "aurotrone.json");
+      const root = tempDirs.make("max-managed-uninstall-scope-");
+      const configPath = path.join(root, "max.json");
       const configFiles = createTestConfigFileStore();
       const orphanId = "scope-orphan";
       const liveId = "scope-live";
@@ -350,7 +350,7 @@ describe("plugin management uninstall channel ownership", () => {
           origin: "global" as const,
           rootDir: liveRecord.installPath,
           source: path.join(liveRecord.installPath, "index.js"),
-          manifestPath: path.join(liveRecord.installPath, "aurotrone.plugin.json"),
+          manifestPath: path.join(liveRecord.installPath, "max.plugin.json"),
           channels: [channelId],
           providers: [],
           cliBackends: [],
@@ -361,7 +361,7 @@ describe("plugin management uninstall channel ownership", () => {
         liveId,
       );
       const channels = { [channelId]: { enabled: true }, unrelated: { enabled: true } };
-      let config: AurotroneConfig = {
+      let config: MaxConfig = {
         plugins: allowOnly
           ? { allow: [liveId] }
           : {
@@ -378,7 +378,7 @@ describe("plugin management uninstall channel ownership", () => {
       await fs.writeFile(configPath, JSON.stringify(config));
       mockConfig(configPath, () => config);
       mocks.replaceConfig.mockImplementation(
-        async ({ sourceConfig }: { sourceConfig: AurotroneConfig }) => {
+        async ({ sourceConfig }: { sourceConfig: MaxConfig }) => {
           config = sourceConfig;
           await fs.writeFile(configPath, JSON.stringify(config));
           return configFiles.write(config, configPath);
@@ -412,7 +412,7 @@ describe("plugin management uninstall channel ownership", () => {
       const result = await uninstallManagedPlugin({
         pluginId: exactRecord ? " scope-orphan " : " SCOPE-ORPHAN ",
         keepFiles: true,
-        env: { AUROTRONE_STATE_DIR: root },
+        env: { MAX_STATE_DIR: root },
         applyRuntime,
       });
 
@@ -443,9 +443,9 @@ describe("plugin management uninstall channel ownership", () => {
   );
 
   it("resolves a child request to one package owner and removes every sibling policy", async () => {
-    const root = tempDirs.make("aurotrone-managed-child-uninstall-");
-    const configPath = path.join(root, "aurotrone.json");
-    const installPath = "/tmp/aurotrone-managed-linked-pack";
+    const root = tempDirs.make("max-managed-child-uninstall-");
+    const configPath = path.join(root, "max.json");
+    const installPath = "/tmp/max-managed-linked-pack";
     const installRecord = { source: "path", sourcePath: installPath, installPath } as const;
     mockConfig(
       configPath,
@@ -471,7 +471,7 @@ describe("plugin management uninstall channel ownership", () => {
 
     const result = await uninstallManagedPlugin({
       pluginId: "pack/two",
-      env: { AUROTRONE_STATE_DIR: root },
+      env: { MAX_STATE_DIR: root },
     });
 
     expectPartialCall(mocks.commitRecords, {
@@ -499,7 +499,7 @@ describe("plugin management uninstall channel ownership", () => {
     { mode: "remove-files", linked: false },
   ])("retains uninstall ownership when runtime drain rejects for $mode", async ({ linked }) => {
     const root = await fs.realpath(tempDirs.make("uninstall-runtime-refusal-"));
-    const configPath = path.join(root, "aurotrone.json");
+    const configPath = path.join(root, "max.json");
     const configFiles = createTestConfigFileStore();
     const sourcePath = path.join(root, "source");
     const installPath = linked ? sourcePath : path.join(root, "extensions", "demo");
@@ -507,14 +507,14 @@ describe("plugin management uninstall channel ownership", () => {
     await fs.writeFile(path.join(installPath, "index.js"), "export default {};\n");
     const installRecord = { source: "path" as const, sourcePath, installPath };
     let records: Record<string, PluginInstallRecord> = { demo: installRecord };
-    let config: AurotroneConfig = {
+    let config: MaxConfig = {
       plugins: { entries: { demo: { enabled: true } }, load: { paths: [installPath] } },
     };
     await fs.writeFile(configPath, JSON.stringify(config));
     mockConfig(configPath, () => config, "current");
     mocks.installRecords.mockImplementation(async () => records);
     mocks.replaceConfig.mockImplementation(
-      async ({ sourceConfig }: { sourceConfig: AurotroneConfig }) => {
+      async ({ sourceConfig }: { sourceConfig: MaxConfig }) => {
         config = sourceConfig;
         await fs.writeFile(configPath, JSON.stringify(config));
         return {
@@ -576,7 +576,7 @@ describe("plugin management uninstall channel ownership", () => {
     const request = {
       pluginId: "demo",
       keepFiles: false,
-      env: { AUROTRONE_STATE_DIR: root },
+      env: { MAX_STATE_DIR: root },
       applyRuntime,
     };
     await expect(uninstallManagedPlugin(request)).rejects.toBe(failure);
@@ -600,8 +600,8 @@ describe("plugin management uninstall channel ownership", () => {
   });
 
   it("keeps config readable after removing an aliased package and preserves intervening edits", async () => {
-    const root = await fs.realpath(tempDirs.make("aurotrone-managed-uninstall-alias-"));
-    const configPath = path.join(root, "aurotrone.json");
+    const root = await fs.realpath(tempDirs.make("max-managed-uninstall-alias-"));
+    const configPath = path.join(root, "max.json");
     const configFiles = createTestConfigFileStore();
     const sourcePath = path.join(root, "source");
     const installPath = path.join(root, "extensions", "demo");
@@ -615,7 +615,7 @@ describe("plugin management uninstall channel ownership", () => {
     );
     await fs.symlink(installPath, aliasPath, "dir");
     const installRecord = { source: "path" as const, sourcePath, installPath };
-    let currentConfig: AurotroneConfig = {
+    let currentConfig: MaxConfig = {
       plugins: {
         entries: { demo: { enabled: true } },
         load: { paths: [aliasPath, unrelatedPath] },
@@ -638,7 +638,7 @@ describe("plugin management uninstall channel ownership", () => {
       };
     });
     mocks.replaceConfig.mockImplementation(
-      async ({ sourceConfig }: { sourceConfig: AurotroneConfig }) => {
+      async ({ sourceConfig }: { sourceConfig: MaxConfig }) => {
         expect(sourceConfig.plugins?.load?.paths).toEqual([unrelatedPath]);
         currentConfig = {
           ...sourceConfig,
@@ -673,7 +673,7 @@ describe("plugin management uninstall channel ownership", () => {
       .mockResolvedValueOnce(finalApplication);
     const result = await uninstallManagedPlugin({
       pluginId: "demo",
-      env: { AUROTRONE_STATE_DIR: root },
+      env: { MAX_STATE_DIR: root },
       applyRuntime,
     });
 

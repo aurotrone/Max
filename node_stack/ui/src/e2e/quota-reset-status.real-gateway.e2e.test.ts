@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { chromium } from "playwright";
 import { describe, expect, inject, it } from "vitest";
 import type { ModelsListResult } from "../../../packages/gateway-protocol/src/schema/agents-models-skills.js";
@@ -10,8 +10,8 @@ import type { AuthHealthSummary } from "../../../src/agents/auth-health.js";
 import type { ProfileUsageStats } from "../../../src/agents/auth-profiles/types.js";
 import { waitForControlUiDocument } from "../../../src/commands/control-ui-handoff.js";
 import type { ModelAuthStatusResult } from "../../../src/gateway/server-methods/models-auth-status.types.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../../src/state/aurotrone-state-db-contract.js";
-import { resolveAurotroneStateSqlitePath } from "../../../src/state/aurotrone-state-db.paths.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../../../src/state/max-state-db-contract.js";
+import { resolveMaxStateSqlitePath } from "../../../src/state/max-state-db.paths.js";
 import { quotaRequestMode } from "../../../test/e2e/qa-lab/runtime/quota-reset-diagnostics.mjs";
 import {
   ACCOUNT_ID,
@@ -53,10 +53,10 @@ function clearSavedBlock(fixture: QuotaFixture): SavedClearReceipt {
     process.execPath,
     [
       script,
-      resolveAurotroneStateSqlitePath(fixture.gateway.env),
+      resolveMaxStateSqlitePath(fixture.gateway.env),
       fixture.profileId,
       fixture.gateway.configPath,
-      String(AUROTRONE_SQLITE_BUSY_TIMEOUT_MS),
+      String(MAX_SQLITE_BUSY_TIMEOUT_MS),
     ],
     { env: fixture.gateway.env, encoding: "utf8", timeout: 30_000 },
   );
@@ -130,7 +130,7 @@ async function captureFinalStatus(
     page.setDefaultTimeout(60_000);
     await page.addInitScript(() => {
       localStorage.setItem(
-        "aurotrone:control-ui:community-invite:v3",
+        "max:control-ui:community-invite:v3",
         JSON.stringify({ dismissedAtMs: 1770000000000 }),
       );
     });

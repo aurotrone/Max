@@ -1,22 +1,22 @@
 ---
-summary: "BlueBubbles support was removed from Aurotrone. Use the official iMessage plugin with imsg for new and migrated iMessage setups."
+summary: "BlueBubbles support was removed from Max. Use the official iMessage plugin with imsg for new and migrated iMessage setups."
 read_when:
   - You used the old BlueBubbles channel and need to move to iMessage
-  - You are choosing the supported Aurotrone iMessage setup
+  - You are choosing the supported Max iMessage setup
   - You need a short explanation of the BlueBubbles removal
 title: "BlueBubbles removal and the imsg iMessage path"
 ---
 
 # BlueBubbles removal and the imsg iMessage path
 
-Aurotrone no longer ships the BlueBubbles channel. iMessage support runs through the official `@aurotrone/imessage` plugin: the Gateway spawns [`imsg`](https://github.com/aurotrone/imsg) as a child process, locally or through an SSH wrapper, and talks JSON-RPC over stdin/stdout. No server, no webhook, no port.
+Max no longer ships the BlueBubbles channel. iMessage support runs through the official `@max/imessage` plugin: the Gateway spawns [`imsg`](https://github.com/max/imsg) as a child process, locally or through an SSH wrapper, and talks JSON-RPC over stdin/stdout. No server, no webhook, no port.
 
 If your config still contains `channels.bluebubbles`, migrate it to `channels.imessage`. The legacy `/channels/bluebubbles` docs URL redirects to [Coming from BlueBubbles](/channels/imessage-from-bluebubbles), which has the full config translation table and cutover checklist.
 
 ## What changed
 
 - The supported iMessage path has no BlueBubbles HTTP server, webhook route, REST password, or BlueBubbles plugin runtime.
-- Aurotrone reads and watches Messages through `imsg` on the Mac where Messages.app is signed in.
+- Max reads and watches Messages through `imsg` on the Mac where Messages.app is signed in.
 - Basic send, receive, history, and media use the normal `imsg` surfaces and macOS permissions.
 - Advanced actions (threaded replies, tapbacks, edit, unsend, effects, read receipts, typing indicators, group management) need the private API bridge: run `imsg launch`, which requires SIP disabled.
 - Linux and Windows gateways can still use iMessage by pointing `channels.imessage.cliPath` at an SSH wrapper that runs `imsg` on the signed-in Mac.
@@ -26,19 +26,19 @@ If your config still contains `channels.bluebubbles`, migrate it to `channels.im
 1. Install the official plugin on the Gateway host, then restart the Gateway:
 
    ```bash
-   aurotrone plugins install @aurotrone/imessage
+   max plugins install @max/imessage
    ```
 
 2. Install and verify `imsg` on the Messages Mac:
 
    ```bash
-   brew install aurotrone/tap/imsg
+   brew install max/tap/imsg
    imsg --version
    imsg chats --limit 3
    imsg rpc --help
    ```
 
-3. Grant Full Disk Access and Automation permissions to the process context that runs `imsg` and Aurotrone.
+3. Grant Full Disk Access and Automation permissions to the process context that runs `imsg` and Max.
 
 4. Translate the old config:
 
@@ -64,7 +64,7 @@ If your config still contains `channels.bluebubbles`, migrate it to `channels.im
 5. Restart the Gateway and verify:
 
    ```bash
-   aurotrone channels status --probe
+   max channels status --probe
    ```
 
 6. Test DMs, groups, attachments, and any private API actions you depend on before deleting your old BlueBubbles server.

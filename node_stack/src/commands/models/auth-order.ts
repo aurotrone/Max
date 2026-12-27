@@ -1,4 +1,4 @@
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { terminalText } from "../../../packages/terminal-core/src/safe-text.js";
 import {
   type AuthProfileStore,
@@ -15,7 +15,7 @@ import {
   captureBillingRoutesBeforeAuthStoreWrite,
   reportCommittedBillingRouteChanges,
 } from "../../config/mutate.billing-route.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ModelAuthStatusResult } from "../../gateway/server-methods/models-auth-status.types.js";
 import { type RuntimeEnv, writeRuntimeJson } from "../../runtime.js";
 import { shortenHomePath } from "../../utils.js";
@@ -23,7 +23,7 @@ import { refreshRunningGatewayAuthState } from "./auth-refresh.js";
 import { loadModelsConfig } from "./load-config.js";
 import { resolveModelsTargetAgent } from "./shared.js";
 
-function describeOrder(store: AuthProfileStore, provider: string, cfg: AurotroneConfig): string[] {
+function describeOrder(store: AuthProfileStore, provider: string, cfg: MaxConfig): string[] {
   const authProvider = resolveProviderIdForAuth(provider, { config: cfg });
   const canonical = findNormalizedProviderValue(store.order, authProvider);
   if (canonical !== undefined) {
@@ -36,7 +36,7 @@ function describeOrder(store: AuthProfileStore, provider: string, cfg: Aurotrone
   );
 }
 
-function describeEffectiveOrder(store: AuthProfileStore, cfg: AurotroneConfig, provider: string) {
+function describeEffectiveOrder(store: AuthProfileStore, cfg: MaxConfig, provider: string) {
   const order = resolveAuthProfileOrder({ cfg, store, provider, readinessMode: "read-only" });
   return `effective order: ${order.length > 0 ? order.join(", ") : "none"}`;
 }
@@ -49,7 +49,7 @@ async function resolveAuthOrderContext(
   const rawProvider = opts.provider?.trim();
   if (!rawProvider) {
     throw new Error(
-      `Missing --provider. Run ${formatCliCommand("aurotrone models auth list")} to see saved provider profiles.`,
+      `Missing --provider. Run ${formatCliCommand("max models auth list")} to see saved provider profiles.`,
     );
   }
   const provider = normalizeProviderId(rawProvider);
@@ -102,7 +102,7 @@ export function renderGatewayModelsAuthOrderGet(
   const rawProvider = opts.provider?.trim();
   if (!rawProvider) {
     throw new Error(
-      `Missing --provider. Run ${formatCliCommand("aurotrone models auth list")} to see saved provider profiles.`,
+      `Missing --provider. Run ${formatCliCommand("max models auth list")} to see saved provider profiles.`,
     );
   }
   const provider = normalizeProviderId(rawProvider);
@@ -140,7 +140,7 @@ export function renderGatewayModelsAuthOrderGet(
 }
 
 export async function saveModelAuthProfileOrder(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir: string;
   provider: string;
   order: string[] | null;
@@ -178,7 +178,7 @@ export async function modelsAuthOrderUpdateCommand(
   const requested = opts.order === null ? null : normalizeStringEntries(opts.order ?? []);
   if (requested?.length === 0) {
     throw new Error(
-      `Missing profile ids. Run ${formatCliCommand("aurotrone models auth list --provider " + provider)} to choose one or more profile ids.`,
+      `Missing profile ids. Run ${formatCliCommand("max models auth list --provider " + provider)} to choose one or more profile ids.`,
     );
   }
 
@@ -186,7 +186,7 @@ export async function modelsAuthOrderUpdateCommand(
     const cred = store?.profiles[profileId];
     if (!cred) {
       throw new Error(
-        `Auth profile "${profileId}" not found in ${shortenHomePath(agentDir)}. Run ${formatCliCommand("aurotrone models auth list --provider " + provider)} to see saved profiles.`,
+        `Auth profile "${profileId}" not found in ${shortenHomePath(agentDir)}. Run ${formatCliCommand("max models auth list --provider " + provider)} to see saved profiles.`,
       );
     }
     if (
@@ -205,8 +205,8 @@ export async function modelsAuthOrderUpdateCommand(
   });
   if (!updated) {
     const command = requested
-      ? `aurotrone models auth order set --provider ${provider} <profileIds...>`
-      : `aurotrone models auth order clear --provider ${provider}`;
+      ? `max models auth order set --provider ${provider} <profileIds...>`
+      : `max models auth order clear --provider ${provider}`;
     throw new Error(
       `Failed to update auth state; the auth state lock may be busy. Wait a moment and rerun ${formatCliCommand(command)}.`,
     );

@@ -1,4 +1,4 @@
-import type { HealthFinding } from "aurotrone/plugin-sdk/health";
+import type { HealthFinding } from "max/plugin-sdk/health";
 import type { PolicyEvidence, PolicyGatewayExposureEvidence } from "../../policy-state-types.js";
 import { getPolicyPath } from "../../policy-value.js";
 import { CHECK_IDS } from "../check-ids.js";
@@ -154,10 +154,10 @@ function gatewayNodeCommandFindings(
     .filter((command) => !configDenied.has(command))
     .map((command): HealthFinding => {
       return policyEvidenceFinding(
-        { source: "oc://aurotrone.config/gateway/nodes/commands/deny" },
+        { source: "oc://max.config/gateway/nodes/commands/deny" },
         {
           checkId: CHECK_IDS.policyGatewayNodeCommandDenied,
-          message: `Gateway node command '${command}' is denied by policy but not denied by Aurotrone config.`,
+          message: `Gateway node command '${command}' is denied by policy but not denied by Max config.`,
           requirement: `oc://${policyDocName}/gateway/nodes/denyCommands`,
           fixHint: `Add '${command}' to gateway.nodes.commands.deny or update policy after review.`,
         },

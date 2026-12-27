@@ -11,7 +11,7 @@ import {
   mockPostCoreConvergenceOnce,
   stableConfig,
 } from "./update-cli/update-cli-config.test-support.js";
-import { writeAurotronePackageFixture } from "./update-cli/update-cli-package.test-support.js";
+import { writeMaxPackageFixture } from "./update-cli/update-cli-package.test-support.js";
 
 await vi.hoisted(() => import("./update-cli-mocks.test-support.js"));
 
@@ -66,7 +66,7 @@ describe("update-cli", () => {
   });
 
   it("post-core resume children leave run ownership with the parent", async () => {
-    const resultDir = createCaseDir("aurotrone-post-core-result");
+    const resultDir = createCaseDir("max-post-core-result");
     const resultPath = path.join(resultDir, "plugins.json");
     await fs.mkdir(resultDir, { recursive: true });
     const parentRun = update.createUpdateRun({
@@ -75,7 +75,7 @@ describe("update-cli", () => {
       target: { version: "2026.9.2" },
     });
     const { recordUpdateRunStep } = await import("../infra/update-run-ledger.js");
-    recordUpdateRunStep(parentRun.runId, { step: "aurotrone doctor", status: "completed" });
+    recordUpdateRunStep(parentRun.runId, { step: "max doctor", status: "completed" });
     recordUpdateRunStep(parentRun.runId, {
       step: "post-update verification",
       status: "in_progress",
@@ -85,8 +85,8 @@ describe("update-cli", () => {
     await runPostCoreCommand(
       { restart: false },
       {
-        AUROTRONE_UPDATE_POST_CORE_RESULT_PATH: resultPath,
-        AUROTRONE_UPDATE_RUN_ID: parentRun.runId,
+        MAX_UPDATE_POST_CORE_RESULT_PATH: resultPath,
+        MAX_UPDATE_RUN_ID: parentRun.runId,
       },
     );
 
@@ -112,8 +112,8 @@ describe("update-cli", () => {
     await runPostCoreCommand(
       { restart: false },
       {
-        AUROTRONE_UPDATE_POST_CORE_CHANNEL: "dev",
-        AUROTRONE_UPDATE_POST_CORE_REQUESTED_CHANNEL: "dev",
+        MAX_UPDATE_POST_CORE_CHANNEL: "dev",
+        MAX_UPDATE_POST_CORE_REQUESTED_CHANNEL: "dev",
       },
     );
 
@@ -155,12 +155,12 @@ describe("update-cli", () => {
     );
 
     const root = createCaseDir("consent-finalize");
-    await writeAurotronePackageFixture(root, "1.0.0", {
+    await writeMaxPackageFixture(root, "1.0.0", {
       git: true,
       builtSha: "a".repeat(40),
       entrySource: "export {};\n",
     });
-    vi.mocked(update.resolveAurotronePackageRoot).mockResolvedValue(root);
+    vi.mocked(update.resolveMaxPackageRoot).mockResolvedValue(root);
     mockOwnedGitService(root);
     mockGatewayHealth("1.0.0", "consent-gateway", "fixture-original-build");
     vi.mocked(update.resolveGatewayInstallEntrypoint).mockResolvedValueOnce(
@@ -207,12 +207,12 @@ describe("update-cli", () => {
     expect(result.warnings).toEqual([
       expect.objectContaining({
         reason: repairWarning.reason,
-        guidance: ["aurotrone update repair"],
+        guidance: ["max update repair"],
       }),
       expect.objectContaining({
         pluginId: smokeWarning.pluginId,
         reason: smokeWarning.reason,
-        guidance: ["aurotrone doctor --fix"],
+        guidance: ["max doctor --fix"],
       }),
       retainedNotice,
     ]);
@@ -220,8 +220,8 @@ describe("update-cli", () => {
       { pluginId: smokeWarning.pluginId, status: "error", message: smokeWarning.message },
     ]);
     for (const message of [
-      "aurotrone update repair",
-      "aurotrone doctor --fix",
+      "max update repair",
+      "max doctor --fix",
       retainedNotice.message,
     ]) {
       expect(stripAnsi(assert.getLogOutput())).toContain(message);

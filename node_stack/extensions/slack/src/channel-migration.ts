@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeAccountId, resolveAccountEntry } from "aurotrone/plugin-sdk/routing";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeAccountId, resolveAccountEntry } from "max/plugin-sdk/routing";
 
 export function migrateSlackChannelConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   oldChannelId: string;
   newChannelId: string;

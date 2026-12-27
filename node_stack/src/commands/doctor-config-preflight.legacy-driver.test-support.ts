@@ -25,23 +25,23 @@ import {
   recordUpdateRunStep,
 } from "../infra/update-run-ledger.js";
 import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
-import { persistAgentSchemaMetadata } from "../state/aurotrone-agent-db-metadata-write.js";
+import { persistAgentSchemaMetadata } from "../state/max-agent-db-metadata-write.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "../state/aurotrone-agent-db.js";
-import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/aurotrone-agent-db.test-support.js";
-import { restoreEmptyV21StorageForHistoricalFixture } from "../state/aurotrone-agent-schema-v21.test-support.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  MAX_AGENT_SCHEMA_VERSION,
+} from "../state/max-agent-db.js";
+import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/max-agent-db.test-support.js";
+import { restoreEmptyV21StorageForHistoricalFixture } from "../state/max-agent-schema-v21.test-support.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { VERSION } from "../version.js";
 import {
   createBuiltRuntime,
@@ -92,7 +92,7 @@ export function registerLegacyDriverTests(modes: readonly LegacyDriverMode[]) {
     return createBuiltRuntime(root, undefined, { copyDirectories: true, emptyExtensions: true });
   }
 
-  async function runDriver(mode: LegacyDriverMode, state: AurotroneTestState) {
+  async function runDriver(mode: LegacyDriverMode, state: MaxTestState) {
     await state.writeConfig({
       plugins: { enabled: false },
       agents: {
@@ -101,12 +101,12 @@ export function registerLegacyDriverTests(modes: readonly LegacyDriverMode[]) {
       },
       gateway: { mode: "local", auth: { mode: "none" } },
     });
-    const agentPath = openAurotroneAgentDatabase({ agentId: "main" }).path;
-    const sharedPath = openAurotroneStateDatabase().path;
+    const agentPath = openMaxAgentDatabase({ agentId: "main" }).path;
+    const sharedPath = openMaxStateDatabase().path;
     const run = createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } });
-    recordUpdateRunStep(run.runId, { step: "aurotrone doctor", status: "in_progress" });
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    recordUpdateRunStep(run.runId, { step: "max doctor", status: "in_progress" });
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     {
       using legacy = new DatabaseSync(agentPath);
       restoreEmptyV21StorageForHistoricalFixture(legacy);
@@ -125,7 +125,7 @@ export function registerLegacyDriverTests(modes: readonly LegacyDriverMode[]) {
             VALUES ('window-1',7,'{ "type": "message", "text": "retained bytes 雪" }',11);`);
       if (mode === "failed schema publication") {
         legacy.exec(`CREATE TRIGGER reject_schema_publication BEFORE UPDATE ON schema_meta
-              WHEN NEW.schema_version = ${AUROTRONE_AGENT_SCHEMA_VERSION}
+              WHEN NEW.schema_version = ${MAX_AGENT_SCHEMA_VERSION}
               BEGIN SELECT RAISE(ABORT, 'fixture schema publication failure'); END;`);
       }
     }
@@ -137,32 +137,32 @@ export function registerLegacyDriverTests(modes: readonly LegacyDriverMode[]) {
     let runtimeRoot = managed
       ? createRollbackRuntime(state.root)
       : (unmanagedRollbackRuntimeRoot ??= createRollbackRuntime(
-          fs.realpathSync(tempDirs.createTempDir("aurotrone-doctor-rollback-runtime-")),
+          fs.realpathSync(tempDirs.createTempDir("max-doctor-rollback-runtime-")),
         ));
     let managedRoot = runtimeRoot;
     if (relocatesRuntime) {
       const project = state.path("pnpm", "global", "5");
       const packageRoot = (version: string) =>
-        path.join(project, ".pnpm", `aurotrone@${version}`, "node_modules", "aurotrone");
+        path.join(project, ".pnpm", `max@${version}`, "node_modules", "max");
       const previous = packageRoot("2026.9.2");
       const current = packageRoot(VERSION);
       fs.mkdirSync(path.dirname(current), { recursive: true });
       fs.renameSync(runtimeRoot, current);
       runtimeRoot = fs.realpathSync(current);
-      writeJson(path.join(previous, "package.json"), { name: "aurotrone", version: "2026.9.2" });
+      writeJson(path.join(previous, "package.json"), { name: "max", version: "2026.9.2" });
       fs.mkdirSync(path.join(project, "node_modules"), { recursive: true });
       fs.writeFileSync(path.join(project, "node_modules", ".modules.yaml"), "layoutVersion: 5\n");
-      writeJson(path.join(project, "package.json"), { dependencies: { aurotrone: VERSION } });
+      writeJson(path.join(project, "package.json"), { dependencies: { max: VERSION } });
       fs.symlinkSync(
         current,
-        path.join(project, "node_modules", "aurotrone"),
+        path.join(project, "node_modules", "max"),
         process.platform === "win32" ? "junction" : "dir",
       );
       managedRoot = fs.realpathSync(previous);
     }
     const child = (args: string[], env: NodeJS.ProcessEnv) =>
       runBuiltRuntime(runtimeRoot, childEnv(env), args, DOCTOR_CHILD_TIMEOUT_MS);
-    const currentSchema = [{ user_version: AUROTRONE_AGENT_SCHEMA_VERSION }];
+    const currentSchema = [{ user_version: MAX_AGENT_SCHEMA_VERSION }];
     const expectSchema = (output: string) =>
       expect(queryAgent(agentPath, ["PRAGMA user_version"]), output).toEqual([currentSchema]);
     if (mode === "valid" || mode === "valid managed pnpm" || mode === "failed schema publication") {
@@ -170,7 +170,7 @@ export function registerLegacyDriverTests(modes: readonly LegacyDriverMode[]) {
       const result = await child(
         ["doctor", "--fix", "--non-interactive", "--no-workspace-suggestions"],
         {
-          AUROTRONE_DEBUG_PROXY_ENABLED: "1",
+          MAX_DEBUG_PROXY_ENABLED: "1",
           [UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV]: resultPath,
         },
       );
@@ -197,7 +197,7 @@ export function registerLegacyDriverTests(modes: readonly LegacyDriverMode[]) {
       expect(output).toContain("live databases are unchanged");
       expect(output).not.toContain("Doctor complete.");
     }
-    recordUpdateRunStep(run.runId, { step: "aurotrone doctor", status: "completed" });
+    recordUpdateRunStep(run.runId, { step: "max doctor", status: "completed" });
     recordUpdateRunStep(run.runId, {
       step: "post-update verification",
       status: "in_progress",
@@ -249,14 +249,14 @@ export function registerLegacyDriverTests(modes: readonly LegacyDriverMode[]) {
     }
     const resume = () =>
       child(["update", "--json", "--yes", "--no-restart"], {
-        AUROTRONE_UPDATE_POST_CORE: "1",
-        AUROTRONE_UPDATE_RUN_HANDOFF: managed ? "1" : undefined,
-        ...(managed ? { AUROTRONE_CONTROL_PLANE_UPDATE_SENTINEL_META: metaPath } : {}),
-        AUROTRONE_UPDATE_RUN_ID:
+        MAX_UPDATE_POST_CORE: "1",
+        MAX_UPDATE_RUN_HANDOFF: managed ? "1" : undefined,
+        ...(managed ? { MAX_CONTROL_PLANE_UPDATE_SENTINEL_META: metaPath } : {}),
+        MAX_UPDATE_RUN_ID:
           mode === "missing post-core run" ? "53e56de0-a951-4b3d-af1a-9e4f1ac5a069" : run.runId,
-        AUROTRONE_UPDATE_POST_CORE_CHANNEL: "stable",
-        AUROTRONE_UPDATE_POST_CORE_RESULT_PATH: state.path("post-core-result.json"),
-        AUROTRONE_UPDATE_POST_CORE_STARTED_AT_MS: String(Date.now()),
+        MAX_UPDATE_POST_CORE_CHANNEL: "stable",
+        MAX_UPDATE_POST_CORE_RESULT_PATH: state.path("post-core-result.json"),
+        MAX_UPDATE_POST_CORE_STARTED_AT_MS: String(Date.now()),
       });
     const resumed = await resume();
     if (mode === "valid managed v1" && resumed.code === 0) {
@@ -284,7 +284,7 @@ export function registerLegacyDriverTests(modes: readonly LegacyDriverMode[]) {
           if (managedRoot !== runtimeRoot) {
             expect(handoffCount(runtimeRoot)).toBe(0);
           }
-          expect(handoffCount(`${managedRoot}/.aurotrone-update-child-`)).toBe(0);
+          expect(handoffCount(`${managedRoot}/.max-update-child-`)).toBe(0);
         } finally {
           db.prepare(
             "DELETE FROM managed_update_handoffs WHERE install_root = ? AND owner = ?",
@@ -324,7 +324,7 @@ export function registerLegacyDriverTests(modes: readonly LegacyDriverMode[]) {
   it.each(modes)(
     "keeps the shipped 9.2 rollback window read-only and validates private state: %s",
     (mode) =>
-      withAurotroneTestState(
+      withMaxTestState(
         {
           scenario: "minimal",
           env: {
@@ -335,9 +335,9 @@ export function registerLegacyDriverTests(modes: readonly LegacyDriverMode[]) {
               serviceRepairPolicy: "external",
               compatibilityHostVersion: VERSION,
             }),
-            AUROTRONE_UPDATE_POST_CORE: undefined,
-            AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: undefined,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_UPDATE_POST_CORE: undefined,
+            MAX_UPDATE_POST_CORE_CONVERGENCE: undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
           },
         },
         (state) => runDriver(mode, state),
@@ -351,7 +351,7 @@ export function registerLegacyHeartbeatDriverTests() {
   let runtimeRoot: string;
   beforeAll(() => {
     runtimeRoot = createBuiltRuntime(
-      fs.realpathSync(dirs.createTempDir("aurotrone-heartbeat-driver-runtime-")),
+      fs.realpathSync(dirs.createTempDir("max-heartbeat-driver-runtime-")),
       undefined,
       { emptyExtensions: true },
     );
@@ -367,20 +367,20 @@ export function registerLegacyHeartbeatDriverTests() {
   ])(
     "migrates heartbeat with $version updater markers (config=$explicitConfig, fix=$repair)",
     async ({ version, explicitConfig, repair }) => {
-      await withAurotroneTestState(
+      await withMaxTestState(
         {
           scenario: "minimal",
           env: {
-            AUROTRONE_UPDATE_IN_PROGRESS: "1",
-            AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-            AUROTRONE_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART: "1",
-            AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-            AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
-            AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
-            AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-            AUROTRONE_UPDATE_POST_CORE: undefined,
-            AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: undefined,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_UPDATE_IN_PROGRESS: "1",
+            MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+            MAX_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART: "1",
+            MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+            MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+            MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
+            MAX_SERVICE_REPAIR_POLICY: "external",
+            MAX_UPDATE_POST_CORE: undefined,
+            MAX_UPDATE_POST_CORE_CONVERGENCE: undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
           },
         },
         async (state) => {
@@ -411,7 +411,7 @@ export function registerLegacyHeartbeatDriverTests() {
             gateway: { mode: "local", auth: { mode: "none" } },
           });
           const original = fs.readFileSync(state.configPath, "utf8");
-          const databasePath = openAurotroneStateDatabase().path;
+          const databasePath = openMaxStateDatabase().path;
           if (!explicitConfig || repair) {
             const monitor = makeCronJob({
               id: "published-monitor",
@@ -425,7 +425,7 @@ export function registerLegacyHeartbeatDriverTests() {
               version: 1,
               jobs: [monitor],
             });
-            await closeAurotroneStateDatabaseAsync();
+            await closeMaxStateDatabaseAsync();
             using legacy = new DatabaseSync(databasePath);
             const row = legacy
               .prepare("SELECT job_json FROM cron_jobs WHERE job_id = ?")
@@ -438,7 +438,7 @@ export function registerLegacyHeartbeatDriverTests() {
               )
               .run(JSON.stringify(definition), monitor.id);
           } else {
-            await closeAurotroneStateDatabaseAsync();
+            await closeMaxStateDatabaseAsync();
           }
           const jobsQuery = "SELECT * FROM cron_jobs ORDER BY store_key, sort_order, job_id";
           const [originalJobs] = queryAgent(databasePath, [jobsQuery]);

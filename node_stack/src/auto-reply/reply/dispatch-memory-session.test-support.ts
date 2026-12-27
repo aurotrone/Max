@@ -3,15 +3,15 @@ import { createMemorySessionActorOwner } from "../../config/sessions/session-act
 import { runWithSessionActorStorage } from "../../config/sessions/session-actor-storage-binding.js";
 import { readSessionActorStorageResult } from "../../config/sessions/session-actor-storage-result.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { sessionStoreMocks } from "./dispatch-from-config.shared.test-harness.js";
 
 export const dispatchMemorySessionScope = {
   agentId: "test",
   sessionKey: "agent:test:dashboard:incognito-dispatch-settlement",
-  storePath: resolveIncognitoAurotroneAgentSqlitePath({
+  storePath: resolveIncognitoMaxAgentSqlitePath({
     agentId: "test",
-    env: { AUROTRONE_STATE_DIR: "/synthetic/dispatch-settlement" },
+    env: { MAX_STATE_DIR: "/synthetic/dispatch-settlement" },
   }),
 };
 

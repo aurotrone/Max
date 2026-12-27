@@ -1,8 +1,8 @@
-import * as embeddingProviderSdk from "aurotrone/plugin-sdk/embedding-providers";
+import * as embeddingProviderSdk from "max/plugin-sdk/embedding-providers";
 import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-contracts";
+} from "max/plugin-sdk/plugin-test-contracts";
 import { describe, expect, it } from "vitest";
 
 function embeddingRegistry() {

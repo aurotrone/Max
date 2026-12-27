@@ -6,7 +6,7 @@ import { createApplicationConfigCapability } from "../app/config.ts";
 import { createGatewayHarness } from "../app/overlays-access.test-support.ts";
 import type { SidebarAttentionStore } from "../app/sidebar-attention-store.ts";
 import { invalidateModelAuthStatusRequests } from "../lib/model-auth-request-state.ts";
-import type { AurotroneIdStatusResult } from "../lib/aurotrone-id/types.ts";
+import type { MaxIdStatusResult } from "../lib/max-id/types.ts";
 import { createTestGatewayClient } from "../test-helpers/gateway-client.ts";
 import { sidebarInboxTabCounts } from "./sidebar-attention-entries.ts";
 import { createStore, cronPage } from "./sidebar-attention-store.test-support.ts";
@@ -21,7 +21,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function setup(openAuroIdStatus?: Promise<AurotroneIdStatusResult>, expiresInMs = 25 * 60 * 60_000) {
+function setup(openAuroIdStatus?: Promise<MaxIdStatusResult>, expiresInMs = 25 * 60 * 60_000) {
   vi.useFakeTimers();
   vi.setSystemTime(Date.UTC(2026, 10, 30));
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
@@ -47,7 +47,7 @@ function setup(openAuroIdStatus?: Promise<AurotroneIdStatusResult>, expiresInMs 
     ],
   }));
   const client = createTestGatewayClient((method) => {
-    if (method === "aurotroneId.status" && openAuroIdStatus) {
+    if (method === "maxId.status" && openAuroIdStatus) {
       return openAuroIdStatus;
     }
     return method === "models.authStatus"
@@ -59,7 +59,7 @@ function setup(openAuroIdStatus?: Promise<AurotroneIdStatusResult>, expiresInMs 
   const config = {
     current: {
       ...createApplicationConfigCapability({ resourceBasePath: "" }).current,
-      aurotroneIdEnabled: openAuroIdStatus !== undefined,
+      maxIdEnabled: openAuroIdStatus !== undefined,
     },
     subscribe: () => () => {},
   };
@@ -123,8 +123,8 @@ it("keeps a dismissed grant hidden after a reload and shows a renewed grant", as
   expect(store?.entries).toHaveLength(1);
 });
 
-it("publishes the plan warning while Aurotrone ID is pending and merges its result later", async () => {
-  const pending = createDeferred<AurotroneIdStatusResult>();
+it("publishes the plan warning while Max ID is pending and merges its result later", async () => {
+  const pending = createDeferred<MaxIdStatusResult>();
   setup(pending.promise, 23 * 60 * 60_000);
   await vi.advanceTimersByTimeAsync(0);
   await vi.dynamicImportSettled();

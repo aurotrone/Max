@@ -12,7 +12,7 @@ mkdirSync(directory);
 for (const name of ["home", "workspace", "tmp"]) {
   mkdirSync(path.join(directory, name));
 }
-const configPath = path.join(directory, "aurotrone.json");
+const configPath = path.join(directory, "max.json");
 const port = await getFreePort();
 const token = "synthetic-borrower-proof-token";
 writeFileSync(
@@ -36,8 +36,8 @@ writeFileSync(
 process.env = createGatewayBenchEnv(path.join(directory, "home"), configPath, {
   startupTrace: false,
   caseEnv: {
-    AUROTRONE_STATE_DIR: directory,
-    AUROTRONE_SKIP_CHANNELS: "1",
+    MAX_STATE_DIR: directory,
+    MAX_SKIP_CHANNELS: "1",
     TMPDIR: path.join(directory, "tmp"),
   },
 });
@@ -47,23 +47,23 @@ const legacyPath = path.join(directory, "legacy.sqlite");
   using legacy = openNodeSqliteDatabase(legacyPath);
   legacy.exec(
     readFileSync(
-      new URL("../../test/fixtures/sqlite/aurotrone-agent-v2026.9.9.sql", import.meta.url),
+      new URL("../../test/fixtures/sqlite/max-agent-v2026.9.9.sql", import.meta.url),
       "utf8",
     ).replaceAll("keeper", "legacy"),
   );
 }
 const { startGatewayServer } = await import("../../src/gateway/server.js");
 const { GatewayClient } = await import("../../src/gateway/client.js");
-const { withAurotroneAgentDatabaseRuntime, AUROTRONE_AGENT_SCHEMA_VERSION } =
-  await import("../../src/state/aurotrone-agent-db.js");
-const { retainAurotroneAgentDatabaseReadOnly } =
-  await import("../../src/state/aurotrone-agent-db-readonly.js");
+const { withMaxAgentDatabaseRuntime, MAX_AGENT_SCHEMA_VERSION } =
+  await import("../../src/state/max-agent-db.js");
+const { retainMaxAgentDatabaseReadOnly } =
+  await import("../../src/state/max-agent-db-readonly.js");
 const { withAgentDatabaseMaintenanceLease } =
-  await import("../../src/state/aurotrone-agent-db-maintenance-lease.js");
-const { migrateAurotroneAgentDatabaseForMaintenance } =
-  await import("../../src/state/aurotrone-agent-db-maintenance.js");
-const { resolveAurotroneAgentSqlitePath } =
-  await import("../../src/state/aurotrone-agent-db.paths.js");
+  await import("../../src/state/max-agent-db-maintenance-lease.js");
+const { migrateMaxAgentDatabaseForMaintenance } =
+  await import("../../src/state/max-agent-db-maintenance.js");
+const { resolveMaxAgentSqlitePath } =
+  await import("../../src/state/max-agent-db.paths.js");
 const server = await startGatewayServer(port, { bind: "loopback", controlUiEnabled: false });
 const peers: InstanceType<typeof GatewayClient>[] = [];
 async function connect(index: number) {
@@ -72,7 +72,7 @@ async function connect(index: number) {
     url: `ws://127.0.0.1:${port}`,
     token,
     origin: `http://127.0.0.1:${port}`,
-    clientName: "aurotrone-control-ui",
+    clientName: "max-control-ui",
     mode: "webchat",
     platform: "web",
     instanceId: `synthetic-borrower-proof-${index}`,
@@ -94,9 +94,9 @@ try {
   await writer.request("sessions.create", { key, agentId: "main" });
   await writer.request("chat.inject", { sessionKey: key, message: "Synthetic borrower seed" });
   const databaseOptions = { agentId: "main", env: process.env };
-  const databasePath = resolveAurotroneAgentSqlitePath(databaseOptions);
-  const cached = await withAurotroneAgentDatabaseRuntime(databaseOptions, (database) => database);
-  const retained = retainAurotroneAgentDatabaseReadOnly(databaseOptions);
+  const databasePath = resolveMaxAgentSqlitePath(databaseOptions);
+  const cached = await withMaxAgentDatabaseRuntime(databaseOptions, (database) => database);
+  const retained = retainMaxAgentDatabaseReadOnly(databaseOptions);
   assert(retained.found);
   assert.equal(retained.database.db, cached.db);
   assert(retained.claim.isCurrent());
@@ -149,11 +149,11 @@ try {
           "explicit close must revoke an outstanding borrower",
         );
         assert.throws(retained.claim.assertCurrent, /no longer current/);
-        await migrateAurotroneAgentDatabaseForMaintenance(
+        await migrateMaxAgentDatabaseForMaintenance(
           { agentId: "main", pathname: databasePath, env: process.env },
           maintenance,
         );
-        await migrateAurotroneAgentDatabaseForMaintenance(
+        await migrateMaxAgentDatabaseForMaintenance(
           { agentId: "legacy", pathname: legacyPath, env: process.env },
           maintenance,
         );
@@ -177,7 +177,7 @@ try {
     using migrated = openNodeSqliteDatabase(legacyPath, { readOnly: true });
     assert.equal(
       migrated.prepare("PRAGMA user_version").get()?.user_version,
-      AUROTRONE_AGENT_SCHEMA_VERSION,
+      MAX_AGENT_SCHEMA_VERSION,
     );
     assert.deepEqual(
       migrated
@@ -190,7 +190,7 @@ try {
       ok: true,
       cachedHandleClosed: !cached.db.isOpen,
       claimRevoked: !retained.claim.isCurrent(),
-      migratedSchemaVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+      migratedSchemaVersion: MAX_AGENT_SCHEMA_VERSION,
       results,
     };
     writeFileSync(path.join(directory, "result.json"), JSON.stringify(result, null, 2));

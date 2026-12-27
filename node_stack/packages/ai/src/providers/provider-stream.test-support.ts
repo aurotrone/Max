@@ -1,4 +1,4 @@
-import type { Api, AssistantMessageEventStreamContract, StreamFn } from "@aurotrone/llm-core";
+import type { Api, AssistantMessageEventStreamContract, StreamFn } from "@max/llm-core";
 import type { ApiRegistry } from "../api-registry.js";
 
 function isSynchronousStream(

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { bundledPluginFile, bundledPluginRoot } from "aurotrone/plugin-sdk/test-fixtures";
+import { bundledPluginFile, bundledPluginRoot } from "max/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   collectBundledPluginBuildEntries,
@@ -30,11 +30,11 @@ vi.mock("node:child_process", async (importOriginal) => {
 
 const tempDirs: string[] = [];
 const version = "2026.4.10";
-const makeRepo = () => makeTempRepoRoot(tempDirs, "aurotrone-plugin-npm-release-");
+const makeRepo = () => makeTempRepoRoot(tempDirs, "max-plugin-npm-release-");
 const makePlugin = (extensionId: string): PublishablePluginPackage => ({
   extensionId,
   packageDir: bundledPluginRoot(extensionId),
-  packageName: `@aurotrone/${extensionId}`,
+  packageName: `@max/${extensionId}`,
   version: "2026.6.11",
   channel: "stable",
   publishTag: "latest",
@@ -47,7 +47,7 @@ const isExternal = (pluginId: string, packageJson: PluginPackageJson) =>
   isExternallyDistributedPlugin({
     pluginId,
     packageName: packageJson.name,
-    packageBuild: packageJson.aurotrone?.build,
+    packageBuild: packageJson.max?.build,
   });
 
 afterEach(() => {
@@ -64,8 +64,8 @@ it("requires the external plugin package compatibility contract for npm publish"
     publishTo: "npm",
   });
   const packageJson = readPackage(packageDir);
-  delete packageJson.aurotrone?.compat;
-  delete packageJson.aurotrone?.build;
+  delete packageJson.max?.compat;
+  delete packageJson.max?.build;
   const errors = collectPublishablePluginPackageErrors({
     extensionId,
     packageDir,
@@ -73,8 +73,8 @@ it("requires the external plugin package compatibility contract for npm publish"
     packageJson,
   });
   expect(errors).toEqual([
-    "aurotrone.compat.pluginApi is required for external code plugin packages.",
-    "aurotrone.build.aurotroneVersion is required for external code plugin packages.",
+    "max.compat.pluginApi is required for external code plugin packages.",
+    "max.build.maxVersion is required for external code plugin packages.",
   ]);
 });
 
@@ -89,14 +89,14 @@ it("warns once per stale dependency without blocking or inspecting Git", () => {
   });
   const resolveLatest = vi.fn(() => "0.153.0");
   const warnings = assertPluginReleaseDependencyFreshness(
-    [plugin, { ...plugin, packageName: "@aurotrone/another-harness" }],
+    [plugin, { ...plugin, packageName: "@max/another-harness" }],
     "release check",
     resolveLatest,
   );
 
   expect(warnings).toEqual([
-    '@aurotrone/codex@2026.6.11: @openai/codex pinned "0.139.0", npm latest is "0.153.0". Freshness is advisory; retain the release-validated pin.',
-    '@aurotrone/another-harness@2026.6.11: @openai/codex pinned "0.139.0", npm latest is "0.153.0". Freshness is advisory; retain the release-validated pin.',
+    '@max/codex@2026.6.11: @openai/codex pinned "0.139.0", npm latest is "0.153.0". Freshness is advisory; retain the release-validated pin.',
+    '@max/another-harness@2026.6.11: @openai/codex pinned "0.139.0", npm latest is "0.153.0". Freshness is advisory; retain the release-validated pin.',
   ]);
   expect(warn.mock.calls).toEqual(
     warnings.map((warning) => [`release check: warning: ${warning}`]),
@@ -164,14 +164,14 @@ it("rejects duplicate npm package names from different plugin directories", () =
   for (const extensionId of ["demo-one", "demo-two"]) {
     writePublishablePluginFixture(repoDir, {
       extensionId,
-      packageName: "@aurotrone/shared-plugin",
+      packageName: "@max/shared-plugin",
       version,
       publishTo: "npm",
     });
   }
 
   expect(() => collectPublishablePluginPackages(repoDir)).toThrow(
-    "package @aurotrone/shared-plugin is declared by multiple plugin sources: demo-one (extensions/demo-one), demo-two (extensions/demo-two).",
+    "package @max/shared-plugin is declared by multiple plugin sources: demo-one (extensions/demo-one), demo-two (extensions/demo-two).",
   );
 });
 
@@ -199,8 +199,8 @@ it("keeps deferred publication targets bundled with staged release metadata", ()
   ]) {
     const packageJson = readPackage(join("extensions", id));
     expect(packageJson, id).toMatchObject({
-      name: `@aurotrone/${id}`,
-      aurotrone: {
+      name: `@max/${id}`,
+      max: {
         build: { bundledDist: true },
         install: { minHostVersion },
         release: { publishToNpm, publishToAuroHub: true },
@@ -225,7 +225,7 @@ it("rejects duplicate selected package provenance instead of choosing the last e
     { ...firstPlugin, extensionId: "feishu-shadow", packageDir: "extensions/feishu-shadow" },
   ];
   expect(() =>
-    resolveSelectedPublishablePluginPackages({ plugins, selection: ["@aurotrone/feishu"] }),
+    resolveSelectedPublishablePluginPackages({ plugins, selection: ["@max/feishu"] }),
   ).toThrow("Plugin selection has conflicting plugin package provenance");
 });
 

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { expect } from "vitest";
 import { listDirectoryTreeStrict } from "../src/infra/directory-walk.js";
 import { runBuiltCli } from "./cli-json-stdout.test-support.js";
@@ -16,12 +16,12 @@ export const ttySource = [
 ];
 
 export const withCliHome = (run: (home: string) => Promise<void>) =>
-  withTempHome(run, { prefix: "aurotrone-json-contract-" });
+  withTempHome(run, { prefix: "max-json-contract-" });
 
 export function isolatedEnv(home: string) {
   return {
-    AUROTRONE_CONFIG_PATH: path.join(home, "missing-aurotrone.json"),
-    AUROTRONE_STATE_DIR: path.join(home, "isolated-state"),
+    MAX_CONFIG_PATH: path.join(home, "missing-max.json"),
+    MAX_STATE_DIR: path.join(home, "isolated-state"),
   };
 }
 
@@ -48,7 +48,7 @@ export async function expectOnlyLoggingState(stateDir: string) {
   expect(root.isDirectory(), stateDir).toBe(true);
 
   const uid = process.getuid?.();
-  const fallback = path.join("tmp", `aurotrone${uid === undefined ? "" : `-${uid}`}`);
+  const fallback = path.join("tmp", `max${uid === undefined ? "" : `-${uid}`}`);
   const logRoots = new Set(["logs", fallback]);
   const directories = new Set(["tmp", ...logRoots]);
   for (const { relativePath: relative, dirent } of await listDirectoryTreeStrict(stateDir)) {
@@ -58,7 +58,7 @@ export async function expectOnlyLoggingState(stateDir: string) {
       expect(dirent.isFile(), relative).toBe(true);
       expect(logRoots.has(path.dirname(relative)), relative).toBe(true);
       expect(path.basename(relative)).toMatch(
-        /^aurotrone(?:-[a-z0-9-]+)?-\d{4}-\d{2}-\d{2}(?:\.[1-5])?\.log$/u,
+        /^max(?:-[a-z0-9-]+)?-\d{4}-\d{2}-\d{2}(?:\.[1-5])?\.log$/u,
       );
     }
   }
@@ -111,7 +111,7 @@ export function runIsolatedCli(
   const execArgv = options.source || tty ? preloadArgs(preload) : [];
   const environment = {
     ...isolatedEnv(home),
-    ...(commander ? { AUROTRONE_DISABLE_ROUTE_FIRST: "1" } : {}),
+    ...(commander ? { MAX_DISABLE_ROUTE_FIRST: "1" } : {}),
     ...(tty ? { FORCE_COLOR: "1" } : {}),
     ...env,
   };

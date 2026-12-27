@@ -1,10 +1,10 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { registerPreparedModelRuntimePublicationListener } from "../agents/prepared-model-runtime.publication-events.js";
 import { isInternalSessionEffectsKey } from "../config/sessions/internal-session-key.js";
 import { formatSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
 import { resolveSessionStorePathForScope } from "../config/sessions/session-store-path.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { requestCostUsageCacheRefresh } from "../infra/session-cost-usage-cache-runtime.js";
 import { getActiveRemoteModelCatalog } from "../model-catalog/remote-overlay.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
@@ -15,7 +15,7 @@ import { readAgentDatabaseAdmissionRefusal } from "../state/agent-database-admis
 import { listGatewayAgentsBasic } from "./agent-list.js";
 
 export function startSessionCostUsageProjectionLifetime(params: {
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   warn: (message: string) => void;
   canStartBackfill?: Promise<boolean>;
 }) {

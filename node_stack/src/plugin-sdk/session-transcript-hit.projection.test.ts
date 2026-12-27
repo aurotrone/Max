@@ -5,11 +5,11 @@ import { loadPinnedRuntimeConfigAsync } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { loadCombinedSessionStoreForGatewayAsync as loadStore } from "./session-transcript-hit.js";
 
 const visibleKeys = ["agent:main:visible", "agent:research:visible", "agent:retired:visible"];
@@ -18,9 +18,9 @@ it.each([
   ["one requested agent", { agentId: "main" }, visibleKeys.slice(0, 1)],
   ["configured agents", { configuredAgentsOnly: true }, visibleKeys.slice(0, 2)],
 ] as const)("projects complete entries for %s", async (_name, options, expectedKeys) => {
-  await withAurotroneTestState({ label: "plugin-transcript-projection" }, async (state) => {
+  await withMaxTestState({ label: "plugin-transcript-projection" }, async (state) => {
     const defaults = { sessionStore: { agentId: "main" } };
-    const cfg: AurotroneConfig = { agents: { defaults, entries: { main: {}, research: {} } } };
+    const cfg: MaxConfig = { agents: { defaults, entries: { main: {}, research: {} } } };
     await loadPinnedRuntimeConfigAsync(async () => ({ config: cfg }));
     const fields = {
       skillsSnapshot: {
@@ -60,7 +60,7 @@ it.each([
       });
       expect(incognitoEntry).toMatchObject({ sessionId: "private-session", incognito: true });
 
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       await closeStateDatabaseForTest();
 
       const invocation = new AsyncLocalStorage<boolean>();
@@ -88,7 +88,7 @@ it.each([
       expect(current.store[changedKey]?.sessionId).toBe("new-incarnation");
     } finally {
       const agentId = incognitoScope.agentId;
-      const path = resolveIncognitoAurotroneAgentSqlitePath({ agentId, env: state.env });
+      const path = resolveIncognitoMaxAgentSqlitePath({ agentId, env: state.env });
       memorySessionActorOwners.closeDatabase({ agentId, path });
     }
   });

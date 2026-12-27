@@ -12,7 +12,7 @@ import { writeJsonFile } from "../../test/helpers/temp-repo.js";
 const tempDirs: string[] = [];
 
 function makeRepoRoot(excluded: string[], manifest: Record<string, unknown> = {}): string {
-  const root = fs.realpathSync(makeTempRepoRoot(tempDirs, "aurotrone-docker-plugin-"));
+  const root = fs.realpathSync(makeTempRepoRoot(tempDirs, "max-docker-plugin-"));
   writeJsonFile(path.join(root, "package.json"), {
     files: ["dist/**", ...excluded.map((id) => `!dist/extensions/${id}/**`)],
     ...manifest,
@@ -23,7 +23,7 @@ function makeRepoRoot(excluded: string[], manifest: Record<string, unknown> = {}
 function writeDistPluginFile(repoRoot: string, root: "dist" | "dist-runtime", pluginId: string) {
   const pluginDir = path.join(repoRoot, root, "extensions", pluginId);
   fs.mkdirSync(pluginDir, { recursive: true });
-  fs.writeFileSync(path.join(pluginDir, "aurotrone.plugin.json"), "{}\n", "utf8");
+  fs.writeFileSync(path.join(pluginDir, "max.plugin.json"), "{}\n", "utf8");
 }
 
 function writePluginSourcePackage(
@@ -34,7 +34,7 @@ function writePluginSourcePackage(
 ) {
   const pluginDir = path.join(repoRoot, sourceRoot, pluginId);
   writeJsonFile(path.join(pluginDir, "package.json"), {
-    name: `@aurotrone/${pluginId}`,
+    name: `@max/${pluginId}`,
     version: "0.0.0",
     ...manifest,
   });
@@ -61,7 +61,7 @@ function writeNodePackages(importer: string, packages: Record<string, Record<str
 }
 
 function prune(repoRoot: string, keep = "", env: NodeJS.ProcessEnv = {}) {
-  return pruneDockerPluginDist({ repoRoot, env: { AUROTRONE_EXTENSIONS: keep, ...env } });
+  return pruneDockerPluginDist({ repoRoot, env: { MAX_EXTENSIONS: keep, ...env } });
 }
 
 function expectPaths(repoRoot: string, paths: Record<string, boolean>) {
@@ -122,7 +122,7 @@ describe("pruneDockerPluginDist", () => {
     const repoRoot = makeRepoRoot(["acpx"]);
     const pluginDir = writePluginSourcePackage(repoRoot, "acpx", {}, "plugins");
 
-    const removed = prune(repoRoot, "", { AUROTRONE_BUNDLED_PLUGIN_DIR: "plugins" });
+    const removed = prune(repoRoot, "", { MAX_BUNDLED_PLUGIN_DIR: "plugins" });
 
     expect(removed).toEqual(["plugins/acpx"]);
     expect(fs.existsSync(pluginDir)).toBe(false);
@@ -139,8 +139,8 @@ describe("pruneDockerPluginDist", () => {
       dependencies: { "@openai/codex": "0.0.0", zod: "0.0.0" },
     });
     writeNodePackages(repoRoot, {
-      "@aurotrone/acpx": {},
-      "@aurotrone/codex": {},
+      "@max/acpx": {},
+      "@max/codex": {},
       zod: {},
       "@openai/codex": { optionalDependencies: { "@openai/codex-linux-x64": "0.0.0" } },
       "@openai/codex-linux-x64": {},
@@ -158,7 +158,7 @@ describe("pruneDockerPluginDist", () => {
     const removed = prune(repoRoot, "codex");
 
     expect(removed).toEqual([
-      "node_modules/@aurotrone/acpx",
+      "node_modules/@max/acpx",
       "node_modules/@zed-industries/codex-acp",
       "node_modules/@zed-industries/codex-acp-linux-x64",
       "node_modules/postcss",
@@ -178,7 +178,7 @@ describe("pruneDockerPluginDist", () => {
 
   it("links retained externally distributed plugin dependencies under their packaged roots", () => {
     const repoRoot = makeRepoRoot(["kept-external", "omitted-external"], {
-      name: "aurotrone",
+      name: "max",
       version: "0.0.0",
       dependencies: { "root-dep": "1.0.0" },
     });
@@ -265,7 +265,7 @@ describe("pruneDockerPluginDist", () => {
 
   it("refuses to replace a different installed root dependency selected by a plugin", () => {
     const repoRoot = makeRepoRoot(["kept-external"], {
-      name: "aurotrone",
+      name: "max",
       version: "0.0.0",
       dependencies: { shared: "1.0.0" },
     });

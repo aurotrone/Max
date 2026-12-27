@@ -1,11 +1,11 @@
-import { resolveGlobalDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import * as initialStateRuntime from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import { resolveGlobalDedupeCache } from "max/plugin-sdk/dedupe-runtime";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
+import * as initialStateRuntime from "max/plugin-sdk/plugin-state-test-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const threadParticipationMemory = resolveGlobalDedupeCache(
-  Symbol.for("aurotrone.mattermostThreadParticipation"),
+  Symbol.for("max.mattermostThreadParticipation"),
   { ttlMs: 7 * 24 * 60 * 60 * 1000, maxSize: 5000 },
 );
 
@@ -34,7 +34,7 @@ describe("mattermost thread participation", () => {
     stateRuntime.resetPluginStateStoreForTests();
     threadParticipationMemory.clear();
     vi.resetModules();
-    stateRuntime = await import("aurotrone/plugin-sdk/plugin-state-test-runtime");
+    stateRuntime = await import("max/plugin-sdk/plugin-state-test-runtime");
     ({ setMattermostRuntime } = await import("../runtime.js"));
     ({ hasMattermostThreadParticipationWithPersistence, recordMattermostThreadParticipation } =
       await import("./thread-participation.js"));

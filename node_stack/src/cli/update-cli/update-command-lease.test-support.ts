@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import nodeModule from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
 import type { PostCorePluginUpdateResult } from "./update-command-plugins.js";
 
@@ -18,7 +18,7 @@ export type LeaseScenario = {
   completeDeferredPluginMigration?: string;
   readinessFailure?: "finding" | "execution";
   hostVersion?: string;
-  writerConfig?: AurotroneConfig;
+  writerConfig?: MaxConfig;
   writerRecords?: Record<string, PluginInstallRecord>;
   runtimeRoot?: string;
   verifyRepairOwner?: boolean;
@@ -85,9 +85,9 @@ async function runUpdateLeaseChildWithCleanup(progress?: (phase: string) => void
     await runUpdateLeaseScenario(progress);
   } finally {
     progress?.("state-close:start");
-    const { closeAurotroneStateDatabaseAsync } =
-      await import("../../state/aurotrone-state-db-cache.js");
-    await closeAurotroneStateDatabaseAsync();
+    const { closeMaxStateDatabaseAsync } =
+      await import("../../state/max-state-db-cache.js");
+    await closeMaxStateDatabaseAsync();
     progress?.("state-close:done");
     progress?.("native-close:start");
     const { closeDefaultRetainedNativeWorkerSource } =
@@ -98,8 +98,8 @@ async function runUpdateLeaseChildWithCleanup(progress?: (phase: string) => void
 }
 
 async function runUpdateLeaseScenario(progress?: (phase: string) => void): Promise<void> {
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
+  const stateDir = process.env.MAX_STATE_DIR;
+  const configPath = process.env.MAX_CONFIG_PATH;
   assert.ok(stateDir && configPath);
   const scenario = JSON.parse(
     await fs.readFile(path.join(stateDir, "scenario.json"), "utf8"),
@@ -126,7 +126,7 @@ async function runUpdateLeaseScenario(progress?: (phase: string) => void): Promi
     const metadata = JSON.parse(await fs.readFile(path.join(runtimeRoot, "package.json"), "utf8"));
     const sdk = await import(
       pathToFileURL(
-        path.join(scenario.runtimeRoot, "dist/extensions/node_modules/aurotrone/plugin-sdk/demo.js"),
+        path.join(scenario.runtimeRoot, "dist/extensions/node_modules/max/plugin-sdk/demo.js"),
       ).href
     );
     assert.equal(runtime.generation, "candidate");
@@ -139,7 +139,7 @@ async function runUpdateLeaseScenario(progress?: (phase: string) => void): Promi
   }
   if (command === "config") {
     assert.deepEqual(process.argv.slice(2), ["config", "validate", "--json"]);
-    assert.equal(process.env.AUROTRONE_UPDATE_IN_PROGRESS, "0");
+    assert.equal(process.env.MAX_UPDATE_IN_PROGRESS, "0");
     await record("validate");
     process.stdout.write(
       JSON.stringify(
@@ -153,7 +153,7 @@ async function runUpdateLeaseScenario(progress?: (phase: string) => void): Promi
   }
   if (command === "doctor" && process.argv[3] === "--lint") {
     assert.deepEqual(process.argv.slice(3), ["--lint", "--json", "--severity-min", "error"]);
-    assert.equal(process.env.AUROTRONE_UPDATE_POST_CORE_CONVERGENCE, "1");
+    assert.equal(process.env.MAX_UPDATE_POST_CORE_CONVERGENCE, "1");
     await record("readiness");
     if (scenario.readinessFailure === "execution") {
       throw new Error("readiness fixture failure");
@@ -184,7 +184,7 @@ async function runUpdateLeaseScenario(progress?: (phase: string) => void): Promi
   const { withPluginLifecycleLease } = await import("../../plugins/plugin-lifecycle-lease.js");
   if (command === "update") {
     assert.equal(scenario.lane, "fresh-process");
-    const resultPath = process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH;
+    const resultPath = process.env.MAX_UPDATE_POST_CORE_RESULT_PATH;
     assert.ok(resultPath && scenario.pluginUpdate);
     assert.deepEqual(
       JSON.parse(await fs.readFile(path.join(path.dirname(resultPath), "handoff.json"), "utf8")),
@@ -202,21 +202,21 @@ async function runUpdateLeaseScenario(progress?: (phase: string) => void): Promi
     return;
   }
   if (command === "doctor") {
-    const phase = process.env.AUROTRONE_UPDATE_POST_CORE_CONVERGENCE === "1" ? "post" : "pre";
+    const phase = process.env.MAX_UPDATE_POST_CORE_CONVERGENCE === "1" ? "post" : "pre";
     assert.deepEqual(process.argv.slice(3), [
       "--repair",
       "--non-interactive",
       ...(scenario.lane === "repair" && phase === "pre" ? [] : ["--no-workspace-suggestions"]),
       "--yes",
     ]);
-    assert.equal(process.env.AUROTRONE_UPDATE_IN_PROGRESS, "1");
-    assert.equal(process.env.AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR, "1");
-    assert.equal(process.env.AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE, "1");
-    assert.equal(process.env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION, "0");
-    assert.equal(process.env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR, "0");
-    assert.equal(process.env.AUROTRONE_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART, "1");
+    assert.equal(process.env.MAX_UPDATE_IN_PROGRESS, "1");
+    assert.equal(process.env.MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR, "1");
+    assert.equal(process.env.MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE, "1");
+    assert.equal(process.env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION, "0");
+    assert.equal(process.env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR, "0");
+    assert.equal(process.env.MAX_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART, "1");
     if (scenario.hostVersion) {
-      assert.equal(process.env.AUROTRONE_COMPATIBILITY_HOST_VERSION, scenario.hostVersion);
+      assert.equal(process.env.MAX_COMPATIBILITY_HOST_VERSION, scenario.hostVersion);
     }
     await record(`${phase}-attempt`);
     if (scenario.verifyServiceCustody) {
@@ -227,16 +227,16 @@ async function runUpdateLeaseScenario(progress?: (phase: string) => void): Promi
       );
     }
     if (scenario.verifyRepairOwner) {
-      const runId = process.env.AUROTRONE_UPDATE_RUN_ID;
+      const runId = process.env.MAX_UPDATE_RUN_ID;
       assert.ok(runId, "Doctor did not inherit its invoking repair run ID");
       const { requireNodeSqlite } = await import("../../infra/node-sqlite.js");
       const { DatabaseSync } = requireNodeSqlite();
       const { readUpdateRunRecord } = await import("../../infra/update-run-read.kernel.js");
-      const { resolveAurotroneStateSqlitePath } =
-        await import("../../state/aurotrone-state-db.paths.js");
+      const { resolveMaxStateSqlitePath } =
+        await import("../../state/max-state-db.paths.js");
       const { inspectUpdateRepairDriverAdmission } =
         await import("../../infra/update-repair-driver-admission.js");
-      const database = new DatabaseSync(resolveAurotroneStateSqlitePath(), { readOnly: true });
+      const database = new DatabaseSync(resolveMaxStateSqlitePath(), { readOnly: true });
       const run = (() => {
         try {
           return readUpdateRunRecord(database, runId);
@@ -330,7 +330,7 @@ async function runUpdateLeaseScenario(progress?: (phase: string) => void): Promi
         .split("\n")
         .map((line) => JSON.parse(line) as { event: string })
         .filter(({ event }) => event === "pre-attempt" || event === "post-attempt");
-      const resultPath = process.env.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH;
+      const resultPath = process.env.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH;
       assert.ok(resultPath);
       const { writeUpdatePostInstallDoctorResult } =
         await import("../../infra/update-doctor-result.js");
@@ -370,7 +370,7 @@ async function runUpdateLeaseScenario(progress?: (phase: string) => void): Promi
       if (!(error instanceof Error) || !("code" in error)) {
         throw error;
       }
-      assert.equal(error.code, "AUROTRONE_STATE_LEASE_HELD");
+      assert.equal(error.code, "MAX_STATE_LEASE_HELD");
       process.stdout.write("excluded");
     }
     return;

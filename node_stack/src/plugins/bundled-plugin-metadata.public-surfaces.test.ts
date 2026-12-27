@@ -30,18 +30,18 @@ beforeEach(() => {
 });
 
 function fixture(config: object, built = false, preferOver?: readonly string[]) {
-  const tempRoot = createGeneratedPluginTempRoot("aurotrone-bundled-plugin-");
+  const tempRoot = createGeneratedPluginTempRoot("max-bundled-plugin-");
   const root = built ? path.join(tempRoot, "dist") : tempRoot;
   const pluginDir = path.join(root, "extensions", "alpha");
   writeJsonFile(path.join(pluginDir, "package.json"), {
-    name: "@aurotrone/alpha",
-    aurotrone: {
+    name: "@max/alpha",
+    max: {
       extensions: ["./index.ts"],
       setupEntry: "./setup-entry.ts",
       channel: { ...channel, preferOver },
     },
   });
-  writeJsonFile(path.join(pluginDir, "aurotrone.plugin.json"), {
+  writeJsonFile(path.join(pluginDir, "max.plugin.json"), {
     id: "alpha",
     configSchema: built ? { type: "object", properties: {} } : { type: "object" },
     channels: ["alpha"],

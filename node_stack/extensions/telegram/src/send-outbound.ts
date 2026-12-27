@@ -1,9 +1,9 @@
-import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
-import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { recordChannelActivity } from "max/plugin-sdk/channel-activity-runtime";
+import { createChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   type MessageReceiptPartKind,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import type { TelegramThreadSpec } from "./bot/helpers.js";
 import {
   recordOutboundMessageForPromptContext,

@@ -7,7 +7,7 @@ import { readTemplateReferenceEntry } from "../pages/agents-home/templates-catal
 import { observeChatAttachmentViewport } from "../pages/chat/components/chat-attachment-viewport.ts";
 
 defineSolidBridge<{ packageName: string }>(
-  "aurotrone-template-artwork",
+  "max-template-artwork",
   (props, host) => {
     const app = useOptionalApplication();
     const gateway = app && projectGateway(app.gateway);

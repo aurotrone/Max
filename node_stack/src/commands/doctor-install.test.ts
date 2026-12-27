@@ -29,16 +29,16 @@ beforeEach(async () => {
   await write("src/entry.ts", "export {};\n");
   await write("node_modules/.bin/tsx");
   await fs.mkdir(path.join(root, "node_modules/.pnpm"), { recursive: true });
-  await manifest({ name: "aurotrone" });
+  await manifest({ name: "max" });
   await write("pnpm-workspace.yaml", "packages: ['.']\n");
 });
 
 it("reports the host owner instead of source package repair advice", async () => {
-  await write("pnpm-workspace.yaml", "overrides: {aurotrone: 'link:.'}\n");
-  await write("aurotrone-install-owner.json", MACOS_APP_INSTALL_OWNER_MARKER);
+  await write("pnpm-workspace.yaml", "overrides: {max: 'link:.'}\n");
+  await write("max-install-owner.json", MACOS_APP_INSTALL_OWNER_MARKER);
   await inspect();
   expect(note).toHaveBeenCalledExactlyOnceWith(
-    "Managed by Aurotrone.app. Update Aurotrone.app to update this Gateway.",
+    "Managed by Max.app. Update Max.app to update this Gateway.",
     "Install",
   );
 });
@@ -56,16 +56,16 @@ it("warns when source dependencies were not installed by pnpm", async () => {
 });
 
 it.each([
-  ["block map", "overrides:\n  aurotrone: 'link:'\n", true],
-  ["alias", "pins: &pins {aurotrone: 'link:.'}\noverrides: *pins\n", true],
-  ["nested value", "overrides:\n  example:\n    aurotrone: 'link:.'\n", false],
-  ["non-string", "overrides:\n  aurotrone: [link]\n", false],
-  ["normal override", "overrides:\n  aurotrone: 2026.9.4\n", false],
+  ["block map", "overrides:\n  max: 'link:'\n", true],
+  ["alias", "pins: &pins {max: 'link:.'}\noverrides: *pins\n", true],
+  ["nested value", "overrides:\n  example:\n    max: 'link:.'\n", false],
+  ["non-string", "overrides:\n  max: [link]\n", false],
+  ["normal override", "overrides:\n  max: 2026.9.4\n", false],
   ["malformed YAML", "overrides: [\n", false],
-  ["duplicate key", "overrides:\n  aurotrone: 'link:.'\n  aurotrone: 2026.9.4\n", false],
+  ["duplicate key", "overrides:\n  max: 'link:.'\n  max: 2026.9.4\n", false],
   [
     "excessive aliases",
-    "a: &a [x, x, x, x, x, x, x, x, x, x]\nb: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]\nc: [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]\noverrides: {aurotrone: 'link:.'}\n",
+    "a: &a [x, x, x, x, x, x, x, x, x, x]\nb: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]\nc: [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]\noverrides: {max: 'link:.'}\n",
     false,
   ],
 ] as const)("checks workspace self-links in %s", async (_name, workspace, selfLink) => {
@@ -84,7 +84,7 @@ it.each([
 it.each(["dependencies", "devDependencies"])(
   "reports %s with selective repair guidance",
   async (section) => {
-    await manifest({ [section]: { aurotrone: "link:." } });
+    await manifest({ [section]: { max: "link:." } });
     await inspect();
     const message = warning();
     for (const text of [
@@ -103,7 +103,7 @@ it.each([
   ["unreadable workspace", "package-lock.json present"],
   ["malformed manifest", "pnpm-workspace.yaml contains"],
 ])("continues other checks after %s", async (failure, expected) => {
-  await write("pnpm-workspace.yaml", "overrides: {aurotrone: 'link:.'}\n");
+  await write("pnpm-workspace.yaml", "overrides: {max: 'link:.'}\n");
   if (failure === "unreadable workspace") {
     await fs.unlink(path.join(root, "pnpm-workspace.yaml"));
     await fs.mkdir(path.join(root, "pnpm-workspace.yaml"));
@@ -117,19 +117,19 @@ it.each([
 
 it("ignores healthy manifests, absent roots, and packaged lookalikes", async () => {
   await noteSourceInstallIssues(null);
-  await manifest({ dependencies: { aurotrone: "^2026.9.4" }, devDependencies: { aurotrone: null } });
+  await manifest({ dependencies: { max: "^2026.9.4" }, devDependencies: { max: null } });
   await inspect();
   await fs.unlink(path.join(root, "src/entry.ts"));
-  await write("pnpm-workspace.yaml", "overrides: {aurotrone: 'link:.'}\n");
-  await manifest({ dependencies: { aurotrone: "link:." } });
+  await write("pnpm-workspace.yaml", "overrides: {max: 'link:.'}\n");
+  await manifest({ dependencies: { max: "link:." } });
   await inspect();
   expect(note).not.toHaveBeenCalled();
 });
 
 it("preserves legitimate non-self local links", async () => {
-  const link = "link:../aurotrone-fork";
-  await write("pnpm-workspace.yaml", `overrides: {aurotrone: '${link}'}\n`);
-  await manifest({ dependencies: { aurotrone: link }, devDependencies: { aurotrone: link } });
+  const link = "link:../max-fork";
+  await write("pnpm-workspace.yaml", `overrides: {max: '${link}'}\n`);
+  await manifest({ dependencies: { max: link }, devDependencies: { max: link } });
   await inspect();
   expect(note).not.toHaveBeenCalled();
 });
@@ -145,8 +145,8 @@ it.each(["absolute", "symlink"])(
       );
     }
     const link = `link:${kind === "absolute" ? root : "self"}`;
-    await write("pnpm-workspace.yaml", `overrides: {aurotrone: '${link}'}\n`);
-    await manifest({ dependencies: { aurotrone: link } });
+    await write("pnpm-workspace.yaml", `overrides: {max: '${link}'}\n`);
+    await manifest({ dependencies: { max: link } });
     await inspect();
     const message = warning();
     for (const text of [

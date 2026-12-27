@@ -6,15 +6,15 @@ read_when:
   - You need a read-only health report for CI or preflight automation
 ---
 
-Run `aurotrone doctor` to repair and migrate an Aurotrone install. This page covers the
+Run `max doctor` to repair and migrate an Max install. This page covers the
 command, its automation flags, and the read-only lint mode.
 
 You can run Doctor after an update without first starting the Gateway. Plugin
 health checks use the runtime config prepared by Doctor.
 
-Database migrations use the [efficient integrity-check default](https://github.com/aurotrone/aurotrone/blob/main/contributing/install/updating/implementation-background.md#migration-integrity-checks):
+Database migrations use the [efficient integrity-check default](https://github.com/max/Max/blob/main/contributing/install/updating/implementation-background.md#migration-integrity-checks):
 whole-database `quick_check`, full checks of tables the migration rewrites or
-re-indexes, and foreign-key checks. Use `aurotrone doctor --fix --full-integrity-check`
+re-indexes, and foreign-key checks. Use `max doctor --fix --full-integrity-check`
 to check all tables and indexes during migration. Explicit verification,
 recovery, and compaction keep their existing checks.
 
@@ -28,7 +28,7 @@ During an update, if Doctor runs out of temporary space for the read-only
 snapshot it uses to inspect session entry state, it defers that inspection
 instead of stopping the update. The agent database stays unchanged, and the
 update reports a warning. Free temporary snapshot space, then run
-`aurotrone doctor --fix` to finish the inspection. Outside an update, and for any
+`max doctor --fix` to finish the inspection. Outside an update, and for any
 other snapshot failure, Doctor still refuses.
 
 If state storage is not writable, Doctor reports the database or sidecar path
@@ -36,10 +36,10 @@ that blocked preparation and gives ownership, permission, writable-mount, and
 immutable-file recovery guidance. It verifies write access to an existing state
 database even when no migration is pending. A different file owner or unsupported
 `chmod` alone is not a storage failure. Doctor does not change ownership or clear
-immutable flags. Fix the reported access problem and rerun Doctor; use `aurotrone doctor --lint` for read-only diagnostics meanwhile.
+immutable flags. Fix the reported access problem and rerun Doctor; use `max doctor --lint` for read-only diagnostics meanwhile.
 
 When the System agent runs Doctor, it uses a separate process from the same
-Aurotrone installation. Bulk diagnostic checks can then run without blocking the
+Max installation. Bulk diagnostic checks can then run without blocking the
 Gateway's event loop. This uses the existing `--non-interactive` behavior,
 including its safe migrations; it does not enable additional repairs. Once
 started, Doctor finishes and releases its resources before a cancelled caller
@@ -50,7 +50,7 @@ runtime-pin migrations do not request offline ownership again. Fresh profiles
 record this completion during setup or Gateway startup when no legacy pins exist, so their first live Doctor run needs no runtime-pin migration. A pending
 runtime-pin migration still needs exclusive ownership, including during
 `--non-interactive` diagnosis. Stop the Gateway and other state owners for that
-profile, run `aurotrone doctor --fix` with the same profile/state/config, then
+profile, run `max doctor --fix` with the same profile/state/config, then
 restart the Gateway. Doctor preserves the pending migration and reports that
 next step rather than taking ownership from a live Gateway. Use `doctor --lint`
 or `doctor --json` for read-only diagnostics when offline migrations cannot be
@@ -59,7 +59,7 @@ completed yet.
 ## Quick start
 
 ```bash
-aurotrone doctor
+max doctor
 ```
 
 ### Headless and automation modes
@@ -67,7 +67,7 @@ aurotrone doctor
 <Tabs>
   <Tab title="--yes">
     ```bash
-    aurotrone doctor --yes
+    max doctor --yes
     ```
 
     Accept default non-service repairs without prompting and enter maintenance under the [service-preservation and installation-drift rules](/cli/doctor/recovery#gateway-service-recovery).
@@ -75,7 +75,7 @@ aurotrone doctor
   </Tab>
   <Tab title="--fix">
     ```bash
-    aurotrone doctor --fix
+    max doctor --fix
     ```
 
     Apply recommended non-service repairs without prompting (`--repair` is an alias) and enter maintenance under the [service-preservation and installation-drift rules](/cli/doctor/recovery#gateway-service-recovery).
@@ -83,8 +83,8 @@ aurotrone doctor
   </Tab>
   <Tab title="--lint">
     ```bash
-    aurotrone doctor --lint
-    aurotrone doctor --lint --json
+    max doctor --lint
+    max doctor --lint --json
     ```
 
     Run structured health checks for CI or preflight automation. Read-only: no
@@ -93,15 +93,15 @@ aurotrone doctor
   </Tab>
   <Tab title="--fix --force">
     ```bash
-    aurotrone doctor --fix --force
+    max doctor --fix --force
     ```
 
-    Apply aggressive config/state repairs too. Repair maintenance uses the same service-preservation and installation-drift rules; use `aurotrone gateway install --force` from the intended installation to replace its launcher and managed environment.
+    Apply aggressive config/state repairs too. Repair maintenance uses the same service-preservation and installation-drift rules; use `max gateway install --force` from the intended installation to replace its launcher and managed environment.
 
   </Tab>
   <Tab title="--non-interactive">
     ```bash
-    aurotrone doctor --non-interactive
+    max doctor --non-interactive
     ```
 
     Run without prompts, applying only safe migrations (config normalization +
@@ -121,7 +121,7 @@ aurotrone doctor
   </Tab>
   <Tab title="--deep">
     ```bash
-    aurotrone doctor --deep
+    max doctor --deep
     ```
 
     Scan system services for extra gateway installs (launchd/systemd/schtasks).
@@ -135,26 +135,26 @@ affected filesystem and rerun Doctor. Standalone `--non-interactive` Doctor
 exits with code `1`; update-invoked Doctor records the problem as a warning so
 the update can continue while keeping the diagnostic visible.
 
-With `AUROTRONE_GATEWAY_STARTUP_TRACE=1`, Doctor prints per-phase timings (`doctor.*` and `cli.bootstrap.*` lines) to stderr.
+With `MAX_GATEWAY_STARTUP_TRACE=1`, Doctor prints per-phase timings (`doctor.*` and `cli.bootstrap.*` lines) to stderr.
 
 To review changes before writing, open the config file first:
 
 ```bash
-cat ~/.aurotrone/aurotrone.json
+cat ~/.max/Max.json
 ```
 
 ## Read-only lint mode
 
-`aurotrone doctor --lint` is the automation-friendly sibling of
-`aurotrone doctor --fix`. They share the same Doctor rule registry, but they do
+`max doctor --lint` is the automation-friendly sibling of
+`max doctor --fix`. They share the same Doctor rule registry, but they do
 not select or act on rules in the same way:
 
 | Mode                     | Prompts   | Writes config/state                        | Output                 | Use it for                       |
 | ------------------------ | --------- | ------------------------------------------ | ---------------------- | -------------------------------- |
-| `aurotrone doctor`        | yes       | yes, safe migrations and confirmed repairs | friendly health report | guided checks and repairs        |
-| `aurotrone doctor --json` | no        | no                                         | JSON advisory report   | machine-readable operator checks |
-| `aurotrone doctor --fix`  | sometimes | yes, with repair policy                    | friendly repair log    | applying approved repairs        |
-| `aurotrone doctor --lint` | no        | no                                         | structured findings    | CI, preflight, and review gates  |
+| `max doctor`        | yes       | yes, safe migrations and confirmed repairs | friendly health report | guided checks and repairs        |
+| `max doctor --json` | no        | no                                         | JSON advisory report   | machine-readable operator checks |
+| `max doctor --fix`  | sometimes | yes, with repair policy                    | friendly repair log    | applying approved repairs        |
+| `max doctor --lint` | no        | no                                         | structured findings    | CI, preflight, and review gates  |
 
 Default `doctor --lint` runs the broad-safe automation profile: checks that are
 static, local, and useful in CI or preflight output. It skips opt-in checks that
@@ -179,7 +179,7 @@ server-reported missing models and legacy-reference migrations still do. If the
 Gateway is unavailable, Doctor keeps its offline checks without discovering or
 probing providers.
 The check also reports provider catalog discovery that the Gateway recorded as rejected
-(warning) or unavailable (info), with `aurotrone models list --refresh` as the retry step.
+(warning) or unavailable (info), with `max models list --refresh` as the retry step.
 
 `doctor --fix` does not use the lint default profile and does not accept
 `--all`. It runs Doctor's ordered repair path: modern health checks may provide
@@ -197,11 +197,11 @@ finding (`info`, `warning`, or `error`); default selection is not a severity
 level.
 
 ```bash
-aurotrone doctor --lint
-aurotrone doctor --lint --severity-min warning
-aurotrone doctor --lint --json
-aurotrone doctor --lint --all
-aurotrone doctor --lint --only core/doctor/gateway-config --json
+max doctor --lint
+max doctor --lint --severity-min warning
+max doctor --lint --json
+max doctor --lint --all
+max doctor --lint --only core/doctor/gateway-config --json
 ```
 
 JSON output fields:
@@ -219,9 +219,9 @@ Exit codes:
 | `1`  | one or more findings met the selected threshold          |
 | `2`  | command/runtime failure before findings could be emitted |
 
-These threshold-based exit codes belong to explicit `--lint` mode, with or without `--json`. Bare `aurotrone doctor --json` preserves ordinary Doctor's advisory exit `0` after producing its payload; machine consumers should read `ok` and `findings`. Fatal errors before output remain nonzero.
+These threshold-based exit codes belong to explicit `--lint` mode, with or without `--json`. Bare `max doctor --json` preserves ordinary Doctor's advisory exit `0` after producing its payload; machine consumers should read `ok` and `findings`. Fatal errors before output remain nonzero.
 
-During `aurotrone update`, failure to remove Doctor's disposable lint snapshot is
+During `max update`, failure to remove Doctor's disposable lint snapshot is
 recorded as an update warning and does not block the update. Standalone
 `doctor --lint` still reports that cleanup failure as an error. The update keeps
 the checks' actual findings; cleanup warnings do not hide other failures.

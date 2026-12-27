@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
-import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { resolveRuntimeWorkerUrl } from "max/plugin-sdk/process-runtime";
+import { openNodeSqliteDatabase } from "max/plugin-sdk/sqlite-runtime";
 import { afterEach, describe, expect, it } from "vitest";
 import { describePeriod } from "./periods.js";
 import { githubItem, reportDocument, reportMember } from "./reports-data.test-support.js";

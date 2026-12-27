@@ -1,10 +1,10 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { resolveSessionTranscriptRuntimeTarget } from "../config/sessions/session-accessor.transcript-target.js";
 import type { TranscriptEvent } from "../config/sessions/session-accessor.types.js";
 import { withSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { appendPreparedTranscriptEvent } from "../config/sessions/session-transcript-event.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildHostChannelInboundEventContext } from "./inbound-event/context.js";
 import { createChannelInboundEnvelopeBuilderAsync } from "./inbound-event/envelope.js";
 import { dispatchRoutedChannelTurn } from "./turn/lifecycle.js";
@@ -15,7 +15,7 @@ const MAX_COOLDOWN_ENTRIES = 500;
 const lastReflectionBySession = new Map<string, number>();
 
 export async function recordChannelFeedbackEvent(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
   event: TranscriptEvent;
@@ -108,7 +108,7 @@ function parseReflectionResponse(text: string) {
 }
 
 export async function runChannelFeedbackReflection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   channelLabel: string;
   accountId?: string;

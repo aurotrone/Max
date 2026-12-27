@@ -1,10 +1,10 @@
-import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { sendDurableMessageBatch } from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { getOrCreateAccountThrottler } from "./account-throttler.js";
 import { apiThrottler } from "./bot.runtime.js";
@@ -29,8 +29,8 @@ describe("notification delivery through the Telegram adapter", () => {
   const config = (richMessages = false) =>
     ({
       channels: { telegram: { ...fixture.cfg.channels.telegram, richMessages } },
-    }) as AurotroneConfig;
-  const send = (cfg: AurotroneConfig) =>
+    }) as MaxConfig;
+  const send = (cfg: MaxConfig) =>
     sendDurableMessageBatch({
       cfg,
       channel: "telegram",

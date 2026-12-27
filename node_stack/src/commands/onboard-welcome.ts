@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { callGatewayCli, type CallGatewayOptions } from "../gateway/call.js";
 import { ADMIN_SCOPE } from "../gateway/operator-scopes.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 
 export async function requestOnboardingWelcome(
-  config: AurotroneConfig,
+  config: MaxConfig,
   connection?: Pick<
     CallGatewayOptions,
     "url" | "expectUrl" | "token" | "password" | "tlsFingerprint" | "localPortOverride"
@@ -15,7 +15,7 @@ export async function requestOnboardingWelcome(
     const welcome = await callGatewayCli<{ sessionKey: string | null }>({
       config,
       ...connection,
-      method: "aurotrone.setup.welcome",
+      method: "max.setup.welcome",
       params: {},
       scopes: [ADMIN_SCOPE],
       ignoreEnvUrlOverride: true,

@@ -119,8 +119,8 @@ export async function initializeRepository(root: string, name: string, readme = 
   const repo = path.join(root, name);
   await fs.mkdir(repo, { recursive: true });
   await git(repo, "init", "-b", "main");
-  await git(repo, "config", "user.name", "Aurotrone Tests");
-  await git(repo, "config", "user.email", "tests@aurotrone.invalid");
+  await git(repo, "config", "user.name", "Max Tests");
+  await git(repo, "config", "user.email", "tests@max.invalid");
   await fs.writeFile(path.join(repo, "README.md"), readme);
   await git(repo, "add", "README.md");
   await git(repo, "commit", "-m", "initial");

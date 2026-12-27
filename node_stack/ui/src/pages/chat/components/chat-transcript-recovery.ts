@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { CHAT_MESSAGE_MAX_CHARS } from "../../../../../packages/gateway-protocol/src/schema/chat-history-constants.js";
 import { extractTextCached } from "../../../lib/chat/message-extract.ts";
 import { removePrivateChatDisplay } from "../../../lib/chat/private-command-display.ts";
@@ -81,7 +81,7 @@ export function projectTranscriptRecovery(
           )
         : undefined;
       if (message && source) {
-        const { aurotroneResponsesInputReplay: _replay, ...display } = message;
+        const { maxResponsesInputReplay: _replay, ...display } = message;
         props.displayFacts?.forRow(messageId)?.write({
           recoveredMessage: {
             source: extractTextCached(source) ?? "",
@@ -97,7 +97,7 @@ export function projectTranscriptRecovery(
       ...(props.messages.some(
         (message) =>
           resolveSourceMessageId(message) === messageId &&
-          asNullableRecord(asNullableRecord(message)?.["__aurotrone"])?.reason === "oversized",
+          asNullableRecord(asNullableRecord(message)?.["__max"])?.reason === "oversized",
       )
         ? { maxChars: CHAT_MESSAGE_MAX_CHARS }
         : {}),

@@ -16,7 +16,7 @@ import { parseWorkerWorkspaceManifest } from "./workspace-manifest.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const readText = (root: string, file: string) => fs.readFile(path.join(root, file), "utf8");
-const manifests = (home: string) => path.join(home, ".aurotrone-worker", "manifests", "prepared");
+const manifests = (home: string) => path.join(home, ".max-worker", "manifests", "prepared");
 
 function fixture(setup?: string) {
   return createProjectPreparationFixture(tempDirs.make("project-verification-"), setup);

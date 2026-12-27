@@ -1,7 +1,7 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { onInternalSessionTranscriptUpdate } from "../../sessions/transcript-events.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { publishTranscriptUpdate } from "./session-accessor.sqlite-events.js";
 import { appendExpectedSessionTranscriptTurn } from "./session-accessor.sqlite-transcript-turn.js";
 import type { SessionActorAuthority } from "./session-actor-contract.js";
@@ -20,13 +20,13 @@ vi.mock("node:worker_threads", memoryIO.worker("Memory turn allocated a worker")
 
 const sessionKey = "agent:main:dashboard:incognito-turn";
 const sessionId = "session-1";
-const env = { AUROTRONE_STATE_DIR: "/synthetic/memory-turn" };
+const env = { MAX_STATE_DIR: "/synthetic/memory-turn" };
 const scope = {
   agentId: "main",
   sessionKey,
   sessionId,
   env,
-  storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+  storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
 };
 const authority: SessionActorAuthority = { assertCurrent() {}, authorize() {} };
 const owners: ReturnType<typeof createMemorySessionActorOwner>[] = [];

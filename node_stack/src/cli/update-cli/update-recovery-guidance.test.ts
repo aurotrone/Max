@@ -24,18 +24,18 @@ vi.mock("./update-command-readiness.js", async (importOriginal) => ({
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const hostGuidance =
-  "Run `aurotrone triage` on this machine to open a coding agent that can diagnose and repair the installation.";
+  "Run `max triage` on this machine to open a coding agent that can diagnose and repair the installation.";
 const redeploy = "recreate or redeploy the container";
 const permissionDetail =
   "Package update cannot write /usr/lib/node_modules (EPERM; owner UID 0 (root), GID 0). Run the package update as the directory's owning account, keeping the Gateway's existing state/configuration.";
 const foreignDetail =
-  "Selected npm destination /other is occupied by an unclaimed Aurotrone installation; launcher /other/bin/aurotrone. Switch the runtime back and retry through the original absolute launcher.";
+  "Selected npm destination /other is occupied by an unclaimed Max installation; launcher /other/bin/max. Switch the runtime back and retry through the original absolute launcher.";
 function createRun(options: { profile?: string } = {}) {
   const state = dirs.make("update-recovery-guidance-");
   const env = {
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
-    AUROTRONE_PROFILE: options.profile,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: path.join(state, "max.json"),
+    MAX_PROFILE: options.profile,
   };
   return { runId: ledger.createUpdateRun({ trigger: "cli" }, { env }).runId, env };
 }
@@ -125,18 +125,18 @@ async function publishRecorded(result: UpdateRunResult, profile?: string) {
 
 beforeEach(() => {
   vi.mocked(isContainerEnvironment).mockReturnValue(true);
-  vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", "");
+  vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", "");
 });
 afterEach(cleanupUpdateCommandTest);
 
 it("reports an untouched Gateway after a capacity refusal without recommending recovery", () => {
   const action = guidance(failure({ reason: "snapshot-capacity-insufficient" }), {
     verifiedServingVersion: "2026.7.1",
-    env: { AUROTRONE_PROFILE: "work" },
+    env: { MAX_PROFILE: "work" },
   });
   expect(action).toContain("Your Gateway is still serving 2026.7.1; nothing to restore.");
   expect(action).toContain("Fix snapshot-capacity-insufficient");
-  expect(action).toContain("aurotrone --profile work update");
+  expect(action).toContain("max --profile work update");
   expect(action).not.toMatch(
     /candidate|migrated|Rollback refused|gateway stop|stop the Gateway|update repair/i,
   );
@@ -154,7 +154,7 @@ it.each(["not-needed", "not-attempted", "succeeded", "failed"] as const)(
     );
     expect(action).toContain("installed Gateway is healthy");
     expect(action).toContain(
-      "stop the Gateway through its service owner first (`aurotrone gateway stop --force` for the managed service), then run `aurotrone update repair`",
+      "stop the Gateway through its service owner first (`max gateway stop --force` for the managed service), then run `max update repair`",
     );
     if (status === "not-attempted" || status === "failed") {
       expect(action).toContain(
@@ -175,8 +175,8 @@ it("reserves stopped guidance for a named data risk", () => {
     { serviceRunning: false },
   );
   expect(action).not.toMatch(/keep the gateway stopped/i);
-  expect(action).toContain("aurotrone update repair");
-  expect(action).toContain("aurotrone gateway status --deep");
+  expect(action).toContain("max update repair");
+  expect(action).toContain("max gateway status --deep");
   expect(action).toContain("service-definition-rollback-unverified");
 });
 
@@ -198,7 +198,7 @@ it.each(["unsettled", "foreign"] as const)(
           exitCode: unsettled ? 1 : 0,
           stderrTail: unsettled ? message : undefined,
           failureFacts: unsettled
-            ? [{ check: "aurotrone doctor", code: "doctor-processes-unsettled", message }]
+            ? [{ check: "max doctor", code: "doctor-processes-unsettled", message }]
             : undefined,
         }),
       ],
@@ -242,7 +242,7 @@ it.each([true, false])(
         verificationFailure: "readyz-unhealthy",
       },
     );
-    expect(output).toContain("https://docs.aurotrone.ai/cli/update#runtime-retention-failures");
+    expect(output).toContain("https://docs.max.ai/cli/update#runtime-retention-failures");
     expect(output).toContain("Do not skip runtime retention");
     if (healthy) {
       expect(output).toContain("Your Gateway is still serving 2026.9.6; nothing to restore.");
@@ -293,7 +293,7 @@ it.each(["stopped", "unsettled", "starting"])(
 
     const { stored, action } = expectReportedAction(run);
     expect(stored).toMatchObject({ status: "failed", reason: "state-migrated-no-rollback" });
-    expect(action).toContain("aurotrone --profile work update repair");
+    expect(action).toContain("max --profile work update repair");
     expect(action).toContain("recovery snapshots");
     if (state === "unsettled") {
       expect(action).toContain("PID 12345 unsettled.");
@@ -313,13 +313,13 @@ it.each([
     observed: "running candidate",
     result: { after: { version: "2026.11.6" } },
     options: { serviceRunning: true, runningVersion: "2026.11.6" },
-    text: "This update recorded possible data at risk (rollback-state-unverified); nothing has verified it yet. The Gateway is running Aurotrone 2026.11.6. Aurotrone 2026.11.6 is installed; keep it and do not roll back code by hand. Keep the recovery snapshots. Nothing is needed now: the next `aurotrone update`, including an automatic one, checks the state on disk against the installed version before it changes anything and resolves the mark if the state is consistent. To check now, run `aurotrone update repair`.",
+    text: "This update recorded possible data at risk (rollback-state-unverified); nothing has verified it yet. The Gateway is running Max 2026.11.6. Max 2026.11.6 is installed; keep it and do not roll back code by hand. Keep the recovery snapshots. Nothing is needed now: the next `max update`, including an automatic one, checks the state on disk against the installed version before it changes anything and resolves the mark if the state is consistent. To check now, run `max update repair`.",
   },
   {
     observed: "stopped candidate",
     result: { after: { version: "2026.11.6" } },
     options: { serviceRunning: false },
-    text: "This update recorded possible data at risk (rollback-state-unverified); nothing has verified it yet. The Gateway is stopped. Aurotrone 2026.11.6 is installed; keep it and do not roll back code by hand. Keep the recovery snapshots. Run `aurotrone update repair` to bring it back: it checks the state on disk against the installed version, then finishes maintenance and starts the Gateway if the state is consistent, or names what is wrong and changes nothing. The next `aurotrone update` runs the same check.",
+    text: "This update recorded possible data at risk (rollback-state-unverified); nothing has verified it yet. The Gateway is stopped. Max 2026.11.6 is installed; keep it and do not roll back code by hand. Keep the recovery snapshots. Run `max update repair` to bring it back: it checks the state on disk against the installed version, then finishes maintenance and starts the Gateway if the state is consistent, or names what is wrong and changes nothing. The next `max update` runs the same check.",
   },
   {
     observed: "rolled-back package",
@@ -329,7 +329,7 @@ it.each([
       rollbackOutcome: { status: "succeeded", reason: "package restored" },
     },
     options: { serviceRunning: false },
-    text: "This update recorded possible data at risk (rollback-state-unverified); nothing has verified it yet. The Gateway is stopped. The update was rolled back; Aurotrone 2026.11.5 is installed. Keep the recovery snapshots. Run `aurotrone update repair` to bring it back: it checks the state on disk against the installed version, then finishes maintenance and starts the Gateway if the state is consistent, or names what is wrong and changes nothing. The next `aurotrone update` runs the same check.",
+    text: "This update recorded possible data at risk (rollback-state-unverified); nothing has verified it yet. The Gateway is stopped. The update was rolled back; Max 2026.11.5 is installed. Keep the recovery snapshots. Run `max update repair` to bring it back: it checks the state on disk against the installed version, then finishes maintenance and starts the Gateway if the state is consistent, or names what is wrong and changes nothing. The next `max update` runs the same check.",
   },
   {
     observed: "failed rollback",
@@ -339,13 +339,13 @@ it.each([
       rollbackOutcome: { status: "failed", reason: "package restore failed" },
     },
     options: { serviceRunning: false },
-    text: "This update recorded possible data at risk (rollback-state-unverified); nothing has verified it yet. The Gateway is stopped. Aurotrone 2026.11.6 is installed; keep it and do not roll back code by hand. Keep the recovery snapshots. Run `aurotrone update repair` to bring it back: it checks the state on disk against the installed version, then finishes maintenance and starts the Gateway if the state is consistent, or names what is wrong and changes nothing. The next `aurotrone update` runs the same check.",
+    text: "This update recorded possible data at risk (rollback-state-unverified); nothing has verified it yet. The Gateway is stopped. Max 2026.11.6 is installed; keep it and do not roll back code by hand. Keep the recovery snapshots. Run `max update repair` to bring it back: it checks the state on disk against the installed version, then finishes maintenance and starts the Gateway if the state is consistent, or names what is wrong and changes nothing. The next `max update` runs the same check.",
   },
   {
     observed: "unobserved Gateway",
     result: {},
     options: {},
-    text: "This update recorded possible data at risk (rollback-state-unverified); nothing has verified it yet. The Gateway was not observed after the failure. Keep the installed version and do not roll back code by hand. Keep the recovery snapshots. Run `aurotrone update repair` to bring it back: it checks the state on disk against the installed version, then finishes maintenance and starts the Gateway if the state is consistent, or names what is wrong and changes nothing. The next `aurotrone update` runs the same check.",
+    text: "This update recorded possible data at risk (rollback-state-unverified); nothing has verified it yet. The Gateway was not observed after the failure. Keep the installed version and do not roll back code by hand. Keep the recovery snapshots. Run `max update repair` to bring it back: it checks the state on disk against the installed version, then finishes maintenance and starts the Gateway if the state is consistent, or names what is wrong and changes nothing. The next `max update` runs the same check.",
   },
 ] as const)("renders data-at-risk guidance for a $observed", ({ result, options, text }) => {
   vi.mocked(isContainerEnvironment).mockReturnValue(false);
@@ -393,7 +393,7 @@ it("uses raw recovery facts for immediate guidance without replacing history", (
   expect(action).not.toMatch(/2026\.8\.99|stale-unhealthy/);
   expect(action?.startsWith(permissionDetail)).toBe(true);
   expect(action).toContain(redeploy);
-  expect(action).toContain("aurotrone update repair");
+  expect(action).toContain("max update repair");
   expect(action).not.toMatch(
     /keep the gateway stopped|gateway is running|Managed gateway remains stopped/i,
   );
@@ -413,7 +413,7 @@ it("records an untouched dirty checkout", async () => {
     }),
   );
   expect(action).toBe(
-    "Local changes prevented this update before installation. Your checkout was preserved. Commit your changes and retry, or run `aurotrone triage` for help.",
+    "Local changes prevented this update before installation. Your checkout was preserved. Commit your changes and retry, or run `max triage` for help.",
   );
 });
 
@@ -427,10 +427,10 @@ it("persists activation timeout guidance for the owning profile", async () => {
     phase: "finished",
     reason: "update-activation-timeout",
   });
-  expect(action).toContain("aurotrone --profile work update status");
-  expect(action).toContain("aurotrone --profile work doctor");
+  expect(action).toContain("max --profile work update status");
+  expect(action).toContain("max --profile work doctor");
   expect(action).toContain("Wait for the owning updater and its child processes to stop");
-  expect(action).toContain("aurotrone --profile work update repair");
+  expect(action).toContain("max --profile work update repair");
 });
 
 it.each([
@@ -444,7 +444,7 @@ it.each([
   expect(stored?.status).toBe("failed");
   const foreign = reason === "global-install-foreign-destination";
   expect(action)[foreign ? "toBe" : "toContain"](
-    `${foreign ? `${foreignDetail} ` : ""}Detected ${foreign ? "a foreign npm destination" : "package update permission failure"} inside a container. Pull or build an Aurotrone image with the target version, then recreate or redeploy the container with the same state/config mounts. In-container package changes are not durable.`,
+    `${foreign ? `${foreignDetail} ` : ""}Detected ${foreign ? "a foreign npm destination" : "package update permission failure"} inside a container. Pull or build an Max image with the target version, then recreate or redeploy the container with the same state/config mounts. In-container package changes are not durable.`,
   );
   expect(action).not.toMatch(/sudo|npm config set prefix/);
   expect(vi.mocked(defaultRuntime.writeJson)).toHaveBeenCalledOnce();
@@ -472,10 +472,10 @@ it("preserves rollback refusal without recommending a replacement image", () => 
 
 it("describes successful-update cleanup as permanent migration-original retirement", () => {
   const action = guidance(resultFixture(undefined, { mode: "git" }), {
-    env: { AUROTRONE_PROFILE: "work", AUROTRONE_STATE_DIR: "/fixture/state" },
+    env: { MAX_PROFILE: "work", MAX_STATE_DIR: "/fixture/state" },
   });
   expect(action).toBe(
-    "After confirming the update and your conversations are healthy, preview retained migration originals eligible for permanent cleanup with `aurotrone --profile work update cleanup --dry-run` for state `/fixture/state`. Before applying cleanup, stop the Gateway first (`aurotrone --profile work gateway stop --force`). Use the same profile, state, and config settings.",
+    "After confirming the update and your conversations are healthy, preview retained migration originals eligible for permanent cleanup with `max --profile work update cleanup --dry-run` for state `/fixture/state`. Before applying cleanup, stop the Gateway first (`max --profile work gateway stop --force`). Use the same profile, state, and config settings.",
   );
 });
 
@@ -500,7 +500,7 @@ it.each([false, true])(
     );
     const { action } = expectReportedAction(run);
     expect(action).toBe(
-      "Plugins updated; Gateway restart skipped (--no-restart). Run `aurotrone --profile work gateway restart` to activate them in the running Gateway.",
+      "Plugins updated; Gateway restart skipped (--no-restart). Run `max --profile work gateway restart` to activate them in the running Gateway.",
     );
   },
 );

@@ -27,12 +27,12 @@ describe("setupGatewayTempHome", () => {
             process.umask(0o002);
             const { setupGatewayTempHome, removeGatewayTempHome } = await import(process.argv[1]);
             const { envSnapshot, tempHome } = await setupGatewayTempHome({
-              prefix: "aurotrone-gateway-private-",
+              prefix: "max-gateway-private-",
             });
             try {
-              const agentDir = path.join(tempHome, ".aurotrone", "agents", "continuation", "agent");
+              const agentDir = path.join(tempHome, ".max", "agents", "continuation", "agent");
               await fs.mkdir(agentDir, { recursive: true });
-              const state = await fs.stat(path.join(tempHome, ".aurotrone"));
+              const state = await fs.stat(path.join(tempHome, ".max"));
               assert.equal(state.mode & 0o777, 0o700);
             } finally {
               envSnapshot.restore();
@@ -56,14 +56,14 @@ describe("setupGatewayTempHome", () => {
   ])(
     "restores minimal mode $prior after minimalGateway=$minimalGateway",
     async ({ prior, minimalGateway }) => {
-      await withEnvAsync({ AUROTRONE_TEST_MINIMAL_GATEWAY: prior }, async () => {
+      await withEnvAsync({ MAX_TEST_MINIMAL_GATEWAY: prior }, async () => {
         const { envSnapshot, tempHome } = await setupGatewayTempHome({
-          prefix: "aurotrone-gateway-env-",
+          prefix: "max-gateway-env-",
           minimalGateway,
         });
         try {
           envSnapshot.restore();
-          expect(process.env.AUROTRONE_TEST_MINIMAL_GATEWAY).toBe(prior);
+          expect(process.env.MAX_TEST_MINIMAL_GATEWAY).toBe(prior);
         } finally {
           await removeGatewayTempHome(tempHome);
         }

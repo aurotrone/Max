@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { QaSourceCleanupError, withQaSourceGateway } from "./performance-source-gateway.js";
 import {
   renderQaSourcePerformance,
@@ -174,7 +174,7 @@ export async function runQaSourcePerformance(options: QaSourcePerformanceOptions
     const hasSourceScripts = [
       "test:gateway:cpu-scenarios",
       "test:extensions:memory",
-      "aurotrone",
+      "max",
     ].every((name) => {
       const command = scripts[name];
       return typeof command === "string" && command.length > 0;
@@ -186,7 +186,7 @@ export async function runQaSourcePerformance(options: QaSourcePerformanceOptions
       );
     if (
       !hasSourceScripts ||
-      !(await exists("aurotrone.mjs")) ||
+      !(await exists("max.mjs")) ||
       !(
         (await exists("scripts/profile-extension-memory.mts")) ||
         (await exists("scripts/profile-extension-memory.mjs"))
@@ -235,7 +235,7 @@ export async function runQaSourcePerformance(options: QaSourcePerformanceOptions
         const relative = `mock-hello/run-${String(index).padStart(3, "0")}`;
         await probe(`mock-hello-${index}`, [`${relative}/qa-suite-summary.json`], async () => {
           await run(`mock-hello-${index}`, "pnpm", [
-            "aurotrone",
+            "max",
             "qa",
             "suite",
             "--provider-mode",
@@ -254,9 +254,9 @@ export async function runQaSourcePerformance(options: QaSourcePerformanceOptions
       await probe("cli-startup", ["cli-startup.json"], async () => {
         await withQaSourceGateway(targetRoot, outputDir, async (gateway) => {
           const runtimeEnv = { ...gateway.runtimeEnv };
-          delete runtimeEnv.AUROTRONE_GATEWAY_HOST_LIFELINE;
+          delete runtimeEnv.MAX_GATEWAY_HOST_LIFELINE;
           if (transport) {
-            runtimeEnv.AUROTRONE_BENCH_TRANSPORT_JSON = JSON.stringify(transport);
+            runtimeEnv.MAX_BENCH_TRANSPORT_JSON = JSON.stringify(transport);
           }
           await run(
             "cli-startup",
@@ -266,7 +266,7 @@ export async function runQaSourcePerformance(options: QaSourcePerformanceOptions
               path.join(harnessRoot, "scripts/tsx.mjs"),
               path.join(harnessRoot, "scripts/bench-cli-startup.ts"),
               "--entry",
-              path.join(targetRoot, "aurotrone.mjs"),
+              path.join(targetRoot, "max.mjs"),
               "--case",
               "gatewayHealthJsonWarmState",
               "--case",
@@ -320,7 +320,7 @@ export async function runQaSourcePerformance(options: QaSourcePerformanceOptions
         const args = [
           "--import",
           path.join(harnessRoot, "scripts/tsx.mjs"),
-          path.join(harnessRoot, "scripts/aurotrone-performance-source-summary.mts"),
+          path.join(harnessRoot, "scripts/max-performance-source-summary.mts"),
           "--source-dir",
           outputDir,
           "--output",

@@ -1,14 +1,14 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { GatewayRequestContext, RespondFn } from "./types.js";
 
 const fixedStorePath = path.resolve("/stores/shared/sessions.sqlite");
@@ -34,7 +34,7 @@ vi.mock("../../config/sessions/targets-runtime.js", async (importOriginal) => ({
 import { expectRpcError } from "./rpc-response.test-support.js";
 import { sessionReadHandlers } from "./sessions-read.js";
 
-let cfg: AurotroneConfig = {
+let cfg: MaxConfig = {
   agents: {
     ownership: "explicit",
     defaults: { systemAgent: { agentId: "main" } },
@@ -137,7 +137,7 @@ describe("sessions.search gateway method", () => {
   });
 
   it("finds visible rows in a cold retired main store without an explicit key filter", async () => {
-    await withAurotroneTestState(profileState, async () => {
+    await withMaxTestState(profileState, async () => {
       const { viewer, other } = await useRestrictedSearchMetadata();
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
       const visibleKey = "agent:main:retained";
@@ -157,7 +157,7 @@ describe("sessions.search gateway method", () => {
       }
       cfg = { ...cfg, agents: { ownership: "explicit", entries: { research: {} } } };
       setRuntimeConfigSnapshot(cfg);
-      closeAurotroneAgentDatabasesForTest();
+      closeMaxAgentDatabasesForTest();
 
       const respond = await callSearch(
         { agentId: "main", query: "needle" },
@@ -171,7 +171,7 @@ describe("sessions.search gateway method", () => {
   });
 
   it("reports duplicate retired rows before searching either transcript store", async () => {
-    await withAurotroneTestState(profileState, async (state) => {
+    await withMaxTestState(profileState, async (state) => {
       const { viewer } = await useRestrictedSearchMetadata();
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
       cfg = {
@@ -207,7 +207,7 @@ describe("sessions.search gateway method", () => {
   });
 
   it("hides a retired session whose visibility changes while its transcript is searched", async () => {
-    await withAurotroneTestState(profileState, async () => {
+    await withMaxTestState(profileState, async () => {
       const { viewer, other } = await useRestrictedSearchMetadata("view");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
       const sessionKey = "agent:main:retained";

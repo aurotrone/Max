@@ -1,4 +1,4 @@
-import { createDeferred as deferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred as deferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AgentsApiClient,
@@ -10,10 +10,10 @@ import { agentsApiConfigSchema } from "./config.js";
 
 const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
   fetchWithSsrFGuardMock:
-    vi.fn<typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
+    vi.fn<typeof import("max/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 
@@ -121,8 +121,8 @@ describe("Agents API session creation", () => {
     expect(body).toHaveProperty("agent.tools", [mcpTool, gatewayFunction]);
   });
 
-  it("sends the selected model and Aurotrone attribution to the backend", async () => {
-    vi.stubEnv("AUROTRONE_VERSION", "2026.9.1");
+  it("sends the selected model and Max attribution to the backend", async () => {
+    vi.stubEnv("MAX_VERSION", "2026.9.1");
     vi.stubEnv(
       "OPENAI_CUSTOM_HEADERS",
       "User-Agent: fixture-client/1.0\nX-Attribution-Fixture: preserved",
@@ -144,8 +144,8 @@ describe("Agents API session creation", () => {
     const request = requestAt(0);
     const body: unknown = await request.json();
     expect(request.method).toBe("POST");
-    expect(request.headers.get("user-agent")).toBe("aurotrone/2026.9.1");
-    expect(request.headers.get("originator")).toBe("aurotrone");
+    expect(request.headers.get("user-agent")).toBe("max/2026.9.1");
+    expect(request.headers.get("originator")).toBe("max");
     expect(request.headers.get("version")).toBe("2026.9.1");
     expect(request.headers.get("authorization")).toBe("Bearer fixture-not-a-real-api-key");
     expect(request.headers.get("x-stainless-lang")).toBe("js");

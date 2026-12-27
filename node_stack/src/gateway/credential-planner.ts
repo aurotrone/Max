@@ -5,7 +5,7 @@ import {
   getConfigResolutionFacts,
   hasUnresolvedConfigPath,
 } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasConfiguredSecretInput, resolveSecretInputRef } from "../config/types.secrets.js";
 import type { SupportedGatewaySecretInputPath } from "./secret-input-paths.js";
 
@@ -22,17 +22,17 @@ export function trimCredentialToUndefined(value: unknown): string | undefined {
 }
 
 export function createGatewayCredentialPlan(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
-  defaults?: NonNullable<AurotroneConfig["secrets"]>["defaults"];
+  defaults?: NonNullable<MaxConfig["secrets"]>["defaults"];
 }) {
   const env = params.env ?? process.env;
   const gateway = params.config.gateway;
   const remote = gateway?.remote;
   const defaults = params.defaults ?? params.config.secrets?.defaults;
   const authMode = gateway?.auth?.mode;
-  const envToken = trimToUndefined(env.AUROTRONE_GATEWAY_TOKEN);
-  const envPassword = trimToUndefined(env.AUROTRONE_GATEWAY_PASSWORD);
+  const envToken = trimToUndefined(env.MAX_GATEWAY_TOKEN);
+  const envPassword = trimToUndefined(env.MAX_GATEWAY_PASSWORD);
 
   function resolveInput(path: SupportedGatewaySecretInputPath, value: unknown) {
     const resolutionFacts = getConfigResolutionFacts(params.config);

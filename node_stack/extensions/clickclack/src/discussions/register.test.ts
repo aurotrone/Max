@@ -1,12 +1,12 @@
 import "./session-authority.test-support.js";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotronePluginApi, PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxPluginApi, PluginRuntime } from "max/plugin-sdk/core";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
-import { registerSessionDiscussionProvider } from "aurotrone/plugin-sdk/session-discussion";
-import { createSessionVisibilityChecker } from "aurotrone/plugin-sdk/session-visibility";
+} from "max/plugin-sdk/plugin-test-api";
+import { registerSessionDiscussionProvider } from "max/plugin-sdk/session-discussion";
+import { createSessionVisibilityChecker } from "max/plugin-sdk/session-visibility";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerClickClackDiscussions } from "./register.js";
 import {
@@ -15,8 +15,8 @@ import {
   discussionConfig,
 } from "./service-test-support.js";
 
-vi.mock("aurotrone/plugin-sdk/session-discussion", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/session-discussion")>()),
+vi.mock("max/plugin-sdk/session-discussion", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/session-discussion")>()),
   registerSessionDiscussionProvider: vi.fn(),
 }));
 
@@ -44,9 +44,9 @@ describe("ClickClack discussion registration lifecycle", () => {
           ) => asyncDiscussionTestStore<T>(openSyncKeyedStore, options, authority),
         },
       });
-      const registerService = vi.fn<AurotronePluginApi["registerService"]>();
+      const registerService = vi.fn<MaxPluginApi["registerService"]>();
       const registerRuntimeLifecycle =
-        vi.fn<AurotronePluginApi["lifecycle"]["registerRuntimeLifecycle"]>();
+        vi.fn<MaxPluginApi["lifecycle"]["registerRuntimeLifecycle"]>();
       const unregisterSessionAccess = vi.fn();
       vi.spyOn(createSessionVisibilityChecker, "registerScopedAccessProvider").mockReturnValue(
         unregisterSessionAccess,

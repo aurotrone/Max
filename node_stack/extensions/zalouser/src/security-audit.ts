@@ -1,5 +1,5 @@
-import { buildMutableAllowEntryDetector } from "aurotrone/plugin-sdk/channel-policy";
-import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
+import { buildMutableAllowEntryDetector } from "max/plugin-sdk/channel-policy";
+import { isDangerousNameMatchingEnabled } from "max/plugin-sdk/dangerous-name-runtime";
 import type { ResolvedZalouserAccount } from "./accounts.js";
 
 export const isZalouserMutableGroupEntry = buildMutableAllowEntryDetector({

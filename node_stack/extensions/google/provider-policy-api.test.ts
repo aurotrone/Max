@@ -7,7 +7,7 @@ import {
   resolveThinkingProfile,
 } from "./provider-policy-api.js";
 
-vi.mock("aurotrone/plugin-sdk/provider-stream-shared", () => {
+vi.mock("max/plugin-sdk/provider-stream-shared", () => {
   throw new Error("Google provider policy must not load the streaming SDK");
 });
 
@@ -81,7 +81,7 @@ describe("google provider policy public artifact", () => {
   });
 
   it("normalizes retired Gemini CLI config model ids before emission", () => {
-    const baseUrl = "aurotrone://google-gemini-cli";
+    const baseUrl = "max://google-gemini-cli";
     expect(
       normalizeConfig({
         provider: "google-gemini-cli",
@@ -238,7 +238,7 @@ describe("google provider policy public artifact", () => {
         modelId: "gemini-2.5-flash",
         api: "google-interactions",
         baseUrl: studio,
-        runtimeId: "aurotrone",
+        runtimeId: "max",
       },
       true,
     ],

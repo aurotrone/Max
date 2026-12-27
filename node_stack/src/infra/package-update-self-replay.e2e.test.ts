@@ -19,19 +19,19 @@ const localOverrideWorker = runtimeProcessEntrypoints.packageLocalOverrides;
 const localOverrideWorkerPackagePath = path.posix.join("dist", localOverrideWorker.distWorkerPath);
 
 async function copyRuntime(root: string): Promise<void> {
-  const manifest = fileURLToPath(import.meta.resolve("@aurotrone/fs-safe/package.json"));
+  const manifest = fileURLToPath(import.meta.resolve("@max/fs-safe/package.json"));
   const require = createRequire(manifest);
   const copy = (source: string, name: string) =>
     fs.cp(path.dirname(source), path.join(root, "node_modules", name), {
       recursive: true,
       dereference: true,
     });
-  await copy(manifest, "@aurotrone/fs-safe");
+  await copy(manifest, "@max/fs-safe");
   const metadata = JSON.parse(await fs.readFile(manifest, "utf8")) as {
     optionalDependencies: Record<string, string>;
   };
   for (const name of Object.keys(metadata.optionalDependencies)) {
-    if (!name.startsWith("@aurotrone/fs-safe-")) {
+    if (!name.startsWith("@max/fs-safe-")) {
       continue;
     }
     let native: string;
@@ -68,7 +68,7 @@ const lifecyclePolicy=major>=12?'allow-scripts':major===11&&minor>=16?'allow-scr
 let transaction;
 const result=await updater.runGlobalPackageUpdateSteps({
   installTarget:{manager:'npm',command:'npm',globalRoot,packageRoot,npmOwner:{version,lifecyclePolicy}},
-  packageName:'aurotrone',packageRoot,installSpec:candidate,requirePackageReplacement:true,env:process.env,timeoutMs:60000,
+  packageName:'max',packageRoot,installSpec:candidate,requirePackageReplacement:true,env:process.env,timeoutMs:60000,
   localOverrides:{reapply:true,env:process.env},runCommand:(argv,options)=>command(argv,options.cwd),
   runStep:async({name,argv,cwd})=>{const value=await command(argv,cwd);return {name,command:argv.join(' '),cwd:cwd??base,durationMs:0,exitCode:value.code,stdoutTail:value.stdout,stderrTail:value.stderr}},
   beforeActivate:async()=>{if(late)await fs.writeFile(path.join(packageRoot,'dist/late.js'),'late edit\\n')},
@@ -103,12 +103,12 @@ it.each(["success", "doctor failure", "unchanged", "legacy", "late recovery refu
     const root = path.join(
       prefix,
       process.platform === "win32" ? "node_modules" : "lib/node_modules",
-      "aurotrone",
+      "max",
     );
     const env = {
       ...process.env,
       HOME: base,
-      AUROTRONE_STATE_DIR: path.join(base, "state"),
+      MAX_STATE_DIR: path.join(base, "state"),
       npm_config_cache: path.join(base, "cache"),
       npm_config_userconfig: path.join(base, "npmrc"),
     };
@@ -123,7 +123,7 @@ it.each(["success", "doctor failure", "unchanged", "legacy", "late recovery refu
     await build({
       stdin: {
         contents:
-          'export { runGlobalPackageUpdateSteps } from "./src/infra/package-update-steps.ts"; export const installedDependencyUrl = import.meta.resolve("@aurotrone/fs-safe/root");',
+          'export { runGlobalPackageUpdateSteps } from "./src/infra/package-update-steps.ts"; export const installedDependencyUrl = import.meta.resolve("@max/fs-safe/root");',
         resolveDir: process.cwd(),
       },
       outfile: path.join(source, "dist/updater.mjs"),
@@ -142,7 +142,7 @@ it.each(["success", "doctor failure", "unchanged", "legacy", "late recovery refu
           },
         },
       ],
-      external: ["@aurotrone/fs-safe", "@resvg/resvg-js"],
+      external: ["@max/fs-safe", "@resvg/resvg-js"],
       banner: {
         js: 'import { createRequire as createFixtureRequire } from "node:module"; const require = createFixtureRequire(import.meta.url);',
       },
@@ -162,11 +162,11 @@ it.each(["success", "doctor failure", "unchanged", "legacy", "late recovery refu
       await fs.writeFile(
         path.join(directory, "package.json"),
         JSON.stringify({
-          name: "aurotrone",
+          name: "max",
           version,
           type: "module",
           files: ["dist"],
-          bin: { aurotrone: "dist/index.js" },
+          bin: { max: "dist/index.js" },
         }),
       );
       await writePackageDistInventory(directory);
@@ -182,7 +182,7 @@ it.each(["success", "doctor failure", "unchanged", "legacy", "late recovery refu
         ["pack", "--ignore-scripts", "--json", "--pack-destination", base],
         directory,
       );
-      return path.join(base, `aurotrone-${version}.tgz`);
+      return path.join(base, `max-${version}.tgz`);
     }
     const old = await pack(source, "2026.9.3");
     const candidate = await pack(candidateSource, "2026.9.4");

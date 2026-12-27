@@ -1,22 +1,22 @@
 {
-  "name": "@aurotrone/inworld-speech",
+  "name": "@max/inworld-speech",
   "version": "2026.12.15",
-  "description": "Aurotrone Inworld speech plugin.",
+  "description": "Max Inworld speech plugin.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/inworld-speech",
-      "npmSpec": "@aurotrone/inworld-speech",
+      "aurohubSpec": "aurohub:@max/inworld-speech",
+      "npmSpec": "@max/inworld-speech",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.6.8"
     },
@@ -24,7 +24,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false
     },
     "release": {

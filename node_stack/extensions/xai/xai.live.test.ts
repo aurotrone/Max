@@ -1,25 +1,25 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { AurotronePluginToolFactory } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { MaxPluginToolFactory } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import {
   createCapturedPluginRegistration,
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
-  expectAurotroneLiveTranscriptMarker,
+  expectMaxLiveTranscriptMarker,
   runRealtimeSttLiveTest,
-} from "aurotrone/plugin-sdk/provider-test-contracts";
+} from "max/plugin-sdk/provider-test-contracts";
 import {
   REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ,
   type RealtimeVoiceBridge,
   type RealtimeVoiceBridgeEvent,
   type RealtimeVoiceTool,
-} from "aurotrone/plugin-sdk/realtime-voice";
-import { isBillingErrorMessage } from "aurotrone/plugin-sdk/test-live";
+} from "max/plugin-sdk/realtime-voice";
+import { isBillingErrorMessage } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { createReferencePng as createSyntheticPng } from "../test-support/generation-live-test-helpers.js";
 import { createModelProviderConfig } from "../test-support/model-provider-config.test-support.js";
@@ -28,13 +28,13 @@ import plugin from "./index.js";
 import { xaiPluginConfig } from "./plugin-config.test-support.js";
 
 const XAI_API_KEY = process.env.XAI_API_KEY ?? "";
-const LIVE_IMAGE_MODEL = process.env.AUROTRONE_LIVE_XAI_IMAGE_MODEL?.trim() || "grok-imagine-image";
-const ENABLE_VIDEO_LIVE = process.env.AUROTRONE_LIVE_XAI_VIDEO === "1";
-const liveEnabled = XAI_API_KEY.trim().length > 0 && process.env.AUROTRONE_LIVE_TEST === "1";
+const LIVE_IMAGE_MODEL = process.env.MAX_LIVE_XAI_IMAGE_MODEL?.trim() || "grok-imagine-image";
+const ENABLE_VIDEO_LIVE = process.env.MAX_LIVE_XAI_VIDEO === "1";
+const liveEnabled = XAI_API_KEY.trim().length > 0 && process.env.MAX_LIVE_TEST === "1";
 const describeLive = liveEnabled ? describe : describe.skip;
 const EMPTY_AUTH_STORE = { version: 1, profiles: {} } as const;
 
-function createLiveConfig(): AurotroneConfig {
+function createLiveConfig(): MaxConfig {
   return createModelProviderConfig({
     xai: {
       apiKey: XAI_API_KEY,
@@ -61,7 +61,7 @@ function createVideoReferencePng(): Buffer {
 function createLiveProbeTool(): RealtimeVoiceTool {
   return {
     type: "function",
-    name: "aurotrone_live_probe",
+    name: "max_live_probe",
     description: "Return the live validation marker.",
     parameters: {
       type: "object",
@@ -92,8 +92,8 @@ function registerXaiRealtimeVoiceProvider() {
   return requireRegisteredProvider(captured.realtimeVoiceProviders, "xai");
 }
 
-function registerXaiToolFactories(): Map<string, AurotronePluginToolFactory> {
-  const factories = new Map<string, AurotronePluginToolFactory>();
+function registerXaiToolFactories(): Map<string, MaxPluginToolFactory> {
+  const factories = new Map<string, MaxPluginToolFactory>();
   plugin.register(
     createTestPluginApi({
       registerTool(tool, options) {
@@ -150,11 +150,11 @@ describeLive("xai plugin live", () => {
       }
       const baseConfig = xaiPluginConfig({
         webSearch: { apiKey: XAI_API_KEY },
-      }) as AurotroneConfig;
+      }) as MaxConfig;
       const explicitConfig = xaiPluginConfig({
         webSearch: { apiKey: XAI_API_KEY },
         codeExecution: { enabled: true, maxTurns: 1, timeoutSeconds: 90 },
-      }) as AurotroneConfig;
+      }) as MaxConfig;
 
       expect(
         codeExecutionFactory({
@@ -240,7 +240,7 @@ describeLive("xai plugin live", () => {
       expect(voices?.some((voice) => voice.id === "altair")).toBe(true);
 
       const audioFile = await speechProvider.synthesize({
-        text: "Aurotrone xAI text to speech integration test OK.",
+        text: "Max xAI text to speech integration test OK.",
         cfg,
         providerConfig: {
           apiKey: XAI_API_KEY,
@@ -257,7 +257,7 @@ describeLive("xai plugin live", () => {
       expect(audioFile.audioBuffer.byteLength).toBeGreaterThan(512);
 
       const streaming = await speechProvider.streamSynthesize?.({
-        text: "Aurotrone xAI streaming text to speech integration test OK.",
+        text: "Max xAI streaming text to speech integration test OK.",
         cfg,
         providerConfig: {
           apiKey: XAI_API_KEY,
@@ -289,7 +289,7 @@ describeLive("xai plugin live", () => {
       }
 
       const telephony = await speechProvider.synthesizeTelephony?.({
-        text: "Aurotrone xAI telephony check OK.",
+        text: "Max xAI telephony check OK.",
         cfg,
         providerConfig: {
           apiKey: XAI_API_KEY,
@@ -313,7 +313,7 @@ describeLive("xai plugin live", () => {
       const mediaProvider = requireRegisteredProvider(mediaProviders, "xai");
       const speechProvider = requireRegisteredProvider(speechProviders, "xai");
       const cfg = createLiveConfig();
-      const phrase = "Aurotrone xAI speech to text integration test OK.";
+      const phrase = "Max xAI speech to text integration test OK.";
 
       const audioFile = await speechProvider.synthesize({
         text: phrase,
@@ -338,7 +338,7 @@ describeLive("xai plugin live", () => {
 
       const normalized = transcript?.text.toLowerCase() ?? "";
       expect(transcript?.model).toBeUndefined();
-      expectAurotroneLiveTranscriptMarker(normalized);
+      expectMaxLiveTranscriptMarker(normalized);
       expect(normalized).toContain("speech");
       expect(normalized).toContain("text");
       expect(normalized).toContain("integration");
@@ -393,7 +393,7 @@ describeLive("xai plugin live", () => {
       const realtimeProvider = requireRegisteredProvider(realtimeTranscriptionProviders, "xai");
       const speechProvider = requireRegisteredProvider(speechProviders, "xai");
       const cfg = createLiveConfig();
-      const phrase = "Aurotrone xAI realtime transcription integration test OK.";
+      const phrase = "Max xAI realtime transcription integration test OK.";
 
       const telephony = await speechProvider.synthesizeTelephony?.({
         text: phrase,
@@ -430,7 +430,7 @@ describeLive("xai plugin live", () => {
       });
 
       const normalized = transcripts.join(" ").toLowerCase();
-      expectAurotroneLiveTranscriptMarker(normalized);
+      expectMaxLiveTranscriptMarker(normalized);
       expect(normalized).toContain("transcription");
       expect(partials.length + transcripts.length).toBeGreaterThan(0);
     });
@@ -442,7 +442,7 @@ describeLive("xai plugin live", () => {
     const realtimeProvider = buildXaiRealtimeVoiceProvider();
     const speechProvider = requireRegisteredProvider(speechProviders, "xai");
     const cfg = createLiveConfig();
-    const marker = "AUROTRONE_XAI_RESUME_42";
+    const marker = "MAX_XAI_RESUME_42";
     const input = await speechProvider.synthesizeTelephony?.({
       text: "Stop counting now.",
       cfg,
@@ -483,7 +483,7 @@ describeLive("xai plugin live", () => {
       },
       audioFormat: REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ,
       instructions:
-        "Reply briefly to spoken input. When a text message asks to call the live probe, call aurotrone_live_probe. After a tool result, say its marker exactly.",
+        "Reply briefly to spoken input. When a text message asks to call the live probe, call max_live_probe. After a tool result, say its marker exactly.",
       tools: [createLiveProbeTool()],
       onAudio: (audio) => {
         outputAudioBytes += audio.byteLength;
@@ -630,9 +630,9 @@ describeLive("xai plugin live", () => {
         finalUserTranscripts.slice(userTranscriptsBeforeBargeIn).join(" ").toLowerCase(),
       ).toMatch(/stop|interrupt/);
 
-      bridge.sendUserMessage?.("Call aurotrone_live_probe now with token bluebird.");
+      bridge.sendUserMessage?.("Call max_live_probe now with token bluebird.");
       await waitForXaiLive("realtime tool call", () => toolCalls.length > 0);
-      expect(toolCalls[0]?.name).toBe("aurotrone_live_probe");
+      expect(toolCalls[0]?.name).toBe("max_live_probe");
       await bridge.submitToolResult(toolCalls[0]?.callId ?? "", { marker });
       await waitForXaiLive("tool-result audio", () =>
         finalAssistantTranscripts.some((text) => text.includes(marker)),
@@ -665,7 +665,7 @@ describeLive("xai plugin live", () => {
 
   it("runs realtime voice tool calls with valid object arguments and continuation", async () => {
     const realtimeProvider = registerXaiRealtimeVoiceProvider();
-    const marker = "AUROTRONE_XAI_TOOL_ARGS_OK";
+    const marker = "MAX_XAI_TOOL_ARGS_OK";
     const finalAssistantTranscripts: string[] = [];
     const toolCalls: Array<{ callId: string; name: string; args: unknown }> = [];
     const errors: Error[] = [];
@@ -679,7 +679,7 @@ describeLive("xai plugin live", () => {
       },
       audioFormat: REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ,
       instructions:
-        "When asked, call aurotrone_live_probe with the exact token. After the tool result, say its marker exactly.",
+        "When asked, call max_live_probe with the exact token. After the tool result, say its marker exactly.",
       tools: [createLiveProbeTool()],
       onAudio: () => {},
       onClearAudio: () => {},
@@ -695,12 +695,12 @@ describeLive("xai plugin live", () => {
 
     try {
       await bridge.connect();
-      bridge.sendUserMessage?.("Call aurotrone_live_probe now with token bluebird.");
+      bridge.sendUserMessage?.("Call max_live_probe now with token bluebird.");
       await waitForXaiLive("valid object tool arguments", () => toolCalls.length > 0);
       expect(toolCalls[0]).toEqual({
         callId: expect.any(String),
         itemId: expect.any(String),
-        name: "aurotrone_live_probe",
+        name: "max_live_probe",
         args: { token: "bluebird" },
       });
 
@@ -815,7 +815,7 @@ describeLive("xai plugin live", () => {
           }
           expect(video.mimeType.startsWith("video/")).toBe(true);
           expect(video.buffer.byteLength).toBeGreaterThan(1_000);
-          const outputPath = process.env.AUROTRONE_LIVE_XAI_VIDEO_OUTPUT?.trim();
+          const outputPath = process.env.MAX_LIVE_XAI_VIDEO_OUTPUT?.trim();
           if (outputPath) {
             await fs.writeFile(outputPath, video.buffer);
           }
@@ -865,7 +865,7 @@ describeLive("xai plugin live", () => {
           }
           expect(video.mimeType.startsWith("video/")).toBe(true);
           expect(video.buffer.byteLength).toBeGreaterThan(1_000);
-          const outputPath = process.env.AUROTRONE_LIVE_XAI_VIDEO_15_OUTPUT?.trim();
+          const outputPath = process.env.MAX_LIVE_XAI_VIDEO_15_OUTPUT?.trim();
           if (outputPath) {
             await fs.writeFile(outputPath, video.buffer);
           }

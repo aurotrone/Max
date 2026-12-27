@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { statRegularFileSync } from "@aurotrone/fs-safe/advanced";
+import { statRegularFileSync } from "@max/fs-safe/advanced";
 import { z } from "zod";
 import { hasErrnoCode } from "./errno.js";
 
@@ -100,7 +100,7 @@ function refusal(stateDir: string): DatabasePortRecoveryError {
   const manifestPath = databasePortManifestPath(stateDir);
   const quoted = `'${manifestPath.replaceAll("'", "'\\''")}'`;
   return new DatabasePortRecoveryError(
-    `Database port recovery required at ${manifestPath}. Run aurotrone database port --resume ${quoted} or aurotrone database port --rollback ${quoted}.`,
+    `Database port recovery required at ${manifestPath}. Run max database port --resume ${quoted} or max database port --rollback ${quoted}.`,
   );
 }
 

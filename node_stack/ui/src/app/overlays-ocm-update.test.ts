@@ -76,7 +76,7 @@ it("polls an OCM job through disconnect and failure without native recovery acti
   });
   await vi.advanceTimersByTimeAsync(5_000);
   expect(overlays.snapshot.updateRun?.steps[0]?.detail).toBe("Preparing package");
-  expect(renderUpdateRunSummary(run)).not.toContain("aurotrone update status");
+  expect(renderUpdateRunSummary(run)).not.toContain("max update status");
   const hello = harness.gateway.snapshot.hello;
   harness.update({ phase: "reconnecting", hello: null });
   await expectPollingStopped(request);
@@ -93,6 +93,6 @@ it("polls an OCM job through disconnect and failure without native recovery acti
     reportableUpdateFailureId: null,
   });
   expect(renderUpdateRunSummary(run)).toContain("Check this update through OCM.");
-  expect(renderUpdateRunSummary(run)).not.toContain("aurotrone triage");
+  expect(renderUpdateRunSummary(run)).not.toContain("max triage");
   await expectPollingStopped(request);
 });

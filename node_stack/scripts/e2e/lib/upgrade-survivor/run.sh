@@ -7,7 +7,7 @@ set -Eeuo pipefail
 
 exec 3>&1
 
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 source scripts/e2e/lib/prepublish-plugin-registry.sh
 source scripts/e2e/lib/upgrade-survivor/plugin-dependency-fixtures.sh
 source scripts/e2e/lib/upgrade-survivor/backup-rollback.sh
@@ -16,12 +16,12 @@ source scripts/e2e/lib/upgrade-survivor/native-plugin-ui.sh
 source scripts/e2e/lib/upgrade-survivor/missing-load-path.sh
 source scripts/e2e/lib/upgrade-survivor/paths.sh
 
-SCENARIO="${AUROTRONE_UPGRADE_SURVIVOR_SCENARIO:-base}"
+SCENARIO="${MAX_UPGRADE_SURVIVOR_SCENARIO:-base}"
 BASELINE_MANAGER=npm
 if [ "$SCENARIO" = "pnpm-first-hop" ]; then
   BASELINE_MANAGER=pnpm
   SCENARIO=base
-  export AUROTRONE_UPGRADE_SURVIVOR_SCENARIO=base
+  export MAX_UPGRADE_SURVIVOR_SCENARIO=base
 fi
 resident_install=0
 WORKER_CELL=0
@@ -33,11 +33,11 @@ export npm_config_loglevel=error
 export npm_config_fund=false
 export npm_config_audit=false
 export CI=true
-export AUROTRONE_NO_ONBOARD=1
-export AUROTRONE_NO_PROMPT=1
-export AUROTRONE_SKIP_PROVIDERS=1
-export AUROTRONE_SKIP_CHANNELS=1
-export AUROTRONE_DISABLE_BONJOUR=1
+export MAX_NO_ONBOARD=1
+export MAX_NO_PROMPT=1
+export MAX_SKIP_PROVIDERS=1
+export MAX_SKIP_CHANNELS=1
+export MAX_DISABLE_BONJOUR=1
 LIVE_MODEL_ROWS="$(node scripts/e2e/lib/upgrade-survivor/live-models.mjs rows)"
 LIVE_ENABLED=0
 [ -z "$LIVE_MODEL_ROWS" ] || LIVE_ENABLED=1
@@ -46,7 +46,7 @@ LIVE_ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}"
 LIVE_GEMINI_API_KEY="${GEMINI_API_KEY:-}"
 resolve_upgrade_survivor_paths
 mkdir -p "$ARTIFACT_ROOT"
-export AUROTRONE_UPGRADE_SURVIVOR_ARCHIVE_PROOF_ROOT="$ARTIFACT_ROOT/session-archives"
+export MAX_UPGRADE_SURVIVOR_ARCHIVE_PROOF_ROOT="$ARTIFACT_ROOT/session-archives"
 LIVE_MODELS_JSON="$ARTIFACT_ROOT/live-models.json"
 node scripts/e2e/lib/upgrade-survivor/live-models.mjs init "$LIVE_MODELS_JSON"
 export GATEWAY_AUTH_TOKEN_REF="upgrade-survivor-token"
@@ -58,8 +58,8 @@ fi
 if [ "$SCENARIO" = "watchos-direct-node" ] || [ "$SCENARIO" = "mobile-pairing-reconnect" ] || [ "$WORKER_CELL" = "1" ]; then
   unset OPENAI_API_KEY ANTHROPIC_API_KEY GEMINI_API_KEY DISCORD_BOT_TOKEN TELEGRAM_BOT_TOKEN
 else
-  export OPENAI_API_KEY="sk-aurotrone-upgrade-survivor"
-  export ANTHROPIC_API_KEY="sk-ant-aurotrone-upgrade-survivor"
+  export OPENAI_API_KEY="sk-max-upgrade-survivor"
+  export ANTHROPIC_API_KEY="sk-ant-max-upgrade-survivor"
   export GEMINI_API_KEY="upgrade-survivor-gemini-key"
   export DISCORD_BOT_TOKEN="upgrade-survivor-discord-token"
   export TELEGRAM_BOT_TOKEN="123456:upgrade-survivor-telegram-token"
@@ -67,7 +67,7 @@ fi
 if [ "$SCENARIO" = "legacy-operator-state" ]; then
 
   unset OPENAI_API_KEY ANTHROPIC_API_KEY GEMINI_API_KEY
-  export AUROTRONE_UPGRADE_SURVIVOR_API_KEY="sk-aurotrone-upgrade-survivor"
+  export MAX_UPGRADE_SURVIVOR_API_KEY="sk-max-upgrade-survivor"
 fi
 if [ "$SCENARIO" = "feishu-channel" ]; then
   export FEISHU_APP_SECRET="upgrade-survivor-feishu-secret"
@@ -77,21 +77,21 @@ if [ "$SCENARIO" = "configured-plugin-installs" ] || [ "$SCENARIO" = "sqlite-vol
   export BRAVE_API_KEY="BSA_upgrade_survivor_brave_key"
 fi
 
-STATE_HOME_ROOT="${AUROTRONE_UPGRADE_SURVIVOR_STATE_HOME_ROOT:-$RUNTIME_ROOT/state-home}"
+STATE_HOME_ROOT="${MAX_UPGRADE_SURVIVOR_STATE_HOME_ROOT:-$RUNTIME_ROOT/state-home}"
 mkdir -p "$RUNTIME_ROOT"
 chmod 700 "$RUNTIME_ROOT"
-export TMPDIR="${AUROTRONE_UPGRADE_SURVIVOR_TMPDIR:-$RUNTIME_ROOT/tmp}"
-export AUROTRONE_TEST_STATE_TMPDIR="${AUROTRONE_UPGRADE_SURVIVOR_TEST_STATE_TMPDIR:-$RUNTIME_ROOT/state-tmp}"
-mkdir -p "$TMPDIR" "$AUROTRONE_TEST_STATE_TMPDIR"
+export TMPDIR="${MAX_UPGRADE_SURVIVOR_TMPDIR:-$RUNTIME_ROOT/tmp}"
+export MAX_TEST_STATE_TMPDIR="${MAX_UPGRADE_SURVIVOR_TEST_STATE_TMPDIR:-$RUNTIME_ROOT/state-tmp}"
+mkdir -p "$TMPDIR" "$MAX_TEST_STATE_TMPDIR"
 if [ "$SCENARIO" = "cron-scheduled-authority" ]; then
-  export AUROTRONE_SKIP_CRON=1
+  export MAX_SKIP_CRON=1
 elif [ "$WORKER_CELL" = "1" ]; then
   export XDG_CACHE_HOME="$RUNTIME_ROOT/xdg-cache"
-  export AUROTRONE_SKIP_CRON=1
-  export AUROTRONE_SKIP_STARTUP_MODEL_PREWARM=1
+  export MAX_SKIP_CRON=1
+  export MAX_SKIP_STARTUP_MODEL_PREWARM=1
   mkdir -p "$XDG_CACHE_HOME"
 fi
-export npm_config_cache="${AUROTRONE_UPGRADE_SURVIVOR_NPM_CACHE:-$AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT/npm-cache}"
+export npm_config_cache="${MAX_UPGRADE_SURVIVOR_NPM_CACHE:-$MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT/npm-cache}"
 export NPM_CONFIG_CACHE="$npm_config_cache"
 export npm_config_tmp="$TMPDIR"
 mkdir -p "$npm_config_prefix" "$npm_config_cache"
@@ -99,20 +99,20 @@ chmod 700 "$npm_config_cache" || true
 export PATH="$BASELINE_BIN_DIR:$PATH"
 
 PHASE_LOG="$ARTIFACT_ROOT/phases.jsonl"
-BASELINE_RAW="${AUROTRONE_UPGRADE_SURVIVOR_BASELINE:?missing AUROTRONE_UPGRADE_SURVIVOR_BASELINE}"
-CANDIDATE_KIND="${AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_KIND:-tarball}"
-CANDIDATE_SPEC="${AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_SPEC:-${AUROTRONE_CURRENT_PACKAGE_TGZ:-}}"
-UPDATE_RESTART_MODE="${AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE:-manual}"
-AUROTRONE_UPGRADE_SURVIVOR_UPDATE_CHANNEL="stable"
+BASELINE_RAW="${MAX_UPGRADE_SURVIVOR_BASELINE:?missing MAX_UPGRADE_SURVIVOR_BASELINE}"
+CANDIDATE_KIND="${MAX_UPGRADE_SURVIVOR_CANDIDATE_KIND:-tarball}"
+CANDIDATE_SPEC="${MAX_UPGRADE_SURVIVOR_CANDIDATE_SPEC:-${MAX_CURRENT_PACKAGE_TGZ:-}}"
+UPDATE_RESTART_MODE="${MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE:-manual}"
+MAX_UPGRADE_SURVIVOR_UPDATE_CHANNEL="stable"
 if [ "$SCENARIO" = "prerelease-plugin-registry" ] ||
   { [ "$UPDATE_RESTART_MODE" = "auto-auth" ] &&
-    [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ] &&
-    [[ "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:-}" =~ -beta\.[1-9][0-9]*$ ]]; }; then
-  AUROTRONE_UPGRADE_SURVIVOR_UPDATE_CHANNEL="beta"
+    [ -n "${MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ] &&
+    [[ "${MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:-}" =~ -beta\.[1-9][0-9]*$ ]]; }; then
+  MAX_UPGRADE_SURVIVOR_UPDATE_CHANNEL="beta"
 fi
-export AUROTRONE_UPGRADE_SURVIVOR_UPDATE_CHANNEL
-ROOT_MANAGED_VPS="${AUROTRONE_UPGRADE_SURVIVOR_ROOT_MANAGED_VPS:-0}"
-COMMAND_TIMEOUT="${AUROTRONE_UPGRADE_SURVIVOR_COMMAND_TIMEOUT:-900s}"
+export MAX_UPGRADE_SURVIVOR_UPDATE_CHANNEL
+ROOT_MANAGED_VPS="${MAX_UPGRADE_SURVIVOR_ROOT_MANAGED_VPS:-0}"
+COMMAND_TIMEOUT="${MAX_UPGRADE_SURVIVOR_COMMAND_TIMEOUT:-900s}"
 CURRENT_PHASE="setup"
 FAILURE_PHASE=""
 FAILURE_MESSAGE=""
@@ -210,7 +210,7 @@ MOBILE_PAIRING_CANDIDATE_FIRST_EVIDENCE="$ARTIFACT_ROOT/mobile-pairing-candidate
 MOBILE_PAIRING_CANDIDATE_RESTART_EVIDENCE="$ARTIFACT_ROOT/mobile-pairing-candidate-restart.json"
 MOBILE_PAIRING_FINAL_EVIDENCE="$ARTIFACT_ROOT/mobile-pairing-final.json"
 HISTORICAL_PACKAGE_REPLACEMENT_EVIDENCE="$ARTIFACT_ROOT/historical-package-replacement.json"
-export AUROTRONE_UPGRADE_SURVIVOR_CONFIG_COVERAGE_JSON="$CONFIG_COVERAGE_JSON"
+export MAX_UPGRADE_SURVIVOR_CONFIG_COVERAGE_JSON="$CONFIG_COVERAGE_JSON"
 rm -f "$SUMMARY_JSON" "$CONFIG_COVERAGE_JSON" "$ARTIFACT_ROOT/backup-rollback.json" "$ARTIFACT_ROOT/baseline-companion.json"
 : >"$PHASE_LOG"
 
@@ -221,7 +221,7 @@ import {
   normalizeUpgradeSurvivorBaselineSpec,
 } from "./scripts/lib/upgrade-survivor-policy.mjs";
 const spec = normalizeUpgradeSurvivorBaselineSpec(process.argv[2]);
-if (!spec) throw new Error("AUROTRONE_UPGRADE_SURVIVOR_BASELINE cannot be empty");
+if (!spec) throw new Error("MAX_UPGRADE_SURVIVOR_BASELINE cannot be empty");
 assertSupportedUpgradeSurvivorBaselineSpec(spec);
 process.stdout.write(spec);
 NODE
@@ -229,7 +229,7 @@ NODE
 
 normalize_baseline() {
   baseline_spec="$(normalize_baseline_spec "$BASELINE_RAW")" || return "$?"
-  baseline_version="${baseline_spec#aurotrone@}"
+  baseline_version="${baseline_spec#max@}"
   case "$baseline_version" in
     latest | beta | alpha)
       baseline_version=""
@@ -246,7 +246,7 @@ validate_update_restart_mode() {
     manual | auto-auth)
       ;;
     *)
-      echo "AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE must be manual or auto-auth; got: $UPDATE_RESTART_MODE" >&2
+      echo "MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE must be manual or auto-auth; got: $UPDATE_RESTART_MODE" >&2
       return 1
       ;;
   esac
@@ -357,8 +357,8 @@ const summary = {
       }
     : null,
   candidate: {
-    kind: process.env.AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_KIND || null,
-    spec: process.env.AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_SPEC || process.env.AUROTRONE_CURRENT_PACKAGE_TGZ || null,
+    kind: process.env.MAX_UPGRADE_SURVIVOR_CANDIDATE_KIND || null,
+    spec: process.env.MAX_UPGRADE_SURVIVOR_CANDIDATE_SPEC || process.env.MAX_CURRENT_PACKAGE_TGZ || null,
     version: process.env.SUMMARY_CANDIDATE_VERSION || null,
   },
   installedVersion: process.env.SUMMARY_INSTALLED_VERSION || null,
@@ -399,7 +399,7 @@ const summary = {
     ? {
         contract: {
           signature: "v3",
-          clientId: "aurotrone-watchos",
+          clientId: "max-watchos",
           clientMode: "node",
           protocolRange: [4, 4],
           stableInstanceId: "watchos-upgrade-survivor",
@@ -438,15 +438,15 @@ NODE
 
 stop_gateway() {
   if [ -s "$SYSTEMCTL_SHIM_PID_FILE" ]; then
-    systemctl --user stop aurotrone-gateway.service >/dev/null 2>&1 || true
+    systemctl --user stop max-gateway.service >/dev/null 2>&1 || true
   fi
-  aurotrone_e2e_terminate_gateways "${gateway_pid:-}"
+  max_e2e_terminate_gateways "${gateway_pid:-}"
   gateway_pid=""
   if [ -s "$SYSTEMCTL_SHIM_PID_FILE" ]; then
     local shim_pid
     shim_pid="$(cat "$SYSTEMCTL_SHIM_PID_FILE" 2>/dev/null || true)"
     if [[ "$shim_pid" =~ ^[0-9]+$ ]] && [ "$shim_pid" -gt 1 ]; then
-      aurotrone_e2e_terminate_gateways "$shim_pid"
+      max_e2e_terminate_gateways "$shim_pid"
     fi
   fi
   rm -f "$SYSTEMCTL_SHIM_PID_FILE"
@@ -456,7 +456,7 @@ watchos_gateway_call() {
   local method="$1"
   local params="$2"
   local output="$3"
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone gateway call "$method" \
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max gateway call "$method" \
     --url "$WATCH_GATEWAY_WS_URL" \
     --token "$GATEWAY_AUTH_TOKEN_REF" \
     --params "$params" \
@@ -494,7 +494,7 @@ watchos_connect() {
   if [ "$mode" = "bootstrap" ]; then
     args+=(--credential "$credential")
   fi
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
     node "${args[@]}"
 }
 
@@ -528,14 +528,14 @@ cleanup() {
     formerly_bundled_doctor_pid=""
   fi
   stop_gateway
-  aurotrone_e2e_stop_process "${plugin_registry_pid:-}"
-  aurotrone_e2e_stop_process "${missing_plugin_registry_pid:-}"
-  aurotrone_e2e_stop_process "${aurohub_fixture_pid:-}"
-  aurotrone_e2e_stop_process "${mock_openai_pid:-}"
-  aurotrone_e2e_stop_process "${native_assignment_pid:-}"
-  aurotrone_e2e_stop_process "${restart_mock_pid:-}"
-  aurotrone_e2e_stop_process "${cron_requester_pid:-}"
-  aurotrone_e2e_stop_process "${restart_registry_pid:-}"
+  max_e2e_stop_process "${plugin_registry_pid:-}"
+  max_e2e_stop_process "${missing_plugin_registry_pid:-}"
+  max_e2e_stop_process "${aurohub_fixture_pid:-}"
+  max_e2e_stop_process "${mock_openai_pid:-}"
+  max_e2e_stop_process "${native_assignment_pid:-}"
+  max_e2e_stop_process "${restart_mock_pid:-}"
+  max_e2e_stop_process "${cron_requester_pid:-}"
+  max_e2e_stop_process "${restart_registry_pid:-}"
 }
 
 on_error() {
@@ -623,24 +623,24 @@ run_plugin_fixture_phase() {
 
 package_root() {
   if [ "${resident_install:-0}" = 1 ]; then
-    realpath "$AUROTRONE_STATE_DIR/git-install/aurotrone"
+    realpath "$MAX_STATE_DIR/git-install/max"
     return "$?"
   fi
   if [ "${BASELINE_MANAGER:-npm}" = pnpm ]; then
-    corepack pnpm list --global --json | node -pe 'JSON.parse(require("node:fs").readFileSync(0, "utf8"))[0].dependencies.aurotrone.path'
+    corepack pnpm list --global --json | node -pe 'JSON.parse(require("node:fs").readFileSync(0, "utf8"))[0].dependencies.max.path'
   else
     printf '%s\n' "$BASELINE_PACKAGE_ROOT"
   fi
 }
 
 legacy_runtime_deps_symlink_plugin() {
-  local plugin="${AUROTRONE_UPGRADE_SURVIVOR_LEGACY_RUNTIME_DEPS_SYMLINK:-}"
+  local plugin="${MAX_UPGRADE_SURVIVOR_LEGACY_RUNTIME_DEPS_SYMLINK:-}"
   if [ -z "$plugin" ]; then
     return 1
   fi
   case "$plugin" in
     *[!A-Za-z0-9._-]*)
-      echo "AUROTRONE_UPGRADE_SURVIVOR_LEGACY_RUNTIME_DEPS_SYMLINK must be a plugin id, got: $plugin" >&2
+      echo "MAX_UPGRADE_SURVIVOR_LEGACY_RUNTIME_DEPS_SYMLINK must be a plugin id, got: $plugin" >&2
       return 2
       ;;
   esac
@@ -649,7 +649,7 @@ legacy_runtime_deps_symlink_plugin() {
 
 legacy_runtime_deps_symlink_target() {
   local plugin="$1"
-  printf '%s/@aurotrone-upgrade-survivor/%s-runtime-dep\n' "$(dirname "$(package_root)")" "$plugin"
+  printf '%s/@max-upgrade-survivor/%s-runtime-dep\n' "$(dirname "$(package_root)")" "$plugin"
 }
 
 legacy_runtime_deps_symlink_source() {
@@ -666,20 +666,20 @@ configured_plugin_installs_enabled() {
 seed_source_only_plugin_shadow() {
   [ "$SCENARIO" = "stale-source-plugin-shadow" ] || return 0
 
-  local shadow_root="$AUROTRONE_STATE_DIR/extensions/opik-aurotrone"
+  local shadow_root="$MAX_STATE_DIR/extensions/opik-max"
   mkdir -p "$shadow_root/src"
   cat >"$shadow_root/package.json" <<'JSON'
 {
-  "name": "@opik/opik-aurotrone",
+  "name": "@opik/opik-max",
   "version": "0.0.0-upgrade-survivor",
-  "aurotrone": {
+  "max": {
     "extensions": ["./src/index.ts"]
   }
 }
 JSON
-  cat >"$shadow_root/aurotrone.plugin.json" <<'JSON'
+  cat >"$shadow_root/max.plugin.json" <<'JSON'
 {
-  "id": "opik-aurotrone",
+  "id": "opik-max",
   "activation": {
     "onStartup": false
   },
@@ -692,7 +692,7 @@ JSON
 JSON
   cat >"$shadow_root/src/index.ts" <<'TS'
 export default {
-  id: "opik-aurotrone",
+  id: "opik-max",
   name: "Source-only Opik shadow",
   register() {},
 };
@@ -704,18 +704,18 @@ wait_for_fixture_port() {
   local pid="$1" port_file="$2" log_file="$3" label="$4"
   for _ in $(seq 1 100); do
     [ -s "$port_file" ] && return 0
-    aurotrone_e2e_process_alive "$pid" || break
+    max_e2e_process_alive "$pid" || break
     sleep 0.1
   done
-  aurotrone_e2e_print_log "$log_file" >&2
+  max_e2e_print_log "$log_file" >&2
   echo "Timed out waiting for upgrade survivor $label." >&2
   return 1
 }
 
 configure_aurohub_fixture() {
-  unset AUROTRONE_AUROHUB_URL AUROHUB_URL
-  [ -z "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ] && return 0
-  local stage="${1:-candidate}" manifest="$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR/prepublish-plugin-registry.json"
+  unset MAX_AUROHUB_URL AUROHUB_URL
+  [ -z "${MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ] && return 0
+  local stage="${1:-candidate}" manifest="$MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR/prepublish-plugin-registry.json"
   local fixture_root="$ARTIFACT_ROOT/aurohub-fixture" port_file log_file port=0 published_manifest=""
   port_file="$fixture_root/port"
   log_file="$fixture_root/$stage-server.log"
@@ -728,7 +728,7 @@ const response = await fetch(new URL("/__fixture__/requests", process.argv[2]));
 if (!response.ok) throw new Error(`AuroHub fixture ledger HTTP ${response.status}`);
 fs.writeFileSync(process.argv[3], `${JSON.stringify(await response.json(), null, 2)}\n`);
 NODE
-    aurotrone_e2e_stop_process "$aurohub_fixture_pid"
+    max_e2e_stop_process "$aurohub_fixture_pid"
   fi
   if [ "$stage" = "baseline" ]; then
     [ -n "$baseline_plugin_tarball" ] || return 0
@@ -739,7 +739,7 @@ import fs from "node:fs";
 import path from "node:path";
 const [archive, version, manifest] = process.argv.slice(2);
 fs.writeFileSync(manifest, `${JSON.stringify({ packages: [{
-  name: "@aurotrone/discord", version, tarball: path.basename(archive),
+  name: "@max/discord", version, tarball: path.basename(archive),
   sha256: createHash("sha256").update(fs.readFileSync(archive)).digest("hex"),
 }] }, null, 2)}\n`);
 NODE
@@ -747,18 +747,18 @@ NODE
     published_manifest="$(dirname "$baseline_plugin_tarball")/aurohub-baseline.json"
   fi
   mkdir -p "$fixture_root" && rm -f "$port_file"
-  node "${AUROTRONE_UPGRADE_SURVIVOR_AUROHUB_FIXTURE_SERVER:-scripts/e2e/lib/aurohub-fixture-server.cjs}" \
+  node "${MAX_UPGRADE_SURVIVOR_AUROHUB_FIXTURE_SERVER:-scripts/e2e/lib/aurohub-fixture-server.cjs}" \
     prepublish-artifacts "$port_file" \
     "$manifest" "$port" "$published_manifest" >"$log_file" 2>&1 &
   aurohub_fixture_pid="$!"
   wait_for_fixture_port "$aurohub_fixture_pid" "$port_file" "$log_file" "AuroHub fixture"
-  export AUROTRONE_AUROHUB_URL="http://127.0.0.1:$(cat "$port_file")"
+  export MAX_AUROHUB_URL="http://127.0.0.1:$(cat "$port_file")"
 }
 
 assert_prepublish_fixture_idle() {
-  [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ] || return 0
-  node "${AUROTRONE_UPGRADE_SURVIVOR_AUROHUB_FIXTURE_SERVER:-scripts/e2e/lib/aurohub-fixture-server.cjs}" \
-    assert-no-requests "$AUROTRONE_AUROHUB_URL"
+  [ -n "${MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ] || return 0
+  node "${MAX_UPGRADE_SURVIVOR_AUROHUB_FIXTURE_SERVER:-scripts/e2e/lib/aurohub-fixture-server.cjs}" \
+    assert-no-requests "$MAX_AUROHUB_URL"
 }
 
 prepublish_capability_consent_supported=""
@@ -773,7 +773,7 @@ assert_prepublish_plugin_install() {
     plugin_id="matrix"
   fi
   if [ -z "$prepublish_capability_consent_supported" ]; then
-    help="$(aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone plugins install --help)" || return "$?"
+    help="$(max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max plugins install --help)" || return "$?"
     consent="$(printf '%s' "$help" | node scripts/e2e/lib/package-compat.mjs fixture-consent)" || return "$?"
     prepublish_capability_consent_supported=0
     [ -z "$consent" ] || prepublish_capability_consent_supported=1
@@ -788,7 +788,7 @@ assert_prepublish_plugin_install() {
   fi
   local index
   for ((index = 0; index < ${#published_plugin_registry_args[@]}; index += 3)); do
-    if [ "${published_plugin_registry_args[index]}" = "@aurotrone/$plugin_id" ] &&
+    if [ "${published_plugin_registry_args[index]}" = "@max/$plugin_id" ] &&
       [ "${published_plugin_registry_args[index + 1]}" = "$expected_version" ]; then
       published_companion_tarball="${published_plugin_registry_args[index + 2]}"
     fi
@@ -796,7 +796,7 @@ assert_prepublish_plugin_install() {
 
 
   node scripts/e2e/lib/upgrade-survivor/assertions.mjs \
-    assert-npm-plugin-install "$plugin_id" "@aurotrone/$plugin_id" "$expected_version" \
+    assert-npm-plugin-install "$plugin_id" "@max/$plugin_id" "$expected_version" \
     "$prepublish_capability_consent_supported" "${pending_args[@]}" "$published_companion_tarball" \
     "$candidate_version" || return "$?"
   [ "$SCENARIO" = "legacy-operator-state" ] && return 0
@@ -807,9 +807,9 @@ configure_plugin_registry() {
   local stage="${1:-candidate}"
   local fixture_root="$ARTIFACT_ROOT/plugin-registry"
   local package_dir="$fixture_root/package"
-  local tarball="$fixture_root/aurotrone-brave-plugin-${candidate_version}.tgz"
+  local tarball="$fixture_root/max-brave-plugin-${candidate_version}.tgz"
   local registry_args=()
-  local registry_dist_tags="${AUROTRONE_NPM_REGISTRY_DIST_TAGS-}"
+  local registry_dist_tags="${MAX_NPM_REGISTRY_DIST_TAGS-}"
   local baseline_plugin="discord"
   if [ "$SCENARIO" = "legacy-operator-state" ]; then
     if [ "$stage" = "baseline" ]; then
@@ -825,7 +825,7 @@ process.stdout.write(release.correctionNumber === undefined ? release.version : 
 NODE
       )"
       local lookup_status=0
-      aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" npm view "@aurotrone/$baseline_plugin@$baseline_plugin_version" version \
+      max_e2e_maybe_timeout "$COMMAND_TIMEOUT" npm view "@max/$baseline_plugin@$baseline_plugin_version" version \
         --registry=https://registry.npmjs.org --json >"$fixture_root/baseline/availability.json" \
         2>"$fixture_root/baseline/availability.err" || lookup_status=$?
       baseline_companion_availability="$(node --input-type=module - \
@@ -836,11 +836,11 @@ const [file, status, plugin, version, scenario, receipt] = process.argv.slice(2)
 const result = JSON.parse(fs.readFileSync(file, "utf8"));
 const unavailable = status !== "0" && result?.error?.code === "E404" && scenario === "legacy-operator-state";
 if (!unavailable && (status !== "0" || result !== version)) {
-  throw new Error(`Could not verify published companion @aurotrone/${plugin}@${version} (npm exit ${status})`);
+  throw new Error(`Could not verify published companion @max/${plugin}@${version} (npm exit ${status})`);
 }
 const availability = unavailable ? "unavailable" : "available";
 fs.writeFileSync(receipt, `${JSON.stringify({
-  package: `@aurotrone/${plugin}`, version, availability,
+  package: `@max/${plugin}`, version, availability,
   reason: unavailable ? "Exact companion version is not published on npm (E404)." : null,
 }, null, 2)}\n`);
 process.stdout.write(availability);
@@ -848,14 +848,14 @@ NODE
       )" || return "$?"
       local baseline_tarball
       if [ "$baseline_companion_availability" = "available" ]; then
-        baseline_tarball="$(npm pack "@aurotrone/$baseline_plugin@$baseline_plugin_version" \
+        baseline_tarball="$(npm pack "@max/$baseline_plugin@$baseline_plugin_version" \
           --registry=https://registry.npmjs.org --pack-destination "$fixture_root/baseline" --silent)"
         baseline_plugin_tarball="$fixture_root/baseline/$baseline_tarball"
       fi
       if [ "$native_assignment_enabled" = "1" ]; then
 
 
-        native_assignment_tarball="$fixture_root/baseline/$(npm pack "@aurotrone/codex@$baseline_plugin_version" \
+        native_assignment_tarball="$fixture_root/baseline/$(npm pack "@max/codex@$baseline_plugin_version" \
           --registry=https://registry.npmjs.org --pack-destination "$fixture_root/baseline" --ignore-scripts --silent)"
       fi
       registry_dist_tags="latest=$baseline_plugin_version,beta=$baseline_plugin_version,alpha=$baseline_plugin_version"
@@ -864,19 +864,19 @@ NODE
     fi
 
     if [ -n "$baseline_plugin_tarball" ]; then
-      registry_args+=("@aurotrone/$baseline_plugin" "$baseline_plugin_version" "$baseline_plugin_tarball")
+      registry_args+=("@max/$baseline_plugin" "$baseline_plugin_version" "$baseline_plugin_tarball")
     fi
     if [ -n "$native_assignment_tarball" ]; then
-      registry_args+=("@aurotrone/codex" "$baseline_plugin_version" "$native_assignment_tarball")
+      registry_args+=("@max/codex" "$baseline_plugin_version" "$native_assignment_tarball")
     fi
-    registry_args+=("aurotrone" "$candidate_version" "$CANDIDATE_SPEC")
+    registry_args+=("max" "$candidate_version" "$CANDIDATE_SPEC")
   elif [ "$stage" = "candidate" ] && extended_stable_selector_update "$candidate_version"; then
     prepare_candidate_tarball || return "$?"
-    registry_args+=("aurotrone" "$candidate_version" "$candidate_tarball")
+    registry_args+=("max" "$candidate_version" "$candidate_tarball")
   fi
 
   if native_plugin_ui_upgrade_enabled; then
-    registry_args+=("aurotrone-survivor-native-ui" "1.0.0" "$ARTIFACT_ROOT/native-ui-fixture.tgz")
+    registry_args+=("max-survivor-native-ui" "1.0.0" "$ARTIFACT_ROOT/native-ui-fixture.tgz")
   fi
 
   if configured_plugin_installs_enabled; then
@@ -884,18 +884,18 @@ NODE
     FIXTURE_PACKAGE_DIR="$package_dir" FIXTURE_PACKAGE_VERSION="$candidate_version" \
       node scripts/e2e/lib/fixture.mjs brave-plugin
     tar -czf "$tarball" -C "$fixture_root" package
-    registry_args+=("@aurotrone/brave-plugin" "$candidate_version" "$tarball")
+    registry_args+=("@max/brave-plugin" "$candidate_version" "$tarball")
   fi
 
   if [ "${#registry_args[@]}" -eq 0 ]; then
-    [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ] || return 0
+    [ -n "${MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ] || return 0
   fi
 
-  if [ "$stage" = "candidate" ] && [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ]; then
+  if [ "$stage" = "candidate" ] && [ -n "${MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ]; then
     local published_rows package_name package_version package_tarball
-    published_rows="$(aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+    published_rows="$(max_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
       node scripts/e2e/lib/upgrade-survivor/published-plugin-registry.mjs \
-      "$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR" "$fixture_root/published")" || return "$?"
+      "$MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR" "$fixture_root/published")" || return "$?"
     published_plugin_registry_args=()
     if [ -n "$published_rows" ]; then
       while IFS=$'\t' read -r package_name package_version package_tarball; do
@@ -910,19 +910,19 @@ NODE
   if [ "$stage" = "candidate" ] && is_extended_stable_release_version "$candidate_version" &&
     { [ "$SCENARIO" = "legacy-operator-state" ] || extended_stable_selector_update "$candidate_version"; }; then
     selector_registry=1
-    if [ "$SCENARIO" != "legacy-operator-state" ] && [ -z "${AUROTRONE_NPM_REGISTRY_DIST_TAGS+x}" ]; then
+    if [ "$SCENARIO" != "legacy-operator-state" ] && [ -z "${MAX_NPM_REGISTRY_DIST_TAGS+x}" ]; then
       registry_dist_tags="beta=$candidate_version"
     fi
     registry_dist_tags+="${registry_dist_tags:+,}extended-stable=$candidate_version"
   fi
   if [ "$SCENARIO" = "legacy-operator-state" ] || [ "$selector_registry" = "1" ]; then
-    export AUROTRONE_NPM_REGISTRY_DIST_TAGS="$registry_dist_tags"
+    export MAX_NPM_REGISTRY_DIST_TAGS="$registry_dist_tags"
   fi
-  aurotrone_prepublish_plugin_registry_start \
-    "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" \
-    "${AUROTRONE_DOCKER_E2E_SELECTED_SHA:-}" \
+  max_prepublish_plugin_registry_start \
+    "${MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" \
+    "${MAX_DOCKER_E2E_SELECTED_SHA:-}" \
     "$candidate_version" \
-    "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256:-}" \
+    "${MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256:-}" \
     "$fixture_root" \
     plugin_registry_pid \
     ${registry_args[@]+"${registry_args[@]}"} || return "$?"
@@ -953,7 +953,7 @@ seed_legacy_runtime_deps_symlink() {
   target_dir="$(legacy_runtime_deps_symlink_target "$plugin")"
   mkdir -p "$source_dir"
   mkdir -p "$(dirname "$target_dir")"
-  printf '{"name":"aurotrone-upgrade-survivor-legacy-runtime-deps","version":"0.0.0"}\n' \
+  printf '{"name":"max-upgrade-survivor-legacy-runtime-deps","version":"0.0.0"}\n' \
     >"$source_dir/package.json"
   rm -rf "$target_dir"
   ln -s "$source_dir" "$target_dir"
@@ -989,12 +989,12 @@ assert_legacy_runtime_deps_symlink_repaired() {
 
 read_installed_version() {
   if [ "${resident_install:-0}" = 1 ]; then
-    node "$AUROTRONE_STATE_DIR/git-install/aurotrone/aurotrone.mjs" --version |
-      sed -nE 's/^Aurotrone ([^ ]+).*/\1/p'
+    node "$MAX_STATE_DIR/git-install/max/Max.mjs" --version |
+      sed -nE 's/^Max ([^ ]+).*/\1/p'
     return "$?"
   fi
   if [ "${1:-}" = "resident" ]; then
-    aurotrone --version | sed -nE 's/^Aurotrone ([^ ]+).*/\1/p'
+    max --version | sed -nE 's/^Max ([^ ]+).*/\1/p'
     return "$?"
   fi
   node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1] + "/package.json", "utf8")).version' "$(package_root)"
@@ -1015,9 +1015,9 @@ rm_rf_retry() {
 }
 
 reset_run_state() {
-  rm_rf_retry "$npm_config_prefix" "$TMPDIR" "$AUROTRONE_TEST_STATE_TMPDIR" "$STATE_HOME_ROOT" "$RUNTIME_ROOT/backup-rollback" "$RUNTIME_ROOT/webhooks-only-policy" "$RUNTIME_ROOT/native-ui-fixture" "$RUNTIME_ROOT/native-ui-opt-out"
+  rm_rf_retry "$npm_config_prefix" "$TMPDIR" "$MAX_TEST_STATE_TMPDIR" "$STATE_HOME_ROOT" "$RUNTIME_ROOT/backup-rollback" "$RUNTIME_ROOT/webhooks-only-policy" "$RUNTIME_ROOT/native-ui-fixture" "$RUNTIME_ROOT/native-ui-opt-out"
   rm -f "$SYSTEMCTL_SHIM_PID_FILE" "$SYSTEMCTL_SHIM_DAEMON_LOG"
-  mkdir -p "$npm_config_prefix" "$npm_config_cache" "$TMPDIR" "$AUROTRONE_TEST_STATE_TMPDIR"
+  mkdir -p "$npm_config_prefix" "$npm_config_cache" "$TMPDIR" "$MAX_TEST_STATE_TMPDIR"
 }
 
 install_baseline() {
@@ -1029,17 +1029,17 @@ install_baseline() {
     export PATH="$PNPM_HOME/bin:$PATH"
     install_args=(corepack pnpm add --global "$baseline_spec")
   fi
-  if ! aurotrone_prepublish_plugin_registry_run_published aurotrone_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" "${install_args[@]}" >"$BASELINE_INSTALL_LOG" 2>&1; then
+  if ! max_prepublish_plugin_registry_run_published max_e2e_maybe_timeout "${MAX_E2E_NPM_INSTALL_TIMEOUT:-600s}" "${install_args[@]}" >"$BASELINE_INSTALL_LOG" 2>&1; then
     echo "baseline ${BASELINE_MANAGER:-npm} install failed" >&2
-    aurotrone_e2e_print_log "$BASELINE_INSTALL_LOG" >&2
+    max_e2e_print_log "$BASELINE_INSTALL_LOG" >&2
     return 1
   fi
   if [ "${BASELINE_MANAGER:-npm}" = pnpm ]; then
-    aurotrone_prepublish_plugin_registry_run_published aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+    max_prepublish_plugin_registry_run_published max_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
       corepack pnpm approve-builds --global "$baseline_spec" >>"$BASELINE_INSTALL_LOG" 2>&1 || return "$?"
   fi
-  if ! command -v aurotrone >/dev/null; then
-    echo "baseline install did not expose aurotrone on PATH" >&2
+  if ! command -v max >/dev/null; then
+    echo "baseline install did not expose max on PATH" >&2
     echo "PATH=$PATH" >&2
     find "$npm_config_prefix" -maxdepth 3 -type f -o -type l >&2 || true
     return 1
@@ -1053,13 +1053,13 @@ install_baseline() {
   fi
   baseline_version="$installed_version"
   local version_output
-  if ! version_output="$(aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone --version 2>&1)"; then
-    echo "baseline aurotrone --version failed" >&2
+  if ! version_output="$(max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max --version 2>&1)"; then
+    echo "baseline max --version failed" >&2
     echo "$version_output" >&2
     return 1
   fi
   if [[ "$version_output" != *"$baseline_version"* ]]; then
-    echo "baseline aurotrone --version mismatch: expected output to include $baseline_version" >&2
+    echo "baseline max --version mismatch: expected output to include $baseline_version" >&2
     echo "$version_output" >&2
     return 1
   fi
@@ -1067,16 +1067,16 @@ install_baseline() {
 
 initialize_state() {
   local account_home=""
-  aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_FUNCTION_B64:?missing AUROTRONE_TEST_STATE_FUNCTION_B64}"
+  max_e2e_eval_test_state_from_b64 "${MAX_TEST_STATE_FUNCTION_B64:?missing MAX_TEST_STATE_FUNCTION_B64}"
   if [ "$ROOT_MANAGED_VPS" = "1" ]; then
     if [ "$(id -u)" -ne 0 ]; then
       echo "root-managed VPS survivor mode must run as uid 0" >&2
       return 1
     fi
-    rm -rf /root/.aurotrone /root/workspace
-    aurotrone_test_state_create /root minimal
+    rm -rf /root/.max /root/workspace
+    max_test_state_create /root minimal
   else
-    aurotrone_test_state_create "$STATE_HOME_ROOT" minimal
+    max_test_state_create "$STATE_HOME_ROOT" minimal
   fi
   if [ "$UPDATE_RESTART_MODE" = "auto-auth" ] || [ "$SCENARIO" = "git-release" ]; then
     account_home="$(getent passwd "$(id -u)" | cut -d: -f6)"
@@ -1086,11 +1086,11 @@ initialize_state() {
     fi
     export HOME="$account_home"
     export USERPROFILE="$account_home"
-    unset AUROTRONE_HOME
-    export AUROTRONE_STATE_DIR="$account_home/.aurotrone"
-    export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
+    unset MAX_HOME
+    export MAX_STATE_DIR="$account_home/.max"
+    export MAX_CONFIG_PATH="$MAX_STATE_DIR/max.json"
   fi
-  export AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION="$baseline_version"
+  export MAX_UPGRADE_SURVIVOR_BASELINE_VERSION="$baseline_version"
 }
 
 seed_state() {
@@ -1103,7 +1103,7 @@ apply_baseline_config_recipe() {
     return
   fi
 
-  aurotrone_e2e_run_script_entrypoint \
+  max_e2e_run_script_entrypoint \
     scripts/e2e/lib/upgrade-survivor/config-recipe apply \
     --summary "$CONFIG_COVERAGE_JSON" \
     --baseline-version "$baseline_version"
@@ -1112,23 +1112,23 @@ apply_baseline_config_recipe() {
 install_companion_plugins() {
   local plugin="${1:-discord}" tag="latest"
   if [ "$baseline_companion_availability" = "unavailable" ]; then
-    echo "Skipping baseline companion @aurotrone/$plugin@$baseline_plugin_version: exact version is not published on npm (E404); see baseline-companion.json."
+    echo "Skipping baseline companion @max/$plugin@$baseline_plugin_version: exact version is not published on npm (E404); see baseline-companion.json."
     return 0
   fi
   if [[ "$baseline_plugin_version" =~ -(alpha|beta)\.[1-9][0-9]*$ ]]; then
     tag="${BASH_REMATCH[1]}"
   fi
-  aurotrone_e2e_fixture_plugin_command aurotrone -- \
-    plugins install "@aurotrone/$plugin@$tag" --force
+  max_e2e_fixture_plugin_command max -- \
+    plugins install "@max/$plugin@$tag" --force
   node scripts/e2e/lib/upgrade-survivor/assertions.mjs assert-baseline-plugin "$baseline_plugin_version" "$plugin" "$tag"
 }
 
 start_legacy_operator_mock() {
   export MOCK_REQUEST_LOG="$ARTIFACT_ROOT/legacy-operator-requests.jsonl"
   local log="$ARTIFACT_ROOT/legacy-operator-mock.log"
-  mock_openai_pid="$(aurotrone_e2e_start_mock_openai 0 "$log")"
-  AUROTRONE_UPGRADE_SURVIVOR_MOCK_PORT="$(aurotrone_e2e_wait_mock_openai 0 80 400 "" "$mock_openai_pid" "$log")" || return "$?"
-  export AUROTRONE_UPGRADE_SURVIVOR_MOCK_PORT
+  mock_openai_pid="$(max_e2e_start_mock_openai 0 "$log")"
+  MAX_UPGRADE_SURVIVOR_MOCK_PORT="$(max_e2e_wait_mock_openai 0 80 400 "" "$mock_openai_pid" "$log")" || return "$?"
+  export MAX_UPGRADE_SURVIVOR_MOCK_PORT
 }
 
 prepare_native_assignment_proof() {
@@ -1136,7 +1136,7 @@ prepare_native_assignment_proof() {
 }
 
 start_native_assignment_fixture() {
-  aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install @aurotrone/codex@latest --force
+  max_e2e_fixture_plugin_command max -- plugins install @max/codex@latest --force
   node scripts/e2e/lib/upgrade-survivor/assertions.mjs assert-baseline-plugin "$baseline_version" codex latest
   rm -f "$ARTIFACT_ROOT/native-assignment-ready.json" "$ARTIFACT_ROOT/native-assignment-messages.jsonl"
   node scripts/e2e/lib/upgrade-survivor/native-assignment-app-server.mjs \
@@ -1169,8 +1169,8 @@ prepare_schema_expectation() {
     return 1
   fi
   node scripts/e2e/lib/upgrade-survivor/schema-expectation.mjs \
-    prepare "$baseline_version" "$CANDIDATE_SPEC" "$AUROTRONE_STATE_DIR" \
-    "$ARTIFACT_ROOT/schema-before.json" "$AUROTRONE_CONFIG_PATH"
+    prepare "$baseline_version" "$CANDIDATE_SPEC" "$MAX_STATE_DIR" \
+    "$ARTIFACT_ROOT/schema-before.json" "$MAX_CONFIG_PATH"
 }
 
 assert_schema_outcome() {
@@ -1186,7 +1186,7 @@ observe_deferred_schema_doctor() (
     "$ARTIFACT_ROOT/schema-before.json" "$ARTIFACT_ROOT/deferred-schema-private.json")" || return "$?"
   if [ "$observed" = "observed" ]; then
 
-    aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone doctor --lint \
+    max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max doctor --lint \
       --only core/doctor/database-engine --severity-min info --json \
       >"$ARTIFACT_ROOT/deferred-schema-doctor-private.json" \
       2>"$ARTIFACT_ROOT/deferred-schema-doctor-private.err" || doctor_status=$?
@@ -1222,17 +1222,17 @@ assert_legacy_operator_update_noop() {
   local update_env=(env)
   if is_extended_stable_release_version "$candidate_version"; then
 
-    update_env+=(AUROTRONE_UPDATE_PACKAGE_SPEC=aurotrone)
+    update_env+=(MAX_UPDATE_PACKAGE_SPEC=max)
   else
 
     update_env+=(
-      "AUROTRONE_UPGRADE_SURVIVOR_NPM_REGISTRY=${NPM_CONFIG_REGISTRY:?candidate registry required}"
-      AUROTRONE_UPGRADE_SURVIVOR_NPM_REGISTRY_CORE=1
+      "MAX_UPGRADE_SURVIVOR_NPM_REGISTRY=${NPM_CONFIG_REGISTRY:?candidate registry required}"
+      MAX_UPGRADE_SURVIVOR_NPM_REGISTRY_CORE=1
       "NODE_OPTIONS=${NODE_OPTIONS:+$NODE_OPTIONS }--import=$PWD/scripts/e2e/lib/upgrade-survivor/plugin-registry-redirect.mjs"
     )
     update_args+=(--tag "$candidate_version")
   fi
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${update_env[@]}" aurotrone "${update_args[@]}" \
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${update_env[@]}" max "${update_args[@]}" \
     >"$ARTIFACT_ROOT/update-noop.json" 2>"$ARTIFACT_ROOT/update-noop.err"
   node --input-type=module - "$ARTIFACT_ROOT/update-noop.json" <<'NODE'
 import assert from "node:assert/strict";
@@ -1261,7 +1261,7 @@ if (Object.hasOwn(result, "phase")) {
   for (const { durationMs, diagnostics, ...step } of cleanups) {
     assert(Number.isFinite(durationMs) && durationMs >= 0, "invalid recovery cleanup duration");
     assert.deepEqual(step, {
-      name: "recovery-artifact-cleanup", command: "aurotrone update cleanup", cwd: "", exitCode: 0,
+      name: "recovery-artifact-cleanup", command: "max update cleanup", cwd: "", exitCode: 0,
     }, "second update recovery cleanup did not finish cleanly");
     // The summary comes first; one line per removed or kept item may follow.
     // Earlier releases reported one fixed sentence.
@@ -1280,7 +1280,7 @@ if (Object.hasOwn(result, "phase")) {
   } : step);
   const expectedSteps = steps.length === 0 ? [] : [{
     name: "managed-service-reconciliation",
-    command: "aurotrone gateway install --force",
+    command: "max gateway install --force",
     cwd: result.root ?? "",
     durationMs: 0,
     exitCode: 0,
@@ -1297,7 +1297,7 @@ NODE
 
 assert_legacy_operator_doctor_clean() {
   local doctor_status=0
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone doctor --lint --json \
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max doctor --lint --json \
     >"$ARTIFACT_ROOT/doctor-lint.json" 2>"$ARTIFACT_ROOT/doctor-lint.err" || doctor_status=$?
   node --input-type=module - \
     "$ARTIFACT_ROOT/doctor-lint.json" "$STATUS_JSON" "$candidate_version" "$doctor_status" \
@@ -1342,7 +1342,7 @@ configure_watchos_tls_fixture() {
   mkdir -p "$WATCH_TLS_ROOT"
   chmod 700 "$WATCH_TLS_ROOT"
   openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 1 \
-    -subj "/CN=Aurotrone watchOS survivor CA" \
+    -subj "/CN=Max watchOS survivor CA" \
     -addext "basicConstraints=critical,CA:TRUE" \
     -addext "keyUsage=critical,keyCertSign,cRLSign" \
     -keyout "$WATCH_TLS_CA_KEY" \
@@ -1378,20 +1378,20 @@ configure_watchos_tls_fixture() {
       }));
     ' "$WATCH_TLS_SERVER_CERT" "$WATCH_TLS_SERVER_KEY"
   )"
-  aurotrone config set gateway.tls "$tls_config" --strict-json >/dev/null
+  max config set gateway.tls "$tls_config" --strict-json >/dev/null
   export NODE_EXTRA_CA_CERTS="$WATCH_TLS_CA_CERT"
 }
 
 validate_baseline_config() {
-  if ! aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone config validate >"$BASELINE_CONFIG_VALIDATE_LOG" 2>&1; then
+  if ! max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max config validate >"$BASELINE_CONFIG_VALIDATE_LOG" 2>&1; then
     echo "generated baseline config failed baseline validation" >&2
-    aurotrone_e2e_print_log "$BASELINE_CONFIG_VALIDATE_LOG" >&2
+    max_e2e_print_log "$BASELINE_CONFIG_VALIDATE_LOG" >&2
     return 1
   fi
 }
 
 run_mobile_pairing_client() {
-  aurotrone_e2e_run_script_entrypoint \
+  max_e2e_run_script_entrypoint \
     scripts/e2e/lib/upgrade-survivor/mobile-pairing-client \
     "$@"
 }
@@ -1406,8 +1406,8 @@ bootstrap_mobile_pairing() {
   : >"$MOBILE_PAIRING_QR_ERR"
   chmod 600 "$MOBILE_PAIRING_QR_JSON" "$MOBILE_PAIRING_QR_ERR"
   local qr_status=0
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
-    aurotrone qr --json --url ws://127.0.0.1:18789 \
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+    max qr --json --url ws://127.0.0.1:18789 \
     >"$MOBILE_PAIRING_QR_JSON" 2>"$MOBILE_PAIRING_QR_ERR" || qr_status=$?
   if [ "$qr_status" -ne 0 ]; then
     rm -f "$MOBILE_PAIRING_QR_JSON" "$MOBILE_PAIRING_QR_ERR"
@@ -1474,28 +1474,28 @@ verify_mobile_pairing_once() {
 }
 
 source scripts/e2e/lib/upgrade-survivor/update-restart-auth.sh
-export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG="$SYSTEMCTL_SHIM_LOG"
-export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE="$SYSTEMCTL_SHIM_PID_FILE"
-export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG="$SYSTEMCTL_SHIM_DAEMON_LOG"
-export AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SERVICE_INSTALL_JSON="$BASELINE_SERVICE_INSTALL_JSON"
-export AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SERVICE_INSTALL_ERR="$BASELINE_SERVICE_INSTALL_ERR"
+export MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG="$SYSTEMCTL_SHIM_LOG"
+export MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE="$SYSTEMCTL_SHIM_PID_FILE"
+export MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG="$SYSTEMCTL_SHIM_DAEMON_LOG"
+export MAX_UPGRADE_SURVIVOR_BASELINE_SERVICE_INSTALL_JSON="$BASELINE_SERVICE_INSTALL_JSON"
+export MAX_UPGRADE_SURVIVOR_BASELINE_SERVICE_INSTALL_ERR="$BASELINE_SERVICE_INSTALL_ERR"
 
 write_update_restart_service_env() {
-  mkdir -p "$AUROTRONE_STATE_DIR"
-  local dotenv_path="$AUROTRONE_STATE_DIR/.env"
+  mkdir -p "$MAX_STATE_DIR"
+  local dotenv_path="$MAX_STATE_DIR/.env"
   local tmp_path="$dotenv_path.tmp.$$"
   if [ -f "$dotenv_path" ]; then
-    grep -Ev '^(GATEWAY_AUTH_TOKEN_REF|AUROTRONE_AUROHUB_URL|AUROTRONE_UPGRADE_SURVIVOR_API_KEY)=' "$dotenv_path" >"$tmp_path" || true
+    grep -Ev '^(GATEWAY_AUTH_TOKEN_REF|MAX_AUROHUB_URL|MAX_UPGRADE_SURVIVOR_API_KEY)=' "$dotenv_path" >"$tmp_path" || true
   else
     : >"$tmp_path"
   fi
 
   printf 'GATEWAY_AUTH_TOKEN_REF=%s\n' "$GATEWAY_AUTH_TOKEN_REF" >>"$tmp_path"
   if [ "$SCENARIO" = "legacy-operator-state" ]; then
-    printf 'AUROTRONE_UPGRADE_SURVIVOR_API_KEY=%s\n' "$AUROTRONE_UPGRADE_SURVIVOR_API_KEY" >>"$tmp_path"
+    printf 'MAX_UPGRADE_SURVIVOR_API_KEY=%s\n' "$MAX_UPGRADE_SURVIVOR_API_KEY" >>"$tmp_path"
   fi
-  if [ -n "${AUROTRONE_AUROHUB_URL:-}" ]; then
-    printf 'AUROTRONE_AUROHUB_URL=%s\n' "$AUROTRONE_AUROHUB_URL" >>"$tmp_path"
+  if [ -n "${MAX_AUROHUB_URL:-}" ]; then
+    printf 'MAX_AUROHUB_URL=%s\n' "$MAX_AUROHUB_URL" >>"$tmp_path"
   fi
   chmod 600 "$tmp_path"
   mv "$tmp_path" "$dotenv_path"
@@ -1508,12 +1508,12 @@ prepare_update_restart_probe() {
   echo "Preparing configured-auth gateway for automatic update restart."
   install_update_restart_systemctl_shim
   local probe_status=0 restore_status=0
-  local authored_config="$RUNTIME_ROOT/baseline-authored-aurotrone.json"
-  local parking_helper="${AUROTRONE_UPGRADE_SURVIVOR_CONFIG_PARKING_HELPER:-scripts/e2e/lib/upgrade-survivor/config-parking.mjs}"
+  local authored_config="$RUNTIME_ROOT/baseline-authored-max.json"
+  local parking_helper="${MAX_UPGRADE_SURVIVOR_CONFIG_PARKING_HELPER:-scripts/e2e/lib/upgrade-survivor/config-parking.mjs}"
 
 
   node "$parking_helper" \
-    park-restart-probe "$AUROTRONE_CONFIG_PATH" "$authored_config" 18789 || probe_status=$?
+    park-restart-probe "$MAX_CONFIG_PATH" "$authored_config" 18789 || probe_status=$?
   if [ "$probe_status" -eq 0 ]; then
     write_update_restart_service_env || probe_status=$?
   fi
@@ -1525,14 +1525,14 @@ prepare_update_restart_probe() {
     check_gateway_status || probe_status=$?
   fi
   if [ "$probe_status" -eq 0 ]; then
-    if [ -n "${AUROTRONE_AUROHUB_URL:-}" ]; then
+    if [ -n "${MAX_AUROHUB_URL:-}" ]; then
       assert_prepublish_fixture_idle || probe_status=$?
     fi
   fi
 
   stop_update_restart_probe_gateway "$COMMAND_TIMEOUT" || return "$?"
   if [ -e "$authored_config" ]; then
-    node "$parking_helper" restore "$AUROTRONE_CONFIG_PATH" "$authored_config" || restore_status=$?
+    node "$parking_helper" restore "$MAX_CONFIG_PATH" "$authored_config" || restore_status=$?
   fi
   if [ "$restore_status" -ne 0 ]; then
     return "$restore_status"
@@ -1545,14 +1545,14 @@ prepare_update_restart_probe() {
 assert_baseline_state() {
   local assertion
   for assertion in assert-exec-approvals assert-config assert-state; do
-    AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE=baseline \
+    MAX_UPGRADE_SURVIVOR_ASSERT_STAGE=baseline \
       node scripts/e2e/lib/upgrade-survivor/assertions.mjs "$assertion" || return "$?"
   done
 }
 
 resolve_candidate_version() {
   if [ -z "$CANDIDATE_SPEC" ]; then
-    echo "missing AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_SPEC" >&2
+    echo "missing MAX_UPGRADE_SURVIVOR_CANDIDATE_SPEC" >&2
     return 1
   fi
   candidate_contract=""
@@ -1569,7 +1569,7 @@ resolve_candidate_version() {
           assert(typeof manifest.version === "string" && manifest.version.length > 0, "candidate package version is missing");
           const contract = { version: manifest.version };
           if (process.argv[2] === "2026.9.2" && manifest.version === "2026.9.3") {
-            const stateVersion = manifest.aurotrone?.schemaVersions?.state;
+            const stateVersion = manifest.max?.schemaVersions?.state;
             assert(Number.isSafeInteger(stateVersion) && stateVersion >= 0, "invalid candidate state schema version");
             contract.stateSchemaVersion = stateVersion;
           }
@@ -1597,7 +1597,7 @@ resolve_candidate_install_mode() {
   if [ "$SCENARIO" = "mobile-pairing-reconnect" ] &&
     [ "$baseline_version" = "2026.7.1" ] &&
     [ "$candidate_version" = "2026.8.1" ] &&
-    [ "${AUROTRONE_DOCKER_E2E_SELECTED_SHA:-}" = "$HISTORICAL_MOBILE_PAIRING_CANDIDATE_SHA" ]; then
+    [ "${MAX_DOCKER_E2E_SELECTED_SHA:-}" = "$HISTORICAL_MOBILE_PAIRING_CANDIDATE_SHA" ]; then
     candidate_install_mode="historical-package-replacement"
   fi
 }
@@ -1610,14 +1610,14 @@ prepare_candidate_tarball() {
   fi
   local package_dir
   package_dir="$(mktemp -d "$RUNTIME_ROOT/candidate-package.XXXXXX")" || return "$?"
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" npm pack "$CANDIDATE_SPEC" \
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" npm pack "$CANDIDATE_SPEC" \
     --ignore-scripts --json --pack-destination "$package_dir" >"$package_dir/pack.json" || return "$?"
   candidate_tarball="$(node - "$package_dir" "$candidate_version" <<'NODE'
 const fs = require("node:fs");
 const path = require("node:path");
 const [dir, expected] = process.argv.slice(2);
 const result = JSON.parse(fs.readFileSync(path.join(dir, "pack.json"), "utf8"));
-if (!Array.isArray(result) || result.length !== 1 || result[0].name !== "aurotrone" || result[0].version !== expected || typeof result[0].filename !== "string" || !result[0].filename.endsWith(".tgz") || path.basename(result[0].filename) !== result[0].filename) {
+if (!Array.isArray(result) || result.length !== 1 || result[0].name !== "max" || result[0].version !== expected || typeof result[0].filename !== "string" || !result[0].filename.endsWith(".tgz") || path.basename(result[0].filename) !== result[0].filename) {
   throw new Error("Packed candidate identity differs from the selected release");
 }
 process.stdout.write(path.join(dir, result[0].filename));
@@ -1657,10 +1657,10 @@ ensure_candidate_selector_registry() {
     return 1
   fi
   prepare_candidate_tarball || return "$?"
-  AUROTRONE_NPM_REGISTRY_DIST_TAGS="extended-stable=$candidate_version" \
-    aurotrone_prepublish_plugin_registry_start "" "" "$candidate_version" "" \
+  MAX_NPM_REGISTRY_DIST_TAGS="extended-stable=$candidate_version" \
+    max_prepublish_plugin_registry_start "" "" "$candidate_version" "" \
     "$ARTIFACT_ROOT/candidate-selector-registry" plugin_registry_pid \
-    aurotrone "$candidate_version" "$candidate_tarball" || return "$?"
+    max "$candidate_version" "$candidate_tarball" || return "$?"
   candidate_selector_registry=1
 }
 
@@ -1678,32 +1678,32 @@ activate_pending_update() {
   local GATEWAY_LOG="$ARTIFACT_ROOT/pending-activation-launcher.log" serving_candidate_identity=""
   local fixture=scripts/e2e/lib/upgrade-survivor/first-hop-activation.mjs
   if [ -n "$before" ]; then
-    node "$fixture" prepared "$before" "$receipt" "$expected_version" "$AUROTRONE_STATE_DIR" "${receipt}.trial" || return "$?"
+    node "$fixture" prepared "$before" "$receipt" "$expected_version" "$MAX_STATE_DIR" "${receipt}.trial" || return "$?"
   fi
   resident_install=1
   start_gateway || return "$?"
-  node "$fixture" wait "$receipt" "$AUROTRONE_STATE_DIR" || return "$?"
-  local cli=(node "$AUROTRONE_STATE_DIR/git-install/aurotrone/aurotrone.mjs")
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${cli[@]}" update status --json \
+  node "$fixture" wait "$receipt" "$MAX_STATE_DIR" || return "$?"
+  local cli=(node "$MAX_STATE_DIR/git-install/max/Max.mjs")
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${cli[@]}" update status --json \
     >"$status_json" || return "$?"
   if [ "$SCENARIO" = "cron-requester-admission" ]; then
-    aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" node \
+    max_e2e_maybe_timeout "$COMMAND_TIMEOUT" node \
       scripts/e2e/lib/upgrade-survivor/cron-requester-admission.mjs probe \
-      "$AUROTRONE_STATE_DIR/git-install/aurotrone" \
+      "$MAX_STATE_DIR/git-install/max" \
       >"$probe_json" 2>"${probe_json}.err" || return "$?"
   else
-    aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${cli[@]}" gateway probe \
+    max_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${cli[@]}" gateway probe \
       --url ws://127.0.0.1:18789 --token "$GATEWAY_AUTH_TOKEN_REF" --json \
       >"$probe_json" 2>"${probe_json}.err" || return "$?"
   fi
-  cp "$AUROTRONE_STATE_DIR/git-install/releases/.trial" "${receipt}.trial.after" || return "$?"
+  cp "$MAX_STATE_DIR/git-install/releases/.trial" "${receipt}.trial.after" || return "$?"
   node "$fixture" activated "$receipt" "$status_json" "$probe_json" "$candidate_identity" \
     "${receipt}.trial.after" "$ARTIFACT_ROOT/pending-activation.json" "$settled_json" || return "$?"
   last_update_restart_route=resident
 
 
 
-  if [ -n "${AUROTRONE_AUROHUB_URL:-}" ]; then
+  if [ -n "${MAX_AUROHUB_URL:-}" ]; then
     local maintenance_status=0
     await_resident_plugin_maintenance first-hop "$receipt" "${cli[@]}" || maintenance_status=$?
     [ "$SCENARIO" != base ] || [ "$maintenance_status" -eq 0 ] || return "$maintenance_status"
@@ -1771,18 +1771,18 @@ update_candidate() {
   fi
   local update_env=(
     env
-    -u AUROTRONE_GATEWAY_TOKEN
-    -u AUROTRONE_GATEWAY_PASSWORD
-    -u AUROTRONE_ALLOW_ROOT
+    -u MAX_GATEWAY_TOKEN
+    -u MAX_GATEWAY_PASSWORD
+    -u MAX_ALLOW_ROOT
   )
   if [ "$selector_update" = "1" ]; then
     ensure_candidate_selector_registry || return "$?"
 
 
     update_args=(update --yes --json)
-    update_env+=(AUROTRONE_UPDATE_PACKAGE_SPEC=aurotrone)
+    update_env+=(MAX_UPDATE_PACKAGE_SPEC=max)
   elif [[ "$update_spec" == file:* ]]; then
-    update_env+=("AUROTRONE_UPDATE_PACKAGE_SPEC=$update_spec")
+    update_env+=("MAX_UPDATE_PACKAGE_SPEC=$update_spec")
   fi
 
 
@@ -1792,10 +1792,10 @@ update_candidate() {
     update_start="$(node -e "process.stdout.write(String(Date.now()))")"
   fi
   if [ "$ROOT_MANAGED_VPS" != "1" ]; then
-    update_env+=(AUROTRONE_ALLOW_ROOT=1)
+    update_env+=(MAX_ALLOW_ROOT=1)
   fi
   local update_node_options="${NODE_OPTIONS:+$NODE_OPTIONS }--import=$PWD/scripts/e2e/lib/upgrade-survivor/diagnostics.mjs"
-  if [ -n "${AUROTRONE_UPGRADE_SURVIVOR_NPM_REGISTRY:-}" ]; then
+  if [ -n "${MAX_UPGRADE_SURVIVOR_NPM_REGISTRY:-}" ]; then
     update_node_options+=" --import=$PWD/scripts/e2e/lib/upgrade-survivor/plugin-registry-redirect.mjs"
   fi
   if [ "$SCENARIO" = "legacy-operator-state" ]; then
@@ -1806,30 +1806,30 @@ update_candidate() {
   fi
   if [ "$SCENARIO" = "workshop-doctor-recovery" ]; then
     update_node_options+=" --import=$PWD/scripts/e2e/lib/upgrade-survivor/workshop-doctor-recovery.mjs"
-    update_env+=("AUROTRONE_UPGRADE_SURVIVOR_WORKSHOP_STATE_DIR=$AUROTRONE_STATE_DIR")
-    update_env+=("AUROTRONE_UPGRADE_SURVIVOR_WORKSHOP_LEGACY_FIXTURE=$ARTIFACT_ROOT/workshop-legacy-seeded.json")
+    update_env+=("MAX_UPGRADE_SURVIVOR_WORKSHOP_STATE_DIR=$MAX_STATE_DIR")
+    update_env+=("MAX_UPGRADE_SURVIVOR_WORKSHOP_LEGACY_FIXTURE=$ARTIFACT_ROOT/workshop-legacy-seeded.json")
   fi
   if [ "$SCENARIO" = "cron-owner-doctor" ]; then
     update_node_options+=" --import=$PWD/scripts/e2e/lib/upgrade-survivor/cron-owner-doctor.mjs"
-    update_env+=("AUROTRONE_UPGRADE_SURVIVOR_CRON_OWNER_FIXTURE=$ARTIFACT_ROOT/cron-owner-fixture.json")
+    update_env+=("MAX_UPGRADE_SURVIVOR_CRON_OWNER_FIXTURE=$ARTIFACT_ROOT/cron-owner-fixture.json")
   fi
   if [ "$SCENARIO" = "legacy-operator-state" ] && [ "$UPDATE_RESTART_MODE" = "manual" ] &&
     { [ "${baseline_version:-}" = "2026.9.3" ] || [ "${baseline_version:-}" = "2026.9.4" ]; }; then
     update_node_options+=" --import=$PWD/scripts/e2e/lib/upgrade-survivor/legacy-operator-cron-history.mjs"
-    update_env+=("AUROTRONE_UPGRADE_SURVIVOR_CRON_HISTORY_FIXTURE=$ARTIFACT_ROOT/legacy-operator-cron-history.json")
+    update_env+=("MAX_UPGRADE_SURVIVOR_CRON_HISTORY_FIXTURE=$ARTIFACT_ROOT/legacy-operator-cron-history.json")
   fi
   update_env+=(
-    "AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT=$observation_root"
+    "MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT=$observation_root"
     "NODE_OPTIONS=$update_node_options"
   )
   local serving_before=""
-  if [ "${AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE:-0}" = 1 ] &&
+  if [ "${MAX_UPGRADE_SURVIVOR_PUBLISHED_BASELINE:-0}" = 1 ] &&
     [ "${SCENARIO:-}" = base ] && [ "$UPDATE_RESTART_MODE" = manual ]; then
     local serving_root
     serving_root="$(realpath "$(package_root)")" || return "$?"
     serving_before="${update_json}.serving-before"
     node scripts/e2e/lib/upgrade-survivor/first-hop-activation.mjs snapshot \
-      "$serving_root" "$AUROTRONE_STATE_DIR" "$serving_before" || return "$?"
+      "$serving_root" "$MAX_STATE_DIR" "$serving_before" || return "$?"
   fi
   local update_status=0
   local update_phase="${CURRENT_PHASE:-}"
@@ -1842,16 +1842,16 @@ update_candidate() {
   echo "==> upgrade-survivor:package-update-command launch attempted"
   if [ "$SCENARIO" = "recovery-cleanup" ]; then
 
-    aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" node scripts/e2e/lib/plugin-lifecycle-matrix/measure.mjs \
+    max_e2e_maybe_timeout "$COMMAND_TIMEOUT" node scripts/e2e/lib/plugin-lifecycle-matrix/measure.mjs \
       "$ARTIFACT_ROOT/recovery-resources.tsv" update -- bash -c \
       'out="$1"; err="$2"; shift 2; exec "$@" >"$out" 2>"$err"' recovery-update \
-      "$update_json" "$update_err" "${update_env[@]}" aurotrone "${update_args[@]}" \
+      "$update_json" "$update_err" "${update_env[@]}" max "${update_args[@]}" \
       >"$ARTIFACT_ROOT/recovery-update-metrics.log" 2>&1 || update_status=$?
   elif [ "$SCENARIO" = "legacy-operator-state" ] && [ "$after_repair" != "1" ]; then
-    aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" node scripts/e2e/lib/upgrade-survivor/update-timeout-diagnostics.mjs \
-      -- "${update_env[@]}" aurotrone "${update_args[@]}" >"$update_json" 2>"$update_err" || update_status=$?
+    max_e2e_maybe_timeout "$COMMAND_TIMEOUT" node scripts/e2e/lib/upgrade-survivor/update-timeout-diagnostics.mjs \
+      -- "${update_env[@]}" max "${update_args[@]}" >"$update_json" 2>"$update_err" || update_status=$?
   else
-    aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${update_env[@]}" aurotrone "${update_args[@]}" >"$update_json" 2>"$update_err" || update_status=$?
+    max_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${update_env[@]}" max "${update_args[@]}" >"$update_json" 2>"$update_err" || update_status=$?
   fi
 
 
@@ -1878,14 +1878,14 @@ update_candidate() {
     assert-successful-update-json "$update_json" "$expected_version" "$observation_root" "$verify_restart")"; then
     update_outcome="success"
   else
-    echo "aurotrone update failed before the recoverable post-core boundary" >&2
+    echo "max update failed before the recoverable post-core boundary" >&2
     local validate_status=0
-    aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone config validate --json >"$POST_UPDATE_VALIDATE_JSON" 2>"$POST_UPDATE_VALIDATE_ERR" || validate_status=$?
+    max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max config validate --json >"$POST_UPDATE_VALIDATE_JSON" 2>"$POST_UPDATE_VALIDATE_ERR" || validate_status=$?
     echo "post-update config validation probe status=$validate_status" >&2
-    aurotrone_e2e_print_log "$POST_UPDATE_VALIDATE_ERR" >&2 || true
-    aurotrone_e2e_print_log "$POST_UPDATE_VALIDATE_JSON" >&2 || true
-    aurotrone_e2e_print_log "$update_err" >&2 || true
-    aurotrone_e2e_print_log "$update_json" >&2 || true
+    max_e2e_print_log "$POST_UPDATE_VALIDATE_ERR" >&2 || true
+    max_e2e_print_log "$POST_UPDATE_VALIDATE_JSON" >&2 || true
+    max_e2e_print_log "$update_err" >&2 || true
+    max_e2e_print_log "$update_json" >&2 || true
     [ "$update_status" -ne 0 ] || update_status=1
     return "$update_status"
   fi
@@ -1899,7 +1899,7 @@ update_candidate() {
     if [ "$restart_route" = "resident" ]; then
 
 
-      systemctl --user is-active --quiet aurotrone-gateway.service || return 1
+      systemctl --user is-active --quiet max-gateway.service || return 1
       resident_install=1
       installed_version="$(read_installed_version)" || return "$?"
     else
@@ -1927,7 +1927,7 @@ update_candidate() {
     check_gateway_status "$observation_root/serving-status" || return "$?"
   fi
   if [ "$switch_to_stable" = "1" ]; then
-    node --input-type=module - "$AUROTRONE_CONFIG_PATH" <<'NODE' || return "$?"
+    node --input-type=module - "$MAX_CONFIG_PATH" <<'NODE' || return "$?"
 import assert from "node:assert/strict";
 import fs from "node:fs";
 const config = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
@@ -1964,12 +1964,12 @@ run_workshop_doctor() {
   local stage="$1" log="$2"
   workshop_doctor_observation_root="$(mktemp -d "$ARTIFACT_ROOT/workshop-$stage-doctor.XXXXXX")"
   local doctor_node_options="${NODE_OPTIONS:+$NODE_OPTIONS }--import=$PWD/scripts/e2e/lib/upgrade-survivor/diagnostics.mjs --import=$PWD/scripts/e2e/lib/upgrade-survivor/workshop-doctor-recovery.mjs"
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" env -u AUROTRONE_UPDATE_IN_PROGRESS \
-    "AUROTRONE_UPGRADE_SURVIVOR_WORKSHOP_STATE_DIR=$AUROTRONE_STATE_DIR" \
-    "AUROTRONE_UPGRADE_SURVIVOR_WORKSHOP_LEGACY_FIXTURE=$ARTIFACT_ROOT/workshop-legacy-seeded.json" \
-    "AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT=$workshop_doctor_observation_root" \
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" env -u MAX_UPDATE_IN_PROGRESS \
+    "MAX_UPGRADE_SURVIVOR_WORKSHOP_STATE_DIR=$MAX_STATE_DIR" \
+    "MAX_UPGRADE_SURVIVOR_WORKSHOP_LEGACY_FIXTURE=$ARTIFACT_ROOT/workshop-legacy-seeded.json" \
+    "MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT=$workshop_doctor_observation_root" \
     "NODE_OPTIONS=$doctor_node_options" \
-    aurotrone doctor --fix --non-interactive >"$log" 2>&1
+    max doctor --fix --non-interactive >"$log" 2>&1
 }
 
 replace_historical_mobile_pairing_candidate() {
@@ -1981,17 +1981,17 @@ replace_historical_mobile_pairing_candidate() {
   npm_prefix="$(dirname "$(dirname "$(dirname "$live_package")")")"
   local install_status=0
 
-  if [ "$live_package" != "$npm_prefix/lib/node_modules/aurotrone" ]; then
+  if [ "$live_package" != "$npm_prefix/lib/node_modules/max" ]; then
     echo "historical package replacement could not derive the npm prefix" >&2
     return 1
   fi
   echo "Replacing baseline $baseline_spec with candidate $CANDIDATE_KIND:$update_spec through npm without updater or Doctor"
-  aurotrone_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" \
+  max_e2e_maybe_timeout "${MAX_E2E_NPM_INSTALL_TIMEOUT:-600s}" \
     npm install -g --prefix "$npm_prefix" "$update_spec" --no-fund --no-audit \
     >"$UPDATE_ERR" 2>&1 || install_status=$?
   if [ "$install_status" -ne 0 ]; then
     echo "historical mobile pairing package replacement failed" >&2
-    aurotrone_e2e_print_log "$UPDATE_ERR" >&2
+    max_e2e_print_log "$UPDATE_ERR" >&2
     return "$install_status"
   fi
 
@@ -2032,7 +2032,7 @@ update_candidate_for_install_mode() {
 }
 
 assert_historical_package_replacement_prestart() {
-  CONFIG_PATH="$AUROTRONE_CONFIG_PATH" \
+  CONFIG_PATH="$MAX_CONFIG_PATH" \
     UPDATE_PATH="$UPDATE_JSON" \
     EVIDENCE_PATH="$HISTORICAL_PACKAGE_REPLACEMENT_EVIDENCE" \
     BASELINE_VERSION="$baseline_version" \
@@ -2070,7 +2070,7 @@ NODE
 }
 
 assert_historical_package_replacement_startup_repair() {
-  CONFIG_PATH="$AUROTRONE_CONFIG_PATH" \
+  CONFIG_PATH="$MAX_CONFIG_PATH" \
     EVIDENCE_PATH="$HISTORICAL_PACKAGE_REPLACEMENT_EVIDENCE" \
     node <<'NODE'
 const fs = require("node:fs");
@@ -2095,18 +2095,18 @@ assert_root_managed_vps_cli_usable() {
   fi
   local root_cli_env=(
     env
-    -u AUROTRONE_GATEWAY_TOKEN
-    -u AUROTRONE_GATEWAY_PASSWORD
-    -u AUROTRONE_ALLOW_ROOT
+    -u MAX_GATEWAY_TOKEN
+    -u MAX_GATEWAY_PASSWORD
+    -u MAX_ALLOW_ROOT
   )
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${root_cli_env[@]}" aurotrone config file >"$ARTIFACT_ROOT/root-vps-config-file.out" 2>"$ARTIFACT_ROOT/root-vps-config-file.err"
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${root_cli_env[@]}" aurotrone plugins >"$ARTIFACT_ROOT/root-vps-plugins.out" 2>"$ARTIFACT_ROOT/root-vps-plugins.err"
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${root_cli_env[@]}" max config file >"$ARTIFACT_ROOT/root-vps-config-file.out" 2>"$ARTIFACT_ROOT/root-vps-config-file.err"
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${root_cli_env[@]}" max plugins >"$ARTIFACT_ROOT/root-vps-plugins.out" 2>"$ARTIFACT_ROOT/root-vps-plugins.err"
 }
 
 run_doctor() {
-  if ! aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone doctor --fix --non-interactive >"$DOCTOR_LOG" 2>&1; then
-    echo "aurotrone doctor failed" >&2
-    aurotrone_e2e_print_log "$DOCTOR_LOG" >&2
+  if ! max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max doctor --fix --non-interactive >"$DOCTOR_LOG" 2>&1; then
+    echo "max doctor failed" >&2
+    max_e2e_print_log "$DOCTOR_LOG" >&2
     return 1
   fi
 }
@@ -2118,13 +2118,13 @@ prepare_restart_inference() {
     return 0
   fi
   restart_mock_pid="$(MOCK_REQUEST_LOG="$ARTIFACT_ROOT/restart-model-requests.jsonl" \
-    aurotrone_e2e_start_mock_openai 44213 "$ARTIFACT_ROOT/restart-model.log")" || return "$?"
-  aurotrone_e2e_wait_mock_openai 44213 || return "$?"
+    max_e2e_start_mock_openai 44213 "$ARTIFACT_ROOT/restart-model.log")" || return "$?"
+  max_e2e_wait_mock_openai 44213 || return "$?"
   node scripts/e2e/lib/release-scenarios/assertions.mjs configure-mock-openai 44213 || return "$?"
   if [ "$SCENARIO" = "base" ] && [ "$LIVE_ENABLED" = "0" ]; then
 
 
-    aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone config set \
+    max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max config set \
       plugins.entries.anthropic.enabled false --strict-json || return "$?"
   fi
   restart_inference="mock-openai"
@@ -2132,8 +2132,8 @@ prepare_restart_inference() {
 
 prepare_restart_plugin_release_selectors() {
   local selector="latest" package_rows package_name
-  [ "$AUROTRONE_UPGRADE_SURVIVOR_UPDATE_CHANNEL" != "beta" ] || selector="beta"
-  package_rows="$(node --input-type=module - "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:?managed restart requires the candidate plugin registry}" "$candidate_version" <<'NODE'
+  [ "$MAX_UPGRADE_SURVIVOR_UPDATE_CHANNEL" != "beta" ] || selector="beta"
+  package_rows="$(node --input-type=module - "${MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR:?managed restart requires the candidate plugin registry}" "$candidate_version" <<'NODE'
 import fs from "node:fs";
 import path from "node:path";
 import { readPluginInstallRecords } from "./scripts/e2e/lib/plugin-index-sqlite.mjs";
@@ -2158,7 +2158,7 @@ NODE
 
 
 
-    aurotrone_e2e_fixture_plugin_command aurotrone -- \
+    max_e2e_fixture_plugin_command max -- \
       plugins update "$package_name@$selector" || return "$?"
   done <<<"$package_rows"
 }
@@ -2169,7 +2169,7 @@ prepare_restart_fixture() {
   local registry_args=()
   fixture_dir="$(mktemp -d "$RUNTIME_ROOT/restart-fixture.XXXXXX")" || return "$?"
   fixture_package="$fixture_dir/future.tgz"
-  phase prepare-restart-package aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+  phase prepare-restart-package max_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
     node scripts/e2e/lib/update-first-hop-package-fixtures.mjs future-tarball \
     "$candidate_tarball" "$fixture_package" >"$fixture_dir/receipt.json" || return "$?"
   restart_fixture_version="$(node -p 'require(process.argv[1]).targetVersion' "$fixture_dir/receipt.json")" || return "$?"
@@ -2177,7 +2177,7 @@ prepare_restart_fixture() {
 
   mv "$fixture_dir/receipt.json" "$ARTIFACT_ROOT/restart-fixture.json" || return "$?"
   restart_fixture_package="$fixture_package"
-  plugin_rows="$(node --input-type=module - "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:?managed restart requires the candidate plugin registry}" "$candidate_version" <<'NODE'
+  plugin_rows="$(node --input-type=module - "${MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR:?managed restart requires the candidate plugin registry}" "$candidate_version" <<'NODE'
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -2187,9 +2187,9 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, "prepublish-plugin-r
 const names = new Set(Object.values(readPluginInstallRecords())
   .filter((record) => record.source === "npm")
   .map((record) => record.resolvedName));
-names.add("@aurotrone/codex");
-const entries = manifest.packages.filter((item) => names.has(item.name) && item.name.startsWith("@aurotrone/") && item.version === version);
-if (!entries.some((entry) => entry.name === "@aurotrone/codex")) {
+names.add("@max/codex");
+const entries = manifest.packages.filter((item) => names.has(item.name) && item.name.startsWith("@max/") && item.version === version);
+if (!entries.some((entry) => entry.name === "@max/codex")) {
   throw new Error("Sealed candidate registry is missing its matching Codex runtime");
 }
 for (const entry of entries) {
@@ -2202,10 +2202,10 @@ for (const entry of entries) {
 NODE
   )" || return "$?"
   while IFS=$'\t' read -r package_name plugin_source; do
-    plugin_id="${package_name#@aurotrone/}"
+    plugin_id="${package_name#@max/}"
     plugin_phase="prepare-restart-plugin-$plugin_id"
     [ "$plugin_id" != codex ] || plugin_phase=prepare-restart-runtime
-    phase "$plugin_phase" aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+    phase "$plugin_phase" max_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
       node scripts/e2e/lib/update-first-hop-package-fixtures.mjs future-plugin-tarball \
       "$plugin_source" "$fixture_dir/$plugin_id.tgz" >"$ARTIFACT_ROOT/restart-$plugin_id-fixture.json" || return "$?"
     registry_args+=("$package_name" "$restart_fixture_version" "$fixture_dir/$plugin_id.tgz")
@@ -2216,24 +2216,24 @@ NODE
   done <<<"$plugin_rows"
 
 
-  AUROTRONE_NPM_REGISTRY_UPSTREAM="$NPM_CONFIG_REGISTRY" \
-    AUROTRONE_NPM_REGISTRY_DIST_TAGS="beta=$restart_fixture_version,latest=$restart_fixture_version" \
-    aurotrone_prepublish_plugin_registry_start \
-      "$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR" \
-      "${AUROTRONE_DOCKER_E2E_SELECTED_SHA:-}" "$candidate_version" \
-      "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256:-}" \
+  MAX_NPM_REGISTRY_UPSTREAM="$NPM_CONFIG_REGISTRY" \
+    MAX_NPM_REGISTRY_DIST_TAGS="beta=$restart_fixture_version,latest=$restart_fixture_version" \
+    max_prepublish_plugin_registry_start \
+      "$MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR" \
+      "${MAX_DOCKER_E2E_SELECTED_SHA:-}" "$candidate_version" \
+      "${MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256:-}" \
       "$fixture_dir/registry" restart_registry_pid \
       "${registry_args[@]}" || return "$?"
 
 
 
-  export AUROTRONE_UPGRADE_SURVIVOR_NPM_REGISTRY="$NPM_CONFIG_REGISTRY"
+  export MAX_UPGRADE_SURVIVOR_NPM_REGISTRY="$NPM_CONFIG_REGISTRY"
 }
 
 repair_update_restart_auth() {
   [ "$SCENARIO" = "legacy-operator-state" ] && return 0
   if [ "$UPDATE_RESTART_MODE" = "auto-auth" ]; then
-    local membership_mode="${AUROTRONE_FROZEN_UPGRADE_SURVIVOR_MEMBERSHIP_MODE:-absent}"
+    local membership_mode="${MAX_FROZEN_UPGRADE_SURVIVOR_MEMBERSHIP_MODE:-absent}"
     case "$membership_mode" in
       native | absent) ;;
       *) echo "invalid selected service membership mode: $membership_mode" >&2; return 2 ;;
@@ -2264,7 +2264,7 @@ repair_update_restart_auth() {
 
 
       phase await-recovery-plugin-maintenance await_resident_plugin_maintenance \
-        recovery "$ARTIFACT_ROOT/recovery-update.json" aurotrone || return "$?"
+        recovery "$ARTIFACT_ROOT/recovery-update.json" max || return "$?"
     fi
     if [ "$membership_mode" = absent ] && [ "${last_update_restart_route:-}" != resident ]; then
       phase recovery-membership-warning assert_managed_membership_warning || return "$?"
@@ -2289,7 +2289,7 @@ await_resident_plugin_maintenance() {
   local deadline=$((SECONDS + ${RECOVERY_PLUGIN_MAINTENANCE_TIMEOUT_SECONDS:-720}))
   while :; do
     state=pending
-    if aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" "$@" update status --json \
+    if max_e2e_maybe_timeout "$COMMAND_TIMEOUT" "$@" update status --json \
       >"$status_json" 2>"$ARTIFACT_ROOT/$hop-plugin-status.err"; then
       state="$(node --input-type=module - "$receipt" "$status_json" <<'NODE'
 import fs from "node:fs";
@@ -2323,7 +2323,7 @@ NODE
     esac
     if [ "$SECONDS" -ge "$deadline" ]; then
       echo "Resident plugin maintenance did not finish for the $hop update" >&2
-      aurotrone_e2e_print_log "$status_json" >&2
+      max_e2e_print_log "$status_json" >&2
       return 1
     fi
     sleep 1
@@ -2331,7 +2331,7 @@ NODE
 }
 
 assert_managed_membership_warning() {
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update status --json \
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max update status --json \
     >"$ARTIFACT_ROOT/recovery-update-status.json" 2>"$ARTIFACT_ROOT/recovery-update-status.err" || return "$?"
   node --input-type=module - "$ARTIFACT_ROOT/recovery-update.json" "$ARTIFACT_ROOT/recovery-update-status.json" <<'NODE'
 import assert from "node:assert/strict";
@@ -2357,11 +2357,11 @@ repair_fixture_plugin_consent() {
   if [ "$update_repair_required" = "1" ]; then
 
 
-    if ! aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update repair \
+    if ! max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max update repair \
       --accept-capabilities --yes --no-restart --json >"$REPAIR_JSON" 2>"$ARTIFACT_ROOT/repair.err"; then
-      echo "aurotrone update repair failed" >&2
-      aurotrone_e2e_print_log "$ARTIFACT_ROOT/repair.err" >&2
-      aurotrone_e2e_print_log "$REPAIR_JSON" >&2
+      echo "max update repair failed" >&2
+      max_e2e_print_log "$ARTIFACT_ROOT/repair.err" >&2
+      max_e2e_print_log "$REPAIR_JSON" >&2
       return 1
     fi
     node scripts/e2e/lib/upgrade-survivor/assertions.mjs assert-repair-json "$REPAIR_JSON" || return "$?"
@@ -2370,7 +2370,7 @@ repair_fixture_plugin_consent() {
     assert_survival || return "$?"
   fi
   repair_update_restart_auth || return "$?"
-  if [ -n "${AUROTRONE_AUROHUB_URL:-}" ]; then
+  if [ -n "${MAX_AUROHUB_URL:-}" ]; then
     if [ "$UPDATE_RESTART_MODE" = "auto-auth" ] && [ "$SCENARIO" != "legacy-operator-state" ]; then
       phase assert-prepublish-recovery-requests \
         assert_prepublish_plugin_install 0 "$restart_fixture_version" "$restart_plugin_fixture_dir" || return "$?"
@@ -2385,9 +2385,9 @@ assert_volume_idempotence() {
   idempotence_budget_seconds="$(node scripts/e2e/lib/upgrade-survivor/assertions.mjs \
     volume-doctor-budget "$ARTIFACT_ROOT/volume-doctor-budget.json")" || return "$?"
   started_at="$(date +%s)"
-  if ! aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone doctor --fix --non-interactive >>"$DOCTOR_LOG" 2>&1; then
-    echo "aurotrone idempotence doctor failed" >&2
-    aurotrone_e2e_print_log "$DOCTOR_LOG" >&2
+  if ! max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max doctor --fix --non-interactive >>"$DOCTOR_LOG" 2>&1; then
+    echo "max idempotence doctor failed" >&2
+    max_e2e_print_log "$DOCTOR_LOG" >&2
     return 1
   fi
   idempotence_seconds=$(($(date +%s) - started_at))
@@ -2395,14 +2395,14 @@ assert_volume_idempotence() {
   if [ "$idempotence_seconds" -gt "$idempotence_budget_seconds" ]; then
     node scripts/lib/check-limits.mts scripts/e2e/lib/upgrade-survivor/run.sh "Upgrade idempotence budget" "SQLite volume idempotence exceeded budget: ${idempotence_seconds}s > ${idempotence_budget_seconds}s" || return "$?"
   fi
-  AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE="$survival_assert_stage" \
+  MAX_UPGRADE_SURVIVOR_ASSERT_STAGE="$survival_assert_stage" \
     node scripts/e2e/lib/upgrade-survivor/assertions.mjs assert-state
 }
 
 validate_post_doctor_config() {
-  if ! aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone config validate >>"$DOCTOR_LOG" 2>&1; then
+  if ! max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max config validate >>"$DOCTOR_LOG" 2>&1; then
     echo "post-doctor config validation failed" >&2
-    aurotrone_e2e_print_log "$DOCTOR_LOG" >&2
+    max_e2e_print_log "$DOCTOR_LOG" >&2
     return 1
   fi
 }
@@ -2410,7 +2410,7 @@ validate_post_doctor_config() {
 assert_survival() {
   node scripts/e2e/lib/upgrade-survivor/assertions.mjs assert-exec-approvals || return "$?"
   node scripts/e2e/lib/upgrade-survivor/assertions.mjs assert-config || return "$?"
-  AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE="$survival_assert_stage" \
+  MAX_UPGRADE_SURVIVOR_ASSERT_STAGE="$survival_assert_stage" \
     node scripts/e2e/lib/upgrade-survivor/assertions.mjs assert-state || return "$?"
   installed_version="$(read_installed_version "${last_update_restart_route:-}")" || return "$?"
   if [ "$baseline_version" = "2026.9.2" ] && [ "$candidate_version" = "2026.9.3" ]; then
@@ -2454,10 +2454,10 @@ probe_gateway_endpoint() {
     --expect "$expect_kind"
     "$@"
   )
-  if [ -n "${AUROTRONE_UPGRADE_SURVIVOR_READYZ_ALLOW_FAILING:-}" ]; then
-    args+=(--allow-failing "$AUROTRONE_UPGRADE_SURVIVOR_READYZ_ALLOW_FAILING")
+  if [ -n "${MAX_UPGRADE_SURVIVOR_READYZ_ALLOW_FAILING:-}" ]; then
+    args+=(--allow-failing "$MAX_UPGRADE_SURVIVOR_READYZ_ALLOW_FAILING")
   fi
-  if [ "${AUROTRONE_UPGRADE_SURVIVOR_READYZ_ALLOW_DEGRADED:-}" = "1" ]; then
+  if [ "${MAX_UPGRADE_SURVIVOR_READYZ_ALLOW_DEGRADED:-}" = "1" ]; then
     args+=(--allow-degraded-ready)
   fi
   args+=(--out "$out_file")
@@ -2471,22 +2471,22 @@ probe_gateway_endpoint() {
 start_gateway() {
   local port=18789
   local budget
-  budget="$(aurotrone_e2e_read_positive_int_env AUROTRONE_UPGRADE_SURVIVOR_START_BUDGET_SECONDS 300)" || return "$?"
+  budget="$(max_e2e_read_positive_int_env MAX_UPGRADE_SURVIVOR_START_BUDGET_SECONDS 300)" || return "$?"
   local start_epoch
   local ready_epoch
   start_epoch="$(node -e "process.stdout.write(String(Date.now()))")" || return "$?"
-  local cli=(aurotrone)
+  local cli=(max)
   if [ "${resident_install:-0}" = 1 ]; then
-    cli=(node "$AUROTRONE_STATE_DIR/git-install/aurotrone-launcher.mjs")
+    cli=(node "$MAX_STATE_DIR/git-install/max-launcher.mjs")
   fi
-  env -u AUROTRONE_GATEWAY_TOKEN -u AUROTRONE_GATEWAY_PASSWORD AUROTRONE_GATEWAY_STARTUP_TRACE=1 \
+  env -u MAX_GATEWAY_TOKEN -u MAX_GATEWAY_PASSWORD MAX_GATEWAY_STARTUP_TRACE=1 \
     "${cli[@]}" gateway --port "$port" --bind loopback --allow-unconfigured >"$GATEWAY_LOG" 2>&1 &
   gateway_pid="$!"
   local readiness_mode="strict"
   if [ "${SCENARIO:-}" = "watchos-direct-node" ]; then
     readiness_mode="legacy-ready-log-ok"
   fi
-  aurotrone_e2e_wait_gateway_ready "$gateway_pid" "$GATEWAY_LOG" "$((10#$budget * 4))" "$port" "$readiness_mode" || return "$?"
+  max_e2e_wait_gateway_ready "$gateway_pid" "$GATEWAY_LOG" "$((10#$budget * 4))" "$port" "$readiness_mode" || return "$?"
   ready_epoch="$(node -e "process.stdout.write(String(Date.now()))")" || return "$?"
   if [ -n "$serving_candidate_identity" ] && [ "$SCENARIO" != "cron-requester-admission" ]; then
     check_gateway_status "$ARTIFACT_ROOT/${CURRENT_PHASE:-gateway-start}-serving" || return "$?"
@@ -2494,7 +2494,7 @@ start_gateway() {
   start_seconds=$(((ready_epoch - start_epoch + 999) / 1000))
   if [ "$start_seconds" -gt "$budget" ]; then
     if ! node scripts/lib/check-limits.mts scripts/e2e/lib/upgrade-survivor/run.sh "Upgrade startup budget" "gateway startup exceeded survivor budget: ${start_seconds}s > ${budget}s"; then
-      aurotrone_e2e_print_log "$GATEWAY_LOG" >&2
+      max_e2e_print_log "$GATEWAY_LOG" >&2
       return 1
     fi
   fi
@@ -2522,7 +2522,7 @@ check_gateway_status() {
     gateway_ws_url="$WATCH_GATEWAY_WS_URL"
   fi
   local budget
-  budget="$(aurotrone_e2e_read_positive_int_env AUROTRONE_UPGRADE_SURVIVOR_STATUS_BUDGET_SECONDS 30)"
+  budget="$(max_e2e_read_positive_int_env MAX_UPGRADE_SURVIVOR_STATUS_BUDGET_SECONDS 30)"
   local status_start
   local status_end
   status_start="$(node -e "process.stdout.write(String(Date.now()))")"
@@ -2530,46 +2530,46 @@ check_gateway_status() {
   if [ "$SCENARIO" = "mobile-pairing-reconnect" ]; then
     auth_args=(--password "$GATEWAY_AUTH_PASSWORD_REF")
   fi
-  if ! aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone gateway status --url "$gateway_ws_url" "${auth_args[@]}" --require-rpc --timeout 30000 --json >"$STATUS_JSON" 2>"$STATUS_ERR"; then
+  if ! max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max gateway status --url "$gateway_ws_url" "${auth_args[@]}" --require-rpc --timeout 30000 --json >"$STATUS_JSON" 2>"$STATUS_ERR"; then
     echo "gateway status failed" >&2
-    aurotrone_e2e_print_log "$STATUS_ERR" >&2
-    aurotrone_e2e_print_log "$GATEWAY_LOG" >&2
+    max_e2e_print_log "$STATUS_ERR" >&2
+    max_e2e_print_log "$GATEWAY_LOG" >&2
     return 1
   fi
   status_end="$(node -e "process.stdout.write(String(Date.now()))")"
   status_seconds=$(((status_end - status_start + 999) / 1000))
   if [ "$status_seconds" -gt "$budget" ]; then
     if ! node scripts/lib/check-limits.mts scripts/e2e/lib/upgrade-survivor/run.sh "Upgrade status budget" "gateway status exceeded survivor budget: ${status_seconds}s > ${budget}s"; then
-      aurotrone_e2e_print_log "$STATUS_JSON" >&2
+      max_e2e_print_log "$STATUS_JSON" >&2
       return 1
     fi
   fi
   local trial_file=""
   if [ "${resident_install:-0}" = 1 ]; then
-    trial_file="$AUROTRONE_STATE_DIR/git-install/releases/.trial"
+    trial_file="$MAX_STATE_DIR/git-install/releases/.trial"
   fi
   node scripts/e2e/lib/upgrade-survivor/assertions.mjs assert-status-json "$STATUS_JSON" "$serving_candidate_identity" "$trial_file"
 }
 
 run_live_models() {
-  local marker="AUROTRONE_UPGRADE_SURVIVOR_LIVE_OK"
+  local marker="MAX_UPGRADE_SURVIVOR_LIVE_OK"
   local model provider key_env artifact timeout_seconds started ended turn_status failed=0
   timeout_seconds="$(
-    aurotrone_e2e_read_positive_int_env AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI_TIMEOUT_SECONDS 180
+    max_e2e_read_positive_int_env MAX_UPGRADE_SURVIVOR_LIVE_OPENAI_TIMEOUT_SECONDS 180
   )"
   stop_gateway
   while IFS=$'\t' read -r model provider key_env artifact; do
     turn_status=0
     started="$(node -e 'process.stdout.write(String(Date.now()))')"
     (
-      unset AUROTRONE_SKIP_PROVIDERS
+      unset MAX_SKIP_PROVIDERS
       case "$provider" in
         openai) export OPENAI_API_KEY="$LIVE_OPENAI_API_KEY" ;;
         anthropic) export ANTHROPIC_API_KEY="$LIVE_ANTHROPIC_API_KEY" ;;
         google) export GEMINI_API_KEY="$LIVE_GEMINI_API_KEY" ;;
       esac
-      aurotrone_e2e_maybe_timeout "${timeout_seconds}s" \
-        aurotrone agent \
+      max_e2e_maybe_timeout "${timeout_seconds}s" \
+        max agent \
         --local \
         --agent main \
         --session-id "upgrade-survivor-$artifact" \
@@ -2589,8 +2589,8 @@ NODE
       "$LIVE_MODELS_JSON" "$artifact" "$turn_status" "$((ended - started))"
     if [ "$turn_status" -ne 0 ]; then
       echo "live survivor turn failed for $model (exit $turn_status)" >&2
-      aurotrone_e2e_print_log "$ARTIFACT_ROOT/$artifact.err" >&2
-      aurotrone_e2e_print_log "$ARTIFACT_ROOT/$artifact.json" >&2
+      max_e2e_print_log "$ARTIFACT_ROOT/$artifact.err" >&2
+      max_e2e_print_log "$ARTIFACT_ROOT/$artifact.json" >&2
       [ "$failed" -ne 0 ] || failed="$turn_status"
     fi
   done <<<"$LIVE_MODEL_ROWS"
@@ -2600,10 +2600,10 @@ NODE
 prepare_worker_cell_package() {
   node scripts/e2e/lib/upgrade-survivor/worker-cell-package.mjs candidate "$(package_root)" "$CANDIDATE_SPEC" \
     "$ARTIFACT_ROOT/baseline-package-identity.json"
-  AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_COMMIT="$(node -e \
+  MAX_UPGRADE_SURVIVOR_CANDIDATE_COMMIT="$(node -e \
     'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).buildInfo.commit)' \
     "$ARTIFACT_ROOT/candidate-package-identity.json")"
-  export AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_COMMIT
+  export MAX_UPGRADE_SURVIVOR_CANDIDATE_COMMIT
 }
 
 assert_worker_cell_update() {
@@ -2616,26 +2616,26 @@ assert_worker_cell_update() {
 
 run_projects_doctor() {
   local stage="$1"
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" env \
-    -u AUROTRONE_UPDATE_IN_PROGRESS \
-    -u AUROTRONE_UPDATE_POST_CORE_CONVERGENCE \
-    -u AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE \
-    -u AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR \
-    aurotrone doctor --lint --only core/doctor/project-clone-shape --json \
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" env \
+    -u MAX_UPDATE_IN_PROGRESS \
+    -u MAX_UPDATE_POST_CORE_CONVERGENCE \
+    -u MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE \
+    -u MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR \
+    max doctor --lint --only core/doctor/project-clone-shape --json \
     >"$ARTIFACT_ROOT/projects-doctor-$stage.json" 2>"$ARTIFACT_ROOT/projects-doctor-$stage.err"
 }
 
 run_project_worktree_import() {
   local mode="$1" legacy_store
   legacy_store="$(node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).legacyStore)' "$ARTIFACT_ROOT/project-worktree-fixture.json")"
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone doctor \
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max doctor \
     --session-sqlite "$mode" --session-sqlite-store "$legacy_store" \
     --session-sqlite-agent main --json \
     >"$ARTIFACT_ROOT/worktree-$mode.json" 2>"$ARTIFACT_ROOT/worktree-$mode.err"
 }
 
 backup_project_worktree_fixture() {
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone backup create \
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max backup create \
     --output "$ARTIFACT_ROOT/worktree-before-import.tar.gz" --verify --json \
     >"$ARTIFACT_ROOT/worktree-backup.json" 2>"$ARTIFACT_ROOT/worktree-backup.err"
 }
@@ -2645,31 +2645,31 @@ prepare_project_worktree_startup_fixture() (
   trap - ERR EXIT HUP INT TERM
   local published_identity="$ARTIFACT_ROOT/baseline-package-identity.json"
   ARTIFACT_ROOT="$ARTIFACT_ROOT/worktree-startup"
-  export AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_ROOT"
+  export MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_ROOT"
   mkdir "$ARTIFACT_ROOT"
   cp "$published_identity" "$ARTIFACT_ROOT/baseline-package-identity.json"
-  aurotrone_test_state_create "$RUNTIME_ROOT/worktree-startup-state" minimal
+  max_test_state_create "$RUNTIME_ROOT/worktree-startup-state" minimal
   node scripts/e2e/lib/upgrade-survivor/project-worktree-startup.mjs seed "$(package_root)"
   backup_project_worktree_fixture
   run_project_worktree_import dry-run
   run_project_worktree_import import
   node scripts/e2e/lib/upgrade-survivor/project-worktree-startup.mjs assert-import "$ARTIFACT_ROOT/worktree-import.json"
   node scripts/e2e/lib/upgrade-survivor/project-worktree-startup.mjs snapshot published-import "$(package_root)" -
-  aurotrone_e2e_write_state_env "$ARTIFACT_ROOT/state-env"
+  max_e2e_write_state_env "$ARTIFACT_ROOT/state-env"
 )
 
 run_project_worktree_startup_fixture() {
-  AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_ROOT/worktree-startup" \
+  MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_ROOT/worktree-startup" \
     node scripts/e2e/lib/upgrade-survivor/project-worktree-startup.mjs "$@"
 }
 
 run_project_worktree_doctor() {
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" env \
-    -u AUROTRONE_UPDATE_IN_PROGRESS \
-    -u AUROTRONE_UPDATE_POST_CORE_CONVERGENCE \
-    -u AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE \
-    -u AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR \
-    aurotrone doctor --fix --non-interactive \
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" env \
+    -u MAX_UPDATE_IN_PROGRESS \
+    -u MAX_UPDATE_POST_CORE_CONVERGENCE \
+    -u MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE \
+    -u MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR \
+    max doctor --fix --non-interactive \
     >"$ARTIFACT_ROOT/worktree-doctor.log" 2>&1
 }
 
@@ -2687,9 +2687,9 @@ validate_worker_cell() {
     return 0
   fi
   local baseline_supported=0
-  if { [ "$SCENARIO" != "cron-requester-admission" ] && [ "$BASELINE_RAW" = "aurotrone@2026.9.4" ]; } ||
-    { [ "$SCENARIO" = "cron-owner-doctor" ] && [ "$BASELINE_RAW" = "aurotrone@2026.9.7" ]; } ||
-    { [ "$SCENARIO" = "cron-requester-admission" ] && { [ "$BASELINE_RAW" = "aurotrone@2026.11.5" ] || [ "$BASELINE_RAW" = "aurotrone@2026.12.7" ] || [ "$BASELINE_RAW" = "aurotrone@2026.12.8" ]; }; }; then
+  if { [ "$SCENARIO" != "cron-requester-admission" ] && [ "$BASELINE_RAW" = "max@2026.9.4" ]; } ||
+    { [ "$SCENARIO" = "cron-owner-doctor" ] && [ "$BASELINE_RAW" = "max@2026.9.7" ]; } ||
+    { [ "$SCENARIO" = "cron-requester-admission" ] && { [ "$BASELINE_RAW" = "max@2026.11.5" ] || [ "$BASELINE_RAW" = "max@2026.12.7" ] || [ "$BASELINE_RAW" = "max@2026.12.8" ]; }; }; then
     baseline_supported=1
   fi
   if [ "$baseline_supported" != "1" ] || [ "$CANDIDATE_KIND" != "tarball" ] ||
@@ -2716,14 +2716,14 @@ if [ "$SCENARIO" = "boot-plugin-convergence" ]; then
   boot_plugin_helper=scripts/e2e/lib/upgrade-survivor/boot-plugin-convergence.mjs
   phase prepare-boot-plugin node "$boot_plugin_helper" fixture
   for version in 1.0.0 2.0.0; do
-    phase "pack-boot-plugin-$version" aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" npm pack \
+    phase "pack-boot-plugin-$version" max_e2e_maybe_timeout "$COMMAND_TIMEOUT" npm pack \
       "$RUNTIME_ROOT/boot-plugin-packages/$version" --ignore-scripts --pack-destination "$ARTIFACT_ROOT" --silent
   done
 
-  phase baseline-boot-plugin-registry aurotrone_prepublish_plugin_registry_start \
+  phase baseline-boot-plugin-registry max_prepublish_plugin_registry_start \
     "" "" "1.0.0" "" "$RUNTIME_ROOT/boot-plugin-registry-v1" plugin_registry_pid \
     survivor-boot-plugin 1.0.0 "$ARTIFACT_ROOT/survivor-boot-plugin-1.0.0.tgz"
-  phase install-boot-plugin-v1 aurotrone_e2e_fixture_plugin_command aurotrone -- \
+  phase install-boot-plugin-v1 max_e2e_fixture_plugin_command max -- \
     plugins install npm:survivor-boot-plugin@latest --force
   phase configure-boot-plugin node "$boot_plugin_helper" configure
   GATEWAY_LOG="$ARTIFACT_ROOT/boot-plugin-baseline-gateway.log"
@@ -2732,15 +2732,15 @@ if [ "$SCENARIO" = "boot-plugin-convergence" ]; then
   phase baseline-boot-plugin-stop stop_gateway
   phase resolve-boot-plugin-candidate resolve_candidate_version
 
-  phase manual-core-swap aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" npm install \
+  phase manual-core-swap max_e2e_maybe_timeout "$COMMAND_TIMEOUT" npm install \
     -g --prefix "$npm_config_prefix" "$CANDIDATE_SPEC" --no-fund --no-audit \
     >"$ARTIFACT_ROOT/boot-plugin-manual-core-swap.log" 2>&1
   installed_version="$(read_installed_version)"
   [ "$installed_version" = "$candidate_version" ] || { echo "Manual core swap installed the wrong candidate" >&2; exit 1; }
   candidate_install_mode="manual-core-swap"
   phase assert-boot-plugin-still-v1 node "$boot_plugin_helper" assert-preboot
-  aurotrone_e2e_stop_process "$plugin_registry_pid"
-  phase candidate-boot-plugin-registry aurotrone_prepublish_plugin_registry_start \
+  max_e2e_stop_process "$plugin_registry_pid"
+  phase candidate-boot-plugin-registry max_prepublish_plugin_registry_start \
     "" "" "2.0.0" "" "$RUNTIME_ROOT/boot-plugin-registry-v2" plugin_registry_pid \
     survivor-boot-plugin 1.0.0 "$ARTIFACT_ROOT/survivor-boot-plugin-1.0.0.tgz" \
     survivor-boot-plugin 2.0.0 "$ARTIFACT_ROOT/survivor-boot-plugin-2.0.0.tgz"
@@ -2753,7 +2753,7 @@ if [ "$SCENARIO" = "boot-plugin-convergence" ]; then
   exit 0
 fi
 if [ "$SCENARIO" = "session-share" ]; then
-  require_isolated_manual_baseline aurotrone@2026.10.7
+  require_isolated_manual_baseline max@2026.10.7
   phase configure-sharing-baseline node scripts/e2e/lib/upgrade-survivor/session-share.mjs configure "$(package_root)"
   phase prepare-sharing-baseline run_doctor
   phase start-sharing-baseline start_gateway
@@ -2781,7 +2781,7 @@ if [ "$SCENARIO" = "package-publication-recovery" ] || [ "$SCENARIO" = "package-
   exit 0
 fi
 if [ "$SCENARIO" = "backup-schedule" ]; then
-  require_isolated_manual_baseline aurotrone@2026.9.7
+  require_isolated_manual_baseline max@2026.9.7
   phase configure-backup-baseline node scripts/e2e/lib/upgrade-survivor/backup-schedule.mjs configure
   phase start-backup-baseline start_gateway
   phase seed-backup-schedule node scripts/e2e/lib/upgrade-survivor/backup-schedule.mjs seed "$(package_root)"
@@ -2814,7 +2814,7 @@ if [ "$SCENARIO" = "cron-requester-admission" ]; then
     sleep 0.25
   done
   test -s "$ARTIFACT_ROOT/cron-requester-service.json"
-  phase cron-requester-baseline-doctor aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone doctor --fix --non-interactive >"$BASELINE_DOCTOR_LOG" 2>&1
+  phase cron-requester-baseline-doctor max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max doctor --fix --non-interactive >"$BASELINE_DOCTOR_LOG" 2>&1
   phase cron-requester-baseline-start start_gateway
   phase cron-requester-published-create node "$cron_requester_helper" seed "$(package_root)"
   phase cron-requester-baseline-stop stop_gateway
@@ -2832,11 +2832,11 @@ if [ "$SCENARIO" = "cron-requester-admission" ]; then
   phase cron-requester-candidate-package node "$cron_requester_helper" candidate "$(package_root)" "$CANDIDATE_SPEC"
   phase cron-requester-candidate-update update_candidate
   phase cron-requester-installed-package assert_worker_cell_update
-  AUROTRONE_SKIP_CRON=0 phase cron-requester-candidate-start start_gateway
+  MAX_SKIP_CRON=0 phase cron-requester-candidate-start start_gateway
   phase cron-requester-candidate-startup probe_gateway_endpoint /startupz started "$ARTIFACT_ROOT/cron-requester-startup.json"
-  phase cron-requester-runtime-proof aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" node "$cron_requester_helper" prove "$(package_root)"
+  phase cron-requester-runtime-proof max_e2e_maybe_timeout "$COMMAND_TIMEOUT" node "$cron_requester_helper" prove "$(package_root)"
   phase cron-requester-candidate-stop stop_gateway
-  aurotrone_e2e_stop_process "$cron_requester_pid"
+  max_e2e_stop_process "$cron_requester_pid"
   cron_requester_pid=""
   run_completed="1"
   echo "Published $baseline_version automation survived update, denied its unsaved requester, and resumed through authenticated Control UI enable."
@@ -2845,33 +2845,33 @@ fi
 if [ "$SCENARIO" = "cron-owner-doctor" ]; then
   phase cron-owner-baseline-package node scripts/e2e/lib/upgrade-survivor/worker-cell-package.mjs baseline "$(package_root)"
   phase configure-cron-owner-baseline node scripts/e2e/lib/upgrade-survivor/cron-owner-doctor.mjs configure
-  phase prepare-cron-owner-baseline aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
-    aurotrone doctor --fix --non-interactive >"$BASELINE_DOCTOR_LOG" 2>&1
+  phase prepare-cron-owner-baseline max_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+    max doctor --fix --non-interactive >"$BASELINE_DOCTOR_LOG" 2>&1
   phase cron-owner-baseline-gateway-start start_gateway
   phase cron-owner-baseline-gateway-probes check_gateway_probes
-  phase seed-cron-owner-session aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+  phase seed-cron-owner-session max_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
     node scripts/e2e/lib/upgrade-survivor/cron-owner-doctor.mjs seed-session
   phase cron-owner-baseline-gateway-stop stop_gateway
   phase resolve-cron-owner-candidate resolve_candidate_version
   phase cron-owner-candidate-package prepare_worker_cell_package
   phase seed-cron-owner-state node scripts/e2e/lib/upgrade-survivor/cron-owner-doctor.mjs seed
-  phase backup-cron-owner-state aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
-    aurotrone backup create --verify --output "$ARTIFACT_ROOT/cron-owner-before-update.tar.gz" --json \
+  phase backup-cron-owner-state max_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+    max backup create --verify --output "$ARTIFACT_ROOT/cron-owner-before-update.tar.gz" --json \
     >"$ARTIFACT_ROOT/cron-owner-backup.json" 2>"$ARTIFACT_ROOT/cron-owner-backup.err"
   phase update-cron-owner-candidate update_candidate
   phase cron-owner-installed-package assert_worker_cell_update
 
   phase assert-cron-owner-update node scripts/e2e/lib/upgrade-survivor/cron-owner-doctor.mjs \
     assert-updated "$last_update_observation_root" "$(package_root)"
-  phase cron-owner-repeat-doctor aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
-    aurotrone doctor --fix --non-interactive >"$DOCTOR_LOG" 2>&1
+  phase cron-owner-repeat-doctor max_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+    max doctor --fix --non-interactive >"$DOCTOR_LOG" 2>&1
   phase assert-cron-owner-idempotence node scripts/e2e/lib/upgrade-survivor/cron-owner-doctor.mjs assert-idempotent
   phase prepare-cron-owner-runtime node scripts/e2e/lib/upgrade-survivor/cron-owner-doctor.mjs prepare-runtime
-  AUROTRONE_SKIP_CRON=0 phase cron-owner-candidate-gateway-start start_gateway
+  MAX_SKIP_CRON=0 phase cron-owner-candidate-gateway-start start_gateway
 
   phase cron-owner-candidate-startup probe_gateway_endpoint /startupz started "$ARTIFACT_ROOT/cron-owner-startup.json"
   phase cron-owner-candidate-gateway-probes check_gateway_probes
-  phase run-cron-owner-runtime aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+  phase run-cron-owner-runtime max_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
     node scripts/e2e/lib/upgrade-survivor/cron-owner-doctor.mjs run-runtime
   phase cron-owner-candidate-gateway-stop stop_gateway
   phase assert-cron-owner-runtime node scripts/e2e/lib/upgrade-survivor/cron-owner-doctor.mjs assert-runtime
@@ -2880,9 +2880,9 @@ if [ "$SCENARIO" = "cron-owner-doctor" ]; then
   exit 0
 fi
 if [ "$SCENARIO" = "channel-owner-policy" ]; then
-  require_isolated_manual_baseline aurotrone@2026.9.4
+  require_isolated_manual_baseline max@2026.9.4
   phase policy-baseline-package node scripts/e2e/lib/upgrade-survivor/worker-cell-package.mjs baseline "$(package_root)"
-  phase prepare-policy-database aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone doctor --fix --non-interactive
+  phase prepare-policy-database max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max doctor --fix --non-interactive
   phase seed-channel-policy node scripts/e2e/lib/upgrade-survivor/channel-owner-policy.mjs seed
   phase validate-policy-config validate_baseline_config
   phase resolve-policy-candidate resolve_candidate_version
@@ -2936,16 +2936,16 @@ if [ "$WORKER_CELL" = "1" ]; then
     phase assert-projects-preservation node scripts/e2e/lib/upgrade-survivor/projects-doctor.mjs assert-final
   elif [ "$SCENARIO" = "projects-startup-migration" ]; then
     phase assert-update-doctor-worktree-repair node scripts/e2e/lib/upgrade-survivor/project-worktree-startup.mjs \
-      snapshot after-update "$(package_root)" "$AUROTRONE_UPGRADE_SURVIVOR_STARTUP_BINDINGS"
+      snapshot after-update "$(package_root)" "$MAX_UPGRADE_SURVIVOR_STARTUP_BINDINGS"
     cp "$ARTIFACT_ROOT/installed-package-identity.json" "$ARTIFACT_ROOT/worktree-startup/installed-package-identity.json"
     source "$ARTIFACT_ROOT/worktree-startup/state-env"
     export USERPROFILE="$HOME"
     phase snapshot-before-worktree-schema run_project_worktree_startup_fixture \
-      snapshot before-schema "$(package_root)" "$AUROTRONE_UPGRADE_SURVIVOR_STARTUP_BINDINGS"
+      snapshot before-schema "$(package_root)" "$MAX_UPGRADE_SURVIVOR_STARTUP_BINDINGS"
     phase prepare-worktree-schema run_project_worktree_startup_fixture \
-      prepare-schema "$(package_root)" "$AUROTRONE_UPGRADE_SURVIVOR_STARTUP_BINDINGS"
+      prepare-schema "$(package_root)" "$MAX_UPGRADE_SURVIVOR_STARTUP_BINDINGS"
     phase snapshot-before-worktree-startup run_project_worktree_startup_fixture \
-      snapshot before-startup "$(package_root)" "$AUROTRONE_UPGRADE_SURVIVOR_STARTUP_BINDINGS"
+      snapshot before-startup "$(package_root)" "$MAX_UPGRADE_SURVIVOR_STARTUP_BINDINGS"
     for startup in first second; do
       GATEWAY_LOG="$ARTIFACT_ROOT/worktree-$startup-gateway.log"
       HEALTHZ_JSON="$ARTIFACT_ROOT/worktree-$startup-healthz.json"
@@ -2956,11 +2956,11 @@ if [ "$WORKER_CELL" = "1" ]; then
       phase "assert-$startup-worktree-startup-log" run_project_worktree_startup_fixture \
         assert-logs "$startup" "$GATEWAY_LOG"
       phase "snapshot-$startup-worktree-stop" run_project_worktree_startup_fixture \
-        snapshot "after-$startup-stop" "$(package_root)" "$AUROTRONE_UPGRADE_SURVIVOR_STARTUP_BINDINGS"
+        snapshot "after-$startup-stop" "$(package_root)" "$MAX_UPGRADE_SURVIVOR_STARTUP_BINDINGS"
       if [ "$startup" = first ]; then
         phase repair-project-worktree run_project_worktree_doctor
         phase snapshot-after-worktree-doctor run_project_worktree_startup_fixture \
-          snapshot after-doctor "$(package_root)" "$AUROTRONE_UPGRADE_SURVIVOR_STARTUP_BINDINGS"
+          snapshot after-doctor "$(package_root)" "$MAX_UPGRADE_SURVIVOR_STARTUP_BINDINGS"
       fi
     done
   fi
@@ -2969,8 +2969,8 @@ if [ "$WORKER_CELL" = "1" ]; then
   exit 0
 fi
 if [ "$SCENARIO" = "update-report-recovery" ]; then
-  require_isolated_manual_baseline aurotrone@2026.9.6
-  export AUROTRONE_E2E_COMMAND_TIMEOUT="$COMMAND_TIMEOUT"
+  require_isolated_manual_baseline max@2026.9.6
+  export MAX_E2E_COMMAND_TIMEOUT="$COMMAND_TIMEOUT"
   phase setup-report-baseline node scripts/e2e/lib/upgrade-survivor/update-report-recovery.mjs setup "$(package_root)"
   phase validate-report-baseline validate_baseline_config
   phase resolve-report-candidate resolve_candidate_version
@@ -2987,12 +2987,12 @@ if [ "$SCENARIO" = "update-report-recovery" ]; then
   exit 0
 fi
 if [ "$SCENARIO" = "workshop-doctor-recovery" ]; then
-  if [ "$baseline_spec" != "aurotrone@2026.9.4" ]; then
-    echo "workshop-doctor-recovery requires the exact published aurotrone@2026.9.4 baseline" >&2
+  if [ "$baseline_spec" != "max@2026.9.4" ]; then
+    echo "workshop-doctor-recovery requires the exact published max@2026.9.4 baseline" >&2
     exit 2
   fi
   phase configure-workshop-baseline node scripts/e2e/lib/upgrade-survivor/workshop-doctor-recovery.mjs configure
-  phase prepare-workshop-baseline aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone doctor --fix --non-interactive
+  phase prepare-workshop-baseline max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max doctor --fix --non-interactive
   phase resolve-workshop-candidate resolve_candidate_version
   phase capture-workshop-baseline node scripts/e2e/lib/upgrade-survivor/workshop-doctor-recovery.mjs baseline "$(package_root)"
   phase capture-workshop-published-package node scripts/e2e/lib/upgrade-survivor/worker-cell-package.mjs baseline "$(package_root)"
@@ -3040,7 +3040,7 @@ if [ "$SCENARIO" = "custom-plugin-siblings" ]; then
   phase assert-sibling-update-imports node scripts/e2e/lib/upgrade-survivor/custom-plugin-siblings.mjs assert-update-imports "$sibling_update_receipt"
   phase candidate-sibling-runtime node scripts/e2e/lib/upgrade-survivor/custom-plugin-siblings.mjs candidate
   phase sibling-activation-previous-gateway-stop stop_gateway
-  AUROTRONE_UPGRADE_SURVIVOR_CONTEXT_ACTIVATION=1 phase sibling-activation-gateway-start start_gateway
+  MAX_UPGRADE_SURVIVOR_CONTEXT_ACTIVATION=1 phase sibling-activation-gateway-start start_gateway
   phase sibling-activation-gateway-probes check_gateway_probes
   phase assert-sibling-activation node scripts/e2e/lib/upgrade-survivor/custom-plugin-siblings.mjs assert-activation
   phase sibling-activation-gateway-stop stop_gateway
@@ -3088,10 +3088,10 @@ if [ "$SCENARIO" = base ] && [[ "$baseline_version" == *-beta.* ]] && [ "$CANDID
   phase resolve-first-hop-candidate resolve_candidate_version
   first_hop_registry="$(node -p 'require(process.argv[1]).registryDir || ""' "$ARTIFACT_ROOT/first-hop-fixture.json")"
   if [ -n "$first_hop_registry" ]; then
-    export AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR="$first_hop_registry"
-    AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256="$(node -p 'require(process.argv[1]).manifestSha256' "$ARTIFACT_ROOT/first-hop-fixture.json")"
-    export AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256
-    export AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION="$candidate_version"
+    export MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR="$first_hop_registry"
+    MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256="$(node -p 'require(process.argv[1]).manifestSha256' "$ARTIFACT_ROOT/first-hop-fixture.json")"
+    export MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256
+    export MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION="$candidate_version"
   fi
 fi
 phase resolve-candidate-install-mode resolve_candidate_install_mode
@@ -3099,7 +3099,7 @@ if [ "$SCENARIO" = "legacy-operator-state" ] && [ "$baseline_version" = "2026.9.
   [ "$UPDATE_RESTART_MODE" = "manual" ] && [ "$CANDIDATE_KIND" = "tarball" ]; then
   phase prepare-native-assignment-proof prepare_native_assignment_proof
 fi
-if [ "$CANDIDATE_KIND" = "tarball" ] && [ -n "${AUROTRONE_DOCKER_E2E_SELECTED_SHA:-}" ] &&
+if [ "$CANDIDATE_KIND" = "tarball" ] && [ -n "${MAX_DOCKER_E2E_SELECTED_SHA:-}" ] &&
   { [ "$SCENARIO" = "base" ] || [ "$SCENARIO" = "sqlite-volume" ] || [ "$SCENARIO" = "legacy-operator-state" ]; }; then
   phase candidate-package-identity node scripts/e2e/lib/upgrade-survivor/worker-cell-package.mjs \
     candidate "$(package_root)" "$CANDIDATE_SPEC"
@@ -3112,7 +3112,7 @@ if [ "$SCENARIO" = "missing-configured-plugin-migration" ]; then
 fi
 if companion_survivor_scenario || [ "$SCENARIO" = "legacy-operator-state" ]; then
 
-  unset AUROTRONE_AUROHUB_URL AUROHUB_URL
+  unset MAX_AUROHUB_URL AUROHUB_URL
 else
   phase configure-aurohub-fixture configure_aurohub_fixture
 fi
@@ -3128,7 +3128,7 @@ if [ "$SCENARIO" = "legacy-operator-state" ]; then
   if [ "$native_assignment_enabled" = "1" ]; then
     phase configure-native-assignment-fixture start_native_assignment_fixture
   fi
-  aurotrone_e2e_stop_process "$plugin_registry_pid"
+  max_e2e_stop_process "$plugin_registry_pid"
   phase configure-candidate-plugin-registry configure_plugin_registry
 fi
 run_plugin_fixture_phase install-baseline-plugin-dependencies install_baseline_plugin_dependencies
@@ -3206,7 +3206,7 @@ if [ "$SCENARIO" = "legacy-operator-state" ]; then
 fi
 phase update-candidate update_candidate_for_install_mode
 if [ "$SCENARIO" = "legacy-operator-state" ] && [ "$UPDATE_RESTART_MODE" = "manual" ] && [ "$baseline_version" = "2026.9.2" ]; then
-  if [ "$CANDIDATE_KIND" = "tarball" ] && [ -n "${AUROTRONE_DOCKER_E2E_SELECTED_SHA:-}" ]; then
+  if [ "$CANDIDATE_KIND" = "tarball" ] && [ -n "${MAX_DOCKER_E2E_SELECTED_SHA:-}" ]; then
 
     phase observe-deferred-schema-doctor observe_deferred_schema_doctor
   else
@@ -3223,7 +3223,7 @@ fi
 if [ "$native_assignment_enabled" = "1" ]; then
   phase assert-native-assignment-first-hop node scripts/e2e/lib/upgrade-survivor/native-assignments.mjs post-update "$candidate_version"
 fi
-if [ "$CANDIDATE_KIND" = "tarball" ] && [ -n "${AUROTRONE_DOCKER_E2E_SELECTED_SHA:-}" ] &&
+if [ "$CANDIDATE_KIND" = "tarball" ] && [ -n "${MAX_DOCKER_E2E_SELECTED_SHA:-}" ] &&
   { [ "$SCENARIO" = "base" ] || [ "$SCENARIO" = "sqlite-volume" ] || [ "$SCENARIO" = "legacy-operator-state" ]; }; then
   installed_identity_mode=installed
   [ "${resident_install:-0}" != 1 ] || installed_identity_mode=installed-resident
@@ -3248,10 +3248,10 @@ if [ "$SCENARIO" = "legacy-operator-state" ]; then
   if [ "$UPDATE_RESTART_MODE" = auto-auth ] && [ "$last_update_restart_route" = resident ]; then
 
 
-    phase await-legacy-plugin-maintenance await_resident_plugin_maintenance legacy "$UPDATE_JSON" aurotrone
+    phase await-legacy-plugin-maintenance await_resident_plugin_maintenance legacy "$UPDATE_JSON" max
   fi
   phase assert-formerly-bundled-plugin node scripts/e2e/lib/upgrade-survivor/assertions.mjs \
-    assert-npm-plugin-install duckduckgo @aurotrone/duckduckgo-plugin "$candidate_version" 1
+    assert-npm-plugin-install duckduckgo @max/duckduckgo-plugin "$candidate_version" 1
   phase assert-formerly-bundled-plugin-config node scripts/e2e/lib/upgrade-survivor/assertions.mjs \
     assert-legacy-operator-external-plugin "$candidate_version"
   phase assert-candidate-schemas assert_schema_outcome
@@ -3285,7 +3285,7 @@ phase mobile-pairing-candidate-restart verify_mobile_pairing_once \
 if [ "$SCENARIO" = "recovery-cleanup" ]; then
   phase assert-recovery-migration node scripts/e2e/lib/upgrade-survivor/recovery-cleanup.mjs migrated
 fi
-if [ -n "${AUROTRONE_AUROHUB_URL:-}" ]; then
+if [ -n "${MAX_AUROHUB_URL:-}" ]; then
   run_plugin_fixture_phase assert-prepublish-requests assert_prepublish_plugin_install 1
 fi
 phase root-managed-vps-cli-usable assert_root_managed_vps_cli_usable
@@ -3294,7 +3294,7 @@ if [ "$SCENARIO" != "sqlite-volume" ] && [ "$SCENARIO" != "recovery-cleanup" ] &
   phase doctor run_doctor
 fi
 if [ "$SCENARIO" = "configured-plugin-installs" ] && [ "$CANDIDATE_KIND" = "tarball" ]; then
-  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone plugins registry --json |
+  max_e2e_maybe_timeout "$COMMAND_TIMEOUT" max plugins registry --json |
     node -e 'const registry = JSON.parse(require("node:fs").readFileSync(0, "utf8")); require("node:assert/strict").equal(registry.state, "fresh", "Installed plugin records must match the upgraded runtime");'
 fi
 run_plugin_fixture_phase assert-legacy-plugin-dependency-debris-cleaned assert_legacy_plugin_dependency_debris_cleaned
@@ -3342,7 +3342,7 @@ if [ "$SCENARIO" = "legacy-operator-state" ]; then
   fi
   phase legacy-operator-update-noop assert_legacy_operator_update_noop
   if [ "$UPDATE_RESTART_MODE" = "auto-auth" ]; then
-    phase legacy-operator-noop-foreground-alive aurotrone_e2e_process_alive "$gateway_pid"
+    phase legacy-operator-noop-foreground-alive max_e2e_process_alive "$gateway_pid"
     phase legacy-operator-noop-service-inactive assert_update_restart_probe_inactive
     phase legacy-operator-noop-foreground-stop stop_gateway
     phase legacy-operator-noop-service-start run_update_restart_probe_gateway start 18789 "$COMMAND_TIMEOUT"
@@ -3392,7 +3392,7 @@ if [ "$SCENARIO" = "sqlite-volume" ]; then
 fi
 if [ "$LIVE_ENABLED" = "1" ]; then
   live_phase=live-models
-  [ -n "${AUROTRONE_UPGRADE_SURVIVOR_LIVE_MODELS:-}" ] || live_phase=live-openai
+  [ -n "${MAX_UPGRADE_SURVIVOR_LIVE_MODELS:-}" ] || live_phase=live-openai
   phase "$live_phase" run_live_models
 fi
 if [ "$SCENARIO" = "legacy-operator-state" ]; then

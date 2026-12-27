@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { StatementSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { expectDefined } from "@max/normalization-core/expect";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observeSqliteReadSql } from "../../../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../../config/config.js";
+import type { MaxConfig } from "../../../config/config.js";
 import { resolveSessionStorePathCore } from "../../../config/sessions/paths.js";
 import * as sessionAccessor from "../../../config/sessions/session-accessor.js";
 import { writeSessionEntry } from "../../../config/sessions/session-accessor.sqlite-entry-store.js";
@@ -22,10 +22,10 @@ import { createSessionRowProjection } from "../../../gateway/session-row-project
 import { withPluginRuntimeGatewayContextResolver } from "../../../plugins/runtime/gateway-request-scope.js";
 import { sessionChanges } from "../../../sessions/session-row-changes.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  runAurotroneAgentWriteTransaction,
-} from "../../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesAsync,
+  runMaxAgentWriteTransaction,
+} from "../../../state/max-agent-db.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { expectCollected } from "../../../test-utils/retention.js";
 import { runWithModelFallback } from "../../model-fallback-runner.js";
 import { resolveRequesterToolPolicies } from "../../requester-tool-policy.js";
@@ -52,7 +52,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     for (const dir of tempDirs.dirs) {
-      await closeAurotroneAgentDatabasesAsync(dir);
+      await closeMaxAgentDatabasesAsync(dir);
     }
     cleanup();
   }),
@@ -68,7 +68,7 @@ function makeEntry(sessionId: string, fields: Partial<SessionEntry> = {}): Sessi
 }
 
 function writeEntries(storePath: string, entries: Record<string, SessionEntry>) {
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) => {
       for (const [key, value] of Object.entries(entries)) {
         writeSessionEntry(database, key, value);
@@ -113,7 +113,7 @@ describe("persisted subagent capability lookups", () => {
   it.each([false, true])(
     "resolves current requester policy without session SQL (default store: %s)",
     async (useDefault) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
         const storePath = useDefault
           ? resolveSessionStorePathCore(undefined, { agentId: "main" })
           : state.statePath("capabilities.sqlite");
@@ -206,7 +206,7 @@ describe("persisted subagent capability lookups", () => {
   );
 
   it("retains capability facts across another agent's topology change", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const storePath = resolveSessionStorePathCore(undefined, { agentId: "main" });
       const key = "agent:main:dashboard:retained-capabilities";
       await sessionAccessor.upsertSessionEntryCore(
@@ -519,7 +519,7 @@ describe("getSubagentDepthFromSessionStore", () => {
         entries: { ops: {}, research: {} },
       },
       session: { scope: "global", store },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     expect(await getSubagentDepthFromSessionStoreInWorker("global", { cfg })).toBe(2);
   });

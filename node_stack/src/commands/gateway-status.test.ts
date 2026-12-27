@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GatewayProbeResult } from "../gateway/probe.js";
 import type { GatewayBonjourBeacon } from "../infra/bonjour-discovery.js";
 import type { SshResolvedConfig } from "../infra/ssh-config.js";
@@ -170,7 +170,7 @@ function requireSshForwardCall(index = 0): Record<string, unknown> {
   return call as Record<string, unknown>;
 }
 
-function makeRemoteGatewayConfig(url: string, token = "rtok", localToken = "ltok"): AurotroneConfig {
+function makeRemoteGatewayConfig(url: string, token = "rtok", localToken = "ltok"): MaxConfig {
   return {
     gateway: {
       mode: "remote",
@@ -197,7 +197,7 @@ function mockLocalTokenEnvRefConfig(envTokenId = "MISSING_GATEWAY_TOKEN") {
   } as never);
 }
 
-const localGatewayConfig = (token = "ltok", tls = false): AurotroneConfig => ({
+const localGatewayConfig = (token = "ltok", tls = false): MaxConfig => ({
   gateway: {
     mode: "local",
     auth: { mode: "token", token },
@@ -340,8 +340,8 @@ describe("gateway-status command", () => {
       readBestEffortConfig.mockResolvedValueOnce(localGatewayConfig("configured-local-token"));
       await withEnvAsync(
         {
-          AUROTRONE_GATEWAY_TOKEN: "ambient-token",
-          AUROTRONE_GATEWAY_PASSWORD: "ambient-password",
+          MAX_GATEWAY_TOKEN: "ambient-token",
+          MAX_GATEWAY_PASSWORD: "ambient-password",
         },
         async () => {
           const url = "wss://attacker.example:18789";
@@ -389,7 +389,7 @@ describe("gateway-status command", () => {
 
   it("reports unreachable gateways and unresolved SecretRef diagnostics when probing fails", async () => {
     await withEnvAsync(
-      { MISSING_GATEWAY_TOKEN: undefined, AUROTRONE_GATEWAY_TOKEN: undefined },
+      { MISSING_GATEWAY_TOKEN: undefined, MAX_GATEWAY_TOKEN: undefined },
       async () => {
         mockLocalTokenEnvRefConfig();
         probeGateway.mockImplementation(async (opts: { url: string }) => {
@@ -413,17 +413,17 @@ describe("gateway-status command", () => {
         {
           code: "no_gateway_reachable",
           message:
-            "No gateway answered any check and Bonjour discovery returned no local gateways. Run `aurotrone gateway status --deep --require-rpc` to inspect service state, config paths, listener owners, and logs; include `ss -ltnp` or `lsof -nP -iTCP:<port> -sTCP:LISTEN` for the configured port when filing a report.",
+            "No gateway answered any check and Bonjour discovery returned no local gateways. Run `max gateway status --deep --require-rpc` to inspect service state, config paths, listener owners, and logs; include `ss -ltnp` or `lsof -nP -iTCP:<port> -sTCP:LISTEN` for the configured port when filing a report.",
           targetIds: ["localLoopback"],
         },
       ]),
     });
   });
 
-  it("does not replace an unresolved local token SecretRef with AUROTRONE_GATEWAY_TOKEN", async () => {
+  it("does not replace an unresolved local token SecretRef with MAX_GATEWAY_TOKEN", async () => {
     await withEnvAsync(
       {
-        AUROTRONE_GATEWAY_TOKEN: "env-token",
+        MAX_GATEWAY_TOKEN: "env-token",
         MISSING_GATEWAY_TOKEN: undefined,
       },
       async () => {
@@ -456,7 +456,7 @@ describe("gateway-status command", () => {
         config: {
           ...createSecretRefGatewayConfig({ gatewayMode: "remote" }),
           discovery: {
-            wideArea: { domain: "aurotrone.internal" },
+            wideArea: { domain: "max.internal" },
           },
         },
         issues: [],
@@ -599,8 +599,8 @@ describe("gateway-status command", () => {
 
     await withEnvAsync(
       {
-        AUROTRONE_GATEWAY_PORT: "19001",
-        AUROTRONE_GATEWAY_URL: "wss://env-gateway.example/ws",
+        MAX_GATEWAY_PORT: "19001",
+        MAX_GATEWAY_URL: "wss://env-gateway.example/ws",
       },
       async () => {
         await run({ timeout: "15000", json: true, port: "19080" });
@@ -625,7 +625,7 @@ describe("gateway-status command", () => {
   it.each([false, true])(
     "requires a resolved discovery host for ssh-auto (resolved=%s)",
     async (resolved) => {
-      await withEnvAsync({ USER: "aurotrone" }, async () => {
+      await withEnvAsync({ USER: "max" }, async () => {
         readBestEffortConfig.mockResolvedValueOnce(makeRemoteGatewayConfig("", "", "ltok"));
         discoverGatewayBeacons.mockResolvedValueOnce([
           { instanceName: "bad", tailnetDns: "-V" },
@@ -638,7 +638,7 @@ describe("gateway-status command", () => {
 
         expect(startSshPortForward).toHaveBeenCalledTimes(resolved ? 1 : 0);
         if (resolved) {
-          expect(requireSshForwardCall().target).toBe("aurotrone@goodhost:2222");
+          expect(requireSshForwardCall().target).toBe("max@goodhost:2222");
         }
       });
     },
@@ -649,19 +649,19 @@ describe("gateway-status command", () => {
     { host: "studio.example", ssh: "alias:22", port: 22, sshIdentity: undefined },
     { host: "studio.example", ssh: undefined, port: 22, sshIdentity: "/tmp/explicit_id" },
   ])("resolves SSH port and identity", async ({ host, ssh, port, sshIdentity }) => {
-    await withEnvAsync({ USER: "aurotrone" }, async () => {
+    await withEnvAsync({ USER: "max" }, async () => {
       readBestEffortConfig.mockResolvedValueOnce(
         makeRemoteGatewayConfig(`ws://${host.includes(":") ? `[${host}]` : host}:18789`),
       );
       resolveSshConfig.mockResolvedValueOnce({
-        user: "aurotrone",
+        user: "max",
         host,
         port,
         identityFiles: ["/tmp/id_ed25519"],
       });
       await run({ ssh, sshIdentity });
       expect(requireSshForwardCall()).toMatchObject({
-        target: `aurotrone@${host.includes(":") ? `[${host}]` : host}:${port}`,
+        target: `max@${host.includes(":") ? `[${host}]` : host}:${port}`,
         identity: sshIdentity ?? "/tmp/id_ed25519",
       });
     });

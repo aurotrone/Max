@@ -33,7 +33,7 @@ vi.mock("../harness/runtime-plugin.js", () => ({
   ensureSelectedAgentHarnessPlugin: vi.fn(async () => undefined),
 }));
 vi.mock("../harness/selection.js", () => ({
-  selectAgentHarness: vi.fn(() => ({ id: "aurotrone", contextEngineHostCapabilities: [] })),
+  selectAgentHarness: vi.fn(() => ({ id: "max", contextEngineHostCapabilities: [] })),
 }));
 
 async function runFallback(params: FallbackRunnerParams) {
@@ -61,7 +61,7 @@ function makeRefusalResult(provider: string, model: string): EmbeddedAgentRunRes
     sessionId: "session-1",
     provider,
     model,
-    agentHarnessId: "aurotrone",
+    agentHarnessId: "max",
     providerRefusal: { ...cyberRefusal },
   };
   return result;
@@ -176,7 +176,7 @@ describe("runEmbeddedAgentEntry cyber failover", () => {
       expect(runCandidate.mock.calls[1]?.[2]).toMatchObject({
         cyberAccessProgram: "daybreak_blue",
         authProfileId: "openai:pinned",
-        agentHarnessRuntimeOverride: "aurotrone",
+        agentHarnessRuntimeOverride: "max",
         resolvedModelSelection: { provider: "openai", modelId: "gpt-5.6" },
       });
       expect(result.result.payloads).toEqual([{ text: "recovered" }]);
@@ -486,7 +486,7 @@ describe("cyber failover against real fallback", () => {
       ? [{ text: "policy refusal", isError: true }]
       : [{ text: "primary model recovered" }];
     Object.assign(result.meta.agentMeta!, {
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
       ...(refused ? { providerRefusal: { provider: "openai", category: "cyber" } } : {}),
     });
     return result;

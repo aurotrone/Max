@@ -1,7 +1,7 @@
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "./aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "./max-state-db.js";
 import {
   readUserGitHubConnectionInDatabase,
   writeUserGitHubConnectionInDatabase,
@@ -12,9 +12,9 @@ export function updateUserGitHubConnection(
   owner: string,
   update: (current: UserGitHubConnection | undefined) => UserGitHubConnection,
   assertCurrent: () => void,
-  database?: AurotroneStateDatabaseOptions,
+  database?: MaxStateDatabaseOptions,
 ): UserGitHubConnection {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const current = readUserGitHubConnectionInDatabase(db, owner);
       const next = update(current);

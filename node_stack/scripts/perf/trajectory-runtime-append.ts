@@ -54,19 +54,19 @@ for (const name of ["home", "tmp"]) {
 }
 Object.assign(process.env, {
   HOME: path.join(root, "home"),
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: root,
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
 });
 const { replaceSessionEntry } = await import("../../src/config/sessions/session-accessor.js");
 const { sessionChanges } = await import("../../src/sessions/session-row-changes.js");
 const {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-  closeAurotroneAgentDatabasesAsync,
-} = await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+  closeMaxAgentDatabasesAsync,
+} = await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const { appendSqliteTrajectoryRuntimeEventsWithWriter: append } =
   await import("../../src/trajectory/runtime-store.sqlite.js");
 const {
@@ -86,13 +86,13 @@ const target = {
 await replaceSessionEntry(target, { sessionId, updatedAt: 1 });
 const options = {
   agentId: "main",
-  path: path.join(root, "agents/main/agent/aurotrone-agent.sqlite"),
+  path: path.join(root, "agents/main/agent/max-agent.sqlite"),
 };
-const database = openAurotroneAgentDatabase(options);
+const database = openMaxAgentDatabase(options);
 assert(database.db instanceof DatabaseSync);
 const native = database.db;
 const event = {
-  traceSchema: "aurotrone-trajectory",
+  traceSchema: "max-trajectory",
   schemaVersion: 1,
   traceId: sessionId,
   source: "runtime",
@@ -149,7 +149,7 @@ function summarize(samples: number[]) {
 }
 
 try {
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     ({ db }) => {
       const node = db.prepare(
         "INSERT INTO session_nodes(session_key,current_session_id,entry_json,updated_at) VALUES(?,?,?,1)",
@@ -220,7 +220,7 @@ try {
       },
       database,
       (operationLabel, write) =>
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           (current) => {
             const started = performance.now();
             const result = write(current);
@@ -331,7 +331,7 @@ try {
   ].map((sql) => ({ sql, plan: native.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(sessionId) }));
   const ownerRelative = "src/trajectory/runtime-store.sqlite.ts";
   const owner = path.join(
-    process.env.AUROTRONE_BENCH_BASELINE_DIR ?? fileURLToPath(new URL("../../", import.meta.url)),
+    process.env.MAX_BENCH_BASELINE_DIR ?? fileURLToPath(new URL("../../", import.meta.url)),
     ownerRelative,
   );
   const cacheBehavior =
@@ -407,6 +407,6 @@ try {
     await inspector.post("HeapProfiler.stopSampling");
   }
   inspector.disconnect();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

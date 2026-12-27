@@ -46,11 +46,11 @@ export type WorktreeBasePreparation = (options: {
 }) => Promise<ResolvedWorktreeBase>;
 
 const remoteDefaults = resolveGlobalMap<string, RemoteDefaultPreparation>(
-  Symbol.for("aurotrone.worktreeRemoteDefaults"),
+  Symbol.for("max.worktreeRemoteDefaults"),
 );
 const BASE_FRESHNESS_MS = 30_000;
 const baseObservers = resolveGlobalSet<(repoRoot: string, commit: string) => void>(
-  Symbol.for("aurotrone.worktreeBaseObservers"),
+  Symbol.for("max.worktreeBaseObservers"),
   "shared-state",
 );
 

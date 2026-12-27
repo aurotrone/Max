@@ -16,7 +16,7 @@ export type PairedDevice = Omit<PendingDevice, "requestId" | "silent" | "isRepai
   tokens?: DeviceTokenSummary[];
   approvedVia?: PairedDeviceApprovalKind;
   connected?: boolean;
-  managedBy?: "aurotrone-id";
+  managedBy?: "max-id";
   createdAtMs?: number;
   approvedAtMs?: number;
   lastSeenAtMs?: number;

@@ -19,7 +19,7 @@ const enLabs = {
     usageRankedToolIndex: {
       title: "Usage-ranked tool index",
       description:
-        "Prefer frequently and recently used tools in Code Mode, Tool Search, and MCP tool directory prompt indexes. Off by default. Stores tool IDs, scores, and timestamps for 90 days in operator-owned storage, excluding incognito sessions. Changes apply at the next prompt-prefix boundary. Inspect, import, or reset with aurotrone tools usage.",
+        "Prefer frequently and recently used tools in Code Mode, Tool Search, and MCP tool directory prompt indexes. Off by default. Stores tool IDs, scores, and timestamps for 90 days in operator-owned storage, excluding incognito sessions. Changes apply at the next prompt-prefix boundary. Inspect, import, or reset with max tools usage.",
     },
     composerPredictions: {
       title: "Composer predictions",
@@ -38,14 +38,14 @@ const enLabs = {
         "Try speech bubbles with compact tool activity. Home uses bubbles by default while enabled; each browser keeps its explicit conversation choices. Disabling this lab restores the standard view without clearing those choices.",
     },
     hostDesktop: {
-      title: "Desktop on the computer running Aurotrone",
+      title: "Desktop on the computer running Max",
       description:
-        "Watch and control the computer running Aurotrone from the Desktop panel through its existing VNC or Screen Sharing server.",
+        "Watch and control the computer running Max from the Desktop panel through its existing VNC or Screen Sharing server.",
     },
-    aurotroneId: {
-      title: "Aurotrone ID remote access",
+    maxId: {
+      title: "Max ID remote access",
       description:
-        "Open this auro from your other devices and invite people. To get started, sign in from the account menu and choose Turn on remote access. Manage who has access on the Access page. While off, this feature does not contact Aurotrone ID.",
+        "Open this auro from your other devices and invite people. To get started, sign in from the account menu and choose Turn on remote access. Manage who has access on the Access page. While off, this feature does not contact Max ID.",
     },
     workerDesktop: {
       title: "Cloud device desktop",

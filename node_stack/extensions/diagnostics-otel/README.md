@@ -1,13 +1,13 @@
-# @aurotrone/diagnostics-otel
+# @max/diagnostics-otel
 
-Official OpenTelemetry diagnostics exporter for Aurotrone.
+Official OpenTelemetry diagnostics exporter for Max.
 
-This plugin exports Aurotrone Gateway traces, metrics, and logs to an OTLP collector for observability stacks such as Grafana, Datadog, Honeycomb, New Relic, Tempo, and compatible collectors. It can also write diagnostic log records as stdout JSONL for container log pipelines.
+This plugin exports Max Gateway traces, metrics, and logs to an OTLP collector for observability stacks such as Grafana, Datadog, Honeycomb, New Relic, Tempo, and compatible collectors. It can also write diagnostic log records as stdout JSONL for container log pipelines.
 
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/diagnostics-otel
+max plugins install @max/diagnostics-otel
 ```
 
 Restart the Gateway after installing or updating the plugin.
@@ -18,10 +18,10 @@ Enable the plugin, set `diagnostics.otel.enabled` to `true`, and set the collect
 
 The full config surface, metric names, span names, and collector examples live in the docs:
 
-- https://docs.aurotrone.ai/gateway/opentelemetry
+- https://docs.max.ai/gateway/opentelemetry
 
 ## Package
 
 - Plugin id: `diagnostics-otel`
-- Package: `@aurotrone/diagnostics-otel`
-- Minimum Aurotrone host: `2026.4.25`
+- Package: `@max/diagnostics-otel`
+- Minimum Max host: `2026.4.25`

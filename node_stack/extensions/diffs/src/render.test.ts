@@ -31,7 +31,7 @@ it("renders before/after input into a complete viewer document", async () => {
 
   expect(rendered).toMatchObject({ title: "example.ts", fileCount: 1 });
   contains(rendered.html, [
-    "data-aurotrone-diff-root",
+    "data-max-diff-root",
     "../../assets/viewer.js",
     "--diffs-line-height: 24px;",
     "--diffs-font-size: 15px;",

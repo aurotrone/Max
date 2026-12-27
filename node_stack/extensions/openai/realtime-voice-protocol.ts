@@ -4,11 +4,11 @@ import type {
   RealtimeVoiceBargeInOptions,
   RealtimeVoicePlaybackItem,
   RealtimeVoiceToolResultOptions,
-} from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/realtime-voice";
 import {
   REALTIME_VOICE_AUDIO_FORMAT_G711_ULAW_8KHZ,
   realtimeVoiceAudioDurationMs,
-} from "aurotrone/plugin-sdk/realtime-voice-provider";
+} from "max/plugin-sdk/realtime-voice-provider";
 import type { OpenAIRealtimeHost } from "./realtime-host.js";
 import {
   AZURE_OPENAI_REALTIME_INPUT_TRANSCRIPTION_MODEL,
@@ -287,7 +287,7 @@ export abstract class OpenAIRealtimeProtocol {
       this.responseCancelInFlight = true;
     }
     if (cancelResponse) {
-      const eventId = `aurotrone-response-cancel-${randomUUID()}`;
+      const eventId = `max-response-cancel-${randomUUID()}`;
       this.manualResponseCancelEventId = eventId;
       this.sendEvent({ type: "response.cancel", event_id: eventId }, "reason=barge-in");
     }
@@ -321,7 +321,7 @@ export abstract class OpenAIRealtimeProtocol {
       return;
     }
     this.responseCreateState = "in-flight";
-    const eventId = `aurotrone-response-create-${randomUUID()}`;
+    const eventId = `max-response-create-${randomUUID()}`;
     this.manualResponseCreateEventId = eventId;
     this.sendEvent({
       type: "response.create",
@@ -340,7 +340,7 @@ export abstract class OpenAIRealtimeProtocol {
     if (!text) {
       return;
     }
-    const eventId = `aurotrone-standalone-speech-${randomUUID()}`;
+    const eventId = `max-standalone-speech-${randomUUID()}`;
     this.standaloneSpeechEventId = eventId;
     this.responseCreateState = "in-flight";
     this.sendEvent({

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 import { promisify } from "node:util";
-import { createOpenAIResponsesTransportStreamFn } from "@aurotrone/ai/transports";
+import { createOpenAIResponsesTransportStreamFn } from "@max/ai/transports";
 import { Type } from "typebox";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
@@ -244,7 +244,7 @@ it.each(["HTTP", "WebSocket", "terminated"])("finalizes after %s failure", async
     );
     expect(attempt).toMatchObject({
       terminal: { kind: "ok" },
-      settledTurnFinalizationContext: { source: "aurotrone-transcript" },
+      settledTurnFinalizationContext: { source: "max-transcript" },
     });
     const input = createSettledFinalizationTestInput(attempt, await admission.admit("embedded"));
     const modelIdentity = { provider: model.provider, model: model.id };

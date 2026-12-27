@@ -25,7 +25,7 @@ export function createMigrationResourceFixture(
   useNoBundledPlugins();
   const id = `migration-resource-${fixtureId++}`;
   const providerIds = options.secondProvider ? [id, `${id}-second`] : [id];
-  const key = `__aurotrone_${id}`;
+  const key = `__max_${id}`;
   const root = fs.realpathSync(makePluginLoaderTempDir());
   const state = {
     connections: [] as Connection[],
@@ -143,7 +143,7 @@ export function createMigrationResourceFixture(
     });
     }`,
   });
-  writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
+  writeFixtureJson(plugin.dir, "max.plugin.json", {
     id,
     contracts: { migrationProviders: providerIds },
     configSchema: { type: "object", additionalProperties: false, properties: {} },

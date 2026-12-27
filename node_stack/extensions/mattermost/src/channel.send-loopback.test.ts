@@ -1,10 +1,10 @@
 import type { ServerResponse } from "node:http";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { withServer } from "max/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { mattermostPlugin } from "./channel.js";
 import { deliverMattermostReplyPayload } from "./mattermost/reply-delivery.js";
 import { sendMessageMattermost } from "./mattermost/send.js";
@@ -23,12 +23,12 @@ vi.mock("./mattermost/runtime-api.js", async () => ({
   loadOutboundMediaFromUrl,
 }));
 
-function loopbackConfig(baseUrl: string, botToken = "loopback-fixture"): AurotroneConfig {
+function loopbackConfig(baseUrl: string, botToken = "loopback-fixture"): MaxConfig {
   const mattermost = { baseUrl, botToken, network: { dangerouslyAllowPrivateNetwork: true } };
   return { channels: { mattermost } };
 }
 
-async function sendPrepared(cfg: AurotroneConfig, params: Record<string, unknown>) {
+async function sendPrepared(cfg: MaxConfig, params: Record<string, unknown>) {
   const context = { cfg, to: `channel:${CHANNEL_ID}`, accountId: "default" };
   const text = typeof params.message === "string" ? params.message : "";
   const payload = await mattermostPlugin.actions!.prepareSendPayload!({
@@ -66,7 +66,7 @@ function expectPost(requests: Request[], message: string) {
 }
 
 async function withMattermostServer(
-  run: (cfg: AurotroneConfig, requests: Request[]) => Promise<void>,
+  run: (cfg: MaxConfig, requests: Request[]) => Promise<void>,
   reply: Reply = defaultReply,
   token?: string,
 ) {

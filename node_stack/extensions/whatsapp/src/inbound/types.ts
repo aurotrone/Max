@@ -3,8 +3,8 @@ import type {
   ChannelInboundMediaInput,
   MediaPlaceholderTextFact,
   NormalizedLocation,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import type { PollInput } from "aurotrone/plugin-sdk/poll-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import type { PollInput } from "max/plugin-sdk/poll-runtime";
 import type { WhatsAppIdentity, WhatsAppReplyContext, WhatsAppSelfIdentity } from "../identity.js";
 import type { WhatsAppQuotedMessageKey } from "../quoted-message.js";
 import type { WhatsAppInboundAdmission } from "./admission.js";

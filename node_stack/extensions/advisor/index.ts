@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { definePluginEntry, type PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry, type PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
 
 const REVIEW_TIMEOUT_MS = 120_000;
 const RUN_CONTEXT_NAMESPACE = "advisor:admitted-run";
@@ -135,8 +135,8 @@ export default definePluginEntry({
                     "the effective tool policy restricts Codex native tools for this session",
                     "tool_policy",
                   ],
-                  ["Aurotrone sandboxing is active for this session", "sandbox"],
-                  ["Aurotrone exec host=node is active for this session", "exec_host_node"],
+                  ["Max sandboxing is active for this session", "sandbox"],
+                  ["Max exec host=node is active for this session", "exec_host_node"],
                 ].find(([message]) =>
                   error.message.startsWith(
                     `Codex-native /btw side-question mode is unavailable because ${message}.`,

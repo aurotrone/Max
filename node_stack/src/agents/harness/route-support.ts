@@ -30,7 +30,7 @@ export function resolveAgentHarnessRouteRejection(
   if (route?.requestTransportOverrides === "present") {
     return {
       ...unsupported(`${facts.runtimeName} cannot reproduce authored request transport overrides`),
-      fallbackRuntime: "aurotrone" as const,
+      fallbackRuntime: "max" as const,
     };
   }
   if (route?.runtimePolicy) {

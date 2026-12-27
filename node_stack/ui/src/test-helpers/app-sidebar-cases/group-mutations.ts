@@ -39,7 +39,7 @@ function dispatchDragEvent(
 }
 
 describe("AppSidebar group mutation collapsed state", () => {
-  const COLLAPSED_STORAGE_KEY = "aurotrone:sidebar:sessions:collapsed-sections";
+  const COLLAPSED_STORAGE_KEY = "max:sidebar:sessions:collapsed-sections";
   let restoreDialogPolyfill: () => void;
 
   beforeEach(() => {
@@ -90,7 +90,7 @@ describe("AppSidebar group mutation collapsed state", () => {
 
   const dialogForm = (defaults: boolean) =>
     waitForFast(() => {
-      const form = document.body.querySelector<HTMLFormElement>("aurotrone-modal-dialog form");
+      const form = document.body.querySelector<HTMLFormElement>("max-modal-dialog form");
       expect(form).not.toBeNull();
       if (defaults) {
         expect(form?.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(
@@ -113,7 +113,7 @@ describe("AppSidebar group mutation collapsed state", () => {
   async function renameGroupThroughDialog(sidebar: SidebarLifecycleState, name: string) {
     await selectGroupMenuAction(sidebar, "rename-group");
     await waitForFast(() =>
-      requiredElement(document.body, 'aurotrone-modal-dialog input[name="value"]'),
+      requiredElement(document.body, 'max-modal-dialog input[name="value"]'),
     );
     await submitInputDialog(name);
     await vi.dynamicImportSettled();
@@ -121,7 +121,7 @@ describe("AppSidebar group mutation collapsed state", () => {
 
   function confirmButton() {
     return waitForFast(() =>
-      requiredElement(document.body, "aurotrone-modal-dialog aurotrone-modal-actions .btn.danger"),
+      requiredElement(document.body, "max-modal-dialog max-modal-actions .btn.danger"),
     );
   }
 
@@ -179,13 +179,13 @@ describe("AppSidebar group mutation collapsed state", () => {
         expect(harness.groupsRename).toHaveBeenCalledExactlyOnceWith("Alpha", "Beta"),
       );
       await waitForFast(() =>
-        expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull(),
+        expect(document.body.querySelector("max-modal-dialog")).toBeNull(),
       );
       expect(replacement.groupsRename).not.toHaveBeenCalled();
       return;
     }
     expectNoGroupMutations(harness, replacement);
-    expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
+    expect(document.body.querySelector("max-modal-dialog")).toBeNull();
 
     const current = transition === "replacement" ? replacement : harness;
     await selectGroupMenuAction(sidebar, action);
@@ -233,11 +233,11 @@ describe("AppSidebar group mutation collapsed state", () => {
       if (operation === "rename" && !succeeds) {
         await waitForFast(() =>
           expect(
-            document.body.querySelector("aurotrone-modal-dialog [role=alert]")?.textContent,
+            document.body.querySelector("max-modal-dialog [role=alert]")?.textContent,
           ).toContain("rename failed"),
         );
         expect(
-          document.body.querySelector<HTMLInputElement>('aurotrone-modal-dialog input[name="value"]')
+          document.body.querySelector<HTMLInputElement>('max-modal-dialog input[name="value"]')
             ?.value,
         ).toBe("Beta");
       }
@@ -264,11 +264,11 @@ describe("AppSidebar group mutation collapsed state", () => {
     rename.resolve("stale");
     await waitForFast(() =>
       expect(
-        document.body.querySelector("aurotrone-modal-dialog [role=alert]")?.textContent,
+        document.body.querySelector("max-modal-dialog [role=alert]")?.textContent,
       ).toContain("Connection changed"),
     );
     expect(
-      document.body.querySelector<HTMLInputElement>('aurotrone-modal-dialog input[name="value"]')
+      document.body.querySelector<HTMLInputElement>('max-modal-dialog input[name="value"]')
         ?.value,
     ).toBe("Beta");
 
@@ -280,7 +280,7 @@ describe("AppSidebar group mutation collapsed state", () => {
     async (reconnected) => {
       const { sidebar, provider, harness, gatewayHarness } = await mountCollapsedGroup({});
       const toast = reconnected
-        ? provider.appendChild(document.createElement("aurotrone-toast-host"))
+        ? provider.appendChild(document.createElement("max-toast-host"))
         : null;
       await toast?.updateComplete;
       await selectGroupMenuAction(sidebar, "delete-group");
@@ -291,7 +291,7 @@ describe("AppSidebar group mutation collapsed state", () => {
       } else {
         const cancel = await waitForFast(() => {
           const buttons = document.body.querySelectorAll<HTMLButtonElement>(
-            "aurotrone-modal-dialog aurotrone-modal-actions .btn",
+            "max-modal-dialog max-modal-actions .btn",
           );
           expect(buttons).toHaveLength(2);
           return buttons[1]!;
@@ -299,7 +299,7 @@ describe("AppSidebar group mutation collapsed state", () => {
         cancel.click();
       }
       await waitForFast(() =>
-        expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull(),
+        expect(document.body.querySelector("max-modal-dialog")).toBeNull(),
       );
 
       expect(harness.groupsDelete).not.toHaveBeenCalled();

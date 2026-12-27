@@ -8,7 +8,7 @@ import { hasResolvedRosterBeforeMigrations } from "../config/agent-roster-proven
 import { readConfigFileSnapshot, resolveConfigSnapshotHash } from "../config/config.js";
 import { migrateLegacyMainSessionKeys } from "../config/sessions/legacy-main-session-migration.js";
 import { projectSetupConfigChanges } from "../config/source-value-projection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 
 export type FirstOnboardingAgent = { name: string; team?: boolean };
@@ -23,10 +23,10 @@ export function validateFirstOnboardingAgentName(value: string | undefined): str
 }
 
 function mergeOnboardingCandidate(params: {
-  base: AurotroneConfig;
-  candidate: AurotroneConfig;
-  currentRuntime: AurotroneConfig;
-}): AurotroneConfig {
+  base: MaxConfig;
+  candidate: MaxConfig;
+  currentRuntime: MaxConfig;
+}): MaxConfig {
   const merged = projectSetupConfigChanges(params.currentRuntime, params.base, params.candidate);
   return {
     ...merged,
@@ -38,17 +38,17 @@ function mergeOnboardingCandidate(params: {
 }
 
 export async function ensureOnboardingAgent(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspace: string;
   firstAgent?: FirstOnboardingAgent;
   preserveCandidateRoster?: boolean;
-  baseConfig?: AurotroneConfig;
+  baseConfig?: MaxConfig;
   expectedConfigHash?: string | null;
   beforePersistentApply?: () => void;
   skipBootstrap?: true;
 }): Promise<{
-  config: AurotroneConfig;
-  configBase: AurotroneConfig;
+  config: MaxConfig;
+  configBase: MaxConfig;
   agentId: string;
   bootstrapPending: boolean;
   createdAgent: boolean;
@@ -65,10 +65,10 @@ export async function ensureOnboardingAgent(params: {
   const hasExpectedConfigHash = Object.hasOwn(params, "expectedConfigHash");
   let before = hasExpectedConfigHash ? await readConfigFileSnapshot() : undefined;
   if (before?.exists && !before.valid) {
-    throw new Error("Cannot create the first agent from an invalid Aurotrone config.");
+    throw new Error("Cannot create the first agent from an invalid Max config.");
   }
   if (before && (resolveConfigSnapshotHash(before) ?? null) !== params.expectedConfigHash) {
-    throw new Error("Aurotrone config changed before first-agent creation. Retry setup.");
+    throw new Error("Max config changed before first-agent creation. Retry setup.");
   }
   const candidateRoster = listAgentEntries(params.config);
   const firstEntry = candidateRoster[0];
@@ -82,7 +82,7 @@ export async function ensureOnboardingAgent(params: {
     before ??= await readConfigFileSnapshot();
     if (hasCandidateRoster || hasResolvedRosterBeforeMigrations(before)) {
       throw new Error(
-        "The requested team was not created because an agent roster already exists. Use `aurotrone agents team create` to add a team.",
+        "The requested team was not created because an agent roster already exists. Use `max agents team create` to add a team.",
       );
     }
   }
@@ -97,7 +97,7 @@ export async function ensureOnboardingAgent(params: {
   }
   before ??= await readConfigFileSnapshot();
   if (before.exists && !before.valid) {
-    throw new Error("Cannot create the first agent from an invalid Aurotrone config.");
+    throw new Error("Cannot create the first agent from an invalid Max config.");
   }
   const effective = before.config;
   const candidateBase = params.baseConfig ?? effective;
@@ -148,10 +148,10 @@ export async function ensureOnboardingAgent(params: {
   const createdTeam = "coordinatorId" in created;
   const after = await readConfigFileSnapshot();
   if (!after.valid) {
-    throw new Error("Agent creation wrote an invalid Aurotrone config.");
+    throw new Error("Agent creation wrote an invalid Max config.");
   }
   if (created.configHash && after.hash !== created.configHash) {
-    throw new Error("Aurotrone config changed after first-agent creation. Retry setup.");
+    throw new Error("Max config changed after first-agent creation. Retry setup.");
   }
   const config = mergeOnboardingCandidate({
     base: candidateBase,

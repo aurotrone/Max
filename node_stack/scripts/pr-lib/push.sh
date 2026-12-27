@@ -294,7 +294,7 @@ push_prep_head_once() {
   fi
   local merge_commit
   merge_commit=$(pr_git rev-list --min-parents=2 --max-count=1 "$lease_sha..$prep_head_sha") || return 1
-  local push_mode="${AUROTRONE_PR_PUSH_MODE:-auto}"
+  local push_mode="${MAX_PR_PUSH_MODE:-auto}"
   if [ "${PREP_PUBLICATION_PURPOSE:-qualified}" = proof ]; then
     verify_prep_commit_range_signed "$lease_sha" "$prep_head_sha" "$publication_baseline" || return 1
     push_mode=git
@@ -313,9 +313,9 @@ push_prep_head_once() {
     return $?
   fi
 
-  if ! verify_prep_commit_range_signed "$lease_sha" "$prep_head_sha" "$publication_baseline" && [ "${AUROTRONE_ALLOW_UNSIGNED_GIT_PUSH:-}" != "1" ]; then
+  if ! verify_prep_commit_range_signed "$lease_sha" "$prep_head_sha" "$publication_baseline" && [ "${MAX_ALLOW_UNSIGNED_GIT_PUSH:-}" != "1" ]; then
     echo "Refusing git-protocol PR branch push because it can publish unsigned commits." >&2
-    echo "Sign the prep commit, use GitHub createCommitOnBranch, or set AUROTRONE_ALLOW_UNSIGNED_GIT_PUSH=1 for an explicit manual override." >&2
+    echo "Sign the prep commit, use GitHub createCommitOnBranch, or set MAX_ALLOW_UNSIGNED_GIT_PUSH=1 for an explicit manual override." >&2
     return 2
   fi
 

@@ -290,14 +290,14 @@ function renderCaptureStartupStatusRow(status: CaptureStartupProbeStatus | null)
 
 export function renderCaptureStartupInstructions(status: CaptureStartupStatus | null): string {
   const proxyStart = "pnpm proxy:start --port 7799";
-  const gatewayStart = `AUROTRONE_DEBUG_PROXY_ENABLED=1 \\
-AUROTRONE_DEBUG_PROXY_REQUIRE=1 \\
-AUROTRONE_DEBUG_PROXY_URL=http://127.0.0.1:7799 \\
-pnpm aurotrone gateway --port 18789 --bind loopback`;
+  const gatewayStart = `MAX_DEBUG_PROXY_ENABLED=1 \\
+MAX_DEBUG_PROXY_REQUIRE=1 \\
+MAX_DEBUG_PROXY_URL=http://127.0.0.1:7799 \\
+pnpm max gateway --port 18789 --bind loopback`;
   const qaStart = "pnpm qa:lab:ui --port 43124 --control-ui-url http://127.0.0.1:18789/";
   const caInstall = "pnpm proxy:install-ca";
   const caTrust =
-    'sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$HOME/.aurotrone/debug-proxy/certs/root-ca.pem"';
+    'sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$HOME/.max/debug-proxy/certs/root-ca.pem"';
   return `<div class="capture-startup-state">
     <div class="capture-startup-title">Proxy capture is not running yet.</div>
     <div class="text-dimmed text-sm capture-startup-copy">

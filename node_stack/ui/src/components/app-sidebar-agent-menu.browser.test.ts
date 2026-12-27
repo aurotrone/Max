@@ -156,7 +156,7 @@ describe.runIf("__vitest_browser__" in globalThis)("sidebar agent menu layout", 
     await menuShown;
 
     expect(
-      sidebar.querySelector(".sidebar-agent-card__main")?.closest("aurotrone-tooltip"),
+      sidebar.querySelector(".sidebar-agent-card__main")?.closest("max-tooltip"),
     ).toBeNull();
 
     const tiles = Array.from(
@@ -253,7 +253,7 @@ describe.runIf("__vitest_browser__" in globalThis)("sidebar agent menu layout", 
       await import("./app-sidebar.tsx");
       await import("./sidebar-agent-roster.tsx");
       const { sidebar } = await mountAgents({} as GatewayBrowserClient, [
-        { id: "main", name: "Aurotrone" },
+        { id: "main", name: "Max" },
         { id: "research", name: "Research" },
       ]);
       await document.fonts.ready;

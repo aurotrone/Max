@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { waitForControlUiProofSurface } from "../test-helpers/control-ui-e2e-screenshot.ts";
 import {
@@ -49,7 +49,7 @@ suite.define(() => {
           {
             ...composerSession,
             thinkingLevel: "high",
-            agentRuntime: { id: "aurotrone", source: "session" },
+            agentRuntime: { id: "max", source: "session" },
           },
         ],
         models: [
@@ -62,7 +62,7 @@ suite.define(() => {
             thinkingDefault: "high",
             supportsFastMode: true,
             available: true,
-            agentRuntime: { id: "aurotrone", source: "model" },
+            agentRuntime: { id: "max", source: "model" },
             serviceTiers: ["priority", "ultrafast"],
           }),
         ],

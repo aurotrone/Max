@@ -1,5 +1,5 @@
-import type { SystemAgentChatParams } from "@aurotrone/gateway-protocol";
-import type { SystemAgentPluginReference } from "@aurotrone/gateway-protocol/system-agent-context";
+import type { SystemAgentChatParams } from "@max/gateway-protocol";
+import type { SystemAgentPluginReference } from "@max/gateway-protocol/system-agent-context";
 import {
   readSystemAgentSessionInvalidatedErrorDetails,
   readSystemAgentInferenceUnavailableErrorDetails,
@@ -11,7 +11,7 @@ import { canCallGatewayMethod } from "../../lib/gateway-methods.ts";
 export type CustodianSessionVariant = "onboarding" | "new-agent" | "caretaker";
 
 export function canCallCustodianChat(snapshot: ApplicationGatewaySnapshot): boolean {
-  return canCallGatewayMethod(snapshot, "aurotrone.chat", "operator.admin", {
+  return canCallGatewayMethod(snapshot, "max.chat", "operator.admin", {
     requireAdvertisement: false,
   });
 }

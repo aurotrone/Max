@@ -61,7 +61,7 @@ describe("buildSystemPromptParams", () => {
   it.each(["workspace", "cwd", "configured", "invalid", "absent"] as const)(
     "resolves the repository with %s discovery",
     async (source) => {
-      const temp = tempDirs.make("aurotrone-repo-");
+      const temp = tempDirs.make("max-repo-");
       const repoRoot = path.join(temp, "repo");
       const workspaceDir =
         source === "cwd" || source === "absent"
@@ -89,7 +89,7 @@ describe("buildSystemPromptParams", () => {
   );
 
   it("discovers repositories without synchronous filesystem work", async () => {
-    const workspaceDir = tempDirs.make("aurotrone-async-repo-");
+    const workspaceDir = tempDirs.make("max-async-repo-");
     await fs.mkdir(path.join(workspaceDir, ".git"));
     const stat = vi.spyOn(fsSync, "statSync");
     try {
@@ -101,8 +101,8 @@ describe("buildSystemPromptParams", () => {
   });
 
   it("does not rediscover the repository after preparation", async () => {
-    const workspaceDir = tempDirs.make("aurotrone-prepared-norepo-");
-    const repoRoot = tempDirs.make("aurotrone-late-repo-");
+    const workspaceDir = tempDirs.make("max-prepared-norepo-");
+    const repoRoot = tempDirs.make("max-late-repo-");
     const preparedRepoRoot = await resolveSystemPromptRepoRoot({ workspaceDir });
     await fs.mkdir(path.join(repoRoot, ".git"));
     expect(buildParams({ preparedRepoRoot, workspaceDir, cwd: repoRoot }).repoRoot).toBeUndefined();

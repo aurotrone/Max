@@ -7,12 +7,12 @@ import { SessionGitHubReadinessResultSchema } from "../packages/gateway-protocol
 import { resolveExecutablePath } from "../src/infra/executable-path.js";
 import { runCommandWithTimeout } from "../src/process/exec.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 
 const TEST_TIMEOUT_MS = 180_000;
-const instances: AurotroneTestInstance[] = [];
+const instances: MaxTestInstance[] = [];
 
 afterEach(async () => {
   await Promise.allSettled(instances.splice(0).map((instance) => instance.cleanup()));
@@ -26,9 +26,9 @@ describe("GitHub CLI authorization preflight", () => {
       const gatewayPath = path.dirname(process.execPath);
       expect(resolveExecutablePath("gh", { env: { PATH: gatewayPath } })).toBeUndefined();
 
-      const instance = await createAurotroneTestInstance({
+      const instance = await createMaxTestInstance({
         name: "github-cli-preflight",
-        env: { PATH: gatewayPath, AUROTRONE_PATH_BOOTSTRAPPED: "1" },
+        env: { PATH: gatewayPath, MAX_PATH_BOOTSTRAPPED: "1" },
       });
       instances.push(instance);
       await instance.startGateway();
@@ -53,7 +53,7 @@ describe("GitHub CLI authorization preflight", () => {
 });
 
 it("observes configured GitHub host readiness through the shipped CLI and owned Gateway", async () => {
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "github-host-readiness-cli",
     config: {
       gateway: {

@@ -7,22 +7,22 @@ import {
 } from "../config/legacy.default-agent-owner.js";
 import {
   resolveLegacyAgentRosterOwner,
-  type AurotroneConfigWithLegacyRoster,
+  type MaxConfigWithLegacyRoster,
 } from "../config/legacy.roster.js";
 import { isPerAgentSessionStoreConfig } from "../config/sessions/session-store-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { LegacyStateDetection } from "./state-migrations.types.js";
 
 const DEFERRED_LEGACY_OWNER_MESSAGE =
   "Deferred legacy agent/session migration: select an agent owner";
 
 export function hasCustomAgentDirOverride(env: NodeJS.ProcessEnv): boolean {
-  return Boolean(env.AUROTRONE_AGENT_DIR?.trim() || env.PI_CODING_AGENT_DIR?.trim());
+  return Boolean(env.MAX_AGENT_DIR?.trim() || env.PI_CODING_AGENT_DIR?.trim());
 }
 
 export function resolveLegacyStateMigrationOwner(params: {
-  cfg: AurotroneConfig;
-  locatorConfig: AurotroneConfigWithLegacyRoster;
+  cfg: MaxConfig;
+  locatorConfig: MaxConfigWithLegacyRoster;
   env: NodeJS.ProcessEnv;
   homedir: () => string;
 }) {

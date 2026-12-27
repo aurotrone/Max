@@ -1,5 +1,5 @@
 import type { SessionAcpMeta, SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type {
   AcpSessionControlBinding,
   AcpSessionControlConstraint,
@@ -12,7 +12,7 @@ export type AcpSessionMutationParams = {
   expectedControlBinding?: AcpSessionControlBinding;
   sessionKey: string;
   agentId?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   databasePath?: string;
   now?: () => number;

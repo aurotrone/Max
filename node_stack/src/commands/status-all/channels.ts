@@ -1,8 +1,8 @@
 import fs from "node:fs";
-import { sha256HexPrefixCore } from "@aurotrone/normalization-core/node-crypto";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { sha256HexPrefixCore } from "@max/normalization-core/node-crypto";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { sanitizeForLog } from "../../../packages/terminal-core/src/ansi.js";
 import {
   resolveInspectedChannelAccount,
@@ -23,7 +23,7 @@ import {
   hasRuntimeCredentialAvailable,
   markConfiguredUnavailableCredentialStatusesAvailable,
 } from "../../channels/status/read-model.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatPhoneNumberForCli } from "../../infra/phone-number-presentation.js";
 import { listExplicitConfiguredChannelIdsForConfig } from "../../plugins/channel-plugin-ids.js";
 import { resolveMissingOfficialExternalChannelPluginRepairHints } from "../../plugins/official-external-plugin-repair-hints.js";
@@ -56,10 +56,10 @@ function summarizeSources(sources: Array<string | undefined>): string {
 }
 
 export async function buildChannelsTable(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   opts?: {
     showSecrets?: boolean;
-    sourceConfig?: AurotroneConfig;
+    sourceConfig?: MaxConfig;
     includeSetupFallbackPlugins?: boolean;
     liveChannelStatus?: unknown;
   },
@@ -450,7 +450,7 @@ export async function buildChannelsTable(
       )
         ? "dependency tree corrupted"
         : "registration failed";
-    addFallbackRow(channelId, "warn", `plugin load failed: ${reason}; run aurotrone doctor --fix`);
+    addFallbackRow(channelId, "warn", `plugin load failed: ${reason}; run max doctor --fix`);
   }
 
   const explicitConfiguredChannelIds = new Set([

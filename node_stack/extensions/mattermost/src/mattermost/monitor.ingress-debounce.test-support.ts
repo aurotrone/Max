@@ -2,22 +2,22 @@ import path from "node:path";
 import {
   createInboundDebouncer,
   resolveInboundDebounceMs,
-} from "aurotrone/plugin-sdk/channel-inbound-debounce";
+} from "max/plugin-sdk/channel-inbound-debounce";
 import {
   createChannelIngressQueueForTests,
   observeChannelIngressQueueWrite,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { dispatchInboundMessage } from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { dispatchInboundMessage } from "max/plugin-sdk/reply-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import * as sqliteRuntimeTesting from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import * as sqliteRuntimeTesting from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 import { useIngressFixtureCleanup } from "../../../test-support/ingress-fixture-cleanup.test-support.js";
-import type { AurotroneConfig } from "./runtime-api.js";
+import type { MaxConfig } from "./runtime-api.js";
 
 type Post = {
   id: string;
@@ -37,9 +37,9 @@ type Transport = {
 type InboundDispatchParams = Parameters<typeof dispatchInboundMessage>[0];
 
 export function registerMattermostIngressDebounceTests(harness: {
-  testConfig: AurotroneConfig;
+  testConfig: MaxConfig;
   createRuntimeCore: (
-    config: AurotroneConfig,
+    config: MaxConfig,
     route: undefined,
     overrides: {
       inboundDebounceMs?: number;
@@ -56,7 +56,7 @@ export function registerMattermostIngressDebounceTests(harness: {
     sendMessageMattermost: Mock;
     resolveChannelInfo: Mock;
   };
-  startTransport: (config: AurotroneConfig, abort: AbortController, ready: () => void) => Transport;
+  startTransport: (config: MaxConfig, abort: AbortController, ready: () => void) => Transport;
 }) {
   const { testConfig, mockState } = harness;
   const dirs = useAutoCleanupTempDirTracker((cleanup) =>
@@ -64,8 +64,8 @@ export function registerMattermostIngressDebounceTests(harness: {
       // Disposed collectors can leave asynchronous database resources behind.
       const closed = await Promise.allSettled(
         [...dirs.dirs].map((directory) =>
-          sqliteRuntimeTesting.closeAurotroneStateDatabaseByPathAsync(
-            path.join(directory, "state", "aurotrone.sqlite"),
+          sqliteRuntimeTesting.closeMaxStateDatabaseByPathAsync(
+            path.join(directory, "state", "max.sqlite"),
           ),
         ),
       );
@@ -84,7 +84,7 @@ export function registerMattermostIngressDebounceTests(harness: {
   const contexts = () => mockState.dispatchInboundMessage.mock.calls.map(([p]) => p.ctx);
   function fixture(signal: AbortSignal, debounceMs = 1_000, liveConfig = false) {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
-    const stateDir = dirs.make("aurotrone-mm-batch-");
+    const stateDir = dirs.make("max-mm-batch-");
     const queue = createChannelIngressQueueForTests<{
       version: 1;
       receivedAt: number;
@@ -95,7 +95,7 @@ export function registerMattermostIngressDebounceTests(harness: {
       stateDir,
     });
     mockState.ingressQueue = queue;
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...testConfig,
       ...(liveConfig ? { messages: { inbound: { debounceMs: 0 } } } : {}),
       channels: {
@@ -313,7 +313,7 @@ export function registerMattermostIngressDebounceTests(harness: {
   });
 
   it.for([
-    { name: "command", special: { message: "@aurotrone /new" }, expected: "/new" },
+    { name: "command", special: { message: "@max /new" }, expected: "/new" },
     {
       name: "attachment",
       special: { message: "document", fileIds: ["owned-file"] },
@@ -508,7 +508,7 @@ export function registerMattermostIngressDebounceTests(harness: {
     });
     const provider = await f.start();
     await f.post(provider, { id: "cancel-active", message: "active" });
-    await f.post(provider, { id: "cancel-immediate", message: "@aurotrone /new" });
+    await f.post(provider, { id: "cancel-immediate", message: "@max /new" });
     await f.join(entered.promise);
     expect(f.bodies()).toEqual(["active"]);
     await provider.stop();

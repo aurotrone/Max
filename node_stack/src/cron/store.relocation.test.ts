@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { withStateMigrationBackupForTest } from "../state/aurotrone-state-schema.test-support.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { withStateMigrationBackupForTest } from "../state/max-state-schema.test-support.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolveCronJobConfigRevision } from "./config-revision.js";
 import { readCronScratchSnapshot } from "./scratch-read.js";
 import {
@@ -33,7 +33,7 @@ import { createCronScheduledRunId } from "./store/run-request-id.js";
 
 function storedPartition(jobId: string): string {
   const row = expectDefined(
-    openAurotroneStateDatabase()
+    openMaxStateDatabase()
       .db.prepare("SELECT store_key FROM cron_jobs WHERE job_id = ?")
       .get(jobId),
     "persisted cron job",
@@ -43,13 +43,13 @@ function storedPartition(jobId: string): string {
 }
 
 function claimReceipt(handle: CronRunReceiptHandle) {
-  return runAurotroneStateWriteTransaction(({ db }) =>
+  return runMaxStateWriteTransaction(({ db }) =>
     claimCronRunReceiptInDatabase({ database: db, handle, requestRunId: "request-unchanged" }),
   );
 }
 
 function finishReceipt(handle: CronRunReceiptHandle) {
-  return runAurotroneStateWriteTransaction(({ db }) =>
+  return runMaxStateWriteTransaction(({ db }) =>
     finishCronRunReceiptInDatabase({
       database: db,
       receiptSchema: prepareCronRunReceiptWriteSchema(db),
@@ -62,7 +62,7 @@ function finishReceipt(handle: CronRunReceiptHandle) {
 }
 
 it("follows changes to the configured partition when SDK loads omit the path", async () => {
-  await withAurotroneTestState({ label: "cron-implicit-selection" }, async (state) => {
+  await withMaxTestState({ label: "cron-implicit-selection" }, async (state) => {
     try {
       const first = state.statePath("first.json");
       const second = state.statePath("second.json");
@@ -79,11 +79,11 @@ it("follows changes to the configured partition when SDK loads omit the path", a
 });
 
 it("keeps an external config directory in public SDK default selection", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "cron-external-config",
       layout: "split",
-      env: { AUROTRONE_STATE_DIR: undefined, AUROTRONE_PROFILE: undefined },
+      env: { MAX_STATE_DIR: undefined, MAX_PROFILE: undefined },
     },
     async (state) => {
       try {
@@ -115,18 +115,18 @@ it("keeps an external config directory in public SDK default selection", async (
 });
 
 it("preserves an external default partition during a worker-led v32 upgrade", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "cron-external-upgrade",
       layout: "split",
-      env: { AUROTRONE_STATE_DIR: undefined, AUROTRONE_PROFILE: undefined },
+      env: { MAX_STATE_DIR: undefined, MAX_PROFILE: undefined },
     },
     async (state) => {
       try {
         const storePath = await resolveCronStorePathAsync();
         const job = createReloadCronJob({ id: "external-upgrade-job" });
         await saveCronStore(storePath, { version: 1, jobs: [job] });
-        const databasePath = openAurotroneStateDatabase().path;
+        const databasePath = openMaxStateDatabase().path;
         await closeStateDatabaseForTest();
         {
           using legacy = new DatabaseSync(databasePath);
@@ -143,7 +143,7 @@ it("preserves an external default partition during a worker-led v32 upgrade", as
           expect((await loadCronJobsStore()).jobs).toEqual([job]);
         });
         expect(storedPartition(job.id)).toBe(storePath);
-        const binding = openAurotroneStateDatabase()
+        const binding = openMaxStateDatabase()
           .db.prepare("SELECT value_json FROM config_machine_state WHERE state_key = ?")
           .get("cron.defaultStoreKey");
         expect(binding?.value_json).toBe(JSON.stringify(storePath));
@@ -155,7 +155,7 @@ it("preserves an external default partition during a worker-led v32 upgrade", as
 });
 
 it("keeps SDK jobs, scratch and scheduled dedupe reachable after a stopped state-directory move", async () => {
-  await withAurotroneTestState({ label: "cron-stopped-move" }, async (state) => {
+  await withMaxTestState({ label: "cron-stopped-move" }, async (state) => {
     try {
       const sourcePath = await resolveCronStorePathAsync();
       const job = createReloadCronJob({ id: "relocated-job", name: "Retained job" });
@@ -186,8 +186,8 @@ it("keeps SDK jobs, scratch and scheduled dedupe reachable after a stopped state
       await closeStateDatabaseForTest();
       const movedDir = state.path("moved-state");
       await fs.rename(state.stateDir, movedDir);
-      state.envVars.AUROTRONE_STATE_DIR = movedDir;
-      state.envVars.AUROTRONE_CONFIG_PATH = path.join(movedDir, "aurotrone.json");
+      state.envVars.MAX_STATE_DIR = movedDir;
+      state.envVars.MAX_CONFIG_PATH = path.join(movedDir, "max.json");
       state.applyEnv();
       const movedPath = await resolveCronStorePathAsync();
       expect(movedPath).toBe(path.join(movedDir, "cron", "jobs.json"));
@@ -218,7 +218,7 @@ it("keeps SDK jobs, scratch and scheduled dedupe reachable after a stopped state
       expect(claimReceipt(next)).toEqual(next);
       expect(finishReceipt(next)).toBe(true);
       expect(
-        openAurotroneStateDatabase()
+        openMaxStateDatabase()
           .db.prepare(
             "SELECT receipt_id, request_run_id FROM cron_run_receipts ORDER BY started_at_ms",
           )
@@ -241,12 +241,12 @@ it("keeps SDK jobs, scratch and scheduled dedupe reachable after a stopped state
 it.each(["scratch", "scratch-read", "quarantine"] as const)(
   "admits a v32 store before its first SDK %s operation selects the default partition",
   async (operation) => {
-    await withAurotroneTestState({ label: `cron-v32-${operation}` }, async (state) => {
+    await withMaxTestState({ label: `cron-v32-${operation}` }, async (state) => {
       try {
         const storePath = await resolveCronStorePathAsync();
         const job = createReloadCronJob({ id: "upgrade-job", name: "Upgrade job" });
         await saveCronStore(storePath, { version: 1, jobs: [job] });
-        const databasePath = openAurotroneStateDatabase().path;
+        const databasePath = openMaxStateDatabase().path;
         await closeStateDatabaseForTest();
         {
           using legacy = new DatabaseSync(databasePath);
@@ -299,7 +299,7 @@ it.each(["scratch", "scratch-read", "quarantine"] as const)(
 );
 
 it("keeps a literal custom default path separate from the logical default partition", async () => {
-  await withAurotroneTestState({ label: "cron-sdk-default-path" }, async () => {
+  await withMaxTestState({ label: "cron-sdk-default-path" }, async () => {
     try {
       const defaultPath = await resolveCronStorePathAsync();
       const customPath = await resolveCronStorePathAsync("default");

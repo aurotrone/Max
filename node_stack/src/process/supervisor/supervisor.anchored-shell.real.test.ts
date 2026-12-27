@@ -30,7 +30,7 @@ function trackedSupervisor() {
   return supervisor;
 }
 async function runAnchoredScript(source: string) {
-  const cwd = tempDirs.make("aurotrone-anchored-shell-command-");
+  const cwd = tempDirs.make("max-anchored-shell-command-");
   await writeFile(path.join(cwd, "command.cjs"), source, "utf8");
   const run = await trackedSupervisor().spawn({
     mode: "anchored-shell",
@@ -63,7 +63,7 @@ afterEach(async () => {
 async function createDescendantScope(
   options: { inheritLineage?: boolean; oneShot?: boolean; ignoreTerm?: boolean } = {},
 ) {
-  const cwd = tempDirs.make("aurotrone-anchored-shell-");
+  const cwd = tempDirs.make("max-anchored-shell-");
   const descendantPath = path.join(cwd, "descendant.mjs");
   const descendantPidPath = path.join(cwd, "descendant.pid");
   const rootPath = path.join(cwd, "root.cjs");
@@ -83,7 +83,7 @@ async function createDescendantScope(
   );
   const testSupportPath =
     process.platform === "win32"
-      ? createRequire(import.meta.url).resolve("@aurotrone/proc-safe/test-support")
+      ? createRequire(import.meta.url).resolve("@max/proc-safe/test-support")
       : undefined;
   await writeFile(
     rootPath,
@@ -171,7 +171,7 @@ describe("supervisor anchored shell real process ownership", () => {
   it.skipIf(process.platform !== "linux")(
     "reaps descendants with an inherited instrumentation import without stripping command hooks",
     async () => {
-      const root = tempDirs.make("aurotrone-instrumented-exec-");
+      const root = tempDirs.make("max-instrumented-exec-");
       const preload = path.join(root, "empty instrumentation.mjs");
       await writeFile(preload, "");
       const nodeOptions = `--import=${JSON.stringify(preload)} --max-old-space-size=256`;
@@ -212,7 +212,7 @@ describe("supervisor anchored shell real process ownership", () => {
     "keeps anchored Windows commands console-free",
     async () => {
       const testSupportPath = createRequire(import.meta.url).resolve(
-        "@aurotrone/proc-safe/test-support",
+        "@max/proc-safe/test-support",
       );
       const result = await runAnchoredScript(`
         const { hasConsoleWindow } = require(${JSON.stringify(testSupportPath)});
@@ -248,14 +248,14 @@ describe("supervisor anchored shell real process ownership", () => {
     },
   );
   it("completes an otherwise idle host with a replacement command environment", async () => {
-    const cwd = tempDirs.make("aurotrone-anchored-shell-idle-");
+    const cwd = tempDirs.make("max-anchored-shell-idle-");
     let command =
-      'printf "%s\\n" "${AUROTRONE_TEST_PARENT_ENV-absent}" "${AUROTRONE_TEST_CHILD_ENV-absent}"';
+      'printf "%s\\n" "${MAX_TEST_PARENT_ENV-absent}" "${MAX_TEST_CHILD_ENV-absent}"';
     if (process.platform === "win32") {
       const commandPath = path.join(cwd, "environment.cmd");
       await writeFile(
         commandPath,
-        "@echo off\r\nif defined AUROTRONE_TEST_PARENT_ENV (echo parent) else (echo absent)\r\nif defined AUROTRONE_TEST_CHILD_ENV (echo child) else (echo absent)\r\n",
+        "@echo off\r\nif defined MAX_TEST_PARENT_ENV (echo parent) else (echo absent)\r\nif defined MAX_TEST_CHILD_ENV (echo child) else (echo absent)\r\n",
       );
       command = `"${commandPath}"`;
     }
@@ -271,8 +271,8 @@ describe("supervisor anchored shell real process ownership", () => {
       {
         env: {
           ...process.env,
-          AUROTRONE_TEST_PARENT_ENV: "parent",
-          AUROTRONE_TEST_CHILD_ENV: undefined,
+          MAX_TEST_PARENT_ENV: "parent",
+          MAX_TEST_CHILD_ENV: undefined,
         },
         encoding: "utf8",
         timeout: 10_000,

@@ -23,7 +23,7 @@ export async function maybeResolveDuelingSystemdGatewayScopes(
   }
   const installation = await findSystemdGatewayInstallation(process.env).catch(() => {
     note(
-      "Could not verify the effective Gateway service identities. Nothing was removed; inspect both units with aurotrone gateway status --deep.",
+      "Could not verify the effective Gateway service identities. Nothing was removed; inspect both units with max gateway status --deep.",
       "Gateway cleanup needs an owner decision",
     );
     return null;
@@ -34,7 +34,7 @@ export async function maybeResolveDuelingSystemdGatewayScopes(
   const { user, system } = installation;
   note(
     [
-      "Both a user-scope and a system-scope Aurotrone gateway unit are installed:",
+      "Both a user-scope and a system-scope Max gateway unit are installed:",
       `- user:   ${user.unitPath}`,
       `- system: ${system.unitPath}`,
       "They bind the same port and will SIGTERM each other in a restart loop.",
@@ -140,7 +140,7 @@ export async function maybeResolveDuelingSystemdGatewayScopes(
   const completed = `Cleanup of ${result.unitName} completed.`;
   if (remaining?.kind === "user" || remaining?.kind === "dueling") {
     runtime.log(
-      `${completed} Another user-scope unit remains at ${remaining.user.unitPath}. It was not removed. Run aurotrone doctor again to inspect it before removal.`,
+      `${completed} Another user-scope unit remains at ${remaining.user.unitPath}. It was not removed. Run max doctor again to inspect it before removal.`,
     );
   } else if (
     remaining?.kind === "system" &&
@@ -150,7 +150,7 @@ export async function maybeResolveDuelingSystemdGatewayScopes(
     runtime.log(`${completed} No other matching installed user-scope unit was found.`);
   } else {
     runtime.log(
-      `${completed} Remaining service ownership could not be verified. Run aurotrone gateway status --deep and aurotrone doctor before any further cleanup.`,
+      `${completed} Remaining service ownership could not be verified. Run max gateway status --deep and max doctor before any further cleanup.`,
     );
   }
 }

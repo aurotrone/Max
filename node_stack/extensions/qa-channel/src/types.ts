@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type { QaChannelAccountConfig, QaChannelConfig } from "./config-schema.js";
 
 export type { QaChannelAccountConfig };
 
-export type CoreConfig = AurotroneConfig & {
+export type CoreConfig = MaxConfig & {
   channels?: {
     "qa-channel"?: QaChannelConfig;
   };

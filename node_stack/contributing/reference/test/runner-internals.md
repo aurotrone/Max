@@ -51,7 +51,7 @@ HEAD checks remain strict; UI E2E preparation also keeps its current-head checks
 Changed production inputs, build configuration, dependencies, compiler identity,
 or required missing outputs still require preparation. Partial postbuilds that skip
 static assets cannot satisfy readers requiring those assets. A full build before E2E
-checks should use `AUROTRONE_BUILD_PRIVATE_QA=1 pnpm build`; scope that flag to the
+checks should use `MAX_BUILD_PRIVATE_QA=1 pnpm build`; scope that flag to the
 build command so its artifacts satisfy the strongest test prerequisite.
 
 Before writing, automatic preparation requires verified artifact separation or an
@@ -207,11 +207,11 @@ Live-aware setup still loads the original profile and stages live state when
 requested. A bounded invocation artifact carries the original home to that setup;
 it does not grant live access, and hermetic setup never consults it. Known
 hermetic selections ignore ambient live and real-home flags. Known wholly
-live-aware selections retain explicit `AUROTRONE_LIVE_USE_REAL_HOME` behavior.
+live-aware selections retain explicit `MAX_LIVE_USE_REAL_HOME` behavior.
 An explicitly real-home live invocation is refused before config loading if its
 selection mixes home policies or cannot be classified, including custom configs
 and ambiguous project selectors. Run hermetic tests without `LIVE`,
-`AUROTRONE_LIVE_TEST`, `AUROTRONE_LIVE_GATEWAY`, and `AUROTRONE_LIVE_USE_REAL_HOME`
+`MAX_LIVE_TEST`, `MAX_LIVE_GATEWAY`, and `MAX_LIVE_USE_REAL_HOME`
 using `node scripts/run-vitest.mjs <test-path>`, then run the intended live
 selection separately using `node scripts/test-live.mts -- <live-test-path>`.
 The launcher does not split runs or change watch, filter, or report semantics.
@@ -251,12 +251,12 @@ Codex app-server fixtures await agent and shared-state SQLite drainage between
 cases. Their file teardown drains the shared disk-budget scan worker, preserving
 reuse during the file and releasing it before isolated fork shutdown.
 
-- `src/test-utils/aurotrone-test-state.ts`: use from Vitest when a test needs an isolated `HOME`, `AUROTRONE_STATE_DIR`, `AUROTRONE_CONFIG_PATH`, config fixture, workspace, agent dir, or auth-profile store.
-- `pnpm test:env-mutations:report`: non-blocking report of tests/harnesses that mutate `HOME`, `AUROTRONE_STATE_DIR`, `AUROTRONE_CONFIG_PATH`, `AUROTRONE_WORKSPACE_DIR`, or related env keys directly. Use it to find migration candidates for the shared test-state helper.
-- `test/helpers/aurotrone-test-instance.ts`: process-level E2E tests needing a running Gateway, CLI env, log capture, and cleanup in one place.
-- Docker/Bash E2E lanes that source `scripts/lib/docker-e2e-image.sh` can pass `docker_e2e_test_state_shell_b64 <label> <scenario>` into the container and decode it with `scripts/lib/aurotrone-e2e-instance.sh`; multi-home scripts can pass `docker_e2e_test_state_function_b64` and call `aurotrone_test_state_create <label> <scenario>` in each flow. `node --import tsx scripts/lib/aurotrone-test-state.mts -- create --label <name> --scenario <name> --env-file <path> --json` writes a sourceable host env file (the `--` before `create` keeps newer Node runtimes from treating `--env-file` as a Node flag). Lanes that launch a Gateway can source `scripts/lib/aurotrone-e2e-instance.sh` for entrypoint resolution, mock OpenAI startup, foreground/background launch, readiness checks, state env export, log dumps, and process cleanup.
+- `src/test-utils/max-test-state.ts`: use from Vitest when a test needs an isolated `HOME`, `MAX_STATE_DIR`, `MAX_CONFIG_PATH`, config fixture, workspace, agent dir, or auth-profile store.
+- `pnpm test:env-mutations:report`: non-blocking report of tests/harnesses that mutate `HOME`, `MAX_STATE_DIR`, `MAX_CONFIG_PATH`, `MAX_WORKSPACE_DIR`, or related env keys directly. Use it to find migration candidates for the shared test-state helper.
+- `test/helpers/max-test-instance.ts`: process-level E2E tests needing a running Gateway, CLI env, log capture, and cleanup in one place.
+- Docker/Bash E2E lanes that source `scripts/lib/docker-e2e-image.sh` can pass `docker_e2e_test_state_shell_b64 <label> <scenario>` into the container and decode it with `scripts/lib/max-e2e-instance.sh`; multi-home scripts can pass `docker_e2e_test_state_function_b64` and call `max_test_state_create <label> <scenario>` in each flow. `node --import tsx scripts/lib/max-test-state.mts -- create --label <name> --scenario <name> --env-file <path> --json` writes a sourceable host env file (the `--` before `create` keeps newer Node runtimes from treating `--env-file` as a Node flag). Lanes that launch a Gateway can source `scripts/lib/max-e2e-instance.sh` for entrypoint resolution, mock OpenAI startup, foreground/background launch, readiness checks, state env export, log dumps, and process cleanup.
 
-`createAurotroneTestState` selects and owns temporary paths and process environment
+`createMaxTestState` selects and owns temporary paths and process environment
 selectors. It is not filesystem sandboxing and does not stop external producers.
 Await its asynchronous `restoreEnv()`; stop and join required producers before
 restoring selectors or removing state. Runtime reproductions of state-selection
@@ -280,7 +280,7 @@ Redaction is unconditional and affects diagnostic output, not assertion behavior
 Test console capture is outside this boundary; tests must still avoid logging
 credentials directly.
 
-Configured extension fork projects use the `aurotrone-forks` diagnostic adapter
+Configured extension fork projects use the `max-forks` diagnostic adapter
 around Vitest's native fork transport. If the existing stop deadline fails while
 the child remains alive, the adapter spends at most two additional seconds
 collecting a Node report before native termination and pipe cleanup. The timeout

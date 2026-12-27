@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
-  resolvePreferredAurotroneTmpDir,
+  resolvePreferredMaxTmpDir,
   tempWorkspace,
   type TempWorkspace,
-} from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/temp-path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { detectDiscordCommandDeployCacheMigration } from "./command-deploy-migration.js";
 
@@ -12,8 +12,8 @@ let stateWorkspace: TempWorkspace;
 
 beforeEach(async () => {
   stateWorkspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-discord-command-cache-migration-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-discord-command-cache-migration-",
   });
 });
 

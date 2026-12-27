@@ -64,7 +64,7 @@ it(
           providerMode: "mock-openai",
           primaryModel: model,
           alternateModel: model,
-          forcedRuntime: "aurotrone",
+          forcedRuntime: "max",
           controlUiEnabled: false,
           mutateConfig: (cfg) => ({
             ...cfg,

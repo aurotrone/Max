@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockGatewayService } from "../daemon/service.test-helpers.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { statusJsonCommand } from "./status-json.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
@@ -30,7 +30,7 @@ vi.mock("./status-database-engines.js", async (importOriginal) => ({
     source: "unavailable",
     stores: [],
     reason:
-      "Physical stores unknown: admitted facts unavailable. Run aurotrone doctor for recovery steps.",
+      "Physical stores unknown: admitted facts unavailable. Run max doctor for recovery steps.",
   }),
 }));
 
@@ -54,9 +54,9 @@ vi.mock("../daemon/node-service.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/node-service.js")>()),
   resolveNodeService: mocks.resolveNodeService,
 }));
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: async () => null,
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRoot: async () => null,
 }));
 
 vi.mock("../infra/update-channels.js", () => ({
@@ -214,9 +214,9 @@ describe("statusJsonCommand", () => {
 });
 
 it("includes local recovery copy bytes in status --json without retiring them", async () => {
-  await withAurotroneTestState({ label: "status-recovery-json", applyEnv: true }, async (state) => {
+  await withMaxTestState({ label: "status-recovery-json", applyEnv: true }, async (state) => {
     fs.mkdirSync(state.statePath("state"), { recursive: true });
-    const file = state.statePath("state", "aurotrone.sqlite.pre-startup-migration-old.bak");
+    const file = state.statePath("state", "max.sqlite.pre-startup-migration-old.bak");
     fs.writeFileSync(file, "original");
     mocks.scanStatusJsonFast.mockResolvedValueOnce({ ...createScanResult(), env: state.env });
     const payload = JSON.parse(await runJson());

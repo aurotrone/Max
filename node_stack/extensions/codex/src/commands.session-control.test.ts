@@ -1,5 +1,5 @@
 import path from "node:path";
-import { getSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { getSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { createCodexCommand } from "./commands.js";
 import {
@@ -110,7 +110,7 @@ describe("codex session control commands", () => {
       await expectCommand(
         allowed
           ? "Codex permissions set to full access. The change applies from the next turn."
-          : "Full Codex permissions require operator.admin. Choose Admin in the permission picker in the Aurotrone app, or use an admin-authenticated CLI.",
+          : "Full Codex permissions require operator.admin. Choose Admin in the permission picker in the Max app, or use an admin-authenticated CLI.",
         "permissions yolo",
         {},
         {
@@ -140,7 +140,7 @@ describe("codex session control commands", () => {
     await seedSession(storePath, sessionKey, { sessionRoot: tempDir });
     const before = getSessionEntry({ sessionKey, storePath, readConsistency: "latest" });
     await expectCommand(
-      "Aurotrone did not change Codex permissions. This channel cannot confirm who you are. Use Control UI, Discord or Telegram for this. If you are not the Gateway owner, ask an admin to link your channel account to your Gateway profile first.",
+      "Max did not change Codex permissions. This channel cannot confirm who you are. Use Control UI, Discord or Telegram for this. If you are not the Gateway owner, ask an admin to link your channel account to your Gateway profile first.",
       "permissions default",
       {},
       { config: { session: { store: storePath } }, sessionKey, senderIsOwner: true },

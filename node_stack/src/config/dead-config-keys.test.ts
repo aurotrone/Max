@@ -227,7 +227,7 @@ describe("dead config keys", () => {
           providers: {
             legacy: {
               source: "file",
-              path: "/tmp/aurotrone-secret",
+              path: "/tmp/max-secret",
               allowInsecurePath: true,
             },
           },
@@ -315,7 +315,7 @@ describe("dead config keys", () => {
   it("directs legacy agents.list to Doctor", () => {
     expect(validateConfigObjectRaw({ agents: { list: [{ id: "main" }] } })).toMatchObject({
       ok: false,
-      issues: [{ path: "agents.list", message: expect.stringContaining("aurotrone doctor --fix") }],
+      issues: [{ path: "agents.list", message: expect.stringContaining("max doctor --fix") }],
     });
   });
 

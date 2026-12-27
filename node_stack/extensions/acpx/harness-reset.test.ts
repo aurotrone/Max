@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AgentHarnessV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import type { AgentHarnessV2 } from "max/plugin-sdk/agent-harness-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { createEmptyAcpxKeyedStore } from "./src/empty-keyed-store.test-support.js";
@@ -22,7 +22,7 @@ it("resets every registered ACP harness with a read-only package directory", asy
   await fs.mkdir(packageDir, { mode: 0o555 });
   await fs.mkdir(stateDir);
   vi.spyOn(process, "cwd").mockReturnValue(packageDir);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const harnesses: AgentHarnessV2[] = [];
   plugin.register(
     createTestPluginApi({

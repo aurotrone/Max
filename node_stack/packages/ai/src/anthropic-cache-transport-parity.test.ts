@@ -1,7 +1,7 @@
 import { hash } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
-import type { Context } from "@aurotrone/llm-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { Context } from "@max/llm-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { transformTransportMessages } from "../../../src/agents/transport-message-transform.js";
 import {
@@ -175,7 +175,7 @@ describe("Anthropic cache checkpoint transport parity", () => {
   ] as const)(
     "keeps implicit long TTL host gating identical for %s",
     async (_name, baseUrl, envBaseUrl, long) => {
-      vi.stubEnv("AUROTRONE_CACHE_RETENTION", "long");
+      vi.stubEnv("MAX_CACHE_RETENTION", "long");
       vi.stubEnv("ANTHROPIC_BASE_URL", envBaseUrl);
       for (const implementation of ["provider", "transport"] as const) {
         const payload = await capture(
@@ -200,12 +200,12 @@ describe("Anthropic cache checkpoint transport parity", () => {
     ["explicit none", { cacheRetention: "none", cacheRetentionDefault: "long" }, "long", "none"],
     ["explicit long", { cacheRetention: "long", cacheRetentionDefault: "none" }, undefined, "long"],
   ])("uses %s retention for checkpoints and affinity", async (_, options, env, expected) => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", env);
+    vi.stubEnv("MAX_CACHE_RETENTION", env);
     for await (const { payload, headers } of capturePaths({
       ...options,
       model: { compat: { sendSessionAffinityHeaders: true } },
       sessionId: "conversation",
-      transportApi: "aurotrone-anthropic-messages-transport",
+      transportApi: "max-anthropic-messages-transport",
     })) {
       expect(markerPaths(payload)).toEqual(
         expected === "none" ? [] : ["messages[0].content[0]", "system[0]", "tools[0]"],
@@ -243,7 +243,7 @@ describe("Anthropic cache checkpoint transport parity", () => {
     ],
     ["Vertex proxy", { model: { provider: "anthropic-vertex", baseUrl: proxy } }, false],
   ])("limits profile TTL to supported endpoints on %s", async (_, route, long) => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+    vi.stubEnv("MAX_CACHE_RETENTION", undefined);
     for await (const { payload } of capturePaths({ ...route, cacheRetentionDefault: "long" })) {
       const actual = markers(payload);
       expect(actual).toHaveLength(3);
@@ -271,7 +271,7 @@ describe("Anthropic cache checkpoint transport parity", () => {
     ["transport", "", `${proxy}/messages`, false],
     ["transport", undefined, `${proxy}/messages`, false],
   ] as const)("checks the %s destination for %s", async (path, baseUrl, expected, native) => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+    vi.stubEnv("MAX_CACHE_RETENTION", undefined);
     vi.stubEnv("ANTHROPIC_BASE_URL", proxy);
     for (const cacheRetentionDefault of ["long", "none"] as const) {
       const { url, payload, headers } = await captureAnthropicRequest(path, {
@@ -293,7 +293,7 @@ describe("Anthropic cache checkpoint transport parity", () => {
     ["https://api.anthropic.com/v1", false],
     [proxy, false],
   ] as const)("checks the injected SDK base %s", async (clientBaseUrl, long) => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+    vi.stubEnv("MAX_CACHE_RETENTION", undefined);
     const { url, payload } = await captureAnthropicRequest("provider", {
       createClient: (fetch) => new Anthropic({ apiKey: "test", baseURL: clientBaseUrl, fetch }),
       cacheRetentionDefault: "long",
@@ -309,7 +309,7 @@ describe("Anthropic cache checkpoint transport parity", () => {
     ["none", "long"],
     ["long", "none"],
   ] as const)("ignores profile %s on SDK reroute with option %s", async (fallback, explicit) => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+    vi.stubEnv("MAX_CACHE_RETENTION", undefined);
     const sdkFetch = vi.fn<typeof globalThis.fetch>();
     const client = new Anthropic({
       apiKey: null,
@@ -340,7 +340,7 @@ describe("Anthropic cache checkpoint transport parity", () => {
   });
 
   it("keeps a different managed API off the profile route", async () => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+    vi.stubEnv("MAX_CACHE_RETENTION", undefined);
     const { payload } = await captureAnthropicRequest("transport", {
       transportApi: "bedrock-converse-stream",
       cacheRetentionDefault: "none",
@@ -357,7 +357,7 @@ describe("Anthropic cache checkpoint transport parity", () => {
     ["us", "us-aiplatform.googleapis.com", false],
     ["us", "aiplatform.eu.rep.googleapis.com", false],
   ] as const)("prepares Vertex %s on %s for a matching client", async (region, host, long) => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+    vi.stubEnv("MAX_CACHE_RETENTION", undefined);
     const baseUrl = `https://${host}`;
     const initialHost = getAiTransportHost();
     for (const [endpointClass, baseURL, expected, modelUrl = baseUrl, profile = "provider"] of [
@@ -395,7 +395,7 @@ describe("Anthropic cache checkpoint transport parity", () => {
   });
 
   it("honors disabled OAuth caching without changing identity or caller headers", async () => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+    vi.stubEnv("MAX_CACHE_RETENTION", undefined);
     for await (const { payload, headers } of capturePaths({
       ...oauth,
       cacheRetentionDefault: "none",
@@ -410,7 +410,7 @@ describe("Anthropic cache checkpoint transport parity", () => {
   });
 
   it("preserves independent conversation headers on explicit-only routes", async () => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+    vi.stubEnv("MAX_CACHE_RETENTION", undefined);
     for await (const { payload, headers } of capturePaths({
       model: {
         provider: "opencode",

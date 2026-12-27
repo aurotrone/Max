@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi, type Mock } from "vitest";
 import { getRuntimeConfig, setRuntimeConfigSnapshot } from "../config/config.js";
 import * as inputFiles from "../media/input-files.js";
@@ -86,8 +86,8 @@ function registerUploadPolicyTests(suite: OpenAiMediaSuite | ResponsesUploadSuit
   const message = responses ? responseMessage : chatMessage;
   const post = (input: unknown, stream?: boolean) =>
     "postResponses" in suite
-      ? suite.postResponses(getPort(), { model: "aurotrone", input, stream })
-      : suite.postChatCompletions(getPort(), { model: "aurotrone", messages: input, stream });
+      ? suite.postResponses(getPort(), { model: "max", input, stream })
+      : suite.postChatCompletions(getPort(), { model: "max", messages: input, stream });
   const imagePart = responses
     ? responseBase64("input_image", "image/png", "QUJDRA==")
     : chatImage();
@@ -237,7 +237,7 @@ export async function runOpenAiHttpImageInputCases({
     checkMessage?: (message: string | undefined) => void,
   ) {
     mockAgentOnce([{ text: "ok" }]);
-    const res = await postChatCompletions(port, { model: "aurotrone", messages });
+    const res = await postChatCompletions(port, { model: "max", messages });
     expect(res.status).toBe(200);
     const call = getFirstAgentCall();
     expect(call?.images).toEqual(images);
@@ -317,7 +317,7 @@ export function registerOpenResponsesHttpMediaInputTests({
     text?: string;
   }) => unknown;
 }): void {
-  const post = (input: unknown) => postResponses(getPort(), { model: "aurotrone", input });
+  const post = (input: unknown) => postResponses(getPort(), { model: "max", input });
   it("blocks unsafe URL-based file/image inputs", async () => {
     agentCommandMock.mockClear();
     for (const [kind, url, error] of [

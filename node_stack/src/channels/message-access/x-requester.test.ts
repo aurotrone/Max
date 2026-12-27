@@ -4,7 +4,7 @@ import { buildInboundUserContext } from "../../auto-reply/reply/inbound-meta.js"
 import { initSessionState } from "../../auto-reply/reply/test/session.test-support.js";
 import { getRequesterProfile } from "../../auto-reply/requester-profile.js";
 import { readSessionEntriesFromStoreInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createPluginRuntimeMock } from "../../plugin-sdk/test-helpers/plugin-runtime-mock.js";
 import type { PluginRuntime } from "../../plugins/runtime/types.js";
 import { waitForSessionParticipantRecording } from "../../sessions/session-participant-recording.js";
@@ -12,7 +12,7 @@ import { linkUserChannelIdentity } from "../../state/user-channel-identities.js"
 import { setDisplayName, syncGitHubIdentity } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createHostIngressFixture, ingressMessage } from "./host-ingress.test-support.js";
 import type {
   ChannelIngressContextBinding,
@@ -21,8 +21,8 @@ import type {
 } from "./runtime-types.js";
 
 it("resolves X API senders through account-scoped profile links, never asserted or unlinked IDs", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: MaxConfig = {
       channels: {
         x: {
           userId: "100",
@@ -46,7 +46,7 @@ it("resolves X API senders through account-scoped profile links, never asserted 
       resolveXIngress(
         accountId: string,
         post: { id: string; author_id: string; conversation_id: string; text: string },
-        cfg: AurotroneConfig,
+        cfg: MaxConfig,
         contextBinding: ChannelIngressContextBinding,
       ): Promise<{ ingress: ResolvedChannelMessageIngress }>;
     }>({

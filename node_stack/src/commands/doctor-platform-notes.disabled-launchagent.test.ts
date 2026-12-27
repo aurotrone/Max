@@ -34,7 +34,7 @@ let home: string;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  home = tempDirs.make("aurotrone-doctor-launchagent-");
+  home = tempDirs.make("max-doctor-launchagent-");
   mockProcessPlatform("darwin");
 });
 
@@ -54,19 +54,19 @@ async function install(label: string, disabled: boolean) {
     }
     throw new Error(`Unexpected launchctl action: ${action}`);
   });
-  return { HOME: home, AUROTRONE_LAUNCHD_LABEL: label };
+  return { HOME: home, MAX_LAUNCHD_LABEL: label };
 }
 
 it.each([
-  [undefined, "aurotrone gateway start"],
-  ["dev.aurotrone.custom", "AUROTRONE_LAUNCHD_LABEL=dev.aurotrone.custom aurotrone gateway start"],
+  [undefined, "max gateway start"],
+  ["dev.max.custom", "MAX_LAUNCHD_LABEL=dev.max.custom max gateway start"],
 ])("diagnoses disabled %s without activation", async (override, command) => {
-  const label = override ?? "ai.aurotrone.gateway";
+  const label = override ?? "ai.max.gateway";
   const env = {
     HOME: home,
-    AUROTRONE_STATE_DIR: path.join(home, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(home, "state", "aurotrone.json"),
-    AUROTRONE_LAUNCHD_LABEL: override,
+    MAX_STATE_DIR: path.join(home, "state"),
+    MAX_CONFIG_PATH: path.join(home, "state", "max.json"),
+    MAX_LAUNCHD_LABEL: override,
   };
   await install(label, true);
   const ctx = createDoctorHealthFlowContext({
@@ -89,7 +89,7 @@ it.each([
 });
 
 it("leaves an installed and enabled service unchanged", async () => {
-  const env = await install("dev.aurotrone.other-state", false);
+  const env = await install("dev.max.other-state", false);
   const ctx = createDoctorHealthFlowContext({ env, healthOk: true });
 
   await runGatewayDaemonHealth(ctx);
@@ -109,7 +109,7 @@ it.each([
   "starts a held Gateway only on an interactive Yes: %j",
   async ({ options, tty, answer, asks }) => {
     const terminal = createCliTtyMock([process.stdin]);
-    const env = await install("ai.aurotrone.prompt", true);
+    const env = await install("ai.max.prompt", true);
     try {
       for (const [key, value] of Object.entries(env)) {
         vi.stubEnv(key, value);

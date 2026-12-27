@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { expectDefined } from "@max/normalization-core";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
 import { createSnapshot } from "../config/mutate.test-support.js";
 import { clearRuntimeConfigSnapshot, readRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { MediaUnderstandingModelConfig } from "../config/types.tools.js";
 import { writeChannelPairingStateSnapshot } from "../pairing/pairing-store-sqlite.test-helpers.js";
 import { buildPluginCapabilityConsentReview } from "../plugins/capability-summary.js";
 import { loadPluginRegistryHandle } from "../plugins/loader.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnv } from "../test-utils/env.js";
 import { noteDoctorConfigPreflightIssues } from "./doctor-config-analysis.js";
 import { warmDoctorConfigFlow } from "./doctor-config-flow-warmup.test-support.js";
@@ -292,7 +292,7 @@ describe("doctor config flow", () => {
   it.each([undefined, false, true])(
     "does not pin or overwrite collaborative steering %s during repair",
     async (value) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: { entries: { main: {} } },
         gateway: { mode: "local" },
         messages: {
@@ -318,7 +318,7 @@ describe("doctor config flow", () => {
       await withTempHome(async (home) => {
         const pluginDir = path.join(home, "config-reader");
         await fs.mkdir(pluginDir);
-        await writeFixtureJson(path.join(pluginDir, "aurotrone.plugin.json"), {
+        await writeFixtureJson(path.join(pluginDir, "max.plugin.json"), {
           id: "config-reader",
           kind: "context-engine",
           configSchema: { type: "object", additionalProperties: false },
@@ -335,7 +335,7 @@ describe("doctor config flow", () => {
         );
         let registry: ReturnType<typeof loadPluginRegistryHandle> | undefined;
         collectDoctorPreviewNotesParamsMock.mockImplementationOnce(() => {
-          registry = withEnv({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, () =>
+          registry = withEnv({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, () =>
             loadPluginRegistryHandle({
               cache: false,
               onlyPluginIds: ["config-reader"],
@@ -591,7 +591,7 @@ describe("doctor config flow", () => {
     expect(preview.shouldWriteConfig).toBe(false);
     expect(preview.cfg.hooks?.token).toBe("shared-gateway-token-1234567890");
     expectNote("Doctor changes preview", "Rotated hooks.token because it reused active Gateway");
-    expectNote("Doctor", "aurotrone doctor --fix", "rotate hooks.token");
+    expectNote("Doctor", "max doctor --fix", "rotate hooks.token");
 
     expect(readRuntimeConfig().hooks?.token).toBe(config.hooks.token);
     await using repair = await runConfig({ config, repair: true });
@@ -606,7 +606,7 @@ describe("doctor config flow", () => {
       { type: "cli", command: "fixture-transcribe", args: ["{{AttachmentPath}}"] },
       { command: "fixture-transcribe", args: ["/synthetic/audio.wav"] },
     ] satisfies MediaUnderstandingModelConfig[];
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { enabled: false },
       tools: { media: { models } },
       messages: { queue: { allowCollaborativeSteering: true } },
@@ -629,7 +629,7 @@ describe("doctor config flow", () => {
         enabled: true,
         handler: "./hooks/custom.ts",
         extraDirs: ["./hooks"],
-        env: { AUROTRONE_CUSTOM_HOOK: "1" },
+        env: { MAX_CUSTOM_HOOK: "1" },
       },
       "valid-hook": { enabled: true, paths: ["./tracked"] },
       "null-hook": null,
@@ -700,7 +700,7 @@ describe("doctor config flow", () => {
       },
       { skipSessionCleanup: true },
     );
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
 
     expect(result.channels?.telegram?.dmPolicy).toBe("allowlist");
     expect(result.channels?.telegram?.allowFrom).toEqual(["12345"]);
@@ -753,7 +753,7 @@ describe("doctor config flow", () => {
     noteDoctorConfigPreflightIssues(
       {
         ...createSnapshot({
-          path: "/tmp/aurotrone-config/aurotrone.json",
+          path: "/tmp/max-config/max.json",
           raw: '{"$include":"/etc/passwd"}',
           parsed: { $include: "/etc/passwd" },
           sourceConfig: {},
@@ -771,7 +771,7 @@ describe("doctor config flow", () => {
 
     expect(terminalNoteMock).toHaveBeenCalledWith(
       [
-        "- $include paths must stay under: /tmp/aurotrone-config",
+        "- $include paths must stay under: /tmp/max-config",
         '- Move shared include files under that directory and update to relative paths like "./shared/common.json".',
         "- Error: Include path escapes config directory: /etc/passwd",
       ].join("\n"),
@@ -833,7 +833,7 @@ describe("doctor config flow", () => {
   ])(
     "admits retirement with bound session work: %s",
     async (_name, facts, expected, exists = true) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: { entries: { main: {} } },
         messages: { queue: { allowCollaborativeSteering: false } },
       };

@@ -103,13 +103,13 @@ export type AcpRuntimeTurnApprovals = {
   request: (request: AcpRuntimeApprovalRequest) => Promise<AcpRuntimeApprovalOutcome>;
 };
 
-/** Which Aurotrone tool selection the backend needs for this turn. */
+/** Which Max tool selection the backend needs for this turn. */
 export type AcpRuntimeToolLoopbackRequest = Readonly<{
-  tools: "plugin" | "aurotrone";
+  tools: "plugin" | "max";
 }>;
 
 /**
- * One per-turn Aurotrone MCP server bound to this exact backend attempt. Core
+ * One per-turn Max MCP server bound to this exact backend attempt. Core
  * owns its grant and closes it when the attempt ends. `stdio` reaches the same
  * server for agents without HTTP MCP.
  */

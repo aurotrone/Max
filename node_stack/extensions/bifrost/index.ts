@@ -1,8 +1,8 @@
 import {
   createLazyRuntimeMethodBinder,
   createLazyRuntimeModule,
-} from "aurotrone/plugin-sdk/lazy-runtime";
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/lazy-runtime";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 import bifrostProvider from "./provider-catalog.js";
 
 const setup = createLazyRuntimeMethodBinder(createLazyRuntimeModule(() => import("./setup.js")));

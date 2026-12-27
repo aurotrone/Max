@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { cancelTrackedTextResponse } from "../../test-support/streaming-error-response.js";
 import { fetchGoogleMeetSpace } from "./meet-api.js";
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: vi.fn(),
 }));
 
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 
 describe("Google Meet API errors", () => {
   it("bounds error bodies and preserves the operation scope before releasing the request", async () => {
@@ -31,7 +31,7 @@ describe("Google Meet API errors", () => {
       message:
         `Google Meet spaces.get failed (403): ${body.slice(0, 8 * 1024)}` +
         " Required OAuth scope: `https://www.googleapis.com/auth/meetings.space.readonly`." +
-        " Re-run `aurotrone googlemeet auth login` and store the refreshed oauth block.",
+        " Re-run `max googlemeet auth login` and store the refreshed oauth block.",
     });
     expect(tracked.wasCanceled()).toBe(true);
     expect(textSpy).not.toHaveBeenCalled();

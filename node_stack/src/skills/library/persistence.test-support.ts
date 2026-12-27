@@ -48,15 +48,15 @@ export function persistenceFiles(version: "old" | "new" | "orphan"): SkillLibrar
 function persistenceEnvironment(root: string): NodeJS.ProcessEnv {
   return {
     ...Object.fromEntries(
-      ["HOME", "USERPROFILE", "AUROTRONE_HOME", "AUROTRONE_STATE_DIR", "TMPDIR", "TMP", "TEMP"].map(
+      ["HOME", "USERPROFILE", "MAX_HOME", "MAX_STATE_DIR", "TMPDIR", "TMP", "TEMP"].map(
         (key) => [key, root],
       ),
     ),
     PATH: process.env.PATH,
     SystemRoot: process.env.SystemRoot,
     WINDIR: process.env.WINDIR,
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-    AUROTRONE_AGENT_DIR: path.join(root, "agents", "main", "agent"),
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
+    MAX_AGENT_DIR: path.join(root, "agents", "main", "agent"),
     XDG_CONFIG_HOME: path.join(root, "config"),
     XDG_CACHE_HOME: path.join(root, "cache"),
     NODE_ENV: "test",
@@ -168,9 +168,9 @@ export async function withPersistenceChild(
 }
 
 export function readPersistenceDisk(root: string) {
-  using state = new DatabaseSync(path.join(root, "state", "aurotrone.sqlite"), { readOnly: true });
+  using state = new DatabaseSync(path.join(root, "state", "max.sqlite"), { readOnly: true });
   using agent = new DatabaseSync(
-    path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite"),
+    path.join(root, "agents", "main", "agent", "max-agent.sqlite"),
     { readOnly: true },
   );
   const row = agent
@@ -219,7 +219,7 @@ export async function assertPersistenceBundle(
         executable: file.executable === true,
       };
     });
-  assert.equal(hash(JSON.stringify(["aurotrone.skill-library.tree.v1", manifest])), pin.revision);
+  assert.equal(hash(JSON.stringify(["max.skill-library.tree.v1", manifest])), pin.revision);
   if (recorded) {
     const row = readPersistenceDisk(root).revisions.find(
       (item) => item.skill_id === pin.skillId && item.revision === pin.revision,

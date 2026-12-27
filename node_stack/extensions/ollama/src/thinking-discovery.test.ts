@@ -1,11 +1,11 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { clampThinkingLevel } from "aurotrone/plugin-sdk/llm";
+import { expectDefined } from "@max/normalization-core";
+import { clampThinkingLevel } from "max/plugin-sdk/llm";
 import type {
   ProviderRuntimeModel,
   ProviderWrapStreamFnContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { jsonResponse, requestUrl } from "aurotrone/plugin-sdk/test-env";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/plugin-entry";
+import { jsonResponse, requestUrl } from "max/plugin-sdk/test-env";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createModel } from "../model.test-support.js";
 import { ollamaProviderDiscovery } from "../provider-discovery.js";

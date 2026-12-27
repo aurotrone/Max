@@ -1,13 +1,13 @@
 import { EventEmitter } from "node:events";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { projectChannelCommandText } from "aurotrone/plugin-sdk/channel-inbound";
+import { projectChannelCommandText } from "max/plugin-sdk/channel-inbound";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker, withEnvAsync } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { API, Message } from "./zca-client.js";
 
@@ -63,7 +63,7 @@ function groupApi(groupId: string, name: string) {
 }
 
 async function withStoredSession<T>(profile: string, api: API, run: () => Promise<T>): Promise<T> {
-  const stateDir = tempDirs.make("aurotrone-zalouser-message-");
+  const stateDir = tempDirs.make("max-zalouser-message-");
   await saveStoredZaloCredentials(
     profile,
     {
@@ -72,10 +72,10 @@ async function withStoredSession<T>(profile: string, api: API, run: () => Promis
       userAgent: "test-agent",
       createdAt: new Date().toISOString(),
     },
-    { AUROTRONE_STATE_DIR: stateDir },
+    { MAX_STATE_DIR: stateDir },
   );
   createZaloMock.mockResolvedValueOnce({ login: vi.fn(async () => api) });
-  return await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, run);
+  return await withEnvAsync({ MAX_STATE_DIR: stateDir }, run);
 }
 
 beforeEach(() => {

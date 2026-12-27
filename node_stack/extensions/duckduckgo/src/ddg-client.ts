@@ -1,8 +1,8 @@
 import { createRequire } from "node:module";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { readPluginPackageVersion } from "aurotrone/plugin-sdk/extension-shared";
-import { decodeHtmlEntities as decodeHtmlEntity } from "aurotrone/plugin-sdk/html-entity-runtime";
-import { ProviderHttpError, readProviderTextResponse } from "aurotrone/plugin-sdk/provider-http";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { readPluginPackageVersion } from "max/plugin-sdk/extension-shared";
+import { decodeHtmlEntities as decodeHtmlEntity } from "max/plugin-sdk/html-entity-runtime";
+import { ProviderHttpError, readProviderTextResponse } from "max/plugin-sdk/provider-http";
 import {
   externalContentStamp,
   DEFAULT_SEARCH_COUNT,
@@ -15,18 +15,18 @@ import {
   withTrustedWebSearchEndpoint,
   wrapWebContent,
   writeCachedSearchPayload,
-} from "aurotrone/plugin-sdk/provider-web-search";
-import { resolveProviderWebSearchPluginConfig } from "aurotrone/plugin-sdk/provider-web-search-config-contract";
+} from "max/plugin-sdk/provider-web-search";
+import { resolveProviderWebSearchPluginConfig } from "max/plugin-sdk/provider-web-search-config-contract";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 type DdgSafeSearch = "strict" | "moderate" | "off";
 
 const require = createRequire(import.meta.url);
 const PLUGIN_VERSION = readPluginPackageVersion({ require });
-const DDG_USER_AGENT = `aurotrone-duckduckgo/${PLUGIN_VERSION} (+https://docs.aurotrone.ai)`;
+const DDG_USER_AGENT = `max-duckduckgo/${PLUGIN_VERSION} (+https://docs.max.ai)`;
 
 const DDG_HTML_ENDPOINT = "https://html.duckduckgo.com/html";
 const DEFAULT_TIMEOUT_SECONDS = 20;
@@ -60,7 +60,7 @@ function stripHtml(html: string): string {
 }
 
 export async function runDuckDuckGoSearch(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   query: string;
   count?: number;
   region?: string;

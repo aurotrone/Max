@@ -20,15 +20,15 @@ import {
   completionModel,
   completionModelDefinition,
 } from "../agents/simple-completion.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { summarizeText } from "../plugin-sdk/speech-core.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { resolveTtsConfig } from "./tts-settings.js";
 
 const provider = "tts-selected";
@@ -51,11 +51,11 @@ type FixtureOptions = {
 
 async function withSummaryFixture(
   options: FixtureOptions,
-  run: (cfg: AurotroneConfig, state: AurotroneTestState, requests: string[]) => Promise<void>,
+  run: (cfg: MaxConfig, state: MaxTestState, requests: string[]) => Promise<void>,
 ) {
   const modelProvider = options.bareDefault ? "openai" : provider;
   const pluginId = modelProvider;
-  await withAurotroneTestState({ label: "tts-summary-selection" }, async (state) => {
+  await withMaxTestState({ label: "tts-summary-selection" }, async (state) => {
     const requests: string[] = [];
     const server = createServer((request, response) => {
       let body = "";
@@ -96,7 +96,7 @@ async function withSummaryFixture(
           maxTokens: 4_096,
         }),
       );
-      await state.writeJson("provider/aurotrone.plugin.json", {
+      await state.writeJson("provider/max.plugin.json", {
         id: pluginId,
         providers: [modelProvider],
         modelSupport: { modelPrefixes: ["entry", "fast"] },
@@ -128,7 +128,7 @@ module.exports = {
 };
 `,
       );
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: {
             workspace: state.workspaceDir,
@@ -189,7 +189,7 @@ module.exports = {
   });
 }
 
-function summaryRequest(cfg: AurotroneConfig) {
+function summaryRequest(cfg: MaxConfig) {
   return {
     cfg,
     config: resolveTtsConfig(cfg),
@@ -332,17 +332,17 @@ it.each([
   name: string;
   model: string;
   override?: boolean;
-  plugins?: AurotroneConfig["plugins"];
+  plugins?: MaxConfig["plugins"];
   rejected?: boolean;
 }>)(
   "respects the cold summary catalog for $name",
   async ({ model: expectedModel, override, plugins, rejected }) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "tts-cold-static-catalog",
         env: {
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+          MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+          MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
           KIMI_API_KEY: undefined,
           KIMICODE_API_KEY: undefined,
         },
@@ -382,7 +382,7 @@ it.each([
               signal: request.signal,
             });
           });
-          const cfg: AurotroneConfig = {
+          const cfg: MaxConfig = {
             agents: {
               defaults: {
                 workspace: state.workspaceDir,

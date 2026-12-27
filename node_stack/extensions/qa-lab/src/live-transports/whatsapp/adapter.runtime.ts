@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { WhatsAppQaDriverSession } from "@aurotrone/whatsapp/api.js";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { buildQaTarget } from "aurotrone/plugin-sdk/qa-channel-protocol";
-import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
-import { sleep } from "aurotrone/plugin-sdk/runtime-env";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import type { WhatsAppQaDriverSession } from "@max/whatsapp/api.js";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { buildQaTarget } from "max/plugin-sdk/qa-channel-protocol";
+import type { QaRunnerCliRegistration } from "max/plugin-sdk/qa-runner-runtime";
+import { sleep } from "max/plugin-sdk/runtime-env";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { createQaPollingErrorState } from "../../qa-transport.js";
 import { releaseQaCredentialLease } from "../shared/credential-lease-cleanup.js";
 import {
@@ -46,7 +46,7 @@ export async function createWhatsAppQaTransportAdapter(
   let sutAuthDir: string;
   try {
     authRoot = await fs.mkdtemp(
-      path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-whatsapp-qa-adapter-"),
+      path.join(resolvePreferredMaxTmpDir(), "max-whatsapp-qa-adapter-"),
     );
     driverAuthDir = await unpackWhatsAppAuthArchive({
       archiveBase64: runtimeEnv.driverAuthArchiveBase64,
@@ -163,7 +163,7 @@ export async function createWhatsAppQaTransportAdapter(
       busMessageIds.clear();
     },
     createGatewayConfig: () =>
-      buildWhatsAppQaConfig({} as AurotroneConfig, {
+      buildWhatsAppQaConfig({} as MaxConfig, {
         allowFrom: [runtimeEnv.driverPhoneE164],
         authDir: sutAuthDir,
         dmPolicy: "allowlist",

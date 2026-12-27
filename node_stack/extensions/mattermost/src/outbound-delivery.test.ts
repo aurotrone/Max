@@ -1,4 +1,4 @@
-import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
+import { sendDurableMessageBatch } from "max/plugin-sdk/channel-outbound";
 import {
   addTestHook,
   createEmptyPluginRegistry,
@@ -8,9 +8,9 @@ import {
   resetGlobalHookRunner,
   setActivePluginRegistry,
   type PluginHookRegistration,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
+} from "max/plugin-sdk/channel-test-helpers";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 
 const sendMessageMattermostMock = vi.hoisted(() => vi.fn());
 
@@ -60,7 +60,7 @@ afterEach(() => {
 
 const splitCfg = { channels: { mattermost: { textChunkLimit: 14 } } };
 
-it.each<[string, string, string[], AurotroneConfig]>([
+it.each<[string, string, string[], MaxConfig]>([
   ["internal tool traces", "Done.\n⚠️ 🛠️ `search repos (agent)` failed", ["Done."], {}],
   ["ordinary prose", "The pipeline has 3 open deals.", ["The pipeline has 3 open deals."], {}],
   ["fence", "```py\n  a\n  b\n```\n\nend", ["```py\n  a\n```", "```py\n  b\n```", "end"], splitCfg],

@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   isConfiguredCommandOwner,
   prepareCommandOwnerAuthority,
@@ -8,7 +8,7 @@ import { resolveChannelDefaultAccountId } from "../channels/plugins/helpers.js";
 import { getChannelPlugin } from "../channels/plugins/index.js";
 import { resolveSessionThreadInfo } from "../channels/plugins/session-conversation.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SessionDeliveryRoute } from "../infra/session-delivery-queue.records.js";
 import type { UpdateRunRecord } from "../infra/update-run-record.js";
 import { recordUpdateRunVerificationAsync as recordUpdateRunVerification } from "../infra/update-run-write.async.js";
@@ -45,14 +45,14 @@ type NoticeTarget =
     })
   | Exclude<NoticeDestination, { kind: "route" }>;
 
-function resolveUpdateNoticeAccount(cfg: AurotroneConfig, route: SessionDeliveryRoute): string {
+function resolveUpdateNoticeAccount(cfg: MaxConfig, route: SessionDeliveryRoute): string {
   const plugin = route.accountId ? undefined : getChannelPlugin(route.channel);
   return normalizeAccountId(
     route.accountId ?? (plugin ? resolveChannelDefaultAccountId({ plugin, cfg }) : undefined),
   );
 }
 
-function isUpdateNoticeSendEnabled(cfg: AurotroneConfig, route: SessionDeliveryRoute): boolean {
+function isUpdateNoticeSendEnabled(cfg: MaxConfig, route: SessionDeliveryRoute): boolean {
   const channel = asOptionalRecord(cfg.channels?.[route.channel]);
   const accountId = resolveUpdateNoticeAccount(cfg, route);
   const account = asOptionalRecord(
@@ -76,7 +76,7 @@ function isUpdateNoticeSendEnabled(cfg: AurotroneConfig, route: SessionDeliveryR
 }
 
 async function prepareUpdateNoticeOwner(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   route: SessionDeliveryRoute,
   env?: NodeJS.ProcessEnv,
 ) {
@@ -119,7 +119,7 @@ async function prepareUpdateNoticeOwner(
 }
 
 async function prepareUpdateRunNoticeTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   target: NoticeDestination,
   env?: NodeJS.ProcessEnv,
 ): Promise<NoticeTarget> {
@@ -145,7 +145,7 @@ async function prepareUpdateRunNoticeTarget(
 }
 
 export function authorizeUpdateRunNoticeTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   target: NoticeTarget,
 ): NoticeTarget {
   if (target.kind === "route" && !isUpdateNoticeSendEnabled(cfg, target.route)) {
@@ -175,7 +175,7 @@ export async function recordUpdateRunNoticeSkipped(
 }
 
 export async function resolveUpdateRunNoticeTarget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey?: string;
   explicitDeliveryContext?: DeliveryContext;
   threadId?: string;

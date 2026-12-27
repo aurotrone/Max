@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../helpers/max-test-instance.js";
 import { runQaGatewayTestFixture } from "../../../helpers/qa-gateway-test-lifetime.js";
 import {
   closeNativeProvider,
@@ -15,7 +15,7 @@ import {
 it("rejects a disallowed strict primary before streaming to another provider", async (context) => {
   const requests: string[] = [];
   const providerErrors: unknown[] = [];
-  let gateway: AurotroneTestInstance | undefined;
+  let gateway: MaxTestInstance | undefined;
   const provider = createNativeProvider(
     async (request, response, rawBody) => {
       if (request.url !== "/v1/chat/completions") {
@@ -35,13 +35,13 @@ it("rejects a disallowed strict primary before streaming to another provider", a
     context,
     async ({ signal, verifyCleanup }) => {
       const baseUrl = await listenNativeProvider(provider);
-      gateway = await createAurotroneTestInstance({
+      gateway = await createMaxTestInstance({
         name: "model-policy-strict-selection",
         signal,
         verifyCleanup,
         env: {
-          AUROTRONE_SKIP_PROVIDERS: undefined,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_SKIP_PROVIDERS: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
           OPENAI_API_KEY: undefined,
           ANTHROPIC_API_KEY: undefined,
           CODEX_HOME: undefined,
@@ -105,7 +105,7 @@ it("rejects a disallowed strict primary before streaming to another provider", a
             "content-type": "application/json",
           },
           body: JSON.stringify({
-            model: "aurotrone/" + agent,
+            model: "max/" + agent,
             stream,
             messages: [{ role: "user", content: "Say hello in five words. No tools." }],
           }),

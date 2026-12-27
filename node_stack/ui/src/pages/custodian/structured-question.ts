@@ -1,5 +1,5 @@
-import type { SystemAgentChatQuestion } from "@aurotrone/gateway-protocol";
-import { normalizeNullableString as nonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import type { SystemAgentChatQuestion } from "@max/gateway-protocol";
+import { normalizeNullableString as nonEmptyString } from "@max/normalization-core/string-coerce";
 import type { SchemaContract } from "../../../../packages/gateway-protocol/src/schema-contract.js";
 
 export type CustodianStructuredQuestion = SchemaContract<

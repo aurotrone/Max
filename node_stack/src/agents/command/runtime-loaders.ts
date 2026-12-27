@@ -19,7 +19,7 @@ export const loadAcpRuntimeErrorsRuntime = createLazyPromise(
   () => import("../../acp/runtime/errors.js"),
 );
 export const loadAcpSessionIdentifiersRuntime = createLazyPromise(
-  () => import("@aurotrone/acp-core/runtime/session-identifiers"),
+  () => import("@max/acp-core/runtime/session-identifiers"),
 );
 export const loadDeliveryRuntime = createLazyPromise(() => import("./delivery.runtime.js"));
 export const loadSessionStoreRuntime = createLazyPromise(

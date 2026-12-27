@@ -34,7 +34,7 @@ function consult(owner: ControlOwner, itemId: string, callId: string, question: 
   owner.control.onToolCall?.({
     itemId,
     callId,
-    name: "aurotrone_agent_consult",
+    name: "max_agent_consult",
     args: { question },
   });
 }
@@ -88,7 +88,7 @@ describe("Talk client Gateway control owner", () => {
         sessionKey: sessionTarget.canonicalKey,
         active: true,
         aborted: true,
-        message: "Cancelled the active Aurotrone run.",
+        message: "Cancelled the active Max run.",
         speak: true,
         show: true,
         suppress: false,
@@ -99,7 +99,7 @@ describe("Talk client Gateway control owner", () => {
           ok: false,
           active: false,
           aborted: false,
-          message: "There is no active Aurotrone run to cancel.",
+          message: "There is no active Max run to cancel.",
         }))
         .mockResolvedValueOnce(cancelled);
       const runAgentConsult = vi.fn(async (_args: unknown, signal: AbortSignal) => {
@@ -129,7 +129,7 @@ describe("Talk client Gateway control owner", () => {
         owner.control.onToolCall?.({
           itemId: callId,
           callId,
-          name: "aurotrone_agent_control",
+          name: "max_agent_control",
           args: { text: "cancel", mode: "cancel" },
         });
       if (outcome === "cancelled") {

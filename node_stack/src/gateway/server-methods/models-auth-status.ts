@@ -1,9 +1,9 @@
 import {
   findNormalizedProviderKey,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
-import { asDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/model-catalog-core/provider-id";
+import { asDateTimestampMs } from "@max/normalization-core/number-coercion";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import {
   ErrorCodes,
   validateModelsAuthSetApiKeyParams,
@@ -38,7 +38,7 @@ import { resolveLegacyInheritedAuthAgentId } from "../../agents/legacy-inherited
 import { resolveProviderIdForAuth } from "../../agents/provider-auth-aliases.js";
 import { resolveProviderDisplayName } from "../../agents/provider-display-name.js";
 import { signInNeedsApiKeyForVoice } from "../../agents/voice-sign-in-policy.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { resolveUsageProviderId } from "../../infra/provider-usage.shared.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
@@ -47,7 +47,7 @@ import { getActivePluginRegistry } from "../../plugins/runtime.js";
 import { getPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { refreshActiveProviderAuthRuntimeSnapshot } from "../../secrets/runtime.js";
-import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateReadWorkerContext } from "../../state/max-state-worker-context.js";
 import { listUserProfileAuthLinksAsync } from "../../state/user-model-accounts.js";
 import { createChatAbortOps } from "../chat-abort-ops.js";
 import { abortChatRunsForProvider } from "../chat-abort.js";
@@ -141,7 +141,7 @@ function projectOAuthAccountActions(
   };
 }
 
-function resolveAuthRefreshScope(cfg: AurotroneConfig): {
+function resolveAuthRefreshScope(cfg: MaxConfig): {
   providerIds: string[];
   profileIds?: string[];
 } {
@@ -239,7 +239,7 @@ async function refreshAfterCredentialMutation(
     return undefined;
   } catch (error) {
     log.warn(`credential change saved but auth refresh failed: ${formatForLog(error)}`);
-    return "Model auth changes were saved, but the Gateway could not refresh them. Run `aurotrone gateway restart` to apply the saved changes.";
+    return "Model auth changes were saved, but the Gateway could not refresh them. Run `max gateway restart` to apply the saved changes.";
   }
 }
 
@@ -258,7 +258,7 @@ async function readPersonalAccountStatus(options: GatewayRequestHandlerOptions, 
   const action = await prepareUserModelAccountAction(options, undefined, READ_SCOPE);
   const { profiles } = await readPersonalCatalogProfiles(
     { requesterProfileId: action.owner },
-    captureAurotroneStateReadWorkerContext(),
+    captureMaxStateReadWorkerContext(),
   );
   action.assertCurrent();
   let catalog: ReturnType<typeof context.modelAccountConnectService.catalog> | undefined;
@@ -492,7 +492,7 @@ export const modelsAuthStatusHandlers: GatewayRequestHandlers = {
     const now = Date.now();
     const refreshRequested = Boolean(params.refresh);
     const includeProfileIdentity = hasGatewayAdminScope(client);
-    const resolveScope = (cfg: AurotroneConfig) =>
+    const resolveScope = (cfg: MaxConfig) =>
       resolveModelAuthAgentScope(
         cfg,
         params.agentId === undefined || params.agentId === ""

@@ -1,6 +1,6 @@
 import { Command } from "commander";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { expectNoCalls, mockFirstRecordArg } from "../test-utils/mock-call-assertions.js";
 import { runChannelLogin, runChannelLogout } from "./channel-auth.js";
 import { registerChannelsCli } from "./channels-cli.js";
@@ -109,7 +109,7 @@ function gatewayRequestError(message: string, gatewayCode: string): Error {
 
 describe("channel-auth", () => {
   const runtime = mocks.runtime;
-  const source = (config: AurotroneConfig) => {
+  const source = (config: MaxConfig) => {
     mocks.readConfigFileSnapshot.mockResolvedValue({
       hash: "config-1",
       valid: true,
@@ -159,9 +159,9 @@ describe("channel-auth", () => {
   ] as const)(
     "uses source intent and the active runtime snapshot for %s",
     async (_mode, run, action) => {
-      const sourceConfig: AurotroneConfig = { channels: { whatsapp: {} } };
+      const sourceConfig: MaxConfig = { channels: { whatsapp: {} } };
       source(sourceConfig);
-      const runtimeConfig: AurotroneConfig = {
+      const runtimeConfig: MaxConfig = {
         ...sourceConfig,
         agents: { defaults: { maxConcurrent: 4 } },
       };
@@ -219,7 +219,7 @@ describe("channel-auth", () => {
     for (const text of [
       "whatsapp/acct-1",
       outcome.reason,
-      "aurotrone channels status --channel whatsapp --probe",
+      "max channels status --channel whatsapp --probe",
     ]) {
       expect(firstLog()).toContain(text);
     }
@@ -252,7 +252,7 @@ describe("channel-auth", () => {
   it.each(["login", "logout"] as const)(
     "auto-picks %s from the runtime view without persisting unrelated activation",
     async (mode) => {
-      const sourceConfig: AurotroneConfig = {
+      const sourceConfig: MaxConfig = {
         channels: { whatsapp: {} },
       };
       const runtimeConfig = {
@@ -272,7 +272,7 @@ describe("channel-auth", () => {
         config: autoEnabledCfg,
         changes: ["codex", "whatsapp"],
       });
-      mocks.resolveAccount.mockImplementation((cfg: AurotroneConfig) => ({
+      mocks.resolveAccount.mockImplementation((cfg: MaxConfig) => ({
         enabled: cfg.channels?.whatsapp?.enabled === true,
       }));
       await (mode === "login" ? runChannelLogin : runChannelLogout)({}, runtime);
@@ -306,7 +306,7 @@ describe("channel-auth", () => {
   it("rejects unsupported logout", async () => {
     mocks.getLoadedChannelPlugin.mockReturnValueOnce({ ...plugin, gateway: {} });
     await expect(runChannelLogout({ channel: "whatsapp" }, runtime)).rejects.toThrow(
-      'Channel "whatsapp" does not support logout. Run `aurotrone channels status --channel whatsapp` to inspect supported actions.',
+      'Channel "whatsapp" does not support logout. Run `max channels status --channel whatsapp` to inspect supported actions.',
     );
   });
 
@@ -366,11 +366,11 @@ describe("channel-auth", () => {
         "work",
       ];
       const program = new Command()
-        .name("aurotrone")
+        .name("max")
         .enablePositionalOptions()
         .exitOverride()
         .configureOutput({ writeErr: () => undefined });
-      await registerChannelsCli(program, ["node", "aurotrone", ...args]);
+      await registerChannelsCli(program, ["node", "max", ...args]);
       await program.parseAsync(args, { from: "user" });
     }
 

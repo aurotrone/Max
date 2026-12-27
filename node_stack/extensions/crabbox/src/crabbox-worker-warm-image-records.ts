@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { WorkerProvider } from "max/plugin-sdk/plugin-entry";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { CrabboxOperatingSystem } from "./crabbox-worker-profile.js";
 import type { RecipePreparation } from "./crabbox-worker-warm-image-recipe.js";
 
@@ -123,10 +123,10 @@ export function crabboxWarmImageCaptureStatus(record: { operation?: WarmImageOpe
 }
 
 export const CRABBOX_WARM_IMAGE_WAIT_HINT =
-  "The capture may still be preparing its source or waiting for provider readiness. Inspect aurotrone crabbox warm-images --json and allow the owning capture to settle.";
+  "The capture may still be preparing its source or waiting for provider readiness. Inspect max crabbox warm-images --json and allow the owning capture to settle.";
 
 export function crabboxWarmImageRecoveryHint(selector: string, checkpointIds?: string[]): string {
-  return `${checkpointIds?.length ? `Candidate checkpoints: ${checkpointIds.join(", ")}. ` : ""}Stop the owning Gateway and capture processes, confirm any worker being recovered is stopped, and resolve any untracked checkpoint in the Crabbox catalog before running: aurotrone crabbox warm-images --recover ${selector} --acknowledge-provider-cleanup. Then restart the Gateway; the next eligible worker can capture again.`;
+  return `${checkpointIds?.length ? `Candidate checkpoints: ${checkpointIds.join(", ")}. ` : ""}Stop the owning Gateway and capture processes, confirm any worker being recovered is stopped, and resolve any untracked checkpoint in the Crabbox catalog before running: max crabbox warm-images --recover ${selector} --acknowledge-provider-cleanup. Then restart the Gateway; the next eligible worker can capture again.`;
 }
 
 export function crabboxLegacyWarmImageCaptureSelector(key: string, record: unknown): string {

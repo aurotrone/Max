@@ -47,7 +47,7 @@ import {
   readSecretStoreValue,
   writeSecretStoreEntry,
 } from "../secrets/store/secret-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { writeAdminStateOwnerObservationPreload } from "./admin-state-owner.observation.test-support.js";
 import { adminStateOwnerFixtureEntrypoint } from "./cli-entrypoint.test-support.js";
@@ -127,17 +127,17 @@ describe("administrative CLI state owner routing", () => {
       timeoutMs: 0,
     });
     stateOwner = lock
-      ? captureGatewayStateOwner(path.join(lock.stateDir, "state", "aurotrone.sqlite"))
+      ? captureGatewayStateOwner(path.join(lock.stateDir, "state", "max.sqlite"))
       : undefined;
     return lock;
   };
   const releaseOwner = async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await owner?.release();
     owner = null;
   };
   const applyEnv = () => {
-    for (const key of ["AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH", "HOME", "USERPROFILE"]) {
+    for (const key of ["MAX_STATE_DIR", "MAX_CONFIG_PATH", "HOME", "USERPROFILE"]) {
       vi.stubEnv(key, env[key]);
     }
   };
@@ -177,17 +177,17 @@ describe("administrative CLI state owner routing", () => {
   };
 
   beforeAll(async () => {
-    root = roots.make("aurotrone-admin-owner-");
+    root = roots.make("max-admin-owner-");
     claim = await acquireTestPortBlock({ offsets: [0, 1] });
     env = stateOwnerEnv(root, {
-      AUROTRONE_GATEWAY_TOKEN: token,
+      MAX_GATEWAY_TOKEN: token,
     });
     const preloadPath = await writeAdminStateOwnerObservationPreload(
       root,
       resolveGatewayLockPaths(env).ownerLockPath,
     );
     Object.assign(env, sqliteWorkerPreloadEnv(preloadPath));
-    env.AUROTRONE_TEST_SQLITE_WORKER_PRELOAD ??= pathToFileURL(preloadPath).href;
+    env.MAX_TEST_SQLITE_WORKER_PRELOAD ??= pathToFileURL(preloadPath).href;
     const cfg = {
       gateway: {
         mode: "local" as const,
@@ -197,7 +197,7 @@ describe("administrative CLI state owner routing", () => {
       commands: { ownerAllowFrom: ["telegram:123"] },
       models: { catalogRefresh: { url: `http://127.0.0.1:${claim.port + 1}/catalog` } },
     };
-    await fs.writeFile(env.AUROTRONE_CONFIG_PATH!, JSON.stringify(cfg));
+    await fs.writeFile(env.MAX_CONFIG_PATH!, JSON.stringify(cfg));
     applyEnv();
     owner = await acquireOwner();
     expect(owner).not.toBeNull();
@@ -248,7 +248,7 @@ describe("administrative CLI state owner routing", () => {
             const hello = buildMinimalGatewayHelloOkPayload({
               methods: Object.keys(handlers),
               auth: { role: "operator", scopes: ["operator.admin"] },
-              snapshot: { stateDir: env.AUROTRONE_STATE_DIR, configPath: env.AUROTRONE_CONFIG_PATH },
+              snapshot: { stateDir: env.MAX_STATE_DIR, configPath: env.MAX_CONFIG_PATH },
             });
             sendMinimalGatewayResponse(ws, frame.id, {
               ...hello,
@@ -305,7 +305,7 @@ describe("administrative CLI state owner routing", () => {
     await new Promise<void>((resolve, reject) => {
       catalogServer.close((error) => (error ? reject(error) : resolve()));
     });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await owner?.release();
     await claim.release();
     vi.unstubAllEnvs();

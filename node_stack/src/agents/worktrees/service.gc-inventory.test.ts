@@ -6,7 +6,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import * as gitExec from "../../infra/git-exec.js";
-import * as stateDatabase from "../../state/aurotrone-state-db.js";
+import * as stateDatabase from "../../state/max-state-db.js";
 import * as checkoutInspection from "./checkout-inspection.js";
 import { requireGit } from "./git.js";
 import * as registryReads from "./registry-read.js";
@@ -37,10 +37,10 @@ describe("worktree GC inventories", () => {
 
   const initializeRepository = useManagedWorktreeTestRepository();
   async function fixture(names: string[], now = 1) {
-    const root = tempDirs.make("aurotrone-gc-");
+    const root = tempDirs.make("max-gc-");
     const repo = await initializeRepository(root);
     const stateDir = path.join(root, "state");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     const records = await materializeManagedWorktreeFixtures({
       env,
       stateDir,
@@ -97,8 +97,8 @@ describe("worktree GC inventories", () => {
     const service = new ManagedWorktreeService({ env });
     for (let pass = 0; pass < 2; pass++) {
       if (pass > 0) {
-        await stateDatabase.closeAurotroneStateDatabaseAsync();
-        stateDatabase.closeAurotroneStateDatabaseForTest();
+        await stateDatabase.closeMaxStateDatabaseAsync();
+        stateDatabase.closeMaxStateDatabaseForTest();
       }
       resetSpawns();
       const result = await service.gc();
@@ -140,7 +140,7 @@ describe("worktree GC inventories", () => {
     expect(getRegistryWorktree(env, records[1]!.id)?.gcProtection).toBeUndefined();
   });
 
-  it.each(["inner", ".aurotrone/tmp-user/inner"])(
+  it.each(["inner", ".max/tmp-user/inner"])(
     "preserves user nested repository %s until its repair changes the checkout",
     async (nestedPath) => {
       const {
@@ -188,15 +188,15 @@ describe("worktree GC inventories", () => {
     await seedWorktreeRunLease(
       env,
       makeWorktreeRecord(root, id, {
-        branch: `aurotrone/${id}`,
+        branch: `max/${id}`,
         ownerId: id,
       }),
     );
   }
 
   it("protects a sweep of live leases without writer admission or checkout inspection", async () => {
-    const root = tempDirs.make("aurotrone-gc-leases-");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+    const root = tempDirs.make("max-gc-leases-");
+    const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
     const count = 2;
     for (let index = 0; index < count; index++) {
       const id = `leased-${index}`;
@@ -218,8 +218,8 @@ describe("worktree GC inventories", () => {
   });
 
   it("protects a late lease without loading removed history for cleanup limits", async () => {
-    const root = tempDirs.make("aurotrone-gc-late-lease-");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+    const root = tempDirs.make("max-gc-late-lease-");
+    const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
     await addLeasedWorktree(env, root, "initial");
     await addLeasedWorktree(env, root, "second");
     const removedHistoryAt = Date.now();

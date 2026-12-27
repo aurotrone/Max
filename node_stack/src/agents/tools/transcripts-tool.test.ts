@@ -70,7 +70,7 @@ function harness(
     agentId = accountBound ? "main" : undefined,
     signal?: AbortSignal,
   ) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     return createTranscriptsTool({
       config: ctx.config,
       agentId,

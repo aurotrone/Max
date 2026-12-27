@@ -9,7 +9,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.unstubAllEnvs());
 
 it("distinguishes missing provider artifacts from artifact initialization failures", async () => {
-  const bundledPluginsDir = tempDirs.make("aurotrone-provider-contract-artifact-");
+  const bundledPluginsDir = tempDirs.make("max-provider-contract-artifact-");
   const pluginId = "fixture-provider-contract-failure";
   const pluginDir = path.join(bundledPluginsDir, pluginId);
   const message = "Unable to resolve bundled plugin public surface synthetic dependency failure";
@@ -19,9 +19,9 @@ it("distinguishes missing provider artifacts from artifact initialization failur
     path.join(pluginDir, "provider-contract-api.cjs"),
     `throw new Error(${JSON.stringify(message)});\n`,
   );
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledPluginsDir);
-  vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "0");
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledPluginsDir);
+  vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "0");
 
   await using cache = createPluginCache();
   withPluginCache(cache, () => {

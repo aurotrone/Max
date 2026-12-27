@@ -79,7 +79,7 @@ suite.define(() => {
       const working = page.locator('.chat-thread .chat-working-indicator[role="status"]');
       await working.waitFor();
       const artifacts =
-        process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+        process.env.MAX_CAPTURE_UI_PROOF === "1"
           ? createControlUiE2eArtifactDir(`cloud-queued-input-${outcome}`)
           : undefined;
       const capture = async (name: string) => {
@@ -159,7 +159,7 @@ suite.define(() => {
               role: "user",
               content: message,
               timestamp: Date.now(),
-              __aurotrone: { id: "synthetic-first-input", seq: 1, runId },
+              __max: { id: "synthetic-first-input", seq: 1, runId },
             },
           ],
           pendingInputs: { total: 0, queuedCount: 0, items: [] },

@@ -1,5 +1,5 @@
 import { hashConfigRaw } from "../config/io.read-helpers.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.js";
 
 export function buildTestConfigSnapshot(params: {
   path: string;
@@ -7,7 +7,7 @@ export function buildTestConfigSnapshot(params: {
   raw: string | null;
   parsed: unknown;
   valid: boolean;
-  config: AurotroneConfig;
+  config: MaxConfig;
   issues: ConfigFileSnapshot["issues"];
   warnings?: ConfigFileSnapshot["warnings"];
   legacyIssues: ConfigFileSnapshot["legacyIssues"];

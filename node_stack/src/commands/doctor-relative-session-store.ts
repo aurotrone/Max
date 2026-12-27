@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { listAgentIds } from "../agents/agent-roster.js";
 import {
   claimFullyCopied,
@@ -19,7 +19,7 @@ import { listSessionMembersInDatabase } from "../config/sessions/session-sharing
 import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target-paths.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { resolveSessionStoreCompatibilityAgentId } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveRequiredHomeDir } from "../infra/home-dir.js";
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
@@ -33,14 +33,14 @@ import {
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
 import {
-  listAurotroneRegisteredAgentDatabases,
-  unregisterAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db-registry.js";
-import { isSameAurotroneAgentDatabasePath } from "../state/aurotrone-agent-db.paths.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  listMaxRegisteredAgentDatabases,
+  unregisterMaxAgentDatabase,
+} from "../state/max-agent-db-registry.js";
+import { isSameMaxAgentDatabasePath } from "../state/max-agent-db.paths.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 import { backupDoctorSqliteDatabases } from "./doctor-migration-backup.js";
 import { resolveRelativeSessionStoreMigrationTargets } from "./doctor-relative-session-store-paths.js";
@@ -61,7 +61,7 @@ function refuse(message: string): never {
 }
 
 function discoverStoreMoves(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
   priorRegistry: readonly { agentId: string; path: string }[],
 ): StoreMove[] {
@@ -73,7 +73,7 @@ function discoverStoreMoves(
     ...new Map(
       [
         ...priorRegistry,
-        ...listAurotroneRegisteredAgentDatabases({ env, includeIncompatibleSchemaVersions: true }),
+        ...listMaxRegisteredAgentDatabases({ env, includeIncompatibleSchemaVersions: true }),
       ].map((row) => [`${row.agentId}\n${row.path}`, row]),
     ).values(),
   ];
@@ -87,7 +87,7 @@ function discoverStoreMoves(
     const canonicalPath = resolveUnsuffixedSqliteTargetFromSessionStorePath(canonicalStore).path;
     if (isUpdateRehearsalReadOnlyPath(canonicalPath, env)) {
       refuse(
-        `the new destination ${canonicalPath} is outside the copied update state; run aurotrone doctor --fix against the original state directory outside the update rehearsal first`,
+        `the new destination ${canonicalPath} is outside the copied update state; run max doctor --fix against the original state directory outside the update rehearsal first`,
       );
     }
     const canonical = resolveSqliteTargetFromSessionStorePath(canonicalStore, {
@@ -118,7 +118,7 @@ function discoverStoreMoves(
       const unsuffixed = resolveUnsuffixedSqliteTargetFromSessionStorePath(candidate.storePath);
       if (isUpdateRehearsalReadOnlyPath(candidate.path ?? unsuffixed.path, env)) {
         refuse(
-          `the recorded source ${candidate.path ?? unsuffixed.path} was not copied for rehearsal; run aurotrone doctor --fix against the original state directory outside the update rehearsal first`,
+          `the recorded source ${candidate.path ?? unsuffixed.path} was not copied for rehearsal; run max doctor --fix against the original state directory outside the update rehearsal first`,
         );
       }
       const source = candidate.path
@@ -136,7 +136,7 @@ function discoverStoreMoves(
       if (!sourceExists && !fs.existsSync(candidate.storePath)) {
         continue;
       }
-      if (isSameAurotroneAgentDatabasePath(source.path, canonical.path)) {
+      if (isSameMaxAgentDatabasePath(source.path, canonical.path)) {
         continue;
       }
       const identity = sourceExists ? readDatabasePathIdentitySync(source.path) : undefined;
@@ -159,7 +159,7 @@ function discoverStoreMoves(
               (row) =>
                 row.agentId === owner &&
                 !isUpdateRehearsalReadOnlyPath(row.path, env) &&
-                isSameAurotroneAgentDatabasePath(row.path, source.path),
+                isSameMaxAgentDatabasePath(row.path, source.path),
             )
             .map((row) => row.path),
           legacyStorePath: candidate.storePath,
@@ -171,7 +171,7 @@ function discoverStoreMoves(
 }
 
 function readStoreSnapshot(store: PhysicalStore, env: NodeJS.ProcessEnv, retiring = false) {
-  const result = withAurotroneAgentDatabaseReadOnly(
+  const result = withMaxAgentDatabaseReadOnly(
     (database) => {
       const claims = executeSqliteQuerySync(
         database.db,
@@ -227,7 +227,7 @@ function sourceFingerprint(
 }
 
 export function checkRelativeSessionStoresPending(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   registeredDatabases?: readonly { agentId: string; path: string }[];
 }): DoctorMaintenancePending {
@@ -237,7 +237,7 @@ export function checkRelativeSessionStoresPending(params: {
 }
 
 export async function repairRelativeSessionStores(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   registeredDatabases?: readonly { agentId: string; path: string }[];
   integrityCheck?: "quick" | "full";
@@ -256,7 +256,7 @@ export async function repairRelativeSessionStores(params: {
   if (moves.length === 0) {
     return { changes, warnings };
   }
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     refuse("repair requires Doctor maintenance ownership");
   }
@@ -272,7 +272,7 @@ export async function repairRelativeSessionStores(params: {
         const paths = [
           source.path,
           destination.path,
-          resolveAurotroneStateSqlitePath(params.env),
+          resolveMaxStateSqlitePath(params.env),
         ].filter((pathname) => fs.existsSync(pathname));
         const backup = await backupDoctorSqliteDatabases({
           env: params.env,
@@ -383,7 +383,7 @@ export async function repairRelativeSessionStores(params: {
       }
       authority.assertCurrent();
       for (const pathname of new Set([source.path, ...aliases])) {
-        unregisterAurotroneAgentDatabase({
+        unregisterMaxAgentDatabase({
           agentId: source.databaseAgentId,
           path: pathname,
           env: params.env,

@@ -1,7 +1,7 @@
 import {
   createNativeApprovalTestFixture,
   createLocalApprovalPromptTestFixture,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
+} from "max/plugin-sdk/channel-test-helpers";
 import { expect, it } from "vitest";
 import {
   imessageApprovalCapability,

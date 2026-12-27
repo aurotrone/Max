@@ -1,9 +1,9 @@
 import path from "node:path";
-import type { AuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { updateAuthProfileStoreWithLock } from "aurotrone/plugin-sdk/provider-auth";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import type { AuthProfileStore } from "max/plugin-sdk/agent-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { updateAuthProfileStoreWithLock } from "max/plugin-sdk/provider-auth";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import { describe, expect, it, vi } from "vitest";
 import type { withCodexAppServerJsonClient } from "./app-server/request.js";
 import { createClientHarness } from "./app-server/test-support.js";
@@ -26,7 +26,7 @@ vi.mock("./app-server/request.js", async (importOriginal) => ({
 describe("Codex command RPC helpers", () => {
   let tempDir: string;
   let agentDir: string;
-  let config: AurotroneConfig;
+  let config: MaxConfig;
   let harness: ReturnType<typeof createClientHarness>;
   const sessionKey = "agent:main:control";
   const startOptions = {
@@ -39,7 +39,7 @@ describe("Codex command RPC helpers", () => {
   const resumeResponse = createThreadResumeResponse({ threadId: "thread-1" });
 
   useCodexControlTestState({
-    prefix: "aurotrone-codex-control-auth-",
+    prefix: "max-codex-control-auth-",
     cleanup: () => harness.client.close(),
     setup: async (root) => {
       tempDir = root;

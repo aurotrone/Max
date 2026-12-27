@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import * as privateTempWorkspace from "@aurotrone/fs-safe/temp";
+import * as privateTempWorkspace from "@max/fs-safe/temp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import {
@@ -15,8 +15,8 @@ import { normalizeAuroHubSha256Integrity, normalizeAuroHubSha256Hex } from "./au
 import { captureAuroHubResponse } from "./aurohub.test-support.js";
 import { makeStallingStream } from "./http-body.test-support.js";
 
-vi.mock("@aurotrone/fs-safe/temp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/fs-safe/temp")>()),
+vi.mock("@max/fs-safe/temp", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/fs-safe/temp")>()),
 }));
 
 const tempDirs = createTrackedTempDirs();
@@ -30,7 +30,7 @@ type ObservedTempWorkspace = Omit<TempWorkspace, "cleanup"> & {
 };
 
 async function observeTempWorkspace(params: { cleanupFailure?: Error } = {}) {
-  const root = await tempDirs.make("aurotrone-aurohub-archive-");
+  const root = await tempDirs.make("max-aurohub-archive-");
   const createWorkspace = privateTempWorkspace.tempWorkspace;
   let workspace: ObservedTempWorkspace | undefined;
   vi.spyOn(privateTempWorkspace, "tempWorkspace").mockImplementation(async (options) => {

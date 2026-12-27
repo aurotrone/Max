@@ -184,7 +184,7 @@ describe.skipIf(process.platform === "win32")(
           },
           localOverrides: {
             reapply: false,
-            env: { ...process.env, HOME: root, AUROTRONE_STATE_DIR: path.join(root, "state") },
+            env: { ...process.env, HOME: root, MAX_STATE_DIR: path.join(root, "state") },
           },
           onLocalOverrides: (overrides) => {
             saved = overrides.recoveryDir;
@@ -529,7 +529,7 @@ describe.skipIf(process.platform === "win32")(
             if (!retained) {
               return;
             }
-            const live = path.join(path.dirname(anchor), "aurotrone");
+            const live = path.join(path.dirname(anchor), "max");
             fs.renameSync(live, `${live}.original`);
             fs.mkdirSync(live, { mode: 0o700 });
             changed = true;
@@ -538,7 +538,7 @@ describe.skipIf(process.platform === "win32")(
       ).rejects.toThrow("identity changed");
       expect(changed).toBe(true);
       expect(fs.existsSync(resolvePackageActivationControl(anchor))).toBe(false);
-      expect(fs.readdirSync(path.join(path.dirname(anchor), "aurotrone"))).toEqual([]);
+      expect(fs.readdirSync(path.join(path.dirname(anchor), "max"))).toEqual([]);
     });
 
     it("has durable exact custody and a transfer intent before the first staged rename", async () => {
@@ -719,8 +719,8 @@ describe.skipIf(process.platform === "win32")(
           const fence = await executor.enter(f.packageRoot);
           return runGlobalPackageUpdateSteps({
             installTarget: f.params.installTarget,
-            installSpec: "aurotrone@2.0.0",
-            packageName: "aurotrone",
+            installSpec: "max@2.0.0",
+            packageName: "max",
             packageRoot: f.packageRoot,
             runCommand: createRootRunner(f.globalRoot),
             timeoutMs: 5000,
@@ -738,9 +738,9 @@ describe.skipIf(process.platform === "win32")(
                 throw new Error("No private staging prefix");
               }
               stagePrefix = prefix;
-              await writePackageRoot(path.join(prefix, "lib", "node_modules", "aurotrone"), "2.0.0");
+              await writePackageRoot(path.join(prefix, "lib", "node_modules", "max"), "2.0.0");
               await fsp.mkdir(path.join(prefix, "bin"), { recursive: true });
-              await fsp.writeFile(path.join(prefix, "bin", "aurotrone"), "candidate launcher\n");
+              await fsp.writeFile(path.join(prefix, "bin", "max"), "candidate launcher\n");
               return {
                 name,
                 command: argv.join(" "),

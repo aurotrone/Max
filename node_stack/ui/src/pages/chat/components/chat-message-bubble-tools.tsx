@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, lazy, merge, Show } from "solid-js";
 import { readNodePermissionRequest } from "../../../../../packages/gateway-protocol/src/node-permissions.js";
@@ -125,16 +125,16 @@ export function BubbleToolCards(props: ContentProps) {
           }
           fallback={<InlineToolCards cards={props.state().toolCards} options={options} />}
         >
-          <aurotrone-chat-tool-content style={{ display: "contents" }}>
+          <max-chat-tool-content style={{ display: "contents" }}>
             <ExpandedToolCardContent
               card={props.state().singleToolCard!}
               options={props.state().toolRenderOptions}
             />
-          </aurotrone-chat-tool-content>
+          </max-chat-tool-content>
         </Show>
       </Show>
       <Show when={props.state().isStandaloneToolMessage && props.state().failedToolCard}>
-        <aurotrone-chat-tool-outcome style={{ display: "contents" }}>
+        <max-chat-tool-outcome style={{ display: "contents" }}>
           <div class="chat-tool-card__outcome">
             {props.state().failedToolCard!.exitCode !== undefined &&
             props.state().failedToolCard!.exitCode !== 0
@@ -143,7 +143,7 @@ export function BubbleToolCards(props: ContentProps) {
                 })
               : t("chat.toolCards.failed")}
           </div>
-        </aurotrone-chat-tool-outcome>
+        </max-chat-tool-outcome>
       </Show>
     </>
   );
@@ -209,9 +209,9 @@ function ToolMessageFallback(props: ToolMessageProps) {
       </Show>
       <For each={props.state().toolCards} keyed={(card) => card.callId ?? card}>
         {(card) => (
-          <aurotrone-chat-tool-reviews style={{ display: "contents" }}>
+          <max-chat-tool-reviews style={{ display: "contents" }}>
             <ToolApprovalReviews card={card()} />
-          </aurotrone-chat-tool-reviews>
+          </max-chat-tool-reviews>
         )}
       </For>
     </div>

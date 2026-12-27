@@ -4,12 +4,12 @@ import { useSqliteWorkerFault } from "../../../test/helpers/sqlite-worker-fault.
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { buildConversationIdentity } from "./conversation-identity.js";
 import {
   linkSessionConversation,
@@ -96,12 +96,12 @@ function fixture(seed = true) {
 }
 
 it("rejects a same-sequence byte rewrite after streaming snapshot preparation", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const snapshot = readTranscriptEventRowsDigest(f.database, f.scope.sessionId);
     const [header] = readTranscriptEventRows(f.database, f.scope.sessionId);
     assert(header);
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) =>
         executeSqliteQuerySync(
           database.db,
@@ -120,10 +120,10 @@ it("rejects a same-sequence byte rewrite after streaming snapshot preparation", 
   }));
 
 it("trims compressed history into a ready next-turn projection and clears accounting", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const f = fixture(false);
     vi.spyOn(reconcile, "startSessionTranscriptIndexReconcile").mockImplementation(() => {});
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) =>
         replaceSqliteTranscriptEventsInTransaction(
           database,
@@ -142,7 +142,7 @@ it("trims compressed history into a ready next-turn projection and clears accoun
         ),
       { agentId: f.scope.agentId, path: f.database.path },
     );
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) => reconcileSessionTranscriptIndexInTransaction(database.db, f.scope.sessionId),
       { agentId: f.scope.agentId, path: f.database.path },
     );
@@ -193,7 +193,7 @@ it("trims compressed history into a ready next-turn projection and clears accoun
   }));
 
 it("rolls back transcript and accounting when host authority closes at commit", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     let live = true;
     let commitRequested = false;
@@ -221,7 +221,7 @@ it("rolls back transcript and accounting when host authority closes at commit", 
   }));
 
 it("rejects an entry rebound after prepared manual-compaction admission", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const execute = rewrite.executeSessionMessageRewriteOperation;
     vi.spyOn(rewrite, "executeSessionMessageRewriteOperation").mockImplementation((...args) => {
@@ -236,12 +236,12 @@ it("rejects an entry rebound after prepared manual-compaction admission", () =>
   }));
 
 it("rechecks a foreign source changed during the commit grant", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const { before, foreignScope } = f;
     replaceSessionEntrySync(foreignScope, before);
-    const foreign = openAurotroneAgentDatabase({ agentId: "main", path: foreignScope.storePath });
-    const identity = readAurotroneAgentDatabaseIdentity(foreign);
+    const foreign = openMaxAgentDatabase({ agentId: "main", path: foreignScope.storePath });
+    const identity = readMaxAgentDatabaseIdentity(foreign);
     let changed = false;
     probe.admission(admission, (request, grant, callback) => {
       if (request.stage === "commit") {
@@ -289,7 +289,7 @@ it.each([
 ] as const)(
   "rechecks conversation bindings at $boundary (both active: $bothActive)",
   ({ boundary, bothActive }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       const sourceScope = f.foreignScope;
       replaceSessionEntrySync(sourceScope, f.before);
@@ -305,7 +305,7 @@ it.each([
         assert(identity);
         return identity;
       });
-      runAurotroneAgentWriteTransaction((database) => {
+      runMaxAgentWriteTransaction((database) => {
         upsertConversationIdentities(database, prepareConversationIdentities(conversations), 1);
         for (const identity of conversations) {
           linkSessionConversation({
@@ -326,7 +326,7 @@ it.each([
       });
       let changed = false;
       const revoke = () => {
-        runAurotroneAgentWriteTransaction((database) => {
+        runMaxAgentWriteTransaction((database) => {
           linkSessionConversation({
             database,
             sessionId: sourceScope.sessionId,
@@ -367,7 +367,7 @@ it.each([
 );
 
 it("rolls back the worker manual trim when accounting cannot be cleared", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     metadataFault.enable();
     try {

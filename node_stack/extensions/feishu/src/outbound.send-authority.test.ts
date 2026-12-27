@@ -1,20 +1,20 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { inspect } from "node:util";
-import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
+import { sendDurableMessageBatch } from "max/plugin-sdk/channel-outbound";
 import {
   createPluginRuntimeMock,
   createTestRegistry,
   resetGlobalHookRunner,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { drainPendingDeliveries } from "aurotrone/plugin-sdk/delivery-queue-runtime";
+} from "max/plugin-sdk/channel-test-helpers";
+import { drainPendingDeliveries } from "max/plugin-sdk/delivery-queue-runtime";
 import {
   collectErrorGraphCandidates,
   PlatformMessageNotDispatchedError,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/error-runtime";
+import { withStateDirEnv } from "max/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { feishuPlugin } from "./channel.js";
 import {
@@ -32,8 +32,8 @@ const { resolveProxy } = vi.hoisted(() => ({
   resolveProxy: vi.fn<() => Promise<undefined>>(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/extension-shared", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/extension-shared")>()),
+vi.mock("max/plugin-sdk/extension-shared", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/extension-shared")>()),
   resolveAmbientNodeProxyAgent: resolveProxy,
 }));
 
@@ -143,12 +143,12 @@ function errorCauses(error: unknown) {
 
 function expectDispatchError(error: unknown, retryable = false) {
   expect(errorCauses(error)).toContainEqual(
-    expect.objectContaining({ code: "AUROTRONE_PLATFORM_MESSAGE_NOT_DISPATCHED", retryable }),
+    expect.objectContaining({ code: "MAX_PLATFORM_MESSAGE_NOT_DISPATCHED", retryable }),
   );
 }
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "0");
+  vi.stubEnv("MAX_PROXY_ACTIVE", "0");
   resolveProxy.mockResolvedValue(undefined);
 });
 
@@ -162,7 +162,7 @@ afterEach(() => {
 });
 
 afterAll(() => {
-  vi.doUnmock("aurotrone/plugin-sdk/extension-shared");
+  vi.doUnmock("max/plugin-sdk/extension-shared");
   vi.resetModules();
 });
 
@@ -388,7 +388,7 @@ describe("Feishu delivery authority through the registered adapter and Lark tran
         if (visible) {
           expect(errorCauses(error)).not.toEqual(
             expect.arrayContaining([
-              expect.objectContaining({ code: "AUROTRONE_PLATFORM_MESSAGE_NOT_DISPATCHED" }),
+              expect.objectContaining({ code: "MAX_PLATFORM_MESSAGE_NOT_DISPATCHED" }),
             ]),
           );
         } else {
@@ -549,7 +549,7 @@ describe("Feishu delivery authority through the registered adapter and Lark tran
   ] as const)(
     "settles durable $scenario delivery and prevents recovery replay",
     async ({ scenario, result: expectedResult, queued, messages }) => {
-      await withStateDirEnv("aurotrone-feishu-authority-", async ({ stateDir }) => {
+      await withStateDirEnv("max-feishu-authority-", async ({ stateDir }) => {
         await withFeishuTransport(async (fixture) => {
           const sender = createSender();
           const deliveryIntentId = `feishu-authority-${scenario}`;

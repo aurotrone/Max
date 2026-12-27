@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { runSessionStartupMigration } from "../../src/config/sessions/startup-migration-runtime.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import {
   getSessionEntry,
   projectSessionDeliveryFields,
@@ -14,7 +14,7 @@ import {
   readSessionTranscriptEvents,
   readVisibleSessionTranscriptMessageEntries,
 } from "../../src/plugin-sdk/session-transcript-runtime.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 import { createFixtureLifetime } from "../helpers/fixture-lifetime.js";
 import { prepareCopiedSourceModules } from "./copied-source-modules.test-support.js";
 
@@ -45,7 +45,7 @@ afterAll(() => seedFixture.cleanup());
 const execFileAsync = promisify(execFile);
 
 it("MCP channels Docker seed preserves startup-ready SQLite history and attachment identity", async () => {
-  await withAurotroneTestState({ label: "mcp-channels-seed", scenario: "empty" }, async (state) => {
+  await withMaxTestState({ label: "mcp-channels-seed", scenario: "empty" }, async (state) => {
     const tsconfigPath = state.path("tsconfig.json");
     await fs.writeFile(tsconfigPath, "{}");
     await execFileAsync(process.execPath, [seedPath], {
@@ -59,9 +59,9 @@ it("MCP channels Docker seed preserves startup-ready SQLite history and attachme
       timeout: 30_000,
     });
 
-    const cfg = JSON.parse(await fs.readFile(state.configPath, "utf8")) as AurotroneConfig;
+    const cfg = JSON.parse(await fs.readFile(state.configPath, "utf8")) as MaxConfig;
     await runSessionStartupMigration({ cfg, env: state.env, log: { info() {}, warn() {} } });
-    const storePath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
+    const storePath = path.join(state.agentDir(), "max-agent.sqlite");
     const scope = {
       agentId: "main",
       sessionKey: "agent:main:main",
@@ -99,7 +99,7 @@ it("MCP channels Docker seed preserves startup-ready SQLite history and attachme
         {
           role: "user",
           content: "seeded image attachment",
-          __aurotrone: {
+          __max: {
             media: [
               {
                 url: "media://inbound/seeded-image.png",

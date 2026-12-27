@@ -46,7 +46,7 @@ Apply the [retention bar](../SKILL.md#retention-bar). Keep source checks only as
 
 ## Validation and handoff
 
-- Follow [proof policy](../../aurotrone-testing/SKILL.md#proof-policy).
+- Follow [proof policy](../../max-testing/SKILL.md#proof-policy).
   Never edit checkout during active Vitest run. Run owner/sibling tests.
 - Removed source greps/plan assertions: exercise owning executable/dry-run.
 - Run targeted format, `git diff --check`; classify changed gate with

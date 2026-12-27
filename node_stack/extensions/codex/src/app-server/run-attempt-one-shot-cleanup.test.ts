@@ -3,13 +3,13 @@ import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as waitForProcessTick } from "node:timers/promises";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { isPidAlive } from "aurotrone/plugin-sdk/process-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
+import { isPidAlive } from "max/plugin-sdk/process-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { awaitGateBeforeSettlement, withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { CodexAppServerClient } from "./client.js";
@@ -88,7 +88,7 @@ function runOneShot(
 setupRunAttemptTestHooks();
 
 const responses = () => ({
-  initialize: { userAgent: `aurotrone/${CODEX_APP_SERVER_VERSION} (macOS; test)` },
+  initialize: { userAgent: `max/${CODEX_APP_SERVER_VERSION} (macOS; test)` },
   "thread/start": threadStartResult(),
   "turn/start": turnStartResult(),
 });

@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { autoMigrateLegacyState } from "../infra/state-migrations.doctor.js";
 import { closeDefaultRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { refreshPersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { prepareLegacySessionSurfaces } from "./legacy-session-surfaces.js";
 import { clearPluginRegistryLoadCache } from "./loader.js";
@@ -21,27 +21,27 @@ afterEach(async () => {
   vi.unstubAllEnvs();
   clearPluginRegistryLoadCache();
   clearPluginMetadataLifecycleCaches();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   cleanupTrackedTempDirs(tempDirs);
 });
 
 function createManagedEnv(rootDir: string, stateDir: string, bundledDir: string) {
   return {
     HOME: rootDir,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_VERSION: "2026.8.1",
+    MAX_STATE_DIR: stateDir,
+    MAX_BUNDLED_PLUGINS_DIR: bundledDir,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_VERSION: "2026.8.1",
     VITEST: "true",
   };
 }
 
 async function migrateSessionFixture(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: ReturnType<typeof createManagedEnv>,
   entries: Record<string, { sessionId: string; updatedAt: number }>,
 ) {
-  const { HOME: rootDir, AUROTRONE_STATE_DIR: stateDir } = env;
+  const { HOME: rootDir, MAX_STATE_DIR: stateDir } = env;
   const storePath = path.join(stateDir, "agents", "main", "sessions", "sessions.json");
   fs.mkdirSync(path.dirname(storePath), { recursive: true });
   fs.writeFileSync(storePath, JSON.stringify(entries), "utf8");
@@ -79,7 +79,7 @@ function writeSessionSurfacePlugin(params: {
       name: packageName,
       version: "1.0.0",
       type: "module",
-      aurotrone: {
+      max: {
         extensions: ["./dist/index.js"],
         setupEntry: "./dist/setup-entry.js",
         setupFeatures: { legacySessionSurfaces: true },
@@ -96,7 +96,7 @@ function writeSessionSurfacePlugin(params: {
     "utf8",
   );
   fs.writeFileSync(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify({
       id: params.pluginId,
       channels: [params.channelId],
@@ -137,7 +137,7 @@ export const legacySessionSurface = {
   );
   fs.writeFileSync(
     path.join(pluginDir, "dist", "setup-entry.js"),
-    `import { defineBundledChannelSetupEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
+    `import { defineBundledChannelSetupEntry } from "max/plugin-sdk/channel-entry-contract";
 export default defineBundledChannelSetupEntry({
   importMetaUrl: import.meta.url,
   features: { legacySessionSurfaces: true },
@@ -164,7 +164,7 @@ export function hasAuth() { return false; }
 
 describe("installed channel legacy session surfaces", () => {
   it("loads an eligible bundled migration owner without probing its authentication", async () => {
-    const rootDir = makeTrackedTempDir("aurotrone-session-surface-bundled", tempDirs);
+    const rootDir = makeTrackedTempDir("max-session-surface-bundled", tempDirs);
     const stateDir = path.join(rootDir, "state");
     fs.mkdirSync(stateDir);
     const bundledDir = path.join(rootDir, "bundled");
@@ -175,15 +175,15 @@ describe("installed channel legacy session surfaces", () => {
       pluginId: "bundled-session-owner",
       channelId: "bundled-chat",
     });
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "");
-    vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledDir);
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "");
+    vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
     const env = {
       HOME: rootDir,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "",
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_STATE_DIR: stateDir,
+      MAX_BUNDLED_PLUGINS_DIR: bundledDir,
+      MAX_DISABLE_BUNDLED_PLUGINS: "",
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       VITEST: "true",
     } as NodeJS.ProcessEnv;
     const prepared = await prepareLegacySessionSurfaces({ config: {}, env });
@@ -203,7 +203,7 @@ describe("installed channel legacy session surfaces", () => {
   });
 
   it("loads only the selected setup sidecar and canonicalizes its legacy group key", async () => {
-    const rootDir = makeTrackedTempDir("aurotrone-session-surface", tempDirs);
+    const rootDir = makeTrackedTempDir("max-session-surface", tempDirs);
     const stateDir = path.join(rootDir, "state");
     const bundledDir = path.join(rootDir, "bundled-disabled");
     fs.mkdirSync(bundledDir, { recursive: true });
@@ -215,7 +215,7 @@ describe("installed channel legacy session surfaces", () => {
       JSON.stringify({
         name: "@fixture/unrelated-channel",
         type: "module",
-        aurotrone: {
+        max: {
           extensions: ["./index.js"],
           channel: {
             id: "unrelated-channel",
@@ -225,7 +225,7 @@ describe("installed channel legacy session surfaces", () => {
       }),
     );
     fs.writeFileSync(
-      path.join(unrelatedDir, "aurotrone.plugin.json"),
+      path.join(unrelatedDir, "max.plugin.json"),
       JSON.stringify({
         id: "unrelated-channel",
         channels: ["unrelated-channel"],
@@ -240,8 +240,8 @@ fs.writeFileSync(${JSON.stringify(authProbeMarker)}, "loaded");
 export function hasAuth() { return false; }
 `,
     );
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "");
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledDir);
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "");
     const selected = writeSessionSurfacePlugin({
       stateDir,
       rootDir,
@@ -267,7 +267,7 @@ export function hasAuth() { return false; }
           "blocked-session-owner": { enabled: false },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     await refreshPersistedInstalledPluginIndex({
       stateDir,
@@ -326,7 +326,7 @@ export function hasAuth() { return false; }
   });
 
   it("loads an explicitly enabled owner without a channel presence signal", async () => {
-    const rootDir = makeTrackedTempDir("aurotrone-session-surface-enabled-only", tempDirs);
+    const rootDir = makeTrackedTempDir("max-session-surface-enabled-only", tempDirs);
     const stateDir = path.join(rootDir, "state");
     const bundledDir = path.join(rootDir, "bundled-disabled");
     fs.mkdirSync(bundledDir, { recursive: true });
@@ -342,7 +342,7 @@ export function hasAuth() { return false; }
         allow: ["enabled-only-session-owner"],
         entries: { "enabled-only-session-owner": { enabled: true } },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     await refreshPersistedInstalledPluginIndex({
       stateDir,
       env,
@@ -372,7 +372,7 @@ export function hasAuth() { return false; }
   });
 
   it("defers reinterpretation when a selected owner's sidecar has no canonicalizer", async () => {
-    const rootDir = makeTrackedTempDir("aurotrone-session-surface-failure", tempDirs);
+    const rootDir = makeTrackedTempDir("max-session-surface-failure", tempDirs);
     const stateDir = path.join(rootDir, "state");
     const bundledDir = path.join(rootDir, "bundled-disabled");
     fs.mkdirSync(bundledDir, { recursive: true });
@@ -399,7 +399,7 @@ export const legacySessionSurface = {
         allow: ["broken-session-owner"],
         entries: { "broken-session-owner": { enabled: true } },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     await refreshPersistedInstalledPluginIndex({
       stateDir,
       env,

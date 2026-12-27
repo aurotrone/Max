@@ -81,7 +81,7 @@ describeControlUiE2e("Plugin pages without generic trust banners", () => {
             : page.getByRole("button", { name: "Install", exact: true });
       await action.waitFor();
       expect(await action.isEnabled()).toBe(true);
-      if (process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1") {
+      if (process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1") {
         const directory = createControlUiE2eArtifactDir("plugin-banners");
         const frame = await takeControlUiScreenshotFrame(page, content, [action], {
           animations: "disabled",

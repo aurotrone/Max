@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import {
   buildFeishuConversationId,
   resolveConfiguredFeishuGroupSessionScope,
@@ -98,7 +98,7 @@ function resolveFeishuMediaKind(messageType: string): FeishuMediaInfo["kind"] {
 }
 
 export async function resolveFeishuMediaList(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   messageId: string;
   messageType: string;
   content: string;

@@ -1,10 +1,10 @@
-import { normalizeModelPricingCatalog } from "aurotrone/plugin-sdk/model-catalog-pricing";
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { normalizeModelPricingCatalog } from "max/plugin-sdk/model-catalog-pricing";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-shared";
 import {
   asFiniteNumberInRange,
   asOptionalRecord,
   asPositiveSafeInteger,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 function normalizeDeepInfraTokenPricing(value: unknown): ModelDefinitionConfig["cost"] | undefined {
   const row = asOptionalRecord(value);

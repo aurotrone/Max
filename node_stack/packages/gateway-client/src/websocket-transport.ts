@@ -1,7 +1,7 @@
 import { isIP } from "node:net";
 import { checkServerIdentity, TLSSocket } from "node:tls";
-import { isLoopbackIpAddress, type ParsedIpAddress } from "@aurotrone/net-policy/ip";
-import { isWssUrl } from "@aurotrone/net-policy/url-protocol";
+import { isLoopbackIpAddress, type ParsedIpAddress } from "@max/net-policy/ip";
+import { isWssUrl } from "@max/net-policy/url-protocol";
 import {
   normalizeTlsFingerprint,
   parseGatewayIpAddress,
@@ -109,7 +109,7 @@ export function resolveGatewayWebSocketTransport(
       "gateway tls fingerprint requires wss:// gateway url",
     );
   }
-  const allowPrivateWs = (params.env ?? process.env).AUROTRONE_ALLOW_INSECURE_PRIVATE_WS === "1";
+  const allowPrivateWs = (params.env ?? process.env).MAX_ALLOW_INSECURE_PRIVATE_WS === "1";
   if (!isSecureWebSocketUrl(params.url, { allowPrivateWs })) {
     const displayHost = URL.parse(params.url)?.hostname || params.url;
     throw new GatewayWebSocketTransportConfigurationError(
@@ -119,8 +119,8 @@ export function resolveGatewayWebSocketTransport(
         "(ssh -N -L 18789:127.0.0.1:18789 user@gateway-host), or use Tailscale Serve. " +
         (allowPrivateWs
           ? ""
-          : "Break-glass (trusted private networks only): set AUROTRONE_ALLOW_INSECURE_PRIVATE_WS=1. ") +
-        "Run `aurotrone doctor --fix` for guidance.",
+          : "Break-glass (trusted private networks only): set MAX_ALLOW_INSECURE_PRIVATE_WS=1. ") +
+        "Run `max doctor --fix` for guidance.",
     );
   }
 

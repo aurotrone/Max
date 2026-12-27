@@ -641,7 +641,7 @@ describe("plugin module generations", () => {
       fs.writeFileSync(source, entry("reviewed"));
       if (change === "nested state" || change === "state at source root") {
         vi.stubEnv(
-          "AUROTRONE_STATE_DIR",
+          "MAX_STATE_DIR",
           change === "nested state" ? path.join(root, ".state") : root,
         );
       }

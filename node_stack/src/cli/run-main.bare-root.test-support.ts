@@ -40,11 +40,11 @@ export function registerBareRootArgumentTests({
     const { Command } = await vi.importActual<typeof import("commander")>("commander");
     const previousBuildProgram = buildProgramMock.getMockImplementation();
     buildProgramMock.mockReturnValue(
-      new Command().name("aurotrone").exitOverride().configureOutput({ writeErr }),
+      new Command().name("max").exitOverride().configureOutput({ writeErr }),
     );
     const previousExitCode = process.exitCode;
     try {
-      await withInteractiveTty(() => runCli(["node", "aurotrone", "--unknown"]));
+      await withInteractiveTty(() => runCli(["node", "max", "--unknown"]));
       expect(process.exitCode).toBe(1);
       expect(writeErr).toHaveBeenCalledWith(expect.stringContaining("unknown option '--unknown'"));
       expect(setupWizardCommandMock).not.toHaveBeenCalled();
@@ -63,7 +63,7 @@ export function registerBareRootArgumentTests({
     });
 
     await expectNonInteractiveBareCliError(
-      "Onboarding needs an interactive TTY. Use `aurotrone onboard --non-interactive --accept-risk ...` for automation.",
+      "Onboarding needs an interactive TTY. Use `max onboard --non-interactive --accept-risk ...` for automation.",
       () => {
         expect(setupWizardCommandMock).not.toHaveBeenCalled();
         expect(tryRouteCliMock).not.toHaveBeenCalled();

@@ -127,7 +127,7 @@ it("posts host variables mapped to widget tokens, dropping empty values", () => 
   postWidgetTheme(frame);
   expect(post.mock.calls[0]).toEqual([
     {
-      type: "aurotrone:widget-theme",
+      type: "max:widget-theme",
       mode: "light",
       tokens: Object.fromEntries(mappings.map(([, token, value]) => [token, value])),
     },
@@ -198,7 +198,7 @@ it("shares one token sample across frames and refreshes mounted widgets on root 
   document.documentElement.dataset.themeMode = "dark";
   await Promise.resolve();
   expect(reattachedPost).toHaveBeenCalledWith(
-    expect.objectContaining({ type: "aurotrone:widget-theme", mode: "dark" }),
+    expect.objectContaining({ type: "max:widget-theme", mode: "dark" }),
     "*",
   );
   releases.forEach((release) => release());

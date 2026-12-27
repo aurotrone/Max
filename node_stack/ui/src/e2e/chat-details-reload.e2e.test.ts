@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { waitForLayoutSettled } from "../pages/chat/chat-layout.browser.test-support.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -112,7 +112,7 @@ suite.define(() => {
               },
             },
           );
-          await page.route("**/__aurotrone__/**", (route) => {
+          await page.route("**/__max__/**", (route) => {
             const asset = fixture.assets.get(new URL(route.request().url()).pathname);
             return asset ? route.fulfill(asset) : route.fallback();
           });
@@ -359,7 +359,7 @@ suite.define(() => {
           if (!archived) {
             await progress.getByText("Synthetic project verification is in progress.").waitFor();
             expect(await details.locator(".chat-details-processes__stop").count()).toBe(0);
-            if (face === "chat" && process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+            if (face === "chat" && process.env.MAX_CAPTURE_UI_PROOF === "1") {
               const capture = await takeControlUiScreenshotFrame(page, details, [], {
                 elements: [details],
               });

@@ -1,12 +1,12 @@
-import type { CliBackendExecuteContextV2 } from "aurotrone/plugin-sdk/cli-backend";
-import { attachErrorDiagnostic } from "aurotrone/plugin-sdk/error-runtime";
-import { redactSensitiveFieldValue, redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
+import type { CliBackendExecuteContextV2 } from "max/plugin-sdk/cli-backend";
+import { attachErrorDiagnostic } from "max/plugin-sdk/error-runtime";
+import { redactSensitiveFieldValue, redactSensitiveText } from "max/plugin-sdk/logging-core";
 import {
   createOwnedStdioProcess,
   type OwnedStdioProcess,
-} from "aurotrone/plugin-sdk/process-runtime";
-import { sliceUtf16Safe } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/process-runtime";
+import { sliceUtf16Safe } from "max/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 
 type ClaudeCliSpawnOptions = Pick<
   CliBackendExecuteContextV2,

@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileStore } from "@aurotrone/fs-safe/store";
-import { isPassThroughRemoteMediaSource } from "@aurotrone/media-core/media-source-url";
-import { hasNonEmptyString as isNonEmptyMediaSource } from "@aurotrone/normalization-core/string-coerce";
+import { fileStore } from "@max/fs-safe/store";
+import { isPassThroughRemoteMediaSource } from "@max/media-core/media-source-url";
+import { hasNonEmptyString as isNonEmptyMediaSource } from "@max/normalization-core/string-coerce";
 import type { ReplyPayload } from "../../auto-reply/types.js";
 import { resolveDeliveryQueueMediaDir } from "../../config/paths.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";

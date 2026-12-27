@@ -43,15 +43,15 @@ describe("resolveAvatar profile URL origin restriction", () => {
 });
 
 describe("resolveAvatar gateway origin trust", () => {
-  it.each(["", "/aurotrone"])(
+  it.each(["", "/max"])(
     "preserves development avatar mounts and origin trust at %s",
     (basePath) => {
       const gatewayUrl = `wss://gateway.example${basePath}`;
-      const proxyPath = `/__aurotrone_dev_gateway__/${encodeURIComponent(gatewayUrl)}`;
+      const proxyPath = `/__max_dev_gateway__/${encodeURIComponent(gatewayUrl)}`;
       const resourceBasePath = `${proxyPath}${basePath}`;
       const uiOrigin = "http://localhost:5173";
       vi.stubGlobal("location", new URL(uiOrigin));
-      vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", { gatewayUrl, proxyPath });
+      vi.stubGlobal("MAX_UI_DEV_GATEWAY", { gatewayUrl, proxyPath });
       setAvatarGatewayOrigin(gatewayUrl, [], resourceBasePath);
 
       for (const profileAvatarUrl of new Set([
@@ -191,7 +191,7 @@ describe("resolveAvatar profile-id senders", () => {
       expect(
         resolveAvatar({
           id: "c3e32452-0467-47e5-aafa-233cd5dae29f",
-          name: "aurotrone",
+          name: "max",
           profileAvatarUrl,
           identity: {
             type: "observation",

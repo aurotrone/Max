@@ -1,18 +1,18 @@
 ---
 summary: "How the installer scripts work (install.sh, install-cli.sh, install.ps1), flags, and automation"
 read_when:
-  - You want to understand `aurotrone.ai/install.sh`
+  - You want to understand `max.ai/install.sh`
   - You want to automate installs (CI / headless)
   - You want to install from a GitHub checkout
-  - You want to install a private Node runtime without reinstalling Aurotrone
+  - You want to install a private Node runtime without reinstalling Max
 title: "Installer internals"
 ---
 
-Aurotrone ships three installer scripts, served from `aurotrone.ai`.
+Max ships three installer scripts, served from `max.ai`.
 
 Node remains the default runtime. `install.sh --runtime bun` is an explicit
 Bun-only alternative on macOS and glibc Linux, on x64 and arm64. It installs the
-Aurotrone release's pinned Bun fork without requiring Node. See
+Max release's pinned Bun fork without requiring Node. See
 [Bun-only global install](/install/bun#bun-only-global-install).
 
 The shell entrypoints in a source checkout share `scripts/install-policy.sh`.
@@ -28,7 +28,7 @@ redacted. Missing refs and authentication failures stop without retrying.
 Release-tag fetches stay depth-limited when the existing checkout is shallow;
 full-history checkouts retain their history.
 
-The checkout's untracked root-level `.aurotrone-launcher` forwarding marker is
+The checkout's untracked root-level `.max-launcher` forwarding marker is
 installer metadata, not a local edit. Tracked changes and other non-ignored
 untracked files still prevent installation of an exact commit.
 
@@ -38,7 +38,7 @@ checkout. If a running macOS Gateway starts through that checkout, the installer
 keeps the marker so the next start still uses the verified release and its
 rollback path. A failed build or CLI check leaves the marker, launcher, and
 retained releases intact.
-The next `aurotrone update` reattaches the source checkout to that launcher before
+The next `max update` reattaches the source checkout to that launcher before
 publishing its trial, while preserving the selected release as the rollback target.
 
 On macOS, when the last successful update switched the running Gateway from
@@ -52,7 +52,7 @@ commit from the same checkout. The installer records the checkout before
 asking the Gateway to switch. If the requested build is already running,
 the installer can finish rebuilding the CLI without another update. A trial
 between two releases cannot identify the original checkout for a new switch.
-Use `aurotrone update` from the active installation to change revisions.
+Use `max update` from the active installation to change revisions.
 
 For a running Git release, the installer stops before checkout if it cannot
 resolve the requested npm tag. You can retry with a full Git commit SHA.
@@ -61,9 +61,9 @@ saved service files. It can rebuild a missing CLI when no Gateway is installed.
 
 | Script                             | Platform                      | What it does                                                                                                                   |
 | ---------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [`install.sh`](#installsh)         | macOS / Linux / WSL           | Installs Node if needed, installs Aurotrone via npm (default) or git, can run onboarding.                                       |
-| [`install-cli.sh`](#install-clish) | macOS / Linux / WSL / FreeBSD | Installs Node + Aurotrone into a local prefix (`~/.aurotrone`) via npm (FreeBSD) or npm/git (macOS/Linux/WSL). No root required. |
-| [`install.ps1`](#installps1)       | Windows (PowerShell)          | Installs Node if needed, installs Aurotrone via npm (default) or git, can run onboarding.                                       |
+| [`install.sh`](#installsh)         | macOS / Linux / WSL           | Installs Node if needed, installs Max via npm (default) or git, can run onboarding.                                       |
+| [`install-cli.sh`](#install-clish) | macOS / Linux / WSL / FreeBSD | Installs Node + Max into a local prefix (`~/.max`) via npm (FreeBSD) or npm/git (macOS/Linux/WSL). No root required. |
+| [`install.ps1`](#installps1)       | Windows (PowerShell)          | Installs Node if needed, installs Max via npm (default) or git, can run onboarding.                                       |
 
 All three accept Node **24.16.0+ on 24.x or 26.1.0+** (24.24.0+/26.15.1+ strongly recommended for security) with a WAL-reset-safe linked SQLite library. When Node is missing and nvm is not detected, `install.sh` provisions Node 26 through Homebrew on macOS and the supported Node 24 LTS line through NodeSource on Linux. When a supported RPM-owned Node links unsafe SQLite, `install.sh` preserves the distro package and provisions a user-space Node runtime through `install-cli.sh`. The rootless `install-cli.sh` downloads Node 24.22.1 on macOS and glibc Linux. FreeBSD uses an installed system runtime. Linux ARMv7 is unsupported. On Windows, winget/Chocolatey/Scoop install the supported Node LTS line, and the portable fallback downloads Node 26.
 
@@ -75,27 +75,27 @@ The shell installers use your user, global, and environment npm settings for reg
 
 On macOS, a failed Homebrew bootstrap stops `install.sh` before Node provisioning. Quiet and verbose modes preserve the bootstrap's exit status and error output; neither reports Homebrew success after a failure.
 
-Before changing packages, every installer checks the exact npm executable it will use. npm 11.15 and earlier installs normally; npm 11.16 and later, including npm 12, receives `--allow-scripts` for only the npm-resolved Aurotrone candidate identity. An unreadable npm version stops before package mutation. A remaining `.aurotrone-lifecycle-pending` marker or legacy `dist/aurotrone-install-guard` makes the install fail instead of reporting a lifecycle-skipped package as successful.
+Before changing packages, every installer checks the exact npm executable it will use. npm 11.15 and earlier installs normally; npm 11.16 and later, including npm 12, receives `--allow-scripts` for only the npm-resolved Max candidate identity. An unreadable npm version stops before package mutation. A remaining `.max-lifecycle-pending` marker or legacy `dist/max-install-guard` makes the install fail instead of reporting a lifecycle-skipped package as successful.
 
 On npm 12, local `.tgz` and `.tar.gz` installs and updates need a comma-free archive filename and parent path. npm uses commas to separate lifecycle approvals, so move the archive to a comma-free path before retrying. Relative tarball arguments are still supported; the installer resolves their full path for approval.
 
-Install-method switches verify the replacement before retiring the current owner. Source wrappers use a same-directory atomic replacement; when an npm shim shares that path, the installer moves only an identity-matched source wrapper aside and restores it if npm installation, lifecycle checks, or candidate verification fails. On upgrades, `install.sh` and `install.ps1` run `aurotrone doctor --fix`; repair or final verification failure exits nonzero, and the success banner appears only after those steps complete.
+Install-method switches verify the replacement before retiring the current owner. Source wrappers use a same-directory atomic replacement; when an npm shim shares that path, the installer moves only an identity-matched source wrapper aside and restores it if npm installation, lifecycle checks, or candidate verification fails. On upgrades, `install.sh` and `install.ps1` run `max doctor --fix`; repair or final verification failure exits nonzero, and the success banner appears only after those steps complete.
 
-Installer help includes [official Aurotrone support](https://community.aurotrone.ai/) alongside the self-service FAQ. Handled installation failures also show the support link in human-readable output; `install-cli.sh --json` keeps its existing error and completion events without human support text. Review diagnostics for credentials and personal data before sharing them.
+Installer help includes [official Max support](https://community.max.ai/) alongside the self-service FAQ. Handled installation failures also show the support link in human-readable output; `install-cli.sh --json` keeps its existing error and completion events without human support text. Review diagnostics for credentials and personal data before sharing them.
 
 ## Private Node recovery
 
-When the active Node.js is unsupported, the CLI can offer `Update NodeJS: Y/N [N]:` before loading Aurotrone. Enter **Y** to install a checksum-verified private runtime and retry the same command. Provisioning leaves system Node.js, shell settings, Aurotrone packages, and Gateway services unchanged; the retried command keeps its normal behavior. Enter **N**, press Enter, or cancel to receive manual upgrade instructions.
+When the active Node.js is unsupported, the CLI can offer `Update NodeJS: Y/N [N]:` before loading Max. Enter **Y** to install a checksum-verified private runtime and retry the same command. Provisioning leaves system Node.js, shell settings, Max packages, and Gateway services unchanged; the retried command keeps its normal behavior. Enter **N**, press Enter, or cancel to receive manual upgrade instructions.
 
 The installation offer requires both stdin and stderr to be interactive terminals. The CLI never prompts or installs a runtime in CI or with `--json`, `--yes`, or `--non-interactive`. Recovery supports x64/ARM64 macOS, Windows, and glibc Linux; Alpine/musl and other architectures require manual installation. Commands with an exact process identity requirement, including `hooks relay` and `webhooks gmail run`, keep their existing runtime requirement.
 
-The CLI stores the private runtime under `~/.aurotrone/tools/cli-node`, using `AUROTRONE_HOME` in place of the home directory when set. Later launches that need a supported runtime reuse a compatible runtime from that location, including non-interactive launches, without another installation prompt. A supported active Node.js takes precedence. The Node-only installer examples below populate this location explicitly; adjust their home paths if you use `AUROTRONE_HOME`. See [Node.js](/install/node) for manual installation guidance.
+The CLI stores the private runtime under `~/.max/tools/cli-node`, using `MAX_HOME` in place of the home directory when set. Later launches that need a supported runtime reuse a compatible runtime from that location, including non-interactive launches, without another installation prompt. A supported active Node.js takes precedence. The Node-only installer examples below populate this location explicitly; adjust their home paths if you use `MAX_HOME`. See [Node.js](/install/node) for manual installation guidance.
 
 ### Diagnostics on an unsupported Node
 
 The launcher first reuses a compatible private runtime, including for diagnostics. Without one, diagnostics require Node 22 or newer with `node:sqlite` available. Older runtimes retain the interactive recovery offer or non-interactive refusal before any diagnostic code loads.
 
-On a capable unsupported runtime, `aurotrone --version` (`-V` or `-v`), `--help` (`-h`), `gateway status`, `doctor --lint`, `update status`, and `triage --json` or `triage --non-interactive` remain available. Plain `doctor` runs read-only lint checks on an unsupported Node. Repair flags, Gateway startup, and triage agent execution still require a supported runtime. `aurotrone update` can report the exact Node installation instructions before admitting an update or writing its run ledger.
+On a capable unsupported runtime, `max --version` (`-V` or `-v`), `--help` (`-h`), `gateway status`, `doctor --lint`, `update status`, and `triage --json` or `triage --non-interactive` remain available. Plain `doctor` runs read-only lint checks on an unsupported Node. Repair flags, Gateway startup, and triage agent execution still require a supported runtime. `max update` can report the exact Node installation instructions before admitting an update or writing its run ledger.
 
 These commands print `Running on an unsupported Node (<version>); diagnostics may show truncated text`. Findings remain visible, including the CLI and recorded service Node versions and their repair instructions. `update status --json` includes `runtimeFindings` when present, and update-failure issue reports record the reporting process's Node version. A successful npm installation alone does not establish runtime compatibility: npm may skip the preinstall check.
 
@@ -130,38 +130,38 @@ checkout-pinned toolchain rather than reusing an older ambient launcher.
 <Tabs>
   <Tab title="install.sh">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash
     ```
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --help
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --help
     ```
 
   </Tab>
   <Tab title="install-cli.sh">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install-cli.sh | bash
     ```
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash -s -- --help
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install-cli.sh | bash -s -- --help
     ```
 
   </Tab>
   <Tab title="install.ps1">
     ```powershell
-    iwr -useb https://aurotrone.ai/install.ps1 | iex
+    iwr -useb https://max.ai/install.ps1 | iex
     ```
 
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -Tag beta -NoOnboard -DryRun
+    & ([scriptblock]::Create((iwr -useb https://max.ai/install.ps1))) -Tag beta -NoOnboard -DryRun
     ```
 
   </Tab>
 </Tabs>
 
 <Note>
-If install succeeds but `aurotrone` is not found in a new terminal, see [Node.js troubleshooting](/install/node#troubleshooting).
+If install succeeds but `max` is not found in a new terminal, see [Node.js troubleshooting](/install/node#troubleshooting).
 </Note>
 
 ---
@@ -204,22 +204,22 @@ Gateway to another worktree.
 
 If the Gateway needs the checkout for rollback, the installer stops before
 changing it. Use the saved Gateway’s profile and state directory for all three
-recovery steps. In the same shell, set `AUROTRONE_STATE_DIR` and
-`AUROTRONE_CONFIG_PATH` to the custom paths the service uses. Unset either
+recovery steps. In the same shell, set `MAX_STATE_DIR` and
+`MAX_CONFIG_PATH` to the custom paths the service uses. Unset either
 variable if the service uses the profile default for that path.
 
 For example, replace `work` with the saved profile name and `<commit>` with
 the full Git commit ID.
 
-1. Prepare the release with `aurotrone --profile work update --sha <commit> --no-restart`.
-2. Start that Gateway with `aurotrone --profile work gateway start`.
-3. Run `aurotrone --profile work gateway status --deep --require-rpc`. Confirm
+1. Prepare the release with `max --profile work update --sha <commit> --no-restart`.
+2. Start that Gateway with `max --profile work gateway start`.
+3. Run `max --profile work gateway status --deep --require-rpc`. Confirm
    the service and configuration paths match the saved Gateway. Rerun the
    installer only after that Gateway responds and is running the requested release.
 
 If the Gateway was running when the rerun began and remains enabled, the
 installer resumes it on its saved port and checks that it responds before reporting success. If you run
-`aurotrone gateway stop --disable` while npm or Bun prepares the replacement package,
+`max gateway stop --disable` while npm or Bun prepares the replacement package,
 the installer leaves the Gateway disabled in launchd. An older version's Doctor
 can still start a stopped Gateway.
 
@@ -230,27 +230,27 @@ can still start a stopped Gateway.
   <Step title="Install a supported Node.js runtime">
     <a id="ensure-a-supported-nodejs-runtime" />
     <a id="ensure-a-supported-node-js-runtime" />
-    Checks the Node version and linked SQLite library, then installs Node if needed (Node 26 through Homebrew `node` on macOS; Node 24 LTS through NodeSource setup scripts on Linux apt/dnf/yum). On RPM-based Linux, a supported distro Node that links unsafe SQLite remains installed while Aurotrone receives a user-space Node runtime. On macOS, Homebrew is installed only when the installer needs it for Node or Git. Node 24.16.0+ on 24.x and Node 26.1.0+ are supported; 24.24.0+/26.15.1+ is strongly recommended for security; Node 22, 23, and 25 are unsupported.
+    Checks the Node version and linked SQLite library, then installs Node if needed (Node 26 through Homebrew `node` on macOS; Node 24 LTS through NodeSource setup scripts on Linux apt/dnf/yum). On RPM-based Linux, a supported distro Node that links unsafe SQLite remains installed while Max receives a user-space Node runtime. On macOS, Homebrew is installed only when the installer needs it for Node or Git. Node 24.16.0+ on 24.x and Node 26.1.0+ are supported; 24.24.0+/26.15.1+ is strongly recommended for security; Node 22, 23, and 25 are unsupported.
     On Alpine/musl Linux, the installer uses apk packages instead of NodeSource and verifies the actual linked SQLite version. Current stable Alpine package streams can provide a new-enough Node with vulnerable system SQLite; when that happens, use an official `node:26.15.1-alpine` container or a glibc-based host instead.
   </Step>
   <Step title="Install Git if missing">
     <a id="ensure-git" />
     Installs Git if missing using the detected package manager, including Homebrew on macOS and apk on Alpine.
   </Step>
-  <Step title="Install Aurotrone">
+  <Step title="Install Max">
     - `npm` method (default): global npm install. On macOS, npm prepares the new package in a temporary directory while the running Gateway keeps its old files. Publication switches the package path to the new release before the service restarts. Volumes that support swap-renaming switch atomically. On other volumes the package path is briefly absent between two renames. If publication fails, the installer restores the previous package or reports where to recover it.
-    - `git` method: clone/update repo, install deps with pnpm, build, then install wrapper at `~/.local/bin/aurotrone`
+    - `git` method: clone/update repo, install deps with pnpm, build, then install wrapper at `~/.local/bin/max`
 
   </Step>
   <Step title="Post-install tasks">
-    - Resolves the just-installed `aurotrone` binary for follow-up commands
+    - Resolves the just-installed `max` binary for follow-up commands
     - If its bin directory was missing from the caller's original `PATH`, the final summary keeps the shell setup step visible, prints a shell-specific PATH repair, and uses the quoted executable path for immediate commands. A piped installer cannot change its parent shell's environment.
     - npm-prefix and daemon-status checks use a default five-second timeout; completed checks return without waiting for that deadline.
     - For an unconfigured install, starts onboarding before doctor or gateway checks. With `--no-onboard` or no TTY, it prints the command to finish setup later.
     - Uses the installed CLI’s active config path, including trusted runtime `.env` overrides, to distinguish a configured install from a fresh one. When a custom configuration leaves native service management to its owner, the installer reports that the service was left unchanged and nothing needs fixing.
     - For configured installs, refreshes the owned Gateway service on its saved port and runs Doctor. On Linux, inactive services stay stopped, including when the CLI cannot refresh files without starting. Enabled running services restart; enabled failed services can start after repair. Doctor failures are fatal; plugin-update failures are warnings.
     - On macOS, refreshing a loaded Gateway keeps its settings for starting at login and restarting after exit (`RunAtLoad` and `KeepAlive`).
-    - After service refresh, waits for readiness before Doctor. Linux npm installs converted by `aurotrone update` use the release updater for new versions instead: prepare, activate once, verify the serving build. Stopped Gateways stage the installed version for their next start. This skips duplicate Doctor/plugin maintenance. Same-build reinstalls retain normal maintenance; downgrades, different builds at the same version, and rolled-back builds require an explicit update.
+    - After service refresh, waits for readiness before Doctor. Linux npm installs converted by `max update` use the release updater for new versions instead: prepare, activate once, verify the serving build. Stopped Gateways stage the installed version for their next start. This skips duplicate Doctor/plugin maintenance. Same-build reinstalls retain normal maintenance; downgrades, different builds at the same version, and rolled-back builds require an explicit update.
     - When `--verify` runs, it checks the installed version. If a config exists, it checks Gateway health only when that config selects the service. On Linux this includes running and failed services, and services waiting for systemd to restart them, even if they are disabled. The check does not enable or restart the service.
 
   </Step>
@@ -263,14 +263,14 @@ you use a custom startup directory. With `ZDOTDIR` unset, zsh uses `$HOME`.
 ### Bun runtime
 
 ```sh
-curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --runtime bun
+curl -fsSL https://max.ai/install.sh | bash -s -- --runtime bun
 ```
 
 The Bun path resolves dist-tags from npm’s small tag document without Node
 (exact versions skip that lookup), reads that
 release's Bun pin, verifies archive and executable SHA-256 hashes and the fork
 revision, then stages the runtime at
-`~/.aurotrone/tools/bun-<tag>/bun` (`AUROTRONE_HOME` replaces the home directory).
+`~/.max/tools/bun-<tag>/bun` (`MAX_HOME` replaces the home directory).
 It installs with `bun add -g --trust`, verifies the package's matching pin and
 Bun launcher, and gives Bun's global bin directory priority in the shell PATH.
 A mismatched packaged pin fails verification. Published releases that omit
@@ -290,10 +290,10 @@ through the normal release trial and verifies the serving build, even without `-
 When the installed package has a build ID, the installer checks it against the running managed
 Gateway, even if the saved runtime stays in place. If the builds differ, verification fails and the
 Gateway keeps serving its selected release. The installer prints a recovery command for the saved
-launcher when it can identify it. If you set `AUROTRONE_PROFILE`, the recovery commands include
+launcher when it can identify it. If you set `MAX_PROFILE`, the recovery commands include
 `--profile` so they select the same Gateway in a new shell.
 After a rollback, the installed CLI still forwards to the restored release. To retry the
-installed build, run `aurotrone update --tag "file:/absolute/path/to/the/installed/package"`
+installed build, run `max update --tag "file:/absolute/path/to/the/installed/package"`
 with the package directory shown in the retry message.
 These service re-pins leave state and configuration untouched; run Doctor
 separately when you need repairs or migrations.
@@ -302,17 +302,17 @@ manual PATH setup commands. The selected service is still re-pinned.
 Service setup receives the caller's original temporary-directory environment,
 so the service never retains the installer's disposable scratch directory.
 
-On macOS, the installer uses `AUROTRONE_SQLITE_LIBRARY` when set; otherwise it
+On macOS, the installer uses `MAX_SQLITE_LIBRARY` when set; otherwise it
 ensures Homebrew SQLite is installed and exports `HOMEBREW_PREFIX`. It validates
-SQLite before installing Aurotrone. When a fresh interactive install sets up the
+SQLite before installing Max. When a fresh interactive install sets up the
 Gateway service, onboarding uses `--install-daemon --daemon-runtime bun` and the
 installer pins the service to the exact Bun runtime path. If onboarding is enabled
-and `AUROTRONE_CONFIG_PATH` points to a missing custom config, the macOS installer prints
-`aurotrone onboard --skip-daemon` so you can finish setup for that config.
+and `MAX_CONFIG_PATH` points to a missing custom config, the macOS installer prints
+`max onboard --skip-daemon` so you can finish setup for that config.
 `--no-onboard` skips service setup on a fresh install and
 still allows the installer to re-pin the selected service on an upgrade.
 
-`--bun-path` accepts an absolute, executable Aurotrone fork path whose filename is
+`--bun-path` accepts an absolute, executable Max fork path whose filename is
 `bun` or `bun.exe` (case-insensitive), matching the Gateway runtime-pin contract.
 Other filenames are refused before package installation or shell-profile changes. For published
 versions it must match the pin, including its executable hash. A custom package
@@ -322,11 +322,11 @@ musl/Alpine, and platforms without a pin artifact are refused.
 
 `--dry-run` fetches registry and pin metadata and prints the version, pin tag,
 asset, and target path without downloading a runtime or installing packages.
-For fixture mirrors, `AUROTRONE_INSTALL_NPM_REGISTRY` replaces
-`https://registry.npmjs.org`, `AUROTRONE_INSTALL_BUN_PIN_URL` sets a pin URL (an
+For fixture mirrors, `MAX_INSTALL_NPM_REGISTRY` replaces
+`https://registry.npmjs.org`, `MAX_INSTALL_BUN_PIN_URL` sets a pin URL (an
 optional `{version}` is replaced with the resolved version), and
-`AUROTRONE_INSTALL_BUN_RELEASE_BASE_URL` replaces
-`https://github.com/aurotrone/bun/releases/download`.
+`MAX_INSTALL_BUN_RELEASE_BASE_URL` replaces
+`https://github.com/max/bun/releases/download`.
 
 ### Existing nvm installations
 
@@ -358,7 +358,7 @@ commands. Without nvm, the existing user-local npm prefix setup still applies.
 
 ### Source checkout detection
 
-If run inside an Aurotrone checkout (`package.json` + `pnpm-workspace.yaml`), the script offers:
+If run inside an Max checkout (`package.json` + `pnpm-workspace.yaml`), the script offers:
 
 - use checkout (`git`), or
 - use global install (`npm`)
@@ -393,32 +393,32 @@ or stash those files, or choose a clean checkout with `--git-dir`, then retry.
 <Tabs>
   <Tab title="Default">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash
     ```
   </Tab>
   <Tab title="Skip onboarding">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --no-onboard
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --no-onboard
     ```
   </Tab>
   <Tab title="Git install">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --install-method git
     ```
   </Tab>
   <Tab title="GitHub main checkout">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git --version main
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --install-method git --version main
     ```
   </Tab>
   <Tab title="Dry run">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --dry-run
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --dry-run
     ```
   </Tab>
   <Tab title="Verify after install">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --no-onboard --verify
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --no-onboard --verify
     ```
   </Tab>
 </Tabs>
@@ -430,12 +430,12 @@ or stash those files, or choose a clean checkout with `--git-dir`, then retry.
 | --------------------------------------- | ----------------------------------------------------------------------- |
 | `--install-method \| --method npm\|git` | Choose install method (default: `npm`)                                  |
 | `--runtime node\|bun`                   | Select runtime (default: `node`); Bun requires a published fork pin     |
-| `--bun-path <absolute path>`            | Use an existing, verified Aurotrone Bun fork                             |
+| `--bun-path <absolute path>`            | Use an existing, verified Max Bun fork                             |
 | `--npm`                                 | Shortcut for npm method                                                 |
 | `--git \| --github`                     | Shortcut for git method                                                 |
 | `--version <version\|dist-tag\|spec>`   | npm version, dist-tag, or package spec (default: `latest`)              |
 | `--beta`                                | Use beta dist-tag if available, else fall back to `latest`              |
-| `--git-dir \| --dir <path>`             | Checkout directory (default: `~/aurotrone`)                              |
+| `--git-dir \| --dir <path>`             | Checkout directory (default: `~/max`)                              |
 | `--no-git-update`                       | Skip rebasing local `main`. Git fetches can still occur.                |
 | `--no-prompt`                           | Disable prompts                                                         |
 | `--no-onboard`                          | Skip onboarding                                                         |
@@ -451,20 +451,20 @@ or stash those files, or choose a clean checkout with `--git-dir`, then retry.
 
 | Variable                                          | Description                                                        |
 | ------------------------------------------------- | ------------------------------------------------------------------ |
-| `AUROTRONE_INSTALL_METHOD=git\|npm`                | Install method                                                     |
-| `AUROTRONE_VERSION=latest\|next\|<semver>\|<spec>` | npm version, dist-tag, or package spec                             |
-| `AUROTRONE_RUNTIME=node\|bun`                      | Runtime (default: `node`)                                          |
-| `AUROTRONE_BUN_PATH=<absolute path>`               | Existing Aurotrone Bun fork executable                              |
-| `AUROTRONE_BETA=0\|1`                              | Use beta if available                                              |
-| `AUROTRONE_HOME=<path>`                            | Base directory for Aurotrone state and default git/onboarding paths |
-| `AUROTRONE_GIT_DIR=<path>`                         | Checkout directory                                                 |
-| `AUROTRONE_GIT_UPDATE=0\|1`                        | Set to `0` to skip rebasing local `main`                           |
-| `AUROTRONE_NO_PROMPT=1`                            | Disable prompts                                                    |
-| `AUROTRONE_VERIFY_INSTALL=1`                       | Run the post-install smoke verify                                  |
-| `AUROTRONE_NO_ONBOARD=1`                           | Skip onboarding                                                    |
-| `AUROTRONE_DRY_RUN=1`                              | Dry run mode                                                       |
-| `AUROTRONE_VERBOSE=1`                              | Debug mode                                                         |
-| `AUROTRONE_NPM_LOGLEVEL=error\|warn\|notice`       | npm log level (default: `error`, hides npm deprecation noise)      |
+| `MAX_INSTALL_METHOD=git\|npm`                | Install method                                                     |
+| `MAX_VERSION=latest\|next\|<semver>\|<spec>` | npm version, dist-tag, or package spec                             |
+| `MAX_RUNTIME=node\|bun`                      | Runtime (default: `node`)                                          |
+| `MAX_BUN_PATH=<absolute path>`               | Existing Max Bun fork executable                              |
+| `MAX_BETA=0\|1`                              | Use beta if available                                              |
+| `MAX_HOME=<path>`                            | Base directory for Max state and default git/onboarding paths |
+| `MAX_GIT_DIR=<path>`                         | Checkout directory                                                 |
+| `MAX_GIT_UPDATE=0\|1`                        | Set to `0` to skip rebasing local `main`                           |
+| `MAX_NO_PROMPT=1`                            | Disable prompts                                                    |
+| `MAX_VERIFY_INSTALL=1`                       | Run the post-install smoke verify                                  |
+| `MAX_NO_ONBOARD=1`                           | Skip onboarding                                                    |
+| `MAX_DRY_RUN=1`                              | Dry run mode                                                       |
+| `MAX_VERBOSE=1`                              | Debug mode                                                         |
+| `MAX_NPM_LOGLEVEL=error\|warn\|notice`       | npm log level (default: `error`, hides npm deprecation noise)      |
 
   </Accordion>
 </AccordionGroup>
@@ -477,7 +477,7 @@ or stash those files, or choose a clean checkout with `--git-dir`, then retry.
 
 <Info>
 Designed for environments where you want everything under a local prefix
-(default `~/.aurotrone`). Supports npm installs by default, plus git-checkout
+(default `~/.max`). Supports npm installs by default, plus git-checkout
 installs on macOS/Linux/WSL. FreeBSD uses the npm method. FreeBSD and Alpine use
 system Node packages.
 </Info>
@@ -505,18 +505,18 @@ install unless Git already ignores them.
     If Git is missing, attempts install via apt/dnf/yum/apk on Linux or Homebrew on macOS.
     On FreeBSD, install Git with `pkg install git` before retrying.
   </Step>
-  <Step title="Install Aurotrone under prefix">
-    - `npm` method (default): installs under the prefix with npm, then writes wrapper to `<prefix>/bin/aurotrone`
-    - `git` method: clones/updates a checkout (default `~/aurotrone`) and still writes the wrapper to `<prefix>/bin/aurotrone`
+  <Step title="Install Max under prefix">
+    - `npm` method (default): installs under the prefix with npm, then writes wrapper to `<prefix>/bin/max`
+    - `git` method: clones/updates a checkout (default `~/max`) and still writes the wrapper to `<prefix>/bin/max`
 
   </Step>
   <Step title="Verify the installed CLI">
-    Runs `<prefix>/bin/aurotrone --version` and stops with an error unless the
+    Runs `<prefix>/bin/max --version` and stops with an error unless the
     installed wrapper exits successfully with a nonempty version.
   </Step>
   <Step title="Refresh loaded gateway service">
     If a Gateway service is already loaded from that same prefix, the script runs
-    `aurotrone gateway install --force` with the service's recorded `--port`, if present.
+    `max gateway install --force` with the service's recorded `--port`, if present.
     For a converted npm install, an eligible newer installed package is prepared
     through the release updater before activation, keeping the resident launcher.
     On Linux, a cleanly stopped service stays stopped and enabled: only its files are
@@ -535,7 +535,7 @@ install unless Git already ignores them.
   <Step title="Show PATH setup">
     If `<prefix>/bin` was not on `PATH` when the installer started, prints a
     shell-specific command that adds it for the current shell and, unless the
-    installer starts onboarding itself, the full-path `aurotrone onboard` command.
+    installer starts onboarding itself, the full-path `max onboard` command.
     The installer does not add it to shell startup files, and `--json` output is
     unchanged.
   </Step>
@@ -543,7 +543,7 @@ install unless Git already ignores them.
 
 On FreeBSD, use the default npm method (`--install-method npm`) with a published
 version or compatible built `.tgz` package. Source/git installation is unsupported.
-If Aurotrone is managed by pkg or Ports, keep using that package owner instead of
+If Max is managed by pkg or Ports, keep using that package owner instead of
 installing over it.
 
 On FreeBSD, install `bash`, `node24`, `npm-node24`, `git`, `python3`, and `gmake` through `pkg` before running the installer.
@@ -554,9 +554,9 @@ It links that runtime into the local prefix without changing system packages.
 An explicit `--node-version` sets the minimum accepted system version on FreeBSD.
 
 The upstream Codex CLI does not provide a FreeBSD binary target.
-A successful installation or `aurotrone doctor --fix` does not verify native Codex execution.
+A successful installation or `max doctor --fix` does not verify native Codex execution.
 For OpenAI API models, configure an API-key auth profile.
-Explicitly select `agentRuntime.id: "aurotrone"` for the models you use.
+Explicitly select `agentRuntime.id: "max"` for the models you use.
 API-key access uses OpenAI Platform billing, separate from a ChatGPT/Codex subscription.
 See [OpenAI setup](/providers/openai/setup) and [runtime selection](/providers/openai/runtimes#implicit-agent-runtime).
 
@@ -566,7 +566,7 @@ directory to `0700` if it is group- or world-writable. Service status checks do
 not change permissions. Foreign-owned directories and unsafe service directories
 still require operator repair before service installation.
 
-With `--node-only`, `install-cli.sh` stops after provisioning Node into `<prefix>/tools/node-v<version>` and updating the `<prefix>/tools/node` alias. A repair extracts and checks the replacement before changing the active runtime. If extraction is interrupted, the installed CLI stays runnable; rerun the same command to finish repairing npm. This mode skips Git, Aurotrone installation, onboarding, and Gateway service work. It refuses musl Linux and FreeBSD. Update their system Node packages manually.
+With `--node-only`, `install-cli.sh` stops after provisioning Node into `<prefix>/tools/node-v<version>` and updating the `<prefix>/tools/node` alias. A repair extracts and checks the replacement before changing the active runtime. If extraction is interrupted, the installed CLI stays runnable; rerun the same command to finish repairing npm. This mode skips Git, Max installation, onboarding, and Gateway service work. It refuses musl Linux and FreeBSD. Update their system Node packages manually.
 
 With `--runtime-only`, the script installs Node and the CLI but skips Gateway
 service discovery, refresh, and onboarding, even if `--onboard` is also supplied.
@@ -580,32 +580,32 @@ its existing service-refresh behavior.
 <Tabs>
   <Tab title="Default">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install-cli.sh | bash
     ```
   </Tab>
   <Tab title="Custom prefix + version">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash -s -- --prefix /opt/aurotrone --version latest
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install-cli.sh | bash -s -- --prefix /opt/max --version latest
     ```
   </Tab>
   <Tab title="Node only">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash -s -- --node-only --prefix "$HOME/.aurotrone/tools/cli-node"
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install-cli.sh | bash -s -- --node-only --prefix "$HOME/.max/tools/cli-node"
     ```
   </Tab>
   <Tab title="Git install (macOS/Linux/WSL)">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash -s -- --install-method git --git-dir ~/aurotrone
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install-cli.sh | bash -s -- --install-method git --git-dir ~/max
     ```
   </Tab>
   <Tab title="Automation JSON output">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash -s -- --json --prefix /opt/aurotrone
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install-cli.sh | bash -s -- --json --prefix /opt/max
     ```
   </Tab>
   <Tab title="Run onboarding">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash -s -- --onboard
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install-cli.sh | bash -s -- --onboard
     ```
   </Tab>
 </Tabs>
@@ -615,19 +615,19 @@ its existing service-refresh behavior.
 
 | Flag                                    | Description                                                                       |
 | --------------------------------------- | --------------------------------------------------------------------------------- |
-| `--prefix <path>`                       | Install prefix (default: `~/.aurotrone`)                                           |
+| `--prefix <path>`                       | Install prefix (default: `~/.max`)                                           |
 | `--install-method \| --method npm\|git` | Choose install method (default: `npm`)                                            |
 | `--npm`                                 | Shortcut for npm method                                                           |
 | `--git \| --github`                     | Shortcut for git method                                                           |
-| `--git-dir \| --dir <path>`             | Git checkout directory (default: `~/aurotrone`)                                    |
+| `--git-dir \| --dir <path>`             | Git checkout directory (default: `~/max`)                                    |
 | `--no-git-update`                       | Skip rebasing local `main`. Git fetches can still occur.                          |
-| `--version <ver>`                       | Aurotrone version or dist-tag (default: `latest`)                                  |
+| `--version <ver>`                       | Max version or dist-tag (default: `latest`)                                  |
 | `--compatible-with <ver>`               | Refuse a CLI that cannot modify config written by `<ver>`                         |
 | `--node-version <ver>`                  | Node version (default: `24.24.0`)                                                 |
 | `--node-only`                           | Install only the private Node runtime under `--prefix`; no system package changes |
 | `--runtime-only`                        | Install Node and CLI without Gateway checks, service refresh, or onboarding       |
 | `--json`                                | Emit NDJSON events                                                                |
-| `--onboard`                             | Run `aurotrone onboard` after install                                              |
+| `--onboard`                             | Run `max onboard` after install                                              |
 | `--no-onboard`                          | Skip onboarding (default)                                                         |
 | `--set-npm-prefix`                      | On Linux, force npm prefix to `~/.npm-global` if current prefix is not writable   |
 | `--help \| -h`                          | Show usage                                                                        |
@@ -638,21 +638,21 @@ its existing service-refresh behavior.
 
 | Variable                                    | Description                                                        |
 | ------------------------------------------- | ------------------------------------------------------------------ |
-| `AUROTRONE_PREFIX=<path>`                    | Install prefix                                                     |
-| `AUROTRONE_INSTALL_METHOD=git\|npm`          | Install method                                                     |
-| `AUROTRONE_VERSION=<ver>`                    | Aurotrone version or dist-tag                                       |
-| `AUROTRONE_NODE_VERSION=<ver>`               | Node version                                                       |
-| `AUROTRONE_HOME=<path>`                      | Base directory for Aurotrone state and default git/onboarding paths |
-| `AUROTRONE_GIT_DIR=<path>`                   | Git checkout directory for git installs                            |
-| `AUROTRONE_GIT_UPDATE=0\|1`                  | Set to `0` to skip rebasing local `main`                           |
-| `AUROTRONE_NO_ONBOARD=1`                     | Skip onboarding                                                    |
-| `AUROTRONE_NPM_LOGLEVEL=error\|warn\|notice` | npm log level (default: `error`)                                   |
+| `MAX_PREFIX=<path>`                    | Install prefix                                                     |
+| `MAX_INSTALL_METHOD=git\|npm`          | Install method                                                     |
+| `MAX_VERSION=<ver>`                    | Max version or dist-tag                                       |
+| `MAX_NODE_VERSION=<ver>`               | Node version                                                       |
+| `MAX_HOME=<path>`                      | Base directory for Max state and default git/onboarding paths |
+| `MAX_GIT_DIR=<path>`                   | Git checkout directory for git installs                            |
+| `MAX_GIT_UPDATE=0\|1`                  | Set to `0` to skip rebasing local `main`                           |
+| `MAX_NO_ONBOARD=1`                     | Skip onboarding                                                    |
+| `MAX_NPM_LOGLEVEL=error\|warn\|notice` | npm log level (default: `error`)                                   |
 
   </Accordion>
 </AccordionGroup>
 
 <Note>
-`aurotrone@main` and other GitHub source specs are not valid `--version` targets for npm installs. On macOS/Linux/WSL, use `--install-method git --version main` instead. FreeBSD requires a published npm version or a compatible built package.
+`max@main` and other GitHub source specs are not valid `--version` targets for npm installs. On macOS/Linux/WSL, use `--install-method git --version main` instead. FreeBSD requires a published npm version or a compatible built package.
 </Note>
 
 ---
@@ -672,18 +672,18 @@ its existing service-refresh behavior.
   <Step title="Install a supported Node.js runtime">
     <a id="ensure-a-supported-nodejs-runtime-1" />
     <a id="ensure-a-supported-node-js-runtime-1" />
-    If missing, attempts install via winget, then Chocolatey, then Scoop. If those methods are unavailable, fail, or leave an unsupported runtime, the script downloads the official Node.js 26 Windows zip into `%LOCALAPPDATA%\Aurotrone\deps\portable-node` and adds it to the current process and user PATH. Node 24.16.0+ on 24.x and Node 26.1.0+ are supported; 24.24.0+/26.15.1+ is strongly recommended for security; Node 22, 23, and 25 are unsupported.
+    If missing, attempts install via winget, then Chocolatey, then Scoop. If those methods are unavailable, fail, or leave an unsupported runtime, the script downloads the official Node.js 26 Windows zip into `%LOCALAPPDATA%\Max\deps\portable-node` and adds it to the current process and user PATH. Node 24.16.0+ on 24.x and Node 26.1.0+ are supported; 24.24.0+/26.15.1+ is strongly recommended for security; Node 22, 23, and 25 are unsupported.
   </Step>
-  <Step title="Install Aurotrone">
+  <Step title="Install Max">
     - `npm` method (default): global npm install using the selected `-Tag`, launched from a writable installer temp directory so shells opened in protected folders such as `C:\` still work
-    - `git` method: clone/update repo, install/build with pnpm, and install wrapper at `%USERPROFILE%\.local\bin\aurotrone.cmd`. If Git is missing, the script bootstraps user-local MinGit under `%LOCALAPPDATA%\Aurotrone\deps\portable-git` and adds it to the current process and user PATH.
+    - `git` method: clone/update repo, install/build with pnpm, and install wrapper at `%USERPROFILE%\.local\bin\max.cmd`. If Git is missing, the script bootstraps user-local MinGit under `%LOCALAPPDATA%\Max\deps\portable-git` and adds it to the current process and user PATH.
 
   </Step>
   <Step title="Post-install tasks">
     - Adds needed bin directory to user PATH when possible
     - If you disable the Gateway task in Task Scheduler, the installer leaves it disabled, even if the Gateway is still running.
-    - If the task is enabled, the installer keeps its recorded `--port`, refreshes the Gateway, and runs `aurotrone gateway start` to wait until it is ready.
-    - Runs `aurotrone doctor --fix --non-interactive` on upgrades and git installs; failure prevents an upgrade-success result
+    - If the task is enabled, the installer keeps its recorded `--port`, refreshes the Gateway, and runs `max gateway start` to wait until it is ready.
+    - Runs `max doctor --fix --non-interactive` on upgrades and git installs; failure prevents an upgrade-success result
 
   </Step>
   <Step title="Handle failures">
@@ -691,7 +691,7 @@ its existing service-refresh behavior.
   </Step>
 </Steps>
 
-With `-NodeOnly`, `install.ps1` downloads the official Node archive, verifies its SHA-256 checksum and runtime compatibility, then installs Node with its matching npm/npx into `-NodePrefix`. The prefix must be an absolute private directory, not a filesystem root. This mode skips package managers, Aurotrone installation, onboarding, and Gateway service work, and leaves process, user, and machine PATH unchanged. `-NodePrefix` requires `-NodeOnly`; `-DryRun` previews the destination without installing.
+With `-NodeOnly`, `install.ps1` downloads the official Node archive, verifies its SHA-256 checksum and runtime compatibility, then installs Node with its matching npm/npx into `-NodePrefix`. The prefix must be an absolute private directory, not a filesystem root. This mode skips package managers, Max installation, onboarding, and Gateway service work, and leaves process, user, and machine PATH unchanged. `-NodePrefix` requires `-NodeOnly`; `-DryRun` previews the destination without installing.
 
 <Note>
 The complete native Windows launcher → PowerShell → downloaded Node handoff remains unproven on native Windows. PowerShell installer fixtures cover checksum failures and installation isolation, but do not establish that complete recovery flow.
@@ -702,32 +702,32 @@ The complete native Windows launcher → PowerShell → downloaded Node handoff 
 <Tabs>
   <Tab title="Default">
     ```powershell
-    iwr -useb https://aurotrone.ai/install.ps1 | iex
+    iwr -useb https://max.ai/install.ps1 | iex
     ```
   </Tab>
   <Tab title="Node only">
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -NodeOnly -NodePrefix "$HOME\.aurotrone\tools\cli-node\tools\node"
+    & ([scriptblock]::Create((iwr -useb https://max.ai/install.ps1))) -NodeOnly -NodePrefix "$HOME\.max\tools\cli-node\tools\node"
     ```
   </Tab>
   <Tab title="Git install">
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -InstallMethod git
+    & ([scriptblock]::Create((iwr -useb https://max.ai/install.ps1))) -InstallMethod git
     ```
   </Tab>
   <Tab title="GitHub main checkout">
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -InstallMethod git -Tag main
+    & ([scriptblock]::Create((iwr -useb https://max.ai/install.ps1))) -InstallMethod git -Tag main
     ```
   </Tab>
   <Tab title="Custom git directory">
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -InstallMethod git -GitDir "C:\aurotrone"
+    & ([scriptblock]::Create((iwr -useb https://max.ai/install.ps1))) -InstallMethod git -GitDir "C:\max"
     ```
   </Tab>
   <Tab title="Dry run">
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -DryRun
+    & ([scriptblock]::Create((iwr -useb https://max.ai/install.ps1))) -DryRun
     ```
   </Tab>
 </Tabs>
@@ -739,7 +739,7 @@ The complete native Windows launcher → PowerShell → downloaded Node handoff 
 | --------------------------- | ---------------------------------------------------------- |
 | `-InstallMethod npm\|git`   | Install method (default: `npm`)                            |
 | `-Tag <tag\|version\|spec>` | npm dist-tag, version, or package spec (default: `latest`) |
-| `-GitDir <path>`            | Checkout directory (default: `%USERPROFILE%\aurotrone`)     |
+| `-GitDir <path>`            | Checkout directory (default: `%USERPROFILE%\max`)     |
 | `-NoOnboard`                | Skip onboarding                                            |
 | `-NoGitUpdate`              | Skip `git pull`                                            |
 | `-DryRun`                   | Print actions only                                         |
@@ -753,11 +753,11 @@ The complete native Windows launcher → PowerShell → downloaded Node handoff 
 
 | Variable                           | Description        |
 | ---------------------------------- | ------------------ |
-| `AUROTRONE_INSTALL_METHOD=git\|npm` | Install method     |
-| `AUROTRONE_GIT_DIR=<path>`          | Checkout directory |
-| `AUROTRONE_NO_ONBOARD=1`            | Skip onboarding    |
-| `AUROTRONE_GIT_UPDATE=0`            | Disable git pull   |
-| `AUROTRONE_DRY_RUN=1`               | Dry run mode       |
+| `MAX_INSTALL_METHOD=git\|npm` | Install method     |
+| `MAX_GIT_DIR=<path>`          | Checkout directory |
+| `MAX_NO_ONBOARD=1`            | Skip onboarding    |
+| `MAX_GIT_UPDATE=0`            | Disable git pull   |
+| `MAX_DRY_RUN=1`               | Dry run mode       |
 
   </Accordion>
 </AccordionGroup>
@@ -779,23 +779,23 @@ Use non-interactive flags/env vars for predictable runs.
 <Tabs>
   <Tab title="install.sh (non-interactive npm)">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --no-prompt --no-onboard
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash -s -- --no-prompt --no-onboard
     ```
   </Tab>
   <Tab title="install.sh (non-interactive git)">
     ```bash
-    AUROTRONE_INSTALL_METHOD=git AUROTRONE_NO_PROMPT=1 \
-      curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash
+    MAX_INSTALL_METHOD=git MAX_NO_PROMPT=1 \
+      curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install.sh | bash
     ```
   </Tab>
   <Tab title="install-cli.sh (JSON)">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash -s -- --json --prefix /opt/aurotrone
+    curl -fsSL --proto '=https' --tlsv1.2 https://max.ai/install-cli.sh | bash -s -- --json --prefix /opt/max
     ```
   </Tab>
   <Tab title="install.ps1 (skip onboarding)">
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -NoOnboard
+    & ([scriptblock]::Create((iwr -useb https://max.ai/install.ps1))) -NoOnboard
     ```
   </Tab>
 </Tabs>
@@ -817,7 +817,7 @@ Use non-interactive flags/env vars for predictable runs.
     Rerun the installer so it can bootstrap user-local MinGit, or install Git for Windows and reopen PowerShell.
   </Accordion>
 
-  <Accordion title='Windows: "aurotrone is not recognized"'>
+  <Accordion title='Windows: "max is not recognized"'>
     Run `npm config get prefix` and add that directory to your user PATH (no `\bin` suffix needed on Windows), then reopen PowerShell.
   </Accordion>
 
@@ -826,13 +826,13 @@ Use non-interactive flags/env vars for predictable runs.
 
     ```powershell
     Set-PSDebug -Trace 1
-    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -NoOnboard
+    & ([scriptblock]::Create((iwr -useb https://max.ai/install.ps1))) -NoOnboard
     Set-PSDebug -Trace 0
     ```
 
   </Accordion>
 
-  <Accordion title="aurotrone not found after install">
+  <Accordion title="max not found after install">
     Usually a PATH issue. See [Node.js troubleshooting](/install/node#troubleshooting).
   </Accordion>
 </AccordionGroup>

@@ -3,15 +3,15 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
-import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/plugin-test-api";
+import { runCommandBuffered } from "max/plugin-sdk/process-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { makeProviderModel } from "../../packages/ai/src/providers/provider-model.test-support.js";
 import { commandResult } from "../test-support/command-result.test-support.js";
@@ -19,8 +19,8 @@ import { buildAppleFmProviderConfig } from "./defaults.js";
 import plugin from "./index.js";
 import { createAppleFmNative, type AppleFmNative } from "./native.js";
 
-vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({ runCommandBuffered: vi.fn() }));
-vi.mock("aurotrone/plugin-sdk/temp-path", () => ({ resolvePreferredAurotroneTmpDir: vi.fn() }));
+vi.mock("max/plugin-sdk/process-runtime", () => ({ runCommandBuffered: vi.fn() }));
+vi.mock("max/plugin-sdk/temp-path", () => ({ resolvePreferredMaxTmpDir: vi.fn() }));
 const originalPlatform = Object.getOwnPropertyDescriptor(process, "platform")!;
 const originalArch = Object.getOwnPropertyDescriptor(process, "arch")!;
 const facts = { available: true, modelName: "AFM 3 Core Advanced", contextWindow: 8192 };
@@ -39,8 +39,8 @@ beforeEach(async () => {
   abortAfterCompile = undefined;
   native = createAppleFmNative(fileURLToPath(new URL(".", import.meta.url)));
   directory = await fs.mkdtemp(path.join(os.tmpdir(), "apple-fm-native-test-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", directory);
-  vi.mocked(resolvePreferredAurotroneTmpDir).mockReturnValue(directory);
+  vi.stubEnv("MAX_STATE_DIR", directory);
+  vi.mocked(resolvePreferredMaxTmpDir).mockReturnValue(directory);
   Object.defineProperty(process, "platform", { ...originalPlatform, value: "darwin" });
   Object.defineProperty(process, "arch", { ...originalArch, value: "arm64" });
   vi.spyOn(os, "release").mockReturnValue("26.0.0");
@@ -127,7 +127,7 @@ it("keeps stale-helper repair on the Gateway service when a request expires", as
   );
   expect(command).not.toHaveBeenCalled();
 
-  const registerService = vi.fn<AurotronePluginApi["registerService"]>();
+  const registerService = vi.fn<MaxPluginApi["registerService"]>();
   const api = createTestPluginApi({
     registerService,
     rootDir: fileURLToPath(new URL(".", import.meta.url)),
@@ -203,7 +203,7 @@ for (const hook of ["createStreamFn", "wrapSimpleCompletionStreamFn"] as const) 
     command.mockClear();
     command.mockResolvedValue({ ...success(), code: null, termination: "timeout" });
 
-    const registerProvider = vi.fn<AurotronePluginApi["registerProvider"]>();
+    const registerProvider = vi.fn<MaxPluginApi["registerProvider"]>();
     plugin.register(
       createTestPluginApi({
         registerProvider,

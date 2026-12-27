@@ -219,7 +219,7 @@ it("retries an initial list failure through the owner", async () => {
 
 it("offers the shared automation filters in the native embedded list", async () => {
   const restoreLocale = captureI18nStateForTesting();
-  vi.stubGlobal("__AUROTRONE_NATIVE_EMBED__", { platform: "ios", formFactor: "pad" });
+  vi.stubGlobal("__MAX_NATIVE_EMBED__", { platform: "ios", formFactor: "pad" });
   const active = createCronViewJob("active", { name: "Active task" });
   const paused = createCronViewJob("paused", { name: "Paused task", enabled: false });
   const request = cronRpc({ "cron.list": () => cronListResponse([active, paused]) });

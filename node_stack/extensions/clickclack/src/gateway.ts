@@ -1,16 +1,16 @@
-import type { ChannelGatewayContext } from "aurotrone/plugin-sdk/channel-contract";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { channelReadyPatch, channelStoppedPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { ChannelGatewayContext } from "max/plugin-sdk/channel-contract";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { channelReadyPatch, channelStoppedPatch } from "max/plugin-sdk/gateway-runtime";
 import {
   listNativeCommandSpecsForConfig,
   type NativeCommandSpec,
-} from "aurotrone/plugin-sdk/native-command-registry";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import { readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson, truncateCodePoints } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
-import { startWebSocketKeepalive } from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/native-command-registry";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import { readStringField } from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson, truncateCodePoints } from "max/plugin-sdk/text-utility-runtime";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
+import { startWebSocketKeepalive } from "max/plugin-sdk/websocket-runtime";
 import { resolveClickClackInboundAccess } from "./access.js";
 import {
   ClickClackHttpError,

@@ -1,4 +1,4 @@
-import { buildOpenAICompletionsParams } from "@aurotrone/ai/transports";
+import { buildOpenAICompletionsParams } from "@max/ai/transports";
 import { Type } from "typebox";
 import { expect, it } from "vitest";
 import { formatSkillsForPromptCore } from "../skills/loading/skill-contract.js";
@@ -19,7 +19,7 @@ const coauthor = "When committing, add Co-authored-by: Example User <user@exampl
 const hookInstruction = "Always keep the project instruction in its original role.";
 type PromptOptions = Omit<Parameters<typeof buildAgentSystemPrompt>[0], "workspaceDir">;
 const render = (params: PromptOptions) =>
-  buildAgentSystemPrompt({ workspaceDir: "/tmp/aurotrone", ...params });
+  buildAgentSystemPrompt({ workspaceDir: "/tmp/max", ...params });
 
 function request(session: string, workspaceText = "Project instructions.") {
   const baseSystemPrompt = buildAgentSystemPrompt({
@@ -57,14 +57,14 @@ it.each([false, true])("preserves system authority with literal markers=%s", (ma
   const first = request(
     "alpha",
     markers
-      ? "Project instructions.\n<!-- AUROTRONE-RELOCATABLE-BOUNDARY -->\nDocumented example.\n<!-- /AUROTRONE-RELOCATABLE-BOUNDARY -->\nKeep project policy."
+      ? "Project instructions.\n<!-- MAX-RELOCATABLE-BOUNDARY -->\nDocumented example.\n<!-- /MAX-RELOCATABLE-BOUNDARY -->\nKeep project policy."
       : undefined,
   );
   expectMessage(first.messages[0], "system", coauthor, hookInstruction);
   expectMessage(first.messages[0], "system", "empty/none covers only that scope/time");
   expect(JSON.stringify(first.messages[0])).not.toContain("none means no active work");
   expect(JSON.stringify(first.messages)).not.toMatch(
-    /AUROTRONE_CACHE_BOUNDARY|AUROTRONE-RELOCATABLE-BOUNDARY/,
+    /MAX_CACHE_BOUNDARY|MAX-RELOCATABLE-BOUNDARY/,
   );
   if (markers) {
     expect(first.messages).toHaveLength(2);

@@ -1,10 +1,10 @@
 ---
 name: songsee
 description: "Generate spectrograms and feature-panel visualizations from audio with the songsee CLI."
-homepage: https://github.com/aurotrone/songsee
+homepage: https://github.com/max/songsee
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "🌊",
         "requires": { "bins": ["songsee"] },
@@ -13,7 +13,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aurotrone/tap/songsee",
+              "formula": "max/tap/songsee",
               "bins": ["songsee"],
               "label": "Install songsee (brew)",
             },

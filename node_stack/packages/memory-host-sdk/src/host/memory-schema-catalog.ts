@@ -1,5 +1,5 @@
 import { MEMORY_EMBEDDING_CACHE_TABLE } from "./memory-schema-base.js";
-import { readGeneratedSqliteCatalog, type SqliteSchemaSource } from "./aurotrone-runtime-sqlite.js";
+import { readGeneratedSqliteCatalog, type SqliteSchemaSource } from "./max-runtime-sqlite.js";
 
 export function memorySchemaSource(schemaSql: string, cacheTable: string): SqliteSchemaSource {
   if (cacheTable === MEMORY_EMBEDDING_CACHE_TABLE) {

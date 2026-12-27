@@ -1,13 +1,13 @@
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   normalizeStringEntries,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { MANIFEST_KEY } from "../../compat/legacy-names.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
 import { isPrereleaseSemverVersion, parseRegistryNpmSpec } from "../../infra/npm-registry-spec.js";
-import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../../infra/max-root.js";
 import { listChannelCatalogEntries } from "../../plugins/channel-catalog-registry.js";
 import type { PluginDiscoveryResult } from "../../plugins/discovery.js";
 import {
@@ -104,7 +104,7 @@ function resolveOfficialCatalogPaths(options: CatalogOptions): string[] {
     return normalizeStringEntries(options.officialCatalogPaths);
   }
 
-  const packageRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+  const packageRoot = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
   const candidates = packageRoot
     ? [path.join(packageRoot, OFFICIAL_CHANNEL_CATALOG_RELATIVE_PATH)]
     : [];
@@ -273,7 +273,7 @@ function resolveOfficialCatalogDocsPath(
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
     return undefined;
   }
-  const origin = "https://docs.aurotrone.ai";
+  const origin = "https://docs.max.ai";
   const url = new URL(value, origin);
   return url.origin === origin && !url.pathname.startsWith("//")
     ? `${url.pathname}${url.search}${url.hash}`

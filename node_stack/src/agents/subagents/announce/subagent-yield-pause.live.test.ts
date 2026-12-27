@@ -10,7 +10,7 @@ import {
   successfulYields,
 } from "./subagent-challenges.live.test-support.js";
 
-const enabled = isLiveTestEnabled() && isTruthyEnvValue(process.env.AUROTRONE_LIVE_SUBAGENT_STRESS);
+const enabled = isLiveTestEnabled() && isTruthyEnvValue(process.env.MAX_LIVE_SUBAGENT_STRESS);
 const describeLive = enabled ? describe : describe.skip;
 
 describeLive("subagent message pause live", () => {

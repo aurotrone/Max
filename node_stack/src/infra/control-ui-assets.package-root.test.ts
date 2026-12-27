@@ -9,18 +9,18 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it.each(["package", "symlinked wrapper"] as const)(
   "finds healthy assets through the canonical root of a %s launcher",
   async (launcher) => {
-    const fixture = tempDirs.make("aurotrone-control-ui-package-root-");
-    const root = path.join(fixture, "lib", "node_modules", "aurotrone");
-    const entrypoint = path.join(root, "bin", "aurotrone.mjs");
+    const fixture = tempDirs.make("max-control-ui-package-root-");
+    const root = path.join(fixture, "lib", "node_modules", "max");
+    const entrypoint = path.join(root, "bin", "max.mjs");
     const indexPath = path.join(root, "dist", "control-ui", "index.html");
     fs.mkdirSync(path.dirname(indexPath), { recursive: true });
     fs.mkdirSync(path.dirname(entrypoint), { recursive: true });
-    fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
+    fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "max" }));
     fs.writeFileSync(entrypoint, "");
     fs.writeFileSync(indexPath, "<html></html>");
     let argv1 = entrypoint;
     if (launcher === "symlinked wrapper") {
-      argv1 = path.join(fixture, "bin", "aurotrone");
+      argv1 = path.join(fixture, "bin", "max");
       fs.mkdirSync(path.dirname(argv1), { recursive: true });
       fs.symlinkSync(entrypoint, argv1, "file");
     }

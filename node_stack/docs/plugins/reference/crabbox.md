@@ -7,23 +7,23 @@ title: "Crabbox plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
 Cloud worker provider and lease-backed sandbox backend for the Crabbox CLI.
 
 ## Distribution
 
-- Package: `@aurotrone/crabbox-provider`
-- Install route: included in Aurotrone
+- Package: `@max/crabbox-provider`
+- Install route: included in Max
 
 ## Surface
 
-- CLI commands: `aurotrone crabbox`
+- CLI commands: `max crabbox`
 - Contracts: `tools`, `workerProfileSuggestions`, `workerProviders`
 - Skills
 
-<!-- aurotrone-plugin-reference:manual-start -->
+<!-- max-plugin-reference:manual-start -->
 
 ## Configure
 
@@ -33,8 +33,8 @@ Forward Gateway environment variables to an operator-provided setup script by li
 
 ```json5 validate=false
 {
-  setup: 'install-worker "$AUROTRONE_WORKER_ARTIFACT_TOKEN"',
-  setupEnv: ["AUROTRONE_WORKER_ARTIFACT_TOKEN"],
+  setup: 'install-worker "$MAX_WORKER_ARTIFACT_TOKEN"',
+  setupEnv: ["MAX_WORKER_ARTIFACT_TOKEN"],
 }
 ```
 
@@ -42,7 +42,7 @@ Forward Gateway environment variables to an operator-provided setup script by li
 
 ## Model-run timeout
 
-`aurotrone crabbox run --timeout <seconds>` requires decimal whole seconds from
+`max crabbox run --timeout <seconds>` requires decimal whole seconds from
 `1` through `86400`. Hexadecimal, binary, octal, and exponent spellings are rejected.
 
 ## Conversation tool feedback
@@ -161,4 +161,4 @@ evicting the oldest completed results first. Canceling a local command does not 
 the remote machine was released. Refresh **Fleet** before retrying interrupted
 work. **History** reads records kept by the Crabbox CLI.
 
-<!-- aurotrone-plugin-reference:manual-end -->
+<!-- max-plugin-reference:manual-end -->

@@ -2,8 +2,8 @@ import childProcess, { type ChildProcess, type SpawnOptions } from "node:child_p
 import { Socket } from "node:net";
 import path from "node:path";
 import { serialize } from "node:v8";
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   raiseChildOomScoreInBackground,
   shouldAdjustChildOomScore,
@@ -12,7 +12,7 @@ import { BrokerChild } from "../process/spawn-broker/child.js";
 import { recordChildProcessSpawn } from "../process/spawn-diagnostics.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
-import { registerAurotroneAgentDatabaseReadCandidateResource } from "../state/aurotrone-agent-db-resources.js";
+import { registerMaxAgentDatabaseReadCandidateResource } from "../state/max-agent-db-resources.js";
 import {
   assertChildRuntimeAvailable,
   prepareChildRuntimeFailure,
@@ -353,7 +353,7 @@ export function createSqliteReadOnlyWorkerSession(
         if (!authReaderResources.has(databasePath)) {
           authReaderResources.set(
             databasePath,
-            registerAurotroneAgentDatabaseReadCandidateResource({
+            registerMaxAgentDatabaseReadCandidateResource({
               path: databasePath,
               revoke: () => retire(new Error("Auth profile reader owner was revoked")),
               close: () => session.close(),

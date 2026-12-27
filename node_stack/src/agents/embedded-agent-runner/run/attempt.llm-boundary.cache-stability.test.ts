@@ -1,7 +1,7 @@
 import path from "node:path";
-import { streamOpenAICompletions, streamOpenAIResponses } from "@aurotrone/ai/internal/openai";
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { streamOpenAICompletions, streamOpenAIResponses } from "@max/ai/internal/openai";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   captureAnthropicRequest,
@@ -38,7 +38,7 @@ import {
 import {
   INTERNAL_RUNTIME_CONTEXT_BEGIN,
   INTERNAL_RUNTIME_CONTEXT_END,
-  AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
+  MAX_RUNTIME_CONTEXT_CUSTOM_TYPE,
 } from "../../internal-runtime-context.js";
 import type { AgentMessage } from "../../runtime/index.js";
 import {
@@ -67,7 +67,7 @@ import {
   buildSystemUpdateMessage,
 } from "./runtime-context-prompt.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-99495-boundary-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-99495-boundary-");
 const TS = 1717570800000;
 const options = { timezone: "UTC" };
 const user = (text: string, timestamp = TS): UserMessage => ({
@@ -93,10 +93,10 @@ const model = {
 } satisfies Model<"openai-completions">;
 const carrier = (content: string, timestamp = TS): AgentMessage => ({
   role: "custom",
-  customType: AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
+  customType: MAX_RUNTIME_CONTEXT_CUSTOM_TYPE,
   content,
   display: false,
-  details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
+  details: { source: "max-runtime-context", runtimeContextCarrier: true },
   timestamp,
 });
 function toolRound(round: number, api: "openai-completions" | "openai-responses"): AgentMessage[] {
@@ -150,8 +150,8 @@ async function capture(
 describe("prompt-cache boundary regressions", () => {
   let env: ReturnType<typeof captureEnv>;
   beforeEach(() => {
-    env = captureEnv(["AUROTRONE_PROMPT_CACHE_ASSERT"]);
-    setTestEnvValue("AUROTRONE_PROMPT_CACHE_ASSERT", "1");
+    env = captureEnv(["MAX_PROMPT_CACHE_ASSERT"]);
+    setTestEnvValue("MAX_PROMPT_CACHE_ASSERT", "1");
   });
   afterEach(() => {
     clearRuntimeConfigSnapshot();
@@ -313,7 +313,7 @@ describe("prompt-cache boundary regressions", () => {
         expect.objectContaining({ role: "user" }),
         expect.objectContaining({
           role: "user",
-          content: "Aurotrone runtime context:\nSaved runtime facts\nEnd Aurotrone runtime context.",
+          content: "Max runtime context:\nSaved runtime facts\nEnd Max runtime context.",
         }),
         expect.objectContaining({
           role: "assistant",
@@ -484,7 +484,7 @@ describe("prompt-cache boundary regressions", () => {
               : []),
           ],
           errorMessage: "private provider diagnostic",
-          __aurotrone: { runId: "first-run", itemId: "first-item" },
+          __max: { runId: "first-run", itemId: "first-item" },
         };
         const messages = [
           user("First question"),
@@ -507,7 +507,7 @@ describe("prompt-cache boundary regressions", () => {
             provider: failed.provider,
             model: failed.model,
             content: [{ type: "text" as const, text: "Recovered reply." }],
-            __aurotrone: { runId: "recovered-run", itemId: "recovered-item" },
+            __max: { runId: "recovered-run", itemId: "recovered-item" },
           },
           staged,
           operator,
@@ -593,7 +593,7 @@ describe("prompt-cache boundary regressions", () => {
         const after = second[field] as unknown[];
         expect(JSON.stringify(after.slice(0, before.length))).toBe(JSON.stringify(before));
         const runtimeContent =
-          "Aurotrone runtime context:\nCurrent operator facts\nEnd Aurotrone runtime context.";
+          "Max runtime context:\nCurrent operator facts\nEnd Max runtime context.";
         expect(before).toContainEqual(
           expect.objectContaining({
             role: api === "anthropic-messages" ? "user" : "developer",
@@ -629,7 +629,7 @@ describe("prompt-cache boundary regressions", () => {
       };
       const expected =
         sessionVersion === 4
-          ? "Quote [[AUROTRONE_INTERNAL_CONTEXT_BEGIN]] and [[AUROTRONE_INTERNAL_CONTEXT_END]] literally."
+          ? "Quote [[MAX_INTERNAL_CONTEXT_BEGIN]] and [[MAX_INTERNAL_CONTEXT_END]] literally."
           : text;
       const current = normalizeMessagesForLlmBoundary(input, boundaryOptions);
       const history = normalizeMessagesForLlmBoundary(
@@ -685,7 +685,7 @@ describe("prompt-cache boundary regressions", () => {
     const late = expectDefined(persisted.at(-1), "persisted late-media turn");
     expect(next).toHaveLength(sent.length + 1);
     expect(next.slice(0, sent.length)).toEqual(sent);
-    expect(late).toMatchObject({ content: "", __aurotrone: { lateMedia: true } });
+    expect(late).toMatchObject({ content: "", __max: { lateMedia: true } });
     expect(next.at(-1)).toMatchObject({
       content: `${buildTimestampPrefix(new Date(TS), options)}[media attached: ${mediaPath}]`,
     });
@@ -757,7 +757,7 @@ describe("prompt-cache boundary regressions", () => {
     const transcriptMessage = {
       ...runtimeMessage,
       content: "The launch is Friday",
-      __aurotrone: { senderId: "alice-id", senderName: "Alice", senderUsername: "alice" },
+      __max: { senderId: "alice-id", senderName: "Alice", senderUsername: "alice" },
     };
     const boundaryOptions = {
       ...options,

@@ -31,7 +31,7 @@ flow:
             message: Discord lifecycle requires all advertised native capabilities
         - set: marker
           value:
-            expr: "'AUROTRONE_E2E_DISCORD_' + randomUUID().replaceAll('-', '').toUpperCase()"
+            expr: "'MAX_E2E_DISCORD_' + randomUUID().replaceAll('-', '').toUpperCase()"
     - name: creates and edits a quiet native fixture
       actions:
         - call: channelE2e.send

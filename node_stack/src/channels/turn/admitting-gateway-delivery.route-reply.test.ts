@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { routeReply } from "../../auto-reply/reply/route-reply.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   installDeliveryQueueTmpDirHooks,
   loadPendingDeliveries,
@@ -19,10 +19,10 @@ import {
 import type { ChannelMessageSendTextContext } from "../message/types.js";
 
 const channel = "fixturechat";
-const cfg: AurotroneConfig = { channels: { [channel]: { enabled: true } } };
+const cfg: MaxConfig = { channels: { [channel]: { enabled: true } } };
 const borrowerError = "Channel runtime borrower is no longer active";
 
-function setConfig(registry: ReturnType<typeof createTestRegistry>, config: AurotroneConfig) {
+function setConfig(registry: ReturnType<typeof createTestRegistry>, config: MaxConfig) {
   setPluginRuntimeLoadContext(registry, {
     rawConfig: config,
     config,
@@ -91,7 +91,7 @@ function retiredTurnFixture() {
 
 describe("routed replies from a retired turn registry", () => {
   const state = installDeliveryQueueTmpDirHooks();
-  beforeEach(() => vi.stubEnv("AUROTRONE_STATE_DIR", state.tmpDir()));
+  beforeEach(() => vi.stubEnv("MAX_STATE_DIR", state.tmpDir()));
   afterEach(() => {
     resetPluginRuntimeStateForTest();
     vi.unstubAllEnvs();

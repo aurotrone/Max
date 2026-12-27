@@ -163,9 +163,9 @@ describe("createWorkerLiveRuntime", () => {
     const { emitted, runtime } = liveFixture();
     const result = await runtime.executeTool({
       tool: jsonTool("host_wait", { waited: true }),
-      toolId: "aurotrone:core:host_wait",
+      toolId: "max:core:host_wait",
       toolName: "host_wait",
-      source: "aurotrone",
+      source: "max",
       toolCallId: "tool_call:parent:host_wait:1",
       parentToolCallId: "p".repeat(32 * 1024),
       input: {},

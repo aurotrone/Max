@@ -65,7 +65,7 @@ function quickPayloadJson(params?: {
 }
 
 const baseRule = {
-  DisplayName: "Aurotrone Gateway",
+  DisplayName: "Max Gateway",
   Profile: "Any",
   PolicyStoreSource: "PersistentStore",
   PolicyStoreSourceType: "Local",
@@ -185,24 +185,24 @@ it.each([
   [
     "a nonzero exit",
     async () => commandResult({ code: 1, stdout: quickPayloadJson() }),
-    "Aurotrone could not quickly inspect Windows Firewall LAN Gateway policy.",
+    "Max could not quickly inspect Windows Firewall LAN Gateway policy.",
   ],
   [
     "truncated stderr",
     async () => commandResult({ stdout: quickPayloadJson(), stderrTruncatedBytes: 1 }),
-    "Aurotrone could not quickly inspect Windows Firewall LAN Gateway policy.",
+    "Max could not quickly inspect Windows Firewall LAN Gateway policy.",
   ],
   [
     "malformed JSON",
     async () => commandResult({ stdout: "{" }),
-    "Aurotrone could not parse Windows Firewall LAN Gateway policy.",
+    "Max could not parse Windows Firewall LAN Gateway policy.",
   ],
   [
     "a runner exception",
     async () => {
       throw new Error("probe failed");
     },
-    "Aurotrone could not quickly inspect Windows Firewall LAN Gateway policy.",
+    "Max could not quickly inspect Windows Firewall LAN Gateway policy.",
   ],
 ] satisfies Array<[string, FirewallCommandRunner, string]>)(
   "fails closed after %s",
@@ -214,7 +214,7 @@ it.each([
       code: "windows_firewall_inspection_failed",
       message,
       details: [
-        "Run `aurotrone gateway status --deep` again, or verify the advertised LAN URL from another device.",
+        "Run `max gateway status --deep` again, or verify the advertised LAN URL from another device.",
       ],
     });
     expect(runner).toHaveBeenCalledTimes(1);

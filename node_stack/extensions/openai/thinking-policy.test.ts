@@ -6,16 +6,16 @@ describe("OpenAI thinking route provenance", () => {
   it.each(["gpt-daybreak-blue-latest", "gpt-daybreak-red-latest"])(
     "exposes the Daybreak Platform efforts for %s",
     (modelId) => {
-      for (const agentRuntime of ["aurotrone", "codex"]) {
+      for (const agentRuntime of ["max", "codex"]) {
         const profile = resolveThinkingProfile({ provider: "openai", modelId, agentRuntime });
         expect(profile?.levels.map(({ id }) => id)).toEqual([
-          ...(modelId.includes("red") && agentRuntime === "aurotrone" ? ["off"] : []),
+          ...(modelId.includes("red") && agentRuntime === "max" ? ["off"] : []),
           "low",
           "medium",
           "high",
           "xhigh",
           "max",
-          ...(agentRuntime === "aurotrone" ? ["ultra"] : []),
+          ...(agentRuntime === "max" ? ["ultra"] : []),
         ]);
         expect(profile?.defaultLevel).toBe("medium");
       }
@@ -29,7 +29,7 @@ describe("OpenAI thinking route provenance", () => {
   ])(
     "honors declared alias efforts $efforts instead of name heuristics",
     ({ efforts, expected }) => {
-      for (const agentRuntime of ["aurotrone", "codex"]) {
+      for (const agentRuntime of ["max", "codex"]) {
         expect(
           resolveThinkingProfile({
             provider: "openai",
@@ -49,7 +49,7 @@ describe("OpenAI thinking route provenance", () => {
         resolveThinkingProfile({
           provider: "openai",
           modelId: "gpt-daybreak-blue-latest",
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
           compat,
         })?.levels,
       ).toEqual([]);
@@ -58,14 +58,14 @@ describe("OpenAI thinking route provenance", () => {
       resolveThinkingProfile({
         provider: "openai",
         modelId: "gpt-daybreak-blue-latest",
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         thinkingLevelMap: { max: null },
       })?.levels.map(({ id }) => id),
     ).not.toContain("ultra");
   });
 
   it("keeps GPT-6.1 Sol reasoning enabled and respects native account efforts", () => {
-    for (const runtime of ["aurotrone", "codex", "auto"]) {
+    for (const runtime of ["max", "codex", "auto"]) {
       const profile = resolveUnifiedOpenAIThinkingProfile("gpt-6.1-sol", runtime);
       expect(profile.defaultLevel).toBe("medium");
       expect(profile.levels.map((level) => level.id)).toEqual([
@@ -85,7 +85,7 @@ describe("OpenAI thinking route provenance", () => {
   });
 
   it.each(["gpt-6-sol", "gpt-6-luna"])("offers supported reasoning for %s", (modelId) => {
-    for (const runtime of ["aurotrone", "codex", "auto"]) {
+    for (const runtime of ["max", "codex", "auto"]) {
       const profile = resolveUnifiedOpenAIThinkingProfile(modelId, runtime);
       expect(profile.defaultLevel).toBe("medium");
       expect(profile.levels.map((level) => level.id)).toEqual([
@@ -109,7 +109,7 @@ describe("OpenAI thinking route provenance", () => {
     expect(explicitOffProfile.levels.map((level) => level.id)).toEqual(["off", "low"]);
   });
 
-  it.each(["aurotrone", "codex", "auto"])(
+  it.each(["max", "codex", "auto"])(
     "offers Astra's supported efforts on the %s runtime",
     (runtime) => {
       expect(
@@ -118,7 +118,7 @@ describe("OpenAI thinking route provenance", () => {
     },
   );
 
-  it.each(["aurotrone", "codex", "auto"])(
+  it.each(["max", "codex", "auto"])(
     "retains Astra Ultra with scalar API metadata on the %s runtime",
     (runtime) => {
       expect(

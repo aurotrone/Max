@@ -11,7 +11,7 @@ import {
   getRuntimeConfigSourceSnapshot,
 } from "../config/runtime-snapshot.js";
 import * as runtimeSnapshots from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { closeKernelFixture, createKernelFixture } from "./server-kernel.fixture-test-support.js";
 import { createGatewayKernel } from "./server-kernel.js";
 
@@ -24,9 +24,9 @@ it.each(["explicit token", "auth none", "generated token", "tailscale only"] as 
   async (mode) => {
     const fixture = await createKernelFixture("gateway-kernel-reload-candidate", {
       env: {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-        AUROTRONE_SKIP_CHANNELS: undefined,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: "0",
+        MAX_SKIP_CHANNELS: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
       },
     });
     const { port, state } = fixture;
@@ -47,8 +47,8 @@ it.each(["explicit token", "auth none", "generated token", "tailscale only"] as 
           : undefined;
     let kernel: Awaited<ReturnType<typeof createGatewayKernel>> | undefined;
     const beforePublication = new Map<
-      AurotroneConfig,
-      { runtime: AurotroneConfig | null; source: AurotroneConfig | null }
+      MaxConfig,
+      { runtime: MaxConfig | null; source: MaxConfig | null }
     >();
     const publish = runtimeSnapshots.setAppliedRuntimeConfigSnapshot;
     using _ = vi
@@ -98,13 +98,13 @@ it.each(["explicit token", "auth none", "generated token", "tailscale only"] as 
           telegram: { botToken: "source-bot-token" },
         },
         logging: { ...previousSourceConfig.logging, level: "debug" },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const originalSource = structuredClone(sourceConfig);
       const runtimeConfig = {
         ...sourceConfig,
         channels: { ...sourceConfig.channels, telegram: { botToken: "materialized-bot-token" } },
         logging: { ...sourceConfig.logging, consoleLevel: "error" },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const persistedBefore = await fs.readFile(state.configPath, "utf8");
       const candidate = await kernel.prepareReloadCandidate({
         runtimeConfig,
@@ -130,8 +130,8 @@ it.each(["explicit token", "auth none", "generated token", "tailscale only"] as 
       expect(sourceConfig.gateway.port).toBe(sourcePort);
       expectDeepEqual(candidate.runtimeConfig.gateway, kernel.cfgAtStart.gateway);
       expect(candidate.runtimeEnv.env).toMatchObject({
-        AUROTRONE_STATE_DIR: state.stateDir,
-        AUROTRONE_CONFIG_PATH: state.configPath,
+        MAX_STATE_DIR: state.stateDir,
+        MAX_CONFIG_PATH: state.configPath,
       });
       expect(setConfigOverride("messages.visibleReplies", "automatic").ok).toBe(true);
       expectDeepEqual(candidate.reapplyRuntimeOverlays(runtimeConfig), candidate.runtimeConfig);

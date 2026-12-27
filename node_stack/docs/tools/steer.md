@@ -10,7 +10,7 @@ sidebarTitle: "Steer"
 
 `/steer` first tries to send guidance to an already-active run. It is for
 "adjust this run while it is still working" moments. If the current runtime
-cannot accept steering, Aurotrone sends the message as a normal prompt instead
+cannot accept steering, Max sends the message as a normal prompt instead
 of dropping it.
 
 `/tell` is an alias of `/steer`. The two names are interchangeable everywhere
@@ -55,10 +55,10 @@ It does not answer a pending question, join a collect batch, or change the saved
 `/queue` mode. The new turn keeps its submitter and uses the policy applicable
 when it is admitted.
 
-Aurotrone reports whether the message was queued, started, or rejected. A queued
+Max reports whether the message was queued, started, or rejected. A queued
 notice means the message entered the queue, not that it changed the active run.
 Queue capacity and cancellation still apply. This command also works in
-`aurotrone chat` and `aurotrone tui --local`.
+`max chat` and `max tui --local`.
 
 ## Steer vs queue
 
@@ -70,7 +70,7 @@ that injection is not available, the command prefix is stripped and `<message>`
 continues as a normal prompt.
 
 The explicit `/steer` (and `/tell`) command is Gateway-backed. In
-`aurotrone chat` or `aurotrone tui --local`, select `/queue steer` and send the
+`max chat` or `max tui --local`, select `/queue steer` and send the
 guidance as a normal message; the embedded runtime applies the same steering
 policy without forwarding a Gateway command.
 

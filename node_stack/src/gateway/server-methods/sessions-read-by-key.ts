@@ -1,5 +1,5 @@
-import { resolveIntegerOption } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { resolveIntegerOption } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 import {

@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { SessionEntry } from "../config/sessions/types.js";
 import {
   MODEL_SELECTION_LOCKED_MESSAGE,

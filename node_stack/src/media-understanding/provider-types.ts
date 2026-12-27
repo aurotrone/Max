@@ -1,4 +1,4 @@
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import type {
   AudioTranscriptionResult,
   ImageDescriptionResult,
@@ -11,7 +11,7 @@ import type {
   VideoDescriptionResult,
 } from "../../packages/media-understanding-common/src/types.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ProviderResolveSyntheticAuthContext } from "../plugins/provider-external-auth.types.js";
 import type {
   AudioTranscriptionRequest,
@@ -24,7 +24,7 @@ export type AudioTranscriptionConfigContext = Pick<
   AudioTranscriptionRequest,
   "baseUrl" | "headers" | "request" | "model"
 > & {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir?: string;
   workspaceDir?: string;
   profile?: string;
@@ -55,10 +55,10 @@ export type ImagesDescriptionRequest = {
   preparedModelRuntime?: Readonly<{
     agentDir: string;
     workspaceDir?: string;
-    config: AurotroneConfig;
+    config: MaxConfig;
     createStores: () => unknown;
   }>;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 };
 
 export type StructuredExtractionRequest = Omit<

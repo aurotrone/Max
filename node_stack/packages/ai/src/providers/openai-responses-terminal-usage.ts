@@ -1,8 +1,8 @@
-import { isProviderRefusalAssistantError } from "@aurotrone/llm-core/diagnostics";
+import { isProviderRefusalAssistantError } from "@max/llm-core/diagnostics";
 import {
   asFiniteNumber,
   asNonNegativeFiniteNumber as readReportedCount,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import type OpenAI from "openai";
 import type { AssistantMessage, StopReason, StreamOptions, Usage } from "../types.js";
 import { resolveOpenAICacheSplit } from "./openai-cache-split.js";

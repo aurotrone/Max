@@ -44,7 +44,7 @@ it.each(["chip", "roster"] as const)(
     await settleLitElement(sidebar);
 
     expect(sidebar.querySelector(".sidebar-agent-card__name")?.textContent).toContain(
-      mode === "chip" ? "New agent" : "Aurotrone",
+      mode === "chip" ? "New agent" : "Max",
     );
     sidebar
       .querySelector<HTMLButtonElement>(

@@ -6,7 +6,7 @@ import { createManagedHandoffTestBinding } from "../../test/helpers/managed-hand
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
 import { createCliTtyMock } from "../cli/test-runtime-capture.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import { recordLaunchAgentOperatorDisable } from "../daemon/launchd-operator-disable.js";
 import { resolveGatewayTaskScriptPath } from "../daemon/paths.js";
 import { withDaemonRuntimePinStore } from "../daemon/runtime-pin-store.js";
@@ -33,13 +33,13 @@ import { createUpdateRun } from "../infra/update-run-ledger.js";
 import * as updateRunReader from "../infra/update-run-reader.js";
 import { WorkerTaskPool } from "../infra/worker-task-pool.js";
 import { readSecretStoreValue } from "../secrets/store/secret-store.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { maybeRepairGatewayServiceConfig } from "./doctor-gateway-services.js";
 import { prepareWriterContext } from "./doctor-gateway-services.writer-order.test-support.js";
@@ -126,7 +126,7 @@ vi.mock("./daemon-install-helpers.js", () => ({
       environment: {
         HOME: process.env.HOME,
         PATH: "/usr/bin:/bin",
-        AUROTRONE_PROFILE: process.env.AUROTRONE_PROFILE,
+        MAX_PROFILE: process.env.MAX_PROFILE,
       },
     };
   },
@@ -154,7 +154,7 @@ vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: mocks.note })
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let handoffBinding: ReturnType<typeof createManagedHandoffTestBinding>;
 useDoctorMaintenanceRuntimeDirectory(() => {
-  const runtimeDirectory = realpathSync(tempDirs.make("aurotrone-doctor-installation-runtime-"));
+  const runtimeDirectory = realpathSync(tempDirs.make("max-doctor-installation-runtime-"));
   handoffBinding = createManagedHandoffTestBinding(runtimeDirectory);
   vi.stubEnv(
     "NODE_OPTIONS",
@@ -177,7 +177,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   ttyMock.restore();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
@@ -230,21 +230,21 @@ async function runInstallationCase(params: {
     ttyMock.set(params.tokenRecovery !== "no-consent");
     mocks.confirm.mockResolvedValue(true);
   }
-  const home = await fs.realpath(tempDirs.make("aurotrone-doctor-installation-"));
+  const home = await fs.realpath(tempDirs.make("max-doctor-installation-"));
   mocks.runtimePath =
     params.consent?.mixed === "version-managed-runtime"
       ? path.join(home, ".nvm", "versions", "node", "v26.8.1", "bin", "node")
       : path.join(home, "runtime", params.bun ? "bun" : "node");
-  const oldRoot = path.join(home, "prefix-a/lib/node_modules/aurotrone");
+  const oldRoot = path.join(home, "prefix-a/lib/node_modules/max");
   mocks.activeRoot = params.definitionRepair
     ? oldRoot
-    : path.join(home, "prefix-b/lib/node_modules/aurotrone");
+    : path.join(home, "prefix-b/lib/node_modules/max");
   for (const [root, version] of [
     [oldRoot, "2026.9.4"],
     [mocks.activeRoot, "2026.9.17"],
   ] as const) {
     await fs.mkdir(path.join(root, "dist"), { recursive: true });
-    await writeFixtureJson(path.join(root, "package.json"), { name: "aurotrone", version });
+    await writeFixtureJson(path.join(root, "package.json"), { name: "max", version });
     await fs.writeFile(path.join(root, "dist/index.js"), "export {};\n");
   }
   await withEnvAsync(
@@ -252,10 +252,10 @@ async function runInstallationCase(params: {
       ...doctorMaintenanceTestEnv,
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_GATEWAY_PORT: params.invocationPort,
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
-      AUROTRONE_UPDATE_IN_PROGRESS: params.updateInProgress ? "1" : undefined,
+      MAX_GATEWAY_PORT: params.invocationPort,
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_PASSWORD: undefined,
+      MAX_UPDATE_IN_PROGRESS: params.updateInProgress ? "1" : undefined,
     },
     async () => {
       if (params.pendingRuntimePinMigration) {
@@ -275,13 +275,13 @@ async function runInstallationCase(params: {
         await fs.writeFile(sourcePath, "@echo off\nrem Synthetic service launcher\n");
       }
       if (params.inspectionScenario) {
-        openAurotroneStateDatabase();
-        closeAurotroneStateDatabaseForTest();
+        openMaxStateDatabase();
+        closeMaxStateDatabaseForTest();
       }
       let command: GatewayServiceCommandConfig = {
         ...(sourcePath ? { sourcePath } : {}),
         ...(params.windowsStartupEntry
-          ? { startupEntryPaths: [path.join(home, "Startup", "Aurotrone Gateway.vbs")] }
+          ? { startupEntryPaths: [path.join(home, "Startup", "Max Gateway.vbs")] }
           : {}),
         programArguments: [
           mocks.runtimePath,
@@ -297,7 +297,7 @@ async function runInstallationCase(params: {
           ...(params.definitionRepair
             ? { NODE_EXTRA_CA_CERTS: "/state/secret-egress-proxy/gateway-old/trust-bundle.pem" }
             : {}),
-          ...(params.tokenRecovery ? { AUROTRONE_GATEWAY_TOKEN: "maintenance-fixture-token" } : {}),
+          ...(params.tokenRecovery ? { MAX_GATEWAY_TOKEN: "maintenance-fixture-token" } : {}),
         },
       };
       if (params.launcherOverride) {
@@ -339,7 +339,7 @@ async function runInstallationCase(params: {
             return () => {
               if (stopping) {
                 throw new StateDatabaseOfflineMaintenanceError(
-                  resolveAurotroneStateSqlitePath(process.env),
+                  resolveMaxStateSqlitePath(process.env),
                   "Gateway startup holds offline maintenance during native stop",
                 );
               }
@@ -478,7 +478,7 @@ async function runInstallationCase(params: {
               }),
             () => plan.assertCurrent?.(),
             async () => {
-              expect(getAurotroneDatabaseMaintenanceScope()).toBeUndefined();
+              expect(getMaxDatabaseMaintenanceScope()).toBeUndefined();
               if (params.pendingRuntimePinMigration) {
                 expect(
                   withDaemonRuntimePinStore(process.env, false, (db) =>
@@ -487,7 +487,7 @@ async function runInstallationCase(params: {
                       .get(),
                   ),
                 ).toEqual({
-                  source_state: resolveAurotroneStateSqlitePath(process.env),
+                  source_state: resolveMaxStateSqlitePath(process.env),
                   phase: "complete",
                 });
               }
@@ -562,14 +562,14 @@ async function runInstallationCase(params: {
         expect(notes.match(/differs from the Gateway service's/g)).toHaveLength(1);
         if (params.launcherOverride) {
           expectOriginal([], true);
-          expect(notes).toContain("systemctl --user cat aurotrone-gateway.service");
+          expect(notes).toContain("systemctl --user cat max-gateway.service");
           expect(notes).not.toContain("controlled by another owner");
-          expect(notes).not.toContain("aurotrone doctor --fix");
-          expect(notes).not.toContain("aurotrone gateway install --force");
+          expect(notes).not.toContain("max doctor --fix");
+          expect(notes).not.toContain("max gateway install --force");
           return;
         }
-        expect(notes).toContain("aurotrone doctor --fix");
-        expect(notes).toContain("aurotrone gateway install --force");
+        expect(notes).toContain("max doctor --fix");
+        expect(notes).toContain("max gateway install --force");
         if (params.bun) {
           expectOriginal([], true);
           expect(notes).toContain("automatic installation repair was skipped");
@@ -606,7 +606,7 @@ async function runInstallationCase(params: {
         return;
       }
       if (params.tokenRecovery) {
-        configPath = await writeAurotroneConfig(home, {
+        configPath = await writeMaxConfig(home, {
           gateway: { mode: "local", port: 19989 },
           plugins: { enabled: false },
         });
@@ -617,7 +617,7 @@ async function runInstallationCase(params: {
       let pairedDeviceCredentialPath: string | undefined;
       if (params.stopFailsWithPairedDevice) {
         const identity = loadOrCreateDeviceIdentity();
-        pairedDeviceDatabasePath = openAurotroneStateDatabase().path;
+        pairedDeviceDatabasePath = openMaxStateDatabase().path;
         pairedDeviceCredentialPath = resolveClientCredentialStorePath(process.env);
         await storeDeviceAuthToken({
           deviceId: identity.deviceId,
@@ -625,7 +625,7 @@ async function runInstallationCase(params: {
           token: "synthetic-maintenance-device-token",
           scopes: ["operator.admin"],
         });
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
       const authWorkerRun = pairedDeviceDatabasePath
         ? vi.spyOn(WorkerTaskPool.prototype, "run")
@@ -670,7 +670,7 @@ async function runInstallationCase(params: {
                 input !== null &&
                 "root" in input &&
                 typeof input.root === "string" &&
-                resolveClientCredentialStorePath({ AUROTRONE_STATE_DIR: input.root }) ===
+                resolveClientCredentialStorePath({ MAX_STATE_DIR: input.root }) ===
                   pairedDeviceCredentialPath
               );
             },
@@ -698,7 +698,7 @@ async function runInstallationCase(params: {
           try {
             await Promise.all(usedAuthPools().map((pool) => pool.close()));
           } finally {
-            await closeAurotroneStateDatabaseAsync();
+            await closeMaxStateDatabaseAsync();
           }
         }
         return;
@@ -876,7 +876,7 @@ async function runInstallationCase(params: {
             expect.objectContaining({ check: "gateway-restoration", code }),
           ]);
           expect(maintenance?.warnings).toEqual([
-            expect.stringContaining("aurotrone gateway install --force --port 19989"),
+            expect.stringContaining("max gateway install --force --port 19989"),
             ...(outcome === "recovery-pending"
               ? [expect.stringContaining("Keep the Gateway stopped until Doctor")]
               : []),
@@ -913,7 +913,7 @@ async function runInstallationCase(params: {
           expect(running).toBe(false);
           expect(maintenance?.warnings).toEqual([
             expect.stringContaining(
-              "Stopped service definitions are preserved; run `aurotrone gateway install --force --port 19989` from the active CLI.",
+              "Stopped service definitions are preserved; run `max gateway install --force --port 19989` from the active CLI.",
             ),
           ]);
           expect(maintenance?.warnings?.[0]).not.toContain("doctor --fix");

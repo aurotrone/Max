@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GuidedOrchestrationFixture as GuidedOnboardingDeps } from "./onboard-guided-runtime.test-support.js";
 import { setupGuidedCustodianTestSuite } from "./onboard-guided.custodian.test-support.js";
 
@@ -52,7 +52,7 @@ describe("runGuidedOnboarding", () => {
     expect(deps.runBrowserHandoff).not.toHaveBeenCalled();
     expect(deps.launchHatchTui).not.toHaveBeenCalled();
     expect(welcomeRpc).not.toHaveBeenCalled();
-    expect(prompter.outro).toHaveBeenCalledWith("Aurotrone is ready.");
+    expect(prompter.outro).toHaveBeenCalledWith("Max is ready.");
   });
 
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -60,7 +60,7 @@ describe("runGuidedOnboarding", () => {
   it.each([true, false])(
     "opens the saved welcome without a bootstrap send (direct TUI: %s)",
     async (tui) => {
-      const workspace = tempDirs.make("aurotrone-onboard-welcome-");
+      const workspace = tempDirs.make("max-onboard-welcome-");
       await fs.writeFile(path.join(workspace, "BOOTSTRAP.md"), "fixture");
       const sessionKey = "agent:ada:dashboard:saved-welcome";
       welcomeRpc.mockResolvedValueOnce({ sessionKey, agentId: "ada" });
@@ -74,7 +74,7 @@ describe("runGuidedOnboarding", () => {
       );
       expect(welcomeRpc).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
-          method: "aurotrone.setup.welcome",
+          method: "max.setup.welcome",
           params: {},
           scopes: ["operator.admin"],
         }),
@@ -132,7 +132,7 @@ describe("runGuidedOnboarding", () => {
     );
 
     expect(prompter.confirm).toHaveBeenCalledWith({
-      message: "Keep Aurotrone running in the background?",
+      message: "Keep Max running in the background?",
       initialValue: true,
     });
     expect(deps.applySetup).toHaveBeenCalledWith(
@@ -287,7 +287,7 @@ describe("runGuidedOnboarding", () => {
     readConfigFileSnapshot.mockResolvedValueOnce({
       exists: true,
       valid: false,
-      path: "/tmp/broken-aurotrone.json",
+      path: "/tmp/broken-max.json",
       issues: [{ path: "agents.defaults.model", message: "Expected a model reference" }],
       config: {},
     });
@@ -298,11 +298,11 @@ describe("runGuidedOnboarding", () => {
     await runGuidedOnboarding({ workspace: "/tmp/repair" }, runtime, deps);
 
     const notes = JSON.stringify((prompter.note as ReturnType<typeof vi.fn>).mock.calls);
-    expect(notes).toContain("/tmp/broken-aurotrone.json");
+    expect(notes).toContain("/tmp/broken-max.json");
     expect(notes).toContain("agents.defaults.model: Expected a model reference");
-    expect(prompter.outro).toHaveBeenCalledWith(expect.stringContaining("aurotrone doctor --fix"));
+    expect(prompter.outro).toHaveBeenCalledWith(expect.stringContaining("max doctor --fix"));
     expect(prompter.outro).toHaveBeenCalledWith(
-      expect.stringContaining("aurotrone config validate"),
+      expect.stringContaining("max config validate"),
     );
     expect(runtime.exit).toHaveBeenCalledWith(1);
     expect(deps.runSystemAgentChat).not.toHaveBeenCalled();
@@ -315,7 +315,7 @@ describe("runGuidedOnboarding", () => {
     const activate = vi.fn<NonNullable<GuidedOnboardingDeps["activate"]>>(async (params) => {
       expect(localOnboarding.begin).not.toHaveBeenCalled();
       params.onCommitStarted?.(localOnboarding.persisted.config ?? {});
-      expect(localOnboarding.states.get("/tmp/aurotrone.json")?.status).toBe("pending");
+      expect(localOnboarding.states.get("/tmp/max.json")?.status).toBe("pending");
       return {
         ok: true,
         modelRef: "claude-cli/opus",
@@ -326,7 +326,7 @@ describe("runGuidedOnboarding", () => {
     const runSetupMemoryImportStep = vi.fn<
       NonNullable<GuidedOnboardingDeps["runSetupMemoryImportStep"]>
     >(async () => {
-      expect(localOnboarding.states.get("/tmp/aurotrone.json")?.status).toBe("completed");
+      expect(localOnboarding.states.get("/tmp/max.json")?.status).toBe("completed");
       return { status: "skipped", providers: [] };
     });
     const deps = setupDeps({ prompter, activate, runSetupMemoryImportStep });
@@ -355,14 +355,14 @@ describe("runGuidedOnboarding", () => {
       first,
     );
 
-    const pending = localOnboarding.states.get("/tmp/aurotrone.json");
+    const pending = localOnboarding.states.get("/tmp/max.json");
     expect(pending).toMatchObject({ status: "pending", workspace: "/tmp/approved-workspace" });
     expect(first.runSystemAgentChat).toHaveBeenCalledOnce();
 
     readConfigFileSnapshot.mockResolvedValue({
       exists: true,
       valid: true,
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       issues: [],
       config: {
         agents: {
@@ -392,7 +392,7 @@ describe("runGuidedOnboarding", () => {
       expect.objectContaining({ workspace: "/tmp/approved-workspace", resume: true }),
       { beforePersistentApply: expect.any(Function) },
     );
-    expect(localOnboarding.states.get("/tmp/aurotrone.json")).toMatchObject({
+    expect(localOnboarding.states.get("/tmp/max.json")).toMatchObject({
       status: "completed",
       runId: pending?.runId,
     });
@@ -483,14 +483,14 @@ describe("runGuidedOnboarding", () => {
     expect(localOnboarding.begin).toHaveBeenCalledWith(
       expect.objectContaining({ securityAcknowledgedAt: committedAcknowledgement }),
     );
-    expect(localOnboarding.states.get("/tmp/aurotrone.json")).toMatchObject({
+    expect(localOnboarding.states.get("/tmp/max.json")).toMatchObject({
       status: "completed",
       securityAcknowledgedAt: committedAcknowledgement,
     });
   });
 
   it("rejects a replaced config before recording inference setup ownership", async () => {
-    const replacementConfig: AurotroneConfig = {
+    const replacementConfig: MaxConfig = {
       wizard: { securityAcknowledgedAt: "2026-08-03T00:00:00.000Z" },
     };
     const activate = vi.fn<NonNullable<GuidedOnboardingDeps["activate"]>>(async (params) => {
@@ -589,7 +589,7 @@ describe("runGuidedOnboarding", () => {
   it("rejects replacement config identity at the setup config-write boundary", async () => {
     const setupEffects = vi.fn();
     const applySetup = vi.fn<NonNullable<GuidedOnboardingDeps["applySetup"]>>(async (params) => {
-      const replacementConfig: AurotroneConfig = {
+      const replacementConfig: MaxConfig = {
         agents: { defaults: { workspace: params.workspace } },
         wizard: { securityAcknowledgedAt: "2026-08-03T00:00:00.000Z" },
       };
@@ -609,14 +609,14 @@ describe("runGuidedOnboarding", () => {
   it.each([
     {
       label: "installation identity",
-      replace: (config: AurotroneConfig): AurotroneConfig => ({
+      replace: (config: MaxConfig): MaxConfig => ({
         ...config,
         wizard: { ...config.wizard, securityAcknowledgedAt: "2026-08-03T00:00:00.000Z" },
       }),
     },
     {
       label: "effective workspace",
-      replace: (config: AurotroneConfig): AurotroneConfig => ({
+      replace: (config: MaxConfig): MaxConfig => ({
         ...config,
         agents: {
           ...config.agents,
@@ -627,7 +627,7 @@ describe("runGuidedOnboarding", () => {
   ])(
     "keeps onboarding pending when $label changes before the completion lock",
     async ({ replace }) => {
-      const completionLock = vi.fn(async (effect: (config: AurotroneConfig) => Promise<unknown>) => {
+      const completionLock = vi.fn(async (effect: (config: MaxConfig) => Promise<unknown>) => {
         localOnboarding.persisted.config = replace(localOnboarding.persisted.config ?? {});
         return await effect(localOnboarding.persisted.config);
       });
@@ -642,7 +642,7 @@ describe("runGuidedOnboarding", () => {
       await runGuidedOnboarding({ acceptRisk: true, workspace: "/tmp/work" }, makeRuntime(), deps);
 
       expect(completionLock).toHaveBeenCalledOnce();
-      expect(localOnboarding.states.get("/tmp/aurotrone.json")?.status).toBe("pending");
+      expect(localOnboarding.states.get("/tmp/max.json")?.status).toBe("pending");
       expect(localOnboarding.complete).not.toHaveBeenCalled();
       expect(deps.runSystemAgentChat).toHaveBeenCalledOnce();
     },
@@ -658,7 +658,7 @@ describe("runGuidedOnboarding", () => {
       prompter: createWizardPrompter(),
       persistRiskAcknowledgement: async (config) => {
         localOnboarding.persisted.config = config;
-        localOnboarding.states.set("/tmp/aurotrone.json", competing);
+        localOnboarding.states.set("/tmp/max.json", competing);
       },
     });
 
@@ -666,7 +666,7 @@ describe("runGuidedOnboarding", () => {
       runGuidedOnboarding({ acceptRisk: true, workspace: "/tmp/work" }, makeRuntime(), deps),
     ).rejects.toThrow("already owns this installation");
 
-    expect(localOnboarding.states.get("/tmp/aurotrone.json")).toEqual(competing);
+    expect(localOnboarding.states.get("/tmp/max.json")).toEqual(competing);
     expect(localOnboarding.complete).not.toHaveBeenCalled();
     expect(deps.applySetup).not.toHaveBeenCalled();
   });
@@ -710,7 +710,7 @@ describe("runGuidedOnboarding", () => {
   );
 
   it("returns a utility-only installation to the setup assistant instead of regular agent hatch", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       meta: { migrations: { utilityModelSeparation: true } },
       agents: {
         defaults: { utilityModel: "fixture/small", workspace: "/tmp/work" },

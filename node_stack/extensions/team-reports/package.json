@@ -1,34 +1,34 @@
 {
-  "name": "@aurotrone/team-reports",
+  "name": "@max/team-reports",
   "version": "2026.12.15",
-  "description": "Aurotrone team activity reports plugin (GitHub org + Discord activity with model summaries)",
+  "description": "Max team activity reports plugin (GitHub org + Discord activity with model summaries)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
   "dependencies": {
     "zod": "4.6.7"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/team-reports",
-      "npmSpec": "@aurotrone/team-reports",
+      "aurohubSpec": "aurohub:@max/team-reports",
+      "npmSpec": "@max/team-reports",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.9.2"
     },
@@ -36,7 +36,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false,
       "workerEntries": [
         "./src/store.worker.ts",

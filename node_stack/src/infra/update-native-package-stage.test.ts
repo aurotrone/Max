@@ -23,8 +23,8 @@ async function prepareStage(installTarget: ResolvedGlobalInstallTarget, globalBi
   const stage = await prepareNativePackageStage({
     installTarget,
     globalBinDir,
-    packageName: "aurotrone",
-    installSpec: "aurotrone@2.0.0",
+    packageName: "max",
+    installSpec: "max@2.0.0",
     env: {},
   });
   assert.ok(stage, "missing native stage");
@@ -40,7 +40,7 @@ async function writeStoredRuntime(packageRoot: string, store: string, generation
   await fs.rm(join(modules, "aged-runtime"), { force: true });
   await fs.symlink(relative(modules, payload), join(modules, "aged-runtime"));
   await writeLauncher(
-    join(packageRoot, "aurotrone.mjs"),
+    join(packageRoot, "max.mjs"),
     '#!/usr/bin/env node\nimport value from "./node_modules/aged-runtime/index.cjs";\nconsole.log(value);\n',
   );
 }
@@ -64,7 +64,7 @@ describe.skipIf(process.platform === "win32")("native package stage", () => {
           project,
           grouped ? "v11" : layout === "pnpm10" ? "5/node_modules" : "node_modules",
         );
-        const packageRoot = join(globalRoot, grouped ? "group/node_modules" : "", "aurotrone");
+        const packageRoot = join(globalRoot, grouped ? "group/node_modules" : "", "max");
         const liveBinDir = join(base, "bin");
         const binTarget = pnpm12 ? join(base, "physical", "bin") : liveBinDir;
         const external = join(base, "shared-store");
@@ -96,20 +96,20 @@ describe.skipIf(process.platform === "win32")("native package stage", () => {
           { manager, command: manager, globalRoot, packageRoot },
           liveBinDir,
         );
-        const liveEntry = join(packageRoot, "aurotrone.mjs");
+        const liveEntry = join(packageRoot, "max.mjs");
         const liveOutput = () => output(process.execPath, [liveEntry]);
         const expectModules = async (file: string, store = virtualStoreDir) =>
           expect(await readJson(file)).toEqual({ virtualStoreDir: store, storeDir: external });
         let candidateRoot = join(stage.projectRoot, relative(project, packageRoot));
         if (pnpm12) {
-          const newGroupRoot = join(stage.globalRoot, "new-group", "node_modules", "aurotrone");
+          const newGroupRoot = join(stage.globalRoot, "new-group", "node_modules", "max");
           await fs.cp(candidateRoot, newGroupRoot, { recursive: true, verbatimSymlinks: true });
           candidateRoot = newGroupRoot;
           await fs.unlink(join(stage.projectRoot, "owned-package"));
           await fs.symlink(candidateRoot, join(stage.projectRoot, "owned-package"));
         }
         const liveCandidateRoot = join(project, relative(stage.projectRoot, candidateRoot));
-        const candidateEntry = join(candidateRoot, "aurotrone.mjs");
+        const candidateEntry = join(candidateRoot, "max.mjs");
         const candidateStore = join(stage.projectRoot, relative(project, virtualStoreDir));
         expect((await fs.lstat(candidateStore)).isSymbolicLink()).toBe(false);
         expect(await fs.realpath(candidateStore)).toBe(candidateStore);
@@ -142,7 +142,7 @@ describe.skipIf(process.platform === "win32")("native package stage", () => {
           `#!/bin/sh\nbasedir=$(dirname "$0")\nexec node "$basedir/${relative(stage.binDir, externalEntry)}" "$@"\n`,
         );
         expect(await output(externalLauncher)).toBe("external");
-        const launcher = join(stage.binDir, "aurotrone");
+        const launcher = join(stage.binDir, "max");
         if (bun) {
           await fs.symlink(relative(stage.binDir, candidateEntry), launcher);
           if (layout === "bun-launcher") {
@@ -179,7 +179,7 @@ describe.skipIf(process.platform === "win32")("native package stage", () => {
           );
         }
         expect(await output(launcher)).toBe("candidate");
-        await finalizeNativePackageStage(stage, "aurotrone");
+        await finalizeNativePackageStage(stage, "max");
         if (layout === "bun-launcher") {
           expect(parseBunCliLauncher(await fs.readFile(launcher, "utf8"))).toEqual({
             bunPath: process.execPath,
@@ -190,14 +190,14 @@ describe.skipIf(process.platform === "win32")("native package stage", () => {
         await expectModules(modulesManifest);
         await fs.rename(project, `${project}.previous`);
         await fs.rename(stage.projectRoot, project);
-        await fs.cp(launcher, join(liveBinDir, "aurotrone"), { verbatimSymlinks: true });
+        await fs.cp(launcher, join(liveBinDir, "max"), { verbatimSymlinks: true });
         await fs.copyFile(externalLauncher, join(liveBinDir, "shared"));
         await fs.rm(stage.binDir, { recursive: true });
-        expect(await output(join(liveBinDir, "aurotrone"))).toBe(
+        expect(await output(join(liveBinDir, "max"))).toBe(
           bun ? "candidate" : "bin-runtime\ncandidate",
         );
         if (pnpm12) {
-          expect(await output(join(liveBinDir, "aurotrone"), ["win"])).toBe("candidate");
+          expect(await output(join(liveBinDir, "max"), ["win"])).toBe("candidate");
           expect(
             await output(join(liveCandidateRoot, relative(candidateRoot, internalLauncher))),
           ).toBe("candidate");
@@ -215,17 +215,17 @@ describe.skipIf(process.platform === "win32")("native package stage", () => {
     await withTestDir({ prefix: "native-package-stage-race-" }, async (base) => {
       const project = join(base, "install", "global");
       const globalRoot = join(project, "node_modules");
-      const packageRoot = join(globalRoot, "aurotrone");
+      const packageRoot = join(globalRoot, "max");
       await fs.mkdir(packageRoot, { recursive: true });
       const manifest = join(project, "package.json");
-      await fs.writeFile(manifest, '{"dependencies":{"aurotrone":"1.0.0"}}');
+      await fs.writeFile(manifest, '{"dependencies":{"max":"1.0.0"}}');
       const stage = await prepareStage(
         { manager: "bun", command: "bun", globalRoot, packageRoot },
         join(base, "bin"),
       );
-      const concurrentManifest = '{"dependencies":{"aurotrone":"1.0.0","sibling":"2.0.0"}}';
+      const concurrentManifest = '{"dependencies":{"max":"1.0.0","sibling":"2.0.0"}}';
       await fs.writeFile(manifest, concurrentManifest);
-      await expect(finalizeNativePackageStage(stage, "aurotrone")).rejects.toThrow(
+      await expect(finalizeNativePackageStage(stage, "max")).rejects.toThrow(
         "changed before activation",
       );
       expect(await fs.readFile(manifest, "utf8")).toBe(concurrentManifest);
@@ -234,7 +234,7 @@ describe.skipIf(process.platform === "win32")("native package stage", () => {
   });
 
   it.each([
-    ["aurotrone", "refuses"],
+    ["max", "refuses"],
     ["other-cli", "ignores"],
   ] as const)(
     "%s: %s a launcher relocation left pointing into the stage",
@@ -242,7 +242,7 @@ describe.skipIf(process.platform === "win32")("native package stage", () => {
       await withTestDir({ prefix: "native-package-stage-launcher-" }, async (base) => {
         const project = join(base, "install", "global");
         const globalRoot = join(project, "v11");
-        const packageRoot = join(globalRoot, "group", "node_modules", "aurotrone");
+        const packageRoot = join(globalRoot, "group", "node_modules", "max");
         await fs.mkdir(packageRoot, { recursive: true });
         const stage = await prepareStage(
           { manager: "pnpm", command: "pnpm", globalRoot, packageRoot },
@@ -250,7 +250,7 @@ describe.skipIf(process.platform === "win32")("native package stage", () => {
         );
         const target = relative(
           stage.binDir,
-          join(stage.projectRoot, "v11", "group", "aurotrone.mjs"),
+          join(stage.projectRoot, "v11", "group", "max.mjs"),
         );
         await writeLauncher(
           join(stage.binDir, name),
@@ -259,13 +259,13 @@ describe.skipIf(process.platform === "win32")("native package stage", () => {
         await fs.mkdir(join(base, "bin"));
         const snapshot = async () => [await fs.readdir(project), await fs.readdir(packageRoot)];
         const before = await snapshot();
-        const finalized = finalizeNativePackageStage(stage, "aurotrone");
+        const finalized = finalizeNativePackageStage(stage, "max");
         if (outcome === "ignores") {
           await expect(finalized).resolves.toBeTypeOf("function");
           return;
         }
         await expect(finalized).rejects.toThrow(
-          "The staged aurotrone launcher still points into the update stage after relocation; the installation was left unchanged. To install the update directly, run `pnpm add -g --allow-build=aurotrone aurotrone@<version>` as the account that owns this install, then `aurotrone gateway install --force` and `aurotrone gateway restart`. Run `aurotrone triage` to diagnose the launcher.",
+          "The staged max launcher still points into the update stage after relocation; the installation was left unchanged. To install the update directly, run `pnpm add -g --allow-build=max max@<version>` as the account that owns this install, then `max gateway install --force` and `max gateway restart`. Run `max triage` to diagnose the launcher.",
         );
         expect(await snapshot()).toEqual(before);
         expect(await fs.readdir(join(base, "bin"))).toEqual([]);

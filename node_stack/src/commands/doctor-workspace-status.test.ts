@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginMetadataSnapshotScopeRunner } from "../plugins/current-plugin-metadata-snapshot.js";
 import { recordPluginSdkDeprecatedImport } from "../plugins/sdk-deprecated-imports.js";
 import { buildPluginSdkDeprecationNotices } from "../plugins/sdk-deprecation-notices.js";
@@ -10,7 +10,7 @@ import { collectWorkspaceStatusHealthFindings } from "./doctor-workspace-status.
 const hookNotice = { pluginId: "legacy-plugin", code: "hook-only", message: "is hook-only" };
 
 const mocks = vi.hoisted(() => ({
-  listAgentIds: vi.fn<(_cfg: AurotroneConfig) => string[]>(() => ["default"]),
+  listAgentIds: vi.fn<(_cfg: MaxConfig) => string[]>(() => ["default"]),
   resolveAgentWorkspaceDir: vi.fn(),
   buildPluginRegistrySnapshotReport: vi.fn(),
   buildPluginCompatibilityNotices: vi.fn(),
@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("../agents/agent-scope.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../agents/agent-scope.js")>()),
-  listAgentIds: (cfg: AurotroneConfig) => mocks.listAgentIds(cfg),
+  listAgentIds: (cfg: MaxConfig) => mocks.listAgentIds(cfg),
   resolveAgentWorkspaceDir: (...args: unknown[]) => mocks.resolveAgentWorkspaceDir(...args),
 }));
 
@@ -57,7 +57,7 @@ describe("collectWorkspaceStatusHealthFindings", () => {
       };
     });
     const pluginId = "sdk-fixture";
-    recordPluginSdkDeprecatedImport(pluginId, "aurotrone/plugin-sdk/agent-runtime");
+    recordPluginSdkDeprecatedImport(pluginId, "max/plugin-sdk/agent-runtime");
     recordPluginSdkDeprecationUsage(pluginId, "earlier", "earlier", "current", "2026-12-31");
     mocks.buildPluginCompatibilityNotices.mockImplementation(({ report }) => {
       expect(activeWorkspace).toBe(report.workspaceDir);
@@ -68,7 +68,7 @@ describe("collectWorkspaceStatusHealthFindings", () => {
     const findings = collectWorkspaceStatusHealthFindings({}, { runWithPluginMetadataSnapshot });
     expect(findings.map((finding) => finding.message)).toEqual([
       'Agent "alpha": legacy-plugin is hook-only',
-      "Plugin sdk-fixture uses older Aurotrone APIs. Migration date: 2026-12-31.",
+      "Plugin sdk-fixture uses older Max APIs. Migration date: 2026-12-31.",
       'Agent "alpha": board widget registration has invalid kind',
       'Agent "beta": legacy-plugin is hook-only',
     ]);
@@ -96,7 +96,7 @@ describe("collectWorkspaceStatusHealthFindings", () => {
       expect.objectContaining({
         target: "broken",
         category: "fix-now",
-        fixHint: expect.stringContaining("aurotrone plugins inspect broken --runtime"),
+        fixHint: expect.stringContaining("max plugins inspect broken --runtime"),
       }),
     ]);
   });
@@ -139,7 +139,7 @@ describe("collectWorkspaceStatusHealthFindings", () => {
         target: "codex",
         requirement: "plugin-version-drift",
         message: expect.stringContaining("2026.5.30-beta.1"),
-        fixHint: expect.stringContaining("aurotrone plugins update codex"),
+        fixHint: expect.stringContaining("max plugins update codex"),
       }),
     ]);
   });
@@ -165,13 +165,13 @@ describe("collectWorkspaceStatusHealthFindings", () => {
                 installedVersion: "2026.7.1-beta.2",
                 gatewayVersion: "2026.7.1-2",
                 source: "npm",
-                packageName: "@aurotrone/brave-plugin",
-                spec: "@aurotrone/brave-plugin@2026.7.1-beta.2",
+                packageName: "@max/brave-plugin",
+                spec: "@max/brave-plugin@2026.7.1-beta.2",
                 targetResolution: {
                   status: "unresolved",
-                  packageName: "@aurotrone/brave-plugin",
+                  packageName: "@max/brave-plugin",
                   requestedTarget: "2026.7.1",
-                  error: "npm registry did not resolve @aurotrone/brave-plugin@2026.7.1: HTTP 404",
+                  error: "npm registry did not resolve @max/brave-plugin@2026.7.1: HTTP 404",
                 },
               },
             ],
@@ -187,8 +187,8 @@ describe("collectWorkspaceStatusHealthFindings", () => {
         fixHint: expect.stringContaining("No install command generated"),
       }),
     ]);
-    expect(findings[0]?.fixHint).not.toContain("aurotrone plugins update");
-    expect(findings[0]?.fixHint).not.toContain("aurotrone gateway stop");
+    expect(findings[0]?.fixHint).not.toContain("max plugins update");
+    expect(findings[0]?.fixHint).not.toContain("max gateway stop");
   });
 
   it("collects compatibility warnings and plugin diagnostics", async () => {
@@ -235,7 +235,7 @@ describe("collectWorkspaceStatusHealthFindings", () => {
         target: "broken-plugin",
         requirement: "channel-setup-failure",
         category: "fix-now",
-        fixHint: expect.stringContaining("aurotrone plugins inspect broken-plugin --runtime"),
+        fixHint: expect.stringContaining("max plugins inspect broken-plugin --runtime"),
         source: "/tmp/plugin.json",
         message: "channel setup failed",
       }),

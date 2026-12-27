@@ -71,17 +71,17 @@ describe("TUI PTY test support", () => {
   });
 
   it("removes explicitly cleared inherited environment variables", () => {
-    vi.stubEnv("AUROTRONE_TUI_PTY_PARENT_ONLY", "parent");
+    vi.stubEnv("MAX_TUI_PTY_PARENT_ONLY", "parent");
 
     start({
-      AUROTRONE_TUI_PTY_PARENT_ONLY: undefined,
-      AUROTRONE_TUI_PTY_CHILD_ONLY: "child",
+      MAX_TUI_PTY_PARENT_ONLY: undefined,
+      MAX_TUI_PTY_CHILD_ONLY: "child",
     });
 
     const spawnOptions = nodePtyMocks.spawn.mock.calls[0]?.[2];
-    expect(spawnOptions?.env).not.toHaveProperty("AUROTRONE_TUI_PTY_PARENT_ONLY");
+    expect(spawnOptions?.env).not.toHaveProperty("MAX_TUI_PTY_PARENT_ONLY");
     expect(spawnOptions?.env).toMatchObject({
-      AUROTRONE_TUI_PTY_CHILD_ONLY: "child",
+      MAX_TUI_PTY_CHILD_ONLY: "child",
       TERM: "xterm-256color",
     });
   });
@@ -91,8 +91,8 @@ describe("TUI PTY test support", () => {
     ["0", "not-a-number", 100, 30],
   ] as const)("resolves terminal dimensions %s × %s", (colsEnv, rowsEnv, cols, rows) => {
     const run = start({
-      AUROTRONE_TUI_PTY_COLS: colsEnv,
-      AUROTRONE_TUI_PTY_ROWS: rowsEnv,
+      MAX_TUI_PTY_COLS: colsEnv,
+      MAX_TUI_PTY_ROWS: rowsEnv,
     });
     expect(nodePtyMocks.spawn.mock.calls[0]?.[2]).toMatchObject({ cols, rows });
     expect(run).toMatchObject({ cols, rows });

@@ -1,8 +1,8 @@
-import type { AurotronePluginApi as MatrixEntryPluginApi } from "aurotrone/plugin-sdk/channel-entry-contract";
+import type { MaxPluginApi as MatrixEntryPluginApi } from "max/plugin-sdk/channel-entry-contract";
 import {
   getRequiredHookHandler,
   registerHookHandlersForTest,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
+} from "max/plugin-sdk/channel-test-helpers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { registerMatrixSubagentHooks } from "../../subagent-hooks-api.js";
 
@@ -12,7 +12,7 @@ const listAllBindingsMock = vi.hoisted(() => vi.fn((): any[] => []));
 const listBindingsForAccountMock = vi.hoisted(() => vi.fn((): any[] => []));
 const removeBindingsMock = vi.hoisted(() => vi.fn(async () => []));
 
-vi.mock("aurotrone/plugin-sdk/conversation-binding-runtime", () => ({
+vi.mock("max/plugin-sdk/conversation-binding-runtime", () => ({
   getSessionBindingService: () => ({ unbind: unbindMock }),
 }));
 

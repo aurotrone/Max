@@ -1,8 +1,8 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import type { SandboxToolPolicy } from "./sandbox/types.js";
 
 export const IMPLICIT_ALLOW_ALL_FROM_ALSO_ALLOW = Symbol.for(
-  "aurotrone.toolPolicy.implicitAllowAllFromAlsoAllow",
+  "max.toolPolicy.implicitAllowAllFromAlsoAllow",
 );
 
 type SandboxToolPolicyConfig = {

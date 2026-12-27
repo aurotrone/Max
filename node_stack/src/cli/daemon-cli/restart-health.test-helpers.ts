@@ -196,7 +196,7 @@ export function ownerLease(pid: number, state: "live" | "dead" = "live", started
     startedAt,
     port: 18789,
     mode: "supervised" as const,
-    supervisor: { kind: "schtasks" as const, name: "Aurotrone Gateway" },
+    supervisor: { kind: "schtasks" as const, name: "Max Gateway" },
     state,
     expired: state === "dead",
   };

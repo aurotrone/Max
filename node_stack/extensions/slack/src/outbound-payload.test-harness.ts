@@ -1,5 +1,5 @@
-import { primeChannelOutboundSendMock } from "aurotrone/plugin-sdk/channel-contract-testing";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { primeChannelOutboundSendMock } from "max/plugin-sdk/channel-contract-testing";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
 import { vi, type Mock } from "vitest";
 import { slackOutbound } from "./outbound-adapter.js";
 

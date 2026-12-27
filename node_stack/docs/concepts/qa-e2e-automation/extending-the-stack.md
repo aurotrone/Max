@@ -17,7 +17,7 @@ Seed assets live in `qa/`:
 Identity-sensitive channel changes use the isolated
 `channel-participant-identity-inspection` QA Channel flow. It drives a real
 ephemeral Gateway and mock provider, then inspects admitted runs with the same
-`aurotrone audit --run ... --explain` JSON and human surfaces operators use.
+`max audit --run ... --explain` JSON and human surfaces operators use.
 The flow includes lifecycle-owned restart and a row-count check for rejected
 pre-run ingress.
 
@@ -63,7 +63,7 @@ The baseline list should stay broad enough to cover:
 A flow that updates its Gateway gets an independent serving check before QA Lab records a pass.
 An `update.run` acknowledgement starts work; it does not prove the update activated. QA Lab follows
 that run ID, checks its launcher trial, and compares the live Gateway version and build ID with
-`package/dist/build-info.json` in the selected `AUROTRONE_CURRENT_PACKAGE_TGZ`. An already-current
+`package/dist/build-info.json` in the selected `MAX_CURRENT_PACKAGE_TGZ`. An already-current
 run can pass without a new trial only when the selected build is already serving. Unrelated flows
 do not poll the update service.
 For a process-isolated Gateway, QA reads the trial through the authenticated, read-only
@@ -99,13 +99,13 @@ The native discovery lane selects `openai/gpt-5.5` for both model slots. Its
 Codex catalog supports native tool search without a `code_mode_only` override.
 Provider identity alone does not establish that capability. Shared searchable
 fixtures require linked `tool_search` receipts only in Codex execution cells;
-direct Aurotrone cells still prove tool calls and results. `sessions_spawn`
+direct Max cells still prove tool calls and results. `sessions_spawn`
 remains the always-direct control and does not require discovery receipts.
 
 ### Runtime efficiency benchmark
 
 The nightly core sweep runs two independent pairs over the same scenarios and
-models. Functional parity uses `qa suite --runtime-pair aurotrone,codex`. This
+models. Functional parity uses `qa suite --runtime-pair max,codex`. This
 gives forced Codex cells direct access to all parity tools. The efficiency
 sweep uses `qa suite --token-efficiency` and selects each runtime through its
 model configuration, including ordinary Codex tool discovery. Choose primary and
@@ -158,7 +158,7 @@ controls are synthetic and do not replace live proof.
 
 `qa suite` has two local provider mock lanes:
 
-- `mock-openai` is the scenario-aware Aurotrone mock. It remains the default
+- `mock-openai` is the scenario-aware Max mock. It remains the default
   fixed-response mock lane for repo-backed QA and parity gates.
 - `aimock` starts an AIMock-backed provider server for experimental
   protocol, fixture, record/replay, and chaos coverage. It is additive and
@@ -168,7 +168,7 @@ The scenario-aware mock answers Activity recap requests separately from agent
 turns. Recaps quote conversation text as data, so they cannot trigger scenario
 tools or enter the scenario request evidence returned by `/debug/requests`.
 
-For an IPv6 loopback server, run `pnpm aurotrone qa mock-openai --host ::1`.
+For an IPv6 loopback server, run `pnpm max qa mock-openai --host ::1`.
 The printed URL includes brackets, such as `http://[::1]:<port>`; use that URL
 when configuring a client. QA Lab also brackets IPv6 hosts in its listen and
 advertised URLs. Pass the bare address to `--host`.
@@ -183,7 +183,7 @@ provider names.
 
 `qa-lab` owns a generic transport interface for YAML QA scenarios. `qa-channel` is
 the synthetic default. `crabline` starts separate local provider servers and
-runs Aurotrone's normal channel plugins against their provider-shaped REST and
+runs Max's normal channel plugins against their provider-shaped REST and
 streaming boundaries; it does not use Crabline's fixture-level local mock
 providers. `live` is reserved for real provider credentials and external
 channels.
@@ -235,7 +235,7 @@ own the flow.
 
 `qa-lab` owns the shared host mechanics:
 
-- the `aurotrone qa` command root
+- the `max qa` command root
 - suite startup and teardown
 - worker concurrency
 - artifact writing
@@ -245,7 +245,7 @@ own the flow.
 
 Runner plugins own the transport contract:
 
-- how `aurotrone qa <runner>` is mounted beneath the shared `qa` root
+- how `max qa <runner>` is mounted beneath the shared `qa` root
 - how the gateway is configured for that transport
 - how readiness is checked
 - how inbound events are injected
@@ -261,9 +261,9 @@ The minimum adoption bar for a new channel:
 2. Implement the transport runner on the shared `qa-lab` host interface.
 3. Keep transport-specific mechanics inside the runner plugin or channel
    harness.
-4. Mount the runner as `aurotrone qa <runner>` instead of registering a
+4. Mount the runner as `max qa <runner>` instead of registering a
    competing root command. Runner plugins should declare `qaRunners` in
-   `aurotrone.plugin.json` and export a matching `qaRunnerCliRegistrations`
+   `max.plugin.json` and export a matching `qaRunnerCliRegistrations`
    array from a lightweight `qa-runner-api.ts` surface. Installed plugins using
    the shipped `runtime-api.ts` contract remain supported through 2026-10-01
    while authors migrate. Keep runner execution behind lazy entrypoints. An

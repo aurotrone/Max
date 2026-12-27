@@ -79,12 +79,12 @@ async function snapshot(output, pid, label) {
 }
 
 function observe() {
-  const output = process.env.AUROTRONE_NATIVE_PROFILE_DIR;
-  const addon = process.env.AUROTRONE_NATIVE_PROFILE_ADDON;
+  const output = process.env.MAX_NATIVE_PROFILE_DIR;
+  const addon = process.env.MAX_NATIVE_PROFILE_ADDON;
   assert(output && path.isAbsolute(output), "absolute synthetic profile directory required");
   assert(addon && path.isAbsolute(addon), "absolute profiling addon path required");
   const { isMainThread, threadId } = threads;
-  const ancestryKey = "aurotrone.nativeAllocationProfile.ancestors";
+  const ancestryKey = "max.nativeAllocationProfile.ancestors";
   const ancestors = /** @type {number[]} */ (threads.getEnvironmentData(ancestryKey) ?? []);
   threads.setEnvironmentData(ancestryKey, [...ancestors, threadId]);
   const NativeWorker = threads.Worker;
@@ -101,8 +101,8 @@ function observe() {
             ? options.env
             : {
                 ...(options.env ?? process.env),
-                AUROTRONE_NATIVE_PROFILE_DIR: output,
-                AUROTRONE_NATIVE_PROFILE_ADDON: addon,
+                MAX_NATIVE_PROFILE_DIR: output,
+                MAX_NATIVE_PROFILE_ADDON: addon,
               },
       });
       const childId = this.threadId;
@@ -204,7 +204,7 @@ async function launch(state, output, addon, jemalloc, port) {
   );
   assert.equal(
     read(path.join(state, "team-shape-summary.json")).format,
-    "aurotrone-team-shape-v1",
+    "max-team-shape-v1",
     "synthetic fixture required",
   );
   fs.mkdirSync(output);
@@ -220,20 +220,20 @@ async function launch(state, output, addon, jemalloc, port) {
     {
       cwd: root,
       stdio: ["ignore", "pipe", "pipe"],
-      env: createGatewayBenchEnv(path.join(output, "home"), path.join(state, "aurotrone.json"), {
+      env: createGatewayBenchEnv(path.join(output, "home"), path.join(state, "max.json"), {
         startupTrace: false,
         caseEnv: {
-          AUROTRONE_STATE_DIR: state,
-          AUROTRONE_PROFILE: `native-profile-${port}`,
-          AUROTRONE_SYSTEMD_UNIT: `aurotrone-gateway-native-profile-${port}`,
-          AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.native-profile-${port}`,
+          MAX_STATE_DIR: state,
+          MAX_PROFILE: `native-profile-${port}`,
+          MAX_SYSTEMD_UNIT: `max-gateway-native-profile-${port}`,
+          MAX_LAUNCHD_LABEL: `ai.max.native-profile-${port}`,
           TMPDIR: path.join(output, "tmp"),
-          AUROTRONE_SKIP_CHANNELS: "1",
+          MAX_SKIP_CHANNELS: "1",
           LD_PRELOAD: jemalloc,
           MALLOC_CONF:
             "background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:1000,prof:true,lg_prof_sample:19",
-          AUROTRONE_NATIVE_PROFILE_DIR: output,
-          AUROTRONE_NATIVE_PROFILE_ADDON: addon,
+          MAX_NATIVE_PROFILE_DIR: output,
+          MAX_NATIVE_PROFILE_ADDON: addon,
         },
       }),
     },

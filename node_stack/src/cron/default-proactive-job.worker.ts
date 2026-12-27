@@ -1,9 +1,9 @@
 import { getSqliteWorkerStateContext } from "../infra/sqlite-worker-state-context.js";
 import { assertAgentDeletionRecoveryHoldPredicate } from "../state/agent-deletion-journal-recovery.kernel.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
   readDefaultProactiveJobReceiptInDatabase,
   recordDefaultProactiveJobInDatabase,
@@ -15,11 +15,11 @@ import type {
 } from "./store/runtime-worker.types.js";
 
 export function provisionDefaultProactiveJobInWorker(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: CronRuntimeWorkerOperations["cron.provisionDefaultProactive"]["input"],
 ): CronRuntimeWorkerOperations["cron.provisionDefaultProactive"]["output"] {
   const env = getSqliteWorkerStateContext().environment;
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     (writer) => {
       const { db } = writer;
       const storeKey = input.storeKey;
@@ -30,7 +30,7 @@ export function provisionDefaultProactiveJobInWorker(
       if (receipt) {
         if (receipt.phase !== "complete") {
           throw new Error(
-            "Proactive migration is incomplete; run aurotrone doctor --fix before provisioning.",
+            "Proactive migration is incomplete; run max doctor --fix before provisioning.",
           );
         }
         outcome = {
@@ -43,7 +43,7 @@ export function provisionDefaultProactiveJobInWorker(
           rows.some((row) => row.payload_kind === "heartbeat" && row.agent_id === input.agentId)
         ) {
           throw new Error(
-            "Legacy proactive state needs aurotrone doctor --fix before agent provisioning.",
+            "Legacy proactive state needs max doctor --fix before agent provisioning.",
           );
         }
         const nextOrder = rows.reduce((maximum, row) => Math.max(maximum, row.sort_order), -1) + 1;

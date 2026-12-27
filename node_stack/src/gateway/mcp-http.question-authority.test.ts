@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { createTestOperatorAuthority } from "../agents/admitted-run-context.test-support.js";
@@ -16,11 +16,11 @@ import { claimPendingAgentQuestionAnswerFromCaller } from "../agents/harness/gat
 import { withQuestionGateway } from "../agents/harness/gateway-question.test-support.js";
 import { prepareOperatorModelPolicy } from "../agents/operator-model-policy.js";
 import { getRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import type { ReplyToolAuthorityOverlay } from "../sessions/session-controller.contracts.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import {
   activateMcpLoopbackClientGrantCapture,
   mintAttachGrant,
@@ -113,7 +113,7 @@ async function withCliQuestionLoopback(
   const fixtureRun = runQaGatewayFixture(
     async () =>
       await withQuestionGateway(async (gateway) => {
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           ...expectDefined(getRuntimeConfigSnapshot(), "isolated question gateway config"),
           agents: {
             defaults: { workspace: dir, model: "test-cli/test-model" },
@@ -135,7 +135,7 @@ async function withCliQuestionLoopback(
           ...cleanups,
         );
       }),
-    () => closeAurotroneStateDatabaseForTest(),
+    () => closeMaxStateDatabaseForTest(),
     () => cli.cleanup(),
   );
   fixtureRuns.add(fixtureRun);
@@ -146,7 +146,7 @@ async function withCliQuestionLoopback(
 function createQuestionFixture(
   gateway: QuestionGateway,
   cli: ReturnType<typeof createCliRunnerPrepareFixture>,
-  config: AurotroneConfig,
+  config: MaxConfig,
   runtime: { port: number; ownerToken: string },
   signal: AbortSignal,
 ) {
@@ -219,7 +219,7 @@ function createQuestionFixture(
         contextCleanups.push(() => context.preparedBackend.cleanup?.());
         signal.throwIfAborted();
         const token = expectDefined(
-          context.preparedBackend.env?.AUROTRONE_MCP_TOKEN,
+          context.preparedBackend.env?.MAX_MCP_TOKEN,
           "prepared CLI grant",
         );
         context.preparedBackend.mcpClientGrantCapture?.activate(captureKey, () =>

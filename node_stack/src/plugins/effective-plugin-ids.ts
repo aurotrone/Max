@@ -1,11 +1,11 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
 import {
   listExplicitlyDisabledChannelIdsForConfig,
   listPotentialConfiguredChannelIds,
 } from "../channels/config-presence.js";
 import { applyPluginAutoEnable, applyPluginAutoEnableAsync } from "../config/plugin-auto-enable.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   listExplicitConfiguredChannelIdsForConfig,
   loadGatewayStartupPluginPlan,
@@ -21,7 +21,7 @@ import { passesManifestOwnerBasePolicy } from "./manifest-owner-policy.js";
 import type { PluginMetadataSnapshot } from "./plugin-metadata-snapshot.types.js";
 
 type ResolveEffectivePluginIdsParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   workspaceDir?: string;
   metadataSnapshot?: PluginMetadataSnapshot;

@@ -11,7 +11,7 @@ title: "Control UI URLs"
 
 The Control UI uses readable paths for pages and session links. A configured
 `gateway.controlUi.basePath` prefixes every path below. For example, `/chat/main`
-becomes `/aurotrone/chat/main` when the base path is `/aurotrone`.
+becomes `/max/chat/main` when the base path is `/max`.
 
 ## Session and dashboard URLs
 
@@ -20,7 +20,7 @@ when `gateway.publicOrigin` is configured, including its
 `gateway.controlUi.basePath`. This keeps links shareable when the desktop app
 connects through a local SSH tunnel. Without a public origin, copied links use
 the connected Gateway's HTTP(S) address; a tunnel-only address remains local.
-When you reach the auro through Aurotrone ID remote access, **Copy link** uses the
+When you reach the auro through Max ID remote access, **Copy link** uses the
 auro's own address instead, so it opens for members who reach it the same way.
 Preview and public links keep the public address, because only members can use
 the auro's address.
@@ -188,16 +188,16 @@ Native catalog threads use the agent path with a source query:
 /chat/<agentId>?catalog=<catalogId>&host=<hostId>&thread=<threadId>
 ```
 
-URL-encode each query value. The agent in the path owns the Aurotrone pane,
+URL-encode each query value. The agent in the path owns the Max pane,
 including catalog reads and continuation; `catalog`, `host`, and `thread`
 identify the native source. Opening the same source under different agents
 keeps their panes and drafts separate, including in split view. Continuing a
-thread navigates to the adopted Aurotrone session link. The same catalog query
+thread navigates to the adopted Max session link. The same catalog query
 also works under `/dashboard/<agentId>`.
 
 ## Social previews
 
-Use **Advanced → Copy details → Preview link** in a session's menu to share a link with an Aurotrone
+Use **Advanced → Copy details → Preview link** in a session's menu to share a link with an Max
 social card. It opens a small public landing page; **Open dashboard** or
 **Open session** then takes the recipient to the normal authenticated view.
 **Copy link** in the root menu still copies the direct link.
@@ -212,7 +212,7 @@ native video controls. It does not autoplay, including for people who request
 reduced motion. Playback is optional; the still image and destination link work
 without JavaScript or video support.
 
-The card shows generic Aurotrone branding, not the session's title, messages,
+The card shows generic Max branding, not the session's title, messages,
 dashboard widgets, or screenshots. Preview requests never look up session state,
 so the page does not reveal whether the target exists. The link itself still
 contains the session route and, for catalog sessions, the catalog routing fields.
@@ -225,11 +225,11 @@ and retains the PNG as both `og:image` and `twitter:image`. X still receives a
 `summary_large_image` card. Some clients may use the video; others show only the
 still. Open Graph metadata does **not** guarantee inline playback, animation,
 looping, or autoplay on X. Client settings, data-saving behavior, and platform
-policy remain outside Aurotrone's control.
+policy remain outside Max's control.
 
 X Player Cards are a separate integration, not a synonym for `og:video`. The
 [official Player Card sample](https://github.com/twitterdev/cards) uses HTTPS
-player/container and stream URLs plus `twitter:player` metadata. Aurotrone does
+player/container and stream URLs plus `twitter:player` metadata. Max does
 not add an embeddable player or change its frame restrictions for a decorative
 brand animation. Test an actual posted preview on the intended X clients before
 claiming animated-card support; metadata validation alone is not playback proof.
@@ -243,7 +243,7 @@ Gateway route/metadata changes. The PNG remains a usable fallback.
 The artwork is fixed branding, not a recording of a conversation. Public
 transcripts retain their session-specific static cards; this animation applies
 to the generic `/share/chat/*` and `/share/dashboard/*` preview pages. The
-`aurotrone.ai` marketing site is a separate deployment and is not changed by the
+`max.ai` marketing site is a separate deployment and is not changed by the
 Gateway's Control UI build.
 
 To revise the artwork, edit `ui/config/control-ui-social-preview.ts` and run
@@ -256,14 +256,14 @@ poster and copies the MP4 from `ui/public`.
 
 Link crawlers cannot sign in to your proxy. Allow anonymous `GET` and `HEAD`
 requests **only** to the Control UI's `/share/*` namespace (for example,
-`/aurotrone/share/*` for a `/aurotrone` base path). Keep the dashboard, WebSocket,
+`/max/share/*` for a `/max` base path). Keep the dashboard, WebSocket,
 bootstrap, API, and other routes protected. Do not grant crawlers authenticated
 access based on their User-Agent.
 
 For Cloudflare Access, use a separate application matching that public path with
 a Bypass policy; keep the existing authenticated application for the rest of the
 host. See [Cloudflare's application path rules](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/).
-This is an operator deployment step; Aurotrone does not change proxy policies.
+This is an operator deployment step; Max does not change proxy policies.
 
 Set the existing `gateway.publicOrigin` to your external HTTP(S) origin when TLS
 terminates at the proxy, so the image and standard URLs use the public HTTPS
@@ -355,7 +355,7 @@ Public session links include a 1200 × 630 preview card with the session title a
 opening public request. When recorded worktree changes are already available,
 the card shows a work receipt with change counts and recorded PR/check details.
 Cards preserve included text without secret masking and never fetch Git or GitHub
-data; missing facts are omitted. Unavailable sessions use the generic Aurotrone card.
+data; missing facts are omitted. Unavailable sessions use the generic Max card.
 Preview images may remain cached by a recipient for five minutes after revocation.
 
 An enabled [published-session card plugin](/plugins/sdk-overview/events-and-hooks#published-session-cards) can provide a video and matching poster. HTTPS public links advertise an X Player Card and Open Graph video when the plugin has a clip ready. The public reader and the embedded player start the clip muted when the browser allows it. Visitors who prefer reduced motion or use data saving can press Play. Image-only clients can use the poster. Unpublishing the session closes the player and its media URLs.
@@ -427,8 +427,8 @@ thread-document requests under the Control UI's `/chat/*` namespace and the
 existing `/share/*` namespace, including the configured base path. The Gateway
 rejects mutation methods on public thread documents. Keep the root application,
 WebSocket, bootstrap, APIs, media, dashboards, settings, and the protected
-`/__aurotrone__/session-entry` login handoff behind authentication. Do not bypass
-authentication for the whole host or for the `__aurotrone__` namespace.
+`/__max__/session-entry` login handoff behind authentication. Do not bypass
+authentication for the whole host or for the `__max__` namespace.
 
 The public thread route does not trust identity headers on the bypassed path.
 Its small browser helper checks the protected session-entry route and enters
@@ -440,7 +440,7 @@ Set `gateway.publicOrigin` to the external HTTPS origin and make the trusted
 proxy overwrite `X-Forwarded-Proto` with the external scheme. Verify public
 threads and the share card without cookies, private-thread non-disclosure,
 login returning to the same thread, and authentication on all protected routes.
-Aurotrone does not change Cloudflare Access or other proxy policies automatically.
+Max does not change Cloudflare Access or other proxy policies automatically.
 
 ### Reader capacity
 
@@ -530,8 +530,8 @@ it returns the corresponding normal route when one exists:
 /dashboard/demo/daily-summary-4d5e6f70
 /focus/dashboard/demo/daily-summary-4d5e6f70
 
-/aurotrone/dashboard/demo/daily-summary-4d5e6f70
-/aurotrone/focus/dashboard/demo/daily-summary-4d5e6f70
+/max/dashboard/demo/daily-summary-4d5e6f70
+/max/focus/dashboard/demo/daily-summary-4d5e6f70
 ```
 
 Dashboard focus routes use the complete standard `/dashboard` format above:
@@ -611,8 +611,8 @@ lowercase hexadecimal prefix through the full 32-character id is accepted.
 Uppercase, non-hexadecimal, shorter, and longer id suffixes, or extra path segments,
 are invalid.
 
-With `gateway.controlUi.basePath: "/aurotrone"`, use
-`/aurotrone/beam/fix-the-upload-flow-0123456789ab`.
+With `gateway.controlUi.basePath: "/max"`, use
+`/max/beam/fix-the-upload-flow-0123456789ab`.
 
 ## Route table
 
@@ -625,7 +625,7 @@ no route-specific URL parameters.
 | Dashboard           | `/dashboard`                                   | -                         | Key-backed session forms above; `?draft=<text>`                                                     |
 | Beam transcript     | `/beam/<title>-<beam-id>`                      | `/beam/<beam-id>`         | Optional title slug and 12-32 lowercase hexadecimal id characters                                   |
 | Dashboards          | `/dashboards`                                  | -                         | -                                                                                                   |
-| Ask Aurotrone        | `/custodian`                                   | -                         | `?intent=new-agent`, `?onboarding=1`                                                                |
+| Ask Max        | `/custodian`                                   | -                         | `?intent=new-agent`, `?onboarding=1`                                                                |
 | New session         | `/new`                                         | -                         | `?agent=<agentId>`, `?catalog=<catalogId>`                                                          |
 | Activity            | `/activity`                                    | -                         | `?view=run&run=<run-id>`, `?view=run&execution=<execution-id>`                                      |
 | Person activity     | `/activity/<name>-<profile-id>`                | -                         | Optional name slug and 8-32 lowercase hexadecimal id characters                                     |

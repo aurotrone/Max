@@ -1,4 +1,4 @@
-import type { AurotronePluginNodeInvokePolicyContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginNodeInvokePolicyContext } from "max/plugin-sdk/plugin-entry";
 import { bindFileTransferAudit } from "./audit-context.js";
 import type { FileTransferAuditOp } from "./audit.js";
 import type { FileTransferNodeInvokeCommand } from "./node-invoke-policy-commands.js";
@@ -50,7 +50,7 @@ export function promptPath(path: string, platform: string | undefined): string {
 }
 
 export async function requestApproval(input: {
-  ctx: AurotronePluginNodeInvokePolicyContext;
+  ctx: MaxPluginNodeInvokePolicyContext;
   op: FileTransferAuditOp;
   kind: FilePolicyKind;
   path: string;

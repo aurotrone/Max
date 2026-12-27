@@ -1,7 +1,7 @@
 ---
-summary: "Use StepFun models with Aurotrone"
+summary: "Use StepFun models with Max"
 read_when:
-  - You want StepFun models in Aurotrone
+  - You want StepFun models in Max
   - You need StepFun setup guidance
 title: "StepFun"
 ---
@@ -14,7 +14,7 @@ and config; StepFun-specific values are below.
 | Property        | Value                                                                                                          |
 | --------------- | -------------------------------------------------------------------------------------------------------------- |
 | Provider ids    | `stepfun` (models.dev alias `stepfun-ai`), `stepfun-plan` (Step Plan, models.dev alias `stepfun-ai-step-plan`) |
-| Package         | `@aurotrone/stepfun-provider`                                                                                   |
+| Package         | `@max/stepfun-provider`                                                                                   |
 | Auth env var    | `STEPFUN_API_KEY` (both providers)                                                                             |
 | Direct CLI flag | `--stepfun-api-key <key>`                                                                                      |
 | API             | OpenAI-compatible (`openai-completions`)                                                                       |
@@ -36,7 +36,7 @@ the `.com` endpoints and a global key with the `.ai` endpoints.
 | `stepfun-plan-api-key-cn`       | `stepfun-plan` | `https://api.stepfun.com/step_plan/v1` | China         |
 
 ```bash
-aurotrone onboard --auth-choice stepfun-standard-api-key-intl
+max onboard --auth-choice stepfun-standard-api-key-intl
 ```
 
 A single auth flow writes region-matched profiles for both `stepfun` and
@@ -58,8 +58,8 @@ enabled; custom model rows stay intact.
 
 All models are reasoning models.
 
-- `step-3.7-flash` accepts text and image input through Aurotrone. StepFun's API
-  also supports video, which Aurotrone does not declare as an input modality for
+- `step-3.7-flash` accepts text and image input through Max. StepFun's API
+  also supports video, which Max does not declare as an input modality for
   StepFun models.
 - Step 3.7 supports `low`, `medium`, and `high` reasoning effort. Because the
   model has no non-reasoning mode, `/think off` maps to `low`. Its

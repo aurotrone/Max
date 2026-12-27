@@ -18,7 +18,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 it("builds raw inventories and refreshes cached identity without changing compressed assets", async ({
   onTestFinished,
 }) => {
-  const output = await mkdtemp(path.join(os.tmpdir(), "aurotrone-ui-identity-"));
+  const output = await mkdtemp(path.join(os.tmpdir(), "max-ui-identity-"));
   onTestFinished(() => rm(output, { recursive: true, force: true }));
   const read = (file: string) => readFileSync(path.join(output, file), "utf8");
   const digest = (source: string) =>
@@ -74,7 +74,7 @@ it("builds raw inventories and refreshes cached identity without changing compre
     branch: "branch-</script>",
   };
   const config = controlUiViteConfig({ command: "build", buildInfo: first });
-  expect(config.define ?? {}).not.toHaveProperty("globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO");
+  expect(config.define ?? {}).not.toHaveProperty("globalThis.MAX_CONTROL_UI_BUILD_INFO");
   await refreshControlUiBuildOutput(output, first, [assetName], false);
   const previousWorker = read("sw.js");
   for (const [suffix, decode] of [
@@ -103,11 +103,11 @@ it("builds raw inventories and refreshes cached identity without changing compre
   await refreshControlUiBuildOutput(output, second);
   const html = read("index.html");
   const identityScript = html.match(
-    /<script\b[^>]*\bid="aurotrone-control-ui-build-info"[^>]*>(.*?)<\/script>/u,
+    /<script\b[^>]*\bid="max-control-ui-build-info"[^>]*>(.*?)<\/script>/u,
   )?.[1];
   expect(identityScript).toBeDefined();
   expect(
-    JSON.parse(identityScript!.slice("globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO=".length, -1)),
+    JSON.parse(identityScript!.slice("globalThis.MAX_CONTROL_UI_BUILD_INFO=".length, -1)),
   ).toEqual(second);
   expect(html).not.toContain("branch-</script>");
   expect(html).not.toContain(first.buildId);
@@ -136,7 +136,7 @@ it("builds raw inventories and refreshes cached identity without changing compre
   const manifest: { icons: { src: string }[] } = JSON.parse(read("manifest.webmanifest"));
   expect(offline.publicAssetVersion).toMatch(/^[a-f0-9]{64}$/u);
   expect(html).toContain(
-    `data-aurotrone-control-ui-build-id="second-build-${offline.publicAssetVersion}"`,
+    `data-max-control-ui-build-id="second-build-${offline.publicAssetVersion}"`,
   );
   for (const { src } of manifest.icons) {
     expect(src).toContain(`?v=${offline.publicAssetVersion}`);
@@ -155,7 +155,7 @@ it("builds raw inventories and refreshes cached identity without changing compre
   expect(read("fonts/lora.css")).toBe(fontStylesheet);
   expect(JSON.parse(read("manifest.webmanifest"))).toEqual(manifest);
   expect(read("index.html")).toContain(
-    `data-aurotrone-control-ui-build-id="third-build-${offline.publicAssetVersion}"`,
+    `data-max-control-ui-build-id="third-build-${offline.publicAssetVersion}"`,
   );
 
   const changedPublicDir = path.join(output, "public-source");

@@ -21,7 +21,7 @@ When an [automation](/automation/cron-jobs) fires: schedule kinds, cron rules, d
 | `on-exit` | `--on-exit`        | Fire once when a watched command exits; optional `--on-exit-cwd`    |
 | `stream`  | `--stream-command` | Fire from batched lines produced by a supervised long-lived command |
 
-These flags work with both `aurotrone automations add` and `aurotrone automations edit <job-id>`. Changing an `at` or `on-exit` job to `every` or `cron` clears its `deleteAfterRun` setting unless the same update sets it.
+These flags work with both `max automations add` and `max automations edit <job-id>`. Changing an `at` or `on-exit` job to `every` or `cron` clears its `deleteAfterRun` setting unless the same update sets it.
 
 **Time zones**
 
@@ -38,7 +38,7 @@ These flags work with both `aurotrone automations add` and `aurotrone automation
 
 ### Heartbeat task migration
 
-Run `aurotrone doctor --fix` to convert heartbeat configuration, monitor jobs, and structured scratch tasks (July 2026 and later shapes) into ordinary editable `agentTurn` jobs. Conversions keep job IDs, history, scratch, disabled state, schedules, and tool authority. If an import is ambiguous, Doctor keeps the source and reports it. Later Doctor runs do not overwrite your edits or recreate deleted monitors. For older versions, see [Heartbeat migration](/gateway/heartbeat).
+Run `max doctor --fix` to convert heartbeat configuration, monitor jobs, and structured scratch tasks (July 2026 and later shapes) into ordinary editable `agentTurn` jobs. Conversions keep job IDs, history, scratch, disabled state, schedules, and tool authority. If an import is ambiguous, Doctor keeps the source and reports it. Later Doctor runs do not overwrite your edits or recreate deleted monitors. For older versions, see [Heartbeat migration](/gateway/heartbeat).
 
 ### Monitoring policies
 
@@ -53,7 +53,7 @@ Run `aurotrone doctor --fix` to convert heartbeat configuration, monitor jobs, a
 Outside its window, an `at` job waits until the window opens; `every` and `cron` schedules skip the occurrence and show **Skipped** without adding history. A manual force-run bypasses cadence but still respects active hours.
 
 ```bash
-aurotrone automations add \
+max automations add \
   --name "Project monitor" \
   --every 30m \
   --session isolated \
@@ -73,7 +73,7 @@ Supply both endpoints when adding a window; `automations edit` can change one. U
 A stream schedule keeps an argv command running under the Gateway and fires the job from its stdout and stderr lines. Streams are on by default.
 
 ```bash
-aurotrone automations add \
+max automations add \
   --name "Build event stream" \
   --stream-command '["node","scripts/build-events.mjs"]' \
   --stream-mode match \
@@ -169,7 +169,7 @@ Sandbox tool policy excludes `automations` by default. Enable it alongside `exec
 - This needs a local Docker Unix socket; other sandbox backends and remote Docker endpoints cannot create persistent streams.
 - Recreate older sandbox streams without a recoverable requester from an authenticated turn.
 - Removing or recreating the sandbox removes its stream containers. Replacement is blocked while the original Docker daemon is unreachable or changed, or if the recorded machine identity is missing or changed after a host reboot.
-- To list Docker streams and uncertain cleanup, run `aurotrone doctor --lint --only core/doctor/legacy-cron-store --severity-min info --json`.
+- To list Docker streams and uncertain cleanup, run `max doctor --lint --only core/doctor/legacy-cron-store --severity-min info --json`.
 - Before downgrading, stop sandbox streams. Older versions quarantine these jobs, and after upgrading again you must restore or recreate them.
 
 ### Dynamic cadence (pacing)
@@ -251,7 +251,7 @@ return {
 Create the watcher from the file (`-` reads stdin):
 
 ```bash
-aurotrone automations add \
+max automations add \
   --name "PR CI watcher" \
   --every 30s \
   --trigger-script ./watch-pr-ci.js \
@@ -276,10 +276,10 @@ Other rules:
 
 - `once: true` disables the watcher after its first successful fired run.
 - Trigger schedules have a 30-second minimum interval. Each evaluation has a 30-second budget and up to 5 tool calls. Up to three conditions evaluate at once.
-- `fire: false` adds no run history for scheduled checks. Manual runs (`aurotrone automations run <job-id>` or `action: "run"`) evaluate the gate first and record a quiet result as skipped (`trigger condition not met`). The tool defaults to `runMode: "due"`; pass `runMode: "force"` to check now.
+- `fire: false` adds no run history for scheduled checks. Manual runs (`max automations run <job-id>` or `action: "run"`) evaluate the gate first and record a quiet result as skipped (`trigger condition not met`). The tool defaults to `runMode: "due"`; pass `runMode: "force"` to check now.
 - Saving a condition or script payload rejects code that would fail every run: a call to a tool, including a built-in one, that a finite `toolsAllow` does not match, a `fire` value that is not `true` or `false`, or reading `.stdout`, `.stderr`, `.output`, or `.text` from an `exec()` result. Code inside branches, loops, or `try`/`catch` is not checked.
 - A new or changed enabled `every` watcher inside its active hours runs its first check right after save. `cron` schedules wait for their first time.
-- `aurotrone doctor --fix` converts trigger scripts that call `tools.call('exec', args)` and read `.result.details`. It reports those it cannot convert and does not convert script payloads.
+- `max doctor --fix` converts trigger scripts that call `tools.call('exec', args)` and read `.result.details`. It reports those it cannot convert and does not convert script payloads.
 - Changing the condition script or script payload resets saved state. Changing only timing, name, or execution settings does not rearm a run-once watcher whose run is in progress.
 - Removing or disabling a job during evaluation cancels it before the payload starts.
 

@@ -4,13 +4,13 @@ title: "Gateway integrations for external apps"
 sidebarTitle: "External apps"
 doc-schema-version: 1
 read_when:
-  - You are building an external app, script, dashboard, CI job, or IDE extension that talks to Aurotrone
+  - You are building an external app, script, dashboard, CI job, or IDE extension that talks to Max
   - You are choosing between Gateway RPC and the Plugin SDK
   - You are integrating with Gateway agent runs, sessions, events, approvals, models, or tools
   - You are pairing a hosting controller with an external wake scheduler
 ---
 
-External apps talk to Aurotrone through the Gateway protocol: WebSocket
+External apps talk to Max through the Gateway protocol: WebSocket
 transport plus RPC methods. Use it when a script, dashboard, CI job, IDE
 extension, or another process wants to start agent runs, stream events, wait
 for results, cancel work, or inspect Gateway resources.
@@ -22,12 +22,12 @@ for results, cancel work, or inspect Gateway resources.
   guide pins the verified stable `2026.8.1` packages and explains how package and
   wire versions affect compatibility. If your
   app supervises the Gateway as a child process, also read
-  [Embedding Aurotrone](/gateway/embedding).
+  [Embedding Max](/gateway/embedding).
 </Note>
 
 <Note>
-  This page is for code outside the Aurotrone process. Plugin code that runs
-  inside Aurotrone should use documented `aurotrone/plugin-sdk/*` subpaths instead.
+  This page is for code outside the Max process. Plugin code that runs
+  inside Max should use documented `max/plugin-sdk/*` subpaths instead.
 </Note>
 
 ## What is available today
@@ -38,16 +38,16 @@ for results, cancel work, or inspect Gateway resources.
 | [Embedding guide](/gateway/embedding)                         | Release train   | Child-process environment, readiness, lifecycle, recovery, RPC ownership, and packaging.      |
 | [Gateway protocol](/gateway/protocol)                         | Ready           | WebSocket transport, connect handshake, auth scopes, protocol versioning, and events.         |
 | [Gateway protocol RPC methods](/gateway/protocol/rpc-methods) | Ready           | Current Gateway methods for agents, sessions, tasks, models, tools, artifacts, and approvals. |
-| [`aurotrone agent`](/cli/agent)                                | Ready           | One-shot script integration when shelling out to the CLI is enough.                           |
-| [`aurotrone message`](/cli/message)                            | Ready           | Sending messages or channel actions from scripts.                                             |
+| [`max agent`](/cli/agent)                                | Ready           | One-shot script integration when shelling out to the CLI is enough.                           |
+| [`max message`](/cli/message)                            | Ready           | Sending messages or channel actions from scripts.                                             |
 
 ## Recommended path
 
 1. Run or discover a Gateway.
 2. Connect over the [Gateway protocol](/gateway/protocol).
 3. Call documented RPC methods from [Gateway protocol RPC methods](/gateway/protocol/rpc-methods).
-4. Pin the Aurotrone version you test against.
-5. Recheck the RPC reference when upgrading Aurotrone.
+4. Pin the Max version you test against.
+5. Recheck the RPC reference when upgrading Max.
 
 For agent runs, start with the `agent` RPC and pair it with `agent.wait` for a
 terminal result. For durable conversation state, use the `sessions.*` methods.
@@ -73,8 +73,8 @@ host-neutral suspension handshake:
    snapshot the process before `expiresAtMs`.
 5. After thaw, or if suspension is abandoned, call `gateway.suspend.resume`
    with that `suspensionId` over the existing or a newly authenticated
-   WebSocket. The CLI equivalents are `aurotrone gateway suspend` and
-   `aurotrone gateway resume <suspensionId>`.
+   WebSocket. The CLI equivalents are `max gateway suspend` and
+   `max gateway resume <suspensionId>`.
 
 A draining or prepared Gateway accepts authenticated operator WebSocket
 connections, allowing a controller to reconnect and check, renew, or release
@@ -214,25 +214,25 @@ different active lease returns a conflict without exposing its identifiers.
 Resume returns `{"ok":true,"status":"running","resumed":true}`; repeating it
 after a successful resume returns `resumed: false`.
 
-The dedicated `aurotrone gateway suspend` command retains its existing
+The dedicated `max gateway suspend` command retains its existing
 refuse-only behavior. Controllers can request drain mode through any Gateway
 client or the generic CLI RPC command:
 
 ```bash
-aurotrone gateway call gateway.suspend.prepare \
+max gateway call gateway.suspend.prepare \
   --params '{"requestId":"host-operation-1","terminalPolicy":"preserve","drain":true}' \
   --json
-aurotrone gateway call gateway.suspend.status \
+max gateway call gateway.suspend.status \
   --params '{"suspensionId":"<suspension-id>"}' \
   --json
-aurotrone gateway resume '<suspension-id>'
+max gateway resume '<suspension-id>'
 ```
 
 For a release update, the same handshake can exclude open terminal sessions
 from activity diagnostics with `terminalPolicy: "terminate"`.
 
 ```bash
-aurotrone gateway call gateway.suspend.prepare \
+max gateway call gateway.suspend.prepare \
   --params '{"requestId":"release-update-1","terminalPolicy":"terminate","drain":true}' \
   --json
 ```
@@ -342,7 +342,7 @@ filesystem consistently; unregistered work cannot be proven idle by this first
 contract.
 
 <Tip>
-  For host wake scheduling, keep the Aurotrone-facing part in an in-process
+  For host wake scheduling, keep the Max-facing part in an in-process
   plugin and send full snapshots to the external host adapter. Applying the same
   snapshot again must have no additional effect.
   The hosting controller should not import the Plugin SDK or reconstruct cron
@@ -352,7 +352,7 @@ contract.
 
 ## App code vs plugin code
 
-Use Gateway RPC when code lives outside Aurotrone:
+Use Gateway RPC when code lives outside Max:
 
 - Node scripts that start or observe agent runs
 - CI jobs that call a Gateway
@@ -361,7 +361,7 @@ Use Gateway RPC when code lives outside Aurotrone:
 - external bridges that do not need to become channel plugins
 - integration tests with fake or real Gateway transports
 
-Use the Plugin SDK when code runs inside Aurotrone:
+Use the Plugin SDK when code runs inside Max:
 
 - provider plugins
 - channel plugins
@@ -369,13 +369,13 @@ Use the Plugin SDK when code runs inside Aurotrone:
 - agent harness plugins
 - trusted runtime helpers
 
-External apps should not import `aurotrone/plugin-sdk/*`; those subpaths are for
-plugins loaded by Aurotrone.
+External apps should not import `max/plugin-sdk/*`; those subpaths are for
+plugins loaded by Max.
 
 ## Related
 
 - [Building a Gateway client](/gateway/clients)
-- [Embedding Aurotrone](/gateway/embedding)
+- [Embedding Max](/gateway/embedding)
 - [Gateway protocol](/gateway/protocol)
 - [Gateway protocol RPC methods](/gateway/protocol/rpc-methods)
 - [CLI agent command](/cli/agent)

@@ -1,4 +1,4 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
+import { normalizeAccountId } from "max/plugin-sdk/routing";
 import {
   commitBindingRecord,
   updateBindingRecordSync,

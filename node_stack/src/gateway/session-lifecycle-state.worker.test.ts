@@ -11,7 +11,7 @@ import {
   markGatewayRestartDraining,
   resetGatewayWorkAdmission,
 } from "../process/gateway-work-admission.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { persistGatewaySessionLifecycleEvent } from "./session-lifecycle-state.js";
 
 const { getSessionEntryPatchDelivery } =
@@ -24,7 +24,7 @@ vi.mock("./session-utils-store-worker.js", () => ({
 }));
 
 it("commits lifecycle in one request while preserving a queued goal update", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const f = createSessionCompoundWorkerFixture();
     const delivery = getSessionEntryPatchDelivery();
@@ -82,7 +82,7 @@ it("commits lifecycle in one request while preserving a queued goal update", () 
   }));
 
 it("does not finish a replacement session while the terminal write is pending", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const f = createSessionCompoundWorkerFixture();
     const entry = { ...f.read()!, lifecycleRunId: "original-run", startedAt: 100 };
@@ -109,7 +109,7 @@ it("does not finish a replacement session while the terminal write is pending", 
   }));
 
 it("retains missed shutdown markers in terminal writes without marking resets or other owners", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const f = createSessionCompoundWorkerFixture();
     const savedSource = {

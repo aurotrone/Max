@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { Value } from "typebox/value";
 import { describe, expect, it } from "vitest";
 import { CronJobSchema } from "../../../packages/gateway-protocol/src/schema/cron.ts";
@@ -67,9 +67,9 @@ describe("Team-scale Gateway fixture", () => {
       expect(full?.messages).toHaveLength(messageCount);
       expect(full?.messages).toEqual(
         expect.arrayContaining([
-          expect.objectContaining({ __aurotrone: { id: "team-message-1", seq: 1 } }),
+          expect.objectContaining({ __max: { id: "team-message-1", seq: 1 } }),
           expect.objectContaining({
-            __aurotrone: { id: `team-message-${messageCount}`, seq: messageCount },
+            __max: { id: `team-message-${messageCount}`, seq: messageCount },
           }),
         ]),
       );
@@ -96,11 +96,11 @@ describe("Team-scale Gateway fixture", () => {
         },
       });
       expect(tail?.messages).toHaveLength(8);
-      expect(tail).toHaveProperty("messages.0.__aurotrone", {
+      expect(tail).toHaveProperty("messages.0.__max", {
         id: `team-message-${messageCount - 7}`,
         seq: messageCount - 7,
       });
-      expect(tail).toHaveProperty("messages.7.__aurotrone", {
+      expect(tail).toHaveProperty("messages.7.__max", {
         id: `team-message-${messageCount}`,
         seq: messageCount,
       });
@@ -113,7 +113,7 @@ describe("Team-scale Gateway fixture", () => {
       });
       expect(older.payload.messages).toHaveLength(Math.min(messageCount - 8, 1000));
       expect(older.payload).toHaveProperty(
-        "messages.0.__aurotrone.id",
+        "messages.0.__max.id",
         `team-message-${Math.max(1, messageCount - 1007)}`,
       );
       let exhausted = older;
@@ -126,7 +126,7 @@ describe("Team-scale Gateway fixture", () => {
           cursor: older.payload.olderCursor,
         });
         expect(exhausted.payload.messages).toHaveLength(92);
-        expect(exhausted.payload).toHaveProperty("messages.0.__aurotrone.id", "team-message-1");
+        expect(exhausted.payload).toHaveProperty("messages.0.__max.id", "team-message-1");
       }
       expect(exhausted.payload).toMatchObject({ hasMore: false });
       expect(exhausted.payload).not.toHaveProperty("olderCursor");

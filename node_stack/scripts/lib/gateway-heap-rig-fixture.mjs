@@ -12,8 +12,8 @@ export async function prepareHeapRigFixture({
 }) {
   const started = performance.now();
   assert(Number.isSafeInteger(gib) && gib >= 0);
-  assert(env.AUROTRONE_STATE_DIR && env.AUROTRONE_CONFIG_PATH);
-  const destination = path.resolve(env.AUROTRONE_STATE_DIR);
+  assert(env.MAX_STATE_DIR && env.MAX_CONFIG_PATH);
+  const destination = path.resolve(env.MAX_STATE_DIR);
   assert(!existsSync(destination), "Synthetic fixture state directory must not exist");
   const run = async (script, args) => {
     const code = await runManagedCommand({
@@ -80,8 +80,8 @@ export async function prepareHeapRigFixture({
     readFileSync(path.join(destination, "team-shape-summary.json"), "utf8"),
   );
   const files = [
-    "agents/main/agent/aurotrone-agent.sqlite",
-    "state/aurotrone.sqlite",
+    "agents/main/agent/max-agent.sqlite",
+    "state/max.sqlite",
     "client/credentials.sqlite",
   ];
   return {

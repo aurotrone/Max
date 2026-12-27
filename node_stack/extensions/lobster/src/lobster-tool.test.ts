@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "../index.js";
 import { createLobsterTool } from "./lobster-tool.js";
@@ -27,7 +27,7 @@ describe("lobster plugin tool", () => {
   let dir: string;
   beforeEach(() => {
     tool = createLobsterTool();
-    dir = tempDirs.make("aurotrone-lobster-tool-");
+    dir = tempDirs.make("max-lobster-tool-");
     vi.stubEnv("LOBSTER_STATE_DIR", dir);
   });
   const run = async (pipeline: string) =>
@@ -158,7 +158,7 @@ describe("lobster plugin tool", () => {
   );
 
   it("registers ordinary execution without a task runtime and keeps sandbox gating", () => {
-    const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
+    const registerTool = vi.fn<MaxPluginApi["registerTool"]>();
     plugin.register(createTestPluginApi({ registerTool }));
     const factory = registerTool.mock.calls[0]?.[0];
     if (typeof factory !== "function") {

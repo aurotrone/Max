@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   coercePluginDoctorContractModule,
   type PluginDoctorContractModule,
@@ -35,21 +35,21 @@ it.each([
       path.resolve("extensions", pluginId, "doctor-contract-api.ts"),
     ),
   );
-  const stateDir = await tempDirs.make("aurotrone-derived-cleanup-");
+  const stateDir = await tempDirs.make("max-derived-cleanup-");
   const vaultRoot = path.join(stateDir, "vault");
   const isQmd = pluginId === "memory-core";
   const artifactPath = isQmd
     ? path.join(stateDir, "agents", "main", "qmd")
-    : path.join(vaultRoot, ".aurotrone-wiki", "cache", "agent-digest.json");
+    : path.join(vaultRoot, ".max-wiki", "cache", "agent-digest.json");
   const artifactText = "rebuildable artifact\n";
   await fs.mkdir(isQmd ? artifactPath : path.dirname(artifactPath), { recursive: true });
   if (!isQmd) {
     await fs.writeFile(artifactPath, artifactText);
   }
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: { entries: { "memory-wiki": { config: { vault: { path: vaultRoot } } } } },
   };
-  const env = { ...process.env, HOME: stateDir, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, HOME: stateDir, MAX_STATE_DIR: stateDir };
   const params = {
     config,
     env,
@@ -100,7 +100,7 @@ it.each([
   expect(warnings).toContain(removalError.message);
   expect(() => throwIfDoctorStateMigrationRefused([receipt])).not.toThrow();
   expect(receipt.outcome).toBe("warning");
-  expect(warnings).toContain("aurotrone doctor --fix");
+  expect(warnings).toContain("max doctor --fix");
 
   vi.restoreAllMocks();
   expect((await migration.migrateLegacyState(params)).warnings).toEqual([]);

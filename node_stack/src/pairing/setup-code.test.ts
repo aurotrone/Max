@@ -94,9 +94,9 @@ async function checkSetup(cfg: Config, expected: Expected = {}, options?: Option
 }
 beforeEach(() => {
   for (const key of [
-    "AUROTRONE_GATEWAY_TOKEN",
-    "AUROTRONE_GATEWAY_PASSWORD",
-    "AUROTRONE_GATEWAY_PORT",
+    "MAX_GATEWAY_TOKEN",
+    "MAX_GATEWAY_PASSWORD",
+    "MAX_GATEWAY_PORT",
   ]) {
     vi.stubEnv(key, "");
   }
@@ -106,7 +106,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 it("round-trips setup codes while canonicalizing their TLS fingerprint", () => {
   const payload = {
-    url: "wss://gateway.example:8443/aurotrone-gw",
+    url: "wss://gateway.example:8443/max-gw",
     bootstrapToken: "Bootstrap-AbC123",
     tlsFingerprint: "SHA256:" + COLON_TLS_FINGERPRINT,
     expiresAtMs: 20_000,
@@ -233,13 +233,13 @@ it.each<AuthCase>([
   ],
   [
     { token: "${MISSING_GW_TOKEN}" },
-    { AUROTRONE_GATEWAY_PASSWORD: "password-from-env" },
+    { MAX_GATEWAY_PASSWORD: "password-from-env" },
     { authLabel: "password" },
   ],
   [{ mode: "token", token: secret("MISSING_GW_TOKEN") }, {}, { error: "MISSING_GW_TOKEN" }],
   [
     { mode: "password", password: secret("MISSING_GW_PASSWORD") },
-    { AUROTRONE_GATEWAY_PASSWORD: "password-from-env" },
+    { MAX_GATEWAY_PASSWORD: "password-from-env" },
     { error: "MISSING_GW_PASSWORD" },
   ],
   [

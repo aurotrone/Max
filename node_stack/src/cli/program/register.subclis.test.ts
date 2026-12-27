@@ -61,15 +61,15 @@ vi.mock("../../plugins/cli.js", () => ({
 const originalArgv = process.argv;
 const createRegisteredProgram = (argv: string[]) => {
   process.argv = argv;
-  const program = new Command().name("aurotrone");
+  const program = new Command().name("max");
   registerSubCliCommands(program, argv);
   return program;
 };
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", "1");
-  vi.stubEnv("AUROTRONE_DISABLE_LAZY_SUBCOMMANDS", undefined);
-  vi.stubEnv("AUROTRONE_LOG_LEVEL", undefined);
+  vi.stubEnv("MAX_ENABLE_PRIVATE_QA_CLI", "1");
+  vi.stubEnv("MAX_DISABLE_LAZY_SUBCOMMANDS", undefined);
+  vi.stubEnv("MAX_LOG_LEVEL", undefined);
   vi.clearAllMocks();
 });
 afterEach(() => {
@@ -84,14 +84,14 @@ it("coalesces adjacent completion aliases while preserving separated command vis
     .getSubCliEntriesCore()
     .filter(({ name }) => selectedNames.has(name));
   vi.spyOn(subCliDescriptors, "getSubCliEntriesCore").mockReturnValue(descriptors);
-  const root = tempDirs.make("aurotrone-completion-groups-");
-  for (const name of ["HOME", "USERPROFILE", "AUROTRONE_HOME"]) {
+  const root = tempDirs.make("max-completion-groups-");
+  for (const name of ["HOME", "USERPROFILE", "MAX_HOME"]) {
     vi.stubEnv(name, root);
   }
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_COMPLETION_SKIP_PLUGIN_COMMANDS", "1");
-  const program = createRegisteredProgram(["node", "aurotrone", "completion", "--write-state"]);
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
+  vi.stubEnv("MAX_COMPLETION_SKIP_PLUGIN_COMMANDS", "1");
+  const program = createRegisteredProgram(["node", "max", "completion", "--write-state"]);
   await program.parseAsync(["completion", "--write-state"], { from: "user" });
   expect(mocks.infer).toHaveBeenCalledTimes(1);
   expect(mocks.tui).toHaveBeenCalledTimes(2);
@@ -103,7 +103,7 @@ it("coalesces adjacent completion aliases while preserving separated command vis
 it.each([false, true])(
   "replaces lazy placeholders and dispatches once (explicit=%s)",
   async (explicit) => {
-    const argv = ["node", "aurotrone", "nodes", "list"];
+    const argv = ["node", "max", "nodes", "list"];
     const program = createRegisteredProgram(argv);
     expect(program.commands.map((cmd) => cmd.name())).toEqual(["nodes", "completion"]);
     if (explicit) {
@@ -119,8 +119,8 @@ it.each([
   ["gateway --force", 2, 0],
   ["gateway call health", 0, 1],
 ] as const)("registers the correct gateway surface for %s", async (args, runCalls, fullCalls) => {
-  const argv = ["node", "aurotrone", ...args.split(" ")];
-  const program = new Command().name("aurotrone");
+  const argv = ["node", "max", ...args.split(" ")];
+  const program = new Command().name("max");
   await registerSubCliByName(program, "gateway", argv);
   expect(mocks.gatewayRun).toHaveBeenCalledTimes(runCalls);
   expect(mocks.gateway).toHaveBeenCalledTimes(fullCalls);
@@ -138,7 +138,7 @@ it.each([
     program.command("synthetic-plugin");
     return null;
   });
-  const program = new Command().name("aurotrone");
-  await registerSubCliByName(program, name, ["node", "aurotrone", "directory", "peers"]);
+  const program = new Command().name("max");
+  await registerSubCliByName(program, name, ["node", "max", "directory", "peers"]);
   expect(program.commands.map((command) => command.name())).toEqual(expected);
 });

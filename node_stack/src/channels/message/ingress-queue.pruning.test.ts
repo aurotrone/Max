@@ -4,11 +4,11 @@ import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-sta
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
   createTestIngressQueue,
@@ -18,7 +18,7 @@ import {
 import { pruneChannelIngressInDatabase } from "./ingress-queue-prune.kernel.js";
 import { createChannelIngressQueue } from "./ingress-queue.js";
 
-type ChannelIngressTestDatabase = Pick<AurotroneStateKyselyDatabase, "channel_ingress_events">;
+type ChannelIngressTestDatabase = Pick<MaxStateKyselyDatabase, "channel_ingress_events">;
 
 describe("channel ingress pruning", () => {
   it("checks retention at the limit while another SQLite connection holds the writer", async () => {
@@ -35,7 +35,7 @@ describe("channel ingress pruning", () => {
         failedMaxEntries: 1,
         now: 20,
       };
-      const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
+      const database = openMaxStateDatabase({ env: { MAX_STATE_DIR: stateDir } });
       using writer = new DatabaseSync(database.path);
       writer.exec("BEGIN IMMEDIATE");
       try {
@@ -119,8 +119,8 @@ describe("channel ingress pruning", () => {
 
   it("prunes pending overflow past a protected page without materializing rows", async () => {
     await withTempState(async (stateDir) => {
-      const env = { AUROTRONE_STATE_DIR: stateDir };
-      const db = requireNativeSqliteDatabase(openAurotroneStateDatabase({ env }).db);
+      const env = { MAX_STATE_DIR: stateDir };
+      const db = requireNativeSqliteDatabase(openMaxStateDatabase({ env }).db);
       const queueName = JSON.stringify(["test", "a"]);
       executeSqliteQuerySync(
         db,
@@ -148,7 +148,7 @@ describe("channel ingress pruning", () => {
       try {
         const options = { pendingMaxEntries: 2, protectIds: protectedIds };
         const prune = () =>
-          runAurotroneStateWriteTransaction(
+          runMaxStateWriteTransaction(
             (tx) => pruneChannelIngressInDatabase(tx.db, { queueName, options, now: 600 }),
             { env },
           );

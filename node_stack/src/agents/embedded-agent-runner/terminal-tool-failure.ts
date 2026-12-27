@@ -1,4 +1,4 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import { type ToolGrant, toolGrantNames } from "../../shared/tool-grant.js";
 import { CODE_MODE_EXEC_TOOL_NAME, CODE_MODE_WAIT_TOOL_NAME } from "../code-mode-control-tools.js";
 import { TOOL_CALL_RAW_TOOL_NAME } from "../core-tool-facts.js";
@@ -7,7 +7,7 @@ import { normalizeToolPolicyName } from "../tool-policy.js";
 import type { EmbeddedRunTerminalToolFailure } from "./result.types.js";
 
 const SAFE_MCP_CATALOG_MISS =
-  /^(?:Error: )?Unknown tool id: MCP\.[A-Za-z0-9][A-Za-z0-9._-]*\. (?:Did you mean: [^\r\n]+\? )?Use (?:aurotrone\.tools\.search to find a tool, aurotrone\.tools\.describe to inspect it, then aurotrone\.tools\.call|tools\.search to find a tool, tools\.describe to inspect it, then tools\.call) with the exact id or name\.$/;
+  /^(?:Error: )?Unknown tool id: MCP\.[A-Za-z0-9][A-Za-z0-9._-]*\. (?:Did you mean: [^\r\n]+\? )?Use (?:max\.tools\.search to find a tool, max\.tools\.describe to inspect it, then max\.tools\.call|tools\.search to find a tool, tools\.describe to inspect it, then tools\.call) with the exact id or name\.$/;
 const SAFE_DISPATCH_MCP_CATALOG_MISS =
   /^(?:Error: )?Unknown tool id: (?:mcp:[A-Za-z0-9][A-Za-z0-9._-]*:([A-Za-z0-9][A-Za-z0-9._-]*)|([A-Za-z0-9][A-Za-z0-9._-]*__[A-Za-z0-9._-]+))\. (?:Did you mean: |Use tool_search )/;
 const CONFIGURED_TOOL_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;

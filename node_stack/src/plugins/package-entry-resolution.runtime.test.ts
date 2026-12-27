@@ -18,7 +18,7 @@ type Resolution = Parameters<typeof resolvePackageRuntimeExtensionSources>[0] &
   Parameters<typeof validatePackageExtensionEntriesForInstall>[0];
 
 function fixture(ext: string, outputs: readonly string[], includeSource = true) {
-  const packageDir = temp.make("aurotrone-package-runtime-entry-");
+  const packageDir = temp.make("max-package-runtime-entry-");
   const sourceEntry = `./src/entry${ext}`;
   const entries = [...outputs, ...(includeSource ? [sourceEntry] : [])];
   writeTree(
@@ -31,7 +31,7 @@ function fixture(ext: string, outputs: readonly string[], includeSource = true) 
     origin: "global",
     sourceLabel: packageDir,
     diagnostics: [],
-    manifest: { aurotrone: { extensions: [sourceEntry], setupEntry: sourceEntry } },
+    manifest: { max: { extensions: [sourceEntry], setupEntry: sourceEntry } },
   };
   return { sourceEntry, resolution };
 }
@@ -82,7 +82,7 @@ it("rejects published source-only entries while allowing linked source checkouts
     const installParams = {
       packageDir,
       extensions,
-      manifest: { ...manifest, aurotrone: { ...manifest.aurotrone, extensions } },
+      manifest: { ...manifest, max: { ...manifest.max, extensions } },
     };
     expect(await validatePackageExtensionEntriesForInstall(installParams)).toEqual({
       ok: false,

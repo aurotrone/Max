@@ -7,11 +7,11 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { runClientCredentialOperation } from "./client-credential-store.js";
 import { resolveExecApprovalsPath } from "./exec-approvals-config.js";
@@ -37,7 +37,7 @@ import {
 import { withGatewayLockHeld } from "./state-migrations.gateway-lock.test-support.js";
 import { LegacyMigrationSourceClaim } from "./state-migrations.source-snapshot.js";
 
-type MigrationDatabase = Pick<AurotroneStateKyselyDatabase, "migration_runs" | "migration_sources">;
+type MigrationDatabase = Pick<MaxStateKyselyDatabase, "migration_runs" | "migration_sources">;
 const denyPolicy = { version: 1 as const, defaults: { security: "deny" as const }, agents: {} };
 const emptyStub = { defaults: {}, agents: {} };
 const oldSocket = { path: "/tmp/old.sock", token: "fixture" };
@@ -46,11 +46,11 @@ const nullUsagePolicy = {
   agents: { main: { allowlist: [{ pattern: "/usr/bin/rg", lastUsedAt: null }] } },
 };
 
-const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
     vi.restoreAllMocks();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     execApprovalsStoreTesting.reset();
     envSnapshot.restore();
     cleanup();
@@ -62,11 +62,11 @@ let env: NodeJS.ProcessEnv;
 let sourcePath: string;
 function useStateDir(directory: string) {
   stateDir = directory;
-  env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  env = { ...process.env, MAX_STATE_DIR: stateDir };
   sourcePath = resolveExecApprovalsPath(env);
-  setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+  setTestEnvValue("MAX_STATE_DIR", stateDir);
 }
-beforeEach(() => useStateDir(tempDirs.make("aurotrone-exec-approvals-migration-")));
+beforeEach(() => useStateDir(tempDirs.make("max-exec-approvals-migration-")));
 const writeLegacy = (value: unknown, targetPath = sourcePath) =>
   fsp.writeFile(targetPath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
 
@@ -83,7 +83,7 @@ async function migrate(params: Partial<Parameters<typeof migrateLegacyExecApprov
 }
 
 function database() {
-  return openAurotroneStateDatabase({ env }).db;
+  return openMaxStateDatabase({ env }).db;
 }
 
 function receipt(run = false) {

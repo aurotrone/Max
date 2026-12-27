@@ -68,7 +68,7 @@ async function appendBranchEntry(params: {
       return appendMessage(message);
     }
     case "compaction": {
-      const { __aurotrone: identity } = entry;
+      const { __max: identity } = entry;
       return sessionManager.appendCompactionAsync(
         entry.summary,
         remapEntryId(entry.firstKeptEntryId, rewrittenEntryIds) ?? entry.firstKeptEntryId,

@@ -5,8 +5,8 @@ import {
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
 import { communicationEntryBinding } from "../../sessions/communication-admission.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { writeSessionUsageSourceFacts } from "../../state/aurotrone-agent-session-usage-schema.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
+import { writeSessionUsageSourceFacts } from "../../state/max-agent-session-usage-schema.js";
 import { readSessionActivitySummary } from "./activity-summary.js";
 import { prepareLegacyAcpMigrationSourcesForEntryWrite } from "./session-accessor.sqlite-acp-provenance.js";
 import { prepareSessionArchiveUndoWrite } from "./session-accessor.sqlite-archive-undo.js";
@@ -83,20 +83,20 @@ import { resolveDeliveryProvenCanonicalSessionKey } from "./store-entry.js";
 import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
 function prepareSessionEntryWrite(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
   entry: SessionEntry,
   options?: SessionEntryWriteOptions,
 ): PreparedSessionEntryWrite;
 function prepareSessionEntryWrite(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
   entry: SessionEntry,
   options: SessionEntryWriteOptions,
   actorPreparation: SessionActorStoredState,
 ): PreparedSessionEntryWrite | undefined;
 function prepareSessionEntryWrite(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
   entry: SessionEntry,
   options: SessionEntryWriteOptions = {},
@@ -569,7 +569,7 @@ function prepareSessionEntryWrite(
 }
 
 export function prepareSessionActorEntryWrite(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   state: SessionActorStoredState,
   next: SessionEntry,
 ) {
@@ -616,7 +616,7 @@ export function prepareSessionActorEntryWrite(
 }
 
 export function writeSessionEntry(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
   entry: SessionEntry,
   options: Parameters<typeof prepareSessionEntryWrite>[3] = {},
@@ -626,7 +626,7 @@ export function writeSessionEntry(
 }
 
 export function writeArchivedSessionEntries(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   inputs: readonly {
     sessionKey: string;
     entry: SessionEntry;

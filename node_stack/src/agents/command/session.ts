@@ -42,7 +42,7 @@ import {
 } from "../../config/sessions/session-store-owner.js";
 import { normalizeStoreSessionKey } from "../../config/sessions/store-entry.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   classifySessionKeyShape,
   isUnscopedSessionKeySentinel,
@@ -85,7 +85,7 @@ type SessionKeyResolution = {
 };
 
 type SessionRequest = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   to?: string;
   sessionId?: string;
   sessionKey?: string;
@@ -170,7 +170,7 @@ export function buildExplicitSessionIdSessionKey(params: {
 }
 
 async function collectSessionIdMatchesForRequest(opts: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionEntries: SessionEntrySummary[];
   storePath: string;
   storeAgentId?: string;
@@ -283,7 +283,7 @@ async function collectSessionIdMatchesForRequest(opts: {
 }
 
 export async function resolveStoredSessionKeyForSessionId(opts: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionId: string;
   agentId?: string;
 }): Promise<SessionKeyResolution> {
@@ -568,7 +568,7 @@ async function resolveSessionKeyForRequestInternal(
 }
 
 export function resolveExistingSessionKeyForRequest(opts: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionId: string;
   agentId?: string;
 }): Promise<SessionKeyResolution> {

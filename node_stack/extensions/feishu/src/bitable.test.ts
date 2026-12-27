@@ -1,6 +1,6 @@
 import * as Lark from "@larksuiteoapi/node-sdk";
-import { cleanSchemaForGemini } from "aurotrone/plugin-sdk/provider-tools";
-import type { AgentToolResult } from "aurotrone/plugin-sdk/tool-results";
+import { cleanSchemaForGemini } from "max/plugin-sdk/provider-tools";
+import type { AgentToolResult } from "max/plugin-sdk/tool-results";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { createFeishuTestConfig } from "./bot.test-support.js";
 import { createToolFactoryHarness } from "./tool-factory-test-harness.js";

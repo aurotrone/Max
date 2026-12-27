@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { runPluginRegisterSyncInRegistry } from "../plugins/loader-module-runtime.js";
 import { createPluginRecord } from "../plugins/loader-records.js";
 import { createTestPluginRegistry } from "../plugins/registry-runtime.test-helpers.js";
@@ -14,7 +14,7 @@ export const unavailable = <Reason extends UnavailableReason>(
 });
 
 export function createDecisionRegistry(
-  config: AurotroneConfig,
+  config: MaxConfig,
   provider: DecisionProviderV1 | DecisionProviderV2,
 ) {
   const builder = createTestPluginRegistry();

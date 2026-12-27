@@ -1,5 +1,5 @@
 import { sql, type Expression, type RawBuilder, type SqlBool } from "kysely";
-import { AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE } from "../../agents/internal-runtime-context.js";
+import { MAX_RUNTIME_CONTEXT_CUSTOM_TYPE } from "../../agents/internal-runtime-context.js";
 import {
   resolveTranscriptStandInThresholdBytes,
   SOURCE_PAGE_MAX_BYTES,
@@ -47,7 +47,7 @@ export function isVisibleHistoryNonMessageEventSql(
   return /* kysely-allow-raw: malformed selected custom messages are returned for the existing read refusal. */ sql<SqlBool>`(${type} IN ('compaction', 'reset', 'custom_message') AND CASE
     WHEN ${type} IN ('compaction', 'reset') THEN TRUE
     WHEN ${type} = 'custom_message' THEN
-      ${valid} = 0 OR (${display} = 1 AND (${customType} IS NULL OR ${customType} != ${AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE}))
+      ${valid} = 0 OR (${display} = 1 AND (${customType} IS NULL OR ${customType} != ${MAX_RUNTIME_CONTEXT_CUSTOM_TYPE}))
     ELSE FALSE END)`;
 }
 

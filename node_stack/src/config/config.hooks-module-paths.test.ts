@@ -3,7 +3,7 @@ import { validateConfigObjectWithPlugins } from "./validation.js";
 
 function validateMapping(mapping: Record<string, unknown>) {
   return validateConfigObjectWithPlugins({
-    agents: { entries: { aurotrone: {} } },
+    agents: { entries: { max: {} } },
     hooks: { mappings: [{ action: "agent", messageTemplate: "card update", ...mapping }] },
   });
 }
@@ -20,7 +20,7 @@ it.each(["/tmp/transform.mjs", "../escape.mjs"])("rejects unsafe transform modul
 it("rejects retired hooks.internal.handlers registrations", () => {
   expect(
     validateConfigObjectWithPlugins({
-      agents: { entries: { aurotrone: {} } },
+      agents: { entries: { max: {} } },
       hooks: {
         internal: {
           enabled: true,

@@ -3,7 +3,7 @@ import {
   ensureControlUiAllowedOriginsForNonLoopbackBind,
   resolveControlUiAllowedOrigins,
 } from "../config/gateway-control-ui-origins.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isContainerEnvironment } from "./net.js";
 
 export type RuntimeControlUiOrigins = {
@@ -12,9 +12,9 @@ export type RuntimeControlUiOrigins = {
 };
 
 export function applyRuntimeControlUiOrigins(
-  config: AurotroneConfig,
+  config: MaxConfig,
   runtime: RuntimeControlUiOrigins,
-): AurotroneConfig {
+): MaxConfig {
   if (config.gateway?.controlUi?.allowedOrigins !== undefined) {
     return config;
   }
@@ -41,13 +41,13 @@ export function applyRuntimeControlUiOrigins(
 }
 
 export function maybeSeedControlUiAllowedOriginsAtStartup(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   log: { info: (msg: string) => void; warn: (msg: string) => void };
   runtimeBind?: unknown;
   runtimePort?: unknown;
   publishedPort?: number;
 }): {
-  config: AurotroneConfig;
+  config: MaxConfig;
   seededAllowedOrigins: boolean;
   runtimeOrigins: RuntimeControlUiOrigins;
 } {

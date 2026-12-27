@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as asRecord } from "@max/normalization-core/record-coerce";
 import { parseCompactionDetails } from "../../../packages/agent-core/src/harness/compaction/compaction-details.js";
 import { readMessageWorkContext } from "../../chat/work-context.js";
 import { assertModelSelectionUnlocked } from "../../sessions/model-overrides.js";
@@ -413,7 +413,7 @@ function readMessageCutEditorFields(message: Record<string, unknown> | undefined
   }
   const editorText = readMessageWorkContext(message)?.text ?? extractEditorText(message.content);
   const { attachments, incomplete } = extractEditorAttachments(message.content);
-  const media = asRecord(message["__aurotrone"])?.media;
+  const media = asRecord(message["__max"])?.media;
   const editorMediaRefs = extractEditorMediaRefs(media);
   return {
     ...(editorText ? { editorText } : {}),

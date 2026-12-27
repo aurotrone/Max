@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { listAgentIds, resolveAgentDir, resolveDefaultAgentDir } from "../agents/agent-scope.js";
 import { parseModelCatalogJson } from "../agents/model-catalog-json.js";
@@ -18,7 +18,7 @@ import {
   type PersistedPluginModelCatalog,
   type PluginModelCatalogMigrationIssue,
 } from "../agents/plugin-model-catalog.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { privateFileStore } from "../infra/private-file-store.js";
@@ -32,12 +32,12 @@ function catalogMigrationFinding(issue: PluginModelCatalogMigrationIssue): Healt
   const historical = issue.kind === "superseded-source" || issue.kind === "cleanup-failed";
   const fixHint =
     issue.kind === "conflicting-sources"
-      ? "Keep every retained source. Compare their accounts and credentials with the current catalog before selecting an authoritative recovery source; do not overwrite either copy. Rerun aurotrone doctor --fix after reconciling the conflict."
+      ? "Keep every retained source. Compare their accounts and credentials with the current catalog before selecting an authoritative recovery source; do not overwrite either copy. Rerun max doctor --fix after reconciling the conflict."
       : issue.kind === "superseded-source"
-        ? "No cleanup is required merely because this older source was retained. Keep it for recovery and verify your expected accounts with aurotrone models status."
+        ? "No cleanup is required merely because this older source was retained. Keep it for recovery and verify your expected accounts with max models status."
         : issue.kind === "cleanup-failed"
-          ? "The catalog was verified in SQLite, but its source could not be removed. Keep the source, correct its directory permissions, and rerun aurotrone doctor --fix to retry cleanup. Verify current accounts with aurotrone models status."
-          : "Keep the retained catalog sources and recovery copy. Correct the reported source access or concurrent-writer problem, then rerun aurotrone doctor --fix to verify the import. Check aurotrone models status for the expected providers.";
+          ? "The catalog was verified in SQLite, but its source could not be removed. Keep the source, correct its directory permissions, and rerun max doctor --fix to retry cleanup. Verify current accounts with max models status."
+          : "Keep the retained catalog sources and recovery copy. Correct the reported source access or concurrent-writer problem, then rerun max doctor --fix to verify the import. Check max models status for the expected providers.";
   return {
     checkId: `core/doctor/plugin-model-catalog/${issue.kind}`,
     target: issue.pathname,
@@ -45,7 +45,7 @@ function catalogMigrationFinding(issue: PluginModelCatalogMigrationIssue): Healt
     category: historical ? "historical" : "fix-now",
     message: shortenHomePath(issue.message),
     fixHint,
-    docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#auth-migration-recovery",
+    docsUrl: "https://docs.max.ai/cli/doctor/running#auth-migration-recovery",
   };
 }
 
@@ -86,7 +86,7 @@ function hasOnlyGeneratedProviderKeys(block: Record<string, unknown>): boolean {
 }
 
 function resolveMigrationAgentDirs(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   agentDirs?: readonly string[];
 }): string[] {
@@ -167,7 +167,7 @@ function describeRootProviderCopies(agentDir: string, review: RootProviderCopyRe
 }
 
 export async function maybeMigrateLegacyPluginModelCatalogs(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   agentDirs?: readonly string[];
   prompter: DoctorPrompter;
@@ -299,7 +299,7 @@ export async function maybeMigrateLegacyPluginModelCatalogs(params: {
         details.push(...describeRootProviderCopies(agent.agentDir, agent.rootCopies));
       }
     }
-    details.push("Run aurotrone doctor --fix to verify and repair these catalogs.");
+    details.push("Run max doctor --fix to verify and repair these catalogs.");
     note(details.join("\n"), "Plugin model catalogs");
   }
   const shouldRepair =
@@ -322,8 +322,8 @@ export async function maybeMigrateLegacyPluginModelCatalogs(params: {
           category: "fix-now",
           message: `${detected} generated provider catalog repair${detected === 1 ? "" : "s"} remain pending.`,
           fixHint:
-            "Run aurotrone doctor --fix to verify legacy catalog imports and repair model transport metadata. Keep the original catalogs and recovery copies until verification completes.",
-          docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#auth-migration-recovery",
+            "Run max doctor --fix to verify legacy catalog imports and repair model transport metadata. Keep the original catalogs and recovery copies until verification completes.",
+          docsUrl: "https://docs.max.ai/cli/doctor/running#auth-migration-recovery",
         },
       ]);
     }
@@ -355,8 +355,8 @@ export async function maybeMigrateLegacyPluginModelCatalogs(params: {
           category: "fix-now",
           message: `Generated provider catalog migration could not complete: ${error instanceof Error ? error.message : String(error)}`,
           fixHint:
-            "Keep the retained catalog sources and recovery copy. Resolve the reported changed source or database error, then rerun aurotrone doctor --fix. Avoid running an older catalog writer during migration.",
-          docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#auth-migration-recovery",
+            "Keep the retained catalog sources and recovery copy. Resolve the reported changed source or database error, then rerun max doctor --fix. Avoid running an older catalog writer during migration.",
+          docsUrl: "https://docs.max.ai/cli/doctor/running#auth-migration-recovery",
         },
       ]);
       throw error;

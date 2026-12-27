@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { upsertAcpSessionMeta } from "../acp/runtime/session-meta-write.js";
 import { testing as cliBackendsTesting } from "../agents/cli-backends.test-support.js";
@@ -19,14 +19,14 @@ import { readSessionStoreSummaryReadOnly } from "../config/sessions/session-acce
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { spyOnSessionStoreSummaries } from "../config/sessions/session-store-summary.test-support.js";
 import { SESSION_TOTAL_TOKENS_VERSION, type SessionAcpMeta } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDefaultProactiveJob } from "../cron/default-proactive-job.js";
 import { saveProactiveJobsForTest } from "../cron/proactive-job.test-support.js";
 import { getActivePluginRegistry, setActivePluginRegistry } from "../plugins/runtime.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db.js";
 import { getStatusSummary } from "../status/summary.js";
 import { statusSummaryRuntime } from "../status/summary.runtime.js";
 import {
@@ -36,14 +36,14 @@ import {
 } from "../test-utils/channel-plugins.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { formatStatusSummary } from "../tui/tui-status-summary.js";
 import { createTestModelDefinition } from "./test-runtime-config-helpers.js";
 
 describe("getStatusSummary read-only session access", () => {
   const previousRegistry = getActivePluginRegistry();
-  const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-status-session-stores-");
+  const tempDirs = useSessionStoreTempDirs(afterAll, "max-status-session-stores-");
 
   function registerTelegramFixture() {
     const telegram = createOutboundTestPlugin({
@@ -71,8 +71,8 @@ describe("getStatusSummary read-only session access", () => {
 
   afterEach(async () => {
     cliBackendsTesting.resetDepsForTest();
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
     await closeStateDatabaseForTest();
   });
 
@@ -83,10 +83,10 @@ describe("getStatusSummary read-only session access", () => {
   });
 
   it("refreshes batched status metadata after ACP updates and removal", async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", label: "status-acp-batch" },
       async (state) => {
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: { ownership: "explicit", entries: { main: {}, research: {} } },
         };
         await state.writeConfig(cfg);
@@ -132,12 +132,12 @@ describe("getStatusSummary read-only session access", () => {
   it.each([false, true])(
     "checks the automation route without writing sessions (owner DM: %s)",
     async (ownerDm) => {
-      await withAurotroneTestState({ label: "status-automation-route" }, async (state) => {
+      await withMaxTestState({ label: "status-automation-route" }, async (state) => {
         if (ownerDm) {
           registerTelegramFixture();
         }
-        const databasePath = state.statePath("route", "aurotrone-agent.sqlite");
-        const config: AurotroneConfig = {
+        const databasePath = state.statePath("route", "max-agent.sqlite");
+        const config: MaxConfig = {
           agents: { entries: { main: {} } },
           ...(ownerDm
             ? {
@@ -179,8 +179,8 @@ describe("getStatusSummary read-only session access", () => {
             { sessionId: `${agentId}-session`, updatedAt: agentId === "main" ? 10 : 20 },
           );
         }
-        await closeAurotroneAgentDatabasesAsync(tempDir);
-        closeAurotroneAgentDatabasesForTest(tempDir);
+        await closeMaxAgentDatabasesAsync(tempDir);
+        closeMaxAgentDatabasesForTest(tempDir);
 
         const expectedPaths = ["main", "ops"].map(
           (agentId) => resolveSqliteTargetFromSessionStorePath(storePath, { agentId }).path,
@@ -227,16 +227,16 @@ describe("getStatusSummary read-only session access", () => {
           now.mockRestore();
         }
       } finally {
-        await closeAurotroneAgentDatabasesAsync(tempDir);
-        closeAurotroneAgentDatabasesForTest(tempDir);
+        await closeMaxAgentDatabasesAsync(tempDir);
+        closeMaxAgentDatabasesForTest(tempDir);
         await closeStateDatabaseForTest();
       }
     },
   );
 
   it("does not reread ambient config while projecting prepared session runtime state", async () => {
-    await withAurotroneTestState(
-      { prefix: "aurotrone-status-prepared-config-", layout: "split" },
+    await withMaxTestState(
+      { prefix: "max-status-prepared-config-", layout: "split" },
       async (state) => {
         const storePath = state.path("sessions.json");
         const config = { session: { store: storePath } };
@@ -245,8 +245,8 @@ describe("getStatusSummary read-only session access", () => {
           { agentId: "main", sessionKey: "agent:main:main", storePath },
           { sessionId: "prepared-config", updatedAt: 10 },
         );
-        await closeAurotroneAgentDatabasesAsync(state.root);
-        closeAurotroneAgentDatabasesForTest(state.root);
+        await closeMaxAgentDatabasesAsync(state.root);
+        closeMaxAgentDatabasesForTest(state.root);
         clearRuntimeConfigSnapshot();
         const readFileSync = vi.spyOn(fs, "readFileSync");
         try {
@@ -262,7 +262,7 @@ describe("getStatusSummary read-only session access", () => {
   });
 
   it("shares one local session snapshot across the complete status scan", async () => {
-    await withAurotroneTestState({ prefix: "aurotrone-status-scan-snapshot-" }, async (state) => {
+    await withMaxTestState({ prefix: "max-status-scan-snapshot-" }, async (state) => {
       const config = {
         agents: { entries: { main: {} } },
         gateway: { mode: "remote" as const, remote: { url: "ws://127.0.0.1:1", token: "fixture" } },
@@ -285,7 +285,7 @@ describe("getStatusSummary read-only session access", () => {
         const { scanStatus } = await import("../commands/status.scan.js");
         const timeline = state.path("status-timeline.jsonl");
         const scan = await withEnvAsync(
-          { AUROTRONE_DIAGNOSTICS: "timeline", AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: timeline },
+          { MAX_DIAGNOSTICS: "timeline", MAX_DIAGNOSTICS_TIMELINE_PATH: timeline },
           () => scanStatus({ timeoutMs: 100, gatewayProbeDeadlineMs: performance.now() + 100 }),
         );
         expect(scan.agentStatus.totalSessions).toBe(12);
@@ -332,7 +332,7 @@ describe("getStatusSummary read-only session access", () => {
       },
       resolveRuntimeCliBackends: () => [],
     });
-    await withAurotroneTestState({ prefix: "aurotrone-status-runtime-alias-cap-" }, async (state) => {
+    await withMaxTestState({ prefix: "max-status-runtime-alias-cap-" }, async (state) => {
       const storePath = resolveSessionStorePathCore(undefined, {
         agentId: "main",
         env: state.env,
@@ -372,8 +372,8 @@ describe("getStatusSummary read-only session access", () => {
           totalTokensVersion: SESSION_TOTAL_TOKENS_VERSION,
         },
       );
-      await closeAurotroneAgentDatabasesAsync(state.root);
-      closeAurotroneAgentDatabasesForTest(state.root);
+      await closeMaxAgentDatabasesAsync(state.root);
+      closeMaxAgentDatabasesForTest(state.root);
 
       const summary = await getStatusSummary({ includeChannelSummary: false, config });
       const session = summary.sessions.recent[0];
@@ -386,7 +386,7 @@ describe("getStatusSummary read-only session access", () => {
   it.each([false, true])(
     "labels archived and retired shared-store rows as stored (all archived: %s)",
     async (allArchived) => {
-      await withAurotroneTestState({ prefix: "aurotrone-status-stored-count-" }, async (state) => {
+      await withMaxTestState({ prefix: "max-status-stored-count-" }, async (state) => {
         const storePath = state.path("shared.sqlite");
         const config = {
           agents: {
@@ -409,8 +409,8 @@ describe("getStatusSummary read-only session access", () => {
             },
           );
         }
-        await closeAurotroneAgentDatabasesAsync(state.root);
-        closeAurotroneAgentDatabasesForTest(state.root);
+        await closeMaxAgentDatabasesAsync(state.root);
+        closeMaxAgentDatabasesForTest(state.root);
 
         const stored = readSessionStoreSummaryReadOnly(
           { agentId: "main", storePath },
@@ -439,10 +439,10 @@ describe("getStatusSummary read-only session access", () => {
   );
 
   it("surfaces warn-mode store overages in status and Doctor without enforcing", async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", label: "session-limit-diagnostics" },
       async (state) => {
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           agents: { entries: { main: {}, ops: {} } },
           session: {
             maintenance: {
@@ -476,7 +476,7 @@ describe("getStatusSummary read-only session access", () => {
           },
           { sessionId: "ops-one", updatedAt: 1 },
         );
-        await closeAurotroneAgentDatabasesAsync(state.root);
+        await closeMaxAgentDatabasesAsync(state.root);
         const archive = path.join(
           path.dirname(storePath),
           "fixture.jsonl.deleted.2026-12-01T00-00-00.000Z",
@@ -495,7 +495,7 @@ describe("getStatusSummary read-only session access", () => {
         expect.soft(rows.filter(({ Item }) => Item === "Session maintenance")).toEqual([
           expect.objectContaining({
             Value: expect.stringMatching(
-              /main:.*2 unarchived.*1 over.*on disk \/ budget 8\.00 MiB.*over.*reclaim space toward 4\.00 MiB.*aurotrone sessions cleanup --dry-run --enforce --agent main/i,
+              /main:.*2 unarchived.*1 over.*on disk \/ budget 8\.00 MiB.*over.*reclaim space toward 4\.00 MiB.*max sessions cleanup --dry-run --enforce --agent main/i,
             ),
           }),
         ]);
@@ -534,7 +534,7 @@ describe("getStatusSummary read-only session access", () => {
   });
 
   it("keeps session payload hydration off the status caller", async () => {
-    await withAurotroneTestState({ prefix: "aurotrone-status-recent-window-" }, async (state) => {
+    await withMaxTestState({ prefix: "max-status-recent-window-" }, async (state) => {
       const config = {
         agents: { entries: { main: {} } },
       };

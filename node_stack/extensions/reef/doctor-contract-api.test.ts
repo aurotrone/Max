@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createPluginStateKeyedStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginDoctorStateMigrationContext,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { normalizeCompatibilityConfig, stateMigrations } from "./doctor-contract-api.js";
 import { base64url, generateIdentity, type ReviewRequest } from "./protocol/index.js";
@@ -78,7 +78,7 @@ const review: ReviewRequest = {
 const jsonLines = (entries: readonly unknown[]) =>
   `${entries.map((entry) => JSON.stringify(entry)).join("\n")}\n`;
 const incompleteMigration =
-  "Reef durable state migration is incomplete; repair the legacy state files and rerun aurotrone doctor --fix";
+  "Reef durable state migration is incomplete; repair the legacy state files and rerun max doctor --fix";
 const identityBinding = { handle: "auro", relayUrl: "https://reefwire.ai" };
 const pendingIdentity = {
   pending: true,
@@ -114,7 +114,7 @@ const storeSpecs = {
   trust: [REEF_TRUST_STORE_NAMESPACE, REEF_TRUST_STORE_MAX_ENTRIES],
 } satisfies Record<string, [string, number, number?]>;
 
-function legacyConfig(extraFriends: Record<string, unknown> = {}): AurotroneConfig {
+function legacyConfig(extraFriends: Record<string, unknown> = {}): MaxConfig {
   const identity = generateIdentity();
   const peer = {
     autonomy: "extended",
@@ -129,7 +129,7 @@ function legacyConfig(extraFriends: Record<string, unknown> = {}): AurotroneConf
     allowFrom: ["peer"],
     friends: { peer, ...extraFriends },
   };
-  return { channels: { reef } } as AurotroneConfig;
+  return { channels: { reef } } as MaxConfig;
 }
 
 let stateDir = "";
@@ -139,13 +139,13 @@ let context: PluginDoctorStateMigrationContext;
 beforeEach(() => {
   stateDir = createStateTestDirectory();
   vi.spyOn(os, "homedir").mockReturnValue(stateDir);
-  env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  env = { ...process.env, MAX_STATE_DIR: stateDir };
   context = createDoctorContext(env);
 });
 
 afterEach(() => cleanupStateTestDirectory(stateDir));
 
-function migrationParams(config: AurotroneConfig = {}, migrationContext = context, dir = stateDir) {
+function migrationParams(config: MaxConfig = {}, migrationContext = context, dir = stateDir) {
   return {
     config,
     env,
@@ -246,7 +246,7 @@ it.each([
 });
 
 function createLegacyDir() {
-  const dir = path.join(stateDir, ".aurotrone", "data", "reef");
+  const dir = path.join(stateDir, ".max", "data", "reef");
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
@@ -270,7 +270,7 @@ it.each([false, true])(
     const homeKeysPath = writeLegacy("keys.json", keys);
     const legacyDir = path.dirname(homeKeysPath);
     const isolatedStateDir = path.join(stateDir, "isolated");
-    env = { ...env, AUROTRONE_STATE_DIR: isolatedStateDir };
+    env = { ...env, MAX_STATE_DIR: isolatedStateDir };
     context = createDoctorContext(env);
     const config = configured ? { channels: { reef: { stateDir: legacyDir } } } : {};
     const params = migrationParams(config, context, isolatedStateDir);

@@ -1,4 +1,4 @@
-import { isHttpsUrl, isHttpUrl } from "@aurotrone/net-policy/url-protocol";
+import { isHttpsUrl, isHttpUrl } from "@max/net-policy/url-protocol";
 import { z } from "zod";
 import { sensitive } from "./zod-schema.sensitive.js";
 
@@ -97,7 +97,7 @@ export const McpServerSchema = z
       const disabled = Reflect.get(data, "disabled") as unknown;
       const replacement =
         typeof disabled === "boolean"
-          ? `"enabled: ${!disabled}" instead, then run "aurotrone doctor --fix" to migrate existing config`
+          ? `"enabled: ${!disabled}" instead, then run "max doctor --fix" to migrate existing config`
           : 'the "enabled" boolean instead';
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

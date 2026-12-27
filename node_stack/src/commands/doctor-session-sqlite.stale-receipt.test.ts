@@ -22,8 +22,8 @@ import * as migrationReaders from "../infra/session-sqlite-migration-readers.js"
 import { readOnlySqliteValidationSnapshot } from "../infra/session-sqlite-migration-readers.js";
 import { migrateLegacyAcpSessionMetadata } from "../infra/state-migrations.acp-session-metadata.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import {
   seedDeferredPluginSessionSource,
   seedStaleDeferredPluginSessionImport,
@@ -34,7 +34,7 @@ import { runDoctorSessionSqlite as doctor } from "./doctor-session-sqlite.js";
 import { expectFiles } from "./doctor-session-sqlite.publication-spies.test-support.js";
 import { expectNoIssue, stateRows, writeState } from "./doctor-session-sqlite.test-support.js";
 
-async function staleFixture(state: AurotroneTestState) {
+async function staleFixture(state: MaxTestState) {
   const source = await seedStaleDeferredPluginSessionImport(state);
   const { cfg, scope, storePath } = source;
   return {
@@ -59,7 +59,7 @@ async function staleFixture(state: AurotroneTestState) {
 function withStaleReceipt(
   run: (fixture: Awaited<ReturnType<typeof staleFixture>>) => Promise<void>,
 ) {
-  return withAurotroneTestState({ label: "stale-receipt" }, async (state) =>
+  return withMaxTestState({ label: "stale-receipt" }, async (state) =>
     run(await staleFixture(state)),
   );
 }
@@ -67,7 +67,7 @@ function withStaleReceipt(
 it.each([2, 32].flatMap((count) => ["stale", "rebuild"].map((phase) => ({ count, phase }))))(
   "bounds manifest parses for $phase with $count archived transcripts",
   ({ count, phase }) =>
-    withAurotroneTestState({ label: "receipt-manifest-parses" }, async (state) => {
+    withMaxTestState({ label: "receipt-manifest-parses" }, async (state) => {
       const { cfg, storePath } = await seedDeferredPluginSessionSource(state);
       addDeferredPluginSessions(storePath, count);
       const options = { cfg, env: state.env, allAgents: true, integrityCheck: "quick" as const };
@@ -270,7 +270,7 @@ it("keeps canonical ACP metadata authoritative on the next Doctor pass", async (
 it.each(["receipt", "physical", "foreign"] as const)(
   "only supersedes a foreign binding before verification (%s receipt)",
   async (binding) => {
-    await withAurotroneTestState({ label: "receipt-verification-io" }, async (state) => {
+    await withMaxTestState({ label: "receipt-verification-io" }, async (state) => {
       const { cfg, storePath, scope } = await seedDeferredPluginSessionSource(state, "default");
       await doctor({
         cfg,

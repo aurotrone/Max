@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from "node:http";
 import { Writable, type Duplex } from "node:stream";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { rejectWebSocketUpgrade } from "aurotrone/plugin-sdk/websocket-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { rejectWebSocketUpgrade } from "max/plugin-sdk/websocket-runtime";
 import { transportFailureReason } from "./inference-transport.js";
 
 export const REQUEST_TIMEOUT_MS = 30_000;

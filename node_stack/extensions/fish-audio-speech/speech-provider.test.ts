@@ -1,5 +1,5 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import { afterAll, afterEach, assert, expect, it, vi } from "vitest";
 import { createSpeechDirectivePolicy } from "../test-support/speech-directive-policy.test-support.js";
 import { buildFishAudioSpeechProvider } from "./speech-provider.js";
@@ -17,8 +17,8 @@ vi.mock("./model-profiles/speech.generated.js", async (importOriginal) => {
 });
 
 const fetchMock = vi.hoisted(() => vi.fn());
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchMock,
 }));
 
@@ -32,7 +32,7 @@ function respond(handler: (url: string, init?: RequestInit) => Response) {
 const provider = buildFishAudioSpeechProvider();
 const request = { text: "hi", cfg: {}, providerConfig: { apiKey: "key" }, timeoutMs: 1_000 };
 afterAll(() => {
-  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("max/plugin-sdk/ssrf-runtime");
   vi.resetModules();
 });
 afterEach(() => {

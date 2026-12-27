@@ -1,4 +1,4 @@
-import { sha256Hex as digestText } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { sha256Hex as digestText } from "max/plugin-sdk/node-crypto-runtime";
 import { formatIMessageChatTarget } from "../targets.js";
 
 type SelfChatCacheKeyParts = {

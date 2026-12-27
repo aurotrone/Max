@@ -233,7 +233,7 @@ describe("ordinary session event execution", () => {
       expect(observed).toHaveLength(2);
       const prompt = observed[0]!.prompt;
       expect(prompt).toContain(completion.prompt);
-      expect(prompt).toContain("[Aurotrone exec completion]");
+      expect(prompt).toContain("[Max exec completion]");
       expect(prompt).toContain("internal continuation, not a new user request");
       expect(prompt).toContain("requested results not yet delivered");
       expect(prompt).toContain("duplicate or superseded results");
@@ -274,7 +274,7 @@ describe("ordinary session event execution", () => {
 
       expect(result.outcome).toMatchObject({ kind: "settled", status: "ok" });
       expect(prompts).toHaveLength(1);
-      expect(prompts[0]).toContain("[Aurotrone exec completion]");
+      expect(prompts[0]).toContain("[Max exec completion]");
       expect(prompts[0]).toContain("requested results not yet delivered");
       expect(prompts[0]).toContain("must end with a visible result");
       expect(prompts[0]).not.toContain("NO_REPLY");
@@ -310,7 +310,7 @@ describe("ordinary session event execution", () => {
       });
 
       expect(prompts).toHaveLength(1);
-      expect(prompts[0]).toContain("[Aurotrone exec completion]");
+      expect(prompts[0]).toContain("[Max exec completion]");
       if (offersSilence) {
         expect(prompts[0]).toContain("reply NO_REPLY only");
       } else {

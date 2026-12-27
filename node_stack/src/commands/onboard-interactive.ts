@@ -26,7 +26,7 @@ export async function runConversationalOnboarding(
 ) {
   if (!hasInteractiveOnboardingTty()) {
     runtime.error(
-      "Onboarding needs an interactive TTY. Use `aurotrone onboard --non-interactive --accept-risk ...` for automation.",
+      "Onboarding needs an interactive TTY. Use `max onboard --non-interactive --accept-risk ...` for automation.",
     );
     runtime.exit(1);
     return;
@@ -39,7 +39,7 @@ export async function runConversationalOnboarding(
   const { verifySetupInference } = await import("../system-agent/setup-inference.js");
   const inference = await verifySetupInference({ runtime, bindSession: true });
   if (!inference.ok) {
-    runtime.error(`Aurotrone requires working inference: ${inference.error}`);
+    runtime.error(`Max requires working inference: ${inference.error}`);
     runtime.exit(1);
     return;
   }

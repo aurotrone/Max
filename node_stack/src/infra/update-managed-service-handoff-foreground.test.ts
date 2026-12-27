@@ -71,23 +71,23 @@ it.runIf(process.platform !== "win32").each([
   const root = await fs.realpath(tempDirs.make("foreground-handoff-"));
   const coordinator = path.join(root, "coordinator");
   await fs.mkdir(coordinator);
-  vi.spyOn(await import("./tmp-aurotrone-dir.js"), "resolvePreferredAurotroneTmpDir").mockReturnValue(
+  vi.spyOn(await import("./tmp-max-dir.js"), "resolvePreferredMaxTmpDir").mockReturnValue(
     coordinator,
   );
-  const fixturePath = path.join(root, "aurotrone.mjs");
-  const configPath = path.join(root, "aurotrone.json");
+  const fixturePath = path.join(root, "max.mjs");
+  const configPath = path.join(root, "max.json");
   const nativeProbePath = path.join(root, "native-recovery-probe");
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "aurotrone", type: "module", version: "1.0.0" }),
+    JSON.stringify({ name: "max", type: "module", version: "1.0.0" }),
   );
   await fs.writeFile(path.join(root, "config-first.json"), "{}");
   await fs.writeFile(path.join(root, "config-second.json"), "{}");
   await fs.symlink(path.join(root, "config-first.json"), configPath);
   const env = {
     HOME: root,
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: root,
+    MAX_CONFIG_PATH: configPath,
     PATH: process.env.PATH,
   };
   const { startManagedServiceUpdateHandoff } = await import("./update-managed-service-handoff.js");
@@ -158,7 +158,7 @@ it.runIf(process.platform !== "win32").each([
       const handoff = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorEntrypoints.handoff).href)});
       const { readGatewayOwnerLease } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorEntrypoints.gatewayOwnerLease).href)});
       const { resolvePathViaExistingAncestorSync } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorEntrypoints.boundaryPath).href)});
-      const { resolveAurotroneStateSqlitePath } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorEntrypoints.statePaths).href)});
+      const { resolveMaxStateSqlitePath } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorEntrypoints.statePaths).href)});
       const { readControlPlaneUpdateSentinelMeta } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorEntrypoints.sentinel).href)});
       const { createUpdateRun, getUpdateRun } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorEntrypoints.ledger).href)});
       const stagePath = path.join(root, "staging"), activationPath = path.join(root, "activated");
@@ -176,9 +176,9 @@ it.runIf(process.platform !== "win32").each([
         const run = { runId: meta.runId, env: process.env };
         assert(await handoff.isCurrentForegroundUpdateHandoffProcess({ root, ...run }));
         for (const changed of [
-          { AUROTRONE_STATE_DIR: path.join(root, "another-state") },
-          { AUROTRONE_CONFIG_PATH: path.join(root, "config-second.json") },
-          { AUROTRONE_UPDATE_RUN_HANDOFF: undefined },
+          { MAX_STATE_DIR: path.join(root, "another-state") },
+          { MAX_CONFIG_PATH: path.join(root, "config-second.json") },
+          { MAX_UPDATE_RUN_HANDOFF: undefined },
         ]) assert.equal(await handoff.isCurrentForegroundUpdateHandoffProcess({ root, runId: run.runId, env: { ...process.env, ...changed } }), false);
         const socket = net.createConnection({ host: "127.0.0.1", port: meta.foregroundOrigin.port });
         let reply = ""; socket.on("data", bytes => reply += bytes);
@@ -229,8 +229,8 @@ it.runIf(process.platform !== "win32").each([
         const owner = readGatewayOwnerLease({ current: true });
         assert(owner && owner.state === "live" && owner.startedAt !== null);
         const origin = { owner: owner.owner, pid: owner.pid, host: owner.host, startedAt: owner.startedAt, port,
-          stateDatabasePath: resolvePathViaExistingAncestorSync(resolveAurotroneStateSqlitePath(process.env)),
-          configPath: resolvePathViaExistingAncestorSync(process.env.AUROTRONE_CONFIG_PATH) };
+          stateDatabasePath: resolvePathViaExistingAncestorSync(resolveMaxStateSqlitePath(process.env)),
+          configPath: resolvePathViaExistingAncestorSync(process.env.MAX_CONFIG_PATH) };
         if (mode === "stale-owner") origin.owner += "-stale";
         const paramsPath = ${JSON.stringify(paramsPath)}, scriptPath = ${JSON.stringify(scriptPath)};
         const params = JSON.parse(fs.readFileSync(paramsPath, "utf8"));
@@ -253,13 +253,13 @@ it.runIf(process.platform !== "win32").each([
         fs.writeFileSync(paramsPath, JSON.stringify(params));
         let notices = 0, output = "", blocker;
         const helper = spawn(process.execPath, [scriptPath, paramsPath], { env: { ...process.env,
-          AUROTRONE_CONTROL_PLANE_UPDATE_SENTINEL_META: params.metaPath, AUROTRONE_UPDATE_RUN_ID: run.runId,
-          AUROTRONE_UPDATE_RUN_HANDOFF: "1" }, stdio: ["pipe", "pipe", "pipe"] });
+          MAX_CONTROL_PLANE_UPDATE_SENTINEL_META: params.metaPath, MAX_UPDATE_RUN_ID: run.runId,
+          MAX_UPDATE_RUN_HANDOFF: "1" }, stdio: ["pipe", "pipe", "pipe"] });
         helper.stderr.pipe(process.stderr, { end: false });
         const joined = once(helper, "close");
         helper.stdout.on("data", bytes => output += bytes);
         createInterface({ input: helper.stdout }).on("line", line => {
-          if (line === "AUROTRONE_UPDATE_HANDOFF_READY") helper.stdin.write("transfer\\n");
+          if (line === "MAX_UPDATE_HANDOFF_READY") helper.stdin.write("transfer\\n");
           if (line === "before-park") {
             notices++;
             void (async () => {
@@ -270,8 +270,8 @@ it.runIf(process.platform !== "win32").each([
               await new Promise(resolve => server.close(resolve));
               if (mode !== "retained-lock") await lock.release();
               if (mode === "retargeted-config") {
-                fs.unlinkSync(process.env.AUROTRONE_CONFIG_PATH);
-                fs.symlinkSync(path.join(root, "config-second.json"), process.env.AUROTRONE_CONFIG_PATH);
+                fs.unlinkSync(process.env.MAX_CONFIG_PATH);
+                fs.symlinkSync(path.join(root, "config-second.json"), process.env.MAX_CONFIG_PATH);
               }
               if (mode === "busy-port") {
                 blocker = net.createServer(); blocker.listen(port, "127.0.0.1"); await once(blocker, "listening");
@@ -338,8 +338,8 @@ it.runIf(process.platform !== "win32").each([
     env: {
       ...spawnOptions.env,
       ...env,
-      AUROTRONE_CONTROL_PLANE_UPDATE_SENTINEL_META: undefined,
-      AUROTRONE_UPDATE_RUN_HANDOFF: undefined,
+      MAX_CONTROL_PLANE_UPDATE_SENTINEL_META: undefined,
+      MAX_UPDATE_RUN_HANDOFF: undefined,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

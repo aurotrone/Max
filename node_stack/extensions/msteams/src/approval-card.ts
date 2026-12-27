@@ -1,17 +1,17 @@
-import type { ApprovalResolveResult } from "aurotrone/plugin-sdk/approval-gateway-runtime";
+import type { ApprovalResolveResult } from "max/plugin-sdk/approval-gateway-runtime";
 import type {
   ApprovalMetadataView,
   ChannelApprovalKind,
   ExpiredApprovalView,
   PendingApprovalView,
   ResolvedApprovalView,
-} from "aurotrone/plugin-sdk/approval-handler-runtime";
+} from "max/plugin-sdk/approval-handler-runtime";
 import {
   formatApprovalDecisionLabel,
   formatChannelApprovalResolvedLabel,
   type ExecApprovalDecision,
-} from "aurotrone/plugin-sdk/approval-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/approval-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { msTeamsApprovalControls } from "./approval-card-actions.js";
 
 export type MSTeamsApprovalActionToken = {
@@ -28,7 +28,7 @@ export type MSTeamsPendingApprovalCard = {
 type MSTeamsApprovalBodyItem = Record<string, unknown>;
 
 function formatMSTeamsApprovalKind(kind: ChannelApprovalKind): string {
-  return kind === "plugin" ? "Plugin" : kind === "system-agent" ? "Aurotrone Change" : "Exec";
+  return kind === "plugin" ? "Plugin" : kind === "system-agent" ? "Max Change" : "Exec";
 }
 
 function buildCardHeading(title: string, subtitle: string): MSTeamsApprovalBodyItem[] {
@@ -103,7 +103,7 @@ export function buildMSTeamsPendingApprovalCard(params: {
     return {
       type: "Action.Submit",
       title: label,
-      data: { aurotroneAction: "approval", token },
+      data: { maxAction: "approval", token },
     };
   });
   const remainingSeconds = Math.max(0, Math.ceil((view.expiresAtMs - nowMs) / 1000));

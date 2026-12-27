@@ -1,4 +1,4 @@
-import { createAccountListHelpers } from "aurotrone/plugin-sdk/account-core";
+import { createAccountListHelpers } from "max/plugin-sdk/account-core";
 
 const {
   listConfiguredAccountIds,

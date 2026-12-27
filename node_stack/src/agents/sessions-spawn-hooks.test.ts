@@ -1,4 +1,4 @@
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
   createSubagentSpawnTestConfig,

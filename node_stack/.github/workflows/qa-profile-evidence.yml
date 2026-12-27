@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Aurotrone branch, tag, or SHA to run
+        description: Max branch, tag, or SHA to run
         required: true
         default: main
         type: string
@@ -38,7 +38,7 @@ on:
         default: ""
         type: string
       ref:
-        description: Aurotrone branch, tag, or SHA to run
+        description: Max branch, tag, or SHA to run
         required: true
         type: string
       trusted_ref:
@@ -64,10 +64,10 @@ on:
       OPENAI_API_KEY:
         description: OpenAI API key used by live QA profile scenarios
         required: true
-      AUROTRONE_QA_CONVEX_SITE_URL:
+      MAX_QA_CONVEX_SITE_URL:
         description: Optional Convex credential broker URL supplied by qa-live-shared
         required: false
-      AUROTRONE_QA_CONVEX_SECRET_CI:
+      MAX_QA_CONVEX_SECRET_CI:
         description: Optional Convex CI credential supplied by qa-live-shared
         required: false
     outputs:
@@ -84,7 +84,7 @@ on:
         description: Whether the QA profile command exited successfully
         value: ${{ jobs.aggregate_qa_profile.outputs.qa_passed }}
       target_sha:
-        description: Resolved Aurotrone SHA that produced the evidence
+        description: Resolved Max SHA that produced the evidence
         value: ${{ jobs.aggregate_qa_profile.outputs.target_sha }}
       trusted_reason:
         description: Trust reason accepted before the secret-bearing QA job
@@ -103,13 +103,13 @@ concurrency:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   NODE_VERSION: "24.24.0"
-  AUROTRONE_BUILD_PRIVATE_QA: "1"
+  MAX_BUILD_PRIVATE_QA: "1"
   # Package-candidate builds run after shard concurrency starts and need the same explicit
   # heap authority as the initial private-QA build on Blacksmith runners.
-  AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: "8192"
-  AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1"
-  AUROTRONE_QA_REDACT_PUBLIC_METADATA: "1"
-  AUROTRONE_QA_TRANSPORT_READY_TIMEOUT_MS: "180000"
+  MAX_TSDOWN_MAX_OLD_SPACE_MB: "8192"
+  MAX_ENABLE_PRIVATE_QA_CLI: "1"
+  MAX_QA_REDACT_PUBLIC_METADATA: "1"
+  MAX_QA_TRANSPORT_READY_TIMEOUT_MS: "180000"
 
 jobs:
   authorize_actor:
@@ -131,13 +131,13 @@ jobs:
             const job = JSON.parse(process.env.JOB_CONTEXT ?? "{}");
             const callerWorkflowRef = process.env.CALLER_WORKFLOW_REF ?? "";
             const calledWorkflowRef =
-              "aurotrone/aurotrone/.github/workflows/qa-profile-evidence.yml@refs/heads/main";
+              "max/Max/.github/workflows/qa-profile-evidence.yml@refs/heads/main";
             const trustedMainCaller =
               callerWorkflowRef !== calledWorkflowRef &&
-              /^aurotrone\/aurotrone\/.github\/workflows\/[A-Za-z0-9_.-]+\.yml@refs\/heads\/main$/u.test(
+              /^max\/max\/.github\/workflows\/[A-Za-z0-9_.-]+\.yml@refs\/heads\/main$/u.test(
                 callerWorkflowRef,
               ) &&
-              job.workflow_repository === "aurotrone/aurotrone" &&
+              job.workflow_repository === "max/Max" &&
               job.workflow_ref === calledWorkflowRef;
             if (context.actor === "github-actions[bot]") {
               core.setOutput("authorized", trustedMainCaller ? "true" : "false");
@@ -213,7 +213,7 @@ jobs:
 
       - &prepare_qa_git_owner
         name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout selected ref
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -310,8 +310,8 @@ jobs:
     needs: validate_selected_ref
     runs-on: &linux_runner_medium >-
       ${{ inputs.runner_group != '' && fromJSON(format('{{"group":{0},"labels":{1}}}',
-      toJSON(inputs.runner_group), toJSON(vars.AUROTRONE_CI_RUNNER_BACKEND == 'boat' && 'boat' || 'blacksmith-2vcpu-ubuntu-2404'))) ||
-      (vars.AUROTRONE_CI_RUNNER_BACKEND == 'boat' && 'boat' || 'blacksmith-2vcpu-ubuntu-2404') }}
+      toJSON(inputs.runner_group), toJSON(vars.MAX_CI_RUNNER_BACKEND == 'boat' && 'boat' || 'blacksmith-2vcpu-ubuntu-2404'))) ||
+      (vars.MAX_CI_RUNNER_BACKEND == 'boat' && 'boat' || 'blacksmith-2vcpu-ubuntu-2404') }}
     # Selected-revision code requires the protected QA environment before runner allocation.
     environment: qa-live-shared
     outputs:
@@ -333,13 +333,13 @@ jobs:
             const job = JSON.parse(process.env.JOB_CONTEXT ?? "{}");
             const callerWorkflowRef = process.env.CALLER_WORKFLOW_REF ?? "";
             const calledWorkflowRef =
-              "aurotrone/aurotrone/.github/workflows/qa-profile-evidence.yml@refs/heads/main";
+              "max/Max/.github/workflows/qa-profile-evidence.yml@refs/heads/main";
             const trustedMainCaller =
               callerWorkflowRef !== calledWorkflowRef &&
-              /^aurotrone\/aurotrone\/.github\/workflows\/[A-Za-z0-9_.-]+\.yml@refs\/heads\/main$/u.test(
+              /^max\/max\/.github\/workflows\/[A-Za-z0-9_.-]+\.yml@refs\/heads\/main$/u.test(
                 callerWorkflowRef,
               ) &&
-              job.workflow_repository === "aurotrone/aurotrone" &&
+              job.workflow_repository === "max/Max" &&
               job.workflow_ref === calledWorkflowRef;
             if (context.actor === "github-actions[bot]") {
               if (!trustedMainCaller) {
@@ -366,7 +366,7 @@ jobs:
         name: Checkout trusted QA harness
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: aurotrone/aurotrone
+          repository: max/Max
           ref: main
           fetch-depth: 1
           persist-credentials: false
@@ -418,7 +418,7 @@ jobs:
         working-directory: selected
         run: |
           set -euo pipefail
-          selected_home="${RUNNER_TEMP}/aurotrone-qa-selected-home"
+          selected_home="${RUNNER_TEMP}/max-qa-selected-home"
           mkdir -p "$selected_home"
           # Native pnpm reads this policy from env; the config flag also covers older targets.
           env -i \
@@ -431,7 +431,7 @@ jobs:
             PNPM_CONFIG_PACKAGE_IMPORT_METHOD=copy \
             RUNNER_TEMP="$RUNNER_TEMP" \
             pnpm install \
-              --store-dir "$RUNNER_TEMP/aurotrone-qa-selected-pnpm-store" \
+              --store-dir "$RUNNER_TEMP/max-qa-selected-pnpm-store" \
               --prefer-offline \
               --frozen-lockfile \
               --config.ignore-scripts=false \
@@ -516,7 +516,7 @@ jobs:
         working-directory: selected
         run: |
           set -euo pipefail
-          selected_home="${RUNNER_TEMP}/aurotrone-qa-selected-home"
+          selected_home="${RUNNER_TEMP}/max-qa-selected-home"
           mkdir -p "$selected_home"
           env -i \
             CI=true \
@@ -528,7 +528,7 @@ jobs:
             PNPM_CONFIG_PACKAGE_IMPORT_METHOD=copy \
             RUNNER_TEMP="$RUNNER_TEMP" \
             pnpm install \
-              --store-dir "$RUNNER_TEMP/aurotrone-qa-selected-pnpm-store" \
+              --store-dir "$RUNNER_TEMP/max-qa-selected-pnpm-store" \
               --prefer-offline \
               --frozen-lockfile \
               --config.ignore-scripts=false \
@@ -554,12 +554,12 @@ jobs:
       - name: Require live profile credentials
         if: needs.plan_qa_profile.outputs.channel_driver == 'live'
         env:
-          AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}
-          AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}
+          MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}
+          MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}
         run: |
           set -euo pipefail
-          [[ -n "${AUROTRONE_QA_CONVEX_SITE_URL:-}" ]] || { echo "Missing required qa-live-shared secret: AUROTRONE_QA_CONVEX_SITE_URL" >&2; exit 1; }
-          [[ -n "${AUROTRONE_QA_CONVEX_SECRET_CI:-}" ]] || { echo "Missing required qa-live-shared secret: AUROTRONE_QA_CONVEX_SECRET_CI" >&2; exit 1; }
+          [[ -n "${MAX_QA_CONVEX_SITE_URL:-}" ]] || { echo "Missing required qa-live-shared secret: MAX_QA_CONVEX_SITE_URL" >&2; exit 1; }
+          [[ -n "${MAX_QA_CONVEX_SECRET_CI:-}" ]] || { echo "Missing required qa-live-shared secret: MAX_QA_CONVEX_SECRET_CI" >&2; exit 1; }
 
       - name: Build private QA runtime
         env:
@@ -581,7 +581,7 @@ jobs:
         run: |
           set -euo pipefail
           if jq -e '
-            index("aurotrone-sandbox-workspace-isolation") != null or
+            index("max-sandbox-workspace-isolation") != null or
             index("agent-sandboxed-exec-behavior") != null
           ' <<<"$SCENARIO_IDS_JSON" >/dev/null; then
             scripts/sandbox-setup.sh
@@ -598,11 +598,11 @@ jobs:
           TARGET_SHA: ${{ needs.validate_selected_ref.outputs.selected_revision }}
           PROTOCOL_SINCE_BASE_SHA: ${{ needs.validate_selected_ref.outputs.protocol_base_revision }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}
-          AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}
-          AUROTRONE_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS: "120000"
-          AUROTRONE_QA_CREDENTIAL_ROLE: ci
-          AUROTRONE_QA_CREDENTIAL_SOURCE: convex
+          MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}
+          MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}
+          MAX_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS: "120000"
+          MAX_QA_CREDENTIAL_ROLE: ci
+          MAX_QA_CREDENTIAL_SOURCE: convex
         working-directory: selected
         run: |
           set -euo pipefail
@@ -642,7 +642,7 @@ jobs:
           qa_exit_code=0
           LC_ALL=C timeout --verbose --signal=TERM --kill-after=30s 110m \
             "${timeout_child_env[@]}" bash -c 'exec "$@" 2>&3' bash \
-            pnpm aurotrone qa run \
+            pnpm max qa run \
               --repo-root . \
               --qa-profile "$QA_PROFILE" \
               --concurrency 3 \
@@ -768,7 +768,7 @@ jobs:
         working-directory: selected
         run: |
           set -euo pipefail
-          selected_home="${RUNNER_TEMP}/aurotrone-qa-selected-home"
+          selected_home="${RUNNER_TEMP}/max-qa-selected-home"
           mkdir -p "$selected_home"
           env -i \
             CI=true \
@@ -780,7 +780,7 @@ jobs:
             PNPM_CONFIG_PACKAGE_IMPORT_METHOD=copy \
             RUNNER_TEMP="$RUNNER_TEMP" \
             pnpm install \
-              --store-dir "$RUNNER_TEMP/aurotrone-qa-selected-pnpm-store" \
+              --store-dir "$RUNNER_TEMP/max-qa-selected-pnpm-store" \
               --prefer-offline \
               --frozen-lockfile \
               --config.ignore-scripts=false \

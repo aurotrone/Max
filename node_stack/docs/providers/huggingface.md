@@ -1,14 +1,14 @@
 ---
 summary: "Hugging Face Inference setup (auth + model selection)"
 read_when:
-  - You want to use Hugging Face Inference with Aurotrone
+  - You want to use Hugging Face Inference with Max
   - You need the HF token env var or CLI auth choice
 title: "Hugging Face (inference)"
 ---
 
 [Hugging Face Inference Providers](https://huggingface.co/docs/inference-providers)
 exposes an OpenAI-compatible chat completions router in front of many hosted
-models under one token. Aurotrone uses the **chat completions endpoint only**;
+models under one token. Max uses the **chat completions endpoint only**;
 for text-to-image, embeddings, or speech use the
 [HF inference clients](https://huggingface.co/docs/api-inference/quicktour)
 directly. Follow [OpenAI-compatible providers](/providers/openai-compatible)
@@ -47,12 +47,12 @@ catalog:
 | DeepSeek V3.1 | `deepseek-ai/DeepSeek-V3.1`      |
 | GPT-OSS 120B  | `openai/gpt-oss-120b`            |
 
-With a configured key, Aurotrone also discovers models from
+With a configured key, Max also discovers models from
 `GET https://router.huggingface.co/v1/models` (Bearer
 `HUGGINGFACE_HUB_TOKEN` or `HF_TOKEN`) at onboarding and Gateway startup.
 Matching built-in models supply metadata such as context window and cost.
 Discovered models use the API's `name`, `title`, or `display_name`; otherwise
-Aurotrone derives a name from the id (`deepseek-ai/DeepSeek-R1` becomes
+Max derives a name from the id (`deepseek-ai/DeepSeek-R1` becomes
 "DeepSeek R1"). Failed discovery produces a catalog failure outcome; a
 successful empty response stays empty. Without a key, the static catalog stays
 available and discovery does not run.
@@ -60,7 +60,7 @@ available and discovery does not run.
 Disable discovery without removing the provider:
 
 ```bash
-aurotrone config set plugins.entries.huggingface.config.discovery.enabled false
+max config set plugins.entries.huggingface.config.discovery.enabled false
 ```
 
 Existing entries in `models.providers.huggingface.models` are kept on config
@@ -69,7 +69,7 @@ merge, so custom `name`, `alias`, or model options persist across restarts.
 ## Policy suffixes
 
 Append `:fastest` or `:cheapest` to any model id. These are HF router
-conventions: Aurotrone sends the suffix verbatim and HF's router picks the
+conventions: Max sends the suffix verbatim and HF's router picks the
 matching inference provider. Set your default provider order in
 [Inference Provider settings](https://hf.co/settings/inference-providers). Add
 each variant as its own entry to give it a distinct alias:

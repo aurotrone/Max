@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { recoverTerminalReply } from "../../../packages/gateway-client/src/run-recovery-text.js";
 import type { dispatchInboundMessage } from "../../auto-reply/dispatch.js";
@@ -72,7 +72,7 @@ it("recovers the committed same-session command reply after normal delivery", as
     { message: { role: "assistant", content: [{ type: "text", text: answer }] } },
   ]);
   const id = expectDefined(readTranscriptEventId(turns[1]), "committed answer ID");
-  expect(final).toMatchObject({ runId, sessionKey, message: { __aurotrone: { id } } });
+  expect(final).toMatchObject({ runId, sessionKey, message: { __max: { id } } });
 
   await initializeSessionReadContext(context);
   await expectDefined(
@@ -112,7 +112,7 @@ it("recovers the committed same-session command reply after normal delivery", as
     sessionId,
     messages: [
       { role: "user" },
-      { role: "assistant", __aurotrone: { id }, content: [{ type: "text", text: answer }] },
+      { role: "assistant", __max: { id }, content: [{ type: "text", text: answer }] },
     ],
   });
   if (recovered.outputText === undefined) {
@@ -125,8 +125,8 @@ it("recovers the committed same-session command reply after normal delivery", as
     Buffer.from(recovered.outputText ?? "").equals(Buffer.from(answer)),
     "direct command recovery must return the committed answer",
   ).toBe(true);
-  expect(readTranscriptEventMessage(turns[1])).toHaveProperty("__aurotrone.runId", runId);
-  expect(history).toHaveProperty("messages.1.__aurotrone.runId", runId);
+  expect(readTranscriptEventMessage(turns[1])).toHaveProperty("__max.runId", runId);
+  expect(history).toHaveProperty("messages.1.__max.runId", runId);
 });
 
 async function checkCommandReplay(tagged: boolean) {
@@ -146,11 +146,11 @@ async function checkCommandReplay(tagged: boolean) {
   expect(rows).toHaveLength(1);
   expect(readTranscriptEventId(rows[0])).toBe(first.messageId);
   const stored = readTranscriptEventMessage(rows[0]);
-  expect(stored).toHaveProperty("__aurotrone.contextFreeCommand", true);
+  expect(stored).toHaveProperty("__max.contextFreeCommand", true);
   if (tagged) {
-    expect(stored).toHaveProperty("__aurotrone.runId", retry.commandRunId);
+    expect(stored).toHaveProperty("__max.runId", retry.commandRunId);
   } else {
-    expect(stored).not.toHaveProperty("__aurotrone.runId");
+    expect(stored).not.toHaveProperty("__max.runId");
   }
   expect(await append(retry)).toMatchObject({
     ok: true,
@@ -206,7 +206,7 @@ it("does not broadcast a conflicting command answer as a successful replacement"
   expect(readTranscriptEventMessage(before.at(-1))).toMatchObject({
     role: "assistant",
     content: [{ type: "text", text: "Committed answer" }],
-    __aurotrone: { runId },
+    __max: { runId },
   });
   await expect(finalize("Rejected answer")).rejects.toThrow("Command reply conflicts");
   const finals = vi.mocked(context.broadcast).mock.calls.filter(([event]) => event === "chat");

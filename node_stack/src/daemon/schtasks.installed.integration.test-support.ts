@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { z } from "zod";
 import {
   hashFile,
@@ -95,7 +95,7 @@ export async function runInstalledLifecycle(
   samePath(path.dirname(proofPath), cellEvidence(inputPath, key));
   await fs.mkdir(path.dirname(proofPath), { recursive: true });
   const admissions: Array<Record<string, unknown>> = [];
-  const defaultBefore = await owners.readTaskDefinitionSnapshot("Aurotrone Gateway");
+  const defaultBefore = await owners.readTaskDefinitionSnapshot("Max Gateway");
   const admissionPath = path.join(path.dirname(proofPath), "installed-cleanup.json");
   const rootDir = path.join(input.stateRoot, key);
   await fs.mkdir(rootDir);
@@ -208,8 +208,8 @@ export async function runInstalledLifecycle(
     );
   const createTask = async (role: "selected" | "peer") => {
     const profile = `schtasks-int-${id}-${cellIndex}-${role}`;
-    const stateDir = path.join(os.userInfo().homedir, `.aurotrone-${profile}`);
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const stateDir = path.join(os.userInfo().homedir, `.max-${profile}`);
+    const configPath = path.join(stateDir, "max.json");
     const taskName = resolveGatewayWindowsTaskName(profile);
     const gatewayPort = await owners.reserveLoopbackPort();
     const taskInstallRoot = role === "peer" ? prefix(input, `${key}-peer`) : installRoot;
@@ -219,12 +219,12 @@ export async function runInstalledLifecycle(
     }
     const env = {
       ...boundedEnv(rootDir, taskInstallRoot),
-      AUROTRONE_PROFILE: profile,
-      AUROTRONE_WINDOWS_TASK_NAME: taskName,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_GATEWAY_PORT: String(gatewayPort),
-      AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
+      MAX_PROFILE: profile,
+      MAX_WINDOWS_TASK_NAME: taskName,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_GATEWAY_PORT: String(gatewayPort),
+      MAX_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
     };
     assert.equal(probeScheduledTaskExists(taskName), false);
     await fs.mkdir(stateDir);
@@ -661,7 +661,7 @@ export async function runInstalledLifecycle(
     assert.equal(remaining.ok, true);
     assert.equal(remaining.truncated, false);
     assert.deepEqual(remaining.processes, []);
-    assert.deepEqual(await owners.readTaskDefinitionSnapshot("Aurotrone Gateway"), defaultBefore);
+    assert.deepEqual(await owners.readTaskDefinitionSnapshot("Max Gateway"), defaultBefore);
     await recordCapacityBoundary(inputPath, input, key, "after-native-cleanup");
   } catch (error) {
     cellFailure = new AggregateError(

@@ -1,6 +1,6 @@
 import { assertCronHumanOwner } from "../cron/human-owner.js";
 import { ownsStreamSource } from "../cron/stream-schedule.js";
-import { markAurotroneExecEnv } from "../infra/aurotrone-exec-env.js";
+import { markMaxExecEnv } from "../infra/max-exec-env.js";
 import type { ManagedRun, ProcessSupervisor } from "../process/supervisor/index.js";
 import type { CronStreamJob } from "./cron-stream-output.js";
 import { jobScopeKey } from "./cron-stream-owner-state.js";
@@ -53,7 +53,7 @@ export function spawnCronStreamSource(params: {
     mode: "child",
     argv: job.schedule.command,
     ...(job.schedule.cwd ? { cwd: job.schedule.cwd } : {}),
-    env: markAurotroneExecEnv({ ...process.env }),
+    env: markMaxExecEnv({ ...process.env }),
     stdinMode: "pipe-closed",
     captureOutput: false,
     onStdout: (chunk) => params.onHostOutput("stdout", chunk),

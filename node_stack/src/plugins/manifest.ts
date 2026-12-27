@@ -1,11 +1,11 @@
 import path from "node:path";
-import { normalizeModelCatalog } from "@aurotrone/model-catalog-core/model-catalog-normalize";
+import { normalizeModelCatalog } from "@max/model-catalog-core/model-catalog-normalize";
 import type {
   ModelCatalog,
   ModelCatalogModel,
   ModelDecisionCapabilities,
-} from "@aurotrone/model-catalog-core/model-catalog-types";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/model-catalog-core/model-catalog-types";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { validatePluginUiCapabilities } from "../../packages/gateway-protocol/src/plugin-ui-capabilities.js";
 import { normalizeOptionalString } from "../../packages/normalization-core/src/string-coerce.js";
 import { normalizeTrimmedStringList } from "../../packages/normalization-core/src/string-normalization.js";
@@ -42,9 +42,9 @@ export {
   normalizeManifestChannelCommandDefaults,
 } from "./manifest-setup-normalizers.js";
 
-export const PLUGIN_MANIFEST_FILENAME = "aurotrone.plugin.json";
+export const PLUGIN_MANIFEST_FILENAME = "max.plugin.json";
 const MAX_PLUGIN_MANIFEST_BYTES = 256 * 1024;
-const CORE_RESERVED_PLUGIN_IDS = new Set(["node-mcp", "aurotrone"]);
+const CORE_RESERVED_PLUGIN_IDS = new Set(["node-mcp", "max"]);
 const VALID_PLUGIN_KINDS: ReadonlySet<string> = new Set<PluginKind>(["memory", "context-engine"]);
 
 export function isCoreReservedPluginId(id: string): boolean {
@@ -231,7 +231,7 @@ export function loadPluginManifest(
     return fail("plugin manifest requires id");
   }
   if (isCoreReservedPluginId(id)) {
-    return fail(`plugin manifest id "${id}" is reserved by Aurotrone core`);
+    return fail(`plugin manifest id "${id}" is reserved by Max core`);
   }
   const configSchema = isRecord(raw.configSchema) ? raw.configSchema : null;
   if (!configSchema) {

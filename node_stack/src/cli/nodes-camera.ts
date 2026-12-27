@@ -1,10 +1,10 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
-import { canonicalizeBase64, estimateBase64DecodedBytes } from "@aurotrone/media-core/base64";
-import { parseMediaContentLength } from "@aurotrone/media-core/content-length";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+import { canonicalizeBase64, estimateBase64DecodedBytes } from "@max/media-core/base64";
+import { parseMediaContentLength } from "@max/media-core/content-length";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 import { toErrorObject } from "../infra/errors.js";
 import { cancelUnreadResponseBody } from "../infra/http-body.js";
 import { fetchWithSsrFGuard } from "../infra/net/fetch-guard.js";
@@ -106,7 +106,7 @@ export async function withCameraArtifactBatch<T>(
   if (firstPath === undefined) {
     return await publish([]);
   }
-  const directory = await fs.mkdtemp(path.join(path.dirname(firstPath), ".aurotrone-camera-batch-"));
+  const directory = await fs.mkdtemp(path.join(path.dirname(firstPath), ".max-camera-batch-"));
   const ownedPaths = generatedPaths.map((filePath) =>
     path.join(directory, path.basename(filePath)),
   );

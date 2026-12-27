@@ -5,7 +5,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, test, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -14,12 +14,12 @@ import {
   resolveLegacyWorkspaceSourcePaths,
   WORKSPACE_DOCTOR_CLAIM_SUFFIX,
 } from "../agents/workspace-legacy-state.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resolveGatewayLockDir } from "../config/paths.js";
 import * as gatewayLocks from "../infra/gateway-lock.js";
 import { hasNodeErrorCode } from "../infra/path-guards.js";
 import type { RuntimeEnv } from "../runtime.js";
-import * as agentDatabaseRegistry from "../state/aurotrone-agent-db-registry-listing.js";
+import * as agentDatabaseRegistry from "../state/max-agent-db-registry-listing.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -42,14 +42,14 @@ async function attemptGatewayLockInChild(env: NodeJS.ProcessEnv): Promise<string
       report("blocked");
     }
   `;
-  const childEnv: NodeJS.ProcessEnv = { ...env, AUROTRONE_LOG_LEVEL: "silent" };
+  const childEnv: NodeJS.ProcessEnv = { ...env, MAX_LOG_LEVEL: "silent" };
   delete childEnv.NODE_ENV;
   delete childEnv.VITEST;
   delete childEnv.VITEST_POOL_ID;
   delete childEnv.VITEST_WORKER_ID;
   const child = spawn(
     process.execPath,
-    ["--import", "tsx", "--input-type=module", "--eval", script, "aurotrone", "gateway"],
+    ["--import", "tsx", "--input-type=module", "--eval", script, "max", "gateway"],
     { cwd: path.resolve("."), env: childEnv, stdio: ["ignore", "ignore", "pipe", "ipc"] },
   );
   const stderr: Buffer[] = [];
@@ -107,9 +107,9 @@ afterEach(() => {
 });
 
 async function cleanupFixture(configOutside = false, configRaw = "{}") {
-  const tmpRoot = await fs.realpath(tempDirs.make("aurotrone-cleanup-"));
+  const tmpRoot = await fs.realpath(tempDirs.make("max-cleanup-"));
   const stateDir = path.join(tmpRoot, "state");
-  const configPath = path.join(configOutside ? tmpRoot : stateDir, "aurotrone.json");
+  const configPath = path.join(configOutside ? tmpRoot : stateDir, "max.json");
   await fs.mkdir(stateDir);
   await fs.writeFile(configPath, configRaw);
   const runtime = createRuntimeMock();
@@ -122,10 +122,10 @@ async function cleanupFixture(configOutside = false, configRaw = "{}") {
   };
   return {
     tmpRoot,
-    cfg: {} as AurotroneConfig,
+    cfg: {} as MaxConfig,
     ...paths,
     runtime,
-    env: { ...process.env, AUROTRONE_CONFIG_PATH: configPath, AUROTRONE_STATE_DIR: stateDir },
+    env: { ...process.env, MAX_CONFIG_PATH: configPath, MAX_STATE_DIR: stateDir },
     remove: (
       overrides: Partial<typeof paths> = {},
       options?: Parameters<typeof removeStateAndLinkedPaths>[2],
@@ -178,7 +178,7 @@ it.for([
   await fs.mkdir(workspace, { recursive: true });
   await fs.mkdir(settings);
   const configPath = testCase.nestedConfig
-    ? path.join(settings, "aurotrone.json")
+    ? path.join(settings, "max.json")
     : fixture.configPath;
   if (configPath !== fixture.configPath) {
     await fs.unlink(fixture.configPath);
@@ -205,7 +205,7 @@ it.for([
 
 describe("moveToTrash", () => {
   it("retains the target when ownership expires during asynchronous preparation", async () => {
-    const targetPath = path.join(tempDirs.make("aurotrone-trash-expired-"), "target");
+    const targetPath = path.join(tempDirs.make("max-trash-expired-"), "target");
     await fs.writeFile(targetPath, "retain me");
     let owned = true;
     const removal = moveToTrash(targetPath, createTestRuntime(), () => {
@@ -221,9 +221,9 @@ describe("moveToTrash", () => {
   });
 
   it("allows fs-safe trash to move a symlink whose target resolves outside the parent", async () => {
-    const testRoot = tempDirs.make("aurotrone-trash-symlink-");
+    const testRoot = tempDirs.make("max-trash-symlink-");
     const targetPath = path.join(testRoot, "target-link");
-    const outsideTarget = path.join(os.tmpdir(), "aurotrone-trash-symlink-target");
+    const outsideTarget = path.join(os.tmpdir(), "max-trash-symlink-target");
     fsSync.writeFileSync(targetPath, "link placeholder");
     vi.spyOn(fs, "lstat").mockResolvedValue({
       isSymbolicLink: () => true,
@@ -241,7 +241,7 @@ describe("moveToTrash", () => {
   });
 
   it("moves a dangling symlink instead of treating it as already removed", async () => {
-    const testRoot = tempDirs.make("aurotrone-trash-dangling-link-");
+    const testRoot = tempDirs.make("max-trash-dangling-link-");
     const targetPath = path.join(testRoot, "workspace-link");
     fsSync.symlinkSync(path.join(testRoot, "missing-target"), targetPath, "dir");
     const runtime = { log: vi.fn() } as unknown as RuntimeEnv;
@@ -257,8 +257,8 @@ describe("moveToTrash", () => {
 
 test("buildCleanupPlan resolves inside-state flags and workspace dirs", () => {
   const tmpRoot = path.join(path.parse(process.cwd()).root, "tmp");
-  const defaultWorkspace = path.join(tmpRoot, "aurotrone-workspace-default");
-  const opsWorkspace = path.join(tmpRoot, "aurotrone-workspace-ops");
+  const defaultWorkspace = path.join(tmpRoot, "max-workspace-default");
+  const opsWorkspace = path.join(tmpRoot, "max-workspace-ops");
   const cfg = {
     agents: {
       defaults: { workspace: defaultWorkspace },
@@ -266,10 +266,10 @@ test("buildCleanupPlan resolves inside-state flags and workspace dirs", () => {
     },
   };
   const plan = buildCleanupPlan({
-    cfg: cfg as unknown as AurotroneConfig,
-    stateDir: path.join(tmpRoot, "aurotrone-state"),
-    configPath: path.join(tmpRoot, "aurotrone-state", "aurotrone.json"),
-    oauthDir: path.join(tmpRoot, "aurotrone-oauth"),
+    cfg: cfg as unknown as MaxConfig,
+    stateDir: path.join(tmpRoot, "max-state"),
+    configPath: path.join(tmpRoot, "max-state", "max.json"),
+    oauthDir: path.join(tmpRoot, "max-oauth"),
   });
 
   expect(plan).toMatchObject({ configInsideState: true, oauthInsideState: false });
@@ -288,9 +288,9 @@ describe("cleanup path removals", () => {
     await expect(
       removeStateAndLinkedPaths(
         {
-          stateDir: "/tmp/aurotrone-cleanup/state",
+          stateDir: "/tmp/max-cleanup/state",
           configPath: path.parse(process.cwd()).root,
-          oauthDir: "/tmp/aurotrone-cleanup/oauth",
+          oauthDir: "/tmp/max-cleanup/oauth",
           configInsideState: false,
           oauthInsideState: false,
         },
@@ -948,11 +948,11 @@ describe("cleanup path removals", () => {
       await fs.mkdir(redirected, { recursive: true });
       const alias =
         location === "database file"
-          ? path.join(stateDir, "state", "aurotrone.sqlite")
+          ? path.join(stateDir, "state", "max.sqlite")
           : path.join(stateDir, "tmp");
       if (location === "database file") {
         await fs.mkdir(path.dirname(alias));
-        const database = path.join(redirected, "aurotrone.sqlite");
+        const database = path.join(redirected, "max.sqlite");
         await fs.writeFile(database, "");
         await fs.symlink(database, alias);
       } else {
@@ -1134,7 +1134,7 @@ describe("cleanup path removals", () => {
     });
 
     await expect(remove({ oauthDir, oauthInsideState: false })).rejects.toThrow(
-      /Failed to remove non-preserved Aurotrone state/,
+      /Failed to remove non-preserved Max state/,
     );
     await expect(fs.readFile(configPath, "utf8")).resolves.toBe("{}\n");
     await expect(fs.readFile(oauthPath, "utf8")).resolves.toBe("keep me");
@@ -1484,7 +1484,7 @@ describe("cleanup path removals", () => {
     const { tmpRoot, stateDir, configPath, runtime, remove } = await cleanupFixture();
     const target = path.join(tmpRoot, "external-workspace");
     const link = path.join(stateDir, "workspace-support");
-    const local = path.join(target, "aurotrone-workspace-state.json");
+    const local = path.join(target, "max-workspace-state.json");
     const sibling = `${target}.attested`;
     await fs.mkdir(target);
     await fs.writeFile(local, '{"version":1}\n');
@@ -1554,11 +1554,11 @@ describe("cleanup path removals", () => {
     "settles workspace rows after filesystem %s",
     async (operation) => {
       const runtime = createRuntimeMock();
-      const workspaceDir = path.join(tempDirs.make("aurotrone-cleanup-workspace-"), "workspace");
+      const workspaceDir = path.join(tempDirs.make("max-cleanup-workspace-"), "workspace");
       await fs.mkdir(workspaceDir);
       const siblingMarker = `${workspaceDir}.attested`;
       const markers = [siblingMarker, `${siblingMarker}.doctor-importing`];
-      const markerContents = "aurotrone-workspace-attestation:v1\n2026-07-15T11:00:00.000Z\n";
+      const markerContents = "max-workspace-attestation:v1\n2026-07-15T11:00:00.000Z\n";
       for (const marker of markers) {
         await fs.writeFile(marker, markerContents);
       }
@@ -1602,7 +1602,7 @@ describe("cleanup path removals", () => {
           removeStateRows: true,
           retainedState: { stateDir, configPath, oauthDir, cfg: {} },
         }),
-      ).rejects.toThrow("contains retained Aurotrone state");
+      ).rejects.toThrow("contains retained Max state");
 
       await expect(fs.readFile(configPath, "utf8")).resolves.toBe("{}");
       await expect(fs.readFile(workspaceFile, "utf8")).resolves.toBe("project instructions");
@@ -1621,7 +1621,7 @@ describe("cleanup path removals", () => {
       const marker = path.join(target, "nested", "retained.bin");
       await fs.mkdir(path.dirname(marker), { recursive: true });
       await fs.writeFile(marker, "retained");
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { entries: { main: { agentDir: kind === "custom-agent" ? target : undefined } } },
         session:
           kind === "custom-session" ? { store: path.join(target, "sessions.json") } : undefined,
@@ -1631,7 +1631,7 @@ describe("cleanup path removals", () => {
           retainedState: { ...fixture, cfg, authoredConfig: cfg },
           removeStateRows: true,
         }),
-      ).rejects.toThrow("retained Aurotrone state");
+      ).rejects.toThrow("retained Max state");
       expect(await fs.readFile(marker, "utf8")).toBe("retained");
       expect(workspaceStateMocks.deleteWorkspaceState).not.toHaveBeenCalled();
     },
@@ -1643,7 +1643,7 @@ describe("cleanup path removals", () => {
     await fs.mkdir(workspace);
     vi.spyOn(
       agentDatabaseRegistry,
-      "inspectAurotroneRegisteredAgentDatabases",
+      "inspectMaxRegisteredAgentDatabases",
     ).mockRejectedValueOnce(new Error("retained inventory unavailable"));
     await expect(
       removeWorkspaceDirs([workspace], fixture.runtime, {
@@ -1668,7 +1668,7 @@ describe("cleanup path removals", () => {
         removeWorkspaceDirs([workspace], fixture.runtime, {
           retainedState: { ...fixture, configPath: path.join(alias, "config-link") },
         }),
-      ).rejects.toThrow("retained Aurotrone state");
+      ).rejects.toThrow("retained Max state");
       expect(await fs.readFile(path.join(alias, "config-link"), "utf8")).toBe("{}");
     },
   );
@@ -1681,7 +1681,7 @@ describe("cleanup path removals", () => {
       const target = dangling ? path.join(fixture.tmpRoot, "missing") : fixture.stateDir;
       await fs.symlink(target, workspace, "dir");
       const marker = `${target}.attested`;
-      await fs.writeFile(marker, "aurotrone-workspace-attestation:v1\n");
+      await fs.writeFile(marker, "max-workspace-attestation:v1\n");
       workspaceStateMocks.prepareWorkspaceStateDeletion.mockClear();
       await expect(
         removeWorkspaceDirs([workspace], fixture.runtime, {
@@ -1691,7 +1691,7 @@ describe("cleanup path removals", () => {
       ).resolves.toEqual([]);
       await expect(fs.lstat(workspace)).rejects.toMatchObject({ code: "ENOENT" });
       expect(await fs.readFile(fixture.configPath, "utf8")).toBe("{}");
-      expect(await fs.readFile(marker, "utf8")).toContain("aurotrone-workspace-attestation");
+      expect(await fs.readFile(marker, "utf8")).toContain("max-workspace-attestation");
       expect(workspaceStateMocks.prepareWorkspaceStateDeletion).toHaveBeenCalledWith(
         workspace,
         "alias",
@@ -1714,7 +1714,7 @@ describe("cleanup path removals", () => {
         removeWorkspaceDirs([workspace], fixture.runtime, {
           retainedState: { ...fixture, configPath },
         }),
-      ).rejects.toThrow("retained Aurotrone state");
+      ).rejects.toThrow("retained Max state");
       expect(await fs.readFile(configPath, "utf8")).toBe("{}");
     },
   );
@@ -1783,7 +1783,7 @@ describe("cleanup path removals", () => {
     const workspace = path.join(fixture.tmpRoot, "workspace");
     const marker = `${workspace}.attested`;
     await fs.mkdir(workspace);
-    await fs.writeFile(marker, "aurotrone-workspace-attestation:v1\n");
+    await fs.writeFile(marker, "max-workspace-attestation:v1\n");
     const rm = fs.rm;
     vi.spyOn(fs, "rm").mockImplementation(async (target, options) => {
       await rm(target, options);
@@ -1799,7 +1799,7 @@ describe("cleanup path removals", () => {
 
     expect(failures.join("\n")).toContain("no longer current");
     await expect(fs.lstat(workspace)).rejects.toMatchObject({ code: "ENOENT" });
-    expect(await fs.readFile(marker, "utf8")).toBe("aurotrone-workspace-attestation:v1\n");
+    expect(await fs.readFile(marker, "utf8")).toBe("max-workspace-attestation:v1\n");
     expect(await fs.readFile(fixture.configPath, "utf8")).toBe("{}");
   });
 
@@ -1872,7 +1872,7 @@ describe("cleanup path removals", () => {
 
   it("reports a missing path instead of claiming it was removed", async () => {
     const runtime = createRuntimeMock();
-    const missing = path.join(tempDirs.make("aurotrone-cleanup-missing-"), "absent");
+    const missing = path.join(tempDirs.make("max-cleanup-missing-"), "absent");
 
     const result = await removePath(missing, runtime);
 
@@ -1882,7 +1882,7 @@ describe("cleanup path removals", () => {
 
   it("reports removal for a path that existed", async () => {
     const runtime = createRuntimeMock();
-    const target = path.join(tempDirs.make("aurotrone-cleanup-present-"), "target");
+    const target = path.join(tempDirs.make("max-cleanup-present-"), "target");
     await fs.writeFile(target, "remove me");
 
     await removePath(target, runtime);

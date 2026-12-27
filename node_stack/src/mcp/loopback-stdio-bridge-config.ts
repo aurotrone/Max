@@ -1,12 +1,12 @@
 /** Launch contract for the turn loopback stdio bridge; free of MCP SDK imports. */
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { resolvePackageRuntimeProcessEntrypointUrl } from "../infra/runtime-process-package-url.js";
 import { resolveRuntimeWorkerArgv } from "../infra/runtime-worker-url.js";
 
 // The same names CLI backends use for the loopback bearer and capture key.
-const TOKEN_ENV = "AUROTRONE_MCP_TOKEN";
-const CAPTURE_KEY_ENV = "AUROTRONE_MCP_CLI_CAPTURE_KEY";
-const CAPTURE_KEY_HEADER = "x-aurotrone-cli-capture-key";
+const TOKEN_ENV = "MAX_MCP_TOKEN";
+const CAPTURE_KEY_ENV = "MAX_MCP_CLI_CAPTURE_KEY";
+const CAPTURE_KEY_HEADER = "x-max-cli-capture-key";
 
 /** Stdio launch that reaches the same per-turn server as `url` with `headers`. */
 export function buildLoopbackStdioBridgeLaunch(loopback: {
@@ -15,15 +15,15 @@ export function buildLoopbackStdioBridgeLaunch(loopback: {
 }) {
   const token = loopback.headers.Authorization?.replace(/^Bearer /u, "");
   if (!token) {
-    throw new Error("Aurotrone tools: the turn loopback has no bearer");
+    throw new Error("Max tools: the turn loopback has no bearer");
   }
-  const packageRoot = resolveAurotronePackageRootSync({
+  const packageRoot = resolveMaxPackageRootSync({
     argv1: process.argv[1],
     moduleUrl: import.meta.url,
     cwd: process.cwd(),
   });
   if (!packageRoot) {
-    throw new Error("Aurotrone tools: could not resolve the Aurotrone package root");
+    throw new Error("Max tools: could not resolve the Max package root");
   }
   return Object.freeze({
     command: process.execPath,
@@ -45,7 +45,7 @@ export function readLoopbackStdioBridgeTarget(argv: readonly string[], env: Node
   const url = argv.at(-1)?.trim();
   const token = env[TOKEN_ENV]?.trim();
   if (!url || !URL.canParse(url) || !token) {
-    throw new Error("Aurotrone tools are unavailable: this server was started without a turn.");
+    throw new Error("Max tools are unavailable: this server was started without a turn.");
   }
   return {
     url: new URL(url),

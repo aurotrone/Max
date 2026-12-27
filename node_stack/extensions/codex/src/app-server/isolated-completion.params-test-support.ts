@@ -1,5 +1,5 @@
-import type { AgentHarnessV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { AuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
+import type { AgentHarnessV2 } from "max/plugin-sdk/agent-harness-runtime";
+import type { AuthProfileStore } from "max/plugin-sdk/agent-runtime";
 
 export type IsolatedParams = Parameters<NonNullable<AgentHarnessV2["runIsolatedCompletionV2"]>>[0];
 

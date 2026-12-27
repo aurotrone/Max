@@ -3,19 +3,19 @@ import { observeHostDataSql } from "../../test/helpers/sqlite-statement-executio
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { loadTranscriptEventsSync } from "../config/sessions/session-accessor.sqlite-read.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { recordChannelFeedbackEvent } from "./feedback-reflection.js";
 
 it("persists channel feedback through its real entry without caller-thread SQL", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const scope = {
       agentId: "main",
       sessionId: "feedback-session",
       sessionKey: "agent:main:feedback",
       env,
     };
-    const storePath = openAurotroneAgentDatabase(scope).path;
+    const storePath = openMaxAgentDatabase(scope).path;
     const cfg = { session: { store: storePath } };
     setRuntimeConfigSnapshot(cfg);
     await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1 });

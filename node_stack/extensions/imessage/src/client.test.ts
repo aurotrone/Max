@@ -9,8 +9,8 @@ import type { IMessagePrivateApiStatus } from "./private-api-status.js";
 const spawnMock = vi.hoisted(() => vi.fn());
 const effectGate = vi.hoisted(() => ({ prepare: undefined as (() => Promise<void>) | undefined }));
 // mock-isolation: gate effect preparation through the export-preserving test helper.
-vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>();
+vi.mock("max/plugin-sdk/fetch-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/fetch-runtime")>();
   const { withEffectPreparation } = await import("./test-support/authority.js");
   return withEffectPreparation(actual, effectGate);
 });
@@ -21,8 +21,8 @@ const contactsChangeDiagnostic =
 
 vi.mock("node:child_process", () => ({ spawn: spawnMock }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-env")>()),
   logVerbose: logVerboseMock,
 }));
 
@@ -392,7 +392,7 @@ describe("IMessageRpcClient child stream error handling", () => {
   });
 
   it("classifies real child stderr for the documented reconciliation line and a framework error", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-imessage-rpc-stderr-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-imessage-rpc-stderr-"));
     tempDirs.push(root);
     const wrapperPath = path.join(root, "imsg");
     const documented = `2026-08-04 00:32:38.518 imsg[88305:38969629] ${contactsChangeDiagnostic}`;
@@ -423,9 +423,9 @@ describe("IMessageRpcClient child stream error handling", () => {
   });
 
   it("expands cliPath locally while preserving remote dbPath and JSON data", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-imessage-rpc-boundary-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-imessage-rpc-boundary-"));
     tempDirs.push(root);
-    const wrapperDir = path.join(root, ".aurotrone");
+    const wrapperDir = path.join(root, ".max");
     const wrapperPath = path.join(wrapperDir, "imsg remote");
     const reportPath = path.join(root, "rpc-report.jsonl");
     await fs.mkdir(wrapperDir, { recursive: true });
@@ -444,7 +444,7 @@ describe("IMessageRpcClient child stream error handling", () => {
     await useRealSpawn();
     const client = await startClient(
       {
-        cliPath: "~/.aurotrone/imsg remote",
+        cliPath: "~/.max/imsg remote",
         dbPath: "~/Library/Messages/chat.db",
         remoteHost: "messages-mac",
       },
@@ -473,12 +473,12 @@ describe("IMessageRpcClient child stream error handling", () => {
   it("keeps local dbPath home expansion", async () => {
     vi.stubEnv("HOME", "/Users/gateway");
     await startClient({
-      cliPath: "~/.aurotrone/imsg-local",
+      cliPath: "~/.max/imsg-local",
       dbPath: "~/Library/Messages/chat.db",
     });
 
     expect(spawnMock).toHaveBeenCalledWith(
-      "/Users/gateway/.aurotrone/imsg-local",
+      "/Users/gateway/.max/imsg-local",
       ["rpc", "--json", "--db", "/Users/gateway/Library/Messages/chat.db"],
       { stdio: ["pipe", "pipe", "pipe"] },
     );
@@ -558,7 +558,7 @@ describe("IMessageRpcClient bridge-stall cache invalidation", () => {
     });
     if (recoveryFails) {
       expect(runtimeError).toHaveBeenCalledWith(
-        "imessage: automatic bridge recovery failed. The imsg private API bridge stopped responding. Run `imsg launch` to re-inject the dylib, then `aurotrone channels status --probe` to refresh capability detection.",
+        "imessage: automatic bridge recovery failed. The imsg private API bridge stopped responding. Run `imsg launch` to re-inject the dylib, then `max channels status --probe` to refresh capability detection.",
       );
     } else {
       expect(privateApiStatus.getCachedIMessagePrivateApiStatus(cliPath)).toBeUndefined();

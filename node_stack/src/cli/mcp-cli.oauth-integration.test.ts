@@ -17,12 +17,12 @@ import * as gatewayCall from "../gateway/call.js";
 import * as gatewayLock from "../infra/gateway-lock.js";
 import { captureGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { defaultRuntime } from "../runtime.js";
-import { withAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { withMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { registerMcpCli } from "./mcp-cli.js";
@@ -185,13 +185,13 @@ async function startOAuthFixture({ rejectRegistration = false } = {}) {
 }
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
 it("keeps per-requester list, status, and doctor probes read only", async () => {
-  await withTempHome(`aurotrone-mcp-read-only-${randomUUID()}-`, async () => {
+  await withTempHome(`max-mcp-read-only-${randomUUID()}-`, async () => {
     const logs: string[] = [];
     const json: unknown[] = [];
     vi.spyOn(defaultRuntime, "log").mockImplementation((line) => logs.push(String(line)));
@@ -211,9 +211,9 @@ it("keeps per-requester list, status, and doctor probes read only", async () => 
     json.length = 0;
     await expect(run("doctor", "--probe", "--json")).rejects.toMatchObject({ code: 1 });
     expect(exit).not.toHaveBeenCalled();
-    expect(captureGatewayStateOwner(resolveAurotroneStateSqlitePath())).toBeUndefined();
+    expect(captureGatewayStateOwner(resolveMaxStateSqlitePath())).toBeUndefined();
     expect(json.at(-1)).toMatchObject({ servers: [{ name: "fixture" }] });
-    withAurotroneStateDatabaseReadOnly(({ db }) => {
+    withMaxStateDatabaseReadOnly(({ db }) => {
       expect(db.prepare("SELECT count(*) AS count FROM mcp_oauth_stores").get()).toEqual({
         count: 0,
       });
@@ -227,7 +227,7 @@ it("keeps per-requester list, status, and doctor probes read only", async () => 
 });
 
 it("clears requester credentials when the same URL changes to shared OAuth", async () => {
-  await withTempHome(`aurotrone-mcp-identity-flip-${randomUUID()}-`, async () => {
+  await withTempHome(`max-mcp-identity-flip-${randomUUID()}-`, async () => {
     const serverUrl = "https://mcp.example.com/rpc";
     const { set } = createCli();
     await set(oauthServer(serverUrl, { identity: "per-requester" }));
@@ -261,13 +261,13 @@ it("clears requester credentials when the same URL changes to shared OAuth", asy
 });
 
 it("routes login and logout through a live Gateway owner and prints its sign-in link", async () => {
-  await withTempHome(`aurotrone-mcp-online-${randomUUID()}-`, async () => {
+  await withTempHome(`max-mcp-online-${randomUUID()}-`, async () => {
     const owner = {
       pid: process.pid,
       ownerId: "fixture-gateway-owner",
       createdAt: new Date(0).toISOString(),
       port: 18789,
-      configPath: process.env.AUROTRONE_CONFIG_PATH ?? "",
+      configPath: process.env.MAX_CONFIG_PATH ?? "",
     };
     vi.spyOn(gatewayLock, "readActiveGatewayLockIdentity").mockResolvedValue(owner);
     vi.spyOn(gatewayLock, "readLockPayloadSync").mockReturnValue(owner);
@@ -317,18 +317,18 @@ it("routes login and logout through a live Gateway owner and prints its sign-in 
 it.each([undefined, "1"])(
   "reports only safe registration details before offering a sign-in URL (debug=%s)",
   async (debug) => {
-    await withTempHome("aurotrone-mcp-registration-", async () => {
+    await withTempHome("max-mcp-registration-", async () => {
       const fixture = await startOAuthFixture({ rejectRegistration: true });
       try {
         const { run, set } = createCli();
         await set(oauthServer(`${fixture.issuer}/mcp`));
         const log = vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});
         const error = vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
-        await withEnvAsync({ AUROTRONE_DEBUG: debug }, async () => {
+        await withEnvAsync({ MAX_DEBUG: debug }, async () => {
           await expect(run("login", "fixture")).rejects.toMatchObject({ code: 1 });
         });
         expect(error).toHaveBeenCalledExactlyOnceWith(
-          "The service declined Aurotrone's registration (HTTP 400, invalid_client_metadata). There is no sign-in link to open yet. Ask the provider which app registration settings Aurotrone needs.",
+          "The service declined Max's registration (HTTP 400, invalid_client_metadata). There is no sign-in link to open yet. Ask the provider which app registration settings Max needs.",
         );
         expect(log).not.toHaveBeenCalled();
       } finally {
@@ -339,7 +339,7 @@ it.each([undefined, "1"])(
 );
 
 it("logs in and probes through the CLI with a portless loopback registration", async () => {
-  await withTempHome(`aurotrone-mcp-login-${randomUUID()}-`, async () => {
+  await withTempHome(`max-mcp-login-${randomUUID()}-`, async () => {
     const fixture = await startOAuthFixture();
     try {
       const identity = operatorMcpOAuthIdentity("fixture", `${fixture.issuer}/mcp`);

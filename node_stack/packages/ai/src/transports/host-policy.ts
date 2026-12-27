@@ -1,4 +1,4 @@
-import type { Model } from "@aurotrone/llm-core";
+import type { Model } from "@max/llm-core";
 import {
   getAiTransportHost,
   type AiProviderRequestPolicyInput,

@@ -2,7 +2,7 @@ import type {
   QaBusMessage,
   QaBusSnapshotConversation,
   QaBusThread,
-} from "aurotrone/plugin-sdk/qa-channel-protocol";
+} from "max/plugin-sdk/qa-channel-protocol";
 
 type ConversationIdentity = Pick<QaBusSnapshotConversation, "accountId" | "id" | "kind">;
 

@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { composeSessionSourceAssertion } from "../../../config/sessions/session-source-authority.js";
 import {
   bindAgentToolAvailability,

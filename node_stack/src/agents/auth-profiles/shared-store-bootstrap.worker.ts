@@ -10,10 +10,10 @@ import {
 } from "../../infra/sqlite-worker-operation-admission.js";
 import { writeConfigMachineStateInDatabase } from "../../state/config-machine-state-write.js";
 import { readConfigMachineStateRowInDatabase } from "../../state/config-machine-state.js";
-import { agentEngineInput, openAgentEngineStore } from "../../state/aurotrone-agent-db-engine.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../../state/aurotrone-state-db-readonly.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { agentEngineInput, openAgentEngineStore } from "../../state/max-agent-db-engine.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../../state/max-state-db-readonly.js";
+import type { DB as MaxStateKyselyDatabase } from "../../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import type { WorkerOperationContext } from "../../state/worker-operation-registry.js";
 import { parseSharedAuthStoreOwnership, SHARED_AUTH_STORE_STATE_KEY } from "./path-resolve.js";
 import {
@@ -31,10 +31,10 @@ export function bootstrapSharedAuthStoreInWorker(
   context: WorkerOperationContext,
 ): AuthProfileBootstrapResult {
   const options = context.stateOptions();
-  const initial = withExistingAurotroneStateDatabaseReadOnly(({ db: database }) => {
+  const initial = withExistingMaxStateDatabaseReadOnly(({ db: database }) => {
     const db =
       getNodeSqliteKysely<
-        Pick<AurotroneStateKyselyDatabase, "config_machine_state" | "migration_sources">
+        Pick<MaxStateKyselyDatabase, "config_machine_state" | "migration_sources">
       >(database);
     return executeSqliteQueryTakeFirstSync(
       database,
@@ -67,7 +67,7 @@ export function bootstrapSharedAuthStoreInWorker(
     if (!emptySource) {
       return { ownership: initialOwnership, relocated: false };
     }
-    return runAurotroneStateWriteTransaction(
+    return runMaxStateWriteTransaction(
       ({ db }) => {
         requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
         const row = readConfigMachineStateRowInDatabase(db, SHARED_AUTH_STORE_STATE_KEY);

@@ -1,22 +1,22 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/users.js";
 import { withinTest } from "../../test/helpers/promise.js";
 import * as sessionEvents from "../auto-reply/reply/session-event-handoff.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetSystemEventsForTest } from "../infra/system-events.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { createTestOperatorAuthority } from "./admitted-run-context.test-support.js";
-import { createAurotroneCodingToolsInternalAsync } from "./agent-tools.async.js";
+import { createMaxCodingToolsInternalAsync } from "./agent-tools.async.js";
 import { waitForExecScope } from "./bash-process-registry.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import { createExecTool } from "./bash-tools.exec-run.js";
@@ -41,19 +41,19 @@ await Promise.all([
   ),
 ]);
 
-let state: AurotroneTestState;
-let config: AurotroneConfig;
+let state: MaxTestState;
+let config: MaxConfig;
 const receipts: sessionEvents.SessionEventReceipt[] = [];
 const enqueue = sessionEvents.enqueueSessionEventForHost;
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "exec-wake-owner",
-    env: { AUROTRONE_TEST_FAST: "0" },
+    env: { MAX_TEST_FAST: "0" },
   });
   config = completionConfig(state.workspaceDir);
   await state.writeConfig(config);
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
 });
 
 beforeEach(() => {
@@ -132,7 +132,7 @@ test.for([
     });
     model.mockImplementation(async (params) => {
       await admitModelTurn(params);
-      const tools = await createAurotroneCodingToolsInternalAsync({
+      const tools = await createMaxCodingToolsInternalAsync({
         config: params.config,
         agentId: "main",
         sessionKey: params.sessionKey,

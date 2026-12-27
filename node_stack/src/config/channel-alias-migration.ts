@@ -10,7 +10,7 @@ import {
 } from "./channel-compat-normalization.js";
 import { materializeInheritedAccountStreaming } from "./channel-doctor-helpers.js";
 import type { LegacyConfigRule } from "./legacy.shared.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export type StreamingAliasMode = "off" | "partial" | "block" | "progress";
 
@@ -62,7 +62,7 @@ function buildAliasRuleMessage(params: {
   const prefixedCount = params.root && !streaming.deliveryOnly ? 2 : 1;
   const keys = flat.map((key, index) => (index < prefixedCount ? `${prefix}.${key}` : key));
   const keyList = `${keys.slice(0, -1).join(", ")}, and ${keys.at(-1)}`;
-  return `${keyList} are legacy; use ${prefix}.streaming.{${nested.join(",")}}. Run "aurotrone doctor --fix".`;
+  return `${keyList} are legacy; use ${prefix}.streaming.{${nested.join(",")}}. Run "max doctor --fix".`;
 }
 
 function hasLegacyDmAliases(value: unknown): boolean {
@@ -75,8 +75,8 @@ export function defineChannelAliasMigration<TMode extends string = StreamingAlia
 ): {
   legacyConfigRules: LegacyConfigRule[];
   hasLegacyAliases: (value: unknown) => boolean;
-  normalizeChannelConfig: (params: { cfg: AurotroneConfig; changes?: string[] }) => {
-    config: AurotroneConfig;
+  normalizeChannelConfig: (params: { cfg: MaxConfig; changes?: string[] }) => {
+    config: MaxConfig;
     changes: string[];
   };
 } {
@@ -110,7 +110,7 @@ export function defineChannelAliasMigration<TMode extends string = StreamingAlia
     resolvedNativeTransport: streaming.resolveNativeTransport?.(entry),
   });
 
-  const normalizeChannelConfig = (params: { cfg: AurotroneConfig; changes?: string[] }) => {
+  const normalizeChannelConfig = (params: { cfg: MaxConfig; changes?: string[] }) => {
     const changes = params.changes ?? [];
     const channels = params.cfg.channels as Record<string, unknown> | undefined;
     const entry = asObjectRecord(channels?.[spec.channelId]);
@@ -146,7 +146,7 @@ export function defineChannelAliasMigration<TMode extends string = StreamingAlia
     const config = {
       ...params.cfg,
       channels: { ...channels, [spec.channelId]: result.entry },
-    } as AurotroneConfig;
+    } as MaxConfig;
     return {
       config: spec.accountStreamingInheritsDefaultAccount
         ? materializeInheritedAccountStreaming({
@@ -179,14 +179,14 @@ export function defineChannelAliasMigration<TMode extends string = StreamingAlia
   if (spec.dm?.root) {
     legacyConfigRules.push({
       path: ["channels", spec.channelId],
-      message: `${pathPrefix}.dm.policy and ${pathPrefix}.dm.allowFrom are legacy; use ${pathPrefix}.dmPolicy and ${pathPrefix}.allowFrom. Run "aurotrone doctor --fix".`,
+      message: `${pathPrefix}.dm.policy and ${pathPrefix}.dm.allowFrom are legacy; use ${pathPrefix}.dmPolicy and ${pathPrefix}.allowFrom. Run "max doctor --fix".`,
       match: hasLegacyDmAliases,
     });
   }
   if (spec.dm?.accounts) {
     legacyConfigRules.push({
       path: ["channels", spec.channelId, "accounts"],
-      message: `${pathPrefix}.accounts.<id>.dm.policy and dm.allowFrom are legacy; use ${pathPrefix}.accounts.<id>.dmPolicy and allowFrom. Run "aurotrone doctor --fix".`,
+      message: `${pathPrefix}.accounts.<id>.dm.policy and dm.allowFrom are legacy; use ${pathPrefix}.accounts.<id>.dmPolicy and allowFrom. Run "max doctor --fix".`,
       match: (value) => hasLegacyAccountStreamingAliases(value, hasLegacyDmAliases),
     });
   }

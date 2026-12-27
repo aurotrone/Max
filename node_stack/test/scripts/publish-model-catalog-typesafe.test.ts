@@ -3,12 +3,12 @@ import path from "node:path";
 import {
   parseRemoteModelCatalogBundle,
   parseRemoteModelCatalogBundleV2,
-} from "@aurotrone/model-catalog-core";
+} from "@max/model-catalog-core";
 import {
   LITELLM_PRICING_URL,
   MODELS_DEV_CATALOG_URL,
   OPENROUTER_MODELS_URL,
-} from "@aurotrone/model-catalog-core/model-catalog-pricing";
+} from "@max/model-catalog-core/model-catalog-pricing";
 import { afterEach, expect, it, vi } from "vitest";
 import { runPublishModelCatalog } from "../../scripts/publish-model-catalog.mts";
 import { loadPluginManifest } from "../../src/plugins/manifest.js";
@@ -22,8 +22,8 @@ it("keeps TypeSafe native models and borrowed prices out of released catalogs", 
   const pluginDir = path.join(rootDir, "extensions", "typesafe");
   fs.mkdirSync(pluginDir, { recursive: true });
   fs.copyFileSync(
-    new URL("../../extensions/typesafe/aurotrone.plugin.json", import.meta.url),
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    new URL("../../extensions/typesafe/max.plugin.json", import.meta.url),
+    path.join(pluginDir, "max.plugin.json"),
   );
   const loaded = loadPluginManifest(pluginDir);
   if (!loaded.ok) {
@@ -42,7 +42,7 @@ it("keeps TypeSafe native models and borrowed prices out of released catalogs", 
   fs.mkdirSync(seedDir);
   const seeds = Array.from({ length: 100 }, (_, index) => ({ id: `seed-${index}` }));
   fs.writeFileSync(
-    path.join(seedDir, "aurotrone.plugin.json"),
+    path.join(seedDir, "max.plugin.json"),
     JSON.stringify({
       providers: ["anthropic", "openai"],
       modelCatalog: {

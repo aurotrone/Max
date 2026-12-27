@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
@@ -6,8 +6,8 @@ import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.j
 import * as history from "../../config/sessions/session-transcript-worker-runtime.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import * as databases from "../../state/aurotrone-agent-db-lifecycle.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import * as databases from "../../state/max-agent-db-lifecycle.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { getSessionRowProjection } from "../session-row-projection-access.js";
 import {
   initializeSessionReadContext,
@@ -20,12 +20,12 @@ it("settles the fixture projection before releasing its session history database
   const gate = createEnteredGate();
   const cleanup = createDeferredCore();
   let preparing: Promise<void> | undefined;
-  const close = databases.closeAurotroneAgentDatabasesAsync;
-  vi.spyOn(databases, "closeAurotroneAgentDatabasesAsync").mockImplementation((root) => {
+  const close = databases.closeMaxAgentDatabasesAsync;
+  vi.spyOn(databases, "closeMaxAgentDatabasesAsync").mockImplementation((root) => {
     cleanup.resolve();
     return close(root);
   });
-  const fixture = withAurotroneTestState({ scenario: "minimal" }, async () => {
+  const fixture = withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const scope = { agentId: "main", sessionKey: "agent:main:fixture-read" };
     await upsertSessionEntryCore(scope, { sessionId: "fixture-read", updatedAt: 1 });

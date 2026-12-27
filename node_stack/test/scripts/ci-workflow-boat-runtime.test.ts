@@ -1,7 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import { runCiManifestFixture } from "./ci-workflow-manifest.test-support.js";
@@ -47,7 +47,7 @@ it("spends a mixed Boat allowance on the longest rows without dropping overflow"
       }),
     ),
     targetFiles: ["test/vitest/bundled.config.ts"],
-    scopeEnv: { AUROTRONE_CI_BOAT_NODE_JOB_LIMIT: "1" },
+    scopeEnv: { MAX_CI_BOAT_NODE_JOB_LIMIT: "1" },
   });
   expect(result.status, result.output).toBe(0);
   const rows = JSON.parse(
@@ -81,7 +81,7 @@ it.each(
     ),
   ),
 )("runs $name $stepName through the correct permission boundary", (route) => {
-  const root = dirs.make("aurotrone-boat-node-step-");
+  const root = dirs.make("max-boat-node-step-");
   const bin = path.join(root, "bin");
   mkdirSync(bin);
   mkdirSync(path.join(root, "scripts"));
@@ -108,7 +108,7 @@ it.each(
   );
   const selected = evaluateWorkflowExpression(step.env.BOAT_TEST_RUNNER ?? "${{ false }}", {
     eventName: "pull_request",
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     runAttempt: route.attempt,
     matrix: { runner: route.runner, runner_label: route.runner },
   });
@@ -148,7 +148,7 @@ it.each(["extensions-batch", "extension-file-shard"])(
       { eventName: "schedule", runner: "blacksmith-4vcpu-ubuntu-2404", attempt: 1, boat: false },
       { eventName: "workflow_dispatch", runner: "boat", attempt: 1, boat: false },
     ] as const) {
-      const root = dirs.make("aurotrone-hourly-boat-step-");
+      const root = dirs.make("max-hourly-boat-step-");
       const bin = path.join(root, "bin");
       mkdirSync(bin);
       const calls = path.join(root, "calls");
@@ -166,7 +166,7 @@ it.each(["extensions-batch", "extension-file-shard"])(
       writeExecutable(path.join(bin, "jq"), ["#!/bin/bash", "exit 0"]);
       const context = {
         eventName: route.eventName,
-        repository: "aurotrone/aurotrone",
+        repository: "max/Max",
         runAttempt: route.attempt,
         matrix: { runner: route.runner, runner_label: route.runner },
       };
@@ -186,10 +186,10 @@ it.each(["extensions-batch", "extension-file-shard"])(
           PATH: `${bin}:/usr/bin:/bin`,
           CALLS: calls,
           BOAT_TEST_RUNNER: String(selected),
-          AUROTRONE_EXTENSION_TASK: task,
-          AUROTRONE_EXTENSION_BATCH: "browser,memory-wiki",
-          AUROTRONE_EXTENSION_INCLUDE_PATTERNS_JSON: '["extensions/browser/**/*.test.ts"]',
-          AUROTRONE_EXTENSION_VITEST_CONFIG: "test/vitest/vitest.extensions.config.ts",
+          MAX_EXTENSION_TASK: task,
+          MAX_EXTENSION_BATCH: "browser,memory-wiki",
+          MAX_EXTENSION_INCLUDE_PATTERNS_JSON: '["extensions/browser/**/*.test.ts"]',
+          MAX_EXTENSION_VITEST_CONFIG: "test/vitest/vitest.extensions.config.ts",
           FRV_TEST_EXCLUDE_PATHS_JSON: "[]",
           RUNNER_TEMP: root,
           GITHUB_JOB: "fixture",
@@ -209,7 +209,7 @@ it.each(["extensions-batch", "extension-file-shard"])(
 );
 
 it.each(routes)("preserves Android build JVM options for $name", (route) => {
-  const root = dirs.make("aurotrone-boat-android-step-");
+  const root = dirs.make("max-boat-android-step-");
   const android = path.join(root, "apps/android");
   mkdirSync(android, { recursive: true });
   mkdirSync(path.join(root, ".ci-harness/scripts"), { recursive: true });
@@ -228,8 +228,8 @@ it.each(routes)("preserves Android build JVM options for $name", (route) => {
   );
   const context = {
     eventName: "pull_request" as const,
-    repository: "aurotrone/aurotrone",
-    headRepository: "aurotrone/aurotrone",
+    repository: "max/Max",
+    headRepository: "max/Max",
     runAttempt: route.attempt,
     runnerBackend: route.backend,
     preflightOutputs: {
@@ -262,7 +262,7 @@ it.each(routes)("preserves Android build JVM options for $name", (route) => {
       TASK: "test-third-party",
       RUN_LINT: "false",
       APP_LINT: "",
-      AUROTRONE_ROBOLECTRIC_INIT: "fixture.gradle",
+      MAX_ROBOLECTRIC_INIT: "fixture.gradle",
     },
   });
   expect(result.status, result.stderr).toBe(0);
@@ -273,8 +273,8 @@ it.each(routes)("routes real-Gateway UI for $name", (route) => {
   const job = readCiWorkflow().jobs["checks-ui-e2e-real-gateway"];
   const context = {
     eventName: "pull_request" as const,
-    repository: "aurotrone/aurotrone",
-    headRepository: "aurotrone/aurotrone",
+    repository: "max/Max",
+    headRepository: "max/Max",
     runAttempt: route.attempt,
     runnerBackend: route.backend,
     preflightOutputs: {
@@ -317,7 +317,7 @@ it.each([
     typeof timeout === "string"
       ? evaluateWorkflowExpression(timeout, {
           eventName: "pull_request",
-          repository: "aurotrone/aurotrone",
+          repository: "max/Max",
           runAttempt: attempt,
           preflightOutputs: { effective_runner_backend: backend },
         })
@@ -335,12 +335,12 @@ it.each(["push", "pull_request", "workflow_dispatch"] as const)(
       runnerProfile: "hybrid",
       historicalCompatibility: false,
       scopeEnv: {
-        AUROTRONE_CI_RUNNER_BACKEND: "boat",
-        AUROTRONE_CI_NODE_RUNNER_BACKEND: "boat",
-        AUROTRONE_CI_EFFECTIVE_RUNNER_BACKEND: "boat",
-        AUROTRONE_CI_RELEASE_GATE: eventName === "workflow_dispatch" ? "true" : "false",
-        AUROTRONE_CI_QUALIFICATION: eventName === "workflow_dispatch" ? "true" : "false",
-        AUROTRONE_CI_SHAPE: "main",
+        MAX_CI_RUNNER_BACKEND: "boat",
+        MAX_CI_NODE_RUNNER_BACKEND: "boat",
+        MAX_CI_EFFECTIVE_RUNNER_BACKEND: "boat",
+        MAX_CI_RELEASE_GATE: eventName === "workflow_dispatch" ? "true" : "false",
+        MAX_CI_QUALIFICATION: eventName === "workflow_dispatch" ? "true" : "false",
+        MAX_CI_SHAPE: "main",
       },
     });
     expect(result.status, result.output).toBe(0);
@@ -358,8 +358,8 @@ it("keeps baseline memory and retry routing independent", () => {
     expect(
       evaluateWorkflowExpression(baseline["runs-on"], {
         eventName: "pull_request",
-        repository: "aurotrone/aurotrone",
-        headRepository: "aurotrone/aurotrone",
+        repository: "max/Max",
+        headRepository: "max/Max",
         runAttempt: attempt,
         runnerBackend: "boat",
         preflightOutputs: {
@@ -375,7 +375,7 @@ it("keeps baseline memory and retry routing independent", () => {
 it.each(["boat", "hybrid"] as const)(
   "keeps the %s lint shell aligned with its matrix",
   (backend) => {
-    const root = dirs.make("aurotrone-boat-lint-step-");
+    const root = dirs.make("max-boat-lint-step-");
     mkdirSync(path.join(root, ".ci-harness/scripts"), { recursive: true });
     mkdirSync(path.join(root, "scripts"));
     writeFileSync(path.join(root, "scripts/run-oxlint-shards.mts"), "");
@@ -391,7 +391,7 @@ it.each(["boat", "hybrid"] as const)(
       String(
         evaluateWorkflowExpression(expression, {
           eventName: "push",
-          repository: "aurotrone/aurotrone",
+          repository: "max/Max",
           runAttempt: 1,
           preflightOutputs: {
             runner_profile: "hybrid",
@@ -444,7 +444,7 @@ it("preserves physical Blacksmith labels in check-shard", () => {
     expect(
       evaluateWorkflowExpression(readCiWorkflow().jobs["check-shard"]["runs-on"], {
         eventName: "push",
-        repository: "aurotrone/aurotrone",
+        repository: "max/Max",
         runAttempt: 1,
         runnerBackend: "blacksmith",
         preflightOutputs: result.outputs,
@@ -471,9 +471,9 @@ it("routes materialized late check-plan rows onto Boat", () => {
     runnerProfile: "hybrid",
     historicalCompatibility: false,
     scopeEnv: {
-      AUROTRONE_CI_RUNNER_BACKEND: "boat",
-      AUROTRONE_CI_NODE_RUNNER_BACKEND: "boat",
-      AUROTRONE_CI_EFFECTIVE_RUNNER_BACKEND: "boat",
+      MAX_CI_RUNNER_BACKEND: "boat",
+      MAX_CI_NODE_RUNNER_BACKEND: "boat",
+      MAX_CI_EFFECTIVE_RUNNER_BACKEND: "boat",
     },
   });
   expect(result.status, result.output).toBe(0);
@@ -490,8 +490,8 @@ it("routes materialized late check-plan rows onto Boat", () => {
   expect(
     evaluateWorkflowExpression(readCiWorkflow().jobs["check-shard"]["runs-on"], {
       eventName: "pull_request",
-      repository: "aurotrone/aurotrone",
-      headRepository: "aurotrone/aurotrone",
+      repository: "max/Max",
+      headRepository: "max/Max",
       runAttempt: 1,
       runnerBackend: "boat",
       preflightOutputs: { ...result.outputs, placement_runner_backend: "hybrid" },

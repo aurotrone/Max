@@ -3,14 +3,14 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import type { GitBackupIdentity } from "./git-backup-codec.js";
 import { createGitBackup, restoreGitBackupRef, verifyGitBackupRef } from "./git-backup.js";
 import {
@@ -30,19 +30,19 @@ const expectContents = async (file: string, contents: string) =>
   expect(fs.readFile(file, "utf8")).resolves.toBe(contents);
 
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 async function fixture(all = true) {
   const root = roots.make("git-backup-ownership-");
   const repository = gitBackupRepository(root);
   const { stateDir, repositoryPath, file: repoFile } = repository;
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const global = {
-    path: resolveAurotroneStateSqlitePath(env),
+    path: resolveMaxStateSqlitePath(env),
     identity: { role: "global" } as const,
   };
   const agent = {

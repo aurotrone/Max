@@ -1,7 +1,7 @@
 import path from "node:path";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
-import { pathExists } from "aurotrone/plugin-sdk/security-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import { isPathInside } from "max/plugin-sdk/file-access-runtime";
+import { pathExists } from "max/plugin-sdk/security-runtime";
 import {
   defaultCodexAppInventoryCache,
   type CodexAppInventoryRequest,
@@ -210,7 +210,7 @@ async function withPluginMigrationEligibility(params: {
         ...plugin,
         migratable: false,
         migrationBlock: { code: "plugin_disabled" },
-        message: `Codex plugin "${plugin.pluginName ?? plugin.name}" is installed in Codex but disabled; enable it in Codex before migrating it to Aurotrone.`,
+        message: `Codex plugin "${plugin.pluginName ?? plugin.name}" is installed in Codex but disabled; enable it in Codex before migrating it to Max.`,
       });
       continue;
     }
@@ -405,12 +405,12 @@ function appInventoryMigrationBlock(
       : "missing";
   return {
     migrationBlock: { code, apps },
-    message: `Codex plugin "${plugin.pluginName ?? plugin.name}" owns app "${blocking.name}" but the source app inventory reports it is ${status}; authenticate or enable the app in Codex before migrating it to Aurotrone.`,
+    message: `Codex plugin "${plugin.pluginName ?? plugin.name}" owns app "${blocking.name}" but the source app inventory reports it is ${status}; authenticate or enable the app in Codex before migrating it to Max.`,
   };
 }
 
 export function codexPluginMigrationSubscriptionWarning(): string {
-  return "Codex app-backed plugin migration requires the Codex app-server source account to be logged in with a ChatGPT subscription account. Log in to the Codex app with subscription auth; Aurotrone auth or API-key auth does not satisfy Codex app connector access.";
+  return "Codex app-backed plugin migration requires the Codex app-server source account to be logged in with a ChatGPT subscription account. Log in to the Codex app with subscription auth; Max auth or API-key auth does not satisfy Codex app connector access.";
 }
 
 function pluginNameFromSummary(summary: v2.PluginSummary): string | undefined {

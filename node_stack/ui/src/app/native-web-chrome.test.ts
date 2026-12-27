@@ -11,17 +11,17 @@ import {
 } from "./native-web-chrome.ts";
 
 type TestNativeWindow = Window & {
-  __AUROTRONE_NATIVE_WEB_CHROME__?: boolean;
-  __AUROTRONE_NATIVE_HISTORY__?: { canGoBack: boolean; canGoForward: boolean };
+  __MAX_NATIVE_WEB_CHROME__?: boolean;
+  __MAX_NATIVE_HISTORY__?: { canGoBack: boolean; canGoForward: boolean };
 };
 
 afterEach(() => {
   setNativeControlHost(false);
   vi.restoreAllMocks();
   Reflect.deleteProperty(navigator, "maxTouchPoints");
-  Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_WEB_CHROME__");
-  Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_HISTORY__");
-  Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_EMBED__");
+  Reflect.deleteProperty(window, "__MAX_NATIVE_WEB_CHROME__");
+  Reflect.deleteProperty(window, "__MAX_NATIVE_HISTORY__");
+  Reflect.deleteProperty(window, "__MAX_NATIVE_EMBED__");
 });
 
 describe("native web chrome capability", () => {
@@ -46,7 +46,7 @@ describe("native web chrome capability", () => {
   it.each(["ios", "android", "macos"])(
     "uses the explicit %s host platform, not window width",
     (platform) => {
-      Object.assign(window, { __AUROTRONE_NATIVE_EMBED__: { platform, formFactor: "desktop" } });
+      Object.assign(window, { __MAX_NATIVE_EMBED__: { platform, formFactor: "desktop" } });
       expect(isNativeMobileHost()).toBe(platform !== "macos");
     },
   );
@@ -61,7 +61,7 @@ describe("native web chrome capability", () => {
     { platform: "ios", formFactor: "watch" },
     { platform: "macos", formFactor: "desktop", surface: "unknown" },
   ])("rejects malformed embed hosts: %j", (host) => {
-    Object.assign(window, { __AUROTRONE_NATIVE_EMBED__: host });
+    Object.assign(window, { __MAX_NATIVE_EMBED__: host });
     expect(isNativeEmbedHost()).toBe(false);
     expect(nativeEmbedHost()).toBeNull();
   });
@@ -71,7 +71,7 @@ describe("native web chrome capability", () => {
     (platform) => {
       for (const formFactor of ["phone", "pad", "desktop"] as const) {
         const host = { platform, formFactor };
-        Object.assign(window, { __AUROTRONE_NATIVE_EMBED__: host });
+        Object.assign(window, { __MAX_NATIVE_EMBED__: host });
         expect(nativeEmbedHost()).toEqual(host);
         expect(isNativeEmbedHost()).toBe(true);
         expect(isNativeWebChromeHost()).toBe(false);
@@ -80,19 +80,19 @@ describe("native web chrome capability", () => {
   );
   it("accepts the conversation surface", () => {
     const host = { platform: "macos", formFactor: "desktop", surface: "conversation" };
-    Object.assign(window, { __AUROTRONE_NATIVE_EMBED__: host });
+    Object.assign(window, { __MAX_NATIVE_EMBED__: host });
     expect(nativeEmbedHost()).toEqual(host);
   });
 
   it("requires the document-start capability flag", () => {
     expect(isNativeWebChromeHost()).toBe(false);
-    (window as TestNativeWindow)["__AUROTRONE_NATIVE_WEB_CHROME__"] = true;
+    (window as TestNativeWindow)["__MAX_NATIVE_WEB_CHROME__"] = true;
     expect(isNativeWebChromeHost()).toBe(true);
   });
 
   it("reads native history state and defaults safely", () => {
     expect(readNativeHistoryState()).toEqual({ canGoBack: false, canGoForward: false });
-    (window as TestNativeWindow)["__AUROTRONE_NATIVE_HISTORY__"] = {
+    (window as TestNativeWindow)["__MAX_NATIVE_HISTORY__"] = {
       canGoBack: true,
       canGoForward: false,
     };

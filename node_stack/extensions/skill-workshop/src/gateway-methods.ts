@@ -7,16 +7,16 @@ import {
   validateSkillsWorkshopRestoreParams,
   validateSkillsWorkshopUndoParams,
   type ValidationError,
-} from "@aurotrone/gateway-protocol";
-import { listAgentIds, resolveDefaultAgentId } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "@max/gateway-protocol";
+import { listAgentIds, resolveDefaultAgentId } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   ErrorCodes,
   errorShape,
   type GatewayRequestHandlerOptions,
-} from "aurotrone/plugin-sdk/gateway-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { normalizeAgentIdSelectorStrict } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
+} from "max/plugin-sdk/gateway-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { normalizeAgentIdSelectorStrict } from "max/plugin-sdk/skill-workshop-host-runtime";
 import { applyWorkshopDraft, discardWorkshopDraft, viewWorkshopDraft } from "./drafts.js";
 import {
   archiveWorkshopSkill,
@@ -29,11 +29,11 @@ import { undoWorkshopReview } from "./review-undo.js";
 import { buildSkillsWorkshopListResult } from "./workshop-list.js";
 
 type Validator<T> = ((params: unknown) => params is T) & { errors?: ValidationError[] | null };
-type ResolvedWorkshopAgent = { cfg: AurotroneConfig; agentId: string };
+type ResolvedWorkshopAgent = { cfg: MaxConfig; agentId: string };
 
 function resolveWorkshopAgent(
   params: { agentId?: string },
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): { ok: true; resolved: ResolvedWorkshopAgent } | { ok: false; message: string } {
   if (params.agentId !== undefined) {
     const selector = normalizeAgentIdSelectorStrict(params.agentId);
@@ -125,7 +125,7 @@ function defineWorkshopMethod<TParams extends { agentId?: string } & Record<stri
 const READ = { scope: "operator.read", profileAccess: "independent" } as const;
 const ADMIN = { scope: "operator.admin", profileAccess: "independent" } as const;
 
-export function registerSkillWorkshopGatewayMethods(api: AurotronePluginApi): void {
+export function registerSkillWorkshopGatewayMethods(api: MaxPluginApi): void {
   const register = (
     method: string,
     handler: (invocation: GatewayRequestHandlerOptions) => Promise<void>,

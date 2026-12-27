@@ -26,7 +26,7 @@ export const AGENT_FIELD_HELP: Record<string, string> = {
   "plugins.slots.memory":
     'Select the active memory plugin by id (default: memory-core), or "none" to disable memory plugins. The selected plugin can load even when plugins.allow omits it; plugins.deny and explicit per-plugin disable still take precedence.',
   "plugins.slots.contextEngine":
-    "Selects the registered context engine ID. Plugins with different plugin and engine IDs declare contextEngineIds in their manifest so Aurotrone can load the owner.",
+    "Selects the registered context engine ID. Plugins with different plugin and engine IDs declare contextEngineIds in their manifest so Max can load the owner.",
   "plugins.entries":
     "Per-plugin settings keyed by plugin ID including enablement and plugin-specific runtime configuration payloads. Use this for scoped plugin tuning without changing global loader policy.",
   "plugins.entries.*.enabled":
@@ -121,9 +121,9 @@ export const AGENT_FIELD_HELP: Record<string, string> = {
   "agents.entries.*.models.*.agentRuntime":
     "Optional per-model runtime policy for this agent. Use this for agent-specific model exceptions instead of setting a whole-agent runtime.",
   "agents.entries.*.models.*.agentRuntime.id":
-    'Per-agent model runtime id: "aurotrone", "auto", a registered plugin harness id such as "codex", or a supported CLI backend alias such as "claude-cli".',
+    'Per-agent model runtime id: "max", "auto", a registered plugin harness id such as "codex", or a supported CLI backend alias such as "claude-cli".',
   "agents.entries.*.models.*.codeMode":
-    "Aurotrone Code Mode for this agent and exact provider/model: On forces it on, Off disables it, and Default inherits the agent activation setting, then the shared model override, then tools.codeMode.enabled. This does not change the selected runtime or Codex native Code Mode.",
+    "Max Code Mode for this agent and exact provider/model: On forces it on, Off disables it, and Default inherits the agent activation setting, then the shared model override, then tools.codeMode.enabled. This does not change the selected runtime or Codex native Code Mode.",
   "agents.defaults.imageModel.primary":
     "Optional image model (provider/model) used when the primary model lacks image input.",
   "agents.defaults.imageModel.fallbacks": "Ordered fallback image models (provider/model).",
@@ -177,7 +177,7 @@ export const AGENT_FIELD_HELP: Record<string, string> = {
   "agents.defaults.compaction.timeoutSeconds":
     "Seconds a built-in compaction model request may go without progress (default: 180). Each request start and each streamed output token refreshes the window, so a slow request that keeps streaming is not cut off; the complete compaction stops after 10 windows. Plugin-owned compaction receives one window unless the engine explicitly declares onProgress in info.acceptedHostParams and reports progress; the same 10-window ceiling applies.",
   "agents.defaults.compaction.maxActiveTranscriptBytes":
-    'History seed bound for runtimes that start a fresh thread from Aurotrone history, such as Codex app-server, and for the history a direct API model receives after a model switch or fallback (bytes or strings like "20mb"). The host summarizes once only when unsummarized history would otherwise be omitted, never on ordinary turns or after native /compact. Set to 0 or leave unset to disable.',
+    'History seed bound for runtimes that start a fresh thread from Max history, such as Codex app-server, and for the history a direct API model receives after a model switch or fallback (bytes or strings like "20mb"). The host summarizes once only when unsummarized history would otherwise be omitted, never on ordinary turns or after native /compact. Set to 0 or leave unset to disable.',
   "agents.defaults.compaction.notifyUser":
     "When enabled, sends brief context-maintenance notices to the user: when compaction starts and completes (for example, '🧹 Compacting context...' and '🧹 Compaction complete'), and when a pre-compaction memory flush is exhausted so the reply continues in a degraded state (for example, '⚠️ Memory maintenance temporarily failed; continuing your reply.'). Disabled by default to keep context maintenance silent and non-intrusive.",
   "agents.defaults.compaction.memoryFlush":
@@ -189,15 +189,15 @@ export const AGENT_FIELD_HELP: Record<string, string> = {
   "agents.defaults.compaction.memoryFlush.forceFlushTranscriptBytes":
     'Forces pre-compaction memory flush when the model-visible chat history reaches this threshold (bytes or strings like "2mb"). After compaction, this includes the retained tail and subsequent turns rather than discarded history. Use this to prevent long-session hangs even when token counters are stale; set to 0 to disable.',
   "agents.defaults.embeddedAgent":
-    "Embedded Aurotrone runner hardening controls for how workspace-local agent settings are trusted and applied in Aurotrone sessions.",
+    "Embedded Max runner hardening controls for how workspace-local agent settings are trusted and applied in Max sessions.",
   "agents.defaults.embeddedAgent.projectSettingsPolicy":
-    'How embedded Aurotrone handles workspace-local `.aurotrone/settings.json`: "sanitize" (default) strips shellPath/shellCommandPrefix, "ignore" disables project settings entirely, and "trusted" applies project settings as-is.',
+    'How embedded Max handles workspace-local `.max/settings.json`: "sanitize" (default) strips shellPath/shellCommandPrefix, "ignore" disables project settings entirely, and "trusted" applies project settings as-is.',
   "agents.defaults.embeddedAgent.executionContract":
-    'Embedded Aurotrone execution contract: "default" keeps the standard runner behavior, while "strict-agentic" enables structured plan tracking and non-visible turn recovery for supported OpenAI/OpenAI Codex GPT-5-family runs.',
+    'Embedded Max execution contract: "default" keeps the standard runner behavior, while "strict-agentic" enables structured plan tracking and non-visible turn recovery for supported OpenAI/OpenAI Codex GPT-5-family runs.',
   "agents.entries.*.embeddedAgent":
-    "Optional per-agent embedded Aurotrone overrides. Use this to opt specific agents into stricter GPT-5 execution behavior without changing the global default.",
+    "Optional per-agent embedded Max overrides. Use this to opt specific agents into stricter GPT-5 execution behavior without changing the global default.",
   "agents.entries.*.embeddedAgent.executionContract":
-    'Optional per-agent embedded Aurotrone execution contract override. Set "strict-agentic" to enable structured plan tracking and non-visible turn recovery for that agent on supported OpenAI/OpenAI Codex GPT-5-family runs, or "default" to inherit the standard runner behavior.',
+    'Optional per-agent embedded Max execution contract override. Set "strict-agentic" to enable structured plan tracking and non-visible turn recovery for that agent on supported OpenAI/OpenAI Codex GPT-5-family runs, or "default" to inherit the standard runner behavior.',
   "agents.defaults.humanDelay.mode": 'Delay style for block replies ("off", "natural", "custom").',
   "agents.defaults.humanDelay.minMs": "Minimum delay in ms for custom humanDelay (default: 800).",
   "agents.defaults.humanDelay.maxMs": "Maximum delay in ms for custom humanDelay (default: 2500).",
@@ -221,7 +221,7 @@ export const AGENT_FIELD_HELP: Record<string, string> = {
     "How long bash waits before backgrounding (default: 2000; 0 backgrounds immediately).",
   "commands.config": "Allow /config chat command to read/write config on disk (default: false).",
   "commands.mcp":
-    "Allow /mcp chat command to manage Aurotrone MCP server config under mcp.servers (default: false).",
+    "Allow /mcp chat command to manage Max MCP server config under mcp.servers (default: false).",
   "commands.plugins":
     "Allow /plugins chat command to list discovered plugins and toggle plugin enablement in config (default: false).",
   "commands.debug": "Allow /debug chat command for runtime-only overrides (default: false).",
@@ -231,13 +231,13 @@ export const AGENT_FIELD_HELP: Record<string, string> = {
     "Explicit owner allowlist for owner-scoped commands. Use account:<channelId>:<accountId>:<senderId> to scope an owner to one configured account. Bare and channel-prefixed IDs (like \"whatsapp:+15551234567\") grant ownership across accounts. '*' is ignored.",
   "commands.allowFrom":
     "Defines elevated command allow rules by channel and sender for owner-level command surfaces. Use narrow provider-specific identities so privileged commands are not exposed to broad chat audiences.",
-  mcp: "Global MCP server definitions managed by Aurotrone. Embedded Aurotrone and other runtime adapters can consume these servers without storing them inside runtime-owned project settings.",
+  mcp: "Global MCP server definitions managed by Max. Embedded Max and other runtime adapters can consume these servers without storing them inside runtime-owned project settings.",
   "mcp.sessionIdleTtlMs":
-    "Optional idle eviction for Aurotrone session MCP runtimes in milliseconds. Unset or 0 keeps runtimes alive until session cleanup or Gateway shutdown. Positive values round down; active leases and pending acquisitions prevent eviction. Run-owned runtimes still retire when their one-shot run ends.",
+    "Optional idle eviction for Max session MCP runtimes in milliseconds. Unset or 0 keeps runtimes alive until session cleanup or Gateway shutdown. Positive values round down; active leases and pending acquisitions prevent eviction. Run-owned runtimes still retire when their one-shot run ends.",
   "mcp.servers":
-    "Named MCP server definitions. Aurotrone stores them in its own config and runtime adapters decide which transports are supported at execution time.",
+    "Named MCP server definitions. Max stores them in its own config and runtime adapters decide which transports are supported at execution time.",
   "mcp.servers.*.codex":
-    "Aurotrone projection metadata for Codex app-server threads only. It does not affect ACP sessions or generic Codex harness config. Omit this block to keep the server available to every Codex app-server agent with Codex's default MCP approval behavior.",
+    "Max projection metadata for Codex app-server threads only. It does not affect ACP sessions or generic Codex harness config. Omit this block to keep the server available to every Codex app-server agent with Codex's default MCP approval behavior.",
   "mcp.servers.*.toolFilter":
     "Per-server MCP tool selection. Use include to expose only selected MCP tool names, or exclude to hide selected MCP tool names. Entries accept exact names and simple '*' globs.",
   "mcp.servers.*.toolFilter.include":
@@ -247,11 +247,11 @@ export const AGENT_FIELD_HELP: Record<string, string> = {
   "mcp.servers.*.oauth.identity":
     'OAuth credential ownership for this server. Omit this field or use "shared" for operator-managed credentials; use "per-requester" to let each authenticated sender connect their own account.',
   "mcp.servers.*.oauth.authProfileId":
-    "Refresh-capable auth profile id used to inject the current bearer token into this remote MCP server. When set, Aurotrone resolves and refreshes the profile at runtime and does not project refresh material downstream.",
+    "Refresh-capable auth profile id used to inject the current bearer token into this remote MCP server. When set, Max resolves and refreshes the profile at runtime and does not project refresh material downstream.",
   "mcp.servers.*.codex.agents":
-    "Optional non-empty Aurotrone agent ids that should receive this MCP server in Codex app-server thread config. Lists with no valid agent IDs grant no access; when omitted, the server is projected for all Codex app-server agents.",
+    "Optional non-empty Max agent ids that should receive this MCP server in Codex app-server thread config. Lists with no valid agent IDs grant no access; when omitted, the server is projected for all Codex app-server agents.",
   "mcp.servers.*.codex.defaultToolsApprovalMode":
     'Optional Codex MCP tool approval mode for this server: "auto", "prompt", or "approve". Use only for MCP servers you intentionally trust.',
   "mcp.servers.*.codex.default_tools_approval_mode":
-    "Codex-native spelling for the same per-server MCP tool approval mode. Prefer defaultToolsApprovalMode in Aurotrone config.",
+    "Codex-native spelling for the same per-server MCP tool approval mode. Prefer defaultToolsApprovalMode in Max config.",
 };

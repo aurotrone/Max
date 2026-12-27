@@ -7,17 +7,17 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it.each([false, true])("full reset leaves state absent (external log: %s)", async (external) => {
-  const home = tempDirs.make("aurotrone-full-reset-");
-  const state = path.join(home, ".aurotrone");
+  const home = tempDirs.make("max-full-reset-");
+  const state = path.join(home, ".max");
   await fs.mkdir(state);
   const log = path.join(home, "reset.log");
   await fs.writeFile(
-    path.join(state, "aurotrone.json"),
+    path.join(state, "max.json"),
     JSON.stringify(external ? { logging: { file: log } } : {}),
   );
   const result = await runCliProcessChild({
     nodeArgs: [
-      path.resolve("aurotrone.mjs"),
+      path.resolve("max.mjs"),
       "reset",
       "--scope",
       "full",
@@ -25,7 +25,7 @@ it.each([false, true])("full reset leaves state absent (external log: %s)", asyn
       "--non-interactive",
     ],
     cwd: home,
-    env: { HOME: home, USERPROFILE: home, AUROTRONE_HOME: home, AUROTRONE_NIX_MODE: "1" },
+    env: { HOME: home, USERPROFILE: home, MAX_HOME: home, MAX_NIX_MODE: "1" },
   });
   expect(result.code, result.stderr).toBe(0);
   expect(result.stdout).toContain("Next:");

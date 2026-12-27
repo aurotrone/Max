@@ -43,9 +43,9 @@ let doctorCommand: typeof import("./doctor.js").doctorCommand;
 
 async function expectNixRefusal(options: Parameters<typeof doctorCommand>[1]) {
   mockDoctorConfigSnapshot();
-  await withEnvAsync({ AUROTRONE_NIX_MODE: "1" }, async () => {
+  await withEnvAsync({ MAX_NIX_MODE: "1" }, async () => {
     await expect(doctorCommand(createDoctorRuntime(), options)).rejects.toThrow(
-      "AUROTRONE_NIX_MODE=1",
+      "MAX_NIX_MODE=1",
     );
   });
   expect(transformConfigFile).not.toHaveBeenCalled();
@@ -111,7 +111,7 @@ it("migrates anthropic oauth config profile id when only email profile exists", 
     },
   ]);
 
-  await withEnvAsync({ AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1" }, () =>
+  await withEnvAsync({ MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1" }, () =>
     doctorCommand(createDoctorRuntime(), { yes: true }),
   );
 

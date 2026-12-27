@@ -1,4 +1,4 @@
-import { truncateWithMarker } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateWithMarker } from "@max/normalization-core/utf16-slice";
 import type { EmbeddingBatchOutputLine } from "./batch-output.js";
 import { getBatchResponseError } from "./batch-response-error.js";
 import { formatErrorMessage } from "./error-utils.js";

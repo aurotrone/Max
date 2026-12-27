@@ -7,39 +7,39 @@ import {
   testing as execApprovalsStoreTesting,
 } from "../infra/exec-approvals-store.test-support.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import { createTempHomeEnv } from "../test-utils/temp-home.js";
 
 let home: Awaited<ReturnType<typeof createTempHomeEnv>>;
 let runtime: typeof import("./operator-approval-runtime-token.js");
-let stateDb: typeof import("../state/aurotrone-state-db.js") | undefined;
+let stateDb: typeof import("../state/max-state-db.js") | undefined;
 
 beforeEach(async () => {
-  home = await createTempHomeEnv("aurotrone-approval-runtime-");
-  setTestEnvValue("AUROTRONE_HOME", home.home);
-  closeAurotroneStateDatabaseForTest();
+  home = await createTempHomeEnv("max-approval-runtime-");
+  setTestEnvValue("MAX_HOME", home.home);
+  closeMaxStateDatabaseForTest();
   execApprovalsStoreTesting.reset();
   vi.resetModules();
   runtime = await import("./operator-approval-runtime-token.js");
-  stateDb = await import("../state/aurotrone-state-db.js");
+  stateDb = await import("../state/max-state-db.js");
 });
 
 function writeExecApprovalsToken(token: string): void {
   saveExecApprovals({
     version: 1,
-    socket: { path: "~/.aurotrone/exec-approvals.sock", token },
+    socket: { path: "~/.max/exec-approvals.sock", token },
     agents: {},
   } satisfies ExecApprovalsFile);
 }
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
-  await stateDb?.closeAurotroneStateDatabaseAsync();
-  stateDb?.closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
+  await stateDb?.closeMaxStateDatabaseAsync();
+  stateDb?.closeMaxStateDatabaseForTest();
   stateDb = undefined;
   execApprovalsStoreTesting.reset();
   vi.resetModules();
@@ -86,5 +86,5 @@ it("keeps a stable process fallback without creating exec-approvals.json", async
 
   expect(first).toEqual(expect.any(String));
   expect(second).toBe(first);
-  expect(fs.existsSync(path.join(home.home, ".aurotrone", "exec-approvals.json"))).toBe(false);
+  expect(fs.existsSync(path.join(home.home, ".max", "exec-approvals.json"))).toBe(false);
 });

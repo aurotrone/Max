@@ -1,7 +1,7 @@
 import "./system-agent.mocks.test-support.js";
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { createDeferred, awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { createOperationalRunInstanceRef } from "../../agents/admitted-run-context.js";
@@ -66,10 +66,10 @@ it.for([
     const preparationGate = createEnteredGate();
     const auditGate = createEnteredGate();
     const delegation = { agentId: "main", sessionKey: "agent:main:main" };
-    const stateDir = systemAgentTempDirs.make("aurotrone-delegated-gateway-lifecycle-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
-    fs.writeFileSync(path.join(stateDir, "aurotrone.json"), JSON.stringify(verifiedConfig));
+    const stateDir = systemAgentTempDirs.make("max-delegated-gateway-lifecycle-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
+    fs.writeFileSync(path.join(stateDir, "max.json"), JSON.stringify(verifiedConfig));
     const nativeEffect = vi.fn<HostedGatewayStop["execute"]>(async (assertCurrent) => {
       assertCurrent();
       return { outcome: "accepted" };
@@ -146,7 +146,7 @@ it.for([
     const authority = claimAgentRunDelegatedAuthority(operationalRunInstance);
     const controller = new AbortController();
     const broadcast = vi.fn((event: string) => {
-      if (event === "aurotrone.approval.requested") {
+      if (event === "max.approval.requested") {
         approvalRequested.resolve();
       }
     });
@@ -182,7 +182,7 @@ it.for([
     const appendHistory = transcriptStoreMocks.appendTurn;
     const pendingChat = withGatewayToolCallerIdentity(identity, () =>
       handleGatewayRequest({
-        req: gatewayRequest("delegated-gateway-lifecycle", "aurotrone.chat", {
+        req: gatewayRequest("delegated-gateway-lifecycle", "max.chat", {
           sessionId: "delegate-1",
           message: `${action} Gateway.`,
           context: { page: "channels" },
@@ -199,7 +199,7 @@ it.for([
         } as GatewayClient,
         isWebchatConnect: () => false,
         context,
-        extraHandlers: { "aurotrone.chat": systemAgentHandlers["aurotrone.chat"]! },
+        extraHandlers: { "max.chat": systemAgentHandlers["max.chat"]! },
       }),
     );
     const beforeReply = (gate: Promise<unknown>, stage: string) =>
@@ -240,7 +240,7 @@ it.for([
         });
         expect(snapshot?.decision).toBeUndefined();
         expect(broadcast).toHaveBeenCalledWith(
-          "aurotrone.approval.requested",
+          "max.approval.requested",
           expect.objectContaining({ id: proposalId }),
           { dropIfSlow: true },
         );
@@ -303,7 +303,7 @@ it.for([
       auditGate.release();
       await pendingChat;
       const expectedReply = completes
-        ? `[aurotrone] done: gateway.${action}`
+        ? `[max] done: gateway.${action}`
         : "system-agent approval ended";
       expect(requestResponses.calls).toHaveLength(1);
       expect(rootsAtResponse).toEqual([expect.any(Number)]);

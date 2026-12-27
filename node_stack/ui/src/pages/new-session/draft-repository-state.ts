@@ -1,8 +1,8 @@
 import {
   GatewayProtocolRequestError,
   readMissingScopeError,
-} from "@aurotrone/gateway-client/browser";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/gateway-client/browser";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type {
   AgentSummary,
   ProjectRecord,

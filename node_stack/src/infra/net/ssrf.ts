@@ -13,9 +13,9 @@ import {
   parseCanonicalIpAddress,
   parseLooseIpAddress,
   isUnspecifiedIpAddress,
-} from "@aurotrone/net-policy/ip";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/net-policy/ip";
+import { expectDefined } from "@max/normalization-core";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import type { Dispatcher } from "undici";
 import { racePromiseWithAbortSignal, raceWithTimeout } from "../../../packages/retry/src/index.js";
 import { normalizeHostname } from "./hostname.js";

@@ -85,7 +85,7 @@ const surfaces = [
         messages={[]}
         workspaceConflict={{
           paths: [props.text],
-          stagedResultRef: "refs/aurotrone/worker-results/test",
+          stagedResultRef: "refs/max/worker-results/test",
         }}
       />
     ),

@@ -1,10 +1,10 @@
-import type { ApiRegistry } from "@aurotrone/ai";
+import type { ApiRegistry } from "@max/ai";
 import {
   createTransportAwareStreamFnForModel,
   resolveWrappedOutputReservation,
   type TransportStream,
-} from "@aurotrone/ai/transports";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/ai/transports";
+import type { MaxConfig } from "../config/types.max.js";
 import { getModelLlmRuntime } from "../llm/model-runtime-binding.js";
 import type { Api, Model } from "../llm/types.js";
 import {
@@ -31,7 +31,7 @@ import type { StreamFn } from "./runtime/index.js";
 
 export function registerProviderStreamForModel<TApi extends Api>(params: {
   model: Model<TApi>;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentDir?: string;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;

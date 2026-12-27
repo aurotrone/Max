@@ -12,7 +12,7 @@ gate the next same-account request. Admission observation needs only account sco
 and identity, not request options or callbacks after the provider starts. Shared
 recovery timers must not inherit the request's async context.
 
-Corroborate transport behavior with `AUROTRONE_STATE_DIR=.local/rate-limit-http timeout 120s node
+Corroborate transport behavior with `MAX_STATE_DIR=.local/rate-limit-http timeout 120s node
 --expose-gc --import ./scripts/tsx.mjs scripts/perf/provider-rate-limit-http-retention.ts
 --turns 100 --scenario abort`. Repeat with `--scenario success` and `--scenario retry`.
 This uses a synthetic loopback HTTP provider and the real Responses transport;
@@ -76,7 +76,7 @@ import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 const probe = pathToFileURL(path.resolve('scripts/perf/provider-rate-limit-stress-probe.mjs'));
 writeFileSync('.local/rate-limit-allocation.mjs',
-  `process.env.AUROTRONE_RATE_LIMIT_STRESS_ALLOCATION = '1';\nawait import(${JSON.stringify(probe.href)});\n`);
+  `process.env.MAX_RATE_LIMIT_STRESS_ALLOCATION = '1';\nawait import(${JSON.stringify(probe.href)});\n`);
 JS
 ```
 

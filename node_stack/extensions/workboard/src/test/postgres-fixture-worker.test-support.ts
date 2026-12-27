@@ -5,7 +5,7 @@ import {
   hasSqliteWorkerOutcomeUnknown,
   runSqliteImmediateTransactionSync,
   type SqliteWorkerBackend,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import { encodeWorkboardSqliteFailure } from "../sqlite-store-errors.js";
 import { createWorkboardSqliteKernel } from "../sqlite-store-kernel.js";
 import { createWorkboardDatabase } from "../sqlite-store-schema.js";

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 export function runBunNativePolicyFixture(script: URL, home: string) {
   return spawnSync(
     process.env.BUN_BIN ?? "bun",
-    ["--no-install", "--no-addons", "--conditions=aurotrone-custom", fileURLToPath(script), home],
+    ["--no-install", "--no-addons", "--conditions=max-custom", fileURLToPath(script), home],
     {
       cwd: process.cwd(),
       encoding: "utf8",
@@ -15,7 +15,7 @@ export function runBunNativePolicyFixture(script: URL, home: string) {
         HOME: home,
         USERPROFILE: home,
         TMPDIR: home,
-        AUROTRONE_STATE_DIR: home,
+        MAX_STATE_DIR: home,
         FS_SAFE_NATIVE_MODE: "auto",
       },
     },

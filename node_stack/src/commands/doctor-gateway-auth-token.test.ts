@@ -12,7 +12,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it.each([false, true])(
   "gates exec SecretRefs without ambient fallback (allowed=%s)",
   async (allowed) => {
-    const markerPath = join(tempDirs.make("aurotrone-service-token-exec-ref-"), "exec-ran");
+    const markerPath = join(tempDirs.make("max-service-token-exec-ref-"), "exec-ran");
     await withSecureTestNodeCommand(async (command) => {
       const resolved = await resolveGatewayAuthTokenForService(
         {
@@ -32,7 +32,7 @@ it.each([false, true])(
             },
           },
         },
-        { AUROTRONE_GATEWAY_TOKEN: "ambient-token" },
+        { MAX_GATEWAY_TOKEN: "ambient-token" },
         allowed ? { allowExecSecretRefs: true } : undefined,
       );
       if (allowed) {
@@ -49,7 +49,7 @@ it.each([false, true])(
   },
 );
 
-it("does not fall back to AUROTRONE_GATEWAY_TOKEN when a SecretRef resolves to empty", async () => {
+it("does not fall back to MAX_GATEWAY_TOKEN when a SecretRef resolves to empty", async () => {
   const resolved = await resolveGatewayAuthTokenForService(
     {
       gateway: {
@@ -59,7 +59,7 @@ it("does not fall back to AUROTRONE_GATEWAY_TOKEN when a SecretRef resolves to e
     },
     {
       CUSTOM_GATEWAY_TOKEN: "   ",
-      AUROTRONE_GATEWAY_TOKEN: "env-fallback-token",
+      MAX_GATEWAY_TOKEN: "env-fallback-token",
     },
   );
 
@@ -67,16 +67,16 @@ it("does not fall back to AUROTRONE_GATEWAY_TOKEN when a SecretRef resolves to e
   expect(resolved.unavailableReason).toContain("gateway.auth.token SecretRef");
   expect(resolved.unavailableReason).not.toContain("env-fallback-token");
 });
-it.each(["AUROTRONE"])(
+it.each(["MAX"])(
   "only infers password auth from canonical durable env (%s)",
   async (prefix) => {
-    const stateDir = tempDirs.make("aurotrone-install-password-env-");
+    const stateDir = tempDirs.make("max-install-password-env-");
     expect(
       shouldRequireGatewayTokenForInstall(
         { env: { vars: { [`${prefix}_GATEWAY_PASSWORD`]: "synthetic-install-password" } } },
-        { AUROTRONE_STATE_DIR: stateDir },
+        { MAX_STATE_DIR: stateDir },
       ),
-    ).toBe(prefix !== "AUROTRONE");
+    ).toBe(prefix !== "MAX");
   },
 );
 
@@ -85,7 +85,7 @@ it("requires token in inferred mode when password env exists only in shell", () 
     shouldRequireGatewayTokenForInstall(
       { gateway: { auth: {} } },
       {
-        AUROTRONE_GATEWAY_PASSWORD: "password-from-env", // pragma: allowlist secret
+        MAX_GATEWAY_PASSWORD: "password-from-env", // pragma: allowlist secret
       },
     ),
   ).toBe(true);

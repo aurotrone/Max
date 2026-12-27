@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { renameSync, writeFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { buildControlUiFocusPath } from "@aurotrone/session-url-contract";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { buildControlUiFocusPath } from "@max/session-url-contract";
 import type { Locator, Page } from "playwright";
 import { expect, it } from "vitest";
 import type {
@@ -13,9 +13,9 @@ import type {
 import { prepareSkillLibraryNodeProcess } from "../../../test/e2e/qa-lab/runtime/skill-library-node-process.ts";
 import { SkillLibraryWireClient } from "../../../test/e2e/qa-lab/runtime/skill-library-wire-fixture.ts";
 import {
-  createAurotroneTestInstance,
+  createMaxTestInstance,
   type GatewayReadinessDiagnostic,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+} from "../../../test/helpers/max-test-instance.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { waitForControlUiRoute } from "../test-helpers/control-ui-e2e.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
@@ -48,8 +48,8 @@ declare global {
   }
 }
 
-const fixturePath = process.env.AUROTRONE_DESKTOP_REAL_FIXTURE;
-const diagnosticDirectory = process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR;
+const fixturePath = process.env.MAX_DESKTOP_REAL_FIXTURE;
+const diagnosticDirectory = process.env.MAX_UI_E2E_DIAGNOSTIC_DIR;
 const owners: NonNullable<Awaited<ReturnType<typeof readDesktopProofPhase>>["owners"]> = {
   gateway: "not-started",
   endpointTap: "not-started",
@@ -130,7 +130,7 @@ async function resizeWindow(page: Page, width: number, height: number) {
 async function captureDesktopSockets(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem(
-      "aurotrone:control-ui:community-invite:v3",
+      "max:control-ui:community-invite:v3",
       JSON.stringify({ dismissedAtMs: 1770000000000 }),
     );
     const sockets: WebSocket[] = [];
@@ -162,14 +162,14 @@ suite.define(() => {
       phase("fixture");
       const fixture = await readDesktopResizeFixture(fixturePath!);
       const baseUrl = suite.server.baseUrl;
-      const gateway = await createAurotroneTestInstance({
+      const gateway = await createMaxTestInstance({
         name: "desktop-resize-real-gateway",
         port: gatewayPort,
         env: {
           ...deviceGatewayEnv,
-          AUROTRONE_GATEWAY_PASSWORD: undefined,
-          AUROTRONE_GATEWAY_TOKEN: undefined,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
+          MAX_GATEWAY_PASSWORD: undefined,
+          MAX_GATEWAY_TOKEN: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: "0",
         },
       });
       const state = gateway.state;
@@ -210,7 +210,7 @@ suite.define(() => {
               defaults: {
                 workspace: state.workspaceDir,
                 model: { primary: "openai/gpt-4.1" },
-                models: { "openai/gpt-4.1": { agentRuntime: { id: "aurotrone" } } },
+                models: { "openai/gpt-4.1": { agentRuntime: { id: "max" } } },
               },
             },
             cloudWorkers: {
@@ -323,12 +323,12 @@ suite.define(() => {
           await waitForControlUiRoute(page, { routeId: "activity" });
           await page.evaluate(() => {
             window.dispatchEvent(
-              new CustomEvent("aurotrone:desktop-toggle", {
+              new CustomEvent("max:desktop-toggle", {
                 detail: { open: true, environmentId: "desktop-resize-dynamic" },
               }),
             );
           });
-          const panel = page.locator("aurotrone-desktop-panel");
+          const panel = page.locator("max-desktop-panel");
           const canvas = panel.locator(".desktop-surface canvas");
           phase("desktop-connect");
           await canvas.waitFor();
@@ -418,7 +418,7 @@ suite.define(() => {
           const observer = await observerContext.newPage();
           await captureDesktopSockets(observer);
           await openDesktop(observer, baseUrl, resizeSources.dynamic);
-          const observerPanel = observer.locator("aurotrone-desktop-panel");
+          const observerPanel = observer.locator("max-desktop-panel");
           const observerCanvas = observerPanel.locator("canvas");
           await expect.poll(() => framebuffer(observerCanvas)).toEqual(fitted);
           expect(await observerPanel.locator('option[value="match"]').count()).toBe(0);
@@ -461,22 +461,22 @@ suite.define(() => {
           }
           const colorCount = await sampledFramebufferColors(observerCanvas);
           expect(colorCount).toBeGreaterThan(8);
-          await guest.run(["rm", "-f", "/tmp/aurotrone-desktop-resize-input"]);
+          await guest.run(["rm", "-f", "/tmp/max-desktop-resize-input"]);
           await guest.run([
             "env",
             "DISPLAY=:99",
             "xdotool",
             "search",
             "--name",
-            "^Aurotrone resize proof$",
+            "^Max resize proof$",
             "windowactivate",
             "--sync",
           ]);
           await observerCanvas.click({ position: { x: 80, y: 90 } });
-          await observer.keyboard.type("printf controller > /tmp/aurotrone-desktop-resize-input");
+          await observer.keyboard.type("printf controller > /tmp/max-desktop-resize-input");
           await observer.keyboard.press("Enter");
           await expect
-            .poll(() => guest!.run(["cat", "/tmp/aurotrone-desktop-resize-input"]))
+            .poll(() => guest!.run(["cat", "/tmp/max-desktop-resize-input"]))
             .toBe("controller");
           const viewerExpected = await guest.geometry();
           await expect.poll(() => framebuffer(canvas)).toEqual(viewerExpected);
@@ -486,7 +486,7 @@ suite.define(() => {
           const inputAttempt = await page.evaluate(() => {
             const sockets = window.desktopProofSockets;
             const socket = sockets.at(-1)!;
-            const keys = Array.from("printf observer > /tmp/aurotrone-desktop-resize-input", (key) =>
+            const keys = Array.from("printf observer > /tmp/max-desktop-resize-input", (key) =>
               key.codePointAt(0)!,
             );
             keys.push(0xff0d);
@@ -505,14 +505,14 @@ suite.define(() => {
           const inputProcessed = packetProbe.expectPacket(inputAttempt.bytes);
           await sendDesktopPacket(page, inputAttempt.socketUrl, inputProcessed.bytes);
           expect(await inputProcessed.result).toBe(0);
-          expect(await guest.run(["cat", "/tmp/aurotrone-desktop-resize-input"])).toBe("controller");
+          expect(await guest.run(["cat", "/tmp/max-desktop-resize-input"])).toBe("controller");
           expect(await panel.locator('option[value="match"]').count()).toBe(0);
           expect(await observerPanel.locator('option[value="match"]').count()).toBe(1);
           await suite.closeBrowserContext(observerContext);
 
           for (const source of [resizeSources.fixed, resizeSources.unmanaged]) {
             await openDesktop(page, baseUrl, source, true);
-            const current = page.locator("aurotrone-desktop-panel");
+            const current = page.locator("max-desktop-panel");
             const currentCanvas = current.locator("canvas");
             const geometry = await guest.geometry(source === resizeSources.fixed ? ":100" : ":99");
             await expect.poll(() => framebuffer(currentCanvas)).toEqual(geometry);

@@ -15,8 +15,8 @@ const suite = createControlUiE2eSuite({
   unavailableMessage: (executablePath) => `Playwright Chromium is unavailable at ${executablePath}`,
 });
 
-const artifactRoot = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim();
-const proofLabel = process.env.AUROTRONE_UI_E2E_PROOF_LABEL?.trim() || "logs-layout";
+const artifactRoot = process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim();
+const proofLabel = process.env.MAX_UI_E2E_PROOF_LABEL?.trim() || "logs-layout";
 const viewport = { height: 584, width: 863 };
 
 const logLines = Array.from({ length: 40 }, (_value, index) =>
@@ -105,13 +105,13 @@ suite.define(() => {
         await page.addInitScript((settingsKey) => {
           localStorage.setItem(settingsKey, JSON.stringify({ textScale: 125, themeMode: "dark" }));
           Object.assign(window, {
-            __AUROTRONE_NATIVE_WEB_CHROME__: true,
-            __AUROTRONE_NATIVE_HISTORY__: { canGoBack: false, canGoForward: false },
+            __MAX_NATIVE_WEB_CHROME__: true,
+            __MAX_NATIVE_HISTORY__: { canGoBack: false, canGoForward: false },
           });
           const stamp = () =>
             document.documentElement.classList.add(
-              "aurotrone-native-macos",
-              "aurotrone-native-web-chrome",
+              "max-native-macos",
+              "max-native-web-chrome",
             );
           if (document.documentElement) {
             stamp();
@@ -123,7 +123,7 @@ suite.define(() => {
           methodResponses: {
             "logs.tail": {
               cursor: logLines.length,
-              file: "/tmp/aurotrone/aurotrone-2026-07-21.log",
+              file: "/tmp/max/Max-2026-07-21.log",
               lines: logLines,
               reset: true,
             },
@@ -178,7 +178,7 @@ suite.define(() => {
           methodResponses: {
             "logs.tail": {
               cursor: logLines.length,
-              file: "/tmp/aurotrone/aurotrone-2026-07-21.log",
+              file: "/tmp/max/Max-2026-07-21.log",
               lines: logLines,
               reset: true,
             },

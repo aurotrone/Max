@@ -7,41 +7,41 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareSharedAuthStoreOwnership } from "../agents/auth-profiles/path-resolve.async.js";
 import { readAdmittedConfigSnapshot } from "../commands/config-preflight-snapshot.js";
 import { createConfigIO } from "../config/io.factory.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { bindFreshClientCredentialStore } from "../infra/client-credential-migration.js";
 import { openClientCredentialCustody } from "../infra/client-credential-store.js";
 import * as processRole from "../infra/database-engine/admission-scope.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createTrialPending, resolvePrefix, writeTrial } from "../update/store.js";
 import { resolveRuntimeServiceBuildId, VERSION } from "../version.js";
 import { withAgentDatabaseStartupAdmission } from "./agent-database-startup.js";
 import { withLiveStateReads } from "./artifact-preserving-state-reads.js";
-import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db-lifecycle.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
+import { closeMaxAgentDatabasesAsync } from "./max-agent-db-lifecycle.js";
+import { MAX_STATE_SCHEMA_VERSION } from "./max-schema-versions.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "./aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
-import { getAurotroneStatePredecessorSchema } from "./aurotrone-state-schema-runtime.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "./max-state-db-cache.js";
+import { openMaxStateDatabase } from "./max-state-db.js";
+import { getMaxStatePredecessorSchema } from "./max-state-schema-runtime.js";
+import { MAX_STATE_SCHEMA_SQL } from "./max-state-schema.js";
 import { withUpgradeLock } from "./state-upgrade-lock.test-support.js";
 import { upgradeStateOnGatewayStart } from "./state-upgrade-startup.js";
 import { upgradeStateDirectory } from "./state-upgrade.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     vi.restoreAllMocks();
     cleanup();
   }),
 );
 
-const startupPrimaryConfig: AurotroneConfig = {
+const startupPrimaryConfig: MaxConfig = {
   gateway: { mode: "local" },
   plugins: { enabled: false },
   models: {
@@ -66,7 +66,7 @@ const startupPrimaryConfig: AurotroneConfig = {
 };
 
 it("keeps unrelated legacy repair admissible without implicit-era evidence", async () => {
-  await withAurotroneTestState({ label: "boot-primary-independent-repair" }, async (state) => {
+  await withMaxTestState({ label: "boot-primary-independent-repair" }, async (state) => {
     await state.writeConfig({
       ...startupPrimaryConfig,
       agents: { defaults: { utilityModel: "local-fixture/local" } },
@@ -96,14 +96,14 @@ it.each([
 ])(
   "preserves a startup primary only with implicit-era evidence: %j",
   async ({ version, appVersion, pins }) => {
-    await withAurotroneTestState({ label: "boot-primary-evidence" }, async (state) => {
+    await withMaxTestState({ label: "boot-primary-evidence" }, async (state) => {
       await state.writeConfig({ plugins: { enabled: false } });
       if (appVersion !== undefined) {
-        const database = openAurotroneStateDatabase({ env: state.env });
+        const database = openMaxStateDatabase({ env: state.env });
         database.db
           .prepare("UPDATE schema_meta SET app_version = ? WHERE meta_key = 'primary'")
           .run(appVersion);
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
       const input = JSON.stringify({
         ...startupPrimaryConfig,
@@ -154,7 +154,7 @@ it.each([
 it.each([false, true])(
   "keeps the primary unset on a second boot (missing app version: %s)",
   async (missingVersion) => {
-    await withAurotroneTestState({ label: "boot-primary-restart" }, async (state) => {
+    await withMaxTestState({ label: "boot-primary-restart" }, async (state) => {
       await state.writeConfig(startupPrimaryConfig);
       const authored = fs.readFileSync(state.configPath, "utf8");
       const readSnapshot = async () => ({
@@ -166,16 +166,16 @@ it.each([false, true])(
         }).readConfigFileSnapshot(),
       });
       await readAdmittedConfigSnapshot({ env: state.env, readSnapshot });
-      const database = openAurotroneStateDatabase({ env: state.env });
+      const database = openMaxStateDatabase({ env: state.env });
       if (missingVersion) {
         database.db
           .prepare("UPDATE schema_meta SET app_version = NULL WHERE meta_key = 'primary'")
           .run();
       }
-      expect(fs.existsSync(state.statePath("state", "aurotrone.sqlite"))).toBe(true);
+      expect(fs.existsSync(state.statePath("state", "max.sqlite"))).toBe(true);
       expect(fs.readFileSync(state.configPath, "utf8")).toBe(authored);
-      await closeAurotroneAgentDatabasesAsync();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxAgentDatabasesAsync();
+      await closeMaxStateDatabaseAsync();
       await withUpgradeLock(state.env, async (lock) => {
         const result = await lock.run(() =>
           upgradeStateDirectory({ env: state.env, log: { info() {}, warn() {} } }),
@@ -188,18 +188,18 @@ it.each([false, true])(
 );
 
 it("warns which implicit primary needs a writable config and continues startup", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "boot-primary-readonly",
-      env: { OPENAI_API_KEY: "synthetic-openai-key", AUROTRONE_CONFIG_READONLY: "1" },
+      env: { OPENAI_API_KEY: "synthetic-openai-key", MAX_CONFIG_READONLY: "1" },
     },
     async (state) => {
       await state.writeConfig({ plugins: { enabled: false } });
-      const database = openAurotroneStateDatabase({ env: state.env });
+      const database = openMaxStateDatabase({ env: state.env });
       database.db
         .prepare("UPDATE schema_meta SET app_version = ? WHERE meta_key = 'primary'")
         .run("2026.11.6");
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       const authored = JSON.stringify({ plugins: { enabled: false } });
       fs.writeFileSync(state.configPath, authored);
       const warn = vi.fn();
@@ -211,7 +211,7 @@ it("warns which implicit primary needs a writable config and continues startup",
       });
       expect(fs.readFileSync(state.configPath, "utf8")).toBe(authored);
       expect(warn).toHaveBeenCalledWith(
-        expect.stringMatching(/read-only.*openai\/gpt-6-astra.*aurotrone doctor --fix/),
+        expect.stringMatching(/read-only.*openai\/gpt-6-astra.*max doctor --fix/),
       );
     },
   );
@@ -235,9 +235,9 @@ it.each([
     fs.mkdirSync(configDir, { recursive: true });
     fs.mkdirSync(workspace, { recursive: true });
     const env = {
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(configDir, "aurotrone.json"),
-      AUROTRONE_LAUNCHER_IPC: trial ? "1" : undefined,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(configDir, "max.json"),
+      MAX_LAUNCHER_IPC: trial ? "1" : undefined,
     };
     const models = {
       providers: { openai: { baseUrl: "https://api.openai.com/v1", apiKey, models: [] } },
@@ -253,12 +253,12 @@ it.each([
       models: layout === "inline" ? models : { $include: include },
       ...(trial ? { meta: { lastTouchedVersion: "9999.1.1" } } : {}),
     });
-    fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, authored);
+    fs.writeFileSync(env.MAX_CONFIG_PATH, authored);
     fs.mkdirSync(path.join(stateDir, "state"));
     {
-      using db = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
+      using db = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"));
       db.exec("PRAGMA journal_mode = WAL");
-      db.exec(getAurotroneStatePredecessorSchema(41));
+      db.exec(getMaxStatePredecessorSchema(41));
       db.exec(`PRAGMA user_version = 41;
         INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at)
           VALUES ('primary', 'global', 41, 1, 1);
@@ -269,7 +269,7 @@ it.each([
         1,
       );
     }
-    const target = path.join("releases", "startup-release", "aurotrone");
+    const target = path.join("releases", "startup-release", "max");
     const manifestFile = path.join(resolvePrefix(env), "releases", "startup-release", ".restore");
     if (trial) {
       fs.mkdirSync(path.join(resolvePrefix(env), target), { recursive: true });
@@ -293,16 +293,16 @@ it.each([
         ).rejects.toMatchObject({
           code: 78,
         });
-        using original = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
+        using original = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"));
         expect(original.prepare("PRAGMA user_version").get()).toEqual({
           user_version: 41,
         });
-        expect(fs.readFileSync(env.AUROTRONE_CONFIG_PATH, "utf8")).toBe(authored);
+        expect(fs.readFileSync(env.MAX_CONFIG_PATH, "utf8")).toBe(authored);
         return;
       }
       await upgradeStateOnGatewayStart(env, ({ mode }) => mode === "local");
       expect(fs.readdirSync(stateDir).some((name) => name.startsWith(".upgrade-"))).toBe(false);
-      expect(JSON.parse(fs.readFileSync(env.AUROTRONE_CONFIG_PATH, "utf8"))).toMatchObject({
+      expect(JSON.parse(fs.readFileSync(env.MAX_CONFIG_PATH, "utf8"))).toMatchObject({
         ...JSON.parse(authored),
         ...(trial ? { meta: { lastTouchedVersion: VERSION } } : {}),
       });
@@ -314,12 +314,12 @@ it.each([
         const manifest = JSON.parse(encoded);
         expect(manifest.runId).toBe("startup-trial");
         const configPreimage = manifest.files.find(
-          (entry: { live: string }) => entry.live === env.AUROTRONE_CONFIG_PATH,
+          (entry: { live: string }) => entry.live === env.MAX_CONFIG_PATH,
         ).preimage;
         expect(fs.readFileSync(configPreimage, "utf8")).toBe(authored);
         const previous = manifest.files.find(
           (entry: { live: string }) =>
-            entry.live === path.join(stateDir, "state", "aurotrone.sqlite"),
+            entry.live === path.join(stateDir, "state", "max.sqlite"),
         ).preimage;
         using original = new DatabaseSync(previous, { readOnly: true });
         expect(original.prepare("PRAGMA user_version").get()?.user_version).toBe(41);
@@ -328,7 +328,7 @@ it.each([
       } else {
         expect(fs.existsSync(manifestFile)).toBe(false);
       }
-      using runtime = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
+      using runtime = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"));
       runtime.exec("PRAGMA journal_mode = WAL");
       await expect(prepareSharedAuthStoreOwnership(env)).resolves.toEqual({ location: "state-db" });
     });
@@ -340,31 +340,31 @@ it.each([true, false])(
   async (admits) => {
     const stateDir = dirs.make("state-upgrade-empty-restore-");
     const env = {
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-      AUROTRONE_LAUNCHER_IPC: "1",
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+      MAX_LAUNCHER_IPC: "1",
     };
     openClientCredentialCustody(env, { createIfMissing: true })?.close();
-    fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, '{"gateway":{"mode":"local"}}');
+    fs.writeFileSync(env.MAX_CONFIG_PATH, '{"gateway":{"mode":"local"}}');
     fs.mkdirSync(path.join(stateDir, "state"));
-    const file = path.join(stateDir, "state", "aurotrone.sqlite");
+    const file = path.join(stateDir, "state", "max.sqlite");
     {
       using db = new DatabaseSync(file);
-      db.exec(AUROTRONE_STATE_SCHEMA_SQL);
-      db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION};
+      db.exec(MAX_STATE_SCHEMA_SQL);
+      db.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION};
         INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at)
-          VALUES ('primary', 'global', ${AUROTRONE_STATE_SCHEMA_VERSION}, 1, 1);
-        INSERT INTO config_machine_state VALUES ('state.schema.contentVersion', '${AUROTRONE_STATE_SCHEMA_VERSION}', 1);`);
+          VALUES ('primary', 'global', ${MAX_STATE_SCHEMA_VERSION}, 1, 1);
+        INSERT INTO config_machine_state VALUES ('state.schema.contentVersion', '${MAX_STATE_SCHEMA_VERSION}', 1);`);
       runSqliteImmediateTransactionSync(db, () =>
         bindFreshClientCredentialStore(db, { env, path: file }),
       );
     }
-    await withEnvAsync({ ...env, AUROTRONE_LAUNCHER_IPC: undefined }, () =>
+    await withEnvAsync({ ...env, MAX_LAUNCHER_IPC: undefined }, () =>
       upgradeStateOnGatewayStart(process.env, () => true),
     );
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const original = fs.readFileSync(file);
-    const target = path.join("releases", "empty-release", "aurotrone");
+    const target = path.join("releases", "empty-release", "max");
     fs.mkdirSync(path.join(resolvePrefix(env), target), { recursive: true });
     const pending = await createTrialPending(
       {
@@ -398,20 +398,20 @@ it.each(["canary", "trial", "unreadable trial record"] as const)(
     vi.spyOn(processRole, "getDatabaseProcessRole").mockReturnValue("gateway");
     const stateDir = path.join(dirs.make("state-upgrade-release-corrupt-"), "state");
     const env = {
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
     };
-    const beta = path.join(stateDir, "agents", "beta", "agent", "aurotrone-agent.sqlite");
+    const beta = path.join(stateDir, "agents", "beta", "agent", "max-agent.sqlite");
     fs.mkdirSync(path.dirname(beta), { recursive: true });
     fs.mkdirSync(path.join(stateDir, "state"));
     fs.writeFileSync(
-      env.AUROTRONE_CONFIG_PATH,
+      env.MAX_CONFIG_PATH,
       JSON.stringify({ gateway: { mode: "local" }, agents: { entries: { main: {}, beta: {} } } }),
     );
-    const shared = path.join(stateDir, "state", "aurotrone.sqlite");
+    const shared = path.join(stateDir, "state", "max.sqlite");
     {
       using db = new DatabaseSync(shared);
-      db.exec(getAurotroneStatePredecessorSchema(41));
+      db.exec(getMaxStatePredecessorSchema(41));
       db.exec(`PRAGMA user_version = 41;
         INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at)
           VALUES ('primary', 'global', 41, 1, 1);`);
@@ -428,7 +428,7 @@ it.each(["canary", "trial", "unreadable trial record"] as const)(
       fs.writeFileSync(path.join(resolvePrefix(env), "releases", ".trial"), "{ not json");
     }
     if (release === "trial") {
-      const target = path.join("releases", "corrupt-release", "aurotrone");
+      const target = path.join("releases", "corrupt-release", "max");
       fs.mkdirSync(path.join(resolvePrefix(env), target), { recursive: true });
       const pending = await createTrialPending(
         { runId: "corrupt-trial", target, previous: stateDir, version: VERSION },
@@ -442,7 +442,7 @@ it.each(["canary", "trial", "unreadable trial record"] as const)(
         ? withAgentDatabaseStartupAdmission(start, { updateCanary: true })
         : start(),
     ).rejects.toThrow(
-      `Cannot inspect database ${beta}. Stop the Gateway, back up this database and its SQLite sidecars, then run "aurotrone doctor --session-sqlite recover --session-sqlite-agent beta"`,
+      `Cannot inspect database ${beta}. Stop the Gateway, back up this database and its SQLite sidecars, then run "max doctor --session-sqlite recover --session-sqlite-agent beta"`,
     );
     using original = new DatabaseSync(shared, { readOnly: true });
     expect(original.prepare("PRAGMA user_version").get()).toEqual({ user_version: 41 });

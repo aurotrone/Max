@@ -8,11 +8,11 @@ if (!process.send) {
   throw new Error("GitHub volume measurement requires Gateway IPC");
 }
 const scope = new AsyncLocalStorage<string>();
-const symbol = Symbol.for("aurotrone.benchmark.github-volume");
+const symbol = Symbol.for("max.benchmark.github-volume");
 Object.defineProperty(globalThis, symbol, { value: scope });
 const owner = new URL("../../src/gateway/server-methods.ts", import.meta.url).href;
 const prsOwner = new URL("../../src/gateway/control-ui-session-prs.ts", import.meta.url).href;
-const override = process.env.AUROTRONE_BENCH_GITHUB_VOLUME_OWNER;
+const override = process.env.MAX_BENCH_GITHUB_VOLUME_OWNER;
 const selectedOwner = override ? pathToFileURL(resolve(override)).href : prsOwner;
 if (dirname(fileURLToPath(selectedOwner)) !== dirname(fileURLToPath(prsOwner))) {
   throw new Error("GitHub volume owner override must be adjacent to source");
@@ -43,7 +43,7 @@ registerHooks({
           source.replace(declaration, "async function loadControlUiSessionPullRequestsObserved(") +
           `
 ${match[1] ? "export " : ""}function loadControlUiSessionPullRequests(...args) {
-  const scope = globalThis[Symbol.for("aurotrone.benchmark.github-volume")];
+  const scope = globalThis[Symbol.for("max.benchmark.github-volume")];
   return scope.run(scope.getStore() ?? "sessionPullRequests.background",
     () => loadControlUiSessionPullRequestsObserved(...args));
 }
@@ -66,7 +66,7 @@ ${match[1] ? "export " : ""}function loadControlUiSessionPullRequests(...args) {
         source.replace(declaration, "async function handleGatewayRequestObserved(") +
         `
 ${match[1] ? "export " : ""}function handleGatewayRequest(...args) {
-  return globalThis[Symbol.for("aurotrone.benchmark.github-volume")].run(args[0].req.method,
+  return globalThis[Symbol.for("max.benchmark.github-volume")].run(args[0].req.method,
     () => handleGatewayRequestObserved(...args));
 }
 `,
@@ -74,7 +74,7 @@ ${match[1] ? "export " : ""}function handleGatewayRequest(...args) {
   },
 });
 
-const port = Number(process.env.AUROTRONE_BENCH_GITHUB_VOLUME_PORT);
+const port = Number(process.env.MAX_BENCH_GITHUB_VOLUME_PORT);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error("GitHub volume measurement requires its loopback fixture port");
 }

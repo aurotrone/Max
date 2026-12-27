@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { Command } from "commander";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { readConfigFileSnapshotForWrite } from "aurotrone/plugin-sdk/config-mutation";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { readConfigFileSnapshotForWrite } from "max/plugin-sdk/config-mutation";
 import { afterEach, expect, it, vi } from "vitest";
 
 const { mutateConfigMock, prompterMock, readSnapshotMock } = vi.hoisted(() => ({
@@ -16,12 +16,12 @@ const { mutateConfigMock, prompterMock, readSnapshotMock } = vi.hoisted(() => ({
   readSnapshotMock: vi.fn<typeof readConfigFileSnapshotForWrite>(),
 }));
 // mock-isolation: Migration assertions must not read or write the operator's config.
-vi.mock("aurotrone/plugin-sdk/config-mutation", () => ({
+vi.mock("max/plugin-sdk/config-mutation", () => ({
   mutateConfigFile: mutateConfigMock,
   readConfigFileSnapshotForWrite: readSnapshotMock,
 }));
 // mock-isolation: Migration decisions use the fixture prompter, never an interactive terminal.
-vi.mock("aurotrone/plugin-sdk/setup-runtime", () => ({ createClackPrompter: () => prompterMock }));
+vi.mock("max/plugin-sdk/setup-runtime", () => ({ createClackPrompter: () => prompterMock }));
 
 import { registerFileTransferCli } from "./cli.js";
 
@@ -34,7 +34,7 @@ function prepare({
   action = "",
   confirmed = true,
 } = {}) {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     ...(remote ? { gateway: { mode: "remote" as const } } : {}),
     plugins: {
       entries: {
@@ -46,7 +46,7 @@ function prepare({
     snapshot: {
       valid: true,
       hash: "hash",
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       exists: true,
       raw: JSON.stringify(config),
       parsed: config,
@@ -84,7 +84,7 @@ function prepare({
 async function migrate(...flags: string[]) {
   const program = new Command();
   registerFileTransferCli(program);
-  await program.parseAsync(["node", "aurotrone", "file-transfer", "approvals", "migrate", ...flags]);
+  await program.parseAsync(["node", "max", "file-transfer", "approvals", "migrate", ...flags]);
 }
 afterEach(() => {
   vi.resetAllMocks();
@@ -104,7 +104,7 @@ it("reports unresolved legacy permissions as JSON without prompting or writing",
   expect(JSON.parse(stdout.mock.calls.map(([chunk]) => String(chunk)).join(""))).toMatchObject({
     status: "needs-input",
     changed: false,
-    command: "aurotrone file-transfer approvals migrate",
+    command: "max file-transfer approvals migrate",
   });
   expect(process.exitCode).toBe(2);
   expect(mutateConfigMock).not.toHaveBeenCalled();

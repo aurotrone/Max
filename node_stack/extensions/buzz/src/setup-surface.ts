@@ -1,13 +1,13 @@
 import { isIP } from "node:net";
 import { generateSecretKey, nip19 } from "nostr-tools";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   patchTopLevelChannelConfigSection,
   promptAccountId,
   runSingleChannelSecretStep,
   type ChannelSetupWizardAdapter,
   type SecretInput,
-} from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/setup";
 import { listBuzzAccountIds, resolveBuzzAccountConfig } from "./account-config.js";
 import { waitForBuzzRoomAccess } from "./room-access-wait.js";
 import { discoverBuzzRooms, type BuzzDiscoveredRoom } from "./room-discovery.js";
@@ -41,13 +41,13 @@ function isRemoteInsecureRelayUrl(value: string): boolean {
 }
 
 async function resolveSetupCredential(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   field: "privateKey" | "authTag";
 }): Promise<string | undefined> {
   const { config, configPath, allowEnv } = resolveBuzzAccountConfig(params);
   const { resolveConfiguredSecretInputWithFallback } =
-    await import("aurotrone/plugin-sdk/secret-input-runtime");
+    await import("max/plugin-sdk/secret-input-runtime");
   const resolved = await resolveConfiguredSecretInputWithFallback({
     config: params.cfg,
     env: process.env,
@@ -237,10 +237,10 @@ export const buzzSetupWizard: ChannelSetupWizardAdapter = {
           "Run as the existing human room owner/admin:",
           `buzz channels add-member --channel <ROOM_UUID> --pubkey ${publicKey} --role bot`,
           "",
-          "Aurotrone is waiting for Buzz to confirm the Bot role automatically.",
+          "Max is waiting for Buzz to confirm the Bot role automatically.",
           "Local `just dev` needs no separate community-member step.",
           `Closed relay only: first run buzz-admin add-member --pubkey ${publicKey} --role member.`,
-          "Never paste that human private key into Aurotrone.",
+          "Never paste that human private key into Max.",
         ].join("\n"),
         "Buzz room access required",
       );

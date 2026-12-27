@@ -1,4 +1,4 @@
-import { createWorkspaceMemoryFileClient } from "aurotrone/plugin-sdk/agent-workspace-runtime";
+import { createWorkspaceMemoryFileClient } from "max/plugin-sdk/agent-workspace-runtime";
 import { runNodeWorkspaceWorker, type NodeWorkspaceWorkerOptions } from "./workspace-worker.js";
 
 export function createNodeWorkspaceMemory(options: NodeWorkspaceWorkerOptions) {

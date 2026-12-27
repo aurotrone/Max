@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { planModelsJsonForTest } from "./models-config.plan.test-support.js";
 import * as providers from "./models-config.providers.implicit.js";
@@ -28,7 +28,7 @@ function createExplicitProvider(): ProviderConfig {
 describe("models-config plan: replace mode skips implicit discovery", () => {
   it("skips implicit discovery in replace mode", async () => {
     const explicitProvider = createExplicitProvider();
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       models: { mode: "replace", providers: { explicit: explicitProvider } },
     };
     const resolveImplicitSpy = vi
@@ -36,7 +36,7 @@ describe("models-config plan: replace mode skips implicit discovery", () => {
       .mockResolvedValue({ unwanted: explicitProvider });
     const plan = await planModelsJsonForTest({
       cfg,
-      agentDir: "/tmp/aurotrone-models-config-replace-test",
+      agentDir: "/tmp/max-models-config-replace-test",
       env: {},
       pluginMetadataSnapshot: createPluginMetadataSnapshotFixture(),
     });

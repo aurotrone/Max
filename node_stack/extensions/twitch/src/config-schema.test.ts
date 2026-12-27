@@ -1,5 +1,5 @@
-import { buildChannelConfigSchema } from "aurotrone/plugin-sdk/channel-config-schema";
-import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
+import { buildChannelConfigSchema } from "max/plugin-sdk/channel-config-schema";
+import { validateJsonSchemaValue } from "max/plugin-sdk/json-schema-runtime";
 import { describe, expect, it } from "vitest";
 import { TwitchConfigSchema } from "./config-schema.js";
 
@@ -20,10 +20,10 @@ describe("TwitchConfigSchema JSON schema", () => {
     expect(
       validateTwitchConfig({
         enabled: false,
-        username: "aurotrone",
+        username: "max",
         accessToken: "oauth:test",
         clientId: "test-client-id",
-        channel: "aurotrone-test",
+        channel: "max-test",
       }),
     ).toBe(true);
   });
@@ -35,10 +35,10 @@ describe("TwitchConfigSchema JSON schema", () => {
         defaultAccount: "stream",
         accounts: {
           stream: {
-            username: "aurotrone",
+            username: "max",
             accessToken: "oauth:test",
             clientId: "test-client-id",
-            channel: "aurotrone-test",
+            channel: "max-test",
           },
         },
       }),

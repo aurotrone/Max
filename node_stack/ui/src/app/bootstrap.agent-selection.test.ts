@@ -1,4 +1,4 @@
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { AgentsListResult } from "../api/types.ts";
@@ -66,10 +66,10 @@ afterEach(() => {
 });
 
 it.each([
-  ["global", "aurotrone", ["dummy", "aurotrone"], false, "/chat/aurotrone"],
+  ["global", "max", ["dummy", "max"], false, "/chat/max"],
   ["global", "removed", ["dummy"], false, "/chat/dummy"],
-  ["global", "aurotrone", ["dummy", "aurotrone"], true, "/chat/aurotrone"],
-  ["workspace", "aurotrone", ["dummy", "aurotrone"], true, "/chat/aurotrone/workspace"],
+  ["global", "max", ["dummy", "max"], true, "/chat/max"],
+  ["workspace", "max", ["dummy", "max"], true, "/chat/max/workspace"],
 ] as const)(
   "restores %s remembering %s from roster %j (cold: %s)",
   async (sessionKey, selectedAgentId, ids, cold, pathname) => {
@@ -158,12 +158,12 @@ it.each([
   { name: "unsaved target agent", selectedAgentId: undefined },
 ])("hydrates the $name during native Gateway handoff", ({ selectedAgentId }) => {
   const targetGatewayUrl = `wss://native-${selectedAgentId ?? "unset"}.example`;
-  const targetSettingsKey = `aurotrone.control.settings.v1:${gatewayOriginScope(targetGatewayUrl)}`;
+  const targetSettingsKey = `max.control.settings.v1:${gatewayOriginScope(targetGatewayUrl)}`;
 
   try {
     saveSelection("global", { gatewayUrl: targetGatewayUrl, selectedAgentId });
     saveSelection("agent:dummy:main", { selectedAgentId: "dummy" });
-    window["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = {
+    window["__MAX_NATIVE_CONTROL_AUTH__"] = {
       gatewayUrl: targetGatewayUrl,
       token: "native-token",
     };
@@ -180,7 +180,7 @@ it.each([
     });
   } finally {
     runtime?.stop();
-    delete window["__AUROTRONE_NATIVE_CONTROL_AUTH__"];
+    delete window["__MAX_NATIVE_CONTROL_AUTH__"];
     localStorage.removeItem(targetSettingsKey);
   }
 });

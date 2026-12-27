@@ -1,4 +1,4 @@
-import type { AgentMessage } from "@aurotrone/agent-core";
+import type { AgentMessage } from "@max/agent-core";
 import { describe, expect, it } from "vitest";
 import { makeAgentAssistantMessage } from "../../agents/test-helpers/agent-message-fixtures.js";
 import { createModelContextPairing, PREFIX_TOOL_OWNER } from "./session-model-context-pairing.js";
@@ -22,7 +22,7 @@ function result(id: string, synthetic = false): Extract<AgentMessage, { role: "t
     toolName: "read",
     content: [{ type: "text", text: synthetic ? "missing" : "output" }],
     isError: synthetic,
-    ...(synthetic ? { details: { aurotroneSyntheticMissingToolResult: true } } : {}),
+    ...(synthetic ? { details: { maxSyntheticMissingToolResult: true } } : {}),
     timestamp: 0,
   };
 }

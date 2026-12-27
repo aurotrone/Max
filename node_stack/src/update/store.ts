@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { acquireFileLock } from "@aurotrone/fs-safe/file-lock";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { acquireFileLock } from "@max/fs-safe/file-lock";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { resolveConfigPath } from "../config/paths.js";
 import { syncDirectoryIfSupported } from "../infra/directory-durability.js";
 import { visitDirectoryTreeStrictSync } from "../infra/directory-walk.js";
 import { hasErrnoCode, ignoreMissingPath } from "../infra/errno.js";
 import { resolveGitReleasePrefix, servingGitReleaseSlot } from "../infra/git-release-paths.js";
 import { readJsonIfExists } from "../infra/json-files.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { collectPackageReleases } from "../infra/package-release-retention.js";
 import { readPackageReleaseSlotSync } from "../infra/package-release-slot-path.js";
 import {
@@ -68,7 +68,7 @@ export async function allocateStaging(
   const staging = path.join(prefix, "releases", `.staging-${randomUUID()}`);
   await fs.mkdir(path.dirname(staging), { recursive: true });
   await fs.mkdir(staging);
-  return { id, path: staging, releaseRoot: path.join(staging, "aurotrone") };
+  return { id, path: staging, releaseRoot: path.join(staging, "max") };
 }
 
 export async function publishStaging(staging: Staging): Promise<string> {
@@ -203,7 +203,7 @@ export async function acquireUpdateLock(
   };
   try {
     const held = await acquireFileLock(file, {
-      managerKey: "aurotrone.update.prepare",
+      managerKey: "max.update.prepare",
       lockPath: file,
       payload: () => lock,
       retry: { retries: 0 },
@@ -246,10 +246,10 @@ export async function retireDeadUpdateLock(
 }
 
 export async function switchLink(target: string, prefix = resolvePrefix()): Promise<void> {
-  const slot = path.join(prefix, "aurotrone");
+  const slot = path.join(prefix, "max");
   const current = await fs.lstat(slot).catch(ignoreMissingPath);
   if (!current) {
-    const temporary = path.join(prefix, `.aurotrone.release-link-${process.pid}-${randomUUID()}`);
+    const temporary = path.join(prefix, `.max.release-link-${process.pid}-${randomUUID()}`);
     await fs.symlink(path.resolve(prefix, target), temporary, "junction");
     await fs.rename(temporary, slot);
     await syncDirectoryIfSupported(prefix);
@@ -274,11 +274,11 @@ export async function collectReleases(
   const trial = await readTrial(prefix);
   const { env, keep = [], reclaimSurplus } = options;
   const targets = trial ? [trial.target, trial.previous].map((p) => path.resolve(prefix, p)) : [];
-  const updater = reclaimSurplus && resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+  const updater = reclaimSurplus && resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
   return collectPackageReleases({
     prefix,
     env,
-    slot: path.join(prefix, "aurotrone"),
+    slot: path.join(prefix, "max"),
     keep: [...keep, ...targets, ...(updater ? [updater] : [])],
     reclaimSurplus: Boolean(reclaimSurplus && trial?.v === 2),
   });

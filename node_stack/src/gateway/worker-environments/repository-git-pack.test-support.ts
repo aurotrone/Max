@@ -18,7 +18,7 @@ type RepositoryPackProducer = NonNullable<
   Parameters<typeof createWorkerProjectPreparation>[0]["prepareRepositoryGitPack"]
 >;
 
-export const URL = "https://github.com/aurotrone/private-preparation-fixture.git";
+export const URL = "https://github.com/max/private-preparation-fixture.git";
 export const TOKEN = "synthetic-fixture-token+/";
 export const AUTHORIZATION = `Basic ${Buffer.from(`x-access-token:${TOKEN}`).toString("base64")}`;
 const executeGitCommand = gitExec.executeGitCommand;
@@ -68,9 +68,9 @@ export async function fixture(fixtureOptions: { setupRecipe?: boolean; bulk?: bo
     await fs.writeFile(path.join(source, "bulk.bin"), randomBytes(128 * 1024));
   }
   if (fixtureOptions.setupRecipe !== false) {
-    await fs.mkdir(path.join(source, ".aurotrone"));
+    await fs.mkdir(path.join(source, ".max"));
     await fs.writeFile(
-      path.join(source, ".aurotrone/worktree-setup.sh"),
+      path.join(source, ".max/worktree-setup.sh"),
       '#!/bin/sh\nset -eu\nmkdir -p build\ncat input.txt > build/result\nprintf "setup\\n" >> "$HOME/count"\n',
       { mode: 0o755 },
     );
@@ -79,7 +79,7 @@ export async function fixture(fixtureOptions: { setupRecipe?: boolean; bulk?: bo
   const setupRecipe =
     fixtureOptions.setupRecipe === false
       ? undefined
-      : await requireGit(source, ["rev-parse", "HEAD:.aurotrone/worktree-setup.sh"]);
+      : await requireGit(source, ["rev-parse", "HEAD:.max/worktree-setup.sh"]);
   const tree = await requireGit(source, ["rev-parse", "HEAD^{tree}"]);
   const later = await commit("later", "later");
   await requireGit(root, ["clone", "--quiet", "--bare", "--no-local", source, remote]);

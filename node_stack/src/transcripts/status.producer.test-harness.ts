@@ -4,7 +4,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createTranscriptsTool } from "../agents/tools/transcripts-tool.js";
 import { createPluginMetadataSnapshot } from "../config/plugin-auto-enable.test-helpers.js";
 import { resetConfigRuntimeState } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { selectCurrentPluginMetadataCache } from "../plugins/current-plugin-metadata-state.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
 import {
@@ -19,9 +19,9 @@ import {
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { startTranscripts } from "./capture.js";
 import { clearTranscriptCapturesForTest } from "./capture.test-support.js";
 import type { TranscriptSourceProvider } from "./provider-types.js";
@@ -50,8 +50,8 @@ export function useTranscriptStatusFixture() {
     await clearTranscriptCapturesForTest();
     resetConfigRuntimeState();
     vi.useRealTimers();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     restoreActivePluginRegistrySnapshot(previousRegistry);
     selectCurrentPluginMetadataCache(previousCache);
     await retirePluginCache(cache);
@@ -60,16 +60,16 @@ export function useTranscriptStatusFixture() {
   });
 
   return function fixture(
-    config: AurotroneConfig = { transcripts: { autoStart: [transcriptStatusRoom] } },
+    config: MaxConfig = { transcripts: { autoStart: [transcriptStatusRoom] } },
   ) {
     const stateDir = tempDirs.make("transcript-status-producer-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     setCurrentPluginMetadataSnapshot(
       createPluginMetadataSnapshot({ config, manifestRegistry: { plugins: [], diagnostics: [] } }),
       { config },
     );
     const store = new TranscriptsStore(path.join(stateDir, "transcripts"), {
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
     });
     const provider: TranscriptSourceProvider = {
       id: transcriptStatusRoom.providerId,

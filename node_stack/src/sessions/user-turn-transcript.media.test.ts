@@ -29,7 +29,7 @@ describe("buildPersistedUserTurnMediaInputsFromFields", () => {
     expect(
       buildPersistedUserTurnMediaInputsFromFields({
         ...userMessage,
-        __aurotrone: { media: structuredClone(media) },
+        __max: { media: structuredClone(media) },
       }),
     ).toEqual(media.map((fact) => Object.assign({}, fact, { kind: "image" })));
   });
@@ -42,12 +42,12 @@ describe("buildPersistedUserTurnMediaInputsFromFields", () => {
 
 it.each<[string, MediaFields, string | undefined, number]>([
   ["legacy-only", { MediaPath: "/media/legacy.png", MediaType: "image/png" }, undefined, 0],
-  ["sparse", { __aurotrone: { media: [{}, { path: sparsePath }] } }, sparsePath, 1],
+  ["sparse", { __max: { media: [{}, { path: sparsePath }] } }, sparsePath, 1],
 ])("reconstructs %s rows from canonical facts first", (_name, fields, expectedPath, index) => {
   const message: PersistedUserTurnMessage = {
     ...userMessage,
     ...fields,
-    __aurotrone: { ...fields["__aurotrone"], lateMedia: true },
+    __max: { ...fields["__max"], lateMedia: true },
   };
   const projection = buildLateMediaAttachedProjection(message);
   expect(projection.media[index]?.path).toBe(expectedPath);
@@ -92,6 +92,6 @@ it.each<[string, PersistedUserTurnMediaInput | undefined, unknown?]>([
     expect(message).not.toHaveProperty("MediaPaths");
     expect(message).not.toHaveProperty("MediaType");
     expect(message).not.toHaveProperty("MediaTypes");
-    expect(message["__aurotrone"]?.media).toEqual(expectedMedia && [expectedMedia]);
+    expect(message["__max"]?.media).toEqual(expectedMedia && [expectedMedia]);
   },
 );

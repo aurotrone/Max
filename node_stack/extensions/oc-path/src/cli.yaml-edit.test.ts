@@ -1,10 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTestRuntime, pathSetCommand, stderrText, stdoutText } from "./cli.test-support.js";
 
-describe("aurotrone path set YAML byte fidelity", () => {
+describe("max path set YAML byte fidelity", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   it.each([

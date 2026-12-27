@@ -1,4 +1,4 @@
-import { readSessionMessageIdentity } from "@aurotrone/gateway-client/browser";
+import { readSessionMessageIdentity } from "@max/gateway-client/browser";
 import { describe, expect, it } from "vitest";
 import {
   messageSubagentCompletions,
@@ -125,7 +125,7 @@ describe("background run lifecycle projection", () => {
         messages.unshift(
           makeMessage("compaction", 1, {
             role: "system",
-            __aurotrone: {
+            __max: {
               id: "compaction",
               kind: "compaction",
               tokensBefore: 251440,
@@ -162,13 +162,13 @@ describe("background run lifecycle projection", () => {
       fields: {
         content: [],
         stopReason: "toolUse",
-        __aurotrone: { runId: "background", runTerminal: true },
+        __max: { runId: "background", runTerminal: true },
       },
     },
     { name: "silent stop", fields: { content: [], stopReason: "stop" } },
     { name: "explicit final answer", fields: { content: "Done.", phase: "final_answer" } },
     { name: "error", fields: { content: [], stopReason: "error" } },
-    { name: "abort metadata", fields: { content: [], aurotroneAbort: { aborted: true } } },
+    { name: "abort metadata", fields: { content: [], maxAbort: { aborted: true } } },
   ])("does not revive $name from a stale active list", ({ fields }) => {
     const terminal = makeMessage("terminal", 4, { runId: "background", ...fields });
     const result = fixture([...toolRun("background"), terminal], ["background"]);
@@ -198,15 +198,15 @@ describe("background run lifecycle projection", () => {
     { name: "commentary", fields: { phase: "commentary" } },
     {
       name: "keyed stream",
-      fields: { aurotroneStreamFallback: { itemId: "progress", source: "segment" } },
+      fields: { maxStreamFallback: { itemId: "progress", source: "segment" } },
     },
     {
       name: "reasoning mirror",
-      fields: { __aurotrone: { runId: "background", mirrorOrigin: "codex-app-server" } },
+      fields: { __max: { runId: "background", mirrorOrigin: "codex-app-server" } },
     },
     {
       name: "provider speech",
-      fields: { __aurotrone: { runId: "background", voiceTranscript: "provider-owned" } },
+      fields: { __max: { runId: "background", voiceTranscript: "provider-owned" } },
     },
   ])("does not mistake stopped $name for a terminal", ({ fields }) => {
     const progress = makeMessage("progress", 1, {
@@ -264,7 +264,7 @@ describe("self-woken continuation projection", () => {
     row(`${runId}-call`, seq, runId, {
       stopReason: "toolUse",
       content: [{ type: "toolCall", id: `${runId}-tool`, name: "exec", arguments: {} }],
-      __aurotrone: {
+      __max: {
         id: `${runId}-call`,
         seq,
         runId,
@@ -284,7 +284,7 @@ describe("self-woken continuation projection", () => {
       phase: "commentary",
       content: [{ type: "subagent_completion" }],
       subagentCompletions: completions,
-      __aurotrone: {
+      __max: {
         id: "receipt",
         seq: 3,
         runId: "settle",

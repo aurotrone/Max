@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   diagnosticErrorCategory,
   diagnosticErrorFailureKind,

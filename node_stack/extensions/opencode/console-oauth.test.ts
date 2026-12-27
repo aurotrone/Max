@@ -1,5 +1,5 @@
-import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
-import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
+import type { ProviderAuthContext } from "max/plugin-sdk/plugin-entry";
+import type { OAuthCredential } from "max/plugin-sdk/provider-auth";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { loginOpencodeConsole, refreshOpencodeConsoleCredential } from "./console-oauth.js";
 
@@ -8,13 +8,13 @@ const { guardedFetch, release } = vi.hoisted(() => ({
   release: vi.fn(async () => {}),
 }));
 // mock-isolation: every Console request is answered here; the real guarded fetch would reach opencode.ai.
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: guardedFetch }));
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: guardedFetch }));
 
 const devicePayload = {
   device_code: "device-secret",
   user_code: "ABCD-EFGH",
   verification_uri: "/console/device",
-  verification_uri_complete: "/console/device?user_code=ABCD-EFGH&client_id=aurotrone",
+  verification_uri_complete: "/console/device?user_code=ABCD-EFGH&client_id=max",
   expires_in: 600,
   interval: 1,
 };
@@ -66,7 +66,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-it("signs in as Aurotrone's own Console client on Console's own origin, backing off on slow_down", async () => {
+it("signs in as Max's own Console client on Console's own origin, backing off on slow_down", async () => {
   reply(devicePayload);
   reply({ error: "authorization_pending" }, 400);
   reply({ error: "slow_down" }, 400);
@@ -76,7 +76,7 @@ it("signs in as Aurotrone's own Console client on Console's own origin, backing 
   const result = loginOpencodeConsole(ctx);
   await vi.advanceTimersByTimeAsync(0);
   expect(ctx.openUrl).toHaveBeenCalledWith(
-    "https://opencode.ai/console/device?user_code=ABCD-EFGH&client_id=aurotrone",
+    "https://opencode.ai/console/device?user_code=ABCD-EFGH&client_id=max",
   );
   await vi.advanceTimersByTimeAsync(2_000);
   expect(guardedFetch).toHaveBeenCalledTimes(3);
@@ -94,10 +94,10 @@ it("signs in as Aurotrone's own Console client on Console's own origin, backing 
     requireHttps: true,
     policy: { hostnameAllowlist: ["opencode.ai"] },
   });
-  expect(body(0)).toEqual({ client_id: "aurotrone", supports_org_scope: true });
+  expect(body(0)).toEqual({ client_id: "max", supports_org_scope: true });
   expect(request(3).url).toBe("https://opencode.ai/console/auth/device/token");
   expect(body(3)).toEqual({
-    client_id: "aurotrone",
+    client_id: "max",
     grant_type: "urn:ietf:params:oauth:grant-type:device_code",
     device_code: "device-secret",
   });
@@ -141,7 +141,7 @@ it("refreshes with the stored refresh token and keeps the rotated one, never the
     expires: Date.now() + 3_300_000,
   });
   expect(body(0)).toEqual({
-    client_id: "aurotrone",
+    client_id: "max",
     grant_type: "refresh_token",
     refresh_token: "old-refresh",
   });

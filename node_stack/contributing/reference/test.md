@@ -1,15 +1,15 @@
 ---
-summary: "Index of the Aurotrone testing reference, one page per reader job"
+summary: "Index of the Max testing reference, one page per reader job"
 read_when:
   - Running or fixing tests
 title: "Tests"
 ---
 
-- Full testing kit (suites, live, Docker): [Testing](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing.md)
-- Update and plugin package validation: [Testing updates and plugins](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing-updates-plugins.md)
+- Full testing kit (suites, live, Docker): [Testing](https://github.com/max/Max/blob/main/contributing/help/testing.md)
+- Update and plugin package validation: [Testing updates and plugins](https://github.com/max/Max/blob/main/contributing/help/testing-updates-plugins.md)
 
 For proof selection, follow the canonical
-[proof policy](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/aurotrone-testing/SKILL.md#proof-policy).
+[proof policy](https://github.com/max/Max/blob/main/.agents/skills/max-testing/SKILL.md#proof-policy).
 
 This page is an index. The testing reference is documented on six pages, one
 per reader job. Open the page that matches your task.
@@ -27,11 +27,11 @@ per reader job. Open the page that matches your task.
 
 For ordinary local tests, start at `test.md#routine-local-order`
 ([routine local order](test/local.md#routine-local-order)) and
-`#core-commands`; read [CI](https://github.com/aurotrone/aurotrone/blob/main/contributing/ci.md) when scope or runner behavior matters.
+`#core-commands`; read [CI](https://github.com/max/Max/blob/main/contributing/ci.md) when scope or runner behavior matters.
 Follow the touched subtree's `AGENTS.md`.
 
 `pnpm verify` runs the full `check` and then `test` when that scope is justified.
-For worker-sensitive failures, `AUROTRONE_VITEST_MAX_WORKERS=1 pnpm test <path>`
+For worker-sensitive failures, `MAX_VITEST_MAX_WORKERS=1 pnpm test <path>`
 provides a focused serial probe; do not make a forced environment the repair.
 Inspect changed checks with `node scripts/check-changed.mjs --dry-run -- <paths...>`
 before running the selected plan.
@@ -69,6 +69,6 @@ resolves. Each entry points at the page that now holds the content.
 
 ## Related
 
-- [Testing](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing.md)
-- [Testing live](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing-live.md)
-- [Testing updates and plugins](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing-updates-plugins.md)
+- [Testing](https://github.com/max/Max/blob/main/contributing/help/testing.md)
+- [Testing live](https://github.com/max/Max/blob/main/contributing/help/testing-live.md)
+- [Testing updates and plugins](https://github.com/max/Max/blob/main/contributing/help/testing-updates-plugins.md)

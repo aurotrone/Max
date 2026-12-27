@@ -1,9 +1,9 @@
-import type { GoogleChatConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { GoogleChatConfig, MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   applyResolvedAssignments,
   createResolverContext,
   resolveSecretRefValues,
-} from "aurotrone/plugin-sdk/secret-ref-runtime";
+} from "max/plugin-sdk/secret-ref-runtime";
 import { describe, expect, it } from "vitest";
 import { collectRuntimeConfigAssignments } from "./secret-contract.js";
 
@@ -65,7 +65,7 @@ describe("googlechat secret contract", () => {
         work: { enabled: true, serviceAccount: envRef("GOOGLECHAT_SERVICE_ACCOUNT") },
       },
     });
-    const resolvedConfig: AurotroneConfig = structuredClone(sourceConfig);
+    const resolvedConfig: MaxConfig = structuredClone(sourceConfig);
     const context = createResolverContext({
       sourceConfig,
       env: { GOOGLECHAT_SERVICE_ACCOUNT: '{"client_email":"bot@example.com"}' },

@@ -16,10 +16,10 @@ const SCREENSHOT_NAMES = [
   "04-settings-connected",
 ];
 const SCREENSHOT_TEST_IDENTIFIERS = [
-  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseControlScreenshot",
-  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseChatScreenshot",
-  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseAgentScreenshot",
-  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseSettingsScreenshot",
+  "MaxUITests/MaxSnapshotUITests/testReleaseControlScreenshot",
+  "MaxUITests/MaxSnapshotUITests/testReleaseChatScreenshot",
+  "MaxUITests/MaxSnapshotUITests/testReleaseAgentScreenshot",
+  "MaxUITests/MaxSnapshotUITests/testReleaseSettingsScreenshot",
 ];
 const FAMILY_SPECS = {
   iphone: {
@@ -39,7 +39,7 @@ const FAMILY_SPECS = {
   },
 };
 const ATTEMPT_MODEL = Object.freeze({
-  owner: "aurotrone",
+  owner: "max",
   unit: "device XCTest invocation",
   maxAttempts: 1,
 });
@@ -216,13 +216,13 @@ function collectScreenshots({ family, screenshotDirectory, familyDirectory, spec
 function readCaptureAttemptLedger(xcresultDirectory) {
   const ledgerPath = path.join(xcresultDirectory, CAPTURE_ATTEMPTS_FILENAME);
   if (!fs.existsSync(ledgerPath) || !fs.statSync(ledgerPath).isFile()) {
-    fail(`missing Aurotrone capture attempt ledger: ${ledgerPath}`);
+    fail(`missing Max capture attempt ledger: ${ledgerPath}`);
   }
   let ledger;
   try {
     ledger = JSON.parse(fs.readFileSync(ledgerPath, "utf8"));
   } catch (error) {
-    return fail(`invalid Aurotrone capture attempt ledger: ${String(error)}`);
+    return fail(`invalid Max capture attempt ledger: ${String(error)}`);
   }
   const expectedKeys = ["attempts", "schemaVersion"];
   const actualKeys =
@@ -230,10 +230,10 @@ function readCaptureAttemptLedger(xcresultDirectory) {
       ? Object.keys(ledger).toSorted((left, right) => left.localeCompare(right))
       : [];
   if (actualKeys.join("\n") !== expectedKeys.join("\n")) {
-    fail("Aurotrone capture attempt ledger has an unexpected shape");
+    fail("Max capture attempt ledger has an unexpected shape");
   }
   if (ledger.schemaVersion !== 2 || !Array.isArray(ledger.attempts)) {
-    fail("Aurotrone capture attempt ledger has an unsupported schema");
+    fail("Max capture attempt ledger has an unsupported schema");
   }
   return ledger.attempts;
 }
@@ -252,7 +252,7 @@ function collectCaptureAttempts({
     (entry) => entry.deviceName === deviceName,
   );
   if (ledgerEntries.length !== 1 || ledgerEntries[0].attempt !== 1) {
-    fail(`${deviceName} expected exactly one Aurotrone capture attempt`);
+    fail(`${deviceName} expected exactly one Max capture attempt`);
   }
   const [entry] = ledgerEntries;
   const expectedKeys = ["attempt", "captureOutcome", "deviceName"];
@@ -349,7 +349,7 @@ export function collectIosScreenshotEvidence({
         ),
     )
   ) {
-    fail("Aurotrone capture evidence contains unexpected entries");
+    fail("Max capture evidence contains unexpected entries");
   }
   const captureSource = {
     xcresultNames: entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),

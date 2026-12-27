@@ -90,7 +90,7 @@ async function replyTo(
 }
 
 const privateLabels = /openai|anthropic|gpt-5\.5|claude|private-account|invalid_grant/iu;
-const shellGuidance = /\baurotrone\s+(?:doctor|configure|logs|models\s+auth)\b|--profile-id/iu;
+const shellGuidance = /\bmax\s+(?:doctor|configure|logs|models\s+auth)\b|--profile-id/iu;
 const readerRepair =
   /(?:^|[.!?]\s+)(?:⚠️\s*)?(?:please\s+)?(?:open|visit|go to|configure|repair|sign in|log in|set up|update|check your|add (?:a|an|your)|pay|switch)\b|\/login\b/iu;
 const missingSetup =
@@ -275,7 +275,7 @@ describe("provider failures in configured shared rooms", () => {
     expect(providerFailureAudience).toBeUndefined();
     expect(run.senderIsOwner).toBe(false);
     expect(run.senderId).toBeUndefined();
-    expect((await replyTo(missingKey(), room)).text).toContain("aurotrone doctor --fix");
+    expect((await replyTo(missingKey(), room)).text).toContain("max doctor --fix");
   });
 
   it.each([
@@ -284,7 +284,7 @@ describe("provider failures in configured shared rooms", () => {
     ["a wildcard-only owner list", member, ["*"]],
     ["an owner configured only on another channel", member, [`telegram:${ownerId}`]],
   ] as const)("keeps existing setup guidance for %s", async (_label, ctx, owners) => {
-    expect((await replyTo(missingKey(), ctx, owners)).text).toContain("aurotrone doctor --fix");
+    expect((await replyTo(missingKey(), ctx, owners)).text).toContain("max doctor --fix");
   });
 
   it("does not apply a room notice to an internal delivery", async () => {
@@ -357,7 +357,7 @@ describe("provider failures in configured shared rooms", () => {
         kind: "final",
         payload: {
           isError: true,
-          text: `⚠️ ${warning}${deadline}.${ctx === owner ? " The Gateway owner can choose another model under Models in the Aurotrone app." : ""}`,
+          text: `⚠️ ${warning}${deadline}.${ctx === owner ? " The Gateway owner can choose another model under Models in the Max app." : ""}`,
         },
       });
     }

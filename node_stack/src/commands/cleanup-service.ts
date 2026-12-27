@@ -12,7 +12,7 @@ export async function stopGatewayForCleanup(
   if (isNixMode) {
     if (uninstall) {
       runtime.error(
-        `Nix mode detected; service uninstall is disabled. Manage the service through your Nix profile instead, then run ${formatCliCommand("aurotrone status")} to verify.`,
+        `Nix mode detected; service uninstall is disabled. Manage the service through your Nix profile instead, then run ${formatCliCommand("max status")} to verify.`,
       );
     }
     return !uninstall;
@@ -20,7 +20,7 @@ export async function stopGatewayForCleanup(
   const reportFailure = (label: string, error: unknown, nextStep: string) => {
     runtime.error(
       uninstall
-        ? `${label}: ${formatErrorMessage(error)}. Run ${formatCliCommand("aurotrone gateway status --deep")} ${nextStep}.`
+        ? `${label}: ${formatErrorMessage(error)}. Run ${formatCliCommand("max gateway status --deep")} ${nextStep}.`
         : `${label}: ${String(error)}`,
     );
   };

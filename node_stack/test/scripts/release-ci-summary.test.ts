@@ -12,7 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createPublicationAdmission,
@@ -125,8 +125,8 @@ function publicationParent(fixture: ReturnType<typeof publicationRestoreFixture>
     ...fixture.parentRun,
     name: "Full Release Validation",
     display_title: "Full Release Validation",
-    repository: { full_name: "aurotrone/aurotrone" },
-    head_repository: { full_name: "aurotrone/aurotrone" },
+    repository: { full_name: "max/Max" },
+    head_repository: { full_name: "max/Max" },
   };
 }
 
@@ -185,7 +185,7 @@ function attemptEvidence(
     jobs: composite.jobs,
     observedRunAttempts: attempts.map(({ runAttempt }) => runAttempt),
     plannedRunAttempt: 1,
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     runId,
     triggeringActor: effectiveRunAttempt === 1 ? "github-actions[bot]" : "release-operator",
   };
@@ -265,7 +265,7 @@ function publicationSourceFixture(
     PUBLICATION_COVERAGE_POLICY: "npm-beta-v1",
     PUBLICATION_TARGET_CONTEXT: "release/2026.8.28",
     PUBLICATION_TARGET_SHA: fixture.targetSha,
-    GITHUB_REPOSITORY: "aurotrone/aurotrone",
+    GITHUB_REPOSITORY: "max/Max",
     GITHUB_REF: "refs/heads/main",
     GITHUB_SHA: fixture.workflowSha,
     GITHUB_RUN_ID: fixture.runId,
@@ -282,7 +282,7 @@ function publicationSourceFixture(
     { packages: [], platforms: [] },
     {
       version: "2026.8.28-beta.1",
-      packages: [{ name: "aurotrone", version: "2026.8.28-beta.1", targets: ["npm"] }],
+      packages: [{ name: "max", version: "2026.8.28-beta.1", targets: ["npm"] }],
       platforms: [],
     },
   );
@@ -303,7 +303,7 @@ function publicationRestoreFixture(
     collectionCompletedAt: time,
     npm: [
       {
-        name: "aurotrone",
+        name: "max",
         version: "2026.8.28-beta.1",
         required: true,
         observedAt: time,
@@ -538,9 +538,9 @@ describe("original publication admission reader", () => {
       parent: {
         id: Number(fixture.runId),
         repository: {
-          full_name: fault === "wrong-repository" ? "other/repo" : "aurotrone/aurotrone",
+          full_name: fault === "wrong-repository" ? "other/repo" : "max/Max",
         },
-        head_repository: { full_name: "aurotrone/aurotrone" },
+        head_repository: { full_name: "max/Max" },
         path: fault === "wrong-workflow" ? ".github/workflows/ci.yml" : workflowPath,
         event: "workflow_dispatch",
         run_attempt: fault === "wrong-attempt" ? 2 : 1,
@@ -600,14 +600,14 @@ describe("original publication admission reader", () => {
           : `${fault === "cached-plan-outside-witness" ? "2026-08-28T12:01:02.750Z" : "2026-08-28T12:01:03.750Z"} FRV_EXECUTION_PLAN_SHA256=${originalPlanDigest}\n`,
     };
     const { command: gh, calls: callsPath } = ghFixture(root, {
-      [`repos/aurotrone/aurotrone/actions/runs/${fixture.runId}/attempts/1`]: fixtures.parent,
-      [`repos/aurotrone/aurotrone/actions/runs/${fixture.runId}/attempts/1/jobs?*`]: fixtures.jobs,
-      [`repos/aurotrone/aurotrone/contents/${workflowPath}?ref=${fixture.workflowSha}`]:
+      [`repos/max/Max/actions/runs/${fixture.runId}/attempts/1`]: fixtures.parent,
+      [`repos/max/Max/actions/runs/${fixture.runId}/attempts/1/jobs?*`]: fixtures.jobs,
+      [`repos/max/Max/contents/${workflowPath}?ref=${fixture.workflowSha}`]:
         fixtures.workflow,
-      [`repos/aurotrone/aurotrone/actions/runs/${fixture.runId}/artifacts?*`]: fixtures.listing,
-      "repos/aurotrone/aurotrone/actions/jobs/1000/logs": fixtures.log,
-      "repos/aurotrone/aurotrone/actions/artifacts/456": artifact,
-      "repos/aurotrone/aurotrone/actions/artifacts/456/zip": archive,
+      [`repos/max/Max/actions/runs/${fixture.runId}/artifacts?*`]: fixtures.listing,
+      "repos/max/Max/actions/jobs/1000/logs": fixtures.log,
+      "repos/max/Max/actions/artifacts/456": artifact,
+      "repos/max/Max/actions/artifacts/456/zip": archive,
     });
     const result = spawnSync(
       process.execPath,
@@ -622,7 +622,7 @@ process.stdout.write(JSON.stringify(restored));`,
         encoding: "utf8",
         env: {
           PATH: `${root}:${process.env.PATH ?? ""}`,
-          AUROTRONE_GH_BIN: gh,
+          MAX_GH_BIN: gh,
           GH_TOKEN: "synthetic-evidence-token",
         },
         timeout: 10_000,
@@ -659,7 +659,7 @@ describe("GitHub API commands", () => {
 import { createHash } from "node:crypto";
 const args = process.argv.slice(2);
 const source = (expression) => {
-  const text = JSON.stringify({ name: "aurotrone", version: expression.startsWith("a".repeat(40)) ? "2026.11.24-beta.2" : "2026.11.24" });
+  const text = JSON.stringify({ name: "max", version: expression.startsWith("a".repeat(40)) ? "2026.11.24-beta.2" : "2026.11.24" });
   return { text, byteSize: Buffer.byteLength(text), oid: createHash("sha1").update("blob " + Buffer.byteLength(text) + "\0" + text).digest("hex"), isBinary: false, isTruncated: false };
 };
 if (args[1] === "graphql") {
@@ -687,7 +687,7 @@ if (args[1] === "graphql") {
 import { classifyReleaseEvidenceComparison } from ${JSON.stringify(pathToFileURL(resolve("scripts/full-release-validation-policy.mjs")).href)};
 import { createReleaseEvidenceClient } from ${JSON.stringify(pathToFileURL(resolve(SCRIPT)).href)};
 import { withGithubRequestBudget } from ${JSON.stringify(pathToFileURL(resolve("scripts/lib/plain-gh.mjs")).href)};
-const client = createReleaseEvidenceClient("aurotrone/aurotrone");
+const client = createReleaseEvidenceClient("max/Max");
 withGithubRequestBudget(32, (budget) => {
   const files = ["package.json", ...Array.from({ length: 188 }, (_, index) => "extensions/plugin-" + index + "/package.json")].map((filename) => ({ filename, status: "modified" }));
   const result = classifyReleaseEvidenceComparison({ status: "ahead", merge_base_commit: { sha: "a".repeat(40) }, files }, {
@@ -773,7 +773,7 @@ withGithubRequestBudget(32, (budget) => {
             jobs: composite.jobs,
             observedRunAttempts: [1],
             plannedRunAttempt: 1,
-            repository: "aurotrone/aurotrone",
+            repository: "max/Max",
             runId: String(fixture.childRun.id),
             triggeringActor: "github-actions[bot]",
           },
@@ -781,7 +781,7 @@ withGithubRequestBudget(32, (budget) => {
         validationInputs: { ...fixture.manifest.validationInputs, targetVersion: "2099.1.1" },
       };
       const runId = scenario === "reuse" ? "29071366026" : fixture.runId;
-      const route = "repos/aurotrone/aurotrone/";
+      const route = "repos/max/Max/";
       const replies: Record<string, unknown> = {
         rate_limit: { resources: { core: { limit: 5000, remaining: 4999, reset: 2_000_000_000 } } },
         [route + "actions/runs/" + fixture.runId + "/jobs?*"]: { jobs: [fixture.parentJob] },
@@ -823,7 +823,7 @@ withGithubRequestBudget(32, (budget) => {
         const policyPath = "scripts/lib/release-validation-waivers.json";
         const policy = Buffer.from(
           JSON.stringify({
-            schema: "aurotrone.release-validation-waivers/v1",
+            schema: "max.release-validation-waivers/v1",
             waivers:
               scenario === "unwaived"
                 ? []
@@ -869,7 +869,7 @@ withGithubRequestBudget(32, (budget) => {
           env: {
             ...process.env,
             PATH: directory + ":" + (process.env.PATH ?? ""),
-            AUROTRONE_GH_BIN: command,
+            MAX_GH_BIN: command,
             GH_TOKEN: "synthetic-token",
           },
         },
@@ -916,14 +916,14 @@ withGithubRequestBudget(32, (budget) => {
       });
       const lineage = { merge_base_commit: { sha: workflowSha }, status: "ahead" };
       const policy = Buffer.from(
-        '{"schema":"aurotrone.release-validation-waivers/v1","waivers":[]}',
+        '{"schema":"max.release-validation-waivers/v1","waivers":[]}',
       );
       const policyPath = "scripts/lib/release-validation-waivers.json";
       const { calls: shimLog } = ghFixture(root, {
         "run view": fixture.parentView,
         "auth token": "wrapper-only-token",
         rate_limit: { resources: { core: { limit: 5000, remaining: 4999, reset: 2_000_000_000 } } },
-        ["repos/aurotrone/aurotrone/contents/" + policyPath + "?ref=" + workflowSha]: {
+        ["repos/max/Max/contents/" + policyPath + "?ref=" + workflowSha]: {
           path: policyPath,
           type: "file",
           encoding: "base64",
@@ -934,15 +934,15 @@ withGithubRequestBudget(32, (budget) => {
             .update(policy)
             .digest("hex"),
         },
-        [`repos/aurotrone/aurotrone/actions/runs/${runId}`]: fixture.parentRun,
-        [`repos/aurotrone/aurotrone/actions/runs/${runId}/artifacts?*`]: {
+        [`repos/max/Max/actions/runs/${runId}`]: fixture.parentRun,
+        [`repos/max/Max/actions/runs/${runId}/artifacts?*`]: {
           artifacts: [fixture.artifact],
         },
-        [`repos/aurotrone/aurotrone/actions/artifacts/${artifactId}`]: fixture.artifact,
-        [`repos/aurotrone/aurotrone/actions/runs/${runId}/jobs?*`]: { jobs: [fixture.parentJob] },
-        [`repos/aurotrone/aurotrone/actions/runs/${childRunId}`]: fixture.childRun,
-        [`repos/aurotrone/aurotrone/actions/jobs/${fixture.parentJob.id}/logs`]: `TARGET_SHA: ${targetSha}\nDispatched: https://github.com/aurotrone/aurotrone/actions/runs/${childRunId} (attempt 1)`,
-        [`repos/aurotrone/aurotrone/compare/${workflowSha}...${verifierSha}?per_page=1&page=2`]:
+        [`repos/max/Max/actions/artifacts/${artifactId}`]: fixture.artifact,
+        [`repos/max/Max/actions/runs/${runId}/jobs?*`]: { jobs: [fixture.parentJob] },
+        [`repos/max/Max/actions/runs/${childRunId}`]: fixture.childRun,
+        [`repos/max/Max/actions/jobs/${fixture.parentJob.id}/logs`]: `TARGET_SHA: ${targetSha}\nDispatched: https://github.com/max/Max/actions/runs/${childRunId} (attempt 1)`,
+        [`repos/max/Max/compare/${workflowSha}...${verifierSha}?per_page=1&page=2`]:
           lineage,
       });
       const plainLog = join(root, "plain.log");
@@ -956,14 +956,14 @@ import fs from "node:fs";
 const args = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(plainLog)}, JSON.stringify(args) + "\\n");
 if (process.env.GH_TOKEN !== "wrapper-only-token") throw new Error("missing wrapper authentication");
-if (JSON.stringify(args) !== ${JSON.stringify(JSON.stringify(["api", `repos/aurotrone/aurotrone/actions/artifacts/${artifactId}/zip`]))}) throw new Error("plain gh used for evidence read");
+if (JSON.stringify(args) !== ${JSON.stringify(JSON.stringify(["api", `repos/max/Max/actions/artifacts/${artifactId}/zip`]))}) throw new Error("plain gh used for evidence read");
 process.stdout.write(fs.readFileSync(${JSON.stringify(archivePath)}));
 `,
         { mode: 0o755 },
       );
       const env: NodeJS.ProcessEnv = {
         ...process.env,
-        AUROTRONE_GH_BIN: plainGh,
+        MAX_GH_BIN: plainGh,
         PATH: `${root}:${process.env.PATH ?? ""}`,
       };
       for (const key of [
@@ -980,7 +980,7 @@ process.stdout.write(fs.readFileSync(${JSON.stringify(archivePath)}));
           "--input-type=module",
           "--eval",
           `import { createReleaseEvidenceClient } from ${JSON.stringify(pathToFileURL(resolve(SCRIPT)).href)};
-process.stdout.write(JSON.stringify(createReleaseEvidenceClient("aurotrone/aurotrone").compareCommitLineage("${workflowSha}", "${verifierSha}")));`,
+process.stdout.write(JSON.stringify(createReleaseEvidenceClient("max/Max").compareCommitLineage("${workflowSha}", "${verifierSha}")));`,
         ],
         { encoding: "utf8", env },
       );
@@ -990,26 +990,26 @@ process.stdout.write(JSON.stringify(createReleaseEvidenceClient("aurotrone/aurot
       expect(result.stderr).toBe("");
       expect(result.status).toBe(0);
       expect(result.stdout).toContain(
-        `child: ${childRunId} Aurotrone Release Checks completed/success`,
+        `child: ${childRunId} Max Release Checks completed/success`,
       );
       expect(result.stdout).not.toContain("Advisory lane failed");
       const shimCalls = readFileSync(shimLog, "utf8");
       expect(shimCalls).toContain('"run","view"');
       expect(shimCalls).toContain('"auth","token"');
-      expect(shimCalls).toContain(`"repos/aurotrone/aurotrone/actions/runs/${runId}"`);
+      expect(shimCalls).toContain(`"repos/max/Max/actions/runs/${runId}"`);
       expect(shimCalls).toContain(
-        `"repos/aurotrone/aurotrone/compare/${workflowSha}...${verifierSha}?per_page=1&page=2"`,
+        `"repos/max/Max/compare/${workflowSha}...${verifierSha}?per_page=1&page=2"`,
       );
       expect(shimCalls).toContain(
         JSON.stringify([
           "api",
-          `repos/aurotrone/aurotrone/actions/jobs/${fixture.parentJob.id}/logs`,
+          `repos/max/Max/actions/jobs/${fixture.parentJob.id}/logs`,
           "--allow-escape-sequences",
         ]),
       );
       expect(shimCalls).not.toContain(`/actions/artifacts/${artifactId}/zip`);
       expect(readFileSync(plainLog, "utf8").trim()).toBe(
-        JSON.stringify(["api", `repos/aurotrone/aurotrone/actions/artifacts/${artifactId}/zip`]),
+        JSON.stringify(["api", `repos/max/Max/actions/artifacts/${artifactId}/zip`]),
       );
       const acquire = (attempt: number) =>
         spawnSync(
@@ -1131,12 +1131,12 @@ describe("runReleaseCiGh", () => {
     const execFileSyncImpl = vi.fn(() => "result");
 
     expect(
-      runReleaseCiGh(["api", "repos/aurotrone/aurotrone/actions/runs/1"], { execFileSyncImpl }),
+      runReleaseCiGh(["api", "repos/max/Max/actions/runs/1"], { execFileSyncImpl }),
     ).toBe("result");
     expect(execFileSyncImpl).toHaveBeenCalledOnce();
     expect(execFileSyncImpl).toHaveBeenCalledWith(
       expect.any(String),
-      ["api", "repos/aurotrone/aurotrone/actions/runs/1"],
+      ["api", "repos/max/Max/actions/runs/1"],
       expect.objectContaining({
         encoding: "utf8",
         killSignal: "SIGKILL",
@@ -1161,7 +1161,7 @@ process.exit(1);
     const previousPath = process.env.PATH;
     process.env.PATH = `${root}:${previousPath ?? ""}`;
     try {
-      expect(createReleaseEvidenceClient("aurotrone/aurotrone").loadExecutionPlan("123")).toBe(
+      expect(createReleaseEvidenceClient("max/Max").loadExecutionPlan("123")).toBe(
         undefined,
       );
     } finally {
@@ -1183,7 +1183,7 @@ describe("Release Decision artifact polling", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       try {
         expect(
-          tryReadReleaseDecisionArtifact(parent, "123", "aurotrone/aurotrone", () => {
+          tryReadReleaseDecisionArtifact(parent, "123", "max/Max", () => {
             throw Object.assign(new Error(message), { stderr: message });
           }),
         ).toBeUndefined();
@@ -1202,7 +1202,7 @@ describe("Release Decision artifact polling", () => {
       "unknown flag: --name\nUsage: gh run download",
     ]) {
       expect(() =>
-        tryReadReleaseDecisionArtifact(parent, "123", "aurotrone/aurotrone", () => {
+        tryReadReleaseDecisionArtifact(parent, "123", "max/Max", () => {
           throw Object.assign(new Error(message), { stderr: message });
         }),
       ).toThrow("release decision artifact read failed");
@@ -1263,7 +1263,7 @@ if (args[0] === "run" && args[1] === "view") {
   mkdirSync(dir, { recursive: true });
   writeFileSync(dir + "/full-release-decision.json", JSON.stringify({
     version: 2,
-    kind: "aurotrone.full-release-decision",
+    kind: "max.full-release-decision",
     mode: "decision",
     parentRunId: ${JSON.stringify(runId)},
     parentRunAttempt: 1,
@@ -1284,8 +1284,8 @@ if (args[0] === "run" && args[1] === "view") {
   }));
   process.exit(0);
 } else if (endpoint === "rate_limit") output = { resources: { core: { limit: 5000, remaining: 4999, reset: 2_000_000_000 } } };
-else if (endpoint === "repos/aurotrone/aurotrone/actions/runs/${runId}") output = ${JSON.stringify(parent)};
-else if (endpoint.startsWith("repos/aurotrone/aurotrone/actions/runs/${runId}/artifacts?")) output = { artifacts: [] };
+else if (endpoint === "repos/max/Max/actions/runs/${runId}") output = ${JSON.stringify(parent)};
+else if (endpoint.startsWith("repos/max/Max/actions/runs/${runId}/artifacts?")) output = { artifacts: [] };
 else { console.error("unexpected gh call: " + args.join(" ")); process.exit(43); }
 process.stdout.write(JSON.stringify(output));
 `,
@@ -1530,7 +1530,7 @@ describe("release CI summary child correlation", () => {
     );
     const jobs = await f.client.getRunAttemptJobs(child.runId);
     const gate = expectDefined(
-      jobs.find((job) => job.name === "aurotrone/ci-gate"),
+      jobs.find((job) => job.name === "max/ci-gate"),
       "CI gate",
     );
     const originalJobs = jobs.map((job) =>
@@ -1591,7 +1591,7 @@ describe("release CI summary child correlation", () => {
       );
       const originalJobs = await f.client.getRunAttemptJobs(selected.runId);
       const gate = expectDefined(
-        originalJobs.find((job) => job.name === "aurotrone/ci-gate"),
+        originalJobs.find((job) => job.name === "max/ci-gate"),
         "CI gate",
       );
       const jobs = [
@@ -1600,7 +1600,7 @@ describe("release CI summary child correlation", () => {
           ...gate,
           id: 1599,
           name: "CI preflight",
-          html_url: `https://github.com/aurotrone/aurotrone/actions/runs/${selected.runId}/job/1599`,
+          html_url: `https://github.com/max/Max/actions/runs/${selected.runId}/job/1599`,
         },
       ].flatMap((job) => {
         if (job.name !== gate.name) {
@@ -1665,7 +1665,7 @@ describe("release CI summary child correlation", () => {
           ? /advisory jobs differ/u
           : scenario === "windows-shard"
             ? /manifest child run does not pass release policy/u
-            : /aurotrone\/ci-gate/u,
+            : /max\/ci-gate/u,
       );
       expect(JSON.stringify(f.manifest)).toBe(before);
     },
@@ -1737,7 +1737,7 @@ describe("release CI summary child correlation", () => {
     expect(result.stderr).toBe("");
     expect(JSON.parse(result.stdout)).toEqual({
       error: "release evidence verifier source blob is unavailable",
-      schema: "aurotrone.release-validation-evidence/v4",
+      schema: "max.release-validation-evidence/v4",
       valid: false,
     });
   });
@@ -1748,7 +1748,7 @@ describe("release CI summary child correlation", () => {
       validateReleaseRunEvidence(
         {
           ...verifierOptions(fixture.runId),
-          repository: "aurotrone/aurotrone",
+          repository: "max/Max",
           verifierSourceContent: "different verifier bytes",
         },
         fixture.client,
@@ -1757,7 +1757,7 @@ describe("release CI summary child correlation", () => {
     await expect(
       validateReleaseRunEvidence(
         {
-          repository: "aurotrone/aurotrone",
+          repository: "max/Max",
           runId: fixture.runId,
           verifierSourceSha: "f".repeat(40),
         },
@@ -1847,14 +1847,14 @@ describe("release CI summary child correlation", () => {
     expect(() =>
       validateParentRunBinding(
         parentView,
-        { ...parentRest, path: ".github/workflows/aurotrone-release-checks.yml" },
+        { ...parentRest, path: ".github/workflows/max-release-checks.yml" },
         "29090000000",
       ),
     ).toThrow("full release parent run binding mismatch");
   });
 
   it("ignores same-SHA and nearby-name runs without the exact parent dispatch binding", () => {
-    const expected = "Aurotrone Performance full-release-validation-29090000000-3";
+    const expected = "Max Performance full-release-validation-29090000000-3";
     const exact = {
       display_title: expected,
       event: "workflow_dispatch",
@@ -1866,7 +1866,7 @@ describe("release CI summary child correlation", () => {
       selectExactChildRun(
         [
           {
-            display_title: "Aurotrone Performance",
+            display_title: "Max Performance",
             event: "workflow_dispatch",
             head_branch: "main",
             head_sha: exact.head_sha,
@@ -1902,7 +1902,7 @@ describe("release CI summary child correlation", () => {
   });
 
   it("returns one exact child after a full bounded pagination scan", () => {
-    const expected = "Aurotrone Performance full-release-validation-29090000000-3";
+    const expected = "Max Performance full-release-validation-29090000000-3";
     const exact = {
       display_title: expected,
       event: "workflow_dispatch",
@@ -1946,7 +1946,7 @@ describe("release CI summary child correlation", () => {
       jobs: composite.jobs,
       observedRunAttempts: [1],
       plannedRunAttempt: composite.plannedRunAttempt,
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       runId: "404",
       triggeringActor: "github-actions[bot]",
     };
@@ -1983,7 +1983,7 @@ describe("release CI summary child correlation", () => {
   it("requires the npm Telegram child for all-validation with an effective package spec", () => {
     const raw = rawManifest({});
     raw.childRuns.npmTelegram = "505";
-    raw.validationInputs.npmTelegramPackageSpec = "aurotrone@beta";
+    raw.validationInputs.npmTelegramPackageSpec = "max@beta";
     raw.validationInputs.skipPackageTelegramE2e = "true";
     const manifest = validateParentManifest(raw, {
       runAttempt: 2,
@@ -2050,7 +2050,7 @@ describe("release CI summary child correlation", () => {
       toolingSha: workflowSha,
       upgradeSurvivorScenarios: "",
     });
-    const expected = { candidateBinding, repository: "aurotrone/aurotrone", workflowSha };
+    const expected = { candidateBinding, repository: "max/Max", workflowSha };
     const manifest = manifestFixture({ candidateBinding, version: 3, workflowSha }, expected);
     expect(manifest.candidateBinding).toEqual(candidateBinding);
     expect(() =>
@@ -2418,7 +2418,7 @@ describe("release CI summary child correlation", () => {
     const parentJobs = [makeJob(child.parentJobName, { id: 901, run_attempt: 3 })];
     const parentLog = [
       `TARGET_SHA: ${parentManifest.targetSha}`,
-      "Dispatched ci.yml: https://github.com/aurotrone/aurotrone/actions/runs/101 (attempt 1)",
+      "Dispatched ci.yml: https://github.com/max/Max/actions/runs/101 (attempt 1)",
     ].join("\n");
     const run = {
       actor: { login: "github-actions[bot]" },
@@ -2462,10 +2462,10 @@ describe("release CI summary child correlation", () => {
         {
           originAttempt: 1,
           runId: 28717802171,
-          title: "Aurotrone Performance full-release-validation-28717729503-1",
+          title: "Max Performance full-release-validation-28717729503-1",
         },
       ],
-      ["releaseChecks", { originAttempt: 1, runId: 28717802397, title: "Aurotrone Release Checks" }],
+      ["releaseChecks", { originAttempt: 1, runId: 28717802397, title: "Max Release Checks" }],
     ]);
     const fingerprint = {
       completed_at: "2026-07-04T20:29:21Z",
@@ -2522,7 +2522,7 @@ describe("release CI summary child correlation", () => {
       const parentLog = [
         `TARGET_SHA: ${parentManifest.targetSha}`,
         ...(child.manifestKey === "productPerformance" ? ["-f publish_reports=false"] : []),
-        `Dispatched ${child.workflow}: https://github.com/aurotrone/aurotrone/actions/runs/${runId} (attempt ${run.run_attempt})`,
+        `Dispatched ${child.workflow}: https://github.com/max/Max/actions/runs/${runId} (attempt ${run.run_attempt})`,
       ].join("\n");
       const validate = (log = parentLog) =>
         validateManifestChildRun(run, child, String(runId), parentManifest, parentJobs, log);
@@ -2559,7 +2559,7 @@ describe("release CI summary child correlation", () => {
     ];
     const ciLog = [
       `TARGET_SHA: ${parentManifest.targetSha}`,
-      "Dispatched ci.yml: https://github.com/aurotrone/aurotrone/actions/runs/101 (attempt 1)",
+      "Dispatched ci.yml: https://github.com/max/Max/actions/runs/101 (attempt 1)",
     ].join("\n");
     const validate = (candidate: typeof wrongParent) =>
       validateManifestChildRun(candidate, ci, "101", parentManifest, ciJobs, ciLog);

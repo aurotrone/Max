@@ -1,18 +1,18 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
 import { isMainThread } from "node:worker_threads";
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import type {
-  AurotroneAgentDatabase,
-  AurotroneAgentDatabaseOptions,
-} from "./aurotrone-agent-db-contract.js";
+  MaxAgentDatabase,
+  MaxAgentDatabaseOptions,
+} from "./max-agent-db-contract.js";
 import {
-  isSameAurotroneAgentDatabasePath,
-  resolveAurotroneAgentSqlitePath,
-} from "./aurotrone-agent-db.paths.js";
-import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+  isSameMaxAgentDatabasePath,
+  resolveMaxAgentSqlitePath,
+} from "./max-agent-db.paths.js";
+import { resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
 
 type AgentCreationClaimScope = {
   kind: "host";
@@ -22,7 +22,7 @@ type AgentCreationClaimScope = {
   registerClose: (close: () => Promise<void>) => void;
   retryClose: () => Promise<void>;
 };
-type AgentCreationClaimResource = Pick<AurotroneAgentDatabase, "agentId" | "path">;
+type AgentCreationClaimResource = Pick<MaxAgentDatabase, "agentId" | "path">;
 export type AgentCreationClaimWitness = { agentId: string; statePath: string };
 type DelegatedAgentCreationClaim = AgentCreationClaimWitness & {
   kind: "worker";
@@ -30,11 +30,11 @@ type DelegatedAgentCreationClaim = AgentCreationClaimWitness & {
 };
 
 const creationClaim = resolveGlobalSingleton(
-  Symbol.for("aurotrone.agentCreationClaim"),
+  Symbol.for("max.agentCreationClaim"),
   () => new AsyncLocalStorage<AgentCreationClaimScope | DelegatedAgentCreationClaim>(),
 );
 const creationResources = resolveGlobalSingleton(
-  Symbol.for("aurotrone.agentCreationClaimResources"),
+  Symbol.for("max.agentCreationClaimResources"),
   () => new Map<AgentCreationClaimResource, AgentCreationClaimScope>(),
 );
 
@@ -65,7 +65,7 @@ export async function runWithAgentCreationClaim<T>(
   const scope: AgentCreationClaimScope = {
     kind: "host",
     agentId: normalizeAgentId(target.agentId),
-    statePath: path.resolve(resolveAurotroneStateSqlitePath(target.env ?? process.env)),
+    statePath: path.resolve(resolveMaxStateSqlitePath(target.env ?? process.env)),
     isActive: () => active,
     registerClose: (close) => {
       if (!active) {
@@ -149,11 +149,11 @@ export function resolveAgentCreationClaimAgentId(
 }
 
 export function captureAgentCreationClaim(
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
 ): { witness: AgentCreationClaimWitness; assertCurrent: () => void } | undefined {
   const scope = getActiveAgentCreationClaim(
     options.agentId,
-    resolveAurotroneStateSqlitePath(options.env ?? process.env),
+    resolveMaxStateSqlitePath(options.env ?? process.env),
   );
   if (!scope) {
     return undefined;
@@ -182,12 +182,12 @@ export function withAgentCreationClaimWitness<T>(
 
 export function reserveAgentCreationClaimAdmission(
   admission: AgentCreationClaimResource,
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   close: () => Promise<void>,
 ): (() => void) | undefined {
   const scope = getActiveAgentCreationClaim(
     options.agentId,
-    resolveAurotroneStateSqlitePath(options.env ?? process.env),
+    resolveMaxStateSqlitePath(options.env ?? process.env),
   );
   if (!scope) {
     return undefined;
@@ -206,12 +206,12 @@ export function reserveAgentCreationClaimAdmission(
 }
 
 export function registerAgentCreationClaimHandle(
-  database: AurotroneAgentDatabase,
-  options: AurotroneAgentDatabaseOptions,
+  database: MaxAgentDatabase,
+  options: MaxAgentDatabaseOptions,
 ): AgentCreationClaimScope | undefined {
   const scope = getActiveAgentCreationClaim(
     options.agentId,
-    resolveAurotroneStateSqlitePath(options.env ?? process.env),
+    resolveMaxStateSqlitePath(options.env ?? process.env),
   );
   if (scope) {
     creationResources.set(database, scope);
@@ -221,7 +221,7 @@ export function registerAgentCreationClaimHandle(
 
 export function assertAgentCreationClaimAccess(
   database: AgentCreationClaimResource,
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
 ): void {
   assertAgentCreationClaimCurrent(options);
   const owner = creationResources.get(database);
@@ -230,35 +230,35 @@ export function assertAgentCreationClaimAccess(
   }
   const scope = getActiveAgentCreationClaim(
     options.agentId,
-    resolveAurotroneStateSqlitePath(options.env ?? process.env),
+    resolveMaxStateSqlitePath(options.env ?? process.env),
   );
   if (owner !== scope) {
     throw new Error("Agent database belongs to an active agent creation claim.");
   }
 }
 
-export function assertAgentCreationClaimCurrent(options: AurotroneAgentDatabaseOptions): void {
+export function assertAgentCreationClaimCurrent(options: MaxAgentDatabaseOptions): void {
   const scope = creationClaim.getStore();
   if (
     scope &&
     scope.kind === "host" &&
     !scope.isActive() &&
     scope.agentId === normalizeAgentId(options.agentId) &&
-    scope.statePath === path.resolve(resolveAurotroneStateSqlitePath(options.env ?? process.env))
+    scope.statePath === path.resolve(resolveMaxStateSqlitePath(options.env ?? process.env))
   ) {
     throw new Error("Agent creation claim is no longer active.");
   }
 }
 
-export function assertAgentCreationClaimAliases(options: AurotroneAgentDatabaseOptions): void {
-  const pathname = resolveAurotroneAgentSqlitePath(options);
+export function assertAgentCreationClaimAliases(options: MaxAgentDatabaseOptions): void {
+  const pathname = resolveMaxAgentSqlitePath(options);
   for (const owned of creationResources.keys()) {
-    if (isSameAurotroneAgentDatabasePath(owned.path, pathname)) {
+    if (isSameMaxAgentDatabasePath(owned.path, pathname)) {
       assertAgentCreationClaimAccess(owned, options);
     }
   }
 }
 
-export function releaseAgentCreationClaimHandle(database: AurotroneAgentDatabase): void {
+export function releaseAgentCreationClaimHandle(database: MaxAgentDatabase): void {
   creationResources.delete(database);
 }

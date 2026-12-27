@@ -1,6 +1,6 @@
 # Path helpers
 
-`@aurotrone/fs-safe/path` is the lower-level lexical and canonical path surface — useful when you have your own logic that needs to know "is this path inside that directory" without going through `root()` or `pathScope()`.
+`@max/fs-safe/path` is the lower-level lexical and canonical path surface — useful when you have your own logic that needs to know "is this path inside that directory" without going through `root()` or `pathScope()`.
 
 ```ts
 import {
@@ -16,7 +16,7 @@ import {
   isNotFoundPathError,
   isSymlinkOpenError,
   hasNodeErrorCode,
-} from "@aurotrone/fs-safe/path";
+} from "@max/fs-safe/path";
 ```
 
 Path helpers are deliberately a subpath import so the main entry stays focused
@@ -162,7 +162,7 @@ If you're writing a validator that says "is this safe?" without performing the o
 ### "Resolve, then assert it's inside my dir"
 
 ```ts
-import { isPathInsideWithRealpath, isNotFoundPathError } from "@aurotrone/fs-safe/path";
+import { isPathInsideWithRealpath, isNotFoundPathError } from "@max/fs-safe/path";
 
 let canonical: string;
 try {
@@ -207,7 +207,7 @@ import {
   assertNoPathAliasEscape,
   assertNoHardlinkedFinalPath,
   PATH_ALIAS_POLICIES,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 ```
 
 - `assertNoPathAliasEscape({ absolutePath, rootPath, boundaryLabel, policy? })` — async. Applies root path resolution and final hardlink checks. `policy` defaults to `PATH_ALIAS_POLICIES.strict`; `PATH_ALIAS_POLICIES.unlinkTarget` permits final symlink and hardlink aliases for unlink operations.

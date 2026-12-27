@@ -2,16 +2,16 @@ import { createHash, randomUUID } from "node:crypto";
 import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { readFileHandleBounded, root } from "aurotrone/plugin-sdk/file-access-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { readFileHandleBounded, root } from "max/plugin-sdk/file-access-runtime";
 import type {
-  AurotronePluginNodeHostCommandIo,
-  AurotronePluginNodeWorkspaceLease,
-} from "aurotrone/plugin-sdk/node-host";
-import { createBoundedLineFramer } from "aurotrone/plugin-sdk/process-runtime";
-import { sanitizeEnvVars } from "aurotrone/plugin-sdk/sandbox";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  MaxPluginNodeHostCommandIo,
+  MaxPluginNodeWorkspaceLease,
+} from "max/plugin-sdk/node-host";
+import { createBoundedLineFramer } from "max/plugin-sdk/process-runtime";
+import { sanitizeEnvVars } from "max/plugin-sdk/sandbox";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   resolveManagedCodexAppServerStartOptions,
   resolveManagedCodexNativeCommand,
@@ -117,8 +117,8 @@ function decodeFrame(frame: Uint8Array): Record<string, unknown> {
 
 export async function runCodexNodeAppServer(params: {
   command: string;
-  workspace: AurotronePluginNodeWorkspaceLease;
-  io: AurotronePluginNodeHostCommandIo;
+  workspace: MaxPluginNodeWorkspaceLease;
+  io: MaxPluginNodeHostCommandIo;
   activeProcesses: Set<() => Promise<void>>;
   assertExecAuthorized: () => void;
   sessionId: string;
@@ -173,7 +173,7 @@ export async function runCodexNodeAppServer(params: {
     }
     const home = path.join(
       workspace.homeDir,
-      ".aurotrone-worker",
+      ".max-worker",
       "codex",
       createHash("sha256").update(params.sessionId).digest("hex"),
     );
@@ -280,7 +280,7 @@ export async function runCodexNodeAppServer(params: {
             signal,
             assertExecAuthorized: assertCurrent,
           });
-          const id = "aurotrone-environment-" + randomUUID();
+          const id = "max-environment-" + randomUUID();
           const response = createDeferred<unknown>();
           internal.set(id, response);
           await send({
@@ -354,7 +354,7 @@ export async function runCodexNodeAppServer(params: {
       const outcome = await Promise.race([closed.promise, failed.promise]);
       await outgoing;
       await frames.send(
-        Buffer.from(JSON.stringify({ method: "aurotrone/process/exited", params: outcome })),
+        Buffer.from(JSON.stringify({ method: "max/process/exited", params: outcome })),
       );
       if (outcome.code !== 0 || outcome.signal) {
         throw new Error("Worker app-server exited unsuccessfully");

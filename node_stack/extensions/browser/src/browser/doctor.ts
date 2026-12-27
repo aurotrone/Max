@@ -54,7 +54,7 @@ export function buildBrowserDoctorReport(params: {
     id: "profile",
     label: "Profile",
     status: "pass",
-    summary: `${status.profile ?? "aurotrone"} via ${transport}`,
+    summary: `${status.profile ?? "max"} via ${transport}`,
   });
 
   if (transport === "chrome-mcp") {
@@ -78,13 +78,13 @@ export function buildBrowserDoctorReport(params: {
       label: "Chrome extension relay",
       status: status.running ? "pass" : "fail",
       summary: status.running
-        ? "Aurotrone Chrome extension is connected"
-        : "Aurotrone Chrome extension is not connected",
+        ? "Max Chrome extension is connected"
+        : "Max Chrome extension is not connected",
       ...(status.running
         ? {}
         : {
             fixHint:
-              "Install the Aurotrone Chrome extension (aurotrone browser extension path), run aurotrone browser extension pair, and paste the pairing string into the extension popup.",
+              "Install the Max Chrome extension (max browser extension path), run max browser extension pair, and paste the pairing string into the extension popup.",
           }),
     });
 
@@ -106,7 +106,7 @@ export function buildBrowserDoctorReport(params: {
       ...(mismatch
         ? {
             fixHint:
-              "Reload the Aurotrone extension from chrome://extensions. If the versions still differ, fully quit and reopen Chrome.",
+              "Reload the Max extension from chrome://extensions. If the versions still differ, fully quit and reopen Chrome.",
           }
         : {}),
     });
@@ -142,7 +142,7 @@ export function buildBrowserDoctorReport(params: {
         status: "warn",
         summary: `No DISPLAY or WAYLAND_DISPLAY is set while headed mode is selected (${status.headlessSource ?? "unknown"})`,
         fixHint:
-          "Use a desktop session, Xvfb, set AUROTRONE_BROWSER_HEADLESS=1, or remove the headed override.",
+          "Use a desktop session, Xvfb, set MAX_BROWSER_HEADLESS=1, or remove the headed override.",
       });
     }
     if (process.platform === "linux" && process.getuid?.() === 0 && !status.noSandbox) {
@@ -167,7 +167,7 @@ export function buildBrowserDoctorReport(params: {
       ...(status.cdpHttp || !status.running
         ? {}
         : {
-            fixHint: "Run aurotrone browser start or inspect browser.cdpUrl/CDP port reachability.",
+            fixHint: "Run max browser start or inspect browser.cdpUrl/CDP port reachability.",
           }),
     });
 
@@ -203,7 +203,7 @@ export function buildBrowserDoctorReport(params: {
 
   return {
     ok: checks.every((check) => check.status !== "fail"),
-    profile: status.profile ?? "aurotrone",
+    profile: status.profile ?? "max",
     transport,
     checks,
     status,

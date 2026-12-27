@@ -2,13 +2,13 @@ import { isDeepStrictEqual } from "node:util";
 import {
   readNonBlankString,
   normalizeLowercaseStringOrEmpty as normalizeMcpString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { isRecord } from "../utils.js";
-import type { ConfigValidationIssue, AurotroneConfig } from "./types.js";
+import type { ConfigValidationIssue, MaxConfig } from "./types.js";
 
-type AurotroneMcpHttpTransport = "sse" | "streamable-http";
+type MaxMcpHttpTransport = "sse" | "streamable-http";
 
-const CLI_MCP_TYPE_TO_AUROTRONE_TRANSPORT: Record<string, AurotroneMcpHttpTransport | "stdio"> = {
+const CLI_MCP_TYPE_TO_MAX_TRANSPORT: Record<string, MaxMcpHttpTransport | "stdio"> = {
   http: "streamable-http",
   "streamable-http": "streamable-http",
   sse: "sse",
@@ -22,8 +22,8 @@ export const MCP_SERVER_TIMEOUT_ALIASES = [
 ] as const;
 
 export function collectMcpTransportIssues(
-  config: AurotroneConfig,
-  baseline?: AurotroneConfig,
+  config: MaxConfig,
+  baseline?: MaxConfig,
 ): ConfigValidationIssue[] {
   return (
     [
@@ -60,22 +60,22 @@ export function resolveConfiguredMcpTransport(server: unknown): string | undefin
   return isRecord(server) ? normalizeMcpString(server.transport) || undefined : undefined;
 }
 
-export function resolveAurotroneMcpTransportAlias(
+export function resolveMaxMcpTransportAlias(
   value: unknown,
-): AurotroneMcpHttpTransport | undefined {
-  const mapped = CLI_MCP_TYPE_TO_AUROTRONE_TRANSPORT[normalizeMcpString(value)];
+): MaxMcpHttpTransport | undefined {
+  const mapped = CLI_MCP_TYPE_TO_MAX_TRANSPORT[normalizeMcpString(value)];
   return mapped === "sse" || mapped === "streamable-http" ? mapped : undefined;
 }
 
 export function isKnownCliMcpTypeAlias(value: unknown): boolean {
-  return Object.hasOwn(CLI_MCP_TYPE_TO_AUROTRONE_TRANSPORT, normalizeMcpString(value));
+  return Object.hasOwn(CLI_MCP_TYPE_TO_MAX_TRANSPORT, normalizeMcpString(value));
 }
 
 export function canonicalizeConfiguredMcpServer(
   server: Record<string, unknown>,
 ): Record<string, unknown> {
   const next = { ...server };
-  const transportAlias = resolveAurotroneMcpTransportAlias(next.type);
+  const transportAlias = resolveMaxMcpTransportAlias(next.type);
   if (typeof next.transport !== "string" && transportAlias) {
     next.transport = transportAlias;
   }

@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedIrcAccount } from "./accounts.js";
 import type { IrcClient } from "./client.js";
@@ -80,7 +80,7 @@ function createAccount(overrides?: Partial<TestIrcAccount>): TestIrcAccount {
   return {
     accountId: "default",
     enabled: true,
-    nick: "Aurotrone",
+    nick: "Max",
     config: {
       dmPolicy: "pairing",
       allowFrom: [],
@@ -209,7 +209,7 @@ describe("irc inbound behavior", () => {
     expect(sendReply).toHaveBeenCalledWith(
       "alice",
       [
-        "Aurotrone: You need approval to continue.",
+        "Max: You need approval to continue.",
         "Share this pairing code privately with the bot owner.",
         "",
         "Your IRC id: alice!ident@example.com",
@@ -220,7 +220,7 @@ describe("irc inbound behavior", () => {
         "",
         "For the bot owner: Review the request in Settings → Channels → DM access requests, or approve DM access with:",
         "```",
-        "aurotrone pairing approve irc CODE",
+        "max pairing approve irc CODE",
         "```",
       ].join("\n"),
       undefined,

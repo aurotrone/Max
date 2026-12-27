@@ -79,7 +79,7 @@ function updateRecord(
 function writeReaderVersion(version?: number) {
   fsSync.writeFileSync(
     path.join(bridgePath, "package.json"),
-    JSON.stringify({ aurotrone: { immutableInstallDescriptorVersion: version } }),
+    JSON.stringify({ max: { immutableInstallDescriptorVersion: version } }),
   );
 }
 
@@ -186,7 +186,7 @@ describe.skipIf(process.platform !== "linux")("explicit immutable adoption after
     });
     mocks.launcher.mockImplementation(async ({ upgrade }) => {
       upgrade?.assertCurrent();
-      return path.join(root, "bin/aurotrone-gateway");
+      return path.join(root, "bin/max-gateway");
     });
   });
   afterEach(() => vi.restoreAllMocks());

@@ -28,7 +28,7 @@ suite.define(() => {
           release = resolve;
         });
         const proof = { requested: false, release: () => release() };
-        Object.defineProperty(window, "aurotroneMicrophoneAccessE2e", { value: proof });
+        Object.defineProperty(window, "maxMicrophoneAccessE2e", { value: proof });
         navigator.mediaDevices.getUserMedia = (constraints) => {
           proof.requested = true;
           return permission.then(() => getUserMedia(constraints));
@@ -41,8 +41,8 @@ suite.define(() => {
         .poll(() =>
           page.evaluate(
             () =>
-              (window as Window & { aurotroneMicrophoneAccessE2e?: { requested: boolean } })
-                .aurotroneMicrophoneAccessE2e?.requested,
+              (window as Window & { maxMicrophoneAccessE2e?: { requested: boolean } })
+                .maxMicrophoneAccessE2e?.requested,
           ),
         )
         .toBe(true);
@@ -58,8 +58,8 @@ suite.define(() => {
       await expect.poll(() => guidance.isVisible()).toBe(true);
       await page.evaluate(() =>
         (
-          window as Window & { aurotroneMicrophoneAccessE2e?: { release: () => void } }
-        ).aurotroneMicrophoneAccessE2e?.release(),
+          window as Window & { maxMicrophoneAccessE2e?: { release: () => void } }
+        ).maxMicrophoneAccessE2e?.release(),
       );
       await expect
         .poll(() => page.locator('.agent-chat__voice-activity[data-status="listening"]').count())
@@ -82,8 +82,8 @@ suite.define(() => {
 
       await page.evaluate(() => {
         (
-          window as Window & { aurotroneMicrophoneLossE2e?: MicrophoneLossE2eProof }
-        ).aurotroneMicrophoneLossE2e?.endMicrophone();
+          window as Window & { maxMicrophoneLossE2e?: MicrophoneLossE2eProof }
+        ).maxMicrophoneLossE2e?.endMicrophone();
       });
 
       const alert = page.locator('.agent-chat__composer-alert[role="alert"]');
@@ -94,8 +94,8 @@ suite.define(() => {
         .poll(() =>
           page.evaluate(() => {
             const proof = (
-              window as Window & { aurotroneMicrophoneLossE2e?: MicrophoneLossE2eProof }
-            ).aurotroneMicrophoneLossE2e;
+              window as Window & { maxMicrophoneLossE2e?: MicrophoneLossE2eProof }
+            ).maxMicrophoneLossE2e;
             return {
               tracksStopped: proof?.tracksStopped,
               peerClosed: proof?.peerClosed,

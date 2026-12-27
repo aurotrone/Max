@@ -118,7 +118,7 @@ suite.define(() => {
             await expect
               .poll(() =>
                 page
-                  .locator(`#aurotrone-theme-palette-${theme}`)
+                  .locator(`#max-theme-palette-${theme}`)
                   .evaluate((link) => Boolean((link as HTMLLinkElement).sheet)),
               )
               .toBe(true);

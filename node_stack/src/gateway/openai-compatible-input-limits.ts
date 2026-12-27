@@ -1,5 +1,5 @@
-import { resolveIntegerOption } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { resolveIntegerOption } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalTrimmedStringList } from "@max/normalization-core/string-normalization";
 import type {
   GatewayHttpChatCompletionsConfig,
   GatewayHttpResponsesConfig,

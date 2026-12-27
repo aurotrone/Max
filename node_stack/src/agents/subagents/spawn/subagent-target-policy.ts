@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { isValidAgentId, normalizeAgentId } from "../../../routing/session-key.js";
 import { summarizeStringEntries } from "../../../shared/string-sample.js";
 import { resolveAgentConfig } from "../../agent-scope-config.js";
@@ -54,7 +54,7 @@ export function resolveSubagentAllowedTargetIds(params: {
 }
 
 export function resolveSubagentSpawnTargetConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   requesterAgentId: string,
 ): { allowAgents: string[] | undefined; requireAgentId: boolean } {
   const subagents = resolveAgentConfig(cfg, requesterAgentId)?.subagents;
@@ -130,7 +130,7 @@ export function describeSubagentSpawnTargetParameter(params: {
 }
 
 export function resolveRequesterSpawnTargetPolicy(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   requesterAgentId: string;
   targetAgentId: string;
   requestedAgentId?: string;

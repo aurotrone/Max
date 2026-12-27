@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createCronRegressionState } from "../../../test/helpers/cron/service-regression-fixtures.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { makeCronJob } from "../delivery.test-helpers.js";
 import {
   unadmittedScheduledOccurrence,
@@ -103,7 +103,7 @@ const MATRIX = PAYLOAD_KINDS.flatMap((kind) =>
 
 describe("scheduled occurrence admission", () => {
   it.each([false, true])("checks the recorded owner (warm=%s)", async (prepareProfileCatalog) => {
-    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog }, async () => {
+    await withMaxTestState({ scenario: "minimal", prepareProfileCatalog }, async () => {
       const { state, seen } = harness();
       const owner = ensureProfileForEmail("owner@example.test");
       const job: CronStoredJob = {
@@ -118,7 +118,7 @@ describe("scheduled occurrence admission", () => {
       ).resolves.toMatchObject({
         status: "error",
         error: expect.stringContaining(
-          "Aurotrone did not run this automation. The automation's human owner no longer exists.",
+          "Max did not run this automation. The automation's human owner no longer exists.",
         ),
         executionStarted: false,
       });

@@ -1,7 +1,7 @@
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { projectAgentHarnessTranscriptMessageForDisplay } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
-import { asDateTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+import type { AgentMessage } from "max/plugin-sdk/agent-harness-runtime";
+import { projectAgentHarnessTranscriptMessageForDisplay } from "max/plugin-sdk/agent-harness-runtime";
+import type { AssistantMessage } from "max/plugin-sdk/llm";
+import { asDateTimestampMs } from "max/plugin-sdk/number-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import type { CodexAssistantProjection } from "./event-projector-assistant.js";
 import { applyCodexTranscriptTaint } from "./transcript-mirror-attestation.js";

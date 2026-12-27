@@ -77,7 +77,7 @@ describe("run-node script", () => {
     const child = Object.assign(new EventEmitter(), { kill: vi.fn(() => true) });
     const { promise: childSpawned, resolve: markChildSpawned } = createDeferred();
     const spawn = vi.fn((_cmd: string, childArgs: string[], _options: unknown) => {
-      if (!childArgs.includes("aurotrone.mjs")) {
+      if (!childArgs.includes("max.mjs")) {
         return createExitedProcess(0);
       }
       markChildSpawned();
@@ -93,7 +93,7 @@ describe("run-node script", () => {
     try {
       expect(child.listenerCount("exit")).toBe(1);
       vi.useFakeTimers();
-      child.emit("message", { type: "aurotrone:shutdown-grace", graceMs: 120_000 });
+      child.emit("message", { type: "max:shutdown-grace", graceMs: 120_000 });
       fakeProcess.emit("SIGTERM");
       await vi.advanceTimersByTimeAsync(graceMs - 1);
       expect(child.kill.mock.calls).toEqual([["SIGTERM"]]);
@@ -129,10 +129,10 @@ describe("run-node script", () => {
         process: fakeProcess,
         env: {
           CI: "",
-          AUROTRONE_FORCE_BUILD: "1",
-          AUROTRONE_BUN_PATH: bunPath,
-          AUROTRONE_VITEST_RUNTIME: runtime,
-          AUROTRONE_TRACE_SYNC_IO: "1",
+          MAX_FORCE_BUILD: "1",
+          MAX_BUN_PATH: bunPath,
+          MAX_VITEST_RUNTIME: runtime,
+          MAX_TRACE_SYNC_IO: "1",
         },
         runRuntimePostBuild,
       });
@@ -149,7 +149,7 @@ describe("run-node script", () => {
         [
           runtime === "node" ? process.execPath : bunPath,
           "--trace-sync-io",
-          "aurotrone.mjs",
+          "max.mjs",
           "status",
         ],
       ]);
@@ -181,7 +181,7 @@ describe("run-node script", () => {
     } as unknown as NodeJS.WriteStream;
     const exitCode = await runNodeCommand(tmp, {
       args: ["plugins", "list", "--json"],
-      env: { AUROTRONE_FORCE_BUILD: "1", AUROTRONE_RUN_NODE_OUTPUT_LOG: outputPath },
+      env: { MAX_FORCE_BUILD: "1", MAX_RUN_NODE_OUTPUT_LOG: outputPath },
       spawn,
       stdout,
       stderr: { write: (chunk) => stderrChunks.push(String(chunk)) },
@@ -211,13 +211,13 @@ describe("run-node script", () => {
     ].join("");
     const spawn = (_cmd: string, args: string[]) =>
       createPipedExitedProcess({
-        stderr: args[0] === "aurotrone.mjs" ? childStderr : "",
+        stderr: args[0] === "max.mjs" ? childStderr : "",
       });
     const stderrChunks: string[] = [];
     const exitCode = await runNodeCommand(tmp, {
       env: {
-        AUROTRONE_RUN_NODE_FILTER_SYNC_IO_STDERR: "1",
-        AUROTRONE_RUN_NODE_OUTPUT_LOG: outputPath,
+        MAX_RUN_NODE_FILTER_SYNC_IO_STDERR: "1",
+        MAX_RUN_NODE_OUTPUT_LOG: outputPath,
       },
       spawn,
       stderr: { write: (chunk) => stderrChunks.push(String(chunk)) },
@@ -240,7 +240,7 @@ describe("run-node script", () => {
       const { spawnSync } = createCurrentGitSpawnRecorder();
       let childEnv: NodeJS.ProcessEnv | undefined;
       const exitCode = await runNodeCommand(tmp, {
-        env: { AUROTRONE_DEV_SOURCE_ROOT: override },
+        env: { MAX_DEV_SOURCE_ROOT: override },
         spawn: (_cmd, _args, options) => {
           childEnv = options.env;
           return createExitedProcess(0);
@@ -249,7 +249,7 @@ describe("run-node script", () => {
         runRuntimePostBuild: skipRuntimePostBuild,
       });
       expect(exitCode).toBe(0);
-      expect(childEnv?.AUROTRONE_DEV_SOURCE_ROOT).toBe(override ?? tmp);
+      expect(childEnv?.MAX_DEV_SOURCE_ROOT).toBe(override ?? tmp);
     },
   );
 
@@ -278,17 +278,17 @@ describe("run-node script", () => {
         spawn,
         spawnSync,
         runRuntimePostBuild,
-        env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: disable },
+        env: { MAX_DISABLE_BUNDLED_PLUGINS: disable },
       });
       expect(exitCode).toBe(0);
       expect(spawn.mock.calls.map(([, args]) => args)).toEqual([
         ...(mode === "build" ? [expectedBuildSpawn().slice(1)] : []),
-        ["aurotrone.mjs", "qa", "suite"],
+        ["max.mjs", "qa", "suite"],
       ]);
       const expectedEnv = {
-        AUROTRONE_BUILD_PRIVATE_QA: "1",
-        AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1",
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: disable ?? "0",
+        MAX_BUILD_PRIVATE_QA: "1",
+        MAX_ENABLE_PRIVATE_QA_CLI: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: disable ?? "0",
       };
       for (const call of spawn.mock.calls) {
         expect(call[2].env).toMatchObject(expectedEnv);
@@ -311,7 +311,7 @@ describe("run-node script", () => {
       const spawn = vi.fn(() => createExitedProcess(0));
       const result = runNodeCommand(tmp, {
         args: ["users", "list", "--json"],
-        env: { AUROTRONE_FORCE_BUILD: "1", AUROTRONE_RUN_NODE_OUTPUT_LOG: "" },
+        env: { MAX_FORCE_BUILD: "1", MAX_RUN_NODE_OUTPUT_LOG: "" },
         fs: {
           ...fsSync,
           mkdirSync(dir) {
@@ -344,7 +344,7 @@ describe("run-node script", () => {
       return createExitedProcess(0);
     });
 
-    const exitCode = await runNodeCommand(tmp, { env: { AUROTRONE_FORCE_BUILD: "1" }, spawn });
+    const exitCode = await runNodeCommand(tmp, { env: { MAX_FORCE_BUILD: "1" }, spawn });
 
     expect(exitCode).toBe(23);
     expect(spawn).toHaveBeenCalledOnce();
@@ -363,7 +363,7 @@ describe("run-node script", () => {
       return createExitedProcess(0);
     });
 
-    const exitCode = await runNodeCommand(tmp, { env: { AUROTRONE_FORCE_BUILD: "1" }, spawn });
+    const exitCode = await runNodeCommand(tmp, { env: { MAX_FORCE_BUILD: "1" }, spawn });
 
     expect(exitCode).toBe(1);
     expect(spawn).toHaveBeenCalledOnce();
@@ -380,7 +380,7 @@ describe("run-node script", () => {
       for (const rebuild of [false, true]) {
         const spawn = vi.fn(() => createExitedProcess(null, signal));
         const outcome = await runNodeCommand(tmp, {
-          env: { AUROTRONE_FORCE_BUILD: rebuild ? "1" : "0" },
+          env: { MAX_FORCE_BUILD: rebuild ? "1" : "0" },
           platform,
           spawn,
           runRuntimePostBuild: skipRuntimePostBuild,
@@ -417,9 +417,9 @@ describe("run-node script", () => {
       const exitCodePromise = runNodeCommand(tmp, {
         env: {
           CI: "",
-          AUROTRONE_FORCE_BUILD: rebuild ? "1" : "0",
-          AUROTRONE_VITEST_RUNTIME: "bun",
-          AUROTRONE_BUN_PATH: bunPath,
+          MAX_FORCE_BUILD: rebuild ? "1" : "0",
+          MAX_VITEST_RUNTIME: "bun",
+          MAX_BUN_PATH: bunPath,
         },
         platform: "darwin",
         process: fakeProcess,
@@ -443,7 +443,7 @@ describe("run-node script", () => {
       const spawnCall = firstMockCall(spawn);
       expect(spawnCall?.[0]).toBe(rebuild ? process.execPath : bunPath);
       expect(spawnCall?.[1]).toEqual(
-        rebuild ? expectedBuildSpawn().slice(1) : ["aurotrone.mjs", "status"],
+        rebuild ? expectedBuildSpawn().slice(1) : ["max.mjs", "status"],
       );
       expect(spawnCall?.[2]).toMatchObject({
         detached: true,
@@ -485,7 +485,7 @@ describe("run-node script", () => {
       expectedBuildSpawn(),
       [
         process.execPath,
-        "aurotrone.mjs",
+        "max.mjs",
         "qa",
         "suite",
         "--transport",
@@ -561,7 +561,7 @@ describe("run-node script", () => {
     const releaseLock = await acquireRunNodeBuildLock({
       cwd: tmp,
       args: ["gateway"],
-      env: { AUROTRONE_RUNNER_LOG: "0" },
+      env: { MAX_RUNNER_LOG: "0" },
       fs: fsSync,
       process: lockProcess,
       stderr: { write: () => true },
@@ -581,7 +581,7 @@ describe("run-node script", () => {
     });
     const clientRun = runNodeCommand(tmp, {
       args: ["dashboard", "--no-open", "--yes"],
-      env: { AUROTRONE_RUNNER_LOG: "1", AUROTRONE_RUN_NODE_BUILD_LOCK_POLL_MS: "1" },
+      env: { MAX_RUNNER_LOG: "1", MAX_RUN_NODE_BUILD_LOCK_POLL_MS: "1" },
       spawn,
       spawnSync,
       process: lockProcess,
@@ -601,7 +601,7 @@ describe("run-node script", () => {
 
     await expect(clientRun).resolves.toBe(0);
     expect(spawnCalls).toEqual([
-      [process.execPath, "aurotrone.mjs", "dashboard", "--no-open", "--yes"],
+      [process.execPath, "max.mjs", "dashboard", "--no-open", "--yes"],
     ]);
     expect(runRuntimePostBuild).not.toHaveBeenCalled();
   });
@@ -617,8 +617,8 @@ describe("run-node script", () => {
       const { deps } = await trackProjectWithGit(tmp);
       const env = {
         ...process.env,
-        AUROTRONE_DEV_SOURCE_ROOT: tmp,
-        AUROTRONE_VITEST_RUNTIME: "node",
+        MAX_DEV_SOURCE_ROOT: tmp,
+        MAX_VITEST_RUNTIME: "node",
       };
       await fs.appendFile(resolvePath(tmp, input), "\n");
       writeRuntimePostBuildStamp({
@@ -642,7 +642,7 @@ describe("run-node script", () => {
         }),
       ).toBe(0);
       expect(spawnCalls).toEqual([
-        [process.execPath, "aurotrone.mjs", "gateway", "status", "--deep"],
+        [process.execPath, "max.mjs", "gateway", "status", "--deep"],
       ]);
       expect(runRuntimePostBuild).toHaveBeenCalledTimes(changed ? 1 : 0);
     },
@@ -655,8 +655,8 @@ describe("run-node script", () => {
       const { deps } = await trackProjectWithGit(tmp);
       const env = {
         ...process.env,
-        AUROTRONE_DEV_SOURCE_ROOT: tmp,
-        AUROTRONE_VITEST_RUNTIME: "node",
+        MAX_DEV_SOURCE_ROOT: tmp,
+        MAX_VITEST_RUNTIME: "node",
       };
       await fs.writeFile(resolvePath(tmp, ROOT_SRC), "export const value = 2;\n");
       writeBuildStamp({ cwd: tmp, inputSignature: resolveRunNodeInputSignature(deps, "build") });
@@ -681,7 +681,7 @@ describe("run-node script", () => {
       ).toBe(0);
       expect(spawnCalls).toEqual([
         ...(changed ? [expectedBuildSpawn()] : []),
-        [process.execPath, "aurotrone.mjs", "node", "run"],
+        [process.execPath, "max.mjs", "node", "run"],
       ]);
     },
   );
@@ -783,7 +783,7 @@ describe("run-node script", () => {
           [EXTENSION_SRC]: "export default {};\n",
           [EXTENSION_EXTRA_SRC]: "export const extra = true;\n",
           [EXTENSION_MANIFEST]: '{"id":"demo","configSchema":{"type":"object"}}\n',
-          [EXTENSION_PACKAGE]: '{"aurotrone":{"extensions":["./src/index.ts","./src/extra.ts"]}}\n',
+          [EXTENSION_PACKAGE]: '{"max":{"extensions":["./src/index.ts","./src/extra.ts"]}}\n',
           [DIST_EXTENSION_SRC]: "export default {};\n",
         },
         trackConfig: true,
@@ -799,7 +799,7 @@ describe("run-node script", () => {
     const lockDeps = (tmp: string, fakeProcess: NodeJS.Process) => ({
       cwd: tmp,
       args: ["status"],
-      env: { AUROTRONE_RUNNER_LOG: "0" },
+      env: { MAX_RUNNER_LOG: "0" },
       fs: fsSync,
       process: fakeProcess,
       stderr: { write: () => true },
@@ -829,7 +829,7 @@ describe("run-node script", () => {
       const waiting = acquireRunNodeBuildLock(
         {
           ...lockDeps(tmp, createFakeProcess()),
-          env: { AUROTRONE_RUNNER_LOG: "0", AUROTRONE_RUN_NODE_BUILD_LOCK_POLL_MS: "600000" },
+          env: { MAX_RUNNER_LOG: "0", MAX_RUN_NODE_BUILD_LOCK_POLL_MS: "600000" },
         },
         controller.signal,
       );

@@ -6,8 +6,8 @@ import type {
   ControlUiSettingsSnapshot,
   ControlUiSettingsView,
   MemorySearchResponse,
-} from "aurotrone/plugin-sdk/control-ui";
-import { asNullableRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/control-ui";
+import { asNullableRecord, readStringField } from "max/plugin-sdk/string-coerce-runtime";
 import {
   createMemo,
   createSignal,
@@ -371,7 +371,7 @@ function MemoryMemories(props: MemoryMemoriesProps) {
   }
 
   return (
-    <aurotrone-memory-memories>
+    <max-memory-memories>
       <div class="settings-page memory-memories">
         {!methodAdvertised() ? (
           <Empty>{t("memoryPage.memories.gatewayUpdateRequired")}</Empty>
@@ -415,7 +415,7 @@ function MemoryMemories(props: MemoryMemoriesProps) {
           </>
         )}
       </div>
-    </aurotrone-memory-memories>
+    </max-memory-memories>
   );
 }
 

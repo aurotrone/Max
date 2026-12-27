@@ -10,7 +10,7 @@ import * as terminal from "../../../packages/terminal-core/src/note.js";
 import { createBackupResourcePlan } from "../../commands/backup-resource-inventory.js";
 import { noteDatabaseEngines } from "../../commands/doctor-database-engine.js";
 import { doctorDatabasePort as port } from "../../commands/doctor-database-port.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveActivatedPluginBackupInventory } from "../../plugins/manifest-backup-resources.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { loadBundledPluginPublicArtifactModuleSync } from "../../plugins/public-surface-loader.js";
@@ -20,18 +20,18 @@ import {
   verifyMatchedPostgresBackup,
 } from "../../snapshot/database-backup.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  MAX_AGENT_SCHEMA_VERSION,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { preparePostgresBackupDiscovery } from "../backup-database-discovery.js";
 import { pluginBackupPlanInput } from "../backup-resource-plan.test-support.js";
 import { createBackupSqliteSnapshotPlan } from "../backup-sqlite-snapshot.js";
@@ -51,7 +51,7 @@ import { withDatabaseEngineSelection } from "./context.js";
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const cryptoValue = JSON.stringify({
   version: 1,
@@ -100,14 +100,14 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
 
   async function withRoots(
     run: (
-      state: AurotroneTestState,
+      state: MaxTestState,
       files: string[],
-      config: AurotroneConfig,
+      config: MaxConfig,
       expectCredentials: () => void,
     ) => Promise<void>,
   ) {
-    await withAurotroneTestState({ scenario: "minimal", prefix: "matrix-port-" }, async (state) => {
-      const config: AurotroneConfig = {
+    await withMaxTestState({ scenario: "minimal", prefix: "matrix-port-" }, async (state) => {
+      const config: MaxConfig = {
         plugins: { entries: { matrix: { enabled: false } } },
         database: { engine: "sqlite", postgres: { connection: connection!, schemaPrefix } },
       };
@@ -127,23 +127,23 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
             accessToken,
           }).rootDir,
           "state",
-          "aurotrone.sqlite",
+          "max.sqlite",
         ),
       );
       try {
         for (const [index, file] of files.entries()) {
-          const { db } = openAurotroneStateDatabase({
+          const { db } = openMaxStateDatabase({
             path: file,
-            env: { ...state.env, AUROTRONE_STATE_DIR: path.dirname(path.dirname(file)) },
+            env: { ...state.env, MAX_STATE_DIR: path.dirname(path.dirname(file)) },
           });
           db.prepare(
             "INSERT INTO plugin_state_entries (plugin_id, namespace, entry_key, value_json, created_at) VALUES ('matrix', 'idb-snapshot', ?, ?, 1)",
           ).run(`chunk-${index}`, cryptoValue);
         }
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         const credentialEnv = (file: string) => ({
           ...state.env,
-          AUROTRONE_STATE_DIR: path.dirname(path.dirname(file)),
+          MAX_STATE_DIR: path.dirname(path.dirname(file)),
         });
         const tokenKey = { device_id: "synthetic-matrix-client", role: "operator" };
         for (const [index, file] of files.entries()) {
@@ -217,9 +217,9 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
           ).run(legacyKey, JSON.stringify(legacy), legacy.ts);
         }
         await expect(preflight()).rejects.toThrow(
-          "Run aurotrone doctor --fix first, then retry port. If a named plugin is disabled, enable it for repair.",
+          "Run max doctor --fix first, then retry port. If a named plugin is disabled, enable it for repair.",
         );
-        const repairConfig: AurotroneConfig = {
+        const repairConfig: MaxConfig = {
           ...config,
           plugins: { entries: { matrix: { enabled: true } } },
         };
@@ -235,14 +235,14 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
         });
         expect(repaired.warnings).toEqual([]);
         expect(repaired.completedPluginIds).toContain("matrix");
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         expect(files.map(sqliteEntries)).toEqual(retainedEntries);
         await state.writeConfig(config);
         await run(state, files, config, expectCredentials);
         expectCredentials();
       } finally {
         vi.restoreAllMocks();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         const directory = state.statePath("recovery", "database-port");
         async function collectManifests(root: string, includeOperations = true): Promise<void> {
           for (const entry of await fs.readdir(root, { withFileTypes: true }).catch(() => [])) {
@@ -307,31 +307,31 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
       expect(physical.map((root) => root.entries)).toEqual(expected);
       expect(new Set(physical.map((root) => root.anchor.namespace)).size).toBe(files.length);
       expect(new Set(physical.map((root) => root.anchor.storeId)).size).toBe(files.length);
-      const agentPath = state.path("registered-agent", "aurotrone-agent.sqlite");
+      const agentPath = state.path("registered-agent", "max-agent.sqlite");
       withDatabaseEngineSelection({ effectiveEngines: resolveDatabaseFamilyEngines({}) }, () => {
-        const agent = openAurotroneAgentDatabase({
+        const agent = openMaxAgentDatabase({
           agentId: "retained",
           path: agentPath,
-          env: { ...state.env, AUROTRONE_STATE_DIR: state.path("native-agent-owner") },
+          env: { ...state.env, MAX_STATE_DIR: state.path("native-agent-owner") },
         });
         agent.db
           .prepare(
             "INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at) VALUES ('retained-session', 'retained-id', ?, 1)",
           )
           .run('{"fixture":"registered agent"}');
-        closeAurotroneAgentDatabasesForTest();
+        closeMaxAgentDatabasesForTest();
       });
-      await closeAurotroneStateDatabaseAsync();
-      const globalAnchor = readBackupEngine(state.statePath("state", "aurotrone.sqlite"));
+      await closeMaxStateDatabaseAsync();
+      const globalAnchor = readBackupEngine(state.statePath("state", "max.sqlite"));
       assert(globalAnchor.engine === "postgres");
       await client.query(
         `INSERT INTO "${globalAnchor.namespace}".agent_databases (agent_id, path, schema_version, last_seen_at) VALUES ('retained', $1, $2, 1)`,
-        [agentPath, AUROTRONE_AGENT_SCHEMA_VERSION],
+        [agentPath, MAX_AGENT_SCHEMA_VERSION],
       );
       const postgresConfig = {
         ...config,
         database: { ...config.database, families: { state: { engine: "postgres" } } },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const deferredRegistry = await preparePostgresBackupDiscovery({
         stateDir: state.stateDir,
         config: postgresConfig,
@@ -399,7 +399,7 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
       const capturedGlobal = backup.snapshots.find(
         (entry) =>
           entry.archiveSourcePath ===
-          `${state.statePath("state", "aurotrone.sqlite")}.postgres/database.sqlite`,
+          `${state.statePath("state", "max.sqlite")}.postgres/database.sqlite`,
       );
       expect(capturedGlobal).toBeDefined();
       expect(
@@ -408,7 +408,7 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
       for (const [index, file] of files.entries()) {
         const local = resolveClientCredentialStorePath({
           ...state.env,
-          AUROTRONE_STATE_DIR: path.dirname(path.dirname(file)),
+          MAX_STATE_DIR: path.dirname(path.dirname(file)),
         });
         const capturedLocal = backup.snapshots.find((entry) => entry.archiveSourcePath === local);
         expect(capturedLocal).toBeDefined();

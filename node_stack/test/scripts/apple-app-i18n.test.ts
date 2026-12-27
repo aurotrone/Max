@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, onTestFailed, vi } from "vitest";
 import * as apple from "../../scripts/apple-app-i18n.ts";
 import { NATIVE_I18N_LOCALES } from "../../scripts/native-i18n-locales.ts";
@@ -12,7 +12,7 @@ const unit = (value: string, state = "translated") => ({ stringUnit: { state, va
 const [cameraSource, cameraTranslation] = ["Camera", "Caméra"];
 const site = (kind: string, platform: "ios" | "macos") => ({
   kind,
-  path: `apps/${platform}/Sources/${platform === "macos" ? "Aurotrone/" : ""}Example.swift`,
+  path: `apps/${platform}/Sources/${platform === "macos" ? "Max/" : ""}Example.swift`,
 });
 function makeEntry(id: string, source: string, sites: Entry["sites"]): Entry {
   return { id: `native.apple.${id}`, source, surface: "apple", sites };
@@ -27,10 +27,10 @@ const probe = vi.hoisted(() => ({
   catalogs: new Map<string, string>(),
   captureWrites: false,
   paths: [
-    "apps/macos/Sources/Aurotrone/OnboardingAISetupView.swift",
+    "apps/macos/Sources/Max/OnboardingAISetupView.swift",
     "apps/ios/Sources/Gateway/ExecApprovalPromptDialog.swift",
-    "apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatComposer+Controls.swift",
-    "apps/shared/AurotroneKit/Sources/AurotroneKit/GatewayDiscoveryStatusText.swift",
+    "apps/shared/MaxKit/Sources/MaxChatUI/ChatComposer+Controls.swift",
+    "apps/shared/MaxKit/Sources/MaxKit/GatewayDiscoveryStatusText.swift",
   ],
 }));
 
@@ -67,7 +67,7 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 async function installNativeTranslationFixture(missingLocale?: string) {
   probe.catalogs.clear();
   probe.nativeTranslationFixture = "";
-  const root = await mkdtemp(path.join(os.tmpdir(), "aurotrone-apple-native-i18n-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "max-apple-native-i18n-"));
   const directory = path.join(root, "native");
   await mkdir(directory);
   for (const locale of NATIVE_I18N_LOCALES) {
@@ -213,7 +213,7 @@ it("checks both app catalogs through the public strict and obsolete-warning path
       ["ios", path.resolve("apps/ios/Resources/Localizable.xcstrings"), build.catalog],
       [
         "macos",
-        path.resolve("apps/macos/Sources/Aurotrone/Resources/Localizable.xcstrings"),
+        path.resolve("apps/macos/Sources/Max/Resources/Localizable.xcstrings"),
         macosBuild.catalog,
       ],
     ] as const) {

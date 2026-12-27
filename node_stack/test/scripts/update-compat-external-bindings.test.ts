@@ -98,9 +98,9 @@ it("preserves the extended-stable immutable updater denial after activation", as
 });
 
 it.each([
-  'import { safePath as helper } from "@aurotrone/fs-safe/path"; export { helper };',
+  'import { safePath as helper } from "@max/fs-safe/path"; export { helper };',
   'import helper from "external-package"; export { helper };',
-  'export { safePath as helper } from "@aurotrone/fs-safe/path";',
+  'export { safePath as helper } from "@max/fs-safe/path";',
   'export * as helper from "external-package";',
   'import * as helper from "external-package"; export { helper };',
 ])("keeps published updater bridges usable beside %s", async (external) => {
@@ -155,7 +155,7 @@ it.each([
   { kind: "namespace export", source: 'export * as NAME from "external-package";' },
 ])("refuses to omit a published external $kind", ({ source }) => {
   const f = fixtureFiles(createTempDir("update-compat-published-external-"));
-  f.json("package.json", { name: "aurotrone", version: "2026.9.1" });
+  f.json("package.json", { name: "max", version: "2026.9.1" });
   f.json("dist/build-info.json", {
     version: "2026.9.1",
     buildId: "fixture",
@@ -180,7 +180,7 @@ it.each([
 it("preserves the published path guard through minified re-exports and rejects lookalikes", async () => {
   const f = fixtureFiles(createTempDir("update-compat-path-guard-"));
   const version = "2026.12.13";
-  f.json("package.json", { name: "aurotrone", version });
+  f.json("package.json", { name: "max", version });
   f.json("dist/build-info.json", { version, buildId: "fixture", commit: "0".repeat(40) });
   f.write(
     "dist/command.mjs",
@@ -190,7 +190,7 @@ it("preserves the published path guard through minified re-exports and rejects l
   f.write(target, 'import { r as isPathInside } from "./owner.mjs"; export { isPathInside };');
   f.write(
     "dist/owner.mjs",
-    'import { isPathInside as isPathInside$1 } from "@aurotrone/fs-safe/path"; export { isPathInside$1 as r };',
+    'import { isPathInside as isPathInside$1 } from "@max/fs-safe/path"; export { isPathInside$1 as r };',
   );
   const record = () =>
     recordUpdateCompatibilityRelease({
@@ -201,7 +201,7 @@ it("preserves the published path guard through minified re-exports and rejects l
   expect(release.chunks[0]?.exports).toEqual([
     {
       exported: "isPathInside",
-      origin: { module: "@aurotrone/fs-safe/path", symbol: "isPathInside" },
+      origin: { module: "@max/fs-safe/path", symbol: "isPathInside" },
     },
   ]);
   const emit = () =>
@@ -213,7 +213,7 @@ it("preserves the published path guard through minified re-exports and rejects l
   expect(emit()).toEqual([]);
   for (const source of [
     'export { isPathInside } from "other";',
-    'export { other as isPathInside } from "@aurotrone/fs-safe/path";',
+    'export { other as isPathInside } from "@max/fs-safe/path";',
   ]) {
     f.write(target, source);
     expect(record).toThrow("Cannot trace");
@@ -221,13 +221,13 @@ it("preserves the published path guard through minified re-exports and rejects l
   }
   fs.unlinkSync(f.file(target));
   emit();
-  f.json("node_modules/@aurotrone/fs-safe/package.json", {
+  f.json("node_modules/@max/fs-safe/package.json", {
     type: "module",
     exports: { "./path": "./path.mjs" },
   });
-  f.write("node_modules/@aurotrone/fs-safe/path.mjs", "export function isPathInside() {} ");
+  f.write("node_modules/@max/fs-safe/path.mjs", "export function isPathInside() {} ");
   expect((await f.load(target)).isPathInside).toBe(
-    (await f.load("node_modules/@aurotrone/fs-safe/path.mjs")).isPathInside,
+    (await f.load("node_modules/@max/fs-safe/path.mjs")).isPathInside,
   );
 });
 
@@ -263,7 +263,7 @@ it.each(["// ", "//!"])(
 
 it("records updater imports and export origins from Rolldown module labels", () => {
   const f = fixtureFiles(createTempDir("update-compat-module-labels-"));
-  f.json("package.json", { name: "aurotrone", version: "2026.10.1" });
+  f.json("package.json", { name: "max", version: "2026.10.1" });
   f.json("dist/build-info.json", {
     version: "2026.10.1",
     buildId: "fixture",

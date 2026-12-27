@@ -1,10 +1,10 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createReplyDispatcher } from "aurotrone/plugin-sdk/reply-runtime";
+import { projectAgentToolActivity } from "max/plugin-sdk/agent-harness-runtime";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createReplyDispatcher } from "max/plugin-sdk/reply-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReplyPayload } from "../runtime-api.js";
 import { createStreamMock } from "./reply-dispatcher.test-support.js";
@@ -32,8 +32,8 @@ vi.mock("./runtime.js", () => ({
   getMSTeamsRuntime: getMSTeamsRuntimeMock,
 }));
 
-vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>()),
+vi.mock("max/plugin-sdk/plugin-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/plugin-runtime")>()),
   getGlobalHookRunner: getGlobalHookRunnerMock,
 }));
 
@@ -696,7 +696,7 @@ describe("createMSTeamsReplyDispatcher", () => {
       await vi.importActual<typeof import("./messenger.js")>("./messenger.js");
     sendMessagesMock.mockImplementation(sendMSTeamsMessages);
     const stateDir = await mkdtemp(path.join(os.tmpdir(), "msteams-reply-media-"));
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const png = Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=",
       "base64",

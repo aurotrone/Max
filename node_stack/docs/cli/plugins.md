@@ -1,5 +1,5 @@
 ---
-summary: "CLI reference for `aurotrone plugins` (init, build, validate, lint, list, install, reload, marketplace, uninstall, enable/disable, doctor)"
+summary: "CLI reference for `max plugins` (init, build, validate, lint, list, install, reload, marketplace, uninstall, enable/disable, doctor)"
 read_when:
   - You want to install or manage Gateway plugins or compatible bundles
   - You want to scaffold or validate a simple tool plugin
@@ -8,7 +8,7 @@ title: "Plugins CLI"
 sidebarTitle: "Plugins"
 ---
 
-# `aurotrone plugins`
+# `max plugins`
 
 Manage Gateway plugins, hook packs, and compatible bundles.
 
@@ -29,7 +29,7 @@ inspect plugin status before retrying them. Older Gateways that do not provide
 the admission fact keep the explicit busy response.
 
 If a command encounters offline database maintenance, it reports the reason
-without `AUROTRONE_DEBUG`. Wait for maintenance to finish, then retry the command.
+without `MAX_DEBUG`. Wait for maintenance to finish, then retry the command.
 
 `plugins enable` and `plugins disable` accept case-insensitive plugin IDs, including
 when the Gateway is stopped. Reported IDs retain their manifest spelling; plugin
@@ -60,51 +60,51 @@ then the canonical ID resolved from case variants or manifest legacy IDs.
 ## Commands
 
 ```bash
-aurotrone plugins list [--enabled] [--verbose] [--json]
-aurotrone plugins search <query> [--limit <n>] [--json]
-aurotrone plugins install <path-or-spec> [--link] [--force] [--pin] [--no-enable] [--accept-capabilities] [--acknowledge-install-policy-warning] [--marketplace <source>]
-aurotrone plugins inspect <id> [--runtime] [--json]
-aurotrone plugins inspect --all [--runtime] [--json]
-aurotrone plugins info <id>                    # alias for inspect
-aurotrone plugins enable <ids...> [--accept-capabilities]
-aurotrone plugins disable <ids...>
-aurotrone plugins reload <ids...> [--wait] [--accept-capabilities] [--json]
-aurotrone plugins uninstall <ids...> [--dry-run] [--keep-files] [--force]
-aurotrone plugins update <ids-or-npm-specs...> | --all [--dry-run]
-aurotrone plugins registry [--refresh] [--json]
-aurotrone plugins doctor [--json]
-aurotrone plugins init <id> [--name <name>] [--type tool|provider|feature] [--directory <path>]
-aurotrone plugins build [--root <path>] [--entry <path>] [--check]
-aurotrone plugins validate [--root <path>] [--entry <path>] [--json]
-aurotrone plugins lint [--root <path>] [--json]
-aurotrone plugins pack [--root <path>] [--out <file.tgz>] [--json]
-aurotrone plugins marketplace entries [--offline] [--feed-profile <name>] [--json]
-aurotrone plugins marketplace list <source> [--json]
-aurotrone plugins marketplace refresh [--feed-profile <name>] [--expected-sha256 <sha256>] [--json]
+max plugins list [--enabled] [--verbose] [--json]
+max plugins search <query> [--limit <n>] [--json]
+max plugins install <path-or-spec> [--link] [--force] [--pin] [--no-enable] [--accept-capabilities] [--acknowledge-install-policy-warning] [--marketplace <source>]
+max plugins inspect <id> [--runtime] [--json]
+max plugins inspect --all [--runtime] [--json]
+max plugins info <id>                    # alias for inspect
+max plugins enable <ids...> [--accept-capabilities]
+max plugins disable <ids...>
+max plugins reload <ids...> [--wait] [--accept-capabilities] [--json]
+max plugins uninstall <ids...> [--dry-run] [--keep-files] [--force]
+max plugins update <ids-or-npm-specs...> | --all [--dry-run]
+max plugins registry [--refresh] [--json]
+max plugins doctor [--json]
+max plugins init <id> [--name <name>] [--type tool|provider|feature] [--directory <path>]
+max plugins build [--root <path>] [--entry <path>] [--check]
+max plugins validate [--root <path>] [--entry <path>] [--json]
+max plugins lint [--root <path>] [--json]
+max plugins pack [--root <path>] [--out <file.tgz>] [--json]
+max plugins marketplace entries [--offline] [--feed-profile <name>] [--json]
+max plugins marketplace list <source> [--json]
+max plugins marketplace refresh [--feed-profile <name>] [--expected-sha256 <sha256>] [--json]
 ```
 
 An accepted interrupt cancels the pending catalog reads for read-only
 `plugins search` and suppresses late search results or errors.
 
 For slow install, inspect, uninstall, or registry-refresh investigation, run the
-command with `AUROTRONE_PLUGIN_LIFECYCLE_TRACE=1`. The trace writes phase timings
+command with `MAX_PLUGIN_LIFECYCLE_TRACE=1`. The trace writes phase timings
 to stderr and keeps JSON output parseable. See [Debugging](/help/debugging#plugin-lifecycle-trace).
 
 <Note>
-In Nix mode (`AUROTRONE_NIX_MODE=1`), `aurotrone.json` is immutable. `install`, `update`, `uninstall`, `enable`, and `disable` all refuse to run. Manage those choices in the Nix source for this install (`programs.aurotrone.config` or `instances.<name>.config` for nix-aurotrone), then rebuild. Reload remains available when no new capability consent needs to be recorded; it preserves config and installation state. See the agent-first [Quick Start](https://github.com/aurotrone/nix-aurotrone#quick-start).
+In Nix mode (`MAX_NIX_MODE=1`), `max.json` is immutable. `install`, `update`, `uninstall`, `enable`, and `disable` all refuse to run. Manage those choices in the Nix source for this install (`programs.max.config` or `instances.<name>.config` for nix-max), then rebuild. Reload remains available when no new capability consent needs to be recorded; it preserves config and installation state. See the agent-first [Quick Start](https://github.com/max/nix-max#quick-start).
 </Note>
 
 <Note>
-Bundled plugins ship with Aurotrone. A little over half are enabled by default — mostly model and speech providers, plus a few others such as the bundled browser plugin. Other bundled plugins need explicit enablement or relevant configuration. Enabled does not mean currently in use. Provider use depends on configuration and requests. Providers that require authentication need credentials; keyless providers such as Microsoft speech do not. An enabled entry in `plugins list` does not mean the plugin is doing work.
+Bundled plugins ship with Max. A little over half are enabled by default — mostly model and speech providers, plus a few others such as the bundled browser plugin. Other bundled plugins need explicit enablement or relevant configuration. Enabled does not mean currently in use. Provider use depends on configuration and requests. Providers that require authentication need credentials; keyless providers such as Microsoft speech do not. An enabled entry in `plugins list` does not mean the plugin is doing work.
 
-Native Aurotrone plugins ship `aurotrone.plugin.json` with an inline JSON Schema (`configSchema`, even if empty). Compatible bundles use their own bundle manifests instead.
+Native Max plugins ship `max.plugin.json` with an inline JSON Schema (`configSchema`, even if empty). Compatible bundles use their own bundle manifests instead.
 
-`plugins list` shows `Format: aurotrone` or `Format: bundle`. Verbose list/info output also shows the bundle subtype (`agent (Agent Plugins)`, `codex`, `claude`, or `cursor`) plus detected bundle capabilities.
+`plugins list` shows `Format: max` or `Format: bundle`. Verbose list/info output also shows the bundle subtype (`agent (Agent Plugins)`, `codex`, `claude`, or `cursor`) plus detected bundle capabilities.
 </Note>
 
 ## Plugins pages
 
-This page is an index. `aurotrone plugins` is documented on six pages, one per
+This page is an index. `max plugins` is documented on six pages, one per
 reader job. Open the page that matches your task.
 
 | Page                                                              | Read it when                                                                     |

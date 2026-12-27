@@ -2,8 +2,8 @@ import type {
   ProviderFetchUsageSnapshotContext,
   ProviderResolveUsageAuthContext,
   ProviderResolvedUsageAuth,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { resolveOpenAICodexAuthIdentity } from "aurotrone/plugin-sdk/provider-oauth-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { resolveOpenAICodexAuthIdentity } from "max/plugin-sdk/provider-oauth-runtime";
 import {
   addProviderUsageModel,
   asProviderUsageObject,
@@ -21,12 +21,12 @@ import {
   resolveProviderUsageDailyPeriod,
   resolveProviderUsageDisplayName,
   type ProviderUsageSnapshot,
-} from "aurotrone/plugin-sdk/provider-usage";
+} from "max/plugin-sdk/provider-usage";
 import { isSIWCAuthFlow } from "./token-sharing.js";
 
 const OPENAI_COSTS_URL = "https://api.openai.com/v1/organization/costs";
 const OPENAI_COMPLETIONS_USAGE_URL = "https://api.openai.com/v1/organization/usage/completions";
-const OPENAI_ADMIN_TOKEN_PREFIX = "aurotrone:openai-admin:v1:";
+const OPENAI_ADMIN_TOKEN_PREFIX = "max:openai-admin:v1:";
 const OPENAI_USAGE_RESPONSE_MAX_BYTES = 4 * 1024 * 1024;
 const OPENAI_USAGE_HISTORY_DAYS = 30;
 

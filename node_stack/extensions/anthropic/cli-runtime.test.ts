@@ -1,21 +1,21 @@
 import { createHash } from "node:crypto";
 import { access, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type {
   CliBackendExecuteContextV2,
   CliBackendMessageInjection,
   CliBackendToolPermissionResult,
   CliBackendTurnStatus,
-} from "aurotrone/plugin-sdk/cli-backend";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as stdio from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/cli-backend";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as stdio from "max/plugin-sdk/process-runtime";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   withinTest,
   type FixtureReceiptChannel,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { CLAUDE_PROTOCOL_FIXTURE } from "./cli-runtime.protocol.test-support.js";
 import {
@@ -28,7 +28,7 @@ import {
 } from "./cli-runtime.test-support.js";
 import { executeClaudeCli, type ClaudeCliExecuteContext } from "./cli.runtime.js";
 
-const harness = createCliTestHarness("aurotrone-claude-protocol-");
+const harness = createCliTestHarness("max-claude-protocol-");
 const createLiveSession = harness.liveSession.bind(harness);
 const INPUT = "synthetic user input";
 const SYSTEM = "synthetic operator instructions";
@@ -124,9 +124,9 @@ function expectFinalResults(records: Record<string, unknown>[], count?: number) 
     expect(results).toHaveLength(count);
   }
   for (const interim of results.slice(0, -1)) {
-    expect(interim).toHaveProperty("aurotrone_interim_result", true);
+    expect(interim).toHaveProperty("max_interim_result", true);
   }
-  expect(results.at(-1)).not.toHaveProperty("aurotrone_interim_result");
+  expect(results.at(-1)).not.toHaveProperty("max_interim_result");
 }
 
 async function expectWarmResume(
@@ -254,15 +254,15 @@ describe("Claude native stdio boundary", () => {
       gate.resolve();
     }
   });
-  it.each(["failed", "pending"])("retires %s Aurotrone MCP startup", async (status) => {
+  it.each(["failed", "pending"])("retires %s Max MCP startup", async (status) => {
     const context = await createContext();
-    context.env.CLAUDE_FIXTURE_MCP_SERVERS = JSON.stringify([{ name: "aurotrone", status }]);
+    context.env.CLAUDE_FIXTURE_MCP_SERVERS = JSON.stringify([{ name: "max", status }]);
     await expect(collect(context)).rejects.toThrow(
-      `Claude Code started without the Aurotrone MCP server (status ${status}). The CLI process was retired; retry the request to start a fresh process.`,
+      `Claude Code started without the Max MCP server (status ${status}). The CLI process was retired; retry the request to start a fresh process.`,
     );
     const pid = Number(await readFixture(context, "fixture.pid"));
     expectRetired(context, pid);
-    context.env.CLAUDE_FIXTURE_MCP_SERVERS = '[{"name":"aurotrone","status":"connected"}]';
+    context.env.CLAUDE_FIXTURE_MCP_SERVERS = '[{"name":"max","status":"connected"}]';
     const next = await runDetail(context, { useResume: true });
     expect(next.turn).toBe(1);
     expect(next.pid).not.toBe(pid);
@@ -336,7 +336,7 @@ describe("Claude native stdio boundary", () => {
         }
         results.push(record);
         if (results.length === 1) {
-          expect(record).toHaveProperty("aurotrone_interim_result", true);
+          expect(record).toHaveProperty("max_interim_result", true);
           expect(context.liveSession.current()?.isIdle()).toBe(false);
           release.resolve(decision);
         }
@@ -647,7 +647,7 @@ describe("Claude native stdio boundary", () => {
     },
   );
 
-  it.each(["connected", undefined])("isolates warm turns with Aurotrone MCP %s", async (status) => {
+  it.each(["connected", undefined])("isolates warm turns with Max MCP %s", async (status) => {
     const context = await createContext("normal", {
       sessionId: SESSION_ID,
       useResume: true,
@@ -656,7 +656,7 @@ describe("Claude native stdio boundary", () => {
     });
     context.env.CLAUDE_FIXTURE_MCP_SERVERS = JSON.stringify([
       { name: "optional-server", status: "failed" },
-      ...(status ? [{ name: "aurotrone", status }] : []),
+      ...(status ? [{ name: "max", status }] : []),
     ]);
     const nativeArgs = ["--fork-session", "--plugin-dir", "/tmp/synthetic-skills"];
     context.args = [
@@ -668,7 +668,7 @@ describe("Claude native stdio boundary", () => {
       "bypassPermissions",
       "--allowedTools",
       "Bash",
-      "mcp__aurotrone__*",
+      "mcp__max__*",
     ];
     const detail = await runDetail(context);
     const args = detail.argv as string[];
@@ -692,7 +692,7 @@ describe("Claude native stdio boundary", () => {
     expect([flag("--permission-mode"), flag("--tools"), flag("--allowedTools")]).toEqual([
       ["default"],
       ["Read", "ToolSearch"],
-      ["mcp__aurotrone__message"],
+      ["mcp__max__message"],
     ]);
     expect(detail).toMatchObject({
       initialize: { systemPrompt: SYSTEM, excludeDynamicSections: true },
@@ -725,7 +725,7 @@ describe("Claude native stdio boundary", () => {
     expect(detail.modelContext).toContain("CHILD-RESULT-TAIL");
     const segments = [
       ...String(detail.modelContext).matchAll(
-        /<system-reminder>\nUserPromptSubmit hook additional context: Aurotrone private context segment \d+[^\n]*\n(".*")\n<\/system-reminder>/g,
+        /<system-reminder>\nUserPromptSubmit hook additional context: Max private context segment \d+[^\n]*\n(".*")\n<\/system-reminder>/g,
       ),
     ].map((match) => JSON.parse(expectDefined(match[1], "encoded context segment")) as string);
     expect(segments.join("")).toBe(`${framing}\n\n${appendContext}`);
@@ -991,7 +991,7 @@ describe("Claude native stdio boundary", () => {
 
     expect(resultDetail(records).lateDecision).toMatchObject({
       behavior: "deny",
-      message: "The Aurotrone run is no longer active.",
+      message: "The Max run is no longer active.",
     });
   });
 
@@ -1022,7 +1022,7 @@ describe("Claude native stdio boundary", () => {
     for (const useResume of [false, true]) {
       const records = await collect(context, { useResume });
       expect(records.at(-1)).toMatchObject({ type: "result", ...expected });
-      expect(records.at(-1)).not.toHaveProperty("aurotrone_interim_result");
+      expect(records.at(-1)).not.toHaveProperty("max_interim_result");
       const pid = Number(await readFixture(context, "fixture.pid"));
       expectRetired(context, pid);
       expect(pid).not.toBe(previousPid);

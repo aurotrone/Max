@@ -1,7 +1,7 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
-import { getPreparedPluginSecretInput } from "aurotrone/plugin-sdk/secret-input-runtime";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
+import { getPreparedPluginSecretInput } from "max/plugin-sdk/secret-input-runtime";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const loadRuntime = createLazyRuntimeModule(() => import("./src/runtime.js"));
 const credential = () => getPreparedPluginSecretInput("subq", "apiKey").value;

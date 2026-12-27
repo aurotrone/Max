@@ -107,7 +107,7 @@ function configure(owner: Owner) {
 async function run(owner: Owner) {
   if (owner === "cli") {
     const program = new Command();
-    await registerNodesCli(program, ["node", "aurotrone", "nodes", "camera"]);
+    await registerNodesCli(program, ["node", "max", "nodes", "camera"]);
     const nodes = program.commands.find((command) => command.name() === "nodes");
     if (!nodes) {
       throw new Error("expected nodes command to be registered");
@@ -158,7 +158,7 @@ it.each(owners)(
     const destinations: string[] = [];
     vi.spyOn(fs, "rename").mockImplementation(async (source, destination) => {
       const target = String(destination);
-      if (path.basename(target).startsWith("aurotrone-camera-snap")) {
+      if (path.basename(target).startsWith("max-camera-snap")) {
         destinations.push(target);
         if (destinations.length === 2) {
           expect(await readText(requireFixture(destinations[0]))).toBe("private photo");
@@ -200,8 +200,8 @@ it.each(owners)(
     configure(owner);
     const name =
       owner === "photos_latest"
-        ? "aurotrone-camera-snap-batch-1.jpg"
-        : "aurotrone-camera-snap-front-batch-1.jpg";
+        ? "max-camera-snap-batch-1.jpg"
+        : "max-camera-snap-front-batch-1.jpg";
     const existing = path.join(mocks.root, name);
     await fs.writeFile(existing, "preexisting");
     const result = await run(owner);

@@ -31,7 +31,7 @@ it does not reproduce an OS-cold 27 GB database or btrfs stalls.
 node --expose-gc --import ./scripts/tsx.mjs scripts/perf/audit-batch-write-measure.ts \
   --output .local/audit-seed --iterations 1
 node scripts/perf/audit-retention-fixture.mjs \
-  .local/audit-seed/state/aurotrone.sqlite .local/audit-fixture.sqlite
+  .local/audit-seed/state/max.sqlite .local/audit-fixture.sqlite
 node --expose-gc --import ./scripts/tsx.mjs scripts/perf/audit-batch-write-measure.ts \
   --fixture .local/audit-fixture.sqlite --output .local/audit-candidate --iterations 1000
 ```
@@ -59,7 +59,7 @@ suite, with native statement/row observation enabled only for this workload:
 ```sh
 node scripts/perf/session-cold-storage-eligibility.mjs \
   --expect-head "$(git rev-parse HEAD)" \
-  --output .aurotrone/tmp/cold-eligibility-candidate
+  --output .max/tmp/cold-eligibility-candidate
 ```
 
 Use a new output directory and a reviewed, isolated checkout; pass the recorded
@@ -389,7 +389,7 @@ latency evidence; run ordinary timing pairs separately.
 Exercise each feature independently in a fresh process with:
 
 ```sh
-AUROTRONE_LAZY_IMPORT_TRACE_DIR=/path/to/trace \
+MAX_LAZY_IMPORT_TRACE_DIR=/path/to/trace \
   node --import ./scripts/tsx.mjs --import ./scripts/perf/lazy-import-trace-preload.mjs \
   scripts/perf/lazy-import-feature-probe.mjs mcp \
   --output /path/to/mcp.json --expect-single-load
@@ -629,10 +629,10 @@ thread's synchronous fsync stacks, elapsed time, and timestamp. It requires a
 generated team-shape fixture. Separate startup records from the measured workload;
 the probe does not observe worker fsyncs or kernel-internal SQLite synchronization.
 
-For attachment attribution, set `AUROTRONE_PERF_MEDIA_IO=1` to emit `MEDIA_IO_PROBE`
+For attachment attribution, set `MAX_PERF_MEDIA_IO=1` to emit `MEDIA_IO_PROBE`
 records for inbound media filesystem calls, including async open, write, sync,
 metadata reads, and close. Records contain relative paths, call stacks, and
-elapsed time, never file contents. Set `AUROTRONE_PERF_FSYNC_DELAY_MS=50` to add the
+elapsed time, never file contents. Set `MAX_PERF_FSYNC_DELAY_MS=50` to add the
 same synthetic storage delay to inbound file and directory syncs: synchronous
 fsync blocks the main thread, while `FileHandle.sync` waits asynchronously.
 `FSYNC_PROBE` records mark blocking time; `MEDIA_IO_PROBE` records mark async
@@ -729,7 +729,7 @@ node --expose-gc --trace-gc-nvp --import ./scripts/tsx.mjs \
   --gc-log /path/to/capture.log > /path/to/capture.log 2>&1
 ```
 
-Run on the approved benchmark host with task-owned `HOME`, `AUROTRONE_HOME`, and
+Run on the approved benchmark host with task-owned `HOME`, `MAX_HOME`, and
 `TMPDIR`. Setup and warmup finish before `SCOPE_READY`. Allocation and unprofiled
 CPU passes have independent shared start deadlines; late preparation fails.
 Use concurrent baseline/candidate pairs under one quiet lock and the production
@@ -1151,7 +1151,7 @@ wrapper with two synthetic requests per turn, each yielding 100 prebuilt text
 deltas and a terminal message. It verifies identical output, interleaved request
 identity across three `next()` resumptions, and exact completed-event byte and
 usage fields for interested listeners. It makes no provider network calls.
-Run under an isolated `HOME`, `AUROTRONE_HOME`, `AUROTRONE_STATE_DIR`, and `TMPDIR`.
+Run under an isolated `HOME`, `MAX_HOME`, `MAX_STATE_DIR`, and `TMPDIR`.
 
 ```sh
 node --import ./scripts/tsx.mjs scripts/perf/model-stream-observation-measure.ts \
@@ -1498,7 +1498,7 @@ must be regenerated in a new directory.
 
 To measure a mix of bundled and external plugins, pass
 `--bundled-plugin-fixture /path/to/plugins.json` to both the seed and run commands.
-The file is an Aurotrone config fragment with `plugins.allow` selecting 1–44
+The file is an Max config fragment with `plugins.allow` selecting 1–44
 bundled IDs and `plugins.entries.<id>.config` supplying any required synthetic
 configuration. For example, `{ "plugins": { "allow": ["memory-core", "openai", "google"] } }`
 uses plugin defaults. Optional `models`, `tools`, and `channels` sections select
@@ -1606,14 +1606,14 @@ Use one fixture for local and sandbox performance repros:
 
 ```sh
 node --import ./scripts/tsx.mjs scripts/perf/team-shape-fixture.ts \
-  --state-dir /tmp/aurotrone-team-shape --launch
+  --state-dir /tmp/max-team-shape --launch
 ```
 
 The destination **must not exist**. The generator refuses existing directories and
 symlinks instead of overwriting state. Everything it creates lives below that
 path: SQLite stores, config, HOME, temporary files, logs, Git repositories and
 worktrees. No operator data or credentials are copied. The launcher runs the
-repository's `pnpm aurotrone gateway run` with an isolated environment, binds only
+repository's `pnpm max gateway run` with an isolated environment, binds only
 loopback (default port 40967), and forwards shutdown signals through the existing
 managed-process helper. It does not install or restart a service. Ctrl-C stops
 the launcher and Gateway; the fixture remains available for inspection.
@@ -1657,7 +1657,7 @@ use `--approvals 0` when that recovery work is also outside the workload.
 
 ```sh
 node --import ./scripts/tsx.mjs scripts/perf/team-shape-fixture.ts \
-  --state-dir /tmp/aurotrone-team-shape-large \
+  --state-dir /tmp/max-team-shape-large \
   --sessions 5000 --runs 6000 --approvals 200 --cron 100 --projects 12 \
   --seed 967 --now 1791892800000 --transcript-mib 7000
 ```
@@ -1722,7 +1722,7 @@ checkout root, create a task-owned entry wrapper and pass it to the harness:
 mkdir -p .local/async-context-probe
 cat > .local/async-context-probe/entry.mjs <<'EOF'
 import { fileURLToPath } from "node:url";
-process.env.AUROTRONE_ASYNC_CONTEXT_PROBE_OUT = fileURLToPath(
+process.env.MAX_ASYNC_CONTEXT_PROBE_OUT = fileURLToPath(
   new URL("./census.json", import.meta.url),
 );
 await import("../../scripts/perf/async-context-probe.cjs");
@@ -1735,9 +1735,9 @@ node --import ./scripts/tsx.mjs scripts/bench-channel-turn.mts \
 ```
 
 Set probe options inside the wrapper because harnesses sanitize child environments.
-`AUROTRONE_ASYNC_CONTEXT_PROBE_OUT` is required and its parent directory must exist.
-`AUROTRONE_ASYNC_CONTEXT_PROBE_SAMPLE_EVERY` defaults to 8 (approximately one in
-eight copies; 1 samples all), and `AUROTRONE_ASYNC_CONTEXT_PROBE_INTERVAL_MS`
+`MAX_ASYNC_CONTEXT_PROBE_OUT` is required and its parent directory must exist.
+`MAX_ASYNC_CONTEXT_PROBE_SAMPLE_EVERY` defaults to 8 (approximately one in
+eight copies; 1 samples all), and `MAX_ASYNC_CONTEXT_PROBE_INTERVAL_MS`
 defaults to 30000. The JSON file is replaced atomically at startup, each interval,
 and normal process exit. Forced termination can lose the final partial interval.
 Use separate wrappers/output paths for baseline and candidate; do not add this
@@ -2136,7 +2136,7 @@ For account service-tier observations, launch the reload fixture with
 `--activity-service-tiers --load-runs 1 --expect-session <existing-key>`.
 The fixture serves a synthetic OpenAI Responses endpoint returning `fast`; its
 log records only the requested/returned tier and timestamp, never prompt content.
-The probe creates two uniquely named sessions using the real `aurotrone` runtime
+The probe creates two uniquely named sessions using the real `max` runtime
 and `openai/gpt-5` model: one requests priority, the other ultrafast. It completes
 one warmup turn per session before browser navigation, then alternates real
 `chat.send` turns and waits for successful `agent.wait` settlement. No inference
@@ -2832,7 +2832,7 @@ timestamps and unprofiled paired runs for acceptance comparisons. Set the idle
 duration beyond the lifecycle's eviction window. Fixtures and all output stay
 inside the supplied synthetic state directory.
 
-To reproduce tool-context retention, set `AUROTRONE_BENCH_RETAIN_TOOL_CONTEXT=1`
+To reproduce tool-context retention, set `MAX_BENCH_RETAIN_TOOL_CONTEXT=1`
 for this source-only scenario. The benchmark loader retains one
 `AsyncLocalStorage.snapshot()` per concrete tool invocation, modeling a socket or
 timer that outlives the call. `BENCH_RETAINED_TOOL_CONTEXTS` lines in the Gateway
@@ -2840,7 +2840,7 @@ log report the cumulative capture count. No Agent or SessionManager is captured
 directly. Keep this instrumentation identical on both sides and require matching
 turn and context counts. Settled managers should collect while the contexts
 remain reachable, and reopened sessions must preserve their history digest.
-For a same-checkout baseline, set `AUROTRONE_BENCH_TOOL_EXECUTION_SOURCE` to a saved
+For a same-checkout baseline, set `MAX_BENCH_TOOL_EXECUTION_SOURCE` to a saved
 `packages/agent-core/src/agent-loop-tool-execution.ts`; the loader substitutes
 only that owner's source and keeps its canonical import identity. Record both
 source hashes. These forced-GC counts and snapshots prove owner retention, not
@@ -3146,7 +3146,7 @@ and normal setup still resets the foreground sessions.
 
 To measure connected GitHub options, generate the fixture and run the dashboard
 soak with `--github-options-connected`. Generation registers the synthetic
-`aurotrone-fixture/soak` origin before recording each repository fingerprint;
+`max-fixture/soak` origin before recording each repository fingerprint;
 existing disconnected fixtures cannot be reused for this mode. The harness gives
 the isolated Gateway a synthetic native GitHub token, serves `/user`, repository
 metadata, an empty PR list, and the preview issue entirely in process. Account
@@ -3217,7 +3217,7 @@ records their loaded paths and override flags in `githubObservation.owner` and
 and the handler was observed. Both sides must
 enable identical observation and use separate fixtures, ports, and CPU sets.
 When comparing shared-state command routing, also preserve the baseline
-`src/state/aurotrone-state-read-handlers.ts` and `src/state/github-publication.read.worker.ts`
+`src/state/max-state-read-handlers.ts` and `src/state/github-publication.read.worker.ts`
 beside their owners and pass their paths with `--github-state-handlers` and
 `--github-publication-reader` on A. Pair them with the baseline receipt owner so its
 original command reaches its original handler; the import records identify the
@@ -3311,13 +3311,13 @@ synthetic diagnostic listener fixture separately and record its version. It
 does not install production-only listeners or copy their operator state.
 
 To start an existing fixture without regenerating it, set `HOME` and
-`AUROTRONE_HOME` to `<state-dir>/home`, `AUROTRONE_STATE_DIR` to `<state-dir>`,
-`AUROTRONE_CONFIG_PATH` to `<state-dir>/aurotrone.json`, and `TMPDIR` to
-`<state-dir>/tmp`, then use `pnpm aurotrone gateway run --bind loopback --port 40967`
-in a credential-free environment. Also set `AUROTRONE_PROFILE=team-shape-40967`
-and the native selector: `AUROTRONE_SYSTEMD_UNIT=aurotrone-gateway-team-shape-40967`
-on Linux, `AUROTRONE_LAUNCHD_LABEL=ai.aurotrone.team-shape-40967` on macOS, or
-`AUROTRONE_WINDOWS_TASK_NAME=Aurotrone Gateway (team-shape-40967)` on Windows.
+`MAX_HOME` to `<state-dir>/home`, `MAX_STATE_DIR` to `<state-dir>`,
+`MAX_CONFIG_PATH` to `<state-dir>/max.json`, and `TMPDIR` to
+`<state-dir>/tmp`, then use `pnpm max gateway run --bind loopback --port 40967`
+in a credential-free environment. Also set `MAX_PROFILE=team-shape-40967`
+and the native selector: `MAX_SYSTEMD_UNIT=max-gateway-team-shape-40967`
+on Linux, `MAX_LAUNCHD_LABEL=ai.max.team-shape-40967` on macOS, or
+`MAX_WINDOWS_TASK_NAME=Max Gateway (team-shape-40967)` on Windows.
 Use the corresponding suffix when changing ports. The generated config uses no authentication
 and is only suitable for isolated loopback repros.
 
@@ -3635,7 +3635,7 @@ change the load without changing the polling checkout.
 
 The report contains RPC p50/p95/p99, independent round counts and each round’s
 maximum tab latency, heavy-reader and agent Git distributions,
-response hashes, and the existing `aurotrone.git.operation` diagnostics. Queue
+response hashes, and the existing `max.git.operation` diagnostics. Queue
 fields are included with `--observe-git-queues`, which uses a benchmark-only
 loader hook to extend the existing diagnostics publication identically on both
 revisions. It changes observation only, and fails if that publication cannot be
@@ -3872,7 +3872,7 @@ bytes separately so deferred host work remains visible.
 ## Sandbox measurements
 
 Follow the current host policy. On Team, use only a task-owned
-`/srv/perf-sandbox/<lane>/` checkout and fixture, with HOME, AUROTRONE_HOME and TMPDIR
+`/srv/perf-sandbox/<lane>/` checkout and fixture, with HOME, MAX_HOME and TMPDIR
 inside that directory. Wrap every remote command with:
 
 ```sh
@@ -3916,7 +3916,7 @@ and polling work and cannot supply acceptance timing. Run the same workload
 without `--authority-counts` using `--entry dist/entry.js` for built Gateway proof.
 Source count runs also accept `--authority-source-preload <overlay.mjs>` before
 the count observer. Its SHA-256 is recorded alongside the overlay's optional
-`globalThis[Symbol.for("aurotrone.benchmark.sourceOverlay")]` attestation. Use the
+`globalThis[Symbol.for("max.benchmark.sourceOverlay")]` attestation. Use the
 same loader and source module set on both sides and verify every expected module
 was applied in the restarted Gateway PID.
 
@@ -4035,7 +4035,7 @@ For matched source snapshots without a second checkout, `--authority-source-prel
 the count and profiler loaders. Use the same module list and loader on both sides,
 changing only the snapshot contents. The loader can publish its revision, Gateway
 PID, file hashes, and applied module counts at
-`globalThis[Symbol.for("aurotrone.benchmark.sourceOverlay")]`; the policy IPC report
+`globalThis[Symbol.for("max.benchmark.sourceOverlay")]`; the policy IPC report
 preserves that attestation per round, and the final report hashes the preload.
 Verify every expected module was applied in the reported Gateway PID. Overlays
 return `module-typescript` with a string or byte source; counts use those exact
@@ -4062,12 +4062,12 @@ workload below before drawing an end-to-end conclusion.
 The `default-admission` and `prepared-admission` cases compare admission reads
 with a home-selected root and the same root resolved once by its owner. They
 exercise live refusal lookup without opening databases. For the built Gateway
-comparison, generate a fixture at `<synthetic-home>/.aurotrone` and pass
+comparison, generate a fixture at `<synthetic-home>/.max` and pass
 `--default-state-dir` to `transcript-broadcast-measure.ts`. This starts the child
-with the isolated `AUROTRONE_HOME` and no state-directory override, so startup
+with the isolated `MAX_HOME` and no state-directory override, so startup
 must prepare the default itself. Its generated config is written beside the
 fixture config, keeping the config and state roots aligned without overwriting
-`aurotrone.json`. The ordinary mode retains its explicit override.
+`max.json`. The ordinary mode retains its explicit override.
 
 ## Tool schema preparation
 
@@ -4125,7 +4125,7 @@ node --expose-gc --import ./scripts/tsx.mjs scripts/perf/finalized-tool-schemas-
 Use `message` for the default full message schema or `message-configured` for the
 send-only schema with an empty configuration. Use `assembly` for the real asynchronous
 coding-tool assembly with the bundled Memory and Qwen plugins, a configured video model,
-and a vision-capable model. Set `HOME`, `AUROTRONE_HOME`, and `TMPDIR` to isolated sandbox
+and a vision-capable model. Set `HOME`, `MAX_HOME`, and `TMPDIR` to isolated sandbox
 directories; assembly may prepare local state but does not execute tools or contact a
 provider.
 
@@ -4269,7 +4269,7 @@ store selected by `CONTAINERS_STORAGE_CONF`; prepare it outside measurement.
 The image needs the normal sandbox shell, core utilities, and Python filesystem
 bridge dependencies. Keep the store, HOME, temporary files, and fixture under the
 approved sandbox directory. For a task-owned Podman wrapper that supplies the
-side scope as `--cgroup-parent`, set `AUROTRONE_PATH_BOOTSTRAPPED=1` with a curated
+side scope as `--cgroup-parent`, set `MAX_PATH_BOOTSTRAPPED=1` with a curated
 PATH; this fixture forwards it so CLI path bootstrapping does not select the
 system Podman ahead of the wrapper. Verify the real container and Gateway
 cgroup effective CPUs before accepting a pair.
@@ -4335,7 +4335,7 @@ stacks and serializes configs, so its CPU and latency are not acceptance evidenc
 rerun without this flag for timing and allocation measurements.
 
 The driver preserves explicit synthetic agent and plugin entries in the fixture's
-`aurotrone.json`, including plugin config payloads, while selecting the loopback
+`max.json`, including plugin config payloads, while selecting the loopback
 model. Use the same generated fleet on both sides
 and retain its plugin paths under the owned fixture. `configShape` records the
 effective agent count, plugin-entry count, and serialized config bytes. Never
@@ -4420,20 +4420,20 @@ import path from "node:path";
 const root = path.resolve(process.argv[2]);
 const summaryPath = path.join(root, "team-shape-summary.json");
 const summary = JSON.parse(fs.readFileSync(summaryPath, "utf8"));
-assert.equal(summary.format, "aurotrone-team-shape-v1");
+assert.equal(summary.format, "max-team-shape-v1");
 assert.equal(summary.retainedRuns, 6000);
 const { createGatewayBenchEnv } = await import("./scripts/lib/gateway-bench-runtime.ts");
 process.env = {
-  ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "aurotrone.json"), {}),
-  AUROTRONE_STATE_DIR: root,
+  ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "max.json"), {}),
+  MAX_STATE_DIR: root,
   TMPDIR: path.join(root, "tmp"),
 };
-const state = await import("./src/state/aurotrone-state-db.ts");
+const state = await import("./src/state/max-state-db.ts");
 const { loadSubagentRunsByIdsInDatabase } = await import("./src/agents/subagents/registry/subagent-registry.store.sqlite.ts");
 const { bindSubagentRunRecord } = await import("./src/agents/subagents/registry/subagent-registry.store.codec.ts");
 const { writeSubagentRunValuesInDatabase } = await import("./src/agents/subagents/registry/subagent-registry.store.kernel.ts");
 try {
-  const database = state.openAurotroneStateDatabase();
+  const database = state.openMaxStateDatabase();
   const ids = Array.from({ length: 6000 }, (_, index) => `team-shape-run-${index}`);
   const runs = [...loadSubagentRunsByIdsInDatabase(database, ids).values()];
   assert.equal(runs.length, 6000);
@@ -4457,7 +4457,7 @@ try {
       run.cleanupCompletedAt = endedAt + 1000;
     }
   }
-  state.runAurotroneStateWriteTransaction((db) => writeSubagentRunValuesInDatabase(db, runs.map(bindSubagentRunRecord), []));
+  state.runMaxStateWriteTransaction((db) => writeSubagentRunValuesInDatabase(db, runs.map(bindSubagentRunRecord), []));
   const verified = [...loadSubagentRunsByIdsInDatabase(database, ids).values()];
   const counts = { terminal: verified.filter((run) => run.execution.status === "terminal").length, pending: verified.filter((run) => run.delivery.status === "pending").length, delivered: verified.filter((run) => run.delivery.status === "delivered").length };
   assert.deepEqual(counts, { terminal: 6000, pending: 60, delivered: 5940 });
@@ -4465,7 +4465,7 @@ try {
   fs.writeFileSync(summaryPath, `${JSON.stringify(summary, null, 2)}\n`);
   console.log(JSON.stringify(summary.maintenanceFixture));
 } finally {
-  await state.closeAurotroneStateDatabaseAsync();
+  await state.closeMaxStateDatabaseAsync();
 }
 JS
 ```
@@ -4768,7 +4768,7 @@ with no known bytes is not necessarily cheap. These are logical payload bytes,
 including transferred buffers, rather than bytes copied by structured clone.
 
 For a separate worker-message attribution pass, set
-`AUROTRONE_BENCH_WORKER_ATTRIBUTION=1` and use `--entry src/entry.ts`. The private
+`MAX_BENCH_WORKER_ATTRIBUTION=1` and use `--entry src/entry.ts`. The private
 preload instruments the existing metrics owner, SQLite admission receipt, worker
 receiver, and task-pool reply boundaries in memory. Each CPU/heap capture adds `.worker-attribution.json` with
 message counts, known payload bytes, and V8 re-serialized envelope bytes grouped
@@ -4794,7 +4794,7 @@ there is no request/reply correlation map or retained payload. This table overla
 the transport groups and must not be added to their totals. Replies rejected before
 task/status validation are absent from this table. `sourceHooks` lists the source
 modules actually instrumented, including the package task-pool core reached by
-normal `@aurotrone/worker-runtime` imports.
+normal `@max/worker-runtime` imports.
 
 Re-serialization adds allocation and CPU work: use that pass to locate traffic,
 then unset the flag for allocation, retained-heap, promotion, GC, and latency
@@ -4850,7 +4850,7 @@ node --import ./scripts/tsx.mjs scripts/perf/presence-churn-measure.ts \
   --clients 42 --rounds 20 --interval-ms 1000 --output /path/to/presence.json
 ```
 
-The state directory must not exist. Run with an isolated `HOME`, `AUROTRONE_HOME`,
+The state directory must not exist. Run with an isolated `HOME`, `MAX_HOME`,
 and `TMPDIR`. `--viewer-owner` accepts the baseline or candidate TypeScript owner
 module; both sides otherwise use the same Gateway. This isolates client-side
 publication changes without counting Gateway startup as a performance result.
@@ -5089,7 +5089,7 @@ running this unchanged script on a baseline without the new counters. No provide
 or Gateway is contacted. Run at least two concurrent pairs under one host quiet
 lock, use the current interleaved 16-CPU sides, and swap sides for the second pair.
 Apply the paired-mean and sample-count decision rules; major GC needs at least
-50 collections per side to gate. Set each process's HOME, AUROTRONE_HOME, and
+50 collections per side to gate. Set each process's HOME, MAX_HOME, and
 TMPDIR to its own sandbox, and use the host's production guard and resource limits.
 
 `prompt-cache-history-measure.ts` exercises the history fingerprint owner with
@@ -5247,7 +5247,7 @@ writes `<phase>.<side>.ready` and waits for `<phase>.start` containing a future
 epoch in milliseconds. The runner prepares each side on the preparation CPUs,
 sets each owned process scope to its measurement CPU set, then releases both
 sides of each phase together. Sampling starts after the allocation barrier. HOME,
-AUROTRONE_HOME, and TMPDIR must remain within the isolated sandbox.
+MAX_HOME, and TMPDIR must remain within the isolated sandbox.
 
 Acceptance rule: run concurrent baseline/candidate pairs with identical fixtures
 under one exclusive host measurement lock, using interleaved 16-CPU sides and
@@ -5361,7 +5361,7 @@ explicit MemoryMax. For landing measurements hold exactly one exclusive quiet
 lock around each concurrent pair, run the shared `slot-b-guard.sh wait` before
 launch and `slot-b-guard.sh watch <pair-pid>` during it, and discard interrupted
 pairs. Do not change the guard or apply a stricter threshold. Keep HOME,
-AUROTRONE_HOME, TMPDIR, and state within the task sandbox.
+MAX_HOME, TMPDIR, and state within the task sandbox.
 
 Use interleaved sets: slot A (`.quiet.lock`) is 96,98,…,126 against
 97,99,…,127; slot B (`.quiet-b.lock`) is 64,66,…,94 against 65,67,…,95.
@@ -5401,7 +5401,7 @@ node --import ./scripts/tsx.mjs scripts/perf/team-shape-fixture.ts \
   --port "$PORT"
 ```
 
-Enable `cron.enabled` in each generated `aurotrone.json` before launching, keeping
+Enable `cron.enabled` in each generated `max.json` before launching, keeping
 all 40 jobs disabled. This exercises the resident scheduler snapshot rather than
 forcing a cron-store reload on every call. Keep ordinary maintenance enabled.
 Freeze each side's owner from its exact revision into its own fixture:
@@ -5532,7 +5532,7 @@ controls assert that caches remain reachable while physical custody is live.
 
 ```sh
 mkdir -p /path/to/isolated/home /path/to/isolated/state /path/to/isolated/tmp
-HOME=/path/to/isolated/home AUROTRONE_STATE_DIR=/path/to/isolated/state \
+HOME=/path/to/isolated/home MAX_STATE_DIR=/path/to/isolated/state \
   TMPDIR=/path/to/isolated/tmp node --expose-gc --import ./scripts/tsx.mjs \
   scripts/perf/plugin-inspection-retention.ts --plugins 44 --generations 20 \
   --gateway --port 41660
@@ -5682,18 +5682,18 @@ attributing GC or pause differences. Never compare profiled and unprofiled runs.
 
 ## Measure transcript replica size memoization
 
-The [original runbook](https://github.com/aurotrone/aurotrone/blob/0a9f690aecabe31da54e45d1eea806faa383ae79/scripts/perf/README.md#measure-transcript-replica-size-memoization)
+The [original runbook](https://github.com/max/Max/blob/0a9f690aecabe31da54e45d1eea806faa383ae79/scripts/perf/README.md#measure-transcript-replica-size-memoization)
 contains the matching driver, estimator and commands for the
-[replica byte-accounting experiment](https://github.com/aurotrone/aurotrone/pull/183869).
+[replica byte-accounting experiment](https://github.com/max/Max/pull/183869).
 Use that revision to replay its table, CPU or allocation measurements.
 
 ### SessionManager initial-context residency
 
 `session-initial-context-measure.ts` opens a prepared synthetic database through
 `SessionManager.openBoundedAsync`, then consumes its real initial model context.
-It never generates fixtures. Set isolated `HOME`, `AUROTRONE_HOME`,
-`AUROTRONE_STATE_DIR`, and `TMPDIR`; the database must already exist at
-`$AUROTRONE_STATE_DIR/agents/main/agent/aurotrone-agent.sqlite`, with agent `main`
+It never generates fixtures. Set isolated `HOME`, `MAX_HOME`,
+`MAX_STATE_DIR`, and `TMPDIR`; the database must already exist at
+`$MAX_STATE_DIR/agents/main/agent/max-agent.sqlite`, with agent `main`
 and session `synthetic-session`. The fixture has 400 user/tool-call/tool-result
 triples, varied deterministic 8 KiB tool text, attachment references only,
 compaction after turn 200 retaining from turn 180, and 20 inactive side-branch
@@ -5703,15 +5703,15 @@ and 8 MiB. It verifies context bytes and two-way mutable-container isolation
 before measurement without persisting its mutations.
 
 Prepare the fixture separately, under the benchmark host's preparation limits and
-shared guard. `AUROTRONE_STATE_DIR` must not exist yet; its parent must exist. The
+shared guard. `MAX_STATE_DIR` must not exist yet; its parent must exist. The
 helper creates it exclusively, writes sequential batches of 150 events through
 the database owner, waits for transcript projection, and closes the database.
 It prints the exact fixture JSON hash, byte/event counts, and projection receipt.
 The optional `--fixture-json` writes those same JSON bytes to a fresh file.
 
 ```sh
-export HOME=/path/to/synthetic/home AUROTRONE_HOME=/path/to/synthetic/home
-export TMPDIR=/path/to/synthetic/tmp AUROTRONE_STATE_DIR=/path/to/synthetic/state
+export HOME=/path/to/synthetic/home MAX_HOME=/path/to/synthetic/home
+export TMPDIR=/path/to/synthetic/tmp MAX_STATE_DIR=/path/to/synthetic/state
 mkdir -p "$HOME" "$TMPDIR"
 node --import ./scripts/tsx.mjs scripts/perf/session-initial-context-fixture.ts \
   --fixture-json /path/to/synthetic/fixture.json
@@ -5774,7 +5774,7 @@ production context-engine factory, retained invocation scope, assembly, and
 cleanup owners with one selected engine. `--gateway` runs the same workload in
 an isolated loopback Gateway, explicitly acquiring its full fixture registry
 because startup can defer unrelated tools. It does not measure chat transport or model latency.
-Use a dedicated `HOME`, `AUROTRONE_HOME`, and `TMPDIR`, and a fresh `--state-dir`.
+Use a dedicated `HOME`, `MAX_HOME`, and `TMPDIR`, and a fresh `--state-dir`.
 
 ```sh
 node --expose-gc --import ./scripts/tsx.mjs \
@@ -6003,8 +6003,8 @@ directory with this fixture writer.
 node scripts/perf/backup-verify-fixture.mjs <synthetic-state> <synthetic-workspace>
 node --import ./scripts/tsx.mjs scripts/build-all.mts qaRuntime
 node scripts/perf/backup-verify-measure.mjs instrument dist
-BACKUP_MEASUREMENT=<absolute-results.jsonl> node --import ./scripts/perf/backup-verify-measure.mjs aurotrone.mjs backup create --verify --output <archive> --json
-BACKUP_MEASUREMENT=<absolute-results.jsonl> node --import ./scripts/perf/backup-verify-measure.mjs aurotrone.mjs backup verify <archive> --json
+BACKUP_MEASUREMENT=<absolute-results.jsonl> node --import ./scripts/perf/backup-verify-measure.mjs max.mjs backup create --verify --output <archive> --json
+BACKUP_MEASUREMENT=<absolute-results.jsonl> node --import ./scripts/perf/backup-verify-measure.mjs max.mjs backup verify <archive> --json
 ```
 
 Instrument only disposable builds. Keep each source revision's runtime, use the
@@ -6078,7 +6078,7 @@ Of those, 60,000 are pnpm store files at the observed task-environment root and
 ```sh
 node --expose-gc --import ./scripts/tsx.mjs scripts/perf/workspace-store-staging-measure.ts \
   prepare .local/store-proof
-AUROTRONE_BENCH_BASELINE_DIR=/absolute/original-source-overlay \
+MAX_BENCH_BASELINE_DIR=/absolute/original-source-overlay \
   node --expose-gc --import ./scripts/tsx.mjs scripts/perf/workspace-store-staging-measure.ts \
   run .local/store-proof baseline-1
 node --expose-gc --import ./scripts/tsx.mjs scripts/perf/workspace-store-staging-measure.ts \
@@ -6127,7 +6127,7 @@ For an immutable original-source comparison, put the base queue files in a
 sparse repository-relative overlay and use the existing loader:
 
 ```sh
-AUROTRONE_BENCH_BASELINE_DIR=/absolute/original-source-overlay \
+MAX_BENCH_BASELINE_DIR=/absolute/original-source-overlay \
   node --expose-gc --import ./scripts/tsx.mjs \
   --import ./scripts/perf/worker-retained-heap-preload.ts \
   scripts/perf/command-lane-wait-measure.ts --output .local/queue-base.json

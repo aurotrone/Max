@@ -171,7 +171,7 @@ it.each<[string, string, number, boolean, boolean, boolean?]>([
       outputAudioSpeechDuration: speechSeconds,
     });
     vi.stubEnv("OPENAI_API_KEY", "test-key");
-    vi.stubEnv("AUROTRONE_REALTIME_OPENAI_MODEL", "gpt-realtime-2.1");
+    vi.stubEnv("MAX_REALTIME_OPENAI_MODEL", "gpt-realtime-2.1");
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => Response.json({ value: "test-client-secret" })),

@@ -34,9 +34,9 @@ type InstrumentedGlobal = typeof globalThis & {
 };
 
 if (!isMainThread) {
-  const output = process.env.AUROTRONE_GIT_MEASURE_OUTPUT!;
-  const baseline: Record<string, string> = process.env.AUROTRONE_GIT_MEASURE_BASELINE
-    ? JSON.parse(readFileSync(process.env.AUROTRONE_GIT_MEASURE_BASELINE, "utf8"))
+  const output = process.env.MAX_GIT_MEASURE_OUTPUT!;
+  const baseline: Record<string, string> = process.env.MAX_GIT_MEASURE_BASELINE
+    ? JSON.parse(readFileSync(process.env.MAX_GIT_MEASURE_BASELINE, "utf8"))
     : {};
   const counts = new Map<string, number>();
   (globalThis as InstrumentedGlobal).gitAllocationMeasure =
@@ -48,7 +48,7 @@ if (!isMainThread) {
         return handler(command, channel, control);
       }
       const inspector =
-        process.env.AUROTRONE_GIT_MEASURE_ALLOCATIONS === "1" ? new Session() : undefined;
+        process.env.MAX_GIT_MEASURE_ALLOCATIONS === "1" ? new Session() : undefined;
       if (inspector) {
         await startCollectedHeapSampling(inspector, 4096);
       }
@@ -129,8 +129,8 @@ if (!isMainThread) {
   const iterations = Number(values.iterations);
   assert(Number.isSafeInteger(iterations) && iterations > 0);
   mkdirSync(output, { recursive: true });
-  process.env.AUROTRONE_GIT_MEASURE_OUTPUT = output;
-  process.env.AUROTRONE_GIT_MEASURE_ALLOCATIONS = values.allocations ? "1" : "0";
+  process.env.MAX_GIT_MEASURE_OUTPUT = output;
+  process.env.MAX_GIT_MEASURE_ALLOCATIONS = values.allocations ? "1" : "0";
   if (values.baseline) {
     const sources: Record<string, string> = {};
     for (const file of [
@@ -147,10 +147,10 @@ if (!isMainThread) {
       writeFileSync(saved, source);
       sources[url.href] = pathToFileURL(saved).href;
     }
-    process.env.AUROTRONE_GIT_MEASURE_BASELINE = path.join(output, "baseline-sources.json");
-    writeFileSync(process.env.AUROTRONE_GIT_MEASURE_BASELINE, JSON.stringify(sources));
+    process.env.MAX_GIT_MEASURE_BASELINE = path.join(output, "baseline-sources.json");
+    writeFileSync(process.env.MAX_GIT_MEASURE_BASELINE, JSON.stringify(sources));
   } else {
-    delete process.env.AUROTRONE_GIT_MEASURE_BASELINE;
+    delete process.env.MAX_GIT_MEASURE_BASELINE;
   }
   const threads: typeof import("node:worker_threads") = createRequire(import.meta.url)(
     "node:worker_threads",

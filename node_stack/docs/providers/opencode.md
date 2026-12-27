@@ -1,12 +1,12 @@
 ---
-summary: "Use OpenCode Zen and Go catalogs with Aurotrone"
+summary: "Use OpenCode Zen and Go catalogs with Max"
 read_when:
   - You want OpenCode-hosted model access
   - You want to pick between the Zen and Go catalogs
 title: "OpenCode"
 ---
 
-OpenCode exposes two hosted catalogs in Aurotrone:
+OpenCode exposes two hosted catalogs in Max:
 
 | Catalog | Prefix            | Runtime provider |
 | ------- | ----------------- | ---------------- |
@@ -15,22 +15,22 @@ OpenCode exposes two hosted catalogs in Aurotrone:
 
 Both catalogs use the same OpenCode API key infrastructure (`OPENCODE_API_KEY`,
 alias `OPENCODE_ZEN_API_KEY`). Go still requires its own paid subscription;
-having a Zen key does not by itself grant Go access. Aurotrone keeps the runtime
+having a Zen key does not by itself grant Go access. Max keeps the runtime
 provider ids split so upstream per-model routing stays correct.
 
-Aurotrone sends a stable `x-opencode-session` conversation header on requests to
+Max sends a stable `x-opencode-session` conversation header on requests to
 `https://opencode.ai` across the Anthropic, Gemini, OpenAI Chat Completions, and
 OpenAI Responses transports. This header remains enabled when prompt caching is
 disabled. Low-level SDK stream callers should supply `sessionId` in their stream
 options.
 
 Zen and Go discovery requests and model requests on the OpenAI-compatible,
-Anthropic, and Gemini transports identify the client as `aurotrone/<version>` on
+Anthropic, and Gemini transports identify the client as `max/<version>` on
 their native endpoints, including the current `/inference/...` routes returned
 by upstream discovery and the retained `/zen/...` aliases. Custom proxy URLs do
-not inherit this attribution. Aurotrone does not impersonate the OpenCode client.
+not inherit this attribution. Max does not impersonate the OpenCode client.
 
-Standalone `aurotrone infer model run --local` calls and the
+Standalone `max infer model run --local` calls and the
 [prepared completion helper](/plugins/sdk-runtime/models#prepared-completion-sdk-compatibility)
 generate a fresh routing header per invocation when no explicit routing header
 or session identifier is supplied. This generated value stays in the header and
@@ -47,23 +47,23 @@ or caller routing headers are preserved regardless of header name casing.
     <Steps>
       <Step title="Run onboarding">
         ```bash
-        aurotrone onboard --auth-choice opencode-zen
+        max onboard --auth-choice opencode-zen
         ```
 
         Or pass the key directly:
 
         ```bash
-        aurotrone onboard --opencode-zen-api-key "$OPENCODE_API_KEY"
+        max onboard --opencode-zen-api-key "$OPENCODE_API_KEY"
         ```
       </Step>
       <Step title="Set a Zen model as the default">
         ```bash
-        aurotrone config set agents.defaults.model.primary "opencode/gpt-5.6-sol"
+        max config set agents.defaults.model.primary "opencode/gpt-5.6-sol"
         ```
       </Step>
       <Step title="Verify models are available">
         ```bash
-        aurotrone models list --provider opencode
+        max models list --provider opencode
         ```
       </Step>
     </Steps>
@@ -76,28 +76,28 @@ or caller routing headers are preserved regardless of header name casing.
 
     <Steps>
       <Step title="Use the bundled Go catalog">
-        OpenCode Go is included with Aurotrone, so no separate
+        OpenCode Go is included with Max, so no separate
         plugin installation or Gateway restart is required.
       </Step>
       <Step title="Run onboarding">
         ```bash
-        aurotrone onboard --auth-choice opencode-go
+        max onboard --auth-choice opencode-go
         ```
 
         Or pass the key directly:
 
         ```bash
-        aurotrone onboard --opencode-go-api-key "$OPENCODE_API_KEY"
+        max onboard --opencode-go-api-key "$OPENCODE_API_KEY"
         ```
       </Step>
       <Step title="Set a Go model as the default">
         ```bash
-        aurotrone config set agents.defaults.model.primary "opencode-go/kimi-k3"
+        max config set agents.defaults.model.primary "opencode-go/kimi-k3"
         ```
       </Step>
       <Step title="Verify models are available">
         ```bash
-        aurotrone models list --provider opencode-go
+        max models list --provider opencode-go
         ```
       </Step>
     </Steps>
@@ -107,22 +107,22 @@ or caller routing headers are preserved regardless of header name casing.
 
 ## Browser sign-in
 
-Instead of an API key, Aurotrone can sign in to an OpenCode Console workspace in
-your browser. Aurotrone signs in as its own Console client, so this sign-in is
+Instead of an API key, Max can sign in to an OpenCode Console workspace in
+your browser. Max signs in as its own Console client, so this sign-in is
 separate from the OpenCode Console CLI's.
 
 ```bash
-aurotrone models auth login --provider opencode --method oauth
-aurotrone models auth login --provider opencode-go --method oauth
+max models auth login --provider opencode --method oauth
+max models auth login --provider opencode-go --method oauth
 ```
 
-Open the link Aurotrone prints, confirm the code, and pick a workspace. The Zen
+Open the link Max prints, confirm the code, and pick a workspace. The Zen
 and Go catalogs sign in separately: Console refresh tokens are single-use, so
 each provider keeps its own sign-in. Sign in to Go only when the workspace has a
 Go subscription.
 
 Tokens refresh automatically. You can also choose **OpenCode Console (browser
-sign-in)** or **OpenCode Go (browser sign-in)** during `aurotrone onboard`, with
+sign-in)** or **OpenCode Go (browser sign-in)** during `max onboard`, with
 `/login` in chat, or from the Models page.
 
 ## Config example
@@ -143,15 +143,15 @@ sign-in)** or **OpenCode Go (browser sign-in)** during `aurotrone onboard`, with
 | Runtime provider | `opencode`                                                               |
 | Example models   | `opencode/gpt-5.6-sol`, `opencode/kimi-k3`, `opencode/deepseek-v4-flash` |
 
-Run `aurotrone models list --provider opencode` for the current active list.
-Model availability and promotional routes can change independently of Aurotrone.
+Run `max models list --provider opencode` for the current active list.
+Model availability and promotional routes can change independently of Max.
 
 Live discovery combines the models available to your OpenCode account with
 authoritative model metadata from `https://models.opencode.ai/api.json`.
-Aurotrone fetches and caches that catalog only when OpenCode Zen or Go is
+Max fetches and caches that catalog only when OpenCode Zen or Go is
 configured or explicitly selected with OpenCode credentials; startup and
 unrelated providers never download it. New listed chat models become available
-without an Aurotrone update. Models with trusted metadata keep their upstream
+without an Max update. Models with trusted metadata keep their upstream
 transport and capabilities; listed IDs without metadata use Zen's native
 OpenAI-compatible route with default limits. A key-scoped response can omit
 models unavailable to that workspace. Metadata and lifecycle status refresh together;
@@ -170,8 +170,8 @@ your saved key has expired. Choose another model or use a paid plan that allows
 API access. Signing in again or changing the User-Agent does not grant access.
 This refusal marks only the selected model unavailable; it does not put the
 credential into cooldown for other models.
-An ID in the account listing alone does not prove that it can run in Aurotrone.
-The listing has no free-tier flag, so Aurotrone does not guess access from model
+An ID in the account listing alone does not prove that it can run in Max.
+The listing has no free-tier flag, so Max does not guess access from model
 names. A `402` insufficient-funds response means that the account needs more
 credit, not that the model ID is unknown.
 
@@ -220,7 +220,7 @@ a model does not prove your account can run it.
   </Accordion>
 
   <Accordion title="Gemini replay behavior">
-    Gemini-backed OpenCode refs stay on the proxy-Gemini path, so Aurotrone keeps
+    Gemini-backed OpenCode refs stay on the proxy-Gemini path, so Max keeps
     Gemini thought-signature sanitation there without enabling native Gemini
     replay validation or bootstrap rewrites.
   </Accordion>

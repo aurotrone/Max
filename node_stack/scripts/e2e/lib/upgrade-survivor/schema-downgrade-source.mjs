@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 export function needsSchemaDowngrade(before, after, changedPaths) {
   if (
     ["state", "agent"].some(
-      (store) => before.aurotrone.schemaVersions[store] !== after.aurotrone.schemaVersions[store],
+      (store) => before.max.schemaVersions[store] !== after.max.schemaVersions[store],
     )
   ) {
     return true;
@@ -57,7 +57,7 @@ function prepareSchemaDowngrade(repo, sourceTarball, directory, base) {
   const baselineSchema = path.join(directory, "previous-agent-schema.sql");
   fs.writeFileSync(
     baselineSchema,
-    execFileSync("git", ["show", `${base}:src/state/aurotrone-agent-schema.sql`], { cwd: repo }),
+    execFileSync("git", ["show", `${base}:src/state/max-agent-schema.sql`], { cwd: repo }),
   );
   execFileSync(
     process.execPath,
@@ -72,9 +72,9 @@ function prepareSchemaDowngrade(repo, sourceTarball, directory, base) {
       env: {
         ...process.env,
         GIT_COMMIT: head,
-        AUROTRONE_SCHEMA_DOWNGRADE_BASE_SHA: base,
-        AUROTRONE_UPGRADE_SURVIVOR_BULK_BASELINE_SCHEMA: baselineSchema,
-        AUROTRONE_UPGRADE_SURVIVOR_BULK_BASELINE: String(previous.aurotrone.schemaVersions.agent),
+        MAX_SCHEMA_DOWNGRADE_BASE_SHA: base,
+        MAX_UPGRADE_SURVIVOR_BULK_BASELINE_SCHEMA: baselineSchema,
+        MAX_UPGRADE_SURVIVOR_BULK_BASELINE: String(previous.max.schemaVersions.agent),
       },
       stdio: "inherit",
     },
@@ -88,7 +88,7 @@ function prepareSchemaDowngrade(repo, sourceTarball, directory, base) {
   const env = {
     ...process.env,
     GIT_COMMIT: base,
-    AUROTRONE_CONTROL_UI_BUILD_ID: `${packedBuild.buildId}-previous-${base.slice(0, 12)}`,
+    MAX_CONTROL_UI_BUILD_ID: `${packedBuild.buildId}-previous-${base.slice(0, 12)}`,
   };
   const run = (program, args) => execFileSync(program, args, { cwd: tree, env, stdio: "inherit" });
   try {
@@ -96,7 +96,7 @@ function prepareSchemaDowngrade(repo, sourceTarball, directory, base) {
     run("pnpm", ["build:ci-artifacts"]);
     run("node", ["--import", "./scripts/tsx.mjs", "scripts/write-unified-entry-dts.ts"]);
     run("node", [
-      "scripts/package-aurotrone-for-docker.mjs",
+      "scripts/package-max-for-docker.mjs",
       "--skip-build",
       "--allow-unreleased-changelog",
       "--output-dir",

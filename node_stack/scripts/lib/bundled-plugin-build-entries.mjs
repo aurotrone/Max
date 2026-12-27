@@ -12,9 +12,9 @@ import { collectRootPackageExcludedExtensionDirs } from "./root-package-bundled-
 export { collectRootPackageExcludedExtensionDirs };
 
 const TOP_LEVEL_PUBLIC_SURFACE_EXTENSIONS = new Set([".ts", ".js", ".mts", ".cts", ".mjs", ".cjs"]);
-const BUNDLED_PLUGIN_BUILD_IDS_ENV = "AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS";
+const BUNDLED_PLUGIN_BUILD_IDS_ENV = "MAX_BUNDLED_PLUGIN_BUILD_IDS";
 /** @internal Shared repository-script contract. */
-export const DOCKER_SELECTED_PLUGIN_BUILD_IDS_ENV = "AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS";
+export const DOCKER_SELECTED_PLUGIN_BUILD_IDS_ENV = "MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS";
 export const BUNDLED_PLUGIN_BUILD_ENV_NAMES = [
   BUNDLED_PLUGIN_BUILD_IDS_ENV,
   DOCKER_SELECTED_PLUGIN_BUILD_IDS_ENV,
@@ -80,18 +80,18 @@ function readBundledPluginPackageJson(packageJsonPath, options = {}) {
 }
 
 function isManifestlessBundledRuntimeSupportPackage(params) {
-  if (params.packageJson?.aurotrone?.release?.publishToNpm === true) {
+  if (params.packageJson?.max?.release?.publishToNpm === true) {
     return false;
   }
   const packageName = typeof params.packageJson?.name === "string" ? params.packageJson.name : "";
-  if (packageName !== `@aurotrone/${params.dirName}`) {
+  if (packageName !== `@max/${params.dirName}`) {
     return false;
   }
   return params.topLevelPublicSurfaceEntries.length > 0;
 }
 
 function shouldBuildBundledDistEntry(packageJson) {
-  return packageJson?.aurotrone?.build?.bundledDist !== false;
+  return packageJson?.max?.build?.bundledDist !== false;
 }
 
 /**
@@ -99,7 +99,7 @@ function shouldBuildBundledDistEntry(packageJson) {
  * @returns {"cjs" | "esm"}
  */
 export function resolvePluginRuntimeFormat(packageJson) {
-  return packageJson?.aurotrone?.build?.runtimeFormat === "cjs" ? "cjs" : "esm";
+  return packageJson?.max?.build?.runtimeFormat === "cjs" ? "cjs" : "esm";
 }
 
 export function pluginRuntimeExtension(runtimeFormat) {
@@ -154,15 +154,15 @@ export function mapPluginCatalogEntries(manifest, mapEntry) {
 
 export function collectPluginSourceEntries(packageJson, manifest = {}) {
   const packageEntries = [
-    ...(Array.isArray(packageJson?.aurotrone?.extensions) ? packageJson.aurotrone.extensions : []),
-    packageJson?.aurotrone?.setupEntry,
+    ...(Array.isArray(packageJson?.max?.extensions) ? packageJson.max.extensions : []),
+    packageJson?.max?.setupEntry,
   ].filter((entry) => typeof entry === "string" && entry.trim().length > 0);
   return [
     ...new Set([
       ...(packageEntries.length > 0 ? packageEntries : ["./index.ts"]),
       ...collectPluginCatalogSourceEntries(manifest),
-      ...(Array.isArray(packageJson?.aurotrone?.build?.workerEntries)
-        ? packageJson.aurotrone.build.workerEntries.filter(
+      ...(Array.isArray(packageJson?.max?.build?.workerEntries)
+        ? packageJson.max.build.workerEntries.filter(
             (entry) => typeof entry === "string" && entry.trim().length > 0,
           )
         : []),
@@ -234,7 +234,7 @@ function collectTrackedBundledPluginFiles(cwd) {
     const relativeFile = file.slice(separator + 1);
     const relevant =
       relativeFile === "package.json" ||
-      relativeFile === "aurotrone.plugin.json" ||
+      relativeFile === "max.plugin.json" ||
       isTopLevelPublicSurfaceFile(relativeFile);
     if ((!relevant && filesByPlugin.has(dirName)) || !fs.existsSync(path.join(cwd, file))) {
       continue;
@@ -294,9 +294,9 @@ export function collectBundledPluginBuildEntries(params = {}) {
 
   for (const candidate of candidates) {
     const { dirName, pluginDir, relativeFiles, topLevelPublicSurfaceEntries } = candidate;
-    const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
+    const manifestPath = path.join(pluginDir, "max.plugin.json");
     const hasManifest =
-      relativeFiles?.includes("aurotrone.plugin.json") ?? fs.existsSync(manifestPath);
+      relativeFiles?.includes("max.plugin.json") ?? fs.existsSync(manifestPath);
     const packageJsonPath = path.join(pluginDir, "package.json");
     const packageJson = readBundledPluginPackageJson(packageJsonPath, {
       hasPackageJson: relativeFiles?.includes("package.json"),
@@ -316,8 +316,8 @@ export function collectBundledPluginBuildEntries(params = {}) {
     }
     const externalSourceEntry =
       params.includeExternalSourceEntries === true &&
-      (packageJson?.aurotrone?.release?.publishToNpm === true ||
-        packageJson?.aurotrone?.release?.publishToAuroHub === true);
+      (packageJson?.max?.release?.publishToNpm === true ||
+        packageJson?.max?.release?.publishToAuroHub === true);
     if (
       !shouldBuildBundledDistEntry(packageJson) &&
       !dockerSelectedBuildIds?.has(dirName) &&
@@ -383,7 +383,7 @@ export function collectSourceCheckoutPluginBuildEntries(params = {}) {
   })
     .filter(({ id }) =>
       NON_PACKAGED_BUNDLED_PLUGIN_DIRS.has(id)
-        ? env.AUROTRONE_BUILD_PRIVATE_QA === "1"
+        ? env.MAX_BUILD_PRIVATE_QA === "1"
         : !dockerSelected || !excluded.has(id) || dockerSelected.has(id),
     )
     .map((entry) => {
@@ -427,7 +427,7 @@ export function collectRetainedDoctorBuildEntries(params = {}) {
     params.getCandidates?.() ??
     collectBundledPluginCandidates(cwd, path.join(cwd, BUNDLED_PLUGIN_ROOT_DIR));
   for (const { pluginDir } of candidates) {
-    const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
+    const manifestPath = path.join(pluginDir, "max.plugin.json");
     if (!fs.existsSync(manifestPath)) {
       continue;
     }
@@ -479,7 +479,7 @@ export function listBundledPluginPackArtifacts(params = {}) {
 
   for (const { id, hasManifest, hasPackageJson, sourceEntries } of entries) {
     if (hasManifest) {
-      artifacts.add(bundledDistPluginFile(id, "aurotrone.plugin.json"));
+      artifacts.add(bundledDistPluginFile(id, "max.plugin.json"));
     }
     if (hasPackageJson) {
       artifacts.add(bundledDistPluginFile(id, "package.json"));

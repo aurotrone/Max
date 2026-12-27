@@ -1,9 +1,9 @@
-import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
-import type { ChannelSetupInput } from "aurotrone/plugin-sdk/channel-setup";
+import { defineChannelSetupContract } from "max/plugin-sdk/channel-setup";
+import type { ChannelSetupInput } from "max/plugin-sdk/channel-setup";
 import {
   createPatchedAccountSetupAdapter,
   createSetupInputPresenceValidator,
-} from "aurotrone/plugin-sdk/setup-runtime";
+} from "max/plugin-sdk/setup-runtime";
 
 const channel = "googlechat" as const;
 

@@ -1,5 +1,5 @@
 rules:
-  - id: aurotrone-skill-env-host-injection
+  - id: max-skill-env-host-injection
     languages: [typescript, javascript]
     message: Skill env overrides are copied into process.env without host-env safety sanitization.
     severity: ERROR
@@ -110,6 +110,6 @@ rules:
           - focus-metavariable: $ENV
     metadata:
       ghsa: GHSA-82G8-464F-2MV7
-      advisory-url: https://github.com/aurotrone/aurotrone/security/advisories/GHSA-82G8-464F-2MV7
+      advisory-url: https://github.com/max/Max/security/advisories/GHSA-82G8-464F-2MV7
       detector-bucket: precise
       source-run: 2026-04-17T07-37-10Z

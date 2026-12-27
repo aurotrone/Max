@@ -6,7 +6,7 @@
   "cpuProfDir": null,
   "heapProfDir": null,
   "primary": {
-    "entry": "aurotrone.mjs",
+    "entry": "max.mjs",
     "cases": [
       {
         "id": "version",

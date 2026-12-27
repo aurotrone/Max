@@ -15,7 +15,7 @@ const CURSOR_BUNDLE_MANIFEST_RELATIVE_PATH = ".cursor-plugin/plugin.json";
 const AGENT_BUNDLE_MANIFEST_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
 const clientMetadata = { name: "Sample.Bundle", description: "Bundle fixture", version: "1.2.3" };
 
-const makePluginDir = usePluginTempDir(afterEach, "aurotrone-bundle-manifest");
+const makePluginDir = usePluginTempDir(afterEach, "max-bundle-manifest");
 
 function expectLoadedManifest(
   rootDir: string,
@@ -62,9 +62,9 @@ function expectLoadError(rootDir: string, bundleFormat: "agent" | "codex", error
 }
 
 describe("bundle manifest parsing", () => {
-  it("does not treat aurotrone.bundle.json as a bundle manifest", () => {
+  it("does not treat max.bundle.json as a bundle manifest", () => {
     const rootDir = fixture({
-      "aurotrone.bundle.json": { name: "Not Real", skills: ["skills"] },
+      "max.bundle.json": { name: "Not Real", skills: ["skills"] },
     });
 
     expect(detectBundleManifestFormat(rootDir)).toBeNull();
@@ -223,7 +223,7 @@ describe("bundle manifest parsing", () => {
     const nativeRoot = agentFixture(
       {},
       {
-        "aurotrone.plugin.json": { id: "native", configSchema: { type: "object" } },
+        "max.plugin.json": { id: "native", configSchema: { type: "object" } },
       },
     );
     expect(detectBundleManifestFormat(nativeRoot)).toBeNull();
@@ -272,14 +272,14 @@ describe("bundle manifest parsing", () => {
     expect(expectLoadedManifest(rootDir, "agent").skills).toStrictEqual([]);
   });
 
-  it("loads ai.aurotrone activation like an equivalent Claude bundle", () => {
+  it("loads ai.max activation like an equivalent Claude bundle", () => {
     const activation = {
       onStartup: true,
       onCommands: [" summarize ", ""],
       onCapabilities: ["tool", "unknown"],
     };
     const agentRoot = agentFixture({
-      extensions: { "ai.aurotrone": { activation, futureField: { enabled: true } } },
+      extensions: { "ai.max": { activation, futureField: { enabled: true } } },
     });
     const claudeRoot = fixture({
       [CLAUDE_BUNDLE_MANIFEST_RELATIVE_PATH]: { name: "claude", activation },
@@ -296,7 +296,7 @@ describe("bundle manifest parsing", () => {
 
   it.each([
     "invalid",
-    { "ai.aurotrone": "invalid" },
+    { "ai.max": "invalid" },
     { "com.example": { activation: { onStartup: true } } },
   ])("ignores unsupported extensions %j", (extensions) => {
     const rootDir = agentFixture({ extensions });

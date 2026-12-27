@@ -41,7 +41,7 @@ session deliberately, use `/acp spawn --bind here`.
     `sessions_spawn` with `thread: true` (and optionally `mode: "session"`).
   </Step>
   <Step title="Bind">
-    Aurotrone opens a new child thread in the active channel and binds it to that session.
+    Max opens a new child thread in the active channel and binds it to that session.
   </Step>
   <Step title="Route follow-ups">
     Replies and follow-up messages in that thread route to the bound session.
@@ -95,16 +95,16 @@ that would run unsandboxed.
 Use `agents_list` to see which agent ids are currently allowed for
 `sessions_spawn`. The response includes each listed agent's configured name and
 description when present, plus effective model and embedded runtime metadata so
-callers can distinguish Aurotrone, Codex app-server, and other configured native
+callers can distinguish Max, Codex app-server, and other configured native
 runtimes. Descriptions are model-visible capability summaries: do not include
-secrets or tenant-sensitive information. Aurotrone collapses whitespace and
+secrets or tenant-sensitive information. Max collapses whitespace and
 shortens each description to at most 180 UTF-16 code units. Blank descriptions
 are omitted.
 
 `allowAgents` entries must point at configured agent ids in `agents.entries.*`.
 `["*"]` means any configured target agent plus the requester. If an agent config
 is deleted but its id remains in `allowAgents`, `sessions_spawn` rejects that id
-and `agents_list` omits it. Run `aurotrone doctor --fix` to clean stale
+and `agents_list` omits it. Run `max doctor --fix` to clean stale
 allowlist entries, or add a minimal `agents.entries.*` entry when the target should
 remain spawnable while inheriting defaults.
 
@@ -112,7 +112,7 @@ remain spawnable while inheriting defaults.
 
 - `agents.defaults.subagents.archiveAfterMinutes` sets the retention window for completed swarm collector results and provides a fallback for one-shot runs with `cleanup: "delete"`. The default is `60`; `0` disables the deadline, not immediate cleanup. A collector group is eligible only when all its members are ready for archive.
 - Ordinary runs with `cleanup: "keep"` (the default) and persistent sessions do not get this auto-archive deadline. They remain subject to separate [session maintenance](/concepts/session#session-maintenance).
-- With `cleanup: "delete"`, Aurotrone normally removes the session and archives its transcript after the completion handoff.
+- With `cleanup: "delete"`, Max normally removes the session and archives its transcript after the completion handoff.
 - Auto-archive is best-effort. The Gateway restores retention deadlines and sweeps overdue runs after startup, then continues sweeping periodically.
 - A run timeout stops execution; it does not itself archive the session.
 - Auto-archive applies equally at every sub-agent depth.

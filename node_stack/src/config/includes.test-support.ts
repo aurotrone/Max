@@ -3,7 +3,7 @@ import type { IncludeResolver } from "./includes.js";
 
 export const ROOT_DIR = path.parse(process.cwd()).root;
 const CONFIG_DIR = path.join(ROOT_DIR, "config");
-export const CONFIG_FILE = path.join(CONFIG_DIR, "aurotrone.json");
+export const CONFIG_FILE = path.join(CONFIG_DIR, "max.json");
 
 export function configPath(...parts: string[]) {
   return path.join(CONFIG_DIR, ...parts);

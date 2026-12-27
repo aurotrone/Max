@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.ts";
 import { cleanupSolid } from "../../test-helpers/mount-solid.ts";
@@ -146,7 +146,7 @@ it("keeps filtered choices and unavailable rows in DOM order within the project 
           provider: "example",
           name: "Local model",
           available: true,
-          agentRuntime: { id: "aurotrone", source: "model" },
+          agentRuntime: { id: "max", source: "model" },
           runtimeChoices: [
             {
               agentRuntime: {

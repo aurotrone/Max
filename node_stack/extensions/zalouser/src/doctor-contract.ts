@@ -1,13 +1,13 @@
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   defineKeyMoveMigration,
   hasLegacyAccountStreamingAliases,
   normalizeChannelConfigEntries,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 
 const groupAllowMigration = defineKeyMoveMigration({
   scope: ["groups", "*"],
@@ -26,19 +26,19 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
   {
     path: ["channels", "zalouser", "groups"],
     message:
-      'channels.zalouser.groups.<id>.allow is legacy; use channels.zalouser.groups.<id>.enabled instead. Run "aurotrone doctor --fix".',
+      'channels.zalouser.groups.<id>.allow is legacy; use channels.zalouser.groups.<id>.enabled instead. Run "max doctor --fix".',
     match: (value) => groupAllowMigration.hasLegacy({ groups: value }),
   },
   {
     path: ["channels", "zalouser", "accounts"],
     message:
-      'channels.zalouser.accounts.<id>.groups.<id>.allow is legacy; use channels.zalouser.accounts.<id>.groups.<id>.enabled instead. Run "aurotrone doctor --fix".',
+      'channels.zalouser.accounts.<id>.groups.<id>.allow is legacy; use channels.zalouser.accounts.<id>.groups.<id>.enabled instead. Run "max doctor --fix".',
     match: (value) => hasLegacyAccountStreamingAliases(value, groupAllowMigration.hasLegacy),
   },
 ];
 
 export function normalizeCompatibilityConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ChannelDoctorConfigMutation {
   return normalizeChannelConfigEntries({
     cfg: params.cfg,

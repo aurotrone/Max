@@ -9,9 +9,9 @@ import { executePreparedCliRun } from "./execute.js";
 import { wrapPreparedCliRunWithTestAdmission } from "./execute.test-support.js";
 
 const LIVE =
-  process.env.AUROTRONE_LIVE_TEST === "1" && process.env.AUROTRONE_LIVE_CLAUDE_COMPACTION === "1";
-const CLAUDE_BIN = process.env.AUROTRONE_LIVE_CLAUDE_BIN?.trim() || "claude";
-const CLAUDE_MODEL = process.env.AUROTRONE_LIVE_CLAUDE_MODEL?.trim() || "claude-haiku-4-5-20251001";
+  process.env.MAX_LIVE_TEST === "1" && process.env.MAX_LIVE_CLAUDE_COMPACTION === "1";
+const CLAUDE_BIN = process.env.MAX_LIVE_CLAUDE_BIN?.trim() || "claude";
+const CLAUDE_MODEL = process.env.MAX_LIVE_CLAUDE_MODEL?.trim() || "claude-haiku-4-5-20251001";
 const NO_OUTPUT_TIMEOUT_MS = 5_000;
 
 function claudeArgs(extra: string[]): string[] {
@@ -67,7 +67,7 @@ describe.skipIf(!LIVE)("claude cli compaction against the live no-output watchdo
       parseJsonlLifecycleEvent,
       "registered claude-cli backend declares no parseJsonlLifecycleEvent",
     ).toBeTypeOf("function");
-    const cwd = tempDirs.make("aurotrone-claude-compaction-e2e-");
+    const cwd = tempDirs.make("max-claude-compaction-e2e-");
     {
       const context = readFileSync(
         new URL("../../logging/diagnostic-run-activity.ts", import.meta.url),

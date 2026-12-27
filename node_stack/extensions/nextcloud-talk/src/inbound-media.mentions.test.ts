@@ -1,6 +1,6 @@
-import { buildMentionRegexes, matchesMentionPatterns } from "aurotrone/plugin-sdk/channel-inbound";
-import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { buildMentionRegexes, matchesMentionPatterns } from "max/plugin-sdk/channel-inbound";
+import { createChannelIngressQueueForTests } from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useIngressFixtureCleanup } from "../../test-support/ingress-fixture-cleanup.test-support.js";
 import type { PluginRuntime } from "../runtime-api.js";

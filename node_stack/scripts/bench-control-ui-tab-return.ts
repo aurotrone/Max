@@ -246,11 +246,11 @@ async function read(page: Page, engine: ControlUiEngine) {
           : null,
         visibility: document.visibilityState,
         nodes: document.querySelectorAll("*").length,
-        gatewayPhase: window.aurotroneControlUi?.snapshot().gatewayPhase ?? null,
+        gatewayPhase: window.maxControlUi?.snapshot().gatewayPhase ?? null,
         socketCount:
-          (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.socketCount() ?? null,
+          (window as MockGatewayWindow).maxControlUiE2eGateway?.socketCount() ?? null,
         requestCount:
-          (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.requests.length ?? 0,
+          (window as MockGatewayWindow).maxControlUiE2eGateway?.requests.length ?? 0,
       }),
       engine !== "webkit",
     ),
@@ -332,7 +332,7 @@ for (const engine of engines) {
             try {
               const html = await readFile(path.join(bundle.dir, "index.html"), "utf8");
               const raw = html.match(
-                /globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
+                /globalThis\.MAX_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
               )?.[1];
               if (!raw) {
                 throw new Error("Missing production build identity");
@@ -458,7 +458,7 @@ for (const engine of engines) {
                       expectedLiteral,
                       rosterKeys,
                     }) => {
-                      const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
+                      const gateway = (window as MockGatewayWindow).maxControlUiE2eGateway!;
                       const probe = Reflect.get(window, "__tabReturn");
                       probe.expected = expectedContent;
                       probe.expectedLiteral = expectedLiteral;
@@ -509,7 +509,7 @@ for (const engine of engines) {
                                 { type: "toolcall", name: "exec", arguments: {} },
                                 { type: "toolresult", name: "exec", text: outputText },
                               ],
-                              __aurotrone: { id: toolCallId, seq: messageSeq, runId: streamRunId },
+                              __max: { id: toolCallId, seq: messageSeq, runId: streamRunId },
                             };
                             toolMessages.push(toolMessage);
                             gateway.emit("session.message", {
@@ -561,7 +561,7 @@ for (const engine of engines) {
                           role: "assistant",
                           content: [{ type: "text", text }],
                           timestamp: 1_800_001_800_000,
-                          __aurotrone: {
+                          __max: {
                             id: "tab-return-final",
                             seq: historyMessages.length + toolMessages.length + 1,
                             runId: streamRunId,
@@ -614,7 +614,7 @@ for (const engine of engines) {
                 await Promise.all(
                   tabs.map(({ page }) =>
                     page.waitForFunction(
-                      () => window.aurotroneControlUi?.snapshot().gatewayPhase === "reconnecting",
+                      () => window.maxControlUi?.snapshot().gatewayPhase === "reconnecting",
                       undefined,
                       { polling: 50 },
                     ),
@@ -666,9 +666,9 @@ for (const engine of engines) {
                 await returning.page.waitForFunction(
                   () => {
                     const state = Reflect.get(window, "__tabReturn");
-                    const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
+                    const gateway = (window as MockGatewayWindow).maxControlUiE2eGateway!;
                     return (
-                      window.aurotroneControlUi?.snapshot().gatewayPhase === "connected" &&
+                      window.maxControlUi?.snapshot().gatewayPhase === "connected" &&
                       gateway.socketCount() > state.socketCountBeforeDisconnect
                     );
                   },

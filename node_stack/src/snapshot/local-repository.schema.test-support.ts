@@ -1,8 +1,8 @@
 import type { DatabaseSync } from "node:sqlite";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../state/max-agent-schema.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
 import { withDatabase } from "./local-repository.test-support.js";
 export { createUnsafeIndexDrift } from "../state/sqlite-index-drift.test-support.js";
 
@@ -15,8 +15,8 @@ function initializeDatabase(
   role: "global" | "agent",
   agentId: string | null = null,
 ) {
-  const version = role === "global" ? AUROTRONE_STATE_SCHEMA_VERSION : AUROTRONE_AGENT_SCHEMA_VERSION;
-  database.exec(`${role === "global" ? AUROTRONE_STATE_SCHEMA_SQL : AUROTRONE_AGENT_SCHEMA_SQL}
+  const version = role === "global" ? MAX_STATE_SCHEMA_VERSION : MAX_AGENT_SCHEMA_VERSION;
+  database.exec(`${role === "global" ? MAX_STATE_SCHEMA_SQL : MAX_AGENT_SCHEMA_SQL}
     PRAGMA user_version = ${version};`);
   database
     .prepare(`INSERT INTO schema_meta

@@ -90,7 +90,7 @@ export function resetAuroHubSkillTestMocks(workspaceDir: string): void {
         displayName: "Agent Receipt",
         ...(item.ownerHandle ? { publisherHandle: item.ownerHandle } : {}),
         overview: "No security concerns found in this fixture release.",
-        securityAuditUrl: `https://aurohub.ai/${item.ownerHandle ?? "aurotrone"}/skills/${item.slug}/security-audit?version=${item.version}`,
+        securityAuditUrl: `https://aurohub.ai/${item.ownerHandle ?? "max"}/skills/${item.slug}/security-audit?version=${item.version}`,
         security: {
           status: "clean",
           passed: true,

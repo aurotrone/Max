@@ -1,5 +1,5 @@
 import { executeSqliteQuerySync, sqliteStringSet } from "../../infra/kysely-sync.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
 import { readClaim } from "./legacy-main-session-migration-claims.js";
 import type { SessionClaim } from "./legacy-main-session-migration.contract.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
@@ -10,7 +10,7 @@ export async function restoreColdSessionClaims(
   beforePersistentApply?: () => void,
 ): Promise<void> {
   for (const [index, claim] of claims.entries()) {
-    const cold = withAurotroneAgentDatabaseReadOnly(
+    const cold = withMaxAgentDatabaseReadOnly(
       (database) =>
         executeSqliteQuerySync(
           database.db,
@@ -46,7 +46,7 @@ export async function restoreColdSessionClaims(
         beforePersistentApply,
       );
     }
-    const refreshed = withAurotroneAgentDatabaseReadOnly(
+    const refreshed = withMaxAgentDatabaseReadOnly(
       (database) => readClaim(database, claim.store, claim.key, claim.canonicalKey),
       { agentId: claim.store.databaseAgentId, env, path: claim.store.path },
     );

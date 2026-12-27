@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import type { AgentWorkspaceAccess } from "aurotrone/plugin-sdk/agent-workspace-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { AgentWorkspaceAccess } from "max/plugin-sdk/agent-workspace-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { handleDirFetch } from "./node-host/dir-fetch.js";
 import { createWorkspaceFile } from "./workspace-file-create.js";
 import { runNodeWorkspaceWorker, type NodeWorkspaceWorkerOptions } from "./workspace-worker.js";
@@ -157,7 +157,7 @@ export function createNodeWorkspaceSkills(options: NodeWorkspaceWorkerOptions): 
       }
       const sourceArchive = path.posix.join(
         options.remoteRoot,
-        ".aurotrone/skill-installs",
+        ".max/skill-installs",
         `${randomUUID()}.tgz`,
       );
       const assertCurrent = () => {

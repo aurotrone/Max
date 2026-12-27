@@ -6,18 +6,18 @@ import {
   makeRegistry,
   resetPluginAutoEnableTestState,
 } from "./plugin-auto-enable.test-helpers.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 const env = makeIsolatedEnv();
 type ManifestPlugin = Parameters<typeof makeRegistry>[0][number];
-function autoEnable(config: AurotroneConfig, plugins?: ManifestPlugin[]) {
+function autoEnable(config: MaxConfig, plugins?: ManifestPlugin[]) {
   return applyPluginAutoEnable({
     config,
     env,
     ...(plugins ? { manifestRegistry: makeRegistry(plugins) } : {}),
   });
 }
-const restricted = (config: AurotroneConfig, plugins?: ManifestPlugin[]) =>
+const restricted = (config: MaxConfig, plugins?: ManifestPlugin[]) =>
   autoEnable({ ...config, plugins: { allow: ["telegram"] } }, plugins);
 function expectEnabled(result: ReturnType<typeof autoEnable>, id: string) {
   expect(result.config.plugins).toMatchObject({
@@ -40,7 +40,7 @@ const storage = {
 
 afterAll(resetPluginAutoEnableTestState);
 
-it.each<[string, AurotroneConfig]>([
+it.each<[string, MaxConfig]>([
   [
     "OpenAI model selection",
     {
@@ -48,7 +48,7 @@ it.each<[string, AurotroneConfig]>([
       agents: {
         defaults: {
           model: { primary: "openai/gpt-5.4" },
-          models: { "openai/gpt-5.4": { agentRuntime: { id: "aurotrone" } } },
+          models: { "openai/gpt-5.4": { agentRuntime: { id: "max" } } },
         },
       },
     },
@@ -62,7 +62,7 @@ it.each<[string, AurotroneConfig]>([
   expect(candidate.plugins).toBeUndefined();
 });
 
-it.each<[string, AurotroneConfig, ManifestPlugin["contracts"]]>([
+it.each<[string, MaxConfig, ManifestPlugin["contracts"]]>([
   [
     "decision-plugin",
     { agents: { defaults: { decisionModel: "judge/fast" } } },
@@ -80,7 +80,7 @@ it.each<[string, AurotroneConfig, ManifestPlugin["contracts"]]>([
   expect(result.autoEnabledReasons[id]).toHaveLength(1);
 });
 
-it.each<AurotroneConfig>([
+it.each<MaxConfig>([
   { auth: { profiles: { "google:default": { provider: "google", mode: "api_key" } } } },
   { models: { providers: { google: { baseUrl: "https://example.test", models: [] } } } },
 ])("auto-enables Google from auth or provider config: %j", (config) => {
@@ -90,7 +90,7 @@ it.each<AurotroneConfig>([
 it("reads configured models once across provider claims and skips auth profiles without claims", () => {
   let modelReads = 0;
   let profileReads = 0;
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: { allow: ["primary"], entries: { primary: { enabled: true } } },
     agents: {
       defaults: {

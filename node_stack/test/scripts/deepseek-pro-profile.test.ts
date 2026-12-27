@@ -1,7 +1,7 @@
 import path from "node:path";
-import { createAiTransportHost, runWithAiTransportHost } from "@aurotrone/ai";
-import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { createAiTransportHost, runWithAiTransportHost } from "@max/ai";
+import { createOpenAICompletionsTransportStreamFn } from "@max/ai/transports";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   buildInlineProviderModels,
@@ -22,7 +22,7 @@ import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
 } from "../../src/plugin-sdk/provider-catalog-live-runtime.js";
-import { discoverAurotronePlugins } from "../../src/plugins/discovery.js";
+import { discoverMaxPlugins } from "../../src/plugins/discovery.js";
 import { loadPluginManifestRegistryCore } from "../../src/plugins/manifest-registry.js";
 import { createPluginCache, withPluginCache } from "../../src/plugins/plugin-cache.js";
 import { createPluginMetadataSnapshotFixture } from "../../src/plugins/plugin-metadata.test-support.js";
@@ -57,17 +57,17 @@ const pluginRoot = path.join(repoRoot, "extensions/deepseek");
 const catalogProfiles = [
   {
     modelId: "deepseek-v4-flash-vision-exp",
-    profileId: "aurotrone/deepseek-v4-flash-vision-exp",
+    profileId: "max/deepseek-v4-flash-vision-exp",
     profileFile: "model-profiles/v4-flash-vision-exp.yml",
   },
   {
     modelId: "deepseek-v4-pro",
-    profileId: "aurotrone/deepseek-v4-pro",
+    profileId: "max/deepseek-v4-pro",
     profileFile: "model-profiles/v4-pro.yml",
   },
   {
     modelId: "deepseek-flash",
-    profileId: "aurotrone/deepseek-flash",
+    profileId: "max/deepseek-flash",
     profileFile: "model-profiles/flash.yml",
   },
 ];
@@ -88,10 +88,10 @@ it.each(catalogProfiles)(
       profileFile,
       modelId,
       installedProfiles: {
-        "deepseek-v4-flash": "aurotrone/deepseek-v4-flash",
-        "deepseek-v4-pro": "aurotrone/deepseek-v4-pro",
-        "deepseek-v4-flash-vision-exp": "aurotrone/deepseek-v4-flash-vision-exp",
-        "deepseek-flash": "aurotrone/deepseek-flash",
+        "deepseek-v4-flash": "max/deepseek-v4-flash",
+        "deepseek-v4-pro": "max/deepseek-v4-pro",
+        "deepseek-v4-flash-vision-exp": "max/deepseek-v4-flash-vision-exp",
+        "deepseek-flash": "max/deepseek-flash",
       },
       alternate: "low",
       expectedDefaults,
@@ -113,7 +113,7 @@ async function verifySelection(
   const identity = { provider: provider.id, modelId, wireModelId: model.id };
   const selected = {
     ...identity,
-    runtime: "aurotrone",
+    runtime: "max",
     selectedModel: model,
     modelParams: model.params,
   };
@@ -121,11 +121,11 @@ async function verifySelection(
   const { resolved } = prepared.modelProfile;
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["max/base", profileId]);
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "high" });
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "aurotrone/built-in",
+    packIdentity: "max/built-in",
     inherited: false,
   });
   const repeated = prepareCandidateModelProfile({ ...selected, config: {}, previous: prepared });
@@ -137,7 +137,7 @@ async function verifySelection(
   const params = {
     provider: provider.id,
     model: model.id,
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     catalog: [model],
     preparedModelProfile: prepared,
   };
@@ -162,7 +162,7 @@ async function verifySelection(
       provider: provider.id,
       modelId,
       model,
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       preparedModelProfile,
     };
     expect(resolveInitialThinkLevel({ ...run, requested: explicit })).toBe(explicit ?? "medium");
@@ -292,7 +292,7 @@ async function liveRows(provider: ProviderPlugin) {
       resolveThinkingSelectionForModel({
         provider: provider.id,
         model: row.id,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         catalog: [row],
         preparedModelProfile: prepareThinkingProfileFixture({
           provider: provider.id,
@@ -309,7 +309,7 @@ async function liveRows(provider: ProviderPlugin) {
 it("carries the admitted V4 Pro, Flash and legacy vision defaults through each catalog to the request", async () => {
   await using cache = createPluginCache();
   await withPluginCache(cache, async () => {
-    const discovery = discoverAurotronePlugins({
+    const discovery = discoverMaxPlugins({
       rootScope: "bundled",
       bundledRoot: path.join(repoRoot, "extensions"),
       installRecords: {},

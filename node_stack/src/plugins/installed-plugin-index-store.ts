@@ -1,4 +1,4 @@
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
 import { z } from "zod";
 import { parsePluginInstallRecordMap } from "../config/plugin-install-record-map.js";
 import { safeParseWithSchema } from "../utils/zod-parse.js";

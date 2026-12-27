@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { RuntimeLogger } from "max/plugin-sdk/plugin-runtime";
 import {
   isActiveCall,
   isEndedCall,

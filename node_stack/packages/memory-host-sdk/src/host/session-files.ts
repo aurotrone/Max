@@ -1,11 +1,11 @@
 import fsSync from "node:fs";
 import path from "node:path";
 import { isMainThread } from "node:worker_threads";
-import { safeStatSync } from "@aurotrone/fs-safe/path";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { safeStatSync } from "@max/fs-safe/path";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { normalizeComparablePath, readRegularFile, statRegularFile } from "./fs-utils.js";
-import { createSubsystemLogger } from "./aurotrone-runtime-io.js";
-import { isCronRunSessionKey } from "./aurotrone-runtime-paths.js";
+import { createSubsystemLogger } from "./max-runtime-io.js";
+import { isCronRunSessionKey } from "./max-runtime-paths.js";
 import {
   captureIncognitoMemoryReader,
   isDreamingNarrativeSessionStoreKey,
@@ -24,7 +24,7 @@ import {
   type SessionEntrySnapshot,
   streamSessionEntriesInWorker,
   warnPluginSdkDeprecation,
-} from "./aurotrone-runtime-session.js";
+} from "./max-runtime-session.js";
 import { retryTransientMemoryRead } from "./read-retry.js";
 import {
   attachSessionEntryResetRecallCutoff,
@@ -55,7 +55,7 @@ export {
   type SessionTranscriptCorpusEntry,
   type SessionTranscriptCorpusOptions,
 } from "./session-transcript-corpus.js";
-export { readTranscriptStatsBatchReadOnlyAsync } from "./aurotrone-runtime-session.js";
+export { readTranscriptStatsBatchReadOnlyAsync } from "./max-runtime-session.js";
 export { readTranscriptStatsBatchReadOnlySync } from "./session-transcript-stats-read.js";
 
 export type SessionFileEntry = {
@@ -105,7 +105,7 @@ export type SessionEntryStream = {
   onReset?: () => void | Promise<void>;
 };
 
-export type { SessionEntrySnapshot } from "./aurotrone-runtime-session.js";
+export type { SessionEntrySnapshot } from "./max-runtime-session.js";
 
 export type BuildSessionEntryOptions = {
   generatedByDreamingNarrative?: boolean;

@@ -1,12 +1,12 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   buildOauthProviderAuthResult,
   resolveOAuthApiKeyMarker,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+} from "max/plugin-sdk/provider-auth";
+import { runLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const loadCatalog = createLazyRuntimeModule(() => import("./catalog.js"));
 const loadOAuth = createLazyRuntimeModule(() => import("./oauth.js"));
@@ -103,7 +103,7 @@ export default defineSingleProviderPluginEntry({
     },
     prepareDynamicModel: async (ctx) => {
       const { resolveApiKeyForProvider } =
-        await import("aurotrone/plugin-sdk/provider-auth-runtime");
+        await import("max/plugin-sdk/provider-auth-runtime");
       const { apiKey } = await resolveApiKeyForProvider({
         provider: "radius",
         cfg: ctx.config,

@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { TtsSpeakResult } from "@aurotrone/gateway-protocol";
+import type { TtsSpeakResult } from "@max/gateway-protocol";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../../test/helpers/promise.ts";
 import { prepareChatMessageRender } from "../../../lib/chat/message-display.ts";
@@ -71,7 +71,7 @@ function readButton(view: ReturnType<typeof mount>, name = "Read aloud") {
 function mount(options: Parameters<typeof MessageActions>[0]["options"] = {}) {
   const details = resolveMessageActionDetails(
     prepareChatMessageRender({ role: "assistant", content: speechText }),
-    { messageId: "reply-1", senderLabel: "Aurotrone" },
+    { messageId: "reply-1", senderLabel: "Max" },
   );
   return mountSolid(() => <MessageActions details={details} options={options} />, {
     wrapper: createSolidApplicationContextProvider(context).wrapper,

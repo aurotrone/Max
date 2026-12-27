@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { getApprovalReviewerId } from "../infra/approval-decision-events.js";
 import { sanitizeApprovalScope } from "../infra/approval-scope.js";
 import {
@@ -15,7 +15,7 @@ import {
   resolvePluginApprovalTimeoutMs,
 } from "../infra/plugin-approvals.js";
 import type { PluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.types.js";
-import type { AurotronePluginNodeInvokePolicyContext } from "../plugins/types.js";
+import type { MaxPluginNodeInvokePolicyContext } from "../plugins/types.js";
 import type { AgentRuntimeIdentity } from "./agent-runtime-identity-token.js";
 import {
   resolveNodeInvokePlacementGrant,
@@ -49,7 +49,7 @@ export function createPluginNodeInvokeApprovalRuntime(params: {
   command: string;
   approvalScope?: string;
   nodeSession: NodeSession;
-  risk: AurotronePluginNodeInvokePolicyContext["risk"];
+  risk: MaxPluginNodeInvokePolicyContext["risk"];
   standingGrantAuthorization: NodeInvokePlacementGrantAuthorization;
   placementGrantAuthority?: NonNullable<
     PluginRuntimeGatewayRequestScope["nodePlacementGrantAuthority"]
@@ -60,7 +60,7 @@ export function createPluginNodeInvokeApprovalRuntime(params: {
     accountId?: unknown;
     threadId?: unknown;
   };
-}): AurotronePluginNodeInvokePolicyContext["approvals"] | undefined {
+}): MaxPluginNodeInvokePolicyContext["approvals"] | undefined {
   const manager = params.context.pluginApprovalManager;
   if (!manager) {
     return undefined;

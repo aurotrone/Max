@@ -1,5 +1,5 @@
 ---
-summary: "Install and use the Aurotrone macOS menu bar app"
+summary: "Install and use the Max macOS menu bar app"
 read_when:
   - Installing the macOS app
   - Deciding between local and remote Gateway mode on macOS
@@ -7,7 +7,7 @@ read_when:
 title: "macOS app"
 ---
 
-The macOS app is the Aurotrone **menu bar companion**. It shows status, handles
+The macOS app is the Max **menu bar companion**. It shows status, handles
 macOS permissions and notifications, offers chat and voice input, and lets agents
 use this Mac as a node.
 
@@ -20,7 +20,7 @@ Only need the CLI and Gateway? Start with [Getting started](/start/getting-start
 
 Minimum macOS versions:
 
-| Release                                          | App and `aurotrone-mac` | [Voice Wake and push-to-talk](/platforms/mac/voicewake#requirements) |
+| Release                                          | App and `max-mac` | [Voice Wake and push-to-talk](/platforms/mac/voicewake#requirements) |
 | ------------------------------------------------ | ---------------------- | -------------------------------------------------------------------- |
 | **2026.10.10** and later, and builds from `main` | macOS 26.2 (Tahoe)     | macOS 26.2                                                           |
 | **2026.10.3** through **2026.10.9**              | macOS 15.0             | macOS 26                                                             |
@@ -36,37 +36,37 @@ Download the **2026.10.3** release (minimum: macOS 15.0):
 
 | Your Mac                              | Installer                                                                                                           |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Apple Silicon                         | [Apple Silicon DMG](https://github.com/aurotrone/aurotrone/releases/download/v2026.10.3/Aurotrone-2026.10.3-arm64.dmg) |
-| Intel                                 | [Intel DMG](https://github.com/aurotrone/aurotrone/releases/download/v2026.10.3/Aurotrone-2026.10.3-x86_64.dmg)        |
-| Either architecture, or you're unsure | [Universal DMG](https://github.com/aurotrone/aurotrone/releases/download/v2026.10.3/Aurotrone-2026.10.3.dmg)           |
+| Apple Silicon                         | [Apple Silicon DMG](https://github.com/max/Max/releases/download/v2026.10.3/Max-2026.10.3-arm64.dmg) |
+| Intel                                 | [Intel DMG](https://github.com/max/Max/releases/download/v2026.10.3/Max-2026.10.3-x86_64.dmg)        |
+| Either architecture, or you're unsure | [Universal DMG](https://github.com/max/Max/releases/download/v2026.10.3/Max-2026.10.3.dmg)           |
 
 **2026.10.9** is the last release that supports macOS 15.0. For newer builds or ZIP
-archives, see [Aurotrone GitHub releases](https://github.com/aurotrone/aurotrone/releases).
+archives, see [Max GitHub releases](https://github.com/max/Max/releases).
 If the newest release has no macOS app, use the newest one that does, or build
 from source with
-[macOS dev setup](https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mac/dev-setup.md).
+[macOS dev setup](https://github.com/max/Max/blob/main/contributing/platforms/mac/dev-setup.md).
 
-If the app reports **Aurotrone app update required**, it is too old to read your
+If the app reports **Max app update required**, it is too old to read your
 local state. Choose **Open Downloads** and install a compatible app, or wait for
 one. Keep your state and credentials; the older app cannot downgrade them.
 
 ## First run
 
-Install and launch **Aurotrone.app**. On a fresh installation, it starts a Gateway
+Install and launch **Max.app**. On a fresh installation, it starts a Gateway
 on **This Mac** and opens onboarding in the dashboard, which connects your AI and
 guides memory import, channels, and permissions. It never joins a discovered
 Gateway automatically. Choose **Set up manually** for native setup, which also
 opens if automatic setup fails.
 
 Automatic setup keeps a model you already configured. Otherwise it uses the first
-connection that answers a live test, in this order: saved Aurotrone auth profiles,
+connection that answers a live test, in this order: saved Max auth profiles,
 a stored Codex login, a Claude CLI login, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`,
 then local models in Llama, Ollama, LM Studio, or llama.cpp. If none works, it
 installs or enables the Codex plugin and uses its login or asks you to sign in
 with ChatGPT.
 
 When setup reuses Codex, the card says **Using your existing Codex login ·
-sessions shared with Codex**. Aurotrone does not copy the tokens from `CODEX_HOME`
+sessions shared with Codex**. Max does not copy the tokens from `CODEX_HOME`
 (or `~/.codex`). Choose **Use a separate login** for an isolated one. See
 [Codex login and isolation](/start/onboarding#codex-login-and-isolation).
 
@@ -120,7 +120,7 @@ A failed update offers retry and the [update guide](/install/updating). Repair n
 downgrades a newer Gateway or overrides an `extended-stable` channel pin.
 
 If the app and Gateway use different protocol versions, an alert says which side
-needs updating: run `aurotrone update` on an older Gateway host, or
+needs updating: run `max update` on an older Gateway host, or
 [install a newer app](#download). Different release numbers alone are fine.
 
 App updates follow the Gateway's `update.channel`. `beta` and `dev` get beta app
@@ -161,7 +161,7 @@ When your Gateway and agent browser run on a **separate computer**, cookie sync 
 
 In **Dashboard → Settings → This Mac → Browser**, turn on cookie sync, add sites to the **Domains** allowlist (for example `github.com` and `accounts.google.com`), and set the **Target profile** on the remote Gateway (`imported` by default). An empty allowlist syncs nothing.
 
-The app runs [`aurotrone browser cookie-sync --watch`](/cli/browser#cookie-sync-to-a-remote-gateway). Cookies are decrypted on this Mac (one Keychain or Touch ID prompt per session) and sent over the Gateway connection. Values are never logged. Some Google sessions are tied to this Mac and may still ask you to sign in again; for those sites, use the [browser node proxy](/cli/browser#remote-browser-control-node-host-proxy).
+The app runs [`max browser cookie-sync --watch`](/cli/browser#cookie-sync-to-a-remote-gateway). Cookies are decrypted on this Mac (one Keychain or Touch ID prompt per session) and sent over the Gateway connection. Values are never logged. Some Google sessions are tied to this Mac and may still ask you to sign in again; for those sites, use the [browser node proxy](/cli/browser#remote-browser-control-node-host-proxy).
 
 ## Choose a Gateway mode
 

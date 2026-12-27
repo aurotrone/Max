@@ -10,16 +10,16 @@ import {
   readDatabasePathIdentitySync,
 } from "../../infra/sqlite-worker-identity.js";
 import type { SqliteWorkerStore } from "../../infra/sqlite-worker-store.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db.js";
 import type {
   AgentDatabaseExecutionFileIdentity,
   AgentDatabaseOperations,
-} from "../../state/aurotrone-agent-execution-contract.js";
-import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
+} from "../../state/max-agent-execution-contract.js";
+import { toAgentExecutionConstraints } from "../../state/max-agent-execution-scope.js";
 import {
-  captureAurotroneAgentDatabaseExecutionAsync,
-  supportsAurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution.js";
+  captureMaxAgentDatabaseExecutionAsync,
+  supportsMaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution.js";
 import { runExclusiveSqliteTranscriptArchiveWorker } from "./session-accessor.sqlite-archive.js";
 import type { ReclamationDatabaseOptions } from "./session-accessor.sqlite-lifecycle-types.js";
 import { resolveSessionReclamationDatabaseOptions } from "./session-accessor.sqlite-reclamation.js";
@@ -52,7 +52,7 @@ function pageDeadlineReached(deadline: number | undefined): boolean {
 }
 
 export async function readSqliteSessionArchivePruning(
-  input: AurotroneAgentDatabaseOptions,
+  input: MaxAgentDatabaseOptions,
 ): Promise<SessionArchivePruningSnapshot | null> {
   if (
     captureSessionActorStorageOwner(
@@ -63,7 +63,7 @@ export async function readSqliteSessionArchivePruning(
     return null;
   }
   const options = resolveSessionReclamationDatabaseOptions(input);
-  if (!supportsAurotroneAgentDatabaseExecution(options)) {
+  if (!supportsMaxAgentDatabaseExecution(options)) {
     const { readSessionArchivePruningInDatabase } =
       await import("./session-history-archive-pruning.worker.js");
     return withSqliteSessionDatabase(options, (database) =>
@@ -116,7 +116,7 @@ export async function readSqliteSessionArchivePruning(
 }
 
 export async function withSqliteSessionPageReclamation<T>(
-  input: AurotroneAgentDatabaseOptions,
+  input: MaxAgentDatabaseOptions,
   run: (
     reclaim: SqliteSessionPageReclaimer,
     assertCurrent: () => void,
@@ -136,7 +136,7 @@ export async function withSqliteSessionPageReclamation<T>(
     throw new Error("Incognito sessions have no disk pages or archives to reclaim");
   }
   const options = resolveSessionReclamationDatabaseOptions(input);
-  const nativeOwner = !supportsAurotroneAgentDatabaseExecution(options);
+  const nativeOwner = !supportsMaxAgentDatabaseExecution(options);
   const nativePhysical = nativeOwner
     ? (capturedSource?.readIdentity ?? readDatabasePathIdentitySync(options.path))
     : undefined;
@@ -276,7 +276,7 @@ export async function withSqliteSessionPageReclamation<T>(
         },
       );
     }
-    const execution = await captureAurotroneAgentDatabaseExecutionAsync(
+    const execution = await captureMaxAgentDatabaseExecutionAsync(
       options,
       capturedSource ? toAgentExecutionConstraints(capturedSource.readIdentity) : {},
     );

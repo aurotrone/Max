@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { withWorktreeMutationLease } from "./allocation.js";
@@ -70,7 +70,7 @@ export async function removeWorktreeIfLossless(
   params: WorktreeLosslessRemovalOptions & {
     record: ManagedWorktreeRecord;
     env: NodeJS.ProcessEnv;
-    getConfig: () => AurotroneConfig;
+    getConfig: () => MaxConfig;
     prepareRecord: (
       record: ManagedWorktreeRecord,
       assertCurrent: () => void,
@@ -283,7 +283,7 @@ export async function deferWorktreeGcRecord(
     reason !== null
   ) {
     log.warn(
-      `cleanup deferred for ${record.id}: ${reason}; checkout preserved at ${record.path}. After repair, run aurotrone worktrees gc --retry-deferred to retry.`,
+      `cleanup deferred for ${record.id}: ${reason}; checkout preserved at ${record.path}. After repair, run max worktrees gc --retry-deferred to retry.`,
     );
   }
 }
@@ -376,9 +376,9 @@ export function createWorktreeGcRemoval(context: {
     if (rejected) {
       const reason =
         rejected instanceof UnstagedWorkspacePathError
-          ? `Pending workspace has an unsafe path. Reserved result ${rejected.resultRef} and guest files preserved. Rename invalid paths in the guest workspace, checkpoint it, then run aurotrone worktrees gc --retry-deferred.`
+          ? `Pending workspace has an unsafe path. Reserved result ${rejected.resultRef} and guest files preserved. Rename invalid paths in the guest workspace, checkpoint it, then run max worktrees gc --retry-deferred.`
           : `Workspace result too large to apply automatically; reserved result ${rejected.resultRef}; ` +
-            `files preserved at ${rejected.projectionPath}. Reduce the change and checkpoint it, or recover manually, then run aurotrone worktrees gc --retry-deferred. ${rejected.message}`;
+            `files preserved at ${rejected.projectionPath}. Reduce the change and checkpoint it, or recover manually, then run max worktrees gc --retry-deferred. ${rejected.message}`;
       await withOwnerMutation(async () => {
         const commitGuard = await prepareOwnerCurrent(record, retiredOwner);
         const current = await readRegistryWorktreeForMutation({ env, id: record.id, commitGuard });
@@ -431,7 +431,7 @@ export function createWorktreeGcRemoval(context: {
           stage: "permission-denied",
           reason:
             `Checkout preserved: permission-denied; ${truncateUtf16Safe(formatErrorMessage(error), 500)}; ` +
-            "repair access, then run aurotrone worktrees gc --retry-deferred",
+            "repair access, then run max worktrees gc --retry-deferred",
           elapsedMs: 0,
           now,
           previousRetry: record.gcRetry,
@@ -445,7 +445,7 @@ export function createWorktreeGcRemoval(context: {
       return;
     }
     if (isWorktreeRepositoryCorruptionError(initialError)) {
-      const reason = `Repository ${record.repoRoot} has missing or corrupt Git objects; repair its object storage, then run aurotrone worktrees gc --retry-deferred`;
+      const reason = `Repository ${record.repoRoot} has missing or corrupt Git objects; repair its object storage, then run max worktrees gc --retry-deferred`;
       const retry = await withOwnerMutation(async () =>
         deferFailedWorktreeRemoval({
           env,
@@ -540,7 +540,7 @@ export function createWorktreeGcRemoval(context: {
         await deferWorktreeGcRecord(
           env,
           record,
-          "Git metadata unavailable; repair and run aurotrone worktrees gc --retry-deferred",
+          "Git metadata unavailable; repair and run max worktrees gc --retry-deferred",
           assertCurrent,
         );
       }

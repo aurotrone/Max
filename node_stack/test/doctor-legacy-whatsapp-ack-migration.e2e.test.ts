@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import { stripVTControlCharacters } from "node:util";
 import { assert, expect, it } from "vitest";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 
 it(
   "reports a legacy WhatsApp acknowledgement emoji kept by canonical config",
   { timeout: 180_000 },
   async () => {
-    const instance = await createAurotroneTestInstance({ name: "doctor-whatsapp-ack" });
+    const instance = await createMaxTestInstance({ name: "doctor-whatsapp-ack" });
     try {
       const initialConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
       await fs.writeFile(
@@ -34,7 +34,7 @@ it(
       expect(backups.length).toBeGreaterThan(0);
       for (const [, backup] of backups) {
         assert(backup, "Doctor printed a backup line without a path");
-        const path = backup.replace(/^(?:\$AUROTRONE_HOME|~)(?=[/\\])/u, () => instance.homeDir);
+        const path = backup.replace(/^(?:\$MAX_HOME|~)(?=[/\\])/u, () => instance.homeDir);
         expect(await fs.readFile(path)).toEqual(original);
       }
       const output = text.replaceAll("│", "").replace(/\s+/gu, " ");

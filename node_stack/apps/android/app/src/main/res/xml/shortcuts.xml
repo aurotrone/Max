@@ -1,12 +1,12 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <capability
-        android:name="custom.actions.intent.ASK_AUROTRONE"
-        app:queryPatterns="@array/ask_aurotrone_query_patterns">
+        android:name="custom.actions.intent.ASK_MAX"
+        app:queryPatterns="@array/ask_max_query_patterns">
         <intent
-            android:action="ai.aurotrone.app.action.ASK_AUROTRONE"
-            android:targetPackage="ai.aurotrone.app"
-            android:targetClass="ai.aurotrone.app.MainActivity">
+            android:action="ai.max.app.action.ASK_MAX"
+            android:targetPackage="ai.max.app"
+            android:targetClass="ai.max.app.MainActivity">
             <parameter
                 android:name="prompt"
                 android:key="prompt"

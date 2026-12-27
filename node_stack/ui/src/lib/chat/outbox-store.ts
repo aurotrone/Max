@@ -1,6 +1,6 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { isIncognitoSessionKey } from "../../../../src/shared/incognito-session-key.js";
 import { notifyListeners } from "../../../../src/shared/listeners.js";
 import type { GatewayHelloOk } from "../../api/gateway.ts";
@@ -36,10 +36,10 @@ import {
 export type { StoredComposerRecovery, StoredComposerState } from "./outbox-store-codec.ts";
 export { storedChatOutboxScopeKey } from "./outbox-store-scope.ts";
 
-const LEGACY_STORAGE_KEY_PREFIX = "aurotrone.control.chatComposer.v1:";
-const PREVIOUS_STORAGE_KEY_PREFIX = "aurotrone.control.chatComposer.v2:";
-const BLOB_STORAGE_KEY_PREFIX = "aurotrone.control.chatComposer.v3:";
-const STORAGE_KEY_PREFIX = "aurotrone.control.chatComposer.v4:";
+const LEGACY_STORAGE_KEY_PREFIX = "max.control.chatComposer.v1:";
+const PREVIOUS_STORAGE_KEY_PREFIX = "max.control.chatComposer.v2:";
+const BLOB_STORAGE_KEY_PREFIX = "max.control.chatComposer.v3:";
+const STORAGE_KEY_PREFIX = "max.control.chatComposer.v4:";
 const storedChatOutboxChangeListeners = new Set<() => void>();
 let stopStorageChanges: (() => void) | undefined;
 
@@ -154,7 +154,7 @@ export function subscribeStoredChatOutboxChanges(listener: () => void): () => vo
 
 export function notifyStoredChatOutboxChanges(): void {
   notifyListeners(storedChatOutboxChangeListeners, undefined, (error) =>
-    console.error("[aurotrone] stored chat outbox listener failed", error),
+    console.error("[max] stored chat outbox listener failed", error),
   );
 }
 

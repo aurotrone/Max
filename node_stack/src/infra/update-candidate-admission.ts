@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempWorkspace } from "@aurotrone/fs-safe/temp";
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { withTempWorkspace } from "@max/fs-safe/temp";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveStateDir } from "../config/paths.js";
 import { resolveGatewayInstallEntrypoint } from "../daemon/gateway-entrypoint.js";
 import {
@@ -10,7 +10,7 @@ import {
   redactSupportString,
 } from "../logging/diagnostic-support-redaction.js";
 import { tryReadJson } from "./json-files.js";
-import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "./tmp-max-dir.js";
 import {
   isUpdateAdmissionAuthorityEnvKey,
   parseUpdateAdmissionContext,
@@ -27,10 +27,10 @@ import {
 const candidateRuntimeEnvKeys = new Set([
   "NODE_COMPILE_CACHE",
   "NODE_DISABLE_COMPILE_CACHE",
-  "AUROTRONE_DEV_SOURCE_ROOT",
-  "AUROTRONE_VERSION",
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_NO_RESPAWN",
+  "MAX_DEV_SOURCE_ROOT",
+  "MAX_VERSION",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_NO_RESPAWN",
 ]);
 
 export type UpdateCandidateAdmissionResult = {
@@ -48,8 +48,8 @@ async function readUpdateAdmissionProtocol(candidateRoot: string): Promise<1 | u
     maxBytes: 1024 * 1024,
   });
   return isRecord(manifest) &&
-    isRecord(manifest.aurotrone) &&
-    manifest.aurotrone.updateAdmissionProtocol === UPDATE_ADMISSION_PROTOCOL
+    isRecord(manifest.max) &&
+    manifest.max.updateAdmissionProtocol === UPDATE_ADMISSION_PROTOCOL
     ? UPDATE_ADMISSION_PROTOCOL
     : undefined;
 }
@@ -101,7 +101,7 @@ export async function runUpdateCandidateAdmission(params: {
       return fallback("missing-entrypoint");
     }
     return await withTempWorkspace(
-      { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-update-admission-" },
+      { rootDir: resolvePreferredMaxTmpDir(), prefix: "max-update-admission-" },
       async ({ dir }): Promise<UpdateCandidateAdmissionResult> => {
         const contextPath = path.join(dir, "context.json");
         const locator = (value: string) =>
@@ -126,11 +126,11 @@ export async function runUpdateCandidateAdmission(params: {
           }
         }
         env.NODE_DISABLE_COMPILE_CACHE = "1";
-        env.AUROTRONE_DEV_SOURCE_ROOT = params.candidateRoot;
+        env.MAX_DEV_SOURCE_ROOT = params.candidateRoot;
         if (context.target.version !== null) {
-          env.AUROTRONE_VERSION = context.target.version;
+          env.MAX_VERSION = context.target.version;
         }
-        env.AUROTRONE_NO_RESPAWN = "1";
+        env.MAX_NO_RESPAWN = "1";
         const budget = resolveTimerTimeoutMs(
           params.timeoutMs ?? context.request.timeoutMs,
           120_000,

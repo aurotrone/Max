@@ -1,5 +1,5 @@
-import { asNullableRecord as recordOrNull } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString as stringValue } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableRecord as recordOrNull } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString as stringValue } from "@max/normalization-core/string-coerce";
 import { readTranscriptSenderIdentity } from "../../lib/chat/sender-identity.ts";
 import { readSessionChangedEvent } from "../../lib/sessions/reconcile.ts";
 import { uiSessionEventMatches } from "../../lib/sessions/session-key.ts";
@@ -51,7 +51,7 @@ export function typingActorIdForSessionMessage(
     return undefined;
   }
   const identity = readTranscriptSenderIdentity(
-    recordOrNull(message?.["__aurotrone"])?.senderIdentity,
+    recordOrNull(message?.["__max"])?.senderIdentity,
   );
   return identity?.type === "profile" ? identity.id : undefined;
 }

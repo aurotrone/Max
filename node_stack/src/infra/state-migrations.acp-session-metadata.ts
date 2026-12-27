@@ -12,7 +12,7 @@ import type { SessionEntry } from "../config/sessions.js";
 import { readLegacyAcpMigrationContext } from "../config/sessions/session-accessor.sqlite-acp-provenance.js";
 import { listConfiguredSessionStoreAgentIds } from "../config/sessions/targets.js";
 import type { SessionScope } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { preparePluginDoctorSessionStoreAgentIds } from "../plugins/doctor-contract-preparation.js";
 import {
   collectRelevantDoctorPluginIds,
@@ -24,7 +24,7 @@ import {
   normalizeAgentId,
   normalizeMainKey,
 } from "../routing/session-key.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import {
   deferredPluginSessionStoreIds,
   prepareDeferredPluginSessionImportReader,
@@ -68,7 +68,7 @@ type LegacyAcpMetadataInput = Omit<
   sourcePath: string;
   sourceSessionKey: string;
   preserveSource: boolean;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   readVerifiedCoreImport: ReturnType<typeof prepareDeferredPluginSessionImportReader>;
 };
@@ -81,7 +81,7 @@ function importLegacyAcpSessionMetadata(params: LegacyAcpMetadataInput): boolean
   const databaseKey = buildAcpDatabaseSessionKey(sessionKey, params.agentId);
   const source = prepareLegacyAcpMigrationSource(params);
   const now = params.now?.() ?? Date.now();
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     (database) => {
       if (hasLegacyAcpMigrationCompletion(database.db, source)) {
         return false;
@@ -146,7 +146,7 @@ function importLegacyAcpSessionMetadata(params: LegacyAcpMetadataInput): boolean
 }
 
 type LegacyAcpSessionMetadataParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   now?: () => number;
   pluginSessionStoreAgentIds?: readonly string[];
@@ -290,7 +290,7 @@ async function migrateLegacyAcpSessionMetadataPass(
     }
     if (hasLegacyAcpMetadata && storeAliases.hasFinalSymlink) {
       warnings.push(
-        `Deferred ACP metadata migration in final-component symlink store ${storePath}; configure one canonical session.store path, then rerun aurotrone doctor --fix`,
+        `Deferred ACP metadata migration in final-component symlink store ${storePath}; configure one canonical session.store path, then rerun max doctor --fix`,
       );
       continue;
     }

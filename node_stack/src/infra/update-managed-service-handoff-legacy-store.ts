@@ -20,7 +20,7 @@ export function resolveLegacyGatewayManagedUpdateLeaseDatabasePath(
   const uid = process.getuid?.();
   const legacy = path.join(
     resolveServiceTmpDir(process.env, "darwin"),
-    uid === undefined ? "aurotrone" : `aurotrone-${uid}`,
+    uid === undefined ? "max" : `max-${uid}`,
     "managed-update-handoffs.sqlite",
   );
   return process.platform === "darwin" &&
@@ -51,7 +51,7 @@ export async function fenceLegacyGatewayCustody(
   const acquired = store.acquire(key, randomUUID(), { kind: "update" });
   if (acquired.kind !== "acquired") {
     return {
-      refusal: `Another update executor owns this installation in an earlier Gateway's handoff store (${databasePath}). If that update has exited, run ${formatCliCommand("aurotrone update repair")} to settle it.`,
+      refusal: `Another update executor owns this installation in an earlier Gateway's handoff store (${databasePath}). If that update has exited, run ${formatCliCommand("max update repair")} to settle it.`,
     };
   }
   return {

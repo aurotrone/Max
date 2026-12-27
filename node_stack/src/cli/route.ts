@@ -1,4 +1,4 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import { FLAG_TERMINATOR, isValueToken } from "../infra/cli-root-options.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { type LogLevel, tryParseLogLevel } from "../logging/levels.js";
@@ -543,7 +543,7 @@ export async function tryRouteCli(
   argv: string[],
   options: { machineOutput?: boolean } = {},
 ): Promise<boolean> {
-  if (isTruthyEnvValue(process.env.AUROTRONE_DISABLE_ROUTE_FIRST)) {
+  if (isTruthyEnvValue(process.env.MAX_DISABLE_ROUTE_FIRST)) {
     return false;
   }
   const invocation = resolveCliArgvInvocation(argv);
@@ -562,7 +562,7 @@ export async function tryRouteCli(
     return false;
   }
   if (logLevel) {
-    process.env.AUROTRONE_LOG_LEVEL = logLevel;
+    process.env.MAX_LOG_LEVEL = logLevel;
   }
   const startupPolicy = resolveCliStartupPolicy({
     argv,

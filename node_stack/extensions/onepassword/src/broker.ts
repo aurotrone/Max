@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
+import { readStringValue } from "max/plugin-sdk/string-coerce-runtime";
 import type {
   PluginHookBeforeToolCallEvent,
   PluginHookBeforeToolCallResult,
   PluginHookToolContext,
-} from "aurotrone/plugin-sdk/types";
+} from "max/plugin-sdk/types";
 import {
   SLUG_PATTERN,
   type OnePasswordConfig,

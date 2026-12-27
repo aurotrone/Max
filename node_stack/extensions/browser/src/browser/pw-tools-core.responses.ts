@@ -1,6 +1,6 @@
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import type { SsrFPolicy } from "max/plugin-sdk/security-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import type { Response } from "playwright-core";
 import { currentBrowserObservationSource } from "./cdp-observation-source.js";
 import type { CurrentDocumentPolicy } from "./cdp-page-session.js";
@@ -76,7 +76,7 @@ export async function responseBodyViaPlaywright(
         new Error(
           matched
             ? `Response body timed out after ${timeout}ms for url pattern "${pattern}".`
-            : `Response not found for url pattern "${pattern}". Run 'aurotrone browser requests' to inspect recent network activity.`,
+            : `Response not found for url pattern "${pattern}". Run 'max browser requests' to inspect recent network activity.`,
         ),
       );
     }, timeout);

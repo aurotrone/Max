@@ -1,14 +1,14 @@
 import path from "node:path";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-registration";
 import {
   resolveLaunchableNodePath,
   trySpawnDetachedBrokerStdio,
-} from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/process-runtime";
 import {
   materializeWindowsSpawnProgram,
   resolveWindowsSpawnProgram,
   type WindowsSpawnInvocation,
-} from "aurotrone/plugin-sdk/windows-spawn";
+} from "max/plugin-sdk/windows-spawn";
 import { appendCodexGitConfigParameters } from "./config-utils.js";
 import type { CodexAppServerStartOptions } from "./config.js";
 import { normalizeCodexAppServerArgs } from "./launch-args.js";
@@ -114,7 +114,7 @@ export async function createStdioTransport(
   assertCurrent?: () => void | Promise<void>,
   onSpawn?: (child: CodexStdioChild) => void,
 ): Promise<CodexStdioChild> {
-  const isHostedGateway = baseEnv.AUROTRONE_GATEWAY_HOST_LIFELINE?.trim() === "stdin";
+  const isHostedGateway = baseEnv.MAX_GATEWAY_HOST_LIFELINE?.trim() === "stdin";
   const env = resolveCodexAppServerSpawnEnv(options, baseEnv);
   const invocation = resolveCodexAppServerSpawnInvocation(options, env);
   const nativeCommand =

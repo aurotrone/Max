@@ -20,7 +20,7 @@ import { approveDevicePairing } from "../infra/device-pairing-approval.js";
 import { rotateDeviceToken } from "../infra/device-pairing-tokens.js";
 import { requestDevicePairing } from "../infra/device-pairing.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { resetGatewayTestState } from "./gateway.test-support.js";
 import type { OperatorScope } from "./operator-scopes.js";
@@ -118,16 +118,16 @@ it(
       }
       throw new Error(`Unexpected setup request: ${endpoint}`);
     });
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "setup-first-signin",
         env: {
-          AUROTRONE_SKIP_CHANNELS: "1",
-          AUROTRONE_SKIP_CRON: "1",
-          AUROTRONE_DISABLE_BONJOUR: "1",
-          AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-          AUROTRONE_SKIP_CANVAS_HOST: "1",
-          AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
+          MAX_SKIP_CHANNELS: "1",
+          MAX_SKIP_CRON: "1",
+          MAX_DISABLE_BONJOUR: "1",
+          MAX_SKIP_GMAIL_WATCHER: "1",
+          MAX_SKIP_CANVAS_HOST: "1",
+          MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
           COPILOT_GITHUB_TOKEN: undefined,
         },
       },
@@ -230,7 +230,7 @@ it(
           const otherSelf = await client.request<UsersSelfResult>("users.self", {});
           expect(otherSelf.profile.id).not.toBe(GATEWAY_OWNER_PROFILE_ID);
           const start = (sessionId: string, actor: typeof owner) =>
-            actor.request("aurotrone.setup.auth.start", { ...auth, sessionId });
+            actor.request("max.setup.auth.start", { ...auth, sessionId });
           const startSignIn = async (sessionId: string, actor = owner) => {
             await start(sessionId, actor);
             return await actor.request<WizardNextResult>("wizard.next", { sessionId });
@@ -240,7 +240,7 @@ it(
           const observeSettlement = () => {
             const settled = createDeferredCore<string[]>();
             observation.settled = (options) => {
-              if (options.req.method === "aurotrone.setup.auth.start") {
+              if (options.req.method === "max.setup.auth.start") {
                 settled.resolve([...options.context.wizardSessions.keys()]);
               }
             };
@@ -257,7 +257,7 @@ it(
           for (const [foreignSessionId, message] of [
             [
               "different-owner",
-              "Aurotrone setup is already in progress; try again when it finishes.",
+              "Max setup is already in progress; try again when it finishes.",
             ],
             ["abandoned-signin", "wizard session already exists"],
           ] as const) {

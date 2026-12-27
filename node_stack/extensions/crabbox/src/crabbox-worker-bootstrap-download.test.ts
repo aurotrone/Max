@@ -271,7 +271,7 @@ async function download(
     realpathSync: (file: string) => file,
     existsSync: () => !freshRuntime,
     lstatSync: () => ({ isDirectory: () => true }),
-    readFileSync: () => JSON.stringify({ name: "aurotrone", version: "2026.8.1" }),
+    readFileSync: () => JSON.stringify({ name: "max", version: "2026.8.1" }),
     writeFileSync: () => {},
     openSync: () => 1,
     closeSync: () => {},
@@ -353,7 +353,7 @@ async function download(
       },
     },
     "node:child_process": {
-      spawnSync: () => ({ status: 0, stdout: "Aurotrone 2026.8.1" }),
+      spawnSync: () => ({ status: 0, stdout: "Max 2026.8.1" }),
       spawn: () => {
         installations.push(Date.now());
         const child = Object.assign(new EventEmitter(), { pid: 1234 });
@@ -495,7 +495,7 @@ describe("bootstrap artifact download retries", () => {
         requests: [runtimeToken, workerToken],
         installations: [runtimeMinutes * 60_000],
       });
-      expect(result.output).toContain("CRABBOX_PHASE:aurotrone-bootstrap-complete");
+      expect(result.output).toContain("CRABBOX_PHASE:max-bootstrap-complete");
     },
   );
 

@@ -15,7 +15,7 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 
 function releasedJournal(phase = "publication-complete") {
   const root = fs.realpathSync(dirs.make("released-package-journal-"));
-  const installKey = path.join(root, "aurotrone");
+  const installKey = path.join(root, "max");
   const anchor = resolvePackageActivationAnchor(installKey);
   fs.mkdirSync(anchor, { mode: 0o700 });
   const journal = path.join(anchor, "operation.sqlite");

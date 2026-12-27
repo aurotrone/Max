@@ -4,9 +4,9 @@ import {
   GetPromptResultSchema as LegacyGetPromptResultSchema,
   type CallToolResult as LegacyCallToolResult,
 } from "@modelcontextprotocol/sdk/types.js";
-import { publishRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { publishRuntimeToolInputSchema } from "@max/ai/internal/tool-schema";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { typeCheckSources } from "../../test/helpers/typescript.js";
 import {
@@ -806,7 +806,7 @@ describe.each(["interactive", "headless"])("Code Mode %s MCP discovery", (mode) 
       return {
         count: matches.length,
         frozen: Object.isFrozen(matches) && matches.every(Object.isFrozen),
-        native: await matches.find(tool => tool.source === "aurotrone")({ value: "local" }),
+        native: await matches.find(tool => tool.source === "max")({ value: "local" }),
         nativeNames: catalog.all().map(tool => tool.callableName),
         denied: (await catalog.search("delete_invoices")).filter(tool => tool.toolName === "delete_invoices"),
         deniedNamespace: typeof MCP.accounting.deleteInvoices,

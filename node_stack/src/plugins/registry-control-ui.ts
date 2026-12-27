@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { classifyGatewayProbePath } from "../gateway/gateway-http-route-contracts.js";
 import { isOperatorScope } from "../gateway/operator-scopes.js";
 import type { ControlUiLinkReaderMetadata } from "../shared/control-ui-link-reader.js";
@@ -95,8 +95,8 @@ const reservedTabSlugs = new Set([
   "v1",
   "ui",
   "mcp-app-sandbox",
-  "__aurotrone__",
-  "__aurotrone",
+  "__max__",
+  "__max",
   "sessions",
   "agent",
   "agents",
@@ -241,7 +241,7 @@ export function createControlUiRegistrar(state: PluginRegistryState) {
     if (capability && record.uiCapabilities && !record.uiCapabilities.includes(capability)) {
       state.reportRegistrationWarning(
         record,
-        `Registered UI capability "${capability}" is missing from uiCapabilities in aurotrone.plugin.json.`,
+        `Registered UI capability "${capability}" is missing from uiCapabilities in max.plugin.json.`,
       );
     }
     registry.controlUiDescriptors.push(

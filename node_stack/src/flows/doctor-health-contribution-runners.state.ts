@@ -17,13 +17,13 @@ export async function checkLegacyPluginManifestPending(
   const [
     { collectLegacyPluginManifestContractMigrations },
     { decideDoctorPendingFromLiveStores },
-    { resolveAurotroneStateSqlitePath },
+    { resolveMaxStateSqlitePath },
   ] = await Promise.all([
     import("../commands/doctor-plugin-manifests.js"),
     import("../commands/doctor-live-store-pending.js"),
-    import("../state/aurotrone-state-db.paths.js"),
+    import("../state/max-state-db.paths.js"),
   ]);
-  return decideDoctorPendingFromLiveStores([resolveAurotroneStateSqlitePath()], () =>
+  return decideDoctorPendingFromLiveStores([resolveMaxStateSqlitePath()], () =>
     collectLegacyPluginManifestContractMigrations({ config: ctx.cfg, env: process.env }).length > 0
       ? "work"
       : "none",
@@ -213,13 +213,13 @@ export async function checkLegacyStatePending(
   const [
     { countStoredObsoleteGeneratedExecApprovals },
     { decideDoctorPendingFromLiveStores },
-    { resolveAurotroneStateSqlitePath },
+    { resolveMaxStateSqlitePath },
   ] = await Promise.all([
     import("../infra/exec-approvals-generated-migration.js"),
     import("../commands/doctor-live-store-pending.js"),
-    import("../state/aurotrone-state-db.paths.js"),
+    import("../state/max-state-db.paths.js"),
   ]);
-  return decideDoctorPendingFromLiveStores([resolveAurotroneStateSqlitePath()], () =>
+  return decideDoctorPendingFromLiveStores([resolveMaxStateSqlitePath()], () =>
     countStoredObsoleteGeneratedExecApprovals() > 0 ? "work" : "none",
   );
 }
@@ -230,13 +230,13 @@ export async function checkPluginRegistryContributionPending(
   const [
     { checkPluginRegistryRepairPending },
     { decideDoctorPendingFromLiveStores },
-    { resolveAurotroneStateSqlitePath },
+    { resolveMaxStateSqlitePath },
   ] = await Promise.all([
     import("../commands/doctor-plugin-registry.js"),
     import("../commands/doctor-live-store-pending.js"),
-    import("../state/aurotrone-state-db.paths.js"),
+    import("../state/max-state-db.paths.js"),
   ]);
-  return decideDoctorPendingFromLiveStores([resolveAurotroneStateSqlitePath()], () =>
+  return decideDoctorPendingFromLiveStores([resolveMaxStateSqlitePath()], () =>
     checkPluginRegistryRepairPending({
       config: ctx.cfg,
       env: process.env,
@@ -256,14 +256,14 @@ export async function checkTelegramGeneralTopicConversationsPending(
     { checkCoreContributionRepairsPending },
     { listTelegramGeneralTopicConversationDatabasePaths },
     { decideDoctorPendingFromLiveStores },
-    { resolveAurotroneStateSqlitePath },
+    { resolveMaxStateSqlitePath },
   ] = await Promise.all([
     import("./doctor-health-contribution-core.js"),
     import("../commands/doctor-telegram-general-topic-conversations.js"),
     import("../commands/doctor-live-store-pending.js"),
-    import("../state/aurotrone-state-db.paths.js"),
+    import("../state/max-state-db.paths.js"),
   ]);
-  return decideDoctorPendingFromLiveStores([resolveAurotroneStateSqlitePath(env)], () =>
+  return decideDoctorPendingFromLiveStores([resolveMaxStateSqlitePath(env)], () =>
     decideDoctorPendingFromLiveStores(
       listTelegramGeneralTopicConversationDatabasePaths(ctx.cfg, env),
       () =>
@@ -301,14 +301,14 @@ export async function checkConfiguredPluginInstallReleasePending(
   const [
     { checkConfiguredPluginInstallReleaseStepPending },
     { decideDoctorPendingFromLiveStores },
-    { resolveAurotroneStateSqlitePath },
+    { resolveMaxStateSqlitePath },
   ] = await Promise.all([
     import("../commands/doctor/shared/release-configured-plugin-installs.js"),
     import("../commands/doctor-live-store-pending.js"),
-    import("../state/aurotrone-state-db.paths.js"),
+    import("../state/max-state-db.paths.js"),
   ]);
   const inputs = configuredPluginInstallReleaseInputs(ctx);
-  return decideDoctorPendingFromLiveStores([resolveAurotroneStateSqlitePath(inputs.env)], () =>
+  return decideDoctorPendingFromLiveStores([resolveMaxStateSqlitePath(inputs.env)], () =>
     checkConfiguredPluginInstallReleaseStepPending(inputs),
   );
 }

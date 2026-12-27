@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot } from "../config/io.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { useDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -25,7 +25,7 @@ function migrate(scenario: "blind" | "env-root" | "canonical-alias" | "legacy-ro
   return withHome(async (home) => {
     const root = path.join(home, "custom-canvas");
     const documents = path.join(root, "documents");
-    const core = path.join(home, ".aurotrone", "canvas");
+    const core = path.join(home, ".max", "canvas");
     const destination = path.join(core, "documents");
     const fails = scenario === "blind" || scenario === "env-root";
     const ids = fails ? ["cv_first", "cv_retry"] : ["cv_existing"];
@@ -43,7 +43,7 @@ function migrate(scenario: "blind" | "env-root" | "canonical-alias" | "legacy-ro
       root: configuredRoot,
       ...(scenario === "env-root" ? { port: 18793 } : {}),
     };
-    const configPath = await writeAurotroneConfig(home, {
+    const configPath = await writeMaxConfig(home, {
       gateway: { mode: "local" },
       ...(scenario === "legacy-root"
         ? { canvasHost: host }
@@ -66,7 +66,7 @@ function migrate(scenario: "blind" | "env-root" | "canonical-alias" | "legacy-ro
           .join("\n");
         for (const text of [
           "Canvas",
-          "aurotrone doctor --fix",
+          "max doctor --fix",
           scenario === "blind" ? "EACCES" : "cv_retry",
         ]) {
           expect.soft(warnings).toContain(text);

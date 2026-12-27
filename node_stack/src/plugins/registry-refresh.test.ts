@@ -2,13 +2,13 @@ import fs from "node:fs/promises";
 import { afterEach, describe, expect, it as baseIt, vi } from "vitest";
 import { initializePublishedConfigRuntimeEnv } from "../config/config-env-vars.js";
 import * as configIO from "../config/io.factory.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import * as leaseAcquisition from "../state/aurotrone-state-lease-acquisition.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import * as leaseAcquisition from "../state/max-state-lease-acquisition.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { setGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { getGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-state.js";
 import { loadInstalledPluginIndexInstallRecords } from "./installed-plugin-index-records.js";
@@ -36,30 +36,30 @@ afterEach(() => {
   runtimeCache.clear.mockClear();
 });
 
-const it = baseIt.extend<{ state: AurotroneTestState }>({
+const it = baseIt.extend<{ state: MaxTestState }>({
   state: async ({ task }, use) =>
-    withAurotroneTestState(
+    withMaxTestState(
       {
         label: task.name,
         layout: "split",
         env: {
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
           PLUGIN_DIR: undefined,
-          AUROTRONE_INCLUDE_ROOTS: undefined,
+          MAX_INCLUDE_ROOTS: undefined,
         },
       },
       use,
     ),
 });
 
-async function seedDisabledState(state: AurotroneTestState) {
+async function seedDisabledState(state: MaxTestState) {
   const config = { plugins: { enabled: false } };
   await state.writeConfig(config);
   await seedInstalledPluginIndex({}, { config, env: state.env });
   return readPersistedInstalledPluginIndexRowSync({ env: state.env });
 }
 
-async function fixturePlugin(state: AurotroneTestState, directory = "plugin") {
+async function fixturePlugin(state: MaxTestState, directory = "plugin") {
   const rootDir = state.path(directory);
   await fs.mkdir(rootDir);
   createColdPluginFixture({ rootDir, pluginId: "fixture-plugin" });
@@ -104,7 +104,7 @@ function afterConfigRead(effect: () => void) {
 }
 
 function expectUnpublished(
-  state: AurotroneTestState,
+  state: MaxTestState,
   before: ReturnType<typeof readPersistedInstalledPluginIndexRowSync>,
   warn: ReturnType<typeof vi.fn>,
 ) {
@@ -117,7 +117,7 @@ describe("plugin registry refresh config ownership", () => {
   it("refuses publication after worker custody expires", async ({ state }) => {
     const before = await seedDisabledState(state);
     afterConfigRead(() => {
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         ({ db }) => {
           db.prepare("UPDATE state_leases SET expires_at = 0 WHERE scope = ?").run(
             "core:plugin-lifecycle",
@@ -136,7 +136,7 @@ describe("plugin registry refresh config ownership", () => {
           logger: { warn },
         }),
       ),
-    ).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_LOST" });
+    ).rejects.toMatchObject({ code: "MAX_STATE_LEASE_LOST" });
 
     expectUnpublished(state, before, warn);
   });
@@ -144,7 +144,7 @@ describe("plugin registry refresh config ownership", () => {
   it("invalidates runtime discovery after custody acquisition fails", async ({ state }) => {
     const before = await seedDisabledState(state);
     const warn = vi.fn();
-    vi.spyOn(leaseAcquisition, "acquireAurotroneStateLease").mockRejectedValueOnce(
+    vi.spyOn(leaseAcquisition, "acquireMaxStateLease").mockRejectedValueOnce(
       new Error("plugin lifecycle acquisition timed out"),
     );
 
@@ -185,7 +185,7 @@ describe("plugin registry refresh config ownership", () => {
           }
         },
       ),
-    ).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_ABORTED" });
+    ).rejects.toMatchObject({ code: "MAX_STATE_LEASE_ABORTED" });
     expect(registryError).toBe(refusal);
     expect(assertCurrent).toHaveBeenCalled();
     expectUnpublished(state, before, warn);
@@ -333,7 +333,7 @@ describe("plugin registry refresh config ownership", () => {
       );
       const env = {
         ...process.env,
-        AUROTRONE_CONFIG_PATH: state.path("discovery-config.json"),
+        MAX_CONFIG_PATH: state.path("discovery-config.json"),
         ...(envSource === "caller-override" ? { PLUGIN_DIR: callerPluginDir } : {}),
       };
       const warn = vi.fn();
@@ -345,8 +345,8 @@ describe("plugin registry refresh config ownership", () => {
       expect(warn).not.toHaveBeenCalled();
       expectInstalled(envSource === "caller-override" ? callerPluginDir : pluginDir);
       expect(process.env.PLUGIN_DIR).toBe(priorEnv.PLUGIN_DIR);
-      expect(process.env.AUROTRONE_CONFIG_PATH).toBe(state.configPath);
-      expect(env.AUROTRONE_CONFIG_PATH).toBe(state.path("discovery-config.json"));
+      expect(process.env.MAX_CONFIG_PATH).toBe(state.configPath);
+      expect(env.MAX_CONFIG_PATH).toBe(state.path("discovery-config.json"));
       expect(env.PLUGIN_DIR).toBe(
         envSource === "caller-override" ? callerPluginDir : priorEnv.PLUGIN_DIR,
       );
@@ -362,7 +362,7 @@ describe("plugin registry refresh config ownership", () => {
     await state.writeConfig(config);
     const includePath = state.path("shared", "plugins.json");
     await fs.writeFile(includePath, JSON.stringify(plugins));
-    const env = { ...process.env, AUROTRONE_INCLUDE_ROOTS: includeRoot, PLUGIN_DIR: pluginDir };
+    const env = { ...process.env, MAX_INCLUDE_ROOTS: includeRoot, PLUGIN_DIR: pluginDir };
     const warn = vi.fn();
     await refresh({
       configPath: state.configPath,
@@ -373,9 +373,9 @@ describe("plugin registry refresh config ownership", () => {
     expectInstalled(pluginDir, env);
     expect(JSON.parse(await fs.readFile(state.configPath, "utf8"))).toEqual(config);
     expect(JSON.parse(await fs.readFile(includePath, "utf8"))).toEqual(plugins);
-    expect(process.env.AUROTRONE_INCLUDE_ROOTS).toBeUndefined();
+    expect(process.env.MAX_INCLUDE_ROOTS).toBeUndefined();
     expect(process.env.PLUGIN_DIR).toBeUndefined();
-    expect(env.AUROTRONE_INCLUDE_ROOTS).toBe(includeRoot);
+    expect(env.MAX_INCLUDE_ROOTS).toBe(includeRoot);
     expect(env.PLUGIN_DIR).toBe(pluginDir);
   });
 

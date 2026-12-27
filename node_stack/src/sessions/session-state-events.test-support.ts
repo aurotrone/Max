@@ -2,12 +2,12 @@ import { vi } from "vitest";
 import { cleanupTempDirs, makeTempDir } from "../../test/helpers/temp-dir.js";
 import { resetHeartbeatEventsForTest } from "../infra/heartbeat-events.js";
 import { resetSystemEventsForTest } from "../infra/system-events.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { recordSessionStateEventAsync } from "./session-state-events.js";
 
 const tempDirs: string[] = [];
@@ -16,9 +16,9 @@ export const nestedWatcher = "agent:main:subagent:parent";
 export const child = "agent:main:subagent:child";
 
 export function createDatabaseOptions() {
-  const stateDir = makeTempDir(tempDirs, "aurotrone-session-state-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  return { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
+  const stateDir = makeTempDir(tempDirs, "max-session-state-");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  return { env: { ...process.env, MAX_STATE_DIR: stateDir } };
 }
 
 export function eventInput(
@@ -41,7 +41,7 @@ export function readCursor(
   watcherSessionKey = watcher,
   targetSessionKey = child,
 ) {
-  return openAurotroneStateDatabase(database)
+  return openMaxStateDatabase(database)
     .db.prepare(
       `SELECT last_seen_sequence, notified_sequence, material_sequence
        FROM session_watch_cursors
@@ -74,9 +74,9 @@ export function seedChild(
 
 export async function cleanupSessionStateTestState() {
   vi.useRealTimers();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   resetSystemEventsForTest();
   resetHeartbeatEventsForTest();
   cleanupTempDirs(tempDirs);

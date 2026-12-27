@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import * as payloadRead from "../../lib/chat/outbox-payload-read.runtime.ts";

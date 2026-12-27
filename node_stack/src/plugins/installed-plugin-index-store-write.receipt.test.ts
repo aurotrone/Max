@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { SqliteWorkerOperations, SqliteWorkerStore } from "../infra/sqlite-worker-contract.js";
 import * as operationAdmission from "../infra/sqlite-worker-operation-admission.js";
 import * as workerStore from "../infra/sqlite-worker-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { withoutMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
@@ -25,7 +25,7 @@ import { createInstalledPluginIndex as createIndex } from "./test-helpers/instal
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -39,14 +39,14 @@ const priorJson = `{ "revision": 41, "index": {
 function makeEnv() {
   return {
     ...process.env,
-    AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-plugin-row-receipt"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: tempDirs.make("max-plugin-row-receipt"),
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   };
 }
 
 function makeFixture() {
   const env = makeEnv();
-  return indexStoreFixture(env.AUROTRONE_STATE_DIR, env);
+  return indexStoreFixture(env.MAX_STATE_DIR, env);
 }
 
 function revocableAuthority() {
@@ -106,7 +106,7 @@ describe("installed plugin index mutation receipts", () => {
   it("compensates an acknowledged index commit when caller authority ends before its reply", async () => {
     const f = makeFixture();
     const { env } = f;
-    const configPath = path.join(env.AUROTRONE_STATE_DIR, "aurotrone.json");
+    const configPath = path.join(env.MAX_STATE_DIR, "max.json");
     const config = { plugins: { enabled: false } };
     const configBytes = JSON.stringify(config);
     fs.writeFileSync(configPath, configBytes);
@@ -117,7 +117,7 @@ describe("installed plugin index mutation receipts", () => {
       acknowledgedWrites++;
       revoke();
     });
-    await withEnvAsync({ ...env, AUROTRONE_CONFIG_PATH: configPath }, async () => {
+    await withEnvAsync({ ...env, MAX_CONFIG_PATH: configPath }, async () => {
       await expect(
         commitPluginInstallRecordsWithConfig({
           previousInstallRecords: {},
@@ -269,7 +269,7 @@ describe("installed plugin index mutation receipts", () => {
           pluginCohort: {
             runId: "221230eb-2b13-4b27-899f-9b3c98d21ed9",
             transactionId: "ab460a3d-62f0-4ac2-832f-0f3662893baf",
-            installKey: env.AUROTRONE_STATE_DIR,
+            installKey: env.MAX_STATE_DIR,
           },
         }),
       ).toThrow("Persisted plugin install records are invalid");

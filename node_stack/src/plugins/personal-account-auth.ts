@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolvePluginMetadataSnapshot } from "./plugin-metadata-snapshot.js";
 import { resolveManifestProviderAuthChoices } from "./provider-auth-choices.js";
 import { matchesProviderLoginMethod } from "./provider-login-options.js";
 import { resolveDiscoverableProviderOwnerPluginIds } from "./providers.js";
 
-export function listPersonalAccountAuthChoices(config: AurotroneConfig) {
+export function listPersonalAccountAuthChoices(config: MaxConfig) {
   const metadataSnapshot = resolvePluginMetadataSnapshot({ config });
   const choices = resolveManifestProviderAuthChoices({
     config,
@@ -24,7 +24,7 @@ export function listPersonalAccountAuthChoices(config: AurotroneConfig) {
 }
 
 export async function resolvePersonalAccountAuthMethod(
-  config: AurotroneConfig,
+  config: MaxConfig,
   providerId: string,
   methodId: string,
 ) {

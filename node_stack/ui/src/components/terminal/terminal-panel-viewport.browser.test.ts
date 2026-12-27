@@ -4,12 +4,12 @@ import "./terminal-panel-registration.tsx";
 it.runIf("__vitest_browser__" in globalThis)(
   "shows the terminal canvas inside its active viewport",
   async () => {
-    const panel = document.createElement("aurotrone-terminal-panel");
+    const panel = document.createElement("max-terminal-panel");
     panel.available = true;
     document.body.append(panel);
     try {
       panel.handleToggleRequest(
-        new CustomEvent("aurotrone:terminal-toggle", { detail: { open: true } }),
+        new CustomEvent("max:terminal-toggle", { detail: { open: true } }),
       );
       await panel.updateComplete;
       const viewport = panel.querySelector('[role="tabpanel"]');

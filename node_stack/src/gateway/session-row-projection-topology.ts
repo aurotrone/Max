@@ -2,7 +2,7 @@ import { createSubagentSessionListReadView } from "../agents/subagents/registry/
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveStateDir } from "../config/state-dir.js";
 import { prepareAgentDatabaseDeletionSnapshotRead } from "../state/agent-deletion-journal.read.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import * as profiles from "../state/user-profile-list.js";
 import type { createSessionRowEntryReadAccess } from "./session-row-membership-read.js";
 import { SessionRowFactsPending } from "./session-row-prepared-read.js";
@@ -11,8 +11,8 @@ import { prepareSessionRowScopes } from "./session-row-scope.js";
 
 export async function prepareSessionRowTopologySources() {
   const env = cloneEnvWithPlatformSemantics(process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
-  const profileCatalogPath = resolveAurotroneStateSqlitePath(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
+  const profileCatalogPath = resolveMaxStateSqlitePath(env);
   const discoveryRead = prepareAgentDatabaseDeletionSnapshotRead({ env }, "runtime-discovery");
   const subagents = createSubagentSessionListReadView({ env });
   if (!subagents.snapshotIdentity()) {

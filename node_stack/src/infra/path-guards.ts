@@ -1,12 +1,12 @@
 import path from "node:path";
-import { isPathInside } from "@aurotrone/fs-safe/path";
+import { isPathInside } from "@max/fs-safe/path";
 
 export {
   hasNodeErrorCode,
   isNotFoundPathError,
   normalizeWindowsPathForComparison,
   safeStatSync,
-} from "@aurotrone/fs-safe/path";
+} from "@max/fs-safe/path";
 export { isPathInside };
 
 export function relativePathEscapesRoot(relativePath: string): boolean {

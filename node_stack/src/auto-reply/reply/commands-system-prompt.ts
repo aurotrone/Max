@@ -1,6 +1,6 @@
 import { isAcpRuntimeSpawnAvailable } from "../../acp/runtime/availability.js";
 import { resolveAgentWorkspaceDir } from "../../agents/agent-scope-config.js";
-import { createAurotroneCodingToolsAsync } from "../../agents/agent-tools.async.js";
+import { createMaxCodingToolsAsync } from "../../agents/agent-tools.async.js";
 import { makeBootstrapWarn, resolveBootstrapContextForRun } from "../../agents/bootstrap-files.js";
 import { resolveEmbeddedFullAccessState } from "../../agents/embedded-agent-runner/sandbox-info.js";
 import { resolveRuntimeSkillsPrompt } from "../../agents/embedded-agent-runner/skills-prompt.js";
@@ -112,7 +112,7 @@ export async function resolveCommandsSystemPromptBundle(params: HandleCommandsPa
 
     return skillsSnapshot.prompt;
   })();
-  const tools = await createAurotroneCodingToolsAsync({
+  const tools = await createMaxCodingToolsAsync({
     config: params.cfg,
     agentId: sessionAgentId,
     workspaceDir,

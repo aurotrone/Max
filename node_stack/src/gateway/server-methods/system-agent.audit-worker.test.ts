@@ -1,13 +1,13 @@
 import { StatementSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import type { SystemAgentChatParams } from "../../../packages/gateway-protocol/src/index.js";
 import { createSqliteAuditRecordStore } from "../../infra/sqlite-audit-record-store.js";
 import { resetCommandQueueStateForTest } from "../../process/command-queue.test-support.js";
 import {
-  openAurotroneStateDatabase,
-  closeAurotroneStateDatabaseAsync,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  closeMaxStateDatabaseAsync,
+} from "../../state/max-state-db.js";
 import type { SystemAgentOverview } from "../../system-agent/overview.js";
 import { readTranscriptTailAsync } from "../../system-agent/transcript-store.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
@@ -16,7 +16,7 @@ import { systemAgentHandlers, type SystemAgentChatSession } from "./system-agent
 import type { GatewayClient } from "./types.js";
 
 const overview: SystemAgentOverview = {
-  config: { path: "/tmp/aurotrone.json", exists: true, valid: true, issues: [], hash: "hash" },
+  config: { path: "/tmp/max.json", exists: true, valid: true, issues: [], hash: "hash" },
   agents: [{ id: "main", name: "Main", isDefault: true, model: "openai/gpt-5.5" }],
   defaultAgentId: "main",
   defaultModel: "openai/gpt-5.5",
@@ -45,7 +45,7 @@ function makeEngine() {
     noteAssistantMessage: (text: string) => history.push({ role: "assistant", text }),
     dispose: vi.fn(async () => undefined),
     loadOverview: async () => overview,
-    planGreeting: vi.fn(async () => ({ text: "I'm Aurotrone.", modelRef: "openai/gpt-5.5" })),
+    planGreeting: vi.fn(async () => ({ text: "I'm Max.", modelRef: "openai/gpt-5.5" })),
   };
 }
 
@@ -86,13 +86,13 @@ async function withAuditState(
   run: (store: ReturnType<typeof createSqliteAuditRecordStore>) => Promise<void>,
 ) {
   await withTestDir({ prefix: "system-agent-audit-worker-" }, async (stateDir) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     try {
       await run(
         createSqliteAuditRecordStore({ scope: "system-agent-transcript", maxEntries: 1_000 }),
       );
     } finally {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
   });
 }
@@ -102,10 +102,10 @@ function chatRequest() {
   const respond = vi.fn();
   const chat = (params: SystemAgentChatParams) =>
     expectDefined(
-      systemAgentHandlers["aurotrone.chat"],
+      systemAgentHandlers["max.chat"],
       "chat handler",
     )({
-      req: gatewayRequest("audit", "aurotrone.chat", params),
+      req: gatewayRequest("audit", "max.chat", params),
       params,
       client,
       context: { getRuntimeConfig: () => ({}), systemAgentSessions: sessions },
@@ -166,7 +166,7 @@ it("disposes the unseeded engine after failed worker history", async () => {
     expect(await readTranscriptTailAsync(10)).toEqual([
       { role: "assistant", text: "Private history", at: 1 },
     ]);
-    openAurotroneStateDatabase()
+    openMaxStateDatabase()
       .db.prepare("UPDATE diagnostic_events SET payload_json = ? WHERE scope = ?")
       .run("invalid-json", "system-agent-transcript");
     const { chat, respond, sessions } = chatRequest();

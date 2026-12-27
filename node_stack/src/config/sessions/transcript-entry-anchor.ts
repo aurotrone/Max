@@ -1,4 +1,4 @@
-import { isSameAurotroneAgentDatabasePath } from "../../state/aurotrone-agent-db.paths.js";
+import { isSameMaxAgentDatabasePath } from "../../state/max-agent-db.paths.js";
 
 export type TranscriptEntryAnchor = Readonly<{
   agentId: string;
@@ -32,7 +32,7 @@ export function sameTranscriptEntryAnchor(
       ] as const
     ).every((field) => left[field] === right[field]) &&
     (left.storePath === right.storePath ||
-      isSameAurotroneAgentDatabasePath(left.storePath, right.storePath))
+      isSameMaxAgentDatabasePath(left.storePath, right.storePath))
   );
 }
 

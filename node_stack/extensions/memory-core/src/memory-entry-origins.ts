@@ -1,7 +1,7 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { MemoryEntryOrigin } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
-import { openAurotroneAgentSqliteWorkerStoreV2 } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { MemoryEntryOrigin } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { resolveRuntimeWorkerUrl } from "max/plugin-sdk/process-runtime";
+import { openMaxAgentSqliteWorkerStoreV2 } from "max/plugin-sdk/sqlite-runtime";
 import {
   captureMemoryAgentDatabaseOptions,
   captureMemoryAgentReadTarget,
@@ -29,7 +29,7 @@ async function pruneOriginRows(
   const { memoryCpuProcessEntrypoints } = await loadMemoryCpuProcessEntrypoints();
   const moduleUrl = resolveRuntimeWorkerUrl(memoryCpuProcessEntrypoints.entryOrigins);
   assertOriginal?.();
-  const worker = await openAurotroneAgentSqliteWorkerStoreV2<MemoryEntryOriginOperations>(
+  const worker = await openMaxAgentSqliteWorkerStoreV2<MemoryEntryOriginOperations>(
     options,
     { version: 2, assertCurrent: () => assertOriginal?.() },
     { moduleUrl, input: { kind: "origin-existing" } },

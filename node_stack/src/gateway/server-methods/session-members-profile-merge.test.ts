@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
@@ -6,12 +6,12 @@ import {
   addSessionMember,
   readSessionMembersInWorker,
 } from "../../config/sessions/session-sharing-store.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { mergeCanonicalUserProfiles } from "../../state/user-profile-writes.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareGatewayRecipientProfile } from "../expected-profile.js";
 import { mentionRoles, withMentionInbox } from "../mention-inbox.test-support.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
@@ -27,8 +27,8 @@ const sessionId = "merged-member";
 const scopes = ["operator.read", "operator.write"] as const;
 
 it("keeps a merged-away profile's session grant for the surviving person until removal", () =>
-  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-    const cfg: AurotroneConfig = {
+  withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    const cfg: MaxConfig = {
       agents: { entries: { main: {} } },
       gateway: {
         roles: {

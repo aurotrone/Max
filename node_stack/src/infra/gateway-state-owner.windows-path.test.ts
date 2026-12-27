@@ -2,9 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
 import { resolveStateOwnerIdentity } from "./gateway-state-owner-directory.js";
 import {
@@ -20,8 +20,8 @@ afterEach(() => {
 });
 
 it("initializes fresh state when native realpath changes the owner directory spelling", async () => {
-  await withTempDir("aurotrone-owner-path-", async (root) => {
-    const databasePath = path.join(root, "state", "aurotrone.sqlite");
+  await withTempDir("max-owner-path-", async (root) => {
+    const databasePath = path.join(root, "state", "max.sqlite");
     const lease = acquireStateDatabaseSchemaLease(databasePath);
     const directory = path.dirname(lease.path);
     const alias = path.join(root, "owner-alias");
@@ -35,15 +35,15 @@ it("initializes fresh state when native realpath changes the owner directory spe
     try {
       lease.run(() => {
         assertStateDatabaseAccessAllowed(databasePath);
-        const database = openAurotroneStateDatabase({ path: databasePath });
+        const database = openMaxStateDatabase({ path: databasePath });
         expect(
           database.db.prepare("SELECT role FROM schema_meta WHERE meta_key = 'primary'").get(),
         ).toEqual({ role: "global" });
-        closeAurotroneStateDatabaseForTest();
+        closeMaxStateDatabaseForTest();
       });
     } finally {
       realpath.mockRestore();
-      lease.run(() => closeAurotroneStateDatabaseForTest());
+      lease.run(() => closeMaxStateDatabaseForTest());
       lease.release();
       fs.unlinkSync(alias);
     }
@@ -51,10 +51,10 @@ it("initializes fresh state when native realpath changes the owner directory spe
 });
 
 it.each([
-  "c:\\users\\tester\\.aurotrone\\state\\aurotrone.sqlite",
-  "C:/Users/Tester/.aurotrone/state/aurotrone.sqlite",
-  "\\\\?\\C:\\Users\\Tester\\.aurotrone\\state\\aurotrone.sqlite",
-  "C:\\Users\\TESTER~1\\.aurotrone\\state\\aurotrone.sqlite",
+  "c:\\users\\tester\\.max\\state\\max.sqlite",
+  "C:/Users/Tester/.max/state/max.sqlite",
+  "\\\\?\\C:\\Users\\Tester\\.max\\state\\max.sqlite",
+  "C:\\Users\\TESTER~1\\.max\\state\\max.sqlite",
 ])("keeps one Windows schema owner across first creation and alias %s", (alias) => {
   Object.defineProperty(process, "platform", { value: "win32" });
   for (const name of ["resolve", "dirname", "basename", "join"] as const) {
@@ -78,11 +78,11 @@ it.each([
   });
 
   const registered = resolveStateOwnerIdentity(
-    "C:\\Users\\Tester\\.aurotrone\\state\\aurotrone.sqlite",
+    "C:\\Users\\Tester\\.max\\state\\max.sqlite",
   ).key;
   created = true;
   expect(resolveStateOwnerIdentity(alias).key).toBe(registered);
   expect(
-    resolveStateOwnerIdentity("C:\\Users\\Tester\\.aurotrone-fresh\\state\\aurotrone.sqlite").key,
+    resolveStateOwnerIdentity("C:\\Users\\Tester\\.max-fresh\\state\\max.sqlite").key,
   ).not.toBe(registered);
 });

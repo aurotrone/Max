@@ -9,25 +9,25 @@ import {
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { recordSessionParticipant } from "../config/sessions/session-accessor.sqlite-participants.native.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { setUserPreferences } from "../state/user-preferences.test-support.js";
 import { ensureEnterpriseGitHubProfile } from "../state/user-profile-enterprise-github-write.worker.js";
 import { linkEmail, syncGitHubIdentity } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   prepareGitCoauthorAttribution,
   resolveGitCoauthorAttribution,
 } from "./git-coauthor-attribution.js";
 
-let sharedState: AurotroneTestState;
+let sharedState: MaxTestState;
 
 beforeAll(async () => {
-  sharedState = await createAurotroneTestState({ scenario: "minimal" });
+  sharedState = await createMaxTestState({ scenario: "minimal" });
   await captureRuntimeConfigAsyncReader()();
 });
 
@@ -40,7 +40,7 @@ function sessionScope(sessionKey: string) {
 }
 async function withSession<T>(
   sessionId: string,
-  fn: (scope: ReturnType<typeof sessionScope>, state: AurotroneTestState) => Promise<T>,
+  fn: (scope: ReturnType<typeof sessionScope>, state: MaxTestState) => Promise<T>,
 ): Promise<T> {
   const work = new AsyncWorkScope();
   try {
@@ -299,7 +299,7 @@ it("resolves credit from the configured templated session store", async () => {
     expect(
       await readCredit(scope, {
         config,
-        storePath: state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite"),
+        storePath: state.statePath("agents", "main", "agent", "max-agent.sqlite"),
       }),
     ).toBeUndefined();
     expect(await readCredit(scope, { config })).toEqual(expectedCredit([20, "ada"]));
@@ -332,7 +332,7 @@ it("derives exact bounded trailers only from canonical profile-backed humans", a
     expect(setCredit(current.id, true)).toMatchObject({ ok: true });
     participant(scope, ensureProfileForEmail("unlinked@example.test", stateOptions()), 208);
     const legacy = ensureProfileForEmail("legacy@example.test", stateOptions());
-    openAurotroneStateDatabase({ env: state.env })
+    openMaxStateDatabase({ env: state.env })
       .db.prepare(
         "INSERT INTO user_profile_identities (provider, subject, profile_id, canonical_login, created_at) VALUES (?, ?, ?, ?, ?)",
       )
@@ -365,7 +365,7 @@ it("derives exact bounded trailers only from canonical profile-backed humans", a
           },
         },
         excludeAccountId,
-        storePath: state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite"),
+        storePath: state.statePath("agents", "main", "agent", "max-agent.sqlite"),
       });
     const attribution = await read("30+primary@users.noreply.github.com");
     const structured = await read("custom-author@example.test", 30);
@@ -407,7 +407,7 @@ it("combines historical profile contributions under one verified GitHub account"
       identity: { type: "profile", id: otherProfile.id },
       promptedAt: 80,
     });
-    openAurotroneAgentDatabase({ agentId: "main", env: state.env })
+    openMaxAgentDatabase({ agentId: "main", env: state.env })
       .db.prepare(
         "UPDATE session_participants SET first_prompted_at = NULL, last_prompted_at = NULL WHERE actor_id = ?",
       )

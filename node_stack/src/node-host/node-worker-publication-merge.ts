@@ -51,10 +51,10 @@ async function mergeNodeRepositoryPublication(params: {
         GIT_CONFIG_SYSTEM: os.devNull,
         GIT_TERMINAL_PROMPT: "0",
         GIT_NO_REPLACE_OBJECTS: "1",
-        GIT_AUTHOR_NAME: "Aurotrone",
-        GIT_AUTHOR_EMAIL: "publication@aurotrone.invalid",
-        GIT_COMMITTER_NAME: "Aurotrone",
-        GIT_COMMITTER_EMAIL: "publication@aurotrone.invalid",
+        GIT_AUTHOR_NAME: "Max",
+        GIT_AUTHOR_EMAIL: "publication@max.invalid",
+        GIT_COMMITTER_NAME: "Max",
+        GIT_COMMITTER_EMAIL: "publication@max.invalid",
         GIT_AUTHOR_DATE: "2000-01-01T00:00:00Z",
         GIT_COMMITTER_DATE: "2000-01-01T00:00:00Z",
         ...appendGitConfig(gitMaintenanceEnvironment(), [
@@ -267,7 +267,7 @@ export async function transferNodeRepositoryPublication(
   const transfer = params.transfer;
   return await withNodeWorkerTempWorkspace(
     {
-      rootDir: path.join(params.manifestHome, ".aurotrone-worker", "publication"),
+      rootDir: path.join(params.manifestHome, ".max-worker", "publication"),
       prefix: "publication-merge-",
     },
     async ({ dir }) => {
@@ -299,7 +299,7 @@ export async function transferNodeRepositoryPublication(
         signal: params.signal,
         assertCurrent: params.assertCurrent,
       });
-      const manifests = path.join(params.manifestHome, ".aurotrone-worker", "manifests");
+      const manifests = path.join(params.manifestHome, ".max-worker", "manifests");
       await fs.mkdir(manifests, { recursive: true });
       await fs.writeFile(
         path.join(manifests, `${NODE_WORKSPACE_EMPTY_MANIFEST_REF.slice(7)}.json`),

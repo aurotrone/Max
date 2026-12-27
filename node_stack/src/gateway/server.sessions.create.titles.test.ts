@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, test, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { managedWorktrees } from "../agents/worktrees/service.js";
@@ -127,7 +127,7 @@ test("names a remote session without blocking placement drain", async ({ signal 
       "sessions.create",
       {
         agentId: "main",
-        repository: { url: "https://github.com/aurotrone/aurotrone.git" },
+        repository: { url: "https://github.com/max/Max.git" },
         titleSource: "Explain how the updater safely rolls back a failed release",
       },
       { ...controlUiClient, context },
@@ -190,8 +190,8 @@ test("successful naming survives setup failure and is shared with discussion ope
   const naming = createDeferredCore<string>();
   titleMocks.generate.mockReturnValue(naming.promise);
   titleMocks.open.mockResolvedValue({ state: "available" });
-  const { workspace, storePath } = await workspaceFixture("aurotrone-session-worktree-retry-scope-");
-  const setup = path.join(workspace, ".aurotrone");
+  const { workspace, storePath } = await workspaceFixture("max-session-worktree-retry-scope-");
+  const setup = path.join(workspace, ".max");
   await fs.mkdir(setup);
   await fs.writeFile(path.join(setup, "worktree-setup.sh"), "", { mode: 0o755 });
   const run = processes.runCommandWithTimeout;
@@ -290,7 +290,7 @@ test("successful naming survives setup failure and is shared with discussion ope
 test.each(["generator error", "delayed title"])(
   "sessions.create preserves background title recovery after %s",
   async (failure) => {
-    const { storePath } = await workspaceFixture("aurotrone-session-worktree-recovery-");
+    const { storePath } = await workspaceFixture("max-session-worktree-recovery-");
     const key = "agent:main:dashboard:worktree-title-fallback";
     const target = { sessionKey: key, storePath };
     const title = createDeferredCore<string>();
@@ -343,7 +343,7 @@ test.each(["generator error", "delayed title"])(
       await waitForPreparation(dispatchStarted.promise);
       await waitForPreparation(titleStarted.promise);
       const branch = loadSessionEntry(target)?.worktree?.branch;
-      expect(branch).toMatch(/^aurotrone\/[a-z]+-[a-z]+-[0-9a-f]{6}$/);
+      expect(branch).toMatch(/^max\/[a-z]+-[a-z]+-[0-9a-f]{6}$/);
       expect(titleMocks.generate).toHaveBeenCalledOnce();
       dispatchFinished.resolve();
       await settleWorkspaceRuns(context, storePath, key);
@@ -370,7 +370,7 @@ test.each(["generator error", "delayed title"])(
 );
 
 test("creates a two-word worktree name before an initial turn can generate its title", async () => {
-  const { storePath } = await workspaceFixture("aurotrone-session-worktree-naming-");
+  const { storePath } = await workspaceFixture("max-session-worktree-naming-");
   const context = {
     dedupe: new Map(),
   };
@@ -389,7 +389,7 @@ test("creates a two-word worktree name before an initial turn can generate its t
     key = created.key;
     await settleWorkspaceRuns(context, storePath, key);
     const branch = (await managedWorktrees.findLiveByOwner("session", key))?.branch;
-    expect(branch).toMatch(/^aurotrone\/[a-z]+-[a-z]+-[0-9a-f]{6}$/);
+    expect(branch).toMatch(/^max\/[a-z]+-[a-z]+-[0-9a-f]{6}$/);
     const entry = readEntry(storePath, key);
     expect(entry?.worktree?.branch).toBe(branch);
   } finally {
@@ -404,7 +404,7 @@ test("creates a two-word worktree name before an initial turn can generate its t
 });
 
 test("a long session label names a short worktree branch", async () => {
-  const { storePath } = await workspaceFixture("aurotrone-session-worktree-long-label-");
+  const { storePath } = await workspaceFixture("max-session-worktree-long-label-");
   const context = { dedupe: new Map() };
   let key: string | undefined;
   try {
@@ -420,7 +420,7 @@ test("a long session label names a short worktree branch", async () => {
     key = created.key;
     await settleWorkspaceRuns(context, storePath, key);
     expect((await managedWorktrees.findLiveByOwner("session", key))?.branch).toMatch(
-      /^aurotrone\/repair-the-telegram-final-delivery-[0-9a-f]{6}$/,
+      /^max\/repair-the-telegram-final-delivery-[0-9a-f]{6}$/,
     );
   } finally {
     await cleanupWorktree(context, storePath, key);
@@ -428,7 +428,7 @@ test("a long session label names a short worktree branch", async () => {
 });
 
 test("sessions.create rejects another plugin's session before naming or worktree preparation", async () => {
-  const { storePath } = await workspaceFixture("aurotrone-session-protected-title-");
+  const { storePath } = await workspaceFixture("max-session-protected-title-");
   const sessionKey = "agent:main:dashboard:protected-title";
   const scope = { agentId: "main", sessionKey, storePath };
   const client = {

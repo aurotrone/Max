@@ -6,8 +6,8 @@ import {
   resolveClaudeOpus5ModelIdentity,
   resolveClaudeSonnet55ModelIdentity,
   resolveClaudeSonnet5ModelIdentity,
-} from "aurotrone/plugin-sdk/claude-model-runtime";
-import type { ProviderModelProfileClassesContext } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/claude-model-runtime";
+import type { ProviderModelProfileClassesContext } from "max/plugin-sdk/plugin-entry";
 
 type ClaudeModelRef = Parameters<typeof resolveClaudeOpus5ModelIdentity>[0];
 
@@ -59,12 +59,12 @@ export function resolveModelProfileClasses(
         : undefined;
   const name = family
     ? `anthropic-${family}-5-5`
-    : ctx.classes.includes("aurotrone:gpt-5-prompt")
+    : ctx.classes.includes("max:gpt-5-prompt")
       ? undefined
       : resolveClaudeReleaseProfileName(ref);
   if (!name) {
     return undefined;
   }
-  const classId = `aurotrone:${name}`;
+  const classId = `max:${name}`;
   return ctx.classes.includes(classId) ? ctx.classes : [...ctx.classes, classId];
 }

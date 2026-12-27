@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { GatewayProtocolRequestTimeoutError } from "@aurotrone/gateway-client/browser";
+import { GatewayProtocolRequestTimeoutError } from "@max/gateway-client/browser";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { gatewayHelloForMethods } from "../../test-helpers/gateway-methods.ts";
@@ -79,7 +79,7 @@ it("reports each transcript loading edge from the load owner", async () => {
   const state = pane.initialize(context);
   Object.assign(state, { client, connected: true, sessionKey: "agent:main:signal" });
   const changed = vi.fn();
-  pane.addEventListener("aurotrone-chat-transcript-loading-changed", changed);
+  pane.addEventListener("max-chat-transcript-loading-changed", changed);
 
   for (const [index, response] of responses.entries()) {
     const loading = loadChatHistory(state);

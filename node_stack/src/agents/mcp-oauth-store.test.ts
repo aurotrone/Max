@@ -1,15 +1,15 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { withTempHome as withBaseTempHome } from "aurotrone/plugin-sdk/test-env";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { withTempHome as withBaseTempHome } from "max/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
   consumeOAuthState,
   deleteMcpOAuthPendingAuthorizationsByPrefix,
@@ -25,8 +25,8 @@ function withTempHome(run: () => Promise<void>) {
     try {
       await run();
     } finally {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
   });
 }
@@ -44,7 +44,7 @@ function consumePending(storeKey: string, state: string) {
 }
 
 function row(sql: string, ...params: string[]) {
-  return openAurotroneStateDatabase()
+  return openMaxStateDatabase()
     .db.prepare(sql)
     .get(...params);
 }
@@ -107,7 +107,7 @@ it("lazily creates durable exact-state correlation without changing schema versi
       strict: 1,
     });
     expect(row("PRAGMA user_version")).toEqual({
-      user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+      user_version: MAX_STATE_SCHEMA_VERSION,
     });
     expect(await readPending("first-state")).toBe(storeKey);
 
@@ -121,7 +121,7 @@ it("lazily creates durable exact-state correlation without changing schema versi
 
 it("uses exact state lookup and clears one requester prefix", () =>
   withTempHome(async () => {
-    const database = openAurotroneStateDatabase().db;
+    const database = openMaxStateDatabase().db;
     await writePending("schema-install", "schema-install-state");
     expect(await consumePending("schema-install", "schema-install-state")).toBe(true);
     const insertPending = database.prepare(
@@ -149,7 +149,7 @@ it("uses exact state lookup and clears one requester prefix", () =>
     await writePending("other-r-requester", "other-state");
     await deleteMcpOAuthPendingAuthorizationsByPrefix(
       "server-r-",
-      captureAurotroneStateWorkerContext(),
+      captureMaxStateWorkerContext(),
     );
 
     expect(await readPending("requester-a-state")).toBeUndefined();

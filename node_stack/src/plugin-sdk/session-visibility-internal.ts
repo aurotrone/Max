@@ -1,9 +1,9 @@
-import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { redactIdentifier } from "@max/normalization-core/node-crypto";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { normalizeLowercaseStringOrEmpty } from "../../packages/normalization-core/src/string-coerce.js";
 import { normalizeTrimmedStringList } from "../../packages/normalization-core/src/string-normalization.js";
 import { isMainGitContributorScope } from "../config/sessions/session-entry-provenance.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   GatewayCredentialsRequiredError,
   GatewayExplicitAuthRequiredError,
@@ -52,7 +52,7 @@ export type SessionVisibilityDecisionRow = {
 export type SessionCreatorReads = {
   visibility: SessionVisibilityDecisionMode;
   privateAudience: boolean;
-  config: AurotroneConfig;
+  config: MaxConfig;
 };
 export type SessionVisibilityDenialReason =
   | "agent_to_agent_disabled"
@@ -402,10 +402,10 @@ export function classifyLookupFailure(error: unknown): LookupFailureKind {
 
 function lookupFailureGuidance(kind: LookupFailureKind): string {
   return kind === "transient"
-    ? "retry once, then ask the operator to inspect Aurotrone logs"
+    ? "retry once, then ask the operator to inspect Max logs"
     : kind === "credentials"
       ? "ask the operator to check gateway configuration and credentials"
-      : "ask the operator to inspect Aurotrone logs";
+      : "ask the operator to inspect Max logs";
 }
 
 export function lookupFailedDenialSuffix(kind: LookupFailureKind): string {

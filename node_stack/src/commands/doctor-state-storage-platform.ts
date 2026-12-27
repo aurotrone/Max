@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { decodeMountInfoPath } from "@aurotrone/normalization-core/mountinfo-path";
+import { expectDefined } from "@max/normalization-core";
+import { decodeMountInfoPath } from "@max/normalization-core/mountinfo-path";
 import { resolveSystemAccountHomeDir } from "../config/paths.js";
 import { safeRealpathSync } from "../infra/boundary-path.js";
 import { resolveEnvironmentValue } from "../infra/process-env.js";
@@ -183,7 +183,7 @@ export function formatLinuxSdBackedStateDirWarning(
   return [
     `- State directory appears to be on SD/eMMC storage (${displayStateDir}; device ${safeSource}, fs ${safeFsType}, mount ${safeMountPoint}).`,
     "- SD/eMMC media can be slower for random I/O and wear faster under session/log churn.",
-    "- For better startup and state durability, prefer SSD/NVMe (or USB SSD on Raspberry Pi) for AUROTRONE_STATE_DIR.",
+    "- For better startup and state durability, prefer SSD/NVMe (or USB SSD on Raspberry Pi) for MAX_STATE_DIR.",
   ].join("\n");
 }
 
@@ -215,7 +215,7 @@ export function formatLinuxVolatileStateDirWarning(
   return [
     `- State directory is on a volatile filesystem (${displayStateDir}; fs ${safeFsType}, mount ${safeMountPoint}).`,
     "- Sessions, credentials, config, and SQLite state (including WAL/journal sidecars) will be lost on reboot.",
-    "- Move AUROTRONE_STATE_DIR to a persistent filesystem to avoid data loss.",
+    "- Move MAX_STATE_DIR to a persistent filesystem to avoid data loss.",
   ].join("\n");
 }
 
@@ -302,9 +302,9 @@ export function formatWindowsCloudSyncedStateDirWarning(
   return [
     `- State directory is under Windows cloud-synced storage (${displayStateDir}; ${windowsCloudSyncedStateDir.storage}).`,
     "- This can cause slow I/O, sync/lock races, and Files On-Demand dehydration for sessions and credentials.",
-    "- Prefer a local non-synced state dir (for example: %USERPROFILE%\\.aurotrone).",
+    "- Prefer a local non-synced state dir (for example: %USERPROFILE%\\.max).",
     "- To relocate: stop the Gateway, move the whole state directory, set",
-    "  AUROTRONE_STATE_DIR to the new path for the Gateway service (not just",
+    "  MAX_STATE_DIR to the new path for the Gateway service (not just",
     "  one shell), then restart it and re-run doctor to verify.",
   ].join("\n");
 }

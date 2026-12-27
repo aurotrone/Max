@@ -29,7 +29,7 @@ function publisherFixture(
   version = sourceSlugifyVersion,
   { sourceSha, index }: { sourceSha?: string; index?: string } = { index: "# AuroHub\n" },
 ) {
-  const root = tempDirs.make("aurotrone-docs-sync-");
+  const root = tempDirs.make("max-docs-sync-");
   const publishRoot = path.join(root, "publish");
   const aurohubRoot = path.join(root, "aurohub");
   fs.mkdirSync(path.join(aurohubRoot, "docs"), { recursive: true });
@@ -106,18 +106,18 @@ const authoredEnglish = (files("docs").json("docs.json") as DocsConfig).navigati
 const englishTabs = authoredEnglish.tabs.filter((tab) => tab.tab !== "AuroHub");
 
 it("reuses only exact successful page checks and checks docs.json on warm runs", () => {
-  const root = fs.realpathSync(tempDirs.make("aurotrone-mdx-cache-"));
+  const root = fs.realpathSync(tempDirs.make("max-mdx-cache-"));
   const { read, write, json, append } = files(root);
-  const checker = path.join(root, ".aurotrone-sync", "check-docs-mdx.mts");
-  fs.mkdirSync(path.join(root, ".aurotrone-sync", "lib"), { recursive: true });
+  const checker = path.join(root, ".max-sync", "check-docs-mdx.mts");
+  fs.mkdirSync(path.join(root, ".max-sync", "lib"), { recursive: true });
   for (const name of [
     "check-docs-mdx.mts",
     "lib/arg-utils.runtime.mjs",
     "lib/numeric-options.mjs",
   ]) {
-    fs.copyFileSync(path.join("scripts", name), path.join(root, ".aurotrone-sync", name));
+    fs.copyFileSync(path.join("scripts", name), path.join(root, ".max-sync", name));
   }
-  files(path.join(root, ".aurotrone-sync")).linkDependencies("junction");
+  files(path.join(root, ".max-sync")).linkDependencies("junction");
   for (const name of ["package.json", "package-lock.json", "node_modules/.package-lock.json"]) {
     write(name, "{}\n");
   }
@@ -151,8 +151,8 @@ it("reuses only exact successful page checks and checks docs.json on warm runs",
   expect(run().cacheHits).toBe(0);
   expect(Object.keys(json("cache.json").files)).toEqual(["docs/b.MD"]);
   for (const name of [
-    ".aurotrone-sync/check-docs-mdx.mts",
-    ".aurotrone-sync/lib/numeric-options.mjs",
+    ".max-sync/check-docs-mdx.mts",
+    ".max-sync/lib/numeric-options.mjs",
     "package-lock.json",
     "node_modules/.package-lock.json",
   ]) {
@@ -173,7 +173,7 @@ it("executes the copied MDX checker and shared anchor runtime closures", () => {
   sync();
   runNode(
     publishRoot,
-    path.join(publishRoot, ".aurotrone-sync/check-docs-mdx.mjs"),
+    path.join(publishRoot, ".max-sync/check-docs-mdx.mjs"),
     minimalMdx,
     "--max-errors",
     "7",
@@ -192,8 +192,8 @@ it("executes the copied MDX checker and shared anchor runtime closures", () => {
     "-e",
     String.raw`
         import assert from 'node:assert/strict';
-        import { parseDocsDocument } from './.aurotrone-sync/lib/docs-markdown.mjs';
-        import { resolveRedirects } from './.aurotrone-sync/lib/docs-redirects.mjs';
+        import { parseDocsDocument } from './.max-sync/lib/docs-markdown.mjs';
+        import { resolveRedirects } from './.max-sync/lib/docs-redirects.mjs';
         const redirect = (source, destination) => resolveRedirects({
           redirects: [{ source, destination }], pages: [], localeCodes: ['en'], prefixes: [], publicPath: x => x,
         });
@@ -266,7 +266,7 @@ fs.writeFileSync('package-lock.json', JSON.stringify(lock));
     fixture.sync({ ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` });
   if (error) {
     expect(sync).toThrow(error);
-    expect(exists(".aurotrone-sync/source.json")).toBe(false);
+    expect(exists(".max-sync/source.json")).toBe(false);
     return;
   }
   sync();
@@ -296,7 +296,7 @@ fs.writeFileSync('package-lock.json', JSON.stringify(lock));
   });
   Reflect.deleteProperty(nestedMain.packageLock.packages, transliteratePath);
   expect(() => validate(nestedMain)).not.toThrow();
-  append(".aurotrone-sync/lib/docs-markdown.mjs", "\n// drift\n");
+  append(".max-sync/lib/docs-markdown.mjs", "\n// drift\n");
   expect(() => validate(freshMain)).toThrow("support file differs from source");
 });
 
@@ -316,7 +316,7 @@ it("rejects missing docs sync option values", () => {
 });
 
 it("defers orphan locale deletion to translation finalization", () => {
-  const docsDir = tempDirs.make("aurotrone-docs-sync-");
+  const docsDir = tempDirs.make("max-docs-sync-");
   const { write, exists } = files(docsDir);
   write("aurohub/api.md", "# AuroHub API\n");
   write("de/aurohub/api.md", "# AuroHub-API\n");

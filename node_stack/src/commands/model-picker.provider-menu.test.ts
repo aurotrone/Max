@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ModelCatalogEntry } from "../agents/model-catalog.types.js";
 import { promptDefaultModel } from "../flows/model-picker.js";
@@ -31,7 +31,7 @@ vi.mock("./model-picker.runtime.js", () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubEnv("AUROTRONE_LOCALE", "en");
+  vi.stubEnv("MAX_LOCALE", "en");
 });
 afterEach(() => vi.unstubAllEnvs());
 

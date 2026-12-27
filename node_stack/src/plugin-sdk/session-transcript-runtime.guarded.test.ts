@@ -22,23 +22,23 @@ import {
 } from "../config/sessions/session-transcript-read-fence.js";
 import { waitForSessionTranscriptIndexReconcile } from "../config/sessions/session-transcript-reconcile.js";
 import { withOwnedSessionTranscriptWrites } from "../config/sessions/transcript-write-context.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import {
   onInternalSessionTranscriptUpdate,
   type InternalSessionTranscriptUpdate,
 } from "../sessions/transcript-events.js";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import type { DB } from "../state/max-agent-db.generated.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  runAurotroneAgentWriteTransaction,
-  resolveIncognitoAurotroneAgentSqlitePath,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  runMaxAgentWriteTransaction,
+  resolveIncognitoMaxAgentSqlitePath,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import {
   appendSessionTranscriptMessageByIdentityStrict as appendStrict,
@@ -52,12 +52,12 @@ import {
 } from "./session-transcript-runtime.js";
 
 describe("guarded session transcript runtime SDK", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   beforeEach(async () => {
-    state = await createAurotroneTestState({ prefix: "aurotrone-sdk-transcript-", applyEnv: false });
+    state = await createMaxTestState({ prefix: "max-sdk-transcript-", applyEnv: false });
   });
   afterEach(async () => {
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     await state.cleanup();
     clearRuntimeConfigSnapshot();
   });
@@ -68,15 +68,15 @@ describe("guarded session transcript runtime SDK", () => {
     if (!incognito) {
       state.applyEnv();
     }
-    const config: AurotroneConfig | undefined =
+    const config: MaxConfig | undefined =
       route === "configured"
         ? { session: { store: state.path("configured", "{agentId}", "sessions.json") } }
         : undefined;
     setRuntimeConfigSnapshot(config ?? {});
     const storePath = incognito
-      ? resolveIncognitoAurotroneAgentSqlitePath({ agentId, env: state.env })
+      ? resolveIncognitoMaxAgentSqlitePath({ agentId, env: state.env })
       : resolveSessionStorePathCore(config?.session?.store, { agentId, env: state.env });
-    const scope: SessionTranscriptReadParams & { config?: AurotroneConfig } = {
+    const scope: SessionTranscriptReadParams & { config?: MaxConfig } = {
       agentId,
       sessionId: "fresh-session",
       sessionKey: `agent:${agentId}:${incognito ? "dashboard:incognito-" : ""}fresh-session`,
@@ -129,8 +129,8 @@ describe("guarded session transcript runtime SDK", () => {
       { id: "batch-result", parentId: "batch-assistant" },
     ]);
     const target = { agentId: "secondary", env: state.env };
-    expect(fs.existsSync(resolveAurotroneAgentSqlitePath(target))).toBe(false);
-    expect(fs.existsSync(resolveIncognitoAurotroneAgentSqlitePath(target))).toBe(false);
+    expect(fs.existsSync(resolveMaxAgentSqlitePath(target))).toBe(false);
+    expect(fs.existsSync(resolveIncognitoMaxAgentSqlitePath(target))).toBe(false);
   });
 
   it("publishes a configured strict assistant with run ownership once and keeps default writes silent", async () => {
@@ -150,7 +150,7 @@ describe("guarded session transcript runtime SDK", () => {
       assert(written.kind === "result");
       const [entry] = await readEntries(persistedScope);
       assert(entry);
-      expect(entry.message).toMatchObject({ ...message, __aurotrone: { runId: "current-writer" } });
+      expect(entry.message).toMatchObject({ ...message, __max: { runId: "current-writer" } });
       expect(written.result.message).toEqual(entry.message);
       expect(updates).toEqual([
         expect.objectContaining({
@@ -223,7 +223,7 @@ const tempDirs = useSessionStoreTempDirs(
       await cleanup();
       clearRuntimeConfigSnapshot();
     }),
-  "aurotrone-sdk-transcript-fence-",
+  "max-sdk-transcript-fence-",
 );
 describe("session transcript runtime read fence", () => {
   let scope: SessionTranscriptReadParams & { agentId: string; storePath: string };
@@ -305,7 +305,7 @@ describe("session transcript runtime read fence", () => {
       lastActivityAt: 1,
       lastInteractionAt: 1,
     });
-    runAurotroneAgentWriteTransaction(({ db }) => {
+    runMaxAgentWriteTransaction(({ db }) => {
       executeSqliteQuerySync(
         db,
         getNodeSqliteKysely<DB>(db)

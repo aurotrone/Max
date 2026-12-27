@@ -18,7 +18,7 @@ async function waitForWebRtcSdpFetch(page: Page) {
     .poll(() =>
       page.evaluate(
         () =>
-          (window as Window & { aurotroneWebRtcSdpE2e?: WebRtcSdpE2eProof }).aurotroneWebRtcSdpE2e
+          (window as Window & { maxWebRtcSdpE2e?: WebRtcSdpE2eProof }).maxWebRtcSdpE2e
             ?.fetchCount ?? 0,
       ),
     )
@@ -66,8 +66,8 @@ suite.define(() => {
         .poll(() =>
           page.evaluate(
             () =>
-              (window as Window & { aurotroneWebRtcSdpE2e?: WebRtcSdpE2eProof })
-                .aurotroneWebRtcSdpE2e,
+              (window as Window & { maxWebRtcSdpE2e?: WebRtcSdpE2eProof })
+                .maxWebRtcSdpE2e,
           ),
         )
         .toEqual({

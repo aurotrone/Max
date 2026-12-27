@@ -1,5 +1,5 @@
 ---
-summary: "Aurotrone threat model mapped to the MITRE ATLAS framework"
+summary: "Max threat model mapped to the MITRE ATLAS framework"
 title: "Threat model (MITRE ATLAS)"
 read_when:
   - Reviewing security posture or threat scenarios
@@ -8,7 +8,7 @@ read_when:
 
 **Version:** 1.0-draft | **Framework:** [MITRE ATLAS](https://atlas.mitre.org/) (Adversarial Threat Landscape for AI Systems) + data flow diagrams
 
-This threat model documents adversarial threats to the Aurotrone AI agent platform and AuroHub skill marketplace. It is a living document maintained by the Aurotrone community. See [Contributing to the threat model](/security/CONTRIBUTING-THREAT-MODEL) for how to report new threats, propose attack chains, or suggest mitigations.
+This threat model documents adversarial threats to the Max AI agent platform and AuroHub skill marketplace. It is a living document maintained by the Max community. See [Contributing to the threat model](/security/CONTRIBUTING-THREAT-MODEL) for how to report new threats, propose attack chains, or suggest mitigations.
 
 **Key ATLAS resources:** [ATLAS website](https://atlas.mitre.org/) | [ATLAS data and contribution guide](https://github.com/mitre-atlas/atlas-data)
 
@@ -18,14 +18,14 @@ This threat model documents adversarial threats to the Aurotrone AI agent platfo
 
 | Component              | Included | Notes                                            |
 | ---------------------- | -------- | ------------------------------------------------ |
-| Aurotrone agent runtime | Yes      | Core agent execution, tool calls, sessions       |
+| Max agent runtime | Yes      | Core agent execution, tool calls, sessions       |
 | Gateway                | Yes      | Authentication, routing, channel integration     |
 | Channel integrations   | Yes      | WhatsApp, Telegram, Discord, Signal, Slack, etc. |
 | AuroHub marketplace    | Yes      | Skill publishing, moderation, distribution       |
 | MCP servers            | Yes      | External tool providers                          |
 | User devices           | Partial  | Mobile apps, desktop clients                     |
 
-Out-of-scope reports and false-positive patterns (public internet exposure, prompt-injection-only chains without a boundary bypass, mutually untrusted operators sharing one gateway host, and others) are enumerated in [`SECURITY.md`](https://github.com/aurotrone/aurotrone/blob/main/SECURITY.md); that file is the current source of truth for vulnerability-report scope, not this page.
+Out-of-scope reports and false-positive patterns (public internet exposure, prompt-injection-only chains without a boundary bypass, mutually untrusted operators sharing one gateway host, and others) are enumerated in [`SECURITY.md`](https://github.com/max/Max/blob/main/SECURITY.md); that file is the current source of truth for vulnerability-report scope, not this page.
 
 ## 2. System architecture
 
@@ -233,7 +233,7 @@ T-EXEC-002 → T-EXFIL-001 → External exfiltration
 
 ### 7.1 ATLAS technique mapping
 
-| ATLAS ID      | Technique name                 | Aurotrone threats                                                 |
+| ATLAS ID      | Technique name                 | Max threats                                                 |
 | ------------- | ------------------------------ | ---------------------------------------------------------------- |
 | AML.T0006     | Active Scanning                | T-RECON-001, T-RECON-002                                         |
 | AML.T0009     | Collection                     | T-EXFIL-001, T-EXFIL-002, T-EXFIL-003                            |
@@ -261,16 +261,16 @@ T-EXEC-002 → T-EXFIL-001 → External exfiltration
 | Term                 | Definition                                                |
 | -------------------- | --------------------------------------------------------- |
 | **ATLAS**            | MITRE's Adversarial Threat Landscape for AI Systems       |
-| **AuroHub**          | Aurotrone's skill marketplace                              |
-| **Gateway**          | Aurotrone's message routing and authentication layer       |
+| **AuroHub**          | Max's skill marketplace                              |
+| **Gateway**          | Max's message routing and authentication layer       |
 | **MCP**              | Model Context Protocol - tool provider interface          |
 | **Prompt injection** | Attack where malicious instructions are embedded in input |
-| **Skill**            | Downloadable extension for Aurotrone agents                |
+| **Skill**            | Downloadable extension for Max agents                |
 | **SSRF**             | Server-Side Request Forgery                               |
 
 ---
 
-_This threat model is a living document. Report security issues to `security@aurotrone.ai` or see the [Trust page](https://trust.aurotrone.ai)._
+_This threat model is a living document. Report security issues to `security@max.ai` or see the [Trust page](https://trust.max.ai)._
 
 ## Where each section moved
 

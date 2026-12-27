@@ -1,7 +1,7 @@
 import type { RequestListener } from "node:http";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as runtimeFetch from "aurotrone/plugin-sdk/runtime-fetch";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as runtimeFetch from "max/plugin-sdk/runtime-fetch";
+import { withServer } from "max/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import { probeSlack } from "./probe.js";
 
@@ -19,7 +19,7 @@ async function withSlackProbeTransport(
   handler: RequestListener,
   run: (transport: SlackProbeTransport) => Promise<void>,
 ): Promise<void> {
-  const keys = ["SLACK_API_URL", "AUROTRONE_PROXY_ACTIVE", "AUROTRONE_PROXY_CA_FILE"];
+  const keys = ["SLACK_API_URL", "MAX_PROXY_ACTIVE", "MAX_PROXY_CA_FILE"];
   for (const prefix of ["HTTPS", "HTTP", "ALL", "NO"]) {
     keys.push(`${prefix}_PROXY`, `${prefix.toLowerCase()}_proxy`);
   }

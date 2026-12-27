@@ -10,7 +10,7 @@ const run = await supervisor.spawn({
   command,
   ...(environment === "inherited"
     ? {}
-    : { env: environment === "empty" ? {} : { AUROTRONE_TEST_CHILD_ENV: "child" } }),
+    : { env: environment === "empty" ? {} : { MAX_TEST_CHILD_ENV: "child" } }),
 });
 try {
   const result = await run.wait();

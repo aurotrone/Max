@@ -1,8 +1,8 @@
 ---
-summary: "JSON output shapes for aurotrone mcp status, doctor, and check"
+summary: "JSON output shapes for max mcp status, doctor, and check"
 title: "JSON output shapes"
 read_when:
-  - Scripting or building a dashboard on `aurotrone mcp --json` output
+  - Scripting or building a dashboard on `max mcp --json` output
   - Checking which fields `status`, `doctor`, or `probe` report
 ---
 
@@ -19,7 +19,7 @@ Read commands report invalid config, unknown servers, and disabled named checks 
   <Accordion title="status --json">
     ```json
     {
-      "path": "/home/user/.aurotrone/aurotrone.json",
+      "path": "/home/user/.max/Max.json",
       "servers": [
         {
           "name": "docs",
@@ -54,7 +54,7 @@ Read commands report invalid config, unknown servers, and disabled named checks 
     ```json
     {
       "ok": true,
-      "path": "/home/user/.aurotrone/aurotrone.json",
+      "path": "/home/user/.max/Max.json",
       "servers": [
         {
           "name": "docs",
@@ -62,7 +62,7 @@ Read commands report invalid config, unknown servers, and disabled named checks 
           "issues": [
             {
               "level": "warning",
-              "message": "OAuth credentials are not authorized; run aurotrone mcp login docs"
+              "message": "OAuth credentials are not authorized; run max mcp login docs"
             }
           ]
         }

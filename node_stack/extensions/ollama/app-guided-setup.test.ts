@@ -1,14 +1,14 @@
 import { text } from "node:stream/consumers";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
-import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { expectDefined } from "@max/normalization-core";
+import { AuthStorage, ModelRegistry } from "max/plugin-sdk/agent-sessions";
+import type { ProviderAuthContext } from "max/plugin-sdk/plugin-entry";
 import {
   capturePluginRegistration,
   createTestWizardPrompter,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { applyProviderAuthConfigPatch } from "aurotrone/plugin-sdk/provider-auth";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { applyProviderAuthConfigPatch } from "max/plugin-sdk/provider-auth";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
+import { withServer } from "max/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { createModel } from "./model.test-support.js";
@@ -18,8 +18,8 @@ import { createOllamaStreamFn } from "./src/stream.runtime.js";
 const { recommendedStarter } = vi.hoisted(() => ({
   recommendedStarter: vi.fn<() => Promise<string | undefined>>(),
 }));
-vi.mock("aurotrone/plugin-sdk/provider-catalog-live-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-catalog-live-runtime")>()),
+vi.mock("max/plugin-sdk/provider-catalog-live-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-catalog-live-runtime")>()),
   resolveRecommendedStarterModel: recommendedStarter,
 }));
 

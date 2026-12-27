@@ -1,7 +1,7 @@
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { publishSessionTranscriptUpdateByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { publishSessionTranscriptUpdateByIdentity } from "max/plugin-sdk/session-transcript-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryEmbeddingOperationError } from "./manager-embedding-errors.js";
 import {
@@ -12,12 +12,12 @@ import {
 const { activity } = await vi.hoisted(() => import("./agent-activity.test-support.js"));
 
 describe("session index scheduling", () => {
-  let testState: AurotroneTestState;
+  let testState: MaxTestState;
   let harness: SessionStartupCatchupHarness;
 
   beforeEach(async () => {
-    testState = await createAurotroneTestState({
-      prefix: "aurotrone-session-scheduling-",
+    testState = await createMaxTestState({
+      prefix: "max-session-scheduling-",
       layout: "state-only",
     });
     await captureRuntimeConfigAsyncReader()();

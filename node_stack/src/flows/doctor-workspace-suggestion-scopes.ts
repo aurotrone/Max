@@ -1,5 +1,5 @@
 import { listAgentIds, resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 type DoctorWorkspaceSuggestionScope = {
   agentId: string;
@@ -8,7 +8,7 @@ type DoctorWorkspaceSuggestionScope = {
 };
 
 export function resolveDoctorWorkspaceSuggestionScopes(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): DoctorWorkspaceSuggestionScope[] {
   const agentIds = listAgentIds(cfg);
   const labelAgent = agentIds.length > 1;

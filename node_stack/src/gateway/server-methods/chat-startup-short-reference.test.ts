@@ -11,7 +11,7 @@ import {
   waitForDiagnosticEventsDrained,
   type DiagnosticEventPayload,
 } from "../../infra/diagnostic-events.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createSessionEventSubscriberRegistry } from "../server-chat-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { createTranscriptUpdateBroadcastHandler } from "../server-session-events.js";
@@ -66,7 +66,7 @@ describe("chat.startup short references", () => {
   it.each(["sessionKey", "shortId"] as const)(
     "validates %s input once before reading history",
     async (selector) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      await withMaxTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         await seed("validated-startup", {}, "Validated history");
         const context = createDirectChatContext();
@@ -94,7 +94,7 @@ describe("chat.startup short references", () => {
   it.each([true, false])(
     "establishes observation before reading only for a live connection (%s)",
     async (live) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      await withMaxTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         const scope = await seed(
           "observation-startup",
@@ -165,7 +165,7 @@ describe("chat.startup short references", () => {
   it.each(["draft", "incognito", "foreign"] as const)(
     "does not disclose %s sessions through short references",
     async (visibility) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
         const cfg = rolePolicyConfig();
         await state.writeConfig(cfg);
         setRuntimeConfigSnapshot(cfg);
@@ -183,7 +183,7 @@ describe("chat.startup short references", () => {
     },
   );
   it("returns canonical history and bounded ambiguity through the existing resolver", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       await seed("short-startup", { displayName: "Selected conversation" }, "The selected history");
       const context = createDirectChatContext();

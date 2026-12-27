@@ -6,7 +6,7 @@ read_when:
   - You need to reconcile a migration conflict before rerunning `doctor --fix`
 ---
 
-`aurotrone doctor --fix` owns the persistent file-to-SQLite migrations. This page
+`max doctor --fix` owns the persistent file-to-SQLite migrations. This page
 describes each migration source and what to do when one stays blocked.
 
 General rules:
@@ -24,10 +24,10 @@ General rules:
   proposal or rollback files never restore text into workspace skills.
 - Independent migrations continue when one source is blocked. Repair failures
   stop Doctor rather than becoming optional warnings. Rerunning
-  `aurotrone doctor --fix` resumes from committed work.
+  `max doctor --fix` resumes from committed work.
 - The updater runs the same repairs in the candidate Doctor.
 
-After an interrupted legacy session import, rerun `aurotrone doctor --fix` against
+After an interrupted legacy session import, rerun `max doctor --fix` against
 the same state directory. Already imported events are not duplicated and a
 verified missing suffix is appended. Genuine content conflicts keep the affected
 store and originals and show the blocking finding. Interrupted-run manifests are
@@ -44,35 +44,35 @@ serve the configured `ba-ea` agent).
 | `credentials/<channel>-<account>-allowFrom.json` for an account no longer discovered                                                                   | Moves it to the `.migrated` path (numbered if taken), warns with both paths, and continues. Not assigned to another account. Malformed allowlists for configured accounts and ambiguous account identities still block.                                                                                                                       |
 | Matrix inbound dedupe state                                                                                                                            | One-time scan only when Matrix is configured or legacy Matrix state exists.                                                                                                                                                                                                                                                                   |
 | Pre-June iMessage caches, Active Memory session toggles, Nostr bus/profile state, Microsoft Teams conversations, polls, SSO tokens, feedback learnings | Not imported. Doctor keeps the files and directs you to [upgrade through `2026.9.5`](/install/updating#upgrading-very-old-versions) and run its migrations first.                                                                                                                                                                             |
-| Pre-July Telegram bot-info, sticker, thread-binding, update-offset, message, sent-message and topic-name JSON sidecars                                 | Not inspected or archived; files are left untouched. To keep their state, restore a pre-update backup and run `aurotrone doctor --fix` on `2026.9.5` first. The Telegram JSON ingress-spool migration still imports pending updates, processing claims and failed tombstones.                                                                  |
+| Pre-July Telegram bot-info, sticker, thread-binding, update-offset, message, sent-message and topic-name JSON sidecars                                 | Not inspected or archived; files are left untouched. To keep their state, restore a pre-update backup and run `max doctor --fix` on `2026.9.5` first. The Telegram JSON ingress-spool migration still imports pending updates, processing claims and failed tombstones.                                                                  |
 | Pre-July Voice Wake settings, current-conversation bindings, plugin-binding approvals                                                                  | Imported into SQLite.                                                                                                                                                                                                                                                                                                                         |
-| OAuth credential sidecars and `credentials/oauth.json`                                                                                                 | Imported through the auth migration. Doctor tries the historical key files and, in an interactive terminal, the macOS Keychain entry. If decryption fails, run `aurotrone models auth login --provider openai`; restoring the archive does not replay a completed migration.                                                                   |
+| OAuth credential sidecars and `credentials/oauth.json`                                                                                                 | Imported through the auth migration. Doctor tries the historical key files and, in an interactive terminal, the macOS Keychain entry. If decryption fails, run `max models auth login --provider openai`; restoring the archive does not replay a completed migration.                                                                   |
 | Microsoft Teams `msteams-delegated.json`                                                                                                               | Delegated OAuth tokens imported and verified before archiving; a differing existing SQLite token is kept.                                                                                                                                                                                                                                     |
-| Retired delivery queues, ACP replay ledgers, restart notifications, JSON plugin install index, sandbox container/browser registries                    | Archived byte-for-byte with recovery instructions. Delivery payloads are never resent automatically; inspect and resend only what was not delivered. Reinstall missing plugins from the package spec in the index archive. Recreate sandbox containers with `aurotrone sandbox recreate --all`.                                                |
-| Cron job definitions and runtime state; `cron/runs/*.jsonl`                                                                                            | Jobs imported (current SQLite jobs win on ID collisions); run logs archived. Run `aurotrone doctor --fix` before updating. On a SQLite error the sources stay for retry and update admission refuses until import succeeds. Malformed input is archived.                                                                                       |
+| Retired delivery queues, ACP replay ledgers, restart notifications, JSON plugin install index, sandbox container/browser registries                    | Archived byte-for-byte with recovery instructions. Delivery payloads are never resent automatically; inspect and resend only what was not delivered. Reinstall missing plugins from the package spec in the index archive. Recreate sandbox containers with `max sandbox recreate --all`.                                                |
+| Cron job definitions and runtime state; `cron/runs/*.jsonl`                                                                                            | Jobs imported (current SQLite jobs win on ID collisions); run logs archived. Run `max doctor --fix` before updating. On a SQLite error the sources stay for retry and update admission refuses until import succeeds. Malformed input is archived.                                                                                       |
 | `subagents/runs.json`                                                                                                                                  | Ignored and left untouched.                                                                                                                                                                                                                                                                                                                   |
-| Session records needing the retired `room` → `groupChannel` conversion                                                                                 | Refused without changes. Install `2026.9.5`, run `aurotrone doctor --fix`, then upgrade again. A current `groupChannel` with an ignored `room` field is fine.                                                                                                                                                                                  |
+| Session records needing the retired `room` → `groupChannel` conversion                                                                                 | Refused without changes. Install `2026.9.5`, run `max doctor --fix`, then upgrade again. A current `groupChannel` with an ignored `room` field is fine.                                                                                                                                                                                  |
 | Session `provider` / `lastProvider` aliases                                                                                                            | Repaired with a SQLite backup; required before runtime reads.                                                                                                                                                                                                                                                                                 |
 | Session-row pending-delivery, model-fallback and memory-flush fields (written by `v2026.7.2-beta.5`, kept by `v2026.8.1`)                              | Converted to structured state, in existing databases and in `sessions.json` imports. Meaning is preserved and current values win; obsolete retry and error details stay in the reported backup. A Doctor preview lists affected rows and defers further session inspection until `doctor --fix` runs.                                         |
 | Legacy workspace setup files                                                                                                                           | Imported during preflight; an existing SQLite setup record wins and differing milestones are printed (`legacy=... canonical=...`). Invalid files and workspace identity/version conflicts stay blocked.                                                                                                                                       |
 | Skill Workshop proposals                                                                                                                               | Exported as drafts (see [Skill Workshop proposals](#skill-workshop-proposals)).                                                                                                                                                                                                                                                               |
 | Device Pair JSON                                                                                                                                       | Imported only if the namespace has capacity and all keys verify in SQLite; otherwise the source stays with a warning. Resolve capacity, then rerun.                                                                                                                                                                                           |
-| `<state-dir>/mcp-oauth/*.json`                                                                                                                         | Stop the Gateway first. Valid credentials go to `<state-dir>/state/aurotrone.sqlite`; an existing SQLite session wins; a recreated stale file cannot restore logged-out credentials. A retired `.lock` sidecar blocks import: if Doctor reports a stale owner, confirm no older Aurotrone process runs, remove the sidecar, and rerun.          |
+| `<state-dir>/mcp-oauth/*.json`                                                                                                                         | Stop the Gateway first. Valid credentials go to `<state-dir>/state/max.sqlite`; an existing SQLite session wins; a recreated stale file cannot restore logged-out credentials. A retired `.lock` sidecar blocks import: if Doctor reports a stale owner, confirm no older Max process runs, remove the sidecar, and rerun.          |
 | Memory reindex shadows `<database>.tmp-<uuid>`                                                                                                         | Removed (with SQLite companions) once the primary is archived as `.migrated`, no primary remains, and every file is a regular file at least 24 hours old. Each file is listed on stderr before removal. Live indexes, current `.memory-reindex-<uuid>` shadows, configured import sources and unresolved legacy recovery files are untouched. |
 | Retired QMD memory backend                                                                                                                             | See [Migrating from QMD](/concepts/memory-builtin#migrating-from-qmd).                                                                                                                                                                                                                                                                        |
 
 ## Legacy state migration
 
-Runtime uses `~/.aurotrone/aurotrone.json` unless you select explicit paths.
+Runtime uses `~/.max/Max.json` unless you select explicit paths.
 Doctor resolves the default layout from `HOME` or `USERPROFILE`, falling back to
-the operating system home. For a default-layout install with only `~/.aurotrone`,
-Doctor stops the managed Gateway and renames that directory to `~/.aurotrone`, and
-renames `aurotrone.json` inside it to `aurotrone.json` when that file is absent.
+the operating system home. For a default-layout install with only `~/.max`,
+Doctor stops the managed Gateway and renames that directory to `~/.max`, and
+renames `max.json` inside it to `max.json` when that file is absent.
 These are same-filesystem moves; `.env` and other files stay in the directory.
 
 If both directories exist, Doctor names both and leaves them for manual
-reconciliation; it never merges them. Explicit `AUROTRONE_HOME`,
-`AUROTRONE_STATE_DIR` and `AUROTRONE_CONFIG_PATH` selectors are unchanged.
+reconciliation; it never merges them. Explicit `MAX_HOME`,
+`MAX_STATE_DIR` and `MAX_CONFIG_PATH` selectors are unchanged.
 
 Published `2026.9.7` keeps its original rollback paths, so a later failed update
 can refuse automatic rollback after relocation. It keeps the moved state and
@@ -89,7 +89,7 @@ agents never report healthy readiness. Unused legacy stores, including loose
 reported as advisories.
 
 If Doctor is interrupted during an agent schema or media migration, stop other
-Aurotrone processes using that state and rerun `aurotrone doctor --fix`. Uncommitted
+Max processes using that state and rerun `max doctor --fix`. Uncommitted
 changes roll back and pre-migration backups are kept. If another connection
 commits before the media repair starts, Doctor refuses with
 `source changed before migration transaction`; stop other processes and rerun.
@@ -113,30 +113,30 @@ failure first. These fields are in `stepReceipts` (separate from the persisted
 `step-refused` receipt.
 
 `doctor --fix` includes the failing check, refusal code and reason in its halt
-message and health warnings, matching `aurotrone update repair`. The summary lists
+message and health warnings, matching `max update repair`. The summary lists
 original refusals before derived blocked steps.
 
 ### Workspace setup state
 
-Doctor imports `<workspace>/aurotrone-workspace-state.json` and interrupted claims
+Doctor imports `<workspace>/max-workspace-state.json` and interrupted claims
 from every resolved agent workspace, active sandbox workspace, and configured
 `agents.defaults.workspace` root. It does not move persona or memory files.
 
 Gateway startup and config reloads refuse while a configured workspace still has
 these sources. For a sandbox workspace, only a state-directory attestation blocks
 the Gateway; a setup file inside the sandbox copy makes that sandbox's turns refuse
-until `aurotrone doctor --fix` repairs it (checked when the sandbox is first
+until `max doctor --fix` repairs it (checked when the sandbox is first
 prepared in a Gateway process).
 
 Repair exits nonzero while retained legacy state still blocks agent turns. An
 unready live config candidate is rejected and the last-good runtime stays active.
-Stop Aurotrone processes, save the intended workspace path if a live write was
-rejected, keep the retained files, and run `aurotrone doctor --fix` before
+Stop Max processes, save the intended workspace path if a live write was
+rejected, keep the retained files, and run `max doctor --fix` before
 restarting. Readiness checks never import or delete legacy state.
 
-Doctor no longer handles the older `<workspace>/.aurotrone/workspace-state.json`
+Doctor no longer handles the older `<workspace>/.max/workspace-state.json`
 layout; its files stay untouched. Upgrade through `2026.9.7` and run
-`aurotrone doctor --fix` there first. See the
+`max doctor --fix` there first. See the
 [migration retention policy](/gateway/doctor/config-migrations#retention-policy).
 
 Update rehearsals write only inside their copied state directory; the real Doctor
@@ -156,42 +156,42 @@ Doctor keeps the proposal tables and files, with a warning, when no configured
 agent owns a proposal, a draft cannot be exported, or a half-finished apply cannot
 be undone. Doctor still exits successfully. For an unowned draft, add its agent
 back to the config, or save the proposal directory with `/learn` and delete it;
-then rerun `aurotrone doctor --fix`. Pre-apply contents of a half-finished apply
+then rerun `max doctor --fix`. Pre-apply contents of a half-finished apply
 stay in the `skill_workshop_proposal_rollbacks` table until then.
 
 ### Deleted and held agent stores
 
 Agent stores whose deletion kept their files are held back from migration with a
-warning naming the agent, database path and `aurotrone doctor --fix`. They do not
+warning naming the agent, database path and `max doctor --fix`. They do not
 block active agents or updates. If the shared auth source is held, dependent auth
 repairs wait. Restore an intended agent before migrating its store.
 
 When deletion history is missing or unreadable, Doctor reports the number of
-unverified stores held back. `aurotrone doctor --fix` reconstructs the journal and
+unverified stores held back. `max doctor --fix` reconstructs the journal and
 quarantines unusable records, saving originals and the held-store inventory to
 `<state-dir>/agents/<id>/recovery/deletion-journal-<unique-id>.json`. It restores a
 configured agent's matching database automatically after verifying ownership, no
 deletion record, and a rollback backup. Quarantined records and unconfigured or
 mismatched stores need explicit action: run the noninteractive
-`aurotrone agents add` command Doctor prints to restore the agent, or
-`aurotrone agents delete` to confirm deletion (restore an unconfigured agent first).
+`max agents add` command Doctor prints to restore the agent, or
+`max agents delete` to confirm deletion (restore an unconfigured agent first).
 For a custom database filename, restore the original `session.store` setting
-first. The reserved system agents `aurotrone` and `crestodian` cannot be added or
+first. The reserved system agents `max` and `crestodian` cannot be added or
 deleted; Doctor keeps their stores. Do not assign a preserved system-agent
 database to a different agent ID.
 
-Agent-directory discovery uses `aurotrone-agent.sqlite` and the reserved
-`incognito-aurotrone-agent.sqlite` name; custom names need a configured store,
+Agent-directory discovery uses `max-agent.sqlite` and the reserved
+`incognito-max-agent.sqlite` name; custom names need a configured store,
 registry entry or recorded deletion path. A file at the incognito reserved path
 must be moved or renamed before incognito sessions start. Legacy reindex lock
 files left after an upgrade do not mean an agent was deleted.
 
 These holds are warnings, not update refusals. If Doctor cannot verify a custom
 store's owner, or the configuration is invalid, the journal stays unavailable:
-fix the config or ownership, then rerun `aurotrone doctor --fix`. When Doctor
+fix the config or ownership, then rerun `max doctor --fix`. When Doctor
 itself migrates the config (such as a legacy `agents.list` roster), it rebuilds
 the journal in the same pass, except for configs using `$include`, which need a
-second `aurotrone doctor --fix`.
+second `max doctor --fix`.
 
 The intact shared schema written by `2026.7.35` predates the deletion journal;
 Doctor initializes the journal during that schema migration.
@@ -206,8 +206,8 @@ and the archive matches the recorded hash; removing credentials after a verified
 migration does not restore them.
 
 Doctor also reports when shared auth still uses the legacy
-`agents/main/agent/aurotrone-agent.sqlite` owner. `aurotrone doctor --fix` copies its
-auth profile and runtime-state rows into `state/aurotrone.sqlite`, verifies them,
+`agents/main/agent/max-agent.sqlite` owner. `max doctor --fix` copies its
+auth profile and runtime-state rows into `state/max.sqlite`, verifies them,
 and removes the source rows. After that, deleting `main` no longer risks fleet
 credentials. If the target already has identical credentials for every legacy
 profile, Doctor keeps the target. Different credentials, source-only profiles,
@@ -215,10 +215,10 @@ malformed payloads or differing runtime-state rows are conflicts; Doctor names t
 profile IDs and whether credentials differ, are malformed or are missing (never
 values).
 
-To reconcile, stop Aurotrone processes and back up both named databases. For each
+To reconcile, stop Max processes and back up both named databases. For each
 differing profile, choose the credential to keep and make its entry match in both
 stores; copy source-only profiles into the target. Fix malformed payloads and
-differing metadata or runtime state, then rerun `aurotrone doctor --fix`. Do not
+differing metadata or runtime state, then rerun `max doctor --fix`. Do not
 delete either database or the receipts. After relocation, main-agent rows without
 a pending relocation receipt are ordinary per-agent overrides.
 
@@ -238,8 +238,8 @@ start at 0. To find entry #2, use `Object.keys(JSON.parse(raw).agents)[1]`, wher
 `raw` is the file contents. Diagnostics omit agent keys and policy values. JSON
 syntax and invalid UTF-8 get separate reasons.
 
-Repair the file locally, then rerun `aurotrone doctor --fix` with the same
-`AUROTRONE_STATE_DIR` setting (unset if it was unset). Exec approvals stay blocked
+Repair the file locally, then rerun `max doctor --fix` with the same
+`MAX_STATE_DIR` setting (unset if it was unset). Exec approvals stay blocked
 and explicit repair exits nonzero until migration succeeds. Do not delete the file
 or broaden its policy to bypass validation.
 
@@ -248,7 +248,7 @@ or broaden its policy to bypass validation.
 After explicit repair (`--fix`, `--repair`, or `--yes`), Doctor verifies runtime
 schema readiness for existing configured, default-layout and registered databases
 before reporting completion. A blocked required migration exits nonzero; stop the
-Gateway and other Aurotrone processes, then rerun. Advisory warnings do not fail
+Gateway and other Max processes, then rerun. Advisory warnings do not fail
 this check, and it never creates missing databases.
 
 Plugin migrations whose declared files are outside the copied state are deferred
@@ -269,7 +269,7 @@ migration contract; Doctor warns with the plugin ID and version. Explicit
 state-migration obligations still need the plugin to complete them.
 
 If the installed plugin still has not reported completion, run
-`aurotrone doctor --fix`. If that cannot complete the migration, report the warning
+`max doctor --fix`. If that cannot complete the migration, report the warning
 to the plugin maintainer. Updating the package alone does not prove migration.
 Keep retained state and config inputs until the plugin reports completion.
 
@@ -307,7 +307,7 @@ guarantee automatic rollback.
 
 During an update, Doctor reuses and verifies the installed updater's original
 recovery copy. If verification fails, Doctor refuses repair; inspect the named
-copy with `aurotrone update status --json` before retrying.
+copy with `max update status --json` before retrying.
 
 Do not assume automatic rollback restores external plugin data missing from the
 original manifest. For manual recovery, check the manifest and the plugin's
@@ -324,4 +324,4 @@ state and makes no manual recovery copy.
 
 This cleanup applies after stable `2026.12.15` and beta `2026.12.18-beta.1`. Those versions and earlier releases still support Dreaming. See [Dreaming release applicability and guides](/concepts/memory#existing-dreaming-data).
 
-On startup, Aurotrone removes recognized Dreaming files under `memory/.dreams/` (generated session excerpts, `daily-ingestion.json`, `session-ingestion.json`, `short-term-recall.json`, `phase-signals.json`) and obsolete SQLite records. Editable diaries and reports are preserved. If cleanup stops, restart Aurotrone or run `aurotrone doctor --fix`; don't delete the shared database or workspace. See [Existing Dreaming data](/concepts/memory#existing-dreaming-data).
+On startup, Max removes recognized Dreaming files under `memory/.dreams/` (generated session excerpts, `daily-ingestion.json`, `session-ingestion.json`, `short-term-recall.json`, `phase-signals.json`) and obsolete SQLite records. Editable diaries and reports are preserved. If cleanup stops, restart Max or run `max doctor --fix`; don't delete the shared database or workspace. See [Existing Dreaming data](/concepts/memory#existing-dreaming-data).

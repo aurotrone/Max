@@ -1,10 +1,10 @@
 import util from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import { expectDefined } from "@max/normalization-core";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { Chalk } from "chalk";
 import type { Logger as TsLogger } from "tslog";
 import { clearActiveProgressLine } from "../../packages/terminal-core/src/progress-line.js";
@@ -73,7 +73,7 @@ const CHANNEL_SUBSYSTEM_PREFIXES = new Set([
   "msteams",
   "nextcloud-talk",
   "nostr",
-  "aurotrone-weixin",
+  "max-weixin",
   "qqbot",
   "signal",
   "slack",

@@ -1,8 +1,8 @@
-import { streamSimple, type Context, type Model } from "aurotrone/plugin-sdk/llm";
-import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
+import { streamSimple, type Context, type Model } from "max/plugin-sdk/llm";
+import type { ProviderRuntimeModel } from "max/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
+import * as ssrfRuntime from "max/plugin-sdk/ssrf-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import {

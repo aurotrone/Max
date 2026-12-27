@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { zstdCompressSync } from "node:zlib";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { withEngineStoreAdmission as admit } from "../../infra/database-engine/admission-scope.js";
 import {
@@ -11,11 +11,11 @@ import {
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { observeStatementEvents } from "../../infra/postgres-sync/sql.test-support.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { readSessionStateDeleteSnapshot } from "./session-accessor.sqlite-delete-snapshot.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { appendTranscriptEventsInTransaction } from "./session-accessor.sqlite-transcript-store.js";
@@ -29,13 +29,13 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL cold transcript selection", (
 
   it("preserves incoming references and bounds protection and cleanup reads", () => {
     const options = { agentId: "main" };
-    const database = admit(() => openAurotroneAgentDatabase(options));
+    const database = admit(() => openMaxAgentDatabase(options));
     expect(isPostgresSqlConnection(database.db)).toBe(true);
     const hotId = "hot-window";
     const coldId = "embedded-window";
     const referenceKey = "agent:main:reference";
     const { snapshot, archiveBytes } = admit(() =>
-      runAurotroneAgentWriteTransaction((writer) => {
+      runMaxAgentWriteTransaction((writer) => {
         const db = getNodeSqliteKysely<DB>(writer.db);
         for (const sessionId of [hotId, coldId]) {
           const sessionKey = `agent:main:${sessionId}`;
@@ -149,7 +149,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL cold transcript selection", (
       }
     }
     admit(() =>
-      runAurotroneAgentWriteTransaction((writer) => {
+      runMaxAgentWriteTransaction((writer) => {
         writeSessionEntry(writer, referenceKey, { sessionId: "reference-window", updatedAt: 1 });
       }, options),
     );
@@ -162,7 +162,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL cold transcript selection", (
     ]);
 
     admit(() =>
-      runAurotroneAgentWriteTransaction((writer) => {
+      runMaxAgentWriteTransaction((writer) => {
         const db = getNodeSqliteKysely<DB>(writer.db);
         executeSqliteQuerySync(
           writer.db,

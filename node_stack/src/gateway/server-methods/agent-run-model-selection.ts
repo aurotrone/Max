@@ -1,13 +1,13 @@
 import { resolveProviderIdForAuth } from "../../agents/provider-auth-aliases.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { updateChatRunProvider } from "../chat-abort.js";
 import type { GatewayContextResolver } from "./types.js";
 
 export function createAgentRunModelSelectionHandler(params: {
   runId: string;
   resolveGatewayContext?: GatewayContextResolver;
-  cfg: AurotroneConfig;
-  cfgForAgent?: AurotroneConfig;
+  cfg: MaxConfig;
+  cfgForAgent?: MaxConfig;
   trustedInternalHandoff?: { provider: string; model: string };
 }): (selection: { provider: string; model: string }) => void {
   return ({ provider, model }) => {

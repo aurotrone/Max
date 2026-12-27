@@ -1,8 +1,8 @@
 import type {
   TemplatesAddStatusParams,
   TemplatesAddStatusResult,
-} from "@aurotrone/gateway-protocol";
-import { racePromiseWithAbortSignal, sleepWithAbort } from "@aurotrone/retry";
+} from "@max/gateway-protocol";
+import { racePromiseWithAbortSignal, sleepWithAbort } from "@max/retry";
 import { waitForGatewayClient } from "../../app/gateway-readiness.ts";
 import type { ApplicationGateway } from "../../app/gateway.ts";
 import { t } from "../../lib/reactive/i18n.ts";

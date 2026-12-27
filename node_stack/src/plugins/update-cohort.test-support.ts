@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 
 export function writeCohortPackage(
@@ -13,9 +13,9 @@ export function writeCohortPackage(
   writeJsonFile(path.join(directory, "package.json"), {
     name: options.packageName ?? `@example/${id}`,
     version: "1.0.0",
-    aurotrone: { extensions: entries.map((entry) => `./${entry}.js`) },
+    max: { extensions: entries.map((entry) => `./${entry}.js`) },
   });
-  writeJsonFile(path.join(directory, "aurotrone.plugin.json"), {
+  writeJsonFile(path.join(directory, "max.plugin.json"), {
     id,
     configSchema: { type: "object" },
   });
@@ -30,8 +30,8 @@ export function writeCohortPackage(
 export function createCohortEnv(root: string, registry?: string) {
   return {
     HOME: root,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
     ...(registry
       ? {
           NPM_CONFIG_REGISTRY: registry,
@@ -45,7 +45,7 @@ export function createCohortEnv(root: string, registry?: string) {
 
 export function cohortConfig(
   installs: Record<string, PluginInstallRecord>,
-  plugins: Omit<NonNullable<AurotroneConfig["plugins"]>, "installs"> = {},
+  plugins: Omit<NonNullable<MaxConfig["plugins"]>, "installs"> = {},
 ) {
   return { plugins: { ...plugins, installs } };
 }

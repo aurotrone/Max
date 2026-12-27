@@ -9,7 +9,7 @@ import {
 } from "../../../../src/config/config.js";
 import { resetConfigOverrides } from "../../../../src/config/runtime-overrides.js";
 import { clearSessionStoreCacheForTest } from "../../../../src/config/sessions/store-writer-state.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import {
   disconnectGatewayClient,
   startGatewayWithClient,
@@ -53,11 +53,11 @@ it(
   "persists cron jobs, wakes ordinary session work, and aborts runs",
   { timeout: 90_000 },
   async () => {
-    const tempHome = tempDirs.make("aurotrone-gateway-automation-");
-    const stateDir = path.join(tempHome, ".aurotrone");
+    const tempHome = tempDirs.make("max-gateway-automation-");
+    const stateDir = path.join(tempHome, ".max");
     const workspaceDir = path.join(tempHome, "workspace");
     const bundledPluginsDir = path.join(tempHome, "empty-bundled-plugins");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await Promise.all([
       fs.mkdir(workspaceDir, { recursive: true }),
       fs.mkdir(bundledPluginsDir, { recursive: true }),
@@ -68,18 +68,18 @@ it(
     const envPatch = {
       ...isolatedGatewayEnv,
       HOME: tempHome,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_GATEWAY_TOKEN: token,
-      AUROTRONE_SKIP_CRON: "0",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
-      AUROTRONE_CONFIG_PATH: undefined,
-      AUROTRONE_GATEWAY_URL: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_STATE_DIR: stateDir,
+      MAX_GATEWAY_TOKEN: token,
+      MAX_SKIP_CRON: "0",
+      MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+      MAX_CONFIG_PATH: undefined,
+      MAX_GATEWAY_URL: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
     };
     const envSnapshot = captureEnv([
       ...Object.keys(envPatch),
-      "AUROTRONE_TEST_GATEWAY_OVERRIDE_TOKEN",
-      "AUROTRONE_TEST_RUNTIME_OVERRIDE_TOKEN",
+      "MAX_TEST_GATEWAY_OVERRIDE_TOKEN",
+      "MAX_TEST_RUNTIME_OVERRIDE_TOKEN",
     ]);
     for (const [key, value] of Object.entries(envPatch)) {
       if (value === undefined) {
@@ -151,7 +151,7 @@ it(
         },
         gateway: { auth: { mode: "token", token } },
         plugins: { slots: { memory: "none" } },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
 
       gateway = await startGatewayWithClient({
         cfg: config,

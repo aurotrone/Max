@@ -53,7 +53,7 @@ const responseSchema = z.discriminatedUnion("ok", [
 ]);
 
 function controlDirectory(env: NodeJS.ProcessEnv): string {
-  const profile = env.AUROTRONE_PROFILE?.trim();
+  const profile = env.MAX_PROFILE?.trim();
   if (
     profile &&
     profile.toLowerCase() !== "default" &&
@@ -63,7 +63,7 @@ function controlDirectory(env: NodeJS.ProcessEnv): string {
   }
   return path.join(
     resolveRequiredOsHomeDir(env),
-    `.aurotrone${profile && profile.toLowerCase() !== "default" ? `-${profile}` : ""}`,
+    `.max${profile && profile.toLowerCase() !== "default" ? `-${profile}` : ""}`,
   );
 }
 
@@ -95,11 +95,11 @@ export async function requestClientCredentialsFromApp(
       (stat.mode & 0o777) !== 0o600 ||
       (process.getuid && stat.uid !== process.getuid())
     ) {
-      throw new Error("App control credentials are unsafe; restart the matching Aurotrone app.");
+      throw new Error("App control credentials are unsafe; restart the matching Max app.");
     }
     secret = (await handle.readFile("utf8")).replace(/\n+$/, "");
     if (!secret) {
-      throw new Error("App control credentials are empty; restart the matching Aurotrone app.");
+      throw new Error("App control credentials are empty; restart the matching Max app.");
     }
   } finally {
     await handle.close();
@@ -145,7 +145,7 @@ export async function requestClientCredentialsFromApp(
   }
   if (outcome.kind === "lost") {
     throw new Error(
-      "The client credential owner did not reply; retry through the matching Aurotrone app.",
+      "The client credential owner did not reply; retry through the matching Max app.",
     );
   }
   const { response } = outcome;

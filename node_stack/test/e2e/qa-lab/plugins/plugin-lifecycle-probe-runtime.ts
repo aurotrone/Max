@@ -44,11 +44,11 @@ interface RegistryServer {
 }
 
 function stateDir(env: ProbeEnv = process.env) {
-  return env.AUROTRONE_STATE_DIR || path.join(env.HOME ?? os.homedir(), ".aurotrone");
+  return env.MAX_STATE_DIR || path.join(env.HOME ?? os.homedir(), ".max");
 }
 
 function configPath(env: ProbeEnv = process.env) {
-  return env.AUROTRONE_CONFIG_PATH || path.join(stateDir(env), "aurotrone.json");
+  return env.MAX_CONFIG_PATH || path.join(stateDir(env), "max.json");
 }
 
 function readJson(file: string) {
@@ -279,31 +279,31 @@ export function parseDurationMs(value: string | undefined, fallback: string) {
 
 function createMatrixStateEnv(resourceDir: string): MatrixEnv {
   const home = fs.mkdtempSync(path.join(resourceDir, "home."));
-  const stateDir = path.join(home, ".aurotrone");
+  const stateDir = path.join(home, ".max");
   const workspaceDir = path.join(home, "workspace");
-  const configFile = path.join(stateDir, "aurotrone.json");
+  const configFile = path.join(stateDir, "max.json");
   fs.mkdirSync(stateDir, { recursive: true });
   fs.mkdirSync(workspaceDir, { recursive: true });
   return {
     ...process.env,
     HOME: home,
     USERPROFILE: home,
-    AUROTRONE_HOME: home,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: configFile,
-    AUROTRONE_TEST_WORKSPACE_DIR: workspaceDir,
+    MAX_HOME: home,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configFile,
+    MAX_TEST_WORKSPACE_DIR: workspaceDir,
   };
 }
 
 function packageEntrypoint(prefix: string) {
-  const packageRoot = path.join(prefix, "lib", "node_modules", "aurotrone");
+  const packageRoot = path.join(prefix, "lib", "node_modules", "max");
   for (const entry of ["dist/index.mjs", "dist/index.js"]) {
     const candidate = path.join(packageRoot, entry);
     if (fs.existsSync(candidate)) {
       return candidate;
     }
   }
-  throw new Error(`Aurotrone package entrypoint not found under ${packageRoot}/dist/`);
+  throw new Error(`Max package entrypoint not found under ${packageRoot}/dist/`);
 }
 
 async function runCommand(command: string, args: readonly string[], options: CommandOptions = {}) {
@@ -444,18 +444,18 @@ async function runCommand(command: string, args: readonly string[], options: Com
   }
 }
 
-async function installAurotronePackage(prefix: string, env: MatrixEnv) {
-  const packageTgz = env.AUROTRONE_CURRENT_PACKAGE_TGZ;
-  assertProbe(packageTgz, "AUROTRONE_CURRENT_PACKAGE_TGZ is required");
-  const installLog = "/tmp/aurotrone-plugin-lifecycle-install.log";
-  process.stdout.write("Installing mounted Aurotrone package...\n");
+async function installMaxPackage(prefix: string, env: MatrixEnv) {
+  const packageTgz = env.MAX_CURRENT_PACKAGE_TGZ;
+  assertProbe(packageTgz, "MAX_CURRENT_PACKAGE_TGZ is required");
+  const installLog = "/tmp/max-plugin-lifecycle-install.log";
+  process.stdout.write("Installing mounted Max package...\n");
   await runCommand(
     "npm",
     ["install", "-g", "--prefix", prefix, packageTgz, "--no-fund", "--no-audit"],
     {
       env,
       outputFile: installLog,
-      timeoutMs: parseDurationMs(env.AUROTRONE_E2E_NPM_INSTALL_TIMEOUT, "600s"),
+      timeoutMs: parseDurationMs(env.MAX_E2E_NPM_INSTALL_TIMEOUT, "600s"),
     },
   );
 }
@@ -608,14 +608,14 @@ async function runRuntimeInspect(params: {
 
 async function runPluginLifecycleMatrix() {
   const pluginId = "lifecycle-auro";
-  const packageName = "@aurotrone/lifecycle-auro";
+  const packageName = "@max/lifecycle-auro";
   const packOwner = "lifecycle-pack";
-  const packPackageName = "@aurotrone/lifecycle-pack";
+  const packPackageName = "@max/lifecycle-pack";
   const packOne = `${packOwner}/one`;
   const packTwo = `${packOwner}/two`;
   const packOld = `${packOwner}/old`;
   const packRenamed = `${packOwner}/renamed`;
-  const resourceDir = tempDirs.make("aurotrone-plugin-lifecycle-matrix-");
+  const resourceDir = tempDirs.make("max-plugin-lifecycle-matrix-");
   const npmPrefix = "/tmp/npm-prefix";
   const env = createMatrixStateEnv(resourceDir);
   const tarballV1 = path.join(resourceDir, "lifecycle-auro-1.0.0.tgz");
@@ -642,7 +642,7 @@ async function runPluginLifecycleMatrix() {
   fs.rmSync(npmPrefix, { recursive: true, force: true });
 
   try {
-    await installAurotronePackage(npmPrefix, env);
+    await installMaxPackage(npmPrefix, env);
     const entry = packageEntrypoint(npmPrefix);
     const matrixEnv: MatrixEnv = {
       ...env,

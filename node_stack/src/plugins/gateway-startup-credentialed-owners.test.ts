@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveGatewayStartupPluginPlanFromRegistry } from "./gateway-startup-plugin-plan.js";
 import { createPluginMetadataSnapshotFixture } from "./plugin-metadata.test-support.js";
 
@@ -36,7 +36,7 @@ function fixture() {
 const BOTH_KEYS = { SEARCH_OWNER_API_KEY: "search-key", SPEECH_OWNER_API_KEY: "speech-key" };
 
 describe("credentialed auto-selected capability owners", () => {
-  it.each<{ name: string; config: AurotroneConfig; env: NodeJS.ProcessEnv; expected: string[] }>([
+  it.each<{ name: string; config: MaxConfig; env: NodeJS.ProcessEnv; expected: string[] }>([
     {
       name: "a credential is present",
       config: {},

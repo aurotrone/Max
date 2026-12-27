@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { beginDoctorMaintenance } from "../commands/doctor-maintenance.js";
 import { migrateDoctorDeliveryQueues } from "../commands/doctor-outbound-delivery.js";
 import { PluginLoadFailureError } from "../plugins/loader-shared.js";
@@ -14,10 +14,10 @@ type Mode = (typeof modes)[number];
 
 async function runMode(stateDir: string, mode: Mode) {
   process.stderr.write(`Doctor custody case: ${mode}\n`);
-  for (const key of ["HOME", "USERPROFILE", "AUROTRONE_STATE_DIR", "AUROTRONE_HOME"]) {
+  for (const key of ["HOME", "USERPROFILE", "MAX_STATE_DIR", "MAX_HOME"]) {
     process.env[key] = stateDir;
   }
-  process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
+  process.env.MAX_CONFIG_PATH = path.join(stateDir, "max.json");
 
   const pluginId = `doctor-custody-fixture-${mode}`;
   const pluginDir = path.join(stateDir, "plugin");
@@ -37,7 +37,7 @@ async function runMode(stateDir: string, mode: Mode) {
     value: nativeState,
   });
   await fs.writeFile(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify({ id: pluginId, channels: ["matrix"], configSchema: { type: "object" } }),
   );
   const pluginFile = path.join(pluginDir, "index.cjs");
@@ -70,7 +70,7 @@ async function runMode(stateDir: string, mode: Mode) {
     },
     channels: { matrix: { enabled: true } },
   };
-  await fs.writeFile(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify(cfg));
+  await fs.writeFile(process.env.MAX_CONFIG_PATH, JSON.stringify(cfg));
   const entry = {
     id: "custody",
     enqueuedAt: Date.now(),
@@ -81,7 +81,7 @@ async function runMode(stateDir: string, mode: Mode) {
     payloads: [{ text: "synthetic" }],
   };
   seedDeliveryQueueEntry({ queueName: "outbound", entry, stateDir });
-  const databasePath = path.join(stateDir, "state/aurotrone.sqlite");
+  const databasePath = path.join(stateDir, "state/max.sqlite");
   const maintenance = await beginDoctorMaintenance({
     options: { repair: true, nonInteractive: true },
     root: null,

@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import {
   createTurnSequenceStream,
@@ -7,7 +7,7 @@ import {
 } from "../../../../packages/agent-core/src/agent-loop.test-support.js";
 import { makeUserMessage } from "../../../../test/helpers/user-message.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../../config/io.js";
-import { createAurotroneCodingToolsInternal } from "../../agent-tools.js";
+import { createMaxCodingToolsInternal } from "../../agent-tools.js";
 import { resolveConversationCapabilityProfile } from "../../conversation-capability-profile.js";
 import { createAgentHarnessToolSurfaceRuntimeCore } from "../../harness/tool-surface-bridge.js";
 import { SessionManager } from "../../sessions/session-manager.js";
@@ -115,7 +115,7 @@ it.each([
       const setup = createAttemptSetupFixture({ sandbox: null });
       const bundleTools = {
         clientTools: [],
-        uncompactedEffectiveTools: createAurotroneCodingToolsInternal({
+        uncompactedEffectiveTools: createMaxCodingToolsInternal({
           config,
           sessionKey: scope.sessionKey,
           githubPublicationAvailable: true,
@@ -211,7 +211,7 @@ it.each([
         .getBranch()
         .findLast(
           (entry): entry is Extract<typeof entry, { type: "custom" }> =>
-            entry.type === "custom" && entry.customType === "aurotrone.system-prompt",
+            entry.type === "custom" && entry.customType === "max.system-prompt",
         ),
       "prompt checkpoint",
     );
@@ -219,7 +219,7 @@ it.each([
       throw new Error("prompt checkpoint has no tool pin");
     }
     const { name, description, parameters } = afterCompaction.github;
-    await upgradedHistory.appendCustomEntryAsync("aurotrone.system-prompt", {
+    await upgradedHistory.appendCustomEntryAsync("max.system-prompt", {
       ...checkpoint.data,
       tools: [...checkpoint.data.tools, { name, description, parameters }],
     });

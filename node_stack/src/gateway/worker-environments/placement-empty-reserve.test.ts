@@ -92,7 +92,7 @@ describe("empty reserve production lifecycle", () => {
             enabledPluginIds: [...support.NODE_BOOTSTRAP.enabledPluginIds],
             workerBundleHash: support.BUNDLE_HASH,
             workerArchiveSha256: support.BUNDLE_ARTIFACT.tarballSha256,
-            aurotroneVersion: support.BUNDLE_ARTIFACT.aurotroneVersion,
+            maxVersion: support.BUNDLE_ARTIFACT.maxVersion,
             protocolFeatures: features,
           },
           assertCurrent: () => {},
@@ -105,7 +105,7 @@ describe("empty reserve production lifecycle", () => {
           setupId: pending.nodeSetupId!,
           setupCode: "synthetic-setup",
           displayName: "Reserve node",
-          aurotroneVersion: support.NODE_BOOTSTRAP.aurotroneVersion,
+          maxVersion: support.NODE_BOOTSTRAP.maxVersion,
           nodeBootstrap: support.NODE_BOOTSTRAP,
           waitForDeviceId: async () => record.provisionOperationId,
         };

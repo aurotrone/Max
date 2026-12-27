@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { approveBootstrapDevicePairing, approveDevicePairing } from "./device-pairing-approval.js";
 import { mutatePairedDevice } from "./device-pairing-fixtures.test-support.js";
@@ -12,7 +12,7 @@ import {
   requestDevicePairing,
 } from "./device-pairing.js";
 
-const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-device-pairing-prune-" });
+const suiteRootTracker = createSuiteTempRootTracker({ prefix: "max-device-pairing-prune-" });
 type PairedDeviceApprovalKind = NonNullable<
   Parameters<typeof approveDevicePairing>[1]["approvedVia"]
 >;
@@ -27,8 +27,8 @@ async function makeBaseDir(): Promise<string> {
 
 async function cleanupSuite(): Promise<void> {
   for (const baseDir of suiteStateDirs) {
-    await closeAurotroneStateDatabaseByPathAsync(
-      resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: baseDir }),
+    await closeMaxStateDatabaseByPathAsync(
+      resolveMaxStateSqlitePath({ MAX_STATE_DIR: baseDir }),
     );
   }
   suiteStateDirs.length = 0;
@@ -177,11 +177,11 @@ describe("pruneSupersededSilentPairedDevices", () => {
   });
 
   const persistentUiClients = [
-    ["aurotrone-control-ui", "Aurotrone Web UI"],
-    ["webchat-ui", "Aurotrone Web UI"],
-    ["aurotrone-browser-copilot", "Aurotrone Web UI"],
-    ["aurotrone-macos", "Shared workstation"],
-    ["aurotrone-linux", undefined],
+    ["max-control-ui", "Max Web UI"],
+    ["webchat-ui", "Max Web UI"],
+    ["max-browser-copilot", "Max Web UI"],
+    ["max-macos", "Shared workstation"],
+    ["max-linux", undefined],
   ] as const;
   test.each(persistentUiClients)(
     "keeps distinct %s identities that share client metadata",
@@ -211,13 +211,13 @@ describe("pruneSupersededSilentPairedDevices", () => {
       baseDir,
       approvedVia: "silent",
       clientMode: "ui",
-      displayName: "Aurotrone Web UI",
+      displayName: "Max Web UI",
     } as const;
-    await pairDevice({ ...metadata, deviceId: "profile-a", clientId: "aurotrone-control-ui" });
+    await pairDevice({ ...metadata, deviceId: "profile-a", clientId: "max-control-ui" });
     const anchor = await pairDevice({
       ...metadata,
       deviceId: "profile-b",
-      clientId: "Aurotrone-Control-UI",
+      clientId: "Max-Control-UI",
     });
 
     const removed = await pruneSupersededSilentPairedDevices(agedPruneParams(baseDir, anchor));

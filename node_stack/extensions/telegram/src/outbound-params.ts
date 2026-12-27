@@ -1,9 +1,9 @@
-import { parseStrictInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { parseStrictInteger } from "max/plugin-sdk/number-runtime";
 
 export {
   parseStrictInteger as normalizeTelegramReplyToMessageId,
   parseStrictNonNegativeInteger as parseTelegramMessageThreadId,
-} from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/number-runtime";
 
 export function parseTelegramReplyToMessageId(replyToId?: unknown): number | undefined {
   return parseStrictInteger(replyToId);

@@ -25,7 +25,7 @@ export function createDatabaseWorkerWatchVitestConfig(
   const createWorkerConfig = workerTests.some((file) => file.startsWith("extensions/"))
     ? createExtensionDatabaseWorkersVitestConfig
     : createInfraVitestConfig;
-  const worker = createWorkerConfig({ ...env, AUROTRONE_VITEST_INCLUDE_FILE: undefined });
+  const worker = createWorkerConfig({ ...env, MAX_VITEST_INCLUDE_FILE: undefined });
   return defineConfig({
     ...owner,
     test: {
@@ -40,7 +40,7 @@ export function createDatabaseWorkerWatchVitestConfig(
             include: relativizeScopedPatterns(
               intersectIncludePatterns(
                 workerTests,
-                loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", env),
+                loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", env),
                 matchesVitestGlob,
               ) ?? workerTests,
               path.relative(process.cwd(), worker.test?.dir ?? process.cwd()),

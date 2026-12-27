@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   GatewayCloseCodes,
   GatewayDispatchEvents,

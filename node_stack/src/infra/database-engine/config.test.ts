@@ -2,15 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { resolveDatabaseEngineInput, resolveDatabaseEngineSelection } from "./config.js";
 import { createSqliteFamilyEngines } from "./selection-fixture.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const connection = "postgresql://localhost/synthetic";
 const unavailable = { connection: { source: "file", provider: "missing", id: "/dsn" } } as const;
-const input = (database: AurotroneConfig["database"]) => resolveDatabaseEngineInput({ database });
-const select = (database: AurotroneConfig["database"], env?: NodeJS.ProcessEnv) =>
+const input = (database: MaxConfig["database"]) => resolveDatabaseEngineInput({ database });
+const select = (database: MaxConfig["database"], env?: NodeJS.ProcessEnv) =>
   resolveDatabaseEngineSelection({ database }, env);
 
 const sqliteEngines = createSqliteFamilyEngines();
@@ -21,7 +21,7 @@ describe("host database engine selection", () => {
     async (engine) => {
       const isPostgres = engine === "postgres";
       const sqlite = { engine: "sqlite" } as const;
-      const families: NonNullable<AurotroneConfig["database"]>["families"] = isPostgres
+      const families: NonNullable<MaxConfig["database"]>["families"] = isPostgres
         ? {
             state: sqlite,
             agent: sqlite,
@@ -32,7 +32,7 @@ describe("host database engine selection", () => {
         : { state: { engine: "postgres" } };
       await expect(
         input({ engine, families, postgres: isPostgres ? { connection } : unavailable }),
-      ).resolves.toEqual(isPostgres ? { connection, schemaPrefix: "aurotrone" } : undefined);
+      ).resolves.toEqual(isPostgres ? { connection, schemaPrefix: "max" } : undefined);
     },
   );
 
@@ -47,7 +47,7 @@ describe("host database engine selection", () => {
     );
     expect(selection).toEqual({
       effectiveEngines: { ...sqliteEngines, state: "postgres" },
-      postgres: { connection, schemaPrefix: "aurotrone", connectionEnvKey: "TEST_DATABASE_DSN" },
+      postgres: { connection, schemaPrefix: "max", connectionEnvKey: "TEST_DATABASE_DSN" },
     });
     expect(Object.isFrozen(selection)).toBe(true);
     expect(Object.isFrozen(selection.effectiveEngines)).toBe(true);
@@ -75,7 +75,7 @@ describe("host database engine selection", () => {
         logbook: "postgres",
         "team-reports": "postgres",
       },
-      postgres: { connection, schemaPrefix: "aurotrone" },
+      postgres: { connection, schemaPrefix: "max" },
     });
   });
 
@@ -122,7 +122,7 @@ describe("host database engine selection", () => {
       };
       const expected = {
         connection,
-        schemaPrefix: "aurotrone",
+        schemaPrefix: "max",
         serverRecoveryCaptures: true,
         ...(ownership === "installation" ? { ownership } : {}),
       };

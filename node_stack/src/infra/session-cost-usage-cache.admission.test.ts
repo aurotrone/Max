@@ -21,25 +21,25 @@ import {
 import { closeAgentWorkAdmissions } from "../sessions/session-controller.lifecycle.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "../state/aurotrone-agent-db-lease.js";
+import { invalidateMaxAgentDatabaseIntegrityBeforeMutation } from "../state/max-agent-db-lease.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-  withAurotroneAgentDatabaseAsync,
-} from "../state/aurotrone-agent-db.js";
-import * as agentExecution from "../state/aurotrone-agent-execution.js";
-import * as writerAdmission from "../state/aurotrone-agent-write-admission.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+  withMaxAgentDatabaseAsync,
+} from "../state/max-agent-db.js";
+import * as agentExecution from "../state/max-agent-execution.js";
+import * as writerAdmission from "../state/max-agent-write-admission.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import { refreshCostUsageCacheForAgent as refreshUsage } from "./session-cost-usage-aggregation.js";
 import {
@@ -68,10 +68,10 @@ function storedRow(key = "session.jsonl", valueJson = '{"totalTokens":7}', updat
   return { key, valueJson, updatedAt, bodyBytes: 0 };
 }
 
-function holdWriter(options: Parameters<typeof writerAdmission.runAurotroneAgentWorkerWrite>[0]) {
+function holdWriter(options: Parameters<typeof writerAdmission.runMaxAgentWorkerWrite>[0]) {
   const entered = createDeferredCore();
   const release = createDeferredCore();
-  const reservation = writerAdmission.runAurotroneAgentWorkerWrite(options, async () => {
+  const reservation = writerAdmission.runMaxAgentWorkerWrite(options, async () => {
     entered.resolve();
     await release.promise;
   });
@@ -80,12 +80,12 @@ function holdWriter(options: Parameters<typeof writerAdmission.runAurotroneAgent
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxStateDatabaseForTest();
 });
 
 it("refreshes queued usage after another transcript record is appended", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-periodic-filesystem";
     const sessionFile = path.join(state.sessionsDir(agentId), "session.jsonl");
     await fs.promises.mkdir(path.dirname(sessionFile), { recursive: true });
@@ -138,7 +138,7 @@ it("refreshes queued usage after another transcript record is appended", async (
 });
 
 it("records all uncommitted rollups when a scan fails before publication", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-uncommitted-health";
     const sessionFiles = ["a", "b"].map((id) => state.path(`${id}.jsonl`));
     for (const file of sessionFiles) {
@@ -172,10 +172,10 @@ it("records all uncommitted rollups when a scan fails before publication", async
 it.each(["rollup", "prune"] as const)(
   "queues warm usage %s behind the active writer reservation",
   async (operation) => {
-    const root = tempDirs.make("aurotrone-usage-writer-reservation-");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
+    const root = tempDirs.make("max-usage-writer-reservation-");
+    await withEnvAsync({ MAX_STATE_DIR: root }, async () => {
       const agentId = "usage-test";
-      const databasePath = openAurotroneAgentDatabase({ agentId }).path;
+      const databasePath = openMaxAgentDatabase({ agentId }).path;
       await using owner = await acquireUsageLock(agentId, databasePath);
       expect(await owner.writeRollup([rollupRow("session.jsonl", '{"totalTokens":1}', 1)])).toBe(
         true,
@@ -219,13 +219,13 @@ it.each([
 ])(
   "joins pending native admission before a usage write (closing=$closing, retarget=$retarget, refresh=$refresh)",
   async ({ closing, retarget, refresh }) => {
-    const root = tempDirs.make("aurotrone-usage-admission-");
+    const root = tempDirs.make("max-usage-admission-");
     const originalCwd = process.cwd();
-    await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: root }, async () => {
       const agentId = "usage-test";
-      const databasePath = openAurotroneAgentDatabase({ agentId }).path;
-      closeAurotroneAgentDatabasesForTest();
-      invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(databasePath);
+      const databasePath = openMaxAgentDatabase({ agentId }).path;
+      closeMaxAgentDatabasesForTest();
+      invalidateMaxAgentDatabaseIntegrityBeforeMutation(databasePath);
       if (retarget) {
         process.chdir(path.dirname(databasePath));
       }
@@ -258,9 +258,9 @@ it.each([
           }
         },
       );
-      const maintenance = createAurotroneDatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
+      const maintenance = createMaxDatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
       const opening = maintenance.run(() =>
-        withAurotroneAgentDatabaseAsync({ agentId, path: databasePath }, () => undefined),
+        withMaxAgentDatabaseAsync({ agentId, path: databasePath }, () => undefined),
       );
       const opened = Promise.allSettled([opening]);
       const lock = refresh ? undefined : await prepareLock(agentId, cachePath);
@@ -301,7 +301,7 @@ it.each([
           process.chdir(retargeted);
         }
         if (closing) {
-          drain = closeAurotroneAgentDatabasesAsync(root).then(() => {
+          drain = closeMaxAgentDatabasesAsync(root).then(() => {
             drained = true;
           });
           await setImmediate();
@@ -336,11 +336,11 @@ it.each([
 );
 
 it("retries retained usage cleanup by captured path before physical retirement", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-deletion";
-    const selected = openAurotroneAgentDatabase({ agentId, env: state.env });
-    const otherEnv = { ...state.env, AUROTRONE_STATE_DIR: state.path("other-state") };
-    const other = openAurotroneAgentDatabase({ agentId, env: otherEnv });
+    const selected = openMaxAgentDatabase({ agentId, env: state.env });
+    const otherEnv = { ...state.env, MAX_STATE_DIR: state.path("other-state") };
+    const other = openMaxAgentDatabase({ agentId, env: otherEnv });
     const aliasDirectory = state.path("selected-agent");
     fs.symlinkSync(path.dirname(selected.path), aliasDirectory, "junction");
     const alias = path.join(aliasDirectory, path.basename(selected.path));
@@ -411,7 +411,7 @@ it("retries retained usage cleanup by captured path before physical retirement",
           .prepare("SELECT key FROM cache_entries WHERE scope = ? AND key = ?")
           .get("session-cost-usage", "refresh-lock"),
       ).toBeUndefined();
-      await closeAurotroneAgentDatabaseByPathAsync(selected.path, agentId);
+      await closeMaxAgentDatabaseByPathAsync(selected.path, agentId);
       expect(otherCleaned).toBe(false);
       finish.resolve();
       await expect(holding).rejects.toThrow("Session usage database work was revoked");
@@ -436,10 +436,10 @@ it("retries retained usage cleanup by captured path before physical retirement",
 it.for(["rollup", "prune"] as const)(
   "cancels a queued usage %s before the active writer settles",
   async (operation, { signal }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const agentId = "usage-canceled-admission";
       const options = { agentId, env: state.env };
-      const database = openAurotroneAgentDatabase(options);
+      const database = openMaxAgentDatabase(options);
       const owner = await acquireUsageLock(agentId, database.path, { env: state.env });
       const row = rollupRow("retained", "{}");
       expect(await owner.writeRollup([row])).toBe(true);
@@ -471,10 +471,10 @@ it.for(["rollup", "prune"] as const)(
 );
 
 it("rejects a queued rollup after its refresh authority is revoked", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-revoked-write";
     const options = { agentId, env: state.env };
-    const database = openAurotroneAgentDatabase(options);
+    const database = openMaxAgentDatabase(options);
     let current = true;
     const owner = await prepareLock(agentId, database.path, {
       env: state.env,
@@ -503,13 +503,13 @@ it("rejects a queued rollup after its refresh authority is revoked", async () =>
 });
 
 it("releases the acquired refresh lock after the caller changes its state directory", async () => {
-  const originalRoot = tempDirs.make("aurotrone-usage-lock-origin-");
-  const otherRoot = tempDirs.make("aurotrone-usage-lock-other-");
+  const originalRoot = tempDirs.make("max-usage-lock-origin-");
+  const otherRoot = tempDirs.make("max-usage-lock-other-");
   const agentId = "usage-test";
-  await withEnvAsync({ AUROTRONE_STATE_DIR: originalRoot }, async () => {
-    const databasePath = openAurotroneAgentDatabase({ agentId }).path;
+  await withEnvAsync({ MAX_STATE_DIR: originalRoot }, async () => {
+    const databasePath = openMaxAgentDatabase({ agentId }).path;
     await using original = await acquireUsageLock(agentId);
-    await withEnvAsync({ AUROTRONE_STATE_DIR: otherRoot }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: otherRoot }, async () => {
       await using other = await disposableLock(agentId);
       expect(await other.acquire()).toBe(true);
       await original.release();
@@ -520,11 +520,11 @@ it("releases the acquired refresh lock after the caller changes its state direct
 });
 
 it("keeps usage exclusion in its mixed-case Windows state root", async () => {
-  await withAurotroneTestState({ scenario: "minimal", layout: "split" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal", layout: "split" }, async (state) => {
     const agentId = "usage-test";
     const options = { agentId, env: state.env };
-    const database = openAurotroneAgentDatabase(options);
-    const shared = openAurotroneStateDatabase({ env: state.env });
+    const database = openMaxAgentDatabase(options);
+    const shared = openMaxStateDatabase({ env: state.env });
     const registry = () =>
       shared.db.prepare("SELECT agent_id, path FROM agent_databases ORDER BY agent_id, path").all();
     const beforeRegistry = registry();
@@ -532,7 +532,7 @@ it("keeps usage exclusion in its mixed-case Windows state root", async () => {
       database.db
         .prepare("SELECT value_json FROM cache_entries WHERE scope = ? AND key = ?")
         .get("session-cost-usage", "refresh-lock");
-    const defaultRoot = path.join(state.home, ".aurotrone");
+    const defaultRoot = path.join(state.home, ".max");
     const laterRoot = state.path("later-state");
     expect(fs.existsSync(defaultRoot)).toBe(false);
     expect(fs.existsSync(laterRoot)).toBe(false);
@@ -540,14 +540,14 @@ it("keeps usage exclusion in its mixed-case Windows state root", async () => {
     const hostPlatform = process.platform;
     const mixedCaseEnv = { ...originalEnv };
     for (const key of Object.keys(mixedCaseEnv)) {
-      if (key.toUpperCase() === "AUROTRONE_STATE_DIR") {
+      if (key.toUpperCase() === "MAX_STATE_DIR") {
         delete mixedCaseEnv[key];
       }
     }
-    mixedCaseEnv.Aurotrone_State_Dir = state.stateDir;
+    mixedCaseEnv.Max_State_Dir = state.stateDir;
     const cloneEnv = configEnv.cloneEnvWithPlatformSemantics;
-    expect(mixedCaseEnv.AUROTRONE_STATE_DIR).toBeUndefined();
-    expect(withMockedPlatform("win32", () => cloneEnv(mixedCaseEnv)).AUROTRONE_STATE_DIR).toBe(
+    expect(mixedCaseEnv.MAX_STATE_DIR).toBeUndefined();
+    expect(withMockedPlatform("win32", () => cloneEnv(mixedCaseEnv)).MAX_STATE_DIR).toBe(
       state.stateDir,
     );
     const clone = vi
@@ -566,7 +566,7 @@ it("keeps usage exclusion in its mixed-case Windows state root", async () => {
         return granted;
       });
       void acquiring.catch(() => {});
-      process.env = { ...originalEnv, AUROTRONE_STATE_DIR: laterRoot };
+      process.env = { ...originalEnv, MAX_STATE_DIR: laterRoot };
       expect(process.platform).toBe(hostPlatform);
       await setImmediate();
       expect(readLock()).toBeUndefined();
@@ -592,8 +592,8 @@ it("keeps usage exclusion in its mixed-case Windows state root", async () => {
         await owner?.release();
       } finally {
         clone.mockRestore();
-        await closeAurotroneAgentDatabasesAsync();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxAgentDatabasesAsync();
+        await closeMaxStateDatabaseAsync();
       }
     }
   });
@@ -602,15 +602,15 @@ it("keeps usage exclusion in its mixed-case Windows state root", async () => {
 it("finishes a foreground session write while pruning a cold existing usage store", async ({
   signal,
 }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "main";
-    const template = openAurotroneAgentDatabase({ agentId, env: state.env });
-    runAurotroneAgentWriteTransaction(
+    const template = openMaxAgentDatabase({ agentId, env: state.env });
+    runMaxAgentWriteTransaction(
       ({ db }) => writeRollups(db, [rollupRow("removed-session.jsonl")]),
       { agentId, path: template.path, env: state.env },
       { operationLabel: "session-cost-usage.rollup.write" },
     );
-    await closeAurotroneAgentDatabaseByPathAsync(template.path, agentId);
+    await closeMaxAgentDatabaseByPathAsync(template.path, agentId);
     const storePath = state.statePath("cold-usage.sqlite");
     fs.copyFileSync(template.path, storePath);
     const scope = { agentId, sessionKey: `agent:${agentId}:first`, storePath, env: state.env };
@@ -624,8 +624,8 @@ it("finishes a foreground session write while pruning a cold existing usage stor
       await releaseDispatch.promise;
       return run(input, options);
     });
-    const admit = writerAdmission.runAurotroneAgentWorkerWrite;
-    vi.spyOn(writerAdmission, "runAurotroneAgentWorkerWrite").mockImplementation(
+    const admit = writerAdmission.runMaxAgentWorkerWrite;
+    vi.spyOn(writerAdmission, "runMaxAgentWorkerWrite").mockImplementation(
       (options, write, timing, writeSignal, priority) =>
         admit(
           options,
@@ -674,7 +674,7 @@ it("finishes a foreground session write while pruning a cold existing usage stor
       );
       expect(refreshResult).toBe("refreshed");
       expect(writeResult).toMatchObject({ ok: true, entry });
-      const database = openAurotroneAgentDatabase({ agentId, path: storePath, env: state.env });
+      const database = openMaxAgentDatabase({ agentId, path: storePath, env: state.env });
       expect(readExactSessionEntryRow(database, scope.sessionKey)?.entry).toMatchObject(entry);
       expect(readRows(agentId, storePath).map((row) => row.key)).not.toContain(
         "removed-session.jsonl",
@@ -695,16 +695,16 @@ it.each([
 ])(
   "allows the first session $name while a usage refresh is scanning",
   async ({ write, retired }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const agentId = "main";
       const storePath = retired
-        ? openAurotroneAgentDatabase({ agentId, env: state.env }).path
+        ? openMaxAgentDatabase({ agentId, env: state.env }).path
         : state.statePath("fresh-usage-patch.sqlite");
       const scope = { agentId, sessionKey: `agent:${agentId}:first`, storePath, env: state.env };
       const entry = { sessionId: "patched-during-refresh", updatedAt: 1 };
       await using lock = await disposableLock(agentId, storePath, { env: state.env });
       if (retired) {
-        await closeAurotroneAgentDatabaseByPathAsync(storePath, agentId);
+        await closeMaxAgentDatabaseByPathAsync(storePath, agentId);
       }
       expect(await lock.acquire()).toBe(true);
       if (!retired) {
@@ -722,7 +722,7 @@ it.each([
         expect(written.updatedAt).toBeLessThanOrEqual(writeFinishedAt);
       }
       expect(await lock.writeRollup([rollupRow()])).toBe(true);
-      const database = openAurotroneAgentDatabase({ agentId, path: storePath, env: state.env });
+      const database = openMaxAgentDatabase({ agentId, path: storePath, env: state.env });
       expect(readExactSessionEntryRow(database, scope.sessionKey)?.entry).toEqual(written);
       expect(readRows(agentId, storePath)).toEqual([storedRow()]);
     });
@@ -732,9 +732,9 @@ it.each([
 it.each(["replacement", "revocation"] as const)(
   "refuses usage acquisition after executor retirement and $0",
   async (change) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const agentId = "main";
-      const database = openAurotroneAgentDatabase({ agentId, env: state.env });
+      const database = openMaxAgentDatabase({ agentId, env: state.env });
       const storePath = database.path;
       let current = true;
       await using lock = await disposableLock(agentId, storePath, {
@@ -745,7 +745,7 @@ it.each(["replacement", "revocation"] as const)(
           }
         },
       });
-      await closeAurotroneAgentDatabaseByPathAsync(storePath, agentId);
+      await closeMaxAgentDatabaseByPathAsync(storePath, agentId);
       if (change === "replacement") {
         const original = state.statePath("original-usage.sqlite");
         fs.renameSync(storePath, original);
@@ -765,7 +765,7 @@ it.each(["replacement", "revocation"] as const)(
 );
 
 it("refuses a missing usage store whose directory alias changes before acquisition", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const original = state.statePath("original");
     const replacement = state.statePath("replacement");
     const alias = state.statePath("alias");
@@ -784,7 +784,7 @@ it("refuses a missing usage store whose directory alias changes before acquisiti
 });
 
 it("allows first session creation while a fresh usage refresh awaits acquisition", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "main";
     const storePath = state.statePath("fresh-usage.sqlite");
     const scope = { agentId, sessionKey: `agent:${agentId}:first`, storePath, env: state.env };
@@ -801,7 +801,7 @@ it("allows first session creation while a fresh usage refresh awaits acquisition
     );
     expect(created).toMatchObject({ ok: true, entry: { sessionId: "created-during-refresh" } });
     expect(await lock.acquire()).toBe(true);
-    const database = openAurotroneAgentDatabase({ agentId, path: storePath, env: state.env });
+    const database = openMaxAgentDatabase({ agentId, path: storePath, env: state.env });
     expect(readExactSessionEntryRow(database, scope.sessionKey)?.entry.sessionId).toBe(
       "created-during-refresh",
     );
@@ -811,10 +811,10 @@ it("allows first session creation while a fresh usage refresh awaits acquisition
 });
 
 it("rolls back the entire rollup batch when a later row fails", async () => {
-  const stateDir = tempDirs.make("aurotrone-usage-cache-batch-rollback-");
-  await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+  const stateDir = tempDirs.make("max-usage-cache-batch-rollback-");
+  await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
     const agentId = "worker-1";
-    const { db } = openAurotroneAgentDatabase({ agentId });
+    const { db } = openMaxAgentDatabase({ agentId });
     await using owner = await acquireUsageLock(agentId);
     await owner.pruneRows([]);
     db.exec(`CREATE TRIGGER refuse_rollup_batch BEFORE INSERT ON cache_entries
@@ -830,13 +830,13 @@ it("rolls back the entire rollup batch when a later row fails", async () => {
 });
 
 it("releases refresh waiters after failed cleanup without retiring their successor", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-cleanup-failure";
     const databasePath = state.statePath("usage.sqlite");
     const failure = new Error("Usage writer cleanup failed");
-    const capture = agentExecution.captureAurotroneAgentDatabaseExecutionAsync;
+    const capture = agentExecution.captureMaxAgentDatabaseExecutionAsync;
     const captured = vi
-      .spyOn(agentExecution, "captureAurotroneAgentDatabaseExecutionAsync")
+      .spyOn(agentExecution, "captureMaxAgentDatabaseExecutionAsync")
       .mockImplementationOnce(async (...args) => {
         const execution = await capture(...args);
         const release = execution.release.bind(execution);
@@ -871,7 +871,7 @@ it("releases refresh waiters after failed cleanup without retiring their success
 });
 
 it("claims missing-store exclusion before preparation yields and preserves a successor on release", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const databasePath = state.statePath("pending-refresh.sqlite");
     const owner = await prepareLock("main", databasePath, { env: state.env });
     const successor = await prepareLock("main", databasePath, { env: state.env });
@@ -908,10 +908,10 @@ it("claims missing-store exclusion before preparation yields and preserves a suc
 });
 
 it("waits for refresh release without persisting lock or status writes", async () => {
-  const stateDir = tempDirs.make("aurotrone-usage-cache-exclusion-");
-  await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+  const stateDir = tempDirs.make("max-usage-cache-exclusion-");
+  await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
     const agentId = "worker-1";
-    const database = openAurotroneAgentDatabase({ agentId });
+    const database = openMaxAgentDatabase({ agentId });
     const owner = await prepareLock(agentId, database.path);
     const contender = await prepareLock(agentId, database.path);
     const canceled = await prepareLock(agentId, database.path);

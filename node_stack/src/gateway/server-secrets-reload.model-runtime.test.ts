@@ -14,7 +14,7 @@ import {
   getRuntimeConfigSnapshot,
   getRuntimeConfigSourceSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   activateSecretsRuntimeSnapshotWithSource,
   clearSecretsRuntimeSnapshot,
@@ -22,9 +22,9 @@ import {
 } from "../secrets/runtime.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { buildGatewayReloadPlan } from "./config-reload-plan.js";
 import type { GatewayReloadHandlerParams } from "./server-reload-contracts.js";
 import { createHotReloadHandlerTestParams } from "./server-reload-handlers.config.test-support.js";
@@ -41,7 +41,7 @@ import {
   onGatewayPolicyClientInvalidated,
 } from "./server/ws-policy-close.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 const recoveredRef = { source: "env", provider: "default", id: "TEST_RELOADED_MODEL_KEY" } as const;
 
 function sourceConfig() {
@@ -73,10 +73,10 @@ function sourceConfig() {
         },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }
 
-function requireRuntimeConfig(): AurotroneConfig {
+function requireRuntimeConfig(): MaxConfig {
   const config = getRuntimeConfigSnapshot();
   if (!config) {
     throw new Error("Expected active runtime config");
@@ -87,7 +87,7 @@ function requireRuntimeConfig(): AurotroneConfig {
 beforeEach(async () => {
   await resetPreparedModelRuntimeSnapshotsForTest();
   clearSecretsRuntimeSnapshot();
-  state = await createAurotroneTestState({ label: "secrets-model-publication" });
+  state = await createMaxTestState({ label: "secrets-model-publication" });
   vi.stubEnv("TEST_RELOADED_MODEL_KEY", undefined);
   await state.writeAuthProfiles({ version: 1, profiles: {} });
 });
@@ -103,7 +103,7 @@ afterEach(async () => {
 async function coldRuntime(clients: SharedGatewayAuthClient[] = []) {
   const config = sourceConfig();
   await state.writeConfig(config);
-  const runtimeConfig: AurotroneConfig = structuredClone(config);
+  const runtimeConfig: MaxConfig = structuredClone(config);
   runtimeConfig.models!.providers!["healthy-fixture"]!.models[0]!.compat = { supportsStore: false };
   const initial = await prepareSecretsRuntimeSnapshot({
     config: runtimeConfig,

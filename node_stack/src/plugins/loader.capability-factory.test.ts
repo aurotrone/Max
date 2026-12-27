@@ -6,8 +6,8 @@ import {
   loadAuthProfileStoreForRuntime,
   loadAuthProfileStoreWithoutExternalProfiles,
 } from "../agents/auth-profiles/store-runtime.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   registryContainsRuntimePluginIds,
@@ -21,11 +21,11 @@ import { createCatalogContextFixture } from "./capability-catalog.test-support.j
 import { isPluginRegistryLoadInFlight, resolvePluginRegistryLoadCacheKey } from "./loader-cache.js";
 import { pluginFixtureConfig, writeFixtureJson } from "./loader-fixture-builders.test-support.js";
 import { createLazyPluginRuntime } from "./loader-module-runtime.js";
-import { loadAurotronePluginsWithInternalOverrides } from "./loader-runtime-load.js";
+import { loadMaxPluginsWithInternalOverrides } from "./loader-runtime-load.js";
 import {
   acquirePluginRegistryForInspection,
-  loadAurotronePlugins,
-  loadAurotronePluginsAsync,
+  loadMaxPlugins,
+  loadMaxPluginsAsync,
   type PluginLoadOptions,
 } from "./loader.js";
 import {
@@ -88,7 +88,7 @@ async function withFactoryPlugin(
     };`,
   });
   if (manifest) {
-    writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
+    writeFixtureJson(plugin.dir, "max.plugin.json", {
       id: plugin.id,
       configSchema: { type: "object", additionalProperties: false },
       ...manifest,
@@ -96,10 +96,10 @@ async function withFactoryPlugin(
   }
   await withEnvAsync(
     {
-      AUROTRONE_HOME: root,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
+      MAX_HOME: root,
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_BUNDLED_PLUGINS_DIR: undefined,
     },
     async () =>
       await run(
@@ -166,7 +166,7 @@ it("loads and reuses a reply-scoped catalog without synchronous host-link writes
         await withPluginRuntimeGatewayRequestScope({ isWebchatConnect: () => false }, async () => {
           const inspection = inspect ? await acquirePluginRegistryForInspection(load) : undefined;
           try {
-            const registry = inspection?.registry ?? (await loadAurotronePluginsAsync(load));
+            const registry = inspection?.registry ?? (await loadMaxPluginsAsync(load));
             expect(registry.speechProviders[0]?.provider.label).toBe(
               `Captured catalog ${expectedResolution}`,
             );
@@ -175,7 +175,7 @@ it("loads and reuses a reply-scoped catalog without synchronous host-link writes
           }
         });
         const isHostLink = (filename: unknown) =>
-          typeof filename === "string" && filename.endsWith(path.join("node_modules", "aurotrone"));
+          typeof filename === "string" && filename.endsWith(path.join("node_modules", "max"));
         return [
           mkdir.mock.calls.filter(
             ([filename]) =>
@@ -210,8 +210,8 @@ it("loads and reuses a reply-scoped catalog without synchronous host-link writes
 afterEach(() => {
   vi.restoreAllMocks();
   clearRuntimeAuthProfileStoreSnapshots();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   resetPluginLoaderTestStateForTest();
 });
 afterAll(cleanupPluginLoaderFixturesForTest);
@@ -271,7 +271,7 @@ describe("capability factory registration", () => {
         .mockImplementation(() => {
           throw new Error("restricted registration must not load the broad runtime");
         });
-      const registry = loadAurotronePluginsWithInternalOverrides(
+      const registry = loadMaxPluginsWithInternalOverrides(
         { ...options, cache: false },
         {
           runtime: {
@@ -339,7 +339,7 @@ describe("capability factory registration", () => {
           },
         });
         const cacheKey = resolvePluginRegistryLoadCacheKey(authored);
-        const registry = loadAurotronePlugins(authored);
+        const registry = loadMaxPlugins(authored);
         expect(inFlightAtRegistration).toBe(true);
         expect(registryContainsRuntimePluginIds(registry, ["factory-owner"])).toBe(true);
         expect(isPluginRegistryLoadInFlight(authored)).toBe(false);
@@ -349,11 +349,11 @@ describe("capability factory registration", () => {
         const bound = getPluginRuntimeLoadContext(registry)!;
         const prepared = { ...authored, manifestRegistry: bound.manifestRegistry };
         expect(resolveCompatibleRuntimePluginRegistry(prepared)).toBe(registry);
-        expect(loadAurotronePlugins(prepared) === registry).toBe(true);
+        expect(loadMaxPlugins(prepared) === registry).toBe(true);
         expect(resolveCompatibleRuntimePluginRegistry(authored) === registry).toBe(true);
         expect(resolveCompatibleRuntimePluginRegistry(prepared) === registry).toBe(true);
         expect(registrations).toBe(1);
-        expect(loadAurotronePlugins(authored)).toBe(registry);
+        expect(loadMaxPlugins(authored)).toBe(registry);
         expect(resolveCompatibleRuntimePluginRegistry(prepared)).toBe(registry);
         const changedManifest = {
           ...bound.manifestRegistry!,
@@ -437,11 +437,11 @@ describe("capability factory registration", () => {
     await withFactoryPlugin(registerFactories, async (options) => {
       const firstContext = createContext();
       const firstOptions = { ...options, capabilityCatalogContext: firstContext };
-      const first = loadAurotronePlugins(firstOptions);
+      const first = loadMaxPlugins(firstOptions);
       expect(first.speechProviders).toHaveLength(1);
-      expect(loadAurotronePlugins(firstOptions)).toBe(first);
+      expect(loadMaxPlugins(firstOptions)).toBe(first);
       const secondContext = createContext();
-      const second = loadAurotronePlugins({ ...options, capabilityCatalogContext: secondContext });
+      const second = loadMaxPlugins({ ...options, capabilityCatalogContext: secondContext });
       expect(second).not.toBe(first);
       const firstHost = Reflect.get(
         first.speechProviders[0]!.provider,
@@ -481,7 +481,7 @@ describe("capability factory registration", () => {
       });
       api.registerRealtimeVoiceProvider(() => Promise.reject(new Error("factory rejected")));`,
       async (options) => {
-        const registry = loadAurotronePlugins({
+        const registry = loadMaxPlugins({
           ...options,
           capabilityCatalogContext: createContext(),
         });
@@ -512,7 +512,7 @@ it.each([false, true])(
       async (options, root) => {
         fs.writeFileSync(
           path.join(root, "plugin", "catalog.cjs"),
-          `const { createPluginRuntimeStore } = require("aurotrone/plugin-sdk/runtime-store");
+          `const { createPluginRuntimeStore } = require("max/plugin-sdk/runtime-store");
           const store = createPluginRuntimeStore("catalog scope missing");
           let attempts = 0;
           module.exports = () => {
@@ -533,7 +533,7 @@ it.each([false, true])(
         const cache = createPluginCache();
         const load = () =>
           withPluginCache(cache, () =>
-            loadAurotronePlugins({
+            loadMaxPlugins({
               ...options,
               cache: false,
               capabilityCatalog: { family: "speechProviders", context: createContext() },

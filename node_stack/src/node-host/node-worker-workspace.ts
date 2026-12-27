@@ -129,7 +129,7 @@ export class NodeWorkerWorkspaceRuntime {
     this.root = fs.realpathSync.native(configuredRoot);
     tightenPrivateDirRootSync(this.root, 0o700);
     const home = env.HOME ?? env.USERPROFILE ?? os.homedir();
-    this.seedsRoot = path.resolve(home, ".aurotrone-worker", "git-seeds");
+    this.seedsRoot = path.resolve(home, ".max-worker", "git-seeds");
     this.platformTrust = options.platformTrust;
     this.executionContext = options.executionContext;
     this.env = snapshotNodeWorkerExecutionEnv(
@@ -430,7 +430,7 @@ export class NodeWorkerWorkspaceRuntime {
               reachable.add(latest);
             }
           }
-          const manifestRoot = path.join(session.sessionRoot, ".aurotrone-worker", "manifests");
+          const manifestRoot = path.join(session.sessionRoot, ".max-worker", "manifests");
           for (const entry of await listOwnedEntries(manifestRoot)) {
             if (
               !entry.isFile() ||
@@ -473,7 +473,7 @@ export class NodeWorkerWorkspaceRuntime {
         );
         await refreshLaunches();
         if (!hasGenerationOrArtifact && !hasAuthoritativeRetain && !hasCurrentLocalProtection()) {
-          const metadataRoot = path.join(session.sessionRoot, ".aurotrone-worker");
+          const metadataRoot = path.join(session.sessionRoot, ".max-worker");
           if (deleted >= WORKSPACE_RETENTION_DELETE_LIMIT) {
             hasMore = true;
             return;

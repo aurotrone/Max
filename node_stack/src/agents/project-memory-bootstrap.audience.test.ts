@@ -11,7 +11,7 @@ import {
 } from "../plugins/memory-provider-runtime.audience.test-support.js";
 import { prepareProjectMemoryBootstrap } from "./project-memory-bootstrap.js";
 
-const PROJECT_KEY = "github.com/Aurotrone/Aurotrone";
+const PROJECT_KEY = "github.com/Max/Max";
 
 beforeAll(async () => {
   await import("../plugins/memory-runtime.js");

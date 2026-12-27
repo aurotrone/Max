@@ -1,7 +1,7 @@
 ---
 name: python-debugpy
 description: Debug Python with pdb, breakpoint(), post-mortem inspection, and debugpy remote attach.
-metadata: { "aurotrone": { "requires": { "bins": ["python3"] } } }
+metadata: { "max": { "requires": { "bins": ["python3"] } } }
 ---
 
 # Python Debugpy

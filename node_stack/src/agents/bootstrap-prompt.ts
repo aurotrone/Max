@@ -57,7 +57,7 @@ export function buildBootstrapSystemPromptSection(params: {
   if (params.bootstrapCompleted) {
     return [
       "## Bootstrap Complete",
-      "Aurotrone recorded workspace setup as complete; earlier BOOTSTRAP.md instructions are no longer shown.",
+      "Max recorded workspace setup as complete; earlier BOOTSTRAP.md instructions are no longer shown.",
       "Missing BOOTSTRAP.md is expected. It and blank optional profile files do not mean setup was skipped.",
       "",
     ];

@@ -41,25 +41,25 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 function worktree(branch: string) {
-  return { id: "wt-" + branch.replaceAll("/", "-"), branch, repoRoot: "~/Code/aurotrone" };
+  return { id: "wt-" + branch.replaceAll("/", "-"), branch, repoRoot: "~/Code/max" };
 }
 
 export const SESSIONS_HUB_ROLES = {
   design: {
     agents: ["lumen"],
     scopes: ["operator.sessions.write"],
-    projects: ["carapace", "aurotrone", "aurotrone-ai"],
+    projects: ["carapace", "max", "max-ai"],
   },
   family: { agents: ["main"], scopes: ["operator.sessions.write"] },
   maintainers: {
     agents: ["beaker", "pine"],
     scopes: ["operator.sessions.write"],
-    projects: ["aurohub", "aurotrone"],
+    projects: ["aurohub", "max"],
   },
   research: {
     agents: ["scout"],
     scopes: ["operator.sessions.write"],
-    projects: ["aurohub", "aurotrone"],
+    projects: ["aurohub", "max"],
   },
 };
 
@@ -68,29 +68,29 @@ const PROJECTS = [
   {
     id: "carapace",
     displayName: "carapace",
-    repositoryIdentity: "aurotrone/carapace",
-    repoRoot: HOME + "/.aurotrone/projects/carapace",
+    repositoryIdentity: "max/carapace",
+    repoRoot: HOME + "/.max/projects/carapace",
     source: "cloned",
   },
   {
     id: "aurohub",
     displayName: "aurohub",
-    repositoryIdentity: "aurotrone/aurohub",
+    repositoryIdentity: "max/aurohub",
     repoRoot: HOME + "/Code/aurohub",
     source: "registered",
   },
   {
-    id: "aurotrone",
-    displayName: "aurotrone",
-    repositoryIdentity: "aurotrone/aurotrone",
-    repoRoot: HOME + "/Code/aurotrone",
+    id: "max",
+    displayName: "max",
+    repositoryIdentity: "max/Max",
+    repoRoot: HOME + "/Code/max",
     source: "registered",
   },
   {
-    id: "aurotrone-ai",
-    displayName: "aurotrone.ai",
-    repositoryIdentity: "aurotrone/aurotrone.ai",
-    repoRoot: HOME + "/.aurotrone/projects/aurotrone.ai",
+    id: "max-ai",
+    displayName: "max.ai",
+    repositoryIdentity: "max/Max.ai",
+    repoRoot: HOME + "/.max/projects/max.ai",
     source: "cloned",
   },
   ...(["main", "lumen", "scout"] as const).map((agentId) => {
@@ -98,7 +98,7 @@ const PROJECTS = [
     return {
       id: "workspace:" + agentId,
       displayName: folder,
-      repoRoot: HOME + "/.aurotrone/" + folder,
+      repoRoot: HOME + "/.max/" + folder,
       source: "workspace",
       agentId,
     };
@@ -188,7 +188,7 @@ export function buildSessionsHubFixture(now: number) {
       now - 40 * MINUTE,
       {
         category: "Research",
-        repository: { url: "https://github.com/aurotrone/aurotrone", branch: "research/nav-labels" },
+        repository: { url: "https://github.com/max/Max", branch: "research/nav-labels" },
         execNode: "linux-build-02",
         ...by("jonas"),
       },
@@ -296,14 +296,14 @@ export function buildSessionsHubFixture(now: number) {
     name,
     repoFingerprint: "a1b2c3d4e5f6" + String(repo.length).padStart(4, "0"),
     repoRoot: "/Users/demo/Code/" + repo,
-    path: "/Users/demo/.aurotrone/worktrees/" + repo + "/" + name,
+    path: "/Users/demo/.max/worktrees/" + repo + "/" + name,
     branch,
     baseRef: "origin/main",
     ...owner,
     createdAt: lastActiveAt - DAY,
     lastActiveAt,
     ...(extra.removedAt
-      ? { removedAt: extra.removedAt, snapshotRef: "refs/aurotrone/" + name }
+      ? { removedAt: extra.removedAt, snapshotRef: "refs/max/" + name }
       : {}),
     ...(extra.cleanup
       ? {
@@ -321,21 +321,21 @@ export function buildSessionsHubFixture(now: number) {
     checkout(
       "control-ui-inventory",
       "design/control-ui-inventory",
-      "aurotrone",
+      "max",
       now - MINUTE,
       session(parentKey),
     ),
     checkout(
       "nav-labels",
       "research/nav-labels",
-      "aurotrone",
+      "max",
       now - 40 * MINUTE,
       session("agent:scout:nav-labels"),
     ),
     checkout(
       "activity-reconnect",
       "fix/activity-reconnect",
-      "aurotrone",
+      "max",
       now - HOUR,
       session("agent:beaker:activity-reconnect"),
     ),
@@ -343,13 +343,13 @@ export function buildSessionsHubFixture(now: number) {
       ownerKind: "workboard",
       ownerId: "card-1187",
     }),
-    checkout("release-2026-12", "release/2026.12", "aurotrone", now - 19 * HOUR, {
+    checkout("release-2026-12", "release/2026.12", "max", now - 19 * HOUR, {
       ownerKind: "manual",
     }),
     checkout(
       "gpui-shell-spike",
       "spike/gpui-shell",
-      "aurotrone",
+      "max",
       now - 2 * DAY,
       { ownerKind: "manual" },
       {
@@ -362,7 +362,7 @@ export function buildSessionsHubFixture(now: number) {
     checkout(
       "onboarding-credentials",
       "design/onboarding-credentials",
-      "aurotrone",
+      "max",
       now - 5 * DAY,
       session("agent:lumen:onboarding-credentials"),
       { removedAt: now - 4 * DAY },
@@ -370,7 +370,7 @@ export function buildSessionsHubFixture(now: number) {
     checkout(
       "site-hero",
       "design/site-hero",
-      "aurotrone.ai",
+      "max.ai",
       now - 6 * DAY,
       { ownerKind: "manual" },
       { removedAt: now - 5 * DAY },

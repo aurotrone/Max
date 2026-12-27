@@ -3,20 +3,20 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { createContext, Script } from "node:vm";
 import { Command } from "commander";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as gatewayRuntime from "aurotrone/plugin-sdk/gateway-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as gatewayRuntime from "max/plugin-sdk/gateway-runtime";
 import {
   convertMeetingTtsAudioForBridge,
   createMeetingRealtimeEngineBindings,
   startMeetingAgentRealtimeEngine,
   startMeetingRealtimeEngine,
-} from "aurotrone/plugin-sdk/meeting-runtime";
-import type { RealtimeTranscriptionProviderPlugin } from "aurotrone/plugin-sdk/realtime-transcription";
-import type { RealtimeVoiceProviderPlugin } from "aurotrone/plugin-sdk/realtime-voice";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { createRequireRecord, useMeetingTestState } from "aurotrone/plugin-sdk/test-fixtures";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/meeting-runtime";
+import type { RealtimeTranscriptionProviderPlugin } from "max/plugin-sdk/realtime-transcription";
+import type { RealtimeVoiceProviderPlugin } from "max/plugin-sdk/realtime-voice";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { createRequireRecord, useMeetingTestState } from "max/plugin-sdk/test-fixtures";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { registerGoogleMeetCli } from "./src/cli.js";
@@ -138,8 +138,8 @@ const voiceCallMocks = vi.hoisted(() => ({
   speakMeetingViaVoiceCallGateway: vi.fn(async () => {}),
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: vi.fn(async (params: { url: string; init?: RequestInit }) => ({
     response: await fetch(params.url, params.init),
     release: vi.fn(async () => {}),
@@ -161,8 +161,8 @@ vi.mock("./src/voice-call-gateway.js", async (importOriginal) => ({
   joinMeetViaVoiceCallGateway: voiceCallMocks.joinMeetViaVoiceCallGateway,
 }));
 
-vi.mock("aurotrone/plugin-sdk/meeting-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/meeting-runtime")>();
+vi.mock("max/plugin-sdk/meeting-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/meeting-runtime")>();
   return {
     ...actual,
     endMeetingVoiceCallGatewayCall: voiceCallMocks.endMeetingVoiceCallGatewayCall,
@@ -643,13 +643,13 @@ describe("google-meet plugin", () => {
   });
 
   afterAll(() => {
-    vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
-    vi.doUnmock("aurotrone/plugin-sdk/meeting-runtime");
+    vi.doUnmock("max/plugin-sdk/ssrf-runtime");
+    vi.doUnmock("max/plugin-sdk/meeting-runtime");
     vi.doUnmock("./src/voice-call-gateway.js");
     vi.resetModules();
   });
 
-  meetingTestState = useMeetingTestState(createAurotroneTestState);
+  meetingTestState = useMeetingTestState(createMaxTestState);
 
   it("uses voiceProvider for bidi and transcriptionProvider for agent mode resolution", async () => {
     const voice = createTestMeetVoiceProvider();
@@ -1156,7 +1156,7 @@ describe("google-meet plugin", () => {
   it("exports artifact bundles through the tool", async () => {
     stubMeetArtifactsApi();
     const outputDir = path.join(
-      createIsolatedTestDir("aurotrone-google-meet-export-"),
+      createIsolatedTestDir("max-google-meet-export-"),
       process.platform === "win32" ? "bundle" : "bundle ",
     );
     const result = await getMeetTool(setup()).execute("id", {
@@ -1958,7 +1958,7 @@ describe("google-meet plugin", () => {
               inCall: false,
               manualAction: {
                 reason: "meet-admission-required",
-                message: "Admit the Aurotrone browser participant in Google Meet.",
+                message: "Admit the Max browser participant in Google Meet.",
               },
               title: "Meet",
               url: "https://meet.google.com/abc-defg-hij?authuser=me%40example.com&hl=en",
@@ -2312,7 +2312,7 @@ describe("google-meet plugin", () => {
           inCall: false,
           manualAction: {
             reason: "google-login-required",
-            message: "Sign in to Google in the Aurotrone browser profile, then retry the Meet join.",
+            message: "Sign in to Google in the Max browser profile, then retry the Meet join.",
           },
           title: "Sign in - Google Accounts",
           url: "https://accounts.google.com/signin",
@@ -2334,7 +2334,7 @@ describe("google-meet plugin", () => {
 
     expect(result.details.manualAction).toEqual({
       reason: "google-login-required",
-      message: "Sign in to Google in the Aurotrone browser profile, then retry the Meet join.",
+      message: "Sign in to Google in the Max browser profile, then retry the Meet join.",
     });
     expect(result.details.spoken).toBe(false);
     expect(result.details.speechReady).toBe(false);
@@ -2344,7 +2344,7 @@ describe("google-meet plugin", () => {
     const health = requireRecord(chrome.health, "manual action chrome health");
     expect(health.manualAction).toEqual({
       reason: "google-login-required",
-      message: "Sign in to Google in the Aurotrone browser profile, then retry the Meet join.",
+      message: "Sign in to Google in the Max browser profile, then retry the Meet join.",
     });
     expect(health.speechReady).toBe(false);
     expect(health.speechBlockedReason).toBe("google-login-required");
@@ -2640,7 +2640,7 @@ describe("google-meet plugin", () => {
               manualAction: {
                 reason: "meet-permission-required",
                 message:
-                  "Allow microphone/camera permissions for Meet in the Aurotrone browser profile, then retry meeting creation.",
+                  "Allow microphone/camera permissions for Meet in the Max browser profile, then retry meeting creation.",
               },
               browserUrl: "https://meet.google.com/new",
               browserTitle: "Meet",
@@ -2657,12 +2657,12 @@ describe("google-meet plugin", () => {
 
       expect(result.details.source).toBe("browser");
       expect(result.details.error).toBe(
-        "meet-permission-required: Allow microphone/camera permissions for Meet in the Aurotrone browser profile, then retry meeting creation.",
+        "meet-permission-required: Allow microphone/camera permissions for Meet in the Max browser profile, then retry meeting creation.",
       );
       expect(result.details.manualAction).toEqual({
         reason: "meet-permission-required",
         message:
-          "Allow microphone/camera permissions for Meet in the Aurotrone browser profile, then retry meeting creation.",
+          "Allow microphone/camera permissions for Meet in the Max browser profile, then retry meeting creation.",
       });
       const browser = requireRecord(result.details.browser, "browser details");
       expect(browser.nodeId).toBe("node-1");

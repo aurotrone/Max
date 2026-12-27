@@ -32,23 +32,23 @@ const ROOT_COMMANDS_HINT =
   "Hint: commands suffixed with * have subcommands. Run <command> --help for details.";
 
 const EXAMPLES = [
-  ["aurotrone onboard", "Run guided setup for a local Gateway, workspace, auth, and channels."],
-  ["aurotrone setup --baseline", "Create the baseline config, workspace, and session folders."],
-  ["aurotrone configure", "Change models, Gateway, channels, plugins, skills, and health checks."],
-  ["aurotrone status", "Check Gateway, channel, model, and recent-session status."],
-  ["aurotrone doctor --fix", "Repair common config, service, plugin, and channel problems."],
-  ["aurotrone channels add", "Add or update a chat channel account with guided prompts."],
-  ["aurotrone channels status", "See connected messaging accounts and login state."],
-  ["aurotrone --dev gateway", "Run a dev Gateway (isolated state/config) on ws://127.0.0.1:19001."],
-  ["aurotrone gateway run --force", "Start the Gateway and replace anything bound to its port."],
-  ["aurotrone models status", "Show model/provider auth health before running agents."],
-  ["aurotrone plugins list", "Inspect enabled, disabled, and installed plugins."],
+  ["max onboard", "Run guided setup for a local Gateway, workspace, auth, and channels."],
+  ["max setup --baseline", "Create the baseline config, workspace, and session folders."],
+  ["max configure", "Change models, Gateway, channels, plugins, skills, and health checks."],
+  ["max status", "Check Gateway, channel, model, and recent-session status."],
+  ["max doctor --fix", "Repair common config, service, plugin, and channel problems."],
+  ["max channels add", "Add or update a chat channel account with guided prompts."],
+  ["max channels status", "See connected messaging accounts and login state."],
+  ["max --dev gateway", "Run a dev Gateway (isolated state/config) on ws://127.0.0.1:19001."],
+  ["max gateway run --force", "Start the Gateway and replace anything bound to its port."],
+  ["max models status", "Show model/provider auth health before running agents."],
+  ["max plugins list", "Inspect enabled, disabled, and installed plugins."],
   [
-    'aurotrone agent --to +15555550123 --message "Run summary" --deliver',
+    'max agent --to +15555550123 --message "Run summary" --deliver',
     "Run one agent turn through the Gateway and optionally deliver the reply.",
   ],
   [
-    'aurotrone message send --channel telegram --target @mychat --message "Hi"',
+    'max message send --channel telegram --target @mychat --message "Hi"',
     "Send via your Telegram bot.",
   ],
 ] as const;
@@ -85,15 +85,15 @@ export function configureProgramHelp(
     .version(ctx.programVersion)
     .option(
       "--container <name>",
-      "Run the CLI inside a running Podman/Docker container named <name> (default: env AUROTRONE_CONTAINER)",
+      "Run the CLI inside a running Podman/Docker container named <name> (default: env MAX_CONTAINER)",
     )
     .option(
       "--dev",
-      "Dev profile: isolate state under ~/.aurotrone-dev, default gateway port 19001, and shift derived ports (browser/canvas)",
+      "Dev profile: isolate state under ~/.max-dev, default gateway port 19001, and shift derived ports (browser/canvas)",
     )
     .option(
       "--profile <name>",
-      "Use a named profile (isolates AUROTRONE_STATE_DIR/AUROTRONE_CONFIG_PATH under ~/.aurotrone-<name>)",
+      "Use a named profile (isolates MAX_STATE_DIR/MAX_CONFIG_PATH under ~/.max-<name>)",
     )
     .option(
       "--log-level <level>",
@@ -144,13 +144,13 @@ export function configureProgramHelp(
   if (isRootVersionInvocation(process.argv)) {
     const commit = resolveCommitHash({ moduleUrl: import.meta.url });
     console.log(
-      commit ? `Aurotrone ${ctx.programVersion} (${commit})` : `Aurotrone ${ctx.programVersion}`,
+      commit ? `Max ${ctx.programVersion} (${commit})` : `Max ${ctx.programVersion}`,
     );
     throw new ExitError(0);
   }
 
   program.addHelpText("beforeAll", () => {
-    if (hasEmittedCliBanner() || process.env.AUROTRONE_SUPPRESS_HELP_BANNER === "1") {
+    if (hasEmittedCliBanner() || process.env.MAX_SUPPRESS_HELP_BANNER === "1") {
       return "";
     }
     const rich = isRich();
@@ -164,7 +164,7 @@ export function configureProgramHelp(
     if (command !== program) {
       return "";
     }
-    const docs = formatDocsLink("/cli", "docs.aurotrone.ai/cli");
-    return `\n${theme.heading("Examples:")}\n${fmtExamples}\n\n${theme.muted("Docs:")} ${docs}\n${theme.muted("Support:")} https://community.aurotrone.ai/\n`;
+    const docs = formatDocsLink("/cli", "docs.max.ai/cli");
+    return `\n${theme.heading("Examples:")}\n${fmtExamples}\n\n${theme.muted("Docs:")} ${docs}\n${theme.muted("Support:")} https://community.max.ai/\n`;
   });
 }

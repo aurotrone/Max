@@ -17,7 +17,7 @@ describe("plugins cli lazy runtime boundary", () => {
     {
       name: "plugins",
       argv: ["plugins"],
-      description: "Manage Aurotrone plugins and extensions",
+      description: "Manage Max plugins and extensions",
     },
     {
       name: "plugins marketplace",

@@ -19,7 +19,7 @@ function doctorStep(
   return { exitCode, stderrTail, termination, signal: null, killed: false };
 }
 const repair = "deferred plugin repair";
-const guidance = "Run aurotrone doctor --fix to finish deferred repairs.";
+const guidance = "Run max doctor --fix to finish deferred repairs.";
 
 it.each([0, advisoryExitCode])("retains specific Doctor warnings on normal exit %s", (exitCode) => {
   const warning = "Skipped derived cache cleanup: permission denied.";
@@ -59,7 +59,7 @@ it.each([
 it.each([false, true])(
   "requires recorded candidate migration for newer-schema advice (%s)",
   async (migrationRecorded) => {
-    const root = "/candidate/aurotrone";
+    const root = "/candidate/max";
     const step = await verify(root, async (_root, results) =>
       deferPackageStateVerification(
         { root, migrationRecorded, results, progress: undefined, assertCurrent() {} },

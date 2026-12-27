@@ -101,14 +101,14 @@ export function usePrefixStabilityJourney() {
   const createFixture = useRuntimeProofFixture(afterEach);
   let assertSetting: string | undefined;
   beforeEach(() => {
-    assertSetting = process.env.AUROTRONE_PROMPT_CACHE_ASSERT;
-    process.env.AUROTRONE_PROMPT_CACHE_ASSERT = "0";
+    assertSetting = process.env.MAX_PROMPT_CACHE_ASSERT;
+    process.env.MAX_PROMPT_CACHE_ASSERT = "0";
   });
   afterEach(() => {
-    process.env.AUROTRONE_PROMPT_CACHE_ASSERT = assertSetting;
+    process.env.MAX_PROMPT_CACHE_ASSERT = assertSetting;
   });
   return async (api: Api) => {
-    const fixture = await createFixture(`aurotrone-prefix-stability-${api}-`, TOKEN, "0");
+    const fixture = await createFixture(`max-prefix-stability-${api}-`, TOKEN, "0");
     const targetRequests: WireRequest[] = [];
     const forkRequests: WireRequest[] = [];
     const hostedSearchRequests: WireRequest[] = [];
@@ -290,8 +290,8 @@ export function usePrefixStabilityJourney() {
         setTestEnvValue(key, value);
       }
       if (runtime.pluginId) {
-        deleteTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS");
-        deleteTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR");
+        deleteTestEnvValue("MAX_DISABLE_BUNDLED_PLUGINS");
+        deleteTestEnvValue("MAX_BUNDLED_PLUGINS_DIR");
       }
       await fs.writeFile(path.join(fixture.workspaceDir, "AGENTS.md"), "# Rules\n- Be brief.\n");
       const forkPlugin = await writeForkProofPlugin(fixture.stateDir);

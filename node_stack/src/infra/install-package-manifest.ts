@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord as isObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord as isObjectRecord } from "@max/normalization-core/record-coerce";
 import { tryReadJson, writeJson } from "./json-files.js";
 
 export async function sanitizeManifestForNpmInstall(
   targetDir: string,
-  omitAurotroneHostDependency: boolean,
+  omitMaxHostDependency: boolean,
 ): Promise<() => Promise<void>> {
   const manifestPath = path.join(targetDir, "package.json");
   const parsed = await tryReadJson<unknown>(manifestPath);
@@ -21,7 +21,7 @@ export async function sanitizeManifestForNpmInstall(
     changed = true;
   }
 
-  if (omitAurotroneHostDependency) {
+  if (omitMaxHostDependency) {
     for (const key of [
       "dependencies",
       "optionalDependencies",
@@ -29,10 +29,10 @@ export async function sanitizeManifestForNpmInstall(
       "peerDependenciesMeta",
     ] as const) {
       const dependencies = manifest[key];
-      if (!isObjectRecord(dependencies) || !Object.hasOwn(dependencies, "aurotrone")) {
+      if (!isObjectRecord(dependencies) || !Object.hasOwn(dependencies, "max")) {
         continue;
       }
-      delete dependencies.aurotrone;
+      delete dependencies.max;
       if (Object.keys(dependencies).length === 0) {
         delete manifest[key];
       }

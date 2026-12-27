@@ -1,10 +1,10 @@
 import { resolveAgentMainSessionKey } from "../../../config/sessions/main-session.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { normalizeMainKey } from "../../../routing/session-key.js";
 import { resolveSessionAgentId } from "../../agent-scope.js";
 
 export function resolveRequesterStoreKey(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   requesterSessionKey: string,
   explicitAgentId?: string,
 ): string {

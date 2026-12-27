@@ -14,9 +14,9 @@ const indexHtmlPath = path.resolve(
   process.cwd(),
   path.basename(process.cwd()) === "ui" ? "index.html" : "ui/index.html",
 );
-const renderEvent = "aurotrone-control-ui-rendered";
-const loadCountKey = "aurotrone.control-ui-e2e.mount-fallback-loads";
-const renderCountKey = "aurotrone.control-ui-e2e.mount-fallback-renders";
+const renderEvent = "max-control-ui-rendered";
+const loadCountKey = "max.control-ui-e2e.mount-fallback-loads";
+const renderCountKey = "max.control-ui-e2e.mount-fallback-renders";
 const pageOptions = { serviceWorkers: "block", viewport: { height: 900, width: 1280 } } as const;
 const counter = (page: Page, key: string) =>
   page.evaluate((storageKey) => sessionStorage.getItem(storageKey), key);
@@ -49,13 +49,13 @@ async function startRegisteredElementFixture(): Promise<ControlUiE2eServer> {
     const body =
       pathname === "/src/main.ts"
         ? syntheticModuleRenders
-          ? `customElements.define("aurotrone-app", class extends HTMLElement {
+          ? `customElements.define("max-app", class extends HTMLElement {
               connectedCallback() {
                 this.textContent = "Application rendered";
                 window.dispatchEvent(new Event(${JSON.stringify(renderEvent)}));
               }
             });`
-          : 'customElements.define("aurotrone-app", class extends HTMLElement {});'
+          : 'customElements.define("max-app", class extends HTMLElement {});'
         : pathname === "/"
           ? indexHtml
           : undefined;
@@ -101,14 +101,14 @@ async function exhaustMountRecovery(page: Page): Promise<void> {
     const navigation = page.waitForNavigation({ waitUntil: "domcontentloaded" });
     await page.clock.runFor(12_001);
     const response = await navigation;
-    expect(new URL(response!.url()).searchParams.get("aurotrone_mount_recovery")).toBe(
+    expect(new URL(response!.url()).searchParams.get("max_mount_recovery")).toBe(
       String(recovery),
     );
     expect(await counter(page, loadCountKey)).toBe(String(recovery + 1));
   }
   await page.clock.runFor(12_001);
-  await page.getByRole("heading", { name: "Aurotrone didn’t start" }).waitFor();
-  expect(await page.locator("#aurotrone-mount-fallback-summary").textContent()).toContain(
+  await page.getByRole("heading", { name: "Max didn’t start" }).waitFor();
+  expect(await page.locator("#max-mount-fallback-summary").textContent()).toContain(
     "The app didn’t load in this tab",
   );
   await page.clock.runFor(60_000);
@@ -133,15 +133,15 @@ registeredElementSuite.define(() => {
       ]) {
         await page.setViewportSize(viewport);
         expect((await page.goto(url + "?starting"))?.status()).toBe(503);
-        const starting = page.getByRole("heading", { name: "Aurotrone is starting", exact: true });
+        const starting = page.getByRole("heading", { name: "Max is starting", exact: true });
         await starting.waitFor();
         const startupBox = (await starting.boundingBox())!;
 
         await page.goto(url, { waitUntil: "commit" });
-        await page.locator("#aurotrone-boot-shell").waitFor();
+        await page.locator("#max-boot-shell").waitFor();
         await page.clock.runFor(12_001);
         const stalled = page.getByRole("heading", {
-          name: "Aurotrone is still loading",
+          name: "Max is still loading",
           exact: true,
         });
         await stalled.waitFor();
@@ -163,7 +163,7 @@ registeredElementSuite.define(() => {
       await registeredElementSuite.withPage(pageOptions, async ({ page }) => {
         await page.addInitScript((mode) => {
           localStorage.setItem(
-            "aurotrone.control.settings.v1",
+            "max.control.settings.v1",
             JSON.stringify({ theme: "absolutely", themeMode: mode }),
           );
         }, themeMode);
@@ -172,7 +172,7 @@ registeredElementSuite.define(() => {
         );
         await page.route("**/src/main.ts", (route) => route.abort());
         await page.goto(registeredElementSuite.server.baseUrl);
-        const sidebar = page.locator("#aurotrone-boot-shell .status-sidebar");
+        const sidebar = page.locator("#max-boot-shell .status-sidebar");
         const { rail, panel, themeRail, themePanel } = await sidebar.evaluate((element) => {
           const probe = document.createElement("span");
           element.append(probe);
@@ -200,7 +200,7 @@ registeredElementSuite.define(() => {
       await preparePage(page);
       await page.addInitScript(() => {
         localStorage.setItem(
-          "aurotrone.control.settings.v1",
+          "max.control.settings.v1",
           JSON.stringify({ theme: "absolutely", themeMode: "dark" }),
         );
       });
@@ -212,23 +212,23 @@ registeredElementSuite.define(() => {
       );
       await page.route("**/src/main.ts", () => {});
       await page.goto(registeredElementSuite.server.baseUrl, { waitUntil: "commit" });
-      const bootSidebar = page.locator("#aurotrone-boot-shell .status-sidebar");
-      const fallbackSidebar = page.locator("#aurotrone-mount-fallback .status-sidebar");
+      const bootSidebar = page.locator("#max-boot-shell .status-sidebar");
+      const fallbackSidebar = page.locator("#max-mount-fallback .status-sidebar");
       await bootSidebar.waitFor();
       await expect
         .poll(() =>
           page
-            .locator("#aurotrone-boot-shell .connect-splash__main")
+            .locator("#max-boot-shell .connect-splash__main")
             .evaluate((canvas) => getComputedStyle(canvas).backgroundColor),
         )
         .toBe("rgb(27, 27, 26)");
       const before = await bootSidebar.boundingBox();
       await page.clock.runFor(12_001);
-      await page.getByRole("heading", { name: "Aurotrone is still loading", exact: true }).waitFor();
+      await page.getByRole("heading", { name: "Max is still loading", exact: true }).waitFor();
       expect(await fallbackSidebar.boundingBox()).toEqual(before);
       expect(
         await page
-          .locator("#aurotrone-mount-fallback")
+          .locator("#max-mount-fallback")
           .evaluate((fallback) => getComputedStyle(fallback).backgroundColor),
       ).toBe("rgb(14, 16, 21)");
       expect(
@@ -240,7 +240,7 @@ registeredElementSuite.define(() => {
 
       await page.setViewportSize({ width: 820, height: 900 });
       expect(await fallbackSidebar.isHidden()).toBe(true);
-      expect(await page.getByRole("img", { name: "Aurotrone", exact: true }).isVisible()).toBe(true);
+      expect(await page.getByRole("img", { name: "Max", exact: true }).isVisible()).toBe(true);
     });
   });
 
@@ -249,18 +249,18 @@ registeredElementSuite.define(() => {
     await registeredElementSuite.withPage(pageOptions, async ({ page }) => {
       await preparePage(page);
       await page.goto(registeredElementSuite.server.baseUrl, { waitUntil: "domcontentloaded" });
-      await page.waitForFunction(() => customElements.get("aurotrone-app") !== undefined);
+      await page.waitForFunction(() => customElements.get("max-app") !== undefined);
 
-      expect(await page.locator("#aurotrone-boot-shell").isVisible()).toBe(true);
+      expect(await page.locator("#max-boot-shell").isVisible()).toBe(true);
       expect(
-        await page.locator("#aurotrone-boot-shell .loading-skeleton__composer").isVisible(),
+        await page.locator("#max-boot-shell .loading-skeleton__composer").isVisible(),
       ).toBe(true);
       expect(await counter(page, renderCountKey)).toBeNull();
 
       await exhaustMountRecovery(page);
 
       expect(await page.getByRole("button", { name: "Reload" }).isVisible()).toBe(true);
-      if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+      if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
         await page.screenshot({
           path: registeredElementSuite.artifactDir + "/bootstrap-manual-reload-desktop.png",
           animations: "disabled",
@@ -269,7 +269,7 @@ registeredElementSuite.define(() => {
       expect(await counter(page, renderCountKey)).toBeNull();
 
       const drag = await page.evaluate(() => {
-        const fallback = document.getElementById("aurotrone-mount-fallback")!;
+        const fallback = document.getElementById("max-mount-fallback")!;
         const press = (target: Element, button = 0, handled = false) => {
           const event = new MouseEvent("mousedown", { bubbles: true, cancelable: true, button });
           if (handled) {
@@ -284,7 +284,7 @@ registeredElementSuite.define(() => {
           configurable: true,
           value: {
             messageHandlers: {
-              aurotroneWindowDrag: { postMessage: (message: unknown) => messages.push(message) },
+              maxWindowDrag: { postMessage: (message: unknown) => messages.push(message) },
             },
           },
         });
@@ -293,7 +293,7 @@ registeredElementSuite.define(() => {
           const panel = [
             ".mount-fallback__panel",
             ".mount-fallback__panel h1",
-            "#aurotrone-mount-retry",
+            "#max-mount-retry",
           ].map((selector) => press(fallback.querySelector(selector)!));
           const secondary = press(fallback, 2);
           press(fallback, 0, true);
@@ -318,7 +318,7 @@ registeredElementSuite.define(() => {
       await page.getByText("Application rendered", { exact: true }).waitFor();
       await page.clock.runFor(12_001);
 
-      expect(await page.locator("#aurotrone-mount-fallback").isHidden()).toBe(true);
+      expect(await page.locator("#max-mount-fallback").isHidden()).toBe(true);
       expect(await counter(page, renderCountKey)).toBe("1");
     });
   });

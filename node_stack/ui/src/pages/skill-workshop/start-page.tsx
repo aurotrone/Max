@@ -3,7 +3,7 @@ import type {
   SkillWorkshopChange,
   SkillWorkshopDraft,
   SkillWorkshopSkillSummary,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import { createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 import { AgentScopeControl } from "../../components/agent-scope-control.tsx";
 import { CatalogDiscoverySearch } from "../../components/solid/catalog-discovery.tsx";

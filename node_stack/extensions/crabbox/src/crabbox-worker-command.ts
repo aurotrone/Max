@@ -3,14 +3,14 @@ import {
   createSubsystemLogger,
   redactSensitiveText,
   redactToolPayloadText,
-} from "aurotrone/plugin-sdk/logging-core";
+} from "max/plugin-sdk/logging-core";
 import type {
   WorkerResourceReceipt,
   WorkerRetentionPolicy,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
-import { shellEscape } from "aurotrone/plugin-sdk/string-normalization-runtime";
-import { escapeRegExp, sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import type { SpawnResult } from "max/plugin-sdk/process-runtime";
+import { shellEscape } from "max/plugin-sdk/string-normalization-runtime";
+import { escapeRegExp, sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { runCrabboxProcess } from "./crabbox-process.js";
 import { crabboxResourceIdentityArgs } from "./crabbox-worker-resource-receipt.js";
 import { CRABBOX_STOP_TIMEOUT_MS } from "./crabbox-worker-timeouts.js";

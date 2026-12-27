@@ -37,7 +37,7 @@ export function linkSourcePluginDependencies(pluginDir, distNodeModules) {
       ? fs.readdirSync(path.join(sourceModules, name)).map((child) => path.join(name, child))
       : [name];
   });
-  const hostAlias = path.resolve(distNodeModules, "../../node_modules/aurotrone");
+  const hostAlias = path.resolve(distNodeModules, "../../node_modules/max");
   const checkoutRoot = fs.realpathSync(path.resolve(pluginDir, "../.."));
   for (const name of packages) {
     const target = path.join(distNodeModules, name);
@@ -54,7 +54,7 @@ export function linkSourcePluginDependencies(pluginDir, distNodeModules) {
       throw error;
     }
     const canonical =
-      name === "aurotrone" && source === checkoutRoot && fs.existsSync(hostAlias)
+      name === "max" && source === checkoutRoot && fs.existsSync(hostAlias)
         ? fs.realpathSync(hostAlias)
         : source;
     linkInstalledPackageDirectory(canonical, target);

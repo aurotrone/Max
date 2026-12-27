@@ -6,8 +6,8 @@ import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js"
 import * as sessionReaders from "../config/sessions/session-transcript-worker-resources.js";
 import { stopCronMaintenance } from "../cron/maintenance.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import * as stateRead from "../state/aurotrone-state-db-readonly.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import * as stateRead from "../state/max-state-db-readonly.js";
 import * as maintenanceRuntime from "./server-maintenance.js";
 import * as backgroundHealth from "./server/health-refresh-admission.js";
 import { watchRowFacts } from "./session-row-projection.read-fixture.test-support.js";
@@ -23,7 +23,7 @@ installGatewayTestHooks({ scope: "suite" });
 it("returns passive health, clean session descriptions, and PR subscription acknowledgments before SQLite work finishes", async ({
   signal,
 }) => {
-  vi.stubEnv("AUROTRONE_TEST_MINIMAL_GATEWAY", "0");
+  vi.stubEnv("MAX_TEST_MINIMAL_GATEWAY", "0");
   const token = "resident-rpc-proof-token";
   const key = "agent:main:resident";
   const otherKey = "agent:main:dirty";
@@ -87,7 +87,7 @@ it("returns passive health, clean session descriptions, and PR subscription ackn
     sessionChanges.emit({
       agentId: "main",
       sessionKey: otherKey,
-      storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+      storePath: resolveMaxAgentSqlitePath({ agentId: "main" }),
       factsInvalidated: true,
     });
     const dirtyDescribe = rpcReq(ws, "sessions.describe", { key: otherKey }, signal);
@@ -142,9 +142,9 @@ it("returns passive health, clean session descriptions, and PR subscription ackn
     const readingGate = createEnteredGate();
     let probeStarted = false;
     let readBeforeProbe = false;
-    const execute = stateRead.executeExistingAurotroneStateRead;
+    const execute = stateRead.executeExistingMaxStateRead;
     const read = vi
-      .spyOn(stateRead, "executeExistingAurotroneStateRead")
+      .spyOn(stateRead, "executeExistingMaxStateRead")
       .mockImplementation(async (...args) => {
         if (args[1].type === "channelIngress.health") {
           readBeforeProbe ||= !probeStarted;

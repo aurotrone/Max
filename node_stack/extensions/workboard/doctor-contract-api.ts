@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import type { PluginDoctorStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
 
 const databasePath = (stateDir: string) =>
   path.join(stateDir, "plugins/workboard/workboard.sqlite");
@@ -12,7 +12,7 @@ async function checkCardOrphans(stateDir: string, repair: boolean) {
   if (!fs.lstatSync(file, { throwIfNoEntry: false })?.isFile()) {
     return null;
   }
-  const sqlite = await import("aurotrone/plugin-sdk/sqlite-worker-runtime");
+  const sqlite = await import("max/plugin-sdk/sqlite-worker-runtime");
   const location = repair ? sqlite.resolveExistingSqliteFileUri(file) : file;
   using db = sqlite.openNodeSqliteDatabase(location, {
     readOnly: !repair,
@@ -28,7 +28,7 @@ async function checkCardOrphans(stateDir: string, repair: boolean) {
   if (!tables.length || !repair) {
     return tables.length ? "Workboard has orphaned card rows." : null;
   }
-  const { backupDoctorSqliteRepair } = await import("aurotrone/plugin-sdk/doctor-repair-runtime");
+  const { backupDoctorSqliteRepair } = await import("max/plugin-sdk/doctor-repair-runtime");
   const backup = await backupDoctorSqliteRepair(file, "workboard-card-orphans");
   sqlite.runSqliteImmediateTransactionSync(db, () => {
     for (const table of tables) {
@@ -42,12 +42,12 @@ async function checkCardOrphans(stateDir: string, repair: boolean) {
 }
 
 const RECOVERY =
-  "Workboard has retired pre-July 2026 plugin-state KV data. Install Aurotrone 2026.9.7 and run aurotrone doctor --fix before upgrading; the retained legacy rows have not been changed.";
+  "Workboard has retired pre-July 2026 plugin-state KV data. Install Max 2026.9.7 and run max doctor --fix before upgrading; the retained legacy rows have not been changed.";
 
 async function detectRetiredState(
   params: Parameters<PluginDoctorStateMigration["detectLegacyState"]>[0],
 ) {
-  const env = { ...params.env, AUROTRONE_STATE_DIR: params.stateDir };
+  const env = { ...params.env, MAX_STATE_DIR: params.stateDir };
   for (const [namespace, maxEntries] of [
     ["workboard.cards", 2000],
     ["workboard.boards", 200],

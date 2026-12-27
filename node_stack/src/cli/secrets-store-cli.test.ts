@@ -77,31 +77,31 @@ describe("secrets store CLI", () => {
   it.each(["set", "import"])("preserves credentials on redacted %s", async (command) => {
     const file = await inputFile(
       command === "set"
-        ? "__AUROTRONE_REDACTED__"
-        : "AUROTRONE_GATEWAY_TOKEN=__AUROTRONE_REDACTED__\n",
+        ? "__MAX_REDACTED__"
+        : "MAX_GATEWAY_TOKEN=__MAX_REDACTED__\n",
     );
     mocks.read.mockResolvedValue({ ok: true, value: "synthetic-existing-token" });
     await run(
       ...(command === "set"
-        ? ["set", "AUROTRONE_GATEWAY_TOKEN", "--value-file", file]
+        ? ["set", "MAX_GATEWAY_TOKEN", "--value-file", file]
         : ["import", "--from", file, "--yes"]),
     );
     expect(mocks.write).not.toHaveBeenCalled();
     expect(mocks.writeBatch).not.toHaveBeenCalled();
     expect(mocks.runtimeLogs.join("\n")).toContain(
-      "Skipped redacted value for AUROTRONE_GATEWAY_TOKEN; existing entry unchanged.",
+      "Skipped redacted value for MAX_GATEWAY_TOKEN; existing entry unchanged.",
     );
   });
 
   it("refuses a redacted import without a usable existing credential before writing other entries", async () => {
     const file = await inputFile(
-      "SERVICE_MODE=test\nAUROTRONE_GATEWAY_TOKEN=__AUROTRONE_REDACTED__\n",
+      "SERVICE_MODE=test\nMAX_GATEWAY_TOKEN=__MAX_REDACTED__\n",
     );
     mocks.read.mockResolvedValue({ ok: false, error: { code: "SECRET_STORE_NOT_FOUND" } });
     await expect(run("import", "--from", file, "--yes")).rejects.toThrow("__exit__:2");
     expect(mocks.write).not.toHaveBeenCalled();
     expect(mocks.writeBatch).not.toHaveBeenCalled();
-    expect(mocks.runtimeErrors.join("\n")).toContain("AUROTRONE_GATEWAY_TOKEN");
+    expect(mocks.runtimeErrors.join("\n")).toContain("MAX_GATEWAY_TOKEN");
   });
   it("escapes readable env values while preserving JSON and plain output", async () => {
     const value = "café\u001b[31m\noperator-forged\tend\rrow\u0007";

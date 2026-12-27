@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./client.js";
 import {
@@ -186,7 +186,7 @@ child.on("exit", (code, signal) => {
     const child = spawn(process.execPath, [launcherPath, nativePath], {
       detached: true,
       stdio: ["pipe", "pipe", "pipe"],
-      env: { HOME: root, AUROTRONE_STATE_DIR: path.join(root, "state") },
+      env: { HOME: root, MAX_STATE_DIR: path.join(root, "state") },
     });
     const exited = once(child, "exit");
     const client = CodexAppServerClient.fromTransport(child);

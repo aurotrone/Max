@@ -314,7 +314,7 @@ export class VisitorAccessService {
   private actionStore(assertCurrent?: () => void): PluginStateKeyedStore<VisitorGrant, 2> {
     if (!this.store.withCurrent) {
       throw new VisitorAccessError(
-        "This Gateway cannot authorize visitor grant writes. Update Aurotrone before managing visitors.",
+        "This Gateway cannot authorize visitor grant writes. Update Max before managing visitors.",
       );
     }
     return this.store.withCurrent({
@@ -337,7 +337,7 @@ export class VisitorAccessService {
     }
     if (!this.resolveGitHubAccount) {
       throw new VisitorAccessError(
-        "This Gateway cannot resolve GitHub accounts. Update Aurotrone before managing GitHub visitors.",
+        "This Gateway cannot resolve GitHub accounts. Update Max before managing GitHub visitors.",
       );
     }
     const result = await this.resolveGitHubAccount({ login: input.github, signal: this.signal });

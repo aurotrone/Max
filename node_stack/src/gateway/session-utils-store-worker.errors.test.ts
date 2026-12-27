@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { readSessionStoreTargetInventory } from "../config/sessions/session-store-target-inventory.js";
 import type { SessionStoreTargetInventoryRequest } from "../config/sessions/session-store-target-routing.js";
 import { formatErrorMessageForDisplay } from "../infra/error-diagnostics.js";
-import * as agentDatabase from "../state/aurotrone-agent-db-readonly.js";
+import * as agentDatabase from "../state/max-agent-db-readonly.js";
 import { errorShapeFromError } from "./error-shape.js";
 import { loadGatewaySessionEntryReadOnlyInWorker } from "./session-utils-store-worker.js";
 
@@ -54,7 +54,7 @@ it.each([
     const root = tempDirs.make("session-unavailable-");
     const storePath = path.join(root, "sessions.sqlite");
     fs.writeFileSync(storePath, "");
-    vi.spyOn(agentDatabase, "withAurotroneAgentDatabaseReadOnly").mockImplementation(() => {
+    vi.spyOn(agentDatabase, "withMaxAgentDatabaseReadOnly").mockImplementation(() => {
       if (failure !== undefined) {
         // oxlint-disable-next-line typescript/only-throw-error -- Verify diagnostics for native non-Error throws.
         throw failure;
@@ -65,7 +65,7 @@ it.each([
     const error = await loadGatewaySessionEntryReadOnlyInWorker({
       cfg: { session: { store: storePath } },
       key: "agent:main:main",
-      env: { AUROTRONE_STATE_DIR: root },
+      env: { MAX_STATE_DIR: root },
     }).catch((caught: unknown) => caught);
     expect(error).toMatchObject({ name: "SessionStoreUnavailableError", reason });
     const message = `Session stores for agent main are unavailable (${reason}${suffix}); retry after storage is available.`;

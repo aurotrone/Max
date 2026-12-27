@@ -32,8 +32,8 @@ it("repairs an included legacy config without flattening and restores both autho
       await withCliProcessScope(() => withCliCommandCleanup(false, async cleanup => {
       try {
       const env = process.env;
-      const stateDir = env.AUROTRONE_STATE_DIR;
-      const configPath = env.AUROTRONE_CONFIG_PATH;
+      const stateDir = env.MAX_STATE_DIR;
+      const configPath = env.MAX_CONFIG_PATH;
       const includePath = path.join(stateDir, "diagnostics.json");
       const rootBytes = '{\n  "diagnostics": { "$include": "diagnostics.json" }\n}\n';
       const includeBytes = '{\n  "otel": { "protocol": "grpc" }\n}\n';
@@ -44,7 +44,7 @@ it("repairs an included legacy config without flattening and restores both autho
       assert.equal(fs.readFileSync(configPath, "utf8"), rootBytes);
       assert.equal(fs.readFileSync(includePath, "utf8"), includeBytes);
       const prefix = resolvePrefix(env);
-      const target = path.join(prefix, "releases", "include-candidate", "aurotrone");
+      const target = path.join(prefix, "releases", "include-candidate", "max");
       fs.mkdirSync(target, { recursive: true });
       const pending = await createTrialPending({
         runId: "include-repair", target, previous: stateDir, version: VERSION,
@@ -75,15 +75,15 @@ it("repairs an included legacy config without flattening and restores both autho
       // discover that root's sibling include. Refuse before imaging or writing.
       const separateState = path.join(stateDir, "separate-state");
       fs.mkdirSync(separateState);
-      const externalEnv = { ...env, AUROTRONE_STATE_DIR: separateState };
-      env.AUROTRONE_STATE_DIR = separateState;
+      const externalEnv = { ...env, MAX_STATE_DIR: separateState };
+      env.MAX_STATE_DIR = separateState;
       const externalAdmission = await checkRelease().finally(() => {
-        env.AUROTRONE_STATE_DIR = stateDir;
+        env.MAX_STATE_DIR = stateDir;
       });
       assert.equal(externalAdmission.ok, false);
       assert.match(externalAdmission.reason, /cannot restore changed included config/);
       const externalPrefix = resolvePrefix(externalEnv);
-      const externalTarget = path.join(externalPrefix, "releases", "include-candidate", "aurotrone");
+      const externalTarget = path.join(externalPrefix, "releases", "include-candidate", "max");
       fs.mkdirSync(externalTarget, { recursive: true });
       const externalPending = await createTrialPending({
         runId: "external-include-repair", target: externalTarget, previous: separateState, version: VERSION,
@@ -119,8 +119,8 @@ it("repairs an included legacy config without flattening and restores both autho
         SystemRoot: process.env.SystemRoot,
         HOME: root,
         USERPROFILE: root,
-        AUROTRONE_STATE_DIR: root,
-        AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+        MAX_STATE_DIR: root,
+        MAX_CONFIG_PATH: path.join(root, "max.json"),
         XDG_CACHE_HOME: path.join(root, "cache"),
         JITI_FS_CACHE: "0",
       },

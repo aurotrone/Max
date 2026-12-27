@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 /* @vitest-environment-options {"url":"http://search-history.test/"} */
 
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { getChatHistoryLoadState } from "./chat-history-state.ts";
@@ -30,7 +30,7 @@ it.each([false, true])(
     const row = { key, agentId: "main", sessionId, kind: "direct" as const, updatedAt: 1 };
     const target = {
       ...nativeHistoryMessage(1, "Travel budget approved: reserve $480."),
-      __aurotrone: { id: messageId, seq: 1 },
+      __max: { id: messageId, seq: 1 },
     };
     const tail = {
       sessionId,

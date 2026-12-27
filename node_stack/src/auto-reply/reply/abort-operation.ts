@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   captureSessionMcpRuntimeRetirement,
   retireSessionMcpRuntime,
@@ -21,7 +21,7 @@ import {
   type SessionAbortTargetIdentity,
 } from "../../config/sessions/session-accessor.js";
 import { normalizeStoreSessionKey } from "../../config/sessions/store-entry.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { GatewayContextResolver } from "../../gateway/server-methods/types.js";
 import { logVerbose } from "../../globals.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -331,7 +331,7 @@ type RequesterSession = Pick<
 >;
 
 export async function stopSubagentsForRequester(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   requesterSessionKey?: string;
   requesterAgentId?: string;
   requesterSession?: RequesterSession;

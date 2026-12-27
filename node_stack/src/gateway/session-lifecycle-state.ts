@@ -1,4 +1,4 @@
-import { normalizeOptionalString as normalizeLifecycleRunId } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString as normalizeLifecycleRunId } from "@max/normalization-core/string-coerce";
 import { subagentRuns } from "../agents/subagents/registry/subagent-registry-memory.js";
 import { getRuntimeConfig } from "../config/io.js";
 import { applySessionEntryTargetOperation } from "../config/sessions/session-accessor.sqlite-entry.js";
@@ -13,7 +13,7 @@ import { composeSessionSourceAssertion } from "../config/sessions/session-source
 import { runSessionReadWithCapacityWait } from "../config/sessions/session-transcript-worker-resources.js";
 import { withOwnedSessionTranscriptWrites } from "../config/sessions/transcript-write-context.js";
 import { isTerminalSessionStatus } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getAgentEventLifecycleGeneration } from "../infra/agent-events.js";
 import { getAgentRunContext, isCronOwnedRestartRun } from "../infra/agent-run-registry.js";
 import { measureDiagnosticsTimelineSpan } from "../infra/diagnostics-timeline.js";
@@ -143,7 +143,7 @@ async function persistPreparedGatewaySessionLifecycleEvent(
   params: GatewaySessionLifecycleEventParams,
   phase: LifecyclePhase,
   sessionEntry: Awaited<ReturnType<typeof loadGatewaySessionEntryReadOnlyInWorker>>,
-  config: AurotroneConfig,
+  config: MaxConfig,
   resumeOnShutdown?: true,
   restartOperatorSource?: ReturnType<typeof captureSessionRestartOperatorSource>,
 ): Promise<void> {

@@ -239,12 +239,12 @@ async function writePtyInput(
   env: NodeJS.ProcessEnv,
   opts: { delay?: boolean } = {},
 ): Promise<void> {
-  const delayMs = readPositiveIntegerEnv("AUROTRONE_TUI_PTY_TYPE_DELAY_MS", env);
+  const delayMs = readPositiveIntegerEnv("MAX_TUI_PTY_TYPE_DELAY_MS", env);
   if (!delayMs || opts.delay === false) {
     pty.write(data);
     return;
   }
-  const chunkSize = readPositiveIntegerEnv("AUROTRONE_TUI_PTY_TYPE_CHUNK_SIZE", env) ?? 1;
+  const chunkSize = readPositiveIntegerEnv("MAX_TUI_PTY_TYPE_CHUNK_SIZE", env) ?? 1;
   const characters = Array.from(data);
   for (let idx = 0; idx < characters.length; idx += chunkSize) {
     pty.write(characters.slice(idx, idx + chunkSize).join(""));
@@ -255,7 +255,7 @@ async function writePtyInput(
 }
 
 function mirrorPtyOutput(data: string) {
-  const mirrorPath = process.env.AUROTRONE_TUI_PTY_MIRROR_PATH;
+  const mirrorPath = process.env.MAX_TUI_PTY_MIRROR_PATH;
   if (!mirrorPath) {
     return;
   }
@@ -285,9 +285,9 @@ function resolvePtyStartOptions(opts: PtyStartOptions) {
     }
   }
   return {
-    cols: readPtyDimensionEnv("AUROTRONE_TUI_PTY_COLS", 100, env),
+    cols: readPtyDimensionEnv("MAX_TUI_PTY_COLS", 100, env),
     env,
-    rows: readPtyDimensionEnv("AUROTRONE_TUI_PTY_ROWS", 30, env),
+    rows: readPtyDimensionEnv("MAX_TUI_PTY_ROWS", 30, env),
   };
 }
 

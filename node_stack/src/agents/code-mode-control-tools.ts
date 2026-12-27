@@ -1,4 +1,4 @@
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { isPlainObject } from "../utils.js";
 import { normalizeToolPolicyName } from "./tool-policy.js";
 import type { AnyAgentTool } from "./tools/common.js";

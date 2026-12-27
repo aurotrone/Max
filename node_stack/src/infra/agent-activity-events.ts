@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { isSyntheticMissingToolResult } from "../../packages/agent-core/src/harness/session/tool-result-pairing.js";
 import type { AgentActivityItem } from "../../packages/gateway-protocol/src/schema/logs-chat.js";
 import {
@@ -169,7 +169,7 @@ export function projectAgentHistoryActivity(
   let turn = 0;
   const entries = messages.map(({ messageId, message }) => {
     const record = asOptionalRecord(message);
-    const metadata = asOptionalRecord(record?.["__aurotrone"]);
+    const metadata = asOptionalRecord(record?.["__max"]);
     if (
       record?.role === "user" &&
       !metadata?.steerTargetRunId &&

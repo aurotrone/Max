@@ -74,22 +74,22 @@ describe("resolveDurableServiceCli", () => {
     runGlobalPackageUpdateSteps.mockReset();
     installedCopyErrors.mockReset();
   });
-  const stateEnv = () => ({ AUROTRONE_STATE_DIR: path.join(root, "state") });
+  const stateEnv = () => ({ MAX_STATE_DIR: path.join(root, "state") });
   const npxEntrypoint = (version = "1.2.3") => {
-    const npxPackage = path.join(root, ".npm", "_npx", version, "node_modules", "aurotrone");
+    const npxPackage = path.join(root, ".npm", "_npx", version, "node_modules", "max");
     fs.mkdirSync(npxPackage, { recursive: true });
     fs.writeFileSync(
       path.join(npxPackage, "package.json"),
-      JSON.stringify({ name: "aurotrone", version }),
+      JSON.stringify({ name: "max", version }),
     );
-    fs.writeFileSync(path.join(npxPackage, "aurotrone.mjs"), "");
+    fs.writeFileSync(path.join(npxPackage, "max.mjs"), "");
     fs.mkdirSync(path.join(npxPackage, "dist"), { recursive: true });
     fs.writeFileSync(path.join(npxPackage, "dist", "index.js"), "");
-    return path.join(npxPackage, "aurotrone.mjs");
+    return path.join(npxPackage, "max.mjs");
   };
   const durableCopy = () => {
     const prefix = resolveNpmGlobalPrefixLayoutFromPrefix(path.join(root, "state", "npm"));
-    const durable = path.join(prefix.globalRoot, "aurotrone", "aurotrone.mjs");
+    const durable = path.join(prefix.globalRoot, "max", "max.mjs");
     fs.mkdirSync(path.dirname(durable), { recursive: true });
     fs.writeFileSync(durable, "");
     return durable;
@@ -102,7 +102,7 @@ describe("resolveDurableServiceCli", () => {
 
     await expect(
       resolveDurableServiceCli(stateEnv(), { install: false, service: "gateway" }, entrypoint),
-    ).rejects.toThrow(/found 1\.0\.0.*npx aurotrone@1\.2\.3 gateway install --force/u);
+    ).rejects.toThrow(/found 1\.0\.0.*npx max@1\.2\.3 gateway install --force/u);
     expect(installedCopyErrors).toHaveBeenCalledWith(
       expect.objectContaining({ expectedVersion: "1.2.3" }),
     );
@@ -139,11 +139,11 @@ describe("resolveDurableServiceCli", () => {
         service === "gateway" ? path.join(path.dirname(durable), "dist", "index.js") : durable,
       );
 
-      const prefix = path.join(env.AUROTRONE_STATE_DIR, "git-install");
-      const release = path.join(prefix, "releases", "active", "aurotrone");
-      const launcher = path.join(prefix, "aurotrone-launcher.mjs");
+      const prefix = path.join(env.MAX_STATE_DIR, "git-install");
+      const release = path.join(prefix, "releases", "active", "max");
+      const launcher = path.join(prefix, "max-launcher.mjs");
       fs.mkdirSync(release, { recursive: true });
-      fs.symlinkSync(release, path.join(prefix, "aurotrone"), "junction");
+      fs.symlinkSync(release, path.join(prefix, "max"), "junction");
       fs.writeFileSync(launcher, "");
       const owned = (await args(reused?.entrypoint)).programArguments;
       if (service === "gateway") {
@@ -185,7 +185,7 @@ describe("resolveDurableServiceCli", () => {
     const packageRoot = path.dirname(durableCopy());
     const manifest = path.join(packageRoot, "package.json");
     const writeVersion = (version: string) =>
-      fs.writeFileSync(manifest, JSON.stringify({ name: "aurotrone", version }));
+      fs.writeFileSync(manifest, JSON.stringify({ name: "max", version }));
     const liveVersion = (): string => JSON.parse(fs.readFileSync(manifest, "utf8")).version;
     writeVersion("1.0.0");
     installedCopyErrors.mockImplementation(async ({ expectedVersion }) =>

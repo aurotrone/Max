@@ -53,7 +53,7 @@ const outcomes = [
   ["stopped", "The scheduler is stopped.", false, "cronError"],
   [
     "invalid-spec",
-    "Aurotrone couldn’t start this automation with its saved settings. Activity history may show a skipped entry for this attempt.",
+    "Max couldn’t start this automation with its saved settings. Activity history may show a skipped entry for this attempt.",
     true,
     "cronError",
   ],

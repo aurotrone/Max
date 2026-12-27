@@ -7,7 +7,7 @@ import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { resolveSandboxWorkspaceLayoutPaths } from "../agents/sandbox/shared.js";
 import { resolveLegacyWorkspaceSourcePaths } from "../agents/workspace-legacy-state.js";
 import { ensureAgentWorkspace } from "../agents/workspace.js";
-import { getRuntimeConfig, writeConfigFile, type AurotroneConfig } from "../config/config.js";
+import { getRuntimeConfig, writeConfigFile, type MaxConfig } from "../config/config.js";
 import { readConfigFileSnapshotWithPluginMetadata } from "../config/io.js";
 import {
   attachRuntimeConfigWriteApplication,
@@ -20,15 +20,15 @@ import {
 } from "../infra/state-migrations.workspace-setup.js";
 import { resetLogger } from "../logging/logger.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { gatewayKernelLogs } from "./server-kernel.js";
 import { startGatewayServerCore as startGatewayServer } from "./server-start.js";
 import { connectGatewayClient } from "./test-helpers.e2e.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 
-type Agents = NonNullable<AurotroneConfig["agents"]>;
+type Agents = NonNullable<MaxConfig["agents"]>;
 type ConfigSnapshot = Awaited<ReturnType<typeof readConfigFileSnapshotWithPluginMetadata>>;
 const gateway = { mode: "local", bind: "loopback", auth: { mode: "none" } } as const;
 const config = (entries: Agents["entries"], defaults?: Agents["defaults"]) => ({
@@ -37,19 +37,19 @@ const config = (entries: Agents["entries"], defaults?: Agents["defaults"]) => ({
 });
 const legacyBytes = JSON.stringify({ version: 1, setupCompletedAt: "2026-07-15T00:00:00.000Z" });
 const currentWorkspace = () => resolveAgentWorkspaceDir(getRuntimeConfig(), "main");
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
 let client: Awaited<ReturnType<typeof connectGatewayClient>> | undefined;
 const requestRecoveryRestart = vi.fn(() => {
   throw new Error("workspace readiness must not request a recovery restart");
 });
 beforeEach(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "ws-readiness",
     env: {
       ...KERNEL_TEST_ENV,
       VITEST: process.env.VITEST,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
   });
 });
@@ -62,12 +62,12 @@ async function close() {
 
 async function writeLegacyWorkspace(dir: string, bytes = legacyBytes) {
   await fs.mkdir(dir, { recursive: true });
-  const sourcePath = path.join(dir, "aurotrone-workspace-state.json");
+  const sourcePath = path.join(dir, "max-workspace-state.json");
   await fs.writeFile(sourcePath, bytes);
   return sourcePath;
 }
 
-async function migrate(cfg: AurotroneConfig) {
+async function migrate(cfg: MaxConfig) {
   const stateDir = state.stateDir;
   const detected = await detectLegacyWorkspaceState({
     cfg,
@@ -115,7 +115,7 @@ it("refuses every owned session workspace without reading its store on the main 
   await state.writeConfig({
     ...config(agents),
     session: { store: storePath },
-  } satisfies AurotroneConfig);
+  } satisfies MaxConfig);
   const addLegacyWorkspace = async (agentId: keyof typeof agents, sessionKey: string) => {
     const agent = agents[agentId];
     const { sandboxWorkspaceDir } = resolveSandboxWorkspaceLayoutPaths({
@@ -152,7 +152,7 @@ it("refuses every owned session workspace without reading its store on the main 
     addLegacyWorkspace("main", "agent:secondary:first"),
     addLegacyWorkspace("secondary", "agent:main:first"),
   ]);
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   const prepare = vi.spyOn(DatabaseSync.prototype, "prepare");
 
   const port = await getFreePort();
@@ -195,12 +195,12 @@ it("refuses a secondary workspace from the supplied snapshot even after disk con
 it.for(["managed write", "file watcher"])(
   "rejects an unmigrated workspace switch before publication via %s",
   async (ingress, { signal }) => {
-    state.envVars.AUROTRONE_TEST_MINIMAL_GATEWAY = undefined;
+    state.envVars.MAX_TEST_MINIMAL_GATEWAY = undefined;
     state.applyEnv();
     const oldWorkspace = state.workspaceDir;
     const nextWorkspace = state.path("retained", "workspace-".repeat(10));
     const reloadError = vi.spyOn(gatewayKernelLogs.logReload, "error");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...config({ main: { workspace: oldWorkspace } }, { workspace: nextWorkspace }),
       logging: { level: "silent", consoleLevel: "silent" },
     };
@@ -230,7 +230,7 @@ it.for(["managed write", "file watcher"])(
       url: `ws://127.0.0.1:${port}`,
       scopes: ["operator.admin"],
     });
-    const nextConfig: AurotroneConfig = {
+    const nextConfig: MaxConfig = {
       ...cfg,
       agents: { ...cfg.agents, entries: { main: { workspace: nextWorkspace } } },
     };
@@ -243,8 +243,8 @@ it.for(["managed write", "file watcher"])(
           raw: JSON.stringify(nextConfig),
           baseHash: snapshot.hash,
         }),
-      ).rejects.toThrow("aurotrone doctor --fix");
-      await expect(writeConfigFile(nextConfig)).rejects.toThrow("aurotrone doctor --fix");
+      ).rejects.toThrow("max doctor --fix");
+      await expect(writeConfigFile(nextConfig)).rejects.toThrow("max doctor --fix");
       expect(await fs.readFile(state.configPath, "utf8")).toBe(originalBytes);
     } else {
       await state.writeConfig(nextConfig);
@@ -253,7 +253,7 @@ it.for(["managed write", "file watcher"])(
           timeout: 5_000,
         })
         .toBe(true);
-      expect(reloadError).toHaveBeenCalledWith(expect.stringContaining("aurotrone doctor --fix"));
+      expect(reloadError).toHaveBeenCalledWith(expect.stringContaining("max doctor --fix"));
       expect(JSON.parse(await fs.readFile(state.configPath, "utf8"))).toEqual(nextConfig);
     }
     expect(currentWorkspace()).toBe(oldWorkspace);

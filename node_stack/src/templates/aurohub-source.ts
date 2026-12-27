@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
-import { flattenMarkdownToPlainText } from "@aurotrone/normalization-core/markdown-plain-text";
-import { isRecord as isJsonObject } from "@aurotrone/normalization-core/record-coerce";
+import { flattenMarkdownToPlainText } from "@max/normalization-core/markdown-plain-text";
+import { isRecord as isJsonObject } from "@max/normalization-core/record-coerce";
 import { MAX_TEMPLATE_INLINE_PERSONALITY_BYTES } from "../../packages/gateway-protocol/src/template-source-limits.js";
 import { stripFrontmatterBlock } from "../../packages/markdown-core/src/frontmatter.js";
 import {
@@ -374,7 +374,7 @@ async function readAuroHubTemplateContents(
     const artifactByteLength = (await fs.stat(download.archivePath)).size;
     const extracted = await withExtractedArchiveRoot({
       archivePath: download.archivePath,
-      tempDirPrefix: "aurotrone-template-catalog-",
+      tempDirPrefix: "max-template-catalog-",
       timeoutMs: params.timeoutMs ?? AUROHUB_TIMEOUT_MS,
       rootMarkers: ["package.json", "AURO.md"],
       onExtracted: async (rootDir) => {
@@ -649,7 +649,7 @@ export async function withResolvedAuroHubSource<T>(
     using extraction = startTemplateAddStage("source.extract");
     const extracted = await withExtractedArchiveRoot({
       archivePath: download.archivePath,
-      tempDirPrefix: "aurotrone-template-source-",
+      tempDirPrefix: "max-template-source-",
       timeoutMs: params.timeoutMs ?? AUROHUB_TIMEOUT_MS,
       rootMarkers: ["package.json", "AURO.md"],
       onExtracted: async (rootDir) => {

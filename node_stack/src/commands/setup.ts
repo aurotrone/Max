@@ -14,7 +14,7 @@ import {
 } from "../config/agent-roster-provenance.js";
 import { getConfigValueAtPath } from "../config/config-paths.js";
 import { applyImplicitAgentRosterDefaults } from "../config/implicit-agent-roster.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { defaultRuntime, writeRuntimeJson } from "../runtime.js";
@@ -58,12 +58,12 @@ async function readSetupConfig(
       import("../config/issue-format.js"),
     ]);
     writeRuntimeJson(runtime, {
-      ...formatCliJsonFailure(`Aurotrone config is invalid: ${shortenHomePath(io.configPath)}`),
+      ...formatCliJsonFailure(`Max config is invalid: ${shortenHomePath(io.configPath)}`),
       issues: normalizeConfigIssues(snapshot.issues),
     });
   }
   runtime.error(
-    `Config invalid at ${(await import("../config/logging.js")).formatConfigFilePath(io.configPath)}. Run \`${formatCliCommand("aurotrone doctor --fix")}\` to apply supported repairs, then re-run setup.`,
+    `Config invalid at ${(await import("../config/logging.js")).formatConfigFilePath(io.configPath)}. Run \`${formatCliCommand("max doctor --fix")}\` to apply supported repairs, then re-run setup.`,
   );
   runtime.exit(1);
   return undefined;
@@ -79,7 +79,7 @@ async function planSetupConfig(snapshot: ConfigFileSnapshot, opts: SetupOptions 
     !snapshot.exists ||
     (!hasResolvedRosterBeforeMigrations(snapshot) && !configIncludeOwnsAgentRoster(snapshot));
   const cfg = shouldPersistRoster
-    ? (applyImplicitAgentRosterDefaults(snapshot.sourceConfig) as AurotroneConfig)
+    ? (applyImplicitAgentRosterDefaults(snapshot.sourceConfig) as MaxConfig)
     : snapshot.sourceConfig;
   const authoredDefaults = cfg.agents?.defaults ?? {};
   const resolvedDefaults = resolvedConfig.agents?.defaults ?? authoredDefaults;
@@ -138,7 +138,7 @@ async function planSetupConfig(snapshot: ConfigFileSnapshot, opts: SetupOptions 
     !defaultEntryWorkspace &&
     isInheritedPath(["agents", "defaults", "workspace"]);
 
-  const applyWrites = (base: AurotroneConfig): AurotroneConfig => {
+  const applyWrites = (base: MaxConfig): MaxConfig => {
     let next = base;
     if (shouldPersistRoster) {
       next = {
@@ -227,7 +227,7 @@ async function planSetupConfig(snapshot: ConfigFileSnapshot, opts: SetupOptions 
           ...(shouldWriteSkipBootstrap ? { skipBootstrap: true } : {}),
         },
       },
-    } satisfies AurotroneConfig,
+    } satisfies MaxConfig,
     allowIncludeAncestorExplicitSetPaths:
       writeInheritedWorkspaceOverride || shouldWriteSkipBootstrap || shouldWriteGatewayMode,
   };
@@ -347,7 +347,7 @@ async function setupWithGatewayOwner(
       ]);
     assertConfigWriteAllowedInCurrentMode({ configPath: snapshot.path });
     const env = writeOptions.envSnapshotForRestore ?? process.env;
-    const author = (nextConfig: AurotroneConfig, explicitSetPaths?: string[][]) =>
+    const author = (nextConfig: MaxConfig, explicitSetPaths?: string[][]) =>
       prepareConfigWriteValues({ snapshot, nextConfig, explicitSetPaths, env }).authoredConfig;
     const change = await prepareConfigOwnerChange({
       snapshot,
@@ -415,9 +415,9 @@ function finishSetup(
   runtime.log(`Sessions OK: ${displayPath(result.sessionsDir)}`);
   runtime.log("");
   runtime.log("Setup complete: config, workspace, and session directories are ready.");
-  runtime.log(`Next guided path: ${formatCliCommand("aurotrone onboard")}.`);
+  runtime.log(`Next guided path: ${formatCliCommand("max onboard")}.`);
   runtime.log(
-    `Next targeted changes: ${formatCliCommand("aurotrone configure")} for models, channels, Gateway, plugins, skills, and health checks.`,
+    `Next targeted changes: ${formatCliCommand("max configure")} for models, channels, Gateway, plugins, skills, and health checks.`,
   );
-  runtime.log(`Add a chat channel later: ${formatCliCommand("aurotrone channels add")}.`);
+  runtime.log(`Add a chat channel later: ${formatCliCommand("max channels add")}.`);
 }

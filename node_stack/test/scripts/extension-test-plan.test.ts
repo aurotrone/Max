@@ -101,7 +101,7 @@ describe("extension executable test plans", () => {
     expect(cost(workerConfig, 2, files)).toBe(34);
     timings[key(workerConfig, files)!] = 60;
     expect(cost(workerConfig, 2, files)).toBe(60);
-    const parallelEnv = { AUROTRONE_VITEST_MAX_WORKERS: "2", AUROTRONE_TEST_PROJECTS_PARALLEL: "2" };
+    const parallelEnv = { MAX_VITEST_MAX_WORKERS: "2", MAX_TEST_PROJECTS_PARALLEL: "2" };
     const parallelKey = key(workerConfig, files, parallelEnv)!;
     expect(cost(workerConfig, 2, files, parallelEnv)).toBe(60);
     timings[parallelKey] = 25;
@@ -115,8 +115,8 @@ describe("extension executable test plans", () => {
     });
     expect(cost(telegramConfig, 2, files)).toBe(9);
     samples.mockReturnValue({
-      ...singleton(one!, 100, { AUROTRONE_VITEST_MAX_WORKERS: "8" }),
-      ...singleton(two!, 100, { AUROTRONE_VITEST_MAX_WORKERS: "2", MODE: "other" }),
+      ...singleton(one!, 100, { MAX_VITEST_MAX_WORKERS: "8" }),
+      ...singleton(two!, 100, { MAX_VITEST_MAX_WORKERS: "2", MODE: "other" }),
     });
     expect(cost(workerConfig, 2, files)).toBe(16);
   });
@@ -132,7 +132,7 @@ describe("extension executable test plans", () => {
     expect(shards).toHaveLength(1);
     expect(shards[0]).toMatchObject({
       configs: [workerConfig],
-      env: { AUROTRONE_VITEST_MAX_WORKERS: "2", AUROTRONE_TEST_PROJECTS_PARALLEL: "2" },
+      env: { MAX_VITEST_MAX_WORKERS: "2", MAX_TEST_PROJECTS_PARALLEL: "2" },
       planConcurrency: 1,
       requiresDist: false,
     });
@@ -148,10 +148,10 @@ describe("extension executable test plans", () => {
       const selected = `${root}/${snapshot}.test.ts`;
       const files = [
         `${root}/package.json`,
-        `${root}/aurotrone.plugin.json`,
+        `${root}/max.plugin.json`,
         `extensions/${snapshot}/package.json`,
-        `extensions/manifest-${snapshot}/aurotrone.plugin.json`,
-        `extensions/nested/${snapshot}/aurotrone.plugin.json`,
+        `extensions/manifest-${snapshot}/max.plugin.json`,
+        `extensions/nested/${snapshot}/max.plugin.json`,
         selected,
         `extensions/unrelated/ignored.test.ts`,
         `${root}/browser/ui.test.ts`,
@@ -285,7 +285,7 @@ describe("extension executable test plans", () => {
     writeFileSync(includeFile, JSON.stringify(["extensions/telegram/src/api-fetch.live.test.ts"]));
     expect(
       buildVitestRunPlans([config], process.cwd(), undefined, {
-        env: { AUROTRONE_VITEST_INCLUDE_FILE: includeFile },
+        env: { MAX_VITEST_INCLUDE_FILE: includeFile },
       }),
     ).toEqual([]);
   });
@@ -295,7 +295,7 @@ describe("extension executable test plans", () => {
     vi.spyOn(extensionTestPlan, "createExtensionTestProcessTargetChunks").mockImplementation(
       (config, roots, args) => (config === telegramConfig ? [] : original(config, roots, args)),
     );
-    const plans = withEnv({ AUROTRONE_TEST_PROJECTS_LEAF_SHARDS: "1" }, () =>
+    const plans = withEnv({ MAX_TEST_PROJECTS_LEAF_SHARDS: "1" }, () =>
       buildFullSuiteVitestRunPlans([]),
     );
     expect(plans.some((plan) => plan.config === telegramConfig)).toBe(false);

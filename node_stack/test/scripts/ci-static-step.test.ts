@@ -20,7 +20,7 @@ finish_static_checks`,
       kind,
       String(status),
     ],
-    { encoding: "utf8", env: { ...process.env, AUROTRONE_CI_STATIC_EVIDENCE: evidence } },
+    { encoding: "utf8", env: { ...process.env, MAX_CI_STATIC_EVIDENCE: evidence } },
   );
 }
 

@@ -6,7 +6,7 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import type { AgentEventRuntimePayload } from "../infra/agent-events.js";
 import { NODE_WORKER_SUPERVISOR_PROTOCOL_FEATURE } from "../infra/node-runner-inventory.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { GATEWAY_EVENT_NODE_RUNNER_INVENTORY_CHANGED } from "./events.js";
 import { updateNodeRunnerInventory } from "./node-registry-private.js";
 import type { GatewayBroadcastOpts } from "./server-broadcast-types.js";
@@ -230,7 +230,7 @@ async function withNodeSessionReader(
     pausePairing: () => { entered: Promise<void>; resume: () => void };
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = {};
     setRuntimeConfigSnapshot(cfg);
     const readable = "agent:main:node-readable";
@@ -775,7 +775,7 @@ test.each([true, false])(
       updatedAtMs: 1,
     };
 
-    runtime.broadcastVoiceWakeChanged(["aurotrone"]);
+    runtime.broadcastVoiceWakeChanged(["max"]);
     if (hasGeneration) {
       runtime.broadcastVoiceWakeRoutingChanged(routing);
     }
@@ -796,7 +796,7 @@ test.each([true, false])(
     }
 
     expect(frames.map((frame) => JSON.parse(frame))).toEqual([
-      { type: "event", event: "voicewake.changed", payload: { triggers: ["aurotrone"] } },
+      { type: "event", event: "voicewake.changed", payload: { triggers: ["max"] } },
       ...(hasGeneration
         ? [{ type: "event", event: "voicewake.routing.changed", payload: { config: routing } }]
         : []),

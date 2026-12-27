@@ -89,7 +89,7 @@ vi.mock("../secrets/plan.js", () => loaded.mark("secrets-plan-runtime"));
 
 function makeProgram(): Command {
   const program = new Command();
-  program.name("aurotrone");
+  program.name("max");
   program.exitOverride();
   return program;
 }

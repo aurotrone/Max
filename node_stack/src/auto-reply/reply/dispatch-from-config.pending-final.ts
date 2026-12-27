@@ -14,7 +14,7 @@ type PendingFinalDeliveryIdentity = NonNullable<
 type PendingFinalDeliveryOptions = { preserveActivity?: boolean };
 
 const terminalReceipts = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pendingFinalDeliveryReceipts"),
+  Symbol.for("max.pendingFinalDeliveryReceipts"),
   () =>
     new WeakMap<
       PendingFinalDeliveryIdentity,

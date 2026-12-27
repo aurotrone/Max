@@ -1,7 +1,7 @@
 ---
 summary: "Connect OpenAI with an API key, Codex subscription, or Sign in with ChatGPT"
 read_when:
-  - You are connecting OpenAI to Aurotrone for the first time
+  - You are connecting OpenAI to Max for the first time
   - You want Codex subscription auth instead of API keys
   - You are recovering a broken Codex OAuth route or a long-context budget
 title: "OpenAI setup"
@@ -23,18 +23,18 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
       </Step>
       <Step title="Run onboarding">
         ```bash
-        aurotrone onboard --auth-choice openai-api-key
+        max onboard --auth-choice openai-api-key
         ```
 
         Or pass the key directly:
 
         ```bash
-        aurotrone onboard --openai-api-key "$OPENAI_API_KEY"
+        max onboard --openai-api-key "$OPENAI_API_KEY"
         ```
       </Step>
       <Step title="Verify the model is available">
         ```bash
-        aurotrone models list --provider openai
+        max models list --provider openai
         ```
       </Step>
     </Steps>
@@ -44,9 +44,9 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
     | Model ref        | Runtime policy or route facts                                 | Route                     | Auth                              |
     | ---------------- | ------------------------------------------------------------- | ------------------------- | --------------------------------- |
     | `openai/gpt-5.6` | unset/`auto`, exact official HTTPS native route, no request override | Codex may be selected     | Ordered API-key auth profile      |
-    | `openai/gpt-5.6` | provider/model `agentRuntime.id: "aurotrone"`                  | Aurotrone embedded runtime | Selected `openai` API-key profile |
+    | `openai/gpt-5.6` | provider/model `agentRuntime.id: "max"`                  | Max embedded runtime | Selected `openai` API-key profile |
     | `openai/gpt-5.5` | explicit provider/model `agentRuntime.id`                     | Selected agent runtime    | Selected OpenAI API-key profile   |
-    | `openai/*`       | authored Completions, custom, or request override | Aurotrone embedded runtime | Credential type remains unchanged |
+    | `openai/*`       | authored Completions, custom, or request override | Max embedded runtime | Credential type remains unchanged |
     | `openai/*`       | plaintext official HTTP endpoint                  | Rejected                 | Credential is not sent             |
 
     <Note>
@@ -54,7 +54,7 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
     route may select the Codex app-server harness implicitly. For API-key auth
     on an agent model, create an `openai` API-key auth profile and order it with
     `auth.order.openai`; `OPENAI_API_KEY` remains the direct fallback for
-    non-agent OpenAI API surfaces. Run `aurotrone doctor --fix` to migrate older
+    non-agent OpenAI API surfaces. Run `max doctor --fix` to migrate older
     legacy Codex auth-order entries.
     </Note>
 
@@ -83,7 +83,7 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
     `openai/gpt-5.5` explicitly.
 
     <Warning>
-    Aurotrone does **not** expose `gpt-5.3-codex-spark` on the direct OpenAI
+    Max does **not** expose `gpt-5.3-codex-spark` on the direct OpenAI
     API-key route. It is available only through Codex subscription catalog
     entries when your signed-in account exposes it.
     </Warning>
@@ -98,13 +98,13 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
     <Steps>
       <Step title="Run Codex OAuth">
         ```bash
-        aurotrone onboard --auth-choice openai
+        max onboard --auth-choice openai
         ```
 
         Or run OAuth directly:
 
         ```bash
-        aurotrone models auth login --provider openai
+        max models auth login --provider openai
         ```
 
         Codex login shows a one-time device code, so it also works on headless
@@ -114,16 +114,16 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
       <Step title="Use the standard OpenAI model route">
         <a id="use-the-canonical-openai-model-route" />
         ```bash
-        aurotrone config set agents.defaults.model.primary openai/gpt-6-astra
+        max config set agents.defaults.model.primary openai/gpt-6-astra
         ```
 
         No runtime config is required: this official HTTPS route may select the
-        Codex app-server runtime automatically, and Aurotrone installs the
+        Codex app-server runtime automatically, and Max installs the
         bundled Codex plugin when needed.
       </Step>
       <Step title="Verify Codex auth is available">
         ```bash
-        aurotrone models list --provider openai
+        max models list --provider openai
         ```
 
         After the gateway is running, send `/codex status` or `/codex models`
@@ -138,9 +138,9 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
     | `openai/gpt-6-astra`     | unset/`auto`, exact official HTTPS native route, no request override | Codex may be selected                                    | Codex sign-in, or an ordered `openai` auth profile |
     | `openai/gpt-5.6-terra`   | unset/`auto`, exact official HTTPS native route, no request override | Codex may be selected                                    | Codex sign-in when the catalog exposes Terra       |
     | `openai/gpt-5.6-luna`    | unset/`auto`, exact official HTTPS native route, no request override | Codex may be selected                                    | Codex sign-in when the catalog exposes Luna        |
-    | `openai/gpt-6-astra`     | provider/model `agentRuntime.id: "aurotrone"`                  | Aurotrone embedded runtime, internal Codex-auth transport | Selected `openai` OAuth profile                    |
+    | `openai/gpt-6-astra`     | provider/model `agentRuntime.id: "max"`                  | Max embedded runtime, internal Codex-auth transport | Selected `openai` OAuth profile                    |
     | `openai/gpt-5.5`         | explicit provider/model `agentRuntime.id`                     | Selected agent runtime                                   | Selected OpenAI auth profile                       |
-    | `openai/*`               | authored Completions, custom, or request override | Aurotrone embedded runtime                                | Credential requirement remains route-specific      |
+    | `openai/*`               | authored Completions, custom, or request override | Max embedded runtime                                | Credential requirement remains route-specific      |
     | `openai/*`               | plaintext official HTTP endpoint                  | Rejected                                                 | Credential is not sent                              |
     | Legacy Codex GPT-5.5 ref | repaired by doctor                                            | Rewritten to `openai/gpt-5.5`                            | Migrated OpenAI OAuth profile                      |
     | `codex-cli/gpt-5.5`      | repaired by doctor                                            | Rewritten to `openai/gpt-5.5`                            | Codex app-server auth                              |
@@ -148,7 +148,7 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
     <Warning>
     Fresh subscription setup uses `openai/gpt-6-astra`; if the account does not
     expose Astra, select an available model explicitly. Run
-    `aurotrone doctor --fix` to migrate legacy Codex GPT refs. `gpt-5.3-codex-spark`
+    `max doctor --fix` to migrate legacy Codex GPT refs. `gpt-5.3-codex-spark`
     is available only when your Codex subscription catalog advertises it, never
     on direct API-key or Azure routes.
     </Warning>
@@ -172,7 +172,7 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
     ```
 
     With an API-key backup, keep the selected model under `openai/*` and put
-    the auth order under `openai`. Aurotrone tries the subscription first, then
+    the auth order under `openai`. Max tries the subscription first, then
     the API key, while staying on the Codex harness:
 
     ```json5
@@ -195,32 +195,32 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
     ```
 
     <Note>
-    Onboarding does not import OAuth material from `~/.codex`. Aurotrone stores
+    Onboarding does not import OAuth material from `~/.codex`. Max stores
     Codex login credentials in its own agent auth store.
     </Note>
 
     ### Check and recover Codex OAuth routing
 
     ```bash
-    aurotrone models status
-    aurotrone models auth list --provider openai
-    aurotrone config get agents.defaults.model --json
-    aurotrone config get models.providers.openai.agentRuntime --json
+    max models status
+    max models auth list --provider openai
+    max config get agents.defaults.model --json
+    max config get models.providers.openai.agentRuntime --json
     ```
 
     For a specific agent, add `--agent <id>`:
 
     ```bash
-    aurotrone models status --agent <id>
-    aurotrone models auth list --agent <id> --provider openai
+    max models status --agent <id>
+    max models auth list --agent <id> --provider openai
     ```
 
     If an older config still has legacy Codex GPT refs, or a stale OpenAI
     runtime session pin without explicit runtime config, repair it:
 
     ```bash
-    aurotrone doctor --fix
-    aurotrone config validate
+    max doctor --fix
+    max config validate
     ```
 
     If the account shows `blocked:subscription_limit`, check the reset time on
@@ -231,38 +231,38 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
     If the account is missing or the sign-in is no longer valid:
 
     ```bash
-    aurotrone models auth login --provider openai
-    aurotrone models status --probe --probe-provider openai
+    max models auth login --provider openai
+    max models status --probe --probe-provider openai
     ```
 
     Use `--profile-id` for multiple Codex OAuth logins in the same agent, then
     control them via auth ordering or `/model ...@<profileId> -s`:
 
     ```bash
-    aurotrone models auth login --provider openai --profile-id openai:ritsuko
-    aurotrone models auth login --provider openai --profile-id openai:lain
+    max models auth login --provider openai --profile-id openai:ritsuko
+    max models auth login --provider openai --profile-id openai:lain
     ```
 
-    Run `aurotrone doctor --fix` to migrate older legacy OpenAI Codex prefix
+    Run `max doctor --fix` to migrate older legacy OpenAI Codex prefix
     profile ids and order entries before relying on profile ordering.
 
     ### Advanced Account Security recovery
 
     OpenAI's [Advanced Account Security](https://help.openai.com/en/articles/20001221-advanced-account-security)
     enrollment signs you out of all devices and shortens active sessions.
-    If Aurotrone's OAuth credential stops working, sign in again with your
+    If Max's OAuth credential stops working, sign in again with your
     enrolled passkey or security key for the agent and profile that own the
     failing route. Stop the Gateway through its service owner before these
     commands, then restart it afterward:
 
     ```bash
-    aurotrone models auth login --agent <id> --provider openai --method oauth --profile-id <profileId>
-    aurotrone models status --agent <id> --probe --probe-provider openai --probe-profile <profileId>
+    max models auth login --agent <id> --provider openai --method oauth --profile-id <profileId>
+    max models status --agent <id> --probe --probe-provider openai --probe-profile <profileId>
     ```
 
     Login's `--profile-id` requires offline login; the probe selects a profile
     with `--probe-profile`. A standalone `codex login` does not replace an
-    Aurotrone-managed profile; see
+    Max-managed profile; see
     the [Codex authentication reference](/plugins/codex-harness/auth#auth-and-environment-isolation).
     Verify the model with a real request, since a listing or completed browser
     callback does not prove access. If sign-in still fails, report the sanitized
@@ -278,28 +278,28 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
     ### Doctor warning
 
     If legacy Codex model refs or stale OpenAI runtime pins remain in config
-    or session state, `aurotrone doctor --fix` rewrites them to `openai/*` with
-    the Codex runtime unless Aurotrone is explicitly configured.
+    or session state, `max doctor --fix` rewrites them to `openai/*` with
+    the Codex runtime unless Max is explicitly configured.
 
     ### Context window defaults and long-context opt-in
 
     | Key | Meaning |
     | --- | --- |
     | `contextWindow` | The model's native window. |
-    | `contextTokens` | How much of that window Aurotrone uses for active input. |
+    | `contextTokens` | How much of that window Max uses for active input. |
 
     ChatGPT/Codex OAuth follows the account catalog (commonly `272000` tokens
     for GPT-5.6). Direct API-key GPT-5.5 and GPT-5.6 also default to `272000`
     `contextTokens`, although the API window is `1050000` with `128000` maximum
     output. Override with `models.providers.openai.models[].contextTokens` on the
     exact model entry. Reserving full output gives a safe active input of
-    `1050000 - 128000 = 922000`. Embedded Aurotrone compacts at 85% of
+    `1050000 - 128000 = 922000`. Embedded Max compacts at 85% of
     `contextTokens` (see [compaction](/concepts/compaction)); native Codex owns
     its window and compaction. See the official
     [model comparison](https://developers.openai.com/api/docs/models/compare)
     and [GPT-5.5 model page](https://developers.openai.com/api/docs/models/gpt-5.5).
 
-    #### Embedded Aurotrone translation
+    #### Embedded Max translation
 
     Pin Sol to the embedded runtime with Fast mode:
 
@@ -325,7 +325,7 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
           model: { primary: "openai/gpt-5.6-sol" },
           models: {
             "openai/gpt-5.6-sol": {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               params: {
                 fastMode: true,
               },
@@ -338,7 +338,7 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
 
     #### Native Codex translation
 
-    Keep the same Aurotrone model selection, but make Codex the explicit runtime:
+    Keep the same Max model selection, but make Codex the explicit runtime:
 
     ```json5
     {
@@ -380,7 +380,7 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
     ### Catalog recovery
 
     If live Codex discovery omits `gpt-5.5` for an authenticated account,
-    Aurotrone adds the row so cron, sub-agent, and default-model runs do not fail
+    Max adds the row so cron, sub-agent, and default-model runs do not fail
     with `Unknown model`.
 
   </Tab>
@@ -394,31 +394,31 @@ choose based on model access, hosted plugins, usage tracking, and permissions.
 
 ## Sign in with ChatGPT
 
-Use Sign in with ChatGPT (SIWC) to authorize Aurotrone to use your eligible
+Use Sign in with ChatGPT (SIWC) to authorize Max to use your eligible
 ChatGPT plan for Responses API requests. Your account and workspace must support
 token sharing. On ChatGPT Business, your workspace admin controls whether
-Aurotrone can use the workspace plan. See [SIWC usage limits](/providers/openai/authentication#sign-in-with-chatgpt-usage-limits)
+Max can use the workspace plan. See [SIWC usage limits](/providers/openai/authentication#sign-in-with-chatgpt-usage-limits)
 to check your own app limit or the workspace sharing cap.
 
 SIWC does not support OpenAI-hosted plugins or connected apps yet. Those require
 a Codex credential with connector invocation scope, which device-code login does
-not grant. Aurotrone tools and locally configured plugins can still use their own
+not grant. Max tools and locally configured plugins can still use their own
 credentials. See
 [OpenAI authentication](/providers/openai/authentication) to compare the methods.
 
-Run this on the computer running Aurotrone:
+Run this on the computer running Max:
 
 ```bash
-aurotrone models auth login --provider openai --method siwc
+max models auth login --provider openai --method siwc
 ```
 
 Approve token sharing during sign-in to enable model calls. If you grant identity
-permissions only, Aurotrone saves the account but asks you to enable sharing or
+permissions only, Max saves the account but asks you to enable sharing or
 choose another credential before inference.
 
 The browser returns to `http://localhost:PORT/auth/callback`, with a new free
 `PORT` each sign-in. If your browser runs on another computer, forward the port
-shown with the link to Aurotrone's IPv4 loopback first, for example:
+shown with the link to Max's IPv4 loopback first, for example:
 
 ```bash
 ssh -N -L PORT:127.0.0.1:PORT user@gateway-host
@@ -440,7 +440,7 @@ workspace** in the sign-in prompt.
   speech synthesis, or memory embeddings. Configure a separate
   compatible credential for those tools.
 - Responses requests use HTTP streaming. WebSocket inference and SIWC quota
-  reporting in Aurotrone are not available.
+  reporting in Max are not available.
 - With the Codex runtime, SIWC requires a managed local process and an isolated
   agent home. Automatic context summarization is supported; manual `/compact`,
   remote execution, and supervised sessions are unavailable with this credential.

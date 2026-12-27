@@ -1,8 +1,8 @@
 import { isUtf8 } from "node:buffer";
 import fs from "node:fs/promises";
-import { readRegularFile } from "@aurotrone/fs-safe/advanced";
-import { normalizeMimeType } from "@aurotrone/media-core/mime";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { readRegularFile } from "@max/fs-safe/advanced";
+import { normalizeMimeType } from "@max/media-core/mime";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import type { Command } from "commander";
 import {
   buildCloudflareAccessHeaders,
@@ -88,7 +88,7 @@ async function fetchJoinPayload(
     signal?.throwIfAborted();
     const guarded = await fetchWithSsrFGuard({
       url: target.toString(),
-      auditContext: "aurotrone-connect-join",
+      auditContext: "max-connect-join",
       maxRedirects: 0,
       requireHttps: target.protocol === "https:",
       timeoutMs: JOIN_FETCH_TIMEOUT_MS,
@@ -166,18 +166,18 @@ function formatMissingTargetError(
     ...(opts.commands ? ["--commands", quote(opts.commands.join(","))] : []),
     ...(opts.allCommands ? ["--all-commands"] : []),
   ];
-  const pair = `mint a join URL on the Gateway host with ${command("aurotrone devices join-code")}, then run: ${command("aurotrone connect <join-url>", ...(opts.service ? ["--service"] : []), ...sessionHostFlags, ...hostFlags)}`;
+  const pair = `mint a join URL on the Gateway host with ${command("max devices join-code")}, then run: ${command("max connect <join-url>", ...(opts.service ? ["--service"] : []), ...sessionHostFlags, ...hostFlags)}`;
   if (!savedGateway) {
     return `${missing} To pair this machine, ${pair}`;
   }
   const reconnect = opts.service
     ? [
         ...(opts.sessionHost
-          ? [command("aurotrone config set nodeHost.workerRuns.enabled true")]
+          ? [command("max config set nodeHost.workerRuns.enabled true")]
           : []),
-        command("aurotrone node install --force", ...hostFlags),
+        command("max node install --force", ...hostFlags),
       ].join(", then ")
-    : command("aurotrone node run", ...sessionHostFlags, ...hostFlags);
+    : command("max node run", ...sessionHostFlags, ...hostFlags);
   return [
     `${missing} Join URLs and setup codes are single-use.`,
     `If this machine is still paired with ${formatGatewayCandidateUrl(savedGateway)}, reconnect with the saved pairing: ${reconnect}`,
@@ -226,9 +226,9 @@ async function resolveConnectTarget(
 
 export function registerConnectCli(program: Command): void {
   addNodeCommandOptions(
-    program.command("connect").description("Connect this machine to an Aurotrone Gateway as a node"),
+    program.command("connect").description("Connect this machine to an Max Gateway as a node"),
   )
-    .argument("[target]", "aurotrone-node URL, oc-pair URL, setup code, or HTTPS Gateway join URL")
+    .argument("[target]", "max-node URL, oc-pair URL, setup code, or HTTPS Gateway join URL")
     .option("--service", "Install and run the node host as an OS service", false)
     .option("--ephemeral", "Run as an environment-managed disposable session host", false)
     .option(
@@ -238,18 +238,18 @@ export function registerConnectCli(program: Command): void {
     )
     .option("--target-file <path>", "Read the connect target from a private file and remove it")
     .option("--display-name <name>", "Override the node display name")
-    .option("--discovery-url <url>", "Discovery API origin for an aurotrone-node invitation")
+    .option("--discovery-url <url>", "Discovery API origin for an max-node invitation")
     .addHelpText(
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone connect oc-pair://<setup-code>", "Connect in the foreground."],
+          ["max connect oc-pair://<setup-code>", "Connect in the foreground."],
           [
-            "aurotrone connect https://gateway.example/j/<code> --service",
+            "max connect https://gateway.example/j/<code> --service",
             "Install the node host service.",
           ],
           [
-            "aurotrone connect https://gateway.example/j/<code> --service --session-host",
+            "max connect https://gateway.example/j/<code> --service --session-host",
             "Install a worker-session host service.",
           ],
         ])}\n${formatDocsHelp("/cli/connect")}`,
@@ -266,13 +266,13 @@ export function registerConnectCli(program: Command): void {
         if (!resolvedTarget) {
           throw new Error(formatMissingTargetError(opts, await loadResumableNodeHostGateway()));
         }
-        if (URL.parse(resolvedTarget)?.protocol === "aurotrone-node:") {
+        if (URL.parse(resolvedTarget)?.protocol === "max-node:") {
           if (opts.ephemeral || opts.sessionHost) {
             throw new Error(
-              "Aurotrone ID node invitations do not support --ephemeral or --session-host.",
+              "Max ID node invitations do not support --ephemeral or --session-host.",
             );
           }
-          const { runNodeJoin } = await import("../node-host/aurotrone-id-join.js");
+          const { runNodeJoin } = await import("../node-host/max-id-join.js");
           await runNodeJoin(resolvedTarget, {
             service: opts.service,
             discoveryUrl: opts.discoveryUrl,
@@ -283,7 +283,7 @@ export function registerConnectCli(program: Command): void {
           return;
         }
         if (opts.discoveryUrl !== undefined) {
-          throw new Error("--discovery-url requires an aurotrone-node invitation link.");
+          throw new Error("--discovery-url requires an max-node invitation link.");
         }
         const joinTarget = parseJoinTarget(resolvedTarget);
         const signal = joinTarget ? getAsyncWorkSignal() : undefined;

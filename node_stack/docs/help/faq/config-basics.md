@@ -10,7 +10,7 @@ read_when:
 
 <AccordionGroup>
   <Accordion title="What format is the config? Where is it?">
-    Aurotrone reads an optional **JSON5** config from `$AUROTRONE_CONFIG_PATH` (default: `~/.aurotrone/aurotrone.json`). If the file is missing, it uses safe-ish defaults, including a default workspace of `~/.aurotrone/workspace`.
+    Max reads an optional **JSON5** config from `$MAX_CONFIG_PATH` (default: `~/.max/Max.json`). If the file is missing, it uses safe-ish defaults, including a default workspace of `~/.max/workspace`.
   </Accordion>
 
   <Accordion title='I set gateway.bind: "lan" (or "tailnet") and now nothing listens / the UI says unauthorized'>
@@ -29,7 +29,7 @@ read_when:
     ```
 
     - `gateway.remote.token` / `.password` do **not** enable local gateway auth by themselves; local call paths can use `gateway.remote.*` as fallback only when `gateway.auth.*` is unset.
-    - For password auth, set `gateway.auth.mode: "password"` plus `gateway.auth.password` (or `AUROTRONE_GATEWAY_PASSWORD`).
+    - For password auth, set `gateway.auth.mode: "password"` plus `gateway.auth.password` (or `MAX_GATEWAY_PASSWORD`).
     - If `gateway.auth.token` / `.password` is explicitly configured via SecretRef and unresolved, authentication stops without falling back to remote credentials.
     - Shared-secret Control UI setups authenticate via `connect.params.auth.token` or `connect.params.auth.password` (stored in app/UI settings). Identity-bearing modes such as Tailscale Serve or `trusted-proxy` use request headers instead - avoid putting shared secrets in URLs.
     - With `gateway.auth.mode: "trusted-proxy"`, same-host loopback reverse proxies require explicit `gateway.auth.trustedProxy.allowLoopback = true` and a loopback entry in `gateway.trustedProxies`.
@@ -37,11 +37,11 @@ read_when:
   </Accordion>
 
   <Accordion title="Why do I need a token on localhost now?">
-    Aurotrone enforces gateway auth by default, including loopback. If no explicit auth path is configured, startup resolves to token mode and generates a runtime-only token for that startup, so local WS clients must authenticate. This blocks other local processes from calling the Gateway.
+    Max enforces gateway auth by default, including loopback. If no explicit auth path is configured, startup resolves to token mode and generates a runtime-only token for that startup, so local WS clients must authenticate. This blocks other local processes from calling the Gateway.
 
-    On a fresh loopback start, the Gateway prepares the standard same-user CLI device credential before `/readyz`, so normal `aurotrone` CLI calls can authenticate without persisting the generated token. Other clients still need an explicit shared secret or an approved device pairing.
+    On a fresh loopback start, the Gateway prepares the standard same-user CLI device credential before `/readyz`, so normal `max` CLI calls can authenticate without persisting the generated token. Other clients still need an explicit shared secret or an approved device pairing.
 
-    Configure `gateway.auth.token`, `gateway.auth.password`, `AUROTRONE_GATEWAY_TOKEN`, or `AUROTRONE_GATEWAY_PASSWORD` explicitly when clients need a stable secret across restarts. You can also choose password mode, or `trusted-proxy` for identity-aware reverse proxies. For open loopback, set `gateway.auth.mode: "none"` explicitly. `aurotrone doctor --generate-gateway-token` generates a token any time.
+    Configure `gateway.auth.token`, `gateway.auth.password`, `MAX_GATEWAY_TOKEN`, or `MAX_GATEWAY_PASSWORD` explicitly when clients need a stable secret across restarts. You can also choose password mode, or `trusted-proxy` for identity-aware reverse proxies. For open loopback, set `gateway.auth.mode: "none"` explicitly. `max doctor --generate-gateway-token` generates a token any time.
 
   </Accordion>
 
@@ -67,9 +67,9 @@ read_when:
     | SearXNG | Yes (self-hosted) | `SEARXNG_BASE_URL` |
     | Tavily | No | `TAVILY_API_KEY` |
 
-    Grok can also reuse xAI OAuth from model auth (`aurotrone onboard --auth-choice xai-oauth`).
+    Grok can also reuse xAI OAuth from model auth (`max onboard --auth-choice xai-oauth`).
 
-    **Recommended**: `aurotrone configure --section web` and pick a provider.
+    **Recommended**: `max configure --section web` and pick a provider.
 
     ```json5
     {
@@ -104,8 +104,8 @@ read_when:
 
     - Allowlists: add `web_search`/`web_fetch`/`x_search`, or `group:web` for all three.
     - `web_fetch` is enabled by default.
-    - If `tools.web.fetch.provider` is omitted, Aurotrone auto-detects the first ready fetch fallback provider from available credentials; the official Firecrawl plugin provides that fallback.
-    - Daemons read env vars from `~/.aurotrone/.env` (or the service environment).
+    - If `tools.web.fetch.provider` is omitted, Max auto-detects the first ready fetch fallback provider from available credentials; the official Firecrawl plugin provides that fallback.
+    - Daemons read env vars from `~/.max/.env` (or the service environment).
 
     Docs: [Web tools](/tools/web).
 
@@ -114,23 +114,23 @@ read_when:
   <Accordion title="config.apply wiped my config. How do I recover and avoid this?">
     `config.apply` replaces the **entire config**; a partial object removes everything else.
 
-    Current Aurotrone protects most accidental clobbers:
+    Current Max protects most accidental clobbers:
 
-    - Aurotrone-owned config writes validate the full post-change config before writing.
-    - Invalid or destructive Aurotrone-owned writes are rejected and saved as `aurotrone.json.rejected.*`.
-    - Startup can migrate legacy keys using fixed rules in eligible single-file configs when the whole result validates, keeping the previous config in the `.bak` ring. Other invalid edits stop startup; hot reload skips invalid edits without rewriting `aurotrone.json`.
-    - `aurotrone doctor --fix` owns repairs beyond that startup migration, can restore last-known-good, and saves the rejected file as `aurotrone.json.clobbered.*`.
+    - Max-owned config writes validate the full post-change config before writing.
+    - Invalid or destructive Max-owned writes are rejected and saved as `max.json.rejected.*`.
+    - Startup can migrate legacy keys using fixed rules in eligible single-file configs when the whole result validates, keeping the previous config in the `.bak` ring. Other invalid edits stop startup; hot reload skips invalid edits without rewriting `max.json`.
+    - `max doctor --fix` owns repairs beyond that startup migration, can restore last-known-good, and saves the rejected file as `max.json.clobbered.*`.
 
     Recover:
 
-    - Check `aurotrone logs --follow` for `Invalid config at`, `Config write rejected:`, or `config reload skipped (invalid config)`.
-    - Inspect the newest `aurotrone.json.clobbered.*` or `aurotrone.json.rejected.*` beside the active config.
-    - Run `aurotrone config validate` and `aurotrone doctor --fix`.
-    - Copy only the intended keys back with `aurotrone config set` or `config.patch`.
-    - No last-known-good or rejected payload: restore from backup, or re-run `aurotrone doctor` and reconfigure channels/models.
+    - Check `max logs --follow` for `Invalid config at`, `Config write rejected:`, or `config reload skipped (invalid config)`.
+    - Inspect the newest `max.json.clobbered.*` or `max.json.rejected.*` beside the active config.
+    - Run `max config validate` and `max doctor --fix`.
+    - Copy only the intended keys back with `max config set` or `config.patch`.
+    - No last-known-good or rejected payload: restore from backup, or re-run `max doctor` and reconfigure channels/models.
     - Unexpected loss: file a bug with your last known config or a backup. A local coding agent can often reconstruct a working config from logs or history.
 
-    Avoid it: use `aurotrone config set` for small changes, `aurotrone configure` for interactive edits, `config.schema.lookup` to inspect an unfamiliar path (returns a shallow schema node plus immediate child summaries), and `config.patch` for partial RPC edits - reserve `config.apply` for full-config replacement. The agent-facing `gateway` runtime tool refuses to rewrite `tools.exec.ask` / `tools.exec.security` even via legacy `tools.bash.*` aliases.
+    Avoid it: use `max config set` for small changes, `max configure` for interactive edits, `config.schema.lookup` to inspect an unfamiliar path (returns a shallow schema node plus immediate child summaries), and `config.patch` for partial RPC edits - reserve `config.apply` for full-config replacement. The agent-facing `gateway` runtime tool refuses to rewrite `tools.exec.ask` / `tools.exec.security` even via legacy `tools.bash.*` aliases.
 
     Docs: [Config](/cli/config), [Configure](/cli/configure), [Gateway troubleshooting](/gateway/troubleshooting#gateway-rejected-invalid-config), [Doctor](/gateway/doctor).
 
@@ -149,7 +149,7 @@ read_when:
 
   </Accordion>
 
-  <Accordion title="Can the Aurotrone browser run headless?">
+  <Accordion title="Can the Max browser run headless?">
     Yes:
 
     ```json5

@@ -20,7 +20,7 @@ export async function createMutableInterruptionService(packageRoot: string, sign
         import fs from 'node:fs';
         import {createServer} from 'node:http';
         import {WebSocketServer} from ${JSON.stringify(import.meta.resolve("ws"))};
-        process.title='aurotrone-gateway';
+        process.title='max-gateway';
         const version=()=>JSON.parse(fs.readFileSync(${JSON.stringify(path.join(packageRoot, "package.json"))},'utf8')).version;
         const gateway=createServer((_request,response)=>{
           response.setHeader('content-type','application/json');
@@ -60,7 +60,7 @@ export async function createMutableInterruptionService(packageRoot: string, sign
     {
       env: {
         ...process.env,
-        AUROTRONE_STATE_DIR: path.resolve(packageRoot, "../../../../../.aurotrone"),
+        MAX_STATE_DIR: path.resolve(packageRoot, "../../../../../.max"),
       },
       stdio: ["ignore", "ignore", "pipe", "ipc"],
     },
@@ -174,11 +174,11 @@ export function mutableCompensationFixtureSource(): string {
           const manifest=JSON.parse(fs.readFileSync(packageRoot + '/package.json','utf8'));
           fs.writeFileSync(packageRoot + '/package.json',JSON.stringify({...manifest,type:'module'}));
           fs.writeFileSync(packageRoot + '/dist/index.js',source);
-          fs.writeFileSync(packageRoot + '/aurotrone.mjs',"import './dist/index.js';");
+          fs.writeFileSync(packageRoot + '/max.mjs',"import './dist/index.js';");
         }
       } else {
-        fs.writeFileSync(root + '/package.json', JSON.stringify({name:'aurotrone',version:'2026.9.1',type:'module'}));
-        fs.writeFileSync(root + '/aurotrone.mjs', '// synthetic service entry');
+        fs.writeFileSync(root + '/package.json', JSON.stringify({name:'max',version:'2026.9.1',type:'module'}));
+        fs.writeFileSync(root + '/max.mjs', '// synthetic service entry');
       }
       const installRoot = packageFixture?.packageRoot ?? root;
       fs.mkdirSync(stateDir, {recursive:true});
@@ -200,8 +200,8 @@ export function mutableCompensationFixtureSource(): string {
         label:'fixture service',loadedText:'loaded',notLoadedText:'not loaded',
         isLoaded:async()=>true, isEnabled:async()=>true,
         readCommand:async()=>({
-          programArguments:[process.execPath,installRoot+'/aurotrone.mjs','gateway','--port',String(gatewayPort ?? 19101)],
-          environment:{HOME:root,AUROTRONE_STATE_DIR:stateDir,AUROTRONE_CONFIG_PATH:configPath},
+          programArguments:[process.execPath,installRoot+'/max.mjs','gateway','--port',String(gatewayPort ?? 19101)],
+          environment:{HOME:root,MAX_STATE_DIR:stateDir,MAX_CONFIG_PATH:configPath},
         }),
         readRuntime:async()=>{
           const current=publishing ? await (await fetch(controlUrl)).json() : {running,pid:Math.max(process.pid,process.ppid)+1};
@@ -225,8 +225,8 @@ export function mutableCompensationFixtureSource(): string {
         receiptRun=run;
         // Admission used the external-supervisor branch. Only this synthetic service becomes
         // mutable after acquiring the real invocation and executor.
-        delete process.env.AUROTRONE_SUPERVISOR_MODE;
-        delete run.env.AUROTRONE_SUPERVISOR_MODE;
+        delete process.env.MAX_SUPERVISOR_MODE;
+        delete run.env.MAX_SUPERVISOR_MODE;
         const {createConfigIO} = await import(${url("configIO")});
         const {readUpdateStateSchemaVersions} = await import(${url("candidateState")});
         const {maybeStopManagedServiceBeforeMutableUpdate} = await import(${url("serviceMaintenance")});
@@ -279,7 +279,7 @@ export function mutableCompensationFixtureSource(): string {
           } finally {nativeFs.default.rename=rename;restoreExchangeTools();}
           assert.equal(swapped.status,'committed',JSON.stringify(swapped));
           assert.equal(stopped.stopped,true);
-          const verificationFailure={name:'candidate verification',command:'aurotrone update',cwd:installRoot,durationMs:0,exitCode:1,stderrTail:'Synthetic candidate verification failed.'};
+          const verificationFailure={name:'candidate verification',command:'max update',cwd:installRoot,durationMs:0,exitCode:1,stderrTail:'Synthetic candidate verification failed.'};
           if(lateRollback)holdRename(transaction.backupRoot);
           try {await finishUpdate({
             root:installRoot,mutationStarted:true,installKindChanged:false,
@@ -329,7 +329,7 @@ export function mutableCompensationFixtureSource(): string {
         });
         let rollbackChecked=false;
         const beginReceipt = () => {
-          writer=new NativeDatabase(path.join(stateDir,'state','aurotrone.sqlite'));
+          writer=new NativeDatabase(path.join(stateDir,'state','max.sqlite'));
           writer.exec('BEGIN IMMEDIATE');
         };
         const nativeFs = await import('node:fs/promises');

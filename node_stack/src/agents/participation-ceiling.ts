@@ -68,7 +68,7 @@ export function participationToolConstraints(ceiling: ParticipationCeiling): str
   ].map((allow) => allow.slice());
 }
 
-const NOT_GRANTABLE_PARTICIPATION_TOOLS: ReadonlySet<string> = new Set(["aurotrone"]);
+const NOT_GRANTABLE_PARTICIPATION_TOOLS: ReadonlySet<string> = new Set(["max"]);
 
 export function participationToolPolicy(ceiling: ParticipationCeiling) {
   const constraints = participationToolConstraints(ceiling);
@@ -232,13 +232,13 @@ export function intersectParticipationCeilings(
 }
 
 export const PARTICIPATION_RUNTIME_ERROR =
-  "Participating inputs require the Aurotrone runtime. Select an Aurotrone model and send again.";
+  "Participating inputs require the Max runtime. Select an Max model and send again.";
 
 export function assertParticipationRuntime(
   ceiling: ParticipationCeiling | undefined,
   runtime: string,
 ): void {
-  if (ceiling && runtime !== "aurotrone") {
+  if (ceiling && runtime !== "max") {
     throw new AgentHarnessPreflightError(PARTICIPATION_RUNTIME_ERROR, {
       userMessage: PARTICIPATION_RUNTIME_ERROR,
     });
@@ -246,7 +246,7 @@ export function assertParticipationRuntime(
 }
 
 const PARTICIPATION_WORKER_ERROR =
-  "Participating inputs require Gateway-local Aurotrone execution. Worker placements cannot enforce their permission ceiling; use a Gateway-local Aurotrone session.";
+  "Participating inputs require Gateway-local Max execution. Worker placements cannot enforce their permission ceiling; use a Gateway-local Max session.";
 
 export function assertParticipationWorkerExecution(
   ceiling: ParticipationCeiling | undefined,

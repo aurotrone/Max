@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -106,7 +106,7 @@ suite.define(() => {
         const troubleshoot = page.getByRole("link", { name: "Troubleshoot updates", exact: true });
         expect(await troubleshoot.isVisible()).toBe(true);
         expect(await troubleshoot.getAttribute("href")).toBe(
-          "https://docs.aurotrone.ai/cli/update/repair-and-recovery",
+          "https://docs.max.ai/cli/update/repair-and-recovery",
         );
       },
     );
@@ -382,9 +382,9 @@ suite.define(() => {
           finishedAtMs: 500,
         });
         const body =
-          "# Aurotrone update failure report\n\nFailed phase: build\nNo private logs are included.";
+          "# Max update failure report\n\nFailed phase: build\nNo private logs are included.";
         const title = "Update failure: build-failed";
-        const fallbackUrl = `https://github.com/aurotrone/aurotrone/issues/new?${new URLSearchParams({ body, title })}`;
+        const fallbackUrl = `https://github.com/max/Max/issues/new?${new URLSearchParams({ body, title })}`;
         const config = { update: { auto: { enabled: false }, channel: "stable" } };
         const gateway = await installMockGateway(page, {
           authMethod: "trusted-proxy",
@@ -414,7 +414,7 @@ suite.define(() => {
         await report.waitFor();
         expect(await report.isEnabled()).toBe(true);
         await report.click();
-        const dialog = page.locator("aurotrone-modal-dialog");
+        const dialog = page.locator("max-modal-dialog");
         await dialog.getByText(body, { exact: true }).waitFor();
         await gateway.setMethodResponse("update.report", {
           status: "fallback",

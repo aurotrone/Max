@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import * as config from "../../../config/config.js";
 import { upsertSessionEntryCore } from "../../../config/sessions/session-accessor.js";
@@ -29,7 +29,7 @@ import {
   getPluginRuntimeGatewayRequestScope,
   withPluginRuntimeGatewayRequestScope,
 } from "../../../plugins/runtime/gateway-request-scope.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { createTestAdmittedRunContext } from "../../admitted-run-context.test-support.js";
 import {
   createCronCreatorAuthorityCapability,
@@ -58,7 +58,7 @@ export function registerRequesterAutomationCustodyTests({
   updateRun,
 }: RegistryRegistrationFixture) {
   it("settles with original completion custody after a same-human chat admission revokes automation", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const cfg = { session: { store: state.path("sessions.json") } };
       vi.mocked(config.getRuntimeConfig).mockReturnValue(cfg);
       const requesterSessionKey = "agent:main:main";
@@ -254,7 +254,7 @@ export function registerRequesterAutomationCustodyTests({
   });
 
   it("resumes an asserted channel owner's yielded turn as owner with its channel identity", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const cfg = {
         session: { store: state.path("sessions.json") },
         commands: { ownerAllowFrom: ["imessage:+15550001111"] },

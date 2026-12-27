@@ -23,10 +23,10 @@ export function sessionsList(placement: "local" | "active") {
 async function openPalette(page: import("playwright").Page) {
   await waitForControlUiGatewayReady(page);
   await page.evaluate(() => {
-    window.dispatchEvent(new CustomEvent("aurotrone:command-palette-open"));
+    window.dispatchEvent(new CustomEvent("max:command-palette-open"));
   });
   await page
-    .locator("aurotrone-command-palette")
+    .locator("max-command-palette")
     .getByRole("textbox", { name: "Search…" })
     .waitFor();
 }
@@ -35,7 +35,7 @@ export async function openDesktopPanel(page: import("playwright").Page, baseUrl:
   await page.goto(`${baseUrl}activity`);
   await openPalette(page);
   await page.getByRole("option", { name: "Desktop", exact: true }).click();
-  const panel = page.locator("aurotrone-desktop-panel");
+  const panel = page.locator("max-desktop-panel");
   await panel.locator("section[aria-label='Desktop']").waitFor();
   return panel;
 }

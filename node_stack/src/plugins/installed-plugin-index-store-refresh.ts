@@ -134,7 +134,7 @@ export function resolveRefreshedPersistedInstalledPluginIndex(
     );
     if (foreignPluginIds.length > 0) {
       throw new Error(
-        `Plugin registry refresh cannot verify npm install ownership outside the selected state directory: ${foreignPluginIds.join(", ")}. Reinstall copied plugins in this state directory, then run \`aurotrone plugins registry --refresh\` again.`,
+        `Plugin registry refresh cannot verify npm install ownership outside the selected state directory: ${foreignPluginIds.join(", ")}. Reinstall copied plugins in this state directory, then run \`max plugins registry --refresh\` again.`,
       );
     }
   }

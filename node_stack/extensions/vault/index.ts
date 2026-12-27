@@ -1,10 +1,10 @@
-import { definePluginEntry, type AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry, type MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 
 export default definePluginEntry({
   id: "vault",
   name: "Vault",
   description: "HashiCorp Vault SecretRef provider integration.",
-  register(api: AurotronePluginApi) {
+  register(api: MaxPluginApi) {
     api.registerCli(
       async ({ program, config }) => {
         const { registerVaultCommands } = await import("./src/cli.js");

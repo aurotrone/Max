@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 it("uses a changed native Claude fallback below a selected preference", async () => {
-  vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+  vi.stubEnv("MAX_CACHE_RETENTION", undefined);
   const native = await capturePayload(model, userContext());
   expect(native.messages?.[0]?.content).toEqual([
     wireText("Hello"),
@@ -41,7 +41,7 @@ it.each([
   { id: model.id, params: { canonicalModelId: "claude-sonnet-5-v1preview" } },
   { id: "anthropic.claude-sonnet-5-v123abc" },
 ])("keeps unsupported identities on the existing native fallback %j", async (route) => {
-  vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+  vi.stubEnv("MAX_CACHE_RETENTION", undefined);
   const target = bedrockModel({ ...route, name: "Claude Sonnet 5" });
   const payload = await capturePayload(target, userContext(), { cacheRetentionDefault: "none" });
   expect(payload.modelId).toBe(target.id);
@@ -49,7 +49,7 @@ it.each([
 });
 
 it("leaves other APIs on their existing fallback", () => {
-  vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+  vi.stubEnv("MAX_CACHE_RETENTION", undefined);
   const other = { ...model, api: "openai-completions" as const };
   expect(resolveBedrockCacheRetention("claude", { cacheRetentionDefault: "none" }, other)).toBe(
     "short",
@@ -57,7 +57,7 @@ it("leaves other APIs on their existing fallback", () => {
 });
 
 it("keeps both generated and prepared Claude preferences off Converse proxies", async () => {
-  vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+  vi.stubEnv("MAX_CACHE_RETENTION", undefined);
   const send = mockStream();
   const stream = createConverseStreamFn(async () => ({
     endpoint: "https://converse.example.invalid",

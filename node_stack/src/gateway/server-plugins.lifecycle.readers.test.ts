@@ -36,7 +36,7 @@ installInstanceBindingConfigIo();
 
 it("stays ready and serves metadata throughout an admitted call drain", async (ctx) => {
   const { signal } = ctx;
-  const fixture = await prepareInstanceBindingFixture(tempDirs.make("aurotrone-drain-readers-"));
+  const fixture = await prepareInstanceBindingFixture(tempDirs.make("max-drain-readers-"));
   const entered = createTestCheckpoint();
   const release = createDeferredCore();
   fixture.coordinator.heldCall = { entered: entered.resolve, completion: release.promise };
@@ -192,6 +192,6 @@ it("stays ready and serves metadata throughout an admitted call drain", async (c
     socket?.close();
     await server.close({ reason: "plugin drain reader fixture complete" });
     clearInstanceBindingProbeCoordinators();
-    delete process.env.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR;
+    delete process.env.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR;
   }
 }, 60_000);

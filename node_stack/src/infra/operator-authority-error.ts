@@ -1,4 +1,4 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import {
   gatewayOperatorAccessError,
   type GatewayOperatorAccessCause,
@@ -13,7 +13,7 @@ export class GatewayOperatorAccessDeniedError extends Error {
 }
 
 export const GatewayRequestAuthorityExpiredError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.gatewayRequestAuthorityExpiredError"),
+  Symbol.for("max.gatewayRequestAuthorityExpiredError"),
   () =>
     class extends Error {
       constructor() {
@@ -23,7 +23,7 @@ export const GatewayRequestAuthorityExpiredError = resolveGlobalSingleton(
 );
 
 export const GatewayOperatorAccessUnavailableError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.gatewayOperatorAccessUnavailableError"),
+  Symbol.for("max.gatewayOperatorAccessUnavailableError"),
   () =>
     class extends Error {
       constructor() {
@@ -54,7 +54,7 @@ type OperatorAuthorityFailure = {
   operatorAuthorityAgeMs: number;
 };
 
-const failureMetadata = Symbol.for("aurotrone.operator-authority-failure");
+const failureMetadata = Symbol.for("max.operator-authority-failure");
 
 export function createOperatorAuthorityInactiveError(
   reason: OperatorAuthorityFailure["operatorAuthorityReason"],

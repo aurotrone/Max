@@ -22,7 +22,7 @@ suite.define(() => {
     async (device) => {
       await suite.withPage(desktopSafariOptions(device), async ({ page }) => {
         await emulateDesktopSafariTouch(page);
-        await installMockGateway(page, { assistantName: "Aurotrone" });
+        await installMockGateway(page, { assistantName: "Max" });
         await page.goto(`${suite.server.baseUrl}chat`);
         const composer = page.locator(".agent-chat__input--chat");
         await composer.locator("textarea").fill("Please summarize the planning notes.");
@@ -80,7 +80,7 @@ suite.define(() => {
             },
             { platform, touch },
           );
-          const gateway = await installMockGateway(page, { assistantName: "Aurotrone" });
+          const gateway = await installMockGateway(page, { assistantName: "Max" });
           await page.goto(`${suite.server.baseUrl}chat`);
           await gateway.waitForRequest("sessions.messages.subscribe");
           const composer = page.locator(".agent-chat__input--chat");

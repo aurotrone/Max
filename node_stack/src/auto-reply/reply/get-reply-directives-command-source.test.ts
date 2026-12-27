@@ -80,7 +80,7 @@ describe("channel command source attribution", () => {
 
   it("maps a canonical bot-target suffix back to the displayed command", async () => {
     const result = await route(
-      context("/thinking@aurotrone_bot high ", " with this", undefined, "aurotrone_bot"),
+      context("/thinking@max_bot high ", " with this", undefined, "max_bot"),
     );
     expect(result.directives).toMatchObject({
       hasThinkDirective: true,

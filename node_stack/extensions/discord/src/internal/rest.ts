@@ -2,9 +2,9 @@ import { gunzipSync } from "node:zlib";
 import {
   captureChannelReadAuthority,
   captureEffectAuthority,
-} from "aurotrone/plugin-sdk/fetch-runtime";
-import { clampTimerTimeoutMs, resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+} from "max/plugin-sdk/fetch-runtime";
+import { clampTimerTimeoutMs, resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
 import { getDiscordEndpointRuntime, type DiscordEndpointRuntime } from "../endpoint-runtime.js";
 import { captureDiscordRequestAuthority } from "./request-authority.js";
 import { serializeRequestBody, type RequestData } from "./rest-body.js";
@@ -189,7 +189,7 @@ export class RequestClient {
   ): Promise<unknown> {
     const url = `${this.options.apiBaseUrl}${appendQuery(path, params.query)}`;
     const headers = new Headers({
-      "User-Agent": "Aurotrone Discord",
+      "User-Agent": "Max Discord",
     });
     if (this.token !== "webhook") {
       headers.set("Authorization", `Bot ${this.token}`);

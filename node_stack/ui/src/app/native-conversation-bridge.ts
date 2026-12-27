@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { RouteLocation } from "@aurotrone/uirouter";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { RouteLocation } from "@max/uirouter";
 import { z } from "zod";
 import { routeIdFromPath } from "../app-route-paths.ts";
 import { t } from "../i18n/index.ts";
@@ -24,7 +24,7 @@ import type { ApplicationContext } from "./context.ts";
 import type { NativeConversationBridge } from "./native-conversation-types.ts";
 import { nativeEmbedHost } from "./native-web-chrome.ts";
 
-const COMMAND_EVENT = "aurotrone:native-conversation-command";
+const COMMAND_EVENT = "max:native-conversation-command";
 const RESPONSE_TIMEOUT_MS = 15_000;
 const identifier = z
   .string()
@@ -85,11 +85,11 @@ type NativeConversationMessage = Binding &
   );
 
 type NativeConversationWindow = Window & {
-  __AUROTRONE_NATIVE_CONVERSATION__?: unknown;
-  __AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__?: Binding;
+  __MAX_NATIVE_CONVERSATION__?: unknown;
+  __MAX_NATIVE_CONVERSATION_DOCUMENT__?: Binding;
   webkit?: {
     messageHandlers?: {
-      aurotroneConversation?: {
+      maxConversation?: {
         postMessage: (message: NativeConversationMessage) => Promise<unknown>;
       };
     };
@@ -101,8 +101,8 @@ export function createNativeConversationBridge(
 ): NativeConversationBridge | null {
   // SAFETY: document-start WebKit globals are host input, validated before use.
   const host = window as NativeConversationWindow;
-  const capability = host["__AUROTRONE_NATIVE_CONVERSATION__"];
-  const handler = host.webkit?.messageHandlers?.aurotroneConversation;
+  const capability = host["__MAX_NATIVE_CONVERSATION__"];
+  const handler = host.webkit?.messageHandlers?.maxConversation;
   if (
     nativeEmbedHost()?.surface !== "conversation" ||
     !isRecord(capability) ||
@@ -115,13 +115,13 @@ export function createNativeConversationBridge(
   const features = ["session-facts-v1", "session-actions-v1"].filter(
     (feature) => Array.isArray(capability.features) && capability.features.includes(feature),
   );
-  host["__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__"] = binding;
+  host["__MAX_NATIVE_CONVERSATION_DOCUMENT__"] = binding;
   const postMessage = handler.postMessage;
   const post = postMessage.bind(handler);
   const chatPanes = () => {
     const outlet = context.routeOutlet;
-    const page = outlet?.renderedElement?.("aurotrone-chat-page");
-    return (outlet?.renderedElements?.("aurotrone-chat-pane") ?? []).filter((pane) =>
+    const page = outlet?.renderedElement?.("max-chat-page");
+    return (outlet?.renderedElements?.("max-chat-pane") ?? []).filter((pane) =>
       page?.contains(pane),
     );
   };
@@ -143,8 +143,8 @@ export function createNativeConversationBridge(
   const pending = new Set<() => void>();
   const current = () =>
     !disposed &&
-    host["__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__"] === binding &&
-    host.webkit?.messageHandlers?.aurotroneConversation === handler &&
+    host["__MAX_NATIVE_CONVERSATION_DOCUMENT__"] === binding &&
+    host.webkit?.messageHandlers?.maxConversation === handler &&
     handler.postMessage === postMessage;
   const bounded = <T>(
     work: (active: () => boolean, signal: AbortSignal) => Promise<T>,
@@ -398,7 +398,7 @@ export function createNativeConversationBridge(
           return "navigate-rejected";
         }
         if (openActions) {
-          const page = context.routeOutlet?.renderedElement?.("aurotrone-chat-page");
+          const page = context.routeOutlet?.renderedElement?.("max-chat-page");
           await page?.updateComplete;
           const pane = chatPanes().find((candidate) => candidate.active);
           await pane?.updateComplete;
@@ -413,7 +413,7 @@ export function createNativeConversationBridge(
             isCurrent: () => active() && targetSelected(),
             getMenu: () =>
               context.routeOutlet
-                ?.renderedElements?.("aurotrone-chat-header-session-menu")
+                ?.renderedElements?.("max-chat-header-session-menu")
                 .find((menu) => pane.contains(menu)),
           });
           return opened ? undefined : "unavailable";
@@ -553,8 +553,8 @@ export function createNativeConversationBridge(
       pending.forEach((expire) => expire());
       stops.forEach((stop) => stop());
       render = undefined;
-      if (host["__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__"] === binding) {
-        delete host["__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__"];
+      if (host["__MAX_NATIVE_CONVERSATION_DOCUMENT__"] === binding) {
+        delete host["__MAX_NATIVE_CONVERSATION_DOCUMENT__"];
       }
     },
   };

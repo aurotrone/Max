@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import { handleLineCardCommand } from "./card-command.js";
 import { buildTemplateMessageFromPayload } from "./template-messages.js";

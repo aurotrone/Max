@@ -1,34 +1,34 @@
 ---
-summary: "CLI reference for `aurotrone configure` (interactive configuration prompts)"
+summary: "CLI reference for `max configure` (interactive configuration prompts)"
 read_when:
   - You want to tweak credentials, devices, or agent defaults interactively
 title: "Configure"
 ---
 
-# `aurotrone configure`
+# `max configure`
 
 Interactive prompts for targeted changes to an existing setup: credentials, devices, agent defaults, gateway, channels, plugins, skills, and health checks.
 
-Use `aurotrone onboard` or `aurotrone setup` for the full guided first-run journey, `aurotrone setup --baseline` for the baseline config/workspace only, and `aurotrone channels add` when you only need channel account setup.
+Use `max onboard` or `max setup` for the full guided first-run journey, `max setup --baseline` for the baseline config/workspace only, and `max channels add` when you only need channel account setup.
 
 <Tip>
-`aurotrone config` with no subcommand opens the same wizard. Use `aurotrone config get|set|unset` for non-interactive edits.
+`max config` with no subcommand opens the same wizard. Use `max config get|set|unset` for non-interactive edits.
 </Tip>
 
 ## Options
 
-Before writing local credentials or config, `aurotrone configure` checks that the CLI's state and config paths match the local Gateway or its installed service (including when `AUROTRONE_HOME` relocates the state directory, and while the Gateway is stopped). A proven mismatch stops before the write. A remote Gateway, or paths that cannot be verified, produce a warning instead; inspect the service with `aurotrone gateway status --deep` before relying on local changes. On Windows the comparison ignores letter case.
+Before writing local credentials or config, `max configure` checks that the CLI's state and config paths match the local Gateway or its installed service (including when `MAX_HOME` relocates the state directory, and while the Gateway is stopped). A proven mismatch stops before the write. A remote Gateway, or paths that cannot be verified, produce a warning instead; inspect the service with `max gateway status --deep` before relying on local changes. On Windows the comparison ignores letter case.
 
 `--section <section>`: repeatable section filter. Available sections:
 
 `workspace`, `model`, `memory`, `web`, `gateway`, `daemon`, `channels`, `plugins`, `skills`, `health`
 
 ```bash
-aurotrone configure
-aurotrone configure --section web
-aurotrone configure --section memory
-aurotrone configure --section model --section channels
-aurotrone configure --section gateway --section daemon
+max configure
+max configure --section web
+max configure --section memory
+max configure --section model --section channels
+max configure --section gateway --section daemon
 ```
 
 Selecting `gateway`, `daemon`, or `health` (or running with no `--section`) asks where the Gateway runs and updates `gateway.mode`; other filters skip that prompt. Remote mode writes the remote config and exits without local-only steps such as plugin installs.
@@ -36,12 +36,12 @@ Selecting `gateway`, `daemon`, or `health` (or running with no `--section`) asks
 Workspace, model, memory, plugin, skill, and channel sections use the configured System Agent in a multi-agent setup. If none is set, the wizard asks which agent to use for the remaining sections without changing the System Agent setting. Gateway, daemon, health, web, and channel removal need no agent.
 
 <Note>
-`aurotrone configure` requires an interactive terminal (both stdin and stdout must be TTYs). Without one it prints the equivalent non-interactive `aurotrone config get|set|patch|validate` commands and exits with an error instead of partially running.
+`max configure` requires an interactive terminal (both stdin and stdout must be TTYs). Without one it prints the equivalent non-interactive `max config get|set|patch|validate` commands and exits with an error instead of partially running.
 </Note>
 
 ## Gateway section
 
-The Gateway section offers an auth-mode picker. The mode selects the configured secret; clients may send it in either `auth.token` or `auth.password`. Tailscale Funnel requires password mode. (First-run `aurotrone onboard` and `aurotrone setup` generate a token without a picker and keep existing password mode; pass `--gateway-auth password` or `--gateway-password <value>` there to choose a password.)
+The Gateway section offers an auth-mode picker. The mode selects the configured secret; clients may send it in either `auth.token` or `auth.password`. Tailscale Funnel requires password mode. (First-run `max onboard` and `max setup` generate a token without a picker and keep existing password mode; pass `--gateway-auth password` or `--gateway-password <value>` there to choose a password.)
 
 Remote configuration asks for one **Gateway secret** and stores it as `gateway.remote.token`, whether the remote Gateway calls it a token or password.
 
@@ -62,14 +62,14 @@ The provider picker lists featured providers first. **More…** opens a searchab
 
 Per-model aliases and parameters stay under `agents.defaults.models`. Configure does not add selected models to that map, and those entries do not restrict model overrides by themselves.
 
-Re-running provider auth keeps an existing `agents.defaults.model.primary`, even when the provider recommends its own default. Use `aurotrone models auth login --provider <id> --set-default` or `aurotrone models set <model>` to intentionally change the default model.
+Re-running provider auth keeps an existing `agents.defaults.model.primary`, even when the provider recommends its own default. Use `max models auth login --provider <id> --set-default` or `max models set <model>` to intentionally change the default model.
 </Note>
 
 After a provider auth choice, the model pickers show that provider first, including coding-plan variants for Volcengine and BytePlus (`volcengine-plan/*`, `byteplus-plan/*`). If that filter would be empty, the full catalog is shown.
 
 ## Memory section
 
-`aurotrone configure --section memory` sets up optional semantic memory search. Choose an embedding provider and model, then use existing credentials, enter a masked API key, or select a SecretRef. The selected account and model must pass a small test embedding request before saving; stored OAuth credentials do not guarantee embedding access. Shell-only environment variables may not reach the Gateway service.
+`max configure --section memory` sets up optional semantic memory search. Choose an embedding provider and model, then use existing credentials, enter a masked API key, or select a SecretRef. The selected account and model must pass a small test embedding request before saving; stored OAuth credentials do not guarantee embedding access. Shell-only environment variables may not reach the Gateway service.
 
 For local servers, choose **lmstudio** or **ollama** (including configured aliases), start the server, and download the embedding model first. Ollama supports models such as `bge-m3` and `nomic-embed-text`; LM Studio defaults to `text-embedding-nomic-embed-text-v1.5`. Choose **Use existing credentials / no key** when the server needs no authentication. For managed llama.cpp, see [llama.cpp provider setup](/plugins/llama-cpp).
 
@@ -77,7 +77,7 @@ Skipping, a failed check, or declining to save leaves memory config and agent ov
 
 ## Web section
 
-`aurotrone configure --section web` picks a web-search provider and configures its credentials. Some providers show provider-specific follow-ups:
+`max configure --section web` picks a web-search provider and configures its credentials. Some providers show provider-specific follow-ups:
 
 - **Grok** can offer optional `x_search` setup with the same xAI OAuth profile or API key, and let you pick an `x_search` model.
 - **Kimi** can ask for the Moonshot API region (`api.moonshot.ai` vs `api.moonshot.cn`) and the default Kimi web-search model.
@@ -89,7 +89,7 @@ Skipping, a failed check, or declining to save leaves memory config and agent ov
 - After local config writes, configure installs selected downloadable plugins when the chosen setup path requires them. Remote gateway config does not install local plugin packages.
 - Channel-oriented services (Slack/Discord/Matrix/Microsoft Teams) prompt for channel/room allowlists during setup. You can enter names or IDs. The wizard resolves names to IDs when possible.
 - **Reinstall** keeps the existing Gateway service until the replacement is ready; cancelling or failing leaves it installed.
-- After daemon setup, the Gateway status check waits the same startup grace period as onboarding. If the Gateway is still not detected, run `aurotrone health`.
+- After daemon setup, the Gateway status check waits the same startup grace period as onboarding. If the Gateway is still not detected, run `max health`.
 - Daemon install with token auth requires a token. A SecretRef-managed `gateway.auth.token` is validated but never written as plaintext into the service environment; an unresolved SecretRef blocks the install with remediation steps.
 - If both `gateway.auth.token` and `gateway.auth.password` are configured and `gateway.auth.mode` is unset, configure blocks daemon install until you set the mode explicitly.
 

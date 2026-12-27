@@ -3,9 +3,9 @@ import path from "node:path";
 import { runManagedCommand } from "../../../../scripts/lib/managed-child-process.mts";
 import { loadOrCreateDeviceIdentity } from "../../../../src/infra/device-identity.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../helpers/max-test-instance.js";
 import { waitFor } from "./cloud-worker-midturn-loss-fixture.js";
 import type { SkillLibraryWireClient } from "./skill-library-wire-fixture.js";
 
@@ -19,16 +19,16 @@ type ListedNode = {
 };
 
 export async function prepareSkillLibraryNodeProcess(
-  gateway: Pick<AurotroneTestInstance, "port" | "gatewayToken">,
+  gateway: Pick<MaxTestInstance, "port" | "gatewayToken">,
 ) {
-  const node = await createAurotroneTestInstance({
+  const node = await createMaxTestInstance({
     name: "skill-library-node",
     env: {
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_GATEWAY_PASSWORD: gateway.gatewayToken,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_SKIP_PROVIDERS: undefined,
-      AUROTRONE_SKIP_CHANNELS: undefined,
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_PASSWORD: gateway.gatewayToken,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_SKIP_PROVIDERS: undefined,
+      MAX_SKIP_CHANNELS: undefined,
       VITEST: undefined,
       VITEST_POOL_ID: undefined,
       VITEST_WORKER_ID: undefined,

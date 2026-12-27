@@ -336,11 +336,11 @@ describe("gateway-cli coverage", () => {
   );
 
   it("prints the latest stability bundle without calling Gateway", async () => {
-    const tempDir = tempDirs.make("aurotrone-gateway-cli-bundle-");
+    const tempDir = tempDirs.make("max-gateway-cli-bundle-");
     const bundleDir = path.join(tempDir, "logs", "stability");
     const bundlePath = path.join(
       bundleDir,
-      "aurotrone-stability-2026-04-22T12-00-00-000Z-123-test.json",
+      "max-stability-2026-04-22T12-00-00-000Z-123-test.json",
     );
     const bundle = {
       version: 1,
@@ -352,7 +352,7 @@ describe("gateway-cli coverage", () => {
         arch: process.arch,
         node: process.versions.node,
         uptimeMs: 2000,
-        aurotroneVersion: "2026.4.22-beta.1+fixture",
+        maxVersion: "2026.4.22-beta.1+fixture",
         buildId: "2026.4.22-abcdef012345-2026-04-22T12-00-00.000Z",
         commit: "abcdef0",
       },
@@ -407,7 +407,7 @@ describe("gateway-cli coverage", () => {
     fs.mkdirSync(bundleDir, { recursive: true });
     fs.writeFileSync(bundlePath, `${JSON.stringify(bundle, null, 2)}\n`, "utf8");
 
-    await withEnvAsync({ AUROTRONE_STATE_DIR: tempDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: tempDir }, async () => {
       await runGatewayCommand([
         "--port",
         "19096",
@@ -423,7 +423,7 @@ describe("gateway-cli coverage", () => {
     expect(callGateway).not.toHaveBeenCalled();
     expect(output).toContain("Stability bundle");
     expect(output).toContain("gateway.restart_startup_failed");
-    expect(output).toContain("aurotrone=2026.4.22-beta.1+fixture");
+    expect(output).toContain("max=2026.4.22-beta.1+fixture");
     expect(output).toContain("build=2026.4.22-abcdef012345-2026-04-22T12-00-00.000Z");
     expect(output).toContain("commit=abcdef0");
     expect(output).toContain("Memory pressure");
@@ -442,10 +442,10 @@ describe("gateway-cli coverage", () => {
     "writes %s export with service-owned snapshots (timeout=%i, JSON=%s)",
     async (command, timeoutMs, json) => {
       callGateway.mockResolvedValue({ ok: true, source: "serving-gateway" });
-      const tempDir = tempDirs.make("aurotrone-gateway-cli-support-");
+      const tempDir = tempDirs.make("max-gateway-cli-support-");
       const outputPath = path.join(tempDir, "diagnostics.zip");
       await withEnvAsync(
-        { AUROTRONE_STATE_DIR: tempDir, AUROTRONE_TEST_FILE_LOG: undefined },
+        { MAX_STATE_DIR: tempDir, MAX_TEST_FILE_LOG: undefined },
         async () => {
           await runGatewayCommand([
             ...command.split(" "),
@@ -494,14 +494,14 @@ describe("gateway-cli coverage", () => {
   );
 
   it("gateway diagnostics export redacts namespaced paths in the ZIP across repeated exports", async () => {
-    const stateDir = tempDirs.make("aurotrone-gateway-redaction-");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const stateDir = tempDirs.make("max-gateway-redaction-");
+    const configPath = path.join(stateDir, "max.json");
     const logPath = path.join(stateDir, "input.log");
     const userProfile = "C:\\Users\\support-user";
     const cases = [
       [
         `mkdir '\\\\?\\${stateDir}${path.sep}agents'`,
-        `mkdir '$AUROTRONE_STATE_DIR${path.sep}agents'`,
+        `mkdir '$MAX_STATE_DIR${path.sep}agents'`,
       ],
       [
         `failed at \\\\?\\${userProfile}\\Documents\\error.txt`,
@@ -518,7 +518,7 @@ describe("gateway-cli coverage", () => {
       [`\\\\?\\${userProfile}\\Documents\\error.txt`, "~\\Documents\\error.txt"],
       ["scanned \\\\?\\D:\\unrelated\\root", "scanned \\\\?\\D:\\unrelated\\root"],
       ["\\\\?\\UNC\\server\\share\\config.json", "\\\\?\\UNC\\server\\share\\config.json"],
-      ["\\\\.\\pipe\\aurotrone-gateway", "\\\\.\\pipe\\aurotrone-gateway"],
+      ["\\\\.\\pipe\\max-gateway", "\\\\.\\pipe\\max-gateway"],
     ] as const;
     writeFixtureJsonSync(configPath, { logging: { file: logPath }, plugins: { enabled: false } });
     fs.writeFileSync(logPath, cases.map(([msg]) => JSON.stringify({ msg })).join("\n") + "\n");
@@ -528,10 +528,10 @@ describe("gateway-cli coverage", () => {
       {
         HOME: stateDir,
         USERPROFILE: userProfile,
-        AUROTRONE_HOME: stateDir,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_TEST_FILE_LOG: "1",
+        MAX_HOME: stateDir,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_TEST_FILE_LOG: "1",
       },
       async () => {
         resetLogger();
@@ -541,7 +541,7 @@ describe("gateway-cli coverage", () => {
             const outputPath = path.join(stateDir, filename);
             await runGatewayCommand(["diagnostics", "export", "--output", outputPath, "--json"]);
             const zip = await JSZip.loadAsync(fs.readFileSync(outputPath));
-            const logs = await zip.file("logs/aurotrone-sanitized.jsonl")?.async("string");
+            const logs = await zip.file("logs/max-sanitized.jsonl")?.async("string");
             const diagnostics = JSON.parse(
               (await zip.file("diagnostics.json")?.async("string")) ?? "{}",
             ).logs;
@@ -550,7 +550,7 @@ describe("gateway-cli coverage", () => {
               logContext = JSON.stringify({
                 iteration: filename === "first.zip" ? 1 : 2,
                 selectedConfiguredFile:
-                  diagnostics?.file === `$AUROTRONE_STATE_DIR${path.sep}input.log`,
+                  diagnostics?.file === `$MAX_STATE_DIR${path.sep}input.log`,
                 lineCount:
                   typeof diagnostics?.lineCount === "number" ? diagnostics.lineCount : null,
                 size: typeof diagnostics?.size === "number" ? diagnostics.size : null,
@@ -564,7 +564,7 @@ describe("gateway-cli coverage", () => {
               });
             }
             expect(
-              diagnostics?.file === `$AUROTRONE_STATE_DIR${path.sep}input.log`,
+              diagnostics?.file === `$MAX_STATE_DIR${path.sep}input.log`,
               logContext,
             ).toBe(true);
             expect(logs, logContext).toBe(expected);
@@ -574,7 +574,7 @@ describe("gateway-cli coverage", () => {
             const config = await zip.file("config/shape.json")?.async("string");
             expect(config).toContain('"parseOk": true');
             expect(config).toContain(
-              `"path": ${JSON.stringify(`$AUROTRONE_STATE_DIR${path.sep}aurotrone.json`)}`,
+              `"path": ${JSON.stringify(`$MAX_STATE_DIR${path.sep}max.json`)}`,
             );
             fs.writeFileSync(logPath, logs);
           }
@@ -587,10 +587,10 @@ describe("gateway-cli coverage", () => {
   });
 
   it("rejects an explicitly empty gateway diagnostics export --log-bytes", async () => {
-    const tempDir = tempDirs.make("aurotrone-gateway-cli-empty-");
+    const tempDir = tempDirs.make("max-gateway-cli-empty-");
     const outputPath = path.join(tempDir, "diagnostics.zip");
     await withEnvAsync(
-      { AUROTRONE_STATE_DIR: tempDir, AUROTRONE_TEST_FILE_LOG: undefined },
+      { MAX_STATE_DIR: tempDir, MAX_TEST_FILE_LOG: undefined },
       async () => {
         await expectJsonValidationFailure(
           ["diagnostics", "export", "--log-bytes", "", "--output", outputPath],
@@ -606,27 +606,27 @@ describe("gateway-cli coverage", () => {
     [
       {
         instanceName: "Studio gateway",
-        host: "studio.aurotrone.internal",
+        host: "studio.max.internal",
         port: 18789,
         lanHost: "untrusted.example.test",
         tailnetDns: "untrusted.tailnet.test",
         gatewayPort: 12345,
       },
-      "ws://studio.aurotrone.internal:18789",
+      "ws://studio.max.internal:18789",
     ],
     [
       {
         instanceName: "Secure gateway",
-        host: "secure.aurotrone.internal",
+        host: "secure.max.internal",
         port: 18789,
         gatewayTls: true,
       },
-      "wss://secure.aurotrone.internal:18789",
+      "wss://secure.max.internal:18789",
     ],
     [
       {
         instanceName: "Unresolved gateway",
-        lanHost: "unresolved.aurotrone.internal",
+        lanHost: "unresolved.max.internal",
         gatewayPort: 18789,
       },
       null,

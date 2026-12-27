@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { normalizeConfiguredProviderCatalogModelId } from "@aurotrone/model-catalog-core/provider-model-id-normalization";
+import { normalizeConfiguredProviderCatalogModelId } from "@max/model-catalog-core/provider-model-id-normalization";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveBundledPluginsDir } from "./bundled-dir.js";
@@ -106,7 +106,7 @@ it("carries prepared metadata and registry across nested agent workspaces", asyn
     expectSnapshot(metadataSnapshot, { config, workspaceDir: pluginWorkspaceDir });
     expectSnapshot(metadataSnapshot, {
       config: { plugins: { allow: ["derived-run-policy"] } },
-      env: { AUROTRONE_BUNDLED_PLUGINS_DIR: "/plugins/redirected-run" },
+      env: { MAX_BUNDLED_PLUGINS_DIR: "/plugins/redirected-run" },
       workspaceDir: agentWorkspaceDir,
     });
     expect(isCurrentPluginMetadataSnapshotRuntimeGeneration(metadataSnapshot)).toBe(true);
@@ -314,12 +314,12 @@ it("rejects configless default-discovery reuse for snapshots created with load p
 it.each(["supplied", "ambient"] as const)(
   "rejects configless default-discovery reuse when %s bundled-directory trust changes",
   (trustSource) => {
-    const overrideRoot = fs.realpathSync(tempDirs.make("aurotrone-metadata-bundled-trust-"));
+    const overrideRoot = fs.realpathSync(tempDirs.make("max-metadata-bundled-trust-"));
     const env: NodeJS.ProcessEnv = {
       VITEST: "true",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: overrideRoot,
+      MAX_BUNDLED_PLUGINS_DIR: overrideRoot,
     };
-    vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", undefined);
+    vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", undefined);
 
     const snapshot = createSnapshot();
     const originalRoot = resolveBundledPluginsDir(env);
@@ -331,7 +331,7 @@ it.each(["supplied", "ambient"] as const)(
 
     withPluginRuntimeGenerationScope({ metadataSnapshot: snapshot }, () => {
       const trustEnv = trustSource === "supplied" ? env : process.env;
-      trustEnv.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
+      trustEnv.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
       expect(resolveBundledPluginsDir(env)).toBe(overrideRoot);
       expectSnapshot(snapshot, request);
     });
@@ -423,7 +423,7 @@ it("publishes prepared model policies without enumerating declarations", () => {
   const original = prepare("original");
   const temporary = prepare("temporary");
   const empty = restorePluginMetadataSnapshot(createPluginMetadataSnapshotFixture());
-  const env: NodeJS.ProcessEnv = { HOME: "/home/original-snapshot", AUROTRONE_HOME: undefined };
+  const env: NodeJS.ProcessEnv = { HOME: "/home/original-snapshot", MAX_HOME: undefined };
   enumerate.mockClear();
 
   setCurrentPluginMetadataSnapshot(original, { env });
@@ -443,7 +443,7 @@ it("publishes prepared model policies without enumerating declarations", () => {
 });
 
 it("clears the current snapshot when the persisted installed index changes", async () => {
-  const tempDir = tempDirs.make("aurotrone-plugin-metadata-");
+  const tempDir = tempDirs.make("max-plugin-metadata-");
   setCurrentPluginMetadataSnapshot(createSnapshot());
 
   await writePersistedInstalledPluginIndex(createSnapshot().index, { stateDir: tempDir });

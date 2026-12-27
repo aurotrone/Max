@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
 import {
   isProviderAuthError,
   resolveApiKeyForProvider,
   type ResolvedProviderAuth,
-} from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/provider-auth-runtime";
 import {
   createProviderHttpError,
   formatProviderHttpErrorMessage,
@@ -12,7 +12,7 @@ import {
   redactProviderResponseErrorText,
   readProviderJsonObjectResponse,
   truncateErrorDetail,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   externalContentStamp,
   buildSearchCacheKey,
@@ -31,10 +31,10 @@ import {
   withTrustedWebSearchEndpoint,
   wrapWebContent,
   writeCachedSearchPayload,
-} from "aurotrone/plugin-sdk/provider-web-search";
-import type { WebSearchProviderToolDefinition } from "aurotrone/plugin-sdk/provider-web-search-config-contract";
-import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input-runtime";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-web-search";
+import type { WebSearchProviderToolDefinition } from "max/plugin-sdk/provider-web-search-config-contract";
+import { normalizeResolvedSecretInputString } from "max/plugin-sdk/secret-input-runtime";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveGoogleApiClientHeaders } from "../google-api-client-header.js";
 import { GOOGLE_PLAN_MODEL_IDS } from "../plan-models.js";
 import { executeGeminiPlanSearch } from "./gemini-web-search-plan.js";
@@ -167,7 +167,7 @@ export async function executeGeminiSearch(
   args: Record<string, unknown>,
   searchConfig?: SearchConfigRecord,
   context?: Parameters<WebSearchProviderToolDefinition["execute"]>[1],
-  authContext?: { config?: AurotroneConfig; agentDir?: string },
+  authContext?: { config?: MaxConfig; agentDir?: string },
 ): Promise<Record<string, unknown>> {
   context?.signal?.throwIfAborted();
   const unsupportedResponse = buildUnsupportedSearchFilterResponse(
@@ -246,7 +246,7 @@ export async function executeGeminiSearch(
       error: "missing_gemini_api_key",
       message:
         "web_search (gemini) needs a Google AI Ultra plan sign-in or Gemini API key. Sign in with Google, set GEMINI_API_KEY, or configure plugins.entries.google.config.webSearch.apiKey or models.providers.google.apiKey. Without search credentials, use web_fetch for a known URL or the browser tool if available.",
-      docs: "https://docs.aurotrone.ai/tools/web",
+      docs: "https://docs.max.ai/tools/web",
     };
   }
 

@@ -20,7 +20,7 @@ describe("descriptor terminal rendering", () => {
         name: "terminal-fixture",
         description: JSON.stringify(untrusted("Readable description")),
         metadata: JSON.stringify({
-          aurotrone: {
+          max: {
             emoji: untrusted("🧪"),
             primaryEnv: untrusted("MISSING_FIXTURE_ENV"),
             requires: { env: [untrusted("MISSING_FIXTURE_ENV")] },

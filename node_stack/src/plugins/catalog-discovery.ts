@@ -8,7 +8,7 @@ import type {
   PluginsListResult,
 } from "../../packages/gateway-protocol/src/schema/plugins.js";
 import { comparePluginCatalogEntries } from "../../packages/plugin-package-contract/src/catalog-order.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   AuroHubPluginCatalogEntry,
   AuroHubPluginDetail,
@@ -246,7 +246,7 @@ function projectLocalDiscoveryEntry(
       ...(packageName ? { packageName } : {}),
       ...(plugin.description ? { summary: plugin.description } : {}),
       official,
-      ...(official ? { author: "aurotrone" } : {}),
+      ...(official ? { author: "max" } : {}),
       categories: localDiscoveryCategories(plugin),
       ...(official
         ? categoryPriorityFacts(packageName, localDiscoveryCategories(plugin), categories)
@@ -300,7 +300,7 @@ export function joinLocalPluginDetail(params: {
     detail: {
       origin: "local",
       ...(plugin.catalog.official
-        ? { author: { handle: "aurotrone", displayName: "Aurotrone", official: true } }
+        ? { author: { handle: "max", displayName: "Max", official: true } }
         : inspection?.overview?.publisherName
           ? { author: { displayName: inspection.overview.publisherName } }
           : {}),
@@ -382,7 +382,7 @@ export function joinAuroHubPluginDetail(params: {
 export function projectAuroHubPluginInspection(params: {
   remote: AuroHubPluginDetail;
   local: PluginsListResult;
-  config: AurotroneConfig;
+  config: MaxConfig;
 }): PluginsInspectResult {
   const { remote, local, config } = params;
   const localPlugin = findLocalPluginByIdentity(local, remote.packageName);

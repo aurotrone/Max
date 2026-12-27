@@ -1,4 +1,4 @@
-import { avoidTrailingHighSurrogateBreak } from "aurotrone/plugin-sdk/text-chunking";
+import { avoidTrailingHighSurrogateBreak } from "max/plugin-sdk/text-chunking";
 import {
   countRichTextChars,
   measureInputRichBlocks,

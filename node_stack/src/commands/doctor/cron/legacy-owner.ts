@@ -1,4 +1,4 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import { note } from "../../../../packages/terminal-core/src/note.js";
 import { listAgentEntries } from "../../../agents/agent-scope-config.js";
 import {
@@ -6,17 +6,17 @@ import {
   createCronOwnerWriteRefusalError,
 } from "../../../config/io.cron-owner-refusal.js";
 import { resolveLegacyAgentRosterOwner } from "../../../config/legacy.roster.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../../config/types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../../config/types.js";
 import { resolveCronJobsStorePathFromConfig } from "../../../cron/store/paths.js";
 import { normalizeAgentId } from "../../../routing/session-key.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../../../state/aurotrone-state-db-async-lifecycle.js";
-import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
+import { getMaxDatabaseMaintenanceScope } from "../../../state/max-state-db-async-lifecycle.js";
+import { resolveMaxStateSqlitePath } from "../../../state/max-state-db.paths.js";
 import { loadLegacyCronRepairState } from "./legacy-repair.js";
 import { repairLegacyCronJobOwnersForDoctor, resolveStoredCronJobOwner } from "./store-repair.js";
 
 export async function repairLegacyCronOwnersBeforeConfigWrite(params: {
   snapshot: ConfigFileSnapshot;
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   env?: NodeJS.ProcessEnv;
   assertCurrent?: () => void;
 }): Promise<string[]> {
@@ -52,18 +52,18 @@ export async function repairLegacyCronOwnersBeforeConfigWrite(params: {
     )
   ) {
     throw createCronOwnerWriteRefusalError(
-      `Doctor cannot retire legacy cron owner ${legacyOwner} while its jobs are unassigned. Preserve that agent and rerun "aurotrone doctor --fix" first.`,
+      `Doctor cannot retire legacy cron owner ${legacyOwner} while its jobs are unassigned. Preserve that agent and rerun "max doctor --fix" first.`,
     );
   }
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     throw createCronOwnerWriteRefusalError(
-      'Cron ownership repair requires Doctor maintenance. Run "aurotrone doctor --fix" before retrying the config write.',
+      'Cron ownership repair requires Doctor maintenance. Run "max doctor --fix" before retrying the config write.',
     );
   }
   const assertCurrent = () => {
     params.assertCurrent?.();
-    maintenance.assertDatabaseAccess(resolveAurotroneStateSqlitePath(env));
+    maintenance.assertDatabaseAccess(resolveMaxStateSqlitePath(env));
   };
   const result = await repairLegacyCronJobOwnersForDoctor(
     { env },

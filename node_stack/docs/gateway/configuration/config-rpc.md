@@ -43,8 +43,8 @@ include update step summaries and command output tails.
 Example partial patch:
 
 ```bash
-aurotrone gateway call config.get --params '{}'  # capture payload.hash
-aurotrone gateway call config.patch --params '{
+max gateway call config.get --params '{}'  # capture payload.hash
+max gateway call config.patch --params '{
   "raw": "{ channels: { telegram: { groups: { \"*\": { requireMention: false } } } } }",
   "baseHash": "<hash>"
 }'
@@ -97,7 +97,7 @@ supersession by different content, or failed application returns `UNAVAILABLE`
 with recovery guidance. `config.set` acknowledges persistence only. With
 `gateway.reload.mode: "off"`, a write that needs no restart is acknowledged once
 persisted and applies at the next restart; a write that needs a restart schedules one,
-except a `config.patch` from a CLI client (`aurotrone config set/patch/unset` routed
+except a `config.patch` from a CLI client (`max config set/patch/unset` routed
 through the Gateway), which keeps the offline write's contract: it persists without
 a restart and the CLI prints `Restart the gateway to apply.` Likewise, when a CLI
 `config.patch` is accepted for a reloader restart (for example re-enabling reload after
@@ -114,7 +114,7 @@ patch may return a no-op, which does not reapply the saved config. Follow the er
 with a rollback outcome do not include this receipt.
 
 `channels.status` reports active-work deferrals in `statusIssues`, alongside
-channel policy diagnostics shown in the Control UI and `aurotrone channels status`.
+channel policy diagnostics shown in the Control UI and `max channels status`.
 `channels.start` also returns a diagnostic when that channel's reload is deferred;
 manual stop/start continues to use the published runtime configuration. Wait for
 active work to finish and refresh status. These diagnostics describe deferred

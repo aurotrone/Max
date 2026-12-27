@@ -1,9 +1,9 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import type {
   LegacyAgentListEntry,
-  AurotroneConfigWithLegacyRoster,
+  MaxConfigWithLegacyRoster,
 } from "../config/legacy.roster.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   ProviderResolveModelRoutesContext,
   ProviderRouteOverridePresence,
@@ -46,14 +46,14 @@ export function resolveOpenAIImplicitAgentRuntime(
     modelId?: string;
     api?: string | null;
     baseUrl?: unknown;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     env?: Readonly<Record<string, string | undefined>>;
     requestTransportOverrides?: ProviderRouteOverridePresence;
     routeIntent?: ProviderResolveModelRoutesContext["routeIntent"];
     runtimePolicy?: ReturnType<typeof resolveModelRuntimePolicy>;
   } & AgentRuntimePolicyScope,
   resolveProviderRoutes?: ReturnType<typeof createProviderModelRoutesResolver>,
-): "codex" | "aurotrone" | null {
+): "codex" | "max" | null {
   if (!isOpenAIProvider(params.provider)) {
     return null;
   }
@@ -93,11 +93,11 @@ export function resolveOpenAIImplicitAgentRuntime(
     resolveProviderRoutes,
   );
   if (!resolution) {
-    return "aurotrone";
+    return "max";
   }
   return resolution.kind !== "incompatible" && resolution.defaultRuntimeId === "codex"
     ? "codex"
-    : "aurotrone";
+    : "max";
 }
 
 export function parseModelRefProvider(value: unknown): string | undefined {
@@ -112,7 +112,7 @@ export function parseModelRefProvider(value: unknown): string | undefined {
 }
 
 function resolveRetiredAgentRuntimeOptOut(params: {
-  config?: AurotroneConfigWithLegacyRoster;
+  config?: MaxConfigWithLegacyRoster;
   agentId?: string;
 }): EmbeddedAgentRuntime | undefined {
   const agentId = params.agentId ? normalizeAgentId(params.agentId) : undefined;
@@ -125,7 +125,7 @@ function resolveRetiredAgentRuntimeOptOut(params: {
 
 export function modelSelectionShouldEnsureCodexPlugin(params: {
   model?: string;
-  config?: AurotroneConfigWithLegacyRoster;
+  config?: MaxConfigWithLegacyRoster;
   agentId?: string;
 }): boolean {
   const provider = parseModelRefProvider(params.model);

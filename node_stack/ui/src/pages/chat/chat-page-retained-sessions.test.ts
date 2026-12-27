@@ -1,8 +1,8 @@
 /* @vitest-environment jsdom */
 /* @vitest-environment-options {"url":"http://chat-page-retained.test/"} */
 
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRouter } from "@aurotrone/uirouter";
+import { expectDefined } from "@max/normalization-core";
+import { createRouter } from "@max/uirouter";
 import { describe, expect, it, onTestFinished as registerTestCleanup, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 
@@ -40,8 +40,8 @@ import type { SessionChatRouteData } from "./route-loader.ts";
 
 type RenderedPane = ChatPaneElement & ChatPaneProps;
 
-const paneTag = "aurotrone-chat-pane";
-const paneIn = (page: HTMLElementTagNameMap["aurotrone-chat-page"]) =>
+const paneTag = "max-chat-pane";
+const paneIn = (page: HTMLElementTagNameMap["max-chat-page"]) =>
   expectDefined(page.querySelector<RenderedPane>(paneTag), paneTag);
 function command(detail: UiCommandDetail) {
   const event = new CustomEvent(UI_COMMAND_EVENT, { detail, cancelable: true });
@@ -103,7 +103,7 @@ async function mountRetainedPage(sessionKey: string, ...warmSessionKeys: string[
   for (const key of warmSessionKeys) {
     await showSession(page, key);
   }
-  const panes = () => [...page.querySelectorAll<RenderedPane>("aurotrone-chat-pane")];
+  const panes = () => [...page.querySelectorAll<RenderedPane>("max-chat-pane")];
   const paneFor = (key: string) => panes().find((pane) => pane.sessionKey === key);
   return { navigation, page, paneFor, panes };
 }
@@ -175,12 +175,12 @@ describe("chat page retained sessions", () => {
     const previousHref = window.location.href;
     const previousState: unknown = window.history.state;
     onTestFinished(() => window.history.replaceState(previousState, "", previousHref));
-    vi.stubGlobal("__AUROTRONE_NATIVE_EMBED__", {
+    vi.stubGlobal("__MAX_NATIVE_EMBED__", {
       platform: "macos",
       formFactor: "desktop",
       surface: "conversation",
     });
-    const page = document.createElement("aurotrone-chat-page");
+    const page = document.createElement("max-chat-page");
     const navigation = setNavigationContext(page);
     const presentation = { visible: true, active: false };
     let notify = () => {};
@@ -197,7 +197,7 @@ describe("chat page retained sessions", () => {
     window.history.replaceState({}, "", "/chat/main");
     document.body.append(page);
     await settleChatPage(page);
-    expect(page.querySelector<RenderedPane>("aurotrone-chat-pane")?.presented).toBe(true);
+    expect(page.querySelector<RenderedPane>("max-chat-pane")?.presented).toBe(true);
     presentation.visible = false;
     notify();
     await settleChatPage(page);
@@ -219,7 +219,7 @@ describe("chat page retained sessions", () => {
 
   it("keeps route ownership on the selected split pane while dock input is active", async () => {
     const workSessionKey = "agent:main:dashboard:12345678-90ab-cdef-1234-567890abcdef";
-    const page = document.createElement("aurotrone-chat-page");
+    const page = document.createElement("max-chat-page");
     const { context } = setNavigationContext(page);
     page.data = { sessionKey: workSessionKey, agentId: "main" };
     document.body.append(page);
@@ -432,7 +432,7 @@ describe("chat page retained sessions", () => {
   it.each(["persistent focus", "transient focus", "pointer intent"] as const)(
     "hands route-owned focus to the final page across pane replacement (%s)",
     async (intent) => {
-      const sourcePage = document.createElement("aurotrone-chat-page");
+      const sourcePage = document.createElement("max-chat-page");
       setNavigationContext(sourcePage);
       sourcePage.data = {
         sessionKey: "main",
@@ -455,7 +455,7 @@ describe("chat page retained sessions", () => {
         vi.advanceTimersByTime(250);
         expect(document.activeElement).toBe(textarea);
 
-        const replacementPane = document.createElement("aurotrone-chat-pane") as RenderedPane;
+        const replacementPane = document.createElement("max-chat-pane") as RenderedPane;
         replacementPane.active = true;
         replacementPane.sessionKey = "main";
         const replacementTextarea = composer(replacementPane);
@@ -491,7 +491,7 @@ describe("chat page retained sessions", () => {
 
   it("rejects a pane callback while a newer browser route is loading", async () => {
     const { navigation, page } = await mountRetainedPage("main");
-    const pane = page.querySelector<RenderedPane>("aurotrone-chat-pane");
+    const pane = page.querySelector<RenderedPane>("max-chat-pane");
     const previousHref = window.location.href;
 
     try {
@@ -744,7 +744,7 @@ describe("chat page retained sessions", () => {
     "preserves captured global ownership when creating a split via $entry ($scope)",
     async ({ entry, scope }) => {
       const workSessionKey = "agent:main:work";
-      const page = document.createElement("aurotrone-chat-page");
+      const page = document.createElement("max-chat-page");
       const { context } = setNavigationContext(page);
       context.agents.state.agentsList = {
         defaultId: "main",
@@ -838,7 +838,7 @@ describe("chat page retained sessions", () => {
   it.each([false, true])(
     "fences the router read already pending when an unknown pane is focused (new choice: %s)",
     async (chooseAgain) => {
-      const page = document.createElement("aurotrone-chat-page");
+      const page = document.createElement("max-chat-page");
       const { context } = setNavigationContext(page);
       const initial: SessionChatRouteData = { sessionKey: "agent:main:a" };
       const destination: SessionChatRouteData = { sessionKey: "agent:main:b" };

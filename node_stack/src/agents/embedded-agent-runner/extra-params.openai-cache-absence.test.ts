@@ -1,6 +1,6 @@
 import { hash } from "node:crypto";
-import { prepareModelRequestBody } from "@aurotrone/ai/internal/model-request-body";
-import { defaultLlmRuntime } from "@aurotrone/ai/internal/runtime";
+import { prepareModelRequestBody } from "@max/ai/internal/model-request-body";
+import { defaultLlmRuntime } from "@max/ai/internal/runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIResponsesParams } from "../../../packages/ai/src/transports/openai-responses-params-internal.js";
 import { bindStreamLlmRuntime } from "../../llm/model-runtime-binding.js";
@@ -8,7 +8,7 @@ import {
   attachModelProviderRuntimePluginHandle,
   type ProviderRuntimePluginHandle,
 } from "../../plugins/provider-hook-runtime.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { buildAgentRuntimePlan } from "../runtime-plan/build.js";
 import type { StreamFn } from "../runtime/index.js";
 import {
@@ -27,8 +27,8 @@ const direct = "https://api.openai.com/v1";
 const proxy = "https://proxy.invalid/v1";
 const optedIn = { supportsPromptCacheKey: true, supportsLongCacheRetention: true };
 
-const gpt5 = { modelId: "gpt-5.4", profileId: "aurotrone/openai-gpt-5" };
-const gpt6 = { modelId: "gpt-6", profileId: "aurotrone/openai" };
+const gpt5 = { modelId: "gpt-5.4", profileId: "max/openai-gpt-5" };
+const gpt6 = { modelId: "gpt-6", profileId: "max/openai" };
 const routes = [
   { ...gpt5, baseUrl: direct, compat: undefined, promptCacheKey: "cache-key", key: "cache-key" },
   { ...gpt6, baseUrl: direct, compat: undefined, promptCacheKey: undefined, key: "session" },
@@ -41,8 +41,8 @@ afterEach(() => vi.unstubAllEnvs());
 describe("built-in OpenAI profiles leave cache retention to the transport", () => {
   it.each(routes)("preserves omission for $modelId at $baseUrl", async (row) => {
     const { modelId, profileId, baseUrl, compat, promptCacheKey, key } = row;
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
-    await withAurotroneTestState({ label: "openai-cache-absence" }, async (state) => {
+    vi.stubEnv("MAX_CACHE_RETENTION", undefined);
+    await withMaxTestState({ label: "openai-cache-absence" }, async (state) => {
       const route = { provider: "openai", modelId, workspaceDir: state.workspaceDir };
       let request: unknown;
       const providerStream = vi.fn<StreamFn>(async (model, context, options) => {

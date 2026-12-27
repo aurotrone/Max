@@ -9,7 +9,7 @@ import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-ss
 import { withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { resetSubagentRegistryForTests } from "../agents/subagents/registry/subagent-registry.test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetHeartbeatEventsForTest } from "../infra/heartbeat-events.js";
 import { isSystemEventTurnOwned, peekSystemEventEntries } from "../infra/system-events.js";
 import * as stateEventSweep from "../sessions/session-state-events.sweep.js";
@@ -107,7 +107,7 @@ describe("session notification store ownership through the Gateway", () => {
     async (transition, { signal }) => {
       resetGatewayTestState();
       resetHeartbeatEventsForTest();
-      const home = await setupGatewayTempHome({ prefix: "aurotrone-heartbeat-store-" });
+      const home = await setupGatewayTempHome({ prefix: "max-heartbeat-store-" });
       let provider: Awaited<ReturnType<typeof startProvider>> | undefined;
       let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
       let sweepSettled = createDeferredCore();
@@ -123,11 +123,11 @@ describe("session notification store ownership through the Gateway", () => {
         async () => {
           provider = await startProvider();
           const token = randomUUID();
-          setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", token);
+          setTestEnvValue("MAX_GATEWAY_TOKEN", token);
           const oldStore = path.join(home.tempHome, "old-store", "sessions.json");
           const newStore = path.join(home.tempHome, "new-store", "sessions.json");
           const { config: providerConfig } = buildMockOpenAiResponsesProvider(provider.baseUrl);
-          const cfg: AurotroneConfig = {
+          const cfg: MaxConfig = {
             agents: {
               entries: { main: {} },
               defaults: {

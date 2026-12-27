@@ -5,9 +5,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { isMainThread, threadId } from "node:worker_threads";
 import type { ArrowFunction, FunctionDeclaration, Node } from "typescript/ast";
 
-const handlersUrl = new URL("../../src/state/aurotrone-state-read-handlers.ts", import.meta.url)
+const handlersUrl = new URL("../../src/state/max-state-read-handlers.ts", import.meta.url)
   .href;
-const handlersOverride = process.env.AUROTRONE_BENCH_GITHUB_STATE_HANDLERS;
+const handlersOverride = process.env.MAX_BENCH_GITHUB_STATE_HANDLERS;
 const selectedHandlersUrl = handlersOverride
   ? pathToFileURL(resolve(handlersOverride)).href
   : handlersUrl;
@@ -18,7 +18,7 @@ const publicationReaderUrl = new URL(
   "../../src/state/github-publication.read.worker.ts",
   import.meta.url,
 ).href;
-const readerOverride = process.env.AUROTRONE_BENCH_GITHUB_PUBLICATION_READER;
+const readerOverride = process.env.MAX_BENCH_GITHUB_PUBLICATION_READER;
 const selectedReaderUrl = readerOverride
   ? pathToFileURL(resolve(readerOverride)).href
   : publicationReaderUrl;
@@ -60,7 +60,7 @@ registerHooks({
 });
 
 if (!isMainThread) {
-  const workerUrl = new URL("../../src/state/aurotrone-state-read.worker.ts", import.meta.url).href;
+  const workerUrl = new URL("../../src/state/max-state-read.worker.ts", import.meta.url).href;
   registerHooks({
     load(url, context, nextLoad) {
       const result = nextLoad(url, context);
@@ -69,7 +69,7 @@ if (!isMainThread) {
       }
       const source =
         typeof result.source === "string" ? result.source : new TextDecoder().decode(result.source);
-      const original = /await\s+import\(\s*["']\.\/aurotrone-state-read-handlers\.js["']\s*\)/u;
+      const original = /await\s+import\(\s*["']\.\/max-state-read-handlers\.js["']\s*\)/u;
       if (!original.test(source)) {
         throw new Error("Missing shared-state fallback import measurement boundary");
       }
@@ -79,7 +79,7 @@ if (!isMainThread) {
           original,
           `await (async () => {
             const started = performance.now();
-            try { return await import("./aurotrone-state-read-handlers.js"); }
+            try { return await import("./max-state-read-handlers.js"); }
             finally {
               const durationMs = performance.now() - started;
               if (durationMs >= 10) console.error("GITHUB_RECEIPT_IMPORT " + JSON.stringify({
@@ -141,18 +141,18 @@ if (isMainThread) {
       }
     },
   };
-  const symbol = "aurotrone.benchmark.github-options";
+  const symbol = "max.benchmark.github-options";
   Object.defineProperty(globalThis, Symbol.for(symbol), { value: tracker });
   const access = `globalThis[Symbol.for(${JSON.stringify(symbol)})]`;
   const sourceUrl = (file: string) => new URL(`../../src/${file}`, import.meta.url).href;
   const ownerUrl = sourceUrl("gateway/github-publication-shared-read.ts");
-  const override = process.env.AUROTRONE_BENCH_GITHUB_OBSERVATION_OWNER;
+  const override = process.env.MAX_BENCH_GITHUB_OBSERVATION_OWNER;
   const selectedOwnerUrl = override ? pathToFileURL(resolve(override)).href : ownerUrl;
   if (dirname(fileURLToPath(selectedOwnerUrl)) !== dirname(fileURLToPath(ownerUrl))) {
     throw new Error("GitHub observation override must be adjacent to its source owner");
   }
   const availabilityOwnerUrl = sourceUrl("gateway/github-publication-availability.ts");
-  const availabilityOverride = process.env.AUROTRONE_BENCH_GITHUB_AVAILABILITY_OWNER;
+  const availabilityOverride = process.env.MAX_BENCH_GITHUB_AVAILABILITY_OWNER;
   const selectedAvailabilityUrl = availabilityOverride
     ? pathToFileURL(resolve(availabilityOverride)).href
     : availabilityOwnerUrl;
@@ -192,7 +192,7 @@ if (isMainThread) {
     ],
     [selectedOwnerUrl, { readSharedGitHubPublication: "receipt" }],
     [
-      sourceUrl("state/aurotrone-state-read-operation.ts"),
+      sourceUrl("state/max-state-read-operation.ts"),
       { run: "state-read-source", query: "state-read-query" },
     ],
     [sourceUrl("gateway/serialized-json.ts"), { serializeGatewayFrame: "serialization" }],

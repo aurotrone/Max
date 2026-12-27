@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveConfiguredChannelPresencePolicy } from "./channel-plugin-ids.js";
 import type { PluginManifestRecord } from "./manifest-registry.js";
 import {
@@ -75,8 +75,8 @@ function buildOfficialExternalPluginRepairHint(
   const channelId = manifest?.channel?.id?.trim();
   const label = resolveOfficialExternalPluginLabel(entry);
   const installTarget = installSource.source === "npm" ? `npm:${installSpec}` : installSpec;
-  const installCommand = `aurotrone plugins install ${installTarget}`;
-  const doctorFixCommand = "aurotrone doctor --fix";
+  const installCommand = `max plugins install ${installTarget}`;
+  const doctorFixCommand = "max doctor --fix";
   return {
     pluginId,
     ...(channelId ? { channelId } : {}),
@@ -89,8 +89,8 @@ function buildOfficialExternalPluginRepairHint(
 }
 
 type MissingOfficialExternalChannelPluginRepairHintParams = {
-  config: AurotroneConfig;
-  activationSourceConfig?: AurotroneConfig;
+  config: MaxConfig;
+  activationSourceConfig?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   manifestRecords?: readonly PluginManifestRecord[];

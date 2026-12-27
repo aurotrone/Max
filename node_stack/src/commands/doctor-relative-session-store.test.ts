@@ -18,22 +18,22 @@ import { readSessionDeliveryRepairInventory } from "../config/sessions/session-a
 import { deleteSessionEntryLifecycle } from "../config/sessions/session-accessor.sqlite-lifecycle.js";
 import { readTranscriptEventRows } from "../config/sessions/session-accessor.sqlite-read.js";
 import { getSessionKysely } from "../config/sessions/session-accessor.sqlite-scope.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { runDoctorHealthFlow } from "../flows/doctor-health.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import { listAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry-listing.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import { listMaxRegisteredAgentDatabases } from "../state/max-agent-db-registry-listing.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
-import { ensureSessionTranscriptArchiveSchema } from "../state/aurotrone-agent-session-transcript-archive-schema.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxAgentDatabasesAsync,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
+import { ensureSessionTranscriptArchiveSchema } from "../state/max-agent-session-transcript-archive-schema.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import * as configFlow from "./doctor-config-flow.js";
@@ -59,21 +59,21 @@ afterEach(async () => {
 });
 
 async function repair() {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
   await runDoctorHealthFlow(runtime, { repair: true, nonInteractive: true });
   expect(runtime.error.mock.calls.flat().join("\n")).toBe("");
   expect(runtime.exit).not.toHaveBeenCalled();
 }
 
-async function repairOwner(cfg: AurotroneConfig) {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+async function repairOwner(cfg: MaxConfig) {
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   return withDoctorSqliteMaintenanceLock({
     operation: "relative session store regression",
     run: async (authority) => {
-      const maintenance = createAurotroneDatabaseMaintenanceScope({
+      const maintenance = createMaxDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent: () => authority.assertCurrent(),
       });
@@ -87,7 +87,7 @@ async function repairOwner(cfg: AurotroneConfig) {
 }
 
 function addMember(databasePath: string, key: string, identity: string) {
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) =>
       database.db
         .prepare(
@@ -99,7 +99,7 @@ function addMember(databasePath: string, key: string, identity: string) {
 }
 
 function readSession(databasePath: string, key: string) {
-  return withAurotroneAgentDatabaseReadOnly(
+  return withMaxAgentDatabaseReadOnly(
     (database) => {
       const entry = readExactSessionEntryRowForCanonicalRepair(database, key)?.entry;
       return (
@@ -119,30 +119,30 @@ function readSession(databasePath: string, key: string) {
 }
 
 const agentDatabase = (root: string) =>
-  path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  path.join(root, "agents", "main", "agent", "max-agent.sqlite");
 
 async function withRelativeStore(
   run: (fixture: {
     home: string;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     canonical: string;
     legacy: string;
   }) => Promise<void>,
 ) {
   await withDoctorConfigPreflightHome(async (home) => {
-    fs.writeFileSync(path.join(home, "package.json"), '{"name":"aurotrone"}');
+    fs.writeFileSync(path.join(home, "package.json"), '{"name":"max"}');
     mocks.packageRoot.mockReturnValue(home);
-    const stateDir = path.join(home, ".aurotrone");
+    const stateDir = path.join(home, ".max");
     const workspace = path.join(stateDir, "workspace");
     fs.mkdirSync(workspace, { recursive: true });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: { mode: "local" },
       plugins: { enabled: false },
       agents: { ownership: "explicit", entries: { main: { workspace } } },
       session: { store: "agents/{agentId}/sessions/sessions.json" },
     };
-    await writeAurotroneConfig(home, cfg);
-    await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+    await writeMaxConfig(home, cfg);
+    await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
       using _ = vi.spyOn(process, "cwd").mockReturnValue(home);
 
       await run({ home, cfg, canonical: agentDatabase(stateDir), legacy: agentDatabase(home) });
@@ -180,7 +180,7 @@ it("merges the old HOME-relative store through Doctor without losing history or 
     expect(readSession(canonical, key)).toEqual(original);
     expect(readSession(canonical, "agent:main:retained")).toEqual(retained);
     expect(readSession(canonical, collision)).toEqual(canonicalConflict);
-    const recovered = withAurotroneAgentDatabaseReadOnly(
+    const recovered = withMaxAgentDatabaseReadOnly(
       (database) =>
         executeSqliteQuerySync(
           database.db,
@@ -197,13 +197,13 @@ it("merges the old HOME-relative store through Doctor without losing history or 
     expect(recovered.value).not.toBe(collision);
     expect(readSession(canonical, recovered.value)).toEqual(sourceConflict);
     expect(readSession(legacy, key)).toEqual(original);
-    expect(listAurotroneRegisteredAgentDatabases().map((row) => row.path)).toEqual([canonical]);
+    expect(listMaxRegisteredAgentDatabases().map((row) => row.path)).toEqual([canonical]);
     expect(
       fs
         .readdirSync(path.dirname(legacy))
         .some(
           (file) =>
-            file.startsWith("aurotrone-agent.sqlite.pre-startup-migration-") &&
+            file.startsWith("max-agent.sqlite.pre-startup-migration-") &&
             file.endsWith(".bak"),
         ),
     ).toBe(true);
@@ -235,7 +235,7 @@ it("merges a registered source from an unrelated prior working directory", async
     await repair();
     expect(readSession(canonical, key)).toEqual(original);
     expect(readSession(legacy, key)).toEqual(original);
-    expect(listAurotroneRegisteredAgentDatabases().map((row) => row.path)).toEqual([canonical]);
+    expect(listMaxRegisteredAgentDatabases().map((row) => row.path)).toEqual([canonical]);
   });
 });
 
@@ -265,7 +265,7 @@ it.each(["history", "sharing"] as const)(
       await expect(repair()).rejects.toThrow("conflicting session generations");
       expect(readSession(canonical, key)).toEqual(originalCanonical);
       expect(readSession(legacy, key)).toEqual(originalLegacy);
-      expect(listAurotroneRegisteredAgentDatabases().map((row) => row.path)).toContain(legacy);
+      expect(listMaxRegisteredAgentDatabases().map((row) => row.path)).toContain(legacy);
     });
   },
 );
@@ -274,10 +274,10 @@ it.each(["completed", "created", "queued", "unknown", "outbox", "archive"] as co
   "preserves delivery evidence and refuses unsettled %s state before retiring the source",
   async (state) => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const canonical = agentDatabase(path.join(home, ".aurotrone"));
+      const canonical = agentDatabase(path.join(home, ".max"));
       const legacy = agentDatabase(home);
       const key = "agent:main:receipt";
-      const cfg: AurotroneConfig = { session: { store: "agents/{agentId}/sessions/sessions.json" } };
+      const cfg: MaxConfig = { session: { store: "agents/{agentId}/sessions/sessions.json" } };
       seedClaim({ databaseAgentId: "main", databasePath: canonical, key: "agent:main:retained" });
       seedClaim({
         databaseAgentId: "main",
@@ -285,7 +285,7 @@ it.each(["completed", "created", "queued", "unknown", "outbox", "archive"] as co
         key,
         entry: conversationEntry("receipt-session", 100),
       });
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         (database) => {
           beginConversationDeliveryInDatabase(database, {
             operationId: "receipt",
@@ -331,7 +331,7 @@ it.each(["completed", "created", "queued", "unknown", "outbox", "archive"] as co
       );
       const original = readSession(legacy, key);
       const inventory = (pathname: string) =>
-        withAurotroneAgentDatabaseReadOnly(readSessionDeliveryRepairInventory, {
+        withMaxAgentDatabaseReadOnly(readSessionDeliveryRepairInventory, {
           agentId: "main",
           path: pathname,
         });
@@ -342,7 +342,7 @@ it.each(["completed", "created", "queued", "unknown", "outbox", "archive"] as co
         expect(readSession(canonical, key)).toEqual(original);
         await repairOwner(cfg);
         expect(inventory(canonical)).toEqual(sourceEvidence);
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           (database) =>
             transitionConversationDeliveryInDatabase(database, {
               operationId: "receipt",
@@ -359,7 +359,7 @@ it.each(["completed", "created", "queued", "unknown", "outbox", "archive"] as co
         expect(readSession(canonical, key)).toEqual({ found: true, value: undefined });
         expect(readSession(legacy, key)).toEqual(original);
         expect(inventory(legacy)).toEqual(sourceEvidence);
-        expect(listAurotroneRegisteredAgentDatabases().map((row) => row.path)).toContain(legacy);
+        expect(listMaxRegisteredAgentDatabases().map((row) => row.path)).toContain(legacy);
       }
     });
   },
@@ -367,36 +367,36 @@ it.each(["completed", "created", "queued", "unknown", "outbox", "archive"] as co
 
 it("keeps verified pre-merge backups inside a disposable update rehearsal", async () => {
   await withDoctorConfigPreflightHome(async (home) => {
-    const stateDir = path.join(home, ".aurotrone");
+    const stateDir = path.join(home, ".max");
     fs.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
     const root = fs.realpathSync(stateDir);
     fs.chmodSync(root, 0o700);
     await withEnvAsync(
       {
         ...buildUpdateRehearsalPathEnv(root),
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-        AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-        AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
-        AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_SERVICE_REPAIR_POLICY: "external",
+        MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+        MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+        MAX_COMPATIBILITY_HOST_VERSION: undefined,
       },
       async () => {
         const canonical = agentDatabase(root);
         const legacy = agentDatabase(path.join(root, "prior-cwd"));
-        const shared = resolveAurotroneStateSqlitePath(process.env);
+        const shared = resolveMaxStateSqlitePath(process.env);
         const key = "agent:main:copied-rehearsal";
         const retainedKey = "agent:main:retained";
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           session: { store: "agents/{agentId}/sessions/sessions.json" },
         };
         seedClaim({ databaseAgentId: "main", databasePath: legacy, key });
         seedClaim({ databaseAgentId: "main", databasePath: canonical, key: retainedKey });
         const original = readSession(legacy, key);
         const retained = readSession(canonical, retainedKey);
-        await closeAurotroneAgentDatabasesAsync();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxAgentDatabasesAsync();
+        await closeMaxStateDatabaseAsync();
         const owner = acquireGatewayStateOwner({ databasePath: shared });
-        const scope = createAurotroneDatabaseMaintenanceScope({
+        const scope = createMaxDatabaseMaintenanceScope({
           schemaMaintenance: true,
           assertOwnerCurrent: () => owner.assertCurrent(),
           assertDatabaseAccess: (filename) => owner.assertDatabaseAccess(filename),
@@ -427,8 +427,8 @@ it("keeps verified pre-merge backups inside a disposable update rehearsal", asyn
         expect(
           sharedSnapshot.prepare("SELECT path FROM agent_databases ORDER BY path").all(),
         ).toEqual([
-          { path: path.join("agents", "main", "agent", "aurotrone-agent.sqlite") },
-          { path: path.join("prior-cwd", "agents", "main", "agent", "aurotrone-agent.sqlite") },
+          { path: path.join("agents", "main", "agent", "max-agent.sqlite") },
+          { path: path.join("prior-cwd", "agents", "main", "agent", "max-agent.sqlite") },
         ]);
       },
     );

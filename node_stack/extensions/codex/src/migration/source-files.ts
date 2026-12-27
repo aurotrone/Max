@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { coerceErrorMessage, extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { pathExists } from "aurotrone/plugin-sdk/security-runtime";
+import { coerceErrorMessage, extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { pathExists } from "max/plugin-sdk/security-runtime";
 import { CODEX_PLUGINS_MARKETPLACE_NAME } from "../app-server/config.js";
 import { isDirectory, readJsonObject } from "./helpers.js";
 

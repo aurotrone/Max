@@ -1,28 +1,28 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { EmbeddedRunAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { EmbeddedRunAttemptParamsV2 } from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
   OpenAsyncKeyedStoreOptions,
   OpenKeyedStoreOptions,
   PluginStateActionAuthority,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateSyncKeyedStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi, type TestPluginApiInput } from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi, type TestPluginApiInput } from "max/plugin-sdk/plugin-test-api";
 import {
   createPluginRuntimeMock,
   runInHarnessToolAuthorityForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   ensureAuthProfileStore,
   ensureAuthProfileStoreAsync,
   resolveAuthProfileOrder,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { resolveProviderIdForAuth } from "aurotrone/plugin-sdk/provider-auth-aliases";
+} from "max/plugin-sdk/provider-auth";
+import { resolveProviderIdForAuth } from "max/plugin-sdk/provider-auth-aliases";
 import { expect, it, vi } from "vitest";
 import plugin from "../../index.js";
 import { CodexAppServerClient } from "./client.js";
@@ -101,7 +101,7 @@ it("attributes completed models and refreshes their selection on warm reuse", as
     supervision: { enabled: true },
     sessionCatalog: { enabled: false },
   } satisfies CodexPluginConfig;
-  const stateEnv = { ...process.env, AUROTRONE_STATE_DIR: path.join(tempDir, "plugin-state") };
+  const stateEnv = { ...process.env, MAX_STATE_DIR: path.join(tempDir, "plugin-state") };
   const openSyncKeyedStore = <T>(options: OpenKeyedStoreOptions) =>
     createPluginStateSyncKeyedStoreForTests<T>("codex", {
       ...options,
@@ -269,7 +269,7 @@ it("attributes completed models and refreshes their selection on warm reuse", as
           model: "gpt-5.5",
           modelProfile: expect.objectContaining({
             status: "resolved",
-            profileId: "aurotrone/openai-gpt-5",
+            profileId: "max/openai-gpt-5",
             selectionSource: "class",
           }),
         }),
@@ -315,7 +315,7 @@ it("attributes completed models and refreshes their selection on warm reuse", as
           model: nativeModel,
           modelProfile: expect.objectContaining({
             status: "resolved",
-            profileId: "aurotrone/base",
+            profileId: "max/base",
             selectionSource: "baseline",
           }),
         }),
@@ -433,7 +433,7 @@ it.each([false, true])(
           model: "gpt-5.4-codex",
           modelProfile: {
             status: "resolved",
-            profileId: "aurotrone/openai-gpt-5",
+            profileId: "max/openai-gpt-5",
             selectionSource: "class",
           },
         });

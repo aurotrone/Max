@@ -44,8 +44,8 @@ it.each([
 
   const response = await fetch(`http://127.0.0.1:${started.port}${path}`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-aurotrone-scopes": "operator.write" },
-    body: JSON.stringify({ model: "aurotrone", ...body }),
+    headers: { "content-type": "application/json", "x-max-scopes": "operator.write" },
+    body: JSON.stringify({ model: "max", ...body }),
   });
 
   expect(response.status).toBe(503);

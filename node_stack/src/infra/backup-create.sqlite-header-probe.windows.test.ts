@@ -5,7 +5,7 @@ import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promis
 import { verifyBackupArchive } from "../commands/backup-verify.js";
 import { runUtf8CommandWithTimeout } from "../process/exec.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { shortenHomePath } from "../utils.js";
 import { createBackupArchive } from "./backup-create.js";
 import { buildEncodedPowerShellArgs } from "./windows-powershell-spawn.js";
@@ -75,18 +75,18 @@ fs.readSync = function(fd, ...args) {
       "powershell.exe",
       ...buildEncodedPowerShellArgs(`
 $ErrorActionPreference = "Stop"
-$stream = [IO.FileStream]::new($env:AUROTRONE_TEST_LOCK_PATH, [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::ReadWrite)
+$stream = [IO.FileStream]::new($env:MAX_TEST_LOCK_PATH, [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::ReadWrite)
 try {
   $stream.Lock(0, 16)
   [Console]::Out.WriteLine("header-lock-ready")
   [Console]::Out.Flush()
   $deadline = [DateTime]::UtcNow.AddSeconds(30)
-  while (-not [IO.File]::Exists($env:AUROTRONE_TEST_LOCK_RELEASE)) {
+  while (-not [IO.File]::Exists($env:MAX_TEST_LOCK_RELEASE)) {
     if ([DateTime]::UtcNow -ge $deadline) { throw "Native lock release deadline expired" }
     [Threading.Thread]::Sleep(5)
   }
   $stream.Unlock(0, 16)
-  [IO.File]::WriteAllText($env:AUROTRONE_TEST_LOCK_RELEASED, "released")
+  [IO.File]::WriteAllText($env:MAX_TEST_LOCK_RELEASED, "released")
 } finally { $stream.Dispose() }
 `),
     ],
@@ -96,9 +96,9 @@ try {
       signal: AbortSignal.any([signal, controller.signal]),
       env: {
         ...process.env,
-        AUROTRONE_TEST_LOCK_PATH: pathname,
-        AUROTRONE_TEST_LOCK_RELEASE: release,
-        AUROTRONE_TEST_LOCK_RELEASED: released,
+        MAX_TEST_LOCK_PATH: pathname,
+        MAX_TEST_LOCK_RELEASE: release,
+        MAX_TEST_LOCK_RELEASED: released,
       },
       onOutputChunk: (chunk, stream) => {
         if (stream === "stdout") {
@@ -142,7 +142,7 @@ try {
 }
 
 async function exerciseNativeLock(mode: LockMode, signal: AbortSignal) {
-  await withAurotroneTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
     const candidate = state.statePath("retained-native-candidate.db");
     const bytes = Buffer.from("retained native Windows backup source bytes");
     const config = await fs.readFile(state.configPath);
@@ -216,7 +216,7 @@ describe.runIf(process.platform === "win32")(
     it("skips the managed Codex maintenance lock without probing its header", async ({
       signal,
     }) => {
-      await withAurotroneTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
         await state.writeConfig({ plugins: { entries: { codex: { enabled: true } } } });
         const codexHome = path.join(state.agentDir(), "codex-home");
         const candidate = path.join(codexHome, ".sqlite-maintenance.lock");

@@ -21,7 +21,7 @@ it.each([
     const schemaVersions = { state: 41, agent: 43 };
     const identity = { version, buildId: "fixture", commit: "0".repeat(40) };
     const integrity = `sha512-${Buffer.alloc(64).toString("base64")}`;
-    f.json("package.json", { name: "aurotrone", version, aurotrone: { schemaVersions } });
+    f.json("package.json", { name: "max", version, max: { schemaVersions } });
     f.json("dist/build-info.json", identity);
     if (launcher) {
       f.write("release-launcher-forward.mjs", "export {};\n");

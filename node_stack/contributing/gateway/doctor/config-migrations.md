@@ -1,7 +1,7 @@
 # Replay a July 2026 config upgrade
 
 Contributor notes for the Doctor config migrations documented at
-https://docs.aurotrone.ai/gateway/doctor/config-migrations.
+https://docs.max.ai/gateway/doctor/config-migrations.
 
 From a source checkout with its pnpm dependencies installed, run:
 
@@ -10,11 +10,11 @@ node scripts/doctor-config-upgrade-replay.mjs
 ```
 
 The driver runs with plain Node and imports only Node built-ins. It needs the
-checkout's fixture and the `pnpm aurotrone` build wrapper; an installed npm package
+checkout's fixture and the `pnpm max` build wrapper; an installed npm package
 cannot run this replay. No `tsx` invocation is needed.
 
 The replay uses the synthetic `test/fixtures/doctor-2026.7.1.json` config. It builds
-through `pnpm aurotrone`, isolates the home, state, config, and logs under `.local`,
+through `pnpm max`, isolates the home, state, config, and logs under `.local`,
 and selects free loopback ports. It captures validation before repair, two
 `doctor --fix --non-interactive` passes, validation after the first pass, and Gateway
 startup. It keeps the original config, both repaired copies, and command output in

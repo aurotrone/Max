@@ -16,21 +16,21 @@ import {
 import * as hydration from "../config/sessions/session-transcript-hydration.js";
 import { SessionTranscriptStorageUnavailableError } from "../config/sessions/session-transcript-projection-error.js";
 import { waitForSessionTranscriptProjection } from "../config/sessions/session-transcript-reconcile.js";
-import { recordAurotroneAgentDatabaseOpenFailure } from "../state/aurotrone-agent-db-lifecycle.js";
-import { clearAurotroneAgentDatabaseOpenFailure } from "../state/aurotrone-agent-db.js";
+import { recordMaxAgentDatabaseOpenFailure } from "../state/max-agent-db-lifecycle.js";
+import { clearMaxAgentDatabaseOpenFailure } from "../state/max-agent-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { readSessionPreviewItemsFromTranscriptAsync } from "./session-transcript-preview.js";
 import { readTalkRealtimeInitialItems } from "./talk/session-history.js";
 
-function previewScope(state: AurotroneTestState, sessionId = "preview") {
+function previewScope(state: MaxTestState, sessionId = "preview") {
   return {
     agentId: "main",
     sessionId,
     sessionKey: `agent:main:${sessionId}`,
-    storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
+    storePath: path.join(state.agentDir("main"), "max-agent.sqlite"),
   };
 }
 
@@ -49,7 +49,7 @@ async function duringHydration<T>(read: () => Promise<T>, mutate: () => void, on
   const mutation = vi.fn(mutate);
   const intercept: typeof prepare = (...args) => {
     const prepared = prepare(...args);
-    storageRoots.add(prepared.target.env.AUROTRONE_STATE_DIR);
+    storageRoots.add(prepared.target.env.MAX_STATE_DIR);
     const pause = first;
     first = false;
     return {
@@ -106,7 +106,7 @@ function readTalk(scope: ReturnType<typeof previewScope>, assertCurrent: () => v
 }
 
 it("keeps missing preview storage absent and propagates terminal read refusal", async () => {
-  await withAurotroneTestState({ label: "preview-reader-refusal" }, async (state) => {
+  await withMaxTestState({ label: "preview-reader-refusal" }, async (state) => {
     const scope = previewScope(state);
     await expect(readPreview(scope, 3, 100)).rejects.toBeInstanceOf(
       SessionTranscriptStorageUnavailableError,
@@ -114,25 +114,25 @@ it("keeps missing preview storage absent and propagates terminal read refusal", 
     expect(fs.existsSync(scope.storePath)).toBe(false);
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     const refusal = new Error("Synthetic terminal database refusal");
-    recordAurotroneAgentDatabaseOpenFailure(scope.storePath, refusal);
+    recordMaxAgentDatabaseOpenFailure(scope.storePath, refusal);
     try {
       await expect(readPreview(scope, 3, 100)).rejects.toThrow(refusal);
     } finally {
-      clearAurotroneAgentDatabaseOpenFailure(scope.storePath);
+      clearMaxAgentDatabaseOpenFailure(scope.storePath);
     }
   });
 });
 
 it("keeps widened model previews bound to their prepared storage environment", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const env = { AUROTRONE_STATE_DIR: state.stateDir };
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const env = { MAX_STATE_DIR: state.stateDir };
     const scope = { ...previewScope(state, "preview-captured-environment"), env };
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     await persistHistory(scope, ["Retained question"], 65);
     const result = await duringHydration(
       () => readPreview(scope, 1, 100),
       () => {
-        env.AUROTRONE_STATE_DIR = state.statePath("replacement-namespace");
+        env.MAX_STATE_DIR = state.statePath("replacement-namespace");
       },
     );
     expect(result).toEqual({
@@ -143,9 +143,9 @@ it("keeps widened model previews bound to their prepared storage environment", a
 });
 
 it("restores cold Talk history through its existing owner before bounded hydration", async () => {
-  await withAurotroneTestState({ label: "preview-cold-history" }, async (state) => {
+  await withMaxTestState({ label: "preview-cold-history" }, async (state) => {
     const fixture = await createSessionColdStorageFixture(
-      path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
+      path.join(state.agentDir("main"), "max-agent.sqlite"),
     );
     const texts = ["Archived question", "Archived followup"];
     await persistHistory(fixture.scope, texts);
@@ -172,7 +172,7 @@ it("restores cold Talk history through its existing owner before bounded hydrati
 });
 
 it("rejects Talk history when its live authority is revoked during real hydration", async () => {
-  await withAurotroneTestState({ label: "preview-authority" }, async (state) => {
+  await withMaxTestState({ label: "preview-authority" }, async (state) => {
     const scope = previewScope(state);
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     await persistHistory(scope, ["retained history"]);

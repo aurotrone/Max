@@ -1,4 +1,4 @@
-import type { ProgressCard } from "@aurotrone/gateway-protocol";
+import type { ProgressCard } from "@max/gateway-protocol";
 import { vi } from "vitest";
 import { SESSION_PULL_REQUESTS_SUBSCRIBE_METHOD } from "../../../src/gateway/control-ui-contract.js";
 import type { ApplicationContext } from "../app/context.ts";
@@ -107,10 +107,10 @@ export function createHovercard({
     Object.assign(context.sessions, { state: { result } });
   }
   const provider = document.createElement(
-    "aurotrone-session-progress-hovercard-provider",
+    "max-session-progress-hovercard-provider",
   ) as SessionProgressHovercardProvider;
   Object.assign(provider, { context, gateway });
-  const sidebar = Object.assign(document.createElement("aurotrone-app-sidebar"), {
+  const sidebar = Object.assign(document.createElement("max-app-sidebar"), {
     expandedAgentId: () => (browser ? "research" : selectedId),
     findSidebarHovercardRowByKey: () => ({
       key: sessionKey,

@@ -52,7 +52,7 @@ const mocks = vi.hoisted(() => ({
     cfg: {},
     getProcessCpuMs: () => null,
     getProcessRssBytes: () => null,
-    runtimeEnv: { AUROTRONE_STATE_DIR: testOutputDir },
+    runtimeEnv: { MAX_STATE_DIR: testOutputDir },
     evidenceIdentity: null as { protocol: number; version: string } | null,
     stop: vi.fn(async () => {}),
   })),
@@ -71,7 +71,7 @@ const mocks = vi.hoisted(() => ({
   runQaSuiteRoundTripProbe: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/agent-harness", () => ({
+vi.mock("max/plugin-sdk/agent-harness", () => ({
   disposeRegisteredAgentHarnesses: vi.fn(async () => {}),
 }));
 vi.mock("./gateway-child.js", () => ({
@@ -247,7 +247,7 @@ it("records a rolled-back update as the scenario result before publishing its ev
   }
   scenario.execution.retryCount = 0;
   const result = await runQaFlowSuiteStandard({ lab: makeRetryTestLab() }, context, async (env) => {
-    const releases = path.join(env.gateway.runtimeEnv.AUROTRONE_STATE_DIR!, "git-install/releases");
+    const releases = path.join(env.gateway.runtimeEnv.MAX_STATE_DIR!, "git-install/releases");
     await fs.mkdir(releases, { recursive: true });
     await fs.writeFile(
       path.join(releases, ".trial"),
@@ -348,7 +348,7 @@ describe("QA runtime parity scenario retry isolation", () => {
       cfg: {},
       getProcessCpuMs: () => null,
       getProcessRssBytes: () => null,
-      runtimeEnv: { AUROTRONE_STATE_DIR: testOutputDir },
+      runtimeEnv: { MAX_STATE_DIR: testOutputDir },
       get evidenceIdentity() {
         return identity;
       },
@@ -371,7 +371,7 @@ describe("QA runtime parity scenario retry isolation", () => {
     const receipts = summary.occurrences.flatMap((occurrence) => occurrence.receipts);
     expect(receipts.find((receipt) => receipt.phase === "runtime")?.identity).toEqual({
       source: { ref: null, integrity: null },
-      runtime: { id: "aurotrone", version: "gateway-fixture" },
+      runtime: { id: "max", version: "gateway-fixture" },
       package: null,
       protocol: "gateway:3",
       accountRef: null,
@@ -647,7 +647,7 @@ describe("QA runtime parity scenario retry isolation", () => {
     expect(runScenario).toHaveBeenCalledOnce();
   });
 
-  it.each(["aurotrone", "codex"] as const)(
+  it.each(["max", "codex"] as const)(
     "captures a late %s tool result in passing suite evidence",
     async (runtime) => {
       const sessionKey = "agent:qa:late-status-poll";
@@ -744,7 +744,7 @@ describe("QA runtime parity scenario retry isolation", () => {
   it.each(["fail"] as const)(
     "retains sanitized logs after an initial %s only when the scenario retried",
     async (firstStatus) => {
-      vi.stubEnv("AUROTRONE_QA_KEEP_TEMP", undefined);
+      vi.stubEnv("MAX_QA_KEEP_TEMP", undefined);
       const root = await tempDirs.makeTempDir("qa-retry-artifacts-");
       const tempRoot = path.join(root, "runtime");
       await fs.mkdir(tempRoot);

@@ -40,28 +40,28 @@ describe("update-cli", () => {
     mockFileBackedPathExists();
     mockNpmGlobalRoot(nodeModules);
     const managedState = profileStateDir("work");
-    initializeExistingUpdateProfile({ ...process.env, AUROTRONE_STATE_DIR: managedState });
+    initializeExistingUpdateProfile({ ...process.env, MAX_STATE_DIR: managedState });
     const callerState = profileStateDir("personal");
-    initializeExistingUpdateProfile({ ...process.env, AUROTRONE_STATE_DIR: callerState });
+    initializeExistingUpdateProfile({ ...process.env, MAX_STATE_DIR: callerState });
     mockOwnedGitService(root);
     primeServiceCommand([process.execPath, entryPath, "gateway", "run"], {
-      AUROTRONE_PROFILE: "work",
-      AUROTRONE_STATE_DIR: managedState,
-      AUROTRONE_CONFIG_PATH: path.join(managedState, "aurotrone.json"),
+      MAX_PROFILE: "work",
+      MAX_STATE_DIR: managedState,
+      MAX_CONFIG_PATH: path.join(managedState, "max.json"),
     });
     mocks.serviceLoaded.mockResolvedValue(true);
     vi.mocked(cli.fetchNpmPackageTargetStatus).mockResolvedValue(
       packageTargetStatus({ schemaVersions: { state: 3, agent: 11 } }),
     );
     const inspectedStates: Array<string | undefined> = [];
-    mocks.databasePreflightMocks.preflightAurotroneDatabaseSchemas.mockImplementation(({ env }) => {
-      inspectedStates.push(env.AUROTRONE_STATE_DIR);
+    mocks.databasePreflightMocks.preflightMaxDatabaseSchemas.mockImplementation(({ env }) => {
+      inspectedStates.push(env.MAX_STATE_DIR);
       return {
         incompatible:
-          env.AUROTRONE_STATE_DIR === managedState
+          env.MAX_STATE_DIR === managedState
             ? [
                 newerAgentSchemaFixture(
-                  path.join(managedState, "agents", "worker", "agent", "aurotrone-agent.sqlite"),
+                  path.join(managedState, "agents", "worker", "agent", "max-agent.sqlite"),
                 ),
               ]
             : [],
@@ -70,9 +70,9 @@ describe("update-cli", () => {
     });
     await withEnvAsync(
       {
-        AUROTRONE_PROFILE: "personal",
-        AUROTRONE_STATE_DIR: callerState,
-        AUROTRONE_CONFIG_PATH: path.join(callerState, "aurotrone.json"),
+        MAX_PROFILE: "personal",
+        MAX_STATE_DIR: callerState,
+        MAX_CONFIG_PATH: path.join(callerState, "max.json"),
       },
       async () => {
         await runUpdate({ dryRun: true });
@@ -86,13 +86,13 @@ describe("update-cli", () => {
       mocks.serviceStart,
       mocks.serviceRestart,
       mocks.managedUpdateHandoff.start,
-      mocks.launchdUpdateCleanupMocks.disableCurrentAurotroneUpdateLaunchdJob,
+      mocks.launchdUpdateCleanupMocks.disableCurrentMaxUpdateLaunchdJob,
     );
     expect(packageInstall()).toBeUndefined();
   });
 
   it("previews explicit artifacts without claiming staged plugin admission", async () => {
-    await mockPackageInstallAtCaseDir("aurotrone-local-preview");
+    await mockPackageInstallAtCaseDir("max-local-preview");
     await runUpdate({ dryRun: true, json: true, tag: "/tmp/candidate.tgz" });
     expect(check.lastWriteJsonCall()).toMatchObject({
       dryRun: true,
@@ -108,15 +108,15 @@ describe("update-cli", () => {
   });
 
   it("previews a same-version package override as an explicit artifact update", async () => {
-    await mockPackageInstallAtCaseDir("aurotrone-same-version-override-preview");
+    await mockPackageInstallAtCaseDir("max-same-version-override-preview");
     mocks.readPackageVersion.mockResolvedValue("1.0.0");
     primeNpmChannelTag("latest", "1.0.0");
     vi.mocked(cli.fetchNpmPackageTargetStatus).mockResolvedValue(
       packageTargetStatus({ version: "1.0.0" }),
     );
-    const packageSpec = "file:/owned/aurotrone-current.tgz";
+    const packageSpec = "file:/owned/max-current.tgz";
 
-    await withEnvAsync({ AUROTRONE_UPDATE_PACKAGE_SPEC: packageSpec }, async () => {
+    await withEnvAsync({ MAX_UPDATE_PACKAGE_SPEC: packageSpec }, async () => {
       await runUpdate({ dryRun: true, json: true, restart: false });
     });
 

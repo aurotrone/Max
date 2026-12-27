@@ -1,5 +1,5 @@
 import { assert, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 import { validateConfigObject } from "./validation.js";
 import { AgentDefaultsSchema } from "./zod-schema.agent-defaults.js";
 import { AgentEntrySchema } from "./zod-schema.agent-runtime.js";
@@ -15,7 +15,7 @@ function expectSchemaFailurePath(result: SchemaParseResult, prefix: string): voi
   expect(paths.some((value) => value === prefix || value.startsWith(`${prefix}.`))).toBe(true);
 }
 
-const validateAgents = (agents: AurotroneConfig["agents"]) => validateConfigObject({ agents });
+const validateAgents = (agents: MaxConfig["agents"]) => validateConfigObject({ agents });
 
 describe("agent defaults schema", () => {
   it("accepts up to 100 ordinary children per parent", () => {
@@ -58,7 +58,7 @@ describe("agent defaults schema", () => {
 
   it("accepts bounded explicit picker runtimes only on exact model refs", () => {
     const models = {
-      "openai/gpt-5.6-sol": { agentRuntime: { id: "aurotrone" }, pickerRuntimes: ["codex"] },
+      "openai/gpt-5.6-sol": { agentRuntime: { id: "max" }, pickerRuntimes: ["codex"] },
     };
     expect(AgentDefaultsSchema.parse({ models })?.models).toEqual(models);
     expect(AgentEntrySchema.parse({ id: "ops", models }).models).toEqual(models);

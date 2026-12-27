@@ -1,7 +1,7 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
-import type { DB as AurotroneStateDatabase } from "../state/aurotrone-state-db.generated.js";
-import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
+import { runExistingMaxStateWriteTransaction } from "../state/max-state-db-existing-write.js";
+import type { DB as MaxStateDatabase } from "../state/max-state-db.generated.js";
+import { getMaxStateFeatureSchemaSql } from "../state/max-state-feature-schema.js";
 import type { NodeWorkerCleanupBinding } from "./node-worker-launch-receipt.js";
 import { readNodeWorkerLaunchReceipt } from "./node-worker-launch-store.kernel.js";
 import {
@@ -10,7 +10,7 @@ import {
 } from "./node-worker-process-identity.js";
 
 const COMPLETION_SCHEMA = ["node_worker_launches", "node_worker_launch_cleanup"]
-  .map((table) => getAurotroneStateFeatureSchemaSql(table))
+  .map((table) => getMaxStateFeatureSchemaSql(table))
   .join("\n");
 
 export function recordNodeWorkerLineageSettled(binding: NodeWorkerCleanupBinding): boolean {
@@ -26,7 +26,7 @@ function recordCompletion(
   completion: "lineage" | "descendants",
 ): boolean {
   const worker = requireNodeWorkerProcessIdentity(process.pid);
-  return runExistingAurotroneStateWriteTransaction(
+  return runExistingMaxStateWriteTransaction(
     ({ db }) => {
       const current = readNodeWorkerLaunchReceipt(db, binding.launchId);
       if (
@@ -47,7 +47,7 @@ function recordCompletion(
       const query =
         getNodeSqliteKysely<
           Pick<
-            AurotroneStateDatabase,
+            MaxStateDatabase,
             "node_worker_launch_cleanup" | "node_worker_launch_process_scopes"
           >
         >(db);
@@ -75,14 +75,14 @@ function recordCompletion(
       path: binding.databasePath,
       env: {
         ...process.env,
-        AUROTRONE_SUPERVISOR_MODE: binding.externallySupervised ? "external" : undefined,
+        MAX_SUPERVISOR_MODE: binding.externallySupervised ? "external" : undefined,
       },
     },
     {
       schemaSql:
         COMPLETION_SCHEMA +
         (completion === "descendants"
-          ? "\n" + getAurotroneStateFeatureSchemaSql("node_worker_launch_process_scopes")
+          ? "\n" + getMaxStateFeatureSchemaSql("node_worker_launch_process_scopes")
           : ""),
       operationLabel: "node-worker-launch." + completion + "-settled",
     },

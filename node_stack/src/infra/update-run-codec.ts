@@ -1,11 +1,11 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { UPDATE_RUN_PHASES } from "../../packages/gateway-protocol/src/update-run-vocabulary.js";
 import { resolveStateDir } from "../config/paths.js";
 import { redactSensitiveText } from "../logging/redact.js";
 import { escapeRegExp } from "../shared/regexp.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
-import type { UpdateRuns } from "../state/aurotrone-state-db.generated.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db-contract.js";
+import type { UpdateRuns } from "../state/max-state-db.generated.js";
 import { parseDoctorRetirementWideningLine } from "./doctor-progress.js";
 import { resolveRequiredHomeDir } from "./home-dir.js";
 import { normalizeUpdateFailureFacts } from "./update-failure-facts.js";
@@ -39,11 +39,11 @@ const RETAINED_STEP_NAMES = [
   "warning:post-stop-checks",
   "git-checkout",
   "git-runtime-activation",
-  "aurotrone doctor",
+  "max doctor",
   "pre-plugin doctor",
   "post-plugin doctor",
   "diagnostic:candidate-doctor",
-  "diagnostic:aurotrone doctor",
+  "diagnostic:max doctor",
   "diagnostic:pre-plugin doctor",
   "diagnostic:post-plugin doctor",
   "warning:post-plugin doctor",
@@ -81,7 +81,7 @@ const RETAINED_STEP_NAMES = [
   PLUGIN_COHORT_KEPT_WARNING_STEP,
   PLUGIN_COHORT_REPLACED_INSTALLATION_STEP,
 ];
-export type UpdateRunLedgerOptions = AurotroneStateDatabaseOptions & {
+export type UpdateRunLedgerOptions = MaxStateDatabaseOptions & {
   busyTimeoutMs?: number;
   attributeUpdateWrite?: true;
   redactPaths?: readonly string[];
@@ -94,7 +94,7 @@ export function captureUpdateRunRedactionFacts(
     effectiveHome: resolveRequiredHomeDir(env),
     home: env.HOME,
     userProfile: env.USERPROFILE,
-    configPath: env.AUROTRONE_CONFIG_PATH,
+    configPath: env.MAX_CONFIG_PATH,
   };
 }
 
@@ -104,10 +104,10 @@ export function resolveUpdateRunCodecEnv(
 ): NodeJS.ProcessEnv {
   return {
     ...(stateEnv ?? process.env),
-    AUROTRONE_HOME: facts.effectiveHome,
+    MAX_HOME: facts.effectiveHome,
     HOME: facts.home,
     USERPROFILE: facts.userProfile,
-    AUROTRONE_CONFIG_PATH: facts.configPath,
+    MAX_CONFIG_PATH: facts.configPath,
   };
 }
 
@@ -393,8 +393,8 @@ export function encodeRun(input: UpdateRunRecord, options: UpdateRunLedgerOption
     [resolveRequiredHomeDir(env), "~"],
     [env.HOME, "~"],
     [env.USERPROFILE, "~"],
-    [resolveStateDir(env), "$AUROTRONE_STATE_DIR"],
-    [env.AUROTRONE_CONFIG_PATH, "[path]"],
+    [resolveStateDir(env), "$MAX_STATE_DIR"],
+    [env.MAX_CONFIG_PATH, "[path]"],
     ...(options.redactPaths ?? []).map((root): [string, string] => [root, "[path]"]),
   ];
   const redactPaths: [RegExp, string][] = roots.flatMap(([root, replacement]) => {

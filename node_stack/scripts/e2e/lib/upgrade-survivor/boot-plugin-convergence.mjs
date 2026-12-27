@@ -8,10 +8,10 @@ import { readPluginInstallRecords } from "../plugin-index-sqlite.mjs";
 
 const id = "survivor-boot-plugin";
 const packageName = id;
-const artifacts = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
-const runtime = process.env.AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT;
-const state = process.env.AUROTRONE_STATE_DIR;
-const configPath = process.env.AUROTRONE_CONFIG_PATH;
+const artifacts = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+const runtime = process.env.MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT;
+const state = process.env.MAX_STATE_DIR;
+const configPath = process.env.MAX_CONFIG_PATH;
 assert(artifacts && runtime && state && configPath, "Missing isolated survivor paths");
 const artifact = (name) => path.join(artifacts, `boot-plugin-${name}`);
 const eventsPath = artifact("events.jsonl");
@@ -19,7 +19,7 @@ const sentinelPath = path.join(state, "boot-plugin-operator-data.txt");
 const sentinel = "Existing operator data must survive the manual core swap.\n";
 
 function cli(args, label) {
-  const result = spawnSync("aurotrone", args, {
+  const result = spawnSync("max", args, {
     encoding: "utf8",
     timeout: 120_000,
     maxBuffer: 4 * 1024 * 1024,
@@ -38,10 +38,10 @@ function fixture() {
       name: packageName,
       version,
       type: "module",
-      files: ["index.mjs", "aurotrone.plugin.json"],
-      aurotrone: { extensions: ["./index.mjs"] },
+      files: ["index.mjs", "max.plugin.json"],
+      max: { extensions: ["./index.mjs"] },
     });
-    writeJson(path.join(directory, "aurotrone.plugin.json"), {
+    writeJson(path.join(directory, "max.plugin.json"), {
       id,
       name: "Survivor boot plugin",
       activation: { onStartup: true },
@@ -65,7 +65,7 @@ export default {
       start() {
         fs.appendFileSync(${JSON.stringify(eventsPath)}, JSON.stringify({
           version: ${JSON.stringify(version)},
-          stateDir: process.env.AUROTRONE_STATE_DIR, argv: process.argv.slice(2),
+          stateDir: process.env.MAX_STATE_DIR, argv: process.argv.slice(2),
         }) + "\\n");
       },
       stop() {},

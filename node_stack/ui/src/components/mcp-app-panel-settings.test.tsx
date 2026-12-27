@@ -126,7 +126,7 @@ it("reports an unconfirmed settings save and rereads without submitting it again
 
   await waitForSolid(() =>
     expect(view.alert()?.textContent?.trim()).toBe(
-      "Aurotrone couldn’t confirm that this app request succeeded.",
+      "Max couldn’t confirm that this app request succeeded.",
     ),
   );
   expect(request).toHaveBeenCalledTimes(2);

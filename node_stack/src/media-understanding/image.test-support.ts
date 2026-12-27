@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, beforeEach, vi } from "vitest";
 import type { PreparedModelRuntimeLeaseOptions } from "../agents/prepared-model-runtime.types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { Model } from "../llm/types.js";
 import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import type { ImageDescriptionRequest } from "./provider-types.js";
@@ -135,7 +135,7 @@ export function installImageRuntimeTestHooks({
   });
 
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(process.cwd(), "extensions"));
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.join(process.cwd(), "extensions"));
     vi.stubGlobal("fetch", fetchMock);
     for (const mock of Object.values(imageRuntimeMocks)) {
       mock.mockReset();
@@ -145,7 +145,7 @@ export function installImageRuntimeTestHooks({
     resolveApiKeyForProviderCoreMock.mockResolvedValue({ apiKey, source: "test", mode: "oauth" });
     acquireAgentRunPreparedModelRuntimeMock.mockImplementation(
       async (
-        input: { agentDir: string; config: AurotroneConfig; workspaceDir?: string },
+        input: { agentDir: string; config: MaxConfig; workspaceDir?: string },
         options?: PreparedModelRuntimeLeaseOptions,
       ) => {
         const metadataSnapshot = resolvePluginMetadataSnapshot({
@@ -230,7 +230,7 @@ export { imageRuntimeMocks, imageTestFetchWithSsrFGuardMock };
 export function imageRequestDefaults(): Omit<ImageDescriptionRequest, "provider" | "model"> {
   return {
     cfg: {},
-    agentDir: "/tmp/aurotrone-agent",
+    agentDir: "/tmp/max-agent",
     buffer: Buffer.from("png-bytes"),
     fileName: "image.png",
     mime: "image/png",

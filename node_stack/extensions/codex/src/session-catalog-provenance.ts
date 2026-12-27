@@ -1,7 +1,7 @@
 import { lstat } from "node:fs/promises";
 import path from "node:path";
 import { constants, createZstdDecompress } from "node:zlib";
-import { root as openSafeFilesystemRoot } from "aurotrone/plugin-sdk/file-access-runtime";
+import { root as openSafeFilesystemRoot } from "max/plugin-sdk/file-access-runtime";
 import { isJsonObject, type JsonObject } from "./app-server/protocol.js";
 import type { CodexCatalogPageDiagnostics } from "./session-catalog-diagnostics.js";
 import type { CodexCatalogNativeThread } from "./session-catalog-types.js";
@@ -147,7 +147,7 @@ export async function readCodexSessionMetaRecord(
   return undefined;
 }
 
-export async function isAurotroneManagedCodexThread(
+export async function isMaxManagedCodexThread(
   thread: CodexCatalogNativeThread,
   localSessionsRoot: string | undefined,
   diagnostics?: CodexCatalogPageDiagnostics | null,
@@ -162,7 +162,7 @@ export async function isAurotroneManagedCodexThread(
       return false;
     }
     if (thread.originator) {
-      return thread.originator === "aurotrone";
+      return thread.originator === "max";
     }
     const cacheKey = `${localSessionsRoot}\0${rolloutPath}`;
     const cached = provenanceByPath.get(cacheKey);
@@ -176,7 +176,7 @@ export async function isAurotroneManagedCodexThread(
       diagnostics.fields.provenanceReadCalls++;
     }
     const metadata = await readCodexSessionMeta(localSessionsRoot, rolloutPath, thread.id);
-    const managed = metadata === undefined ? undefined : metadata?.originator === "aurotrone";
+    const managed = metadata === undefined ? undefined : metadata?.originator === "max";
     if (managed !== undefined) {
       cacheProvenance(cacheKey, managed);
     }

@@ -14,7 +14,7 @@ Current releases install the matching exact-version optional platform package.
 ## 1. Update the package and runtime
 
 - Run on Node.js 22 or newer.
-- Update `@aurotrone/fs-safe` and regenerate every lock or shrinkwrap file your
+- Update `@max/fs-safe` and regenerate every lock or shrinkwrap file your
   deployment consumes.
 - Keep optional dependencies enabled for the matching native package and the
   JSZip fallback. Current TAR/gzip/zstd/bzip2 fallbacks are bundled and work
@@ -34,22 +34,22 @@ six Python environment variables have been removed in current releases.
 Configure native mode before the first filesystem operation:
 
 ```ts
-import { configureFsSafeNative } from "@aurotrone/fs-safe/config";
+import { configureFsSafeNative } from "@max/fs-safe/config";
 
 configureFsSafeNative({ mode: "auto" });
 ```
 
 Replace `FS_SAFE_PYTHON_MODE` with `FS_SAFE_NATIVE_MODE`, or
-`AUROTRONE_FS_SAFE_PYTHON_MODE` with `AUROTRONE_FS_SAFE_NATIVE_MODE`. Remove
-`pythonPath`, `FS_SAFE_PYTHON`, `AUROTRONE_FS_SAFE_PYTHON`,
-`AUROTRONE_PINNED_PYTHON`, and `AUROTRONE_PINNED_WRITE_PYTHON`; prebuilt native
+`MAX_FS_SAFE_PYTHON_MODE` with `MAX_FS_SAFE_NATIVE_MODE`. Remove
+`pythonPath`, `FS_SAFE_PYTHON`, `MAX_FS_SAFE_PYTHON`,
+`MAX_PINNED_PYTHON`, and `MAX_PINNED_WRITE_PYTHON`; prebuilt native
 binaries need no interpreter. Preserve the mode value: `require` stays `require`,
 `off` stays `off`, and `auto` stays `auto`. Since 0.23.0 the bridge is removed;
 current builds reject leftover Python-mode variables with a migration error
 unless a valid native policy explicitly overrides them. Versions 0.23.0–0.26.6
 silently ignored them, so migrate before upgrading to those versions too.
 Programmatic native configuration wins, followed by
-`FS_SAFE_NATIVE_MODE`, `AUROTRONE_FS_SAFE_NATIVE_MODE`, and the default `auto`.
+`FS_SAFE_NATIVE_MODE`, `MAX_FS_SAFE_NATIVE_MODE`, and the default `auto`.
 
 Choose the production mode deliberately:
 

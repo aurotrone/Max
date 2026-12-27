@@ -4,9 +4,9 @@ import {
   addTimerTimeoutGraceMs,
   resolveExpiresAtMsFromDurationMs,
   isFutureDateTimestampMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalObjectRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { asOptionalObjectRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { SessionEventTarget } from "../auto-reply/reply/session-event-contract.js";
 import { DEFAULT_ACCOUNT_ID } from "../routing/account-id.js";
 import type { DeliveryContext } from "../utils/delivery-context.types.js";
@@ -274,7 +274,7 @@ export class NodeSystemRunEvents {
     const node = this.getNode(params.nodeId);
     return (
       node?.connId === params.connId &&
-      node.clientId === "aurotrone-macos" &&
+      node.clientId === "max-macos" &&
       node.platform === "darwin"
     );
   }

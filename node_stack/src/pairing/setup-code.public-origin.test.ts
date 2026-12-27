@@ -98,7 +98,7 @@ it.each<[string | undefined, SetupOptions, string, SetupRoutes?]>([
 
 it.each<[string, NodeJS.ProcessEnv, string | undefined, boolean]>([
   ["TLS without shared secret", {}, undefined, false],
-  ["ambient password", { AUROTRONE_GATEWAY_PASSWORD: "password" }, undefined, false],
+  ["ambient password", { MAX_GATEWAY_PASSWORD: "password" }, undefined, false],
   ["configured password", {}, "password", false],
   ["limited plaintext LAN", {}, undefined, true],
 ])("preserves trusted-proxy setup: %s", async (_name, env, password, limited) => {

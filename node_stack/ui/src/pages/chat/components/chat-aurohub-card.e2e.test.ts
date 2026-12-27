@@ -52,7 +52,7 @@ describeControlUiE2e("Chat plugin installation status", () => {
             catalog: { name: card.name, official: card.official, categories: [] },
             local: { installed, action: installed ? "manage" : "install" },
           },
-          detail: { packageName: "@aurotrone/" + card.id.slice(3) },
+          detail: { packageName: "@max/" + card.id.slice(3) },
         },
       })),
     });
@@ -71,11 +71,11 @@ describeControlUiE2e("Chat plugin installation status", () => {
     });
     try {
       await page.goto(controlUiSessionUrl(server.baseUrl, sessionKey));
-      const cards = page.locator("aurotrone-chat-aurohub-card");
+      const cards = page.locator("max-chat-aurohub-card");
       await expect.poll(() => cards.locator(".chat-aurohub-card__install").count()).toBe(2);
       const mounted = await cards.first().elementHandle();
       const connects = (await gateway.getRequests("connect")).length;
-      if (process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1") {
+      if (process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1") {
         const artifactDir = createControlUiE2eArtifactDir("chat-plugin-actions");
         const surface = cards.last();
         const frame = await takeControlUiScreenshotFrame(
@@ -97,7 +97,7 @@ describeControlUiE2e("Chat plugin installation status", () => {
       const install = await gateway.waitForRequest("plugins.install");
       expect(install.params).toEqual({
         source: "aurohub",
-        packageName: "@aurotrone/calendar",
+        packageName: "@max/calendar",
         sessionKey,
         agentId: "research",
       });
@@ -141,8 +141,8 @@ describeControlUiE2e("Chat plugin installation status", () => {
       {
         type: "aurohub",
         kind: "skill",
-        id: "@aurotrone/weather",
-        skillRef: "@aurotrone/weather",
+        id: "@max/weather",
+        skillRef: "@max/weather",
         registry: "https://aurohub.ai",
         name: "Weather",
         official: true,
@@ -159,20 +159,20 @@ describeControlUiE2e("Chat plugin installation status", () => {
         "plugins.catalog.get": {
           plugin: {
             id: "ch_granola",
-            catalog: { name: "Granola", author: "aurotrone", official: true, categories: [] },
+            catalog: { name: "Granola", author: "max", official: true, categories: [] },
             local: { installed: false, action: "install" },
           },
-          detail: { packageName: "@aurotrone/granola" },
+          detail: { packageName: "@max/granola" },
         },
         "skills.detail": {
           skill: { slug: "weather", displayName: "Weather", isOfficial: true },
-          owner: { handle: "aurotrone" },
+          owner: { handle: "max" },
         },
         "skills.status": { skills: [] },
       },
     });
     const artifacts =
-      process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1"
+      process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1"
         ? createControlUiE2eArtifactDir("compact-install-cards")
         : undefined;
     try {
@@ -276,7 +276,7 @@ describeControlUiE2e("Chat plugin installation status", () => {
 
   it("presents only authoritative lifecycle states and keeps recovery and navigation usable", async () => {
     const artifactDir =
-      process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1"
+      process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1"
         ? createControlUiE2eArtifactDir("chat-plugin-lifecycle")
         : undefined;
     const states = [
@@ -341,7 +341,7 @@ describeControlUiE2e("Chat plugin installation status", () => {
       const detail = {
         plugin: {
           id: card.id,
-          catalog: { name: card.name, author: "aurotrone", official: true, categories: [] },
+          catalog: { name: card.name, author: "max", official: true, categories: [] },
           local: {
             present: state.installed,
             installed: state.installed,
@@ -351,7 +351,7 @@ describeControlUiE2e("Chat plugin installation status", () => {
             action: state.unavailable ? "unavailable" : state.installed ? "manage" : "install",
           },
         },
-        detail: { packageName: "@aurotrone/calendar" },
+        detail: { packageName: "@max/calendar" },
       };
       const gateway = await installMockGateway(page, {
         featureMethods: [...pluginMethods, "mcp.authLogin"],
@@ -368,7 +368,7 @@ describeControlUiE2e("Chat plugin installation status", () => {
       });
       try {
         await page.goto(server.baseUrl + "chat");
-        const surface = page.locator("aurotrone-chat-aurohub-card");
+        const surface = page.locator("max-chat-aurohub-card");
         const status = surface.locator(".chat-aurohub-card__status");
         await surface.getByRole("button", { name: state.action, exact: true }).waitFor();
         await expect.poll(() => status.textContent()).toBe(state.status);
@@ -520,7 +520,7 @@ describeControlUiE2e("Chat plugin installation status", () => {
     ];
     const widths = [1440, 1280, 768, mobileViewport.width, 320];
     const artifacts =
-      process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1"
+      process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1"
         ? createControlUiE2eArtifactDir("chat-plugin-card-single-line")
         : undefined;
     const problems: string[] = [];
@@ -826,10 +826,10 @@ describeControlUiE2e("Chat plugin installation status", () => {
       methodResponses: pluginMethodResponses(),
     });
     const artifacts =
-      process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1"
+      process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1"
         ? createControlUiE2eArtifactDir("chat-plugin-install-transitions")
         : undefined;
-    const surface = page.locator("aurotrone-chat-aurohub-card");
+    const surface = page.locator("max-chat-aurohub-card");
     const capture = async (name: string) => {
       if (!artifacts) {
         return;
@@ -1029,10 +1029,10 @@ describeControlUiE2e("Chat plugin installation status", () => {
       },
     );
     const artifacts =
-      process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1"
+      process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1"
         ? createControlUiE2eArtifactDir("chat-plugin-auth-transitions")
         : undefined;
-    const surface = page.locator("aurotrone-chat-aurohub-card");
+    const surface = page.locator("max-chat-aurohub-card");
     const capture = async (name: string) => {
       if (!artifacts) {
         return;

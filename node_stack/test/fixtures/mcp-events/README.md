@@ -4,21 +4,21 @@ A dependency-free, **real HTTP MCP 2.0 server** for the webhook profile describe
 by [OpenAI](https://developers.openai.com/plugins/build/mcp-events) and the
 [draft pinned at 6682596](https://github.com/modelcontextprotocol/experimental-ext-triggers-events/blob/6682596d65eec778fe0b8b1f43b4e89d2fe2c546/docs/design-sketch-proposal.md).
 This is developer/test tooling, not a production integration or a substitute for
-proof through Aurotrone's actual callback ingress and Automation runner.
+proof through Max's actual callback ingress and Automation runner.
 
 ## Start
 
 Node 22+ is sufficient; no install or new dependencies. Create two distinct
 random **synthetic fixture-only** bearer tokens in private files. Never reuse a
-Gateway/provider token. Place the explicit state artifact outside Aurotrone's
+Gateway/provider token. Place the explicit state artifact outside Max's
 product stores; for a task-owned run, use a directory such as
-`.aurotrone/tmp/mcp-events-proof/` in the authorized checkout.
+`.max/tmp/mcp-events-proof/` in the authorized checkout.
 
 ```sh
 node scripts/mcp-events-test-server.mjs serve \
-  --state .aurotrone/tmp/mcp-events-proof/server.json \
-  --token-file .aurotrone/tmp/mcp-events-proof/mcp-token \
-  --control-token-file .aurotrone/tmp/mcp-events-proof/control-token
+  --state .max/tmp/mcp-events-proof/server.json \
+  --token-file .max/tmp/mcp-events-proof/mcp-token \
+  --control-token-file .max/tmp/mcp-events-proof/control-token
 ```
 
 The first stdout line is a JSON readiness receipt with `mcpUrl`, `sseUrl` and
@@ -52,7 +52,7 @@ and client setup, and give this fixture both:
 ```
 
 Only that exact origin may resolve to 127.0.0.1 or ::1; TLS/hostname checks remain
-on. This exception is fixture-owned, not a production Aurotrone flag. Never set
+on. This exception is fixture-owned, not a production Max flag. Never set
 `NODE_TLS_REJECT_UNAUTHORIZED=0`. For a Gateway served over loopback HTTP, use an
 isolated HTTPS reverse proxy with the test certificate, not a plaintext callback.
 The product's outbound MCP policy is still independently enforced; use its
@@ -142,7 +142,7 @@ Gateway port. All other paths must return 404. The runner does not provision
 public listeners, change TLS trust or proxy policy, or expose Gateway administration.
 
 ```sh
-AUROTRONE_MCP_EVENTS_LIVE=1 node scripts/e2e/mcp-events-live.mjs --run \
+MAX_MCP_EVENTS_LIVE=1 node scripts/e2e/mcp-events-live.mjs --run \
   --source-head "$(git rev-parse HEAD)" \
   --callback-origin https://CALLBACK_HOST --gateway-port 18871
 ```
@@ -150,7 +150,7 @@ AUROTRONE_MCP_EVENTS_LIVE=1 node scripts/e2e/mcp-events-live.mjs --run \
 The Linux runner requires an inherited `OPENAI_API_KEY`, uses a disposable profile
 and real `openai/gpt-4.1-mini` calls (override with `--model`), and records source,
 process, Automation receipt, effect, and cleanup evidence in a fresh directory
-under `.aurotrone/tmp/mcp-events-proof/`. Optional `--root` must name a fresh direct
+under `.max/tmp/mcp-events-proof/`. Optional `--root` must name a fresh direct
 child of that directory. Do not commit its private tokens or runtime artifacts.
 It tests JSON/SSE, pagination, signed verification, filtering, dedupe, invalid
 signatures, body limits, busy bursts, renewals, rotation, replay/truncation, cold

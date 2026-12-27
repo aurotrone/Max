@@ -1,10 +1,10 @@
 import {
   runAgentHarnessGatewayQuestion,
   type setActiveEmbeddedRun,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { registerAgentWorkspaceAccess } from "aurotrone/plugin-sdk/agent-workspace-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { registerAgentWorkspaceAccess } from "max/plugin-sdk/agent-workspace-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
 import { describe, expect, it, vi } from "vitest";
 import {
   createStartedThreadHarness,
@@ -20,8 +20,8 @@ type QuestionDispatcher = Extract<
   { version: 2 }
 >;
 
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>();
+vi.mock("max/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/agent-harness-runtime")>();
   return {
     ...actual,
     setActiveEmbeddedRun: (...args: Parameters<typeof actual.setActiveEmbeddedRun>) => {

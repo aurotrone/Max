@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeEach, expect, it, vi } from "vitest";
 import type { ChannelPluginCatalogEntry } from "../channels/plugins/catalog.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import {
   createColdPluginConfig,
@@ -13,7 +13,7 @@ import {
 } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 
 const testState = vi.hoisted(() => ({
-  config: {} as AurotroneConfig,
+  config: {} as MaxConfig,
   json: [] as unknown[],
   catalogEntries: [] as ChannelPluginCatalogEntry[],
   manifestRegistryRebuilds: 0,
@@ -65,7 +65,7 @@ vi.mock("../runtime.js", () => ({
 
 import { tryRouteCli } from "./route.js";
 
-const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-channels-list-catalog-rows-"));
+const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-channels-list-catalog-rows-"));
 
 const OWNERLESS_CHANNEL_IDS = ["feishu", "googlechat", "matrix", "twitch"] as const;
 
@@ -75,15 +75,15 @@ async function runChannelsListJson(channelIds: readonly string[]) {
       ({
         id,
         meta: { label: id },
-        install: { npmSpec: `@aurotrone/${id}` },
+        install: { npmSpec: `@max/${id}` },
       }) as ChannelPluginCatalogEntry,
   );
   testState.config = {
     channels: Object.fromEntries(channelIds.map((channelId) => [channelId, { enabled: true }])),
-  } as AurotroneConfig;
+  } as MaxConfig;
   testState.json = [];
   testState.manifestRegistryRebuilds = 0;
-  await expect(tryRouteCli(["node", "aurotrone", "channels", "list", "--json"])).resolves.toBe(true);
+  await expect(tryRouteCli(["node", "max", "channels", "list", "--json"])).resolves.toBe(true);
   return {
     rebuilds: testState.manifestRegistryRebuilds,
     chat: (testState.json[0] as { chat: unknown }).chat,
@@ -94,9 +94,9 @@ beforeEach(() => {
   resetPluginRuntimeStateForTest();
   testState.json = [];
   testState.catalogEntries = [];
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-  vi.stubEnv("AUROTRONE_HOME", path.join(tempRoot, "home"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(tempRoot, "state"));
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_HOME", path.join(tempRoot, "home"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(tempRoot, "state"));
 });
 
 it.each([
@@ -132,7 +132,7 @@ throw new Error("JSON inventory must not execute setup");`,
       ...createColdPluginConfig(pluginRoot, fixture.pluginId),
     };
     for (const flags of [["--json"], ["--all", "--json"]]) {
-      await expect(tryRouteCli(["node", "aurotrone", "channels", "list", ...flags])).resolves.toBe(
+      await expect(tryRouteCli(["node", "max", "channels", "list", ...flags])).resolves.toBe(
         true,
       );
     }

@@ -16,17 +16,17 @@ import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.j
 import { detectLegacyStateMigrations } from "../infra/state-migrations.doctor.js";
 import { detectSharedAuthStoreMigration } from "../infra/state-migrations.shared-auth-store.js";
 import { prepareLegacySessionSurfaces } from "../plugins/legacy-session-surfaces.js";
-import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabasesAsync } from "./max-agent-db-lifecycle.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "./aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "./max-agent-db.js";
 import {
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  AUROTRONE_STATE_SCHEMA_VERSION,
-} from "./aurotrone-schema-versions.js";
-import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
-import { getAurotroneStatePredecessorSchema } from "./aurotrone-state-schema-runtime.js";
+  MAX_AGENT_SCHEMA_VERSION,
+  MAX_STATE_SCHEMA_VERSION,
+} from "./max-schema-versions.js";
+import { closeMaxStateDatabaseAsync } from "./max-state-db-cache.js";
+import { getMaxStatePredecessorSchema } from "./max-state-schema-runtime.js";
 import {
   seedCurrentAgentDatabase,
   snapshotLogical,
@@ -41,8 +41,8 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
     for (const lock of locks.splice(0)) {
       await lock?.release();
     }
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     vi.restoreAllMocks();
     cleanup();
   }),
@@ -50,29 +50,29 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 describe("startup canonical ownership", () => {
   it("leaves large current registered agent databases in place while migrating shared state", async () => {
-    const stateDir = dirs.make("aurotrone-upgrade-registry-", os.tmpdir());
+    const stateDir = dirs.make("max-upgrade-registry-", os.tmpdir());
     const env = upgradeEnvironment(stateDir);
     openClientCredentialCustody(env, { createIfMissing: true })?.close();
-    const agentPath = path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite");
+    const agentPath = path.join(stateDir, "agents/main/agent/max-agent.sqlite");
     fs.mkdirSync(path.dirname(agentPath), { recursive: true });
     {
-      const seedDir = dirs.make("aurotrone-current-agent-", os.tmpdir());
+      const seedDir = dirs.make("max-current-agent-", os.tmpdir());
       await seedCurrentAgentDatabase(seedDir, agentPath, (agent) => {
-        agent.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION}`);
+        agent.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION}`);
         agent
           .prepare("INSERT INTO schema_meta VALUES ('primary', 'agent', ?, 'main', 'test', 1, 1)")
-          .run(AUROTRONE_AGENT_SCHEMA_VERSION);
+          .run(MAX_AGENT_SCHEMA_VERSION);
         agent.exec(`INSERT INTO session_nodes
           (session_key, current_session_id, entry_json, updated_at)
           VALUES ('agent:main:main', 'retained-session', '{"sessionId":"retained-session"}', 1)`);
       });
     }
     fs.truncateSync(agentPath, 64 * 1024 * 1024 + 4096);
-    const statePath = path.join(stateDir, "state/aurotrone.sqlite");
+    const statePath = path.join(stateDir, "state/max.sqlite");
     fs.mkdirSync(path.dirname(statePath), { recursive: true });
     {
       using state = new DatabaseSync(statePath);
-      state.exec(getAurotroneStatePredecessorSchema(41));
+      state.exec(getMaxStatePredecessorSchema(41));
       state.exec(`PRAGMA user_version = 41;
         INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at)
           VALUES ('primary', 'global', 41, 1, 1);
@@ -80,15 +80,15 @@ describe("startup canonical ownership", () => {
       state
         .prepare("INSERT INTO agent_databases VALUES ('main', ?, ?, 1, ?)")
         .run(
-          "agents/main/agent/aurotrone-agent.sqlite",
-          AUROTRONE_AGENT_SCHEMA_VERSION,
+          "agents/main/agent/max-agent.sqlite",
+          MAX_AGENT_SCHEMA_VERSION,
           fs.statSync(agentPath).size,
         );
       runSqliteImmediateTransactionSync(state, () =>
         bindFreshClientCredentialStore(state, { env, path: statePath }),
       );
     }
-    fs.writeFileSync(path.join(stateDir, "aurotrone.json"), "{}");
+    fs.writeFileSync(path.join(stateDir, "max.json"), "{}");
     const readRegistry = () => {
       using state = new DatabaseSync(statePath, { readOnly: true });
       return state
@@ -106,7 +106,7 @@ describe("startup canonical ownership", () => {
     locks.push(lock);
     await lock!.run(async () => {
       const result = await upgradeStateDirectory({ env, log });
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       expect(readRegistry()).toEqual(registrations);
       expect(result, JSON.stringify({ result, warnings: log.warn.mock.calls })).toEqual({
         status: "upgraded",
@@ -127,7 +127,7 @@ describe("startup canonical ownership", () => {
       {
         using state = new DatabaseSync(statePath, { readOnly: true });
         expect(state.prepare("PRAGMA user_version").get()).toEqual({
-          user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+          user_version: MAX_STATE_SCHEMA_VERSION,
         });
         const ownership = state
           .prepare(
@@ -160,7 +160,7 @@ describe("startup canonical ownership", () => {
       await expect(upgradeStateDirectory({ env, log })).resolves.toEqual({
         status: "current",
       });
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       expect(exec).not.toHaveBeenCalledWith(expect.stringMatching(/\bANALYZE\b/i));
       expect(await sha256File(agentPath)).toBe(agentBytes);
       expect(await sha256File(statePath)).toBe(stateBytes);
@@ -180,18 +180,18 @@ describe("startup canonical ownership", () => {
   });
 
   it("does not carry full verification across an in-place agent version step", async () => {
-    const stateDir = dirs.make("aurotrone-upgrade-verification-", os.tmpdir());
+    const stateDir = dirs.make("max-upgrade-verification-", os.tmpdir());
     const env = upgradeEnvironment(stateDir);
-    fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, "{}");
+    fs.writeFileSync(env.MAX_CONFIG_PATH, "{}");
     const options = { agentId: "main", env };
-    const agentPath = openAurotroneAgentDatabase(options).path;
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
+    const agentPath = openMaxAgentDatabase(options).path;
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
     retireSqliteDatabaseAdmissionForPath(agentPath);
     {
       using agent = new DatabaseSync(agentPath);
-      agent.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION - 1};
-        UPDATE schema_meta SET schema_version = ${AUROTRONE_AGENT_SCHEMA_VERSION - 1};
+      agent.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION - 1};
+        UPDATE schema_meta SET schema_version = ${MAX_AGENT_SCHEMA_VERSION - 1};
         PRAGMA wal_checkpoint(TRUNCATE);`);
     }
     const log = { info: vi.fn(), warn: vi.fn() };
@@ -200,11 +200,11 @@ describe("startup canonical ownership", () => {
         status: "upgraded",
       });
     });
-    openAurotroneAgentDatabase(options);
+    openMaxAgentDatabase(options);
     expect(readSqliteDatabaseIntegrityVerification(agentPath)).toBeUndefined();
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     retireSqliteDatabaseAdmissionForPath(agentPath);
-    openAurotroneAgentDatabase(options);
+    openMaxAgentDatabase(options);
     expect(readSqliteDatabaseIntegrityVerification(agentPath)).toBeUndefined();
   });
 });

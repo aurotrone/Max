@@ -1,4 +1,4 @@
-import type { SkillsCategoriesResult } from "@aurotrone/gateway-protocol";
+import type { SkillsCategoriesResult } from "@max/gateway-protocol";
 import type { JSX } from "@solidjs/web";
 import type { SkillLibraryEntry } from "../../../../packages/gateway-protocol/src/index.ts";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";

@@ -8,7 +8,7 @@ import * as runs from "../../infra/update-run-ledger.js";
 import { readUpdateRunStatus } from "../../infra/update-run-status.js";
 import { validateTriageUpdateResolution } from "../../infra/update-triage-resolution.js";
 import { defaultRuntime } from "../../runtime.js";
-import * as testState from "../../test-utils/aurotrone-test-state.js";
+import * as testState from "../../test-utils/max-test-state.js";
 import { assertUpdatePackageActivationAdmission } from "./update-command-package-activation.js";
 import { updateRepairCommand } from "./update-repair-command.js";
 
@@ -21,13 +21,13 @@ vi.mock("./shared.js", async (original) => ({
 vi.mock("./update-command-finalize.js", () => ({ updateFinalizeCommand: mocks.finalize }));
 
 const fixtures = createPackageActivationLifetimeFixture();
-let state: testState.AurotroneTestState;
+let state: testState.MaxTestState;
 beforeEach(async () => {
   vi.clearAllMocks();
   fixtures.setup();
-  state = await testState.createAurotroneTestState({
+  state = await testState.createMaxTestState({
     label: "repair-triage",
-    env: { AUROTRONE_UPDATE_RUN_ID: undefined },
+    env: { MAX_UPDATE_RUN_ID: undefined },
   });
   await state.writeConfig({ plugins: { enabled: false } });
   vi.spyOn(defaultRuntime, "error").mockImplementation(() => undefined);
@@ -84,8 +84,8 @@ it.skipIf(process.platform === "win32").each([
       validateDoctor: async () => ({ ok: true, score: 0, summary: "Doctor passed." }),
     });
     expect(resolution).toMatchObject({ ok: false, summary: expect.stringMatching(error) });
-    expect(resolution.summary).toContain("`aurotrone update repair`");
-    expect(resolution.summary).not.toContain("retry `aurotrone update`");
+    expect(resolution.summary).toContain("`max update repair`");
+    expect(resolution.summary).not.toContain("retry `max update`");
 
     await updateRepairCommand({ json: true, yes: true });
 

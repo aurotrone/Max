@@ -11,7 +11,7 @@ import { acquireGatewayStateOwner } from "./gateway-state-owner.js";
 import { SUPERVISOR_HINT_ENV_VARS } from "./supervisor-markers.js";
 
 const spawnMock = vi.hoisted(() => vi.fn());
-const triggerAurotroneRestartMock = vi.hoisted(() => vi.fn());
+const triggerMaxRestartMock = vi.hoisted(() => vi.fn());
 const scheduleLaunchdHandoffMock = vi.hoisted(() =>
   vi.fn(
     (
@@ -25,7 +25,7 @@ const scheduleLaunchdHandoffMock = vi.hoisted(() =>
 const isContainerEnvironmentMock = vi.hoisted(() => vi.fn(() => false));
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("max/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:child_process")>("node:child_process"),
     {
@@ -34,7 +34,7 @@ vi.mock("node:child_process", async () => {
   );
 });
 vi.mock("./restart.js", () => ({
-  triggerAurotroneRestart: (...args: unknown[]) => triggerAurotroneRestartMock(...args),
+  triggerMaxRestart: (...args: unknown[]) => triggerMaxRestartMock(...args),
 }));
 vi.mock("../daemon/launchd-restart-handoff.js", () => ({
   scheduleDetachedLaunchdRestartHandoff: (...args: unknown[]) =>
@@ -56,12 +56,12 @@ const envSnapshot = captureFullEnv();
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("does not respawn or schedule a launchd handoff while Doctor owns maintenance", () => {
-  const root = tempDirs.make("aurotrone-respawn-maintenance-");
-  process.env.AUROTRONE_STATE_DIR = root;
-  delete process.env.AUROTRONE_NO_RESPAWN;
+  const root = tempDirs.make("max-respawn-maintenance-");
+  process.env.MAX_STATE_DIR = root;
+  delete process.env.MAX_NO_RESPAWN;
   spawnMock.mockReturnValue(mockDetachedChild(6161));
   const owner = acquireGatewayStateOwner({
-    databasePath: path.join(root, "state", "aurotrone.sqlite"),
+    databasePath: path.join(root, "state", "max.sqlite"),
   });
   try {
     for (const respawn of [respawnGatewayProcessForUpdate, restartGatewayProcessWithFreshPid]) {
@@ -80,13 +80,13 @@ it("does not respawn or schedule a launchd handoff while Doctor owns maintenance
 it.each([undefined, "1"])(
   "leaves launcher replacements to the launcher (NO_RESPAWN=%s)",
   (noRespawn) => {
-    process.env.AUROTRONE_STATE_DIR = tempDirs.make("aurotrone-respawn-launcher-");
+    process.env.MAX_STATE_DIR = tempDirs.make("max-respawn-launcher-");
     if (noRespawn) {
-      process.env.AUROTRONE_NO_RESPAWN = noRespawn;
+      process.env.MAX_NO_RESPAWN = noRespawn;
     } else {
-      delete process.env.AUROTRONE_NO_RESPAWN;
+      delete process.env.MAX_NO_RESPAWN;
     }
-    process.env.AUROTRONE_LAUNCHER_IPC = "1";
+    process.env.MAX_LAUNCHER_IPC = "1";
     expect(resolveGatewayRestartDecision()).toEqual({ mode: "supervised", supervisor: "launcher" });
     expect(restartGatewayProcessWithFreshPid()).toEqual({ mode: "supervised", exitCode: 0 });
     expect(respawnGatewayProcessForUpdate()).toEqual({ mode: "supervised", exitCode: 0 });
@@ -99,7 +99,7 @@ afterEach(() => {
   process.argv = [...originalArgv];
   process.execArgv = [...originalExecArgv];
   spawnMock.mockClear();
-  triggerAurotroneRestartMock.mockClear();
+  triggerMaxRestartMock.mockClear();
   scheduleLaunchdHandoffMock.mockReset();
   scheduleLaunchdHandoffMock.mockReturnValue({
     ok: true,
@@ -118,7 +118,7 @@ function clearSupervisorHints() {
 
 beforeEach(() => {
   clearSupervisorHints();
-  process.env.AUROTRONE_STATE_DIR = tempDirs.make("aurotrone-respawn-");
+  process.env.MAX_STATE_DIR = tempDirs.make("max-respawn-");
 });
 
 function setupSupervisor(platform: NodeJS.Platform, env: NodeJS.ProcessEnv = {}) {
@@ -128,8 +128,8 @@ function setupSupervisor(platform: NodeJS.Platform, env: NodeJS.ProcessEnv = {})
 
 function setupWindowsGateway() {
   setupSupervisor("win32", {
-    AUROTRONE_SERVICE_MARKER: "aurotrone",
-    AUROTRONE_SERVICE_KIND: "gateway",
+    MAX_SERVICE_MARKER: "max",
+    MAX_SERVICE_KIND: "gateway",
   });
 }
 
@@ -152,26 +152,26 @@ function setupUpdate(platform: NodeJS.Platform, pid: number, entry = "/repo/dist
 }
 
 describe("restartGatewayProcessWithFreshPid", () => {
-  it("keeps AUROTRONE_NO_RESPAWN ahead of inherited supervisor hints", () => {
+  it("keeps MAX_NO_RESPAWN ahead of inherited supervisor hints", () => {
     setupSupervisor("darwin", {
-      AUROTRONE_NO_RESPAWN: "1",
-      LAUNCH_JOB_LABEL: "ai.aurotrone.gateway",
+      MAX_NO_RESPAWN: "1",
+      LAUNCH_JOB_LABEL: "ai.max.gateway",
     });
 
     expect(resolveGatewayRestartDecision()).toEqual({ mode: "disabled", reason: "no-respawn" });
     expect(restartGatewayProcessWithFreshPid()).toEqual({ mode: "disabled" });
-    expect(triggerAurotroneRestartMock).not.toHaveBeenCalled();
+    expect(triggerMaxRestartMock).not.toHaveBeenCalled();
     expect(spawnMock).not.toHaveBeenCalled();
   });
 
   it.each([
     [
       "injected and real",
-      { AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway", LAUNCH_JOB_LABEL: "ai.aurotrone.gateway" },
+      { MAX_LAUNCHD_LABEL: "ai.max.gateway", LAUNCH_JOB_LABEL: "ai.max.gateway" },
     ],
-    ["injected only", { AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway" }],
-    ["real job only", { LAUNCH_JOB_LABEL: "ai.aurotrone.gateway" }],
-    ["real XPC job only", { XPC_SERVICE_NAME: "ai.aurotrone.gateway" }],
+    ["injected only", { MAX_LAUNCHD_LABEL: "ai.max.gateway" }],
+    ["real job only", { LAUNCH_JOB_LABEL: "ai.max.gateway" }],
+    ["real XPC job only", { XPC_SERVICE_NAME: "ai.max.gateway" }],
   ] as const)("schedules launchd handoff with %s markers", (_name, env) => {
     setupSupervisor("darwin", env);
     const result = restartGatewayProcessWithFreshPid();
@@ -182,12 +182,12 @@ describe("restartGatewayProcessWithFreshPid", () => {
       mode: "start-after-exit",
       waitForPid: process.pid,
     });
-    expect(triggerAurotroneRestartMock).not.toHaveBeenCalled();
+    expect(triggerMaxRestartMock).not.toHaveBeenCalled();
     expect(spawnMock).not.toHaveBeenCalled();
   });
 
   it("returns failed when the launchd handoff cannot be scheduled", () => {
-    setupSupervisor("darwin", { AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway" });
+    setupSupervisor("darwin", { MAX_LAUNCHD_LABEL: "ai.max.gateway" });
     scheduleLaunchdHandoffMock.mockReturnValue({ ok: false, error: "spawn EPERM" });
 
     expect(restartGatewayProcessWithFreshPid()).toEqual({
@@ -199,13 +199,13 @@ describe("restartGatewayProcessWithFreshPid", () => {
   it("does not schedule kickstart on non-darwin platforms", () => {
     mockProcessPlatform("linux");
     process.env.INVOCATION_ID = "abc123";
-    process.env.AUROTRONE_LAUNCHD_LABEL = "ai.aurotrone.gateway";
+    process.env.MAX_LAUNCHD_LABEL = "ai.max.gateway";
 
     const result = restartGatewayProcessWithFreshPid();
 
     expect(result.mode).toBe("supervised");
     expect(scheduleLaunchdHandoffMock).not.toHaveBeenCalled();
-    expect(triggerAurotroneRestartMock).not.toHaveBeenCalled();
+    expect(triggerMaxRestartMock).not.toHaveBeenCalled();
     expect(spawnMock).not.toHaveBeenCalled();
   });
 
@@ -213,18 +213,18 @@ describe("restartGatewayProcessWithFreshPid", () => {
     [
       "inherited XPC state",
       "darwin",
-      { XPC_SERVICE_NAME: "ai.aurotrone.mac", AUROTRONE_PROFILE: "mac" },
+      { XPC_SERVICE_NAME: "ai.max.mac", MAX_PROFILE: "mac" },
     ],
     ["unmanaged Unix", "linux", {}],
     [
       "generic service markers",
       "linux",
-      { AUROTRONE_SERVICE_MARKER: "aurotrone", AUROTRONE_SERVICE_KIND: "gateway" },
+      { MAX_SERVICE_MARKER: "max", MAX_SERVICE_KIND: "gateway" },
     ],
   ] as const)("keeps the tracked PID with %s", (name, platform, env) => {
     setupSupervisor(platform, env);
     if (name === "unmanaged Unix") {
-      delete process.env.AUROTRONE_NO_RESPAWN;
+      delete process.env.MAX_NO_RESPAWN;
       process.execArgv = ["--import", "tsx"];
       process.argv = ["/usr/local/bin/node", "/repo/dist/index.js", "gateway", "run"];
       spawnMock.mockReturnValue({ pid: 4242, unref: vi.fn() });
@@ -233,32 +233,32 @@ describe("restartGatewayProcessWithFreshPid", () => {
       mode: "disabled",
       detail: "unmanaged: use in-process restart to keep custom supervisor PID tracking stable",
     });
-    expect(triggerAurotroneRestartMock).not.toHaveBeenCalled();
+    expect(triggerMaxRestartMock).not.toHaveBeenCalled();
     expect(spawnMock).not.toHaveBeenCalled();
   });
 
-  it("returns supervised when AUROTRONE_SYSTEMD_UNIT is set", () => {
-    setupSupervisor("linux", { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service" });
+  it("returns supervised when MAX_SYSTEMD_UNIT is set", () => {
+    setupSupervisor("linux", { MAX_SYSTEMD_UNIT: "max-gateway.service" });
     expect(restartGatewayProcessWithFreshPid().mode).toBe("supervised");
     expect(spawnMock).not.toHaveBeenCalled();
   });
 
   it("exits to external supervision without invoking inherited native restart hooks", () => {
     setupSupervisor("win32", {
-      AUROTRONE_SUPERVISOR_MODE: "external",
-      AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Gateway",
+      MAX_SUPERVISOR_MODE: "external",
+      MAX_WINDOWS_TASK_NAME: "Max Gateway",
     });
 
     expect(restartGatewayProcessWithFreshPid()).toEqual({ mode: "supervised" });
-    expect(triggerAurotroneRestartMock).not.toHaveBeenCalled();
+    expect(triggerMaxRestartMock).not.toHaveBeenCalled();
     expect(spawnMock).not.toHaveBeenCalled();
   });
 
-  it("returns supervised when Aurotrone gateway task markers are set on Windows", () => {
+  it("returns supervised when Max gateway task markers are set on Windows", () => {
     setupWindowsGateway();
-    triggerAurotroneRestartMock.mockReturnValue({ ok: true, method: "schtasks" });
+    triggerMaxRestartMock.mockReturnValue({ ok: true, method: "schtasks" });
     expect(restartGatewayProcessWithFreshPid().mode).toBe("supervised");
-    expect(triggerAurotroneRestartMock).toHaveBeenCalledOnce();
+    expect(triggerMaxRestartMock).toHaveBeenCalledOnce();
     expect(spawnMock).not.toHaveBeenCalled();
   });
 
@@ -270,7 +270,7 @@ describe("restartGatewayProcessWithFreshPid", () => {
       mode: "supervised",
       exitCode: 305419896,
     });
-    expect(triggerAurotroneRestartMock).not.toHaveBeenCalled();
+    expect(triggerMaxRestartMock).not.toHaveBeenCalled();
     expect(spawnMock).not.toHaveBeenCalled();
   });
 
@@ -282,7 +282,7 @@ describe("restartGatewayProcessWithFreshPid", () => {
       mode: "failed",
       detail: "Windows task supervisor restart marker is missing or invalid",
     });
-    expect(triggerAurotroneRestartMock).not.toHaveBeenCalled();
+    expect(triggerMaxRestartMock).not.toHaveBeenCalled();
   });
 
   it("returns disabled on Windows without Scheduled Task markers", () => {
@@ -297,7 +297,7 @@ describe("restartGatewayProcessWithFreshPid", () => {
   });
 
   it("returns disabled in containers so PID 1 stays alive for in-process restart", () => {
-    delete process.env.AUROTRONE_NO_RESPAWN;
+    delete process.env.MAX_NO_RESPAWN;
     setupSupervisor("linux");
     isContainerEnvironmentMock.mockReturnValue(true);
 
@@ -311,26 +311,26 @@ describe("restartGatewayProcessWithFreshPid", () => {
   it("ignores node task script hints for gateway restart detection on Windows", () => {
     clearSupervisorHints();
     mockProcessPlatform("win32");
-    process.env.AUROTRONE_TASK_SCRIPT = "C:\\aurotrone\\node.cmd";
-    process.env.AUROTRONE_TASK_SCRIPT_NAME = "node.cmd";
-    process.env.AUROTRONE_SERVICE_MARKER = "aurotrone";
-    process.env.AUROTRONE_SERVICE_KIND = "node";
+    process.env.MAX_TASK_SCRIPT = "C:\\max\\node.cmd";
+    process.env.MAX_TASK_SCRIPT_NAME = "node.cmd";
+    process.env.MAX_SERVICE_MARKER = "max";
+    process.env.MAX_SERVICE_KIND = "node";
 
     const result = restartGatewayProcessWithFreshPid();
 
     expect(result.mode).toBe("disabled");
-    expect(triggerAurotroneRestartMock).not.toHaveBeenCalled();
+    expect(triggerMaxRestartMock).not.toHaveBeenCalled();
     expect(spawnMock).not.toHaveBeenCalled();
   });
 });
 
 describe("respawnGatewayProcessForUpdate", () => {
-  it("keeps AUROTRONE_NO_RESPAWN semantics for update restarts", () => {
-    process.env.AUROTRONE_NO_RESPAWN = "1";
+  it("keeps MAX_NO_RESPAWN semantics for update restarts", () => {
+    process.env.MAX_NO_RESPAWN = "1";
 
     expect(respawnGatewayProcessForUpdate()).toEqual({
       mode: "disabled",
-      detail: "AUROTRONE_NO_RESPAWN",
+      detail: "MAX_NO_RESPAWN",
     });
     expect(spawnMock).not.toHaveBeenCalled();
   });
@@ -340,15 +340,15 @@ describe("respawnGatewayProcessForUpdate", () => {
       "Windows pnpm entry",
       "win32",
       5151,
-      "C:\\aurotrone\\node_modules\\.pnpm\\aurotrone@2026.6.5\\node_modules\\aurotrone\\dist\\index.js",
-      "C:\\aurotrone\\node_modules\\aurotrone\\aurotrone.mjs",
+      "C:\\max\\node_modules\\.pnpm\\max@2026.6.5\\node_modules\\max\\dist\\index.js",
+      "C:\\max\\node_modules\\max\\max.mjs",
     ],
     [
       "Unix pnpm entry",
       "linux",
       7171,
-      "/app/node_modules/.pnpm/aurotrone@2026.6.5/node_modules/aurotrone/dist/entry.js",
-      "/app/node_modules/aurotrone/aurotrone.mjs",
+      "/app/node_modules/.pnpm/max@2026.6.5/node_modules/max/dist/entry.js",
+      "/app/node_modules/max/Max.mjs",
     ],
     [
       "another package's pnpm entry",
@@ -361,7 +361,7 @@ describe("respawnGatewayProcessForUpdate", () => {
   ] as const)("spawns a detached update with %s", (_name, platform, pid, entry, expectedEntry) => {
     setupUpdate(platform, pid, entry);
     if (platform === "darwin") {
-      process.env.XPC_SERVICE_NAME = "ai.aurotrone.mac";
+      process.env.XPC_SERVICE_NAME = "ai.max.mac";
     }
     expect(respawnGatewayProcessForUpdate()).toMatchObject({ mode: "spawned", pid });
     expect(spawnMock).toHaveBeenCalledWith(process.execPath, [expectedEntry, "gateway", "run"], {
@@ -390,7 +390,7 @@ describe("respawnGatewayProcessForUpdate", () => {
   });
 
   it("returns failed when update detached respawn throws", () => {
-    delete process.env.AUROTRONE_NO_RESPAWN;
+    delete process.env.MAX_NO_RESPAWN;
     setupSupervisor("linux");
 
     spawnMock.mockImplementation(() => {

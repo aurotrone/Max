@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { FsListDirResult } from "../../../../packages/gateway-protocol/src/index.js";
 import { hasOperatorAdminAccess, hasOperatorWriteAccess } from "../../app/operator-access.ts";
 import { t } from "../../i18n/index.ts";
@@ -105,7 +105,7 @@ export class DraftPlaceState {
 
   get deviceFolderRuntimeUnsupportedReason(): string | undefined {
     const runtime = this.devicePlacementRuntime();
-    return runtime?.id !== "aurotrone" || runtime.cloudPlacementExecutionMode !== "remote-exec"
+    return runtime?.id !== "max" || runtime.cloudPlacementExecutionMode !== "remote-exec"
       ? t("newSession.deviceFolderRuntimeUnsupported")
       : undefined;
   }

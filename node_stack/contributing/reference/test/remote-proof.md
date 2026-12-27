@@ -3,7 +3,7 @@ summary: "When agents use Crabbox or Testbox, and the wrapper, lease, and trust 
 title: "Remote test proof"
 read_when:
   - You are deciding between local and remote proof
-  - You are running Aurotrone tests on Crabbox or Testbox
+  - You are running Max tests on Crabbox or Testbox
 ---
 
 <a id="agent-default" />
@@ -11,7 +11,7 @@ read_when:
 ## Remote proof policy for agents
 
 Use the canonical
-[proof policy](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/aurotrone-testing/SKILL.md#proof-policy)
+[proof policy](https://github.com/max/Max/blob/main/.agents/skills/max-testing/SKILL.md#proof-policy)
 to select a qualified proof route. Prefer bounded local proof on an available
 host; expensive checks and busy or unqualified local hosts can use remote proof.
 Never execute untrusted repository tooling locally; use
@@ -21,12 +21,12 @@ Prefer a task-owned warm lease that meets the build’s memory and source-isolat
 requirements. Acquire only when the command is ready; stop the lease before
 handoff. Finish commands and cleanup before syncing or reusing a lease.
 
-Routine Linux proof defaults to Boat. The Aurotrone wrapper selects `class: fast`
+Routine Linux proof defaults to Boat. The Max wrapper selects `class: fast`
 (8 vCPU / 16 GB) for new Boat leases unless sizing is explicit. The repository
 keeps `class: standard`, so direct native Crabbox uses 4 vCPU / 8 GB and other
 providers retain their existing sizing. An alternate `CRABBOX_CONFIG` also keeps
 its own sizing. New AWS Linux `run` and `warmup` builds, meaning CI or release workloads or the
-repository's `aurotrone-check` profile, also get `--min-memory-mib 16384`, so class fallback
+repository's `max-check` profile, also get `--min-memory-mib 16384`, so class fallback
 cannot select an undersized instance. Lease reuse, ready pools, exact types, `tiny` and
 `small` classes, explicit or higher configured minimums, and interactive or
 desktop workloads keep Crabbox's own sizing.
@@ -73,7 +73,7 @@ Deadlines include hydration. The larger maximum requires an explicit workflow
 `timeout_minutes` input; Crabbox does not forward that input, and `--ttl` does
 not extend a Testbox job. Runner classes are requested labels; verify actual
 CPU and RAM before selecting a workload. See the
-[observed runner capacity](https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/runners.md#blacksmith-runner-capacity).
+[observed runner capacity](https://github.com/max/Max/blob/main/contributing/ci/runners.md#blacksmith-runner-capacity).
 
 Select with `--blacksmith-workflow .github/workflows/<workflow> --blacksmith-job check`
 on a fresh lease. Small profiles are opt-in qualification candidates, not proof
@@ -93,11 +93,11 @@ delegation. Source-only edits and commits can reuse that prepared box. The
 allocation receipt remains unchanged, while each command records its current
 source revision and syncs the checkout. Source edits during preparation are best
 effort; finish editing before starting proof, or rerun from the intended candidate.
-This source-refresh contract belongs to the Aurotrone wrapper's trusted task
+This source-refresh contract belongs to the Max wrapper's trusted task
 path; it does not permit raw native callers or untrusted proof to reuse a
 lease across revisions.
 Older or missing receipts require stopping the owned lease and allocating a
-fresh one through the wrapper. `AUROTRONE_TESTBOX_ALLOW_STALE` cannot bypass
+fresh one through the wrapper. `MAX_TESTBOX_ALLOW_STALE` cannot bypass
 these checks. All providers require Crabbox 0.85.1 or newer.
 
 For ordinary provisioned/direct leases, TTL is total lifetime from creation, including hydration; idle timeout is the inactivity window once ready, and the earlier deadline wins. Registered broker leases and delegated/native routes retain their own lifetime contract. Crabbox defaults both to 30 minutes and the maximum to four hours; coordinator owner or organization overrides and trusted direct-provider configuration can allow up to 24 hours. Read effective policy and clamp notices rather than assuming the requested duration was granted. `--keep` skips normal command cleanup but does not prevent expiry. Plain heartbeats and manual desktop use do not extend total TTL; `run` requests bounded auto-extension only while the command executes. Creation-fixed providers need enough TTL at allocation. Extension refusals and budget exhaustion do not authorize another provider or an unlimited chain of leases.
@@ -115,7 +115,7 @@ or changes the selected rsync binary.
 
 Workspace preparation changes require a fresh lease. A missing or overlapping
 execution-workspace binding stops the payload; stop that lease and warm a new one.
-Use the Aurotrone wrapper for proof: direct native Blacksmith commands target the
+Use the Max wrapper for proof: direct native Blacksmith commands target the
 transport checkout, which deliberately has no hydrated runtime.
 
 Testbox requests with `--artifact-glob` or `--require-artifact` collect from the
@@ -160,7 +160,7 @@ See [local commands](local.md) for focused development proof.
 
 ## Untrusted AWS builds
 
-For untrusted Aurotrone builds and tests, acquire the dedicated lease from clean,
+For untrusted Max builds and tests, acquire the dedicated lease from clean,
 trusted `main` with `node scripts/crabbox-wrapper.mjs warmup --provider aws`
 and the public-network isolation flags below. The wrapper requests at least
 16 GiB at creation, including for Pond-tagged leases. If using the installed
@@ -194,10 +194,10 @@ Build a self-contained candidate package, then exercise the npm shell installer
 with the published CLI and its original saved config:
 
 ```bash
-node scripts/package-aurotrone-for-docker.mjs --allow-unreleased-changelog \
-  --output-dir .artifacts/heartbeat-upgrade --output-name aurotrone-candidate.tgz
+node scripts/package-max-for-docker.mjs --allow-unreleased-changelog \
+  --output-dir .artifacts/heartbeat-upgrade --output-name max-candidate.tgz
 node scripts/e2e/heartbeat-installer-upgrade.mjs 2026.10.34 \
-  .artifacts/heartbeat-upgrade/aurotrone-candidate.tgz
+  .artifacts/heartbeat-upgrade/max-candidate.tgz
 ```
 
 The opt-in regression checks the owner-only heartbeat written by roster expansion,
@@ -214,7 +214,7 @@ node scripts/crabbox-wrapper.mjs run --provider blacksmith-testbox \
   --blacksmith-workflow .github/workflows/ci-android-focused-testbox.yml \
   --blacksmith-job check --label android-proof -- \
   node scripts/run-android-gradle.mts --proof \
-  :app:testPlayDebugUnitTest --tests ai.aurotrone.app.AndroidLicenseNoticesTest
+  :app:testPlayDebugUnitTest --tests ai.max.app.AndroidLicenseNoticesTest
 ```
 
 The Android entry and existing shell preparation action prepare the
@@ -257,17 +257,17 @@ for known heavy gates. The standard workflow accepts an explicit
 workflow inputs and `--ttl` does not extend a Testbox job. Do not select a larger
 runner merely for more time. Direct-provider `--class` and `--type` flags do not size Testboxes;
 workflow selection owns the runner. A profile change needs a fresh lease.
-See [runner limits](https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/runners.md#testbox-spending-limits) for queue behavior.
+See [runner limits](https://github.com/max/Max/blob/main/contributing/ci/runners.md#testbox-spending-limits) for queue behavior.
 
 ## Crabbox repository setup
 
-The [Crabbox skill](https://github.com/aurotrone/agent-skills/blob/main/skills/crabbox/SKILL.md)
+The [Crabbox skill](https://github.com/max/agent-skills/blob/main/skills/crabbox/SKILL.md)
 owns portable lease, trust, sync, and cleanup procedures. This section owns the
-Aurotrone wrapper and workflow inputs. Routine task-needed Crabbox/Testbox use
+Max wrapper and workflow inputs. Routine task-needed Crabbox/Testbox use
 and task-owned worktrees do not require another confirmation; preserve unrelated
 work and existing credential, production, budget, and publication boundaries.
 
-Run trusted Aurotrone remote proof through the wrapper from the repository root:
+Run trusted Max remote proof through the wrapper from the repository root:
 
 ```bash
 node scripts/crabbox-wrapper.mjs run --help
@@ -300,9 +300,9 @@ The wrapper checks an executable sibling `../crabbox/bin/crabbox`, then `PATH`,
 then the sibling of the Git common checkout. Verify the selected binary and
 its source rather than trusting a directory name. The plugin installs a verified
 managed copy when the selected executable is missing or outdated. For an explicit
-[Crabbox](https://github.com/aurotrone/crabbox) source repair, build `./cmd/crabbox`
+[Crabbox](https://github.com/max/crabbox) source repair, build `./cmd/crabbox`
 in a clean task-owned checkout and leave the operator's installation untouched. The existing
-`AUROTRONE_CRABBOX_WRAPPER_IGNORE_REPO_BINARY=1` setting skips the first sibling
+`MAX_CRABBOX_WRAPPER_IGNORE_REPO_BINARY=1` setting skips the first sibling
 candidate; a task binary on `PATH` then takes precedence over the common-checkout
 candidate. A dirty or occupied sibling is not a reason to stop and ask.
 
@@ -318,8 +318,8 @@ For a selected trusted Testbox lane:
 ```bash
 node scripts/crabbox-wrapper.mjs run --timing-json -- \
   CI=1 NODE_OPTIONS=--max-old-space-size=4096 \
-  AUROTRONE_VITEST_MAX_WORKERS=1 \
-  AUROTRONE_TESTBOX=1 AUROTRONE_TESTBOX_REMOTE_RUN=1 \
+  MAX_VITEST_MAX_WORKERS=1 \
+  MAX_TESTBOX=1 MAX_TESTBOX_REMOTE_RUN=1 \
   pnpm test <path-or-filter>
 ```
 
@@ -392,7 +392,7 @@ Copies whose source worktree disappeared go first, then the oldest copies;
 the requested worktree is kept last when alternatives exist. Cleanup also runs
 when free space falls below 2 GiB (or the configured minimum, if higher), before
 the existing disk guard, and rechecks free space after removal. Setting
-`AUROTRONE_CRABBOX_SYNC_MIN_FREE_BYTES=0` disables disk-pressure cleanup and the
+`MAX_CRABBOX_SYNC_MIN_FREE_BYTES=0` disables disk-pressure cleanup and the
 disk guard; age, byte-budget, and mirror-slot cleanup still apply. Active, held,
 unknown, and interrupted copies stay protected.
 
@@ -486,7 +486,7 @@ artifacts or removing their temporary inputs.
 
 The wrapper records future temporary checkouts only when staging is provably
 outside the source repository, using private recovery metadata beside the payload.
-The default `~/.cache/aurotrone/crabbox-sync` location normally meets this condition.
+The default `~/.cache/max/crabbox-sync` location normally meets this condition.
 Configured repo-local roots, including ignored directories such as `.artifacts/`,
 continue to work through ordinary unmarked staging and cleanup. They receive no
 recovery receipts or manifests and remain protected after abrupt loss. Uncertain
@@ -658,13 +658,13 @@ For an explicitly selected local-container lane, the existing example image is
 `node:24.22.1-trixie` and the install command is
 `corepack pnpm install --frozen-lockfile --store-dir .pnpm-store`, followed by
 the chosen test. Keep `--no-hydrate` and a repository-local dependency store
-when host caches cannot cross filesystems. The Aurotrone broker login endpoint
-is `https://crabbox.aurotrone.ai`; normal brokered validation does not require
+when host caches cannot cross filesystems. The Max broker login endpoint
+is `https://crabbox.max.ai`; normal brokered validation does not require
 asking for AWS keys.
 
 Live Gateway, channel, and agent-turn proof uses an isolated
-`AUROTRONE_STATE_DIR`, a free port, and the real user path. Test-only plugin
-artifacts may use `AUROTRONE_ALLOW_PLUGIN_INSTALL_OVERRIDES=1`; that does not make
+`MAX_STATE_DIR`, a free port, and the real user path. Test-only plugin
+artifacts may use `MAX_ALLOW_PLUGIN_INSTALL_OVERRIDES=1`; that does not make
 them official installs. Before sharing WebVNC, inspect a screenshot of the
 working app. Keep proof media out of the product repository and compare source
 hashes before and after generator runs. If a final timing result is written but

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import * as announceDelivery from "../../agents/subagents/announce/subagent-announce-delivery.js";
@@ -138,7 +138,7 @@ describe("gateway agent follow-up activity", () => {
       replace,
       hiddenTranscript,
     }) => {
-      await withPluginSubagentTestState("aurotrone-parent-followup-", async ({ stateDir: root }) => {
+      await withPluginSubagentTestState("max-parent-followup-", async ({ stateDir: root }) => {
         await resetSubagentRegistryForTests({ persist: false });
         const requesterSessionKey = "agent:main:main";
         const childSessionKey = unregistered
@@ -363,7 +363,7 @@ describe("gateway agent completed-child delivery", () => {
     it(`announces both executions when follow-up starts during the first ${boundary}`, async ({
       signal,
     }) => {
-      await withPluginSubagentTestState("aurotrone-followup-delivery-", async ({ stateDir }) => {
+      await withPluginSubagentTestState("max-followup-delivery-", async ({ stateDir }) => {
         const registry = await vi.importActual<
           typeof import("../../agents/subagents/registry/subagent-registry.js")
         >("../../agents/subagents/registry/subagent-registry.js");
@@ -489,7 +489,7 @@ describe("gateway agent completed-child delivery", () => {
                       text: match.runId === firstRunId ? "FIRST_ONLY" : "SECOND_ONLY",
                     },
                   ],
-                  __aurotrone: { runId: match.runId },
+                  __max: { runId: match.runId },
                 },
               },
             };

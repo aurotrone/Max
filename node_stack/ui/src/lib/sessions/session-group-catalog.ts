@@ -1,4 +1,4 @@
-import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 import type {
   SessionsGroupsDefaultsResult,
   SessionsGroupsListResult,
@@ -26,7 +26,7 @@ type SessionGroupCatalogHost = {
   retryDelayMs: (error: unknown) => number | null;
 };
 
-const LEGACY_GROUPS_STORAGE_KEY = "aurotrone:sessions:custom-groups";
+const LEGACY_GROUPS_STORAGE_KEY = "max:sessions:custom-groups";
 const GROUPS_LIST_METHOD = "sessions.groups.list";
 const GROUPS_DEFAULTS_METHOD = "sessions.groups.defaults";
 

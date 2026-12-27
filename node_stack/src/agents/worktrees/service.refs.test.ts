@@ -13,10 +13,10 @@ import {
 } from "./service.test-support.js";
 import { listTemplatesAsync } from "./template-registry-async.js";
 
-const refsRoot = process.env.AUROTRONE_TEST_REFS_ROOT;
+const refsRoot = process.env.MAX_TEST_REFS_ROOT;
 
 describe.skipIf(process.platform !== "win32" || !refsRoot)(
-  "managed ReFS worktrees (requires AUROTRONE_TEST_REFS_ROOT)",
+  "managed ReFS worktrees (requires MAX_TEST_REFS_ROOT)",
   () => {
     const initializeRepository = useManagedWorktreeTestRepository();
     const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
@@ -28,8 +28,8 @@ describe.skipIf(process.platform !== "win32" || !refsRoot)(
     );
 
     it("uses the configured ReFS root through create, restore, invalidation and template cleanup", async () => {
-      const root = tempDirs.make("aurotrone-service-refs-source-");
-      const worktreeRoot = tempDirs.make("aurotrone-service-refs-worktrees-", refsRoot);
+      const root = tempDirs.make("max-service-refs-source-");
+      const worktreeRoot = tempDirs.make("max-service-refs-worktrees-", refsRoot);
       const configPath = path.join(root, "gitconfig");
       await fs.writeFile(configPath, "");
       vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
@@ -41,7 +41,7 @@ describe.skipIf(process.platform !== "win32" || !refsRoot)(
       await git(repo, "add", "payload");
       await git(repo, "commit", "-m", "ReFS source fixture");
       const originalHead = await git(repo, "rev-parse", "HEAD");
-      const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+      const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
       const service = new ManagedWorktreeService({
         env,
         getConfig: () => ({ worktreeRoot }),

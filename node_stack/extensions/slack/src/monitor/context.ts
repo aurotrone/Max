@@ -5,24 +5,24 @@ import {
   WebAPIRateLimitedError,
   WebAPIRequestError,
 } from "@slack/web-api";
-import { formatAllowlistMatchMeta } from "aurotrone/plugin-sdk/allow-from";
-import type { ChannelRuntimeSurface } from "aurotrone/plugin-sdk/channel-contract";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
+import { formatAllowlistMatchMeta } from "max/plugin-sdk/allow-from";
+import type { ChannelRuntimeSurface } from "max/plugin-sdk/channel-contract";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
 import type {
-  AurotroneConfig,
+  MaxConfig,
   SlackSlashCommandConfig,
   GroupPolicy,
-} from "aurotrone/plugin-sdk/config-contracts";
-import { createDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { logVerbose, getChildLogger } from "aurotrone/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/config-contracts";
+import { createDedupeCache } from "max/plugin-sdk/dedupe-runtime";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
+import { logVerbose, getChildLogger } from "max/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { normalizeStringEntriesLower } from "aurotrone/plugin-sdk/string-normalization-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { normalizeStringEntriesLower } from "max/plugin-sdk/string-normalization-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { formatSlackError } from "../errors.js";
 import { buildSlackChannelIdCandidates } from "../group-policy.js";
 import { getOptionalSlackRuntime } from "../runtime.js";
@@ -161,7 +161,7 @@ const SLACK_CHANNEL_DENIAL_WARNING_TTL_MS = 5 * 60_000;
 const SLACK_CHANNEL_DENIAL_WARNING_MAX_ENTRIES = 1024;
 
 export type CreateSlackMonitorContextParams = ReturnType<typeof resolveSlackMonitorPolicy> & {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   botToken: string;
   lookupToken?: string;
@@ -479,7 +479,7 @@ function createSlackMonitorContextFields(
         if (!warnedMissingProfileScope) {
           warnedMissingProfileScope = true;
           logger.warn(
-            "Aurotrone can't verify the Slack interaction sender. Add the users:read scope to the Slack app and reauthorize it in your workspace.",
+            "Max can't verify the Slack interaction sender. Add the users:read scope to the Slack app and reauthorize it in your workspace.",
           );
         }
         return { error, missingProfileScope: true };

@@ -1,4 +1,4 @@
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
 import type { ExecutionIdentityAdmissionToken } from "../../audit/execution-identity-admission.js";
 import {
   inheritSessionEventToolPolicy,

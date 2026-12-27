@@ -40,9 +40,9 @@ const receipt = () => ({
 });
 const params = {
   env: {
-    AUROTRONE_FACTORY_GITHUB_PROOF: "synthetic-proof",
-    AUROTRONE_GATEWAY_PASSWORD: "synthetic-password",
-    AUROTRONE_FACTORY_ACTOR_ID: "50",
+    MAX_FACTORY_GITHUB_PROOF: "synthetic-proof",
+    MAX_GATEWAY_PASSWORD: "synthetic-password",
+    MAX_FACTORY_ACTOR_ID: "50",
   },
   request: { kind: "repository-admission" as const, host: "example.ghe.com", selection },
   claim,

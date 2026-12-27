@@ -7,8 +7,8 @@ import { readConfigFileSnapshot } from "../../config/config.js";
 import { recordDeferredPluginMigrations } from "../../infra/deferred-plugin-migrations.js";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
-import * as packageRoot from "../../infra/aurotrone-root.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as packageRoot from "../../infra/max-root.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import {
   DoctorMaintenanceRefusalError,
   UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV,
@@ -25,17 +25,17 @@ import {
 import { recordCommandProcessFailure } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { removePreparedWorkerOwnershipColumns } from "../../state/aurotrone-state-schema-v17.test-support.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { removePreparedWorkerOwnershipColumns } from "../../state/max-state-schema-v17.test-support.js";
 import { linkUserChannelIdentity } from "../../state/user-channel-identities.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { VERSION } from "../../version.js";
 import type { PostCorePluginUpdateResult } from "./update-command-plugins.js";
 
@@ -115,27 +115,27 @@ const pluginUpdate: PostCorePluginUpdateResult = {
   integrityDrifts: [],
   warnings: [],
 };
-let state: AurotroneTestState;
+let state: MaxTestState;
 let dispatched: string[];
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "doctor-authority-callers",
     env: {
-      AUROTRONE_UPDATE_RUN_ID: undefined,
-      AUROTRONE_UPDATE_POST_CORE_RESULT_PATH: undefined,
-      AUROTRONE_UPDATE_POST_CORE_INSTALL_RECORDS_PATH: undefined,
-      AUROTRONE_UPDATE_POST_CORE_SOURCE_CONFIG_PATH: undefined,
-      AUROTRONE_UPDATE_POST_CORE_REQUESTED_CHANNEL: undefined,
-      AUROTRONE_UPDATE_POST_CORE_STARTED_AT_MS: String(Date.now()),
-      AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
+      MAX_UPDATE_RUN_ID: undefined,
+      MAX_UPDATE_POST_CORE_RESULT_PATH: undefined,
+      MAX_UPDATE_POST_CORE_INSTALL_RECORDS_PATH: undefined,
+      MAX_UPDATE_POST_CORE_SOURCE_CONFIG_PATH: undefined,
+      MAX_UPDATE_POST_CORE_REQUESTED_CHANNEL: undefined,
+      MAX_UPDATE_POST_CORE_STARTED_AT_MS: String(Date.now()),
+      MAX_COMPATIBILITY_HOST_VERSION: undefined,
     },
   });
   await state.writeConfig({ plugins: { enabled: false } });
-  await state.writeJson("package.json", { name: "aurotrone", version: VERSION, type: "module" });
+  await state.writeJson("package.json", { name: "max", version: VERSION, type: "module" });
   const control = state.path("control");
   await fs.mkdir(control, { mode: 0o700 });
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(control);
   dispatched = [];
   mocks.entrypoint.mockReset().mockResolvedValue(state.path("dist/index.js"));
   mocks.plugins.mockReset().mockResolvedValue(pluginUpdate);
@@ -174,10 +174,10 @@ function resume(run?: Parameters<typeof resumePostCoreUpdate>[0]["opts"]["run"])
 
 function createResumingRun(params: Omit<Parameters<typeof createUpdateRun>[0], "trigger">) {
   const run = createUpdateRun({ trigger: "cli", ...params });
-  recordUpdateRunStep(run.runId, { step: "aurotrone doctor", status: "completed" });
+  recordUpdateRunStep(run.runId, { step: "max doctor", status: "completed" });
   recordUpdateRunStep(run.runId, { step: "post-update verification", status: "in_progress" });
-  vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", run.runId);
-  vi.stubEnv("AUROTRONE_UPDATE_POST_CORE", "1");
+  vi.stubEnv("MAX_UPDATE_RUN_ID", run.runId);
+  vi.stubEnv("MAX_UPDATE_POST_CORE", "1");
   return run;
 }
 
@@ -230,9 +230,9 @@ describe("unproved Doctor authority callers", () => {
       const authority = await requesterAuthority.createManagedUpdateRequesterAuthority(requester);
       expect(authority.isCurrent()).toBe(true);
       const run = createUpdateRun({ trigger: "chat", origin: { requester } });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       const resultPath = state.statePath("scoped-result.json");
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", resultPath);
+      vi.stubEnv("MAX_UPDATE_POST_CORE_RESULT_PATH", resultPath);
       await state.writeJson("handoff.json", { completionOwner: "parent" });
       if (source === "profile-revoked") {
         const begin = doctorMaintenance.beginDoctorMaintenance;
@@ -291,11 +291,11 @@ describe("unproved Doctor authority callers", () => {
         origin: { requester },
       });
       const resultPath = state.statePath("post-core-result.json");
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", resultPath);
-      vi.spyOn(packageRoot, "resolveAurotronePackageRootSync").mockReturnValue(state.root);
+      vi.stubEnv("MAX_UPDATE_POST_CORE_RESULT_PATH", resultPath);
+      vi.spyOn(packageRoot, "resolveMaxPackageRootSync").mockReturnValue(state.root);
       const scratch = state.path("executor");
       await fs.mkdir(scratch, { mode: 0o700 });
-      vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(scratch);
+      vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(scratch);
       let current = true;
       let settled = false;
       vi.spyOn(requesterAuthority, "createManagedUpdateRequesterAuthority").mockResolvedValue({
@@ -340,17 +340,17 @@ describe("unproved Doctor authority callers", () => {
         {
           pluginId: "pending-fixture",
           reason: "state upgrade deferred",
-          command: "aurotrone doctor --fix",
+          command: "max doctor --fix",
           requiresStateMigration: true,
         },
       ],
     });
     const resultPath = state.statePath("parent-owned-result.json");
     await state.writeJson("handoff.json", { completionOwner: "parent" });
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
-    vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", resultPath);
-    const databasePath = openAurotroneStateDatabase({ env: state.env }).path;
-    await closeAurotroneStateDatabaseAsync();
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
+    vi.stubEnv("MAX_UPDATE_POST_CORE_RESULT_PATH", resultPath);
+    const databasePath = openMaxStateDatabase({ env: state.env }).path;
+    await closeMaxStateDatabaseAsync();
     const prior = new DatabaseSync(databasePath);
     try {
       prior.exec("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE");
@@ -432,10 +432,10 @@ describe("unproved Doctor authority callers", () => {
       const run = createResumingRun({ before: { version: "2026.9.5" } });
       expect(adoptUpdateRun(run.runId).origin.driver?.pid).toBe(process.pid);
       const resultPath = state.statePath("maintenance-result.json");
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", resultPath);
+      vi.stubEnv("MAX_UPDATE_POST_CORE_RESULT_PATH", resultPath);
       const unsafe = boundary === "incomplete-migration";
       const refusal = new DoctorMaintenanceRefusalError(
-        "Doctor maintenance remains pending; stop other Aurotrone processes and run aurotrone doctor --fix.",
+        "Doctor maintenance remains pending; stop other Max processes and run max doctor --fix.",
         unsafe
           ? { kind: "data-at-risk", reason: "incomplete-migration" }
           : { kind: "deferred", reason: "coordinator-contention" },
@@ -540,10 +540,10 @@ describe("unproved Doctor authority callers", () => {
         step: "finalize:doctor:model-retirement",
         status: "skipped",
       });
-      vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", run.runId);
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE", "1");
+      vi.stubEnv("MAX_UPDATE_RUN_ID", run.runId);
+      vi.stubEnv("MAX_UPDATE_POST_CORE", "1");
       const resultPath = state.statePath("post-core-result.json");
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", resultPath);
+      vi.stubEnv("MAX_UPDATE_POST_CORE_RESULT_PATH", resultPath);
       if (parentOwnsCompletion) {
         await state.writeJson("handoff.json", { completionOwner: "parent" });
       }
@@ -629,7 +629,7 @@ describe("unproved Doctor authority callers", () => {
       }
       const unrelated = createUpdateRun({ trigger: "cli" }, { env });
       recordUpdateRunStep(unrelated.runId, deferred, { env });
-      vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", ambient === "foreign" ? unrelated.runId : undefined);
+      vi.stubEnv("MAX_UPDATE_RUN_ID", ambient === "foreign" ? unrelated.runId : undefined);
       vi.stubEnv(UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV, undefined);
 
       await completePostCorePluginUpdate({
@@ -649,7 +649,7 @@ describe("unproved Doctor authority callers", () => {
       const repairs = mocks.runExec.mock.calls.filter(([, args]) => args.includes("--repair"));
       expect(repairs).toHaveLength(selected === "deferred" ? 1 : 0);
       if (repairs.length) {
-        expect(repairs[0]?.[2].env.AUROTRONE_UPDATE_RUN_ID).toBe(run.runId);
+        expect(repairs[0]?.[2].env.MAX_UPDATE_RUN_ID).toBe(run.runId);
       }
       expect(getUpdateRun(unrelated.runId, { env })?.steps).toContainEqual(
         expect.objectContaining(deferred),
@@ -666,7 +666,7 @@ describe("unproved Doctor authority callers", () => {
         step: "finalize:doctor:model-retirement",
         status: "skipped",
       });
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", state.statePath("post-core-result.json"));
+      vi.stubEnv("MAX_UPDATE_POST_CORE_RESULT_PATH", state.statePath("post-core-result.json"));
       await state.writeJson("handoff.json", { completionOwner: "parent" });
       if (boundary === "first-refusal") {
         mocks.entrypoint.mockImplementationOnce(async () => {
@@ -680,7 +680,7 @@ describe("unproved Doctor authority callers", () => {
       const handoff = vi
         .spyOn(postCore, "continuePostCoreUpdateInFreshProcess")
         .mockImplementationOnce(async (params) => {
-          await withUpdateEnv({ AUROTRONE_UPDATE_RUN_ID: run.runId }, () =>
+          await withUpdateEnv({ MAX_UPDATE_RUN_ID: run.runId }, () =>
             resumePostCoreUpdate(params),
           );
           expect(dispatched).toEqual([]);

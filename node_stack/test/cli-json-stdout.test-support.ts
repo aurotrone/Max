@@ -12,15 +12,15 @@ export function runBuiltCli(
     ...(options.inheritEnvironment === false ? { PATH: process.env.PATH } : process.env),
     HOME: tempHome,
     USERPROFILE: tempHome,
-    AUROTRONE_TEST_FAST: "1",
+    MAX_TEST_FAST: "1",
   };
-  delete env.AUROTRONE_HOME;
-  delete env.AUROTRONE_STATE_DIR;
-  delete env.AUROTRONE_CONFIG_PATH;
+  delete env.MAX_HOME;
+  delete env.MAX_STATE_DIR;
+  delete env.MAX_CONFIG_PATH;
   delete env.VITEST;
   Object.assign(env, envOverrides);
 
-  const entry = path.resolve(process.cwd(), "aurotrone.mjs");
+  const entry = path.resolve(process.cwd(), "max.mjs");
   const nodeArgs = process.versions.bun ? [] : resolveNodeCompilerArgs(env);
   return spawnSync(process.execPath, [...nodeArgs, ...(options.execArgv ?? []), entry, ...args], {
     cwd: process.cwd(),

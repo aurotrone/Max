@@ -117,7 +117,7 @@ describe.each([
 });
 
 itPosix("reads PR comments through GraphQL after a slurped REST quota failure", () => {
-  const dir = tempDirs.make("aurotrone-pr-comments-quota-");
+  const dir = tempDirs.make("max-pr-comments-quota-");
   const bin = join(dir, "bin");
   const calls = join(dir, "calls.jsonl");
   mkdirSync(bin);
@@ -127,7 +127,7 @@ itPosix("reads PR comments through GraphQL after a slurped REST quota failure", 
     `#!${process.execPath}
 const fs = require("node:fs");
 const args = process.argv.slice(2);
-fs.appendFileSync(process.env.AUROTRONE_TEST_CALLS, JSON.stringify(args) + "\\n");
+fs.appendFileSync(process.env.MAX_TEST_CALLS, JSON.stringify(args) + "\\n");
 if (args.includes("repos/fixture/repo/issues/42/comments?per_page=100") && args.includes("--slurp")) {
   console.log(JSON.stringify([{ message: "API rate limit exceeded for fixture-user" }]));
   process.stderr.write("gh: API rate limit exceeded for fixture-user (HTTP 403)\\n");
@@ -152,7 +152,7 @@ process.exit(19);
   const result = runCommand(
     process.execPath,
     ["scripts/pr-lib/github.mjs", "plain", "issue-comments", "fixture/repo", "github.com", "42"],
-    { ...isolatedWrapperEnv(dir), AUROTRONE_TEST_CALLS: calls },
+    { ...isolatedWrapperEnv(dir), MAX_TEST_CALLS: calls },
   );
   expect(result.status, result.stderr).toBe(0);
   expect(JSON.parse(result.stdout)).toMatchObject([[{ id: 42, body: "merged" }]]);
@@ -169,7 +169,7 @@ describe("scripts/pr wrappers", () => {
     writeFileSync(
       reviewPath,
       `${readScript(reviewPath)}\nreview_guard() {
-  pr_git show-ref --verify --quiet refs/aurotrone/pr-operation-locks/123 || return 1
+  pr_git show-ref --verify --quiet refs/max/pr-operation-locks/123 || return 1
   [ ! -e /dev/fd/8 ] && [ ! -e /dev/fd/9 ] || return 1
   printf 'active workflow wrapper %s\\n' "$script_parent_dir"
   printf 'admitted workflow %s\\n' "$PR_WORKFLOW_SOURCE_REVISION"
@@ -190,7 +190,7 @@ describe("scripts/pr wrappers", () => {
 
   function reviewRecoveryFixture() {
     const fixture = makeMismatchedWrapperRepo({ toolingOnly: true });
-    const bindingRef = "refs/aurotrone/pr-workflow-bindings/123";
+    const bindingRef = "refs/max/pr-workflow-bindings/123";
     const origin = join(fixture.root, "origin.git");
     const currentWrapper = readScript("scripts/pr");
     const reviewPath = join(fixture.canonical, "scripts/pr-lib/review.sh");
@@ -320,8 +320,8 @@ describe("scripts/pr wrappers", () => {
     expect(
       fixture.gitText([
         "for-each-ref",
-        "refs/aurotrone/pr-operation-locks/123",
-        "refs/aurotrone/pr-workflow-qualification/123/",
+        "refs/max/pr-operation-locks/123",
+        "refs/max/pr-workflow-qualification/123/",
       ]),
     ).toBe("");
   });
@@ -361,7 +361,7 @@ describe("scripts/pr wrappers", () => {
           fixture.gitText([
             "for-each-ref",
             "--format=%(objectname)",
-            "refs/aurotrone/pr-workflow-qualification/123/",
+            "refs/max/pr-workflow-qualification/123/",
           ]),
         ).not.toBe("");
       }
@@ -376,7 +376,7 @@ describe("scripts/pr wrappers", () => {
         fixture.reviewPath,
         `${readScript(fixture.reviewPath)}
 review_guard() {
-  pr_git show-ref --verify --quiet refs/aurotrone/pr-operation-locks/123 || return 1
+  pr_git show-ref --verify --quiet refs/max/pr-operation-locks/123 || return 1
   [ ! -e /dev/fd/8 ] && [ ! -e /dev/fd/9 ] || return 1
   export PR_TEST_GIT_PHASE=supervised-shell
   git --version >/dev/null || return
@@ -392,13 +392,13 @@ review_guard() {
         const result = fixture.run("0", guard.env);
         expect(result.status, result.stdout + result.stderr).toBe(0);
         expect(result.stdout).toContain("delegating policy completed");
-        expect(fixture.gitText(["for-each-ref", "refs/aurotrone/pr-operation-locks/123"])).toBe("");
+        expect(fixture.gitText(["for-each-ref", "refs/max/pr-operation-locks/123"])).toBe("");
       }
       const calls = readScript(guard.calls);
       expect(calls).toContain("supervised-shell --version\n");
       expect(calls).toContain("supervised-node --version\n");
       expect(calls).toContain("cat-file blob");
-      expect(calls).toContain("update-ref --no-deref -d refs/aurotrone/pr-operation-locks/123");
+      expect(calls).toContain("update-ref --no-deref -d refs/max/pr-operation-locks/123");
       expect(calls).not.toContain("recursive selected Git");
     },
   );
@@ -406,11 +406,11 @@ review_guard() {
   itPosix("keeps the admitted workflow across main advances with collection deferred", () => {
     const fixture = workflowFixture();
     const { source, reviewPath } = fixture;
-    const env = { ...fixture.env, AUROTRONE_PR_DEFER_CACHE_COLLECTION: "1" };
+    const env = { ...fixture.env, MAX_PR_DEFER_CACHE_COLLECTION: "1" };
     const first = fixture.run("1", env);
     expect(first.status, first.stderr).toBe(1);
     expect(first.stdout).toContain(`admitted workflow ${source}`);
-    const ref = "refs/aurotrone/pr-workflow-bindings/123";
+    const ref = "refs/max/pr-workflow-bindings/123";
     const admitted = fixture.gitText(["rev-parse", ref]);
     writeFileSync(
       reviewPath,
@@ -477,7 +477,7 @@ esac
 exit "$status"
 `,
     );
-    const result = fixture.run("0", { ...fixture.env, AUROTRONE_PR_GIT: selectedGit });
+    const result = fixture.run("0", { ...fixture.env, MAX_PR_GIT: selectedGit });
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain(`admitted workflow ${fixture.source}`);
     expect(result.stdout).not.toContain("new workflow");
@@ -485,12 +485,12 @@ exit "$status"
     const record = JSON.parse(
       fixture.git(fixture.canonical, [
         "show",
-        "refs/aurotrone/pr-workflow-bindings/123:binding.json",
+        "refs/max/pr-workflow-bindings/123:binding.json",
       ]).stdout,
     );
     expect(record.source).toBe(fixture.source);
     const activeWrapper = result.stdout.match(/^active workflow wrapper (.+)$/m)?.[1] ?? "";
-    expect(activeWrapper).toContain("aurotrone-pr-anchor-v3.");
+    expect(activeWrapper).toContain("max-pr-anchor-v3.");
     collectFinishedDependencies(fixture);
     expect(existsSync(join(activeWrapper, ".."))).toBe(false);
   });
@@ -500,11 +500,11 @@ exit "$status"
     cpSync("scripts/lib/plain-gh.sh", join(fixture.canonical, "scripts/lib/plain-gh.sh"));
     fixture.write(
       "scripts/pr-lib/worktree.sh",
-      `list_pr_worktrees() { /bin/sh -c 'printf "%s\\n" "\${AUROTRONE_GH_BIN-absent}"'; }\n`,
+      `list_pr_worktrees() { /bin/sh -c 'printf "%s\\n" "\${MAX_GH_BIN-absent}"'; }\n`,
     );
     for (const override of [undefined, "", join(fixture.bin, "gh")]) {
       const result = runWrapper(fixture, ["ls"], "canonical", {
-        env: { ...fixture.env, AUROTRONE_GH_BIN: override },
+        env: { ...fixture.env, MAX_GH_BIN: override },
       });
       expect(result.status, result.stderr).toBe(0);
       expect(result.stdout).toBe(`${override ?? "absent"}\n`);
@@ -520,15 +520,15 @@ exit "$status"
     }
     writeExecutable(
       join(fixture.bin, "git"),
-      '#!/bin/sh\nPATH="$AUROTRONE_TEST_BACKEND_PATH" exec "$AUROTRONE_TEST_GIT" "$@"\n',
+      '#!/bin/sh\nPATH="$MAX_TEST_BACKEND_PATH" exec "$MAX_TEST_GIT" "$@"\n',
     );
 
     const result = runWrapper(fixture, ["ls"], "canonical", {
       env: {
         ...fixture.env,
         PATH: fixture.bin,
-        AUROTRONE_TEST_GIT: resolveCommand("git"),
-        AUROTRONE_TEST_BACKEND_PATH: process.env.PATH,
+        MAX_TEST_GIT: resolveCommand("git"),
+        MAX_TEST_BACKEND_PATH: process.env.PATH,
       },
     });
 
@@ -884,7 +884,7 @@ exit "$status"
     const quotaIntercepted =
       scenario.code !== 0 &&
       ([403, 429].includes(scenario.status ?? 0) || scenario.diagnostic === "rate limited");
-    const dir = tempDirs.make("aurotrone-pr-auth-");
+    const dir = tempDirs.make("max-pr-auth-");
     writeFileSync(join(dir, "package.json"), '{"type":"commonjs"}\n');
     const env = isolatedWrapperEnv(dir);
     const bin = join(dir, "bin");
@@ -936,7 +936,7 @@ process.exit(${scenario.code});
       ],
       {
         ...env,
-        AUROTRONE_GH_BIN: route === "override" ? gh : "",
+        MAX_GH_BIN: route === "override" ? gh : "",
         GH_TOKEN: "synthetic-token",
       },
     );
@@ -981,7 +981,7 @@ process.exit(${scenario.code});
   ])(
     "resolves and verifies review assignment through REST ($route, $host, assigned=$assigned, rateLimited=$rateLimited)",
     ({ route, host, assigned, rateLimited }) => {
-      const dir = tempDirs.make("aurotrone-pr-review-writer-");
+      const dir = tempDirs.make("max-pr-review-writer-");
       const bin = join(dir, "bin");
       const calls = join(dir, "calls.jsonl");
       mkdirSync(bin);
@@ -989,7 +989,7 @@ process.exit(${scenario.code});
       const protectedGh = `#!${process.execPath}
 const fs = require("node:fs");
 const args = process.argv.slice(2);
-fs.appendFileSync(process.env.AUROTRONE_TEST_CALLS, JSON.stringify(args) + "\\n");
+fs.appendFileSync(process.env.MAX_TEST_CALLS, JSON.stringify(args) + "\\n");
 if (args[0] === "browse") {
   console.log("https://${host}/fixture/repo");
 } else if (args[0] === "api" && args[1] === "user") {
@@ -1029,7 +1029,7 @@ if (args[0] === "browse") {
             "source scripts/lib/plain-gh.sh",
             "source scripts/pr-lib/common.sh",
             "source scripts/pr-lib/review.sh",
-            'enter_worktree() { cd "$AUROTRONE_TEST_ROOT"; mkdir -p .local; }',
+            'enter_worktree() { cd "$MAX_TEST_ROOT"; mkdir -p .local; }',
             "sleep() { :; }",
             "review_claim 42",
           ].join("\n"),
@@ -1039,9 +1039,9 @@ if (args[0] === "browse") {
           GH_REPO: `${host}/fixture/repo`,
           GH_HOST: host,
           GH_TOKEN: "synthetic-writer-token",
-          AUROTRONE_GH_BIN: route === "override" ? overrideGh : "",
-          AUROTRONE_TEST_CALLS: calls,
-          AUROTRONE_TEST_ROOT: dir,
+          MAX_GH_BIN: route === "override" ? overrideGh : "",
+          MAX_TEST_CALLS: calls,
+          MAX_TEST_ROOT: dir,
           PATH: `${bin}${delimiter}${process.env.PATH ?? ""}`,
         },
       );

@@ -8,19 +8,19 @@ read_when:
 
 ## Control UI, TUI, and extension lanes
 
-- **Browser MCP contract:** `pnpm test:e2e:browser-mcp` installs the pinned Playwright Chromium and starts the configured Chrome DevTools MCP server over stdio against disposable browser profiles. It covers native actions, refs across condition waits, frame labels, navigation-policy checks, and preservation of the patched dependency through npm/pnpm packing and offline npm installation. The path-filtered `Browser MCP contract` workflow runs this command for MCP implementation and dependency changes. Its `contract-bun` job runs the Chromium contract files on the pinned Bun fork (`AUROTRONE_VITEST_RUNTIME=bun`), the only runtime of the macOS and Linux desktop apps. To validate a candidate server build, set `AUROTRONE_BROWSER_MCP_TEST_COMMAND` to its executable launcher. The launcher must forward its arguments and enable `--experimentalVision` for coordinate actions; Aurotrone supplies the endpoint and structured-content flags. Record the server source/version with that proof. These tests do not attach to a user's Chrome or require model credentials.
-- **Control UI E2E:** `pnpm test:ui:e2e` runs the Vitest + Playwright lane, usually against a mocked Gateway WebSocket. Four resource groups retain two execution phases: `ui-e2e-bundled` and `ui-e2e-standalone` run first with at most two workers total; `ui-e2e-serial` and `ui-e2e-serial-standalone` then share one worker. The two bundle consumers lazily share one temporary UI bundle/preview until the invocation closes. Standalone projects own their fixture, source, or custom-build servers; selecting only standalone suites avoids the shared bundle build. Every selected project receives Chromium metadata, and new E2E files default to parallel bundled ownership. The root config retains the full discovery inventory: `ui/src/**/*.e2e.test.ts` plus the QA Lab media-transcript and Aurotrone-delegation real-Gateway suites. Shared mocks/controls live in `ui/src/test-helpers/control-ui-e2e.ts`. Some suites start isolated real Gateways; `AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY=1` excludes them. `pnpm test:e2e` includes this lane, with no additional CI jobs for resource groups. Use Testbox/Crabbox only when clean Linux/browser parity is part of the proof. In a linked worktree, `node scripts/run-vitest.mjs run --config test/vitest/vitest.ui-e2e.config.ts --configLoader runner ui/src/e2e/chat-flow.messaging.e2e.test.ts` avoids pnpm dependency reconciliation for a targeted local run.
+- **Browser MCP contract:** `pnpm test:e2e:browser-mcp` installs the pinned Playwright Chromium and starts the configured Chrome DevTools MCP server over stdio against disposable browser profiles. It covers native actions, refs across condition waits, frame labels, navigation-policy checks, and preservation of the patched dependency through npm/pnpm packing and offline npm installation. The path-filtered `Browser MCP contract` workflow runs this command for MCP implementation and dependency changes. Its `contract-bun` job runs the Chromium contract files on the pinned Bun fork (`MAX_VITEST_RUNTIME=bun`), the only runtime of the macOS and Linux desktop apps. To validate a candidate server build, set `MAX_BROWSER_MCP_TEST_COMMAND` to its executable launcher. The launcher must forward its arguments and enable `--experimentalVision` for coordinate actions; Max supplies the endpoint and structured-content flags. Record the server source/version with that proof. These tests do not attach to a user's Chrome or require model credentials.
+- **Control UI E2E:** `pnpm test:ui:e2e` runs the Vitest + Playwright lane, usually against a mocked Gateway WebSocket. Four resource groups retain two execution phases: `ui-e2e-bundled` and `ui-e2e-standalone` run first with at most two workers total; `ui-e2e-serial` and `ui-e2e-serial-standalone` then share one worker. The two bundle consumers lazily share one temporary UI bundle/preview until the invocation closes. Standalone projects own their fixture, source, or custom-build servers; selecting only standalone suites avoids the shared bundle build. Every selected project receives Chromium metadata, and new E2E files default to parallel bundled ownership. The root config retains the full discovery inventory: `ui/src/**/*.e2e.test.ts` plus the QA Lab media-transcript and Max-delegation real-Gateway suites. Shared mocks/controls live in `ui/src/test-helpers/control-ui-e2e.ts`. Some suites start isolated real Gateways; `MAX_UI_E2E_SKIP_REAL_GATEWAY=1` excludes them. `pnpm test:e2e` includes this lane, with no additional CI jobs for resource groups. Use Testbox/Crabbox only when clean Linux/browser parity is part of the proof. In a linked worktree, `node scripts/run-vitest.mjs run --config test/vitest/vitest.ui-e2e.config.ts --configLoader runner ui/src/e2e/chat-flow.messaging.e2e.test.ts` avoids pnpm dependency reconciliation for a targeted local run.
 - **Control UI real-Gateway approval proof:** Check default and explicit Full Access delegation against an isolated Gateway with a mock provider. Build the runtime before running the targeted proof:
 
   ```bash
   pnpm build qaRuntime
   node scripts/run-vitest.mjs run --config test/vitest/vitest.ui-e2e.config.ts \
-    --configLoader runner extensions/qa-lab/src/control-ui-aurotrone-delegation.real-gateway.e2e.test.ts
+    --configLoader runner extensions/qa-lab/src/control-ui-max-delegation.real-gateway.e2e.test.ts
   ```
 
-- **TUI PTY tests:** `node scripts/run-vitest.mjs run --config test/vitest/vitest.tui-pty.config.ts` runs the fast fake-backend PTY lane. `AUROTRONE_TUI_PTY_INCLUDE_LOCAL=1` or `pnpm tui:pty:test:watch --mode local` runs the slower `tui --local` smoke, which mocks only the external model endpoint. CI also sets `AUROTRONE_TUI_PTY_USE_BUILT_CLI=1` after building `dist/`; use that flag only when exact-head built artifacts already exist. Assert stable visible text or fixture calls, not raw ANSI snapshots.
+- **TUI PTY tests:** `node scripts/run-vitest.mjs run --config test/vitest/vitest.tui-pty.config.ts` runs the fast fake-backend PTY lane. `MAX_TUI_PTY_INCLUDE_LOCAL=1` or `pnpm tui:pty:test:watch --mode local` runs the slower `tui --local` smoke, which mocks only the external model endpoint. CI also sets `MAX_TUI_PTY_USE_BUILT_CLI=1` after building `dist/`; use that flag only when exact-head built artifacts already exist. Assert stable visible text or fixture calls, not raw ANSI snapshots.
 - `pnpm test:extensions` and `pnpm test extensions` run all extension/plugin shards. Heavy channel plugins, the browser plugin, and OpenAI run as dedicated shards; other plugin groups stay batched. `pnpm test extensions/<id>` runs one bundled plugin lane.
-- **Browser native host:** `node scripts/run-vitest.mjs extensions/browser/src/browser/extension-install.native-host.e2e.test.ts` runs the real native messaging launcher on macOS or Linux against built dist with synthetic installation state; it does not launch Chrome or a Gateway. Windows skips this POSIX process proof because [native bootstrap uses manual pairing there](https://docs.aurotrone.ai/tools/chrome-extension#requirements). The E2E owner prepares artifacts before workers. With an already-built candidate, prefix the command with `AUROTRONE_E2E_USE_PREBUILT_DIST=1` to reuse it; missing artifacts fail the test. This case belongs to `pnpm test:e2e`, not the browser source shard or untargeted `pnpm test` unit suite. Linux CI runs it explicitly in `build-artifacts` and validates a JSON report proving the exact named test passed. The workflow skips only frozen historical checkouts missing this test file; that skip is unavailable proof, not a pass or coverage.
+- **Browser native host:** `node scripts/run-vitest.mjs extensions/browser/src/browser/extension-install.native-host.e2e.test.ts` runs the real native messaging launcher on macOS or Linux against built dist with synthetic installation state; it does not launch Chrome or a Gateway. Windows skips this POSIX process proof because [native bootstrap uses manual pairing there](https://docs.max.ai/tools/chrome-extension#requirements). The E2E owner prepares artifacts before workers. With an already-built candidate, prefix the command with `MAX_E2E_USE_PREBUILT_DIST=1` to reuse it; missing artifacts fail the test. This case belongs to `pnpm test:e2e`, not the browser source shard or untargeted `pnpm test` unit suite. Linux CI runs it explicitly in `build-artifacts` and validates a JSON report proving the exact named test passed. The workflow skips only frozen historical checkouts missing this test file; that skip is unavailable proof, not a pass or coverage.
 - Source files with sibling tests map to that sibling before falling back to wider directory globs. Helper edits under `src/channels/plugins/contracts/test-helpers`, `src/plugin-sdk/test-helpers`, and `src/plugins/contracts` use a local import graph to run importing tests instead of broad-running every shard when the dependency path is precise.
 - Contract directory targets fan out to their contract lanes: `pnpm test src/channels/plugins/contracts` runs the four channel contract configs and `pnpm test src/plugins/contracts` runs the plugin contracts config, since the generic `channels`/`plugins` projects exclude `contracts/**`.
 - `auto-reply` splits into three dedicated configs (`core`, `top-level`, `reply`) so the reply harness does not dominate the lighter top-level status/token/helper tests.
@@ -46,7 +46,7 @@ finalization before another case starts. Acquire and close browser contexts thro
 `suite.newBrowserContext` and `suite.closeBrowserContext` so late acquisitions and
 pending closes remain owned.
 
-Retain test state immediately after `createAurotroneTestState` resolves, including
+Retain test state immediately after `createMaxTestState` resolves, including
 when later config writes, imports, or startup fail. Hold original startup promises,
 not just their timeout wrappers. Close required producers before releasing state.
 For producers shared across cases, as in the MCP and auth suites, use the suite's
@@ -65,7 +65,7 @@ including cooperating background refreshes registered at their producer with
 `trackAsyncWork`. Connection-dependent worker sidecars must stop successfully
 before supervisor transports or other dependencies close; failure retains those
 dependencies and rejects shutdown. Register the actual operation, not just its
-response or timeout wrapper; cache eviction does not end its lifetime. `withAurotroneTestState` likewise
+response or timeout wrapper; cache eviction does not end its lifetime. `withMaxTestState` likewise
 joins registered callback descendants before releasing state. MCP requests observe
 both caller cancellation and their closing work owner, so shutdown cancels pending
 requests before joining handlers and disposing transports. These scopes do not
@@ -91,13 +91,13 @@ capture is enabled, sharing that directory across the module's scenarios. The No
 `createControlUiE2eArtifactDir(scope, parentDir?)` helper in
 `ui/src/test-helpers/control-ui-e2e-artifacts.ts` prints the actual allocated path.
 An explicit parent wins; otherwise it uses the trimmed existing
-`AUROTRONE_UI_E2E_ARTIFACT_DIR`, then the repository's `.artifacts/control-ui-e2e`
+`MAX_UI_E2E_ARTIFACT_DIR`, then the repository's `.artifacts/control-ui-e2e`
 parent. Existing feature-specific directory controls and script output arguments
 select parents, with unique children beneath them. Explicit screenshot filename
 controls preserve the basename and print the relocated path.
 
-Keep capture gates independent from allocation: `AUROTRONE_CAPTURE_UI_PROOF`,
-`AUROTRONE_UI_E2E_RECORD`, and output-presence gates retain their existing meanings.
+Keep capture gates independent from allocation: `MAX_CAPTURE_UI_PROOF`,
+`MAX_UI_E2E_RECORD`, and output-presence gates retain their existing meanings.
 For per-attempt captures, allocate during scenario execution or `beforeEach`.
 Pass the same owner to shared capture helpers so screenshots, reports, and video
 stay together. Distinguish stage names within an attempt. Close the browser context
@@ -113,7 +113,7 @@ confirmation delay is not application latency. A nonzero `lateChanges` count
 invalidates that quiescence sample.
 
 Use ordinary runs without capture for latency comparisons. With
-`AUROTRONE_CAPTURE_UI_PROOF=1`, the suite also retains screenshots, video, and
+`MAX_CAPTURE_UI_PROOF=1`, the suite also retains screenshots, video, and
 `history-pagination.cpuprofile`. Profiling and capture add overhead, and the CPU
 profile includes profiler startup before the pagination timer begins. Compare
 repeated runs of the same fixture and build mode; keep the legacy test-driver
@@ -126,7 +126,7 @@ raw video have their own cleanup. New captures cannot recover overwritten eviden
 do not describe a replay as recovery of lost files.
 
 Timeout diagnostics allocate fresh children beneath the existing
-`AUROTRONE_UI_E2E_DIAGNOSTIC_DIR` or default timeout directory. Each child keeps its
+`MAX_UI_E2E_DIAGNOSTIC_DIR` or default timeout directory. Each child keeps its
 raw `failure.private.json` report and captured `failure.private.png` screenshot
 local, alongside an allowlisted `failure.public.json` summary. Automatic CI uploads
 match only `failure-*/failure.public.json`; raw reports and screenshots remain
@@ -146,7 +146,7 @@ caller-owned browser cleanup remain unchanged.
 Pages from the shared suite's `withPage` also install passive renderer stall
 diagnostics before the test runs. When the renderer misses that read deadline,
 the public summary's `rendererStall` records main-thread busy time by kind within
-a further three-second budget. `AUROTRONE_CAPTURE_UI_PROOF=1` additionally enables
+a further three-second budget. `MAX_CAPTURE_UI_PROOF=1` additionally enables
 the debugger before navigation, capturing the paused JavaScript stack and then
 resuming the page. Normal runs avoid the debugger's app-boot overhead; a first
 never-ending stall can lack a stack, so enable proof capture for its replay. A stall that
@@ -212,7 +212,7 @@ corrupted video is not continuous-flow proof.
 
 - Gateway tests are included in the untargeted `pnpm test` full suite; run them alone with `pnpm test:gateway`.
 - `pnpm test:e2e`: repo E2E aggregate = `pnpm test:e2e:gateway && pnpm test:e2e:agent-plugin-gateway && pnpm test:ui:e2e`.
-- `pnpm test:e2e:agent-plugin-gateway`: synthetic provider and MCP fixtures exercise plugin installation and a real Gateway. `AUROTRONE_VITEST_RUNTIME=bun` selects Bun for the Aurotrone product processes; fixture services and build orchestration keep their existing Node commands.
-- `pnpm test:e2e:gateway`: gateway end-to-end smoke tests (multi-instance WS/HTTP/node pairing). Defaults to `threads` + `isolate: false` with one worker in `vitest.e2e.config.ts`; opt into parallelism with `AUROTRONE_E2E_WORKERS=<n>` (capped at 16), and enable verbose logs with `AUROTRONE_E2E_VERBOSE=1`.
+- `pnpm test:e2e:agent-plugin-gateway`: synthetic provider and MCP fixtures exercise plugin installation and a real Gateway. `MAX_VITEST_RUNTIME=bun` selects Bun for the Max product processes; fixture services and build orchestration keep their existing Node commands.
+- `pnpm test:e2e:gateway`: gateway end-to-end smoke tests (multi-instance WS/HTTP/node pairing). Defaults to `threads` + `isolate: false` with one worker in `vitest.e2e.config.ts`; opt into parallelism with `MAX_E2E_WORKERS=<n>` (capped at 16), and enable verbose logs with `MAX_E2E_VERBOSE=1`.
   Broad runs prepare the shared runtime once, then use four sequential Vitest shards in fresh processes to bound worker memory. The worker limit applies within each process; ordinary test failures are retained while remaining shards finish. Explicit filters, watch mode, caller-supplied shards, coverage, and report-output options keep one direct invocation.
-- `pnpm test:live`: provider live tests (Claude/Minimax/DeepSeek/z.ai/etc, gated by `*.live.test.ts`). Requires API keys and `LIVE=1` (or `AUROTRONE_LIVE_TEST=1`) to unskip; verbose output with `AUROTRONE_LIVE_TEST_QUIET=0`.
+- `pnpm test:live`: provider live tests (Claude/Minimax/DeepSeek/z.ai/etc, gated by `*.live.test.ts`). Requires API keys and `LIVE=1` (or `MAX_LIVE_TEST=1`) to unskip; verbose output with `MAX_LIVE_TEST_QUIET=0`.

@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { buffer } from "node:stream/consumers";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   injectQaBusInboundMessage,

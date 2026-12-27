@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
+import { collectConfiguredModelRefs } from "@max/model-catalog-core/configured-model-refs";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 const log = createSubsystemLogger("config/billing-route");
 
@@ -13,7 +13,7 @@ const pickModelRouteKeys = (value: ModelRouteFields | undefined) => [
   value?.heartbeat,
 ];
 
-function billingRouteInputs(cfg: AurotroneConfig) {
+function billingRouteInputs(cfg: MaxConfig) {
   return {
     models: cfg.models,
     auth: cfg.auth,
@@ -27,7 +27,7 @@ function billingRouteInputs(cfg: AurotroneConfig) {
   };
 }
 
-export async function captureBillingRoutesBeforeAuthStoreWrite(cfg: AurotroneConfig) {
+export async function captureBillingRoutesBeforeAuthStoreWrite(cfg: MaxConfig) {
   try {
     const [{ collectModelBillingRoutes }, { getCurrentPluginMetadataSnapshot }] = await Promise.all(
       [
@@ -50,8 +50,8 @@ type CapturedBillingRoutes = NonNullable<
 >;
 
 export async function reportCommittedBillingRouteChanges(params: {
-  before: AurotroneConfig;
-  after: AurotroneConfig;
+  before: MaxConfig;
+  after: MaxConfig;
   authStoreChange?: { before: CapturedBillingRoutes; profileId?: string };
 }): Promise<string[]> {
   const { before, after } = params;

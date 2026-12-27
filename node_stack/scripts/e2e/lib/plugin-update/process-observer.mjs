@@ -26,8 +26,8 @@ function descendants(pid, seen) {
   for (const child of children?.trim().split(/\s+/).filter(Boolean) ?? []) {
     const argv = readProc(`/proc/${child}/cmdline`)?.split("\0").filter(Boolean);
     const postCore = argv
-      ? (hasUpdateArguments(argv) || argv[0] === "aurotrone-update") &&
-        (readProc(`/proc/${child}/environ`)?.split("\0").includes("AUROTRONE_UPDATE_POST_CORE=1") ??
+      ? (hasUpdateArguments(argv) || argv[0] === "max-update") &&
+        (readProc(`/proc/${child}/environ`)?.split("\0").includes("MAX_UPDATE_POST_CORE=1") ??
           null)
       : null;
     const previous = seen.get(child);

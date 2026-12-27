@@ -1,6 +1,6 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { SessionEntryCurrentPreparation } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { SessionEntryCurrentPreparation } from "max/plugin-sdk/plugin-state-runtime";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CloseTab } from "./session-tab-registry.sqlite.test-helpers.js";
 
@@ -27,7 +27,7 @@ const controlRoute = (port: number) => ({
   kind: "browser-control" as const,
   baseUrl: `http://127.0.0.1:${port}`,
 });
-const surface = (port: number) => ({ route: controlRoute(port), profile: "aurotrone" });
+const surface = (port: number) => ({ route: controlRoute(port), profile: "max" });
 const bundleTab = {
   sessionKey,
   targetId: "bridge-tab",
@@ -127,7 +127,7 @@ describe("session tab registry", () => {
   });
 
   it("coalesces overlapping lifecycle and sweep cleanup for one volatile target", async () => {
-    await track("shared-tab", { route: controlRoute(9222), profile: "aurotrone" });
+    await track("shared-tab", { route: controlRoute(9222), profile: "max" });
     const gate = createDeferred<void>();
     const closeTab = vi.fn(async () => await gate.promise);
 
@@ -265,7 +265,7 @@ describe("session tab registry", () => {
     expect(closeTab).toHaveBeenCalledWith({
       targetId: "RAW-B",
       baseUrl: "http://127.0.0.1:9002",
-      profile: "aurotrone",
+      profile: "max",
     });
   });
 
@@ -321,11 +321,11 @@ describe("session tab registry", () => {
 function clearProcessLocalTabState(): void {
   const state = globalThis as Record<symbol, unknown>;
   for (const name of [
-    "aurotrone.browser.session-tabs.volatile",
-    "aurotrone.browser.session-tabs.volatile-cleanup",
-    "aurotrone.browser.session-tabs.volatile-aliases",
-    "aurotrone.browser.session-tabs.exact-volatile-aliases",
-    "aurotrone.browser.session-tabs.deferred-diagnostics",
+    "max.browser.session-tabs.volatile",
+    "max.browser.session-tabs.volatile-cleanup",
+    "max.browser.session-tabs.volatile-aliases",
+    "max.browser.session-tabs.exact-volatile-aliases",
+    "max.browser.session-tabs.deferred-diagnostics",
   ]) {
     delete state[Symbol.for(name)];
   }

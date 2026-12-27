@@ -11,7 +11,7 @@ import { openAiAuthor } from "./chat-flow.test-support.ts";
 
 let artifactDir: string | undefined;
 beforeEach(() => {
-  const parent = process.env.AUROTRONE_CONTROL_UI_E2E_ARTIFACT_DIR?.trim();
+  const parent = process.env.MAX_CONTROL_UI_E2E_ARTIFACT_DIR?.trim();
   artifactDir = parent
     ? createControlUiE2eArtifactDir("chat-tool-turn-outcome", parent)
     : undefined;
@@ -137,7 +137,7 @@ suite.define(() => {
             baseTime,
             toolCall("exec", "exec", {
               command: "pnpm test ui/src/pages/chat/components/chat-tool-cards.test.ts",
-              workdir: "/workspace/aurotrone",
+              workdir: "/workspace/max",
               timeout: 120000,
             }),
             toolCall("terminal", "terminal", {
@@ -146,7 +146,7 @@ suite.define(() => {
               offset: 0,
             }),
             toolCall("edit", "edit", {
-              path: "/workspace/aurotrone/ui/src/styles/chat/tool-cards.css",
+              path: "/workspace/max/ui/src/styles/chat/tool-cards.css",
               oldText: ".chat-tool-kv {\n  margin-top: 6px;\n}",
               newText: ".chat-tool-kv {\n  padding: 10px 12px;\n}",
             }),

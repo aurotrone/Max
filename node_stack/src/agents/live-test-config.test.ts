@@ -31,11 +31,11 @@ describe("readLiveTestConfig", () => {
     { name: "valid config", meta: undefined },
   ])("reads $name without mutating process env", async ({ meta }) => {
     await withTempHome(async (home) => {
-      const envKey = "AUROTRONE_LIVE_CONFIG_ISOLATION_TEST";
-      const configDir = path.join(home, ".aurotrone");
+      const envKey = "MAX_LIVE_CONFIG_ISOLATION_TEST";
+      const configDir = path.join(home, ".max");
       await fs.promises.mkdir(configDir, { recursive: true });
       await fs.promises.writeFile(
-        path.join(configDir, "aurotrone.json"),
+        path.join(configDir, "max.json"),
         `${JSON.stringify({
           meta,
           env: { vars: { [envKey]: "from-config" } },

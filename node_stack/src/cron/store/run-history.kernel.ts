@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { sql } from "kysely";
 import { jsonPickObject, jsonValid } from "../../infra/database-engine/json-values.js";
 import {
@@ -9,7 +9,7 @@ import {
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { normalizeSqliteNumber } from "../../infra/sqlite-number.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import type { DB } from "../../state/max-state-db.generated.js";
 import {
   compareCronRunRecordsNewestFirst,
   cronRunRecordStoreKey,

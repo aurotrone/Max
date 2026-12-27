@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { withBrowserFetchPreconnect } from "../../test-fetch.js";
 import {
@@ -38,16 +38,16 @@ function rawCreate(created: ReturnType<typeof rawTab>) {
   );
 }
 function attachOnlyState() {
-  const state = deps.makeState("aurotrone");
+  const state = deps.makeState("max");
   state.resolved.attachOnly = false;
-  state.resolved.profiles.aurotrone = { cdpPort: 18800, attachOnly: true, color: "#FF4500" };
+  state.resolved.profiles.max = { cdpPort: 18800, attachOnly: true, color: "#FF4500" };
   return state;
 }
 function directWebSocketProfile(cdpUrl: string, ssrfPolicy = {}) {
-  const state = deps.makeState("aurotrone");
+  const state = deps.makeState("max");
   state.resolved.ssrfPolicy = ssrfPolicy;
-  state.resolved.profiles.aurotrone = { cdpUrl, color: "#FF4500" };
-  return deps.createTestBrowserRouteContext({ getState: () => state }).forProfile("aurotrone");
+  state.resolved.profiles.max = { cdpUrl, color: "#FF4500" };
+  return deps.createTestBrowserRouteContext({ getState: () => state }).forProfile("max");
 }
 
 describe("browser remote profile fallback and attachOnly behavior", () => {
@@ -76,12 +76,12 @@ describe("browser remote profile fallback and attachOnly behavior", () => {
       wsReachableMock.mockImplementationOnce(refused);
     }
     const ctx = deps.createBrowserRouteContext({ getState: () => state });
-    await expect(ctx.forProfile("aurotrone").ensureBrowserAvailable()).rejects.toThrow(error);
+    await expect(ctx.forProfile("max").ensureBrowserAvailable()).rejects.toThrow(error);
     expect(httpReachableMock).toHaveBeenCalled();
     if (httpReady) {
       expect(wsReachableMock).toHaveBeenCalled();
     }
-    expect(deps.chromeModule.launchAurotroneChrome).not.toHaveBeenCalled();
+    expect(deps.chromeModule.launchMaxChrome).not.toHaveBeenCalled();
   });
 
   it("filters browser-internal and non-page targets from raw CDP tab listing", async () => {
@@ -153,7 +153,7 @@ describe("browser remote profile fallback and attachOnly behavior", () => {
     );
     global.fetch = withBrowserFetchPreconnect(fetchMock);
     const ctx = deps.createBrowserRouteContext({ getState: () => state });
-    const opened = await ctx.forProfile("aurotrone").openTab("https://example.com");
+    const opened = await ctx.forProfile("max").openTab("https://example.com");
 
     expect(opened.targetId).toBe("T_ATTACH");
     expect(createTargetViaCdp).toHaveBeenCalledWith({
@@ -249,13 +249,13 @@ describe("browser server-context loopback direct WebSocket profiles", () => {
     });
 
     global.fetch = withBrowserFetchPreconnect(fetchMock);
-    const aurotrone = directWebSocketProfile("wss://127.0.0.1:18800/cdp?token=abc");
+    const max = directWebSocketProfile("wss://127.0.0.1:18800/cdp?token=abc");
 
-    const tabs = await aurotrone.listTabs();
+    const tabs = await max.listTabs();
     expect(tabs.map((tab) => tab.targetId)).toEqual(["T2"]);
 
-    await aurotrone.focusTab("T2");
-    await aurotrone.closeTab("T2");
+    await max.focusTab("T2");
+    await max.closeTab("T2");
     expectFetchCalledWithManualRedirect(
       fetchMock,
       "https://127.0.0.1:18800/json/activate/T2?token=abc",
@@ -272,16 +272,16 @@ describe("browser server-context loopback direct WebSocket profiles", () => {
     });
 
     global.fetch = withBrowserFetchPreconnect(fetchMock);
-    const aurotrone = directWebSocketProfile(
+    const max = directWebSocketProfile(
       "ws://10.0.0.42:18800/devtools/browser/SESSION?token=abc",
       { dangerouslyAllowPrivateNetwork: false, allowedHostnames: ["browserless.example.com"] },
     );
 
-    await expect(aurotrone.listTabs()).rejects.toBeInstanceOf(deps.BrowserCdpEndpointBlockedError);
-    await expect(aurotrone.focusTab("T1")).rejects.toBeInstanceOf(
+    await expect(max.listTabs()).rejects.toBeInstanceOf(deps.BrowserCdpEndpointBlockedError);
+    await expect(max.focusTab("T1")).rejects.toBeInstanceOf(
       deps.BrowserCdpEndpointBlockedError,
     );
-    await expect(aurotrone.closeTab("T1")).rejects.toBeInstanceOf(
+    await expect(max.closeTab("T1")).rejects.toBeInstanceOf(
       deps.BrowserCdpEndpointBlockedError,
     );
     expect(fetchMock).not.toHaveBeenCalled();

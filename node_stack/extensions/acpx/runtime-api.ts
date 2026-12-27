@@ -1,4 +1,4 @@
-export type { AcpRuntimeErrorCode } from "aurotrone/plugin-sdk/acp-runtime-backend";
+export type { AcpRuntimeErrorCode } from "max/plugin-sdk/acp-runtime-backend";
 export {
   ACPX_STALE_HANDLE,
   AcpRuntimeError,
@@ -6,7 +6,7 @@ export {
   tryDispatchAcpReplyHook,
   registerAcpRuntimeBackend,
   unregisterAcpRuntimeBackend,
-} from "aurotrone/plugin-sdk/acp-runtime-backend";
+} from "max/plugin-sdk/acp-runtime-backend";
 export type {
   AcpRuntime,
   AcpRuntimeCapabilities,
@@ -22,30 +22,30 @@ export type {
   AcpRuntimeTurnResult,
   AcpRuntimeTurnResultError,
   AcpSessionUpdateTag,
-} from "aurotrone/plugin-sdk/acp-runtime-backend";
+} from "max/plugin-sdk/acp-runtime-backend";
 export type {
-  AurotronePluginApi,
-  AurotronePluginConfigSchema,
-  AurotronePluginService,
-  AurotronePluginServiceContext,
+  MaxPluginApi,
+  MaxPluginConfigSchema,
+  MaxPluginService,
+  MaxPluginServiceContext,
   PluginLogger,
-} from "aurotrone/plugin-sdk/core";
+} from "max/plugin-sdk/core";
 export type {
   PluginHookReplyDispatchContext,
   PluginHookReplyDispatchEvent,
   PluginHookReplyDispatchResult,
-} from "aurotrone/plugin-sdk/core";
+} from "max/plugin-sdk/core";
 export type {
   WindowsSpawnProgram,
   WindowsSpawnProgramCandidate,
   WindowsSpawnResolution,
-} from "aurotrone/plugin-sdk/windows-spawn";
+} from "max/plugin-sdk/windows-spawn";
 export {
   applyWindowsSpawnProgramPolicy,
   materializeWindowsSpawnProgram,
   resolveWindowsSpawnProgramCandidate,
-} from "aurotrone/plugin-sdk/windows-spawn";
+} from "max/plugin-sdk/windows-spawn";
 export {
   listKnownProviderAuthEnvVarNames,
   omitEnvKeysCaseInsensitive,
-} from "aurotrone/plugin-sdk/provider-env-vars";
+} from "max/plugin-sdk/provider-env-vars";

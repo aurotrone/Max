@@ -2,16 +2,16 @@ import fsSync, { promises as fs } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { resolveExistingPreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolveExistingPreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { CORE_HEALTH_CHECKS } from "./doctor-core-checks.js";
 
 const check = CORE_HEALTH_CHECKS.find(
   (entry) => entry.id === "core/doctor/session-archive-read-cache",
 )!;
 
-vi.mock("../infra/tmp-aurotrone-dir.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/tmp-aurotrone-dir.js")>()),
-  resolveExistingPreferredAurotroneTmpDir: vi.fn(),
+vi.mock("../infra/tmp-max-dir.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/tmp-max-dir.js")>()),
+  resolveExistingPreferredMaxTmpDir: vi.fn(),
 }));
 const ctx = {
   mode: "fix" as const,
@@ -25,7 +25,7 @@ let cache: string;
 beforeEach(async () => {
   root = await fs.mkdtemp(path.join(tmpdir(), "archive-cache-"));
   cache = path.join(root, "session-archive-read-cache");
-  vi.mocked(resolveExistingPreferredAurotroneTmpDir).mockReturnValue(root);
+  vi.mocked(resolveExistingPreferredMaxTmpDir).mockReturnValue(root);
   await fs.mkdir(cache);
   await fs.writeFile(path.join(cache, name), "plaintext");
 });
@@ -97,10 +97,10 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   },
 );
 
-it("preserves shared host cache when AUROTRONE_STATE_DIR scopes doctor to an isolated state", async () => {
+it("preserves shared host cache when MAX_STATE_DIR scopes doctor to an isolated state", async () => {
   const isolatedState = await fs.mkdtemp(path.join(tmpdir(), "isolated-state-"));
   try {
-    const scopedCtx = { ...ctx, env: { AUROTRONE_STATE_DIR: isolatedState } };
+    const scopedCtx = { ...ctx, env: { MAX_STATE_DIR: isolatedState } };
     expect(await check.detect({ ...scopedCtx, mode: "lint" })).toEqual([]);
     expect(await check.repair!(scopedCtx, [])).toEqual({ changes: [] });
     expect(await fs.readFile(path.join(cache, name), "utf8")).toBe("plaintext");
@@ -110,12 +110,12 @@ it("preserves shared host cache when AUROTRONE_STATE_DIR scopes doctor to an iso
 });
 
 it("preserves shared host cache for named profiles but cleans default profile", async () => {
-  const namedProfileCtx = { ...ctx, env: { AUROTRONE_PROFILE: "staging" } };
+  const namedProfileCtx = { ...ctx, env: { MAX_PROFILE: "staging" } };
   expect(await check.detect({ ...namedProfileCtx, mode: "lint" })).toEqual([]);
   expect(await check.repair!(namedProfileCtx, [])).toEqual({ changes: [] });
   expect(await fs.readFile(path.join(cache, name), "utf8")).toBe("plaintext");
 
-  const defaultProfileCtx = { ...ctx, env: { AUROTRONE_PROFILE: "default" } };
+  const defaultProfileCtx = { ...ctx, env: { MAX_PROFILE: "default" } };
   expect(await check.detect({ ...defaultProfileCtx, mode: "lint" })).toMatchObject([
     { message: expect.stringContaining("9 bytes") },
   ]);
@@ -130,9 +130,9 @@ it.each(["tmp", "..owned"])("cleans state-owned cache under %s", async (componen
     const stateCache = path.join(stateTmp, "session-archive-read-cache");
     await fs.mkdir(stateCache, { recursive: true });
     await fs.writeFile(path.join(stateCache, name), "state-owned");
-    vi.mocked(resolveExistingPreferredAurotroneTmpDir).mockReturnValue(stateTmp);
+    vi.mocked(resolveExistingPreferredMaxTmpDir).mockReturnValue(stateTmp);
 
-    const scopedCtx = { ...ctx, env: { AUROTRONE_STATE_DIR: isolatedState } };
+    const scopedCtx = { ...ctx, env: { MAX_STATE_DIR: isolatedState } };
     expect(await check.detect({ ...scopedCtx, mode: "lint" })).toMatchObject([
       { message: expect.stringContaining("11 bytes") },
     ]);
@@ -153,7 +153,7 @@ it.each(["state", "cache"])("keeps scoped cache when %s realpath fails", async (
     return realpath(value, options);
   });
   fsSync.realpathSync.native = realpath.native;
-  await check.repair!({ ...ctx, env: { AUROTRONE_STATE_DIR: root } }, []);
+  await check.repair!({ ...ctx, env: { MAX_STATE_DIR: root } }, []);
   expect(await fs.readFile(path.join(cache, name), "utf8")).toBe("plaintext");
 });
 
@@ -165,7 +165,7 @@ it("uses directory identity when canonical state spelling differs", async () => 
     String(value) === alias ? alias : realpath(value, options),
   );
   fsSync.realpathSync.native = realpath.native;
-  await check.repair!({ ...ctx, env: { AUROTRONE_STATE_DIR: alias } }, []);
+  await check.repair!({ ...ctx, env: { MAX_STATE_DIR: alias } }, []);
   await expect(fs.stat(path.join(cache, name))).rejects.toMatchObject({ code: "ENOENT" });
 });
 
@@ -176,7 +176,7 @@ it("keeps foreign cache when a parent is rebound before the directory pin", asyn
   try {
     await fs.mkdir(ownedCache, { recursive: true });
     await fs.writeFile(path.join(ownedCache, name), "owned");
-    vi.mocked(resolveExistingPreferredAurotroneTmpDir).mockReturnValue(temp);
+    vi.mocked(resolveExistingPreferredMaxTmpDir).mockReturnValue(temp);
     const realpath = fsSync.realpathSync;
     let rebound = false;
     vi.spyOn(fsSync, "realpathSync").mockImplementation((value, options) => {
@@ -189,7 +189,7 @@ it("keeps foreign cache when a parent is rebound before the directory pin", asyn
       return resolved;
     });
     fsSync.realpathSync.native = realpath.native;
-    await check.repair!({ ...ctx, env: { AUROTRONE_STATE_DIR: state } }, []);
+    await check.repair!({ ...ctx, env: { MAX_STATE_DIR: state } }, []);
     expect(rebound).toBe(true);
     expect(await fs.readFile(path.join(cache, name), "utf8")).toBe("plaintext");
     expect(
@@ -210,7 +210,7 @@ it.each(["persistent", "restored"])(
       await fs.rm(path.join(cache, name));
       await fs.mkdir(ownedCache, { recursive: true });
       await fs.writeFile(path.join(ownedCache, name), "owned");
-      vi.mocked(resolveExistingPreferredAurotroneTmpDir).mockReturnValue(temp);
+      vi.mocked(resolveExistingPreferredMaxTmpDir).mockReturnValue(temp);
       const readdir = fsSync.readdirSync;
       const stat = fs.stat;
       const statSync = fsSync.statSync;
@@ -253,7 +253,7 @@ it.each(["persistent", "restored"])(
         }
         return entries;
       });
-      await check.repair!({ ...ctx, env: { AUROTRONE_STATE_DIR: state } }, []);
+      await check.repair!({ ...ctx, env: { MAX_STATE_DIR: state } }, []);
       expect(rebound).toBe(true);
       expect((await fs.stat(cache)).isDirectory()).toBe(true);
       expect(restored).toBe(kind === "restored");

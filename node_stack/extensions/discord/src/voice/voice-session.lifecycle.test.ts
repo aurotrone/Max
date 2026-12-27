@@ -1,6 +1,6 @@
 import { PassThrough } from "node:stream";
 import { setImmediate as waitImmediate } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { onTestFinished } from "vitest";
 import { DiscordError } from "../internal/discord.js";
 import type { MockCallSource } from "./manager.e2e.test-support.js";
@@ -106,11 +106,11 @@ defineDiscordVoiceTests((h) => {
 
     expect(h.joinVoiceChannelMock).toHaveBeenNthCalledWith(
       1,
-      expect.objectContaining({ group: "aurotrone:first" }),
+      expect.objectContaining({ group: "max:first" }),
     );
     expect(h.joinVoiceChannelMock).toHaveBeenNthCalledWith(
       2,
-      expect.objectContaining({ group: "aurotrone:second" }),
+      expect.objectContaining({ group: "max:second" }),
     );
   });
 

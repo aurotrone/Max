@@ -4,7 +4,7 @@ import { createQuestionChannelRuntime } from "./question-channel-runtime-interna
 
 const log = createSubsystemLogger("gateway/questions");
 const questionChannelRuntime = resolveGlobalSingleton(
-  Symbol.for("aurotrone.questionChannelRuntime"),
+  Symbol.for("max.questionChannelRuntime"),
   () =>
     createQuestionChannelRuntime({
       onFinalizeError: (error, questionId, deliveryId) => {

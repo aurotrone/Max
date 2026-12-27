@@ -21,7 +21,7 @@ afterEach(closeStateDatabaseForTest);
 
 it("retains pending custody on refused publication and publishes atomically in the worker", async () => {
   const root = dirs.make("worktree-pending-worker-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+  const env = { ...process.env, MAX_STATE_DIR: root };
   const record: ManagedWorktreeRecord = {
     id: "synthetic-pending",
     name: "pending",
@@ -82,7 +82,7 @@ it("retains pending custody on refused publication and publishes atomically in t
 
 it("keeps live identity checks exact while reserving and counting worktrees", async () => {
   const root = dirs.make("worktree-live-identity-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+  const env = { ...process.env, MAX_STATE_DIR: root };
   const live = makeWorktreeRecord(root, "live", {
     name: "saved",
     path: path.join(root, "other") + "\\saved",
@@ -133,7 +133,7 @@ it("keeps live identity checks exact while reserving and counting worktrees", as
 
 it("allows restoring a removed checkout with a currently active owner", async () => {
   const root = dirs.make("worktree-restore-identity-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+  const env = { ...process.env, MAX_STATE_DIR: root };
   const restored = makeWorktreeRecord(root, "restoring", {
     path: path.join(root, "restoring"),
     ownerId: "agent:main:restore",

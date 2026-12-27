@@ -1,13 +1,13 @@
 ---
-summary: "macOS IPC architecture for Aurotrone app, gateway node transport, and PeekabooBridge"
+summary: "macOS IPC architecture for Max app, gateway node transport, and PeekabooBridge"
 read_when:
   - Editing IPC contracts or menu bar app IPC
 title: "macOS IPC"
 ---
 
-# Aurotrone macOS IPC architecture
+# Max macOS IPC architecture
 
-When the macOS app handles `system.run`, the node host sends the request over a local Unix socket for approval and execution. The bundled `aurotrone-mac` CLI uses a separate local control socket to inspect and configure primary and saved Gateway connections. Agent actions still flow through the Gateway WebSocket and `node.invoke`. The node-backed `computer.act` path runs embedded Peekaboo automation in-process. Standalone Peekaboo clients use PeekabooBridge.
+When the macOS app handles `system.run`, the node host sends the request over a local Unix socket for approval and execution. The bundled `max-mac` CLI uses a separate local control socket to inspect and configure primary and saved Gateway connections. Agent actions still flow through the Gateway WebSocket and `node.invoke`. The node-backed `computer.act` path runs embedded Peekaboo automation in-process. Standalone Peekaboo clients use PeekabooBridge.
 
 ## Goals
 
@@ -29,7 +29,7 @@ When the macOS app handles `system.run`, the node host sends the request over a 
 The macOS app's built-in node uses the app for `system.run`. A separately installed
 [headless node host](/nodes/node-host#headless-node-host-cross-platform) runs commands
 itself by default, even when the app is open. To require the app, set
-`AUROTRONE_NODE_EXEC_HOST=app` in the node service environment and restart that
+`MAX_NODE_EXEC_HOST=app` in the node service environment and restart that
 service. This affects every `system.run` request on that node. If the companion
 is unavailable, the node returns an error without running the command locally.
 
@@ -49,7 +49,7 @@ response deadline while preserving cancellation. After submission, a response
 deadline reports `TIMEOUT` and a lost or oversized reply reports `UNKNOWN`.
 Both mean the execution outcome is unknown; the command is never replayed
 locally. `COMPANION_APP_UNAVAILABLE` is reserved for requests that could not be
-submitted to the companion. On the Mac, run `aurotrone-mac --profile <name> status --json`
+submitted to the companion. On the Mac, run `max-mac --profile <name> status --json`
 with the node's profile name. This starts the [matching app](/platforms/mac/remote)
 in the background if needed.
 
@@ -101,7 +101,7 @@ Agent -> Gateway -> Node Service (WS)
 
 ### App control socket
 
-`aurotrone-mac` sends one JSONL request and receives one JSONL response per
+`max-mac` sends one JSONL request and receives one JSONL response per
 Unix-domain connection. The running app starts and stops this listener with
 its exec-approvals lifecycle owner. The shared listener owns the socket path
 lease, guarded filesystem cleanup, connection framing, and shutdown drainage.
@@ -127,9 +127,9 @@ or stdin. Saved-Gateway requests use `name`, `url`, and `browser`, or
 `idOrName` for removal/reconnection. Matching tries an exact ID first, then a
 unique case-insensitive name. Ambiguity is an error with candidate names/IDs.
 
-The default profile uses `~/.aurotrone/mac-control.sock` and
-`~/.aurotrone/mac-control.token`. Named profiles use the corresponding
-`~/.aurotrone-<name>/` directory. These paths follow
+The default profile uses `~/.max/mac-control.sock` and
+`~/.max/mac-control.token`. Named profiles use the corresponding
+`~/.max-<name>/` directory. These paths follow
 `AppProfile.stateDirectoryURL`, independently of config/state environment
 overrides. The app owns token creation. The token must be a regular,
 user-owned file with mode `0600`. Missing or unsafe credentials reject
@@ -172,7 +172,7 @@ owned throughout bootstrap.
 Native identity bootstrap uses the existing Application Support root; exec-host
 secrets use the existing resolved state root. Neither opens the selected Gateway
 database to load private client material. Older apps cannot use retired shared credential tables: update the app
-and run the matching `aurotrone doctor --fix` before reconnecting. The existing
+and run the matching `max doctor --fix` before reconnecting. The existing
 `mac-control.token` bootstrap file and its transport authentication stay unchanged.
 
 The shared-policy owner cutover needs no schema migration. An older app that is
@@ -189,8 +189,8 @@ profile selection, safe credential input, and background app launch.
 ### PeekabooBridge (UI automation)
 
 - The built-in agent `computer` tool does **not** use this socket. A paired macOS node fulfills `computer.act` in the app process with embedded Peekaboo services.
-- UI automation uses a separate UNIX socket (`~/Library/Application Support/Aurotrone/<socket>`) and the PeekabooBridge JSON protocol.
-- Host preference order (client-side): Peekaboo.app -> Claude.app -> Aurotrone.app -> local execution.
+- UI automation uses a separate UNIX socket (`~/Library/Application Support/Max/<socket>`) and the PeekabooBridge JSON protocol.
+- Host preference order (client-side): Peekaboo.app -> Claude.app -> Max.app -> local execution.
 - Security: bridge hosts require the exact signed Peekaboo client bundle identifier and Peekaboo's official
   current/legacy release signer set. `PEEKABOO_ALLOW_UNSIGNED_SOCKET_CLIENTS=1`
   guards a DEBUG-only same-UID escape hatch (Peekaboo convention).

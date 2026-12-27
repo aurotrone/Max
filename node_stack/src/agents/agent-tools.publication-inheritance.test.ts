@@ -1,33 +1,33 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { Value } from "typebox/value";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createTestOperatorAuthority } from "./admitted-run-context.test-support.js";
-import { createAurotroneCodingToolsInternal } from "./agent-tools.js";
+import { createMaxCodingToolsInternal } from "./agent-tools.js";
 import { resolveConversationCapabilityProfile } from "./conversation-capability-profile.js";
 import { resolveSandboxToolPolicyForAgent } from "./sandbox/tool-policy.js";
 import type { SandboxContext } from "./sandbox/types.js";
 import { createAgentToolsSandboxContext } from "./test-helpers/agent-tools-sandbox-context.js";
-import { createAurotroneOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
+import { createMaxOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
 import { withGatewayToolCallerIdentity } from "./tools/gateway-caller-context.js";
 
 const parentKey = "agent:main:dashboard:parent";
 const childKey = "agent:main:dashboard:child";
 const allowed = ["sessions_spawn", "github_publish", "github_identity_status"];
-const plan = createAurotroneOnlyToolConstructionPlan();
-type ToolOptions = Parameters<typeof createAurotroneCodingToolsInternal>[0];
+const plan = createMaxOnlyToolConstructionPlan();
+type ToolOptions = Parameters<typeof createMaxCodingToolsInternal>[0];
 type CapabilityStore = Parameters<
   typeof resolveConversationCapabilityProfile
 >[0]["preparedSessionCapabilityStore"];
 function buildTools(
-  options: ToolOptions & { config: AurotroneConfig; sessionKey: string },
+  options: ToolOptions & { config: MaxConfig; sessionKey: string },
   preparedSessionCapabilityStore: CapabilityStore = {},
 ) {
-  return createAurotroneCodingToolsInternal({
+  return createMaxCodingToolsInternal({
     ...options,
     toolConstructionPlan: plan,
     wrapBeforeToolCallHook: false,
@@ -55,7 +55,7 @@ describe("publication policy inherited by a managed child", () => {
   afterEach(() => clearRuntimeConfigSnapshot());
 
   it("keeps inherited publication separate from the parent's permitted PR actions", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { entries: { main: {} } },
       tools: {
         allow: ["github_publish"],
@@ -106,7 +106,7 @@ describe("publication policy inherited by a managed child", () => {
     });
   });
 
-  it.each<[string, NonNullable<AurotroneConfig["tools"]>, boolean, string[]?, string[]?]>([
+  it.each<[string, NonNullable<MaxConfig["tools"]>, boolean, string[]?, string[]?]>([
     ["permitted publication", { allow: allowed }, true],
     [
       "preparation-only deployment policy",
@@ -148,7 +148,7 @@ describe("publication policy inherited by a managed child", () => {
   ])(
     "preserves %s when the parent has no publishable repository",
     (_name, tools, expected, runtime, inheritedDeny) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: { entries: { main: {} } },
         tools: { ...tools, sandbox: { tools: { alsoAllow: ["github_publish"] } } },
       };
@@ -188,7 +188,7 @@ describe("publication policy inherited by a managed child", () => {
         expected || tools.gatewayPolicy?.actions?.github_publish?.includes("inspect") === true,
       );
 
-      const childConfig: AurotroneConfig = {
+      const childConfig: MaxConfig = {
         agents: config.agents,
         tools: { allow: allowed, gatewayPolicy: tools.gatewayPolicy },
       };

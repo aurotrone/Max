@@ -1,17 +1,17 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { telegramBotInfoForTest } from "./bot.create-telegram-bot.test-support.js";
 
 type ReportChannelRoomJoin =
-  typeof import("aurotrone/plugin-sdk/channel-join-intro-runtime").reportChannelRoomJoin;
+  typeof import("max/plugin-sdk/channel-join-intro-runtime").reportChannelRoomJoin;
 
 const { reportChannelRoomJoinMock } = vi.hoisted(() => ({
   reportChannelRoomJoinMock: vi.fn<ReportChannelRoomJoin>(async () => ({ kind: "posted" })),
 }));
 
-vi.mock("aurotrone/plugin-sdk/channel-join-intro-runtime", () => ({
+vi.mock("max/plugin-sdk/channel-join-intro-runtime", () => ({
   reportChannelRoomJoin: reportChannelRoomJoinMock,
 }));
 
@@ -39,7 +39,7 @@ function createMembershipContext(newStatus: "left" | "member" = "member", fields
   };
 }
 
-type TelegramConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["telegram"]>;
+type TelegramConfig = NonNullable<NonNullable<MaxConfig["channels"]>["telegram"]>;
 
 async function registerJoinHandler(config: TelegramConfig = { groupPolicy: "open" }) {
   getLoadConfigMock().mockReturnValue({ channels: { telegram: config } });

@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { createPluginStateKeyedStoreV2ForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
+import { createPluginStateKeyedStoreV2ForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   accountStorageRoot,
@@ -31,7 +31,7 @@ const failImport = vi.hoisted(() => (name: string): never => {
 vi.mock("matrix-js-sdk/lib/matrix.js", () => failImport("Matrix SDK"));
 vi.mock("fake-indexeddb", () => failImport("IndexedDB"));
 // mock-isolation: These migration cases must fail if schema repair is loaded.
-vi.mock("aurotrone/plugin-sdk/doctor-repair-runtime", () => failImport("Schema repair"));
+vi.mock("max/plugin-sdk/doctor-repair-runtime", () => failImport("Schema repair"));
 // mock-isolation: These migration cases must not initialize the Matrix client storage runtime.
 vi.mock("./src/matrix/client/storage.js", () => failImport("Client storage"));
 // mock-isolation: These migration cases must not resolve account topology.
@@ -79,7 +79,7 @@ it("refuses retired JSON state without changing it or inspecting token-root arch
   const migration = await migrationById("matrix-account-sqlite-schema");
   for (const run of [migration.detectLegacyState, migration.migrateLegacyState]) {
     const result = run(params);
-    await expect(result).rejects.toThrow("Install Aurotrone 2026.9.5");
+    await expect(result).rejects.toThrow("Install Max 2026.9.5");
     for (const file of sources) {
       await expect(result).rejects.toThrow(file);
     }
@@ -175,7 +175,7 @@ it.each([true, false])(
       );
       expect(() => getMatrixRuntime()).toThrow("Matrix runtime not initialized");
     } finally {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
   },
 );

@@ -2,26 +2,26 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { channel as diagnosticsChannel } from "node:diagnostics_channel";
 import path from "node:path";
 import { MessageChannel, type Worker } from "node:worker_threads";
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
 import {
   createWorkerIdleTimers,
   isWorkerIdleForPressure,
   WorkerTaskError,
-} from "@aurotrone/worker-runtime";
+} from "@max/worker-runtime";
 import { markWorkerRetirement } from "../../infra/worker-cpu.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db-contract.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-resources.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import {
-  captureAurotroneStateDatabaseReadAdmission,
-  registerAurotroneStateDatabaseAsyncResource,
-} from "../../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  captureMaxStateDatabaseReadAdmission,
+  registerMaxStateDatabaseAsyncResource,
+} from "../../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { resolveStateDir } from "../paths.js";
 import { hasPendingSqliteArchiveWork } from "./session-accessor.sqlite-archive-queue.js";
 import type {
@@ -55,7 +55,7 @@ type ArchiveConnection = {
   retiring?: Promise<void>;
 };
 
-const memoryPressure = diagnosticsChannel("aurotrone.memory.critical");
+const memoryPressure = diagnosticsChannel("max.memory.critical");
 
 function clearArchiveIdle(connection: ArchiveConnection) {
   connection.idle.clear(connection);
@@ -68,12 +68,12 @@ function clearArchiveIdle(connection: ArchiveConnection) {
 const sessions = resolveGlobalSingleton<{
   context: AsyncLocalStorage<ArchiveSession>;
   warm?: ArchiveSession;
-}>(Symbol.for("aurotrone.sqliteArchiveSessions"), () => ({
+}>(Symbol.for("max.sqliteArchiveSessions"), () => ({
   context: new AsyncLocalStorage<ArchiveSession>(),
 }));
 
 export async function withSqliteTranscriptArchiveSession<T>(
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   run: () => Promise<T>,
 ): Promise<T> {
   const current = sessions.context.getStore();
@@ -127,7 +127,7 @@ export function runScopedSqliteArchiveMutation<T>(
 }
 
 class ArchiveSession {
-  private readonly options: { agentId: string; path: string; env: { AUROTRONE_STATE_DIR: string } };
+  private readonly options: { agentId: string; path: string; env: { MAX_STATE_DIR: string } };
   private readonly state;
   private readonly unregisterAgent: () => void;
   private readonly unregisterState: () => void;
@@ -136,18 +136,18 @@ class ArchiveSession {
   private revoked = false;
   private released = false;
 
-  constructor(options: AurotroneAgentDatabaseOptions) {
+  constructor(options: MaxAgentDatabaseOptions) {
     const env = { ...(options.env ?? process.env) };
-    env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+    env.MAX_STATE_DIR = resolveStateDir(env);
     this.options = {
       agentId: normalizeAgentId(options.agentId),
-      env: { AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR },
-      path: resolveAurotroneAgentSqlitePath({ ...options, env }),
+      env: { MAX_STATE_DIR: env.MAX_STATE_DIR },
+      path: resolveMaxAgentSqlitePath({ ...options, env }),
     };
-    this.state = captureAurotroneStateDatabaseReadAdmission(
-      options.database?.path ?? resolveAurotroneStateSqlitePath(env),
+    this.state = captureMaxStateDatabaseReadAdmission(
+      options.database?.path ?? resolveMaxStateSqlitePath(env),
     );
-    this.unregisterAgent = registerAurotroneAgentDatabaseAsyncResource({
+    this.unregisterAgent = registerMaxAgentDatabaseAsyncResource({
       agentId: this.options.agentId,
       path: this.options.path,
       revoke: () => {
@@ -156,7 +156,7 @@ class ArchiveSession {
       close: () => this.close(),
     });
     try {
-      this.unregisterState = registerAurotroneStateDatabaseAsyncResource({
+      this.unregisterState = registerMaxStateDatabaseAsyncResource({
         admission: this.state,
         close: () => this.close(),
       });
@@ -166,14 +166,14 @@ class ArchiveSession {
     }
   }
 
-  matches(options: AurotroneAgentDatabaseOptions): boolean {
+  matches(options: MaxAgentDatabaseOptions): boolean {
     return (
       !this.revoked &&
       !this.released &&
       this.options.agentId === normalizeAgentId(options.agentId) &&
-      this.options.path === resolveAurotroneAgentSqlitePath(options) &&
+      this.options.path === resolveMaxAgentSqlitePath(options) &&
       this.state.databasePath ===
-        path.resolve(options.database?.path ?? resolveAurotroneStateSqlitePath(options.env))
+        path.resolve(options.database?.path ?? resolveMaxStateSqlitePath(options.env))
     );
   }
 
@@ -349,7 +349,7 @@ class ArchiveSession {
       }
       if (
         !previous.revoked &&
-        previous.options.env.AUROTRONE_STATE_DIR === this.options.env.AUROTRONE_STATE_DIR &&
+        previous.options.env.MAX_STATE_DIR === this.options.env.MAX_STATE_DIR &&
         !previous.connection?.retiring &&
         !previous.connection?.failure &&
         !previous.connection?.didExit

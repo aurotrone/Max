@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { appendFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
+import { withTimeout } from "@max/fs-safe/advanced";
 import { afterEach, expect, it } from "vitest";
 import { createJsonlRequestTailer } from "../../scripts/e2e/lib/codex-media-path/jsonl-request-tail.mts";
 import { createBoundedChildOutput } from "../helpers/bounded-child-output.js";
@@ -18,10 +18,10 @@ function runWriteConfig(root: string, env: Record<string, string>) {
     encoding: "utf8",
     env: {
       ...process.env,
-      AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-      AUROTRONE_GATEWAY_TOKEN: "test-token",
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_TEST_WORKSPACE_DIR: path.join(root, "workspace"),
+      MAX_CONFIG_PATH: path.join(root, "max.json"),
+      MAX_GATEWAY_TOKEN: "test-token",
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_TEST_WORKSPACE_DIR: path.join(root, "workspace"),
       PORT: "18790",
       ...env,
     },
@@ -29,20 +29,20 @@ function runWriteConfig(root: string, env: Record<string, string>) {
 }
 
 it.each([
-  ["AUROTRONE_CODEX_MEDIA_PATH_TIMEOUT_SECONDS", "1e3"],
+  ["MAX_CODEX_MEDIA_PATH_TIMEOUT_SECONDS", "1e3"],
   ["PORT", "65536"],
 ])("rejects invalid write-config %s=%s", (key, value) => {
-  const root = tempRoots.make("aurotrone-codex-media-path-");
+  const root = tempRoots.make("max-codex-media-path-");
   const result = runWriteConfig(root, { [key]: value });
   expect(result.status).not.toBe(0);
   expect(result.stderr).toContain(`invalid ${key}: ${value}`);
 });
 it("returns a structured error when request logging fails", async () => {
-  const requestLogDirectory = tempRoots.make("aurotrone-codex-media-path-");
+  const requestLogDirectory = tempRoots.make("max-codex-media-path-");
   const child = spawn(process.execPath, [mediaScript("fake-codex-app-server")], {
     env: {
       ...process.env,
-      AUROTRONE_CODEX_MEDIA_PATH_APP_SERVER_LOG: requestLogDirectory,
+      MAX_CODEX_MEDIA_PATH_APP_SERVER_LOG: requestLogDirectory,
     },
     stdio: ["pipe", "pipe", "pipe"],
   });
@@ -77,7 +77,7 @@ it("returns a structured error when request logging fails", async () => {
 });
 
 it("tails complete JSONL requests and resets history after truncation", () => {
-  const logPath = path.join(tempRoots.make("aurotrone-codex-media-path-"), "app-server.jsonl");
+  const logPath = path.join(tempRoots.make("max-codex-media-path-"), "app-server.jsonl");
   const tailer = createJsonlRequestTailer(logPath, { maxReadBytes: 1024, historyLimit: 10 });
   const initialize = { method: "initialize" };
   const turn = { method: "turn/start" };

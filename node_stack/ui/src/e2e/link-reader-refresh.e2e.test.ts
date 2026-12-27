@@ -18,7 +18,7 @@ it("keeps the retained title readable through refresh failure and retry at every
   };
   const artifacts = createControlUiE2eArtifactDir(
     "link-reader-refresh",
-    path.resolve(".aurotrone/tmp"),
+    path.resolve(".max/tmp"),
   );
   const overlaps: number[] = [];
   await withLinkReader(

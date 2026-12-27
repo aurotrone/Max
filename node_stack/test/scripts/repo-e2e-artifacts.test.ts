@@ -23,7 +23,7 @@ function transferThroughWorkflowHarness(
   let harness = workflowHarnesses.get(jobName);
   if (!harness) {
     const workflow = parse(
-      fs.readFileSync(".github/workflows/aurotrone-repo-e2e-reusable.yml", "utf8"),
+      fs.readFileSync(".github/workflows/max-repo-e2e-reusable.yml", "utf8"),
     );
     const checkout = workflow.jobs[jobName].steps.find(
       (step: { name?: string }) => step.name === "Checkout trusted artifact harness",
@@ -62,7 +62,7 @@ function transferThroughWorkflowHarness(
     [path.join(harness, "scripts/repo-e2e-artifacts.mts"), operation, artifact, profile],
     {
       cwd: root,
-      env: { PATH: process.env.PATH, AUROTRONE_BUILD_PRIVATE_QA: "1" },
+      env: { PATH: process.env.PATH, MAX_BUILD_PRIVATE_QA: "1" },
       stdio: "pipe",
     },
   );
@@ -78,7 +78,7 @@ function fixture() {
     "dist/build-info.json": '{"buildId":"production-build"}\n',
     "extensions/demo/assets/.bundle.hash": "generated-hash\n",
     "extensions/demo/assets/runtime.js": "generated-runtime\n",
-    "extensions/demo/dist/aurotrone.plugin.json": JSON.stringify({
+    "extensions/demo/dist/max.plugin.json": JSON.stringify({
       controlUi: { entry: browserEntry },
     }),
     [`extensions/demo/${browserEntry}`]: "generated-browser\n",
@@ -93,10 +93,10 @@ function fixture() {
   }
   const asset = "assets/runtime.js";
   json("extensions/demo/package.json", {
-    aurotrone: {
+    max: {
       assetScripts: {
         build: "fixture-build",
-        buildOutputs: ["assets/.bundle.hash", "dist/aurotrone.plugin.json"],
+        buildOutputs: ["assets/.bundle.hash", "dist/max.plugin.json"],
       },
       build: { staticAssets: [{ source: asset, output: asset }] },
     },
@@ -154,12 +154,12 @@ function requirement(root: string) {
 }
 
 describe("repo E2E artifact transfer", () => {
-  beforeEach(() => vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", "1"));
+  beforeEach(() => vi.stubEnv("MAX_BUILD_PRIVATE_QA", "1"));
   afterEach(() => vi.unstubAllEnvs());
 
   it("reuses restored deployment assets without selecting a reduced UI inventory", () => {
     const workflow = parse(
-      fs.readFileSync(".github/workflows/aurotrone-repo-e2e-reusable.yml", "utf8"),
+      fs.readFileSync(".github/workflows/max-repo-e2e-reusable.yml", "utf8"),
     );
     const steps = workflow.jobs.test.steps;
     const runIndex = steps.findIndex(
@@ -170,11 +170,11 @@ describe("repo E2E artifact transfer", () => {
     );
     expect(restoreIndex).toBeGreaterThanOrEqual(0);
     expect(runIndex).toBeGreaterThan(restoreIndex);
-    expect(steps[runIndex].env.AUROTRONE_UI_E2E_DEPLOYMENT_ARTIFACT_ROOT).toBe(
+    expect(steps[runIndex].env.MAX_UI_E2E_DEPLOYMENT_ARTIFACT_ROOT).toBe(
       "${{ github.workspace }}/dist/control-ui",
     );
-    expect(steps[runIndex].env.AUROTRONE_UI_E2E_PRODUCTION_ARTIFACT_ROOT).toBeUndefined();
-    expect(steps[runIndex].env.AUROTRONE_E2E_WORKERS).toBe("2");
+    expect(steps[runIndex].env.MAX_UI_E2E_PRODUCTION_ARTIFACT_ROOT).toBeUndefined();
+    expect(steps[runIndex].env.MAX_E2E_WORKERS).toBe("2");
   });
 
   it.each(["full", "ciArtifacts"])(

@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import lifecyclePaths from "../../scripts/e2e/lib/bun-only-runtime/preinstall-lifecycle-paths.json" with { type: "json" };
 import {
@@ -19,13 +19,13 @@ const EXPECTED_NODE_ENGINE_RANGE = ">=24.16.0 <25 || >=26.1.0";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const testNodeExecPath = resolveTestNodeExecPath();
 const lifecyclePrefix = [
-  "/work/aurotrone/node_modules/.bin",
+  "/work/max/node_modules/.bin",
   "/work/node_modules/.bin",
   "/node_modules/.bin",
 ];
 const probe = (options: Parameters<typeof probePackageCliNodeRuntime>[0]) =>
   probePackageCliNodeRuntime({
-    cwd: "/work/aurotrone",
+    cwd: "/work/max",
     access: () => {},
     platform: "linux",
     bunVersion: "1.4.3",
@@ -70,7 +70,7 @@ describe("install runtime enforcement", () => {
   });
 
   it("exits nonzero when the packed entrypoint sees an unsupported runtime", () => {
-    const root = tempDirs.make("aurotrone-preinstall-");
+    const root = tempDirs.make("max-preinstall-");
     const scriptsDir = join(root, "scripts");
     mkdirSync(join(scriptsDir, "lib"), { recursive: true });
     const scriptPath = join(scriptsDir, "preinstall-package-manager-warning.mjs");
@@ -159,7 +159,7 @@ describe("install runtime enforcement", () => {
                   ? "/opt/bun/bin/bun"
                   : candidate,
               env: {
-                AUROTRONE_PACKAGE_BUN_LAUNCHER: launcher,
+                MAX_PACKAGE_BUN_LAUNCHER: launcher,
                 NODE_OPTIONS: "--require=fixture.cjs",
                 Node_Options: "--require=other-fixture.cjs",
               },
@@ -188,7 +188,7 @@ describe("install runtime enforcement", () => {
   it.skipIf(process.platform === "win32")(
     "never spawns absent or nonexecutable Node candidates: persistent supported Node",
     () => {
-      const cwd = tempDirs.make("aurotrone-preinstall-path-");
+      const cwd = tempDirs.make("max-preinstall-path-");
       const noExecute = join(cwd, "no-execute");
       const dangling = join(cwd, "dangling");
       const notDirectory = join(cwd, "not-a-directory");
@@ -225,7 +225,7 @@ describe("install runtime enforcement", () => {
               probePackageCliNodeRuntime({
                 cwd,
                 bunVersion: "1.4.3",
-                env: { AUROTRONE_PACKAGE_BUN_LAUNCHER: launcher },
+                env: { MAX_PACKAGE_BUN_LAUNCHER: launcher },
                 pathEnv: [
                   ...prefix,
                   join(cwd, "missing"),
@@ -275,12 +275,12 @@ describe("install runtime enforcement", () => {
         env: layout.env,
         pathEnv: [
           ...layout.prefix,
-          "/work/aurotrone/node_modules/.bin",
+          "/work/max/node_modules/.bin",
           "/opt/node/bin",
           ...layout.suffix,
         ].join(":"),
       },
-      "/work/aurotrone/node_modules/.bin/node",
+      "/work/max/node_modules/.bin/node",
     );
   });
 
@@ -292,7 +292,7 @@ describe("install runtime enforcement", () => {
           bunVersion: "1.4.4",
           env: { npm_config_local_prefix: "/work" },
           pathEnv: [
-            "/work/aurotrone/node_modules/.bin",
+            "/work/max/node_modules/.bin",
             ...inherited,
             "/opt/node/bin",
             "/work/node_modules/.bin",
@@ -310,7 +310,7 @@ describe("install runtime enforcement", () => {
       expectPathRuntime(
         {
           bunVersion,
-          env: { npm_config_local_prefix: "/work/aurotrone" },
+          env: { npm_config_local_prefix: "/work/max" },
           pathEnv: [
             ...lifecyclePrefix,
             "/opt/node/bin",
@@ -325,9 +325,9 @@ describe("install runtime enforcement", () => {
 
   it.each([
     ["/unproven/node_modules/.bin", "/opt/node/bin"],
-    ["/work/aurotrone/node_modules/.bin", "/opt/node/bin", "/node_modules/.bin"],
+    ["/work/max/node_modules/.bin", "/opt/node/bin", "/node_modules/.bin"],
     [
-      "/work/aurotrone/node_modules/.bin",
+      "/work/max/node_modules/.bin",
       "/opt/node/bin",
       "/node_modules/.bin",
       "/work/node_modules/.bin",
@@ -344,7 +344,7 @@ describe("install runtime enforcement", () => {
     );
     const runtime = probe({
       pathEnv: [...lifecyclePrefix, "/opt/sentinel/bin"].join(":"),
-      env: { AUROTRONE_PACKAGE_BUN_LAUNCHER: "/opt/bun/bin/bun" },
+      env: { MAX_PACKAGE_BUN_LAUNCHER: "/opt/bun/bin/bun" },
       allowUnavailableNodeFallback: true,
       run,
     });
@@ -360,7 +360,7 @@ describe("install runtime enforcement", () => {
     expect(
       probe({
         pathEnv: [...lifecyclePrefix, "/opt/sentinel/bin"].join(":"),
-        env: { AUROTRONE_PACKAGE_BUN_LAUNCHER: "/opt/bun/bin/bun" },
+        env: { MAX_PACKAGE_BUN_LAUNCHER: "/opt/bun/bin/bun" },
         run,
       }),
     ).toBeNull();
@@ -377,9 +377,9 @@ describe("install runtime enforcement", () => {
     "fails closed before a Windows root-relative PATH component %j",
     (relativeEntry) => {
       expectRejectedProbe({
-        cwd: "C:\\work\\aurotrone",
+        cwd: "C:\\work\\max",
         pathEnv: [
-          "C:\\work\\aurotrone\\node_modules\\.bin",
+          "C:\\work\\max\\node_modules\\.bin",
           "C:\\work\\node_modules\\.bin",
           "C:\\node_modules\\.bin",
           relativeEntry,

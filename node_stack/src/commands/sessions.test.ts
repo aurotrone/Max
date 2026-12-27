@@ -8,7 +8,7 @@ import { getRuntimeConfigCapture } from "../config/runtime-config-capture-state.
 import { assignSessionOwner, patchSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { recordSessionParticipant } from "../config/sessions/session-accessor.sqlite-participants.native.js";
 import { SESSION_TOTAL_TOKENS_VERSION, type SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import {
@@ -82,7 +82,7 @@ async function readSessionsText(store: string) {
 
 function configureModels(
   primary: string,
-  models: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["models"],
+  models: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>["models"],
   providers?: Record<
     string,
     { models: Array<{ id: string; contextTokens: number; contextWindow?: number }> }
@@ -147,10 +147,10 @@ describe("sessionsCommand", () => {
         },
       },
     );
-    const store = await writeSession("stale-aurotrone-window", {
+    const store = await writeSession("stale-max-window", {
       modelProvider: "openai",
       model: "gpt-5.6-luna",
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
       contextTokens: 272_000,
       contextTokensSource: "runtime",
       totalTokens: 11,
@@ -165,8 +165,8 @@ describe("sessionsCommand", () => {
   });
 
   it.each([
-    { capacity: 32_768, runtimeId: "aurotrone" },
-    { capacity: undefined, runtimeId: "aurotrone" },
+    { capacity: 32_768, runtimeId: "max" },
+    { capacity: undefined, runtimeId: "max" },
     { capacity: 96_000, runtimeId: "native-fixture" },
   ])(
     "reports admitted Gateway capacity $capacity for $runtimeId without a default denominator",
@@ -184,15 +184,15 @@ describe("sessionsCommand", () => {
         id: "qwen3:4b",
         name: "qwen3:4b",
         contextWindow: 262_144,
-        contextTokens: runtimeId === "aurotrone" ? capacity : 32_768,
-        agentRuntime: { id: "aurotrone", source: "model" },
-        ...(runtimeId !== "aurotrone" ? { runtimeChoices } : {}),
+        contextTokens: runtimeId === "max" ? capacity : 32_768,
+        agentRuntime: { id: "max", source: "model" },
+        ...(runtimeId !== "max" ? { runtimeChoices } : {}),
       };
       catalogState.callGateway.mockResolvedValue({ models: capacity === undefined ? [] : [model] });
       const store = await writeSession("local-model-switch", {
         updatedAt: Date.now(),
         modelProvider: "ollama",
-        model: runtimeId === "aurotrone" ? "qwen3:8b" : "qwen3:4b",
+        model: runtimeId === "max" ? "qwen3:8b" : "qwen3:4b",
         providerOverride: "ollama",
         modelOverride: "qwen3:4b",
         agentHarnessId: runtimeId,
@@ -256,7 +256,7 @@ describe("sessionsCommand", () => {
         updatedAt: Date.now(),
         modelProvider: "llama-cpp",
         model: "local-llama",
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         contextTokens: 16_384,
         contextTokensSource: "resolved-v1",
         spawnedWorkspaceDir,
@@ -273,7 +273,7 @@ describe("sessionsCommand", () => {
       const payload = JSON.parse(logs[0] ?? "{}") as SessionsJsonPayload;
       expect(payload.sessions?.[0]).toMatchObject({
         contextTokens: 16_384,
-        agentRuntime: { id: "aurotrone" },
+        agentRuntime: { id: "max" },
       });
       const gatewayUnavailable = ["unreachable", "uninspectable"].includes(gatewayState);
       expect(errors).toHaveLength(gatewayUnavailable ? 1 : 0);
@@ -600,7 +600,7 @@ describe("sessionsCommand", () => {
     let active = 0;
     let peak = 0;
     const requests: Array<string | undefined> = [];
-    const configs = new Set<AurotroneConfig | undefined>();
+    const configs = new Set<MaxConfig | undefined>();
     await vi.mocked(loadPreparedModelCatalogSnapshot).withImplementation(
       async (options) => {
         requests.push(options?.workspaceDir);
@@ -828,7 +828,7 @@ describe("sessionsCommand model resolution", () => {
     configureModels(
       "openai/gpt-5.6",
       {
-        "aurorouter/openai/gpt-5.6": { agentRuntime: { id: "aurotrone" } },
+        "aurorouter/openai/gpt-5.6": { agentRuntime: { id: "max" } },
         "openai/gpt-5.6": { agentRuntime: { id: "codex" } },
       },
       {
@@ -841,7 +841,7 @@ describe("sessionsCommand model resolution", () => {
     const payload = await legacySessionJson("router-owned-session", {
       modelProvider: "aurorouter",
       model: "openai/gpt-5.6",
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
       contextTokens: 272_000,
       contextTokensSource: "runtime",
     });
@@ -850,7 +850,7 @@ describe("sessionsCommand model resolution", () => {
       sessionId: "router-owned-session",
       modelProvider: "aurorouter",
       model: "openai/gpt-5.6",
-      agentRuntime: { id: "aurotrone", source: "model" },
+      agentRuntime: { id: "max", source: "model" },
       contextTokens: 272_000,
     });
   });

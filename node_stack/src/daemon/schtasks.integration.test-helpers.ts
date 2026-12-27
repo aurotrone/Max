@@ -129,12 +129,12 @@ export async function proveNativeStartupFallbackLaunch(params: {
   runtimeModuleUrl: URL;
 }) {
   const proofRoot = path.join(params.rootDir, "startup-fallback-proof");
-  const stateDir = path.join(proofRoot, "state & %AUROTRONE_STARTUP_PROBE% !");
+  const stateDir = path.join(proofRoot, "state & %MAX_STARTUP_PROBE% !");
   const env: GatewayServiceEnv = {
     ...params.env,
     APPDATA: path.join(proofRoot, "appdata"),
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+    MAX_STATE_DIR: stateDir,
   };
   const scriptPath = resolveTaskScriptPath(env);
   const probePath = path.join(proofRoot, "probe.cjs");
@@ -169,9 +169,9 @@ export async function proveNativeStartupFallbackLaunch(params: {
       `import { launchFallbackTaskScript } from ${JSON.stringify(params.runtimeModuleUrl.href)};`,
       `const env = ${JSON.stringify({
         APPDATA: env.APPDATA,
-        AUROTRONE_CONFIG_PATH: env.AUROTRONE_CONFIG_PATH,
-        AUROTRONE_PROFILE: env.AUROTRONE_PROFILE,
-        AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR,
+        MAX_CONFIG_PATH: env.MAX_CONFIG_PATH,
+        MAX_PROFILE: env.MAX_PROFILE,
+        MAX_STATE_DIR: env.MAX_STATE_DIR,
       })};`,
       "const [mode, markerPath, parentPidPath, probePath] = process.argv.slice(2);",
       "fs.writeFileSync(parentPidPath, String(process.pid));",

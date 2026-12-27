@@ -1,13 +1,13 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ResolvedGatewayAuth } from "./auth.js";
 import type { GatewayContextResolver } from "./server-methods/types.js";
 
 export type GatewayControlUiIngressHost = {
   controlUiBasePath: string;
   getResolvedAuth: () => ResolvedGatewayAuth;
-  getRuntimeConfig: () => AurotroneConfig;
+  getRuntimeConfig: () => MaxConfig;
   resolveGatewayContext?: GatewayContextResolver;
   handleRequest: (req: IncomingMessage, res: ServerResponse) => Promise<void>;
   handleUpgrade: (req: IncomingMessage, socket: Duplex, head: Buffer) => Promise<void>;

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import {
@@ -14,7 +14,7 @@ import { committedConfigFiles } from "../commands/committed-config.test-support.
 import { createConfigIO as createRealConfigIO } from "../config/io.factory.js";
 import { createConfigFileSnapshot } from "../config/io.snapshot-shared.js";
 import { materializeRuntimeConfig } from "../config/materialize.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import { resolveGatewaySshRemotePort } from "../gateway/connection-details.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import type { PluginCompatibilityNotice } from "../plugins/status.js";
@@ -93,7 +93,7 @@ const validateGatewayWebSocketUrl = vi.hoisted(() =>
 
 const ensureWorkspaceAndSessions = vi.hoisted(() => vi.fn(async () => {}));
 const ensureOnboardingConfig = vi.hoisted(() =>
-  vi.fn(async ({ config, baseConfig }: { config: AurotroneConfig; baseConfig: AurotroneConfig }) => ({
+  vi.fn(async ({ config, baseConfig }: { config: MaxConfig; baseConfig: MaxConfig }) => ({
     config,
     configBase: baseConfig,
     agentId: "main",
@@ -101,11 +101,11 @@ const ensureOnboardingConfig = vi.hoisted(() =>
   })),
 );
 const replaceConfigFile = vi.hoisted(() =>
-  vi.fn<(params: { nextConfig: AurotroneConfig }) => Promise<{ nextConfig: AurotroneConfig }>>(),
+  vi.fn<(params: { nextConfig: MaxConfig }) => Promise<{ nextConfig: MaxConfig }>>(),
 );
 const resolveGatewayPort = vi.hoisted(() =>
   vi.fn((_cfg?: unknown, env?: NodeJS.ProcessEnv) => {
-    const raw = env?.AUROTRONE_GATEWAY_PORT ?? process.env.AUROTRONE_GATEWAY_PORT;
+    const raw = env?.MAX_GATEWAY_PORT ?? process.env.MAX_GATEWAY_PORT;
     const port = raw ? Number.parseInt(raw, 10) : Number.NaN;
     return Number.isFinite(port) && port > 0 ? port : 18789;
   }),
@@ -133,14 +133,14 @@ function providerFlag(
 }
 
 function storedRemote(
-  extra: Partial<NonNullable<NonNullable<AurotroneConfig["gateway"]>["remote"]>> = {},
+  extra: Partial<NonNullable<NonNullable<MaxConfig["gateway"]>["remote"]>> = {},
 ) {
   return {
     url: "wss://stored.example.com:18789",
     token: { source: "env", provider: "default", id: "STORED_GATEWAY_TOKEN" },
     password: { source: "env", provider: "default", id: "STORED_GATEWAY_PASSWORD" },
     ...extra,
-  } satisfies NonNullable<NonNullable<AurotroneConfig["gateway"]>["remote"]>;
+  } satisfies NonNullable<NonNullable<MaxConfig["gateway"]>["remote"]>;
 }
 
 function remotePromptCalls() {
@@ -151,7 +151,7 @@ function remotePromptCalls() {
   }));
 }
 
-function modelConfig(primary: string): AurotroneConfig {
+function modelConfig(primary: string): MaxConfig {
   return { agents: { defaults: { model: { primary } }, entries: { main: {} } } };
 }
 
@@ -199,12 +199,12 @@ function queueAuthChoices(agentDir: string, ...keys: string[]) {
   }
 }
 
-function verifiedConfig(index: number): AurotroneConfig {
+function verifiedConfig(index: number): MaxConfig {
   return expectDefined(verifySetupInferenceConfig.mock.calls[index]?.[0], "verification call")
     .config;
 }
 
-function persistedWizardConfigs(): AurotroneConfig[] {
+function persistedWizardConfigs(): MaxConfig[] {
   return replaceConfigFile.mock.calls.map(([params]) => params.nextConfig);
 }
 
@@ -333,7 +333,7 @@ vi.mock("../commands/onboard-agent.js", () => ({
     value?.trim() ? undefined : "Agent name is required.",
 }));
 vi.mock("../commands/onboard-helpers.js", () => ({
-  DEFAULT_WORKSPACE: "/tmp/aurotrone-workspace",
+  DEFAULT_WORKSPACE: "/tmp/max-workspace",
   applyWizardMetadata: (cfg: unknown) => cfg,
   summarizeExistingConfig: () => "summary",
   ensureWorkspaceAndSessions,
@@ -404,7 +404,7 @@ describe("runSetupWizard", () => {
   let suiteCase = 0;
 
   beforeAll(async () => {
-    suiteRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-onboard-suite-"));
+    suiteRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-onboard-suite-"));
   });
 
   afterAll(async () => {
@@ -419,10 +419,10 @@ describe("runSetupWizard", () => {
     return dir;
   }
 
-  function configSnapshot(config: AurotroneConfig, exists = true): ConfigFileSnapshot {
+  function configSnapshot(config: MaxConfig, exists = true): ConfigFileSnapshot {
     const sourceConfig = createCanonicalAgentConfigFixture(config).config;
     return createConfigFileSnapshot({
-      path: "/tmp/.aurotrone/aurotrone.json",
+      path: "/tmp/.max/Max.json",
       exists,
       raw: exists ? JSON.stringify(config) : null,
       parsed: exists ? config : {},
@@ -443,18 +443,18 @@ describe("runSetupWizard", () => {
     );
   }
 
-  function readInitialConfig(config: AurotroneConfig, exists = true) {
+  function readInitialConfig(config: MaxConfig, exists = true) {
     readConfigFileSnapshot.mockResolvedValueOnce(configSnapshot(config, exists));
   }
 
-  function readImportedConfig(config: AurotroneConfig) {
+  function readImportedConfig(config: MaxConfig) {
     readInitialConfig({}, false);
     readConfigFileSnapshot.mockResolvedValue(configSnapshot(config));
   }
 
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", undefined);
-    vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", undefined);
+    vi.stubEnv("MAX_GATEWAY_TOKEN", undefined);
+    vi.stubEnv("MAX_GATEWAY_PASSWORD", undefined);
     vi.clearAllMocks();
     committedConfigFiles.clear();
     promptAuthChoiceGrouped.mockReset().mockResolvedValue("skip");
@@ -465,7 +465,7 @@ describe("runSetupWizard", () => {
       persistAuthProfiles: async () => {},
     }));
     setupChannels.mockReset().mockImplementation(async (cfg) => cfg);
-    runSearchSetupFlow.mockReset().mockImplementation(async (config: AurotroneConfig) => ({
+    runSearchSetupFlow.mockReset().mockImplementation(async (config: MaxConfig) => ({
       outcome: "completed",
       config,
     }));
@@ -480,7 +480,7 @@ describe("runSetupWizard", () => {
         gatewayToken: "test-token",
       },
     }));
-    let authoredConfig: AurotroneConfig | undefined;
+    let authoredConfig: MaxConfig | undefined;
     readConfigFileSnapshot
       .mockReset()
       .mockImplementation(async () =>
@@ -518,11 +518,11 @@ describe("runSetupWizard", () => {
 
   it("leaves the saved configuration alone when the existing agent needs migration", async () => {
     const stateDir = await makeCaseDir("old-agent-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const agentDir = path.join(stateDir, "agents", "main", "agent");
     await fs.mkdir(agentDir, { recursive: true });
     {
-      using db = openNodeSqliteDatabase(path.join(agentDir, "aurotrone-agent.sqlite"));
+      using db = openNodeSqliteDatabase(path.join(agentDir, "max-agent.sqlite"));
       db.exec(
         "CREATE TABLE schema_meta(meta_key TEXT, role TEXT, schema_version INTEGER, agent_id TEXT);" +
           "INSERT INTO schema_meta VALUES ('primary','agent',43,'main'); PRAGMA user_version=43",
@@ -553,7 +553,7 @@ describe("runSetupWizard", () => {
     const runtime = createRuntime();
 
     if (remoteKey === "password") {
-      vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "ambient-gateway-token");
+      vi.stubEnv("MAX_GATEWAY_TOKEN", "ambient-gateway-token");
     }
     await runSetupWizard(
       {
@@ -609,7 +609,7 @@ describe("runSetupWizard", () => {
       readConfigFileSnapshot.mockResolvedValue(
         configSnapshot({ gateway: { port: 18789, remote } }),
       );
-      vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "ambient-password"); // pragma: allowlist secret
+      vi.stubEnv("MAX_GATEWAY_PASSWORD", "ambient-password"); // pragma: allowlist secret
 
       await runWizard({ flow: "advanced", mode: "remote", remoteUrl: url });
 
@@ -729,7 +729,7 @@ describe("runSetupWizard", () => {
 
   it("rejects an agent name when the import supplies an authored roster", async () => {
     const workspaceDir = await fs.realpath(await makeCaseDir("import-naming-"));
-    const configPath = path.join(workspaceDir, "aurotrone.json");
+    const configPath = path.join(workspaceDir, "max.json");
     await fs.writeFile(
       configPath,
       JSON.stringify({ agents: { entries: { main: {} }, defaults: { workspace: workspaceDir } } }),
@@ -765,7 +765,7 @@ describe("runSetupWizard", () => {
     async (accepted) => {
       const currentWorkspace = await makeCaseDir("fleet-current-");
       const requestedWorkspace = await makeCaseDir("fleet-requested-");
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         ...(accepted ? { wizard: { securityAcknowledgedAt: "2026-06-30T00:00:00.000Z" } } : {}),
         agents: {
           ownership: "explicit",
@@ -826,9 +826,9 @@ describe("runSetupWizard", () => {
     const configured = {
       ...beforeConfig,
       channels: { matrix: { accounts: { ops: { enabled: true } } } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const hook = vi.fn();
-    const isConfiguredWrite = (value: AurotroneConfig) =>
+    const isConfiguredWrite = (value: MaxConfig) =>
       value.channels?.matrix?.accounts?.ops?.enabled === true;
     setupChannels.mockImplementationOnce(async (_cfg, _runtime, _prompter, options) => {
       options?.onPostWriteHook?.({ channel: "matrix", accountId: "ops", run: hook });
@@ -952,11 +952,11 @@ describe("runSetupWizard", () => {
     expect(retry?.authChoice).toBe("demo-provider-two");
     expect(retry?.config.plugins?.entries).toEqual({ "demo-provider-plugin": { enabled: true } });
     expect(retry?.config.agents?.entries).toEqual({ main: {} });
-    expect(retry?.config.agents?.defaults?.workspace).toBe("/tmp/aurotrone-workspace");
+    expect(retry?.config.agents?.defaults?.workspace).toBe("/tmp/max-workspace");
   });
 
   it("resolves gateway.auth.password SecretRef for local setup probe", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "gateway-ref-password");
+    vi.stubEnv("MAX_GATEWAY_PASSWORD", "gateway-ref-password");
     readInitialConfig(createGatewayPasswordRefConfig());
     await runWizard({ mode: "local" });
     expectCall(probeGatewayReachable, {

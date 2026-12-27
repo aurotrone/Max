@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { makeZeroUsageSnapshot } from "../agents/usage.js";
 import { resolveSessionWorkStartError } from "../config/sessions/lifecycle.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
@@ -13,14 +13,14 @@ import {
 import { withSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { findTranscriptEvent } from "../config/sessions/session-transcript-match.js";
 import type { SessionTranscriptAssistantMessage } from "../config/sessions/transcript.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { ASSISTANT_DISPLAY_CONTENT_FIELD } from "../shared/assistant-display-content.js";
 import {
   AUTOMATION_RESULT_MODEL,
-  AUROTRONE_TRANSCRIPT_ARTIFACT_API,
-  AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER,
+  MAX_TRANSCRIPT_ARTIFACT_API,
+  MAX_TRANSCRIPT_ARTIFACT_PROVIDER,
   type SUBAGENT_COMPLETION_RESULT_KIND,
-} from "../shared/transcript-only-aurotrone-assistant.js";
+} from "../shared/transcript-only-max-assistant.js";
 import { isSessionControllerWorkActive } from "./session-controller.lifecycle-observation.js";
 import { captureSessionTarget, runSessionMutation } from "./session-controller.lifecycle.js";
 
@@ -42,7 +42,7 @@ export async function commitBackgroundResultToSession(params: {
   idempotencyKey: string;
   provenance?: BackgroundSessionResultProvenance;
   displayOnly?: true;
-  config: AurotroneConfig;
+  config: MaxConfig;
   signal?: AbortSignal;
   assertCurrent?: () => void;
 }): Promise<BackgroundSessionResultCommit> {
@@ -121,8 +121,8 @@ export async function commitBackgroundResultToSession(params: {
             role: "assistant",
             content: [{ type: "text", text }],
             ...(displayContent ? { [ASSISTANT_DISPLAY_CONTENT_FIELD]: displayContent } : {}),
-            api: AUROTRONE_TRANSCRIPT_ARTIFACT_API,
-            provider: AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER,
+            api: MAX_TRANSCRIPT_ARTIFACT_API,
+            provider: MAX_TRANSCRIPT_ARTIFACT_PROVIDER,
             model: AUTOMATION_RESULT_MODEL,
             usage: makeZeroUsageSnapshot(),
             stopReason: "stop",
@@ -131,13 +131,13 @@ export async function commitBackgroundResultToSession(params: {
             ...(params.displayOnly
               ? { excludeFromContext: true }
               : isSessionControllerWorkActive(storePath, [sessionKey, sessionId], params.agentId)
-                ? { excludeFromContext: true, aurotroneModelPlacement: "pending" as const }
+                ? { excludeFromContext: true, maxModelPlacement: "pending" as const }
                 : {}),
-            ...(params.provenance ? { aurotroneAutomation: params.provenance } : {}),
+            ...(params.provenance ? { maxAutomation: params.provenance } : {}),
           } satisfies SessionTranscriptAssistantMessage & {
             idempotencyKey: string;
-            aurotroneAutomation?: BackgroundSessionResultProvenance;
-            aurotroneModelPlacement?: "pending";
+            maxAutomation?: BackgroundSessionResultProvenance;
+            maxModelPlacement?: "pending";
           };
           owner.assertCurrent();
           params.assertCurrent?.();
@@ -156,7 +156,7 @@ export async function commitBackgroundResultToSession(params: {
                   ? {
                       ...priorMessage,
                       content: message.content,
-                      ...(params.provenance ? { aurotroneAutomation: params.provenance } : {}),
+                      ...(params.provenance ? { maxAutomation: params.provenance } : {}),
                     }
                   : message,
                 idempotencyLookup: "scan",

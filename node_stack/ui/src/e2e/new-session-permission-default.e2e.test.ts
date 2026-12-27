@@ -83,7 +83,7 @@ suite.define(() => {
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, session.key));
         const existingTrigger = page.locator(
-          'aurotrone-chat-pane[aria-hidden="false"] [data-chat-permission-select="true"]',
+          'max-chat-pane[aria-hidden="false"] [data-chat-permission-select="true"]',
         );
         await expect
           .poll(async () => (await existingTrigger.textContent())?.trim())

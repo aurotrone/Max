@@ -1,5 +1,5 @@
-import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { ControlUiHost } from "max/plugin-sdk/control-ui";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { t } from "./i18n/index.js";
 import type { Page } from "./page-context.js";
 import {

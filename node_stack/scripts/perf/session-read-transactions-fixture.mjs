@@ -37,7 +37,7 @@ const root = path.resolve(values.root);
 if (values["workspace-only"]) {
   const manifest = path.join(root, "fixture.json");
   const summary = JSON.parse(readFileSync(manifest, "utf8"));
-  assert.equal(summary.format, "aurotrone-session-read-transactions-v1");
+  assert.equal(summary.format, "max-session-read-transactions-v1");
   summary.workspace = createSyntheticWorkspace(path.join(root, "workspace"));
   writeFileSync(manifest, `${JSON.stringify(summary, null, 2)}\n`);
   console.log(JSON.stringify(summary.workspace));
@@ -48,14 +48,14 @@ for (const directory of ["home", "tmp", "workspace"]) {
   mkdirSync(path.join(root, directory));
 }
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_STATE_DIR: root,
+  MAX_HOME: path.join(root, "home"),
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
   TMPDIR: path.join(root, "tmp"),
 });
 writeFileSync(
-  process.env.AUROTRONE_CONFIG_PATH,
+  process.env.MAX_CONFIG_PATH,
   JSON.stringify({
     gateway: { mode: "local", bind: "loopback", auth: { mode: "none" } },
     agents: { entries: { main: { workspace: path.join(root, "workspace") } } },
@@ -63,10 +63,10 @@ writeFileSync(
     cron: { enabled: false },
   }),
 );
-const owner = await import("../../src/state/aurotrone-agent-db.ts");
-const state = await import("../../src/state/aurotrone-state-db.ts");
+const owner = await import("../../src/state/max-agent-db.ts");
+const state = await import("../../src/state/max-state-db.ts");
 const options = { agentId: "main" };
-const database = owner.openAurotroneAgentDatabase(options);
+const database = owner.openMaxAgentDatabase(options);
 const db = database.db;
 const timestamp = "2026-01-01T00:00:00.000Z";
 const now = Date.parse(timestamp);
@@ -79,7 +79,7 @@ let payloadBytes = 0;
 try {
   assert.equal(
     db.prepare("PRAGMA user_version").get().user_version,
-    owner.AUROTRONE_AGENT_SCHEMA_VERSION,
+    owner.MAX_AGENT_SCHEMA_VERSION,
   );
   const node = db.prepare(`INSERT INTO session_nodes
     (session_key,current_session_id,entry_json,updated_at,entry_valid,display_name)
@@ -105,7 +105,7 @@ try {
     (session_id,indexed_seq,leaf_event_id,needs_rebuild,active_event_count,
      active_message_count,updated_at) VALUES(?,?,?,0,?,?,?)`);
   const snapshotJson = JSON.stringify({ prompt: "s".repeat(snapshotBytes), skills: [] });
-  owner.runAurotroneAgentWriteTransaction(() => {
+  owner.runMaxAgentWriteTransaction(() => {
     for (let index = 0; index < sessionCount; index++) {
       const displayName = `Synthetic read benchmark ${index}`;
       node.run(
@@ -139,7 +139,7 @@ try {
         ? targetEvents
         : Math.floor(others / (sessionCount - 1)) + Number(index <= others % (sessionCount - 1));
     for (let start = 0; start < count; start += 2000) {
-      owner.runAurotroneAgentWriteTransaction(() => {
+      owner.runMaxAgentWriteTransaction(() => {
         for (let seq = start; seq < Math.min(count, start + 2000); seq++) {
           const role = seq % 2 === 0 ? "assistant" : "user";
           const parentId = seq > 1 ? id(seq - 1) : null;
@@ -210,10 +210,10 @@ try {
     ? undefined
     : createSyntheticWorkspace(path.join(root, "workspace"));
   const summary = {
-    format: "aurotrone-session-read-transactions-v1",
+    format: "max-session-read-transactions-v1",
     root,
     databasePath: database.path,
-    schemaVersion: owner.AUROTRONE_AGENT_SCHEMA_VERSION,
+    schemaVersion: owner.MAX_AGENT_SCHEMA_VERSION,
     sessionCount,
     eventCount,
     populatedSessions: sessionCount,
@@ -232,8 +232,8 @@ try {
   writeFileSync(path.join(root, "fixture.json"), `${JSON.stringify(summary, null, 2)}\n`);
   console.log(JSON.stringify(summary));
 } finally {
-  await owner.closeAurotroneAgentDatabasesAsync();
-  await state.closeAurotroneStateDatabaseAsync();
+  await owner.closeMaxAgentDatabasesAsync();
+  await state.closeMaxStateDatabaseAsync();
 }
 
 function createSyntheticWorkspace(workspace) {

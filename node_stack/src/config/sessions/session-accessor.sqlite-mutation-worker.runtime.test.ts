@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { on } from "node:events";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { MessageChannel } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
-import type { AurotroneAgentDatabaseWriteAdmission } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseByPath } from "../../state/aurotrone-state-db-cache.js";
+import type { MaxAgentDatabaseWriteAdmission } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseByPath } from "../../state/max-state-db-cache.js";
 import { forceFullGc } from "../../test-utils/retention.js";
 import {
   runColdMutationWorkerPort,
@@ -34,38 +34,38 @@ vi.mock("../../infra/worker-idle-gc.js", () => ({
 vi.mock("../../infra/kysely-sync-cache-state.js", () => ({
   clearNodeSqliteKyselyCacheForDatabase: () => {},
 }));
-vi.mock("../../state/aurotrone-agent-canonical-validation-receipt.js", () => ({}));
-vi.mock("../../state/aurotrone-agent-db-readonly-open.js", () => ({}));
+vi.mock("../../state/max-agent-canonical-validation-receipt.js", () => ({}));
+vi.mock("../../state/max-agent-db-readonly-open.js", () => ({}));
 // mock-isolation: Observe checkpoint requests without registering the process SQLite cache.
-vi.mock("../../state/aurotrone-state-db-cache.js", () => ({
-  closeAurotroneStateDatabaseByPath: vi.fn(),
+vi.mock("../../state/max-state-db-cache.js", () => ({
+  closeMaxStateDatabaseByPath: vi.fn(),
 }));
-vi.mock("../../state/aurotrone-agent-db-identity.js", () => ({
-  readAurotroneAgentDatabaseIdentity: () => ({
+vi.mock("../../state/max-agent-db-identity.js", () => ({
+  readMaxAgentDatabaseIdentity: () => ({
     identity: "1:2",
     birthtime: "1",
     incarnation: "fixture-incarnation",
     filename: "/fixture/agent.sqlite",
   }),
-  createAurotroneAgentDatabaseClaim: () => ({ assertCurrent() {}, release() {} }),
+  createMaxAgentDatabaseClaim: () => ({ assertCurrent() {}, release() {} }),
 }));
-vi.mock("../../state/aurotrone-agent-db-lease.js", () => ({
-  assertAurotroneAgentDatabaseLease: () => {},
+vi.mock("../../state/max-agent-db-lease.js", () => ({
+  assertMaxAgentDatabaseLease: () => {},
 }));
-vi.mock("../../state/aurotrone-agent-db-lifecycle.js", () => ({
-  readAurotroneAgentDatabaseWorkerLeaseReceipt: () => ({ leaseId: "fixture-lease" }),
+vi.mock("../../state/max-agent-db-lifecycle.js", () => ({
+  readMaxAgentDatabaseWorkerLeaseReceipt: () => ({ leaseId: "fixture-lease" }),
 }));
-vi.mock("../../state/aurotrone-agent-db-validation-cache.js", () => ({
-  getAurotroneAgentDatabaseValidation: () => undefined,
+vi.mock("../../state/max-agent-db-validation-cache.js", () => ({
+  getMaxAgentDatabaseValidation: () => undefined,
 }));
-vi.mock("../../state/aurotrone-agent-db.js", () => {
+vi.mock("../../state/max-agent-db.js", () => {
   const database = { db: { isOpen: true, isTransaction: false } };
   return {
-    borrowAurotroneAgentDatabase: () => ({ release() {} }),
-    settleAurotroneAgentDatabaseWorkerClose: () => ({ errors: [], settled: true }),
-    withAurotroneAgentDatabaseAdmission: <T>(
+    borrowMaxAgentDatabase: () => ({ release() {} }),
+    settleMaxAgentDatabaseWorkerClose: () => ({ errors: [], settled: true }),
+    withMaxAgentDatabaseAdmission: <T>(
       _options: unknown,
-      withAdmission: AurotroneAgentDatabaseWriteAdmission,
+      withAdmission: MaxAgentDatabaseWriteAdmission,
       run: (opened: typeof database) => T | Promise<T>,
     ) =>
       withAdmission((assertCurrent) => {
@@ -103,7 +103,7 @@ const coordination = {
   actorId: "fixture",
   databasePath: "/fixture/state.sqlite",
   stateContext: {
-    environment: { AUROTRONE_STATE_DIR: "/fixture" },
+    environment: { MAX_STATE_DIR: "/fixture" },
   },
 };
 
@@ -126,7 +126,7 @@ it("uses a passive checkpoint when a cold worker releases shared state", async (
     );
     parent.postMessage({ type: "mutate", coordination }, []);
     await running;
-    expect(closeAurotroneStateDatabaseByPath).toHaveBeenCalledExactlyOnceWith(
+    expect(closeMaxStateDatabaseByPath).toHaveBeenCalledExactlyOnceWith(
       coordination.databasePath,
       { checkpointMode: "PASSIVE" },
     );

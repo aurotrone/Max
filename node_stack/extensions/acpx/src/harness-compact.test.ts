@@ -4,13 +4,13 @@ import type {
   AgentHarnessAttemptParamsV2,
   AgentHarnessCompactParams,
   AgentMessage,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import {
   createPluginRuntimeMock,
   runInHarnessToolAuthorityForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AcpRuntimeHandle } from "../runtime-api.js";
 import { runAcpHarnessAttempt } from "./harness-attempt.js";
@@ -30,13 +30,13 @@ type TurnParams = {
 };
 
 const streamMock = vi.hoisted(() => ({ consume: vi.fn() }));
-vi.mock("aurotrone/plugin-sdk/acp-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/acp-runtime")>();
+vi.mock("max/plugin-sdk/acp-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/acp-runtime")>();
   return { ...actual, consumeAcpTurnStream: streamMock.consume };
 });
 const sessionMock = vi.hoisted(() => ({ entries: [] as unknown[] }));
-vi.mock("aurotrone/plugin-sdk/agent-sessions", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-sessions")>();
+vi.mock("max/plugin-sdk/agent-sessions", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/agent-sessions")>();
   return {
     ...actual,
     SessionManager: {
@@ -47,9 +47,9 @@ vi.mock("aurotrone/plugin-sdk/agent-sessions", async (importOriginal) => {
     },
   };
 });
-vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/session-transcript-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/session-transcript-runtime")>();
   return {
     ...actual,
     appendSessionTranscriptMessageByIdentityStrict: async (params: {
@@ -74,13 +74,13 @@ const usage = (used: number) =>
     size: 1_000_000,
   }) as AcpRuntimeEvent;
 
-let testState: AurotroneTestState;
+let testState: MaxTestState;
 let sessionCounter = 0;
 let sessionId = "";
 let prompts: string[] = [];
 
 beforeEach(async () => {
-  testState = await createAurotroneTestState({ prefix: "acpx-compact-", applyEnv: true });
+  testState = await createMaxTestState({ prefix: "acpx-compact-", applyEnv: true });
   sessionId = `session-${++sessionCounter}`;
   prompts = [];
   sessionMock.entries = [];

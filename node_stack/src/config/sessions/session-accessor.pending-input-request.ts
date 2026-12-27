@@ -1,13 +1,13 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import { MAX_PAYLOAD_BYTES } from "../../gateway/payload-limits.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import {
   prepareUserTurnTranscriptAnnotation,
   readUserTurnTranscriptAnnotation,
 } from "../../sessions/user-turn-transcript-annotation-message.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import type { SessionPendingInputRow } from "./session-accessor.sqlite-pending-inputs.js";
 import { sanitizeTranscriptMessageForStorage } from "./session-accessor.sqlite-transcript-store.js";
 import { readOwedKind, withPendingInputContextExclusion } from "./session-pending-input-value.js";
@@ -21,14 +21,14 @@ function resolvePendingInputRequestHash(
     return `request:${requestFingerprint}`;
   }
   // Aliases are derived sender identity, not request content; redelivery must hash the same.
-  const metadata = asOptionalRecord(message["__aurotrone"]);
+  const metadata = asOptionalRecord(message["__max"]);
   const origin = asOptionalRecord(metadata?.requesterOrigin);
   if (!origin || !Object.hasOwn(origin, "senderAliases")) {
     return sha256Hex(stableStringify(message));
   }
   const { senderAliases: _senderAliases, ...hashedOrigin } = origin;
   return sha256Hex(
-    stableStringify({ ...message, __aurotrone: { ...metadata, requesterOrigin: hashedOrigin } }),
+    stableStringify({ ...message, __max: { ...metadata, requesterOrigin: hashedOrigin } }),
   );
 }
 
@@ -54,14 +54,14 @@ function matchAcceptedPendingInputMessage(
   if (request.requestHash === acceptedHash) {
     return request;
   }
-  const origin = message["__aurotrone"]?.requesterOrigin;
+  const origin = message["__max"]?.requesterOrigin;
   if (!origin) {
     return undefined;
   }
   const legacy = preparePendingInputMessage({
     ...message,
-    __aurotrone: {
-      ...message["__aurotrone"],
+    __max: {
+      ...message["__max"],
       requesterOrigin: {
         operatorProfileId: undefined,
         messageProvider: undefined,
@@ -93,7 +93,7 @@ export type PendingInputRequest = {
   prepareMessageAfterIdempotencyCheck?: (
     message: PersistedUserTurnMessage,
   ) => PersistedUserTurnMessage | undefined;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 };
 
 export function preparePendingInputRequest(params: PendingInputRequest) {
@@ -233,7 +233,7 @@ export function matchesSessionPendingInputRequest(
   if (receipt.request_hash === resolvePendingInputRequestHash(message)) {
     return true;
   }
-  const metadata = asOptionalRecord(message["__aurotrone"]);
+  const metadata = asOptionalRecord(message["__max"]);
   if (!metadata) {
     return false;
   }
@@ -241,9 +241,9 @@ export function matchesSessionPendingInputRequest(
   delete legacyMetadata.requesterOrigin;
   const legacyMessage = { ...message };
   if (Object.keys(legacyMetadata).length) {
-    legacyMessage["__aurotrone"] = legacyMetadata;
+    legacyMessage["__max"] = legacyMetadata;
   } else {
-    delete legacyMessage["__aurotrone"];
+    delete legacyMessage["__max"];
   }
   if (receipt.request_hash === resolvePendingInputRequestHash(legacyMessage)) {
     return true;
@@ -260,7 +260,7 @@ export function matchesSessionPendingInputRequest(
     delete legacyMetadata.transport;
   }
   if (!Object.keys(legacyMetadata).length) {
-    delete legacyMessage["__aurotrone"];
+    delete legacyMessage["__max"];
   }
   return receipt.request_hash === resolvePendingInputRequestHash(legacyMessage);
 }

@@ -142,7 +142,7 @@ export function createStandaloneMockIsolationPlugins(
   const script = `(() => { const __name = (target) => target; (${installStandaloneNetworkBoundary.toString()})(${JSON.stringify(options)}); })();`;
   return [
     {
-      name: "aurotrone-control-ui-mock-isolation",
+      name: "max-control-ui-mock-isolation",
       enforce: "pre",
       configureServer(server) {
         server.middlewares.use((req, res, next) => {
@@ -169,12 +169,12 @@ export function createStandaloneMockIsolationPlugins(
       },
     },
     {
-      name: "aurotrone-control-ui-mock-http-misses",
+      name: "max-control-ui-mock-http-misses",
       enforce: "post",
       configureServer(server) {
         server.middlewares.use((req, res, next) => {
           const pathname = new URL(req.url ?? "/", "http://mock.invalid").pathname;
-          if (!/^\/(?:api|avatar|__aurotrone__|__fixtures)\//.test(pathname)) {
+          if (!/^\/(?:api|avatar|__max__|__fixtures)\//.test(pathname)) {
             next();
             return;
           }

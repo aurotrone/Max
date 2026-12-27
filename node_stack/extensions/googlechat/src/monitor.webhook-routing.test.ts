@@ -1,12 +1,12 @@
 import { EventEmitter } from "node:events";
 import type { IncomingMessage } from "node:http";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
-import { createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-test-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
+import { createMockServerResponse } from "max/plugin-sdk/test-env";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 import { verifyGoogleChatRequest } from "./auth.js";

@@ -19,14 +19,14 @@ import { useReconcileWorkerObserver } from "../../config/sessions/session-transc
 import type { SessionTranscriptReconcileWorkerMessage } from "../../config/sessions/session-transcript-reconcile.worker.js";
 import { computeBackoff } from "../../infra/backoff.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { SessionManager } from "../sessions/session-manager.js";
 import {
   buildEmbeddedRunnerAssistant,
@@ -60,7 +60,7 @@ beforeAll(async () => {
   installEmbeddedRunnerBaseE2eMocks();
   installEmbeddedRunnerBackoffE2eMocks({ computeBackoff, sleepWithAbort: async () => {} });
   installEmbeddedRunnerFastRunE2eMocks({ runEmbeddedAttempt: runAttempt });
-  vi.doMock("../models-config.js", () => ({ ensureAurotroneModelsJson: vi.fn() }));
+  vi.doMock("../models-config.js", () => ({ ensureMaxModelsJson: vi.fn() }));
   vi.doMock("./model.js", () => ({
     resolveModelAsync: async (provider: string, modelId: string) =>
       createResolvedEmbeddedRunnerModel(provider, modelId),
@@ -75,10 +75,10 @@ beforeAll(async () => {
 }, 600_000);
 
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -88,7 +88,7 @@ afterEach(async () => {
 
 function fenceProjection(target: SessionTranscriptRuntimeTarget) {
   const databaseOptions = { agentId: target.agentId };
-  const database = openAurotroneAgentDatabase(databaseOptions);
+  const database = openMaxAgentDatabase(databaseOptions);
   database.db
     .prepare("UPDATE session_transcript_index_state SET needs_rebuild = 1 WHERE session_id = ?")
     .run(target.sessionId);
@@ -145,9 +145,9 @@ function fenceProjection(target: SessionTranscriptRuntimeTarget) {
 }
 
 async function createRun(sessionId: string, model: string, staged = false) {
-  const root = tempRoots.make("aurotrone-projection-");
+  const root = tempRoots.make("max-projection-");
   const stateDir = path.join(root, "state");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const workspaceDir = path.join(root, "workspace");
   const agentDir = staged ? path.join(root, "staged", "agent") : path.join(root, "agent");
   await fs.mkdir(workspaceDir, { recursive: true });

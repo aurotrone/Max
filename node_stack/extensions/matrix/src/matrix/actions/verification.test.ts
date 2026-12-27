@@ -106,7 +106,7 @@ describe("matrix verification actions", () => {
     await expect(runSelfVerification(timeout, matched)).rejects.toThrow(error);
     expect(cancelVerification).toHaveBeenCalledWith("verification-1", {
       code: "m.user",
-      reason: "Aurotrone self-verification did not complete",
+      reason: "Max self-verification did not complete",
     });
   }
 

@@ -113,8 +113,8 @@ export function installEmbeddedRunnerBaseE2eMocks(options?: {
   vi.doMock("../prepared-model-runtime.js", () => {
     const acquire = async (input: PreparedModelRuntimeInput) => {
       if (!input.readOnly) {
-        const { ensureAurotroneModelsJson } = await import("../models-config.js");
-        await ensureAurotroneModelsJson(
+        const { ensureMaxModelsJson } = await import("../models-config.js");
+        await ensureMaxModelsJson(
           input.config,
           input.agentDir,
           input.workspaceDir !== undefined ? { workspaceDir: input.workspaceDir } : {},
@@ -179,7 +179,7 @@ export function installEmbeddedRunnerFastRunE2eMocks(
   vi.doMock("../harness/selection.js", () => ({
     selectAgentHarness: vi.fn(createMockAgentHarness),
     selectAgentHarnessForPreparedModelProviders: vi.fn(createMockAgentHarness),
-    resolveAgentHarnessPolicy: vi.fn(() => ({ runtime: "aurotrone" })),
+    resolveAgentHarnessPolicy: vi.fn(() => ({ runtime: "max" })),
     runAgentHarnessAttempt: (params: EmbeddedRunAttemptParams) =>
       options.runEmbeddedAttempt(params),
   }));
@@ -360,12 +360,12 @@ function resolveMockHarnessId(params: {
   provider?: string;
   agentHarnessId?: string;
   agentHarnessRuntimeOverride?: string;
-}): "codex" | "aurotrone" {
+}): "codex" | "max" {
   return params.provider === "codex-cli" ||
     params.agentHarnessId === "codex" ||
     params.agentHarnessRuntimeOverride === "codex"
     ? "codex"
-    : "aurotrone";
+    : "max";
 }
 
 export function installEmbeddedRunnerBackoffE2eMocks(

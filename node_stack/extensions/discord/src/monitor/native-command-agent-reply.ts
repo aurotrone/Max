@@ -1,20 +1,20 @@
-import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
+import { resolveHumanDelayConfig } from "max/plugin-sdk/agent-runtime";
 import {
   dispatchChannelInboundTurn,
   hasVisibleInboundReplyDispatch,
   isChannelPartialDeliveryError,
   type BuiltChannelInboundEventContext,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { resolveChannelStreamingBlockEnabled } from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import { resolveChannelStreamingBlockEnabled } from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { getAgentScopedMediaLocalRoots } from "max/plugin-sdk/media-runtime";
 import {
   PLUGIN_COMMAND_DISPATCH,
   type PluginCommandCatalogDecision,
-} from "aurotrone/plugin-sdk/plugin-command-runtime";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
-import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
-import { logVerbose, type createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/plugin-command-runtime";
+import type { ReplyPayload } from "max/plugin-sdk/reply-dispatch-runtime";
+import type { ResolvedAgentRoute } from "max/plugin-sdk/routing";
+import { logVerbose, type createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import type { BaseComponentInteraction, CommandInteraction } from "../internal/discord.js";
 import type { DiscordChannelConfigResolved } from "./allow-list.js";
 import {
@@ -27,7 +27,7 @@ import {
 import type { DiscordConfig, DiscordDispatchReplyFromConfig } from "./native-command.types.js";
 
 export async function dispatchDiscordNativeAgentReply(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   discordConfig: DiscordConfig;
   accountId: string;
   interaction: CommandInteraction | BaseComponentInteraction;

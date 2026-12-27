@@ -3,27 +3,27 @@ import fs from "node:fs/promises";
 import net from "node:net";
 import { expect } from "vitest";
 import { stateDirGatewayFixtureEntrypoint } from "../../src/cli/cli-entrypoint.test-support.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
 } from "../../src/infra/runtime-worker-url.js";
 import { withEnvAsync } from "../../src/test-utils/env.js";
-import { createAurotroneTestInstance } from "./aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./max-test-instance.js";
 import { runQaGatewayFixture } from "./qa-gateway-cleanup.js";
 
 export async function withSetupHealthGateway(
   flow: string,
   signal: AbortSignal,
   run: (gateway: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     port: number;
     pid: number;
     password: string;
   }) => Promise<void>,
 ): Promise<void> {
   const password = "synthetic-setup-local-password"; // pragma: allowlist secret
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     gateway: {
       mode: "local",
       bind: "loopback",
@@ -38,7 +38,7 @@ export async function withSetupHealthGateway(
     hooks: { enabled: false },
   };
   const entrypoint = resolveRuntimeWorkerUrl(stateDirGatewayFixtureEntrypoint);
-  const gateway = await createAurotroneTestInstance({
+  const gateway = await createMaxTestInstance({
     name: `setup-health-${flow}`,
     entrypoint: [
       ...resolveRuntimeWorkerArgv(entrypoint),
@@ -48,7 +48,7 @@ export async function withSetupHealthGateway(
     gatewayCommandPrefix: [process.execPath],
     config: { ...config },
     signal,
-    env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+    env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
   });
   let unrelatedConnections = 0;
   const unrelated = net.createServer((socket) => {
@@ -62,8 +62,8 @@ export async function withSetupHealthGateway(
       const unrelatedPort = (unrelated.address() as net.AddressInfo).port;
       const requestLog = gateway.state.path("gateway-requests.jsonl");
       await fs.writeFile(requestLog, "");
-      gateway.env.AUROTRONE_GATEWAY_PORT = String(gateway.port);
-      gateway.env.AUROTRONE_TEST_GATEWAY_REQUEST_LOG = requestLog;
+      gateway.env.MAX_GATEWAY_PORT = String(gateway.port);
+      gateway.env.MAX_TEST_GATEWAY_REQUEST_LOG = requestLog;
       await gateway.startGateway();
       gateway.state.applyEnv();
       config.gateway!.port = gateway.port;
@@ -73,9 +73,9 @@ export async function withSetupHealthGateway(
         await fs.writeFile(requestLog, "");
         await withEnvAsync(
           {
-            AUROTRONE_GATEWAY_URL:
+            MAX_GATEWAY_URL:
               override === "url-and-port" ? `ws://127.0.0.1:${unrelatedPort}` : undefined,
-            AUROTRONE_GATEWAY_PORT: String(unrelatedPort),
+            MAX_GATEWAY_PORT: String(unrelatedPort),
           },
           () => run({ config, port: gateway.port, pid: gateway.child!.pid!, password }),
         );

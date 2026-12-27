@@ -95,7 +95,7 @@ export function resolveChatModelPickerLabel(
     entry.agentRuntime?.id,
     ...(entry.runtimeChoices ?? []).map((choice) => choice.agentRuntime.id),
   ]);
-  return runtimeIds.has("aurotrone") && runtimeIds.has("codex") ? `${label} codex` : label;
+  return runtimeIds.has("max") && runtimeIds.has("codex") ? `${label} codex` : label;
 }
 
 export function resolveChatModelSnapshot(

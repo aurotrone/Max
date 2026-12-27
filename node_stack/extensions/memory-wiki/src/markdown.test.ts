@@ -38,8 +38,8 @@ it.each([
 });
 
 describe("human Notes blocks", () => {
-  const start = "<!-- aurotrone:human:start -->";
-  const end = "<!-- aurotrone:human:end -->";
+  const start = "<!-- max:human:start -->";
+  const end = "<!-- max:human:end -->";
   const empty = `${start}\n${end}`;
   const rendered = `# Source\n\n## Notes\n${empty}\n`;
   const notes = `Before copied markers\n${start}\nBetween copied markers\n${end}\nAfter copied markers`;
@@ -149,7 +149,7 @@ it("filters literal links while parsing CommonMark destinations", () => {
   const markdown = [
     '\\\\[[Wiki target|Alias]]\n\n[Plan](../syntheses/plan(v2).md?view=full#details "Project plan")\n\n[Escaped](../syntheses/plan\\(v3\\).md)\n\n![Image](../assets/diagram.png)',
     "[External](https://example.com/page.md)\n\n[Anchor](#details)\n\n`[Inline code](inline.md)`\n\n```markdown\n[Fenced code](fenced.md)\n```\n\n<!-- [[missing-comment]] [[Literal]] -->\n<!--\n[[missing-multiline]]\n-->\n\\[[missing-escape]] and \\[[Literal]]\n\\\\\\[[missing-odd-run]]",
-    "<!-- aurotrone:wiki:related:start -->\n\n[Generated](generated.md)\n\n<!-- aurotrone:wiki:related:end -->",
+    "<!-- max:wiki:related:start -->\n\n[Generated](generated.md)\n\n<!-- max:wiki:related:end -->",
     "[Reference][ref]\n\n[ref]: reference.md\n\n[Notes](../syntheses/plan%20notes.md)\n\n[Cafe](../syntheses/caf%C3%A9.md#menu)\n\n[Malformed](../syntheses/100%.md)",
   ].join("\n\n");
 

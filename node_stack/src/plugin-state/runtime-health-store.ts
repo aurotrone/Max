@@ -78,7 +78,7 @@ export function createRuntimeHealthStore<T extends RuntimeHealthRecordEnvelope>(
         return [...byGroup.values()];
       } catch {
         console.warn(
-          `[runtime-health] Persisted quarantine inventory is unavailable for ${options.namespace}; health warnings may be incomplete. Run aurotrone doctor to inspect state storage.`,
+          `[runtime-health] Persisted quarantine inventory is unavailable for ${options.namespace}; health warnings may be incomplete. Run max doctor to inspect state storage.`,
         );
         return [];
       }

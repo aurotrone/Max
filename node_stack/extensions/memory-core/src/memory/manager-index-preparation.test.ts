@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { serialize } from "node:v8";
-import { estimateStringChars } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { estimateStringChars } from "max/plugin-sdk/text-utility-runtime";
 import { expect, it } from "vitest";
 import {
   prepareMemoryIndexChunks,

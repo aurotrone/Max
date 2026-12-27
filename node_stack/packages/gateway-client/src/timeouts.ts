@@ -1,4 +1,4 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 
 function isTestRuntimeEnv(env: NodeJS.ProcessEnv): boolean {
   return (
@@ -82,7 +82,7 @@ export function clampConnectChallengeTimeoutMs(
 export function getConnectChallengeTimeoutMsFromEnv(
   env: NodeJS.ProcessEnv = process.env,
 ): number | undefined {
-  const raw = env.AUROTRONE_CONNECT_CHALLENGE_TIMEOUT_MS;
+  const raw = env.MAX_CONNECT_CHALLENGE_TIMEOUT_MS;
   if (raw) {
     const parsed = parseStrictPositiveInteger(raw);
     if (parsed !== undefined) {
@@ -120,8 +120,8 @@ export function resolvePreauthHandshakeTimeoutMs(params?: {
 }): number {
   const env = params?.env ?? process.env;
   const configuredTimeout =
-    env.AUROTRONE_HANDSHAKE_TIMEOUT_MS ||
-    (isTestRuntimeEnv(env) ? env.AUROTRONE_TEST_HANDSHAKE_TIMEOUT_MS : undefined);
+    env.MAX_HANDSHAKE_TIMEOUT_MS ||
+    (isTestRuntimeEnv(env) ? env.MAX_TEST_HANDSHAKE_TIMEOUT_MS : undefined);
   if (configuredTimeout) {
     const parsed = parseStrictPositiveInteger(configuredTimeout);
     if (parsed !== undefined) {

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import JSON5 from "json5";
 import {
   loadPluginMetadataSnapshot,
@@ -9,7 +9,7 @@ import {
 } from "../plugins/plugin-metadata-snapshot.js";
 import { resolveRepoBundledPluginEnv } from "./repo-bundled-plugin-env.js";
 import { validateConfigObjectRaw, validateConfigObjectRawWithPlugins } from "./validation.js";
-import { AurotroneSchemaShape } from "./zod-schema.root-shape.js";
+import { MaxSchemaShape } from "./zod-schema.root-shape.js";
 
 type DocsConfigFinding = {
   filePath: string;
@@ -46,7 +46,7 @@ type DocsConfigValidationContext = {
   pluginMetadataSnapshot: Pick<PluginMetadataSnapshot, "manifestRegistry">;
 };
 
-const ROOT_CONFIG_KEYS = new Set(Object.keys(AurotroneSchemaShape));
+const ROOT_CONFIG_KEYS = new Set(Object.keys(MaxSchemaShape));
 
 function emptyStats(filesScanned = 0): DocsConfigStats {
   return {

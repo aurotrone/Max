@@ -11,7 +11,7 @@ import { racePromiseWithAbortSignal } from "../../../infra/abort-signal.js";
 import { getRpcSourceIdentity } from "../../../sessions/session-controller.rpc-sources.js";
 import { AsyncWorkScope, getAsyncWorkSignal } from "../../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
 import { prepareClientVoiceSessionClose } from "../../../talk/client-voice-session-lifecycle.js";
 import { resolveOpenClientVoiceSessionId } from "../../../talk/client-voice-session-read.js";
 import * as voiceSessionReads from "../../../talk/client-voice-session-read.js";
@@ -82,14 +82,14 @@ describe("native Talk through the public OpenAI plugin registration", () => {
     it("restores the state directory even when the test stops waiting for its fixture", async ({
       onTestFinished,
     }) => {
-      const original = process.env.AUROTRONE_STATE_DIR;
+      const original = process.env.MAX_STATE_DIR;
       const entered = createDeferredCore();
       const fixture = withNativePlugin(async () => {
         entered.resolve();
         await release.promise;
       });
       onTestFinished(async () => {
-        const restored = process.env.AUROTRONE_STATE_DIR;
+        const restored = process.env.MAX_STATE_DIR;
         await fixture;
         expect(restored).toBe(original);
       });
@@ -155,7 +155,7 @@ describe("native Talk through the public OpenAI plugin registration", () => {
         const { result, socket } = await connectNativeSession(fixture);
         const voiceSessionId = requireString(result, "voiceSessionId");
         const target = { voiceSessionId, sessionKey: SESSION_KEY, connId: CONNECTION_ID };
-        const originalStorePath = resolveAurotroneAgentSqlitePath({ agentId: AGENT_ID });
+        const originalStorePath = resolveMaxAgentSqlitePath({ agentId: AGENT_ID });
         const entered = createDeferredCore();
         const release = createDeferredCore();
         const providerClosed = createDeferredCore();
@@ -181,22 +181,22 @@ describe("native Talk through the public OpenAI plugin registration", () => {
               options,
             );
           });
-        const env = captureEnv(["AUROTRONE_STATE_DIR"]);
+        const env = captureEnv(["MAX_STATE_DIR"]);
         let persistence: ReturnType<typeof prepareClientVoiceSessionClose> | undefined;
         let closing: Promise<boolean> | undefined;
         try {
           socket.serverEvent(nativeTranscript("accepted before close"));
           await withinTest(entered.promise, signal);
           if (transition === "source environment drift") {
-            const invalidState = path.join(process.env.AUROTRONE_STATE_DIR!, "invalid-close-source");
+            const invalidState = path.join(process.env.MAX_STATE_DIR!, "invalid-close-source");
             await fs.mkdir(
-              resolveAurotroneAgentSqlitePath({
+              resolveMaxAgentSqlitePath({
                 agentId: AGENT_ID,
-                env: { ...process.env, AUROTRONE_STATE_DIR: invalidState },
+                env: { ...process.env, MAX_STATE_DIR: invalidState },
               }),
               { recursive: true },
             );
-            setTestEnvValue("AUROTRONE_STATE_DIR", invalidState);
+            setTestEnvValue("MAX_STATE_DIR", invalidState);
           } else {
             persistence = prepareClientVoiceSessionClose();
             persistence.beginClose();
@@ -445,7 +445,7 @@ describe("native Talk through the public OpenAI plugin registration", () => {
             await idle.socket.waitForSent((frame) =>
               frame.includes(
                 control === "cancel"
-                  ? "There is no active Aurotrone run to cancel."
+                  ? "There is no active Max run to cancel."
                   : "I'm not working on an active request right now.",
               ),
             );
@@ -457,8 +457,8 @@ describe("native Talk through the public OpenAI plugin registration", () => {
             await socket.waitForSent((frame) =>
               frame.includes(
                 control === "cancel"
-                  ? "Cancelled the active Aurotrone run."
-                  : "Aurotrone is waiting on the model.",
+                  ? "Cancelled the active Max run."
+                  : "Max is waiting on the model.",
               ),
             );
             expect(activeRun.abortSignal?.aborted).toBe(control === "cancel");
@@ -495,7 +495,7 @@ describe("native Talk through the public OpenAI plugin registration", () => {
             if (control === "cancel") {
               socket.serverEvent(nativeDelegation("late-cancel", "cancel"));
               await socket.waitForSent((frame) =>
-                frame.includes("There is no active Aurotrone run to cancel."),
+                frame.includes("There is no active Max run to cancel."),
               );
               expect(upstream.runEmbeddedAgent).toHaveBeenCalledOnce();
               socket.serverEvent(nativeDelegation("after-cancel", "Start a fresh small task."));
@@ -556,7 +556,7 @@ describe("native Talk through the public OpenAI plugin registration", () => {
           invoke("talk.client.toolCall", {
             voiceSessionId: undefined,
             callId,
-            name: "aurotrone_agent_consult",
+            name: "max_agent_consult",
             args: { question: "Report status" },
           }),
         ),

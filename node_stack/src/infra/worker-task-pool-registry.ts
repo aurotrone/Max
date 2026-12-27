@@ -1,12 +1,12 @@
-import { joinOwnedWorkerTasks, type ResourceOwningPool } from "@aurotrone/worker-runtime";
+import { joinOwnedWorkerTasks, type ResourceOwningPool } from "@max/worker-runtime";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { assertAurotroneAgentWriterReleased } from "../state/aurotrone-agent-write-admission-state.js";
+import { assertMaxAgentWriterReleased } from "../state/max-agent-write-admission-state.js";
 import { throwIfSettledRejected } from "./error-graph-internal.js";
 import { releaseWorkerPoolMemoryBudget } from "./worker-memory-budget.js";
 import { workerRequestKind, type WorkerRequestKind } from "./worker-request-kind.js";
 
 const livePools = resolveGlobalSingleton(
-  Symbol.for("aurotrone.workerTaskPools"),
+  Symbol.for("max.workerTaskPools"),
   () => new Map<WeakRef<ResourceOwningPool>, WorkerRequestKind>(),
 );
 
@@ -78,7 +78,7 @@ async function closeResources(key: string): Promise<void> {
 export const closeWorkerTaskPoolResources =
   process.env.NODE_ENV === "test" || process.env.NODE_ENV === "development"
     ? (key: string) => {
-        assertAurotroneAgentWriterReleased("close process-wide reader resources");
+        assertMaxAgentWriterReleased("close process-wide reader resources");
         return closeResources(key);
       }
     : closeResources;

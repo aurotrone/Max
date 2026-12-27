@@ -5,18 +5,18 @@ import {
   type FullTextCapability,
   type TextIndex,
   type TextQuery,
-} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { memoryPathPostgresExpressions } from "aurotrone/plugin-sdk/memory-core-host-engine-schema";
+} from "max/plugin-sdk/database-engine-worker-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { memoryPathPostgresExpressions } from "max/plugin-sdk/memory-core-host-engine-schema";
 import {
   DatabaseSearchCapabilityUnavailableError,
   type MemorySource,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
   sqliteStringSet,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import { buildMatchQueryFromTerms, planKeywordSearch } from "./keyword-query.js";
 import { memoryTextSearchSchema, memoryVectorSearchSchema } from "./manager-search-schema.js";
 import {
@@ -33,13 +33,13 @@ import type {
 } from "./manager-search-types.js";
 
 type SearchDatabase = {
-  memory_index_chunks: MemorySearchRow & { model: string; aurotrone_search: unknown };
+  memory_index_chunks: MemorySearchRow & { model: string; max_search: unknown };
   memory_index_chunks_vec: { id: string; embedding: unknown };
   memory_index_sources: {
     id: number;
     path: string;
     source: MemorySource;
-    aurotrone_search: unknown;
+    max_search: unknown;
   };
 };
 type VectorRow = MemorySearchRow & { dist: number };

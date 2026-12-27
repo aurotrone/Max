@@ -1,10 +1,10 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { ArchiveLimitError } from "aurotrone/plugin-sdk/archive";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { asPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
-import { root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
+import { ArchiveLimitError } from "max/plugin-sdk/archive";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { asPositiveFiniteNumber } from "max/plugin-sdk/number-runtime";
+import { root as fsRoot } from "max/plugin-sdk/security-runtime";
 import { inspectDirFetchArchive } from "../shared/dir-fetch-archive.js";
 import {
   DIR_FETCH_DEFAULT_MAX_BYTES,

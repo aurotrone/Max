@@ -2,11 +2,11 @@ import "../test-utils/prepare-compiled-subprocesses.js";
 import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
 import { acknowledgeInternalToolResult } from "../../packages/agent-core/src/internal-hooks.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { stopSessionExecProcesses } from "./bash-process-control.js";
 import { getSession } from "./bash-process-registry.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
@@ -19,17 +19,17 @@ import {
 import { awaitRunJob, createProcessTool } from "./bash-tools.process.js";
 
 const scopeKey = "agent:main:one-shot-jobs";
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "one-shot-run-jobs",
-    env: { AUROTRONE_TEST_FAST: "0" },
+    env: { MAX_TEST_FAST: "0" },
   });
   const config = completionConfig(state.workspaceDir);
   setRuntimeConfigSnapshot(config);
   await state.writeConfig(config);
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
 });
 
 afterAll(async () => {

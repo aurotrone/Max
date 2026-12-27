@@ -1,6 +1,6 @@
 import "../../test-utils/prepare-compiled-subprocesses.js";
-import { createLlmRuntime, getAiTransportHost } from "@aurotrone/ai";
-import type { Model } from "@aurotrone/llm-core";
+import { createLlmRuntime, getAiTransportHost } from "@max/ai";
+import type { Model } from "@max/llm-core";
 import { describe, expect, it } from "vitest";
 import { makeProviderModelFixture } from "../test-helpers/provider-model-fixture.js";
 

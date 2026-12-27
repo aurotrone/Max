@@ -9,7 +9,7 @@ import { buildSubagentRunReadIndexFromRuns } from "../agents/subagents/registry/
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { SESSION_TOTAL_TOKENS_VERSION } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
@@ -28,7 +28,7 @@ const START = Date.UTC(2026, 8, 15);
 const TIMES = [START + 29_999, START + 30_000, START + 7_200_001];
 const KEY = "agent:main:dashboard:materialize";
 const BASE_ENTRY = { sessionId: "session", updatedAt: START, createdAt: START - 1_000 };
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: {
     defaults: { reasoningDefault: "stream" },
     entries: { main: {}, ops: { reasoningDefault: "on" } },
@@ -225,7 +225,7 @@ test("projects the configured reasoning default a session inherits", () => {
 });
 
 test("materializes without a clock and presents equivalent indexed and fallback snapshots without mutation", async () => {
-  await withStateDirEnv("aurotrone-row-materialize-", async ({ stateDir }) => {
+  await withStateDirEnv("max-row-materialize-", async ({ stateDir }) => {
     const key = "agent:main:subagent:materialize";
     const entry = {
       ...BASE_ENTRY,
@@ -351,7 +351,7 @@ test.each([-1, 0, 1])(
   },
 );
 
-test.each(["aurotrone", "codex"])(
+test.each(["max", "codex"])(
   "projects %s Goal accounting without mistaking built-in context for usage",
   (agentHarnessId) => {
     const goal: NonNullable<SessionEntry["goal"]> = {
@@ -379,11 +379,11 @@ test.each(["aurotrone", "codex"])(
     for (const now of TIMES) {
       const projected = presentSessionRow(materialized, { ...presentation, now }).goal;
       expect(projected).toMatchObject({
-        tokensUsed: agentHarnessId === "aurotrone" ? 5 : 130,
-        status: agentHarnessId === "aurotrone" ? "active" : "budget_limited",
-        updatedAt: agentHarnessId === "aurotrone" ? START : now,
+        tokensUsed: agentHarnessId === "max" ? 5 : 130,
+        status: agentHarnessId === "max" ? "active" : "budget_limited",
+        updatedAt: agentHarnessId === "max" ? START : now,
       });
-      expect(projected?.budgetLimitedAt).toBe(agentHarnessId === "aurotrone" ? undefined : now);
+      expect(projected?.budgetLimitedAt).toBe(agentHarnessId === "max" ? undefined : now);
     }
     expect(goal).toMatchObject({ status: "active", updatedAt: START, tokensUsed: 5 });
   },

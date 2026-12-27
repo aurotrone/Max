@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { sendDurableMessageBatch } from "max/plugin-sdk/channel-outbound";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createEmptyPluginRegistry,
   createTestRegistry,
@@ -10,12 +10,12 @@ import {
   resetGlobalHookRunner,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   requestUrl,
   useAutoCleanupTempDirTracker,
   withStateDirEnv,
-} from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { clickClackPlugin } from "../channel-plugin-api.js";
 

@@ -4,16 +4,16 @@ import {
   optionalPositiveIntegerSchema,
   readStringParam,
   resolveReactionMessageId,
-} from "aurotrone/plugin-sdk/channel-actions";
+} from "max/plugin-sdk/channel-actions";
 import type {
   ChannelMessageActionAdapter,
   ChannelMessageActionName,
   ChannelMessageToolSchemaContribution,
-} from "aurotrone/plugin-sdk/channel-contract";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { asNonArrayRecord, readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { extractToolSend } from "aurotrone/plugin-sdk/tool-send";
+} from "max/plugin-sdk/channel-contract";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { createRuntimeConfigReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { asNonArrayRecord, readStringValue } from "max/plugin-sdk/string-coerce-runtime";
+import { extractToolSend } from "max/plugin-sdk/tool-send";
 import { Type } from "typebox";
 import { inspectTelegramAccount } from "./account-inspect.js";
 import {

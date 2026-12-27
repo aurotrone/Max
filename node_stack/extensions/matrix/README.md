@@ -1,11 +1,11 @@
-# Aurotrone Matrix
+# Max Matrix
 
-Official Aurotrone channel plugin for Matrix rooms and direct messages.
+Official Max channel plugin for Matrix rooms and direct messages.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/matrix
+max plugins install @max/matrix
 ```
 
-Configure the Matrix homeserver and bot credentials in Aurotrone. The plugin lets agents join configured rooms, receive messages, and reply through Matrix.
+Configure the Matrix homeserver and bot credentials in Max. The plugin lets agents join configured rooms, receive messages, and reply through Matrix.

@@ -10,7 +10,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
 import { restoreTimersAndEnvs } from "../test-utils/mock-cleanup.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { appendSqliteTrajectoryRuntimeEvents } from "../trajectory/runtime-store.test-support.js";
@@ -41,7 +41,7 @@ const sessionKey = "agent:main:telegram:direct:owner";
 function makeEvent(params: Partial<TrajectoryEvent> & { type: string }): TrajectoryEvent {
   return {
     ts: "2026-05-18T12:04:21.000Z",
-    traceSchema: "aurotrone-trajectory",
+    traceSchema: "max-trajectory",
     schemaVersion: 1,
     traceId: "trace-1",
     source: "runtime",
@@ -52,7 +52,7 @@ function makeEvent(params: Partial<TrajectoryEvent> & { type: string }): Traject
   };
 }
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sessions-tail-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-sessions-tail-");
 
 function toolResult(name: string, extra: Partial<TrajectoryEvent> = {}) {
   return makeEvent({ type: "tool.result", data: { name, success: true }, ...extra });
@@ -83,7 +83,7 @@ describe("sessionsTailCommand", () => {
     runtime = createTestRuntime();
     mocks.callGatewayFromCliWithTransport.mockReset().mockResolvedValue({ sessions: [] });
     tmpDir = sessionDirs.make();
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(tmpDir, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(tmpDir, "state"));
     mocks.getRuntimeConfig.mockReturnValue({
       agents: {
         entries: { main: {}, ops: {} },
@@ -263,7 +263,7 @@ describe("sessionsTailCommand", () => {
     [
       "missing session before following",
       { sessionKey: "agent:main:missing", follow: true },
-      "Session not found: agent:main:missing. Run aurotrone sessions list --all-agents --json to choose a valid key.",
+      "Session not found: agent:main:missing. Run max sessions list --all-agents --json to choose a valid key.",
     ],
     [
       "blank session key",
@@ -295,7 +295,7 @@ describe("sessionsTailCommand", () => {
     ["rejected", []],
     ["interrupted", []],
   ])("selects trajectory sessions with a %s Gateway source", async (mode, expected, notice) => {
-    storePath = path.join(tmpDir, "state", "agents", "main", "agent", "aurotrone-agent.sqlite");
+    storePath = path.join(tmpDir, "state", "agents", "main", "agent", "max-agent.sqlite");
     const work = new AsyncWorkScope();
     const entries = ["older", "concurrent", "latest", "queued"].map((label, index) => ({
       label,
@@ -445,7 +445,7 @@ describe("sessionsTailCommand", () => {
 
     const run = explicitTail({ tail: "0", follow: true });
     await vi.advanceTimersByTimeAsync(0);
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     fs.writeFileSync(storePath, "not a SQLite database");
     try {
       await vi.advanceTimersByTimeAsync(1_000);
@@ -474,7 +474,7 @@ describe("sessionsTailCommand", () => {
 
   it("resolves the target store from a fully qualified non-default agent session key", async () => {
     const opsSessionKey = "agent:ops:telegram:direct:owner";
-    const opsSessionsDir = path.join(process.env.AUROTRONE_STATE_DIR!, "agents", "ops", "sessions");
+    const opsSessionsDir = path.join(process.env.MAX_STATE_DIR!, "agents", "ops", "sessions");
     const opsStorePath = path.join(opsSessionsDir, "sessions.json");
     await upsertSessionEntryCore(
       { sessionKey: opsSessionKey, storePath: opsStorePath },

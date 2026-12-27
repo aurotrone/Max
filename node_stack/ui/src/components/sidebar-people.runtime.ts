@@ -240,7 +240,7 @@ export class SidebarPeopleRuntime {
     const card =
       existing ??
       createPortaledHovercard(
-        `aurotrone-person-activity-${++nextCardId}`,
+        `max-person-activity-${++nextCardId}`,
         "session-progress-hovercard person-activity-hovercard",
       );
     this.portal.renderContents(card, () =>

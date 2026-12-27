@@ -1,14 +1,14 @@
 import { GrammyError } from "grammy";
-import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { createChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
 import {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createTelegramSpooledReplayDeferredParticipant,
@@ -57,13 +57,13 @@ function createFixture(stateDir: string) {
   };
 }
 async function withTempState<T>(fn: (fixture: ReturnType<typeof createFixture>) => Promise<T>) {
-  return withAurotroneTestState(
-    { layout: "state-only", prefix: "aurotrone-telegram-ingress-drain-", applyEnv: false },
+  return withMaxTestState(
+    { layout: "state-only", prefix: "max-telegram-ingress-drain-", applyEnv: false },
     ({ stateDir }) => fn(createFixture(stateDir)),
   );
 }
 
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   channels: { telegram: { allowFrom: ["111"], dmPolicy: "allowlist" } },
 };
 const monitorDefaults = { getConfig: () => cfg, accountId: "default" };
@@ -115,7 +115,7 @@ function forumFlag(chatId: number, isForum: boolean) {
 
 async function createTelegramMessageDispatchReplayForgetError(): Promise<unknown> {
   type ReplayGuard = Parameters<typeof commitTelegramMessageDispatchReplay>[0]["guard"];
-  type ReplayClaim = import("aurotrone/plugin-sdk/persistent-dedupe").ChannelReplayClaimHandle;
+  type ReplayClaim = import("max/plugin-sdk/persistent-dedupe").ChannelReplayClaimHandle;
   const diskError = new Error("dedupe disk write failed");
   const guard: ReplayGuard = {
     claim: async () => ({ kind: "invalid" }),
@@ -224,7 +224,7 @@ describe("createTelegramIngressMonitor", () => {
               : {}),
           },
         };
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           channels: {
             telegram: {
               ...cfg.channels?.telegram,
@@ -262,8 +262,8 @@ describe("createTelegramIngressMonitor", () => {
         } finally {
           await monitor.stop();
         }
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
 
         const restarted = createFixture(stateDir);
         expect(
@@ -411,8 +411,8 @@ describe("createTelegramIngressMonitor", () => {
       }
       expect(await queue.listPending({ limit: "all" })).toEqual([]);
       await monitor.stop();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       const restarted = createFixture(stateDir);
       expect((await restarted.queue.enqueue(eventId, payload, { laneKey })).kind).toBe("failed");
       await restarted.enqueue(5);
@@ -606,7 +606,7 @@ describe("createTelegramIngressMonitor", () => {
           from: { id: 111, is_bot: false, first_name: "Ada" },
           chat: testCase.chat,
           ...testCase.topic,
-          text: "/models@aurotrone_bot",
+          text: "/models@max_bot",
         },
       };
       const eventId = String(update.update_id).padStart(16, "0");
@@ -616,8 +616,8 @@ describe("createTelegramIngressMonitor", () => {
         payload,
         { laneKey: testCase.laneKey },
       );
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
 
       const queue = createChannelIngressQueueForTests<TelegramSpooledUpdatePayload>(queueOptions);
       const controlLaneKey = `telegram:${testCase.chat.id}:control`;
@@ -711,8 +711,8 @@ describe("createTelegramIngressMonitor", () => {
           },
         );
       }
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       const restarted = createFixture(stateDir);
       const dispatch = vi.fn<MonitorOptions["dispatch"]>(async (raw, lifecycle) => {
         expect(await restarted.queue.listClaims()).toMatchObject([{ laneKey: testCase.lane }]);
@@ -895,8 +895,8 @@ describe("createTelegramIngressMonitor", () => {
         dispatchGate.resolve();
         await (stopped ?? beforeRestart.stop());
       }
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
 
       const replayQueue =
         createChannelIngressQueueForTests<TelegramSpooledUpdatePayload>(queueOptions);
@@ -1214,8 +1214,8 @@ describe("createTelegramIngressMonitor", () => {
         expect(await queue.listClaims()).toEqual([]);
         expect(dispatch).toHaveBeenCalledOnce();
         await monitor.stop();
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
         const restarted = createFixture(stateDir);
         expect((await restarted.queue.enqueue(eventId, payload, { laneKey })).kind).toBe("failed");
         expect(await restarted.queue.listFailed?.({ limit: "all" })).toMatchObject([

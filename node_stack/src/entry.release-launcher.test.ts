@@ -14,7 +14,7 @@ it("runs CLI commands before activation and follows the selected release afterwa
   const runtime = createBuiltRuntime(root);
   const prefix = path.join(root, "git-install");
   const launcher = await writeLauncher(prefix);
-  const slot = path.join(prefix, "aurotrone");
+  const slot = path.join(prefix, "max");
   fs.symlinkSync(runtime, slot, "junction");
   const run = () =>
     runCliProcessChild({
@@ -25,20 +25,20 @@ it("runs CLI commands before activation and follows the selected release afterwa
       env: {
         ...process.env,
         NODE_OPTIONS: "",
-        AUROTRONE_RELEASE_LAUNCHER_FORWARDED: undefined,
-        AUROTRONE_STATE_DIR: path.join(root, "state"),
-        AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+        MAX_RELEASE_LAUNCHER_FORWARDED: undefined,
+        MAX_STATE_DIR: path.join(root, "state"),
+        MAX_CONFIG_PATH: path.join(root, "max.json"),
       },
       timeoutMs: 15_000,
     });
 
   const unforwarded = await run();
   expect(unforwarded.code, unforwarded.stderr).toBe(0);
-  fs.writeFileSync(path.join(runtime, ".aurotrone-launcher"), launcher);
+  fs.writeFileSync(path.join(runtime, ".max-launcher"), launcher);
   const before = await run();
   expect(before.code, before.stderr).toBe(0);
   const { version } = JSON.parse(fs.readFileSync(path.join(runtime, "package.json"), "utf8"));
-  expect(before.stdout).toContain(`Aurotrone ${version}`);
+  expect(before.stdout).toContain(`Max ${version}`);
 
   const selected = path.join(prefix, "releases", "selected");
   fs.mkdirSync(path.join(selected, "dist"), { recursive: true });
@@ -56,14 +56,14 @@ it("runs CLI commands before activation and follows the selected release afterwa
 it("holds the release lease while a process started from a prepared release runs the CLI", async () => {
   const root = dirs.make("entry-release-lease-");
   const prefix = path.join(root, "git-install");
-  const release = path.join(prefix, "releases", "r1", "aurotrone");
+  const release = path.join(prefix, "releases", "r1", "max");
   fs.mkdirSync(path.dirname(release), { recursive: true });
   fs.renameSync(createBuiltRuntime(root), release);
   // runCli lives in dist/cli; copy it so the module resolves inside the release, as installed.
   const cli = path.join(release, "dist", "cli");
   fs.rmSync(cli);
   fs.cpSync(path.resolve("dist", "cli"), cli, { recursive: true });
-  fs.symlinkSync(release, path.join(prefix, "aurotrone"), "junction");
+  fs.symlinkSync(release, path.join(prefix, "max"), "junction");
   const leases = path.join(prefix, "releases", ".leases", "r1");
   const seen = path.join(root, "leases-at-exit");
   const probe = `import fs from "node:fs"; process.on("exit", () => fs.writeFileSync(${JSON.stringify(seen)}, String(fs.existsSync(${JSON.stringify(leases)}) ? fs.readdirSync(${JSON.stringify(leases)}).length : 0)));`;
@@ -82,9 +82,9 @@ it("holds the release lease while a process started from a prepared release runs
       NODE_OPTIONS: "",
       // The resident launcher forks with IPC, so the Gateway never re-spawns for the compile cache.
       NODE_DISABLE_COMPILE_CACHE: "1",
-      AUROTRONE_RELEASE_LAUNCHER_FORWARDED: undefined,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+      MAX_RELEASE_LAUNCHER_FORWARDED: undefined,
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_CONFIG_PATH: path.join(root, "max.json"),
     },
     timeoutMs: 15_000,
   });

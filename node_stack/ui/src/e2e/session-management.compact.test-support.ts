@@ -148,13 +148,13 @@ export async function archiveSession(
   } else {
     await button(row, "Open session menu", false).click();
   }
-  const menu = surface === "header" ? "aurotrone-chat-header-session-menu" : "aurotrone-session-menu";
+  const menu = surface === "header" ? "max-chat-header-session-menu" : "max-session-menu";
   await support.activateSelfRemovingControl(menuItem(page.locator(menu), "Archive session"));
 }
 
 export async function closeArchiveUndoToast(page: Page) {
   const held = page
-    .locator("aurotrone-toast-host .app-toast")
+    .locator("max-toast-host .app-toast")
     .filter({ has: page.getByRole("button", { name: "Undo", exact: true }) })
     .first();
   await held.waitFor({ state: "visible", timeout: 10_000 });

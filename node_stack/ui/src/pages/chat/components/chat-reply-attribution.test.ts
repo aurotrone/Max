@@ -12,7 +12,7 @@ import { createReplyPreviewResolver } from "./chat-reply-preview.ts";
 
 const alice = { id: "alice", name: "Alice" };
 function userPrompt(id: string, content: string, senderId: string, senderName: string) {
-  return { role: "user", content, __aurotrone: { id, senderId, senderName } };
+  return { role: "user", content, __max: { id, senderId, senderName } };
 }
 const prompt = userPrompt("prompt", "Original question", "alice", "Alice");
 const turnSource = { replyTurnSource: { key: "prompt-render-key", message: prompt } };
@@ -133,7 +133,7 @@ function draw(
 it("renders one recipient per group and navigates from the name by persisted ID", () => {
   const { row, onOpenReply } = draw(prompt, [
     { role: "assistant", content: "First answer" },
-    { role: "assistant", content: "Second answer", __aurotrone: { replyToId: "prompt" } },
+    { role: "assistant", content: "Second answer", __max: { replyToId: "prompt" } },
   ]);
   expect(container.querySelectorAll(".chat-reply-attribution--reply")).toHaveLength(1);
   expect(container.querySelector(".chat-reply-attribution--inline")).toBeNull();
@@ -148,7 +148,7 @@ it("renders one recipient per group and navigates from the name by persisted ID"
   expect(onOpenReply).toHaveBeenCalledWith("prompt");
 });
 
-const agentAnswer = { role: "assistant", content: "Earlier answer", __aurotrone: { id: "earlier" } };
+const agentAnswer = { role: "assistant", content: "Earlier answer", __max: { id: "earlier" } };
 const jordan = { id: "jordan", name: "Jordan" };
 const typedJordan = { ...jordan, identity: { type: "profile", id: "jordan" } } as const;
 
@@ -158,7 +158,7 @@ it.each([
     role: "user",
     sender: jordan,
     original: agentAnswer,
-    strip: "Aurotrone",
+    strip: "Max",
     senderName: "Jordan",
   },
   {
@@ -166,7 +166,7 @@ it.each([
     role: "assistant",
     sender: undefined,
     original: agentAnswer,
-    strip: "Aurotrone",
+    strip: "Max",
     senderName: null,
   },
   {
@@ -176,11 +176,11 @@ it.each([
     original: untimedMessage("user", "Earlier question", {
       id: "earlier",
       senderId: "namesake",
-      senderName: "Aurotrone",
+      senderName: "Max",
       senderIdentity: { type: "profile", id: "namesake" },
     }),
-    strip: "Aurotrone",
-    senderName: "Aurotrone",
+    strip: "Max",
+    senderName: "Max",
   },
   {
     replier: "a typed participant replying to their own earlier message",
@@ -201,7 +201,7 @@ it.each([
     container = document.body.appendChild(document.createElement("div"));
     const resolveReplyPreview = createReplyPreviewResolver(
       new Map([["earlier", { message: original, messageId: "earlier-key", senderLabel: strip }]]),
-      { assistantName: "Aurotrone", userId: "alice" },
+      { assistantName: "Max", userId: "alice" },
     );
     createMessageGroupHarness(container).render(
       {
@@ -220,7 +220,7 @@ it.each([
             message: {
               role,
               content: "Reply",
-              __aurotrone: { id: "reply", replyToId: "earlier" },
+              __max: { id: "reply", replyToId: "earlier" },
             },
           },
         ],
@@ -230,7 +230,7 @@ it.each([
         showToolCalls: false,
         avatarPlacement: "none",
         userId: "alice",
-        assistantName: "Aurotrone",
+        assistantName: "Max",
         resolveReplyPreview,
       },
     );
@@ -382,10 +382,10 @@ it.each([
 );
 
 it("does not resolve a shared reply_to_current to a prompt without sender provenance", () => {
-  const unattributed = { role: "user", content: "Question", __aurotrone: { id: "current" } };
+  const unattributed = { role: "user", content: "Question", __max: { id: "current" } };
   draw(
     prompt,
-    [{ role: "assistant", content: "Answer", aurotroneDelivery: { replyToCurrent: true } }],
+    [{ role: "assistant", content: "Answer", maxDelivery: { replyToCurrent: true } }],
     true,
     "group",
     {
@@ -411,7 +411,7 @@ it.each([
     const current = {
       role: "assistant",
       content: "Answer",
-      aurotroneDelivery: { replyToCurrent: true },
+      maxDelivery: { replyToCurrent: true },
     };
     const bob = { key: "current-prompt-render-key", message: currentPrompt };
     const explicitOlder = finalTarget === "older" || !finalTarget;
@@ -452,7 +452,7 @@ it.each([
 
 it.each([
   {
-    source: { ...prompt, senderLabel: "Alice", __aurotrone: { id: "prompt", senderId: "user-123" } },
+    source: { ...prompt, senderLabel: "Alice", __max: { id: "prompt", senderId: "user-123" } },
     explicit: true,
   },
   { source: { role: "user", content: "Pending question" }, explicit: false },
@@ -495,7 +495,7 @@ function followUpGroup(
       {
         key,
         hasVisibleContent: true,
-        message: { role: "user", content: "Follow up", __aurotrone: { id: key, ...target } },
+        message: { role: "user", content: "Follow up", __max: { id: key, ...target } },
       },
     ],
   };
@@ -505,8 +505,8 @@ it.each([
   {
     role: "assistant",
     identity: { type: "agent", id: "main" },
-    name: "Aurotrone",
-    label: "Aurotrone",
+    name: "Max",
+    label: "Max",
   },
   { role: "user", identity: { type: "profile", id: "alice" }, name: "Alice", label: "You" },
   { role: "user", identity: { type: "profile", id: "jordan" }, name: "Jordan", label: "Jordan" },
@@ -517,7 +517,7 @@ it.each([
     const source = {
       role,
       content: "The original answer",
-      __aurotrone: {
+      __max: {
         id: "inline-source",
         senderIdentity: identity,
         senderId: identity.id,
@@ -528,7 +528,7 @@ it.each([
       new Map([
         ["inline-source", { message: source, messageId: "inline-source", senderLabel: name }],
       ]),
-      { assistantName: "Aurotrone", userId: "alice", userName: "Alice" },
+      { assistantName: "Max", userId: "alice", userName: "Alice" },
     );
     const onOpenReply = vi.fn();
     createMessageGroupHarness(container).render(
@@ -565,7 +565,7 @@ function drawOwnReply(
 ) {
   container = document.body.appendChild(document.createElement("div"));
   const resolveReplyPreview = createReplyPreviewResolver(new Map(), {
-    assistantName: "Aurotrone",
+    assistantName: "Max",
     userId: "alice",
     replyMessageAccess: {
       read: (id) => (id === "older" ? original : undefined),
@@ -624,7 +624,7 @@ it.each(ownReplyCases)(
         role: "user",
         content: "Earlier question",
         ...(label ? { senderLabel: label } : {}),
-        __aurotrone: { id: "older", ...sender },
+        __max: { id: "older", ...sender },
       },
       shared,
       snapshot,

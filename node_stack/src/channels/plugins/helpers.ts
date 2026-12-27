@@ -1,6 +1,6 @@
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { formatCliCommand } from "../../cli/command-format.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveChannelAccountKey } from "../../routing/account-lookup.js";
 import { DEFAULT_ACCOUNT_ID } from "../../routing/session-key.js";
 import type { ChannelSecurityDmPolicy } from "./types.core.js";
@@ -8,7 +8,7 @@ import type { ChannelPlugin } from "./types.plugin.js";
 
 export function resolveChannelDefaultAccountId<ResolvedAccount>(params: {
   plugin: ChannelPlugin<ResolvedAccount, unknown, unknown, 1 | 2>;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountIds?: string[];
 }): string {
   return (
@@ -19,8 +19,8 @@ export function resolveChannelDefaultAccountId<ResolvedAccount>(params: {
 }
 
 export function formatPairingApproveHint(channelId: string): string {
-  const listCmd = formatCliCommand(`aurotrone pairing list ${channelId}`);
-  const approveCmd = formatCliCommand(`aurotrone pairing approve ${channelId} <code>`);
+  const listCmd = formatCliCommand(`max pairing list ${channelId}`);
+  const approveCmd = formatCliCommand(`max pairing approve ${channelId} <code>`);
   return `Approve via: ${listCmd} / ${approveCmd}`;
 }
 
@@ -33,7 +33,7 @@ export function parseOptionalDelimitedEntries(value?: string): string[] | undefi
 }
 
 export function buildAccountScopedDmSecurityPolicy(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelKey: string;
   accountId?: string | null;
   fallbackAccountId?: string | null;

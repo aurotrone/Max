@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ConnectErrorDetailCodes } from "../../packages/gateway-protocol/src/connect-error-details.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { openUrl } from "../infra/browser-open.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
@@ -129,9 +129,9 @@ function openWindowsUrl(url: string) {
 }
 
 function resetFixture(profile?: string) {
-  const homeDir = tempDirs.make("aurotrone-reset-");
-  const stateDir = path.join(homeDir, profile ? `.aurotrone-${profile}` : ".aurotrone");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const homeDir = tempDirs.make("max-reset-");
+  const stateDir = path.join(homeDir, profile ? `.max-${profile}` : ".max");
+  const configPath = path.join(stateDir, "max.json");
   const workspaceDir = path.join(stateDir, "workspace");
   const credentialsDir = path.join(stateDir, "credentials");
   fs.mkdirSync(workspaceDir, { recursive: true });
@@ -144,10 +144,10 @@ function resetFixture(profile?: string) {
     withEnvAsync(
       {
         HOME: homeDir,
-        AUROTRONE_HOME: homeDir,
-        AUROTRONE_PROFILE: profile,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
+        MAX_HOME: homeDir,
+        MAX_PROFILE: profile,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
       },
       () => handleReset(scope, workspace, runtime),
     );
@@ -182,7 +182,7 @@ describe("handleReset", () => {
   it("uses active profile paths for destructive reset targets", async () => {
     const { homeDir, stateDir, configPath, credentialsDir, workspaceDir, run } =
       resetFixture("work");
-    const defaultCredentialsDir = path.join(homeDir, ".aurotrone", "credentials");
+    const defaultCredentialsDir = path.join(homeDir, ".max", "credentials");
     for (const agent of ["main", "ops"]) {
       fs.mkdirSync(path.join(stateDir, "agents", agent, "sessions"), { recursive: true });
     }
@@ -204,7 +204,7 @@ describe("handleReset", () => {
     await expect(run("config", "unused")).rejects.toThrow(configPath);
 
     expect(runtime.log).toHaveBeenCalledWith(
-      expect.stringMatching(/Failed to move to Trash \(manual delete\): .*aurotrone\.json$/),
+      expect.stringMatching(/Failed to move to Trash \(manual delete\): .*max\.json$/),
     );
   });
 
@@ -425,7 +425,7 @@ describe("probeGatewayReachable", () => {
             tlsFingerprint: "ab".repeat(32),
           },
         },
-      } satisfies AurotroneConfig,
+      } satisfies MaxConfig,
       originScopedDeviceAuth: true,
     };
     await expect(waitForGatewayReachable(options)).resolves.toEqual({ ok: true });
@@ -495,7 +495,7 @@ describe("probeGatewayReachable", () => {
     ],
     [
       "unrecognized connect error",
-      probeFailure("foreign protocol error", "NOT_AN_AUROTRONE_CONNECT_ERROR"),
+      probeFailure("foreign protocol error", "NOT_AN_MAX_CONNECT_ERROR"),
       "unreachable",
     ],
     [

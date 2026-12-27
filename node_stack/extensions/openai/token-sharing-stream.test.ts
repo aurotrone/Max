@@ -1,7 +1,7 @@
-import { buildOpenAIClientHeaders } from "@aurotrone/ai/transports";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { buildOpenAIClientHeaders } from "@max/ai/transports";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "max/plugin-sdk/plugin-entry";
 import { expect, it } from "vitest";
 import { wrapOpenAIResponsesStream } from "./responses-stream.runtime.js";
 import { buildOpenAIResponsesProviderHooks } from "./shared.js";
@@ -190,4 +190,4 @@ it("rejects an unsupported SIWC service tier", async () => {
     code: "unsupported_service_tier",
   });
 });
-import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
+import { omitNullRequestHeaders } from "max/plugin-sdk/provider-request-headers";

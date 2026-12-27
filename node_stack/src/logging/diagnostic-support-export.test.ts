@@ -49,14 +49,14 @@ describe("diagnostic support export", () => {
   }
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-support-export-"));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-support-export-"));
     vi.stubEnv("HOME", tempDir);
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(tempDir, "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", tempDir);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(tempDir, "max.json"));
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-04-22T12:00:01.000Z"));
     vi.spyOn(logTailModule, "readConfiguredLogTail").mockResolvedValue(
-      emptyLogTail(path.join(tempDir, "logs", "aurotrone.log")),
+      emptyLogTail(path.join(tempDir, "logs", "max.log")),
     );
     resetDiagnosticEventsForTest();
     resetDiagnosticStabilityRecorderForTest();
@@ -75,9 +75,9 @@ describe("diagnostic support export", () => {
   });
 
   it("includes separate redacted capabilities for the exporter and serving Gateway", async () => {
-    vi.stubGlobal("__aurotroneStandaloneBuildInfo", {
+    vi.stubGlobal("__maxStandaloneBuildInfo", {
       mode: "aot",
-      aurotrone: { version: "2026.10.3", commit: "a".repeat(40) },
+      max: { version: "2026.10.3", commit: "a".repeat(40) },
       bun: { version: "1.4.4" },
       plugins: { embedded: ["synthetic-private@example.invalid"], omitted: [] },
     });
@@ -90,7 +90,7 @@ describe("diagnostic support export", () => {
         }),
       });
       expect(readJsonEntry(entries, "runtime/capabilities.json")).toMatchObject({
-        data: { process: { flavor: "aot" }, build: { aurotrone: { commit: "a".repeat(40) } } },
+        data: { process: { flavor: "aot" }, build: { max: { commit: "a".repeat(40) } } },
       });
       expect(readJsonEntry(entries, "runtime/gateway-capabilities.json")).toHaveProperty(
         "data.process.flavor",
@@ -128,15 +128,15 @@ describe("diagnostic support export", () => {
         fs.symlinkSync(moved, capture, process.platform === "win32" ? "junction" : "dir");
         fs.rmdirSync(path.join(tempDir, "other-state"));
         fs.writeFileSync(
-          path.join(moved, ".aurotrone-private-update-capture"),
-          "aurotrone-private-update-capture-v1\n",
+          path.join(moved, ".max-private-update-capture"),
+          "max-private-update-capture-v1\n",
         );
       }
       const privatePath = path.join(capture, "private.json");
       const marker = "synthetic-retained-record-not-for-support";
       fs.writeFileSync(privatePath, JSON.stringify({ agents: { entries: { [marker]: {} } } }));
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", privatePath);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_CONFIG_PATH", privatePath);
       vi.mocked(logTailModule.readConfiguredLogTail).mockResolvedValue({
         file: privatePath,
         cursor: 1,
@@ -167,7 +167,7 @@ describe("diagnostic support export", () => {
     const numbers = Object.fromEntries(
       identifiers.map((identifier, index) => [identifier, { port: 19000 + index }]),
     );
-    writeJson(path.join(tempDir, "aurotrone.json"), {
+    writeJson(path.join(tempDir, "max.json"), {
       channels: { slack: { dms: { U1: { historyLimit: 5 }, U2: { historyLimit: 10 } } } },
       plugins: { entries: { "voice-call": { config: { numbers } } } },
     });
@@ -215,7 +215,7 @@ describe("diagnostic support export", () => {
     const proxyTlsPassphrase = "support-proxy-tls-passphrase";
     const credentialUrl =
       "wss://support-user:support-password@gateway.example/ws?token=short-token&ok=1";
-    const configPath = path.join(tempDir, "aurotrone.json");
+    const configPath = path.join(tempDir, "max.json");
     writeJson(configPath, {
       gateway: {
         mode: "local",
@@ -303,7 +303,7 @@ describe("diagnostic support export", () => {
     expect(bundle.status).toBe("written");
 
     const logTail: LogTailPayload = {
-      file: path.join(tempDir, "logs", "aurotrone.log"),
+      file: path.join(tempDir, "logs", "max.log"),
       cursor: 200,
       size: 200,
       truncated: false,
@@ -372,7 +372,7 @@ describe("diagnostic support export", () => {
             programArguments: ["--token", fakeToken],
             environment: {
               HOME: tempDir,
-              AUROTRONE_GATEWAY_TOKEN: fakeToken,
+              MAX_GATEWAY_TOKEN: fakeToken,
             },
           },
         },
@@ -426,15 +426,15 @@ describe("diagnostic support export", () => {
     expect(combined).not.toContain(requestAuthValue);
     expect(combined).not.toContain(requestTlsPassphrase);
     expect(combined).not.toContain(proxyTlsPassphrase);
-    expect(combined).not.toContain("__AUROTRONE_REDACTED__");
+    expect(combined).not.toContain("__MAX_REDACTED__");
     expect(combined).not.toContain("supportEventSecret");
     expect(combined).toContain("payload.large");
     expect(combined).toContain("gateway.http.json");
-    expect(combined).toContain("$AUROTRONE_STATE_DIR");
+    expect(combined).toContain("$MAX_STATE_DIR");
     expect(combined).toContain("<redacted-hostname>");
     expect(combined).toContain("Attach this zip to the bug report");
 
-    const sanitizedLogs = entries["logs/aurotrone-sanitized.jsonl"];
+    const sanitizedLogs = entries["logs/max-sanitized.jsonl"];
     expect(sanitizedLogs).toContain('"component":"gateway/server"');
     expect(sanitizedLogs).not.toContain("sessionId");
     expect(sanitizedLogs).not.toContain("sessionKey");
@@ -460,7 +460,7 @@ describe("diagnostic support export", () => {
       "<redacted>",
     ]);
     expect(status).toHaveProperty(
-      "data.service.command.environment.AUROTRONE_GATEWAY_TOKEN",
+      "data.service.command.environment.MAX_GATEWAY_TOKEN",
       "<redacted>",
     );
     expect(JSON.stringify(status)).toContain(
@@ -520,7 +520,7 @@ describe("diagnostic support export", () => {
     const messages = { ackReaction: "eyes" };
     const envProvider = { source: "env" };
     const execProvider = { source: "exec", timeoutMs: 500 };
-    writeJson(path.join(tempDir, "aurotrone.json"), {
+    writeJson(path.join(tempDir, "max.json"), {
       gateway: { auth: { mode: "token", token: gatewayToken } },
       tools: {
         ...tools,
@@ -606,13 +606,13 @@ describe("diagnostic support export", () => {
 
   it("redacts credential arguments in config and service snapshots without changing config", async () => {
     const opaque = "Zx81SyntheticSupportCredential4f9a0c2e77b1";
-    const configPath = path.join(tempDir, "aurotrone.json");
+    const configPath = path.join(tempDir, "max.json");
     writeJson(configPath, {
       mcp: {
         servers: {
           search: { command: "npx", args: ["-y", "example-mcp", "--api-key", opaque] },
           office: {
-            command: "aurotrone",
+            command: "max",
             args: ["mcp", "serve", "--url", "wss://gateway.example:18789", "--token", opaque],
           },
           inline: { command: "node", args: [`--client-secret=${opaque}\n${opaque}`] },
@@ -707,7 +707,7 @@ describe("diagnostic support export", () => {
   ])(
     "distinguishes absent, invalid, and empty canonical agent rosters: $agents",
     async ({ agents, expected }) => {
-      const configPath = path.join(tempDir, "aurotrone.json");
+      const configPath = path.join(tempDir, "max.json");
       fs.writeFileSync(configPath, JSON.stringify({ agents }));
       const entries = await exportEntries();
       expect(JSON.parse(entries["config/shape.json"] ?? "{}").agents).toEqual(expected);
@@ -785,10 +785,10 @@ describe("diagnostic support export", () => {
   ] as const)(
     "includes mDNS config state and recent Bonjour log summary (%s)",
     async (value, expected) => {
-      const configPath = path.join(tempDir, "aurotrone.json");
+      const configPath = path.join(tempDir, "max.json");
       writeJson(configPath, { discovery: { mdns: { mode: "minimal" } } });
       vi.mocked(logTailModule.readConfiguredLogTail).mockResolvedValue({
-        file: path.join(tempDir, "logs", "aurotrone.log"),
+        file: path.join(tempDir, "logs", "max.log"),
         cursor: 0,
         size: 0,
         truncated: false,
@@ -807,7 +807,7 @@ describe("diagnostic support export", () => {
           }),
         ],
       });
-      vi.stubEnv("AUROTRONE_DISABLE_BONJOUR", value);
+      vi.stubEnv("MAX_DISABLE_BONJOUR", value);
       const entries = await exportEntries();
       const configShape = readJsonEntry(entries, "config/shape.json");
       expect(configShape).toHaveProperty("discovery", {
@@ -835,7 +835,7 @@ describe("diagnostic support export", () => {
 
   it("keeps writing when status and health snapshots fail", async () => {
     const fakeToken = "sk-test-support-export-secret-token-1234567890";
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(tempDir, "missing-config.json"));
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(tempDir, "missing-config.json"));
 
     const entries = await exportEntries({
       readStatusSnapshot: async () => {
@@ -869,10 +869,10 @@ describe("diagnostic support export", () => {
   it("keeps writing when log tail collection fails", async () => {
     const fakeToken = "sk-test-log-tail-secret-token-1234567890";
     vi.mocked(logTailModule.readConfiguredLogTail).mockRejectedValue(
-      new Error(`log tail failed at ${tempDir}/aurotrone.log with token ${fakeToken}`),
+      new Error(`log tail failed at ${tempDir}/max.log with token ${fakeToken}`),
     );
     const entries = await exportEntries();
-    expect(entries["logs/aurotrone-sanitized.jsonl"]).toBeDefined();
+    expect(entries["logs/max-sanitized.jsonl"]).toBeDefined();
 
     const combined = Object.values(entries).join("\n");
     expect(combined).not.toContain(fakeToken);
@@ -883,7 +883,7 @@ describe("diagnostic support export", () => {
 
   it.each(["stat", "size"] as const)("keeps writing after a config %s failure", async (failure) => {
     const fakeToken = "sk-test-config-stat-secret-token-1234567890";
-    const configPath = path.join(tempDir, "aurotrone.json");
+    const configPath = path.join(tempDir, "max.json");
     fs.writeFileSync(
       configPath,
       failure === "stat" ? "{}\n" : Buffer.alloc(8 * 1024 * 1024 + 1, "{"),
@@ -921,7 +921,7 @@ describe("diagnostic support export", () => {
       fs.mkdirSync(quotedDir);
       const result = await writeDiagnosticSupportExport({ outputPath: quotedDir });
 
-      const expectedName = `aurotrone-diagnostics-2026-04-22T12-00-01-000Z-${process.pid}.zip`;
+      const expectedName = `max-diagnostics-2026-04-22T12-00-01-000Z-${process.pid}.zip`;
       expect(result.path).toBe(path.join(quotedDir, expectedName));
       expect(fs.existsSync(path.join(quotedDir, expectedName))).toBe(true);
       expect(fs.existsSync(path.join(tempDir, " quoted dir"))).toBe(false);
@@ -959,7 +959,7 @@ describe("diagnostic support export", () => {
   it("treats a blank output path as omitted and writes to the default support directory", async () => {
     const result = await writeDiagnosticSupportExport({ outputPath: "   " });
 
-    const expectedName = `aurotrone-diagnostics-2026-04-22T12-00-01-000Z-${process.pid}.zip`;
+    const expectedName = `max-diagnostics-2026-04-22T12-00-01-000Z-${process.pid}.zip`;
     expect(result.path).toBe(path.join(tempDir, "logs", "support", expectedName));
     expect(fs.existsSync(result.path)).toBe(true);
   });

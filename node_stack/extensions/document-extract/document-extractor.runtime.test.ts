@@ -1,4 +1,4 @@
-import type { WorkerTaskControl } from "aurotrone/plugin-sdk/worker-task-server";
+import type { WorkerTaskControl } from "max/plugin-sdk/worker-task-server";
 import { afterAll, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { createPdfFixture } from "./document-extractor.test-support.js";
 const { open, encodePng, page, pdf } = vi.hoisted(() => ({

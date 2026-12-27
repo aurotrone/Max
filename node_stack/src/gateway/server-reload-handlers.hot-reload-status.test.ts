@@ -1,11 +1,11 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   publishSystemEventStoreResolver,
   registerSystemEventStoreOwner,
@@ -13,7 +13,7 @@ import {
 import { createEmptyPluginRegistry } from "../plugins/registry.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { buildGatewayReloadPlan } from "./config-reload-plan.js";
 import { publishOperatorRoleConfigChange } from "./operator-role-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
@@ -57,7 +57,7 @@ vi.mock("./config-reload.js", async () => {
 });
 
 it("forwards live status and invalidates config.get on watcher commit", async () => {
-  const initialConfig = { session: { store: "/tmp/sessions.json" } } as AurotroneConfig;
+  const initialConfig = { session: { store: "/tmp/sessions.json" } } as MaxConfig;
   const pluginRegistry = createEmptyPluginRegistry();
   const broadcast = vi.fn();
   const invalidateMentions = vi.fn();
@@ -95,7 +95,7 @@ it("forwards live status and invalidates config.get on watcher commit", async ()
   expect(reloader.hotReloadStatus?.()).toBe("disabled");
 
   hoisted.onConfigCandidateCommitted?.({
-    path: "/tmp/aurotrone.json",
+    path: "/tmp/max.json",
     persistedHash: "persisted-1",
     changedPaths: ["gateway.port"],
   });
@@ -103,7 +103,7 @@ it("forwards live status and invalidates config.get on watcher commit", async ()
   expect(broadcast).toHaveBeenCalledWith(
     "config.changed",
     {
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       hash: "opaque:persisted-1",
       changedPaths: ["gateway.port"],
       ts: expect.any(Number),
@@ -115,7 +115,7 @@ it("forwards live status and invalidates config.get on watcher commit", async ()
   commit("gateway.roles");
   expect(invalidateMentions).toHaveBeenCalledOnce();
 
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const profile = ensureProfileForEmail("committed-policy@example.test");
     gatewayContext.getRuntimeConfig = () => getRuntimeConfigSnapshot() ?? initialConfig;
     gatewayContext.getCommittedRuntimeConfig = expectDefined(
@@ -136,7 +136,7 @@ it("forwards live status and invalidates config.get on watcher commit", async ()
       );
     const original = await capture();
     let duringActivation: Awaited<ReturnType<typeof capture>> | undefined;
-    const candidate: AurotroneConfig = {
+    const candidate: MaxConfig = {
       ...initialConfig,
       gateway: {
         roles: {
@@ -170,14 +170,14 @@ it("forwards live status and invalidates config.get on watcher commit", async ()
   });
 
   const retireStoreOwner = vi.fn();
-  const storeOwnerKey = Symbol.for("aurotrone.test.managedReloadStoreOwner");
+  const storeOwnerKey = Symbol.for("max.test.managedReloadStoreOwner");
   registerSystemEventStoreOwner(storeOwnerKey, retireStoreOwner);
   try {
-    const presentation: AurotroneConfig = {
+    const presentation: MaxConfig = {
       ...initialConfig,
       ui: { prefs: { sidebarEntries: ["route:usage"] } },
     };
-    const replacement: AurotroneConfig = {
+    const replacement: MaxConfig = {
       ...presentation,
       session: { store: "/tmp/replacement-sessions.json" },
     };
@@ -185,7 +185,7 @@ it("forwards live status and invalidates config.get on watcher commit", async ()
       ["ui.prefs.sidebarEntries", presentation, 0],
       ["logging.level", { ...presentation, logging: { level: "debug" } }, 0],
       ["session.store", replacement, 1],
-      ["env.AUROTRONE_STATE_DIR", replacement, 2],
+      ["env.MAX_STATE_DIR", replacement, 2],
       ["ui.prefs.sidebarEntries", replacement, 2],
     ] as const) {
       commit(path, config);

@@ -82,7 +82,7 @@ function message(role: "assistant" | "user", text: string) {
 }
 
 class SystemAgentTuiBackend implements TuiBackend {
-  readonly connection = { url: "aurotrone local" };
+  readonly connection = { url: "max local" };
 
   onEvent?: (evt: TuiEvent) => void;
   onConnected?: () => void;
@@ -152,7 +152,7 @@ class SystemAgentTuiBackend implements TuiBackend {
   async loadHistory(opts: Parameters<TuiBackend["loadHistory"]>[0]) {
     const limit = Math.min(opts.limit ?? SYSTEM_AGENT_HISTORY_LIMIT, SYSTEM_AGENT_HISTORY_LIMIT);
     return {
-      sessionId: "aurotrone",
+      sessionId: "max",
       messages: limit > 0 ? this.messages.slice(-limit) : [],
       thinkingLevel: this.route.thinkingLevel,
       verboseLevel: "off",
@@ -162,7 +162,7 @@ class SystemAgentTuiBackend implements TuiBackend {
   async listSessions(): Promise<TuiSessionList> {
     return {
       ts: Date.now(),
-      path: "aurotrone",
+      path: "max",
       count: 1,
       defaults: {
         model: this.route.model ?? null,
@@ -172,8 +172,8 @@ class SystemAgentTuiBackend implements TuiBackend {
       sessions: [
         {
           key: SYSTEM_AGENT_SESSION_KEY,
-          sessionId: "aurotrone",
-          displayName: "Aurotrone",
+          sessionId: "max",
+          displayName: "Max",
           updatedAt: Date.now(),
           thinkingLevel: this.route.thinkingLevel,
           verboseLevel: "off",
@@ -198,23 +198,23 @@ class SystemAgentTuiBackend implements TuiBackend {
       defaultId: SYSTEM_AGENT_ID,
       mainKey: "main",
       scope: "per-sender",
-      agents: [{ id: SYSTEM_AGENT_ID, kind: "system", name: "Aurotrone" }],
+      agents: [{ id: SYSTEM_AGENT_ID, kind: "system", name: "Max" }],
     };
   }
 
   async patchSession(opts: SessionsPatchParams): Promise<SessionsPatchResult> {
     if (opts.model !== undefined) {
       throw new Error(
-        "Aurotrone cannot change the model inside its active verified session. Exit and run `aurotrone onboard`, then start Aurotrone again.",
+        "Max cannot change the model inside its active verified session. Exit and run `max onboard`, then start Max again.",
       );
     }
     return {
       ok: true,
-      path: "aurotrone",
+      path: "max",
       key: SYSTEM_AGENT_SESSION_KEY,
       entry: {
-        sessionId: "aurotrone",
-        displayName: "Aurotrone",
+        sessionId: "max",
+        displayName: "Max",
         updatedAt: Date.now(),
       },
       resolved: {},
@@ -239,7 +239,7 @@ class SystemAgentTuiBackend implements TuiBackend {
     return {
       ok: true as const,
       key: SYSTEM_AGENT_SESSION_KEY,
-      entry: { sessionId: "aurotrone", updatedAt: Date.now() },
+      entry: { sessionId: "max", updatedAt: Date.now() },
     };
   }
 
@@ -289,7 +289,7 @@ class SystemAgentTuiBackend implements TuiBackend {
   private emitFinal(runId: string, sessionKey: string, text: string): void {
     const assistant = message(
       "assistant",
-      text || "Aurotrone listened and found nothing to change.",
+      text || "Max listened and found nothing to change.",
     );
     this.appendMessage(assistant);
     this.emit("chat", {
@@ -353,7 +353,7 @@ async function runSetupHandoff(
     handoff.target !== "gateway"
   ) {
     runtime.error(
-      "Setup cannot replace the inference route powering Aurotrone. Exit and run `aurotrone onboard`, then start Aurotrone again.",
+      "Setup cannot replace the inference route powering Max. Exit and run `max onboard`, then start Max again.",
     );
     return;
   }
@@ -376,7 +376,7 @@ async function runSetupHandoff(
         : hostedSetup.runHostedSearchSetup;
     await runHosted(createClackPrompter(), beforePersistentEffect, runtime);
     if (handoff.target === "gateway") {
-      runtime.log("Done — gateway settings saved. Run `aurotrone gateway restart` to apply them.");
+      runtime.log("Done — gateway settings saved. Run `max gateway restart` to apply them.");
     }
     return;
   }
@@ -427,7 +427,7 @@ export async function runSystemAgentTui(
         historyLimit: SYSTEM_AGENT_HISTORY_LIMIT,
         backend,
         config: {},
-        title: "aurotrone setup",
+        title: "max setup",
         ...(initialMessage ? { message: initialMessage } : {}),
       });
     } finally {
@@ -440,7 +440,7 @@ export async function runSystemAgentTui(
     }
     if (handoff.kind === "model-setup") {
       runtime.error(
-        "Aurotrone cannot replace its active inference route. Run `aurotrone onboard` outside this session, then start Aurotrone again.",
+        "Max cannot replace its active inference route. Run `max onboard` outside this session, then start Max again.",
       );
       return;
     }

@@ -74,7 +74,7 @@ suite.define(() => {
       } else {
         await suggestions.first().waitFor();
       }
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const frame = await takeControlUiScreenshotFrame(page, page.locator(".shell"), [welcome], {
           animations: "disabled",
           elements: [
@@ -96,7 +96,7 @@ suite.define(() => {
               text:
                 scenario === "recent"
                   ? "Recent chats"
-                  : process.env.AUROTRONE_PROOF_STAGE === "before" || scenario === "default"
+                  : process.env.MAX_PROOF_STAGE === "before" || scenario === "default"
                     ? "Default starters"
                     : "Agent starters",
               labelAt: { x: rect.x + 10, y: rect.y + rect.height + 24 },

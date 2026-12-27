@@ -1,5 +1,5 @@
 import type { CliDeps } from "../cli/deps.types.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import type { GatewayRestartEmitter } from "../infra/restart.js";
@@ -45,8 +45,8 @@ export type GatewayHotReloadPublication = {
   hasNewerSourceObservation?: () => boolean;
   checkpoint?: () => Promise<void>;
   assertInvokerOwned?: () => void;
-  sourceConfig: AurotroneConfig;
-  prepareRestartRuntimeConfig?: () => Promise<AurotroneConfig>;
+  sourceConfig: MaxConfig;
+  prepareRestartRuntimeConfig?: () => Promise<MaxConfig>;
   runtimeEnv?: NodeJS.ProcessEnv;
 };
 
@@ -58,7 +58,7 @@ export type GatewayRestartTransactionResult = {
 };
 
 export type GatewayRestartRequestOptions = {
-  prepareRuntimeConfig?: () => Promise<AurotroneConfig>;
+  prepareRuntimeConfig?: () => Promise<MaxConfig>;
 };
 
 class GatewayHotReloadCancelledError extends Error {
@@ -144,10 +144,10 @@ export type GatewayReloadHandlerParams = {
   pruneInactiveChannelAccountState: (activeChannelIds: ReadonlySet<ChannelKind>) => void;
   getChannelAutostartSuppression?: ChannelManager["getAutostartSuppression"];
   stopPostReadySidecars?: () => Promise<void> | void;
-  reloadPluginServices?: (config: AurotroneConfig, serviceIds: ReadonlySet<string>) => Promise<void>;
+  reloadPluginServices?: (config: MaxConfig, serviceIds: ReadonlySet<string>) => Promise<void>;
   reloadPlugins: (params: {
-    nextConfig: AurotroneConfig;
-    sourceConfig: AurotroneConfig;
+    nextConfig: MaxConfig;
+    sourceConfig: MaxConfig;
     changedPaths: readonly string[];
     reloadPluginIds?: ReadonlySet<string>;
     restartServiceIds?: ReadonlySet<string>;
@@ -176,7 +176,7 @@ export type GatewayReloadHandlerParams = {
   onCronRestart?: () => void;
   requestRecoveryRestart?: GatewayRestartEmitter;
   restartRecoveryAvailable?: boolean;
-  assertRestartReady?: (config: AurotroneConfig) => Promise<void> | void;
+  assertRestartReady?: (config: MaxConfig) => Promise<void> | void;
 };
 
 export type ManagedGatewayConfigReloaderParams = Omit<
@@ -189,9 +189,9 @@ export type ManagedGatewayConfigReloaderParams = Omit<
   configRevisionProjector: import("./config-revision-token.js").GatewayConfigRevisionProjector;
   minimalTestGateway: boolean;
   onReloadEnabledChange?: (enabled: boolean) => void;
-  initialConfig: AurotroneConfig;
+  initialConfig: MaxConfig;
   initialPluginInstallRecords?: Record<string, PluginInstallRecord>;
-  initialCompareConfig?: AurotroneConfig;
+  initialCompareConfig?: MaxConfig;
   initialSnapshotRawHash: string | null;
   initialAuthoredConfig: unknown;
   initialIncludedPaths?: readonly string[];
@@ -207,25 +207,25 @@ export type ManagedGatewayConfigReloaderParams = Omit<
   };
   activateRuntimeSecrets: ActivateRuntimeSecrets;
   prepareConfigCandidate?: (params: {
-    runtimeConfig: AurotroneConfig;
-    sourceConfig: AurotroneConfig;
+    runtimeConfig: MaxConfig;
+    sourceConfig: MaxConfig;
   }) => Promise<{
-    runtimeConfig: AurotroneConfig;
-    compareConfig: AurotroneConfig;
-    reapplyRuntimeOverlays?: (config: AurotroneConfig) => AurotroneConfig;
-    reapplyCompareOverlays?: (config: AurotroneConfig) => AurotroneConfig;
+    runtimeConfig: MaxConfig;
+    compareConfig: MaxConfig;
+    reapplyRuntimeOverlays?: (config: MaxConfig) => MaxConfig;
+    reapplyCompareOverlays?: (config: MaxConfig) => MaxConfig;
   }>;
-  applyRuntimeConfigOverrides?: (config: AurotroneConfig) => AurotroneConfig;
-  resolveSharedGatewaySessionGenerationForConfig: (config: AurotroneConfig) => string | undefined;
+  applyRuntimeConfigOverrides?: (config: MaxConfig) => MaxConfig;
+  resolveSharedGatewaySessionGenerationForConfig: (config: MaxConfig) => string | undefined;
   sharedGatewaySessionGenerationState: SharedGatewaySessionGenerationState;
   clients: Iterable<SharedGatewayAuthClient>;
-  prepareTerminalConfig: (plan: GatewayReloadPlan, nextConfig: AurotroneConfig) => void;
+  prepareTerminalConfig: (plan: GatewayReloadPlan, nextConfig: MaxConfig) => void;
   reconcileRuntimePolicy: (
-    nextConfig: AurotroneConfig,
+    nextConfig: MaxConfig,
     phase: "committed" | "restart",
   ) => Promise<void> | void;
-  assertRuntimeSecurityConfig?: (config: AurotroneConfig, env?: NodeJS.ProcessEnv) => void;
-  commitRuntimePolicy: (nextConfig: AurotroneConfig) => void;
+  assertRuntimeSecurityConfig?: (config: MaxConfig, env?: NodeJS.ProcessEnv) => void;
+  commitRuntimePolicy: (nextConfig: MaxConfig) => void;
   acceptTerminalConfig: (options: { retireRejectedRestart: boolean }) => void;
 };
 

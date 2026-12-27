@@ -1,10 +1,10 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asFiniteNumber } from "@max/normalization-core";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { splitTrailingAuthProfile } from "../../agents/model-ref-profile.js";
 import type { ModelRef } from "../../agents/model-ref-shared.js";
 import { normalizeModelRef } from "../../agents/model-selection-normalize.js";
 import { makeZeroUsageSnapshot } from "../../agents/usage.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { Api, Message } from "../../llm/types.js";
 import { getChildLogger } from "../../logging.js";
 import { AsyncWorkScope, captureAsyncWorkTracker } from "../../shared/async-work-scope.js";
@@ -42,7 +42,7 @@ import type { RuntimeLogger } from "./types-core.js";
 export type { RuntimeLlmAuthority } from "./runtime-model-policy.js";
 
 export type CreateRuntimeLlmOptions = {
-  getConfig?: () => AurotroneConfig | undefined;
+  getConfig?: () => MaxConfig | undefined;
   authority?: RuntimeLlmAuthority;
 };
 
@@ -55,7 +55,7 @@ const logger: RuntimeLogger = {
   error: (message, meta) => writeRuntimeLog(defaultLogger, "error", message, meta),
 };
 
-function resolveRuntimeConfig(options: CreateRuntimeLlmOptions): AurotroneConfig {
+function resolveRuntimeConfig(options: CreateRuntimeLlmOptions): MaxConfig {
   const cfg = options.getConfig?.();
   if (!cfg) {
     throw new Error("Plugin LLM completion requires an injected runtime config scope.");
@@ -65,7 +65,7 @@ function resolveRuntimeConfig(options: CreateRuntimeLlmOptions): AurotroneConfig
 
 async function resolveAgentId(params: {
   request: LlmCompleteParams;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   authority?: RuntimeLlmAuthority;
   allowAgentIdOverride: boolean;
   defaultAgentId?: string;
@@ -119,7 +119,7 @@ function buildMessages(params: {
 }
 
 export async function finalizePluginLlmCompletion(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   assertCurrent: () => void;
   hostPluginId?: string;
   suppressUsage?: boolean;

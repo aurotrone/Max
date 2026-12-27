@@ -1,7 +1,7 @@
 import path from "node:path";
 import { isMainThread, MessagePort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { Result } from "@aurotrone/normalization-core/result";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { Result } from "@max/normalization-core/result";
 import { cloneEnvWithPlatformSemantics } from "../../config/config-env-vars.js";
 import {
   getDatabaseEngineInput,
@@ -22,22 +22,22 @@ import { createSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-
 import { isUpdateRehearsalPrivateDatabase } from "../../infra/update-rehearsal-paths.js";
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
 import { artifactPreservingReads } from "../../state/artifact-preserving-state-reads.js";
-import { withFreshAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
+import { withFreshMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly-open.js";
 import {
-  registerAurotroneAgentDatabaseAsyncResource,
-  registerAurotroneAgentDatabaseReadCandidateResource,
-} from "../../state/aurotrone-agent-db-resources.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { registerAurotroneStateDatabaseAsyncResource } from "../../state/aurotrone-state-db-cache.js";
+  registerMaxAgentDatabaseAsyncResource,
+  registerMaxAgentDatabaseReadCandidateResource,
+} from "../../state/max-agent-db-resources.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { registerMaxStateDatabaseAsyncResource } from "../../state/max-state-db-cache.js";
 import {
-  executeExistingAurotroneStateRead,
-  hasActiveAurotroneStateDatabaseReadSnapshot,
+  executeExistingMaxStateRead,
+  hasActiveMaxStateDatabaseReadSnapshot,
   isArtifactPreservingStateRead,
-} from "../../state/aurotrone-state-db-readonly.js";
-import { readCustodiedDrainedSqliteSource } from "../../state/aurotrone-state-maintenance-context.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+} from "../../state/max-state-db-readonly.js";
+import { readCustodiedDrainedSqliteSource } from "../../state/max-state-maintenance-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import { captureAuthProfileCredentialAuthority } from "../../state/user-model-account-authority.js";
 import {
   registerUserModelAuthProfileSecrets,
@@ -127,11 +127,11 @@ export async function prepareAgentAuthProfileRowsRead(options: {
   const selection = getDatabaseEngineSelection();
   const postgres =
     selection?.effectiveEngines.agent === "postgres" ? selection.postgres : undefined;
-  let captured: Result<AurotroneStateWorkerContext, unknown> = (() => {
+  let captured: Result<MaxStateWorkerContext, unknown> = (() => {
     try {
       return {
         ok: true,
-        value: captureAurotroneStateWorkerContext({ env }),
+        value: captureMaxStateWorkerContext({ env }),
       };
     } catch (error) {
       return { ok: false, error };
@@ -202,14 +202,14 @@ export async function prepareAgentAuthProfileRowsRead(options: {
     }
     const root = captured.value;
     const registerOwners = () => {
-      unregisterAgent = registerAurotroneAgentDatabaseAsyncResource({
+      unregisterAgent = registerMaxAgentDatabaseAsyncResource({
         agentId,
         path: databasePath,
         revoke,
         close: dispose,
       });
       try {
-        unregisterRoot = registerAurotroneStateDatabaseAsyncResource({
+        unregisterRoot = registerMaxStateDatabaseAsyncResource({
           admission: root.admission,
           close: async () => {
             revoke();
@@ -328,7 +328,7 @@ export async function prepareAgentAuthProfileRowsRead(options: {
   };
   if (options.agentId === undefined) {
     try {
-      unregisterCandidate = registerAurotroneAgentDatabaseReadCandidateResource({
+      unregisterCandidate = registerMaxAgentDatabaseReadCandidateResource({
         path: databasePath,
         revoke,
         close: dispose,
@@ -369,7 +369,7 @@ export async function prepareAgentAuthProfileRowsRead(options: {
     !revoked &&
     isMainThread &&
     !uncached &&
-    !hasActiveAurotroneStateDatabaseReadSnapshot({ env })
+    !hasActiveMaxStateDatabaseReadSnapshot({ env })
       ? runtimeAuthProfileRowsCache.prepare(
           databasePath,
           {
@@ -434,7 +434,7 @@ async function readAgentAuthProfileRows(
 ): Promise<AuthProfileRowRead> {
   if (runMaintenanceRead) {
     return runMaintenanceRead(() => {
-      const result = withFreshAurotroneAgentDatabaseReadOnly(
+      const result = withFreshMaxAgentDatabaseReadOnly(
         ({ db }) => readAuthProfileRows(db, options.path, "agent"),
         options,
         { snapshot: true },
@@ -442,7 +442,7 @@ async function readAgentAuthProfileRows(
       return result.found ? result.value : missing;
     });
   }
-  const execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
+  const execution = await captureMaxAgentDatabaseExecutionAsync(options);
   let rows: AuthProfileRowRead | undefined;
   try {
     const result = await execution.runExisting(
@@ -512,7 +512,7 @@ function decodeAuthProfileReadRows(value: unknown): AuthProfileRowRead {
 }
 
 export async function readSharedAuthProfileRows(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   artifactPreserving = isArtifactPreservingStateRead(),
   source: "runtime" | "canonical" = "runtime",
 ): Promise<AuthProfileRowRead> {
@@ -528,7 +528,7 @@ export async function readSharedAuthProfileRows(
     !isMainThread ||
     artifactPreserving ||
     context.maintenanceScope ||
-    hasActiveAurotroneStateDatabaseReadSnapshot({ env: context.environment })
+    hasActiveMaxStateDatabaseReadSnapshot({ env: context.environment })
   ) {
     return read();
   }
@@ -546,7 +546,7 @@ export async function readSharedAuthProfileRows(
 }
 
 export async function readAuthProfileSources(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   sources: AuthProfileReadSource[],
   options: { artifactPreserving?: boolean; assertCurrent?: () => void } = {},
 ): Promise<Map<string, AuthProfileRowRead> | undefined> {
@@ -560,7 +560,7 @@ export async function readAuthProfileSources(
     options.artifactPreserving && sources.some((source) => source.kind === "shared-state")
       ? lendReusableSqliteSnapshot(context.admission.databasePath)
       : undefined;
-  const result = await runAurotroneStateWorkerOperation(
+  const result = await runMaxStateWorkerOperation(
     context,
     async (scope) => {
       await scope.execute({
@@ -623,9 +623,9 @@ export async function readAuthProfileSources(
 
 export async function readUserModelAuthProfileAsync(
   authProfileId: string,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
 ): Promise<UserModelAuthProfile | undefined> {
-  const profile = await runAurotroneStateWorkerOperation(
+  const profile = await runMaxStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({
@@ -643,9 +643,9 @@ export async function readUserModelAuthProfileAsync(
 
 export async function readPersonalCatalogProfiles(
   selection: PersonalCatalogSelection,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
 ): Promise<PersonalCatalogProfiles> {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "userModelAccounts.catalog", selection: { ...selection } },
     { context, current: true, preferIndependentWarmRead: true },

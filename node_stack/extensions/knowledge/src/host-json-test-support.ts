@@ -1,6 +1,6 @@
-import { defineFeatureContract } from "aurotrone/plugin-sdk/feature-contract";
-import { defineFeaturePlugin } from "aurotrone/plugin-sdk/feature-plugin";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { defineFeatureContract } from "max/plugin-sdk/feature-contract";
+import { defineFeaturePlugin } from "max/plugin-sdk/feature-plugin";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import { Type } from "typebox";
 
 type ProbeHandler = (action: { payload: unknown }) => Promise<{ ok: boolean; code?: string }>;
@@ -39,7 +39,7 @@ export function hostJsonBoundary(): (value: unknown) => Promise<boolean> {
         },
       },
     },
-  } as unknown as AurotronePluginApi);
+  } as unknown as MaxPluginApi);
   return async (value) => {
     probed = value;
     const result = await handler!({ payload: {} });

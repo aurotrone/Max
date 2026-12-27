@@ -1,8 +1,8 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-contracts";
+} from "max/plugin-sdk/plugin-test-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   closeVisitorFixtures,
@@ -13,7 +13,7 @@ import {
   visitorGrant,
 } from "../../extensions/visitor-access/test-api.js";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { resolveGatewayAuth } from "../../src/gateway/auth.js";
 import {
   accessOrigin,
@@ -35,16 +35,16 @@ import {
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
 } from "../../src/plugins/runtime.js";
-import { closeAurotroneStateDatabaseAsync } from "../../src/state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../src/state/max-state-db.js";
 import { resolveUserProfileGitHubAttribution } from "../../src/state/user-profile-github-identity.js";
 import { getUserProfileListItem } from "../../src/state/user-profile-list-item.test-support.js";
 import { prepareUserProfileCatalog } from "../../src/state/user-profile-list.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 import { createDeferred, withinTest } from "../helpers/promise.js";
 
 const principal = "ada@example.test";
 const unverifiedPrincipal = "unverified@example.test";
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   gateway: {
     ...githubCfg.gateway,
     trustedProxies: ["127.0.0.1"],
@@ -70,7 +70,7 @@ const connectFrame = Buffer.from(
       minProtocol: PROTOCOL_VERSION,
       maxProtocol: PROTOCOL_VERSION,
       client: {
-        id: "aurotrone-control-ui",
+        id: "max-control-ui",
         version: "dev",
         buildId: "dev",
         platform: "web",
@@ -143,13 +143,13 @@ afterEach(async () => {
   closeVisitorFixtures();
   resetPluginRuntimeStateForTest();
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
 it.for(["email", "github"] as const)(
   "enforces current %s invitations without changing canonical identity",
   async (kind, { signal }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const numeric = kind === "github";
       const clock = vi.spyOn(Date, "now").mockReturnValue(NOW);
       const grant = visitorGrant(principal);

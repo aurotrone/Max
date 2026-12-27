@@ -7,7 +7,7 @@ import {
   createApiKeyCredential,
   createAuthProfileStoreFixture,
 } from "../agents/auth-profiles/credential-fixtures.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import {
   captureSqliteDatabaseAdmissions,
@@ -21,22 +21,22 @@ import {
   readAgentDeletionJournalStatusInDatabase,
 } from "../state/agent-deletion-journal.read.js";
 import {
-  claimAurotroneAgentDatabaseLease,
-  releaseAurotroneAgentDatabaseLease,
-} from "../state/aurotrone-agent-db-lease.js";
-import { unregisterAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+  claimMaxAgentDatabaseLease,
+  releaseMaxAgentDatabaseLease,
+} from "../state/max-agent-db-lease.js";
+import { unregisterMaxAgentDatabase } from "../state/max-agent-db-registry.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db.js";
-import { INCOGNITO_AGENT_SQLITE_BASENAME } from "../state/aurotrone-agent-db.paths.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db.js";
+import { INCOGNITO_AGENT_SQLITE_BASENAME } from "../state/max-agent-db.paths.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import { repairDoctorAgentDeletionJournal } from "./doctor-agent-deletion-journal.js";
 import { maybeMigrateAuthProfileJsonStoresToSqlite } from "./doctor-auth-flat-profiles.js";
@@ -82,12 +82,12 @@ const journalRow = (db: EngineConnection, agentId: string) =>
 function makeState(prefix: string, canonical = true) {
   const directory = tempDirs.make(prefix);
   const stateDir = canonical ? fs.realpathSync.native(directory) : directory;
-  const env = { AUROTRONE_STATE_DIR: stateDir };
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  const env = { MAX_STATE_DIR: stateDir };
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   return { stateDir, env };
 }
 
-function configFor(workspace?: string): AurotroneConfig {
+function configFor(workspace?: string): MaxConfig {
   return {
     agents: { entries: { main: workspace ? { workspace } : {} } },
     plugins: { enabled: false },
@@ -96,10 +96,10 @@ function configFor(workspace?: string): AurotroneConfig {
 
 afterEach(async () => {
   try {
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     const roots = [...tempDirs.dirs].map((dir) => `${fs.realpathSync(dir)}${path.sep}`);
     for (const { location } of captureSqliteDatabaseAdmissions()) {
       if (roots.some((root) => location.startsWith(root))) {
@@ -121,7 +121,7 @@ it.each([
   ["retired", "database_paths_json", "[", false, false],
   ["retired", "cleanup_paths_json", "[", false, false],
   ["retired", "database_paths_json", "[1]", true, false],
-  ["aurotrone", "database_paths_json", "[]", false, false],
+  ["max", "database_paths_json", "[]", false, false],
   ["crestodian", "database_paths_json", "[]", true, false],
   ["retired", "database_paths_json", "[", false, true],
 ] as const)(
@@ -148,22 +148,22 @@ it.each([
       agentId,
       operationId: "unusable-deletion",
       agentDir: path.dirname(pathname),
-      workspaceDir: path.join(env.AUROTRONE_STATE_DIR, `workspace-${agentId}`),
-      sessionsDir: path.join(env.AUROTRONE_STATE_DIR, "agents", agentId, "sessions"),
+      workspaceDir: path.join(env.MAX_STATE_DIR, `workspace-${agentId}`),
+      sessionsDir: path.join(env.MAX_STATE_DIR, "agents", agentId, "sessions"),
       deleteFiles: false,
       databasePaths: externalPath ? [externalPath] : [],
     };
     beginAgentDeletionJournal(entry, { env });
     if (externalPath) {
-      unregisterAurotroneAgentDatabase({ agentId, path: externalPath, env });
+      unregisterMaxAgentDatabase({ agentId, path: externalPath, env });
     }
     beginAgentDeletionJournal(
       { ...entry, agentId: "valid", operationId: "valid-deletion" },
       { env },
     );
-    const state = openAurotroneStateDatabase({ env });
+    const state = openMaxStateDatabase({ env });
     if (complete) {
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         (database) => completeAgentDeletionJournalInDatabase(database, agentId, entry.operationId),
         { env },
       );
@@ -175,7 +175,7 @@ it.each([
     const valid = journalRow(state.db, "valid");
     const before = fs.readFileSync(pathname);
     const externalBefore = externalPath ? fs.readFileSync(externalPath) : undefined;
-    const recoveryDir = path.join(env.AUROTRONE_STATE_DIR, "agents", agentId, "recovery");
+    const recoveryDir = path.join(env.MAX_STATE_DIR, "agents", agentId, "recovery");
     if (archiveBlocked) {
       fs.writeFileSync(recoveryDir, "preserved obstruction");
     }
@@ -220,7 +220,7 @@ it.each([
     }
     expect(journalRow(state.db, "valid")).toEqual(valid);
     expect(
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         (database) => completeAgentDeletionJournalInDatabase(database, "valid", "valid-deletion"),
         { env },
       ),
@@ -267,8 +267,8 @@ it.each([
     using lock = new DatabaseSync(lockPath);
     lock.exec("CREATE TABLE coordination (id INTEGER)");
     fs.copyFileSync(lockPath, path.join(path.dirname(stores[0]!), "capture.sqlite"));
-    closeAurotroneStateDatabaseForTest();
-    const statePath = resolveAurotroneStateSqlitePath(env);
+    closeMaxStateDatabaseForTest();
+    const statePath = resolveMaxStateSqlitePath(env);
     const db = new DatabaseSync(statePath);
     db.exec("DROP TABLE agent_deletion_journal");
     const lostState =
@@ -294,8 +294,8 @@ it.each([
         db.prepare("UPDATE agent_databases SET path = ? WHERE agent_id = 'main'").run(custom);
       }
     }
-    const configPath = path.join(stateDir, "aurotrone.json");
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    const configPath = path.join(stateDir, "max.json");
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     writeJson(configPath, cfg);
     db.close();
     if (lostState) {
@@ -335,12 +335,12 @@ it.each([
     expect(repaired.changes.join("\n")).toContain("recorded a Doctor receipt");
     expect(repaired.warnings.join("\n")).toMatch(/agents add '?main'?/);
     expect(repaired.warnings.join("\n")).toContain("--non-interactive");
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     const next = await prepareDoctorDatabasePreflight();
     expect(next.agentDatabaseMigrationDiscovery?.discovery.targets).toEqual([]);
     expect(next.pendingMigrations?.filter((entry) => entry.kind === "agent") ?? []).toEqual([]);
     expect((await repairJournal(next, env)).changes).toEqual([]);
-    const state = openAurotroneStateDatabase({ env });
+    const state = openMaxStateDatabase({ env });
     const row = reconstructionRow(state.db);
     expect(row?.report_json).toEqual(
       expect.stringContaining("Reconstructed the missing agent deletion journal"),
@@ -358,8 +358,8 @@ it.each([
     );
     expect(report.held).toHaveLength(2);
     for (const [index, agentId] of ["main", "retired"].entries()) {
-      const leaseId = claimAurotroneAgentDatabaseLease({ agentId, env, path: stores[index]! });
-      releaseAurotroneAgentDatabaseLease(leaseId, { env }, "read-only");
+      const leaseId = claimMaxAgentDatabaseLease({ agentId, env, path: stores[index]! });
+      releaseMaxAgentDatabaseLease(leaseId, { env }, "read-only");
     }
     expect(readFiles(stores)).toEqual(bytes);
   },
@@ -370,18 +370,18 @@ it("keeps deletion history unavailable when only canonical SQLite sidecars survi
   const agentDir = path.join(stateDir, "agents", "retired", "agent");
   fs.mkdirSync(agentDir, { recursive: true });
   const sidecars = ["-wal", "-shm", "-journal"].map((suffix) =>
-    path.join(agentDir, `aurotrone-agent.sqlite${suffix}`),
+    path.join(agentDir, `max-agent.sqlite${suffix}`),
   );
   for (const sidecar of sidecars) {
     fs.writeFileSync(sidecar, "preserved SQLite family fragment");
   }
   const bytes = readFiles(sidecars);
-  const state = openAurotroneStateDatabase({ env });
+  const state = openMaxStateDatabase({ env });
   const preflight = await prepareDoctorDatabasePreflight({ cfg: { plugins: { enabled: false } } });
   const repaired = await repairJournal(preflight, env);
   expect(repaired.changes).toEqual([]);
   expect(repaired.warnings.join("\n")).toContain("recovery inventory is incomplete");
-  const databasePath = path.join(agentDir, "aurotrone-agent.sqlite");
+  const databasePath = path.join(agentDir, "max-agent.sqlite");
   expect(preflight.agentDatabaseMigrationDiscovery?.discovery.failures).toContainEqual({
     path: databasePath,
     reason: expect.stringContaining("without a regular main database"),
@@ -414,13 +414,13 @@ it.each([
       "retired",
       env,
       location === "renamed-canonical"
-        ? path.join(stateDir, "agents", "old-name", "agent", "aurotrone-agent.sqlite")
+        ? path.join(stateDir, "agents", "old-name", "agent", "max-agent.sqlite")
         : usesCustomDirectory
-          ? path.join(customAgentDirectory, "aurotrone-agent.sqlite")
+          ? path.join(customAgentDirectory, "max-agent.sqlite")
           : undefined,
     );
     if (location === "unregistered") {
-      unregisterAurotroneAgentDatabase({ agentId: "retired", path: retiredPath, env });
+      unregisterMaxAgentDatabase({ agentId: "retired", path: retiredPath, env });
     }
     const customDirectory = tempDirs.make("doctor-held-non-agent-parent-");
     const customDatabase = legacyDatabase(
@@ -452,13 +452,13 @@ it.each([
       cfg.agents = { ownership: "explicit", entries: { retired: {}, secondary: {} } };
       const secondDir = path.join(stateDir, "agents", "secondary", "agent");
       fs.mkdirSync(secondDir, { recursive: true });
-      const secondDatabase = path.join(secondDir, "aurotrone-agent.sqlite");
+      const secondDatabase = path.join(secondDir, "max-agent.sqlite");
       fs.linkSync(retiredPath, secondDatabase);
       const secondAuth = path.join(secondDir, "auth-profiles.json");
       const secondCatalog = path.join(secondDir, "models.json");
       const profileId = "openai-codex:default";
       const ref = {
-        source: "aurotrone-credentials",
+        source: "max-credentials",
         provider: "openai-codex",
         id: "0123456789abcdef0123456789abcdef",
       };
@@ -472,22 +472,22 @@ it.each([
       authPaths.push(secondAuth);
       aliasArtifacts.push(secondDatabase, secondAuth, secondCatalog);
     }
-    const configPath = path.join(stateDir, "aurotrone.json");
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    const configPath = path.join(stateDir, "max.json");
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     writeJson(configPath, cfg);
-    closeAurotroneStateDatabaseForTest();
-    const statePath = resolveAurotroneStateSqlitePath(env);
+    closeMaxStateDatabaseForTest();
+    const statePath = resolveMaxStateSqlitePath(env);
     const database = new DatabaseSync(statePath);
     database.exec("DROP TABLE agent_deletion_journal");
     database.close();
     const protectedPaths = [retiredPath, customDatabase, catalogPath, authPath, ...aliasArtifacts];
     const bytes = readFiles(protectedPaths);
-    const mainPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    const mainPath = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
     expect(fs.existsSync(mainPath)).toBe(false);
     const initial = await prepareDoctorDatabasePreflight();
     const reconstruction = await repairJournal(initial, env);
     expect(reconstruction.changes.join("\n")).toContain("recorded a Doctor receipt");
-    const databaseState = openAurotroneStateDatabase({ env });
+    const databaseState = openMaxStateDatabase({ env });
     expect(
       databaseState.db.prepare("SELECT count(*) AS count FROM agent_deletion_journal").get(),
     ).toEqual({
@@ -511,8 +511,8 @@ it.each([
       cfg.agents = { entries: { main: { agentDir: customAgentDirectory } } };
       writeJson(configPath, cfg);
     } else if (location === "env-selected") {
-      env.AUROTRONE_AGENT_DIR = customAgentDirectory;
-      vi.stubEnv("AUROTRONE_AGENT_DIR", customAgentDirectory);
+      env.MAX_AGENT_DIR = customAgentDirectory;
+      vi.stubEnv("MAX_AGENT_DIR", customAgentDirectory);
     }
     const runtime = {
       log() {},
@@ -522,7 +522,7 @@ it.each([
       },
     };
     for (let pass = 0; pass < 2; pass += 1) {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       const next = await prepareDoctorDatabasePreflight();
       expect((await repairJournal(next, env)).changes).toEqual([]);
       const repairPaths = listAuthProfileRepairCandidates(cfg, env).map(
@@ -532,7 +532,7 @@ it.each([
         expect(repairPaths).not.toContain(heldAuthPath);
       }
       expect(
-        listAuthProfileRepairCandidates(cfg, { ...env, AUROTRONE_AGENT_DIR: customDirectory }).map(
+        listAuthProfileRepairCandidates(cfg, { ...env, MAX_AGENT_DIR: customDirectory }).map(
           (candidate) => candidate.authPath,
         ),
       ).toContain(path.join(customDirectory, "auth-profiles.json"));
@@ -558,12 +558,12 @@ it.each([
         scannedStores: 0,
         changes: [],
       });
-      const leaseId = claimAurotroneAgentDatabaseLease({
+      const leaseId = claimMaxAgentDatabaseLease({
         agentId: "retired",
         path: retiredPath,
         env,
       });
-      releaseAurotroneAgentDatabaseLease(leaseId, { env }, "read-only");
+      releaseMaxAgentDatabaseLease(leaseId, { env }, "read-only");
       expect(readFiles(protectedPaths)).toEqual(bytes);
     }
   },

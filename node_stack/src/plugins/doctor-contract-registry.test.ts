@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { createLegacyWebhookListenerDoctorContract } from "../plugin-sdk/legacy-webhook-listener-migration.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import type * as DoctorContractRegistry from "./doctor-contract-registry.js";
@@ -134,7 +134,7 @@ describe("doctor-contract-registry module loader", () => {
         doctorContract: { configRepair: true },
       },
     );
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       models: {
         providers: {
           old: { ...providerConfig("https://models.example"), api: "openai-completions" },
@@ -306,7 +306,7 @@ describe("doctor-contract-registry module loader", () => {
       "module.exports = { resolveSessionStoreAgentIds: ({ cfg }) => [cfg.plugins.entries.demo.config.agentId, 'voice', ' '] };\n",
       "doctor-contract-api.cjs",
     );
-    mockDoctorPlugins({ id: "test-plugin", packageName: "@aurotrone/demo", rootDir: pluginRoot });
+    mockDoctorPlugins({ id: "test-plugin", packageName: "@max/demo", rootDir: pluginRoot });
 
     expect(
       await doctor.readPluginDoctorContracts({
@@ -314,7 +314,7 @@ describe("doctor-contract-registry module loader", () => {
         config: { plugins: { entries: { demo: { config: { agentId: "cards" } } } } },
         workspaceDir: pluginRoot,
         env: {},
-        pluginIds: ["@aurotrone/demo"],
+        pluginIds: ["@max/demo"],
       }),
     ).toEqual(["cards", "voice"]);
   });
@@ -452,7 +452,7 @@ describe("doctor-contract-registry selection", () => {
     },
   ])("preserves historical webhook ownership for $name", async (scenario) => {
     const { ownerId, trusted, restricted, warning, explicit = false, pins } = scenario;
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       meta: { migrations: { webhookListeners: { telegram: [] } } },
       ...(restricted ? { plugins: { allow: ["other-plugin"] } } : {}),
       channels: {
@@ -475,7 +475,7 @@ describe("doctor-contract-registry selection", () => {
       normalizeCompatibilityConfig: () => {
         throw new Error("deferred repair ran");
       },
-      normalizeHistoricalWebhookConfig: ({ cfg }: { cfg: AurotroneConfig }) => ({
+      normalizeHistoricalWebhookConfig: ({ cfg }: { cfg: MaxConfig }) => ({
         ...listener.normalizeCompatibilityConfig({ cfg }),
         historicalWebhookAccountIds: ["default"],
         ...(warning ? { warnings: [warning] } : {}),
@@ -771,7 +771,7 @@ describe("doctor-contract-registry selection", () => {
   it("selects a mixed-case manifest Doctor owner from its canonical config entry", async () => {
     mockContract(
       {
-        normalizeCompatibilityConfig: ({ cfg }: { cfg: AurotroneConfig }) => ({
+        normalizeCompatibilityConfig: ({ cfg }: { cfg: MaxConfig }) => ({
           config: { ...cfg, repairedBy: "MiXeD-upgrade-proof" },
           changes: ["mixed-case owner repaired config"],
         }),
@@ -894,7 +894,7 @@ it.each([
     trusted = true,
     declared = true,
     enabled = true,
-    packageName = "@aurotrone/demo",
+    packageName = "@max/demo",
     refuses = false,
   }) => {
     const stateDir = makeTempDir();
@@ -907,7 +907,7 @@ it.each([
       findSources: () => [source],
     });
     retainedConfigDoctorMock.mockReturnValue({
-      packageName: "@aurotrone/demo",
+      packageName: "@max/demo",
       stateMigrations: [migration],
     });
     const owner = createPluginManifestRecordFixture({
@@ -921,7 +921,7 @@ it.each([
     const params = {
       candidateRoot: stateDir,
       config: { plugins: { entries: { demo: { enabled } } } },
-      env: { HOME: stateDir, AUROTRONE_STATE_DIR: stateDir, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+      env: { HOME: stateDir, MAX_STATE_DIR: stateDir, MAX_DISABLE_BUNDLED_PLUGINS: "1" },
       stateDir,
       manifestRegistry: { plugins: [owner], diagnostics: [] },
     };
@@ -930,7 +930,7 @@ it.each([
       .filter(doctor.isTrustedForDurableStores);
     const check = migrationResources.assertPluginStateRetention(records, params);
     if (refuses) {
-      await expect(check).rejects.toThrow("Install Aurotrone 2026.9.7");
+      await expect(check).rejects.toThrow("Install Max 2026.9.7");
     } else {
       await expect(check).resolves.toBeUndefined();
     }

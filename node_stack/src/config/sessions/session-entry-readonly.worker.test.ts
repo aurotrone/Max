@@ -12,11 +12,11 @@ import { syncBuiltinESMExports } from "node:module";
 import { dirname, join } from "node:path";
 import { backup, type DatabaseSync } from "node:sqlite";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   createWorkerNativeSectionState,
   createWorkerTaskControl,
-} from "@aurotrone/worker-runtime/worker";
+} from "@max/worker-runtime/worker";
 import { expect, it, vi } from "vitest";
 import * as nodeSqlite from "../../infra/node-sqlite.js";
 import { SQLITE_BYTE_PAGE_ROWS } from "../../infra/sqlite-byte-page.js";
@@ -25,21 +25,21 @@ import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transactio
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { getWorkerMessageMetrics } from "../../infra/worker-message-metrics.js";
 import { NativeWorker } from "../../infra/worker-native-handle.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { AurotroneAgentDatabaseReadOnlyScope } from "../../state/aurotrone-agent-db-readonly-scope.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db-lifecycle.js";
+import { MaxAgentDatabaseReadOnlyScope } from "../../state/max-agent-db-readonly-scope.js";
 import {
   invalidateRegisteredAgentDatabasesMemo,
-  prepareAurotroneAgentDatabaseRegistrySnapshotRead,
-} from "../../state/aurotrone-agent-db-registry-listing.js";
-import { invalidateAurotroneAgentCanonicalValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
+  prepareMaxAgentDatabaseRegistrySnapshotRead,
+} from "../../state/max-agent-db-registry-listing.js";
+import { invalidateMaxAgentCanonicalValidation } from "../../state/max-agent-db-validation-cache.js";
 import {
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  MAX_AGENT_SCHEMA_VERSION,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import { SessionMetadataUnavailableError } from "../../state/session-metadata-unavailable-error.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import * as entryReads from "./session-accessor.sqlite-entry-read.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import {
@@ -73,7 +73,7 @@ const databaseTarget = ({ agentId, path }: { agentId: string; path: string }) =>
 const sessionEntry = (sessionId = "original") => ({ sessionId, updatedAt: 1 });
 
 function createEntryFixture(env: NodeJS.ProcessEnv) {
-  const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  const database = openMaxAgentDatabase({ agentId: "main", env });
   const sessionKey = "agent:main:readonly-entry";
   writeSessionEntry(database, sessionKey, sessionEntry());
   const scope = {
@@ -87,7 +87,7 @@ function createEntryFixture(env: NodeJS.ProcessEnv) {
 }
 
 it("hydrates only selected entries in a worker listing", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const { database, scope } = createEntryFixture(env);
     for (let index = 0; index < 32; index++) {
       writeSessionEntry(database, `agent:main:unrelated-${index}`, {
@@ -108,7 +108,7 @@ it("hydrates only selected entries in a worker listing", () =>
   }));
 
 it("pages by metadata bytes and returns every session in a complete listing", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const { database, scope } = createEntryFixture(env);
     const keys = Array.from(
       { length: 128 },
@@ -146,7 +146,7 @@ it("pages by metadata bytes and returns every session in a complete listing", ()
   }));
 
 it("delivers the resident store projection through bounded worker pages", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const { database, scope } = createEntryFixture(env);
     const keys = Array.from(
       { length: 128 },
@@ -177,7 +177,7 @@ it("delivers the resident store projection through bounded worker pages", () =>
   }));
 
 it("validates the whole roster once while reading multiple pages of one snapshot", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const { database, scope } = createEntryFixture(env);
     const keys = Array.from(
       { length: SQLITE_BYTE_PAGE_ROWS },
@@ -188,8 +188,8 @@ it("validates the whole roster once while reading multiple pages of one snapshot
         writeSessionEntry(database, key, sessionEntry(key));
       }
     });
-    invalidateAurotroneAgentCanonicalValidation(database);
-    const statements = channel("aurotrone.database.statement");
+    invalidateMaxAgentCanonicalValidation(database);
+    const statements = channel("max.database.statement");
     let fullScans = 0;
     const countValidation = (event: unknown) => {
       if (
@@ -223,8 +223,8 @@ it("validates the whole roster once while reading multiple pages of one snapshot
   }));
 
 it("reuses listing revisions and invalidates sibling edits and reopened readers", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:catalog-revision";
     const listed = (category: string) => [{ sessionKey, entry: { updatedAt: 1, category } }];
     writeSessionEntry(database, sessionKey, {
@@ -233,9 +233,9 @@ it("reuses listing revisions and invalidates sibling edits and reopened readers"
       category: "Team",
     });
     const target = databaseTarget(database);
-    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeMaxAgentDatabaseByPathAsync(database.path, database.agentId);
     const peer = nodeSqlite.openNodeSqliteDatabase(target.path);
-    const retained = new AurotroneAgentDatabaseReadOnlyScope();
+    const retained = new MaxAgentDatabaseReadOnlyScope();
     const read = (ifRevision?: string) =>
       readSessionEntryList({
         kind: "session-entry-list",
@@ -290,8 +290,8 @@ it("reuses listing revisions and invalidates sibling edits and reopened readers"
   }));
 
 it("resolves runtime targets and refuses replacement by a newer schema", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const sessionId = "runtime-target-session";
     const sessionKey = "agent:main:persisted-target";
     replaceSessionEntrySync({ agentId: "main", env, sessionKey }, sessionEntry(sessionId));
@@ -332,10 +332,10 @@ it("resolves runtime targets and refuses replacement by a newer schema", () =>
 
     const replacement = `${database.path}.replacement`;
     await backup(requireNativeSqliteDatabase(database.db), replacement);
-    await closeAurotroneAgentDatabaseByPathAsync(database.path);
+    await closeMaxAgentDatabaseByPathAsync(database.path);
     const peer = new (nodeSqlite.requireNodeSqlite().DatabaseSync)(replacement);
     try {
-      peer.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION + 1}`);
+      peer.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION + 1}`);
     } finally {
       peer.close();
     }
@@ -344,7 +344,7 @@ it("resolves runtime targets and refuses replacement by a newer schema", () =>
   }));
 
 it("reads session projections in the worker and observes the next sibling commit", () =>
-  withAurotroneTestState({ label: "readonly-entry-projection-boundary" }, async ({ env }) => {
+  withMaxTestState({ label: "readonly-entry-projection-boundary" }, async ({ env }) => {
     const { database, scope } = createEntryFixture(env);
     const before = await readSessionEntryReadOnlyInWorker(scope);
     expect(before).toMatchObject({ sessionId: "original" });
@@ -369,7 +369,7 @@ it("reads session projections in the worker and observes the next sibling commit
 it.each([false, true])(
   "returns unreadable-store data only after its connection closes (close failure: %s)",
   (failClose) =>
-    withAurotroneTestState({ label: "readonly-entry-open-failure" }, async ({ env, path }) => {
+    withMaxTestState({ label: "readonly-entry-open-failure" }, async ({ env, path }) => {
       const storePath = path("unreadable.sqlite");
       writeFileSync(storePath, "Not a SQLite database");
       const closeError = sqliteError("native read close failed");
@@ -422,14 +422,14 @@ it.each([false, true])(
 it.each(["schema-retained", "schema-disposable", "row", "rollback"] as const)(
   "classifies selected-row failures only after reader cleanup: %s",
   (mode) =>
-    withAurotroneTestState({ label: "readonly-entry-error" }, async ({ env }) => {
+    withMaxTestState({ label: "readonly-entry-error" }, async ({ env }) => {
       const { database, scope } = createEntryFixture(env);
       const schema = mode.startsWith("schema");
       const disposable = mode === "schema-disposable";
       if (schema) {
         database.db.exec("DROP TABLE board_widgets");
         if (disposable) {
-          await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
+          await closeMaxAgentDatabaseByPathAsync(database.path, database.agentId);
         }
       } else {
         loadSessionEntryReadOnlyInScope(scope);
@@ -489,7 +489,7 @@ it.each(["schema-retained", "schema-disposable", "row", "rollback"] as const)(
 );
 
 it("keeps source refusal outside the ordinary row-error result", () =>
-  withAurotroneTestState({ label: "readonly-entry-source" }, async ({ env }) => {
+  withMaxTestState({ label: "readonly-entry-source" }, async ({ env }) => {
     const { scope } = createEntryFixture(env);
     const refusal = sqliteError("retained source changed");
     expect(() =>
@@ -500,7 +500,7 @@ it("keeps source refusal outside the ordinary row-error result", () =>
   }));
 
 it("propagates raw worker failure without calling the optional-data consumer", () =>
-  withAurotroneTestState({ label: "readonly-entry-transport" }, async ({ env, path }) => {
+  withMaxTestState({ label: "readonly-entry-transport" }, async ({ env, path }) => {
     const failure = new Error("worker could not start");
     using _ = vi.spyOn(sessionStoreLane.pool, "run").mockRejectedValueOnce(failure);
     const consume = vi.fn(async () => undefined);
@@ -521,8 +521,8 @@ it("propagates raw worker failure without calling the optional-data consumer", (
   }));
 
 it("retains the scoped registry witness even when the first read rejects before returning a snapshot", () =>
-  withAurotroneTestState({ label: "readonly-registry-witness" }, async ({ env }) => {
-    const prepared = prepareAurotroneAgentDatabaseRegistrySnapshotRead({ env }, () => false);
+  withMaxTestState({ label: "readonly-registry-witness" }, async ({ env }) => {
+    const prepared = prepareMaxAgentDatabaseRegistrySnapshotRead({ env }, () => false);
     const pending = prepared.read();
     invalidateRegisteredAgentDatabasesMemo({ env });
     await expect(pending).rejects.toThrow("registry changed");
@@ -530,7 +530,7 @@ it("retains the scoped registry witness even when the first read rejects before 
   }));
 
 it("returns unavailable registry facts as locator data without catching candidate escape", () =>
-  withAurotroneTestState({ label: "readonly-target-result" }, async ({ env, path }) => {
+  withMaxTestState({ label: "readonly-target-result" }, async ({ env, path }) => {
     const request = {
       agentId: "main",
       storePath: path("shared.sqlite"),
@@ -551,15 +551,15 @@ it.runIf(process.platform !== "win32").each([
 ])(
   "retains logical $logicalAgentId through its consumer (retargeted: $retarget, canonical: $canonical)",
   async ({ retarget, logicalAgentId, canonical }) => {
-    await withAurotroneTestState({ label: "readonly-store-alias" }, async ({ env, path }) => {
-      const original = openAurotroneAgentDatabase({ agentId: "main", env });
+    await withMaxTestState({ label: "readonly-store-alias" }, async ({ env, path }) => {
+      const original = openMaxAgentDatabase({ agentId: "main", env });
       const sessionKey = `agent:${logicalAgentId}:alias`;
       writeSessionEntry(original, sessionKey, sessionEntry());
       if (logicalAgentId !== "main") {
         writeSessionEntry(original, "agent:main:alias", sessionEntry("other-agent"));
       }
       const replacement = retarget
-        ? openAurotroneAgentDatabase({ agentId: "main", path: path("replacement.sqlite"), env })
+        ? openMaxAgentDatabase({ agentId: "main", path: path("replacement.sqlite"), env })
         : undefined;
       const alias = canonical ? original.path : path("custom.sqlite");
       if (!canonical) {
@@ -621,11 +621,11 @@ it.runIf(process.platform !== "win32").each([
 it.each(["logical", "omitted", "empty", "handoff"] as const)(
   "fences the selected SQLite alias after a %s store read releases its initial owner",
   (locator) =>
-    withAurotroneTestState({ label: "currency-selected-store-alias" }, async (state) => {
+    withMaxTestState({ label: "currency-selected-store-alias" }, async (state) => {
       const openAt = (name: string) =>
-        openAurotroneAgentDatabase({
+        openMaxAgentDatabase({
           agentId: "main",
-          path: state.statePath(name, "aurotrone-agent.sqlite"),
+          path: state.statePath(name, "max-agent.sqlite"),
           env: state.env,
         });
       const original = openAt("original");
@@ -645,7 +645,7 @@ it.each(["logical", "omitted", "empty", "handoff"] as const)(
       symlinkSync(dirname(original.path), alias, linkType);
       mkdirSync(state.sessionsDir(), { recursive: true });
       const logicalParent = realpathSync(state.sessionsDir());
-      const selectedSqlite = join(state.agentDir(), "aurotrone-agent.sqlite");
+      const selectedSqlite = join(state.agentDir(), "max-agent.sqlite");
       expect(realpathSync(selectedSqlite)).toBe(realpathSync(original.path));
       const scope = {
         agentId: "main",
@@ -740,7 +740,7 @@ it.each(["logical", "omitted", "empty", "handoff"] as const)(
 it.each(["single", "batch"] as const)(
   "admits cold %s reads through their worker before retaining invalidation facts",
   (kind) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const { database, scope } = createEntryFixture(state.env);
       const coldPath = state.path("cold-rows.sqlite");
       await backup(requireNativeSqliteDatabase(database.db), coldPath);

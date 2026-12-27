@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import { beforeEach, expect, it } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../../utils/message-channel-constants.js";
 import { createAccountScopedConversationBindingManager } from "./account-scoped-conversation-bindings.js";
 import { resolveBoundDeliveryDestination } from "./bound-delivery-router.js";
@@ -76,8 +76,8 @@ it.each`
 });
 
 it("creates the store cold, then lists destinations and prunes expiry without host SQL", async () => {
-  await withAurotroneTestState({ label: "bound-destination-worker-list" }, async () => {
-    const databasePath = resolveAurotroneStateSqlitePath();
+  await withMaxTestState({ label: "bound-destination-worker-list" }, async () => {
+    const databasePath = resolveMaxStateSqlitePath();
     await expect(fs.stat(databasePath)).rejects.toMatchObject({ code: "ENOENT" });
     await withoutHostSql(async () => {
       expect(
@@ -88,7 +88,7 @@ it("creates the store cold, then lists destinations and prunes expiry without ho
       ).toBeNull();
     });
     expect((await fs.stat(databasePath)).isFile()).toBe(true);
-    const { db } = openAurotroneStateDatabase();
+    const { db } = openMaxStateDatabase();
     expect(db.prepare("SELECT COUNT(*) AS count FROM current_conversation_bindings").get()).toEqual(
       { count: 0 },
     );

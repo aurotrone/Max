@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import {
   cloneEnvWithPlatformSemantics,
   resetPublishedConfigRuntimeEnv,
@@ -78,7 +78,7 @@ export function getGatewayStartGuardErrors(params: {
   }
   if (!params.configExists) {
     return [
-      `Missing config. Run \`${formatCliCommand("aurotrone setup")}\` or set gateway.mode=local (or pass --allow-unconfigured).`,
+      `Missing config. Run \`${formatCliCommand("max setup")}\` or set gateway.mode=local (or pass --allow-unconfigured).`,
     ];
   }
   return [
@@ -86,7 +86,7 @@ export function getGatewayStartGuardErrors(params: {
       ? [
           "Gateway start blocked: existing config is missing gateway.mode.",
           "Treat this as suspicious or clobbered config.",
-          `Re-run \`${formatCliCommand("aurotrone onboard --mode local")}\` or \`${formatCliCommand("aurotrone setup")}\`, set gateway.mode=local manually, or pass --allow-unconfigured.`,
+          `Re-run \`${formatCliCommand("max onboard --mode local")}\` or \`${formatCliCommand("max setup")}\`, set gateway.mode=local manually, or pass --allow-unconfigured.`,
         ].join(" ")
       : `Gateway start blocked: set gateway.mode=local (current: ${params.mode}) or pass --allow-unconfigured.`,
     `Config write audit: ${CONFIG_AUDIT_STORE_LABEL}`,
@@ -104,8 +104,8 @@ async function pinGatewayRunRuntimePaths(): Promise<void> {
 
 const GATEWAY_RESET_SELECTION_ENV_KEYS = new Set([
   ...GATEWAY_CONFIG_SELECTION_ENV_KEYS,
-  "AUROTRONE_PROFILE",
-  "AUROTRONE_WORKSPACE_DIR",
+  "MAX_PROFILE",
+  "MAX_WORKSPACE_DIR",
 ]);
 
 function resolveGatewayConfigSelectionSignature(env: NodeJS.ProcessEnv): string {
@@ -119,7 +119,7 @@ function snapshotGatewayConfigSelectionEnvironment(
 }
 
 function resolveInvocationDestructiveOverride(): string | undefined {
-  if (process.env.AUROTRONE_SERVICE_MARKER?.trim()) {
+  if (process.env.MAX_SERVICE_MARKER?.trim()) {
     delete process.env[ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV];
     return undefined;
   }
@@ -127,7 +127,7 @@ function resolveInvocationDestructiveOverride(): string | undefined {
 }
 
 function applyInvocationDestructiveOverride(value: string | undefined): void {
-  if (process.env.AUROTRONE_SERVICE_MARKER?.trim() || value === undefined) {
+  if (process.env.MAX_SERVICE_MARKER?.trim() || value === undefined) {
     delete process.env[ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV];
   } else {
     process.env[ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV] = value;
@@ -632,7 +632,7 @@ export async function prepareGatewayRunBootstrap(params: GatewayRunGuardParams):
           allowUnconfigured: params.opts.allowUnconfigured === true,
           dev:
             Boolean(params.opts.dev) ||
-            normalizeOptionalLowercaseString(process.env.AUROTRONE_PROFILE) === "dev",
+            normalizeOptionalLowercaseString(process.env.MAX_PROFILE) === "dev",
         }
       : undefined;
   if (snapshot && params.opts.reset) {

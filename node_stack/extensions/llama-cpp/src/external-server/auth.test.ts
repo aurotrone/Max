@@ -1,4 +1,4 @@
-import * as authRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
+import * as authRuntime from "max/plugin-sdk/provider-auth-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   hasLlamaServerAuthorizationHeader,

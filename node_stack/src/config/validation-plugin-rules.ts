@@ -1,6 +1,6 @@
-import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { parseProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { collectConfiguredModelRefs } from "@max/model-catalog-core/configured-model-refs";
+import { parseProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi-strip.js";
 import { listAgentEntriesWithSource } from "../agents/agent-scope.js";
 import { normalizeChatChannelId } from "../channels/ids.js";
@@ -31,7 +31,7 @@ import { resolveConfigWidePluginManifestRegistry } from "./io.plugin-metadata.js
 import { materializeRuntimeConfig } from "./materialize.js";
 import { collectMcpTransportIssues } from "./mcp-config-normalize.js";
 import { projectSkillWorkshopPluginPolicy } from "./skill-workshop-plugin-migration.js";
-import type { ConfigValidationIssue, AurotroneConfig } from "./types.js";
+import type { ConfigValidationIssue, MaxConfig } from "./types.js";
 import {
   appendChannelSchemaEnumHint,
   bundledChannelIds,
@@ -63,10 +63,10 @@ export type ValidateConfigWithPluginsParams = {
   homedir?: () => string;
   pluginValidation?: "full" | "skip" | "core-only";
   semanticValidation?: "runtime" | "strict";
-  mcpTransportBaseline?: AurotroneConfig;
+  mcpTransportBaseline?: MaxConfig;
   pluginMetadataSnapshot?: Pick<PluginMetadataSnapshot, "manifestRegistry">;
   loadPluginMetadataSnapshot?: (
-    config: AurotroneConfig,
+    config: MaxConfig,
   ) => Pick<PluginMetadataSnapshot, "manifestRegistry">;
   sourceRaw?: unknown;
   preservedLegacyRootKeys?: readonly string[];
@@ -89,8 +89,8 @@ type RegistryInfo = {
 };
 
 export function validatePreparedConfigWithPlugins(
-  authoredRaw: AurotroneConfig,
-  authoredParsedConfig: AurotroneConfig,
+  authoredRaw: MaxConfig,
+  authoredParsedConfig: MaxConfig,
   opts: ValidateConfigWithPluginsParams & {
     applyDefaults: boolean;
     installedPluginRecordIds?: ReadonlySet<string>;
@@ -127,7 +127,7 @@ export function validatePreparedConfigWithPlugins(
     warnings.push({
       path: "plugins",
       message:
-        'skill-workshop plugin policy written while Skill Workshop was built in is ignored. Run "aurotrone doctor --fix" to remove it.',
+        'skill-workshop plugin policy written while Skill Workshop was built in is ignored. Run "max doctor --fix" to remove it.',
     });
   }
   const config = opts.applyDefaults
@@ -362,13 +362,13 @@ export function validatePreparedConfigWithPlugins(
     if (installCatalogEntry) {
       const issue = {
         path: issuePath,
-        message: `web_search provider is not available: ${trimmed} (install or enable plugin "${installCatalogEntry.pluginId}", then run aurotrone doctor --fix)`,
+        message: `web_search provider is not available: ${trimmed} (install or enable plugin "${installCatalogEntry.pluginId}", then run max doctor --fix)`,
         allowedValues: collectKnownWebSearchProviderIds(),
       };
       if (hasPluginEvidence(trimmed, installCatalogEntry.pluginId)) {
         warnings.push({
           ...issue,
-          message: `web_search provider is not available: ${trimmed} (configured plugin "${installCatalogEntry.pluginId}" is unavailable; Gateway will ignore this optional provider until the plugin is installed/enabled or aurotrone doctor --fix repairs the config)`,
+          message: `web_search provider is not available: ${trimmed} (configured plugin "${installCatalogEntry.pluginId}" is unavailable; Gateway will ignore this optional provider until the plugin is installed/enabled or max doctor --fix repairs the config)`,
         });
       } else {
         issues.push(issue);
@@ -387,7 +387,7 @@ export function validatePreparedConfigWithPlugins(
     if (hasStalePluginEvidence(trimmed)) {
       warnings.push({
         ...issue,
-        message: `${issue.message} (stale web search plugin config ignored; run aurotrone doctor --fix to remove stale config, or install the plugin)`,
+        message: `${issue.message} (stale web search plugin config ignored; run max doctor --fix to remove stale config, or install the plugin)`,
       });
     } else {
       issues.push(issue);
@@ -535,7 +535,7 @@ export function validatePreparedConfigWithPlugins(
           continue;
         }
         const hint = hasStalePluginEvidence(trimmed)
-          ? "stale channel plugin config ignored; run aurotrone doctor --fix to remove stale config, or install the plugin"
+          ? "stale channel plugin config ignored; run max doctor --fix to remove stale config, or install the plugin"
           : isExplicitPluginDisableMarker(config.channels[key])
             ? "disabled channel marker preserved; install the plugin to validate it"
             : undefined;

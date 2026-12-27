@@ -19,10 +19,10 @@ const suite = createControlUiE2eSuite({
   name: "Control UI profile page mocked Gateway E2E",
   startServerBeforeBrowser: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 let proofDir: string;
 beforeEach(() => {
   if (captureUiProof) {
@@ -88,7 +88,7 @@ suite.define(() => {
       presenceUsers,
       featureMethods: [
         ...defaultControlUiFeatureMethods,
-        ...(openAuroIdEnabled ? ["aurotroneId.status", "aurotroneId.account"] : []),
+        ...(openAuroIdEnabled ? ["maxId.status", "maxId.account"] : []),
       ],
       methodResponses: {
         "users.self": { profile: testProfile },
@@ -106,7 +106,7 @@ suite.define(() => {
           contentType: "application/json",
           body: JSON.stringify({
             ...createControlUiMockBootstrapConfig(scenario),
-            aurotroneIdEnabled: true,
+            maxIdEnabled: true,
           }),
         }),
       );
@@ -116,12 +116,12 @@ suite.define(() => {
     return gateway;
   }
 
-  it("shows the saved Aurotrone ID link over the tunnel without offering link changes", async () => {
+  it("shows the saved Max ID link over the tunnel without offering link changes", async () => {
     await suite.withPage({ viewport: { width: 1280, height: 900 } }, async ({ page }) => {
       const gateway = await openProfilePage(
         page,
         {
-          "aurotroneId.status": {
+          "maxId.status": {
             status: { state: "on" },
             link: { linked: true, hostname: "studio-test.auros.example.test" },
             channel: "tunnel",
@@ -129,20 +129,20 @@ suite.define(() => {
             remoteAccessSetup: null,
             services: { issuerUrl: null, discoveryUrl: null, loaderDomain: null },
           },
-          "aurotroneId.account": { linked: [{ email: "test@example.com", owner: true }] },
+          "maxId.account": { linked: [{ email: "test@example.com", owner: true }] },
         },
         testPresenceUsers,
         true,
       );
       const identity = page.locator("#settings-profile-identity");
-      await expect(identity.getByText("Aurotrone ID", { exact: true })).toBeVisible();
+      await expect(identity.getByText("Max ID", { exact: true })).toBeVisible();
       await expect(identity.getByText("Loading…", { exact: true })).toHaveCount(0);
-      await screenshot(page, "aurotrone-id-tunnel.png");
+      await screenshot(page, "max-id-tunnel.png");
       await expect(identity).toContainText("test@example.com · Owner of studio");
-      await gateway.waitForRequest("aurotroneId.account", { match: { action: "link_status" } });
+      await gateway.waitForRequest("maxId.account", { match: { action: "link_status" } });
       await expect(identity.getByRole("button", { name: "Unlink", exact: true })).toHaveCount(0);
       await expect(
-        identity.getByRole("button", { name: "Link Aurotrone ID", exact: true }),
+        identity.getByRole("button", { name: "Link Max ID", exact: true }),
       ).toHaveCount(0);
       await expect(identity).not.toContainText("Link over a personal sign-in");
     });
@@ -258,9 +258,9 @@ suite.define(() => {
       await page.addInitScript((sameOriginGatewayUrl) => {
         (
           window as Window & {
-            ["__AUROTRONE_NATIVE_CONTROL_AUTH__"]?: { gatewayUrl: string; token: string };
+            ["__MAX_NATIVE_CONTROL_AUTH__"]?: { gatewayUrl: string; token: string };
           }
-        )["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = {
+        )["__MAX_NATIVE_CONTROL_AUTH__"] = {
           gatewayUrl: sameOriginGatewayUrl,
           token: "test",
         };
@@ -287,7 +287,7 @@ suite.define(() => {
         "img-src 'self' data: blob:",
       );
 
-      const profileAvatar = el("#settings-profile-identity aurotrone-viewer-avatar img");
+      const profileAvatar = el("#settings-profile-identity max-viewer-avatar img");
       await profileAvatar.waitFor({ timeout: 10_000 });
       const imageUrl = await profileAvatar.getAttribute("src");
       expect(imageUrl).toMatch(/^blob:/u);
@@ -301,7 +301,7 @@ suite.define(() => {
       ).toBe(false);
 
       await page.getByRole("button", { name: "Back to app" }).click();
-      const sidebarAvatar = el(".sidebar-identity-card aurotrone-viewer-avatar img");
+      const sidebarAvatar = el(".sidebar-identity-card max-viewer-avatar img");
       await sidebarAvatar.waitFor({ timeout: 10_000 });
       await expect.poll(() => avatarRequests.length).toBe(1);
       expect(avatarRequests[0]).toEqual({
@@ -376,9 +376,9 @@ suite.define(() => {
       });
       const discord = page.locator("#settings-profile-identity .settings-row").filter({
         has: page.locator(".settings-row__title", { hasText: "Discord account" }),
-        hasNot: page.locator("aurotrone-select-picker"),
+        hasNot: page.locator("max-select-picker"),
       });
-      const account = page.locator("aurotrone-select-picker").filter({
+      const account = page.locator("max-select-picker").filter({
         has: page.getByRole("button", { name: /^Discord account:/u }),
       });
       await expect(discord).toContainText("Verified");

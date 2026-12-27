@@ -29,6 +29,6 @@ describe("CLI database process role", () => {
     [["--update"], "cli-oneshot"],
     [["doctor", "--fix"], "cli-oneshot"],
   ])("classifies %j as %s before state access", (args, expected) => {
-    expect(resolveCliDatabaseProcessRole(["node", "aurotrone", ...args])).toBe(expected);
+    expect(resolveCliDatabaseProcessRole(["node", "max", ...args])).toBe(expected);
   });
 });

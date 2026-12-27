@@ -1,20 +1,20 @@
 import nodePath from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   decodeMemoryEmbedding,
   ensureSqliteLibrarySelected,
   openNodeSqliteDatabase,
   truncateUtf16Safe,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
+} from "max/plugin-sdk/memory-core-host-engine-knn";
 import {
   encodeMemoryEmbedding,
   ensureMemoryIndexSchema,
   loadSqliteVecExtension,
   requireNodeSqlite,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runVectorKnnQuery, vectorToBlob } from "./manager-search-knn.test-support.js";
 import { createEmbeddingScorer } from "./manager-search-scorer.js";

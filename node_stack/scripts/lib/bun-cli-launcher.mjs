@@ -12,23 +12,23 @@ import {
 } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 
-const HEADER = "#!/bin/sh\n# Aurotrone Bun launcher\n";
+const HEADER = "#!/bin/sh\n# Max Bun launcher\n";
 const BODY = `bun= entry= records=0 malformed=
 while IFS= read -r line; do
   case $line in
-    '#aurotrone-bun='*)
+    '#max-bun='*)
       [ "$records" -eq 0 ] || malformed=1
-      bun=\${line#'#aurotrone-bun='}
+      bun=\${line#'#max-bun='}
       records=1 ;;
-    '#aurotrone-entry='*)
+    '#max-entry='*)
       [ "$records" -eq 1 ] || malformed=1
-      entry=\${line#'#aurotrone-entry='}
+      entry=\${line#'#max-entry='}
       records=2 ;;
     *) [ "$records" -eq 0 ] || malformed=1 ;;
   esac
 done < "$0"
 if [ "$records" -ne 2 ] || [ -n "$malformed" ] || [ ! -x "$bun" ] || [ ! -f "$entry" ]; then
-  printf 'aurotrone: Bun launcher target not found (runtime: %s, entry: %s). Run "aurotrone doctor" with Bun to repair.\\n' "$bun" "$entry" >&2
+  printf 'max: Bun launcher target not found (runtime: %s, entry: %s). Run "max doctor" with Bun to repair.\\n' "$bun" "$entry" >&2
   exit 127
 fi
 exec "$bun" "$entry" "$@"
@@ -63,7 +63,7 @@ export function renderBunCliLauncher(target) {
   if (issue) {
     throw new Error(issue);
   }
-  return `${HEADER}${BODY}#aurotrone-bun=${target.bunPath}\n#aurotrone-entry=${target.entryPath}\n`;
+  return `${HEADER}${BODY}#max-bun=${target.bunPath}\n#max-entry=${target.entryPath}\n`;
 }
 
 /** @param {string} content */
@@ -72,7 +72,7 @@ export function parseBunCliLauncher(content) {
     return null;
   }
   try {
-    const match = /\n#aurotrone-bun=([^\r\n]*)\n#aurotrone-entry=([^\r\n]*)\n$/u.exec(content);
+    const match = /\n#max-bun=([^\r\n]*)\n#max-entry=([^\r\n]*)\n$/u.exec(content);
     if (!match) {
       return null;
     }
@@ -122,9 +122,9 @@ function samePath(left, right) {
 
 /** @param {{packageRoot: string, bunPath: string, binDir: string}} params */
 export function inspectBunCliLauncher(params) {
-  const target = { bunPath: params.bunPath, entryPath: join(params.packageRoot, "aurotrone.mjs") };
+  const target = { bunPath: params.bunPath, entryPath: join(params.packageRoot, "max.mjs") };
   const content = renderBunCliLauncher(target);
-  const path = join(params.binDir, "aurotrone");
+  const path = join(params.binDir, "max");
   let stat;
   try {
     stat = lstatSync(path);
@@ -166,12 +166,12 @@ export function installBunCliLauncher(params) {
   }
   const content = renderBunCliLauncher({
     bunPath: params.bunPath,
-    entryPath: join(params.packageRoot, "aurotrone.mjs"),
+    entryPath: join(params.packageRoot, "max.mjs"),
   });
   mkdirSync(params.binDir, { recursive: true });
-  const temporary = mkdtempSync(join(params.binDir, ".aurotrone-launcher-"));
+  const temporary = mkdtempSync(join(params.binDir, ".max-launcher-"));
   try {
-    const file = join(temporary, "aurotrone");
+    const file = join(temporary, "max");
     writeFileSync(file, content, { mode: 0o755, flag: "wx" });
     chmodSync(file, 0o755);
     if (inspectBunCliLauncher(params).state === "conflict") {

@@ -1,21 +1,21 @@
 import "./server-context.chrome-test-harness.js";
 import { once } from "node:events";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import * as cdpHelpers from "./cdp.helpers.js";
 import {
   isChromeCdpReady,
   isChromeReachable,
-  launchAurotroneChrome,
-  stopAurotroneChrome,
+  launchMaxChrome,
+  stopMaxChrome,
 } from "./chrome.js";
 import { fetchBrowserJson } from "./client-fetch.js";
 import { resolveBrowserConfig } from "./config.js";
 import { createBrowserRouteContext } from "./server-context.js";
 import { makeBrowserServerState, mockLaunchedChrome } from "./server-context.test-harness.js";
 
-const config = vi.hoisted(() => ({ current: {} as AurotroneConfig }));
+const config = vi.hoisted(() => ({ current: {} as MaxConfig }));
 const service = vi.hoisted(() => ({
   context: vi.fn(),
   start: vi.fn(),
@@ -37,19 +37,19 @@ vi.mock("./pw-ai-module.js", () => ({
   getPwAiModule: async () => null,
 }));
 const profiles = {
-  aurotrone: { cdpPort: 18800, color: "#FF4500" },
+  max: { cdpPort: 18800, color: "#FF4500" },
   attached: { cdpPort: 18801, color: "#0066CC", attachOnly: true },
   remote: { cdpUrl: "http://192.0.2.10:9222", color: "#00CC66" },
 };
 
-function updateBrowser(change: AurotroneConfig["browser"]) {
+function updateBrowser(change: MaxConfig["browser"]) {
   config.current = { ...config.current, browser: { ...config.current.browser, ...change } };
 }
-function createFixture(pending = false, initial: AurotroneConfig["browser"] = {}) {
+function createFixture(pending = false, initial: MaxConfig["browser"] = {}) {
   vi.clearAllMocks();
-  vi.mocked(launchAurotroneChrome).mockReset();
+  vi.mocked(launchMaxChrome).mockReset();
   config.current = {
-    browser: { headless: true, defaultProfile: "aurotrone", profiles, ...initial },
+    browser: { headless: true, defaultProfile: "max", profiles, ...initial },
   };
   const started = createDeferred<void>();
   const release = createDeferred<void>();
@@ -62,13 +62,13 @@ function createFixture(pending = false, initial: AurotroneConfig["browser"] = {}
   vi.mocked(isChromeReachable).mockImplementation(async (url) =>
     url.includes(":18800") ? reachable : true,
   );
-  vi.mocked(stopAurotroneChrome).mockImplementation(async () => {
+  vi.mocked(stopMaxChrome).mockImplementation(async () => {
     reachable = false;
   });
-  const original = mockLaunchedChrome(vi.mocked(launchAurotroneChrome), 101);
-  const replacement = mockLaunchedChrome(vi.mocked(launchAurotroneChrome), 102);
+  const original = mockLaunchedChrome(vi.mocked(launchMaxChrome), 101);
+  const replacement = mockLaunchedChrome(vi.mocked(launchMaxChrome), 102);
   const launches = [original];
-  vi.mocked(launchAurotroneChrome).mockImplementation(async () => {
+  vi.mocked(launchMaxChrome).mockImplementation(async () => {
     const running = launches.shift() ?? replacement;
     if (running === original) {
       started.resolve();
@@ -133,13 +133,13 @@ it.each([false, true])("replaces only owned Chrome (launch pending=%s)", async (
   release.resolve();
   if (pending) {
     expect(await outcome).toBeInstanceOf(Error);
-    expect(state.profiles.get("aurotrone")?.running).not.toBe(original);
+    expect(state.profiles.get("max")?.running).not.toBe(original);
   }
   await nextProfile.ensureBrowserAvailable();
-  expect(stopAurotroneChrome).toHaveBeenCalledExactlyOnceWith(original);
-  expect(launchAurotroneChrome).toHaveBeenCalledTimes(2);
-  expect(vi.mocked(launchAurotroneChrome).mock.calls[1]?.[0]).toMatchObject(change);
-  expect(state.profiles.get("aurotrone")?.running).toBe(replacement);
+  expect(stopMaxChrome).toHaveBeenCalledExactlyOnceWith(original);
+  expect(launchMaxChrome).toHaveBeenCalledTimes(2);
+  expect(vi.mocked(launchMaxChrome).mock.calls[1]?.[0]).toMatchObject(change);
+  expect(state.profiles.get("max")?.running).toBe(replacement);
   await expect(attached.isReachable()).resolves.toBe(true);
   await expect(remote.isReachable()).resolves.toBe(true);
 });
@@ -147,7 +147,7 @@ it.each([false, true])("replaces only owned Chrome (launch pending=%s)", async (
 const startBrowser = (signal?: AbortSignal) =>
   fetchBrowserJson("/start", { method: "POST", timeoutMs: 20_000, signal });
 const readTabs = () => fetchBrowserJson("/tabs", { timeoutMs: 20_000 });
-const startedResponse = { ok: true, profile: "aurotrone" };
+const startedResponse = { ok: true, profile: "max" };
 function coldStart() {
   vi.useFakeTimers();
   const fixture = createFixture(true);
@@ -181,8 +181,8 @@ it("shares cold startup beyond the action budget even when its first caller canc
   expect(await next).toEqual(startedResponse);
   expect(await tabs).toEqual({ running: true, tabs: [], canAutoResizeViewport: true });
   await expect(startBrowser()).resolves.toEqual(startedResponse);
-  expect(state.profiles.get("aurotrone")?.running).toBe(original);
-  expect(launchAurotroneChrome).toHaveBeenCalledOnce();
+  expect(state.profiles.get("max")?.running).toBe(original);
+  expect(launchMaxChrome).toHaveBeenCalledOnce();
 });
 it("enforces the action deadline after startup completes", async () => {
   const { finish } = coldStart();
@@ -203,7 +203,7 @@ it("enforces the action deadline after startup completes", async () => {
 });
 it("bounds a stuck launch with the service startup deadline", async () => {
   const { started, state } = coldStart();
-  vi.mocked(launchAurotroneChrome).mockImplementationOnce(async (_resolved, _profile, options) => {
+  vi.mocked(launchMaxChrome).mockImplementationOnce(async (_resolved, _profile, options) => {
     const signal = options?.signal;
     if (!signal) {
       throw new Error("expected lifecycle-owned launch signal");
@@ -214,10 +214,10 @@ it("bounds a stuck launch with the service startup deadline", async () => {
     throw reason instanceof Error ? reason : new Error("Browser startup aborted");
   });
   const expired = expect(startBrowser()).rejects.toThrow(
-    'Browser startup for profile "aurotrone" did not finish within 120000ms',
+    'Browser startup for profile "max" did not finish within 120000ms',
   );
   await started.promise;
   await vi.advanceTimersByTimeAsync(120_000);
   await expired;
-  expect(state.profiles.get("aurotrone")?.running).toBeNull();
+  expect(state.profiles.get("max")?.running).toBeNull();
 });

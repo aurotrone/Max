@@ -1,12 +1,12 @@
 import type { PassThrough } from "node:stream";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
 function consultEvent(id: string, question: string) {
   return {
     itemId: `item-${id}`,
     callId: `call-${id}`,
-    name: "aurotrone_agent_consult",
+    name: "max_agent_consult",
     args: { question },
   };
 }
@@ -278,7 +278,7 @@ defineDiscordVoiceTests(
         "call-late",
         {
           status: "already_delivered",
-          message: "Aurotrone already delivered this answer to Discord voice. Do not repeat it.",
+          message: "Max already delivered this answer to Discord voice. Do not repeat it.",
         },
         { suppressResponse: true },
       );
@@ -296,7 +296,7 @@ defineDiscordVoiceTests(
           "call-late-unsuppressed",
           {
             status: "already_delivered",
-            message: "Aurotrone already delivered this answer to Discord voice. Do not repeat it.",
+            message: "Max already delivered this answer to Discord voice. Do not repeat it.",
           },
         ]);
       });
@@ -387,7 +387,7 @@ defineDiscordVoiceTests(
                   {
                     status: "already_delivered",
                     message:
-                      "Aurotrone already delivered this answer to Discord voice. Do not repeat it.",
+                      "Max already delivered this answer to Discord voice. Do not repeat it.",
                   },
                   { suppressResponse: true },
                 ]
@@ -434,7 +434,7 @@ defineDiscordVoiceTests(
         "call-late",
         {
           status: "already_delivered",
-          message: "Aurotrone already delivered this answer to Discord voice. Do not repeat it.",
+          message: "Max already delivered this answer to Discord voice. Do not repeat it.",
         },
         { suppressResponse: true },
       );
@@ -476,7 +476,7 @@ defineDiscordVoiceTests(
         "call-new",
         {
           status: "already_delivered",
-          message: "Aurotrone already delivered this answer to Discord voice. Do not repeat it.",
+          message: "Max already delivered this answer to Discord voice. Do not repeat it.",
         },
         { suppressResponse: true },
       );
@@ -522,7 +522,7 @@ defineDiscordVoiceTests(
           {
             itemId: "control-result",
             callId: "control-result",
-            name: "aurotrone_agent_control",
+            name: "max_agent_control",
             args: { text: "cancel that", mode: "cancel" },
           },
           realtimeSessionMock,
@@ -562,8 +562,8 @@ defineDiscordVoiceTests(
 
       expect(bridgeParams?.autoRespondToAudio).toBe(true);
       expect(bridgeParams?.interruptResponseOnInputAudio).toBe(false);
-      expect(bridgeParams?.instructions).toContain("aurotrone_agent_consult");
-      expect(bridgeParams?.tools?.map((tool) => tool.name)).toContain("aurotrone_agent_consult");
+      expect(bridgeParams?.instructions).toContain("max_agent_consult");
+      expect(bridgeParams?.tools?.map((tool) => tool.name)).toContain("max_agent_consult");
 
       void bridgeParams?.onToolCall?.(consultEvent("1", "check my Discord"), realtimeSessionMock);
       await vi.waitFor(() =>
@@ -599,7 +599,7 @@ defineDiscordVoiceTests(
         resolveRealtimeVoiceAgentContextInstructionsMock.mockResolvedValue(
           files
             ? "Agent context: shared voice agent context."
-            : "Agent context: shared voice agent context.\n\nAurotrone realtime voice profile context:\n\n### IDENTITY.md\nName: Wilfred",
+            : "Agent context: shared voice agent context.\n\nMax realtime voice profile context:\n\n### IDENTITY.md\nName: Wilfred",
         );
         const config = {
           voice: {
@@ -624,13 +624,13 @@ defineDiscordVoiceTests(
         expect(bridgeParams?.instructions?.match(/Agent context:/g)).toHaveLength(1);
         if (files) {
           expect(bridgeParams?.instructions).not.toContain(
-            "Aurotrone realtime voice profile context",
+            "Max realtime voice profile context",
           );
         } else {
-          expect(bridgeParams?.instructions).toContain("Aurotrone realtime voice profile context");
+          expect(bridgeParams?.instructions).toContain("Max realtime voice profile context");
           expect(bridgeParams?.instructions).toContain("Name: Wilfred");
         }
-        expect(bridgeParams?.instructions).toContain("Call aurotrone_agent_consult");
+        expect(bridgeParams?.instructions).toContain("Call max_agent_consult");
       },
     );
 

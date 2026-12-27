@@ -170,10 +170,10 @@ it("refreshes parent auth before mounting an external plugin frame", async () =>
 });
 
 it("uses the development transport for a plugin frame and its auth probe", async () => {
-  const basePath = "/aurotrone";
+  const basePath = "/max";
   const gatewayUrl = `ws://gateway.example${basePath}`;
-  const proxyPath = `/__aurotrone_dev_gateway__/${encodeURIComponent(gatewayUrl)}`;
-  vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", { gatewayUrl, proxyPath });
+  const proxyPath = `/__max_dev_gateway__/${encodeURIComponent(gatewayUrl)}`;
+  vi.stubGlobal("MAX_UI_DEV_GATEWAY", { gatewayUrl, proxyPath });
   const path = `${basePath}/plugins/external/panel?view=activity#settings`;
   const refresh = vi.fn(async () =>
     externalPluginConfig([
@@ -209,7 +209,7 @@ it.each(["cookie", "grant", "insecure"] as const)(
     );
     if (reason === "insecure") {
       expect(page.querySelector(".card-sub")?.textContent).toBe(
-        "If this page isn’t secure, use the Control UI’s HTTPS address (for example, through Tailscale Serve) or, on the computer running Aurotrone, this Gateway’s loopback address (localhost).",
+        "If this page isn’t secure, use the Control UI’s HTTPS address (for example, through Tailscale Serve) or, on the computer running Max, this Gateway’s loopback address (localhost).",
       );
     }
     expect(page.querySelector("iframe")).toBeNull();
@@ -354,13 +354,13 @@ it.each(["descriptor", "connection"] as const)(
 
 it("explains a Gateway plugin frame that a remote-access loader cannot carry", async () => {
   const root = document.documentElement;
-  root.setAttribute("data-aurotrone-id-enabled", "true");
-  root.setAttribute("data-aurotrone-control-ui-base-path", "");
+  root.setAttribute("data-max-id-enabled", "true");
+  root.setAttribute("data-max-control-ui-base-path", "");
   cleanups.push(() => {
-    root.removeAttribute("data-aurotrone-id-enabled");
-    root.removeAttribute("data-aurotrone-control-ui-base-path");
+    root.removeAttribute("data-max-id-enabled");
+    root.removeAttribute("data-max-control-ui-base-path");
   });
-  vi.stubGlobal("__aurotroneTransport", { createWebSocket: () => undefined });
+  vi.stubGlobal("__maxTransport", { createWebSocket: () => undefined });
   const refresh = vi.fn(async () => externalPluginConfig());
   const { page } = createExternalPluginPage(refresh);
   await settle();

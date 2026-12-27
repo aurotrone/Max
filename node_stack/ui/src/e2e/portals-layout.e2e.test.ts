@@ -1,4 +1,4 @@
-import type { PortalSummary } from "@aurotrone/gateway-protocol";
+import type { PortalSummary } from "@max/gateway-protocol";
 import { expect, it } from "vitest";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import {
@@ -49,9 +49,9 @@ suite.define(() => {
             title: `Release workspace ${index + 1}`,
             port,
             listenPort: port,
-            url: publicUrl + "?aurotrone_portal=synthetic",
+            url: publicUrl + "?max_portal=synthetic",
             publicUrl,
-            tokenQuery: "aurotrone_portal=synthetic",
+            tokenQuery: "max_portal=synthetic",
             createdAtMs: 1000 - index,
           };
         });
@@ -66,7 +66,7 @@ suite.define(() => {
           methodResponses: { "portal.list": { portals } },
         });
         await page.goto(`${suite.server.baseUrl}usage`);
-        const usage = page.locator("aurotrone-usage-page");
+        const usage = page.locator("max-usage-page");
         await usage.waitFor();
         const drawer = navigationDrawerToggle(page);
         await drawer.click();
@@ -202,8 +202,8 @@ suite.define(() => {
             title,
             port,
             listenPort: port,
-            tokenQuery: "aurotrone_portal=synthetic",
-            url: `${publicUrl}?aurotrone_portal=synthetic`,
+            tokenQuery: "max_portal=synthetic",
+            url: `${publicUrl}?max_portal=synthetic`,
             publicUrl,
             createdAtMs: 1000,
           };
@@ -293,8 +293,8 @@ suite.define(() => {
           title: "Remaining portal",
           port: 3000,
           listenPort: 3000,
-          tokenQuery: "aurotrone_portal=e2e",
-          url: publicUrl + "?aurotrone_portal=e2e",
+          tokenQuery: "max_portal=e2e",
+          url: publicUrl + "?max_portal=e2e",
           publicUrl,
           createdAtMs: 1000,
         };
@@ -308,7 +308,7 @@ suite.define(() => {
         await page.goto(suite.server.baseUrl + "portals?portal=missing");
         await page.getByText("This portal is no longer available.", { exact: false }).waitFor();
         expect(new URL(page.url()).searchParams.get("portal")).toBe("missing");
-        const pages = page.locator("aurotrone-app-sidebar").getByRole("button", {
+        const pages = page.locator("max-app-sidebar").getByRole("button", {
           name: "Pages",
           exact: true,
         });
@@ -350,11 +350,11 @@ suite.define(() => {
           command: { kind: "panel", panel: "portal", open: true, environmentId },
           sessionKey,
         });
-        const pane = page.locator("aurotrone-portals-page[embedded]");
+        const pane = page.locator("max-portals-page[embedded]");
         const title = pane.getByText("Device ready. Waiting for your app…", { exact: true });
         await title.waitFor();
         const offset = await title.evaluate((message) => {
-          const host = message.closest("aurotrone-portals-page[embedded]");
+          const host = message.closest("max-portals-page[embedded]");
           if (!host) {
             throw new Error("Missing portal status bounds");
           }
@@ -398,8 +398,8 @@ suite.define(() => {
           title: "Documentation preview for the autumn release handoff · Amber",
           port: 3000,
           listenPort: 43_123,
-          tokenQuery: "aurotrone_portal=e2e",
-          url: `${origin}${fixturePath}?aurotrone_portal=e2e`,
+          tokenQuery: "max_portal=e2e",
+          url: `${origin}${fixturePath}?max_portal=e2e`,
           publicUrl: `${origin}${fixturePath}`,
           description: "Layout fixture app.",
           createdAtMs: 1_000,
@@ -455,7 +455,7 @@ suite.define(() => {
           await page.clock.install();
           await rail.locator('[data-sidebar-entry="route:portals"]').hover();
           await page.clock.runFor(350);
-          expect(await page.locator("aurotrone-app-sidebar[data-peek]").count()).toBe(0);
+          expect(await page.locator("max-app-sidebar[data-peek]").count()).toBe(0);
           expect(await page.locator(".portals-rail").isVisible()).toBe(true);
         }
         await page.locator(".portals-preview__frame").waitFor();
@@ -545,7 +545,7 @@ suite.define(() => {
             sessionKey,
           });
           await page
-            .frameLocator("aurotrone-portals-page[embedded] iframe")
+            .frameLocator("max-portals-page[embedded] iframe")
             .getByText("Cobalt", { exact: true })
             .waitFor();
           const headerName = page.locator(

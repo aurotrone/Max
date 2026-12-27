@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
 import {
   diagnosticErrorCategory,
   diagnosticErrorFailureKind,
@@ -64,7 +64,7 @@ export function logCodeModeFailure(
 }
 
 export function isCodeModeDiagnosticEnabled(): boolean {
-  return isTruthyEnvValue(process.env.AUROTRONE_DEBUG_CODE_MODE);
+  return isTruthyEnvValue(process.env.MAX_DEBUG_CODE_MODE);
 }
 
 export function logCodeModeDiagnostic(

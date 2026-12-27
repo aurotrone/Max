@@ -7,7 +7,7 @@ import { resolveGatewayScopedTools } from "../gateway/tool-resolution.js";
 import { withPluginRuntimeGatewayContextResolver as withGatewayContext } from "../plugins/runtime/gateway-request-scope.js";
 import "./test-helpers/fast-bash-tools.js";
 import "./test-helpers/fast-coding-tools.js";
-import { createAurotroneCodingTools } from "./agent-tools.js";
+import { createMaxCodingTools } from "./agent-tools.js";
 
 const identity = { sessionKey: "agent:main:preview", sessionId: "conversation", agentId: "main" };
 const binding = { ...identity, environmentId: "attached", ownerEpoch: 1, generation: 1 };
@@ -50,7 +50,7 @@ async function portalTool(
   const surface = builder === "http" ? "http" : "loopback";
   const tools =
     builder === "agent"
-      ? createAurotroneCodingTools({ ...options, config: cfg })
+      ? createMaxCodingTools({ ...options, config: cfg })
       : (await resolveGatewayScopedTools({ ...options, cfg, surface })).tools;
   return tools.find((tool) => tool.name === "portal");
 }
@@ -86,7 +86,7 @@ it.each([
           expect(portal?.parameters).toEqual(ownerPortal?.parameters);
           const result = await portal!.execute("refused", { action: "list" });
           expect(result.details).toMatchObject({ gated: true });
-          expect(JSON.stringify(result.content)).toContain("Aurotrone did not run portal.");
+          expect(JSON.stringify(result.content)).toContain("Max did not run portal.");
         } else {
           expect(portal).toBeUndefined();
         }

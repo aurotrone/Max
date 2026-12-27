@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { WORKER_REQUESTER_PROCESS_STOP_PROTOCOL_FEATURE } from "../../packages/gateway-protocol/src/schema/worker-admission.js";
 import { prepareDevicePairingBinding } from "../infra/device-pairing-binding.js";
@@ -25,7 +25,7 @@ function pairedDevice(overrides: Partial<PairedDevice>): PairedDevice {
     publicKey: "public-key",
     displayName: "Mac",
     platform: "macos",
-    clientId: "aurotrone-macos",
+    clientId: "max-macos",
     clientMode: "node",
     role: "node",
     roles: ["node"],
@@ -214,7 +214,7 @@ it("uses the newest durable last-seen source for offline nodes", async () => {
 
 it("uses pending request metadata as the final fallback for pending-only nodes", async () => {
   const metadata = {
-    clientId: "aurotrone-linux",
+    clientId: "max-linux",
     clientMode: "node",
     displayName: "Pending Node",
     platform: "linux",

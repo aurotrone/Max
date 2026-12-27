@@ -23,7 +23,7 @@ function sourceName({ url }: ImageBlock): string | undefined {
   }
   const source =
     url.startsWith("/media/") || isSameOriginMediaRoute(url)
-      ? `https://aurotrone.invalid${url}`
+      ? `https://max.invalid${url}`
       : url;
   const name = labelForMediaPath(source);
   const stem = /^(.+)\.[a-z\d]{1,8}$/i.exec(name)?.[1];

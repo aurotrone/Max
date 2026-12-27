@@ -89,9 +89,9 @@ describe("sendMSTeamsActivityWithReference", () => {
       mockApp(legacy),
       reference(
         legacy
-          ? { bot: { id: "28:legacy-bot", name: "Aurotrone" } }
+          ? { bot: { id: "28:legacy-bot", name: "Max" } }
           : {
-              agent: { id: "28:bot", name: "Aurotrone", role: "bot" },
+              agent: { id: "28:bot", name: "Max", role: "bot" },
               user: { id: "29:user", aadObjectId: "aad-user" },
             },
       ),
@@ -107,7 +107,7 @@ describe("sendMSTeamsActivityWithReference", () => {
         activity: expect.objectContaining({
           type: "message",
           text: "hello",
-          from: { id: "28:bot", name: "Aurotrone", role: "bot" },
+          from: { id: "28:bot", name: "Max", role: "bot" },
           conversation,
           channelData: { tenant: { id: "tenant-1" } },
         }),

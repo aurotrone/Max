@@ -1,4 +1,4 @@
-import { asNullableRecord as asConfigRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as asConfigRecord } from "@max/normalization-core/record-coerce";
 import { createEffect, createMemo, createSignal, createStore, onSettled } from "solid-js";
 import { createChangeListeners } from "../../../../src/shared/listeners.js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
@@ -93,8 +93,8 @@ export function createConfigPage(
     revision();
     return context.runtimeConfig.state.configSchema;
   });
-  const aurotroneIdEnabled = createMemo(() => applicationConfig.read().aurotroneIdEnabled === true);
-  const schema = createMemo(() => visibleConfigSchema(rawSchema(), aurotroneIdEnabled()));
+  const maxIdEnabled = createMemo(() => applicationConfig.read().maxIdEnabled === true);
+  const schema = createMemo(() => visibleConfigSchema(rawSchema(), maxIdEnabled()));
   const invalidate = () => {
     publish((value) => value + 1);
   };

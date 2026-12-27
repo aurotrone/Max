@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
-export const VALID_CONFIG: AurotroneConfig = {
+export const VALID_CONFIG: MaxConfig = {
   agents: { entries: { main: {} } },
   tools: { sessions: { visibility: "all" }, agentToAgent: { enabled: false } },
 };

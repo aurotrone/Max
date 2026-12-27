@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
+import { expectDefined } from "@max/normalization-core";
 import type { JSX } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -18,28 +18,28 @@ import { createTestGatewayClient } from "../test-helpers/gateway-client.ts";
 import { mountSolid } from "../test-helpers/mount-solid.ts";
 import { createStorageMock } from "../test-helpers/storage.ts";
 import { createLegacyFocusEscape } from "./app-root-lit.ts";
-import { mountAurotroneApp } from "./app-root.tsx";
+import { mountMaxApp } from "./app-root.tsx";
 import type { BootRecord } from "./boot-record.ts";
 import { bootstrapApplication, type ApplicationRuntime } from "./bootstrap.ts";
 import { loadSettings, persistSessionToken } from "./settings.ts";
 
 // mock-isolation: root admission tests isolate shell rendering while exercising the real bootstrap owner.
 vi.mock("./app-host.tsx", () => ({
-  AurotroneShell: () => document.createElement("aurotrone-app-shell"),
+  MaxShell: () => document.createElement("max-app-shell"),
 }));
 
 type NativeProps<Props> = Props & { ref?: JSX.Ref<HTMLElement> };
 
 // mock-isolation: exercise root-to-panel inputs without board RPCs or terminal emulator custody.
 vi.mock("../components/board/board-document.tsx", () => ({
-  AurotroneBoardDocument: (props: NativeProps<BoardDocumentProps>) => (
-    <aurotrone-board-document ref={props.ref} prop:sessionKey={props.sessionKey} />
+  MaxBoardDocument: (props: NativeProps<BoardDocumentProps>) => (
+    <max-board-document ref={props.ref} prop:sessionKey={props.sessionKey} />
   ),
 }));
 // mock-isolation: root panel inputs do not require an emulator or terminal session owner.
 vi.mock("../components/terminal/terminal-panel-registration.tsx", () => ({
   TerminalPanelHost: (props: NativeProps<Partial<TerminalInputs>>) => (
-    <aurotrone-terminal-panel
+    <max-terminal-panel
       ref={props.ref}
       prop:client={props.client}
       prop:gatewayConnected={props.gatewayConnected}
@@ -53,7 +53,7 @@ vi.mock("../pages/chat/route-loader.ts", async (importOriginal) => ({
   loadChatRoute: vi.fn(),
 }));
 
-const BOOT_RECORD_PREFIX = "aurotrone.control.bootRecord.v1:";
+const BOOT_RECORD_PREFIX = "max.control.bootRecord.v1:";
 const focusSource = "/dashboard/main/12345678";
 const focusDestination = "/dashboard/main/deploy-12345678";
 const focusedSession: ChatRouteData = {
@@ -136,10 +136,10 @@ async function createWarmSurface(warm = true, startup?: Promise<void>, authMetho
     listeners.add(listener);
     return () => listeners.delete(listener);
   });
-  host = document.createElement("aurotrone-app");
-  host.innerHTML = '<main id="aurotrone-boot-shell">Loading…</main>';
+  host = document.createElement("max-app");
+  host.innerHTML = '<main id="max-boot-shell">Loading…</main>';
   document.body.append(host);
-  dispose = mountAurotroneApp(host, runtime);
+  dispose = mountMaxApp(host, runtime);
   const publish = () => {
     for (const listener of listeners) {
       listener(snapshot);
@@ -158,7 +158,7 @@ type LoginGateElement = HTMLElement & { props: LoginGateProps };
 
 function loginGate(container: HTMLElement) {
   return expectDefined(
-    container.querySelector<LoginGateElement>("aurotrone-login-gate"),
+    container.querySelector<LoginGateElement>("max-login-gate"),
     "login gate",
   );
 }
@@ -179,7 +179,7 @@ describe("warm boot app root", () => {
 
     const { container } = await createWarmSurface();
     expect(runtime!.warmBoot).toBe(true);
-    expect(container.querySelector("aurotrone-app-shell")).not.toBeNull();
+    expect(container.querySelector("max-app-shell")).not.toBeNull();
   });
 
   it("loads a focused dashboard after startup and reports its committed result to automation", async () => {
@@ -191,19 +191,19 @@ describe("warm boot app root", () => {
     expect(container.querySelector(".connect-splash")).not.toBeNull();
     expect(loadChatRoute).not.toHaveBeenCalled();
 
-    expect(window.aurotroneControlUi).toBeUndefined();
+    expect(window.maxControlUi).toBeUndefined();
     await settleImports();
-    const readiness = expectDefined(window.aurotroneControlUi, "focus readiness");
+    const readiness = expectDefined(window.maxControlUi, "focus readiness");
     starting.resolve();
     await settleImports();
     expect(start).toHaveBeenCalledOnce();
     expect(loadChatRoute).toHaveBeenCalledOnce();
-    expectSurface([".connect-splash"], ["aurotrone-board-document"]);
+    expectSurface([".connect-splash"], ["max-board-document"]);
     const generation = readiness.snapshot().generation;
 
     loading.resolve(focusedSession);
     await settleImports();
-    const board = expectDefined(container.querySelector("aurotrone-board-document"), "dashboard");
+    const board = expectDefined(container.querySelector("max-board-document"), "dashboard");
     expect(board.sessionKey).toBe(focusedSession.sessionKey);
     expect(window.location.pathname).toBe(`/focus${focusDestination}`);
     expect(readiness.snapshot().generation).toBeGreaterThan(generation);
@@ -221,9 +221,9 @@ describe("warm boot app root", () => {
     expect(signal.aborted).toBe(true);
     loading.resolve(focusedSession);
     await settleImports();
-    expect(container.querySelector("aurotrone-board-document")).toBeNull();
+    expect(container.querySelector("max-board-document")).toBeNull();
     expect(window.location.pathname).toBe(`/focus${focusSource}`);
-    expect(window.aurotroneControlUi).toBeUndefined();
+    expect(window.maxControlUi).toBeUndefined();
   });
 
   it("retains the focused Terminal client across transport loss while disabling live actions", async () => {
@@ -245,7 +245,7 @@ describe("warm boot app root", () => {
     } satisfies GatewayHelloOk;
     await draw({ phase: "connected", client, hello });
     const panel = expectDefined(
-      container.querySelector("aurotrone-terminal-panel"),
+      container.querySelector("max-terminal-panel"),
       "focused Terminal panel",
     );
     const replacement = createTestGatewayClient(vi.fn());
@@ -259,15 +259,15 @@ describe("warm boot app root", () => {
       if (patch) {
         await draw(patch);
       }
-      expect(container.querySelector("aurotrone-terminal-panel")).toBe(panel);
+      expect(container.querySelector("max-terminal-panel")).toBe(panel);
       expect(panel.client).toBe(owner);
       expect(panel).toMatchObject({ gatewayConnected: connected, available });
     }
   });
 
   it("pins embedded ingress to its serving Gateway and never offers a shared-credential login", async () => {
-    document.documentElement.dataset.aurotroneRemoteIngress = "true";
-    vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", {
+    document.documentElement.dataset.maxRemoteIngress = "true";
+    vi.stubGlobal("MAX_UI_DEV_GATEWAY", {
       gatewayUrl: "wss://dev-gateway.example",
       proxyPath: "/dev-gateway",
     });
@@ -276,16 +276,16 @@ describe("warm boot app root", () => {
       "",
       "/chat/main#gatewayUrl=wss%3A%2F%2Fother.example&token=synthetic-token&bootstrapToken=synthetic-bootstrap&nativeControlAuth=wss%3A%2F%2Fother.example",
     );
-    window["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = {
+    window["__MAX_NATIVE_CONTROL_AUTH__"] = {
       gatewayUrl: "wss://other.example",
       token: "synthetic-native-token",
     };
     onTestFinished(() => {
-      delete document.documentElement.dataset.aurotroneRemoteIngress;
-      delete window["__AUROTRONE_NATIVE_CONTROL_AUTH__"];
+      delete document.documentElement.dataset.maxRemoteIngress;
+      delete window["__MAX_NATIVE_CONTROL_AUTH__"];
     });
     localStorage.setItem(
-      "aurotrone-device-identity-v1",
+      "max-device-identity-v1",
       JSON.stringify({
         version: 1,
         deviceId: "previous-visitor",
@@ -312,15 +312,15 @@ describe("warm boot app root", () => {
     });
     expect(runtime!.pendingGatewayConnection).toBeNull();
     await draw();
-    expect(container.querySelector("aurotrone-login-gate")).toBeNull();
+    expect(container.querySelector("max-login-gate")).toBeNull();
     await draw({
       phase: "offline",
       lastError: "Ingress unavailable",
       lastErrorCode: "AUTH_DEVICE_TOKEN_MISMATCH",
     });
-    expect(container.querySelector("aurotrone-login-gate")).toBeNull();
+    expect(container.querySelector("max-login-gate")).toBeNull();
     await settleImports();
-    expect(container.querySelector("aurotrone-app-shell")).not.toBeNull();
+    expect(container.querySelector("max-app-shell")).not.toBeNull();
   });
 
   it("preserves browser escape focus when the document rerenders its label", () => {
@@ -346,20 +346,20 @@ describe("warm boot app root", () => {
     const starting = Promise.withResolvers<void>();
     const { container, start } = await createWarmSurface(false, starting.promise);
     expect(start).toHaveBeenCalledOnce();
-    expect(container.querySelector("#aurotrone-boot-shell")).toBeNull();
-    expect(container.querySelectorAll("aurotrone-app-shell")).toHaveLength(1);
-    expectSurface(["aurotrone-app-shell"], [".connect-splash", "aurotrone-login-gate"]);
+    expect(container.querySelector("#max-boot-shell")).toBeNull();
+    expect(container.querySelectorAll("max-app-shell")).toHaveLength(1);
+    expectSurface(["max-app-shell"], [".connect-splash", "max-login-gate"]);
     starting.resolve();
     await starting.promise;
     await settleImports();
-    expect(container.querySelector("aurotrone-login-gate")).not.toBeNull();
+    expect(container.querySelector("max-login-gate")).not.toBeNull();
   });
 
   it("shows one no-access state instead of the shell for a connection without read access", async () => {
     const { container, draw } = await createWarmSurface();
     const hello = (scopes: string[]) => ({ auth: { role: "operator", scopes } }) as GatewayHelloOk;
     await draw({ phase: "connected", hello: hello([]) });
-    expectSurface([".connect-splash[role='alert']"], ["aurotrone-app-shell", "aurotrone-login-gate"]);
+    expectSurface([".connect-splash[role='alert']"], ["max-app-shell", "max-login-gate"]);
     expect(container.textContent).toContain(
       "Your account can’t view anything on this Gateway. Ask an admin for access.",
     );
@@ -369,27 +369,27 @@ describe("warm boot app root", () => {
     navigation.mockRestore();
     expect(runtime!.context.router.getState().matches[0]?.routeId).toBe("connection");
     await draw();
-    expectSurface(["aurotrone-app-shell"], [".connect-splash"]);
+    expectSurface(["max-app-shell"], [".connect-splash"]);
   });
 
   it("keeps the credential-scoped warm shell after an unreachable connection retries", async () => {
     const { container, draw } = await createWarmSurface();
     await settleImports();
-    const shell = container.querySelector("aurotrone-app-shell");
+    const shell = container.querySelector("max-app-shell");
     expect(shell).not.toBeNull();
-    expectSurface([], [".connect-splash", "aurotrone-login-gate"]);
+    expectSurface([], [".connect-splash", "max-login-gate"]);
     await draw({ lastError: "Connection interrupted; retrying", lastErrorCode: null });
-    expect(container.querySelector("aurotrone-app-shell")).toBe(shell);
-    expect(container.querySelector("aurotrone-login-gate")).toBeNull();
+    expect(container.querySelector("max-app-shell")).toBe(shell);
+    expect(container.querySelector("max-login-gate")).toBeNull();
     vi.spyOn(runtime!.context.gateway, "connectionRevision", "get").mockReturnValue(1);
     await draw();
-    expect(container.querySelector("aurotrone-app-shell")).toBeNull();
+    expect(container.querySelector("max-app-shell")).toBeNull();
   });
 
   it("keeps saved-sign-in recovery reachable after auth fails without admitting other routes", async () => {
     const { container, draw } = await createWarmSurface();
     await settleImports();
-    expect(container.querySelector("aurotrone-app-shell")).not.toBeNull();
+    expect(container.querySelector("max-app-shell")).not.toBeNull();
     const gateway = runtime!.context.gateway;
     let stored = true;
     gateway.hasStoredDeviceToken = () => stored;
@@ -399,35 +399,35 @@ describe("warm boot app root", () => {
       lastErrorCode: "AUTH_TOKEN_MISMATCH",
     });
     const gate = loginGate(container);
-    expect(container.querySelector("aurotrone-app-shell")).toBeNull();
+    expect(container.querySelector("max-app-shell")).toBeNull();
     const navigation = vi.spyOn(runtime!.router, "navigate");
     gate.props.onOpenGatewaySettings?.();
     await expectDefined(navigation.mock.results[0], "Gateway settings navigation").value;
     navigation.mockRestore();
     expect(runtime!.context.router.getState().matches[0]?.routeId).toBe("connection");
     await draw();
-    expectSurface(["aurotrone-app-shell"], ["aurotrone-login-gate"]);
+    expectSurface(["max-app-shell"], ["max-login-gate"]);
     stored = false;
     await draw();
-    expect(container.querySelector("aurotrone-login-gate")).not.toBeNull();
+    expect(container.querySelector("max-login-gate")).not.toBeNull();
   });
 
   it.each([
-    ["cold connection", false, null, null, "aurotrone-app-shell"],
-    ["pairing rejection", true, "Pairing required", "PAIRING_REQUIRED", "aurotrone-login-gate"],
+    ["cold connection", false, null, null, "max-app-shell"],
+    ["pairing rejection", true, "Pairing required", "PAIRING_REQUIRED", "max-login-gate"],
   ] as const)("selects the correct surface for %s", async (_name, warm, error, code, surface) => {
     const { draw } = await createWarmSurface(warm);
     await draw({ lastError: error, lastErrorCode: code });
     expectSurface(
       [surface],
-      [surface === "aurotrone-app-shell" ? ".connect-splash" : "aurotrone-app-shell"],
+      [surface === "max-app-shell" ? ".connect-splash" : "max-app-shell"],
     );
   });
 
   it("retains the cold shell during automatic retries but still admits genuine auth failures", async () => {
     const { container, draw } = await createWarmSurface(false);
     await draw();
-    const shell = container.querySelector("aurotrone-app-shell");
+    const shell = container.querySelector("max-app-shell");
     expect(shell).not.toBeNull();
     await draw({
       phase: "offline",
@@ -435,17 +435,17 @@ describe("warm boot app root", () => {
       lastErrorCode: null,
       reconnectAt: Date.now() + 1000,
     });
-    expect(container.querySelector("aurotrone-app-shell")).toBe(shell);
-    expect(container.querySelector("aurotrone-login-gate")).toBeNull();
+    expect(container.querySelector("max-app-shell")).toBe(shell);
+    expect(container.querySelector("max-login-gate")).toBeNull();
     await draw({ phase: "connecting", reconnectAt: undefined });
-    expect(container.querySelector("aurotrone-app-shell")).toBe(shell);
+    expect(container.querySelector("max-app-shell")).toBe(shell);
     await draw({
       phase: "offline",
       lastError: "Invalid token",
       lastErrorCode: "AUTH_TOKEN_MISMATCH",
       reconnectAt: undefined,
     });
-    expectSurface(["aurotrone-login-gate"], ["aurotrone-app-shell"]);
+    expectSurface(["max-login-gate"], ["max-app-shell"]);
   });
 
   it("pins a manual login attempt and releases it only after connection admission", async () => {
@@ -456,9 +456,9 @@ describe("warm boot app root", () => {
     loginGate(container).props.onConnect();
     await settleRootContent();
     expect(connect).toHaveBeenCalledOnce();
-    expectSurface(["aurotrone-login-gate"], ["aurotrone-app-shell"]);
+    expectSurface(["max-login-gate"], ["max-app-shell"]);
     await draw({ phase: "starting" });
-    expect(container.querySelector("aurotrone-app-shell")).not.toBeNull();
+    expect(container.querySelector("max-app-shell")).not.toBeNull();
     snapshot.phase = "connected";
     publish();
     const nested = document.createElement("div");
@@ -468,7 +468,7 @@ describe("warm boot app root", () => {
     nestedView.unmount();
     nested.remove();
     await settleImports();
-    expect(container.querySelector("aurotrone-app-shell")).not.toBeNull();
+    expect(container.querySelector("max-app-shell")).not.toBeNull();
   });
 
   it("hides revealed login credentials when the application epoch is replaced", async () => {
@@ -526,7 +526,7 @@ describe("warm boot app root", () => {
     const { container } = await createWarmSurface();
     await settleImports();
     const descendant = document.createElement("span");
-    container.querySelector("aurotrone-app-shell")!.append(descendant);
+    container.querySelector("max-app-shell")!.append(descendant);
     const received = vi.fn();
     requestApplicationContext(descendant, received, true);
     expect(received.mock.calls[0]?.[0]).toBe(runtime!.context);
@@ -541,28 +541,28 @@ describe("warm boot app root", () => {
     const { container, start, rosterSubscriptions } = await createOfflineSurface();
     const gate = loginGate(container);
     expect(rosterSubscriptions).not.toHaveBeenCalled();
-    expect(container.hasAttribute("data-aurotrone-ready")).toBe(false);
+    expect(container.hasAttribute("data-max-ready")).toBe(false);
 
-    expect(window.aurotroneControlUi).toBeUndefined();
+    expect(window.maxControlUi).toBeUndefined();
     await settleImports();
-    const hook = window.aurotroneControlUi;
+    const hook = window.maxControlUi;
     expect(hook?.snapshot()).toMatchObject({ booted: true, ready: true, gatewayPhase: "offline" });
     expect(rosterSubscriptions).toHaveBeenCalledOnce();
-    expect(window.aurotroneControlUi).toBe(hook);
+    expect(window.maxControlUi).toBe(hook);
     expect(loginGate(container)).toBe(gate);
     expect(start).toHaveBeenCalledOnce();
 
     disposeApp();
-    expect(Object.getOwnPropertyDescriptor(window, "aurotroneControlUi")).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(window, "maxControlUi")).toBeUndefined();
   });
 
   it("does not install requested readiness after the application is disposed", async () => {
     const { rosterSubscriptions } = await createOfflineSurface();
-    expect(window.aurotroneControlUi).toBeUndefined();
+    expect(window.maxControlUi).toBeUndefined();
     disposeApp();
     await settleImports();
     expect(rosterSubscriptions).not.toHaveBeenCalled();
-    expect(Object.getOwnPropertyDescriptor(window, "aurotroneControlUi")).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(window, "maxControlUi")).toBeUndefined();
   });
 
   it("releases the keyboard viewport when the mounted application is disposed", async () => {

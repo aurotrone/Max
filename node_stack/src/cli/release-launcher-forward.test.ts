@@ -42,12 +42,12 @@ it.skipIf(process.platform === "win32").each([
     launcher,
     `import fs from "node:fs"; fs.writeFileSync(${JSON.stringify(witness)}, "executed");`,
   );
-  await fs.writeFile(path.join(packageRoot, ".aurotrone-launcher"), `${launcher}\n`);
+  await fs.writeFile(path.join(packageRoot, ".max-launcher"), `${launcher}\n`);
   metadata.unsafePath = scenario.unsafe === "launcher" ? launcher : root;
   metadata.foreignOwner = scenario.foreignOwner;
   metadata.writable = scenario.writable;
   vi.spyOn(process, "geteuid").mockReturnValue(0);
-  vi.stubEnv("AUROTRONE_RELEASE_LAUNCHER_FORWARDED", undefined);
+  vi.stubEnv("MAX_RELEASE_LAUNCHER_FORWARDED", undefined);
   const warning = vi.spyOn(console, "error").mockImplementation(() => {});
   const argv = [...process.argv];
   try {

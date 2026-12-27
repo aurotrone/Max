@@ -9,7 +9,7 @@ import { prepareWorkspaceSkillStatus } from "../discovery/status.js";
 import { recordSkillFileHost, resolveSkillFileHost } from "../skill-file-host.js";
 import { writeSkill } from "../test-support/e2e-test-helpers.js";
 import { resolveWorkshopSkillsDir } from "../test-support/workshop-config.test-support.js";
-import type { AurotroneSkillMetadata, SkillEntry } from "../types.js";
+import type { MaxSkillMetadata, SkillEntry } from "../types.js";
 import { resolveSkillDiscoveryLimits } from "./skill-root-discovery.js";
 import {
   loadWorkspaceSkills,
@@ -46,12 +46,12 @@ async function fixture() {
   const execution = path.join(root, "execution");
   const libraryDir = path.join(root, "library");
   const hostPlatform = process.platform === "linux" ? "darwin" : "linux";
-  const write = async (workspace: string, name: string, metadata?: AurotroneSkillMetadata) =>
+  const write = async (workspace: string, name: string, metadata?: MaxSkillMetadata) =>
     writeSkill({
       dir: path.join(workspace, "skills", name),
       name,
       description: `${path.basename(workspace)} ${name}`,
-      metadata: JSON.stringify({ aurotrone: metadata ?? {} }),
+      metadata: JSON.stringify({ max: metadata ?? {} }),
       frontmatterExtra: "command-dispatch: tool\ncommand-tool: exec",
     });
   await write(gateway, "stale");
@@ -193,7 +193,7 @@ describe("remote skill discovery", () => {
       dir: path.join(options.executionWorkspaceDir, "skills", "project"),
       name: "project",
       description: "Gateway canonical instructions",
-      metadata: JSON.stringify({ aurotrone: { requires: { bins: ["remote-tool"] } } }),
+      metadata: JSON.stringify({ max: { requires: { bins: ["remote-tool"] } } }),
     });
     const loadSkills = vi.fn(async (_request: WorkspaceSkillSourceRequest) => sources);
     bind(loadSkills);
@@ -230,7 +230,7 @@ it.each(["pinned", "stale"])(
     await writeCard(library.entries[0]!.skill.baseDir, "# Library card\n");
     await writeCard(path.join(gateway, "skills", "stale"), "# Gateway private card\n");
     const forged = loadWorkspaceSkills(gateway, { workspaceOnly: true })[0]!;
-    forged.skill.source = "aurotrone-library";
+    forged.skill.source = "max-library";
     recordSkillFileHost(forged.skill, "gateway");
     sources.entries.push(forged);
     sources.status = {

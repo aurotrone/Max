@@ -1,8 +1,8 @@
-import { withFreshAurotroneAgentDatabaseReadOnly } from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
+import { withFreshMaxAgentDatabaseReadOnly } from "max/plugin-sdk/memory-core-host-engine-knn";
 import {
   isPostgresSqlConnection,
   loadSqliteVecExtension,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
@@ -11,7 +11,7 @@ import {
   tableExists,
   tableHasColumn,
   sqliteStringSet,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import { referencesSession, scrubMemoryContent } from "./memory-forget-content.js";
 import type {
   ForgetDatabase,
@@ -27,7 +27,7 @@ export async function readMemoryForgetIndexInWorker(
   const options = {
     agentId: request.agentId,
     path: request.databasePath,
-    env: { AUROTRONE_STATE_DIR: request.stateDir },
+    env: { MAX_STATE_DIR: request.stateDir },
   };
   const params = {
     agentId: request.agentId,
@@ -38,7 +38,7 @@ export async function readMemoryForgetIndexInWorker(
     corpusSnippets: new Set(request.corpusSnippets),
     quotations: new Map(request.quotations.map(([length, hashes]) => [length, new Set(hashes)])),
   };
-  const result = withFreshAurotroneAgentDatabaseReadOnly(({ db }) => {
+  const result = withFreshMaxAgentDatabaseReadOnly(({ db }) => {
     const postgres = isPostgresSqlConnection(db);
     const kysely = getNodeSqliteKysely<ForgetDatabase>(db);
     const indexedChunksBase = kysely
@@ -143,7 +143,7 @@ export async function readMemoryForgetIndexInWorker(
         : [];
     const chunkIds = chunks.map((chunk) => chunk.id);
     const ftsRows = postgres
-      ? tableHasColumn(db, "memory_index_chunks", "aurotrone_search")
+      ? tableHasColumn(db, "memory_index_chunks", "max_search")
         ? chunkIds.length
         : 0
       : chunkIds.length > 0 && tableExists(db, "memory_index_chunks_fts")
@@ -223,7 +223,7 @@ export async function readMemoryForgetIndexInWorker(
       probe.close();
     }
     extensionPath = preparedExtensionPath;
-    const vectorResult = withFreshAurotroneAgentDatabaseReadOnly(
+    const vectorResult = withFreshMaxAgentDatabaseReadOnly(
       ({ db: connection }) => {
         if (isPostgresSqlConnection(connection)) {
           throw new Error("memory forget vector extension requires a SQLite connection");

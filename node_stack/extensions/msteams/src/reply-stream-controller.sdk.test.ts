@@ -1,7 +1,7 @@
 import { createServer, request as requestHttp, type IncomingMessage } from "node:http";
 import { buffer as consumeBuffer } from "node:stream/consumers";
 import { HttpStream } from "@microsoft/teams.apps/dist/http/http-stream.js";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { createTeamsReplyStreamController } from "./reply-stream-controller.js";
@@ -130,7 +130,7 @@ function createLoopbackController(
       },
     } as never,
     {
-      bot: { id: "28:loopback-bot", name: "Aurotrone" },
+      bot: { id: "28:loopback-bot", name: "Max" },
       conversation: { id: "loopback-conversation", conversationType: "personal" },
       activityId: "loopback-inbound",
     } as never,

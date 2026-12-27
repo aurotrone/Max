@@ -1,18 +1,18 @@
 ---
 doc-schema-version: 1
-summary: "Back up Aurotrone state: archives, per-database snapshots, scheduling, offsite copies, and continuous replication"
+summary: "Back up Max state: archives, per-database snapshots, scheduling, offsite copies, and continuous replication"
 read_when:
-  - You want a backup routine for an Aurotrone install instead of a one-off archive
+  - You want a backup routine for an Max install instead of a one-off archive
   - You want scheduled, offsite, or continuous backups without copying the whole database every time
-  - You need to restore Aurotrone state from a backup
+  - You need to restore Max state from a backup
 title: "Backups"
 ---
 
 <a id="backups" />
 
-Aurotrone uses SQLite by default: one global control-plane
-database under the state directory (usually `~/.aurotrone`), plus one database
-per configured agent at `<agentDir>/aurotrone-agent.sqlite`. Agent directories
+Max uses SQLite by default: one global control-plane
+database under the state directory (usually `~/.max`), plus one database
+per configured agent at `<agentDir>/max-agent.sqlite`. Agent directories
 default to locations under the state directory but can be configured outside
 it. See [Database schemas](/reference/database-schemas) for the exact layout.
 This guide covers protecting that state: one-off archives, per-database
@@ -20,7 +20,7 @@ snapshots, scheduling, offsite copies, and continuous replication for installs
 that should not re-upload whole databases on every backup.
 
 PostgreSQL stores in the state, agent, Workboard, Logbook and Team Reports
-families use local SQLite anchors plus PostgreSQL rows. Use `aurotrone backup create`
+families use local SQLite anchors plus PostgreSQL rows. Use `max backup create`
 to capture their matched exports and anchors; it runs while the Gateway serves
 requests and exports each PostgreSQL store from its own repeatable-read snapshot.
 Git capture, including scheduled Git backups, uses the same online per-store snapshots.
@@ -62,10 +62,10 @@ to that build's loadable extension.
 
 ## Choose a path
 
-- One-off state and workspace archive: `aurotrone backup create`.
-- An archive on a disk or object store: `aurotrone backup create --to <location>`.
-- One database, compact and verified: `aurotrone backup sqlite create`.
-- Versioned and incremental by content: `aurotrone backup git create`.
+- One-off state and workspace archive: `max backup create`.
+- An archive on a disk or object store: `max backup create --to <location>`.
+- One database, compact and verified: `max backup sqlite create`.
+- Versioned and incremental by content: `max backup git create`.
 - Regular protection: provision the Gateway-owned backup automation.
 - Continuous replication of database rows only: Litestream.
 - Incremental pull of database rows only: `sqlite3_rsync`.
@@ -81,14 +81,14 @@ activating state on another host or at another path; see the
 [backup symbolic-link caveat](/cli/backup#what-gets-backed-up).
 
 ```bash
-aurotrone backup create --output ~/Backups/aurotrone --verify
+max backup create --output ~/Backups/max --verify
 ```
 
 This writes a timestamped `.tar.gz` covering state, config, credentials, every
 configured agent directory, and (by default) workspaces, then validates the
 archive manifest and payload. Agent directories remain included when
 `--no-include-workspace` is set, even if their configured locations are outside
-the state directory. Aurotrone-owned SQLite databases, including agent databases
+the state directory. Max-owned SQLite databases, including agent databases
 inside workspace or managed-state assets, are captured with SQLite's online
 backup API, owner-verified, sanitized, and compacted. Other SQLite files in
 workspaces remain ordinary workspace files. [Backup CLI](/cli/backup)
@@ -107,7 +107,7 @@ Before editing, copy the file that failed to parse to a private location outside
 the state directory. If the error names an `$include` file, copy that file, not
 the main config shown after `Invalid config at`. That copy preserves only that
 one file, not the rest of the config. Fix the reported error,
-run `aurotrone config validate`, and rerun the full archive command above to
+run `max config validate`, and rerun the full archive command above to
 protect state, credentials, agents, and workspaces. `--no-include-workspace`
 only excludes workspace files; it does not bypass ownership discovery.
 
@@ -117,7 +117,7 @@ daily routine for small installs. For large workspaces or frequent backups,
 prefer snapshots or continuous replication below.
 
 On ephemeral container hosts, keep the archive outside the container and use
-`aurotrone backup restore` as the disaster-recovery primitive for rebuilding a
+`max backup restore` as the disaster-recovery primitive for rebuilding a
 fresh persistent state tree. Restore stages files and imports PostgreSQL stores
 into fresh namespaces; activation remains an explicit offline deployment step.
 
@@ -129,14 +129,14 @@ Gateway stopped through its service owner, then save a matched format-2 export,
 anchor, and manifest. Existing format-1 SQLite snapshots remain supported.
 
 ```bash
-aurotrone backup sqlite create --global --repository ~/Backups/aurotrone-sqlite
-aurotrone backup sqlite create --agent main --repository ~/Backups/aurotrone-sqlite
+max backup sqlite create --global --repository ~/Backups/max-sqlite
+max backup sqlite create --agent main --repository ~/Backups/max-sqlite
 ```
 
 Each run publishes one verified snapshot directory (`manifest.json` plus
 `database.sqlite`) into the repository directory. Snapshots are vacuumed, so
 deleted-page remnants do not inflate them, and every snapshot records a
-SHA-256 that `aurotrone backup sqlite verify` rechecks later.
+SHA-256 that `max backup sqlite verify` rechecks later.
 
 `--agent <id>` resolves the database from that agent's configured `agentDir`,
 including roots outside the state directory. The same owner-derived lookup
@@ -176,7 +176,7 @@ immutable `cold/` directory under each agent's session artifact directory,
 even if automatic archival is disabled. Capture the database first, then the
 files, and retain every file referenced by that database
 snapshot. A database replica without its referenced cold files is incomplete.
-Prefer the supported Aurotrone snapshot commands when you need one portable
+Prefer the supported Max snapshot commands when you need one portable
 recovery artifact.
 
 ## Schedule backups
@@ -185,7 +185,7 @@ After [configuring and initializing a storage location](/install/backups#copy-ba
 enable a Gateway-owned daily archive backup:
 
 ```bash
-aurotrone backup enable --to offsite --every 24h --keep-daily 7 --keep-weekly 4 --keep-monthly 12
+max backup enable --to offsite --every 24h --keep-daily 7 --keep-weekly 4 --keep-monthly 12
 ```
 
 The Gateway creates, verifies, and uploads each archive using the location's
@@ -206,8 +206,8 @@ enable the Git schedule instead. This backs up the shared database and every
 configured agent database, including custom agent roots:
 
 ```bash
-aurotrone backup git init --repository ~/Backups/aurotrone-git --remote git@github.com:you/aurotrone-backups.git
-aurotrone backup enable --repository ~/Backups/aurotrone-git --every 24h --push
+max backup git init --repository ~/Backups/max-git --remote git@github.com:you/max-backups.git
+max backup enable --repository ~/Backups/max-git --every 24h --push
 ```
 
 `backup enable --push` refuses to schedule when no `origin` remote is
@@ -231,22 +231,22 @@ including its destination. Existing Git schedules continue to be recognized.
 The interval defaults to `24h`. Disable one mode or both:
 
 ```bash
-aurotrone backup disable --offsite
-aurotrone backup disable --git
-aurotrone backup disable
+max backup disable --offsite
+max backup disable --git
+max backup disable
 ```
 
 Enabling or disabling requires a reachable local Gateway, because jobs run on
 the Gateway host. There is no local fallback scheduler. For a remote Gateway,
-create the job explicitly with `aurotrone cron add` on that host.
+create the job explicitly with `max cron add` on that host.
 
 As an alternative, use your platform scheduler directly. A nightly cron
 example that snapshots the control-plane database and the `main` agent
 database:
 
 ```bash
-0 3 * * * aurotrone backup sqlite create --global --repository "$HOME/Backups/aurotrone-sqlite" --json >> "$HOME/Backups/aurotrone-backup.log" 2>&1
-5 3 * * * aurotrone backup sqlite create --agent main --repository "$HOME/Backups/aurotrone-sqlite" --json >> "$HOME/Backups/aurotrone-backup.log" 2>&1
+0 3 * * * max backup sqlite create --global --repository "$HOME/Backups/max-sqlite" --json >> "$HOME/Backups/max-backup.log" 2>&1
+5 3 * * * max backup sqlite create --agent main --repository "$HOME/Backups/max-sqlite" --json >> "$HOME/Backups/max-backup.log" 2>&1
 ```
 
 On macOS, a `launchd` job works the same way; on servers provisioned from the
@@ -256,16 +256,16 @@ audit trail. Prune old snapshot directories on your own retention schedule.
 
 Every non-dry-run archive, local SQLite snapshot, and Git backup attempt is
 also recorded in the shared state database. Host-level jobs can report their
-outcome with `aurotrone backup record`; see
+outcome with `max backup record`; see
 [external backup jobs](/cli/backup#record-external-backup-jobs).
 
-`aurotrone status` shows the newest backup attempt and offsite result. The
+`max status` shows the newest backup attempt and offsite result. The
 Control UI's **Backups** section in **Settings → Agent Defaults → Session** shows each target's last success, size, destination,
 latest failure, and next scheduled run. Its storage location **Check** action
-checks access without writing a backup. `aurotrone doctor` keeps the 14-day
+checks access without writing a backup. `max doctor` keeps the 14-day
 freshness hint and also flags an offsite schedule after a failed attempt or
 when its last success is older than three schedule intervals. Diagnose that
-destination with `aurotrone storage test <name>`.
+destination with `max storage test <name>`.
 
 The recorded history keeps the newest 200 attempts plus the newest attempt and
 newest successful result for every backup kind and target. Status and Doctor
@@ -282,9 +282,9 @@ location and its encryption first, then explicitly initialize the intended
 destination:
 
 ```bash
-aurotrone storage init offsite
-aurotrone storage test offsite
-aurotrone backup create --to offsite
+max storage init offsite
+max storage test offsite
+max backup create --to offsite
 ```
 
 The backup command checks the location before creating the archive, verifies
@@ -295,7 +295,7 @@ the location only if it is new. Runtime backups never initialize a location
 or create a missing filesystem root. See [Storage CLI](/cli/storage).
 
 By default, the local archive lives only in managed scratch space and is
-removed after the upload. Add `--output ~/Backups/aurotrone` to retain a local
+removed after the upload. Add `--output ~/Backups/max` to retain a local
 copy. Local copies are plaintext `.tar.gz` archives even when the storage
 location encrypts uploaded bytes; protect both destinations accordingly.
 
@@ -304,15 +304,15 @@ to the sanitized hostname. Use a distinct explicit namespace for each installati
 sharing a destination:
 
 ```bash
-aurotrone backup create --to offsite --namespace gateway --keep-daily 7 --keep-weekly 4 --keep-monthly 12
-aurotrone backup list --from offsite --namespace gateway
-aurotrone backup verify --from offsite --namespace gateway latest
-aurotrone backup restore --from offsite --namespace gateway latest --target ./restored-aurotrone
+max backup create --to offsite --namespace gateway --keep-daily 7 --keep-weekly 4 --keep-monthly 12
+max backup list --from offsite --namespace gateway
+max backup verify --from offsite --namespace gateway latest
+max backup restore --from offsite --namespace gateway latest --target ./restored-max
 ```
 
 The first upload claims the namespace for the installation's durable Gateway
 device identity. Its `owner.json` contains the device ID, hostname, and claim
-time, and uses the location's encryption settings. Aurotrone checks ownership
+time, and uses the location's encryption settings. Max checks ownership
 before archiving, at archive publication, and before each retention deletion.
 A different device identity causes a failed attempt with the owner's hostname and abbreviated device ID, even if
 both machines use the same hostname.
@@ -322,7 +322,7 @@ over a stopped or retired installation's namespace, for example after moving to
 new hardware, run:
 
 ```bash
-aurotrone backup create --to offsite --namespace gateway --claim-namespace
+max backup create --to offsite --namespace gateway --claim-namespace
 ```
 
 The displaced installation is rejected at its next publication or deletion.
@@ -357,7 +357,7 @@ snapshot repositories remain ordinary files that external backup tools can copy.
 
 ## Versioned backups to a Git repository
 
-`aurotrone backup git create --all` includes declared PostgreSQL plugin stores and
+`max backup git create --all` includes declared PostgreSQL plugin stores and
 retained roots through their backup-resource declarations. Explicit `--global`
 and `--agent` selections keep their existing scope. PostgreSQL capture works while the Gateway runs, including scheduled Git backups,
 using one read-only snapshot per store. Restore requires the Gateway stopped
@@ -370,19 +370,19 @@ recovery is confirmed.
 For SQLite, Git-backed backups dump each selected database into consistently ordered `schema.sql`,
 `manifest.json`, and per-table JSONL files, then create one commit for the
 whole run. Unchanged database content produces no commit, so Git stores and
-pushes only content changes by construction. Aurotrone stages only the
+pushes only content changes by construction. Max stages only the
 backup-owned `global`, `agents`, and `stores` paths, not unrelated files elsewhere in the
 repository.
 
 ```bash
-aurotrone backup git init --repository ~/Backups/aurotrone-git --remote <private-git-url>
-aurotrone backup git create --repository ~/Backups/aurotrone-git --all --push
-aurotrone backup git log --repository ~/Backups/aurotrone-git
+max backup git init --repository ~/Backups/max-git --remote <private-git-url>
+max backup git create --repository ~/Backups/max-git --all --push
+max backup git log --repository ~/Backups/max-git
 ```
 
-Use a repository dedicated to Aurotrone backups. Existing `global/` and
+Use a repository dedicated to Max backups. Existing `global/` and
 `agents/<agentId>/` scopes must be empty or contain a valid schema-version-1
-Aurotrone backup manifest. Aurotrone refuses to replace any other scope, and an
+Max backup manifest. Max refuses to replace any other scope, and an
 `--all` run validates every existing agent scope before deleting stale
 backup-owned entries.
 
@@ -403,8 +403,8 @@ than a credential-complete backup; see
 Verify or restore one database at any commit without overwriting a live file:
 
 ```bash
-aurotrone backup git verify --repository ~/Backups/aurotrone-git --ref <commit> --global
-aurotrone backup git restore --repository ~/Backups/aurotrone-git --ref <commit> --agent main --target ./restored-agent.sqlite
+max backup git verify --repository ~/Backups/max-git --ref <commit> --global
+max backup git restore --repository ~/Backups/max-git --ref <commit> --agent main --target ./restored-agent.sqlite
 ```
 
 Git restore converges derived search state: it rebuilds content-backed FTS5
@@ -422,20 +422,20 @@ logs or cold transcript files. Use [Git backups](#versioned-backups-to-a-git-rep
 for incremental protection of trajectories and referenced cold transcripts.
 Use [full archives](#full-archives) for detached cold history.
 
-Litestream's one hard requirement is WAL mode, which Aurotrone uses on local
-filesystems; on network-backed storage such as NFS or SMB, Aurotrone falls
+Litestream's one hard requirement is WAL mode, which Max uses on local
+filesystems; on network-backed storage such as NFS or SMB, Max falls
 back to rollback journaling, so verify with `PRAGMA journal_mode;` first.
 A minimal `litestream.yml` replicating the control-plane
 database and one agent database to an S3-compatible bucket:
 
 ```yaml
 dbs:
-  - path: /home/user/.aurotrone/state/aurotrone.sqlite
+  - path: /home/user/.max/state/max.sqlite
     replicas:
-      - url: s3://aurotrone-backups/state
-  - path: /home/user/.aurotrone/agents/main/agent/aurotrone-agent.sqlite
+      - url: s3://max-backups/state
+  - path: /home/user/.max/agents/main/agent/max-agent.sqlite
     replicas:
-      - url: s3://aurotrone-backups/agents/main
+      - url: s3://max-backups/agents/main
 ```
 
 Run `litestream replicate` under your process supervisor, one entry per
@@ -443,11 +443,11 @@ database you care about. To recover, restore to a fresh path and activate it
 offline:
 
 ```bash
-litestream restore -o ./restored-aurotrone.sqlite s3://aurotrone-backups/state
+litestream restore -o ./restored-max.sqlite s3://max-backups/state
 ```
 
 For an agent with a custom `agentDir`, replace the example's default agent
-database path with its configured `<agentDir>/aurotrone-agent.sqlite`.
+database path with its configured `<agentDir>/max-agent.sqlite`.
 
 Protect replicas like the original state. Config, credential files, and
 workspaces still need [full archives](#full-archives). For a manual capture,
@@ -463,11 +463,11 @@ consistent database replica, but excludes trajectory logs and cold files.
 [Git backups](#versioned-backups-to-a-git-repository) include trajectories and
 referenced cold transcripts. [Full archives](#full-archives) also keep detached history.
 
-The origin requires WAL mode. Aurotrone uses WAL locally but rollback journaling
+The origin requires WAL mode. Max uses WAL locally but rollback journaling
 on network-backed storage such as NFS or SMB. Check before relying on this path:
 
 ```bash
-sqlite3 ~/.aurotrone/state/aurotrone.sqlite "PRAGMA journal_mode;"
+sqlite3 ~/.max/state/max.sqlite "PRAGMA journal_mode;"
 ```
 
 If this prints anything other than `wal`, use one of the file-based paths
@@ -479,7 +479,7 @@ source tree; package-manager SQLite builds often omit it. Pull a database to
 another machine you control:
 
 ```bash
-sqlite3_rsync 'user@gateway-host:~/.aurotrone/state/aurotrone.sqlite' ./replica/aurotrone.sqlite
+sqlite3_rsync 'user@gateway-host:~/.max/state/max.sqlite' ./replica/max.sqlite
 ```
 
 Re-running the command is incremental: an unchanged database exchanges only
@@ -497,7 +497,7 @@ Restore is deliberately explicit; nothing overwrites live state in place.
 
 ### Restore a full archive
 
-Start only from an archive you created or otherwise trust. `aurotrone backup
+Start only from an archive you created or otherwise trust. `max backup
 verify` checks archive structure and payload layout, but it does not
 authenticate the archive or make untrusted content safe.
 
@@ -506,12 +506,12 @@ up](/cli/backup#what-gets-backed-up). Then verify and extract into a fresh
 staging directory with one command:
 
 ```bash
-ARCHIVE=./2026-03-09T08-00-00.000+08-00-aurotrone-backup.tar.gz
-aurotrone backup restore "$ARCHIVE" --target ./restored-aurotrone
+ARCHIVE=./2026-03-09T08-00-00.000+08-00-max-backup.tar.gz
+max backup restore "$ARCHIVE" --target ./restored-max
 ```
 
 The target must not exist or must be empty, and it must not be inside the live
-state directory or any configured live agent directory. Aurotrone verifies
+state directory or any configured live agent directory. Max verifies
 archive structure, the manifest, hardlinks, symbolic-link entries, and the root
 SQLite snapshot, its durably registered agent snapshots, and declared PostgreSQL
 capsules before it writes the target. PostgreSQL recovery imports those capsules
@@ -534,8 +534,8 @@ does not free its blocks; a full restore therefore needs space for a second tree
   ratchet state, especially WhatsApp, may desynchronize after rollback and need
   relinking. Approvals and delivery/dedupe state also roll back, so review
   pending approvals before resuming the Gateway. Plugin `node_modules` trees
-  are not archived; after activation, run `aurotrone plugins update <id>` or
-  reinstall with `aurotrone plugins install <spec> --force`. Run `aurotrone
+  are not archived; after activation, run `max plugins update <id>` or
+  reinstall with `max plugins install <spec> --force`. Run `max
   skills list` or start an agent session to regenerate the omitted
   `plugin-skills/` symlink index from current plugin metadata.
 </Warning>
@@ -561,12 +561,12 @@ The archive layout is:
 
 To activate, stop the Gateway and any node hosts that use the restored files.
 Make a fresh backup of current state or move it aside. Then move the extracted
-state asset into place, or point `AUROTRONE_STATE_DIR` at that asset. Restore
+state asset into place, or point `MAX_STATE_DIR` at that asset. Restore
 every custom agent root using its recorded agent id and original source path;
 either preserve its configured `agentDir` or update that setting to its new
 location. On a new machine or under a different home directory, also use the
 manifest to map config, credentials, and workspace assets to their new paths.
-Run `aurotrone doctor` before restarting the Gateway. See
+Run `max doctor` before restarting the Gateway. See
 [Updating](/install/updating#rollback) for the rollback workflow.
 
 Selective extraction of raw tar members is an expert, offline last resort when a
@@ -582,9 +582,9 @@ for the complete archive whenever possible.
 
 ### Restore a database
 
-For a snapshot, `aurotrone backup sqlite restore <snapshot-directory> --target
+For a snapshot, `max backup sqlite restore <snapshot-directory> --target
 <new-database-path>` writes a re-verified database to a fresh target. For Git
-history, `aurotrone backup git restore --repository <dir> --ref <commit>
+history, `max backup git restore --repository <dir> --ref <commit>
 (--global | --agent <id>) --target <new-database-path>` materializes and
 verifies a fresh database. Both include captured trajectory events and referenced
 cold transcripts. Restore refuses existing database sidecars, including a
@@ -593,14 +593,14 @@ cold transcripts. Restore refuses existing database sidecars, including a
 For activation, stop the Gateway and move aside the old database, SQLite
 sidecars, and matching trajectory directory together. Never put a restored
 database beside newer or unrelated logs. Activate the restored snapshot, then
-check `aurotrone health` and `aurotrone doctor` after restarting.
+check `max health` and `max doctor` after restarting.
 
 Litestream and `sqlite3_rsync` replicas omit file-backed history. Restore only
 with matching trajectory logs and referenced cold files from the same stopped
-capture. Without them, use a complete Aurotrone backup instead.
+capture. Without them, use a complete Max backup instead.
 
-After restoring onto a different Aurotrone version, preflight the database
-first with `aurotrone database preflight`; see
+After restoring onto a different Max version, preflight the database
+first with `max database preflight`; see
 [Database schemas](/reference/database-schemas#preflight-a-target-release).
 
 ## Related

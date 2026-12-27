@@ -216,7 +216,7 @@ export async function startOAuthLoopbackCallbackServer(params: {
       body: renderOAuthPage({
         title: "Authorization received",
         heading: "Authorization received",
-        message: "Return to Aurotrone while it finishes signing in.",
+        message: "Return to Max while it finishes signing in.",
       }),
       contentType: "text/html; charset=utf-8",
     }));

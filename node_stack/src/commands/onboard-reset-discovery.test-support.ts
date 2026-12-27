@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as fetchGuard from "../infra/net/fetch-guard.js";
 import type { MockFn } from "../test-utils/vitest-mock-fn.js";
 import * as nonInteractiveApiKeys from "./onboard-non-interactive/api-keys.js";
@@ -10,8 +10,8 @@ import { createTestRuntime as makeRuntime } from "./test-runtime-config-helpers.
 export type ConfigSnapshotStub = {
   exists: boolean;
   valid: boolean;
-  config: AurotroneConfig;
-  sourceConfig?: AurotroneConfig;
+  config: MaxConfig;
+  sourceConfig?: MaxConfig;
   readError?: { code: string | null };
 };
 
@@ -38,7 +38,7 @@ export function registerOnboardResetDiscoveryTests({
   } as const;
   function configureProvider(provider: Omit<ModelProviderConfig, "models">) {
     const providers = { local: { ...provider, models: [] } };
-    const config: AurotroneConfig = { models: { providers } };
+    const config: MaxConfig = { models: { providers } };
     const snapshot = { exists: true, valid: true, config, sourceConfig: config };
     mocks.readConfigFileSnapshot.mockResolvedValue(snapshot);
     return config;

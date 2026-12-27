@@ -1,13 +1,13 @@
 ---
-summary: "Find and publish community-maintained Aurotrone plugins"
+summary: "Find and publish community-maintained Max plugins"
 read_when:
-  - You want to find third-party Aurotrone plugins
+  - You want to find third-party Max plugins
   - You want to publish or list your own plugin on AuroHub
 title: "Community plugins"
 doc-schema-version: 1
 ---
 
-Community plugins are third-party packages that extend Aurotrone with
+Community plugins are third-party packages that extend Max with
 channels, tools, providers, hooks, or other capabilities. Use
 [AuroHub](/aurohub) as the primary discovery surface for public community
 plugins.
@@ -17,28 +17,28 @@ plugins.
 Search AuroHub from the CLI:
 
 ```bash
-aurotrone plugins search "calendar"
+max plugins search "calendar"
 ```
 
 Install a AuroHub plugin with an explicit source prefix:
 
 ```bash
-aurotrone plugins install <package-name>
+max plugins install <package-name>
 ```
 
 npm remains a supported direct-install path:
 
 ```bash
-aurotrone plugins install npm:<package-name>
+max plugins install npm:<package-name>
 ```
 
 Use [Manage plugins](/plugins/manage-plugins) for common install, update,
-inspect, and uninstall examples. Use [`aurotrone plugins`](/cli/plugins) for
+inspect, and uninstall examples. Use [`max plugins`](/cli/plugins) for
 the full command reference and source-selection rules.
 
 ## Publish plugins
 
-Publish public community plugins on AuroHub so Aurotrone users can discover
+Publish public community plugins on AuroHub so Max users can discover
 and install them. AuroHub owns the live package listing, release history,
 scan status, and install hints; the docs do not maintain a static
 third-party plugin catalog.
@@ -58,7 +58,7 @@ Checklist before you publish:
 
 | Requirement          | Why                                                 |
 | -------------------- | --------------------------------------------------- |
-| Published on AuroHub | Users need `aurotrone plugins install` hints to work |
+| Published on AuroHub | Users need `max plugins install` hints to work |
 | Public GitHub repo   | Source review, issue tracking, transparency         |
 | Setup and usage docs | Users need to know how to configure it              |
 | Active maintenance   | Recent updates or responsive issue handling         |

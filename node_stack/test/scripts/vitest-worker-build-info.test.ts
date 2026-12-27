@@ -14,8 +14,8 @@ const host = {
 };
 const overrides = {
   GIT_COMMIT: "b".repeat(40),
-  AUROTRONE_BUILD_TIMESTAMP: "2026-11-02T00:00:00.000Z",
-  AUROTRONE_CONTROL_UI_BUILD_ID: "worker-build",
+  MAX_BUILD_TIMESTAMP: "2026-11-02T00:00:00.000Z",
+  MAX_CONTROL_UI_BUILD_ID: "worker-build",
 };
 
 it("inherits complete host identity ahead of checkout and environment hints", async ({
@@ -41,9 +41,9 @@ it("keeps source-only build synthesis when host metadata is absent", async ({ on
     expect(resolveVitestWorkerBuildInfo(root, overrides)).toEqual({
       version: "2026.11.20",
       commit: overrides.GIT_COMMIT,
-      builtAt: overrides.AUROTRONE_BUILD_TIMESTAMP,
-      modelCatalogUpdatedAt: overrides.AUROTRONE_BUILD_TIMESTAMP,
-      buildId: overrides.AUROTRONE_CONTROL_UI_BUILD_ID,
+      builtAt: overrides.MAX_BUILD_TIMESTAMP,
+      modelCatalogUpdatedAt: overrides.MAX_BUILD_TIMESTAMP,
+      buildId: overrides.MAX_CONTROL_UI_BUILD_ID,
     });
   });
 });

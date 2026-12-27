@@ -17,13 +17,13 @@ import { mergeProcessEnv, resolveEnvironmentValue } from "../../infra/process-en
 import { quoteCliArg, quotePowerShellArg } from "../quote-cli-arg.js";
 
 const SERVICE_REFRESH_PATH_ENV_KEYS = [
-  "AUROTRONE_HOME",
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_WORKSPACE_DIR",
+  "MAX_HOME",
+  "MAX_STATE_DIR",
+  "MAX_CONFIG_PATH",
+  "MAX_WORKSPACE_DIR",
 ] as const;
 const MANAGED_UPDATE_SELECTOR_ENV_KEYS = [
-  "AUROTRONE_HOME",
+  "MAX_HOME",
   ...GATEWAY_SERVICE_SELECTOR_ENV_KEYS,
 ] as const;
 const OPERATOR_SCRATCH_ENV_KEYS = ["TMPDIR", "TMP", "TEMP"] as const;
@@ -169,10 +169,10 @@ export async function withUpdateInProgressEnv<T>(
   run: () => Promise<T>,
 ): Promise<T> {
   const env = resolveServiceRefreshEnv(process.env, invocationCwd);
-  env.AUROTRONE_UPDATE_IN_PROGRESS = "1";
+  env.MAX_UPDATE_IN_PROGRESS = "1";
   const overrides = Object.fromEntries(
     Object.entries(env).filter(
-      ([key, value]) => key === "AUROTRONE_UPDATE_IN_PROGRESS" || value !== process.env[key],
+      ([key, value]) => key === "MAX_UPDATE_IN_PROGRESS" || value !== process.env[key],
     ),
   );
   return await withUpdateEnv(overrides, run);
@@ -180,8 +180,8 @@ export async function withUpdateInProgressEnv<T>(
 
 export function stripGatewayServiceMarkerEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const resolvedEnv = { ...env };
-  delete resolvedEnv.AUROTRONE_SERVICE_MARKER;
-  delete resolvedEnv.AUROTRONE_SERVICE_KIND;
+  delete resolvedEnv.MAX_SERVICE_MARKER;
+  delete resolvedEnv.MAX_SERVICE_KIND;
   delete resolvedEnv[GATEWAY_SERVICE_RUNTIME_PID_ENV];
   return resolvedEnv;
 }

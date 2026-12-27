@@ -1,21 +1,21 @@
 import net from "node:net";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   acquireDebugProxyCaptureStoreAsync,
   type AsyncDebugProxyCaptureStore,
   type CaptureQueryPreset,
-} from "aurotrone/plugin-sdk/proxy-capture";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+} from "max/plugin-sdk/proxy-capture";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
 import {
   asNullableObjectRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { safeParseQaJson } from "./json.js";
 
 export function createQaCaptureLifecycle() {
   const captureEnv = {
-    AUROTRONE_STATE_DIR: resolveStateDir(),
-    AUROTRONE_SUPERVISOR_MODE: process.env.AUROTRONE_SUPERVISOR_MODE,
+    MAX_STATE_DIR: resolveStateDir(),
+    MAX_SUPERVISOR_MODE: process.env.MAX_SUPERVISOR_MODE,
   };
   let captureStoreLease: ReturnType<typeof acquireDebugProxyCaptureStoreAsync> | undefined;
   let captureClosing = false;

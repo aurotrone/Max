@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { closeHttpServer, listenLoopback } from "../test/helpers/gateway-integration-fixtures.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../test/helpers/tls-fixture.js";
-import type { AurotroneConfig } from "./config/types.aurotrone.js";
+import type { MaxConfig } from "./config/types.max.js";
 import { readActiveGatewayLockPort } from "./infra/gateway-lock.js";
 import { withTestDir } from "./test-helpers/temp-dir.js";
 
@@ -15,7 +15,7 @@ vi.mock("./infra/gateway-lock.js", async (importOriginal) => ({
 
 describe("Docker healthcheck", () => {
   const fetch = vi.fn<typeof globalThis.fetch>();
-  const loadConfigAsync = vi.fn(async (): Promise<AurotroneConfig> => ({
+  const loadConfigAsync = vi.fn(async (): Promise<MaxConfig> => ({
     gateway: { port: 19002 },
   }));
   const createConfigIO = vi.fn(() => ({ loadConfigAsync }));
@@ -31,7 +31,7 @@ describe("Docker healthcheck", () => {
     });
     ({ probeDockerGatewayHealth } = await import("./docker-healthcheck.js"));
     vi.stubGlobal("fetch", fetch);
-    vi.stubEnv("AUROTRONE_GATEWAY_PORT", undefined);
+    vi.stubEnv("MAX_GATEWAY_PORT", undefined);
     vi.mocked(readActiveGatewayLockPort).mockResolvedValue(undefined);
     fetch.mockResolvedValue(new Response());
   });
@@ -44,7 +44,7 @@ describe("Docker healthcheck", () => {
   });
 
   it("probes the active Gateway lock port used by --port", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_PORT", "19001");
+    vi.stubEnv("MAX_GATEWAY_PORT", "19001");
     vi.mocked(readActiveGatewayLockPort).mockResolvedValue(19000);
 
     await expect(probeDockerGatewayHealth()).resolves.toBe(true);
@@ -56,7 +56,7 @@ describe("Docker healthcheck", () => {
     { name: "environment", port: "19001", expected: 19001 },
     { name: "config", port: undefined, expected: 19002 },
   ])("probes the canonical $name port when no active lock exists", async ({ port, expected }) => {
-    vi.stubEnv("AUROTRONE_GATEWAY_PORT", port);
+    vi.stubEnv("MAX_GATEWAY_PORT", port);
 
     await expect(probeDockerGatewayHealth()).resolves.toBe(true);
     expect(fetch).toHaveBeenCalledWith(`http://127.0.0.1:${expected}/healthz`);
@@ -90,7 +90,7 @@ describe("Docker healthcheck", () => {
         },
       );
       try {
-        vi.stubEnv("AUROTRONE_GATEWAY_PORT", new URL(await listenLoopback(server)).port);
+        vi.stubEnv("MAX_GATEWAY_PORT", new URL(await listenLoopback(server)).port);
         loadConfigAsync.mockResolvedValueOnce({ gateway: { tls: { enabled: true, certPath } } });
         await expect(probeDockerGatewayHealth()).resolves.toBe(true);
       } finally {

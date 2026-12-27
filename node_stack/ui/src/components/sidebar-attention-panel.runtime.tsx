@@ -101,7 +101,7 @@ export async function openSidebarAttentionItem(
     const client = context.gateway.snapshot.client;
     try {
       const { openOwnerInboxAction } = await retryControlUiImport(
-        () => import("../lib/aurotrone-id/open-browser-approval.ts"),
+        () => import("../lib/max-id/open-browser-approval.ts"),
       );
       await openOwnerInboxAction(
         context,
@@ -112,7 +112,7 @@ export async function openSidebarAttentionItem(
       showToast({ message: formatUiError(error), severity: "error" });
     } finally {
       if (item.action.kind === "openAuroIdRecovery") {
-        context.sidebarAttention.refreshAurotroneId();
+        context.sidebarAttention.refreshMaxId();
       }
     }
     return;
@@ -129,7 +129,7 @@ export async function openSidebarAttentionItem(
       const current = () =>
         context.gateway.snapshot.hello === hello &&
         isGatewayAvailable(context.gateway.snapshot) &&
-        canCallGatewayMethod(context.gateway.snapshot, "aurotrone.chat", "operator.admin") &&
+        canCallGatewayMethod(context.gateway.snapshot, "max.chat", "operator.admin") &&
         context.sidebarAttention.entries.some(
           (entry) =>
             entry.type === "attention" &&
@@ -550,7 +550,7 @@ export function SidebarAttentionPanel(
         aria-label={t("common.close")}
         onClick={slideOutAndClose}
       />
-      <aurotrone-menu-surface>
+      <max-menu-surface>
         <section
           ref={(element) => (panel = element)}
           id="sidebar-issues-panel"
@@ -716,7 +716,7 @@ export function SidebarAttentionPanel(
             </footer>
           </Show>
         </section>
-      </aurotrone-menu-surface>
+      </max-menu-surface>
     </SidebarAttentionFocusContext>
   );
 }

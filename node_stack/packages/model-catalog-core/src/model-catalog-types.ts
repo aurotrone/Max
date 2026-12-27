@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   MODEL_DATA_APIS,
   MODEL_DATA_THINKING_FORMATS,
@@ -151,7 +151,7 @@ export function resolveOpenAIThinkingApi(api: unknown): string | undefined {
   if (typeof api !== "string") {
     return undefined;
   }
-  const sourceApi = api.replace(/^aurotrone-(.+)-transport$/u, "$1");
+  const sourceApi = api.replace(/^max-(.+)-transport$/u, "$1");
   return OPENAI_THINKING_APIS.has(sourceApi) ? sourceApi : undefined;
 }
 

@@ -8,18 +8,18 @@ import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
-import * as state from "../state/aurotrone-state-db.js";
+import * as state from "../state/max-state-db.js";
 import { invokeRegisteredNodeHostCommand } from "./plugin-node-host.js";
 
 beforeEach(() => {
   const root = tempDirs.make("node-plugin-exec-policy-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
   config.setRuntimeConfigSnapshot({});
   saveExecApprovals({ version: 1, defaults: { security: "full", ask: "off" } });
 });
 afterEach(async () => {
-  await state.closeAurotroneStateDatabaseAsync();
-  state.closeAurotroneStateDatabaseForTest();
+  await state.closeMaxStateDatabaseAsync();
+  state.closeMaxStateDatabaseForTest();
   config.clearRuntimeConfigSnapshot();
   resetPluginRuntimeStateForTest();
   vi.unstubAllEnvs();

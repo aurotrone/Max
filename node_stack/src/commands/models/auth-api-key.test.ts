@@ -27,17 +27,17 @@ import {
   loadSessionEntryReadOnly,
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { redactSensitiveText } from "../../logging/redact.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   authProfileCredentialPublication,
   beginAuthProfileCredentialBatch,
@@ -50,8 +50,8 @@ const tempDirs = createTempDirTracker();
 const connection = { baseUrl: "http://127.0.0.1:9/v1", models: [] };
 let stateDir: string;
 const agentDir = (id: string) => path.join(stateDir, "agents", id, "agent");
-const configPath = () => path.join(stateDir, "aurotrone.json");
-const writeConfig = (config: AurotroneConfig) =>
+const configPath = () => path.join(stateDir, "max.json");
+const writeConfig = (config: MaxConfig) =>
   fs.writeFileSync(configPath(), JSON.stringify(config));
 const save = (
   apiKey = "synthetic-new-key",
@@ -108,7 +108,7 @@ async function readConfig() {
   return (await configWriter.loadValidConfigSnapshotOrThrow()).runtimeConfig;
 }
 
-function boundConfig(apiKey?: string): AurotroneConfig {
+function boundConfig(apiKey?: string): MaxConfig {
   return { models: { providers: { sample: { ...connection, apiKey } } } };
 }
 const sessionScope = (agentId: string, sessionKey = "global") => ({
@@ -136,20 +136,20 @@ async function remove(
 }
 
 beforeEach(() => {
-  stateDir = tempDirs.make("aurotrone-shared-api-key-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath());
-  vi.stubEnv("AUROTRONE_AGENT_DIR", undefined);
-  vi.stubEnv("AUROTRONE_OAUTH_DIR", undefined);
+  stateDir = tempDirs.make("max-shared-api-key-");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath());
+  vi.stubEnv("MAX_AGENT_DIR", undefined);
+  vi.stubEnv("MAX_OAUTH_DIR", undefined);
   writeConfig({ plugins: { allow: [] } });
 });
 afterEach(async () => {
   try {
     clearRuntimeAuthProfileStoreSnapshots();
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     tempDirs.cleanup();
   } finally {
     vi.restoreAllMocks();
@@ -574,7 +574,7 @@ it.each([
             ...keyCredential("kept-local"),
             ...(kind === "local override" ? { copyToAgents: false } : {}),
           };
-  const config: AurotroneConfig = external
+  const config: MaxConfig = external
     ? boundConfig(kind === "bound secret" ? profileId : undefined)
     : override
       ? boundConfig(kind === "local override" ? profileId : "old-inline")
@@ -640,7 +640,7 @@ it.each(
   });
   const beforeConfig = configBytes();
   const entered = createDeferred();
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const rootIdentity = `${context.admission.identity.key}:${context.admission.identity.birthtime ?? ""}`;
   let committedKeys = 0;
   const unsubscribe = authProfileCredentialPublication.subscribeFacts((change) => {
@@ -699,7 +699,7 @@ it.each(
     expect(committedKeys).toBe(stage === "key write" ? 0 : 1);
     expect(configBytes()).toBe(beforeConfig);
     if (ending === "closed") {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     } else {
       if (ending === "override") {
         await seedKey("sample:manual", "agent-override", "reader");
@@ -753,7 +753,7 @@ it("does not retry a pending credential write when its cleanup also failed", asy
         return await update({
           ...params,
           updater: (...args) => {
-            batch = beginAuthProfileCredentialBatch(captureAurotroneStateWorkerContext());
+            batch = beginAuthProfileCredentialBatch(captureMaxStateWorkerContext());
             return params.updater(...args);
           },
         });

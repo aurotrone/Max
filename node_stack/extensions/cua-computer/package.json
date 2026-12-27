@@ -1,20 +1,20 @@
 {
-  "name": "@aurotrone/cua-computer",
+  "name": "@max/cua-computer",
   "version": "2026.12.15",
   "description": "Experimental CUA Driver computer control for macOS, Windows, and Linux node hosts",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
-    "@aurotrone/fs-safe": "0.28.2",
+    "@max/fs-safe": "0.28.2",
     "@trycua/cua-driver": "0.37.0",
     "rastermill": "0.4.2",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
   "cuaDriverArtifacts": {
     "darwin-universal-binary": {
@@ -45,13 +45,13 @@
       }
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/cua-computer",
-      "npmSpec": "@aurotrone/cua-computer",
+      "aurohubSpec": "aurohub:@max/cua-computer",
+      "npmSpec": "@max/cua-computer",
       "defaultChoice": "aurohub",
       "minHostVersion": ">=2026.9.6"
     },
@@ -60,7 +60,7 @@
     },
     "build": {
       "bundledDist": true,
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

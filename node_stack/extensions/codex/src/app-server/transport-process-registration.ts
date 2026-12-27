@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { runInDetachedAsyncContext } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { AurotronePluginService } from "aurotrone/plugin-sdk/plugin-entry";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { runInDetachedAsyncContext } from "max/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resolveGlobalSingleton } from "max/plugin-sdk/global-singleton";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { MaxPluginService } from "max/plugin-sdk/plugin-entry";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
 import { z } from "zod";
 import type { CodexStdioChild } from "./stdio-worker.js";
 import { terminateCodexAppServerOrphan } from "./transport-process-containment.js";
@@ -19,7 +19,7 @@ import {
 } from "./transport-process-snapshot.js";
 
 const loadPluginStateStoreRuntime = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/plugin-state-store-runtime"),
+  () => import("max/plugin-sdk/plugin-state-store-runtime"),
 );
 
 const PROCESS_REGISTRATION_INSPECTION_MS = 10_000;
@@ -44,7 +44,7 @@ const registrationSchema = z
 type ProcessRegistration = z.infer<typeof registrationSchema>;
 const registrationCleanup = new WeakMap<object, Promise<void>>();
 const processReaper = resolveGlobalSingleton(
-  Symbol.for("aurotrone.codexAppServerProcessReaper"),
+  Symbol.for("max.codexAppServerProcessReaper"),
   () => new KeyedAsyncQueue(),
 );
 
@@ -59,7 +59,7 @@ function fingerprintProcessCommand(command: string): string {
 }
 
 async function openProcessRegistrationStore() {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: resolveStateDir() };
+  const env = { ...process.env, MAX_STATE_DIR: resolveStateDir() };
   const { createPluginStateKeyedStore } = await loadPluginStateStoreRuntime();
   return createPluginStateKeyedStore<ProcessRegistration>("codex", {
     namespace: "app-server-processes",
@@ -141,7 +141,7 @@ async function sweepRegisteredCodexAppServerOrphans(
   }
 }
 
-export function createCodexAppServerProcessReaperService(): AurotronePluginService {
+export function createCodexAppServerProcessReaperService(): MaxPluginService {
   let pendingSweep: Promise<void> | undefined;
   return {
     id: "codex-app-server-process-reaper",

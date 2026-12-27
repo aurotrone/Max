@@ -85,7 +85,7 @@ scenario:
         - internal error
         - tool failed
         - /var/folders
-        - aurotrone-qa-suite
+        - max-qa-suite
 
 flow:
   steps:

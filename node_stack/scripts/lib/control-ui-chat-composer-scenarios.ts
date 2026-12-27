@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { controlUiSessionPath } from "../../ui/src/test-helpers/control-ui-e2e.ts";
 import type { EngineScenario } from "./control-ui-engine-boot-scenarios.ts";
@@ -723,7 +723,7 @@ function createComposerReferenceQualificationScenarios(): readonly EngineScenari
                   const clipboardData = new DataTransfer();
                   clipboardData.setData("text/plain", transfer.text);
                   clipboardData.setData(
-                    "application/x-aurotrone-mentions",
+                    "application/x-max-mentions",
                     JSON.stringify(transfer.mentions),
                   );
                   element.dispatchEvent(

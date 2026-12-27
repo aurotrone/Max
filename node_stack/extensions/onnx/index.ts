@@ -1,15 +1,15 @@
 import { pathToFileURL } from "node:url";
-import { definePluginEntry, type AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry, type MaxConfig } from "max/plugin-sdk/plugin-entry";
 import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
-} from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/process-runtime";
 import { findModel } from "./src/catalog.js";
 import { ConfigSchema, resolveOnnxConfig } from "./src/config.js";
 import { createPreparedOnnxProvider } from "./src/decisions.js";
 import { InferenceWorkerClient } from "./src/worker-client.js";
 
-function selectedModels(config: AurotroneConfig): string[] {
+function selectedModels(config: MaxConfig): string[] {
   const selectors = [
     config.agents?.defaults?.decisionModel,
     ...Object.values(config.agents?.entries ?? {}).map((agent) => agent.decisionModel),
@@ -34,7 +34,7 @@ export default definePluginEntry({
   configSchema: { jsonSchema: { ...ConfigSchema } },
   register(api) {
     if (!api.runtimeSource) {
-      throw new Error("ONNX requires runtime entrypoint metadata from its Aurotrone host.");
+      throw new Error("ONNX requires runtime entrypoint metadata from its Max host.");
     }
     const workerUrl = resolveRuntimeWorkerUrl(
       createPluginRuntimeProcessEntrypoint("onnxInference", pathToFileURL(api.runtimeSource).href),
@@ -61,7 +61,7 @@ export default definePluginEntry({
           );
         } catch {
           context.logger.warn(
-            "ONNX models are not ready. Run aurotrone onnx models and verify/download the selected artifacts.",
+            "ONNX models are not ready. Run max onnx models and verify/download the selected artifacts.",
           );
         }
       },

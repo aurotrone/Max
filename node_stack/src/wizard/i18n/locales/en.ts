@@ -86,7 +86,7 @@ export const en = {
       bindTailnetHint: "Reachable over Tailscale and local loopback",
       existingPasswordConfirm: "Use existing gateway password ({password})?",
       passwordPrompt: "Gateway password",
-      plaintextPasswordHint: "Stores the password directly in Aurotrone config",
+      plaintextPasswordHint: "Stores the password directly in Max config",
       plaintextPasswordLabel: "Enter password now",
       plaintextTokenHint: "Default",
       plaintextTokenLabel: "Generate/store plaintext secret",
@@ -97,17 +97,17 @@ export const en = {
       tailscaleExposure: "Tailscale exposure",
       tokenPrompt: "Gateway token",
       tokenStoreProvisioned:
-        "Generated a Gateway secret and stored it in the Aurotrone secret store as {name}. Config keeps only a reference; inspect it with `aurotrone secrets store list`.",
+        "Generated a Gateway secret and stored it in the Max secret store as {name}. Config keeps only a reference; inspect it with `max secrets store list`.",
       trustedProxyAllowLoopback: "Allow loopback trusted-proxy authentication?",
       trustedProxyLoopbackTitle: "Loopback proxy security warning",
       trustedProxyLoopbackWarning:
         "Any local process can impersonate a loopback reverse proxy by sending identity headers to the Gateway.\nOnly enable this when the reverse proxy is the sole local listener for incoming user traffic, direct Gateway access is locked down, and you trust local processes.\nThe proxy must authenticate users and strip or overwrite client-supplied identity headers.",
       trustedProxyLoopbackRefused:
-        "Loopback proxy requests will be rejected at runtime (trusted_proxy_loopback_source).\nUse a non-loopback proxy address, or rerun gateway configuration and explicitly allow loopback after reviewing the security warning.\nDocs: https://docs.aurotrone.ai/gateway/trusted-proxy-auth",
+        "Loopback proxy requests will be rejected at runtime (trusted_proxy_loopback_source).\nUse a non-loopback proxy address, or rerun gateway configuration and explicitly allow loopback after reviewing the security warning.\nDocs: https://docs.max.ai/gateway/trusted-proxy-auth",
       websocketUrl: "Gateway WebSocket URL",
     },
     gatewayTailscale: {
-      docsNote: "Docs:\nhttps://docs.aurotrone.ai/gateway/tailscale\nhttps://docs.aurotrone.ai/web",
+      docsNote: "Docs:\nhttps://docs.max.ai/gateway/tailscale\nhttps://docs.max.ai/web",
       funnel: "Funnel",
       funnelHint: "Public HTTPS via Tailscale Funnel (internet)",
       missingBinNote:
@@ -132,7 +132,7 @@ export const en = {
       apply: "Apply this migration now?",
       appliedTitle: "Migration applied",
       cancelled: "migration cancelled",
-      complete: "Migration complete. Run `aurotrone doctor` next.",
+      complete: "Migration complete. Run `max doctor` next.",
       continuing: "Migration complete. Continuing setup.",
       importFrom: "Import from {source}",
       importFromAnotherAgent: "Import from another agent",
@@ -149,7 +149,7 @@ export const en = {
     memoryImport: {
       applyFailed:
         "{label} memory import failed: {reason}\nRetry from the dashboard's Memory import page (Settings → Import Memory).",
-      confirm: "Import these memories into your Aurotrone workspace?",
+      confirm: "Import these memories into your Max workspace?",
       conflictSuffix: ", {count} already imported",
       errorTitle: "Memory import failed",
       failureLine: "{label} failed: {reason}. Retry from the Memory import page.",
@@ -217,7 +217,7 @@ export const en = {
       arrayPromptSuffix: " (comma-separated, empty to clear)",
       arrayPlaceholder: "value1, value2",
       sensitiveField:
-        '"{label}" is sensitive. Set it via:\n  aurotrone config set plugins.entries.{plugin}.config.{field} <value>\nor use the Web UI Settings page.',
+        '"{label}" is sensitive. Set it via:\n  max config set plugins.entries.{plugin}.config.{field} <value>\nor use the Web UI Settings page.',
       sensitiveTitle: "Sensitive field",
       skipConfigHint: "Continue without configuring plugins",
       useLocalPluginPath: "Use local plugin path",
@@ -266,12 +266,12 @@ export const en = {
       fingerprintMissing: "not advertised",
       gatewayTokenStoredMessage: "Where is this Gateway secret stored?",
       insecureRemoteUrl:
-        "Use wss:// for remote hosts, or ws://127.0.0.1/localhost via SSH tunnel. Break-glass: AUROTRONE_ALLOW_INSECURE_PRIVATE_WS=1 for trusted private networks.",
+        "Use wss:// for remote hosts, or ws://127.0.0.1/localhost via SSH tunnel. Break-glass: MAX_ALLOW_INSECURE_PRIVATE_WS=1 for trusted private networks.",
       directDefaultsTls: "Direct remote access defaults to TLS.",
       loopbackSshHint:
         "If your gateway is loopback-only, choose SSH tunnel and keep ws://127.0.0.1:18789.",
       noGatewaysFound: "No gateways found",
-      plaintextTokenHint: "Stores the secret directly in Aurotrone config",
+      plaintextTokenHint: "Stores the secret directly in Max config",
       plaintextTokenLabel: "Enter secret now",
       searchProgress: "Searching for gateways...",
       selectGateway: "Select gateway",
@@ -298,8 +298,8 @@ export const en = {
       applyYes: "Yes — set it up",
       inspectChanges: "What will you change?",
       askBeforeWriting: "Ask before anything is written.",
-      hatchIntro: "Hi, I'm Aurotrone — let's hatch your agent.",
-      setupIntro: "Hi, I'm Aurotrone — let's get you set up.",
+      hatchIntro: "Hi, I'm Max — let's hatch your agent.",
+      setupIntro: "Hi, I'm Max — let's get you set up.",
       machineIntro:
         "No menus here: tell me what you want and I'll do the configuring. I looked around this machine:",
       verifiedAi:
@@ -309,11 +309,11 @@ export const en = {
       localGateway: "Gateway: runs locally, private to this machine (token auth).",
       applyPrompt: "Say **yes** and I'll set all of that up now.",
       security:
-        "Heads up: your agent gets real access to this machine — https://docs.aurotrone.ai/gateway/security",
+        "Heads up: your agent gets real access to this machine — https://docs.max.ai/gateway/security",
       afterSetup:
         "Afterwards: `talk to agent` to meet your agent right here. Channels are optional: use `connect discord`, `connect slack`, `connect telegram`, `connect whatsapp` (or `channels` for the full list) if you want to chat from another service.",
       setupModelNext:
-        "This model handles setup and utility tasks. Choose a primary model in Model Setup or run `aurotrone onboard` before regular agent chat. You can continue setup here and connect channels when ready.",
+        "This model handles setup and utility tasks. Choose a primary model in Model Setup or run `max onboard` before regular agent chat. You can continue setup here and connect channels when ready.",
       inferenceReady: "Inference is ready.",
       verifiedModel: "Verified model: {model}.",
       verifiedSetupModel: "Verified setup model: {model}.",
@@ -327,17 +327,17 @@ export const en = {
       readyNext:
         "Say `talk to agent` to meet your agent right here, or `help` for everything I can do.",
       readySetupNext:
-        "Your setup model stays available here. Choose a primary model in Model Setup or run `aurotrone onboard` before opening regular agent chat.",
+        "Your setup model stays available here. Choose a primary model in Model Setup or run `max onboard` before opening regular agent chat.",
     },
     guided: {
       laneQuestion: "How would you like to start?",
       laneSecurityLine:
-        "Aurotrone runs an AI agent with real access to this machine. Security guide: https://docs.aurotrone.ai/gateway/security",
+        "Max runs an AI agent with real access to this machine. Security guide: https://docs.max.ai/gateway/security",
       laneQuickLabel: "Quick start (recommended)",
       laneQuickHint: "Find AI access, choose a connection to verify, then open the web dashboard.",
       laneCustomLabel: "Custom setup",
       laneCustomHint: "Walk through every setup option.",
-      quickstartKeepRunningQuestion: "Keep Aurotrone running in the background?",
+      quickstartKeepRunningQuestion: "Keep Max running in the background?",
       quickstartDashboard: "Dashboard: {url}",
       quickstartForeground: "Gateway is running in the foreground. Press Ctrl+C to stop.",
       quickstartBackground: "To keep the Gateway running in the background later: {command}",
@@ -368,9 +368,9 @@ export const en = {
       codingAgentQuip:
         "I can see {labels} on this machine — good taste. Once your AI works I can bring their memories along too.",
       controlUiPreparing: "Preparing the Control UI…",
-      custodianIntro: "Hi — I'm Aurotrone. I keep this system running. Let's get you set up.",
+      custodianIntro: "Hi — I'm Max. I keep this system running. Let's get you set up.",
       findMeLater:
-        "You can always find me later — run `aurotrone` in a terminal, or open Settings in the dashboard.",
+        "You can always find me later — run `max` in a terminal, or open Settings in the dashboard.",
       hatchingNow: "Hatching your agent now…",
       lookAroundManual: "No — I'll configure it manually",
       lookAroundQuestion: "May I look around to find your AI access?",
@@ -380,8 +380,8 @@ export const en = {
       setupFailed: "Setup failed",
       workspaceSetupFailed: "Workspace setup failed",
       gatewaySetupFailed: "Gateway setup failed",
-      complete: "Aurotrone is ready.",
-      completeWithoutAi: "Aurotrone setup is saved. Connect AI before opening chat.",
+      complete: "Max is ready.",
+      completeWithoutAi: "Max setup is saved. Connect AI before opening chat.",
       detected: "AI detection complete.",
       detectedCandidate: "{label} — {detail}{recommended}",
       detectedGroupLabel: "Detected on this machine",
@@ -390,7 +390,7 @@ export const en = {
       detecting: "Looking for AI you already use…",
       existingModelKept:
         "Your configured default model was kept unchanged. Choose how to continue below — retry it, connect another provider, or exit. The check runs outside your workspace, so a workspace-plugin model can fail here while still working in the agent.",
-      escapeHatches: "For the full step-by-step wizard, run `aurotrone onboard --classic`.",
+      escapeHatches: "For the full step-by-step wizard, run `max onboard --classic`.",
       failureAuth: "Authentication failed. Sign in again or check the key.",
       failureBilling: "Billing is not active for this model or account.",
       failureFormat: "The model did not return a usable reply.",
@@ -405,13 +405,13 @@ export const en = {
       recommendedInstall: "{label} — {hint}\n  {website}",
       recommendedInstallsTitle: "Recommended installs",
       intro: "Connect your AI",
-      invalidConfigDetails: "Aurotrone config {path} is invalid:\n{issues}",
+      invalidConfigDetails: "Max config {path} is invalid:\n{issues}",
       invalidConfigRepair:
         "Nothing was changed. Repair with {fixCommand}, inspect with {inspectCommand}, then retry onboarding.",
       invalidConfigUnknown: "- The config could not be parsed.",
       manualChoice: "How would you like to connect AI?",
       nextSteps:
-        "Workspace: {workspace}\nAdd a channel: `aurotrone channels add`\nPrefer chatting? Run `aurotrone setup` and say `connect telegram` (or `connect slack`).\nOpen the dashboard: `aurotrone dashboard`\nChat later: `aurotrone`",
+        "Workspace: {workspace}\nAdd a channel: `max channels add`\nPrefer chatting? Run `max setup` and say `connect telegram` (or `connect slack`).\nOpen the dashboard: `max dashboard`\nChat later: `max`",
       nextStepsWithoutAi:
         "Workspace: {workspace}\nAdd AI later: re-run `{onboardCommand}`\nAfter AI connects, add a channel: `{channelsCommand}`\nOpen the dashboard: `{dashboardCommand}`",
       nextStepsTitle: "Next steps",
@@ -427,7 +427,7 @@ export const en = {
       unavailableCandidate: "{label} — {detail}. {reason}",
       tryCandidate: "Try {label} ({detail})",
       ttyRequired:
-        "Onboarding needs an interactive TTY. Use `aurotrone onboard --non-interactive --accept-risk ...` for automation.",
+        "Onboarding needs an interactive TTY. Use `max onboard --non-interactive --accept-risk ...` for automation.",
       welcomeTitle: "Setup choices",
       workspaceConflictClassic:
         "This verification run kept the configured workspace. Run `{command}` to review and explicitly approve moving the existing agent fleet.",
@@ -448,7 +448,7 @@ export const en = {
       flowKeepModelHint: "Skip model/auth setup and keep the current default model.",
       flowQuickstart: "QuickStart (recommended)",
       flowQuickstartHint: "Recommended local setup. Change details later with {command}.",
-      intro: "Aurotrone setup",
+      intro: "Max setup",
       databaseUpgradeRequired:
         "Your agent data needs an update. Stop the Gateway and any running agents, run {command}, then restart setup.",
       invalidConfigTitle: "Invalid config",
@@ -514,7 +514,7 @@ export const en = {
       askForHelp:
         "Ask someone experienced to help before enabling tools or exposing it to the internet.",
       attribution:
-        "Aurotrone is an open-source assistant that learns and grows with you, by the Aurotrone Foundation (a non-profit).",
+        "Max is an open-source assistant that learns and grows with you, by the Max Foundation (a non-profit).",
       baselineDmSessions:
         "Shared inboxes: isolate DM sessions (session.dmScope: per-channel-peer) and keep tool access minimal.",
       baselinePairing: "Use pairing or allowlists; require mentions in group chats.",
@@ -527,10 +527,10 @@ export const en = {
       confirm:
         "I understand this is personal-by-default and shared/multi-user use requires lock-down. Continue?",
       hardeningRequired:
-        "If you're not comfortable managing access controls and security hardening, don't run Aurotrone without help.",
+        "If you're not comfortable managing access controls and security hardening, don't run Max without help.",
       learnMore: "Learn more at",
-      notMultitenant: "Aurotrone is not designed to safely separate multiple users by default.",
-      personalAgent: "By default, Aurotrone is a personal agent for one operator.",
+      notMultitenant: "Max is not designed to safely separate multiple users by default.",
+      personalAgent: "By default, Max is a personal agent for one operator.",
       promptRisk: "A bad prompt can trick it into doing unsafe things.",
       recommendedBaseline: "Recommended safer setup",
       runRegularly: "Run regularly",
@@ -543,8 +543,8 @@ export const en = {
       accept: "Yes, share feature stats",
       decline: "No thanks",
       description:
-        "Share which features you use (channels, providers, plugin count) as part of the daily update check. Never messages, never identifiers. See exactly what is sent: `aurotrone telemetry show`. Change anytime: `aurotrone telemetry on|off`.",
-      title: "Help make Aurotrone better?",
+        "Share which features you use (channels, providers, plugin count) as part of the daily update check. Never messages, never identifiers. See exactly what is sent: `max telemetry show`. Change anytime: `max telemetry on|off`.",
+      title: "Help make Max better?",
     },
     skills: {
       configure: "Configure skills now? (recommended)",
@@ -553,7 +553,7 @@ export const en = {
       containerBrewManual:
         "Use a custom image with Homebrew preinstalled or install those dependencies manually.",
       containerInstallsTitle: "Container skill installs",
-      docsLine: "Docs: https://docs.aurotrone.ai/tools/skills",
+      docsLine: "Docs: https://docs.max.ai/tools/skills",
       enterEnv: "Enter {env}",
       homebrewCommand: "Show Homebrew install command?",
       homebrewInstallTitle: "Homebrew install",
@@ -565,7 +565,7 @@ export const en = {
       installedWithWarnings: "Installed {name} (with warnings)",
       installing: "Installing {name}...",
       manualPrereqsDoctorHint:
-        "Install those tools first, then run `aurotrone doctor` to review skills + requirements.",
+        "Install those tools first, then run `max doctor` to review skills + requirements.",
       manualPrereqsIntro: "Skipped optional skill installs that need local tools first:",
       manualPrereqsTitle: "Manual skill prerequisites",
       nodeManager: "Preferred node manager for skill installs",
@@ -578,7 +578,7 @@ export const en = {
       account: "{label} account",
       commandOwnerTitle: "Administration from chat",
       commandOwnerHelp:
-        "Chat access lets someone talk to your agent. A command owner can also update Aurotrone, restart the Gateway, change configuration, and approve commands. Choose only your own trusted operator account. This works in servers and groups without DM pairing; it does not grant chat access or change channel access rules.",
+        "Chat access lets someone talk to your agent. A command owner can also update Max, restart the Gateway, change configuration, and approve commands. Choose only your own trusted operator account. This works in servers and groups without DM pairing; it does not grant chat access or change channel access rules.",
       commandOwnerSetup: "Set up administration from your own chat account?",
       commandOwnerOwnAccount: "Set up my operator account",
       commandOwnerChannel: "Which channel has your operator account?",
@@ -586,7 +586,7 @@ export const en = {
       commandOwnerInvalidId: "Enter one user ID without spaces or wildcards.",
       commandOwnerConfirm: "This is my account: allow {owner} to administer this installation?",
       commandOwnerLinkProfile:
-        "Also link {owner} to your profile ({profile}) so Aurotrone knows this chat account is you?",
+        "Also link {owner} to your profile ({profile}) so Max knows this chat account is you?",
       configuredAction: "{label} already configured. What do you want to do?",
       configuredDeleteUnsupported: "{label} does not support deleting config entries.",
       configureDmPolicies: "Configure DM access policies now? (default: pairing)",
@@ -835,7 +835,7 @@ export const en = {
       connected: "Connected as @{handle} — workspace {workspace} resolved.",
       envPrompt: "CLICKCLACK_BOT_TOKEN detected. Use env var?",
       helpCreateToken:
-        "In ClickClack: Workspace settings → Integrations → Aurotrone → create bot → copy token",
+        "In ClickClack: Workspace settings → Integrations → Max → create bot → copy token",
       invalidToken:
         "ClickClack rejected the bot token (401). Copy a current token and rerun setup.",
       validationWarningTitle: "ClickClack connection check",
@@ -860,7 +860,7 @@ export const en = {
       helpEnableRoom: "4) Enable the bot in your Nextcloud Talk room settings",
       helpEnvTip: "Tip: you can also set NEXTCLOUD_TALK_BOT_SECRET in your env.",
       helpInstallCommand:
-        '2) Run: ./occ talk:bot:install "Aurotrone" "<shared-secret>" "<webhook-url>" --feature webhook --feature response --feature reaction',
+        '2) Run: ./occ talk:bot:install "Max" "<shared-secret>" "<webhook-url>" --feature webhook --feature response --feature reaction',
       helpSsh: "1) SSH into your Nextcloud server",
       instanceUrlPrompt: "Enter Nextcloud instance URL (e.g., https://cloud.example.com)",
       setupTitle: "Nextcloud Talk bot setup",
@@ -920,10 +920,10 @@ export const en = {
       linkedPhonePrompt: "Which WhatsApp number will you link?",
       linkedPhoneSeparate: "A separate number for the agent",
       linkedPhoneSeparateHint:
-        "Message it from your phone. You approve each new person in Aurotrone.",
+        "Message it from your phone. You approve each new person in Max.",
       linkingTitle: "WhatsApp linking",
       numberTitle: "WhatsApp number",
-      ownerNumberNote: "We need the sender/owner number so Aurotrone can allowlist you.",
+      ownerNumberNote: "We need the sender/owner number so Max can allowlist you.",
       personalNumberPrompt: "Your personal WhatsApp number (the phone you will message from)",
       personalPhoneLabel: "This is my personal phone number",
       personalPhoneModeEnabled: "Personal phone mode enabled.",
@@ -931,7 +931,7 @@ export const en = {
       phoneSetupPrompt: "WhatsApp phone setup",
       relinkPrompt: "WhatsApp already linked. Re-link now?",
       scanQr: "Scan the QR with WhatsApp on your phone.",
-      separatePhoneLabel: "Separate phone just for Aurotrone",
+      separatePhoneLabel: "Separate phone just for Max",
       setAllowFromNumbers: "Set allowFrom to specific numbers",
       unsetAllowFromDefault: "Unset allowFrom (default)",
       unsetAllowFromPairing: "Unset allowFrom (use pairing approvals only)",
@@ -975,7 +975,7 @@ export const en = {
       helpRecommendedTls: "Recommended: TLS on port 6697.",
       multipleEntries: "Multiple entries: comma-separated.",
       nextRestartGateway: "Next: restart gateway and verify status.",
-      nextStatusCommand: "Command: aurotrone channels status --probe",
+      nextStatusCommand: "Command: max channels status --probe",
       nextStepsTitle: "IRC next steps",
       nickPrompt: "IRC nick",
       nickServConfigurePrompt: "Configure NickServ identify/register?",
@@ -1024,7 +1024,7 @@ export const en = {
       helpIncomingWebhook: "1) Create an incoming webhook in Synology Chat and copy its URL",
       helpOutgoingWebhook: "2) Create an outgoing webhook and copy its secret token",
       helpPointWebhook: "3) Point the outgoing webhook to https://<gateway-host>{path}",
-      incomingWebhookHelpReplies: "This is the URL Aurotrone uses to send replies back to Chat.",
+      incomingWebhookHelpReplies: "This is the URL Max uses to send replies back to Chat.",
       incomingWebhookHelpUseUrl: "Use the incoming webhook URL from Synology Chat integrations.",
       incomingWebhookKeep: "Incoming webhook URL already configured. Keep it?",
       incomingWebhookTitle: "Synology Chat incoming webhook",
@@ -1040,7 +1040,7 @@ export const en = {
       publicWebhookUrlKeep: "Public attachment webhook URL already configured. Keep it?",
       publicWebhookUrlPrompt: "Public attachment webhook URL (optional)",
       publicWebhookUrlScope:
-        "Expose only this webhook route; Aurotrone uses it for short-lived attachment downloads.",
+        "Expose only this webhook route; Max uses it for short-lived attachment downloads.",
       publicWebhookUrlTitle: "Synology Chat public attachment route",
       setupTitle: "Synology Chat webhook setup",
       tokenEnvPrompt: "SYNOLOGY_CHAT_TOKEN detected. Use env var?",
@@ -1057,7 +1057,7 @@ export const en = {
       examples: "Examples:",
       installPrompt: "signal-cli not found. Install now?",
       multipleEntries: "Multiple entries: comma-separated.",
-      nextLinkDevice: 'Link device with: signal-cli link -n "Aurotrone"',
+      nextLinkDevice: 'Link device with: signal-cli link -n "Max"',
       nextScanQr: "Scan QR in Signal -> Linked Devices",
       nextStepsTitle: "Signal next steps",
       reinstallPrompt: "signal-cli detected. Reinstall/update now?",
@@ -1128,10 +1128,10 @@ export const en = {
       clientIdPrompt: "Twitch Client ID",
       clientSecretKeep: "Client secret already configured. Keep it?",
       clientSecretPrompt: "Twitch Client Secret (for token refresh)",
-      envPrompt: "Twitch env var AUROTRONE_TWITCH_ACCESS_TOKEN detected. Use env token?",
+      envPrompt: "Twitch env var MAX_TWITCH_ACCESS_TOKEN detected. Use env token?",
       helpCopyToken: "3. Copy the token (starts with 'oauth:') and Client ID",
       helpCreateApp: "1. Create a Twitch application at https://dev.twitch.tv/console",
-      helpEnvVars: "Env vars supported: AUROTRONE_TWITCH_ACCESS_TOKEN",
+      helpEnvVars: "Env vars supported: MAX_TWITCH_ACCESS_TOKEN",
       helpGenerateToken: "2. Generate a token with scopes: chat:read and chat:write",
       helpRequiresBot: "Twitch requires a bot account with OAuth token.",
       helpTokenTools: "   Use https://twitchtokengenerator.com/ or https://twitchapps.com/tmi/",
@@ -1174,7 +1174,7 @@ export const en = {
         qqbot: "Connect to QQ via official QQ Bot API",
         signal: 'signal-cli linked device; more setup (David Reagans: "Hop on Discord.").',
         slack: "supported (Socket Mode).",
-        synologyChat: "Connect your Synology NAS Chat to Aurotrone with full agent capabilities.",
+        synologyChat: "Connect your Synology NAS Chat to Max with full agent capabilities.",
         telegram: "simplest way to get started — register a bot with @BotFather and get going.",
         tlon: "decentralized messaging on Urbit; install the plugin to enable.",
         twitch: "Twitch chat integration",
@@ -1190,7 +1190,7 @@ export const en = {
       credentialRequired: "{label} required",
       chooseProvider: "Choose a provider. Some providers need an API key, and some work key-free.",
       configured: "configured",
-      configureLaterHint: "Configure later with aurotrone configure --section web",
+      configureLaterHint: "Configure later with max configure --section web",
       docsLine: "Docs: {url}",
       intro: "Web search lets your agent look things up online.",
       keyFree: "key-free",
@@ -1208,9 +1208,9 @@ export const en = {
       codexNativeSearchOnly: "Used only for Codex-capable models.",
       codexNativeSearchTitle: "Codex native search",
       controlUiTitle: "Control UI",
-      controlUiDocs: "Docs: https://docs.aurotrone.ai/web/control-ui",
-      dashboardCopyPaste: "Copy/paste this URL in a browser on this machine to control Aurotrone.",
-      dashboardOpened: "Opened in your browser. Keep that tab to control Aurotrone.",
+      controlUiDocs: "Docs: https://docs.max.ai/web/control-ui",
+      dashboardCopyPaste: "Copy/paste this URL in a browser on this machine to control Max.",
+      dashboardOpened: "Opened in your browser. Keep that tab to control Max.",
       dashboardOpenAnytime: "Open the dashboard anytime: {command}",
       dashboardTitle: "Dashboard",
       dashboardReady: "Dashboard ready",
@@ -1240,7 +1240,7 @@ export const en = {
       gatewayTokenGenerate: "Generate secret: {command}",
       gatewayTokenShared: "Gateway secret: shared access for the Gateway + Control UI.",
       gatewayTokenStored:
-        "Stored in: $AUROTRONE_CONFIG_PATH (default: ~/.aurotrone/aurotrone.json) under gateway.auth.token, or in AUROTRONE_GATEWAY_TOKEN.",
+        "Stored in: $MAX_CONFIG_PATH (default: ~/.max/Max.json) under gateway.auth.token, or in MAX_GATEWAY_TOKEN.",
       gatewayTokenView: "View secret: {command}",
       gatewayWsUrl: "Gateway WS: {url}",
       hatchLater: "Hatch later",
@@ -1264,9 +1264,9 @@ export const en = {
       nodeIos: "iOS app (camera/canvas)",
       nodeMac: "macOS app (system + notifications)",
       optionalApps: "Optional apps",
-      outroDashboardLink: "Onboarding complete. Use the dashboard link above to control Aurotrone.",
+      outroDashboardLink: "Onboarding complete. Use the dashboard link above to control Max.",
       outroDashboardOpened:
-        "Onboarding complete. Dashboard opened; keep that tab to control Aurotrone.",
+        "Onboarding complete. Dashboard opened; keep that tab to control Max.",
       outroHealthCheckFailed:
         "Onboarding complete, but the gateway health check failed. Fix the issue above, then verify with {command}.",
       outroSeeded:
@@ -1278,9 +1278,9 @@ export const en = {
       restart: "Restart",
       containerRuntimeTitle: "Container runtime",
       containerSystemdUnavailable:
-        "Systemd user services are not available inside this container. Aurotrone is skipping only the background service install; run the Gateway in the foreground or use your container supervisor.",
+        "Systemd user services are not available inside this container. Max is skipping only the background service install; run the Gateway in the foreground or use your container supervisor.",
       securityReminder:
-        "Running agents on your computer is risky — harden your setup: https://docs.aurotrone.ai/gateway/security",
+        "Running agents on your computer is risky — harden your setup: https://docs.max.ai/gateway/security",
       secretRefAuthFailed: "Could not resolve {field} SecretRef for setup auth.",
       skipHealthNextTime: "Or skip this check next time: {command}",
       skipControlUi: "Skipping Control UI/TUI prompts.",
@@ -1295,7 +1295,7 @@ export const en = {
       sessionGatewayStarted: "Session Gateway started.",
       sessionGatewayStartFailed: "Session Gateway failed to start.",
       terminalHatch: "Hatch in Terminal (recommended)",
-      webDocs: "Docs: https://docs.aurotrone.ai/tools/web",
+      webDocs: "Docs: https://docs.max.ai/tools/web",
       webSearchAutoDetected: "Web search is available via {provider} (auto-detected).",
       webSearchDisabled: "Web search ({provider}) is configured but disabled.",
       webSearchEnabled:
@@ -1318,10 +1318,10 @@ export const en = {
       webSearchUnavailableAction:
         "web_search will not work until the provider is re-enabled or a different provider is selected.",
       webUiUrl: "Web UI: {url}",
-      whatNow: 'What now: https://aurotrone.ai/showcase ("What People Are Building").',
+      whatNow: 'What now: https://max.ai/showcase ("What People Are Building").',
       whatNowTitle: "What now",
       workspaceBackupTitle: "Workspace backup",
-      workspaceDocs: "Docs: https://docs.aurotrone.ai/concepts/agent-workspace",
+      workspaceDocs: "Docs: https://docs.max.ai/concepts/agent-workspace",
       workspaceReady: "Your workspace is ready.",
     },
     gatewayNotes: {

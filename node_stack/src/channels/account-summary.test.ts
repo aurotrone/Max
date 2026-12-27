@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildChannelAccountSummary } from "./account-summary.js";
 import type { ChannelPlugin } from "./plugins/types.plugin.js";
 
@@ -33,7 +33,7 @@ describe("buildChannelAccountSummary", () => {
       const snapshot = await buildChannelAccountSummary({
         plugin,
         account,
-        cfg: {} as AurotroneConfig,
+        cfg: {} as MaxConfig,
         accountId: "default",
         enabled: true,
         configured: true,

@@ -6,13 +6,13 @@ import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { claimMaxStateOwnership } from "../state/max-state-ownership-operations.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import {
   executeSqliteQuerySync,
@@ -32,8 +32,8 @@ import { createManagedServiceBoundaryParent } from "./update-managed-service-han
 
 const testNodeExecPath = resolveTestNodeExecPath();
 
-const { resolvePreferredAurotroneTmpDirMock, spawnMock } = vi.hoisted(() => ({
-  resolvePreferredAurotroneTmpDirMock: vi.fn(),
+const { resolvePreferredMaxTmpDirMock, spawnMock } = vi.hoisted(() => ({
+  resolvePreferredMaxTmpDirMock: vi.fn(),
   spawnMock: vi.fn(),
 }));
 
@@ -45,14 +45,14 @@ vi.mock("node:child_process", async () => {
   });
 });
 
-vi.mock("./tmp-aurotrone-dir.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./tmp-aurotrone-dir.js")>()),
-  resolvePreferredAurotroneTmpDir: resolvePreferredAurotroneTmpDirMock,
+vi.mock("./tmp-max-dir.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./tmp-max-dir.js")>()),
+  resolvePreferredMaxTmpDir: resolvePreferredMaxTmpDirMock,
 }));
 
 const tempDirs = createManagedHandoffTempDirTracker();
 const mockedHandoffLeaseCleanups = new Set<() => void>();
-type GatewayRestartSentinelDatabase = Pick<AurotroneStateKyselyDatabase, "gateway_restart_sentinel">;
+type GatewayRestartSentinelDatabase = Pick<MaxStateKyselyDatabase, "gateway_restart_sentinel">;
 type SentinelFixture = {
   version: number;
   revision?: number;
@@ -101,12 +101,12 @@ function withStateDatabase<T>(
   run: (db: DatabaseSync) => T,
   readOnly = true,
 ): T {
-  using db = new DatabaseSync(resolveAurotroneStateSqlitePath(env), { readOnly });
+  using db = new DatabaseSync(resolveMaxStateSqlitePath(env), { readOnly });
   return run(db);
 }
 
 async function snapshotStateDatabase(env: NodeJS.ProcessEnv) {
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   const { ctimeMs, ino, mode, mtimeMs } = await fs.stat(databasePath);
   return {
     bytes: await fs.readFile(databasePath),
@@ -119,8 +119,8 @@ async function snapshotStateDatabase(env: NodeJS.ProcessEnv) {
 }
 
 beforeEach(async () => {
-  const coordinatorDir = await fs.realpath(tempDirs.make("aurotrone-handoff-coordinator-"));
-  resolvePreferredAurotroneTmpDirMock.mockReturnValue(coordinatorDir);
+  const coordinatorDir = await fs.realpath(tempDirs.make("max-handoff-coordinator-"));
+  resolvePreferredMaxTmpDirMock.mockReturnValue(coordinatorDir);
   spawnMock.mockReset();
   spawnMock.mockImplementation((_command: string, args: string[]) =>
     createReadyManagedServiceChild(args, mockedHandoffLeaseCleanups),
@@ -131,13 +131,13 @@ afterEach(async () => {
   for (const cleanup of mockedHandoffLeaseCleanups) {
     cleanup();
   }
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   await tempDirs.cleanup();
   vi.resetModules();
 });
 
 function writeRestartSentinelRow(env: NodeJS.ProcessEnv, sentinel: SentinelFixture): void {
-  const { db } = openAurotroneStateDatabase({ env });
+  const { db } = openMaxStateDatabase({ env });
   const stateDb = getNodeSqliteKysely<GatewayRestartSentinelDatabase>(db);
   const { payload: record, revision = Date.now() } = sentinel;
   executeSqliteQuerySync(
@@ -160,7 +160,7 @@ function writeRestartSentinelRow(env: NodeJS.ProcessEnv, sentinel: SentinelFixtu
 }
 
 function replaceRestartSentinelRow(env: NodeJS.ProcessEnv, sentinel: SentinelFixture): void {
-  const { db } = openAurotroneStateDatabase({ env });
+  const { db } = openMaxStateDatabase({ env });
   const stateDb = getNodeSqliteKysely<GatewayRestartSentinelDatabase>(db);
   executeSqliteQuerySync(
     db,
@@ -170,7 +170,7 @@ function replaceRestartSentinelRow(env: NodeJS.ProcessEnv, sentinel: SentinelFix
 }
 
 function readRestartSentinelPayload(env: NodeJS.ProcessEnv, key = "current"): unknown {
-  using db = new DatabaseSync(resolveAurotroneStateSqlitePath(env), { readOnly: true });
+  using db = new DatabaseSync(resolveMaxStateSqlitePath(env), { readOnly: true });
   const stateDb = getNodeSqliteKysely<GatewayRestartSentinelDatabase>(db);
   const row = executeSqliteQueryTakeFirstSync(
     db,
@@ -185,7 +185,7 @@ function readRestartSentinelPayload(env: NodeJS.ProcessEnv, key = "current"): un
 }
 
 async function createLegacyRestartSentinelTable(env: NodeJS.ProcessEnv): Promise<void> {
-  const stateDatabasePath = resolveAurotroneStateSqlitePath(env);
+  const stateDatabasePath = resolveMaxStateSqlitePath(env);
   await fs.mkdir(path.dirname(stateDatabasePath), { recursive: true });
   withStateDatabase(
     env,
@@ -225,15 +225,15 @@ async function runOwnershipHelper(params: {
   const { spawn } =
     await vi.importActual<typeof import("node:child_process")>("node:child_process");
   const { startManagedServiceUpdateHandoff } = await import("./update-managed-service-handoff.js");
-  const tmpDir = tempDirs.make("aurotrone-handoff-ownership-test-");
+  const tmpDir = tempDirs.make("max-handoff-ownership-test-");
   let stateDir = tmpDir;
   while (
     params.deepStatePath &&
-    resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }).length <= 260
+    resolveMaxStateSqlitePath({ MAX_STATE_DIR: stateDir }).length <= 260
   ) {
     stateDir = path.join(stateDir, `segment-${"x".repeat(24)}`);
   }
-  const env = { AUROTRONE_STATE_DIR: stateDir } as NodeJS.ProcessEnv;
+  const env = { MAX_STATE_DIR: stateDir } as NodeJS.ProcessEnv;
 
   const started = await startManagedServiceUpdateHandoff({
     root: tmpDir,
@@ -241,7 +241,7 @@ async function runOwnershipHelper(params: {
     restartDrainTimeoutMs: 300_000,
     parentPid: process.pid,
     execPath: "/usr/local/bin/node",
-    argv1: "/opt/aurotrone/aurotrone.mjs",
+    argv1: "/opt/max/Max.mjs",
     ...(params.handoffId ? { handoffId: params.handoffId } : {}),
     env,
     meta: {
@@ -403,7 +403,7 @@ fs.appendFileSync = function(file, data, ...args) {
     : Promise.resolve();
   void updateExited.catch(() => undefined);
   try {
-    await waitForHandoffLine(helper.stdout, "AUROTRONE_UPDATE_HANDOFF_READY");
+    await waitForHandoffLine(helper.stdout, "MAX_UPDATE_HANDOFF_READY");
     const parked = waitForHandoffLine(helper.stdout, "parked");
     helperInput.write("park\n");
     await parked;
@@ -440,9 +440,9 @@ describe("managed service update handoff state ownership and sentinel persistenc
     const { env, logPath } = await runOwnershipHelper({
       commandExitCode: 7,
       prepareStateDatabase: async (stateEnv) => {
-        const externalEnv = { ...stateEnv, AUROTRONE_SUPERVISOR_MODE: "external" };
-        claimAurotroneStateOwnership("gateway-supervisor", { env: externalEnv });
-        closeAurotroneStateDatabaseForTest();
+        const externalEnv = { ...stateEnv, MAX_SUPERVISOR_MODE: "external" };
+        claimMaxStateOwnership("gateway-supervisor", { env: externalEnv });
+        closeMaxStateDatabaseForTest();
         before = await snapshotStateDatabase(stateEnv);
       },
     });
@@ -452,7 +452,7 @@ describe("managed service update handoff state ownership and sentinel persistenc
     );
     expect(await snapshotStateDatabase(env)).toEqual(before);
     await expect(fs.readFile(logPath, "utf8")).resolves.toMatch(
-      /gateway-supervisor.*AUROTRONE_SUPERVISOR_MODE=external/u,
+      /gateway-supervisor.*MAX_SUPERVISOR_MODE=external/u,
     );
   });
 
@@ -474,8 +474,8 @@ describe("managed service update handoff state ownership and sentinel persistenc
         observeUpdateExit: true,
         prepareStateDatabase: async (stateEnv) => {
           writeRestartSentinelRow(stateEnv, pendingSentinel("handoff-ownership-race"));
-          closeAurotroneStateDatabaseForTest();
-          claimant = new DatabaseSync(resolveAurotroneStateSqlitePath(stateEnv));
+          closeMaxStateDatabaseForTest();
+          claimant = new DatabaseSync(resolveMaxStateSqlitePath(stateEnv));
           claimant.exec("BEGIN IMMEDIATE;");
           claimantTransactionOpen = true;
           claimant
@@ -524,7 +524,7 @@ describe("managed service update handoff state ownership and sentinel persistenc
       ).toEqual(beforeSentinelRow);
     });
     await expect(fs.readFile(helperResult.logPath, "utf8")).resolves.toMatch(
-      /race-supervisor.*AUROTRONE_SUPERVISOR_MODE=external/u,
+      /race-supervisor.*MAX_SUPERVISOR_MODE=external/u,
     );
   });
 
@@ -586,7 +586,7 @@ describe("managed service update handoff state ownership and sentinel persistenc
         deepStatePath: true,
         handoffId: "handoff-windows-long-path",
       });
-      const statePath = resolveAurotroneStateSqlitePath(env);
+      const statePath = resolveMaxStateSqlitePath(env);
       expect(statePath.startsWith("\\\\?\\")).toBe(false);
       expect(statePath.length).toBeGreaterThan(260);
       expect(readRestartSentinelPayload(env)).toMatchObject({
@@ -600,9 +600,9 @@ describe("managed service update handoff state ownership and sentinel persistenc
     const { env } = await runOwnershipHelper({
       handoffId: "handoff-locked",
       prepareStateDatabase: async (stateEnv) => {
-        openAurotroneStateDatabase({ env: stateEnv });
-        closeAurotroneStateDatabaseForTest();
-        const lock = new DatabaseSync(resolveAurotroneStateSqlitePath(stateEnv));
+        openMaxStateDatabase({ env: stateEnv });
+        closeMaxStateDatabaseForTest();
+        const lock = new DatabaseSync(resolveMaxStateSqlitePath(stateEnv));
         lock.exec("BEGIN IMMEDIATE;");
         lockReleased = new Promise((resolve) => {
           setTimeout(() => {
@@ -615,7 +615,7 @@ describe("managed service update handoff state ownership and sentinel persistenc
     });
     await lockReleased;
 
-    expect(readRestartSentinelRowSync(openAurotroneStateDatabase({ env }).db)).toMatchObject({
+    expect(readRestartSentinelRowSync(openMaxStateDatabase({ env }).db)).toMatchObject({
       kind: "valid",
       sentinel: {
         version: 1,
@@ -627,7 +627,7 @@ describe("managed service update handoff state ownership and sentinel persistenc
       },
     });
     if (process.platform !== "win32") {
-      expect((await fs.stat(resolveAurotroneStateSqlitePath(env))).mode & 0o777).toBe(0o600);
+      expect((await fs.stat(resolveMaxStateSqlitePath(env))).mode & 0o777).toBe(0o600);
     }
     expect(readRestartSentinelPayload(env)).toMatchObject(
       failureSentinel("managed-service-handoff-failed", "handoff-locked"),
@@ -657,7 +657,7 @@ describe("managed service update handoff state ownership and sentinel persistenc
               },
             }),
           );
-          closeAurotroneStateDatabaseForTest();
+          closeMaxStateDatabaseForTest();
           before = withStateDatabase(stateEnv, (db) =>
             db.prepare("SELECT * FROM gateway_restart_sentinel ORDER BY sentinel_key").all(),
           );

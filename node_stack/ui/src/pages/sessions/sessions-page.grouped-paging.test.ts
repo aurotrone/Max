@@ -27,7 +27,7 @@ it.each([50, 1_000])(
     sessions.state.groups = ["Empty", "A"];
     const context = createContext(gateway, sessions);
     const page = await createPage(context);
-    onTestFinished(() => localStorage.removeItem("aurotrone:sessions:group-by"));
+    onTestFinished(() => localStorage.removeItem("max:sessions:group-by"));
     page.onFiltersChange({
       activeMinutes: "",
       limit: String(size),

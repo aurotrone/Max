@@ -1,4 +1,4 @@
-import { expectDefined as requireValue } from "@aurotrone/normalization-core";
+import { expectDefined as requireValue } from "@max/normalization-core";
 import {
   requestDevicePairing,
   withPairedDeviceRecords,

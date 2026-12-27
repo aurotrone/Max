@@ -78,7 +78,7 @@ flow:
             lambda:
               params: [sessionKey]
               async: true
-              expr: "((await env.gateway.call('chat.history', { agentId: 'qa', sessionKey, limit: 100, maxChars: 20000 }, { timeoutMs: 10000 })).messages ?? []).filter((message) => message.role === 'assistant' && message.provider === 'aurotrone' && message.model === 'automation-result' && JSON.stringify(message.content ?? '').includes(config.expectedMarker))"
+              expr: "((await env.gateway.call('chat.history', { agentId: 'qa', sessionKey, limit: 100, maxChars: 20000 }, { timeoutMs: 10000 })).messages ?? []).filter((message) => message.role === 'assistant' && message.provider === 'max' && message.model === 'automation-result' && JSON.stringify(message.content ?? '').includes(config.expectedMarker))"
         - set: requestCursorBefore
           value:
             expr: "(await fetchJson(`${env.mock.baseUrl}/debug/request-cursor`)).cursor"
@@ -92,7 +92,7 @@ flow:
               senderId: alice
               senderName: Alice
               text:
-                expr: "`@aurotrone ${config.sendPromptSnippet}. msteams message target: \\`group:${config.destinationConversationId}\\`. Send exact marker: \\`${config.expectedMarker}\\``"
+                expr: "`@max ${config.sendPromptSnippet}. msteams message target: \\`group:${config.destinationConversationId}\\`. Send exact marker: \\`${config.expectedMarker}\\``"
         - call: waitForCondition
           saveAs: sendToolRequest
           args:
@@ -161,7 +161,7 @@ flow:
             expr: sourceRows.length === 0
             message:
               expr: "`the sender's own history must not gain a destination row: ${JSON.stringify(sourceRows).slice(0, 1600)}`"
-      detailsExpr: "`target=${sendToolRequest.plannedToolArgs.target}; destinationSession=${destinationSessionKey}; destinationRows=${settledDestinationRows.length}; sourceRows=${sourceRows.length}; idempotencyKey=${settledDestinationRows[0]?.__aurotrone?.idempotencyKey ?? 'n/a'}`"
+      detailsExpr: "`target=${sendToolRequest.plannedToolArgs.target}; destinationSession=${destinationSessionKey}; destinationRows=${settledDestinationRows.length}; sourceRows=${sourceRows.length}; idempotencyKey=${settledDestinationRows[0]?.__max?.idempotencyKey ?? 'n/a'}`"
     - name: replays the destination row in the destination's next model turn
       actions:
         - set: recallCursorBefore
@@ -178,7 +178,7 @@ flow:
               senderName: Bob
               text:
                 # Keep the history marker out of this prompt so the replay assertion cannot match echoed input.
-                expr: "`@aurotrone ${config.recallPromptSnippet}: what did you post here earlier? qa group visible reply tool check. Use the visible room reply path. exact marker: \\`${config.recallMarker}\\``"
+                expr: "`@max ${config.recallPromptSnippet}: what did you post here earlier? qa group visible reply tool check. Use the visible room reply path. exact marker: \\`${config.recallMarker}\\``"
         - call: waitForCondition
           saveAs: recallRequest
           args:

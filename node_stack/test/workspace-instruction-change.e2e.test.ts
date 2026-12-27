@@ -19,7 +19,7 @@ const TOKEN = "instruction-change-token";
 const TARGET = "agent:main:instruction-change";
 const HEADER =
   "System prompt update. The sections below replace their earlier versions; everything else in the system prompt is unchanged.";
-const FRAMED_UPDATE = `Aurotrone runtime context:\n${HEADER}`;
+const FRAMED_UPDATE = `Max runtime context:\n${HEADER}`;
 
 const createFixture = useRuntimeProofFixture(afterEach);
 
@@ -37,7 +37,7 @@ it.each<FakeTransport>(["anthropic-messages", "openai-responses"])(
   "%s delivers an edited workspace rule as a history update without changing the prefix",
   { timeout: 240_000 },
   async (api) => {
-    const fixture = await createFixture("aurotrone-instruction-change-", TOKEN);
+    const fixture = await createFixture("max-instruction-change-", TOKEN);
     const requests: WireRequest[] = [];
     let ordinal = 0;
     const server = createServer((request, response) => {
@@ -63,12 +63,12 @@ it.each<FakeTransport>(["anthropic-messages", "openai-responses"])(
     });
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
     const bundledPlugins = captureEnv([
-      "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
-      "AUROTRONE_BUNDLED_PLUGINS_DIR",
+      "MAX_DISABLE_BUNDLED_PLUGINS",
+      "MAX_BUNDLED_PLUGINS_DIR",
     ]);
     try {
-      deleteTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS");
-      deleteTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR");
+      deleteTestEnvValue("MAX_DISABLE_BUNDLED_PLUGINS");
+      deleteTestEnvValue("MAX_BUNDLED_PLUGINS_DIR");
       const provider = buildFakeProvider(api, await listenProofProvider(server));
       const agents = path.join(fixture.workspaceDir, "AGENTS.md");
       await fs.writeFile(agents, "# Rules\n- ALPHA-RULE: withhold the daily report.\n");

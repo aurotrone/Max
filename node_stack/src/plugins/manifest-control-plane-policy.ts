@@ -2,7 +2,7 @@ import {
   hasMeaningfulChannelConfigShallow,
   resolveChannelConfigRecord,
 } from "../config/channel-config-activation.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readBundledDiscoveryModeMemoized } from "./bundled-discovery-state.js";
 import { normalizePluginsConfig, type NormalizedPluginsConfig } from "./config-state.js";
 import { isInstalledPluginEnabled } from "./installed-plugin-index.js";
@@ -14,7 +14,7 @@ export function isManifestPluginOwnerAllowedByControlPlanePolicy(params: {
   plugin: Pick<PluginManifestRecord, "id" | "origin"> & {
     channels?: readonly string[];
   };
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   normalizedConfig?: NormalizedPluginsConfig;
   allowRestrictiveAllowlistBypass?: boolean;
   allowBundledProviderCompat?: boolean;

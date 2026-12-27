@@ -1,6 +1,6 @@
 import { resolveCollapsedSessionAuthPinSource } from "../config/sessions/auth-profile-override-provenance.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { ProviderRuntimeModel } from "../plugins/provider-runtime-model.types.js";
 import { createLazyPromise } from "../shared/lazy-promise.js";
@@ -55,7 +55,7 @@ type PreparedModelChoice =
   | { kind: "unavailable"; error: string };
 
 export async function prepareModelChoice(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   workspaceDir?: string;
   raw: string;
@@ -342,7 +342,7 @@ export async function prepareModelChoice(params: {
 }
 
 export async function preparePublishedModelRuntimeChoice(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   workspaceDir?: string;
   provider: string;
@@ -466,7 +466,7 @@ export async function preparePublishedModelRuntimeChoice(params: {
       evaluation: decisions.evaluateNative(entry, decisions.evaluateEntry(entry, variants)),
       pluginRegistry: owner.pluginRegistry,
       resolveOpenAIProviderRoutes: decisions.resolveOpenAIProviderRoutes,
-    })?.id ?? "aurotrone";
+    })?.id ?? "max";
   const describeUnavailable = async (
     row: ModelCatalogEntry,
     evaluation: ModelAuthAvailabilityEvaluation,

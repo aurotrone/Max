@@ -1,5 +1,5 @@
-import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
-import { sliceUtf16Safe, truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { truncateWithMarker } from "max/plugin-sdk/string-normalization-runtime";
+import { sliceUtf16Safe, truncateUtf8Prefix } from "max/plugin-sdk/text-utility-runtime";
 
 export function truncateSlackText(
   value: string,

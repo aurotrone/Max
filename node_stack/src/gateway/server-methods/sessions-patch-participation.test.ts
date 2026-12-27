@@ -1,12 +1,12 @@
 import { expect, it } from "vitest";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { isParticipationPermissionTightening } from "./sessions-patch-participation.js";
 
 it("compares fresh effective exec policy and never clears or widens the saved ceiling", async () => {
-  await withAurotroneTestState({ layout: "state-only" }, async () => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({ layout: "state-only" }, async () => {
+    const cfg: MaxConfig = {
       agents: { entries: { main: {} }, defaults: { sandbox: { mode: "off" } } },
     };
     const entry = (mode?: SessionEntry["permissionMode"]): SessionEntry => ({

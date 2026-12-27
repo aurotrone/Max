@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../../infra/max-root.js";
 
 function looksLikeSkillsDir(dir: string): boolean {
   try {
@@ -26,7 +26,7 @@ export function resolveBundledSkillsDir(
     execPath?: string;
   } = {},
 ): string | undefined {
-  const override = process.env.AUROTRONE_BUNDLED_SKILLS_DIR?.trim();
+  const override = process.env.MAX_BUNDLED_SKILLS_DIR?.trim();
   if (override) {
     return override;
   }
@@ -45,7 +45,7 @@ export function resolveBundledSkillsDir(
     const moduleDir = path.dirname(fileURLToPath(moduleUrl));
     const argv1 = opts.argv1 ?? process.argv[1];
     const cwd = opts.cwd ?? process.cwd();
-    const packageRoot = resolveAurotronePackageRootSync({
+    const packageRoot = resolveMaxPackageRootSync({
       argv1,
       moduleUrl,
       cwd,

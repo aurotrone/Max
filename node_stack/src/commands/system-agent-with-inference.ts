@@ -35,7 +35,7 @@ export async function runSystemAgentWithInference(
     failOneShotExecution(
       opts,
       runtime,
-      new Error("Aurotrone --yes requires --message so approval is limited to one request."),
+      new Error("Max --yes requires --message so approval is limited to one request."),
     );
     return;
   }
@@ -47,7 +47,7 @@ export async function runSystemAgentWithInference(
       (input as { isTTY?: boolean }).isTTY !== true ||
       (output as { isTTY?: boolean }).isTTY !== true
     ) {
-      runtime.error("Aurotrone needs an interactive TTY. Use --message for one command.");
+      runtime.error("Max needs an interactive TTY. Use --message for one command.");
       runtime.exit(1);
       return;
     }
@@ -80,17 +80,17 @@ export async function runSystemAgentWithInference(
   }
 
   if (oneShot) {
-    const guidance = "Run `aurotrone onboard` to connect and live-test AI first.";
+    const guidance = "Run `max onboard` to connect and live-test AI first.";
     if (opts.json) {
       writeRuntimeJson(runtime, {
         ok: false,
         status: inference.status,
-        error: `Aurotrone requires working inference: ${inference.error}`,
+        error: `Max requires working inference: ${inference.error}`,
         guidance,
       });
     } else {
       runtime.error(
-        [`Aurotrone requires working inference: ${inference.error}`, guidance].join("\n"),
+        [`Max requires working inference: ${inference.error}`, guidance].join("\n"),
       );
     }
     if (!requestExitAfterOneShotOutput(runtime, 1)) {
@@ -99,7 +99,7 @@ export async function runSystemAgentWithInference(
     return;
   }
 
-  runtime.log("Aurotrone requires working inference. Starting guided AI setup…");
+  runtime.log("Max requires working inference. Starting guided AI setup…");
   const { runGuidedOnboarding } = await import("./onboard-guided.js");
   await runGuidedOnboarding(onboardingOptions, runtime, { handoffMode: "chat" });
 }

@@ -1,4 +1,4 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core";
+import { safeParseJsonRecord } from "@max/normalization-core";
 import { readBackgroundResultPlacement } from "../../../packages/agent-core/src/harness/session/background-result-placement.js";
 import type { SessionTranscriptManualTrimResult } from "./session-accessor.types.js";
 import {

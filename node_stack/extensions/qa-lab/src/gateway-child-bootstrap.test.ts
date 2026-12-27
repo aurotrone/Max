@@ -5,7 +5,7 @@ import path from "node:path";
 import { clearTimeout as clearRealTimeout, setTimeout as realTimeout } from "node:timers";
 import { pathToFileURL } from "node:url";
 import { inspect } from "node:util";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runQaGatewayCliCommand } from "./gateway-child-command.js";
 import { QaGatewayChildLifecycle } from "./gateway-child-lifecycle.js";
@@ -64,12 +64,12 @@ if (command === "descendant") {
   const current = command === "models" ? args[args.indexOf("--provider") + 1]
     : command === "update" ? (args.includes("--help") ? "help" : "repair") : command;
   write(current, {
-    profile: process.env.AUROTRONE_PROFILE ?? null,
-    buildPrivateQa: process.env.AUROTRONE_BUILD_PRIVATE_QA ?? null,
-    enablePrivateQaCli: process.env.AUROTRONE_ENABLE_PRIVATE_QA_CLI ?? null,
+    profile: process.env.MAX_PROFILE ?? null,
+    buildPrivateQa: process.env.MAX_BUILD_PRIVATE_QA ?? null,
+    enablePrivateQaCli: process.env.MAX_ENABLE_PRIVATE_QA_CLI ?? null,
     nodeOptions: process.env.NODE_OPTIONS ?? null,
     gatewayOnlyEnvKeys: Object.keys(process.env)
-      .filter((key) => ["AUROTRONE_BUILD_PRIVATE_QA", "AUROTRONE_ENABLE_PRIVATE_QA_CLI", "NODE_OPTIONS"].includes(key.toUpperCase()))
+      .filter((key) => ["MAX_BUILD_PRIVATE_QA", "MAX_ENABLE_PRIVATE_QA_CLI", "NODE_OPTIONS"].includes(key.toUpperCase()))
       .sort(),
   });
   if (current === phase) {
@@ -83,7 +83,7 @@ if (command === "descendant") {
     const child = spawn(process.execPath, [process.argv[1], record, phase, mode, "descendant"],
       { stdio: ["ignore", mode === "closed-pipes" ? "ignore" : "inherit", mode === "closed-pipes" ? "ignore" : "inherit", "ipc"] });
     await once(child, "message");
-    write("ready", { descendant: child.pid, tempRoot: process.env.AUROTRONE_QA_TEMP_ROOT,
+    write("ready", { descendant: child.pid, tempRoot: process.env.MAX_QA_TEMP_ROOT,
       ...(mode === "failure" ? { submittedKey: input.trim() } : {}) });
     if (mode === "running") {
       fs.writeSync(2, "plugin registry still pending apiKey=synthetic-stderr-secret\n::error::stderr diagnostic\nstderr ready\n");
@@ -105,14 +105,14 @@ if (command === "descendant") {
       process.exit(mode === "failure" ? 17 : 0);
     }
   } else if (current === "gateway") {
-    fs.writeFileSync(path.join(process.env.AUROTRONE_STATE_DIR, "candidate-owner"), String(process.pid));
+    fs.writeFileSync(path.join(process.env.MAX_STATE_DIR, "candidate-owner"), String(process.pid));
     http.createServer((request, response) => {
   response.setHeader("content-type", "application/json");
   response.end(JSON.stringify(request.url === "/readyz" ? { ready: true, agentDatabases: [] } : { ok: true }));
 })
       .listen(Number(args[args.indexOf("--port") + 1]), "127.0.0.1");
   } else if (current === "message") {
-    const ownerPid = Number(fs.readFileSync(path.join(process.env.AUROTRONE_STATE_DIR, "candidate-owner"), "utf8"));
+    const ownerPid = Number(fs.readFileSync(path.join(process.env.MAX_STATE_DIR, "candidate-owner"), "utf8"));
     process.kill(ownerPid, 0);
     if (args.includes("--gateway-only")) throw new Error("Gateway-only argument reached scenario CLI");
     if (args.includes("--unsupported")) {
@@ -182,9 +182,9 @@ async function signalAndRead(
   );
 }
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN", undefined);
-  vi.stubEnv("AUROTRONE_LIVE_SETUP_TOKEN_VALUE", undefined);
-  vi.stubEnv("AUROTRONE_QA_KEEP_TEMP", undefined);
+  vi.stubEnv("MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN", undefined);
+  vi.stubEnv("MAX_LIVE_SETUP_TOKEN_VALUE", undefined);
+  vi.stubEnv("MAX_QA_KEEP_TEMP", undefined);
 });
 afterEach(async () => {
   vi.useRealTimers();
@@ -348,7 +348,7 @@ async function progressingRepair(bootstrapPhase?: "repair") {
 describe.skipIf(process.platform === "win32")("packaged QA bootstrap lifetime", () => {
   it("uses the direct candidate CLI while its Gateway owns the state", async () => {
     const messages = captureBootstrapBoundaries();
-    vi.stubEnv("AUROTRONE_PROFILE", "operator-parent");
+    vi.stubEnv("MAX_PROFILE", "operator-parent");
     const f = await fixture("hang", "running");
     const repoRoot = path.join(f.root, "harness");
     await fs.mkdir(path.join(repoRoot, "dist"), { recursive: true });
@@ -361,11 +361,11 @@ describe.skipIf(process.platform === "win32")("packaged QA bootstrap lifetime", 
       repoRoot,
       command: { ...f.command, cwd: f.root, argsSuffix: ["--gateway-only"] },
       runtimeEnvPatch: {
-        AUROTRONE_PROFILE: "operator-patch",
+        MAX_PROFILE: "operator-patch",
         NODE_OPTIONS: "--no-warnings",
         Node_Options: "--trace-warnings",
-        Aurotrone_Build_Private_QA: "foreign",
-        Aurotrone_Enable_Private_QA_Cli: "foreign",
+        Max_Build_Private_QA: "foreign",
+        Max_Enable_Private_QA_Cli: "foreign",
         QA_CLI_MARKER: "gateway",
       },
     });
@@ -667,7 +667,7 @@ describe.skipIf(process.platform === "win32")("packaged QA bootstrap lifetime", 
     const error = await bounded(starting);
     expect(error).toBeInstanceOf(AggregateError);
     const diagnostic = inspect(error, { depth: null });
-    expect(diagnostic).toContain("Aurotrone CLI exited 17");
+    expect(diagnostic).toContain("Max CLI exited 17");
     expect(diagnostic).toContain("process tree remained alive");
     expect(ready!.submittedKey).toMatch(/^sk-qa-mock-[a-f0-9]{32}$/u);
     expect(diagnostic).not.toContain(ready!.submittedKey);

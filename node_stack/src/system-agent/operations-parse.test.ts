@@ -46,8 +46,8 @@ describe("operation grammar", () => {
     ["doctor fix", "doctor-fix", {}],
     ["plugins list", "plugin-list", {}],
     ["plugins search calendar sync", "plugin-search", { query: "calendar sync" }],
-    ["install npm plugin @aurotrone/discord", "plugin-install", { spec: "npm:@aurotrone/discord" }],
-    ["plugin install aurohub:aurotrone-demo", "plugin-install", { spec: "aurohub:aurotrone-demo" }],
+    ["install npm plugin @max/discord", "plugin-install", { spec: "npm:@max/discord" }],
+    ["plugin install aurohub:max-demo", "plugin-install", { spec: "aurohub:max-demo" }],
     ["plugin install @composio/composio", "plugin-install", { spec: "@composio/composio" }],
     ["plugin install npm:@example/plugin", "plugin-install", { spec: "npm:@example/plugin" }],
     [
@@ -55,7 +55,7 @@ describe("operation grammar", () => {
       "plugin-install",
       { spec: "git:github.com/example/plugin@main" },
     ],
-    ["plugin uninstall aurotrone-demo", "plugin-uninstall", { pluginId: "aurotrone-demo" }],
+    ["plugin uninstall max-demo", "plugin-uninstall", { pluginId: "max-demo" }],
     [
       'create agent Work name "QA" role writer purpose "Check sums." workspace "/tmp/my work" model openai/gpt-5.2',
       "create-agent",
@@ -227,19 +227,19 @@ vi.mock("../config/channel-configured-shared.js", async (original) => ({
 it.each([
   [
     { kind: "open-setup", target: "guided" },
-    ["aurotrone onboard`", "on the machine running Aurotrone"],
+    ["max onboard`", "on the machine running Max"],
   ],
-  [{ kind: "open-setup", target: "classic" }, ["aurotrone onboard --classic"]],
+  [{ kind: "open-setup", target: "classic" }, ["max onboard --classic"]],
   [
     { kind: "open-setup", target: "channels", channel: "slack" },
-    ["aurotrone channels add --channel slack"],
+    ["max channels add --channel slack"],
   ],
-  [{ kind: "open-setup", target: "search" }, ["aurotrone configure --section web"]],
-  [{ kind: "open-setup", target: "gateway" }, ["aurotrone configure --section gateway"]],
-  [{ kind: "skills-setup" }, ["aurotrone configure --section skills"]],
-  [{ kind: "search-setup" }, ["aurotrone configure --section web"]],
-  [{ kind: "gateway-config-setup" }, ["aurotrone configure --section gateway"]],
-  [{ kind: "memory-import" }, ["Memory page in the Control UI", "aurotrone onboard"]],
+  [{ kind: "open-setup", target: "search" }, ["max configure --section web"]],
+  [{ kind: "open-setup", target: "gateway" }, ["max configure --section gateway"]],
+  [{ kind: "skills-setup" }, ["max configure --section skills"]],
+  [{ kind: "search-setup" }, ["max configure --section web"]],
+  [{ kind: "gateway-config-setup" }, ["max configure --section gateway"]],
+  [{ kind: "memory-import" }, ["Memory page in the Control UI", "max onboard"]],
   [
     { kind: "model-setup" },
     [
@@ -257,7 +257,7 @@ it.each([
       expect(lines.join("\n")).toContain(text);
     }
     if (operation.kind === "model-setup") {
-      expect(lines.join("\n")).not.toContain("aurotrone onboard");
+      expect(lines.join("\n")).not.toContain("max onboard");
     }
   },
 );
@@ -303,7 +303,7 @@ it("prints channel metadata and sorted unknown-channel choices", async () => {
     "Slack app messaging.",
     "Configured: yes",
     "Installed: yes",
-    "https://docs.aurotrone.ai/channels/slack",
+    "https://docs.max.ai/channels/slack",
     "open channel wizard for slack",
   ]) {
     expect(lines.join("\n")).toContain(text);

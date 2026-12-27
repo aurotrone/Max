@@ -13,8 +13,8 @@ describe("web logout", () => {
   let logoutWeb: typeof import("./auth-store.js").logoutWeb;
 
   beforeAll(async () => {
-    fixtureRoot = await fsPromises.mkdtemp(path.join(os.tmpdir(), "aurotrone-test-web-logout-"));
-    vi.stubEnv("AUROTRONE_OAUTH_DIR", path.join(fixtureRoot, "oauth"));
+    fixtureRoot = await fsPromises.mkdtemp(path.join(os.tmpdir(), "max-test-web-logout-"));
+    vi.stubEnv("MAX_OAUTH_DIR", path.join(fixtureRoot, "oauth"));
     ({ logoutWeb } = await import("./auth-store.js"));
   });
 
@@ -44,7 +44,7 @@ describe("web logout", () => {
   };
 
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_OAUTH_DIR", path.join(fixtureRoot, "oauth"));
+    vi.stubEnv("MAX_OAUTH_DIR", path.join(fixtureRoot, "oauth"));
     vi.clearAllMocks();
   });
 
@@ -63,7 +63,7 @@ describe("web logout", () => {
     expect(runtime.log).toHaveBeenCalled();
   });
 
-  it("does not delete custom auth directories outside the Aurotrone auth root", async () => {
+  it("does not delete custom auth directories outside the Max auth root", async () => {
     const files = {
       "creds.json": "{}",
       "oauth.json": '{"token":true}',

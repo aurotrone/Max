@@ -2,11 +2,11 @@ import { it } from "vitest";
 import * as S from "../index.js";
 import { check, copies, schemaValidation } from "./protocol-validation.test-support.js";
 
-const gitUrl = "https://github.com/aurotrone/aurotrone.git";
+const gitUrl = "https://github.com/max/Max.git";
 const project = {
-  id: "aurotrone",
-  displayName: "Aurotrone",
-  repoRoot: "/repo/aurotrone",
+  id: "max",
+  displayName: "Max",
+  repoRoot: "/repo/max",
   originUrl: gitUrl,
   source: "registered",
 };
@@ -24,22 +24,22 @@ it("validates closed project method inputs", () => {
     [{}, { includeObserved: true }, { includeObserved: false }],
     [{ includeObserved: "yes" }, { extra: true }],
   );
-  check(S.validateProjectsRegisterParams, [{ path: "/repo", name: "Aurotrone" }], [{ path: "" }]);
+  check(S.validateProjectsRegisterParams, [{ path: "/repo", name: "Max" }], [{ path: "" }]);
   check(S.validateProjectsAddParams, [{ gitUrl }], [{ gitUrl: "" }, { gitUrl, unexpected: true }]);
-  check(S.validateProjectsSearchRemoteParams, [{ query: "aurotrone" }], [{ query: "" }]);
+  check(S.validateProjectsSearchRemoteParams, [{ query: "max" }], [{ query: "" }]);
   check(
     S.validateProjectsRemoveParams,
-    [{ id: "aurotrone-2", deleteCheckout: true }],
+    [{ id: "max-2", deleteCheckout: true }],
     [{ id: "workspace:main" }],
   );
   check(
     S.validateProjectsRenameParams,
-    [{ projectId: "aurotrone-2", name: "Aurotrone" }],
+    [{ projectId: "max-2", name: "Max" }],
     [
       { projectId: "workspace:main", name: "Main" },
-      { projectId: "aurotrone", name: " " },
-      { projectId: "aurotrone", name: "x".repeat(129) },
-      { projectId: "aurotrone" },
+      { projectId: "max", name: " " },
+      { projectId: "max", name: "x".repeat(129) },
+      { projectId: "max" },
     ],
   );
 });
@@ -48,10 +48,10 @@ it("accepts remote search results", () => {
     credential: "missing",
     projects: [
       {
-        name: "aurotrone",
-        fullName: "aurotrone/aurotrone",
+        name: "max",
+        fullName: "max/Max",
         cloneUrl: gitUrl,
-        webUrl: "https://github.com/aurotrone/aurotrone",
+        webUrl: "https://github.com/max/Max",
         private: false,
       },
     ],
@@ -63,16 +63,16 @@ it("accepts workspace and stored project records", () => {
     projects: [
       project,
       { ...project, source: "cloned" },
-      { id: "workspace:main", displayName: "aurotrone", source: "workspace", agentId: "main" },
+      { id: "workspace:main", displayName: "max", source: "workspace", agentId: "main" },
     ],
   });
   listResult.rejects({ observedProjects: [] });
 });
 it("bounds observed projects and checkout lists", () => {
   const observed = {
-    name: "aurotrone",
+    name: "max",
     originUrl: gitUrl,
-    checkouts: [{ runnerId: "gateway", path: "/repo/aurotrone" }],
+    checkouts: [{ runnerId: "gateway", path: "/repo/max" }],
     lastUsedAt: 1,
   };
   summary.accepts(observed);
@@ -85,7 +85,7 @@ it("bounds additive session project IDs and remote URLs", () => {
   check(
     S.validateSessionsCreateParams,
     [
-      { agentId: "main", projectId: "aurotrone" },
+      { agentId: "main", projectId: "max" },
       { agentId: "main", projectGitUrl: gitUrl },
     ],
     [

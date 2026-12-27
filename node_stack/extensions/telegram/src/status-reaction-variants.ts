@@ -1,9 +1,9 @@
 import type { ReactionTypeCustomEmoji, ReactionTypeEmoji } from "grammy/types";
-import { DEFAULT_EMOJIS, type StatusReactionEmojis } from "aurotrone/plugin-sdk/channel-feedback";
+import { DEFAULT_EMOJIS, type StatusReactionEmojis } from "max/plugin-sdk/channel-feedback";
 import {
   normalizeOptionalString,
   normalizeUniqueStringEntries,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { TelegramChatDetails, TelegramGetChat } from "./bot/types.js";
 
 type StatusReactionEmojiKey = keyof Required<StatusReactionEmojis>;

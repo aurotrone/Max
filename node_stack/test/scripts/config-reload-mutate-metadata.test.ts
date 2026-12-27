@@ -16,15 +16,15 @@ function runMutateMetadata(configPath: string) {
     encoding: "utf8",
     env: {
       ...process.env,
-      AUROTRONE_CONFIG_PATH: configPath,
+      MAX_CONFIG_PATH: configPath,
     },
   });
 }
 
 describe("config reload metadata mutator", () => {
   it("updates config display metadata without dropping existing config", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-config-reload-metadata-");
-    const configPath = path.join(root, "aurotrone.json");
+    const root = makeTempDir(tempDirs, "max-config-reload-metadata-");
+    const configPath = path.join(root, "max.json");
     writeFileSync(
       configPath,
       `${JSON.stringify(

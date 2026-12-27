@@ -1,6 +1,6 @@
-import { resolveIntegerOption } from "@aurotrone/normalization-core/number-coercion";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { resolveIntegerOption } from "@max/normalization-core/number-coercion";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   GATEWAY_CLIENT_MODES,
   GATEWAY_CLIENT_NAMES,
@@ -8,7 +8,7 @@ import {
 import { GATEWAY_SERVER_CAPS } from "../../../packages/gateway-protocol/src/server-capabilities.js";
 import { SYSTEM_RUN_EXECUTION_CONTEXT_CAPABILITY } from "../../../packages/gateway-protocol/src/system-run-execution-context.js";
 import { getRuntimeConfig, resolveGatewayPort } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   createAgentRuntimeExecutionLineageHandoff,
   readAgentRuntimeExecutionLineage,
@@ -67,7 +67,7 @@ export function readGatewayCallOptions(params: Record<string, unknown>): Gateway
 }
 
 function resolveDefaultGatewayTarget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   envGatewayUrl?: string;
 }): GatewayTarget {
   if (params.envGatewayUrl) {
@@ -90,7 +90,7 @@ export function resolveGatewayOptions(opts?: GatewayCallOptions) {
   const localConfig =
     context && context.localEmbedded !== true ? context.getRuntimeConfig() : undefined;
   const timeoutMs = resolveIntegerOption(opts?.timeoutMs, 30_000, { min: 1 });
-  const envGatewayUrl = trimToUndefined(process.env.AUROTRONE_GATEWAY_URL);
+  const envGatewayUrl = trimToUndefined(process.env.MAX_GATEWAY_URL);
   const target: GatewayTarget = localConfig
     ? "local"
     : resolveDefaultGatewayTarget({ cfg, envGatewayUrl });
@@ -219,7 +219,7 @@ async function resolveApprovalRequesterDeviceIdentityForGatewayTool(params: {
       throw new Error(
         [
           "approved node gateway calls require a stable device identity.",
-          "Fix the Aurotrone state directory permissions and retry the approval.",
+          "Fix the Max state directory permissions and retry the approval.",
         ].join(" "),
         { cause: error },
       );
@@ -227,7 +227,7 @@ async function resolveApprovalRequesterDeviceIdentityForGatewayTool(params: {
     throw new Error(
       [
         "remote approval gateway calls require a stable device identity.",
-        "Fix the Aurotrone state directory permissions or use the local approval-runtime gateway.",
+        "Fix the Max state directory permissions or use the local approval-runtime gateway.",
       ].join(" "),
       { cause: error },
     );

@@ -206,7 +206,7 @@ describe("check-deadcode-exports", () => {
 .github/actions/setup-node-env/dependency-fingerprint.mjs! apps/android/scripts/build-release-artifacts.ts!
 security/opengrep/check-rule-metadata.mjs! skills/create-template/scripts/inventory.mjs!
 skills/meme-maker/scripts/meme.mjs!
-scripts/check-aurotrone-package-tarball.mts! scripts/crabbox-wrapper.mjs! scripts/crabbox-wrapper.mts!
+scripts/check-max-package-tarball.mts! scripts/crabbox-wrapper.mjs! scripts/crabbox-wrapper.mts!
 scripts/lib/vitest-resource-reporter.mts! scripts/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts}!
 test/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts}! src/plugin-sdk/api-baseline.ts!`.split(/\s+/u),
     );
@@ -288,19 +288,19 @@ test/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts}! src/plugin-sdk/api-baseline.ts!`.
     ],
     [
       "yml",
-      ".github/workflows/aurotrone-release-publish.yml",
+      ".github/workflows/max-release-publish.yml",
       "prefetchPreparedPlugins",
-      "../../scripts/aurotrone-release-ready.mjs",
+      "../../scripts/max-release-ready.mjs",
     ],
     [
       "yml",
-      ".github/workflows/aurotrone-stable-main-closeout.yml",
+      ".github/workflows/max-stable-main-closeout.yml",
       "verifyReleaseEvidenceChecksum",
       "../../scripts/lib/stable-release-closeout.mjs",
     ],
     [
       "yml",
-      ".github/workflows/aurotrone-stable-main-closeout.yml",
+      ".github/workflows/max-stable-main-closeout.yml",
       "verifyStablePublishRecovery",
       "../../scripts/lib/stable-publish-recovery.mjs",
     ],
@@ -1052,7 +1052,7 @@ function other(lineageCompletion: typeof lineageWriter) {
 
   it("models retained updater named exports without fabricating private imports", () => {
     mockUpdaterBindings([
-      { module: "@aurotrone/fs-safe/path", symbol: "isPathInside" },
+      { module: "@max/fs-safe/path", symbol: "isPathInside" },
       { module: "src/infra/boundary-path.ts", symbol: "resolvePathViaExistingAncestorSync$1" },
     ]);
     const manifest = fs.readFileSync("package.json", "utf8");
@@ -1060,9 +1060,9 @@ function other(lineageCompletion: typeof lineageWriter) {
     const compiled = compile(manifest, "package.json");
     expect(compiled).not.toContain("import { isImmutableManagedServiceUpdateHandoffProcess");
     expect(compiled).toMatch(
-      /import \{ isPathInside as __updateCompatibilityConsumer\d+ \} from "@aurotrone\/fs-safe\/path";/u,
+      /import \{ isPathInside as __updateCompatibilityConsumer\d+ \} from "@max\/fs-safe\/path";/u,
     );
-    expect(compiled).not.toContain('from "./@aurotrone/fs-safe/path"');
+    expect(compiled).not.toContain('from "./@max/fs-safe/path"');
     expect(compiled).toMatch(
       /import \{ resolvePathViaExistingAncestorSync as __updateCompatibilityConsumer\d+ \} from "\.\/src\/infra\/boundary-path\.ts";/u,
     );
@@ -1088,7 +1088,7 @@ function other(lineageCompletion: typeof lineageWriter) {
       expect(compiled).toContain(`from "./${module}";`);
     }
     expect(compiled).toMatch(
-      /import \{ runWithAurotroneStateLeaseWorker as __updateCompatibilityConsumer\d+ \} from "\.\/src\/state\/aurotrone-state-lease-worker-operation\.ts";/u,
+      /import \{ runWithMaxStateLeaseWorker as __updateCompatibilityConsumer\d+ \} from "\.\/src\/state\/max-state-lease-worker-operation\.ts";/u,
     );
     const finishAliases = [
       ...compiled.matchAll(

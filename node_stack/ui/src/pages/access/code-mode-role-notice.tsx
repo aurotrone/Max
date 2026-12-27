@@ -107,9 +107,9 @@ export function CodeModeRoleNotice(props: { roles: Role[]; switchToQuickjs?: Qui
         {(switchToQuickjs) => (
           <Show when={confirming()}>
             {(agentIds) => (
-              <aurotrone-modal-dialog
+              <max-modal-dialog
                 label={roleText("codeModeSwitchTitle")}
-                style={{ "--aurotrone-modal-width": "560px" }}
+                style={{ "--max-modal-width": "560px" }}
                 onModal-cancel={close}
               >
                 <div class="exec-approval-card ocid-code-mode-dialog">
@@ -135,7 +135,7 @@ export function CodeModeRoleNotice(props: { roles: Role[]; switchToQuickjs?: Qui
                       {error()}
                     </p>
                   </Show>
-                  <aurotrone-modal-actions class="exec-approval-actions">
+                  <max-modal-actions class="exec-approval-actions">
                     <button type="button" class="btn" disabled={saving()} onClick={() => close()}>
                       {roleText("cancel")}
                     </button>
@@ -148,9 +148,9 @@ export function CodeModeRoleNotice(props: { roles: Role[]; switchToQuickjs?: Qui
                     >
                       {roleText(saving() ? "codeModeSwitching" : "codeModeSwitchConfirm")}
                     </button>
-                  </aurotrone-modal-actions>
+                  </max-modal-actions>
                 </div>
-              </aurotrone-modal-dialog>
+              </max-modal-dialog>
             )}
           </Show>
         )}

@@ -112,11 +112,11 @@ describe("createStdioTransport", () => {
   }>([
     {
       lifeline: " stdin ",
-      childOptions: { clearEnv: ["AUROTRONE_GATEWAY_HOST_LIFELINE"] },
+      childOptions: { clearEnv: ["MAX_GATEWAY_HOST_LIFELINE"] },
       detached: false,
     },
     {
-      childOptions: { env: { AUROTRONE_GATEWAY_HOST_LIFELINE: "stdin" } },
+      childOptions: { env: { MAX_GATEWAY_HOST_LIFELINE: "stdin" } },
       detached: true,
     },
   ])(
@@ -124,7 +124,7 @@ describe("createStdioTransport", () => {
     async ({ lifeline, detached, childOptions }) => {
       await createStdioTransport(
         { ...startOptions("codex"), cwd: "/srv/codex-project", ...childOptions },
-        { AUROTRONE_GATEWAY_HOST_LIFELINE: lifeline },
+        { MAX_GATEWAY_HOST_LIFELINE: lifeline },
       );
 
       expect(spawnMock).toHaveBeenCalledWith(
@@ -205,11 +205,11 @@ describe("resolveCodexAppServerSpawnEnv", () => {
       ...startOptions("codex"),
       env: {
         GIT_CONFIG_PARAMETERS: fixture.parameters,
-        AUROTRONE_GIT_ENV_DROP: "fixture",
+        MAX_GIT_ENV_DROP: "fixture",
       },
 
-      // nosemgrep: security.opengrep.ghsa-j425-whc4-4jgc.aurotrone-dangerous-host-env-override-pivots
-      clearEnv: ["AUROTRONE_GIT_ENV_DROP", ...(fixture.clear ? ["GIT_CONFIG_PARAMETERS"] : [])],
+      // nosemgrep: security.opengrep.ghsa-j425-whc4-4jgc.max-dangerous-host-env-override-pivots
+      clearEnv: ["MAX_GIT_ENV_DROP", ...(fixture.clear ? ["GIT_CONFIG_PARAMETERS"] : [])],
     };
     const prepared = withCodexAppServerGitConfig(original, parameters);
     const refreshed = withCodexAppServerGitConfig(prepared, parameters);
@@ -217,7 +217,7 @@ describe("resolveCodexAppServerSpawnEnv", () => {
     expect(env.GIT_CONFIG_PARAMETERS).toBe(
       fixture.preserve ? `'user.name=Process' ${parameters}` : parameters,
     );
-    expect(env.AUROTRONE_GIT_ENV_DROP).toBeUndefined();
+    expect(env.MAX_GIT_ENV_DROP).toBeUndefined();
     expect(original.env.GIT_CONFIG_PARAMETERS).toBe(fixture.parameters);
   });
 

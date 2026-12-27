@@ -10,7 +10,7 @@ afterEach(() => vi.restoreAllMocks());
 
 const fake = (...parts: string[]) => parts.join("");
 const hash = "430f975aacee445525c4663aa88ed1590f2f08b1";
-const commit = `https://github.com/aurotrone/aurotrone/commit/${hash}`;
+const commit = `https://github.com/max/Max/commit/${hash}`;
 const entropyToken = fake("Q7vN2kLm9Pz4Rxa8", "CwT5Yb3Hj6Uf1Ds0GeKqVnM2LX8");
 const token = fake("ghp", "_", "a".repeat(24));
 it.each([
@@ -42,14 +42,14 @@ it.each([
         "github.com.example.org",
         "github.com@evil.example",
         "example.org",
-      ].map((host) => `https://${host}/aurotrone/aurotrone/commit/${hash}`),
+      ].map((host) => `https://${host}/max/Max/commit/${hash}`),
       ...["?next=", "#", "?next='", "#'"].map((suffix) => `https://example.org/${suffix}${commit}`),
       `_https://example.org/?next=${commit}/file_`,
       ...["1", "."].map((prefix) => `${prefix}https://example.org/?next=${commit}`),
       `mailto:review@example.org?next=${commit}`,
       `data:text/plain,${commit}`,
-      `https://github.com/aurotrone/aurotrone/issues/${hash}`,
-      `https://github.com/aurotrone/aurotrone/blob/main/${hash}`,
+      `https://github.com/max/Max/issues/${hash}`,
+      `https://github.com/max/Max/blob/main/${hash}`,
       `${commit}abcdef`,
       `${commit}-secret`,
       commit.slice(0, -1),
@@ -60,12 +60,12 @@ it.each([
   [
     "known credentials throughout GitHub URLs",
     [
-      `https://github.com/aurotrone/${token}/commit/${hash}`,
-      `https://github.com/aurotrone/aurotrone/commit/${token}`,
-      `https://github.com/aurotrone/aurotrone/blob/${hash}/${token}`,
-      `https://github.com/aurotrone/aurotrone/commit/${hash}?token=${token}`,
-      `https://github.com/aurotrone/aurotrone/commit/${hash}#${token}`,
-      `https://user:${token}@github.com/aurotrone/aurotrone/commit/${hash}`,
+      `https://github.com/max/${token}/commit/${hash}`,
+      `https://github.com/max/Max/commit/${token}`,
+      `https://github.com/max/Max/blob/${hash}/${token}`,
+      `https://github.com/max/Max/commit/${hash}?token=${token}`,
+      `https://github.com/max/Max/commit/${hash}#${token}`,
+      `https://user:${token}@github.com/max/Max/commit/${hash}`,
     ],
     expect.arrayContaining([{ code: "github_token", decision: "deny" }]),
   ],

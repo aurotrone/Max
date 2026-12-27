@@ -1,11 +1,11 @@
 import { afterEach, expect, it } from "vitest";
 import { readConfigFileSnapshot } from "../config/io.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import { captureUpdateDoctorConfigWrites } from "../infra/update-doctor-result.js";
 import { renderUpdateRunSummary } from "../infra/update-run-notice.js";
 import type { UpdateRunRecord } from "../infra/update-run-record.js";
 import { projectUpdateRunResultSteps } from "../infra/update-run-step.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   commitAutomaticHeartbeatRepair,
@@ -14,7 +14,7 @@ import {
 import { withDoctorConfigMaintenance } from "./doctor-config-flow.test-support.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 const aurosMove =
   "Moved gateway.controlUi.experimental.auros to gateway.controlUi.experimental.templates.";
@@ -27,12 +27,12 @@ it.each([false, true])(
     withDoctorConfigPreflightHome((home) =>
       withEnvAsync(
         {
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_UPDATE_IN_PROGRESS: "1",
-          AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_UPDATE_IN_PROGRESS: "1",
+          MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
         },
         async () => {
-          const configPath = await writeAurotroneConfig(home, {
+          const configPath = await writeMaxConfig(home, {
             agents: {
               ownership: "explicit",
               entries: { main: {} },
@@ -58,8 +58,8 @@ it.each([false, true])(
             { steps: [] },
             [
               {
-                name: "aurotrone doctor",
-                command: "aurotrone doctor",
+                name: "max doctor",
+                command: "max doctor",
                 cwd: home,
                 durationMs: 1,
                 exitCode: 0,

@@ -5,11 +5,11 @@ import { constants } from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { execa, type Options as ExecaOptions } from "execa";
 import { withNodeRuntimePath } from "../../node-runtime-env.mjs";
 import { runWithMainThreadTask } from "../infra/main-thread-stall.js";
-import { ensureAurotroneExecMarkerOnProcess } from "../infra/aurotrone-exec-env.js";
+import { ensureMaxExecMarkerOnProcess } from "../infra/max-exec-env.js";
 import { mergeProcessEnv } from "../infra/process-env.js";
 import { assertAppContainerSpawnSupported } from "../infra/windows-appcontainer-spawn.js";
 import { getFileLockProcessStartTime, getProcessInstanceStartTime } from "../shared/pid-alive.js";
@@ -852,5 +852,5 @@ export function resolveCommandEnv(params: {
     resolvedEnv.NPM_CONFIG_FUND ??= "false";
     resolvedEnv.npm_config_fund ??= "false";
   }
-  return ensureAurotroneExecMarkerOnProcess(resolvedEnv);
+  return ensureMaxExecMarkerOnProcess(resolvedEnv);
 }

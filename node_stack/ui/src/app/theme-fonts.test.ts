@@ -10,7 +10,7 @@ import {
 } from "./typography.ts";
 
 const fontLinks = () => [
-  ...document.querySelectorAll<HTMLLinkElement>('link[id^="aurotrone-typeface-"]'),
+  ...document.querySelectorAll<HTMLLinkElement>('link[id^="max-typeface-"]'),
 ];
 const hrefs = () => fontLinks().map((link) => link.getAttribute("href"));
 
@@ -26,7 +26,7 @@ describe("typeface presentation", () => {
   function resetTypefacePresentation() {
     for (const link of [
       ...fontLinks(),
-      ...document.querySelectorAll('link[id^="aurotrone-font-preload-"]'),
+      ...document.querySelectorAll('link[id^="max-font-preload-"]'),
     ]) {
       link.remove();
     }

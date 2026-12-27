@@ -1,4 +1,4 @@
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
 import type { CodexAppInventoryCache } from "./app-inventory-cache.js";
 import {
   CODEX_PLUGINS_MARKETPLACE_NAME,
@@ -66,7 +66,7 @@ export async function ensureCodexPluginActivation(
   if (params.identity.marketplaceName === CODEX_PLUGINS_WORKSPACE_MARKETPLACE_NAME) {
     return activationFailure("disabled", {
       message:
-        "workspace-directory plugins must be installed and enabled outside Aurotrone before use.",
+        "workspace-directory plugins must be installed and enabled outside Max before use.",
     });
   }
   if (!isOpenAiCuratedMarketplaceName(params.identity.marketplaceName)) {

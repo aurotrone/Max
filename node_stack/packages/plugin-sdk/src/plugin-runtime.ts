@@ -15,8 +15,8 @@ export {
 } from "../../../src/plugin-sdk/plugin-runtime.js";
 export type {
   LazyPluginServiceHandle,
-  AurotronePluginApi,
-  AurotronePluginConfigSchema,
+  MaxPluginApi,
+  MaxPluginConfigSchema,
   PluginConversationBinding,
   PluginConversationBindingRequestParams,
   PluginConversationBindingRequestResult,

@@ -39,7 +39,7 @@ export function createInstanceResourceProbe() {
     "cancelAnimationFrame",
     "requestIdleCallback",
     "cancelIdleCallback",
-    "aurotroneResourceCounts",
+    "maxResourceCounts",
   ] as const) {
     save(window, key);
   }
@@ -143,15 +143,15 @@ export function createInstanceResourceProbe() {
     };
   };
   track(window, "window", [
-    "aurotrone:link-reader-metadata-request",
-    "aurotrone:link-reader-metadata-updated",
+    "max:link-reader-metadata-request",
+    "max:link-reader-metadata-updated",
     "focus",
   ]);
   track(document, "document", ["visibilitychange"]);
   return {
     sources,
     native(phase: string): InstanceNativeCheckpoint {
-      const read: unknown = Reflect.get(window, "aurotroneResourceCounts");
+      const read: unknown = Reflect.get(window, "maxResourceCounts");
       if (typeof read !== "function") {
         throw new Error("Native resource counter is missing");
       }

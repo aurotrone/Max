@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { expect, it } from "vitest";
 import type { ModelCatalogResult } from "../../api/types.ts";
 import { waitForSolid } from "../../test-helpers/solid-settle.ts";

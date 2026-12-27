@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   applyCodeModeCatalog,
@@ -801,7 +801,7 @@ it("reports an unhandled timer callback instead of success", async () => {
     error: expect.stringContaining("lost failure"),
   });
   expect(String(result.error)).not.toContain("controller.js");
-  expect(String(result.error)).toMatch(/aurotrone-code-mode:user\.js:2:\d+/);
+  expect(String(result.error)).toMatch(/max-code-mode:user\.js:2:\d+/);
   expect(testing.activeRuns.size).toBe(0);
 });
 
@@ -835,7 +835,7 @@ it.each([
     message: "lost failure",
     code: "SYNTHETIC",
     effectStatus: "unknown",
-    location: expect.stringMatching(/aurotrone-code-mode:user\.js:2:/),
+    location: expect.stringMatching(/max-code-mode:user\.js:2:/),
   };
   const value = {
     results: [

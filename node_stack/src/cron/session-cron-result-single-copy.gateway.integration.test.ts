@@ -6,11 +6,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { anthropicTextTurn } from "../../test/anthropic-text-turn.test-support.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetGatewayTestState } from "../gateway/gateway.test-support.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "../gateway/test-helpers.e2e.js";
 import { createAuthorityGatewayTestEnv } from "../gateway/test-helpers.env.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import type { CronRunLogEntry } from "./run-log-types.js";
 import type { CronJob, CronJobCreate } from "./types.js";
 
@@ -43,14 +43,14 @@ function replyFor(turns: Turn[]): string {
 
 describe.each<Api>(["openai-responses", "anthropic-messages"])("%s", (api) => {
   const requests: Turn[][] = [];
-  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+  let state: Awaited<ReturnType<typeof createMaxTestState>>;
   let endpoint: ReturnType<typeof createServer>;
   let gateway: Awaited<ReturnType<typeof startGatewayWithClient>>;
 
   beforeAll(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       label: `cron-single-copy-${api}`,
-      env: { ...createAuthorityGatewayTestEnv(), AUROTRONE_SKIP_CRON: undefined },
+      env: { ...createAuthorityGatewayTestEnv(), MAX_SKIP_CRON: undefined },
     });
     endpoint = createServer((request: IncomingMessage, response: ServerResponse) => {
       void (async () => {
@@ -92,7 +92,7 @@ describe.each<Api>(["openai-responses", "anthropic-messages"])("%s", (api) => {
           model: { primary: modelRef, fallbacks: [] },
           models: {
             [modelRef]: {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               params: { transport: "sse", openaiWsWarmup: false },
             },
           },
@@ -116,7 +116,7 @@ describe.each<Api>(["openai-responses", "anthropic-messages"])("%s", (api) => {
       plugins: { enabled: false, slots: { memory: "none" } },
       cron: { enabled: false },
       update: { checkOnStart: false },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     gateway = await startGatewayWithClient({
       cfg,
       configPath: state.configPath,
@@ -277,7 +277,7 @@ describe.each<Api>(["openai-responses", "anthropic-messages"])("%s", (api) => {
     expect(requests.at(-1)?.filter((turn) => turn.text.includes(REPLY))).toEqual([
       {
         role: "user",
-        text: expect.stringContaining("[Aurotrone background result]"),
+        text: expect.stringContaining("[Max background result]"),
       },
     ]);
   }, 60_000);

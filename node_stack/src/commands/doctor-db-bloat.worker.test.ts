@@ -8,13 +8,13 @@ import {
 } from "../flows/doctor-health-contributions.test-support.js";
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
-import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import { registerMaxAgentDatabase } from "../state/max-agent-db-registry.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 
 const notes = vi.hoisted(() => vi.fn());
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: notes }));
@@ -29,18 +29,18 @@ it.each([
   {
     autoVacuum: "NONE",
     remedy:
-      /offline Doctor SQLite compaction to reclaim it and enable incremental vacuum.*gateway stopped.*https:\/\/docs\.aurotrone\.ai\/cli\/doctor\/sqlite-maintenance/,
+      /offline Doctor SQLite compaction to reclaim it and enable incremental vacuum.*gateway stopped.*https:\/\/docs\.max\.ai\/cli\/doctor\/sqlite-maintenance/,
   },
 ])(
   "reports $autoVacuum database bloat off the host without changing stored artifacts",
   async ({ autoVacuum, remedy }) => {
-    await withAurotroneTestState({ label: "doctor-bloat-worker" }, async (state) => {
+    await withMaxTestState({ label: "doctor-bloat-worker" }, async (state) => {
       const contributions = resolveDoctorHealthContributions().filter(
         ({ id }) => id === "doctor:db-bloat",
       );
       expect(contributions).toHaveLength(1);
       const context = createDoctorHealthFlowContext({ env: state.env });
-      openAurotroneStateDatabase({ env: state.env });
+      openMaxStateDatabase({ env: state.env });
       notes.mockClear();
       await runDoctorHealthContributionList(context, contributions);
       expect(notes).not.toHaveBeenCalled();
@@ -54,7 +54,7 @@ it.each([
       } finally {
         database.close();
       }
-      registerAurotroneAgentDatabase({ agentId: "bloat", path: databasePath, env: state.env });
+      registerMaxAgentDatabase({ agentId: "bloat", path: databasePath, env: state.env });
       const snapshot = async () => {
         const files = (await listDirectoryTreeStrict(state.stateDir))
           .map((walkEntry) => walkEntry.relativePath)
@@ -88,7 +88,7 @@ it.each([
         expect(await snapshot()).toEqual(before);
       } finally {
         sql.restore();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
     });
   },

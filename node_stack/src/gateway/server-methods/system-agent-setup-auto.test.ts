@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type {
   SetupInferenceCandidate,
   SetupInferenceDetection,
@@ -17,7 +17,7 @@ const fixture = vi.hoisted(() => ({
   activate: vi.fn(),
   prepare: vi.fn(),
   readConfig: vi.fn(),
-  commit: vi.fn(async ({ config }: { config: AurotroneConfig }) => config),
+  commit: vi.fn(async ({ config }: { config: MaxConfig }) => config),
   audit: vi.fn(async () => {}),
 }));
 
@@ -154,7 +154,7 @@ function expectActivationKinds(...kinds: string[]) {
 }
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("setup-auto-admission-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("setup-auto-admission-"));
   fixture.detect.mockResolvedValue(detection());
   fixture.activate.mockResolvedValue({
     ok: true,
@@ -463,7 +463,7 @@ describe("Gateway automatic inference setup", () => {
       if (auditFails) {
         fixture.audit.mockRejectedValueOnce(new Error("audit store unavailable"));
       }
-      const prepared: AurotroneConfig = {
+      const prepared: MaxConfig = {
         plugins: {
           entries: {
             codex: {

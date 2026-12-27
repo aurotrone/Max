@@ -28,7 +28,7 @@ env:
 
 jobs:
   plan:
-    if: github.repository == 'aurotrone/aurotrone'
+    if: github.repository == 'max/Max'
     runs-on: ubuntu-24.04
     permissions:
       contents: read

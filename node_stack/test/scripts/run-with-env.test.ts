@@ -2,7 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   inspectManagedProcessGroup,
@@ -158,7 +158,7 @@ ${childScript}`),
 }
 
 function descendantFixture(signal: AbortSignal, graceful: boolean) {
-  const tempDir = mkdtempSync(path.join(tmpdir(), "aurotrone-run-with-env-descendants-"));
+  const tempDir = mkdtempSync(path.join(tmpdir(), "max-run-with-env-descendants-"));
   const files = {
     READY_FILE: path.join(tempDir, "ready"),
     GRANDCHILD_READY_FILE: path.join(tempDir, "grandchild-ready"),
@@ -193,7 +193,7 @@ setInterval(() => {}, 1000);
     signal,
     {
       ...process.env,
-      AUROTRONE_RUN_WITH_ENV_FORCE_KILL_MS: graceful ? String(MAX_TIMER_TIMEOUT_MS + 1) : "200",
+      MAX_RUN_WITH_ENV_FORCE_KILL_MS: graceful ? String(MAX_TIMER_TIMEOUT_MS + 1) : "200",
     },
   );
   return {
@@ -210,7 +210,7 @@ describe("run-with-env", () => {
   it("parses leading env assignments before the command separator", () => {
     expect(
       parseRunWithEnvArgs([
-        "AUROTRONE_GATEWAY_PROJECT_SHARDS=1",
+        "MAX_GATEWAY_PROJECT_SHARDS=1",
         "EMPTY=",
         "--",
         "node",
@@ -218,7 +218,7 @@ describe("run-with-env", () => {
         "run",
       ]),
     ).toEqual({
-      env: { AUROTRONE_GATEWAY_PROJECT_SHARDS: "1", EMPTY: "" },
+      env: { MAX_GATEWAY_PROJECT_SHARDS: "1", EMPTY: "" },
       command: "node",
       args: ["scripts/run-vitest.mjs", "run"],
     });
@@ -233,7 +233,7 @@ describe("run-with-env", () => {
 
   it("keeps command help passthrough after the separator", () => {
     expect(
-      isRunWithEnvHelpRequest(["AUROTRONE_GATEWAY_PROJECT_SHARDS=1", "--", "node", "--help"]),
+      isRunWithEnvHelpRequest(["MAX_GATEWAY_PROJECT_SHARDS=1", "--", "node", "--help"]),
     ).toBe(false);
   });
 
@@ -255,40 +255,40 @@ describe("run-with-env", () => {
 
   it("rejects malformed force-kill grace configuration before spawning", () => {
     expect(resolveForceKillDelayMs({})).toBe(5_000);
-    expect(resolveForceKillDelayMs({ AUROTRONE_RUN_WITH_ENV_FORCE_KILL_MS: "  " })).toBe(5_000);
-    expect(resolveForceKillDelayMs({ AUROTRONE_RUN_WITH_ENV_FORCE_KILL_MS: "250" })).toBe(250);
+    expect(resolveForceKillDelayMs({ MAX_RUN_WITH_ENV_FORCE_KILL_MS: "  " })).toBe(5_000);
+    expect(resolveForceKillDelayMs({ MAX_RUN_WITH_ENV_FORCE_KILL_MS: "250" })).toBe(250);
     expect(
       resolveForceKillDelayMs({
-        AUROTRONE_RUN_WITH_ENV_FORCE_KILL_MS: String(MAX_TIMER_TIMEOUT_MS + 1),
+        MAX_RUN_WITH_ENV_FORCE_KILL_MS: String(MAX_TIMER_TIMEOUT_MS + 1),
       }),
     ).toBe(MAX_TIMER_TIMEOUT_MS);
     for (const value of ["0", "-1", "1e3", "100ms"]) {
-      expect(() => resolveForceKillDelayMs({ AUROTRONE_RUN_WITH_ENV_FORCE_KILL_MS: value })).toThrow(
-        "AUROTRONE_RUN_WITH_ENV_FORCE_KILL_MS must be a positive integer",
+      expect(() => resolveForceKillDelayMs({ MAX_RUN_WITH_ENV_FORCE_KILL_MS: value })).toThrow(
+        "MAX_RUN_WITH_ENV_FORCE_KILL_MS must be a positive integer",
       );
     }
 
     const result = runWrapper(
       [
-        "AUROTRONE_RUN_WITH_ENV_SIGNAL_TEST=1",
+        "MAX_RUN_WITH_ENV_SIGNAL_TEST=1",
         "--",
         "node",
         "-e",
         "process.stdout.write('spawned')",
       ],
-      { ...process.env, AUROTRONE_RUN_WITH_ENV_FORCE_KILL_MS: "100ms" },
+      { ...process.env, MAX_RUN_WITH_ENV_FORCE_KILL_MS: "100ms" },
     );
 
     expect(result).toMatchObject({ status: 2, stdout: "" });
     expect(result.stderr).toContain(
-      "AUROTRONE_RUN_WITH_ENV_FORCE_KILL_MS must be a positive integer",
+      "MAX_RUN_WITH_ENV_FORCE_KILL_MS must be a positive integer",
     );
   });
 
   it.runIf(process.platform !== "win32").for(["SIGTERM", "SIGHUP", "SIGINT"] as const)(
     "forwards parent %s to the wrapped command",
     async (parentSignal, { signal }) => {
-      const tempDir = mkdtempSync(path.join(tmpdir(), "aurotrone-run-with-env-signals-"));
+      const tempDir = mkdtempSync(path.join(tmpdir(), "max-run-with-env-signals-"));
       const readyFile = path.join(tempDir, "ready");
       const signaledFile = path.join(tempDir, "signaled");
       const fixture = spawnWrapperFixture(

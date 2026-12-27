@@ -132,7 +132,7 @@ it("measures a Gateway response from browser-local delivery through its last DOM
     node.setAttribute("title", "before response");
     await Promise.resolve();
     clock.mockReturnValue(30);
-    window.aurotroneEngineMarkGatewayInput!();
+    window.maxEngineMarkGatewayInput!();
     clock.mockReturnValue(40);
     node.setAttribute("title", "response applied");
     await Promise.resolve();
@@ -151,7 +151,7 @@ it("measures a Gateway response from browser-local delivery through its last DOM
       assertionTailMs: 10,
       settleMs: 20,
     });
-    expect(window.aurotroneEngineMarkGatewayInput).toBeUndefined();
+    expect(window.maxEngineMarkGatewayInput).toBeUndefined();
   } finally {
     timing.endScenario();
   }

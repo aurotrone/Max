@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { configuredModelCatalogEntry } from "../../src/agents/model-catalog-entry.js";
 import { prepareCandidateModelProfile } from "../../src/agents/model-profile-selection.js";
@@ -13,8 +13,8 @@ import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-p
 
 const provider = "qwen-token-plan";
 const modelId = "qwen3.8-max";
-const profileId = "aurotrone/qwen-token-plan-qwen-3-8-max";
-const route = { provider, modelId, wireModelId: modelId, runtime: "aurotrone" };
+const profileId = "max/qwen-token-plan-qwen-3-8-max";
+const route = { provider, modelId, wireModelId: modelId, runtime: "max" };
 const fallback = { requestedLevel: "xhigh", level: "xhigh", supported: true };
 
 it("binds Token Plan Max separately from direct Max and inherits the base tool defaults", () => {
@@ -22,23 +22,23 @@ it("binds Token Plan Max separately from direct Max and inherits the base tool d
   const { resolved, codeMode, toolSearch } = prepared.modelProfile;
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["max/base", profileId]);
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "xhigh" });
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "aurotrone/built-in",
+    packIdentity: "max/built-in",
     inherited: false,
   });
-  const base = { profileId: "aurotrone/base", inherited: true };
+  const base = { profileId: "max/base", inherited: true };
   expect(codeMode?.origins.enabled).toMatchObject(base);
   expect(toolSearch?.origins.searchDefaultLimit).toMatchObject(base);
   expect(prepareCandidateModelProfile({ ...route, config: {}, previous: prepared })).toBe(prepared);
   for (const [change, expected] of [
-    [{ provider: "qwen" }, "aurotrone/qwen-3-8-max"],
-    [{ provider: "bailian-token-plan" }, "aurotrone/base"],
-    [{ modelId: "qwen3.8-max-preview" }, "aurotrone/base"],
-    [{ modelId: "QWEN3.8-MAX" }, "aurotrone/base"],
-    [{ runtime: "fixture-native" }, "aurotrone/base"],
+    [{ provider: "qwen" }, "max/qwen-3-8-max"],
+    [{ provider: "bailian-token-plan" }, "max/base"],
+    [{ modelId: "qwen3.8-max-preview" }, "max/base"],
+    [{ modelId: "QWEN3.8-MAX" }, "max/base"],
+    [{ runtime: "fixture-native" }, "max/base"],
   ] as const) {
     const next = prepareCandidateModelProfile({ ...route, ...change, previous: prepared });
     expect(next.modelProfile.resolved.profileId).toBe(expected);

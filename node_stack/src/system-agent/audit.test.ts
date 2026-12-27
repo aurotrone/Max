@@ -1,24 +1,24 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as sqliteQueries from "../infra/kysely-sync.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { appendSystemAgentAuditEntry, SYSTEM_AGENT_AUDIT_STORE_LABEL } from "./audit.js";
 import { listSystemAgentAuditEntriesForTests } from "./audit.test-support.js";
 
-describe("Aurotrone audit log", () => {
+describe("Max audit log", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   });
 
   it("writes records into shared SQLite state", async () => {
-    await withTestDir({ prefix: "aurotrone-audit-" }, async (tempDir) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
-      openAurotroneStateDatabase();
+    await withTestDir({ prefix: "max-audit-" }, async (tempDir) => {
+      vi.stubEnv("MAX_STATE_DIR", tempDir);
+      openMaxStateDatabase();
       const queries = vi.spyOn(sqliteQueries, "executeSqliteQuerySync");
       const singleQueries = vi.spyOn(sqliteQueries, "executeSqliteQueryTakeFirstSync");
 

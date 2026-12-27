@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage, toErrorObject } from "../../infra/errors.js";
 import { isUserModelAuthProfileId } from "../../state/user-model-account-id.js";
 import { continueAuthProfileAuthorization } from "./authorization-lifetime.js";
@@ -333,7 +333,7 @@ export async function rollbackOAuthRefreshOwnerClaim(params: {
 export async function buildValidatedOAuthAccess(
   credential: OAuthCredential,
   context: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     agentDir?: string;
     validateCredential?: (credential: OAuthCredential) => void;
     personalStore?: PersonalAuthProfileStore;
@@ -397,7 +397,7 @@ export async function resolveOAuthAccessBesideStateOwner(
   }
   const holder = owner.port
     ? `the Gateway (pid ${owner.pid}, port ${owner.port})`
-    : `Aurotrone process ${owner.pid}`;
+    : `Max process ${owner.pid}`;
   throw new OAuthRefreshOwnerError({
     provider: credential.provider,
     profileId: params.profileId,

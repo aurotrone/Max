@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { fixture } from "./native-subagent-inventory.test-support.js";
 import { codexNativeSubagentMonitorRuntime } from "./native-subagent-monitor.js";

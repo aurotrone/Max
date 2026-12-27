@@ -1,6 +1,6 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { resolveAgentEntry } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveProjectedAgentRunProgressState } from "../infra/agent-run-registry.js";
 import type { ControlUiSessionPullRequest } from "./control-ui-contract.js";
 import type { PublicSessionCard } from "./control-ui-public-session-card-render.js";
@@ -44,7 +44,7 @@ function checkSummary(checks: ControlUiSessionPullRequest["checks"]): string | u
 }
 
 export function resolvePublicSessionCardFacts(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   record: MaterializedRow;
   rowContext: Pick<
     SessionListRowContext,

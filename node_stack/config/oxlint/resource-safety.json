@@ -8,6 +8,6 @@
     "correctness": "off"
   },
   "rules": {
-    "aurotrone-boundaries/no-recursive-readdir": "error"
+    "max-boundaries/no-recursive-readdir": "error"
   }
 }

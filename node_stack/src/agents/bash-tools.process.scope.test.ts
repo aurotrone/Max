@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
@@ -8,9 +8,9 @@ import * as sessionReads from "../config/sessions/session-entry-read-runtime.js"
 import { captureQueuedOperatorRecoverySource } from "../gateway/operator-run-recovery-source.js";
 import { readSessionDelegatedParticipation } from "../gateway/session-principal-run-authority.js";
 import { createProcessSupervisor } from "../process/supervisor/supervisor.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
-import { createAurotroneCodingToolsInternalAsync } from "./agent-tools.async.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
+import { createMaxCodingToolsInternalAsync } from "./agent-tools.async.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
 import { waitForExecScope } from "./bash-process-registry.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
@@ -30,13 +30,13 @@ import { createHostSandboxFsBridge } from "./test-helpers/host-sandbox-fs-bridge
 // mock-isolation: Each test owns the supervisor; subprocesses and cleanup are real.
 vi.mock("../process/supervisor/index.js", () => ({ getProcessSupervisor: () => supervisor }));
 let supervisor: ReturnType<typeof createProcessSupervisor>;
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 beforeAll(async () => {
-  state = await createAurotroneTestState({ label: "process-tree-access" });
+  state = await createMaxTestState({ label: "process-tree-access" });
   const config = completionConfig(state.workspaceDir);
   setRuntimeConfigSnapshot(config);
   await state.writeConfig(config);
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
 });
 afterAll(async () => {
   await state.cleanup();
@@ -326,7 +326,7 @@ test.skipIf(process.platform === "win32")(
     expect(recorded).toMatchObject(ceiling);
     const recordedRoot = expectDefined(recorded.source, "original source").root;
     for (const permission of ["read-only", "workspace"] as const) {
-      const tools = await createAurotroneCodingToolsInternalAsync({
+      const tools = await createMaxCodingToolsInternalAsync({
         config: completionConfig(state.workspaceDir),
         agentId: "main",
         sessionKey: child,
@@ -339,7 +339,7 @@ test.skipIf(process.platform === "win32")(
           includeBaseCodingTools: true,
           includeShellTools: true,
           includeChannelTools: false,
-          includeAurotroneTools: false,
+          includeMaxTools: false,
           includePluginTools: false,
         },
       });

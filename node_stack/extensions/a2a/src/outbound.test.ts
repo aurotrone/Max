@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
-import { withEnv, withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
+import * as ssrfRuntime from "max/plugin-sdk/ssrf-runtime";
+import { withEnv, withStateDirEnv } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { sendA2aChannelText } from "./outbound.js";
 import type { A2aCoreConfig, A2aPeerConfig } from "./types.js";
@@ -174,15 +174,15 @@ describe("A2A outbound channel delivery", () => {
   });
   it("refuses to send, and performs no network I/O, when the authored outboundToken did not resolve", async () => {
     await withStateDirEnv("a2a-outbound-unresolved-", async ({ stateDir }) => {
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       fs.writeFileSync(
         configPath,
         JSON.stringify(
-          createA2aOutboundConfig({ outboundToken: "${AUROTRONE_A2A_OUTBOUND_TEST_UNSET}" }),
+          createA2aOutboundConfig({ outboundToken: "${MAX_A2A_OUTBOUND_TEST_UNSET}" }),
         ),
       );
       const cfg = withEnv(
-        { AUROTRONE_CONFIG_PATH: configPath, AUROTRONE_A2A_OUTBOUND_TEST_UNSET: undefined },
+        { MAX_CONFIG_PATH: configPath, MAX_A2A_OUTBOUND_TEST_UNSET: undefined },
         () => getRuntimeConfig({ pin: false }),
       );
 

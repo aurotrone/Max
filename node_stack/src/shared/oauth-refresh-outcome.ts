@@ -1,5 +1,5 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 
 export type OAuthRefreshOutcome = {
   version: 1;

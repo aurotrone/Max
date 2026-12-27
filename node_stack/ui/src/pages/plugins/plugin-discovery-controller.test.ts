@@ -311,7 +311,7 @@ it("counts only settled manual searches across refresh, filters and connection i
     intent: "all",
     query: "memory",
     pageSize: 100,
-    searchSource: "aurotrone-control-ui",
+    searchSource: "max-control-ui",
   });
   expect(read().result).toEqual({ items: [entry(1)] });
 
@@ -496,7 +496,7 @@ it("replaces a first-page local placeholder with later published Media metadata"
   const placeholder = entry(1, { family: undefined, categories: ["models", "media"] });
   const published = entry(1, {
     categories: ["models", "media"],
-    author: "aurotrone",
+    author: "max",
     official: true,
     downloads: 10_000,
   });

@@ -1,25 +1,25 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { cleanupTempDirs, makeTempDir } from "../../../test/helpers/temp-dir.js";
 import { listAuditEvents, recordAuditEventInDatabase } from "../../audit/audit-event-store.js";
 import { prepareExecutionIdentityContextAtAdmission } from "../../audit/execution-identity.test-support.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { auditHandlers } from "./audit.js";
 
 const tempDirs: string[] = [];
 
 function createDatabaseOptions() {
-  const stateDir = makeTempDir(tempDirs, "aurotrone-audit-trim-");
-  process.env.AUROTRONE_STATE_DIR = stateDir;
-  return { env: { AUROTRONE_STATE_DIR: stateDir } };
+  const stateDir = makeTempDir(tempDirs, "max-audit-trim-");
+  process.env.MAX_STATE_DIR = stateDir;
+  return { env: { MAX_STATE_DIR: stateDir } };
 }
 
 async function callAudit(method: keyof typeof auditHandlers, params: object) {
@@ -30,10 +30,10 @@ async function callAudit(method: keyof typeof auditHandlers, params: object) {
   return result;
 }
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.restoreAllMocks();
-  closeAurotroneStateDatabaseForTest();
-  delete process.env.AUROTRONE_STATE_DIR;
+  closeMaxStateDatabaseForTest();
+  delete process.env.MAX_STATE_DIR;
 });
 
 afterAll(() => cleanupTempDirs(tempDirs));
@@ -52,7 +52,7 @@ describe("audit methods against a real audit store", () => {
         },
         { ...database, contextId: "inspection-context", executionId: "inspection-execution" },
       );
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       if (warmActor) {
         await listAuditEvents({ database, limit: 1 });
       }
@@ -77,12 +77,12 @@ describe("audit methods against a real audit store", () => {
     "keeps absent state absent during inspection: %j",
     async (params) => {
       const database = createDatabaseOptions();
-      const stateDir = database.env.AUROTRONE_STATE_DIR;
+      const stateDir = database.env.MAX_STATE_DIR;
       expect(await callAudit("audit.run.inspect", params)).toMatchObject({
         identity: { state: "unknown" },
         decisionDisplays: [],
       });
-      expect(existsSync(path.join(stateDir, "state", "aurotrone.sqlite"))).toBe(false);
+      expect(existsSync(path.join(stateDir, "state", "max.sqlite"))).toBe(false);
     },
   );
 
@@ -99,7 +99,7 @@ describe("audit methods against a real audit store", () => {
         sessionKey: "agent:main:main",
         runId: "run-trim-1",
       };
-      const store = { ...database, database: openAurotroneStateDatabase(database) };
+      const store = { ...database, database: openMaxStateDatabase(database) };
       const [, finished] = (
         [
           { action: "agent.run.started", status: "started" },
@@ -124,7 +124,7 @@ describe("audit methods against a real audit store", () => {
       });
       expect(untrimmed.events).toEqual([]);
 
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       requireNodeSqlite();
       const counters = observeMainThreadSql();
       const result = await callAudit(method, {

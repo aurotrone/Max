@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { axValue, type CdpProtocolSend, type RawAXNode } from "./cdp-ax.js";
 import { CONTENT_ROLES, INTERACTIVE_ROLES } from "./snapshot-roles.js";
 
@@ -16,7 +16,7 @@ const SENSITIVE_AUTOCOMPLETE =
   /(?:^|\s)(?:cc-csc|cc-number|current-password|new-password|one-time-code)(?:$|\s)/i;
 
 export const SNAPSHOT_FIELD_POLICY = {
-  passwordMarker: "data-aurotrone-password",
+  passwordMarker: "data-max-password",
   autocompletePattern: SENSITIVE_AUTOCOMPLETE.source,
 };
 

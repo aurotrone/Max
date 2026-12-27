@@ -1,5 +1,5 @@
 import { canonicalizeMainSessionAlias } from "../config/sessions/main-session.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildCronCommandSummary } from "../cron/command-output-summary.js";
 import { resolveCronStoredDeliveryContext } from "../cron/delivery-context.js";
 import type { CronService } from "../cron/service.js";
@@ -19,14 +19,14 @@ type ResolveCronTarget = (opts?: {
   sessionKey?: string | null;
   preserveUntargeted?: boolean;
 }) => {
-  runtimeConfig: AurotroneConfig;
+  runtimeConfig: MaxConfig;
   agentId?: string;
   sessionKey?: string;
 };
 
 export async function admitGatewayCronOccurrence(
   job: CronStoredJob,
-  resolveAgent: (requested?: string | null) => { agentId: string; cfg: AurotroneConfig },
+  resolveAgent: (requested?: string | null) => { agentId: string; cfg: MaxConfig },
 ) {
   const { agentId, cfg } = resolveAgent(job.agentId);
   const { admitScheduledOccurrence } = await import("../cron/execution-context-admission.js");

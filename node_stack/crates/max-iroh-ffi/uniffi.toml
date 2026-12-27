@@ -1,0 +1,7 @@
+[bindings.swift]
+module_name = "MaxIroh"
+ffi_module_name = "MaxIrohFFI"
+
+[bindings.kotlin]
+package_name = "ai.max.iroh"
+cdylib_name = "max_iroh_ffi"

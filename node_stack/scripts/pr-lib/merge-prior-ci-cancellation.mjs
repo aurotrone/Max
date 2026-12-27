@@ -303,10 +303,10 @@ function qualifyFailedStep(context, entry, job, checkRunId) {
           owner.strategy["max-parallel"] === 2 &&
           source?.if === "matrix.run_tests" &&
           source.env?.FROZEN_TARGET === "${{ needs.preflight.outputs.frozen_target }}" &&
-          source.env?.AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64 ===
+          source.env?.MAX_NODE_TEST_GROUPS_GZIP_BASE64 ===
             "${{ matrix.test_groups_gzip_base64 }}" &&
           build?.run === "pnpm build" &&
-          build.env?.AUROTRONE_BUILD_PRIVATE_QA === "1" &&
+          build.env?.MAX_BUILD_PRIVATE_QA === "1" &&
           [undefined, false].includes(build["continue-on-error"]) &&
           steps.some((value) => value.name === build.name && value.conclusion === "success"))) &&
       [undefined, false].includes(owner["continue-on-error"]) &&
@@ -395,17 +395,17 @@ function verifyMatrixCancellation(context, cancellation, members) {
   // Historical runs retain the cancellation policy from their tested workflow.
   const historicalAttemptAware =
     failFast ===
-    "${{ github.event_name == 'pull_request' && (github.run_attempt != 1 || github.repository != 'aurotrone/aurotrone') }}";
+    "${{ github.event_name == 'pull_request' && (github.run_attempt != 1 || github.repository != 'max/Max') }}";
   const scopedFailFast =
     (historicalAttemptAware ||
       failFast ===
-        "${{ github.event_name == 'pull_request' && github.repository != 'aurotrone/aurotrone' }}") &&
+        "${{ github.event_name == 'pull_request' && github.repository != 'max/Max' }}") &&
     positiveInteger(run.run_attempt) &&
     typeof repository === "string" &&
     /^[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/u.test(repository) &&
     // Actions compares strings without case; github.repository is the workflow owner, not the fork.
     ((historicalAttemptAware && run.run_attempt > 1) ||
-      repository.toLowerCase() !== "aurotrone/aurotrone");
+      repository.toLowerCase() !== "max/Max");
   requireEvidence(
     owner?.name === "${{ matrix.check_name || 'checks-node-core-test-nondist-shard' }}" &&
       Array.isArray(owner.needs) &&

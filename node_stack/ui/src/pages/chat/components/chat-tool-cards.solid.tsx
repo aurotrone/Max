@@ -1,5 +1,5 @@
-import type { ProgressCardStep } from "@aurotrone/gateway-protocol";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { ProgressCardStep } from "@max/gateway-protocol";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { Errored, For, Loading, Show, createMemo, lazy, useContext } from "solid-js";
 import { readNodePermissionRequest } from "../../../../../packages/gateway-protocol/src/node-permissions.js";
 import { unwrapToolCallForDisplay } from "../../../../../src/agents/tool-display-call.js";
@@ -309,7 +309,7 @@ export function ChatToolCard(props: ToolCardProps) {
       presented={props.options.presented ?? true}
       enabled={props.options.mediaReadAllowed !== false}
       renderDefault={() => (
-        <aurotrone-chat-tool-card style={{ display: "contents" }}>
+        <max-chat-tool-card style={{ display: "contents" }}>
           <ToolCardView
             card={props.card}
             output={output()}
@@ -318,7 +318,7 @@ export function ChatToolCard(props: ToolCardProps) {
           >
             {props.children}
           </ToolCardView>
-        </aurotrone-chat-tool-card>
+        </max-chat-tool-card>
       )}
     />
   );

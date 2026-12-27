@@ -127,12 +127,12 @@ describe("realtime Talk conversation", () => {
   });
 
   it("keeps per-character assistant deltas verbatim across punctuation boundaries", () => {
-    for (const [index, char] of "Version 1.2 is on docs.aurotrone.ai today.".split("").entries()) {
+    for (const [index, char] of "Version 1.2 is on docs.max.ai today.".split("").entries()) {
       update("assistant", char, false, { nowMs: index + 1 });
     }
 
     expect(state.entries).toMatchObject([
-      { role: "assistant", text: "Version 1.2 is on docs.aurotrone.ai today.", isStreaming: true },
+      { role: "assistant", text: "Version 1.2 is on docs.max.ai today.", isStreaming: true },
     ]);
   });
 

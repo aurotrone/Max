@@ -6,11 +6,11 @@ import {
   normalizeGeminiModel,
   sanitizeGeminiEmbedding,
   GEMINI_MAX_INPUT_TOKENS,
-} from "aurotrone/plugin-sdk/embedding-native-runtime";
+} from "max/plugin-sdk/embedding-native-runtime";
 import type {
   EmbeddingInput,
   EmbeddingProviderCallOptions,
-} from "aurotrone/plugin-sdk/embedding-providers";
+} from "max/plugin-sdk/embedding-providers";
 import {
   debugEmbeddingsLog,
   embeddingProviderOwnsDestination,
@@ -20,24 +20,24 @@ import {
   type MemoryEmbeddingProvider,
   type MemoryEmbeddingProviderCreateOptions,
   type RemoteEmbeddingClient,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
-import { resolveMemorySecretInputString } from "aurotrone/plugin-sdk/memory-core-host-secret";
+} from "max/plugin-sdk/memory-core-host-engine-embeddings";
+import { resolveMemorySecretInputString } from "max/plugin-sdk/memory-core-host-secret";
 import {
   collectProviderApiKeysForExecution,
   executeWithApiKeyRotation,
   requireApiKey,
   resolveApiKeyForProvider,
-} from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/provider-auth-runtime";
 import {
   createProviderHttpError,
   providerOperationRetryConfig,
   readProviderJsonObjectResponse,
   readProviderResponseErrorText,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { parseGeminiAuth } from "./gemini-auth.js";
 import { resolveGoogleApiClientHeaders } from "./google-api-client-header.js";
 

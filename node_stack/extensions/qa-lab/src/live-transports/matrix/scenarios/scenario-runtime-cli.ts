@@ -1,16 +1,16 @@
-import { spawn as startAurotroneCliProcess } from "node:child_process";
+import { spawn as startMaxCliProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { chmod, mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { redactSensitiveText } from "max/plugin-sdk/logging-core";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { createQaPosixCommandSettlement } from "../../../posix-command-settlement.js";
 import {
   killMatrixQaCliChild,
-  resolveMatrixQaAurotroneCliEntryPath,
+  resolveMatrixQaMaxCliEntryPath,
 } from "./scenario-runtime-cli-process.js";
 
 export type MatrixQaCliRunResult = {
@@ -64,7 +64,7 @@ export function redactMatrixQaCliOutput(text: string): string {
 }
 
 export function formatMatrixQaCliCommand(args: string[]) {
-  return `aurotrone ${redactMatrixQaCliArgs(args).join(" ")}`;
+  return `max ${redactMatrixQaCliArgs(args).join(" ")}`;
 }
 
 function formatMatrixQaCliFailure(result: MatrixQaCliRunResult, reason: string) {
@@ -77,7 +77,7 @@ function formatMatrixQaCliFailure(result: MatrixQaCliRunResult, reason: string) 
     .join("\n");
 }
 
-export function startMatrixQaAurotroneCli(params: {
+export function startMatrixQaMaxCli(params: {
   allowNonZero?: boolean;
   args: string[];
   cwd?: string;
@@ -86,13 +86,13 @@ export function startMatrixQaAurotroneCli(params: {
   timeoutMs: number;
 }): MatrixQaCliSession {
   const cwd = params.cwd ?? process.cwd();
-  const distEntryPath = resolveMatrixQaAurotroneCliEntryPath(cwd);
+  const distEntryPath = resolveMatrixQaMaxCliEntryPath(cwd);
   const stdout: Buffer[] = [];
   const stderr: Buffer[] = [];
   let closed = false;
   const completion = createDeferred<{ result: MatrixQaCliRunResult; error?: Error }>();
 
-  const child = startAurotroneCliProcess(process.execPath, [distEntryPath, ...params.args], {
+  const child = startMaxCliProcess(process.execPath, [distEntryPath, ...params.args], {
     cwd,
     detached: process.platform !== "win32",
     env: params.env,
@@ -219,10 +219,10 @@ export function startMatrixQaAurotroneCli(params: {
   };
 }
 
-export async function runMatrixQaAurotroneCli(
-  params: Parameters<typeof startMatrixQaAurotroneCli>[0],
+export async function runMatrixQaMaxCli(
+  params: Parameters<typeof startMatrixQaMaxCli>[0],
 ): Promise<MatrixQaCliRunResult> {
-  return await startMatrixQaAurotroneCli(params).wait();
+  return await startMatrixQaMaxCli(params).wait();
 }
 
 export async function assertMatrixQaPrivatePathMode(pathToCheck: string, label: string) {
@@ -235,7 +235,7 @@ export async function assertMatrixQaPrivatePathMode(pathToCheck: string, label: 
   }
 }
 
-export async function createMatrixQaAurotroneCliRuntime(params: {
+export async function createMatrixQaMaxCliRuntime(params: {
   artifactLabel: string;
   initialConfig: Record<string, unknown>;
   outputDir: string;
@@ -245,8 +245,8 @@ export async function createMatrixQaAurotroneCliRuntime(params: {
   const isE2eeSetup = params.kind === "e2ee-setup";
   const rootDir = await mkdtemp(
     path.join(
-      resolvePreferredAurotroneTmpDir(),
-      isE2eeSetup ? "aurotrone-matrix-e2ee-setup-qa-" : "aurotrone-matrix-cli-qa-",
+      resolvePreferredMaxTmpDir(),
+      isE2eeSetup ? "max-matrix-e2ee-setup-qa-" : "max-matrix-cli-qa-",
     ),
   );
   try {
@@ -282,9 +282,9 @@ export async function createMatrixQaAurotroneCliRuntime(params: {
       ...(typeof params.runtimeEnv === "function" ? params.runtimeEnv() : params.runtimeEnv),
       FORCE_COLOR: "0",
       NO_COLOR: "1",
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_NO_AUTO_UPDATE: "1",
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_NO_AUTO_UPDATE: "1",
+      MAX_STATE_DIR: stateDir,
     };
     return {
       artifactDir,
@@ -296,7 +296,7 @@ export async function createMatrixQaAurotroneCliRuntime(params: {
         args: string[],
         opts: { allowNonZero?: boolean; stdin?: string; timeoutMs: number },
       ): Promise<MatrixQaCliRunResult> =>
-        await runMatrixQaAurotroneCli({
+        await runMatrixQaMaxCli({
           allowNonZero: opts.allowNonZero,
           args,
           env,
@@ -304,7 +304,7 @@ export async function createMatrixQaAurotroneCliRuntime(params: {
           timeoutMs: opts.timeoutMs,
         }),
       start: (args: string[], opts: { allowNonZero?: boolean; timeoutMs: number }) =>
-        startMatrixQaAurotroneCli({
+        startMatrixQaMaxCli({
           allowNonZero: opts.allowNonZero,
           args,
           env,

@@ -1,7 +1,7 @@
-import { shouldAckReaction } from "aurotrone/plugin-sdk/channel-feedback";
-import { createTypingCallbacks } from "aurotrone/plugin-sdk/channel-outbound";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { shouldAckReaction } from "max/plugin-sdk/channel-feedback";
+import { createTypingCallbacks } from "max/plugin-sdk/channel-outbound";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareMatrixReplyPayload } from "../../outbound.js";
 import { installMatrixMonitorTestRuntime } from "../../test-runtime.js";
@@ -155,7 +155,7 @@ describe("matrix monitor handler reply presentation", () => {
 
     const delivered = sendMessageMatrixMock.mock.calls[0];
     expect(delivered?.[1]).toContain("Deploy to production?");
-    expect(delivered?.[2].extraContent?.["com.aurotrone.presentation"]).toMatchObject({
+    expect(delivered?.[2].extraContent?.["com.max.presentation"]).toMatchObject({
       type: "message.presentation",
       version: 1,
     });
@@ -227,7 +227,7 @@ describe("matrix monitor handler reply presentation", () => {
           kind === "controls"
             ? {
                 extraContent: {
-                  "com.aurotrone.presentation": expect.objectContaining({
+                  "com.max.presentation": expect.objectContaining({
                     type: "message.presentation",
                     version: 1,
                     blocks: presentation.blocks,

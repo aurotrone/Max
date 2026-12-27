@@ -28,30 +28,30 @@ describe("gateway cli backend live helpers", () => {
     cliBackendsTesting.resetDepsForTest();
     for (const key of Object.keys(originalEnv)
       .filter(
-        (name) => !["PATH", "AUROTRONE_GATEWAY_PORT", "AUROTRONE_PATH_BOOTSTRAPPED"].includes(name),
+        (name) => !["PATH", "MAX_GATEWAY_PORT", "MAX_PATH_BOOTSTRAPPED"].includes(name),
       )
       .concat([
-        "AUROTRONE_LIVE_CLI_BACKEND_ALLOW_PROVIDER_SKIP",
-        "AUROTRONE_LIVE_CLI_BACKEND_ADVISORY",
+        "MAX_LIVE_CLI_BACKEND_ALLOW_PROVIDER_SKIP",
+        "MAX_LIVE_CLI_BACKEND_ADVISORY",
       ])) {
       delete process.env[key];
     }
   });
 
   const originalEnv = {
-    AUROTRONE_SKIP_CHANNELS: "old-channels",
-    AUROTRONE_SKIP_PROVIDERS: "old-providers",
-    AUROTRONE_SKIP_GMAIL_WATCHER: "old-gmail",
-    AUROTRONE_SKIP_CRON: "old-cron",
-    AUROTRONE_SKIP_CANVAS_HOST: "old-canvas",
-    AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "old-browser",
-    AUROTRONE_BUNDLED_PLUGINS_DIR: "old-bundled",
-    AUROTRONE_TEST_MINIMAL_GATEWAY: "old-minimal",
+    MAX_SKIP_CHANNELS: "old-channels",
+    MAX_SKIP_PROVIDERS: "old-providers",
+    MAX_SKIP_GMAIL_WATCHER: "old-gmail",
+    MAX_SKIP_CRON: "old-cron",
+    MAX_SKIP_CANVAS_HOST: "old-canvas",
+    MAX_SKIP_BROWSER_CONTROL_SERVER: "old-browser",
+    MAX_BUNDLED_PLUGINS_DIR: "old-bundled",
+    MAX_TEST_MINIMAL_GATEWAY: "old-minimal",
     ANTHROPIC_API_KEY: "old-anthropic",
     ANTHROPIC_API_KEY_OLD: "old-anthropic-old",
     PATH: "old-path",
-    AUROTRONE_GATEWAY_PORT: "old-port",
-    AUROTRONE_PATH_BOOTSTRAPPED: "old-bootstrap",
+    MAX_GATEWAY_PORT: "old-port",
+    MAX_PATH_BOOTSTRAPPED: "old-bootstrap",
   };
 
   it("applies and restores live env including full gateway mode", async () => {
@@ -63,17 +63,17 @@ describe("gateway cli backend live helpers", () => {
     const snapshot = snapshotCliBackendLiveEnv();
     applyCliBackendLiveEnv(new Set<string>());
     process.env.PATH = "gateway-path";
-    process.env.AUROTRONE_GATEWAY_PORT = "gateway-port";
-    process.env.AUROTRONE_PATH_BOOTSTRAPPED = "1";
+    process.env.MAX_GATEWAY_PORT = "gateway-port";
+    process.env.MAX_PATH_BOOTSTRAPPED = "1";
 
     expect(process.env).toMatchObject({
       ...Object.fromEntries(
         Object.keys(originalEnv)
-          .filter((key) => key.startsWith("AUROTRONE_SKIP_"))
+          .filter((key) => key.startsWith("MAX_SKIP_"))
           .map((key) => [key, "1"]),
       ),
-      AUROTRONE_BUNDLED_PLUGINS_DIR: "old-bundled",
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
+      MAX_BUNDLED_PLUGINS_DIR: "old-bundled",
+      MAX_TEST_MINIMAL_GATEWAY: "0",
     });
     expect(process.env.ANTHROPIC_API_KEY).toBeUndefined();
     expect(process.env.ANTHROPIC_API_KEY_OLD).toBeUndefined();
@@ -86,7 +86,7 @@ describe("gateway cli backend live helpers", () => {
   it("defaults the model switch probe to Claude Sonnet -> Opus", async () => {
     const { resolveCliModelSwitchProbeTarget, shouldRunCliModelSwitchProbe } = liveHelpers;
 
-    delete process.env.AUROTRONE_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE;
+    delete process.env.MAX_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE;
 
     expect(resolveCliModelSwitchProbeTarget("claude-cli", "claude-cli/claude-sonnet-4-6")).toBe(
       "claude-cli/claude-opus-4-6",
@@ -147,7 +147,7 @@ describe("gateway cli backend live helpers", () => {
   it("lets env disable the model switch probe", async () => {
     const { shouldRunCliModelSwitchProbe } = liveHelpers;
 
-    process.env.AUROTRONE_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE = "0";
+    process.env.MAX_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE = "0";
 
     expect(shouldRunCliModelSwitchProbe("claude-cli", "claude-cli/claude-sonnet-4-6")).toBe(false);
   });
@@ -171,7 +171,7 @@ describe("gateway cli backend live helpers", () => {
     ).toEqual({
       action: "fail",
       message:
-        'agent request for provider "claude-cli" was blocked by auth drift. Set AUROTRONE_LIVE_CLI_BACKEND_ADVISORY=1 and AUROTRONE_LIVE_CLI_BACKEND_ALLOW_PROVIDER_SKIP=1 only for advisory live checks.',
+        'agent request for provider "claude-cli" was blocked by auth drift. Set MAX_LIVE_CLI_BACKEND_ADVISORY=1 and MAX_LIVE_CLI_BACKEND_ALLOW_PROVIDER_SKIP=1 only for advisory live checks.',
     });
 
     expect(allowsSkip({ [skip]: "1" })).toBe(false);
@@ -230,8 +230,8 @@ describe("gateway cli backend live helpers", () => {
     const { resolveCliBackendLiveArgs } = liveHelpers;
     const args = ["exec", "--sandbox", "danger-full-access"];
     const resumeArgs = ["exec", "resume", "{sessionId}", "-c", 'sandbox_mode="danger-full-access"'];
-    process.env.AUROTRONE_LIVE_CLI_BACKEND_ARGS = JSON.stringify(args);
-    process.env.AUROTRONE_LIVE_CLI_BACKEND_RESUME_ARGS = JSON.stringify(resumeArgs);
+    process.env.MAX_LIVE_CLI_BACKEND_ARGS = JSON.stringify(args);
+    process.env.MAX_LIVE_CLI_BACKEND_RESUME_ARGS = JSON.stringify(resumeArgs);
 
     expect(
       resolveCliBackendLiveArgs({

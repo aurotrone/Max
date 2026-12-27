@@ -1,14 +1,14 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import {
   listSessionCatalogEntries,
   sessionCatalogAdoptedSessionKey,
   sessionCatalogAdoptedSourceKey,
   type SessionCatalogEntrySnapshot,
-} from "aurotrone/plugin-sdk/session-catalog";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-catalog";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexThread } from "./app-server/protocol.js";
 import {
   reclaimCurrentCodexSessionGeneration,
@@ -90,7 +90,7 @@ type AdoptionCandidate = {
 
 const adoptionCandidatesByRevision = new WeakMap<
   object,
-  { config?: AurotroneConfig; agentId?: string; candidates: AdoptionCandidate[] }
+  { config?: MaxConfig; agentId?: string; candidates: AdoptionCandidate[] }
 >();
 
 function readCodexSupervisionMarker(entry: {
@@ -116,7 +116,7 @@ function readCodexSupervisionMarker(entry: {
 export async function listAdoptedSessionEntries(params: {
   agentId?: string;
   bindingStore: CodexAppServerBindingStore;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   runtime: PluginRuntime;
   sessionEntries?: SessionCatalogEntrySnapshot;
 }): Promise<Map<string, AdoptedSessionEntry>> {
@@ -185,7 +185,7 @@ export async function listAdoptedSessionEntries(params: {
       );
       if (adopted.has(sourceKey)) {
         throw new Error(
-          `multiple Aurotrone sessions adopt Codex thread ${sourceThreadId} from the same home`,
+          `multiple Max sessions adopt Codex thread ${sourceThreadId} from the same home`,
         );
       }
       adopted.set(sourceKey, { key: sessionKey, sessionId, agentId, boundThreadId });
@@ -198,9 +198,9 @@ export async function listAdoptedSessionEntries(params: {
 
 type ContinueLocalCodexSessionParams = {
   agentId: string;
-  api: AurotronePluginApi;
+  api: MaxPluginApi;
   bindingStore: CodexAppServerBindingStore;
-  config: AurotroneConfig;
+  config: MaxConfig;
   control: CodexSessionCatalogControl;
   threadId: string;
   hostId?: string;
@@ -245,7 +245,7 @@ async function continueLocalCodexSessionInner(
       "baseline",
     );
     const changedError = () =>
-      new CatalogParamsError("Codex Aurotrone session changed before it could be opened. Retry.");
+      new CatalogParamsError("Codex Max session changed before it could be opened. Retry.");
     const restored = await params.api.runtime.agent.session.prepareSessionEntryPatch({
       sessionKey: existing.key,
       readConsistency: "latest",
@@ -357,7 +357,7 @@ async function continueLocalCodexSessionInner(
             initialization.assertCurrent();
             if (!ownsGeneration) {
               throw new Error(
-                `failed to claim the Aurotrone session generation for ${sourceThreadId}`,
+                `failed to claim the Max session generation for ${sourceThreadId}`,
               );
             }
             const existingBinding = await params.bindingStore.readAsync(identity);
@@ -385,7 +385,7 @@ async function continueLocalCodexSessionInner(
                 return;
               }
               throw new Error(
-                `Aurotrone session is already bound to Codex thread ${existingBinding.threadId}`,
+                `Max session is already bound to Codex thread ${existingBinding.threadId}`,
               );
             }
             const binding = {

@@ -6,7 +6,7 @@ it.each(["migration", "admission"])("restores the Gateway after a %s refusal", a
   let stateHeld = true;
   boundary.config.mockImplementation(async () => {
     if (stateHeld) {
-      throw new Error("Aurotrone state is undergoing offline maintenance; retry when it finishes.");
+      throw new Error("Max state is undergoing offline maintenance; retry when it finishes.");
     }
     return { config: {} };
   });
@@ -46,7 +46,7 @@ it("explains launcher overrides before refusing foreign-service maintenance", as
   const refusal = await begin().catch((error: unknown) => error);
   expect(String(refusal)).toContain("operator-owned launcher override");
   expect(String(refusal)).toContain("systemctl cat");
-  expect(String(refusal)).not.toContain("then run aurotrone doctor --fix from that installation");
+  expect(String(refusal)).not.toContain("then run max doctor --fix from that installation");
   expect(boundary.repair).not.toHaveBeenCalled();
   expect(boundary.restart).not.toHaveBeenCalled();
 });

@@ -37,7 +37,7 @@ During each run, take matched allocation samples at elapsed minutes three and
 seven, using the isolated fixture's configuration and state directory:
 
 ```sh
-AUROTRONE_STATE_DIR="$STATE" AUROTRONE_CONFIG_PATH="$STATE/aurotrone.json" \
+MAX_STATE_DIR="$STATE" MAX_CONFIG_PATH="$STATE/max.json" \
   node dist/entry.js gateway call diagnostics.heapProfile --port "$PORT" \
   --timeout 60000 --json \
   --params '{"durationMs":30000,"samplingIntervalBytes":32768,"includeCollected":true}'

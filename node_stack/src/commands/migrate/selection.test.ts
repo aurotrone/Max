@@ -28,7 +28,7 @@ function selectionItem(
     action: kind === "skill" ? "copy" : "install",
     status: "planned",
     source: kind === "skill" ? `/tmp/codex/skills/${name}` : `openai-curated/${name}`,
-    target: kind === "skill" ? `/tmp/aurotrone/workspace/skills/${name}` : `plugins.${name}`,
+    target: kind === "skill" ? `/tmp/max/workspace/skills/${name}` : `plugins.${name}`,
     details:
       kind === "skill"
         ? { skillName: name, sourceLabel: "Codex skill" }

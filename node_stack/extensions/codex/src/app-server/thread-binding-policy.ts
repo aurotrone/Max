@@ -1,7 +1,7 @@
 import {
   createExactToolMatcher,
   type ToolGrantOptions,
-} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+} from "max/plugin-sdk/agent-harness-tool-runtime";
 import type { CodexAppServerClient } from "./client.js";
 import type { CodexAppServerConnectionClass } from "./config-contracts.js";
 import { normalizeCodexDynamicToolName } from "./dynamic-tool-profile.js";

@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 
-type SignalChannelConfig = Exclude<NonNullable<AurotroneConfig["channels"]>["signal"], undefined>;
+type SignalChannelConfig = Exclude<NonNullable<MaxConfig["channels"]>["signal"], undefined>;
 
 export type SignalAccountConfig = Omit<SignalChannelConfig, "accounts" | "defaultAccount">;
 

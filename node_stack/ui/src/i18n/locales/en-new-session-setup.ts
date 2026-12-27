@@ -19,7 +19,7 @@ const enNewSessionSetup = {
     deviceFolderUnavailable:
       "This device can’t use an existing folder right now. Check its connection and session hosting, or choose another workspace.",
     deviceFolderRuntimeUnsupported:
-      "This model can’t work in an existing device folder. Choose an Aurotrone model or another workspace; your folder path is kept.",
+      "This model can’t work in an existing device folder. Choose an Max model or another workspace; your folder path is kept.",
     deviceFolderPathRequired:
       "Enter an absolute path to an existing folder on the selected device.",
     deviceFolderAttachmentsUnsupported:
@@ -34,11 +34,11 @@ const enNewSessionSetup = {
     cloudProfileRuntimeUnsupported:
       "The {runtime} runtime can’t use this cloud device. Choose a compatible cloud device or run on this computer.",
     cloudProfileWorkerInferenceUnsupported:
-      "This cloud device runs models on the worker, which Aurotrone sessions no longer support. Ask an operator to switch it to Gateway inference, or choose another destination if one is available.",
+      "This cloud device runs models on the worker, which Max sessions no longer support. Ask an operator to switch it to Gateway inference, or choose another destination if one is available.",
     deviceRuntimeUnsupported: "This harness doesn’t support paired devices.",
     placementStartFailed: runtime.placementStartFailed,
     placementCreateFailed:
-      "Aurotrone couldn’t prepare to start this session on a device. Your draft is still available.",
+      "Max couldn’t prepare to start this session on a device. Your draft is still available.",
     placementStillStarting: runtime.placementStillStarting,
     placementCompletionUnconfirmed: runtime.placementCompletionUnconfirmed,
     placementReloadBlocked: en.newSession.placementReloadBlocked,
@@ -152,9 +152,9 @@ const enNewSessionSetup = {
     created: "Session created",
     startInTerminal: "Start in terminal",
     nativeTerminalHint:
-      "Starts the native CLI on the selected device using its own account and configuration. This doesn’t create an Aurotrone session.",
+      "Starts the native CLI on the selected device using its own account and configuration. This doesn’t create an Max session.",
     nativeTerminalHintTooltip:
-      "Opens the native CLI on the selected device with its own account and settings—not an Aurotrone session.",
+      "Opens the native CLI on the selected device with its own account and settings—not an Max session.",
     chooseNativeHost: "Choose a device for the native CLI",
     nativeHostsUnavailable:
       "No devices are listed for this CLI. Install it on the Gateway host or connect a device with CLI access, then reconnect to the Gateway.",
@@ -207,7 +207,7 @@ const enNewSessionSetup = {
     newWorkspace: "New workspace",
     newWorkspaceDescription: "Start without existing files. The agent uses its default workspace.",
     remoteSourceUnavailable:
-      "Aurotrone can’t use this folder to start the session on a device. Choose New workspace to start without existing files, or pick a repository.",
+      "Max can’t use this folder to start the session on a device. Choose New workspace to start without existing files, or pick a repository.",
     environmentSearchPlaceholder: "Search devices",
     environmentSearchEmpty: "No devices match your search.",
     gatewayHost: "This computer",
@@ -243,7 +243,7 @@ const enNewSessionSetup = {
     environmentUnavailable: "Unavailable",
     sshCommands: "SSH · Commands only",
     sessionHostingDisabled:
-      "Session hosting is disabled. On the paired device, run aurotrone config set nodeHost.workerRuns.enabled true, then aurotrone node install --force.",
+      "Session hosting is disabled. On the paired device, run max config set nodeHost.workerRuns.enabled true, then max node install --force.",
     deviceCapacityUnavailable: "Session capacity unknown. Pick another device.",
     deviceNoSlots: "No session slots are available. Wait for a slot or pick another device.",
     connectMachineTitle: "Connect a device",
@@ -257,7 +257,7 @@ const enNewSessionSetup = {
     connectMachineTeamHint:
       "Installs a background service that connects this device to your team and can run agent sessions.",
     connectMachineCommandOnly: "Command access only (no agent sessions)",
-    connectMachineInstalled: "Already have Aurotrone installed? Run this command:",
+    connectMachineInstalled: "Already have Max installed? Run this command:",
     connectMachineSingleUse: "This link is single-use and expires soon.",
     connectMachineSingleUseExpires: "This link is single-use and expires at {time}.",
     connectMachineFreshCode: "Create new code",

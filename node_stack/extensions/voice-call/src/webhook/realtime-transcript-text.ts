@@ -1,4 +1,4 @@
-import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 
 const MAX_PARTIAL_USER_TRANSCRIPT_CHARS = 1_200;
 

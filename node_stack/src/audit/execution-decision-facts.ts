@@ -8,22 +8,22 @@ import {
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { normalizeSqliteNumber } from "../infra/sqlite-number.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
-import { createAurotroneStateSchemaEnsurer } from "../state/aurotrone-state-feature-schema-ensure.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
+import { createMaxStateSchemaEnsurer } from "../state/max-state-feature-schema-ensure.js";
 import { createAuditRetentionPruner } from "./audit-retention-cache.js";
 
 type ExecutionDecisionDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "execution_decision_facts" | "execution_identity_contexts"
 >;
-type ExecutionDecisionRow = Selectable<AurotroneStateKyselyDatabase["execution_decision_facts"]>;
+type ExecutionDecisionRow = Selectable<MaxStateKyselyDatabase["execution_decision_facts"]>;
 type ExecutionDecisionMetadataRow = Omit<ExecutionDecisionRow, "receipt_json"> & {
   payload_bytes: number;
   bounded_receipt_json: string | null;
@@ -47,7 +47,7 @@ const EXECUTION_DECISION_FACT_SUMMARY_MAX_ROWS = 128;
 const EXECUTION_DECISION_SELECTOR_PREFIX = "decision-fact:";
 const EXECUTION_DECISION_CURSOR_RETAINED_ERROR = "execution decision cursor is no longer retained";
 
-const ensureExecutionDecisionFactSchema = createAurotroneStateSchemaEnsurer({
+const ensureExecutionDecisionFactSchema = createMaxStateSchemaEnsurer({
   table: "execution_decision_facts",
   indexes: [
     "execution_decision_facts_cursor_id_idx",
@@ -58,7 +58,7 @@ const ensureExecutionDecisionFactSchema = createAurotroneStateSchemaEnsurer({
   operationLabel: "audit.execution-decision.schema.ensure",
 });
 
-type ExecutionDecisionFactOptions = AurotroneStateDatabaseOptions & {
+type ExecutionDecisionFactOptions = MaxStateDatabaseOptions & {
   now?: number;
   limits?: { maxRows: number; pruneBatchRows: number };
 };
@@ -133,7 +133,7 @@ function unknownDecisionReceipt(
     remediation: [
       {
         code: "inspect_state_integrity",
-        text: "Run aurotrone doctor and inspect the shared state database before trusting this decision.",
+        text: "Run max doctor and inspect the shared state database before trusting this decision.",
       },
     ],
   };
@@ -250,7 +250,7 @@ export function pruneExecutionDecisionFactsAfterBatchInDatabase(
 export function recordExecutionDecisionFactInDatabase(
   receipt: unknown,
   options: ExecutionDecisionFactOptions & {
-    database: AurotroneStateDatabase;
+    database: MaxStateDatabase;
     deferPrune?: boolean;
   },
 ): "inserted" | "existing" {
@@ -260,7 +260,7 @@ export function recordExecutionDecisionFactInDatabase(
   if (receipt.source.owner === "operator_approvals") {
     throw new Error("operator approvals must be read from their owner-native table");
   }
-  const opened = openAurotroneStateDatabase(options);
+  const opened = openMaxStateDatabase(options);
   if (!hasExactExecutionContext(opened.db, receipt)) {
     throw new Error("execution decision fact requires an exact retained execution context");
   }
@@ -271,7 +271,7 @@ export function recordExecutionDecisionFactInDatabase(
   }
   ensureExecutionDecisionFactSchema(options);
   decisionFactRetentionPruner.prepare(opened.db);
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const kysely = decisionDb(db);
       const existing = executeSqliteQueryTakeFirstSync(
@@ -581,14 +581,14 @@ export function pageExecutionDecisionFactsForContextInDatabase(
 
 export function pruneExpiredExecutionDecisionFactsInDatabase(params: {
   now?: number;
-  database: AurotroneStateDatabaseOptions & { database: AurotroneStateDatabase };
+  database: MaxStateDatabaseOptions & { database: MaxStateDatabase };
 }): number {
   const databaseOptions = params.database;
-  const database = openAurotroneStateDatabase(databaseOptions);
+  const database = openMaxStateDatabase(databaseOptions);
   if (!tableExists(database.db, "execution_decision_facts")) {
     return 0;
   }
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       decisionFactRetentionPruner.invalidate(db);
       return Number(

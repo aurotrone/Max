@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { admitScheduledOccurrence } from "../../cron/execution-context-admission.js";
 import { prepareCronRunAdmission } from "../../cron/run-admission.js";
 import { CronService } from "../../cron/service.js";
@@ -15,7 +15,7 @@ type CronMessageRun = {
 };
 
 export async function withCronMessageRun<T>(
-  params: { cfg: AurotroneConfig; storePath: string; sessionKey: string; sessionId: string },
+  params: { cfg: MaxConfig; storePath: string; sessionKey: string; sessionId: string },
   run: (owner: CronMessageRun) => Promise<T>,
 ): Promise<T> {
   const { cfg, storePath, sessionKey, sessionId } = params;

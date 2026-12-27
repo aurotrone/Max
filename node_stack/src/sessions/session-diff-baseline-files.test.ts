@@ -30,7 +30,7 @@ function repository(): string {
   const root = tempDirs.make("session-diff-fingerprints-");
   git(root, "init", "-q", "-b", "main");
   git(root, "config", "user.name", "Test");
-  git(root, "config", "user.email", "test@aurotrone.test");
+  git(root, "config", "user.email", "test@max.test");
   git(root, "config", "commit.gpgsign", "false");
   return root;
 }
@@ -62,7 +62,7 @@ it
     const root = repository();
     const state = path.join(root, "state");
     await fs.mkdir(state);
-    vi.stubEnv("AUROTRONE_STATE_DIR", state);
+    vi.stubEnv("MAX_STATE_DIR", state);
     const directory = kind === "hardlink" ? tempDirs.make("session-diff-live-db-") : root;
     const databaseName =
       kind === "memory-reindex"
@@ -113,7 +113,7 @@ it
 it("retains unchanged content when modification time changes during the display read", async () => {
   const root = repository();
   const file = path.join(root, "work.sqlite.ts");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
   const bytes = Buffer.from([0, 1, 255, 2, 0, 3]);
   await fs.writeFile(file, bytes, { mode: 0o640 });
   const stat = await fs.stat(file);

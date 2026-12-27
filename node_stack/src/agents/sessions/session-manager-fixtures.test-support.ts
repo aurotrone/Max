@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, vi } from "vitest";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import * as contextWorker from "../../config/sessions/session-transcript-read-worker-runtime.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { makeAgentAssistantMessage } from "../test-helpers/agent-message-fixtures.js";
 import type { SessionManager } from "./session-manager.js";
 
@@ -69,16 +69,16 @@ export function sessionScope(storePath: string, sessionId: string) {
 export function withSessionState<T>(
   sessionId: string,
   run: (fixture: {
-    state: AurotroneTestState;
+    state: MaxTestState;
     scope: ReturnType<typeof sessionScope>;
   }) => Promise<T>,
   options: {
-    storePath?: (state: AurotroneTestState) => string;
+    storePath?: (state: MaxTestState) => string;
   } = {},
 ) {
-  return withAurotroneTestState({ label: sessionId }, async (state) => {
+  return withMaxTestState({ label: sessionId }, async (state) => {
     const scope = sessionScope(
-      options.storePath?.(state) ?? path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
+      options.storePath?.(state) ?? path.join(state.agentDir("main"), "max-agent.sqlite"),
       sessionId,
     );
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });

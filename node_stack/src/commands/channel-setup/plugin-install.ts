@@ -1,7 +1,7 @@
 import { resolveAgentWorkspaceDir, resolveDefaultAgentId } from "../../agents/agent-scope.js";
 import type { ChannelPluginCatalogEntry } from "../../channels/plugins/catalog.js";
 import { applyPluginAutoEnable } from "../../config/plugin-auto-enable.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import {
   resolveConfiguredChannelPluginIdsAsync,
@@ -53,7 +53,7 @@ export async function ensureChannelSetupPluginInstalled(
 }
 
 export async function loadChannelSetupPluginRegistrySnapshotForChannel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   runtime: RuntimeEnv;
   channel: string;
   pluginId?: string;

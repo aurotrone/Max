@@ -6,7 +6,7 @@ import {
   type SessionRowFacts,
 } from "../../sessions/session-row-changes.js";
 import { resolveGlobalSet, resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { findMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
   readSessionEntryCreationIdentity,
   projectSessionSharingEntry,
@@ -39,15 +39,15 @@ import type { SessionEntryProjection } from "./session-entry-snapshot-values.js"
 import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
 export const preparedSharingReads = resolveGlobalSingleton(
-  Symbol.for("aurotrone.preparedSessionSharingReads"),
+  Symbol.for("max.preparedSessionSharingReads"),
   () => new Map<string, Set<PreparedSessionSharingRead>>(),
 );
 export const pendingSessionEntryPublications = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pendingSessionEntryPublications"),
+  Symbol.for("max.pendingSessionEntryPublications"),
   () => new Map<string, Set<PendingSessionEntryPublication>>(),
 );
 const unknownSharingAuthorities = resolveGlobalSet<string>(
-  Symbol.for("aurotrone.unknownSessionSharingAuthorities"),
+  Symbol.for("max.unknownSessionSharingAuthorities"),
   "close-and-restart",
 );
 
@@ -96,7 +96,7 @@ export function markSessionSharingAuthorityUnknown(
   sessionKey: string,
 ): void {
   const identity =
-    typeof database === "string" ? database : findAurotroneAgentDatabaseIdentity(database)?.identity;
+    typeof database === "string" ? database : findMaxAgentDatabaseIdentity(database)?.identity;
   if (typeof identity === "string") {
     unknownSharingAuthorities.add(`file:${identity}\0${sessionKey}`);
   }
@@ -143,7 +143,7 @@ export function recordCommittedSessionEntryPublication(
   before?: PendingSessionEntryPublication,
 ): void {
   const identity =
-    typeof database === "string" ? database : findAurotroneAgentDatabaseIdentity(database)?.identity;
+    typeof database === "string" ? database : findMaxAgentDatabaseIdentity(database)?.identity;
   if (typeof identity !== "string") {
     return;
   }
@@ -587,7 +587,7 @@ export function retainedSharingReads(
   sessionKey: string,
 ) {
   const identity =
-    typeof database === "string" ? database : findAurotroneAgentDatabaseIdentity(database)?.identity;
+    typeof database === "string" ? database : findMaxAgentDatabaseIdentity(database)?.identity;
   return typeof identity === "string"
     ? preparedSharingReads.get(`file:${identity}\0${sessionKey}`)
     : undefined;
@@ -600,7 +600,7 @@ type PreparedSharingChangeRegistry = {
 };
 
 export const preparedSharingChanges: PreparedSharingChangeRegistry = resolveGlobalSingleton(
-  Symbol.for("aurotrone.preparedSessionSharingChanges"),
+  Symbol.for("max.preparedSessionSharingChanges"),
   () => ({
     changes: new WeakMap<object, SessionEntryPublicationRecord>(),
     operations: new WeakMap<SessionEntryCreationOperation, CreationRecord>(),

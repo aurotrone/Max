@@ -31,7 +31,7 @@ const imageModel: Model<"openai-completions"> = { ...model, input: ["text", "ima
 const image = (data = "aW1n") => ({ type: "image" as const, mimeType: "image/png", data });
 const tools = (name: string) => [{ name, description: name, parameters: { type: "object" } }];
 const runtimeNotice = (notice: string, timestamp: number) =>
-  user(`Aurotrone runtime context:\n${notice}`, { runtimeContext: {}, timestamp });
+  user(`Max runtime context:\n${notice}`, { runtimeContext: {}, timestamp });
 function assistant(
   content: AssistantMessage["content"],
   overrides: Partial<AssistantMessage> = {},
@@ -206,7 +206,7 @@ describe("convertMessages assistant text replay", () => {
     });
     expect(followUp.slice(0, prefix.length)).toEqual(prefix);
     expect(followUp.slice(prefix.length)).toEqual([
-      { role: "developer", content: "Aurotrone runtime context:\nfresh context" },
+      { role: "developer", content: "Max runtime context:\nfresh context" },
       { role: "user", content: "Thanks" },
     ]);
     expect(options.cacheOptOutIndexes).toEqual(new Set());
@@ -312,7 +312,7 @@ describe("convertMessages relocatable region", () => {
         expectedToolCall("image_call", "read", '{"path":"image.png"}'),
         { role: "tool", tool_call_id: "image_call", content: "(see attached image)" },
         wireUser([text("Image(s) from tool result #1 (read):"), wireImage, text("Runtime facts")]),
-        { role: "developer", content: "Aurotrone runtime context:\nlater context" },
+        { role: "developer", content: "Max runtime context:\nlater context" },
       ],
       [3],
     ],
@@ -386,7 +386,7 @@ describe("convertMessages relocatable region", () => {
         JSON.stringify(beforeFollowUp),
       );
       expect(afterFollowUp.slice(-2)).toEqual([
-        { role: noticeRole, content: "Aurotrone runtime context:\nnotice" },
+        { role: noticeRole, content: "Max runtime context:\nnotice" },
         { role: "user", content: "user2" },
       ]);
       expect(cacheOptOutIndexes).toEqual(new Set([1]));
@@ -396,9 +396,9 @@ describe("convertMessages relocatable region", () => {
 
   it("keeps trailing permission guidance in the system message", () => {
     const notice = [
-      "<!-- aurotrone:attempt:PERMISSION -->",
+      "<!-- max:attempt:PERMISSION -->",
       "Permissions changed. Inspect interrupted actions; do not repeat completed ones.",
-      "<!-- /aurotrone:attempt:PERMISSION -->",
+      "<!-- /max:attempt:PERMISSION -->",
     ].join("\n");
     const context: Context = {
       systemPrompt: `Stable prefix${marked("Runtime: session=alpha")}\n${notice}`,

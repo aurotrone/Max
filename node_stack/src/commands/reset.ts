@@ -9,8 +9,8 @@ import { formatCliCommand } from "../cli/command-format.js";
 import { readSourceConfigBestEffort, resolveConfigPath } from "../config/config.js";
 import { resolveConfiguredAgentDatabaseCandidatePaths } from "../config/sessions/targets.js";
 import type { RuntimeEnv } from "../runtime.js";
-import type { IncompatibleAurotroneDatabase } from "../state/aurotrone-database-preflight.types.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { IncompatibleMaxDatabase } from "../state/max-database-preflight.types.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { resolveCleanupPlanForDryRun, resolveCleanupPlanForRemoval } from "./cleanup-plan.js";
 import { stopGatewayForCleanup } from "./cleanup-service.js";
 import {
@@ -51,7 +51,7 @@ export async function resetCommand(runtime: RuntimeEnv, opts: ResetOptions) {
         {
           value: "config",
           label: "Config only",
-          hint: "aurotrone.json",
+          hint: "max.json",
         },
         {
           value: "config+creds+sessions",
@@ -85,20 +85,20 @@ export async function resetCommand(runtime: RuntimeEnv, opts: ResetOptions) {
     dryRun && scope !== "config" ? await resolveCleanupPlanForDryRun(runtime) : undefined;
   const agentDatabasePaths: string[] = [];
   let registryAvailable = false;
-  let skipped: IncompatibleAurotroneDatabase[] = [];
+  let skipped: IncompatibleMaxDatabase[] = [];
   if (scope === "config+creds+sessions") {
-    const { preflightAurotroneDatabaseSchemas } =
-      await import("../state/aurotrone-database-preflight.js");
+    const { preflightMaxDatabaseSchemas } =
+      await import("../state/max-database-preflight.js");
     const { inspectDatabaseCandidatePresence } =
-      await import("../state/aurotrone-database-preflight-targets.js");
+      await import("../state/max-database-preflight-targets.js");
     const env = previewPlan?.env ?? process.env;
     const configuredAgentDatabaseCandidatePaths = resolveConfiguredAgentDatabaseCandidatePaths(
       previewPlan?.cfg ?? (await readSourceConfigBestEffort()),
       { env },
     );
     agentDatabasePaths.push(...configuredAgentDatabaseCandidatePaths);
-    const stateDatabase = inspectDatabaseCandidatePresence(resolveAurotroneStateSqlitePath(env));
-    const schemas = await preflightAurotroneDatabaseSchemas(
+    const stateDatabase = inspectDatabaseCandidatePresence(resolveMaxStateSqlitePath(env));
+    const schemas = await preflightMaxDatabaseSchemas(
       {
         env,
         preserveSourceArtifacts: true,
@@ -156,7 +156,7 @@ export async function resetCommand(runtime: RuntimeEnv, opts: ResetOptions) {
       terminalText`Skipping ${db.path} (schema ${db.foundVersion}; this build supports ${db.supportedVersion}).`,
     );
   }
-  runtime.log(`Recommended first: ${formatCliCommand("aurotrone backup create")}`);
+  runtime.log(`Recommended first: ${formatCliCommand("max backup create")}`);
   if (dryRun) {
     runtime.log("[dry-run] stop gateway service");
   } else if (!(await stopGatewayForCleanup(runtime, "reset"))) {
@@ -207,5 +207,5 @@ export async function resetCommand(runtime: RuntimeEnv, opts: ResetOptions) {
     );
     return;
   }
-  runtime.log(`Next: ${formatCliCommand("aurotrone onboard --install-daemon")}`);
+  runtime.log(`Next: ${formatCliCommand("max onboard --install-daemon")}`);
 }

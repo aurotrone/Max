@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
   browserPluginNodeHostCommands,
   browserSecurityAuditCollectors,
   registerBrowserPlugin,
 } from "./plugin-registration.js";
-import type { AurotronePluginApi } from "./runtime-api.js";
+import type { MaxPluginApi } from "./runtime-api.js";
 import setupPlugin from "./setup-api.js";
 import { BrowserToolOutputSchema } from "./src/browser-tool.schema.js";
 
@@ -41,8 +41,8 @@ beforeEach(() => vi.clearAllMocks());
 function createApi() {
   const hooks = {
     registerCli: vi.fn(),
-    registerGatewayMethod: vi.fn<AurotronePluginApi["registerGatewayMethod"]>(),
-    registerTool: vi.fn<AurotronePluginApi["registerTool"]>(),
+    registerGatewayMethod: vi.fn<MaxPluginApi["registerGatewayMethod"]>(),
+    registerTool: vi.fn<MaxPluginApi["registerTool"]>(),
   };
   const openKeyedStore = vi.fn(() => ({
     entries: vi.fn(async () => []),
@@ -52,7 +52,7 @@ function createApi() {
     rootDir: "/plugins/browser",
     runtime: {
       state: { openKeyedStore },
-    } as unknown as AurotronePluginApi["runtime"],
+    } as unknown as MaxPluginApi["runtime"],
     ...hooks,
   });
   return { api, openKeyedStore, ...hooks };
@@ -66,7 +66,7 @@ function toolProperties(tool: ReturnType<typeof createTool>) {
   return (tool.parameters as { properties: Record<string, ToolProperty> }).properties;
 }
 
-function createTool(context: AurotronePluginToolContext) {
+function createTool(context: MaxPluginToolContext) {
   const { api, registerTool } = createApi();
   registerBrowserPlugin(api);
   const factory = registerTool.mock.calls[0]?.[0];
@@ -111,7 +111,7 @@ it("requires admin authority for the browser request Gateway method", () => {
 });
 
 it("makes node commands unavailable when browser or proxy control is disabled", () => {
-  const isAvailable = (config: AurotronePluginApi["config"]) =>
+  const isAvailable = (config: MaxPluginApi["config"]) =>
     browserPluginNodeHostCommands[0]?.isAvailable?.({ config, env: {} });
   expect(isAvailable({})).toBe(true);
   expect(isAvailable({ browser: { enabled: false } })).toBe(false);
@@ -224,15 +224,15 @@ it("lazy-loads node host and audit runtime handlers", async () => {
 });
 
 it("declares setup auto-enable reasons for browser config surfaces", () => {
-  const registerAutoEnableProbe = vi.fn<AurotronePluginApi["registerAutoEnableProbe"]>();
+  const registerAutoEnableProbe = vi.fn<MaxPluginApi["registerAutoEnableProbe"]>();
   setupPlugin.register(createTestPluginApi({ registerAutoEnableProbe }));
   const probe = registerAutoEnableProbe.mock.calls[0]?.[0];
   assert(probe, "expected browser auto-enable probe");
-  const result = (config: AurotronePluginApi["config"]) => probe({ config, env: {} });
+  const result = (config: MaxPluginApi["config"]) => probe({ config, env: {} });
   const hardeningOnly = { extensionRelay: { allowLegacyAuth: false } };
   expect(result({ browser: hardeningOnly })).toBeNull();
   expect(result({ browser: { ...hardeningOnly, enabled: true } })).toBe("browser configured");
-  expect(result({ browser: { ...hardeningOnly, defaultProfile: "aurotrone" } })).toBe(
+  expect(result({ browser: { ...hardeningOnly, defaultProfile: "max" } })).toBe(
     "browser configured",
   );
   expect(result({ browser: hardeningOnly, plugins: { entries: { browser: {} } } })).toBe(
@@ -248,10 +248,10 @@ it("declares setup auto-enable reasons for browser config surfaces", () => {
   expect(result({ browser: { extensionRelay: { allowLegacyAuth: true } } })).toBe(
     "browser configured",
   );
-  expect(result({ browser: { defaultProfile: "aurotrone" } })).toBe("browser configured");
+  expect(result({ browser: { defaultProfile: "max" } })).toBe("browser configured");
   expect(result({ tools: { alsoAllow: ["browser"] } })).toBe("browser tool referenced");
   expect(result({ agents: { entries: { reviewer: { tools: { allow: ["browser"] } } } } })).toBe(
     "browser tool referenced",
   );
-  expect(result({ browser: { defaultProfile: "aurotrone", enabled: false } })).toBeNull();
+  expect(result({ browser: { defaultProfile: "max", enabled: false } })).toBeNull();
 });

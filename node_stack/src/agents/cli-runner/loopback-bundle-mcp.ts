@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getPluginToolMeta } from "../../plugins/tool-metadata.js";
 import { isExactToolGrant, type ToolGrant } from "../../shared/tool-grant.js";
 import { materializeRequesterScopedMcpToolsForHarnessRunCore } from "../agent-bundle-mcp-harness.js";
@@ -34,7 +34,7 @@ export type CliLoopbackBundleMcp = {
 export async function prepareCliLoopbackBundleMcp(params: {
   run: RunCliAgentParams;
   storeAdmission?: object;
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspaceDir: string;
   agentId: string;
   agentDir: string;

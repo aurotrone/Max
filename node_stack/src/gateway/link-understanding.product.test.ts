@@ -26,7 +26,7 @@ it(
   "Gateway link understanding fetches bare URLs but not titled markdown links through chat.send",
   { timeout: 90_000 },
   async () => {
-    vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+    vi.stubEnv("MAX_TEST_FAST", "0");
     const linkRequests: string[] = [];
     const linkServer = createServer((request, response) => {
       const requestPath = request.url ?? "";

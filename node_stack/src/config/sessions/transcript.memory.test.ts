@@ -1,6 +1,6 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { createSessionEntryWithTranscript } from "./session-accessor.js";
 import type { SessionActorAuthority } from "./session-actor-contract.js";
 import { memorySessionActorOwners } from "./session-actor-memory-owner.js";
@@ -19,12 +19,12 @@ vi.mock("node:sqlite", memoryIO.sqlite("Memory assistant transcript opened SQLit
 vi.mock("node:worker_threads", memoryIO.worker("Memory assistant transcript allocated a worker"));
 
 const authority: SessionActorAuthority = { assertCurrent() {}, authorize() {} };
-const env = { AUROTRONE_STATE_DIR: "/synthetic/assistant-transcript" };
+const env = { MAX_STATE_DIR: "/synthetic/assistant-transcript" };
 const scope = {
   agentId: "main",
   sessionKey: "agent:main:dashboard:incognito-assistant",
   sessionId: "assistant-1",
-  storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+  storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
 };
 const databaseId = { agentId: scope.agentId, path: scope.storePath };
 afterEach(() => memorySessionActorOwners.closeDatabase(databaseId));

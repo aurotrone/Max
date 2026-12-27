@@ -55,21 +55,21 @@ describe("buildUserAgent", () => {
   it("reflects the runtime version", () => {
     vi.mocked(getMSTeamsRuntime).mockReturnValue({ version: "1.2.3" } as never);
     const ua = buildUserAgent();
-    expect(ua).toMatch(/Aurotrone\/1\.2\.3$/);
+    expect(ua).toMatch(/Max\/1\.2\.3$/);
   });
 
-  it("returns Aurotrone/unknown when runtime is not initialized", () => {
+  it("returns Max/unknown when runtime is not initialized", () => {
     vi.mocked(getMSTeamsRuntime).mockImplementation(() => {
       throw new Error("MSTeams runtime not initialized");
     });
     const ua = buildUserAgent();
-    expect(ua).toMatch(/Aurotrone\/unknown$/);
+    expect(ua).toMatch(/Max\/unknown$/);
     expect(ua).toMatch(/^teams\.ts\[apps\]\//);
   });
 
   it("sends the generated User-Agent in Graph requests by default", async () => {
     const headers = await fetchGraphHeaders();
-    expect(headers.get("User-Agent")).toMatch(/^teams\.ts\[apps\]\/.+ Aurotrone\/2026\.3\.19$/);
+    expect(headers.get("User-Agent")).toMatch(/^teams\.ts\[apps\]\/.+ Max\/2026\.3\.19$/);
     expect(headers.get("Authorization")).toBe("Bearer test-token");
   });
 
@@ -80,7 +80,7 @@ describe("buildUserAgent", () => {
 
   it("adds the generated User-Agent to Headers instances without overwriting callers", () => {
     const generated = ensureUserAgentHeader();
-    expect(generated.get("User-Agent")).toMatch(/^teams\.ts\[apps\]\/.+ Aurotrone\/2026\.3\.19$/);
+    expect(generated.get("User-Agent")).toMatch(/^teams\.ts\[apps\]\/.+ Max\/2026\.3\.19$/);
 
     const custom = ensureUserAgentHeader({ "User-Agent": "custom-agent/2.0" });
     expect(custom.get("User-Agent")).toBe("custom-agent/2.0");

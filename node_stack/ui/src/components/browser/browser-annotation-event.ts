@@ -1,1 +1,1 @@
-export const BROWSER_ANNOTATION_EVENT = "aurotrone:browser-annotation";
+export const BROWSER_ANNOTATION_EVENT = "max:browser-annotation";

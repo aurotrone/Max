@@ -1,16 +1,16 @@
 ---
-summary: "Move from Hermes to Aurotrone with a previewed, reversible import"
+summary: "Move from Hermes to Max with a previewed, reversible import"
 read_when:
   - You are coming from Hermes and want to keep your model config, prompts, memory, and skills
-  - You want to know what Aurotrone imports automatically and what stays archive-only
+  - You want to know what Max imports automatically and what stays archive-only
   - You need a clean, scripted migration path (CI, fresh laptop, automation)
 title: "Migrating from Hermes"
 ---
 
-The bundled Hermes migration provider follows `HERMES_HOME` and the active Hermes profile, falling back to `~/.hermes` on macOS/Linux or `%LOCALAPPDATA%\hermes` on Windows. It previews every change before applying and redacts secrets in plans and reports. Standalone `aurotrone migrate` writes a verified backup; the fresh onboarding path stages config, credentials, and files and publishes them only after imported inference verifies. An explicit `--from` path always wins.
+The bundled Hermes migration provider follows `HERMES_HOME` and the active Hermes profile, falling back to `~/.hermes` on macOS/Linux or `%LOCALAPPDATA%\hermes` on Windows. It previews every change before applying and redacts secrets in plans and reports. Standalone `max migrate` writes a verified backup; the fresh onboarding path stages config, credentials, and files and publishes them only after imported inference verifies. An explicit `--from` path always wins.
 
 <Note>
-Imports require a fresh Aurotrone setup. If you already have local Aurotrone state, reset config, credentials, sessions, and the workspace first, or use `aurotrone migrate apply hermes` directly with `--overwrite` after reviewing the plan.
+Imports require a fresh Max setup. If you already have local Max state, reset config, credentials, sessions, and the workspace first, or use `max migrate apply hermes` directly with `--overwrite` after reviewing the plan.
 </Note>
 
 ## Two ways to import
@@ -20,22 +20,22 @@ Imports require a fresh Aurotrone setup. If you already have local Aurotrone sta
     Detects the active Hermes home/profile and shows a preview before applying.
 
     ```bash
-    aurotrone onboard --flow import
+    max onboard --flow import
     ```
 
     Or point at a specific source:
 
     ```bash
-    aurotrone onboard --import-from hermes --import-source ~/.hermes
+    max onboard --import-from hermes --import-source ~/.hermes
     ```
 
   </Tab>
   <Tab title="CLI">
-    Use `aurotrone migrate` for scripted or repeatable runs. See [`aurotrone migrate`](/cli/migrate) for the full reference.
+    Use `max migrate` for scripted or repeatable runs. See [`max migrate`](/cli/migrate) for the full reference.
 
     ```bash
-    aurotrone migrate hermes --dry-run    # preview only
-    aurotrone migrate apply hermes --yes  # apply with confirmation skipped
+    max migrate hermes --dry-run    # preview only
+    max migrate apply hermes --yes  # apply with confirmation skipped
     ```
 
     Add `--from <path>` to override Hermes home/profile discovery.
@@ -52,31 +52,31 @@ Imports require a fresh Aurotrone setup. If you already have local Aurotrone sta
 
   </Accordion>
   <Accordion title="MCP servers">
-    MCP server definitions from `mcp_servers` or `mcp.servers`, including disabled state, timeouts, parallel-tool support, OAuth scope, compatible TLS fields, and native/resource/prompt tool policy. Literal environment variables and headers require credential-import consent. Hermes-only lifecycle, sampling, elicitation, preflight, keepalive, CA-bundle, password-protected client-key, and pre-registered OAuth-client settings become manual-review items instead of invalid Aurotrone config.
+    MCP server definitions from `mcp_servers` or `mcp.servers`, including disabled state, timeouts, parallel-tool support, OAuth scope, compatible TLS fields, and native/resource/prompt tool policy. Literal environment variables and headers require credential-import consent. Hermes-only lifecycle, sampling, elicitation, preflight, keepalive, CA-bundle, password-protected client-key, and pre-registered OAuth-client settings become manual-review items instead of invalid Max config.
 
-    An empty `tools.include` keeps native tools disabled while preserving the resource and prompt utility settings. Aurotrone tool filters support exact names and `*`; Hermes `?` and bracket patterns need manual review. Unsupported include patterns are omitted, and a server with unsupported exclusion patterns is imported disabled until you replace its filter and enable it.
+    An empty `tools.include` keeps native tools disabled while preserving the resource and prompt utility settings. Max tool filters support exact names and `*`; Hermes `?` and bracket patterns need manual review. Unsupported include patterns are omitted, and a server with unsupported exclusion patterns is imported disabled until you replace its filter and enable it.
 
   </Accordion>
   <Accordion title="Workspace files">
-    - `SOUL.md` and `AGENTS.md` are copied into the Aurotrone agent workspace.
-    - `memories/MEMORY.md` and `memories/USER.md` are **appended** to the matching Aurotrone memory files instead of overwriting them.
+    - `SOUL.md` and `AGENTS.md` are copied into the Max agent workspace.
+    - `memories/MEMORY.md` and `memories/USER.md` are **appended** to the matching Max memory files instead of overwriting them.
     - Memory-only surfaces behave differently: the onboarding memory page and the Control UI Memory import page copy these two files under `memory/imports/hermes/` for indexed recall and leave existing workspace memory untouched.
 
   </Accordion>
   <Accordion title="Memory configuration">
-    Memory config defaults for Aurotrone file memory. External memory providers such as Honcho are recorded as archive or manual-review items so you can move them deliberately.
+    Memory config defaults for Max file memory. External memory providers such as Honcho are recorded as archive or manual-review items so you can move them deliberately.
   </Accordion>
   <Accordion title="Skills">
-    Skills with a `SKILL.md` file under active directories in `skills/` are discovered recursively, flattened into the Aurotrone workspace skill directory, and copied with their support files. Per-skill config values from `skills.config` and global disabled state from `skills.disabled` are preserved. With `--skill`, only the selected skills' config and disabled state are imported. Only the organization mirror selected by `_org/.active_org` is imported.
+    Skills with a `SKILL.md` file under active directories in `skills/` are discovered recursively, flattened into the Max workspace skill directory, and copied with their support files. Per-skill config values from `skills.config` and global disabled state from `skills.disabled` are preserved. With `--skill`, only the selected skills' config and disabled state are imported. Only the organization mirror selected by `_org/.active_org` is imported.
   </Accordion>
   <Accordion title="Auth credentials">
-    Interactive `aurotrone migrate` asks before importing auth credentials, with yes selected by default. Accepted imports include current Hermes OpenAI Codex OAuth entries, OpenCode OpenAI OAuth and GitHub Copilot entries, and the [supported Hermes `.env` keys](/cli/migrate#supported-env-keys). Use `--include-secrets` for non-interactive import, `--no-auth-credentials` to skip credentials, or onboarding's `--import-secrets` flag. After importing Hermes OAuth, do not keep Hermes and Aurotrone using the same refresh grant; reauthenticate one side before running both.
+    Interactive `max migrate` asks before importing auth credentials, with yes selected by default. Accepted imports include current Hermes OpenAI Codex OAuth entries, OpenCode OpenAI OAuth and GitHub Copilot entries, and the [supported Hermes `.env` keys](/cli/migrate#supported-env-keys). Use `--include-secrets` for non-interactive import, `--no-auth-credentials` to skip credentials, or onboarding's `--import-secrets` flag. After importing Hermes OAuth, do not keep Hermes and Max using the same refresh grant; reauthenticate one side before running both.
   </Accordion>
 </AccordionGroup>
 
 ## What stays archive-only
 
-The provider copies these into the migration report directory for manual review, but does **not** load them into live Aurotrone config or credentials:
+The provider copies these into the migration report directory for manual review, but does **not** load them into live Max config or credentials:
 
 - `plugins/`
 - `sessions/`
@@ -87,14 +87,14 @@ The provider copies these into the migration report directory for manual review,
 - `pairing/` and `platforms/` stores, plus gateway routing/process state
 - `state.db`, `hermes_state.db`, `projects.db`, `response_store.db`, `memory_store.db`, `verification_evidence.db`, `kanban.db`, and `retaindb_queue.db`
 
-Aurotrone refuses to execute or trust this state automatically because formats and trust assumptions can drift between systems. Move what you need by hand after reviewing the archive.
+Max refuses to execute or trust this state automatically because formats and trust assumptions can drift between systems. Move what you need by hand after reviewing the archive.
 
 ## Recommended flow
 
 <Steps>
   <Step title="Preview the plan">
     ```bash
-    aurotrone migrate hermes --dry-run
+    max migrate hermes --dry-run
     ```
 
     The plan lists everything that will change, including conflicts, skipped items, and sensitive items. Nested secret-looking keys are redacted in the output.
@@ -102,15 +102,15 @@ Aurotrone refuses to execute or trust this state automatically because formats a
   </Step>
   <Step title="Apply with backup">
     ```bash
-    aurotrone migrate apply hermes --yes
+    max migrate apply hermes --yes
     ```
 
-    Aurotrone creates and verifies a backup before applying. This non-interactive example imports non-secret state only. Run without `--yes` to answer the credential prompt interactively, or add `--include-secrets` to include supported credentials in an unattended run.
+    Max creates and verifies a backup before applying. This non-interactive example imports non-secret state only. Run without `--yes` to answer the credential prompt interactively, or add `--include-secrets` to include supported credentials in an unattended run.
 
   </Step>
   <Step title="Run doctor">
     ```bash
-    aurotrone doctor
+    max doctor
     ```
 
     [Doctor](/gateway/doctor) reapplies any pending config migrations and checks for issues introduced during the import.
@@ -118,8 +118,8 @@ Aurotrone refuses to execute or trust this state automatically because formats a
   </Step>
   <Step title="Restart and verify">
     ```bash
-    aurotrone gateway restart
-    aurotrone status
+    max gateway restart
+    max status
     ```
 
     Confirm the gateway is healthy and your imported model, memory, and skills are loaded.
@@ -141,7 +141,7 @@ If a conflict surfaces mid-apply (for example, an unexpected race on a config fi
 
 ## Secrets
 
-Interactive `aurotrone migrate` asks whether to import detected auth credentials, with yes selected by default.
+Interactive `max migrate` asks whether to import detected auth credentials, with yes selected by default.
 
 - Accepting imports current Hermes OpenAI Codex OAuth entries, OpenCode OpenAI OAuth and GitHub Copilot entries, and the [supported `.env` keys](/cli/migrate#supported-env-keys).
 - Use `--no-auth-credentials`, or answer no at the prompt, to import non-secret state only.
@@ -151,11 +151,11 @@ Interactive `aurotrone migrate` asks whether to import detected auth credentials
 ## JSON output for automation
 
 ```bash
-aurotrone migrate hermes --dry-run --json
-aurotrone migrate apply hermes --json --yes
+max migrate hermes --dry-run --json
+max migrate apply hermes --json --yes
 ```
 
-`aurotrone migrate hermes --json` without `--yes` prints the plan without applying it. Non-interactive `migrate apply` requires `--yes`. A partial apply failure returns the complete JSON report and exits with code `1`.
+`max migrate hermes --json` without `--yes` prints the plan without applying it. Non-interactive `migrate apply` requires `--yes`. A partial apply failure returns the complete JSON report and exits with code `1`.
 
 ## Troubleshooting
 
@@ -177,17 +177,17 @@ profile and organization selectors keep their unreadable-file behavior.
     Pass `--from /actual/path` (CLI) or `--import-source /actual/path` (onboarding).
   </Accordion>
   <Accordion title="Onboarding refuses to import on an existing setup">
-    Onboarding imports require a fresh setup. Either reset state and re-onboard, or use `aurotrone migrate apply hermes` directly, which supports `--overwrite` and explicit backup control.
+    Onboarding imports require a fresh setup. Either reset state and re-onboard, or use `max migrate apply hermes` directly, which supports `--overwrite` and explicit backup control.
   </Accordion>
   <Accordion title="API keys did not import">
-    Interactive `aurotrone migrate` imports API keys only when you accept the credential prompt. Non-interactive `--yes` runs need `--include-secrets`; onboarding imports need `--import-secrets`. Only the [supported `.env` keys](/cli/migrate#supported-env-keys) are recognized — other `.env` variables are ignored.
+    Interactive `max migrate` imports API keys only when you accept the credential prompt. Non-interactive `--yes` runs need `--include-secrets`; onboarding imports need `--import-secrets`. Only the [supported `.env` keys](/cli/migrate#supported-env-keys) are recognized — other `.env` variables are ignored.
   </Accordion>
 </AccordionGroup>
 
 ## Related
 
-- [`aurotrone migrate`](/cli/migrate): full CLI reference, plugin contract, and JSON shapes.
+- [`max migrate`](/cli/migrate): full CLI reference, plugin contract, and JSON shapes.
 - [Onboarding](/cli/onboard): wizard flow and non-interactive flags.
-- [Migrating](/install/migrating): move an Aurotrone install between machines.
+- [Migrating](/install/migrating): move an Max install between machines.
 - [Doctor](/gateway/doctor): post-migration health check.
 - [Agent workspace](/concepts/agent-workspace): where `SOUL.md`, `AGENTS.md`, and memory files live.

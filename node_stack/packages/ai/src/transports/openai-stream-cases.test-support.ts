@@ -1,4 +1,4 @@
-import type { AssistantMessageEventStreamLike } from "@aurotrone/llm-core";
+import type { AssistantMessageEventStreamLike } from "@max/llm-core";
 import { expect } from "vitest";
 import type { AssistantMessage, AssistantMessageEvent } from "../types.js";
 

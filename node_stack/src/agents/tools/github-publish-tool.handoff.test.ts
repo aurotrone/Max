@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import type { SessionGitHubPublicationResult } from "../../../packages/gateway-protocol/src/schema/session-github-publication.js";
 import { withinTest } from "../../../test/helpers/promise.js";
@@ -11,7 +11,7 @@ import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.j
 import { addSessionMember } from "../../config/sessions/session-sharing-store.native.js";
 import { composePreparedOnlySessionSource } from "../../config/sessions/session-source-authority.js";
 import * as transcript from "../../config/sessions/transcript.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { admitGitHubPublicationRequester } from "../../gateway/github-publication-requester.js";
 import { createGitHubPublicationCoordinator } from "../../gateway/github-publication.js";
 import { prepareGatewayOperatorRunAuthority } from "../../gateway/operator-run-authority.js";
@@ -42,7 +42,7 @@ import { withSessionControllerOwner } from "../../sessions/session-controller.co
 import { getSessionControllerEntryForOperation } from "../../sessions/session-controller.identity.js";
 import { captureSessionTarget } from "../../sessions/session-controller.target.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { readAdmittedRunOperatorAuthority } from "../admitted-run-context.js";
 import { wrapToolWithAbortSignal } from "../agent-tools.abort.js";
 import { completionConfig } from "../bash-tools.lifecycle.test-support.js";
@@ -129,8 +129,8 @@ it.for([
       message: "Branch pushed; pull request creation failed.",
       nextAction: "Inspect the existing branch before retrying publication.",
     } satisfies SessionGitHubPublicationResult;
-    await withAurotroneTestState(
-      { scenario: "minimal", prepareProfileCatalog: true, env: { AUROTRONE_TEST_FAST: "0" } },
+    await withMaxTestState(
+      { scenario: "minimal", prepareProfileCatalog: true, env: { MAX_TEST_FAST: "0" } },
       async (state) => {
         const sessionKey = cron ? "agent:main:cron:publish:run:fixture" : "agent:main:pr-handoff";
         const sessionId = "pr-handoff";
@@ -147,7 +147,7 @@ it.for([
                 : localPublication
                   ? ["operator.read", "operator.write"]
                   : ["operator.sessions.read", "operator.sessions.write"];
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           agents: completionConfig(state.workspaceDir).agents,
           gateway: {
             roles: {
@@ -270,7 +270,7 @@ it.for([
               requestId: "local-publication",
               url: "https://github.com/example/repo/pull/1",
               repository: "example/repo",
-              branch: "aurotrone/task",
+              branch: "max/task",
               headCommit: "a".repeat(40),
             });
           } else {

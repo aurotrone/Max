@@ -1,44 +1,44 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
-import { createAurotroneCodingTools, type AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness";
+import type { AgentToolResult } from "max/plugin-sdk/agent-core";
+import { createMaxCodingTools, type AnyAgentTool } from "max/plugin-sdk/agent-harness";
 import {
   embeddedAgentLog,
   getPluginToolMeta,
   wrapToolWithBeforeToolCallHook,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   buildContractReplyPayloads,
   createContractToolTerminalObserver,
   createOwnerBackedContractTool,
-} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
-import type { ChannelThreadingToolContext } from "aurotrone/plugin-sdk/channel-contract";
-import type { DecisionOutcome } from "aurotrone/plugin-sdk/decisions";
+} from "max/plugin-sdk/agent-runtime-test-contracts";
+import type { ChannelThreadingToolContext } from "max/plugin-sdk/channel-contract";
+import type { DecisionOutcome } from "max/plugin-sdk/decisions";
 import {
   onInternalDiagnosticEvent,
   waitForDiagnosticEventsDrained,
   type DiagnosticEventPayload,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { RemoteWorkspaceFileReader } from "aurotrone/plugin-sdk/file-access-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { RemoteWorkspaceFileReader } from "max/plugin-sdk/file-access-runtime";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "aurotrone/plugin-sdk/hook-runtime";
+} from "max/plugin-sdk/hook-runtime";
 import {
   createEmptyPluginRegistry,
   createMockPluginRegistry,
   createTestRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   captureRuntimeConfigAsyncReader,
   clearRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -63,14 +63,14 @@ import {
 } from "./dynamic-tools.test-support.js";
 import { filterCodexDynamicTools } from "./filter-dynamic-tools.js";
 import {
-  CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+  CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
   type CodexDynamicToolCallResponse,
   type CodexDynamicToolSpec,
   type JsonValue,
 } from "./protocol.js";
 import { codexDynamicToolsFingerprint } from "./thread-fingerprints.js";
 
-const CODEX_AUROTRONE_DYNAMIC_TOOL_NAMESPACE = "aurotrone";
+const CODEX_MAX_DYNAMIC_TOOL_NAMESPACE = "max";
 
 const COMPUTER_FRAME_IMAGE =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=";
@@ -117,7 +117,7 @@ function frameImageIdentity(data: string, mimeType = "image/png") {
 }
 
 function createDecisionToolForBridge(workspaceDir: string): AnyAgentTool {
-  const tool = createAurotroneCodingTools({
+  const tool = createMaxCodingTools({
     agentId: "main",
     sessionKey: "agent:main:decisions",
     workspaceDir,
@@ -129,7 +129,7 @@ function createDecisionToolForBridge(workspaceDir: string): AnyAgentTool {
       includeBaseCodingTools: false,
       includeShellTools: false,
       includeChannelTools: false,
-      includeAurotroneTools: true,
+      includeMaxTools: true,
       includePluginTools: false,
     },
   }).find((entry) => entry.name === "decision_evaluate");
@@ -243,7 +243,7 @@ async function runSchemaToolCall(params: {
   });
   const response = await bridge.handleToolCall({
     ...createDynamicToolCall(name, params.arguments, params.callId),
-    namespace: params.direct ? CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE : null,
+    namespace: params.direct ? CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE : null,
   });
   return { bridge, execute, response, tool };
 }
@@ -269,12 +269,12 @@ afterEach(() => {
 
 describe("createCodexDynamicToolBridge", () => {
   it("keeps receipt-bearing host reads callable without bypassing exclusions", async () => {
-    await withAurotroneTestState({ layout: "split", prefix: "codex-host-read-" }, async (state) => {
+    await withMaxTestState({ layout: "split", prefix: "codex-host-read-" }, async (state) => {
       const source = "# Memory\n\nMaple Harbor reviews ship plans on Fridays.\n";
       const file = path.join(state.workspaceDir, "MEMORY.md");
       await writeFile(file, source);
       const observe = vi.fn(async () => "final-read-receipt");
-      const tools = createAurotroneCodingTools({
+      const tools = createMaxCodingTools({
         workspaceDir: state.workspaceDir,
         config: { tools: { allow: ["read"] } },
         toolBindings: {
@@ -284,7 +284,7 @@ describe("createCodexDynamicToolBridge", () => {
       });
       const call = {
         ...createDynamicToolCall("read", { path: "MEMORY.md" }),
-        namespace: CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+        namespace: CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
       };
       const bridge = createBridge(filterCodexDynamicTools(tools, {}));
       const response = await bridge.handleToolCall(call);
@@ -330,7 +330,7 @@ describe("createCodexDynamicToolBridge", () => {
         },
         { status: "unavailable", reason: "credentials-unavailable" },
       ];
-      await withAurotroneTestState(
+      await withMaxTestState(
         { layout: "split", prefix: "codex-decisions-" },
         async (state) => {
           const tool = createDecisionToolForBridge(state.workspaceDir);
@@ -519,10 +519,10 @@ describe("createCodexDynamicToolBridge", () => {
       createTool("legacy_deferred", { catalogMode: "on-demand" }),
       createTool("computer", { catalogMode: "direct-only" }),
       createTool("agents_list"),
-      createTool("aurotrone"),
+      createTool("max"),
     ];
     const createOrderedBridge = (ordered: AnyAgentTool[]) =>
-      createBridge(ordered, { registeredTools: ordered, directToolNames: ["aurotrone"] });
+      createBridge(ordered, { registeredTools: ordered, directToolNames: ["max"] });
     const forward = createOrderedBridge(tools);
     const reversed = createOrderedBridge(tools.toReversed());
 
@@ -533,21 +533,21 @@ describe("createCodexDynamicToolBridge", () => {
     );
     expect(specNames(forward.specs)).toEqual([
       "agents_list",
-      "aurotrone",
+      "max",
       "legacy_deferred",
       "web_search",
       "computer",
     ]);
     expect(forward.specs.filter((spec) => spec.type === "namespace")).toEqual([
       expect.objectContaining({
-        name: CODEX_AUROTRONE_DYNAMIC_TOOL_NAMESPACE,
+        name: CODEX_MAX_DYNAMIC_TOOL_NAMESPACE,
         tools: [
           expect.objectContaining({ name: "legacy_deferred", deferLoading: true }),
           expect.objectContaining({ name: "web_search", deferLoading: true }),
         ],
       }),
       expect.objectContaining({
-        name: CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+        name: CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
         tools: [expect.objectContaining({ name: "computer" })],
       }),
     ]);
@@ -573,7 +573,7 @@ describe("createCodexDynamicToolBridge", () => {
 
     expectInputText(
       result,
-      `Aurotrone tool is not available for this turn: ${unavailableToolName}`,
+      `Max tool is not available for this turn: ${unavailableToolName}`,
       false,
     );
     expect(result).toMatchObject({ executionStarted: false, executedArguments: {} });
@@ -660,7 +660,7 @@ describe("createCodexDynamicToolBridge", () => {
 
     const result = await callTool(bridge, "fuzzplugin_move_angles");
 
-    expectInputText(result, "Unknown Aurotrone tool: fuzzplugin_move_angles", false);
+    expectInputText(result, "Unknown Max tool: fuzzplugin_move_angles", false);
     expect(result).toMatchObject({ executionStarted: false, executedArguments: {} });
     expect(badExecute).not.toHaveBeenCalled();
   });
@@ -701,7 +701,7 @@ describe("createCodexDynamicToolBridge", () => {
 
     const invalidResult = await callTool(bridge, testCase.name, {}, "call-invalid");
     expect(invalidResult).toMatchObject({ success: false, executionStarted: false });
-    expectInputText(invalidResult, `Unknown Aurotrone tool: ${testCase.name}`, false);
+    expectInputText(invalidResult, `Unknown Max tool: ${testCase.name}`, false);
   });
 
   it.each([
@@ -1017,7 +1017,7 @@ describe("createCodexDynamicToolBridge", () => {
   });
 
   it("keeps config out of Codex tool-result contexts", async () => {
-    const config = { session: { store: "/tmp/aurotrone-session-store.json" } };
+    const config = { session: { store: "/tmp/max-session-store.json" } };
     const registry = createEmptyPluginRegistry();
     const middlewareContexts: Record<string, unknown>[] = [];
     const middleware = vi.fn(async (eventValue: unknown, ctx: Record<string, unknown>) => {
@@ -1320,7 +1320,7 @@ it("preserves accepted child receipts when middleware strips their details", asy
     runId: "run_compacted",
     childSessionKey: "child-compacted",
     expectsCompletionMessage: false,
-    sessionUrl: "https://aurotrone.example/chat/main/work",
+    sessionUrl: "https://max.example/chat/main/work",
     label: "Review",
   };
   const onAgentToolResult = vi.fn();
@@ -1349,7 +1349,7 @@ it("preserves accepted child receipts when middleware strips their details", asy
 });
 
 it("records the hook-selected file after remote Slack upload preparation", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { layout: "state-only", prefix: "codex-remote-slack-upload-" },
     async () => {
       const workspaceDir = tempDirs.make("codex-remote-upload-");
@@ -1433,7 +1433,7 @@ describe("Codex automation tool references", () => {
     const tools = [
       createTool("automations", { execute }),
       createTool("sandbox_exec", { catalogMode: "direct-only" }),
-      ...["read", "fixture__lookup_note", "aurotrone__read", "aurotrone_direct__read", "_probe"].map(
+      ...["read", "fixture__lookup_note", "max__read", "max_direct__read", "_probe"].map(
         (name) => createTool(name),
       ),
     ];
@@ -1444,7 +1444,7 @@ describe("Codex automation tool references", () => {
     async function call(args: JsonValue) {
       return bridge.handleToolCall({
         ...createDynamicToolCall("automations", args),
-        namespace: "aurotrone",
+        namespace: "max",
       });
     }
     return { call, execute };
@@ -1469,9 +1469,9 @@ describe("Codex automation tool references", () => {
     {
       label: "unknown, wrong-namespace and non-string entries",
       toolsAllow: [
-        "aurotrone__missing",
-        "aurotrone__sandbox_exec",
-        "aurotrone_direct__fixture__lookup_note",
+        "max__missing",
+        "max__sandbox_exec",
+        "max_direct__fixture__lookup_note",
         7,
         "read",
       ],
@@ -1489,7 +1489,7 @@ describe("Codex automation tool references", () => {
       registeredSpecs: [
         {
           type: "namespace",
-          name: "aurotrone_direct",
+          name: "max_direct",
           description: "Inherited declaration",
           tools: ["automations", "read"].map((name) => ({
             type: "function",
@@ -1500,8 +1500,8 @@ describe("Codex automation tool references", () => {
         },
       ],
     });
-    await call(automationArgs(["aurotrone_direct__read", "aurotrone__read"]));
-    expect(received(execute)).toEqual(automationArgs(["read", "aurotrone__read"]));
+    await call(automationArgs(["max_direct__read", "max__read"]));
+    expect(received(execute)).toEqual(automationArgs(["read", "max__read"]));
   });
 
   it.each<{ label: string; wrap: (toolsAllow: string[]) => JsonValue }>([
@@ -1523,7 +1523,7 @@ describe("Codex automation tool references", () => {
     },
   ])("resolves references without rewriting the supported $label shape", async ({ wrap }) => {
     const { call, execute } = setup();
-    const input = wrap(["aurotrone__fixture__lookup_note"]);
+    const input = wrap(["max__fixture__lookup_note"]);
     const original = structuredClone(input);
     await call(input);
     expect(received(execute)).toEqual(wrap(["fixture__lookup_note"]));
@@ -1535,18 +1535,18 @@ describe("Codex tool operator hints", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("keeps Codex apply_patch containment diagnostics operator-only", async () => {
-    await withAurotroneTestState({ layout: "split", prefix: "codex-patch-hint-" }, async (state) => {
+    await withMaxTestState({ layout: "split", prefix: "codex-patch-hint-" }, async (state) => {
       const root = state.workspaceDir;
       const outside = state.path("outside.txt");
       await writeFile(outside, "original\n");
-      const tools = createAurotroneCodingTools({
+      const tools = createMaxCodingTools({
         workspaceDir: root,
         config: { tools: { exec: { applyPatch: { workspaceOnly: true } } } },
         toolConstructionPlan: {
           includeBaseCodingTools: false,
           includeShellTools: true,
           includeChannelTools: false,
-          includeAurotroneTools: false,
+          includeMaxTools: false,
           includePluginTools: false,
         },
       }).filter((tool) => tool.name === "apply_patch");

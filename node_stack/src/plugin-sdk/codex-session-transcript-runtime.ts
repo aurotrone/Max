@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { iterateSessionContextMessages } from "../../packages/agent-core/src/harness/session/session.js";
 import { sessionManagerReadTranscriptBranch } from "../agents/sessions/session-manager-view-types.js";
 import { SessionManager } from "../agents/sessions/session-manager.js";
@@ -48,8 +48,8 @@ import { isOwnedTranscriptPayload } from "../shared/transcript-payload-ownership
 import { IncognitoSessionSyncAccessError } from "../state/incognito-session-error.js";
 import {
   resolveExplicitIncognitoAgentSqliteTarget,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.paths.js";
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.paths.js";
 import type { AgentMessage } from "./agent-core.js";
 import type {
   InternalSessionTranscriptWriteLockContext,
@@ -188,7 +188,7 @@ export function readCodexSessionContext<T>(
   });
   assertCodexSessionSyncAccess(target, "readCodexSessionContext");
   if (physicalSource) {
-    const databasePath = resolveAurotroneAgentSqlitePath(
+    const databasePath = resolveMaxAgentSqlitePath(
       toDatabaseOptions(resolveSqliteTranscriptReadScope(target)),
     );
     const identity = physicalSource.expectedIdentity;

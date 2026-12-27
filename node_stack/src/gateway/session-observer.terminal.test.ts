@@ -419,7 +419,7 @@ it("suppresses assistant notes while a runtime-context block is still streaming"
   const harness = createHarness();
   await startAndAddToolNotes(harness.observer);
   await emitEvent(harness, "assistant", {
-    delta: "prose before\n<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\n",
+    delta: "prose before\n<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\n",
   });
   await emitEvent(harness, "assistant", { delta: "private-context-body-must-not-leave" });
   await advanceAndFlush(12_000);
@@ -429,7 +429,7 @@ it("suppresses assistant notes while a runtime-context block is still streaming"
   expect(openPrompt).not.toContain("Assistant:");
 
   await emitEvent(harness, "assistant", {
-    delta: "\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>\nvisible prose after",
+    delta: "\n<<<END_MAX_INTERNAL_CONTEXT>>>\nvisible prose after",
   });
   await startAndAddToolNotes(harness.observer, { count: 4 });
   await advanceAndFlush(12_000);

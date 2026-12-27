@@ -1,8 +1,8 @@
-import { asOptionalRecord as normalizeRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord as normalizeRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { NodePluginToolDescriptor } from "../../packages/gateway-protocol/src/schema/nodes.js";
 import { getRuntimeConfig } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { throwIfSettledRejected } from "../infra/error-graph-internal.js";
 import { assertCurrentUsageAuthorization } from "../infra/exec-approvals-authorization.kernel.js";
 import { prepareExecApprovalsCurrentRead } from "../infra/exec-approvals-store.js";
@@ -22,14 +22,14 @@ import {
 } from "../plugins/runtime.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import type {
-  AurotronePluginNodeHostCommandAvailabilityContext,
-  AurotronePluginNodeHostCommandIo,
+  MaxPluginNodeHostCommandAvailabilityContext,
+  MaxPluginNodeHostCommandIo,
   PluginLogger,
 } from "../plugins/types.js";
-import type { AurotronePluginNodeHostCommandContext } from "../plugins/types.node-host.js";
+import type { MaxPluginNodeHostCommandContext } from "../plugins/types.node-host.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { resolveNodeExecConfigPolicy } from "./exec-policy.js";
 
 const loadPluginRegistryLoaderModule = createLazyRuntimeModule(
@@ -42,7 +42,7 @@ function resolveNodeHostPluginRegistry() {
 }
 
 export async function ensureNodeHostPluginRegistry(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
   commandAllowlist?: ReadonlySet<string>;
   onlyPluginIds?: string[];
@@ -74,7 +74,7 @@ export async function ensureNodeHostPluginRegistry(params: {
 }
 
 export function listRegisteredNodeHostCapsAndCommands(
-  context: AurotronePluginNodeHostCommandAvailabilityContext,
+  context: MaxPluginNodeHostCommandAvailabilityContext,
   options: { commandAllowlist?: ReadonlySet<string> } = {},
 ) {
   const registry = resolveNodeHostPluginRegistry();
@@ -115,7 +115,7 @@ export function listRegisteredNodeHostCapsAndCommands(
 }
 
 export function watchRegisteredNodeHostCommandAvailability(
-  context: AurotronePluginNodeHostCommandAvailabilityContext,
+  context: MaxPluginNodeHostCommandAvailabilityContext,
   onChange: () => void,
   commandAllowlist?: ReadonlySet<string>,
 ): () => Promise<void> {
@@ -236,8 +236,8 @@ function buildNodePluginToolDescriptor(
 export async function invokeRegisteredNodeHostCommand(
   command: string,
   paramsJSON?: string | null,
-  io?: AurotronePluginNodeHostCommandIo,
-  context?: AurotronePluginNodeHostCommandContext,
+  io?: MaxPluginNodeHostCommandIo,
+  context?: MaxPluginNodeHostCommandContext,
 ): Promise<string | null> {
   const registry = resolveNodeHostPluginRegistry();
   const match = (registry?.nodeHostCommands ?? []).find(
@@ -267,7 +267,7 @@ export async function invokeRegisteredNodeHostCommand(
   };
   try {
     const readCurrent = context
-      ? await prepareExecApprovalsCurrentRead(captureAurotroneStateWorkerContext()).catch(
+      ? await prepareExecApprovalsCurrentRead(captureMaxStateWorkerContext()).catch(
           (error: unknown) => () => {
             throw error;
           },
@@ -356,7 +356,7 @@ function resetNodeHostPluginRegistry(): void {
 }
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.nodeHostPluginTestApi")] = {
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("max.nodeHostPluginTestApi")] = {
     resetNodeHostPluginRegistry,
   };
 }

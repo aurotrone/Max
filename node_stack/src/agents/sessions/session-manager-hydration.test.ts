@@ -16,20 +16,20 @@ import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import { SessionManager, type SessionEntry } from "../../plugin-sdk/agent-sessions.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { stateNativeProcessEntrypoints } from "../../state/native-process-runtime.test-support.js";
-import { recordAurotroneAgentDatabaseOpenFailure } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import { recordMaxAgentDatabaseOpenFailure } from "../../state/max-agent-db-lifecycle.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-  clearAurotroneAgentDatabaseOpenFailure,
-} from "../../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+  clearMaxAgentDatabaseOpenFailure,
+} from "../../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import { execNodeEvalSync } from "../../test-utils/node-process.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { withMockedPlatform } from "../../test-utils/vitest-spies.js";
 import { agentProcessTestEntrypoints } from "../process-runtime.test-support.js";
 import { sessionManagerOpenTranscriptCohort } from "./session-manager-core.js";
@@ -38,12 +38,12 @@ import { sessionScope, withSessionState } from "./session-manager-fixtures.test-
 import { sessionManagerReadTranscriptBranch } from "./session-manager-view-types.js";
 
 function canonicalTarget(
-  state: AurotroneTestState,
+  state: MaxTestState,
   sessionId: string,
   sessionKey = `agent:main:${sessionId}`,
 ) {
   return {
-    ...sessionScope(path.join(state.agentDir("main"), "aurotrone-agent.sqlite"), sessionId),
+    ...sessionScope(path.join(state.agentDir("main"), "max-agent.sqlite"), sessionId),
     sessionKey,
   };
 }
@@ -58,7 +58,7 @@ function expectMessages(manager: SessionManager, ...messages: unknown[]) {
 }
 
 it("shares physical text strings with active history across reloads without sharing mutable messages", async () => {
-  await withAurotroneTestState({ label: "reload-text-sharing" }, async (state) => {
+  await withMaxTestState({ label: "reload-text-sharing" }, async (state) => {
     const target = canonicalTarget(state, "reload-text-sharing");
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
     const seed = await SessionManager.openAsync(target);
@@ -76,13 +76,13 @@ it("shares physical text strings with active history across reloads without shar
         }),
       );
     }
-    await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
+    await closeMaxAgentDatabaseByPathAsync(target.storePath);
     const output = execNodeEvalSync(
       `
       import assert from "node:assert/strict";
       import { setFlagsFromString } from "node:v8";
       import { replaceTranscriptEvents } from ${JSON.stringify(resolveRuntimeWorkerUrl(agentProcessTestEntrypoints.transcriptWrite).href)};
-      import { closeAurotroneAgentDatabaseByPathAsync } from ${JSON.stringify(resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.agentDatabase).href)};
+      import { closeMaxAgentDatabaseByPathAsync } from ${JSON.stringify(resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.agentDatabase).href)};
       import { SessionManager } from ${JSON.stringify(resolveRuntimeWorkerUrl(agentProcessTestEntrypoints.sessionManager).href)};
       const sessionManagerReadInitialContext = Symbol.for(${JSON.stringify(Symbol.keyFor(sessionManagerReadInitialContext))});
       const readBranch = Symbol.for(${JSON.stringify(Symbol.keyFor(sessionManagerReadTranscriptBranch))});
@@ -134,7 +134,7 @@ it("shares physical text strings with active history across reloads without shar
       retained.changed = manager.getEntry(ids[1]).message.content[0].text;
       assert.equal(retained.changed, replacement);
       assert.notEqual(retained.changed, retained.oldChanged);
-      await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
+      await closeMaxAgentDatabaseByPathAsync(target.storePath);
       assert(same(retained.active, retained.firstReload), "reload copied resident transcript text");
       assert(same(retained.firstReload, retained.afterRewrite), "unchanged text lost sharing on rewrite");
       assert(!same(retained.oldChanged, retained.changed));
@@ -195,7 +195,7 @@ function pauseRead(
 it.each(["canonical", "shared"])(
   "opens cold and bounded %s SDK views without host SQLite and preserves complete durable history",
   async (layout) => {
-    await withAurotroneTestState({ label: "session-hydration" }, async (state) => {
+    await withMaxTestState({ label: "session-hydration" }, async (state) => {
       const target = canonicalTarget(state, "hydration");
       if (layout === "shared") {
         Object.assign(target, {
@@ -213,7 +213,7 @@ it.each(["canonical", "shared"])(
       const expected = source.getPersistedEntries();
       const limits = { maxBytes: 4096, maxEvents: 3 };
       const expectedBounded = SessionManager.openBounded(target, limits).buildSessionContext();
-      const database = openAurotroneAgentDatabase({ agentId: "main", path: target.storePath });
+      const database = openMaxAgentDatabase({ agentId: "main", path: target.storePath });
       const statement = Object.getPrototypeOf(database.db.prepare("SELECT 1")) as StatementSync;
       const probes = [
         vi.spyOn(statement, "all"),
@@ -226,7 +226,7 @@ it.each(["canonical", "shared"])(
       try {
         SessionManager.open(target);
         expect(probes.some((probe) => probe.mock.calls.length > 0)).toBe(true);
-        await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
+        await closeMaxAgentDatabaseByPathAsync(target.storePath);
         probes.forEach((probe) => probe.mockClear());
         const cold = await SessionManager.openAsync(target, "/runtime");
         expect(cold.getPersistedEntries()).toEqual(expected);
@@ -243,14 +243,14 @@ it.each(["canonical", "shared"])(
         expect(detached.buildSessionContext()).toEqual(expectedBounded);
         detached.appendMessage(makeUserMessage("detached only", 20));
         expect(probes.flatMap((probe) => probe.mock.calls)).toEqual([]);
-        const warm = openAurotroneAgentDatabase({ agentId: database.agentId, path: database.path });
+        const warm = openMaxAgentDatabase({ agentId: database.agentId, path: database.path });
         expect(warm.db.isOpen).toBe(true);
         probes.forEach((probe) => probe.mockClear());
         const retirementEntered = createDeferredCore();
         const releaseRetirement = createDeferredCore();
         let following: Promise<void> | undefined;
         const waitForWriter = () => {
-          following ??= runAurotroneAgentWriteAdmission(
+          following ??= runMaxAgentWriteAdmission(
             { agentId: database.agentId, path: database.path },
             () => {},
           );
@@ -261,7 +261,7 @@ it.each(["canonical", "shared"])(
           .spyOn(historyLane.pool, "closeResources")
           .mockImplementation(waitForWriter);
         const rotate = vi.spyOn(historyLane.pool, "rotate").mockImplementation(waitForWriter);
-        const reloading = runAurotroneAgentWriteAdmission(
+        const reloading = runMaxAgentWriteAdmission(
           { agentId: database.agentId, path: database.path },
           () => cold.reloadPersistedTranscriptAsync(),
         );
@@ -507,7 +507,7 @@ it.each(["hydration", "current-turn"] as const)(
 );
 
 it("keeps absent storage absent, lazy headers unpersisted, and malformed retargets atomic", async () => {
-  await withAurotroneTestState({ label: "session-hydration-empty" }, async (state) => {
+  await withMaxTestState({ label: "session-hydration-empty" }, async (state) => {
     const target = canonicalTarget(state, "empty");
     await expect(SessionManager.openAsync(target)).rejects.toThrow("storage");
     expect(fs.existsSync(target.storePath)).toBe(false);
@@ -526,7 +526,7 @@ it("keeps absent storage absent, lazy headers unpersisted, and malformed retarge
     const empty = await SessionManager.openAsync(target);
     expect(empty.getHeader()?.id).toBe(target.sessionId);
     expect(empty.getEntries()).toEqual([]);
-    const database = openAurotroneAgentDatabase({ agentId: "main", path: target.storePath });
+    const database = openMaxAgentDatabase({ agentId: "main", path: target.storePath });
     expect(database.db.prepare("SELECT COUNT(*) AS count FROM transcript_events").get()).toEqual({
       count: 0,
     });
@@ -557,7 +557,7 @@ it.each(["abort", "database-close"] as const)(
         if (reason === "abort") {
           controller.abort(new Error("cancelled hydration"));
         } else {
-          await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
+          await closeMaxAgentDatabaseByPathAsync(target.storePath);
         }
         gate.release();
         await refused;
@@ -583,11 +583,11 @@ it.each([
   async ({ entry, environment, storage }) => {
     const privateStorage = storage === "incognito";
     const canary = "synthetic-hydration-private-value";
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "session-hydration-environment",
         ...(!privateStorage && {
-          env: { SESSION_HYDRATION_TEST_CANARY: canary, AUROTRONE_SUPERVISOR_MODE: undefined },
+          env: { SESSION_HYDRATION_TEST_CANARY: canary, MAX_SUPERVISOR_MODE: undefined },
         }),
       },
       async (state) => {
@@ -605,10 +605,10 @@ it.each([
         } else {
           await seedHistory(target, "file history");
           await waitForSessionTranscriptProjection(target);
-          await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
+          await closeMaxAgentDatabaseByPathAsync(target.storePath);
         }
-        const originalEnvironment = process.env.AUROTRONE_STATE_DIR;
-        const env: NodeJS.ProcessEnv = { AUROTRONE_STATE_DIR: state.stateDir };
+        const originalEnvironment = process.env.MAX_STATE_DIR;
+        const env: NodeJS.ProcessEnv = { MAX_STATE_DIR: state.stateDir };
         const input = environment === "explicit" ? { ...target, env } : target;
         const detached = SessionManager.inMemory();
         const pending =
@@ -619,20 +619,20 @@ it.each([
               : detached.setSessionTargetAsync(input).then(() => detached);
         const otherState = state.statePath("different-root");
         const changedEnvironment = environment === "explicit" ? env : process.env;
-        changedEnvironment.AUROTRONE_STATE_DIR = otherState;
+        changedEnvironment.MAX_STATE_DIR = otherState;
         if (!privateStorage) {
-          changedEnvironment.AUROTRONE_SUPERVISOR_MODE = "external";
+          changedEnvironment.MAX_SUPERVISOR_MODE = "external";
         }
         try {
           const manager = await pending;
-          const original = { ...target, env: { AUROTRONE_STATE_DIR: state.stateDir } };
+          const original = { ...target, env: { MAX_STATE_DIR: state.stateDir } };
           if (privateStorage) {
             const initial = makeUserMessage("original private history", 1);
             expectMessages(manager, initial);
             const exposed = manager.getSessionTarget();
-            expect(exposed?.env?.AUROTRONE_STATE_DIR).toBe(state.stateDir);
+            expect(exposed?.env?.MAX_STATE_DIR).toBe(state.stateDir);
             Object.assign(exposed?.env ?? {}, {
-              AUROTRONE_STATE_DIR: state.statePath("getter-root"),
+              MAX_STATE_DIR: state.statePath("getter-root"),
             });
             await manager.reloadPersistedTranscriptAsync();
             expectMessages(manager, initial);
@@ -641,25 +641,25 @@ it.each([
             expectMessages(await SessionManager.openAsync(original), initial, added);
           } else {
             expect(JSON.stringify(manager.getSessionTarget()).includes(canary)).toBe(false);
-            expect(manager.getSessionTarget()?.env?.AUROTRONE_SUPERVISOR_MODE).toBeUndefined();
+            expect(manager.getSessionTarget()?.env?.MAX_SUPERVISOR_MODE).toBeUndefined();
             await manager.appendThinkingLevelChange("high");
-            expect(fs.existsSync(path.join(otherState, "state", "aurotrone.sqlite"))).toBe(false);
+            expect(fs.existsSync(path.join(otherState, "state", "max.sqlite"))).toBe(false);
             expect(SessionManager.open(original).buildSessionContext().thinkingLevel).toBe("high");
           }
         } finally {
           if (originalEnvironment === undefined) {
-            delete process.env.AUROTRONE_STATE_DIR;
+            delete process.env.MAX_STATE_DIR;
           } else {
-            process.env.AUROTRONE_STATE_DIR = originalEnvironment;
+            process.env.MAX_STATE_DIR = originalEnvironment;
           }
           if (!privateStorage) {
-            delete process.env.AUROTRONE_SUPERVISOR_MODE;
+            delete process.env.MAX_SUPERVISOR_MODE;
           }
           await Promise.allSettled([pending]);
           if (privateStorage) {
             memorySessionActorOwners.closeDatabase({
               agentId: target.agentId,
-              path: resolveIncognitoAurotroneAgentSqlitePath({
+              path: resolveIncognitoMaxAgentSqlitePath({
                 agentId: target.agentId,
                 env: state.env,
               }),
@@ -674,7 +674,7 @@ it.each([
 it.each(["completed-drain", "active-drain", "terminal-owner"])(
   "preserves physical discovery authority across %s",
   async (transition) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "session-hydration-discovery-lifecycle" },
       async (state) => {
         const target = {
@@ -685,12 +685,12 @@ it.each(["completed-drain", "active-drain", "terminal-owner"])(
         };
         await seedHistory(target, "durable shared history");
         await waitForSessionTranscriptProjection(target);
-        await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
+        await closeMaxAgentDatabaseByPathAsync(target.storePath);
         const drain = createDeferredCore();
         const revoked = createDeferredCore();
         const unregister =
           transition === "active-drain"
-            ? registerAurotroneAgentDatabaseAsyncResource({
+            ? registerMaxAgentDatabaseAsyncResource({
                 agentId: "main",
                 path: target.storePath,
                 revoke: () => revoked.resolve(),
@@ -711,15 +711,15 @@ it.each(["completed-drain", "active-drain", "terminal-owner"])(
         try {
           await gate.wait(expected, "Discovery settled before the intercepted reply");
           if (transition === "active-drain") {
-            closing = closeAurotroneAgentDatabaseByPathAsync(target.storePath);
+            closing = closeMaxAgentDatabaseByPathAsync(target.storePath);
             await revoked.promise;
           } else if (transition === "terminal-owner") {
-            recordAurotroneAgentDatabaseOpenFailure(
+            recordMaxAgentDatabaseOpenFailure(
               target.storePath,
               new Error("newly forbidden owner"),
             );
           } else {
-            await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
+            await closeMaxAgentDatabaseByPathAsync(target.storePath);
           }
           gate.release();
           await expected;
@@ -732,7 +732,7 @@ it.each(["completed-drain", "active-drain", "terminal-owner"])(
           gate.restore();
           await Promise.allSettled([pending, ...(closing ? [closing] : [])]);
           unregister?.();
-          clearAurotroneAgentDatabaseOpenFailure(target.storePath);
+          clearMaxAgentDatabaseOpenFailure(target.storePath);
         }
       },
     );
@@ -742,7 +742,7 @@ it.each(["completed-drain", "active-drain", "terminal-owner"])(
 it.each(["canonical", "custom"])(
   "transfers a Windows environment snapshot through the real %s async opener without retargeting it",
   async (layout) => {
-    await withAurotroneTestState({ label: "session-hydration-windows-transfer" }, async (state) => {
+    await withMaxTestState({ label: "session-hydration-windows-transfer" }, async (state) => {
       const target = canonicalTarget(state, "windows-transfer");
       if (layout === "custom") {
         target.storePath = state.path("windows-shared.sqlite");
@@ -752,14 +752,14 @@ it.each(["canonical", "custom"])(
       const env = { ...state.env };
       for (const key of Object.keys(env)) {
         if (
-          key.toUpperCase() === "AUROTRONE_STATE_DIR" ||
-          key.toUpperCase() === "AUROTRONE_SUPERVISOR_MODE"
+          key.toUpperCase() === "MAX_STATE_DIR" ||
+          key.toUpperCase() === "MAX_SUPERVISOR_MODE"
         ) {
           delete env[key];
         }
       }
-      env.Aurotrone_State_Dir = state.stateDir;
-      env.Aurotrone_Supervisor_Mode = "external";
+      env.Max_State_Dir = state.stateDir;
+      env.Max_Supervisor_Mode = "external";
       const windowsEnv = withMockedPlatform("win32", () => cloneEnvWithPlatformSemantics(env));
       let transferred: unknown;
       const gate = pauseRead(
@@ -774,15 +774,15 @@ it.each(["canonical", "custom"])(
       const result = expect(pending).resolves.toBeInstanceOf(SessionManager);
       try {
         await gate.wait(result, "Hydration settled before the intercepted environment transfer");
-        windowsEnv.Aurotrone_State_Dir = state.path("later-state");
-        windowsEnv.Aurotrone_Supervisor_Mode = "changed-after-capture";
+        windowsEnv.Max_State_Dir = state.path("later-state");
+        windowsEnv.Max_Supervisor_Mode = "changed-after-capture";
         expect(process.platform).toBe(hostPlatform);
         gate.release();
         await result;
         expectMessages(await pending, makeUserMessage("captured store", 1));
         const expectedEnv = {
-          AUROTRONE_STATE_DIR: state.stateDir,
-          AUROTRONE_SUPERVISOR_MODE: "external",
+          MAX_STATE_DIR: state.stateDir,
+          MAX_SUPERVISOR_MODE: "external",
         };
         expect(transferred).toMatchObject(
           layout === "canonical" ? { target: { env: expectedEnv } } : { env: expectedEnv },

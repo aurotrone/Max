@@ -1,25 +1,25 @@
 ---
-summary: "Connect a device to an Aurotrone Gateway with one pasted command"
+summary: "Connect a device to an Max Gateway with one pasted command"
 read_when:
   - Pairing a new headless node with a Gateway
   - Installing a node host from a join URL or setup code
 title: "Connect"
 ---
 
-# `aurotrone connect`
+# `max connect`
 
-Connect the current machine to an Aurotrone Gateway as a headless node. The
-command accepts an Aurotrone ID node invitation or a short-lived Gateway bootstrap
+Connect the current machine to an Max Gateway as a headless node. The
+command accepts an Max ID node invitation or a short-lived Gateway bootstrap
 credential, saves the connection target, and runs the same runtime as
-[`aurotrone node run`](/cli/node).
+[`max node run`](/cli/node).
 
-## Aurotrone ID invitations
+## Max ID invitations
 
-An `aurotrone-node://` link from the Gateway owner's browser uses the same flow as
-[`aurotrone node join`](/cli/node#join-with-aurotrone-id):
+An `max-node://` link from the Gateway owner's browser uses the same flow as
+[`max node join`](/cli/node#join-with-max-id):
 
 ```bash
-aurotrone connect "aurotrone-node://join#<invitation>" --display-name "Build Node"
+max connect "max-node://join#<invitation>" --display-name "Build Node"
 ```
 
 The node needs no account sign-in or Gateway token. It generates a private node
@@ -45,44 +45,44 @@ are forwarded to enrollment. `--ephemeral` and `--session-host` are not supporte
 for these invitations and produce an error instead of being ignored.
 
 Treat the full quoted link as a secret. The locally generated private key is
-stored at `$AUROTRONE_STATE_DIR/node-aurotrone-id/endpoint.key` with mode `0600`,
+stored at `$MAX_STATE_DIR/node-max-id/endpoint.key` with mode `0600`,
 separately from the saved public target. Later connections use that key and the
-saved target, not the single-use invitation; resume with `aurotrone node run` or
+saved target, not the single-use invitation; resume with `max node run` or
 the installed service.
 
 The following Gateway join-code instructions describe the other accepted target
-forms, not Aurotrone ID invitations.
+forms, not Max ID invitations.
 
 ## Create a join command
 
 On the Gateway’s computer, use an admin account to mint a single-use join URL:
 
 ```bash
-aurotrone devices join-code
+max devices join-code
 ```
 
 The command prints the URL and a pasteable command that installs a background
 node service and enables it to run agent sessions:
 
 ```bash
-npx -y aurotrone@<gateway-version> connect https://gateway.example/j/<shortcode> --service --session-host
+npx -y max@<gateway-version> connect https://gateway.example/j/<shortcode> --service --session-host
 ```
 
 Only use session hosting on a machine you trust as shared Gateway infrastructure.
 The printed command makes that consent explicit with `--session-host`; the node
 runtime's default remains non-hosting. See [Session hosting](/nodes/session-hosting).
 For a command-only node, omit `--session-host` and keep `--service`.
-The `-y` flag skips npm's package-install confirmation, not Aurotrone pairing or
+The `-y` flag skips npm's package-install confirmation, not Max pairing or
 session-hosting consent.
 
 The Gateway chooses its own published npm version, even when you run
 `devices join-code` from a different CLI version. Source checkouts and
 unpublished builds use a resolvable matching release-channel tag when available,
-otherwise unpinned `aurotrone`, with a note to use a matching Gateway build.
+otherwise unpinned `max`, with a note to use a matching Gateway build.
 Registry checks are bounded to two seconds; an unavailable registry also shows
 the matching-build note.
 
-Already have Aurotrone installed? Run: `aurotrone connect <join-url> --service --session-host`.
+Already have Max installed? Run: `max connect <join-url> --service --session-host`.
 This uses your installed build instead of npx; make sure it matches the Gateway.
 
 The shortcode has 128 bits of entropy, expires with the setup credential after
@@ -94,13 +94,13 @@ expires or has already been used.
 To connect without installing a service, omit `--service` and `--session-host`:
 
 ```bash
-npx aurotrone connect https://gateway.example/j/<shortcode>
+npx max connect https://gateway.example/j/<shortcode>
 ```
 
 Set the device name during enrollment when useful:
 
 ```bash
-npx aurotrone connect https://gateway.example/j/<shortcode> --display-name "Build Node"
+npx max connect https://gateway.example/j/<shortcode> --display-name "Build Node"
 ```
 
 The node stays in the foreground until you stop it.
@@ -109,8 +109,8 @@ To expose only selected commands, pass a comma-separated list of exact command
 IDs. For a [Session Share](/plugins/session-share) node:
 
 ```bash
-aurotrone connect <join-url> \
-  --commands aurotrone.sessions.list.v1,aurotrone.sessions.read.v1
+max connect <join-url> \
+  --commands max.sessions.list.v1,max.sessions.read.v1
 ```
 
 The flag is repeatable. The allowlist is durable node state and also applies
@@ -120,9 +120,9 @@ and disables computer use, skills, plugin-tool publication, MCP servers, and
 worker hosting. Startup fails when no requested command is available. The
 Gateway pairing approval shows the resulting declared commands.
 
-To restore the full default surface, use `aurotrone node run --all-commands`
-for a foreground node or `aurotrone node install --force --all-commands` for
-an installed service. When enrolling again, use `aurotrone connect <join-url>
+To restore the full default surface, use `max node run --all-commands`
+for a foreground node or `max node install --force --all-commands` for
+an installed service. When enrolling again, use `max connect <join-url>
 --all-commands` (add `--service` for a service). This forgets the saved allowlist;
 `--all-commands` cannot be combined with `--commands`.
 
@@ -130,43 +130,43 @@ To let that foreground process host full worker sessions, give explicit local
 consent with `--session-host`:
 
 ```bash
-npx aurotrone connect https://gateway.example/j/<shortcode> --session-host
+npx max connect https://gateway.example/j/<shortcode> --session-host
 ```
 
 Foreground consent applies only to that process. It does not change
-`aurotrone.json`, so the next normal node-host start remains non-hosting.
+`max.json`, so the next normal node-host start remains non-hosting.
 
 ## Reconnect a paired node
 
 Join URLs and setup codes are single-use, so rerunning the original
-`aurotrone connect <join-url>` command after the node stops reports that the
+`max connect <join-url>` command after the node stops reports that the
 join code was not found or has expired. The node keeps its paired device token
 and Gateway endpoint in node-host state. Reconnect with
-[`aurotrone node run`](/cli/node), repeating any process-scoped flags:
+[`max node run`](/cli/node), repeating any process-scoped flags:
 
 ```bash
-aurotrone node run --session-host
+max node run --session-host
 ```
 
-Running `aurotrone connect` without a target does not connect. When node-host
+Running `max connect` without a target does not connect. When node-host
 state has a saved Gateway endpoint and a node device token, it exits with an
-error that prints the matching `aurotrone node run` command for the flags you
-passed, to use if that pairing is still current, and the `aurotrone connect`
+error that prints the matching `max node run` command for the flags you
+passed, to use if that pairing is still current, and the `max connect`
 command to use with a new join URL otherwise. With `--service`, it prints
-`aurotrone node install --force` instead, preceded by
-`aurotrone config set nodeHost.workerRuns.enabled true` when you also passed
+`max node install --force` instead, preceded by
+`max config set nodeHost.workerRuns.enabled true` when you also passed
 `--session-host`. If the first enrollment never completed, it only points to
 a new join URL. The device token is not tied to one endpoint: after a failed
 enrollment with a different Gateway, the reconnect command can fail, so
 enroll again instead. To enroll the machine again, mint a new join URL with
-`aurotrone devices join-code`.
+`max devices join-code`.
 
 ## Environment-managed cloud nodes
 
 Worker providers use `--ephemeral` for disposable cloud machines:
 
 ```bash
-npx aurotrone connect <setup-code> --ephemeral
+npx max connect <setup-code> --ephemeral
 ```
 
 This process hosts worker sessions even when the machine's durable node config has worker hosting disabled. It does not install a service and cannot be combined with `--service` or `--session-host`. The Gateway owns the setup identity and paired-node lifetime: provider replay resumes the persisted device token after the one-shot setup credential is consumed, and environment teardown removes the node role after releasing the cloud lease.
@@ -186,34 +186,34 @@ Pass `--service` to redeem the bootstrap credential and install the node host as
 the platform user service:
 
 ```bash
-npx aurotrone connect https://gateway.example/j/<shortcode> --service
+npx max connect https://gateway.example/j/<shortcode> --service
 ```
 
-Aurotrone completes the first authenticated connection before installing the
+Max completes the first authenticated connection before installing the
 service. The short-lived bootstrap token is never stored in the service command
 or node-host configuration; later starts use the durable paired-device token.
 When restarting against that saved endpoint, ambient Gateway credentials from
 the environment or a co-located Gateway's config do not override the pairing.
-For an intentional shared-credential override, use `aurotrone node run
---auth-from-env` or `aurotrone node install --auth-from-env --force`; see
+For an intentional shared-credential override, use `max node run
+--auth-from-env` or `max node install --auth-from-env --force`; see
 [node-host authentication](/cli/node#gateway-auth-for-node-host).
-Use [`aurotrone node status`](/cli/node#service-background) to inspect the
+Use [`max node status`](/cli/node#service-background) to inspect the
 installed service.
 
 When run through `npx`, service installation first installs the selected
-Aurotrone release into `npm` under the node's state directory. The service uses
+Max release into `npm` under the node's state directory. The service uses
 that durable installation, not npm's temporary `_npx` cache. The installation
 output shows the package version, chosen runtime, service command, and a node
 update command:
 
 ```bash
-npx -y aurotrone@latest node install --force
+npx -y max@latest node install --force
 ```
 
 Run it on the node machine with the same profile and state-directory settings.
 It promotes the selected release into the same prefix and rewrites the service,
-without redeeming another join URL. Use `aurotrone@beta` or an exact version in
-place of `aurotrone@latest` when needed. Reinstalling the same version also repairs
+without redeeming another join URL. Use `max@beta` or an exact version in
+place of `max@latest` when needed. Reinstalling the same version also repairs
 missing package files. This targets the node even when a separate Gateway is
 installed on the machine.
 
@@ -221,12 +221,12 @@ The service does not host worker sessions by default. To consent to full
 worker-session hosting, add `--session-host`:
 
 ```bash
-npx aurotrone connect https://gateway.example/j/<shortcode> --service --session-host
+npx max connect https://gateway.example/j/<shortcode> --service --session-host
 ```
 
 The one-shot bootstrap connection authenticates and saves the durable device
 identity without advertising worker hosting. Only after that connection
-succeeds does Aurotrone persist `nodeHost.workerRuns.enabled=true`, preserving
+succeeds does Max persist `nodeHost.workerRuns.enabled=true`, preserving
 the rest of the config, and install the service. If the config write fails,
 service installation does not start. The installed service advertises worker
 hosting and exact capacity from this durable consent when it starts.
@@ -237,24 +237,24 @@ hosting and exact capacity from this durable consent when it starts.
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `--commands <ids>`      | Save an exact comma-separated node command allowlist (repeatable). Applies to foreground runs and installed services. |
 | `--all-commands`        | Advertise the full default command surface and forget any saved `--commands` allowlist. Conflicts with `--commands`.  |
-| `--discovery-url <url>` | Select the Discovery API origin for an Aurotrone ID node invitation only.                                              |
+| `--discovery-url <url>` | Select the Discovery API origin for an Max ID node invitation only.                                              |
 | `--display-name <name>` | Set the node display name.                                                                                            |
 | `--service`             | Pair first, then install the node as a user service.                                                                  |
 | `--session-host`        | Consent to worker hosting. An explicit command allowlist disables hosting.                                            |
 | `--ephemeral`           | Run a provider-managed disposable worker node.                                                                        |
 | `--target-file <path>`  | Read a join target from a file and consume the handoff after a successful read.                                       |
 
-`aurotrone connect <target>` accepts:
+`max connect <target>` accepts:
 
-- an `aurotrone-node://` Aurotrone ID node invitation;
+- an `max-node://` Max ID node invitation;
 - an `https://<gateway>/j/<shortcode>` join URL;
 - an `oc-pair://<setup-code>` URL;
 - a bare base64url setup code.
 
 `--target-file <path>` accepts a regular file up to 64 KiB. It removes the path
 only after reading a non-empty target. If the file is empty, too large,
-unreadable, or not a regular file, Aurotrone leaves it in place. A symlink is
-allowed; Aurotrone reads its target, removes the symlink after a successful read,
+unreadable, or not a regular file, Max leaves it in place. A symlink is
+allowed; Max reads its target, removes the symlink after a successful read,
 and keeps the backing file. The dormant installer wrapper uses this handoff to
 keep the single-use target out of child-process arguments.
 
@@ -269,7 +269,7 @@ new code before retrying if it was consumed.
 
 The payload determines the saved host, port, TLS mode, WebSocket context path,
 and ordered fallback endpoints. Normal and foreground connections do not add
-`aurotrone.json` keys; `--service --session-host` explicitly persists the worker
+`max.json` keys; `--service --session-host` explicitly persists the worker
 hosting consent described above.
 
 ## Revocation behavior
@@ -279,7 +279,7 @@ A join code and a paired device have separate lifecycles:
 - Burning or expiring a join code prevents another enrollment with that code.
 - It does not disconnect or remove a node that already redeemed it.
 - To revoke a normal enrolled machine, remove its paired device with
-  [`aurotrone devices remove <deviceId>`](/cli/devices#aurotrone-devices-remove-%3Cdeviceid%3E).
+  [`max devices remove <deviceId>`](/cli/devices#max-devices-remove-%3Cdeviceid%3E).
 - Environment-managed `--ephemeral` nodes are removed automatically when their owning cloud environment is destroyed.
 
 ## Troubleshooting
@@ -288,7 +288,7 @@ Startup failures show the redacted top-level reason. Use `--debug` when you need
 stack traces and nested error details.
 
 If the join URL reports that it is missing or expired, mint a new one with
-`aurotrone devices join-code`. A used code intentionally returns the same result
+`max devices join-code`. A used code intentionally returns the same result
 as an unknown code. If this machine already redeemed it, reconnect with the
 saved pairing instead; see [Reconnect a paired node](#reconnect-a-paired-node).
 

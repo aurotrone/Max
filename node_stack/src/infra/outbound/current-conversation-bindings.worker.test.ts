@@ -6,15 +6,15 @@ import {
   restoreActivePluginRegistrySnapshot,
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../../state/aurotrone-state-db-readonly.js";
+import { withMaxStateDatabaseReadSnapshot } from "../../state/max-state-db-readonly.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import * as workerStore from "../../state/aurotrone-state-worker-store.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import * as workerStore from "../../state/max-state-worker-store.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../../utils/message-channel-constants.js";
 import { requireNodeSqlite } from "../node-sqlite.js";
 import { SQLITE_WORKER_MAX_MESSAGE_BYTES } from "../sqlite-worker-contract.js";
@@ -59,7 +59,7 @@ const service = getSessionBindingService();
 
 aroundEach(async (runTest) => {
   try {
-    await withAurotroneTestState({ label: "current-bindings" }, runTest);
+    await withMaxTestState({ label: "current-bindings" }, runTest);
   } finally {
     vi.restoreAllMocks();
   }
@@ -120,7 +120,7 @@ async function prepare(conversation: SessionBindingRecord["conversation"]) {
 }
 
 function bindingRows(columns = "*") {
-  return openAurotroneStateDatabase().db.prepare(
+  return openMaxStateDatabase().db.prepare(
     `SELECT ${columns} FROM current_conversation_bindings WHERE binding_id = ?`,
   );
 }
@@ -154,7 +154,7 @@ function seed(...records: SessionBindingRecord[]) {
 }
 
 function allRows() {
-  return openAurotroneStateDatabase()
+  return openMaxStateDatabase()
     .db.prepare("SELECT * FROM current_conversation_bindings ORDER BY binding_key")
     .all();
 }
@@ -206,7 +206,7 @@ it("reads an ordered, captured selection without creating or repairing stored bi
   const requestedBase = { ...base.conversation };
   const refs = [child.conversation, expired.conversation, requestedBase];
   expect(await readSelection(refs)).toEqual([null, null, null]);
-  await expect(fs.stat(resolveAurotroneStateSqlitePath())).rejects.toMatchObject({
+  await expect(fs.stat(resolveMaxStateSqlitePath())).rejects.toMatchObject({
     code: "ENOENT",
   });
   seed(base, expired);
@@ -222,7 +222,7 @@ it("selects live binding facts even inside an older retained discovery snapshot"
   const child = record("child");
   const base = record("base");
   seed(base);
-  await withAurotroneStateDatabaseReadSnapshot(async () => {
+  await withMaxStateDatabaseReadSnapshot(async () => {
     seed(child);
     expect(await inspectRecord(child.conversation)).toBeNull();
     expect(await readSelection([child.conversation, base.conversation])).toEqual([child, base]);
@@ -232,7 +232,7 @@ it("selects live binding facts even inside an older retained discovery snapshot"
 it("keeps inspection noncreating and performs durable read, expiry, and scoped touch without host data SQL", async () => {
   const current = record("conversation");
   expect(await inspectRecord(current.conversation)).toBeNull();
-  await expect(fs.stat(resolveAurotroneStateSqlitePath())).rejects.toMatchObject({
+  await expect(fs.stat(resolveMaxStateSqlitePath())).rejects.toMatchObject({
     code: "ENOENT",
   });
 
@@ -300,7 +300,7 @@ it.each(["touch", "remove"] as const)(
         seed(held);
       }
       if (condition === "malformed") {
-        runAurotroneStateWriteTransaction(({ db }) => {
+        runMaxStateWriteTransaction(({ db }) => {
           db.prepare(
             "UPDATE current_conversation_bindings SET record_json = ? WHERE binding_id = ?",
           ).run("{", held.bindingId);
@@ -326,8 +326,8 @@ it.each(["touch", "remove"] as const)(
 
 it("reuses resolved bindings until sync or worker writes publish new facts", async () => {
   const original = record("cached");
-  openAurotroneStateDatabase();
-  const run = vi.spyOn(workerStore, "runAurotroneStateWorkerOperation");
+  openMaxStateDatabase();
+  const run = vi.spyOn(workerStore, "runMaxStateWorkerOperation");
   const cached = async (expected: SessionBindingRecord | null) => {
     run.mockClear();
     const resolved = await resolveRecord(original.conversation);
@@ -353,7 +353,7 @@ it("reuses resolved bindings until sync or worker writes publish new facts", asy
   await cached(null);
 });
 it("keeps a prepared selection current after a completed no-op worker resolve", async () => {
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   const conversation = internalConversation("missing-prepared");
   const prepared = await prepare(conversation);
   const changes = recordEvents((change) =>
@@ -500,7 +500,7 @@ it.each(["replaced", "removed", "expired", "malformed"] as const)(
     });
     const original = record("valid-batch", "default", { targetSessionKey: "agent:main:valid" });
     seed(expired, original);
-    const database = openAurotroneStateDatabase();
+    const database = openMaxStateDatabase();
     const env = { ...process.env };
     const foreign = new (requireNodeSqlite().DatabaseSync)(database.path);
     const replacement =
@@ -527,7 +527,7 @@ it.each(["replaced", "removed", "expired", "malformed"] as const)(
           {
             open: () => database,
             write: (operation, options) =>
-              runAurotroneStateWriteTransaction(operation, { database, env }, options),
+              runMaxStateWriteTransaction(operation, { database, env }, options),
             writeAdmitted: () => {
               throw new Error("Conversation bindings retain their custom admission");
             },
@@ -569,7 +569,7 @@ it.each(["replaced", "removed", "expired", "malformed"] as const)(
 
 it("batches generic and account-owned bindings without caller-thread SQL", async () => {
   const manager = createManager(managerOptions());
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   const hostSql = observeHostDataSql();
   onTestFinished(() => hostSql.restore());
   onTestFinished(() => manager.stop());
@@ -683,7 +683,7 @@ it("commits oversized expiry batches and retires binding coverage before replyin
   for (let index = 0; index < 17; index++) {
     seed(record(`${index}:${suffix}`, "default", { bindingId: `expired-${index}`, expiresAt: 1 }));
   }
-  const { db } = openAurotroneStateDatabase();
+  const { db } = openMaxStateDatabase();
   const count = () =>
     db.prepare("SELECT count(*) AS count FROM current_conversation_bindings").get();
   expect(count()).toEqual({ count: 17 });
@@ -706,7 +706,7 @@ it("runs the V2 account manager's complete persistence lifecycle in workers", as
     }),
   );
   expect(manager).not.toHaveProperty("bindConversation");
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   const hostSql = observeHostDataSql();
   onTestFinished(() => hostSql.restore());
   onTestFinished(() => manager.stop());

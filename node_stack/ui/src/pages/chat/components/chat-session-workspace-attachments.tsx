@@ -314,11 +314,11 @@ export function TranscriptAttachmentRow(props: {
           {(reason) => (
             <span role="status">
               <Show when={compact()} fallback={reason()}>
-                <aurotrone-tooltip prop:content={reason()} prop:openOnClick>
+                <max-tooltip prop:content={reason()} prop:openOnClick>
                   <button type="button" class={GLYPH_BUTTON} aria-label={reason()}>
                     <Icon name="circleAlert" />
                   </button>
-                </aurotrone-tooltip>
+                </max-tooltip>
               </Show>
             </span>
           )}

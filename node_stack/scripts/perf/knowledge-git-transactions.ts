@@ -33,7 +33,7 @@ const iterations = integer("iterations"),
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    const prefix = "aurotrone/plugin-sdk/";
+    const prefix = "max/plugin-sdk/";
     return nextResolve(
       specifier.startsWith(prefix)
         ? pathToFileURL(path.join(repo, "src/plugin-sdk", `${specifier.slice(prefix.length)}.ts`))

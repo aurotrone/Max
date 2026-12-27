@@ -3,7 +3,7 @@ import {
   loadAuthProfileStoreForRuntimeAsync,
   updateAuthProfileStoreWithLock,
   type AuthProfileCredential,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 
 export async function writeQaAuthProfiles(params: {
   agentId: string | undefined;
@@ -46,7 +46,7 @@ export async function readQaAuthProfiles(agentDir: string): Promise<{
   const store = await loadAuthProfileStoreForRuntimeAsync(
     agentDir,
     { inheritedAuthDir: agentDir, readOnly: true, externalCli: { mode: "none" } },
-    { ...process.env, AUROTRONE_STATE_DIR: path.resolve(agentDir, "../../..") },
+    { ...process.env, MAX_STATE_DIR: path.resolve(agentDir, "../../..") },
   );
   return {
     version: store.version,

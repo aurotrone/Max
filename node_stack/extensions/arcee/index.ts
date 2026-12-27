@@ -1,11 +1,11 @@
-import { buildOpenAICompatibleLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { buildOpenAICompatibleLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
 import {
   readConfiguredProviderCatalogEntries,
   resolveMergedModelProviderConfig,
   type ProviderCatalogContext,
-} from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import { buildProviderReplayFamilyHooks } from "max/plugin-sdk/provider-model-shared";
 import {
   applyArceeOnboardConfig,
   applyArceeOpenRouterOnboardConfig,

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import { getAiTransportHost } from "@aurotrone/ai";
+import { getAiTransportHost } from "@max/ai";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
@@ -87,8 +87,8 @@ it.for(["late-preparation", "callback-tail", "cancel-tail"] as const)(
       await withEnvAsync(
         {
           ...createColdPluginHermeticEnv(root, { bundledPluginsDir: roots.makeTempDir() }),
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_STATE_DIR: path.join(root, "state"),
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_STATE_DIR: path.join(root, "state"),
         },
         async () => {
           const parent = new AsyncWorkScope();

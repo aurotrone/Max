@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { formatToolDetail, resolveToolDisplay } from "./tool-display.js";
 
 const cases = [
-  ["rg --files autonomy .aurotrone 2>/dev/null", "list files in .aurotrone"],
+  ["rg --files autonomy .max 2>/dev/null", "list files in .max"],
   ["rg --files -g '*.ts'", "list files"],
   ["rg --files -t ts src", "list files in src"],
   ["rg --files --glob=*.ts src", "list files in src"],

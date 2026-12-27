@@ -25,7 +25,7 @@ import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runt
 import * as pluginLifecycleLease from "../plugins/plugin-lifecycle-lease.js";
 import { getActiveGatewayRootWorkHolders } from "../process/gateway-work-admission.js";
 import { readAgentDeletionJournalAsync } from "../state/agent-deletion-journal.js";
-import { AurotroneStateLeaseAcquisitionError } from "../state/aurotrone-state-lease-error.js";
+import { MaxStateLeaseAcquisitionError } from "../state/max-state-lease-error.js";
 import { setCanonicalUserPreferences } from "../state/user-preferences.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
 import {
@@ -33,9 +33,9 @@ import {
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import * as configReload from "./config-reload.js";
 import * as agentDatabases from "./server-reload-agent-databases.js";
@@ -57,7 +57,7 @@ const token = "agent-config-readiness-token";
 const recoveryRestart = vi.fn(() => {
   throw new Error("Agent mutations must hot-apply without a recovery restart");
 });
-let state: AurotroneTestState;
+let state: MaxTestState;
 let claim: Awaited<ReturnType<typeof acquireTestPortBlock>>;
 let owner: Awaited<ReturnType<typeof acquireGatewayLock>>;
 let server: Awaited<ReturnType<typeof startGatewayServer>>;
@@ -115,17 +115,17 @@ beforeAll(async () => {
         creationBookkeepingCompleted.resolve();
       }
     });
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "agent-config-readiness",
     env: {
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_TEST_MINIMAL_GATEWAY: "0",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
   });
   await state.writeConfig({
@@ -214,10 +214,10 @@ it("publishes agent mutations before acknowledging immediate session and roster 
       PATH: process.env.PATH,
       SystemRoot: process.env.SystemRoot,
       ...state.envVars,
-      AUROTRONE_GATEWAY_TOKEN: token,
-      AUROTRONE_GATEWAY_URL: "ws://127.0.0.1:1",
-      AUROTRONE_NO_RESPAWN: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_GATEWAY_TOKEN: token,
+      MAX_GATEWAY_URL: "ws://127.0.0.1:1",
+      MAX_NO_RESPAWN: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
   }).then((result) => {
     expect(result.code, result.stderr).toBe(0);
@@ -380,7 +380,7 @@ it("publishes overlapping mutations from two operators", async ({ signal }) => {
                 expect(result.reason.message).toContain(
                   `agent deletion core:agent-deletion/${overlapAgentId} is held by `,
                 );
-                expect(result.reason.message).toContain("code=AUROTRONE_STATE_LEASE_HELD");
+                expect(result.reason.message).toContain("code=MAX_STATE_LEASE_HELD");
               }
               const workspace = path.join(state.home, overlapAgentId);
               const journal = await readAgentDeletionJournalAsync(overlapAgentId);
@@ -553,7 +553,7 @@ it("reports unavailable publication and saved-only mutations", async ({ signal }
         );
       } else {
         acquire.mockRejectedValue(
-          new AurotroneStateLeaseAcquisitionError("plugin lifecycle lease", {
+          new MaxStateLeaseAcquisitionError("plugin lifecycle lease", {
             kind: "store-unavailable",
             reason,
           }),

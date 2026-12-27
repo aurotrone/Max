@@ -54,12 +54,12 @@ function installedPlugin(
   origin: InstalledPluginIndexRecord["origin"],
   overrides: Partial<InstalledPluginIndexRecord>,
 ): InstalledPluginIndexRecord {
-  const rootDir = `${origin === "global" ? "/Users/test/.aurotrone/plugins" : "/repo/extensions"}/${pluginId}`;
+  const rootDir = `${origin === "global" ? "/Users/test/.max/plugins" : "/repo/extensions"}/${pluginId}`;
   return {
     pluginId,
     origin,
     rootDir,
-    manifestPath: `${rootDir}/aurotrone.plugin.json`,
+    manifestPath: `${rootDir}/max.plugin.json`,
     manifestHash: "hash",
     enabled: true,
     startup: { sidecar: false, memory: false, agentHarnesses: [] },
@@ -86,9 +86,9 @@ function npmSource(
 
 function vllmPluginWithPackageInstall(): InstalledPluginIndexRecord {
   return installedPlugin("vllm", "global", {
-    packageName: "@aurotrone/vllm",
+    packageName: "@max/vllm",
     packageInstall: {
-      npm: npmSource("@aurotrone/vllm-fork", "1.0.0", "sha512-old"),
+      npm: npmSource("@max/vllm-fork", "1.0.0", "sha512-old"),
       warnings: [],
     },
   });
@@ -118,7 +118,7 @@ function authChoice(pluginId: string, choiceLabel: string) {
 }
 
 type OfficialEntry = ReturnType<ListOfficialExternalProviderCatalogEntries>[number];
-type OfficialManifest = NonNullable<OfficialEntry["aurotrone"]>;
+type OfficialManifest = NonNullable<OfficialEntry["max"]>;
 function officialProvider(
   id: string,
   label: string,
@@ -126,10 +126,10 @@ function officialProvider(
   install: OfficialManifest["install"],
 ): OfficialEntry {
   return {
-    name: `@aurotrone/${id}-provider`,
+    name: `@max/${id}-provider`,
     source: "official",
     kind: "provider",
-    aurotrone: { plugin: { id, label }, providers: [provider], install },
+    max: { plugin: { id, label }, providers: [provider], install },
   };
 }
 
@@ -142,7 +142,7 @@ describe("provider install catalog", () => {
   });
 
   it("merges manifest auth-choice metadata with registry install metadata", () => {
-    const npm = npmSource("@aurotrone/openai", "1.2.3", "sha512-openai");
+    const npm = npmSource("@max/openai", "1.2.3", "sha512-openai");
     const local = { path: "extensions/openai" };
     const choice = {
       ...authChoice("openai", "OpenAI API key"),
@@ -151,7 +151,7 @@ describe("provider install catalog", () => {
     };
     mockInstalled([
       installedPlugin("openai", "bundled", {
-        packageName: "@aurotrone/openai",
+        packageName: "@max/openai",
         packageInstall: {
           defaultChoice: "npm",
           npm,
@@ -168,7 +168,7 @@ describe("provider install catalog", () => {
         label: "OpenAI",
         origin: "bundled",
         install: {
-          npmSpec: "@aurotrone/openai@1.2.3",
+          npmSpec: "@max/openai@1.2.3",
           localPath: "extensions/openai",
           defaultChoice: "npm",
           expectedIntegrity: "sha512-openai",
@@ -213,7 +213,7 @@ describe("provider install catalog", () => {
             },
           ],
         },
-        { npmSpec: "@aurotrone/qwen-provider" },
+        { npmSpec: "@max/qwen-provider" },
       ),
     ]);
 
@@ -232,15 +232,15 @@ describe("provider install catalog", () => {
     mockInstalled([vllmPluginWithPackageInstall()], {
       vllm: {
         source: "npm",
-        spec: "@aurotrone/vllm",
-        resolvedSpec: "@aurotrone/vllm@2.0.0",
+        spec: "@max/vllm",
+        resolvedSpec: "@max/vllm@2.0.0",
         integrity: "sha512-vllm",
       },
     });
     resolveManifestProviderAuthChoices.mockReturnValue([vllmChoice]);
 
     expect(resolveProviderInstallCatalogEntry("vllm")?.install).toEqual({
-      npmSpec: "@aurotrone/vllm@2.0.0",
+      npmSpec: "@max/vllm@2.0.0",
       expectedIntegrity: "sha512-vllm",
       defaultChoice: "npm",
     });
@@ -250,15 +250,15 @@ describe("provider install catalog", () => {
     mockInstalled([vllmPluginWithPackageInstall()], {
       vllm: {
         source: "aurohub",
-        spec: "aurohub:aurotrone/vllm@2026.5.2",
+        spec: "aurohub:max/vllm@2026.5.2",
         integrity: "sha256-auropack",
-        aurohubPackage: "aurotrone/vllm",
+        aurohubPackage: "max/vllm",
       },
     });
     resolveManifestProviderAuthChoices.mockReturnValue([vllmChoice]);
 
     expect(resolveProviderInstallCatalogEntry("vllm")?.install).toEqual({
-      aurohubSpec: "aurohub:aurotrone/vllm@2026.5.2",
+      aurohubSpec: "aurohub:max/vllm@2026.5.2",
       defaultChoice: "aurohub",
     });
   });
@@ -280,12 +280,12 @@ describe("provider install catalog", () => {
   it("ignores malformed persisted package install metadata", () => {
     mockInstalled([
       installedPlugin("openai", "bundled", {
-        packageName: "@aurotrone/openai",
+        packageName: "@max/openai",
         packageInstall: {
           defaultChoice: "npm",
           npm: {
             spec: 12,
-            packageName: "@aurotrone/openai",
+            packageName: "@max/openai",
             selectorKind: "exact-version",
             exactVersion: true,
             pinState: "exact-with-integrity",
@@ -330,7 +330,7 @@ describe("provider install catalog", () => {
       cliDescription: "Codex key",
     };
     const install = {
-      npmSpec: "@aurotrone/codex",
+      npmSpec: "@max/codex",
       defaultChoice: "npm" as const,
       minHostVersion: ">=2026.8.1",
     };
@@ -347,15 +347,15 @@ describe("provider install catalog", () => {
           },
           install,
         ),
-        name: "@aurotrone/codex",
+        name: "@max/codex",
       },
     ]);
 
     const installSource: PluginInstallSourceInfo = {
       defaultChoice: "npm",
       npm: {
-        spec: "@aurotrone/codex",
-        packageName: "@aurotrone/codex",
+        spec: "@max/codex",
+        packageName: "@max/codex",
         selectorKind: "none",
         exactVersion: false,
         pinState: "floating-without-integrity",

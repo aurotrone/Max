@@ -35,16 +35,16 @@ describe("gateway startup plan under bundledDiscovery compat", () => {
 
   it("keeps provider owners while omitted non-providers remain strict", async () => {
     const compatRoot = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-plan-compat-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "max-plan-compat-")),
     );
     const plainRoot = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-plan-plain-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "max-plan-plain-")),
     );
-    const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+    const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
     try {
-      setTestEnvValue("AUROTRONE_STATE_DIR", compatRoot);
+      setTestEnvValue("MAX_STATE_DIR", compatRoot);
       writeConfigMachineState("plugins.bundledDiscovery", "compat");
-      setTestEnvValue("AUROTRONE_STATE_DIR", plainRoot);
+      setTestEnvValue("MAX_STATE_DIR", plainRoot);
       clearBundledDiscoveryModeMemo();
 
       const { index, manifestRegistry } = buildStartupFixture();
@@ -60,7 +60,7 @@ describe("gateway startup plan under bundledDiscovery compat", () => {
         agents: { defaults: { model: { primary: "openai/gpt-5.4" } } },
         plugins: { allow: ["some-other-plugin"] },
       };
-      const planEnv = { ...process.env, AUROTRONE_STATE_DIR: compatRoot };
+      const planEnv = { ...process.env, MAX_STATE_DIR: compatRoot };
 
       const compatPlan = resolveGatewayStartupPluginPlanFromRegistry({
         config,

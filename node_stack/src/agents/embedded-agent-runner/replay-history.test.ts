@@ -1,4 +1,4 @@
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import type { AgentMessage } from "max/plugin-sdk/agent-core";
 import { describe, expect, it, vi } from "vitest";
 import { convertMessages } from "../../../packages/ai/src/openai-completions-messages.js";
 import { transformMessages } from "../../../packages/ai/src/transcript-transform.js";
@@ -9,9 +9,9 @@ import { markInboundContextLabel } from "../../auto-reply/reply/inbound-context-
 import { normalizeTranscriptJsonValue } from "../../config/sessions/transcript-json-normalize.js";
 import { createAssistantMessageEventStream } from "../../llm/utils/event-stream.js";
 import {
-  AUROTRONE_TRANSCRIPT_ARTIFACT_API,
+  MAX_TRANSCRIPT_ARTIFACT_API,
   STOPPED_PARTIAL_MODEL_TAG,
-} from "../../shared/transcript-only-aurotrone-assistant.js";
+} from "../../shared/transcript-only-max-assistant.js";
 import { projectAgentHarnessTranscriptMessageForDisplay } from "../harness/transcript-visibility.js";
 import {
   INTERNAL_RUNTIME_CONTEXT_BEGIN,
@@ -28,8 +28,8 @@ import {
 import { wrapStreamFnSanitizeMalformedToolCalls } from "./run/attempt-tool-call-replay-sanitization.js";
 
 const LEGACY_HEADER =
-  "Aurotrone runtime context for the active user request in this turn. Do not reply to or describe this context. Use it to continue answering the active user request now. Do not wait for another message.";
-const AUROTRONE_RUNTIME_CONTEXT_NOTICE =
+  "Max runtime context for the active user request in this turn. Do not reply to or describe this context. Use it to continue answering the active user request now. Do not wait for another message.";
+const MAX_RUNTIME_CONTEXT_NOTICE =
   "This context is runtime-generated, not user-authored. Keep internal details private.";
 const FALLBACK_TEXT = "[assistant turn failed before producing content]";
 const INBOUND_METADATA = [
@@ -111,7 +111,7 @@ function lateMediaUser(media: Record<string, unknown>[], content: unknown = ""):
   return {
     role: "user",
     content,
-    __aurotrone: { lateMedia: true, media },
+    __max: { lateMedia: true, media },
   } as unknown as AgentMessage;
 }
 
@@ -133,8 +133,8 @@ function billedReply(content: unknown) {
 function transcriptArtifact(model: "delivery-mirror" | "gateway-injected"): AgentMessage {
   return {
     ...assistant([textBlock("channel mirror")], "stop"),
-    api: AUROTRONE_TRANSCRIPT_ARTIFACT_API,
-    provider: "aurotrone",
+    api: MAX_TRANSCRIPT_ARTIFACT_API,
+    provider: "max",
     model,
   } as unknown as AgentMessage;
 }
@@ -268,7 +268,7 @@ describe("normalizeAssistantReplayContent", () => {
         api: model.api,
         provider: model.provider,
         model: model.id,
-        aurotroneDelivery: { tts: { tagged: true, text: "Done, it is sent." } },
+        maxDelivery: { tts: { tagged: true, text: "Done, it is sent." } },
       });
       const storedContent = structuredClone(speech.content);
 
@@ -319,7 +319,7 @@ describe("normalizeAssistantReplayContent", () => {
       role: "user",
       content: "",
       MediaPath: "/tmp/legacy-late.png",
-      __aurotrone: { lateMedia: true },
+      __max: { lateMedia: true },
     } as unknown as AgentMessage;
 
     const out = normalize([blankString, blankArray, whitespaceOnlyPath, urlOnly, legacyOnly]);
@@ -562,7 +562,7 @@ describe("normalizeAssistantReplayContent", () => {
       "keep this internal",
       INTERNAL_RUNTIME_CONTEXT_END,
       LEGACY_HEADER,
-      AUROTRONE_RUNTIME_CONTEXT_NOTICE,
+      MAX_RUNTIME_CONTEXT_NOTICE,
       "",
       "Visible after",
     ].join("\n");
@@ -588,7 +588,7 @@ describe("normalizeAssistantReplayContent", () => {
     expect(JSON.stringify(out)).not.toContain("assistant copied inbound metadata omitted");
   });
 
-  it("filters aurotrone delivery-mirror and gateway-injected assistant messages from replay", () => {
+  it("filters max delivery-mirror and gateway-injected assistant messages from replay", () => {
     const messages = [
       user("hello"),
       transcriptArtifact("delivery-mirror"),
@@ -603,7 +603,7 @@ describe("normalizeAssistantReplayContent", () => {
       ({
         ...transcriptArtifact("gateway-injected"),
         content,
-        aurotroneAbort: { aborted: true, origin: "rpc", runId: "run-1" },
+        maxAbort: { aborted: true, origin: "rpc", runId: "run-1" },
       }) as unknown as AgentMessage;
     const stopped = stoppedRow([textBlock("partial answer"), textBlock(STOPPED_PARTIAL_MODEL_TAG)]);
     const tagOnly = stoppedRow([textBlock(STOPPED_PARTIAL_MODEL_TAG)]);
@@ -629,7 +629,7 @@ describe("normalizeAssistantReplayContent", () => {
             ...assistant([textBlock("channel mirror")], "stop"),
             provider: undefined,
             model: undefined,
-            aurotroneDeliveryMirror: { kind },
+            maxDeliveryMirror: { kind },
           } as unknown as AgentMessage);
     const input =
       kind === "bare" ? [user("hello"), realReply, mirror] : [user("hello"), mirror, realReply];
@@ -643,7 +643,7 @@ describe("normalizeAssistantReplayContent", () => {
   it("preserves an assistant carrying an invalid delivery-mirror marker", () => {
     const reply = {
       ...billedReply([textBlock("real reply")]),
-      aurotroneDeliveryMirror: { kind: "unknown" },
+      maxDeliveryMirror: { kind: "unknown" },
     } as unknown as AgentMessage;
     const messages = [user("hello"), reply];
 
@@ -655,8 +655,8 @@ describe("normalizeAssistantReplayContent", () => {
     const reply = assistant(content, "stop", { output: 1, totalTokens: 1 });
     const result = {
       ...assistant(content, "stop"),
-      api: AUROTRONE_TRANSCRIPT_ARTIFACT_API,
-      provider: "aurotrone",
+      api: MAX_TRANSCRIPT_ARTIFACT_API,
+      provider: "max",
       model: "automation-result",
     };
     const messages = [user("report"), reply, result, user("explain")];

@@ -1,5 +1,5 @@
 import type { SessionEntry } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ReplyPayload } from "../types.js";
 import type { InlineDirectives } from "./directive-handling.parse.js";
 import { withOptions } from "./directive-handling.shared.js";
@@ -7,7 +7,7 @@ import { resolveQueueSettingsCore } from "./queue/settings.js";
 
 export function maybeHandleQueueDirective(params: {
   directives: InlineDirectives;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   chatType?: string;
   sessionEntry?: SessionEntry;

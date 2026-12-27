@@ -3,19 +3,19 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { getEnvironmentData } from "node:worker_threads";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import { Client } from "pg";
 import { afterAll, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { capturePostgresBackup } from "../snapshot/database-backup.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
   CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION,
-  AUROTRONE_STATE_SCHEMA_VERSION,
-} from "../state/aurotrone-state-db-contract.js";
-import { admitStatePostgres, stateEngineSchema } from "../state/aurotrone-state-db-engine.js";
-import { admitAurotroneMaintenanceLiveAuthorityReads } from "../state/aurotrone-state-maintenance-context.js";
-import { advanceStateSchemaContentVersion } from "../state/aurotrone-state-schema-publication.js";
+  MAX_STATE_SCHEMA_VERSION,
+} from "../state/max-state-db-contract.js";
+import { admitStatePostgres, stateEngineSchema } from "../state/max-state-db-engine.js";
+import { admitMaxMaintenanceLiveAuthorityReads } from "../state/max-state-maintenance-context.js";
+import { advanceStateSchemaContentVersion } from "../state/max-state-schema-publication.js";
 import {
   prepareClientCredentialMigration,
   recoverClientCredentialStore,
@@ -31,7 +31,7 @@ import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { isPostgresSqlConnection } from "./sql-connection.js";
 import { runSqliteImmediateTransactionSync } from "./sqlite-transaction.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const directories = useAutoCleanupTempDirTracker(afterAll);
 const namespaces = new Set<string>();
@@ -52,11 +52,11 @@ afterAll(async () => {
 
 async function fixture() {
   const root = directories.make("client-pg-migration-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  const pathname = path.join(root, "state", "aurotrone.sqlite");
+  const env = { ...process.env, MAX_STATE_DIR: root };
+  const pathname = path.join(root, "state", "max.sqlite");
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   const anchor = openNodeSqliteDatabase(pathname);
-  const maintenance = createAurotroneDatabaseMaintenanceScope({
+  const maintenance = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent() {},
     assertDatabaseAccess(databasePath) {
@@ -197,7 +197,7 @@ async function fixture() {
   capturedGeneration = createHash("sha256")
     .update(stableStringify({ source: captured.source, verification: captured.verification }))
     .digest("hex");
-  maintenance.run(() => admitAurotroneMaintenanceLiveAuthorityReads(pathname));
+  maintenance.run(() => admitMaxMaintenanceLiveAuthorityReads(pathname));
   const client = new Client({ connectionString: connection });
   await client.connect();
   await client.query(`SET search_path = "${namespace}"`);
@@ -293,7 +293,7 @@ describe.skipIf(!connection)(
           ).rows,
         ).toEqual([
           {
-            value_json: String(AUROTRONE_STATE_SCHEMA_VERSION),
+            value_json: String(MAX_STATE_SCHEMA_VERSION),
             updated_at_ms: f.cutoverContentVersionTimestamp,
           },
         ]);

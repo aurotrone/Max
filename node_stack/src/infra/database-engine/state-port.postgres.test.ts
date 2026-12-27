@@ -16,14 +16,14 @@ import {
   preparePostgresRestore,
   readBackupEngine,
 } from "../../snapshot/database-backup.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { admitDatabasePortDescriptor } from "./port-descriptor.js";
 import { sqliteDatabasePortProvider } from "./port-provider.js";
 import { inspectDatabasePort, materializeDatabasePort } from "./port.worker.js";
 import { statePortProvider } from "./state-port.js";
 
-const configured = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 
@@ -52,9 +52,9 @@ describe.skipIf(!connection)("shared-state database port", () => {
     for (const fragment of descriptor.fragments ?? []) {
       source.exec(fragment.sqlite);
     }
-    source.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION};
-      INSERT INTO schema_meta VALUES ('primary', 'global', ${AUROTRONE_STATE_SCHEMA_VERSION}, NULL, NULL, 1, 1);
-      INSERT INTO config_machine_state VALUES ('state.schema.contentVersion', '${AUROTRONE_STATE_SCHEMA_VERSION - 1}', 1);
+    source.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION};
+      INSERT INTO schema_meta VALUES ('primary', 'global', ${MAX_STATE_SCHEMA_VERSION}, NULL, NULL, 1, 1);
+      INSERT INTO config_machine_state VALUES ('state.schema.contentVersion', '${MAX_STATE_SCHEMA_VERSION - 1}', 1);
       INSERT INTO skill_workshop_activity (agent_id, skill_name, changed_at_ms) VALUES
         ('alpha', 'deploy', 1794000000123), ('beta', 'deploy', 1794000000456);
       INSERT INTO session_inbox (target_agent_id, target_session_key, kind, idempotency_key, payload_json, state, created_at, updated_at)
@@ -87,7 +87,7 @@ describe.skipIf(!connection)("shared-state database port", () => {
     });
     const blobMd5 = createHash("md5").update(blob).digest("hex");
     expect(descriptor.inspectSqliteSource!(source)).toEqual({
-      version: AUROTRONE_STATE_SCHEMA_VERSION,
+      version: MAX_STATE_SCHEMA_VERSION,
       migrationRequired: false,
       pendingColumns: {},
     });
@@ -169,10 +169,10 @@ describe.skipIf(!connection)("shared-state database port", () => {
     {
       using anchor = openNodeSqliteDatabase(anchorPath);
       anchor.exec(
-        "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+        "CREATE TABLE max_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
       );
       anchor
-        .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
+        .prepare("INSERT INTO max_engine_anchor VALUES (?, 'postgres', ?)")
         .run(storeId, namespace);
     }
     await descriptor.admit!(anchorPath, { connection: connection!, schemaPrefix: "test" });
@@ -241,7 +241,7 @@ describe.skipIf(!connection)("shared-state database port", () => {
         `INSERT INTO "${namespace}".audit_events (event_id, source_id, source_sequence, occurred_at, kind, action, status, actor_type, actor_id) VALUES ('next', 'next', 3, 1, 'test', 'test', 'ok', 'test', 'test') RETURNING sequence`,
       ),
     ).toEqual([{ sequence: "9007199254741000" }]);
-    for (const marker of ["{", String(AUROTRONE_STATE_SCHEMA_VERSION + 1)]) {
+    for (const marker of ["{", String(MAX_STATE_SCHEMA_VERSION + 1)]) {
       await client.query(
         `UPDATE "${namespace}".config_machine_state SET value_json = $1 WHERE state_key = 'state.schema.contentVersion'`,
         [marker],
@@ -252,7 +252,7 @@ describe.skipIf(!connection)("shared-state database port", () => {
     }
     await client.query(
       `UPDATE "${namespace}".config_machine_state SET value_json = $1 WHERE state_key = 'state.schema.contentVersion'`,
-      [String(AUROTRONE_STATE_SCHEMA_VERSION - 1)],
+      [String(MAX_STATE_SCHEMA_VERSION - 1)],
     );
     await client.query(`DROP INDEX "${namespace}".idx_state_leases_owner`);
     await expect(

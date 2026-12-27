@@ -32,18 +32,18 @@ it("shows a late pull request without remounting the composer", async () => {
     ...props,
     pullRequests: [
       {
-        owner: "aurotrone",
-        repo: "aurotrone",
+        owner: "max",
+        repo: "max",
         number: 42,
         branch: "demo",
         title: "Publish the demo",
         state: "open",
-        url: "https://github.com/aurotrone/aurotrone/pull/42",
+        url: "https://github.com/max/Max/pull/42",
       },
     ],
   });
   await waitForSolid(() =>
-    expect(container.querySelector(".chat-pr__number")?.textContent).toBe("aurotrone/aurotrone#42"),
+    expect(container.querySelector(".chat-pr__number")?.textContent).toBe("max/Max#42"),
   );
   expect(getComposerTextarea(container)).toBe(editor);
 });
@@ -110,7 +110,7 @@ it.each([false, undefined])(
   async (hasMessages) => {
     const container = createComposerContainer();
     const selector =
-      ".chat-conversation-loading, .loading-skeleton, aurotrone-panel-loading-skeleton";
+      ".chat-conversation-loading, .loading-skeleton, max-panel-loading-skeleton";
     let sawPlaceholder = false;
     const observer = new MutationObserver((records) => {
       sawPlaceholder ||= records.some(({ addedNodes }) =>

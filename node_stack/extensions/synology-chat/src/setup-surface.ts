@@ -1,4 +1,4 @@
-import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
+import { defineChannelSetupContract } from "max/plugin-sdk/channel-setup";
 import {
   createAllowFromSection,
   createSetupTranslator,
@@ -14,14 +14,14 @@ import {
   type ChannelSetupAdapter,
   type ChannelSetupInput,
   type ChannelSetupWizard,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/setup";
+  type MaxConfig,
+} from "max/plugin-sdk/setup";
 import {
   normalizeOptionalString,
   normalizeStringEntries,
   normalizeStringifiedEntries,
   normalizeStringifiedOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { getRawAccountConfig, listAccountIds, resolveAccount } from "./accounts.js";
 import { resolveSynologyHostedMediaRoute } from "./hosted-media-route.js";
 import type { SynologyChatChannelConfig } from "./types.js";
@@ -54,16 +54,16 @@ const SYNOLOGY_ALLOW_FROM_HELP_LINES = [
   `Docs: ${formatDocsLink("/channels/synology-chat", "channels/synology-chat")}`,
 ];
 
-function getChannelConfig(cfg: AurotroneConfig): SynologyChatChannelConfig {
+function getChannelConfig(cfg: MaxConfig): SynologyChatChannelConfig {
   return (cfg.channels?.[channel] as SynologyChatChannelConfig | undefined) ?? {};
 }
 
 function patchSynologyChatAccountConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   patch: Record<string, unknown>;
   clearFields?: string[];
-}): AurotroneConfig {
+}): MaxConfig {
   return patchScopedAccountConfig({
     cfg: params.cfg,
     channelKey: channel,
@@ -79,7 +79,7 @@ function patchSynologyChatAccountConfig(params: {
   });
 }
 
-function isSynologyChatConfigured(cfg: AurotroneConfig, accountId: string): boolean {
+function isSynologyChatConfigured(cfg: MaxConfig, accountId: string): boolean {
   const account = resolveAccount(cfg, accountId);
   return Boolean(account.token.trim() && account.incomingUrl.trim());
 }
@@ -122,7 +122,7 @@ function parseSynologyUserId(value: string): string | null {
   return /^\d+$/.test(cleaned) ? cleaned : null;
 }
 
-function resolveExistingAllowedUserIds(cfg: AurotroneConfig, accountId: string): string[] {
+function resolveExistingAllowedUserIds(cfg: MaxConfig, accountId: string): string[] {
   const raw = getRawAccountConfig(getChannelConfig(cfg), accountId).allowedUserIds;
   if (Array.isArray(raw)) {
     return normalizeStringifiedEntries(raw);

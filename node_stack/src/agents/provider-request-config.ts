@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { ModelDefinitionConfig } from "../config/types.js";
 import type {
   ConfiguredModelProviderRequest,
@@ -623,10 +623,10 @@ export function resolveProviderRequestHeaders(params: {
 }
 
 const MODEL_PROVIDER_REQUEST_TRANSPORT_SYMBOL = Symbol.for(
-  "aurotrone.modelProviderRequestTransport",
+  "max.modelProviderRequestTransport",
 );
 const MODEL_PROVIDER_REQUEST_ROUTE_FACTS_SYMBOL = Symbol.for(
-  "aurotrone.modelProviderRequestRouteFacts",
+  "max.modelProviderRequestRouteFacts",
 );
 
 type ProviderRequestRouteFacts = {

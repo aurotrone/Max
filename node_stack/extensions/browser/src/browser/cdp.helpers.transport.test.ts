@@ -4,7 +4,7 @@ import { expect, it, onTestFinished, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 import { fetchCdpChecked, fetchJson, fetchOk } from "./cdp.helpers.js";
 
-const credentials = "aurotrone:browser-cdp-transport-test";
+const credentials = "max:browser-cdp-transport-test";
 const EXPECTED_AUTHORIZATION = `Basic ${Buffer.from(credentials).toString("base64")}`;
 
 async function startServer(status = 200, streaming = true) {
@@ -22,7 +22,7 @@ async function startServer(status = 200, streaming = true) {
     if (streaming) {
       response.write('{"Browser":');
     } else {
-      response.end(JSON.stringify({ Browser: "Aurotrone transport fixture" }));
+      response.end(JSON.stringify({ Browser: "Max transport fixture" }));
     }
   });
   server.on("connection", (socket) => {
@@ -104,6 +104,6 @@ it("preserves authenticated CDP JSON responses with tuple headers", async () => 
   const url = new URL(server.url);
   url.password = "wrong-url-credential";
   await expect(fetchJson(url.toString(), 1_000, { headers })).resolves.toEqual({
-    Browser: "Aurotrone transport fixture",
+    Browser: "Max transport fixture",
   });
 });

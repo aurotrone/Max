@@ -9,7 +9,7 @@ import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -48,14 +48,14 @@ if (values.owner) {
 const parent = path.resolve(".local");
 await mkdir(parent, { recursive: true });
 const root = await mkdtemp(path.join(parent, "snapshot-holds-"));
-Object.assign(process.env, { AUROTRONE_STATE_DIR: root, AUROTRONE_HOME: root });
-const env = { ...process.env, AUROTRONE_STATE_DIR: root, AUROTRONE_HOME: root };
+Object.assign(process.env, { MAX_STATE_DIR: root, MAX_HOME: root });
+const env = { ...process.env, MAX_STATE_DIR: root, MAX_HOME: root };
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
 setRuntimeConfigSnapshot({
   logging: { level: "silent", consoleLevel: "silent", file: path.join(root, "run.log") },
 });
-const agent = await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const agent = await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const { replaceSessionEntryInDatabase } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-mutation.js");
 const { replaceSqliteTranscriptEventsInTransaction } =
@@ -101,14 +101,14 @@ const digest = (value: unknown) =>
 try {
   await runWithSqliteWorkerStateContext({ environment: env }, async () => {
     const options = { agentId: "main", env, path: path.join(root, "agent.sqlite") };
-    const database = agent.openAurotroneAgentDatabase(options);
+    const database = agent.openMaxAgentDatabase(options);
     const scope = {
       ...options,
       storePath: database.path,
       sessionId: "synthetic",
       sessionKey: "agent:main:synthetic",
     };
-    agent.runAurotroneAgentWriteTransaction(() => {
+    agent.runMaxAgentWriteTransaction(() => {
       replaceSessionEntryInDatabase(database, scope.sessionKey, {
         sessionId: scope.sessionId,
         updatedAt: 1,
@@ -129,7 +129,7 @@ try {
             type: "custom",
             id: "store",
             parentId: leaf,
-            customType: "aurotrone.code-mode-store",
+            customType: "max.code-mode-store",
             data: { set: { key: "kept" }, delete: [], networkContent: { key: false } },
           },
         ],
@@ -239,7 +239,7 @@ try {
           previous.sqlMs += event.durationMs;
           statements.set(id, previous);
         };
-        const channelOwner = channel("aurotrone.database.statement");
+        const channelOwner = channel("max.database.statement");
         channelOwner.subscribe(observe);
         const started = performance.now();
         let actual: unknown;
@@ -306,7 +306,7 @@ try {
     }
   });
 } finally {
-  await agent.closeAurotroneAgentDatabasesAsync(root);
-  await closeAurotroneStateDatabaseAsync();
+  await agent.closeMaxAgentDatabasesAsync(root);
+  await closeMaxStateDatabaseAsync();
   await rm(root, { recursive: true, force: true });
 }

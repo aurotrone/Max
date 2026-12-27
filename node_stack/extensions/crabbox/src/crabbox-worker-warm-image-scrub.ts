@@ -2,19 +2,19 @@ import { CRABBOX_RUNTIME_NODE_PATH } from "./crabbox-worker-script.js";
 
 export const SCRUB_WORKER_STATE = `set -eu
 ${CRABBOX_RUNTIME_NODE_PATH}
-worker_root="$HOME/.aurotrone/cloud-workers"
+worker_root="$HOME/.max/cloud-workers"
 node <<'CRABBOX_SCRUB_NODE_SCRIPT'
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
-const root = path.join(os.homedir(), ".aurotrone", "cloud-workers");
-const runtimeRoot = path.join(os.homedir(), ".aurotrone-worker", "node-runtimes") + path.sep;
+const root = path.join(os.homedir(), ".max", "cloud-workers");
+const runtimeRoot = path.join(os.homedir(), ".max-worker", "node-runtimes") + path.sep;
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 (async () => {
   // Setup grants never reach disk; only the runner's temporary CA files can remain.
   for (const tmpRoot of new Set(["/tmp", os.tmpdir()])) {
     for (const name of fs.readdirSync(tmpRoot)) {
-      if (!name.startsWith("aurotrone-setup-egress.")) continue;
+      if (!name.startsWith("max-setup-egress.")) continue;
       const staging = path.join(tmpRoot, name);
       const stat = fs.lstatSync(staging);
       if (stat.isDirectory() && stat.uid === process.getuid()) fs.rmSync(staging, { recursive: true });
@@ -43,7 +43,7 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
         throw error;
       }
       const runtime = fs.realpathSync(path.join(stateDir, "runtime"));
-      if (!runtime.startsWith(runtimeRoot) || cwd !== runtime || Number(fields[2]) !== pid || !env.includes("AUROTRONE_STATE_DIR=" + stateDir)) throw new Error("Cannot scrub a worker whose live node ownership does not match");
+      if (!runtime.startsWith(runtimeRoot) || cwd !== runtime || Number(fields[2]) !== pid || !env.includes("MAX_STATE_DIR=" + stateDir)) throw new Error("Cannot scrub a worker whose live node ownership does not match");
       return true;
     };
     if (!owned()) continue;
@@ -60,7 +60,7 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 })().catch((error) => { console.error(error.message); process.exitCode = 1; });
 CRABBOX_SCRUB_NODE_SCRIPT
 rm -rf "$worker_root"
-rm -rf "$HOME/.aurotrone-worker/workspaces"
+rm -rf "$HOME/.max-worker/workspaces"
 # Crabbox's forwarded-env cleanup only warns on failure; native images include its workdir.
 # Replace the shell for this final command so deleting its uploaded script cannot interrupt cleanup.
 exec rm -rf -- .crabbox/env .crabbox/env-* .crabbox/scripts

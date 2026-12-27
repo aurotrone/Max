@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { MigrationPlan, MigrationProviderPlugin } from "../../plugins/types.js";
 import { planProviderMemoryImport, withMemoryMigrationOffers } from "./memory-import.js";
 
@@ -76,7 +76,7 @@ function stubProvider(plan: MigrationPlan): MigrationProviderPlugin {
   };
 }
 
-const config = {} as AurotroneConfig;
+const config = {} as MaxConfig;
 
 describe("planProviderMemoryImport memory-only shaping", () => {
   it("rejects a plan with duplicate memory item ids", async () => {

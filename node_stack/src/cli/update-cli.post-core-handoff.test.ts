@@ -26,7 +26,7 @@ function exitingChild(code = 0) {
   return child;
 }
 function commitResult(env: NodeJS.ProcessEnv, result: unknown) {
-  const file = checks.requireValue(env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH, "child result");
+  const file = checks.requireValue(env.MAX_UPDATE_POST_CORE_RESULT_PATH, "child result");
   fsSync.writeFileSync(file, JSON.stringify(result));
   return file;
 }
@@ -46,7 +46,7 @@ const untilSignal = (signal: Promise<unknown>, updating: Promise<unknown>, messa
 
 const continueFreshPostCore = () =>
   cli.continuePostCoreUpdateInFreshProcess({
-    root: "/tmp/aurotrone-updated-root",
+    root: "/tmp/max-updated-root",
     channel: "stable",
     requestedChannel: null,
     opts: {},
@@ -71,7 +71,7 @@ it.each([true, false])(
     } else {
       vi.mocked(cli.resolveGatewayInstallEntrypoint).mockResolvedValueOnce(undefined);
     }
-    const root = "/tmp/aurotrone-updated-root";
+    const root = "/tmp/max-updated-root";
     const { runId } = cli.createUpdateRun({ trigger: "cli" });
     const result = await withUpdateCommandExecutor(runId, async (executor) => {
       const executorFence = await executor.enter(root);
@@ -95,7 +95,7 @@ it.each([true, false])(
 it.each(["spawn", "phase"])(
   "restores the exact plugin index revision when post-core %s fails",
   async (failureKind) => {
-    const root = f.createCaseDir("aurotrone-post-core-index");
+    const root = f.createCaseDir("max-post-core-index");
     vi.mocked(cli.resolveGatewayInstallEntrypoint).mockResolvedValue(
       path.join(root, "dist/entry.js"),
     );
@@ -103,7 +103,7 @@ it.each(["spawn", "phase"])(
     const previousPersistedIndex = {
       policyHash: "previous-policy",
       installRecords: {
-        msteams: { source: "npm", spec: "@aurotrone/msteams", resolvedVersion: "2026.5.28" },
+        msteams: { source: "npm", spec: "@max/msteams", resolvedVersion: "2026.5.28" },
       } satisfies Record<string, PluginInstallRecord>,
     };
     mocks.writePersistedInstalledPluginIndexInstallRecordsWithLease.mockResolvedValue({

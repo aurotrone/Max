@@ -16,17 +16,17 @@ export function getRenderedMarkdownMathSource(node: Node | null) {
 function selectedMathElements(range: Range) {
   const ancestor = range.commonAncestorContainer;
   const root = ancestor instanceof Element ? ancestor : ancestor.parentElement;
-  const enclosing = root?.closest("aurotrone-markdown-math");
+  const enclosing = root?.closest("max-markdown-math");
   const leaves = enclosing
     ? [enclosing]
-    : (root ?? document).getElementsByTagName("aurotrone-markdown-math");
+    : (root ?? document).getElementsByTagName("max-markdown-math");
   return Array.from(leaves).filter((leaf) => range.intersectsNode(leaf));
 }
 
 export function selectedMathHtml(range: Range, text: string) {
   const html = document.createElement("div");
   html.append(range.cloneContents());
-  const copies = Array.from(html.getElementsByTagName("aurotrone-markdown-math"));
+  const copies = Array.from(html.getElementsByTagName("max-markdown-math"));
   if (copies.length === 0) {
     html.textContent = text;
   } else {
@@ -101,7 +101,7 @@ export function rememberRenderedMarkdownMathSource(
 }
 
 function defineMarkdownMathElement(): void {
-  if (typeof customElements === "undefined" || customElements.get("aurotrone-markdown-math")) {
+  if (typeof customElements === "undefined" || customElements.get("max-markdown-math")) {
     return;
   }
 
@@ -135,7 +135,7 @@ function defineMarkdownMathElement(): void {
     }
   }
 
-  customElements.define("aurotrone-markdown-math", MarkdownMathElement);
+  customElements.define("max-markdown-math", MarkdownMathElement);
 }
 
 defineMarkdownMathElement();

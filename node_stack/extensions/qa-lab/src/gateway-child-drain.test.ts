@@ -21,7 +21,7 @@ vi.mock("./gateway-child-artifacts.js", () => ({
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.stubEnv("AUROTRONE_QA_KEEP_TEMP", undefined);
+  vi.stubEnv("MAX_QA_KEEP_TEMP", undefined);
   teardown.stopTree.mockReset().mockResolvedValue(undefined);
   teardown.preserve.mockReset().mockResolvedValue(undefined);
   teardown.remove.mockReset().mockResolvedValue(undefined);

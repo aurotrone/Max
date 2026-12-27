@@ -65,7 +65,7 @@ export function createStoredChatOutboxReader() {
   const notify = () => {
     invalidate();
     notifyListeners(listeners, undefined, (error) =>
-      console.error("[aurotrone] stored outbox reader listener failed", error),
+      console.error("[max] stored outbox reader listener failed", error),
     );
   };
   const markStale = () => {

@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from "node:util";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   WorkerProviderError,
   type WorkerProfile,
   type WorkerProvider,
   type WorkerResourceReceipt,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import type { LeaseCommandContext } from "./crabbox-worker-command.js";
 import { createCrabboxHeartbeatManager } from "./crabbox-worker-heartbeat.js";
 import type { ParsedInspect } from "./crabbox-worker-inspect.js";
@@ -86,7 +86,7 @@ import type { CrabboxState } from "./crabbox-worker-warm-image-store.js";
 import { createCrabboxWarmImageManager } from "./crabbox-worker-warm-image.js";
 
 type CrabboxWorkerProviderDependencies = {
-  aurotroneRoot?: string;
+  maxRoot?: string;
   wallpaperPath: string;
   state: CrabboxState;
   warn?: (message: string) => void;
@@ -99,13 +99,13 @@ export function createCrabboxWorkerProvider(
 ): WorkerProvider & { dispose: () => Promise<void>; images: CrabboxSnapshotActions } {
   const wallpaperBase64 = loadCrabboxWorkerWallpaperBase64(dependencies.wallpaperPath);
   const warn = dependencies.warn ?? (() => {});
-  const aurotroneRoot = dependencies.aurotroneRoot ?? process.cwd();
+  const maxRoot = dependencies.maxRoot ?? process.cwd();
   const heartbeats = createCrabboxHeartbeatManager({
     warn,
   });
   const providerAbort = new AbortController();
   const binaryResolver = createCrabboxWorkerBinaryResolver({
-    aurotroneRoot,
+    maxRoot,
     signal: providerAbort.signal,
     warn,
   });

@@ -1,5 +1,5 @@
-import { optionalPositiveIntegerSchema } from "aurotrone/plugin-sdk/channel-actions";
-import type { AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
+import { optionalPositiveIntegerSchema } from "max/plugin-sdk/channel-actions";
+import type { AnyAgentTool } from "max/plugin-sdk/plugin-entry";
 import { Type } from "typebox";
 
 export type FileTransferToolDescriptor = Pick<

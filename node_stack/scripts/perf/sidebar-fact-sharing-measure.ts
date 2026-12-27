@@ -46,7 +46,7 @@ assert(
 const output = path.resolve(values.output);
 const root = `${output}.state`;
 mkdirSync(root, { recursive: true });
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 writeFileSync(configPath, JSON.stringify({ plugins: { enabled: false } }));
 process.env = createGatewayBenchEnv(root, configPath, {
   startupTrace: false,

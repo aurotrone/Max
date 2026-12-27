@@ -2,9 +2,9 @@ import { DatabaseSync } from "node:sqlite";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createUpdateCommandExecutionGuards } from "../cli/update-cli/update-command-execution-guards.js";
-import * as existingWrites from "../state/aurotrone-state-db-existing-write.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as existingWrites from "../state/max-state-db-existing-write.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { isPostgresSqlConnection } from "./sql-connection.js";
 import { readSqliteBusyTimeout } from "./sqlite-busy-timeout.js";
 import { isSqliteLockError } from "./sqlite-error-diagnostics.js";
@@ -30,30 +30,30 @@ import {
 import { reconcileUpdateRunCandidatesInWorker } from "./update-run-reconciliation.worker.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterAll);
-let options: { env: { HOME: string; AUROTRONE_STATE_DIR: string } };
+let options: { env: { HOME: string; MAX_STATE_DIR: string } };
 let runId: string;
 let writer: ReturnType<typeof openUpdateRunWriter>;
 
 beforeAll(async () => {
   const home = dirs.make("update-run-contention-");
-  options = { env: { HOME: home, AUROTRONE_STATE_DIR: home } };
+  options = { env: { HOME: home, MAX_STATE_DIR: home } };
   createUpdateRun(
     { trigger: "cli", settlement: { reason: "fixture", detail: "fixture" } },
     options,
   );
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
 beforeEach(async () => {
   runId = createUpdateRun({ trigger: "cli" }, options).runId;
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   writer = openUpdateRunWriter(options);
 });
 
 afterEach(async () => {
   vi.restoreAllMocks();
   writer.close();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
 function busyError() {
@@ -141,14 +141,14 @@ it.each(["progress", "required", "transient"] as const)(
     expect(saved?.steps.some((step) => step.step === command.input.step.step)).toBe(
       kind === "transient",
     );
-    using competitor = new DatabaseSync(resolveAurotroneStateSqlitePath(options.env));
+    using competitor = new DatabaseSync(resolveMaxStateSqlitePath(options.env));
     competitor.exec("PRAGMA busy_timeout = 0; BEGIN IMMEDIATE; ROLLBACK;");
   },
 );
 
 it("warns on contended bookkeeping and still records the required outcome", () => {
   const write = vi
-    .spyOn(existingWrites, "runExistingAurotroneStateWriteTransaction")
+    .spyOn(existingWrites, "runExistingMaxStateWriteTransaction")
     .mockImplementationOnce(() => {
       throw busyError();
     });
@@ -172,7 +172,7 @@ it("warns on contended bookkeeping and still records the required outcome", () =
 
 it("keeps Gateway verification at the ordinary writer budget", () => {
   const write = vi
-    .spyOn(existingWrites, "runExistingAurotroneStateWriteTransaction")
+    .spyOn(existingWrites, "runExistingMaxStateWriteTransaction")
     .mockImplementationOnce(() => {
       throw busyError();
     });
@@ -198,7 +198,7 @@ it.each([true, false])(
       throw busyError();
     });
     expect(() => mutate(command)).toThrow(
-      handedOff ? /database is locked.*retry `aurotrone update`/ : /required recovery evidence/,
+      handedOff ? /database is locked.*retry `max update`/ : /required recovery evidence/,
     );
     expect(run).toHaveBeenCalledExactlyOnceWith(
       expect.any(Function),
@@ -220,7 +220,7 @@ it.each([true, false])(
 it("skips a real SQLite writer lock without waiting or creating a receipt", () => {
   const command = retentionCommand();
   command.input.busyTimeoutMs = 0;
-  const blocker = new DatabaseSync(resolveAurotroneStateSqlitePath(options.env));
+  const blocker = new DatabaseSync(resolveMaxStateSqlitePath(options.env));
   try {
     blocker.exec("BEGIN IMMEDIATE");
     expect(mutate(command)).toEqual({
@@ -305,7 +305,7 @@ it.each([
     ["transaction:free"],
   ],
 ])("leaves the writer free while the host decides %s admission", (_name, write, expected) => {
-  const competitor = new DatabaseSync(resolveAurotroneStateSqlitePath(options.env));
+  const competitor = new DatabaseSync(resolveMaxStateSqlitePath(options.env));
   competitor.exec("PRAGMA busy_timeout = 0");
   const observed: string[] = [];
   try {

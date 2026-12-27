@@ -2,8 +2,8 @@ import { once } from "node:events";
 import fs from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import path from "node:path";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveDebugProxySettings } from "aurotrone/plugin-sdk/proxy-capture";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { resolveDebugProxySettings } from "max/plugin-sdk/proxy-capture";
 import type { QaRunnerModelOption } from "../runner-contract.js";
 import {
   closeQaHttpServer,
@@ -143,7 +143,7 @@ function detectQaEvidenceArtifactContentType(filePath: string): string {
 }
 
 async function startQaGatewayLoop(params: { baseUrl: string }) {
-  const { qaChannelPlugin, setQaChannelRuntime } = await import("aurotrone/plugin-sdk/qa-channel");
+  const { qaChannelPlugin, setQaChannelRuntime } = await import("max/plugin-sdk/qa-channel");
   const runtime = createQaRunnerRuntime();
   setQaChannelRuntime(runtime);
   const cfg = createQaChannelGatewayConfig({ baseUrl: params.baseUrl });
@@ -225,19 +225,19 @@ export async function startQaLabServer(
     adapterFactories?: readonly QaTransportAdapterFactory[],
   ) => {
     const crabline =
-      selection.channelDriver === "crabline" ? await import("@aurotrone/crabline") : undefined;
+      selection.channelDriver === "crabline" ? await import("@max/crabline") : undefined;
     return resolveQaLabRunPlan({
       selection,
       scenarios: scenarioCatalog.scenarios,
       scorecardReport,
       defaultChannel:
-        crabline?.AUROTRONE_CRABLINE_DEFAULT_CHANNEL ??
+        crabline?.MAX_CRABLINE_DEFAULT_CHANNEL ??
         (selection.channelDriver === "qa-channel" ? "qa-channel" : undefined),
       ...(crabline
         ? {
             supportsChannel: (channel: string) => {
               try {
-                crabline.resolveAurotroneCrablineChannelDriverSelection({ channel });
+                crabline.resolveMaxCrablineChannelDriverSelection({ channel });
                 return true;
               } catch {
                 return false;

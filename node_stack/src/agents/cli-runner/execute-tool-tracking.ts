@@ -29,7 +29,7 @@ import {
 import { isCronAddAction } from "../harness/tool-result-facts.js";
 import type { McpConnectAction } from "../mcp-connect-action.js";
 import { isOptionalTopLevelSettleWake } from "../reply-completion.js";
-import { stripAurotroneMcpToolPrefix } from "../tool-display-call.js";
+import { stripMaxMcpToolPrefix } from "../tool-display-call.js";
 import { isAutomationsToolName } from "../tools/automations-tool-name.js";
 import { closeCliLiveSession } from "./cli-live-session-registry.js";
 import { captureCliMcpStartup } from "./completion-mcp-startup.js";
@@ -311,10 +311,10 @@ export function createCliToolTracking(context: PreparedCliRunContext) {
     });
     gatewayCaptureKey = captureKey;
     const isPotentialDelivery = (toolName: string) =>
-      isMessagingTool(stripAurotroneMcpToolPrefix(toolName));
+      isMessagingTool(stripMaxMcpToolPrefix(toolName));
     const isPreparedDelivery = (toolName: string, toolArgs: Record<string, unknown>) =>
       toolArgs.dryRun !== true &&
-      isMessagingToolDeliveryAction(stripAurotroneMcpToolPrefix(toolName), toolArgs);
+      isMessagingToolDeliveryAction(stripMaxMcpToolPrefix(toolName), toolArgs);
     beginMcpLoopbackToolCallCapture({
       captureKey,
       onYield: (_message, acknowledgment) => {
@@ -360,7 +360,7 @@ export function createCliToolTracking(context: PreparedCliRunContext) {
         const candidate = candidates.at(0);
         if (candidates.length === 1 && candidate && !candidate.ambiguous) {
           candidate.current = current;
-          const toolName = stripAurotroneMcpToolPrefix(current.toolName);
+          const toolName = stripMaxMcpToolPrefix(current.toolName);
           askUserDeadlines.update(candidate, toolName, current.args);
         } else if (candidates.length > 0) {
           markCliLoopbackCallsAmbiguous(candidates);
@@ -406,7 +406,7 @@ export function createCliToolTracking(context: PreparedCliRunContext) {
           : cliLoopbackCalls.filter((candidate) =>
               matchesCliLoopbackCall(call.toolName, call.args, candidate.current),
             );
-        const toolName = stripAurotroneMcpToolPrefix(call.toolName);
+        const toolName = stripMaxMcpToolPrefix(call.toolName);
         if (candidates.length === 1 && candidates[0]) {
           const candidate = candidates[0];
           candidate.outcome = terminalOutcome;
@@ -473,7 +473,7 @@ export function createCliToolTracking(context: PreparedCliRunContext) {
       };
       activeCliTools.set(event.toolCallId, activeTool);
       const admittedCall = {
-        toolName: stripAurotroneMcpToolPrefix(event.name),
+        toolName: stripMaxMcpToolPrefix(event.name),
         args: event.args,
       };
       const pendingCandidates = cliLoopbackCalls.filter(
@@ -494,7 +494,7 @@ export function createCliToolTracking(context: PreparedCliRunContext) {
         bindCliLoopbackCall(pending, event.toolCallId, activeTool);
       }
     }
-    const toolName = stripAurotroneMcpToolPrefix(event.name);
+    const toolName = stripMaxMcpToolPrefix(event.name);
     if (
       event.kind === "server_tool_use" ||
       gatewayCaptureKey ||

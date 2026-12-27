@@ -10,16 +10,16 @@ import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js"
 import { listDirectoryTreeStrict } from "../../infra/directory-walk.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createSessionEntryWithTranscript } from "./session-accessor.entry-mutation.js";
 import { loadSessionEntryForAdmission } from "./session-accessor.sqlite-entry-admission.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
@@ -57,7 +57,7 @@ const events = [
   { type: "leaf", id: "selected-leaf", parentId: "alternate", targetId: "answer" },
 ];
 
-function transcriptScope(state: AurotroneTestState) {
+function transcriptScope(state: MaxTestState) {
   return {
     agentId: "main",
     env: state.env,
@@ -70,7 +70,7 @@ function transcriptScope(state: AurotroneTestState) {
 type Scope = ReturnType<typeof transcriptScope>;
 
 function openDatabase(scope: Scope) {
-  return openAurotroneAgentDatabase({
+  return openMaxAgentDatabase({
     agentId: scope.agentId,
     env: scope.env,
     path: scope.storePath,
@@ -95,11 +95,11 @@ async function seedDatabase(scope: Scope) {
   };
 }
 
-function incognitoScope(state: AurotroneTestState): Scope {
+function incognitoScope(state: MaxTestState): Scope {
   return {
     ...transcriptScope(state),
     sessionKey: "agent:main:dashboard:incognito-anchors",
-    storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
+    storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env: state.env }),
   };
 }
 
@@ -156,10 +156,10 @@ function trackProjection(database: ReturnType<typeof openDatabase>) {
   return { ...statements, [Symbol.dispose]: statements.restore };
 }
 
-const it = baseIt.extend<{ state: AurotroneTestState; scope: Scope }>({
+const it = baseIt.extend<{ state: MaxTestState; scope: Scope }>({
   state: async ({ task: _task }, use) => {
     try {
-      await withAurotroneTestState({ label: "transcript-anchors" }, use);
+      await withMaxTestState({ label: "transcript-anchors" }, use);
     } finally {
       memorySessionActorOwners.reset();
     }
@@ -172,7 +172,7 @@ function message(id: string, parentId: string | null, content: string, runId?: s
     type: "message",
     id,
     parentId,
-    message: { role: "assistant", content, ...(runId ? { __aurotrone: { runId } } : {}) },
+    message: { role: "assistant", content, ...(runId ? { __max: { runId } } : {}) },
   };
 }
 
@@ -239,15 +239,15 @@ it("reads only bounded anchor fields from a compressed reply tail", async ({ sco
     registerFunction(name, { ...options, varargs: true }, (...args: unknown[]) => {
       const value = fn(...args);
       if (
-        name === "aurotrone_transcript_payload_field" ||
-        name === "aurotrone_transcript_payload_fields"
+        name === "max_transcript_payload_field" ||
+        name === "max_transcript_payload_fields"
       ) {
         payloadFieldCalls += 1;
       }
       if (
-        (name === "aurotrone_transcript_payload_decode" ||
-          name === "aurotrone_transcript_payload_field" ||
-          name === "aurotrone_transcript_payload_fields") &&
+        (name === "max_transcript_payload_decode" ||
+          name === "max_transcript_payload_field" ||
+          name === "max_transcript_payload_fields") &&
         typeof value === "string"
       ) {
         largestPayloadFunctionResultBytes = Math.max(
@@ -274,7 +274,7 @@ it("settles callback-owned tail reads while independent history waits on the wri
   scope,
 }) => {
   await replaceTranscriptEvents(scope, events);
-  openAurotroneAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
+  openMaxAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
   const independentRead = createDeferred();
   const blockedHistory = createDeferred<never>();
   void blockedHistory.promise.catch(() => {});
@@ -354,7 +354,7 @@ it("reads active anchors and raw tail facts without caller SQL, including cold d
   state,
 }) => {
   await replaceTranscriptEvents(scope, events);
-  await closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
+  await closeMaxAgentDatabaseByPathAsync(scope.storePath);
   const absentPath = state.statePath("absent.sqlite");
   const absentScope = { ...scope, storePath: absentPath };
   const hostSql = observeHostDataSql();
@@ -456,7 +456,7 @@ it.for([false, true])(
     let writer: Promise<void> | undefined;
     try {
       await entered.waitBefore(reading, "Hydration never entered the worker");
-      writer = runAurotroneAgentWriteAdmission(
+      writer = runMaxAgentWriteAdmission(
         { agentId: scope.agentId, path: scope.storePath, env: scope.env },
         () => {
           if (changed) {
@@ -510,7 +510,7 @@ it.for([
     const releaseRetirement = createDeferred();
     let following: Promise<void> | undefined;
     const retirement = vi.spyOn(historyLane.pool, "rotate").mockImplementation(() => {
-      following ??= runAurotroneAgentWriteAdmission(
+      following ??= runMaxAgentWriteAdmission(
         { agentId: scope.agentId, env: scope.env, path: scope.storePath },
         () => {},
       );
@@ -832,7 +832,7 @@ it("rejects a physical replacement while target discovery is suspended", async (
   state,
 }) => {
   await replaceTranscriptEvents(scope, events);
-  await closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
+  await closeMaxAgentDatabaseByPathAsync(scope.storePath);
   const gate = replacementGate();
   const run = historyLane.pool.run.bind(historyLane.pool);
   using _ = vi.spyOn(historyLane.pool, "run").mockImplementation(async (...args) => {
@@ -869,7 +869,7 @@ it("joins the retained anchor reader when closing its original logical store pat
   const scope = { ...transcriptScope(state), storePath: state.statePath("custom.sqlite") };
   const requestedPath = state.statePath("custom.json");
   await replaceTranscriptEvents(scope, events);
-  await closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
+  await closeMaxAgentDatabaseByPathAsync(scope.storePath);
   await expect(
     readAnchor({
       ...scope,
@@ -887,7 +887,7 @@ it("joins the retained anchor reader when closing its original logical store pat
     }
   };
   expect(claimSoleCustody).toThrow(/database is locked/);
-  await closeAurotroneAgentDatabaseByPathAsync(requestedPath, scope.agentId);
+  await closeMaxAgentDatabaseByPathAsync(requestedPath, scope.agentId);
   expect(claimSoleCustody).not.toThrow();
 });
 

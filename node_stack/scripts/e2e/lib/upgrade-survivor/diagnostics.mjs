@@ -497,7 +497,7 @@ export function readPostCoreSnapshot(artifactRoot) {
 
 function readDoctorResult(
   project = doctorResult,
-  resultPath = process.env.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH,
+  resultPath = process.env.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH,
 ) {
   try {
     if (!resultPath || !path.isAbsolute(resultPath)) {
@@ -505,10 +505,10 @@ function readDoctorResult(
     }
     const directory = path.dirname(resultPath);
     const uid = process.getuid?.();
-    const fallback = path.join(tmpdir(), uid === undefined ? "aurotrone" : `aurotrone-${uid}`);
+    const fallback = path.join(tmpdir(), uid === undefined ? "max" : `max-${uid}`);
     if (
-      ![...(process.platform === "win32" ? [] : ["/tmp/aurotrone"]), fallback].includes(directory) ||
-      !/^aurotrone-update-doctor-\d+-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/iu.test(
+      ![...(process.platform === "win32" ? [] : ["/tmp/max"]), fallback].includes(directory) ||
+      !/^max-update-doctor-\d+-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/iu.test(
         path.basename(resultPath),
       )
     ) {
@@ -640,7 +640,7 @@ function captureDoctorIpc(artifactRoot, resultPath, exitCode) {
     {
       artifactRootSha256: doctorArtifactIdentity(artifactRoot),
       pid: process.pid,
-      stateDir: process.env.AUROTRONE_STATE_DIR,
+      stateDir: process.env.MAX_STATE_DIR,
       exitCode,
       result,
     },
@@ -759,7 +759,7 @@ function projectMigrationSections(read, sanitize) {
 
 function assertNativeSqliteObservationSafe(handles, label) {
   const database = handles.find(({ file }) =>
-    file.endsWith(`${path.sep}state${path.sep}aurotrone.sqlite`),
+    file.endsWith(`${path.sep}state${path.sep}max.sqlite`),
   );
   if (!database) {
     return;
@@ -780,10 +780,10 @@ function assertNativeSqliteObservationSafe(handles, label) {
 }
 
 const sqliteObservationFiles = [
-  "state/aurotrone.sqlite",
-  "state/aurotrone.sqlite-wal",
-  "state/aurotrone.sqlite-shm",
-  "state/aurotrone.sqlite-journal",
+  "state/max.sqlite",
+  "state/max.sqlite-wal",
+  "state/max.sqlite-shm",
+  "state/max.sqlite-journal",
 ];
 
 function openObservationSources(handles, root, files, requireDatabase = false) {
@@ -1096,7 +1096,7 @@ function publishedSessionMigration(snapshot, sanitize) {
 
 function isPostCoreProcess() {
   return (
-    process.env.AUROTRONE_UPDATE_POST_CORE === "1" &&
+    process.env.MAX_UPDATE_POST_CORE === "1" &&
     (process.argv[2] === "update" ||
       (process.argv[2] === "--post-core" &&
         path.basename(process.argv[1] ?? "") === "update-migrated-finalize.worker.js"))
@@ -1109,7 +1109,7 @@ function armUpgradeProcessCapture() {
     path.basename(process.argv[1] ?? "") === "update-migrated-finalize.worker.js";
   const postCore = isPostCoreProcess();
   const command = delegatedDoctor ? "doctor" : postCore ? "update" : process.argv[2];
-  const artifactRoot = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+  const artifactRoot = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
   if (!isMainThread || !artifactRoot || !["update", "doctor"].includes(command)) {
     return;
   }
@@ -1120,7 +1120,7 @@ function armUpgradeProcessCapture() {
       try {
         const raw = readOwned(directory, "package.json", "process identity");
         const manifest = JSON.parse(raw);
-        if (manifest?.name === "aurotrone") {
+        if (manifest?.name === "max") {
           version = manifest.version;
           break;
         }
@@ -1151,7 +1151,7 @@ function armUpgradeProcessCapture() {
     );
     const doctorResultPath =
       command === "doctor"
-        ? process.env.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH
+        ? process.env.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH
         : undefined;
     process.once("exit", (exitCode) => {
       try {
@@ -1177,8 +1177,8 @@ function armPostCoreCapture() {
   }
   try {
     const tmp = process.env.TMPDIR;
-    const resultPath = process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH;
-    const artifactRoot = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+    const resultPath = process.env.MAX_UPDATE_POST_CORE_RESULT_PATH;
+    const artifactRoot = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
     if (
       !tmp ||
       !resultPath ||
@@ -1189,7 +1189,7 @@ function armPostCoreCapture() {
       return;
     }
     const relative = path.relative(tmp, resultPath);
-    if (!/^aurotrone-update-post-core-[A-Za-z0-9_-]+\/plugins\.json$/.test(relative)) {
+    if (!/^max-update-post-core-[A-Za-z0-9_-]+\/plugins\.json$/.test(relative)) {
       return;
     }
     ownedPath(tmp, path.dirname(relative));
@@ -1302,7 +1302,7 @@ async function pluginIdentities(stateRoot, artifactRoot) {
           return result;
         };
         const packagePathMatches = entry.packageJson?.path === "package.json";
-        const manifestPathMatches = entry.manifestPath === path.join(root, "aurotrone.plugin.json");
+        const manifestPathMatches = entry.manifestPath === path.join(root, "max.plugin.json");
         identity.package = fingerprint(
           "package.json",
           packagePathMatches ? entry.packageJson.hash : undefined,
@@ -1310,7 +1310,7 @@ async function pluginIdentities(stateRoot, artifactRoot) {
         );
         identity.package.recordedPathMatches = entry.packageJson?.path ? packagePathMatches : null;
         identity.manifest = fingerprint(
-          "aurotrone.plugin.json",
+          "max.plugin.json",
           manifestPathMatches ? entry.manifestHash : undefined,
           ["id", "version"],
         );
@@ -1528,13 +1528,13 @@ function capturePackageIntegrity(observationRoot) {
   try {
     const raw = readOwned(
       process.env.HOME,
-      path.join("aurotrone-upgrade-survivor", "gateway.jsonl"),
+      path.join("max-upgrade-survivor", "gateway.jsonl"),
       "package integrity",
     );
     if (raw === null) {
       return unavailable;
     }
-    const baselineVersion = process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION;
+    const baselineVersion = process.env.MAX_UPGRADE_SURVIVOR_BASELINE_VERSION;
     const processes = [];
     for (const name of boundedList(fs.readdirSync(ownedPath(observationRoot, "diagnostics")))) {
       const match = /^process-(\d+)-started\.json$/.exec(name);
@@ -1709,10 +1709,10 @@ async function capture(artifactRoot, phase, exitStatus, signal = "", observation
   for (const name of logNames) {
     report.logs[name] =
       name === "gateway-restart.log"
-        ? readOwned(process.env.AUROTRONE_STATE_DIR, "logs/gateway-restart.log", name)
+        ? readOwned(process.env.MAX_STATE_DIR, "logs/gateway-restart.log", name)
         : readOwned(artifactRoot, name, name);
   }
-  const stateRoot = process.env.AUROTRONE_STATE_DIR;
+  const stateRoot = process.env.MAX_STATE_DIR;
   if (capturesActivation(phase)) {
     const observe = (root, file) => {
       try {
@@ -1775,7 +1775,7 @@ async function capture(artifactRoot, phase, exitStatus, signal = "", observation
   try {
     report.doctorResults = readDoctorResults(observationRoot || artifactRoot);
   } catch {}
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
+  const configPath = process.env.MAX_CONFIG_PATH;
   if (stateRoot && configPath) {
     const config = readOwned(stateRoot, path.relative(stateRoot, configPath), "config");
     if (config !== null) {
@@ -1784,7 +1784,7 @@ async function capture(artifactRoot, phase, exitStatus, signal = "", observation
   }
   const unit = readOwned(
     process.env.HOME,
-    ".config/systemd/user/aurotrone-gateway.service",
+    ".config/systemd/user/max-gateway.service",
     "service unit",
   );
   if (unit !== null) {
@@ -1949,7 +1949,7 @@ function publishedDeferredSchemaDoctor(snapshot, sanitize) {
   if (
     snapshot.scenario !== "legacy-operator-state" ||
     snapshot.updateRestartMode !== "manual" ||
-    proof.relativePath !== "state/aurotrone.sqlite" ||
+    proof.relativePath !== "state/max.sqlite" ||
     proof.baselineVersion !== snapshot.baseline.version ||
     proof.baselineVersion !== "2026.9.2" ||
     proof.candidateVersion !== snapshot.candidate.version ||
@@ -2093,7 +2093,7 @@ function publishedSuccessSummary(artifactRoot, sanitize) {
   const companion = snapshot.baselineCompanion;
   if (companion !== null && companion !== undefined) {
     if (
-      !["@aurotrone/discord", "@aurotrone/msteams"].includes(companion.package) ||
+      !["@max/discord", "@max/msteams"].includes(companion.package) ||
       typeof companion.version !== "string" ||
       !/^\d{4}\.\d{1,2}\.\d{1,3}(?:-(?:\d+|(?:alpha|beta)\.\d+))?$/.test(companion.version) ||
       !["available", "unavailable"].includes(companion.availability) ||

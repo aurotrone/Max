@@ -25,9 +25,9 @@ import {
 } from "../../../helpers/gateway-websocket.js";
 import { writeOpenAiResponsesSse } from "../../../helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../helpers/max-test-instance.js";
 import { createDeferred } from "../../../helpers/promise.js";
 import { runQaGatewayTestFixture } from "../../../helpers/qa-gateway-test-lifetime.js";
 
@@ -71,7 +71,7 @@ function userTexts(body: ProviderRequest): string[] {
   return allUserTexts(body).filter((text) => !isInternalRuntimeContextCarrierText(text));
 }
 
-async function connectOperator(gateway: AurotroneTestInstance, email: string, signal: AbortSignal) {
+async function connectOperator(gateway: MaxTestInstance, email: string, signal: AbortSignal) {
   const identity = loadOrCreateDeviceIdentity({
     path: gateway.state.statePath("proof-identities", email, "client", "credentials.sqlite"),
   });
@@ -147,7 +147,7 @@ async function connectOperator(gateway: AurotroneTestInstance, email: string, si
       const nonce = await noncePromise;
       const signedAt = Date.now();
       const client = {
-        id: "aurotrone-control-ui" as const,
+        id: "max-control-ui" as const,
         version: VERSION,
         platform: "web",
         mode: "webchat" as const,
@@ -200,7 +200,7 @@ describe("Gateway provider review product proof", () => {
     const releaseBarrier = createDeferred();
     const cancelBarrier = () => barrierEntered.resolve();
     context.signal.addEventListener("abort", cancelBarrier, { once: true });
-    let gateway: AurotroneTestInstance | undefined;
+    let gateway: MaxTestInstance | undefined;
     let portClaim: Awaited<ReturnType<typeof acquireTestPortBlock>> | undefined;
     const clients: Awaited<ReturnType<typeof connectOperator>>[] = [];
     const server = createServer((request, response) => {
@@ -270,16 +270,16 @@ describe("Gateway provider review product proof", () => {
           server.listen(portClaim!.port, "127.0.0.1", resolve);
         });
         const baseUrl = `http://127.0.0.1:${portClaim.port}`;
-        const pluginDir = createTempDir("aurotrone-provider-review-proof-");
+        const pluginDir = createTempDir("max-provider-review-proof-");
         await fs.writeFile(
           path.join(pluginDir, "package.json"),
           JSON.stringify({
             name: "provider-review-proof",
-            aurotrone: { extensions: ["./index.cjs"] },
+            max: { extensions: ["./index.cjs"] },
           }),
         );
         await fs.writeFile(
-          path.join(pluginDir, "aurotrone.plugin.json"),
+          path.join(pluginDir, "max.plugin.json"),
           JSON.stringify({
             id: "provider-review-proof",
             configSchema: {
@@ -302,14 +302,14 @@ describe("Gateway provider review product proof", () => {
             }
           };`,
         );
-        gateway = await createAurotroneTestInstance({
+        gateway = await createMaxTestInstance({
           name: "provider-review-product-proof",
           signal,
           verifyCleanup,
           env: {
-            AUROTRONE_SKIP_PROVIDERS: undefined,
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-            AUROTRONE_AGENT_HARNESS_FALLBACK: "none",
+            MAX_SKIP_PROVIDERS: undefined,
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_AGENT_HARNESS_FALLBACK: "none",
             OPENAI_API_KEY: undefined,
             CODEX_HOME: undefined,
           },
@@ -336,7 +336,7 @@ describe("Gateway provider review product proof", () => {
                 model: { primary: MODEL, fallbacks: [] },
                 models: {
                   [MODEL]: {
-                    agentRuntime: { id: "aurotrone" },
+                    agentRuntime: { id: "max" },
                     params: { transport: "sse", openaiWsWarmup: false },
                   },
                 },
@@ -400,17 +400,17 @@ describe("Gateway provider review product proof", () => {
           "TEMP",
           "LANG",
           "LC_ALL",
-          "AUROTRONE_GATEWAY_TOKEN",
-          "AUROTRONE_GATEWAY_PASSWORD",
-          "AUROTRONE_GATEWAY_PORT",
-          "AUROTRONE_GATEWAY_URL",
-          "AUROTRONE_SKIP_CHANNELS",
-          "AUROTRONE_SKIP_GMAIL_WATCHER",
-          "AUROTRONE_SKIP_CRON",
-          "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
-          "AUROTRONE_SKIP_CANVAS_HOST",
-          "AUROTRONE_TEST_MINIMAL_GATEWAY",
-          "AUROTRONE_AGENT_HARNESS_FALLBACK",
+          "MAX_GATEWAY_TOKEN",
+          "MAX_GATEWAY_PASSWORD",
+          "MAX_GATEWAY_PORT",
+          "MAX_GATEWAY_URL",
+          "MAX_SKIP_CHANNELS",
+          "MAX_SKIP_GMAIL_WATCHER",
+          "MAX_SKIP_CRON",
+          "MAX_SKIP_BROWSER_CONTROL_SERVER",
+          "MAX_SKIP_CANVAS_HOST",
+          "MAX_TEST_MINIMAL_GATEWAY",
+          "MAX_AGENT_HARNESS_FALLBACK",
           "VITEST",
         ]);
         for (const key of Object.keys(gateway.env)) {

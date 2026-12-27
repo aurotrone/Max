@@ -1,5 +1,5 @@
-import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
-import { hasNonEmptyString as isNonEmptyString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isStringArray } from "max/plugin-sdk/collection-input-runtime";
+import { hasNonEmptyString as isNonEmptyString } from "max/plugin-sdk/string-coerce-runtime";
 import type { IMessageRpcClient } from "../client.js";
 import type { IMessagePayload } from "./types.js";
 

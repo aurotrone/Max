@@ -1,5 +1,5 @@
-import { describeGithubCopilotProviderRuntimeContract } from "aurotrone/plugin-sdk/provider-test-contracts";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import { describeGithubCopilotProviderRuntimeContract } from "max/plugin-sdk/provider-test-contracts";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 describeGithubCopilotProviderRuntimeContract(
   () => import("./index.js"),

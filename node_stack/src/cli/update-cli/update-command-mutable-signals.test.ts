@@ -15,7 +15,7 @@ import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { triageTestRuntimeEntrypoints } from "../../infra/triage-runtime.test-support.js";
 import { getUpdateRun, type createUpdateRun } from "../../infra/update-run-ledger.js";
 import { renderUpdateRunSummary } from "../../infra/update-run-notice.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import { updateExecutorNativeEntrypoints as native } from "./update-command-executor-native-runtime.test-support.js";
 import {
@@ -63,21 +63,21 @@ it.skipIf(process.platform === "win32").for([
           mode === "publishing-compensation" || mode === "rollback-compensation";
         const compensationMode = mode.endsWith("-compensation") && !publicationMode;
         const installRoot = publicationMode
-          ? path.join(root, "pair", "live", "lib", "node_modules", "aurotrone")
+          ? path.join(root, "pair", "live", "lib", "node_modules", "max")
           : root;
         if (publicationMode) {
           service = await createMutableInterruptionService(installRoot, testSignal);
         }
-        const stateDir = mode.endsWith("-compensation") ? path.join(root, ".aurotrone") : root;
-        const configPath = path.join(stateDir, "aurotrone.json");
+        const stateDir = mode.endsWith("-compensation") ? path.join(root, ".max") : root;
+        const configPath = path.join(stateDir, "max.json");
         const displaced = path.join(
           root,
-          "state/.aurotrone-restore-00000000-0000-4000-8000-000000000001-0/displaced",
+          "state/.max-restore-00000000-0000-4000-8000-000000000001-0/displaced",
         );
         const readRun = (runId: string) =>
           getUpdateRun(
             runId,
-            mode === "missing" ? { path: displaced } : { env: { AUROTRONE_STATE_DIR: stateDir } },
+            mode === "missing" ? { path: displaced } : { env: { MAX_STATE_DIR: stateDir } },
           );
         const readyz = () => fetch(`http://127.0.0.1:${service?.port}/readyz`);
         const control = path.join(root, "control");
@@ -122,7 +122,7 @@ it.skipIf(process.platform === "win32").for([
     assert.equal(databasePath, ${JSON.stringify(binding.databasePath)}, 'private handoff binding missing before admission');
     const { createUpdateRun, finishUpdateRun, getUpdateRun, recordUpdateRunPhase } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(triageTestRuntimeEntrypoints.updateRunLedger).href)});
     const { createRetainedUpdateRecovery } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(native.retainedRecovery).href)});
-    const { closeAurotroneStateDatabaseForTest } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(cronOwnerHardeningEntrypoints.stateDatabase).href)});
+    const { closeMaxStateDatabaseForTest } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(cronOwnerHardeningEntrypoints.stateDatabase).href)});
     const { admitUpdateCommandRun, withUpdatePreviewSignals } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(native.commandRun).href)});
     const { withUpdateCommandExecutor, captureUpdateCommandExecutorAuthority } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(native.executor).href)});
     const { recordUpdateRunStepAsync } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(native.candidateStepWriter).href)});
@@ -131,7 +131,7 @@ it.skipIf(process.platform === "win32").for([
     const { withCliProcessScope, withCliCommandCleanup } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(native.cliCleanupScope).href)});
     const { runCliWithExitFinalization } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(native.oneShotExit).href)});
     const opts = {};
-    if (mode === 'inherited') process.env.AUROTRONE_UPDATE_RUN_ID = createUpdateRun({trigger:'cli'}).runId;
+    if (mode === 'inherited') process.env.MAX_UPDATE_RUN_ID = createUpdateRun({trigger:'cli'}).runId;
     const run = await admitUpdateCommandRun({ env: process.env,opts, root:installRoot});
     const currentOptions = {...opts, run};
     let executorDatabasePath;
@@ -147,7 +147,7 @@ it.skipIf(process.platform === "win32").for([
       const ready = expected => process.send({runId:run.runId,expected,sibling,databasePath,executorDatabasePath});
       const hold = async () => {
         recordUpdateRunPhase(run.runId, 'validating');
-        if (mode === 'handoff') process.env.AUROTRONE_UPDATE_RUN_HANDOFF = '1';
+        if (mode === 'handoff') process.env.MAX_UPDATE_RUN_HANDOFF = '1';
         if (mode === 'activating' || compensationFixture) recordUpdateRunPhase(run.runId, 'activating');
         if (mode === 'completed') finishUpdateRun(run.runId, {status:'skipped',reason:'already-current'});
         if (mode === 'pending' || mode === 'missing') {
@@ -156,9 +156,9 @@ it.skipIf(process.platform === "win32").for([
         }
         const expected = getUpdateRun(run.runId);
         if (mode === 'missing') {
-          closeAurotroneStateDatabaseForTest();
+          closeMaxStateDatabaseForTest();
           fs.mkdirSync(path.dirname(displaced));
-          fs.renameSync(root + '/state/aurotrone.sqlite', displaced);
+          fs.renameSync(root + '/state/max.sqlite', displaced);
         }
         process.channel.ref();
         if (compensationFixture) {
@@ -168,7 +168,7 @@ it.skipIf(process.platform === "win32").for([
         if (${receiptMode}) {
           const guards = createUpdateCommandExecutionGuards(currentOptions, root);
           await recordUpdateRunStepAsync(run.runId, {step:'warm-worker',status:'completed'}, guards.captureWriteOptions());
-          const locked = new NativeDatabase(root + '/state/aurotrone.sqlite');
+          const locked = new NativeDatabase(root + '/state/max.sqlite');
           locked.exec('BEGIN IMMEDIATE');
           const receiptAbort = new AbortController();
           let receiptWorker;
@@ -269,7 +269,7 @@ it.skipIf(process.platform === "win32").for([
       }
     } finally {
       fs.writeFileSync(root + "/signal-owner-unwound", "settled");
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       if (process.connected) process.disconnect();
     }
   `,
@@ -293,15 +293,15 @@ it.skipIf(process.platform === "win32").for([
               TMPDIR: root,
               TMP: root,
               TEMP: root,
-              AUROTRONE_STATE_DIR: stateDir,
-              AUROTRONE_CONFIG_PATH: configPath,
+              MAX_STATE_DIR: stateDir,
+              MAX_CONFIG_PATH: configPath,
               ...(mode.endsWith("-compensation")
-                ? { AUROTRONE_HOME: undefined, AUROTRONE_PROFILE: undefined }
+                ? { MAX_HOME: undefined, MAX_PROFILE: undefined }
                 : {}),
-              AUROTRONE_SUPERVISOR_MODE: "external",
-              AUROTRONE_UPDATE_RUN_ID: undefined,
-              AUROTRONE_UPDATE_RUN_HANDOFF: undefined,
-              AUROTRONE_UPDATE_POST_CORE: undefined,
+              MAX_SUPERVISOR_MODE: "external",
+              MAX_UPDATE_RUN_ID: undefined,
+              MAX_UPDATE_RUN_HANDOFF: undefined,
+              MAX_UPDATE_POST_CORE: undefined,
             },
             stdio: ["ignore", "ignore", "pipe", "ipc"],
           },
@@ -437,7 +437,7 @@ it.skipIf(process.platform === "win32").for([
             expect(renderUpdateRunSummary(readRun(message.runId)!)).toContain(
               `interrupted by ${signal} during activating`,
             );
-            expect(stderr).toContain("aurotrone update repair");
+            expect(stderr).toContain("max update repair");
             return;
           }
           const actual = readRun(message.runId);
@@ -491,7 +491,7 @@ it.skipIf(process.platform === "win32").for([
           expect(readRun(message.sibling.runId)).toEqual(message.sibling);
           if (mode === "missing") {
             for (const suffix of ["", "-wal", "-shm"]) {
-              expect(exists(`state/aurotrone.sqlite${suffix}`)).toBe(false);
+              expect(exists(`state/max.sqlite${suffix}`)).toBe(false);
             }
           }
         } finally {
@@ -506,7 +506,7 @@ it.skipIf(process.platform === "win32").for([
         }
       } finally {
         await service?.close();
-        closeAurotroneStateDatabaseForTest();
+        closeMaxStateDatabaseForTest();
       }
     }),
 );

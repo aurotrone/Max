@@ -3,7 +3,7 @@ import { observeHostDataSql } from "../../test/helpers/sqlite-statement-executio
 import { subagentRuns } from "../agents/subagents/registry/subagent-registry-memory.js";
 import * as registry from "../agents/subagents/registry/subagent-registry.test-helpers.js";
 import * as config from "../config/config.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resolveSessionStorePathCore, type SessionEntry } from "../config/sessions.js";
 import { resolveInternalSessionEffectsIdentity } from "../config/sessions/internal-session-key.js";
 import * as sessions from "../config/sessions/session-accessor.js";
@@ -21,15 +21,15 @@ const modelAgent = (primary = "openai/gpt-5.4") => ({ model: { primary } });
 
 function withStore(
   run: (context: { now: number; storePath: string }) => Promise<void>,
-  cfg: AurotroneConfig = {
+  cfg: MaxConfig = {
     agents: {
-      entries: { [MAIN_AGENT_ID]: { workspace: "/tmp/aurotrone-single-row" } },
+      entries: { [MAIN_AGENT_ID]: { workspace: "/tmp/max-single-row" } },
       defaults: modelAgent(),
     },
   },
 ) {
   return () =>
-    withStateDirEnv("aurotrone-single-row-", async () => {
+    withStateDirEnv("max-single-row-", async () => {
       config.setRuntimeConfigSnapshot(cfg, cfg);
       try {
         await run({

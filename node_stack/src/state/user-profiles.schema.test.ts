@@ -4,20 +4,20 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
-import { tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import { MAX_STATE_SCHEMA_VERSION } from "./max-state-db-contract.js";
+import { tableHasColumn } from "./max-state-db-schema-helpers.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "./aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "./max-state-db.js";
+import { resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./aurotrone-state-schema.test-support.js";
+} from "./max-state-schema.test-support.js";
 import {
   linkUserChannelIdentity,
   authorizeUserChannelIdentityInDatabase,
@@ -42,19 +42,19 @@ import { ensureProfileForEmail } from "./user-profiles.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     cleanup();
   });
 });
 
 function stateOptions() {
-  const directory = tempDirs.make("aurotrone-user-profile-schema-");
-  return { path: join(directory, "aurotrone.sqlite") };
+  const directory = tempDirs.make("max-user-profile-schema-");
+  return { path: join(directory, "max.sqlite") };
 }
 
 function createLegacyProfileDatabase(options: ReturnType<typeof stateOptions>) {
-  const database = openAurotroneStateDatabase(options).db;
+  const database = openMaxStateDatabase(options).db;
   database.exec(`
     CREATE TABLE user_profiles (
       id TEXT NOT NULL PRIMARY KEY,
@@ -91,7 +91,7 @@ function readUserProfileEmailBindingIds(
   options: ReturnType<typeof stateOptions>,
 ): string[] {
   ensureUserProfilesSchema(options);
-  return readUserProfileEmailBindings(openAurotroneStateDatabase(options).db, profileId)
+  return readUserProfileEmailBindings(openMaxStateDatabase(options).db, profileId)
     .map(({ bindingId }) => {
       if (bindingId === null) {
         throw new Error("Test alias binding was not initialized");
@@ -103,7 +103,7 @@ function readUserProfileEmailBindingIds(
 
 it("creates identity tables once before adding indexes and preserves subsequent profile writes", () => {
   const options = stateOptions();
-  const { db } = openAurotroneStateDatabase(options);
+  const { db } = openMaxStateDatabase(options);
   const exec = vi.spyOn(db, "exec");
   try {
     const profile = ensureProfileForEmail("new@example.test", options);
@@ -137,7 +137,7 @@ describe("user profile email binding schema", () => {
       const database = createLegacyEmailDatabase(options);
       let rolledBackBindings: string[] | undefined;
       const rollBackBindings = () =>
-        runAurotroneStateWriteTransaction(() => {
+        runMaxStateWriteTransaction(() => {
           rolledBackBindings = readUserProfileEmailBindingIds("legacy-one", options);
           expect(rolledBackBindings).toEqual([expect.any(String)]);
           throw new Error("roll back alias bindings");
@@ -145,7 +145,7 @@ describe("user profile email binding schema", () => {
       if (scope === "outer") {
         expect(rollBackBindings).toThrow("roll back alias bindings");
       } else {
-        runAurotroneStateWriteTransaction(() => {
+        runMaxStateWriteTransaction(() => {
           expect(rollBackBindings).toThrow("roll back alias bindings");
           expect(tableHasColumn(database, "user_profile_emails", "binding_id")).toBe(false);
         }, options);
@@ -154,7 +154,7 @@ describe("user profile email binding schema", () => {
       const bindings = readUserProfileEmailBindingIds("legacy-one", options);
       expect(bindings).toEqual([expect.any(String)]);
       expect(bindings).not.toEqual(rolledBackBindings);
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       expect(readUserProfileEmailBindingIds("legacy-one", options)).toEqual(bindings);
     },
   );
@@ -200,7 +200,7 @@ describe("user profile role schema", () => {
         .prepare("INSERT INTO user_profiles (id, created_at, updated_at) VALUES (?, ?, ?)")
         .run("older-profile", 1, 1);
       release();
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       release = (await prepareUserProfileCatalog(options)).release;
 
       expect(readResidentUserProfileIdentity(profile.id, options)?.role).toBe("maintainer");
@@ -229,7 +229,7 @@ describe("user profile role schema", () => {
         expect(readUserProfileSnapshotSync(options).profiles[0]).not.toHaveProperty("role");
       };
       const rollBackRole = () =>
-        runAurotroneStateWriteTransaction(() => {
+        runMaxStateWriteTransaction(() => {
           expect(setUserProfileRole(profile.id, "maintainer", options)).toMatchObject({
             id: profile.id,
             role: "maintainer",
@@ -239,7 +239,7 @@ describe("user profile role schema", () => {
       if (scope === "outer") {
         expect(rollBackRole).toThrow("roll back role migration");
       } else {
-        runAurotroneStateWriteTransaction(() => {
+        runMaxStateWriteTransaction(() => {
           expect(rollBackRole).toThrow("roll back role migration");
           assertRestored();
         }, options);
@@ -256,16 +256,16 @@ describe("user profile role schema", () => {
 it("upgrades deferred channel links without granting legacy recovery custody", async () => {
   const env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-user-profile-upgrade-"),
+    MAX_STATE_DIR: tempDirs.make("max-user-profile-upgrade-"),
   };
-  const options = { env, path: resolveAurotroneStateSqlitePath(env) };
+  const options = { env, path: resolveMaxStateSqlitePath(env) };
   const profile = ensureProfileForEmail("upgrade@example.test", options);
   const identity = { channelId: "discord", accountId: "team", senderId: "100" };
   linkUserChannelIdentity(profile.id, identity, options);
   const runId = "ed099411-cfbd-4304-a6b7-d3e504a48505";
   createUpdateRun({ runId, trigger: "cli", before: { version: "2026.9.2" } }, options);
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   renameSync(options.path, `${options.path}.seed`);
   copyFileSync(`${options.path}.seed`, options.path);
   const legacy = new DatabaseSync(options.path);
@@ -280,8 +280,8 @@ it("upgrades deferred channel links without granting legacy recovery custody", a
   `);
   const before = legacy.prepare("SELECT * FROM user_profile_identities").all();
   legacy.close();
-  await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
-  let db = openAurotroneStateDatabase(options).db;
+  await withStateMigrationBackupForTest(options, () => openMaxStateDatabase(options));
+  let db = openMaxStateDatabase(options).db;
   expect(db.prepare("SELECT * FROM user_profile_identities").all()).toEqual(
     before.map((row) =>
       Object.assign(row, {
@@ -299,7 +299,7 @@ it("upgrades deferred channel links without granting legacy recovery custody", a
     },
   });
   const owners = [identity.senderId];
-  runAurotroneStateWriteTransaction(({ db: writer }) => {
+  runMaxStateWriteTransaction(({ db: writer }) => {
     publishUserChannelPolicyInDatabase(
       writer,
       policy,
@@ -307,7 +307,7 @@ it("upgrades deferred channel links without granting legacy recovery custody", a
     );
   }, options);
   const mint = () =>
-    runAurotroneStateWriteTransaction(({ db: writer }) => {
+    runMaxStateWriteTransaction(({ db: writer }) => {
       return authorizeUserChannelIdentityInDatabase(writer, {
         identity,
         profileId: profile.id,
@@ -321,16 +321,16 @@ it("upgrades deferred channel links without granting legacy recovery custody", a
   db.prepare(
     "UPDATE update_runs SET status = 'succeeded', phase = 'finished', finished_at_ms = ? WHERE run_id = ?",
   ).run(Date.now() - 300_001, runId);
-  closeAurotroneStateDatabaseForTest();
-  db = openAurotroneStateDatabase(options).db;
+  closeMaxStateDatabaseForTest();
+  db = openMaxStateDatabase(options).db;
   expect(db.prepare("PRAGMA user_version").get()).toEqual({
-    user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+    user_version: MAX_STATE_SCHEMA_VERSION,
   });
   const reference = mint();
   expect(reference).toEqual({ version: 1, id: expect.any(String) });
   const configured = await prepareConfiguredCommandOwnerAuthority(owners, options);
   expect(configured?.recoveryReference).toEqual({ version: 2, id: expect.any(String) });
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   expect(mint()).toEqual(reference);
   expect(
     (await prepareConfiguredCommandOwnerAuthority(owners, options))?.recoveryReference,

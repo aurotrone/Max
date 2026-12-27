@@ -132,10 +132,10 @@ describe("installScheduledTask", () => {
   async function withUserProfileDir(
     run: (tmpDir: string, env: Record<string, string>) => Promise<void>,
   ) {
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-schtasks-install-"));
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-schtasks-install-"));
     const env = {
       USERPROFILE: tmpDir,
-      AUROTRONE_PROFILE: "default",
+      MAX_PROFILE: "default",
     };
     try {
       await run(tmpDir, env);
@@ -159,11 +159,11 @@ describe("installScheduledTask", () => {
     });
   }
 
-  function expectInitialTaskQuery(taskName = "Aurotrone Gateway"): void {
+  function expectInitialTaskQuery(taskName = "Max Gateway"): void {
     expect(schtasksCalls[0]).toEqual(["/Query", "/TN", taskName, "/XML"]);
   }
 
-  function expectTaskRunCall(index: number, taskName = "Aurotrone Gateway"): void {
+  function expectTaskRunCall(index: number, taskName = "Max Gateway"): void {
     expect(schtasksCalls[index]).toEqual(["/Run", "/TN", taskName]);
   }
 
@@ -202,13 +202,13 @@ describe("installScheduledTask", () => {
         "!token!",
       ],
       workingDirectory: "C:\\temp\\poc&calc",
-      description: "Aurotrone fixture",
+      description: "Max fixture",
       environment: {
         OC_INJECT: "safe & whoami | calc",
         OC_CARET: "a^b",
         OC_PERCENT: "%TEMP%",
         OC_BANG: "!token!",
-        OC_SOURCE_PATH: "C:\\Aurotrone source & ^ %USERPROFILE%!",
+        OC_SOURCE_PATH: "C:\\Max source & ^ %USERPROFILE%!",
         OC_QUOTE: 'he said "hi"',
         OC_EMPTY: "",
         PATH: "C:\\Windows\\System32",
@@ -225,13 +225,13 @@ describe("installScheduledTask", () => {
     expect(script).toContain('set "OC_CARET=a^^b"');
     expect(script).toContain('set "OC_PERCENT=%%TEMP%%"');
     expect(script).toContain('set "OC_BANG=^!token^!"');
-    expect(script).toContain('set "OC_SOURCE_PATH=C:\\Aurotrone source & ^^ %%USERPROFILE%%^!"');
+    expect(script).toContain('set "OC_SOURCE_PATH=C:\\Max source & ^^ %%USERPROFILE%%^!"');
     expect(script).toContain('set "OC_QUOTE=he said ^"hi^""');
     expect(script).not.toContain('set "OC_EMPTY=');
     expect(script).toContain('set "NODE_OPTIONS="');
     expect(script).not.toContain("set OC_INJECT=");
     expect(script).not.toContain('set "PATH=');
-    expect(script).toContain("rem Aurotrone fixture");
+    expect(script).toContain("rem Max fixture");
 
     const parsed = await readScheduledTaskCommand(env);
     expect(parsed).toStrictEqual({
@@ -251,7 +251,7 @@ describe("installScheduledTask", () => {
         OC_CARET: "a^b",
         OC_PERCENT: "%TEMP%",
         OC_BANG: "!token!",
-        OC_SOURCE_PATH: "C:\\Aurotrone source & ^ %USERPROFILE%!",
+        OC_SOURCE_PATH: "C:\\Max source & ^ %USERPROFILE%!",
         OC_QUOTE: 'he said "hi"',
         NODE_OPTIONS: "",
       },
@@ -267,16 +267,16 @@ describe("installScheduledTask", () => {
       sourcePath: scriptPath,
     });
 
-    expect(schtasksCalls[0]).toEqual(["/Query", "/TN", "Aurotrone Gateway", "/XML"]);
+    expect(schtasksCalls[0]).toEqual(["/Query", "/TN", "Max Gateway", "/XML"]);
     expect(schtasksCalls.map((call) => call[0])).not.toContain("/Change");
     expect(schtasksCalls[3]?.slice(0, 5)).toEqual([
       "/Create",
       "/F",
       "/TN",
-      "Aurotrone Gateway",
+      "Max Gateway",
       "/XML",
     ]);
-    expect(schtasksCalls[5]).toEqual(["/Run", "/TN", "Aurotrone Gateway"]);
+    expect(schtasksCalls[5]).toEqual(["/Run", "/TN", "Max Gateway"]);
   });
 
   it("rejects line breaks in command arguments, env vars, and descriptions", async ({
@@ -320,8 +320,8 @@ describe("installScheduledTask", () => {
       USERPROFILE: path.join(tmpDir, "苗振"),
       USERDOMAIN: "WORKSTATION",
       USERNAME: "alice",
-      AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "true",
-      AUROTRONE_SERVICE_KIND: "node",
+      MAX_WINDOWS_TASK_HIDDEN_LAUNCHER: "true",
+      MAX_SERVICE_KIND: "node",
     });
     const launcherPath = scriptPath.replace(/\.cmd$/i, ".vbs");
     const rawLauncher = await fs.readFile(launcherPath);
@@ -334,7 +334,7 @@ describe("installScheduledTask", () => {
       "/Create",
       "/F",
       "/TN",
-      "Aurotrone Gateway",
+      "Max Gateway",
       "/XML",
     ]);
     expect(schtasksCalls[3]).not.toContain("/RU");
@@ -373,7 +373,7 @@ describe("installScheduledTask", () => {
       HOME: env.USERPROFILE,
       USERDOMAIN: "WORKSTATION",
       USERNAME: "alice",
-      AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Custom Gateway",
+      MAX_WINDOWS_TASK_NAME: "Max Custom Gateway",
     };
     const gatewayEnv = buildServiceEnvironment({
       env: callerEnv,
@@ -381,9 +381,9 @@ describe("installScheduledTask", () => {
       platform: "win32",
     });
 
-    expect(callerEnv.AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER).toBeUndefined();
-    expect(gatewayEnv.AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER).toBe("1");
-    expect(gatewayEnv.AUROTRONE_WINDOWS_TASK_NAME).toBe("Aurotrone Gateway");
+    expect(callerEnv.MAX_WINDOWS_TASK_HIDDEN_LAUNCHER).toBeUndefined();
+    expect(gatewayEnv.MAX_WINDOWS_TASK_HIDDEN_LAUNCHER).toBe("1");
+    expect(gatewayEnv.MAX_WINDOWS_TASK_NAME).toBe("Max Gateway");
 
     const stdout = new PassThrough();
     const { scriptPath } = await installScheduledTask({
@@ -404,7 +404,7 @@ describe("installScheduledTask", () => {
       "/Create",
       "/F",
       "/TN",
-      "Aurotrone Custom Gateway",
+      "Max Custom Gateway",
       "/XML",
     ]);
     expect(schtasksCalls[2]).not.toContain("/RU");
@@ -434,14 +434,14 @@ describe("installScheduledTask", () => {
     await expect(readScheduledTaskCommand(callerEnv)).resolves.toMatchObject({
       programArguments: ["node", "gateway.js"],
     });
-    expect(script).toContain('set "AUROTRONE_WINDOWS_TASK_NAME=Aurotrone Custom Gateway"');
+    expect(script).toContain('set "MAX_WINDOWS_TASK_NAME=Max Custom Gateway"');
     expect(script).toContain(
-      'if not defined AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER set "AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER=cmd"',
+      'if not defined MAX_WINDOWS_TASK_HIDDEN_LAUNCHER set "MAX_WINDOWS_TASK_HIDDEN_LAUNCHER=cmd"',
     );
     expect(stdout.read(stdout.readableLength)?.toString()).toContain(
       "Unattended (S4U; boot and logon; no stored password)",
     );
-    expectTaskRunCall(4, "Aurotrone Custom Gateway");
+    expectTaskRunCall(4, "Max Custom Gateway");
   });
 
   it("removes a generated hidden launcher when the caller env lacks its marker", async ({
@@ -505,7 +505,7 @@ describe("installScheduledTask", () => {
       env: { ...env, USERNAME: "operator" },
       stdout,
       programArguments: ["node", "gateway.js"],
-      environment: { AUROTRONE_SERVICE_KIND: "gateway" },
+      environment: { MAX_SERVICE_KIND: "gateway" },
     });
     expect(schtasksCalls.map((call) => call[0])).toEqual(["/Query", "/Query", "/Query", "/Run"]);
     expect(xmlPayloadCaptures).toEqual([]);
@@ -596,7 +596,7 @@ describe("installScheduledTask", () => {
       stdout: new PassThrough(),
       programArguments: ["node", "gateway.js"],
       environment: {
-        AUROTRONE_SERVICE_MANAGED_ENV_KEYS: "TAVILY_API_KEY",
+        MAX_SERVICE_MANAGED_ENV_KEYS: "TAVILY_API_KEY",
         TAVILY_API_KEY: "old-inline-value",
       },
     });
@@ -605,11 +605,11 @@ describe("installScheduledTask", () => {
     expect(command).toStrictEqual({
       programArguments: ["node", "gateway.js"],
       environment: {
-        AUROTRONE_SERVICE_MANAGED_ENV_KEYS: "TAVILY_API_KEY",
+        MAX_SERVICE_MANAGED_ENV_KEYS: "TAVILY_API_KEY",
         TAVILY_API_KEY: "old-inline-value",
       },
       environmentValueSources: {
-        AUROTRONE_SERVICE_MANAGED_ENV_KEYS: "inline",
+        MAX_SERVICE_MANAGED_ENV_KEYS: "inline",
         TAVILY_API_KEY: "inline",
       },
       sourcePath: scriptPath,

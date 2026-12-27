@@ -67,7 +67,7 @@ it.each([
         signal: new AbortController().signal,
         assertCurrent: () => {},
       });
-      await expect(bound.open({ tools: "aurotrone" })).resolves.toBeUndefined();
+      await expect(bound.open({ tools: "max" })).resolves.toBeUndefined();
       expect(opened.map((entry) => entry.attempt)).toMatchObject([
         {
           senderIsOwner: expected,
@@ -115,7 +115,7 @@ it("forwards persisted user messages to harness loopback when a recorder is prov
       signal: new AbortController().signal,
       assertCurrent: () => {},
     });
-    await bound.open({ tools: "aurotrone" });
+    await bound.open({ tools: "max" });
     expect(typeof opened[0]?.getCurrentUserMessages).toBe("function");
     expect(opened[0]?.getCurrentUserMessages?.()).toEqual([]);
     state.committed = persisted;

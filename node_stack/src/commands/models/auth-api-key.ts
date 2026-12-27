@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import {
   findNormalizedProviderKey,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/model-catalog-core/provider-id";
 import {
   ensureAuthProfileStoreWithoutExternalProfilesAsync,
   isProfileInCooldown,
@@ -29,7 +29,7 @@ import {
   attachRuntimeConfigWriteApplication,
   createRuntimeConfigWriteApplication,
 } from "../../config/runtime-write-application.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolvePathViaExistingAncestorSync } from "../../infra/boundary-path.js";
 import { registerSecretValueForRedaction } from "../../logging/secret-redaction-registry.js";
 import { applyAuthProfileConfig } from "../../plugins/provider-auth-helpers.js";
@@ -45,7 +45,7 @@ import { allowProviderModelsInConfig } from "./auth-model-policy.js";
 import { loadValidConfigSnapshotOrThrow, updateConfig } from "./shared.js";
 
 export async function saveModelProviderApiKey(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   provider: string;
   apiKey: string;
   profileId?: string;
@@ -85,7 +85,7 @@ export async function saveModelProviderApiKey(params: {
       );
     }
   };
-  const configuredKey = (cfg: AurotroneConfig) => {
+  const configuredKey = (cfg: MaxConfig) => {
     const id = findNormalizedProviderKey(cfg.models?.providers, provider);
     const connection = id ? cfg.models?.providers?.[id] : undefined;
     if (connection?.auth && connection.auth !== "api-key") {
@@ -95,7 +95,7 @@ export async function saveModelProviderApiKey(params: {
     }
     return id;
   };
-  const configuredBinding = (cfg: AurotroneConfig, providerId: string) => {
+  const configuredBinding = (cfg: MaxConfig, providerId: string) => {
     const { providerConfig, ref } = resolveProviderConfigSecretInput(cfg, providerId);
     return ref ?? providerConfig?.apiKey;
   };
@@ -258,7 +258,7 @@ export async function saveModelProviderApiKey(params: {
   });
   const warning =
     configChanged && !(application.claimed && (await application.result) === "applied")
-      ? "API key saved, but the Gateway has not confirmed applying the provider settings. Run `aurotrone gateway restart` to apply them."
+      ? "API key saved, but the Gateway has not confirmed applying the provider settings. Run `max gateway restart` to apply them."
       : undefined;
   return {
     profileId,

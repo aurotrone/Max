@@ -11,7 +11,7 @@ const suite = createControlUiE2eSuite({
   name: "Mantis Control UI web chat proof",
   startServerBeforeBrowser: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to a compatible browser, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to a compatible browser, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
 async function recordingContext(artifactDir: string) {
@@ -45,7 +45,7 @@ suite.define(() => {
   it("sends a chat message and captures visible browser proof", async () => {
     const artifactDir = createControlUiE2eArtifactDir(
       "mantis-chat-proof",
-      process.env.AUROTRONE_MANTIS_WEB_UI_CHAT_OUTPUT_DIR?.trim() || undefined,
+      process.env.MAX_MANTIS_WEB_UI_CHAT_OUTPUT_DIR?.trim() || undefined,
     );
     const context = await recordingContext(artifactDir);
     const page = await context.newPage();
@@ -55,7 +55,7 @@ suite.define(() => {
         {
           role: "system",
           timestamp: Date.now() - 1_000,
-          __aurotrone: {
+          __max: {
             kind: "compaction",
             id: "mantis-compaction-entry",
             tokensBefore: 900_000,

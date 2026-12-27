@@ -14,14 +14,14 @@ type Methods = Pick<AssistantDockOwner, "openSession" | "closeSession"> & {
   toggle(): void;
   handleToggleRequest(event: Event): void;
 };
-type AurotroneAssistantPanel = SolidBridgeElement<AssistantPanelProps, Methods> & {
+type MaxAssistantPanel = SolidBridgeElement<AssistantPanelProps, Methods> & {
   readonly openSessionKey: string | null;
   readonly assistantPanelOpen: boolean;
 };
 
 const controls = new WeakMap<HTMLElement, AssistantPanelOwner>();
 defineSolidBridge<AssistantPanelProps, Methods>(
-  "aurotrone-assistant-panel",
+  "max-assistant-panel",
   (_props, element) => {
     const application = useOptionalApplication();
     const retained = controls.get(element);
@@ -62,6 +62,6 @@ defineSolidBridge<AssistantPanelProps, Methods>(
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-assistant-panel": AurotroneAssistantPanel;
+    "max-assistant-panel": MaxAssistantPanel;
   }
 }

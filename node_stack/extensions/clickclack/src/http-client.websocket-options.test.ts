@@ -8,8 +8,8 @@ const { webSocketCtorCalls, MockWebSocket } = vi.hoisted(() => {
   return { webSocketCtorCalls: calls, MockWebSocket: StubWebSocket };
 });
 
-vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
+vi.mock("max/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/websocket-runtime")>()),
   WebSocket: MockWebSocket,
 }));
 

@@ -1,11 +1,11 @@
-import { hasConfiguredSecretInput } from "aurotrone/plugin-sdk/secret-input";
+import { hasConfiguredSecretInput } from "max/plugin-sdk/secret-input";
 import {
   asOptionalRecord as asRecord,
   hasNonEmptyString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { AurotroneConfig } from "../runtime-api.js";
+} from "max/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "../runtime-api.js";
 
-function isFeishuDocToolEnabled(cfg: AurotroneConfig): boolean {
+function isFeishuDocToolEnabled(cfg: MaxConfig): boolean {
   const channels = asRecord(cfg.channels);
   const feishu = asRecord(channels?.feishu);
   if (!feishu || feishu.enabled === false) {
@@ -45,7 +45,7 @@ function isFeishuDocToolEnabled(cfg: AurotroneConfig): boolean {
   return false;
 }
 
-export function collectFeishuSecurityAuditFindings(params: { cfg: AurotroneConfig }) {
+export function collectFeishuSecurityAuditFindings(params: { cfg: MaxConfig }) {
   if (!isFeishuDocToolEnabled(params.cfg)) {
     return [];
   }

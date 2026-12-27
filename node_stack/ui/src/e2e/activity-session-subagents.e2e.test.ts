@@ -1,5 +1,5 @@
 import path from "node:path";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { chatSessionListResponse, installMockGateway } from "./chat-flow.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
@@ -73,7 +73,7 @@ suite.define(() => {
             .map((request) => asNullableRecord(request.params))
             .filter((params) => params?.source === "activity");
 
-        await page.locator("aurotrone-activity-page").getByRole("searchbox").fill("Subagent");
+        await page.locator("max-activity-page").getByRole("searchbox").fill("Subagent");
         await expect
           .poll(async () =>
             (await activityRequests()).some(

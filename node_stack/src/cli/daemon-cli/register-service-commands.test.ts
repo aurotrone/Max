@@ -20,14 +20,14 @@ const runDaemonUninstall = vi.fn(async (_opts: unknown) => {});
 vi.mock("../program/config-guard.js", () => ({ ensureConfigReady: vi.fn(async () => {}) }));
 
 const RESTART_ROUTE_ENV_KEYS = [
-  "AUROTRONE_SERVICE_MARKER",
-  "AUROTRONE_SERVICE_KIND",
-  "AUROTRONE_SUPERVISOR_MODE",
+  "MAX_SERVICE_MARKER",
+  "MAX_SERVICE_KIND",
+  "MAX_SUPERVISOR_MODE",
 ];
 
 const gatewayServiceEnv = {
-  AUROTRONE_SERVICE_MARKER: "aurotrone",
-  AUROTRONE_SERVICE_KIND: "gateway",
+  MAX_SERVICE_MARKER: "max",
+  MAX_SERVICE_KIND: "gateway",
 };
 
 vi.mock("./install.js", async (importOriginal) => ({
@@ -108,12 +108,12 @@ describe("addGatewayServiceCommands", () => {
   });
 
   it("defers daemon install startup until --restore-service-cli is checked", async () => {
-    const program = new Command().name("aurotrone");
+    const program = new Command().name("max");
     addGatewayServiceCommands(program.command("daemon"));
     registerPreActionHooks(program, "9.9.9-test");
     await parseStartup(program, [
       "node",
-      "aurotrone",
+      "max",
       "daemon",
       "install",
       "--json",
@@ -130,11 +130,11 @@ describe("addGatewayServiceCommands", () => {
   ])(
     "probes $parent $action update custody without startup mutation or invoking the action",
     async ({ parent, action }) => {
-      const program = new Command().name("aurotrone").enablePositionalOptions();
+      const program = new Command().name("max").enablePositionalOptions();
       addGatewayServiceCommands(program.command(parent));
       registerPreActionHooks(program, "9.9.9-test");
       const probe = action === "install" ? ["--stage-only"] : [];
-      const argv = ["node", "aurotrone", parent, action, ...probe, "--update-executor", "check"];
+      const argv = ["node", "max", parent, action, ...probe, "--update-executor", "check"];
       const output = vi.spyOn(process.stdout, "write").mockReturnValue(true);
       await parseStartup(program, argv);
       expect(output.mock.calls.map(([chunk]) => String(chunk)).join("")).toBe(
@@ -161,18 +161,18 @@ describe("addGatewayServiceCommands", () => {
     { name: "outside service", env: {}, expected: { safe: false } },
     {
       name: "node service",
-      env: { ...gatewayServiceEnv, AUROTRONE_SERVICE_KIND: "node" },
+      env: { ...gatewayServiceEnv, MAX_SERVICE_KIND: "node" },
       expected: { safe: false },
     },
     { name: "Linux gateway", platform: "linux" as const, expected: { safe: false } },
     {
       name: "normalized external mode",
-      env: { ...gatewayServiceEnv, AUROTRONE_SUPERVISOR_MODE: "  ExTeRnAl  " },
+      env: { ...gatewayServiceEnv, MAX_SUPERVISOR_MODE: "  ExTeRnAl  " },
       expected: { safe: false },
     },
     {
       name: "explicit safe under external supervision",
-      env: { ...gatewayServiceEnv, AUROTRONE_SUPERVISOR_MODE: "external" },
+      env: { ...gatewayServiceEnv, MAX_SUPERVISOR_MODE: "external" },
       argv: ["restart", "--safe"],
       expected: { safe: true },
     },

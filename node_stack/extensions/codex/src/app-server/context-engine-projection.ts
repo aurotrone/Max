@@ -1,11 +1,11 @@
-import { IMAGE_BLOCK_TOKENS } from "aurotrone/plugin-sdk/agent-core";
+import { IMAGE_BLOCK_TOKENS } from "max/plugin-sdk/agent-core";
 import {
-  isAurotroneRuntimeContextCustomMessage,
+  isMaxRuntimeContextCustomMessage,
   type AgentMessage,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { ImageContent } from "aurotrone/plugin-sdk/llm";
-import { asFiniteNumber, asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { sliceUtf16Safe, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { ImageContent } from "max/plugin-sdk/llm";
+import { asFiniteNumber, asOptionalObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { sliceUtf16Safe, truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { projectCodexModelHistory } from "./codex-model-history.js";
 import { confirmedSourceReplyTexts } from "./confirmed-source-reply-history.js";
 
@@ -32,7 +32,7 @@ export type CodexProjectedImageGroup = CodexProjectedContextRange & {
   images: ImageContent[];
 };
 
-const CONTEXT_HEADER = "Aurotrone assembled context for this turn:";
+const CONTEXT_HEADER = "Max assembled context for this turn:";
 const CONTEXT_OPEN = "<conversation_context>";
 const CONTEXT_CLOSE = "</conversation_context>";
 const REQUEST_HEADER = "Current user request:";
@@ -65,7 +65,7 @@ export function formatCodexContextSenderSuffix(message: AgentMessage): string {
   if (message.role !== "user") {
     return "";
   }
-  const metadata = asOptionalObjectRecord(Reflect.get(message, "__aurotrone"));
+  const metadata = asOptionalObjectRecord(Reflect.get(message, "__max"));
   const normalize = (value: unknown): string | undefined => {
     if (typeof value !== "string") {
       return undefined;
@@ -94,7 +94,7 @@ export function isCodexDurableCustomMessage(message: AgentMessage): boolean {
   return (
     message.role === "custom" &&
     message.excludeFromContext !== true &&
-    !isAurotroneRuntimeContextCustomMessage(message)
+    !isMaxRuntimeContextCustomMessage(message)
   );
 }
 

@@ -1,5 +1,5 @@
-import { measuredRequestPressure } from "@aurotrone/ai/internal/openai";
-import type { FirstStreamEventInternalOptions } from "@aurotrone/ai/internal/runtime";
+import { measuredRequestPressure } from "@max/ai/internal/openai";
+import type { FirstStreamEventInternalOptions } from "@max/ai/internal/runtime";
 import { resolveDiagnosticModelContentCapturePolicy } from "../../../infra/diagnostic-llm-content.js";
 import { DEFAULT_UNDICI_STREAM_TIMEOUT_MS } from "../../../infra/net/undici-global-dispatcher.js";
 import type { AssistantMessage } from "../../../llm/types.js";

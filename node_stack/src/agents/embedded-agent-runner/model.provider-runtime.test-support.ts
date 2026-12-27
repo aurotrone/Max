@@ -1,4 +1,4 @@
-import { lowercasePreservingWhitespace } from "@aurotrone/normalization-core/string-coerce";
+import { lowercasePreservingWhitespace } from "@max/normalization-core/string-coerce";
 import type { ModelProviderAuthMode } from "../../config/types.js";
 
 const OPENAI_BASE_URL = "https://api.openai.com/v1";
@@ -298,8 +298,8 @@ export function createProviderRuntimeTestMock(options: ProviderRuntimeTestMockOp
     buildProviderUnknownModelHintWithPlugin: (params: { provider: string }) =>
       params.provider === "ollama"
         ? "Ollama requires authentication to be registered as a provider. " +
-          'Set OLLAMA_API_KEY="ollama-local" (any value works) or run "aurotrone configure". ' +
-          "See: https://docs.aurotrone.ai/providers/ollama"
+          'Set OLLAMA_API_KEY="ollama-local" (any value works) or run "max configure". ' +
+          "See: https://docs.max.ai/providers/ollama"
         : undefined,
     runProviderDynamicModel: (params: ProviderContext<Omit<DynamicModelContext, "provider">>) =>
       handledDynamicProviders.has(params.provider)

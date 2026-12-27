@@ -16,7 +16,7 @@ it.each(["telegram", "slack", "discord", "signal"])(
     const [planned] = createOutboundPayloadPlan([failure], { surface });
     expect(planned?.payload.text).toBe(
       (surface === "signal" ? "" : "> ") +
-        "OpenAI reported a billing problem with the account Aurotrone uses.",
+        "OpenAI reported a billing problem with the account Max uses.",
     );
   },
 );

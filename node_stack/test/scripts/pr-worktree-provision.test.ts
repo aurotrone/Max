@@ -27,14 +27,14 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 const describePosix = process.platform === "win32" ? describe.skip : describe;
 
 function coldFixture(perWorktreeConfig = true, partialCloneFilter?: string) {
-  const f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-provision-"), {
+  const f = createMainRefreshFixture(tempDirs.make("max-pr-provision-"), {
     perWorktreeConfig,
     partialCloneFilter,
     precreateWorktree: false,
   });
-  f.env.AUROTRONE_STATE_DIR = join(f.root, "state");
-  f.env.AUROTRONE_CONFIG_PATH = join(f.root, "config.json");
-  writeFileSync(f.env.AUROTRONE_CONFIG_PATH, "{}\n");
+  f.env.MAX_STATE_DIR = join(f.root, "state");
+  f.env.MAX_CONFIG_PATH = join(f.root, "config.json");
+  writeFileSync(f.env.MAX_CONFIG_PATH, "{}\n");
   return {
     ...f,
     run(...args: Parameters<typeof f.run>) {
@@ -88,25 +88,25 @@ describePosix("native PR source provisioning", () => {
     expect(readFileSync(join(f.worktree, "src", "subject.ts"), "utf8")).toBe(
       "export const subject = 'main moved';\n",
     );
-    expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "refs/max/pr-operation-locks")).toBe("");
   });
 
   it("keeps disabled-acceleration seed, private checkpoint, and cleanup custody", () => {
     const f = coldFixture(false);
-    writeFileSync(f.env.AUROTRONE_CONFIG_PATH!, '{"worktreeAcceleration":false}\n');
+    writeFileSync(f.env.MAX_CONFIG_PATH!, '{"worktreeAcceleration":false}\n');
     const shared = f.git(f.canonical, "rev-parse", "refs/remotes/origin/main");
     const result = f.run("review-init");
     expect(result.status, result.stderr).toBe(0);
     expectSeed(f);
     expect(f.git(f.worktree, "rev-parse", "FETCH_HEAD")).toBe(f.main);
     expect(f.git(f.canonical, "rev-parse", "refs/remotes/origin/main")).toBe(shared);
-    expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "refs/max/pr-operation-locks")).toBe("");
     expect(existsSync(join(f.canonical, ".worktrees", ".templates"))).toBe(false);
   });
 
   it("preserves a symlinked parent through native Git with acceleration enabled", () => {
     const f = coldFixture(false);
-    writeFileSync(f.env.AUROTRONE_CONFIG_PATH!, JSON.stringify({ worktreeAcceleration: true }));
+    writeFileSync(f.env.MAX_CONFIG_PATH!, JSON.stringify({ worktreeAcceleration: true }));
     const preload = join(f.root, "native-provision-imports.mjs");
     const guardReceipt = join(f.root, "native-provision-imports.txt");
     writeFileSync(
@@ -137,7 +137,7 @@ if (process.argv[1]?.endsWith("/worktree-provision.mts")) {
     expectSeed(f);
     expect(f.git(f.worktree, "rev-parse", "--show-toplevel")).toBe(join(physicalParent, "pr-42"));
     expect(f.git(f.worktree, "rev-parse", "FETCH_HEAD")).toBe(f.main);
-    expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "refs/max/pr-operation-locks")).toBe("");
     expect(existsSync(join(physicalParent, ".templates"))).toBe(false);
   });
 
@@ -185,7 +185,7 @@ if (process.argv[1]?.endsWith("/worktree-provision.mts")) {
         expect(result.stderr).toContain("PR source checkout: filesystem template clone.");
       }
       expect(f.git(f.worktree, "rev-parse", "FETCH_HEAD")).toBe(f.main);
-      expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
+      expect(f.git(f.canonical, "for-each-ref", "refs/max/pr-operation-locks")).toBe("");
     },
   );
 
@@ -262,7 +262,7 @@ printf '${edit}\\n' > src/subject.ts
     expect(readFileSync(join(f.worktree, "src", "subject.ts"), "utf8")).toBe(`${edit}\n`);
     expect(existsSync(join(f.canonical, ".worktrees", ".templates"))).toBe(false);
     expect(f.git(f.canonical, "status", "--porcelain")).toBe("");
-    expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "refs/max/pr-operation-locks")).toBe("");
   });
 
   it("preserves a caller fsmonitor hook without enabling it in managed Git", () => {
@@ -297,7 +297,7 @@ printf '${edit}\\n' > src/subject.ts
     expect(readFileSync(join(f.worktree, "hook-evidence.txt"), "utf8")).toBe(
       "retained hook evidence\n",
     );
-    expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "refs/max/pr-operation-locks")).toBe("");
   });
 
   it("does not repair a caller seed moved by a checkout hook", () => {
@@ -321,7 +321,7 @@ printf '${edit}\\n' > src/subject.ts
     (change) => {
       const f = coldFixture(false);
       f.git(f.canonical, "config", "--unset", "core.hooksPath");
-      const lockRef = "refs/aurotrone/pr-operation-locks/42";
+      const lockRef = "refs/max/pr-operation-locks/42";
       const receipt = join(f.root, "hook-lock-change.txt");
       const hook = join(f.canonical, ".git", "hooks", "post-checkout");
       const changeLock =
@@ -421,7 +421,7 @@ if (process.argv.includes('.git/worktrees/pr-42') && existsSync(marker) &&
       const template = (
         await listTemplatesAsync({
           ...f.env,
-          AUROTRONE_STATE_DIR: join(f.canonical, ".local", "pr-state"),
+          MAX_STATE_DIR: join(f.canonical, ".local", "pr-state"),
         })
       ).find((entry) => entry.sourceCommit === f.main);
       expect(template?.backend).toBe("apfs");

@@ -3,7 +3,7 @@ import { snapshotReaderSlot } from "./plugin-metadata-snapshot-readers.js";
 import {
   getCurrentPluginMetadataSnapshotRequiredRuntime,
   listKnownProviderAuthEnvVarNamesRuntime,
-  listAurotronePluginManifestMetadataRuntime,
+  listMaxPluginManifestMetadataRuntime,
   loadPluginMetadataSnapshotRuntime,
   resolvePluginMetadataSnapshotRequiredRuntime,
 } from "./plugin-metadata-snapshot-required.js";
@@ -18,7 +18,7 @@ const reads = {
   getCurrentPluginMetadataSnapshot: () => getCurrentPluginMetadataSnapshotRequiredRuntime({}),
   loadPluginMetadataSnapshot: () => loadPluginMetadataSnapshotRuntime({ config: {} }),
   resolvePluginMetadataSnapshot: () => resolvePluginMetadataSnapshotRequiredRuntime({ config: {} }),
-  listAurotronePluginManifestMetadata: () => listAurotronePluginManifestMetadataRuntime(),
+  listMaxPluginManifestMetadata: () => listMaxPluginManifestMetadataRuntime(),
   listKnownProviderAuthEnvVarNamesCore: () => listKnownProviderAuthEnvVarNamesRuntime(),
 };
 let previousReaders: PropertyDescriptorMap;
@@ -82,7 +82,7 @@ it.each(["registered", "native"] as const)(
     const manifests = [{ pluginDir: "/fixture", manifest: { id: "fixture" }, origin: "global" }];
     const names = ["FIXTURE_API_KEY"];
     const readers = {
-      listAurotronePluginManifestMetadata: vi.fn(() => manifests),
+      listMaxPluginManifestMetadata: vi.fn(() => manifests),
       listKnownProviderAuthEnvVarNamesCore: vi.fn(() => names),
     };
     if (owner === "registered") {
@@ -90,11 +90,11 @@ it.each(["registered", "native"] as const)(
     } else {
       loadNative.mockReturnValue({ ok: true, moduleExport: readers });
     }
-    const env = { AUROTRONE_HOME: "/fixture" };
+    const env = { MAX_HOME: "/fixture" };
     const params = { env, config: {}, includeUntrustedWorkspacePlugins: false };
-    expect(listAurotronePluginManifestMetadataRuntime(env)).toBe(manifests);
+    expect(listMaxPluginManifestMetadataRuntime(env)).toBe(manifests);
     expect(listKnownProviderAuthEnvVarNamesRuntime(params)).toBe(names);
-    expect(readers.listAurotronePluginManifestMetadata).toHaveBeenCalledExactlyOnceWith(env);
+    expect(readers.listMaxPluginManifestMetadata).toHaveBeenCalledExactlyOnceWith(env);
     expect(readers.listKnownProviderAuthEnvVarNamesCore).toHaveBeenCalledExactlyOnceWith(params);
     expect(loadNative).toHaveBeenCalledTimes(owner === "registered" ? 0 : 2);
   },

@@ -2,7 +2,7 @@
 import { input as baseInput, observed } from "./session-transcript-worker-lanes.test-support.js";
 import assert from "node:assert/strict";
 import { channel } from "node:diagnostics_channel";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../../test/helpers/promise.js";
 import {
@@ -16,7 +16,7 @@ import {
   resetGatewayWorkAdmission,
 } from "../../process/gateway-work-admission.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import { createSessionTranscriptHistoryPool } from "./session-transcript-read-pools.js";
 import {
   historyLane,
@@ -109,7 +109,7 @@ it("keeps native close conservative until an unqualified reader is retired", asy
 it("takes no writer reservations for 150 concurrent cold history reads", async () => {
   observed.preparedDatabase = false;
   const request = input();
-  const reservations = channel("aurotrone.agent-database.reservation");
+  const reservations = channel("max.agent-database.reservation");
   const reserve = vi.fn();
   reservations.subscribe(reserve);
   observed.run.mockResolvedValue({
@@ -139,7 +139,7 @@ it.each([false, true])(
     const request = input();
     const entered = createDeferredCore();
     const ready = createDeferredCore();
-    const writer = runAurotroneAgentWriteAdmission(request.database, async () => {
+    const writer = runMaxAgentWriteAdmission(request.database, async () => {
       entered.resolve();
       await ready.promise;
     });
@@ -151,7 +151,7 @@ it.each([false, true])(
     });
     const read = withSessionHistoryWorkerDatabase(request.database, async (owner) => {
       const present = await owner.readEntryPresence(request.scope);
-      return runAurotroneAgentWriteAdmission(request.database, () => present);
+      return runMaxAgentWriteAdmission(request.database, () => present);
     });
     try {
       if (prepared) {
@@ -177,7 +177,7 @@ it.each(["deadline", "revocation"])(
     const request = input();
     const entered = createDeferredCore();
     const ready = createDeferredCore();
-    const writer = runAurotroneAgentWriteAdmission(request.database, async () => {
+    const writer = runMaxAgentWriteAdmission(request.database, async () => {
       entered.resolve();
       await ready.promise;
     });
@@ -228,7 +228,7 @@ it("admits foreground writes while 65 prepared history reads remain queued", asy
     await withinTest(readersOccupied.promise, signal);
     expect(started).toBe(historyWorkers);
     expect(historyLane.pending).toBe(65);
-    writer = runAurotroneAgentWriteAdmission(request.database, () => "foreground admitted");
+    writer = runMaxAgentWriteAdmission(request.database, () => "foreground admitted");
     await expect(withinTest(writer, signal)).resolves.toBe("foreground admitted");
     expect(completed).toBe(0);
     expect(historyLane.pending).toBe(65);
@@ -266,14 +266,14 @@ it("keeps cold reads progressing while history searches await the same writer", 
     });
     return { ok: true, value: { kind: "transcript-search", result: { hits: [] } } };
   });
-  const writer = runAurotroneAgentWriteAdmission(request.database, async () => {
+  const writer = runMaxAgentWriteAdmission(request.database, async () => {
     writerEntered.resolve();
     await releaseWriter.promise;
   });
   await writerEntered.promise;
   const searches = Array.from({ length: SESSION_TRANSCRIPT_FOREGROUND_WORKERS }, () =>
     request.search(() => {
-      const status = runAurotroneAgentWriteAdmission(request.database, () => false);
+      const status = runMaxAgentWriteAdmission(request.database, () => false);
       statuses.push(status);
       return Promise.race([status, releaseOnFailure.promise]);
     }),
@@ -771,7 +771,7 @@ it.each([false, true])("retains reads dispatched after cleanup (capable=%s)", as
 
 it("releases pressure subscriptions after native settlement and rearms reopened lanes", async () => {
   using clock = vi.spyOn(performance, "now").mockReturnValue(0);
-  const pressure = channel("aurotrone.memory.critical");
+  const pressure = channel("max.memory.critical");
   const request = input();
   observed.run.mockResolvedValue(absent);
   await withSessionHistoryWorkerDatabase(request.database, async (owner) => {

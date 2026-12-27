@@ -1,11 +1,11 @@
 import { vi } from "vitest";
-import type { ConfigFileSnapshot, ConfigMutationIO, AurotroneConfig } from "../config/config.js";
+import type { ConfigFileSnapshot, ConfigMutationIO, MaxConfig } from "../config/config.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { committedConfigFiles } from "./committed-config.test-support.js";
 import { createTestConfigSnapshot } from "./test-runtime-config-helpers.js";
 
 const wizardTestMocks = vi.hoisted(() => {
-  const writeConfigFile = vi.fn<(config: AurotroneConfig) => Promise<void>>();
+  const writeConfigFile = vi.fn<(config: MaxConfig) => Promise<void>>();
   return {
     runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
     isTerminalInteractive: vi.fn(),
@@ -28,13 +28,13 @@ const wizardTestMocks = vi.hoisted(() => {
     writeConfigFile,
     replaceConfigFile: vi.fn(
       async (params: {
-        nextConfig: AurotroneConfig;
+        nextConfig: MaxConfig;
         baseHash?: string;
         writeOptions?: { assertConfigPathForWrite?: () => void };
       }) => {
         params.writeOptions?.assertConfigPathForWrite?.();
         await writeConfigFile(params.nextConfig);
-        return committedConfigFiles.write(params.nextConfig as AurotroneConfig);
+        return committedConfigFiles.write(params.nextConfig as MaxConfig);
       },
     ),
     resolveGatewayPort: vi.fn(),
@@ -53,11 +53,11 @@ const wizardTestMocks = vi.hoisted(() => {
     maybeInstallDaemon: vi.fn<typeof import("./configure.daemon.js").maybeInstallDaemon>(),
     promptAuthConfig: vi.fn(),
     promptGatewayConfig: vi.fn(),
-    promptRemoteGatewayConfig: vi.fn(async (cfg: AurotroneConfig): Promise<AurotroneConfig> => ({
+    promptRemoteGatewayConfig: vi.fn(async (cfg: MaxConfig): Promise<MaxConfig> => ({
       ...cfg,
       gateway: { mode: "remote", remote: { url: "wss://gateway.example.test" } },
     })),
-    isCodexNativeWebSearchRelevant: vi.fn(({ config }: { config: AurotroneConfig }) =>
+    isCodexNativeWebSearchRelevant: vi.fn(({ config }: { config: MaxConfig }) =>
       Boolean(config.auth?.profiles?.["openai:default"]),
     ),
     setupChannels: vi.fn<typeof import("../flows/channel-setup.js").setupChannels>(
@@ -110,8 +110,8 @@ vi.mock("../config/config.js", async (importOriginal) => {
         },
         writeOptions: {
           assertConfigPathForWrite: wizardTestMocks.assertConfigPathForWrite,
-          expectedConfigPath: "/tmp/aurotrone.json",
-          ownedConfigPathForWrite: "/tmp/aurotrone.json",
+          expectedConfigPath: "/tmp/max.json",
+          ownedConfigPathForWrite: "/tmp/max.json",
         },
       };
     },
@@ -119,7 +119,7 @@ vi.mock("../config/config.js", async (importOriginal) => {
   };
   return {
     ...actual,
-    CONFIG_PATH: "~/.aurotrone/aurotrone.json",
+    CONFIG_PATH: "~/.max/Max.json",
     createConfigIO: () => io,
     readConfigFileSnapshot: wizardTestMocks.readConfigFileSnapshot,
     readConfigFileSnapshotForWrite: async () => {
@@ -147,7 +147,7 @@ vi.mock("../infra/windows-gateway-firewall-diagnostics.js", () => ({
   formatWindowsGatewayFirewallGuidance: (params: { bind?: string }) =>
     params.bind === "lan"
       ? [
-          "Windows firewall: if another device cannot connect to the LAN URL, run `aurotrone gateway status --deep` from this Windows host.",
+          "Windows firewall: if another device cannot connect to the LAN URL, run `max gateway status --deep` from this Windows host.",
         ]
       : [],
 }));
@@ -161,8 +161,8 @@ vi.mock("../../packages/terminal-core/src/note.js", () => ({
 }));
 
 vi.mock("./onboard-helpers.js", () => ({
-  DEFAULT_WORKSPACE: "~/.aurotrone/workspace",
-  applyWizardMetadata: (cfg: AurotroneConfig) => cfg,
+  DEFAULT_WORKSPACE: "~/.max/workspace",
+  applyWizardMetadata: (cfg: MaxConfig) => cfg,
   ensureWorkspaceAndSessions: wizardTestMocks.ensureWorkspaceAndSessions,
   guardCancel: wizardTestMocks.guardCancel,
   printWizardHeader: wizardTestMocks.printWizardHeader,
@@ -249,12 +249,12 @@ export function setupWizardTestDefaults() {
       credentialPath: "plugins.entries.firecrawl.config.webSearch.apiKey",
     },
   ]);
-  wizardTestMocks.setupSearch.mockImplementation(async (cfg: AurotroneConfig) => ({
+  wizardTestMocks.setupSearch.mockImplementation(async (cfg: MaxConfig) => ({
     outcome: "completed",
     config: cfg,
   }));
-  wizardTestMocks.promptAuthConfig.mockImplementation(async (cfg: AurotroneConfig) => cfg);
-  wizardTestMocks.promptGatewayConfig.mockImplementation(async (cfg: AurotroneConfig) => ({
+  wizardTestMocks.promptAuthConfig.mockImplementation(async (cfg: MaxConfig) => cfg);
+  wizardTestMocks.promptGatewayConfig.mockImplementation(async (cfg: MaxConfig) => ({
     config: cfg,
     port: 18789,
   }));
@@ -270,7 +270,7 @@ export const EMPTY_CONFIG_SNAPSHOT = {
   issues: [],
 };
 
-export function setupBaseWizardTestState(config: AurotroneConfig = {}) {
+export function setupBaseWizardTestState(config: MaxConfig = {}) {
   wizardTestMocks.runMemorySetupFlow.mockImplementation(async (candidate) => candidate);
   wizardTestMocks.readConfigFileSnapshot.mockResolvedValue({ ...EMPTY_CONFIG_SNAPSHOT, config });
   wizardTestMocks.resolveGatewayPort.mockReturnValue(18789);

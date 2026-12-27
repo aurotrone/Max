@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   classifyGatewayProbePath,
   isProtectedPluginRoutePathFromContext,
   resolvePluginRoutePathContext,
   resolveGatewayPort,
-} from "aurotrone/plugin-sdk/gateway-config-runtime";
+} from "max/plugin-sdk/gateway-config-runtime";
 import { listFeishuAccountIds, mergeFeishuAccountConfig } from "./accounts.js";
 import type { FeishuConfig } from "./types.js";
 import { DEFAULT_FEISHU_WEBHOOK_PATH, normalizeFeishuWebhookPath } from "./webhook-path.js";
@@ -38,7 +38,7 @@ export function collectFeishuWebhookNotes({
   cfg,
   env,
 }: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }) {
   const infoNotes: string[] = [];

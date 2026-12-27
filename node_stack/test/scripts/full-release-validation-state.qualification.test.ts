@@ -139,7 +139,7 @@ console.log(response);
         RERUN_GROUP: "all",
         FULL_RELEASE_EXECUTION_PLAN_PATH: planPath,
         FULL_RELEASE_STATE_PATH: statePath,
-        AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR: validator,
+        MAX_RELEASE_CI_SUMMARY_VALIDATOR: validator,
         FRV_EXPECTED_VERIFIER: JSON.stringify({
           "--trusted-workflow-ref": current.admission.producer.workflowHeadBranch,
           "--trusted-workflow-full-ref": current.publisherFullRef,
@@ -221,7 +221,7 @@ console.log(response);
 
   it.each<Record<string, string>>([
     { rerun_group: "ci" },
-    { release_package_spec: "aurotrone@2026.9.1" },
+    { release_package_spec: "max@2026.9.1" },
     { skip_package_telegram_e2e: "true" },
     { allow_frozen_target_scenario_omissions: "true" },
   ])("rejects a narrowed candidate request: %j", (narrowed) => {

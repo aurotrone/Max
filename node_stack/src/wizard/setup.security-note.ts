@@ -28,9 +28,9 @@ export function getSecurityNoteMessage(): string {
     `- ${t("wizard.security.baselineStrongModel")}`,
     "",
     chalk.bold(t("wizard.security.runRegularly")),
-    formatCliCommand("aurotrone security audit --deep"),
-    formatCliCommand("aurotrone security audit --fix"),
+    formatCliCommand("max security audit --deep"),
+    formatCliCommand("max security audit --fix"),
     "",
-    `${t("wizard.security.learnMore")} https://docs.aurotrone.ai/gateway/security`,
+    `${t("wizard.security.learnMore")} https://docs.max.ai/gateway/security`,
   ].join("\n");
 }

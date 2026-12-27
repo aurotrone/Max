@@ -1,7 +1,7 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import { readSessionEntryRow } from "./session-accessor.sqlite-entry-read.js";
 import { readSessionActorTransactionState } from "./session-actor-transaction.js";
 import { sessionMemberWithAccess } from "./session-member-access-facts.js";
@@ -14,7 +14,7 @@ export type SessionMembersSnapshot = {
 };
 
 export function readSessionMembersInDatabase(
-  database: Pick<AurotroneAgentDatabase, "agentId" | "db">,
+  database: Pick<MaxAgentDatabase, "agentId" | "db">,
   sessionKey: string,
 ): SessionMembersSnapshot {
   return runSqliteReadSnapshotSync(database.db, () => ({
@@ -24,7 +24,7 @@ export function readSessionMembersInDatabase(
 }
 
 export function listSessionMembersInDatabase(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionKey: string,
 ): SessionMember[] {
   const actor = readSessionActorTransactionState(database, { sessionKey });
@@ -51,11 +51,11 @@ export function listSessionMembersInDatabase(
 }
 
 type SessionMemberDatabase = {
-  session_members: Omit<AurotroneAgentKyselyDatabase["session_members"], "access"> & {
+  session_members: Omit<MaxAgentKyselyDatabase["session_members"], "access"> & {
     access: SessionMember["access"] | null;
   };
 };
 
-export function getSessionMemberKysely(database: Pick<AurotroneAgentDatabase, "db">) {
+export function getSessionMemberKysely(database: Pick<MaxAgentDatabase, "db">) {
   return getNodeSqliteKysely<SessionMemberDatabase>(database.db);
 }

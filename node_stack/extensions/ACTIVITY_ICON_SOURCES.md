@@ -120,7 +120,7 @@ TypeSafe AI preserves the single-path header mark from [typesafe.ai](https://typ
 
 Bifrost, Levanto, oMLX, and SubQ preserve their first-party marks: the [getbifrost.ai](https://getbifrost.ai/) header symbol without its wordmark; the leading L of the [levanto.ai](https://levanto.ai/) header wordmark, which its favicon also uses; the [oMLX penguin](https://github.com/jundot/omlx/blob/3df94603c047ec77f5381d11d1d6daff75794870/apps/omlx-web/omlx_web/static/logo-light.svg) (Apache-2.0) with its original transform and without its dark-mode style; and the [subq.ai favicon](https://subq.ai/favicon.svg), whose five squares are combined into one path. Fills are normalized to `currentColor`; geometry and view boxes are unchanged.
 
-## Aurotrone action glyphs
+## Max action glyphs
 
 Browser, Canvas, Diffs, and the memory family preserve the approved shapes from [`icon-data-tools.ts`](../ui/src/components/icon-data-tools.ts). The optional overrides preserve Intent, memory store/forget, file fetch/write, and directory list/fetch geometry. Lobster preserves both progress-auro paths, with a solid fill and the jaw’s resting `rotate(-10 8.6 11)` transform from [`working-indicator.css`](../ui/src/styles/chat/working-indicator.css). Linux Node reuses the existing platform silhouette from [`brand-icons.ts`](../ui/src/pages/apps/brand-icons.ts).
 
@@ -128,11 +128,11 @@ FaceTime reuses the existing [Voice Call phone glyph](voice-call/assets/activity
 
 Teams Meetings and Slack Huddles use the same video-camera glyph, not the Microsoft Teams or Slack logos. Kie uses a monochrome trace of the [official Kie header mark](https://kie.ai/logo-icon.webp).
 
-Aurotrone ID remote access reuses the existing [Visitor Access people glyph](visitor-access/assets/activity.svg) byte-for-byte for access management.
+Max ID remote access reuses the existing [Visitor Access people glyph](visitor-access/assets/activity.svg) byte-for-byte for access management.
 
 QuickJS Code Mode reuses the existing [mxc sandbox glyph](mxc/assets/activity.svg) byte-for-byte for its isolated executor.
 
-Other defaults are Aurotrone functional glyphs drawn for the 24-unit activity grid. They indicate the capability rather than reproducing a service’s larger app tile. Related actions deliberately share a visual family:
+Other defaults are Max functional glyphs drawn for the 24-unit activity grid. They indicate the capability rather than reproducing a service’s larger app tile. Related actions deliberately share a visual family:
 
 | Capability              | Plugins                                                                                                          |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------- |

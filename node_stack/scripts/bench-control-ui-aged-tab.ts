@@ -4,7 +4,7 @@ import { readFile, unlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { webkit, type Browser, type BrowserContext, type JSHandle, type Page } from "playwright";
 import { expect } from "playwright/test";
 import { normalizeControlUiBuildInfo } from "../ui/src/build-info-normalizers.ts";
@@ -80,7 +80,7 @@ const output = createControlUiE2eArtifactDir("aged-tab", values.output);
 const json = (name: string, value: unknown) =>
   writeFile(path.join(output, name), JSON.stringify(value, null, 2));
 const html = await readFile(path.join(values["bundle-dir"], "index.html"), "utf8");
-const raw = html.match(/globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su)?.[1];
+const raw = html.match(/globalThis\.MAX_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su)?.[1];
 if (!raw) {
   throw new Error("Missing production build identity");
 }
@@ -477,7 +477,7 @@ const actions = [
 async function countRequests(page: Page, method: string) {
   return page.evaluate(
     (requestMethod) =>
-      (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.requests.reduce(
+      (window as MockGatewayWindow).maxControlUiE2eGateway!.requests.reduce(
         (count, request) => count + Number(request.method === requestMethod),
         0,
       ),
@@ -670,7 +670,7 @@ async function inPageSample(
         );
       };
       const routeReady = (pathname: string) => {
-        const state = window.aurotroneControlUi!.snapshot();
+        const state = window.maxControlUi!.snapshot();
         return (
           location.pathname === pathname &&
           state.routeReady &&
@@ -693,7 +693,7 @@ async function inPageSample(
             () => click(selector),
             () =>
               routeReady(pathname) &&
-              window.aurotroneControlUi!.snapshot().sessionKey === key &&
+              window.maxControlUi!.snapshot().sessionKey === key &&
               Reflect.get(element(active), "sessionKey") === key &&
               Reflect.get(element(active), "transcriptReady") === true &&
               [...document.querySelectorAll(`${active} .chat-text`)].some(
@@ -863,7 +863,7 @@ async function checkpoint(tab: Tab, engine: ControlUiEngine, stage: string) {
       checkpoints.push({ engine, stage, role, ...(await census(current.page)), memory, graph });
       await current.page.evaluate(() => {
         // SAFETY: Every tab installs the typed synthetic Gateway before navigation.
-        (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.requests.length = 0;
+        (window as MockGatewayWindow).maxControlUiE2eGateway!.requests.length = 0;
       });
       await current.page.screenshot({ path: path.join(output, `${engine}-${stage}-${role}.png`) });
     }

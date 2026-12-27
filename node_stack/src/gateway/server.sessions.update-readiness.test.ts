@@ -3,11 +3,11 @@ import { withinTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
-import * as roots from "../infra/aurotrone-root.js";
+import * as roots from "../infra/max-root.js";
 import * as admission from "../infra/sqlite-database-admission.js";
 import * as installs from "../infra/update-check.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { getAurotroneStateWorkerOwner } from "../state/aurotrone-state-worker-owner.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { getMaxStateWorkerOwner } from "../state/max-state-worker-owner.js";
 import * as updater from "../update/run.js";
 import {
   connectOk,
@@ -52,7 +52,7 @@ it("serves the sidebar while update.run waits for install-receipt admission", as
 
     const fixture = temp.make("update-readiness-install-");
     using spies = new DisposableStack();
-    spies.use(vi.spyOn(roots, "resolveAurotronePackageRoot").mockResolvedValue(fixture));
+    spies.use(vi.spyOn(roots, "resolveMaxPackageRoot").mockResolvedValue(fixture));
     spies.use(
       vi.spyOn(installs, "checkUpdateStatus").mockResolvedValue({
         root: fixture,
@@ -61,8 +61,8 @@ it("serves the sidebar while update.run waits for install-receipt admission", as
       }),
     );
     spies.use(vi.spyOn(updater, "prepareUpdate").mockRejectedValue(new Error("Synthetic update")));
-    await getAurotroneStateWorkerOwner().close();
-    const databasePath = resolveAurotroneStateSqlitePath();
+    await getMaxStateWorkerOwner().close();
+    const databasePath = resolveMaxStateSqlitePath();
     const gate = createEnteredGate();
     const prepareDescriptor = admission.prepareSqliteDatabaseAdmissionAsync;
     spies.use(

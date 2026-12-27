@@ -232,7 +232,7 @@ it.each([
         );
       }
       const harness = {
-        id: "aurotrone",
+        id: "max",
         label: "Startup fixture",
         supports: () => ({ supported: true as const }),
         runAttempt: vi.fn(),

@@ -4,10 +4,10 @@ import { formatCliCommand } from "../cli/command-format.js";
 import { createConfigIO } from "../config/io.js";
 import { readOnlyOpenWouldCreateSqliteSidecars } from "../infra/sqlite-files.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
-import { prepareStateDatabaseInitialization } from "../state/aurotrone-state-db-initialization.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { isStatePostgres } from "../state/max-state-db-engine.js";
+import { prepareStateDatabaseInitialization } from "../state/max-state-db-initialization.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { formatHeldAgentStoreGuidance } from "./doctor-agent-deletion-held.js";
 import {
   quarantineAgentDeletionJournal,
@@ -25,7 +25,7 @@ export function checkDoctorAgentDeletionJournalPending(params: {
   if (!discovery) {
     return "none";
   }
-  const statePath = resolveAurotroneStateSqlitePath(params.env);
+  const statePath = resolveMaxStateSqlitePath(params.env);
   const missing =
     discovery.deletionJournal.status === "unavailable" &&
     discovery.deletionJournal.cause === "missing";
@@ -52,7 +52,7 @@ export function checkDoctorAgentDeletionJournalPending(params: {
   if (readOnlyOpenWouldCreateSqliteSidecars(statePath)) {
     return "undecidable";
   }
-  const source = withExistingAurotroneStateDatabaseReadOnly(readAgentDeletionJournalRecoverySource, {
+  const source = withExistingMaxStateDatabaseReadOnly(readAgentDeletionJournalRecoverySource, {
     env: params.env,
   });
   return source && (source.missing || source.invalid.length > 0) ? "work" : "none";
@@ -79,7 +79,7 @@ export async function repairDoctorAgentDeletionJournal(params: {
       changes,
       warnings: [
         sanitizeForLog(
-          `${resolveAurotroneStateSqlitePath(params.env)}: ${discovery.deletionJournal.reason}. Stores remain held; restore verified deletion history, then rerun aurotrone doctor --fix.`,
+          `${resolveMaxStateSqlitePath(params.env)}: ${discovery.deletionJournal.reason}. Stores remain held; restore verified deletion history, then rerun max doctor --fix.`,
         ),
         ...[...discovery.retainedTargets, ...discovery.unverifiedTargets].map(
           ({ agentId, path: pathname }) =>
@@ -97,7 +97,7 @@ export async function repairDoctorAgentDeletionJournal(params: {
     missing &&
     discovery.unverifiedTargets.length === 0 &&
     discovery.failures.length === 0 &&
-    prepareStateDatabaseInitialization(resolveAurotroneStateSqlitePath(params.env), params.env)
+    prepareStateDatabaseInitialization(resolveMaxStateSqlitePath(params.env), params.env)
       .kind === "fresh"
   ) {
     return { changes, warnings: [] };
@@ -110,7 +110,7 @@ export async function repairDoctorAgentDeletionJournal(params: {
     return {
       changes,
       warnings: [
-        "Agent deletion journal missing; stores remain held because their recovery inventory is incomplete. Repair the listed paths, then rerun aurotrone doctor --fix.",
+        "Agent deletion journal missing; stores remain held because their recovery inventory is incomplete. Repair the listed paths, then rerun max doctor --fix.",
         ...discovery.failures.map(({ path: pathname, reason }) =>
           sanitizeForLog(`${pathname}: ${reason}`),
         ),
@@ -121,7 +121,7 @@ export async function repairDoctorAgentDeletionJournal(params: {
     return {
       changes,
       warnings: [
-        "Agent deletion journal missing; stores remain held because the ownership configuration could not be verified. Repair the configuration, then rerun aurotrone doctor --fix.",
+        "Agent deletion journal missing; stores remain held because the ownership configuration could not be verified. Repair the configuration, then rerun max doctor --fix.",
       ],
       ownershipUnverified: true,
     };
@@ -176,7 +176,7 @@ export async function repairDoctorAgentDeletionJournal(params: {
     ),
     ...(missing && !params.shouldRepair
       ? [
-          `Run ${formatCliCommand("aurotrone doctor --fix", params.env)} to reconstruct the journal and restore verified configured stores automatically after verified backups. Other stores remain held.`,
+          `Run ${formatCliCommand("max doctor --fix", params.env)} to reconstruct the journal and restore verified configured stores automatically after verified backups. Other stores remain held.`,
         ]
       : []),
   ];

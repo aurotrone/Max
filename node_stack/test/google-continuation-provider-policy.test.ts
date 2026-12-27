@@ -1,6 +1,6 @@
 import { hash } from "node:crypto";
-import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import type { AssistantMessage } from "max/plugin-sdk/llm";
+import { withServer } from "max/plugin-sdk/test-env";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { buildGoogleProvider } from "../extensions/google/api.js";
 import { modelRequestBodyState } from "../packages/ai/src/transports/model-request-body.js";
@@ -27,7 +27,7 @@ it.each([
 ])(
   "binds registered Google continuation to $name and records actual wire bytes",
   async (testCase) => {
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "0");
+    vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "0");
     const policyToken = "synthetic-receipt-token";
     const wires: string[] = [];
     const state: ProviderPromptState = {};

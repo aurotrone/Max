@@ -1,9 +1,9 @@
 import { afterEach, beforeEach } from "vitest";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withTempHomeCore as withTempHomeBase } from "../plugin-sdk/test-helpers/temp-home.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
 import { captureEnv } from "../test-utils/env.js";
 import { resetModelsJsonReadyCacheForTest } from "./models-config-state.test-support.js";
 
@@ -13,10 +13,10 @@ export function withModelsTempHome<T>(fn: (home: string) => Promise<T>): Promise
       try {
         return await fn(home);
       } finally {
-        await closeAurotroneAgentDatabasesAsync(home);
+        await closeMaxAgentDatabasesAsync(home);
       }
     },
-    { prefix: "aurotrone-models-", skipSessionCleanup: true },
+    { prefix: "max-models-", skipSessionCleanup: true },
   );
 }
 
@@ -29,8 +29,8 @@ export function installModelsConfigTestHooks(opts?: {
   const shouldResetPluginLoaderState = opts?.resetPluginLoaderState !== false;
 
   beforeEach(() => {
-    environment = captureEnv(["HOME", "AUROTRONE_AGENT_DIR"]);
-    delete process.env.AUROTRONE_AGENT_DIR;
+    environment = captureEnv(["HOME", "MAX_AGENT_DIR"]);
+    delete process.env.MAX_AGENT_DIR;
     clearRuntimeConfigSnapshot();
     if (shouldResetPluginLoaderState) {
       resetPluginLoaderTestStateForTest();
@@ -83,7 +83,7 @@ export const MODELS_CONFIG_IMPLICIT_ENV_VARS = [
   "MOONSHOT_API_KEY",
   "NVIDIA_API_KEY",
   "OLLAMA_API_KEY",
-  "AUROTRONE_AGENT_DIR",
+  "MAX_AGENT_DIR",
   "OPENAI_API_KEY",
   "OPENROUTER_API_KEY",
   "QIANFAN_API_KEY",
@@ -101,7 +101,7 @@ export const MODELS_CONFIG_IMPLICIT_ENV_VARS = [
   "KIMI_API_KEY",
   "KIMICODE_API_KEY",
   "GEMINI_API_KEY",
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
+  "MAX_BUNDLED_PLUGINS_DIR",
   "GOOGLE_APPLICATION_CREDENTIALS",
   "GOOGLE_CLOUD_LOCATION",
   "GOOGLE_CLOUD_PROJECT",
@@ -123,7 +123,7 @@ export const MODELS_CONFIG_IMPLICIT_ENV_VARS = [
   "AWS_SHARED_CREDENTIALS_FILE",
 ];
 
-export const CUSTOM_PROXY_MODELS_CONFIG: AurotroneConfig = {
+export const CUSTOM_PROXY_MODELS_CONFIG: MaxConfig = {
   models: {
     providers: {
       "custom-proxy": {

@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
 import { createFeishuClient } from "./client.js";
 
 export function createConfiguredFeishuClient(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string;
 }): ReturnType<typeof createFeishuClient> {
   const account = resolveFeishuRuntimeAccount(params);

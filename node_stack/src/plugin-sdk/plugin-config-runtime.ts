@@ -1,5 +1,5 @@
 import { runtimeConfigPublication } from "../config/runtime-config-publication.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { resolvePluginConfigObject } from "../plugins/config-state.js";
 import { freezeJsonSnapshot, isDeeplyFrozenPlainData } from "../shared/immutable-data.js";
 
@@ -37,7 +37,7 @@ export function createPluginConfigParser<T>(
   };
 }
 
-export function requireRuntimeConfig(config: AurotroneConfig, context: string): AurotroneConfig {
+export function requireRuntimeConfig(config: MaxConfig, context: string): MaxConfig {
   if (config) {
     return config;
   }
@@ -47,7 +47,7 @@ export function requireRuntimeConfig(config: AurotroneConfig, context: string): 
 }
 
 export function resolveLivePluginConfigObject(
-  runtimeConfigLoader: (() => AurotroneConfig | undefined) | undefined,
+  runtimeConfigLoader: (() => MaxConfig | undefined) | undefined,
   pluginId: string,
   startupPluginConfig?: Record<string, unknown>,
 ): Record<string, unknown> | undefined {

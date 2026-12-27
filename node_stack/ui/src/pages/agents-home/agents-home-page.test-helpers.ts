@@ -1,4 +1,4 @@
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { createComponent } from "solid-js";
 import { vi } from "vitest";
 import { retainGatewayResponsePayload } from "../../../../packages/gateway-client/src/protocol-request.js";
@@ -33,13 +33,13 @@ const roster: AgentsListResult = {
 };
 
 export const workflowOperator = {
-  packageName: "@aurotrone/workflow-operator",
+  packageName: "@max/workflow-operator",
   displayName: "Workflow Operator",
   summary: "Runs approved work across your tools.",
   latestVersion: "1.2.0",
   channel: "official",
   official: true,
-  ownerHandle: "aurotrone",
+  ownerHandle: "max",
   downloads: 12,
   installs: 12,
   updatedAtMs: 1_000,
@@ -151,18 +151,18 @@ export function createPage(options: PageOptions = {}) {
             instructions,
             skills: [
               {
-                name: "@aurotrone/research",
+                name: "@max/research",
                 source: "aurohub",
-                ref: "@aurotrone/research",
+                ref: "@max/research",
                 version: "1.2.0",
               },
             ],
             integrations: [
               {
-                name: "@aurotrone/workflow-tools",
+                name: "@max/workflow-tools",
                 kind: "plugin",
                 source: "aurohub",
-                ref: "@aurotrone/workflow-tools",
+                ref: "@max/workflow-tools",
                 version: "1.2.0",
               },
             ],
@@ -212,7 +212,7 @@ export function createPage(options: PageOptions = {}) {
       hello: {
         ...gatewayHelloForMethods(
           [
-            "aurotrone.chat",
+            "max.chat",
             "templates.catalog.search",
             "templates.catalog.detail",
             "templates.add.apply",

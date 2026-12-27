@@ -1,15 +1,15 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { mapJsonSchema, validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
-import { quoteUnsafeIntegerLiterals } from "aurotrone/plugin-sdk/json-unsafe-integers";
-import { createAssistantMessageEventStream, type AssistantMessage } from "aurotrone/plugin-sdk/llm";
-import { boundToolCallArgumentsForReplay } from "aurotrone/plugin-sdk/provider-stream-shared";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { mapJsonSchema, validateJsonSchemaValue } from "max/plugin-sdk/json-schema-runtime";
+import { quoteUnsafeIntegerLiterals } from "max/plugin-sdk/json-unsafe-integers";
+import { createAssistantMessageEventStream, type AssistantMessage } from "max/plugin-sdk/llm";
+import { boundToolCallArgumentsForReplay } from "max/plugin-sdk/provider-stream-shared";
 import {
   applyProviderPayloadHook,
   buildAssistantMessage,
   createEmptyTransportUsage,
   failTransportStream,
-} from "aurotrone/plugin-sdk/provider-transport-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-transport-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { AppleFmNative } from "./native.js";
 
 const OMITTED_GENERATION_KEYWORDS = new Set([

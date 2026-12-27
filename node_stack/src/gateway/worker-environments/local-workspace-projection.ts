@@ -25,13 +25,13 @@ import { withSessionEntryReadOnlyInWorker } from "../../config/sessions/session-
 import { captureSessionEntryMetadataRead } from "../../config/sessions/session-entry-source-authority.js";
 import { SessionTranscriptWriterClaimReboundError } from "../../config/sessions/session-transcript-writer-claim-error.js";
 import { captureSessionTranscriptTargetBinding } from "../../config/sessions/transcript-target-binding.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { observeDiagnosticsTimelinePhases } from "../../infra/diagnostics-timeline.js";
 import { isPathInside } from "../../infra/path-guards.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import { AurotroneStateLeaseError } from "../../state/aurotrone-state-lease-error.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-resources.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import { MaxStateLeaseError } from "../../state/max-state-lease-error.js";
 import { createWorkerWorkspaceConflictTranscriptHandlers } from "../worker-workspace-conflict-transcript.js";
 import { localWorkspaceProjectionPath } from "./local-workspace-checkout.js";
 import {
@@ -118,8 +118,8 @@ async function joinLocalWorkspaceOperation<T>(
       if (
         pending.signal?.aborted &&
         (error === pending.signal.reason ||
-          (error instanceof AurotroneStateLeaseError &&
-            error.code === "AUROTRONE_STATE_LEASE_ABORTED" &&
+          (error instanceof MaxStateLeaseError &&
+            error.code === "MAX_STATE_LEASE_ABORTED" &&
             error.cause === pending.signal.reason))
       ) {
         return joinLocalWorkspaceOperation(pendingOperations, params, session, run, options);
@@ -200,7 +200,7 @@ export async function withSettledLocalWorkspace<T>(
   const env = { ...(params.env ?? process.env), ...context.environment };
   const persistentRetirements: Array<{ finish: () => Promise<void> }> = [];
   if (params.retireRuntime) {
-    const reply = await executeExistingAurotroneStateRead(
+    const reply = await executeExistingMaxStateRead(
       { path: context.admission.databasePath, env },
       { type: "localWorkspace.get", input: { id: params.worktree.id } },
       { context, current: true, live: true },
@@ -536,7 +536,7 @@ export async function expireLocalWorkspaceProjection(params: {
 }
 
 export async function resolveLocalWorkspaceOwner(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
   workspaceDir?: string;
@@ -613,7 +613,7 @@ export async function resolveLocalWorkspaceOwner(params: {
           },
           (database, identity) => {
             databaseIdentity = identity.key;
-            unregister = registerAurotroneAgentDatabaseAsyncResource({
+            unregister = registerMaxAgentDatabaseAsyncResource({
               agentId: database.agentId,
               path: database.path,
               revoke: release,

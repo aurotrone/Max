@@ -6,6 +6,6 @@ export type CompactionWatchdog = {
 };
 
 export const compactionWatchdogs = resolveGlobalSingleton<WeakMap<AbortSignal, CompactionWatchdog>>(
-  Symbol.for("aurotrone.compactionWatchdogs"),
+  Symbol.for("max.compactionWatchdogs"),
   () => new WeakMap(),
 );

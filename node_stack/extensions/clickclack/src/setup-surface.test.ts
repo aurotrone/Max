@@ -1,6 +1,6 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import type { ChannelSetupInput } from "aurotrone/plugin-sdk/channel-setup";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import type { ChannelSetupInput } from "max/plugin-sdk/channel-setup";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createPluginSetupWizardConfigure,
   createQueuedWizardPrompter,
@@ -8,7 +8,7 @@ import {
   createTestWizardPrompter,
   runSetupWizardConfigure,
   runSetupWizardFinalize,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveClickClackAccount } from "./accounts.js";
 import { applyClickClackCredentialConfig, clickClackSetupContract } from "./setup-core.js";
@@ -26,8 +26,8 @@ const mocks = vi.hoisted(() => ({
   workspaces: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/gateway-runtime")>()),
+vi.mock("max/plugin-sdk/gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/gateway-runtime")>()),
   callGatewayFromCli: mocks.callGatewayFromCli,
 }));
 
@@ -60,8 +60,8 @@ function channelConfig(
 const configuredAccount = channelConfig();
 const tokenRef = { source: "file", provider: "vault", id: "/clickclack/token" };
 const claimedAccount = { token: "test-token", workspace: { id: "wsp_1" }, defaults: {} };
-const runningMessage = "Aurotrone is running — ClickClack will connect automatically.";
-const connectedMessage = "Connected as @aurotrone — workspace Default resolved.";
+const runningMessage = "Max is running — ClickClack will connect automatically.";
+const connectedMessage = "Connected as @max — workspace Default resolved.";
 const warnings = [
   [
     () => mocks.me.mockRejectedValue(new ClickClackHttpError(401, "unauthorized", new Headers())),
@@ -105,7 +105,7 @@ beforeEach(() => {
   claimClickClackSetupCode.mockReset();
   mocks.createClient.mockReset();
   mocks.callGatewayFromCli.mockReset().mockResolvedValue({ ok: true });
-  mocks.me.mockReset().mockResolvedValue({ id: "usr_bot", handle: "aurotrone" });
+  mocks.me.mockReset().mockResolvedValue({ id: "usr_bot", handle: "max" });
   mocks.workspaces
     .mockReset()
     .mockResolvedValue([{ id: "wsp_default", name: "Default", slug: "default" }]);
@@ -212,11 +212,11 @@ describe("ClickClack setup wizard", () => {
         code: 1006,
         connectionDetails: { url: "ws://127.0.0.1:18789", message: "Local Gateway" },
       }),
-      "Start Aurotrone to connect: aurotrone gateway",
+      "Start Max to connect: max gateway",
     ],
     [
       new Error("probe failed"),
-      "If Aurotrone is running it connects automatically; otherwise start it with: aurotrone gateway",
+      "If Max is running it connects automatically; otherwise start it with: max gateway",
     ],
   ])("prints the gateway next step (%#)", async (error, expected) => {
     mocks.callGatewayFromCli.mockRejectedValue(error);
@@ -255,7 +255,7 @@ function validate(
   return clickClackSetupContract.validateInput?.({ cfg, accountId, input });
 }
 
-async function prepare(input: ClickClackSetupInput, cfg: AurotroneConfig = {}) {
+async function prepare(input: ClickClackSetupInput, cfg: MaxConfig = {}) {
   return await clickClackSetupContract.prepareAccountConfigInput?.({
     cfg,
     accountId: DEFAULT_ACCOUNT_ID,

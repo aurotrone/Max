@@ -25,7 +25,7 @@ const activePrLimit = 20;
 const skillCloseLabel = "r: skill";
 
 const thirdPartyExtensionMessage =
-  "Please publish this as a third-party plugin on [AuroHub](https://aurohub.ai) instead of adding it to the core repo. Docs: https://docs.aurotrone.ai/tools/plugin and https://docs.aurotrone.ai/aurohub";
+  "Please publish this as a third-party plugin on [AuroHub](https://aurohub.ai) instead of adding it to the core repo. Docs: https://docs.max.ai/tools/plugin and https://docs.max.ai/aurohub";
 
 const rules = [
   {
@@ -36,12 +36,12 @@ const rules = [
   {
     label: "r: support",
     message:
-      "Please use [our support server](https://aurotrone.ai/discord?from=github-aurotrone-support-reply) and ask in #help or #users-helping-users to resolve this, or follow the stuck FAQ at https://docs.aurotrone.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck.",
+      "Please use [our support server](https://max.ai/discord?from=github-max-support-reply) and ask in #help or #users-helping-users to resolve this, or follow the stuck FAQ at https://docs.max.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck.",
   },
   {
     label: "r: false-positive",
     message:
-      "Closing this because it looks like a false positive or reclassification-only report rather than an actionable Aurotrone bug. If this is still a real issue, please open a fresh report with concrete reproduction steps and current-version details.",
+      "Closing this because it looks like a false positive or reclassification-only report rather than an actionable Max bug. If this is still a real issue, please open a fresh report with concrete reproduction steps and current-version details.",
   },
   {
     label: "r: no-ci-pr",
@@ -69,7 +69,7 @@ const rules = [
     label: "r: bluebubbles",
     commentTriggers: ["bluebubbles", "blue bubbles"],
     message:
-      "BlueBubbles is deprecated and no longer ships as a bundled Aurotrone channel. Use iMessage via `imsg` instead: https://docs.aurotrone.ai/channels/imessage. If this needs to stay BlueBubbles-backed, publish it as a third-party plugin on AuroHub instead of adding it back to core.",
+      "BlueBubbles is deprecated and no longer ships as a bundled Max channel. Use iMessage via `imsg` instead: https://docs.max.ai/channels/imessage. If this needs to stay BlueBubbles-backed, publish it as a third-party plugin on AuroHub instead of adding it back to core.",
   },
   {
     label: "r: moltbook",
@@ -77,13 +77,13 @@ const rules = [
     lockReason: "off-topic",
     commentTriggers: ["moltbook"],
     message:
-      "Aurotrone is not affiliated with Moltbook, and issues related to Moltbook should not be submitted here.",
+      "Max is not affiliated with Moltbook, and issues related to Moltbook should not be submitted here.",
   },
 ];
 const legacySupportRule = {
   label: "r: support",
   message:
-    "Please use [our support server](https://discord.gg/auro) and ask in #help or #users-helping-users to resolve this, or follow the stuck FAQ at https://docs.aurotrone.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck.",
+    "Please use [our support server](https://discord.gg/auro) and ask in #help or #users-helping-users to resolve this, or follow the stuck FAQ at https://docs.max.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck.",
 };
 const issueInvalidRule = { stateReason: "not_planned" };
 const issueSpamRule = { stateReason: "not_planned", lock: true, lockReason: "spam" };
@@ -190,7 +190,7 @@ export const managedLabelSpecs = {
   },
   "r: moltbook": {
     color: "B60205",
-    description: "Auto-close and lock: Moltbook is off-topic for Aurotrone.",
+    description: "Auto-close and lock: Moltbook is off-topic for Max.",
   },
   "r: spam": {
     color: "B60205",
@@ -282,7 +282,7 @@ const bugSubtypeLabels = Object.keys(bugSubtypeLabelSpecs);
 
 const maintainerTeam = "maintainer";
 const pingWarningMessage =
-  "Please don’t spam-ping multiple maintainers at once. Be patient, or join our community Discord for help: https://aurotrone.ai/discord?from=github-aurotrone-maintainer-warning";
+  "Please don’t spam-ping multiple maintainers at once. Be patient, or join our community Discord for help: https://max.ai/discord?from=github-max-maintainer-warning";
 const mentionRegex = /@([A-Za-z0-9-]+)/g;
 const triggerLabel = "trigger-response";
 const activePrLimitLabel = "r: too-many-prs";
@@ -309,13 +309,13 @@ const candidateActionRules = Object.entries({
   [candidateLabels.docsDiscoverability]:
     "Closing this PR because docs discoverability and community-plugin listing changes should go through AuroHub or a maintainer-owned docs plan, not drive-by core churn.",
   [candidateLabels.lowSignalDocs]:
-    "Closing this PR because the docs-only change is too low-signal for the core repo. Please reopen or resubmit with a concrete Aurotrone docs gap and linked context.",
+    "Closing this PR because the docs-only change is too low-signal for the core repo. Please reopen or resubmit with a concrete Max docs gap and linked context.",
   [candidateLabels.testOnlyNoBug]:
     "Closing this PR because it only changes tests without a linked bug, owner request, or behavior change. Test-only PRs need a concrete regression or maintainer-requested gap.",
   [candidateLabels.refactorOnly]:
     "Closing this PR because it is refactor/cleanup-only without maintainer context. We avoid churn in core unless it unlocks a concrete fix, architecture change, or owned cleanup.",
   [candidateLabels.blankTemplate]:
-    "Closing this PR because the template is mostly blank and does not describe a concrete Aurotrone problem, fix, or test plan. Please reopen or resubmit with the missing context filled in.",
+    "Closing this PR because the template is mostly blank and does not describe a concrete Max problem, fix, or test plan. Please reopen or resubmit with the missing context filled in.",
 }).map(([label, message]) => ({ label, message }));
 
 const normalizeLogin = (login) => login.toLowerCase();
@@ -352,7 +352,7 @@ function extractIssueFormValue(body, field) {
 }
 
 function hasLinkedReference(text) {
-  return /(?:#\d+|github\.com\/aurotrone\/aurotrone\/(?:issues|pull)\/\d+)/i.test(text);
+  return /(?:#\d+|github\.com\/max\/max\/(?:issues|pull)\/\d+)/i.test(text);
 }
 
 function hasFilledTemplateLine(body, field) {
@@ -585,7 +585,7 @@ export function classifyPullRequestCandidateLabels(pullRequest, files) {
 
   const addsPluginManifest = files.some(
     (file) =>
-      file.status === "added" && /^extensions\/[^/]+\/aurotrone\.plugin\.json$/i.test(file.filename),
+      file.status === "added" && /^extensions\/[^/]+\/max\.plugin\.json$/i.test(file.filename),
   );
   if (
     !clearDesignContext &&

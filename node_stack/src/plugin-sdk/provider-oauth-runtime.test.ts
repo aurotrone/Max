@@ -75,7 +75,7 @@ describe("provider OAuth runtime", () => {
     expect(error).toContain("details &amp;&quot;&#39;");
     expect(error).toContain("failed &lt;login&gt;");
     for (const html of [success, error]) {
-      expect(html).toContain('aria-label="Aurotrone"');
+      expect(html).toContain('aria-label="Max"');
       expect(html).toContain('class="mascot" aria-hidden="true"');
     }
     expect(success).toContain('<body data-state="success">');

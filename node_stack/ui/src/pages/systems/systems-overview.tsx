@@ -205,7 +205,7 @@ export function FleetOverview(props: { controller: Systems; now: number }) {
             <Icon name="plus" style={{ width: "18px", height: "18px" }} />
             <strong>{t("systems.addMachine")}</strong>
             <p>{t("systems.addMachineHint")}</p>
-            <code>aurotrone node run --pair …</code>
+            <code>max node run --pair …</code>
           </div>
         </Show>
       </div>

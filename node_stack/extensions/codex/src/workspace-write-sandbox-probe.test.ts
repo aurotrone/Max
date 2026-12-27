@@ -1,24 +1,24 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/health";
-import { runUtf8CommandWithTimeout, type SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
-import type { SessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import type { MaxConfig } from "max/plugin-sdk/health";
+import { runUtf8CommandWithTimeout, type SpawnResult } from "max/plugin-sdk/process-runtime";
+import type { SessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
 import { resolveManagedCodexAppServerStartOptions } from "./app-server/managed-binary.js";
 import { probeCodexWorkspaceWriteSandbox } from "./workspace-write-sandbox-probe.js";
 
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/process-runtime")>()),
   runUtf8CommandWithTimeout: vi.fn(),
 }));
-vi.mock("aurotrone/plugin-sdk/exec-approvals-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/exec-approvals-runtime")>()),
+vi.mock("max/plugin-sdk/exec-approvals-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/exec-approvals-runtime")>()),
   loadExecApprovalsReadOnlyAsync: () => Promise.resolve({ version: 1 }),
 }));
-vi.mock("aurotrone/plugin-sdk/temp-path", () => ({ resolvePreferredAurotroneTmpDir: vi.fn() }));
+vi.mock("max/plugin-sdk/temp-path", () => ({ resolvePreferredMaxTmpDir: vi.fn() }));
 vi.mock("./app-server/managed-binary.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./app-server/managed-binary.js")>()),
   resolveManagedCodexAppServerStartOptions: vi.fn(),
@@ -38,13 +38,13 @@ const args = [
 ];
 const success: SpawnResult = commandResult();
 
-function config(appServer: Record<string, unknown> = {}, codex = true): AurotroneConfig {
+function config(appServer: Record<string, unknown> = {}, codex = true): MaxConfig {
   const model = codex ? "openai/gpt-5.6-sol" : "anthropic/claude-opus-4-7";
   return {
     agents: {
       defaults: {
         model: { primary: model },
-        models: { [model]: { agentRuntime: { id: codex ? "codex" : "aurotrone" } } },
+        models: { [model]: { agentRuntime: { id: codex ? "codex" : "max" } } },
       },
     },
     ...(codex ? { plugins: { entries: { codex: { enabled: true, config: { appServer } } } } } : {}),
@@ -56,8 +56,8 @@ describe("Codex workspace-write sandbox probe", () => {
   let root: string;
   beforeEach(() => {
     vi.clearAllMocks();
-    root = tempDirs.make("aurotrone-codex-probe-test-");
-    vi.mocked(resolvePreferredAurotroneTmpDir).mockReturnValue(root);
+    root = tempDirs.make("max-codex-probe-test-");
+    vi.mocked(resolvePreferredMaxTmpDir).mockReturnValue(root);
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
     resolveStart.mockImplementation(async (start) =>
       start.commandSource === "managed"
@@ -279,7 +279,7 @@ describe("Codex workspace-write sandbox probe", () => {
     ["non-linux", config()],
     ["no-runtime", config({}, false)],
     ["desktop", config()],
-  ] satisfies [string, AurotroneConfig][])("skips %s", async (kind, cfg) => {
+  ] satisfies [string, MaxConfig][])("skips %s", async (kind, cfg) => {
     if (kind === "non-linux") {
       vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
     } else if (kind === "desktop") {

@@ -1,12 +1,12 @@
-import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
-import type { DmPolicy } from "aurotrone/plugin-sdk/config-contracts";
+import { createChannelDmPolicy } from "max/plugin-sdk/channel-dm-policy";
+import type { DmPolicy } from "max/plugin-sdk/config-contracts";
 import {
   addWildcardAllowFrom,
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   normalizeAllowFromEntries,
   type ChannelSetupDmPolicy,
-} from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/setup";
 import { resolveDefaultMatrixAccountId, resolveMatrixAccountConfig } from "./matrix/accounts.js";
 import { resolveMatrixConfigFieldPath, updateMatrixAccountConfig } from "./matrix/config-update.js";
 import type { CoreConfig, MatrixConfig } from "./types.js";

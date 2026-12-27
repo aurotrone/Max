@@ -1,6 +1,6 @@
 import type { AgentContext, SessionUpdate } from "@agentclientprotocol/sdk";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { mergeChatStreamMessage } from "../../packages/gateway-client/src/chat-stream-message.js";
 import type { GatewayClient } from "../gateway/client.js";
 import { isApprovalStaleError } from "../infra/approval-errors.js";

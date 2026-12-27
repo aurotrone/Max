@@ -9,13 +9,13 @@ const gatewayRuntime = vi.hoisted(() => ({
   isImplicitLocalGatewayTargetFromCli: vi.fn(async () => false),
 }));
 
-vi.mock(import("aurotrone/plugin-sdk/gateway-runtime"), async (importOriginal) => ({
+vi.mock(import("max/plugin-sdk/gateway-runtime"), async (importOriginal) => ({
   ...(await importOriginal()),
   ...gatewayRuntime,
 }));
 
-vi.mock("aurotrone/plugin-sdk/cli-state-owner", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/cli-state-owner")>()),
+vi.mock("max/plugin-sdk/cli-state-owner", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/cli-state-owner")>()),
   runWithLocalStateOwner: ({
     runLocal,
   }: {
@@ -45,7 +45,7 @@ describe("registerWorkboardCli", () => {
     registerWorkboardCli({ program, withStore: async (action) => action(store) });
     gatewayRuntime.callGatewayFromCli.mockReset();
     gatewayRuntime.isImplicitLocalGatewayTargetFromCli.mockReset().mockResolvedValue(false);
-    delete process.env.AUROTRONE_GATEWAY_URL;
+    delete process.env.MAX_GATEWAY_URL;
   });
 
   it("rejects invalid list status filters instead of reporting an empty board", async () => {

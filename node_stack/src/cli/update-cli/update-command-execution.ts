@@ -7,7 +7,7 @@ import { reportUpdateStepCompletion } from "../../infra/update-runner-command.js
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import type { UpdateStepResult } from "../../infra/update-step-result.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
-import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
+import type { MaxSchemaVersions } from "../../state/max-schema-versions.js";
 import {
   admitNodeOnlyTrialRetirement,
   retireNodeOnlyPendingTrial,
@@ -135,7 +135,7 @@ export async function executeMutableUpdate(
   const familyAdmission = createUpdateDatabaseFamilyAdmission(params);
   let deferredFamilyPreparation = false;
   let admittedTargetSchemaVersions = params.packageTargetSchemaVersions;
-  const recheckSchemas = async (versions: AurotroneSchemaVersions | undefined) => {
+  const recheckSchemas = async (versions: MaxSchemaVersions | undefined) => {
     admission = await revalidateUpdateDatabaseContexts(
       {
         ...databaseContextOptions,
@@ -167,9 +167,9 @@ export async function executeMutableUpdate(
     }
   };
   let schemaVersions: UpdateStateSchemaVersion[] | undefined;
-  let candidateSchemaVersions: AurotroneSchemaVersions | undefined;
+  let candidateSchemaVersions: MaxSchemaVersions | undefined;
   let gatewayRestartCompletion = false;
-  let previousSchemaVersions: AurotroneSchemaVersions | undefined;
+  let previousSchemaVersions: MaxSchemaVersions | undefined;
   let previousVerified = false;
   let originalManagedServiceRuntime: MutableUpdateExecutionResult["originalManagedServiceRuntime"];
   let activationConfig: MutableUpdateExecutionResult["activationConfig"];

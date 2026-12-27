@@ -10,15 +10,15 @@ import {
 import type { GatewayServiceCommandConfig } from "../daemon/service-types.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import type { GatewayServiceInstallation } from "../infra/gateway-service-installation-context.js";
-import { compareAurotroneReleaseVersions } from "../infra/npm-registry-spec.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { compareMaxReleaseVersions } from "../infra/npm-registry-spec.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import {
   lstatIfExists,
   resolveIdentityPathViaExistingAncestorSync,
   statIfExists,
 } from "../infra/path-existence.js";
 import { withWorkspaceNeutralProcessExecution } from "../process/process-execution-witness.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { VERSION } from "../version.js";
 import { isGatewayRunInvocationArgv } from "./gateway-run-argv.js";
 import { applyCliProfileEnv, parseCliProfileArgs } from "./profile.js";
@@ -119,12 +119,12 @@ async function readCliGatewayServiceInstallation(
       ownCommand ?? (await readGatewayServiceCommand(env, { inspectStateIdentity: true }));
     const layout = await summarizeGatewayServiceLayout(command);
     const root = layout?.packageRootReal
-      ? await resolveAurotronePackageRoot({ moduleUrl: import.meta.url })
+      ? await resolveMaxPackageRoot({ moduleUrl: import.meta.url })
       : null;
     const drift = root ? await inspectGatewayServiceInstallationDrift(layout, root) : undefined;
     if (
       !drift?.serviceVersion ||
-      (compareAurotroneReleaseVersions(VERSION, drift.serviceVersion) ?? 0) <= 0
+      (compareMaxReleaseVersions(VERSION, drift.serviceVersion) ?? 0) <= 0
     ) {
       return undefined;
     }
@@ -146,14 +146,14 @@ async function readCliGatewayServiceInstallation(
       }
     }
     const callerDatabasePath = resolveIdentityPathViaExistingAncestorSync(
-      resolveAurotroneStateSqlitePath(env),
+      resolveMaxStateSqlitePath(env),
     );
     let databasePath = callerDatabasePath;
     const relativeServiceSelector = [
       "HOME",
       "USERPROFILE",
-      "AUROTRONE_HOME",
-      "AUROTRONE_STATE_DIR",
+      "MAX_HOME",
+      "MAX_STATE_DIR",
     ].some((key) => {
       const value = command?.environment?.[key]?.trim();
       return value && !path.isAbsolute(value) && !/^~(?:$|[\\/])/u.test(value);
@@ -161,7 +161,7 @@ async function readCliGatewayServiceInstallation(
     if (!command?.stateIdentityUnverified && !relativeServiceSelector) {
       try {
         const serviceDatabasePath = await resolveInspectedServiceDatabasePath(
-          resolveAurotroneStateSqlitePath(serviceEnv),
+          resolveMaxStateSqlitePath(serviceEnv),
         );
         const [callerDatabase, serviceDatabase] = await Promise.all([
           statIfExists(callerDatabasePath),

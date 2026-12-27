@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { createConfiguredFeishuClient } from "./configured-client.js";
 import { resolveReceiveIdType, normalizeFeishuTarget } from "./targets.js";
 
@@ -9,7 +9,7 @@ type FeishuSendTarget = {
 };
 
 export function resolveFeishuSendTarget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   to: string;
   accountId?: string;
 }): FeishuSendTarget {

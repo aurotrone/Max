@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, aroundEach, describe, expect, it, vi } from "vitest";
 import { resolveTestGitCommits } from "../../.github/actions/git-owner/test-prerequisites.mjs";
 import { buildChildEnv, resolveShardPlans } from "../../scripts/ci-run-node-test-shard.mts";
@@ -90,7 +90,7 @@ function toolingShard(
     runner: "ubuntu-24.04",
     requiresDist: false,
     planConcurrency: 1,
-    env: { AUROTRONE_VITEST_MAX_WORKERS: "2" },
+    env: { MAX_VITEST_MAX_WORKERS: "2" },
     predictedSeconds: seconds,
     predictedTestSeconds: seconds,
     groups: [
@@ -108,7 +108,7 @@ function toolingShard(
 }
 
 describe("selected boundary setup sharing", () => {
-  aroundEach((runTest) => withEnvAsync({ AUROTRONE_CI_TEST_RUNTIME_POLICY: "node" }, runTest));
+  aroundEach((runTest) => withEnvAsync({ MAX_CI_TEST_RUNTIME_POLICY: "node" }, runTest));
 
   const runner = "blacksmith-8vcpu-ubuntu-2404";
   const boundary: NodeTestShard = {
@@ -124,7 +124,7 @@ describe("selected boundary setup sharing", () => {
       ["test/scripts/ci-workflow-cost.test.ts"],
       40,
       { runner },
-      { runner, env: { AUROTRONE_VITEST_MAX_WORKERS: "2" } },
+      { runner, env: { MAX_VITEST_MAX_WORKERS: "2" } },
     ),
     configs: [],
   });
@@ -134,7 +134,7 @@ describe("selected boundary setup sharing", () => {
     const [packed] = packChangedNodeBoundary([selected, boundary]);
     expect(packed).toMatchObject({ runner, planConcurrency: 1, predictedTestSeconds: 130 });
     const plans = resolveShardPlans({
-      AUROTRONE_NODE_TEST_GROUPS_JSON: JSON.stringify(packed?.groups),
+      MAX_NODE_TEST_GROUPS_JSON: JSON.stringify(packed?.groups),
     });
     expect(plans).toHaveLength(2);
     expect(plans[0]).toMatchObject({
@@ -150,7 +150,7 @@ describe("selected boundary setup sharing", () => {
     ["bun-all", 90],
     [undefined, 60],
   ] as const)("bounds boundary packing for runtime policy %s", (policy, seconds) => {
-    withEnv({ AUROTRONE_CI_TEST_RUNTIME_POLICY: policy }, () => {
+    withEnv({ MAX_CI_TEST_RUNTIME_POLICY: policy }, () => {
       const selected = { ...tooling(), predictedSeconds: seconds, predictedTestSeconds: seconds };
       const packed = packChangedNodeBoundary([selected, boundary]);
       expect(packed).toHaveLength(1);
@@ -179,7 +179,7 @@ describe("selected boundary setup sharing", () => {
       { planConcurrency: 2 },
       { pretestBuildMode: "runtime" as const },
       { requiresDist: true },
-      { env: { AUROTRONE_VITEST_MAX_WORKERS: "4" } },
+      { env: { MAX_VITEST_MAX_WORKERS: "4" } },
       { groups: [{ ...base.groups[0]!, configs: ["test/vitest/vitest.infra.config.ts"] }] },
     ];
     for (const variant of variants) {
@@ -222,9 +222,9 @@ it.each(["scripts/pr", "test/scripts/pr-workflow-successor.test-support.ts"])(
     withEnv(
       {
         CI: "true",
-        AUROTRONE_CI_TEST_TIMINGS: "1",
-        AUROTRONE_CI_TEST_RUNTIME_POLICY: "bun-all",
-        AUROTRONE_CI_TEST_RUNTIME: undefined,
+        MAX_CI_TEST_TIMINGS: "1",
+        MAX_CI_TEST_RUNTIME_POLICY: "bun-all",
+        MAX_CI_TEST_RUNTIME: undefined,
       },
       () => {
         const targets = [
@@ -253,8 +253,8 @@ const gitToolingTargets = [
   "ci-git-owner",
   "ci-linux-git",
   "ci-platform-checkout",
-  "aurotrone-performance-workflow",
-  "aurotrone-performance-git-lifecycle",
+  "max-performance-workflow",
+  "max-performance-git-lifecycle",
   "plugin-release-git-lifecycle",
   "release-workflow-git-lifecycle",
   "ci-workflow-guards",
@@ -277,7 +277,7 @@ it.each(
 });
 
 it("keeps shared native resources and mixed Swift changes in UI ownership", () => {
-  const cwd = argvTempDirs.make("aurotrone-ui-native-inputs-");
+  const cwd = argvTempDirs.make("max-ui-native-inputs-");
   const swift = "apps/macos/Example.swift";
   const resource = "apps/shared/fixture.json";
   const nativeScript = "apps/shared/runtime.ts";
@@ -305,7 +305,7 @@ it.each([
   ["ui/src/pages/page.ts", false],
   ["ui/.cache/vitest/generated.mjs", false],
 ] as const)("resolves UI E2E ownership for importer %s: %s", (consumer, expected) => {
-  const cwd = argvTempDirs.make("aurotrone-ui-unit-consumer-");
+  const cwd = argvTempDirs.make("max-ui-unit-consumer-");
   const target = "ui/src/pages/unit.test.ts";
 
   mkdirSync(path.dirname(path.join(cwd, target)), { recursive: true });
@@ -330,7 +330,7 @@ it.each([
 it.each(["archive", "untracked", "symlink"])(
   "bounds UI E2E selection for %s unit inputs",
   (mode) => {
-    const cwd = argvTempDirs.make("aurotrone-ui-unit-inventory-");
+    const cwd = argvTempDirs.make("max-ui-unit-inventory-");
     const target = "ui/src/unit.test.ts";
 
     mkdirSync(path.join(cwd, "ui/src"), { recursive: true });
@@ -353,7 +353,7 @@ it.each(["archive", "untracked", "symlink"])(
 describe("unshared UI E2E entries", () => {
   const target = "ui/src/e2e/example.e2e.test.ts";
   function fixture(consumer?: string) {
-    const cwd = argvTempDirs.make("aurotrone-ui-e2e-owner-");
+    const cwd = argvTempDirs.make("max-ui-e2e-owner-");
     writeFiles(cwd, { [target]: "export type Scenario = string;\nexport const scenario = 1;\n" });
     if (consumer) {
       writeFiles(cwd, { "ui/src/unit.test.ts": consumer });
@@ -574,7 +574,7 @@ describe("CI changed Node test plan", () => {
     const cwd = argvTempDirs.make("changed-runtime-proof-");
     const source = "src/infra/release-proof.ts";
     const helper = "src/infra/release-proof.test-support.ts";
-    const deferred = "src/state/aurotrone-database-preflight.lifecycle.test.ts";
+    const deferred = "src/state/max-database-preflight.lifecycle.test.ts";
     const ordinary = "src/plugin-sdk/plugin-config-runtime.test.ts";
     const unknown = "src/infra/unowned.ts";
     writeFiles(cwd, {
@@ -622,7 +622,7 @@ describe("CI changed Node test plan", () => {
         "src/infra/update-managed-service-handoff-foreground.test.ts",
         "src/node-host/node-worker-supervisor.recovery.test.ts",
         "src/process/supervisor/adapters/child.service-lifecycle.test.ts",
-        "src/state/aurotrone-database-preflight.lifecycle.test.ts",
+        "src/state/max-database-preflight.lifecycle.test.ts",
         "src/config/state-startup-corpus.part-2.test.ts",
         "test/scripts/ci-linux-git.test.ts",
         "test/scripts/full-release-validation-at-sha.test.ts",
@@ -670,7 +670,7 @@ describe("CI changed Node test plan", () => {
         expect(current.group?.minTotalMemoryBytes).toBe(original.group?.minTotalMemoryBytes);
         expect(buildChildEnv(current.entry, current.job.env ?? {}, envScratch, 0)).toEqual({
           ...buildChildEnv(original.entry, original.job.env ?? {}, envScratch, 0),
-          ...(current.group ? { AUROTRONE_VITEST_SHARD_NAME: current.group.shard_name } : {}),
+          ...(current.group ? { MAX_VITEST_SHARD_NAME: current.group.shard_name } : {}),
         });
         expectSameFields(current.job, original.job, [
           "runner",
@@ -749,7 +749,7 @@ describe("CI changed Node test plan", () => {
         expect(current.group?.minTotalMemoryBytes).toBe(original.group?.minTotalMemoryBytes);
         expect(buildChildEnv(current.entry, current.job.env ?? {}, envScratch, 0)).toEqual({
           ...buildChildEnv(original.entry, original.job.env ?? {}, envScratch, 0),
-          ...(current.group ? { AUROTRONE_VITEST_SHARD_NAME: current.group.shard_name } : {}),
+          ...(current.group ? { MAX_VITEST_SHARD_NAME: current.group.shard_name } : {}),
         });
         expectSameFields(current.job, original.job, [
           "runner",
@@ -845,7 +845,7 @@ describe("CI changed Node test plan", () => {
       "target row",
     );
     const plans = resolveShardPlans({
-      AUROTRONE_NODE_TEST_TARGETS_JSON: JSON.stringify(row.targets),
+      MAX_NODE_TEST_TARGETS_JSON: JSON.stringify(row.targets),
     });
     expect(plans).toHaveLength(1);
     expect(plans[0]).toMatchObject({ kind: "target", target });
@@ -933,7 +933,7 @@ describe("CI changed Node test plan", () => {
 
   it.each([
     {},
-    { env: { AUROTRONE_VITEST_MAX_WORKERS: "1" } },
+    { env: { MAX_VITEST_MAX_WORKERS: "1" } },
     { runner: "blacksmith-8vcpu-ubuntu-2404" },
     { timeoutMinutes: 12 },
     { planConcurrency: 2 },
@@ -1307,7 +1307,7 @@ describe("CI changed Node test plan", () => {
         for (const group of embeddedGroups) {
           const { job: ownerJob, group: owner } = canonicalOwner(full, group.shard_name);
           expect(group.env).toEqual(owner.env);
-          expect(group.env?.AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS).toBe("660000");
+          expect(group.env?.MAX_VITEST_NO_OUTPUT_TIMEOUT_MS).toBe("660000");
           for (const target of group.includePatterns ?? []) {
             expect(group.configs).toEqual([buildVitestRunPlans([target])[0]?.config]);
           }
@@ -1330,8 +1330,8 @@ describe("CI changed Node test plan", () => {
                   kind: "compact" as const,
                   labels: ["blacksmith-8vcpu-ubuntu-2404"],
                   text: [
-                    "2026-09-12T00:00:00Z AUROTRONE_VITEST_MAX_WORKERS: 2",
-                    `2026-09-12T00:00:00Z AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups([group])}`,
+                    "2026-09-12T00:00:00Z MAX_VITEST_MAX_WORKERS: 2",
+                    `2026-09-12T00:00:00Z MAX_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups([group])}`,
                     `2026-09-12T00:00:00Z [shard:${group.timing_key}] begin`,
                     `2026-09-12T00:00:01Z [shard:${group.timing_key}] end (exit 0)`,
                   ].join("\n"),
@@ -1422,7 +1422,7 @@ describe("CI changed Node test plan", () => {
       const { job, group: owner } = canonicalOwner(full, "core-runtime-tui-pty");
       expect(owner).toMatchObject({
         configs: ["test/vitest/vitest.tui-pty.config.ts"],
-        env: { AUROTRONE_TUI_PTY_INCLUDE_LOCAL: "1", AUROTRONE_TUI_PTY_USE_BUILT_CLI: "1" },
+        env: { MAX_TUI_PTY_INCLUDE_LOCAL: "1", MAX_TUI_PTY_USE_BUILT_CLI: "1" },
         requiresDist: true,
       });
       expect(owner.includePatterns).toBeUndefined();
@@ -1499,7 +1499,7 @@ describe("CI changed Node test plan", () => {
         const owner = expectDefined(owners[0], "canonical tooling parent");
         expect(owner.includePatterns).toBeDefined();
         expect(group.configs).toEqual(["test/vitest/vitest.tooling.config.ts"]);
-        expect(group.env).toEqual({ ...owner?.env, AUROTRONE_VITEST_MAX_WORKERS: "2" });
+        expect(group.env).toEqual({ ...owner?.env, MAX_VITEST_MAX_WORKERS: "2" });
         expect(group.pretestBuildMode).toBeUndefined();
         expect(group.runner).toBe("blacksmith-4vcpu-ubuntu-2404");
         expect(group.timing_key).not.toBe(owner.shardName);
@@ -1526,7 +1526,7 @@ describe("CI changed Node test plan", () => {
         );
         expect(
           resolveShardPlans({
-            AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: encodeNodeTestGroups(encodedGroups ?? []),
+            MAX_NODE_TEST_GROUPS_GZIP_BASE64: encodeNodeTestGroups(encodedGroups ?? []),
           }),
         ).toEqual(
           encodedGroups.map((plan: { shard_name: string; timing_key?: string }) => ({
@@ -1619,7 +1619,7 @@ describe("CI changed Node test plan", () => {
   });
 
   it("does not borrow canonical embedded ownership for another checkout", () => {
-    const cwd = argvTempDirs.make("aurotrone-embedded-owner-");
+    const cwd = argvTempDirs.make("max-embedded-owner-");
     const target =
       "src/agents/embedded-agent-runner/run/attempt-transcript-helpers.presence.test.ts";
 
@@ -1652,7 +1652,7 @@ describe("CI changed Node test plan", () => {
     );
     expect(e2eRow.pretestBuildMode).toBe("private-qa");
     expect(
-      resolveShardPlans({ AUROTRONE_NODE_TEST_TARGETS_JSON: JSON.stringify(e2eRow.targets) }),
+      resolveShardPlans({ MAX_NODE_TEST_TARGETS_JSON: JSON.stringify(e2eRow.targets) }),
     ).toContainEqual({ kind: "target", name: e2eTarget, target: e2eTarget });
     expect(buildVitestRunPlans([e2eTarget]).map((plan) => plan.config)).toEqual([
       "test/vitest/vitest.e2e.config.ts",
@@ -1677,7 +1677,7 @@ describe("CI changed Node test plan", () => {
         expect(group.fallbackMaxWorkers).toBe(owner.fallbackMaxWorkers);
         expect(group.minTotalMemoryBytes).toBe(owner.minTotalMemoryBytes);
         const childEnv = expectProjectedNodeTestResources(job, group, ownerJob, owner, envScratch);
-        expect(childEnv.AUROTRONE_VITEST_MAX_WORKERS).toBe("2");
+        expect(childEnv.MAX_VITEST_MAX_WORKERS).toBe("2");
       }
     }
     const cheapFiles = vi
@@ -1712,7 +1712,7 @@ describe("CI changed Node test plan", () => {
   });
 });
 
-const githubActivityHelper = ".agents/skills/aurotrone-pr-maintainer/scripts/github-activity.sh";
+const githubActivityHelper = ".agents/skills/max-pr-maintainer/scripts/github-activity.sh";
 
 function listExecutableExtensionFiles(roots: string[]) {
   return listExtensionTestFilesForRoots(roots).filter(
@@ -1727,7 +1727,7 @@ describe("CI changed Node test plan", () => {
       name: "helper trio",
       changedPaths: [
         githubActivityHelper,
-        ".agents/skills/aurotrone-pr-maintainer/SKILL.md",
+        ".agents/skills/max-pr-maintainer/SKILL.md",
         "test/scripts/github-activity-helper.test.ts",
       ],
     },
@@ -1865,7 +1865,7 @@ describe("CI changed Node test plan", () => {
     expect(paired[0]?.includePatterns).toEqual([
       "test/scripts/test-projects-build-admission.test.ts",
     ]);
-    expect(paired[0]?.env?.AUROTRONE_VITEST_MAX_WORKERS).toBe("2");
+    expect(paired[0]?.env?.MAX_VITEST_MAX_WORKERS).toBe("2");
     expect(shards?.find((job) => job.groups?.includes(paired[0]!))?.planConcurrency).toBe(1);
     expect(
       buildVitestRunPlans(["test/scripts/test-projects-build-admission.test.ts"])[0]?.config,
@@ -1893,7 +1893,7 @@ describe("CI changed Node test plan", () => {
     expect(groups?.[0]).toMatchObject({
       configs: [config],
       includePatterns: [target],
-      env: { AUROTRONE_VITEST_MAX_WORKERS: "2" },
+      env: { MAX_VITEST_MAX_WORKERS: "2" },
     });
     expect(jobs?.[0]?.planConcurrency).toBe(1);
     expect(jobs?.[0]?.requiresDist).toBe(false);

@@ -2,9 +2,9 @@ import {
   recordBackupRunInDatabase,
   type PreparedBackupRunRecord,
 } from "./backup-run-records.kernel.js";
-import { assertAurotroneStateDatabaseOwner } from "./aurotrone-state-db-maintenance.js";
-import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnly } from "./aurotrone-state-db-readonly.js";
-import { isAurotroneStateDatabaseOpen } from "./aurotrone-state-db.js";
+import { assertMaxStateDatabaseOwner } from "./max-state-db-maintenance.js";
+import { withExistingMaxStateDatabaseArtifactPreservingReadOnly } from "./max-state-db-readonly.js";
+import { isMaxStateDatabaseOpen } from "./max-state-db.js";
 import type { WorkerWriteOperationContext } from "./worker-operation-registry.js";
 
 export const backupRunOperations = {
@@ -13,9 +13,9 @@ export const backupRunOperations = {
     context: WorkerWriteOperationContext,
   ) => {
     const options = context.stateOptions();
-    if (!isAurotroneStateDatabaseOpen(options.path)) {
-      const existing = withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(({ db }) => {
-        assertAurotroneStateDatabaseOwner(db, { pathname: options.path });
+    if (!isMaxStateDatabaseOpen(options.path)) {
+      const existing = withExistingMaxStateDatabaseArtifactPreservingReadOnly(({ db }) => {
+        assertMaxStateDatabaseOwner(db, { pathname: options.path });
         return true;
       }, options);
       if (!existing) {

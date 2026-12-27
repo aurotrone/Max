@@ -66,7 +66,7 @@ async function prove() {
   });
   const port = await getFreePort();
   const token = "synthetic-codex-spawn-proof-token";
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const eventPath = path.join(root, "spawn-events.jsonl");
   await writeFile(eventPath, "");
   await writeFile(
@@ -113,16 +113,16 @@ async function prove() {
       env: {
         ...createGatewayBenchEnv(path.join(root, "home"), configPath, {
           startupTrace: false,
-          caseEnv: { AUROTRONE_STATE_DIR: path.join(root, "state"), AUROTRONE_SKIP_CHANNELS: "1" },
+          caseEnv: { MAX_STATE_DIR: path.join(root, "state"), MAX_SKIP_CHANNELS: "1" },
         }),
         ...fixture.env,
         TMPDIR: tmpdir(),
         TMP: tmpdir(),
         TEMP: tmpdir(),
         NODE_OPTIONS: `--import=${preload}`,
-        AUROTRONE_CODEX_GATEWAY_PROOF_COMMAND: fixture.command,
-        AUROTRONE_CODEX_GATEWAY_PROOF_EVENTS: eventPath,
-        AUROTRONE_GATEWAY_HOST_LIFELINE: "stdin",
+        MAX_CODEX_GATEWAY_PROOF_COMMAND: fixture.command,
+        MAX_CODEX_GATEWAY_PROOF_EVENTS: eventPath,
+        MAX_GATEWAY_HOST_LIFELINE: "stdin",
       },
       detached: process.platform !== "win32",
       stdio: ["pipe", "pipe", "pipe", "ipc"],

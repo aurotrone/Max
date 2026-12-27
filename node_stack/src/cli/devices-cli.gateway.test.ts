@@ -1,9 +1,9 @@
 import { createServer } from "node:net";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Command } from "commander";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { resetConfigRuntimeState } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { GatewayClientOptions } from "../gateway/client.js";
 import { authorizeOperatorScopesForMethod } from "../gateway/method-scopes.js";
 import { deviceHandlers } from "../gateway/server-methods/devices.js";
@@ -24,9 +24,9 @@ import {
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import type { GatewayLockIdentity } from "../infra/gateway-lock.js";
 import { normalizeDeviceAuthScopes } from "../shared/device-auth.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { registerDevicesCli } from "./devices-cli.js";
 
@@ -37,7 +37,7 @@ const transport = vi.hoisted(() => ({
     >(),
   runtime: { log: vi.fn(), error: vi.fn(), writeJson: vi.fn(), exit: vi.fn() },
   activeOwner: vi.fn<() => Promise<GatewayLockIdentity | undefined>>(),
-  readConfig: vi.fn<() => AurotroneConfig>(),
+  readConfig: vi.fn<() => MaxConfig>(),
 }));
 
 vi.mock("../infra/gateway-lock.js", async (importOriginal) => ({
@@ -83,7 +83,7 @@ vi.mock("../gateway/client.js", async (importOriginal) => ({
   },
 }));
 
-const roots = createSuiteTempRootTracker({ prefix: "aurotrone-devices-cli-scopes-" });
+const roots = createSuiteTempRootTracker({ prefix: "max-devices-cli-scopes-" });
 const targetDeviceId = "device-1";
 const warn = vi.fn();
 
@@ -92,10 +92,10 @@ beforeEach(async () => {
   vi.clearAllMocks();
   transport.activeOwner.mockResolvedValue(undefined);
   transport.readConfig.mockReturnValue({ gateway: { auth: { mode: "none" } } });
-  vi.stubEnv("AUROTRONE_STATE_DIR", await roots.make());
+  vi.stubEnv("MAX_STATE_DIR", await roots.make());
 });
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   resetConfigRuntimeState();
   vi.unstubAllEnvs();
 });
@@ -283,7 +283,7 @@ it("does not attempt rotation when listing fails", async () => {
 });
 
 it("resolves PostgreSQL before a device-list fallback can open local state", async () => {
-  await withAurotroneTestState({ label: "devices-pg-fallback" }, async (state) => {
+  await withMaxTestState({ label: "devices-pg-fallback" }, async (state) => {
     await state.writeConfig({
       database: {
         engine: "postgres",
@@ -323,10 +323,10 @@ it.each([
       scopes: ["operator.read"],
     });
     for (const name of [
-      "AUROTRONE_GATEWAY_TOKEN",
-      "AUROTRONE_GATEWAY_PASSWORD",
-      "AUROTRONE_GATEWAY_URL",
-      "AUROTRONE_GATEWAY_PORT",
+      "MAX_GATEWAY_TOKEN",
+      "MAX_GATEWAY_PASSWORD",
+      "MAX_GATEWAY_URL",
+      "MAX_GATEWAY_PORT",
     ]) {
       vi.stubEnv(name, undefined);
     }

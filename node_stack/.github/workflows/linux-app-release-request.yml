@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing Aurotrone release tag to receive Linux and Windows desktop bundles, for example v2026.7.1
+        description: Existing Max release tag to receive Linux and Windows desktop bundles, for example v2026.7.1
         required: true
         type: string
       desktop-test-bundles:

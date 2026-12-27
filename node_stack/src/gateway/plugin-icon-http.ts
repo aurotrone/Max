@@ -1,10 +1,10 @@
 import { closeSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { isIP } from "node:net";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import pLimit from "p-limit";
 import { startsWithSvgRootElement } from "../../packages/gateway-protocol/src/svg-image.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { openRootFile, readFileDescriptorBounded } from "../infra/boundary-file-read.js";
 import {
   fetchAuroHubJson,
@@ -327,7 +327,7 @@ export async function handlePluginIconHttpRequest(
   req: IncomingMessage,
   res: ServerResponse,
   opts: GatewayHttpRequestAuthOptions & {
-    config: AurotroneConfig;
+    config: MaxConfig;
     basePath?: string;
   },
 ): Promise<boolean> {

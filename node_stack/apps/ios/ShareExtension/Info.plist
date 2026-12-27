@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Aurotrone Share</string>
+	<string>Max Share</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -17,9 +17,9 @@
 	<key>CFBundlePackageType</key>
 	<string>XPC!</string>
 	<key>CFBundleShortVersionString</key>
-	<string>$(AUROTRONE_MARKETING_VERSION)</string>
+	<string>$(MAX_MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
-	<string>$(AUROTRONE_BUILD_VERSION)</string>
+	<string>$(MAX_BUILD_VERSION)</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionAttributes</key>
@@ -45,8 +45,8 @@
 		<key>NSExtensionPrincipalClass</key>
 		<string>$(PRODUCT_MODULE_NAME).ShareViewController</string>
 	</dict>
-	<key>AurotroneAppGroupIdentifier</key>
-	<string>$(AUROTRONE_ACTIVE_APP_GROUP_ID)</string>
+	<key>MaxAppGroupIdentifier</key>
+	<string>$(MAX_ACTIVE_APP_GROUP_ID)</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>RedHatDisplay[wght].ttf</string>

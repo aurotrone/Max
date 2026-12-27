@@ -64,13 +64,13 @@ verify_crabbox_admin_merge_bypass() {
   local crabbox_details_url
   crabbox_details_url=$(
     jq -r '
-      [.check_runs[] | select(.name == "aurotrone/crabbox-gate")]
+      [.check_runs[] | select(.name == "max/crabbox-gate")]
       | sort_by(.id)
       | last
       | .details_url // empty
     ' "$proof_dir/check-runs.json"
   )
-  if [[ "$crabbox_details_url" =~ ^https://github.com/aurotrone/aurotrone/actions/runs/([0-9]+)$ ]]; then
+  if [[ "$crabbox_details_url" =~ ^https://github.com/max/Max/actions/runs/([0-9]+)$ ]]; then
     local crabbox_publisher_run_id="${BASH_REMATCH[1]}"
   else
     echo "Crabbox merge bypass failed: trusted gate has no exact Actions run URL." >&2
@@ -82,13 +82,13 @@ verify_crabbox_admin_merge_bypass() {
   local ci_details_url
   ci_details_url=$(
     jq -r '
-      [.check_runs[] | select(.name == "aurotrone/ci-gate")]
+      [.check_runs[] | select(.name == "max/ci-gate")]
       | sort_by(.id)
       | last
       | .details_url // empty
     ' "$proof_dir/check-runs.json"
   )
-  if [[ "$ci_details_url" =~ ^https://github.com/aurotrone/aurotrone/actions/runs/([0-9]+)/job/([0-9]+)$ ]]; then
+  if [[ "$ci_details_url" =~ ^https://github.com/max/Max/actions/runs/([0-9]+)/job/([0-9]+)$ ]]; then
     local ci_run_id="${BASH_REMATCH[1]}"
     local ci_gate_job_id="${BASH_REMATCH[2]}"
   else
@@ -129,17 +129,17 @@ verify_crabbox_admin_merge_bypass() {
     --main-comparison "$proof_dir/main-comparison.json"
     --final-main-ref "$proof_dir/final-main-ref.json"
   )
-  if [ "$pull_base_sha" != "$REMOTE_GATES_BASE_SHA" ] && [ "${AUROTRONE_PR_STRICT_DRIFT:-}" != 1 ]; then
+  if [ "$pull_base_sha" != "$REMOTE_GATES_BASE_SHA" ] && [ "${MAX_PR_STRICT_DRIFT:-}" != 1 ]; then
     pr_gh_plain "${api_read[@]}" "repos/$repo_nwo/compare/$REMOTE_GATES_BASE_SHA...$pull_base_sha" \
       >"$proof_dir/base-comparison.json" || return 1
     main_args+=(--base-comparison "$proof_dir/base-comparison.json")
   fi
-  if [ "$main_sha" != "$pull_base_sha" ] && [ "${AUROTRONE_PR_STRICT_DRIFT:-}" != 1 ]; then
+  if [ "$main_sha" != "$pull_base_sha" ] && [ "${MAX_PR_STRICT_DRIFT:-}" != 1 ]; then
     pr_gh_plain "${api_read[@]}" "repos/$repo_nwo/compare/$pull_base_sha...$main_sha" \
       >"$proof_dir/pull-main-comparison.json" || return 1
     main_args+=(--pull-main-comparison "$proof_dir/pull-main-comparison.json")
   fi
-  if [ "$final_main_sha" != "$main_sha" ] && [ "${AUROTRONE_PR_STRICT_DRIFT:-}" != 1 ]; then
+  if [ "$final_main_sha" != "$main_sha" ] && [ "${MAX_PR_STRICT_DRIFT:-}" != 1 ]; then
     pr_gh_plain "${api_read[@]}" "repos/$repo_nwo/compare/$main_sha...$final_main_sha" \
       >"$proof_dir/main-advance-comparison.json" || return 1
     pr_gh_plain "${api_read[@]}" "repos/$repo_nwo/compare/$workflow_sha...$final_main_sha" \
@@ -151,7 +151,7 @@ verify_crabbox_admin_merge_bypass() {
   fi
   local encoded_actor
   encoded_actor=$(jq -rn --arg value "$actor" '$value | @uri')
-  pr_gh_plain "${api_read[@]}" "orgs/aurotrone/memberships/$encoded_actor" \
+  pr_gh_plain "${api_read[@]}" "orgs/max/memberships/$encoded_actor" \
     >"$proof_dir/membership.json" || return 1
   if ! node "$script_parent_dir/pr-lib/crabbox-merge-bypass.mjs" \
     --actor "$proof_dir/actor.json" \

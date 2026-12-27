@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
+import { err, ok, type Result } from "@max/normalization-core/result";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   GATEWAY_CLIENT_IDS,
   GATEWAY_CLIENT_MODES,
@@ -15,7 +15,7 @@ import {
   type CapturedSessionActorStorageOwner,
 } from "../config/sessions/session-actor-storage-binding.js";
 import type { PaginatedSessionHistory } from "../config/sessions/session-history-types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { normalizeSessionKeyPreservingOpaquePeerIds } from "../sessions/session-key-utils.js";
@@ -139,7 +139,7 @@ function resolveSessionHistoryHttpClient(
     preparedSessionProfile: requestAuth.preparedSessionProfile,
     internal: {
       operatorRoleActor: requestAuth.operatorRoleActor,
-      aurotroneIdPrincipal: requestAuth.aurotroneIdPrincipal,
+      maxIdPrincipal: requestAuth.maxIdPrincipal,
     },
   };
 }
@@ -147,7 +147,7 @@ function resolveSessionHistoryHttpClient(
 export async function handleSessionHistoryHttpRequest(
   req: IncomingMessage,
   res: ServerResponse,
-  opts: GatewayHttpRequestAuthOptions & { getCommittedRuntimeConfig?: () => AurotroneConfig },
+  opts: GatewayHttpRequestAuthOptions & { getCommittedRuntimeConfig?: () => MaxConfig },
 ): Promise<boolean> {
   const url = new URL(req.url ?? "/", "http://localhost");
   const sessionKeyResolution = resolveSessionHistoryPath(url);
@@ -203,7 +203,7 @@ export async function handleSessionHistoryHttpRequest(
 async function serveAuthorizedSessionHistory(
   req: IncomingMessage,
   res: ServerResponse,
-  opts: GatewayHttpRequestAuthOptions & { getCommittedRuntimeConfig?: () => AurotroneConfig },
+  opts: GatewayHttpRequestAuthOptions & { getCommittedRuntimeConfig?: () => MaxConfig },
   url: URL,
   sessionKey: string,
   authResult: NonNullable<Awaited<ReturnType<typeof authorizeScopedGatewayHttpRequestOrReply>>>,
@@ -286,7 +286,7 @@ async function serveAuthorizedSessionHistory(
     });
   const canReadHistory = (
     client: GatewayClient | null,
-    currentCfg: AurotroneConfig,
+    currentCfg: MaxConfig,
     selected: {
       agentId: string;
       canonicalKey: string;

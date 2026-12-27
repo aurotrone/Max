@@ -1,4 +1,4 @@
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
 import type { TelegramChannelConfig } from "./bot.config.test-support.js";
 
 export const openDirect = (): TelegramChannelConfig => ({ dmPolicy: "open", allowFrom: ["*"] });
@@ -24,8 +24,8 @@ export const ada = { id: 9, is_bot: false, first_name: "Ada", username: "ada_bot
 export const botIdentity = {
   id: 999,
   is_bot: true,
-  first_name: "Aurotrone",
-  username: "aurotrone_bot",
+  first_name: "Max",
+  username: "max_bot",
 };
 export function inboundMessage(overrides: Record<string, unknown> = {}) {
   return {
@@ -42,7 +42,7 @@ export function photoReply(chat: Record<string, unknown>) {
     chat,
     message_id: 101,
     date: 1736380700,
-    from: { id: 999, is_bot: true, first_name: "Aurotrone" },
+    from: { id: 999, is_bot: true, first_name: "Max" },
     text: "Done, here is the image",
     photo: [
       { file_id: "generated-photo-1", file_unique_id: "generated-photo-u1", width: 1, height: 1 },
@@ -75,10 +75,10 @@ export type TelegramTestMiddleware = (
 
 type MiddlewareUseSpy = { mock: { calls: unknown[][] } };
 
-type ChannelInboundModule = typeof import("aurotrone/plugin-sdk/channel-inbound");
+type ChannelInboundModule = typeof import("max/plugin-sdk/channel-inbound");
 type ChannelInboundRunParams = Parameters<ChannelInboundModule["runChannelInboundEvent"]>[0];
 type BufferedReplyDispatcher =
-  typeof import("aurotrone/plugin-sdk/reply-dispatch-runtime").dispatchReplyWithBufferedBlockDispatcher;
+  typeof import("max/plugin-sdk/reply-dispatch-runtime").dispatchReplyWithBufferedBlockDispatcher;
 
 export function makeTelegramKeyedStoreTestMock<Value>(
   overrides: Partial<PluginStateKeyedStore<Value, 2>> = {},
@@ -121,7 +121,7 @@ export async function runTelegramChannelInboundEventWithHarness(
           return resolved;
         }
         const plan =
-          resolved as unknown as import("aurotrone/plugin-sdk/channel-inbound").ChannelInboundTurnPlan<"provider_message_sending">;
+          resolved as unknown as import("max/plugin-sdk/channel-inbound").ChannelInboundTurnPlan<"provider_message_sending">;
         return {
           ...plan,
           runDispatch: async () =>
@@ -179,7 +179,7 @@ export function createTelegramCallbackContext(params: {
         ? {}
         : { update: { update_id: params.updateId, callback_query: callbackQuery } }),
     callbackQuery,
-    me: { username: "aurotrone_bot" },
+    me: { username: "max_bot" },
     getFile: async () => ({ download: async () => new Uint8Array() }),
   };
 }

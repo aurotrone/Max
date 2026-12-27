@@ -21,11 +21,11 @@ import {
 const memoryClosed = vi.hoisted(() => vi.fn(async () => {}));
 const databasesClosed = vi.hoisted(() => vi.fn(async () => {}));
 const skillsClosed = vi.hoisted(() => vi.fn(async () => {}));
-vi.mock("../state/aurotrone-agent-db-resources.js", () => ({
-  hasAurotroneAgentDatabaseAsyncResources: () => true,
+vi.mock("../state/max-agent-db-resources.js", () => ({
+  hasMaxAgentDatabaseAsyncResources: () => true,
 }));
-vi.mock("../state/aurotrone-agent-db-lifecycle.js", () => ({
-  closeAurotroneAgentDatabasesAsync: databasesClosed,
+vi.mock("../state/max-agent-db-lifecycle.js", () => ({
+  closeMaxAgentDatabasesAsync: databasesClosed,
 }));
 vi.mock("../agents/harness/registry.js", () => ({
   listRegisteredAgentHarnesses: () => [],
@@ -143,10 +143,10 @@ it("closes a cold CLI without initializing a provider runtime", async ({
   const fixture = createFixtureLifetime();
   onTestFinished(() => fixture.cleanup());
   await fixture.run(async () => {
-    const home = fixture.createTempDir("aurotrone-cli-cold-cleanup-");
+    const home = fixture.createTempDir("max-cli-cold-cleanup-");
     const script = `
       import assert from "node:assert/strict";
-      const key = Symbol.for("aurotrone.ai.defaultRuntime");
+      const key = Symbol.for("max.ai.defaultRuntime");
       assert.equal(globalThis[key], undefined);
       const { closeCliResources, getPendingCliDisposers, waitForPendingCliDisposers } =
         await import(${JSON.stringify(resolveRuntimeWorkerUrl(cliMessageExitEntrypoints.cleanup).href)});
@@ -164,8 +164,8 @@ it("closes a cold CLI without initializing a provider runtime", async ({
           SystemRoot: process.env.SystemRoot,
           HOME: home,
           USERPROFILE: home,
-          AUROTRONE_STATE_DIR: path.join(home, "state"),
-          AUROTRONE_CONFIG_PATH: path.join(home, "aurotrone.json"),
+          MAX_STATE_DIR: path.join(home, "state"),
+          MAX_CONFIG_PATH: path.join(home, "max.json"),
         },
         20_000,
         { signal, maxBuffer: 64 * 1024, requireProcessTreeExit: process.platform !== "win32" },

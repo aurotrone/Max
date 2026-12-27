@@ -1,6 +1,6 @@
-import { resolveDefaultAgentId } from "aurotrone/plugin-sdk/agent-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveDefaultAgentId } from "max/plugin-sdk/agent-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   createMeetingSession,
   endMeetingVoiceCallGatewayCall,
@@ -13,13 +13,13 @@ import {
   type MeetingParticipationAttempt,
   type MeetingSessionRuntimeHandles,
   type MeetingSessionRuntimeJoinContext,
-} from "aurotrone/plugin-sdk/meeting-runtime";
-import type { PluginRuntime, RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/meeting-runtime";
+import type { PluginRuntime, RuntimeLogger } from "max/plugin-sdk/plugin-runtime";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type {
   GoogleMeetConfig,
   GoogleMeetMode,
@@ -120,7 +120,7 @@ export class GoogleMeetRuntime extends MeetingSessionRuntime<
   constructor(
     private readonly params: {
       config: GoogleMeetConfig;
-      fullConfig: AurotroneConfig;
+      fullConfig: MaxConfig;
       runtime: PluginRuntime;
       logger: RuntimeLogger;
     },
@@ -177,7 +177,7 @@ export class GoogleMeetRuntime extends MeetingSessionRuntime<
           audioBridgeUnavailable: "Realtime speech requires an active Chrome audio bridge.",
           browserUnverified: "Google Meet browser state has not been verified yet.",
           microphoneMuted:
-            "Turn on the Aurotrone Google Meet microphone before asking Aurotrone to speak.",
+            "Turn on the Max Google Meet microphone before asking Max to speak.",
           microphoneMutedReason: "meet-microphone-muted",
           notInCall: "Google Meet has not reported that the browser participant is in the call.",
           notInCallReason: "not-in-call",
@@ -259,7 +259,7 @@ export class GoogleMeetRuntime extends MeetingSessionRuntime<
         await this.#speakViaTransport(session, instructions),
       durableTranscripts: {
         config: params.fullConfig.transcripts,
-        aurotroneConfig: params.fullConfig,
+        maxConfig: params.fullConfig,
         providerId: "google-meet",
         providerName: "Google Meet",
       },

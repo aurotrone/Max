@@ -8,10 +8,10 @@ import { withUpdateStateCorruptionContext } from "../../infra/state-repair-messa
 import type { UpdateCandidateAdmissionResult } from "../../infra/update-candidate-admission.js";
 import { assertUpdateRecoveryAdmission } from "../../infra/update-run-recovery-admission.js";
 import { isFailedUpdateStep } from "../../infra/update-run-step.js";
-import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { assertAurotroneStateWriteAllowedAtPath } from "../../state/aurotrone-state-ownership-preflight.js";
+import type { MaxSchemaVersions } from "../../state/max-schema-versions.js";
+import { createMaxDatabaseMaintenanceScope } from "../../state/max-state-db-async-lifecycle.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { assertMaxStateWriteAllowedAtPath } from "../../state/max-state-ownership-preflight.js";
 import {
   requestUpdateDowngradeConfirmation,
   UpdatePreMutationError,
@@ -107,9 +107,9 @@ export async function withUpdateInitializationCleanup<T>(
 
 export async function updateStateNeedsInitialization(env: NodeJS.ProcessEnv): Promise<boolean> {
   await assertUpdateRecoveryAdmission({ env });
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   await withUpdateStateCorruptionContext(databasePath, () =>
-    assertAurotroneStateWriteAllowedAtPath({ databasePath, env, recoverOrphanedSidecars: false }),
+    assertMaxStateWriteAllowedAtPath({ databasePath, env, recoverOrphanedSidecars: false }),
   );
   try {
     await fs.lstat(databasePath);
@@ -139,15 +139,15 @@ export async function updateStateNeedsInitialization(env: NodeJS.ProcessEnv): Pr
 export function acquireLegacyUpdateInitializationFence(params: {
   env: NodeJS.ProcessEnv;
   targetVersion: string;
-  targetSchemas: AurotroneSchemaVersions;
+  targetSchemas: MaxSchemaVersions;
 }) {
-  const databasePath = resolveAurotroneStateSqlitePath(params.env);
+  const databasePath = resolveMaxStateSqlitePath(params.env);
   const comparison = compareSemverStrings(params.targetVersion, "2026.7.1");
   if (params.targetSchemas.state !== 1 || comparison === null || comparison > 0) {
     return undefined;
   }
   const owner = acquireGatewayStateOwner({ databasePath });
-  const maintenance = createAurotroneDatabaseMaintenanceScope({
+  const maintenance = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: owner.assertCurrent,
     assertDatabaseAccess: owner.assertDatabaseAccess,

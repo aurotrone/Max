@@ -16,17 +16,17 @@ afterEach(() => {
 
 it("keeps bundled code host-owned unless the operator opts in", () => {
   expect(resolveBundledPluginDevReloadMode({})).toEqual({ enabled: false });
-  expect(resolveBundledPluginDevReloadMode({ AUROTRONE_DEV_RELOAD_BUNDLED_PLUGINS: "0" })).toEqual({
+  expect(resolveBundledPluginDevReloadMode({ MAX_DEV_RELOAD_BUNDLED_PLUGINS: "0" })).toEqual({
     enabled: false,
   });
-  expect(resolveBundledPluginDevReloadMode({ AUROTRONE_DEV_RELOAD_BUNDLED_PLUGINS: "1" })).toEqual({
+  expect(resolveBundledPluginDevReloadMode({ MAX_DEV_RELOAD_BUNDLED_PLUGINS: "1" })).toEqual({
     enabled: true,
   });
 });
 
 it("ignores the opt-in in standalone executables with a visible warning", () => {
   standalone.value = true;
-  expect(resolveBundledPluginDevReloadMode({ AUROTRONE_DEV_RELOAD_BUNDLED_PLUGINS: "1" })).toEqual({
+  expect(resolveBundledPluginDevReloadMode({ MAX_DEV_RELOAD_BUNDLED_PLUGINS: "1" })).toEqual({
     enabled: false,
     ignoredWarning: expect.stringContaining("embedded in this executable"),
   });
@@ -35,7 +35,7 @@ it("ignores the opt-in in standalone executables with a visible warning", () => 
 
 it("limits opted-in recapture to explicit reload targets", () => {
   const reload = { reason: "reload", pluginIds: ["knowledge"] };
-  vi.stubEnv("AUROTRONE_DEV_RELOAD_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_DEV_RELOAD_BUNDLED_PLUGINS", "1");
   expect(resolveBundledCodeReloadPluginIds(reload)).toEqual(["knowledge"]);
   expect(resolveBundledCodeReloadPluginIds({ ...reload, reason: "enable" })).toBeUndefined();
   expect(resolveBundledCodeReloadPluginIds(undefined)).toBeUndefined();

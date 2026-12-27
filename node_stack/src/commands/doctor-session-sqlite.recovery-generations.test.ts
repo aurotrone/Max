@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { updateSessionEntry } from "../config/sessions/session-accessor.entry-mutation.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.sqlite-entry.js";
@@ -15,9 +15,9 @@ import {
   writeSessionSqliteMigrationManifest,
 } from "../infra/session-sqlite-migration-manifest.js";
 import {
-  closeAurotroneAgentDatabasesAsync as drainDatabases,
-  closeAurotroneAgentDatabasesForTest as closeDatabases,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync as drainDatabases,
+  closeMaxAgentDatabasesForTest as closeDatabases,
+} from "../state/max-agent-db.js";
 import {
   claimSessionSqliteMigrationGithubIssue,
   createSessionSqliteMigrationFailureIssue,
@@ -112,7 +112,7 @@ describe("runDoctorSessionSqlite", () => {
     ["session-1.jsonl", 1],
     [undefined, 2],
     ["/previous-machine/relocated-original.jsonl", 2],
-    ["/previous-machine/.aurotrone/agents/main/sessions/relocated-original.jsonl", 2],
+    ["/previous-machine/.max/agents/main/sessions/relocated-original.jsonl", 2],
   ] as const)(
     "preserves interrupted-import dependencies (%s, v%s)",
     async (sessionFile, version) => {
@@ -294,7 +294,7 @@ describe("runDoctorSessionSqlite", () => {
       const imported = await cleanReport(importLegacyStore(store));
       if (restoreState === "external completed restore") {
         const sqlitePath = expectDefined(imported.targets[0]?.sqlitePath, "custom SQLite path");
-        expect(sqlitePath).toBe(path.join(store.sessionDir, "aurotrone-agent.sqlite"));
+        expect(sqlitePath).toBe(path.join(store.sessionDir, "max-agent.sqlite"));
         expect(fs.existsSync(sqlitePath)).toBe(true);
         expect(historyFor(store, "agent:main:main")).toHaveLength(2);
       }

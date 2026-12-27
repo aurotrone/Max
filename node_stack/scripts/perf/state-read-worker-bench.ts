@@ -7,9 +7,9 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { getHeapStatistics } from "node:v8";
-import { WorkerTaskPoolCore } from "@aurotrone/worker-runtime";
+import { WorkerTaskPoolCore } from "@max/worker-runtime";
 import type { AcpSessionReadCommand } from "../../src/acp/runtime/session-meta-read.types.js";
-import type { AurotroneStateReadCommand } from "../../src/state/aurotrone-state-read.types.js";
+import type { MaxStateReadCommand } from "../../src/state/max-state-read.types.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -65,24 +65,24 @@ const intervalMs = parseStrictIntegerOption({
 });
 const output = path.join(root, "workers");
 const environment = {
-  AUROTRONE_STATE_DIR: path.join(root, "state"),
+  MAX_STATE_DIR: path.join(root, "state"),
 };
-for (const directory of [output, environment.AUROTRONE_STATE_DIR, path.join(root, "tmp")]) {
+for (const directory of [output, environment.MAX_STATE_DIR, path.join(root, "tmp")]) {
   fs.mkdirSync(directory, { recursive: true });
 }
 Object.assign(process.env, environment, {
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_CONFIG_PATH: path.join(root, "config.json"),
+  MAX_HOME: path.join(root, "home"),
+  MAX_CONFIG_PATH: path.join(root, "config.json"),
   TMPDIR: path.join(root, "tmp"),
-  AUROTRONE_BENCH_RETAINED_WORKER_DIR: output,
-  AUROTRONE_BENCH_SAMPLE_ALLOCATION: values.allocations ? "1" : "0",
-  AUROTRONE_BENCH_SAMPLE_CPU: "0",
-  AUROTRONE_BENCH_TRACE_GC: "0",
+  MAX_BENCH_RETAINED_WORKER_DIR: output,
+  MAX_BENCH_SAMPLE_ALLOCATION: values.allocations ? "1" : "0",
+  MAX_BENCH_SAMPLE_CPU: "0",
+  MAX_BENCH_TRACE_GC: "0",
 });
 if (values["owner-dir"]) {
-  process.env.AUROTRONE_BENCH_BASELINE_DIR = path.resolve(values["owner-dir"]);
+  process.env.MAX_BENCH_BASELINE_DIR = path.resolve(values["owner-dir"]);
 } else {
-  delete process.env.AUROTRONE_BENCH_BASELINE_DIR;
+  delete process.env.MAX_BENCH_BASELINE_DIR;
 }
 await import("./worker-retained-heap-preload.js");
 const { buildAcpDatabaseSessionKey } = await import("../../src/acp/runtime/session-meta-keys.js");
@@ -91,21 +91,21 @@ const { disposeSqliteStatement } = await import("../../src/infra/kysely-sync-cac
 const { updateConfigMachineStateInDatabase } =
   await import("../../src/state/config-machine-state-write.js");
 const { extractSqliteTableSchema } = await import("../../src/infra/sqlite-schema-sql.js");
-const { captureAurotroneStateReadSource } =
-  await import("../../src/state/aurotrone-state-read-worker.js");
-const { executeExistingAurotroneStateRead } =
-  await import("../../src/state/aurotrone-state-db-readonly.js");
-const { withExistingAurotroneStateSchema } =
-  await import("../../src/state/aurotrone-state-db-schema-policy.js");
+const { captureMaxStateReadSource } =
+  await import("../../src/state/max-state-read-worker.js");
+const { executeExistingMaxStateRead } =
+  await import("../../src/state/max-state-db-readonly.js");
+const { withExistingMaxStateSchema } =
+  await import("../../src/state/max-state-db-schema-policy.js");
 const { installDatabaseProcessRole } =
   await import("../../src/infra/database-engine/admission-scope.js");
 if (values.readonly) {
   installDatabaseProcessRole("gateway");
 }
-const stateCache = await import("../../src/state/aurotrone-state-db-cache.js");
+const stateCache = await import("../../src/state/max-state-db-cache.js");
 const metrics = await import("../../src/infra/worker-cpu.js");
-const { requestBytes } = await import("../../src/state/aurotrone-state-read-request.js");
-const requestOwnerPath = "src/state/aurotrone-state-read-request.ts";
+const { requestBytes } = await import("../../src/state/max-state-read-request.js");
+const requestOwnerPath = "src/state/max-state-read-request.ts";
 const replacementRequest =
   values["owner-dir"] && path.resolve(values["owner-dir"], requestOwnerPath);
 const requestOwnerSourceSha256 = createHash("sha256")
@@ -144,7 +144,7 @@ const ownerSource =
     ? replacementOwner
     : new URL(`../../${ownerPath}`, import.meta.url);
 const ownerSourceSha256 = createHash("sha256").update(fs.readFileSync(ownerSource)).digest("hex");
-const readConnectionPath = "src/state/aurotrone-state-db-read-connection.ts";
+const readConnectionPath = "src/state/max-state-db-read-connection.ts";
 const replacementConnection =
   values["owner-dir"] && path.resolve(values["owner-dir"], readConnectionPath);
 const readConnectionSourceSha256 = createHash("sha256")
@@ -177,9 +177,9 @@ const acpCommands: Extract<AcpSessionReadCommand, { type: "acpSessions.metadata"
     })),
   }),
 );
-const commands: AurotroneStateReadCommand[] =
+const commands: MaxStateReadCommand[] =
   values.kind === "mixed"
-    ? acpCommands.flatMap((command): AurotroneStateReadCommand[] => [
+    ? acpCommands.flatMap((command): MaxStateReadCommand[] => [
         { type: "sessionRows.sharedFacts", entries: command.entries.map((acp) => ({ acp })) },
         {
           type: "cron.jobNames",
@@ -215,15 +215,15 @@ const pluginPayload = JSON.stringify({
     config: { enabled: true, description: "Synthetic plugin metadata. ".repeat(80) },
   })),
 });
-const filename = path.join(environment.AUROTRONE_STATE_DIR, "state.sqlite");
+const filename = path.join(environment.MAX_STATE_DIR, "state.sqlite");
 if (values.readonly) {
-  const { openAurotroneStateDatabase } = await import("../../src/state/aurotrone-state-db.js");
-  openAurotroneStateDatabase({ path: filename, env: environment });
+  const { openMaxStateDatabase } = await import("../../src/state/max-state-db.js");
+  openMaxStateDatabase({ path: filename, env: environment });
 }
 {
   using db = openNodeSqliteDatabase(filename);
   const schema = fs.readFileSync(
-    new URL("../../src/state/aurotrone-state-schema.sql", import.meta.url),
+    new URL("../../src/state/max-state-schema.sql", import.meta.url),
     "utf8",
   );
   const tables = [
@@ -311,7 +311,7 @@ async function sample(name: string, operation: "start" | "stop" | "collect" | "s
       script: string;
       commandPath: string;
     };
-    return identity.script === "aurotrone-state-read.worker.ts" ? [identity] : [];
+    return identity.script === "max-state-read.worker.ts" ? [identity] : [];
   });
   assert.equal(ready.length, 1, "Serial workload must retain exactly one measured state reader");
   const commandPath = ready[0]!.commandPath;
@@ -330,7 +330,7 @@ async function sample(name: string, operation: "start" | "stop" | "collect" | "s
 function census() {
   const snapshot = metrics.getTrackedWorkerLifecycleSnapshot();
   const worker = snapshot.workerTaskMetrics.filter(
-    (entry) => entry.script === "aurotrone-state-read.worker.js",
+    (entry) => entry.script === "max-state-read.worker.js",
   );
   return {
     snapshot,
@@ -399,16 +399,16 @@ if (values["accounting-only"]) {
   };
   fs.writeFileSync(path.join(root, "result.json"), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result));
-  await stateCache.closeAurotroneStateDatabaseAsync();
+  await stateCache.closeMaxStateDatabaseAsync();
   process.exit(0);
 }
 metrics.setTrackedWorkerGcObserver(() => {});
-const source = captureAurotroneStateReadSource();
+const source = captureMaxStateReadSource();
 const signal = new AbortController().signal;
 async function read(command: (typeof commands)[number]) {
   const admission = values.readonly
     ? undefined
-    : stateCache.captureAurotroneStateDatabaseReadAdmission(filename);
+    : stateCache.captureMaxStateDatabaseReadAdmission(filename);
   const transport = values.readonly ? undefined : source.createTransport(command);
   try {
     const outcome =
@@ -418,8 +418,8 @@ async function read(command: (typeof commands)[number]) {
             { signal, assertCurrent: admission.assertCurrent },
           )
         : {
-            value: await withExistingAurotroneStateSchema({ path: filename }, () =>
-              executeExistingAurotroneStateRead({ path: filename, env: environment }, command, {
+            value: await withExistingMaxStateSchema({ path: filename }, () =>
+              executeExistingMaxStateRead({ path: filename, env: environment }, command, {
                 current: true,
                 live: true,
               }),
@@ -589,7 +589,7 @@ try {
   console.log(JSON.stringify(result));
 } finally {
   try {
-    await stateCache.closeAurotroneStateDatabaseAsync();
+    await stateCache.closeMaxStateDatabaseAsync();
   } finally {
     metrics.setTrackedWorkerGcObserver(undefined);
   }

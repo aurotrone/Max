@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { WorkboardSessionsBoardRead } from "@aurotrone/workboard-contract";
+import type { WorkboardSessionsBoardRead } from "@max/workboard-contract";
 import { expect, it } from "vitest";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
@@ -68,7 +68,7 @@ suite.define(() => {
         const tiles = surface.locator(".workboard-session-tile");
         await tiles.nth(1).waitFor();
         await page.mouse.move(0, 0);
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const dir = createControlUiE2eArtifactDir("workboard-session-titles");
           await writeFile(
             path.join(dir, "session-titles.png"),

@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   normalizeStringEntries,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { splitShellArgs } from "../utils/shell-argv.js";
 import { buildCommandPayloadArgvCandidates } from "./command-analysis/risks.js";
 import {
@@ -42,21 +42,21 @@ function normalizeCommandBaseName(token: string | undefined): string {
   return base.replace(/\.(?:cmd|exe)$/u, "");
 }
 
-function stripAurotronePackageRunner(argv: string[]): string[] {
+function stripMaxPackageRunner(argv: string[]): string[] {
   const commandName = normalizeCommandBaseName(argv[0]);
-  if (commandName === "aurotrone") {
+  if (commandName === "max") {
     return argv;
   }
   if (
     (commandName === "pnpm" || commandName === "npm" || commandName === "yarn") &&
-    normalizeCommandBaseName(argv[1]) === "aurotrone"
+    normalizeCommandBaseName(argv[1]) === "max"
   ) {
     return argv.slice(1);
   }
   if (
     (commandName === "pnpm" || commandName === "npm" || commandName === "yarn") &&
     (argv[1] === "exec" || argv[1] === "dlx" || argv[1] === "run") &&
-    normalizeCommandBaseName(argv[2]) === "aurotrone"
+    normalizeCommandBaseName(argv[2]) === "max"
   ) {
     return argv.slice(2);
   }
@@ -76,23 +76,23 @@ function stripAurotronePackageRunner(argv: string[]): string[] {
         idx += 1;
       }
     }
-    if (normalizeCommandBaseName(argv[idx]) === "aurotrone") {
+    if (normalizeCommandBaseName(argv[idx]) === "max") {
       return argv.slice(idx);
     }
   }
   return argv;
 }
 
-function parseAurotroneChannelsLoginShellCommand(raw: string): boolean {
+function parseMaxChannelsLoginShellCommand(raw: string): boolean {
   const argv = splitShellArgs(raw);
   if (!argv) {
     return false;
   }
-  const aurotroneArgv = stripAurotronePackageRunner(argv);
+  const maxArgv = stripMaxPackageRunner(argv);
   return (
-    normalizeCommandBaseName(aurotroneArgv[0]) === "aurotrone" &&
-    (aurotroneArgv[1] === "channels" || aurotroneArgv[1] === "channel") &&
-    aurotroneArgv[2] === "login"
+    normalizeCommandBaseName(maxArgv[0]) === "max" &&
+    (maxArgv[1] === "channels" || maxArgv[1] === "channel") &&
+    maxArgv[2] === "login"
   );
 }
 
@@ -150,7 +150,7 @@ export async function detectUnsafeExecControlShellCommand(
     if (isExecApprovalShellCommand(candidate)) {
       return "approve";
     }
-    if (parseAurotroneChannelsLoginShellCommand(candidate)) {
+    if (parseMaxChannelsLoginShellCommand(candidate)) {
       return "channel-login";
     }
   }
@@ -172,7 +172,7 @@ function rejectIncompleteCommandAnalysis(
   }
   if (unsafeKind === "parser-failure") {
     throw new Error(
-      "exec cannot inspect this shell command because the Bash command parser failed to load or to parse it, and exec does not run commands it cannot inspect. The next exec call retries loading the parser. If only this command fails, simplify it. If every command fails, restart Aurotrone, then reinstall or update it if that does not help.",
+      "exec cannot inspect this shell command because the Bash command parser failed to load or to parse it, and exec does not run commands it cannot inspect. The next exec call retries loading the parser. If only this command fails, simplify it. If every command fails, restart Max, then reinstall or update it if that does not help.",
     );
   }
 }
@@ -201,8 +201,8 @@ export async function rejectUnsafeExecControlShellCommand(
   if (unsafeKind === "channel-login") {
     throw new Error(
       [
-        "exec cannot run interactive Aurotrone channel login commands.",
-        "Run `aurotrone channels login` in a terminal on the gateway host, or use the channel-specific login agent tool when available (for WhatsApp: `whatsapp_login`).",
+        "exec cannot run interactive Max channel login commands.",
+        "Run `max channels login` in a terminal on the gateway host, or use the channel-specific login agent tool when available (for WhatsApp: `whatsapp_login`).",
       ].join(" "),
     );
   }

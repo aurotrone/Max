@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { redactIdentifier } from "@max/normalization-core/node-crypto";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { captureThrown } from "../../../test/helpers/capture-thrown.js";
 import { AgentSelectionRequiredError } from "../../agents/agent-scope-config.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { retainLegacyDefaultAgentId } from "../legacy.default-agent-owner.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import {
   appendTranscriptMessage,
   appendTranscriptMessageSync,
@@ -35,7 +35,7 @@ import {
 } from "./transcript-write-context.js";
 import type { InternalSessionEntry } from "./types.js";
 
-const fleetConfig = (storePath: string, owner?: string): AurotroneConfig => ({
+const fleetConfig = (storePath: string, owner?: string): MaxConfig => ({
   agents: {
     ownership: "explicit",
     ...(owner ? { defaults: { sessionStore: { agentId: owner } } } : {}),
@@ -44,7 +44,7 @@ const fleetConfig = (storePath: string, owner?: string): AurotroneConfig => ({
   session: { store: storePath },
 });
 
-function turnOptions(config: AurotroneConfig, content: string) {
+function turnOptions(config: MaxConfig, content: string) {
   return { config, messages: [message(content)], updateMode: "none" as const };
 }
 
@@ -286,7 +286,7 @@ it("checks the current transcript writer without loading session snapshots", () 
     const skillsSnapshot = { prompt: "retained skills", skills: [] };
     await seed(scope, { ...expectedOwner, skillsSnapshot });
     const target = resolveSqliteTranscriptScope(scope);
-    const database = openAurotroneAgentDatabase(toDatabaseOptions(target));
+    const database = openMaxAgentDatabase(toDatabaseOptions(target));
     const check = (owner: typeof expectedOwner) =>
       assertLockedTranscriptWriteAllowed(database, target, { ...scope, expectedOwner: owner });
     const entry = check(expectedOwner);

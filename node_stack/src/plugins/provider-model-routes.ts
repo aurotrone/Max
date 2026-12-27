@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   isDefaultAgentRuntimeId,
   normalizeOptionalAgentRuntimeId,
@@ -10,7 +10,7 @@ import {
 } from "../config/model-provider-config.js";
 import { projectConfigOntoRuntimeSourceSnapshot } from "../config/runtime-source-projection.js";
 import type { ModelApi, ModelDefinitionConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   ProviderModelRouteResolution,
   ProviderModelRouteSource,
@@ -119,7 +119,7 @@ function projectConfiguredModelRoute(model: ModelDefinitionConfig): ProviderMode
 export function createProviderModelRoutesResolver(params: {
   provider: string;
   capability?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: Readonly<Record<string, string | undefined>>;
   requestTransportOverrides?: ProviderRouteOverridePresence;
   surface?: BundledProviderPolicySurface | null;
@@ -216,7 +216,7 @@ export function resolveProviderModelRoutes(params: {
   modelId?: string;
   api?: ModelApi | null;
   baseUrl?: unknown;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: Readonly<Record<string, string | undefined>>;
   requestTransportOverrides?: ProviderRouteOverridePresence;
   surface?: BundledProviderPolicySurface | null;

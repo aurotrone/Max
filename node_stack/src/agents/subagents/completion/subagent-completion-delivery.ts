@@ -9,7 +9,7 @@ import {
   type QueuedSessionDeliveryPayload,
   type SessionDeliverySettledOutcome,
 } from "../../../infra/session-delivery-queue.records.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import {
   ensureDeliveryState,
   loadPendingFinalDeliveryPayload,
@@ -34,7 +34,7 @@ const CLAIM_LEASE_MS = 125_000;
 export async function admitCorrelatedSubagentSessionDelivery(params: {
   runId: string;
   payload: Extract<QueuedSessionDeliveryPayload, { kind: "agentTurn" }>;
-  queueContext: AurotroneStateWorkerContext;
+  queueContext: MaxStateWorkerContext;
 }): Promise<{ id: string; claimed: boolean; status: DeliveryQueueStoredStatus }> {
   const payload = params.payload;
   const runId = params.runId;
@@ -126,7 +126,7 @@ export function resolveCorrelatedSubagentDelivery(
 export async function settleCorrelatedSubagentDelivery(
   queued: QueuedSessionDelivery,
   outcome: SessionDeliverySettledOutcome,
-  queueContext: AurotroneStateWorkerContext,
+  queueContext: MaxStateWorkerContext,
 ): Promise<void> {
   if (
     !isProducedSessionDelivery(queued) ||

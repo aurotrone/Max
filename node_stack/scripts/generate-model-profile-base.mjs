@@ -46,12 +46,12 @@ const profileSources = /** @type {const} */ ([
   [
     "OPENAI_GPT5",
     "extensions/openai/model-profiles/gpt-5.yml",
-    { selector: { classId: "aurotrone:openai-gpt-5" } },
+    { selector: { classId: "max:openai-gpt-5" } },
   ],
   [
     "OPENAI",
     "extensions/openai/model-profiles/openai.yml",
-    { selector: { classId: "aurotrone:openai" } },
+    { selector: { classId: "max:openai" } },
   ],
   [
     "AZURE_SPEECH",
@@ -94,7 +94,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "google",
       task: "transcription",
-      classId: "aurotrone:google-batch-transcription",
+      classId: "max:google-batch-transcription",
       mode: "batch",
     },
   ],
@@ -104,7 +104,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "google",
       task: "realtime",
-      classId: "aurotrone:google-realtime-conversation",
+      classId: "max:google-realtime-conversation",
       mode: "conversation",
     },
   ],
@@ -129,7 +129,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "openai",
       task: "realtime",
-      classId: "aurotrone:openai-gpt-live-api",
+      classId: "max:openai-gpt-live-api",
       mode: "delegation",
     },
   ],
@@ -139,7 +139,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "openai",
       task: "realtime",
-      classId: "aurotrone:openai-gpt-live-subscription",
+      classId: "max:openai-gpt-live-subscription",
       mode: "delegation",
     },
   ],
@@ -149,7 +149,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "openai",
       task: "realtime",
-      classId: "aurotrone:openai-azure-realtime-conversation",
+      classId: "max:openai-azure-realtime-conversation",
       mode: "conversation",
       inputTranscriptionModel: true,
     },
@@ -160,7 +160,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "openai",
       task: "realtime",
-      classId: "aurotrone:openai-realtime-conversation",
+      classId: "max:openai-realtime-conversation",
       mode: "conversation",
       inputTranscriptionModel: true,
       createResponse: true,
@@ -173,7 +173,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "openai",
       task: "transcription",
-      classId: "aurotrone:openai-realtime-transcription",
+      classId: "max:openai-realtime-transcription",
     },
   ],
   [
@@ -182,7 +182,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "openai",
       task: "transcription",
-      classId: "aurotrone:openai-batch-transcription",
+      classId: "max:openai-batch-transcription",
       mode: "batch",
     },
   ],
@@ -196,7 +196,7 @@ const profileSources = /** @type {const} */ ([
     "extensions/anthropic/model-profiles/api-key-cache.yml",
     {
       provider: "anthropic",
-      classId: "aurotrone:anthropic-api-key-config",
+      classId: "max:anthropic-api-key-config",
       fallback: "cacheRetention",
       pluginOnly: true,
     },
@@ -204,7 +204,7 @@ const profileSources = /** @type {const} */ ([
   [
     "ANTHROPIC_OPUS_55",
     "extensions/anthropic/model-profiles/opus-5-5.yml",
-    { selector: { classId: "aurotrone:anthropic-opus-5-5" } },
+    { selector: { classId: "max:anthropic-opus-5-5" } },
   ],
   [
     "ELEVENLABS_REALTIME_TRANSCRIPTION",
@@ -212,7 +212,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "elevenlabs",
       task: "transcription",
-      classId: "aurotrone:elevenlabs-realtime-transcription",
+      classId: "max:elevenlabs-realtime-transcription",
       segmentation: "commit-strategy",
       inputAudio: true,
     },
@@ -230,7 +230,7 @@ const profileSources = /** @type {const} */ ([
   [
     "ANTHROPIC_SONNET_55",
     "extensions/anthropic/model-profiles/sonnet-5-5.yml",
-    { selector: { classId: "aurotrone:anthropic-sonnet-5-5" } },
+    { selector: { classId: "max:anthropic-sonnet-5-5" } },
   ],
   [
     "XAI_SPEECH",
@@ -248,7 +248,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "xai",
       task: "transcription",
-      classId: "aurotrone:xai-realtime-transcription",
+      classId: "max:xai-realtime-transcription",
       segmentation: "endpointing",
       inputAudio: true,
     },
@@ -269,7 +269,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "mistral",
       task: "transcription",
-      classId: "aurotrone:mistral-realtime-transcription",
+      classId: "max:mistral-realtime-transcription",
       segmentation: "provider",
     },
   ],
@@ -278,7 +278,7 @@ const profileSources = /** @type {const} */ ([
     "extensions/amazon-bedrock/model-profiles/ergo.yml",
     {
       provider: "amazon-bedrock",
-      classId: "aurotrone:amazon-bedrock-ergo",
+      classId: "max:amazon-bedrock-ergo",
       fallback: "defaultThinkingLevel",
     },
   ],
@@ -287,7 +287,7 @@ const profileSources = /** @type {const} */ ([
     "extensions/amazon-bedrock/model-profiles/claude.yml",
     {
       provider: "amazon-bedrock",
-      classId: "aurotrone:amazon-bedrock-claude-cache",
+      classId: "max:amazon-bedrock-claude-cache",
       fallback: "cacheRetention",
     },
   ],
@@ -296,7 +296,7 @@ const profileSources = /** @type {const} */ ([
     "extensions/amazon-bedrock-mantle/model-profiles/claude-effort.yml",
     {
       provider: "amazon-bedrock-mantle",
-      classId: "aurotrone:mantle-claude-effort",
+      classId: "max:mantle-claude-effort",
       defaultThinkingLevels: ["low", "medium", "high"],
       pluginOnly: true,
     },
@@ -304,22 +304,22 @@ const profileSources = /** @type {const} */ ([
   [
     "ANTHROPIC_HAIKU_55",
     "extensions/anthropic/model-profiles/haiku-5-5.yml",
-    { selector: { classId: "aurotrone:anthropic-haiku-5-5" } },
+    { selector: { classId: "max:anthropic-haiku-5-5" } },
   ],
   [
     "ANTHROPIC_OPUS_SONNET_5",
     "extensions/anthropic/model-profiles/opus-sonnet-5.yml",
-    { selector: { classId: "aurotrone:anthropic-opus-sonnet-5" } },
+    { selector: { classId: "max:anthropic-opus-sonnet-5" } },
   ],
   [
     "ANTHROPIC_FABLE_5",
     "extensions/anthropic/model-profiles/fable-5.yml",
-    { selector: { classId: "aurotrone:anthropic-fable-5" } },
+    { selector: { classId: "max:anthropic-fable-5" } },
   ],
   [
     "ANTHROPIC_MYTHOS_5",
     "extensions/anthropic/model-profiles/mythos-5.yml",
-    { selector: { classId: "aurotrone:anthropic-mythos-5" } },
+    { selector: { classId: "max:anthropic-mythos-5" } },
   ],
   [
     "VYDRA_SPEECH",
@@ -466,7 +466,7 @@ const profileSources = /** @type {const} */ ([
     "extensions/baseten/model-profiles/deepseek-v4-1-flash.yml",
     {
       provider: "baseten",
-      classId: "aurotrone:baseten-deepseek-v4-1-flash",
+      classId: "max:baseten-deepseek-v4-1-flash",
       fallback: "defaultThinkingLevel",
     },
   ],
@@ -475,7 +475,7 @@ const profileSources = /** @type {const} */ ([
     "extensions/baseten/model-profiles/glm-5-2.yml",
     {
       provider: "baseten",
-      classId: "aurotrone:baseten-glm-5-2",
+      classId: "max:baseten-glm-5-2",
       fallback: "defaultThinkingLevel",
     },
   ],
@@ -484,14 +484,14 @@ const profileSources = /** @type {const} */ ([
     "extensions/baseten/model-profiles/binary-template.yml",
     {
       provider: "baseten",
-      classId: "aurotrone:baseten-binary-template",
+      classId: "max:baseten-binary-template",
       fallback: "defaultThinkingLevel",
     },
   ],
   [
     "DEEPINFRA_ANTHROPIC",
     "extensions/deepinfra/model-profiles/anthropic.yml",
-    { provider: "deepinfra", classId: "aurotrone:deepinfra-anthropic", fallback: "cacheRetention" },
+    { provider: "deepinfra", classId: "max:deepinfra-anthropic", fallback: "cacheRetention" },
   ],
   [
     "MISTRAL_MEDIUM_3_5",
@@ -556,7 +556,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "deepgram",
       task: "transcription",
-      classId: "aurotrone:deepgram-realtime-transcription",
+      classId: "max:deepgram-realtime-transcription",
       segmentation: "endpointing",
       inputAudio: true,
     },
@@ -612,7 +612,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "vllm-omni-duplex",
       task: "realtime",
-      classId: "aurotrone:vllm-omni-duplex-conversation",
+      classId: "max:vllm-omni-duplex-conversation",
       mode: "conversation",
       audio: "pcm16-mono",
     },
@@ -623,7 +623,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "xai",
       task: "realtime",
-      classId: "aurotrone:xai-realtime-conversation",
+      classId: "max:xai-realtime-conversation",
       mode: "conversation",
       inputTranscriptionModel: true,
     },
@@ -715,7 +715,7 @@ const profileSources = /** @type {const} */ ([
     "extensions/qwen/model-profiles/token-plan-thinking-only.yml",
     {
       provider: "qwen-token-plan",
-      classId: "aurotrone:qwen-token-plan-thinking-only",
+      classId: "max:qwen-token-plan-thinking-only",
       defaultThinkingLevels: ["low"],
     },
   ],
@@ -783,7 +783,7 @@ const profileSources = /** @type {const} */ ([
     "extensions/openrouter/model-profiles/deepseek-v4.yml",
     {
       provider: "openrouter",
-      classId: "aurotrone:openrouter-deepseek-v4",
+      classId: "max:openrouter-deepseek-v4",
       fallback: "defaultThinkingLevel",
     },
   ],
@@ -823,7 +823,7 @@ const profileSources = /** @type {const} */ ([
     {
       provider: "aurorouter",
       task: "speech-synthesis",
-      classId: "aurotrone:aurorouter-openai-speech",
+      classId: "max:aurorouter-openai-speech",
       outputFormats: ["mp3", "opus", "aac", "flac", "wav", "pcm"],
     },
   ],
@@ -1090,15 +1090,15 @@ function resolvePluginLeaf(profile, prepared, association) {
   const resolved = resolveAgentProfileV2(
     prepared,
     { providerId: provider, runtime, task, wireModelId, ...classScope },
-    { fallbackProfileId: "aurotrone/base", explicit: { profileId, source: "defaults-explicit" } },
+    { fallbackProfileId: "max/base", explicit: { profileId, source: "defaults-explicit" } },
   );
   if (
     !isDeepStrictEqual(
       resolved.ancestry.map((entry) => entry.profileId),
-      ["aurotrone/base", profileId],
+      ["max/base", profileId],
     ) ||
     resolved.requiredOwners.length ||
-    resolved.ownerSections.some((section) => section.profileId !== "aurotrone/base")
+    resolved.ownerSections.some((section) => section.profileId !== "max/base")
   ) {
     throw new Error(`Unsupported ${kind} ancestry or owner: ${profileId}`);
   }
@@ -1183,7 +1183,7 @@ function checkRetiredManifestDefaults(current) {
   if (!retired.length) {
     return;
   }
-  for (const path of globSync("extensions/*/aurotrone.plugin.json", { cwd: root })) {
+  for (const path of globSync("extensions/*/max.plugin.json", { cwd: root })) {
     const manifest = JSON.parse(readFileSync(new URL(path.replaceAll("\\", "/"), root), "utf8"));
     for (const { pluginId, provider, model, defaultThinkingLevel } of retired) {
       if (manifest.id !== pluginId) {
@@ -1217,13 +1217,13 @@ function checkHostChatSource(profile, exportStem) {
       },
     };
   } else if (exportStem === "SMALL") {
-    const embeddedDefaults = profile.spec["aurotrone.ai"]?.embedded?.chat?.defaults;
+    const embeddedDefaults = profile.spec["max.ai"]?.embedded?.chat?.defaults;
     if (
       !isDeepStrictEqual(profile.appliesTo, { runtimes: ["embedded"], tasks: ["chat"] }) ||
       !isDeepStrictEqual(embeddedDefaults?.tools, { catalog: "compact" }) ||
       !embeddedDefaults?.workspaceContext
     ) {
-      throw new Error("Invalid embedded context defaults for aurotrone/small");
+      throw new Error("Invalid embedded context defaults for max/small");
     }
     chat = {
       prompt: {
@@ -1242,7 +1242,7 @@ function checkHostChatSource(profile, exportStem) {
   } else {
     chat = { defaults: { reasoning: { level: defaults?.reasoning?.level } } };
   }
-  const parent = exportStem === "OPENAI_GPT5" ? "aurotrone/gpt-5" : "aurotrone/base";
+  const parent = exportStem === "OPENAI_GPT5" ? "max/gpt-5" : "max/base";
   if (
     profile.extends !== parent ||
     profile.requiredOwners?.length ||
@@ -1300,23 +1300,23 @@ export async function generateModelProfileModules(sources = profileSources) {
   });
   if (sources === profileSources) {
     if (base.extends || base.spec.common?.behavior || base.requiredOwners?.length) {
-      throw new Error("Unsupported built-in chat behavior or ancestry: aurotrone/base");
+      throw new Error("Unsupported built-in chat behavior or ancestry: max/base");
     }
     for (const { exportStem, association, profile } of entries) {
       if (
-        profile.spec["aurotrone.ai"]?.embedded?.chat?.defaults?.tools?.compactToolSearch !==
+        profile.spec["max.ai"]?.embedded?.chat?.defaults?.tools?.compactToolSearch !==
         undefined
       ) {
-        throw new Error("Only aurotrone/base can declare compact Tool Search defaults");
+        throw new Error("Only max/base can declare compact Tool Search defaults");
       }
       if (!association || "model" in association) {
         checkHostChatSource(profile, exportStem);
       }
     }
   }
-  const tools = base.spec["aurotrone.ai"].embedded.chat.defaults.tools;
+  const tools = base.spec["max.ai"].embedded.chat.defaults.tools;
   if (sources === profileSources && !tools.compactToolSearch) {
-    throw new Error("Missing compact Tool Search defaults in aurotrone/base");
+    throw new Error("Missing compact Tool Search defaults in max/base");
   }
   outputs.set(
     baseTarget,
@@ -1361,7 +1361,7 @@ export async function generateModelProfileModules(sources = profileSources) {
         throw new Error(`Invalid plugin ${kind} source: ${source}`);
       }
       const manifest = JSON.parse(
-        readFileSync(new URL(`extensions/${match[1]}/aurotrone.plugin.json`, root), "utf8"),
+        readFileSync(new URL(`extensions/${match[1]}/max.plugin.json`, root), "utf8"),
       );
       // A plugin can own speech without offering a chat provider, or vice versa.
       const providers = audio
@@ -1457,7 +1457,7 @@ export async function generateModelProfileModules(sources = profileSources) {
     const { provider } = manifestDefault;
     const models =
       typeof manifestDefault.model === "string" ? [manifestDefault.model] : manifestDefault.model;
-    const manifestPath = posix.join(posix.dirname(source), "../aurotrone.plugin.json");
+    const manifestPath = posix.join(posix.dirname(source), "../max.plugin.json");
     const manifestUrl = new URL(manifestPath, root);
     const original = outputs.get(manifestPath) ?? readFileSync(manifestUrl, "utf8");
     const manifest = JSON.parse(original);

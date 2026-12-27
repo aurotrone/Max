@@ -5,7 +5,7 @@ import type {
   WorkboardMetadata,
   WorkboardNotification,
   WorkboardProof,
-} from "@aurotrone/workboard-contract";
+} from "@max/workboard-contract";
 import type { PersistedWorkboardAttachment } from "./persistence-types.js";
 import { assertCanMutateClaimedCard, cardRunId, cardSessionKey } from "./store-card-helpers.js";
 import {

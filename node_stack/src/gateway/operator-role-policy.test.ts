@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/users.js";
 import {
@@ -12,19 +12,19 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { linkUserChannelIdentity } from "../state/user-channel-identities.js";
 import { publishUserProfileAuthorityChange } from "../state/user-profile-events.js";
 import {
   prepareUserProfileCatalog,
   publishUserProfilesChange,
 } from "../state/user-profile-list.js";
-import { linkAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.worker.js";
+import { linkMaxIdUserProfile } from "../state/user-profile-max-id.worker.js";
 import {
   linkEmail,
   setDisplayName,
@@ -33,13 +33,13 @@ import {
 } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolveChannelOperatorAdminAuthority } from "./channel-operator-authority.js";
 import {
-  setAurotroneIdTunnelPrincipalLookup,
-  setAurotroneIdMemberAccountLookup,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdTunnelPrincipalLookup,
+  setMaxIdMemberAccountLookup,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 import {
   hasCurrentGatewayOperatorAccess,
   resolveGatewayOperatorAccessAuthority,
@@ -81,7 +81,7 @@ function modelRef(model: string) {
   return { provider: "fixture", model };
 }
 
-const inState = (run: () => Promise<void>) => withAurotroneTestState({ scenario: "minimal" }, run);
+const inState = (run: () => Promise<void>) => withMaxTestState({ scenario: "minimal" }, run);
 const github = (accountId: number, login: string) =>
   syncGitHubIdentity({
     identity: { accountId, login },
@@ -113,7 +113,7 @@ function expectModel(authority: Authority, model: string, allowed: boolean) {
     assertion.toThrow("operator role cannot use this model");
   }
 }
-const guestDefinition = (cfg: AurotroneConfig) =>
+const guestDefinition = (cfg: MaxConfig) =>
   expectDefined(cfg.gateway?.roles?.definitions.guest, "guest role");
 function modelDefaults(primary: string, fallbacks?: string[]) {
   return { defaults: { model: fallbacks ? { primary, fallbacks } : primary } };
@@ -132,7 +132,7 @@ const guestRole = {
   scopes: ["operator.read", "operator.write"],
 } satisfies GatewayOperatorRoleDefinition;
 
-function roleConfig(defaultRole = true): AurotroneConfig {
+function roleConfig(defaultRole = true): MaxConfig {
   return {
     gateway: {
       roles: {
@@ -171,13 +171,13 @@ async function captureRole(profileId: string, context: CaptureInput["context"]) 
 
 function expectRole(
   profileId: string,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   expected: ReturnType<typeof resolveOperatorRolePolicyForProfile>,
 ) {
   expect(resolveOperatorRolePolicyForProfile(profileId, cfg)).toEqual(expected);
 }
 
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 describe("operator role policy", () => {
   it("indexes frozen login assignments and rescans mutable maps for live guest restrictions", () => {
@@ -641,7 +641,7 @@ describe("operator role policy", () => {
         ).toMatchObject({ code: "FORBIDDEN" });
         sql.expectIdle();
 
-        runAurotroneStateWriteTransaction(({ db }) => {
+        runMaxStateWriteTransaction(({ db }) => {
           db.prepare("DELETE FROM user_profiles WHERE id = ?").run(profile.id);
           publishUserProfileAuthorityChange(db, profile.id);
           publishUserProfilesChange(db, profile.id);
@@ -760,46 +760,46 @@ it("uses the profile role for members and leaves owner devices uncapped", () =>
   inState(async () => {
     const cfg = roleConfig(false);
     const profile = ensureProfileForEmail("member@example.test");
-    cfg.gateway!.aurotroneId = { enabled: true };
-    linkAurotroneIdUserProfile({ profileId: profile.id, accountId: "member", email: null }, {});
-    setAurotroneIdMemberAccountLookup((accountId) => accountId === "member");
+    cfg.gateway!.maxId = { enabled: true };
+    linkMaxIdUserProfile({ profileId: profile.id, accountId: "member", email: null }, {});
+    setMaxIdMemberAccountLookup((accountId) => accountId === "member");
     setUserProfileRole(profile.id, "guest");
     const catalog = await prepareUserProfileCatalog();
     try {
       for (const principal of [
         { kind: "owner", peerKey: "iroh:owner" },
         { kind: "member", peerKey: "iroh:member", accountId: "member", role: "unrelated-label" },
-      ] satisfies AurotroneIdTunnelPrincipal[]) {
-        setAurotroneIdTunnelPrincipalLookup(() => principal);
+      ] satisfies MaxIdTunnelPrincipal[]) {
+        setMaxIdTunnelPrincipalLookup(() => principal);
         const client = identifiedClient(profile.id);
-        client.internal = { aurotroneIdPrincipal: principal };
+        client.internal = { maxIdPrincipal: principal };
         expect(resolveOperatorRolePolicy(client, cfg)).toEqual(
           principal.kind === "owner" ? undefined : guestRole,
         );
       }
     } finally {
       catalog.release();
-      setAurotroneIdTunnelPrincipalLookup(undefined);
-      setAurotroneIdMemberAccountLookup(undefined);
+      setMaxIdTunnelPrincipalLookup(undefined);
+      setMaxIdMemberAccountLookup(undefined);
     }
   }));
 
 it("fails closed for members without a catalog without changing independent local authority", () =>
   inState(async () => {
-    const cfg: AurotroneConfig = { gateway: { aurotroneId: { enabled: true } } };
+    const cfg: MaxConfig = { gateway: { maxId: { enabled: true } } };
     const profile = ensureProfileForEmail("catalog-missing@example.test");
     const catalog = await prepareUserProfileCatalog();
     try {
       const client = identifiedClient(profile.id);
       client.internal = {
-        aurotroneIdPrincipal: {
+        maxIdPrincipal: {
           kind: "member",
           peerKey: "iroh:member",
           accountId: "member",
           role: "operator",
         },
       };
-      setAurotroneIdTunnelPrincipalLookup(() => client.internal?.aurotroneIdPrincipal);
+      setMaxIdTunnelPrincipalLookup(() => client.internal?.maxIdPrincipal);
       expect(resolveOperatorRolePolicy(client, cfg)?.scopes).toEqual([]);
       expect(resolveOperatorRolePolicyForAssignment(profile.id, null, cfg, null)).toBeUndefined();
       expect(
@@ -807,7 +807,7 @@ it("fails closed for members without a catalog without changing independent loca
       ).toBeUndefined();
     } finally {
       catalog.release();
-      setAurotroneIdTunnelPrincipalLookup(undefined);
-      setAurotroneIdMemberAccountLookup(undefined);
+      setMaxIdTunnelPrincipalLookup(undefined);
+      setMaxIdMemberAccountLookup(undefined);
     }
   }));

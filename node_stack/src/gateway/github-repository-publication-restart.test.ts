@@ -1,8 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
   callPersonalPublicationRpc,
   createPersonalPublicationFixture,
@@ -25,7 +25,7 @@ import {
 } from "./github-repository-publication.test-support.js";
 
 const readRepositoryGitHubPublication = (requestId: string) =>
-  readRepositoryGitHubPublicationInDatabase(openAurotroneStateDatabase().db, requestId);
+  readRepositoryGitHubPublicationInDatabase(openMaxStateDatabase().db, requestId);
 
 const mocks = githubPublicationTestMocks();
 const checkpoint = vi.hoisted(() => vi.fn());
@@ -48,9 +48,9 @@ it("fences publication reservations when the Gateway owner restarts", async () =
       await restartPersonalPublicationFixture(person);
       expect(assertOwned).toThrow("was aborted");
     }),
-  ).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_ABORTED" });
+  ).rejects.toMatchObject({ code: "MAX_STATE_LEASE_ABORTED" });
   await expect(previous.withWorkspaceExclusion(SESSION_ID, async () => {})).rejects.toMatchObject({
-    code: "AUROTRONE_STATE_LEASE_ABORTED",
+    code: "MAX_STATE_LEASE_ABORTED",
   });
   await person.placements.withWorkspaceExclusion(SESSION_ID, async (assertOwned) => assertOwned());
 });
@@ -73,7 +73,7 @@ it.each(["reset", "move", "held", "store-busy", "retired-owner"] as const)(
     };
     const [ok] = await callPersonalPublicationRpc(person, "sessions.github.publish", request);
     expect(ok).toBe(false);
-    const original = listRepositoryGitHubPublicationsInDatabase(openAurotroneStateDatabase().db, {
+    const original = listRepositoryGitHubPublicationsInDatabase(openMaxStateDatabase().db, {
       workspaceId: f.workspace.workspaceId,
     })[0]!;
     const id = original.request_id;
@@ -107,7 +107,7 @@ it.each(["reset", "move", "held", "store-busy", "retired-owner"] as const)(
       });
       expect(response[1]).toMatchObject(sessionChanged);
     }
-    const database = openAurotroneStateDatabase();
+    const database = openMaxStateDatabase();
     const now = Date.now();
     const holder = { owner: "previous-publication-owner", epoch: now };
     let writer: DatabaseSync | undefined;
@@ -123,7 +123,7 @@ it.each(["reset", "move", "held", "store-busy", "retired-owner"] as const)(
           .prepare("SELECT owner FROM state_leases WHERE scope = ? AND lease_key = ?")
           .all("session-workspace-action", SESSION_ID),
       ).toEqual([]);
-      await closeAurotroneAgentDatabasesAsync(root);
+      await closeMaxAgentDatabasesAsync(root);
       writer = new DatabaseSync(database.path);
       writer.exec("BEGIN IMMEDIATE");
     }

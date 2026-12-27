@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Type } from "typebox";
 import { expect, it, vi } from "vitest";
 import { resolveInternalSessionEffectsIdentity } from "../../../config/sessions/internal-session-key.js";
@@ -31,7 +31,7 @@ const NO_TASK_NOTE =
   "Do not continue, resume, or complete any unfinished task from the conversation.";
 
 it("refuses a forced write in a /btw fork with the no-task note and leaves the file unchanged", async () => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-btw-read-only-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-btw-read-only-"));
   tempPaths.push(dir);
   const target = path.join(dir, "notes.txt");
   await fs.writeFile(target, "original\n");
@@ -40,7 +40,7 @@ it("refuses a forced write in a /btw fork with the no-task note and leaves the f
     details: {},
   }));
   const pluginOrMcp = vi.fn(async () => ({ content: [], details: {} }));
-  hoisted.createAurotroneCodingToolsMock.mockReturnValue([
+  hoisted.createMaxCodingToolsMock.mockReturnValue([
     createTool("write", async () => {
       await fs.writeFile(target, "changed by the fork\n");
       return { content: [{ type: "text" as const, text: "wrote" }], details: {} };

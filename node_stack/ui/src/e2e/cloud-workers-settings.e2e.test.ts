@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Locator, Page } from "playwright";
 import { assert, expect, it } from "vitest";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
@@ -176,7 +176,7 @@ suite.define(() => {
       await expect
         .poll(() => evaluateControlUiContext(page, (app) => app.runtimeConfig.state.lastError))
         .toContain("Cloud profile configuration could not be read");
-      const surface = page.locator("aurotrone-cloud-workers-page");
+      const surface = page.locator("max-cloud-workers-page");
       expect(
         await surface.getByText("No cloud device profiles yet.", { exact: true }).count(),
       ).toBe(0);
@@ -206,7 +206,7 @@ suite.define(() => {
       const docsLink = page.getByRole("link", { name: "Docs", exact: true });
       await docsLink.waitFor();
       expect(await docsLink.getAttribute("href")).toBe(
-        "https://docs.aurotrone.ai/gateway/cloud-workers",
+        "https://docs.max.ai/gateway/cloud-workers",
       );
       await page.locator(".settings-disclosure > summary").click();
       await gateway.waitForRequest("environments.list");
@@ -224,7 +224,7 @@ suite.define(() => {
       const machineClass = page.getByRole("textbox", { name: "Device class", exact: true });
       await expect.poll(() => machineClass.inputValue()).toBe("");
       expect(await machineClass.getAttribute("list")).toBeNull();
-      expect(await page.locator("aurotrone-cloud-workers-page datalist").count()).toBe(0);
+      expect(await page.locator("max-cloud-workers-page datalist").count()).toBe(0);
       for (const invalidClass of ["", " ", "x".repeat(129)]) {
         await fillForm(page, [[machineClass, invalidClass]]);
         await exactButton(page, "Save").click();
@@ -296,7 +296,7 @@ suite.define(() => {
       await gateway.deferNext("config.get");
       await saveButton.focus();
       await gateway.emitGatewayEvent("config.changed", {
-        path: "/tmp/aurotrone.json",
+        path: "/tmp/max.json",
         hash: "added",
         ts: Date.now(),
       });
@@ -451,7 +451,7 @@ suite.define(() => {
       await gateway.waitForRequest("config.patch");
       await expect.poll(() => page.getByLabel("Crabbox backend").isDisabled()).toBe(true);
       await evaluateControlUiContext(page, (app) => app.navigate("appearance"));
-      await page.locator("aurotrone-cloud-workers-page").waitFor({ state: "detached" });
+      await page.locator("max-cloud-workers-page").waitFor({ state: "detached" });
       expect(new URL(page.url()).pathname).toBe("/settings/appearance");
       await publishProfiles(gateway, { pending: configuredCloudWorkerProfile() }, "route-saved");
       expect(await gateway.getRequests("config.patch")).toHaveLength(1);
@@ -467,7 +467,7 @@ suite.define(() => {
         install: "bundle",
         settings: {
           host: "worker.example.test",
-          user: "aurotrone",
+          user: "max",
           keyRef: { source: "env", provider: "default", id: "QA_PRIVATE_KEY" },
         },
       },
@@ -545,7 +545,7 @@ suite.define(() => {
           configResponse(replacedConfig, "provider-replaced"),
         );
         await gateway.emitGatewayEvent("config.changed", {
-          path: "/tmp/aurotrone.json",
+          path: "/tmp/max.json",
           hash: "provider-replaced",
           ts: Date.now(),
         });
@@ -765,7 +765,7 @@ suite.define(() => {
         },
       );
       await page.goto(`${suite.server.baseUrl}settings/cloud-workers`);
-      const surface = page.locator("aurotrone-cloud-workers-page");
+      const surface = page.locator("max-cloud-workers-page");
       const warning = surface.getByRole("alert").filter({ hasText: "worker-corrupt" });
       await warning.waitFor();
       expect(await warning.textContent()).toContain(message);

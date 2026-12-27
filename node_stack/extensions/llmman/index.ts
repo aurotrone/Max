@@ -1,5 +1,5 @@
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const PROVIDER_ID = "llmman";
 const LLMMAN_DEFAULT_BASE_URL = "http://127.0.0.1:17434/v1";
@@ -21,7 +21,7 @@ export default defineSingleProviderPluginEntry({
       noteTitle: PROVIDER_ID,
       noteMessage: [
         "llmman serves local models over an OpenAI-compatible API.",
-        `Aurotrone looks for it at ${LLMMAN_DEFAULT_BASE_URL}.`,
+        `Max looks for it at ${LLMMAN_DEFAULT_BASE_URL}.`,
         "A loopback server needs no key: enter llmman-local.",
         "A server started with LLMMAN_API_KEYS needs one of those keys.",
       ].join("\n"),
@@ -30,12 +30,12 @@ export default defineSingleProviderPluginEntry({
       order: "late",
       run: async (ctx) => {
         const { discoverOpenAICompatibleLocalModels, discoverOpenAICompatibleSelfHostedProvider } =
-          await import("aurotrone/plugin-sdk/provider-setup");
+          await import("max/plugin-sdk/provider-setup");
         const {
           buildOpenAICompatibleLiveModels,
           LiveModelCatalogHttpError,
           runLiveProviderCatalog,
-        } = await import("aurotrone/plugin-sdk/provider-catalog-live-runtime");
+        } = await import("max/plugin-sdk/provider-catalog-live-runtime");
         const auth = ctx.resolveProviderApiKey(PROVIDER_ID);
         return await runLiveProviderCatalog({
           providerId: PROVIDER_ID,

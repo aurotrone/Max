@@ -1,8 +1,8 @@
 import { PassThrough } from "node:stream";
-import type { AurotroneConfig, DiscordAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
+import type { MaxConfig, DiscordAccountConfig } from "max/plugin-sdk/config-contracts";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/ssrf-runtime";
 import type { Client } from "../internal/discord.js";
 import type { DiscordLivePolicyReader } from "../monitor/live-policy.js";
 import type { DiscordAudioFrame } from "./audio-worker-protocol.js";
@@ -55,7 +55,7 @@ export class DiscordVoiceReceive {
       accountId: string;
       admissionAllowFrom?: string[];
       botUserId?: string;
-      readConfig: () => AurotroneConfig;
+      readConfig: () => MaxConfig;
       client: Client;
       discordConfig: DiscordAccountConfig;
       sessions: ReadonlyMap<string, VoiceSessionEntry>;

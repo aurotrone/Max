@@ -87,7 +87,7 @@ export function FileDownloadButton(props: {
   const label = () =>
     t(pending() ? "chat.detailPanel.downloading" : "chat.detailPanel.downloadFile");
   return (
-    <aurotrone-tooltip prop:content={label()}>
+    <max-tooltip prop:content={label()}>
       <button
         class={props.class}
         type="button"
@@ -103,6 +103,6 @@ export function FileDownloadButton(props: {
           <span>{t(pending() ? "chat.detailPanel.downloading" : "chat.attachments.download")}</span>
         ) : undefined}
       </button>
-    </aurotrone-tooltip>
+    </max-tooltip>
   );
 }

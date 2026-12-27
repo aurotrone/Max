@@ -1,6 +1,6 @@
 import type { ExpressionBuilder } from "kysely";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB, UpdateRuns } from "../state/aurotrone-state-db.generated.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import type { DB, UpdateRuns } from "../state/max-state-db.generated.js";
 import { jsonExtractText } from "./database-engine/json-values.js";
 import {
   executeSqliteQuerySync,

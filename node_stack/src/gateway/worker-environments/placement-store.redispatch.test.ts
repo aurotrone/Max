@@ -1,8 +1,8 @@
 import { deserialize } from "node:v8";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import * as brokerReply from "../../infra/sqlite-worker-broker-reply.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { REQUEST as SESSION } from "./placement-dispatch-test-fixtures.js";
 import { usePlacementStoreFixture } from "./placement-store-fixture.test-support.js";
 import {
@@ -62,7 +62,7 @@ it.each(["replaced", "cleanup", "claim", "move"] as const)(
     const owner = placementTransition(active);
     if (scenario === "claim") {
       await store.claimTurn(placementClaim(active, "previous"));
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         ({ db }) => {
           db.prepare(`UPDATE worker_session_placements SET state = 'failed',
               transition_generation = transition_generation + 3,

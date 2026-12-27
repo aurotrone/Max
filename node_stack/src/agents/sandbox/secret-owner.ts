@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { coerceSecretRef } from "../../config/types.secrets.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { secretRefKey } from "../../secrets/ref-contract.js";
@@ -13,7 +13,7 @@ import type { SandboxScope } from "./types.js";
 const SSH_SECRET_KEYS = ["identityData", "certificateData", "knownHostsData"] as const;
 
 export function assertSshSandboxSecretOwnerAvailable(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   scope: SandboxScope;
   agentId?: string;
 }): void {

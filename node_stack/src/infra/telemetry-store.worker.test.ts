@@ -3,19 +3,19 @@ import { readConfigMachineStateRowInDatabase } from "../state/config-machine-sta
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { installationCountStateKey } from "./telemetry-installation-count.js";
 
 const endpoint = "https://receiver.example.invalid/api/latest-version";
 const day = 20688;
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 function count(selectedEndpoint = endpoint, selectedDay = day) {
-  return runAurotroneStateWorkerOperation(captureAurotroneStateWorkerContext(), (scope) =>
+  return runMaxStateWorkerOperation(captureMaxStateWorkerContext(), (scope) =>
     scope.execute({
       type: "telemetry.claimInstallationCount",
       input: { endpoint: selectedEndpoint, day: selectedDay },
@@ -23,11 +23,11 @@ function count(selectedEndpoint = endpoint, selectedDay = day) {
   );
 }
 beforeEach(async () => {
-  state = await createAurotroneTestState({ layout: "state-only", prefix: "installation-count-" });
+  state = await createMaxTestState({ layout: "state-only", prefix: "installation-count-" });
 });
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await state.cleanup();
 });
 
@@ -36,9 +36,9 @@ it("atomically claims one attempt, preserves it across worker restart, and does 
   expect(claims.filter((value) => value === "1;20688;31")).toHaveLength(1);
   expect(claims.filter((value) => value === null)).toHaveLength(7);
   const key = installationCountStateKey(endpoint);
-  const row = () => readConfigMachineStateRowInDatabase(openAurotroneStateDatabase().db, key);
+  const row = () => readConfigMachineStateRowInDatabase(openMaxStateDatabase().db, key);
   const before = row();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-08-23T18:00:00Z"));
   expect(await count()).toBeNull();
   expect(row()).toEqual(before);

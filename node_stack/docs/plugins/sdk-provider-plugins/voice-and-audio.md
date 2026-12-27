@@ -24,7 +24,7 @@ Register each capability inside `register(api)` alongside your existing
     import {
       assertOkOrThrowProviderError,
       postJsonRequest,
-    } from "aurotrone/plugin-sdk/provider-http";
+    } from "max/plugin-sdk/provider-http";
 
     api.registerSpeechProvider({
       id: "acme-ai",
@@ -60,7 +60,7 @@ Register each capability inside `register(api)` alongside your existing
     `readProviderJsonResponse(...)`. For provider-specific error payloads, use
     `redactProviderResponseErrorText(text, headers)` or
     `readProviderResponseErrorText(response, limitBytes, headers)`. All come from
-    `aurotrone/plugin-sdk/provider-http`.
+    `max/plugin-sdk/provider-http`.
 
   </Tab>
   <Tab title="Realtime transcription">
@@ -121,7 +121,7 @@ Register each capability inside `register(api)` alongside your existing
 
     Batch STT helpers:
 
-    - `buildAudioTranscriptionFormData(...)` from `aurotrone/plugin-sdk/provider-http` builds multipart uploads and fixes
+    - `buildAudioTranscriptionFormData(...)` from `max/plugin-sdk/provider-http` builds multipart uploads and fixes
       filenames, such as AAC uploads that need an M4A-style name.
     - `requireTranscriptionText(value, message)` trims the transcript. An empty string means no speech; missing or
       non-string values throw.
@@ -183,7 +183,7 @@ Register each capability inside `register(api)` alongside your existing
     | Setting                                     | Contract                                                                                                                                                                                                                              |
     | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
     | `handleBargeIn`                             | Implement when the transport detects interruption and the provider can truncate or clear the active response.                                                                                                                         |
-    | `handlesInputAudioBargeIn`                  | Set when the provider owns interruption from incoming audio. Forward buffer clears through `onClearAudio("barge-in")`. Without it, Aurotrone detects input audio locally.                                                              |
+    | `handlesInputAudioBargeIn`                  | Set when the provider owns interruption from incoming audio. Forward buffer clears through `onClearAudio("barge-in")`. Without it, Max detects input audio locally.                                                              |
     | `bridge.outputAudioMode: "continuous"`      | For streams without response boundaries, such as GPT-Live. Omit `handleBargeIn` and report `supportsBargeIn: false`; host interruption is rejected. Isolate microphone input from injected assistant audio. Default: `"response"`. |
     | `bridge.outputAudioTargetMs`                | Browser Talk and Voice Call compact excess digital silence past this playout target, preserving voiced audio and playback marks.                                                                                                       |
     | `bridge.announcesResponseStart: false`      | The provider never sends `response.created`, such as Google Live. The first output after a finished response starts the next one.                                                                                                      |
@@ -251,7 +251,7 @@ Register each capability inside `register(api)` alongside your existing
 
     #### Private helpers for bundled providers
 
-    The private `aurotrone/plugin-sdk/realtime-voice-provider` surface exports
+    The private `max/plugin-sdk/realtime-voice-provider` surface exports
     `createLazyRealtimeVoiceBridgeLifecycle` (loading, callback fencing, disposal), `RealtimeVoiceWebSocketTransport` (socket
     startup, sends, reconnects, and cleanup over a `RealtimeVoiceSessionLifecycle`), and browser-session types.
 
@@ -296,7 +296,7 @@ Register each capability inside `register(api)` alongside your existing
     });
     ```
 
-    Bundled media providers can use `openProviderWebSocket(...)` from the private `aurotrone/plugin-sdk/provider-http`
+    Bundled media providers can use `openProviderWebSocket(...)` from the private `max/plugin-sdk/provider-http`
     entrypoint. First call `resolveProviderHttpRequestConfigWithOriginTrust(...)`, then pass its `baseUrl`, `headers`,
     `dispatcherPolicy`, `allowPrivateNetwork`, and `trustConfiguredBaseUrlOrigin` with the WebSocket `url`. Target-address
     checks still apply with configured proxies, `NO_PROXY` bypasses, and `ALL_PROXY` alone.

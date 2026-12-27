@@ -127,7 +127,7 @@ const NO_MEMORY_LIMIT = {
   cgroupMemoryLimitPaths: [],
   constrainedMemoryBytes: 0,
   physicalMemoryBytes: TEST_PHYSICAL_MEMORY_BYTES,
-  procMeminfoPath: "/aurotrone-test-missing-proc-meminfo",
+  procMeminfoPath: "/max-test-missing-proc-meminfo",
 };
 
 function createMemoryFileSystem(
@@ -197,14 +197,14 @@ describe("resolveTsdownBuildInvocation", () => {
       args: ["--dts"],
       platform: "linux",
       nodeExecPath: "/usr/bin/node",
-      env: { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1" },
+      env: { MAX_RUN_NODE_SKIP_DTS_BUILD: "1" },
       ...NO_MEMORY_LIMIT,
     });
 
     expect(results).toHaveLength(3 + TSDOWN_UNIFIED_DTS_CONFIG_GROUPS.length);
-    expect(results[1]?.args).toEqual(expect.arrayContaining(["--filter", "aurotrone-packages"]));
+    expect(results[1]?.args).toEqual(expect.arrayContaining(["--filter", "max-packages"]));
     expect(results[1]?.args).toEqual(expect.arrayContaining(["--concurrency", "1"]));
-    expect(results[2]?.args).toEqual(expect.arrayContaining(["--filter", "aurotrone-unified"]));
+    expect(results[2]?.args).toEqual(expect.arrayContaining(["--filter", "max-unified"]));
     expect(results.at(-1)?.args).toEqual(
       expect.arrayContaining(["--filter", TSDOWN_UNIFIED_DTS_CONFIG_GROUPS.at(-1)]),
     );
@@ -215,11 +215,11 @@ describe("resolveTsdownBuildInvocation", () => {
     (group) => {
       const results = resolveTsdownBuildInvocations({
         args: ["--config", "tsdown.config.ts", "--filter", group, "--dts"],
-        env: { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1" },
+        env: { MAX_RUN_NODE_SKIP_DTS_BUILD: "1" },
         ...NO_MEMORY_LIMIT,
       });
       expect(filtersOf(results)).toEqual([group]);
-      expect(results[0]?.options.env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD).toBe("0");
+      expect(results[0]?.options.env.MAX_RUN_NODE_SKIP_DTS_BUILD).toBe("0");
     },
   );
 
@@ -232,7 +232,7 @@ describe("resolveTsdownBuildInvocation", () => {
         ...NO_MEMORY_LIMIT,
       });
       expect(results).toHaveLength(1);
-      expect(results[0]?.options.env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD).toBe("1");
+      expect(results[0]?.options.env.MAX_RUN_NODE_SKIP_DTS_BUILD).toBe("1");
     },
   );
 
@@ -278,7 +278,7 @@ describe("resolveTsdownBuildInvocation", () => {
     [
       "config-free positional watch",
       ["--no-config", "packages/normalization-core/src/mountinfo-path.ts", "--watch"],
-      { env: { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1" }, cgroupMemoryLimitBytes: 4 * GiB },
+      { env: { MAX_RUN_NODE_SKIP_DTS_BUILD: "1" }, cgroupMemoryLimitBytes: 4 * GiB },
     ],
     [
       "custom config",
@@ -286,7 +286,7 @@ describe("resolveTsdownBuildInvocation", () => {
       {
         platform: "linux",
         nodeExecPath: "/usr/bin/node",
-        env: { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1" },
+        env: { MAX_RUN_NODE_SKIP_DTS_BUILD: "1" },
         cgroupMemoryLimitBytes: 4 * GiB,
       },
     ],
@@ -295,7 +295,7 @@ describe("resolveTsdownBuildInvocation", () => {
     expect(heapShortfall).toBeNull();
     expect(invocations).toHaveLength(1);
     expect(invocations[0]?.args.slice(-args.length)).toEqual(args);
-    if (params.env?.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD === "1") {
+    if (params.env?.MAX_RUN_NODE_SKIP_DTS_BUILD === "1") {
       expect(invocations[0]?.args).not.toContain("--concurrency");
     }
     if (args[1] === "tsdown.config.ts") {
@@ -387,7 +387,7 @@ describe("resolveTsdownBuildInvocation", () => {
       expect(invocation.args).toEqual(expect.arrayContaining(["--concurrency", "1"]));
       expect(invocation.args.slice(-args.length)).toEqual(args);
       expect(invocation.options.env.NODE_OPTIONS).toBe("--max-old-space-size=4352");
-      expect(invocation.options.env.AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB).toBe("4352");
+      expect(invocation.options.env.MAX_TSDOWN_MAX_OLD_SPACE_MB).toBe("4352");
     }
   });
 
@@ -526,10 +526,10 @@ describe("resolveTsdownBuildInvocation", () => {
   });
 
   it.each([
-    ["Docker default", [], { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1" }, 12, 11520, "1"],
+    ["Docker default", [], { MAX_RUN_NODE_SKIP_DTS_BUILD: "1" }, 12, 11520, "1"],
     ["CLI override", ["--no-dts"], {}, 2, 1280, "1"],
     ["full heap", ["--no-dts"], {}, 16, 12288, "2"],
-    ["explicit heap", ["--no-dts"], { AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: "8192" }, 16, 8192, "1"],
+    ["explicit heap", ["--no-dts"], { MAX_TSDOWN_MAX_OLD_SPACE_MB: "8192" }, 16, 8192, "1"],
   ] as const)(
     "bounds the %s runtime plan by its heap",
     (_label, args, env, cgroupGiB, heap, concurrency) => {
@@ -557,7 +557,7 @@ describe("resolveTsdownBuildInvocation", () => {
     const cpus = vi.spyOn(os, "availableParallelism").mockReturnValue(8);
     onTestFinished(() => cpus.mockRestore());
     const result = resolveTsdownBuildInvocation({
-      args: ["--filter", "aurotrone-dts"],
+      args: ["--filter", "max-dts"],
       env: { CI: "true", ...env },
       physicalMemoryBytes: 16 * GiB,
       cgroupMemoryLimitBytes: 16 * GiB,
@@ -618,12 +618,12 @@ describe("resolveTsdownBuildInvocation", () => {
   it.each([
     { label: "three CPUs", cpus: 3 },
     { label: "less than 15 GiB", memory: 15 * GiB - 1 },
-    { label: "explicit low-memory mode", env: { AUROTRONE_LOCAL_CHECK_MODE: "low-memory" } },
-    { label: "explicit throttled mode", env: { AUROTRONE_LOCAL_CHECK_MODE: "throttled" } },
-    { label: "smaller emission heap", env: { AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: "8192" } },
+    { label: "explicit low-memory mode", env: { MAX_LOCAL_CHECK_MODE: "low-memory" } },
+    { label: "explicit throttled mode", env: { MAX_LOCAL_CHECK_MODE: "throttled" } },
+    { label: "smaller emission heap", env: { MAX_TSDOWN_MAX_OLD_SPACE_MB: "8192" } },
     {
       label: "large explicit heap with limited headroom",
-      env: { AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: "12288" },
+      env: { MAX_TSDOWN_MAX_OLD_SPACE_MB: "12288" },
       availableMemory: 8 * GiB,
     },
     { label: "non-CI", env: { CI: "" } },
@@ -754,7 +754,7 @@ describe("resolveTsdownBuildInvocation", () => {
         windowsVerbatimArguments: undefined,
         env: {
           NODE_OPTIONS: "--max-old-space-size=8192",
-          AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: "8192",
+          MAX_TSDOWN_MAX_OLD_SPACE_MB: "8192",
           npm_execpath: "/unrelated/pnpm.cjs",
           GOGC: "30",
           GOMAXPROCS: "2",
@@ -793,7 +793,7 @@ describe("resolveTsdownBuildInvocation", () => {
       env: { NODE_OPTIONS: "--trace-warnings --max-old-space-size 4096" },
     }).options;
     expect(env.NODE_OPTIONS).toBe("--trace-warnings --max-old-space-size=12288");
-    expect(env.AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB).toBe("12288");
+    expect(env.MAX_TSDOWN_MAX_OLD_SPACE_MB).toBe("12288");
   });
 
   it("deducts competing cgroup usage while crediting inactive files and wrapper RSS", () => {
@@ -810,7 +810,7 @@ describe("resolveTsdownBuildInvocation", () => {
       cgroupMemoryLimitPaths: ["/test/memory.max"],
       physicalMemoryBytes: 16 * GiB,
       processResidentMemoryBytes: 64 * MiB,
-      procMeminfoPath: "/aurotrone-test-missing-proc-meminfo",
+      procMeminfoPath: "/max-test-missing-proc-meminfo",
       fs: createMemoryFileSystem(files),
     };
     const shared = resolveTsdownBuildPlan(memory);
@@ -838,17 +838,17 @@ describe("resolveTsdownBuildInvocation", () => {
     });
   });
 
-  it("advertises and honors AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB for local selected-plugin builds", () => {
+  it("advertises and honors MAX_TSDOWN_MAX_OLD_SPACE_MB for local selected-plugin builds", () => {
     const env = {
-      AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: "codex",
-      AUROTRONE_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB: "4608",
+      MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: "codex",
+      MAX_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB: "4608",
     };
     const refusal = describeInsufficientTsdownHeap({ env, cgroupMemoryLimitBytes: 4 * GiB });
     expect(refusal?.fatal).toBe(true);
-    expect(refusal?.message).toContain("set AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB=<MB>");
-    expect(refusal?.message).not.toContain("AUROTRONE_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB");
-    const hintedEnv = refusal?.message.match(/set (AUROTRONE_[A-Z0-9_]+)=<MB>/u)?.[1];
-    expect(hintedEnv).toBe("AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB");
+    expect(refusal?.message).toContain("set MAX_TSDOWN_MAX_OLD_SPACE_MB=<MB>");
+    expect(refusal?.message).not.toContain("MAX_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB");
+    const hintedEnv = refusal?.message.match(/set (MAX_[A-Z0-9_]+)=<MB>/u)?.[1];
+    expect(hintedEnv).toBe("MAX_TSDOWN_MAX_OLD_SPACE_MB");
     const admitted = resolveTsdownBuildPlan({
       env: { ...env, [hintedEnv!]: "4608" },
       cgroupMemoryLimitBytes: 4 * GiB,
@@ -861,46 +861,46 @@ describe("resolveTsdownBuildInvocation", () => {
     });
     expect(optedIn?.fatal).toBe(false);
     expect(optedIn?.message).toContain(
-      "Continuing because AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB explicitly requests 4096MB",
+      "Continuing because MAX_TSDOWN_MAX_OLD_SPACE_MB explicitly requests 4096MB",
     );
   });
 
   it("points Docker refusals and overrides at the public build heap override", () => {
     expect(fs.readFileSync(path.resolve("Dockerfile"), "utf8")).toMatch(
-      /AUROTRONE_INTERNAL_DOCKER_BUILD=1[^\n]*AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB="\$AUROTRONE_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB"[^\n]*pnpm build:docker/u,
+      /MAX_INTERNAL_DOCKER_BUILD=1[^\n]*MAX_TSDOWN_MAX_OLD_SPACE_MB="\$MAX_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB"[^\n]*pnpm build:docker/u,
     );
     const dockerEnv = {
-      AUROTRONE_INTERNAL_DOCKER_BUILD: "1",
-      AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: "",
-      AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: "",
+      MAX_INTERNAL_DOCKER_BUILD: "1",
+      MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: "",
+      MAX_TSDOWN_MAX_OLD_SPACE_MB: "",
     };
     const refusal = describeInsufficientTsdownHeap({
       env: dockerEnv,
       cgroupMemoryLimitBytes: 4 * GiB,
     });
     expect(refusal?.fatal).toBe(true);
-    expect(refusal?.message).toContain("set AUROTRONE_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB=<MB>");
-    expect(refusal?.message).not.toContain("set AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB=<MB>");
+    expect(refusal?.message).toContain("set MAX_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB=<MB>");
+    expect(refusal?.message).not.toContain("set MAX_TSDOWN_MAX_OLD_SPACE_MB=<MB>");
     const optedIn = describeInsufficientTsdownHeap({
-      env: { ...dockerEnv, AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: "4096" },
+      env: { ...dockerEnv, MAX_TSDOWN_MAX_OLD_SPACE_MB: "4096" },
       cgroupMemoryLimitBytes: 4 * GiB,
     });
     expect(optedIn?.fatal).toBe(false);
     expect(optedIn?.message).toContain(
-      "Continuing because AUROTRONE_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB explicitly requests 4096MB",
+      "Continuing because MAX_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB explicitly requests 4096MB",
     );
     expect(
       resolveTsdownBuildPlan({
-        env: { ...dockerEnv, AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: "4608" },
+        env: { ...dockerEnv, MAX_TSDOWN_MAX_OLD_SPACE_MB: "4608" },
         cgroupMemoryLimitBytes: 4 * GiB,
       }).heapShortfall,
     ).toBeNull();
     expect(() =>
       resolveTsdownBuildPlan({
-        env: { ...dockerEnv, AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: "0" },
+        env: { ...dockerEnv, MAX_TSDOWN_MAX_OLD_SPACE_MB: "0" },
         ...NO_MEMORY_LIMIT,
       }),
-    ).toThrow("AUROTRONE_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB must be");
+    ).toThrow("MAX_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB must be");
   });
 
   it("refuses a fatal plan before cleanup and lets an explicit heap override proceed", async () => {
@@ -918,7 +918,7 @@ describe("resolveTsdownBuildInvocation", () => {
       {
         cgroupMemoryLimitBytes: 4 * GiB,
         env: {
-          AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: "4096",
+          MAX_TSDOWN_MAX_OLD_SPACE_MB: "4096",
           NODE_OPTIONS: "--trace-warnings --max-old-space-size=12288",
         },
       },
@@ -928,7 +928,7 @@ describe("resolveTsdownBuildInvocation", () => {
     expect(cleanup).toHaveBeenCalledOnce();
     expect(plan?.heapShortfall?.fatal).toBe(false);
     expect(plan?.heapShortfall?.message).toContain(
-      "Continuing because AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB explicitly requests 4096MB",
+      "Continuing because MAX_TSDOWN_MAX_OLD_SPACE_MB explicitly requests 4096MB",
     );
     for (const invocation of plan?.invocations ?? []) {
       expect(invocation.options.env.NODE_OPTIONS).toBe(
@@ -976,7 +976,7 @@ describe("resolveTsdownBuildInvocation", () => {
       const compiler = vi.spyOn(childProcess, "spawn").mockImplementation(() => {
         throw new Error("unexpected compiler launch");
       });
-      vi.stubEnv("AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB", undefined);
+      vi.stubEnv("MAX_TSDOWN_MAX_OLD_SPACE_MB", undefined);
       try {
         await expect(runTsdownBuild([], { cwd: createTempDir("tsdown-refusal-") })).resolves.toBe(
           1,
@@ -1213,7 +1213,7 @@ describe("resolveTsdownBuildInvocation", () => {
         env: {},
         cgroupMemoryLimitPaths: [],
         constrainedMemoryBytes: 0,
-        procMeminfoPath: "/aurotrone-test-missing-proc-meminfo",
+        procMeminfoPath: "/max-test-missing-proc-meminfo",
         physicalMemoryBytes: 16 * GiB,
       },
       12288,
@@ -1225,7 +1225,7 @@ describe("resolveTsdownBuildInvocation", () => {
       {
         env: {},
         cgroupMemoryLimitBytes: 64 * GiB,
-        procMeminfoPath: "/aurotrone-test-missing-proc-meminfo",
+        procMeminfoPath: "/max-test-missing-proc-meminfo",
         physicalMemoryBytes: 4 * GiB,
       },
       3328,
@@ -1299,9 +1299,9 @@ describe("resolveTsdownBuildInvocation", () => {
     [
       "decodes both escaped mount roots and mount points before reading limits",
       cgroupMemory(
-        "0::/user.slice/user 999.slice/aurotrone.service\n",
+        "0::/user.slice/user 999.slice/max.service\n",
         `30 25 0:26 /user.slice/user\\040999.slice ${cgroupRoot}\\040dir rw - cgroup2 cgroup2 rw\n`,
-        [[`${cgroupRoot} dir/aurotrone.service/memory.high`, `${5 * GiB}`]],
+        [[`${cgroupRoot} dir/max.service/memory.high`, `${5 * GiB}`]],
       ),
       4352,
     ],
@@ -1335,11 +1335,11 @@ describe("resolveTsdownBuildInvocation", () => {
     [
       "keeps a representable mount when a later view cannot represent the process",
       cgroupMemory(
-        "0::/docker/abc123/aurotrone.service\n",
+        "0::/docker/abc123/max.service\n",
         `30 25 0:26 /docker/abc123 ${cgroupRoot} rw - cgroup2 cgroup2 rw\n` +
           "31 25 0:26 /other/branch /mnt/peer-cgroup rw - cgroup2 cgroup2 rw\n",
         [
-          [`${cgroupRoot}/aurotrone.service/memory.max`, `${5 * GiB}`],
+          [`${cgroupRoot}/max.service/memory.max`, `${5 * GiB}`],
           ["/test/meminfo", "MemTotal: 7340032 kB\n"],
         ],
         { procMeminfoPath: "/test/meminfo" },
@@ -1381,7 +1381,7 @@ describe("resolveTsdownBuildInvocation", () => {
   it.each([
     {
       name: "a cgroup record has no readable controller mount",
-      memory: cgroupMemory("0::/hidden.slice/aurotrone.service\n", "", [
+      memory: cgroupMemory("0::/hidden.slice/max.service\n", "", [
         ["/proc/meminfo", "MemTotal: 16777216 kB\n"],
       ]),
     },
@@ -1446,7 +1446,7 @@ describe("resolveTsdownBuildInvocation", () => {
     );
     const optedIn = resolveTsdownBuildPlan({
       ...memory,
-      env: { AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: "4096" },
+      env: { MAX_TSDOWN_MAX_OLD_SPACE_MB: "4096" },
     });
     expect(optedIn.maxOldSpaceMb).toBe(4096);
     expect(optedIn.heapShortfall?.fatal).toBe(false);
@@ -1466,15 +1466,15 @@ describe("resolveTsdownBuildInvocation", () => {
     expect(pathsRead.some((filePath) => filePath.includes("/sys/fs/peer.slice"))).toBe(false);
   });
 
-  it("rejects malformed AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB values", () => {
+  it("rejects malformed MAX_TSDOWN_MAX_OLD_SPACE_MB values", () => {
     for (const value of ["0", "1.5", "9007199254740992"]) {
       expect(() =>
         resolveTsdownBuildInvocation({
           nodeExecPath: "/usr/bin/node",
-          env: { AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: value },
+          env: { MAX_TSDOWN_MAX_OLD_SPACE_MB: value },
           ...NO_MEMORY_LIMIT,
         }),
-      ).toThrow("AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB must be");
+      ).toThrow("MAX_TSDOWN_MAX_OLD_SPACE_MB must be");
     }
   });
 
@@ -1487,13 +1487,13 @@ describe("resolveTsdownBuildInvocation", () => {
         "--config",
         "tsdown.config.ts",
         "--filter",
-        "aurotrone-packages",
+        "max-packages",
       ]),
     ).toEqual(expect.arrayContaining(["packages/agent-core/dist", "packages/net-policy/dist"]));
     expect(
-      resolveTsdownCleanOutputRoots(["--config=tsdown.config.ts", "--filter=aurotrone-packages"]),
+      resolveTsdownCleanOutputRoots(["--config=tsdown.config.ts", "--filter=max-packages"]),
     ).not.toContain("packages/ai/dist");
-    expect(resolveTsdownCleanOutputRoots(["-c=tsdown.config.ts", "-F=aurotrone-unified"])).toEqual([
+    expect(resolveTsdownCleanOutputRoots(["-c=tsdown.config.ts", "-F=max-unified"])).toEqual([
       "dist",
       "dist-runtime",
     ]);
@@ -1508,7 +1508,7 @@ describe("resolveTsdownBuildInvocation", () => {
         "--config",
         "configs/tsdown.config.ts",
         "--filter",
-        "aurotrone-packages",
+        "max-packages",
       ]),
     ).toEqual(listTsdownOutputRoots());
     expect(resolveTsdownCleanOutputRoots(["--format", "esm"])).toEqual(listTsdownOutputRoots());
@@ -1547,7 +1547,7 @@ describe("resolveTsdownBuildInvocation", () => {
     "preserves separately owned outputs during $label cleanup",
     ({ args, skipDts, preserveMetadata }) =>
       fixture.run(async () => {
-        const rootDir = createTempDir("aurotrone-tsdown-clean-");
+        const rootDir = createTempDir("max-tsdown-clean-");
         const sourceDependencies = await createSourcePluginDependenciesFixture(rootDir);
         sourceDependencies.assertResolution();
         const retainedFiles = [
@@ -1574,7 +1574,7 @@ describe("resolveTsdownBuildInvocation", () => {
           "dist/control-ui-old/index.html",
           "dist/extensions/demo/src/index.js",
           "dist/extensions/demo/node_modules/staged/index.js",
-          "dist/extensions/node_modules/aurotrone/plugin-sdk/core.js",
+          "dist/extensions/node_modules/max/plugin-sdk/core.js",
           "dist-runtime/stale.js",
           "dist-runtime/control-ui/index.html",
           "dist-runtime/extensions/demo/index.js",
@@ -1611,8 +1611,8 @@ describe("resolveTsdownBuildInvocation", () => {
             encoding: "utf8",
             env: {
               ...process.env,
-              AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: skipDts,
-              AUROTRONE_PRESERVE_CLI_STARTUP_METADATA: preserveMetadata,
+              MAX_RUN_NODE_SKIP_DTS_BUILD: skipDts,
+              MAX_PRESERVE_CLI_STARTUP_METADATA: preserveMetadata,
             },
           },
         );
@@ -1673,7 +1673,7 @@ describe("resolveTsdownBuildInvocation", () => {
     { code: 1, expectedAi: "export { __exportAll, publicApi };\n", label: "failed" },
   ])("sanitizes selected declarations only after a $label direct build", ({ code, expectedAi }) =>
     fixture.run(async () => {
-      const rootDir = createTempDir(`aurotrone-tsdown-runner-sanitize-${code}-`);
+      const rootDir = createTempDir(`max-tsdown-runner-sanitize-${code}-`);
       const malformed = "export { __exportAll, publicApi };\n";
       const aiDeclaration = writeFixtureFile(rootDir, "packages/ai/dist/index.d.ts", malformed);
       const rootDeclaration = writeFixtureFile(rootDir, "dist/index.d.ts", malformed);
@@ -1696,12 +1696,12 @@ describe("resolveTsdownBuildInvocation", () => {
         .spyOn(liveGatewayDistFence, "resolveLiveManagedGatewayDistFence")
         .mockResolvedValue({
           refuse: true,
-          message: "[aurotrone] Refusing to rebuild dist while a managed Gateway is still running.",
+          message: "[max] Refusing to rebuild dist while a managed Gateway is still running.",
         });
 
       await expect(
         runTsdownBuild(["--config", "tsdown.ai.config.ts"], {
-          cwd: createTempDir("aurotrone-tsdown-live-fence-"),
+          cwd: createTempDir("max-tsdown-live-fence-"),
           executeBuild,
         }),
       ).resolves.toBe(1);
@@ -1715,7 +1715,7 @@ describe("resolveTsdownBuildInvocation", () => {
       const root = createTempDir("tsdown-app-");
       const app = writeFixtureFile(
         root,
-        "dist/candidates/Aurotrone.app/Contents/Resources/worker.js",
+        "dist/candidates/Max.app/Contents/Resources/worker.js",
         "signed worker",
       );
       const stale = writeFixtureFile(root, "dist/stale.js", "stale");
@@ -1738,7 +1738,7 @@ describe("resolveTsdownBuildInvocation", () => {
 
   it("refuses an output root containing checkout artifact ownership from a nested cwd", () =>
     fixture.run(async () => {
-      const rootDir = createTempDir("aurotrone-tsdown-owner-clean-");
+      const rootDir = createTempDir("max-tsdown-owner-clean-");
       const cwd = path.join(rootDir, "src");
       const owner = path.join(rootDir, ".artifacts/dist-artifacts.lock/owner.json");
       fs.mkdirSync(path.dirname(owner), { recursive: true });
@@ -1769,7 +1769,7 @@ describe("resolveTsdownBuildInvocation", () => {
     try {
       expect(() =>
         cleanTsdownOutputRoots({
-          cwd: "C:\\aurotrone",
+          cwd: "C:\\max",
           pathImpl: path.win32,
           roots: [outputRoot],
         }),
@@ -1796,8 +1796,8 @@ describe("resolveTsdownBuildInvocation", () => {
             cwd: root,
             roots: ["dist", "dist-runtime"],
             env: {
-              AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1",
-              AUROTRONE_PRESERVE_CLI_STARTUP_METADATA: "1",
+              MAX_RUN_NODE_SKIP_DTS_BUILD: "1",
+              MAX_PRESERVE_CLI_STARTUP_METADATA: "1",
             },
           }),
         ).toThrow(/symbolic link/u);
@@ -1813,7 +1813,7 @@ describe("resolveTsdownBuildInvocation", () => {
 
   it("refuses an output root behind an intermediate symlink", () =>
     fixture.run(async () => {
-      const rootDir = createTempDir("aurotrone-tsdown-clean-parent-symlink-");
+      const rootDir = createTempDir("max-tsdown-clean-parent-symlink-");
       const checkoutDir = path.join(rootDir, "checkout");
       const targetDir = path.join(rootDir, "external", "dist");
       const targetFile = path.join(targetDir, "keep.js");
@@ -1831,7 +1831,7 @@ describe("resolveTsdownBuildInvocation", () => {
 
   it("validates every chunk root before pruning any output", () =>
     fixture.run(async () => {
-      const rootDir = createTempDir("aurotrone-tsdown-prune-roots-");
+      const rootDir = createTempDir("max-tsdown-prune-roots-");
       const firstRootFile = path.join(rootDir, "dist", "delegate-OldHash.js");
       const targetDir = path.join(rootDir, "gateway-runtime");
       fs.mkdirSync(path.dirname(firstRootFile), { recursive: true });
@@ -1846,7 +1846,7 @@ describe("resolveTsdownBuildInvocation", () => {
 
   it("refuses to prune runtime overlay symlinks through a symlinked output root", () =>
     fixture.run(async () => {
-      const rootDir = createTempDir("aurotrone-tsdown-runtime-symlink-");
+      const rootDir = createTempDir("max-tsdown-runtime-symlink-");
       const targetDir = path.join(rootDir, "gateway-dist");
       const pluginNodeModules = path.join(targetDir, "extensions", "telegram", "node_modules");
       fs.mkdirSync(pluginNodeModules, { recursive: true });
@@ -1863,7 +1863,7 @@ describe("resolveTsdownBuildInvocation", () => {
 
   it("prunes untracked generated declaration files that shadow source entries", () =>
     fixture.run(async () => {
-      const rootDir = createTempDir("aurotrone-tsdown-source-dts-");
+      const rootDir = createTempDir("max-tsdown-source-dts-");
       const signalDir = path.join(rootDir, "extensions", "signal");
       const signalSrcDir = path.join(signalDir, "src");
       fs.mkdirSync(signalSrcDir, { recursive: true });
@@ -1944,8 +1944,8 @@ describe("runTsdownBuildInvocation", () => {
       stderr: output.sink,
       env: {
         ...process.env,
-        AUROTRONE_TSDOWN_HEARTBEAT_MS: "0",
-        AUROTRONE_TSDOWN_TIMEOUT_MS: "250",
+        MAX_TSDOWN_HEARTBEAT_MS: "0",
+        MAX_TSDOWN_TIMEOUT_MS: "250",
       },
     });
     const supervisor = {
@@ -2039,7 +2039,7 @@ describe("runTsdownBuildInvocation", () => {
         "stdout-ok prefix that will be trimmed",
         "[UNRESOLVED_IMPORT] extensions/telegram/src/index.ts",
         "[UNRESOLVED_IMPORT] node_modules/example/index.js",
-        "[UNRESOLVED_IMPORT] ../../../../tmp/aurotrone-pnpm-node-modules/baileys/lib/Utils/messages-media.js",
+        "[UNRESOLVED_IMPORT] ../../../../tmp/max-pnpm-node-modules/baileys/lib/Utils/messages-media.js",
         "[UNRESOLVED_IMPORT] src/index.ts",
       ];
       const result = await runTsdownBuildInvocation(
@@ -2050,7 +2050,7 @@ describe("runTsdownBuildInvocation", () => {
           stdout: output.sink,
           stderr: output.sink,
           scanner: createTsdownOutputScanner({ maxCaptureBytes: 20 }),
-          env: { AUROTRONE_TSDOWN_HEARTBEAT_MS: "0" },
+          env: { MAX_TSDOWN_HEARTBEAT_MS: "0" },
         },
       );
       expect(result.status).toBe(0);
@@ -2065,7 +2065,7 @@ describe("runTsdownBuildInvocation", () => {
       const output = createWriteSink();
       const result = await runTsdownBuildInvocation(nodeInvocation("process.exit(7)"), {
         stderr: output.sink,
-        env: { AUROTRONE_TSDOWN_HEARTBEAT_MS: "0" },
+        env: { MAX_TSDOWN_HEARTBEAT_MS: "0" },
       });
 
       expect(result).toMatchObject({ status: 7, signal: null, timedOut: false, error: null });
@@ -2087,7 +2087,7 @@ describe("runTsdownBuildInvocation", () => {
     "reports cleanup rejecting a successful compiler with a remaining descendant",
     ({ signal }) =>
       fixture.run(async () => {
-        const rootDir = createTempDir("aurotrone-tsdown-close-");
+        const rootDir = createTempDir("max-tsdown-close-");
         const childPidPath = path.join(rootDir, "child.pid");
         const childScript = receiptFixtureScript([
           `require('node:fs').writeFileSync(${JSON.stringify(childPidPath)}, String(process.pid));`,
@@ -2102,7 +2102,7 @@ describe("runTsdownBuildInvocation", () => {
         const output = createWriteSink();
         const completion = runTsdownBuildInvocation(nodeInvocation(parentScript), {
           stderr: output.sink,
-          env: { AUROTRONE_TSDOWN_HEARTBEAT_MS: "0", AUROTRONE_TSDOWN_TIMEOUT_MS: "5000" },
+          env: { MAX_TSDOWN_HEARTBEAT_MS: "0", MAX_TSDOWN_TIMEOUT_MS: "5000" },
         });
         let childPid: number | undefined;
         try {
@@ -2147,7 +2147,7 @@ describe("runTsdownBuildInvocation", () => {
 
   it("preserves successful native declarations when source syntax is invalid", ({ signal }) =>
     fixture.run(async () => {
-      const rootDir = fs.realpathSync(createTempDir("aurotrone-tsdown-syntax-"));
+      const rootDir = fs.realpathSync(createTempDir("max-tsdown-syntax-"));
       const sourcePath = path.join(rootDir, "index.ts");
       const outputPath = path.join(rootDir, "dist", "index.d.ts");
       fs.writeFileSync(path.join(rootDir, "package.json"), '{"type":"module"}\n');
@@ -2215,16 +2215,16 @@ describe("runTsdownBuildInvocation", () => {
     fixture.run(async () => {
       await expect(
         runTsdownBuildInvocation(nodeInvocation("process.exit(0)"), {
-          env: { ...process.env, AUROTRONE_TSDOWN_HEARTBEAT_MS: "1.5" },
+          env: { ...process.env, MAX_TSDOWN_HEARTBEAT_MS: "1.5" },
         }),
-      ).rejects.toThrow("AUROTRONE_TSDOWN_HEARTBEAT_MS must be");
+      ).rejects.toThrow("MAX_TSDOWN_HEARTBEAT_MS must be");
     }));
 
   it.skipIf(process.platform === "win32")(
     "kills timed-out tsdown process groups when the wrapper exits first",
     ({ signal }) =>
       fixture.run(async () => {
-        const rootDir = createTempDir("aurotrone-tsdown-timeout-");
+        const rootDir = createTempDir("max-tsdown-timeout-");
         const childPidPath = path.join(rootDir, "child.pid");
         const parentPidPath = path.join(rootDir, "parent.pid");
         const termPath = path.join(rootDir, "child.term");
@@ -2278,7 +2278,7 @@ describe("runTsdownBuildInvocation", () => {
     "preserves timeout grace when descendant processes exit cleanly",
     ({ signal }) =>
       fixture.run(async () => {
-        const rootDir = createTempDir("aurotrone-tsdown-timeout-clean-");
+        const rootDir = createTempDir("max-tsdown-timeout-clean-");
         const cleanupPath = path.join(rootDir, "child.cleanup");
         const termPath = path.join(rootDir, "child.term");
         const releasePath = path.join(rootDir, "child.release");
@@ -2344,7 +2344,7 @@ describe("runTsdownBuildInvocation", () => {
     "cleans process-group descendants before forwarding parent SIGTERM",
     ({ signal }) =>
       fixture.run(async () => {
-        const rootDir = createTempDir("aurotrone-tsdown-parent-signal-");
+        const rootDir = createTempDir("max-tsdown-parent-signal-");
         const childPidPath = path.join(rootDir, "child.pid");
         const readyPath = path.join(rootDir, "child.ready");
         const scriptUrl = pathToFileURL(path.resolve("scripts/tsdown-build.mts")).href;
@@ -2372,7 +2372,7 @@ describe("runTsdownBuildInvocation", () => {
             `import { runTsdownBuildInvocation } from ${JSON.stringify(scriptUrl)};`,
             "const result = await runTsdownBuildInvocation(",
             `  { command: process.execPath, args: ['--input-type=module', '-e', ${JSON.stringify(parentScript)}], options: { stdio: ['ignore', 'pipe', 'pipe'], shell: false, env: process.env } },`,
-            "  { env: { ...process.env, AUROTRONE_TSDOWN_HEARTBEAT_MS: '0' } },",
+            "  { env: { ...process.env, MAX_TSDOWN_HEARTBEAT_MS: '0' } },",
             "); process.exitCode = result.status ?? 1;",
           ].join("\n");
 

@@ -4,21 +4,21 @@ const [helperFlag, helper, rootFlag, root, ...args] = process.argv.slice(2);
 if (helperFlag !== "--helper" || rootFlag !== "--root" || !helper || !root) {
   throw new Error("Invalid isolated candidate entrypoint.");
 }
-const config = process.env.AUROTRONE_CONFIG_PATH;
+const config = process.env.MAX_CONFIG_PATH;
 if (!config) {
   throw new Error("Isolated candidate runtime requires its synthetic configuration.");
 }
 const env = { PATH: process.env.PATH, LANG: "en_US.UTF-8" };
 for (const key of [
   "VITEST",
-  "AUROTRONE_TEST_MINIMAL_GATEWAY",
-  "AUROTRONE_SKIP_CHANNELS",
-  "AUROTRONE_SKIP_PROVIDERS",
-  "AUROTRONE_SKIP_GMAIL_WATCHER",
-  "AUROTRONE_SKIP_CRON",
-  "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
-  "AUROTRONE_SKIP_CANVAS_HOST",
-  "AUROTRONE_DEBUG_MODEL_TRANSPORT",
+  "MAX_TEST_MINIMAL_GATEWAY",
+  "MAX_SKIP_CHANNELS",
+  "MAX_SKIP_PROVIDERS",
+  "MAX_SKIP_GMAIL_WATCHER",
+  "MAX_SKIP_CRON",
+  "MAX_SKIP_BROWSER_CONTROL_SERVER",
+  "MAX_SKIP_CANVAS_HOST",
+  "MAX_DEBUG_MODEL_TRANSPORT",
 ]) {
   if (process.env[key] !== undefined) {
     env[key] = process.env[key];

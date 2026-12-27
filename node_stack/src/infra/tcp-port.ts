@@ -1,4 +1,4 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 
 export const MAX_TCP_PORT = 65_535;
 

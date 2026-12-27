@@ -1,18 +1,18 @@
-import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { resolveAgentConfig } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
 import type { ResolvedXAccount } from "./accounts.js";
 import { resolveXGuestSettings } from "./guest-policy.js";
 import { openXGuestUsage } from "./guest-usage.js";
 
 export function resolveXGuestContainmentError(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ): string | undefined {
   const agent = resolveAgentConfig(cfg, agentId);
   if ((agent?.tools?.fs?.workspaceOnly ?? cfg.tools?.fs?.workspaceOnly) !== true) {
-    return `X guest mode requires agents.entries.${agentId}.tools.fs.workspaceOnly=true (or tools.fs.workspaceOnly=true) and the Aurotrone clone as the agent working directory.`;
+    return `X guest mode requires agents.entries.${agentId}.tools.fs.workspaceOnly=true (or tools.fs.workspaceOnly=true) and the Max clone as the agent working directory.`;
   }
   const skills = agent?.skills ?? cfg.agents?.defaults?.skills;
   if (!skills || skills.length !== 0) {
@@ -31,7 +31,7 @@ export function resolveXGuestContainmentError(
 }
 
 function resolveXGuestReadinessError(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
   routedAgentId?: string,
 ): string | undefined {
@@ -70,7 +70,7 @@ export async function getXGuestStatus(
     state: Pick<PluginRuntime["state"], "openKeyedStore" | "resolveStateDir">;
   },
   account: ResolvedXAccount,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   routedAgentId?: string,
 ) {
   const { enabled, maxMentionsPerAuthorPerDay } = resolveXGuestSettings(account);

@@ -1,4 +1,4 @@
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import * as browserGateway from "../api/gateway.ts";
@@ -38,7 +38,7 @@ beforeEach(() => {
   );
   persistSessionToken(loadSettings().gatewayUrl, "test-token");
   const record = mainRecord();
-  key = "aurotrone.control.bootRecord.v1:" + record.scope;
+  key = "max.control.bootRecord.v1:" + record.scope;
   bytes = JSON.stringify(record);
   localStorage.setItem(key, bytes);
   connections = [];
@@ -98,19 +98,19 @@ function reject(opts: GatewayBrowserClientOptions, message: string) {
 
 it.each([false, true])("handles peer boot retirement with Loader transport=%s", (loader) => {
   const root = document.documentElement;
-  const attributes = ["data-aurotrone-id-enabled", "data-aurotrone-control-ui-base-path"] as const;
+  const attributes = ["data-max-id-enabled", "data-max-control-ui-base-path"] as const;
   const previous = attributes.map((name) => ({ name, value: root.getAttribute(name) }));
   root.setAttribute(attributes[0], "true");
   root.setAttribute(attributes[1], "");
   if (loader) {
-    vi.stubGlobal("__aurotroneTransport", { createWebSocket: () => undefined });
+    vi.stubGlobal("__maxTransport", { createWebSocket: () => undefined });
   }
   try {
     persistSessionToken(loadSettings().gatewayUrl, "");
     bytes = JSON.stringify({ ...mainRecord(), authMethod: "trusted-proxy", credential: "" });
     localStorage.setItem(key, bytes);
     const { runtime, opts } = open("/chat/main");
-    expect(root.getAttribute("data-aurotrone-remote-ingress")).toBeNull();
+    expect(root.getAttribute("data-max-remote-ingress")).toBeNull();
     expect(runtime.warmBoot).toBe(!loader);
     expect(opts.offlineRecoveryScope).toBe(loader ? undefined : "main-device");
     expect(runtime.context.sessions.state.groupSettings).toEqual(

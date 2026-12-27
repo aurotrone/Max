@@ -14,7 +14,7 @@ const entry = path.join(root, "index.ts");
 fs.writeFileSync(path.join(root, "package.json"), '{"name":"synthetic-calendar","type":"module"}');
 fs.writeFileSync(
   entry,
-  `import { resolveCronStorePath } from 'aurotrone/plugin-sdk/cron-store-runtime';
+  `import { resolveCronStorePath } from 'max/plugin-sdk/cron-store-runtime';
    export const read = (storePath: string) => resolveCronStorePath(storePath);`,
 );
 const instance = new PluginInstance("synthetic-calendar");

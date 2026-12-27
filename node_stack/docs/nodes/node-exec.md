@@ -13,21 +13,21 @@ sidebarTitle: "Node exec"
 Exec approvals are **per node host**. Add allowlist entries from the gateway:
 
 ```bash
-aurotrone approvals allowlist add --node <id|name|ip> "/usr/bin/uname"
-aurotrone approvals allowlist add --node <id|name|ip> "/usr/bin/sw_vers"
+max approvals allowlist add --node <id|name|ip> "/usr/bin/uname"
+max approvals allowlist add --node <id|name|ip> "/usr/bin/sw_vers"
 ```
 
 Approvals live on the node host in
-`~/.aurotrone/state/aurotrone.sqlite#exec_approvals_config`.
+`~/.max/state/max.sqlite#exec_approvals_config`.
 
 ## Point exec at the node
 
 Configure defaults (gateway config):
 
 ```bash
-aurotrone config set tools.exec.host node
-aurotrone config set tools.exec.mode allowlist
-aurotrone config set tools.exec.node "<id-or-name>"
+max config set tools.exec.host node
+max config set tools.exec.mode allowlist
+max config set tools.exec.node "<id-or-name>"
 ```
 
 Or per session:
@@ -42,7 +42,7 @@ Quote arguments containing literal shell separators, such as OAuth callback URLs
 `/usr/bin/printf '%s\n' 'http://127.0.0.1:9876/oauth2/callback?state=example&code=example'`.
 
 Child commands keep the node's profile and state paths but not its service
-identity, so `aurotrone gateway status` and `aurotrone update` inspect the Gateway
+identity, so `max gateway status` and `max update` inspect the Gateway
 independently of the node service.
 
 `host=auto` will not implicitly choose the node on its own. An explicit per-call `host=node` request is allowed from `auto` only when no sandbox runtime is active; while a sandbox runtime is active, `auto` rejects it. To run on a node from a sandboxed session, or to make node exec the session default, set `tools.exec.host=node` or `/exec host=node ...` explicitly.
@@ -55,14 +55,14 @@ Related:
 
 ## SSH machines
 
-To run individual commands on a computer without installing Aurotrone there, save it as an SSH machine.
-The remote account needs a working SSH login and `/bin/sh`. Aurotrone uses the account's existing files and permissions.
+To run individual commands on a computer without installing Max there, save it as an SSH machine.
+The remote account needs a working SSH login and `/bin/sh`. Max uses the account's existing files and permissions.
 It does not copy your workspace or keep a shell open between calls.
 
-1. On the computer running Aurotrone, make sure its service account can sign in with an SSH key without a password prompt. Use a real host name or IP address. Aurotrone uses an isolated SSH configuration, so aliases from your personal SSH config do not apply.
+1. On the computer running Max, make sure its service account can sign in with an SSH key without a password prompt. Use a real host name or IP address. Max uses an isolated SSH configuration, so aliases from your personal SSH config do not apply.
 2. Verify the host key with the person who manages the machine. Add the verified key to the service account's `known_hosts`. If a key changes, verify the replacement before updating that file.
-3. As an admin, open **Settings → Devices → Connect a device → Use SSH**. Enter a name such as `Lab`, the address, port, and SSH username. Select **Verify and save**. Aurotrone checks the connection before saving the entry in `gateway.nodes.ssh`.
-4. Open **Systems → Command center** to see the machine alongside paired devices. SSH connects on demand. It does not report live measurements or host a full Aurotrone worker.
+3. As an admin, open **Settings → Devices → Connect a device → Use SSH**. Enter a name such as `Lab`, the address, port, and SSH username. Select **Verify and save**. Max checks the connection before saving the entry in `gateway.nodes.ssh`.
+4. Open **Systems → Command center** to see the machine alongside paired devices. SSH connects on demand. It does not report live measurements or host a full Max worker.
 
 Admins can choose an SSH machine in the device menu below the message box in **New session**. The chat stays on the Gateway and sends commands to that node. Use the same node target as a paired device. For example, ask the agent to list nodes and check disk space on Lab. The agent uses `nodes` with `action: "status"`, then `exec` with `{ "node": "ssh:Lab", "command": "df -h" }`. To target the current chat, send `/exec host=node node=ssh:Lab`. Use the node ID if two names match.
 
@@ -91,8 +91,8 @@ This list controls the saved destinations in `exec`. An agent with unrestricted 
 Nodes advertising `system.run.execution-context.v1` receive optional
 `executionContext` on both `system.run.prepare` and `system.run`. Its only fields
 are `senderId`, `chatId` (nonempty strings), and `subagent` (`true` when present).
-The node injects `AUROTRONE_CHANNEL_CONTEXT` with the sender/chat identity JSON and
-`AUROTRONE_SUBAGENT_EXEC=1` into the child environment. These are routing hints
+The node injects `MAX_CHANNEL_CONTEXT` with the sender/chat identity JSON and
+`MAX_SUBAGENT_EXEC=1` into the child environment. These are routing hints
 only; they grant no approval authority and do not change approved argv. Omitted
 fields clear any inherited marker.
 
@@ -106,7 +106,7 @@ markers through `env`, which older Windows companions reject with
 Low-level (raw RPC):
 
 ```bash
-aurotrone nodes invoke --node <idOrNameOrIp> --command device.info --params '{}'
+max nodes invoke --node <idOrNameOrIp> --command device.info --params '{}'
 ```
 
 `nodes invoke` blocks `system.run` and `system.run.prepare`; those commands only run through the `exec` tool with `host=node` (see above). Higher-level helpers exist for the common "give the agent a MEDIA attachment" workflows (camera, screen, location: see [Node device commands](/nodes/device-commands)).
@@ -121,16 +121,16 @@ tree.
 ## Codex sessions on a node
 
 A session host using the Codex runtime also needs the `codex` plugin installed and
-enabled in the **node host's** Aurotrone configuration. `--session-host` alone does not
+enabled in the **node host's** Max configuration. `--session-host` alone does not
 install or enable this plugin. On the node, install it if missing, then enable it:
 
 ```bash
-aurotrone plugins install @aurotrone/codex
-aurotrone plugins enable codex
-aurotrone node restart
+max plugins install @max/codex
+max plugins enable codex
+max node restart
 ```
 
-If you run `aurotrone node run` in the foreground, stop and restart that process
+If you run `max node run` in the foreground, stop and restart that process
 instead. Approve the node's updated command surface after it reconnects. The Gateway
 must also allow `codex.exec-server.stdio.v1` in `gateway.nodes.commands.allow` without
 a matching deny entry. Codex execution keeps its separate placement approval; enabling
@@ -153,19 +153,19 @@ A binding sets the default node for `exec host=node` and can be overridden per a
 Global default:
 
 ```bash
-aurotrone config set tools.exec.node "node-id-or-name"
+max config set tools.exec.node "node-id-or-name"
 ```
 
 Per-agent override:
 
 ```bash
-aurotrone config get agents.entries
-aurotrone config set 'agents.entries.main.tools.exec.node' "node-id-or-name"
+max config get agents.entries
+max config set 'agents.entries.main.tools.exec.node' "node-id-or-name"
 ```
 
 Unset the binding to use the sole eligible node, or choose a target per call when multiple eligible nodes are connected:
 
 ```bash
-aurotrone config unset tools.exec.node
-aurotrone config unset 'agents.entries.main.tools.exec.node'
+max config unset tools.exec.node
+max config unset 'agents.entries.main.tools.exec.node'
 ```

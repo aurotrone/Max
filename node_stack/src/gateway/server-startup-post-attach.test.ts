@@ -12,7 +12,7 @@ import {
   withinTest,
   nextEventLoopTurn,
 } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginHookGatewayContext } from "../plugins/hook-gateway.types.js";
 import type { PluginHookHandlerMap } from "../plugins/hook-types.js";
 import { createMockPluginRegistry } from "../plugins/hooks.test-fixtures.js";
@@ -37,12 +37,12 @@ import {
 } from "../process/gateway-work-admission.js";
 import { AsyncWorkScope, getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { createDeferredWorkTracker } from "../shared/async-work-scope.test-support.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { GatewayConnectionWork } from "./server-connection-work.js";
 import { createGatewayPluginRuntimeGeneration } from "./server-plugin-runtime-generation.js";
 import { registerGatewayStartupAdmissionTests } from "./server-startup-admission.test-support.js";
@@ -82,7 +82,7 @@ const publishedGatewayLifetimeSidecars = new Set<SidecarHandle>();
 const publishedPostReadySidecars = new Set<SidecarHandle>();
 const transferredSidecars = new Set<SidecarHandle>();
 const startupModuleRestorers: Array<() => void> = [];
-let testState: AurotroneTestState;
+let testState: MaxTestState;
 let fixtureStartupWork: AsyncWorkScope;
 
 function adoptSidecars(target: Set<SidecarHandle>, sidecars: ReadonlyArray<SidecarHandle>): void {
@@ -192,7 +192,7 @@ async function cleanupGatewayTestState(): Promise<void> {
   transferredSidecars.clear();
   await cleanup(() => fixtureStartupWork?.drain());
   await cleanup(() => resetGatewayWorkAdmission());
-  await cleanup(() => closeAurotroneStateDatabaseForTest());
+  await cleanup(() => closeMaxStateDatabaseForTest());
   await cleanup(() => {
     vi.useRealTimers();
   });
@@ -267,10 +267,10 @@ describe("startGatewayPostAttachRuntime", () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
     resetGatewayWorkAdmission();
     fixtureStartupWork = new AsyncWorkScope();
-    closeAurotroneStateDatabaseForTest();
-    testState = await createAurotroneTestState({ label: "gateway-post-attach" });
-    vi.stubEnv("AUROTRONE_SKIP_CHANNELS", "0");
-    vi.stubEnv("AUROTRONE_SKIP_PROVIDERS", "0");
+    closeMaxStateDatabaseForTest();
+    testState = await createMaxTestState({ label: "gateway-post-attach" });
+    vi.stubEnv("MAX_SKIP_CHANNELS", "0");
+    vi.stubEnv("MAX_SKIP_PROVIDERS", "0");
     hoisted.startPluginServices.mockReset();
     hoisted.startGmailWatcherWithLogs.mockClear();
     hoisted.prepareInternalHooks.mockClear();
@@ -406,7 +406,7 @@ describe("startGatewayPostAttachRuntime", () => {
     });
     const refreshChatMetadata = vi.fn(async () => {
       events.push("sidecars");
-      vi.stubEnv("AUROTRONE_STATE_DIR", `${testState.stateDir}-moved`);
+      vi.stubEnv("MAX_STATE_DIR", `${testState.stateDir}-moved`);
     });
 
     await startWithMockedRuntime({ refreshChatMetadata }, { refreshLatestUpdateRestartSentinel });
@@ -417,7 +417,7 @@ describe("startGatewayPostAttachRuntime", () => {
     await refreshStarted.promise;
     expect(refreshLatestUpdateRestartSentinel).toHaveBeenCalledTimes(1);
     expect(refreshLatestUpdateRestartSentinel).toHaveBeenCalledWith(
-      expect.objectContaining({ AUROTRONE_STATE_DIR: testState.stateDir }),
+      expect.objectContaining({ MAX_STATE_DIR: testState.stateDir }),
     );
     expect(events).toEqual(["sidecars", "returned", "sentinel"]);
   });
@@ -497,7 +497,7 @@ describe("startGatewayPostAttachRuntime", () => {
       hooks: { internal: { enabled: false } },
       ui: { theme: "dark" },
     } as never;
-    const publishedConfigs: AurotroneConfig[] = [];
+    const publishedConfigs: MaxConfig[] = [];
     hoisted.refreshPreparedModelRuntimeSnapshots.mockImplementationOnce(async (getConfig) => {
       publishedConfigs.push(typeof getConfig === "function" ? await getConfig() : getConfig);
     });
@@ -1435,7 +1435,7 @@ describe("startGatewayPostAttachRuntime", () => {
         events.push("cleanup");
       }),
     };
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       hooks: {
         enabled: true,
         internal: { enabled: false },

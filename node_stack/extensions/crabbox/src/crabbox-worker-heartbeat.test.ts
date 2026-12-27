@@ -13,7 +13,7 @@ vi.mock("./crabbox-managed-binary.js", async (importOriginal) => ({
 }));
 const LEASE_ID = "cbx_6071fc2062a6";
 const PROFILE = { provider: "aws", ttl: "4h", idleTimeout: "60m", warmImage: false };
-const { createProvider } = createProviderTestHarness({}, "aurotrone-crabbox-heartbeat-");
+const { createProvider } = createProviderTestHarness({}, "max-crabbox-heartbeat-");
 beforeEach(() => {
   vi.mocked(ensureManagedCrabboxBinary).mockImplementation(async () => ({
     binary: "/fixture/crabbox",
@@ -177,7 +177,7 @@ it("refreshes Sandbox activity without requesting an idle policy replacement", a
     heartbeat.mockImplementationOnce(async () => commandResult({ code: 1, stderr: "unavailable" }));
     await vi.advanceTimersByTimeAsync(60_000);
     expect(warnings).toEqual([
-      "Crabbox heartbeat failed with exit code 1: unavailable; Sandbox idle activity is not being refreshed; Aurotrone will retry automatically; save your work if failures persist",
+      "Crabbox heartbeat failed with exit code 1: unavailable; Sandbox idle activity is not being refreshed; Max will retry automatically; save your work if failures persist",
     ]);
     await vi.advanceTimersByTimeAsync(60_000);
     expect(heartbeat).toHaveBeenCalledTimes(4);

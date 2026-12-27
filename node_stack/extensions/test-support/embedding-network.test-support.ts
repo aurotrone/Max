@@ -1,8 +1,8 @@
 import type {
   MemoryEmbeddingProviderCreateOptions,
   MemoryEmbeddingProvider,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/memory-core-host-engine-embeddings";
+import { withServer } from "max/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 
 export function testEmbeddingNetworkPolicy(params: {

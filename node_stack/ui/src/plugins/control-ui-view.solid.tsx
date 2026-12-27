@@ -1,4 +1,4 @@
-import type { BoardGetParams } from "@aurotrone/gateway-protocol";
+import type { BoardGetParams } from "@max/gateway-protocol";
 import { insert, type JSX } from "@solidjs/web";
 import {
   createRoot,
@@ -361,7 +361,7 @@ function PluginViewContent(props: PluginViewProps, host: PluginViewElement) {
 export const PluginView = defineSolidBridge<
   PluginViewProps,
   { focus(options?: FocusOptions): void }
->("aurotrone-plugin-view", PluginViewContent, {
+>("max-plugin-view", PluginViewContent, {
   properties: {
     kind: { default: "replacements", attribute: false },
     contributionKey: { default: "", attribute: false },
@@ -459,6 +459,6 @@ export function PluginContribution(props: {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-plugin-view": PluginViewElement;
+    "max-plugin-view": PluginViewElement;
   }
 }

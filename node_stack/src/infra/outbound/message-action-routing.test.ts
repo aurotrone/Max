@@ -1,4 +1,4 @@
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { jsonResult } from "../../agents/tools/common.js";
 import type {
@@ -6,7 +6,7 @@ import type {
   ChannelPlugin,
 } from "../../channels/plugins/types.public.js";
 import { captureTelegramPostingRestrictions } from "../../channels/telegram-posting-restrictions.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import {
@@ -33,7 +33,7 @@ import {
 import type { SessionBindingAdapterV2 } from "./session-binding.types.js";
 
 type ActionInput = Parameters<typeof runMessageAction>[0];
-type PluginActionInput = Omit<ActionInput, "cfg"> & { cfg?: AurotroneConfig };
+type PluginActionInput = Omit<ActionInput, "cfg"> & { cfg?: MaxConfig };
 function runPluginAction(channel: string, input: PluginActionInput) {
   return runMessageAction({
     cfg: createEnabledMessageActionConfig(channel),
@@ -122,7 +122,7 @@ describe("runMessageAction plugin dispatch", () => {
     };
     registerSessionBindingAdapterV2(adapter);
     onTestFinished(() => unregisterSessionBindingAdapter({ ...match, adapter }));
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { entries: { alpha: {}, beta: {} } },
       channels: {
         telegram: {
@@ -169,7 +169,7 @@ describe("runMessageAction plugin dispatch", () => {
       const cfg = {
         channels: { actionhub: { enabled: true } },
         tools: { message: { crossContext: { allowWithinProvider: false } } },
-      } as AurotroneConfig;
+      } as MaxConfig;
       const toolContext = {
         currentChannelProvider: "actionhub" as const,
         currentChannelId: "oc_current",

@@ -2,21 +2,21 @@ import { createHash } from "node:crypto";
 import {
   resolveStoredModelOverrideAsync,
   type ModelsProviderData,
-} from "aurotrone/plugin-sdk/command-auth-native";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/core";
-import { parseStrictInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { normalizeProviderId } from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/command-auth-native";
+import type { MaxConfig } from "max/plugin-sdk/core";
+import { parseStrictInteger } from "max/plugin-sdk/number-runtime";
+import { normalizeProviderId } from "max/plugin-sdk/provider-model-shared";
 import {
   getSessionEntryAsync,
   resolveStorePath,
   type SessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import {
   asFiniteNumber,
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
   readStringField,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { MattermostInteractiveButtonInput } from "./interactions.js";
 
 const MATTERMOST_MODEL_PICKER_CONTEXT_KEY = "oc_model_picker";
@@ -176,7 +176,7 @@ export function parseMattermostModelPickerContext(
 }
 
 export async function resolveMattermostModelPickerCurrentModel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   route: { agentId: string; sessionKey: string };
   data: ModelsProviderData;
   sessionEntry: SessionEntry | undefined;

@@ -1,15 +1,15 @@
 import type {
-  AurotronePluginApi,
+  MaxPluginApi,
   PluginRuntimeLifecycleRegistration,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRegistryFixture } from "aurotrone/plugin-sdk/plugin-test-contracts";
-import * as runtime from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRegistryFixture } from "max/plugin-sdk/plugin-test-contracts";
+import * as runtime from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import * as sandbox from "aurotrone/plugin-sdk/sandbox";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import * as sandbox from "max/plugin-sdk/sandbox";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import plugin from "./index.js";
 import { createOpenShellBackendSandboxConfig } from "./src/openshell.test-support.js";
@@ -26,14 +26,14 @@ function readBackend() {
 const workdirParams: sandbox.CreateSandboxBackendParams = {
   sessionKey: "agent:openshell-lifecycle:main",
   scopeKey: "agent:openshell-lifecycle:main",
-  workspaceDir: "/tmp/aurotrone-openshell-lifecycle/workspace",
-  agentWorkspaceDir: "/tmp/aurotrone-openshell-lifecycle/workspace",
+  workspaceDir: "/tmp/max-openshell-lifecycle/workspace",
+  agentWorkspaceDir: "/tmp/max-openshell-lifecycle/workspace",
   cfg: createOpenShellBackendSandboxConfig(),
 };
 
 const registries: Array<ReturnType<typeof runtime.createEmptyPluginRegistry>> = [];
 
-function registerInRegistry(pluginConfig: AurotronePluginApi["pluginConfig"]) {
+function registerInRegistry(pluginConfig: MaxPluginApi["pluginConfig"]) {
   const { registry } = createPluginRegistryFixture();
   const record = runtime.createPluginRecord({ id: "openshell", origin: "bundled" });
   registry.registry.plugins.push(record);

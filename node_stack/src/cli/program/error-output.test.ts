@@ -23,7 +23,7 @@ import {
   formatCliParseErrorOutput,
 } from "./error-output.js";
 import { setCommandJsonMode } from "./json-mode.js";
-import { AurotroneCommand } from "./aurotrone-command.js";
+import { MaxCommand } from "./max-command.js";
 import { registerCommandGroups } from "./register-command-groups.js";
 
 let originalArgv: string[];
@@ -36,9 +36,9 @@ afterEach(() => {
 });
 
 function makeProgram(args: readonly string[], positional = false) {
-  process.argv = ["node", "aurotrone", ...args];
-  const program = new AurotroneCommand()
-    .name("aurotrone")
+  process.argv = ["node", "max", ...args];
+  const program = new MaxCommand()
+    .name("max")
     .enablePositionalOptions(positional)
     .exitOverride();
   program.configureOutput({ writeErr: () => {} });
@@ -74,10 +74,10 @@ async function parseLazyGroupError(
   argv: string[],
   subcommands = ["list", "cleanup"],
 ): Promise<{ error: CommanderError; output: string; stdout: string }> {
-  process.argv = ["node", "aurotrone", ...argv];
+  process.argv = ["node", "max", ...argv];
   let output = "";
   let stdout = "";
-  const program = new AurotroneCommand().name("aurotrone").exitOverride();
+  const program = new MaxCommand().name("max").exitOverride();
   program.configureOutput({
     writeOut: (value) => {
       stdout += value;
@@ -138,7 +138,7 @@ describe("formatCliParseErrorOutput", () => {
     [
       "system heartbeat last --unknown",
       "",
-      'Aurotrone does not recognize option "--unknown".',
+      'Max does not recognize option "--unknown".',
       isSystemMachineOutput,
     ],
   ] as const)(
@@ -202,25 +202,25 @@ describe("formatCliParseErrorOutput", () => {
 
   it("uses the same structured root diagnostic as the human renderer", () => {
     const error = createCliUnknownCommandError("pairng", {
-      argv: ["node", "aurotrone", "pairng", "--json"],
+      argv: ["node", "max", "pairng", "--json"],
     });
 
     expect(error).toMatchObject({
-      message: 'Aurotrone does not know the command "pairng".',
+      message: 'Max does not know the command "pairng".',
       humanOutput:
-        'Aurotrone does not know the command "pairng".\nDid you mean this?\n  aurotrone pairing\n  aurotrone pair\nTry: aurotrone --help\nPlugin command? aurotrone plugins list\nDocs: https://docs.aurotrone.ai/cli\n',
+        'Max does not know the command "pairng".\nDid you mean this?\n  max pairing\n  max pair\nTry: max --help\nPlugin command? max plugins list\nDocs: https://docs.max.ai/cli\n',
     });
   });
 
   it("strips Commander framing from structured nested diagnostics", () => {
     const error = createCliParseError("error: unknown command 'lst'", {
-      argv: ["node", "aurotrone", "sessions", "lst", "--json"],
+      argv: ["node", "max", "sessions", "lst", "--json"],
       commandPath: ["sessions"],
       commandNames: ["list"],
     });
 
-    expect(error.message).toBe('Aurotrone sessions has no command "lst".');
-    expect(error.humanOutput).toContain("Did you mean this?\n  aurotrone sessions list\n");
+    expect(error.message).toBe('Max sessions has no command "lst".');
+    expect(error.humanOutput).toContain("Did you mean this?\n  max sessions list\n");
   });
 
   it.each([
@@ -228,18 +228,18 @@ describe("formatCliParseErrorOutput", () => {
       "unknown command 'list'",
       "webhooks list",
       ["webhooks"],
-      'Aurotrone webhooks has no command "list".\nTry: aurotrone webhooks --help\nDocs: https://docs.aurotrone.ai/cli\n',
+      'Max webhooks has no command "list".\nTry: max webhooks --help\nDocs: https://docs.max.ai/cli\n',
     ],
     [
       "unknown option '--wat'",
       "channels status --wat",
       undefined,
-      'Aurotrone does not recognize option "--wat".\nTry: aurotrone channels status --help\n',
+      'Max does not recognize option "--wat".\nTry: max channels status --help\n',
     ],
   ] as const)("renders %s within the active command tree", (raw, args, commandPath, expected) => {
     expect(
       formatCliParseErrorOutput(`error: ${raw}\n`, {
-        argv: ["node", "aurotrone", ...args.split(" ")],
+        argv: ["node", "max", ...args.split(" ")],
         commandPath: commandPath ? [...commandPath] : undefined,
       }),
     ).toBe(expected);
@@ -255,7 +255,7 @@ describe("formatCliParseErrorOutput", () => {
     expect(error).toMatchObject({ code: "commander.unknownCommand", exitCode: 1 });
     expect(stdout).toBe("");
     expect(output).toBe(
-      'Aurotrone sessions has no command "lst".\nDid you mean this?\n  aurotrone sessions list\nTry: aurotrone sessions --help\nDocs: https://docs.aurotrone.ai/cli\n',
+      'Max sessions has no command "lst".\nDid you mean this?\n  max sessions list\nTry: max sessions --help\nDocs: https://docs.max.ai/cli\n',
     );
   });
 
@@ -267,20 +267,20 @@ describe("formatCliParseErrorOutput", () => {
 
     expect(error.code).toBe("commander.excessArguments");
     expect(output).toBe(
-      "Too many arguments for this command.\nTry: aurotrone sessions list --help\n",
+      "Too many arguments for this command.\nTry: max sessions list --help\n",
     );
   });
 
   it.each([
-    ["upgrade", undefined, "aurotrone update"],
-    ["doctr", "work", "aurotrone --profile work doctor"],
+    ["upgrade", undefined, "max update"],
+    ["doctr", "work", "max --profile work doctor"],
   ])("suggests commands for %s with profile=%s", (input, profile, command) => {
     if (profile) {
-      vi.stubEnv("AUROTRONE_PROFILE", profile);
+      vi.stubEnv("MAX_PROFILE", profile);
     }
     expect(
       formatCliParseErrorOutput(`error: unknown command '${input}'\n`, {
-        argv: ["node", "aurotrone", input],
+        argv: ["node", "max", input],
       }),
     ).toContain(`Did you mean this?\n  ${command}\n`);
   });

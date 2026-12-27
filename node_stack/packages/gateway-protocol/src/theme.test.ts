@@ -150,7 +150,7 @@ describe("portable theme definition", () => {
 it("resolves omitted branding to the auro without critters or a hat and retains authored branding", () => {
   const defaults = {
     mascot: "auro",
-    brandName: "Aurotrone",
+    brandName: "Max",
     brandIcon: "auro",
     workingIndicator: "auro",
     lobsterdex: true,

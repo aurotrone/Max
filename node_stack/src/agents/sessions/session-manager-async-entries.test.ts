@@ -1,6 +1,6 @@
 import path from "node:path";
 import { serialize } from "node:v8";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";
@@ -23,7 +23,7 @@ import {
 } from "../../infra/diagnostic-events.js";
 import { SessionManager } from "../../plugin-sdk/agent-sessions.js";
 import { withPluginRuntimePluginScope } from "../../plugins/runtime/gateway-request-scope.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createRunToolUsageRecorder } from "../tool-usage-recorder.js";
 import { withSessionCompactionPersistenceAsync } from "./session-compaction-persistence.js";
 import * as actorAppend from "./session-manager-actor-append.js";
@@ -35,13 +35,13 @@ import type { SessionEntry } from "./session-manager-types.js";
 afterEach(() => vi.restoreAllMocks());
 
 it("carries admitted usage through manager and direct appends for a logical session-store locator", () =>
-  withAurotroneTestState({ label: "usage-actor-locator", scenario: "minimal" }, async (state) => {
+  withMaxTestState({ label: "usage-actor-locator", scenario: "minimal" }, async (state) => {
     const target = {
       ...sessionScope(state.statePath("agents", "main", "sessions", "sessions.json"), "usage"),
       env: state.env,
     };
     const now = Date.UTC(2026, 10, 1);
-    const toolId = "aurotrone:core:read";
+    const toolId = "max:core:read";
     await replaceSessionEntry(target, { sessionId: target.sessionId, updatedAt: now });
     const recorder = expectDefined(
       createRunToolUsageRecorder({
@@ -106,8 +106,8 @@ async function withFixture(
   }) => Promise<void>,
   guardHostWrites = true,
 ) {
-  await withAurotroneTestState({ label: `async-entry-${name}` }, async (state) => {
-    const target = sessionScope(path.join(state.agentDir("main"), "aurotrone-agent.sqlite"), name);
+  await withMaxTestState({ label: `async-entry-${name}` }, async (state) => {
+    const target = sessionScope(path.join(state.agentDir("main"), "max-agent.sqlite"), name);
     await replaceSessionEntry(target, { sessionId: name, updatedAt: 1 });
     const reopen = () => SessionManager.openAsync(target, state.workspaceDir);
     const manager = await reopen();
@@ -435,12 +435,12 @@ it("prepares current compaction facts in one native extraction after source cust
 });
 
 it("keeps the requested entry separate from the persisted compaction window owner", async () => {
-  await withAurotroneTestState({ label: "compaction-window-owner" }, async (state) => {
+  await withMaxTestState({ label: "compaction-window-owner" }, async (state) => {
     const requested = {
       agentId: "main",
       sessionId: "window-owner",
       sessionKey: "agent:main:window-alias",
-      storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
+      storePath: path.join(state.agentDir("main"), "max-agent.sqlite"),
     };
     await replaceSessionEntry(requested, {
       sessionId: requested.sessionId,

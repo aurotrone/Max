@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type { ChannelGatewayContext } from "../channels/plugins/types.adapters.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { waitForAbortSignal } from "../infra/abort-signal.js";
 import { sleepWithAbort } from "../infra/backoff.js";
 import { DEFAULT_ACCOUNT_ID } from "../routing/session-key.js";
@@ -127,7 +127,7 @@ export function registerChannelAutostartRecoveryTests({
   });
 
   it("monitors a healthy sibling without resolving disabled or blocked credentials", async () => {
-    const resolveAccount = vi.fn((_cfg: AurotroneConfig, accountId?: string | null) => {
+    const resolveAccount = vi.fn((_cfg: MaxConfig, accountId?: string | null) => {
       if (accountId !== "healthy") {
         throw new Error("unresolved SecretRef");
       }
@@ -224,13 +224,13 @@ export function registerChannelAutostartRecoveryTests({
   describe("crash-loop channel autostart recovery", () => {
     let originalEnv: ReturnType<typeof captureEnv>;
     beforeEach(() => {
-      originalEnv = captureEnv(["AUROTRONE_SKIP_CHANNELS", "AUROTRONE_SKIP_PROVIDERS"]);
-      deleteTestEnvValue("AUROTRONE_SKIP_CHANNELS");
-      deleteTestEnvValue("AUROTRONE_SKIP_PROVIDERS");
+      originalEnv = captureEnv(["MAX_SKIP_CHANNELS", "MAX_SKIP_PROVIDERS"]);
+      deleteTestEnvValue("MAX_SKIP_CHANNELS");
+      deleteTestEnvValue("MAX_SKIP_PROVIDERS");
     });
     afterEach(() => originalEnv.restore());
 
-    it.each(["AUROTRONE_SKIP_CHANNELS", "AUROTRONE_SKIP_PROVIDERS"])(
+    it.each(["MAX_SKIP_CHANNELS", "MAX_SKIP_PROVIDERS"])(
       "preserves %s suppression after breaker recovery while allowing manual starts",
       async (envKey) => {
         setTestEnvValue(envKey, "1");

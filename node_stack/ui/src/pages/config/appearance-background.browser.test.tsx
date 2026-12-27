@@ -1,4 +1,4 @@
-import { createRouter, definePage } from "@aurotrone/uirouter";
+import { createRouter, definePage } from "@max/uirouter";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import {
   DEFAULT_BACKGROUND_PREFERENCE,
@@ -33,14 +33,14 @@ import "../../styles/config.css";
 import "../../styles/settings.css";
 
 let host: HTMLDivElement;
-let toastHost: HTMLElementTagNameMap["aurotrone-toast-host"];
+let toastHost: HTMLElementTagNameMap["max-toast-host"];
 const activeToasts = () => toastHost.querySelectorAll('.app-toast[data-active="true"]');
 beforeEach(() => {
   vi.stubGlobal("localStorage", createStorageMock());
   host = document.createElement("div");
   host.className = "content";
   host.style.cssText = "position: fixed; inset: 24px 32px; overflow: auto;";
-  toastHost = document.createElement("aurotrone-toast-host");
+  toastHost = document.createElement("max-toast-host");
   document.body.append(host, toastHost);
 });
 afterEach(() => {
@@ -113,9 +113,9 @@ async function mount(
   );
   await router.navigate("appearance", context);
   await waitForSolid(() => {
-    expect(container.querySelector("aurotrone-appearance-background")).not.toBeNull();
+    expect(container.querySelector("max-appearance-background")).not.toBeNull();
   });
-  const element = container.querySelector<HTMLElement>("aurotrone-appearance-background")!;
+  const element = container.querySelector<HTMLElement>("max-appearance-background")!;
   const range = element.querySelector<HTMLInputElement>('input[type="range"]')!;
   const preview = element.querySelector<SessionBackground>("[data-background-preview-canvas]")!;
   await preview.updateComplete;
@@ -330,7 +330,7 @@ it("leaves the background page while an upload is still pending", async () => {
     await navigation;
     await waitForSolid(() => {
       expect(host.textContent).toContain("Background destination");
-      expect(host.querySelector("aurotrone-appearance-background")).toBeNull();
+      expect(host.querySelector("max-appearance-background")).toBeNull();
       expect(host.querySelector('[role="alert"]')).toBeNull();
     });
   } finally {
@@ -635,7 +635,7 @@ it("recovers thumbnail errors without waiting for a retired image and revokes th
   const nativeFetch = globalThis.fetch.bind(globalThis);
   vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
     const url = new URL(input instanceof Request ? input.url : String(input), location.href);
-    if (!url.pathname.includes("/__aurotrone__/users/background/")) {
+    if (!url.pathname.includes("/__max__/users/background/")) {
       return nativeFetch(input, init);
     }
     imageReads += 1;

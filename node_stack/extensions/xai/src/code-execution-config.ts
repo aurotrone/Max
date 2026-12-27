@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolvePluginConfigObject } from "max/plugin-sdk/plugin-config-runtime";
+import { asOptionalObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { isXaiToolEnabled, type XaiToolAuthContext } from "./tool-auth-shared.js";
 
 type CodeExecutionConfig = {
@@ -11,14 +11,14 @@ type CodeExecutionConfig = {
 };
 
 export function readPluginCodeExecutionConfig(
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
 ): CodeExecutionConfig | undefined {
   return asOptionalObjectRecord(resolvePluginConfigObject(cfg, "xai")?.codeExecution);
 }
 
 export function resolveCodeExecutionEnabled(params: {
-  sourceConfig?: AurotroneConfig;
-  runtimeConfig?: AurotroneConfig;
+  sourceConfig?: MaxConfig;
+  runtimeConfig?: MaxConfig;
   config?: CodeExecutionConfig;
   auth?: XaiToolAuthContext;
 }): boolean {

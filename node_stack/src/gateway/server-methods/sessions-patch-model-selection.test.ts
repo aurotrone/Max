@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import { prepareCandidateModelProfile } from "../../agents/model-profile-selection.js";
@@ -30,11 +30,11 @@ import {
   loadTranscriptEvents,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as sessionMailbox from "../../sessions/session-controller.mailbox.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import * as modelsList from "./models-list-result.js";
 import {
   createSessionMutationCatalog,
@@ -56,7 +56,7 @@ vi.mock("../../auto-reply/reply/agent-runner-memory.js", () => ({
 }));
 // mock-isolation: Use the fixture config without ambient runtime or secret-Gateway state.
 vi.mock("../../auto-reply/reply/agent-runner-utils.js", () => ({
-  resolveQueuedReplyExecutionConfig: async (config: AurotroneConfig) => config,
+  resolveQueuedReplyExecutionConfig: async (config: MaxConfig) => config,
 }));
 
 const withState = setupSessionMutationState();
@@ -76,7 +76,7 @@ const catalog: ModelCatalogEntry[] = ["configured", "x", "y", "z"].map((id) => (
   name: id,
   reasoning: id !== "z",
 }));
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: {
     defaults: {
       model: "fixture/configured",
@@ -104,7 +104,7 @@ const queuedAccount = {
 };
 
 async function admitQueued(
-  state: AurotroneTestState,
+  state: MaxTestState,
   queued: FollowupRun,
   onQueuedFollowupAdmitted?: () => Promise<void>,
 ) {
@@ -176,17 +176,17 @@ it("records inherited Blue falling back to Standard when the model changes", () 
         baseUrl: "https://api.openai.com/v1",
       }),
     );
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         defaults: {
           model: "openai/synthetic-blue-source",
           models: {
             "openai/synthetic-blue-source": {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               params: { accessPrograms: { cyber: "daybreak_blue" } },
             },
             "openai/synthetic-standard-target": {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               params: { accessPrograms: { cyber: "standard" } },
             },
           },
@@ -204,7 +204,7 @@ it("records inherited Blue falling back to Standard when the model changes", () 
           provider: "openai",
           id: "synthetic-standard-target",
           name: "Synthetic target",
-          agentRuntime: { id: "aurotrone", source: "implicit" },
+          agentRuntime: { id: "max", source: "implicit" },
           availableAccessPrograms: { cyber: ["standard"] },
           cyberAccessProgramDefault: "standard",
         },
@@ -223,7 +223,7 @@ it("records inherited Blue falling back to Standard when the model changes", () 
         sessionId,
         storePath: path.join(state.sessionsDir(), "sessions.json"),
       })
-    ).filter((event) => asOptionalRecord(event)?.customType === "aurotrone.access-program-fallback");
+    ).filter((event) => asOptionalRecord(event)?.customType === "max.access-program-fallback");
     expect(notices).toEqual([
       expect.objectContaining({
         type: "custom_message",
@@ -250,7 +250,7 @@ it.each([false, true])(
         sessionKey: incognito ? "agent:main:dashboard:incognito-model-selection" : sessionKey,
         sessionId,
         storePath: incognito
-          ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env })
+          ? resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env: state.env })
           : path.join(state.sessionsDir(), "sessions.json"),
       };
       if (incognito) {
@@ -296,7 +296,7 @@ it.each([false, true])(
 );
 
 function enqueue(
-  state: AurotroneTestState,
+  state: MaxTestState,
   prompt: string,
   overrides: Partial<InternalFollowupRun["run"]> = {},
   storePath?: string,
@@ -350,7 +350,7 @@ it("patches only the queued profile belonging to the selected store", () =>
       provider: "fixture",
       modelId: "x",
       wireModelId: "x",
-      runtime: "aurotrone",
+      runtime: "max",
     });
     const other = enqueue(
       state,

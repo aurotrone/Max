@@ -5,20 +5,20 @@ import { createFileSessionStore } from "acpx/runtime";
 import type {
   AgentHarnessAttemptParamsV2,
   AgentHarnessV2,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import {
   createPluginRuntimeMock,
   runInHarnessToolAuthorityForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveStorePath, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentityStrict } from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { resolveStorePath, upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentityStrict } from "max/plugin-sdk/session-transcript-runtime";
 import {
   appendSqliteSessionTranscriptEventForTest,
   withNativeSessionMutationForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 import { createEmptyAcpxKeyedStore } from "./src/empty-keyed-store.test-support.js";
@@ -52,7 +52,7 @@ async function withAcpxHarnessFixture(
     ) => Promise<{ entryId: string; nativeSessionId: string; history: string[] }>;
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState({ label, applyEnv: true }, async (state) => {
+  await withMaxTestState({ label, applyEnv: true }, async (state) => {
     const peerDir = path.join(state.root, "peer");
     await fs.mkdir(peerDir, { recursive: true });
     const pluginConfig = {

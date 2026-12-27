@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   isSessionParticipantIdentity,
   type SessionParticipantIdentity,
@@ -54,7 +54,7 @@ export function readParticipantIdentity(namespace: string, id: string): SessionP
       return identity;
     }
   }
-  throw new Error("Session participant identity is invalid; run aurotrone doctor --fix.");
+  throw new Error("Session participant identity is invalid; run max doctor --fix.");
 }
 
 type ParticipantAggregate = {

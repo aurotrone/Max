@@ -193,7 +193,7 @@ describe("transcript input order", () => {
       ],
       toolMessages: Array.from({ length: 4 }, (_, index) => ({
         ...liveTool(index),
-        aurotroneToolStreamAfterSendId: index % 2 ? "second" : "first",
+        maxToolStreamAfterSendId: index % 2 ? "second" : "first",
       })),
     });
     expect(rows).toEqual(["First input", "Tool 0", "Tool 2", "Second input", "Tool 1", "Tool 3"]);
@@ -220,7 +220,7 @@ describe("transcript input order", () => {
       messages: [nativeMessage("user", "Current input", 1, { seq: 1 })],
       toolMessages: Array.from({ length: 4 }, (_, index) => ({
         ...liveTool(index),
-        ...(index % 2 ? { aurotroneToolStreamAfterSendId: "paged-input" } : {}),
+        ...(index % 2 ? { maxToolStreamAfterSendId: "paged-input" } : {}),
       })),
     });
     expect(rows).toEqual(["Tool 1", "Tool 3", "Current input", "Tool 0", "Tool 2"]);
@@ -238,7 +238,7 @@ describe("transcript input order", () => {
       timestamp: 30,
       provenance: { kind: "inter_session", sourceTool: "sessions_send" },
       senderSession: { sessionKey: "agent:main:worker" },
-      __aurotrone: { id: "update", seq: 3 },
+      __max: { id: "update", seq: 3 },
     };
     const before = nativeMessage("assistant", "Preparing publication", 20, {
       id: "before",
@@ -407,14 +407,14 @@ describe("transcript input order", () => {
 
   it("keeps accepted steers at their transcript positions between same-run answers", () => {
     const messages = [
-      { role: "user", content: "Original", __aurotrone: { idempotencyKey: "run:user", seq: 1 } },
-      { role: "assistant", content: "Before", __aurotrone: { runId: "run", seq: 2 } },
-      { role: "user", content: "Steer one", __aurotrone: { steerTargetRunId: "run", seq: 3 } },
-      { role: "assistant", content: "After", __aurotrone: { runId: "run", seq: 4 } },
-      { role: "user", content: "Steer two", __aurotrone: { steerTargetRunId: "run", seq: 5 } },
-      { role: "assistant", content: "Final", __aurotrone: { runId: "run", seq: 6 } },
-      { role: "user", content: "Next", __aurotrone: { idempotencyKey: "next:user", seq: 7 } },
-      { role: "assistant", content: "Other run", __aurotrone: { runId: "next", seq: 8 } },
+      { role: "user", content: "Original", __max: { idempotencyKey: "run:user", seq: 1 } },
+      { role: "assistant", content: "Before", __max: { runId: "run", seq: 2 } },
+      { role: "user", content: "Steer one", __max: { steerTargetRunId: "run", seq: 3 } },
+      { role: "assistant", content: "After", __max: { runId: "run", seq: 4 } },
+      { role: "user", content: "Steer two", __max: { steerTargetRunId: "run", seq: 5 } },
+      { role: "assistant", content: "Final", __max: { runId: "run", seq: 6 } },
+      { role: "user", content: "Next", __max: { idempotencyKey: "next:user", seq: 7 } },
+      { role: "assistant", content: "Other run", __max: { runId: "next", seq: 8 } },
     ];
     expect(visibleRows({ messages })).toEqual([
       "Original",
@@ -502,7 +502,7 @@ describe("transcript input order", () => {
           {
             role: "user",
             content: "Steer",
-            __aurotrone: { idempotencyKey: "steer:user", steerTargetRunId: "run", seq: 3 },
+            __max: { idempotencyKey: "steer:user", steerTargetRunId: "run", seq: 3 },
           },
         ],
         streamSegments: [
@@ -520,7 +520,7 @@ describe("transcript input order", () => {
             content: "Earlier tool",
             runId: "run",
             timestamp: 9001,
-            aurotroneToolStreamAfterSendId: "original",
+            maxToolStreamAfterSendId: "original",
           },
         ],
       }),

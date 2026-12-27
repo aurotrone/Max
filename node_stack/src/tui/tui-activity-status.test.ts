@@ -24,7 +24,7 @@ describe("tui program status", () => {
     set("finishing context");
     set("idle", true, "completed");
     expect(states()).toEqual(["idle", "working", "done"]);
-    expect(reports[2]).toEqual({ state: "done", app: "aurotrone" });
+    expect(reports[2]).toEqual({ state: "done", app: "max" });
   });
 
   it("keeps an unseen done result through repeated idle and display-only updates", () => {

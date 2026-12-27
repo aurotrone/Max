@@ -1,4 +1,4 @@
-# Aurotrone Android UI Style Guide
+# Max Android UI Style Guide
 
 Scope: all native Android UI in `apps/android` (Jetpack Compose).
 Goal: one coherent visual system across onboarding, settings, and future screens.
@@ -151,19 +151,19 @@ Hard rule: avoid ultra-thin weights on light backgrounds.
 
 Tokens and shared components:
 
-- `app/src/main/java/ai/aurotrone/app/ui/design/AuroTheme.kt` (palette, spacing, radii,
+- `app/src/main/java/ai/max/app/ui/design/AuroTheme.kt` (palette, spacing, radii,
   type, and the Material color-scheme bridge)
-- `app/src/main/java/ai/aurotrone/app/ui/design/AuroSurfaces.kt`
-- `app/src/main/java/ai/aurotrone/app/ui/design/AuroComponents.kt`
-- `app/src/main/java/ai/aurotrone/app/ui/design/AuroNavigation.kt`
+- `app/src/main/java/ai/max/app/ui/design/AuroSurfaces.kt`
+- `app/src/main/java/ai/max/app/ui/design/AuroComponents.kt`
+- `app/src/main/java/ai/max/app/ui/design/AuroNavigation.kt`
 
 Shell and screens:
 
-- `app/src/main/java/ai/aurotrone/app/ui/SidebarShell.kt`
-- `app/src/main/java/ai/aurotrone/app/ui/SidebarContent.kt`
-- `app/src/main/java/ai/aurotrone/app/ui/ShellScreen.kt`
-- `app/src/main/java/ai/aurotrone/app/ui/SettingsScreens.kt`
-- `app/src/main/java/ai/aurotrone/app/ui/OnboardingFlow.kt`
-- `app/src/main/java/ai/aurotrone/app/MainViewModel.kt`
+- `app/src/main/java/ai/max/app/ui/SidebarShell.kt`
+- `app/src/main/java/ai/max/app/ui/SidebarContent.kt`
+- `app/src/main/java/ai/max/app/ui/ShellScreen.kt`
+- `app/src/main/java/ai/max/app/ui/SettingsScreens.kt`
+- `app/src/main/java/ai/max/app/ui/OnboardingFlow.kt`
+- `app/src/main/java/ai/max/app/MainViewModel.kt`
 
 If style and implementation diverge, update both in the same change.

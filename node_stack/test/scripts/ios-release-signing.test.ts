@@ -35,33 +35,33 @@ describe("scripts/ios-release-signing.mjs", () => {
   it("emits manual App Store profile settings for every signed target", () => {
     const output = runSigning("xcconfig");
 
-    expect(output).toContain("AUROTRONE_CODE_SIGN_STYLE = Manual");
-    expect(output).toContain("AUROTRONE_CODE_SIGN_IDENTITY = Apple Distribution");
-    expect(output).toContain("AUROTRONE_APP_GROUP_ID = group.ai.aurotronefoundation.app.shared");
-    expect(output).toContain("AUROTRONE_APP_PROFILE = Aurotrone App Store ai.aurotronefoundation.app");
+    expect(output).toContain("MAX_CODE_SIGN_STYLE = Manual");
+    expect(output).toContain("MAX_CODE_SIGN_IDENTITY = Apple Distribution");
+    expect(output).toContain("MAX_APP_GROUP_ID = group.ai.maxfoundation.app.shared");
+    expect(output).toContain("MAX_APP_PROFILE = Max App Store ai.maxfoundation.app");
     expect(output).toContain(
-      "AUROTRONE_SHARE_PROFILE = Aurotrone App Store ai.aurotronefoundation.app.share",
+      "MAX_SHARE_PROFILE = Max App Store ai.maxfoundation.app.share",
     );
     expect(output).toContain(
-      "AUROTRONE_ACTIVITY_WIDGET_PROFILE = Aurotrone App Store ai.aurotronefoundation.app.activitywidget",
+      "MAX_ACTIVITY_WIDGET_PROFILE = Max App Store ai.maxfoundation.app.activitywidget",
     );
     expect(output).toContain(
-      "AUROTRONE_WATCH_APP_PROFILE = Aurotrone App Store ai.aurotronefoundation.app.watchkitapp",
+      "MAX_WATCH_APP_PROFILE = Max App Store ai.maxfoundation.app.watchkitapp",
     );
-    expect(output).not.toContain("AUROTRONE_WATCH_EXTENSION_PROFILE");
+    expect(output).not.toContain("MAX_WATCH_EXTENSION_PROFILE");
   });
 
   it("documents the canonical release signing plan", () => {
     const output = runSigning("plan");
 
     expect(output).toContain("Team ID: FWJYW4S8P8");
-    expect(output).toContain("Signing repo: git@github.com:aurotrone/apps-signing.git");
+    expect(output).toContain("Signing repo: git@github.com:max/apps-signing.git");
     expect(output).toContain("Signing branch: main");
     expect(output).toContain("Signing setup and sync: Fastlane match");
-    expect(output).not.toContain("AurotroneWatchExtension");
+    expect(output).not.toContain("MaxWatchExtension");
     expect(output).toContain(
       "capabilities: PUSH_NOTIFICATIONS, APP_GROUPS, APP_ATTEST, HEALTH_KIT",
     );
-    expect(output).toContain("app groups: group.ai.aurotronefoundation.app.shared");
+    expect(output).toContain("app groups: group.ai.maxfoundation.app.shared");
   });
 });

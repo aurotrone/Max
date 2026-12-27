@@ -1,9 +1,9 @@
 import { emitSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
 import {
-  deferAurotroneAgentPostCommitPublication,
-  runAurotroneAgentWriteTransaction,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  deferMaxAgentPostCommitPublication,
+  runMaxAgentWriteTransaction,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import {
   readExactSessionEntryRow,
@@ -33,7 +33,7 @@ export function updatePreparedSessionProfileInvolvement(
   }[],
 ): SessionSharingWorkerOperations["involvement"]["output"] {
   const resolved = resolveSqliteScope(scope);
-  return runAurotroneAgentWriteTransaction(
+  return runMaxAgentWriteTransaction(
     (database) =>
       updateSessionProfileInvolvementInTransaction(database, resolved, params, profiles),
     toDatabaseOptions(resolved),
@@ -42,7 +42,7 @@ export function updatePreparedSessionProfileInvolvement(
 }
 
 export function updateSessionProfileInvolvementInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   resolved: Pick<ResolvedSqliteScope, "agentId" | "sessionKey">,
   params: SessionInvolvementMutation & { assertCurrent?: () => void },
   profiles: readonly {
@@ -112,7 +112,7 @@ export function updateSessionProfileInvolvementInTransaction(
       canonicalPreviousEntry: current,
       profileInvolvement: { key: resolved.sessionKey, profiles: involvement },
     });
-    deferAurotroneAgentPostCommitPublication(database, () =>
+    deferMaxAgentPostCommitPublication(database, () =>
       emitSessionLifecycleEvent({
         agentId: resolved.agentId,
         sessionKey: resolved.sessionKey,

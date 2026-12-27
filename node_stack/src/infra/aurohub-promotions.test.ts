@@ -61,7 +61,7 @@ describe("promotion payload validation", () => {
 
   it("rejects plugin values that are not package names", async () => {
     await expectPromotionRejected(
-      { pluginNames: ["@aurotrone/openrouter-provider@latest"] },
+      { pluginNames: ["@max/openrouter-provider@latest"] },
       /pluginNames/,
     );
   });

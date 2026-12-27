@@ -6,7 +6,7 @@ import {
   type RouteLoaderOptions,
   type RouteLocation,
   type RouterHistory,
-} from "@aurotrone/uirouter";
+} from "@max/uirouter";
 import { describe, expect, it, vi } from "vitest";
 import { pathForRoute, routePageSpec, type RouteId } from "../../app-route-paths.ts";
 import type { ApplicationContext } from "../../app/context.ts";
@@ -186,7 +186,7 @@ it.each([false, true])(
       "window",
       embedded
         ? {
-            __AUROTRONE_NATIVE_EMBED__: { platform: "ios", formFactor: "phone" },
+            __MAX_NATIVE_EMBED__: { platform: "ios", formFactor: "phone" },
           }
         : {},
     );

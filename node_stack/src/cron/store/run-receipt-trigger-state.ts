@@ -4,14 +4,14 @@ import {
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
-import type { DB as AurotroneStateDatabase } from "../../state/aurotrone-state-db.generated.js";
-import { getAurotroneStateFeatureSchemaSql } from "../../state/aurotrone-state-feature-schema.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
+import type { DB as MaxStateDatabase } from "../../state/max-state-db.generated.js";
+import { getMaxStateFeatureSchemaSql } from "../../state/max-state-feature-schema.js";
 import { loadedCronStoreFromRows, loadCronRows } from "./row-codec.js";
 import type { CronRunReceiptHandle } from "./run-receipt.types.js";
 
 type CronRunTriggerStateDatabase = Pick<
-  AurotroneStateDatabase,
+  MaxStateDatabase,
   "cron_run_receipts" | "cron_run_trigger_state_retirements"
 >;
 type CronRunReceiptStateWriter = Pick<
@@ -39,8 +39,8 @@ function ensureRetirementsTable(database: EngineConnection): void {
   }
   // sqlite-allow-raw -- Canonical first-use DDL rolls back with the owning edit.
   database.exec(
-    getAurotroneStateFeatureSchemaSql(RETIREMENTS_TABLE, {
-      errorMessage: "Aurotrone cron run trigger-state retirement schema is missing.",
+    getMaxStateFeatureSchemaSql(RETIREMENTS_TABLE, {
+      errorMessage: "Max cron run trigger-state retirement schema is missing.",
     }),
   );
 }

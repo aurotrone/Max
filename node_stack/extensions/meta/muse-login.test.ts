@@ -1,8 +1,8 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createTestWizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { ProviderAuthContext } from "aurotrone/plugin-sdk/provider-auth";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createTestWizardPrompter } from "max/plugin-sdk/plugin-test-runtime";
+import type { ProviderAuthContext } from "max/plugin-sdk/provider-auth";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { runMuseLogin as login } from "./muse-login.js";
 
@@ -24,7 +24,7 @@ process.stdout.write('Open this page to sign in:\\n  https://auth.meta.com/oauth
   await writeFile(binaryPath, script, { mode: 0o700 });
   const ctx: ProviderAuthContext = {
     config: { plugins: { entries: { muse: { config: { binaryPath } } } } },
-    env: { FAKE_MUSE_DIR: dir, AUROTRONE_STATE_DIR: dir, META_API_KEY: "must-not-be-used" },
+    env: { FAKE_MUSE_DIR: dir, MAX_STATE_DIR: dir, META_API_KEY: "must-not-be-used" },
     runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
     prompter: createTestWizardPrompter({ deviceCode: vi.fn(), select: vi.fn() }),
     isRemote: false,

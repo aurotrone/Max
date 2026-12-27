@@ -1,28 +1,28 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveDaemonRuntimePinStorePath } from "../daemon/runtime-pin-paths.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { migrateLegacyConfigMachineState } from "./state-migrations.config-machine-state.js";
 import { migrateDaemonRuntimePins } from "./state-migrations.daemon-runtime-pins.js";
 import { createConfigMigrationSources } from "./state-migrations.prelude.js";
 import type { LegacyStateMigrationStep } from "./state-migrations.types.js";
 
 export function createConfigMachineStateStep(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   configPath: string;
   configIncludedPaths: readonly string[];
   stateDir: string;
   env: NodeJS.ProcessEnv;
 }): LegacyStateMigrationStep {
-  const stateEnv = { ...params.env, AUROTRONE_STATE_DIR: params.stateDir };
+  const stateEnv = { ...params.env, MAX_STATE_DIR: params.stateDir };
   return {
     id: "config-machine-state",
     phase: "shared",
     source: [
       ...createConfigMigrationSources(params.configPath, params.configIncludedPaths),
-      { kind: "sqlite", path: resolveAurotroneStateSqlitePath(stateEnv) },
+      { kind: "sqlite", path: resolveMaxStateSqlitePath(stateEnv) },
     ],
     target: [
-      { kind: "sqlite", path: resolveAurotroneStateSqlitePath(stateEnv) },
+      { kind: "sqlite", path: resolveMaxStateSqlitePath(stateEnv) },
       { kind: "sqlite", path: resolveDaemonRuntimePinStorePath(stateEnv) },
     ],
     requiredness: "conditional",

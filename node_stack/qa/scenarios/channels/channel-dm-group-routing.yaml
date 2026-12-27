@@ -62,7 +62,7 @@ flow:
             senderId: { ref: config.dmConversationId }
             senderName: QA Driver
             text:
-              expr: "`@aurotrone reply exactly: ${config.groupMarker}`"
+              expr: "`@max reply exactly: ${config.groupMarker}`"
         - waitForOutbound:
             conversation:
               id: { ref: config.groupConversationId }

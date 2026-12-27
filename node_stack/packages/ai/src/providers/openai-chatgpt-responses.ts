@@ -1,11 +1,11 @@
 import type * as NodeZlib from "node:zlib";
-import { consumeResponseBytes } from "@aurotrone/normalization-core";
+import { consumeResponseBytes } from "@max/normalization-core";
 import {
   extractErrorCodeOrErrno,
   toErrorObject,
-} from "@aurotrone/normalization-core/error-coercion";
-import { clampPositiveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/error-coercion";
+import { clampPositiveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { ResponseCreateParamsStreaming } from "openai/resources/responses/responses.js";
 import {
   getAiTransportHost,

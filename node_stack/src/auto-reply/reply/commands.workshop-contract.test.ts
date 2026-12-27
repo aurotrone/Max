@@ -2,19 +2,19 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { closeSkillsWatchers } from "../../skills/runtime/refresh.js";
 import { activateWorkshopPluginForTest } from "../../skills/test-support/workshop-plugin.test-support.js";
 import { historicalWorkshopChangesSchema } from "../../skills/test-support/workshop-schema.test-support.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import "../../test-utils/prepare-compiled-subprocesses.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../../utils/message-channel.js";
@@ -25,18 +25,18 @@ import { parseInlineSessionDirectives } from "./directive-handling.parse.js";
 const REVIEW_ID = "0b6a4a52-1f43-4f0e-9d55-3c1d8e1f7a10";
 const SAVED_VERSION = "20260101T000000000Z-patch";
 const UNAVAILABLE =
-  "Skill workshop is not available on this agent. Use a non-sandboxed agent where the skill_workshop tool is available, or use the aurotrone skills workshop CLI.";
+  "Skill workshop is not available on this agent. Use a non-sandboxed agent where the skill_workshop tool is available, or use the max skills workshop CLI.";
 const ORIGINAL =
   "---\nname: deploy\ndescription: Deploy staging builds\n---\n\nRun the staging checks.\n";
 const UPDATED = ORIGINAL.replace("staging checks", "staging checks and smoke tests");
 const CREATED = "---\nname: release\ndescription: Release builds\n---\n\nPublish the build.\n";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let registry: PluginRegistry;
 let resetPlugins: (() => void) | undefined;
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ layout: "home" });
+  state = await createMaxTestState({ layout: "home" });
   ({ registry, reset: resetPlugins } = await activateWorkshopPluginForTest());
 });
 
@@ -48,7 +48,7 @@ afterEach(async () => {
 });
 
 function paramsFor(body: string): CommandDispatchParams {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     commands: { text: true },
     agents: {
       defaults: { workspace: state.workspaceDir },
@@ -156,7 +156,7 @@ async function withRawDatabase<T>(read: (db: DatabaseSync) => T): Promise<T> {
   await closeSkillsWatchers(true);
   await cleanupSessionStateForTest({ stateDir: state.stateDir, rootPath: state.root });
   await closeStateDatabaseForTest();
-  const db = new DatabaseSync(resolveAurotroneStateSqlitePath());
+  const db = new DatabaseSync(resolveMaxStateSqlitePath());
   try {
     db.exec("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE");
     return read(db);
@@ -172,7 +172,7 @@ async function seedReview() {
     `agents/main/agent/workshop-skills/.archive/deploy/${SAVED_VERSION}/SKILL.md`,
     ORIGINAL,
   );
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   await withRawDatabase((db) => {
     db.exec(historicalWorkshopChangesSchema);
     const insert = db.prepare(
@@ -306,7 +306,7 @@ describe("/learn through the command registry", () => {
     expect(params.ctx.BodyForAgent).toBe("/learn");
   });
 
-  it("refuses a selected harness that does not expose Aurotrone tools", async () => {
+  it("refuses a selected harness that does not expose Max tools", async () => {
     const runAttempt = vi.fn();
     registry.agentHarnesses.push({
       pluginId: "contract-native",

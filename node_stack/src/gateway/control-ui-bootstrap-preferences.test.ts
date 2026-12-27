@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { AurotroneSchema } from "../config/zod-schema.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { MaxSchema } from "../config/zod-schema.js";
 import { getCanonicalUserPreferences } from "../state/user-preferences.js";
 import { prepareControlUiBootstrapPreferences } from "./control-ui-bootstrap-preferences.js";
 import { dispatchProfile } from "./server/client-fixtures.test-support.js";
@@ -22,8 +22,8 @@ vi.mock("../state/user-preferences.js", () => ({
 }));
 
 it("includes only the viewer's presentation data and redacts MCP credentials", async () => {
-  using jsonSchema = vi.spyOn(AurotroneSchema, "toJSONSchema");
-  const config: AurotroneConfig = {
+  using jsonSchema = vi.spyOn(MaxSchema, "toJSONSchema");
+  const config: MaxConfig = {
     ui: { prefs: { locale: "de" } },
     tts: {
       provider: "openai",

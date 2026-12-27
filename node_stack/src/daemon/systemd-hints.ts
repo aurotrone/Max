@@ -33,6 +33,6 @@ export function renderSystemdUnavailableHints(
           "On a headless server (SSH/no desktop session): run `sudo loginctl enable-linger $(whoami)` to persist your systemd user session across logins.",
           "Also check that XDG_RUNTIME_DIR is set: `export XDG_RUNTIME_DIR=/run/user/$(id -u)`, then retry.",
         ]),
-    `If you're in a container, run the gateway in the foreground instead of \`${formatCliCommand("aurotrone gateway", options.env)}\`.`,
+    `If you're in a container, run the gateway in the foreground instead of \`${formatCliCommand("max gateway", options.env)}\`.`,
   ];
 }

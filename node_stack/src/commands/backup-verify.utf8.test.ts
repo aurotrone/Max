@@ -8,9 +8,9 @@ import { verifyBackupArchive } from "./backup-verify.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function createArchive(runtimeVersion: Buffer) {
-  const root = tempDirs.make("aurotrone-backup-manifest-utf8-");
-  const archiveRoot = "2026-10-09T00-00-00.000Z-aurotrone-backup";
-  const payload = `${archiveRoot}/payload/posix/tmp/.aurotrone/payload.txt`;
+  const root = tempDirs.make("max-backup-manifest-utf8-");
+  const archiveRoot = "2026-10-09T00-00-00.000Z-max-backup";
+  const payload = `${archiveRoot}/payload/posix/tmp/.max/payload.txt`;
   await fs.mkdir(path.join(root, path.dirname(payload)), { recursive: true });
   await fs.writeFile(path.join(root, payload), "synthetic payload\n");
   const raw = JSON.stringify({
@@ -20,8 +20,8 @@ async function createArchive(runtimeVersion: Buffer) {
     runtimeVersion: "SENTINEL",
     platform: process.platform,
     nodeVersion: process.version,
-    paths: { stateDir: "/tmp/.aurotrone" },
-    assets: [{ kind: "state", sourcePath: "/tmp/.aurotrone", archivePath: payload }],
+    paths: { stateDir: "/tmp/.max" },
+    assets: [{ kind: "state", sourcePath: "/tmp/.max", archivePath: payload }],
   });
   const at = raw.indexOf("SENTINEL");
   await fs.writeFile(

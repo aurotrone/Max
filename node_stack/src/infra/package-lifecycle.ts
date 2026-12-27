@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import {
   LEGACY_PACKAGE_INSTALL_GUARD_RELATIVE_PATH,
   PACKAGE_LIFECYCLE_MARKER_CONTRACT_RELATIVE_PATH,
@@ -17,11 +17,11 @@ import { runtimeProcessExternalPackageEntrypoints } from "./runtime-process-mani
 import { resolveExternalPackageRuntimeEntrypointUrl } from "./runtime-process-url.js";
 import { resolveRuntimeArgs } from "./runtime-worker-url.js";
 
-const PACKAGE_LIFECYCLE_LOCK_RELATIVE_PATH = ".aurotrone-lifecycle-lock";
+const PACKAGE_LIFECYCLE_LOCK_RELATIVE_PATH = ".max-lifecycle-lock";
 const DEFAULT_PACKAGE_LIFECYCLE_SCRIPT_TIMEOUT_MS = 20 * 60_000;
 const PACKAGE_LIFECYCLE_LOCK_POLL_MS = 100;
 const PACKAGE_LIFECYCLE_LOCK_WAIT_GRACE_MS = 20 * 60_000;
-const lifecycleLocks = createFileLockManager("aurotrone.package-lifecycle");
+const lifecycleLocks = createFileLockManager("max.package-lifecycle");
 
 export class PackageLifecycleOwnershipError extends Error {
   readonly packageRoot: string;
@@ -29,7 +29,7 @@ export class PackageLifecycleOwnershipError extends Error {
   constructor(packageRoot: string, reason: string, cause?: unknown) {
     const lockPath = path.join(packageRoot, PACKAGE_LIFECYCLE_LOCK_RELATIVE_PATH);
     super(
-      `Aurotrone package lifecycle ownership is uncertain (${reason}). Preserved package: ${packageRoot}. ` +
+      `Max package lifecycle ownership is uncertain (${reason}). Preserved package: ${packageRoot}. ` +
         `Wait for its lifecycle writers to settle before retrying or recovering ${lockPath}; lock age or a dead parent alone does not establish settlement.`,
       { cause },
     );
@@ -43,7 +43,7 @@ type LifecycleLockOwner = { pid: number; starttime: number };
 function parseLifecycleLockOwner(raw: string): LifecycleLockOwner | null {
   try {
     const owner = asNullableRecord(JSON.parse(raw));
-    return owner?.kind === "aurotrone-package-lifecycle" &&
+    return owner?.kind === "max-package-lifecycle" &&
       owner.version === 1 &&
       typeof owner.pid === "number" &&
       Number.isSafeInteger(owner.pid) &&
@@ -170,7 +170,7 @@ async function acquireLifecycleLock(
         shouldReclaim: () => false,
         retainOnExit: true,
         payload: () => ({
-          kind: "aurotrone-package-lifecycle",
+          kind: "max-package-lifecycle",
           version: 1,
           pid: process.pid,
           starttime: getFileLockProcessStartTime(process.pid),
@@ -256,7 +256,7 @@ function runPackageLifecycleScript(
   }
   if (result.status !== 0) {
     throw new Error(
-      `Aurotrone package ${script.name} failed${result.signal ? ` with ${result.signal}` : ` with exit code ${result.status ?? "unknown"}`}`,
+      `Max package ${script.name} failed${result.signal ? ` with ${result.signal}` : ` with exit code ${result.status ?? "unknown"}`}`,
     );
   }
 }
@@ -399,7 +399,7 @@ export async function completePendingPackageLifecycle(params: {
       await fs.rm(paths.pending, { force: true });
     }
     if (await isPackageLifecyclePending(packageRoot)) {
-      throw new Error("Aurotrone package postinstall did not complete its lifecycle marker");
+      throw new Error("Max package postinstall did not complete its lifecycle marker");
     }
   };
   let failure: { error: unknown } | undefined;

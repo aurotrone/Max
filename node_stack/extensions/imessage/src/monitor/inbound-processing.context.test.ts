@@ -107,7 +107,7 @@ describe("iMessage inbound context and admission", () => {
   async function resolveThreadReply(overrides: Parameters<typeof resolveDecision>[0] = {}) {
     return resolveDecision({
       cfg: {
-        messages: { groupChat: { mentionPatterns: ["@aurotrone"] } },
+        messages: { groupChat: { mentionPatterns: ["@max"] } },
         channels: {
           imessage: {
             groupPolicy: "open",

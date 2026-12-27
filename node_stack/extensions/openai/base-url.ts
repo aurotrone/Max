@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 export const OPENAI_CODEX_RESPONSES_BASE_URL = "https://chatgpt.com/backend-api/codex";
 
 export async function resolveOpenAICodexModelsEndpoint(): Promise<string> {
-  const { resolveProviderRequestPolicy } = await import("aurotrone/plugin-sdk/provider-http");
+  const { resolveProviderRequestPolicy } = await import("max/plugin-sdk/provider-http");
   const clientVersion =
     resolveProviderRequestPolicy({ provider: "openai", baseUrl: OPENAI_CODEX_RESPONSES_BASE_URL })
       .attributionHeaders?.version ?? "99.0.0";
@@ -13,7 +13,7 @@ export async function resolveOpenAICodexModelsEndpoint(): Promise<string> {
 
 export const OPENAI_API_BASE_URL = "https://api.openai.com/v1";
 
-export function resolveConfiguredOpenAIImageModel(cfg: AurotroneConfig | undefined, model?: string) {
+export function resolveConfiguredOpenAIImageModel(cfg: MaxConfig | undefined, model?: string) {
   const modelId = model?.trim().replace(/^openai\//u, "");
   return modelId
     ? cfg?.models?.providers?.openai?.models?.find(
@@ -23,7 +23,7 @@ export function resolveConfiguredOpenAIImageModel(cfg: AurotroneConfig | undefin
 }
 
 export function resolveConfiguredOpenAIImageBaseUrl(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   model?: string,
 ) {
   const provider = cfg?.models?.providers?.openai;

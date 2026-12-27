@@ -3,29 +3,29 @@ import {
   type ChannelApprovalCapabilityHandlerContext,
   type PendingApprovalView,
   type ResolvedApprovalView,
-} from "aurotrone/plugin-sdk/approval-handler-runtime";
-import { buildChannelApprovalNativeTargetKey } from "aurotrone/plugin-sdk/approval-native-runtime";
+} from "max/plugin-sdk/approval-handler-runtime";
+import { buildChannelApprovalNativeTargetKey } from "max/plugin-sdk/approval-native-runtime";
 import {
   buildExecApprovalPendingReplyPayload,
   buildPluginApprovalPendingReplyPayload,
   type ExecApprovalReplyDecision,
-} from "aurotrone/plugin-sdk/approval-reply-runtime";
+} from "max/plugin-sdk/approval-reply-runtime";
 import {
   buildApprovalPendingReplyPayload,
   buildPluginApprovalResolvedReplyPayload,
   formatChannelApprovalResolvedLabel,
   type ExecApprovalRequest,
   type PluginApprovalRequest,
-} from "aurotrone/plugin-sdk/approval-runtime";
+} from "max/plugin-sdk/approval-runtime";
 import {
   listMessageReceiptPlatformIds,
   resolveMessageReceiptPrimaryId,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { retryAsync } from "max/plugin-sdk/retry-runtime";
 import {
   normalizeStringifiedOptionalString,
   normalizeUniqueStringEntries,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   buildMatrixApprovalReactionHint,
   listMatrixApprovalReactionBindings,
@@ -48,7 +48,7 @@ import {
 import { resolveMatrixTargetIdentity } from "./matrix/target-ids.js";
 import type { CoreConfig } from "./types.js";
 
-const MATRIX_APPROVAL_METADATA_KEY = "com.aurotrone.approval" as const;
+const MATRIX_APPROVAL_METADATA_KEY = "com.max.approval" as const;
 
 type PendingMessage = {
   roomId: string;
@@ -210,7 +210,7 @@ function buildPendingApprovalContent(params: {
       approvalKind: "system-agent",
       approvalId: params.view.approvalId,
       approvalSlug: params.view.approvalId.slice(0, 8),
-      text: `Aurotrone change requires approval:\n${params.view.operationSummary}`,
+      text: `Max change requires approval:\n${params.view.operationSummary}`,
       agentId: params.view.agentId,
       allowedDecisions,
       sessionKey: params.view.sessionKey,
@@ -263,7 +263,7 @@ function buildResolvedApprovalText(view: ResolvedApprovalView): string {
   }
   const decisionLabel = formatChannelApprovalResolvedLabel(view);
   return [
-    `${view.approvalKind === "system-agent" ? "Aurotrone change" : "Exec approval"}: ${decisionLabel}`,
+    `${view.approvalKind === "system-agent" ? "Max change" : "Exec approval"}: ${decisionLabel}`,
     "",
     view.approvalKind === "system-agent" ? "Change" : "Command",
     buildMarkdownCodeBlock(view.commandText),

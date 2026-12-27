@@ -1,6 +1,6 @@
-import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { GatewayRequestHandlerOptions } from "max/plugin-sdk/gateway-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { beforeEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import type { GeolocationDatabase } from "./src/database-store.js";
@@ -14,7 +14,7 @@ const respond = vi.fn();
 const method = "geolocation.lookup";
 
 function lookup(params: Record<string, unknown>) {
-  const registerGatewayMethod = vi.fn<AurotronePluginApi["registerGatewayMethod"]>();
+  const registerGatewayMethod = vi.fn<MaxPluginApi["registerGatewayMethod"]>();
   plugin.register(createTestPluginApi({ registerGatewayMethod }));
   return registerGatewayMethod.mock.calls.find(([name]) => name === method)![1]({
     req: { type: "req", id: "lookup", method },

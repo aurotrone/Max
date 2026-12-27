@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions.js";
 import type { AgentModelConfig } from "../config/types.agents-shared.js";
 import { withEnv } from "../test-utils/env.js";
@@ -34,13 +34,13 @@ import {
   resolveModelFallbackAvailability,
 } from "./model-selection-config.js";
 
-function agentConfig(agents: NonNullable<AurotroneConfig["agents"]>): AurotroneConfig {
+function agentConfig(agents: NonNullable<MaxConfig["agents"]>): MaxConfig {
   return { agents };
 }
 function modelConfig(primary: string, fallbacks: string[]): AgentModelConfig {
   return { primary, fallbacks };
 }
-function workspaceConfig(entries: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>) {
+function workspaceConfig(entries: NonNullable<NonNullable<MaxConfig["agents"]>["entries"]>) {
   return agentConfig({ defaults: { workspace: "/shared-ws" }, entries });
 }
 
@@ -173,7 +173,7 @@ describe("resolveAgentConfig", () => {
     const withModel = (
       model: AgentModelConfig,
       defaultModel?: AgentModelConfig,
-    ): AurotroneConfig => ({
+    ): MaxConfig => ({
       agents: {
         ...(defaultModel ? { defaults: { model: defaultModel } } : {}),
         entries: { linus: { model } },
@@ -184,7 +184,7 @@ describe("resolveAgentConfig", () => {
       { primary: "openai/gpt-5.4", fallbacks: ["anthropic/claude-sonnet-4-6"] },
     );
     const fallbacks = (
-      config: AurotroneConfig,
+      config: MaxConfig,
       options: Partial<Parameters<typeof resolveEffectiveModelFallbacks>[0]> = {},
     ) =>
       resolveEffectiveModelFallbacks({
@@ -274,7 +274,7 @@ describe("resolveAgentConfig", () => {
       fallbacks: ["anthropic/claude-sonnet-4-6"],
     });
 
-    const inheritedCfg: AurotroneConfig = {
+    const inheritedCfg: MaxConfig = {
       agents: {
         defaults: structuredClone(cfg.agents?.defaults),
         entries: { main: {} },
@@ -296,7 +296,7 @@ describe("resolveAgentConfig", () => {
   ] as const)(
     "writes the explicit model target for %s at %s",
     (agentId, target, defaultsModel, mainModel) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: { model: "openai/gpt-5.4" },
           entries: { main: {}, work: { model: "anthropic/claude-sonnet-4-6" } },
@@ -515,12 +515,12 @@ describe("resolveAgentConfig", () => {
     expect(fallbacks("fallback-only-subagent", "auto")).toEqual(["zai/glm-5"]);
   });
 
-  it("uses AUROTRONE_WORKSPACE_DIR for default agent workspace", () => {
-    const workspaceDir = path.join(path.sep, "srv", "aurotrone-workspace");
+  it("uses MAX_WORKSPACE_DIR for default agent workspace", () => {
+    const workspaceDir = path.join(path.sep, "srv", "max-workspace");
     withEnv(
       {
-        AUROTRONE_WORKSPACE_DIR: workspaceDir,
-        AUROTRONE_HOME: path.join(path.sep, "srv", "aurotrone-home"),
+        MAX_WORKSPACE_DIR: workspaceDir,
+        MAX_HOME: path.join(path.sep, "srv", "max-home"),
       },
       () => {
         const workspace = resolveAgentWorkspaceDir({ agents: { entries: { main: {} } } }, "main");
@@ -529,24 +529,24 @@ describe("resolveAgentConfig", () => {
     );
   });
 
-  it("uses AUROTRONE_HOME for default agentDir", () => {
-    const home = path.join(path.sep, "srv", "aurotrone-home");
-    withEnv({ AUROTRONE_HOME: home, AUROTRONE_STATE_DIR: "" }, () => {
-      const agentDir = resolveAgentDir({} as AurotroneConfig, "main");
-      expect(agentDir).toBe(path.join(path.resolve(home), ".aurotrone", "agents", "main", "agent"));
+  it("uses MAX_HOME for default agentDir", () => {
+    const home = path.join(path.sep, "srv", "max-home");
+    withEnv({ MAX_HOME: home, MAX_STATE_DIR: "" }, () => {
+      const agentDir = resolveAgentDir({} as MaxConfig, "main");
+      expect(agentDir).toBe(path.join(path.resolve(home), ".max", "agents", "main", "agent"));
     });
   });
 
   it("resolves default agentDir from the configured default agent", () => {
     const stateDir = path.join(path.sep, "tmp", "test-state");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: { systemAgent: { agentId: "ops" } },
         entries: { main: {}, ops: {} },
       },
     };
 
-    const agentDir = withEnv({ AUROTRONE_STATE_DIR: stateDir }, () => resolveDefaultAgentDir(cfg));
+    const agentDir = withEnv({ MAX_STATE_DIR: stateDir }, () => resolveDefaultAgentDir(cfg));
 
     expect(agentDir).toBe(path.resolve(stateDir, "agents", "ops", "agent"));
   });
@@ -559,12 +559,12 @@ describe("resolveAgentConfig", () => {
 
   it("non-default agent without defaults.workspace falls back to stateDir", () => {
     const stateDir = path.join(path.sep, "tmp", "test-state");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         entries: { main: {}, work: { workspace: "/work-ws" } },
       },
     };
-    const workspace = withEnv({ AUROTRONE_STATE_DIR: stateDir }, () =>
+    const workspace = withEnv({ MAX_STATE_DIR: stateDir }, () =>
       resolveAgentWorkspaceDir(cfg, "main"),
     );
     expect(workspace).toBe(path.resolve(stateDir, "workspace-main"));
@@ -573,13 +573,13 @@ describe("resolveAgentConfig", () => {
 
 describe("resolveAgentRunCwd", () => {
   it("ignores blank cwd without relocating workspace", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: { cwd: "/default-repo" },
         entries: { work: { cwd: " ", workspace: "/agent-workspace" } },
       },
     };
-    withEnv({ AUROTRONE_HOME: "/srv/aurotrone-home" }, () => {
+    withEnv({ MAX_HOME: "/srv/max-home" }, () => {
       expect(resolveAgentRunCwd(cfg, "WORK")).toBe(path.resolve("/default-repo"));
       expect(resolveAgentWorkspaceDir(cfg, "work")).toBe(path.resolve("/agent-workspace"));
     });
@@ -639,7 +639,7 @@ describe("resolveAgentIdByWorkspacePath", () => {
       try {
         fs.mkdirSync(composed);
         fs.mkdirSync(decomposed);
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: {
             entries: {
               composed: { workspace: composed },
@@ -659,7 +659,7 @@ describe("resolveAgentIdByWorkspacePath", () => {
   );
 
   it("matches a dangling workspace symlink to its vanished target", () => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-agent-scope-dangling-"));
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-agent-scope-dangling-"));
     const workspaceDir = path.join(tempRoot, "vanished-workspace");
     const workspaceAliasDir = path.join(tempRoot, "workspace-alias");
     try {
@@ -668,7 +668,7 @@ describe("resolveAgentIdByWorkspacePath", () => {
         workspaceAliasDir,
         process.platform === "win32" ? "junction" : "dir",
       );
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { entries: { ops: { workspace: workspaceAliasDir } } },
       };
 
@@ -683,7 +683,7 @@ describe("resolveAgentIdByWorkspacePath", () => {
     const alias = path.join(root, "alias");
     try {
       fs.symlinkSync(alias, alias, process.platform === "win32" ? "junction" : "dir");
-      const cfg: AurotroneConfig = { agents: { entries: { ops: { workspace: alias } } } };
+      const cfg: MaxConfig = { agents: { entries: { ops: { workspace: alias } } } };
 
       expect(resolveAgentIdByWorkspacePath(cfg, alias)).toBe("ops");
       expect(resolveAgentIdByWorkspacePath(cfg, path.join(root, "other"))).toBeUndefined();

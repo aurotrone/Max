@@ -33,7 +33,7 @@ type Props = {
 };
 
 defineSolidBridge<Props>(
-  "aurotrone-app-topbar",
+  "max-app-topbar",
   (props, host) => {
     host.style.display = "contents";
     const floatingNotice = () =>
@@ -54,7 +54,7 @@ defineSolidBridge<Props>(
           <Show
             when={props.floating && props.onBack}
             fallback={
-              <aurotrone-tooltip>
+              <max-tooltip>
                 <span slot="content">
                   <ShortcutHint
                     label={props.navDrawerOpen ? t("nav.collapse") : t("nav.expand")}
@@ -67,7 +67,7 @@ defineSolidBridge<Props>(
                   status={props.floating ? undefined : props.gatewayStatus?.kind}
                   onToggle={(trigger) => props.onToggleDrawer?.(trigger)}
                 />
-              </aurotrone-tooltip>
+              </max-tooltip>
             }
           >
             <button
@@ -113,7 +113,7 @@ defineSolidBridge<Props>(
                   <GatewayStatus {...props.gatewayStatus!} />
                 </div>
               </Show>
-              <div class="topbar-brand" aria-label="Aurotrone">
+              <div class="topbar-brand" aria-label="Max">
                 <img
                   class="topbar-brand__logo"
                   src={controlUiPublicAssetPath("apple-touch-icon.png", props.resourceBasePath)}
@@ -121,7 +121,7 @@ defineSolidBridge<Props>(
                   alt=""
                   aria-hidden="true"
                 />
-                <span class="topbar-brand__title">Aurotrone</span>
+                <span class="topbar-brand__title">Max</span>
                 <Show when={props.environment}>
                   {(environment) => (
                     <span class="control-ui-environment-pill">{environment().label}</span>
@@ -138,7 +138,7 @@ defineSolidBridge<Props>(
               />
             </Show>
             {props.newSessionAction?.()}
-            <aurotrone-tooltip prop:content={t("chat.commandPaletteTitle")}>
+            <max-tooltip prop:content={t("chat.commandPaletteTitle")}>
               <span slot="content">
                 <ShortcutText
                   fallback={t("chat.openCommandPalette")}
@@ -153,7 +153,7 @@ defineSolidBridge<Props>(
               >
                 <Icon name="search" />
               </button>
-            </aurotrone-tooltip>
+            </max-tooltip>
           </div>
         </div>
         {}

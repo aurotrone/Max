@@ -19,7 +19,7 @@ let stateDir: string;
 let npmRoot: string;
 let projectsDir: string;
 beforeEach(() => {
-  stateDir = tempDirs.make("aurotrone-npm-project-roots-");
+  stateDir = tempDirs.make("max-npm-project-roots-");
   npmRoot = path.join(stateDir, "npm");
   projectsDir = resolvePluginNpmProjectsDir(npmRoot);
 });
@@ -78,7 +78,7 @@ it("does not discover stale roots for empty records and warns before unreadable-
     projectDir("stale"),
   ]);
   expect(warning).toHaveBeenCalledWith(expect.stringContaining("could not be read"), {
-    code: "AUROTRONE_PLUGIN_NPM_ROOTS_FALLBACK",
+    code: "MAX_PLUGIN_NPM_ROOTS_FALLBACK",
   });
 });
 
@@ -86,7 +86,7 @@ it.each(["flat", "generation"] as const)("recovers bytes from published %s proje
   const packageName = "@fixture/published";
   const packageDir = writePlugin(packageName);
   const flatRoot = projectDir(packageName);
-  const stageRoot = path.join(projectsDir, ".aurotrone-install-stage-fixture");
+  const stageRoot = path.join(projectsDir, ".max-install-stage-fixture");
   const packageRelative = path.relative(flatRoot, packageDir);
   const readBytes = (root: string) =>
     fs.readFileSync(path.join(root, packageRelative, "package.json"));
@@ -113,8 +113,8 @@ it("retains legacy recovery and excludes complete custody directories and substi
   const packageDir = writePlugin(packageName);
   const projectRoot = projectDir(packageName);
   for (const name of [
-    ".aurotrone-install-backup-fixture",
-    "_aurotrone-quarantined-npm-projects",
+    ".max-install-backup-fixture",
+    "_max-quarantined-npm-projects",
     "arbitrary",
   ]) {
     fs.cpSync(projectRoot, path.join(projectsDir, name), { recursive: true });

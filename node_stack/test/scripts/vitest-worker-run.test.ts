@@ -26,7 +26,7 @@ kill -KILL "$tracer"
 exit 7`;
     fs.writeFileSync(compiler, `#!/bin/sh -e\n${script}\n`, { mode: 0o700 });
     const owner = createVitestWorkerRun(
-      { ...process.env, AUROTRONE_VITEST_COMPILER_TRACE_DIR: directory },
+      { ...process.env, MAX_VITEST_COMPILER_TRACE_DIR: directory },
       undefined,
       "full",
       compiler,

@@ -4,15 +4,15 @@ import { afterAll, expect, it, vi } from "vitest";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import type { SqlConnection } from "../../infra/sql-connection.js";
-import { invalidateAurotroneAgentCanonicalValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
+import { invalidateMaxAgentCanonicalValidation } from "../../state/max-agent-db-validation-cache.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
   assignSessionOwner,
@@ -35,19 +35,19 @@ import {
 } from "./session-canonical-key.js";
 import type { SessionEntry } from "./types.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cold-session-keys-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-cold-session-keys-");
 
 function closeColdDatabases() {
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
 }
 
 function createScope(entry?: Partial<SessionEntry>, sessionKey = "agent:main:cold-key") {
   const stateDir = sessionDirs.make();
   const scope = {
     agentId: "main",
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
-    storePath: path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite"),
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
+    storePath: path.join(stateDir, "agents/main/agent/max-agent.sqlite"),
     sessionKey,
   };
   if (entry) {
@@ -83,7 +83,7 @@ function rootRows(db: SqlConnection) {
 }
 
 function open(scope: ReturnType<typeof createScope>) {
-  return openAurotroneAgentDatabase({ ...scope, path: scope.storePath });
+  return openMaxAgentDatabase({ ...scope, path: scope.storePath });
 }
 
 function list(scope: ReturnType<typeof createScope>, clone?: boolean) {
@@ -121,7 +121,7 @@ it("keeps timestamp-mismatched keys without strengthening Doctor validation", ()
   const scope = createScope({});
   const database = open(scope);
   updateRow(database.db, scope.sessionKey, "updated_at = 2, entry_valid = 1");
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   const held = open(scope);
   expect(list(scope)).toEqual([]);
   const cached = readSessionEntryCache(held, { cache: true });
@@ -142,10 +142,10 @@ it.each([false, true])(
         "UPDATE session_nodes SET entry_json = entry_json || ' '; UPDATE session_nodes SET entry_valid = 1",
       );
       markCanonicalSessionValidationPending(pending, [scope.sessionKey]);
-      closeAurotroneAgentDatabaseByPath(scope.storePath);
+      closeMaxAgentDatabaseByPath(scope.storePath);
     } else {
-      invalidateAurotroneAgentCanonicalValidation(pending);
-      closeAurotroneAgentDatabasesForTest();
+      invalidateMaxAgentCanonicalValidation(pending);
+      closeMaxAgentDatabasesForTest();
     }
     open(scope);
     using writer = openNodeSqliteDatabase(scope.storePath);
@@ -187,10 +187,10 @@ it("does not publish a partial snapshot after a later malformed row", () => {
   const database = open(scope);
   markCanonicalSessionValidationPending(database, [otherKey]);
   updateRow(database.db, otherKey, "entry_json = '{'");
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   const held = open(scope);
-  expect(() => list(scope)).toThrow("aurotrone doctor --fix");
-  expect(() => list(scope)).toThrow("aurotrone doctor --fix");
+  expect(() => list(scope)).toThrow("max doctor --fix");
+  expect(() => list(scope)).toThrow("max doctor --fix");
   for (const [key, id] of [
     [scope.sessionKey, "cold-key"],
     [otherKey, "later"],
@@ -222,12 +222,12 @@ it("revalidates a changed policy before writing a literal main transcript root",
   const otherEntry = { sessionId: "later", updatedAt: 1 };
   seed(scope, otherEntry, otherKey);
   const database = open(scope);
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (writer) => ensureTranscriptSessionRoot(writer, { ...scope, sessionId: "cold-key" }, 1),
     { ...scope, path: scope.storePath },
   );
   const append = () =>
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (writer) =>
         appendTranscriptEventInTransaction(
           writer,
@@ -255,7 +255,7 @@ it("revalidates a changed policy before writing a literal main transcript root",
 it("limits window lookups to placeholders during scans and keeps every binding for certification", () => {
   const scope = createScope({ updatedAt: 1 });
   const placeholder = "agent:main:retained";
-  runAurotroneAgentWriteTransaction((database) => {
+  runMaxAgentWriteTransaction((database) => {
     ensureTranscriptSessionRoot(database, { ...scope, sessionId: "cold-key" }, 1);
     ensureTranscriptSessionRoot(
       database,
@@ -296,7 +296,7 @@ it("decodes cold list metadata once and preserves projected values with a retain
     promptedAt: 3,
   });
   const placeholderKey = "agent:main:retained";
-  runAurotroneAgentWriteTransaction((database) => {
+  runMaxAgentWriteTransaction((database) => {
     ensureTranscriptSessionRoot(
       database,
       { ...scope, sessionKey: placeholderKey, sessionId: "retained" },
@@ -341,7 +341,7 @@ it("omits saved prompts before decoding keys but retains them for Doctor", async
     { ...scope, sessionKey: "agent:main:unrelated" },
     { sessionId: "unrelated", updatedAt: 2, skillsSnapshot: { prompt, skills: [] } },
   );
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   closeColdDatabases();
 
   {

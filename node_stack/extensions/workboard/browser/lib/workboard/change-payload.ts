@@ -1,5 +1,5 @@
-import type { WorkboardChange } from "@aurotrone/workboard-contract";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { WorkboardChange } from "@max/workboard-contract";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 function isOptionalRevision(value: unknown): value is number | undefined {
   return (

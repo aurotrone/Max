@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createRetainedOperation, mapRetainedOperation } from "@aurotrone/worker-runtime/lifecycle";
+import { createRetainedOperation, mapRetainedOperation } from "@max/worker-runtime/lifecycle";
 import { expect, it } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type {

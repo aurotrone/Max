@@ -11,10 +11,10 @@ describe("upgrade survivor live model selection", () => {
   it("selects provider keys and unique artifacts without leaking credentials", () => {
     const selection = resolveLiveModels({
       ...keys,
-      AUROTRONE_UPGRADE_SURVIVOR_LIVE_MODELS:
+      MAX_UPGRADE_SURVIVOR_LIVE_MODELS:
         " \topenai/gpt-5.5\nanthropic/claude-opus-5  google/gemini-3.1-pro-preview openai/gpt-4.1 ",
     });
-    expect(selection.source).toBe("AUROTRONE_UPGRADE_SURVIVOR_LIVE_MODELS");
+    expect(selection.source).toBe("MAX_UPGRADE_SURVIVOR_LIVE_MODELS");
     expect(selection.models).toEqual([
       {
         model: "openai/gpt-5.5",
@@ -46,23 +46,23 @@ describe("upgrade survivor live model selection", () => {
 
   it("preserves legacy defaults and overrides, with explicit models taking precedence", () => {
     expect(resolveLiveModels({}).models).toEqual([]);
-    const legacy = { ...keys, AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI: "1" };
+    const legacy = { ...keys, MAX_UPGRADE_SURVIVOR_LIVE_OPENAI: "1" };
     expect(resolveLiveModels(legacy)).toMatchObject({
-      source: "AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI",
+      source: "MAX_UPGRADE_SURVIVOR_LIVE_OPENAI",
       overridesLiveOpenai: false,
       models: [{ model: "openai/gpt-5.5", artifact: "live-openai" }],
     });
     expect(
       resolveLiveModels({
         ...legacy,
-        AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI_MODEL: "openai/gpt-4.1",
+        MAX_UPGRADE_SURVIVOR_LIVE_OPENAI_MODEL: "openai/gpt-4.1",
       }).models[0]?.model,
     ).toBe("openai/gpt-4.1");
     expect(
       resolveLiveModels({
         ...legacy,
         OPENAI_API_KEY: "",
-        AUROTRONE_UPGRADE_SURVIVOR_LIVE_MODELS: "google/gemini-3.1-pro-preview",
+        MAX_UPGRADE_SURVIVOR_LIVE_MODELS: "google/gemini-3.1-pro-preview",
       }),
     ).toMatchObject({ overridesLiveOpenai: true, models: [{ provider: "google" }] });
   });
@@ -83,7 +83,7 @@ describe("upgrade survivor live model selection", () => {
         resolveLiveModels({
           ...keys,
           OPENAI_API_KEY: key,
-          AUROTRONE_UPGRADE_SURVIVOR_LIVE_MODELS: models,
+          MAX_UPGRADE_SURVIVOR_LIVE_MODELS: models,
         }),
       ).toThrow(error);
     },

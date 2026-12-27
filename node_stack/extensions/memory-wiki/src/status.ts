@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createPermitPool, runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { listActiveMemoryPublicArtifacts } from "aurotrone/plugin-sdk/memory-host-core";
-import { pathExists } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { AurotroneConfig } from "../api.js";
+import { createPermitPool, runTasksWithConcurrency } from "max/plugin-sdk/concurrency-runtime";
+import { listActiveMemoryPublicArtifacts } from "max/plugin-sdk/memory-host-core";
+import { pathExists } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "../api.js";
 import { listMemoryWikiPageFiles } from "./bounded-walk.js";
 import { filterMemoryWikiBridgeArtifacts, resolveMemoryWikiVaultAgentId } from "./bridge.js";
 import type { ResolvedMemoryWikiConfig } from "./config.js";
@@ -14,7 +14,7 @@ import { probeObsidianCli } from "./obsidian.js";
 import { WIKI_PAGE_GROUPS, type WikiPageKind } from "./wiki-page-kinds.js";
 
 const STATUS_WARNING_FIXES = {
-  "vault-missing": "Run `aurotrone wiki init` to create the vault layout.",
+  "vault-missing": "Run `max wiki init` to create the vault layout.",
   "obsidian-cli-missing": "Install the official Obsidian CLI or disable `obsidian.useOfficialCli`.",
   "bridge-disabled":
     "Enable `plugins.entries.memory-wiki.config.bridge.enabled` or switch vaultMode away from `bridge`.",
@@ -38,7 +38,7 @@ export type MemoryWikiStatus = Awaited<ReturnType<typeof resolveMemoryWikiStatus
 export type MemoryWikiDoctorReport = ReturnType<typeof buildMemoryWikiDoctorReport>;
 
 type MemoryWikiStatusOptions = {
-  appConfig?: AurotroneConfig;
+  appConfig?: MaxConfig;
   callerAgentId?: string;
 };
 

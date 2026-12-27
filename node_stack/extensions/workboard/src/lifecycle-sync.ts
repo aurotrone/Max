@@ -1,13 +1,13 @@
 import { AsyncResource } from "node:async_hooks";
-import type { WorkboardCard } from "@aurotrone/workboard-contract";
+import type { WorkboardCard } from "@max/workboard-contract";
 import {
   isAgentLifecycleYieldedWaiting,
   resolveAgentRunLifecycleTerminalFacts,
-} from "aurotrone/plugin-sdk/agent-lifecycle";
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
-import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { AurotronePluginApi, AurotronePluginService } from "../api.js";
+} from "max/plugin-sdk/agent-lifecycle";
+import { resolveGlobalSingleton } from "max/plugin-sdk/global-singleton";
+import { parseAgentSessionKey } from "max/plugin-sdk/routing";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import type { MaxPluginApi, MaxPluginService } from "../api.js";
 import {
   cleanupWorkboardCardWorktree,
   isWorkboardWorktreeCleanupCandidate,
@@ -30,7 +30,7 @@ const workboardLifecycleGatewayState = resolveGlobalSingleton<{
   abortSignal?: AbortSignal;
   onRunSettled?: WorkboardRunSettledHandler;
 }>(
-  Symbol.for("aurotrone.workboard.lifecycleGatewayState"),
+  Symbol.for("max.workboard.lifecycleGatewayState"),
   () => ({ ready: false }),
   (state) => {
     state.ready = false;
@@ -88,11 +88,11 @@ type WorkboardLifecycleMatchHandler = (input: {
 }) => Promise<void>;
 
 type WorkboardRunEvent = Parameters<
-  Parameters<AurotronePluginApi["agent"]["events"]["registerAgentEventSubscription"]>[0]["handle"]
+  Parameters<MaxPluginApi["agent"]["events"]["registerAgentEventSubscription"]>[0]["handle"]
 >[0];
 type WorkboardRunSettledHandler = (event: WorkboardRunEvent) => Promise<void>;
 
-type WorkboardLifecycleService = AurotronePluginService & {
+type WorkboardLifecycleService = MaxPluginService & {
   stop: () => void;
   onGatewayStart: (abortSignal?: AbortSignal) => void;
   onGatewayStop: () => void;
@@ -176,7 +176,7 @@ export async function syncWorkboardSubagentEnded(params: {
   store: WorkboardStore;
   runtime?: {
     worktrees: WorkboardWorktreeCleanupRuntime;
-    subagent: Pick<AurotronePluginApi["runtime"]["subagent"], "waitForRun">;
+    subagent: Pick<MaxPluginApi["runtime"]["subagent"], "waitForRun">;
   };
   event: {
     targetSessionKey: string;
@@ -311,9 +311,9 @@ function normalizeSession(value: unknown): WorkboardLifecycleSession | undefined
 }
 
 export async function readWorkboardLifecycleSessions(
-  gateway: Pick<AurotronePluginApi["runtime"]["gateway"], "isAvailable"> & {
+  gateway: Pick<MaxPluginApi["runtime"]["gateway"], "isAvailable"> & {
     request: (
-      ...args: Parameters<AurotronePluginApi["runtime"]["gateway"]["request"]>
+      ...args: Parameters<MaxPluginApi["runtime"]["gateway"]["request"]>
     ) => Promise<unknown>;
   },
   options: WorkboardLifecycleSessionReadOptions,

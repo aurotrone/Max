@@ -1,10 +1,10 @@
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { ResolvedBrowserProfile } from "./browser/config.js";
 import { parseBrowserErrorPayload, type BrowserErrorPayload } from "./browser/errors.js";
 
 export const BROWSER_PROXY_ERROR_ENVELOPE = "browser-v1" as const;
 export const BROWSER_PROXY_UPLOAD_ENVELOPE = "browser-upload-v1" as const;
-export const BROWSER_PROXY_OWNED_TAB_CLOSE_PATH = "/__aurotrone/session-tab/close-owned";
+export const BROWSER_PROXY_OWNED_TAB_CLOSE_PATH = "/__max/session-tab/close-owned";
 
 export const BROWSER_PROXY_MAX_FILE_BYTES = 10 * 1024 * 1024;
 const BROWSER_PROXY_MAX_TOTAL_FILE_BYTES = 16 * 1024 * 1024;
@@ -141,7 +141,7 @@ export function parseBrowserProxyRoute(value: unknown): BrowserProxyRoute | unde
     typeof route.profile !== "string" ||
     !route.profile ||
     route.profile.trim() !== route.profile ||
-    (route.driver !== "aurotrone" &&
+    (route.driver !== "max" &&
       route.driver !== "existing-session" &&
       route.driver !== "extension")
   ) {

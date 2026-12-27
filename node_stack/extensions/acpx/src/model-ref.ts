@@ -15,7 +15,7 @@ export function withAcpxSessionOptions(input: EnsureInput): DelegateEnsureInput 
   return { ...rest, ...(sessionOptions ? { sessionOptions } : {}) };
 }
 
-export async function withAurotroneModelRef<T>(
+export async function withMaxModelRef<T>(
   requested: string,
   apply: (model: string) => Promise<T>,
 ): Promise<T> {
@@ -46,7 +46,7 @@ export async function ensureSessionWithModelRef(
   const requested = input.model?.trim();
   try {
     return requested
-      ? await withAurotroneModelRef(requested, ensure)
+      ? await withMaxModelRef(requested, ensure)
       : await ensureSession(withAcpxSessionOptions(input));
   } catch (error) {
     if (

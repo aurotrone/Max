@@ -297,7 +297,7 @@ describe("managed worktrees Workboard-owner product proof", () => {
     { timeout: 240_000 },
     async ({ signal }) => {
       const canonicalTmp = await fs.realpath(os.tmpdir());
-      const fixtureRoot = tempDirs.make("aurotrone-managed-worktree-workboard-", canonicalTmp);
+      const fixtureRoot = tempDirs.make("max-managed-worktree-workboard-", canonicalTmp);
       const repo = await initializeRepositoryWithOrigin(fixtureRoot);
       const activeHarness = await startHarness();
       const stateDir = path.join(await fs.realpath(activeHarness.gateway.tempRoot), "state");
@@ -320,7 +320,7 @@ describe("managed worktrees Workboard-owner product proof", () => {
       const dispatchedWorkspace = dispatchedCard?.metadata?.automation?.workspace;
       expect(dispatchedWorkspace).toMatchObject({
         kind: "worktree",
-        branch: `aurotrone/${name}`,
+        branch: `max/${name}`,
         sourcePath: repo,
         sourceBranch: "main",
       });
@@ -332,7 +332,7 @@ describe("managed worktrees Workboard-owner product proof", () => {
       );
       expect(activeRecord).toMatchObject({
         name,
-        branch: `aurotrone/${name}`,
+        branch: `max/${name}`,
         repoRoot: repo,
         ownerKind: "workboard",
         ownerId: card.id,
@@ -354,7 +354,7 @@ describe("managed worktrees Workboard-owner product proof", () => {
       });
       expect(removed).toMatchObject({
         id: activeRecord?.id,
-        snapshotRef: `refs/aurotrone/snapshots/clean-v1/${activeRecord?.id}`,
+        snapshotRef: `refs/max/snapshots/clean-v1/${activeRecord?.id}`,
         removedAt: expect.any(Number),
         runEndCleanup: {
           outcome: "removed-lossless",

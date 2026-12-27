@@ -97,14 +97,14 @@ const {
 });
 
 const mockedModuleIds = [
-  "@aurotrone/proxyline/dispatcher-brand",
+  "@max/proxyline/dispatcher-brand",
   "node:net",
   "./proxy-env.js",
   "./undici-runtime.js",
   "../wsl.js",
 ] as const;
 
-vi.mock("@aurotrone/proxyline/dispatcher-brand", () => ({
+vi.mock("@max/proxyline/dispatcher-brand", () => ({
   isProxylineDispatcher,
 }));
 
@@ -345,7 +345,7 @@ describe("forceResetGlobalDispatcher", () => {
     expect(setGlobalDispatcher).not.toHaveBeenCalled();
   });
 
-  it("restores a direct Agent when clearing a proxy dispatcher installed by Aurotrone", () => {
+  it("restores a direct Agent when clearing a proxy dispatcher installed by Max", () => {
     vi.mocked(resolveEnvHttpProxyAgentOptions).mockReturnValue(DEFAULT_PROXY_OPTIONS);
     api.ensureGlobalUndiciEnvProxyDispatcher();
     expect(getCurrentDispatcher()).toBeInstanceOf(EnvHttpProxyAgent);

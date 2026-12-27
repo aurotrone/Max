@@ -69,7 +69,7 @@ describe("ensurePlaywrightChromium", () => {
 
   it.each([
     [{ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: "/snap/bin/chromium" }, 1],
-    [{ AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM: "1" }, 0],
+    [{ MAX_UI_E2E_ALLOW_MISSING_CHROMIUM: "1" }, 0],
   ] as const)("does not launch missing browsers: %j", (env, status) => {
     const spawnSync = vi.fn();
 

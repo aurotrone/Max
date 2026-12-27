@@ -13,7 +13,7 @@ The Canvas plugin owns this presentation path. It is not a standalone visual
 workspace.
 
 The recommended agent path is [`show_widget`](/tools/show-widget) with
-`presentation.target: "node_panel"`. Aurotrone stores the widget as a hosted
+`presentation.target: "node_panel"`. Max stores the widget as a hosted
 document, selects a connected macOS node, opens the panel, and navigates it to
 that document. If no eligible Mac is connected or presentation fails, the
 widget still appears inline in chat and the tool result explains how to retry.
@@ -46,7 +46,7 @@ Ask the agent to use `show_widget` and target the node panel. The tool exposes
 }
 ```
 
-The result identifies the selected Mac when presentation succeeds. Aurotrone
+The result identifies the selected Mac when presentation succeeds. Max
 currently selects only a connected macOS node that declares `canvas.present`.
 
 ## Node commands
@@ -54,9 +54,9 @@ currently selects only a connected macOS node that declares `canvas.present`.
 The paired-node command surface contains three commands:
 
 ```bash
-aurotrone nodes canvas present --node <id>
-aurotrone nodes canvas navigate --node <id> "/__aurotrone__/canvas/documents/<document-id>/index.html"
-aurotrone nodes canvas hide --node <id>
+max nodes canvas present --node <id>
+max nodes canvas navigate --node <id> "/__max__/canvas/documents/<document-id>/index.html"
+max nodes canvas hide --node <id>
 ```
 
 - `canvas.present` shows the panel. It also accepts the existing optional
@@ -65,7 +65,7 @@ aurotrone nodes canvas hide --node <id>
   URL.
 - `canvas.hide` hides the panel without changing its current document.
 
-Hosted paths under `/__aurotrone__/canvas/` are resolved through the node
+Hosted paths under `/__max__/canvas/` are resolved through the node
 session's current scoped `pluginSurfaceUrls.canvas` URL. The app refreshes that
 short-lived capability before navigation. Callers should pass the document
 path, not construct or copy a capability URL.
@@ -73,7 +73,7 @@ path, not construct or copy a capability URL.
 The app-local scheme remains available for app-owned content:
 
 ```text
-aurotrone-canvas://<session>/<path>
+max-canvas://<session>/<path>
 ```
 
 Files addressed by that scheme must remain inside the session's Canvas root in
@@ -81,7 +81,7 @@ Application Support. Directory traversal is blocked.
 
 ## Migrating documents from a custom root
 
-Run `aurotrone doctor --fix` to move documents from the retired
+Run `max doctor --fix` to move documents from the retired
 `plugins.entries.canvas.config.host.root` (or the older `canvasHost.root`) into
 the state directory's `canvas/documents` folder. An explicit plugin root takes
 precedence over the older setting. Doctor removes the root setting only after no

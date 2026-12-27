@@ -19,7 +19,7 @@ import {
   prepareChildSessionPublication,
 } from "../../channels/message-access/child-session-publication.js";
 import { ChannelRunAuthorizationError } from "../../channels/message-access/run-authorization-error.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   readGatewayLocalUserIngressFacts,
   type GatewayLocalUserIngress,
@@ -77,7 +77,7 @@ function consumeChannelRunAdmission(
 }
 
 export function prepareChannelRunAdmission(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sourceContext?: object;
   runId: string;
   agentId: string;

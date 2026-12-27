@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
+import { expectDefined } from "@max/normalization-core";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { fnv1aUtf16 } from "../shared/fnv1a.js";
 import { CONFIG_DIR } from "../utils.js";
 import { ignoreMissingPath } from "./errno.js";
@@ -38,7 +38,7 @@ export function normalizeWideAreaDomain(raw?: string | null): string | null {
 export function resolveWideAreaDiscoveryDomain(params?: {
   configDomain?: string | null;
 }): string | null {
-  const candidate = params?.configDomain ?? process.env.AUROTRONE_WIDE_AREA_DOMAIN ?? null;
+  const candidate = params?.configDomain ?? process.env.MAX_WIDE_AREA_DOMAIN ?? null;
   try {
     return normalizeWideAreaDomain(candidate);
   } catch {
@@ -66,7 +66,7 @@ export async function replaceWideAreaZoneFile(zonePath: string, content: string)
     preserveExistingMode: true,
     syncTempFile: true,
     syncParentDir: true,
-    tempPrefix: ".aurotrone-dns-zone",
+    tempPrefix: ".max-dns-zone",
   });
 }
 
@@ -85,7 +85,7 @@ function txtQuote(value: string): string {
 }
 
 function extractContentHash(zoneText: string): string | null {
-  const match = zoneText.match(/^\s*;\s*aurotrone-content-hash:\s*(\S+)\s*$/m);
+  const match = zoneText.match(/^\s*;\s*max-content-hash:\s*(\S+)\s*$/m);
   return match?.[1] ?? null;
 }
 
@@ -106,9 +106,9 @@ export type WideAreaGatewayZoneOpts = {
 export function renderWideAreaGatewayZoneText(
   opts: WideAreaGatewayZoneOpts & { serial: number },
 ): string {
-  const hostname = os.hostname().split(".")[0] ?? "aurotrone";
-  const hostLabel = dnsLabel(hostname, "aurotrone");
-  const instanceLabel = dnsLabel(`${hostname}-gateway`, "aurotrone-gw");
+  const hostname = os.hostname().split(".")[0] ?? "max";
+  const hostLabel = dnsLabel(hostname, "max");
+  const instanceLabel = dnsLabel(`${hostname}-gateway`, "max-gw");
   const domain = normalizeWideAreaDomain(opts.domain) ?? "local.";
 
   const txt = [
@@ -149,9 +149,9 @@ export function renderWideAreaGatewayZoneText(
     records.push(`${hostLabel} IN AAAA ${opts.tailnetIPv6}`);
   }
 
-  records.push(`_aurotrone-gw._tcp IN PTR ${instanceLabel}._aurotrone-gw._tcp`);
-  records.push(`${instanceLabel}._aurotrone-gw._tcp IN SRV 0 0 ${opts.gatewayPort} ${hostLabel}`);
-  records.push(`${instanceLabel}._aurotrone-gw._tcp IN TXT ${txt.map(txtQuote).join(" ")}`);
+  records.push(`_max-gw._tcp IN PTR ${instanceLabel}._max-gw._tcp`);
+  records.push(`${instanceLabel}._max-gw._tcp IN SRV 0 0 ${opts.gatewayPort} ${hostLabel}`);
+  records.push(`${instanceLabel}._max-gw._tcp IN TXT ${txt.map(txtQuote).join(" ")}`);
 
   const contentBody = `${records.join("\n")}\n`;
   const hashBody = `${records
@@ -161,7 +161,7 @@ export function renderWideAreaGatewayZoneText(
     .join("\n")}\n`;
   const contentHash = fnv1aUtf16(hashBody).toString(16).padStart(8, "0");
 
-  return `; aurotrone-content-hash: ${contentHash}\n${contentBody}`;
+  return `; max-content-hash: ${contentHash}\n${contentBody}`;
 }
 
 export async function writeWideAreaGatewayZone(

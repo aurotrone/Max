@@ -1,16 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { parseJsonWithJson5Fallback } from "../utils/parse-json-compat.js";
 import { resolveConfigIncludes } from "./includes.js";
 import { resolveConfigForRead } from "./io.read-helpers.js";
 import { resolveConfigPath, resolveIncludeRoots } from "./paths.js";
 import { setConfigResolutionFacts } from "./resolution-facts.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 const GATEWAY_DISPATCH_SHELL_ENV_EXPECTED_KEYS = [
-  "AUROTRONE_GATEWAY_TOKEN",
-  "AUROTRONE_GATEWAY_PASSWORD",
+  "MAX_GATEWAY_TOKEN",
+  "MAX_GATEWAY_PASSWORD",
 ] as const;
 
 const GATEWAY_DISPATCH_TOP_LEVEL_KEYS = [
@@ -28,7 +28,7 @@ type GatewayDispatchConfigReadOptions = {
   env?: NodeJS.ProcessEnv;
 };
 
-function resolveGatewayDispatchConfig(value: unknown, env: NodeJS.ProcessEnv): AurotroneConfig {
+function resolveGatewayDispatchConfig(value: unknown, env: NodeJS.ProcessEnv): MaxConfig {
   if (!isRecord(value)) {
     return {};
   }
@@ -39,7 +39,7 @@ function resolveGatewayDispatchConfig(value: unknown, env: NodeJS.ProcessEnv): A
     }
   }
   const { resolvedConfigRaw, resolutionFacts } = resolveConfigForRead(projected, env);
-  const config = resolvedConfigRaw as AurotroneConfig;
+  const config = resolvedConfigRaw as MaxConfig;
   if (config.session?.mainKey !== undefined) {
     config.session.mainKey = "main";
   }
@@ -48,7 +48,7 @@ function resolveGatewayDispatchConfig(value: unknown, env: NodeJS.ProcessEnv): A
 }
 
 function readRawGatewayDispatchConfig(options: GatewayDispatchConfigReadOptions = {}): {
-  config: AurotroneConfig;
+  config: MaxConfig;
   configPath: string;
 } {
   const env = options.env ?? process.env;
@@ -70,13 +70,13 @@ function readRawGatewayDispatchConfig(options: GatewayDispatchConfigReadOptions 
 
 export function readGatewayDispatchConfig(
   options: GatewayDispatchConfigReadOptions = {},
-): AurotroneConfig {
+): MaxConfig {
   return readRawGatewayDispatchConfig(options).config;
 }
 
 export async function readGatewayDispatchConfigWithShellEnvFallback(
   options: GatewayDispatchConfigReadOptions = {},
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   const env = options.env ?? process.env;
   const firstRead = readRawGatewayDispatchConfig(options);
   const {

@@ -2,12 +2,12 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   normalizeUniqueStringEntries,
   normalizeUniqueTrimmedStringList,
-} from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   NODE_AGENT_CLI_CLAUDE_RUN_COMMAND,
   NODE_BROWSER_PROXY_COMMANDS,
@@ -343,7 +343,7 @@ function hasTalkSurface(node?: NodeCommandPolicyNode): boolean {
 }
 
 function resolveNodeCommandAllowlistInternal(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   node?: NodeCommandPolicyNode,
   source: "device" | "pairing" | "ssh" = "device",
 ): Set<string> {
@@ -403,20 +403,20 @@ function resolveNodeCommandAllowlistInternal(
 }
 
 export function resolveNodeCommandAllowlist(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   node?: NodeCommandPolicyNode,
 ): Set<string> {
   return resolveNodeCommandAllowlistInternal(cfg, node);
 }
 
-export function resolveSshNodeCommands(cfg: AurotroneConfig) {
+export function resolveSshNodeCommands(cfg: MaxConfig) {
   return resolveNodeCommandAllowlistInternal(cfg, undefined, "ssh").has("system.run")
     ? ["system.run"]
     : [];
 }
 
 export function resolveNodePairingCommandAllowlist(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   node?: NodeCommandPolicyNode,
 ): Set<string> {
   return resolveNodeCommandAllowlistInternal(cfg, node, "pairing");
@@ -492,15 +492,15 @@ function formatRequiredNodeCommandUnavailable(
       (entry) => entry.command.command === command,
     )?.pluginId;
     if (pluginId === "codex") {
-      return "This model uses the Codex harness, which is unavailable on this device. Install it on that node (aurotrone plugins install @aurotrone/codex), or enable an existing install (aurotrone plugins enable codex). Then restart the node (aurotrone node restart) and approve its updated command surface, or choose a model using the Aurotrone harness.";
+      return "This model uses the Codex harness, which is unavailable on this device. Install it on that node (max plugins install @max/codex), or enable an existing install (max plugins enable codex). Then restart the node (max node restart) and approve its updated command surface, or choose a model using the Max harness.";
     }
     const enable = pluginId
-      ? `enable the ${pluginId} plugin on that node (aurotrone plugins enable ${pluginId})`
+      ? `enable the ${pluginId} plugin on that node (max plugins enable ${pluginId})`
       : "enable the plugin or node capability that provides this command on that node";
-    return `${prefix} is not advertised by node ${nodeId}; ${enable}, then restart the node (aurotrone node restart) and approve its updated command surface`;
+    return `${prefix} is not advertised by node ${nodeId}; ${enable}, then restart the node (max node restart) and approve its updated command surface`;
   }
   if (state === "pending-approval") {
-    return `${prefix} is awaiting pairing approval for node ${nodeId}; find its updated command surface request with aurotrone nodes pending, then run aurotrone nodes approve <requestId>`;
+    return `${prefix} is awaiting pairing approval for node ${nodeId}; find its updated command surface request with max nodes pending, then run max nodes approve <requestId>`;
   }
   return `${prefix} is blocked by Gateway policy for node ${nodeId}; allow it in gateway.nodes.commands.allow and remove any matching gateway.nodes.commands.deny entry`;
 }

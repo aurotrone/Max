@@ -3,7 +3,7 @@ import { sanitizeTerminalText, terminalText } from "../../packages/terminal-core
 import { listChatChannels } from "../channels/chat-meta.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { CONFIG_PATH } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isBlockedObjectKey } from "../infra/prototype-keys.js";
 import { displayPath } from "../utils.js";
 import { configurePrompts as prompts } from "./configure.prompts.js";
@@ -17,7 +17,7 @@ type ChannelRemovalSelectValue = { kind: "channel"; id: string } | { kind: "done
 const RESERVED_CHANNEL_CONFIG_KEYS = new Set(["defaults", "modelByChannel"]);
 
 function listConfiguredChannelRemovalChoices(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): ConfiguredChannelRemovalChoice[] {
   const channels = cfg.channels;
   if (!channels) {
@@ -53,7 +53,7 @@ function compareChannelRemovalChoices(
   );
 }
 
-export async function removeChannelConfigWizard(cfg: AurotroneConfig): Promise<AurotroneConfig> {
+export async function removeChannelConfigWizard(cfg: MaxConfig): Promise<MaxConfig> {
   const next = { ...cfg };
 
   while (true) {
@@ -61,8 +61,8 @@ export async function removeChannelConfigWizard(cfg: AurotroneConfig): Promise<A
     if (configured.length === 0) {
       note(
         [
-          "No channel config found in aurotrone.json.",
-          `Tip: \`${formatCliCommand("aurotrone channels status")}\` shows what is configured and enabled.`,
+          "No channel config found in max.json.",
+          `Tip: \`${formatCliCommand("max channels status")}\` shows what is configured and enabled.`,
         ].join("\n"),
         "Remove channel",
       );

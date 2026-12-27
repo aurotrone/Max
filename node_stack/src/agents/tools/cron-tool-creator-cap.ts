@@ -111,7 +111,7 @@ export function replaceWithEffectiveCronCreatorToolAllowlist<T extends { name: s
         ...(pluginId ? { pluginId } : {}),
         ...(meta?.ownerUnverified ? { ownerUnverified: true } : {}),
         ...(aliasName && aliasName !== name ? { aliasName } : {}),
-        ...(name === "exec" ? { execOrigin: "aurotrone" as const } : {}),
+        ...(name === "exec" ? { execOrigin: "max" as const } : {}),
         ...(projection?.execTarget ? { execTarget: { ...projection.execTarget } } : {}),
       });
     }
@@ -163,7 +163,7 @@ function normalizeCronCreatorToolsAllow(
     const aliasName =
       typeof tool.aliasName === "string" ? normalizeToolPolicyName(tool.aliasName) : undefined;
     const execOrigin: NormalizedCronCreatorTool["execOrigin"] =
-      tool.execOrigin === "aurotrone" || tool.execOrigin === "native" ? tool.execOrigin : undefined;
+      tool.execOrigin === "max" || tool.execOrigin === "native" ? tool.execOrigin : undefined;
     const execTarget: NormalizedCronCreatorTool["execTarget"] =
       tool.execTarget?.host === "gateway"
         ? {
@@ -198,7 +198,7 @@ export function hasCronCreatorGatewayExecTool(
   return normalizeCronCreatorToolsAllow(entries ?? []).some(
     (tool) =>
       tool.name === "exec" &&
-      (tool.execOrigin === "aurotrone" ||
+      (tool.execOrigin === "max" ||
         (tool.execOrigin === "native" && tool.execTarget?.host === "gateway")),
   );
 }
@@ -207,7 +207,7 @@ export function hasCronCreatorSandboxExecTool(
   entries: readonly CronCreatorToolAllowlistEntry[] | undefined,
 ): boolean {
   return normalizeCronCreatorToolsAllow(entries ?? []).some(
-    (tool) => tool.name === "exec" && tool.execOrigin === "aurotrone" && !tool.execTarget,
+    (tool) => tool.name === "exec" && tool.execOrigin === "max" && !tool.execTarget,
   );
 }
 

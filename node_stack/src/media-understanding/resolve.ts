@@ -1,14 +1,14 @@
-import type { ProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import type { ProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
 import {
   clampPositiveTimerTimeoutMs,
   MAX_TIMER_TIMEOUT_MS,
   resolveTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+} from "@max/normalization-core/number-coercion";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { normalizeMediaExecutionProviderId } from "../../packages/media-understanding-common/src/provider-id.js";
 import {
   mergeProviderRequestHeaders,
@@ -17,7 +17,7 @@ import {
 } from "../agents/provider-request-config.js";
 import type { MsgContext } from "../auto-reply/templating.js";
 import { normalizeChatType } from "../channels/chat-type.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { assertSecretInputResolved } from "../config/types.secrets.js";
 import type {
   MediaUnderstandingConfig,
@@ -97,7 +97,7 @@ export function resolveMediaRuntimeTimeoutMs(timeoutMs: number | undefined): num
 type MediaEntryRunParams = {
   capability: MediaUnderstandingCapability;
   entry: MediaUnderstandingModelConfig;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   config?: MediaUnderstandingConfig;
   request?: { timeoutMs?: number; prompt?: string };
 };
@@ -265,7 +265,7 @@ export function resolveScopeDecision(params: {
 }
 
 export function resolveModelEntries(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   capability: MediaUnderstandingCapability;
   config?: MediaUnderstandingConfig;
   providerRegistry: Map<string, { capabilities?: MediaUnderstandingCapability[] }>;
@@ -329,6 +329,6 @@ export function resolveModelEntries(params: {
   return entries;
 }
 
-export function resolveConcurrency(cfg: AurotroneConfig): number {
+export function resolveConcurrency(cfg: MaxConfig): number {
   return cfg.tools?.media?.concurrency ?? DEFAULT_MEDIA_CONCURRENCY;
 }

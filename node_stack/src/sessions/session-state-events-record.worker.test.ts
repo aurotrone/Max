@@ -2,10 +2,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import * as admission from "../infra/sqlite-worker-operation-admission.js";
 import { holdForeignWriter } from "../infra/sqlite-worker-shared-state-admission.test-support.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { sessionStateRecordOperations } from "./session-state-events-record.worker.js";
 import { listSessionStateEventsSince } from "./session-state-events.js";
 import {
@@ -24,11 +24,11 @@ it.each(["released", "revoked", "held", "lost reply"] as const)(
   "records a session event at most once when the writer reports busy (%s)",
   async (outcome) => {
     const options = createDatabaseOptions();
-    const database = openAurotroneStateDatabase(options);
+    const database = openMaxStateDatabase(options);
     const blocker =
       outcome === "lost reply"
         ? undefined
-        : holdForeignWriter(captureAurotroneStateWorkerContext(options));
+        : holdForeignWriter(captureMaxStateWorkerContext(options));
     const stages: string[] = [];
     const timeouts: (number | undefined)[] = [];
     const lost = Object.assign(new Error("Lost commit reply"), { errcode: 5 });
@@ -51,7 +51,7 @@ it.each(["released", "revoked", "held", "lost reply"] as const)(
             timeouts.push(transaction?.busyTimeoutMs);
             if (blocker && timeouts.length === 1) {
               try {
-                return runAurotroneStateWriteTransaction(
+                return runMaxStateWriteTransaction(
                   operation,
                   { database },
                   { busyTimeoutMs: 0 },
@@ -62,7 +62,7 @@ it.each(["released", "revoked", "held", "lost reply"] as const)(
                 }
               }
             }
-            const result = runAurotroneStateWriteTransaction(operation, { database }, transaction);
+            const result = runMaxStateWriteTransaction(operation, { database }, transaction);
             if (outcome === "lost reply") {
               throw lost;
             }

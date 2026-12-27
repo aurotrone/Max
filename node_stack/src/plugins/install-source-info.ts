@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { normalizeAuroHubSha256Integrity } from "../infra/aurohub-integrity.js";
 import { parseAuroHubPluginSpec } from "../infra/aurohub-spec.js";
 import { isExactSemverVersion, parseRegistryNpmSpec } from "../infra/npm-registry-spec.js";

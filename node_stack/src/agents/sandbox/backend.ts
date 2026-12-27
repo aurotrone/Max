@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { observeDiagnosticsTimelinePhases } from "../../infra/diagnostics-timeline.js";
 import { resolveGlobalMap } from "../../shared/global-singleton.js";
 import type { AdmittedRunOperatorAuthority } from "../admitted-run-context.js";
@@ -58,7 +58,7 @@ export type {
   SandboxBackendWorkdirValidator,
 } from "./backend-handle.types.js";
 
-const SANDBOX_BACKEND_FACTORIES_STATE_KEY = Symbol.for("aurotrone.sandboxBackendFactories");
+const SANDBOX_BACKEND_FACTORIES_STATE_KEY = Symbol.for("max.sandboxBackendFactories");
 
 type SandboxBackendRegistrationEntry = {
   registration: RegisteredSandboxBackend;

@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
-import { extnameFromAnyPath } from "@aurotrone/media-core/file-name";
-import { imageMimeFromFormat } from "@aurotrone/media-core/mime";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { extnameFromAnyPath } from "@max/media-core/file-name";
+import { imageMimeFromFormat } from "@max/media-core/mime";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   type CameraArtifactFacing,
   cameraTempPath,

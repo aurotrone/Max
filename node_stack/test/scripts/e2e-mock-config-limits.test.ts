@@ -4,7 +4,7 @@ import { readFile, stat, writeFile } from "node:fs/promises";
 import net from "node:net";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { asOptionalRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as asRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, type TestContext, vi } from "vitest";
 import { validateToolArguments } from "../../packages/llm-core/src/validation.js";
 import { execSchema } from "../../src/agents/bash-tools.schemas.js";
@@ -15,9 +15,9 @@ import { captureFullEnv } from "../../src/test-utils/env.js";
 import { getFreePort } from "../../src/test-utils/ports.js";
 import { withTempDir } from "../../src/test-utils/temp-dir.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../helpers/max-test-instance.js";
 import { createDeferred, withinTest } from "../helpers/promise.js";
 import { runSqliteSessionsTranscriptsFlipProof } from "../helpers/sqlite-sessions-transcripts-flip-proof.js";
 import { stopChildProcess } from "../helpers/stop-child-process.js";
@@ -26,9 +26,9 @@ vi.mock("node:child_process", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:child_process")>();
   return { ...actual, spawn: vi.fn(actual.spawn) };
 });
-vi.mock("../helpers/aurotrone-test-instance.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../helpers/aurotrone-test-instance.js")>();
-  return { ...actual, createAurotroneTestInstance: vi.fn(actual.createAurotroneTestInstance) };
+vi.mock("../helpers/max-test-instance.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../helpers/max-test-instance.js")>();
+  return { ...actual, createMaxTestInstance: vi.fn(actual.createMaxTestInstance) };
 });
 vi.mock("../helpers/stop-child-process.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../helpers/stop-child-process.js")>();
@@ -83,9 +83,9 @@ const contentMessage = (content: unknown, role = "user") => ({
 const textMessage = (text: string, role = "user") =>
   contentMessage([{ type: "input_text", text }], role);
 const runtimeText = (text: string) =>
-  `Aurotrone runtime context:\n${text}\nEnd Aurotrone runtime context.`;
+  `Max runtime context:\n${text}\nEnd Max runtime context.`;
 const internalText = (text: string) =>
-  `<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\n${text}\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>`;
+  `<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\n${text}\n<<<END_MAX_INTERNAL_CONTEXT>>>`;
 async function requestApi(
   baseUrl: string,
   api: string,
@@ -142,10 +142,10 @@ const scrubbedEnvKeys = [
   "MOCK_RESPONSE_CONTROL",
   "MOCK_TLS_CERT",
   "MOCK_TLS_KEY",
-  "AUROTRONE_CONFIG_RELOAD_LOG_MAX_READ_BYTES",
-  "AUROTRONE_CONFIG_RELOAD_LOG_PATH",
-  "AUROTRONE_CONFIG_RELOAD_LOG_TIMEOUT_MS",
-  "AUROTRONE_MOCK_OPENAI_PORT",
+  "MAX_CONFIG_RELOAD_LOG_MAX_READ_BYTES",
+  "MAX_CONFIG_RELOAD_LOG_PATH",
+  "MAX_CONFIG_RELOAD_LOG_TIMEOUT_MS",
+  "MAX_MOCK_OPENAI_PORT",
   "RAW_SCHEMA_ERROR",
   "SUCCESS_MARKER",
 ];
@@ -269,7 +269,7 @@ async function withControl(
   logRequests = false,
   env: Record<string, string> = {},
 ) {
-  await withTempDir("aurotrone-mock-control-", async (root) => {
+  await withTempDir("max-mock-control-", async (root) => {
     const control = join(root, "response.json");
     const requestLog = join(root, "requests.ndjson");
     await writeFile(control, JSON.stringify(initial));
@@ -316,7 +316,7 @@ describe("mock OpenAI response markers", () => {
           ]);
         };
 
-        await expectText([user("ordinary startup request")], "AUROTRONE_E2E_OK");
+        await expectText([user("ordinary startup request")], "MAX_E2E_OK");
         const first = await request([create, context, currentContext]);
         expect(first).toHaveLength(1);
         const call = first[0];
@@ -358,12 +358,12 @@ describe("mock OpenAI response markers", () => {
         }
         await expectText(
           [...completed, user("ordinary later request"), currentContext],
-          "AUROTRONE_E2E_OK",
+          "MAX_E2E_OK",
         );
         await expectText(
           [
             ...completed,
-            user("Aurotrone runtime context:\nTELEGRAM_BINDING_CHILD_boundary"),
+            user("Max runtime context:\nTELEGRAM_BINDING_CHILD_boundary"),
             currentContext,
           ],
           marker("ACK_CHILD", "boundary"),
@@ -371,9 +371,9 @@ describe("mock OpenAI response markers", () => {
         const unsupported = inputMessage([
           { type: "text", text: "TELEGRAM_BINDING_CHILD_unsupported" },
         ]);
-        await expectText([...completed, unsupported, currentContext], "AUROTRONE_E2E_OK");
+        await expectText([...completed, unsupported, currentContext], "MAX_E2E_OK");
         const history = `[Chat messages since your last reply - for context]\n${marker("SPAWN")}\n\n[Current message - respond to this]\nordinary latest message`;
-        await expectText([user(history), currentContext], "AUROTRONE_E2E_OK");
+        await expectText([user(history), currentContext], "MAX_E2E_OK");
         await expectText(
           [user(`TELEGRAM_BINDING_SPAWN_${run} TELEGRAM_BINDING_CHILD_${run}`)],
           "TELEGRAM_BINDING_FAIL_AMBIGUOUS_MARKER",
@@ -406,7 +406,7 @@ describe("mock OpenAI response markers", () => {
       await withMockServer(
         ctx,
         async (baseUrl) => {
-          const user = inputMessage("return AUROTRONE_E2E_DRAFTPROOF");
+          const user = inputMessage("return MAX_E2E_DRAFTPROOF");
           const tool = {
             name: "exec",
             description: "Execute a shell command",
@@ -475,8 +475,8 @@ describe("mock OpenAI response markers", () => {
             name: call.name,
             arguments: args,
           });
-          taskExpect(args.command).toBe("sleep 2 && echo aurotrone-draft-proof");
-          const toolOutput = "aurotrone-draft-proof\n";
+          taskExpect(args.command).toBe("sleep 2 && echo max-draft-proof");
+          const toolOutput = "max-draft-proof\n";
 
           const finalStartedAt = performance.now();
           const facts = runtimeText("Current conversation facts");
@@ -492,15 +492,15 @@ describe("mock OpenAI response markers", () => {
             runtimeContext,
           ];
           const final = await request(completedTurn);
-          taskExpect(apiText(final, api, stream)).toBe("AUROTRONE_E2E_DRAFTPROOF");
+          taskExpect(apiText(final, api, stream)).toBe("MAX_E2E_DRAFTPROOF");
           if (api !== "responses") {
             taskExpect(performance.now() - finalStartedAt).toBeGreaterThanOrEqual(60);
           }
 
           const followup = await request([
             ...completedTurn,
-            { role: "assistant", content: "AUROTRONE_E2E_DRAFTPROOF" },
-            { role: "user", content: "repeat AUROTRONE_E2E_DRAFTPROOF for this next turn" },
+            { role: "assistant", content: "MAX_E2E_DRAFTPROOF" },
+            { role: "user", content: "repeat MAX_E2E_DRAFTPROOF for this next turn" },
             runtimeContext,
           ]);
           if (api === "responses") {
@@ -571,7 +571,7 @@ describe("mock OpenAI response markers", () => {
           automaticText: 0,
         });
       },
-      { AUROTRONE_MOCK_OPENAI_REQUEST_MAX_BYTES: "128" },
+      { MAX_MOCK_OPENAI_REQUEST_MAX_BYTES: "128" },
     );
   });
 
@@ -580,13 +580,13 @@ describe("mock OpenAI response markers", () => {
       ctx,
       { models: { arbitrary: { text: "mapped" } } },
       async (baseUrl, { control }) => {
-        const mapped = await requestResponse(baseUrl, "return AUROTRONE_E2E_DRAFTPROOF", {
+        const mapped = await requestResponse(baseUrl, "return MAX_E2E_DRAFTPROOF", {
           model: "arbitrary",
           tools: [functionTool("exec", execSchema)],
         });
         expect(responseText(mapped)).toBe("mapped");
         const request = () => post(baseUrl, { model: "toString", input: "hello", stream: false });
-        expect((await (await request()).json()).output[0].content[0].text).toBe("AUROTRONE_E2E_OK");
+        expect((await (await request()).json()).output[0].content[0].text).toBe("MAX_E2E_OK");
         await writeFile(
           control,
           JSON.stringify({ models: { arbitrary: { text: "mapped" } }, text: "global" }),
@@ -598,18 +598,18 @@ describe("mock OpenAI response markers", () => {
     );
   });
 
-  it("echoes dynamic Aurotrone E2E and update serving markers", async (ctx) => {
+  it("echoes dynamic Max E2E and update serving markers", async (ctx) => {
     await withMockServer(ctx, async (baseUrl) => {
       const servingMarker = "update-verified-67a60fb5-203d-4d08-bfba-6f5a053af61b";
-      const servingPrompt = `This is an Aurotrone update serving check. Do not use tools. Reply with exactly: ${servingMarker}`;
-      for (const marker of ["AUROTRONE_E2E_SEED_0_123", "AUROTRONE_E2E_ANDROID_OK", servingMarker]) {
+      const servingPrompt = `This is an Max update serving check. Do not use tools. Reply with exactly: ${servingMarker}`;
+      for (const marker of ["MAX_E2E_SEED_0_123", "MAX_E2E_ANDROID_OK", servingMarker]) {
         const prompt = marker === servingMarker ? servingPrompt : `Reply exactly with ${marker}.`;
         expect(responseText(await requestResponse(baseUrl, prompt))).toBe(marker);
       }
 
-      const currentMarker = "AUROTRONE_E2E_SEED_2_333";
-      const olderMarker = "AUROTRONE_E2E_SEED_1_222";
-      const toolMarker = "AUROTRONE_E2E_TOOL_RESULT";
+      const currentMarker = "MAX_E2E_SEED_2_333";
+      const olderMarker = "MAX_E2E_SEED_1_222";
+      const toolMarker = "MAX_E2E_TOOL_RESULT";
       const context = internalText(`Earlier reply: ${olderMarker}`);
       for (const route of ["responses", "chat/completions"] as const) {
         for (const stream of [false, true]) {
@@ -627,7 +627,7 @@ describe("mock OpenAI response markers", () => {
             [
               [
                 current,
-                user(`<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nEarlier reply: ${olderMarker}`),
+                user(`<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nEarlier reply: ${olderMarker}`),
               ],
               olderMarker,
             ],
@@ -687,10 +687,10 @@ describe("mock OpenAI response markers", () => {
       { chunkDelayMs: 60_001, text: "first response" },
       async (baseUrl, { control }) => {
         const request = () =>
-          requestResponse(baseUrl, "return AUROTRONE_E2E_EDIT_FAILURE_UNRESOLVED");
+          requestResponse(baseUrl, "return MAX_E2E_EDIT_FAILURE_UNRESOLVED");
         expect(responseText(await request())).toBe("first response");
         const completion = await requestApi(baseUrl, "chat/completions", false, [
-          inputMessage("return AUROTRONE_E2E_DRAFTPROOF"),
+          inputMessage("return MAX_E2E_DRAFTPROOF"),
         ]);
         expect(completion[0].choices?.[0]?.message?.content).toBe("first response");
         await writeFile(control, JSON.stringify({ chunkDelayMs: 0, text: "second response" }));
@@ -763,7 +763,7 @@ describe("mock OpenAI response markers", () => {
   it("records bounded media facts without provider payload bytes", async (ctx) => {
     const pdfBytes = "private-pdf-bytes";
     const pdfBase64 = Buffer.from(pdfBytes).toString("base64");
-    await withTempDir("aurotrone-mock-content-facts-", async (root) => {
+    await withTempDir("max-mock-content-facts-", async (root) => {
       const requestLog = join(root, "requests.ndjson");
       await writeFile(requestLog, "");
       await withMockServer(
@@ -990,12 +990,12 @@ describe("mock OpenAI response markers", () => {
       expect(recap.status).toBe(200);
       const recapEvents = parseEvents(await recap.text());
       expect(responseBody(recapEvents, true).output).toMatchObject([
-        { type: "message", content: [{ type: "output_text", text: "AUROTRONE_E2E_OK" }] },
+        { type: "message", content: [{ type: "output_text", text: "MAX_E2E_OK" }] },
       ]);
-      input.push(inputMessage("AUROTRONE_E2E_NEXT_TURN"), runtimeContext);
+      input.push(inputMessage("MAX_E2E_NEXT_TURN"), runtimeContext);
       expect(await request()).toMatchObject({
         type: "message",
-        content: [{ type: "output_text", text: "AUROTRONE_E2E_NEXT_TURN" }],
+        content: [{ type: "output_text", text: "MAX_E2E_NEXT_TURN" }],
       });
     });
   });
@@ -1003,9 +1003,9 @@ describe("mock OpenAI response markers", () => {
 
 describe("e2e mock and config helper numeric limits", () => {
   it("keeps zero invalid for other launcher port settings", () => {
-    const fallback = runScript(mockOpenAiPath, { AUROTRONE_MOCK_OPENAI_PORT: "0" });
+    const fallback = runScript(mockOpenAiPath, { MAX_MOCK_OPENAI_PORT: "0" });
     expect(fallback.status).not.toBe(0);
-    expect(fallback.stderr).toContain("invalid AUROTRONE_MOCK_OPENAI_PORT: 0");
+    expect(fallback.stderr).toContain("invalid MAX_MOCK_OPENAI_PORT: 0");
     const webSearch = runScript(webSearchMockPath, { MOCK_PORT: "0" });
     expect(webSearch.status).not.toBe(0);
     expect(webSearch.stderr).toContain("invalid MOCK_PORT: 0");
@@ -1015,7 +1015,7 @@ describe("e2e mock and config helper numeric limits", () => {
     { script: mockOpenAiPath, name: "mock-openai" },
     { script: webSearchMockPath, name: "mock-openai-web-search" },
   ])("reports request log failures from $name", async ({ script, name }, ctx) => {
-    await withTempDir("aurotrone-mock-request-log-", async (requestLogDirectory) => {
+    await withTempDir("max-mock-request-log-", async (requestLogDirectory) => {
       const webSearch = script === webSearchMockPath;
       await withMockServer(
         ctx,
@@ -1024,11 +1024,11 @@ describe("e2e mock and config helper numeric limits", () => {
             baseUrl,
             webSearch
               ? {
-                  input: "AUROTRONE_SCHEMA_E2E_OK",
+                  input: "MAX_SCHEMA_E2E_OK",
                   reasoning: { effort: "low" },
                   tools: [{ type: "web_search" }],
                 }
-              : { input: "AUROTRONE_E2E_OK" },
+              : { input: "MAX_E2E_OK" },
           );
           const body = await response.json();
           expect(response.status).toBe(500);
@@ -1043,7 +1043,7 @@ describe("e2e mock and config helper numeric limits", () => {
             ? {
                 MOCK_PORT: String(await getFreePort()),
                 RAW_SCHEMA_ERROR: "400 schema rejected",
-                SUCCESS_MARKER: "AUROTRONE_SCHEMA_E2E_OK",
+                SUCCESS_MARKER: "MAX_SCHEMA_E2E_OK",
               }
             : {}),
         },
@@ -1083,14 +1083,14 @@ describe("SQLite flip mock endpoint ownership", () => {
       process.env.ANTHROPIC_API_KEY = "ambient-provider-fixture";
       const previousEnv = { ...process.env };
       const actualInstance = await vi.importActual<
-        typeof import("../helpers/aurotrone-test-instance.js")
-      >("../helpers/aurotrone-test-instance.js");
+        typeof import("../helpers/max-test-instance.js")
+      >("../helpers/max-test-instance.js");
       const actualStop = await vi.importActual<typeof import("../helpers/stop-child-process.js")>(
         "../helpers/stop-child-process.js",
       );
       const configFailure = new Error("fixture configuration write failed");
       const stopFailure = new Error("mock process closure could not be verified");
-      let instance: AurotroneTestInstance | undefined;
+      let instance: MaxTestInstance | undefined;
       let publishedPort: number | undefined;
       let mockChild: ChildProcess | undefined;
       const mockClosed = vi.fn();
@@ -1098,8 +1098,8 @@ describe("SQLite flip mock endpoint ownership", () => {
       const cli = vi.fn(async (): Promise<never> => {
         throw new Error("CLI ran before configuration completed");
       });
-      vi.mocked(createAurotroneTestInstance).mockImplementation(async (options) => {
-        instance = await actualInstance.createAurotroneTestInstance(options);
+      vi.mocked(createMaxTestInstance).mockImplementation(async (options) => {
+        instance = await actualInstance.createMaxTestInstance(options);
         instance.cli = cli;
         instance.entrypoint = cli;
         const { state, homeDir, stateDir } = instance;
@@ -1129,8 +1129,8 @@ describe("SQLite flip mock endpoint ownership", () => {
           const childEnv = vi.mocked(spawn).mock.calls[index]?.[2]?.env;
           expect(childEnv).toMatchObject({
             HOME: homeDir,
-            AUROTRONE_STATE_DIR: stateDir,
-            OPENAI_API_KEY: "sk-aurotrone-e2e-mock",
+            MAX_STATE_DIR: stateDir,
+            OPENAI_API_KEY: "sk-max-e2e-mock",
           });
           expect(childEnv?.ANTHROPIC_API_KEY).toBeUndefined();
           await expect(tryBind(publishedPort)).resolves.toMatchObject({ code: "EADDRINUSE" });
@@ -1140,7 +1140,7 @@ describe("SQLite flip mock endpoint ownership", () => {
             body: JSON.stringify({ input: "mock startup proof" }),
           });
           expect(response.status).toBe(200);
-          expect(await response.text()).toContain("AUROTRONE_E2E_OK_12");
+          expect(await response.text()).toContain("MAX_E2E_OK_12");
           expect(await readFile(state.statePath("mock-openai-requests.ndjson"), "utf8")).toContain(
             "mock startup proof",
           );
@@ -1192,7 +1192,7 @@ describe("SQLite flip mock endpoint ownership", () => {
           await actualStop.stopChildProcess(child, timeout);
         }
         await instance?.cleanup();
-        vi.mocked(createAurotroneTestInstance).mockReset();
+        vi.mocked(createMaxTestInstance).mockReset();
         vi.mocked(stopChildProcess).mockReset();
         vi.mocked(spawn).mockClear();
         envSnapshot.restore();

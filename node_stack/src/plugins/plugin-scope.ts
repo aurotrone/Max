@@ -1,4 +1,4 @@
-import { normalizeSortedUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeSortedUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 
 export function normalizePluginIdScope(ids?: readonly unknown[]): string[] | undefined {
   return ids === undefined ? undefined : normalizeSortedUniqueTrimmedStringList(ids);

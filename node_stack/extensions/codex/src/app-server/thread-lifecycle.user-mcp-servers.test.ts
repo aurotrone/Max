@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { promisify } from "node:util";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "max/plugin-sdk/agent-harness-runtime";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   hashCodexAppServerBindingFingerprint,
@@ -215,7 +215,7 @@ describe("startOrResumeThread — user mcp.servers projection (regression: #8081
           transport: "stdio",
           command: process.execPath,
           args: [serverPath],
-          env: { AUROTRONE_POLICY_PROBE_STARTED: startedPath },
+          env: { MAX_POLICY_PROBE_STARTED: startedPath },
           codex: { agents: ["worker"] },
         },
       },

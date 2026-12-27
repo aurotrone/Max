@@ -1,5 +1,5 @@
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   getGatewayToolCallerModelSource,
   type GatewayToolCallerModelSource,

@@ -18,7 +18,7 @@ let link: string;
 
 async function writeManifest(root: string) {
   await fs.mkdir(path.join(root, "dist"), { recursive: true });
-  await fs.writeFile(path.join(root, "package.json"), '{"name":"aurotrone","version":"2026.11.5"}');
+  await fs.writeFile(path.join(root, "package.json"), '{"name":"max","version":"2026.11.5"}');
 }
 
 function pnpmTarget(packageRoot = link): ResolvedGlobalInstallTarget {
@@ -37,15 +37,15 @@ beforeEach(async () => {
   await writeManifest(checkout);
   await fs.mkdir(path.join(checkout, ".git"));
   globalRoot = path.join(base, "pnpm-home", "global", "v11", "group", "node_modules");
-  link = path.join(globalRoot, "aurotrone");
+  link = path.join(globalRoot, "max");
   await fs.mkdir(globalRoot, { recursive: true });
   await fs.symlink(checkout, link);
   vi.stubEnv("HOME", base);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(base, "state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(base, "state", "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(base, "state"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(base, "state", "max.json"));
   await fs.mkdir(path.join(base, "state"), { recursive: true });
   await fs.writeFile(
-    path.join(base, "state", "aurotrone.json"),
+    path.join(base, "state", "max.json"),
     `${JSON.stringify({ update: { channel: "dev" } })}\n`,
   );
   vi.spyOn(processRunner, "runCommandWithTimeout").mockResolvedValue(
@@ -62,8 +62,8 @@ afterEach(async () => {
 it.each(["pnpm", "bun"] as const)(
   "points npm's and %s's global links to the checkout at the release after a Git update",
   async (manager) => {
-    const release = path.join(base, "state", "git-install", "aurotrone");
-    const npmLink = path.join(base, "npm-global", "lib", "node_modules", "aurotrone");
+    const release = path.join(base, "state", "git-install", "max");
+    const npmLink = path.join(base, "npm-global", "lib", "node_modules", "max");
     await fs.mkdir(path.dirname(npmLink), { recursive: true });
     await fs.symlink(checkout, npmLink);
     vi.stubEnv("PATH", "");
@@ -73,7 +73,7 @@ it.each(["pnpm", "bun"] as const)(
         : params.manager === "npm"
           ? { ...pnpmTarget(npmLink), manager: "npm", command: "npm" }
           : {
-              ...pnpmTarget(path.join(base, "absent", "aurotrone")),
+              ...pnpmTarget(path.join(base, "absent", "max")),
               manager: "npm",
               command: "npm",
             },
@@ -102,8 +102,8 @@ it.each(["pnpm", "bun"] as const)(
     expect(result.steps.filter((step) => step.name === "git-release-cli")).toEqual([]);
     for (const packageRoot of [npmLink, link]) {
       expect((await fs.lstat(packageRoot)).isDirectory()).toBe(true);
-      await expect(fs.readFile(path.join(packageRoot, "aurotrone.mjs"), "utf8")).resolves.toContain(
-        path.join(base, "state", "git-install", "aurotrone-launcher.mjs"),
+      await expect(fs.readFile(path.join(packageRoot, "max.mjs"), "utf8")).resolves.toContain(
+        path.join(base, "state", "git-install", "max-launcher.mjs"),
       );
     }
     await expect(fs.access(path.join(checkout, "package.json"))).resolves.toBeUndefined();

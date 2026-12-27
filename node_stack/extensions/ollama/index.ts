@@ -1,13 +1,13 @@
-import { collectConfiguredModelRefValues } from "@aurotrone/model-catalog-core/configured-model-refs";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createLazyRuntimeMethod, createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { MemoryEmbeddingProviderAdapter } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
-import { splitTrailingAuthProfile } from "aurotrone/plugin-sdk/model-ref-parse";
-import { asPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
-import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { collectConfiguredModelRefValues } from "@max/model-catalog-core/configured-model-refs";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createLazyRuntimeMethod, createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { MemoryEmbeddingProviderAdapter } from "max/plugin-sdk/memory-core-host-engine-embeddings";
+import { splitTrailingAuthProfile } from "max/plugin-sdk/model-ref-parse";
+import { asPositiveFiniteNumber } from "max/plugin-sdk/number-runtime";
+import { resolvePluginConfigObject } from "max/plugin-sdk/plugin-config-runtime";
 import {
   definePluginEntry,
-  type AurotronePluginApi,
+  type MaxPluginApi,
   type ProviderAppGuidedSetupContext,
   type ProviderAuthContext,
   type ProviderAuthMethodNonInteractiveContext,
@@ -16,19 +16,19 @@ import {
   type ProviderCatalogContext,
   type ProviderPlugin,
   type ProviderRuntimeModel,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { isNonSecretApiKeyMarker } from "aurotrone/plugin-sdk/provider-auth-markers";
-import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { sanitizeConfiguredModelProviderRequest } from "aurotrone/plugin-sdk/provider-http";
-import { findNormalizedProviderKey } from "aurotrone/plugin-sdk/provider-model-metadata";
+} from "max/plugin-sdk/plugin-entry";
+import { isNonSecretApiKeyMarker } from "max/plugin-sdk/provider-auth-markers";
+import { runLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { sanitizeConfiguredModelProviderRequest } from "max/plugin-sdk/provider-http";
+import { findNormalizedProviderKey } from "max/plugin-sdk/provider-model-metadata";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { buildOpenAICompatibleReplayPolicy } from "aurotrone/plugin-sdk/provider-model-shared";
-import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
-import { buildProviderToolCompatFamilyHooks } from "aurotrone/plugin-sdk/provider-tools";
-import { coerceSecretRef } from "aurotrone/plugin-sdk/secret-input";
+} from "max/plugin-sdk/provider-model-shared";
+import { buildOpenAICompatibleReplayPolicy } from "max/plugin-sdk/provider-model-shared";
+import { omitNullRequestHeaders } from "max/plugin-sdk/provider-request-headers";
+import { buildProviderToolCompatFamilyHooks } from "max/plugin-sdk/provider-tools";
+import { coerceSecretRef } from "max/plugin-sdk/secret-input";
 import { ollamaProviderDiscovery } from "./provider-discovery.js";
 import {
   normalizeResolvedModel,
@@ -102,7 +102,7 @@ import { createLazyOllamaWebSearchProvider } from "./src/web-search-provider-reg
 
 const loadOllamaSetup = createLazyRuntimeModule(() => import("./src/setup.runtime.js"));
 const resolveConfiguredSecretInputString = createLazyRuntimeMethod(
-  createLazyRuntimeModule(() => import("aurotrone/plugin-sdk/secret-input-runtime")),
+  createLazyRuntimeModule(() => import("max/plugin-sdk/secret-input-runtime")),
   (runtime) => runtime.resolveConfiguredSecretInputString,
 );
 const loadOllamaMemoryEmbeddingProviderAdapter = createLazyRuntimeModule(
@@ -120,9 +120,9 @@ const lazyOllamaMemoryEmbeddingProviderAdapter: MemoryEmbeddingProviderAdapter =
     await (await loadOllamaMemoryEmbeddingProviderAdapter()).create(options),
 };
 
-async function checkWsl2CrashLoopRiskLazily(api: AurotronePluginApi): Promise<void> {
+async function checkWsl2CrashLoopRiskLazily(api: MaxPluginApi): Promise<void> {
   try {
-    const { isWSL2Sync } = await import("aurotrone/plugin-sdk/runtime-env");
+    const { isWSL2Sync } = await import("max/plugin-sdk/runtime-env");
     if (!isWSL2Sync()) {
       return;
     }
@@ -463,7 +463,7 @@ async function resolveRequestedDynamicOllamaModel(params: {
 }
 
 async function augmentConfiguredOllamaCatalogModels(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   defaultBaseUrl: string;
   env: NodeJS.ProcessEnv;
   provider: string;
@@ -630,7 +630,7 @@ async function augmentConfiguredOllamaCatalogModels(params: {
   return entries;
 }
 
-const createOllamaSharedProviderHooks = (api: AurotronePluginApi) =>
+const createOllamaSharedProviderHooks = (api: MaxPluginApi) =>
   ({
     ...buildProviderToolCompatFamilyHooks("llamacpp-gbnf"),
     supportsSystemPromptCacheBoundary: true,
@@ -713,7 +713,7 @@ const createOllamaSharedProviderHooks = (api: AurotronePluginApi) =>
       ) {
         return undefined;
       }
-      return `Ollama model "${modelId}" was not found. ${formatOllamaModelPullHint(modelId)} Choose another model in the Aurotrone app instead.`;
+      return `Ollama model "${modelId}" was not found. ${formatOllamaModelPullHint(modelId)} Choose another model in the Max app instead.`;
     },
   }) satisfies Partial<ProviderPlugin>;
 
@@ -721,7 +721,7 @@ export default definePluginEntry({
   id: "ollama",
   name: "Ollama Provider",
   description: "Bundled Ollama provider plugin",
-  register(api: AurotronePluginApi) {
+  register(api: MaxPluginApi) {
     const startupPluginConfig = (api.pluginConfig ?? {}) as OllamaPluginConfig;
     const providerHooks = createOllamaSharedProviderHooks(api);
     if (api.registrationMode === "full") {
@@ -737,7 +737,7 @@ export default definePluginEntry({
     api.registerNodeInvokePolicy(createOllamaNodeInvokePolicy());
     registerOllamaPullGatewayMethods(api);
     api.registerTool(createLazyOllamaNodeInferenceTool(api));
-    const resolveCurrentPluginConfig = (config?: AurotroneConfig): OllamaPluginConfig => {
+    const resolveCurrentPluginConfig = (config?: MaxConfig): OllamaPluginConfig => {
       const runtimePluginConfig = resolvePluginConfigObject(config, "ollama");
       if (runtimePluginConfig) {
         return runtimePluginConfig as OllamaPluginConfig;
@@ -814,7 +814,7 @@ export default definePluginEntry({
         readConcreteOllamaApiKey(env.OLLAMA_API_KEY)
           ? undefined
           : "Ollama Cloud requires an API key. If needed, set OLLAMA_API_KEY (not ollama-local). " +
-            "Check IDs: `aurotrone models list --refresh --provider ollama-cloud`.",
+            "Check IDs: `max models list --refresh --provider ollama-cloud`.",
     });
     api.registerProvider({
       id: OLLAMA_PROVIDER_ID,
@@ -1099,7 +1099,7 @@ export default definePluginEntry({
           return undefined;
         }
         return (
-          "Check the model ID with `aurotrone models list --refresh --provider ollama`. " +
+          "Check the model ID with `max models list --refresh --provider ollama`. " +
           (local
             ? "If discovery is not configured, set OLLAMA_API_KEY=ollama-local for a keyless server."
             : "If the server requires a key, check its configured credentials.")

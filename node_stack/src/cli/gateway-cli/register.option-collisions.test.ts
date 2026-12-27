@@ -133,8 +133,8 @@ describe("gateway register option collisions", () => {
   it.each([
     {
       name: "gives setup detection enough transport grace",
-      argv: ["call", "aurotrone.setup.detect", "--json"],
-      method: "aurotrone.setup.detect",
+      argv: ["call", "max.setup.detect", "--json"],
+      method: "max.setup.detect",
       opts: { timeout: "40000" },
     },
     {
@@ -259,7 +259,7 @@ describe("gateway register option collisions", () => {
     const { registerGatewayCli: registerFreshGatewayCli } = await import("./register.js");
     const program = createProgram(registerFreshGatewayCli);
 
-    await program.parseAsync(["node", "aurotrone", "gateway", "health", "--json"]);
+    await program.parseAsync(["node", "max", "gateway", "health", "--json"]);
 
     expect(callGatewayCli).toHaveBeenCalledWith(
       "health",
@@ -271,7 +271,7 @@ describe("gateway register option collisions", () => {
     expect(defaultRuntime.writeJson).toHaveBeenCalledWith({ ok: true });
 
     const textProgram = createProgram(registerFreshGatewayCli);
-    await textProgram.parseAsync(["node", "aurotrone", "gateway", "health"]);
+    await textProgram.parseAsync(["node", "max", "gateway", "health"]);
 
     expectCallCount(1, loadGatewayHealthModule, loadHealthStyleModule);
     expect(defaultRuntime.log).toHaveBeenCalledWith(
@@ -290,7 +290,7 @@ describe("gateway restart-handoff commands", () => {
     });
   const expectJson = (fields: Record<string, unknown>) =>
     expect(defaultRuntime.writeJson).toHaveBeenCalledWith({
-      protocol: "aurotrone.gateway.restart-handoff",
+      protocol: "max.gateway.restart-handoff",
       protocolVersion: 1,
       ...fields,
     });

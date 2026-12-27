@@ -1,5 +1,5 @@
-import { DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS } from "@aurotrone/gateway-client/browser";
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS } from "@max/gateway-client/browser";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
 import { hasEmbedderTransport } from "../../app/remote-ingress.ts";
 import { resolveGatewayWebSocketUrl } from "../../lib/gateway-websocket-url.ts";
 import { listen } from "../../lib/reactive/listener.ts";
@@ -44,7 +44,7 @@ class BrowserScreencastClient {
   constructor(private readonly options: BrowserScreencastOptions) {
     const url = resolveGatewayWebSocketUrl(options.wsPath, options.gatewayUrl);
     this.socket =
-      (hasEmbedderTransport() ? window["__aurotroneTransport"]?.createWebSocket(url) : undefined) ??
+      (hasEmbedderTransport() ? window["__maxTransport"]?.createWebSocket(url) : undefined) ??
       new WebSocket(url);
     this.socket.binaryType = "arraybuffer";
     const listenerOptions = { signal: this.events.signal };

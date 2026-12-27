@@ -12,7 +12,7 @@ import {
   type ComputerUseProvider,
 } from "./computer-use-registration.js";
 import { trackCompletion } from "./plugin-instance.test-support.js";
-import type { AurotronePluginNodeHostCommand } from "./types.js";
+import type { MaxPluginNodeHostCommand } from "./types.js";
 
 function capabilityDescriptor(
   actions: ReturnType<ComputerUseProvider["capabilities"]>["actions"] = ["screenshot"],
@@ -32,7 +32,7 @@ function registerProvider(
   openExecution: ComputerUseProvider["openExecution"],
   overrides: Partial<ComputerUseProvider> = {},
 ) {
-  const commands: AurotronePluginNodeHostCommand[] = [];
+  const commands: MaxPluginNodeHostCommand[] = [];
   registerComputerUseProvider(
     { registerNodeHostCommand: (command) => commands.push(command) },
     {
@@ -111,7 +111,7 @@ describe("Computer Use wire contract", () => {
   });
 
   it("accepts the portable recording family without native path or helper inputs", () => {
-    const resourceHandle = "aurotrone:computer-resource:v1:123e4567-e89b-42d3-a456-426614174000";
+    const resourceHandle = "max:computer-resource:v1:123e4567-e89b-42d3-a456-426614174000";
     for (const input of [
       { action: "get_recording_state" },
       { action: "start_recording", recordVideo: true },

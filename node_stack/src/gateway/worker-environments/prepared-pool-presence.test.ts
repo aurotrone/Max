@@ -180,7 +180,7 @@ it.each(["admission", "effect"] as const)(
       once: vi.fn(),
     });
     client.connect.client = {
-      id: "aurotrone-control-ui",
+      id: "max-control-ui",
       version: "test",
       platform: "test",
       mode: "webchat",

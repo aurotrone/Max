@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { styleHealthChannelLine } from "../../packages/terminal-core/src/health-style.js";
 import { isRich } from "../../packages/terminal-core/src/theme.js";
 import { resolveChannelDefaultAccountId } from "../channels/plugins/helpers.js";
@@ -7,7 +7,7 @@ import { probeGatewayStatus } from "../cli/daemon-cli/probe.js";
 import { DEFAULT_RESTART_HEALTH_TIMEOUT_MS } from "../cli/daemon-cli/restart-health.constants.js";
 import { withProgress } from "../cli/progress.js";
 import { createConfigReadError, isConfigReadFailure } from "../config/io.invalid-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   buildGatewayConnectionDetails,
   buildGatewayProbeConnectionDetails,
@@ -56,7 +56,7 @@ function isGatewayHealthAuthUnavailableError(error: unknown): boolean {
 
 export async function emitReachableGatewayAuthDiagnostic(params: {
   error: unknown;
-  config: AurotroneConfig;
+  config: MaxConfig;
   runtime: RuntimeEnv;
   timeoutMs?: number;
   token?: string;
@@ -145,7 +145,7 @@ export async function healthCommand(
     json?: boolean;
     timeoutMs?: number;
     verbose?: boolean;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     token?: string;
     password?: string;
     ignoreEnvUrlOverride?: boolean;
@@ -438,7 +438,7 @@ export async function healthCommandNonExiting(
   });
 }
 
-export async function readNonObservingHealthConfig(): Promise<AurotroneConfig> {
+export async function readNonObservingHealthConfig(): Promise<MaxConfig> {
   const { readConfigFileSnapshot } = await import("../config/config.js");
   const snapshot = await readConfigFileSnapshot({
     observe: false,

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, assert, describe, expect, it } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";
@@ -14,8 +14,8 @@ import { replaceTranscriptEventsSync } from "../../config/sessions/session-acces
 import { waitForSessionTranscriptIndexReconcile } from "../../config/sessions/session-transcript-reconcile.js";
 import { withOwnedSessionTranscriptWrites } from "../../config/sessions/transcript-write-context.js";
 import { appendAssistantMessageToSessionTranscript } from "../../config/sessions/transcript.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE } from "../internal-runtime-context.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { MAX_RUNTIME_CONTEXT_CUSTOM_TYPE } from "../internal-runtime-context.js";
 import { parseOpaqueLeafEntry } from "./session-manager-codec.js";
 import {
   assistantText as buildAssistantMessage,
@@ -32,8 +32,8 @@ afterEach(async () => {
 });
 
 function createScope(sessionId: string) {
-  const dir = tempDirs.make("aurotrone-session-manager-compat-");
-  const scope = sessionScope(path.join(dir, "aurotrone-agent.sqlite"), sessionId);
+  const dir = tempDirs.make("max-session-manager-compat-");
+  const scope = sessionScope(path.join(dir, "max-agent.sqlite"), sessionId);
   const persist = (eventId: string, message: unknown) =>
     appendTranscriptMessage(scope, { cwd: dir, eventId, message });
   const open = (limits?: Parameters<typeof SessionManager.open>[2]) =>
@@ -70,7 +70,7 @@ describe("SessionManager persistence compatibility", () => {
     manager.appendMessage(tagged);
     expect(tagged.content).toEqual(text("Final answer"));
     expect(tagged).toMatchObject({
-      aurotroneDelivery: {
+      maxDelivery: {
         audioAsVoice: true,
         replyToId: "message-7",
         tts: {
@@ -86,7 +86,7 @@ describe("SessionManager persistence compatibility", () => {
         const message = buildAssistantMessage(input);
         manager.appendMessage(message);
         expect(message.content).toEqual(text(expected ?? input));
-        expect(message).not.toHaveProperty("aurotroneDelivery");
+        expect(message).not.toHaveProperty("maxDelivery");
         return message;
       }),
     ];
@@ -114,7 +114,7 @@ describe("SessionManager persistence compatibility", () => {
     ).toBe(true);
     await waitForSessionTranscriptIndexReconcile({
       agentId: scope.agentId,
-      path: path.join(dir, "aurotrone-agent.sqlite"),
+      path: path.join(dir, "max-agent.sqlite"),
     });
 
     const manager = open();
@@ -171,7 +171,7 @@ describe("SessionManager persistence compatibility", () => {
     const originalEvents = loadTranscriptEventsSync(scope);
     const limits = { maxEvents: 3, maxBytes: 4096 };
     const manager = open(limits);
-    const database = openAurotroneAgentDatabase({
+    const database = openMaxAgentDatabase({
       agentId: scope.agentId,
       path: resolveSessionTranscriptDatabasePath(scope),
     });
@@ -384,7 +384,7 @@ describe("SessionManager user idempotency", () => {
       });
     } else {
       manager.appendCustomMessageEntry(
-        AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
+        MAX_RUNTIME_CONTEXT_CUSTOM_TYPE,
         "Child completed; summarize its result.",
         false,
       );

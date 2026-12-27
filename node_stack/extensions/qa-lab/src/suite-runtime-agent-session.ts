@@ -1,17 +1,17 @@
 import path from "node:path";
-import { buildSessionEntry } from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
+import { buildSessionEntry } from "max/plugin-sdk/memory-core-host-engine-sessions";
 import {
   listSessionEntriesAsync,
   loadTranscriptEvents,
   resolveStorePath,
   type SessionEntry,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
 import {
   isRecord,
   normalizeOptionalString as readNonEmptyString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   createDirectReplyTranscriptSentinelScanner,
   extractGatewayMessageText,
@@ -54,7 +54,7 @@ type QaSessionEntrySeed = {
 
 const MAX_COMPACTION_SUMMARIES = 16;
 const MAX_SUCCESSFUL_TOOL_CALL_EVENTS = 64;
-const SESSION_RESET_RECALL_CUTOFF = Symbol.for("aurotrone.memory.sessionResetRecallCutoff");
+const SESSION_RESET_RECALL_CUTOFF = Symbol.for("max.memory.sessionResetRecallCutoff");
 
 type QaSessionTranscriptSummary = ReturnType<typeof summarizeSessionTranscriptEvents> & {
   resetRecallCutoffLine?: number;
@@ -74,8 +74,8 @@ function readSessionTranscriptEventMessage(event: unknown) {
   return isRecord(event) && isRecord(event.message) ? event.message : undefined;
 }
 
-function readAurotroneMeta(message: Record<string, unknown> | undefined) {
-  const meta = message?.["__aurotrone"];
+function readMaxMeta(message: Record<string, unknown> | undefined) {
+  const meta = message?.["__max"];
   return isRecord(meta) ? meta : undefined;
 }
 
@@ -87,7 +87,7 @@ function isTurnBoundary(message: Record<string, unknown> | undefined) {
   return (
     stopReason === "error" ||
     stopReason === "aborted" ||
-    readAurotroneMeta(message)?.runTerminal === true
+    readMaxMeta(message)?.runTerminal === true
   );
 }
 
@@ -156,7 +156,7 @@ function summarizeSessionTranscriptEvents(
     if (text) {
       finalText = text;
     }
-    const openAuroMeta = readAurotroneMeta(message);
+    const openAuroMeta = readMaxMeta(message);
     const mirrorIdentity = readNonEmptyString(openAuroMeta?.mirrorIdentity);
     if (mirrorIdentity && text) {
       assistantMirrors.push({ identity: mirrorIdentity, text });
@@ -285,7 +285,7 @@ async function readSkillStatus(env: QaGatewayCallEnv, agentId = "qa") {
 function qaSessionRuntimeEnv(tempRoot: string): NodeJS.ProcessEnv {
   return {
     ...process.env,
-    AUROTRONE_STATE_DIR: path.join(tempRoot, "state"),
+    MAX_STATE_DIR: path.join(tempRoot, "state"),
   };
 }
 
@@ -448,7 +448,7 @@ export async function hasQaSessionModelOutput(env: QaSuiteRuntimeEnv, sessionKey
       if (message?.role !== "assistant") {
         return false;
       }
-      const meta = readAurotroneMeta(message);
+      const meta = readMaxMeta(message);
       return (
         Boolean(readNonEmptyString(message.responseId)) ||
         (message.stopReason === "toolUse" &&
@@ -496,7 +496,7 @@ function describeNativeCheckpointWait(
   if (execs.some((call) => call.nativeWait === "unconfirmed")) {
     return "unconfirmed";
   }
-  const terminalMeta = readAurotroneMeta(terminal);
+  const terminalMeta = readMaxMeta(terminal);
   return terminal?.role === "assistant" &&
     terminal.stopReason === "stop" &&
     terminalMeta?.runTerminal === true &&
@@ -585,7 +585,7 @@ async function readSessionTranscriptSummary(
       isTurnBoundary(readSessionTranscriptEventMessage(event)),
     );
     const prompt = readSessionTranscriptEventMessage(events[boundary]);
-    const meta = readAurotroneMeta(prompt);
+    const meta = readMaxMeta(prompt);
     const turnId =
       typeof meta?.mirrorIdentity === "string" &&
       /^([^:]+):prompt$/u.exec(meta.mirrorIdentity)?.[1];
@@ -600,7 +600,7 @@ async function readSessionTranscriptSummary(
       for (const event of events.toReversed()) {
         const message = readSessionTranscriptEventMessage(event);
         if (
-          readAurotroneMeta(message)?.mirrorOrigin !== "codex-app-server" ||
+          readMaxMeta(message)?.mirrorOrigin !== "codex-app-server" ||
           typeof message?.idempotencyKey !== "string"
         ) {
           continue;

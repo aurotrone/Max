@@ -23,8 +23,8 @@ beforeEach(() => {
   for (const color of ["success", "warn", "muted", "error"] as const) {
     vi.spyOn(theme, color).mockImplementation(String);
   }
-  vi.stubEnv("AUROTRONE_PROFILE", undefined);
-  vi.stubEnv("AUROTRONE_CONTAINER_HINT", undefined);
+  vi.stubEnv("MAX_PROFILE", undefined);
+  vi.stubEnv("MAX_CONTAINER_HINT", undefined);
   vi.spyOn(terminalTable, "renderTable").mockReturnValue("table");
 });
 afterEach(restoreMocksAndEnvs);
@@ -73,8 +73,8 @@ it("prioritizes critical audit findings, caps warnings, and preserves remediatio
   ]);
   expect(lines).toContain("… +1 more");
   expect(lines).not.toContain("  WARN Warn 5");
-  expect(lines).toContain("Full report: aurotrone security audit");
-  expect(lines).toContain("Deep check: aurotrone security audit --deep");
+  expect(lines).toContain("Full report: max security audit");
+  expect(lines).toContain("Deep check: max security audit --deep");
 });
 
 it("distinguishes pinned sessions from automatic fallbacks in a session report", async () => {
@@ -168,7 +168,7 @@ it("marks colon-bearing plugin failures as warnings", async () => {
   expect(rows).toContainEqual({
     Item: "Plugin",
     Status: "WARN",
-    Detail: "failed - broken:ok: service scheduler: address already in use; run aurotrone doctor",
+    Detail: "failed - broken:ok: service scheduler: address already in use; run max doctor",
   });
 });
 

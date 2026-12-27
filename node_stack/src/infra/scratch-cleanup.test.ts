@@ -51,18 +51,18 @@ async function fixture() {
 
 it("expires only entries whose newest file is older than 24 hours, retaining boundary and fresh children", async () => {
   const f = await fixture();
-  const expired = await f.file(".aurotrone/tmp/expired/nested/proof");
-  const boundary = await f.file(".aurotrone/tmp/boundary/proof", SCRATCH_TTL_MS);
-  const fresh = await f.file(".aurotrone/tmp/mixed/fresh", 1);
-  const oldSibling = await f.file(".aurotrone/tmp/mixed/old");
+  const expired = await f.file(".max/tmp/expired/nested/proof");
+  const boundary = await f.file(".max/tmp/boundary/proof", SCRATCH_TTL_MS);
+  const fresh = await f.file(".max/tmp/mixed/fresh", 1);
+  const oldSibling = await f.file(".max/tmp/mixed/old");
   const outside = await f.file("source.txt");
-  const empty = path.join(f.root, ".aurotrone/tmp/expired/empty");
+  const empty = path.join(f.root, ".max/tmp/expired/empty");
   await fs.mkdir(empty);
   await fs.utimes(empty, now / 1000, now / 1000);
   const result = await f.run();
   expect(result).toMatchObject({ entriesRemoved: 1, bytesRemoved: 5, skippedLive: 0, errors: [] });
   await expect(fs.stat(expired)).rejects.toMatchObject({ code: "ENOENT" });
-  expect((await fs.readdir(path.join(f.root, ".aurotrone/tmp"))).toSorted()).toEqual([
+  expect((await fs.readdir(path.join(f.root, ".max/tmp"))).toSorted()).toEqual([
     "boundary",
     "mixed",
   ]);
@@ -73,12 +73,12 @@ it("expires only entries whose newest file is older than 24 hours, retaining bou
 
 it("retains a replacement entry when identity changes after expiry inspection", async () => {
   const f = await fixture();
-  const directory = path.dirname(await f.file(".aurotrone/tmp/expired/proof"));
+  const directory = path.dirname(await f.file(".max/tmp/expired/proof"));
   let preparations = 0;
   f.target.prepare = async () => {
     if (++preparations === 2) {
       await fs.rename(directory, path.join(f.root, "retained-original"));
-      await f.file(".aurotrone/tmp/expired/fresh", 1);
+      await f.file(".max/tmp/expired/fresh", 1);
     }
   };
   expect(await f.run()).toMatchObject({ entriesRemoved: 0, filesRemoved: 0, deferred: 1 });
@@ -89,16 +89,16 @@ it("retains a replacement entry when identity changes after expiry inspection", 
 it("skips live custody and isolates claimed cleanup from new work at the original path", async () => {
   const f = await fixture();
   f.target.isLive = () => true;
-  const file = await f.file(".aurotrone/tmp/proof/file");
+  const file = await f.file(".max/tmp/proof/file");
   expect(await f.run()).toMatchObject({ skippedLive: 1, filesRemoved: 0, scanned: 0 });
   expect(await fs.readFile(file, "utf8")).toBe("proof");
   f.target.isLive = () => false;
   for (let index = 0; index < 129; index++) {
-    await f.file(`.aurotrone/tmp/proof/${index}`);
+    await f.file(`.max/tmp/proof/${index}`);
   }
   f.pause.mockImplementation(async () => {
     await expect(fs.stat(path.dirname(file))).rejects.toMatchObject({ code: "ENOENT" });
-    await f.file(".aurotrone/tmp/proof/fresh", 1);
+    await f.file(".max/tmp/proof/fresh", 1);
     f.target.isLive = () => true;
   });
   expect(await f.run()).toMatchObject({ filesRemoved: 131, entriesRemoved: 1, errors: [] });
@@ -108,7 +108,7 @@ it("skips live custody and isolates claimed cleanup from new work at the origina
 
 it("defers a large inspection before claiming the scratch tree when IO pressure rises", async () => {
   const f = await fixture();
-  const directory = path.join(f.root, ".aurotrone/tmp/proof");
+  const directory = path.join(f.root, ".max/tmp/proof");
   await fs.mkdir(directory, { recursive: true });
   for (let start = 0; start < 4096; start += 32) {
     await Promise.all(
@@ -151,7 +151,7 @@ it("defers a large inspection before claiming the scratch tree when IO pressure 
     expect(await fs.readdir(directory)).toHaveLength(4096);
   }
   const next = await fixture();
-  await next.file(".aurotrone/tmp/expired");
+  await next.file(".max/tmp/expired");
   const resumed = await cleanScratch({
     targets: [coverage, next.target],
     now,
@@ -167,7 +167,7 @@ it("joins worker cancellation at a deletion checkpoint before releasing the chec
   const f = await fixture();
   const controller = new AbortController();
   for (let index = 0; index < 130; index++) {
-    await f.file(`.aurotrone/tmp/proof/${index}`);
+    await f.file(`.max/tmp/proof/${index}`);
   }
   await expect(
     cleanScratch({
@@ -179,18 +179,18 @@ it("joins worker cancellation at a deletion checkpoint before releasing the chec
       pause: async () => controller.abort(),
     }),
   ).rejects.toMatchObject({ name: "AbortError" });
-  const remaining = await fs.readdir(path.join(f.root, ".aurotrone/tmp"));
+  const remaining = await fs.readdir(path.join(f.root, ".max/tmp"));
   expect(remaining).toHaveLength(1);
-  expect(await fs.readdir(path.join(f.root, ".aurotrone/tmp", remaining[0]!))).toHaveLength(2);
+  expect(await fs.readdir(path.join(f.root, ".max/tmp", remaining[0]!))).toHaveLength(2);
   expect(await f.run()).toMatchObject({ entriesRemoved: 1, filesRemoved: 3, errors: [] });
-  expect(await fs.readdir(path.join(f.root, ".aurotrone/tmp"))).toEqual([]);
+  expect(await fs.readdir(path.join(f.root, ".max/tmp"))).toEqual([]);
 });
 
 it("resumes a claimed tree after a process crash without touching a replacement checkout", async () => {
   const f = await fixture();
-  await f.file(".aurotrone/tmp/proof/.git/HEAD");
+  await f.file(".max/tmp/proof/.git/HEAD");
   for (let index = 0; index < 130; index++) {
-    await f.file(`.aurotrone/tmp/proof/${index}`);
+    await f.file(`.max/tmp/proof/${index}`);
   }
   const run = (crash: boolean) =>
     promisify(execFile)(
@@ -227,12 +227,12 @@ it("resumes a claimed tree after a process crash without touching a replacement 
     killed: false,
     stdout: "deletion checkpoint\n",
   });
-  const scratch = path.join(f.root, ".aurotrone/tmp");
+  const scratch = path.join(f.root, ".max/tmp");
   const claims = await fs.readdir(scratch);
   expect(claims).toHaveLength(1);
   expect(claims[0]).toMatch(/^\.reclaim-/);
   expect(await listDirectoryTreeStrict(path.join(scratch, claims[0]!))).toHaveLength(4);
-  const fresh = await f.file(".aurotrone/tmp/proof/fresh", 1);
+  const fresh = await f.file(".max/tmp/proof/fresh", 1);
   const resumed = await run(false);
   expect(JSON.parse(resumed.stdout)).toMatchObject({
     entriesRemoved: 1,
@@ -247,12 +247,12 @@ it("resumes a claimed tree after a process crash without touching a replacement 
 it("refuses symlink scratch roots but expires contained links without following their targets", async () => {
   const f = await fixture();
   const outside = await f.file("outside/proof");
-  await fs.mkdir(path.join(f.root, ".aurotrone"));
-  await fs.symlink(path.join(f.root, "outside"), path.join(f.root, ".aurotrone/tmp"), "dir");
+  await fs.mkdir(path.join(f.root, ".max"));
+  await fs.symlink(path.join(f.root, "outside"), path.join(f.root, ".max/tmp"), "dir");
   expect(await f.run()).toMatchObject({ filesRemoved: 0, deferred: 1 });
-  await fs.unlink(path.join(f.root, ".aurotrone/tmp"));
-  await fs.mkdir(path.join(f.root, ".aurotrone/tmp/proof"), { recursive: true });
-  const link = path.join(f.root, ".aurotrone/tmp/proof/link");
+  await fs.unlink(path.join(f.root, ".max/tmp"));
+  await fs.mkdir(path.join(f.root, ".max/tmp/proof"), { recursive: true });
+  const link = path.join(f.root, ".max/tmp/proof/link");
   await fs.symlink(outside, link);
   await fs.lutimes(link, (now - SCRATCH_TTL_MS - 1) / 1000, (now - SCRATCH_TTL_MS - 1) / 1000);
   expect(await f.run()).toMatchObject({ entriesRemoved: 1, filesRemoved: 2, deferred: 0 });
@@ -262,8 +262,8 @@ it("refuses symlink scratch roots but expires contained links without following 
 it("expires nested clone object links by directory age, not another checkout's pack refresh", async () => {
   const f = await fixture();
   const shared = await f.file("base/.git/objects/pack/pack-synthetic.pack", 1);
-  const clone = path.join(f.root, ".aurotrone/tmp/landing/native");
-  await f.file(".aurotrone/tmp/landing/native/.git/FETCH_HEAD");
+  const clone = path.join(f.root, ".max/tmp/landing/native");
+  await f.file(".max/tmp/landing/native/.git/FETCH_HEAD");
   const packs = path.join(clone, ".git/objects/pack");
   await fs.mkdir(packs, { recursive: true });
   await fs.link(shared, path.join(packs, "pack-synthetic.pack"));
@@ -282,7 +282,7 @@ it.each(["checkout", "coverage"] as const)(
   async (kind) => {
     const f = await fixture();
     f.target.kind = kind;
-    const prefix = kind === "checkout" ? ".aurotrone/tmp/" : "";
+    const prefix = kind === "checkout" ? ".max/tmp/" : "";
     const unrelated = await f.file("other-temp/proof");
     const regular = await f.file("node-coverage-file");
     for (let index = 0; index < 258; index++) {
@@ -310,7 +310,7 @@ it.each(["checkout", "coverage"] as const)(
 
 it("retains an entry when its newest file cannot be established within the scan depth", async () => {
   const f = await fixture();
-  const file = await f.file(`.aurotrone/tmp/proof/${"nested/".repeat(65)}old`);
+  const file = await f.file(`.max/tmp/proof/${"nested/".repeat(65)}old`);
   const result = await f.run();
   expect(result).toMatchObject({ entriesRemoved: 0, filesRemoved: 0, deferred: 1 });
   expect(result.errors[0]).toContain("scan budget exhausted");
@@ -319,13 +319,13 @@ it("retains an entry when its newest file cannot be established within the scan 
 
 it("keeps scanning when a pending candidate vanished between maintenance passes", async () => {
   const f = await fixture();
-  const proof = await f.file(".aurotrone/tmp/a/proof");
+  const proof = await f.file(".max/tmp/a/proof");
   // A budget-exhausted pass retains its pending candidate; the scratch owner
   // may remove it before the next pass, which must not abandon the remaining
   // top-level scan or silently reset the directory cursor.
   f.cursor.root = f.root;
   f.cursor.kind = "checkout";
-  f.cursor.pending = path.join(".aurotrone/tmp", "gone");
+  f.cursor.pending = path.join(".max/tmp", "gone");
   const result = await f.run();
   expect(result.errors).toEqual([]);
   expect(result.entriesRemoved).toBe(1);
@@ -334,12 +334,12 @@ it("keeps scanning when a pending candidate vanished between maintenance passes"
 
 it("resumes beyond 4096 names without restarting the prefix or deleting outside scratch", async () => {
   const f = await fixture();
-  const directory = path.join(f.root, ".aurotrone/tmp");
+  const directory = path.join(f.root, ".max/tmp");
   await fs.mkdir(directory, { recursive: true });
   for (let start = 0; start < 4100; start += 32) {
     await Promise.all(
       Array.from({ length: Math.min(32, 4100 - start) }, (_, offset) =>
-        f.file(`.aurotrone/tmp/fresh-${start + offset}`, 1),
+        f.file(`.max/tmp/fresh-${start + offset}`, 1),
       ),
     );
   }

@@ -73,7 +73,7 @@ const CANONICAL_WORDS = new Map(
     "Microsoft",
     "Ollama",
     "OpenAI",
-    "Aurotrone",
+    "Max",
     "OpenRouter",
     "OpenSSH",
     "Postgres",

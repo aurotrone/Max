@@ -155,7 +155,7 @@ it("retains root manifest changes with the canonical command unchanged", () => {
   change("package.json", JSON.stringify({ ...packageJson, private: true }));
   expect(skip()).toBe(false);
 });
-it.each(["AUROTRONE_NPM_LOCK_JOBS", "AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT"])(
+it.each(["MAX_NPM_LOCK_JOBS", "MAX_NPM_PACKAGE_LOCK_REPO_ROOT"])(
   "retains even empty %s overrides",
   (name) => {
     vi.stubEnv(name, "");
@@ -218,7 +218,7 @@ it("wires the dependency-free decision before conditional setup", () => {
     expect(
       evaluateWorkflowCondition(setup.if, {
         eventName: "pull_request",
-        repository: "aurotrone/aurotrone",
+        repository: "max/Max",
         runAttempt: 1,
         steps: { "npm-lock-scope": { outputs: { skip: decision }, outcome: "success" } },
       }),

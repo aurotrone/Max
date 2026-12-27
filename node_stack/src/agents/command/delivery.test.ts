@@ -3,13 +3,13 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReplyPayload } from "../../auto-reply/reply-payload.js";
 import type { createReplyMediaPathNormalizer } from "../../auto-reply/reply/reply-media-paths.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { deliverOutboundPayloads } from "../../infra/outbound/deliver.js";
 import { getToolResult, runMessageAction } from "../../infra/outbound/message-action-runner.js";
 import { setLoggerOverride } from "../../logging/logger.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../../test-utils/channel-plugins.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import {
   extractMessagingToolSend,
@@ -158,7 +158,7 @@ function deliverForTest({
   return deliverAgentCommandResult({
     cfg: (workspace
       ? { agents: { entries: { tester: { workspace: "/tmp/agent-workspace" } } } }
-      : {}) as AurotroneConfig,
+      : {}) as MaxConfig,
     deps: {},
     runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
     opts: {
@@ -231,7 +231,7 @@ describe("deliverAgentCommandResult payload normalization", () => {
   });
 
   it("keeps command reply media inside the producing run's sandbox", async () => {
-    const state = await createAurotroneTestState({ layout: "state-only" });
+    const state = await createMaxTestState({ layout: "state-only" });
     try {
       const { createReplyMediaPathNormalizer: normalize } = await vi.importActual<
         typeof import("../../auto-reply/reply/reply-media-paths.js")
@@ -239,7 +239,7 @@ describe("deliverAgentCommandResult payload normalization", () => {
       normalizerMock.mockImplementation(normalize);
       const hostFile = path.join(state.workspaceDir, "notes.txt");
       await fs.writeFile(hostFile, "host workspace bytes");
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: {
             sandbox: {
@@ -642,7 +642,7 @@ describe("deliverAgentCommandResult payload normalization", () => {
     const delivered = await deliverForTest({
       cfg: {
         channels: { slack: { responsePrefix: "[{modelFull}]" } },
-      } as AurotroneConfig,
+      } as MaxConfig,
       payloads: [readyPayload],
       result: createResult({
         meta: {
@@ -703,7 +703,7 @@ describe("deliverAgentCommandResult payload normalization", () => {
     "dedupes final media against the actual message-send account: $sentAccountId",
     async (testCase) => {
       const mediaUrl = "https://example.com/generated-image.png";
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         channels: { slack: { enabled: true } },
         ...(testCase.boundAccountId
           ? {

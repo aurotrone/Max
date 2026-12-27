@@ -1,8 +1,8 @@
 import type { MessageMetadata } from "@slack/types";
 import type { Block, KnownBlock } from "@slack/web-api";
-import { createFinalizableDraftLifecycle } from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import { createFinalizableDraftLifecycle } from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveMarkdownTableMode } from "max/plugin-sdk/markdown-table-runtime";
 import { resolveDefaultSlackAccountId } from "./accounts.js";
 import { deleteSlackMessage, editSlackMessage, editSlackRenderedMessage } from "./actions.js";
 import { trackSlackDraftMessage } from "./draft-message-boundaries.js";
@@ -40,7 +40,7 @@ type SlackDraftMessage = {
 
 export function createSlackDraftStream(params: {
   target: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   token: string;
   accountId?: string;
   eventScope?: SlackEventScope;

@@ -18,7 +18,7 @@ const marker = (cell, kind) => "REPLY_POLICY_" + kind + "_" + cell + "_" + runTo
 if (process.argv[2] === "--target") {
   // The scenario command runs in the canonical runner's leased context. Do not
   // put its account identity in a model decision log or a public receipt.
-  const config = read(process.env.AUROTRONE_CONFIG_PATH);
+  const config = read(process.env.MAX_CONFIG_PATH);
   const targets = config.channels.telegram.allowFrom;
   if (targets.length !== 1) {
     throw new Error("Expected exactly one leased QA sender");

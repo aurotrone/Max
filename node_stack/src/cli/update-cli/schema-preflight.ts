@@ -5,24 +5,24 @@ import { createConfigIO } from "../../config/io.js";
 import { isConfigValidationFailedError } from "../../config/io.write-errors.js";
 import { resolveConfigPath } from "../../config/paths.js";
 import { resolveConfiguredAgentDatabaseCandidatePaths } from "../../config/sessions/targets.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { createUpdatePreflightFailure } from "../../infra/update-preflight-details.js";
-import { preflightAurotroneDatabaseSchemaContexts } from "../../state/aurotrone-database-preflight-contexts.js";
+import { preflightMaxDatabaseSchemaContexts } from "../../state/max-database-preflight-contexts.js";
 import {
-  AUROTRONE_DATABASE_SCHEMA_DOCS_URL,
-  type IncompatibleAurotroneDatabase,
-  type IndeterminateAurotroneDatabase,
-  type AurotroneDatabaseSchemaPreflight,
-} from "../../state/aurotrone-database-preflight.js";
-import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
-import { isArtifactPreservingStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  MAX_DATABASE_SCHEMA_DOCS_URL,
+  type IncompatibleMaxDatabase,
+  type IndeterminateMaxDatabase,
+  type MaxDatabaseSchemaPreflight,
+} from "../../state/max-database-preflight.js";
+import type { MaxSchemaVersions } from "../../state/max-schema-versions.js";
+import { isArtifactPreservingStateRead } from "../../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { UpdatePreMutationError } from "./shared.js";
 import { createUpdateConfigFailure } from "./update-command-config-failure.js";
 
 type TargetDatabaseSchemaContext = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 };
 
@@ -32,7 +32,7 @@ export type TargetDatabaseSchemaContextOptions = {
   | {
       validateConfigForAdmission: (
         snapshot: ConfigFileSnapshot,
-      ) => Promise<AurotroneConfig | undefined>;
+      ) => Promise<MaxConfig | undefined>;
       configValidation?: never;
     }
   | {
@@ -71,14 +71,14 @@ export function isCandidateAdmissionContextCovered(
 ): boolean {
   return (
     resolveConfigPath(env) === resolveConfigPath(admissionEnv) &&
-    resolveAurotroneStateSqlitePath(env) === resolveAurotroneStateSqlitePath(admissionEnv)
+    resolveMaxStateSqlitePath(env) === resolveMaxStateSqlitePath(admissionEnv)
   );
 }
 
 export function formatSchemaRefusalLines(
   schemas: {
-    incompatible: readonly IncompatibleAurotroneDatabase[];
-    indeterminate: readonly IndeterminateAurotroneDatabase[];
+    incompatible: readonly IncompatibleMaxDatabase[];
+    indeterminate: readonly IndeterminateMaxDatabase[];
   },
   dryRun = false,
 ): string[] {
@@ -92,7 +92,7 @@ export function formatSchemaRefusalLines(
       (database) =>
         `${prefix}: could not inspect ${database.kind} database ${database.path}: ${database.reason}; check database access and free disk space, then retry the update.`,
     ),
-    AUROTRONE_DATABASE_SCHEMA_DOCS_URL,
+    MAX_DATABASE_SCHEMA_DOCS_URL,
     "Installing manually via npm bypasses this guard; back up first and verify compatibility.",
   ];
 }
@@ -131,7 +131,7 @@ export async function captureTargetDatabaseSchemaContext(
   if (validateConfigForAdmission && !isArtifactPreservingStateRead()) {
     throw new Error("Candidate config projection requires artifact-preserving admission.");
   }
-  let admissionConfig: AurotroneConfig | undefined;
+  let admissionConfig: MaxConfig | undefined;
   try {
     admissionConfig =
       validateConfigForAdmission && !legacyConfigPlan
@@ -169,10 +169,10 @@ export async function captureTargetDatabaseSchemaContext(
 }
 
 export async function checkTargetDatabaseSchemasForContexts(
-  supportedVersions: AurotroneSchemaVersions | undefined,
+  supportedVersions: MaxSchemaVersions | undefined,
   contexts: readonly TargetDatabaseSchemaContext[],
   onAgentDatabaseChecked?: (candidates: number) => Promise<void>,
-): Promise<AurotroneDatabaseSchemaPreflight> {
+): Promise<MaxDatabaseSchemaPreflight> {
   if (!supportedVersions) {
     return { incompatible: [], indeterminate: [] };
   }
@@ -199,7 +199,7 @@ export async function checkTargetDatabaseSchemasForContexts(
       }
     }),
   );
-  return preflightAurotroneDatabaseSchemaContexts({
+  return preflightMaxDatabaseSchemaContexts({
     contexts: inspectionContexts,
     onAgentDatabaseChecked,
     supportedVersions,
@@ -207,6 +207,6 @@ export async function checkTargetDatabaseSchemasForContexts(
   });
 }
 
-export function hasSchemaRefusal(schemas: AurotroneDatabaseSchemaPreflight): boolean {
+export function hasSchemaRefusal(schemas: MaxDatabaseSchemaPreflight): boolean {
   return schemas.incompatible.length > 0 || schemas.indeterminate.length > 0;
 }

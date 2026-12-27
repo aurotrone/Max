@@ -1,5 +1,5 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 
 const TOOL_USE_ID_FIELDS = [
   "id",

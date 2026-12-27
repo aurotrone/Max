@@ -4,16 +4,16 @@ import type {
   WorkboardExecution,
   WorkboardLaunchState,
   WorkboardWorkspace,
-} from "@aurotrone/workboard-contract";
-import { resolveSessionAgentId } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+} from "@max/workboard-contract";
+import { resolveSessionAgentId } from "max/plugin-sdk/agent-scope-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   isFutureDateTimestampMs,
   resolveNonNegativeIntegerOption,
-} from "aurotrone/plugin-sdk/number-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { canonicalPathFromExistingAncestor } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/number-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { canonicalPathFromExistingAncestor } from "max/plugin-sdk/security-runtime";
 import {
   cleanupWorkboardCardWorktree,
   managedWorktreeName,
@@ -318,7 +318,7 @@ async function runWorkboardDispatch(
         }
       }
       const { getSessionEntryAsync, resolveStorePath } =
-        await import("aurotrone/plugin-sdk/session-store-runtime");
+        await import("max/plugin-sdk/session-store-runtime");
       const config = await captureRuntimeConfigAsyncReader({ assertCurrent: assertOwnerCurrent })();
       const agentId = resolveSessionAgentId({ config, sessionKey });
       const worker = await getSessionEntryAsync({
@@ -328,7 +328,7 @@ async function runWorkboardDispatch(
       });
       assertOwnerCurrent?.();
       if (worker?.archivedAt !== undefined) {
-        const message = `The worker session for this card is archived. Restore it, or run aurotrone sessions delete ${sessionKey} to start a fresh worker on the next dispatch.`;
+        const message = `The worker session for this card is archived. Restore it, or run max sessions delete ${sessionKey} to start a fresh worker on the next dispatch.`;
         await params.store
           .addWorkerLog(card.id, { level: "warning", message, sessionKey })
           .catch(() => undefined);
@@ -474,7 +474,7 @@ async function runWorkboardDispatch(
         sessionKey,
         ...(assertOwnerCurrent ? { assertCurrent: assertOwnerCurrent } : {}),
         message: [
-          `Work on this Aurotrone Workboard card: ${claimed.card.title}`,
+          `Work on this Max Workboard card: ${claimed.card.title}`,
           "",
           "## Worker protocol",
           `Card id: ${claimed.card.id}`,

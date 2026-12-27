@@ -1,21 +1,21 @@
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderThinkingProfile,
-} from "aurotrone/plugin-sdk/core";
+} from "max/plugin-sdk/core";
 import type {
   ModelProviderConfig,
   ProviderFastModePolicyContext,
-} from "aurotrone/plugin-sdk/provider-model-types";
+} from "max/plugin-sdk/provider-model-types";
 import {
   isGoogleGemini25ThinkingBudgetModel,
   isGoogleGemini3ProModel,
   isGoogleThinkingLevelModel,
-} from "aurotrone/plugin-sdk/provider-thinking-runtime";
+} from "max/plugin-sdk/provider-thinking-runtime";
 import {
   normalizeFastMode,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   normalizeAntigravityModelId,
   normalizeGoogleModelId,
@@ -225,7 +225,7 @@ export function resolveGoogleServiceTier(
 export function resolveGoogleFastModeSupport(
   ctx: ProviderFastModePolicyContext,
 ): boolean | undefined {
-  if (ctx.runtimeId !== undefined && ctx.runtimeId !== "auto" && ctx.runtimeId !== "aurotrone") {
+  if (ctx.runtimeId !== undefined && ctx.runtimeId !== "auto" && ctx.runtimeId !== "max") {
     return false;
   }
   if (normalizeLowercaseStringOrEmpty(ctx.provider) !== "google") {

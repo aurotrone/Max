@@ -1,5 +1,5 @@
-import { safeParseJson } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJson } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { t } from "../../i18n/index.ts";
 import { registerChatToolLabelsEnglish } from "../../i18n/locales/en-chat-tool-labels.ts";
 import type { ToolCard } from "./chat-types.ts";
@@ -11,7 +11,7 @@ export function isLegacyToolOutputUnavailable(card: ToolCard): boolean {
     !card.outputTruncated &&
     (card.toolOutput?.captureTruncated === true ||
       (!card.toolOutput &&
-        /\n\.\.\.\(Aurotrone truncated Codex native tool output: original \d+ chars, showing \d+; rerun with narrower args\.\)\s*$/u.test(
+        /\n\.\.\.\(Max truncated Codex native tool output: original \d+ chars, showing \d+; rerun with narrower args\.\)\s*$/u.test(
           card.outputText ?? "",
         )))
   );

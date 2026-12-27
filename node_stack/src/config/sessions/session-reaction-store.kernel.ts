@@ -2,7 +2,7 @@ import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
 } from "../../infra/kysely-sync.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import { readSessionEntryInstanceId } from "./session-accessor.sqlite-entry-identity.js";
 import {
   SessionReactionLimitError,
@@ -16,7 +16,7 @@ import type {
 import { SessionWorkStartInvalidatedError } from "./work-start-error.js";
 
 export function setSessionReactionInDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
   params: SetSessionReactionParams,
 ): SessionReactionWrite {

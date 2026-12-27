@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runPluginInstallCommand } from "../cli/plugins-install-command.js";
 import { readConfigFileSnapshot } from "../config/config.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { pinConfigDir } from "../utils.js";
 import { writeHookFixture } from "./hook-fixture.test-support.js";
 import { readHookInstalls } from "./installs.js";
@@ -22,17 +22,17 @@ import { loadWorkspaceHookEntries } from "./workspace.js";
 function writeHook(hookDir: string, name: string): void {
   writeHookFixture(
     hookDir,
-    `---\nname: ${name}\ndescription: "Test hook"\nmetadata: {"aurotrone":{"events":["command:new"]}}\n---\n`,
+    `---\nname: ${name}\ndescription: "Test hook"\nmetadata: {"max":{"events":["command:new"]}}\n---\n`,
     `export default async function(event) { event.messages.push(${JSON.stringify(name)}); }\n`,
     "handler.js",
   );
 }
 
 describe.each([false, true])("hooks install (link=%s)", (link) => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({ label: "hooks-install", layout: "split" });
+    state = await createMaxTestState({ label: "hooks-install", layout: "split" });
     pinConfigDir();
     clearInternalHooks();
     await state.writeConfig({
@@ -68,7 +68,7 @@ describe.each([false, true])("hooks install (link=%s)", (link) => {
           JSON.stringify({
             name: "@acme/hello-hooks",
             version: "0.0.0",
-            aurotrone: { hooks: [hookPath] },
+            max: { hooks: [hookPath] },
           }),
           "utf-8",
         );
@@ -88,7 +88,7 @@ describe.each([false, true])("hooks install (link=%s)", (link) => {
       expect(readHookInstalls()[hookPackId]?.installPath).toBe(
         link ? sourceDir : state.statePath("hooks", hookPackId),
       );
-      vi.stubEnv("AUROTRONE_BUNDLED_HOOKS_DIR", state.path("bundled-none"));
+      vi.stubEnv("MAX_BUNDLED_HOOKS_DIR", state.path("bundled-none"));
       const discovered = loadWorkspaceHookEntries(state.workspaceDir, { config });
       const prepared = await prepareInternalHooks(config, state.workspaceDir);
       prepared.commit();

@@ -1,7 +1,7 @@
 import {
   SYSTEM_PROMPT_CACHE_BOUNDARY,
   splitSystemPromptCacheBoundary,
-} from "@aurotrone/ai/internal/shared";
+} from "@max/ai/internal/shared";
 import { expect, it, onTestFinished, vi } from "vitest";
 import {
   clearRuntimeConfigSnapshot,

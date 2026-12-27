@@ -4,9 +4,9 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-info.js";
 import type { EventFrame } from "../../packages/gateway-protocol/src/index.js";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { loadSqliteTrajectoryRuntimeEvents } from "../trajectory/runtime-store.sqlite.js";
 import type { TrajectoryBundleManifest } from "../trajectory/types.js";
 import type { GatewayClient } from "./client.js";
@@ -19,10 +19,10 @@ import { loadSessionEntryAsync } from "./session-entry-load.test-support.js";
 import { extractPayloadText } from "./test-helpers.agent-results.js";
 
 const LIVE = isLiveTestEnabled();
-const CODEX_HARNESS_LIVE = process.env.AUROTRONE_LIVE_CODEX_HARNESS === "1";
-const CODEX_HARNESS_DEBUG = process.env.AUROTRONE_LIVE_CODEX_HARNESS_DEBUG === "1";
+const CODEX_HARNESS_LIVE = process.env.MAX_LIVE_CODEX_HARNESS === "1";
+const CODEX_HARNESS_DEBUG = process.env.MAX_LIVE_CODEX_HARNESS_DEBUG === "1";
 const CODEX_HARNESS_AUTH_MODE =
-  process.env.AUROTRONE_LIVE_CODEX_HARNESS_AUTH === "api-key" ? "api-key" : "codex-auth";
+  process.env.MAX_LIVE_CODEX_HARNESS_AUTH === "api-key" ? "api-key" : "codex-auth";
 const describeLive = LIVE && CODEX_HARNESS_LIVE ? describe : describe.skip;
 const LIVE_TIMEOUT_MS = 420_000;
 const GATEWAY_CONNECT_TIMEOUT_MS = 60_000;
@@ -67,7 +67,7 @@ function liveGatewayConfig(params: {
   port: number;
   token: string;
   workspace: string;
-}): AurotroneConfig {
+}): MaxConfig {
   return {
     gateway: {
       mode: "local",
@@ -394,16 +394,16 @@ describeLive("gateway live trajectory export", () => {
   it(
     "exports a combined runtime and transcript trajectory bundle through the live gateway",
     async ({ onTestFinished, signal }) => {
-      const modelKey = process.env.AUROTRONE_LIVE_CODEX_HARNESS_MODEL ?? DEFAULT_CODEX_MODEL;
-      const instance = await createAurotroneTestInstance({
+      const modelKey = process.env.MAX_LIVE_CODEX_HARNESS_MODEL ?? DEFAULT_CODEX_MODEL;
+      const instance = await createMaxTestInstance({
         name: "trajectory-export-live",
         signal,
         state: { layout: "state-only" },
         env: {
-          AUROTRONE_AGENT_RUNTIME: "codex",
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-          AUROTRONE_SKIP_PROVIDERS: undefined,
-          AUROTRONE_TRAJECTORY: "1",
+          MAX_AGENT_RUNTIME: "codex",
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_SKIP_PROVIDERS: undefined,
+          MAX_TRAJECTORY: "1",
           OPENAI_API_KEY:
             CODEX_HARNESS_AUTH_MODE === "api-key" ? process.env.OPENAI_API_KEY : undefined,
           OPENAI_BASE_URL:
@@ -422,7 +422,7 @@ describeLive("gateway live trajectory export", () => {
         workspace: workspaceDir,
       });
       await instance.state.writeConfig(config);
-      instance.env.AUROTRONE_TRAJECTORY_DIR = instance.state.path("runtime-traces");
+      instance.env.MAX_TRAJECTORY_DIR = instance.state.path("runtime-traces");
       const deviceIdentity = await ensurePairedTestGatewayClientIdentity({
         displayName: "trajectory-live",
       });
@@ -473,7 +473,7 @@ describeLive("gateway live trajectory export", () => {
       });
       expect(runtimeEvents.length).toBeGreaterThan(0);
 
-      const bundleDir = path.join(workspaceDir, ".aurotrone", "trajectory-exports", "bundle");
+      const bundleDir = path.join(workspaceDir, ".max", "trajectory-exports", "bundle");
       const beforeExport = new Set(await listDirectoryNames(path.dirname(bundleDir)));
       const exportRunId = `chat-export-${randomUUID()}`;
       const exportEventStartIndex = gatewayEvents.length;

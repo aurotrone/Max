@@ -1,6 +1,6 @@
-import type { AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { textResult } from "aurotrone/plugin-sdk/tool-results";
+import type { AnyAgentTool } from "max/plugin-sdk/agent-harness-runtime";
+import { parseStrictNonNegativeInteger } from "max/plugin-sdk/number-runtime";
+import { textResult } from "max/plugin-sdk/tool-results";
 import { readClampedInt } from "../shared/params.js";
 import {
   DIR_LIST_DEFAULT_MAX_ENTRIES,

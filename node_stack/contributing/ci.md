@@ -25,7 +25,7 @@ layouts keep their existing assignment rules. Runner sizes and worker limits are
 unchanged.
 
 CI continues during Full Release Validation; the legacy release-priority variable
-does not pause workflow admission. See [deferred CI recovery](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-ci/SKILL.md#deferred-ci-recovery)
+does not pause workflow admission. See [deferred CI recovery](https://github.com/max/Max/blob/main/.agents/skills/release-max-ci/SKILL.md#deferred-ci-recovery)
 for runs already deferred by older workflow revisions.
 
 The protected dependency publisher rebuilds a new hosted Linux pnpm store before
@@ -62,13 +62,13 @@ retain their single-invocation semantics.
 
 The existing `live-cache` release job has a 30-minute budget for three sequential
 eight-minute checks on one runner: stored cache floors, transport prefixes, and
-agent-turn prefixes. See [prompt-cache regression coverage](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing/suites.md#prompt-cache-regression-coverage).
+agent-turn prefixes. See [prompt-cache regression coverage](https://github.com/max/Max/blob/main/contributing/help/testing/suites.md#prompt-cache-regression-coverage).
 
 Native video smoke coverage uses four shards of four providers. Each provider has a ten-minute operation timeout plus 30 seconds of test overhead; each shard has a 50-minute job budget, leaving eight minutes for setup. These shards keep full-mode video testing disabled.
 
 The `Linux App` Linux companion and Windows installer jobs allow 105 minutes for
 source staging, packaging, and native proof. Their canonical core builds use the existing
-`AUROTRONE_DOCKER_PACKAGE_BUILD_TIMEOUT_MS` override with a 60-minute allowance:
+`MAX_DOCKER_PACKAGE_BUILD_TIMEOUT_MS` override with a 60-minute allowance:
 cold declarations exceeded the default 45-minute package deadline. A Linux run
 completed its package declarations in 38 minutes before the deadline interrupted
 the following declaration phase; a complete Windows installer job previously took
@@ -116,13 +116,13 @@ import graph.
 This page is an index. CI is documented on nine pages, one per reader
 job. Open the page that matches your task.
 
-In `aurotrone/aurotrone`, current-target QA smoke parts on PRs, pushes, and schedules reuse one private
+In `max/Max`, current-target QA smoke parts on PRs, pushes, and schedules reuse one private
 runtime built within their own workflow attempt. Each part keeps its own dependencies and test state, and falls
 back to its local build if the shared runtime is missing or fails input and
 output admission. Manual runs, frozen and compatibility targets keep their local builds.
 
 Storage-engine PRs, scheduled main runs, and manual CI validations include six PostgreSQL 17
-[conformance shards](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing/suites.md#postgresql-conformance), required by the CI gate when selected.
+[conformance shards](https://github.com/max/Max/blob/main/contributing/help/testing/suites.md#postgresql-conformance), required by the CI gate when selected.
 They run in parallel with separate databases and unchanged three-worker test limits,
 with a 30-minute job budget each. The conformance runner estimates each job's preparation time
 and adds the time for each Vitest project. It models three file workers in parallel projects
@@ -170,7 +170,7 @@ GitHub-hosted runners.
 PR jobs and independent checks run to completion after a failure, including forks and retries. Setup, planning, build dependencies, cancellation, and watchdog deadlines still stop work that cannot safely proceed. Failing runs therefore take longer and use more runner time; successful runs keep the same selected checks, job names, and concurrency. `pr-failure-report` compares
 every failed or timed-out job with the newest completed scheduled main CI run
 and publishes a **pre-existing**, **new**, or **unknown** classification in its
-summary and `aurotrone/ci-gate`, with machine-readable JSON output. When GitHub reports
+summary and `max/ci-gate`, with machine-readable JSON output. When GitHub reports
 only successful or skipped prerequisites, the reporter records that no failures
 need classification without enumerating job pages. The CI gate still checks
 selected lanes and rejects unexpected skips. Reasons identify
@@ -204,7 +204,7 @@ row, noncompact plans, and real-Gateway worker limits retain their existing rule
 The Mantis chat recording runs in its dedicated evidence workflow and full release
 validation, or when its test changes; routine CI keeps the equivalent chat lifecycle
 assertions without recording the same scenario again.
-Sidebar cached-row parity screenshots and JSON require `AUROTRONE_CAPTURE_UI_PROOF=1`;
+Sidebar cached-row parity screenshots and JSON require `MAX_CAPTURE_UI_PROOF=1`;
 the parity assertions still run during routine CI.
 Browser suites that only exercise the rendered UI borrow the invocation's
 production bundle. Private source servers are reserved for source-module
@@ -316,7 +316,7 @@ chunk allows 75 minutes; the remaining OpenAI package chunk allows 60 minutes. S
 
 For the published-upgrade regression gate, see [selection and routing](ci/scope-and-routing.md#scope-and-routing), [runner budgets](ci/capacity.md#runner-registration-budget), and [Package Acceptance baselines](ci/release-validation.md#suite-profiles). Weekly validation is listed under [Update Migration](ci/scheduled-workflows.md#update-migration).
 
-Main-tier and selected manual/release CI run the [published-driver update cell](ci/scope-and-routing/selection.md#published-driver-update-cell). One GitHub-hosted Linux job runs the latest stable npm updater against the candidate package with two synthetic agents. The Docker cell retains its twenty-minute budget, followed by a fifteen-minute native systemd survivor step using the same candidate and published `2026.10.9`. Both results are included in `aurotrone/ci-gate`; the broader main/release Docker survivor remains separate.
+Main-tier and selected manual/release CI run the [published-driver update cell](ci/scope-and-routing/selection.md#published-driver-update-cell). One GitHub-hosted Linux job runs the latest stable npm updater against the candidate package with two synthetic agents. The Docker cell retains its twenty-minute budget, followed by a fifteen-minute native systemd survivor step using the same candidate and published `2026.10.9`. Both results are included in `max/ci-gate`; the broader main/release Docker survivor remains separate.
 
 Relevant update, state, update CLI, daemon/launcher, and survivor-harness PRs
 also select `release-update-survivor` in the existing Docker seed job.
@@ -353,9 +353,9 @@ source-provenanced reader-floor contract is present; setup and store-integrity
 failures always fail. This adds one previous-source build only for selected
 schema/migration diffs, with no new runner or matrix row.
 
-Full `main` CI and cache warming are [hourly by default](ci/scheduled-workflows.md#hourly-main-ci); `AUROTRONE_CI_ON_PUSH=true` restores their existing per-push admission. CodeQL, Workflow Sanity, and CI's `security-fast` keep their existing main-push scopes. On every main push, `security-fast` also runs the direct-stop cleanup process contract and production lint-suppression inventory on both Node and pinned Bun, independently of changed paths. These two regressions reuse its dependency setup and collect all four results before failing; hourly main CI retains their existing owners. Docs-only `main` pushes still skip the CI workflow and push-triggered cache warming. The cache warmer publishes dependencies independently of long builds and maintains a bounded hosted seed in hybrid mode. Every admitted upstream `main` run exercises one published-driver × candidate Docker upgrade; ordinary manual/release validation adds the other five Docker seed lanes. QA Smoke, real-Gateway browser checks, and named process proofs retain their selected `main` coverage and manual/release validation. Pull requests and exact-head PR fallback dispatches run static correctness gates, owner-bounded tests, transitive import consumers, protected regressions, and a six-file runtime smoke set. Node rows target at most 150 estimated test seconds. Single files and indivisible standard groups can exceed that target; setup, builds, and queues are separate from test time. Node shards selecting sandbox container E2E cases prepare the Docker sandbox image when the runner does not already have it. Missing or unbounded runtime selection fails preflight instead of falling back to every test. Windows, browser, Docker, QA Smoke, packaging, contract, and extension families opt in through their existing owners; individual built-process proofs have independent owner flags. Full static fallback does not widen them. The [PR-exempt integration tier](ci/scope-and-routing/node-test-lanes.md) retains measured slow tests in hourly `main` and Full Release Validation, with PR opt-in when their tests or subjects change. The existing Plugin Prerelease workflow owns complete extension runtime coverage hourly and in Full Release Validation; normal CI selects affected extension owners on PRs. Windows retains its complete inventory across five measured file shards on hourly main and ordinary manual/release validation; Windows-owner PRs retain that complete inventory.
+Full `main` CI and cache warming are [hourly by default](ci/scheduled-workflows.md#hourly-main-ci); `MAX_CI_ON_PUSH=true` restores their existing per-push admission. CodeQL, Workflow Sanity, and CI's `security-fast` keep their existing main-push scopes. On every main push, `security-fast` also runs the direct-stop cleanup process contract and production lint-suppression inventory on both Node and pinned Bun, independently of changed paths. These two regressions reuse its dependency setup and collect all four results before failing; hourly main CI retains their existing owners. Docs-only `main` pushes still skip the CI workflow and push-triggered cache warming. The cache warmer publishes dependencies independently of long builds and maintains a bounded hosted seed in hybrid mode. Every admitted upstream `main` run exercises one published-driver × candidate Docker upgrade; ordinary manual/release validation adds the other five Docker seed lanes. QA Smoke, real-Gateway browser checks, and named process proofs retain their selected `main` coverage and manual/release validation. Pull requests and exact-head PR fallback dispatches run static correctness gates, owner-bounded tests, transitive import consumers, protected regressions, and a six-file runtime smoke set. Node rows target at most 150 estimated test seconds. Single files and indivisible standard groups can exceed that target; setup, builds, and queues are separate from test time. Node shards selecting sandbox container E2E cases prepare the Docker sandbox image when the runner does not already have it. Missing or unbounded runtime selection fails preflight instead of falling back to every test. Windows, browser, Docker, QA Smoke, packaging, contract, and extension families opt in through their existing owners; individual built-process proofs have independent owner flags. Full static fallback does not widen them. The [PR-exempt integration tier](ci/scope-and-routing/node-test-lanes.md) retains measured slow tests in hourly `main` and Full Release Validation, with PR opt-in when their tests or subjects change. The existing Plugin Prerelease workflow owns complete extension runtime coverage hourly and in Full Release Validation; normal CI selects affected extension owners on PRs. Windows retains its complete inventory across five measured file shards on hourly main and ordinary manual/release validation; Windows-owner PRs retain that complete inventory.
 
-Hourly iOS retains `ios-build (tests)` with Rust, voice, native Access, and focused lifecycle coverage. Successful current iOS builds run SwiftLint and SwiftFormat once through their required Xcode prebuild phases; a standalone fallback retains both checks after failed or skipped builds and for historical or frozen targets. Debug builds select their simulator before compiling, overlap its boot and SimSlim preparation with compilation, and join preparation before either focused simulator test group. Preparation failures or a timed-out join fail the job with its log; test selection and build settings stay unchanged. Current smoke builds prepare testing products once with `build-for-testing`; the voice cleanup and lifecycle groups separately reuse those products with `test-without-building`. Historical targets and other phases retain their existing build actions. Managed attachment UI/export, Watch operation, and Watch delivery UI suites retain every assertion in full manual/release validation. Main-tier simulator builds use the native architecture without indexing or verbose test diagnostics; logs and xcresult bundles remain available. A coalesced scheduled iOS cancellation can leave `aurotrone/ci-gate` green with a notice delegating iOS proof to a later scheduled job; it does not validate the canceled revision, and the workflow can still be canceled. Genuine failures remain red. Screenshot capture runs for its own changed inputs and full manual/release validation. See [scope selection](ci/scope-and-routing/selection.md) and [capacity](ci/capacity.md#owner-path-and-release-coverage) for the coverage trade-off.
+Hourly iOS retains `ios-build (tests)` with Rust, voice, native Access, and focused lifecycle coverage. Successful current iOS builds run SwiftLint and SwiftFormat once through their required Xcode prebuild phases; a standalone fallback retains both checks after failed or skipped builds and for historical or frozen targets. Debug builds select their simulator before compiling, overlap its boot and SimSlim preparation with compilation, and join preparation before either focused simulator test group. Preparation failures or a timed-out join fail the job with its log; test selection and build settings stay unchanged. Current smoke builds prepare testing products once with `build-for-testing`; the voice cleanup and lifecycle groups separately reuse those products with `test-without-building`. Historical targets and other phases retain their existing build actions. Managed attachment UI/export, Watch operation, and Watch delivery UI suites retain every assertion in full manual/release validation. Main-tier simulator builds use the native architecture without indexing or verbose test diagnostics; logs and xcresult bundles remain available. A coalesced scheduled iOS cancellation can leave `max/ci-gate` green with a notice delegating iOS proof to a later scheduled job; it does not validate the canceled revision, and the workflow can still be canceled. Genuine failures remain red. Screenshot capture runs for its own changed inputs and full manual/release validation. See [scope selection](ci/scope-and-routing/selection.md) and [capacity](ci/capacity.md#owner-path-and-release-coverage) for the coverage trade-off.
 
 iOS Store Release reuses its locked Fastlane gems through `ruby/setup-ruby`'s
 Bundler cache for trusted `main` upload jobs. The action keys gems by runner
@@ -391,7 +391,7 @@ Current iOS builds restore three independent input caches: verified Mermaid asse
 
 Current iOS Debug builds log CPU count, memory, machine model, booted simulators, and timestamps immediately around Xcode execution. The read-only hardware and simulator checks each have a five-second limit; unavailable diagnostics do not block the build. These markers distinguish simulator-query delays from Xcode startup, package resolution, and compilation.
 
-Shared AurotroneKit Periphery scans restore the same verified Watch RTC libraries published by trusted main CI, without saving caches. Both Apple consumers build their complete index in a separate timed step with streamed output retained as `build.log` in the consumer artifact. iOS uses a fresh run-owned index; Periphery analyzes that exact index without rebuilding. Scan scope and the shared dead-code intersection stay unchanged. Cache misses retain the locked Cargo build.
+Shared MaxKit Periphery scans restore the same verified Watch RTC libraries published by trusted main CI, without saving caches. Both Apple consumers build their complete index in a separate timed step with streamed output retained as `build.log` in the consumer artifact. iOS uses a fresh run-owned index; Periphery analyzes that exact index without rebuilding. Scan scope and the shared dead-code intersection stay unchanged. Cache misses retain the locked Cargo build.
 
 iOS screenshot capture, release qualification, Store Release, and its screenshot-only operation use [larger hosted capacity](ci/runners.md). Screenshot capture uses stock simulators and creates and cleans up one at a time. Before creating each device, it requires ten continuous seconds with at least 30% idle host CPU, using qualification's existing five-minute headroom deadline. A host that stays busy fails before the next simulator starts; boots and captures are not retried. The screenshot-only operation can validate a selected branch without signing or uploading a release. Debug screenshot fixtures temporarily record Mermaid renderer phases, elapsed times, cancellation, fixed failure categories, and numeric WebKit error codes in `mermaid-renderer.log`. Document identifiers correlate these events with bundled-resource response, data, and completion callbacks, using fixed resource categories and byte counts. The JavaScript invocation returns its entry timestamp through the existing evaluation callback without awaiting the render promise. Native bridge arrival and context/job rejection events distinguish missing delivery from rejected results. With screenshot diagnostics enabled, Fastlane retains each device's trace in `SnapshotLogs` before simulator cleanup on success or failure. Collection runs after XCTest with a ten-second deadline; it does not stream logs during capture. Diagram text, SVG, URLs, and error descriptions are excluded. Remove this incident instrumentation after the intermittent renderer fallback is diagnosed. The pairing, chat, and native Overview tests retain their existing assertions and deadlines.
 
@@ -450,7 +450,7 @@ and Play services package/signature enforcement remain separate physical-device
 smoke coverage. Built debug APK hash, signature, package, version, and listener
 declaration checks remain in the gate; Release/R8, store signing, and upload
 remain owned by the existing release lane. See the
-[Android release validation contract](https://github.com/aurotrone/aurotrone/blob/main/apps/android/README.md#release-validation)
+[Android release validation contract](https://github.com/max/Max/blob/main/apps/android/README.md#release-validation)
 for evidence, rerun, and coverage details. Standard SDK images and build
 dependencies are downloaded during setup; no Google account, companion APK, or
 paired-device image is provisioned.
@@ -485,11 +485,11 @@ runner startup, then reject expired requests before checkout and hydration. This
 queue allowance does not extend running-job or idle deadlines; see
 [Testbox spending limits](ci/runners.md#testbox-spending-limits).
 
-Full GitHub and hybrid type checks run the five core stripes independently, retaining two compiler children per job. Eligible current-target Blacksmith core type rows in ordinary runs request the 2-vCPU class; dispatches and frozen, compatibility, or unclassified targets keep the 4-vCPU class. Compiler concurrency, graph selection, and hosted routing are unchanged. The last four rows then each run one root-test partition serially, leaving extension tests and scripts in the central row. Narrow plans reuse four already-selected rows when available; smaller selections retain central root checking. This adds no jobs or compiler overlap. Current hybrid full runs use three hosted extension-lint jobs; targeted layouts retain six stripe identities. Trusted hybrid first attempts retain both packed core-lint rows on the Blacksmith 16-class. Ordinary upstream hybrid push and scheduled runs, plus same-repository PRs, place `preflight`, the selected `pr-failure-report`, and `aurotrone/ci-gate` on hosted `ubuntu-24.04`; fork first attempts and all dispatch, qualification, release, and other backend routes retain their existing overrides. The mandatory controls count toward the existing hosted-row budget. See [critical-path assignment evidence](ci/routing-costs.md#hosted-assignment-on-the-critical-path). Frozen targets keep their earlier layout; see [static checks](ci/runners.md#runner-backend-modes).
+Full GitHub and hybrid type checks run the five core stripes independently, retaining two compiler children per job. Eligible current-target Blacksmith core type rows in ordinary runs request the 2-vCPU class; dispatches and frozen, compatibility, or unclassified targets keep the 4-vCPU class. Compiler concurrency, graph selection, and hosted routing are unchanged. The last four rows then each run one root-test partition serially, leaving extension tests and scripts in the central row. Narrow plans reuse four already-selected rows when available; smaller selections retain central root checking. This adds no jobs or compiler overlap. Current hybrid full runs use three hosted extension-lint jobs; targeted layouts retain six stripe identities. Trusted hybrid first attempts retain both packed core-lint rows on the Blacksmith 16-class. Ordinary upstream hybrid push and scheduled runs, plus same-repository PRs, place `preflight`, the selected `pr-failure-report`, and `max/ci-gate` on hosted `ubuntu-24.04`; fork first attempts and all dispatch, qualification, release, and other backend routes retain their existing overrides. The mandatory controls count toward the existing hosted-row budget. See [critical-path assignment evidence](ci/routing-costs.md#hosted-assignment-on-the-critical-path). Frozen targets keep their earlier layout; see [static checks](ci/runners.md#runner-backend-modes).
 
 Additional checks and narrow-PR guards and dependency scans start directly after preflight. Ordinary PRs selecting Madge or Kysely divide guards into `check-guards` and `check-guards-architecture`, with the same runner routing and no compiler-plan wait. The manifest retains every check once, and both selected rows must pass. Other events retain their existing rows. Guards retain the exact comparison base and shared check commands; compiler and lint rows wait for their selected graphs. Known full compiler selections skip discovery while retaining the core graph boundary in an existing required owner; see [pipeline ordering](ci/pipeline.md#fail-fast-order).
 
-Changed compiler planning queries each config's complete file membership with `--listFilesOnly`, using tsrs by default and tsgo on unsupported hosts or when `AUROTRONE_TYPECHECKER=tsgo`. Type-only consumers and dependency declarations remain included; the selected compiler's bundled library directory is excluded because it describes compiler identity, not repository membership. Config expansion and shard/buildinfo validation still use tsgo's `--showConfig`. Core file-membership queries run two at a time; config expansion and additional graph queries stay serial, without opening native API snapshots. Upstream first-attempt `check-plan` jobs use the 16-class when the backend is unset, `blacksmith`, or `hybrid`, including fork PRs. Fork type stripes also use the 16-class with an unset or `blacksmith` backend; their logical GitHub profile and restore-only cache policy stay intact. Existing hybrid health admission, the explicit GitHub override, retries, and frozen routing remain in effect.
+Changed compiler planning queries each config's complete file membership with `--listFilesOnly`, using tsrs by default and tsgo on unsupported hosts or when `MAX_TYPECHECKER=tsgo`. Type-only consumers and dependency declarations remain included; the selected compiler's bundled library directory is excluded because it describes compiler identity, not repository membership. Config expansion and shard/buildinfo validation still use tsgo's `--showConfig`. Core file-membership queries run two at a time; config expansion and additional graph queries stay serial, without opening native API snapshots. Upstream first-attempt `check-plan` jobs use the 16-class when the backend is unset, `blacksmith`, or `hybrid`, including fork PRs. Fork type stripes also use the 16-class with an unset or `blacksmith` backend; their logical GitHub profile and restore-only cache policy stay intact. Existing hybrid health admission, the explicit GitHub override, retries, and frozen routing remain in effect.
 
 When shared SDK declarations are enabled, explicitly selected core-only lint rows skip SDK restoration. Selected extension consumers restore this run's SDK; unselected legacy rows retain their existing cache restoration.
 
@@ -567,7 +567,7 @@ complete path inventory still invalidates new or removed glob matches.
 
 Control UI, repo E2E, and native live browser CI restore the Chromium revision pinned by the selected target's installed Playwright package, with separate OS/architecture cache keys and no fallback prefixes. The protected-main Vitest cache warmer publishes the browser cache in its short dependency job for both Linux backends; PR and release jobs remain restore-only. Chromium setup has a 15-minute step budget and a two-minute download connection timeout. Ripgrep setup has a 10-minute step budget; its checksum-pinned download retains bounded network retries. Setup failures remain explicit failures. These step caps are subject to the remaining job budget and do not guarantee privileged system-package subprocess settlement. A cache miss still installs the managed browser, and current targets use the installer's `--require-playwright-chromium` mode rather than substituting system Chrome. Historical targets retain their Playwright installer and Linux dependency setup. Browser startup diagnostics include provider, page, WebSocket, and Chromium process events to diagnose a session-readiness timeout even when it is reported only after unrelated unit work finishes.
 
-The first `checks-ui` shard also runs a curated WebKit overlay and composer-focus project when changed paths touch its interaction owners, their styles, or the subset in `ui/vitest.config.ts`. The manifest owns that selection. WebKit runs sequentially after the existing UI tests, with the same three-worker limit and no additional runner or matrix row. Scheduled runs without changed paths and frozen targets omit it. The selected row installs the pinned Playwright WebKit browser and Linux dependencies. Run the same project explicitly with `AUROTRONE_UI_WEBKIT=1 pnpm --dir ui test --project=webkit --maxWorkers=3`; ordinary UI test runs remain Chromium-only. CDP-dependent modal media and accessibility-tree suites stay on Chromium until their browser-neutral replacements land.
+The first `checks-ui` shard also runs a curated WebKit overlay and composer-focus project when changed paths touch its interaction owners, their styles, or the subset in `ui/vitest.config.ts`. The manifest owns that selection. WebKit runs sequentially after the existing UI tests, with the same three-worker limit and no additional runner or matrix row. Scheduled runs without changed paths and frozen targets omit it. The selected row installs the pinned Playwright WebKit browser and Linux dependencies. Run the same project explicitly with `MAX_UI_WEBKIT=1 pnpm --dir ui test --project=webkit --maxWorkers=3`; ordinary UI test runs remain Chromium-only. CDP-dependent modal media and accessibility-tree suites stay on Chromium until their browser-neutral replacements land.
 
 Control UI E2E skips Vitest requirement discovery when its selected files cannot
 include a WebKit or Gateway-runtime suite. Matching or unspecified selections
@@ -643,7 +643,7 @@ prepares its required declarations. Only a successful preparation step
 enables prebuilt consumption, so the children reuse its JavaScript, assets, and
 freshness stamps instead of starting another full build.
 
-Vitest transform-cache generations include direct Vitest configs at every depth and the shared `test/vitest/` inputs, except the two database-worker membership inventories, unit-fast discovery inventory, and the E2E config factory. Each project fingerprints its declaring config and imported config dependencies; the E2E factory also supplies its canonical file when loaded through a wrapper. E2E-only config edits therefore invalidate E2E transforms while preserving unrelated unit transforms. Shared compiler, helper, dependency, and schema inputs retain their invalidation. Generations exclude the generated `.ci-harness` checkout so CI consumers and the protected warmer hash the same source inputs. Node bytecode caching remains enabled for ordinary Vitest runs; Vitest owns the worker-level coverage safeguard described in [local testing](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/test/local.md#core-commands).
+Vitest transform-cache generations include direct Vitest configs at every depth and the shared `test/vitest/` inputs, except the two database-worker membership inventories, unit-fast discovery inventory, and the E2E config factory. Each project fingerprints its declaring config and imported config dependencies; the E2E factory also supplies its canonical file when loaded through a wrapper. E2E-only config edits therefore invalidate E2E transforms while preserving unrelated unit transforms. Shared compiler, helper, dependency, and schema inputs retain their invalidation. Generations exclude the generated `.ci-harness` checkout so CI consumers and the protected warmer hash the same source inputs. Node bytecode caching remains enabled for ordinary Vitest runs; Vitest owns the worker-level coverage safeguard described in [local testing](https://github.com/max/Max/blob/main/contributing/reference/test/local.md#core-commands).
 
 Transform keys also include each project's dependency optimizer directory. This
 prevents cached UI imports from mixing separate projects' Lit instances when a
@@ -677,7 +677,7 @@ package-integrity, and target-resolution proofs remain required. Aggregators fol
 identity and provenance verification still apply.
 
 For publication, the sealed manifest supplies the SDK evidence digest,
-per-package npm decisions, and any approved `AUROTRONE_RELEASE_STABLE_SOAK_WAIVER`
+per-package npm decisions, and any approved `MAX_RELEASE_STABLE_SOAK_WAIVER`
 text. Explicit publisher inputs override those defaults; historical manifests
 retain their existing input contract. SDK API changes still need an
 operator-supplied acknowledgement, and the sealed waiver applies only while the
@@ -714,7 +714,7 @@ package command, retaining file isolation, test deadlines, worker defaults, and
 complete discovery. Unknown targets and explicit runtime overrides retain the
 unsharded compatibility route; see [UI job budgets](ci/scope-and-routing/job-budgets.md).
 
-Set the repository variable `AUROTRONE_RELEASE_RUNNER_GROUP` to reserve a runner
+Set the repository variable `MAX_RELEASE_RUNNER_GROUP` to reserve a runner
 group for Full Release Validation and its artifact, validation, and reusable
 worker jobs. The Release Publish parent and its dispatched publish children read
 the same variable. It selects the group; it does not provision runners or increase
@@ -731,8 +731,8 @@ The runner count, matrix caps, and default labels do not change.
 To reserve capacity outside ordinary PR/main pools:
 
 1. Create an org runner group with Linux runners labelled `ubuntu-latest`/`ubuntu-24.04`, plus the Windows/macOS labels used by validation.
-2. Grant `aurotrone/aurotrone` access to the group.
-3. Set `AUROTRONE_RELEASE_RUNNER_GROUP` to the group name; unset it to release the reservation and restore ordinary routing.
+2. Grant `max/Max` access to the group.
+3. Set `MAX_RELEASE_RUNNER_GROUP` to the group name; unset it to release the reservation and restore ordinary routing.
 
 Linux runners for jobs that set `semantic-checks: true` also require:
 
@@ -751,7 +751,7 @@ qualifies the backend; it does not itself limit later lint or compiler commands.
 Full Release Validation starts source-only children alongside artifact producers
 after admission and reuse selection. Candidate consumers start as soon as the
 candidate is verified, while npm qualification and independent validation can
-continue; see the [release procedure](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/regular-release.md).
+continue; see the [release procedure](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/regular-release.md).
 
 Release-dispatched validation children add one best-effort hosted receipt job
 each, up to seven per full campaign and none for ordinary PR/main CI. It retains
@@ -787,7 +787,7 @@ The complete [startup corpus](ci/pipeline.md) uses eight state test files so exi
 | [CI runner classes](ci/runners.md)                               | Trust-based runner routing, preflight and ratchet admission, Blacksmith classes, and runner backend modes.          |
 | [CI capacity and shard weights](ci/capacity.md)                  | Runner registration, bounded PR concurrency, and measured shard packing.                                            |
 | [Release validation workflows](ci/release-validation.md)         | Full Release Validation, live and E2E shards, Package Acceptance, install smoke, Docker E2E, and Plugin Prerelease. |
-| [Scheduled and maintenance workflows](ci/scheduled-workflows.md) | Aurotrone Performance, QA Lab, CodeQL, the maintenance jobs, and AuroSweeper activity forwarding.                    |
+| [Scheduled and maintenance workflows](ci/scheduled-workflows.md) | Max Performance, QA Lab, CodeQL, the maintenance jobs, and AuroSweeper activity forwarding.                    |
 | [Local checks and Testbox](ci/local-proof.md)                    | Reproduce a lane locally, run baseline ratchets, and collect Crabbox or Testbox proof.                              |
 
 ## Where each section moved
@@ -812,7 +812,7 @@ Every section heading from the previous single-page version keeps its anchor her
 - <a id="runner-registration-budget" />[Runner registration budget](ci/capacity.md#runner-registration-budget)
 - <a id="surface-ratchets" />[Surface ratchets](ci/local-proof.md#surface-ratchets)
 - <a id="local-equivalents" />[Local equivalents](ci/local-proof.md#local-equivalents)
-- <a id="aurotrone-performance" />[Aurotrone Performance](ci/scheduled-workflows.md#aurotrone-performance)
+- <a id="max-performance" />[Max Performance](ci/scheduled-workflows.md#max-performance)
 - <a id="vitest-paired-benchmark" />[Vitest paired benchmark](ci/scheduled-workflows.md#vitest-paired-benchmark)
 - <a id="full-release-validation" />[Full Release Validation](ci/release-validation.md#full-release-validation)
 - <a id="live-and-e2e-shards" />[Live and E2E shards](ci/release-validation.md#live-and-e2e-shards)
@@ -843,13 +843,13 @@ Every section heading from the previous single-page version keeps its anchor her
 
 ## Related
 
-- [Tests](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/test.md)
-- [Scripts](https://docs.aurotrone.ai/help/scripts)
-- [Maturity scorecard](https://docs.aurotrone.ai/maturity/scorecard)
-- [Install overview](https://docs.aurotrone.ai/install)
-- [Release channels](https://docs.aurotrone.ai/install/development-channels)
+- [Tests](https://github.com/max/Max/blob/main/contributing/reference/test.md)
+- [Scripts](https://docs.max.ai/help/scripts)
+- [Maturity scorecard](https://docs.max.ai/maturity/scorecard)
+- [Install overview](https://docs.max.ai/install)
+- [Release channels](https://docs.max.ai/install/development-channels)
 
-Ordinary PR iOS smoke keeps app and test-bundle compilation while selecting its two simulator groups by source owner. With neither group selected, simulator preparation is skipped. `AUROTRONE_CI_IOS_SIMULATOR_FULL=true` restores full PR execution; [selection and routing](ci/scope-and-routing/selection.md) documents the owners and full hourly/release coverage.
+Ordinary PR iOS smoke keeps app and test-bundle compilation while selecting its two simulator groups by source owner. With neither group selected, simulator preparation is skipped. `MAX_CI_IOS_SIMULATOR_FULL=true` restores full PR execution; [selection and routing](ci/scope-and-routing/selection.md) documents the owners and full hourly/release coverage.
 
 Selected iOS lanes install and verify the pinned simulator helper before compiling
 the app. A failed download stops the job before compilation. Simulator boot and

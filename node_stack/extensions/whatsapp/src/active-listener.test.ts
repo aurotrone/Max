@@ -6,7 +6,7 @@ const runtimeContextMocks = vi.hoisted(() => ({
   getChannelRuntimeContext: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/channel-runtime-context", () => ({
+vi.mock("max/plugin-sdk/channel-runtime-context", () => ({
   getChannelRuntimeContext: runtimeContextMocks.getChannelRuntimeContext,
 }));
 

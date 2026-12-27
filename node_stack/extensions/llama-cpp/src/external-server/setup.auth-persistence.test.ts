@@ -1,13 +1,13 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { ProviderAuthMethodNonInteractiveContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderAuthMethodNonInteractiveContext } from "max/plugin-sdk/plugin-entry";
 import {
   useAutoCleanupTempDirTracker,
   withEnvAsync,
   withServer,
-} from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { configureLlamaServerNonInteractive } from "./setup.js";
 
@@ -19,7 +19,7 @@ it("does not complete setup when the discovered server credential cannot be save
   await fs.writeFile(blockedDirectory, "not a directory");
   const requests: string[] = [];
   const key = randomBytes(24).toString("hex");
-  await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: root }, async () => {
     await withServer(
       (request, response) => {
         requests.push(request.url ?? "");

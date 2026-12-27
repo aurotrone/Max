@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { sql } from "kysely";
 import {
   jsonArrayElements,
@@ -34,12 +34,12 @@ const inputMessageJson = (database: EngineConnection) => {
     jsonObjectValue(database, {
       role: jsonPathValue(database, navigation, sql.lit("$.message.role")),
       idempotencyKey: jsonPathValue(database, navigation, sql.lit("$.message.idempotencyKey")),
-      __aurotrone: jsonObjectValue(database, {
+      __max: jsonObjectValue(database, {
         runId: transcriptEventRunIdSql(database, "event"),
         steerTargetRunId: jsonPathValue(
           database,
           navigation,
-          sql.lit("$.message.__aurotrone.steerTargetRunId"),
+          sql.lit("$.message.__max.steerTargetRunId"),
         ),
       }),
     }),
@@ -86,7 +86,7 @@ export function readSessionTranscriptRunInputVisibilityFromProjection(
     /* kysely-allow-raw: CASE fences native decoding; readInputMessage rechecks other rows. */
     sql<
       string | null
-    >`CASE WHEN ${native} THEN ${jsonPathValue(db, navigation, sql.lit("$.message.__aurotrone.steerTargetRunId"))} END`;
+    >`CASE WHEN ${native} THEN ${jsonPathValue(db, navigation, sql.lit("$.message.__max.steerTargetRunId"))} END`;
   const keptPositions =
     /* kysely-allow-raw: Bind the exact retained display positions without SQLite's variable limit. */
     sql<number>`(SELECT CAST(value AS BIGINT) FROM ${jsonArrayElements(db, sql.val(JSON.stringify(visible.kept)))})`;
@@ -135,7 +135,7 @@ export function readSessionTranscriptRunInputVisibilityFromProjection(
     )) {
       assertTranscriptNavigationValid(row.navigation_valid);
       const message = readInputMessage(row);
-      if (asOptionalRecord(message?.["__aurotrone"])?.steerTargetRunId == null) {
+      if (asOptionalRecord(message?.["__max"])?.steerTargetRunId == null) {
         anchor = { message_position: row.message_position, message };
         break;
       }
@@ -174,7 +174,7 @@ export function readSessionTranscriptRunInputVisibilityFromProjection(
   for (const row of iterateSqliteQuerySync(db, laterInputs)) {
     assertTranscriptNavigationValid(row.navigation_valid);
     const message = readInputMessage(row);
-    const internal = asOptionalRecord(message?.["__aurotrone"]);
+    const internal = asOptionalRecord(message?.["__max"]);
     if (
       !row.native &&
       internal?.steerTargetRunId !== params.runId &&

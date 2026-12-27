@@ -1,25 +1,25 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
-  createAurotroneCrablineChannelReportNotes,
-  runAurotroneCrablineProviderReadiness,
-  startAurotroneCrablineAdapter,
-  type AurotroneCrablineChannelDriverSelection,
-} from "@aurotrone/crabline";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+  createMaxCrablineChannelReportNotes,
+  runMaxCrablineProviderReadiness,
+  startMaxCrablineAdapter,
+  type MaxCrablineChannelDriverSelection,
+} from "@max/crabline";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   buildQaTarget as buildQaConversationTarget,
   parseQaTarget,
   type QaBusInboundMessageInput,
   type QaBusMessage,
-} from "aurotrone/plugin-sdk/qa-channel-protocol";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/qa-channel-protocol";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeStringifiedOptionalString,
   readStringValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { createQaBusState, type QaBusState } from "./bus-state.js";
 import { startCrablineDiscordReplies } from "./crabline-discord-replies.js";
 import {
@@ -52,7 +52,7 @@ function qaTargetForInput(input: QaBusInboundMessageInput): QaCrablineTarget {
   };
 }
 
-function normalizeCrablineSignalGatewayConfig(config: AurotroneConfig): AurotroneConfig {
+function normalizeCrablineSignalGatewayConfig(config: MaxConfig): MaxConfig {
   const signal = config.channels?.signal as unknown;
   if (!isRecord(signal)) {
     return config;
@@ -78,7 +78,7 @@ function normalizeCrablineSignalGatewayConfig(config: AurotroneConfig): Aurotron
         },
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 const TELEGRAM_LIFECYCLE_METHOD_RE = /\/(sendMessage|editMessageText|deleteMessage)$/u;
@@ -86,7 +86,7 @@ const TELEGRAM_LIFECYCLE_METHOD_RE = /\/(sendMessage|editMessageText|deleteMessa
 export async function createQaCrablineTransportAdapter(params: {
   outputDir: string;
   transportPolicy?: QaTransportPolicy;
-  selection: AurotroneCrablineChannelDriverSelection;
+  selection: MaxCrablineChannelDriverSelection;
   state?: QaBusState;
 }) {
   const requiresGroupPolicy =
@@ -109,25 +109,25 @@ export async function createQaCrablineTransportAdapter(params: {
   );
   await fs.mkdir(path.dirname(recorderPath), { recursive: true });
   let observeEvent = (_event: unknown) => {};
-  const adapter = await startAurotroneCrablineAdapter({
+  const adapter = await startMaxCrablineAdapter({
     channel: params.selection.channel,
     onEvent: (event) => observeEvent(event),
-    aurotroneConfig: {},
+    maxConfig: {},
     recorderPath,
   });
   let whatsappAuthDir: string | undefined;
   try {
-    const readiness = await runAurotroneCrablineProviderReadiness({
+    const readiness = await runMaxCrablineProviderReadiness({
       adapter,
       outputDir: params.outputDir,
       selection: params.selection,
     });
     if (adapter.manifest.provider === "whatsapp") {
-      const { createWhatsAppQaAuthState } = await import("@aurotrone/whatsapp/api.js");
+      const { createWhatsAppQaAuthState } = await import("@max/whatsapp/api.js");
       whatsappAuthDir = await createWhatsAppQaAuthState({
-        parentDir: resolvePreferredAurotroneTmpDir(),
+        parentDir: resolvePreferredMaxTmpDir(),
         selfJid: adapter.manifest.selfJid,
-        name: "Aurotrone QA",
+        name: "Max QA",
       });
     }
     const baseState = params.state ?? createQaBusState();
@@ -192,8 +192,8 @@ export async function createQaCrablineTransportAdapter(params: {
           id: chatId,
           kind: chatId.startsWith("-") ? "group" : "direct",
         },
-        senderId: "aurotrone",
-        senderName: "Aurotrone QA",
+        senderId: "max",
+        senderName: "Max QA",
         text,
         timestamp: Date.now(),
         ...(threadId ? { threadId } : {}),
@@ -481,7 +481,7 @@ export async function createQaCrablineTransportAdapter(params: {
       resetTransport: state.resetTransport,
 
       createGatewayConfig: (input: { baseUrl: string }): QaTransportGatewayConfig => {
-        const rawConfig = adapter.createGatewayConfig(input) as AurotroneConfig;
+        const rawConfig = adapter.createGatewayConfig(input) as MaxConfig;
         const config =
           selection.channel === "signal"
             ? normalizeCrablineSignalGatewayConfig(rawConfig)
@@ -501,7 +501,7 @@ export async function createQaCrablineTransportAdapter(params: {
             },
           };
         }
-        let channels: AurotroneConfig["channels"];
+        let channels: MaxConfig["channels"];
         if (selection.channel === "discord") {
           const discord = config.channels?.discord;
           const senderAllowlist = transportPolicy?.senderAllowlist?.map(resolveDiscordQaId);
@@ -640,7 +640,7 @@ export async function createQaCrablineTransportAdapter(params: {
       },
 
       createReportNotes: (_params) => [
-        `Runs Aurotrone's ${selection.channel} channel plugin against a Crabline local provider server.`,
+        `Runs Max's ${selection.channel} channel plugin against a Crabline local provider server.`,
         "No live channel service or external credential lease is required.",
       ],
 
@@ -658,7 +658,7 @@ export async function createQaCrablineTransportAdapter(params: {
             },
           ],
           reportNotes: [
-            ...createAurotroneCrablineChannelReportNotes(selection),
+            ...createMaxCrablineChannelReportNotes(selection),
             "Provider readiness records the strict startup check before Gateway traffic; the same provider instance passed its final health check.",
             `Full unmodified runtime transcript: ${path.relative(outputDir, adapter.manifest.recorderPath)}.`,
           ],

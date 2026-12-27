@@ -10,7 +10,7 @@ export function templateSourceDirectory(sha256: string, hasScripts = false) {
 export const TEMPLATE_SCHEMA_VERSION = 1 as const;
 const TEMPLATE_PACKAGE_KINDS = ["skill", "plugin"] as const;
 export const TEMPLATE_PACKAGE_SOURCE = "aurohub" as const;
-const TEMPLATE_EXTENSION_FORMATS = ["aurotrone", "claude", "codex", "cursor"] as const;
+const TEMPLATE_EXTENSION_FORMATS = ["max", "claude", "codex", "cursor"] as const;
 
 export type TemplatePackageKind = (typeof TEMPLATE_PACKAGE_KINDS)[number];
 export type TemplatePackageSource = typeof TEMPLATE_PACKAGE_SOURCE;
@@ -74,7 +74,7 @@ export type TemplateDiagnostic = {
   mcpServerName?: string;
 };
 
-export type TemplateAurotroneAgentSettings = {
+export type TemplateMaxAgentSettings = {
   model?: string;
   groupChat?: {
     mentionPatterns?: string[];

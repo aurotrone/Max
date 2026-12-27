@@ -286,7 +286,7 @@ describe("check-workflows", () => {
     const ci = findStep(probe, "Run Windows CI tests");
     expect(ci.if).toBe("${{ inputs.run_windows_ci && inputs.installed_startup_package == '' }}");
     expect(ci.run).toContain("pnpm test:windows:ci");
-    expect(ci.env).toMatchObject({ AUROTRONE_VITEST_MAX_WORKERS: 1 });
+    expect(ci.env).toMatchObject({ MAX_VITEST_MAX_WORKERS: 1 });
     expect(native.steps).not.toContainEqual(ci);
     expect(probe.steps.some((step) => step.id?.startsWith("native_schtasks"))).toBe(false);
     expect(
@@ -344,7 +344,7 @@ describe("check-workflows", () => {
     });
     expect(native.steps.find((step) => step.name === "Setup pnpm")?.with).toMatchObject({
       "node-version":
-        "${{ inputs.windows_ci_replay != '' && env.AUROTRONE_WINDOWS_REPLAY_NODE_VERSION || inputs.installed_startup_package != '' && inputs.startup_node_version || '24.24.0' }}",
+        "${{ inputs.windows_ci_replay != '' && env.MAX_WINDOWS_REPLAY_NODE_VERSION || inputs.installed_startup_package != '' && inputs.startup_node_version || '24.24.0' }}",
     });
     expect(native.steps.find((step) => step.name === "Setup pnpm")?.uses).toBe(
       "./.github/actions/setup-pnpm-store-cache",
@@ -379,7 +379,7 @@ describe("check-workflows", () => {
         expect(
           evaluateWorkflowExpression(condition, {
             eventName: "workflow_dispatch",
-            repository: "aurotrone/aurotrone",
+            repository: "max/Max",
             runAttempt: 1,
             skipDefenderExclusions,
             runWindowsCi,
@@ -407,11 +407,11 @@ describe("check-workflows", () => {
     const install = findStep(probe, "installed_package", "id");
     expectContains(
       install.run,
-      "scripts/resolve-aurotrone-package-candidate.mts --source artifact",
+      "scripts/resolve-max-package-candidate.mts --source artifact",
       "npm install --prefix $installRoot --no-audit --no-fund --ignore-scripts=false",
       "npm rebuild --prefix $installRoot --ignore-scripts=false",
-      ".aurotrone-lifecycle-pending",
-      "dist/aurotrone-install-guard",
+      ".max-lifecycle-pending",
+      "dist/max-install-guard",
     );
     const measure = findStep(probe, "Measure installed startup cohort");
     expect(measure.if).toBe(
@@ -539,7 +539,7 @@ describe("check-workflows", () => {
       "${{ inputs.run_windows_ci && inputs.installed_startup_package == '' }}",
     );
     expect(prepare.env).toMatchObject({
-      AUROTRONE_VITEST_WORKER_CACHE: "1",
+      MAX_VITEST_WORKER_CACHE: "1",
       CI_WINDOWS_SCHTASKS_INTEGRATION: "1",
       EXPECTED_HEAD: "${{ inputs.target_ref }}",
     });
@@ -554,7 +554,7 @@ describe("check-workflows", () => {
       expect(
         evaluateWorkflowExpression(proof.if, {
           eventName: "workflow_dispatch",
-          repository: "aurotrone/aurotrone",
+          repository: "max/Max",
           runAttempt: 1,
           inputs: { run_windows_ci: true, installed_startup_package: "" },
           steps: { native_prepare_source: { outputs: {}, outcome } },
@@ -562,10 +562,10 @@ describe("check-workflows", () => {
       ).toBe(outcome === "success");
     }
     expect(proof.env).toMatchObject({
-      AUROTRONE_VITEST_WORKER_CACHE: "1",
+      MAX_VITEST_WORKER_CACHE: "1",
       EXPECTED_HEAD: "${{ inputs.target_ref }}",
       CI_WINDOWS_SCHTASKS_ROOT:
-        "${{ runner.temp }}\\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}",
+        "${{ runner.temp }}\\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}",
       CI_WINDOWS_SCHTASKS_TEST_ID: "${{ github.run_id }}-${{ github.run_attempt }}",
       CI_WINDOWS_SCHTASKS_PROOF_PATH:
         "${{ github.workspace }}\\.artifacts\\windows-schtasks\\proof.json",

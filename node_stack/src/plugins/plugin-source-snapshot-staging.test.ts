@@ -46,7 +46,7 @@ it("reclaims an interrupted snapshot publisher only after its token releases", a
       `import { capturePluginSourceSnapshot } from ${JSON.stringify(capture.href)};
      import { stagePluginSourceSnapshot, pluginSourceSnapshotClosureDigest } from ${JSON.stringify(artifact.href)};
      process.stdin.resume();
-     process.env.AUROTRONE_STATE_DIR = process.argv[1];
+     process.env.MAX_STATE_DIR = process.argv[1];
      const capture = capturePluginSourceSnapshot(process.argv[2]);
      let checks = 0;
      await stagePluginSourceSnapshot({stateDir: process.argv[1], capture,

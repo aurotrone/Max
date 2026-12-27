@@ -9,7 +9,7 @@ import { installNativeEmbed } from "./native-nav.test-support.ts";
 const suite = createControlUiE2eSuite({ name: "Settings config publication recovery" });
 const withPage = pageRunner(suite, { viewport: { width: 1280, height: 900 } });
 const config = {
-  gateway: { mode: "local", auth: { mode: "token", token: "__AUROTRONE_REDACTED__" } },
+  gateway: { mode: "local", auth: { mode: "token", token: "__MAX_REDACTED__" } },
   agents: { defaults: { workspace: "/workspace" } },
   plugins: { enabled: false },
   logging: { level: "info" },
@@ -22,7 +22,7 @@ const snapshot = {
   raw: JSON.stringify(config),
   hash: "initial",
 };
-const configPath = "/settings/aurotrone.json";
+const configPath = "/settings/max.json";
 const recoveryBackupPath = `${configPath}.bak`;
 const prefixName = "Outbound response prefix";
 const missing = { ...snapshot, exists: false, config: {}, raw: null, hash: "missing" };
@@ -164,7 +164,7 @@ suite.define(() => {
         message,
         details: { persistedConfig: { config: saved, hash: "saved" }, application },
       });
-      const indicator = page.locator("aurotrone-settings-save-indicator");
+      const indicator = page.locator("max-settings-save-indicator");
       await expect.poll(() => indicator.textContent()).toContain("Saved; waiting to apply");
       expect(await indicator.textContent()).toContain(message);
       expect(await indicator.textContent()).not.toContain("Couldn’t save");
@@ -205,7 +205,7 @@ suite.define(() => {
         await edit(prefix, "retained draft");
         await gateway.waitForRequest("config.set");
         await gateway.rejectDeferred("config.set", publicationError(rollbackStatus));
-        const indicator = page.locator("aurotrone-settings-save-indicator");
+        const indicator = page.locator("max-settings-save-indicator");
         await expect.poll(() => indicator.textContent()).toContain("Settings save needs attention");
         expect(await indicator.getByRole("button", { name: "Reload", exact: true }).count()).toBe(
           0,
@@ -213,7 +213,7 @@ suite.define(() => {
         if (!restored) {
           const recoverySummary =
             rollbackStatus === "unknown"
-              ? "Aurotrone can’t confirm whether settings were restored."
+              ? "Max can’t confirm whether settings were restored."
               : "Settings weren’t restored.";
           const recoveryText = await indicator.textContent();
           expect(recoveryText).toContain(recoverySummary);
@@ -232,7 +232,7 @@ suite.define(() => {
             writeError: publicationError(rollbackStatus),
           });
           await expect
-            .poll(() => secondPage.locator("aurotrone-settings-save-indicator").textContent())
+            .poll(() => secondPage.locator("max-settings-save-indicator").textContent())
             .toContain(recoveryBackupPath);
           const secondPrefix = secondPage.getByRole("textbox", { name: prefixName });
           await expect.poll(() => secondPrefix.isDisabled()).toBe(true);
@@ -260,7 +260,7 @@ suite.define(() => {
           expect(await gateway.getRequests("config.set")).toHaveLength(1);
           await gateway.setOnline(true);
           await page.waitForFunction(
-            () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
+            () => window.maxControlUi?.snapshot().gatewayPhase === "connected",
           );
           for (const candidate of [
             missing,
@@ -318,7 +318,7 @@ suite.define(() => {
       const diagnostics = page.locator(".config-content-callout");
       await expect.poll(() => diagnostics.textContent()).toContain("gateway.port");
       expect(await diagnostics.textContent()).toContain("Expected number, received string");
-      const indicator = page.locator("aurotrone-settings-save-indicator");
+      const indicator = page.locator("max-settings-save-indicator");
       expect(await indicator.textContent()).not.toContain("restoration");
       expect(await indicator.getByRole("button", { name: "Discard changes" }).count()).toBe(0);
     }));

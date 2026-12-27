@@ -1,6 +1,6 @@
 import fs, { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ttsHandlers } from "../gateway/server-methods/tts.js";
 import { closeDefaultRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
@@ -12,8 +12,8 @@ import {
   importConfigMachineState,
   writeConfigMachineState,
 } from "../state/config-machine-state-write.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
@@ -38,9 +38,9 @@ vi.mock("node:fs", async (importOriginal) => {
 const tempDirs = useStateDatabaseTempDirs();
 let root: string;
 beforeEach(() => {
-  root = tempDirs.make("aurotrone-tts-prepared-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_TTS_PREFS", "");
+  root = tempDirs.make("max-tts-prepared-");
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_TTS_PREFS", "");
 });
 
 afterEach(() => {
@@ -52,7 +52,7 @@ afterEach(() => {
 
 it("persists TTS RPC changes without main-thread flushes and preserves queued settings", async () => {
   const prefsPath = path.join(root, "settings", "tts.json");
-  vi.stubEnv("AUROTRONE_TTS_PREFS", prefsPath);
+  vi.stubEnv("MAX_TTS_PREFS", prefsPath);
   const flush = vi.mocked(fs.fsyncSync).mockClear();
   const { default: nativeFs } = await vi.importActual<{ default: typeof fs }>("node:fs");
   vi.spyOn(nativeFs, "fsyncSync").mockImplementation(flush);
@@ -125,7 +125,7 @@ it("carries the worker-read path through delivery and plugin prompts without cal
   const nextPath = path.join(root, "next.json");
   writeFileSync(firstPath, JSON.stringify({ tts: { auto: "always", maxLength: 321 } }));
   writeFileSync(nextPath, JSON.stringify({ tts: { auto: "off" } }));
-  runAurotroneStateWriteTransaction(({ db }) => {
+  runMaxStateWriteTransaction(({ db }) => {
     db.prepare("INSERT INTO config_machine_state VALUES (?, ?, ?)").run(
       "tts.prefsPath",
       JSON.stringify(firstPath),
@@ -138,7 +138,7 @@ it("carries the worker-read path through delivery and plugin prompts without cal
     createPluginRuntime().tts.buildSystemPromptHintAsync,
     "current host TTS prompt-hint API",
   );
-  const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+  const reads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
   using filesystem = observeMainThreadFs();
   const readPath = machineRows.getTtsMachinePathAdmission;
   const pathFilesystemCalls = { prefix: 0, installation: 0 };
@@ -189,9 +189,9 @@ it("carries the worker-read path through delivery and plugin prompts without cal
     expect(buildTtsSystemPromptHint(cfg, "main", { preparedTtsPreferences })).toContain(
       "Keep spoken text ≤321 chars",
     );
-    vi.stubEnv("AUROTRONE_TTS_PREFS", nextPath);
+    vi.stubEnv("MAX_TTS_PREFS", nextPath);
     expect(await shouldAttemptTtsPayload(input)).toBe(false);
-    vi.stubEnv("AUROTRONE_TTS_PREFS", "");
+    vi.stubEnv("MAX_TTS_PREFS", "");
     sql.expectIdle();
 
     writeConfigMachineState("tts.prefsPath", nextPath);
@@ -208,7 +208,7 @@ it("carries the worker-read path through delivery and plugin prompts without cal
     sql.expectIdle();
 
     expect(() =>
-      runAurotroneStateWriteTransaction(() => {
+      runMaxStateWriteTransaction(() => {
         writeConfigMachineState("tts.prefsPath", firstPath);
         throw new Error("roll back preference change");
       }),
@@ -230,7 +230,7 @@ it("carries the worker-read path through delivery and plugin prompts without cal
 });
 
 it("carries missing machine state without creating a store or falling back to a sync read", async () => {
-  using reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+  using reads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
   using filesystem = observeMainThreadFs();
   const readPath = machineRows.getTtsMachinePathAdmission;
   let pathFilesystemCalls = 0;
@@ -254,7 +254,7 @@ it("carries missing machine state without creating a store or falling back to a 
   expect(resolveTtsPrefsPath(resolveTtsConfig({}))).toBe(path.join(root, "settings", "tts.json"));
   expect(await resolveTtsPrefsPathAsync(resolveTtsConfig({}))).toBeTruthy();
   expect(await shouldAttemptTtsPayload({ cfg: {}, preparedTtsPreferences })).toBe(false);
-  expect(existsSync(path.join(root, "state", "aurotrone.sqlite"))).toBe(false);
+  expect(existsSync(path.join(root, "state", "max.sqlite"))).toBe(false);
   expect(paths.mock.calls.every(([, load]) => load === undefined)).toBe(true);
   expect(pathFilesystemCalls).toBe(0);
 });
@@ -262,8 +262,8 @@ it("carries missing machine state without creating a store or falling back to a 
 it("keeps legacy hints synchronous and warns once per method while explicit awaited hints skip machine state", async () => {
   const prefsPath = path.join(root, "prefs.json");
   writeFileSync(prefsPath, JSON.stringify({ tts: { auto: "always", maxLength: 123 } }));
-  vi.stubEnv("AUROTRONE_TTS_PREFS", prefsPath);
-  const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+  vi.stubEnv("MAX_TTS_PREFS", prefsPath);
+  const reads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
   const warning = vi.spyOn(process, "emitWarning").mockImplementation(() => {});
   await withPluginRuntimePluginScope({ pluginId: "tts-hint-compat-consumer" }, async () => {
     expect(await buildTtsSystemPromptHintAsync({})).toContain("Keep spoken text ≤123 chars");
@@ -280,6 +280,6 @@ it("keeps legacy hints synchronous and warns once per method while explicit awai
       { code: "DEP_PLUGIN_SDK", type: "DeprecationWarning" },
     ]),
   );
-  expect(existsSync(path.join(root, "state", "aurotrone.sqlite"))).toBe(false);
+  expect(existsSync(path.join(root, "state", "max.sqlite"))).toBe(false);
   expect(reads).not.toHaveBeenCalled();
 });

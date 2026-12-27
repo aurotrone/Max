@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { RuntimeEnv } from "../runtime.js";
-import { isSameAurotroneAgentDatabasePath } from "../state/aurotrone-agent-db.paths.js";
+import { isSameMaxAgentDatabasePath } from "../state/max-agent-db.paths.js";
 import { shortenHomePath } from "../utils.js";
 
 export async function prepareAgentSessionCleanup(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ) {
   const { prepareSessionStoreTargetInventory } =
@@ -53,7 +53,7 @@ export async function removeAgentSessionStores(
   ];
   const previouslyReset: string[] = [];
   for (const target of targets) {
-    if (skippedPaths.some((db) => isSameAurotroneAgentDatabasePath(db, target.database.path))) {
+    if (skippedPaths.some((db) => isSameMaxAgentDatabasePath(db, target.database.path))) {
       continue;
     }
     try {

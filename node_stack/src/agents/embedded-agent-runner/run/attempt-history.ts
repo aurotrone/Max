@@ -1,5 +1,5 @@
-import { stableStringify } from "@aurotrone/normalization-core";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { stableStringify } from "@max/normalization-core";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import { formatContextJsonBlock } from "../../../auto-reply/reply/channel-prompt-context.js";
 import { markInboundContextLabel } from "../../../auto-reply/reply/inbound-context-marker.js";
 import { groupPluginRecords as groupRecords } from "../../../plugins/record-groups.js";
@@ -154,11 +154,11 @@ type PersistedSender = {
 };
 
 function readPersistedSender(message: AgentMessage): PersistedSender | undefined {
-  const aurotrone = Reflect.get(message, "__aurotrone");
-  if (!aurotrone || typeof aurotrone !== "object" || Array.isArray(aurotrone)) {
+  const max = Reflect.get(message, "__max");
+  if (!max || typeof max !== "object" || Array.isArray(max)) {
     return undefined;
   }
-  const meta = aurotrone as Record<string, unknown>;
+  const meta = max as Record<string, unknown>;
   const sender = {
     id: normalizePersistedSenderValue(meta["senderId"]),
     name: normalizePersistedSenderValue(meta["senderName"]),

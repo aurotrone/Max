@@ -22,7 +22,7 @@ scenario:
     - src/cron/execution-context.ts
     - src/cron/execution-context-admission.ts
     - src/cron/execution-context-registry.ts
-    - src/agents/aurotrone-tools.ts
+    - src/agents/max-tools.ts
     - src/agents/tools/dashboard-tool.ts
     - extensions/qa-lab/src/providers/mock-openai/mock-openai-cron-parent-board.ts
   execution:
@@ -65,7 +65,7 @@ flow:
             senderId: qa-driver
             senderName: QA Driver
             text:
-              expr: "`@aurotrone Cron parent board QA check: ready. Reply exactly \\`${config.readyMarker}\\`.`"
+              expr: "`@max Cron parent board QA check: ready. Reply exactly \\`${config.readyMarker}\\`.`"
         - call: waitForCondition
           args:
             - lambda:

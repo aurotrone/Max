@@ -10,8 +10,8 @@ import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-ss
 import { resolveSessionEntryResetFreshnessAsync } from "../config/sessions/entry-freshness.js";
 import { loadSessionEntry, replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import {
   createGatewayConfigPath,
   removeGatewayTempHome,
@@ -30,11 +30,11 @@ const replyText = "Daily rollover reply is ready.";
 const sessionKey = "agent:main:dashboard:rollover-proof";
 type Completion = { status: string; error?: string; terminalReply?: { text?: string } };
 type Client = Awaited<ReturnType<typeof startGatewayWithClient>>["client"];
-const nativeClient = { clientName: "aurotrone-macos", mode: "ui" } as const;
+const nativeClient = { clientName: "max-macos", mode: "ui" } as const;
 
 it("resumes a stale native dashboard session once, then rolls over on an ordinary send", async () => {
   resetGatewayTestState();
-  const home = await setupGatewayTempHome({ prefix: "aurotrone-dashboard-title-rollover-" });
+  const home = await setupGatewayTempHome({ prefix: "max-dashboard-title-rollover-" });
   const provider = createServer((request, response) => {
     void (async () => {
       if (request.method !== "POST" || !request.url?.endsWith("/responses")) {
@@ -68,7 +68,7 @@ it("resumes a stale native dashboard session once, then rolls over on an ordinar
         auth: { mode: "token", token: "rollover-proof" },
         controlUi: { allowedOrigins: ["http://localhost"] },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const connection = {
       token: "rollover-proof",
       scopes: ["operator.admin", "operator.read", "operator.write"],
@@ -88,7 +88,7 @@ it("resumes a stale native dashboard session once, then rolls over on an ordinar
     const scope = {
       agentId: "main",
       sessionKey,
-      storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+      storePath: resolveMaxAgentSqlitePath({ agentId: "main" }),
     };
     const seededSessionId = "stale-dashboard-session";
     const staleAt = Date.now() - 48 * 60 * 60 * 1000;

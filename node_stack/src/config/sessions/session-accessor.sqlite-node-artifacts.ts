@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { getPostgresPhysicalFacts } from "../../infra/database-engine/physical-facts.js";
 import {
   executeSqliteQuerySync,
@@ -10,11 +10,11 @@ import {
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { withSqliteDatabaseWriteScope } from "../../infra/sqlite-database-admission.js";
 import { getAdmittedSqliteSchemaFacts } from "../../infra/sqlite-schema-facts.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { hasLegacyAcpMigrationProvenanceColumn } from "../../state/aurotrone-agent-legacy-acp-schema.js";
-import { ensureAurotroneAgentProgressCardSchemaInTransaction } from "../../state/aurotrone-agent-progress-card-schema.js";
-import { ensureSessionParticipantsSchema } from "../../state/aurotrone-agent-session-participants-schema.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
+import { hasLegacyAcpMigrationProvenanceColumn } from "../../state/max-agent-legacy-acp-schema.js";
+import { ensureMaxAgentProgressCardSchemaInTransaction } from "../../state/max-agent-progress-card-schema.js";
+import { ensureSessionParticipantsSchema } from "../../state/max-agent-session-participants-schema.js";
 import { copyLegacyAcpMigrationSourcesForRepair } from "./session-accessor.sqlite-acp-provenance.js";
 import {
   projectSqliteSessionParticipants,
@@ -34,10 +34,10 @@ import type { SessionEntryWritePostimages } from "./session-entry-write-postimag
 import { participantIdentityNamespace } from "./session-participant-identity.js";
 import { normalizeStoreSessionKey } from "./store-entry.js";
 
-type AgentCacheDatabase = Pick<AurotroneAgentKyselyDatabase, "cache_entries">;
+type AgentCacheDatabase = Pick<MaxAgentKyselyDatabase, "cache_entries">;
 
 export function readSessionNodeArtifactFingerprint(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionKey: string,
 ): string {
   const db = getSessionKysely(database.db);
@@ -125,7 +125,7 @@ export function readSessionNodeArtifactFingerprint(
 }
 
 export function clearSessionCollaborationForKey(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
   options: { clearSuggestions?: boolean } = {},
 ): void {
@@ -148,8 +148,8 @@ export function clearSessionCollaborationForKey(
 }
 
 export function copySessionNodeArtifactsForRepair(
-  source: Pick<AurotroneAgentDatabase, "db" | "path">,
-  destination: AurotroneAgentDatabase,
+  source: Pick<MaxAgentDatabase, "db" | "path">,
+  destination: MaxAgentDatabase,
   sourceKeys: readonly string[],
   canonicalKey: string,
   options: {
@@ -192,7 +192,7 @@ export function copySessionNodeArtifactsForRepair(
             .where("session_key", "in", keys),
         ).rows;
         if (progressCards.length > 0 && !destinationTables.has("session_progress_cards")) {
-          ensureAurotroneAgentProgressCardSchemaInTransaction(destination.db);
+          ensureMaxAgentProgressCardSchemaInTransaction(destination.db);
           destinationTables = readSessionNodeArtifactTables(destination);
         }
         for (const progressCard of progressCards) {
@@ -507,7 +507,7 @@ export function copySessionNodeArtifactsForRepair(
 }
 
 export function deleteSessionMembersForRepair(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
 ): void {
   return withSqliteDatabaseWriteScope(database.db, [sessionKey], () => {
@@ -523,7 +523,7 @@ export function deleteSessionMembersForRepair(
 }
 
 export function deleteSessionDeliveryArtifacts(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
   additionalKeys: readonly string[] = [],
 ): void {
@@ -573,7 +573,7 @@ export function deleteSessionDeliveryArtifacts(
 }
 
 export function deleteSessionNodeArtifacts(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
 ): void {
   return withSqliteDatabaseWriteScope(database.db, [sessionKey], () => {
@@ -610,7 +610,7 @@ export function deleteSessionNodeArtifacts(
 }
 
 function readSessionNodeArtifactTables(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
 ): ReadonlySet<string> {
   if (isPostgresSqlConnection(database.db)) {
     const facts = getPostgresPhysicalFacts(database.db);

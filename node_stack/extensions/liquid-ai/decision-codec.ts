@@ -5,7 +5,7 @@ import {
   validateDecisionResultV2,
   type DecisionBatchV2,
   type ProviderDecisionOutcomeV2,
-} from "aurotrone/plugin-sdk/decisions";
+} from "max/plugin-sdk/decisions";
 
 const MAX_REQUEST_BYTES = 4_500_000;
 

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 
 const TENCENT_TOKENHUB_HY3_MODEL_REF = "tencent-tokenhub/hy3";
 const TENCENT_TOKENHUB_HY3_PREVIEW_MODEL_REF = "tencent-tokenhub/hy3-preview";
@@ -20,7 +20,7 @@ const TENCENT_TOKENHUB_MODEL_ALIASES: Record<TencentTokenHubManagedModelRef, str
   [TENCENT_TOKENHUB_HY3_PREVIEW_MODEL_REF]: "Hy3 preview (TokenHub)",
 };
 
-type AgentDefaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+type AgentDefaults = NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>;
 type AgentDefaultModel = AgentDefaults["model"];
 
 function migrateDefaultModel(model: AgentDefaultModel): {
@@ -50,8 +50,8 @@ function migrateDefaultModel(model: AgentDefaultModel): {
   return { model, changed: false };
 }
 
-export function migrateTencentTokenHubModelDefaults(cfg: AurotroneConfig): {
-  config: AurotroneConfig;
+export function migrateTencentTokenHubModelDefaults(cfg: MaxConfig): {
+  config: MaxConfig;
   changes: string[];
 } {
   const existingModels = cfg.agents?.defaults?.models;
@@ -78,7 +78,7 @@ export function migrateTencentTokenHubModelDefaults(cfg: AurotroneConfig): {
     };
   }
 
-  const nextConfig: AurotroneConfig = {
+  const nextConfig: MaxConfig = {
     ...cfg,
     agents: {
       ...cfg.agents,

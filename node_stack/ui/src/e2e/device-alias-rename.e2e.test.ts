@@ -10,12 +10,12 @@ const suite = createControlUiE2eSuite({
   name: "Control UI device alias rename mocked Gateway E2E",
   startServerBeforeBrowser: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
 function waitForPhase(page: Page, phase: string) {
   return page.waitForFunction(
-    (expected) => window.aurotroneControlUi?.snapshot().gatewayPhase === expected,
+    (expected) => window.maxControlUi?.snapshot().gatewayPhase === expected,
     phase,
   );
 }
@@ -56,7 +56,7 @@ suite.define(() => {
         await row.locator(":scope > summary").tap();
         for (const action of ["Edit alias", "Remove…"]) {
           await row.getByRole("button", { name: action, exact: true }).tap();
-          const dialog = page.locator("aurotrone-modal-dialog").last();
+          const dialog = page.locator("max-modal-dialog").last();
           const heading = dialog.getByRole("heading").filter({ hasText: id });
           await heading.waitFor();
           const close = dialog.getByRole("button", { name: "Close", exact: true });
@@ -107,7 +107,7 @@ suite.define(() => {
       await row.waitFor();
 
       await openAlias();
-      const dialog = page.locator("aurotrone-modal-dialog").last();
+      const dialog = page.locator("max-modal-dialog").last();
       const input = dialog.locator('input[name="value"]');
       const save = dialog.getByRole("button", { name: "Save" });
       const submit = async (after: number) => {

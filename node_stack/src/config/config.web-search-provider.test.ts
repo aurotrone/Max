@@ -33,7 +33,7 @@ vi.mock("../plugins/manifest-registry.js", () => {
         hooks: [],
         rootDir: `/tmp/plugins/${pluginId}`,
         source: "test",
-        manifestPath: `/tmp/plugins/${pluginId}/aurotrone.plugin.json`,
+        manifestPath: `/tmp/plugins/${pluginId}/max.plugin.json`,
         schemaCacheKey: `test:${pluginId}`,
         configSchema,
       })),
@@ -95,7 +95,7 @@ it.each([
   [
     "Brave",
     missingPlugins,
-    'web_search provider is not available: Brave (install or enable plugin "brave", then run aurotrone doctor --fix)',
+    'web_search provider is not available: Brave (install or enable plugin "brave", then run max doctor --fix)',
     ["brave"],
   ],
   ["brvae", undefined, "unknown web_search provider: brvae", ["acme-search", "brave", "gemini"]],

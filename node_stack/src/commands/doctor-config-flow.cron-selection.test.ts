@@ -3,12 +3,12 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { canDeferRehearsalCronMigration } from "../config/io.cron-owner-refusal.js";
 import { readConfigFileSnapshot } from "../config/io.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import { saveCronStore } from "../cron/store.js";
 import { createReloadCronJob } from "../cron/store.test-support.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
 import { createNonExitingRuntime } from "../runtime.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { prepareAutomaticHeartbeatRepair } from "./doctor-automatic-heartbeat-repair.js";
 import {
@@ -25,8 +25,8 @@ async function withMovedHeartbeatState(
   heartbeat = true,
 ) {
   await withDoctorConfigPreflightHome((home) =>
-    withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-      const configPath = await writeAurotroneConfig(home, {
+    withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+      const configPath = await writeMaxConfig(home, {
         agents: {
           ownership: "explicit",
           defaults: heartbeat
@@ -43,7 +43,7 @@ async function withMovedHeartbeatState(
         version: 1,
         jobs: [createReloadCronJob({ id: "retained-job", agentId: "main" })],
       });
-      openAurotroneStateDatabase()
+      openMaxStateDatabase()
         .db.prepare("DELETE FROM config_machine_state WHERE state_key = 'cron.defaultStoreKey'")
         .run();
       await withDoctorConfigMaintenance(() => run({ configPath, original, retainedKey }));
@@ -69,14 +69,14 @@ it("selects the retained partition before consuming legacy heartbeat settings", 
     const saved = JSON.parse(await fs.readFile(configPath, "utf8"));
     expect(saved.agents.defaults.heartbeat).toBeUndefined();
     expect(
-      openAurotroneStateDatabase()
+      openMaxStateDatabase()
         .db.prepare(
           "SELECT value_json FROM config_machine_state WHERE state_key = 'cron.defaultStoreKey'",
         )
         .get(),
     ).toEqual({ value_json: JSON.stringify(retainedKey) });
     expect(
-      openAurotroneStateDatabase()
+      openMaxStateDatabase()
         .db.prepare("SELECT store_key FROM cron_jobs WHERE job_id = 'retained-job'")
         .get(),
     ).toEqual({ store_key: retainedKey });
@@ -85,7 +85,7 @@ it("selects the retained partition before consuming legacy heartbeat settings", 
 
 it("admits an automatic update with valid config while cron selection remains unresolved", async () => {
   await withMovedHeartbeatState(async ({ configPath, original }) => {
-    await withEnvAsync({ AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1" }, async () => {
+    await withEnvAsync({ MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1" }, async () => {
       const admission = await prepareAutomaticHeartbeatRepair({ nonInteractive: true });
       expect(admission).toBeDefined();
       const result = await runDoctorConfigPreflight({
@@ -111,7 +111,7 @@ it("keeps unrelated config repairs available while the cron partition is unresol
     expect(ctx.configResult.shouldWriteConfig).toBe(true);
     expect(ctx.cfg).not.toHaveProperty("unknownCronRelocationFixtureKey");
     expect(
-      openAurotroneStateDatabase()
+      openMaxStateDatabase()
         .db.prepare(
           "SELECT value_json FROM config_machine_state WHERE state_key = 'cron.defaultStoreKey'",
         )
@@ -128,7 +128,7 @@ it("keeps the original heartbeat config when --fix --yes cannot resolve its part
     expect(ctx.configResult.shouldWriteConfig).toBe(false);
     expect(await fs.readFile(configPath, "utf8")).toBe(original);
     expect(ctx.configResult.warnings).toContain(
-      "Run aurotrone doctor --fix interactively to select the cron partition and migrate heartbeat settings. The original config was retained.",
+      "Run max doctor --fix interactively to select the cron partition and migrate heartbeat settings. The original config was retained.",
     );
   });
 });
@@ -146,7 +146,7 @@ it("defers an admitted automatic update heartbeat repair without consuming its s
     expect(result.heartbeatMigrationDeferred).toBe(true);
     expect(await fs.readFile(configPath, "utf8")).toBe(original);
     expect(result.warnings?.join("\n")).toContain(
-      "Run aurotrone doctor --fix interactively to select the cron partition and migrate heartbeat settings",
+      "Run max doctor --fix interactively to select the cron partition and migrate heartbeat settings",
     );
   });
 });
@@ -161,14 +161,14 @@ it.each([false, true])(
         config.agents.entries = { main: { default: true }, secondary: {} };
         await fs.writeFile(configPath, JSON.stringify(config));
       }
-      const before = openAurotroneStateDatabase()
+      const before = openMaxStateDatabase()
         .db.prepare("SELECT * FROM cron_jobs ORDER BY store_key, job_id")
         .all();
       await withEnvAsync(
         {
           ...buildUpdateRehearsalPathEnv(path.dirname(configPath)),
           ...externalDoctorEnv(),
-          AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
+          MAX_COMPATIBILITY_HOST_VERSION: undefined,
         },
         async () => {
           const source = (await readConfigFileSnapshot()).sourceConfig;
@@ -178,7 +178,7 @@ it.each([false, true])(
           await expect(
             canDeferRehearsalCronMigration(source, configPath, {
               ...process.env,
-              AUROTRONE_SKIP_CRON: undefined,
+              MAX_SKIP_CRON: undefined,
             }),
           ).resolves.toBe(false);
           const foreign = path.join(path.dirname(path.dirname(configPath)), "original.json");
@@ -198,7 +198,7 @@ it.each([false, true])(
           expect(ctx.configResult.warnings?.join("\n")).toContain(
             "cron and heartbeat data migration is deferred",
           );
-          const db = openAurotroneStateDatabase().db;
+          const db = openMaxStateDatabase().db;
           expect(
             db
               .prepare(

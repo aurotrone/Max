@@ -7,7 +7,7 @@ import {
 import { disposeLoaderFixtures, writeFixtureJson } from "./loader-fixture-builders.test-support.js";
 import { activatePluginRegistry } from "./loader-shared.js";
 import type { PluginLoadOptions } from "./loader-types.js";
-import { acquirePluginRegistryForInspection, loadAurotronePlugins } from "./loader.js";
+import { acquirePluginRegistryForInspection, loadMaxPlugins } from "./loader.js";
 import {
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
@@ -24,12 +24,12 @@ import { bindPluginToolCallbacks } from "./tool-factory-runtime.js";
 
 const lenderId = "borrow-lender";
 const freshId = "borrow-fresh";
-const evaluations = Symbol.for("aurotrone.test.borrowEvaluations");
+const evaluations = Symbol.for("max.test.borrowEvaluations");
 
 function writeProbePlugin(id: string, body = "") {
   const plugin = writePlugin({
     id,
-    body: `const counts = (globalThis[Symbol.for("aurotrone.test.borrowEvaluations")] ??= {});
+    body: `const counts = (globalThis[Symbol.for("max.test.borrowEvaluations")] ??= {});
       counts[${JSON.stringify(id)}] = (counts[${JSON.stringify(id)}] ?? 0) + 1;
       const generation = counts[${JSON.stringify(id)}];
       ${body}
@@ -39,7 +39,7 @@ function writeProbePlugin(id: string, body = "") {
           async execute() { return { content: [{ type: "text", text: String(generation) }] }; } });
       } };`,
   });
-  writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
+  writeFixtureJson(plugin.dir, "max.plugin.json", {
     id,
     configSchema: { type: "object", properties: {} },
     contracts: { tools: [`${id.replaceAll("-", "_")}_probe`] },
@@ -70,7 +70,7 @@ function setupLender(freshBody?: string) {
     },
     cache: false,
   };
-  const gateway = loadAurotronePlugins({
+  const gateway = loadMaxPlugins({
     ...options,
     onlyPluginIds: [lenderId],
     activate: false,
@@ -114,7 +114,7 @@ it.each(["prepared", "inspection"] as const)(
       mode === "inspection"
         ? await acquirePluginRegistryForInspection(inspectionOptions)
         : undefined;
-    const prepared = inspection?.registry ?? loadAurotronePlugins(borrowOptions);
+    const prepared = inspection?.registry ?? loadMaxPlugins(borrowOptions);
     if (!inspection) {
       registries.push(prepared);
     }
@@ -134,7 +134,7 @@ it.each(["prepared", "inspection"] as const)(
 
 it("rolls back a failed borrowing load without retiring borrowed Gateway instances", async () => {
   const { gateway, borrowOptions } = setupLender('throw new Error("fresh plugin failed");');
-  expect(() => loadAurotronePlugins({ ...borrowOptions, throwOnLoadError: true })).toThrow(
+  expect(() => loadMaxPlugins({ ...borrowOptions, throwOnLoadError: true })).toThrow(
     /fresh plugin failed|failed to load/,
   );
   await expectFirstGeneration(gateway, "lender");
@@ -142,7 +142,7 @@ it("rolls back a failed borrowing load without retiring borrowed Gateway instanc
 
 it("stops borrowed callbacks when the lending Gateway retires the instance", async () => {
   const { gateway, borrowOptions } = setupLender();
-  const prepared = loadAurotronePlugins(borrowOptions);
+  const prepared = loadMaxPlugins(borrowOptions);
   registries.push(prepared);
   const bound = bindProbe(prepared, lenderId);
   await expect(bound.execute("before", {})).resolves.toMatchObject(firstGeneration);
@@ -169,7 +169,7 @@ it.each(["uncommitted", "different scope", "original scope"] as const)(
       });
     }
     try {
-      const prepared = loadAurotronePlugins({ ...borrowOptions, config });
+      const prepared = loadMaxPlugins({ ...borrowOptions, config });
       registries.push(prepared);
       expect(prepared.plugins.find(({ id }) => id === lenderId)).not.toBe(gatewayRecord);
       await expect(bindProbe(prepared, lenderId).execute("scoped", {})).resolves.toMatchObject({
@@ -183,10 +183,10 @@ it.each(["uncommitted", "different scope", "original scope"] as const)(
 
 it.each([true, false])("never adopts a predecessor's loan (lender supplied: %s)", async (lend) => {
   const { gateway, gatewayRecord, gatewayInstance, borrowOptions } = setupLender();
-  const first = loadAurotronePlugins({ ...borrowOptions, onlyPluginIds: [lenderId] });
+  const first = loadMaxPlugins({ ...borrowOptions, onlyPluginIds: [lenderId] });
   registries.push(first);
   const releaseFirst = retainPreparedPluginRegistry(first);
-  const next = loadAurotronePlugins({
+  const next = loadMaxPlugins({
     ...borrowOptions,
     onlyPluginIds: [lenderId],
     previousRegistry: first,

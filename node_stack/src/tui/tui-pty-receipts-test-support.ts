@@ -17,7 +17,7 @@ export function tuiFixtureRecordSource(): string {
   return `
       ${fixtureReceiptClientSource(tuiFixtureReceipts.endpoint)}
       import { appendFileSync } from "node:fs";
-      const actionLogPath = process.env.AUROTRONE_TUI_PTY_LOG_PATH;
+      const actionLogPath = process.env.MAX_TUI_PTY_LOG_PATH;
       function record(method: string, payload?: unknown) {
         if (!actionLogPath) {
           return;

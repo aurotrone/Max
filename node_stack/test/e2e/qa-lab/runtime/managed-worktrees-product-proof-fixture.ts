@@ -19,8 +19,8 @@ export async function initializeRepository(
   const repo = path.join(root, "source");
   await fs.mkdir(repo, { recursive: true });
   await git(repo, "init", "-b", "main");
-  await git(repo, "config", "user.name", "Aurotrone Test");
-  await git(repo, "config", "user.email", "aurotrone-test@example.invalid");
+  await git(repo, "config", "user.name", "Max Test");
+  await git(repo, "config", "user.email", "max-test@example.invalid");
   await fs.writeFile(path.join(repo, "README.md"), "base\n");
   await prepare?.(repo);
   await git(repo, "add", options?.stagePath ?? ".");

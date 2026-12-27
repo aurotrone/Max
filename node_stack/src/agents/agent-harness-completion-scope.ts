@@ -6,7 +6,7 @@ import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import type { DeliveryContext } from "../utils/delivery-context.types.js";
 
 const scopeRegistry = resolveGlobalSingleton(
-  Symbol.for("aurotrone.agentHarnessCompletionScope.registry"),
+  Symbol.for("max.agentHarnessCompletionScope.registry"),
   () => ({
     hostIssuedScopes: new WeakSet<object>(),
   }),
@@ -57,7 +57,7 @@ type HarnessCompletionSourceAdmission = {
   assertCurrent: () => void;
 };
 const sourceAdmissions = resolveGlobalSingleton(
-  Symbol.for("aurotrone.harnessCompletionSourceAdmission"),
+  Symbol.for("max.harnessCompletionSourceAdmission"),
   () => new AsyncLocalStorage<HarnessCompletionSourceAdmission>(),
 );
 export async function withAgentHarnessCompletionAdmission<T>(

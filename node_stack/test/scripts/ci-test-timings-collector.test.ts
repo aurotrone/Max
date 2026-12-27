@@ -32,7 +32,7 @@ it.skipIf(process.platform === "win32").each(["", '{"total_count":'])(
       {
         env: {
           ...process.env,
-          AUROTRONE_GH_BIN: "",
+          MAX_GH_BIN: "",
           PATH: `${root}${path.delimiter}${process.env.PATH ?? ""}`,
           REQUESTS: requests,
           RESPONSE: response,

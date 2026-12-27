@@ -1,6 +1,6 @@
 import type { AcpPermissionDecision, AcpPermissionRequest } from "acpx/runtime";
-import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { DEFAULT_PLUGIN_APPROVAL_TIMEOUT_MS } from "aurotrone/plugin-sdk/approval-runtime";
+import type { AgentHarnessAttemptParamsV2 } from "max/plugin-sdk/agent-harness-runtime";
+import { DEFAULT_PLUGIN_APPROVAL_TIMEOUT_MS } from "max/plugin-sdk/approval-runtime";
 import type { AcpRuntimeTurnInput } from "../runtime-api.js";
 
 export type AcpTurnApprovals = NonNullable<NonNullable<AcpRuntimeTurnInput["host"]>["approvals"]>;

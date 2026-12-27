@@ -1,15 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
-import { sameFileIdentity } from "@aurotrone/fs-safe/advanced";
-import { isWithinDir, safeStatSync } from "@aurotrone/fs-safe/path";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { sameFileIdentity } from "@max/fs-safe/advanced";
+import { isWithinDir, safeStatSync } from "@max/fs-safe/path";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { resolveStateDir } from "../config/paths.js";
 import { resolveAgentsDirFromSessionStorePath } from "../config/sessions/paths.js";
 import {
   resolveAllAgentSessionStoreTargetsSync,
   resolveSessionStoreTargets,
 } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   LEGACY_IMPLICIT_AGENT_ID as DEFAULT_AGENT_ID,
   normalizeAgentId,
@@ -128,7 +128,7 @@ export function resolveSessionStoreAliasPlan(
 }
 
 export function resolveLegacyAcpMetadataSessionStoreTargets(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): Array<{ agentId: string; storePath: string }> {
   const stateDir = resolveStateDir(env);

@@ -2,8 +2,8 @@ import {
   resolveRealtimeVoiceAgentConsultTools,
   type RealtimeVoiceAgentConsultToolPolicy,
   type RealtimeVoiceTool,
-} from "aurotrone/plugin-sdk/realtime-voice";
-import type { InternalRealtimeVoiceProviderCapabilities } from "aurotrone/plugin-sdk/realtime-voice-provider";
+} from "max/plugin-sdk/realtime-voice";
+import type { InternalRealtimeVoiceProviderCapabilities } from "max/plugin-sdk/realtime-voice-provider";
 
 export function realtimeConversationUnavailableReason(
   capabilities: InternalRealtimeVoiceProviderCapabilities | undefined,
@@ -16,7 +16,7 @@ export function realtimeConversationUnavailableReason(
   return hasOpening ? capabilities?.initialGreetingUnavailableReason : undefined;
 }
 
-export const REALTIME_VOICE_END_CALL_TOOL_NAME = "aurotrone_end_call";
+export const REALTIME_VOICE_END_CALL_TOOL_NAME = "max_end_call";
 
 const REALTIME_VOICE_END_CALL_TOOL: RealtimeVoiceTool = {
   type: "function",

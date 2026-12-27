@@ -1,13 +1,13 @@
 import {
-  isTranscriptOnlyAurotroneAssistantMessage,
+  isTranscriptOnlyMaxAssistantMessage,
   type AgentMessage,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { ToolCall } from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { ToolCall } from "max/plugin-sdk/llm";
 import {
   asOptionalRecord,
   normalizeOptionalString,
   readStringValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 type Turn = { receipts: Map<string, string>; rendered: Set<string> };
 
@@ -26,7 +26,7 @@ export function confirmedSourceReplyTexts(messages: readonly AgentMessage[]): Ma
     if (message.role !== "assistant") {
       continue;
     }
-    const receipt = asOptionalRecord(Reflect.get(message, "aurotroneDeliveryMirror"));
+    const receipt = asOptionalRecord(Reflect.get(message, "maxDeliveryMirror"));
     if (receipt?.kind !== "message-tool-source-reply" || receipt.final !== true) {
       continue;
     }
@@ -55,8 +55,8 @@ export function confirmedSourceReplyTexts(messages: readonly AgentMessage[]): Ma
     } else if (
       turn &&
       message.role === "assistant" &&
-      message.provider !== "aurotrone" &&
-      !isTranscriptOnlyAurotroneAssistantMessage(message)
+      message.provider !== "max" &&
+      !isTranscriptOnlyMaxAssistantMessage(message)
     ) {
       for (const part of message.content) {
         if (part.type === "text") {

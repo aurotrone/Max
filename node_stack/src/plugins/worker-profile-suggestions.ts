@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { normalizePluginsConfig } from "./config-state.js";
 import { shouldRejectHardlinkedPluginFiles } from "./hardlink-policy.js";
@@ -18,7 +18,7 @@ import type {
 const log = createSubsystemLogger("plugins");
 
 export async function resolveSuggestedWorkerProfile(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   refresh?: boolean;
 }): Promise<SuggestedWorkerProfile | undefined> {
   if (Object.keys(params.config.cloudWorkers?.profiles ?? {}).length > 0) {

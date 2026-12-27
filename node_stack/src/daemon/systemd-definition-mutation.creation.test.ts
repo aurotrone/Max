@@ -13,7 +13,7 @@ vi.mock("./exec-file.js", () => ({ execFileUtf8: vi.fn() }));
 vi.mock("./systemd-exec.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./systemd-exec.js")>()),
   execBusctlUser: async (env: Record<string, string | undefined>) =>
-    nativeExit("", `Call failed: Unit ${env.AUROTRONE_SYSTEMD_UNIT}.service not found.`, 1),
+    nativeExit("", `Call failed: Unit ${env.MAX_SYSTEMD_UNIT}.service not found.`, 1),
 }));
 
 describe.skipIf(process.platform === "win32")("systemd publication directory creation", () => {
@@ -21,7 +21,7 @@ describe.skipIf(process.platform === "win32")("systemd publication directory cre
 
   beforeEach(async () => {
     vi.mocked(execFileUtf8).mockReset().mockImplementation(systemdManagerVersionProbe);
-    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-unit-mode-")));
+    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "max-unit-mode-")));
   });
 
   afterEach(async () => {
@@ -36,11 +36,11 @@ describe.skipIf(process.platform === "win32")("systemd publication directory cre
         HOME: path.join(root, "home"),
         XDG_RUNTIME_DIR: path.join(root, "runtime"),
         DBUS_SESSION_BUS_ADDRESS: `unix:path=${root}/bus`,
-        AUROTRONE_STATE_DIR: path.join(root, "state"),
-        AUROTRONE_SYSTEMD_UNIT: "aurotrone-mode-proof",
+        MAX_STATE_DIR: path.join(root, "state"),
+        MAX_SYSTEMD_UNIT: "max-mode-proof",
       };
       const directory = path.join(env.HOME, ".config/systemd/user");
-      const unit = path.join(directory, `${env.AUROTRONE_SYSTEMD_UNIT}.service`);
+      const unit = path.join(directory, `${env.MAX_SYSTEMD_UNIT}.service`);
       await fs.mkdir(env.HOME, { mode: 0o700 });
       if (existing) {
         await fs.mkdir(directory, { recursive: true, mode: 0o700 });

@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
 
 export function resolveTelegramAccountOwnerAgentId(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): string {
   const { cfg, accountId } = params;

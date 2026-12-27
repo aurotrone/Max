@@ -24,8 +24,8 @@ async function checkout(t) {
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(path.join(root, "extensions", "local"), { recursive: true });
   const local = (file, content) => write(root, `extensions/local/${file}`, content);
-  await local("aurotrone.plugin.json", '{"id":"local"}');
-  await local("package.json", '{"name":"@example/local","aurotrone":{"extensions":["./index.ts"]}}');
+  await local("max.plugin.json", '{"id":"local"}');
+  await local("package.json", '{"name":"@example/local","max":{"extensions":["./index.ts"]}}');
   await local("index.ts", "export default {};\n");
   await git(root, "init", "--quiet");
   await commit(root, "fixture");

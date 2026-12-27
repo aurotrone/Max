@@ -7,9 +7,9 @@ import {
   setSetupChannelEnabled,
   splitSetupEntries,
   createSetupTranslator,
-} from "aurotrone/plugin-sdk/setup";
-import type { ChannelSetupWizard } from "aurotrone/plugin-sdk/setup";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/setup";
+import type { ChannelSetupWizard } from "max/plugin-sdk/setup";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { inspectTelegramAccount } from "./account-inspect.js";
 import { listTelegramAccountIds, resolveTelegramAccount } from "./accounts.js";
 import {

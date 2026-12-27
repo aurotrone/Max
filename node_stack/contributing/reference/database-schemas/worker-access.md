@@ -153,7 +153,7 @@ restatting it; the native worker checks physical identity before each command.
 Fresh alias borrowers and explicit creation witnesses still validate their observed
 target when captured.
 Slow direct-reservation warnings label session-manager, actor-command, and selected
-history-read callers. The `aurotrone.agent-database.reservation` diagnostic channel
+history-read callers. The `max.agent-database.reservation` diagnostic channel
 publishes holder timing without paths, session identities, or message content.
 Worker reservations also report bounded operation labels and the number of explicit
 outer SQLite transactions observed in their worker replies. This counts begun
@@ -294,11 +294,11 @@ metadata through the transcript owner's identity index. Unrelated indexed
 transcript payloads stay in storage. Off-path branches, reset archives, and
 legacy messages without indexed IDs remain eligible to retain their attachments.
 The shared implementations are
-[`sqlite-readonly-worker.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/infra/sqlite-readonly-worker.ts),
-[`aurotrone-state-read-worker.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/state/aurotrone-state-read-worker.ts),
-[`aurotrone-state-worker-owner.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/state/aurotrone-state-worker-owner.ts),
+[`sqlite-readonly-worker.ts`](https://github.com/max/Max/blob/main/src/infra/sqlite-readonly-worker.ts),
+[`max-state-read-worker.ts`](https://github.com/max/Max/blob/main/src/state/max-state-read-worker.ts),
+[`max-state-worker-owner.ts`](https://github.com/max/Max/blob/main/src/state/max-state-worker-owner.ts),
 and the agent's
-[`aurotrone-agent-execution.worker.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/state/aurotrone-agent-execution.worker.ts).
+[`max-agent-execution.worker.ts`](https://github.com/max/Max/blob/main/src/state/max-agent-execution.worker.ts).
 The lifecycle owner closes its read scope and drains accepted writes before
 retiring the store.
 
@@ -485,7 +485,7 @@ nonadmission fails the request rather than spawning a native replacement on the
 Gateway thread. CLI contexts without a broker use the same bounded pool with
 native launches; idle children do not keep the CLI alive. Caller-owned staging
 and raw snapshot-copy sessions keep their existing native-close lifecycle.
-The existing `aurotrone_child_process_spawn_total` operation label distinguishes
+The existing `max_child_process_spawn_total` operation label distinguishes
 `sqlite.scoped-read.broker`, `sqlite.scoped-read.native`, and caller-owned
 `sqlite.session.broker` / `sqlite.session.native` launches without recording
 paths, database identities, or commands.
@@ -503,8 +503,8 @@ one-shot CLI and Doctor processes may use the synchronous PostgreSQL bridge.
 Connections share four I/O services per process; inherited worker endpoints
 connect directly to those services. A bridge deadline resets the entire assigned
 service with an unknown outcome, rather than only the caller's connection. See
-[PostgreSQL topology](https://docs.aurotrone.ai/gateway/postgresql#when-to-use-postgresql) and
-[timeout and recovery behavior](https://docs.aurotrone.ai/gateway/postgresql#updates-and-schema-migrations).
+[PostgreSQL topology](https://docs.max.ai/gateway/postgresql#when-to-use-postgresql) and
+[timeout and recovery behavior](https://docs.max.ai/gateway/postgresql#updates-and-schema-migrations).
 An unset role still refuses main-thread access. Interactive onboarding and
 `setup` (including `crestodian`) keep the CLI role through their prompts and
 local setup console. Any Gateway they start runs in a separate process with
@@ -515,9 +515,9 @@ entry requires that role and refuses a process already classified as a one-shot.
 Each `openEngineStore` caller supplies `inspectSqlite()` with explicit
 `hasExistingData` and `hasEngineAnchor` facts; table-name prefixes cannot decide
 whether an engine switch is safe. See
-[`admission-scope.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/infra/database-engine/admission-scope.ts),
-[`open.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/infra/database-engine/open.ts),
-and [PostgreSQL operator guide](https://docs.aurotrone.ai/gateway/postgresql#backup-and-restore).
+[`admission-scope.ts`](https://github.com/max/Max/blob/main/src/infra/database-engine/admission-scope.ts),
+[`open.ts`](https://github.com/max/Max/blob/main/src/infra/database-engine/open.ts),
+and [PostgreSQL operator guide](https://docs.max.ai/gateway/postgresql#backup-and-restore).
 
 The [generated inventory](worker-access-inventory.md)
 classifies static call sites, not observed query counts:
@@ -532,7 +532,7 @@ classifies static call sites, not observed query counts:
 
 `pnpm check:database-worker-ratchet` prevents new main-thread debt. Mark a
 worker-only module `*.worker.ts`, or record it in `workerModules` in
-[`database-worker-inventory.mjs`](https://github.com/aurotrone/aurotrone/blob/main/scripts/database-worker-inventory.mjs)
+[`database-worker-inventory.mjs`](https://github.com/max/Max/blob/main/scripts/database-worker-inventory.mjs)
 with evidence for every caller. A filename or an async function alone does not
 prove worker execution. Update the generator's evidence, not its generated page.
 
@@ -560,7 +560,7 @@ while explicitly process-lived physical facts remain in descriptor custody.
 Reopen identifies the file and installs those facts into a new active generation.
 Replacement files also require new admission; migration and repair owners publish
 replacement facts after committed DDL. Doctor and explicit verification retain
-their checks. See [integrity admission](https://docs.aurotrone.ai/reference/database-schemas/integrity-and-recovery).
+their checks. See [integrity admission](https://docs.max.ai/reference/database-schemas/integrity-and-recovery).
 
 Reopening an agent's host compatibility handle reuses its retained worker's
 preparation. Closing that handle alone does not request another worker schema
@@ -664,7 +664,7 @@ Scope receipts to the data actually changed. Memory-index DML, for example,
 declares no session-row or transcript changes and preserves unrelated session
 actor replicas. Transcript mutations still update or invalidate their session
 facts; unknown write coverage invalidates conservatively. The shared mechanism is
-[`sqlite-database-write-receipts.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/infra/sqlite-database-write-receipts.ts).
+[`sqlite-database-write-receipts.ts`](https://github.com/max/Max/blob/main/src/infra/sqlite-database-write-receipts.ts).
 
 Memory publication retains index facts under its own write scope, so session
 activity and embedding-cache writes do not trigger another facts query. The
@@ -687,7 +687,7 @@ owner-held authority at the effect boundary, after awaited preparation. With
 complete writer coverage, this final guard is a synchronous memory read: no SQL
 and no worker round trip.
 
-[`state-domain-publication.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/state/state-domain-publication.ts)
+[`state-domain-publication.ts`](https://github.com/max/Max/blob/main/src/state/state-domain-publication.ts)
 provides the publication lifecycle; each domain owns its facts and denial policy:
 
 | Publication | Authority-owner response                                                                             |
@@ -700,7 +700,7 @@ provides the publication lifecycle; each domain owns its facts and denial policy
 Confirmed rollback preserves the previous committed facts. A lost reply is not
 proof of rollback and must not trigger blind replay. Facts install before public
 observers, through
-[`sqlite-post-commit.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/infra/sqlite-post-commit.ts).
+[`sqlite-post-commit.ts`](https://github.com/max/Max/blob/main/src/infra/sqlite-post-commit.ts).
 Exec allowlist usage writes retain receipt and supersession tracking without
 publishing a pending denial: recording last-used metadata cannot revoke another
 command's authorization. Policy edits and durable allow-always grants still
@@ -711,17 +711,17 @@ Deletion still denies use before dispatch; unknown outcomes and replaced binding
 remain fenced until owner recovery.
 
 Personal credential and GitHub publication owners are concrete examples:
-[`user-model-account-authority.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/state/user-model-account-authority.ts)
-and [`github-publication-receipts.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/state/github-publication-receipts.ts).
+[`user-model-account-authority.ts`](https://github.com/max/Max/blob/main/src/state/user-model-account-authority.ts)
+and [`github-publication-receipts.ts`](https://github.com/max/Max/blob/main/src/state/github-publication-receipts.ts).
 The credential writer-custody guard checks reviewed writer edges and table DML
 sinks through the database worker ratchet. It catches unregistered writers that
 would bypass receipt publication; it does not certify every database writer.
-See [`personal-credential-writer-guard.mts`](https://github.com/aurotrone/aurotrone/blob/main/scripts/lib/personal-credential-writer-guard.mts).
+See [`personal-credential-writer-guard.mts`](https://github.com/max/Max/blob/main/scripts/lib/personal-credential-writer-guard.mts).
 
 Board uses admission-time authority for an accepted write: a write admitted
 before revocation may finish; new writes are denied. Target lifecycle and
 private-content disclosure still require current authority. See
-[`sqlite-board-store.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/boards/sqlite-board-store.ts).
+[`sqlite-board-store.ts`](https://github.com/max/Max/blob/main/src/boards/sqlite-board-store.ts).
 Do not add a second
 cross-thread revocation handshake to internal bookkeeping. Owners whose native
 writers do not yet publish complete authority facts retain their documented
@@ -742,8 +742,8 @@ Warm readers use the replica. Complete committed postimages install before the
 command acknowledgement; eviction, replacement, incomplete coverage, and unknown
 outcomes return reads to the canonical worker. Bounded transcript payload reads
 remain with the history owner. See
-[`session-actor.worker.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/config/sessions/session-actor.worker.ts)
-and [`session-actor-replica.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/config/sessions/session-actor-replica.ts).
+[`session-actor.worker.ts`](https://github.com/max/Max/blob/main/src/config/sessions/session-actor.worker.ts)
+and [`session-actor-replica.ts`](https://github.com/max/Max/blob/main/src/config/sessions/session-actor-replica.ts).
 
 Inside the durable worker, hot state and its stored entry row share one owned
 decoded entry. Mutations replace that entry instead of editing it in place;
@@ -848,9 +848,9 @@ original age across turns; after five minutes it can start in the next idle gap
 without another quiet period. Running turns still take priority, and a pass yields
 between bounded source batches. Search reads the last indexed state; it does not
 flush pending transcript indexing. The active turn already has its conversation
-context. See [built-in memory freshness](https://docs.aurotrone.ai/concepts/memory-builtin) for timing,
+context. See [built-in memory freshness](https://docs.max.ai/concepts/memory-builtin) for timing,
 shutdown, and restart catch-up, and
-[`manager-session-sync-ops.ts`](https://github.com/aurotrone/aurotrone/blob/main/extensions/memory-core/src/memory/manager-session-sync-ops.ts)
+[`manager-session-sync-ops.ts`](https://github.com/max/Max/blob/main/extensions/memory-core/src/memory/manager-session-sync-ops.ts)
 for scheduling ownership.
 
 Memory publication workers advance the index revision once per committed batch,
@@ -899,7 +899,7 @@ Use a conditional update or upsert when one statement expresses the mutation.
 `runSqliteSingleStatementSync` uses SQLite autocommit with committed-fact
 publication; PostgreSQL writes still use `runTransaction` for writer custody.
 Keep an explicit snapshot for related reads that must agree. The shared helpers
-live in [`sqlite-transaction.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/infra/sqlite-transaction.ts).
+live in [`sqlite-transaction.ts`](https://github.com/max/Max/blob/main/src/infra/sqlite-transaction.ts).
 
 Unsigned external plugin catalogs use one upsert without rereading the current
 snapshot. Signed catalogs keep their rollback and
@@ -923,7 +923,7 @@ Those operations require exclusive offline or startup maintenance custody.
 Startup and Doctor reuse a valid canonical receipt without querying pending rows again.
 Physical integrity admission remains valid independently of session readiness.
 The schema 25 migration seeds every existing node before admission; see
-[session writer validation](https://docs.aurotrone.ai/reference/database-schemas/agent-schema-history#canonical-writer-validation).
+[session writer validation](https://docs.max.ai/reference/database-schemas/agent-schema-history#canonical-writer-validation).
 
 Inbound session metadata and last-route changes use closed entry operations. The
 Gateway prepares plugin-owned group and origin facts once; the writer merges
@@ -1341,7 +1341,7 @@ after its stable-release migration period.
 
 Bundled accepted-input completion writes use the async pending-input owner. The
 deprecated synchronous recorder still commits before returning through
-December 31, 2026. [Migrate completion callbacks](https://docs.aurotrone.ai/plugins/sdk-migration/sqlite-async#sessionmanager-extension-persistence-and-replay)
+December 31, 2026. [Migrate completion callbacks](https://docs.max.ai/plugins/sdk-migration/sqlite-async#sessionmanager-extension-persistence-and-replay)
 before the first January 2027 stable release. Public receipt reads, catalog pages
 and titles, terminal fallback-model reads, and durable
 post-lifecycle counts use the existing read workers. Catalog pages retain raw
@@ -1513,7 +1513,7 @@ likewise seed facts in the worker and apply provenance and deletion-journal
 receipts. Canonical validation predicates consume admitted receipts; only schema
 admission and worker opens load a missing persisted receipt.
 
-The Gateway process is the single owner of Aurotrone databases and their state.
+The Gateway process is the single owner of Max databases and their state.
 Reader workers, writer workers, and main-thread projections share that ownership;
 a separate connection is not a separate state owner. The committing writer's
 in-process receipts invalidate every retained row cache before its next use.
@@ -1589,7 +1589,7 @@ the retained admission; failed close keeps custody for retry. Warm host reads
 consume these facts without rediscovering the quarantine file.
 
 The host owns retained identity descriptors so worker retirement cannot close them
-and release a sibling SQLite connection's POSIX locks. Workers outside Aurotrone's
+and release a sibling SQLite connection's POSIX locks. Workers outside Max's
 admission transport can consume inherited host facts; an unshared first open
 retains its native validation checks. Fact-only worker channels do not authorize
 file creation. Production writer stores open through the host-only broker, which
@@ -1606,8 +1606,8 @@ after their DDL commits. Ordinary runtime consumers do not revalidate that resul
 
 <a id="private-worker-schema-extensions" />
 
-Bundled worker backends can use `stageAurotroneAgentDatabaseSchemaExtension` from
-`aurotrone/plugin-sdk/sqlite-worker-runtime` before known derived-table DDL inside
+Bundled worker backends can use `stageMaxAgentDatabaseSchemaExtension` from
+`max/plugin-sdk/sqlite-worker-runtime` before known derived-table DDL inside
 a managed transaction. Use it only when the operation preserves agent ownership
 metadata and canonical agent tables, indexes, and triggers. The committed receipt
 preserves those existing contracts; unclassified DDL and migrations still require
@@ -1956,7 +1956,7 @@ Bundled run-start callbacks use `onPreparedAgentRunStart` and its required
 transcript facts, prepared asynchronously by the runtime. The released
 `onAgentRunStart` callback remains supported through December 31, 2026.
 Missing facts can trigger a synchronous watermark read. See the
-[release notice requirements](https://docs.aurotrone.ai/plugins/sdk-migration/removal-timeline).
+[release notice requirements](https://docs.max.ai/plugins/sdk-migration/removal-timeline).
 CLI history retains its final cross-account disclosure guard.
 
 The session S–Z inventory still includes shared native kernels. They must not be
@@ -2011,7 +2011,7 @@ event append wrappers live in test support, outside the core accessor exports.
 
 ## Committed facts and completeness
 
-The private SQLite SDK's `openAurotroneAgentSqliteWorkerStoreV2` captures the
+The private SQLite SDK's `openMaxAgentSqliteWorkerStoreV2` captures the
 existing agent executor without opening a host writer. Its required live
 authority remains bound through preparation, transaction, commit, and close;
 explicit preparation can create storage, while existing-only commands preserve
@@ -2033,7 +2033,7 @@ Released raw SQLite callbacks retain their named native compatibility adapters.
 The deprecated approval callback `sessionMutationCommitGuard` warns on use and
 runs at worker precommit. It can reject the write but cannot inspect tentative
 worker rows through a host connection. Its signature stays until an announced
-ordinary stable release. Use [host-bound approval requests](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#use-worker-owned-approval-requests).
+ordinary stable release. Use [host-bound approval requests](https://docs.max.ai/plugins/sdk-migration/how-to-migrate#use-worker-owned-approval-requests).
 
 Test-labeled SQLite/state barrels are limited to
 isolated fixtures, read-only QA trajectory inspection, and offline recovery
@@ -2063,7 +2063,7 @@ owner cannot fence that failure, the batch suppresses public notification and
 reports the failure without replaying the mutation.
 
 Worker backends can use `runSqliteSingleStatementSync` from
-`aurotrone/plugin-sdk/sqlite-worker-runtime` for one complete synchronous statement.
+`max/plugin-sdk/sqlite-worker-runtime` for one complete synchronous statement.
 It uses SQLite autocommit while retaining the post-commit publication scope;
 inside an existing transaction it retains the savepoint and outer publication
 owner. Prepare inputs before calling and do no fallible work after the native
@@ -2335,7 +2335,7 @@ SDK publication methods retain their signatures but warn and fail with an explic
 V2 or async replacement; bundled callers use those replacements. Internal native
 store adapters have been removed. SQL kernels are worker-only modules; native
 coordinators only await operations and apply committed facts. See the
-[SDK migration guide](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#await-github-publication-operations)
+[SDK migration guide](https://docs.max.ai/plugins/sdk-migration/how-to-migrate#await-github-publication-operations)
 for method pairs. Personal OAuth `cancelAuthorization` and `disconnect` keep their
 separate compatibility contract.
 
@@ -2526,7 +2526,7 @@ never creates missing state; explicit creation uses the same memory owner.
 Closing an owner invalidates its captured targets and cannot revive old run
 authority. The native incognito owner and its SQLite kernels are removed, so no
 acquisition can select a second writer. See
-[`session-actor-memory.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/config/sessions/session-actor-memory.ts).
+[`session-actor-memory.ts`](https://github.com/max/Max/blob/main/src/config/sessions/session-actor-memory.ts).
 
 Agent attempts retain this actor for SessionManager transcript and tool-result
 appends. Each append captures its exact committed snapshot before fallible
@@ -2796,7 +2796,7 @@ before dispatch. This compatibility selection is never a recovery fallback.
 
 Through December 31, 2026, synchronous keyed stores commit before returning.
 The V1 `update` and `deleteIf` callbacks and deprecated
-[conversation binding methods](https://docs.aurotrone.ai/plugins/sdk-migration/sqlite-async#conversation-and-native-session-bindings)
+[conversation binding methods](https://docs.max.ai/plugins/sdk-migration/sqlite-async#conversation-and-native-session-bindings)
 share this deadline. V1 data-only operations remain supported. Each deprecated
 method warns once per plugin and capability family. Exact final-authority reads
 remain at ClickClack/peer delivery,
@@ -3009,7 +3009,7 @@ instead of a SELECT for each batch. Download limits, stored bytes, schemas,
 retention, and update behavior are unchanged.
 
 Artifact file publication retains a synchronous final-authority guard:
-`AurotroneStateLeaseContext.assertOwned()` checks the current durable export lease
+`MaxStateLeaseContext.assertOwned()` checks the current durable export lease
 inside the filesystem owner's mutation callback. Native writers can revoke that lease without complete owner publication, so a prepared
 read or heartbeat cannot replace this check. Its retirement requires complete
 lease revocation publication and removal of raw synchronous writers at the next
@@ -3386,14 +3386,14 @@ without repeating those reads. Grants never rediscover shared-state registry or
 profile ownership while the placement writer holds its transaction.
 Retained readers reuse admitted schema facts and check current ownership rows
 at the effect boundary. Owning-writer receipts invalidate retained row facts;
-schema changes made by Aurotrone's migration or repair owner arrive through its
+schema changes made by Max's migration or repair owner arrive through its
 fact publication.
 
 Deprecated placement signatures remain until a separately announced stable
 release removes them. In the built-in Gateway, `get` and `getMany` require
 committed in-process receipts. Cold reads throw.
 Synchronous inventories and mutations always throw with the name of the
-[awaited replacement](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#await-placement-preparation).
+[awaited replacement](https://docs.max.ai/plugins/sdk-migration/how-to-migrate#await-placement-preparation).
 Bundled reset and deletion await retirement. Legacy reads and writes share one
 warning per plugin and capability family. Native source and final
 workspace-effect predicates also retain their current checks where synchronous
@@ -3661,7 +3661,7 @@ existing shared-state worker transaction. The synchronous transaction facade
 shares row reads, enforces declared write namespaces, and applies existing
 quotas and TTLs. Module loading happens before the transaction under the plugin
 instance's captured source generation. No independent writer or schema is added.
-See [plugin-state operations](https://docs.aurotrone.ai/plugins/sdk-runtime/state-and-system#synchronous-keyed-store-migration).
+See [plugin-state operations](https://docs.max.ai/plugins/sdk-runtime/state-and-system#synchronous-keyed-store-migration).
 
 Online state belongs to the Gateway. This operation path uses admitted schema
 facts and in-process mutation receipts rather than foreign-commit probes.
@@ -3690,7 +3690,7 @@ composition before dispatch.
 Reef's config, account-description, security-policy, and directory adapters use
 the asynchronous worker APIs. Bundled plugins release with the host and require
 its current capabilities; Reef has no older-host native-store or transport
-fallback. See the [channel authority contract](https://docs.aurotrone.ai/plugins/sdk-channel-plugins)
+fallback. See the [channel authority contract](https://docs.max.ai/plugins/sdk-channel-plugins)
 for the host's checks before dispatch. Schemas, stored formats, retention,
 permissions, and update behavior are unchanged.
 
@@ -4177,7 +4177,7 @@ facts before registry publication, while catalog writes retain the agent executo
 Shared-state
 fixed reads and session transcript/history reads retain
 their established adapters and cleanup owners. A Promise around synchronous SQL,
-or `withAurotroneAgentDatabaseReadOnly` alone, does not move execution off thread.
+or `withMaxAgentDatabaseReadOnly` alone, does not move execution off thread.
 `readWithCanonicalSessionAdmission` validates session reads on the executing
 thread; invoke it inside the worker's admitted reader.
 
@@ -4663,7 +4663,7 @@ update behavior without holding a SQL transaction across package or plugin work.
 
 Writers use the SQLite worker broker's `state.write` or `agent.write` operation
 through their existing domain adapter, such as
-`runAurotroneStateWorkerOperation`. The connection-bound Kysely kernel and
+`runMaxStateWorkerOperation`. The connection-bound Kysely kernel and
 transaction callback remain synchronous **inside the worker**. Complete
 asynchronous planning first, then reread authoritative rows inside the admitted
 transaction. Preserve FIFO order, physical database identity, transaction/commit grants,
@@ -4798,7 +4798,7 @@ internal resource bounds, not configuration settings. These scheduling and budge
 changes preserve database ownership, transaction authority, schemas, and update
 behavior.
 
-Agent publication adapters use `openAurotroneAgentSqliteWorkerStore().execute`
+Agent publication adapters use `openMaxAgentSqliteWorkerStore().execute`
 for a single command. It captures the command before waiting and keeps binding,
 preparation, execution, and cleanup in one broker request. The factory receives
 synchronous admission; asynchronous preparation does not retain that authority.
@@ -5011,7 +5011,7 @@ facts without constructing an in-memory schema or creating persistent stores.
 Doctor repairs and agent migrations retain their existing owners. Updates
 use the same schemas, migration rules, stored bytes, and strict drift refusals.
 
-The exported `AurotroneAgentSqliteWorkerStore` type retains its `run` and `close`
+The exported `MaxAgentSqliteWorkerStore` type retains its `run` and `close`
 contract for existing adapters. The factory's inferred return type additionally
 provides the typed single-command `execute` method.
 
@@ -5070,7 +5070,7 @@ physical store; there is no run-wide approvals snapshot. Source and run authorit
 are rechecked after preparation, and unavailable approval state still blocks execution.
 Bundled tool factories await preparation. Released synchronous harness factories
 retain their return types through December 31, 2026. Switch to the
-[async factories](https://docs.aurotrone.ai/plugins/sdk-migration/sqlite-async#reply-observer-and-harness-preparation)
+[async factories](https://docs.max.ai/plugins/sdk-migration/sqlite-async#reply-observer-and-harness-preparation)
 before the first January 2027 stable release.
 Schemas, stored bytes, permissions, retention, and update behavior are unchanged.
 
@@ -5505,7 +5505,7 @@ The synchronous `modelAccountConnectService.listLinks`, `link`, `unlink`, `list`
 Plugin SDK keep their native storage kernels through December 31, 2026.
 These synchronous SQL sites remain T1 debt. Core and bundled callers
 use the corresponding `Async` methods. The
-[SDK migration guide](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#await-personal-model-account-operations)
+[SDK migration guide](https://docs.max.ai/plugins/sdk-migration/how-to-migrate#await-personal-model-account-operations)
 records the unchanged synchronous signatures and timing, per-plugin warnings,
 and removal gate.
 
@@ -5828,7 +5828,7 @@ await preparation at their formatting boundary and carry the timestamp through
 synchronous history formatting. Missing stores remain absent; later session creation
 retains its own worker admission. Each message reads current activity from its
 captured physical source, and timestamp facts never grant channel or turn authority.
-Synchronous [timestamp and envelope helpers](https://docs.aurotrone.ai/plugins/sdk-migration/sqlite-async#session-reads-and-inbound-envelopes)
+Synchronous [timestamp and envelope helpers](https://docs.max.ai/plugins/sdk-migration/sqlite-async#session-reads-and-inbound-envelopes)
 keep their signatures and callback timing through December 31, 2026.
 Schemas, stored bytes, retention, and update behavior are unchanged.
 
@@ -5974,7 +5974,7 @@ capturing one physical store and revoking ambient reads before yielding. The rel
 synchronous upsert/delete SDK methods and native initializer's `link` method remain
 deprecated compatibility paths through December 31, 2026. Schemas, stored
 data, retention, and update behavior are unchanged. See
-[await session upstream links](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#await-session-upstream-links).
+[await session upstream links](https://docs.max.ai/plugins/sdk-migration/how-to-migrate#await-session-upstream-links).
 
 Gateway branch listing, fork, rewind, and branch switch prepare upstream links through
 the existing shared-state reader. Local history mutations check current link absence
@@ -6157,7 +6157,7 @@ model-runtime close joins accepted refreshes before database retirement.
 
 Synchronous keyed stores retain the `v2026.9.8` commit-before-return contract
 through December 31, 2026. Before the first January 2027 stable release, switch
-to [keyed state V2](https://docs.aurotrone.ai/plugins/sdk-migration/sqlite-async#keyed-state) and replace
+to [keyed state V2](https://docs.max.ai/plugins/sdk-migration/sqlite-async#keyed-state) and replace
 `update` and `deleteIf` callbacks with `observe` and `compareAndApply`.
 The deprecated OpenRouter synchronous capability getter retains its cold persisted read;
 bundled model resolution uses the awaited loader and memory-only getter. Context
@@ -6351,7 +6351,7 @@ changes, revocation, and rewrites without proof of an unchanged prefix refuse
 stale evidence. The review caches the
 worker's authority result against existing Gateway write receipts for the session
 key and transcript. Membership changes invalidate the session-key receipt too.
-Each asynchronous effect scope refreshes changed facts; `@aurotrone/fs-safe`'s
+Each asynchronous effect scope refreshes changed facts; `@max/fs-safe`'s
 synchronous callback checks its retained receipt immediately before mutation,
 without opening SQLite. A benign write during an effect scope or before an
 unprepared liveness check can conservatively cancel the review; a later review
@@ -6832,7 +6832,7 @@ stable release. `validateRecipients` still validates synchronously. `list` and
 `dismiss` return `UNAVAILABLE`, and `invalidate` throws. `recordCommittedInput`
 defers work only inside a managed transaction on the Inbox database connection.
 After the source message commits, use the
-[awaited Mention Inbox methods](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#await-mention-inbox-operations)
+[awaited Mention Inbox methods](https://docs.max.ai/plugins/sdk-migration/how-to-migrate#await-mention-inbox-operations)
 to confirm completion. Schemas, stored bytes, retention, permissions, and update
 behavior are unchanged.
 
@@ -6870,7 +6870,7 @@ incognito memory state remain with their respective owners.
 This changes no SDK, RPC schema, stored data, permission, or update contract.
 
 For writes, shared-state domain operations load on demand through
-`src/state/aurotrone-state-worker-registry.ts`, reuse the broker, and publish results
+`src/state/max-state-worker-registry.ts`, reuse the broker, and publish results
 through their original store/projection owner. Cron preparation and the retained
 update-run writer remain owned by the shared-state backend.
 
@@ -7059,7 +7059,7 @@ publication. Stored grants survive restart; process-local observations do not.
 This publication foundation preserves receipt revisions, force-run eligibility,
 schemas, retention, and update behavior.
 Provider-library preparation after an SDK handoff remains inside that accepted
-operation; Aurotrone does not hold cron authority through the provider response.
+operation; Max does not hold cron authority through the provider response.
 
 Standing-grant lookup and consumption use the approval read and write workers.
 The Gateway retains the exact local receipt, marker, and admitted run through
@@ -7218,7 +7218,7 @@ the deprecation period; each warns once per method per process. Incognito report
 use the memory actor; synchronous persistence methods refuse access and name
 the awaited replacement. Schemas, stored bytes,
 retention, and update behavior are unchanged. See the
-[SDK migration](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#await-session-transcript-persistence).
+[SDK migration](https://docs.max.ai/plugins/sdk-migration/how-to-migrate#await-session-transcript-persistence).
 
 Channel identity administration, profile display and avatar edits, role assignments, email linking, and
 HTTP/WebSocket sign-in acquisition use that writer and the existing read worker.
@@ -7286,7 +7286,7 @@ Secret-store expiry runs in that worker for scheduled Gateway cleanup and
 post-mutation cleanup. The caller captures the database and expiry cutoffs before
 yielding; the worker retains the existing SQL and expiry rules and returns only
 the deleted count. Scheduled sweeps coalesce while one is active, and Gateway
-shutdown stops scheduling and joins accepted cleanup. An Aurotrone chat that saves
+shutdown stops scheduling and joins accepted cleanup. An Max chat that saves
 a key for a config path writes its store entry in the same worker: one
 transaction mints a random entry name, inserts a new row without touching
 existing ones, and admits the write through the requester's live
@@ -7676,7 +7676,7 @@ the redacted user message is unchanged.
 Durable Gateway deletion and context resets run an unbound `commit`
 callback only after the worker confirms the change. They never invoke
 the unbound `rollback` callback. For reversible state or post-commit
-cleanup, use a [binding lifecycle or commit finalizer](https://docs.aurotrone.ai/plugins/sdk-migration/compatibility-policy#harness-deletion-companions).
+cleanup, use a [binding lifecycle or commit finalizer](https://docs.max.ai/plugins/sdk-migration/compatibility-policy#harness-deletion-companions).
 The unbound signatures remain available through December 31, 2026.
 Offline maintenance, incognito deletion and incognito resets can still roll
 back. Initialization rollback keeps its transaction behavior.

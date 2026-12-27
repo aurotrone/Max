@@ -28,7 +28,7 @@ rules:
                 \A`https://github\.com/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9][A-Za-z0-9_.-]*/releases/download/\$\{encodeURIComponent\(\s*[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*\s*\)\}/\$\{encodeURIComponent\(\s*[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*\s*\)\}`\z
     metadata:
       ghsa: GHSA-QXGF-HMCJ-3XW3
-      advisory-url: https://github.com/aurotrone/aurotrone/security/advisories/GHSA-QXGF-HMCJ-3XW3
+      advisory-url: https://github.com/max/Max/security/advisories/GHSA-QXGF-HMCJ-3XW3
       detector-bucket: precise
       source-run: 2026-04-17T07-37-10Z
       source-rule-id: raw-image-download-fetch-without-ssrf-guard

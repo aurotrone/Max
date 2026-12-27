@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // mock-isolation: Fail if either import path loads the broad provider-auth SDK entrypoint.
-vi.mock("aurotrone/plugin-sdk/provider-auth", () => {
+vi.mock("max/plugin-sdk/provider-auth", () => {
   throw new Error("Ollama registration and streaming must not load the broad provider-auth SDK");
 });
 // mock-isolation: Secret resolution belongs to the async callbacks, not module registration.
-vi.mock("aurotrone/plugin-sdk/secret-input-runtime", () => {
+vi.mock("max/plugin-sdk/secret-input-runtime", () => {
   throw new Error("Ollama registration and streaming must not eagerly load secret resolution");
 });
 // mock-isolation: Stream primitives must not pull in full agent/plugin transport setup.
-vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", () => {
+vi.mock("max/plugin-sdk/provider-transport-runtime", () => {
   throw new Error("Ollama registration and streaming must not load the broad transport SDK");
 });
 

@@ -13,7 +13,7 @@ const BOB_PUBLIC_KEY = "d".repeat(64);
 function resolve(text: string, values: readonly BuzzMentionMember[] | undefined) {
   return resolveBuzzMessageMentions({
     text,
-    members: values && [{ publicKey: BOT_PUBLIC_KEY, displayName: "Aurotrone" }, ...values],
+    members: values && [{ publicKey: BOT_PUBLIC_KEY, displayName: "Max" }, ...values],
     senderPublicKey: BOT_PUBLIC_KEY,
   });
 }

@@ -86,7 +86,7 @@ describe("redactSensitiveAXNodeValues", () => {
       3: ["id", "pw", "TYPE", "Password"],
       4: ["autocomplete", "one-time-code"],
       5: ["type", "password"],
-      6: ["type", "text", "data-aurotrone-password", ""],
+      6: ["type", "text", "data-max-password", ""],
       12: [],
       13: [],
     };

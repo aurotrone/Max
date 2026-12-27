@@ -1,11 +1,11 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   collectConfiguredAgentHarnessRuntimes,
   type ConfiguredAgentHarnessRuntimeOptions,
 } from "../../../agents/harness-runtimes.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 
-export function acpxRuntimeIsConfigured(cfg: AurotroneConfig): boolean {
+export function acpxRuntimeIsConfigured(cfg: MaxConfig): boolean {
   const acp = asOptionalRecord(cfg.acp);
   const backend = typeof acp?.backend === "string" ? acp.backend.trim().toLowerCase() : "";
   return backend
@@ -14,7 +14,7 @@ export function acpxRuntimeIsConfigured(cfg: AurotroneConfig): boolean {
 }
 
 export function collectConfiguredRuntimeIds(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options?: ConfiguredAgentHarnessRuntimeOptions,
 ): string[] {
   const ids = new Set(collectConfiguredAgentHarnessRuntimes(cfg, options));

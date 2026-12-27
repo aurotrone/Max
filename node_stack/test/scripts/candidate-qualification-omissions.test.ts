@@ -93,13 +93,13 @@ esac
 const contextRef = "release/2026.9.7";
 const qualificationAdmission = JSON.stringify({ runId: "55", runAttempt: 1 });
 const qualificationBaselines = JSON.stringify({
-  upgradeBaseline: "aurotrone@2026.9.6",
-  upgradeSurvivorBaselines: ["aurotrone@2026.9.6"],
+  upgradeBaseline: "max@2026.9.6",
+  upgradeSurvivorBaselines: ["max@2026.9.6"],
 });
 function workflowEnv() {
   return {
     ...process.env,
-    GITHUB_REPOSITORY: "aurotrone/aurotrone",
+    GITHUB_REPOSITORY: "max/Max",
     GITHUB_RUN_ID: "77",
     GITHUB_RUN_ATTEMPT: "1",
     TARGET_SHA: targetSha,
@@ -162,7 +162,7 @@ function writeChildWaiverFixture(root: string, waivers: unknown[] = []) {
   );
   writeFileSync(
     join(scripts, "lib/release-validation-waivers.json"),
-    JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers }),
+    JSON.stringify({ schema: "max.release-validation-waivers/v1", waivers }),
   );
 }
 
@@ -235,7 +235,7 @@ it.each([
     const sha = (distinct ? "b" : "a").repeat(40);
     const ref = `release-ci/${sha.slice(0, 12)}-1`;
     const titlePrefix =
-      kind === "plugin-prerelease" ? "Plugin Prerelease" : "Aurotrone Release Checks";
+      kind === "plugin-prerelease" ? "Plugin Prerelease" : "Max Release Checks";
     const title = `${titlePrefix} full-release-validation-77-1-${kind}-${phase}`;
     const gh = join(bin, "gh");
     writeFileSync(
@@ -244,12 +244,12 @@ it.each([
 const fs = require('node:fs');
 const args = process.argv.slice(2);
 fs.appendFileSync(process.env.CALLS, JSON.stringify(args) + '\\n');
-if (args[0] === 'workflow') console.log('https://github.com/aurotrone/aurotrone/actions/runs/202');
+if (args[0] === 'workflow') console.log('https://github.com/max/Max/actions/runs/202');
 else if (args[1].includes('/commits/')) console.log(process.env.PARENT_WORKFLOW_SHA);
 else if (args[1].includes('/actions/workflows/')) console.log('88');
 else console.log(JSON.stringify({id:202,workflow_id:88,head_branch:process.env.CHILD_WORKFLOW_REF,
   event:'workflow_dispatch',display_title:process.env.TEST_TITLE,head_sha:process.env.PARENT_WORKFLOW_SHA,
-  run_attempt:1,html_url:'https://github.com/aurotrone/aurotrone/actions/runs/202'}));
+  run_attempt:1,html_url:'https://github.com/max/Max/actions/runs/202'}));
 `,
     );
     chmodSync(gh, 0o755);

@@ -3,7 +3,7 @@ import {
   setBeforeToolCallDiagnosticsEnabled,
   type AnyAgentTool,
   wrapToolWithBeforeToolCallHook,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   projectCodexDynamicTools,
   type CodexDynamicToolSchemaQuarantine,

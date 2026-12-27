@@ -1,8 +1,8 @@
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { MANIFEST_KEY } from "../compat/legacy-names.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { readRegularFile, statRegularFile } from "../infra/fs-safe.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
 import { loadSkillRootRecords } from "../skills/loading/skill-root-loader.js";
@@ -109,7 +109,7 @@ function appendCodeSafetySummaryFindings(
     remediation: critical
       ? skill
         ? `Review the skill source code before use. If untrusted, remove "${rootDir}".`
-        : "Review the plugin source code carefully before use. If untrusted, remove the plugin from your Aurotrone extensions state directory."
+        : "Review the plugin source code carefully before use. If untrusted, remove the plugin from your Max extensions state directory."
       : skill
         ? "Check that the behavior in flagged lines is intentional and safe."
         : "Check that the flagged code is intentional and safe.",
@@ -157,7 +157,7 @@ export async function collectPluginsCodeSafetyFindings(params: {
         title: "Plugin extensions directory scan failed",
         detail: `Static code scan could not list extensions directory: ${String(err)}`,
         remediation:
-          "Check file permissions and plugin layout, then rerun `aurotrone security audit --deep`.",
+          "Check file permissions and plugin layout, then rerun `max security audit --deep`.",
       });
     },
   });
@@ -174,9 +174,9 @@ export async function collectPluginsCodeSafetyFindings(params: {
         title: `Plugin "${pluginName}" has a malformed package.json`,
         detail:
           `Could not parse plugin manifest: ${String(manifestErr)}.\n` +
-          "The extension entrypoint list is unavailable. Deep scan will cover the plugin directory but may miss entries declared via `aurotrone.extensions`.",
+          "The extension entrypoint list is unavailable. Deep scan will cover the plugin directory but may miss entries declared via `max.extensions`.",
         remediation:
-          "Inspect the plugin package.json for syntax errors. If the plugin is untrusted, remove it from your Aurotrone extensions state directory.",
+          "Inspect the plugin package.json for syntax errors. If the plugin is untrusted, remove it from your Max extensions state directory.",
       });
     }
     const forcedScanEntries: string[] = [];
@@ -207,7 +207,7 @@ export async function collectPluginsCodeSafetyFindings(params: {
         title: `Plugin "${pluginName}" has extension entry path traversal`,
         detail: `Found extension entries that escape the plugin directory:\n${escapedEntries.map((entry) => `  - ${entry}`).join("\n")}`,
         remediation:
-          "Update the plugin manifest so all aurotrone.extensions entries stay inside the plugin directory.",
+          "Update the plugin manifest so all max.extensions entries stay inside the plugin directory.",
       });
     }
 
@@ -222,7 +222,7 @@ export async function collectPluginsCodeSafetyFindings(params: {
           title: `Plugin "${pluginName}" code scan failed`,
           detail: `Static code scan could not complete: ${String(err)}`,
           remediation:
-            "Check file permissions and plugin layout, then rerun `aurotrone security audit --deep`.",
+            "Check file permissions and plugin layout, then rerun `max security audit --deep`.",
         });
         return null;
       });
@@ -236,7 +236,7 @@ export async function collectPluginsCodeSafetyFindings(params: {
 }
 
 export async function collectInstalledSkillsCodeSafetyFindings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   stateDir: string;
   workspaceDir?: string;
 }): Promise<SecurityAuditFinding[]> {
@@ -267,7 +267,7 @@ export async function collectInstalledSkillsCodeSafetyFindings(params: {
       import("../agents/agent-scope-config.js"),
       import("../plugins/plugin-metadata-snapshot-required.js"),
     ]);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: params.stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: params.stateDir };
   const reportWorkshopScanFailure = (filePath: string, error: unknown) => {
     findings.push({
       checkId: "skills.code_safety.scan_failed",
@@ -275,7 +275,7 @@ export async function collectInstalledSkillsCodeSafetyFindings(params: {
       title: "Workshop skill inventory scan failed",
       detail: `Static code scan could not inspect ${filePath}: ${String(error)}`,
       remediation:
-        "Check file permissions and skill layout, then rerun `aurotrone security audit --deep`.",
+        "Check file permissions and skill layout, then rerun `max security audit --deep`.",
     });
   };
   const agentSkillsDirs = new Map<string, string>();
@@ -299,7 +299,7 @@ export async function collectInstalledSkillsCodeSafetyFindings(params: {
       entries.push(
         ...loadSkillRootRecords({
           dir: path.join(resolveAgentDir(params.cfg, agentId, env), name),
-          source: "aurotrone-workshop",
+          source: "max-workshop",
           pluginId,
           config: params.cfg,
           mode: "audit",
@@ -311,7 +311,7 @@ export async function collectInstalledSkillsCodeSafetyFindings(params: {
     }
   }
   for (const entry of entries) {
-    if (resolveSkillSource(entry.skill) === "aurotrone-bundled") {
+    if (resolveSkillSource(entry.skill) === "max-bundled") {
       continue;
     }
 
@@ -335,7 +335,7 @@ export async function collectInstalledSkillsCodeSafetyFindings(params: {
         title: `Skill "${skillName}" code scan failed`,
         detail: `Static code scan could not complete for ${skillDir}: ${String(err)}`,
         remediation:
-          "Check file permissions and skill layout, then rerun `aurotrone security audit --deep`.",
+          "Check file permissions and skill layout, then rerun `max security audit --deep`.",
       });
       return null;
     });

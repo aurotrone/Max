@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { beforeEach, expect, it, vi } from "vitest";
 import { resolveSignalAccount } from "./accounts.js";
 import { createSignalCliPathTextInput, signalSetupAdapter } from "./setup-core.js";
@@ -10,16 +10,16 @@ import {
 } from "./setup-transport.js";
 import { detectSignalTransport as detectTransport } from "./transport-detection.js";
 
-type Signal = NonNullable<NonNullable<AurotroneConfig["channels"]>["signal"]>;
-function signalConfig(signal: Signal): AurotroneConfig {
+type Signal = NonNullable<NonNullable<MaxConfig["channels"]>["signal"]>;
+function signalConfig(signal: Signal): MaxConfig {
   return { channels: { signal } };
 }
 
 type SetupInput = Parameters<NonNullable<typeof signalSetupAdapter.applyAccountConfig>>[0]["input"];
-function apply(input: SetupInput, cfg: AurotroneConfig = {}, accountId = "default") {
+function apply(input: SetupInput, cfg: MaxConfig = {}, accountId = "default") {
   return signalSetupAdapter.applyAccountConfig?.({ cfg, accountId, input })?.channels?.signal;
 }
-function validate(input: SetupInput, cfg: AurotroneConfig = {}, accountId = "work") {
+function validate(input: SetupInput, cfg: MaxConfig = {}, accountId = "work") {
   return signalSetupAdapter.validateInput?.({ cfg, accountId, input });
 }
 
@@ -37,11 +37,11 @@ const external = (endpoint: string) => ({ kind: "external-native", url: endpoint
 const account = (transport?: Transport, number = phone) => ({ account: number, transport });
 const secondAccount = (transport?: Transport) => account(transport, workPhone);
 const prepare = (
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId = "work",
   overrides?: Parameters<typeof prepareSignalManagedNativeTransport>[0]["overrides"],
 ) => prepareSignalManagedNativeTransport({ cfg, accountId, overrides });
-const write = (cfg: AurotroneConfig, transport: Transport, accountId = "work") =>
+const write = (cfg: MaxConfig, transport: Transport, accountId = "work") =>
   writeSignalAccountTransport({ cfg, accountId, transport });
 const bound = (httpPort: number) => account(native({ httpPort }));
 const named = (accounts: Signal["accounts"]) => signalConfig({ accounts });
@@ -62,7 +62,7 @@ vi.mock("./setup-transport.js", async (importOriginal) => {
   return { ...actual, detectSignalTransport: detectSignalTransportMock };
 });
 
-async function prepareInput(input: SetupInput, cfg: AurotroneConfig = {}) {
+async function prepareInput(input: SetupInput, cfg: MaxConfig = {}) {
   const inputWithTransport = await signalSetupAdapter.prepareAccountConfigInput?.({
     cfg,
     accountId: "default",
@@ -314,7 +314,7 @@ it("ignores the unconfigured implicit default account during endpoint collision 
   );
 });
 
-it.each<[Transport, string, AurotroneConfig?, string?]>([
+it.each<[Transport, string, MaxConfig?, string?]>([
   [external("ftp://signal.example"), "Signal transport URL unsupported protocol: ftp:"],
   [external("http:/localhost:8080"), "Signal transport URL has a malformed HTTP scheme"],
   [native({ httpHost: "bad host" }), "Signal transport host must be a hostname or IP address"],

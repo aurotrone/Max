@@ -1,6 +1,6 @@
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.js";
 import type { PluginConfigUiHint } from "../plugins/types.js";
 import { getPath, setPathCreateStrict } from "../secrets/path-utils.js";
@@ -31,7 +31,7 @@ type JsonSchemaProperty = {
 };
 
 function getExistingPluginConfig(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginId: string,
 ): Record<string, unknown> {
   return (config.plugins?.entries?.[pluginId]?.config as Record<string, unknown>) ?? {};
@@ -127,7 +127,7 @@ function discoverConfigurablePlugins(
 }
 
 async function listEnabledConfigurableManifestPlugins(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspaceDir?: string;
 }): Promise<readonly PluginManifestRecord[]> {
   const { loadPluginMetadataSnapshot } = await loadPluginMetadataSnapshotModule();
@@ -144,10 +144,10 @@ async function listEnabledConfigurableManifestPlugins(params: {
 
 async function promptPluginFields(params: {
   plugin: ConfigurablePlugin;
-  config: AurotroneConfig;
+  config: MaxConfig;
   prompter: WizardPrompter;
   showConfigured?: boolean;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const { plugin, config, prompter } = params;
   const existing = getExistingPluginConfig(config, plugin.id);
   const updatedConfig = structuredClone(existing);
@@ -281,10 +281,10 @@ async function promptPluginFields(params: {
 }
 
 export async function setupPluginConfig(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   prompter: WizardPrompter;
   workspaceDir?: string;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const manifestPlugins = await listEnabledConfigurableManifestPlugins(params);
 
   const unconfigured = discoverConfigurablePlugins(manifestPlugins).filter((plugin) => {
@@ -340,10 +340,10 @@ export async function setupPluginConfig(params: {
 }
 
 export async function configurePluginConfig(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   prompter: WizardPrompter;
   workspaceDir?: string;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const manifestPlugins = await listEnabledConfigurableManifestPlugins(params);
 
   const configurable = discoverConfigurablePlugins(manifestPlugins);

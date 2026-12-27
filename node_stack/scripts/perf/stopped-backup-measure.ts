@@ -44,11 +44,11 @@ export async function measureStoppedBackupPhases(options: {
   );
   Object.assign(process.env, {
     HOME: path.join(fixture, "home"),
-    AUROTRONE_HOME: path.join(fixture, "home"),
-    AUROTRONE_STATE_DIR: path.join(fixture, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(fixture, "state", "aurotrone.json"),
+    MAX_HOME: path.join(fixture, "home"),
+    MAX_STATE_DIR: path.join(fixture, "state"),
+    MAX_CONFIG_PATH: path.join(fixture, "state", "max.json"),
   });
-  const paths = ["state/aurotrone.sqlite", "agents/synthetic-0/agent/aurotrone-agent.sqlite"].map(
+  const paths = ["state/max.sqlite", "agents/synthetic-0/agent/max-agent.sqlite"].map(
     (name) => fs.realpathSync(path.join(fixture, "state", name)),
   );
   for (const source of paths) {
@@ -61,8 +61,8 @@ export async function measureStoppedBackupPhases(options: {
     );
   }
   const sourceRequire = createRequire(path.join(options.sourceRoot, "package.json"));
-  const { getFsSafeNativeStatus }: typeof import("@aurotrone/fs-safe/config") = await import(
-    pathToFileURL(sourceRequire.resolve("@aurotrone/fs-safe/config")).href
+  const { getFsSafeNativeStatus }: typeof import("@max/fs-safe/config") = await import(
+    pathToFileURL(sourceRequire.resolve("@max/fs-safe/config")).href
   );
   const nativeStatus = await getFsSafeNativeStatus({ probe: true });
   assert.ok(
@@ -74,7 +74,7 @@ export async function measureStoppedBackupPhases(options: {
     "0.27.0",
     "Requalify native phase boundaries after fs-safe upgrades",
   );
-  const nativeRequire = createRequire(sourceRequire.resolve("@aurotrone/fs-safe/root"));
+  const nativeRequire = createRequire(sourceRequire.resolve("@max/fs-safe/root"));
   const native: unknown = nativeRequire(nativeStatus.packageName);
   assert.ok(
     native && typeof native === "object" && "copyFileExclusive" in native && "sha256File" in native,

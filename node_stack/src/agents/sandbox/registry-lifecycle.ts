@@ -9,9 +9,9 @@ import {
 } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
-import { registerAurotroneStatePathAsyncResource } from "../../state/aurotrone-state-db-cache.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import { registerMaxStatePathAsyncResource } from "../../state/max-state-db-cache.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
 import type { WorkspaceStateGuard } from "../workspace-state-store.worker-contract.js";
 import { withSandboxRegistryPublication } from "./registry-publication.js";
 import type { SandboxRegistryCleanupOperations } from "./registry.kernel.js";
@@ -29,7 +29,7 @@ type RuntimeUseTarget =
   | { scopeKey?: string; workspaceDir: string };
 type RuntimeSlot = { reservations: number; active: number; pruning?: Promise<void> };
 
-function createLifetime({ admission }: AurotroneStateWorkerContext) {
+function createLifetime({ admission }: MaxStateWorkerContext) {
   const key = admission.identity.canonicalPath;
   const work = new GatewayRetainedWorkScope();
   const slots = new Map<string, RuntimeSlot>();
@@ -215,7 +215,7 @@ function createLifetime({ admission }: AurotroneStateWorkerContext) {
       tickHousekeeping();
     },
   };
-  const unregister = registerAurotroneStatePathAsyncResource(admission, async () => {
+  const unregister = registerMaxStatePathAsyncResource(admission, async () => {
     stopHousekeepingTimer();
     await work.beginDrainAll();
     if (work.hasGateways) {
@@ -230,7 +230,7 @@ function createLifetime({ admission }: AurotroneStateWorkerContext) {
   return owner;
 }
 
-function lifetime(context: AurotroneStateWorkerContext) {
+function lifetime(context: MaxStateWorkerContext) {
   const key = context.admission.identity.canonicalPath;
   let owner = lifetimes.get(key);
   if (!owner) {
@@ -241,7 +241,7 @@ function lifetime(context: AurotroneStateWorkerContext) {
 }
 
 export function withSandboxRegistrySettlement<T>(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   run: () => Promise<T>,
 ): Promise<T> {
   context.admission.assertCurrent();
@@ -249,7 +249,7 @@ export function withSandboxRegistrySettlement<T>(
 }
 
 export function prepareSandboxRegistryClose() {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const owner = lifetime(context);
   const gateway = owner.retainGateway();
   owner.startHousekeeping(
@@ -262,7 +262,7 @@ export function prepareSandboxRegistryClose() {
 
 export async function acquireSandboxRuntimeUse(
   target: RuntimeUseTarget,
-  context = captureAurotroneStateWorkerContext(),
+  context = captureMaxStateWorkerContext(),
 ): Promise<Disposable> {
   context.admission.assertCurrent();
   const use = await lifetime(context).acquire(target);
@@ -278,7 +278,7 @@ export async function acquireSandboxRuntimeUse(
 export function withSandboxRuntimePrune(
   entry: Pick<SandboxRegistryEntry, "sessionKey" | "workspaceDir">,
   run: (assertPruneCurrent: () => void) => Promise<void>,
-  context = captureAurotroneStateWorkerContext(),
+  context = captureMaxStateWorkerContext(),
 ): Promise<void> {
   context.admission.assertCurrent();
   return lifetime(context).prune(
@@ -289,7 +289,7 @@ export function withSandboxRuntimePrune(
 
 export function maybeRunSandboxRegistryHousekeeping(
   run: Housekeeping,
-  context = captureAurotroneStateWorkerContext(),
+  context = captureMaxStateWorkerContext(),
 ): Promise<void> {
   context.admission.assertCurrent();
   return lifetime(context).maybeRunHousekeeping(run);
@@ -298,7 +298,7 @@ export function maybeRunSandboxRegistryHousekeeping(
 export function startSandboxRegistryHousekeeping(
   run: Housekeeping,
   onError: (error: unknown) => void,
-  context = captureAurotroneStateWorkerContext(),
+  context = captureMaxStateWorkerContext(),
   request = false,
 ): void {
   context.admission.assertCurrent();
@@ -306,13 +306,13 @@ export function startSandboxRegistryHousekeeping(
 }
 
 export async function settleSandboxRegistryWrite(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   identity: DatabasePathIdentity,
   command: SqliteWorkerCommand<SandboxRegistryCleanupOperations>,
   guard?: WorkspaceStateGuard,
 ): Promise<void> {
-  const { openAurotroneStateWorkerCleanupStore } =
-    await import("../../state/aurotrone-state-worker-store.js");
+  const { openMaxStateWorkerCleanupStore } =
+    await import("../../state/max-state-worker-store.js");
   const { createSqliteWorkerWriteAdmission, runSqliteWorkerStoreOperation } =
     await import("../../infra/sqlite-worker-store.js");
   const cleanupContext = {
@@ -328,7 +328,7 @@ export async function settleSandboxRegistryWrite(
     guard?.assertHost?.();
   };
   guard?.beforeLegacyApply?.();
-  const store = await openAurotroneStateWorkerCleanupStore(
+  const store = await openMaxStateWorkerCleanupStore(
     context.admission.databasePath,
     cleanupContext,
     assertOwned,

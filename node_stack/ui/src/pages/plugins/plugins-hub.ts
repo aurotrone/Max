@@ -19,8 +19,8 @@ export function pluginsHubPanel(tab: PluginsHubTab) {
 }
 
 export const PLUGINS_HUB_DOCS_URLS: Record<PluginsHubTab, string> = {
-  plugins: "https://docs.aurotrone.ai/plugins/manage-plugins",
-  skills: "https://docs.aurotrone.ai/tools/skills",
-  "skill-workshop": "https://docs.aurotrone.ai/tools/skill-workshop",
-  templates: "https://docs.aurotrone.ai/concepts/agents-and-templates",
+  plugins: "https://docs.max.ai/plugins/manage-plugins",
+  skills: "https://docs.max.ai/tools/skills",
+  "skill-workshop": "https://docs.max.ai/tools/skill-workshop",
+  templates: "https://docs.max.ai/concepts/agents-and-templates",
 };

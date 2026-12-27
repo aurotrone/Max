@@ -1,5 +1,5 @@
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
-import { jsonResponse, withServer } from "aurotrone/plugin-sdk/test-env";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
+import { jsonResponse, withServer } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   addQaCredentialSet,
@@ -11,7 +11,7 @@ import {
 
 const adminOptions = {
   siteUrl: "https://first-schnauzer-821.convex.site",
-  env: { AUROTRONE_QA_CONVEX_SECRET_MAINTAINER: "maint-secret" },
+  env: { MAX_QA_CONVEX_SECRET_MAINTAINER: "maint-secret" },
 };
 const payload = { groupId: "-100123", driverToken: "driver", sutToken: "sut" };
 const credential = {
@@ -101,8 +101,8 @@ describe("qa credential admin runtime", () => {
     await listQaCredentialSets({
       siteUrl: adminOptions.siteUrl,
       env: {
-        AUROTRONE_QA_CONVEX_SECRET_MAINTAINER: "maint-secret",
-        AUROTRONE_QA_CREDENTIAL_HTTP_TIMEOUT_MS: String(Number.MAX_SAFE_INTEGER),
+        MAX_QA_CONVEX_SECRET_MAINTAINER: "maint-secret",
+        MAX_QA_CREDENTIAL_HTTP_TIMEOUT_MS: String(Number.MAX_SAFE_INTEGER),
       },
       fetchImpl,
     });
@@ -191,8 +191,8 @@ describe("qa credential admin runtime", () => {
         const error = await listQaCredentialSets({
           siteUrl: baseUrl,
           env: {
-            AUROTRONE_QA_ALLOW_INSECURE_HTTP: "1",
-            AUROTRONE_QA_CONVEX_SECRET_MAINTAINER: "maint-secret",
+            MAX_QA_ALLOW_INSECURE_HTTP: "1",
+            MAX_QA_CONVEX_SECRET_MAINTAINER: "maint-secret",
           },
         }).then(
           () => undefined,
@@ -215,8 +215,8 @@ describe("qa credential admin runtime", () => {
     const result = await diagnoseQaCredentialBroker({
       siteUrl: adminOptions.siteUrl,
       env: {
-        AUROTRONE_QA_CONVEX_SECRET_CI: "ci-secret",
-        AUROTRONE_QA_CONVEX_SECRET_MAINTAINER: "maint-secret",
+        MAX_QA_CONVEX_SECRET_CI: "ci-secret",
+        MAX_QA_CONVEX_SECRET_MAINTAINER: "maint-secret",
       },
       fetchImpl,
     });

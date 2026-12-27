@@ -15,9 +15,9 @@ vi.mock("node:fs/promises", () => ({
   writeFile: vi.fn(async () => undefined),
 }));
 
-vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({ runExec: runExecMock }));
-vi.mock("aurotrone/plugin-sdk/temp-path", () => ({
-  resolvePreferredAurotroneTmpDir: () => "/data/aurotrone-tests",
+vi.mock("max/plugin-sdk/process-runtime", () => ({ runExec: runExecMock }));
+vi.mock("max/plugin-sdk/temp-path", () => ({
+  resolvePreferredMaxTmpDir: () => "/data/max-tests",
 }));
 
 import { handleLogbookSnapshot } from "./node-host.js";

@@ -23,7 +23,7 @@ function executable(name) {
 function activate() {
   const program = command[0] && executable(command[0]);
   if (!program) {
-    console.error("Aurotrone container activation command was not found");
+    console.error("Max container activation command was not found");
     process.exitCode = 127;
     return;
   }
@@ -35,7 +35,7 @@ try {
   activate();
 } catch (error) {
   console.error(
-    `Aurotrone container activation failed: ${error instanceof Error ? error.message : String(error)}`,
+    `Max container activation failed: ${error instanceof Error ? error.message : String(error)}`,
   );
   process.exitCode = 1;
 }

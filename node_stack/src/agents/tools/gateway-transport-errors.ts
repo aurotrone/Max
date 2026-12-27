@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/schema/error-codes.js";
 
 export function isStaleGatewayAgentRuntimeIdentityRejection(error: unknown): boolean {
@@ -48,8 +48,8 @@ export function readGatewayNodeInvokePolicyDenial(error: unknown): string | unde
 export function staleGatewayAgentRuntimeIdentityError(cause: unknown): Error {
   return new Error(
     [
-      "The running Gateway is from an older Aurotrone build and rejected current agent runtime connection metadata.",
-      "Restart the Gateway with `aurotrone gateway restart`, then retry.",
+      "The running Gateway is from an older Max build and rejected current agent runtime connection metadata.",
+      "Restart the Gateway with `max gateway restart`, then retry.",
     ].join(" "),
     { cause },
   );

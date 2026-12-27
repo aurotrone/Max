@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
-import * as retry from "@aurotrone/retry";
+import { expectDefined } from "@max/normalization-core";
+import * as retry from "@max/retry";
 import { expect, it, vi } from "vitest";
 import { expectBytesEqual, expectFilesEqual } from "../../test/helpers/file-snapshots.js";
 import { createDeferred } from "../../test/helpers/promise.js";
@@ -31,19 +31,19 @@ import {
   inspectAgentDatabaseAdmission,
 } from "../state/agent-database-admission.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
-import * as databasePreflight from "../state/aurotrone-database-preflight.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import * as databasePreflight from "../state/max-database-preflight.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
 import {
-  getActiveAurotroneStateDatabaseReadSnapshot,
-  withExistingAurotroneStateDatabaseReadOnly,
+  getActiveMaxStateDatabaseReadSnapshot,
+  withExistingMaxStateDatabaseReadOnly,
   withArtifactPreservingStateReads,
-} from "../state/aurotrone-state-db-readonly.js";
-import { AurotroneStateDatabaseSchemaMigrationRequiredError } from "../state/aurotrone-state-db-schema-migration-required.js";
+} from "../state/max-state-db-readonly.js";
+import { MaxStateDatabaseSchemaMigrationRequiredError } from "../state/max-state-db-schema-migration-required.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { upgradeStateOnGatewayStart } from "../state/state-upgrade-startup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
@@ -57,15 +57,15 @@ function writeConfig(
   home: string,
   config: Record<string, unknown> = { gateway: { mode: "local" }, plugins: { enabled: false } },
 ) {
-  const configPath = process.env.AUROTRONE_CONFIG_PATH ?? path.join(home, ".aurotrone/aurotrone.json");
+  const configPath = process.env.MAX_CONFIG_PATH ?? path.join(home, ".max/Max.json");
   fs.mkdirSync(path.dirname(configPath), { recursive: true });
   writeFixtureJsonSync(configPath, config);
   return configPath;
 }
 
 async function retiredDatabase(revoke = false) {
-  const databasePath = openAurotroneStateDatabase({ env: process.env }).path;
-  await closeAurotroneStateDatabaseAsync();
+  const databasePath = openMaxStateDatabase({ env: process.env }).path;
+  await closeMaxStateDatabaseAsync();
   if (revoke) {
     revokeSqliteDatabaseAdmissionsForPath(databasePath);
   }
@@ -101,7 +101,7 @@ const admissionRefusal = (
 it("reports plugin metadata work and state upgrade timing in startup admission traces", async () => {
   await withDoctorConfigPreflightHome(async (home) => {
     writeConfig(home);
-    await withEnvAsync({ AUROTRONE_GATEWAY_STARTUP_TRACE: "1" }, async () => {
+    await withEnvAsync({ MAX_GATEWAY_STARTUP_TRACE: "1" }, async () => {
       const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
       try {
         await using snapshots = createConfigPreflightSnapshotReader();
@@ -233,7 +233,7 @@ it.each([
         ? new AggregateError(
             [
               inspectionFailure,
-              new AurotroneStateDatabaseSchemaMigrationRequiredError(
+              new MaxStateDatabaseSchemaMigrationRequiredError(
                 "audit-events-v2",
                 "/synthetic/state.sqlite",
               ),
@@ -360,7 +360,7 @@ it("waits through temporary schema custody before reading startup configuration 
       wait.mockRestore();
       now.mockRestore();
       fs.rmSync(marker, { force: true });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
   });
 });
@@ -372,7 +372,7 @@ it.for(["config", "schema"] as const)(
       writeConfig(home);
       await retiredDatabase(true);
       const env = { ...process.env };
-      const stateDir = env.AUROTRONE_STATE_DIR;
+      const stateDir = env.MAX_STATE_DIR;
       const configEntered = createDeferred();
       const releaseConfig = createDeferred();
       const schemaEntered = createDeferred();
@@ -381,11 +381,11 @@ it.for(["config", "schema"] as const)(
       const schemaFailure = new Error("synthetic schema admission refusal");
       const guard = vi.fn(async () => true);
       const inspect = vi
-        .spyOn(databasePreflight, "assertAurotroneDatabasesReady")
+        .spyOn(databasePreflight, "assertMaxDatabasesReady")
         .mockImplementation(async (options) => {
           expect(guard).toHaveBeenCalledOnce();
-          expect(getActiveAurotroneStateDatabaseReadSnapshot({ env: process.env })).toBeUndefined();
-          expect(options.env.AUROTRONE_STATE_DIR).toBe(stateDir);
+          expect(getActiveMaxStateDatabaseReadSnapshot({ env: process.env })).toBeUndefined();
+          expect(options.env.MAX_STATE_DIR).toBe(stateDir);
           schemaEntered.resolve();
           await releaseSchema.promise;
           throw schemaFailure;
@@ -394,8 +394,8 @@ it.for(["config", "schema"] as const)(
         env,
         readSnapshot: async () => {
           const snapshot = await readCore();
-          expect(getActiveAurotroneStateDatabaseReadSnapshot({ env })?.location).toBeDefined();
-          env.AUROTRONE_STATE_DIR = path.join(home, "changed-during-config-read");
+          expect(getActiveMaxStateDatabaseReadSnapshot({ env })?.location).toBeDefined();
+          env.MAX_STATE_DIR = path.join(home, "changed-during-config-read");
           configEntered.resolve();
           await releaseConfig.promise;
           if (refusal === "config") {
@@ -424,7 +424,7 @@ it.for(["config", "schema"] as const)(
           expect(guard).not.toHaveBeenCalled();
           expect(inspect).not.toHaveBeenCalled();
         }
-        expect(getActiveAurotroneStateDatabaseReadSnapshot({ env: process.env })).toBeUndefined();
+        expect(getActiveMaxStateDatabaseReadSnapshot({ env: process.env })).toBeUndefined();
       } finally {
         releaseConfig.resolve();
         releaseSchema.resolve();
@@ -462,11 +462,11 @@ it("reads live startup metadata without copying the state database while writers
         env: process.env,
         readSnapshot: async () => {
           const snapshot = await readCore();
-          expect(getActiveAurotroneStateDatabaseReadSnapshot(options)?.location).toBe(databasePath);
+          expect(getActiveMaxStateDatabaseReadSnapshot(options)?.location).toBe(databasePath);
           expect(readBundledDiscoveryMode(options)).toBe("compat");
           writer.exec("BEGIN IMMEDIATE");
           setMetadata.run('"allowlist"', afterIndex);
-          withExistingAurotroneStateDatabaseReadOnly(() => {
+          withExistingMaxStateDatabaseReadOnly(() => {
             expect(readIndex()).toBe(beforeIndex);
             writer.exec("COMMIT");
             expect(readIndex()).toBe(beforeIndex);
@@ -483,7 +483,7 @@ it("reads live startup metadata without copying the state database while writers
       expect(result.snapshot.valid).toBe(true);
     } finally {
       writer.close();
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
     }
   });
 });
@@ -496,8 +496,8 @@ it.each([
   },
 ])("$name", async ({ legacyIdentity }) => {
   await withDoctorConfigPreflightHome(async (home) => {
-    const stateDir = process.env.AUROTRONE_STATE_DIR ?? path.join(home, ".aurotrone");
-    const configPath = process.env.AUROTRONE_CONFIG_PATH ?? path.join(stateDir, "aurotrone.json");
+    const stateDir = process.env.MAX_STATE_DIR ?? path.join(home, ".max");
+    const configPath = process.env.MAX_CONFIG_PATH ?? path.join(stateDir, "max.json");
     fs.mkdirSync(path.dirname(configPath), { recursive: true });
     const source = {
       gateway: { mode: "local", port: 18991 },
@@ -527,7 +527,7 @@ it.each([
         {
           pluginId: "canvas",
           reason: "The configured plugin is not installed.",
-          command: "aurotrone doctor --fix",
+          command: "max doctor --fix",
           ...resolveDeferredPluginMigrationConfigPaths({
             config: initial.sourceConfig,
             pluginId: "canvas",
@@ -539,14 +539,14 @@ it.each([
     });
     expect((await readConfigFileSnapshot({ observe: false })).valid).toBe(legacyIdentity);
     const pendingBefore = legacyIdentity ? await readDeferredPluginMigrationsAsync() : undefined;
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const identityPath = path.join(stateDir, "identity", "device.json");
     const identityRaw = '{"retiredIdentity":"leave for Doctor"}\n';
     if (legacyIdentity) {
       fs.mkdirSync(path.dirname(identityPath), { recursive: true });
       fs.writeFileSync(identityPath, identityRaw);
     }
-    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const databasePath = path.join(stateDir, "state", "max.sqlite");
     const before = databaseFamily(databasePath);
     if (legacyIdentity) {
       await expect(
@@ -579,12 +579,12 @@ it.each([
     if (legacyIdentity) {
       using database = new DatabaseSync(databasePath, { readOnly: true });
       expect(database.prepare("PRAGMA user_version").get()?.user_version).toBe(
-        AUROTRONE_STATE_SCHEMA_VERSION,
+        MAX_STATE_SCHEMA_VERSION,
       );
       expect(
         fs
           .readdirSync(path.dirname(databasePath))
-          .filter((name) => name.startsWith("aurotrone.sqlite.pre-startup-migration-")),
+          .filter((name) => name.startsWith("max.sqlite.pre-startup-migration-")),
       ).toEqual([]);
       expect(await readDeferredPluginMigrationsAsync()).toEqual(
         expectDefined(pendingBefore, "Expected the original pending user obligations"),

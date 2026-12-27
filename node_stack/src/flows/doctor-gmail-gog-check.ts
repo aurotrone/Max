@@ -6,7 +6,7 @@ import type { HealthCheck } from "./health-checks.js";
 
 const CHECK_ID = "core/doctor/gmail-gog";
 const FIX_HINT =
-  "Upgrade Gog to v0.48.0 or newer using its installation owner, then restart the Gmail watcher or Gateway. Run `aurotrone doctor --repair` to upgrade an eligible, unpinned Homebrew installation.";
+  "Upgrade Gog to v0.48.0 or newer using its installation owner, then restart the Gmail watcher or Gateway. Run `max doctor --repair` to upgrade an eligible, unpinned Homebrew installation.";
 
 export const gmailGogCheck: HealthCheck = {
   id: CHECK_ID,
@@ -28,7 +28,7 @@ export const gmailGogCheck: HealthCheck = {
         severity: "warning",
         category: "fix-now",
         path: "hooks.gmail",
-        docsUrl: "https://docs.aurotrone.ai/automation/cron-jobs/gmail",
+        docsUrl: "https://docs.max.ai/automation/cron-jobs/gmail",
         message: !inspection.executable
           ? "Gmail is configured, but gog could not be found on PATH."
           : inspection.support === "unsupported"
@@ -46,12 +46,12 @@ export const gmailGogCheck: HealthCheck = {
       return { changes: [] };
     }
     if (
-      isTruthyEnvValue(ctx.env?.AUROTRONE_UPDATE_IN_PROGRESS) ||
-      isTruthyEnvValue(process.env.AUROTRONE_UPDATE_IN_PROGRESS)
+      isTruthyEnvValue(ctx.env?.MAX_UPDATE_IN_PROGRESS) ||
+      isTruthyEnvValue(process.env.MAX_UPDATE_IN_PROGRESS)
     ) {
       return {
         status: "skipped",
-        reason: "Run `aurotrone doctor --repair` separately to review the Gog upgrade.",
+        reason: "Run `max doctor --repair` separately to review the Gog upgrade.",
         changes: [],
       };
     }

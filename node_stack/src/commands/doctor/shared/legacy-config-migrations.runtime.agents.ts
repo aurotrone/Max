@@ -1,5 +1,5 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import {
   normalizeToolProviderPolicyKey,
   resolveProviderToolPolicy,
@@ -510,7 +510,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_AGENTS: LegacyConfigMigrationSpec[
       {
         path: ["bindings"],
         message:
-          'bindings[].match.peer.kind uses the retired "dm" alias; use "direct". Run "aurotrone doctor --fix".',
+          'bindings[].match.peer.kind uses the retired "dm" alias; use "direct". Run "max doctor --fix".',
         match: (value) =>
           Array.isArray(value) && value.some((binding) => bindingMatchHasLegacyDmPeerKind(binding)),
       },
@@ -541,13 +541,13 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_AGENTS: LegacyConfigMigrationSpec[
       {
         path: ["tools"],
         message:
-          'tools.profile filters explicit configured-section tool grants; run "aurotrone doctor --fix" to rewrite the explicit grants into a valid allowlist.',
+          'tools.profile filters explicit configured-section tool grants; run "max doctor --fix" to rewrite the explicit grants into a valid allowlist.',
         match: (value) => toolProfileConfiguredSectionsNeedExplicitRepair(value),
       },
       {
         path: ["agents"],
         message:
-          'agents.entries.*.tools.profile filters explicit configured-section tool grants; run "aurotrone doctor --fix" to rewrite the explicit grants into a valid allowlist.',
+          'agents.entries.*.tools.profile filters explicit configured-section tool grants; run "max doctor --fix" to rewrite the explicit grants into a valid allowlist.',
         match: (value, root) => {
           const globalTools = getRecord(root.tools);
           const inheritedProfile = resolveToolProfileForMigration(globalTools);
@@ -601,13 +601,13 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_AGENTS: LegacyConfigMigrationSpec[
       {
         path: ["agents", "defaults", "silentReply"],
         message:
-          'agents.defaults.silentReply.internal was removed; only channel groups may use NO_REPLY. Run "aurotrone doctor --fix" to remove it.',
+          'agents.defaults.silentReply.internal was removed; only channel groups may use NO_REPLY. Run "max doctor --fix" to remove it.',
         match: (value) => hasOwnRecordProperty(value, "internal"),
       },
       {
         path: ["surfaces"],
         message:
-          'surfaces.*.silentReply.internal was removed; only channel groups may use NO_REPLY. Run "aurotrone doctor --fix" to remove it.',
+          'surfaces.*.silentReply.internal was removed; only channel groups may use NO_REPLY. Run "max doctor --fix" to remove it.',
         match: (value) => hasSurfaceLegacySilentReplyPolicy(value),
       },
     ],
@@ -619,13 +619,13 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_AGENTS: LegacyConfigMigrationSpec[
       {
         path: ["agents", "defaults", "sandbox", "browser", "network"],
         message:
-          'agents.defaults.sandbox.browser.network = "none" cannot expose the browser control port. Run "aurotrone doctor --fix" to disable the sidecar and restore the dedicated browser network.',
+          'agents.defaults.sandbox.browser.network = "none" cannot expose the browser control port. Run "max doctor --fix" to disable the sidecar and restore the dedicated browser network.',
         match: isUnsupportedSandboxBrowserNetwork,
       },
       {
         path: ["agents"],
         message:
-          'agents.entries.*.sandbox.browser.network = "none" cannot expose the browser control port. Run "aurotrone doctor --fix" to disable the affected sidecar and restore the dedicated browser network.',
+          'agents.entries.*.sandbox.browser.network = "none" cannot expose the browser control port. Run "max doctor --fix" to disable the affected sidecar and restore the dedicated browser network.',
         match: (value) =>
           someAgentEntry(value, (agent) =>
             isUnsupportedSandboxBrowserNetwork(getSandboxBrowserConfig(agent)?.network),
@@ -640,17 +640,17 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_AGENTS: LegacyConfigMigrationSpec[
       {
         path: ["memorySearch"],
         message:
-          'top-level memorySearch was moved; use memory.search instead. Run "aurotrone doctor --fix".',
+          'top-level memorySearch was moved; use memory.search instead. Run "max doctor --fix".',
       },
       {
         path: ["agents", "defaults", "memorySearch"],
         message:
-          'agents.defaults.memorySearch moved to memory.search. Run "aurotrone doctor --fix".',
+          'agents.defaults.memorySearch moved to memory.search. Run "max doctor --fix".',
       },
       {
         path: ["agents"],
         message:
-          'agents.entries.*.memorySearch moved to agents.entries.*.memory.search. Run "aurotrone doctor --fix".',
+          'agents.entries.*.memorySearch moved to agents.entries.*.memory.search. Run "max doctor --fix".',
         match: (value) => someAgentEntry(value, (agent) => agent.memorySearch !== undefined),
       },
     ],
@@ -705,13 +705,13 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_AGENTS: LegacyConfigMigrationSpec[
       {
         path: ["memory", "search"],
         message:
-          'memory.search uses legacy flat chunkSize, chunkOverlap, or maxResults fields. Run "aurotrone doctor --fix".',
+          'memory.search uses legacy flat chunkSize, chunkOverlap, or maxResults fields. Run "max doctor --fix".',
         match: hasLegacyMemorySearchFlatKeys,
       },
       {
         path: ["agents"],
         message:
-          'agents.entries.*.memorySearch uses legacy flat chunkSize, chunkOverlap, or maxResults fields. Run "aurotrone doctor --fix".',
+          'agents.entries.*.memorySearch uses legacy flat chunkSize, chunkOverlap, or maxResults fields. Run "max doctor --fix".',
         match: (value) =>
           someAgentEntry(value, (agent) =>
             hasLegacyMemorySearchFlatKeys(getAgentMemorySearchRecord(agent)),
@@ -727,19 +727,19 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_AGENTS: LegacyConfigMigrationSpec[
       {
         path: ["memorySearch", "provider"],
         message:
-          'memorySearch.provider = "auto" is legacy; use "openai" explicitly. Run "aurotrone doctor --fix".',
+          'memorySearch.provider = "auto" is legacy; use "openai" explicitly. Run "max doctor --fix".',
         match: isLegacyMemorySearchAutoProvider,
       },
       {
         path: ["memory", "search", "provider"],
         message:
-          'memory.search.provider = "auto" is legacy; use "openai" explicitly. Run "aurotrone doctor --fix".',
+          'memory.search.provider = "auto" is legacy; use "openai" explicitly. Run "max doctor --fix".',
         match: isLegacyMemorySearchAutoProvider,
       },
       {
         path: ["agents"],
         message:
-          'agents.entries.*.memorySearch.provider = "auto" is legacy; use "openai" explicitly. Run "aurotrone doctor --fix".',
+          'agents.entries.*.memorySearch.provider = "auto" is legacy; use "openai" explicitly. Run "max doctor --fix".',
         match: (value) =>
           someAgentEntry(value, (agent) =>
             isLegacyMemorySearchAutoProvider(getAgentMemorySearchRecord(agent)?.provider),
@@ -755,7 +755,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_AGENTS: LegacyConfigMigrationSpec[
       {
         path: ["session", "typingMode"],
         message:
-          'session.typingMode moved to agents.defaults.typingMode. Run "aurotrone doctor --fix".',
+          'session.typingMode moved to agents.defaults.typingMode. Run "max doctor --fix".',
       },
     ],
     apply: (raw, changes) => {

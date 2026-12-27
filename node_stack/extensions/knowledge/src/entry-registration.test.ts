@@ -1,9 +1,9 @@
 import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-contracts";
+} from "max/plugin-sdk/plugin-test-contracts";
 import { expect, it } from "vitest";
-import manifest from "../aurotrone.plugin.json" with { type: "json" };
+import manifest from "../max.plugin.json" with { type: "json" };
 import { contract } from "./contract.js";
 import plugin from "./index.js";
 

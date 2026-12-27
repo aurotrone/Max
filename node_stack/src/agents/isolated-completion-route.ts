@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveAgentDir, resolveAgentWorkspaceDir, resolveDefaultAgentId } from "./agent-scope.js";
 import type { AuthProfileStore } from "./auth-profiles/types.js";
 import { resolveCliRuntimeCanonicalProvider } from "./cli-backends.js";
@@ -28,7 +28,7 @@ import type {
 
 export function resolveIsolatedCompletionProvider(params: {
   provider: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentHarnessRuntimeOverride?: string;
 }): { provider: string; runtimeOverride?: string } {
   const canonicalProvider = resolveCliRuntimeCanonicalProvider({
@@ -45,7 +45,7 @@ export function resolveIsolatedCompletionProvider(params: {
 }
 
 export async function resolveIsolatedCompletionRoute(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   provider: string;
   model: string;
   authProfileId?: string;
@@ -129,7 +129,7 @@ export async function resolveIsolatedCompletionRoute(params: {
       modelId: params.model,
       config: params.config,
       agentId: params.agentId,
-      agentHarnessRuntimeOverride: "aurotrone",
+      agentHarnessRuntimeOverride: "max",
     }),
   };
 }
@@ -166,7 +166,7 @@ export function resolveIsolatedCompletionAuthorizationOwner(
 }
 
 export async function resolveIsolatedCompletionRuntime(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   provider: string;
   model: string;
   authProfileId?: string;
@@ -254,8 +254,8 @@ export async function resolveIsolatedCompletionRuntime(params: {
         }
         authorizationOwner = resolveIsolatedCompletionAuthorizationOwner(selectedAttempt.plan);
       }
-      if (harness.resolveIsolatedCompletionRuntime({ authorizationOwner }) === "aurotrone") {
-        return { id: "aurotrone", kind: "api" };
+      if (harness.resolveIsolatedCompletionRuntime({ authorizationOwner }) === "max") {
+        return { id: "max", kind: "api" };
       }
     }
     return { id: selectedHarnessId, kind: "harness", harnessLabel: harness.label };

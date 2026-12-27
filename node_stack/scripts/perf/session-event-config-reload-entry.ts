@@ -6,8 +6,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { transformSync } from "esbuild";
 
-const gate = process.env.AUROTRONE_CONFIG_RELOAD_FIXTURE_GATE;
-assert(gate && process.env.AUROTRONE_STATE_DIR);
+const gate = process.env.MAX_CONFIG_RELOAD_FIXTURE_GATE;
+assert(gate && process.env.MAX_STATE_DIR);
 const source = fileURLToPath(new URL("../../", import.meta.url));
 const owner = "src/auto-reply/reply/session-event-policy.ts";
 const preparation = "src/agents/embedded-agent-runner/run/attempt-transcript-lifecycle-prepare.ts";
@@ -48,7 +48,7 @@ registerHooks({
           const { getRuntimeConfig } = await import('../../../config/config.js');
           const { setTimeout: delay } = await import('node:timers/promises');
           const deadline = Date.now() + 30000;
-          const committed = ${JSON.stringify(process.env.AUROTRONE_CONFIG_RELOAD_FIXTURE_CHANGE === "plugin")}
+          const committed = ${JSON.stringify(process.env.MAX_CONFIG_RELOAD_FIXTURE_CHANGE === "plugin")}
             ? () => getRuntimeConfig().plugins?.entries?.advisor?.enabled === true
             : () => Boolean(getRuntimeConfig().mcp?.servers?.unrelated);
           while (!committed()) {

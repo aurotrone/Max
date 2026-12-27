@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   controlUiSessionSlug,
   SESSION_UUID_SUFFIX_RE,
@@ -14,16 +14,16 @@ import type {
   InternalSessionEntry as SessionEntry,
   SessionAcpMeta,
 } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   isIncognitoSessionKey,
   normalizeAgentId,
   parseAgentSessionKey,
 } from "../routing/session-key.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import type {
   GatewayRequestHandler,
   GatewayRequestHandlerOptions,
@@ -110,13 +110,13 @@ export function acpProjectionMeta(
 export function withSessionRowProjectionState(
   run: (
     create: typeof createSessionRowProjection,
-    state: AurotroneTestState,
+    state: MaxTestState,
     cleanup: AsyncDisposableStack,
   ) => Promise<void>,
   foreground = false,
-  options: Parameters<typeof withAurotroneTestState>[0] = { scenario: "minimal" },
+  options: Parameters<typeof withMaxTestState>[0] = { scenario: "minimal" },
 ) {
-  return withAurotroneTestState(options, async (state) => {
+  return withMaxTestState(options, async (state) => {
     await using cleanup = new AsyncDisposableStack();
     if (foreground) {
       cleanup.defer(retainSessionListForegroundWork());
@@ -153,7 +153,7 @@ export function requestSessionRow(
 }
 
 export function createSessionRowProjectionFixture(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   store: Record<string, SessionEntry>;
   storePath?: string;
   agentId?: string;

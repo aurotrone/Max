@@ -61,7 +61,7 @@ async function expectLocalSharedAuthScopesPreserved(
 function useGateway(auth: GatewayAuthConfig, controlUiEnabled?: boolean) {
   const gateway = { port: 0 };
   beforeAll(async () => {
-    const previousToken = process.env.AUROTRONE_GATEWAY_TOKEN;
+    const previousToken = process.env.MAX_GATEWAY_TOKEN;
     testState.gatewayAuth = auth;
     restoreGatewayToken(auth.mode === "token" ? "secret" : undefined);
     const claim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });

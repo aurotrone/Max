@@ -3,11 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as gatewayService from "../../daemon/service.js";
 import { createMockGatewayService } from "../../daemon/service.test-helpers.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
 import * as nativeLaunchAgentRecovery from "../daemon-cli/launchd-recovery.js";
 import * as restartHealth from "../daemon-cli/restart-health.js";
@@ -26,7 +26,7 @@ import { verifyUpdatedGateway } from "./update-command-verification.js";
 
 const tempDirs = createTempDirTracker();
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
@@ -54,7 +54,7 @@ describe("applyPostPluginConfigValidation", () => {
       reason: "post-plugin-doctor-invalid-config",
       warnings: [
         {
-          guidance: ["Run `aurotrone doctor --fix`, then rerun `aurotrone update repair`."],
+          guidance: ["Run `max doctor --fix`, then rerun `max update repair`."],
         },
       ],
     });
@@ -66,8 +66,8 @@ describe("resolveUpdatedGatewayRestartPort", () => {
     expect(
       await resolveUpdatedGatewayRestartPort({
         config: { gateway: { port: 19000 } } as never,
-        processEnv: { AUROTRONE_GATEWAY_PORT: "19001" },
-        serviceEnv: { AUROTRONE_GATEWAY_PORT: "19002" },
+        processEnv: { MAX_GATEWAY_PORT: "19001" },
+        serviceEnv: { MAX_GATEWAY_PORT: "19002" },
       }),
     ).toBe(19002);
   });
@@ -82,29 +82,29 @@ describe("update environment snapshots", () => {
       try {
         const caller = {
           Home: "/caller/home",
-          Aurotrone_State_Dir: "/caller/state",
-          Aurotrone_Config_Path: "/caller/config.json",
-          Aurotrone_Profile: "caller",
+          Max_State_Dir: "/caller/state",
+          Max_Config_Path: "/caller/config.json",
+          Max_Profile: "caller",
         };
         const snapshot = resolveServiceRefreshEnv(caller);
-        caller.Aurotrone_State_Dir = "/later/state";
+        caller.Max_State_Dir = "/later/state";
         if (platform === "win32") {
           expect(snapshot).toEqual({
             HOME: "/caller/home",
-            AUROTRONE_STATE_DIR: "/caller/state",
-            AUROTRONE_CONFIG_PATH: "/caller/config.json",
-            AUROTRONE_PROFILE: "caller",
+            MAX_STATE_DIR: "/caller/state",
+            MAX_CONFIG_PATH: "/caller/config.json",
+            MAX_PROFILE: "caller",
           });
           const owned = resolveOwnedManagedUpdateEnv({
             processEnv: snapshot,
-            serviceEnv: { Aurotrone_State_Dir: "/service/state" },
+            serviceEnv: { Max_State_Dir: "/service/state" },
           });
-          expect(owned.AUROTRONE_STATE_DIR).toBe("/service/state");
-          expect(owned.AUROTRONE_CONFIG_PATH).toBeUndefined();
-          expect(owned.AUROTRONE_PROFILE).toBeUndefined();
+          expect(owned.MAX_STATE_DIR).toBe("/service/state");
+          expect(owned.MAX_CONFIG_PATH).toBeUndefined();
+          expect(owned.MAX_PROFILE).toBeUndefined();
           expect(
-            resolveUpdateTargetEnv({ baseEnv: caller, serviceEnv: { AUROTRONE_PROFILE: "work" } }),
-          ).toMatchObject({ HOME: "/caller/home", AUROTRONE_PROFILE: "work" });
+            resolveUpdateTargetEnv({ baseEnv: caller, serviceEnv: { MAX_PROFILE: "work" } }),
+          ).toMatchObject({ HOME: "/caller/home", MAX_PROFILE: "work" });
         }
       } finally {
         Object.defineProperty(process, "platform", descriptor);
@@ -118,38 +118,38 @@ describe("resolveUpdateTargetEnv", () => {
     const env = resolveUpdateTargetEnv({
       baseEnv: {
         PATH: "/bin",
-        AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-        AUROTRONE_STATE_DIR: "/caller/state",
-        AUROTRONE_PROFILE: "caller",
+        MAX_SERVICE_REPAIR_POLICY: "external",
+        MAX_STATE_DIR: "/caller/state",
+        MAX_PROFILE: "caller",
       },
     });
 
     expect(env.PATH).toBe("/bin");
-    expect(env.AUROTRONE_SERVICE_REPAIR_POLICY).toBe("external");
+    expect(env.MAX_SERVICE_REPAIR_POLICY).toBe("external");
     expect(env.NODE_DISABLE_COMPILE_CACHE).toBe("1");
-    expect(env.AUROTRONE_STATE_DIR).toBe("/caller/state");
-    expect(env.AUROTRONE_PROFILE).toBe("caller");
+    expect(env.MAX_STATE_DIR).toBe("/caller/state");
+    expect(env.MAX_PROFILE).toBe("caller");
   });
 });
 
 describe("resolveUpdatedInstallCommandEnv", () => {
   it("keeps operator scratch and SecretRef inputs while applying managed service selectors", () => {
     const env = resolveUpdatedInstallCommandEnv({
-      invocationCwd: "/srv/aurotrone",
+      invocationCwd: "/srv/max",
       processEnv: {
-        AUROTRONE_GATEWAY_AUTH_TOKEN: "runtime-token",
-        AUROTRONE_STATE_DIR: "/wrong/state",
-        AUROTRONE_HOME: "/wrong/home",
-        AUROTRONE_PROFILE: "caller",
+        MAX_GATEWAY_AUTH_TOKEN: "runtime-token",
+        MAX_STATE_DIR: "/wrong/state",
+        MAX_HOME: "/wrong/home",
+        MAX_PROFILE: "caller",
         PATH: "/caller/bin",
         TMPDIR: "/caller/cache",
         TMP: "/caller/tmp",
         TEMP: "/caller/temp",
       },
       serviceEnv: {
-        AUROTRONE_STATE_DIR: "daemon-state",
-        AUROTRONE_HOME: "/daemon/home",
-        AUROTRONE_PROFILE: "work",
+        MAX_STATE_DIR: "daemon-state",
+        MAX_HOME: "/daemon/home",
+        MAX_PROFILE: "work",
         PATH: "/daemon/bin",
         TMPDIR: "/tmp",
         TMP: "/service/tmp",
@@ -157,11 +157,11 @@ describe("resolveUpdatedInstallCommandEnv", () => {
       },
     });
 
-    expect(env.AUROTRONE_GATEWAY_AUTH_TOKEN).toBe("runtime-token");
-    expect(env.AUROTRONE_STATE_DIR).toBe(path.join("/srv/aurotrone", "daemon-state"));
+    expect(env.MAX_GATEWAY_AUTH_TOKEN).toBe("runtime-token");
+    expect(env.MAX_STATE_DIR).toBe(path.join("/srv/max", "daemon-state"));
     expect(env.PATH).toBe("/daemon/bin");
-    expect(env.AUROTRONE_HOME).toBe("/daemon/home");
-    expect(env.AUROTRONE_PROFILE).toBe("work");
+    expect(env.MAX_HOME).toBe("/daemon/home");
+    expect(env.MAX_PROFILE).toBe("work");
     expect(env).toMatchObject({
       TMPDIR: "/caller/cache",
       TMP: "/caller/tmp",
@@ -197,8 +197,8 @@ describe("recoverInstalledLaunchAgentAfterUpdate", () => {
     "reports installed-but-not-loaded LaunchAgent recovery: %s",
     async (outcome) => {
       const service = createMockGatewayService();
-      const serviceEnv = { AUROTRONE_PROFILE: "stomme" };
-      const recoveredEnv = { ...serviceEnv, AUROTRONE_PORT: "18790" };
+      const serviceEnv = { MAX_PROFILE: "stomme" };
+      const recoveredEnv = { ...serviceEnv, MAX_PORT: "18790" };
       const readState = vi.spyOn(gatewayService, "readGatewayServiceState").mockResolvedValue({
         installed: true,
         loadState: { status: "not-loaded" },
@@ -209,7 +209,7 @@ describe("recoverInstalledLaunchAgentAfterUpdate", () => {
       });
       const message =
         "Gateway LaunchAgent was installed but not loaded; re-bootstrapped launchd service.";
-      const guidance = "System LaunchDaemon system/ai.aurotrone.stomme owns this label";
+      const guidance = "System LaunchDaemon system/ai.max.stomme owns this label";
       const recover = vi
         .spyOn(nativeLaunchAgentRecovery, "recoverInstalledLaunchAgent")
         .mockImplementation(async ({ result }) => {
@@ -247,7 +247,7 @@ describe("recoverInstalledLaunchAgentAfterUpdate", () => {
 
 describe("recoverLaunchAgentAndRecheckGatewayHealth", () => {
   beforeEach(() => {
-    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(
+    vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(
       tempDirs.make("update-native-repair-locks-"),
     );
   });
@@ -255,7 +255,7 @@ describe("recoverLaunchAgentAndRecheckGatewayHealth", () => {
   it.each(["rejected", "unknown"] as const)(
     "reports and records an uninspectable LaunchAgent without repairing it (%s)",
     async (probe) => {
-      const env = { AUROTRONE_STATE_DIR: tempDirs.make("update-probe-failure-") };
+      const env = { MAX_STATE_DIR: tempDirs.make("update-probe-failure-") };
       const run = { runId: createUpdateRun({ trigger: "cli" }, { env }).runId, env };
       mockProcessPlatform("darwin");
       const service = createMockGatewayService();
@@ -311,7 +311,7 @@ describe("recoverLaunchAgentAndRecheckGatewayHealth", () => {
       expect(output.mock.calls.flat().join("\n")).toContain(
         `LaunchAgent state could not be inspected: ${reason}`,
       );
-      expect(output.mock.calls.flat().join("\n")).toContain("aurotrone gateway status --deep");
+      expect(output.mock.calls.flat().join("\n")).toContain("max gateway status --deep");
       expect(output.mock.calls.flat().join("\n")).toContain(
         "the LaunchAgent is installed but not loaded",
       );
@@ -324,9 +324,9 @@ describe("recoverLaunchAgentAndRecheckGatewayHealth", () => {
     "records only attempted native repair before rechecking update health (%s)",
     async (outcome) => {
       const env = {
-        AUROTRONE_STATE_DIR: tempDirs.make("update-native-repair-"),
-        AUROTRONE_PROFILE: "stomme",
-        AUROTRONE_PORT: "18790",
+        MAX_STATE_DIR: tempDirs.make("update-native-repair-"),
+        MAX_PROFILE: "stomme",
+        MAX_PORT: "18790",
       };
       const runId = createUpdateRun({ trigger: "cli" }, { env }).runId;
       const service = {} as never;

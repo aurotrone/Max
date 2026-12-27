@@ -2,7 +2,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { setPluginToolMeta } from "../../plugins/tool-metadata.js";
 import { isAgentToolExecutionAvailable } from "../agent-tool-availability.js";
 import { prepareConversationCapabilityProfile } from "../conversation-capability-profile.js";
@@ -26,7 +26,7 @@ function makeTool(name: string): AnyAgentTool {
 async function applyFinalPolicy(
   params: {
     bundledTools: AnyAgentTool[];
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     warn?: (message: string) => void;
     fixedListing?: boolean;
   } & Pick<
@@ -71,7 +71,7 @@ describe("applyFinalEffectiveToolPolicy", () => {
     const sessionKey = `agent:${agentId}:subagent:limited`;
     const storePath = path.join(
       os.tmpdir(),
-      `aurotrone-bundled-plugin-allow-${agentId}`,
+      `max-bundled-plugin-allow-${agentId}`,
       "agents",
       agentId,
       "sessions",
@@ -138,7 +138,7 @@ describe("applyFinalEffectiveToolPolicy", () => {
           channels: {
             whatsapp: { groups: { "admin-group": { tools: { deny: ["bundle-mcp"] } } } },
           },
-        } satisfies AurotroneConfig,
+        } satisfies MaxConfig,
         sessionKey,
         messageProvider: "whatsapp",
       };

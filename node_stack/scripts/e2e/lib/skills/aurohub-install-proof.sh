@@ -5,21 +5,21 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 cd "$ROOT_DIR"
 
-source "$ROOT_DIR/scripts/lib/aurotrone-e2e-instance.sh"
+source "$ROOT_DIR/scripts/lib/max-e2e-instance.sh"
 
-AUROTRONE_TEST_STATE_SCRIPT_B64="${AUROTRONE_TEST_STATE_SCRIPT_B64:-}"
-aurotrone_skill_install_owns_home=0
-aurotrone_skill_install_temp_root=""
-aurotrone_node_module_path=""
+MAX_TEST_STATE_SCRIPT_B64="${MAX_TEST_STATE_SCRIPT_B64:-}"
+max_skill_install_owns_home=0
+max_skill_install_temp_root=""
+max_node_module_path=""
 cleanup_aurohub_skill_install_home() {
-  if [ -n "$aurotrone_node_module_path" ]; then
-    rm -f "$aurotrone_node_module_path"
+  if [ -n "$max_node_module_path" ]; then
+    rm -f "$max_node_module_path"
   fi
-  if [ "$aurotrone_skill_install_owns_home" = "1" ] && [ -n "${HOME:-}" ]; then
+  if [ "$max_skill_install_owns_home" = "1" ] && [ -n "${HOME:-}" ]; then
     rm -rf "$HOME"
   fi
-  if [ -n "$aurotrone_skill_install_temp_root" ]; then
-    rm -rf "$aurotrone_skill_install_temp_root"
+  if [ -n "$max_skill_install_temp_root" ]; then
+    rm -rf "$max_skill_install_temp_root"
   fi
 }
 trap cleanup_aurohub_skill_install_home EXIT
@@ -27,51 +27,51 @@ trap cleanup_aurohub_skill_install_home EXIT
 
 run_node_module() {
   local exit_code=0
-  aurotrone_node_module_path="$(mktemp "$aurotrone_skill_install_temp_root/node-module.XXXXXX.mjs")"
-  cat >"$aurotrone_node_module_path"
-  node "$aurotrone_node_module_path" "$@" || exit_code=$?
-  rm -f "$aurotrone_node_module_path"
-  aurotrone_node_module_path=""
+  max_node_module_path="$(mktemp "$max_skill_install_temp_root/node-module.XXXXXX.mjs")"
+  cat >"$max_node_module_path"
+  node "$max_node_module_path" "$@" || exit_code=$?
+  rm -f "$max_node_module_path"
+  max_node_module_path=""
   return "$exit_code"
 }
 
-if [ -n "$AUROTRONE_TEST_STATE_SCRIPT_B64" ]; then
-  aurotrone_e2e_eval_test_state_from_b64 "$AUROTRONE_TEST_STATE_SCRIPT_B64"
+if [ -n "$MAX_TEST_STATE_SCRIPT_B64" ]; then
+  max_e2e_eval_test_state_from_b64 "$MAX_TEST_STATE_SCRIPT_B64"
 else
-  export HOME="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-skill-install-home.XXXXXX")"
-  aurotrone_skill_install_owns_home=1
+  export HOME="$(mktemp -d "${TMPDIR:-/tmp}/max-skill-install-home.XXXXXX")"
+  max_skill_install_owns_home=1
   export USERPROFILE="$HOME"
-  export AUROTRONE_HOME="$HOME"
-  export AUROTRONE_STATE_DIR="$HOME/.aurotrone"
-  export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
-  mkdir -p "$AUROTRONE_STATE_DIR"
+  export MAX_HOME="$HOME"
+  export MAX_STATE_DIR="$HOME/.max"
+  export MAX_CONFIG_PATH="$MAX_STATE_DIR/max.json"
+  mkdir -p "$MAX_STATE_DIR"
 fi
-aurotrone_skill_install_temp_root="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-skill-install.XXXXXX")"
-npm_log="$aurotrone_skill_install_temp_root/npm.log"
-build_log="$aurotrone_skill_install_temp_root/build.log"
+max_skill_install_temp_root="$(mktemp -d "${TMPDIR:-/tmp}/max-skill-install.XXXXXX")"
+npm_log="$max_skill_install_temp_root/npm.log"
+build_log="$max_skill_install_temp_root/build.log"
 
-if [ -n "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}" ]; then
+if [ -n "${MAX_CURRENT_PACKAGE_TGZ:-}" ]; then
   export NPM_CONFIG_PREFIX="${NPM_CONFIG_PREFIX:-$HOME/.npm-global}"
   export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
-  aurotrone_e2e_install_package "$npm_log"
+  max_e2e_install_package "$npm_log"
 fi
 
-if [ -n "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}" ] && command -v aurotrone >/dev/null 2>&1; then
-  AUROTRONE_CMD=(aurotrone)
+if [ -n "${MAX_CURRENT_PACKAGE_TGZ:-}" ] && command -v max >/dev/null 2>&1; then
+  MAX_CMD=(max)
 elif command -v pnpm >/dev/null 2>&1 && [ -f package.json ]; then
-  if [ "${AUROTRONE_SKILL_INSTALL_E2E_BUILD_SOURCE:-0}" = "1" ]; then
+  if [ "${MAX_SKILL_INSTALL_E2E_BUILD_SOURCE:-0}" = "1" ]; then
     pnpm build >"$build_log" 2>&1
   fi
-  AUROTRONE_CMD=(pnpm --silent aurotrone)
-elif command -v aurotrone >/dev/null 2>&1; then
-  AUROTRONE_CMD=(aurotrone)
+  MAX_CMD=(pnpm --silent max)
+elif command -v max >/dev/null 2>&1; then
+  MAX_CMD=(max)
 else
-  echo "aurotrone command not found; install package first or run from repo with pnpm" >&2
+  echo "max command not found; install package first or run from repo with pnpm" >&2
   exit 1
 fi
 
-mkdir -p "$(dirname "$AUROTRONE_CONFIG_PATH")"
-run_node_module "$AUROTRONE_CONFIG_PATH" <<'NODE'
+mkdir -p "$(dirname "$MAX_CONFIG_PATH")"
+run_node_module "$MAX_CONFIG_PATH" <<'NODE'
 import fs from "node:fs";
 const configPath = process.argv[2];
 let config = {};
@@ -84,24 +84,24 @@ config.skills.install.allowUploadedArchives = false;
 fs.writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
 NODE
 
-query="${AUROTRONE_SKILL_INSTALL_E2E_QUERY:-homeassistant}"
-requested_slug="${AUROTRONE_SKILL_INSTALL_E2E_SLUG:-}"
-preferred_slug="${AUROTRONE_SKILL_INSTALL_E2E_PREFERRED_SLUG:-homeassistant-skill}"
+query="${MAX_SKILL_INSTALL_E2E_QUERY:-homeassistant}"
+requested_slug="${MAX_SKILL_INSTALL_E2E_SLUG:-}"
+preferred_slug="${MAX_SKILL_INSTALL_E2E_PREFERRED_SLUG:-homeassistant-skill}"
 maintained_fixture=0
-if [ -z "${AUROTRONE_SKILL_INSTALL_E2E_QUERY:-}" ] &&
-  [ -z "${AUROTRONE_SKILL_INSTALL_E2E_SLUG:-}" ] &&
-  [ -z "${AUROTRONE_SKILL_INSTALL_E2E_PREFERRED_SLUG:-}" ]; then
+if [ -z "${MAX_SKILL_INSTALL_E2E_QUERY:-}" ] &&
+  [ -z "${MAX_SKILL_INSTALL_E2E_SLUG:-}" ] &&
+  [ -z "${MAX_SKILL_INSTALL_E2E_PREFERRED_SLUG:-}" ]; then
   maintained_fixture=1
   query="gifgrep"
   requested_slug="gifgrep"
 fi
-search_json="$aurotrone_skill_install_temp_root/search.json"
-resolve_json="$aurotrone_skill_install_temp_root/resolved.json"
-install_log="$aurotrone_skill_install_temp_root/install.log"
-info_json="$aurotrone_skill_install_temp_root/info.json"
+search_json="$max_skill_install_temp_root/search.json"
+resolve_json="$max_skill_install_temp_root/resolved.json"
+install_log="$max_skill_install_temp_root/install.log"
+info_json="$max_skill_install_temp_root/info.json"
 
 echo "Searching live AuroHub skills for: $query"
-"${AUROTRONE_CMD[@]}" skills search "$query" --limit 8 --json >"$search_json"
+"${MAX_CMD[@]}" skills search "$query" --limit 8 --json >"$search_json"
 
 run_node_module "$search_json" "$resolve_json" "$requested_slug" "$preferred_slug" "$maintained_fixture" <<'NODE'
 import fs from "node:fs";
@@ -116,17 +116,17 @@ let candidates;
 if (maintainedFixture === "1") {
   const maintained = results.find((entry) => {
     if (hasExplicitRisk(entry)) return false;
-    if (entry?.slug !== "gifgrep" || entry.ownerHandle !== "aurotrone") return false;
+    if (entry?.slug !== "gifgrep" || entry.ownerHandle !== "max") return false;
     const hasMappedRef = Object.hasOwn(entry, "installRef");
     const hasRawIdentity = Object.hasOwn(entry, "source") || Object.hasOwn(entry, "install");
     return (hasMappedRef || hasRawIdentity) &&
-      (!hasMappedRef || entry.installRef === "@aurotrone/gifgrep") &&
+      (!hasMappedRef || entry.installRef === "@max/gifgrep") &&
       (!hasRawIdentity || (entry.source === "aurohub" &&
         entry.install?.kind === "aurohub" &&
-        entry.install?.reference === "aurotrone/gifgrep"));
+        entry.install?.reference === "max/gifgrep"));
   });
   if (!maintained) {
-    throw new Error("Maintained AuroHub fixture @aurotrone/gifgrep not found with matching search identity");
+    throw new Error("Maintained AuroHub fixture @max/gifgrep not found with matching search identity");
   }
   candidates = [maintained];
 } else if (requestedSlug) {
@@ -148,7 +148,7 @@ if (!candidates[0]?.slug) {
 fs.writeFileSync(resolvePath, `${JSON.stringify({
   candidates: candidates.map((entry) => ({
     slug: entry.slug,
-    installRef: maintainedFixture === "1" ? "@aurotrone/gifgrep" : entry.installRef ?? entry.slug,
+    installRef: maintainedFixture === "1" ? "@max/gifgrep" : entry.installRef ?? entry.slug,
     version: entry.version ?? null,
     displayName: entry.displayName ?? entry.name ?? entry.slug,
   })),
@@ -161,9 +161,9 @@ while IFS=$'\t' read -r candidate_slug candidate_install_ref; do
   echo "Installing live AuroHub skill: $candidate_slug"
   install_args=("$candidate_install_ref")
   if [ "$maintained_fixture" = "1" ]; then
-    install_args=("@aurotrone/gifgrep" --version 1.0.1)
+    install_args=("@max/gifgrep" --version 1.0.1)
   fi
-  if "${AUROTRONE_CMD[@]}" skills install "${install_args[@]}" --force >"$install_log" 2>&1; then
+  if "${MAX_CMD[@]}" skills install "${install_args[@]}" --force >"$install_log" 2>&1; then
     slug="$candidate_slug"
     install_ref="$candidate_install_ref"
     break
@@ -177,7 +177,7 @@ while IFS=$'\t' read -r candidate_slug candidate_install_ref; do
     continue
   fi
   echo "Skill install failed" >&2
-  aurotrone_e2e_dump_logs "$npm_log" "$search_json" "$resolve_json" "$install_log"
+  max_e2e_dump_logs "$npm_log" "$search_json" "$resolve_json" "$install_log"
   exit 1
 done < <(node -e '
   const payload = JSON.parse(require("node:fs").readFileSync(process.argv.at(-1), "utf8"));
@@ -187,22 +187,22 @@ done < <(node -e '
 ' "$resolve_json")
 if [ -z "$slug" ]; then
   echo "No live AuroHub search candidate passed current security checks" >&2
-  aurotrone_e2e_dump_logs "$npm_log" "$search_json" "$resolve_json" "$install_log"
+  max_e2e_dump_logs "$npm_log" "$search_json" "$resolve_json" "$install_log"
   exit 1
 fi
 
-workspace_dir="$HOME/.aurotrone/workspace"
+workspace_dir="$HOME/.max/workspace"
 skill_dir="$workspace_dir/skills/$slug"
 origin_json="$skill_dir/.aurohub/origin.json"
 lock_json="$workspace_dir/.aurohub/lock.json"
 
-aurotrone_e2e_assert_file "$skill_dir/SKILL.md"
-aurotrone_e2e_assert_file "$origin_json"
-aurotrone_e2e_assert_file "$lock_json"
+max_e2e_assert_file "$skill_dir/SKILL.md"
+max_e2e_assert_file "$origin_json"
+max_e2e_assert_file "$lock_json"
 
-"${AUROTRONE_CMD[@]}" skills info "$slug" --json >"$info_json"
+"${MAX_CMD[@]}" skills info "$slug" --json >"$info_json"
 
-run_node_module "$AUROTRONE_CONFIG_PATH" "$skill_dir" "$origin_json" "$lock_json" "$info_json" "$slug" "$maintained_fixture" <<'NODE'
+run_node_module "$MAX_CONFIG_PATH" "$skill_dir" "$origin_json" "$lock_json" "$info_json" "$slug" "$maintained_fixture" <<'NODE'
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -225,10 +225,10 @@ if (lock.skills?.[slug]?.version !== origin.installedVersion) {
   throw new Error(`Lockfile missing ${slug}@${origin.installedVersion}`);
 }
 if (maintainedFixture === "1" && (
-  origin.ownerHandle !== "aurotrone" || lock.skills[slug].ownerHandle !== "aurotrone" ||
+  origin.ownerHandle !== "max" || lock.skills[slug].ownerHandle !== "max" ||
   origin.installedVersion !== "1.0.1"
 )) {
-  throw new Error("Maintained AuroHub fixture origin/lock must identify @aurotrone/gifgrep@1.0.1");
+  throw new Error("Maintained AuroHub fixture origin/lock must identify @max/gifgrep@1.0.1");
 }
 const info = read(infoPath);
 const infoFilePath = info.filePath ?? info.skill?.filePath;

@@ -10,7 +10,7 @@ read_when:
 
 ## Config hot reload
 
-The Gateway watches `~/.aurotrone/aurotrone.json` and its `$include` files, and applies valid changes automatically. Most settings do not need a manual restart.
+The Gateway watches `~/.max/Max.json` and its `$include` files, and applies valid changes automatically. Most settings do not need a manual restart.
 
 - **File edits** are validated first. An invalid edit leaves the last good runtime active and your file unchanged. An edit that raises no file event is found by a check every five minutes.
 - **Writes through the Gateway** apply directly, without waiting for the file watcher. See [Strict validation](/gateway/configuration#strict-validation) for the rules on every write.
@@ -31,20 +31,20 @@ The Gateway watches `~/.aurotrone/aurotrone.json` and its `$include` files, and 
 }
 ```
 
-[`aurotrone doctor --fix`](/cli/doctor) maps the retired `hot` and `restart` modes to `hybrid`.
+[`max doctor --fix`](/cli/doctor) maps the retired `hot` and `restart` modes to `hybrid`.
 
 ### When a change does not apply
 
 | What you see                                                                                                               | What to do                                                                                                                                                                                         |
 | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `config reload skipped (invalid config)` or `Invalid config`                                                               | Run `aurotrone config validate`, then `aurotrone doctor --fix`. See [Gateway troubleshooting](/gateway/troubleshooting#gateway-rejected-invalid-config).                                             |
+| `config reload skipped (invalid config)` or `Invalid config`                                                               | Run `max config validate`, then `max doctor --fix`. See [Gateway troubleshooting](/gateway/troubleshooting#gateway-rejected-invalid-config).                                             |
 | A config, `agents.create`, `agents.update`, or `agents.delete` request returns `UNAVAILABLE`                               | The change was saved but could not be applied, including when reload is `off`. Run `config.get` before retrying. If a file edit left the config missing or invalid, repair the file, then reapply. |
 | A waiting write reports `superseded`                                                                                       | A file edit overwrote its values. Run `config.get` before reapplying.                                                                                                                              |
-| `config.get` reports an `appliedConfigHash` that differs from the saved revision, or the Control UI shows unapplied config | A reload is waiting for running plugin work and retries when it finishes. Run `aurotrone plugins reload <id> --wait` to watch it, or restart the Gateway to apply everything.                       |
+| `config.get` reports an `appliedConfigHash` that differs from the saved revision, or the Control UI shows unapplied config | A reload is waiting for running plugin work and retries when it finishes. Run `max plugins reload <id> --wait` to watch it, or restart the Gateway to apply everything.                       |
 | A restart failed to start                                                                                                  | It stays pending without an automatic retry. Correct the logged problem, then reapply the config or restart manually.                                                                              |
-| The new workspace is rejected with an `aurotrone doctor --fix` hint                                                         | It has retired setup state. Stop the Gateway, save the intended workspace path if the write was rejected, run [`aurotrone doctor --fix`](/cli/doctor), and restart.                                 |
-| A warning names a plugin service that did not stop                                                                         | The Gateway keeps serving. Once cleanup settles, run `aurotrone plugins reload <id>`.                                                                                                               |
-| [`/ready`](/gateway/health#http-probes) reports `plugin-reload`                                                            | Plugin recovery failed. Retry `aurotrone plugins reload <id>` when outstanding work settles, or restart the Gateway.                                                                                |
+| The new workspace is rejected with an `max doctor --fix` hint                                                         | It has retired setup state. Stop the Gateway, save the intended workspace path if the write was rejected, run [`max doctor --fix`](/cli/doctor), and restart.                                 |
+| A warning names a plugin service that did not stop                                                                         | The Gateway keeps serving. Once cleanup settles, run `max plugins reload <id>`.                                                                                                               |
+| [`/ready`](/gateway/health#http-probes) reports `plugin-reload`                                                            | Plugin recovery failed. Retry `max plugins reload <id>` when outstanding work settles, or restart the Gateway.                                                                                |
 | Messages were dead-lettered during a failed reload                                                                         | Resubmit them through [Channels](/cli/channels#inbound-dead-letters).                                                                                                                              |
 
 If the state database is busy, the Gateway keeps the previous runtime active and retries for several seconds before reporting a failure in its log.
@@ -63,7 +63,7 @@ The longest matching config prefix decides. Plugin rules apply only while that p
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
 | Channels                  | `channels.*`, `web` (WhatsApp)                                                                                                                                                                                                                                     | Depends on setting and loaded plugin                                                           |
 | Agent & models            | `agents`, `models`, `auth.order`, `auth.profiles`, `broadcast`, `worktreeRoot`, `worktreeAcceleration`                                                                                                                                                             | No                                                                                             |
-| Environment variables     | `env.vars.*` (and flat `env.<KEY>`), except `AUROTRONE_*` runtime flags and process-selector keys (`HOME`, `XDG_CONFIG_HOME`, etc.)                                                                                                                                 | No (re-resolves secrets and provider auth)                                                     |
+| Environment variables     | `env.vars.*` (and flat `env.<KEY>`), except `MAX_*` runtime flags and process-selector keys (`HOME`, `XDG_CONFIG_HOME`, etc.)                                                                                                                                 | No (re-resolves secrets and provider auth)                                                     |
 | Automation                | `hooks`, `cron`                                                                                                                                                                                                                                                    | No (reloads the owning subsystem)                                                              |
 | Sessions & messages       | `session`, `messages`                                                                                                                                                                                                                                              | No                                                                                             |
 | Tools & media             | `tools`, `skills`, `mcp` except Apps listener settings, `audio`, `talk`, `tts`, `memory.citations`, `attachments.ttlHours`                                                                                                                                         | No                                                                                             |
@@ -87,9 +87,9 @@ The longest matching config prefix decides. Plugin rules apply only while that p
 | Browser defaults          | `browser.profiles`, `browser.defaultProfile`, `browser.headless`, `browser.executablePath`, `browser.attachOnly`, `browser.cdpUrl`, `browser.noSandbox`, `browser.extraArgs`, `browser.snapshotDefaults`, `browser.tabCleanup`, `browser.allowSystemProfileImport` | No                                                                                             |
 | Browser control policy    | `browser.enabled`, `browser.evaluateEnabled`, `browser.ssrfPolicy`, `browser.extensionRelay.allowLegacyAuth`                                                                                                                                                       | No (replaces Browser control service)                                                          |
 | Gateway server            | Other `gateway.*` settings (port, bind, auth mode, tailscale, TLS)                                                                                                                                                                                                 | **Yes**                                                                                        |
-| Infrastructure            | `env.shellEnv`, `AUROTRONE_*` and process-selector `env.vars.*` keys, other `discovery` and `browser` settings, MCP Apps listener settings, `secrets.egressProxy`                                                                                                   | **Yes**                                                                                        |
+| Infrastructure            | `env.shellEnv`, `MAX_*` and process-selector `env.vars.*` keys, other `discovery` and `browser` settings, MCP Apps listener settings, `secrets.egressProxy`                                                                                                   | **Yes**                                                                                        |
 
-Changes to `gateway.reload` and `gateway.remote` don't trigger a restart either. An explicit `--port` or `AUROTRONE_GATEWAY_PORT` takes precedence over a changed `gateway.port`.
+Changes to `gateway.reload` and `gateway.remote` don't trigger a restart either. An explicit `--port` or `MAX_GATEWAY_PORT` takes precedence over a changed `gateway.port`.
 
 ### Channels and messages
 
@@ -111,7 +111,7 @@ Changes to `gateway.reload` and `gateway.remote` don't trigger a restart either.
 
 - Edits under `plugins.entries.<id>` replace the affected plugin by default. A plugin's own policy can keep the instance or require a restart. A change that needs a plugin not yet loaded, such as a new web search provider, loads it for the next turn.
 - Install, update, enable, disable, and uninstall apply without a Gateway restart, even when reload is `off`.
-- Source or manifest edits need `aurotrone plugins reload <id>`. Changing an agent workspace does not refresh plugin discovery. See [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect) and [Plugin metadata snapshots](/plugins/architecture#plugin-metadata-snapshot-and-lookup-table).
+- Source or manifest edits need `max plugins reload <id>`. Changing an agent workspace does not refresh plugin discovery. See [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect) and [Plugin metadata snapshots](/plugins/architecture#plugin-metadata-snapshot-and-lookup-table).
 - Waiting requests pause during a reload and then continue; do not resend them. If a replacement fails, the Gateway restores the previous version, and restarts itself if it cannot.
 - If a hook change fails to load, the previous handlers stay active. Reload does not replay `gateway:startup`.
 
@@ -126,7 +126,7 @@ Changes to `gateway.reload` and `gateway.remote` don't trigger a restart either.
 ### Browser, desktop, and cloud workers
 
 - The browser default profile applies to the next request. Launch settings replace managed browsers at their next use; externally attached browsers stay running.
-- Changing browser enablement, evaluation, or SSRF policy cancels pending operations and closes browsers that Aurotrone started. Their managed tabs are not kept.
+- Changing browser enablement, evaluation, or SSRF policy cancels pending operations and closes browsers that Max started. Their managed tabs are not kept.
 - Disabling a desktop source closes its views. Existing VNC services and cloud workers keep running. Changing `managed`, `port`, or `passwordFile` replaces the host source at its next use.
 - Cloud worker profile changes, including `settings.desktop`, apply to newly provisioned workers. Reserve counts and idle suspension use the current config.
 
@@ -137,7 +137,7 @@ Changes to `gateway.reload` and `gateway.remote` don't trigger a restart either.
 - Rotating `gateway.auth.token` or `gateway.auth.password` applies live only when the auth mode stays the same. For SecretRef credentials, set `gateway.auth.mode` explicitly. Clients using the old secret must reconnect, work admitted with it is revoked, and browser device tokens derived from it are revoked. Independently paired devices stay connected.
 - Auth mode and listener changes restart the Gateway.
 - Rate-limit changes keep recorded failures and lockouts, so a lower limit can lock a client immediately. Removing `gateway.auth.rateLimit` restores the defaults.
-- The Gateway accepts its secret as either a token or a password from clients; `gateway.auth.mode` decides which config value is used. Local onboarding generates a secret by default (`gateway.auth.mode: "token"`). To choose your own, use `aurotrone onboard --gateway-password <value>` or `--gateway-auth password`. Remote onboarding stores it as `gateway.remote.token`. See [Onboard](/cli/onboard).
+- The Gateway accepts its secret as either a token or a password from clients; `gateway.auth.mode` decides which config value is used. Local onboarding generates a secret by default (`gateway.auth.mode: "token"`). To choose your own, use `max onboard --gateway-password <value>` or `--gateway-auth password`. Remote onboarding stores it as `gateway.remote.token`. See [Onboard](/cli/onboard).
 - Replaced TLS certificate files are picked up without a restart; TLS settings and paths need one. See [Gateway TLS](/gateway/config-gateway#gateway-tls).
 
 ### Nodes and discovery
@@ -157,4 +157,4 @@ Changes to `gateway.reload` and `gateway.remote` don't trigger a restart either.
 
 ### Reload planning
 
-When you edit a file referenced through `$include`, Aurotrone plans the reload from your source layout, not the merged result, so a section in its own file, such as `plugins: { $include: "./plugins.json5" }`, behaves the same. Reload stops if the source layout is ambiguous. `CHOKIDAR_INTERVAL` overrides the polling interval where file polling is used.
+When you edit a file referenced through `$include`, Max plans the reload from your source layout, not the merged result, so a section in its own file, such as `plugins: { $include: "./plugins.json5" }`, behaves the same. Reload stops if the source layout is ambiguous. `CHOKIDAR_INTERVAL` overrides the polling interval where file polling is used.

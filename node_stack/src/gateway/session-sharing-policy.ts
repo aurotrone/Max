@@ -18,7 +18,7 @@ import type { CapturedSessionEntryReadSource } from "../config/sessions/session-
 import { captureSessionEntryView } from "../config/sessions/session-entry-view.js";
 import { isSessionParticipationSourceTarget } from "../config/sessions/session-participation-source.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { operatorScopeSatisfied } from "../shared/operator-scope-compat.js";
 import { isNamedOperatorRoleEnforcementEnabled } from "./operator-role-enforcement.js";
@@ -70,7 +70,7 @@ export function resolveSessionVisibility(
   return entry.visibility ?? "shared";
 }
 
-export const admittedSessionSend = Symbol.for("aurotrone.gateway.admittedSessionSend");
+export const admittedSessionSend = Symbol.for("max.gateway.admittedSessionSend");
 
 export function wasSessionSendAdmitted(
   initiator: AdmittedRunOperatorAuthority,
@@ -111,7 +111,7 @@ export function isGatewayAdmin(client: Pick<GatewayClient, "connect"> | null): b
   return client?.connect?.scopes?.includes("operator.admin") === true;
 }
 
-export function allowedSessionVisibilities(cfg: AurotroneConfig): SessionVisibility[] {
+export function allowedSessionVisibilities(cfg: MaxConfig): SessionVisibility[] {
   const policy = cfg.session?.sharing;
   return [
     "shared",
@@ -122,14 +122,14 @@ export function allowedSessionVisibilities(cfg: AurotroneConfig): SessionVisibil
 }
 
 export function isSessionVisibilityAllowed(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   visibility: SessionVisibility,
 ): boolean {
   return allowedSessionVisibilities(cfg).includes(visibility);
 }
 
 function captureSessionSharingIncognitoTarget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId?: string;
 }) {
@@ -146,7 +146,7 @@ function captureSessionSharingIncognitoTarget(params: {
 }
 
 export function resolveIncognitoSessionSharingTarget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId?: string;
   exactRead?: boolean;
@@ -158,7 +158,7 @@ export function resolveIncognitoSessionSharingTarget(params: {
 }
 
 export async function resolveSessionSharingTargetAsync(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId?: string;
   exactRead?: boolean;
@@ -188,7 +188,7 @@ export async function resolveSessionSharingTargetAsync(params: {
 }
 
 export async function withSessionSharingTarget<T>(
-  params: { cfg: AurotroneConfig; sessionKey: string; agentId?: string },
+  params: { cfg: MaxConfig; sessionKey: string; agentId?: string },
   consume: (facts: {
     selection?: GatewaySessionStoreSelection;
     target: SessionSharingTarget | null;
@@ -289,7 +289,7 @@ function toSessionSharingTarget(
 }
 
 export type SessionSharingRoleParams = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   client: GatewayClient | null;
   target: SessionSharingTarget;
   isMember?: boolean;
@@ -412,7 +412,7 @@ function isIncognitoSessionTarget(params: {
 
 export function isResolvedIncognitoSession(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     sessionKey: string;
     agentId?: string;
   },
@@ -446,7 +446,7 @@ export function authorizeIncognitoSessionTarget(params: {
 }
 
 export async function authorizeResolvedSessionMutationAsync(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   client: GatewayClient | null;
   sessionKey: string;
   agentId?: string;
@@ -582,7 +582,7 @@ export function authorizeOwnSessionMutation(params: {
 
 export function authorizeSessionAgentRun(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     client: GatewayClient | null;
     sandboxRequiredMessage?: string;
     invitedSession?: boolean;

@@ -94,8 +94,8 @@ function quotaSummary(resource, quota) {
 function* execPrGhSteps(args, options = {}) {
   const deadline = options.timeout > 0 ? Date.now() + options.timeout : undefined;
   const inherited = options.env ?? process.env;
-  const selectedGit = inherited.AUROTRONE_PR_GIT || inherited.GIT_EXEC;
-  const notifier = inherited.AUROTRONE_PR_LOCK_NOTIFY_FD === "3" ? [3] : [];
+  const selectedGit = inherited.MAX_PR_GIT || inherited.GIT_EXEC;
+  const notifier = inherited.MAX_PR_LOCK_NOTIFY_FD === "3" ? [3] : [];
   const captured = {
     ...options,
     stdio: [
@@ -115,7 +115,7 @@ function* execPrGhSteps(args, options = {}) {
       // child finishes, including an explicitly empty payload.
       const input =
         options.input ?? (captured.stdio[0] === "inherit" ? readFileSync(0) : Buffer.alloc(0));
-      inputDirectory = mkdtempSync(join(resolve(tmpdir()), "aurotrone-pr-gh-input-"));
+      inputDirectory = mkdtempSync(join(resolve(tmpdir()), "max-pr-gh-input-"));
       const inputPath = join(inputDirectory, "payload");
       writeFileSync(inputPath, input, { flag: "wx", mode: 0o600 });
       commandArgs = args.map((arg, index) =>
@@ -132,7 +132,7 @@ function* execPrGhSteps(args, options = {}) {
       // gh resolves Git through PATH even for local repository selection. This
       // call-owned adapter also covers advisory commands without a supervisor.
       if (process.platform !== "win32") {
-        gitPath = mkdtempSync(join(tmpdir(), "aurotrone-pr-gh-git-"));
+        gitPath = mkdtempSync(join(tmpdir(), "max-pr-gh-git-"));
       }
       captured.env = bindGitInvocation(gitPath, selectedGit, inherited, options.cwd).env;
     }
@@ -186,7 +186,7 @@ function* execPrGhSteps(args, options = {}) {
     const failure = new Error(
       `GitHub API request failed (resource=${resourceFor(args)}); ${diagnostic}`,
     );
-    failure.code = "AUROTRONE_GH_ACCESS";
+    failure.code = "MAX_GH_ACCESS";
     failure.status = reason === "quota" ? 75 : 77;
     failure.graphqlQuotaExhausted = graphqlQuotaExhausted;
     failure.coreQuotaExhausted = coreQuotaExhausted;
@@ -543,7 +543,7 @@ export function writerLogin(host) {
       }
       return login;
     }
-    if (error.code === "AUROTRONE_GH_ACCESS") {
+    if (error.code === "MAX_GH_ACCESS") {
       throw error;
     }
     response = `${error.stdout ?? ""}${error.stderr ?? ""}`;
@@ -1058,7 +1058,7 @@ if (isDirectRunUrl(process.argv[1], import.meta.url)) {
       process.stdout.write('{"graphqlQuotaExhausted":true}\n');
     } else {
       // Quota errors contain only bounded numeric metadata, never raw response text.
-      if (error.code === "AUROTRONE_GH_ACCESS") {
+      if (error.code === "MAX_GH_ACCESS") {
         console.error(error.message);
       } else if (error.stdout?.length || error.stderr?.length) {
         if (error.stdout?.length) {

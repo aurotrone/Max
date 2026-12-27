@@ -1,9 +1,9 @@
 import path from "node:path";
-import { listAgentIds } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/health";
-import { resolveEffectiveEnableState } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { listAgentIds } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveAgentWorkspaceDir } from "max/plugin-sdk/health";
+import { resolveEffectiveEnableState } from "max/plugin-sdk/plugin-config-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { ResolvedOpenShellPluginConfig } from "./config.js";
 
 type AgentWorkspace = NonNullable<
@@ -21,10 +21,10 @@ const WORKSPACE_COMMANDS = [
 ];
 
 export function prepareOpenShellAgentWorkspace(
-  config: AurotroneConfig,
+  config: MaxConfig,
   workspace: AgentWorkspace,
   nodeId: string,
-  runtimeConfig: AurotroneConfig,
+  runtimeConfig: MaxConfig,
 ) {
   const entry = config.plugins?.entries?.["file-transfer"];
   if (
@@ -106,10 +106,10 @@ export function prepareOpenShellAgentWorkspace(
       "skills/**",
       ".aurohub/lock.json",
       ".aurodhub/lock.json",
-      ".aurotrone/skill-installs",
-      ".aurotrone/skill-installs/**",
-      "media/inbound/aurotrone-staged-*",
-      "media/inbound/aurotrone-staged-*/**",
+      ".max/skill-installs",
+      ".max/skill-installs/**",
+      "media/inbound/max-staged-*",
+      "media/inbound/max-staged-*/**",
     ].map((relative) => root + "/" + relative),
   };
   return {

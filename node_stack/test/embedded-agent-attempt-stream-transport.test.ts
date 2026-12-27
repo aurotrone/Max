@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import { isAnthropicOAuthApiKey } from "@aurotrone/ai/internal/anthropic";
-import { createOpenAIResponsesTransportStreamFn } from "@aurotrone/ai/transports";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
+import { isAnthropicOAuthApiKey } from "@max/ai/internal/anthropic";
+import { createOpenAIResponsesTransportStreamFn } from "@max/ai/transports";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -200,7 +200,7 @@ describe("prepareEmbeddedAttemptTransport", () => {
         status: "ready" as const,
         modelAccessPrograms: [
           {
-            runtimeId: "aurotrone",
+            runtimeId: "max",
             ...route,
             cyber: [program],
           },
@@ -336,7 +336,7 @@ describe("prepareEmbeddedAttemptTransport", () => {
         provider: "openai",
         profileId: "openai:a",
         status: "ready" as const,
-        modelAccessPrograms: [{ runtimeId: "aurotrone", ...route, cyber: [program] }],
+        modelAccessPrograms: [{ runtimeId: "max", ...route, cyber: [program] }],
       };
       await accountCatalog.acquire({
         profileId: "openai:a",
@@ -610,7 +610,7 @@ describe("prepareEmbeddedAttemptTransport", () => {
     },
     {
       label: "capped non-fork run",
-      toolExecutionAllow: ["aurotrone"],
+      toolExecutionAllow: ["max"],
       fork: false,
       expectedSearch: false,
       codeMode: true,
@@ -671,7 +671,7 @@ describe("prepareEmbeddedAttemptTransport", () => {
   });
 
   it("materializes native video from the prepared session agent workspace", async () => {
-    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-transport-video-"));
+    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-transport-video-"));
     const videoPath = path.join(workspaceDir, "history.mp4");
     await fs.writeFile(videoPath, MP4);
     const { input, session, model, getProviderOptions } = createMediaTransportFixture(

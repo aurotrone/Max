@@ -2,30 +2,30 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   captureActivePluginRegistrySnapshot,
   restoreActivePluginRegistrySnapshot,
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { sandboxExplainCommand } from "./sandbox-explain.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sandbox-explain-");
-const workspace = path.resolve("/tmp/aurotrone-agent-workspace");
-const childWorkspace = "/tmp/aurotrone-child-workspace";
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-sandbox-explain-");
+const workspace = path.resolve("/tmp/max-agent-workspace");
+const childWorkspace = "/tmp/max-child-workspace";
 const childCwd = `${childWorkspace}/task`;
 
 let mockCfg: unknown = {};
-type Agents = NonNullable<AurotroneConfig["agents"]>;
+type Agents = NonNullable<MaxConfig["agents"]>;
 
 function config(
   sandbox: NonNullable<Agents["defaults"]>["sandbox"],
   entries: Agents["entries"],
-  rest: Omit<AurotroneConfig, "agents"> = {},
+  rest: Omit<MaxConfig, "agents"> = {},
   agentOptions: Pick<Agents, "ownership"> = {},
 ) {
   return { agents: { defaults: { sandbox }, entries, ...agentOptions }, ...rest };
@@ -77,7 +77,7 @@ describe("sandbox explain command", () => {
             })),
           ),
         );
-        await withAurotroneTestState({ label: "sandbox-explain-channel" }, async (state) => {
+        await withMaxTestState({ label: "sandbox-explain-channel" }, async (state) => {
           const storePath = path.join(state.sessionsDir("builder"), "sessions.json");
           if (delivery) {
             await replaceSessionEntry(
@@ -121,7 +121,7 @@ describe("sandbox explain command", () => {
     const previousRegistry = captureActivePluginRegistrySnapshot();
     try {
       setActivePluginRegistry(createTestRegistry([]));
-      await withAurotroneTestState({ label: "sandbox-explain-channel" }, async (state) => {
+      await withMaxTestState({ label: "sandbox-explain-channel" }, async (state) => {
         const storePath = path.join(state.sessionsDir("builder"), "sessions.json");
         mockCfg = config(
           { mode: "off" },
@@ -147,7 +147,7 @@ describe("sandbox explain command", () => {
     const previousRegistry = captureActivePluginRegistrySnapshot();
     try {
       setActivePluginRegistry(createTestRegistry([]));
-      await withAurotroneTestState({ label: "sandbox-explain-channel" }, async (state) => {
+      await withMaxTestState({ label: "sandbox-explain-channel" }, async (state) => {
         const storePath = path.join(state.sessionsDir("builder"), "sessions.json");
         const sessionKey = "agent:builder:main";
         await replaceSessionEntry(
@@ -184,17 +184,17 @@ describe("sandbox explain command", () => {
   it.each([
     [
       "nope-agent",
-      'Unknown agent id "nope-agent". Run aurotrone agents list to see configured agents.',
+      'Unknown agent id "nope-agent". Run max agents list to see configured agents.',
       "Error",
     ],
     [
       "客服",
-      "Invalid --agent id. Run aurotrone agents list to see configured agents.",
+      "Invalid --agent id. Run max agents list to see configured agents.",
       "ExpectedCliError",
     ],
     [
       "---",
-      "Invalid --agent id. Run aurotrone agents list to see configured agents.",
+      "Invalid --agent id. Run max agents list to see configured agents.",
       "ExpectedCliError",
     ],
     [" ", "--agent must not be blank", "ExpectedCliError"],
@@ -203,14 +203,14 @@ describe("sandbox explain command", () => {
     await expect(explain({ agent })).rejects.toMatchObject({ message, name });
   });
   it("reads a missing session without creating or registering an agent database", async () => {
-    await withAurotroneTestState({ label: "sandbox-explain-readonly" }, async (state) => {
-      const agentDatabasePath = path.join(state.agentDir("readonly"), "aurotrone-agent.sqlite");
+    await withMaxTestState({ label: "sandbox-explain-readonly" }, async (state) => {
+      const agentDatabasePath = path.join(state.agentDir("readonly"), "max-agent.sqlite");
       mockCfg = config(
         { mode: "off" },
         { readonly: { workspace: state.workspaceDir } },
         { session: { store: agentDatabasePath } },
       );
-      const stateDatabase = openAurotroneStateDatabase({ env: state.env });
+      const stateDatabase = openMaxStateDatabase({ env: state.env });
 
       await explain({ agent: "readonly" });
 
@@ -226,10 +226,10 @@ describe("sandbox explain command", () => {
         backend: "podman",
         scope: "agent",
         workspaceAccess: "rw",
-        workspaceRoot: "/tmp/aurotrone-sandboxes",
+        workspaceRoot: "/tmp/max-sandboxes",
       },
-      { builder: { workspace }, research: { workspace: "/tmp/aurotrone-research-workspace" } },
-      { session: { store: "/tmp/aurotrone-test-sessions-{agentId}.json" } },
+      { builder: { workspace }, research: { workspace: "/tmp/max-research-workspace" } },
+      { session: { store: "/tmp/max-test-sessions-{agentId}.json" } },
       { ownership: "explicit" },
     );
 
@@ -237,7 +237,7 @@ describe("sandbox explain command", () => {
     expect(agentId).toBe("builder");
     expect(sandbox).toMatchObject({
       backend: "podman",
-      workspaceRoot: "/tmp/aurotrone-sandboxes",
+      workspaceRoot: "/tmp/max-sandboxes",
       effectiveHostWorkspaceRoot: workspace,
       runtimeWorkdir: "/workspace",
       workspaceSource: "agent",
@@ -311,7 +311,7 @@ describe("sandbox explain command", () => {
   });
 
   it("reports guest-isolated workspaces and the effective writable-access cap", async () => {
-    await withAurotroneTestState({ label: "sandbox-explain-guests" }, async (state) => {
+    await withMaxTestState({ label: "sandbox-explain-guests" }, async (state) => {
       const storePath = path.join(state.sessionsDir("builder"), "sessions.json");
       const sessionKey = "agent:builder:guest";
       await replaceSessionEntry(
@@ -379,7 +379,7 @@ describe("sandbox explain command", () => {
   it("uses the sole configured agent for global sessions", async () => {
     mockCfg = config(
       { mode: "non-main" },
-      { ops: { workspace: "/tmp/aurotrone-ops-workspace" } },
+      { ops: { workspace: "/tmp/max-ops-workspace" } },
       { session: { scope: "global" } },
     );
 
@@ -388,7 +388,7 @@ describe("sandbox explain command", () => {
       agentId: "ops",
       sandbox: {
         sessionIsSandboxed: false,
-        effectiveHostWorkspaceRoot: path.resolve("/tmp/aurotrone-ops-workspace"),
+        effectiveHostWorkspaceRoot: path.resolve("/tmp/max-ops-workspace"),
       },
     });
   });

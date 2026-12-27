@@ -1,7 +1,7 @@
 import { addAbortListener } from "node:events";
 import { isDeepStrictEqual } from "node:util";
 import { isMainThread } from "node:worker_threads";
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
 import { captureRuntimeWorkerGenerationContext } from "../../infra/runtime-worker-generation.js";
 import {
   assertExistingDatabaseIdentity,
@@ -18,20 +18,20 @@ import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
 import { AgentDatabaseExecutionAdmissionClosedError } from "../../state/agent-database-admission-error.js";
 import { captureAgentDatabaseAdmission } from "../../state/agent-database-admission.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-resources.js";
 import {
-  isIncognitoAurotroneAgentSqlitePath,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
-import type { AgentDatabaseExecutionFileIdentity } from "../../state/aurotrone-agent-execution-contract.js";
+  isIncognitoMaxAgentSqlitePath,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
+import type { AgentDatabaseExecutionFileIdentity } from "../../state/max-agent-execution-contract.js";
 import {
-  captureAurotroneAgentDatabaseExecutionAsync,
-  supportsAurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution.js";
+  captureMaxAgentDatabaseExecutionAsync,
+  supportsMaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution.js";
 import {
-  captureAurotroneDatabaseMaintenanceResource,
-  getAurotroneDatabaseMaintenanceScope,
-} from "../../state/aurotrone-state-db-async-lifecycle.js";
+  captureMaxDatabaseMaintenanceResource,
+  getMaxDatabaseMaintenanceScope,
+} from "../../state/max-state-db-async-lifecycle.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
 import { readPreparedSessionEntryPublicationSource } from "./session-accessor.sqlite-entry-cache-publication-state.js";
@@ -96,7 +96,7 @@ const MAX_AUTOMATIC_CAP_ENTRIES = 64;
 export function kickSessionEntryMaintenanceAfterWrite(
   params: SessionEntryMaintenanceRequest,
 ): void {
-  const databasePath = resolveAurotroneAgentSqlitePath(toDatabaseOptions(params.scope));
+  const databasePath = resolveMaxAgentSqlitePath(toDatabaseOptions(params.scope));
   const key = params.source
     ? `file:${params.source.physicalIdentity}:${params.source.birthtime ?? ""}`
     : databasePath;
@@ -143,7 +143,7 @@ export function kickSessionEntryMaintenanceAfterWrite(
     return;
   }
   const env = cloneEnvWithPlatformSemantics(params.scope.env ?? process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const scope = { ...params.scope, env, path: databasePath };
   const options = toDatabaseOptions(scope);
   const assertAdmitted = captureAgentDatabaseAdmission(options.agentId, { env });
@@ -152,12 +152,12 @@ export function kickSessionEntryMaintenanceAfterWrite(
     canonicalPath: params.source.nativeLocation,
     birthtime: params.source.birthtime,
   };
-  if (!identity && !isIncognitoAurotroneAgentSqlitePath(databasePath, options)) {
+  if (!identity && !isIncognitoMaxAgentSqlitePath(databasePath, options)) {
     return;
   }
   const storePaths = new Set<string>();
   const resourcePaths = new Set<string>();
-  const maintenanceScope = getAurotroneDatabaseMaintenanceScope();
+  const maintenanceScope = getMaxDatabaseMaintenanceScope();
   const unregister: Array<() => void> = [];
   const created: SessionEntryMaintenanceOwner = {
     ...params,
@@ -184,8 +184,8 @@ export function kickSessionEntryMaintenanceAfterWrite(
         ]
       : undefined,
     captureExecution: async () =>
-      isMainThread && supportsAurotroneAgentDatabaseExecution(options) && identity
-        ? captureAurotroneAgentDatabaseExecutionAsync(options, {
+      isMainThread && supportsMaxAgentDatabaseExecution(options) && identity
+        ? captureMaxAgentDatabaseExecutionAsync(options, {
             expectedIdentity: {
               kind: "file",
               physicalIdentity: identity.key.slice(5),
@@ -198,7 +198,7 @@ export function kickSessionEntryMaintenanceAfterWrite(
     assertCurrent: () => {
       assertAdmitted();
       created.execution?.assertCurrent();
-      if (identity && (!isMainThread || !supportsAurotroneAgentDatabaseExecution(options))) {
+      if (identity && (!isMainThread || !supportsMaxAgentDatabaseExecution(options))) {
         assertExistingDatabaseIdentity(databasePath, identity.key, identity.birthtime);
       }
     },
@@ -211,7 +211,7 @@ export function kickSessionEntryMaintenanceAfterWrite(
     if (resourcePaths.has(resourcePath)) {
       return;
     }
-    const unregisterResource = registerAurotroneAgentDatabaseAsyncResource({
+    const unregisterResource = registerMaxAgentDatabaseAsyncResource({
       agentId: options.agentId,
       path: resourcePath,
       revoke: () => retireMaintenanceOwner(databasePath, created),
@@ -222,7 +222,7 @@ export function kickSessionEntryMaintenanceAfterWrite(
     });
     unregister.push(unregisterResource);
     if (maintenanceScope) {
-      created.maintenanceResource ??= captureAurotroneDatabaseMaintenanceResource(
+      created.maintenanceResource ??= captureMaxDatabaseMaintenanceResource(
         unregisterResource,
         maintenanceScope,
       );

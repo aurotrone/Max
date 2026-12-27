@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
@@ -11,11 +11,11 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import {
   attachManagedOutgoingMediaToMessage,
@@ -121,17 +121,17 @@ vi.mock("./server-request-context.js", async () => {
 const ENV_KEYS = [
   "HOME",
   ...GATEWAY_STARTUP_MUTATED_ENV_KEYS,
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_GATEWAY_TOKEN",
-  "AUROTRONE_GATEWAY_PASSWORD",
-  "AUROTRONE_SKIP_CHANNELS",
-  "AUROTRONE_SKIP_GMAIL_WATCHER",
-  "AUROTRONE_SKIP_CRON",
-  "AUROTRONE_SKIP_CANVAS_HOST",
-  "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
-  "AUROTRONE_SKIP_PROVIDERS",
-  "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
+  "MAX_STATE_DIR",
+  "MAX_CONFIG_PATH",
+  "MAX_GATEWAY_TOKEN",
+  "MAX_GATEWAY_PASSWORD",
+  "MAX_SKIP_CHANNELS",
+  "MAX_SKIP_GMAIL_WATCHER",
+  "MAX_SKIP_CRON",
+  "MAX_SKIP_CANVAS_HOST",
+  "MAX_SKIP_BROWSER_CONTROL_SERVER",
+  "MAX_SKIP_PROVIDERS",
+  "MAX_DISABLE_BUNDLED_PLUGINS",
 ] as const;
 
 type Cleanup = () => Promise<void> | void;
@@ -156,15 +156,15 @@ describe("Gateway agent and artifact APIs", () => {
   it("composes agent, environment, and artifact RPCs over one real Gateway", async () => {
     const envSnapshot = captureEnv([...ENV_KEYS]);
     cleanup.push(async () => {
-      closeAurotroneAgentDatabasesForTest();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      closeMaxAgentDatabasesForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       envSnapshot.restore();
     });
 
     const tempHome = tempDirs.make("gateway-agent-artifacts-");
-    const stateDir = path.join(tempHome, ".aurotrone");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const stateDir = path.join(tempHome, ".max");
+    const configPath = path.join(stateDir, "max.json");
     const mainWorkspace = path.join(tempHome, "workspace-main");
     const createdWorkspace = path.join(tempHome, "workspace-artifact-agent");
     const token = "gateway-agent-artifacts-token";
@@ -188,16 +188,16 @@ describe("Gateway agent and artifact APIs", () => {
     );
 
     setTestEnvValue("HOME", tempHome);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
-    setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", token);
-    setTestEnvValue("AUROTRONE_SKIP_CHANNELS", "1");
-    setTestEnvValue("AUROTRONE_SKIP_GMAIL_WATCHER", "1");
-    setTestEnvValue("AUROTRONE_SKIP_CRON", "1");
-    setTestEnvValue("AUROTRONE_SKIP_CANVAS_HOST", "1");
-    setTestEnvValue("AUROTRONE_SKIP_BROWSER_CONTROL_SERVER", "1");
-    setTestEnvValue("AUROTRONE_SKIP_PROVIDERS", "1");
-    setTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_CONFIG_PATH", configPath);
+    setTestEnvValue("MAX_GATEWAY_TOKEN", token);
+    setTestEnvValue("MAX_SKIP_CHANNELS", "1");
+    setTestEnvValue("MAX_SKIP_GMAIL_WATCHER", "1");
+    setTestEnvValue("MAX_SKIP_CRON", "1");
+    setTestEnvValue("MAX_SKIP_CANVAS_HOST", "1");
+    setTestEnvValue("MAX_SKIP_BROWSER_CONTROL_SERVER", "1");
+    setTestEnvValue("MAX_SKIP_PROVIDERS", "1");
+    setTestEnvValue("MAX_DISABLE_BUNDLED_PLUGINS", "1");
     clearRuntimeConfigSnapshot();
     clearSessionStoreCacheForTest();
 
@@ -227,7 +227,7 @@ describe("Gateway agent and artifact APIs", () => {
         }
         throw error;
       });
-    setTestEnvValue("AUROTRONE_GATEWAY_PORT", String(claim.port));
+    setTestEnvValue("MAX_GATEWAY_PORT", String(claim.port));
     server = await startServer();
 
     let client = await connectGatewayClient({
@@ -383,7 +383,7 @@ describe("Gateway agent and artifact APIs", () => {
       {
         name: "report.pdf",
         mimeType: "application/pdf",
-        body: Buffer.from("%PDF-1.4\n% Aurotrone artifact proof\n"),
+        body: Buffer.from("%PDF-1.4\n% Max artifact proof\n"),
       },
     ];
     await Promise.all(
@@ -412,7 +412,7 @@ describe("Gateway agent and artifact APIs", () => {
         role: "assistant",
         content: managedBlocks,
         timestamp: Date.now(),
-        __aurotrone: {
+        __max: {
           id: messageId,
           seq: 1,
         },
@@ -508,7 +508,7 @@ describe("Gateway agent and artifact APIs", () => {
         role: "user",
         content: "Please review this screenshot.",
         timestamp: appendAt + 1,
-        __aurotrone: {
+        __max: {
           media: [
             {
               url: "media://inbound/upload---0b6f3d7e.png",
@@ -539,7 +539,7 @@ describe("Gateway agent and artifact APIs", () => {
         messages: Array<{
           role: string;
           content: unknown;
-          __aurotrone?: { id?: string; seq?: number };
+          __max?: { id?: string; seq?: number };
         }>;
         sessionId: string;
         truncated?: boolean;
@@ -547,13 +547,13 @@ describe("Gateway agent and artifact APIs", () => {
     }>("artifacts.list", { sessionKey });
     expect(attachments.truncated).toBeUndefined();
     expect(attachments.sessionId).toBe(sessionId);
-    expect(attachments.messages.map((message) => message["__aurotrone"]?.seq)).toEqual([1, 3, 4]);
+    expect(attachments.messages.map((message) => message["__max"]?.seq)).toEqual([1, 3, 4]);
     const [managed, upload, directive] = attachments.messages;
     expect(managed?.content).toHaveLength(2);
     expect(upload).toMatchObject({
       role: "user",
       content: [],
-      __aurotrone: { media: [expect.objectContaining({ fileName: "upload.png" })] },
+      __max: { media: [expect.objectContaining({ fileName: "upload.png" })] },
     });
     expect(directive?.content).toEqual([
       { type: "text", text: `MEDIA:${path.join(mainWorkspace, "report.pdf")}` },

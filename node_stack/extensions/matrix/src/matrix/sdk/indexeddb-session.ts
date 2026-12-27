@@ -1,6 +1,6 @@
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { materializeErrorStack } from "max/plugin-sdk/error-runtime";
+import { resolveGlobalSingleton } from "max/plugin-sdk/global-singleton";
 
 type SessionState = "active" | "retiring" | "retired" | "failed";
 
@@ -19,7 +19,7 @@ export type MatrixSdkIndexedDbSession = {
 const registry = resolveGlobalSingleton<{
   sessions: Map<string, Session>;
   factory?: IDBFactory;
-}>(Symbol.for("aurotrone.matrix.sdkIndexedDbSessions"), () => ({ sessions: new Map() }));
+}>(Symbol.for("max.matrix.sdkIndexedDbSessions"), () => ({ sessions: new Map() }));
 const sessions = registry.sessions;
 
 function retiredError(): DOMException {

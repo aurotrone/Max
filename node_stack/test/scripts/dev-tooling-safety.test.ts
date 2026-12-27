@@ -79,8 +79,8 @@ function spawnPrompt(claudeBin: string, env: NodeJS.ProcessEnv = {}, capture = f
     env: {
       ...process.env,
       CLAUDE_BIN: claudeBin,
-      AUROTRONE_PROMPT_TRANSPORT: "direct",
-      AUROTRONE_PROMPT_TIMEOUT_MS: "10000",
+      MAX_PROMPT_TRANSPORT: "direct",
+      MAX_PROMPT_TIMEOUT_MS: "10000",
       ...env,
     },
     stdio: capture ? ["ignore", "pipe", "pipe"] : "ignore",
@@ -180,14 +180,14 @@ async function withDescendantFixture(
 }
 
 async function promptFixture(mode?: Parameters<typeof writeFakePromptCli>[2]) {
-  const root = await tempDir("aurotrone-prompt-");
+  const root = await tempDir("max-prompt-");
   const pidPath = path.join(root, "descendant.pid");
   return { root, pidPath, claudeBin: await writeFakePromptCli(root, pidPath, mode) };
 }
 
 async function redactedLogTail(contents: string, bytes: number, secret = fixtureToken) {
   const filename = await writeFixture(
-    await tempDir("aurotrone-prompt-log-"),
+    await tempDir("max-prompt-log-"),
     "gateway.log",
     contents,
   );
@@ -297,8 +297,8 @@ describe("dev tooling safety helpers", () => {
   });
 
   it("redacts home paths and masks opaque ids", () => {
-    expect(redactHomePath("/home/alice/.aurotrone/state.json", "/home/alice")).toBe(
-      "~/.aurotrone/state.json",
+    expect(redactHomePath("/home/alice/.max/state.json", "/home/alice")).toBe(
+      "~/.max/state.json",
     );
     expect(maskIdentifier("session-key-abcdef123456")).toBe("sessio...3456");
   });
@@ -488,7 +488,7 @@ describe("script-specific dev tooling hardening", () => {
   });
 
   it("restarts TUI PTY mirror reads when the mirror file is truncated", async () => {
-    const root = await tempDir("aurotrone-tui-watch-test-");
+    const root = await tempDir("max-tui-watch-test-");
     const mirrorPath = await writeFixture(root, "mirror.ansi", "fresh");
     const result = await tui.readNewMirrorData(mirrorPath, 10, 1024);
     expect({ text: result.chunk.toString("utf8"), offset: result.offset }).toEqual({
@@ -498,7 +498,7 @@ describe("script-specific dev tooling hardening", () => {
   });
 
   it("drains all pending TUI PTY mirror chunks after the child exits", async () => {
-    const root = await tempDir("aurotrone-tui-watch-test-");
+    const root = await tempDir("max-tui-watch-test-");
     const mirrorPath = await writeFixture(root, "mirror.ansi", "first-second-third");
     const chunks: string[] = [];
     const offset = await tui.drainNewMirrorData(
@@ -528,13 +528,13 @@ describe("script-specific dev tooling hardening", () => {
       realtime.resolveOpenAIHttpTimeoutMs,
       42,
       "2s",
-      /AUROTRONE_REALTIME_OPENAI_HTTP_TIMEOUT_MS must be an integer/u,
+      /MAX_REALTIME_OPENAI_HTTP_TIMEOUT_MS must be an integer/u,
     ],
     [
       claude.resolveFetchTimeoutMs,
       123,
       "1.5",
-      /AUROTRONE_DEBUG_CLAUDE_USAGE_FETCH_TIMEOUT_MS must be an integer/u,
+      /MAX_DEBUG_CLAUDE_USAGE_FETCH_TIMEOUT_MS must be an integer/u,
     ],
   ] as const)("validates timeout resolver %j", (resolve, expected, invalid, error) => {
     expect(resolve(String(expected))).toBe(expected);
@@ -643,8 +643,8 @@ describe("script-specific dev tooling hardening", () => {
   });
 
   it("cleans Anthropic prompt probe temp dirs unless explicitly kept", async () => {
-    const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-prompt-probe-test-"));
-    const keepRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-prompt-probe-test-"));
+    const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-prompt-probe-test-"));
+    const keepRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-prompt-probe-test-"));
 
     expect(prompt.promptProbeTmpResult(tempRoot, false)).toEqual({});
     expect(prompt.promptProbeTmpResult(keepRoot, true)).toEqual({ tmpDir: keepRoot });
@@ -699,16 +699,16 @@ describe("script-specific dev tooling hardening", () => {
   it.runIf(process.platform !== "win32")(
     "reports direct cleanup uncertainty on parent signal",
     async ({ signal }) => {
-      const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-direct-unjoined-"));
+      const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-direct-unjoined-"));
       const owner = createVitestResourceOwner(tempRoot);
       const descendantPidPath = path.join(tempRoot, "descendant.pid");
       const fakeClaudeBin = await writeFakePromptCli(tempRoot, descendantPidPath, "escaped-output");
       const probe = spawnPrompt(
         fakeClaudeBin,
         {
-          AUROTRONE_PROMPT_CAPTURE: "0",
-          AUROTRONE_PROMPT_KEEP_TMP: "0",
-          AUROTRONE_PROMPT_LIST_JSON: JSON.stringify(["cleanup uncertainty", "must not run"]),
+          MAX_PROMPT_CAPTURE: "0",
+          MAX_PROMPT_KEEP_TMP: "0",
+          MAX_PROMPT_LIST_JSON: JSON.stringify(["cleanup uncertainty", "must not run"]),
           TMPDIR: tempRoot,
           TMP: tempRoot,
           TEMP: tempRoot,
@@ -800,7 +800,7 @@ describe("script-specific dev tooling hardening", () => {
   it.runIf(process.platform !== "win32")(
     "returns a terminal result after a direct prompt timeout",
     async () => {
-      const tempRoot = await tempDir("aurotrone-direct-prompt-tree-");
+      const tempRoot = await tempDir("max-direct-prompt-tree-");
       const fakeClaudeBin = await writeShell(tempRoot, "blocking-prompt-cli.sh", [
         "while :; do sleep 1; done",
       ]);
@@ -823,7 +823,7 @@ describe("script-specific dev tooling hardening", () => {
     async ({ signal }) => {
       const { pidPath: descendantPidPath, claudeBin } = await promptFixture();
       const probe = spawnPrompt(claudeBin, {
-        AUROTRONE_PROMPT_TEXT: "parent signal cleanup proof",
+        MAX_PROMPT_TEXT: "parent signal cleanup proof",
       });
 
       await withDescendantFixture(probe, descendantPidPath, signal, async ({ ready, closed }) => {
@@ -870,7 +870,7 @@ describe("script-specific dev tooling hardening", () => {
   it.runIf(process.platform !== "win32")(
     "cleans gateway descendants attached after parent signal",
     async ({ signal }) => {
-      const tempRoot = await tempDir("aurotrone-prompt-parent-signal-");
+      const tempRoot = await tempDir("max-prompt-parent-signal-");
       const descendantPidPath = path.join(tempRoot, "descendant.pid");
       const leaderScript = gatewayLeaderScript(descendantPidPath);
       const runnerPath = await writeFixture(tempRoot, "parent-signal-runner.mjs", [

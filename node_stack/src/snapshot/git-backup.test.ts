@@ -17,15 +17,15 @@ import * as logging from "../logging/subsystem.js";
 import { spawnCommand } from "../process/exec-spawn.js";
 import { readBackupRunFreshness } from "../state/backup-run-records.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  closeAurotroneStateDatabaseAsync,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  closeMaxStateDatabaseAsync,
+} from "../state/max-state-db.js";
 import { createPathResolutionEnv } from "../test-utils/env.js";
 import { dumpGitBackupDatabase, restoreGitBackupDirectory } from "./git-backup-codec.js";
 import { gitBackupCommandRuntimeEntrypoint } from "./git-backup-command-runtime.test-support.js";
@@ -58,15 +58,15 @@ function failGit(command: "log" | "push", diagnostic: { stdout: string; stderr: 
 }
 
 const roots = createTempDirTracker();
-const tempRoot = () => roots.make("aurotrone-git-backup-test-");
+const tempRoot = () => roots.make("max-git-backup-test-");
 
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  closeMaxAgentDatabasesForTest();
   clearRuntimeConfigSnapshot();
   vi.restoreAllMocks();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   roots.cleanup();
 });
 
@@ -97,14 +97,14 @@ async function repositoryFixture(name = "repository") {
 
 async function agentFixture(stateDir: string, agentId: string, agentDir: string) {
   await fs.mkdir(agentDir, { recursive: true });
-  const { closeAurotroneAgentDatabaseByPath, openAurotroneAgentDatabase } =
-    await import("../state/aurotrone-agent-db.js");
-  const database = openAurotroneAgentDatabase({
+  const { closeMaxAgentDatabaseByPath, openMaxAgentDatabase } =
+    await import("../state/max-agent-db.js");
+  const database = openMaxAgentDatabase({
     agentId,
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
-    path: path.join(agentDir, "aurotrone-agent.sqlite"),
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
+    path: path.join(agentDir, "max-agent.sqlite"),
   });
-  closeAurotroneAgentDatabaseByPath(database.path);
+  closeMaxAgentDatabaseByPath(database.path);
   return { agentDir };
 }
 
@@ -185,7 +185,7 @@ it("rejects state and repository overlap in either canonical direction", async (
     path.join(stateAlias, "backup"),
   ]) {
     await expect(initializeGitBackupRepository({ repositoryPath, stateDir })).rejects.toThrow(
-      `Git backup repository must be outside the Aurotrone state directory: ${stateDir}`,
+      `Git backup repository must be outside the Max state directory: ${stateDir}`,
     );
   }
 });
@@ -194,12 +194,12 @@ it("backs up an explicitly selected external agent database", async () => {
   const root = await fs.realpath(tempRoot());
   const { stateDir } = createStateDatabaseFixture(root);
   const agentDir = path.join(root, "external-agent");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   await agentFixture(stateDir, "main", agentDir);
   await fs.writeFile(configPath, JSON.stringify({ agents: { entries: { main: { agentDir } } } }));
 
   await withBackupStateEnv(
-    { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_CONFIG_PATH: configPath },
+    { MAX_STATE_DIR: stateDir, MAX_CONFIG_PATH: configPath },
     async () => {
       const repositoryPath = path.join(root, "repository");
       await initializeGitBackupRepository({ repositoryPath, stateDir });
@@ -223,7 +223,7 @@ it.each(["missing", "old-schema", "removed"] as const)(
     const root = await fs.realpath(tempRoot());
     const { stateDir } = createStateDatabaseFixture(root);
     const { repositoryPath, options, git, file } = gitBackupRepository(root);
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const entries = {
       main: await agentFixture(stateDir, "main", path.join(root, "main")),
       ops: await agentFixture(stateDir, "ops", path.join(root, "ops")),
@@ -234,10 +234,10 @@ it.each(["missing", "old-schema", "removed"] as const)(
         JSON.stringify({ agents: { ownership: "explicit", entries: selected } }),
       );
     await writeConfig(entries);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
 
     await withBackupStateEnv(
-      { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_CONFIG_PATH: configPath },
+      { MAX_STATE_DIR: stateDir, MAX_CONFIG_PATH: configPath },
       async () => {
         const create = (agentId?: string) =>
           spawnCommand(
@@ -249,7 +249,7 @@ it.each(["missing", "old-schema", "removed"] as const)(
               repositoryPath,
               ...(agentId ? [agentId] : []),
             ],
-            { env: { AUROTRONE_TEST_RUNTIME_LOG: "1" }, timeout: 30_000 },
+            { env: { MAX_TEST_RUNTIME_LOG: "1" }, timeout: 30_000 },
           );
         const resultSchema = z.object({
           commit: z.string(),
@@ -259,15 +259,15 @@ it.each(["missing", "old-schema", "removed"] as const)(
         await expect(fs.stat(file("global/manifest.json"))).resolves.toBeDefined();
         const opsTree = await git("rev-parse", "HEAD:agents/ops");
         const mainTree = await git("rev-parse", "HEAD:agents/main");
-        withDatabase(path.join(entries.main.agentDir, "aurotrone-agent.sqlite"), (main) => {
+        withDatabase(path.join(entries.main.agentDir, "max-agent.sqlite"), (main) => {
           main.exec("UPDATE schema_meta SET updated_at = updated_at + 1");
         });
-        const opsPath = path.join(entries.ops.agentDir, "aurotrone-agent.sqlite");
+        const opsPath = path.join(entries.ops.agentDir, "max-agent.sqlite");
         if (condition === "missing") {
           await fs.rm(opsPath);
         } else if (condition === "old-schema") {
           withDatabase(opsPath, (ops) => {
-            ops.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION - 1}`);
+            ops.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION - 1}`);
           });
         } else {
           await writeConfig({ main: entries.main });
@@ -435,7 +435,7 @@ it("uses a commit-scoped fallback identity when Git has no configured email", as
   expect(result.commit).toMatch(/^[a-f0-9]{40}$/u);
   expect(
     await requireGit(repositoryPath, ["log", "-1", "--format=%an <%ae>"], { env: gitEnv }),
-  ).toBe("Aurotrone <backup@aurotrone.local>");
+  ).toBe("Max <backup@max.local>");
   expect(
     await requireGit(repositoryPath, ["config", "--local", "--get", "user.email"], {
       env: gitEnv,
@@ -457,7 +457,7 @@ it("redacts and durably preserves credential-bearing push diagnostics", async ()
   await init(remote);
   await configureIdentity();
 
-  await withBackupStateEnv({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+  await withBackupStateEnv({ MAX_STATE_DIR: stateDir }, async () => {
     const runtime = createTestRuntime();
     const result = await command(runtime);
 
@@ -505,13 +505,13 @@ it("returns bounded redacted diagnostics from both failed history streams", asyn
   await requireGit(root, ["init", repositoryPath]);
   await git(
     "-c",
-    "user.name=Aurotrone Backup Test",
+    "user.name=Max Backup Test",
     "-c",
     "user.email=backup@example.invalid",
     "commit",
     "--allow-empty",
     "-m",
-    "aurotrone backup fixture",
+    "max backup fixture",
   );
   await git("checkout", "--detach", "HEAD");
   failGit(
@@ -552,13 +552,13 @@ it("rejects a truncated Git history record with bounded redacted diagnostics", a
     repositoryPath,
     [
       "-c",
-      "user.name=Aurotrone Backup Test",
+      "user.name=Max Backup Test",
       "-c",
       "user.email=backup@example.invalid",
       "commit-tree",
       tree,
     ],
-    { input: `aurotrone backup ${"x".repeat(17 * 1024 * 1024)} ${remote}\n` },
+    { input: `max backup ${"x".repeat(17 * 1024 * 1024)} ${remote}\n` },
   );
   await fs.writeFile(file(".git", "HEAD"), `${commit}\n`);
   const error = await captureError(log(1));
@@ -607,7 +607,7 @@ it.each([false, true])(
 
     const warning =
       "repository history contains non-backup commits; use a dedicated backup repository";
-    await withBackupStateEnv({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withBackupStateEnv({ MAX_STATE_DIR: stateDir }, async () => {
       const result = await command();
 
       expect(result).toMatchObject({ noChanges: false, pushed: false, pushWarning: warning });
@@ -645,7 +645,7 @@ it.each([false, true])(
       .split("\n")
       .map((line) => JSON.parse(line));
     const redactedCatalog = (ids: string[]) => ({
-      generatedBy: "aurotrone-plugin-model-catalog-v1",
+      generatedBy: "max-plugin-model-catalog-v1",
       providers: { fixture: { api: "openai-completions", models: ids.map((id) => ({ id })) } },
     });
     for (const scope of scopes) {
@@ -677,7 +677,7 @@ it.each([false, true])(
       value_json: '{"value":"retained"}',
     });
     expect(manifest).toMatchObject({
-      userVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+      userVersion: MAX_AGENT_SCHEMA_VERSION,
       tables: {
         cache_entries: { rows: excludeSecrets ? 5 : 5 + scopes.length * unusableCatalogs.length },
       },
@@ -727,7 +727,7 @@ it("redacts secret machine-state keys while retaining ordinary machine state", a
   const root = tempRoot();
   const { stateDir, database } = createStateDatabaseFixture(root);
   const { read, dumpDatabase, restore } = codecFixture(root, database.path);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const nodeSecret = "synthetic-node-host-gateway-secret";
   const pushSecret = "synthetic-web-push-private-key";
   writeConfigMachineState("nodeHost.config", { gateway: { token: nodeSecret } }, { env });
@@ -737,7 +737,7 @@ it("redacts secret machine-state keys while retaining ordinary machine state", a
   writeConfigMachineState("authProfiles.store", { profiles: { openai: authSecret } }, { env });
   writeConfigMachineState("authProfiles.state", { active: authSecret }, { env });
   writeConfigMachineState("sidebar.sectionOrder", ["first", "second"], { env });
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 
   const manifest = await dumpDatabase();
   const rows = await read("tables/config_machine_state.jsonl");

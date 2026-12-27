@@ -1,12 +1,12 @@
 import { inheritLegacyDefaultAgentId } from "../config/legacy.default-agent-owner.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readDefaultProactiveJobReceiptInDatabase } from "../cron/proactive-job-receipt.kernel.js";
 import {
   resolveCronJobsStorePathFromConfig,
   resolveCronStoreKeyInDatabase,
 } from "../cron/store/paths.js";
 import { loadCronRows } from "../cron/store/row-codec.js";
-import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
+import { withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/max-state-db-readonly.js";
 import { decodeDoctorHeartbeatJobRows } from "./doctor-heartbeat-jobs.js";
 import {
   planDoctorHeartbeatMonitors,
@@ -17,7 +17,7 @@ import { collectHeartbeatScratchMigrationFindings } from "./doctor-heartbeat-scr
 import { collectHeartbeatTaskMigrationFindings } from "./doctor-heartbeat-task-migration.js";
 
 export async function assertHeartbeatScratchMigrationUnambiguous(
-  sourceConfig: AurotroneConfig,
+  sourceConfig: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<void> {
   const cfg = inheritLegacyDefaultAgentId(sourceConfig, structuredClone(sourceConfig));
@@ -38,7 +38,7 @@ export async function assertHeartbeatScratchMigrationUnambiguous(
     return;
   }
   const storePath = resolveCronJobsStorePathFromConfig(cfg, env);
-  await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+  await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
     ({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
       const jobs = decodeDoctorHeartbeatJobRows(loadCronRows(db, storeKey));

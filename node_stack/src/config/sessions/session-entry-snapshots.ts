@@ -6,8 +6,8 @@ import {
   sqliteStringSet,
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
 import {
   sessionEntrySnapshotColumnsDefinition as snapshotColumns,
   type SessionEntryProjection,
@@ -119,7 +119,7 @@ export function buildSessionEntrySnapshotUpsert(
 }
 
 export function writeSessionEntrySnapshots(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionKey: string,
   snapshots: readonly SessionEntrySnapshot[],
   {

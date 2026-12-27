@@ -13,12 +13,12 @@ import {
   resetSystemEventsForTest,
 } from "../infra/system-events.js";
 import * as gatewayWork from "../process/gateway-work-admission.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { processSessionInstanceId } from "./bash-process-registry.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import { startDeferredNotifyRun } from "./bash-tools.notify-on-exit-ack.test-support.js";
@@ -88,18 +88,18 @@ async function pollAndAcknowledge(sessionId: string, queued = peekSystemEventEnt
   acknowledgeInternalToolResult(result);
 }
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let continuation: MockInstance<typeof gatewayWork.runWithGatewayDetachedWorkContinuation>;
 beforeEach(async () => {
   continuation = vi.spyOn(gatewayWork, "runWithGatewayDetachedWorkContinuation");
-  state = await createAurotroneTestState({ layout: "state-only", prefix: "exec-occurrence-" });
+  state = await createMaxTestState({ layout: "state-only", prefix: "exec-occurrence-" });
   setRuntimeConfigSnapshot({ agents: { entries: { main: {}, research: {} } } });
-  openAurotroneStateDatabase({ env: state.env });
+  openMaxStateDatabase({ env: state.env });
   for (const [agentId, sessionKey] of [
     ["main", QUEUE_KEY],
     ["research", "global"],
   ] as const) {
-    writeSessionEntry(openAurotroneAgentDatabase({ agentId, env: state.env }), sessionKey, {
+    writeSessionEntry(openMaxAgentDatabase({ agentId, env: state.env }), sessionKey, {
       sessionId: `${agentId}-origin`,
       lifecycleRevision: "original-revision",
       updatedAt: Date.now(),
@@ -182,7 +182,7 @@ it("keeps a finished completion through child reads until its own chat reads the
   expect(queued).toHaveLength(1);
 
   const sessionKey = "agent:main:subagent:reader";
-  writeSessionEntry(openAurotroneAgentDatabase({ agentId: "main", env: state.env }), sessionKey, {
+  writeSessionEntry(openMaxAgentDatabase({ agentId: "main", env: state.env }), sessionKey, {
     sessionId: "child-reader",
     updatedAt: Date.now(),
     parentSessionKey: QUEUE_KEY,

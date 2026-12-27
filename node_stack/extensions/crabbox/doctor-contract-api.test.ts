@@ -1,7 +1,7 @@
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/runtime-doctor-migrations";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
 import { crabboxState } from "./src/crabbox-state.test-support.js";
@@ -37,10 +37,10 @@ let params: Parameters<typeof migration.migrateLegacyState>[0];
 
 beforeEach(async () => {
   await reopen();
-  const stateDir = tempDirs.make("aurotrone-crabbox-migration-");
+  const stateDir = tempDirs.make("max-crabbox-migration-");
   params = {
     config: {},
-    env: { AUROTRONE_STATE_DIR: stateDir },
+    env: { MAX_STATE_DIR: stateDir },
     stateDir,
     oauthDir: "unused",
     context: { openPluginStateKeyedStore: openStore },
@@ -59,7 +59,7 @@ const legacyImages = () =>
   });
 
 async function reopen() {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
 }
 
@@ -141,7 +141,7 @@ it("reports every unresolved legacy lease with executable acknowledged recovery 
   });
   await store.register("cbx_legacy", { machineClass: "tiny" });
   const [lease] = await listCrabboxLegacyWarmLeases(crabboxState, params.env);
-  const command = `aurotrone crabbox warm-images --recover ${lease!.selector} --acknowledge-provider-cleanup`;
+  const command = `max crabbox warm-images --recover ${lease!.selector} --acknowledge-provider-cleanup`;
   expect((await detect())?.preview.join("\n")).toContain(command);
   const { changes, warnings } = await migrate();
   const warning = warnings.join("\n");

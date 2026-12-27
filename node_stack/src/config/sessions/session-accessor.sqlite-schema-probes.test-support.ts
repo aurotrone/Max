@@ -1,13 +1,13 @@
 import type { DatabaseSync, StatementSync } from "node:sqlite";
 import { MessagePort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../../infra/sql-connection.js";
 import { publishSqliteDatabaseAdmission } from "../../infra/sqlite-database-admission.js";
 import { getAdmittedSqliteSchemaFacts } from "../../infra/sqlite-schema-facts.js";
 import type { SqliteWorkerBackend } from "../../infra/sqlite-worker-contract.js";
 import { requestSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
-import { openAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
+import { openMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly-open.js";
 import { readSessionEntryCache } from "./session-accessor.sqlite-entry-cache.js";
 import { readExactSessionEntryRowValidated } from "./session-accessor.sqlite-entry-read.js";
 import { hasSqliteSessionOwnerColumns } from "./session-accessor.sqlite-owner-projection.js";
@@ -164,7 +164,7 @@ export type SessionProbeOperations = {
 };
 
 function measureMainKeyLookupTraffic(path: string) {
-  const opened = openAurotroneAgentDatabaseReadOnly({ agentId: "main", path });
+  const opened = openMaxAgentDatabaseReadOnly({ agentId: "main", path });
   if (!opened.found) {
     throw new Error("Main-key traffic database is missing");
   }
@@ -215,7 +215,7 @@ export function createSqliteWorkerBackend(
   _input: unknown,
   context: { databasePath: string },
 ): SqliteWorkerBackend<SessionProbeOperations> {
-  const opened = openAurotroneAgentDatabaseReadOnly({ agentId: "main", path: context.databasePath });
+  const opened = openMaxAgentDatabaseReadOnly({ agentId: "main", path: context.databasePath });
   if (!opened.found) {
     throw new Error("Session probe database is missing");
   }

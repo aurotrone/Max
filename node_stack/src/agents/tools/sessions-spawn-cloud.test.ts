@@ -1,5 +1,5 @@
 import path from "node:path";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { Value } from "typebox/value";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { convertResponsesToolPayload } from "../../../packages/ai/src/providers/openai-responses-tools.js";
@@ -30,18 +30,18 @@ import {
   useSessionStoreTempDirs,
 } from "../../test-utils/session-state-cleanup.js";
 import { createTestOperatorAuthority } from "../admitted-run-context.test-support.js";
-import { createAurotroneCodingToolsInternal } from "../agent-tools.js";
+import { createMaxCodingToolsInternal } from "../agent-tools.js";
 import {
   expectRegisteredSubagentRun,
   supportedSpawnModelChoice,
   withSpawnTestModel,
 } from "../subagents/spawn/subagent-spawn.test-helpers.js";
-import { createAurotroneOnlyToolConstructionPlan } from "../test-helpers/tool-construction-plan.js";
+import { createMaxOnlyToolConstructionPlan } from "../test-helpers/tool-construction-plan.js";
 import { ToolInputError } from "./common.js";
 import { withGatewayToolCallerIdentity } from "./gateway-caller-context.js";
 import { PlacedSessionsSpawnSchema } from "./sessions-placement-tool-contract.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-visible-cloud-spawn-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-visible-cloud-spawn-");
 
 const hoisted = vi.hoisted(() => ({
   spawnSubagentDirectMock: vi.fn(),
@@ -132,7 +132,7 @@ describe("visible session placement and authority", () => {
         runTimeoutSeconds: 120,
         thinking: "off",
         cyberAccessProgram: "standard",
-        cwd: "/var/folders/xn/p60r8bmd5nx8_fzvmcc85xwc0000gn/T/aurotrone-restart-workspaces-vtpHBi/stress1",
+        cwd: "/var/folders/xn/p60r8bmd5nx8_fzvmcc85xwc0000gn/T/max-restart-workspaces-vtpHBi/stress1",
         cleanup: "keep",
         expectsCompletionMessage: true,
         sandbox: "inherit",
@@ -564,7 +564,7 @@ describe("visible session placement and authority", () => {
         generation: 11,
         environmentId,
         activeOwnerEpoch: 7,
-        remoteWorkspaceDir: "/srv/aurotrone/workspaces/parent",
+        remoteWorkspaceDir: "/srv/max/workspaces/parent",
       }),
       workspaceDir: "/local/managed-worktree",
       nativeTools: true,
@@ -578,11 +578,11 @@ describe("visible session placement and authority", () => {
     };
     const { tool, result } = await withCloudGateway(() =>
       withPluginRuntimeGatewayRequestScope(scope, async () => {
-        createAurotroneCodingToolsInternal({
+        createMaxCodingToolsInternal({
           config,
           sessionKey: parentKey,
           sandbox: sandbox as never,
-          toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+          toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
         });
         // sessions_create reuses the factory with independent: true; take sessions_spawn's.
         const options = assembled.mock.calls.find(

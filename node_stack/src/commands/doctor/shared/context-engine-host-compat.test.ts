@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { LegacyContextEngine } from "../../../context-engine/legacy.js";
 import {
   registerContextEngineInRegistry,
@@ -26,10 +26,10 @@ vi.mock("../../../agents/cli-backends.js", () => ({
 
 vi.mock("../../../agents/harness/policy.js", () => ({
   resolveAgentHarnessPolicy: vi.fn(
-    (params: { config: AurotroneConfig; modelId: string; provider: string }) => ({
+    (params: { config: MaxConfig; modelId: string; provider: string }) => ({
       runtime:
         params.config.agents?.defaults?.models?.[`${params.provider}/${params.modelId}`]
-          ?.agentRuntime?.id ?? "aurotrone",
+          ?.agentRuntime?.id ?? "max",
     }),
   ),
 }));
@@ -75,15 +75,15 @@ async function registerEngine(): Promise<string> {
   return id;
 }
 
-function configWithEngine(engineId: string, cfg: AurotroneConfig = {}): AurotroneConfig {
+function configWithEngine(engineId: string, cfg: MaxConfig = {}): MaxConfig {
   return {
     ...cfg,
     plugins: { ...cfg.plugins, slots: { ...cfg.plugins?.slots, contextEngine: engineId } },
   };
 }
 
-function doctorParams(cfg: AurotroneConfig) {
-  return { cfg, doctorFixCommand: "aurotrone doctor --fix" };
+function doctorParams(cfg: MaxConfig) {
+  return { cfg, doctorFixCommand: "max doctor --fix" };
 }
 
 describe("doctor context-engine host compatibility", () => {
@@ -194,7 +194,7 @@ describe("doctor context-engine host compatibility", () => {
       agents: {
         ownership: "explicit",
         entries: {
-          main: { agentDir: "/tmp/aurotrone-doctor-host-compat" },
+          main: { agentDir: "/tmp/max-doctor-host-compat" },
           helper: {},
           third: {},
         },

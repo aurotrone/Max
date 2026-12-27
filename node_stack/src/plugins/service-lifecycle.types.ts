@@ -1,15 +1,15 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GatewayPluginEventBroadcastFn } from "../gateway/server-broadcast-types.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import type { PluginRuntimeCapabilityLease } from "./capability-lease.js";
 import type { PluginInstanceConsumer } from "./plugin-instance.types.js";
-import type { AurotronePluginServiceContext } from "./plugin-registration.types.js";
+import type { MaxPluginServiceContext } from "./plugin-registration.types.js";
 import type { PluginRegistry, PluginServiceRegistration } from "./registry-types.js";
 import type { PluginServiceCronHost } from "./service-cron.js";
 import type { PluginServiceSchedulerOwner } from "./service-scheduler.js";
 
 export type PluginServicesHandle = {
-  reload: (config: AurotroneConfig, serviceIds: ReadonlySet<string>) => Promise<void>;
+  reload: (config: MaxConfig, serviceIds: ReadonlySet<string>) => Promise<void>;
   stop: (options?: {
     strict: true;
     deadlineAtMs?: number;
@@ -20,9 +20,9 @@ export type PluginServicesHandle = {
 export type StartPluginServicesParams = {
   scheduler: GatewayScheduler;
   registry: PluginRegistry;
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspaceDir?: string;
-  startupTrace?: NonNullable<AurotronePluginServiceContext["startupTrace"]>;
+  startupTrace?: NonNullable<MaxPluginServiceContext["startupTrace"]>;
   broadcastPluginEvent?: GatewayPluginEventBroadcastFn;
   getCronService?: () => PluginServiceCronHost | null | undefined;
   oneShotStopTimeouts?: { eventDrainMs: number; serviceStopMs: number };
@@ -53,14 +53,14 @@ export type OwnedPluginService = {
   startupConsumer?: PluginInstanceConsumer;
   stopping?: Promise<unknown>;
   reloading?: Promise<void>;
-  pendingReload?: AurotroneConfig;
+  pendingReload?: MaxConfig;
   cleaned: boolean;
   cleanupErrors: unknown[];
   cleanupReporting?: Promise<unknown>;
   stopRequested: boolean;
   stopNodeInvocations?: () => void;
   stopControlUiIngress?: () => Promise<void>;
-  health: NonNullable<AurotronePluginServiceContext["serviceHealth"]>;
+  health: NonNullable<MaxPluginServiceContext["serviceHealth"]>;
   lease: PluginRuntimeCapabilityLease;
   scheduling: PluginServiceSchedulerOwner;
 };

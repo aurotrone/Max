@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { canonicalizeJsonValue } from "../../scripts/lib/canonical-json.mjs";
@@ -17,13 +17,13 @@ import {
 } from "./full-release-validation-at-sha.test-support.js";
 import { publicationSelectionFixture } from "./full-release-validation-state.test-support.js";
 
-const P = "repos/aurotrone/aurotrone/actions/workflows/aurotrone-release-prepare.yml/dispatches";
-const Q = "repos/aurotrone/aurotrone/actions/workflows/full-release-validation.yml/dispatches";
+const P = "repos/max/Max/actions/workflows/max-release-prepare.yml/dispatches";
+const Q = "repos/max/Max/actions/workflows/full-release-validation.yml/dispatches";
 const frozenBaselines = {
-  upgradeBaseline: "aurotrone@2026.7.35",
-  upgradeSurvivorBaselines: ["aurotrone@2026.7.35", "aurotrone@2026.7.8", "aurotrone@2026.7.9"],
+  upgradeBaseline: "max@2026.7.35",
+  upgradeSurvivorBaselines: ["max@2026.7.35", "max@2026.7.8", "max@2026.7.9"],
 };
-const npmVersionsArgs = ["view", "aurotrone", "versions", "--json", "--silent", "--prefer-online"];
+const npmVersionsArgs = ["view", "max", "versions", "--json", "--silent", "--prefer-online"];
 
 function publicationArgs() {
   return [
@@ -75,7 +75,7 @@ describe("candidate-owned full release dispatch entry point", () => {
             sourceAdmission: {
               runId: String(id),
               candidateSha: targetSha,
-              repository: "aurotrone/aurotrone",
+              repository: "max/Max",
               targetContextRef: "release/2026.8.1",
               validationPurpose: "publish",
               qualificationAdmission: {},
@@ -354,12 +354,12 @@ describe("candidate-owned full release dispatch entry point", () => {
       includeTargetRef: false,
       targetSource: {
         "package.json": JSON.stringify({
-          name: "aurotrone",
+          name: "max",
           version: "2026.6.37",
-          dependencies: { "@aurotrone/ai": "workspace:*" },
+          dependencies: { "@max/ai": "workspace:*" },
         }),
         "packages/ai/package.json": JSON.stringify({
-          name: "@aurotrone/ai",
+          name: "@max/ai",
           version: "2026.6.37",
           dependencies: {},
         }),
@@ -541,7 +541,7 @@ describe("candidate-owned full release dispatch entry point", () => {
     expect(
       reads.some((endpoint) =>
         endpoint.includes(
-          "/contents/.github/workflows/aurotrone-release-prepare.yml?ref=" + f.workflowSha,
+          "/contents/.github/workflows/max-release-prepare.yml?ref=" + f.workflowSha,
         ),
       ),
     ).toBe(true);
@@ -557,8 +557,8 @@ describe("candidate-owned full release dispatch entry point", () => {
   it("admits the explicit original baseline tuple and retains it after npm advances", () => {
     const f = createDispatchFixture({ candidateOwned: true, stopAfterAccepted: "admission" });
     const selected = {
-      upgradeBaseline: "aurotrone@2026.7.9",
-      upgradeSurvivorBaselines: ["aurotrone@2026.6.34", "aurotrone@2026.7.8", "aurotrone@2026.7.9"],
+      upgradeBaseline: "max@2026.7.9",
+      upgradeSurvivorBaselines: ["max@2026.6.34", "max@2026.7.8", "max@2026.7.9"],
     };
     const result = f.run(["-f", "qualification_baselines_json=" + JSON.stringify(selected)]);
     expect(result.status, result.stderr).toBe(78);
@@ -579,9 +579,9 @@ describe("candidate-owned full release dispatch entry point", () => {
   });
 
   it.each([
-    { upgradeBaseline: "aurotrone@2026.7.7", upgradeSurvivorBaselines: ["aurotrone@2026.7.7"] },
-    { upgradeBaseline: "aurotrone@2026.9.6", upgradeSurvivorBaselines: ["aurotrone@2026.9.6"] },
-    { upgradeBaseline: "aurotrone@latest", upgradeSurvivorBaselines: ["aurotrone@latest"] },
+    { upgradeBaseline: "max@2026.7.7", upgradeSurvivorBaselines: ["max@2026.7.7"] },
+    { upgradeBaseline: "max@2026.9.6", upgradeSurvivorBaselines: ["max@2026.9.6"] },
+    { upgradeBaseline: "max@latest", upgradeSurvivorBaselines: ["max@latest"] },
   ])("rejects an unpublished, future or nonexact baseline before admission: %j", (selected) => {
     const f = createDispatchFixture({ candidateOwned: true });
     expect(f.run(["-f", "qualification_baselines_json=" + JSON.stringify(selected)]).status).toBe(
@@ -774,7 +774,7 @@ describe("candidate-owned full release dispatch entry point", () => {
     const resumedCalls = calls.slice(start);
     const post = resumedCalls.findIndex(isWorkflowDispatch);
     expect(ghApiEndpoint(resumedCalls[post - 1]!)).toBe(
-      `repos/aurotrone/aurotrone/git/ref/heads/${pending.request.workflowRef}`,
+      `repos/max/Max/git/ref/heads/${pending.request.workflowRef}`,
     );
   });
 
@@ -1018,7 +1018,7 @@ describe("candidate-owned full release dispatch entry point", () => {
   );
   it("rejects supporting Q with old admission tooling before creating a ref or dispatching", () => {
     const fixture = createDispatchFixture({ candidateOwned: true });
-    const path = ".github/workflows/aurotrone-release-prepare.yml";
+    const path = ".github/workflows/max-release-prepare.yml";
     const original = readFileSync(join(fixture.checkout, path), "utf8");
     writeFileSync(
       join(fixture.checkout, path),
@@ -1141,12 +1141,12 @@ describe("candidate-owned full release dispatch entry point", () => {
         releaseRef,
         targetSource: {
           "package.json": JSON.stringify({
-            name: "aurotrone",
+            name: "max",
             version,
-            dependencies: { "@aurotrone/ai": "workspace:*" },
+            dependencies: { "@max/ai": "workspace:*" },
           }),
           "packages/ai/package.json": JSON.stringify({
-            name: "@aurotrone/ai",
+            name: "@max/ai",
             version,
             dependencies: {},
           }),
@@ -1268,7 +1268,7 @@ describe("candidate-owned full release dispatch entry point", () => {
   it("refuses publish qualification when the candidate changelog thanks a bot", () => {
     const fixture = createDispatchFixture({
       candidateOwned: true,
-      releaseNotes: "- Fixes: keep replies threaded. Thanks @aurotrone and @codex.",
+      releaseNotes: "- Fixes: keep replies threaded. Thanks @max and @codex.",
     });
     try {
       const result = fixture.run(["--workflow-sha", fixture.targetSha, ...publicationArgs()]);
@@ -1292,7 +1292,7 @@ describe("candidate-owned full release dispatch entry point", () => {
       npmDistTag: "latest",
       publishOpenauroNpm: false,
       pluginPublishScope: "selected",
-      plugins: ["@aurotrone/z", "@aurotrone/a", "@aurotrone/z"],
+      plugins: ["@max/z", "@max/a", "@max/z"],
     });
     const request = [
       "--request-file",
@@ -1309,7 +1309,7 @@ describe("candidate-owned full release dispatch entry point", () => {
     const record = JSON.parse(before.toString());
     expect(
       JSON.parse(record.request.wireInputs.trusted_workflow_json).publicationSelection.plugins,
-    ).toEqual(["@aurotrone/a", "@aurotrone/z"]);
+    ).toEqual(["@max/a", "@max/z"]);
     const callsBefore = fixture.readCalls(fixture.ghCallsPath).length;
     const reopened = fixture.run(request, true);
     expect(reopened.status, reopened.stderr).toBe(0);

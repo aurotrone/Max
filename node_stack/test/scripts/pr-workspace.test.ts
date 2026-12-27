@@ -26,7 +26,7 @@ describePosix("scripts/pr workspace preflight", () => {
         GIT_COMMITTER_EMAIL: "fixture@example.invalid",
         HOME: root,
         TMPDIR: root,
-        AUROTRONE_PR_TOOLING_ROOT: join(root, "missing-dependencies"),
+        MAX_PR_TOOLING_ROOT: join(root, "missing-dependencies"),
       };
       const git = (cwd: string, ...args: string[]) =>
         execFileSync("git", ["-C", cwd, ...args], { env, encoding: "utf8" }).trim();

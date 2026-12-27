@@ -5,7 +5,7 @@ import { processDiscordMessage } from "./message-handler.process.js";
 
 installDiscordIngressTestRuntime();
 import { ComponentType, MessageReferenceType } from "discord-api-types/v10";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import * as discordMessagesApi from "../internal/api.messages.js";
 import { ChannelType, MessageType } from "../internal/discord.js";
@@ -19,9 +19,9 @@ const saveRemoteMediaMock = vi.hoisted(() => vi.fn());
 vi.mock("../pluralkit.js", () => ({
   fetchPluralKitMessageInfo: (...args: unknown[]) => fetchPluralKitMessageInfoMock(...args),
 }));
-vi.mock("aurotrone/plugin-sdk/media-understanding-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/media-understanding-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/media-understanding-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/media-understanding-runtime")>();
   return {
     ...actual,
     createChannelPreflightAudio: (
@@ -43,12 +43,12 @@ vi.mock("./dm-command-decision.js", () => ({
 import {
   isRecentOutboundMessageIdentity,
   recordOutboundMessageIdentity,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import {
   testing as sessionBindingTesting,
   registerSessionBindingAdapter,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { saveRemoteMedia } from "aurotrone/plugin-sdk/media-runtime";
+} from "max/plugin-sdk/conversation-runtime";
+import { saveRemoteMedia } from "max/plugin-sdk/media-runtime";
 import {
   createThreadBinding,
   createDiscordMessage,
@@ -63,7 +63,7 @@ import {
   type DiscordMessageEvent,
 } from "./message-handler.preflight.test-helpers.js";
 
-vi.mock("aurotrone/plugin-sdk/media-runtime", { spy: true });
+vi.mock("max/plugin-sdk/media-runtime", { spy: true });
 vi.mock("./message-handler.process.js", { spy: true });
 let preflightDiscordMessage: typeof import("./message-handler.preflight.js").preflightDiscordMessage;
 let defaultThreadBindings: import("./thread-bindings.js").ThreadBindingManager;
@@ -86,7 +86,7 @@ beforeEach(() => {
   saveRemoteMediaMock.mockImplementation(
     async (options: { fallbackContentType?: string; filePathHint?: string }) => ({
       id: "test-media",
-      path: `/tmp/aurotrone-discord-test/${options.filePathHint ?? "media"}`,
+      path: `/tmp/max-discord-test/${options.filePathHint ?? "media"}`,
       size: 5,
       contentType: options.fallbackContentType,
     }),
@@ -120,7 +120,7 @@ const RELAY = { id: "relay-bot-1", bot: true, username: "Relay" };
 
 const MENTION_CFG = {
   ...DEFAULT_PREFLIGHT_CFG,
-  messages: { groupChat: { mentionPatterns: ["aurotrone"] } },
+  messages: { groupChat: { mentionPatterns: ["max"] } },
 };
 const VOICE_ATTACHMENT = {
   id: "voice",
@@ -159,7 +159,7 @@ async function runGuildPreflight({
   cfg = DEFAULT_PREFLIGHT_CFG,
   discordConfig = {},
   client = createGuildTextClient(channelId),
-  botUserId = "aurotrone-bot",
+  botUserId = "max-bot",
   ...overrides
 }: {
   channelId: string;
@@ -195,7 +195,7 @@ async function runDmPreflight({
   channelId: string;
   message: import("../internal/discord.js").Message;
   discordConfig?: DiscordConfig;
-  cfg?: import("aurotrone/plugin-sdk/config-contracts").AurotroneConfig;
+  cfg?: import("max/plugin-sdk/config-contracts").MaxConfig;
   client?: DiscordClient;
 }) {
   return preflightDiscordMessage(
@@ -212,7 +212,7 @@ async function runBotReply(
   id: string,
   message: Partial<Parameters<typeof createDiscordMessage>[0]>,
   patterns?: string[],
-  botUserId = "aurotrone-bot",
+  botUserId = "max-bot",
 ) {
   const channelId = `channel-${id}`;
   return runGuildPreflight({
@@ -277,7 +277,7 @@ describe("preflightDiscordMessage", () => {
       threadId,
       "⚙️ codex-acp session active (idle expiry in 24h). Messages here go directly to this session.",
       {
-        author: { id: "relay-bot-1", bot: true, username: "Aurotrone" },
+        author: { id: "relay-bot-1", bot: true, username: "Max" },
       },
     );
 
@@ -298,7 +298,7 @@ describe("preflightDiscordMessage", () => {
       conversation: { channel: "discord", accountId: "default", conversationId: "user:user-1" },
       metadata: {
         pluginBindingOwner: "plugin",
-        pluginId: "aurotrone-codex-app-server",
+        pluginId: "max-codex-app-server",
         pluginRoot: "/test/plugins/codex-app-server",
       },
     });
@@ -366,7 +366,7 @@ describe("preflightDiscordMessage", () => {
   });
 
   it("preflights direct-message voice notes without mention gating", async () => {
-    transcribeFirstAudioMock.mockResolvedValue("hello aurotrone from dm audio");
+    transcribeFirstAudioMock.mockResolvedValue("hello max from dm audio");
 
     const result = await runDmPreflight({
       channelId: "dm-channel-audio-1",
@@ -390,11 +390,11 @@ describe("preflightDiscordMessage", () => {
     ]);
     const preflight = expectPreflightResult(result);
     expect(preflight.isDirectMessage).toBe(true);
-    expect(preflight.preflightAudioTranscript).toBe("hello aurotrone from dm audio");
+    expect(preflight.preflightAudioTranscript).toBe("hello max from dm audio");
     expect(saveRemoteMediaMock).toHaveBeenCalledTimes(1);
     expect(preflight.preparedMedia).toEqual([
       {
-        path: "/tmp/aurotrone-discord-test/voice.ogg",
+        path: "/tmp/max-discord-test/voice.ogg",
         contentType: "audio/ogg",
         fileName: "voice.ogg",
         kind: "audio",
@@ -440,8 +440,8 @@ describe("preflightDiscordMessage", () => {
       ...DEFAULT_PREFLIGHT_CFG,
       channels: { defaults: { botLoopProtection: { maxEventsPerWindow: 1, cooldownSeconds: 60 } } },
     };
-    const message = makeMessage("m-loop-1", channelId, "chatter <@aurotrone-bot>", {
-      mentionedUsers: [{ id: "aurotrone-bot" }],
+    const message = makeMessage("m-loop-1", channelId, "chatter <@max-bot>", {
+      mentionedUsers: [{ id: "max-bot" }],
       author: { id: senderBotId, bot: true, username: "Relay" },
       timestamp: messageTimestamp,
     });
@@ -456,8 +456,8 @@ describe("preflightDiscordMessage", () => {
     expect(result).not.toBeNull();
     expect(fetchPluralKitMessageInfoMock).not.toHaveBeenCalled();
 
-    const repeatedMessage = makeMessage("m-loop-2", channelId, "more chatter <@aurotrone-bot>", {
-      mentionedUsers: [{ id: "aurotrone-bot" }],
+    const repeatedMessage = makeMessage("m-loop-2", channelId, "more chatter <@max-bot>", {
+      mentionedUsers: [{ id: "max-bot" }],
       attachments: [
         {
           id: "att-loop",
@@ -594,10 +594,10 @@ describe("preflightDiscordMessage", () => {
     const result = await runGuildPreflight({
       channelId: "c1",
       guildId: "g1",
-      message: makeMessage("proxy-456", "c1", "<@aurotrone-bot> hello", {
+      message: makeMessage("proxy-456", "c1", "<@max-bot> hello", {
         webhookId: "pluralkit-webhook-1",
         author: { id: "webhook-author", bot: true, username: "PluralKit" },
-        mentionedUsers: [{ id: "aurotrone-bot" }],
+        mentionedUsers: [{ id: "max-bot" }],
       }),
       discordConfig: { pluralkit: { enabled: true } },
       abortSignal: abortController.signal,
@@ -676,25 +676,25 @@ describe("preflightDiscordMessage", () => {
           id: "parent",
           channelId: "channel-reply-ping",
           content: "parent message",
-          author: { id: "aurotrone-bot", bot: true, username: "Aurotrone" },
+          author: { id: "max-bot", bot: true, username: "Max" },
         }),
       }),
     ).toBeNull();
   });
 
   it.each([
-    { name: "indented code", content: "    aurotrone" },
+    { name: "indented code", content: "    max" },
     { name: "escaped native token", content: "\\<@123456789012345678>" },
   ])("does not re-admit reply-ping metadata through $name", async ({ content }) => {
     expect(
-      await runBotReply("inactive-pattern", { content }, ["aurotrone"], "123456789012345678"),
+      await runBotReply("inactive-pattern", { content }, ["max"], "123456789012345678"),
     ).toBeNull();
   });
 
   it.each([
-    { content: "`example`\naurotrone", pattern: "^aurotrone$", accepted: false },
-    { content: "`example` aurotrone", pattern: "(?<=`example` )aurotrone", accepted: true },
-    { content: "hello `aurotrone`", pattern: "hello.*aurotrone", accepted: false },
+    { content: "`example`\nmax", pattern: "^max$", accepted: false },
+    { content: "`example` max", pattern: "(?<=`example` )max", accepted: true },
+    { content: "hello `max`", pattern: "hello.*max", accepted: false },
   ])(
     "matches reply pattern $pattern against the whole document $content",
     async ({ content, pattern, accepted }) => {
@@ -717,15 +717,15 @@ describe("preflightDiscordMessage", () => {
     expectedText?: string;
   }>([
     {
-      contents: ["<@aurotrone-bot> without native mention metadata", "reply ping"],
+      contents: ["<@max-bot> without native mention metadata", "reply ping"],
       mentions: [false, true],
       patterns: [],
       accepted: false,
     },
     {
-      contents: ["~~~\nexample", "aurotrone"],
+      contents: ["~~~\nexample", "max"],
       mentions: [true, true],
-      patterns: ["^aurotrone$"],
+      patterns: ["^max$"],
       accepted: true,
     },
     {
@@ -735,16 +735,16 @@ describe("preflightDiscordMessage", () => {
       accepted: true,
       botId: "123456789012345678",
       hydrate: { content: "<@123456789012345678> take over", native: true },
-      expectedText: "prior context\n@Aurotrone take over",
+      expectedText: "prior context\n@Max take over",
     },
     {
       contents: ["prior context", "<@123456789012345678> missing content"],
       mentions: [false, false],
-      patterns: ["^aurotrone take over$"],
+      patterns: ["^max take over$"],
       accepted: true,
       botId: "123456789012345678",
-      hydrate: { content: "aurotrone take over", native: false },
-      expectedText: "prior context\naurotrone take over",
+      hydrate: { content: "max take over", native: false },
+      expectedText: "prior context\nmax take over",
     },
   ])(
     "preserves mention documents through a reply batch: $contents",
@@ -753,7 +753,7 @@ describe("preflightDiscordMessage", () => {
       mentions,
       patterns,
       accepted,
-      botId = "aurotrone-bot",
+      botId = "max-bot",
       hydrate,
       expectedText,
     }) => {
@@ -770,7 +770,7 @@ describe("preflightDiscordMessage", () => {
       if (hydrate) {
         const payload = makeMessage("m-batch-1", channelId, hydrate.content, {
           author: { id: "relay-bot", bot: true, username: "Relay" },
-          mentionedUsers: hydrate.native ? [{ id: botId, username: "Aurotrone" }] : [],
+          mentionedUsers: hydrate.native ? [{ id: botId, username: "Max" }] : [],
           type: MessageType.Reply,
         });
         const fetchMessage = vi
@@ -839,7 +839,7 @@ describe("preflightDiscordMessage", () => {
   );
 
   it.each([
-    { requireMention: false, transcript: "hey aurotrone", accepted: true },
+    { requireMention: false, transcript: "hey max", accepted: true },
     { requireMention: false, transcript: "hello everyone", accepted: false },
   ])(
     "gates bot audio replies by transcript: $requireMention, $transcript",
@@ -849,12 +849,12 @@ describe("preflightDiscordMessage", () => {
       const guildId = "guild-bot-audio-mention";
       const message = makeMessage("m-bot-audio-mention", channelId, "", {
         type: MessageType.Reply,
-        mentionedUsers: [{ id: "aurotrone-bot" }],
+        mentionedUsers: [{ id: "max-bot" }],
         referencedMessage: createDiscordMessage({
           id: "m-audio-parent",
           channelId,
           content: "audio handoff",
-          author: { id: "aurotrone-bot", bot: true },
+          author: { id: "max-bot", bot: true },
         }),
         attachments: [VOICE_ATTACHMENT],
         author: RELAY,
@@ -885,7 +885,7 @@ describe("preflightDiscordMessage", () => {
     const result = await runBotReply("component-documents", {
       components: [
         { type: ComponentType.TextDisplay, content: "~~~\nexample" },
-        { type: ComponentType.TextDisplay, content: "hi <@aurotrone-bot>" },
+        { type: ComponentType.TextDisplay, content: "hi <@max-bot>" },
       ],
     });
     expect(expectPreflightResult(result).message.id).toBe("component-documents");
@@ -925,7 +925,7 @@ describe("preflightDiscordMessage", () => {
           }
           return {
             ...message.rawData,
-            mentions: mentions ? [{ id: botUserId, username: "Aurotrone", bot: true }] : [],
+            mentions: mentions ? [{ id: botUserId, username: "Max", bot: true }] : [],
           };
         }),
       } as unknown as DiscordClient["rest"];
@@ -1121,8 +1121,8 @@ describe("preflightDiscordMessage", () => {
         id: "other-bot-reply",
         channelId,
         author: HUMAN,
-        content: mentioned ? "<@aurotrone-bot> please weigh in" : "following up",
-        mentionedUsers: mentioned ? [{ id: "aurotrone-bot" }] : [],
+        content: mentioned ? "<@max-bot> please weigh in" : "following up",
+        mentionedUsers: mentioned ? [{ id: "max-bot" }] : [],
         messageReference: forwarded
           ? { type: MessageReferenceType.Forward, channel_id: channelId }
           : undefined,
@@ -1167,7 +1167,7 @@ describe("preflightDiscordMessage", () => {
       if (kind === "sticker") {
         saveRemoteMediaMock.mockResolvedValueOnce({
           id: "test-sticker",
-          path: "/tmp/aurotrone-discord-test/sticker.png",
+          path: "/tmp/max-discord-test/sticker.png",
           size: 5,
           contentType: "image/png",
         });
@@ -1214,7 +1214,7 @@ describe("preflightDiscordMessage", () => {
       } else {
         expect(entries[0].media).toEqual(
           Array.from({ length: count }, (_, index) => ({
-            path: `/tmp/aurotrone-discord-test/${kind === "sticker" ? "sticker" : `history-${index}`}.png`,
+            path: `/tmp/max-discord-test/${kind === "sticker" ? "sticker" : `history-${index}`}.png`,
             contentType: "image/png",
             kind,
             messageId: "history",
@@ -1275,7 +1275,7 @@ describe("preflightDiscordMessage", () => {
   });
 
   it.each([
-    ["hey aurotrone", true],
+    ["hey max", true],
     ["hello everyone", false],
   ] as const)("defers guild audio echo during mention preflight (%s)", async (transcript, ok) => {
     transcribeFirstAudioMock.mockResolvedValue(transcript);
@@ -1349,7 +1349,7 @@ describe("shouldIgnoreBoundThreadWebhookMessage", () => {
       "outbound webhook echo without a mention",
       {
         webhookId: "wh-1",
-        author: { id: "relay-bot-1", bot: true, username: "Aurotrone" },
+        author: { id: "relay-bot-1", bot: true, username: "Max" },
       },
     );
     const result = await runGuildPreflight({

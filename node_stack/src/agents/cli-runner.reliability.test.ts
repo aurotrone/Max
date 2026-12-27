@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSolidPngBuffer } from "../../test/helpers/image-fixtures.js";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
@@ -17,7 +17,7 @@ import {
   type SessionTranscriptRuntimeTarget,
 } from "../config/sessions/session-accessor.js";
 import { SessionTranscriptWriterClaimReboundError } from "../config/sessions/transcript-write-context.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   markMcpLoopbackRequestFinished,
   markMcpLoopbackRequestStarted,
@@ -96,7 +96,7 @@ vi.mock("../tts/tts-settings.js", async (importOriginal) => ({
   buildTtsSystemPromptHintAsync: vi.fn(async () => undefined),
 }));
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cli-hooks-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-cli-hooks-");
 let sessionFileEnvSnapshot: ReturnType<typeof captureEnv> | undefined;
 
 function createSessionFixture(params?: {
@@ -104,8 +104,8 @@ function createSessionFixture(params?: {
   sessionKey?: string;
 }) {
   const dir = sessionDirs.make();
-  sessionFileEnvSnapshot ??= captureEnv(["AUROTRONE_STATE_DIR"]);
-  setTestEnvValue("AUROTRONE_STATE_DIR", dir);
+  sessionFileEnvSnapshot ??= captureEnv(["MAX_STATE_DIR"]);
+  setTestEnvValue("MAX_STATE_DIR", dir);
   setRuntimeConfigSnapshot({});
   const storePath = path.join(dir, "agents", "main", "sessions", "sessions.json");
   const sessionTarget: SessionTranscriptRuntimeTarget = {
@@ -272,7 +272,7 @@ function queueRuns(...exits: Partial<RunExit>[]) {
 function mockCapturedRun(exit: Partial<RunExit>, capture: (captureKey: string) => void) {
   supervisorSpawnMock.mockImplementationOnce(async (...args: unknown[]) => {
     const input = args[0] as Parameters<ReturnType<typeof getProcessSupervisor>["spawn"]>[0];
-    capture(input.env?.AUROTRONE_MCP_CLI_CAPTURE_KEY ?? "");
+    capture(input.env?.MAX_MCP_CLI_CAPTURE_KEY ?? "");
     return makeManagedRun(exit);
   });
 }
@@ -320,7 +320,7 @@ function mockPendingMessage(args: Record<string, unknown>) {
   supervisorSpawnMock.mockImplementationOnce(async (...spawnArgs: unknown[]) => {
     const input = spawnArgs[0] as Parameters<ReturnType<typeof getProcessSupervisor>["spawn"]>[0];
     const captureHandle = markMcpLoopbackToolCallStarted({
-      captureKey: input.env?.AUROTRONE_MCP_CLI_CAPTURE_KEY ?? "",
+      captureKey: input.env?.MAX_MCP_CLI_CAPTURE_KEY ?? "",
       toolName: "message",
       args: initialArgs,
     });
@@ -419,7 +419,7 @@ const BLOCK_MESSAGE =
   "Your message could not be sent: The agent cannot read this message. (blocked by policy-plugin)";
 
 const CLI_RESEED_PROMPT =
-  "Continue this conversation using the Aurotrone transcript below as prior session history.\n\n<conversation_history>\nUser: earlier context\n</conversation_history>\n\n<next_user_message>\nhi\n</next_user_message>";
+  "Continue this conversation using the Max transcript below as prior session history.\n\n<conversation_history>\nUser: earlier context\n</conversation_history>\n\n<next_user_message>\nhi\n</next_user_message>";
 
 describe("runCliAgent reliability", () => {
   beforeEach(() => {
@@ -519,7 +519,7 @@ describe("runCliAgent reliability", () => {
     await manager.appendMessageAsync({ role: "user", content: "Watch the fleet", timestamp: 1 });
     const checkpoint = {
       ...assistant("claude-cli", "test-model", "Watching"),
-      __aurotrone: {
+      __max: {
         runId: "watch-fleet",
         importedFrom: "claude-cli",
         cliSessionId: "native-session",
@@ -531,11 +531,11 @@ describe("runCliAgent reliability", () => {
     await manager.appendMessageAsync(assistant("other-cli", "test-model", "OTHER_MODEL_ANSWER"));
     const notice = {
       ...assistant(
-        "aurotrone",
+        "max",
         "delivery-mirror",
         "Fleet check could not run: no account is signed in.",
       ),
-      aurotroneDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
+      maxDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
     };
     await manager.appendMessageAsync(notice);
     const context = checkpointContext({
@@ -694,7 +694,7 @@ describe("runCliAgent reliability", () => {
     fs.mkdirSync(workspaceDir, { recursive: true });
     fs.mkdirSync(inboundDir, { recursive: true });
     fs.writeFileSync(path.join(inboundDir, mediaId), offloadedImage);
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const currentTurn = `compare these\n[media attached: media://inbound/${mediaId}]`;
     context.workspaceDir = workspaceDir;
     context.params = {
@@ -829,7 +829,7 @@ describe("runCliAgent reliability", () => {
   });
 
   it("deduplicates a CLI Markdown image selected from structured tool media", async () => {
-    const mediaUrl = "/root/.aurotrone/media/tool-image-generation/our-agent-soviet-meme.png";
+    const mediaUrl = "/root/.max/media/tool-image-generation/our-agent-soviet-meme.png";
     mockCapturedRun({ stdout: `Our agent.\n\n![Our Agent meme](${mediaUrl})` }, (captureKey) => {
       completeCapturedToolCall(
         {
@@ -860,7 +860,7 @@ describe("runCliAgent reliability", () => {
     ]);
   });
 
-  it("preserves first-turn delivery through cleanup without binding the Aurotrone session id", async () => {
+  it("preserves first-turn delivery through cleanup without binding the Max session id", async () => {
     mockCapturedRun(noOutputTimeoutExit, (captureKey) => {
       completeCapturedToolCall(
         {
@@ -1264,7 +1264,7 @@ describe("runCliAgent reliability", () => {
         const input = args[0] as Parameters<ReturnType<typeof getProcessSupervisor>["spawn"]>[0];
         completeCapturedToolCall(
           {
-            captureKey: input.env?.AUROTRONE_MCP_CLI_CAPTURE_KEY,
+            captureKey: input.env?.MAX_MCP_CLI_CAPTURE_KEY,
             toolName: "sessions_spawn",
             args: { task: "review" },
           },
@@ -1278,7 +1278,7 @@ describe("runCliAgent reliability", () => {
           },
         );
         const captureHandle = markMcpLoopbackRequestStarted(
-          input.env?.AUROTRONE_MCP_CLI_CAPTURE_KEY,
+          input.env?.MAX_MCP_CLI_CAPTURE_KEY,
         );
         await resolveMcpLoopbackYieldContext(captureHandle)?.onYield("waiting on subagents");
         markMcpLoopbackRequestFinished(captureHandle);
@@ -1706,7 +1706,7 @@ describe("runCliAgent reliability", () => {
     });
     expect(JSON.stringify(blockedLine)).not.toContain("secret prompt");
     expect(JSON.stringify(blockedLine)).not.toContain("matched secret prompt");
-    const blockedMetadata = requireRecord(blockedMessage["__aurotrone"], "blocked metadata");
+    const blockedMetadata = requireRecord(blockedMessage["__max"], "blocked metadata");
     const blockedState = requireRecord(blockedMetadata.beforeAgentRunBlocked, "blocked state");
     expect(blockedState.blockedBy).toBe("policy-plugin");
     expect(blockedState).not.toHaveProperty("reason");
@@ -1930,7 +1930,7 @@ describe("runCliAgent reliability", () => {
       runId: "run-retry-success",
       cliSessionId: "thread-123",
       openAuroHistoryPrompt:
-        "Continue this conversation using the Aurotrone transcript below.\n\nUser: recovered history\n\n<next_user_message>\nhi\n</next_user_message>",
+        "Continue this conversation using the Max transcript below.\n\nUser: recovered history\n\n<next_user_message>\nhi\n</next_user_message>",
     });
     context.preparedBackend.backend.freshSessionRecovery = "invalidated-only";
     const clearBeforeRetry = vi.fn(async () => true);
@@ -2298,7 +2298,7 @@ describe("runCliAgent reliability", () => {
     const { dir, sessionFile, sessionTarget } = createSessionFixture({
       history: [{ role: "user", content: "earlier ask" }],
     });
-    const config: AurotroneConfig = { agents: { defaults: { workspace: dir } } };
+    const config: MaxConfig = { agents: { defaults: { workspace: dir } } };
     cliBackendsTesting.setDepsForTest({
       resolvePluginSetupCliBackend: () => undefined,
       resolveRuntimeCliBackends: () => [

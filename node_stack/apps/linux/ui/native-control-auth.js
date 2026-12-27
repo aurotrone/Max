@@ -6,11 +6,11 @@
   let documentToken;
   let ready;
   const readiness = new Promise((resolve) => { ready = resolve; });
-  window.addEventListener("aurotrone:gateway-ready", (event) => {
+  window.addEventListener("max:gateway-ready", (event) => {
     documentToken = event.detail.token;
     ready();
   });
-  Object.defineProperty(window, "__AUROTRONE_NATIVE_CONTROL_AUTH__", {
+  Object.defineProperty(window, "__MAX_NATIVE_CONTROL_AUTH__", {
     // Released UIs consume only the accepted shared fields. Current UI ignores
     // them and always requests native signing, including after bridge failures.
     value: {
@@ -22,7 +22,7 @@
     },
     configurable: true,
   });
-  Object.defineProperty(window, "AurotroneNativeGatewayAuth", {
+  Object.defineProperty(window, "MaxNativeGatewayAuth", {
     value: {
       async postMessage(raw) {
         const challenge = JSON.parse(raw);

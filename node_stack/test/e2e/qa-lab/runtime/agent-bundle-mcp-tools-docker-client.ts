@@ -11,7 +11,7 @@ import { materializeBundleMcpToolsForRun } from "../../../../dist/agents/agent-b
 import { toToolDefinitions } from "../../../../dist/agents/agent-tool-definition-adapter.js";
 import { resolveConversationCapabilityProfile } from "../../../../dist/agents/conversation-capability-profile.js";
 import { applyFinalEffectiveToolPolicy } from "../../../../dist/agents/embedded-agent-runner/effective-tool-policy.js";
-import type { AurotroneConfig } from "../../../../dist/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../dist/config/types.max.js";
 import { GatewayScheduler } from "../../../../dist/infra/gateway-scheduler.js";
 import { getPluginToolMeta } from "../../../../dist/plugins/tool-metadata.js";
 import { createE2eStateDir } from "../../../../scripts/e2e/lib/temp-state-dir.ts";
@@ -35,7 +35,7 @@ import { McpServer } from ${JSON.stringify(sdkMcpServerPath)};
 import { StdioServerTransport } from ${JSON.stringify(sdkStdioServerPath)};
 
 const server = new McpServer({ name: "agent-bundle-mcp-tools-probe", version: "1.0.0" });
-const probeTool = server.registerTool("docker_probe", { description: "Docker Aurotrone MCP tool availability probe" }, async () => ({
+const probeTool = server.registerTool("docker_probe", { description: "Docker Max MCP tool availability probe" }, async () => ({
   content: [{ type: "text", text: "agent-bundle-mcp-tools-ok" }],
 }));
 probeTool.update({ _meta: { ui: { resourceUri: ${JSON.stringify(APP_URI)} } } });
@@ -65,7 +65,7 @@ await server.connect(new StdioServerTransport());
 
 function applyPolicy(params: {
   tools: Awaited<ReturnType<typeof materializeBundleMcpToolsForRun>>["tools"];
-  config: AurotroneConfig;
+  config: MaxConfig;
 }) {
   const warnings: string[] = [];
   return {
@@ -86,7 +86,7 @@ function applyPolicy(params: {
 }
 
 async function main() {
-  const tempState = await createE2eStateDir("aurotrone-agent-bundle-mcp-");
+  const tempState = await createE2eStateDir("max-agent-bundle-mcp-");
   tempState.registerExitCleanup();
   const stateDir = tempState.stateDir;
   const probeDir = path.join(stateDir, "agent-bundle-mcp-tools");
@@ -94,7 +94,7 @@ async function main() {
   await fs.mkdir(probeDir, { recursive: true });
   await writeProbeServer(serverPath);
 
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     tools: {
       profile: "coding",
     },

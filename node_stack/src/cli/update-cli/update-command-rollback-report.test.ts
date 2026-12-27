@@ -40,8 +40,8 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const runId = "b89e301f-2df4-4dd8-a7ea-4f4b4e10b6f3";
 
 function setup() {
-  const stateDir = tempDirs.make("aurotrone-rollback-report-");
-  const env = { AUROTRONE_STATE_DIR: stateDir };
+  const stateDir = tempDirs.make("max-rollback-report-");
+  const env = { MAX_STATE_DIR: stateDir };
   const failure = new UpdateCommandFailure({
     runId,
     status: "error",
@@ -68,7 +68,7 @@ function setup() {
   mocks.prepare.mockResolvedValue(prepared);
   mocks.submit.mockResolvedValue({
     status: "created",
-    url: "https://github.com/aurotrone/aurotrone/issues/123",
+    url: "https://github.com/max/Max/issues/123",
   });
   const recorded = createUpdateRunRecordFixture(runId, {
     reason: "restart-unhealthy",
@@ -130,7 +130,7 @@ it("offers an optional report, previews it, and submits once only after confirma
   });
   expect(mocks.prepare).toHaveBeenCalledExactlyOnceWith(f.recorded, {
     env: f.env,
-    stateDir: f.env.AUROTRONE_STATE_DIR,
+    stateDir: f.env.MAX_STATE_DIR,
   });
   expectOnceContaining("confirm", { initialValue: false });
   expect(mocks.submit).toHaveBeenCalledExactlyOnceWith(f.prepared, f.prepared.previewDigest, {
@@ -194,7 +194,7 @@ describe("interactive report actions", () => {
     Object.assign(f.prepared, {
       browserFallback: {
         status: "available",
-        url: "https://github.com/aurotrone/aurotrone/issues/new",
+        url: "https://github.com/max/Max/issues/new",
       },
     });
     mocks.select.mockImplementation(async () => actions.shift() ?? "dismiss");
@@ -212,7 +212,7 @@ describe("interactive report actions", () => {
   });
   it.each([
     { status: "pending" },
-    { status: "fallback", fallbackUrl: "https://github.com/aurotrone/aurotrone/issues/new" },
+    { status: "fallback", fallbackUrl: "https://github.com/max/Max/issues/new" },
   ] as const)("renders $status guidance without unsolicited browser navigation", async (result) => {
     const run = action();
     const message = "Report outcome details";

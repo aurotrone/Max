@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -30,7 +30,7 @@ import {
   toDatabaseOptions,
 } from "../../config/sessions/session-accessor.sqlite-scope.js";
 import { waitForSessionTranscriptIndexReconcilesInStateDir } from "../../config/sessions/session-transcript-reconcile.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
@@ -40,12 +40,12 @@ import {
   type InternalSessionTranscriptUpdate,
 } from "../../sessions/transcript-events.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesAsync,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { createWorkerTranscriptRuntime } from "../../worker/embedded-agent-transcript.runtime.js";
 import { prepareAgentRunUserTurn } from "../agent-turn/agent-run-user-turn.js";
 import type { AgentTurnContext } from "../agent-turn/types.js";
@@ -96,14 +96,14 @@ describe("worker transcript commit application", () => {
   let storePath: string;
   let sessionTarget: Awaited<ReturnType<typeof resolveSessionTranscriptRuntimeTarget>>;
   let ADMITTED_OWNER: Omit<Parameters<WorkerTranscriptCommitter["commit"]>[0], "request">;
-  let cfg: AurotroneConfig;
+  let cfg: MaxConfig;
   let committer: WorkerTranscriptCommitter;
   let ledgerStore: WorkerTranscriptCommitStore;
   let unsubscribe: (() => void) | undefined;
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-worker-turn-"));
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "max-worker-turn-"));
+    vi.stubEnv("MAX_STATE_DIR", root);
     sessionsDir = path.join(root, "agents", "main", "sessions");
     storePath = path.join(sessionsDir, "sessions.json");
     cfg = {
@@ -132,7 +132,7 @@ describe("worker transcript commit application", () => {
       sessionTarget: { ...sessionTarget, expectedLifecycleRevision: "worker-original-revision" },
       assertCurrent: () => undefined,
     };
-    const database = openAurotroneStateDatabase();
+    const database = openMaxStateDatabase();
     stateDatabasePath = database.path;
     ledgerStore = createWorkerTranscriptCommitStore({ database });
     committer = createWorkerTranscriptCommitter({ store: ledgerStore });
@@ -143,8 +143,8 @@ describe("worker transcript commit application", () => {
     clearRuntimeConfigSnapshot();
     try {
       await waitForSessionTranscriptIndexReconcilesInStateDir(root);
-      await closeAurotroneAgentDatabasesAsync(root);
-      await closeAurotroneStateDatabaseByPathAsync(stateDatabasePath);
+      await closeMaxAgentDatabasesAsync(root);
+      await closeMaxStateDatabaseByPathAsync(stateDatabasePath);
       await fs.rm(root, { recursive: true, force: true });
     } finally {
       vi.unstubAllEnvs();
@@ -153,7 +153,7 @@ describe("worker transcript commit application", () => {
 
   it("commits through an admitted database alias without invalidating retained tool policy", async () => {
     const entry = loadSessionEntry(sessionTarget);
-    const databasePath = resolveAurotroneAgentSqlitePath(
+    const databasePath = resolveMaxAgentSqlitePath(
       toDatabaseOptions(resolveSqliteTranscriptScope(sessionTarget)),
     );
     const retained = retainPreparedSessionEntryPredicate({
@@ -591,7 +591,7 @@ describe("worker transcript commit application", () => {
   });
 
   it("rolls back the entire transcript batch when commit authority is revoked", async () => {
-    const databasePath = resolveAurotroneAgentSqlitePath(
+    const databasePath = resolveMaxAgentSqlitePath(
       toDatabaseOptions(resolveSqliteTranscriptScope(sessionTarget)),
     );
     let current = true;
@@ -782,12 +782,12 @@ describe("worker transcript commit application", () => {
     const reopened = await SessionManager.openAsync(sessionTarget);
     const deliveredMessage = {
       role: "assistant",
-      __aurotrone: { runId: IDENTITY.runId },
+      __max: { runId: IDENTITY.runId },
       content: [
         { type: "text", text: "Finished." },
         { type: "text", text: "Use `[[reply_to_current]]` literally." },
       ],
-      aurotroneDelivery: {
+      maxDelivery: {
         audioAsVoice: true,
         replyToId: "message-7",
         tts: {
@@ -800,18 +800,18 @@ describe("worker transcript commit application", () => {
     expect(reopened.getEntries()).toMatchObject([
       { message: { role: "user", content: [{ type: "text", text: literalUserText }] } },
       {
-        message: { role: "assistant", __aurotrone: { runId: IDENTITY.runId } },
+        message: { role: "assistant", __max: { runId: IDENTITY.runId } },
       },
       {
         message: {
           role: "toolResult",
-          __aurotrone: { runId: IDENTITY.runId },
+          __max: { runId: IDENTITY.runId },
           content: expect.arrayContaining([image]),
         },
       },
       { id: second.result.newLeafId, parentId: first.result.newLeafId, message: deliveredMessage },
     ]);
-    expect(reopened.getEntries()[0]).not.toHaveProperty("message.aurotroneDelivery");
+    expect(reopened.getEntries()[0]).not.toHaveProperty("message.maxDelivery");
     expect(reopened.getLeafId()).toBe(second.result.newLeafId);
     expect(updates).toHaveLength(4);
     for (const update of updates.slice(0, 3)) {
@@ -823,7 +823,7 @@ describe("worker transcript commit application", () => {
       messageSeq: 4,
       runId: IDENTITY.runId,
     });
-    expect(updates[0]?.message).not.toHaveProperty("aurotroneDelivery");
+    expect(updates[0]?.message).not.toHaveProperty("maxDelivery");
     expect(updates[1]?.message).not.toHaveProperty("itemId");
     expect(updates[1]).not.toHaveProperty("assistantItemIds");
     expect(reopened.getEntries()[1]).not.toHaveProperty("message.itemId");
@@ -919,7 +919,7 @@ describe("worker transcript commit application", () => {
         cwd: root,
       };
       const databaseOptions = toDatabaseOptions(resolveSqliteTranscriptScope(sessionTarget));
-      const prepared = runAurotroneAgentWriteTransaction(
+      const prepared = runMaxAgentWriteTransaction(
         () => prepareTranscriptCommit(input),
         databaseOptions,
       );
@@ -930,7 +930,7 @@ describe("worker transcript commit application", () => {
       if (replaceLifecycle) {
         await updateSessionEntry(sessionTarget, () => ({ lifecycleRevision: "replacement" }));
       }
-      const outcome = runAurotroneAgentWriteTransaction(
+      const outcome = runMaxAgentWriteTransaction(
         () => applyPreparedTranscriptCommit(input, prepared, input.messages, () => undefined),
         databaseOptions,
       );

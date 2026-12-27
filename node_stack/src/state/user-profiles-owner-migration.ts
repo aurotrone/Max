@@ -2,12 +2,12 @@ import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/sc
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { deferSqlitePostCommitPublication } from "../infra/sqlite-post-commit.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
-import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { withExistingMaxStateDatabaseReadOnly } from "./max-state-db-readonly.js";
+import { tableExists } from "./max-state-db-schema-helpers.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "./aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "./max-state-db.js";
 import {
   publishUserProfileAliasChange,
   publishUserProfileAuthorityChange,
@@ -28,21 +28,21 @@ function ownerRepairRequired(db: EngineConnection): boolean {
 }
 
 export function repairMergedGatewayOwnerProfile(
-  options: AurotroneStateDatabaseOptions & { shouldRepair: boolean },
+  options: MaxStateDatabaseOptions & { shouldRepair: boolean },
 ): { repaired: boolean; changes: string[]; warnings: string[] } {
   const unchanged = { repaired: false, changes: [], warnings: [] };
-  if (!withExistingAurotroneStateDatabaseReadOnly(({ db }) => ownerRepairRequired(db), options)) {
+  if (!withExistingMaxStateDatabaseReadOnly(({ db }) => ownerRepairRequired(db), options)) {
     return unchanged;
   }
   if (!options.shouldRepair) {
     return {
       ...unchanged,
       warnings: [
-        "The shared gateway owner profile requires repair. Run aurotrone doctor --fix, then reconnect.",
+        "The shared gateway owner profile requires repair. Run max doctor --fix, then reconnect.",
       ],
     };
   }
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       if (!ownerRepairRequired(db)) {
         return unchanged;

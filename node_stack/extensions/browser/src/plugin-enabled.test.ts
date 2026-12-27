@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { resolveBrowserPluginEnableState } from "./plugin-enabled.js";
 
@@ -13,7 +13,7 @@ describe("resolveBrowserPluginEnableState", () => {
             },
           },
         },
-      } as AurotroneConfig),
+      } as MaxConfig),
     ).toEqual({ enabled: false, reason: "disabled in config" });
   });
 });

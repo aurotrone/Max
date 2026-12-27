@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import type { GatewayEventFrame } from "../../api/gateway.ts";
@@ -10,7 +10,7 @@ import { sessionChanged, sessionRpcHarness } from "./session-rpc.test-support.ts
 
 const listed = (key: string, fields: Partial<GatewaySessionRow>, ts: number) =>
   sessionsResult([{ key, kind: "direct", ...fields }], ts);
-const worktree = { id: "wt-1", branch: "aurotrone/task", repoRoot: "/repo" };
+const worktree = { id: "wt-1", branch: "max/task", repoRoot: "/repo" };
 const placement = (key: string, fields: Partial<GatewaySessionRow>) =>
   listed(key, { updatedAt: 2, worktree, ...fields }, 2);
 const background = { reconciliation: "background" } as const;

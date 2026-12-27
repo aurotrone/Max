@@ -17,7 +17,7 @@ vi.mock("node:child_process", async (importOriginal) => ({
   spawn: mocks.spawn,
 }));
 vi.mock("../process/kill-tree.js", () => ({ signalProcessTree: mocks.signal }));
-vi.mock("./tmp-aurotrone-dir.js", () => ({ resolvePreferredAurotroneTmpDir: mocks.tmpdir }));
+vi.mock("./tmp-max-dir.js", () => ({ resolvePreferredMaxTmpDir: mocks.tmpdir }));
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let root: string;
@@ -65,7 +65,7 @@ const refusal = (name: string, reasons: unknown[] = []) =>
   invalid(name, { verdict: "refuse", reasons }, {}, 3);
 
 async function setMarker(marker: unknown): Promise<void> {
-  const manifest = { version: "2026.9.22", aurotrone: { updateAdmissionProtocol: marker } };
+  const manifest = { version: "2026.9.22", max: { updateAdmissionProtocol: marker } };
   await fs.writeFile(path.join(root, "package.json"), JSON.stringify(manifest));
 }
 
@@ -79,9 +79,9 @@ async function expectContextRemoved() {
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  const { resolvePreferredAurotroneTmpDir } =
-    await vi.importActual<typeof import("./tmp-aurotrone-dir.js")>("./tmp-aurotrone-dir.js");
-  root = tempDirs.make("update-candidate-admission-", resolvePreferredAurotroneTmpDir());
+  const { resolvePreferredMaxTmpDir } =
+    await vi.importActual<typeof import("./tmp-max-dir.js")>("./tmp-max-dir.js");
+  root = tempDirs.make("update-candidate-admission-", resolvePreferredMaxTmpDir());
   mocks.tmpdir.mockReturnValue(root);
   await fs.mkdir(path.join(root, "dist"));
   await fs.writeFile(path.join(root, "dist", "index.js"), "// candidate entry fixture");
@@ -97,7 +97,7 @@ beforeEach(async () => {
       globalRoot: path.join(root, "global"),
     },
     target: {
-      spec: "aurotrone@2026.9.22",
+      spec: "max@2026.9.22",
       version: "2026.9.22",
       source: "registry",
       channel: "stable",
@@ -182,39 +182,39 @@ it.each(["unknown-version", "artifact"] as const)(
     }
     const preservedEnv = {
       HOME: path.join(root, "home"),
-      AUROTRONE_HOME: path.join(root, "aurotrone-home"),
-      AUROTRONE_STATE_DIR: path.join(root, "live-state"),
-      AUROTRONE_CONFIG_PATH: path.join(root, "live-config.json"),
-      AUROTRONE_PROFILE: "work",
+      MAX_HOME: path.join(root, "max-home"),
+      MAX_STATE_DIR: path.join(root, "live-state"),
+      MAX_CONFIG_PATH: path.join(root, "live-config.json"),
+      MAX_PROFILE: "work",
       PROVIDER_API_KEY: "synthetic-provider-key",
     };
     const env = {
       ...preservedEnv,
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
-      AUROTRONE_UPDATE_RUN_ID: "inherited-run",
-      AUROTRONE_UPDATE_RUN_HANDOFF: "1",
-      AUROTRONE_UPDATE_POST_CORE: "1",
-      AUROTRONE_UPDATE_POST_CORE_RESULT_PATH: "inherited-result",
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "1",
-      AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-      AUROTRONE_UPDATE_EXECUTOR_GRANT: "inherited-grant",
-      AUROTRONE_CONTROL_PLANE_UPDATE_SENTINEL_META: "inherited-sentinel",
-      AUROTRONE_GATEWAY_SERVICE_PID: "789",
-      AUROTRONE_SYSTEMD_UNIT: "live.service",
-      AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.9.1",
-      aurotrone_compatibility_host_version: "2026.9.2",
-      AUROTRONE_DEV_SOURCE_ROOT: path.join(root, "old-source"),
-      aurotrone_dev_source_root: path.join(root, "old-source-alias"),
-      AUROTRONE_VERSION: "2026.9.3",
-      aurotrone_version: "2026.9.4",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "old-plugins"),
-      aurotrone_bundled_plugins_dir: path.join(root, "old-plugins-alias"),
+      MAX_UPDATE_IN_PROGRESS: "1",
+      MAX_UPDATE_RUN_ID: "inherited-run",
+      MAX_UPDATE_RUN_HANDOFF: "1",
+      MAX_UPDATE_POST_CORE: "1",
+      MAX_UPDATE_POST_CORE_RESULT_PATH: "inherited-result",
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "1",
+      MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+      MAX_UPDATE_EXECUTOR_GRANT: "inherited-grant",
+      MAX_CONTROL_PLANE_UPDATE_SENTINEL_META: "inherited-sentinel",
+      MAX_GATEWAY_SERVICE_PID: "789",
+      MAX_SYSTEMD_UNIT: "live.service",
+      MAX_COMPATIBILITY_HOST_VERSION: "2026.9.1",
+      max_compatibility_host_version: "2026.9.2",
+      MAX_DEV_SOURCE_ROOT: path.join(root, "old-source"),
+      max_dev_source_root: path.join(root, "old-source-alias"),
+      MAX_VERSION: "2026.9.3",
+      max_version: "2026.9.4",
+      MAX_BUNDLED_PLUGINS_DIR: path.join(root, "old-plugins"),
+      max_bundled_plugins_dir: path.join(root, "old-plugins-alias"),
       NODE_COMPILE_CACHE: path.join(root, "live-cache"),
       node_compile_cache: path.join(root, "live-cache-alias"),
       NODE_DISABLE_COMPILE_CACHE: "0",
       node_disable_compile_cache: "0",
-      AUROTRONE_NO_RESPAWN: "0",
-      aurotrone_no_respawn: "0",
+      MAX_NO_RESPAWN: "0",
+      max_no_respawn: "0",
     };
     const result = await run({ env, nodeRunner: "/selected/node" });
     expect(result).toEqual({ owner: "candidate", verdict: admit() });
@@ -237,13 +237,13 @@ it.each(["unknown-version", "artifact"] as const)(
     expect(childEnv).toEqual({
       ...preservedEnv,
       NODE_DISABLE_COMPILE_CACHE: "1",
-      AUROTRONE_DEV_SOURCE_ROOT: root,
-      ...(context.target.version === null ? {} : { AUROTRONE_VERSION: context.target.version }),
-      AUROTRONE_NO_RESPAWN: "1",
+      MAX_DEV_SOURCE_ROOT: root,
+      ...(context.target.version === null ? {} : { MAX_VERSION: context.target.version }),
+      MAX_NO_RESPAWN: "1",
     });
     expect(env).toMatchObject({
-      AUROTRONE_UPDATE_RUN_ID: "inherited-run",
-      AUROTRONE_DEV_SOURCE_ROOT: path.join(root, "old-source"),
+      MAX_UPDATE_RUN_ID: "inherited-run",
+      MAX_DEV_SOURCE_ROOT: path.join(root, "old-source"),
       NODE_COMPILE_CACHE: path.join(root, "live-cache"),
     });
     await expect(fs.access(path.dirname(contextPath))).rejects.toMatchObject({ code: "ENOENT" });

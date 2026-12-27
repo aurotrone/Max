@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, test } from "vitest";
 import {
   expectCronJobIdFromResponse,
@@ -31,7 +31,7 @@ test("explains how to correct an unreadable one-time schedule without changing s
     expect((await request("cron.get", { id })).payload).toEqual(original.payload);
 
     const message =
-      /^Aurotrone couldn’t read the scheduled time\. Enter a future date and time, such as (\S+)\.$/;
+      /^Max couldn’t read the scheduled time\. Enter a future date and time, such as (\S+)\.$/;
     for (const response of [add, update]) {
       expect(response).toMatchObject({
         ok: false,

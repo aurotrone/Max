@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { formatLocalDate, LOG_PREFIX, LOG_SUFFIX, ROLLING_LOG_FILE_RE } from "./log-file-shared.js";
 import { fileLogTransport } from "./logger-file-transport.js";
 
@@ -25,7 +25,7 @@ function encodeLogProfileSegment(profile: string): string {
 }
 
 function resolveLogProfileSegment(): string | null {
-  const profile = process.env.AUROTRONE_PROFILE?.trim();
+  const profile = process.env.MAX_PROFILE?.trim();
   if (!profile || profile.toLowerCase() === "default") {
     return null;
   }
@@ -44,7 +44,7 @@ export function resolveDefaultRollingLogFileName(): string {
 }
 
 export async function resolveConfiguredLogFilePath(
-  config?: AurotroneConfig | null,
+  config?: MaxConfig | null,
 ): Promise<string> {
   return (
     config?.logging?.file ??

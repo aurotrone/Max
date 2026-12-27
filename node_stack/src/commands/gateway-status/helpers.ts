@@ -1,8 +1,8 @@
-import { parseStrictInteger } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { parseStrictInteger } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { colorize, theme } from "../../../packages/terminal-core/src/theme.js";
 import { resolveGatewayPort } from "../../config/config.js";
-import type { AurotroneConfig, ConfigFileSnapshot } from "../../config/types.js";
+import type { MaxConfig, ConfigFileSnapshot } from "../../config/types.js";
 import { hasConfiguredSecretInput } from "../../config/types.secrets.js";
 import { resolveGatewayProbeSurfaceAuth } from "../../gateway/auth-surface-resolution.js";
 import { isLoopbackHost } from "../../gateway/net.js";
@@ -53,7 +53,7 @@ function normalizeWsUrl(value: string): string | null {
 }
 
 export function resolveTargets(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   explicitUrl?: string,
   localPortOverride?: number,
 ): GatewayStatusTarget[] {
@@ -123,7 +123,7 @@ export function sanitizeSshTarget(value: unknown): string | null {
 }
 
 export async function resolveAuthForTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   target: GatewayStatusTarget,
   overrides: { token?: string; password?: string },
 ): Promise<{ token?: string; password?: string; diagnostics?: string[] }> {

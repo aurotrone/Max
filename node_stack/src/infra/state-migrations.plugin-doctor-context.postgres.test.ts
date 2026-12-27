@@ -4,14 +4,14 @@ import { DatabaseSync } from "node:sqlite";
 import { getEnvironmentData } from "node:worker_threads";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { installDatabaseProcessRole } from "./database-engine/admission-scope.js";
 import { withDatabaseEngineSelection } from "./database-engine/context.js";
 import { resolveDatabaseFamilyEngines } from "./database-engine/registry.js";
 import { createPluginDoctorStateMigrationContext } from "./state-migrations.plugin-doctor-context.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 describe.skipIf(!connection)("plugin Doctor pagination on PostgreSQL state", () => {
@@ -25,7 +25,7 @@ describe.skipIf(!connection)("plugin Doctor pagination on PostgreSQL state", () 
   });
 
   it("continues after an exact key without losing keys sharing its prefix", async () => {
-    await withAurotroneTestState({ label: "doctor-pagination", applyEnv: false }, async (state) => {
+    await withMaxTestState({ label: "doctor-pagination", applyEnv: false }, async (state) => {
       await withDatabaseEngineSelection(
         {
           effectiveEngines: resolveDatabaseFamilyEngines({
@@ -55,11 +55,11 @@ describe.skipIf(!connection)("plugin Doctor pagination on PostgreSQL state", () 
             expect(read("binding:a")).toEqual(["binding:a0", "binding:b"]);
             expect(read("binding:b")).toEqual([]);
           } finally {
-            await closeAurotroneStateDatabaseAsync();
-            const anchorPath = path.join(state.stateDir, "state", "aurotrone.sqlite");
+            await closeMaxStateDatabaseAsync();
+            const anchorPath = path.join(state.stateDir, "state", "max.sqlite");
             if (existsSync(anchorPath)) {
               using anchor = new DatabaseSync(anchorPath, { readOnly: true });
-              const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get() as
+              const row = anchor.prepare("SELECT schema FROM max_engine_anchor").get() as
                 | { schema: string }
                 | undefined;
               if (row) {

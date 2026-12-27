@@ -5,10 +5,10 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const bundleId = "ai.aurotronefoundation.app";
+const bundleId = "ai.maxfoundation.app";
 
 function fixture() {
-  const root = tempDirs.make("aurotrone-ios-run-");
+  const root = tempDirs.make("max-ios-run-");
   const scripts = path.join(root, "scripts");
   const bin = path.join(root, "bin");
   for (const dir of [scripts, bin, path.join(root, "apps/ios")]) {
@@ -28,14 +28,14 @@ const args = process.argv.slice(3);
 const env = process.env;
 const log = (value) => appendFileSync(${JSON.stringify(log)}, value + "\\n");
 if (!["simctl", "plistbuddy"].includes(name) &&
-    (env.AUROTRONE_SIMULATOR_PUSH_PROOF_SECRET || env.CUSTOM_SIMULATOR_PUSH_PROOF_SECRET)) {
+    (env.MAX_SIMULATOR_PUSH_PROOF_SECRET || env.CUSTOM_SIMULATOR_PUSH_PROOF_SECRET)) {
   log(name + "-proof-env leaked");
 }
 if (["xcodegen", "xcodebuild", "simctl"].includes(name)) log(name + " " + args.join(" "));
 if (name === "write-swift-filelist") log(name);
 if (name === "xcodebuild") {
   const option = (flag) => args[args.indexOf(flag) + 1];
-  const app = path.join(option("-derivedDataPath"), "Build/Products", option("-configuration") + "-iphonesimulator/Aurotrone.app");
+  const app = path.join(option("-derivedDataPath"), "Build/Products", option("-configuration") + "-iphonesimulator/Max.app");
   mkdirSync(app, { recursive: true });
   writeFileSync(path.join(app, "Info.plist"), '<key>CFBundleIdentifier</key><string>${bundleId}</string>');
 }
@@ -44,7 +44,7 @@ if (name === "plistbuddy") {
   if (match) console.log(match[1]);
 }
 if (name === "simctl" && args[0] === "launch") {
-  log("simctl-launch-proof " + (env.SIMCTL_CHILD_AUROTRONE_SIMULATOR_PUSH_PROOF_SECRET ? "set" : "unset"));
+  log("simctl-launch-proof " + (env.SIMCTL_CHILD_MAX_SIMULATOR_PUSH_PROOF_SECRET ? "set" : "unset"));
 }
 if (name === "simctl" && args[0] === "boot" && ["booted", "fail"].includes(env.SIMCTL_BOOT_MODE)) {
   console.error("Unable to boot device in current state: " + (env.SIMCTL_BOOT_MODE === "booted" ? "Booted" : "Shutdown"));
@@ -100,10 +100,10 @@ it.each([true, false])("isolates simulator proof secrets with sandbox mode=%s", 
     custom = "y".repeat(32);
   f.run(
     {
-      AUROTRONE_SIMULATOR_PUSH_PROOF_SECRET: secret,
+      MAX_SIMULATOR_PUSH_PROOF_SECRET: secret,
       SIMCTL_BOOT_MODE: "booted",
       ...(!sandbox && {
-        AUROTRONE_SIMULATOR_PUSH_PROOF_SECRET_ENV: "CUSTOM_SIMULATOR_PUSH_PROOF_SECRET",
+        MAX_SIMULATOR_PUSH_PROOF_SECRET_ENV: "CUSTOM_SIMULATOR_PUSH_PROOF_SECRET",
         CUSTOM_SIMULATOR_PUSH_PROOF_SECRET: custom,
       }),
     },
@@ -111,9 +111,9 @@ it.each([true, false])("isolates simulator proof secrets with sandbox mode=%s", 
   );
   const log = f.log();
   if (sandbox) {
-    expect(log).toContain("AUROTRONE_PUSH_MODE=simulatorSandbox");
+    expect(log).toContain("MAX_PUSH_MODE=simulatorSandbox");
     expect(log).toContain(
-      "AUROTRONE_PUSH_RELAY_BASE_URL=https://ios-push-relay-sandbox.aurotrone.ai",
+      "MAX_PUSH_RELAY_BASE_URL=https://ios-push-relay-sandbox.max.ai",
     );
   }
   expect(log).toContain(`simctl launch iPhone 17 ${bundleId}`);

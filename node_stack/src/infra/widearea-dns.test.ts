@@ -17,15 +17,15 @@ import {
 const replaceFileAtomicMock = vi.hoisted(() => vi.fn());
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-vi.mock("@aurotrone/fs-safe/atomic", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/fs-safe/atomic")>()),
+vi.mock("@max/fs-safe/atomic", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/fs-safe/atomic")>()),
   replaceFileAtomic: replaceFileAtomicMock,
 }));
 
 const baseZoneOpts: WideAreaGatewayZoneOpts = {
-  domain: "aurotrone.internal.",
+  domain: "max.internal.",
   gatewayPort: 18789,
-  displayName: "Mac Studio (Aurotrone)",
+  displayName: "Mac Studio (Max)",
   tailnetIPv4: "100.123.224.76",
 };
 const zonePath = getWideAreaZonePath(baseZoneOpts.domain);
@@ -45,34 +45,34 @@ afterEach(() => {
 });
 
 it("returns null for invalid env domains", () => {
-  vi.stubEnv("AUROTRONE_WIDE_AREA_DOMAIN", "foo/bar");
+  vi.stubEnv("MAX_WIDE_AREA_DOMAIN", "foo/bar");
   expect(resolveWideAreaDiscoveryDomain()).toBeNull();
 });
 
 it("renders gateway DNS-SD records", () => {
   vi.spyOn(os, "hostname").mockReturnValue("Studio London");
   const txt = renderZoneText({
-    domain: "aurotrone.internal",
-    displayName: "  Mac Studio (Aurotrone)  ",
+    domain: "max.internal",
+    displayName: "  Mac Studio (Max)  ",
     tailnetIPv6: "fd7a:115c:a1e0::8801:e04c",
     sshPort: 22,
-    cliPath: " /opt/homebrew/bin/aurotrone ",
+    cliPath: " /opt/homebrew/bin/max ",
     gatewayTlsEnabled: true,
     gatewayTlsFingerprintSha256: "abc123",
     gatewayDirectReachable: true,
     tailnetDns: " tailnet.ts.net ",
   });
   for (const record of [
-    `$ORIGIN aurotrone.internal.`,
+    `$ORIGIN max.internal.`,
     `studio-london IN A 100.123.224.76`,
     `studio-london IN AAAA fd7a:115c:a1e0::8801:e04c`,
-    `_aurotrone-gw._tcp IN PTR studio-london-gateway._aurotrone-gw._tcp`,
-    `studio-london-gateway._aurotrone-gw._tcp IN SRV 0 0 18789 studio-london`,
-    `displayName=Mac Studio (Aurotrone)`,
+    `_max-gw._tcp IN PTR studio-london-gateway._max-gw._tcp`,
+    `studio-london-gateway._max-gw._tcp IN SRV 0 0 18789 studio-london`,
+    `displayName=Mac Studio (Max)`,
     `gatewayPort=18789`,
     `sshPort=22`,
-    `cliPath=/opt/homebrew/bin/aurotrone`,
-    `studio-london-gateway._aurotrone-gw._tcp IN TXT`,
+    `cliPath=/opt/homebrew/bin/max`,
+    `studio-london-gateway._max-gw._tcp IN TXT`,
     `gatewayTls=1`,
     `gatewayTlsSha256=abc123`,
     `gatewayDirectReachable=1`,
@@ -106,7 +106,7 @@ it("creates the zone when no previous file exists", async () => {
     preserveExistingMode: true,
     syncTempFile: true,
     syncParentDir: true,
-    tempPrefix: ".aurotrone-dns-zone",
+    tempPrefix: ".max-dns-zone",
   });
 });
 
@@ -126,12 +126,12 @@ it("skips rewriting unchanged content", async () => {
 });
 
 it("publishes a complete zone without synchronously flushing the main thread", async () => {
-  const directory = tempDirs.make("aurotrone-widearea-dns-async-");
+  const directory = tempDirs.make("max-widearea-dns-async-");
   const target = path.join(directory, "zone.db");
-  const next = "; replacement zone\n$ORIGIN aurotrone.internal.\n";
+  const next = "; replacement zone\n$ORIGIN max.internal.\n";
   fs.writeFileSync(target, "; previous zone\n", { mode: 0o640 });
-  const atomic = await vi.importActual<typeof import("@aurotrone/fs-safe/atomic")>(
-    "@aurotrone/fs-safe/atomic",
+  const atomic = await vi.importActual<typeof import("@max/fs-safe/atomic")>(
+    "@max/fs-safe/atomic",
   );
   replaceFileAtomicMock.mockImplementationOnce(atomic.replaceFileAtomic);
   using sync = vi.spyOn(fs, "fsyncSync");
@@ -145,10 +145,10 @@ it("publishes a complete zone without synchronously flushing the main thread", a
 });
 
 it.runIf(process.platform !== "win32")("preserves the zone after an OS file-size failure", () => {
-  const stateDir = tempDirs.make("aurotrone-widearea-dns-fault-");
+  const stateDir = tempDirs.make("max-widearea-dns-fault-");
   const dnsDir = path.join(stateDir, "dns");
-  const faultZonePath = path.join(dnsDir, "aurotrone.internal.db");
-  const previous = "; previous valid zone\n$ORIGIN aurotrone.internal.\n";
+  const faultZonePath = path.join(dnsDir, "max.internal.db");
+  const previous = "; previous valid zone\n$ORIGIN max.internal.\n";
   fs.mkdirSync(dnsDir);
   fs.writeFileSync(faultZonePath, previous, { mode: 0o640 });
 
@@ -157,7 +157,7 @@ it.runIf(process.platform !== "win32")("preserves the zone after an OS file-size
           const { writeWideAreaGatewayZone } = await import(${JSON.stringify(moduleUrl)});
           try {
             await writeWideAreaGatewayZone({
-              domain: "aurotrone.internal",
+              domain: "max.internal",
               gatewayPort: 18789,
               displayName: "X".repeat(8192),
               tailnetIPv4: "100.64.0.1",
@@ -175,7 +175,7 @@ it.runIf(process.platform !== "win32")("preserves the zone after an OS file-size
     [
       "-c",
       'ulimit -f 1; exec "$@"',
-      "aurotrone-widearea-dns-fault",
+      "max-widearea-dns-fault",
       process.execPath,
       "--import",
       "tsx",
@@ -186,12 +186,12 @@ it.runIf(process.platform !== "win32")("preserves the zone after an OS file-size
     {
       cwd: process.cwd(),
       encoding: "utf8",
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
     },
   );
 
   expect(child.status, child.stderr).toBe(0);
   expect(fs.readFileSync(faultZonePath, "utf8")).toBe(previous);
   expect(fs.statSync(faultZonePath).mode & 0o777).toBe(0o640);
-  expect(fs.readdirSync(dnsDir)).toEqual(["aurotrone.internal.db"]);
+  expect(fs.readdirSync(dnsDir)).toEqual(["max.internal.db"]);
 });

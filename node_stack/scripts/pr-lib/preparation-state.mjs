@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const executable = process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git";
+const executable = process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git";
 const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 const oidPattern = /^[a-f0-9]{40}$/u;
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -42,12 +42,12 @@ export function readRegular(path) {
 }
 
 export function requireOperationOwner(pr, root, lockRef, lockOid) {
-  if (lockRef !== `refs/aurotrone/pr-operation-locks/${pr}` || !oidPattern.test(lockOid)) {
+  if (lockRef !== `refs/max/pr-operation-locks/${pr}` || !oidPattern.test(lockOid)) {
     throw new Error("Missing baseline transition operation owner.");
   }
   execFileSync("bash", [
     "-c",
-    'source "$1"; pr_git() { "${AUROTRONE_PR_GIT:-${GIT_EXEC:-git}}" "$@"; }; pr_operation_lock_owner_is_current "$2" "$3" "$4"',
+    'source "$1"; pr_git() { "${MAX_PR_GIT:-${GIT_EXEC:-git}}" "$@"; }; pr_operation_lock_owner_is_current "$2" "$3" "$4"',
     "baseline-operation-owner",
     fileURLToPath(new URL("./operation-lock.sh", import.meta.url)),
     root,

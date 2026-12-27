@@ -8,9 +8,9 @@ import {
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.native.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { retainSessionListForegroundWork } from "../session-projection-work.js";
 import { getSessionRowProjection } from "../session-row-projection-access.js";
 import {
@@ -28,15 +28,15 @@ function seed(name: string, patch: Partial<SessionEntry> = {}, agentId = "main")
 }
 
 function archiveConfig(
-  agents: AurotroneConfig["agents"] = { entries: { main: {} } },
-  gateway?: AurotroneConfig["gateway"],
+  agents: MaxConfig["agents"] = { entries: { main: {} } },
+  gateway?: MaxConfig["gateway"],
 ) {
   const cfg = { agents, ...(gateway ? { gateway } : {}) };
   setRuntimeConfigSnapshot(cfg);
   return cfg;
 }
 
-async function archiveProjection(cfg: AurotroneConfig, viewer = "archive-viewer") {
+async function archiveProjection(cfg: MaxConfig, viewer = "archive-viewer") {
   const release = retainSessionListForegroundWork();
   const context = requestContext(cfg);
   await initializeSessionReadContext(context);
@@ -55,7 +55,7 @@ async function archiveProjection(cfg: AurotroneConfig, viewer = "archive-viewer"
   };
 }
 
-const readerRoles: NonNullable<AurotroneConfig["gateway"]>["roles"] = {
+const readerRoles: NonNullable<MaxConfig["gateway"]>["roles"] = {
   default: "reader",
   definitions: {
     reader: { agents: "*", scopes: ["operator.read"], sessions: { others: "view" } },
@@ -63,7 +63,7 @@ const readerRoles: NonNullable<AurotroneConfig["gateway"]>["roles"] = {
 };
 
 it("pages and searches archived sessions without materializing excluded candidates", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const cfg = archiveConfig({
       defaults: { model: { primary: "anthropic/claude-sonnet-4-5" } },
       entries: { main: {} },
@@ -94,7 +94,7 @@ it("pages and searches archived sessions without materializing excluded candidat
   }));
 
 it("keeps archived visibility and membership current without warming hidden rows", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const cfg = archiveConfig(undefined, { roles: readerRoles });
     const viewer = ensureProfileForEmail("archive-viewer@example.test").id;
     const owner = ensureProfileForEmail("archive-owner@example.test").id;
@@ -128,8 +128,8 @@ it("keeps archived visibility and membership current without warming hidden rows
   }));
 
 it("hides cold archived cross-agent swarm children from a global parent", () =>
-  withAurotroneTestState(
-    { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
+  withMaxTestState(
+    { scenario: "minimal", env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     async () => {
       const cfg = archiveConfig(
         {

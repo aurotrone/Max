@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { getAtPath, parseConfigSetPath } from "../cli/config-cli-path.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import { coerceSecretRef } from "../config/types.secrets.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -108,7 +108,7 @@ export async function resolveChannelSetupState() {
 }
 
 export function formatChannelDocsUrl(docsPath: string): string {
-  return `https://docs.aurotrone.ai${docsPath.startsWith("/") ? docsPath : `/${docsPath}`}`;
+  return `https://docs.max.ai${docsPath.startsWith("/") ? docsPath : `/${docsPath}`}`;
 }
 
 export function formatConfigValidationLine(snapshot: ConfigFileSnapshot): string {
@@ -184,7 +184,7 @@ export function getRegularAgentSetupNotice(
   if (primaryModel || !utilityModel) {
     return undefined;
   }
-  return "Your setup and utility model is ready, but this agent needs a primary model. Choose one in Model Setup or run `aurotrone onboard`; you can continue setup here in the meantime.";
+  return "Your setup and utility model is ready, but this agent needs a primary model. Choose one in Model Setup or run `max onboard`; you can continue setup here in the meantime.";
 }
 
 export type ExecuteOptions = {
@@ -226,7 +226,7 @@ export async function applyPersistentOperation(params: {
     runtime.log(message);
     return { applied: false, message };
   }
-  runtime.log(`[aurotrone] running: ${auditOperation}`);
+  runtime.log(`[max] running: ${auditOperation}`);
   const { readConfigFileSnapshot } = await import("../config/config.js");
   const before = await readConfigFileSnapshot();
   const assertPersistentApply = opts.beforePersistentApply;
@@ -252,10 +252,10 @@ export async function applyPersistentOperation(params: {
     });
   } catch (error) {
     runtime.error(
-      `${outcome.summary}, but Aurotrone could not record its audit entry: ${formatErrorMessage(error)}`,
+      `${outcome.summary}, but Max could not record its audit entry: ${formatErrorMessage(error)}`,
     );
   }
-  runtime.log(`[aurotrone] done: ${auditOperation}`);
+  runtime.log(`[max] done: ${auditOperation}`);
   runtime.log(
     `Completed only ${auditOperation}. Other requested actions are not done unless separately confirmed.`,
   );
@@ -319,7 +319,7 @@ export async function runConfigSetOperation(params: {
     writeSecretStoreEntryForConfigRef({
       baseName: operation.id,
       value: secret,
-      updatedBy: "aurotrone",
+      updatedBy: "max",
       ...(ctx.assertPersistentApply ? { assertCurrent: ctx.assertPersistentApply } : {}),
     }),
   );
@@ -372,14 +372,14 @@ async function verifyCurrentSetupInference(runtime: RuntimeEnv): Promise<{
   const before = await readConfigFileSnapshot();
   if (!before.exists || !before.valid) {
     throw new Error(
-      "Aurotrone setup requires a valid configured inference route. Run `aurotrone onboard` on the machine running Aurotrone, then retry.",
+      "Max setup requires a valid configured inference route. Run `max onboard` on the machine running Max, then retry.",
     );
   }
   const beforeConfig = before.runtimeConfig ?? before.config;
   const beforeRoute = await projectInferenceRoute(beforeConfig);
   if (!beforeRoute.route) {
     throw new Error(
-      "Aurotrone setup requires working inference first. Run `aurotrone onboard` on the machine running Aurotrone, then retry.",
+      "Max setup requires working inference first. Run `max onboard` on the machine running Max, then retry.",
     );
   }
   const { verifySetupInferenceConfig } = await import("./setup-inference.js");
@@ -390,7 +390,7 @@ async function verifyCurrentSetupInference(runtime: RuntimeEnv): Promise<{
   });
   if (!verification.ok) {
     throw new Error(
-      `Aurotrone setup requires working inference first. The configured route failed a live check: ${verification.error} Run \`aurotrone onboard\` on the machine running Aurotrone, then retry.`,
+      `Max setup requires working inference first. The configured route failed a live check: ${verification.error} Run \`max onboard\` on the machine running Max, then retry.`,
     );
   }
 
@@ -427,13 +427,13 @@ export async function executeSetup(
   const modelRole = overview.defaultModel ? "default" : "setup";
   if (!setupModel) {
     throw new Error(
-      "Aurotrone setup requires working inference first. Run `aurotrone onboard` on the machine running Aurotrone to configure and verify a default model, then start Aurotrone again.",
+      "Max setup requires working inference first. Run `max onboard` on the machine running Max to configure and verify a default model, then start Max again.",
     );
   }
   const requestedModel = operation.model?.trim();
   if (requestedModel && requestedModel !== setupModel) {
     throw new Error(
-      `Aurotrone setup will preserve the verified ${modelRole} model ${setupModel}. Staging, live-testing, and saving a different inference route is \`aurotrone onboard\` on the machine running Aurotrone.`,
+      `Max setup will preserve the verified ${modelRole} model ${setupModel}. Staging, live-testing, and saving a different inference route is \`max onboard\` on the machine running Max.`,
     );
   }
   if (!opts.approved) {
@@ -447,11 +447,11 @@ export async function executeSetup(
   const verified = await verifyCurrentSetupInference(runtime);
   if (requestedModel && requestedModel !== verified.modelRef) {
     throw new Error(
-      `The verified default model is now ${verified.modelRef}, not ${requestedModel}. Review the current route, or run \`aurotrone onboard\` on the machine running Aurotrone, before retrying setup.`,
+      `The verified default model is now ${verified.modelRef}, not ${requestedModel}. Review the current route, or run \`max onboard\` on the machine running Max, before retrying setup.`,
     );
   }
   return await applyPersistentOperation({
-    auditOperation: "aurotrone.setup",
+    auditOperation: "max.setup",
     operation,
     runtime,
     opts,
@@ -522,7 +522,7 @@ export async function executeSetDefaultModel(
       const { mutateConfigFile } = await import("../config/config.js");
       const { createSystemAgentModelSelectionUpdater } = await import("./setup-model-selection.js");
       const targetAgentId = operation.agentId;
-      const projectRoute = (config: AurotroneConfig) => projectInferenceRoute(config, targetAgentId);
+      const projectRoute = (config: MaxConfig) => projectInferenceRoute(config, targetAgentId);
       const selectModel = await createSystemAgentModelSelectionUpdater({
         model: operation.model,
         ...(targetAgentId ? { targetAgentId } : {}),

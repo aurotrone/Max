@@ -6,7 +6,7 @@ import {
   ensureOnboardingPluginInstalled,
   type OnboardingPluginInstallEntry,
 } from "../commands/onboarding-plugin-install.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { fetchAuroHubSkillVerification } from "../infra/aurohub-skills.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { scanInstalledApps } from "../infra/installed-apps.js";
@@ -54,11 +54,11 @@ async function isAuroHubSkillInstalled(params: {
 }
 
 export type SetupAppRecommendationsOutcome = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   commitResult: () => Promise<void>;
 };
 
-function unchangedOutcome(config: AurotroneConfig): SetupAppRecommendationsOutcome {
+function unchangedOutcome(config: MaxConfig): SetupAppRecommendationsOutcome {
   return { config, commitResult: async () => undefined };
 }
 
@@ -99,7 +99,7 @@ function uniqueSelectedMatches(
 }
 
 export async function setupAppRecommendations(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   prompter: WizardPrompter;
   runtime: RuntimeEnv;
   workspaceDir: string;

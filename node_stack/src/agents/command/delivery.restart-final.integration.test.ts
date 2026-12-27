@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { getCommandOwnerAuthority } from "../../auto-reply/command-owner-authority.js";
@@ -29,13 +29,13 @@ import {
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import {
   unlinkUserChannelIdentity,
   publishUserChannelPolicyInDatabase,
@@ -45,9 +45,9 @@ import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { drainSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { createAgentRunRestartAbortError } from "../run-termination.js";
@@ -61,9 +61,9 @@ import {
 
 const COMMAND_OWNER_OUTBOUND_DELIVERY_QUEUE_NAME = "outbound-command-owner-v1";
 const privatePaths = vi.hoisted(() => ({ root: undefined as string | undefined }));
-vi.mock("../../infra/tmp-aurotrone-dir.js", () => ({
-  DEFAULT_POSIX_TMP_ROOT: "/tmp/aurotrone",
-  resolvePreferredAurotroneTmpDir: () => {
+vi.mock("../../infra/tmp-max-dir.js", () => ({
+  DEFAULT_POSIX_TMP_ROOT: "/tmp/max",
+  resolvePreferredMaxTmpDir: () => {
     if (!privatePaths.root) {
       throw new Error("Private restart-final handoff root is not installed");
     }
@@ -71,10 +71,10 @@ vi.mock("../../infra/tmp-aurotrone-dir.js", () => ({
   },
 }));
 
-let suiteState: AurotroneTestState;
+let suiteState: MaxTestState;
 let ingress: Awaited<ReturnType<typeof createAdminIngressFixture>> | undefined;
 beforeAll(async () => {
-  suiteState = await createAurotroneTestState({ scenario: "minimal" });
+  suiteState = await createMaxTestState({ scenario: "minimal" });
 });
 afterAll(async () => {
   await suiteState.cleanup();
@@ -82,7 +82,7 @@ afterAll(async () => {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(async () => {
-  const root = fs.realpathSync(tempDirs.make("aurotrone-restart-final-"));
+  const root = fs.realpathSync(tempDirs.make("max-restart-final-"));
   privatePaths.root = root;
   const databasePath = resolveManagedUpdateLeaseDatabasePath();
   expect(databasePath).toBe(path.join(root, "managed-update-handoffs.sqlite"));
@@ -188,12 +188,12 @@ it.each(
       "Channel owner was not admitted",
     );
     expect(owner.isCurrent()).toBe(true);
-    expect(process.env.AUROTRONE_STATE_DIR).toBe(state.stateDir);
+    expect(process.env.MAX_STATE_DIR).toBe(state.stateDir);
     const databasePaths: [string, string][] = [
-      [resolveAurotroneStateSqlitePath(), state.statePath("state", "aurotrone.sqlite")],
+      [resolveMaxStateSqlitePath(), state.statePath("state", "max.sqlite")],
       [
-        resolveAurotroneAgentSqlitePath({ agentId: "main" }),
-        path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+        resolveMaxAgentSqlitePath({ agentId: "main" }),
+        path.join(state.agentDir(), "max-agent.sqlite"),
       ],
     ];
     for (const [databasePath, expectedPath] of databasePaths) {
@@ -356,7 +356,7 @@ it.each(
         roles.definitions.admin!.scopes = ["operator.read"];
         await activatePolicy({ roles });
       } else if (boundary === "restart-configured-older-writer") {
-        runAurotroneStateWriteTransaction(({ db }) =>
+        runMaxStateWriteTransaction(({ db }) =>
           publishUserChannelPolicyInDatabase(
             db,
             resolveUserChannelAuthorizationPolicy(cfg.gateway),
@@ -375,7 +375,7 @@ it.each(
         setUserProfileRole(admin.profile.id, "member");
       }
       if (boundary.endsWith("reference")) {
-        const db = requireNativeSqliteDatabase(openAurotroneStateDatabase().db);
+        const db = requireNativeSqliteDatabase(openMaxStateDatabase().db);
         const rows = db
           .prepare(
             "SELECT id, json_remove(entry_json, '$.deliveryCompletion.commandOwnerReference') AS entry_json FROM delivery_queue_entries WHERE queue_name = ?",
@@ -406,7 +406,7 @@ it.each(
         : [];
       const markerKind = loadSessionEntry(target)?.pendingFinalDelivery?.kind;
       if (boundary === "restart-retained-lifecycle") {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
       const mayRecover =
         recoverable &&

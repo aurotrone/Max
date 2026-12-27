@@ -1,8 +1,8 @@
 {
-  "name": "@aurotrone/oc-path",
+  "name": "@max/oc-path",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone oc:// workspace path plugin",
+  "description": "Max oc:// workspace path plugin",
   "type": "module",
   "dependencies": {
     "diff": "9.0.0",
@@ -11,18 +11,18 @@
     "yaml": "2.9.1"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

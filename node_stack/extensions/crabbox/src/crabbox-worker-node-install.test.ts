@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { runInNewContext } from "node:vm";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCrabboxNodeRuntimeSetup } from "./crabbox-worker-node-enrollment.js";
 import {
@@ -79,7 +79,7 @@ describe.each(["linux", "win32"])("%s bootstrap install settlement", (platform) 
         return current;
       };
       const output: string[] = [];
-      const runtimeRoot = path.join(home, ".aurotrone-worker", "node-runtimes");
+      const runtimeRoot = path.join(home, ".max-worker", "node-runtimes");
       const running = runInNewContext(Buffer.from(encoded, "base64").toString("utf8"), {
         Buffer,
         URL,

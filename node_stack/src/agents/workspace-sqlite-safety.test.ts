@@ -2,14 +2,14 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { makeTempWorkspace } from "../test-helpers/workspace.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { resetLegacyWorkspaceStateCheckForTest } from "./workspace-legacy-state.test-support.js";
 import { resolveWorkspaceStateIdentity } from "./workspace-state-identity.js";
 import { mergeWorkspaceSetupState, readWorkspaceStateSnapshot } from "./workspace-state-store.js";
@@ -21,20 +21,20 @@ import {
   WORKSPACE_VANISHED_ERROR_CODE,
 } from "./workspace.js";
 
-let testState: AurotroneTestState | undefined;
+let testState: MaxTestState | undefined;
 let tempDir: string;
 
 beforeEach(async () => {
   resetLegacyWorkspaceStateCheckForTest();
-  testState = await createAurotroneTestState({
+  testState = await createMaxTestState({
     layout: "state-only",
-    prefix: "aurotrone-workspace-sqlite-safety-",
+    prefix: "max-workspace-sqlite-safety-",
   });
-  tempDir = await makeTempWorkspace("aurotrone-workspace-");
+  tempDir = await makeTempWorkspace("max-workspace-");
 });
 
 afterEach(async () => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   resetLegacyWorkspaceStateCheckForTest();
   await testState?.cleanup();
   testState = undefined;
@@ -42,7 +42,7 @@ afterEach(async () => {
 
 function deleteWorkspaceAttestation(workspaceDir: string): void {
   const key = resolveWorkspaceStateIdentity(workspaceDir).workspaceKey;
-  const db = openAurotroneStateDatabase().db;
+  const db = openMaxStateDatabase().db;
   db.prepare(
     `UPDATE workspace_setup_state
         SET attested_at_ms = NULL, attestation_updated_at_ms = NULL
@@ -73,7 +73,7 @@ it.each([false, true])("clears expired remnants (attested: %s)", async (attested
   await seed(tempDir);
   const key = resolveWorkspaceStateIdentity(tempDir).workspaceKey;
   const expiredAtMs = Date.now() - 25 * 60 * 60 * 1000;
-  const db = openAurotroneStateDatabase().db;
+  const db = openMaxStateDatabase().db;
   if (attested) {
     db.prepare(
       "UPDATE workspace_setup_state SET attested_at_ms = ?, attestation_updated_at_ms = ? WHERE workspace_key = ?",

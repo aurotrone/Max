@@ -1,4 +1,4 @@
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "max/plugin-sdk/reply-payload";
 import { expect, it } from "vitest";
 import {
   describeTelegramDispatch,

@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeEach, vi } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import type {
   WorkerDesktopEndpoint,
   WorkerNodeEnrollment,
@@ -15,12 +15,12 @@ import type {
   WorkerSshEndpoint,
 } from "../../plugins/types.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseByPathAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseByPathAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import type { WorkerInstallationArtifact } from "./bundle.js";
@@ -49,7 +49,7 @@ export type WorkerEnvironmentServiceError = Error & { code: string };
 export const SSH_ENDPOINT: WorkerSshEndpoint = {
   host: "worker.example.test",
   port: 22,
-  user: "aurotrone",
+  user: "max",
   hostKey: HOST_KEY,
   keyRef: { source: "file", provider: "worker-keys", id: "/development-key" },
 };
@@ -60,24 +60,24 @@ export const DESKTOP: WorkerDesktopEndpoint = {
   apps: [
     {
       id: "browser",
-      executablePath: "/usr/local/bin/aurotrone-worker-browser",
+      executablePath: "/usr/local/bin/max-worker-browser",
       cdpPort: 9222,
     },
-    { id: "terminal", executablePath: "/usr/local/bin/aurotrone-worker-terminal" },
+    { id: "terminal", executablePath: "/usr/local/bin/max-worker-terminal" },
   ],
 };
 export const BUNDLE_HASH = "a".repeat(64);
 export const BOOTSTRAP_RECEIPT = {
   bundleHash: BUNDLE_HASH,
-  aurotroneVersion: "2026.7.2",
+  maxVersion: "2026.7.2",
   protocolFeatures: [],
 };
 export const NODE_BOOTSTRAP: WorkerNodeEnrollment["nodeBootstrap"] = {
-  url: `https://gateway.example.test/__aurotrone__/worker-bootstrap/artifacts/${"b".repeat(64)}`,
+  url: `https://gateway.example.test/__max__/worker-bootstrap/artifacts/${"b".repeat(64)}`,
   token: "t".repeat(43),
   sha256: "b".repeat(64),
   bytes: 1,
-  aurotroneVersion: "2026.8.1",
+  maxVersion: "2026.8.1",
   enabledPluginIds: ["runtime-plugin"],
 };
 export const BUNDLE_ARTIFACT: Extract<WorkerInstallationArtifact, { install: "bundle" }> = {
@@ -93,7 +93,7 @@ export const NPM_ARTIFACT: WorkerInstallationArtifact = {
   protocolFeatures: [],
   install: "npm",
   packageIntegrity: `sha512-${Buffer.alloc(64).toString("base64")}`,
-  packageSpec: "aurotrone@2026.7.2",
+  packageSpec: "max@2026.7.2",
 };
 export const CREDENTIAL = ["worker", "credential", "fixture"].join("-");
 const LIVE_EVENT_ACK = { ok: true as const, result: { ackedSeq: 1 } };
@@ -106,10 +106,10 @@ type LiveOpts = Partial<Pick<LiveEventRequest, "lastAckedSeq" | "runEpoch" | "ru
 
 export const testState = {} as {
   root: string;
-  stateDb: AurotroneStateDatabase;
+  stateDb: MaxStateDatabase;
   store: WorkerEnvironmentStore;
   service: WorkerEnvironmentService | undefined;
-  config: AurotroneConfig;
+  config: MaxConfig;
   nowMs: number;
   providersEnabled: boolean;
   releaseTurnOwners: Array<() => void | Promise<void>>;
@@ -118,8 +118,8 @@ export const testState = {} as {
 };
 
 async function openWorkerEnvironmentStore() {
-  testState.stateDb = openAurotroneStateDatabase({
-    env: { AUROTRONE_STATE_DIR: testState.root },
+  testState.stateDb = openMaxStateDatabase({
+    env: { MAX_STATE_DIR: testState.root },
   });
   testState.store = await createWorkerEnvironmentStore({
     database: testState.stateDb,
@@ -128,16 +128,16 @@ async function openWorkerEnvironmentStore() {
 }
 
 export function setupWorkerEnvironmentServiceSuite(
-  configureConfig?: (config: AurotroneConfig, root: string) => void,
+  configureConfig?: (config: MaxConfig, root: string) => void,
 ) {
   beforeEach(async () => {
     testState.releaseTurnOwners = [];
     testState.root = await fs.mkdtemp(
-      path.join(await fs.realpath(os.tmpdir()), "aurotrone-worker-service-"),
+      path.join(await fs.realpath(os.tmpdir()), "max-worker-service-"),
     );
     testState.nowMs = 1_000;
     testState.providersEnabled = true;
-    vi.stubEnv("AUROTRONE_STATE_DIR", testState.root);
+    vi.stubEnv("MAX_STATE_DIR", testState.root);
     await openWorkerEnvironmentStore();
     testState.config = {
       cloudWorkers: {
@@ -152,7 +152,7 @@ export function setupWorkerEnvironmentServiceSuite(
     );
     testState.bootstrapWorker = vi.fn(async ({ installation }) => ({
       bundleHash: installation.bundleHash,
-      aurotroneVersion: installation.aurotroneVersion,
+      maxVersion: installation.maxVersion,
       protocolFeatures: [...installation.protocolFeatures],
     }));
   });
@@ -168,13 +168,13 @@ export function setupWorkerEnvironmentServiceSuite(
       clearRuntimeConfigSnapshot();
     }
     await cleanupSessionStateForTest({ stateDir: testState.root });
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await fs.rm(testState.root, { recursive: true, force: true });
   });
 
   afterAll(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
   });
 }
 
@@ -188,8 +188,8 @@ export function getDevelopmentProfile() {
 export async function reopenWorkerEnvironmentStore() {
   await testState.service?.stop();
   testState.service = undefined;
-  await closeAurotroneStateDatabaseByPathAsync(testState.stateDb.path);
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseByPathAsync(testState.stateDb.path);
+  closeMaxStateDatabaseForTest();
   await openWorkerEnvironmentStore();
 }
 

@@ -18,7 +18,7 @@ function createManifestRecord(
     channels: [],
     cliBackends: [],
     hooks: [],
-    manifestPath: `/tmp/${overrides.id}/aurotrone.plugin.json`,
+    manifestPath: `/tmp/${overrides.id}/max.plugin.json`,
     origin: "global",
     providers: [],
     rootDir: `/tmp/${overrides.id}`,
@@ -111,13 +111,13 @@ describe("gateway startup log", () => {
     async (version) => {
       await withTestDir({ prefix: "startup-cli-skew-" }, async (root) => {
         await fs.writeFile(
-          path.join(root, process.platform === "win32" ? "aurotrone.cmd" : "aurotrone"),
+          path.join(root, process.platform === "win32" ? "max.cmd" : "max"),
           "",
           { mode: 0o755 },
         );
         await fs.writeFile(
           path.join(root, "package.json"),
-          JSON.stringify({ name: "aurotrone", version }),
+          JSON.stringify({ name: "max", version }),
         );
         const { info, warn } = await startup({ env: { PATH: root } });
         expect(info).toHaveBeenCalledWith(
@@ -132,7 +132,7 @@ describe("gateway startup log", () => {
             `PATH CLI ${version} at ${root} differs from this Gateway ${VERSION} at `,
           ),
         );
-        expect(warn).toHaveBeenCalledWith(expect.stringContaining("aurotrone update"));
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining("max update"));
       });
     },
   );
@@ -142,27 +142,27 @@ describe("gateway startup log", () => {
     async () => {
       await withTestDir({ prefix: "startup-cli-forward-" }, async (home) => {
         const bin = path.join(home, "bin");
-        const bootstrap = path.join(home, "lib", "node_modules", "aurotrone");
+        const bootstrap = path.join(home, "lib", "node_modules", "max");
         const prefix = path.join(home, "git-install");
-        const release = path.join(prefix, "releases", "current", "aurotrone");
+        const release = path.join(prefix, "releases", "current", "max");
         await fs.mkdir(bin);
         await fs.mkdir(bootstrap, { recursive: true });
         await fs.mkdir(path.join(release, "dist"), { recursive: true });
         await fs.writeFile(
           path.join(bootstrap, "package.json"),
-          '{"name":"aurotrone","version":"2026.12.1"}',
+          '{"name":"max","version":"2026.12.1"}',
         );
-        await fs.writeFile(path.join(bootstrap, "aurotrone.mjs"), "", { mode: 0o755 });
+        await fs.writeFile(path.join(bootstrap, "max.mjs"), "", { mode: 0o755 });
         await fs.writeFile(path.join(bootstrap, "release-launcher-forward.mjs"), "");
-        await fs.symlink("../lib/node_modules/aurotrone/aurotrone.mjs", path.join(bin, "aurotrone"));
+        await fs.symlink("../lib/node_modules/max/Max.mjs", path.join(bin, "max"));
         await fs.writeFile(
           path.join(release, "package.json"),
-          JSON.stringify({ name: "aurotrone", version: VERSION }),
+          JSON.stringify({ name: "max", version: VERSION }),
         );
         await fs.writeFile(path.join(release, "dist", "index.js"), "");
-        await fs.symlink("releases/current/aurotrone", path.join(prefix, "aurotrone"));
-        const launcher = path.join(prefix, "aurotrone-launcher.mjs");
-        const marker = path.join(bootstrap, ".aurotrone-launcher");
+        await fs.symlink("releases/current/max", path.join(prefix, "max"));
+        const launcher = path.join(prefix, "max-launcher.mjs");
+        const marker = path.join(bootstrap, ".max-launcher");
         await fs.writeFile(launcher, "");
         const warnings = async () =>
           (await startup({ env: { PATH: bin } })).warn.mock.calls
@@ -172,10 +172,10 @@ describe("gateway startup log", () => {
         expect(await warnings()).toEqual([]);
         await fs.writeFile(
           path.join(release, "package.json"),
-          '{"name":"aurotrone","version":"2026.12.8"}',
+          '{"name":"max","version":"2026.12.8"}',
         );
         expect(await warnings()).toEqual([expect.stringContaining("PATH CLI 2026.12.8 at ")]);
-        await fs.writeFile(marker, path.join(prefix, "missing", "aurotrone-launcher.mjs") + "\n");
+        await fs.writeFile(marker, path.join(prefix, "missing", "max-launcher.mjs") + "\n");
         expect(await warnings()).toEqual([expect.stringContaining("PATH CLI 2026.12.1 at ")]);
         await fs.rm(marker);
         expect(await warnings()).toEqual([expect.stringContaining("PATH CLI 2026.12.1 at ")]);
@@ -189,7 +189,7 @@ describe("gateway startup log", () => {
     });
 
     expect(warn.mock.calls).toContainEqual([
-      "security warning: dangerous config flags enabled: hooks.gmail.allowUnsafeExternalContent=true. Run `aurotrone security audit`.",
+      "security warning: dangerous config flags enabled: hooks.gmail.allowUnsafeExternalContent=true. Run `max security audit`.",
     ]);
   });
 
@@ -199,7 +199,7 @@ describe("gateway startup log", () => {
     });
 
     expect(warn.mock.calls).toContainEqual([
-      "security warning: security.audit.suppressions configured (1); audit output is filtered. Run `aurotrone security audit --json` to review suppressedFindings.",
+      "security warning: security.audit.suppressions configured (1); audit output is filtered. Run `max security audit --json` to review suppressedFindings.",
     ]);
     expect(warn.mock.calls.flat().join("\n")).not.toContain("dangerous config flags enabled");
   });
@@ -210,7 +210,7 @@ describe("gateway startup log", () => {
     });
 
     expect(warn.mock.calls).toContainEqual([
-      "configured channel warning: channels.missing-chat is configured but no channel plugin is installed or loadable (no-channel-owner). Run `aurotrone doctor --fix` or install the channel plugin before relying on this channel.",
+      "configured channel warning: channels.missing-chat is configured but no channel plugin is installed or loadable (no-channel-owner). Run `max doctor --fix` or install the channel plugin before relying on this channel.",
     ]);
   });
 
@@ -234,7 +234,7 @@ describe("gateway startup log", () => {
     });
 
     expect(warn.mock.calls).toContainEqual([
-      "gateway suppressed ambient channel auto-configuration for 1 channel: discord. Configure channels.<id> (aurotrone channels add <id>) to enable the channel, or pass --ambient-channels to allow ambient env credentials.",
+      "gateway suppressed ambient channel auto-configuration for 1 channel: discord. Configure channels.<id> (max channels add <id>) to enable the channel, or pass --ambient-channels to allow ambient env credentials.",
     ]);
     expect(warn.mock.calls.flat().join("\n")).not.toContain("channels.discord is configured");
   });
@@ -261,7 +261,7 @@ describe("gateway startup log", () => {
   it("does not warn when startup activation enables the configured channel owner", async () => {
     const manifestRecords = [
       createManifestRecord({
-        id: "aurotrone-modern-chat",
+        id: "max-modern-chat",
         channels: ["legacy-chat"],
         enabledByDefault: false,
       }),
@@ -270,7 +270,7 @@ describe("gateway startup log", () => {
       cfg: { channels: { "legacy-chat": { enabled: true, token: "configured" } } },
       manifestRecords,
       activationSourceConfig: {
-        plugins: { entries: { "aurotrone-modern-chat": { enabled: true } } },
+        plugins: { entries: { "max-modern-chat": { enabled: true } } },
       },
     });
 

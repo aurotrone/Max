@@ -1,4 +1,4 @@
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMSTeamsConversationStoreState } from "./conversation-store-state.js";
 import type { StoredConversationReference as Reference } from "./conversation-store.js";
@@ -9,8 +9,8 @@ import { useMSTeamsStateTempDirs } from "./test-support/state.js";
 const tempDirs = useMSTeamsStateTempDirs();
 
 function createStore() {
-  const stateDir = tempDirs.make("aurotrone-msteams-store-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  const stateDir = tempDirs.make("max-msteams-store-");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   return createMSTeamsConversationStoreState();
 }
 

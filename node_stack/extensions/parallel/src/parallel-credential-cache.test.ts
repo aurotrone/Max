@@ -1,6 +1,6 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import { jsonResponse } from "aurotrone/plugin-sdk/test-env";
-import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import { jsonResponse } from "max/plugin-sdk/test-env";
+import { installPinnedHostnameTestHooks } from "max/plugin-sdk/test-media-understanding";
 import { afterEach, expect, it, vi } from "vitest";
 import { createParallelWebSearchProvider } from "../web-search-contract-api.js";
 

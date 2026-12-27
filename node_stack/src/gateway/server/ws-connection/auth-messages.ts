@@ -13,7 +13,7 @@ import { PROXY_ATTRIBUTION_REQUIRED_REASON } from "../../ingress-attribution.js"
 export type AuthProvidedKind = "token" | "bootstrap-token" | "device-token" | "password" | "none";
 
 const SETUP_CODE_REJECTED_MESSAGE =
-  "unauthorized: setup code invalid, expired, revoked, or already used (create a new code; review `aurotrone devices list`)";
+  "unauthorized: setup code invalid, expired, revoked, or already used (create a new code; review `max devices list`)";
 
 export function trustedProxyRejectionReasons(
   reason: string | undefined,
@@ -58,11 +58,11 @@ export function formatGatewayAuthFailureMessage(params: {
   const isControlUi = isOperatorUiClient(client);
   const isWebchat = isWebchatClient(client);
   if (client?.mode === "node" && reason?.startsWith("trusted_proxy_missing_header_")) {
-    return "gateway rejected this node: trusted-proxy identity-header authentication is required and no usable machine credential was accepted; run `aurotrone doctor` on the Gateway";
+    return "gateway rejected this node: trusted-proxy identity-header authentication is required and no usable machine credential was accepted; run `max doctor` on the Gateway";
   }
-  const uiHint = "open the Aurotrone URL and paste the token in Aurotrone settings";
+  const uiHint = "open the Max URL and paste the token in Max settings";
   const missingUiTokenHint =
-    "run aurotrone dashboard on the Gateway host for a one-time sign-in link";
+    "run max dashboard on the Gateway host for a one-time sign-in link";
   const tokenHint = isCli
     ? isLocalClient
       ? "use this gateway's gateway.auth.token or pair the device"
@@ -75,7 +75,7 @@ export function formatGatewayAuthFailureMessage(params: {
       ? "use this gateway's gateway.auth.password"
       : "set gateway.remote.password to match gateway.auth.password"
     : isControlUi || isWebchat
-      ? "enter the password in Aurotrone settings"
+      ? "enter the password in Max settings"
       : "provide gateway auth password";
   switch (reason) {
     case "token_missing":
@@ -86,7 +86,7 @@ export function formatGatewayAuthFailureMessage(params: {
       return "unauthorized: gateway token not configured on gateway (set gateway.auth.token)";
     case "token_redacted_config":
     case "password_redacted_config":
-      return "gateway credential is a redaction sentinel (run aurotrone doctor --fix on the Gateway, then restart and re-pair)";
+      return "gateway credential is a redaction sentinel (run max doctor --fix on the Gateway, then restart and re-pair)";
     case "password_missing":
       return `unauthorized: gateway password missing (${passwordHint})`;
     case "password_mismatch":
@@ -105,7 +105,7 @@ export function formatGatewayAuthFailureMessage(params: {
       return "unauthorized: tailscale identity mismatch (use Tailscale Serve auth or gateway token/password)";
     case "rate_limited":
       return "unauthorized: too many failed authentication attempts (retry later)";
-    case "aurotrone_id_not_admitted":
+    case "max_id_not_admitted":
       return "unauthorized: this device no longer has access to this auro (ask the owner to invite you again)";
     case PROXY_ATTRIBUTION_REQUIRED_REASON:
       return "unauthorized: proxy client attribution is required (configure gateway.trustedProxies narrowly and make the proxy overwrite or safely rebuild forwarded client headers)";

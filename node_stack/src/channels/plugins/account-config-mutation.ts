@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err as resultError, ok, type Result } from "@aurotrone/normalization-core/result";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { err as resultError, ok, type Result } from "@max/normalization-core/result";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveChannelAccountKey } from "../../routing/account-lookup.js";
 import {
   DEFAULT_ACCOUNT_ID,
@@ -65,7 +65,7 @@ function resolveMissingSetupEnvMessage(
 }
 
 export async function prepareChannelAccountConfiguration(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   plugin: ChannelAccountMutationPlugin;
   requestedAccountId?: string;
   resolveInput: () => unknown;
@@ -136,13 +136,13 @@ export async function prepareChannelAccountConfiguration(params: {
 }
 
 export async function applyPreparedChannelAccountConfiguration(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: ChannelId;
   prepared: PreparedChannelAccountConfiguration;
   runtime: RuntimeEnv;
   beforePersistentEffect?: () => Promise<void>;
 }): Promise<{
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   accountId: string;
   input: unknown;
   afterAccountConfigWritten?: ChannelSetupExecutionAdapter["afterAccountConfigWritten"];
@@ -191,13 +191,13 @@ type ChannelAccountRemovalError =
   | { kind: "nothing-to-remove"; action: "delete"; accountIds: string[] };
 
 export async function applyChannelAccountRemoval(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   plugin: ChannelAccountMutationPlugin;
   action: ChannelAccountRemovalAction;
   accountId?: string;
   runtime: RuntimeEnv;
   beforeRemoval?: () => Promise<void>;
-}): Promise<Result<{ nextConfig: AurotroneConfig }, ChannelAccountRemovalError>> {
+}): Promise<Result<{ nextConfig: MaxConfig }, ChannelAccountRemovalError>> {
   const { action, plugin } = params;
   const accountId = normalizeAccountId(params.accountId);
   if (action === "delete") {

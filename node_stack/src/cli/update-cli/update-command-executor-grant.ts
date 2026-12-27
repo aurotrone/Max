@@ -26,9 +26,9 @@ export async function resolveUpdateCommandChildBinding(
   const spawner = grant.spawner ?? original;
   const slotReserver = slot?.reserver;
   const slotCreator = slotReserver ?? original;
-  const childPrefix = `${original.key}/.aurotrone-update-child-`;
+  const childPrefix = `${original.key}/.max-update-child-`;
   const childName = grant.childKey.slice(
-    grant.childKey.lastIndexOf("/.aurotrone-update-child-") + "/.aurotrone-update-child-".length,
+    grant.childKey.lastIndexOf("/.max-update-child-") + "/.max-update-child-".length,
   );
   const legacyGrant =
     !slot &&
@@ -37,7 +37,7 @@ export async function resolveUpdateCommandChildBinding(
     !grant.spawner &&
     !grant.originalChildKey &&
     !grant.databaseIdentity &&
-    grant.childKey === `${grant.parent.key}/.aurotrone-update-child-${childName}` &&
+    grant.childKey === `${grant.parent.key}/.max-update-child-${childName}` &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(childName);
   let databaseIdentity = legacyGrant
     ? captureManagedUpdateLeaseDatabaseIdentity(grant.databasePath)
@@ -48,13 +48,13 @@ export async function resolveUpdateCommandChildBinding(
     grant.databaseIdentity &&
     grant.spawner &&
     grant.originalChildKey &&
-    grant.originalChildKey === `${spawner.key}/.aurotrone-update-child-${childName}` &&
-    (!slot || slot.childKey === `${slot.spawner.key}/.aurotrone-update-child-${childName}`) &&
+    grant.originalChildKey === `${spawner.key}/.max-update-child-${childName}` &&
+    (!slot || slot.childKey === `${slot.spawner.key}/.max-update-child-${childName}`) &&
     (!retainedFields ||
       grant.retainedChildKey ===
-        `${grant.retainedParent!.key}/.aurotrone-update-child-${childName}`) &&
+        `${grant.retainedParent!.key}/.max-update-child-${childName}`) &&
     grant.childKey ===
-      `${grant.parent.key === original.key ? spawner.key : grant.parent.key === slot?.parent.key ? slot.spawner.key : grant.parent.key}/.aurotrone-update-child-${childName}` &&
+      `${grant.parent.key === original.key ? spawner.key : grant.parent.key === slot?.parent.key ? slot.spawner.key : grant.parent.key}/.max-update-child-${childName}` &&
     /^[0-9a-f-]{36}-lineage-[0-9a-f]{64}$/.test(childName) &&
     childName.endsWith(
       `-lineage-${childLineageDigest(original, spawner, grant.parent, grant.databaseIdentity, grant.retainedParent, slot)}`,
@@ -135,11 +135,11 @@ export async function resolveUpdateCommandChildBinding(
             !slotReserver.key.startsWith(childPrefix) ||
             !isDeepStrictEqual(slotReserver.helper, slotReserver.executor) ||
             (spawner.key !== slotReserver.key &&
-              !spawner.key.startsWith(`${slotReserver.key}/.aurotrone-update-child-`)))) ||
+              !spawner.key.startsWith(`${slotReserver.key}/.max-update-child-`)))) ||
         !parentIsCurrent(slot.spawner, 2) ||
         !isDeepStrictEqual(slot.spawner.executor, spawner.executor) ||
         (slot.spawner.key !== slot.parent.key &&
-          (!slot.spawner.key.startsWith(`${slot.parent.key}/.aurotrone-update-child-`) ||
+          (!slot.spawner.key.startsWith(`${slot.parent.key}/.max-update-child-`) ||
             slot.spawner.owner !== runId)) ||
         !childIsCurrent(slotChild, slot.spawner.executor, 2))) ||
     (retainedFields &&
@@ -165,9 +165,9 @@ export async function resolveUpdateCommandChildBinding(
       (!spawner.key.startsWith(childPrefix) || spawner.owner !== runId)) ||
     (process.platform !== "win32" && process.ppid !== spawner.executor.pid) ||
     !(grant.originalChildKey ?? grant.childKey).startsWith(
-      `${spawner.key}/.aurotrone-update-child-`,
+      `${spawner.key}/.max-update-child-`,
     ) ||
-    !grant.childKey.startsWith(`${parent.lease.key}/.aurotrone-update-child-`) ||
+    !grant.childKey.startsWith(`${parent.lease.key}/.max-update-child-`) ||
     !childIsCurrent(originalChild, spawner.executor) ||
     !childIsCurrent(child, spawner.executor)
   ) {

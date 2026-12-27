@@ -81,10 +81,10 @@ it.each(["refused", "blocked"] as const)("reports %s once", async (status) => {
 });
 
 const stopFirst =
-  "Error: Stop the Gateway first (aurotrone --profile work gateway stop --force), then retry.";
+  "Error: Stop the Gateway first (max --profile work gateway stop --force), then retry.";
 it.each([
   [new Error("inventory unavailable"), "Error: inventory unavailable"],
-  [new GatewayStateOwnerContentionError("/fixture/state/aurotrone.sqlite"), stopFirst],
+  [new GatewayStateOwnerContentionError("/fixture/state/max.sqlite"), stopFirst],
   [
     new DoctorSqliteMaintenanceLockUnavailableError(
       "update recovery cleanup",
@@ -94,7 +94,7 @@ it.each([
   ],
 ] as const)("reports cleanup failure once as blocked: %s", async (error, message) => {
   vi.mocked(readSourceConfigBestEffort).mockRejectedValueOnce(error);
-  vi.stubEnv("AUROTRONE_PROFILE", "work");
+  vi.stubEnv("MAX_PROFILE", "work");
   await expect(updateCleanupCommand({ json: true, yes: true })).rejects.toEqual(new ExitError(1));
   expectJson({ ok: false, status: "blocked", error: { type: "cli_error", message } });
   expect(retireSessionSqliteRecovery).not.toHaveBeenCalled();

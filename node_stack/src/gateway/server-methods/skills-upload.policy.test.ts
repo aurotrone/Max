@@ -1,21 +1,21 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { KeyedAsyncQueue, type KeyedAsyncQueueHooks } from "../../plugin-sdk/keyed-async-queue.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { skillsUploadHandlers } from "./skills-upload.js";
 import { callGatewayHandler } from "./skills.test-helpers.js";
 
-let state: AurotroneTestState;
-let config: AurotroneConfig;
+let state: MaxTestState;
+let config: MaxConfig;
 let serial = 0;
 const context = createDirectChatContext({
   getRuntimeConfig: () => config,
@@ -38,7 +38,7 @@ function expectDisabled(result: Awaited<ReturnType<typeof call>>) {
   });
 }
 function snapshot() {
-  const { db } = openAurotroneStateDatabase();
+  const { db } = openMaxStateDatabase();
   return {
     uploads: db.prepare("SELECT * FROM skill_uploads ORDER BY upload_id").all(),
     chunks: db.prepare("SELECT * FROM skill_upload_chunks ORDER BY upload_id, byte_offset").all(),
@@ -71,9 +71,9 @@ async function prepare(stage: string) {
   return { uploadId };
 }
 beforeAll(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     layout: "state-only",
-    prefix: "aurotrone-upload-policy-",
+    prefix: "max-upload-policy-",
   });
 });
 afterAll(async () => {

@@ -7,7 +7,7 @@ import {
   testing as acpRuntimeTesting,
   registerAcpRuntimeBackend,
 } from "../../acp/runtime/registry.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { resetLogger, setLoggerOverride } from "../../logging/logger.js";
 import { loggingState } from "../../logging/state.js";
 import {
@@ -67,7 +67,7 @@ vi.mock("../../plugins/plugin-metadata-snapshot-required.js", async (importOrigi
 
 const tempDirs = createTrackedTempDirs();
 const symlinkType = process.platform === "win32" ? "junction" : "dir";
-const enabled = (...ids: string[]): AurotroneConfig => ({
+const enabled = (...ids: string[]): MaxConfig => ({
   plugins: { entries: Object.fromEntries(ids.map((id) => [id, { enabled: true }])) },
 });
 function makePlugin(
@@ -85,7 +85,7 @@ function makePlugin(
     origin: "workspace",
     rootDir,
     source: rootDir,
-    manifestPath: path.join(rootDir, "aurotrone.plugin.json"),
+    manifestPath: path.join(rootDir, "max.plugin.json"),
     ...overrides,
   };
 }
@@ -96,7 +96,7 @@ function agentPlugin(rootDir: string) {
     bundleCapabilities: ["skills"],
   });
 }
-function inspectSkills(manifest: PluginManifestRecord, config?: AurotroneConfig) {
+function inspectSkills(manifest: PluginManifestRecord, config?: MaxConfig) {
   return projectInstalledPluginComponents({
     manifest,
     declared: createPluginDeclaredSurface(),
@@ -127,7 +127,7 @@ async function fixture() {
     s,
     config,
     use: (overrides: Partial<PluginManifestRecord> = {}) => register(makePlugin(p, overrides)),
-    resolve: (nextConfig: AurotroneConfig = config) =>
+    resolve: (nextConfig: MaxConfig = config) =>
       resolvePluginSkillRoots({ workspaceDir: w, pluginSkillsDir: m, config: nextConfig }),
     link: (name: string) => fsSync.readlinkSync(path.join(m, name)),
     missing: (name: string) =>
@@ -215,13 +215,13 @@ describe("resolvePluginSkillRoots", () => {
   });
   it("honors a disabled manifest channel with a different plugin id", async () => {
     await fs.mkdir(f.s);
-    f.use({ id: "aurotrone-demo", name: "Demo", channels: ["demo"], origin: "bundled" });
+    f.use({ id: "max-demo", name: "Demo", channels: ["demo"], origin: "bundled" });
     expect(
       f
         .resolve({
           channels: { demo: { enabled: false } },
-          plugins: { entries: { "aurotrone-demo": { enabled: true } } },
-        } as AurotroneConfig)
+          plugins: { entries: { "max-demo": { enabled: true } } },
+        } as MaxConfig)
         .map((root) => root.dir),
     ).toEqual([]);
   });
@@ -455,7 +455,7 @@ describe("resolvePluginSkillRoots", () => {
     const plugin = agentPlugin(f.p);
     register(plugin);
     for (const active of [true, false]) {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         plugins: { entries: { [plugin.id]: { enabled: active } } },
         skills: { limits: { maxCandidatesPerRoot: 2 } },
       };

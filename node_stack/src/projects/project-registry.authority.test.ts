@@ -4,24 +4,24 @@ import { setImmediate } from "node:timers/promises";
 import {
   collectNestedErrorCandidates,
   toErrorObject,
-} from "@aurotrone/normalization-core/error-coercion";
+} from "@max/normalization-core/error-coercion";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
 import type { SqliteWorkerAdmissionFactory } from "../infra/sqlite-worker-operation-admission.js";
 import type { SqliteWorkerOperationSettlement } from "../infra/sqlite-worker-operation-settlement.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { requestLeaseAdmission } from "../state/aurotrone-state-lease-admission.test-support.js";
-import { expiryAdmission } from "../state/aurotrone-state-lease-async.test-support.js";
-import { AurotroneStateLeaseError } from "../state/aurotrone-state-lease-error.js";
-import type { AurotroneStateLeaseIdentity } from "../state/aurotrone-state-lease.types.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { requestLeaseAdmission } from "../state/max-state-lease-admission.test-support.js";
+import { expiryAdmission } from "../state/max-state-lease-async.test-support.js";
+import { MaxStateLeaseError } from "../state/max-state-lease-error.js";
+import type { MaxStateLeaseIdentity } from "../state/max-state-lease.types.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { removeClonedProjectCheckout } from "./project-clone.js";
 import { selectStoredProjectRegistry } from "./project-registry.js";
 import type { ProjectRegistryRecord } from "./project-registry.types.js";
 
 const nextMessageTurn = setImmediate;
 type LeaseStorage = ReturnType<
-  typeof import("../state/aurotrone-state-lease-worker-storage.js").createAurotroneStateLeaseWorkerStorage
+  typeof import("../state/max-state-lease-worker-storage.js").createMaxStateLeaseWorkerStorage
 >;
 type LeaseOwner = Parameters<LeaseStorage["acquire"]>[0];
 
@@ -75,49 +75,49 @@ vi.mock("./project-registry.kernel.js", () =>
 // mock-isolation: fail if authority-only proof attempts to open a native database.
 vi.mock("../infra/node-sqlite.js", () => fixture.forbid("openNodeSqliteDatabase"));
 // mock-isolation: worker receipts replace native state transactions in this fixture.
-vi.mock("../state/aurotrone-state-db.js", () => fixture.forbid("runAurotroneStateWriteTransaction"));
+vi.mock("../state/max-state-db.js", () => fixture.forbid("runMaxStateWriteTransaction"));
 // mock-isolation: database admission is supplied by the fixture, not native storage.
-vi.mock("../state/aurotrone-state-db-readonly.js", () =>
-  fixture.forbid("withExistingAurotroneStateDatabaseArtifactPreservingReadOnly"),
+vi.mock("../state/max-state-db-readonly.js", () =>
+  fixture.forbid("withExistingMaxStateDatabaseArtifactPreservingReadOnly"),
 );
-vi.mock("../state/aurotrone-state-db-cache.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-db-cache.js")>()),
-  captureAurotroneStateDatabaseReadAdmission: (databasePath: string) => ({
+vi.mock("../state/max-state-db-cache.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-db-cache.js")>()),
+  captureMaxStateDatabaseReadAdmission: (databasePath: string) => ({
     databasePath,
     coordinationKey: databasePath,
     identity: { key: `file:${databasePath}`, canonicalPath: databasePath },
     assertCurrent: fixture.assertDatabaseCurrent,
   }),
-  registerAurotroneStateDatabaseAsyncResource: () => () => {},
+  registerMaxStateDatabaseAsyncResource: () => () => {},
 }));
-vi.mock("../state/aurotrone-state-db-async-lifecycle.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-db-async-lifecycle.js")>()),
-  getAurotroneDatabaseMaintenanceScope: () => undefined,
+vi.mock("../state/max-state-db-async-lifecycle.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-db-async-lifecycle.js")>()),
+  getMaxDatabaseMaintenanceScope: () => undefined,
 }));
-vi.mock("../state/aurotrone-state-lease-worker-storage.js", async (importOriginal) => {
+vi.mock("../state/max-state-lease-worker-storage.js", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../state/aurotrone-state-lease-worker-storage.js")>();
+    await importOriginal<typeof import("../state/max-state-lease-worker-storage.js")>();
   return {
     ...actual,
     acquireLease: fixture.forbiddenNative,
-    createAurotroneStateLeaseWorkerStorage: (context: AurotroneStateWorkerContext) =>
-      fixture.configureStorage(actual.createAurotroneStateLeaseWorkerStorage(context)),
+    createMaxStateLeaseWorkerStorage: (context: MaxStateWorkerContext) =>
+      fixture.configureStorage(actual.createMaxStateLeaseWorkerStorage(context)),
   };
 });
-vi.mock("../state/aurotrone-state-lease-storage.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-lease-storage.js")>()),
+vi.mock("../state/max-state-lease-storage.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-lease-storage.js")>()),
   prepareLeaseDatabase: fixture.forbiddenNative,
   resolveLeaseDatabasePath: () => path.resolve("/synthetic-state/lease.sqlite"),
-  verifyAurotroneStateLeaseOwnership: fixture.forbiddenNative,
-  renewAurotroneStateLease: fixture.forbiddenNative,
-  releaseAurotroneStateLeaseBestEffort: async (_params: unknown, execute?: () => Promise<void>) =>
+  verifyMaxStateLeaseOwnership: fixture.forbiddenNative,
+  renewMaxStateLease: fixture.forbiddenNative,
+  releaseMaxStateLeaseBestEffort: async (_params: unknown, execute?: () => Promise<void>) =>
     execute ? execute() : fixture.release(),
-  releaseAurotroneStateLease: fixture.release,
+  releaseMaxStateLease: fixture.release,
 }));
 // mock-isolation: project checkout leases must not start native heartbeat workers.
-vi.mock("../state/aurotrone-state-lease-heartbeat.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-lease-heartbeat.js")>()),
-  startAurotroneStateLeaseHeartbeat: fixture.forbiddenNative,
+vi.mock("../state/max-state-lease-heartbeat.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-lease-heartbeat.js")>()),
+  startMaxStateLeaseHeartbeat: fixture.forbiddenNative,
 }));
 
 type WorkerOptions = {
@@ -130,16 +130,16 @@ type ProjectReadScope = {
       | { type: "projects.resolve" }
       | {
           type: "projects.removeCheckoutReference";
-          input: { leases: readonly AurotroneStateLeaseIdentity[] };
+          input: { leases: readonly MaxStateLeaseIdentity[] };
         },
   ) => Promise<unknown>;
 };
 
 // mock-isolation: Use synthetic storage with real admission retention and lease drainage.
-vi.mock("../state/aurotrone-state-worker-store.js", () => ({
-  executeAurotroneStateWorker: () => fixture.resolveProject(),
-  runAurotroneStateWorkerOperation: async <T>(
-    context: AurotroneStateWorkerContext,
+vi.mock("../state/max-state-worker-store.js", () => ({
+  executeMaxStateWorker: () => fixture.resolveProject(),
+  runMaxStateWorkerOperation: async <T>(
+    context: MaxStateWorkerContext,
     operation: (scope: ProjectReadScope) => Promise<T>,
     options: WorkerOptions,
   ): Promise<T> => {
@@ -195,7 +195,7 @@ type Current = Parameters<Parameters<Selection["withCurrent"]>[0]>[0];
 async function select(signal?: AbortSignal): Promise<Selection> {
   const selected = await selectStoredProjectRegistry(project.id, {
     path: path.resolve("/synthetic-state/lease.sqlite"),
-    env: { HOME: "/synthetic-home", AUROTRONE_STATE_DIR: "/synthetic-state" },
+    env: { HOME: "/synthetic-home", MAX_STATE_DIR: "/synthetic-state" },
     signal,
   });
   assert(selected, "Synthetic project was not selected");
@@ -209,8 +209,8 @@ beforeEach(() => {
       scope.assertCurrent();
       using observation = expiryAdmission(scope);
       if (Date.now() >= fixture.expiresAt) {
-        throw new AurotroneStateLeaseError("Synthetic lease ownership expired", {
-          code: "AUROTRONE_STATE_LEASE_LOST",
+        throw new MaxStateLeaseError("Synthetic lease ownership expired", {
+          code: "MAX_STATE_LEASE_LOST",
         });
       }
       return observation.publish(fixture.expiresAt);
@@ -248,8 +248,8 @@ afterEach(() => {
 
 it("does not classify a protected callback failure as busy source acquisition", async () => {
   const selected = await select();
-  const failure = new AurotroneStateLeaseError("Another lease in the protected operation is busy", {
-    code: "AUROTRONE_STATE_LEASE_HELD",
+  const failure = new MaxStateLeaseError("Another lease in the protected operation is busy", {
+    code: "MAX_STATE_LEASE_HELD",
   });
   await expect(
     selected.withCurrent(
@@ -316,7 +316,7 @@ it.each(["callback", "drain"] as const)(
       expect(settled).not.toHaveBeenCalled();
       retained.resolve({ kind: "completed" });
       const error = await joined;
-      expect(error).toMatchObject({ code: "AUROTRONE_STATE_LEASE_ABORTED" });
+      expect(error).toMatchObject({ code: "MAX_STATE_LEASE_ABORTED" });
       expect(collectNestedErrorCandidates(error)).toContain(abortCause);
       expect(fixture.release).toHaveBeenCalledOnce();
       if (phase === "callback") {
@@ -334,7 +334,7 @@ it.each(["callback", "drain"] as const)(
 function removeCheckout(assertUnreferenced: () => void | Promise<void> = () => {}) {
   return removeClonedProjectCheckout(project, assertUnreferenced, {
     path: path.resolve("/synthetic-state/lease.sqlite"),
-    env: { AUROTRONE_STATE_DIR: "/synthetic-state" },
+    env: { MAX_STATE_DIR: "/synthetic-state" },
   });
 }
 
@@ -399,7 +399,7 @@ it.each(["rejected", "unknown", "lease", "database", "reference"] as const)(
     const operation = removeCheckout(assertUnreferenced);
     if (failureKind === "unknown" || failureKind === "lease") {
       await expect(operation).rejects.toMatchObject({
-        code: failureKind === "unknown" ? "outcome-unknown" : "AUROTRONE_STATE_LEASE_LOST",
+        code: failureKind === "unknown" ? "outcome-unknown" : "MAX_STATE_LEASE_LOST",
       });
     } else {
       await expect(operation).rejects.toBe(failure);

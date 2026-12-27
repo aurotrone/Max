@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { TLSSocket } from "node:tls";
-import { parseControlUiSessionPath } from "@aurotrone/session-url-contract/parse";
+import { parseControlUiSessionPath } from "@max/session-url-contract/parse";
 import {
   buildControlUiPublicSessionSharePath,
   buildControlUiPublicSessionCardPath,
@@ -9,9 +9,9 @@ import {
   parseControlUiPublicSessionCardUrl,
   parsePublicSessionPlayerAssetUrl,
   publicSessionPlayerAsset,
-} from "@aurotrone/session-url-contract/public-share";
+} from "@max/session-url-contract/public-share";
 import { resolveGatewayPublicOrigin } from "../config/gateway-public-origin.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveAssistantAgentId } from "./assistant-identity.js";
 import { respondNotFound } from "./control-ui-http-utils.js";
 import { createControlUiPublicSessionRequestGate } from "./control-ui-public-session-admission.js";
@@ -83,7 +83,7 @@ export function createControlUiSessionRoutes(options: {
       params: GatewayHttpRequestAuthOptions & {
         req: IncomingMessage;
         res: ServerResponse;
-        config: AurotroneConfig;
+        config: MaxConfig;
         ingress: GatewayAttributedIngress;
       },
     ): Promise<true> {

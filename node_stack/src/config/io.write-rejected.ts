@@ -1,4 +1,4 @@
-import { err, ok } from "@aurotrone/normalization-core/result";
+import { err, ok } from "@max/normalization-core/result";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { ConfigWriteAuditResult } from "./io.audit.js";
 import type { NormalizedConfigIoDeps } from "./io.read.types.js";

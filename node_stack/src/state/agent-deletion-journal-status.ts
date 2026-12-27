@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import {
   getOrLoadSqliteDatabaseAdmissionForPath,
@@ -121,7 +121,7 @@ export function prepareAgentDeletionJournalStatus(statePath: string, agentId: st
 }
 
 const pendingLoads = resolveGlobalSingleton(
-  Symbol.for("aurotrone.agentDeletionJournalStatusLoads"),
+  Symbol.for("max.agentDeletionJournalStatusLoads"),
   () => new Map<string, Promise<AgentDeletionJournalStatus>>(),
 );
 

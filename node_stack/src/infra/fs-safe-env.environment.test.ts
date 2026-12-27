@@ -18,29 +18,29 @@ it("retires derived native modes after the first SHARE_ENV worker", () => {
         import { Worker, SHARE_ENV } from 'node:worker_threads';
         const { normalizeFsSafeNativeEnv, fsSafeEnvInput, clearFsSafeEnvFallback } =
           await import(${JSON.stringify(owner.href)});
-        for (const key of ['FS_SAFE_NATIVE_MODE', 'AUROTRONE_FS_SAFE_NATIVE_MODE',
-                          'FS_SAFE_PYTHON_MODE', 'AUROTRONE_FS_SAFE_PYTHON_MODE']) delete process.env[key];
+        for (const key of ['FS_SAFE_NATIVE_MODE', 'MAX_FS_SAFE_NATIVE_MODE',
+                          'FS_SAFE_PYTHON_MODE', 'MAX_FS_SAFE_PYTHON_MODE']) delete process.env[key];
         process.env.FS_SAFE_PYTHON_MODE = 'off';
         normalizeFsSafeNativeEnv();
-        const { getFsSafeNativeConfig } = await import('@aurotrone/fs-safe/config');
+        const { getFsSafeNativeConfig } = await import('@max/fs-safe/config');
         assert.equal(getFsSafeNativeConfig().mode, 'off');
         const retained = process.env;
         await once(new Worker('', { eval: true, env: SHARE_ENV }), 'exit');
         // Exercise stock Bun's replacement on runtimes whose worker keeps identity.
         if (process.env === retained) process.env = { ...process.env };
-        assert.equal(fsSafeEnvInput(process.env).AUROTRONE_FS_SAFE_NATIVE_MODE, undefined);
-        assert.equal(fsSafeEnvInput(retained).AUROTRONE_FS_SAFE_NATIVE_MODE, undefined);
+        assert.equal(fsSafeEnvInput(process.env).MAX_FS_SAFE_NATIVE_MODE, undefined);
+        assert.equal(fsSafeEnvInput(retained).MAX_FS_SAFE_NATIVE_MODE, undefined);
         const custom = { ...process.env };
-        assert.equal(fsSafeEnvInput(custom).AUROTRONE_FS_SAFE_NATIVE_MODE, 'off');
+        assert.equal(fsSafeEnvInput(custom).MAX_FS_SAFE_NATIVE_MODE, 'off');
         delete process.env.FS_SAFE_PYTHON_MODE;
         normalizeFsSafeNativeEnv();
-        assert.equal(process.env.AUROTRONE_FS_SAFE_NATIVE_MODE, undefined);
+        assert.equal(process.env.MAX_FS_SAFE_NATIVE_MODE, undefined);
         assert.equal(getFsSafeNativeConfig().mode, 'auto');
         process.env.FS_SAFE_PYTHON_MODE = 'require';
         normalizeFsSafeNativeEnv();
-        process.env.AUROTRONE_FS_SAFE_NATIVE_MODE = 'off';
+        process.env.MAX_FS_SAFE_NATIVE_MODE = 'off';
         clearFsSafeEnvFallback(process.env);
-        assert.equal(process.env.AUROTRONE_FS_SAFE_NATIVE_MODE, 'off');
+        assert.equal(process.env.MAX_FS_SAFE_NATIVE_MODE, 'off');
       `,
     ],
     { stdio: "pipe", timeout: 10_000 },

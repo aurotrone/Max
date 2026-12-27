@@ -24,7 +24,7 @@ import {
 
 const originalEnv = captureEnv([
   "HOME",
-  "AUROTRONE_STATE_DIR",
+  "MAX_STATE_DIR",
   "SHELL",
   "XDG_CONFIG_HOME",
   "ZDOTDIR",
@@ -39,22 +39,22 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-function completionEffect(action: string, kind = "state", target = "/tmp/aurotrone.zsh") {
+function completionEffect(action: string, kind = "state", target = "/tmp/max.zsh") {
   return { kind, action, target, dryRunSafe: kind === "state" };
 }
 
 async function setupBashHome(usesSlowPattern = false) {
-  const homeDir = tempDirs.make("aurotrone-doctor-home-");
-  const stateDir = tempDirs.make("aurotrone-doctor-state-");
+  const homeDir = tempDirs.make("max-doctor-home-");
+  const stateDir = tempDirs.make("max-doctor-state-");
   setTestEnvValue("HOME", homeDir);
-  setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+  setTestEnvValue("MAX_STATE_DIR", stateDir);
   setTestEnvValue("SHELL", "/bin/bash");
   const profilePath = path.join(homeDir, usesSlowPattern ? ".bashrc" : ".bash_profile");
   if (usesSlowPattern) {
-    await fs.writeFile(profilePath, '[ -f "/missing" ] && source <(aurotrone completion bash)\n');
+    await fs.writeFile(profilePath, '[ -f "/missing" ] && source <(max completion bash)\n');
     const cacheDir = path.join(stateDir, "completions");
     await fs.mkdir(cacheDir, { recursive: true });
-    await fs.writeFile(path.join(cacheDir, "aurotrone.bash"), "# completion cache\n");
+    await fs.writeFile(path.join(cacheDir, "max.bash"), "# completion cache\n");
   }
   return { stateDir, profilePath };
 }
@@ -62,9 +62,9 @@ async function setupBashHome(usesSlowPattern = false) {
 describe("shell completion health mapping", () => {
   it("reports slow dynamic Bash completion from the documented login profile", async () => {
     const { profilePath, stateDir } = await setupBashHome();
-    await fs.writeFile(profilePath, "source <(aurotrone completion --shell bash)\n");
+    await fs.writeFile(profilePath, "source <(max completion --shell bash)\n");
 
-    const current = await checkShellCompletionStatus("aurotrone", { shell: "bash" });
+    const current = await checkShellCompletionStatus("max", { shell: "bash" });
     expect(current.profileInstalled).toBe(true);
     expect(shellCompletionStatusToHealthFindings(current)).toEqual([
       expect.objectContaining({
@@ -77,7 +77,7 @@ describe("shell completion health mapping", () => {
       completionEffect(
         "would-generate-completion-cache",
         "state",
-        path.join(stateDir, "completions", "aurotrone.bash"),
+        path.join(stateDir, "completions", "max.bash"),
       ),
       completionEffect("would-upgrade-shell-profile-completion", "file", "bash"),
     ]);
@@ -88,14 +88,14 @@ describe("shell completion health mapping", () => {
       shell: "zsh",
       profileInstalled: true,
       cacheExists: false,
-      cachePath: "/tmp/aurotrone.zsh",
+      cachePath: "/tmp/max.zsh",
       usesSlowPattern: false,
     };
     expect(shellCompletionStatusToHealthFindings(current)).toEqual([
       expect.objectContaining({
         severity: "info",
         message: expect.stringContaining("cache is missing"),
-        fixHint: expect.stringContaining("aurotrone doctor --fix"),
+        fixHint: expect.stringContaining("max doctor --fix"),
       }),
     ]);
     expect(shellCompletionStatusToRepairEffects(current)).toEqual([
@@ -141,18 +141,18 @@ describe("doctorShellCompletion", () => {
       Object.defineProperty(process, "versions", {
         value: { ...process.versions, bun: runtime === "bun" ? "1.4.3" : undefined },
       });
-      setTestEnvValue("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-doctor-state-"));
+      setTestEnvValue("MAX_STATE_DIR", tempDirs.make("max-doctor-state-"));
       setTestEnvValue(COMPLETION_SKIP_PLUGIN_COMMANDS_ENV, "1");
 
       await expect(
-        ensureCompletionCacheExists("aurotrone", { shell: "powershell", generationMode }),
+        ensureCompletionCacheExists("max", { shell: "powershell", generationMode }),
       ).resolves.toBe(true);
 
       const args = spawnSyncMock.mock.lastCall?.[1] ?? [];
       expect(args).toEqual(
         expect.arrayContaining(["completion", "--write-state", "--shell", "powershell"]),
       );
-      const entryIndex = args.findIndex((arg) => arg.endsWith("aurotrone.mjs"));
+      const entryIndex = args.findIndex((arg) => arg.endsWith("max.mjs"));
       expect(args.slice(0, entryIndex)).toEqual(runtime === "bun" ? ["--no-install"] : []);
       const spawnOptions = spawnSyncMock.mock.lastCall?.[2];
       expect(spawnOptions?.env?.[COMPLETION_SKIP_PLUGIN_COMMANDS_ENV]).toBe(expectedSkipValue);
@@ -167,7 +167,7 @@ describe("doctorShellCompletion", () => {
 
     const command = formatCompletionReloadCommand(
       "bash",
-      resolveCompletionCachePath("bash", "aurotrone"),
+      resolveCompletionCachePath("bash", "max"),
     );
     expectCompletionNote(command);
     expectCompletionNote("session only");

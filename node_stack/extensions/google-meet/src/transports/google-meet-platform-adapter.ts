@@ -1,11 +1,11 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   MeetingPlatformAdapter,
   type MeetingBrowserJoinSession,
   type MeetingManualActionCategory,
-} from "aurotrone/plugin-sdk/meeting-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { asRecord, filterStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/meeting-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { asRecord, filterStringEntries } from "max/plugin-sdk/string-coerce-runtime";
 import type { GoogleMeetConfig, GoogleMeetMode } from "../config.js";
 import { normalizeMeetUrl } from "../meet-url.js";
 import { createMeetWithBrowserProxyOnNode } from "./chrome-create.js";
@@ -132,7 +132,7 @@ export const GOOGLE_MEET_PLATFORM_ADAPTER = MeetingPlatformAdapter.create<
       category: "browser-control-unavailable",
       reason: "browser-control-unavailable",
       message:
-        "Open the Aurotrone browser profile, finish Google Meet login, admission, or permission prompts, then retry.",
+        "Open the Max browser profile, finish Google Meet login, admission, or permission prompts, then retry.",
     }),
     buildLeaveScript: meetLeaveScript,
     captions: {

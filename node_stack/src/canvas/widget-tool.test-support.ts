@@ -51,8 +51,8 @@ export function useWidgetHarness() {
   let stateDir: string;
   beforeEach(async () => {
     resetPluginRuntimeStateForTest();
-    stateDir = await mkdtemp(path.join(tmpdir(), "aurotrone-widget-"));
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    stateDir = await mkdtemp(path.join(tmpdir(), "max-widget-"));
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
   });
   afterEach(async () => {
     vi.useRealTimers();

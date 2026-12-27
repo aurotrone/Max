@@ -24,10 +24,10 @@ import {
   UpdateRecoveryRequiredError,
 } from "../../infra/update-run-recovery.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import { cleanupUpdateCommandTest } from "./update-command-cleanup.test-support.js";
 import { snapshotUpdateFixtureTree } from "./update-command-filesystem-snapshot.test-support.js";
@@ -47,7 +47,7 @@ afterEach(cleanupUpdateCommandTest);
 describe("package finalization recovery targets", () => {
   function target() {
     const root = dirs.make("finalization-recovery-target-");
-    const env = { AUROTRONE_STATE_DIR: root };
+    const env = { MAX_STATE_DIR: root };
     const run: NonNullable<UpdateCommandOptions["run"]> = {
       runId: createUpdateRun({ trigger: "cli" }, { env }).runId,
       env,
@@ -55,7 +55,7 @@ describe("package finalization recovery targets", () => {
     const params: Parameters<typeof assertUpdateCommandPackageFinalization>[0] & {
       root: string;
     } = { root, opts: { run }, result: resultFixture(undefined) };
-    return { run, params, databasePath: resolveAurotroneStateSqlitePath(env) };
+    return { run, params, databasePath: resolveMaxStateSqlitePath(env) };
   }
 
   it.each(
@@ -68,17 +68,17 @@ describe("package finalization recovery targets", () => {
     if (kind === "same-target") {
       first.params.ownedManagedUpdateEnv = {
         ...first.run.env,
-        AUROTRONE_STATE_DIR: first.params.root + path.sep + ".",
+        MAX_STATE_DIR: first.params.root + path.sep + ".",
       };
     } else if (kind === "distinct-target") {
       first.params.ownedManagedUpdateEnv = other!.run.env;
     }
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     const read = vi.spyOn(fs, "readdir");
     const prepare = vi.spyOn(snapshots, "prepareSqliteReadOnlyLocationSync");
     if (kind === "retargeted") {
       observeStat(path.dirname(first.databasePath), () => {
-        first.run.env.AUROTRONE_STATE_DIR = other!.params.root;
+        first.run.env.MAX_STATE_DIR = other!.params.root;
       });
     }
     if (phase === "entry") {
@@ -98,7 +98,7 @@ describe("package finalization recovery targets", () => {
       recoveryPaths.map((databasePath) => path.dirname(databasePath)),
     );
     expect(prepare.mock.calls.map(([pathname]) => pathname)).toEqual(
-      phase === "settlement" ? [resolveAurotroneStateSqlitePath(first.run.env)] : [],
+      phase === "settlement" ? [resolveMaxStateSqlitePath(first.run.env)] : [],
     );
   });
 
@@ -118,7 +118,7 @@ describe("package finalization recovery targets", () => {
           }
         },
       };
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       observeStat(path.dirname(first.databasePath), () => {
         current = false;
       });
@@ -132,9 +132,9 @@ describe("package finalization recovery targets", () => {
 
 function fixture(rollback = false) {
   const root = dirs.make("terminal-consumer-");
-  const env = { HOME: root, AUROTRONE_STATE_DIR: root };
+  const env = { HOME: root, MAX_STATE_DIR: root };
   const options = { env };
-  const live = path.join(root, "node_modules", "aurotrone");
+  const live = path.join(root, "node_modules", "max");
   const run = createUpdateRun({ trigger: "cli" }, options);
   const from = { root: live, nodePath: process.execPath, version: "1.0.0", buildId: null };
   const to = { ...from, version: "2.0.0" };
@@ -176,7 +176,7 @@ it("refuses to serialize live authority into a legacy migrated worker", async ()
       [],
     ),
   ).rejects.toMatchObject({ name: "UpdateCommandRecoveryPendingError" });
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   expect(loadUpdateRecovery(f.run.runId, f.options)?.terminal).toBeUndefined();
 });
 
@@ -195,11 +195,11 @@ describe("historical terminal completion diagnostics", () => {
       );
     }
     const saved = JSON.stringify(legacyRecord(f.record), null, 2);
-    const source = openAurotroneStateDatabase(f.options);
+    const source = openMaxStateDatabase(f.options);
     source.db
       .prepare("UPDATE config_machine_state SET value_json=? WHERE state_key=?")
       .run(saved, "update.recovery." + f.run.runId);
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     const { dir: directory, base: basename } = path.parse(source.path);
     const family = async () =>
       Promise.all(
@@ -255,7 +255,7 @@ async function readPreviousConfig(env: NodeJS.ProcessEnv) {
 }
 
 async function rollbackFixture(root: string) {
-  const env = { AUROTRONE_STATE_DIR: dirs.make("rollback-executor-state-") };
+  const env = { MAX_STATE_DIR: dirs.make("rollback-executor-state-") };
   const configSnapshot = await readPreviousConfig(env);
   const authority = { live: true };
   const run = {
@@ -270,7 +270,7 @@ async function rollbackFixture(root: string) {
     },
   };
   const schemaVersions = await readUpdateStateSchemaVersions({
-    stateDir: env.AUROTRONE_STATE_DIR,
+    stateDir: env.MAX_STATE_DIR,
     config: configSnapshot.sourceConfigBeforeMigrations ?? configSnapshot.sourceConfig,
     env,
   });
@@ -310,7 +310,7 @@ describe("package rollback executor ownership", () => {
     await writeCandidateWorker(packageRoot);
     await fs.writeFile(
       path.join(packageRoot, "package.json"),
-      '{"name":"aurotrone","version":"2.0.0","type":"module"}',
+      '{"name":"max","version":"2.0.0","type":"module"}',
     );
     const { env, run, authority, params } = await rollbackFixture(packageRoot);
     const snapshot = () => snapshotUpdateFixtureTree(path.join(base, "live"), lstatSync);
@@ -516,7 +516,7 @@ it.each(["service", "admitted"] as const)(
   async (pendingRoot) => {
     const f = await checkpointRollbackFixture();
     f.opts.recovery = undefined;
-    const cleanEnv = { AUROTRONE_STATE_DIR: dirs.make("rollback-other-root-") };
+    const cleanEnv = { MAX_STATE_DIR: dirs.make("rollback-other-root-") };
     f.opts.run = { ...f.run, env: pendingRoot === "admitted" ? f.env : cleanEnv };
     const { result } = await f.invoke({
       stopped: false,

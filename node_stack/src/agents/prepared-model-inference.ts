@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import { runWithAsyncWorkResources } from "../shared/async-work-resources.js";
@@ -18,7 +18,7 @@ type PreparedModelInferenceContext = {
 };
 
 export async function withPreparedModelInference<Result>(
-  params: { cfg: AurotroneConfig; agentId?: string; signal: AbortSignal },
+  params: { cfg: MaxConfig; agentId?: string; signal: AbortSignal },
   selection: AgentHarnessPluginSelection,
   execute: (context: PreparedModelInferenceContext) => Promise<Result>,
 ): Promise<Result> {

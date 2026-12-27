@@ -1,4 +1,4 @@
-import type { GatewayRequestHandlers } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { GatewayRequestHandlers } from "max/plugin-sdk/gateway-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { deferredOperation } from "./browser-request.test-support.js";
 import { handleSessionBrowserGatewayRequest } from "./session-browser-request.js";
@@ -15,7 +15,7 @@ vi.mock("../browser/routes/dispatcher.js", () => ({
   createBrowserRouteDispatcher: () => ({ dispatch: m.dispatch }),
 }));
 const sessionKey = "agent:main:dashboard:one";
-const binding = { profile: "aurotrone", targetId: "isolated-tab" };
+const binding = { profile: "max", targetId: "isolated-tab" };
 const target = { target: "host", ...binding };
 const tabs = [
   { targetId: "admin-tab", title: "Private" },

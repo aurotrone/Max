@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import { GATEWAY_CLIENT_IDS } from "../../../../packages/gateway-protocol/src/client-info.js";
@@ -220,17 +220,17 @@ function backgroundStopRecovery(clientId: string | undefined) {
       return {
         instructions: t("devices.inventory.backgroundStopUpdateCli"),
         docsUrl:
-          "https://docs.aurotrone.ai/install/updating/automatic-updates#headless-node-updates",
+          "https://docs.max.ai/install/updating/automatic-updates#headless-node-updates",
       };
     case GATEWAY_CLIENT_IDS.MACOS_APP:
       return {
         instructions: t("devices.inventory.backgroundStopUpdateMac"),
-        docsUrl: "https://docs.aurotrone.ai/platforms/macos#updates",
+        docsUrl: "https://docs.max.ai/platforms/macos#updates",
       };
     default:
       return {
         instructions: t("devices.inventory.backgroundStopUpdateOther"),
-        docsUrl: "https://docs.aurotrone.ai/install/updating",
+        docsUrl: "https://docs.max.ai/install/updating",
       };
   }
 }
@@ -324,7 +324,7 @@ function InventoryEntry(props: {
     deviceDesktopEnvironment(props.devices, `node:${props.entry.id}`),
   );
   const rowConnected = () => props.entry.node?.connected ?? props.entry.connected;
-  const managedByAurotroneId = () => props.entry.device?.managedBy === "aurotrone-id";
+  const managedByMaxId = () => props.entry.device?.managedBy === "max-id";
   const warnings = createMemo(() => entryWarnings(props.entry, props.devices.gatewayVersion));
   const tokens = createMemo(() => props.entry.device?.tokens ?? []);
   const tokenRoles = createMemo(() => new Set(tokens().map((token) => token.role)));
@@ -379,17 +379,17 @@ function InventoryEntry(props: {
             : undefined
         }
         onRemove={
-          managedByAurotroneId()
+          managedByMaxId()
             ? undefined
             : () => props.devices.onInventoryRemove(toRemovalRequest(props.entry))
         }
       />
       <dl class="device-entry__facts">
-        <Show when={managedByAurotroneId()}>
-          <DeviceFact label={t("devices.inventory.aurotroneIdLabel")}>
-            {t("devices.inventory.aurotroneIdManaged")}{" "}
+        <Show when={managedByMaxId()}>
+          <DeviceFact label={t("devices.inventory.maxIdLabel")}>
+            {t("devices.inventory.maxIdManaged")}{" "}
             <a href={accessPageHref(props.devices.basePath)}>
-              {t("devices.inventory.aurotroneIdOpen")}
+              {t("devices.inventory.maxIdOpen")}
             </a>
           </DeviceFact>
         </Show>
@@ -443,7 +443,7 @@ function InventoryEntry(props: {
                     device={{ id: props.entry.id, name: props.entry.name }}
                     tokenSummary={token()}
                     devices={props.devices}
-                    revocable={!managedByAurotroneId()}
+                    revocable={!managedByMaxId()}
                   />
                 )}
               </For>

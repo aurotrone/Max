@@ -1,5 +1,5 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import { hasConfiguredAccountValue } from "aurotrone/plugin-sdk/account-resolution";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
+import { hasConfiguredAccountValue } from "max/plugin-sdk/account-resolution";
 import {
   createChannelSecretContract,
   hasOwnProperty,
@@ -7,8 +7,8 @@ import {
   pushInactiveSurfaceWarning,
   type ResolverContext,
   type SecretDefaults,
-} from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
-import { coerceSecretRef } from "aurotrone/plugin-sdk/secret-input";
+} from "max/plugin-sdk/channel-secret-basic-runtime";
+import { coerceSecretRef } from "max/plugin-sdk/secret-input";
 
 function accountSecretOwner(accountId: string) {
   return {

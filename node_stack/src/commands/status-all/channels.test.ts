@@ -89,8 +89,8 @@ vi.mock("../../plugins/official-external-plugin-repair-hints.js", () => ({
       .map((channelId) => ({
         channelId,
         label: "Feishu",
-        installCommand: "aurotrone plugins install @aurotrone/feishu",
-        doctorFixCommand: "aurotrone doctor --fix",
+        installCommand: "max plugins install @max/feishu",
+        doctorFixCommand: "max doctor --fix",
       })),
 }));
 beforeEach(() => {
@@ -214,8 +214,8 @@ describe("buildChannelsTable", () => {
 
   it.each`
     kind         | id            | label         | detail
-    ${"missing"} | ${"feishu"}   | ${"Feishu"}   | ${"plugin not installed - run aurotrone plugins install @aurotrone/feishu or aurotrone doctor --fix"}
-    ${"failed"}  | ${"telegram"} | ${"telegram"} | ${"plugin load failed: dependency tree corrupted; run aurotrone doctor --fix"}
+    ${"missing"} | ${"feishu"}   | ${"Feishu"}   | ${"plugin not installed - run max plugins install @max/feishu or max doctor --fix"}
+    ${"failed"}  | ${"telegram"} | ${"telegram"} | ${"plugin load failed: dependency tree corrupted; run max doctor --fix"}
     ${"blocked"} | ${"feishu"}   | ${"Feishu"}   | ${null}
   `(
     "reports $kind channel plugins without inspecting accounts",

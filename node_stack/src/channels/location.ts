@@ -1,4 +1,4 @@
-import { asFiniteNumberInRange } from "@aurotrone/normalization-core/number-coercion";
+import { asFiniteNumberInRange } from "@max/normalization-core/number-coercion";
 
 export type LocationSource = "pin" | "place" | "live";
 

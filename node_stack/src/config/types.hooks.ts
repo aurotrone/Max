@@ -5,7 +5,7 @@ import type {
   InternalHooksConfigInput,
 } from "./zod-schema.hooks.js";
 import type { InstallRecordBase } from "./zod-schema.installs.js";
-import type { AurotroneSchemaShape } from "./zod-schema.root-shape.js";
+import type { MaxSchemaShape } from "./zod-schema.root-shape.js";
 
 export type HookMappingConfig = Omit<HookMappingConfigInput, "channel"> & {
   channel?: "last" | (string & {});
@@ -21,7 +21,7 @@ export type HookInstallRecord = InstallRecordBase & {
   hooks?: string[];
 };
 
-type HooksSchemaInput = NonNullable<z.input<typeof AurotroneSchemaShape.hooks>>;
+type HooksSchemaInput = NonNullable<z.input<typeof MaxSchemaShape.hooks>>;
 
 export type HooksConfig = Omit<HooksSchemaInput, "mappings"> & {
   mappings?: HookMappingConfig[];

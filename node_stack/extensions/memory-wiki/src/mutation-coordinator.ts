@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withFileLock } from "aurotrone/plugin-sdk/file-lock";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { withFileLock } from "max/plugin-sdk/file-lock";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
 
 type ActiveVaultMutation = { active: boolean };
 
@@ -67,7 +67,7 @@ export async function withMemoryWikiVaultMutation<T>(
   nextActive.set(key, lease);
   return await vaultMutationQueue.enqueue(key, () =>
     withFileLock(
-      path.join(key, ".aurotrone-wiki", "mutation"),
+      path.join(key, ".max-wiki", "mutation"),
       {
         retries: { retries: 600, factor: 1, minTimeout: 500, maxTimeout: 500 },
         stale: 60_000,

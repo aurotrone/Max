@@ -1,7 +1,7 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveAgentEntry } from "../../agents/agent-scope-config.js";
 import { resolveModelContextTokenProjection } from "../../agents/context.js";
 import { DEFAULT_CONTEXT_TOKENS } from "../../agents/defaults.js";
@@ -12,7 +12,7 @@ import { resolveSandboxRuntimeStatusAsync } from "../../agents/sandbox/runtime-s
 import { resolveSessionSpeedModelRef } from "../../agents/session-model-ref.js";
 import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isFastTestRuntimeEnv } from "../../infra/env.js";
 import { createLazyImportLoader } from "../../shared/lazy-promise.js";
 import {
@@ -75,7 +75,7 @@ import {
 } from "./reply-operation-run-state.js";
 import type { TypingController } from "./typing.js";
 
-type AgentDefaults = NonNullable<AurotroneConfig["agents"]>["defaults"];
+type AgentDefaults = NonNullable<MaxConfig["agents"]>["defaults"];
 
 const commandsRegistryLoader = createLazyImportLoader(
   () => import("../commands-registry.runtime.js"),
@@ -86,7 +86,7 @@ const skillCommandsLoader = createLazyImportLoader(
 
 export async function resolveReplyDirectives(params: {
   ctx: FinalizedRuntimeMsgContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   agentDir: string;
   workspaceDir: string;

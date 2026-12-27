@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import {
@@ -209,7 +209,7 @@ suite.define(() => {
               await evaluateControlUiContext(page, (app) => app.gateway.snapshot.hello),
             ).toBeNull();
             const artifact = `${hasTouch ? "coarse" : "fine"}-${face}-${inputOffset}`;
-            if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+            if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
               await page
                 .locator("aside.sidebar")
                 .screenshot({ path: path.join(suite.artifactDir, `${artifact}-cached.png`) });
@@ -223,7 +223,7 @@ suite.define(() => {
               Reflect.get(window, "__sidebarPresentation").read(),
             );
             expectCachedRows(report, 0);
-            if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+            if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
               await writeFile(
                 path.join(suite.artifactDir, `${artifact}-parity.json`),
                 JSON.stringify(

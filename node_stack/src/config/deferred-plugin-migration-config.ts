@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   formatDeferredPluginMigration,
   readConfigWritePendingMigrations,
@@ -12,8 +12,8 @@ import { parseConcreteConfigPath, toDotPath } from "../shared/dot-path.js";
 import { parseConfigPathArrayIndex } from "../shared/path-array-index.js";
 import { applyUnsetPathsForWrite } from "./config-path-mutation.js";
 import type { ConfigIoFactoryOptions, ConfigWriteOptions } from "./io.types.js";
-import type { AurotroneConfig } from "./types.js";
-import type { ConfigFileSnapshot } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.js";
+import type { ConfigFileSnapshot } from "./types.max.js";
 
 const snapshotMigrationFacts = new WeakMap<object, readonly DeferredPluginMigration[]>();
 
@@ -153,7 +153,7 @@ function restorePath(source: unknown, candidate: unknown, segments: readonly str
 
 function retainedPluginPaths(
   pending: DeferredPluginMigration,
-  nextConfig: AurotroneConfig,
+  nextConfig: MaxConfig,
   unsetPaths?: readonly (readonly string[])[],
 ): readonly string[][] {
   return (pending.configPaths ?? []).filter((path) => {
@@ -174,7 +174,7 @@ function retainedPluginPaths(
 
 export function assertDeferredPluginMigrationConfigEditAllowed(params: {
   sourceConfig: unknown;
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   pending: readonly DeferredPluginMigration[];
   editedPaths: readonly (readonly string[])[];
   unsetPaths?: readonly (readonly string[])[];
@@ -203,10 +203,10 @@ export function assertDeferredPluginMigrationConfigEditAllowed(params: {
 
 export function preserveDeferredPluginMigrationConfig(params: {
   sourceConfig: unknown;
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   pending: readonly DeferredPluginMigration[];
   writeOptions?: Pick<ConfigWriteOptions, "explicitSetPaths" | "unsetPaths" | "auditOrigin">;
-}): AurotroneConfig {
+}): MaxConfig {
   const { explicitSetPaths, unsetPaths, auditOrigin } = params.writeOptions ?? {};
   const nextConfig = applyUnsetPathsForWrite(params.nextConfig, unsetPaths);
   if (params.pending.length > 0) {

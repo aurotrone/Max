@@ -47,7 +47,7 @@ it("preserves a live child during parent cleanup", async () => {
   expect([await removeAsync(child), await removeAsync(parent)]).toEqual([true, true]);
 });
 
-const prefix = "aurotrone-sqlite-readonly-v2-";
+const prefix = "max-sqlite-readonly-v2-";
 it.each(["sync", "async", "tokenless", "aliases"])(
   "releases oversized snapshot payload in bounded steps (%s)",
   async (mode) => {

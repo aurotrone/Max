@@ -1,6 +1,6 @@
 import rules from "./dock-panel.css?inline";
 
-export const nativeDockPanelCss = `:is(aurotrone-terminal-panel, aurotrone-browser-panel, aurotrone-desktop-panel, aurotrone-link-reader-panel) {
+export const nativeDockPanelCss = `:is(max-terminal-panel, max-browser-panel, max-desktop-panel, max-link-reader-panel) {
 ${rules
   .replace(/:host(?:\(([^)]+)\))?/gu, "&$1")
   .replace(/:is\(\.bp,\s*\.tp\)/gu, ":where(.bp, .tp)")}

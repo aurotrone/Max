@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { Server } from "node:http";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { nativeHookRelayState } from "../../agents/harness/native-hook-relay-state.js";
 import {
@@ -16,8 +16,8 @@ import * as mcpGrants from "../../infra/exec-approvals-mcp.js";
 import { ExecApprovalsMigrationRequiredError } from "../../infra/exec-approvals-migration-gate.js";
 import { saveExecApprovals } from "../../infra/exec-approvals-store.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { nativeHookRelayHandlers } from "./native-hook-relay.js";
 
 const handler = expectDefined(nativeHookRelayHandlers["nativeHook.invoke"], "native hook handler");
@@ -67,8 +67,8 @@ function expectSuccess(respond: ReturnType<typeof vi.fn>) {
   expect(respond).toHaveBeenCalledWith(true, { stdout: "", stderr: "", exitCode: 0 });
 }
 
-function withState(run: Parameters<typeof withAurotroneTestState>[1]) {
-  return () => withAurotroneTestState({ label: "native-hook-relay" }, run);
+function withState(run: Parameters<typeof withMaxTestState>[1]) {
+  return () => withMaxTestState({ label: "native-hook-relay" }, run);
 }
 
 function allowStoredTool() {
@@ -166,7 +166,7 @@ it(
 it.each([false, true])(
   "waits for stored policy after listener failure (legacy policy: %s)",
   (legacy) =>
-    withAurotroneTestState({ label: "relay-policy-gateway-fallback" }, async () => {
+    withMaxTestState({ label: "relay-policy-gateway-fallback" }, async () => {
       const legacyPath = resolveExecApprovalsPath();
       const legacyPolicy = JSON.stringify({ version: 1, agents: {} });
       if (legacy) {
@@ -264,7 +264,7 @@ it(
 it.each(["unregister", "owner-close", "abort"] as const)(
   "revalidates native authority after policy readiness during %s",
   (closure) =>
-    withAurotroneTestState({ label: `relay-policy-${closure}` }, async () => {
+    withMaxTestState({ label: `relay-policy-${closure}` }, async () => {
       const paused = pauseMcpPolicyRead();
       const listenerFailure = failListener();
       const requester = vi.fn(async () => "deny" as const);
@@ -315,11 +315,11 @@ it(
   withState(async (state) => {
     allowStoredTool();
     const foreign = path.join(state.root, "foreign");
-    const foreignDb = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: foreign });
+    const foreignDb = resolveMaxStateSqlitePath({ MAX_STATE_DIR: foreign });
     fs.mkdirSync(foreign);
-    fs.writeFileSync(resolveExecApprovalsPath({ AUROTRONE_STATE_DIR: foreign }), "{}");
+    fs.writeFileSync(resolveExecApprovalsPath({ MAX_STATE_DIR: foreign }), "{}");
     const relay = registerRelay("policy-state-owner");
-    vi.stubEnv("AUROTRONE_STATE_DIR", foreign);
+    vi.stubEnv("MAX_STATE_DIR", foreign);
     try {
       await relay.ready;
       expectSuccess(await requestPermission(relay, "policy-state-owner-call"));

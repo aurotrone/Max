@@ -25,7 +25,7 @@ vi.mock("../plugins/bundle-mcp.js", () => ({
 }));
 
 describe("loadMergedBundleMcpConfig", () => {
-  it("lets Aurotrone mcp.servers override bundle defaults while preserving raw transport shape", () => {
+  it("lets Max mcp.servers override bundle defaults while preserving raw transport shape", () => {
     const merged = loadMergedBundleMcpConfig({
       workspaceDir: "/workspace",
       cfg: {
@@ -48,7 +48,7 @@ describe("loadMergedBundleMcpConfig", () => {
     expect(merged.pluginIdsByServer).toStrictEqual({});
   });
 
-  it("maps Aurotrone transports to downstream CLI types when requested", () => {
+  it("maps Max transports to downstream CLI types when requested", () => {
     expect(
       toCliBundleMcpServerConfig({
         transport: "streamable-http",

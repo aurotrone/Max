@@ -1,5 +1,5 @@
-import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { GatewayProtocolRequestError } from "@max/gateway-client/browser";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   isGatewayRestartUnavailableError,
   isGatewaySuspendUnavailableError,

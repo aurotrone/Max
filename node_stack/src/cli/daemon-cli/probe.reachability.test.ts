@@ -12,7 +12,7 @@ import {
   startMinimalRealGateway,
 } from "../../gateway/minimal-gateway.test-helpers.js";
 import { listDirectoryTreeStrict } from "../../infra/directory-walk.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { probeGatewayStatus } from "./probe.js";
 import type { DaemonStatus } from "./status.gather.js";
 
@@ -104,8 +104,8 @@ function serveStatus(ws: WebSocket, auth: unknown[], error?: string) {
   });
 }
 
-async function createState(options?: Parameters<typeof createAurotroneTestState>[0]) {
-  const state = await createAurotroneTestState(options);
+async function createState(options?: Parameters<typeof createMaxTestState>[0]) {
+  const state = await createMaxTestState(options);
   cleanups.push(() => state.cleanup());
   return state;
 }
@@ -146,8 +146,8 @@ describe("Gateway reachability over real sockets", () => {
     async (auth) => {
       const state = await createState({
         env: {
-          AUROTRONE_GATEWAY_TOKEN: "ambient-token",
-          AUROTRONE_GATEWAY_PASSWORD: "ambient-password",
+          MAX_GATEWAY_TOKEN: "ambient-token",
+          MAX_GATEWAY_PASSWORD: "ambient-password",
         },
       });
       const connectAuth: unknown[] = [];

@@ -1,8 +1,8 @@
 import {
   isCronRunSessionKey,
   isDreamingNarrativeSessionStoreKey,
-} from "./aurotrone-runtime-paths.js";
-import type { SessionEntry } from "./aurotrone-runtime-session.js";
+} from "./max-runtime-paths.js";
+import type { SessionEntry } from "./max-runtime-session.js";
 import type { MemorySessionKind } from "./types.js";
 
 type SessionEntrySummary = { sessionKey: string; entry: SessionEntry };

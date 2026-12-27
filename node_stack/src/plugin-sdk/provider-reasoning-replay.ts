@@ -1,4 +1,4 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 
 const REASONING_REPLAY_FIELDS = [
   "reasoning_details",

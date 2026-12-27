@@ -35,7 +35,7 @@ export function createTemplatePluginDialog(view: () => TemplatesCatalogViewProps
         return (
           <ModalDialog
             label={name()}
-            style={{ "--aurotrone-modal-width": "560px" }}
+            style={{ "--max-modal-width": "560px" }}
             onModal-cancel={(event: Event) => {
               event.stopPropagation();
               close();
@@ -73,11 +73,11 @@ export function createTemplatePluginDialog(view: () => TemplatesCatalogViewProps
               <Loading>
                 <Show when={href()}>
                   {(url) => (
-                    <aurotrone-modal-actions class="oc-dialog__footer">
+                    <max-modal-actions class="oc-dialog__footer">
                       <a class="btn primary" href={url()} target="_blank" rel="noopener noreferrer">
                         {t("templatesCatalog.viewPlugin")}
                       </a>
-                    </aurotrone-modal-actions>
+                    </max-modal-actions>
                   )}
                 </Show>
               </Loading>

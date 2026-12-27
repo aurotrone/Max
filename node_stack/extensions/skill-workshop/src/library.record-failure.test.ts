@@ -5,15 +5,15 @@ import {
   initializeGlobalHookRunner,
   registerSkillsChangeListener,
   resetGlobalHookRunner,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as libraryModule from "./library.js";
 import * as skillsRootModule from "./skills-root.js";
 import { useWorkshopPluginScope } from "./test-support.js";
 
-vi.mock("aurotrone/plugin-sdk/skill-workshop-host-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/skill-workshop-host-runtime")>()),
+vi.mock("max/plugin-sdk/skill-workshop-host-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/skill-workshop-host-runtime")>()),
   recordWorkshopChange: vi.fn(async () => {
     throw new Error("change log unavailable");
   }),
@@ -23,9 +23,9 @@ const { scoped } = useWorkshopPluginScope();
 const { createWorkshopSkill } = scoped(libraryModule);
 const { resolveWorkshopSkillsDir } = scoped(skillsRootModule);
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ layout: "state-only" });
+  state = await createMaxTestState({ layout: "state-only" });
 });
 afterEach(async () => {
   resetGlobalHookRunner();

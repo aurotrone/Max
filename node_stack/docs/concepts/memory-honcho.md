@@ -6,7 +6,7 @@ read_when:
   - You want AI-powered recall and user modeling
 ---
 
-[Honcho](https://honcho.dev) adds AI-native memory to Aurotrone through an
+[Honcho](https://honcho.dev) adds AI-native memory to Max through an
 external plugin. It persists conversations to a dedicated service and builds
 user and agent models over time, giving your agent cross-session context that
 goes beyond workspace Markdown files.
@@ -47,14 +47,14 @@ Honcho registers tools the agent can use during conversation:
 Install the plugin and run setup:
 
 ```bash
-aurotrone plugins install @honcho-ai/aurotrone-honcho
-aurotrone honcho setup
-aurotrone gateway --force
+max plugins install @honcho-ai/max-honcho
+max honcho setup
+max gateway --force
 ```
 
 The setup command prompts for your API credentials, writes the config, and
 optionally migrates existing workspace memory files. The API key it asks for is
-issued by [Honcho](https://honcho.dev), not by Aurotrone, and is only needed for
+issued by [Honcho](https://honcho.dev), not by Max, and is only needed for
 the managed API at `api.honcho.dev`; a self-hosted Honcho deployment has no key
 to enter.
 
@@ -66,16 +66,16 @@ option.
 
 ## Configuration
 
-Settings live under `plugins.entries["aurotrone-honcho"].config`:
+Settings live under `plugins.entries["max-honcho"].config`:
 
 ```json5
 {
   plugins: {
     entries: {
-      "aurotrone-honcho": {
+      "max-honcho": {
         config: {
           apiKey: "your-api-key", // omit for self-hosted
-          workspaceId: "aurotrone", // memory isolation
+          workspaceId: "max", // memory isolation
           baseUrl: "https://api.honcho.dev",
         },
       },
@@ -90,7 +90,7 @@ For self-hosted instances, point `baseUrl` to your local server (for example
 ## Migrating existing memory
 
 If you have existing workspace memory files (`USER.md`, `MEMORY.md`,
-`IDENTITY.md`, `memory/`), `aurotrone honcho setup` detects and offers to
+`IDENTITY.md`, `memory/`), `max honcho setup` detects and offers to
 migrate them.
 
 <Info>
@@ -104,7 +104,7 @@ After every AI turn, the conversation is persisted to Honcho. Both user and
 agent messages are observed, letting Honcho build and refine its models over
 time.
 
-During conversation, Honcho tools query the service during Aurotrone's
+During conversation, Honcho tools query the service during Max's
 `before_prompt_build` plugin hook, injecting relevant context before the model
 sees the prompt.
 
@@ -125,17 +125,17 @@ local Markdown available alongside Honcho's cross-session memory.
 ## CLI commands
 
 ```bash
-aurotrone honcho setup                        # Configure API key and migrate files
-aurotrone honcho status                       # Check connection status
-aurotrone honcho ask <question>               # Query Honcho about the user
-aurotrone honcho search <query> [-k N] [-d D] # Semantic search over memory
+max honcho setup                        # Configure API key and migrate files
+max honcho status                       # Check connection status
+max honcho ask <question>               # Query Honcho about the user
+max honcho search <query> [-k N] [-d D] # Semantic search over memory
 ```
 
 ## Further reading
 
-- [Plugin source code](https://github.com/plastic-labs/aurotrone-honcho)
+- [Plugin source code](https://github.com/plastic-labs/max-honcho)
 - [Honcho documentation](https://docs.honcho.dev)
-- [Honcho Aurotrone integration guide](https://docs.honcho.dev/v3/guides/integrations/aurotrone)
+- [Honcho Max integration guide](https://docs.honcho.dev/v3/guides/integrations/max)
 
 ## Related
 

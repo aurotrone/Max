@@ -59,7 +59,7 @@ async function runOwnedUpdateCommand(phase, commandArgv, timeoutMs, cwd = params
         env:
           params.action === "triage"
             ? { ...env, NODE_DISABLE_COMPILE_CACHE: "1" }
-            : phase === "update" ? { ...env, AUROTRONE_UPDATE_RUN_HANDOFF: "1" } : env,
+            : phase === "update" ? { ...env, MAX_UPDATE_RUN_HANDOFF: "1" } : env,
         detached: true,
         stdio: ["pipe", "pipe", outputFd, "ipc", "pipe"],
       },
@@ -218,7 +218,7 @@ async function runOwnedUpdateCommand(phase, commandArgv, timeoutMs, cwd = params
       });
       if (params.action === "triage") {
         admissionDeadline = setTimeout(() => {
-          appendLog("The installed update did not start diagnostics. Run aurotrone triage manually.");
+          appendLog("The installed update did not start diagnostics. Run max triage manually.");
           stopTriageScope();
         }, 30000);
         leaseWatch = setInterval(() => {
@@ -286,7 +286,7 @@ async function runOwnedUpdateCommand(phase, commandArgv, timeoutMs, cwd = params
     );
     if (params.action === "triage" && !triageAdmitted) {
       appendLog(
-        "The installed update does not support automatic diagnostics. Run aurotrone triage manually.",
+        "The installed update does not support automatic diagnostics. Run max triage manually.",
       );
       finalExitCode = 1;
     }

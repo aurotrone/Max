@@ -1,6 +1,6 @@
-import { providerToolResultObserver } from "@aurotrone/ai/internal/shared";
-import type { AssistantMessage, ToolResultMessage } from "@aurotrone/llm-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { providerToolResultObserver } from "@max/ai/internal/shared";
+import type { AssistantMessage, ToolResultMessage } from "@max/llm-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   getInternalToolResultContentSource,
   type ObservedToolResultContentSource,
@@ -8,7 +8,7 @@ import {
 import type { AgentLoopConfig, AgentMessage } from "./types.js";
 
 export function messageTaintsTurn(message: AgentMessage): boolean {
-  const metadata = asOptionalRecord(Reflect.get(message, "__aurotrone"));
+  const metadata = asOptionalRecord(Reflect.get(message, "__max"));
   return (
     metadata?.turnTainted === true ||
     metadata?.resultContentSource === "network" ||
@@ -28,7 +28,7 @@ const memoryRecallTools = new Set([
 function unresolvedRecall(message: ToolResultMessage): boolean {
   if (
     !memoryRecallTools.has(message.toolName) ||
-    asOptionalRecord(Reflect.get(message, "__aurotrone"))?.turnTainted === false
+    asOptionalRecord(Reflect.get(message, "__max"))?.turnTainted === false
   ) {
     return false;
   }
@@ -116,7 +116,7 @@ export function withAssistantTurnTaint<T extends Extract<AgentMessage, { role: "
   return tainted
     ? {
         ...message,
-        __aurotrone: { ...asOptionalRecord(Reflect.get(message, "__aurotrone")), turnTainted: true },
+        __max: { ...asOptionalRecord(Reflect.get(message, "__max")), turnTainted: true },
       }
     : message;
 }
@@ -148,10 +148,10 @@ export function withToolResultContentSource<T extends ToolResultMessage>(
   if (!source && !memoryRecallTools.has(message.toolName)) {
     return message;
   }
-  const metadata = asOptionalRecord(Reflect.get(message, "__aurotrone"));
+  const metadata = asOptionalRecord(Reflect.get(message, "__max"));
   return {
     ...message,
-    __aurotrone: {
+    __max: {
       ...metadata,
       ...(source === "network"
         ? { resultContentSource: source }

@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import {
   AgentSelectionRequiredError,
   listAgentIds,
@@ -14,7 +14,7 @@ import { getChannelPlugin, getLoadedChannelPlugin } from "../../channels/plugins
 import { resolveChannelSetupExecutionAdapter } from "../../channels/plugins/setup-contract.js";
 import type { ChannelSetupPlugin } from "../../channels/plugins/setup-wizard-types.js";
 import { formatUnknownChannelMessage } from "../../cli/error-format.js";
-import { readConfigFileSnapshotForWrite, type AurotroneConfig } from "../../config/config.js";
+import { readConfigFileSnapshotForWrite, type MaxConfig } from "../../config/config.js";
 import { readCurrentConfigForPolicyCheckAsync } from "../../config/io.runtime.js";
 import {
   attachRuntimeConfigWriteApplication,
@@ -78,7 +78,7 @@ export async function selectChannelSetupOwner(
 
 export async function resolveInitialWizardChannelTarget(
   raw: string | undefined,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   workspaceDir?: string,
 ): Promise<InitialWizardChannelTarget> {
   if (raw === undefined) {
@@ -207,7 +207,7 @@ export async function runChannelsAddWizardFlow(params: ChannelsAddWizardFlowPara
         }
       : {}),
   });
-  const commitWizardConfig = async (config: AurotroneConfig) => {
+  const commitWizardConfig = async (config: MaxConfig) => {
     const application =
       clientHosted && selection.includes("whatsapp")
         ? createRuntimeConfigWriteApplication(
@@ -393,7 +393,7 @@ export async function runChannelsSetupWizard(
   const { snapshot } = writeSnapshot;
   if (snapshot.exists && !snapshot.valid) {
     throw new Error(
-      "Aurotrone config is invalid; run `aurotrone doctor --fix`, then retry channel setup.",
+      "Max config is invalid; run `max doctor --fix`, then retry channel setup.",
     );
   }
   const cfg = snapshot.sourceConfig;

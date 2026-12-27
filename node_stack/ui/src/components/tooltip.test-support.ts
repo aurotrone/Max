@@ -2,7 +2,7 @@ import { flush } from "solid-js";
 import { expect } from "vitest";
 import "./tooltip.ts";
 
-export type TooltipElement = HTMLElementTagNameMap["aurotrone-tooltip"];
+export type TooltipElement = HTMLElementTagNameMap["max-tooltip"];
 
 export function element<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -16,7 +16,7 @@ export function element<K extends keyof HTMLElementTagNameMap>(
 
 export function createTooltip(content: string, triggerText = "trigger") {
   const trigger = element("button", { textContent: triggerText });
-  return { tooltip: element("aurotrone-tooltip", { content }, trigger), trigger };
+  return { tooltip: element("max-tooltip", { content }, trigger), trigger };
 }
 
 export function createRichTooltip(content: string, triggerText = "trigger") {
@@ -26,7 +26,7 @@ export function createRichTooltip(content: string, triggerText = "trigger") {
   return { tooltip, trigger, card };
 }
 
-export const createProvider = () => element("aurotrone-tooltip-provider");
+export const createProvider = () => element("max-tooltip-provider");
 
 export function focusTrigger(trigger: HTMLElement) {
   trigger.dispatchEvent(new FocusEvent("focusin", { bubbles: true, composed: true }));
@@ -53,7 +53,7 @@ export const tooltipSurface = (tooltip: TooltipElement) =>
   tooltip.shadowRoot?.querySelector<HTMLElement>(".tooltip-surface") ?? null;
 
 export async function expectOpenCount(count: number) {
-  const tooltips = () => [...document.querySelectorAll<TooltipElement>("aurotrone-tooltip")];
+  const tooltips = () => [...document.querySelectorAll<TooltipElement>("max-tooltip")];
   await Promise.all(tooltips().map(settleTooltip));
   expect(
     tooltips().filter((tooltip) => tooltipSurface(tooltip)?.matches(":popover-open")),
@@ -73,7 +73,7 @@ export function expectSharedTooltipSkin(tooltip: TooltipElement) {
     ...[...root.querySelectorAll("style")].map((style) => style.textContent),
     ...rules.map((rule) => rule.cssText),
   ].join("\n");
-  expect(styles).toContain("--aurotrone-tooltip-background-color");
+  expect(styles).toContain("--max-tooltip-background-color");
   expect(styles).toContain("border: 1px solid");
   expect(styles).toContain(".tooltip-surface");
   expect(styles).not.toContain("::part(");

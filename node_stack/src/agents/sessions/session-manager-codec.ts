@@ -1,5 +1,5 @@
 import { isProxy } from "node:util/types";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { buildSessionContext as buildCoreSessionContext } from "../../../packages/agent-core/src/harness/session/session.js";
 import { bindCacheTtlProjectionPrefixes } from "../../config/sessions/session-cache-ttl-prefix.js";
 import {
@@ -18,7 +18,7 @@ import { selectSessionTranscriptLeafControlledPath } from "../../config/sessions
 import { MIN_READABLE_SESSION_VERSION } from "../../config/sessions/version.js";
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
 import { projectModelContextMessages } from "../../shared/model-context-message.js";
-import { isAurotroneSubagentCompletionMirrorAssistantMessage } from "../../shared/transcript-only-aurotrone-assistant.js";
+import { isMaxSubagentCompletionMirrorAssistantMessage } from "../../shared/transcript-only-max-assistant.js";
 import type { SessionTreeEntry as CoreSessionTreeEntry } from "../runtime/index.js";
 import { generateSessionEntryId } from "./session-manager-id.js";
 import type {
@@ -175,7 +175,7 @@ export function collectSessionEntryChildren(
 export function isOutOfTurnHistoryEntry(entry: SessionEntry): boolean {
   return (
     isTalkRealtimeVoiceEntry(entry) ||
-    (entry.type === "message" && isAurotroneSubagentCompletionMirrorAssistantMessage(entry.message))
+    (entry.type === "message" && isMaxSubagentCompletionMirrorAssistantMessage(entry.message))
   );
 }
 

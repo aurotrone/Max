@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { showInputDialog } from "../../components/input-dialog.tsx";
@@ -61,7 +61,7 @@ describe("Devices dialogs editAlias", () => {
     expect(showToast).toHaveBeenCalledExactlyOnceWith({
       message: "Device name editor unavailable",
       description:
-        "Aurotrone couldn’t open the field for editing this device’s name. Reload the page, then select Edit alias again.",
+        "Max couldn’t open the field for editing this device’s name. Reload the page, then select Edit alias again.",
       severity: "error",
     });
     expect(runPageTask).not.toHaveBeenCalled();

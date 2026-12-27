@@ -1,13 +1,13 @@
-import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
-import type { OutboundDeliveryResult } from "aurotrone/plugin-sdk/channel-send-result";
+import { sendDurableMessageBatch } from "max/plugin-sdk/channel-outbound";
+import type { OutboundDeliveryResult } from "max/plugin-sdk/channel-send-result";
 import {
   createTestRegistry,
   resetGlobalHookRunner,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { MessagePresentationBlock } from "aurotrone/plugin-sdk/interactive-runtime";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/channel-test-helpers";
+import type { MessagePresentationBlock } from "max/plugin-sdk/interactive-runtime";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSlackSendTestClient } from "./blocks.test-helpers.js";
 
@@ -17,9 +17,9 @@ const hoisted = vi.hoisted(() => ({
     | { finalize: (statusLine: string) => void | Promise<void>; deliveryId: string }
     | undefined,
 }));
-vi.mock("aurotrone/plugin-sdk/question-gateway-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/question-gateway-runtime", async (importOriginal) => {
   const original =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/question-gateway-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/question-gateway-runtime")>();
   return {
     ...original,
     questionGatewayRuntime: {
@@ -51,7 +51,7 @@ function jsonRoundTrip<T>(value: T): T {
 const questionId = "ask_0123456789abcdef0123456789abcdef";
 const cfg = { channels: { slack: { botToken: "xoxb-test" } } };
 type DisplayBlock = { type?: string; elements?: Array<{ action_id?: string }> };
-const hasQuestion = (blocks?: DisplayBlock[], prefix = "aurotrone:question_button") =>
+const hasQuestion = (blocks?: DisplayBlock[], prefix = "max:question_button") =>
   blocks?.some(
     (block) =>
       block.type === "actions" &&
@@ -246,9 +246,9 @@ describe("Slack question finalization", () => {
 
   it("matches the current question and preserves unrelated controls in both delivery paths", async () => {
     const foreignQuestionId = "ask_abcdef0123456789abcdef0123456789";
-    const callback = button("aurotrone:callback_button:1:1", "private-value", "Refresh");
-    const foreign = button("aurotrone:question_button:2:1", `slq1:${foreignQuestionId}:0`, "Other");
-    const current = button("aurotrone:question_button:3:1", `slq1:${questionId}:0`, "One");
+    const callback = button("max:callback_button:1:1", "private-value", "Refresh");
+    const foreign = button("max:question_button:2:1", `slq1:${foreignQuestionId}:0`, "Other");
+    const current = button("max:question_button:3:1", `slq1:${questionId}:0`, "One");
     const callbackRow = { type: "actions" as const, block_id: "callback", elements: [callback] };
     const foreignRow = { type: "actions" as const, block_id: "foreign", elements: [foreign] };
     const mixedRow = { type: "actions" as const, block_id: "mixed", elements: [current, callback] };
@@ -270,7 +270,7 @@ describe("Slack question finalization", () => {
           await capture(rendered, await deliverGeneric(rendered, sendSlack));
         }
         for (const [post] of client.chat.postMessage.mock.calls) {
-          expect(post.text).not.toMatch(/private-value|aurotrone:question_|slq1:/u);
+          expect(post.text).not.toMatch(/private-value|max:question_|slq1:/u);
         }
       };
 
@@ -339,7 +339,7 @@ describe("Slack question finalization", () => {
     await capture(
       rendered,
       [
-        delivery("another-question", { slackQuestionActionIds: ["aurotrone:question_button:9:1"] }),
+        delivery("another-question", { slackQuestionActionIds: ["max:question_button:9:1"] }),
         ...results,
       ],
       "team:T123:channel:C123",
@@ -410,7 +410,7 @@ describe("Slack question finalization", () => {
     expect(progress.filter((result) => result.meta)).toEqual([
       expect.objectContaining({
         meta: expect.objectContaining({
-          slackQuestionActionIds: ["aurotrone:question_button:1:1"],
+          slackQuestionActionIds: ["max:question_button:1:1"],
         }),
       }),
     ]);
@@ -426,7 +426,7 @@ describe("Slack question finalization", () => {
     );
     expect(questionDelivery?.messageId).not.toBe(aggregate.messageId);
     expect(jsonRoundTrip(aggregate.meta)).toEqual({
-      slackQuestionActionIds: ["aurotrone:question_button:1:1"],
+      slackQuestionActionIds: ["max:question_button:1:1"],
       slackQuestionMessageId: questionDelivery?.messageId,
     });
     expect(aggregate.meta?.[SLACK_QUESTION_FINALIZATION_BLOCKS]).toBe(
@@ -441,7 +441,7 @@ describe("Slack question finalization", () => {
     expect(batch.results[0]).toMatchObject({
       messageId: accepted.trailingMessageId,
       meta: {
-        slackQuestionActionIds: ["aurotrone:question_button:1:1"],
+        slackQuestionActionIds: ["max:question_button:1:1"],
         slackQuestionMessageId: accepted.questionMessageId,
       },
     });
@@ -456,7 +456,7 @@ describe("Slack question finalization", () => {
     ]);
     expect(
       client.chat.postMessage.mock.calls.filter(([request]) =>
-        hasQuestion((request as { blocks?: DisplayBlock[] }).blocks, "aurotrone:question_"),
+        hasQuestion((request as { blocks?: DisplayBlock[] }).blocks, "max:question_"),
       ),
     ).toHaveLength(2);
   });

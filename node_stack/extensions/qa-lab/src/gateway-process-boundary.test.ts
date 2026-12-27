@@ -48,7 +48,7 @@ const writeJson = async (file: string, value: unknown, mode = 0o600) => {
   await fs.chmod(file, mode);
 };
 const boundaryEnv = (evidenceDir: string) => ({
-  AUROTRONE_QA_TELEGRAM_SUT_PROCESS_BOUNDARY_DIR: evidenceDir,
+  MAX_QA_TELEGRAM_SUT_PROCESS_BOUNDARY_DIR: evidenceDir,
 });
 
 describe("gateway process boundary", () => {
@@ -91,7 +91,7 @@ describe("gateway process boundary", () => {
         },
       };
       await writeJson(prepared.identityFilePath, handoff, 0o640);
-      await writeSandbox(prepared, ["PATH", "HOME", "PATH", "AUROTRONE_QA_SUT_PREENTRY_STOP"]);
+      await writeSandbox(prepared, ["PATH", "HOME", "PATH", "MAX_QA_SUT_PREENTRY_STOP"]);
       const cmdlineSha256 = createHash("sha256")
         .update(
           Buffer.from(`${[prepared.command.executable, ...prepared.command.argv].join("\0")}\0`),

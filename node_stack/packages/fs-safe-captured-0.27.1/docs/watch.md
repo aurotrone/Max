@@ -1,13 +1,13 @@
 # Guarded filesystem observation
 
-`@aurotrone/fs-safe/watch` observes literal paths under an admitted `Root`.
+`@max/fs-safe/watch` observes literal paths under an admitted `Root`.
 Notifications are advisory invalidations, not a transaction log, stable content,
 or authority to read a reported pathname. Guarded metadata scans through the
 original Root determine what may be published. Use the Root again to read data.
 
 ```ts
-import { root } from "@aurotrone/fs-safe/root";
-import { watch } from "@aurotrone/fs-safe/watch";
+import { root } from "@max/fs-safe/root";
+import { watch } from "@max/fs-safe/watch";
 
 const workspace = await root("/trusted/workspace");
 const subscription = watch(workspace, {

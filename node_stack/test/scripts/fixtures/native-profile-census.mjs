@@ -17,8 +17,8 @@ if (isMainThread) {
   const addon = path.join(output, "allocator.cjs");
   // This fixture exercises census ownership only; allocator sampling must not run.
   fs.writeFileSync(addon, "module.exports = {};\n");
-  process.env.AUROTRONE_NATIVE_PROFILE_DIR = output;
-  process.env.AUROTRONE_NATIVE_PROFILE_ADDON = addon;
+  process.env.MAX_NATIVE_PROFILE_DIR = output;
+  process.env.MAX_NATIVE_PROFILE_ADDON = addon;
   await import(pathToFileURL(profiler).href);
   const census = () =>
     fs

@@ -11,7 +11,7 @@ beforeAll(async () => {
   workspace = await mkdtemp(join(tmpdir(), "muse-pool-test-"));
 });
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", join(workspace, "state"));
+  vi.stubEnv("MAX_STATE_DIR", join(workspace, "state"));
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -28,7 +28,7 @@ describe("Muse process pool", () => {
       const stateDir = await mkdtemp(join(workspace, "pool-auth-"));
       const authDir = join(stateDir, "muse", "muse");
       const log = join(stateDir, "requests.jsonl");
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       vi.stubEnv("META_API_KEY", undefined);
       vi.stubEnv("TBH_CREDENTIAL_BACKEND", undefined);
       vi.stubEnv("XDG_CONFIG_HOME", undefined);

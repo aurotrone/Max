@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from "node:util";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { acknowledgeInternalToolResult } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
+import { acknowledgeInternalToolResult } from "max/plugin-sdk/agent-harness-tool-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
 import {
   isCodexTurnAbortMarkerNotification,
-  completePendingAurotroneDynamicToolNotification,
+  completePendingMaxDynamicToolNotification,
   isRawFunctionToolOutputCompletionNotification,
   readCodexNotificationItem,
   readRawResponseToolCallId,
@@ -38,7 +38,7 @@ export function createCodexAttemptNotificationController(
     turnIdRef,
     steeringQueueRef,
     activeTurnItemIds,
-    pendingAurotroneDynamicToolCompletionIds,
+    pendingMaxDynamicToolCompletionIds,
     openAuroDynamicToolExecutions,
     completeTurn,
     noteProgress,
@@ -89,9 +89,9 @@ export function createCodexAttemptNotificationController(
         updateActiveTurnItemIds(notification, activeTurnItemIds);
         noteProgress(`notification:${notification.method}`);
         reportExecutionNotification(notification);
-        completePendingAurotroneDynamicToolNotification(
+        completePendingMaxDynamicToolNotification(
           notification,
-          pendingAurotroneDynamicToolCompletionIds,
+          pendingMaxDynamicToolCompletionIds,
         );
         if (notification.method === "item/completed") {
           if (activeTurnItemIds.size === 0) {

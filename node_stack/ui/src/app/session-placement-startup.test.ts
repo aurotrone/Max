@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { GatewaySessionRow } from "../api/types.ts";
@@ -394,12 +394,12 @@ describe("application session placement startup", () => {
         pendingRunId: "message-stable",
         message: {
           role: "user",
-          __aurotrone: { idempotencyKey: "message-stable:user" },
+          __max: { idempotencyKey: "message-stable:user" },
         },
       });
       const handoff = chatSubmissions.readInitial(key, client)!;
       const handoffMessage = expectDefined(handoff.message, "pending initial display");
-      expect(handoffMessage["__aurotrone"]).not.toHaveProperty("seq");
+      expect(handoffMessage["__max"]).not.toHaveProperty("seq");
       const pane = makeChatHost({
         sessionKey: key,
         chatSubmissions,

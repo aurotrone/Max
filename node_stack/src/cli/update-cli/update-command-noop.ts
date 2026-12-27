@@ -3,8 +3,8 @@ import { withConfigWriteLock } from "../../config/write-lock.js";
 import { normalizeUpdateChannel } from "../../infra/update-channels.js";
 import { withPluginLifecycleLease } from "../../plugins/plugin-lifecycle-lease.js";
 import { defaultRuntime } from "../../runtime.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { assertAurotroneStateWriteAllowedAtPath } from "../../state/aurotrone-state-ownership-preflight.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { assertMaxStateWriteAllowedAtPath } from "../../state/max-state-ownership-preflight.js";
 import {
   admitNodeOnlyTrialRetirement,
   retireNodeOnlyPendingTrial,
@@ -107,7 +107,7 @@ export async function finishAlreadyCurrentUpdate(
         membership.message;
       result.steps.push({
         name: "current-core-maintenance",
-        command: "aurotrone update",
+        command: "max update",
         cwd: params.root,
         durationMs: 0,
         exitCode: 0,
@@ -184,8 +184,8 @@ export async function finishAlreadyCurrentUpdate(
         updateRun: params.opts.run,
       });
     }
-    await assertAurotroneStateWriteAllowedAtPath({
-      databasePath: resolveAurotroneStateSqlitePath(context.env),
+    await assertMaxStateWriteAllowedAtPath({
+      databasePath: resolveMaxStateSqlitePath(context.env),
       env: context.env,
     });
     const owned = await captureOwnedManagedUpdateContext({

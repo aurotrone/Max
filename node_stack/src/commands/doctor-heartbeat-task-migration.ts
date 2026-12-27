@@ -3,7 +3,7 @@ import { note } from "../../packages/terminal-core/src/note.js";
 import { listAgentIds, tryResolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { tryResolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import {
   readDefaultProactiveJobReceiptInDatabase,
@@ -24,10 +24,10 @@ import { CronStoreSelectionRequiredError } from "../cron/store/selection-error.j
 import type { HealthFinding } from "../flows/health-checks.js";
 import { formatErrorMessage as errorMessage } from "../infra/errors.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { shortenHomePath } from "../utils.js";
 import { ensureHeartbeatMonitorJobs } from "./doctor-heartbeat-cadence-migration.js";
 import { resolveLegacyHeartbeatConfig } from "./doctor-heartbeat-legacy.js";
@@ -54,7 +54,7 @@ import {
 
 type HeartbeatTaskMigrationResult = { changes: string[]; warnings: string[] };
 
-function resolveHeartbeatTaskMigrationAgents(cfg: AurotroneConfig) {
+function resolveHeartbeatTaskMigrationAgents(cfg: MaxConfig) {
   return listAgentIds(cfg).map((agentId) => ({
     agentId,
     heartbeat: resolveLegacyHeartbeatConfig(cfg, agentId),
@@ -62,13 +62,13 @@ function resolveHeartbeatTaskMigrationAgents(cfg: AurotroneConfig) {
 }
 
 export async function collectHeartbeatTaskMigrationFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<readonly HealthFinding[]> {
   const MIGRATION_FINDING_DEFAULTS = {
     checkId: "core/doctor/heartbeat-task-cron-migration",
     severity: "warning",
-    fixHint: `Run ${formatCliCommand("aurotrone doctor --fix")} to convert heartbeat tasks into automations.`,
+    fixHint: `Run ${formatCliCommand("max doctor --fix")} to convert heartbeat tasks into automations.`,
   } as const;
   const storePath = resolveCronJobsStorePathFromConfig(cfg, env);
   const findings: HealthFinding[] = [];
@@ -115,12 +115,12 @@ export async function collectHeartbeatTaskMigrationFindings(
 }
 
 export async function migrateStoredHeartbeatTaskJobs(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<number> {
   const storePath = resolveCronJobsStorePathFromConfig(cfg, env);
   const monitors = await ensureHeartbeatMonitorJobs(cfg, storePath, env);
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
       const rows = loadCronRows(db, storeKey);
@@ -191,7 +191,7 @@ async function loadCronPlanningSnapshot(
   storePath: string,
   env: NodeJS.ProcessEnv,
 ): Promise<CronPlanningSnapshot> {
-  const { db } = openAurotroneStateDatabase({ env });
+  const { db } = openMaxStateDatabase({ env });
   return loadHeartbeatTaskPlanningSnapshot(db, resolveCronStoreKeyInDatabase(db, storePath, env));
 }
 
@@ -245,7 +245,7 @@ type HeartbeatTaskMigrationCandidate = {
 };
 
 async function collectHeartbeatTaskMigrationCandidates(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   storePath: string,
   env: NodeJS.ProcessEnv,
 ): Promise<{
@@ -289,7 +289,7 @@ async function collectHeartbeatTaskMigrationCandidates(
 }
 
 export async function checkHeartbeatTaskMigrationPending(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   shouldRepair: boolean;
   env?: NodeJS.ProcessEnv;
 }): Promise<DoctorMaintenancePending> {
@@ -297,7 +297,7 @@ export async function checkHeartbeatTaskMigrationPending(params: {
     return "none";
   }
   const env = params.env ?? process.env;
-  return decideDoctorPendingFromLiveStores([resolveAurotroneStateSqlitePath(env)], async () => {
+  return decideDoctorPendingFromLiveStores([resolveMaxStateSqlitePath(env)], async () => {
     const { candidates, inspectionFailed } = await collectHeartbeatTaskMigrationCandidates(
       params.cfg,
       resolveCronJobsStorePathFromConfig(params.cfg, env),
@@ -308,7 +308,7 @@ export async function checkHeartbeatTaskMigrationPending(params: {
 }
 
 export async function maybeMigrateHeartbeatTasksToCron(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   shouldRepair: boolean;
   env?: NodeJS.ProcessEnv;
   nowMs?: number;
@@ -375,7 +375,7 @@ export async function maybeMigrateHeartbeatTasksToCron(params: {
     }
     let committed: MigrationCommitResult;
     try {
-      committed = runAurotroneStateWriteTransaction(
+      committed = runMaxStateWriteTransaction(
         ({ db }) =>
           commitHeartbeatTaskMigrationInDatabase({
             db,

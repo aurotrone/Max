@@ -10,9 +10,9 @@ import { createWarnLogCapture } from "../../logging/test-helpers/warn-log-captur
 import { createImageProcessor } from "../../media/media-services.js";
 import { loadWebMedia } from "../../media/web-media.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { COMMAND_OWNER_OUTBOUND_DELIVERY_QUEUE_NAME } from "./delivery-queue-namespaces.js";
 import { loadPendingDeliveries } from "./delivery-queue.test-helpers.js";
@@ -20,8 +20,8 @@ import { loadPendingDeliveries } from "./delivery-queue.test-helpers.js";
 const storeSpy = vi.hoisted(() => ({
   onMove: null as ((from: string, to: string, rootDir: string) => void) | null,
 }));
-vi.mock("@aurotrone/fs-safe/store", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/store")>();
+vi.mock("@max/fs-safe/store", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/store")>();
   return {
     ...actual,
     fileStore: (options: Parameters<typeof actual.fileStore>[0]) => {
@@ -114,7 +114,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await fs.rm(stateDir, { recursive: true, force: true });
   await fs.rm(sourceDir, { recursive: true, force: true });
 });
@@ -134,7 +134,7 @@ it("reclaims expired custody off-thread and preserves pending media across reope
     stateDir,
   });
   await pruneOrphanedDeliveryQueueMedia({ stateDir });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 
   const mainSql = observeMainThreadSql();
   try {
@@ -143,7 +143,7 @@ it("reclaims expired custody off-thread and preserves pending media across reope
     mainSql.expectIdle();
   } finally {
     mainSql.restore();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
 
   expect(await loadPendingDeliveries(stateDir)).toMatchObject([{ id }]);
@@ -281,8 +281,8 @@ it("reports failed releases, continues cleanup, and ignores missing or outside p
   }
 });
 it("stages local media while a competing writer needs the host to release its lock", async () => {
-  const database = openAurotroneStateDatabase({
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+  const database = openMaxStateDatabase({
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
   });
   const writer = new DatabaseSync(database.path);
   try {
@@ -299,7 +299,7 @@ it("stages local media while a competing writer needs the host to release its lo
     if (writer.isTransaction) {
       writer.exec("ROLLBACK");
     }
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     writer.close();
   }
 });

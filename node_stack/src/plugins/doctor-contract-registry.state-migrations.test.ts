@@ -341,7 +341,7 @@ describe("doctor-contract-registry state migrations", () => {
       {
         pluginId: "alpha",
         reason: "State migration still owns this config.",
-        command: "aurotrone doctor --fix",
+        command: "max doctor --fix",
         requiresStateMigration: true,
         configPaths: [["plugins", "entries", "alpha", "config"]],
       },

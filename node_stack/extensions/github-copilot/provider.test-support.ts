@@ -1,21 +1,21 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { ensureAuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { ensureAuthProfileStore } from "max/plugin-sdk/agent-runtime";
 import type {
-  AurotroneConfig,
-  AurotronePluginApi,
+  MaxConfig,
+  MaxPluginApi,
   ProviderAuthResult,
   ProviderCatalogResult,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { expect, vi } from "vitest";
 import plugin from "./index.js";
 
-type RegisteredProvider = Parameters<AurotronePluginApi["registerProvider"]>[0];
+type RegisteredProvider = Parameters<MaxPluginApi["registerProvider"]>[0];
 type GithubCopilotTestProvider = RegisteredProvider & {
   auth: Array<{
     id: string;
     run: (ctx: unknown) => Promise<ProviderAuthResult | null>;
-    runNonInteractive: (ctx: unknown) => Promise<AurotroneConfig | null>;
+    runNonInteractive: (ctx: unknown) => Promise<MaxConfig | null>;
   }>;
   catalog: {
     run: (ctx: unknown) => Promise<ProviderCatalogResult>;
@@ -32,7 +32,7 @@ export function requireAuthMethod<T>(methods: readonly T[], index: number): T {
 }
 
 export function registerProviderWithPluginConfig(pluginConfig: Record<string, unknown>) {
-  const registerProviderMock = vi.fn<AurotronePluginApi["registerProvider"]>();
+  const registerProviderMock = vi.fn<MaxPluginApi["registerProvider"]>();
   plugin.register(
     createTestPluginApi({
       id: "github-copilot",

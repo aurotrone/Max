@@ -152,12 +152,12 @@ describe("session transcript inbound context", () => {
     const ctx = await merged({
       SessionTranscriptContext: {
         historyLimit: 3,
-        senderLabels: { assistant: "Aurotrone", user: "User" },
+        senderLabels: { assistant: "Max", user: "User" },
       },
       ChannelStructuredContext: chatWindow(
         [
-          { message_id: "42", sender: "Aurotrone (you)", body: "same answer" },
-          { message_id: "43", sender: "Aurotrone (you)", body: "Legacy", timestamp_ms: 2_500 },
+          { message_id: "42", sender: "Max (you)", body: "same answer" },
+          { message_id: "43", sender: "Max (you)", body: "Legacy", timestamp_ms: 2_500 },
         ],
         {
           source: "telegram",

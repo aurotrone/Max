@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { parseDateStringTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { parseDateStringTimestampMs } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -38,7 +38,7 @@ const CONFIG_WRITE_PREFIXES = new Map<SystemChangeEntry["source"], string>([
   ["doctor", "Doctor updated configuration"],
   ["config-rpc", "Settings updated configuration"],
   ["plugin-install", "Plugin installation updated configuration"],
-  ["system-agent", "Aurotrone updated configuration"],
+  ["system-agent", "Max updated configuration"],
   ["cli", "CLI updated configuration"],
 ]);
 
@@ -203,7 +203,7 @@ function classifyConfigWriteSource(record: Extract<ConfigAuditRecord, { event: "
     return record.origin;
   }
   const launcherIndex = record.argv.findIndex((arg) =>
-    /(?:^|[/\\])aurotrone(?:\.m?js)?$/i.test(arg),
+    /(?:^|[/\\])max(?:\.m?js)?$/i.test(arg),
   );
   let command: string | undefined;
   if (launcherIndex >= 0) {
@@ -296,7 +296,7 @@ function toConfigCandidate(
       source,
       summary: summarizePaths(
         value.event === "config.external"
-          ? "Configuration edited outside Aurotrone"
+          ? "Configuration edited outside Max"
           : (CONFIG_WRITE_PREFIXES.get(source) ?? "Configuration updated"),
         changedPaths,
       ),
@@ -615,8 +615,8 @@ export async function listSystemChanges(
 }
 
 export const systemChangesHandlers: GatewayRequestHandlers = {
-  "aurotrone.changes.list": defineValidatedGatewayHandler(
-    "aurotrone.changes.list",
+  "max.changes.list": defineValidatedGatewayHandler(
+    "max.changes.list",
     validateSystemChangesListParams,
     async (options) => {
       const { params, respond } = options;

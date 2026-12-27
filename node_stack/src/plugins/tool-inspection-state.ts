@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { throwCollectedErrors, throwIfSettledRejected } from "../infra/error-graph-internal.js";
 import type { PluginManifestRecord } from "./manifest-registry.js";
 import {
@@ -70,7 +70,7 @@ export function createPluginToolInspection(
 }
 
 export function getCurrentPluginToolInspection(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   env: NodeJS.ProcessEnv,
   workspaceDir?: string,
 ) {

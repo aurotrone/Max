@@ -1,5 +1,5 @@
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 import { CodexAppServerStartupError } from "./attempt-timeouts.js";
 import { withTimeout } from "./timeout.js";
 import { isCodexWebSocketOpenFailure } from "./transport-websocket.js";

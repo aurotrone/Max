@@ -5,7 +5,7 @@ import { WorktreeRemovalContentionError } from "./errors.js";
 import { commandError, runGit, listGitWorktrees, worktreePathExists } from "./git.js";
 import type { ManagedWorktreeRecord } from "./types.js";
 
-const WORKTREE_LOCK_REASON_PATTERN = /^aurotrone pid=(\d+)$/;
+const WORKTREE_LOCK_REASON_PATTERN = /^max pid=(\d+)$/;
 
 type LockState =
   | { kind: "none" }
@@ -80,7 +80,7 @@ export async function assertManagedWorktreeRemovalComplete(
 ): Promise<void> {
   const pending = await runGit(
     record.repoRoot,
-    ["show-ref", "--verify", "--quiet", `refs/aurotrone/removals/${record.id}`],
+    ["show-ref", "--verify", "--quiet", `refs/max/removals/${record.id}`],
     options,
   );
   options?.signal?.throwIfAborted();
@@ -97,7 +97,7 @@ export async function assertManagedWorktreeRemovalComplete(
 }
 
 type WorktreeLocation = Pick<ManagedWorktreeRecord, "repoRoot" | "path">;
-const processLockReason = () => `aurotrone pid=${process.pid}`;
+const processLockReason = () => `max pid=${process.pid}`;
 
 async function runLock(record: WorktreeLocation, options?: LockOptions) {
   return await runGit(

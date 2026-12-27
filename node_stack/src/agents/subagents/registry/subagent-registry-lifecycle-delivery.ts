@@ -1,4 +1,4 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { resolveSessionStorePathCore } from "../../../config/sessions/paths.js";
 import type { SessionTranscriptRuntimeTarget } from "../../../config/sessions/session-accessor.js";
 import { withSessionEntryReadOnlyInWorker } from "../../../config/sessions/session-entry-read-runtime.js";
@@ -165,7 +165,7 @@ export const hasPriorRequesterDeliveryMirror = async (
       const text = extractTextFromChatContent(record.content, { joinWith: "" });
       return (
         record.role === "assistant" &&
-        record.provider === "aurotrone" &&
+        record.provider === "max" &&
         (record.model === "delivery-mirror" || record.model === "automation-result") &&
         text === expectedText
       );

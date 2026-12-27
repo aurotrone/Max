@@ -1,14 +1,14 @@
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { DecisionBatchV2 } from "../decisions/types-v2.js";
 import { encodePngRgba, fillPixel } from "../media/png-encode.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   createDecisionConsumer,
   decisionConfig,
@@ -18,7 +18,7 @@ import {
 import { resetPreparedModelRuntimeSnapshotsForTest } from "./prepared-model-runtime.test-support.js";
 
 const live =
-  process.env.AUROTRONE_LIVE_TEST === "1" && Boolean(process.env.OPENROUTER_API_KEY?.trim());
+  process.env.MAX_LIVE_TEST === "1" && Boolean(process.env.OPENROUTER_API_KEY?.trim());
 
 function redSquareImage(): string {
   const width = 512;
@@ -32,14 +32,14 @@ function redSquareImage(): string {
 }
 
 it.skipIf(!live).each(["typesafe/jev-1.13", "typesafe/jev-1.14"])(
-  "evaluates native decisions with %s through the registered Aurotrone provider",
+  "evaluates native decisions with %s through the registered Max provider",
   { timeout: 60_000, retry: 0 },
   async (model) => {
-    await withAurotroneTestState({ layout: "home" }, async (state) => {
+    await withMaxTestState({ layout: "home" }, async (state) => {
       const consumerId = "openrouter-live-decision-consumer";
-      const traceKey = Symbol.for("aurotrone.test.openrouter-live-decision");
+      const traceKey = Symbol.for("max.test.openrouter-live-decision");
       const { consumerRoot, trace } = createDecisionConsumer(state.root, consumerId, traceKey);
-      const cfg: AurotroneConfig = decisionConfig(state.home, `openrouter/${model}`, {
+      const cfg: MaxConfig = decisionConfig(state.home, `openrouter/${model}`, {
         load: {
           paths: [
             fileURLToPath(new URL("../../extensions/openrouter", import.meta.url)),
@@ -62,7 +62,7 @@ it.skipIf(!live).each(["typesafe/jev-1.13", "typesafe/jev-1.14"])(
       await withEnvAsync(
         decisionEnv(state.root, {
           ...state.envVars,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         }),
         async () => {
           try {

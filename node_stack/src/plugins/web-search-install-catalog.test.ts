@@ -14,8 +14,8 @@ describe("web-search install catalog", () => {
     expect(entry).toMatchObject({
       pluginId: "parallel",
       install: {
-        aurohubSpec: "aurohub:@aurotrone/parallel-plugin",
-        npmSpec: "@aurotrone/parallel-plugin",
+        aurohubSpec: "aurohub:@max/parallel-plugin",
+        npmSpec: "@max/parallel-plugin",
       },
       provider: {
         id: "parallel-free",

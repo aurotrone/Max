@@ -4,7 +4,7 @@ import { expect } from "vitest";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
 import { waitForGatewayStartup } from "../../test/helpers/gateway-startup.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
@@ -28,9 +28,9 @@ export function createChatFixture(
   name: string,
   options: {
     configure?: (
-      config: AurotroneConfig,
+      config: MaxConfig,
       model: ReturnType<typeof buildMockOpenAiResponsesProvider>,
-    ) => AurotroneConfig;
+    ) => MaxConfig;
     respond?: (
       body: string,
       sessionId: string | undefined,
@@ -69,7 +69,7 @@ export function createChatFixture(
   let home: Awaited<ReturnType<typeof setupGatewayTempHome>> | undefined;
   let gateway: Gateway | undefined;
   let startup: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     configPath: string;
     token: string;
     clientDisplayName: string;
@@ -107,14 +107,14 @@ export function createChatFixture(
     async start() {
       resetGatewayTestState();
       options.reset?.();
-      home = await setupGatewayTempHome({ prefix: `aurotrone-${name}-` });
+      home = await setupGatewayTempHome({ prefix: `max-${name}-` });
       const model = buildMockOpenAiResponsesProvider(
         await listenProvider(provider),
         `${name}-fixture`,
       );
       const token = randomUUID();
-      setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", token);
-      const config: AurotroneConfig = {
+      setTestEnvValue("MAX_GATEWAY_TOKEN", token);
+      const config: MaxConfig = {
         agents: {
           defaults: {
             workspace: home.workspaceDir,
@@ -135,7 +135,7 @@ export function createChatFixture(
       };
       await launch();
     },
-    async restart(channels?: AurotroneConfig["channels"]) {
+    async restart(channels?: MaxConfig["channels"]) {
       if (!gateway) {
         throw new Error("chat fixture has not started");
       }

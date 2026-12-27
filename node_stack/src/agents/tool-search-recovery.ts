@@ -1,8 +1,8 @@
-import { asOptionalObjectRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord, isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeStringEntries,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { redactRegisteredSecretValues } from "../logging/secret-redaction-registry.js";
 import type { JsonSchemaValidationError } from "../plugins/schema-validator.js";
 import { levenshteinDistance } from "../shared/levenshtein-distance.js";
@@ -59,7 +59,7 @@ export function formatUnknownToolIdError(
   const skill = options.codeModeSkills?.find((candidate) => candidate.name === needle);
   const canReadSkills = entries.some(
     (entry) =>
-      entry.source === "aurotrone" &&
+      entry.source === "max" &&
       entry.sourceName === "core" &&
       (entry.name === "read" || entry.name === "skills_read"),
   );

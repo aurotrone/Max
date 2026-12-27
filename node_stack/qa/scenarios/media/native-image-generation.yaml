@@ -182,13 +182,13 @@ flow:
         - set: persistedDeliveryPayloads
           value:
             expr: >-
-              (await qaImport('aurotrone/plugin-sdk/qa-runtime')).mergeAttemptToolMediaPayloads({
+              (await qaImport('max/plugin-sdk/qa-runtime')).mergeAttemptToolMediaPayloads({
                 payloads: [{ text: generatedImageTranscript.finalText }],
                 toolMediaUrls: [generatedPath]
               })
         - set: persistedReply
           value:
-            expr: "(await qaImport('aurotrone/plugin-sdk/channel-outbound')).createOutboundPayloadPlan(persistedDeliveryPayloads ?? [])[0]?.parts.text"
+            expr: "(await qaImport('max/plugin-sdk/channel-outbound')).createOutboundPayloadPlan(persistedDeliveryPayloads ?? [])[0]?.parts.text"
         - set: generationTaskId
           value:
             expr: >-
@@ -199,9 +199,9 @@ flow:
             expr: >-
               (imageHistory.messages ?? []).filter((message) =>
                   message.role === 'assistant' && typeof generationTaskId === 'string'
-                  && typeof message.__aurotrone?.runId === 'string'
-                  && message.__aurotrone.runId.startsWith(`image_generate:${generationTaskId}:ok:agent-loop`))
-                  .map((message) => ({ runId: message.__aurotrone.runId, text: extractGatewayMessageText(message) }))
+                  && typeof message.__max?.runId === 'string'
+                  && message.__max.runId.startsWith(`image_generate:${generationTaskId}:ok:agent-loop`))
+                  .map((message) => ({ runId: message.__max.runId, text: extractGatewayMessageText(message) }))
                   .findLast((message) => message.text.trim().length > 0)
         - set: completionReplies
           value:

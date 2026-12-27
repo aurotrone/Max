@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { listAgentIds, resolveAgentDir } from "../agents/agent-scope.js";
 import { isLegacyOAuthRef } from "../agents/auth-profiles/legacy-oauth-ref.js";
 import { resolveSharedMainAuthAgentDir } from "../agents/auth-profiles/shared-main-dir.js";
@@ -21,7 +21,7 @@ import {
 import { inspectConfigJsonRootSuffixWithContext } from "../config/io.recovery.js";
 import { resolveOAuthDir, resolveStateDir } from "../config/paths.js";
 import { resolveConfiguredAgentDatabaseCandidatePaths } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import {
   createRetiredStateInspectionError,
@@ -91,7 +91,7 @@ function listExistingAgentDirsFromState(
 }
 
 function listAuthProfileStoreCandidates(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
   onUnavailable?: (pathname: string) => void,
 ): AuthProfileRepairCandidate[] {
@@ -109,7 +109,7 @@ function listAuthProfileStoreCandidates(
   addCandidate(undefined);
   addCandidate(resolveLegacyInheritedAuthAgentDir(cfg, env));
   const envAgentDir =
-    readNonBlankString(env.AUROTRONE_AGENT_DIR) ?? readNonBlankString(env.PI_CODING_AGENT_DIR);
+    readNonBlankString(env.MAX_AGENT_DIR) ?? readNonBlankString(env.PI_CODING_AGENT_DIR);
   if (envAgentDir) {
     addCandidate(envAgentDir);
   }
@@ -123,7 +123,7 @@ function listAuthProfileStoreCandidates(
 }
 
 export function listAuthProfileRepairCandidates(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
   onUnavailable?: (pathname: string) => void,
 ): AuthProfileRepairCandidate[] {
@@ -155,7 +155,7 @@ export function resolveLegacyFlatAuthPath(agentDir?: string): string {
 
 export function listReferencedLegacyOAuthSidecarPaths(
   env: NodeJS.ProcessEnv,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   stateDir?: string,
 ): string[] {
   const runtimeEnv = cfg ? createConfigRuntimeEnv(cfg, env) : env;
@@ -177,7 +177,7 @@ export function listReferencedLegacyOAuthSidecarPaths(
     [env, runtimeEnv].flatMap((selectionEnv) =>
       listAuthProfileStoreCandidates(
         cfg ?? {},
-        stateDir ? { ...selectionEnv, AUROTRONE_STATE_DIR: stateDir } : selectionEnv,
+        stateDir ? { ...selectionEnv, MAX_STATE_DIR: stateDir } : selectionEnv,
       ).map(({ authPath }) => authPath),
     ),
   );

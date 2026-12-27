@@ -1,22 +1,22 @@
 import { AnthropicVertex as AnthropicVertexSdk } from "@anthropic-ai/vertex-sdk";
 import { GoogleAuth, type GoogleAuthOptions } from "google-auth-library";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 import {
   stream as streamDefault,
   type Model,
   type ProviderStreamOptions,
-} from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/llm";
 import {
   resolveClaudeOpus5ModelIdentity,
   resolveClaudeSonnet5ModelIdentity,
   requiresClaudeMandatoryAdaptiveThinking,
   supportsClaudeAdaptiveThinking,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   applyAnthropicThinkingOptions,
   clampMaxTokensToModel,
   copyProviderAcceptanceObserver,
-} from "aurotrone/plugin-sdk/provider-transport-runtime";
+} from "max/plugin-sdk/provider-transport-runtime";
 import { EnvHttpProxyAgent, fetch as undiciFetch } from "undici";
 import { resolveAnthropicVertexClientRegion } from "./region-endpoint.js";
 import { resolveAnthropicVertexAdcCredentials, resolveAnthropicVertexProjectId } from "./region.js";

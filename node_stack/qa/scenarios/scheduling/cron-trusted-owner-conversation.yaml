@@ -74,7 +74,7 @@ flow:
             expr: "`agent:qa:qa-channel:group:group:${config.conversationId}`"
         - set: ask
           value:
-            expr: "async (conversationId, text, marker) => { const sinceIndex = state.getSnapshot().messages.filter((row) => row.direction === 'outbound').length; await transport.sendInbound({ conversation: { id: conversationId, kind: 'group' }, senderId: 'qa-driver', senderName: 'QA Driver', text: `@aurotrone ${text}` }); await transport.waitForOutbound({ conversation: { id: conversationId, kind: 'group' }, sinceIndex, textIncludes: marker, timeoutMs: 60000 }); return true; }"
+            expr: "async (conversationId, text, marker) => { const sinceIndex = state.getSnapshot().messages.filter((row) => row.direction === 'outbound').length; await transport.sendInbound({ conversation: { id: conversationId, kind: 'group' }, senderId: 'qa-driver', senderName: 'QA Driver', text: `@max ${text}` }); await transport.waitForOutbound({ conversation: { id: conversationId, kind: 'group' }, sinceIndex, textIncludes: marker, timeoutMs: 60000 }); return true; }"
         - set: readyReply
           value:
             expr: "await ask(config.conversationId, `Cron trusted owner ready. Reply exactly \\`${config.readyMarker}\\`.`, config.readyMarker)"

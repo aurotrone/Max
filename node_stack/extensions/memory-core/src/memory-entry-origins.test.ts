@@ -2,17 +2,17 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-  withAurotroneAgentDatabaseWrite,
-} from "aurotrone/plugin-sdk/sqlite-runtime";
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+  withMaxAgentDatabaseWrite,
+} from "max/plugin-sdk/sqlite-runtime";
 import {
   requireNativeSqliteDatabase,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { runSqliteImmediateTransactionSync } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { runSqliteImmediateTransactionSync } from "max/plugin-sdk/sqlite-worker-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readMemoryOriginsInWorker } from "./memory-entry-origin-reads.js";
 import { deleteMemoryEntryOriginsInDatabase } from "./memory-entry-origins-delete.js";
@@ -37,32 +37,32 @@ import {
   seedMemoryForgetTombstones,
 } from "./test-helpers.js";
 
-const promotionMarker = (key: string) => `<!-- aurotrone-memory-promotion:${key} -->`;
+const promotionMarker = (key: string) => `<!-- max-memory-promotion:${key} -->`;
 
 describe("memory entry origins", () => {
   let stateDir: string;
 
   beforeEach(async () => {
     stateDir = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-memory-origin-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "max-memory-origin-")),
     );
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     await configureMemoryCoreStateForTests();
     await fs.mkdir(path.dirname(databasePath()), { recursive: true });
   });
 
   afterEach(async () => {
     resetMemoryCoreStateForTests();
-    await closeAurotroneAgentDatabasesAsync(stateDir);
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync(stateDir);
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
     vi.unstubAllEnvs();
     await fs.rm(stateDir, { recursive: true, force: true });
   });
 
-  const databasePath = () => resolveAurotroneAgentSqlitePath({ agentId: "main" });
+  const databasePath = () => resolveMaxAgentSqlitePath({ agentId: "main" });
   const database = () =>
-    requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
+    requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId: "main" }).db);
   const record = (origins: MemoryEntryOrigin[], agentId = "main") =>
     seedMemoryEntryOriginsForTest({ agentId, origins });
   const list = (
@@ -81,7 +81,7 @@ describe("memory entry origins", () => {
   const remove = (
     filter: Omit<Parameters<typeof deleteMemoryEntryOriginsInDatabase>[1], "agentId">,
   ) =>
-    withAurotroneAgentDatabaseWrite({ agentId: "main" }, ({ db }) =>
+    withMaxAgentDatabaseWrite({ agentId: "main" }, ({ db }) =>
       deleteMemoryEntryOriginsInDatabase(requireNativeSqliteDatabase(db), {
         agentId: "main",
         ...filter,
@@ -140,14 +140,14 @@ describe("memory entry origins", () => {
     const reading = list({ sessionIds });
     try {
       sessionIds[0] = "changed-after-dispatch";
-      vi.stubEnv("AUROTRONE_STATE_DIR", alternate);
+      vi.stubEnv("MAX_STATE_DIR", alternate);
       dispatch.resolve();
       expect(await reading).toEqual([origin("queued", "session-1")]);
     } finally {
       dispatch.resolve();
       await reading.catch(() => undefined);
       transport.mockRestore();
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
     }
     await expect(fs.access(alternate)).rejects.toThrow();
   });
@@ -205,7 +205,7 @@ describe("memory entry origins", () => {
   });
 
   it("filters origins and tombstones by selections larger than SQLite's parameter limit", async () => {
-    const variableLimit = openAurotroneAgentDatabase({ agentId: "main" })
+    const variableLimit = openMaxAgentDatabase({ agentId: "main" })
       .db.prepare("PRAGMA compile_options")
       .all()
       .map((option) => String(option.compile_options))

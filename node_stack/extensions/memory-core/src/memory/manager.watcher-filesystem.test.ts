@@ -2,15 +2,15 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as observation from "aurotrone/plugin-sdk/file-access-runtime";
-import type { WatchSubscription } from "aurotrone/plugin-sdk/file-access-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as observation from "max/plugin-sdk/file-access-runtime";
+import type { WatchSubscription } from "max/plugin-sdk/file-access-runtime";
 import {
   resolveMemorySearchConfig,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import { MEMORY_INDEX_CHUNKS_TABLE } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+  type MaxConfig,
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
+import { MEMORY_INDEX_CHUNKS_TABLE } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { configureMemoryCoreStateForTests, resetMemoryCoreStateForTests } from "../test-helpers.js";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
@@ -25,20 +25,20 @@ vi.mock("./local-file-watcher.js", async (original) => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/file-access-runtime")>()),
+vi.mock("max/plugin-sdk/file-access-runtime", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/file-access-runtime")>()),
 }));
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+vi.mock("max/plugin-sdk/runtime-env", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/runtime-env")>()),
   sleepWithAbort: async (_ms: number, signal?: AbortSignal) => signal?.throwIfAborted(),
 }));
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let owner: MemoryIndexManager | MemoryFileWatcher | null;
 let index: DatabaseSync | undefined;
 let subscriptions: WatchSubscription[];
 beforeEach(async () => {
-  state = await createAurotroneTestState({ label: "memory-watch-filesystem" });
+  state = await createMaxTestState({ label: "memory-watch-filesystem" });
   owner = null;
   index = undefined;
   subscriptions = [];
@@ -102,7 +102,7 @@ it("indexes real edits, deletion and root replacement, then joins every subscrip
     [note]: "Amethyst sentinel.",
   });
   await fs.symlink(state.path("linked-source"), path.join(memory, "linked"), "junction");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     plugins: { enabled: false },
     agents: { defaults: { workspace: state.workspaceDir }, entries: { main: {} } },
     memory: {

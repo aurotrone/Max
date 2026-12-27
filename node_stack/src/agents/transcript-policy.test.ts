@@ -44,7 +44,7 @@ vi.mock("../plugins/provider-hook-runtime.js", async () => {
     [
       "env-sensitive",
       ({ env }) => {
-        const mode = env?.AUROTRONE_TEST_TRANSCRIPT_POLICY;
+        const mode = env?.MAX_TEST_TRANSCRIPT_POLICY;
         return mode === "null"
           ? nullReplay
           : {
@@ -144,7 +144,7 @@ describe("resolveTranscriptPolicy", () => {
     for (const mode of ["strict", "loose", "null"]) {
       const policy = resolve("env-sensitive", "env-demo", undefined, {
         config: {},
-        env: { AUROTRONE_TEST_TRANSCRIPT_POLICY: mode },
+        env: { MAX_TEST_TRANSCRIPT_POLICY: mode },
       });
       expect(policy).toMatchObject({
         sanitizeMode: "images-only",

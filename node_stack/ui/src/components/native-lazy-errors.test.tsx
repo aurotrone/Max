@@ -21,7 +21,7 @@ vi.mock("./image-lightbox-content.tsx", () => {
 
 afterEach(async () => {
   for (const host of document.querySelectorAll(
-    "aurotrone-agent-avatar, aurotrone-lobster-pet, aurotrone-image-lightbox",
+    "max-agent-avatar, max-lobster-pet, max-image-lightbox",
   )) {
     host.remove();
   }
@@ -33,7 +33,7 @@ afterEach(async () => {
 
 describe("native lazy renderer failures", () => {
   it("keeps the native avatar host and renders a decorative fallback", async () => {
-    const avatar = document.createElement("aurotrone-agent-avatar");
+    const avatar = document.createElement("max-agent-avatar");
     avatar.option = { value: "synthetic-agent", label: "Synthetic agent" };
     document.body.append(avatar);
     await vi.dynamicImportSettled();
@@ -45,7 +45,7 @@ describe("native lazy renderer failures", () => {
     await waitForSolid(() =>
       expect(avatar.querySelector(".identity-avatar__fallback")).toBe(fallback),
     );
-    expect(document.querySelector("aurotrone-agent-avatar")).toBe(avatar);
+    expect(document.querySelector("max-agent-avatar")).toBe(avatar);
   });
 
   it("keeps the pet and lets its owner close a failed dismiss menu", async () => {
@@ -70,7 +70,7 @@ describe("native lazy renderer failures", () => {
   });
 
   it("keeps a failed native lightbox closable through its existing event", async () => {
-    const lightbox = document.createElement("aurotrone-image-lightbox");
+    const lightbox = document.createElement("max-image-lightbox");
     lightbox.imageTitle = "Synthetic image";
     const close = vi.fn();
     document.body.addEventListener("image-lightbox-close", close, { once: true });
@@ -89,6 +89,6 @@ describe("native lazy renderer failures", () => {
     button!.click();
     expect(close).toHaveBeenCalledOnce();
     expect(close).toHaveBeenCalledWith(expect.objectContaining({ bubbles: true, composed: true }));
-    expect(document.querySelector("aurotrone-image-lightbox")).toBe(lightbox);
+    expect(document.querySelector("max-image-lightbox")).toBe(lightbox);
   });
 });

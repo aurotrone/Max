@@ -1,33 +1,33 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   floorPositiveFiniteNumber,
   resolveIntegerOption,
   timestampMsToIsoString,
-} from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/number-runtime";
 import type {
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeInvokePolicy,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { runCommandBuffered, withCommandProcessScope } from "aurotrone/plugin-sdk/process-runtime";
-import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeInvokePolicy,
+} from "max/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { runCommandBuffered, withCommandProcessScope } from "max/plugin-sdk/process-runtime";
+import { parseAgentSessionKey } from "max/plugin-sdk/routing";
 import {
   asNonArrayRecord,
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
-import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { truncateWithMarker } from "max/plugin-sdk/string-normalization-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
+import { safeParseJson } from "max/plugin-sdk/text-utility-runtime";
 import {
   materializeWindowsSpawnProgram,
   resolveWindowsSpawnProgram,
-} from "aurotrone/plugin-sdk/windows-spawn";
+} from "max/plugin-sdk/windows-spawn";
 import { resolveCodexAppServerUserHomeDir } from "./app-server/auth-start-options.js";
 import { formatCodexDisplayText } from "./command-formatters.js";
 import { visitJsonlLines } from "./jsonl-lines.js";
@@ -94,7 +94,7 @@ type ResolveCatalogSource = (
 
 export function createCodexCliSessionNodeHostCommands(
   resolveCatalogSource: ResolveCatalogSource,
-): AurotronePluginNodeHostCommand[] {
+): MaxPluginNodeHostCommand[] {
   return [
     {
       command: CODEX_CLI_SESSIONS_LIST_COMMAND,
@@ -113,7 +113,7 @@ export function createCodexCliSessionNodeHostCommands(
   ];
 }
 
-export function createCodexCliSessionNodeInvokePolicies(): AurotronePluginNodeInvokePolicy[] {
+export function createCodexCliSessionNodeInvokePolicies(): MaxPluginNodeInvokePolicy[] {
   return [
     {
       commands: [CODEX_CLI_SESSIONS_LIST_COMMAND],
@@ -346,7 +346,7 @@ async function listLocalCodexCliSessions(paramsJSON?: string | null): Promise<st
 async function resumeLocalCodexCliSession(
   paramsJSON: string | null | undefined,
   resolveCatalogSource: ResolveCatalogSource,
-  context?: Parameters<AurotronePluginNodeHostCommand["handle"]>[2],
+  context?: Parameters<MaxPluginNodeHostCommand["handle"]>[2],
 ): Promise<string> {
   context?.signal?.throwIfAborted();
   const params = parseJsonRecord(paramsJSON);
@@ -429,7 +429,7 @@ async function runCodexExecResume(params: {
   signal?: AbortSignal;
 }): Promise<string> {
   const outputPath = path.join(
-    await fs.mkdtemp(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-codex-cli-")),
+    await fs.mkdtemp(path.join(resolvePreferredMaxTmpDir(), "max-codex-cli-")),
     "last-message.txt",
   );
   try {

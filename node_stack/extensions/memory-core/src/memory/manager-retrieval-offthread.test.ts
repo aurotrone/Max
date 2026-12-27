@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import type { DatabaseSync } from "node:sqlite";
-import { encodeMemoryEmbedding } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { encodeMemoryEmbedding } from "max/plugin-sdk/memory-core-host-engine-storage";
 import { expect, it, vi } from "vitest";
 import {
   createManagerIndexFixture,
@@ -10,8 +10,8 @@ import {
 import { observeDatabaseReads } from "./manager-read-observation.test-support.js";
 
 const memoryIndex = await import("./index.js");
-const benchmark = process.env.AUROTRONE_MEMORY_RETRIEVAL_BENCH === "1";
-const baseline = process.env.AUROTRONE_MEMORY_RETRIEVAL_BENCH_PHASE === "baseline";
+const benchmark = process.env.MAX_MEMORY_RETRIEVAL_BENCH === "1";
+const baseline = process.env.MAX_MEMORY_RETRIEVAL_BENCH_PHASE === "baseline";
 const now = Date.parse("2026-09-01T00:00:00Z");
 
 function seedCorpus(db: DatabaseSync, chunks: number): void {

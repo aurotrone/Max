@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { expect, it, vi } from "vitest";
 import type { SolidRouteProps } from "../../app-route-types.tsx";
 import type { ApplicationContext } from "../../app/context.ts";
@@ -19,9 +19,9 @@ it("leaves Talk while an admitted native language edit is held", async () => {
   const snapshot = createNativeDeviceSettingsSnapshot();
   const post = vi.fn<(message: unknown) => Promise<unknown>>().mockResolvedValue(snapshot);
   vi.stubGlobal("webkit", {
-    messageHandlers: { aurotroneDeviceSettings: { postMessage: post } },
+    messageHandlers: { maxDeviceSettings: { postMessage: post } },
   });
-  vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);
+  vi.stubGlobal("__MAX_NATIVE_DEVICE_SETTINGS__", snapshot);
   const capability = createNativeDeviceSettingsCapability()!;
   const held = Promise.withResolvers<unknown>();
   post.mockReturnValueOnce(held.promise);
@@ -74,7 +74,7 @@ it("leaves Talk while an admitted native language edit is held", async () => {
     expect(view.querySelector<HTMLInputElement>("#config-section-broadcast input")?.value).toBe(
       "sequential",
     );
-    expect(view.querySelector("aurotrone-talk-settings")).toBeNull();
+    expect(view.querySelector("max-talk-settings")).toBeNull();
     expect(view.querySelector(language)).toBeNull();
   };
   try {

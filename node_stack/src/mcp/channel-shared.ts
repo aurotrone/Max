@@ -1,7 +1,7 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString as toText,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { z } from "zod";
 import type { ChannelApprovalKind } from "../infra/approval-types.js";
 import { isMeaningfulMediaFact, readPersistedMediaFacts } from "../media/media-facts.js";
@@ -221,7 +221,7 @@ export function extractAttachmentsFromMessage(message: unknown): unknown[] {
   const mediaAttachments = (readPersistedMediaFacts(message) ?? [])
     .filter(isMeaningfulMediaFact)
     .map((media) => ({
-      type: "aurotrone_media" as const,
+      type: "max_media" as const,
       media: Object.fromEntries(Object.entries(media).filter(([, value]) => value !== undefined)),
     }));
   return [...contentAttachments, ...mediaAttachments];

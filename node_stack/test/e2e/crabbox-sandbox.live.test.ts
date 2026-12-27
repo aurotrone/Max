@@ -5,13 +5,13 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import type {
-  AurotronePluginApi,
+  MaxPluginApi,
   PluginRuntimeLifecycleRegistration,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/plugin-test-api";
 import { describe, expect, it, vi } from "vitest";
 import plugin from "../../extensions/crabbox/index.js";
 import { runExecProcess } from "../../src/agents/bash-tools.exec-runtime.js";
@@ -19,38 +19,38 @@ import { resolveSandboxContext } from "../../src/agents/sandbox/context.js";
 import { listSandboxContainers, removeSandboxContainer } from "../../src/agents/sandbox/manage.js";
 import { readRegistry } from "../../src/agents/sandbox/registry.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../src/config/config.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
-import { closeAurotroneStateDatabase } from "../../src/state/aurotrone-state-db.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
+import { closeMaxStateDatabase } from "../../src/state/max-state-db.js";
 import {
   assertLiveCrabboxClassSizing,
   resolveLiveCrabboxSandboxConfig,
 } from "./crabbox-sandbox.test-support.js";
 
-const LIVE = process.env.AUROTRONE_E2E_CRABBOX === "1";
+const LIVE = process.env.MAX_E2E_CRABBOX === "1";
 const LIVE_TIMEOUT_MS = 20 * 60_000;
 
 describe.skipIf(!LIVE)("Crabbox registered sandbox backend (live)", () => {
   it(
     "shares a durable lease, preserves remote edits across reopen, and recreates through management",
     async () => {
-      const artifactDir = process.env.AUROTRONE_E2E_CRABBOX_ARTIFACT_DIR;
+      const artifactDir = process.env.MAX_E2E_CRABBOX_ARTIFACT_DIR;
       if (!artifactDir) {
         throw new Error(
-          "Set AUROTRONE_E2E_CRABBOX_ARTIFACT_DIR outside the test runner's temporary directory so failed cleanup remains recoverable.",
+          "Set MAX_E2E_CRABBOX_ARTIFACT_DIR outside the test runner's temporary directory so failed cleanup remains recoverable.",
         );
       }
       await fs.mkdir(artifactDir, { recursive: true });
-      const root = await fs.mkdtemp(path.join(artifactDir, "aurotrone-crabbox-e2e-"));
+      const root = await fs.mkdtemp(path.join(artifactDir, "max-crabbox-e2e-"));
       const stateDir = path.join(root, "state");
       const homeDir = path.join(root, "home");
       await fs.mkdir(homeDir, { recursive: true });
       console.log(`Crabbox live: state root ${root}`);
       const workspaceDir = path.join(root, "workspace");
-      const configPath = path.join(root, "aurotrone.json");
-      const tokenWaitMs = Number(process.env.AUROTRONE_E2E_CRABBOX_TOKEN_WAIT_MS ?? 0);
+      const configPath = path.join(root, "max.json");
+      const tokenWaitMs = Number(process.env.MAX_E2E_CRABBOX_TOKEN_WAIT_MS ?? 0);
       expect(Number.isSafeInteger(tokenWaitMs) && tokenWaitMs >= 0).toBe(true);
       const sandbox = resolveLiveCrabboxSandboxConfig(process.env);
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           defaults: {
             workspace: workspaceDir,
@@ -74,13 +74,13 @@ describe.skipIf(!LIVE)("Crabbox registered sandbox backend (live)", () => {
       await fs.writeFile(configPath, JSON.stringify(config));
       vi.stubEnv("HOME", homeDir);
       vi.stubEnv("XDG_STATE_HOME", path.join(homeDir, ".local", "state"));
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
       setRuntimeConfigSnapshot(config);
 
       function registerGeneration(binary = sandbox.binary) {
         const lifecycle: PluginRuntimeLifecycleRegistration[] = [];
-        const services: Parameters<AurotronePluginApi["registerService"]>[0][] = [];
+        const services: Parameters<MaxPluginApi["registerService"]>[0][] = [];
         const scheduler = createTestPluginServiceScheduler();
         const api = createTestPluginApi({
           id: "crabbox",
@@ -223,7 +223,7 @@ describe.skipIf(!LIVE)("Crabbox registered sandbox backend (live)", () => {
         }
 
         await stopGeneration();
-        closeAurotroneStateDatabase();
+        closeMaxStateDatabase();
         stopGeneration = registerGeneration();
         const adopted = await resolve("after-reopen");
         expect(adopted.runtimeId).toBe(first.runtimeId);
@@ -274,7 +274,7 @@ describe.skipIf(!LIVE)("Crabbox registered sandbox backend (live)", () => {
                 "--lease-id",
                 recreated.runtimeId,
                 "--slug",
-                "aurotrone-sandbox",
+                "max-sandbox",
                 "--keep",
                 "--ttl",
                 sandbox.ttl,
@@ -334,7 +334,7 @@ describe.skipIf(!LIVE)("Crabbox registered sandbox backend (live)", () => {
           errors.push(error);
         } finally {
           await stopGeneration();
-          closeAurotroneStateDatabase();
+          closeMaxStateDatabase();
           clearRuntimeConfigSnapshot();
           vi.unstubAllEnvs();
           if (leasesReleased) {

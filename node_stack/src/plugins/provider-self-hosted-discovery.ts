@@ -1,10 +1,10 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   asPositiveSafeInteger,
   floorPositiveFiniteNumber as readPositiveInteger,
-} from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { omitNullRequestHeaders } from "../../packages/llm-core/src/utils/request-headers.js";
 import { resolveVendorModelFacts } from "../agents/bundled-model-identity-facts.js";
 import { resolveDefaultModelMaxTokens } from "../agents/defaults.js";
@@ -27,7 +27,7 @@ import {
   resolveMergedModelProviderEntry,
 } from "../config/model-provider-config.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { cancelUnreadResponseBody } from "../infra/http-body.js";
 import {
   fetchWithSsrFGuard,
@@ -368,7 +368,7 @@ async function discoverOpenAICompatibleModelRows(
 type OpenAICompatibleLocalModelsParams = {
   baseUrl: string;
   configuredProvider?: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     id: string;
     catalogDeclaration?: ModelProviderConfig;
   };
@@ -411,7 +411,7 @@ async function resolveDiscoveryRequestPolicy(
       headers: source.headers,
       request: source.request,
     });
-    const projection: AurotroneConfig = { models: { providers: { [configured.id]: provider } } };
+    const projection: MaxConfig = { models: { providers: { [configured.id]: provider } } };
     const [
       { collectCoreConfigAssignments },
       { createResolverContext },

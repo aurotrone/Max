@@ -1,7 +1,7 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { createTranscriptsAutoStartService } from "../../transcripts/auto-start.js";
@@ -12,7 +12,7 @@ import { createTranscriptsTool } from "./transcripts-tool.js";
 
 export type CaptureStart = NonNullable<TranscriptSourceProvider["start"]>;
 export type CaptureStop = NonNullable<TranscriptSourceProvider["stop"]>;
-export type AutoStarts = NonNullable<NonNullable<AurotroneConfig["transcripts"]>["autoStart"]>;
+export type AutoStarts = NonNullable<NonNullable<MaxConfig["transcripts"]>["autoStart"]>;
 
 export function captureFixture(
   state: { stateDir: string; store?: TranscriptsStore },
@@ -24,7 +24,7 @@ export function captureFixture(
   const logger = { warn: vi.fn<(message: string) => void>() };
   const newStore = () =>
     new TranscriptsStore(path.join(stateDir, "transcripts"), {
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
     });
   const store = state.store ?? newStore();
   const successfulStart = () =>
@@ -54,7 +54,7 @@ export function captureFixture(
     ...context,
   };
   const tool = (extra: Partial<Parameters<typeof createTranscriptsTool>[0]> = {}) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const { config, agentId, caller, assertCallerActive } = ctx;
     return createTranscriptsTool({ config, agentId, caller, assertCallerActive, ...extra });
   };
@@ -74,7 +74,7 @@ export function captureFixture(
     session: async (id = "notes") => expectDefined(await store.readSession(id), "missing capture"),
     successfulStart,
     successfulStop,
-    service: (autoStart: AutoStarts, config: AurotroneConfig = {}) =>
+    service: (autoStart: AutoStarts, config: MaxConfig = {}) =>
       createTranscriptsAutoStartService({
         ...ctx,
         config: { ...config, transcripts: { autoStart } },

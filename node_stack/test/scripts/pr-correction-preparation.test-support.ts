@@ -34,7 +34,7 @@ os.execv(${JSON.stringify(git)},[${JSON.stringify(git)},*args])
 `,
   );
   chmodSync(probe, 0o700);
-  return { scratch, calls, env: { TMPDIR: scratch, AUROTRONE_PR_GIT: probe } };
+  return { scratch, calls, env: { TMPDIR: scratch, MAX_PR_GIT: probe } };
 }
 
 export function reviewWithFinding(head: string, area: string, id = "I1") {

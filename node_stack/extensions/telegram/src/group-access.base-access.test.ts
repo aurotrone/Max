@@ -1,5 +1,5 @@
-import { resolveChannelGroupPolicy } from "aurotrone/plugin-sdk/channel-policy";
-import { validateTestChannelConfig } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { resolveChannelGroupPolicy } from "max/plugin-sdk/channel-policy";
+import { validateTestChannelConfig } from "max/plugin-sdk/channel-test-helpers";
 import { describe, expect, it } from "vitest";
 import { mergeTelegramAccountConfig } from "./account-config.js";
 import { normalizeAllowFrom as allow } from "./bot-access.js";

@@ -1,14 +1,14 @@
-import { createNativeSessionBindingScope } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginLogger } from "aurotrone/plugin-sdk/core";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createNativeSessionBindingScope } from "max/plugin-sdk/agent-harness-session-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginLogger } from "max/plugin-sdk/core";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   buildAssistantMessage,
   createEmptyTransportUsage,
-} from "aurotrone/plugin-sdk/provider-transport-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
-import { appendSessionTranscriptMessageByIdentityStrict } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { chunkTextForOutbound } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/provider-transport-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
+import { appendSessionTranscriptMessageByIdentityStrict } from "max/plugin-sdk/session-transcript-runtime";
+import { chunkTextForOutbound } from "max/plugin-sdk/text-chunking";
 import type { VoiceCallConfig } from "./config.js";
 import type { CallManager } from "./manager.js";
 import { copyCallRecord } from "./manager/state.js";
@@ -118,7 +118,7 @@ const REPORT_SUMMARY_INSTRUCTIONS = [
 
 export function createCallDeliveryRuntime(params: {
   config: VoiceCallConfig;
-  coreConfig: AurotroneConfig;
+  coreConfig: MaxConfig;
   runtime: Pick<PluginRuntime, "gateway"> & {
     subagent: Pick<PluginRuntime["subagent"], "complete">;
   };
@@ -157,7 +157,7 @@ export function createCallDeliveryRuntime(params: {
         updateMode: "inline",
         message: {
           ...buildAssistantMessage({
-            model: { api: "openai-responses", provider: "aurotrone", id: "voice-call" },
+            model: { api: "openai-responses", provider: "max", id: "voice-call" },
             content: [{ type: "text", text: message.text }],
             stopReason: "stop",
             usage: createEmptyTransportUsage(),

@@ -12,7 +12,7 @@ import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
 import { chatRef } from "../sessions/chat-ref.js";
 import { shouldWake } from "../sessions/owed.js";
 import { setTestEnvValue } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createChatFixture, sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
@@ -21,13 +21,13 @@ it.each([false, true])(
   "settles a named automation without admitting a Goal turn on its behalf (rearm=%s)",
   { timeout: 90_000 },
   async (rearm) => {
-    await withAurotroneTestState(kernelGatewayTestStateOptions("cron-goal"), async () => {
+    await withMaxTestState(kernelGatewayTestStateOptions("cron-goal"), async () => {
       let modelCalls = 0;
       let resuming = false;
       const fixture = createChatFixture("cron-goal", {
         configure: (config) => {
           if (rearm) {
-            setTestEnvValue("AUROTRONE_SKIP_CRON", "0");
+            setTestEnvValue("MAX_SKIP_CRON", "0");
           }
           return {
             ...config,
@@ -175,7 +175,7 @@ it.each(["chat", "schedule"] as const)(
   "delivers detached exec from %s and continues the Goal only for chat",
   { timeout: 120_000 },
   async (source) => {
-    await withAurotroneTestState(kernelGatewayTestStateOptions("cron-goal-exec"), async (state) => {
+    await withMaxTestState(kernelGatewayTestStateOptions("cron-goal-exec"), async (state) => {
       const scheduled = source === "schedule";
       const target = { agentId: "main", sessionKey: "agent:main:dashboard:cron-goal-exec" };
       const releaseFile = state.statePath("release-exec");

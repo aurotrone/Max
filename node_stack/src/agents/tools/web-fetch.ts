@@ -1,25 +1,25 @@
 import { randomUUID } from "node:crypto";
-import { attachmentClassFromMime } from "@aurotrone/media-core/attachment-classify";
+import { attachmentClassFromMime } from "@max/media-core/attachment-classify";
 import {
   detectMime,
   FILE_TYPE_SNIFF_MAX_BYTES,
   getFileExtension,
   mimeTypeFromFilePath,
-} from "@aurotrone/media-core/mime";
+} from "@max/media-core/mime";
 import {
   asPositiveFiniteNumber,
   resolveIntegerOption,
   resolveOptionalIntegerOption,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/string-coerce";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { Type, type Static } from "typebox";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import type { GuardedFetchResult } from "../../infra/net/fetch-guard.js";
 import {
@@ -176,12 +176,12 @@ const WebFetchOutputSchema = Type.Object(
   { additionalProperties: false },
 );
 
-type WebFetchConfig = NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>["fetch"];
+type WebFetchConfig = NonNullable<NonNullable<MaxConfig["tools"]>["web"]>["fetch"];
 const loadMediaFetch = createLazyPromise(() => import("../../media/fetch.js"));
 const loadWebFetchRuntime = createLazyPromise(() => import("../../web-fetch/runtime.js"));
 const loadWebGuardedFetch = createLazyPromise(() => import("./web-guarded-fetch.js"));
 
-function resolveFetchConfig(cfg?: AurotroneConfig): WebFetchConfig {
+function resolveFetchConfig(cfg?: MaxConfig): WebFetchConfig {
   return resolveWebProviderConfig(cfg, "fetch") as NonNullable<WebFetchConfig> | undefined;
 }
 
@@ -373,7 +373,7 @@ async function buildWebFetchPayload(params: {
     let spillPath: string;
     try {
       spillPath = await writePrivateTempFile(
-        "aurotrone-web-fetch",
+        "max-web-fetch",
         wrapWebContent(content, "web_fetch"),
         spillOutput,
       );
@@ -469,7 +469,7 @@ async function buildWebFetchPayload(params: {
 }
 
 export function createWebFetchTool(options?: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sandboxed?: boolean;
   sandboxRoot?: string;
   sandboxFsBridge?: SandboxFsBridge;
@@ -735,7 +735,7 @@ export function createWebFetchTool(options?: {
               }
               throw new Error(
                 "Web fetch can't read this document without a service that extracts its text. " +
-                  "Learn more: https://docs.aurotrone.ai/tools/web-fetch#firecrawl-fallback",
+                  "Learn more: https://docs.max.ai/tools/web-fetch#firecrawl-fallback",
               );
             }
 

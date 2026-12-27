@@ -2,13 +2,13 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { prepareRepositoryWorkerProjectSource } from "./repository-project-admission.js";
 
 const directories = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -23,7 +23,7 @@ it("admits public source without a native CLI and fences later configured identi
   vi.stubEnv("GH_CONFIG_DIR", nativeConfig);
   vi.stubEnv("GH_TOKEN", undefined);
   vi.stubEnv("GITHUB_TOKEN", undefined);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   const commit = "a".repeat(40);
   const tree = "b".repeat(40);
   const repositoryUrl = "https://github.com/acme/public-project.git";

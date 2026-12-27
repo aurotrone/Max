@@ -62,7 +62,7 @@ const frameDocuments = {
   </style><main><h2>Deploy controls</h2><p>Agent-authored content with no document inset.</p>
   <div class="actions"><button type="button">Preview</button><button type="button">Deploy</button></div>
   <input aria-label="Release note" placeholder="Release note"></main><script>
-    const report=()=>parent.postMessage({type:"aurotrone:widget-size",height:document.body.scrollHeight},"*");
+    const report=()=>parent.postMessage({type:"max:widget-size",height:document.body.scrollHeight},"*");
     addEventListener("load",report);addEventListener("resize",report);new ResizeObserver(report).observe(document.documentElement);
   </script>`,
   "local-time": `<!doctype html><meta charset="utf-8"><style>
@@ -201,7 +201,7 @@ function BoardFixture() {
 
 const root = document.querySelector("#app");
 if (root) {
-  const host = document.createElement("aurotrone-board-fixture");
+  const host = document.createElement("max-board-fixture");
   root.append(host);
   render(BoardFixture, host);
 }

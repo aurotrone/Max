@@ -1,6 +1,6 @@
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import {
   loadTranscriptEvents,
@@ -34,7 +34,7 @@ type Maintain = NonNullable<ContextEngine["maintain"]>;
 async function withTranscriptOwners(
   run: (owners: Awaited<ReturnType<typeof createTranscriptOwners>>) => Promise<void>,
 ) {
-  await withStateDirEnv("aurotrone-maintenance-owners-", async ({ stateDir }) => {
+  await withStateDirEnv("max-maintenance-owners-", async ({ stateDir }) => {
     resetCommandQueueStateForTest();
     const owners = await createTranscriptOwners(stateDir);
     try {

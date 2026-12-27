@@ -1,5 +1,5 @@
 ---
-summary: "Aurotrone Tlon/Urbit channel plugin for chat workflows."
+summary: "Max Tlon/Urbit channel plugin for chat workflows."
 read_when:
   - You are installing, configuring, or auditing the tlon plugin
 title: "Tlon plugin reference"
@@ -7,15 +7,15 @@ title: "Tlon plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Aurotrone Tlon/Urbit channel plugin for chat workflows.
+Max Tlon/Urbit channel plugin for chat workflows.
 
 ## Distribution
 
-- Package: `@aurotrone/tlon`
-- Install route: npm or AuroHub: `@aurotrone/tlon`
+- Package: `@max/tlon`
+- Install route: npm or AuroHub: `@max/tlon`
 
 ## Surface
 

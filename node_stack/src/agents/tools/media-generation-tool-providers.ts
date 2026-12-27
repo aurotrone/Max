@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { acquirePluginCapabilityProviders } from "../../plugins/capability-provider-acquisition.js";
 import type { CapabilityProviderFor } from "../../plugins/capability-provider-runtime.js";
 import { withPluginRuntimeGenerationScope } from "../../plugins/runtime/generation-scope.js";
@@ -10,7 +10,7 @@ type MediaProviderKey =
   | "imageGenerationProviders"
   | "musicGenerationProviders"
   | "videoGenerationProviders";
-type MediaProviderOptions = { cfg: AurotroneConfig; prepared?: PreparedModelRuntimeSnapshot };
+type MediaProviderOptions = { cfg: MaxConfig; prepared?: PreparedModelRuntimeSnapshot };
 
 export async function acquireMediaGenerationToolProviders<K extends MediaProviderKey>(
   key: K,

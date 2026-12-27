@@ -137,8 +137,8 @@ jobs:
               "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_WEB_IDENTITY_TOKEN_FILE",
               "AZURE_CLIENT_SECRET", "AZURE_FEDERATED_TOKEN_FILE", "ARM_CLIENT_SECRET", "GOOGLE_APPLICATION_CREDENTIALS",
               "SSH_AUTH_SOCK", "NODE_OPTIONS", "NODE_EXTRA_CA_CERTS",
-              "AUROTRONE_HOME", "AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH",
-              "AUROTRONE_GATEWAY_TOKEN", "AUROTRONE_GATEWAY_PASSWORD", "AUROTRONE_SUPERVISOR_MODE"
+              "MAX_HOME", "MAX_STATE_DIR", "MAX_CONFIG_PATH",
+              "MAX_GATEWAY_TOKEN", "MAX_GATEWAY_PASSWORD", "MAX_SUPERVISOR_MODE"
             ) | Where-Object { -not [string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable($_)) }
             $credentialNames = @($credentialNames)
             $evidence.forwardedCredentialCount = $credentialNames.Count
@@ -255,8 +255,8 @@ jobs:
           $hashes = [ordered]@{}
           foreach ($file in $dependencyFiles) { $hashes[$file] = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() }
           @{ sourceSha = $sourceSha; workflowSha = $env:WORKFLOW_SHA; runId = $env:GITHUB_RUN_ID; runAttempt = $env:GITHUB_RUN_ATTEMPT; dependencySha256 = $hashes } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $evidence "identity.json")
-          "AUROTRONE_WINDOWS_REPLAY_NODE_VERSION=$($replay.nodeVersion)" >> $env:GITHUB_ENV
-          "AUROTRONE_TEST_SKIP_FULL_EXTENSIONS_SHARD=1" >> $env:GITHUB_ENV
+          "MAX_WINDOWS_REPLAY_NODE_VERSION=$($replay.nodeVersion)" >> $env:GITHUB_ENV
+          "MAX_TEST_SKIP_FULL_EXTENSIONS_SHARD=1" >> $env:GITHUB_ENV
           "max_workers=$($replay.maxWorkers)" >> $env:GITHUB_OUTPUT
           "evidence=$evidence" >> $env:GITHUB_OUTPUT
 
@@ -497,14 +497,14 @@ jobs:
           if ($ok) {
             "wsl2_ok=true" >> $env:GITHUB_OUTPUT
             "wsl2_restart_required=false" >> $env:GITHUB_OUTPUT
-            "AUROTRONE_WSL2_PROBE_OK=true" >> $env:GITHUB_ENV
-            "AUROTRONE_WSL2_RESTART_REQUIRED=false" >> $env:GITHUB_ENV
+            "MAX_WSL2_PROBE_OK=true" >> $env:GITHUB_ENV
+            "MAX_WSL2_RESTART_REQUIRED=false" >> $env:GITHUB_ENV
             Write-Host "wsl2_ok=true"
           } else {
             "wsl2_ok=false" >> $env:GITHUB_OUTPUT
             "wsl2_restart_required=$($restartRequired.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
-            "AUROTRONE_WSL2_PROBE_OK=false" >> $env:GITHUB_ENV
-            "AUROTRONE_WSL2_RESTART_REQUIRED=$($restartRequired.ToString().ToLowerInvariant())" >> $env:GITHUB_ENV
+            "MAX_WSL2_PROBE_OK=false" >> $env:GITHUB_ENV
+            "MAX_WSL2_RESTART_REQUIRED=$($restartRequired.ToString().ToLowerInvariant())" >> $env:GITHUB_ENV
             Write-Warning "wsl2_ok=false"
           }
 
@@ -538,7 +538,7 @@ jobs:
         uses: ./.github/actions/setup-pnpm-store-cache
         with:
           cache-mode: restore
-          node-version: ${{ inputs.windows_ci_replay != '' && env.AUROTRONE_WINDOWS_REPLAY_NODE_VERSION || inputs.installed_startup_package != '' && inputs.startup_node_version || '24.24.0' }}
+          node-version: ${{ inputs.windows_ci_replay != '' && env.MAX_WINDOWS_REPLAY_NODE_VERSION || inputs.installed_startup_package != '' && inputs.startup_node_version || '24.24.0' }}
 
       - &windows_versions
         name: Runtime versions
@@ -588,7 +588,7 @@ jobs:
           set -euo pipefail
           export PATH="$NODE_BIN:$PATH"
           # Match the real installer deadline plus owner cleanup, only for this live proof.
-          AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS=1920000 pnpm test:live src/cli/update-cli/update-command-node-runtime.live.test.ts
+          MAX_VITEST_NO_OUTPUT_TIMEOUT_MS=1920000 pnpm test:live src/cli/update-cli/update-command-node-runtime.live.test.ts
           node scripts/run-vitest.mjs src/cli/update-cli/update-command-executor-auxiliary.test.ts -t 'preserves direct preflight release through a healthy installer child and active drain|never starts Node provisioning without released authorization input|refuses Node provisioning after|preserves native-gate environment precedence|preserves absent or empty native payload options'
 
       - name: Prove installed benchmark lifecycle
@@ -634,7 +634,7 @@ jobs:
               $observedTemp = (node -p 'require("node:os").tmpdir()').Trim()
               if ($LASTEXITCODE -ne 0 -or [IO.Path]::GetFullPath($observedTemp) -ine [IO.Path]::GetFullPath($validationRoot)) { throw "Package validation scratch was not selected." }
               @{ temporaryRoot = $observedTemp; previous = $previousTemps; scope = "canonical package validation only" } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence "${prefix}package-validation-temp.json")
-              node --import ./scripts/tsx.mjs scripts/resolve-aurotrone-package-candidate.mts --source artifact --artifact-dir $artifactDir --package-sha256 $binding.packageSha256 --output-dir $candidateDir --metadata (Join-Path $candidateDir "package-candidate.json")
+              node --import ./scripts/tsx.mjs scripts/resolve-max-package-candidate.mts --source artifact --artifact-dir $artifactDir --package-sha256 $binding.packageSha256 --output-dir $candidateDir --metadata (Join-Path $candidateDir "package-candidate.json")
               $resolverExitCode = $LASTEXITCODE
             } finally {
               foreach ($name in $previousTemps.Keys) {
@@ -654,16 +654,16 @@ jobs:
               $published = @()
               foreach ($version in @("2026.9.3", "2026.9.4")) {
                 $metadataPath = Join-Path $handoff "registry-$version.json"
-                $baselinePath = Join-Path $handoff "aurotrone-$version.tgz"
-                Invoke-WebRequest -Uri "https://registry.npmjs.org/aurotrone/$version" -OutFile $metadataPath -MaximumRedirection 0
+                $baselinePath = Join-Path $handoff "max-$version.tgz"
+                Invoke-WebRequest -Uri "https://registry.npmjs.org/max/$version" -OutFile $metadataPath -MaximumRedirection 0
                 $registry = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json
-                $url = "https://registry.npmjs.org/aurotrone/-/aurotrone-$version.tgz"
+                $url = "https://registry.npmjs.org/max/-/max-$version.tgz"
                 $pin = if ($version -eq "2026.9.3") {
                   @{ commit = "1391f7cd2d40ab5bbcf2f5f831d3a64f520e72d7"; sha256 = "d1c63366833f8ae4a6ab4f3b60b1aa84ca82d03dba13d3d3eba989aa159e2449"; integrity = "sha512-CzDHMeHdnjlIZ76ZyBb1lvLO4H/yBIMYXupFGGBN87x0853y3hg5nLAnKfxSKqLzqhbUKqy9ebDRAWWV4t8aew==" }
                 } else {
                   @{ commit = "3a9d69db306cd7f081e06254cb89c4bcc14a7107"; sha256 = "4f1f656770461d4677dea755b1899cba12b912b06798c89a59e2f0c18688b761"; integrity = "sha512-lTQpEEe1Xm3u2PCHaPEr+vP8paGk1vLdHuzdItsNToaLI6hAqRVvgJYg+GxukJhETJp4tPy/S1Gftl4KuB8n7A==" }
                 }
-                if ($registry.name -cne "aurotrone" -or $registry.version -cne $version -or $registry.dist.tarball -cne $url -or $registry.dist.integrity -cne $pin.integrity) { throw "Published registry identity differs from its immutable pin." }
+                if ($registry.name -cne "max" -or $registry.version -cne $version -or $registry.dist.tarball -cne $url -or $registry.dist.integrity -cne $pin.integrity) { throw "Published registry identity differs from its immutable pin." }
                 Invoke-WebRequest -Uri $url -OutFile $baselinePath -MaximumRedirection 0
                 $sha256 = (Get-FileHash -LiteralPath $baselinePath -Algorithm SHA256).Hash.ToLowerInvariant()
                 $sha512 = [Convert]::ToBase64String([Convert]::FromHexString((Get-FileHash -LiteralPath $baselinePath -Algorithm SHA512).Hash))
@@ -671,7 +671,7 @@ jobs:
                 $published += @{ source = "npm-registry"; version = $version; commit = $pin.commit; sha256 = $pin.sha256; integrity = $pin.integrity; metadataSha256 = (Get-FileHash -LiteralPath $metadataPath -Algorithm SHA256).Hash.ToLowerInvariant() }
               }
               $manifest = [ordered]@{
-                schema = "aurotrone.native-schtasks-handoff/v1"
+                schema = "max.native-schtasks-handoff/v1"
                 repository = $env:GITHUB_REPOSITORY; runId = $env:GITHUB_RUN_ID
                 runAttempt = $env:GITHUB_RUN_ATTEMPT; workflowSha = $env:WORKFLOW_SHA
                 toolingSha = $env:TOOLING_SHA; producerJob = "probe"
@@ -691,8 +691,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Normal npm installation failed." }
             npm rebuild --prefix $installRoot --ignore-scripts=false
             if ($LASTEXITCODE -ne 0) { throw "Normal npm rebuild failed." }
-            $packageRoot = Join-Path $installRoot "node_modules/aurotrone"
-            foreach ($marker in @(".aurotrone-lifecycle-pending", "dist/aurotrone-install-guard")) {
+            $packageRoot = Join-Path $installRoot "node_modules/max"
+            foreach ($marker in @(".max-lifecycle-pending", "dist/max-install-guard")) {
               if (Test-Path -LiteralPath (Join-Path $packageRoot $marker)) { throw "Installed lifecycle has not settled: $marker" }
             }
             $packageLock = Join-Path $installRoot "package-lock.json"
@@ -745,8 +745,8 @@ jobs:
           $root = Join-Path $env:RUNNER_TEMP "repair-published"
           New-Item -ItemType Directory -Path $root | Out-Null
           foreach ($parent in $parents) {
-            $tarball = Join-Path $root "aurotrone-$($parent.version).tgz"
-            Invoke-WebRequest -Uri "https://registry.npmjs.org/aurotrone/-/aurotrone-$($parent.version).tgz" -OutFile $tarball -ConnectionTimeoutSeconds 15 -OperationTimeoutSeconds 120
+            $tarball = Join-Path $root "max-$($parent.version).tgz"
+            Invoke-WebRequest -Uri "https://registry.npmjs.org/max/-/max-$($parent.version).tgz" -OutFile $tarball -ConnectionTimeoutSeconds 15 -OperationTimeoutSeconds 120
             $integrity = "sha512-" + [Convert]::ToBase64String([Security.Cryptography.SHA512]::HashData([IO.File]::ReadAllBytes($tarball)))
             if ($integrity -cne $parent.integrity) { throw "Published controller tarball integrity differs." }
             $prefix = Join-Path $root $parent.version
@@ -783,9 +783,9 @@ jobs:
         env:
           CI: true
           NODE_OPTIONS: --max-old-space-size=8192
-          AUROTRONE_TEST_SKIP_FULL_EXTENSIONS_SHARD: 1
-          AUROTRONE_TEST_PROJECTS_PARALLEL: 1
-          AUROTRONE_VITEST_MAX_WORKERS: ${{ steps.replay_input.outputs.max_workers }}
+          MAX_TEST_SKIP_FULL_EXTENSIONS_SHARD: 1
+          MAX_TEST_PROJECTS_PARALLEL: 1
+          MAX_VITEST_MAX_WORKERS: ${{ steps.replay_input.outputs.max_workers }}
           REPLAY_EVIDENCE: ${{ steps.replay_input.outputs.evidence }}
           REPLAY_RUNNER_LABEL: ${{ inputs.runner_label }}
           REPLAY_PACKAGE_MANAGER_VERSION: ${{ steps.setup_pnpm.outputs.pnpm-version }}
@@ -821,7 +821,7 @@ jobs:
             if (hash(file) !== expected) throw new Error(`Frozen dependency input changed: ${file}`);
           }
           const args = ["--import", "./scripts/tsx.mjs", "scripts/test-projects.mts", ...binding.files, "--fileParallelism"];
-          const environment = Object.fromEntries(["CI", "NODE_OPTIONS", "AUROTRONE_TEST_SKIP_FULL_EXTENSIONS_SHARD", "AUROTRONE_TEST_PROJECTS_PARALLEL", "AUROTRONE_VITEST_MAX_WORKERS"].map((key) => [key, process.env[key]]));
+          const environment = Object.fromEntries(["CI", "NODE_OPTIONS", "MAX_TEST_SKIP_FULL_EXTENSIONS_SHARD", "MAX_TEST_PROJECTS_PARALLEL", "MAX_VITEST_MAX_WORKERS"].map((key) => [key, process.env[key]]));
           writeFileSync(path.join(evidence, "runtime.json"), JSON.stringify({
             sourceSha, node: process.versions.node, nodeSha256: hash(process.execPath),
             vitest: vitestVersion, packageManager: require("./package.json").packageManager,
@@ -886,8 +886,8 @@ jobs:
         env:
           CI: true
           NODE_OPTIONS: --max-old-space-size=8192
-          AUROTRONE_TEST_SKIP_FULL_EXTENSIONS_SHARD: 1
-          AUROTRONE_VITEST_MAX_WORKERS: 1
+          MAX_TEST_SKIP_FULL_EXTENSIONS_SHARD: 1
+          MAX_VITEST_MAX_WORKERS: 1
         run: |
           set -euo pipefail
           export PATH="$NODE_BIN:$PATH"
@@ -913,8 +913,8 @@ jobs:
       - name: Enforce WSL2 requirement
         if: ${{ always() && !cancelled() && inputs.require_wsl2 }}
         run: |
-          if ($env:AUROTRONE_WSL2_PROBE_OK -ne "true") {
-            if ($env:AUROTRONE_WSL2_RESTART_REQUIRED -eq "true") {
+          if ($env:MAX_WSL2_PROBE_OK -ne "true") {
+            if ($env:MAX_WSL2_RESTART_REQUIRED -eq "true") {
               Write-Error "WSL2 probe enabled required Windows features, but the runner needs a reboot before WSL2 can start."
               exit 1
             }
@@ -1002,17 +1002,17 @@ jobs:
           if (Test-Path -LiteralPath $handoff) { throw "Native handoff destination must be fresh." }
           [IO.Compression.ZipFile]::ExtractToDirectory($archives[0].FullName, $handoff)
           $files = @(Get-ChildItem -LiteralPath $handoff -File | Sort-Object Name)
-          if (($files.Name -join ',') -cne 'candidate.tgz,handoff.json,aurotrone-2026.9.3.tgz,aurotrone-2026.9.4.tgz,registry-2026.9.3.json,registry-2026.9.4.json' -or @(Get-ChildItem -LiteralPath $handoff -Directory).Count -ne 0) { throw "Unexpected native handoff members." }
+          if (($files.Name -join ',') -cne 'candidate.tgz,handoff.json,max-2026.9.3.tgz,max-2026.9.4.tgz,registry-2026.9.3.json,registry-2026.9.4.json' -or @(Get-ChildItem -LiteralPath $handoff -Directory).Count -ne 0) { throw "Unexpected native handoff members." }
           $manifestPath = Join-Path $handoff "handoff.json"
           if ((Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:MANIFEST_SHA256) { throw "Handoff manifest changed." }
           $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
           $binding = $env:PACKAGE_BINDING | ConvertFrom-Json
-          if ($manifest.schema -cne "aurotrone.native-schtasks-handoff/v1" -or $manifest.producerJob -cne "probe" -or $manifest.repository -cne $env:GITHUB_REPOSITORY -or $manifest.runId -cne $env:GITHUB_RUN_ID -or $manifest.runAttempt -cne $env:GITHUB_RUN_ATTEMPT -or $manifest.workflowSha -cne $env:WORKFLOW_SHA -or $manifest.toolingSha -cne $env:TARGET_REF -or $env:WORKFLOW_SHA -cne $env:TARGET_REF) { throw "Handoff origin differs from this exact workflow run." }
+          if ($manifest.schema -cne "max.native-schtasks-handoff/v1" -or $manifest.producerJob -cne "probe" -or $manifest.repository -cne $env:GITHUB_REPOSITORY -or $manifest.runId -cne $env:GITHUB_RUN_ID -or $manifest.runAttempt -cne $env:GITHUB_RUN_ATTEMPT -or $manifest.workflowSha -cne $env:WORKFLOW_SHA -or $manifest.toolingSha -cne $env:TARGET_REF -or $env:WORKFLOW_SHA -cne $env:TARGET_REF) { throw "Handoff origin differs from this exact workflow run." }
           foreach ($field in @("runId", "runAttempt", "artifactId", "sourceSha", "workflowSha", "packageSha256", "artifactDigest")) {
             if ([string]$manifest.origin.$field -cne [string]$binding.$field) { throw "Original Package Acceptance binding changed: $field" }
           }
           $tarball = Join-Path $handoff "candidate.tgz"
-          if ($manifest.candidate.name -cne "aurotrone" -or [string]::IsNullOrWhiteSpace($manifest.candidate.version) -or $manifest.candidate.packageSourceSha -cne $binding.sourceSha -or $manifest.candidate.sha256 -cne $binding.packageSha256 -or (Get-FileHash -LiteralPath $tarball -Algorithm SHA256).Hash.ToLowerInvariant() -cne $binding.packageSha256) { throw "Candidate package identity changed in transit." }
+          if ($manifest.candidate.name -cne "max" -or [string]::IsNullOrWhiteSpace($manifest.candidate.version) -or $manifest.candidate.packageSourceSha -cne $binding.sourceSha -or $manifest.candidate.sha256 -cne $binding.packageSha256 -or (Get-FileHash -LiteralPath $tarball -Algorithm SHA256).Hash.ToLowerInvariant() -cne $binding.packageSha256) { throw "Candidate package identity changed in transit." }
           $nodePath = (node -p 'process.execPath').Trim()
           if ($LASTEXITCODE -ne 0 -or $manifest.runtime.version -cne "v$env:NODE_VERSION" -or (node --version).Trim() -cne $manifest.runtime.version -or (Get-FileHash -LiteralPath $nodePath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $manifest.runtime.sha256) { throw "Native runtime differs from the producer's pinned runtime." }
           $record = @{ status = "transport-verified-only"; artifactId = $env:HANDOFF_ID; artifactDigest = $env:HANDOFF_DIGEST; manifestSha256 = $env:MANIFEST_SHA256; origin = $manifest.origin; candidate = $manifest.candidate; plannedCells = @("fresh", "published-2026.9.3-to-candidate", "published-2026.9.4-to-candidate"); productProof = "not-run" }
@@ -1025,7 +1025,7 @@ jobs:
             if ($rows.Count -ne 1 -or $rows[0].source -cne "npm-registry") { throw "Missing fixed registry origin." }
             $row = $rows[0]
             $metadata = Join-Path $handoff "registry-$version.json"
-            $publishedTarball = Join-Path $handoff "aurotrone-$version.tgz"
+            $publishedTarball = Join-Path $handoff "max-$version.tgz"
             if ((Get-FileHash -LiteralPath $metadata -Algorithm SHA256).Hash.ToLowerInvariant() -cne $row.metadataSha256 -or (Get-FileHash -LiteralPath $publishedTarball -Algorithm SHA256).Hash.ToLowerInvariant() -cne $row.sha256) { throw "Registry baseline changed in transit." }
             $published += @{ source = "npm-registry"; version = $version; commit = $row.commit; integrity = $row.integrity; sha256 = $row.sha256; metadata = $metadata; tarball = $publishedTarball }
           }
@@ -1034,7 +1034,7 @@ jobs:
             sourceSha = $manifest.candidate.packageSourceSha; toolingSha = $manifest.toolingSha
             tarball = $tarball; candidate = $manifest.candidate
             installRoot = (Join-Path $env:RUNNER_TEMP "native-package-installed")
-            stateRoot = (Join-Path $env:RUNNER_TEMP "aurotrone-schtasks-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT")
+            stateRoot = (Join-Path $env:RUNNER_TEMP "max-schtasks-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT")
             runtime = $manifest.runtime
             artifact = @{ id = [long]$manifest.origin.artifactId; runId = [long]$manifest.origin.runId; runAttempt = [long]$manifest.origin.runAttempt; workflowSha = $manifest.origin.workflowSha; digest = $manifest.origin.artifactDigest }
           }
@@ -1046,7 +1046,7 @@ jobs:
         timeout-minutes: 5
         shell: bash
         env:
-          AUROTRONE_VITEST_WORKER_CACHE: "1"
+          MAX_VITEST_WORKER_CACHE: "1"
           CI_WINDOWS_SCHTASKS_INTEGRATION: "1"
           EXPECTED_HEAD: ${{ inputs.target_ref }}
         run: |
@@ -1063,10 +1063,10 @@ jobs:
         timeout-minutes: 5
         shell: bash
         env:
-          AUROTRONE_VITEST_WORKER_CACHE: "1"
+          MAX_VITEST_WORKER_CACHE: "1"
           CI_WINDOWS_SCHTASKS_PROOF_PATH: ${{ github.workspace }}\.artifacts\windows-schtasks\proof.json
           CI_WINDOWS_SCHTASKS_INSTALLED_INPUT: ${{ inputs.installed_startup_package != '' && format('{0}/.artifacts/windows-schtasks/installed-input.json', github.workspace) || '' }}
-          CI_WINDOWS_SCHTASKS_ROOT: ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}
+          CI_WINDOWS_SCHTASKS_ROOT: ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}
           CI_WINDOWS_SCHTASKS_TEST_ID: ${{ github.run_id }}-${{ github.run_attempt }}
           EXPECTED_HEAD: ${{ inputs.target_ref }}
         run: &native_schtasks_run |
@@ -1090,7 +1090,7 @@ jobs:
         if: ${{ inputs.run_windows_ci && inputs.installed_startup_package != '' }}
         shell: bash
         env:
-          AUROTRONE_VITEST_WORKER_CACHE: "1"
+          MAX_VITEST_WORKER_CACHE: "1"
           CI_WINDOWS_SCHTASKS_INSTALLED_CELL: "fresh"
           CI_WINDOWS_SCHTASKS_TEST_ID: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
@@ -1107,11 +1107,11 @@ jobs:
         timeout-minutes: 10
         shell: bash
         env:
-          AUROTRONE_VITEST_WORKER_CACHE: "1"
+          MAX_VITEST_WORKER_CACHE: "1"
           CI_WINDOWS_SCHTASKS_PROOF_PATH: ${{ github.workspace }}\.artifacts\windows-schtasks\cells\fresh\proof.json
           CI_WINDOWS_SCHTASKS_INSTALLED_INPUT: ${{ github.workspace }}/.artifacts/windows-schtasks/installed-input.json
           CI_WINDOWS_SCHTASKS_INSTALLED_CELL: "fresh"
-          CI_WINDOWS_SCHTASKS_ROOT: ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\fresh
+          CI_WINDOWS_SCHTASKS_ROOT: ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\fresh
           CI_WINDOWS_SCHTASKS_TEST_ID: ${{ github.run_id }}-${{ github.run_attempt }}
           EXPECTED_HEAD: ${{ inputs.target_ref }}
         run: *native_schtasks_run
@@ -1122,15 +1122,15 @@ jobs:
         shell: pwsh
         env:
           TEST_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-          TEST_ROOT: ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}
+          TEST_ROOT: ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}
           INSTALLED_PACKAGE_MODE: "true"
           CI_WINDOWS_SCHTASKS_INSTALLED_CELL: "fresh"
         run: &native_schtasks_cleanup_run |
           $ErrorActionPreference = "Continue"
           $cleanupErrors = @()
           $profile = "schtasks-int-$env:TEST_ID"
-          $taskName = "Aurotrone Gateway ($profile)"
-          $stateDir = Join-Path $env:USERPROFILE ".aurotrone-$profile"
+          $taskName = "Max Gateway ($profile)"
+          $stateDir = Join-Path $env:USERPROFILE ".max-$profile"
           "owned_package_cleanup=false" >> $env:GITHUB_OUTPUT
           if ($env:INSTALLED_PACKAGE_MODE -eq "true") {
             $requestedCells = @("fresh", "2026.9.3", "2026.9.4")
@@ -1159,14 +1159,14 @@ jobs:
               $discovery = $record.role -cin @("non-gateway", "missing", "direct", "extra")
               if ($discovery -and $record.cell -cne "fresh") { throw "Discovery tasks belong only to the fresh cell." }
               $expectedProfile = "schtasks-int-$env:TEST_ID-$index-$($record.role)"
-              $expectedTask = if ($record.role -ceq "extra") { "NativeExtra-$env:TEST_ID-$index" } elseif ($record.role -ceq "non-gateway") { "Aurotrone Helper ($expectedProfile)" } else { "Aurotrone Gateway ($expectedProfile)" }
-              $expectedState = Join-Path $env:USERPROFILE ".aurotrone-$expectedProfile"
+              $expectedTask = if ($record.role -ceq "extra") { "NativeExtra-$env:TEST_ID-$index" } elseif ($record.role -ceq "non-gateway") { "Max Helper ($expectedProfile)" } else { "Max Gateway ($expectedProfile)" }
+              $expectedState = Join-Path $env:USERPROFILE ".max-$expectedProfile"
               $expectedRoot = Join-Path $env:TEST_ROOT $record.cell
               if ($discovery) { $expectedRoot = Join-Path $expectedRoot $record.role }
               $prefixName = if ($record.role -ceq "peer") { "$($record.cell)-peer" } else { $record.cell }
               $expectedInstall = Join-Path (Join-Path $env:RUNNER_TEMP "native-package-installed") $prefixName
               if ($record.taskInitiallyAbsent -ne $true -or $record.profile -cne $expectedProfile -or $record.taskName -cne $expectedTask -or $seen.ContainsKey($expectedTask)) { throw "No unique admitted installed task authority." }
-              foreach ($pair in @(@($record.stateDir, $expectedState), @($record.rootDir, $expectedRoot), @($record.installRoot, $expectedInstall), @($record.entry, (Join-Path $expectedInstall "node_modules/aurotrone/aurotrone.mjs")))) {
+              foreach ($pair in @(@($record.stateDir, $expectedState), @($record.rootDir, $expectedRoot), @($record.installRoot, $expectedInstall), @($record.entry, (Join-Path $expectedInstall "node_modules/max/Max.mjs")))) {
                 if ([IO.Path]::GetFullPath($pair[0]) -ine [IO.Path]::GetFullPath($pair[1])) { throw "Installed cleanup path differs from its exact run." }
               }
               if ($discovery -and [IO.Path]::GetFullPath($record.scriptPath) -ine [IO.Path]::GetFullPath((Join-Path $expectedRoot "$($record.role).cmd"))) { throw "Discovery launcher path differs from its fixture." }
@@ -1206,7 +1206,7 @@ jobs:
             try {
               $processes = @(Get-CimInstance Win32_Process -ErrorAction Stop)
               foreach ($record in $records) {
-                $processNeedle = if ($record.role -cin @("direct", "extra")) { $record.cleanupNeedle } else { Join-Path $record.installRoot "node_modules/aurotrone" }
+                $processNeedle = if ($record.role -cin @("direct", "extra")) { $record.cleanupNeedle } else { Join-Path $record.installRoot "node_modules/max" }
                 $remaining = @($processes | Where-Object { $_.CommandLine -and ($_.CommandLine.IndexOf($processNeedle, [StringComparison]::OrdinalIgnoreCase) -ge 0 -or $_.CommandLine.IndexOf($record.stateDir, [StringComparison]::OrdinalIgnoreCase) -ge 0) })
                 if ($remaining.Count -gt 0) { $cleanupErrors += "Installed processes remain; preserve evidence for runner teardown." }
               }
@@ -1312,9 +1312,9 @@ jobs:
           name: windows-schtasks-cell-${{ github.run_id }}-${{ github.run_attempt }}-fresh
           path: |
             .artifacts/windows-schtasks/cells/fresh/*.json*
-            ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\fresh\commands.json
-            ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\fresh\cleanup-summary.txt
-            ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\fresh\**\failure-diagnostics.json
+            ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\fresh\commands.json
+            ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\fresh\cleanup-summary.txt
+            ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\fresh\**\failure-diagnostics.json
           if-no-files-found: warn
           overwrite: false
           retention-days: 7
@@ -1353,11 +1353,11 @@ jobs:
         timeout-minutes: 22
         shell: bash
         env:
-          AUROTRONE_VITEST_WORKER_CACHE: "1"
+          MAX_VITEST_WORKER_CACHE: "1"
           CI_WINDOWS_SCHTASKS_PROOF_PATH: ${{ github.workspace }}\.artifacts\windows-schtasks\cells\2026.9.3\proof.json
           CI_WINDOWS_SCHTASKS_INSTALLED_INPUT: ${{ github.workspace }}/.artifacts/windows-schtasks/installed-input.json
           CI_WINDOWS_SCHTASKS_INSTALLED_CELL: "2026.9.3"
-          CI_WINDOWS_SCHTASKS_ROOT: ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.3
+          CI_WINDOWS_SCHTASKS_ROOT: ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.3
           CI_WINDOWS_SCHTASKS_TEST_ID: ${{ github.run_id }}-${{ github.run_attempt }}
           EXPECTED_HEAD: ${{ inputs.target_ref }}
         run: *native_schtasks_run
@@ -1368,7 +1368,7 @@ jobs:
         shell: pwsh
         env:
           TEST_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-          TEST_ROOT: ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}
+          TEST_ROOT: ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}
           INSTALLED_PACKAGE_MODE: "true"
           CI_WINDOWS_SCHTASKS_INSTALLED_CELL: "2026.9.3"
         run: *native_schtasks_cleanup_run
@@ -1381,9 +1381,9 @@ jobs:
           name: windows-schtasks-cell-${{ github.run_id }}-${{ github.run_attempt }}-2026.9.3
           path: |
             .artifacts/windows-schtasks/cells/2026.9.3/*.json*
-            ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.3\commands.json
-            ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.3\cleanup-summary.txt
-            ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.3\**\failure-diagnostics.json
+            ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.3\commands.json
+            ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.3\cleanup-summary.txt
+            ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.3\**\failure-diagnostics.json
           if-no-files-found: warn
           overwrite: false
           retention-days: 7
@@ -1422,11 +1422,11 @@ jobs:
         timeout-minutes: 28
         shell: bash
         env:
-          AUROTRONE_VITEST_WORKER_CACHE: "1"
+          MAX_VITEST_WORKER_CACHE: "1"
           CI_WINDOWS_SCHTASKS_PROOF_PATH: ${{ github.workspace }}\.artifacts\windows-schtasks\cells\2026.9.4\proof.json
           CI_WINDOWS_SCHTASKS_INSTALLED_INPUT: ${{ github.workspace }}/.artifacts/windows-schtasks/installed-input.json
           CI_WINDOWS_SCHTASKS_INSTALLED_CELL: "2026.9.4"
-          CI_WINDOWS_SCHTASKS_ROOT: ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.4
+          CI_WINDOWS_SCHTASKS_ROOT: ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.4
           CI_WINDOWS_SCHTASKS_TEST_ID: ${{ github.run_id }}-${{ github.run_attempt }}
           EXPECTED_HEAD: ${{ inputs.target_ref }}
         run: *native_schtasks_run
@@ -1437,7 +1437,7 @@ jobs:
         shell: pwsh
         env:
           TEST_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-          TEST_ROOT: ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}
+          TEST_ROOT: ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}
           INSTALLED_PACKAGE_MODE: "true"
           CI_WINDOWS_SCHTASKS_INSTALLED_CELL: "2026.9.4"
         run: *native_schtasks_cleanup_run
@@ -1450,9 +1450,9 @@ jobs:
           name: windows-schtasks-cell-${{ github.run_id }}-${{ github.run_attempt }}-2026.9.4
           path: |
             .artifacts/windows-schtasks/cells/2026.9.4/*.json*
-            ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.4\commands.json
-            ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.4\cleanup-summary.txt
-            ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.4\**\failure-diagnostics.json
+            ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.4\commands.json
+            ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.4\cleanup-summary.txt
+            ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\2026.9.4\**\failure-diagnostics.json
           if-no-files-found: warn
           overwrite: false
           retention-days: 7
@@ -1479,7 +1479,7 @@ jobs:
         shell: pwsh
         env:
           TEST_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-          TEST_ROOT: ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}
+          TEST_ROOT: ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}
           INSTALLED_PACKAGE_MODE: ${{ inputs.installed_startup_package != '' }}
         run: *native_schtasks_cleanup_run
 
@@ -1546,11 +1546,11 @@ jobs:
             .artifacts/windows-schtasks/installed-input.json*
             .artifacts/windows-schtasks/cells/*/*.json*
             ${{ runner.temp }}\windows-schtasks-isolation.json
-            ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\runs.txt.hosted-stop
-            ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\failure-diagnostics.json
-            ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\**\commands.json
-            ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\**\failure-diagnostics.json
-            ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\cleanup-summary.txt
+            ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\runs.txt.hosted-stop
+            ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\failure-diagnostics.json
+            ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\**\commands.json
+            ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\**\failure-diagnostics.json
+            ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}\cleanup-summary.txt
           if-no-files-found: warn
           retention-days: 7
 
@@ -1559,10 +1559,10 @@ jobs:
         shell: pwsh
         env:
           TEST_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-          TEST_ROOT: ${{ runner.temp }}\aurotrone-schtasks-${{ github.run_id }}-${{ github.run_attempt }}
+          TEST_ROOT: ${{ runner.temp }}\max-schtasks-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           $profile = "schtasks-int-$env:TEST_ID"
-          Remove-Item -LiteralPath (Join-Path $env:USERPROFILE ".aurotrone-$profile") -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item -LiteralPath (Join-Path $env:USERPROFILE ".max-$profile") -Recurse -Force -ErrorAction SilentlyContinue
           Remove-Item -LiteralPath $env:TEST_ROOT -Recurse -Force -ErrorAction SilentlyContinue
 
   # A second invocation of the same native step owner keeps source-only proof

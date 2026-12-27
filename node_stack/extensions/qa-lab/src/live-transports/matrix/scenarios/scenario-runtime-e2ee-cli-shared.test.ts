@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { stat } from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import type { MatrixQaCliRunResult } from "./scenario-runtime-cli.js";
 import { parseMatrixQaCliJson } from "./scenario-runtime-e2ee-cli-shared.js";
@@ -12,7 +12,7 @@ import {
 } from "./scenario-runtime-e2ee-destructive-recovery.js";
 
 const args = ["matrix", "verify", "status", "--password", "fixture-password", "--json"];
-const command = "aurotrone matrix verify status --password [REDACTED] --json";
+const command = "max matrix verify status --password [REDACTED] --json";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it.each([
@@ -26,7 +26,7 @@ const rawDetail = "GET /_matrix/client/v3/sync?access_token=abcdef1234567890ghij
 const redactedDetail = "GET /_matrix/client/v3/sync?access_token=abcdef…ghij";
 const stdout = ` {"success":false,"backup":{"matchesDecryptionKey":null,"extra":false},"imported":0,"values":[0,false,null,""],"detail":"${rawDetail}"}\n`;
 const stderr = `{"fallback":true,"detail":"${rawDetail}"}`;
-const refusal = "Matrix crypto snapshot is corrupt; run aurotrone matrix doctor inspect";
+const refusal = "Matrix crypto snapshot is corrupt; run max matrix doctor inspect";
 
 it.each([
   ["returns authoritative stdout and redacted artifacts", "success", stdout, stderr],

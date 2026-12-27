@@ -37,9 +37,9 @@ import { createDeferredCore } from "../shared/deferred.js";
 import * as admission from "../state/agent-database-admission.js";
 import { emitUserProfilesChanged } from "../state/user-profile-events.js";
 import {
-  createAurotroneTestState,
-  withAurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  withMaxTestState,
+} from "../test-utils/max-test-state.js";
 import { createFixture, sessionKey } from "./control-ui-session-pr-access.test-support.js";
 import { bumpGatewayAccessRevision } from "./gateway-access-revision.js";
 import { createRequestGatewayMethodRegistry } from "./server-methods.js";
@@ -55,7 +55,7 @@ import * as sharingRead from "./session-sharing-read.js";
 import { claimRpcSourceForTest } from "./test-helpers.rpc-source.js";
 
 type Fixture = Awaited<ReturnType<typeof createFixture>>;
-let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
+let state: Awaited<ReturnType<typeof createMaxTestState>> | undefined;
 const runtime = createPluginRuntime();
 const observerDigest = {
   health: "done" as const,
@@ -72,7 +72,7 @@ async function withFixture(
   run: (fixture: Fixture, facts: ReturnType<typeof bindFacts>) => Promise<void>,
   initialSessionPatch?: Parameters<typeof createFixture>[2],
 ) {
-  state ??= await createAurotroneTestState({ scenario: "minimal" });
+  state ??= await createMaxTestState({ scenario: "minimal" });
   state.applyEnv();
   const work = new AsyncWorkScope();
   let fixture: Fixture | undefined;
@@ -417,7 +417,7 @@ describe("trusted plugin selected session facts", () => {
     }));
 
   it("retains canonical identity when an archived harness read fails during exact enrichment", () =>
-    withAurotroneTestState({ scenario: "minimal" }, async (isolated) => {
+    withMaxTestState({ scenario: "minimal" }, async (isolated) => {
       isolated.applyEnv();
       const fixture = await createFixture("operator.read");
       fixture.context.getGatewayMethodRegistry = () => createRequestGatewayMethodRegistry();

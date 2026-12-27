@@ -162,7 +162,7 @@ type MemoryViewProps = {
 
 const MEMORY_PANEL_ID = "memory-settings-panel";
 
-const MEMORY_DOCS_URL = "https://docs.aurotrone.ai/concepts/memory";
+const MEMORY_DOCS_URL = "https://docs.max.ai/concepts/memory";
 
 const MEMORY_ENGINE_OFF = "";
 

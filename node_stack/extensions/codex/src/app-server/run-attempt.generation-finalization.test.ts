@@ -1,17 +1,17 @@
 import path from "node:path";
-import { resolveBootstrapFilesForPreparation } from "aurotrone/plugin-sdk/codex-mcp-projection";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import * as sessionStoreRuntime from "aurotrone/plugin-sdk/session-store-runtime";
+import { resolveBootstrapFilesForPreparation } from "max/plugin-sdk/codex-mcp-projection";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner } from "max/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import * as sessionStoreRuntime from "max/plugin-sdk/session-store-runtime";
 import {
   patchSessionEntry,
   resolveStorePath,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { expect, it, vi } from "vitest";
 import { readMirroredSessionHistoryMessages } from "./attempt-context.js";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
@@ -111,7 +111,7 @@ it.each([true, false])(
     const sessionKey = params.sessionKey!;
     const boundSessionId = supervision ? "session-previous" : "session-durable-current";
     params.sessionId = supervision ? "session-current" : "session-durable-stale";
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(tempDir, "durable-state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(tempDir, "durable-state"));
     const storePath = supervision
       ? path.join(tempDir, "sessions.json")
       : resolveStorePath(undefined, { agentId: "main" });
@@ -169,7 +169,7 @@ it.each([true, false])(
 
 it("starts sequential ephemeral generations with the default session store", async () => {
   const sessionKey = "agent:main:ephemeral-helper";
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(tempDir, "ephemeral-state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(tempDir, "ephemeral-state"));
   let generation = 0;
   let turnStarted = createDeferred<void>();
   const harness = createStartedThreadHarness(async (method) => {

@@ -1,7 +1,7 @@
 # fal
 
 Generate images, videos, and music with fal's hosted models. The plugin connects
-fal to Aurotrone's media generation tools. Image editing and reference inputs
+fal to Max's media generation tools. Image editing and reference inputs
 depend on the selected model.
 
 ## Get started
@@ -9,7 +9,7 @@ depend on the selected model.
 Create a fal API key, then run:
 
 ```bash
-aurotrone onboard --auth-choice fal-api-key
+max onboard --auth-choice fal-api-key
 ```
 
 You can also supply the key through `FAL_KEY` in the Gateway's environment.
@@ -23,5 +23,5 @@ Image and music downloads reject JSON, text, and empty responses with a fal down
 error instead of returning a corrupt asset. If this happens, check fal's service
 status and retry generation.
 
-See the [fal guide](https://docs.aurotrone.ai/providers/fal) for image, video, and
+See the [fal guide](https://docs.max.ai/providers/fal) for image, video, and
 music setup, supported inputs, and model-specific controls.

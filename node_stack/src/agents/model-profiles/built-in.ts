@@ -4,7 +4,7 @@ import {
   type AgentProfileV2Task,
   parseAgentProfileV2Yaml,
 } from "agentprofiles";
-import { prepareAurotroneModelProfiles } from "../model-profile.js";
+import { prepareMaxModelProfiles } from "../model-profile.js";
 import type {
   EmbeddedModelProfile,
   ModelProfileContext,
@@ -54,7 +54,7 @@ export function hasBuiltInReasoningDefault(provider: string, runtime: string): b
   );
 }
 
-const resolvePreparedBuiltInProfile = prepareAurotroneModelProfiles(
+const resolvePreparedBuiltInProfile = prepareMaxModelProfiles(
   {
     schemaVersion: 2,
     profiles,

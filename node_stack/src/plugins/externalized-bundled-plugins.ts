@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 
 export type ExternalizedBundledPluginBridge = {
   bundledPluginId: string;

@@ -12,13 +12,13 @@ import {
   replaceSessionEntrySync,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as runtimePins from "../../daemon/runtime-pin-state.js";
 import type { GatewayServiceState } from "../../daemon/service.js";
 import { createNpmTarget } from "../../infra/package-update-steps.test-support.js";
 import { createSqliteReadOnlyWorkerScope } from "../../infra/sqlite-readonly-worker.js";
 import { migrateDaemonRuntimePins } from "../../infra/state-migrations.daemon-runtime-pins.js";
-import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryRoot from "../../infra/tmp-max-dir.js";
 import * as stateMetadata from "../../infra/update-candidate-state.sizes.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "../../infra/update-managed-service-handoff-lease.js";
 import { updateRecoverySchema } from "../../infra/update-recovery.js";
@@ -26,16 +26,16 @@ import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { loadInstalledPluginIndexInstallRecordsSync } from "../../plugins/installed-plugin-index-record-reader.js";
 import * as commandProcess from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db-lifecycle.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { createCommandResult as processResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { writeFixtureJson } from "../cli-fixtures.test-support.js";
 import { quoteCliArg } from "../quote-cli-arg.js";
 import type { UpdateCommandOptions } from "./shared.js";
@@ -114,14 +114,14 @@ vi.mock("./progress.js", async (original) => ({
   prepareResult: async () => () => {},
 }));
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let serviceState: GatewayServiceState;
 let rootA: string;
 let rootB: string;
 let serviceNodeRunner: string;
 let before: PreManagedServiceStop;
 let stopped = false;
-const schemas = { state: AUROTRONE_STATE_SCHEMA_VERSION, agent: AUROTRONE_AGENT_SCHEMA_VERSION };
+const schemas = { state: MAX_STATE_SCHEMA_VERSION, agent: MAX_AGENT_SCHEMA_VERSION };
 const updateRun = (env: NodeJS.ProcessEnv) => ({
   runId: createUpdateRun({ trigger: "cli" }, { env }).runId,
   env,
@@ -137,7 +137,7 @@ function withOriginalRun<T>(
     return operation({ json: true, run }, fence);
   });
 }
-const readConfig = () => fs.readFile(state.env.AUROTRONE_CONFIG_PATH!);
+const readConfig = () => fs.readFile(state.env.MAX_CONFIG_PATH!);
 const readPackage = (root = rootB) => fs.readFile(path.join(root, "package.json"));
 function healthObservation(expectedVersion?: string, expectedBuildId?: string, healthy = true) {
   return {
@@ -152,10 +152,10 @@ function writePackage(root: string, version: string) {
   return fs.writeFile(
     path.join(root, "package.json"),
     JSON.stringify({
-      name: "aurotrone",
+      name: "max",
       version,
       type: "module",
-      aurotrone: { schemaVersions: schemas },
+      max: { schemaVersions: schemas },
     }),
   );
 }
@@ -182,7 +182,7 @@ function executePackageUpdate(
     tag: "2026.9.5",
     opts,
     shouldRestart,
-    packageInstallSpec: "aurotrone@2026.9.5",
+    packageInstallSpec: "max@2026.9.5",
     packageInstallTarget: { ...createNpmTarget(path.dirname(rootB)), packageRoot: rootB },
     packageTargetVersion: "2026.9.5",
     managedServiceRootRedirect: null,
@@ -224,21 +224,21 @@ beforeEach(async () => {
     stateMetadata.readUpdateStateDatabaseSizesInProcess(files, signal),
   );
   serviceNodeRunner = getNodeRuntimeFixture().execPath;
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "original-service",
     env: {
-      AUROTRONE_UPDATE_RUN_ID: undefined,
-      AUROTRONE_UPDATE_RUN_HANDOFF: undefined,
-      AUROTRONE_PROFILE: undefined,
-      AUROTRONE_LAUNCHD_LABEL: undefined,
-      AUROTRONE_SYSTEMD_UNIT: undefined,
-      AUROTRONE_WINDOWS_TASK_NAME: undefined,
+      MAX_UPDATE_RUN_ID: undefined,
+      MAX_UPDATE_RUN_HANDOFF: undefined,
+      MAX_PROFILE: undefined,
+      MAX_LAUNCHD_LABEL: undefined,
+      MAX_SYSTEMD_UNIT: undefined,
+      MAX_WINDOWS_TASK_NAME: undefined,
     },
   });
   vi.spyOn(os, "userInfo").mockReturnValue({ ...os.userInfo(), homedir: state.home });
-  delete state.env.AUROTRONE_HOME;
-  delete process.env.AUROTRONE_HOME;
-  const config: AurotroneConfig = {
+  delete state.env.MAX_HOME;
+  delete process.env.MAX_HOME;
+  const config: MaxConfig = {
     agents: { ownership: "explicit", entries: { main: { workspace: state.workspaceDir } } },
     plugins: { enabled: false },
   };
@@ -268,7 +268,7 @@ beforeEach(async () => {
   }
   const coordinator = state.path("coordinator");
   await fs.mkdir(coordinator);
-  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(coordinator);
+  vi.spyOn(temporaryRoot, "resolvePreferredMaxTmpDir").mockReturnValue(coordinator);
   vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
   vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});
   serviceState = {
@@ -354,7 +354,7 @@ beforeEach(async () => {
     { agentId: "main", sessionKey: "agent:main:before", env: state.env },
     { sessionId: "before", updatedAt: 1 },
   );
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   expect(loadInstalledPluginIndexInstallRecordsSync({ env: state.env })).toEqual({});
   expect((await migrateDaemonRuntimePins(state.env)).warnings).toEqual([]);
 });
@@ -414,7 +414,7 @@ it.for([
     if (scenario === "agent-support-older") {
       const packagePath = path.join(rootA, "package.json");
       const metadata = JSON.parse(await fs.readFile(packagePath, "utf8"));
-      metadata.aurotrone.schemaVersions.agent = AUROTRONE_AGENT_SCHEMA_VERSION - 1;
+      metadata.max.schemaVersions.agent = MAX_AGENT_SCHEMA_VERSION - 1;
       await writeFixtureJson(packagePath, metadata);
     }
     const configSnapshot = await readConfigFileSnapshot({ observe: false });
@@ -430,16 +430,16 @@ it.for([
         { agentId: "main", sessionKey: "agent:main:after", env: state.env },
         { sessionId: "newer", updatedAt: 2 },
       );
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       newerAgentBytes = await fs.readFile(
-        resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
+        resolveMaxAgentSqlitePath({ agentId: "main", env: state.env }),
       );
       if (scenario === "schema-newer") {
-        const db = new DatabaseSync(resolveAurotroneStateSqlitePath(state.env));
-        db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
+        const db = new DatabaseSync(resolveMaxStateSqlitePath(state.env));
+        db.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1}`);
         db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
         db.close();
-        newerSharedBytes = await fs.readFile(resolveAurotroneStateSqlitePath(state.env));
+        newerSharedBytes = await fs.readFile(resolveMaxStateSqlitePath(state.env));
       }
       if (scenario === "definition-changed") {
         serviceState.command!.programArguments.push("--port", "19998");
@@ -585,7 +585,7 @@ it.for([
     if (scenario === "schema-newer") {
       assert(newerAgentBytes !== undefined, "Expected the captured agent database");
       expectBytesEqual(
-        await fs.readFile(resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env })),
+        await fs.readFile(resolveMaxAgentSqlitePath({ agentId: "main", env: state.env })),
         newerAgentBytes,
         "agent database after refused recovery",
       );
@@ -610,7 +610,7 @@ it.for([
     if (scenario === "schema-newer") {
       assert(newerSharedBytes !== undefined, "Expected the captured shared database");
       expectBytesEqual(
-        await fs.readFile(resolveAurotroneStateSqlitePath(state.env)),
+        await fs.readFile(resolveMaxStateSqlitePath(state.env)),
         newerSharedBytes,
         "shared database after refused recovery",
       );
@@ -645,19 +645,19 @@ it("refuses B ledger admission independently from compatible service A state", a
   await fs.mkdir(parentDir);
   const parentEnv = {
     ...state.env,
-    AUROTRONE_STATE_DIR: parentDir,
-    AUROTRONE_CONFIG_PATH: path.join(parentDir, "aurotrone.json"),
+    MAX_STATE_DIR: parentDir,
+    MAX_CONFIG_PATH: path.join(parentDir, "max.json"),
   };
-  await writeFixtureJson(parentEnv.AUROTRONE_CONFIG_PATH, { plugins: { enabled: false } });
+  await writeFixtureJson(parentEnv.MAX_CONFIG_PATH, { plugins: { enabled: false } });
   const run: NonNullable<UpdateCommandOptions["run"]> = updateRun(parentEnv);
   await withOriginalRun(run, async (opts) => {
     const original = await observeOriginalManagedServiceRuntime({ root: rootB, opts }, before);
     expect(original?.verified).toBe(true);
-    const db = new DatabaseSync(resolveAurotroneStateSqlitePath(parentEnv));
-    db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
+    const db = new DatabaseSync(resolveMaxStateSqlitePath(parentEnv));
+    db.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1}`);
     db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
     db.close();
-    const parentBytes = await fs.readFile(resolveAurotroneStateSqlitePath(parentEnv));
+    const parentBytes = await fs.readFile(resolveMaxStateSqlitePath(parentEnv));
     const compensation = rollbackOriginal(opts, original, false);
     await expect(compensation).resolves.toMatchObject({
       rolledBack: false,
@@ -665,7 +665,7 @@ it("refuses B ledger admission independently from compatible service A state", a
       result: { status: "error", recovery: { serviceRestartSafe: false } },
     });
     expectBytesEqual(
-      await fs.readFile(resolveAurotroneStateSqlitePath(parentEnv)),
+      await fs.readFile(resolveMaxStateSqlitePath(parentEnv)),
       parentBytes,
       "parent database after refused recovery",
     );
@@ -704,7 +704,7 @@ it.each([
   }
   if (scenario === "missing-schema") {
     const metadata = JSON.parse(await fs.readFile(path.join(rootA, "package.json"), "utf8"));
-    delete metadata.aurotrone;
+    delete metadata.max;
     await writeFixtureJson(path.join(rootA, "package.json"), metadata);
   }
   if (scenario === "unverified-health") {

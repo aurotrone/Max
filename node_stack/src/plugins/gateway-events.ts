@@ -6,9 +6,9 @@ import { isPluginJsonValue, type PluginJsonValue } from "./host-hook-json.js";
 
 const log = createSubsystemLogger("plugins");
 
-export type AurotronePluginGatewayEventScope = "operator.read" | "operator.write" | "operator.admin";
+export type MaxPluginGatewayEventScope = "operator.read" | "operator.write" | "operator.admin";
 
-export type AurotronePluginSessionsChangedEvent = {
+export type MaxPluginSessionsChangedEvent = {
   sessionKey: string;
   agentId?: string;
   label?: string;
@@ -17,20 +17,20 @@ export type AurotronePluginSessionsChangedEvent = {
   phase?: string;
 };
 
-type SessionsChangedHandler = (event: AurotronePluginSessionsChangedEvent) => unknown;
+type SessionsChangedHandler = (event: MaxPluginSessionsChangedEvent) => unknown;
 
 const sessionsChangedHandlers = resolveGlobalSet<SessionsChangedHandler>(
-  Symbol.for("aurotrone.pluginSessionsChangedHandlers"),
+  Symbol.for("max.pluginSessionsChangedHandlers"),
   "plugin-registry",
 );
 
-export type AurotronePluginGatewayEvents = {
+export type MaxPluginGatewayEvents = {
   emit: (
     event: string,
     payload: PluginJsonValue,
-    opts: { scope: AurotronePluginGatewayEventScope },
+    opts: { scope: MaxPluginGatewayEventScope },
   ) => void;
-  onSessionsChanged: (handler: (event: AurotronePluginSessionsChangedEvent) => void) => () => void;
+  onSessionsChanged: (handler: (event: MaxPluginSessionsChangedEvent) => void) => () => void;
 };
 
 export function createPluginServiceGatewayEvents({
@@ -41,7 +41,7 @@ export function createPluginServiceGatewayEvents({
   pluginId: string;
   broadcast?: GatewayPluginEventBroadcastFn;
   lease: PluginRuntimeCapabilityLease;
-}): AurotronePluginGatewayEvents | undefined {
+}): MaxPluginGatewayEvents | undefined {
   if (!broadcast) {
     return undefined;
   }
@@ -71,7 +71,7 @@ export function createPluginServiceGatewayEvents({
 }
 
 function subscribePluginSessionsChanged(
-  handler: (event: AurotronePluginSessionsChangedEvent) => void,
+  handler: (event: MaxPluginSessionsChangedEvent) => void,
 ): () => void {
   const subscription: SessionsChangedHandler = (event) => handler(event);
   sessionsChangedHandlers.add(subscription);
@@ -96,7 +96,7 @@ export function queuePluginSessionsChanged(payload: unknown): void {
     return;
   }
   const subscriptions = [...sessionsChangedHandlers];
-  const event: AurotronePluginSessionsChangedEvent = {
+  const event: MaxPluginSessionsChangedEvent = {
     sessionKey: source.sessionKey,
     ...(typeof source.agentId === "string" ? { agentId: source.agentId } : {}),
     ...(typeof source.label === "string" ? { label: source.label } : {}),

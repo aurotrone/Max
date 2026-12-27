@@ -1,19 +1,19 @@
 import {
-  encodeAurotroneStateWorkerError,
-  type AurotroneStateWorkerErrorPayload,
-} from "../state/aurotrone-state-worker-error.js";
+  encodeMaxStateWorkerError,
+  type MaxStateWorkerErrorPayload,
+} from "../state/max-state-worker-error.js";
 import type { EngineConnection } from "./sql-connection.js";
 import { assertTransactionUsable } from "./sqlite-transaction.js";
 
 export function encodeSqliteWorkerDomainError(
   database: EngineConnection,
   error: unknown,
-): AurotroneStateWorkerErrorPayload {
+): MaxStateWorkerErrorPayload {
   assertTransactionUsable(database);
   if (!database.isOpen || database.isTransaction) {
     throw error;
   }
-  const failure = encodeAurotroneStateWorkerError(error, { includeOrdinary: true });
+  const failure = encodeMaxStateWorkerError(error, { includeOrdinary: true });
   if (!failure) {
     throw error;
   }

@@ -1,11 +1,11 @@
 import { deserialize } from "node:v8";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
 import * as brokerReply from "../../infra/sqlite-worker-broker-reply.js";
 import * as operationAdmission from "../../infra/sqlite-worker-operation-admission.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
   createWorkerTranscriptCommitStore,
@@ -82,7 +82,7 @@ let input: WorkerTranscriptCommitInput;
 let sequence = 0;
 const openStore = () =>
   createWorkerTranscriptCommitStore({
-    database: openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } }),
+    database: openMaxStateDatabase({ env: { MAX_STATE_DIR: root } }),
   });
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
@@ -92,7 +92,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 beforeAll(() => {
-  root = tempDirs.make("aurotrone-worker-commit-");
+  root = tempDirs.make("max-worker-commit-");
   store = openStore();
 });
 

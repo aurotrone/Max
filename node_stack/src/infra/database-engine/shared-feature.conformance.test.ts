@@ -26,26 +26,26 @@ import {
   recordAgentProvenanceInDatabase,
 } from "../../state/agent-provenance.kernel.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { PostgresSyncConnection } from "../postgres-sync/connection.js";
 import { preparePostgresQuery } from "../postgres-sync/protocol.js";
 import { runSqliteImmediateTransactionSync } from "../sqlite-transaction.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 
-const configured = getEnvironmentData("aurotrone.test.workboard.connection");
+const configured = getEnvironmentData("max.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
   vi.restoreAllMocks();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 function captureProgressInsert() {
-  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("feature-conformance-") } };
-  const database = openAurotroneStateDatabase(options);
+  const options = { env: { MAX_STATE_DIR: tempDirs.make("feature-conformance-") } };
+  const database = openMaxStateDatabase(options);
   const prepare = database.db.prepare.bind(database.db);
   let captured: { sql: string; parameters: SQLInputValue[] } | undefined;
   vi.spyOn(database.db, "prepare").mockImplementation((sql: string) => {
@@ -155,7 +155,7 @@ it.skipIf(!connection)(
         requestLocalWorkspaceSweepInDatabase(remote, 2);
         expect(pendingSweep.get()?.value_json).toBe("4");
 
-        const configPath = "/synthetic/aurotrone.json";
+        const configPath = "/synthetic/max.json";
         const patchHealth = patchConfigHealthEntryInDatabase.bind(null, remote, configPath);
         const observedJson = '{ "hash": "observed" }';
         const promotedJson = '{"hash":"promoted"}';
@@ -296,7 +296,7 @@ it.skipIf(!connection)(
           capture.recordEvent({
             sessionId: "conformance-capture",
             ts,
-            sourceScope: "aurotrone",
+            sourceScope: "max",
             sourceProcess: "conformance",
             protocol: "http",
             direction: "outbound",

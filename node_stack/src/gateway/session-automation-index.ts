@@ -1,5 +1,5 @@
 import { registerSessionMaintenancePreserveKeysProvider } from "../config/sessions/store-maintenance-preserve.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { tryResolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import { resolveScheduledPrincipal } from "../cron/execution-context.js";
 import { resolveCronJobSessionBindings } from "../cron/job-session-bindings.js";
@@ -20,7 +20,7 @@ let loadFailureReported = false;
 let memo: {
   jobs: readonly CronStoredJob[] | undefined;
   defaultAgentId: string | undefined;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   keys: ReadonlySet<string>;
 } | null = null;
 let publishedKeys: ReadonlySet<string> | undefined;
@@ -94,7 +94,7 @@ function publishAutomationKeys(current: ReadonlySet<string>) {
 
 function buildAutomationKeys(
   jobs: readonly CronStoredJob[],
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   defaultAgentId: string | undefined,
 ): ReadonlySet<string> {
   const keys = new Set<string>();
@@ -113,7 +113,7 @@ function buildAutomationKeys(
   return keys;
 }
 
-function refreshAutomationKeys(cfg: AurotroneConfig) {
+function refreshAutomationKeys(cfg: MaxConfig) {
   const jobs = source?.getJobs();
   const defaultAgentId = source?.getDefaultAgentId();
   memo = {
@@ -151,7 +151,7 @@ registerSessionMaintenancePreserveKeysProvider(async () => ({
 
 export function sessionHasAutomation(
   sessionKey: string,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId?: string,
 ): boolean {
   const jobs = source?.getJobs();

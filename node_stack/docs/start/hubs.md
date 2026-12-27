@@ -1,12 +1,12 @@
 ---
-summary: "Hubs that link the main Aurotrone docs"
+summary: "Hubs that link the main Max docs"
 read_when:
   - You want a complete map of the documentation
 title: "Docs hubs"
 ---
 
 <Note>
-If you are new to Aurotrone, start with [Getting Started](/start/getting-started).
+If you are new to Max, start with [Getting Started](/start/getting-started).
 </Note>
 
 Use these hubs to discover more of the documentation, including deep dives and reference docs that don't appear in the left nav.
@@ -22,7 +22,7 @@ Use these hubs to discover more of the documentation, including deep dives and r
 - [Docs directory](/start/docs-directory)
 - [Configuration](/gateway/configuration)
 - [Configuration examples](/gateway/configuration-examples)
-- [Aurotrone assistant](/start/aurotrone)
+- [Max assistant](/start/max)
 - [Lore](/start/lore)
 
 ## Installation + updates
@@ -140,7 +140,7 @@ Use these hubs to discover more of the documentation, including deep dives and r
 
 ## macOS companion app (advanced)
 
-- [macOS dev setup](https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mac/dev-setup.md)
+- [macOS dev setup](https://github.com/max/Max/blob/main/contributing/platforms/mac/dev-setup.md)
 - [macOS menu bar](/platforms/mac/menu-bar)
 - [macOS voice wake](/platforms/mac/voicewake)
 - [macOS voice overlay](/platforms/mac/voice-overlay)
@@ -190,8 +190,8 @@ Use these hubs to discover more of the documentation, including deep dives and r
 
 ## Testing + release
 
-- [Testing](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/test.md)
-- [Release policy](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/RELEASING.md)
+- [Testing](https://github.com/max/Max/blob/main/contributing/reference/test.md)
+- [Release policy](https://github.com/max/Max/blob/main/contributing/reference/RELEASING.md)
 - [Device models](/reference/device-models)
 
 ## Related

@@ -4,7 +4,7 @@ vi.mock(${JSON.stringify(import.meta.resolve("../src/infra/runtime-worker-url.ts
   return {
     ...actual,
     resolveRuntimeWorkerUrl: (params: Parameters<typeof actual.resolveRuntimeWorkerUrl>[0]) =>
-      params.distWorkerPath === "state/aurotrone-state.worker.js"
+      params.distWorkerPath === "state/max-state.worker.js"
         ? new URL("file:///synthetic/shared-state.worker.js")
         : actual.resolveRuntimeWorkerUrl(params),
   };
@@ -28,10 +28,10 @@ vi.mock(${JSON.stringify(import.meta.resolve("../src/infra/worker-task-pool.ts")
     closeResources: async () => {},
   }),
 }));
-import { captureAurotroneStateReadSource } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-read-worker.ts"))};
-import { closeAurotroneStateDatabaseAsync } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-db-cache.ts"))};
+import { captureMaxStateReadSource } from ${JSON.stringify(import.meta.resolve("../src/state/max-state-read-worker.ts"))};
+import { closeMaxStateDatabaseAsync } from ${JSON.stringify(import.meta.resolve("../src/state/max-state-db-cache.ts"))};
 async function useReadPool() {
-  const transport = captureAurotroneStateReadSource().createTransport({ type: "backup.runs" });
+  const transport = captureMaxStateReadSource().createTransport({ type: "backup.runs" });
   const authority = { signal: new AbortController().signal, assertCurrent() {} };
   try {
     expect(await transport.startRead({
@@ -66,9 +66,9 @@ import path from "node:path";
 ${unavailableSharedStateWorkerFixture}
 import { isSqliteWorkerStoreAvailable } from ${JSON.stringify(import.meta.resolve("../src/infra/sqlite-worker-store.ts"))};
 import { readDatabasePathIdentitySync } from ${JSON.stringify(import.meta.resolve("../src/infra/sqlite-worker-identity.ts"))};
-import { registerAurotroneStateDatabaseAsyncResource } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-db-cache.ts"))};
-import { openAurotroneStateWorkerCleanupStore } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-worker-store.ts"))};
-import { openAurotroneAgentDatabase } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-agent-db.ts"))};
+import { registerMaxStateDatabaseAsyncResource } from ${JSON.stringify(import.meta.resolve("../src/state/max-state-db-cache.ts"))};
+import { openMaxStateWorkerCleanupStore } from ${JSON.stringify(import.meta.resolve("../src/state/max-state-worker-store.ts"))};
+import { openMaxAgentDatabase } from ${JSON.stringify(import.meta.resolve("../src/state/max-agent-db.ts"))};
 ${readPoolFixture}
 const drainKey = Symbol.for("fixture.sqliteDrain");
 it("retains a real shared-state owner after host admission is refused", async () => {
@@ -76,16 +76,16 @@ it("retains a real shared-state owner after host admission is refused", async ()
   expect(isSqliteWorkerStoreAvailable({})).toBe(false);
   const sharedPath = path.join(import.meta.dirname, "refused-owner.sqlite");
   fs.writeFileSync(sharedPath, "synthetic admission source");
-  await expect(openAurotroneStateWorkerCleanupStore(sharedPath, {
-    environment: { AUROTRONE_STATE_DIR: import.meta.dirname },
+  await expect(openMaxStateWorkerCleanupStore(sharedPath, {
+    environment: { MAX_STATE_DIR: import.meta.dirname },
   }, () => {}, readDatabasePathIdentitySync(sharedPath))).rejects.toMatchObject({ code: "unavailable" });
-  const database = openAurotroneAgentDatabase({
+  const database = openMaxAgentDatabase({
     agentId: "fixture",
-    env: { AUROTRONE_STATE_DIR: path.join(import.meta.dirname, "agent-state") },
+    env: { MAX_STATE_DIR: path.join(import.meta.dirname, "agent-state") },
   });
   const retained = { database, drains: 0 };
   Reflect.set(globalThis, drainKey, retained);
-  const unregister = registerAurotroneStateDatabaseAsyncResource({ async close() {
+  const unregister = registerMaxStateDatabaseAsyncResource({ async close() {
     expect(Reflect.get(globalThis, drainKey)).toBe(retained);
     expect(database.db.isOpen).toBe(false);
     expect(retained.drains).toBe(0);
@@ -111,13 +111,13 @@ import {
   runWithSqliteWorkerStateContext,
   type SqliteWorkerStateContext,
 } from ${JSON.stringify(import.meta.resolve("../src/infra/sqlite-worker-state-context.ts"))};
-import { cleanupRetiredAgentDatabaseLease } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-agent-execution-cleanup.ts"))};
+import { cleanupRetiredAgentDatabaseLease } from ${JSON.stringify(import.meta.resolve("../src/state/max-agent-execution-cleanup.ts"))};
 import {
-  assertAurotroneStateSchemaRepairAllowed,
-  getExistingAurotroneStateSchemaPath,
-} from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-db-schema-policy.ts"))};
-import type { AurotroneStateWorkerContext } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-worker-context.types.ts"))};
-import type { AurotroneStateWorkerCleanupOperations } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-worker-contract.ts"))};
+  assertMaxStateSchemaRepairAllowed,
+  getExistingMaxStateSchemaPath,
+} from ${JSON.stringify(import.meta.resolve("../src/state/max-state-db-schema-policy.ts"))};
+import type { MaxStateWorkerContext } from ${JSON.stringify(import.meta.resolve("../src/state/max-state-worker-context.types.ts"))};
+import type { MaxStateWorkerCleanupOperations } from ${JSON.stringify(import.meta.resolve("../src/state/max-state-worker-contract.ts"))};
 ${readPoolFixture}
 
 // Keep the real shared-state owner in this cross-file proof; another test's mocks
@@ -150,7 +150,7 @@ vi.mock(${JSON.stringify(import.meta.resolve("../src/infra/sqlite-worker-store.t
     runWithSqliteWorkerStateContext(context, () =>
       inspectRepairPolicy("open", options.databasePath),
     );
-    const store: SqliteWorkerStore<AurotroneStateWorkerCleanupOperations> = {
+    const store: SqliteWorkerStore<MaxStateWorkerCleanupOperations> = {
       async execute(command) {
         inspectRepairPolicy("cleanup", command.input.sharedStatePath);
       },
@@ -159,8 +159,8 @@ vi.mock(${JSON.stringify(import.meta.resolve("../src/infra/sqlite-worker-store.t
     return store;
   },
   runSqliteWorkerStoreOperation: async (
-    store: SqliteWorkerStore<AurotroneStateWorkerCleanupOperations>,
-    operation: (scope: SqliteWorkerStore<AurotroneStateWorkerCleanupOperations>) => Promise<void>,
+    store: SqliteWorkerStore<MaxStateWorkerCleanupOperations>,
+    operation: (scope: SqliteWorkerStore<MaxStateWorkerCleanupOperations>) => Promise<void>,
     context: SqliteWorkerStateContext,
   ) => runWithSqliteWorkerStateContext(context, () => operation(store)),
 }));
@@ -168,7 +168,7 @@ vi.mock(${JSON.stringify(import.meta.resolve("../src/infra/sqlite-worker-store.t
 function inspectRepairPolicy(phase: string, databasePath: string) {
   let error: unknown;
   try {
-    assertAurotroneStateSchemaRepairAllowed(databasePath);
+    assertMaxStateSchemaRepairAllowed(databasePath);
   } catch (failure) {
     error = failure;
   }
@@ -185,8 +185,8 @@ it("retains installed-schema repair ownership through retired agent lease cleanu
   const databasePath = path.join(import.meta.dirname, "cleanup-state.sqlite");
   fs.writeFileSync(databasePath, "synthetic cleanup source");
   const identity = readDatabasePathIdentitySync(databasePath);
-  const context: AurotroneStateWorkerContext = {
-    environment: { AUROTRONE_STATE_DIR: "/synthetic" },
+  const context: MaxStateWorkerContext = {
+    environment: { MAX_STATE_DIR: "/synthetic" },
     existingSchemaPath: databasePath,
     admission: {
       databasePath,
@@ -195,7 +195,7 @@ it("retains installed-schema repair ownership through retired agent lease cleanu
     },
   };
   // There is no ambient schema scope for the mocked transport to inherit.
-  expect(getExistingAurotroneStateSchemaPath()).toBeUndefined();
+  expect(getExistingMaxStateSchemaPath()).toBeUndefined();
   await cleanupRetiredAgentDatabaseLease({
     context,
     stopped: Promise.resolve(),
@@ -219,9 +219,9 @@ it("retains installed-schema repair ownership through retired agent lease cleanu
     })),
   );
   expect(edge.close).toHaveBeenCalledOnce();
-  expect(getExistingAurotroneStateSchemaPath()).toBeUndefined();
+  expect(getExistingMaxStateSchemaPath()).toBeUndefined();
   await useReadPool();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   expect(readPool.close).toHaveBeenCalledOnce();
 });
 `,
@@ -232,13 +232,13 @@ function scheduledCloseFixtureFiles(): Record<string, string> {
   return {
     "10-a-scheduled-close.test.ts": `
 import { afterEach, expect, it } from "vitest";
-import { closeAurotroneAgentDatabasesForTest } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-agent-db.ts"))};
-import { hasAurotroneAgentDatabaseAsyncResources, registerAurotroneAgentDatabaseAsyncResource } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-agent-db-resources.ts"))};
+import { closeMaxAgentDatabasesForTest } from ${JSON.stringify(import.meta.resolve("../src/state/max-agent-db.ts"))};
+import { hasMaxAgentDatabaseAsyncResources, registerMaxAgentDatabaseAsyncResource } from ${JSON.stringify(import.meta.resolve("../src/state/max-agent-db-resources.ts"))};
 const events: string[] = [];
 // The synchronous test closer only schedules asynchronous Worker retirement.
-afterEach(() => closeAurotroneAgentDatabasesForTest());
+afterEach(() => closeMaxAgentDatabasesForTest());
 function registerClose(agentId: string) {
-  registerAurotroneAgentDatabaseAsyncResource({
+  registerMaxAgentDatabaseAsyncResource({
     agentId,
     path: "/synthetic/" + agentId + ".sqlite",
     revoke() {},
@@ -257,7 +257,7 @@ it("schedules a Worker close that its teardown does not await", () => {
 it("starts only after that close settled", { meta: { reportSqliteCloseWait: true } }, () => {
   events.push("next test started");
   expect(events).toEqual(["scheduled close settled", "next test started"]);
-  expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(false);
+  expect(hasMaxAgentDatabaseAsyncResources()).toBe(false);
 });
 it("schedules a Worker close and then skips itself", (context) => {
   registerClose("skipped");
@@ -266,22 +266,22 @@ it("schedules a Worker close and then skips itself", (context) => {
 it("starts only after the skipped test's close settled", () => {
   events.push("test after skip started");
   expect(events.slice(2)).toEqual(["skipped close settled", "test after skip started"]);
-  expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(false);
+  expect(hasMaxAgentDatabaseAsyncResources()).toBe(false);
 });
 `,
     "10-b-around-each-close.test.ts": `
 import { aroundEach, expect, it } from "vitest";
-import { closeAurotroneAgentDatabasesForTest } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-agent-db.ts"))};
-import { hasAurotroneAgentDatabaseAsyncResources, registerAurotroneAgentDatabaseAsyncResource } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-agent-db-resources.ts"))};
+import { closeMaxAgentDatabasesForTest } from ${JSON.stringify(import.meta.resolve("../src/state/max-agent-db.ts"))};
+import { hasMaxAgentDatabaseAsyncResources, registerMaxAgentDatabaseAsyncResource } from ${JSON.stringify(import.meta.resolve("../src/state/max-agent-db-resources.ts"))};
 const events: string[] = [];
 // aroundEach setup and teardown both run outside the runner's per-attempt hook.
 aroundEach(async (runTest) => {
-  events.push(hasAurotroneAgentDatabaseAsyncResources() ? "setup saw a pending close" : "setup");
+  events.push(hasMaxAgentDatabaseAsyncResources() ? "setup saw a pending close" : "setup");
   await runTest();
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
 });
 it("schedules a Worker close from aroundEach teardown", () => {
-  registerAurotroneAgentDatabaseAsyncResource({
+  registerMaxAgentDatabaseAsyncResource({
     agentId: "around",
     path: "/synthetic/around.sqlite",
     revoke() {},
@@ -295,7 +295,7 @@ it("schedules a Worker close from aroundEach teardown", () => {
 it("starts only after the aroundEach close settled", () => {
   events.push("next test started");
   expect(events).toEqual(["setup", "around close settled", "setup", "next test started"]);
-  expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(false);
+  expect(hasMaxAgentDatabaseAsyncResources()).toBe(false);
 });
 `,
   };
@@ -309,11 +309,11 @@ import path from "node:path";
 import { afterAll, expect, it, vi } from "vitest";
 ${unavailableSharedStateWorkerFixture}
 import { resolveGlobalSingleton } from ${JSON.stringify(import.meta.resolve("../src/shared/global-singleton.ts"))};
-import { openAurotroneAgentDatabase } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-agent-db.ts"))};
-import { retainAgentDatabase } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-agent-db-borrower.ts"))};
-import { agentDatabaseLifecycle, closeAurotroneAgentDatabasesAsync } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-agent-db-lifecycle.ts"))};
-import { registerAurotroneAgentDatabaseAsyncResource } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-agent-db-resources.ts"))};
-import { openAurotroneStateWorkerCleanupStore } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-worker-store.ts"))};
+import { openMaxAgentDatabase } from ${JSON.stringify(import.meta.resolve("../src/state/max-agent-db.ts"))};
+import { retainAgentDatabase } from ${JSON.stringify(import.meta.resolve("../src/state/max-agent-db-borrower.ts"))};
+import { agentDatabaseLifecycle, closeMaxAgentDatabasesAsync } from ${JSON.stringify(import.meta.resolve("../src/state/max-agent-db-lifecycle.ts"))};
+import { registerMaxAgentDatabaseAsyncResource } from ${JSON.stringify(import.meta.resolve("../src/state/max-agent-db-resources.ts"))};
+import { openMaxStateWorkerCleanupStore } from ${JSON.stringify(import.meta.resolve("../src/state/max-state-worker-store.ts"))};
 import { isSqliteWorkerStoreAvailable } from ${JSON.stringify(import.meta.resolve("../src/infra/sqlite-worker-store.ts"))};
 import { readDatabasePathIdentitySync } from ${JSON.stringify(import.meta.resolve("../src/infra/sqlite-worker-identity.ts"))};
 ${readPoolFixture}
@@ -323,21 +323,21 @@ it("retains its native handle and lease when resource teardown refuses cleanup",
   expect(isSqliteWorkerStoreAvailable({})).toBe(false);
   const sharedPath = path.join(import.meta.dirname, "refused-retained-owner.sqlite");
   fs.writeFileSync(sharedPath, "synthetic admission source");
-  await expect(openAurotroneStateWorkerCleanupStore(sharedPath, {
-    environment: { AUROTRONE_STATE_DIR: import.meta.dirname },
+  await expect(openMaxStateWorkerCleanupStore(sharedPath, {
+    environment: { MAX_STATE_DIR: import.meta.dirname },
   }, () => {}, readDatabasePathIdentitySync(sharedPath))).rejects.toMatchObject({ code: "unavailable" });
   const root = path.join(import.meta.dirname, "retained-agent-state");
-  const database = openAurotroneAgentDatabase({ agentId: "retained", env: { AUROTRONE_STATE_DIR: root } });
+  const database = openMaxAgentDatabase({ agentId: "retained", env: { MAX_STATE_DIR: root } });
   const lease = agentDatabaseLifecycle.leases.get(database.path);
   if (!lease) throw new Error("Fixture database did not acquire its native lease");
-  const keys = ["sharedStateWorkerOwner", "sqliteWorkerBroker", "stateDatabaseLifecycle", "stateReadWorkers", "agentDatabaseLifecycle"].map((name) => Symbol.for("aurotrone." + name));
-  const resets = Reflect.get(globalThis, Symbol.for("aurotrone.globalSingletonLifecycleResets"));
+  const keys = ["sharedStateWorkerOwner", "sqliteWorkerBroker", "stateDatabaseLifecycle", "stateReadWorkers", "agentDatabaseLifecycle"].map((name) => Symbol.for("max." + name));
+  const resets = Reflect.get(globalThis, Symbol.for("max.globalSingletonLifecycleResets"));
   const probe = {
     database, lease, root, attempts: 0, allowClose: false, independentCloses: 0, failedIndependentCloses: 0, afterAll: false,
     owners: keys.map((key) => [key, Reflect.get(globalThis, key)]),
     resets: keys.filter((key) => resets.has(key)).map((key) => [key, resets.get(key)]),
-    close: closeAurotroneAgentDatabasesAsync,
-    register: registerAurotroneAgentDatabaseAsyncResource,
+    close: closeMaxAgentDatabasesAsync,
+    register: registerMaxAgentDatabaseAsyncResource,
   };
   expect(probe.owners.every(([, owner]) => owner !== undefined)).toBe(true);
   expect(probe.resets.length).toBeGreaterThan(0);
@@ -355,7 +355,7 @@ it("retains its native handle and lease when resource teardown refuses cleanup",
   probe.resets.push([failedIndependentKey, resets.get(failedIndependentKey)]);
   // Failed resource custody retains its native borrower until cleanup succeeds.
   const releaseBorrow = retainAgentDatabase(database.db);
-  registerAurotroneAgentDatabaseAsyncResource({
+  registerMaxAgentDatabaseAsyncResource({
     agentId: database.agentId,
     path: database.path,
     revoke() {},
@@ -385,14 +385,14 @@ import { resolveRuntimeProcessEntrypointUrl } from ${JSON.stringify(import.meta.
 it("preserves failed custody while independent cleanup and the next file still run", async () => {
   const probeKey = Symbol.for("fixture.retainedAgentLease");
   const probe = Reflect.get(globalThis, probeKey);
-  const resets = Reflect.get(globalThis, Symbol.for("aurotrone.globalSingletonLifecycleResets"));
+  const resets = Reflect.get(globalThis, Symbol.for("max.globalSingletonLifecycleResets"));
   try {
     expect(probe.afterAll).toBe(true);
     expect(probe.attempts, "file teardown must not retry the failed closer").toBe(1);
     expect(probe.database.db.isOpen).toBe(true);
     for (const [key, owner] of probe.owners) expect(Reflect.get(globalThis, key)).toBe(owner);
     for (const [key, reset] of probe.resets) expect(resets.get(key)).toBe(reset);
-    const owner = Reflect.get(globalThis, Symbol.for("aurotrone.agentDatabaseLifecycle"));
+    const owner = Reflect.get(globalThis, Symbol.for("max.agentDatabaseLifecycle"));
     expect(owner.leases.get(probe.database.path)).toBe(probe.lease);
     expect(probe.independentCloses).toBe(1);
     expect(probe.failedIndependentCloses).toBe(1);
@@ -408,7 +408,7 @@ it("preserves failed custody while independent cleanup and the next file still r
   }
   expect(probe.attempts).toBe(2);
   expect(probe.database.db.isOpen).toBe(false);
-  const owner = Reflect.get(globalThis, Symbol.for("aurotrone.agentDatabaseLifecycle"));
+  const owner = Reflect.get(globalThis, Symbol.for("max.agentDatabaseLifecycle"));
   expect(owner.leases.has(probe.database.path)).toBe(false);
 });
 `,
@@ -423,7 +423,7 @@ function stateReadPoolFixtureFiles(): Record<string, string> {
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, expect, it, vi } from "vitest";
-import { executeExistingAurotroneStateRead } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-db-readonly.ts"))};
+import { executeExistingMaxStateRead } from ${JSON.stringify(import.meta.resolve("../src/state/max-state-db-readonly.ts"))};
 import { readWorkspaceStateSnapshot } from ${JSON.stringify(import.meta.resolve("../src/agents/workspace-state-store.ts"))};
 import { createWorkspaceStateIdentity } from ${JSON.stringify(import.meta.resolve("../src/agents/workspace-state-identity.ts"))};
 
@@ -456,14 +456,14 @@ it("rebinds the shared read pool to generation " + generation, async () => {
   const pathname = path.join(import.meta.dirname, "read-" + generation + ".sqlite");
   // The transport is controlled; the real read owner uses only file identity.
   fs.writeFileSync(pathname, "synthetic reader source");
-  const options = { path: pathname, env: { AUROTRONE_STATE_DIR: import.meta.dirname } };
+  const options = { path: pathname, env: { MAX_STATE_DIR: import.meta.dirname } };
   if (generation === "c") {
     const result = await readWorkspaceStateSnapshot("/fixture/workspace", { ...options, readOnly: true });
     expect(result.setupExists).toBe(false);
     expect(probe.reads).toEqual(["a", "b", "c"]);
     expect(probe.closes).toEqual(["a", "b"]);
   } else {
-    await expect(executeExistingAurotroneStateRead(options, { type: "backup.runs" })).resolves.toMatchObject({ type: "backup.runs" });
+    await expect(executeExistingMaxStateRead(options, { type: "backup.runs" })).resolves.toMatchObject({ type: "backup.runs" });
   }
   expect(edge.create).toHaveBeenCalledOnce();
   expect(edge.close).not.toHaveBeenCalled();
@@ -485,9 +485,9 @@ function sharedStateOwnerFixtureFiles(): Record<string, string> {
 import fs from "node:fs";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import { closeAurotroneStateDatabaseAsync } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-db-cache.ts"))};
-import { captureAurotroneStateWorkerContext } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-worker-context.ts"))};
-import { getAurotroneStateWorkerOwner } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-worker-owner.ts"))};
+import { closeMaxStateDatabaseAsync } from ${JSON.stringify(import.meta.resolve("../src/state/max-state-db-cache.ts"))};
+import { captureMaxStateWorkerContext } from ${JSON.stringify(import.meta.resolve("../src/state/max-state-worker-context.ts"))};
+import { getMaxStateWorkerOwner } from ${JSON.stringify(import.meta.resolve("../src/state/max-state-worker-owner.ts"))};
 import { measureSessionPhysicalDiskUsage } from ${JSON.stringify(import.meta.resolve("../src/config/sessions/disk-budget-runtime.ts"))};
 
 const generation = ${JSON.stringify(generation)};
@@ -519,10 +519,10 @@ it("binds shared-state retirement to the current file's database lifecycle " + g
   const pathname = path.join(import.meta.dirname, "shared-" + generation + ".sqlite");
   // Only the transport is controlled; the real owner retains file identity and close custody.
   fs.writeFileSync(pathname, "synthetic shared-state source");
-  const context = captureAurotroneStateWorkerContext({
-    path: pathname, env: { AUROTRONE_STATE_DIR: import.meta.dirname },
+  const context = captureMaxStateWorkerContext({
+    path: pathname, env: { MAX_STATE_DIR: import.meta.dirname },
   });
-  const owner = getAurotroneStateWorkerOwner();
+  const owner = getMaxStateWorkerOwner();
   try {
     expect(await owner.open(context)).toBeDefined();
     await expect(measureSessionPhysicalDiskUsage(pathname)).rejects.toThrow(
@@ -533,7 +533,7 @@ it("binds shared-state retirement to the current file's database lifecycle " + g
       // The file drain retires this resource before the next file is evaluated.
     } else {
       expect(probe.closes).toEqual(["a"]);
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       expect(probe.closes).toEqual(["a", "b"]);
     }
   } finally {
@@ -551,8 +551,8 @@ it("binds shared-state retirement to the current file's database lifecycle " + g
 
 function retiredOwnerGenerationFixtureFiles(): Record<string, string> {
   const loadNative = `import { createRequire } from "node:module";
-import { installAurotronePluginSdkNativeResolver } from ${JSON.stringify(import.meta.resolve("../src/plugins/plugin-sdk-native-resolver.ts"))};
-installAurotronePluginSdkNativeResolver({
+import { installMaxPluginSdkNativeResolver } from ${JSON.stringify(import.meta.resolve("../src/plugins/plugin-sdk-native-resolver.ts"))};
+installMaxPluginSdkNativeResolver({
   pluginModulePath: import.meta.filename,
   devSourceRoot: import.meta.dirname,
   pluginSdkResolution: "src",
@@ -560,38 +560,38 @@ installAurotronePluginSdkNativeResolver({
 const readNativeOwner = createRequire(import.meta.url)("./plugin.cjs");`;
   return {
     "package.json": JSON.stringify({
-      name: "aurotrone",
+      name: "max",
       type: "module",
-      bin: { aurotrone: "./aurotrone.mjs" },
+      bin: { max: "./max.mjs" },
       exports: { "./plugin-sdk/plugin-state-runtime": "./dist/plugin-sdk/plugin-state-runtime.js" },
     }),
     "plugin.cjs":
-      'module.exports = async () => (await import("aurotrone/plugin-sdk/plugin-state-runtime")).owner;',
+      'module.exports = async () => (await import("max/plugin-sdk/plugin-state-runtime")).owner;',
     "src/plugin-sdk/plugin-state-runtime.ts": 'export { owner } from "../owner.mjs";',
     "src/owner.mjs":
-      'export const owner = globalThis[Symbol.for("aurotrone.stateDatabaseLifecycle")];',
+      'export const owner = globalThis[Symbol.for("max.stateDatabaseLifecycle")];',
     "10-e-retired-owner-generation.test.ts": `
 import { expect, it } from "vitest";
-import { getAurotroneStateWorkerOwner } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-worker-owner.ts"))};
+import { getMaxStateWorkerOwner } from ${JSON.stringify(import.meta.resolve("../src/state/max-state-worker-owner.ts"))};
 ${loadNative}
 it("leaves its owner getter behind like detached work that outlives the file", async () => {
-  expect(await readNativeOwner() === Reflect.get(globalThis, Symbol.for("aurotrone.stateDatabaseLifecycle"))).toBe(true);
-  Reflect.set(globalThis, Symbol.for("fixture.retiredOwnerGetter"), getAurotroneStateWorkerOwner);
-  expect(Reflect.has(globalThis, Symbol.for("aurotrone.sharedStateWorkerOwner"))).toBe(false);
+  expect(await readNativeOwner() === Reflect.get(globalThis, Symbol.for("max.stateDatabaseLifecycle"))).toBe(true);
+  Reflect.set(globalThis, Symbol.for("fixture.retiredOwnerGetter"), getMaxStateWorkerOwner);
+  expect(Reflect.has(globalThis, Symbol.for("max.sharedStateWorkerOwner"))).toBe(false);
 });
 `,
     "10-f-retired-owner-observer.test.ts": `
 import { expect, it } from "vitest";
-import ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-db-cache.ts"))};
+import ${JSON.stringify(import.meta.resolve("../src/state/max-state-db-cache.ts"))};
 ${loadNative}
 it("keeps a retired generation from installing an owner bound to its retired cache", async () => {
   const key = Symbol.for("fixture.retiredOwnerGetter");
   const retired = Reflect.get(globalThis, key);
   try {
-    expect(() => retired()).toThrow("Aurotrone state database lifecycle is retired");
-    expect(await readNativeOwner() === Reflect.get(globalThis, Symbol.for("aurotrone.stateDatabaseLifecycle")),
+    expect(() => retired()).toThrow("Max state database lifecycle is retired");
+    expect(await readNativeOwner() === Reflect.get(globalThis, Symbol.for("max.stateDatabaseLifecycle")),
       "native SDK alias read after file retirement").toBe(true);
-    expect(Reflect.has(globalThis, Symbol.for("aurotrone.sharedStateWorkerOwner")),
+    expect(Reflect.has(globalThis, Symbol.for("max.sharedStateWorkerOwner")),
       "retired generation installed a shared-state worker owner").toBe(false);
   } finally {
     Reflect.deleteProperty(globalThis, key);
@@ -616,7 +616,7 @@ it("leaves a retired-store delivery in its original registry generation", () => 
   });
   subagentRuns.set(entry.runId, entry);
   subagentRuns.retireCompletionAuthority(entry);
-  const api = Reflect.get(globalThis, Symbol.for("aurotrone.subagentRegistryTestApi"));
+  const api = Reflect.get(globalThis, Symbol.for("max.subagentRegistryTestApi"));
   Reflect.set(globalThis, Symbol.for("fixture.retiredSubagentRegistry"), {
     runs: subagentRuns, tick: api.testing.runSweeperTickForTests,
   });
@@ -625,13 +625,13 @@ it("leaves a retired-store delivery in its original registry generation", () => 
 `,
     "10-d-subagent-registry-observer.test.ts": `
 import { expect, it } from "vitest";
-import ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-db-cache.ts"))};
+import ${JSON.stringify(import.meta.resolve("../src/state/max-state-db-cache.ts"))};
 it("prevents an old registry tick from recreating a worker against a retired cache", async () => {
   const key = Symbol.for("fixture.retiredSubagentRegistry");
   const previous = Reflect.get(globalThis, key);
   try {
     await previous.tick();
-    expect(Reflect.has(globalThis, Symbol.for("aurotrone.sharedStateWorkerOwner")),
+    expect(Reflect.has(globalThis, Symbol.for("max.sharedStateWorkerOwner")),
       "retired registry recreated a shared-state worker owner").toBe(false);
     expect(previous.runs.size).toBe(0);
   } finally {
@@ -651,7 +651,7 @@ import ${JSON.stringify(import.meta.resolve("../src/config/sessions/session-hist
 import { onSqliteWalCheckpoint, publishSqliteWalCheckpointObservation } from ${JSON.stringify(import.meta.resolve("../src/infra/sqlite-wal-checkpoint.ts"))};
 import { createPluginStateSyncKeyedStore } from ${JSON.stringify(import.meta.resolve("../src/plugin-state/plugin-state-store.ts"))};
 import { ensurePluginStateNamespace, readCommittedPluginStateNamespace } from ${JSON.stringify(import.meta.resolve("../src/plugin-state/plugin-state-namespace-owner.ts"))};
-import { captureAurotroneStateWorkerContext } from ${JSON.stringify(import.meta.resolve("../src/state/aurotrone-state-worker-context.ts"))};
+import { captureMaxStateWorkerContext } from ${JSON.stringify(import.meta.resolve("../src/state/max-state-worker-context.ts"))};
 const probeKey = Symbol.for("fixture.publicationRegistrations");
 const probe = Reflect.get(globalThis, probeKey) ?? {
   counts: undefined as Record<string, number> | undefined,
@@ -662,11 +662,11 @@ Reflect.set(globalThis, probeKey, probe);
 const options = {
   namespace: "publication-retirement",
   maxEntries: 10,
-  env: { AUROTRONE_STATE_DIR: path.join(import.meta.dirname, "publication-state") },
+  env: { MAX_STATE_DIR: path.join(import.meta.dirname, "publication-state") },
 };
 const native = createPluginStateSyncKeyedStore<string>("runner-retirement", options);
 async function warmNamespace(): Promise<void> {
-  const context = captureAurotroneStateWorkerContext({ env: options.env });
+  const context = captureMaxStateWorkerContext({ env: options.env });
   await ensurePluginStateNamespace(context.admission.identity.key, {
     pluginId: "runner-retirement", namespace: options.namespace,
   }, async () => native.entries().map(({ key, value, createdAt, expiresAt }) => ({
@@ -675,7 +675,7 @@ async function warmNamespace(): Promise<void> {
   })));
 }
 function cachedValue(): unknown {
-  const context = captureAurotroneStateWorkerContext({ env: options.env });
+  const context = captureMaxStateWorkerContext({ env: options.env });
   const view = readCommittedPluginStateNamespace(context.admission.identity.key, {
     pluginId: "runner-retirement", namespace: options.namespace,
   });
@@ -684,9 +684,9 @@ function cachedValue(): unknown {
   return row ? JSON.parse(row.value_json) : undefined;
 }
 function listenerCounts(): Record<string, number> {
-  const readers = Reflect.get(globalThis, Symbol.for("aurotrone.agentDatabaseReaders"));
-  const wal = Reflect.get(globalThis, Symbol.for("aurotrone.sqliteWalCheckpointListeners"));
-  const publication = Reflect.get(globalThis, Symbol.for("aurotrone.stateDomainPublication.plugin-state"));
+  const readers = Reflect.get(globalThis, Symbol.for("max.agentDatabaseReaders"));
+  const wal = Reflect.get(globalThis, Symbol.for("max.sqliteWalCheckpointListeners"));
+  const publication = Reflect.get(globalThis, Symbol.for("max.stateDomainPublication.plugin-state"));
   return { readers: readers.closers.size, wal: wal.size, facts: publication.facts.size };
 }
 function publishCheckpoint(): void {

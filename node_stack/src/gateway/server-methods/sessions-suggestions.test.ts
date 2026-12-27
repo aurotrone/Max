@@ -11,13 +11,13 @@ import { addSessionMember } from "../../config/sessions/session-sharing-store.na
 import { SESSION_SUGGESTION_DISPATCH_CLAIM_TTL_MS } from "../../config/sessions/session-suggestion-policy.js";
 import { listSessionSuggestions } from "../../config/sessions/session-suggestion-store.read.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { SessionMutationAuthorizationChangedError } from "../session-sharing.js";
 import { fixedStoreOwnershipConfig } from "./sessions-fixed-store.test-support.js";
 import { initializeSessionReadContext } from "./sessions-read-cache.test-support.js";
@@ -44,11 +44,11 @@ const add = (text: string, author = client("alice", "Alice")) =>
 const addSuggestion = async (text: string, author = client("alice", "Alice")) =>
   responseSuggestionId(await add(text, author));
 
-async function seedClaim(env: Parameters<typeof openAurotroneAgentDatabase>[0]["env"], id: string) {
+async function seedClaim(env: Parameters<typeof openMaxAgentDatabase>[0]["env"], id: string) {
   await seedSession();
   const scope = { agentId: "main", sessionKey, env };
   await addSessionSuggestion(scope, { id, authorId: "owner", text: "synthetic suggestion" });
-  return { scope, database: openAurotroneAgentDatabase(scope) };
+  return { scope, database: openMaxAgentDatabase(scope) };
 }
 
 function resolveSuggestion(
@@ -175,7 +175,7 @@ it("settles an accepted dispatch after caller revocation while its write waits",
         releaseChatAuthority = sessionMutationAuthorization?.takeRelease?.();
         sessionMutationAuthorization?.assertCurrent();
         admittedCheck = sessionMutationAuthorization?.assertAdmittedInputCurrent;
-        reservation = runAurotroneAgentWorkerWrite({ ...scope, path: database.path }, async () => {
+        reservation = runMaxAgentWorkerWrite({ ...scope, path: database.path }, async () => {
           entered.resolve();
           await release.promise;
         });
@@ -224,7 +224,7 @@ it("settles an accepted dispatch after caller revocation while its write waits",
   }));
 
 it("admits bare fixed-store keys only through their persisted owner", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     const storePath = state.path("shared-sessions.sqlite");
     const ownedConfig = fixedStoreOwnershipConfig(storePath) as ReturnType<
       GatewayRequestContext["getRuntimeConfig"]
@@ -369,7 +369,7 @@ it("keeps an uncertain dispatch claimed until retry reconciliation", () =>
     const alternate = await resolveSuggestion(id, "dismiss");
     expectFailure(alternate, /already in progress/);
 
-    const expired = runAurotroneAgentWriteTransaction(
+    const expired = runMaxAgentWriteTransaction(
       ({ db }) =>
         executeSqliteQuerySync(
           db,

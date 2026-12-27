@@ -32,7 +32,7 @@ Retain:
   Reuse preserves distinct original/current records without restamping. Authenticate
   original successful admission and guarded upload—not overall sealer success;
   interrupted sealers may upload complete plans. Later attempts never replace originals.
-- `release-package-under-test` from `Aurotrone Release Checks`.
+- `release-package-under-test` from `Max Release Checks`.
 - Docker release-path `.artifacts/docker-tests/`.
 - Package Acceptance `package-under-test` and Docker acceptance artifacts.
 - Cross-OS artifacts per OS/suite.
@@ -300,12 +300,12 @@ remain unchanged. Missing or changed required receipts still block recovery.
 - `.github/workflows/full-release-validation.yml`
 - `.github/workflows/full-release-receipt-recovery.yml`
 - `.github/workflows/full-release-candidate.yml`
-- `.github/workflows/aurotrone-release-checks.yml`
-- `.github/workflows/aurotrone-live-and-e2e-checks-reusable.yml`
+- `.github/workflows/max-release-checks.yml`
+- `.github/workflows/max-live-and-e2e-checks-reusable.yml`
 - `.github/workflows/plugin-prerelease.yml`
 - `.github/workflows/install-smoke.yml`
 - `.github/workflows/install-smoke-reusable.yml`
-- `.github/workflows/aurotrone-cross-os-release-checks-reusable.yml`
+- `.github/workflows/max-cross-os-release-checks-reusable.yml`
 - `.github/workflows/package-acceptance.yml`
-- `.github/workflows/aurotrone-performance.yml`
+- `.github/workflows/max-performance.yml`
 - `.github/workflows/npm-telegram-beta-e2e.yml`

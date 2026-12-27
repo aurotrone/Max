@@ -19,7 +19,7 @@ register(api) {
 }
 ```
 
-`api.runtime.version` is the Aurotrone product version, the same value the CLI reports.
+`api.runtime.version` is the Max product version, the same value the CLI reports.
 
 `api.runtime.capabilities` is an optional, read-only list of host capability IDs (absent on older hosts and during metadata-only registration). Check for a documented ID before relying on the behavior; an absent ID means unsupported, whatever the product version.
 
@@ -82,10 +82,10 @@ Other topics:
 
 ## Resource profile
 
-`aurotrone/plugin-sdk/resource-profile` exposes the host's read-only resource policy as `ResourceProfile` (`"standard" | "lean"`):
+`max/plugin-sdk/resource-profile` exposes the host's read-only resource policy as `ResourceProfile` (`"standard" | "lean"`):
 
 ```typescript
-import { getResourceProfile, onResourceProfileChange } from "aurotrone/plugin-sdk/resource-profile";
+import { getResourceProfile, onResourceProfileChange } from "max/plugin-sdk/resource-profile";
 
 const profile = getResourceProfile();
 const unsubscribe = onResourceProfileChange((nextProfile) => {
@@ -100,7 +100,7 @@ The value is `standard` before Gateway initialization and in standalone commands
 
 Use `api.agent.events.registerAgentEventSubscription` with `streams: ["lifecycle"]` and `phases: ["end", "error"]` to observe run outcomes. `data.executionSettled === true` marks the final outcome across fallback attempts; `agent_end` fires per attempt. Settlement does not imply reply delivery.
 
-From `aurotrone/plugin-sdk/agent-lifecycle`, `isAgentLifecycleYieldedWaiting(data)` identifies a parent still waiting, and `resolveAgentRunLifecycleTerminalFacts({ phase, data })` classifies success, failure, cancellation, and timeout. Match the session and run identity before updating plugin state.
+From `max/plugin-sdk/agent-lifecycle`, `isAgentLifecycleYieldedWaiting(data)` identifies a parent still waiting, and `resolveAgentRunLifecycleTerminalFacts({ phase, data })` classifies success, failure, cancellation, and timeout. Match the session and run identity before updating plugin state.
 
 ## Exec approval waits
 
@@ -108,13 +108,13 @@ When a Gateway-host exec waits for approval, the `lifecycle` stream publishes `p
 
 ## Reply session initialization conflicts
 
-Use `isReplySessionInitConflictError(error)` from `aurotrone/plugin-sdk/reply-runtime` to recognize an exhausted initialization conflict. Send a busy notice or record the suppression before completing the inbound event; if the notice fails, keep the event retryable.
+Use `isReplySessionInitConflictError(error)` from `max/plugin-sdk/reply-runtime` to recognize an exhausted initialization conflict. Send a busy notice or record the suppression before completing the inbound event; if the notice fails, keep the event retryable.
 
 ## Module loading and host identity
 
-Declare plugin entries in `package.json` under `aurotrone.extensions`, import documented `aurotrone/plugin-sdk/*` subpaths, and declare `aurotrone` as a peer dependency. Do not bundle a second SDK copy. Loading never installs dependencies. Replacing bundled modules in [standalone builds](/install/standalone) requires a restart.
+Declare plugin entries in `package.json` under `max.extensions`, import documented `max/plugin-sdk/*` subpaths, and declare `max` as a peer dependency. Do not bundle a second SDK copy. Loading never installs dependencies. Replacing bundled modules in [standalone builds](/install/standalone) requires a restart.
 
-Use `api.logger` for logs, `createStreamFn`/`wrapStreamFn` or your own fetch wrapper for transport, and `onDiagnosticEvent` from `aurotrone/plugin-sdk/diagnostic-runtime` for observability. Do not patch process-wide `console`, `fetch`, process methods, or prototypes.
+Use `api.logger` for logs, `createStreamFn`/`wrapStreamFn` or your own fetch wrapper for transport, and `onDiagnosticEvent` from `max/plugin-sdk/diagnostic-runtime` for observability. Do not patch process-wide `console`, `fetch`, process methods, or prototypes.
 
 ## Session forks
 
@@ -173,9 +173,9 @@ if (result.status === "refused") {
 
 ```ts
 const { tracked, usage } = await api.runtime.skills.readUsage({
-  skillFiles: ["/home/me/.aurotrone/workspace/skills/deploy/SKILL.md"],
+  skillFiles: ["/home/me/.max/workspace/skills/deploy/SKILL.md"],
 });
-const deploy = usage.get("/home/me/.aurotrone/workspace/skills/deploy/SKILL.md");
+const deploy = usage.get("/home/me/.max/workspace/skills/deploy/SKILL.md");
 // deploy?.useCount, deploy?.lastUsedAtMs
 ```
 
@@ -190,8 +190,8 @@ Use `createPluginRuntimeStore` to keep the runtime reference for use outside `re
 <Steps>
   <Step title="Create the store">
     ```typescript
-    import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
-    import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+    import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
+    import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
 
     const store = createPluginRuntimeStore<PluginRuntime>({
       pluginId: "my-plugin",
@@ -202,7 +202,7 @@ Use `createPluginRuntimeStore` to keep the runtime reference for use outside `re
   </Step>
   <Step title="Wire into the entry point">
     ```typescript
-    import { defineChannelPluginEntry } from "aurotrone/plugin-sdk/channel-core";
+    import { defineChannelPluginEntry } from "max/plugin-sdk/channel-core";
 
     // `myPlugin` is your own `ChannelPlugin` object and `store` is the store
     // created in the previous step; neither is an SDK export.
@@ -255,7 +255,7 @@ Gateway stop and restart keep plugin session state and run cleanup hooks with re
 
 ### Reload-safe plugins
 
-By default, `aurotrone plugins reload` waits for running turns that used the plugin, and a long turn can make it time out and roll back. With `reload.turnHandover` in `aurotrone.plugin.json`, each turn stops at its next model step, the plugin is swapped, and the turn continues on the new version:
+By default, `max plugins reload` waits for running turns that used the plugin, and a long turn can make it time out and roll back. With `reload.turnHandover` in `max.plugin.json`, each turn stops at its next model step, the plugin is swapped, and the turn continues on the new version:
 
 ```json
 {
@@ -322,7 +322,7 @@ const result = await api.runtime.system.postSessionNotice({
 
 ### Memory runtime replacement
 
-Memory runtimes may implement `prepareReload({ retireRuntime, retiringEmbeddingProviders })` returning `drain()` (optionally `{ errors }`) and `resume()`. Block new managers whose embedding adapter objects are retiring, and never publish from them into a replacement's caches. Without this hook, Aurotrone calls `closeAllMemorySearchManagers`, when provided.
+Memory runtimes may implement `prepareReload({ retireRuntime, retiringEmbeddingProviders })` returning `drain()` (optionally `{ errors }`) and `resume()`. Block new managers whose embedding adapter objects are retiring, and never publish from them into a replacement's caches. Without this hook, Max calls `closeAllMemorySearchManagers`, when provided.
 
 ## Storage helpers
 
@@ -344,9 +344,9 @@ Memory runtimes may implement `prepareReload({ retireRuntime, retiringEmbeddingP
 
 Unscoped writes and schema changes invalidate all write tokens. Tokens never grant effect authority.
 
-The deprecated `withAurotroneAgentDatabaseRuntime` and `withAurotroneAgentDatabaseAsync` work through 2026-12-31 and are removed in the first January 2027 stable release; see the [SQLite migration guide](/plugins/sdk-migration/sqlite-async#debug-proxy-capture-and-raw-sqlite).
+The deprecated `withMaxAgentDatabaseRuntime` and `withMaxAgentDatabaseAsync` work through 2026-12-31 and are removed in the first January 2027 stable release; see the [SQLite migration guide](/plugins/sdk-migration/sqlite-async#debug-proxy-capture-and-raw-sqlite).
 
-`aurotrone database port` and the built-in backup and restore cover only the families in the [PostgreSQL support matrix](/gateway/postgresql#support-matrix); private PostgreSQL stores need their own. See [Database engine adapters](/plugins/sdk-overview/infrastructure#database-engine-adapters-experimental). A worker created outside core transports, such as with `createCpuTrackedWorker`, opens its own pool, reported as `aurotrone.postgres.pool.self-root` and `postgresPoolSelfRootCount`.
+`max database port` and the built-in backup and restore cover only the families in the [PostgreSQL support matrix](/gateway/postgresql#support-matrix); private PostgreSQL stores need their own. See [Database engine adapters](/plugins/sdk-overview/infrastructure#database-engine-adapters-experimental). A worker created outside core transports, such as with `createCpuTrackedWorker`, opens its own pool, reported as `max.postgres.pool.self-root` and `postgresPoolSelfRootCount`.
 
 <a id="browser-meeting-transport-builders" />
 <a id="browser-meeting-configuration" />
@@ -363,7 +363,7 @@ The deprecated `withAurotroneAgentDatabaseRuntime` and `withAurotroneAgentDataba
 | `createStatusPreludeSource`                          | `lifecycleSource` and `manualActionSource` accept strings or callbacks that receive shared fragments.                                 |
 | `MeetingPlatformAdapter.createStatusCallSource`      | Optional `liveOwnershipSource` boolean expression; when false, routing stops and output is reported as unrouted and retryable.        |
 
-All come from `aurotrone/plugin-sdk/meeting-runtime`. Supply the platform's leave operation and operator messages.
+All come from `max/plugin-sdk/meeting-runtime`. Supply the platform's leave operation and operator messages.
 
 ### Browser meeting participation
 
@@ -392,10 +392,10 @@ Call `options.reportStartStatus` during provisioning to publish snapshot or cold
 
 Worker providers can implement `runSetupCommand` to run repository-binding lifecycle commands over their lease transport. Recheck the supplied authority guard after awaits and before launch. Return `undefined` to use the normal node tunnel, but reject on a protected transport error.
 
-The private official-plugin entrypoint `aurotrone/plugin-sdk/secret-egress-runtime` exports `withSetupSecretEgress(options, run)` and `withConfiguredModelEgress`. Setup options need a job-owned `AbortSignal` and a map of environment names to shared-store SecretRefs:
+The private official-plugin entrypoint `max/plugin-sdk/secret-egress-runtime` exports `withSetupSecretEgress(options, run)` and `withConfiguredModelEgress`. Setup options need a job-owned `AbortSignal` and a map of environment names to shared-store SecretRefs:
 
 ```ts
-const { withSetupSecretEgress } = await import("aurotrone/plugin-sdk/secret-egress-runtime");
+const { withSetupSecretEgress } = await import("max/plugin-sdk/secret-egress-runtime");
 await withSetupSecretEgress(
   {
     signal: job.signal,
@@ -420,12 +420,12 @@ await withSetupSecretEgress(
 
 ## Agent harness errors
 
-Both errors come from `aurotrone/plugin-sdk/agent-harness-runtime`. Return them as the prompt error and keep the Error object intact through terminal emission.
+Both errors come from `max/plugin-sdk/agent-harness-runtime`. Return them as the prompt error and keep the Error object intact through terminal emission.
 
 | Error                                    | When to return it                                                                                                                                                                                                                                                                       |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `AgentHarnessModelRequestPolicyError`    | The harness confirmed a deployment model-request gate refusal. Stops credential and model fallback and shows fixed operator guidance. Not for ordinary upstream 401/403 or an unverified code.                                                                                          |
-| `AgentHarnessRuntimeUpdateRequiredError` | The harness runtime is too old for the requested model. The message must name the update. The failure notice records `harness_update_required`, and Control UI offers **Start a new session** on the Aurotrone harness to perform the update. Aurotrone never updates the runtime itself. |
+| `AgentHarnessRuntimeUpdateRequiredError` | The harness runtime is too old for the requested model. The message must name the update. The failure notice records `harness_update_required`, and Control UI offers **Start a new session** on the Max harness to perform the update. Max never updates the runtime itself. |
 
 The harness host's `preparedEnvironment()` returns non-secret execution facts. When `hostExecutionRequired` is true, use the host's `createToolSurfaceAsync()` execution tools instead of a native shell environment overlay; the host binds credential selection at child launch and tool overrides cannot replace it.
 
@@ -437,11 +437,11 @@ The harness host's `preparedEnvironment()` returns non-secret execution facts. W
 
 <a id="bounded-stale-reads" />
 
-**Bounded stale reads.** `createStaleWhileRevalidateCache` from `aurotrone/plugin-sdk/collection-runtime` coalesces refreshes, bounds entries and loads, and returns `{ value, stale }`. The load callback receives the previous value or `undefined`. `allowStale: false` waits for freshness, `refresh: true` replaces an older load, and `clear()` drops pending results. Include the owning identity in cache keys and check each caller's access before returning a result.
+**Bounded stale reads.** `createStaleWhileRevalidateCache` from `max/plugin-sdk/collection-runtime` coalesces refreshes, bounds entries and loads, and returns `{ value, stale }`. The load callback receives the previous value or `undefined`. `allowStale: false` waits for freshness, `refresh: true` replaces an older load, and `clear()` drops pending results. Include the owning identity in cache keys and check each caller's access before returning a result.
 
 <a id="runtime-schema-validation" />
 
-**Runtime profile and schema validation.** `getRuntimeExecutionProfile()` and `RuntimeExecutionProfile` from `aurotrone/plugin-sdk/runtime-profile` describe the host build for choosing an implementation. `createJsonSchemaValidatorProvider({ dialect, formats, validateSchema?, duplicateIds? })` from `aurotrone/plugin-sdk/json-schema-validator` provides codegen-free JSON Schema checks. `formats` defines assertion formats (an empty map keeps them as annotations). Set `validateSchema: true` to require metaschema validation and `duplicateIds: "reject"` to refuse a reused root ID. Keep one provider per reference namespace.
+**Runtime profile and schema validation.** `getRuntimeExecutionProfile()` and `RuntimeExecutionProfile` from `max/plugin-sdk/runtime-profile` describe the host build for choosing an implementation. `createJsonSchemaValidatorProvider({ dialect, formats, validateSchema?, duplicateIds? })` from `max/plugin-sdk/json-schema-validator` provides codegen-free JSON Schema checks. `formats` defines assertion formats (an empty map keeps them as annotations). Set `validateSchema: true` to require metaschema validation and `duplicateIds: "reject"` to refuse a reused root ID. Keep one provider per reference namespace.
 
 <a id="api-runtime-tasks" />
 
@@ -455,7 +455,7 @@ The harness host's `preparedEnvironment()` returns non-secret execution facts. W
 <ParamField path="api.name" type="string">
   Plugin display name.
 </ParamField>
-<ParamField path="api.config" type="AurotroneConfig">
+<ParamField path="api.config" type="MaxConfig">
   Read-only config snapshot from registration. In long-lived callbacks, prefer the supplied `cfg` or `api.runtime.config.current()`.
 </ParamField>
 <ParamField path="api.pluginConfig" type="Record<string, unknown>">

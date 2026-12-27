@@ -45,9 +45,9 @@ const { authStoresCurrent } =
   await import("../../src/gateway/server-methods/chat-metadata-facts.js");
 const stateDir = path.resolve(".local/chat-metadata-auth-check/state");
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: stateDir,
-  AUROTRONE_HOME: stateDir,
-  AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+  MAX_STATE_DIR: stateDir,
+  MAX_HOME: stateDir,
+  MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
 });
 noteCommittedSharedAuthStoreOwnership({ location: "state-db" });
 const config = {};

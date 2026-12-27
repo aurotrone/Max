@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   assertMemoryWikiSourceSyncStateCapacity,
@@ -34,7 +34,7 @@ function createImportedSourceState(pagePath: string, group: "bridge" | "unsafe-l
 }
 
 function renderNotes(notes: string) {
-  return `## Notes\n<!-- aurotrone:human:start -->\n${notes ? `${notes}\n` : ""}<!-- aurotrone:human:end -->\n`;
+  return `## Notes\n<!-- max:human:start -->\n${notes ? `${notes}\n` : ""}<!-- max:human:end -->\n`;
 }
 
 function renderSourcePage(
@@ -169,7 +169,7 @@ describe("memory wiki source sync state", () => {
       Array.from({ length: 1_914 }, (_, index) => [`source-${index}`, makeEntry(index)]),
     );
     const counting = await stateFixture(entries);
-    const legacyPath = path.join(counting.vaultRoot, ".aurotrone-wiki", "source-sync.json");
+    const legacyPath = path.join(counting.vaultRoot, ".max-wiki", "source-sync.json");
     await fs.mkdir(path.dirname(legacyPath), { recursive: true });
     await fs.writeFile(legacyPath, "retired JSON is not a runtime input\n");
     const state = await counting.read();
@@ -381,8 +381,8 @@ describe("memory wiki source sync state", () => {
   });
 
   it.each([
-    ["bridge", "opening", "", "<!-- aurotrone:human:end -->"],
-    ["bridge", "closing", "<!-- aurotrone:human:start -->", ""],
+    ["bridge", "opening", "", "<!-- max:human:end -->"],
+    ["bridge", "closing", "<!-- max:human:start -->", ""],
     ["unsafe-local", "both", "", ""],
   ] as const)(
     "preserves %s pages and persisted state when the %s marker is missing",
@@ -397,7 +397,7 @@ describe("memory wiki source sync state", () => {
         pageAbsPath,
         state: initialState,
       } = await createSourceFixture(pageContent, group);
-      const env = { ...process.env, AUROTRONE_STATE_DIR: vaultRoot };
+      const env = { ...process.env, MAX_STATE_DIR: vaultRoot };
       const store = createMemoryWikiSourceSyncStateStore(<T>(options: OpenKeyedStoreOptions) =>
         createPluginStateKeyedStoreForTests<T>("memory-wiki", { ...options, env }),
       );
@@ -409,7 +409,7 @@ describe("memory wiki source sync state", () => {
       const marker = missingMarker === "closing" ? "end" : "start";
 
       await expect(prune(vaultRoot, state, group)).rejects.toThrow(
-        `<!-- aurotrone:human:${marker} -->`,
+        `<!-- max:human:${marker} -->`,
       );
       expect(state.entries["sync-key"]).toEqual(updatedEntry);
       await expect(readMemoryWikiSourceSyncState(vaultRoot, store)).resolves.toEqual(initialState);
@@ -423,9 +423,9 @@ describe("memory wiki source sync state", () => {
   );
 
   it("rejects pruning an oversized source page with an unclosed human Notes marker", async () => {
-    const pageContent = `# Memory Bridge (test)\n## Content\n\`\`\`\n${"x".repeat(16 * 1024 * 1024)}\n\`\`\`\n## Notes\n<!-- aurotrone:human:start -->\noversized annotations must survive malformed markers\n`;
+    const pageContent = `# Memory Bridge (test)\n## Content\n\`\`\`\n${"x".repeat(16 * 1024 * 1024)}\n\`\`\`\n## Notes\n<!-- max:human:start -->\noversized annotations must survive malformed markers\n`;
     const { vaultRoot, pageAbsPath, state, prunePage } = await createSourceFixture(pageContent);
-    await expect(prunePage()).rejects.toThrow("<!-- aurotrone:human:end -->");
+    await expect(prunePage()).rejects.toThrow("<!-- max:human:end -->");
     expect(state.entries["sync-key"]).toBeDefined();
     await expect(fs.stat(pageAbsPath)).resolves.toSatisfy((stat) => stat.isFile());
     await expectMissing(fs.access(path.join(vaultRoot, ".salvage")));

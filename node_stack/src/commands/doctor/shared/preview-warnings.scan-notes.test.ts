@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/config.js";
+import type { MaxConfig } from "../../../config/config.js";
 import { collectDoctorPreviewNotes } from "./preview-warnings.js";
 import * as staleOAuthProfileShadows from "./stale-oauth-profile-shadows.js";
 
@@ -87,18 +87,18 @@ it.each<[string, string[], string[], string[], string[]]>([
     const collect = vi
       .spyOn(staleOAuthProfileShadows, "collectStaleOAuthProfileShadowWarnings")
       .mockReturnValue(lines);
-    const cfg: AurotroneConfig = { plugins: { load: { paths: ["legacy-one", "legacy-two"] } } };
+    const cfg: MaxConfig = { plugins: { load: { paths: ["legacy-one", "legacy-two"] } } };
     const original = structuredClone(cfg);
     const result = await collectDoctorPreviewNotes({
       cfg,
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
       env: {},
     });
     expect(result).toEqual({
       infoNotes: [],
       warningNotes: [
-        'plugins.load.paths: legacy bundled plugin path "legacy-one". Run "aurotrone doctor --fix".\n' +
-          'plugins.load.paths: legacy bundled plugin path "legacy-two". Run "aurotrone doctor --fix".',
+        'plugins.load.paths: legacy bundled plugin path "legacy-one". Run "max doctor --fix".\n' +
+          'plugins.load.paths: legacy bundled plugin path "legacy-two". Run "max doctor --fix".',
         ...expectedNotes,
         "auth-order warning",
       ],

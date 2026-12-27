@@ -1,4 +1,4 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import type { Command } from "commander";
 import { formatDocsLink } from "../../../packages/terminal-core/src/links.js";
 import { colorize, isRich, theme } from "../../../packages/terminal-core/src/theme.js";
@@ -217,13 +217,13 @@ export function registerGatewayCli(program: Command) {
         "after",
         () =>
           `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-            ["aurotrone gateway run", "Run the gateway in the foreground."],
-            ["aurotrone gateway status", "Show service status plus connectivity/capability."],
-            ["aurotrone gateway auth-token --show", "Reveal the shared token interactively."],
-            ["aurotrone gateway discover", "Find local and wide-area gateway beacons."],
-            ["aurotrone gateway stability", "Show recent stability diagnostics."],
-            ["aurotrone gateway call health", "Call a gateway RPC method directly."],
-          ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/gateway", "docs.aurotrone.ai/cli/gateway")}\n`,
+            ["max gateway run", "Run the gateway in the foreground."],
+            ["max gateway status", "Show service status plus connectivity/capability."],
+            ["max gateway auth-token --show", "Reveal the shared token interactively."],
+            ["max gateway discover", "Find local and wide-area gateway beacons."],
+            ["max gateway stability", "Show recent stability diagnostics."],
+            ["max gateway call health", "Call a gateway RPC method directly."],
+          ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/gateway", "docs.max.ai/cli/gateway")}\n`,
       ),
   );
 
@@ -272,7 +272,7 @@ export function registerGatewayCli(program: Command) {
       .action(
         gatewayAction(async (method, opts, command) => {
           const callOpts =
-            method === "aurotrone.setup.detect" &&
+            method === "max.setup.detect" &&
             command.getOptionValueSource("timeout") === "default"
               ? { ...opts, timeout: String(SETUP_INFERENCE_DETECT_RPC_TIMEOUT_MS) }
               : opts;
@@ -499,8 +499,8 @@ export function registerGatewayCli(program: Command) {
                 const { bundle, path } = result;
                 const processDetails = [
                   `pid=${bundle.process.pid}`,
-                  ...(bundle.process.aurotroneVersion
-                    ? [`aurotrone=${bundle.process.aurotroneVersion}`]
+                  ...(bundle.process.maxVersion
+                    ? [`max=${bundle.process.maxVersion}`]
                     : []),
                   ...(bundle.process.buildId ? [`build=${bundle.process.buildId}`] : []),
                   ...(bundle.process.commit ? [`commit=${bundle.process.commit}`] : []),

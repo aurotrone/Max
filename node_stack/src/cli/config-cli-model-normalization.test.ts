@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestModelDefinition as modelFixture } from "../commands/test-runtime-config-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { prepareBundledDiscoveryMode } from "../plugins/bundled-discovery-state.js";
 import {
   isPluginMetadataSnapshotCompatible,
@@ -35,7 +35,7 @@ const metadata = createPluginMetadataSnapshotFixture({
     },
   ],
 });
-const catalogConfig = (id = " latest "): AurotroneConfig => ({
+const catalogConfig = (id = " latest "): MaxConfig => ({
   models: {
     providers: {
       custom: {
@@ -49,15 +49,15 @@ function expectNoDiscovery() {
   expect(resolvePluginMetadataSnapshotAsync).not.toHaveBeenCalled();
   expect(prepareBundledDiscoveryMode).not.toHaveBeenCalled();
 }
-function catalogNeedsNormalization(after: AurotroneConfig, path?: string) {
+function catalogNeedsNormalization(after: MaxConfig, path?: string) {
   return shouldNormalizeConfigMutationProviderCatalogs({
     before: catalogConfig(),
     after,
     touchedPaths: path ? [path.split(".")] : [],
     env: {
       HOME: "/isolated-home",
-      AUROTRONE_STATE_DIR: "/isolated-state",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: "/isolated-state",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
   });
 }
@@ -113,7 +113,7 @@ describe("config mutation model normalization", () => {
     expectNoDiscovery();
   });
 
-  it.each<[string, AurotroneConfig, boolean]>([
+  it.each<[string, MaxConfig, boolean]>([
     ["gateway.mode", { gateway: { mode: "local" } }, false],
     ["agents.defaults.model", { agents: { defaults: { model: "openai/example" } } }, false],
     ["agents.defaults.workspace", { agents: { defaults: { workspace: "/new-workspace" } } }, false],
@@ -143,7 +143,7 @@ describe("config mutation model normalization", () => {
     });
     expect(
       await normalizeConfigMutationModelRefs(
-        wrap(agentModelFields(` ${model} `)) as AurotroneConfig,
+        wrap(agentModelFields(` ${model} `)) as MaxConfig,
       ),
     ).toEqual(wrap(agentModelFields(model)));
   });
@@ -184,7 +184,7 @@ describe("config mutation model normalization", () => {
   it("reloads policies when plugin discovery inputs change", async () => {
     vi.mocked(isPluginMetadataSnapshotCompatible).mockReturnValue(false);
     const config = { ...catalogConfig(), plugins: { load: { paths: ["/new-plugin-root"] } } };
-    const env = { AUROTRONE_STATE_DIR: "/isolated-state" };
+    const env = { MAX_STATE_DIR: "/isolated-state" };
     await normalizeConfigMutationModelRefs(config, {
       pluginMetadataSnapshot: metadata,
       env,

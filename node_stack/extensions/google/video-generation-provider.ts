@@ -3,9 +3,9 @@ import {
   extractErrorCode,
   formatErrorMessage,
   readErrorName,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { resolveGeneratedMediaMaxBytes } from "aurotrone/plugin-sdk/media-generation-runtime";
-import { estimateBase64DecodedBytes } from "aurotrone/plugin-sdk/media-runtime";
+} from "max/plugin-sdk/error-runtime";
+import { resolveGeneratedMediaMaxBytes } from "max/plugin-sdk/media-generation-runtime";
+import { estimateBase64DecodedBytes } from "max/plugin-sdk/media-runtime";
 import {
   createProviderOperationDeadline,
   executeProviderOperationWithRetry,
@@ -14,15 +14,15 @@ import {
   redactProviderResponseErrorText,
   resolveProviderOperationTimeoutMs,
   waitProviderOperationPollInterval,
-} from "aurotrone/plugin-sdk/provider-http";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-http";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   normalizeVideoGenerationDuration,
   type GeneratedVideoAsset,
   type VideoGenerationProvider,
-} from "aurotrone/plugin-sdk/video-generation";
+} from "max/plugin-sdk/video-generation";
 import { canonicalizeGoogleProviderBase64 } from "./base64.js";
 import { parseGeminiAuth } from "./gemini-auth.js";
 import { resolveGoogleGenerationApiKey } from "./generation-auth.js";

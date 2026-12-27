@@ -5,8 +5,8 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { requireGit } from "../../agents/worktrees/git.js";
 import { NodeWorkerPreparedWorkspaceRuntime } from "../../node-host/node-worker-prepared-workspace.js";
 import type { WorkerProvider } from "../../plugins/types.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { sessionLog } from "../session-log.js";
 import { FEATURES, preparedHarness } from "./placement-dispatch-prepared.test-support.js";
 import { createWorkerPreparationIdentity } from "./preparation-identity.js";
@@ -41,7 +41,7 @@ const identityFor = (
       enabledPluginIds: [],
       workerBundleHash: support.BUNDLE_HASH,
       workerArchiveSha256: "b".repeat(64),
-      aurotroneVersion: support.BOOTSTRAP_RECEIPT.aurotroneVersion,
+      maxVersion: support.BOOTSTRAP_RECEIPT.maxVersion,
       protocolFeatures: FEATURES,
     },
     ...overrides,
@@ -65,11 +65,11 @@ async function refreshFixture(failRefresh = false, inspect?: WorkerProvider["ins
   const env = {
     ...process.env,
     HOME: source.home,
-    AUROTRONE_STATE_DIR: path.join(directory, "state"),
+    MAX_STATE_DIR: path.join(directory, "state"),
   };
   const runtime = new NodeWorkerPreparedWorkspaceRuntime(source.home, { env }, new Map(), true);
   onTestFinished(async () => {
-    await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+    await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
   });
   const provision = vi.fn<WorkerProvider["provision"]>(async () => {
     throw new Error("Unexpected new lease during reserve adoption");
@@ -272,7 +272,7 @@ describe("ready reserve refresh during dispatch", () => {
       await fs.readFile(
         path.join(
           f.preparedA.homeDir,
-          ".aurotrone-worker/manifests",
+          ".max-worker/manifests",
           `${baseline!.source_manifest_ref.slice(7)}.json`,
         ),
         "utf8",

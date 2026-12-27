@@ -1,12 +1,12 @@
 import type { MessageOptions } from "@microsoft/copilot-sdk";
-import type { AgentMessage, SandboxContext } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentMessage, SandboxContext } from "max/plugin-sdk/agent-harness-runtime";
 import {
   detectAndLoadAgentHarnessPromptImages,
   getModelProviderRequestTransport,
   resolveUserPath,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { toStringifiedError as toCopilotError } from "aurotrone/plugin-sdk/error-runtime";
-import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { toStringifiedError as toCopilotError } from "max/plugin-sdk/error-runtime";
+import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   withPromptFailure,
   type AgentHarnessAttemptResult,
@@ -31,7 +31,7 @@ export function createResult(
     aborted?: boolean;
     assistantTranscriptOwned?: boolean;
     assistantTranscriptIdempotencyKey?: string;
-    contextEngineTerminalAnchor?: import("aurotrone/plugin-sdk/session-transcript-runtime").TranscriptEntryAnchor;
+    contextEngineTerminalAnchor?: import("max/plugin-sdk/session-transcript-runtime").TranscriptEntryAnchor;
     assistantTexts?: string[];
     codeModeEngaged?: boolean;
     currentAttemptAssistant?: AssistantMessage;

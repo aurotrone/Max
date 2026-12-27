@@ -1,9 +1,9 @@
 import type {
   AgentHarnessCompactParams,
   AgentHarnessV2,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { finiteSecondsToTimerSafeMilliseconds } from "aurotrone/plugin-sdk/number-runtime";
-import type { AurotronePluginApi, AurotronePluginServiceContext } from "../runtime-api.js";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { finiteSecondsToTimerSafeMilliseconds } from "max/plugin-sdk/number-runtime";
+import type { MaxPluginApi, MaxPluginServiceContext } from "../runtime-api.js";
 import { renderAgentCommand } from "./command-line.js";
 import { resolveAcpxPluginConfig } from "./config.js";
 import { harnessSessionKey } from "./harness-session-key.js";
@@ -180,8 +180,8 @@ export type AcpNativeSessionChat = Record<
 export function createAcpNativeSessionControls(params: {
   agent: keyof typeof NATIVE_TOOL_REQUIREMENTS;
   label: string;
-  api: AurotronePluginApi;
-  getRuntime: (context: AurotronePluginServiceContext) => Promise<CompleteAcpRuntime>;
+  api: MaxPluginApi;
+  getRuntime: (context: MaxPluginServiceContext) => Promise<CompleteAcpRuntime>;
 }) {
   const inspect = () => createAcpxAgentRegistry(params.api.pluginConfig).inspect(params.agent);
   const launch = () => {
@@ -238,8 +238,8 @@ export function createAcpAgentHarness(params: {
   label: string;
   isEnabled: () => boolean;
   shutdown: () => Promise<void> | void;
-  api: AurotronePluginApi;
-  getRuntime: (context: AurotronePluginServiceContext) => Promise<CompleteAcpRuntime>;
+  api: MaxPluginApi;
+  getRuntime: (context: MaxPluginServiceContext) => Promise<CompleteAcpRuntime>;
 }): AgentHarnessV2 {
   const id = `acp-${params.agent}`;
   const generation = new AbortController();
@@ -336,7 +336,7 @@ export function createAcpAgentHarness(params: {
   ): Promise<T> => {
     input.assertCurrent();
     const { createNativeSessionCommitFinalizer } =
-      await import("aurotrone/plugin-sdk/agent-harness-session-runtime");
+      await import("max/plugin-sdk/agent-harness-session-runtime");
     let committed = false;
     try {
       const mutation = {
@@ -390,7 +390,7 @@ export function createAcpAgentHarness(params: {
         return { supported: false, reason: `Choose ${params.label} explicitly` };
       }
       if (modelProvider?.endpointOverrides === undefined) {
-        return { supported: false, reason: "Update Aurotrone to use this native runtime." };
+        return { supported: false, reason: "Update Max to use this native runtime." };
       }
       if (
         modelProvider.requestTransportOverrides === "present" ||
@@ -401,7 +401,7 @@ export function createAcpAgentHarness(params: {
       ) {
         return {
           supported: false,
-          reason: `${params.label} owns its login and cannot use an Aurotrone credential or custom provider transport`,
+          reason: `${params.label} owns its login and cannot use an Max credential or custom provider transport`,
         };
       }
       return { supported: true, priority: 100 };
@@ -548,7 +548,7 @@ export function createAcpAgentHarness(params: {
         return { ok: true, compacted: false, reason: "No chat history to compact." };
       }
       const { resolveCompactionTimeoutMs } =
-        await import("aurotrone/plugin-sdk/agent-harness-runtime");
+        await import("max/plugin-sdk/agent-harness-runtime");
       const signal = input.abortSignal
         ? AbortSignal.any([generation.signal, input.abortSignal])
         : generation.signal;

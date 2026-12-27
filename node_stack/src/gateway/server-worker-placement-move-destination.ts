@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeCapabilityProviderId } from "../plugins/provider-registry-shared.js";
 import type { WorkerProfile } from "../plugins/types.js";
 import {
@@ -20,7 +20,7 @@ import type { WorkerEnvironmentService } from "./worker-environments/service.js"
 
 export function createGatewayWorkerPlacementMoveDestinationResolver(params: {
   environments: WorkerEnvironmentService;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   loadSessionRuntime: () => Promise<
     WorkerPlacementSessionRuntime &
       Pick<
@@ -112,7 +112,7 @@ export function createGatewayWorkerPlacementMoveDestinationResolver(params: {
 }
 
 function configuredDeviceProfileSettings(
-  config: AurotroneConfig,
+  config: MaxConfig,
   profileId: string,
 ): WorkerProfile | undefined {
   const profiles = config.cloudWorkers?.profiles;

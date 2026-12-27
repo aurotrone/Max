@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isAcpRuntimeSpawnAvailable } from "../../acp/runtime/availability.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isMissingPathError } from "../../infra/errors.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { shouldRejectHardlinkedPluginFiles } from "../../plugins/hardlink-policy.js";
@@ -41,7 +41,7 @@ registerPluginMetadataProcessMemoLifecycleClear(() => {
 
 export function resolvePluginSkillRoots(params: {
   workspaceDir: string | undefined;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentSkillContainers?: Set<string>;
   pluginSkillsDir?: string;
   acpRuntimeAvailable?: boolean;
@@ -61,7 +61,7 @@ export function resolvePluginSkillRoots(params: {
 
 export function resolvePluginSkillRootsFromMetadata(params: {
   workspaceDir: string | undefined;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentSkillContainers?: Set<string>;
   pluginSkillsDir?: string;
   metadataSnapshot: PluginMetadataSnapshot;
@@ -88,7 +88,7 @@ function resolvePluginSkillRootsInOwner(
 }
 
 export function capturePluginSkillContributions(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   metadataSnapshot: PluginMetadataSnapshot;
   acpRuntimeAvailable?: boolean;
 }): PluginSkillContribution[] {
@@ -111,7 +111,7 @@ export function capturePluginSkillContributions(params: {
 }
 
 export function capturePluginAgentSkillsDirs(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   metadataSnapshot: PluginMetadataSnapshot;
 }): { dirName: string; pluginId?: string; otherOwnerDirNames?: string[] }[] {
   const contributions = iteratePluginRootContributions({
@@ -147,7 +147,7 @@ export function capturePluginAgentSkillsDirs(params: {
 
 export function resolvePluginAgentSkillsDirs(params: {
   workspaceDir: string | undefined;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): ReturnType<typeof capturePluginAgentSkillsDirs> {
   const workspaceDir = (params.workspaceDir ?? "").trim();
   if (!workspaceDir || params.config?.plugins?.enabled === false) {
@@ -239,7 +239,7 @@ type PluginSkillManifest = Pick<
   "id" | "origin" | "rootDir" | "skills" | "bundleFormat"
 >;
 
-function resolvePluginSkillRecords(record: PluginSkillManifest, config?: AurotroneConfig) {
+function resolvePluginSkillRecords(record: PluginSkillManifest, config?: MaxConfig) {
   const records = new Map<string, ReturnType<typeof loadSkillRootRecords>[number]>();
   for (const root of resolveDeclaredPluginSkillRoots(record, record.skills)) {
     for (const loaded of loadSkillRootRecords({
@@ -258,7 +258,7 @@ function resolvePluginSkillRecords(record: PluginSkillManifest, config?: Aurotro
 
 export function resolvePluginSkillDetails(
   record: PluginSkillManifest,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): Array<{ name: string; description?: string }> {
   return [
     ...new Map(
@@ -276,7 +276,7 @@ export function resolvePluginSkillDetails(
 export async function readPluginSkill(
   record: PluginSkillManifest & Pick<PluginManifestRecord, "version">,
   name: string,
-  selection?: { path?: string; version?: string; config?: AurotroneConfig },
+  selection?: { path?: string; version?: string; config?: MaxConfig },
 ) {
   if (selection?.version !== undefined && selection.version !== record.version) {
     throw new Error("Installed plugin version changed. Reopen the skill preview.");

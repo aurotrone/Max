@@ -20,7 +20,7 @@ export type NativeSessionDeletionParticipant = {
 };
 
 const participants = resolveGlobalSingleton(
-  Symbol.for("aurotrone.nativeSessionDeletionParticipants"),
+  Symbol.for("max.nativeSessionDeletionParticipants"),
   () => new WeakMap<AgentHarnessSessionDeletionMutation, NativeSessionDeletionParticipant>(),
 );
 

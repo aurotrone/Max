@@ -3,29 +3,29 @@ import type { GatewayOwnerSupervisor } from "./gateway-owner-lease.types.js";
 import { isGatewayExternallySupervised } from "./gateway-supervision.js";
 
 const SUPERVISOR_HINTS = {
-  launchd: ["AUROTRONE_LAUNCHD_LABEL"],
-  systemd: ["AUROTRONE_SYSTEMD_UNIT", "INVOCATION_ID", "SYSTEMD_EXEC_PID", "JOURNAL_STREAM"],
-  schtasks: ["AUROTRONE_WINDOWS_TASK_NAME"],
+  launchd: ["MAX_LAUNCHD_LABEL"],
+  systemd: ["MAX_SYSTEMD_UNIT", "INVOCATION_ID", "SYSTEMD_EXEC_PID", "JOURNAL_STREAM"],
+  schtasks: ["MAX_WINDOWS_TASK_NAME"],
 } as const;
 
 export const SUPERVISOR_HINT_ENV_VARS = [
-  "AUROTRONE_SUPERVISOR_MODE",
-  "AUROTRONE_LAUNCHER_IPC",
+  "MAX_SUPERVISOR_MODE",
+  "MAX_LAUNCHER_IPC",
   "LAUNCH_JOB_LABEL",
   "LAUNCH_JOB_NAME",
   "XPC_SERVICE_NAME",
   ...SUPERVISOR_HINTS.launchd,
   ...SUPERVISOR_HINTS.systemd,
   ...SUPERVISOR_HINTS.schtasks,
-  "AUROTRONE_SERVICE_MARKER",
-  "AUROTRONE_SERVICE_KIND",
+  "MAX_SERVICE_MARKER",
+  "MAX_SERVICE_KIND",
 ] as const;
 
 export type RespawnSupervisor = "launchd" | "systemd" | "schtasks";
 type GatewayRespawnSupervisor = RespawnSupervisor | "external";
 
 interface DetectRespawnSupervisorOptions {
-  includeLinuxAurotroneGatewayServiceMarker?: boolean;
+  includeLinuxMaxGatewayServiceMarker?: boolean;
 }
 
 function hasAnyHint(env: NodeJS.ProcessEnv, keys: readonly string[]): boolean {
@@ -35,15 +35,15 @@ function hasAnyHint(env: NodeJS.ProcessEnv, keys: readonly string[]): boolean {
   });
 }
 
-function hasAurotroneGatewayServiceMarker(env: NodeJS.ProcessEnv): boolean {
+function hasMaxGatewayServiceMarker(env: NodeJS.ProcessEnv): boolean {
   return (
-    env.AUROTRONE_SERVICE_MARKER?.trim() === "aurotrone" &&
-    env.AUROTRONE_SERVICE_KIND?.trim() === "gateway"
+    env.MAX_SERVICE_MARKER?.trim() === "max" &&
+    env.MAX_SERVICE_KIND?.trim() === "gateway"
   );
 }
 
 function isCurrentGatewayLaunchdJob(env: NodeJS.ProcessEnv): boolean {
-  const expectedLabel = resolveGatewayLaunchAgentLabel(env.AUROTRONE_PROFILE);
+  const expectedLabel = resolveGatewayLaunchAgentLabel(env.MAX_PROFILE);
   if (
     [env.LAUNCH_JOB_LABEL, env.LAUNCH_JOB_NAME].some((value) => value?.trim() === expectedLabel)
   ) {
@@ -64,8 +64,8 @@ export function detectRespawnSupervisor(
   }
   if (platform === "linux") {
     return hasAnyHint(env, SUPERVISOR_HINTS.systemd) ||
-      (options.includeLinuxAurotroneGatewayServiceMarker === true &&
-        hasAurotroneGatewayServiceMarker(env))
+      (options.includeLinuxMaxGatewayServiceMarker === true &&
+        hasMaxGatewayServiceMarker(env))
       ? "systemd"
       : null;
   }
@@ -73,7 +73,7 @@ export function detectRespawnSupervisor(
     if (hasAnyHint(env, SUPERVISOR_HINTS.schtasks)) {
       return "schtasks";
     }
-    return hasAurotroneGatewayServiceMarker(env) ? "schtasks" : null;
+    return hasMaxGatewayServiceMarker(env) ? "schtasks" : null;
   }
   return null;
 }
@@ -92,18 +92,18 @@ export function detectGatewayRespawnSupervisor(
 export function detectGatewayRespawnSupervisorIdentity(): GatewayOwnerSupervisor | null {
   const env = process.env;
   const kind = detectGatewayRespawnSupervisor(env, process.platform, {
-    includeLinuxAurotroneGatewayServiceMarker: true,
+    includeLinuxMaxGatewayServiceMarker: true,
   });
   if (!kind) {
     return null;
   }
   const name =
     kind === "schtasks"
-      ? env.AUROTRONE_WINDOWS_TASK_NAME
+      ? env.MAX_WINDOWS_TASK_NAME
       : kind === "systemd"
-        ? env.AUROTRONE_SYSTEMD_UNIT
+        ? env.MAX_SYSTEMD_UNIT
         : kind === "launchd"
-          ? (env.AUROTRONE_LAUNCHD_LABEL ??
+          ? (env.MAX_LAUNCHD_LABEL ??
             env.LAUNCH_JOB_LABEL ??
             env.LAUNCH_JOB_NAME ??
             env.XPC_SERVICE_NAME)

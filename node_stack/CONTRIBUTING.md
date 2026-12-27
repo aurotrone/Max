@@ -1,27 +1,27 @@
-# Contributing to Aurotrone
+# Contributing to Max
 
 Welcome to the mascot tank! 🦞
 
 ## Quick Links
 
-- **GitHub:** https://github.com/aurotrone/aurotrone
+- **GitHub:** https://github.com/max/Max
 - **Vision:** [`VISION.md`](VISION.md)
-- **Support:** https://community.aurotrone.ai/
-- **Discord:** https://aurotrone.ai/discord?from=github-aurotrone-contributing
-- **X/Twitter:** [@aurotrone](https://x.com/aurotrone)
+- **Support:** https://community.max.ai/
+- **Discord:** https://max.ai/discord?from=github-max-contributing
+- **X/Twitter:** [@max](https://x.com/max)
 
 ## Maintainers
 
-The current Aurotrone Foundation team and Core Maintainers are listed on the
-Aurotrone people page: https://www.aurotrone.org/people
+The current Max Foundation team and Core Maintainers are listed on the
+Max people page: https://www.max.org/people
 
 ## How to Contribute
 
 1. **Bugs & small fixes** → Open a PR, if the bug fails in real use or a maintainer accepted the issue. See [Fix problems people actually hit](#fix-problems-people-actually-hit).
-2. **New features / architecture** → Start a [GitHub Issue](https://github.com/aurotrone/aurotrone/issues/new/choose) or ask in Discord first. Most features are not accepted and should be third party plugins instead using our plugin SDK.
+2. **New features / architecture** → Start a [GitHub Issue](https://github.com/max/Max/issues/new/choose) or ask in Discord first. Most features are not accepted and should be third party plugins instead using our plugin SDK.
 3. **Refactor-only PRs** → Don't open a PR. We are not accepting refactor-only changes unless a maintainer explicitly asks for them as part of a concrete fix.
 4. **Test/CI-only PRs for known `main` failures** → Don't open a PR. The Maintainer team is already tracking those failures, and PRs that only tweak tests or CI to chase them will be closed unless they are required to validate a new fix.
-5. **Questions and setup help** → [Official Aurotrone support](https://community.aurotrone.ai/)
+5. **Questions and setup help** → [Official Max support](https://community.max.ai/)
 
 ## Issue, PR, and Contact Routing
 
@@ -29,10 +29,10 @@ Start from this routing map before creating GitHub items:
 
 | Situation                                                | Use                                                                                                              | Required evidence                                                                                                   |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Product bug, regression, crash, or behavior defect       | [Bug report](https://github.com/aurotrone/aurotrone/issues/new?template=bug_report.yml)                            | Repro steps, expected vs actual behavior, version, OS, model/provider route when relevant, logs/screenshots, impact |
-| Documentation bug or missing/contradictory docs          | [Docs bug report](https://github.com/aurotrone/aurotrone/issues/new?template=docs_bug_report.yml)                  | Affected docs path or URL, verification steps, expected docs content, actual docs content, impact, evidence         |
-| New feature, architecture change, or product improvement | [Feature request](https://github.com/aurotrone/aurotrone/issues/new?template=feature_request.yml) or Discord first | Problem, proposed solution, alternatives, impact, examples or prior art                                             |
-| Onboarding, setup help, or general support question      | [Official Aurotrone support](https://community.aurotrone.ai/)                                                      | Do not open a GitHub issue unless there is a concrete product defect or docs gap                                    |
+| Product bug, regression, crash, or behavior defect       | [Bug report](https://github.com/max/Max/issues/new?template=bug_report.yml)                            | Repro steps, expected vs actual behavior, version, OS, model/provider route when relevant, logs/screenshots, impact |
+| Documentation bug or missing/contradictory docs          | [Docs bug report](https://github.com/max/Max/issues/new?template=docs_bug_report.yml)                  | Affected docs path or URL, verification steps, expected docs content, actual docs content, impact, evidence         |
+| New feature, architecture change, or product improvement | [Feature request](https://github.com/max/Max/issues/new?template=feature_request.yml) or Discord first | Problem, proposed solution, alternatives, impact, examples or prior art                                             |
+| Onboarding, setup help, or general support question      | [Official Max support](https://community.max.ai/)                                                      | Do not open a GitHub issue unless there is a concrete product defect or docs gap                                    |
 | Security vulnerability                                   | See [Report a Vulnerability](#report-a-vulnerability) below                                                      | Do not file public issues for private security reports                                                              |
 | PR for an existing or newly filed issue                  | Use the [PR template](.github/pull_request_template.md)                                                          | Visible `Closes #<issue>` or `Related: #<issue>`, problem, shipped solution, user impact, validation evidence       |
 
@@ -42,7 +42,7 @@ For agent-authored or otherwise non-trivial work, create or reuse the issue firs
 
 A bug-fix PR needs one of:
 
-- **A real failure:** an issue from someone who hit it, or your own report with the Aurotrone version, steps, and logs or output from a real run. A linked issue is not evidence by itself; reviewers judge the report inside it.
+- **A real failure:** an issue from someone who hit it, or your own report with the Max version, steps, and logs or output from a real run. A linked issue is not evidence by itself; reviewers judge the report inside it.
 - **A maintainer-accepted issue:** for problems you can't show failing in a real run, such as ones found by reading code ("this could truncate an emoji", "this input is not validated"), open an issue and wait for a maintainer to accept it before opening the PR.
 
 How you found the bug doesn't matter; whether it fails for real does. PRs with neither are closed without review, however correct the code is.
@@ -95,8 +95,8 @@ must declare their own development dependencies rather than rely on hoisting.
 ## Before You PR
 
 - Use **Node 24.24.0+ LTS** or **Node 26.15.1+** for source checkouts. Compatible Node 24.16.0+ on 24.x and 26.1.0+ also work with safe SQLite, but warn about missing security patches. Older Node releases can truncate SQLite TEXT reads; Node 22, 23, and 25 are unsupported. See [Node install guidance](docs/install/node.md).
-- Local tests and `pnpm dev` use the pinned Aurotrone Bun fork. See [local development tools](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/test/local.md#aurotrone-bun-fork) for supported platforms, automatic staging, runtime/tool overrides, and fallbacks, and [CI runtime selection](https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/pipeline.md#test-runtime-selection) for CI policy.
-- Test locally with your Aurotrone instance
+- Local tests and `pnpm dev` use the pinned Max Bun fork. See [local development tools](https://github.com/max/Max/blob/main/contributing/reference/test/local.md#max-bun-fork) for supported platforms, automatic staging, runtime/tool overrides, and fallbacks, and [CI runtime selection](https://github.com/max/Max/blob/main/contributing/ci/pipeline.md#test-runtime-selection) for CI policy.
+- Test locally with your Max instance
 - An explicit maintainer repair-and-land request covers internal database scheduling, admission, and lifecycle decisions. The implementer owns the design and its verification. Get separate design acceptance when changing public contracts, schemas, durability, retention, or permissions; see the [database schema review checkpoint](docs/reference/database-schemas.md#review-checkpoint-for-material-changes).
 - External PRs must describe the user, product, or operational problem in **What Problem This Solves** and include useful validation in **Evidence**. Focused tests, CI results, screenshots, recordings, terminal output, live observations, redacted logs, and artifact links all count. Reviewers will inspect the code, tests, and CI; use the PR body to explain intent and make validation easy to understand.
 - Follow the [PR template](.github/pull_request_template.md): lead with the plain-language problem and concrete user impact, then a brief explanation and useful evidence. Keep technical inventories in the diff or optional details, not the opening summary. Keep important risks, migrations, required actions, and evidence gaps visible; do not invent a user benefit for internal-only work.
@@ -109,10 +109,10 @@ must declare their own development dependencies rather than rely on hoisting.
 
 - When AuroSweeper, Barnacle, or a maintainer asks for more context or evidence, edit the PR description instead of only replying in a new comment. Keep **What Problem This Solves**, **User Impact**, **Why This Change Was Made**, and **Evidence** current; a short comment can point reviewers to the update, but the PR body should remain the durable explanation for maintainers and bots.
 - Keep PRs takeover-ready: open them from a branch maintainers can push to. For fork PRs, leave GitHub's **Allow edits by maintainers** option enabled so maintainers can finish urgent fixes or merge prep when needed. If GitHub shows **Allow edits and access to secrets by maintainers**, enable it only when that workflow/secrets access is acceptable and say so in the PR.
-- Do not edit the generated `CHANGELOG.md` index or release-owned `CHANGELOG/**` entries and contribution records in normal PRs or at merge. Initial changelogs are generated at release time from merged PRs and commits; keep release-note context in PR bodies or commit messages until then. Explicit release-docs publication changes follow the [release artifact procedure](.agents/skills/aurotrone-changelog-update/SKILL.md#post-release-docs-mirrors).
-- Run focused tests for touched code (`pnpm test <file> --maxWorkers=1`) and targeted typecheck, lint, and format checks. Build when the change affects build output or package boundaries. Open a ready PR once required builds and focused proof pass; PR CI runs the full suite. When build capacity is unavailable, follow the [draft/CI proof policy](.agents/skills/aurotrone-testing/SKILL.md#proof-policy) before publication. A draft does not waive the build.
+- Do not edit the generated `CHANGELOG.md` index or release-owned `CHANGELOG/**` entries and contribution records in normal PRs or at merge. Initial changelogs are generated at release time from merged PRs and commits; keep release-note context in PR bodies or commit messages until then. Explicit release-docs publication changes follow the [release artifact procedure](.agents/skills/max-changelog-update/SKILL.md#post-release-docs-mirrors).
+- Run focused tests for touched code (`pnpm test <file> --maxWorkers=1`) and targeted typecheck, lint, and format checks. Build when the change affects build output or package boundaries. Open a ready PR once required builds and focused proof pass; PR CI runs the full suite. When build capacity is unavailable, follow the [draft/CI proof policy](.agents/skills/max-testing/SKILL.md#proof-policy) before publication. A draft does not waive the build.
 - When adding a maintained standalone command or dynamically loaded child, keep Knip's graph aligned with the real execution path. A command invoked by a package script, workflow, Docker scenario, or documentation—or a child executed as a spawned, preloaded, or worker process entrypoint through an exact path—is an exact Knip entry (`repositoryScriptEntries` in `config/knip.config.ts` for root repository scripts). When a child is instead reached as a computed module edge from a parent, use the existing source-derived consumer projection that owns that edge, such as `config/knip-dynamic-consumers.mjs` for root scripts; do not declare the child as an independent root solely to suppress a finding or mask it with an ignore or wildcard. Run `pnpm deadcode:unused-files` on the exact candidate; `pnpm check:changed` and [ordinary PR CI](contributing/ci/scope-and-routing/selection.md#pr-vs-hourly-vs-release) do not run this unused-file proof. If unrelated existing findings keep the aggregate scan red, verify and report whether your owned paths appear rather than calling the aggregate a pass.
-- After PR CI fails, run `pnpm test:ci-failed <pr>` and read the failure classification. Fix new failures, use `pnpm test:ci-failed <pr> --run` until those pass locally, then push once. Do not rerun CI just to chase green or run the full local suite. Pre-existing failures follow the [failure-table landing rule](.agents/skills/aurotrone-pr-maintainer/references/landing.md#red-main-and-inherited-failures).
+- After PR CI fails, run `pnpm test:ci-failed <pr>` and read the failure classification. Fix new failures, use `pnpm test:ci-failed <pr> --run` until those pass locally, then push once. Do not rerun CI just to chase green or run the full local suite. Pre-existing failures follow the [failure-table landing rule](.agents/skills/max-pr-maintainer/references/landing.md#red-main-and-inherited-failures).
 - For iterative local commits after running equivalent targeted validation for the touched surface, `git commit --no-verify` skips commit hooks.
 - For extension/plugin changes, run the fast local lane first:
   - `pnpm test:extension <extension-name>`
@@ -126,14 +126,14 @@ must declare their own development dependencies rather than rely on hoisting.
   - `node --import tsx scripts/check-sdk-package-extension-import-boundary.mts --json` for `src/plugin-sdk/**` and `packages/**`
   - `node --import tsx scripts/check-test-helper-extension-import-boundary.mts --json` for `test/helpers/**`
 - Shared test helpers must use `src/test-utils/bundled-plugin-public-surface.ts` instead of repo-relative `extensions/**` imports. Keep plugin-local deep mocks inside the owning bundled plugin package.
-- Local review is strongly encouraged for contributors: use autoreview or optional local AuroSweeper. Follow the [local review route](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/pull-request-review-flow.md#local-review-before-a-pr) for public setup, maintainer requirements, and review evidence. Address actionable findings before asking for review.
+- Local review is strongly encouraged for contributors: use autoreview or optional local AuroSweeper. Follow the [local review route](https://github.com/max/Max/blob/main/contributing/reference/pull-request-review-flow.md#local-review-before-a-pr) for public setup, maintainer requirements, and review evidence. Address actionable findings before asking for review.
 - Do not submit refactor-only PRs unless a maintainer explicitly requested that refactor for an active fix or deliverable.
-- Do not submit test or CI-config fixes for failures already red on `main` CI. If a failure is already visible in the [main branch CI runs](https://github.com/aurotrone/aurotrone/actions), it's a known issue the Maintainer team is tracking, and a PR that only addresses those failures will be closed automatically. If you spot a _new_ regression not yet shown in main CI, report it as an issue first.
+- Do not submit test or CI-config fixes for failures already red on `main` CI. If a failure is already visible in the [main branch CI runs](https://github.com/max/Max/actions), it's a known issue the Maintainer team is tracking, and a PR that only addresses those failures will be closed automatically. If you spot a _new_ regression not yet shown in main CI, report it as an issue first.
 - Do not submit test-only PRs that just try to make known `main` CI failures pass. Test changes are acceptable when they are required to validate a new fix or cover new behavior in the same PR.
 - Check that CI checks pass
 - Keep PRs focused (one thing per PR; do not mix unrelated concerns)
 - Describe what & why
-- **Make visual changes easy to review** — follow the [PR visual-proof standard](.agents/skills/aurotrone-pr-maintainer/references/media.md#pr-visual-proof) for visible clean and annotated before/after comparisons of the affected web or native UI.
+- **Make visual changes easy to review** — follow the [PR visual-proof standard](.agents/skills/max-pr-maintainer/references/media.md#pr-visual-proof) for visible clean and annotated before/after comparisons of the affected web or native UI.
 - Use American English spelling and grammar in code, comments, docs, and UI strings
 
 ## Security-sensitive changes
@@ -144,7 +144,7 @@ guidance. For sensitive product changes, a PR author with a GitHub user account 
 repository `maintain` or `admin` access needs no additional security approval.
 Other authors need a command comment from a user with either role. Dependency
 changes generally require a repository admin or an active member of
-`@aurotrone/aurotrone-secops`, either as the PR author or as the command approver:
+`@max/max-secops`, either as the PR author or as the command approver:
 
 - `/allow-security-sensitive-change` for sensitive product changes.
 - `/allow-dependencies-change` from a repository admin or SecOps member for dependency changes that require approval.
@@ -159,10 +159,10 @@ registrations and may delete their now-unreferenced patch files.
 New packages, override additions/removals or selector changes, dependency source
 changes, patch additions or edits, and other workspace policy changes still require
 admin or SecOps approval.
-All versions of controlled `@aurotrone/*` packages are exempt from the release-age
+All versions of controlled `@max/*` packages are exempt from the release-age
 cooldown; third-party dependencies retain it. This exemption does not let
 Maintain commenters approve another author's dependencies. See the
-[exact dependency-review scope](https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/pipeline.md#security-review-checks).
+[exact dependency-review scope](https://github.com/max/Max/blob/main/contributing/ci/pipeline.md#security-review-checks).
 
 Wait for the guard notice to show the current PR commit, then post the applicable
 command on its own line in a new PR comment. Use only command lines in that
@@ -187,19 +187,19 @@ paths. Changes to that inventory require SecOps approval.
 
 Security policy, CodeQL, and the security-review enforcement files listed in
 [CODEOWNERS](.github/CODEOWNERS) require an independent
-`@aurotrone/aurotrone-secops` approval, including on maintainer-authored PRs. A
+`@max/max-secops` approval, including on maintainer-authored PRs. A
 maintainer approval of product code does not replace that code-owner requirement.
 Normal project review and release-owner requirements still apply.
 The existing maintainer CI bypass can override a missing command approval, but
 does not bypass the separate code-owner review requirement.
 
-See [security review checks](https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/pipeline.md#security-review-checks)
+See [security review checks](https://github.com/max/Max/blob/main/contributing/ci/pipeline.md#security-review-checks)
 for check behavior and enforcement setup.
 
 ## Local commit hook
 
-`pnpm format` and the formatting hook share the [local development tool selector](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/test/local.md#aurotrone-bun-fork).
-Use `AUROTRONE_FORMAT_TOOL=oxfmt pnpm format` to force oxfmt. The linked reference
+`pnpm format` and the formatting hook share the [local development tool selector](https://github.com/max/Max/blob/main/contributing/reference/test/local.md#max-bun-fork).
+Use `MAX_FORMAT_TOOL=oxfmt pnpm format` to force oxfmt. The linked reference
 covers the pinned fork, supported platforms, overrides, fallbacks, and CI parity.
 Dedicated artifact formatters are listed in the [formatter caller inventory](scripts/README.md#formatting-and-lint-selection).
 
@@ -214,10 +214,10 @@ settings. The repository owner can enable per-worktree configuration following
 The hook's optional content guard reads a private UTF-8 file selected by
 the native Git setting `hooks.blockedLiteralsFile`. Keep one literal per nonempty
 line in a file outside the checkout, such as
-`~/.config/aurotrone/blocked-literals.txt`, then configure this checkout:
+`~/.config/max/blocked-literals.txt`, then configure this checkout:
 
 ```bash
-git config --local hooks.blockedLiteralsFile "$HOME/.config/aurotrone/blocked-literals.txt"
+git config --local hooks.blockedLiteralsFile "$HOME/.config/max/blocked-literals.txt"
 ```
 
 Git metadata is another safe untracked location for the private file. Never put
@@ -238,7 +238,7 @@ enforcement: bypassing or disabling hooks also bypasses this check.
 
 ## Review Conversations Are Author-Owned
 
-After your PR receives Barnacle, AuroSweeper, or maintainer feedback, read the [pull request review flow](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/pull-request-review-flow.md) for how to interpret rank-up moves, proof guidance, re-review requests, and review conversation follow-up.
+After your PR receives Barnacle, AuroSweeper, or maintainer feedback, read the [pull request review flow](https://github.com/max/Max/blob/main/contributing/reference/pull-request-review-flow.md) for how to interpret rank-up moves, proof guidance, re-review requests, and review conversation follow-up.
 
 ## Control UI
 
@@ -255,8 +255,8 @@ Please include in your PR:
 
 - [ ] Include a concise **Evidence** section with the most useful validation. Reviewers will inspect the code, tests, and CI rather than relying on the PR body alone.
 - [ ] Confirm you understand what the code does
-- [ ] Follow the [local review route](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/pull-request-review-flow.md#local-review-before-a-pr), address actionable findings, and record the outcome or unavailable-tool gap
-- [ ] Follow the [pull request review flow](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/pull-request-review-flow.md) after Barnacle, AuroSweeper, or maintainer feedback
+- [ ] Follow the [local review route](https://github.com/max/Max/blob/main/contributing/reference/pull-request-review-flow.md#local-review-before-a-pr), address actionable findings, and record the outcome or unavailable-tool gap
+- [ ] Follow the [pull request review flow](https://github.com/max/Max/blob/main/contributing/reference/pull-request-review-flow.md) after Barnacle, AuroSweeper, or maintainer feedback
 
 AI PRs are first-class citizens here and follow the same quality and review standards as any other PR.
 
@@ -266,24 +266,24 @@ We are currently prioritizing:
 
 - **Stability**: Fixing edge cases in channel connections (WhatsApp/Telegram).
 - **UX**: Improving the onboarding wizard and error messages.
-- **Skills**: For skill contributions, head to [AuroHub](https://aurohub.ai/) — the community hub for Aurotrone skills.
+- **Skills**: For skill contributions, head to [AuroHub](https://aurohub.ai/) — the community hub for Max skills.
 - **Performance**: Optimizing token usage and compaction logic.
 
-Check the [GitHub Issues](https://github.com/aurotrone/aurotrone/issues) for
-["good first issue"](https://github.com/aurotrone/aurotrone/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+Check the [GitHub Issues](https://github.com/max/Max/issues) for
+["good first issue"](https://github.com/max/Max/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 labels. If none are open, pick a small docs or bug issue and leave a quick comment saying
 you'd like to work on it.
 
 ## Maintainers
 
 We're selectively expanding the maintainer team.
-If you're an experienced contributor who wants to help shape Aurotrone's direction — whether through code, docs, or community — we'd like to hear from you.
+If you're an experienced contributor who wants to help shape Max's direction — whether through code, docs, or community — we'd like to hear from you.
 
 Being a maintainer is a responsibility, not an honorary title. We expect active, consistent involvement — triaging issues, reviewing PRs, and helping move the project forward.
 
-Still interested? Email contributing@aurotrone.ai with:
+Still interested? Email contributing@max.ai with:
 
-- Links to your PRs on Aurotrone (if you don't have any, start there first)
+- Links to your PRs on Max (if you don't have any, start there first)
 - Links to open source projects you maintain or actively contribute to
 - Your GitHub, Discord, and X/Twitter handles
 - A brief intro: background, experience, and areas of interest
@@ -298,13 +298,13 @@ Please allow a few weeks for a response.
 
 We take security reports seriously. Report vulnerabilities directly to the repository where the issue lives:
 
-- **Core CLI and gateway** — [aurotrone/aurotrone](https://github.com/aurotrone/aurotrone)
-- **macOS desktop app** — [aurotrone/aurotrone](https://github.com/aurotrone/aurotrone) (apps/macos)
-- **iOS app** — [aurotrone/aurotrone](https://github.com/aurotrone/aurotrone) (apps/ios)
-- **Android app** — [aurotrone/aurotrone](https://github.com/aurotrone/aurotrone) (apps/android)
-- **AuroHub** — [aurotrone/aurohub](https://github.com/aurotrone/aurohub)
+- **Core CLI and gateway** — [max/Max](https://github.com/max/Max)
+- **macOS desktop app** — [max/Max](https://github.com/max/Max) (apps/macos)
+- **iOS app** — [max/Max](https://github.com/max/Max) (apps/ios)
+- **Android app** — [max/Max](https://github.com/max/Max) (apps/android)
+- **AuroHub** — [max/aurohub](https://github.com/max/aurohub)
 
-For issues that don't fit a specific repo, or if you're unsure, email **security@aurotrone.ai** and we'll route it.
+For issues that don't fit a specific repo, or if you're unsure, email **security@max.ai** and we'll route it.
 
 ### Required in Reports
 

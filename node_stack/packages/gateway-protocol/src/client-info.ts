@@ -1,23 +1,23 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 
 export const GATEWAY_CLIENT_IDS = {
   WEBCHAT_UI: "webchat-ui",
-  CONTROL_UI: "aurotrone-control-ui",
-  BROWSER_COPILOT: "aurotrone-browser-copilot",
-  TUI: "aurotrone-tui",
+  CONTROL_UI: "max-control-ui",
+  BROWSER_COPILOT: "max-browser-copilot",
+  TUI: "max-tui",
   WEBCHAT: "webchat",
   CLI: "cli",
   GATEWAY_CLIENT: "gateway-client",
-  MACOS_APP: "aurotrone-macos",
-  LINUX_APP: "aurotrone-linux",
-  IOS_APP: "aurotrone-ios",
-  WATCHOS_APP: "aurotrone-watchos",
-  ANDROID_APP: "aurotrone-android",
+  MACOS_APP: "max-macos",
+  LINUX_APP: "max-linux",
+  IOS_APP: "max-ios",
+  WATCHOS_APP: "max-watchos",
+  ANDROID_APP: "max-android",
   NODE_HOST: "node-host",
-  WORKER: "aurotrone-worker",
+  WORKER: "max-worker",
   TEST: "test",
   FINGERPRINT: "fingerprint",
-  PROBE: "aurotrone-probe",
+  PROBE: "max-probe",
 } as const;
 
 export type GatewayClientId = (typeof GATEWAY_CLIENT_IDS)[keyof typeof GATEWAY_CLIENT_IDS];

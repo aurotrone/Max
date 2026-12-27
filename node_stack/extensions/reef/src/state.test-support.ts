@@ -9,21 +9,21 @@ import type {
   PluginStateOperation,
   PluginStateOperationDefinitions,
   PluginStateOperationReceipt,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateKeyedStoreV2ForTests,
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { expect, vi } from "vitest";
 
 type OperationStore = Pick<PluginStateKeyedStore<unknown, 2>, "createOperation">;
 
 export function createRuntime(stateDir: string | NodeJS.ProcessEnv) {
-  const env = typeof stateDir === "string" ? { AUROTRONE_STATE_DIR: stateDir } : stateDir;
+  const env = typeof stateDir === "string" ? { MAX_STATE_DIR: stateDir } : stateDir;
   const runtime = createPluginRuntimeMock();
   const stateStores: OperationStore[] = [];
   runtime.state.openSyncKeyedStore = <T>(options: OpenKeyedStoreOptions) =>
@@ -103,13 +103,13 @@ export async function expectReefStateOperationError(
 
 export function createStateTestDirectory(): string {
   resetPluginStateStoreForTests();
-  return fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-reef-state-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "max-reef-state-"));
 }
 
 export async function cleanupStateTestDirectory(stateDir: string): Promise<void> {
   vi.useRealTimers();
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   fs.rmSync(stateDir, { recursive: true, force: true });
 }

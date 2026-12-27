@@ -5,8 +5,8 @@ on:
     branches: [main]
     paths: &apple_node_native_paths
       - ".github/workflows/apple-node-native.yml"
-      - "crates/aurotrone-iroh-ffi/**"
-      - "apps/shared/AurotroneKit/**"
+      - "crates/max-iroh-ffi/**"
+      - "apps/shared/MaxKit/**"
       - "apps/shared/mermaid/**"
       - "packages/gateway-protocol/**"
       - "packages/mermaid-renderer/**"
@@ -52,15 +52,15 @@ jobs:
 
       - name: Prepare Swift build inputs
         run: |
-          pnpm install --frozen-lockfile --filter '@aurotrone/mermaid-renderer...' --filter '@aurotrone/gateway-protocol...'
+          pnpm install --frozen-lockfile --filter '@max/mermaid-renderer...' --filter '@max/gateway-protocol...'
           node scripts/prepare-apple-mermaid.mjs
 
       - name: Test default build without native artifact
         env:
-          AUROTRONE_IROH_NATIVE: "0"
+          MAX_IROH_NATIVE: "0"
         run: |
-          test ! -e crates/aurotrone-iroh-ffi/dist/apple/AurotroneIrohFFI.xcframework
-          swift test --package-path apps/shared/AurotroneKit --filter AurotroneIDNode
+          test ! -e crates/max-iroh-ffi/dist/apple/MaxIrohFFI.xcframework
+          swift test --package-path apps/shared/MaxKit --filter MaxIDNode
 
       - name: Install pinned Rust and macOS targets on CI only
         run: |
@@ -73,10 +73,10 @@ jobs:
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin
 
       - name: Build same-revision bindings and macOS XCFramework
-        working-directory: crates/aurotrone-iroh-ffi
+        working-directory: crates/max-iroh-ffi
         env:
           # iOS slices build in the FFI workflow; this adapter/runtime gate remains macOS-only.
-          AUROTRONE_IROH_APPLE_PLATFORMS: macos
+          MAX_IROH_APPLE_PLATFORMS: macos
         run: |
           scripts/generate-bindings.sh
           git diff --exit-code -- generated
@@ -85,7 +85,7 @@ jobs:
 
       - name: Test native Swift package and opted-in adapter
         env:
-          AUROTRONE_IROH_NATIVE: "1"
+          MAX_IROH_NATIVE: "1"
         run: |
-          swift test --package-path crates/aurotrone-iroh-ffi
-          swift test --package-path apps/shared/AurotroneKit --filter AurotroneIDNode
+          swift test --package-path crates/max-iroh-ffi
+          swift test --package-path apps/shared/MaxKit --filter MaxIDNode

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { installDurableServiceCli } from "../daemon/durable-service-entrypoint.js";
 import type { GatewayService, GatewayServiceCommandConfig } from "../daemon/service-types.js";
 import { buildGatewayInstallPlan } from "./daemon-install-helpers.js";
@@ -9,7 +9,7 @@ export async function prepareGatewayServiceInstall(params: {
   service: GatewayService;
   selection: Awaited<ReturnType<typeof resolveGatewaySetupRuntime>>;
   existingCommand: GatewayServiceCommandConfig | null;
-  config: AurotroneConfig;
+  config: MaxConfig;
   port: number;
   warn: DaemonInstallWarnFn;
 }) {

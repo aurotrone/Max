@@ -32,10 +32,10 @@ try {
     PATH: process.env.PATH,
     TMPDIR: root,
     CI: "true",
-    AUROTRONE_HOME: home,
-    AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"),
-    AUROTRONE_PROFILE: path.basename(root),
-    AUROTRONE_GIT_DIR: checkout,
+    MAX_HOME: home,
+    MAX_STATE_DIR: path.join(home, ".max"),
+    MAX_PROFILE: path.basename(root),
+    MAX_GIT_DIR: checkout,
     npm_config_prefix: prefix,
     npm_config_cache: path.join(root, "cache"),
     npm_config_audit: "false",
@@ -49,10 +49,10 @@ try {
   const after = buildInfo(candidate);
   assert.notEqual(before.buildId, after.buildId);
   execFileSync("npm", ["install", "--global", "--prefix", prefix, source], { cwd: root, env });
-  const cli = path.join(prefix, "bin/aurotrone");
+  const cli = path.join(prefix, "bin/max");
   const installed = () =>
     JSON.parse(
-      fs.readFileSync(path.join(prefix, "lib/node_modules/aurotrone/dist/build-info.json"), "utf8"),
+      fs.readFileSync(path.join(prefix, "lib/node_modules/max/dist/build-info.json"), "utf8"),
     );
   assert.equal(installed().buildId, before.buildId);
   execFileSync(cli, ["setup", "--baseline", "--workspace", path.join(root, "workspace")], {

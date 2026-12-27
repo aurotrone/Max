@@ -1,6 +1,6 @@
-import { probePathCaseInsensitiveSync } from "@aurotrone/fs-safe/advanced";
+import { probePathCaseInsensitiveSync } from "@max/fs-safe/advanced";
 
-export { probePathCaseInsensitiveSync as tryResolvePathCaseInsensitive } from "@aurotrone/fs-safe/advanced";
+export { probePathCaseInsensitiveSync as tryResolvePathCaseInsensitive } from "@max/fs-safe/advanced";
 
 export function swapAsciiCase(value: string): string {
   return value.replace(/[A-Za-z]/g, (char) => {

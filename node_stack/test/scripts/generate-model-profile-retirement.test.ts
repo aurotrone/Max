@@ -15,9 +15,9 @@ afterEach(() => files.clear());
 
 const root = new URL("../../", import.meta.url);
 const table = "src/plugins/provider-manifest-defaults.generated.ts";
-const manifest = "extensions/deepseek/aurotrone.plugin.json";
+const manifest = "extensions/deepseek/max.plugin.json";
 const active = {
-  profileId: "aurotrone/deepseek-v4-flash",
+  profileId: "max/deepseek-v4-flash",
   pluginId: "deepseek",
   providerCatalogEntry: "./provider-discovery.ts",
   provider: "deepseek",
@@ -43,7 +43,7 @@ function publish(bindings: (typeof active)[], level?: string) {
 }
 
 it.each([
-  { change: "removed", bindings: [{ ...prior, profileId: "aurotrone/removed" }] },
+  { change: "removed", bindings: [{ ...prior, profileId: "max/removed" }] },
   { change: "retargeted", bindings: [prior] },
   { change: "partially retired", bindings: [active, prior] },
 ])(
@@ -52,7 +52,7 @@ it.each([
     publish(bindings, "high");
     for (let attempt = 0; attempt < 2; attempt++) {
       await expect(generateModelProfileModules()).rejects.toThrow(
-        /Obsolete profile default in .*deepseek.*aurotrone\.plugin\.json for deepseek\/former-model/,
+        /Obsolete profile default in .*deepseek.*max\.plugin\.json for deepseek\/former-model/,
       );
     }
   },
@@ -70,15 +70,15 @@ it.each([undefined, "low"])(
 );
 
 it("allows another profile to take over the same manifest row", async () => {
-  const bytes = publish([{ ...active, profileId: "aurotrone/previous" }]);
+  const bytes = publish([{ ...active, profileId: "max/previous" }]);
   const outputs = await generateModelProfileModules();
   expect(outputs.get(manifest)).toBe(bytes);
   expect(outputs.get(table)).toContain(active.profileId);
-  expect(outputs.get(table)).not.toContain("aurotrone/previous");
+  expect(outputs.get(table)).not.toContain("max/previous");
 });
 
 it("finds the retired owner by plugin ID even when its directory and provider differ", async () => {
-  const owner = new URL("extensions/kimi-coding/aurotrone.plugin.json", root);
+  const owner = new URL("extensions/kimi-coding/max.plugin.json", root);
   const plugin = JSON.parse(readFileSync(owner, "utf8"));
   plugin.modelCatalog.providers.alternate = {
     models: [{ id: prior.model, compat: { defaultThinkingLevel: "high" } }],
@@ -98,6 +98,6 @@ it("rejects a stale scalar even when another provider in the same plugin still o
   };
   files.set(path.href, JSON.stringify(plugin));
   await expect(generateModelProfileModules()).rejects.toThrow(
-    /Obsolete profile default in .*deepseek.*aurotrone\.plugin\.json for retired\/deepseek-v4-flash/,
+    /Obsolete profile default in .*deepseek.*max\.plugin\.json for retired\/deepseek-v4-flash/,
   );
 });

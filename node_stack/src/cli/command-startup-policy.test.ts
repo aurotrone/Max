@@ -17,7 +17,7 @@ it("leaves reset config and state preparation to onboarding", () => {
   expect(resolvePolicy("onboard").skipConfigGuard).toBe(false);
   for (const command of ["onboard", "setup"]) {
     for (const params of [
-      { argv: ["node", "aurotrone", command, "--reset"] },
+      { argv: ["node", "max", command, "--reset"] },
       { options: { reset: true } },
     ]) {
       expect(resolvePolicy(command, params)).toMatchObject({
@@ -43,7 +43,7 @@ it("maps the static skip policy to config admission", () => {
   expect(resolvePolicy("config file").skipConfigGuard).toBe(true);
 });
 it("uses process env banner suppression when startup env is omitted", () => {
-  vi.stubEnv("AUROTRONE_HIDE_BANNER", "1");
+  vi.stubEnv("MAX_HIDE_BANNER", "1");
   expect(resolvePolicy("status").hideBanner).toBe(true);
   expect(resolvePolicy("status", { env: {} }).hideBanner).toBe(false);
 });

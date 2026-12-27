@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe("Gateway host lifeline", () => {
   it.each([undefined, "unsupported"])("leaves stdin untouched for %s", (value) => {
-    vi.stubEnv("AUROTRONE_GATEWAY_HOST_LIFELINE", value);
+    vi.stubEnv("MAX_GATEWAY_HOST_LIFELINE", value);
     const stdin = vi.spyOn(process, "stdin", "get");
     const stop = vi.fn();
     expect(installGatewayHostLifeline(stop)).toBeUndefined();
@@ -26,7 +26,7 @@ describe("Gateway host lifeline", () => {
   it.each(["EOF", "error", "already closed"])(
     "requests one stop when the host pipe reaches %s",
     async (reason) => {
-      vi.stubEnv("AUROTRONE_GATEWAY_HOST_LIFELINE", "stdin");
+      vi.stubEnv("MAX_GATEWAY_HOST_LIFELINE", "stdin");
       const input = new PassThrough();
       Object.defineProperty(process, "stdin", { configurable: true, get: () => input });
       if (reason === "already closed") {
@@ -48,7 +48,7 @@ describe("Gateway host lifeline", () => {
   );
 
   it("releases its stream listeners when the Gateway stops first", () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_HOST_LIFELINE", "stdin");
+    vi.stubEnv("MAX_GATEWAY_HOST_LIFELINE", "stdin");
     const input = new PassThrough();
     Object.defineProperty(process, "stdin", { configurable: true, get: () => input });
     const stop = vi.fn();

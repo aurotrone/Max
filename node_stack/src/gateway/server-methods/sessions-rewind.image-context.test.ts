@@ -1,12 +1,12 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { convertToLlm } from "../../agents/sessions/messages.js";
 import { SessionManager } from "../../agents/sessions/session-manager.js";
 import { loadTranscriptEvents } from "../../config/sessions/session-accessor.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { readPersistedMediaFacts } from "../../media/media-facts.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { sessionRewindHandlers } from "./sessions-rewind.js";
 import {
   cfg,
@@ -31,7 +31,7 @@ function imageTurn(count: number) {
       { type: "text" as const, text: "Compare these " + count + " images." },
       ...retained.map(({ data }) => ({ type: "image" as const, data, mimeType: "image/png" })),
     ],
-    __aurotrone: {
+    __max: {
       media: retained.map(({ path }) => ({ path, contentType: "image/png" })),
     },
   };
@@ -56,10 +56,10 @@ function contextImages(messages: Awaited<ReturnType<typeof modelContext>>) {
 }
 
 it("excludes the persisted rejected image branch from model context after rewind and resend", async () => {
-  await withAurotroneTestState({ label: "rewind-image-context" }, async (state) => {
+  await withMaxTestState({ label: "rewind-image-context" }, async (state) => {
     await state.writeConfig(cfg);
     const source = await seedMessageCutSource();
-    const scope = { ...source, storePath: resolveAurotroneAgentSqlitePath(source) };
+    const scope = { ...source, storePath: resolveMaxAgentSqlitePath(source) };
     const original = await SessionManager.openAsync(scope);
     const rejectedId = await original.appendMessageAsync(imageTurn(5));
 

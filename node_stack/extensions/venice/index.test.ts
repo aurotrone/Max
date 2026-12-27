@@ -3,9 +3,9 @@ import {
   type Context,
   createAssistantMessageEventStream,
   type Model,
-} from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { makeAgentAssistantMessage } from "max/plugin-sdk/test-fixtures";
 import { expect, it } from "vitest";
 import { captureProviderRequestPayload } from "../test-support/provider-request-payload.test-support.js";
 import plugin from "./index.js";
@@ -128,7 +128,7 @@ it.each([
 
 it("classifies only the cataloged Venice GPT-5 route for embedded prompts", async () => {
   const provider = await registerSingleProviderPlugin(plugin);
-  const promptClass = "aurotrone:gpt-5-prompt";
+  const promptClass = "max:gpt-5-prompt";
   const ctx = {
     provider: "venice",
     modelId: "openai-gpt-56-sol",

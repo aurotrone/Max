@@ -13,7 +13,7 @@ import type {
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "../src/config/config.js";
 import {
   mintMessageActionTurnCapability,
@@ -33,8 +33,8 @@ import { loadBundledPluginFacade } from "../src/test-utils/bundled-plugin-public
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "./helpers/tls-fixture.js";
 
 const transport = vi.hoisted(() => ({ agent: undefined as Agent | undefined }));
-vi.mock("aurotrone/plugin-sdk/extension-shared", async (original) => {
-  const actual = await original<typeof import("aurotrone/plugin-sdk/extension-shared")>();
+vi.mock("max/plugin-sdk/extension-shared", async (original) => {
+  const actual = await original<typeof import("max/plugin-sdk/extension-shared")>();
   return { ...actual, resolveAmbientNodeProxyAgent: async () => transport.agent };
 });
 
@@ -89,7 +89,7 @@ function createOriginatingRun(currentChat = CURRENT) {
     },
     toolContext,
     revokeTurn: () => revokeMessageActionTurnCapability(turnCapability),
-    createTool: (config: AurotroneConfig) =>
+    createTool: (config: MaxConfig) =>
       wrapToolWithGatewayCallerIdentity(
         createMessageTool({
           agentId: "main",
@@ -291,7 +291,7 @@ afterAll(async () => {
   await new Promise<void>((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
   });
-  vi.doUnmock("aurotrone/plugin-sdk/extension-shared");
+  vi.doUnmock("max/plugin-sdk/extension-shared");
   vi.resetModules();
 });
 
@@ -301,7 +301,7 @@ function createFixture(
     currentChat?: string;
   } = {},
 ) {
-  vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "0");
+  vi.stubEnv("MAX_PROXY_ACTIVE", "0");
   appId = `cli_feishu_${randomUUID()}`;
   const stickerSets: Record<string, Record<string, string[]>> = {
     [appId]: { file_allowed: ["thumbs up"] },
@@ -320,7 +320,7 @@ function createFixture(
     actions: { reactions: true, sticker: true },
     stickerSets,
   };
-  const cfg = { channels: { feishu: settings } } satisfies AurotroneConfig;
+  const cfg = { channels: { feishu: settings } } satisfies MaxConfig;
   const run = createOriginatingRun(options.currentChat);
   runs.push(run);
   const owner = createPluginRegistry({
@@ -654,7 +654,7 @@ it("rejects a configured account disabled after local message-tool creation", as
         accounts: { default: { enabled: true } },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   setRuntimeConfigSnapshot(cfg, cfg);
   const tool = fixture.run.createTool(cfg);
   cfg.channels.feishu.accounts.default.enabled = false;

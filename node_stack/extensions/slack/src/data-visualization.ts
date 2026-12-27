@@ -1,11 +1,11 @@
 import type { Block } from "@slack/web-api";
-import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
+import { isStringArray } from "max/plugin-sdk/collection-input-runtime";
 import {
   normalizeMessagePresentation,
   renderMessagePresentationChartFallbackText,
   type MessagePresentationChartBlock,
-} from "aurotrone/plugin-sdk/interactive-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/interactive-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { escapeSlackMrkdwn } from "./monitor/mrkdwn.js";
 import { renderSlackMessagePresentationChartFallbackText } from "./presentation-fallback.js";
 

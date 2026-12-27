@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import {
   listConfiguredMcpServers,
@@ -25,7 +25,7 @@ const { mockReadSourceConfigSnapshot, mockReplaceConfigFile } = vi.hoisted(() =>
     const paths = await import("node:path");
     return {
       fileSystem,
-      configPath: paths.join(process.env.AUROTRONE_STATE_DIR ?? "", "aurotrone.json"),
+      configPath: paths.join(process.env.MAX_STATE_DIR ?? "", "max.json"),
     };
   }
   return {
@@ -75,18 +75,18 @@ async function withMcpConfigHome<T>(
 ) {
   return await withTempHome(
     async (home) => {
-      const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+      const configPath = path.join(home, ".max", "max.json");
       await fs.mkdir(path.dirname(configPath), { recursive: true });
       await fs.writeFile(configPath, JSON.stringify(config, null, 2), "utf-8");
       return await fn({ configPath });
     },
     {
-      prefix: "aurotrone-mcp-config-",
+      prefix: "max-mcp-config-",
       skipSessionCleanup: true,
       env: {
-        AUROTRONE_CONFIG_PATH: undefined,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_CONFIG_PATH: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
       },
     },
   );

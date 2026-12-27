@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as configModule from "../../config/config.js";
@@ -7,7 +7,7 @@ import {
   getRuntimeConfigAppliedHash,
   setRuntimeConfigAppliedHash,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resetAgentRunRegistryForTest } from "../../infra/agent-run-registry.js";
 import { resetPluginStateStoreForTests } from "../../plugin-state/plugin-state-store.js";
 import { getCommandLaneSnapshot } from "../../process/command-queue.js";
@@ -79,7 +79,7 @@ export const defaultClient = {
   connect: { device: { id: "device-test" } },
 } as GatewayClient;
 
-export const verifiedConfig: AurotroneConfig = {
+export const verifiedConfig: MaxConfig = {
   agents: { defaults: { model: "openai/gpt-5.5@openai:verified" } },
   auth: { profiles: { "openai:verified": { provider: "openai", mode: "api_key" } } },
 };
@@ -148,7 +148,7 @@ export function useSystemAgentGatewayTestFixture() {
       auditSequence: 0,
     });
     greetingMocks.resolveSystemAgentGreeting.mockResolvedValue(
-      "I'm Aurotrone. All systems nominal.",
+      "I'm Max. All systems nominal.",
     );
     onboardingWelcomeMocks.buildOnboardingWelcome.mockResolvedValue({
       text: "Inference is ready. Let's finish setup.",
@@ -180,8 +180,8 @@ export async function callChat(
   client: GatewayClient | null = defaultClient,
 ): Promise<RespondCall> {
   const { calls, respond } = makeRespond();
-  await systemAgentHandler("aurotrone.chat")({
-    req: { type: "req", id: "system-agent-chat", method: "aurotrone.chat" },
+  await systemAgentHandler("max.chat")({
+    req: { type: "req", id: "system-agent-chat", method: "max.chat" },
     params,
     respond,
     context,

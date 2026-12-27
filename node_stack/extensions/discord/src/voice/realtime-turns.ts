@@ -1,4 +1,4 @@
-import type { DiscordAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { DiscordAccountConfig } from "max/plugin-sdk/config-contracts";
 import {
   isRealtimeVoiceAudioAudible,
   isRealtimeVoiceWakeNameRequired,
@@ -7,8 +7,8 @@ import {
   type RealtimeVoiceActivationNameTranscriptResult,
   type RealtimeVoiceBridgeSession,
   type RealtimeVoiceWakeNamePolicy,
-} from "aurotrone/plugin-sdk/realtime-voice";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/realtime-voice";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import { createDiscordPcmToRealtimeConverter } from "./audio.js";
 import type { DiscordRealtimePlaybackPort } from "./realtime-playback.js";
 import { mergeRealtimePartialTranscript } from "./realtime-transcript.js";

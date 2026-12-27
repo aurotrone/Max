@@ -1,9 +1,9 @@
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
-import { danger } from "aurotrone/plugin-sdk/runtime-env";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { enqueueKeyedTask } from "max/plugin-sdk/keyed-async-queue";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
+import { danger } from "max/plugin-sdk/runtime-env";
 import {
   type Client,
   GatewayDispatchEvents,
@@ -44,7 +44,7 @@ import { resolveFetchedDiscordThreadLikeChannelContext } from "./thread-channel-
 import { closeDiscordThreadSessions } from "./thread-session-close.js";
 export { DiscordReactionListener, DiscordReactionRemoveListener } from "./listeners.reactions.js";
 
-type Logger = ReturnType<typeof import("aurotrone/plugin-sdk/runtime-env").createSubsystemLogger>;
+type Logger = ReturnType<typeof import("max/plugin-sdk/runtime-env").createSubsystemLogger>;
 
 type DiscordRawMessageEvent = ListenerDataByEvent[GatewayDispatchEvents.MessageCreate];
 export type DiscordMessageEvent = DiscordMessageDispatchData;
@@ -190,7 +190,7 @@ export class DiscordPresenceListener {
 
   constructor(
     private readonly params: {
-      cfg: AurotroneConfig;
+      cfg: MaxConfig;
       logger?: Logger;
       accountId: string;
       botUserId?: string;
@@ -590,7 +590,7 @@ export class DiscordThreadUpdateListener {
   private readonly rejoinClaims = new Map<string, true>();
 
   constructor(
-    private cfg: AurotroneConfig,
+    private cfg: MaxConfig,
     private logger?: Logger,
   ) {}
 
@@ -647,7 +647,7 @@ type ThreadDeleteEvent = ListenerDataByEvent[GatewayDispatchEvents.ThreadDelete]
 export class DiscordThreadDeleteListener {
   readonly type = GatewayDispatchEvents.ThreadDelete;
   constructor(
-    private cfg: AurotroneConfig,
+    private cfg: MaxConfig,
     private accountId: string,
     private logger?: Logger,
   ) {}

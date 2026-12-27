@@ -62,7 +62,7 @@ if (!child) {
   const catalog = Array.from({ length: 160 }, (_, index) => ({
     name: `tool_${index}`,
     callableName: `tool_${index}`,
-    source: "aurotrone",
+    source: "max",
     description: "Synthetic tool description ".repeat(8),
   }));
   const { prepareCodeModeNodeCatalog } = await import("../../src/agents/code-mode-node-input.js");

@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { Result } from "@aurotrone/normalization-core/result";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import type { Result } from "@max/normalization-core/result";
 import type { ErrorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { isCliPartialOutputRejected } from "../../agents/failover/error.js";
 import { isAgentRunDirectAbortReason } from "../../agents/run-termination.js";

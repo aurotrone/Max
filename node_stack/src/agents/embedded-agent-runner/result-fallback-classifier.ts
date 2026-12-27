@@ -1,4 +1,4 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import { getReplyPayloadMetadata } from "../../auto-reply/reply-payload.js";
 import { readAgentTerminalPayloadSnapshot } from "../agent-terminal-snapshot.js";
 import { classifyFailoverReason, isProviderRequestSizeCeilingError } from "../failover/classify.js";

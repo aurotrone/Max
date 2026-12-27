@@ -9,23 +9,23 @@ import {
   openFixtureReceiptChannel,
 } from "./helpers/fixture-receipts.js";
 import { storeLiveApiKeyProfile } from "./helpers/live-api-key-profile.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
-const model = process.env.AUROTRONE_LIVE_KNOWLEDGE_SCRIBE_MODEL;
+const model = process.env.MAX_LIVE_KNOWLEDGE_SCRIBE_MODEL;
 
 it.skipIf(!isLiveTestEnabled() || !model)(
   "learns from the remaining conversation when a listed session disappears",
   { timeout: 900_000 },
   async ({ signal }) => {
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "knowledge-scribe-missing-history",
       signal,
       env: {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_SKIP_CRON: "0",
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_SKIP_CRON: "0",
         OPENAI_API_KEY: process.env.OPENAI_API_KEY,
         OPENAI_BASE_URL: process.env.OPENAI_BASE_URL,
       },
@@ -79,7 +79,7 @@ export default { id: "history-barrier", register(api) {
               workspace: instance.state.workspaceDir,
               timeoutSeconds: 600,
               model: { primary: model },
-              models: { [model!]: { agentRuntime: { id: "aurotrone" } } },
+              models: { [model!]: { agentRuntime: { id: "max" } } },
             },
           },
           plugins: {

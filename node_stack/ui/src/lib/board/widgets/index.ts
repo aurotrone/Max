@@ -11,7 +11,7 @@ registerSessionProgressEnglish();
 const CORE_BOARD_WIDGET_ELEMENTS = [
   {
     kind: "session:progress",
-    tagName: "aurotrone-session-progress-widget",
+    tagName: "max-session-progress-widget",
     get label() {
       return t("sessionProgressCard.widgetLabel");
     },
@@ -20,7 +20,7 @@ const CORE_BOARD_WIDGET_ELEMENTS = [
   },
   {
     kind: "session:report",
-    tagName: "aurotrone-report-widget",
+    tagName: "max-report-widget",
     get label() {
       return t("board.widget.kindReport");
     },
@@ -29,7 +29,7 @@ const CORE_BOARD_WIDGET_ELEMENTS = [
   },
   {
     kind: "session:website",
-    tagName: "aurotrone-website-widget",
+    tagName: "max-website-widget",
     get label() {
       return t("board.widget.kindWebsite");
     },
@@ -38,7 +38,7 @@ const CORE_BOARD_WIDGET_ELEMENTS = [
   },
   {
     kind: "browser:dashboard",
-    tagName: "aurotrone-browser-dashboard-widget",
+    tagName: "max-browser-dashboard-widget",
     get label() {
       return t("board.widget.kindBrowserDashboard");
     },

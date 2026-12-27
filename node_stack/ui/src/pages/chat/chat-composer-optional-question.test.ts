@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it } from "vitest";
 import { waitForSolid } from "../../test-helpers/solid-settle.ts";
 import {
@@ -29,14 +29,14 @@ it.each(["draft", "focus"])(
     props.messages = [
       {
         role: "assistant",
-        aurotroneAsyncDelivery: { itemId: "audience", questions: [{ title: "Which audience?" }] },
+        maxAsyncDelivery: { itemId: "audience", questions: [{ title: "Which audience?" }] },
       },
     ];
     const read = async (collapsed: boolean | null) => {
       renderComposerInto(container, props);
       return waitForSolid(() => {
         const panel = container.querySelector<ChatQuestionPanel>(
-          "aurotrone-chat-question-panel",
+          "max-chat-question-panel",
         )?.props;
         expect(panel ? panel.model.collapsed : null).toBe(collapsed);
         return panel;

@@ -1,9 +1,9 @@
 # Directory copying and cloning
 
-`@aurotrone/fs-safe/copy` materializes independent, caller-owned directory trees. `copyTree` prefers native copy-on-write operations by default, can require cloning, or can copy regular file bytes without cloning or copy offload.
+`@max/fs-safe/copy` materializes independent, caller-owned directory trees. `copyTree` prefers native copy-on-write operations by default, can require cloning, or can copy regular file bytes without cloning or copy offload.
 
 ```ts
-import { copyTree, createCloneSource, probeTreeClone } from "@aurotrone/fs-safe/copy";
+import { copyTree, createCloneSource, probeTreeClone } from "@max/fs-safe/copy";
 
 const parent = "/srv/worktrees";
 const backend = probeTreeClone(parent);
@@ -96,13 +96,13 @@ All input paths must be absolute and valid before native availability is checked
 
 ## Borrowed FileHandle transfers
 
-`copyFileHandle` from `@aurotrone/fs-safe/advanced` copies bytes between two
+`copyFileHandle` from `@max/fs-safe/advanced` copies bytes between two
 already-open regular files. Use it when a snapshot or materialization owner
 has admitted the source and opened its own destination:
 
 ```ts
 import { createHash } from "node:crypto";
-import { copyFileHandle } from "@aurotrone/fs-safe/advanced";
+import { copyFileHandle } from "@max/fs-safe/advanced";
 
 const digest = createHash("sha256");
 const bytes = await copyFileHandle(sourceHandle, targetHandle, {
@@ -162,7 +162,7 @@ zero-origin byte transfer for borrowed numeric descriptors. It shares
 `CopyFileHandleOptions` and returns the copied byte count synchronously:
 
 ```ts
-import { copyFileDescriptorSync } from "@aurotrone/fs-safe/advanced";
+import { copyFileDescriptorSync } from "@max/fs-safe/advanced";
 
 const bytes = copyFileDescriptorSync(sourceFd, targetFd, {
   maxBytes: expectedSize,
@@ -222,12 +222,12 @@ Run `node benchmarks/clone.mjs SOURCE DESTINATION_PARENT` after `pnpm build` to 
 
 ## Synchronous guarded file copies
 
-`copyRootFileSync` from `@aurotrone/fs-safe/advanced` is for synchronous module
+`copyRootFileSync` from `@max/fs-safe/advanced` is for synchronous module
 hooks and capture owners. Both roots and file paths are absolute; destination
 parents must exist. The destination must be absent, and is created exclusively.
 
 ```ts
-import { copyRootFileSync } from "@aurotrone/fs-safe/advanced";
+import { copyRootFileSync } from "@max/fs-safe/advanced";
 
 using copied = copyRootFileSync({
   source: { rootPath: "/srv/plugins", absolutePath: "/srv/plugins/plugin.js" },
@@ -302,7 +302,7 @@ Use a private capture directory and keep sources unchanged while capturing.
 `copyRootFileSync`:
 
 ```ts
-import { createRootFileCopyBatchSync } from "@aurotrone/fs-safe/advanced";
+import { createRootFileCopyBatchSync } from "@max/fs-safe/advanced";
 
 using batch = createRootFileCopyBatchSync();
 for (const name of ["plugin.js", "package.json"]) {

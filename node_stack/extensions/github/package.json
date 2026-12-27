@@ -1,22 +1,22 @@
 {
-  "name": "@aurotrone/github",
+  "name": "@max/github",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone GitHub link reader plugin",
+  "description": "Max GitHub link reader plugin",
   "type": "module",
   "author": {
-    "name": "Aurotrone"
+    "name": "Max"
   },
-  "homepage": "https://docs.aurotrone.ai/plugins/github",
+  "homepage": "https://docs.max.ai/plugins/github",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone",
+    "url": "https://github.com/max/Max",
     "directory": "extensions/github"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

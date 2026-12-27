@@ -38,13 +38,13 @@ function withPage(run: (page: Page) => Promise<void>, options: BrowserContextOpt
 }
 
 const sessionKey = "agent:main:rail-tabs";
-const workspaceRoot = "/workspace/aurotrone";
+const workspaceRoot = "/workspace/max";
 const fileRows = [
   ["modified", "chat-pane-render.ts", "ui/src/pages/chat/chat-pane-render.ts"],
   ["read", "sidebar.css", "ui/src/styles/chat/sidebar.css"],
 ] as const;
-const proofDirParent = process.env.AUROTRONE_UI_RAIL_PROOF_DIR?.trim();
-const videoDirParent = process.env.AUROTRONE_UI_RAIL_VIDEO_DIR?.trim();
+const proofDirParent = process.env.MAX_UI_RAIL_PROOF_DIR?.trim();
+const videoDirParent = process.env.MAX_UI_RAIL_VIDEO_DIR?.trim();
 let proofDir: string | undefined;
 let videoDir: string | undefined;
 beforeEach(() => {
@@ -146,7 +146,7 @@ async function seedSettings(page: Page, themeMode: "light" | "dark", dock?: "bot
       localStorage.setItem(key, storedSettings);
       if (storedDock) {
         localStorage.setItem(
-          "aurotrone.browser.panel.v1",
+          "max.browser.panel.v1",
           JSON.stringify({ open: true, dock: "right", height: 420, width: 560 }),
         );
       }
@@ -414,7 +414,7 @@ async function exerciseTabbedPanel(page: Page) {
     await filesClose.hover();
     await expect.poll(() => tabCloseHasTransparentBackground(filesTab)).toBe(true);
     expect(await tabGeometry(filesTab)).toEqual(filesGeometry);
-    if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+    if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
       const directory = proofDir ?? createControlUiE2eArtifactDir(`chat-rail-hover-${themeMode}`);
       await captureRichPanel(page, `rails-tab-close-hover-${themeMode}`, directory);
     }

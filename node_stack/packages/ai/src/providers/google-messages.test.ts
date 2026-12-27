@@ -15,9 +15,9 @@ const contextStart = {
 };
 const contextEnd = { text: "Use this context to continue responding to the user's request." };
 const temporalContext =
-  "Aurotrone runtime context:\nCurrent date: 2026-10-14\nTime zone: America/Los_Angeles\nEnd Aurotrone runtime context.";
+  "Max runtime context:\nCurrent date: 2026-10-14\nTime zone: America/Los_Angeles\nEnd Max runtime context.";
 const laterContext =
-  "Aurotrone runtime context:\nCurrent date: 2026-10-15\nEnd Aurotrone runtime context.";
+  "Max runtime context:\nCurrent date: 2026-10-15\nEnd Max runtime context.";
 const userParts = (...texts: string[]) => ({
   role: "user",
   parts: texts.map((text) => ({ text })),

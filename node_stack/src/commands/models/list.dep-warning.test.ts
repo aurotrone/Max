@@ -8,13 +8,13 @@ afterEach(unstubEnvsAndRestoreMocks);
 
 describe("models auth overview deprecation warnings", () => {
   it("emits no DEP_PLUGIN_SDK warning for stored profiles", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", makePluginLoaderTempDir());
+    vi.stubEnv("MAX_STATE_DIR", makePluginLoaderTempDir());
     const emitted: { code?: string; message: string }[] = [];
     const onWarning = (warning: Error & { code?: string }) =>
       emitted.push({ code: warning.code, message: warning.message });
     const emitWarning = vi.spyOn(process, "emitWarning");
     (globalThis as unknown as Record<symbol, Set<string>>)[
-      Symbol.for("aurotrone.pluginSdkDeprecations")
+      Symbol.for("max.pluginSdkDeprecations")
     ]?.clear();
     process.on("warning", onWarning);
 

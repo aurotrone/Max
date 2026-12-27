@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import {
   getDatabaseEngineSelection,
   withDatabaseEngineSelection,
@@ -16,7 +16,7 @@ import { materializeModelPolicyAllowlist } from "./model-policy-allowlist-migrat
 import { cloneConfigWithResolutionFacts } from "./resolution-facts.js";
 import { materializeSkillLibraryToolSplit } from "./skill-library-tool-split-migration.js";
 import { stampSkillWorkshopPluginMigration } from "./skill-workshop-plugin-migration.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export const AUTO_MANAGED_CONFIG_META_PATHS = [
   ["meta", "lastTouchedVersion"],
@@ -27,8 +27,8 @@ export const AUTO_MANAGED_CONFIG_META_PATHS = [
 ] as const;
 
 export function hasWebhookMigrationProgress(
-  previous: AurotroneConfig,
-  next: AurotroneConfig,
+  previous: MaxConfig,
+  next: MaxConfig,
 ): boolean {
   const before = previous.meta?.migrations?.webhookListeners;
   const after = next.meta?.migrations?.webhookListeners;
@@ -36,8 +36,8 @@ export function hasWebhookMigrationProgress(
 }
 
 export function projectWebhookMigrationIncludeWrite(
-  previous: AurotroneConfig,
-  next: AurotroneConfig,
+  previous: MaxConfig,
+  next: MaxConfig,
 ) {
   if (!hasWebhookMigrationProgress(previous, next)) {
     return undefined;
@@ -69,11 +69,11 @@ export function projectWebhookMigrationIncludeWrite(
 }
 
 export function stampConfigWriteMetadata(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   version?: string,
   previousConfig?: unknown,
   env: NodeJS.ProcessEnv = process.env,
-): AurotroneConfig {
+): MaxConfig {
   const migrationStamped =
     previousConfig === undefined
       ? cfg
@@ -112,7 +112,7 @@ export function stampConfigWriteMetadata(
 }
 
 export async function resolveConfigWriteStateSelection(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<Result<DatabaseEngineSelection, unknown>> {
   const owned = getDatabaseEngineSelection();

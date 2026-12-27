@@ -7,12 +7,12 @@ import { appendTranscriptEventsInTransaction } from "../config/sessions/session-
 import { readSessionRowDatabaseFacts } from "../config/sessions/session-entry-read.worker.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { attachSessionTranscriptRunId } from "../sessions/transcript-events.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../state/max-agent-db-lifecycle.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { selectSessionTerminalFallbackModel } from "./session-fallback-model.js";
 
 it("finds the last run's reply behind delivery mirrors and command echoes", async () => {
@@ -22,18 +22,18 @@ it("finds the last run's reply behind delivery mirrors and command echoes", asyn
   );
   const events = [
     { event: { message } },
-    { event: { message: { ...message, provider: "aurotrone", model: "delivery-mirror" } } },
+    { event: { message: { ...message, provider: "max", model: "delivery-mirror" } } },
     {
       event: {
         message: {
           role: "user",
           content: [{ type: "text", text: "/status" }],
           excludeFromContext: true,
-          __aurotrone: { contextFreeCommand: true },
+          __max: { contextFreeCommand: true },
         },
       },
     },
-    { event: { message: { ...message, provider: "aurotrone", model: "command" } } },
+    { event: { message: { ...message, provider: "max", model: "command" } } },
   ];
   expect(
     selectSessionTerminalFallbackModel(
@@ -76,8 +76,8 @@ it("finds the last run's reply behind delivery mirrors and command echoes", asyn
     ]),
   ).toBeUndefined();
 
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env, sessionsDir }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  await withMaxTestState({ scenario: "minimal" }, async ({ env, sessionsDir }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:fallback-test";
     const sessionId = "fallback-test";
     writeSessionEntry(database, sessionKey, {
@@ -92,7 +92,7 @@ it("finds the last run's reply behind delivery mirrors and command echoes", asyn
         reason: "auth",
       },
     });
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (writer) =>
         appendTranscriptEventsInTransaction(
           writer,
@@ -121,7 +121,7 @@ it("finds the last run's reply behind delivery mirrors and command echoes", asyn
         contextFreeCommand: true,
       }),
     ).toMatchObject({ ok: true });
-    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeMaxAgentDatabaseByPathAsync(database.path, database.agentId);
     const readModel = () =>
       readSessionRowDatabaseFacts({
         kind: "session-row-facts",
@@ -154,7 +154,7 @@ it("finds the last run's reply behind delivery mirrors and command echoes", asyn
       peer.exec("UPDATE session_windows SET row_transcript_json = NULL");
     }
     expect(readModel()).toEqual(expected);
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (writer) =>
         appendTranscriptEventsInTransaction(
           writer,
@@ -163,7 +163,7 @@ it("finds the last run's reply behind delivery mirrors and command echoes", asyn
         ),
       { agentId: "main", env },
     );
-    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeMaxAgentDatabaseByPathAsync(database.path, database.agentId);
     expect(readModel()).toBeNull();
   });
 });

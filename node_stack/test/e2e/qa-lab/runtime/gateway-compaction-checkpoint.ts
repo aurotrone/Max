@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { QaBusMessage } from "aurotrone/plugin-sdk/qa-channel-protocol";
+import type { QaBusMessage } from "max/plugin-sdk/qa-channel-protocol";
 import type { QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import {
   CHECKPOINT_LARGE_MODEL_ID as LARGE_MODEL_ID,
@@ -41,10 +41,10 @@ async function requireOwnedEnvironment() {
   const root = await fs.realpath(tmp);
   for (const name of [
     "HOME",
-    "AUROTRONE_HOME",
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_CONFIG_PATH",
-    "AUROTRONE_OAUTH_DIR",
+    "MAX_HOME",
+    "MAX_STATE_DIR",
+    "MAX_CONFIG_PATH",
+    "MAX_OAUTH_DIR",
     "XDG_CONFIG_HOME",
     "XDG_DATA_HOME",
     "XDG_CACHE_HOME",
@@ -57,17 +57,17 @@ async function requireOwnedEnvironment() {
       `${name} must be inside the owned TMPDIR`,
     );
   }
-  assert.equal(process.env.AUROTRONE_HOME, process.env.HOME);
+  assert.equal(process.env.MAX_HOME, process.env.HOME);
   return root;
 }
 
 async function loadRuntime() {
   const [qa, sessions, store, transcript, guards, evidence, writer, hostStore] = await Promise.all([
     import("../../../../extensions/qa-lab/api.js"),
-    import("aurotrone/plugin-sdk/agent-sessions"),
-    import("aurotrone/plugin-sdk/session-store-runtime"),
-    import("aurotrone/plugin-sdk/session-transcript-runtime"),
-    import("aurotrone/plugin-sdk/string-coerce-runtime"),
+    import("max/plugin-sdk/agent-sessions"),
+    import("max/plugin-sdk/session-store-runtime"),
+    import("max/plugin-sdk/session-transcript-runtime"),
+    import("max/plugin-sdk/string-coerce-runtime"),
     import("./script-evidence.js"),
     import("../../../../src/agents/embedded-agent-runner/run/session-bootstrap.js"),
     import("../../../../src/config/sessions/session-accessor.js"),
@@ -476,7 +476,7 @@ async function runCases(runtime: Runtime, repoRoot: string, artifactBase: string
       providerMode: "mock-openai",
       primaryModel: SMALL_MODEL_REF,
       alternateModel: LARGE_MODEL_REF,
-      forcedRuntime: "aurotrone",
+      forcedRuntime: "max",
       controlUiEnabled: false,
       thinkingDefault: "off",
       mutateConfig: (config) => {
@@ -602,7 +602,7 @@ async function runCases(runtime: Runtime, repoRoot: string, artifactBase: string
         const logDir = path.join(artifactBase, "gateway-logs");
         await fs.mkdir(logDir, { recursive: true });
         await fs.writeFile(path.join(logDir, "gateway.log"), retainedGateway.logs());
-        const stagedRoot = retainedGateway.runtimeEnv.AUROTRONE_QA_STAGED_RUNTIME_ROOT;
+        const stagedRoot = retainedGateway.runtimeEnv.MAX_QA_STAGED_RUNTIME_ROOT;
         assert.ok(stagedRoot, "Retained Gateway omitted its owned staging root");
         assert.equal(
           stagedRoot,
@@ -703,20 +703,20 @@ async function launch(argv: string[]) {
   }
   const { runManagedCommand } = await import("../../../../scripts/lib/managed-child-process.mts");
   const root = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-checkpoint-proof-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "max-checkpoint-proof-")),
   );
   const home = path.join(root, "home");
   const state = path.join(root, "state");
-  const config = path.join(root, "aurotrone.json");
+  const config = path.join(root, "max.json");
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
     CI: "1",
     HOME: home,
-    AUROTRONE_HOME: home,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: config,
-    AUROTRONE_OAUTH_DIR: path.join(state, "credentials"),
-    AUROTRONE_BUILD_PRIVATE_QA: "1",
+    MAX_HOME: home,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: config,
+    MAX_OAUTH_DIR: path.join(state, "credentials"),
+    MAX_BUILD_PRIVATE_QA: "1",
     TMPDIR: root,
     TMP: root,
     TEMP: root,
@@ -727,7 +727,7 @@ async function launch(argv: string[]) {
   for (const directory of [
     home,
     state,
-    env.AUROTRONE_OAUTH_DIR,
+    env.MAX_OAUTH_DIR,
     env.XDG_CONFIG_HOME,
     env.XDG_DATA_HOME,
     env.XDG_CACHE_HOME,

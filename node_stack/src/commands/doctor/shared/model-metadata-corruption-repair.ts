@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 import { readRecentConfigAuditRecords, type ConfigAuditRecord } from "../../../config/io.audit.js";
 import { hashConfigRaw } from "../../../config/io.read-helpers.js";
 import { getRecord } from "../../../config/legacy.shared.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../../config/types.max.js";
 import {
   providerModelEntries,
   resolveConfiguredModelCatalogOwnership,
@@ -64,9 +64,9 @@ function hasAuditProvenance(params: {
 }
 
 export function repairSnapshotModelMetadata(
-  config: AurotroneConfig,
+  config: MaxConfig,
   snapshot: ConfigFileSnapshot,
-  plannedConfig?: AurotroneConfig,
+  plannedConfig?: MaxConfig,
 ) {
   return repairGeneratedModelMetadataCorruption({
     config,
@@ -80,14 +80,14 @@ export function repairSnapshotModelMetadata(
 }
 
 function repairGeneratedModelMetadataCorruption(params: {
-  config: AurotroneConfig;
-  plannedConfig?: AurotroneConfig;
+  config: MaxConfig;
+  plannedConfig?: MaxConfig;
   authoredRoot: unknown;
   configPath: string;
   currentHash: string | null;
   loadAuditRecords: () => readonly ConfigAuditRecord[];
-}): { config: AurotroneConfig; changes: string[]; warnings: string[] } {
-  let next: AurotroneConfig | undefined;
+}): { config: MaxConfig; changes: string[]; warnings: string[] } {
+  let next: MaxConfig | undefined;
   let auditRecords: readonly ConfigAuditRecord[] | undefined;
   const changes: string[] = [];
   const warnings: string[] = [];

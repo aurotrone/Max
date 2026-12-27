@@ -1,8 +1,8 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import * as stateRuntime from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
+import * as stateRuntime from "max/plugin-sdk/plugin-state-test-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, vi } from "vitest";
 import { setTelegramRuntime } from "./runtime.js";
 import { clearTelegramRuntimeForTest } from "./runtime.test-support.js";
@@ -18,29 +18,29 @@ const acpHost = vi.hoisted(() => ({
   read: vi.fn(),
   classify:
     vi.fn<
-      typeof import("aurotrone/plugin-sdk/thread-bindings-session-runtime").resolveThreadBindingTargetKind
+      typeof import("max/plugin-sdk/thread-bindings-session-runtime").resolveThreadBindingTargetKind
     >(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/acp-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/acp-runtime")>();
+vi.mock("max/plugin-sdk/acp-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/acp-runtime")>();
   acpHost.read.mockImplementation(actual.readAcpSessionEntryAsync);
   return { ...actual, readAcpSessionEntryAsync: acpHost.read };
 });
 
-vi.mock("aurotrone/plugin-sdk/thread-bindings-session-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/thread-bindings-session-runtime")>()),
+vi.mock("max/plugin-sdk/thread-bindings-session-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/thread-bindings-session-runtime")>()),
   resolveThreadBindingTargetKind: acpHost.classify,
 }));
 
 export { acpHost };
 
-export const TELEGRAM_THREAD_BINDINGS_TEST_CFG: AurotroneConfig = {
+export const TELEGRAM_THREAD_BINDINGS_TEST_CFG: MaxConfig = {
   channels: { telegram: { botToken: "test-token" } },
 };
 
 export function useTelegramThreadBindingsFixture() {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let store: PluginStateKeyedStore<TelegramThreadBindingRecord, 2>;
   const managers = new Set<Awaited<ReturnType<typeof createTelegramThreadBindingManager>>>();
   const installStore = (
@@ -65,14 +65,14 @@ export function useTelegramThreadBindingsFixture() {
     acpHost.read.mockReset();
     acpHost.classify.mockReset();
     const bindings = await vi.importActual<
-      typeof import("aurotrone/plugin-sdk/thread-bindings-session-runtime")
-    >("aurotrone/plugin-sdk/thread-bindings-session-runtime");
+      typeof import("max/plugin-sdk/thread-bindings-session-runtime")
+    >("max/plugin-sdk/thread-bindings-session-runtime");
     acpHost.classify.mockImplementation(bindings.resolveThreadBindingTargetKind);
-    const acpRuntime = await vi.importActual<typeof import("aurotrone/plugin-sdk/acp-runtime")>(
-      "aurotrone/plugin-sdk/acp-runtime",
+    const acpRuntime = await vi.importActual<typeof import("max/plugin-sdk/acp-runtime")>(
+      "max/plugin-sdk/acp-runtime",
     );
     acpHost.read.mockImplementation(acpRuntime.readAcpSessionEntryAsync);
-    state = await createAurotroneTestState({ layout: "state-only", prefix: "telegram-bindings-" });
+    state = await createMaxTestState({ layout: "state-only", prefix: "telegram-bindings-" });
     installStore(
       stateRuntime.createPluginStateKeyedStoreV2ForTests(
         "telegram",
@@ -102,7 +102,7 @@ export function useTelegramThreadBindingsFixture() {
     storedBindings: async () => (await store.entries()).map((entry) => entry.value),
     createManager: async (
       params: Omit<Parameters<typeof createTelegramThreadBindingManager>[0], "cfg"> & {
-        cfg?: AurotroneConfig;
+        cfg?: MaxConfig;
       },
     ) => {
       const manager = await createTelegramThreadBindingManager({

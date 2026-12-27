@@ -19,8 +19,8 @@ describe("startBrowserBridgeServer auth", () => {
         ...resolveBrowserConfig({
           evaluateEnabled: false,
           attachOnly: true,
-          defaultProfile: "aurotrone",
-          profiles: { aurotrone: { cdpPort: 1 } },
+          defaultProfile: "max",
+          profiles: { max: { cdpPort: 1 } },
         }),
         controlPort: 0,
       },
@@ -35,7 +35,7 @@ describe("startBrowserBridgeServer auth", () => {
     [
       "127.0.0.1",
       { authPassword: "secret-password" },
-      { "x-aurotrone-password": "secret-password" },
+      { "x-max-password": "secret-password" },
     ],
   ] as const)(
     "authenticates through the returned bridge URL on %s with %j",
@@ -80,7 +80,7 @@ describe("startBrowserBridgeServer auth", () => {
       .mockRejectedValueOnce(new Error("relay cleanup failed"))
       .mockResolvedValue(undefined);
     const relay = { port: 18_799, token: "relay-token", bridge: {}, close };
-    bridge.state.extensionRelays = new Map([["aurotrone", relay as never]]);
+    bridge.state.extensionRelays = new Map([["max", relay as never]]);
     expect(getBridgeAuthForPort(bridge.port)).toEqual({ token: "secret-token" });
 
     const firstStop = stopBrowserBridgeServer(bridge.server);
@@ -147,7 +147,7 @@ describe("startBrowserBridgeServer auth", () => {
     const body = await res.text();
     const { document } = parseHTML(body);
     expect(document.querySelector("h1")?.textContent).toBe("Opening sandbox observer…");
-    expect(document.querySelector('svg[role="img"]')?.getAttribute("aria-label")).toBe("Aurotrone");
+    expect(document.querySelector('svg[role="img"]')?.getAttribute("aria-label")).toBe("Max");
     expect(document.querySelector('.mascot[aria-hidden="true"] svg')).not.toBeNull();
     const target =
       "http://127.0.0.1:45678/vnc.html#autoconnect=1&resize=remote&password=%3C%2Fscript%3E%26%22%27";

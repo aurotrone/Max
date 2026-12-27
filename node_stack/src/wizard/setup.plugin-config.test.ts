@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { PluginConfigUiHint } from "../plugins/types.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import type { WizardMultiSelectParams, WizardPrompter } from "./prompts.js";
@@ -27,7 +27,7 @@ function makeManifestPlugin(
   };
 }
 
-function pluginConfig(config?: Record<string, unknown>): AurotroneConfig {
+function pluginConfig(config?: Record<string, unknown>): MaxConfig {
   return { plugins: { entries: { fixture: { enabled: true, config } } } };
 }
 
@@ -89,7 +89,7 @@ describe("plugin configuration discovery", () => {
         makeManifestPlugin("nested", { "webSearch.mode": {} }),
       ],
     });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         entries: {
           partial: { config: { mode: "mirror" } },
@@ -162,7 +162,7 @@ describe("setupPluginConfig", () => {
   });
 
   it("rejects prototype-polluting paths without mutating config", async () => {
-    const pollutionProbe = "aurotronePluginPollutionProbe";
+    const pollutionProbe = "maxPluginPollutionProbe";
     manifest({ [`safe.__proto__.${pollutionProbe}`]: { label: "Unsafe field" } });
     const config = pluginConfig();
     await expect(configure(config)).rejects.toThrow(/Invalid path segment/);
@@ -185,7 +185,7 @@ describe("setupPluginConfig", () => {
         hexadecimal: { type: "number" },
       }),
     );
-    let result: AurotroneConfig | undefined;
+    let result: MaxConfig | undefined;
     const session = new WizardSession(async (prompts) => {
       result = await configure(pluginConfig(), prompts);
     });
@@ -245,7 +245,7 @@ it("offers only unconfigured generic plugins and installs the selected plugin", 
     plugins: {
       entries: { acpx: { enabled: true } },
       installs: {
-        "diagnostics-otel": { source: "npm" as const, spec: "@aurotrone/diagnostics-otel" },
+        "diagnostics-otel": { source: "npm" as const, spec: "@max/diagnostics-otel" },
       },
     },
   };
@@ -265,7 +265,7 @@ it("offers only unconfigured generic plugins and installs the selected plugin", 
     entry: expect.objectContaining({
       pluginId: "diagnostics-prometheus",
       trustedSourceLinkedOfficialInstall: true,
-      install: expect.objectContaining({ npmSpec: "@aurotrone/diagnostics-prometheus" }),
+      install: expect.objectContaining({ npmSpec: "@max/diagnostics-prometheus" }),
     }),
   });
 });

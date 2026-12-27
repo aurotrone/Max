@@ -1,5 +1,5 @@
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { ModelAuthStatusResult, UpdateAvailable, UpdateScheduleState } from "../api/types.ts";
 import type { ApplicationGateway } from "../app/gateway.ts";
 import { getSafeLocalStorage } from "../local-storage.ts";
@@ -31,7 +31,7 @@ export type SidebarAttentionDismissals = Partial<
   Record<(typeof STORED_DISMISSAL_KINDS)[number], string[]>
 >;
 
-const DISMISSED_STORE_PREFIX = "aurotrone.control.sidebarAttention.v2:";
+const DISMISSED_STORE_PREFIX = "max.control.sidebarAttention.v2:";
 
 export function resolveSidebarAttentionKey(gateway: ApplicationGateway): string | null {
   const snapshot = gateway.snapshot;

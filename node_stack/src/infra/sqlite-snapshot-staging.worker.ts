@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { MessagePort, workerData } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { encodeAurotroneStateWorkerError } from "../state/aurotrone-state-worker-error.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { encodeMaxStateWorkerError } from "../state/max-state-worker-error.js";
 import {
   createSqliteLifecycleAggregateError,
   classifyRetiredSqliteSnapshotRemovalError,
@@ -125,8 +125,8 @@ serveOwnedWorkerTasks<SqliteSnapshotStagingReply>(
           }
         }
         const encoded =
-          encodeAurotroneStateWorkerError(failure, { includeOrdinary: true }) ??
-          encodeAurotroneStateWorkerError(new Error("SQLite snapshot staging failed"), {
+          encodeMaxStateWorkerError(failure, { includeOrdinary: true }) ??
+          encodeMaxStateWorkerError(new Error("SQLite snapshot staging failed"), {
             includeOrdinary: true,
           });
         if (!encoded) {
@@ -149,6 +149,6 @@ serveOwnedWorkerTasks<SqliteSnapshotStagingReply>(
   {
     closeResource,
     encodeResourceError: (error) =>
-      encodeAurotroneStateWorkerError(error, { includeOrdinary: true }),
+      encodeMaxStateWorkerError(error, { includeOrdinary: true }),
   },
 );

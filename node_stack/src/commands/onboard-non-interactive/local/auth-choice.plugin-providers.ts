@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from "node:util";
 import { formatCliCommand } from "../../../cli/command-format.js";
 import { quoteCliArg } from "../../../cli/quote-cli-arg.js";
 import { resolveAgentModelPrimaryValue } from "../../../config/model-input.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   materializeUtilityModelSeparation,
   resolveUtilityModelSeparationError,
@@ -42,14 +42,14 @@ import {
 
 export async function applyNonInteractivePluginProviderChoice(
   params: {
-    nextConfig: AurotroneConfig;
+    nextConfig: MaxConfig;
     authChoice: string;
     opts: OnboardOptions;
     runtime: RuntimeEnv;
-    baseConfig: AurotroneConfig;
+    baseConfig: MaxConfig;
     target: OnboardingAgentTarget;
   } & Pick<ProviderAuthMethodNonInteractiveContext, "resolveApiKey" | "toApiKeyCredential">,
-): Promise<AurotroneConfig | null | undefined> {
+): Promise<MaxConfig | null | undefined> {
   const { agentDir, workspaceDir } = params.target;
   const reject = (message: string): null => {
     rejectOnboardingOption(params.opts, params.runtime, message);
@@ -258,7 +258,7 @@ export async function applyNonInteractivePluginProviderChoice(
   const providerConfig = agentScopedModels
     ? prepareAgentModelDefaults(enableResult.config, params.target)
     : enableResult.config;
-  const projectProviderResult = (updated: AurotroneConfig) => {
+  const projectProviderResult = (updated: MaxConfig) => {
     const projected = agentScopedModels
       ? projectAgentModelDefaults(enableResult.config, params.target, updated)
       : updated;
@@ -280,7 +280,7 @@ export async function applyNonInteractivePluginProviderChoice(
   };
   const { isSetupCredentialReplacement, saveSetupCredential, selectSetupCredential } =
     await import("../../../system-agent/setup-inference-credentials.js");
-  let result: AurotroneConfig | null;
+  let result: MaxConfig | null;
   if (
     await isSetupCredentialReplacement({
       provider: providerChoice.provider.id,
@@ -293,9 +293,9 @@ export async function applyNonInteractivePluginProviderChoice(
       { loadAuthProfileStoreWithoutExternalProfilesAsync, saveAuthProfileStore },
       { loadPersistedAuthProfileStore },
       { closeAuthProfileReadPool },
-      { closeAurotroneAgentDatabasesAsync },
-      { closeAurotroneStateDatabaseByPathAsync },
-      { resolveAurotroneStateSqlitePath },
+      { closeMaxAgentDatabasesAsync },
+      { closeMaxStateDatabaseByPathAsync },
+      { resolveMaxStateSqlitePath },
       { splitTrailingAuthProfile },
       { resolveSetupModel },
       { prepareCustomSetupCredentials },
@@ -304,9 +304,9 @@ export async function applyNonInteractivePluginProviderChoice(
       import("../../../agents/auth-profiles/store-runtime.js"),
       import("../../../agents/auth-profiles/persisted.js"),
       import("../../../agents/auth-profiles/sqlite.js"),
-      import("../../../state/aurotrone-agent-db.js"),
-      import("../../../state/aurotrone-state-db.js"),
-      import("../../../state/aurotrone-state-db.paths.js"),
+      import("../../../state/max-agent-db.js"),
+      import("../../../state/max-state-db.js"),
+      import("../../../state/max-state-db.paths.js"),
       import("../../../agents/model-ref-profile.js"),
       import("../../../system-agent/setup-inference-core.js"),
       import("../../../system-agent/setup-inference-custom.js"),
@@ -321,7 +321,7 @@ export async function applyNonInteractivePluginProviderChoice(
         ),
       ),
     };
-    const stagingRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-setup-credential-"));
+    const stagingRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-setup-credential-"));
     const stagingAgentDir = path.join(stagingRoot, "agents", "setup", "agent");
     let savedProfileId: string | undefined;
     try {
@@ -397,9 +397,9 @@ export async function applyNonInteractivePluginProviderChoice(
     } finally {
       clearRuntimeAuthProfileStoreSnapshot(stagingAgentDir);
       closeAuthProfileReadPool({ kind: "root", rootPath: stagingRoot });
-      await closeAurotroneAgentDatabasesAsync(stagingRoot);
-      await closeAurotroneStateDatabaseByPathAsync(
-        resolveAurotroneStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: stagingRoot }),
+      await closeMaxAgentDatabasesAsync(stagingRoot);
+      await closeMaxStateDatabaseByPathAsync(
+        resolveMaxStateSqlitePath({ ...process.env, MAX_STATE_DIR: stagingRoot }),
       );
       await runBestEffortCleanup({
         cleanup: () =>
@@ -412,7 +412,7 @@ export async function applyNonInteractivePluginProviderChoice(
     }
     if (savedProfileId) {
       return reject(
-        `Replacement credential saved but inactive. Your connection is unchanged. Test and activate it with:\n${formatCliCommand(`aurotrone models auth activate ${quoteCliArg(savedProfileId)} --agent ${quoteCliArg(params.target.agentId)}`)}`,
+        `Replacement credential saved but inactive. Your connection is unchanged. Test and activate it with:\n${formatCliCommand(`max models auth activate ${quoteCliArg(savedProfileId)} --agent ${quoteCliArg(params.target.agentId)}`)}`,
       );
     }
   } else {

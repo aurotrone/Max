@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import * as replaceFile from "@aurotrone/fs-safe/atomic";
-import { expectDefined } from "@aurotrone/normalization-core";
+import * as replaceFile from "@max/fs-safe/atomic";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import {
   loadSessionEntry,
@@ -43,8 +43,8 @@ import {
 
 const { createLegacyStore } = useDoctorSessionSqliteTestFixture();
 
-vi.mock("@aurotrone/fs-safe/atomic", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/fs-safe/atomic")>()),
+vi.mock("@max/fs-safe/atomic", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/fs-safe/atomic")>()),
 }));
 
 async function createImportedManifest() {
@@ -257,7 +257,7 @@ it("checkpoints bulk archive moves without per-file manifest rewrites", async ()
   const store = createLegacyStore();
   const pointerPath = path.join(store.sessionDir, "session-1.trajectory-path.json");
   writeJson(pointerPath, {
-    traceSchema: "aurotrone-trajectory-pointer",
+    traceSchema: "max-trajectory-pointer",
     schemaVersion: 1,
     sessionId: "session-1",
     runtimeFile: store.trajectoryPath,

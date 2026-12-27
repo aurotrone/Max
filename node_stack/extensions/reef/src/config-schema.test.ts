@@ -53,7 +53,7 @@ it("keeps config mutation off the agent message surface and gates owner commands
     reviews: { list: vi.fn(), decide },
   } as never);
   const ownerRequired = {
-    text: "Only an authorized owner can change Reef friends or decide reviews. Ask an owner; friendship changes can also use aurotrone reef locally.",
+    text: "Only an authorized owner can change Reef friends or decide reviews. Ask an owner; friendship changes can also use max reef locally.",
   };
   const review = `review approve ${"a".repeat(64)}`;
   const autonomy = "friend autonomy peer extended";

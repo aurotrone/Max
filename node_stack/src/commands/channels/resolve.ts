@@ -1,8 +1,8 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { resolveConfiguredAgentId } from "../../agents/agent-scope-config.js";
 import type {
   ChannelResolveKind,
@@ -77,7 +77,7 @@ export async function channelsResolveCommand(opts: ChannelsResolveOptions, runti
   const entries = normalizeStringEntries(opts.entries);
   if (entries.length === 0) {
     throwExpectedCliError(
-      `At least one entry is required. Example: ${formatCliCommand("aurotrone channels resolve --channel discord <name-or-id>")}.`,
+      `At least one entry is required. Example: ${formatCliCommand("max channels resolve --channel discord <name-or-id>")}.`,
     );
   }
 
@@ -110,7 +110,7 @@ export async function channelsResolveCommand(opts: ChannelsResolveOptions, runti
     : null;
   if (explicitChannel && resolvedExplicit?.catalogEntry && !resolvedExplicit.plugin) {
     throwExpectedCliError(
-      `Channel plugin "${resolvedExplicit.catalogEntry.id}" is not installed. Run ${formatCliCommand(`aurotrone channels add --channel ${resolvedExplicit.catalogEntry.id}`)} first.`,
+      `Channel plugin "${resolvedExplicit.catalogEntry.id}" is not installed. Run ${formatCliCommand(`max channels add --channel ${resolvedExplicit.catalogEntry.id}`)} first.`,
     );
   }
   const selection = explicitChannel

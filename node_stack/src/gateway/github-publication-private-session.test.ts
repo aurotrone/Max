@@ -8,7 +8,7 @@ import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { listSessionChildEntriesReadOnly } from "../config/sessions/session-entry-children-read.js";
 import { withSessionStoreReaderInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.js";
 import {
   createLocalPublicationFixture,
   useRealSessionReads,
@@ -43,12 +43,12 @@ describe("private local checkout publication", () => {
       actual.managedWorktrees.resolveRepositoryIdentity.bind(actual.managedWorktrees),
     );
     mocks.readWorktree.mockImplementation(registry.readLiveRegistryWorktreeByOwner);
-    await source.git("remote", "add", "origin", "https://github.com/aurotrone/aurotrone.git");
+    await source.git("remote", "add", "origin", "https://github.com/max/Max.git");
     await source.git("add", "artifact.txt");
     await source.git("commit", "-m", "Implement private task");
     const location = {
       agentId: "main",
-      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
+      path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main" }),
     };
     onTestFinished(() => memorySessionActorOwners.closeDatabase(location));
     const created = await createGatewaySession({

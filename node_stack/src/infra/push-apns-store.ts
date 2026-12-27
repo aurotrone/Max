@@ -1,15 +1,15 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { Selectable } from "kysely";
 import { z } from "zod";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import type {
-  AurotroneStateDatabase,
-  AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  MaxStateDatabase,
+  MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -52,7 +52,7 @@ type RegisterApnsParams = {
     }
 );
 
-type ApnsRegistrationDatabase = Pick<AurotroneStateKyselyDatabase, "apns_registrations">;
+type ApnsRegistrationDatabase = Pick<MaxStateKyselyDatabase, "apns_registrations">;
 type ApnsRegistrationRow = Selectable<ApnsRegistrationDatabase["apns_registrations"]>;
 
 const MAX_NODE_ID_LENGTH = 256;
@@ -62,9 +62,9 @@ const MAX_RELAY_IDENTIFIER_LENGTH = 256;
 const MAX_SEND_GRANT_LENGTH = 1024;
 const APNS_REGISTRATION_LOOKUP_CHUNK_SIZE = 500;
 
-function apnsStateDatabaseOptions(stateDir?: string): AurotroneStateDatabaseOptions {
+function apnsStateDatabaseOptions(stateDir?: string): MaxStateDatabaseOptions {
   return stateDir
-    ? { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } }
+    ? { env: { ...process.env, MAX_STATE_DIR: stateDir } }
     : { env: process.env };
 }
 
@@ -310,13 +310,13 @@ export async function registerApnsRegistration(
     };
   }
 
-  const context = captureAurotroneStateWorkerContext(apnsStateDatabaseOptions(params.baseDir));
+  const context = captureMaxStateWorkerContext(apnsStateDatabaseOptions(params.baseDir));
   const nowMs = Date.now();
   const expectedPairingGeneration = params.expectedPairingGeneration;
   const assertCurrent = params.assertCurrent;
-  const { runAurotroneStateWorkerOperation } =
-    await import("../state/aurotrone-state-worker-store.js");
-  const result = await runAurotroneStateWorkerOperation(
+  const { runMaxStateWorkerOperation } =
+    await import("../state/max-state-worker-store.js");
+  const result = await runMaxStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({
@@ -352,16 +352,16 @@ export async function loadApnsRegistration(
   if (!normalizedNodeId) {
     return null;
   }
-  const context = captureAurotroneStateWorkerContext(apnsStateDatabaseOptions(baseDir));
-  const { executeAurotroneStateWorker } = await import("../state/aurotrone-state-worker-store.js");
-  return executeAurotroneStateWorker(context, {
+  const context = captureMaxStateWorkerContext(apnsStateDatabaseOptions(baseDir));
+  const { executeMaxStateWorker } = await import("../state/max-state-worker-store.js");
+  return executeMaxStateWorker(context, {
     type: "apns.registration.read",
     input: normalizedNodeId,
   });
 }
 
 export function readApnsRegistrationFromDatabase(
-  db: AurotroneStateDatabase["db"],
+  db: MaxStateDatabase["db"],
   normalizedNodeId: string,
 ): ApnsRegistration | null {
   const row = executeSqliteQueryTakeFirstSync(
@@ -388,9 +388,9 @@ export async function loadApnsRegistrations(
   if (uniqueNodeIds.length === 0) {
     return [];
   }
-  const context = captureAurotroneStateWorkerContext(apnsStateDatabaseOptions(baseDir));
-  const { executeAurotroneStateWorker } = await import("../state/aurotrone-state-worker-store.js");
-  const registrations = await executeAurotroneStateWorker(context, {
+  const context = captureMaxStateWorkerContext(apnsStateDatabaseOptions(baseDir));
+  const { executeMaxStateWorker } = await import("../state/max-state-worker-store.js");
+  const registrations = await executeMaxStateWorker(context, {
     type: "apns.registrations.read",
     input: uniqueNodeIds,
   });
@@ -401,7 +401,7 @@ export async function loadApnsRegistrations(
 }
 
 export function readApnsRegistrationsFromDatabase(
-  db: AurotroneStateDatabase["db"],
+  db: MaxStateDatabase["db"],
   uniqueNodeIds: readonly string[],
 ): Map<string, ApnsRegistration> {
   const registrations = new Map<string, ApnsRegistration>();
@@ -438,12 +438,12 @@ export async function clearApnsRegistrationIfCurrent(params: {
   if (!normalizedNodeId) {
     return false;
   }
-  const context = captureAurotroneStateWorkerContext(apnsStateDatabaseOptions(params.baseDir));
+  const context = captureMaxStateWorkerContext(apnsStateDatabaseOptions(params.baseDir));
   const input = {
     nodeId: normalizedNodeId,
     registration: { ...params.registration },
     nowMs: Date.now(),
   };
-  const { executeAurotroneStateWorker } = await import("../state/aurotrone-state-worker-store.js");
-  return executeAurotroneStateWorker(context, { type: "apns.registration.clearIfCurrent", input });
+  const { executeMaxStateWorker } = await import("../state/max-state-worker-store.js");
+  return executeMaxStateWorker(context, { type: "apns.registration.clearIfCurrent", input });
 }

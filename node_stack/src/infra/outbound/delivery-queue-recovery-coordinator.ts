@@ -1,6 +1,6 @@
 import { resolveChannelDefaultAccountId } from "../../channels/plugins/helpers.js";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createDeliveryRecoveryCoordinator } from "../delivery-recovery.shared.js";
 import type { QueuedDelivery } from "./delivery-queue-types.js";
 import { buildChannelAccountKey } from "./session-binding-normalization.js";
@@ -11,7 +11,7 @@ export const recoveryCoordinator = createDeliveryRecoveryCoordinator<QueuedDeliv
 
 export function recoveryLaneKey(
   entry: QueuedDelivery,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   stateDir: string,
 ): string {
   const plugin = getChannelPlugin(entry.channel);

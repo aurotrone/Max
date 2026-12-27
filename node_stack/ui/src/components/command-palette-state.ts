@@ -1,5 +1,5 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { ApplicationContext } from "../app/context.ts";
 import { gatewayPresentationScope } from "../app/gateway-presentation-scope.ts";
 import { hasOperatorAdminAccess, hasOperatorReadAccess } from "../app/operator-access.ts";
@@ -41,7 +41,7 @@ import {
   SESSION_SEARCH_SCOPE,
   type PaletteSessionListSource,
 } from "./command-palette-session-search.ts";
-import type { AurotroneModalDialog } from "./modal-dialog.tsx";
+import type { MaxModalDialog } from "./modal-dialog.tsx";
 
 const SEARCH_DEBOUNCE_MS = 200;
 const SESSION_SEARCH_MIN_CHARS = 2;
@@ -375,7 +375,7 @@ export class CommandPaletteState {
     }
     if (input.returnFocus !== undefined) {
       element
-        .closest<AurotroneModalDialog>("aurotrone-modal-dialog")
+        .closest<MaxModalDialog>("max-modal-dialog")
         ?.setReturnFocusTarget(input.returnFocus);
     }
     element.setSelectionRange(input.selectionStart, input.selectionEnd, input.selectionDirection);

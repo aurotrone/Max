@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   isRealtimeVoiceWakeNameRequired as wakeNameRequired,
   resolveRealtimeVoiceBargeIn as bargeIn,
@@ -10,7 +10,7 @@ import {
 
 const cfg = {
   agents: { entries: { "agent-1": { name: "Aurobot", identity: { name: "Auro" } } } },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
 function resolve(overrides: Partial<Parameters<typeof resolveRealtimeVoiceSessionPolicy>[0]> = {}) {
   return resolveRealtimeVoiceSessionPolicy({
@@ -33,7 +33,7 @@ it("defaults agent-proxy sessions to owner consults and adaptive wake names", ()
     consultToolsAllow: undefined,
     consultPolicy: "always",
     wakeNamePolicy: "automatic",
-    wakeNames: ["aurotrone", "aurobot", "auro"],
+    wakeNames: ["max", "aurobot", "auro"],
     autoRespondToAudio: false,
   });
 });

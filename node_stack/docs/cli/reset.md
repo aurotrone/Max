@@ -1,21 +1,21 @@
 ---
-summary: "CLI reference for `aurotrone reset` (reset local state/config)"
+summary: "CLI reference for `max reset` (reset local state/config)"
 read_when:
   - You want to wipe local state while keeping the CLI installed
   - You want a dry-run of what would be removed
 title: "Reset"
 ---
 
-# `aurotrone reset`
+# `max reset`
 
 Reset local config/state (keeps the CLI installed).
 
 ```bash
-aurotrone reset
-aurotrone reset --dry-run
-aurotrone reset --scope config --yes --non-interactive
-aurotrone reset --scope config+creds+sessions --yes --non-interactive
-aurotrone reset --scope full --yes --non-interactive
+max reset
+max reset --dry-run
+max reset --scope config --yes --non-interactive
+max reset --scope config+creds+sessions --yes --non-interactive
+max reset --scope full --yes --non-interactive
 ```
 
 ## Options
@@ -48,7 +48,7 @@ imports remain owned by Doctor; reset does not recursively delete session direct
 
 ## Notes
 
-- Run `aurotrone backup create` first for a restorable snapshot before removing local state.
+- Run `max backup create` first for a restorable snapshot before removing local state.
 - A full reset shows progress in the terminal without recreating logs in the state directory. If `logging.file` points outside that directory, the CLI continues writing to it.
 - Both scopes that remove sessions require exclusive state ownership, except with `--dry-run`. If an unmanaged or externally supervised Gateway is still running, reset refuses before removing any selected data and asks you to stop it first.
 - Before stopping the managed gateway, `config+creds+sessions` warns that an older version may lead to a partial reset and offers **Continue** or **Cancel** (default). If you continue, it lists the databases it skips. Continue removes config, credentials, and compatible session history. If the shared state database is incompatible, all session history depends on it and is kept. Cancel changes nothing.
@@ -56,14 +56,14 @@ imports remain owned by Doctor; reset does not recursively delete session direct
 - Workspace setup state and attestations are rows in the shared SQLite database. `full` removes them with the state directory. There are no current attestation sidecar files to remove separately.
 - If archive-file removal fails after session rows are deleted, reset reports the exact remaining files for manual cleanup. It never deletes unrelated files merely because their names look like session archives.
 - Once reset acquires ownership, a failure in one session store does not skip cleanup of other stores, config, or the OAuth directory. Failed stores retain any history whose removal was refused.
-- Without `--scope`, `aurotrone reset` prompts interactively for the scope to remove.
+- Without `--scope`, `max reset` prompts interactively for the scope to remove.
 - `--non-interactive` is only valid when both `--scope` and `--yes` are set.
-- `config+creds+sessions` and `full` print `Next: aurotrone onboard --install-daemon` after a complete reset.
+- `config+creds+sessions` and `full` print `Next: max onboard --install-daemon` after a complete reset.
 - Failed removals or session-directory inspection exit nonzero. Resolve the reported errors, then retry the reset; incomplete resets do not print the onboarding completion hint.
 
 ## Related
 
 - [CLI reference](/cli)
-- [`aurotrone backup`](/cli/backup) — archive state before resetting it
-- [`aurotrone onboard`](/cli/onboard) — set the install up again after a reset
-- [`aurotrone uninstall`](/cli/uninstall) — remove the install instead of resetting it
+- [`max backup`](/cli/backup) — archive state before resetting it
+- [`max onboard`](/cli/onboard) — set the install up again after a reset
+- [`max uninstall`](/cli/uninstall) — remove the install instead of resetting it

@@ -13,17 +13,17 @@ Verify Gateway and channel health from the CLI, over HTTP, and with uptime monit
 
 | Command                                       | What it does                                                                                                                                  |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `aurotrone status`                             | Local summary: gateway reachability/mode, update hint, linked channel auth age, sessions, recent activity.                                    |
-| `aurotrone status --all`                       | Full local diagnosis (read-only, safe to paste for debugging).                                                                                |
-| `aurotrone status --deep`                      | Live check from the running gateway (`health` with `probe:true`), including per-account channel checks when supported.                        |
-| `aurotrone status --usage`                     | Model provider usage/quota snapshots.                                                                                                         |
-| `aurotrone health`                             | The gateway's health snapshot (WS-only; no direct channel sockets from the CLI).                                                              |
-| `aurotrone health --verbose` (alias `--debug`) | Forces a live check and prints gateway connection details.                                                                                    |
-| `aurotrone health --json`                      | Machine-readable health snapshot.                                                                                                             |
+| `max status`                             | Local summary: gateway reachability/mode, update hint, linked channel auth age, sessions, recent activity.                                    |
+| `max status --all`                       | Full local diagnosis (read-only, safe to paste for debugging).                                                                                |
+| `max status --deep`                      | Live check from the running gateway (`health` with `probe:true`), including per-account channel checks when supported.                        |
+| `max status --usage`                     | Model provider usage/quota snapshots.                                                                                                         |
+| `max health`                             | The gateway's health snapshot (WS-only; no direct channel sockets from the CLI).                                                              |
+| `max health --verbose` (alias `--debug`) | Forces a live check and prints gateway connection details.                                                                                    |
+| `max health --json`                      | Machine-readable health snapshot.                                                                                                             |
 | `/status` as a standalone chat message        | Status reply without invoking the agent.                                                                                                      |
-| `aurotrone logs --follow`                      | Filter for `web-heartbeat`, `web-reconnect`, `web-auto-reply`, `web-inbound`. Add `--profile <profile>` after `aurotrone` for a named profile. |
+| `max logs --follow`                      | Filter for `web-heartbeat`, `web-reconnect`, `web-auto-reply`, `web-inbound`. Add `--profile <profile>` after `max` for a named profile. |
 
-Session rows do not show whether a channel is connected. `aurotrone sessions`,
+Session rows do not show whether a channel is connected. `max sessions`,
 `sessions.list`, and the agent `sessions_list` tool read stored conversations, and
 a provider can reconnect before any new session row exists.
 
@@ -34,15 +34,15 @@ total.
 
 ## Deep diagnostics
 
-- **Startup of large fleets:** `aurotrone health --json` reports `modelRuntime.degraded: true` when model preparation exceeds the startup budget. `pendingAgents` names the agents still preparing and `stage` the current phase. Completed agents remain usable, and the status clears when all runtimes are ready. If an agent's refusal asks for a Gateway restart, restart it; no database repair is needed.
+- **Startup of large fleets:** `max health --json` reports `modelRuntime.degraded: true` when model preparation exceeds the startup budget. `pendingAgents` names the agents still preparing and `stage` the current phase. Completed agents remain usable, and the status clears when all runtimes are ready. If an agent's refusal asks for a Gateway restart, restart it; no database repair is needed.
 - **Sample age:** the `health` RPC returns live core readiness and the latest completed diagnostic sample. `ts` records when it was collected; `ts: 0` means the first sample is pending. The macOS app waits for `coreReady`.
 - **PostgreSQL credential owner:** if `agents.defaults.authInheritance.agentId` names an owner whose database is still preparing, other agents start with their own credentials. Inherited credentials arrive when that owner is ready.
-- **WhatsApp creds on disk:** `ls -l ~/.aurotrone/credentials/whatsapp/<accountId>/creds.json` (mtime should be recent).
-- **Session store:** `ls -l ~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`.
-- **Relink:** `aurotrone channels logout && aurotrone channels login --verbose` when status codes 409-515 or `loggedOut` appear in logs. The QR login flow restarts once for status 515 after pairing.
+- **WhatsApp creds on disk:** `ls -l ~/.max/credentials/whatsapp/<accountId>/creds.json` (mtime should be recent).
+- **Session store:** `ls -l ~/.max/agents/<agentId>/agent/max-agent.sqlite`.
+- **Relink:** `max channels logout && max channels login --verbose` when status codes 409-515 or `loggedOut` appear in logs. The QR login flow restarts once for status 515 after pairing.
 - **Diagnostic events** are enabled by default (`diagnostics.enabled: false` disables them). They record memory pressure, event-loop and CPU saturation, session counts, and the sizes and limits of oversized payloads. They never record message text, attachment contents, webhook bodies, raw request/response bodies, tokens, cookies, or secret values.
-- **Stability recorder:** `aurotrone gateway stability` (or the `diagnostics.stability` RPC). Fatal exits, shutdown timeouts, and restart startup failures save the latest snapshot under `~/.aurotrone/logs/stability/`. Inspect it with `aurotrone gateway stability --bundle latest`.
-- **Bug reports:** run `aurotrone gateway diagnostics export` and attach the zip. See [Diagnostics Export](/gateway/diagnostics) for its contents and redaction.
+- **Stability recorder:** `max gateway stability` (or the `diagnostics.stability` RPC). Fatal exits, shutdown timeouts, and restart startup failures save the latest snapshot under `~/.max/logs/stability/`. Inspect it with `max gateway stability --bundle latest`.
+- **Bug reports:** run `max gateway diagnostics export` and attach the zip. See [Diagnostics Export](/gateway/diagnostics) for its contents and redaction.
 
 ## Health monitor config
 
@@ -56,7 +56,7 @@ total.
 
 A channel can send replies normally while its durable ingress queue is unavailable, so no inbound message is admitted.
 
-- `aurotrone channels status` reports `Channel cannot admit inbound events; its durable ingress queue is unavailable. Outbound may still work.`
+- `max channels status` reports `Channel cannot admit inbound events; its durable ingress queue is unavailable. Outbound may still work.`
 - The account is **unhealthy** regardless of transport state, and readiness reports it as failing.
 - Recovery is automatic. Restarts log as `health-monitor: restarting (reason: ingress-unavailable)`.
 - If restarts keep repeating, check the logged ingress failure. A plugin denied the `openChannelIngressQueue` capability, for example, needs operator action.
@@ -99,7 +99,7 @@ retryable HTML error page then, but must leave API and WebSocket handling intact
 
 A settled inspection failure does not keep startup pending; readiness reports it.
 
-A direct loopback `GET /startupz` with the header `X-Aurotrone-Startup-Boot-Id: 1`
+A direct loopback `GET /startupz` with the header `X-Max-Startup-Boot-Id: 1`
 returns `gatewayBootId` after startup settles, the same ID as in WebSocket hello.
 Use a loopback Host without credentials or an Origin header. Requests from
 addresses in `gateway.trustedProxies` omit the ID.
@@ -149,10 +149,10 @@ up in report-only mode when:
 - the service Node is also unusable, or the command or recent restart history cannot be verified
 - runtime recovery was the most recent shutdown within five minutes
 - the Gateway is unmanaged, embedded, or under a supervisor without a verifiable native service command
-- `AUROTRONE_NO_RESPAWN=1` is set outside the resident launcher
+- `MAX_NO_RESPAWN=1` is set outside the resident launcher
 
 The log records `restart-requested` or `report-only` with the reason. In report-only
-mode, repair the service runtime, then use `aurotrone gateway restart` or your process
+mode, repair the service runtime, then use `max gateway restart` or your process
 owner's restart.
 
 ### Shared-state integrity failure
@@ -235,14 +235,14 @@ switches; `rssKb` is VmRSS; `psi` is system-wide I/O, memory, and CPU pressure, 
 as some/full cumulative microseconds. Permission errors appear as `?EACCES` or
 `?EPERM`. Snapshots are best-effort and contain no syscall arguments, memory
 addresses, or user data. For stacks captured after a wait, see
-[slow reply preparation](https://github.com/aurotrone/aurotrone/blob/main/contributing/gateway/logging.md#slow-reply-preparation).
+[slow reply preparation](https://github.com/max/Max/blob/main/contributing/gateway/logging.md#slow-reply-preparation).
 
 ## Uptime monitoring
 
 Point external monitors at `GET /health`. It returns `200` with
 `{"ok":true,"status":"live"}` while the HTTP server is live, with no session or LLM call.
 
-Do not monitor `/v1/chat/completions`. Without an `x-aurotrone-session-key` header or
+Do not monitor `/v1/chat/completions`. Without an `x-max-session-key` header or
 `user` field, each request creates a new session and makes an LLM call, so a 15-minute
 interval adds about 96 sessions a day.
 
@@ -253,13 +253,13 @@ In BetterStack, UptimeRobot, or any HTTP monitor, set the URL to
 
 ## When something fails
 
-- `logged out` or status 409-515 -> relink with `aurotrone channels logout` then `aurotrone channels login`.
-- Gateway unreachable -> start it: `aurotrone gateway --port 18789` (use `--force` if the port is busy).
+- `logged out` or status 409-515 -> relink with `max channels logout` then `max channels login`.
+- Gateway unreachable -> start it: `max gateway --port 18789` (use `--force` if the port is busy).
 - No inbound messages -> confirm the linked phone is online and the sender is allowed (`channels.whatsapp.allowFrom`); for group chats, check that allowlist + mention rules match (`channels.whatsapp.groups`, `agents.entries.*.groupChat.mentionPatterns`).
 
 ## Dedicated "health" command
 
-`aurotrone health` returns a cached snapshot that the gateway refreshes at most once a
+`max health` returns a cached snapshot that the gateway refreshes at most once a
 minute; `--verbose` forces a live check. Live checks have their own deadline, so a slow
 account returns a structured timeout while other accounts still report. The command
 exits non-zero if the gateway is unreachable or the call times out.
@@ -293,4 +293,4 @@ queue is clear.
 - [Gateway runbook](/gateway)
 - [Diagnostics export](/gateway/diagnostics)
 - [Gateway troubleshooting](/gateway/troubleshooting)
-- [`aurotrone health`](/cli/health) — request this snapshot over RPC from the CLI
+- [`max health`](/cli/health) — request this snapshot over RPC from the CLI

@@ -19,6 +19,6 @@ export async function openProgressHomeDock(
       .waitFor({ state: "hidden" });
   }
   if (options.waitForSession !== false) {
-    await page.locator("aurotrone-home-session").waitFor();
+    await page.locator("max-home-session").waitFor();
   }
 }

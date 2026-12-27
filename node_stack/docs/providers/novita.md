@@ -1,7 +1,7 @@
 ---
-summary: "Use NovitaAI's OpenAI-compatible API with Aurotrone"
+summary: "Use NovitaAI's OpenAI-compatible API with Max"
 read_when:
-  - You want to run Aurotrone with NovitaAI models
+  - You want to run Max with NovitaAI models
   - You need the Novita provider id, key, or endpoint
 title: "NovitaAI"
 ---
@@ -14,7 +14,7 @@ auth, and config; Novita-specific values are below. Create an API key at
 | Property        | Value                                       |
 | --------------- | ------------------------------------------- |
 | Provider id     | `novita` (aliases: `novita-ai`, `novitaai`) |
-| Package         | `@aurotrone/novita-provider`                 |
+| Package         | `@max/novita-provider`                 |
 | Auth env var    | `NOVITA_API_KEY`                            |
 | Onboarding flag | `--auth-choice novita-api-key`              |
 | Direct CLI flag | `--novita-api-key <key>`                    |
@@ -38,7 +38,7 @@ configured, and discovered models without per-model compatibility settings.
 `novita/minimax/minimax-m2.7` stays selectable as a deprecated compatibility
 entry but is hidden from model pickers. This is a starting point, not a live
 catalog: your account, region, or Novita's offering can add, remove, or
-restrict routes. Check `aurotrone models list --provider novita` before setting
+restrict routes. Check `max models list --provider novita` before setting
 a long-lived default.
 
 ## Video generation

@@ -1,6 +1,6 @@
 import type { lookup as dnsLookupCb } from "node:dns";
-import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
+import { resolveIntegerOption } from "max/plugin-sdk/number-runtime";
+import type { SsrFPolicy } from "max/plugin-sdk/security-runtime";
 import { axValue, type AriaSnapshotNode, type CdpProtocolSend, type RawAXNode } from "./cdp-ax.js";
 import {
   prepareCdpPageSession,

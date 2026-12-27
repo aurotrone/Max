@@ -1,16 +1,16 @@
 import type { Chat, Message } from "grammy/types";
-import { firstDefined, isSenderIdAllowed } from "aurotrone/plugin-sdk/allow-from";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { firstDefined, isSenderIdAllowed } from "max/plugin-sdk/allow-from";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
 import type {
-  AurotroneConfig,
+  MaxConfig,
   DmPolicy,
   TelegramDirectConfig,
   TelegramGroupConfig,
   TelegramTopicConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import { readChannelAllowFromStore } from "aurotrone/plugin-sdk/conversation-runtime";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/config-contracts";
+import { readChannelAllowFromStore } from "max/plugin-sdk/conversation-runtime";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/routing";
 import { expandTelegramAllowFromWithAccessGroups } from "../access-groups.js";
 import {
   normalizeAllowFrom,
@@ -182,7 +182,7 @@ export function withResolvedTelegramForumFlag<T extends { chat: object }>(
 }
 
 export async function resolveTelegramGroupAllowFromContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   chatId: string | number;
   accountId?: string;
   dmPolicy?: DmPolicy;
@@ -417,7 +417,7 @@ export function buildTelegramGroupFrom(
   return `telegram:group:${buildTelegramGroupPeerId(chatId, thread)}`;
 }
 
-export function isTelegramCommandsAllowFromConfigured(cfg: AurotroneConfig): boolean {
+export function isTelegramCommandsAllowFromConfigured(cfg: MaxConfig): boolean {
   const commandsAllowFrom = cfg.commands?.allowFrom;
   return (
     commandsAllowFrom != null &&

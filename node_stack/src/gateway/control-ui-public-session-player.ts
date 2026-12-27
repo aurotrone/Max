@@ -3,8 +3,8 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import {
   buildPublicSessionPlayerAssetPath,
   type PublicSessionPlayerAsset,
-} from "@aurotrone/session-url-contract/public-share";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/session-url-contract/public-share";
+import type { MaxConfig } from "../config/types.max.js";
 import { getGlobalHookRunner } from "../plugins/hook-runner-global.js";
 import { withHookTimeout } from "../plugins/hook-timeout.js";
 import { escapeHtml } from "../shared/html-escape.js";
@@ -108,7 +108,7 @@ export function publicSessionCardMediaMaxAge(
 
 export async function readPublicSessionCardMedia(params: {
   locator: PublicSessionShareLocator;
-  config: AurotroneConfig;
+  config: MaxConfig;
   projection: SessionRowProjection;
   revision?: string;
 }) {
@@ -144,7 +144,7 @@ export function publicSessionPlayerUrls(
     origin: string;
     basePath?: string;
     token: string;
-    config: AurotroneConfig;
+    config: MaxConfig;
     gate: ControlUiPublicSessionRequestGate;
     locator: PublicSessionShareLocator;
   },
@@ -176,7 +176,7 @@ export async function servePublicSessionPlayerAsset(params: {
   req: IncomingMessage;
   res: ServerResponse;
   locator: PublicSessionShareLocator;
-  config: AurotroneConfig;
+  config: MaxConfig;
   projection: SessionRowProjection;
   gate: ControlUiPublicSessionRequestGate;
   origin: string;

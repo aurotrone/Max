@@ -1,4 +1,4 @@
-import type { HealthFinding } from "aurotrone/plugin-sdk/health";
+import type { HealthFinding } from "max/plugin-sdk/health";
 import { POLICY_CHECK_IDS } from "./check-ids.js";
 
 export function policyEvidenceFinding(
@@ -9,7 +9,7 @@ export function policyEvidenceFinding(
     readonly requirement: string;
     readonly fixHint: string;
   },
-  location: { readonly path: string; readonly line?: number } = { path: "aurotrone config" },
+  location: { readonly path: string; readonly line?: number } = { path: "max config" },
 ): HealthFinding {
   return {
     checkId: params.checkId,

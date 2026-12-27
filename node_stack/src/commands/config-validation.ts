@@ -4,7 +4,7 @@ import { isJsonOutputModeActive } from "../cli/json-output-mode.js";
 import { exitCliAfterOutput } from "../cli/one-shot-exit.js";
 import {
   type ConfigFileSnapshot,
-  type AurotroneConfig,
+  type MaxConfig,
   readConfigFileSnapshot,
   readConfigFileSnapshotForWrite,
 } from "../config/config.js";
@@ -47,7 +47,7 @@ export async function requireValidConfigForWrite(runtime: RuntimeEnv) {
 }
 
 export async function withCommandPluginMetadata<T>(
-  params: { config: AurotroneConfig; workspaceDir?: string; snapshot?: PluginMetadataSnapshot },
+  params: { config: MaxConfig; workspaceDir?: string; snapshot?: PluginMetadataSnapshot },
   run: () => T,
 ): Promise<Awaited<T>> {
   const [
@@ -84,9 +84,9 @@ async function validateConfigFileSnapshot(
         ? "Resolve the read error shown above, then retry."
         : isPluginPackagingRuntimeOutputInvalidConfigSnapshot(snapshot)
           ? `Fix: ${formatPluginPackagingRuntimeOutputRecoveryHint()}`
-          : `Fix: ${formatCliCommand("aurotrone doctor --fix")}`,
+          : `Fix: ${formatCliCommand("max doctor --fix")}`,
     );
-    runtime.error(`Inspect: ${formatCliCommand("aurotrone config validate")}`);
+    runtime.error(`Inspect: ${formatCliCommand("max config validate")}`);
     runtime.exit(1);
     return null;
   }
@@ -96,6 +96,6 @@ async function validateConfigFileSnapshot(
 export async function requireValidConfig(
   runtime: RuntimeEnv,
   opts?: ConfigValidationOptions,
-): Promise<AurotroneConfig | null> {
+): Promise<MaxConfig | null> {
   return (await requireValidConfigFileSnapshot(runtime, opts))?.config ?? null;
 }

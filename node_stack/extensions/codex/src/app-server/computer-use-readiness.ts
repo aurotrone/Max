@@ -1,4 +1,4 @@
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
 import {
   CodexAppServerUnsafeSubscriptionError,
   retireUnsafeCodexTurnClientBestEffort,
@@ -75,7 +75,7 @@ export type CodexComputerUseLiveTestStatus = {
 };
 
 const COMPUTER_USE_LIVE_TEST_RETRY_COUNT = 1;
-const COMPUTER_USE_LIVE_TEST_THREAD_NAME = "Aurotrone Computer Use readiness check";
+const COMPUTER_USE_LIVE_TEST_THREAD_NAME = "Max Computer Use readiness check";
 const COMPUTER_USE_LIST_APPS_TOOL = "list_apps";
 const COMPUTER_USE_UNIFIED_JS_TOOL = "js";
 const COMPUTER_USE_UNIFIED_JS_PROBE = "await cua.listApps();";

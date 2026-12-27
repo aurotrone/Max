@@ -3,7 +3,7 @@ import path from "node:path";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import { isCurrentRuntimeSupported, isSupportedNodeVersion } from "./runtime-guard.js";
 
-const SQLITE_LIBRARY_HEADER = "// aurotrone-package-recovery-sqlite: ";
+const SQLITE_LIBRARY_HEADER = "// max-package-recovery-sqlite: ";
 
 export function sealPackageActivationSqliteLibrary(helper: Buffer, library?: string): Buffer {
   return library
@@ -25,7 +25,7 @@ export function readPackageActivationSqliteLibrary(helper: Buffer): string | und
 }
 
 export function packageActivationSqliteEnvironment(library: string): string {
-  return `AUROTRONE_SQLITE_LIBRARY=${quoteCliArg(library)}`;
+  return `MAX_SQLITE_LIBRARY=${quoteCliArg(library)}`;
 }
 
 export async function assertPackageActivationRecoveryRuntime(helper: string): Promise<void> {

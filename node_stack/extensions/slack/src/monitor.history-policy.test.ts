@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import { setImmediate } from "node:timers/promises";
-import type { ContextVisibilityMode, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
-import { getMediaDir } from "aurotrone/plugin-sdk/media-runtime";
-import { resetInboundDedupe } from "aurotrone/plugin-sdk/reply-runtime";
+import type { ContextVisibilityMode, MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { listDirectoryTreeStrict } from "max/plugin-sdk/file-access-runtime";
+import { getMediaDir } from "max/plugin-sdk/media-runtime";
+import { resetInboundDedupe } from "max/plugin-sdk/reply-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   defaultSlackTestConfig,
@@ -66,7 +66,7 @@ function captureReplyContexts<T extends Record<string, unknown>>() {
 }
 
 function historyConfig(users = ["U1"], contextVisibility: ContextVisibilityMode = "allowlist") {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     channels: {
       slack: {
         groupPolicy: "open",
@@ -79,8 +79,8 @@ function historyConfig(users = ["U1"], contextVisibility: ContextVisibilityMode 
   return config;
 }
 
-function revokeHistory(config: AurotroneConfig) {
-  const revoked: AurotroneConfig = {
+function revokeHistory(config: MaxConfig) {
+  const revoked: MaxConfig = {
     channels: { slack: { ...config.channels?.slack, enabled: false } },
   };
   setRuntimeConfigSnapshot(revoked, revoked);

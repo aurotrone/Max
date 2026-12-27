@@ -32,7 +32,7 @@ const operator: Role = {
 
 const picker = () => renderedPickers.at(-1)!;
 
-it("blocks inviting to a role whose sandbox cannot start and offers to ask Aurotrone", () => {
+it("blocks inviting to a role whose sandbox cannot start and offers to ask Max", () => {
   const onCreate = vi.fn();
   const [status, setStatus] = createSignal<"idle" | "asking" | "asked" | "failed">("idle");
   const setup = { status, ask: vi.fn(), checkAgain: vi.fn() };
@@ -42,7 +42,7 @@ it("blocks inviting to a role whose sandbox cannot start and offers to ask Aurot
       ready: false,
       reason: "image_missing",
       backend: "docker",
-      image: "aurotrone-sandbox:trixie-slim",
+      image: "max-sandbox:trixie-slim",
       doctorBuilds: true,
     });
     setReadiness = update;
@@ -61,16 +61,16 @@ it("blocks inviting to a role whose sandbox cannot start and offers to ask Aurot
   expect(notice()?.textContent).toContain(
     "The guest role needs a sandbox. The image this role needs to start its sandbox is missing.",
   );
-  expect(notice()?.textContent).not.toMatch(/aurotrone (doctor|config)|--fix|docker build/);
+  expect(notice()?.textContent).not.toMatch(/max (doctor|config)|--fix|docker build/);
   expect(notice()?.querySelector("a")).toBeNull();
   const button = (name: string) =>
     [...notice()!.querySelectorAll("button")].find((candidate) => candidate.textContent === name);
-  button("Ask Aurotrone to set it up")!.click();
+  button("Ask Max to set it up")!.click();
   expect(setup.ask).toHaveBeenCalledWith([expect.objectContaining({ name: "guest" })]);
   setStatus("asked");
   flush();
   expect(notice()?.textContent).toContain(
-    "Aurotrone is working on this in the chat beside this page",
+    "Max is working on this in the chat beside this page",
   );
   button("Check again")!.click();
   expect(setup.checkAgain).toHaveBeenCalledOnce();
@@ -87,7 +87,7 @@ it("blocks inviting to a role whose sandbox cannot start and offers to ask Aurot
 
   setReadiness({ ready: false, reason: "engine_unavailable", backend: "podman" });
   flush();
-  expect(notice()?.textContent).toContain("Aurotrone can’t check this role’s sandbox with Podman.");
+  expect(notice()?.textContent).toContain("Max can’t check this role’s sandbox with Podman.");
 
   setReadiness({ ready: true });
   flush();

@@ -37,7 +37,7 @@ it.each<{ source: string; reason?: string }>([
   { source: "subdirectory", reason: "Not a repository top level" },
   { source: "sparse", reason: "Sparse checkout" },
 ])("selects the $source dependency context without changing the checkout", ({ source, reason }) => {
-  const root = tempDirs.make("aurotrone-watch-root-");
+  const root = tempDirs.make("max-watch-root-");
   const canonical = join(root, "canonical");
   const checkout = join(root, "checkout");
   const tooling = join(root, "tooling #root");
@@ -63,22 +63,22 @@ it.each<{ source: string; reason?: string }>([
         cwd === checkout ? canonical : cwd,
         ".git",
       ),
-      "config --path --get aurotrone.pr.toolingRoot":
+      "config --path --get max.pr.toolingRoot":
         source === "canonical" ? "" : "../tooling #root\n",
       "rev-parse --is-inside-work-tree": "true\n",
       "rev-parse --show-toplevel": source === "subdirectory" ? root : `${cwd}\n`,
       "config --bool --get core.sparseCheckout": source === "sparse" ? "true\n" : "",
       "remote get-url origin":
         cwd === checkout
-          ? "https://github.com/Aurotrone/Aurotrone.git\n"
-          : `git@github.com:${source === "different" ? "example/other" : "aurotrone/aurotrone"}.git\n`,
+          ? "https://github.com/Max/Max.git\n"
+          : `git@github.com:${source === "different" ? "example/other" : "max/Max"}.git\n`,
     };
     if (!Object.hasOwn(responses, command)) {
       throw new Error(`Unexpected Git command: ${command}`);
     }
     if (command.endsWith("--git-common-dir")) {
       expect([checkout, canonical, tooling, root]).toContain(cwd);
-    } else if (command.endsWith("aurotrone.pr.toolingRoot")) {
+    } else if (command.endsWith("max.pr.toolingRoot")) {
       expect(cwd).toBe(canonical);
     } else {
       expect(source).not.toBe("canonical");
@@ -88,7 +88,7 @@ it.each<{ source: string; reason?: string }>([
   });
   const notice = vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubEnv(
-    "AUROTRONE_PR_TOOLING_ROOT",
+    "MAX_PR_TOOLING_ROOT",
     source === "env" ? "alias" : source === "missing" || source === "installed" ? root : "",
   );
   if (source === "installed" || source === "configured") {
@@ -112,7 +112,7 @@ it.each<{ source: string; reason?: string }>([
 });
 
 it("loads fallback dependencies through the watcher child and preserves local resolution", () => {
-  const root = tempDirs.make("aurotrone-watch-dependencies-");
+  const root = tempDirs.make("max-watch-dependencies-");
   const { checkout, tooling, writePackage } = createToolingDependencyFixture(root, true);
   const manifest = {
     dependencies: { "fixture-pkg": "1.0.0" },
@@ -149,8 +149,8 @@ console.log("fallback and local resolution OK");
     ...process.env,
     FORCE_COLOR: undefined,
     NODE_OPTIONS: "",
-    AUROTRONE_PR_TOOLING_ROOT: tooling,
-    AUROTRONE_PR_LOCK_NOTIFY_FD: "",
+    MAX_PR_TOOLING_ROOT: tooling,
+    MAX_PR_LOCK_NOTIFY_FD: "",
     PNPM_CONFIG_MODULES_DIR: undefined,
     pnpm_config_modules_dir: undefined,
     npm_config_modules_dir: undefined,

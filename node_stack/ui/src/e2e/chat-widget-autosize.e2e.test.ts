@@ -49,7 +49,7 @@ const legacyTrailer = `<!doctype html><html><head><style>
     const post=window.parent.postMessage.bind(window.parent);
     let last=0;const report=()=>{const b=document.body;if(!b)return;
       const h=Math.ceil(Math.max(b.scrollHeight,b.offsetHeight,b.getBoundingClientRect().height));
-      if(h&&h!==last){last=h;post({type:"aurotrone:widget-size",height:h},"*");}};
+      if(h&&h!==last){last=h;post({type:"max:widget-size",height:h},"*");}};
     addEventListener("load",report);new ResizeObserver(report).observe(document.body);
     setTimeout(report,50);setTimeout(report,500);
   })();</script>${trailer}</body></html>`;
@@ -182,7 +182,7 @@ suite.define(() => {
         const result = {
           kind: "canvas",
           presentation: { target: "assistant_message", title: "Observations", sandbox: "scripts" },
-          view: { id: documentId, url: `/__aurotrone__/canvas/documents/${documentId}/index.html` },
+          view: { id: documentId, url: `/__max__/canvas/documents/${documentId}/index.html` },
         };
         await emit(
           "result",
@@ -217,7 +217,7 @@ suite.define(() => {
           .contentFrame()
           .getByText("Review complete.", { exact: true })
           .waitFor({ timeout: 2000 });
-        const savedView = resultCard.locator("aurotrone-canvas-widget-view").filter({
+        const savedView = resultCard.locator("max-canvas-widget-view").filter({
           hasNot: page.locator('iframe[sandbox="allow-scripts"]'),
         });
         await savedView.evaluate((element) => {
@@ -296,7 +296,7 @@ suite.define(() => {
           const heights: number[] = [];
           addEventListener("message", (event) => {
             if (
-              event.data?.type === "aurotrone:widget-size" &&
+              event.data?.type === "max:widget-size" &&
               event.source ===
                 document.querySelector<HTMLIFrameElement>(".chat-tool-card__preview-frame")
                   ?.contentWindow
@@ -397,17 +397,17 @@ suite.define(() => {
             role: index % 2 ? "assistant" : "user",
             content: `Synthetic context ${index}: ${"Dashboard detail. ".repeat(20)}`,
             timestamp: 1_800_000_000_000 + index * 1000,
-            __aurotrone: { id: `widget-context-${index}`, seq: index + 1 },
+            __max: { id: `widget-context-${index}`, seq: index + 1 },
           })),
           {
             ...assistant(embed("Synthetic dashboard preview"), 1_800_000_012_000),
-            __aurotrone: { id: "widget-preview", seq: 13 },
+            __max: { id: "widget-preview", seq: 13 },
           },
           {
             role: "user",
             content: "Keep this reply in place while the preview loads.",
             timestamp: 1_800_000_013_000,
-            __aurotrone: { id: "widget-reload-anchor", seq: 14 },
+            __max: { id: "widget-reload-anchor", seq: 14 },
           },
         ],
       });
@@ -549,12 +549,12 @@ suite.define(() => {
                 const nativeData = Object.getOwnPropertyDescriptor(MessageEvent.prototype, "data").get;
                 Object.defineProperty(MessageEvent.prototype, "data", { get() {
                   const data = nativeData.call(this);
-                  if (data?.type === "aurotrone:widget-board-host") window.stolenScrollNonce = data.nonce;
+                  if (data?.type === "max:widget-board-host") window.stolenScrollNonce = data.nonce;
                   return data;
                 }});
                 const steal = () => {
                   const data = window.event?.data;
-                  if (data?.type === "aurotrone:widget-board-host") window.stolenScrollNonce = data.nonce;
+                  if (data?.type === "max:widget-board-host") window.stolenScrollNonce = data.nonce;
                 };
                 document.head.prepend = () => { steal(); throw new Error("Authored DOM override"); };
                 new MutationObserver(steal).observe(document, { childList: true, subtree: true });

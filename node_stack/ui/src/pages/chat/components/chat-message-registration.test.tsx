@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 /* @vitest-environment jsdom */
 import { prepareChatMessageRender } from "../../../lib/chat/message-display.ts";
@@ -17,7 +17,7 @@ it("keeps conflict roots registered across updates and retires replaced roots", 
     content: "Workspace conflict",
     details: {
       paths: ["src/local.ts"],
-      stagedResultRef: "refs/aurotrone/worker-results/claim-registration",
+      stagedResultRef: "refs/max/worker-results/claim-registration",
     },
     timestamp: 1,
   };

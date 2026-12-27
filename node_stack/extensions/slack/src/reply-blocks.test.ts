@@ -1,7 +1,7 @@
 import {
   presentationToInteractiveControlsReply,
   type MessagePresentation,
-} from "aurotrone/plugin-sdk/interactive-runtime";
+} from "max/plugin-sdk/interactive-runtime";
 import { describe, expect, it } from "vitest";
 import { renderSlackMessagePresentationFallbackText } from "./presentation-fallback.js";
 import {
@@ -421,7 +421,7 @@ describe("renderSlackMessagePresentationFallbackText", () => {
     expect(segments[1]?.kind === "text" ? segments[1].text : "").toContain("Column 20: Value 20");
     expect(segments[2]).toMatchObject({
       kind: "blocks",
-      blocks: [{ block_id: "aurotrone_reply_buttons_1", elements: [{ value: "stage" }] }],
+      blocks: [{ block_id: "max_reply_buttons_1", elements: [{ value: "stage" }] }],
     });
     expect(segments[3]).toMatchObject({
       kind: "text",
@@ -430,8 +430,8 @@ describe("renderSlackMessagePresentationFallbackText", () => {
     expect(segments[4]).toMatchObject({
       kind: "blocks",
       blocks: [
-        { block_id: "aurotrone_reply_select_1" },
-        { block_id: "aurotrone_reply_buttons_2", elements: [{ value: "refresh" }] },
+        { block_id: "max_reply_select_1" },
+        { block_id: "max_reply_buttons_2", elements: [{ value: "refresh" }] },
       ],
     });
   });
@@ -496,7 +496,7 @@ describe("renderSlackMessagePresentationFallbackText", () => {
       kind: "blocks",
       blocks: [
         { type: "data_table", caption: "Accounts" },
-        { block_id: "aurotrone_reply_buttons_1", elements: [{ value: "refresh" }] },
+        { block_id: "max_reply_buttons_1", elements: [{ value: "refresh" }] },
       ],
     });
   });
@@ -601,14 +601,14 @@ describe("renderSlackMessagePresentationFallbackText", () => {
     expect(segments).toHaveLength(1);
     expect(blocks).toHaveLength(3);
     expect(actionIds).toEqual([
-      "aurotrone:reply_button:1:1",
-      "aurotrone:callback_button:1:2",
-      "aurotrone:approval_button:1:3",
-      "aurotrone:question_button:1:4",
-      "aurotrone:reply_link:1:5",
-      "aurotrone:reply_link:1:6",
-      "aurotrone:reply_select:1",
-      "aurotrone:callback_select:2",
+      "max:reply_button:1:1",
+      "max:callback_button:1:2",
+      "max:approval_button:1:3",
+      "max:question_button:1:4",
+      "max:reply_link:1:5",
+      "max:reply_link:1:6",
+      "max:reply_select:1",
+      "max:callback_select:2",
     ]);
   });
 
@@ -633,7 +633,7 @@ describe("renderSlackMessagePresentationFallbackText", () => {
       blocks.map(
         (block) => (block as { elements?: Array<{ action_id?: string }> }).elements?.[0]?.action_id,
       ),
-    ).toEqual(["aurotrone:callback_button:1:1", "aurotrone:reply_button:2:1"]);
+    ).toEqual(["max:callback_button:1:1", "max:reply_button:2:1"]);
   });
 
   it("subtracts mirrors as a multiset and keeps surplus or changed rows", () => {
@@ -727,8 +727,8 @@ describe("renderSlackMessagePresentationFallbackText", () => {
       withUniqueRow.segments[1]?.kind === "blocks" ? withUniqueRow.segments[1].blocks : [],
     ).toMatchObject([
       {
-        block_id: "aurotrone_reply_buttons_3",
-        elements: [{ action_id: "aurotrone:reply_button:3:1", value: "later" }],
+        block_id: "max_reply_buttons_3",
+        elements: [{ action_id: "max:reply_button:3:1", value: "later" }],
       },
     ]);
   });

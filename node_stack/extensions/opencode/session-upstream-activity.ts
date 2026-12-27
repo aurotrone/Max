@@ -1,12 +1,12 @@
-import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { runTasksWithConcurrency } from "max/plugin-sdk/concurrency-runtime";
 import {
   isExternalUserText,
   normalizeUserText,
   type SessionCatalogContinueProviderResult,
   type SessionUpstreamActivity,
   type SessionUpstreamProbe,
-} from "aurotrone/plugin-sdk/session-catalog";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-catalog";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { OPENCODE_SESSION_ID_PATTERN } from "./session-catalog-shared.js";
 import {
   exportOpenCodeSession,

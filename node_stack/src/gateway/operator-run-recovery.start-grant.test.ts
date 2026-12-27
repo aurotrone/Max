@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import { prepareInternalGetReplyOptions } from "../auto-reply/reply/get-reply.types.js";
 import { admitReplyTurn } from "../auto-reply/reply/reply-turn-admission.js";
@@ -6,10 +6,10 @@ import { withAdminIngress } from "../channels/message-access/operator-authority.
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { OperatorRefusalError } from "./operator-refusal.js";
 import { captureQueuedOperatorRecoverySource } from "./operator-run-recovery-source.js";
 import {
@@ -36,7 +36,7 @@ const roles = {
     scheduler: scope(["operator.cron"]),
     talker: scope(["operator.read", "operator.talk"]),
   },
-} satisfies NonNullable<NonNullable<AurotroneConfig["gateway"]>["roles"]>;
+} satisfies NonNullable<NonNullable<MaxConfig["gateway"]>["roles"]>;
 type Role = keyof typeof roles.definitions;
 type Start = (
   fixture: RecoveryFixture,
@@ -80,7 +80,7 @@ async function withRequester(
   role: Role,
   run: (fixture: RecoveryFixture, setRole: (next: Role) => void) => Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const profile = ensureProfileForEmail(email);
     setUserProfileRole(profile.id, role);
     const fixture = await recoveryFixture(state.stateDir, profile.id, {

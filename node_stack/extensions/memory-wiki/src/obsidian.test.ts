@@ -1,6 +1,6 @@
 import path from "node:path";
-import * as pathExistence from "aurotrone/plugin-sdk/path-existence-runtime";
-import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
+import * as pathExistence from "max/plugin-sdk/path-existence-runtime";
+import * as processRuntime from "max/plugin-sdk/process-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveMemoryWikiConfig } from "./config.js";
 import { OBSIDIAN_ACTIONS, runObsidianAction } from "./obsidian.js";
@@ -34,7 +34,7 @@ describe("runObsidianAction", () => {
           obsidian: {
             enabled: true,
             useOfficialCli: true,
-            vaultName: "Aurotrone Wiki",
+            vaultName: "Max Wiki",
           },
         },
         { homedir: "/Users/tester" },
@@ -51,7 +51,7 @@ describe("runObsidianAction", () => {
 
       expect(exec).toHaveBeenCalledExactlyOnceWith(
         command,
-        ["vault=Aurotrone Wiki", ...expectedArgv],
+        ["vault=Max Wiki", ...expectedArgv],
         {
           logOutput: false,
           timeoutMs: 10_000,

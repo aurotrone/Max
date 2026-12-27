@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readPluginSkill } from "../skills/loading/plugin-skills.js";
 import { withManagedPluginCache } from "./management-catalog.js";
 import { ManagedPluginLifecycleError } from "./management-lifecycle-error.js";
@@ -6,7 +6,7 @@ import { resolveManagedPluginMetadata } from "./management-service.js";
 
 export const readManagedPluginSkill = withManagedPluginCache(
   async (params: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     pluginId: string;
     skillName: string;
     path?: string;

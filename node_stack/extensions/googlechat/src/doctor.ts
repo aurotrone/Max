@@ -2,7 +2,7 @@ import {
   buildMutableAllowEntryDetector,
   collectStandardAllowlistLists,
   createDangerousNameMatchingMutableAllowlistWarningCollector,
-} from "aurotrone/plugin-sdk/channel-policy";
+} from "max/plugin-sdk/channel-policy";
 
 const isGoogleChatMutableAllowEntry = buildMutableAllowEntryDetector({
   prefixes: ["googlechat:", "google-chat:", "gchat:", "users/"],

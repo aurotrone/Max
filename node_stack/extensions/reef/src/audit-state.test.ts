@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { createPluginStateKeyedStoreV2ForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
+import { createPluginStateKeyedStoreV2ForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { observeHostDataSql } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   createAuditEntry,
@@ -241,7 +241,7 @@ describe("Reef SQLite audit state", () => {
     );
     const audit = open();
     const message =
-      "Reef audit migration is incomplete; repair audit.jsonl and rerun aurotrone doctor --fix";
+      "Reef audit migration is incomplete; repair audit.jsonl and rerun max doctor --fix";
     await expectAuditOperationError(audit.appendEvent("refused", {}, 10), message);
     await expectAuditOperationError(audit.entries(), message);
     await migration.delete(REEF_AUDIT_MIGRATION_KEY);
@@ -251,7 +251,7 @@ describe("Reef SQLite audit state", () => {
   it("reads empty audit history without creating a state database", async () => {
     const store = open();
     await expect(store.entries()).resolves.toEqual([]);
-    expect(fs.existsSync(path.join(stateDir, "state", "aurotrone.sqlite"))).toBe(false);
+    expect(fs.existsSync(path.join(stateDir, "state", "max.sqlite"))).toBe(false);
   });
 
   it("observes foreign appends on a new read of the retained suffix", async () => {
@@ -271,11 +271,11 @@ describe("Reef SQLite audit state", () => {
       {},
       11,
     );
-    const env = { AUROTRONE_STATE_DIR: stateDir };
+    const env = { MAX_STATE_DIR: stateDir };
     runtime.state.openKeyedStoreV2 = <T>(options: OpenAsyncKeyedStoreOptions) =>
       createPluginStateKeyedStoreV2ForTests<T>("reef", { ...options, env }, { assertCurrent() {} });
     beforeNextStateOperation(runtime, () => {
-      env.AUROTRONE_STATE_DIR = replacementDir;
+      env.MAX_STATE_DIR = replacementDir;
     });
     expect(eventTypes(await open(1).entries())).toEqual(["original"]);
   });

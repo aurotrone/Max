@@ -185,7 +185,7 @@ try {
         transcriptMiB: 128,
       });
   if (
-    fixture.summary.format !== "aurotrone-team-shape-v1" ||
+    fixture.summary.format !== "max-team-shape-v1" ||
     fixture.summary.sessionCount !== sessions
   ) {
     throw new Error("--state-dir must contain the requested offline synthetic session fixture");
@@ -198,7 +198,7 @@ try {
   if (!mockAddress || typeof mockAddress === "string") {
     throw new Error("Mock provider has no port");
   }
-  const cfg = JSON.parse(readFileSync(path.join(stateDir, "aurotrone.json"), "utf8"));
+  const cfg = JSON.parse(readFileSync(path.join(stateDir, "max.json"), "utf8"));
   applyMockOpenAiModelConfig(cfg, { mockPort: mockAddress.port, modelRef: "openai/gpt-4.1" });
   cfg.diagnostics = { ...cfg.diagnostics, enabled: true };
   cfg.plugins.allow = [...TEAM_STRESS_PLUGIN_IDS];
@@ -207,7 +207,7 @@ try {
     ...Object.fromEntries(TEAM_STRESS_PLUGIN_IDS.map((id) => [id, { enabled: true }])),
   };
   cfg.worktreeRoot = path.join(stateDir, "created-worktrees");
-  const configPath = path.join(output, "aurotrone.json");
+  const configPath = path.join(output, "max.json");
   writeFileSync(configPath, JSON.stringify(cfg));
   const log = createWriteStream(path.join(output, "gateway.log"));
   gateway = spawn(
@@ -226,11 +226,11 @@ try {
       env: createGatewayBenchEnv(path.join(stateDir, "home"), configPath, {
         startupTrace: false,
         caseEnv: {
-          AUROTRONE_STATE_DIR: stateDir,
+          MAX_STATE_DIR: stateDir,
           TMPDIR: path.join(stateDir, "tmp"),
-          AUROTRONE_SKIP_CHANNELS: "1",
+          MAX_SKIP_CHANNELS: "1",
           OPENAI_API_KEY: "synthetic-local-only",
-          AUROTRONE_PROFILE: `create-measure-${port}`,
+          MAX_PROFILE: `create-measure-${port}`,
         },
       }),
     },

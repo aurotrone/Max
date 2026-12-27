@@ -1,7 +1,7 @@
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { withSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { normalizeOptionalAgentId } from "../../routing/session-key.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
 import { acpSessionRowMatchesEntry } from "./session-meta-keys.js";
 import { captureAcpSessionReadContext } from "./session-meta-read-context.js";
 import type { AcpSessionReadContextInput } from "./session-meta-read.types.js";
@@ -22,7 +22,7 @@ export async function readAcpResumeSessionOwner(
     return undefined;
   }
   const lookup = async (sessionKey?: string) => {
-    const result = await executeExistingAurotroneStateRead(
+    const result = await executeExistingMaxStateRead(
       { env, path: databasePath },
       { type: "acpSessions.resume", agentId, backendId, resumeSessionId, sessionKey },
       { current: true },

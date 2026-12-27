@@ -11,7 +11,7 @@ Examples:
   node query.mjs 'api-member:api.registerTool'
   node query.mjs 'api-member:api.registerTool' --months 3
   node query.mjs 'api-member:api.registerTool' --since 2026-07-16T12:00:00Z
-  node query.mjs 'sdk-export:aurotrone/plugin-sdk/core#AurotronePluginApi'
+  node query.mjs 'sdk-export:max/plugin-sdk/core#MaxPluginApi'
 Outputs JSON totals over all pages with at most 5 consumer, gap and warning examples.
 output.omitted counts examples excluded from the display, not from the analysis.
 Use --full > sdk-usage.json for every detail; read that file in sections.

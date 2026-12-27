@@ -106,10 +106,10 @@ const schemaForwarder = `import { t as ${schemaSymbol} } from "./doctor-owner-re
 export { ${schemaSymbol} };
 `;
 function doctorOwnerFixture(chunks: string[], definition = schemaDefinition) {
-  const root = tempDirs.make("aurotrone-doctor-owner-binding-");
+  const root = tempDirs.make("max-doctor-owner-binding-");
   mkdirSync(path.join(root, "dist"));
-  writeJson(path.join(root, "package.json"), { name: "aurotrone", version: "0.0.0-test" });
-  writeFileSync(path.join(root, "aurotrone.mjs"), "// synthetic package identity\n");
+  writeJson(path.join(root, "package.json"), { name: "max", version: "0.0.0-test" });
+  writeFileSync(path.join(root, "max.mjs"), "// synthetic package identity\n");
   writeJson(path.join(root, "dist/build-info.json"), {
     version: "0.0.0-test",
     commit: "1".repeat(40),
@@ -154,21 +154,21 @@ it.each<[string, string[], RegExp?, string?, boolean?]>([
 );
 
 it("prepares the independent schema before startup and repairs workspace metadata between runs", () => {
-  const root = tempDirs.make("aurotrone-project-worktree-doctor-order-");
+  const root = tempDirs.make("max-project-worktree-doctor-order-");
   for (const dir of ["bin", "artifacts", "runtime"]) {
     mkdirSync(path.join(root, dir));
   }
   writeExecutable(
-    path.join(root, "bin/aurotrone"),
+    path.join(root, "bin/max"),
     `#!/bin/bash
 set -eu
 if [ "$*" = 'doctor --fix --non-interactive' ]; then
-  [ -z "\${AUROTRONE_UPDATE_IN_PROGRESS+x}" ]
-  [ -z "\${AUROTRONE_UPDATE_POST_CORE_CONVERGENCE+x}" ]
-  [ -z "\${AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE+x}" ]
-  [ -z "\${AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR+x}" ]
-  printf repaired > "$AUROTRONE_STATE_DIR/workspace-state"
-  printf 'doctor %s\\n' "$AUROTRONE_STATE_DIR" >> "$UNIT_EVENTS"
+  [ -z "\${MAX_UPDATE_IN_PROGRESS+x}" ]
+  [ -z "\${MAX_UPDATE_POST_CORE_CONVERGENCE+x}" ]
+  [ -z "\${MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE+x}" ]
+  [ -z "\${MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR+x}" ]
+  printf repaired > "$MAX_STATE_DIR/workspace-state"
+  printf 'doctor %s\\n' "$MAX_STATE_DIR" >> "$UNIT_EVENTS"
 else
   printf '{}\\n'
 fi
@@ -186,48 +186,48 @@ fi
   const result = runProcess("/bin/bash", [
     "-c",
     `set -eu
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 SCENARIO=projects-startup-migration WORKER_CELL=1 COMMAND_TIMEOUT=5s
 ARTIFACT_ROOT="$1/artifacts" RUNTIME_ROOT="$1/runtime"
 export UNIT_EVENTS="$1/events" PATH="$1/bin:$PATH"
-export AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_ROOT" AUROTRONE_UPGRADE_SURVIVOR_STARTUP_BINDINGS=unit-bindings
+export MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_ROOT" MAX_UPGRADE_SURVIVOR_STARTUP_BINDINGS=unit-bindings
 for marker in IN_PROGRESS POST_CORE_CONVERGENCE PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR; do
-  export "AUROTRONE_UPDATE_$marker=unit-marker"
+  export "MAX_UPDATE_$marker=unit-marker"
 done
 baseline_spec=unit-baseline candidate_version=unit-candidate
 package_root() { printf '%s\\n' "$RUNTIME_ROOT/unit-package"; }
-aurotrone_test_state_create() {
-  export HOME="$1" AUROTRONE_HOME="$1" AUROTRONE_STATE_DIR="$1/.aurotrone"
-  export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
-  unset AUROTRONE_AGENT_DIR
-  mkdir -p "$AUROTRONE_STATE_DIR"
+max_test_state_create() {
+  export HOME="$1" MAX_HOME="$1" MAX_STATE_DIR="$1/.max"
+  export MAX_CONFIG_PATH="$MAX_STATE_DIR/max.json"
+  unset MAX_AGENT_DIR
+  mkdir -p "$MAX_STATE_DIR"
 }
-aurotrone_test_state_create "$RUNTIME_ROOT/state-home"
-workspace() { cat "$AUROTRONE_STATE_DIR/workspace-state"; }
-event() { printf '%s %s%s\\n' "$1" "$AUROTRONE_STATE_DIR" "\${2:+ $2}" >> "$UNIT_EVENTS"; }
+max_test_state_create "$RUNTIME_ROOT/state-home"
+workspace() { cat "$MAX_STATE_DIR/workspace-state"; }
+event() { printf '%s %s%s\\n' "$1" "$MAX_STATE_DIR" "\${2:+ $2}" >> "$UNIT_EVENTS"; }
 set_state() {
-  printf '%s' "$1" > "$AUROTRONE_STATE_DIR/workspace-state"
-  printf '%s' "$2" > "$AUROTRONE_STATE_DIR/schema-version"
+  printf '%s' "$1" > "$MAX_STATE_DIR/workspace-state"
+  printf '%s' "$2" > "$MAX_STATE_DIR/schema-version"
 }
 node() {
   if [ "$1" = -e ]; then
-    printf '%s\\n' "$AUROTRONE_STATE_DIR/sessions.json"
+    printf '%s\\n' "$MAX_STATE_DIR/sessions.json"
   elif [ "$1" = scripts/e2e/lib/upgrade-survivor/worker-cell-package.mjs ]; then
     printf '{}\\n' > "$ARTIFACT_ROOT/baseline-package-identity.json"
   elif [ "$1" = scripts/e2e/lib/upgrade-survivor/project-worktree-startup.mjs ]; then
     case "$2" in
       seed) set_state legacy 19; event seed ;;
       prepare-schema)
-        [ "$(cat "$AUROTRONE_STATE_DIR/schema-version")" = 19 ]
-        printf 21 > "$AUROTRONE_STATE_DIR/schema-version"
+        [ "$(cat "$MAX_STATE_DIR/schema-version")" = 19 ]
+        printf 21 > "$MAX_STATE_DIR/schema-version"
         event schema-doctor ;;
       snapshot)
         case "$3" in
-          published-import|before-schema) [ "$(cat "$AUROTRONE_STATE_DIR/schema-version")" = 19 ] ;;
+          published-import|before-schema) [ "$(cat "$MAX_STATE_DIR/schema-version")" = 19 ] ;;
           *)
-            [ "$(cat "$AUROTRONE_STATE_DIR/schema-version")" = 21 ] || return 96 ;;
+            [ "$(cat "$MAX_STATE_DIR/schema-version")" = 21 ] || return 96 ;;
         esac
-        printf 'snapshot %s %s %s\\n' "$3" "$AUROTRONE_STATE_DIR" "$(workspace)" >> "$UNIT_EVENTS" ;;
+        printf 'snapshot %s %s %s\\n' "$3" "$MAX_STATE_DIR" "$(workspace)" >> "$UNIT_EVENTS" ;;
       assert-import|assert-logs) : ;;
       *) return 97 ;;
     esac
@@ -257,8 +257,8 @@ ${scenario}
     root,
   ]);
   expect(result.status, result.stdout + result.stderr).toBe(0);
-  const first = path.join(root, "runtime/state-home/.aurotrone");
-  const second = path.join(root, "runtime/worktree-startup-state/.aurotrone");
+  const first = path.join(root, "runtime/state-home/.max");
+  const second = path.join(root, "runtime/worktree-startup-state/.max");
   expect(readFileSync(path.join(root, "events"), "utf8").trim().split("\n")).toEqual([
     `seed ${first}`,
     `snapshot published-import ${first} legacy`,

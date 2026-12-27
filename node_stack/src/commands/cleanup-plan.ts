@@ -8,7 +8,7 @@ import {
   resolveStateDir,
 } from "../config/config.js";
 import { formatConfigIssueSummary } from "../config/issue-format.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import { loadDotEnv } from "../infra/dotenv.js";
 import { withoutFileLogging } from "../logging/state.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -16,7 +16,7 @@ import { appendConfigPathSegment } from "../shared/dot-path.js";
 import { buildCleanupPlan } from "./cleanup-utils.js";
 
 function buildCleanupPlanForConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   snapshot: ConfigFileSnapshot,
   env: NodeJS.ProcessEnv = process.env,
   configPath = resolveConfigPath(env),
@@ -88,7 +88,7 @@ export async function resolveCleanupPlanForRemoval(runtime: RuntimeEnv) {
     const issues = snapshot.valid ? workspaceWarnings : snapshot.issues;
     const issueSummary = formatConfigIssueSummary(issues) ?? "configuration read failed";
     runtime.error(
-      `Cannot safely remove Aurotrone state because workspace configuration could not be resolved: ${issueSummary}. Fix the configuration and retry.`,
+      `Cannot safely remove Max state because workspace configuration could not be resolved: ${issueSummary}. Fix the configuration and retry.`,
     );
     return undefined;
   }

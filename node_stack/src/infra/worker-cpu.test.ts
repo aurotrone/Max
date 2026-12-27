@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { getHeapStatistics } from "node:v8";
 import { MessageChannel, MessagePort, Worker } from "node:worker_threads";
-import type { WorkerLifecycle } from "@aurotrone/worker-runtime/lifecycle";
+import type { WorkerLifecycle } from "@max/worker-runtime/lifecycle";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -114,7 +114,7 @@ it("assigns distinct Linux thread names to the known worker roles", () => {
     const names = entries.map((entry) => withWorkerRoleName(entry.distWorkerPath)?.name);
     expect(names).toEqual(names.map(() => expect.stringMatching(/^[a-z0-9._-]{1,15}$/u)));
     expect(new Set(names).size).toBe(entries.length);
-    expect(withWorkerRoleName("/plugins/@aurotrone/logbook/dist/src/store.worker.js")?.name).toBe(
+    expect(withWorkerRoleName("/plugins/@max/logbook/dist/src/store.worker.js")?.name).toBe(
       "logbook-store",
     );
     expect(withWorkerRoleName("extensions/team-reports/src/store.worker.ts")?.name).toBe(
@@ -360,7 +360,7 @@ describe("worker CPU lifecycle", () => {
 
   it.each([
     {
-      script: "aurotrone-state-lease-heartbeat.worker.js",
+      script: "max-state-lease-heartbeat.worker.js",
       request: { id: 1, operation: "verify" },
       response: { id: 1, ok: true, expiresAt: 123 },
     },

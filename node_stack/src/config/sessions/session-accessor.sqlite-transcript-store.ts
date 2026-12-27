@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { parseCompactionDetails } from "../../../packages/agent-core/src/harness/compaction/compaction-details.js";
 import type { AgentMessage } from "../../agents/runtime/index.js";
 import { sanitizeTranscriptMessage } from "../../agents/transcript-sanitize.js";
@@ -21,7 +21,7 @@ import {
   isSessionTranscriptModelArtifact,
   readSessionTranscriptTerminalModelFromTail,
 } from "../../sessions/transcript-terminal-model.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import { readSessionTranscriptBoundedMessageTailPageFromProjection } from "./session-accessor.sqlite-active-events-read.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import { preserveSessionEntryCacheAcrossWrite } from "./session-accessor.sqlite-entry-cache.js";
@@ -93,7 +93,7 @@ export {
 } from "./session-accessor.sqlite-transcript-rewrite.js";
 
 export function appendTranscriptEventInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   scope: ResolvedTranscriptScope,
   event: TranscriptEvent,
   options: TranscriptAppendOptions = {},
@@ -448,7 +448,7 @@ export function appendTranscriptEventInTransaction(
 }
 
 export function appendTranscriptEventsInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   scope: ResolvedTranscriptScope,
   events: Iterable<TranscriptEvent, unknown, boolean>,
   options: Omit<TranscriptAppendOptions, "onProjectionReconcileNeeded"> = {},
@@ -493,19 +493,19 @@ export function appendTranscriptEventsInTransaction(
 }
 
 export function replaceSqliteTranscriptEventsInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   resolved: ResolvedTranscriptScope,
   events: readonly TranscriptEvent[],
   options: TranscriptReplacementOptions & { captureSnapshotDigest: true },
 ): SqliteTranscriptSnapshotDigest;
 export function replaceSqliteTranscriptEventsInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   resolved: ResolvedTranscriptScope,
   events: readonly TranscriptEvent[],
   options?: TranscriptReplacementOptions,
 ): void;
 export function replaceSqliteTranscriptEventsInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   resolved: ResolvedTranscriptScope,
   events: readonly TranscriptEvent[],
   options: TranscriptReplacementOptions = {},

@@ -4,7 +4,7 @@ import { pathForTemplateCatalogEntry } from "../app-route-paths.ts";
 import { htmlFragment, toStreamingMarkdownParts } from "./markdown.test-support.ts";
 import { toSanitizedMarkdownHtml } from "./markdown.ts";
 
-const path = pathForTemplateCatalogEntry("@aurotrone/peterbot");
+const path = pathForTemplateCatalogEntry("@max/peterbot");
 afterEach(() => {
   document.documentElement.removeAttribute(CONTROL_UI_BASE_PATH_ATTRIBUTE);
 });
@@ -18,10 +18,10 @@ describe("inline Template recommendations", () => {
       const fragment = htmlFragment(html);
       const anchor = fragment.querySelector("a.markdown-template-link");
       expect(anchor?.textContent).toBe("Peterbot");
-      expect(anchor?.getAttribute("data-template-package")).toBe("@aurotrone/peterbot");
+      expect(anchor?.getAttribute("data-template-package")).toBe("@max/peterbot");
       expect(
-        anchor?.querySelector("aurotrone-template-artwork")?.getAttribute("data-template-package"),
-      ).toBe("@aurotrone/peterbot");
+        anchor?.querySelector("max-template-artwork")?.getAttribute("data-template-package"),
+      ).toBe("@max/peterbot");
       expect(anchor?.getAttribute("href")).toBe(path);
       expect(anchor?.getAttribute("aria-haspopup")).toBe("dialog");
       expect(anchor?.classList.contains("markdown-file-link")).toBe(false);
@@ -32,7 +32,7 @@ describe("inline Template recommendations", () => {
       `https://example.com${path}`,
       `${path}?install=true`,
       `${path}#other`,
-      "/templates/packages/%40aurotrone%2F..",
+      "/templates/packages/%40max%2F..",
     ]) {
       const html = toSanitizedMarkdownHtml(`[Template](${href})`, { sessionLinks: true });
       expect(htmlFragment(html).querySelector("a.markdown-template-link")).toBeNull();
@@ -47,7 +47,7 @@ describe("inline Template recommendations", () => {
   it("uses the active Control UI base path", () => {
     document.documentElement.setAttribute(CONTROL_UI_BASE_PATH_ATTRIBUTE, "/work");
     for (const [base, expected] of [
-      ["/work", "@aurotrone/peterbot"],
+      ["/work", "@max/peterbot"],
       ["/other", null],
     ]) {
       const html = toSanitizedMarkdownHtml(`[Template](${base}${path})`, { sessionLinks: true });

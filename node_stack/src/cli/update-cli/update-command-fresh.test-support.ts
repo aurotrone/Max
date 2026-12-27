@@ -2,15 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import * as packageMetadata from "../../infra/update-check-package-target.js";
 import * as updateCheck from "../../infra/update-check.js";
 import * as updateGlobal from "../../infra/update-global.js";
 import { createSystemPackageOwnershipInspection } from "../../infra/update-system-package-ownership.js";
 import { defaultRuntime } from "../../runtime.js";
 import * as processIdentity from "../../shared/pid-alive.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { captureTargetDatabaseSchemaContext } from "./schema-preflight.js";
 import * as shared from "./shared.js";
 import * as databaseContext from "./update-command-database-context.js";
@@ -57,23 +57,23 @@ export function installFreshUpdateFixture() {
   beforeEach(() => {
     fixture.managedServiceNodeRunner = undefined;
     fixture.servicePlan = undefined;
-    const home = dirs.make("aurotrone-update-fresh-preview-");
+    const home = dirs.make("max-update-fresh-preview-");
     fixture.root = path.join(home, "installation");
     fs.mkdirSync(fixture.root);
     writeFreshJson(path.join(fixture.root, "package.json"), {
-      name: "aurotrone",
+      name: "max",
       version: "2026.9.3",
     });
     vi.stubEnv("HOME", home);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, "profile"));
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(home, "profile", "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(home, "profile"));
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(home, "profile", "max.json"));
     for (const key of ["PROFILE", "UPDATE_RUN_ID", "UPDATE_RUN_HANDOFF", "UPDATE_POST_CORE"]) {
-      vi.stubEnv(`AUROTRONE_${key}`, undefined);
+      vi.stubEnv(`MAX_${key}`, undefined);
     }
-    fixture.databasePath = resolveAurotroneStateSqlitePath(process.env);
+    fixture.databasePath = resolveMaxStateSqlitePath(process.env);
     const executorRoot = path.join(home, "executor");
     fs.mkdirSync(executorRoot);
-    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(executorRoot);
+    vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(executorRoot);
     vi.spyOn(processIdentity, "getFileLockProcessStartTime").mockImplementation((pid) =>
       pid === process.pid ? 1_700_000_000 : null,
     );
@@ -127,7 +127,7 @@ export function installFreshUpdateFixture() {
   });
 
   afterEach(() => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     dirs.cleanup();

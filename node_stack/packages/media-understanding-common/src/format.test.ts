@@ -118,7 +118,7 @@ describe("formatMediaUnderstandingBody", () => {
   it("labels audio transcripts by their attachment order", () => {
     const body = formatMediaUnderstandingBody({
       outputs: [
-        output("audio.transcription", "first clip was silent", 0, "aurotrone"),
+        output("audio.transcription", "first clip was silent", 0, "max"),
         output("audio.transcription", "second clip has speech", 1),
       ],
     });

@@ -19,15 +19,15 @@ import { setActivePluginRegistry } from "../src/plugins/runtime.js";
 import { registerSkillUsageTracking } from "../src/skills/runtime/skill-usage.js";
 import { createCanonicalFixtureSkill } from "../src/skills/test-support/test-helpers.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../src/state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../src/state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../src/test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../src/test-utils/max-test-state.js";
 
-let testState: AurotroneTestState;
+let testState: MaxTestState;
 type ReadOutcome = "error" | "blocked" | "thrown" | "policy" | "unknown";
 
 const skillName = "daily-brief";
@@ -35,7 +35,7 @@ let skillFile: string;
 let unregisterUsage: ReturnType<typeof registerSkillUsageTracking>;
 
 beforeEach(async () => {
-  testState = await createAurotroneTestState({ prefix: "skill-usage-", applyEnv: true });
+  testState = await createMaxTestState({ prefix: "skill-usage-", applyEnv: true });
   resetDiagnosticEventsForTest();
   skillFile = await testState.writeText("skills/daily-brief/SKILL.md", "# Daily brief\n");
   resetGlobalHookRunner();
@@ -51,7 +51,7 @@ afterEach(async () => {
   resetGlobalHookRunner();
   setActivePluginRegistry(createEmptyPluginRegistry());
   await testState.cleanup();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 function createBridge(kind: ReadOutcome | "read" = "read") {
@@ -118,7 +118,7 @@ function createBridge(kind: ReadOutcome | "read" = "read") {
       threadId: "skill-usage-thread",
       turnId: "skill-usage-turn",
       callId,
-      namespace: "aurotrone",
+      namespace: "max",
       tool: "read",
       arguments: { path: filePath },
     });
@@ -135,7 +135,7 @@ async function expectUsage(count: number) {
     use_count: count,
     last_agent_id: "main",
   };
-  const rows = openAurotroneStateDatabase({ env: testState.env })
+  const rows = openMaxStateDatabase({ env: testState.env })
     .db.prepare(
       "SELECT skill_file, skill_name, skill_source, use_count, last_agent_id FROM skill_usage",
     )

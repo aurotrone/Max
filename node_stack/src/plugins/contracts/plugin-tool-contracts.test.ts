@@ -36,7 +36,7 @@ function listGitFiles(dir: string, include: (relativePath: string) => boolean): 
 
 function listPluginManifestPaths(extensionsDir: string): string[] {
   return listGitFiles(extensionsDir, (line) =>
-    /^extensions\/[^/]+\/aurotrone\.plugin\.json$/u.test(line),
+    /^extensions\/[^/]+\/max\.plugin\.json$/u.test(line),
   );
 }
 

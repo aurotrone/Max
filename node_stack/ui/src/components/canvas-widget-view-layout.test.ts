@@ -1,5 +1,5 @@
-import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
-import type { CanvasDocumentViewResult } from "@aurotrone/gateway-protocol";
+import { GatewayProtocolRequestError } from "@max/gateway-client/browser";
+import type { CanvasDocumentViewResult } from "@max/gateway-protocol";
 /* @vitest-environment jsdom */
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.ts";
@@ -18,10 +18,10 @@ import {
   alert,
   setupCanvasWidgetTests,
 } from "./canvas-widget-view.test-support.ts";
-import type { AurotroneCanvasWidgetView } from "./canvas-widget-view.tsx";
+import type { MaxCanvasWidgetView } from "./canvas-widget-view.tsx";
 setupCanvasWidgetTests();
 
-function reserveRow(view: AurotroneCanvasWidgetView) {
+function reserveRow(view: MaxCanvasWidgetView) {
   const cache: ChatMessageCache = new Map();
   const host = { assistantAgentId: "main" };
   const target = { sessionKey: view.sessionKey };
@@ -48,7 +48,7 @@ describe("Canvas widget layout settlement", () => {
     const renderId = post.mock.calls.find(
       ([data]) => data.method === "ui/notifications/sandbox-resource-ready",
     )![0].params.renderId;
-    message(frame, { type: "aurotrone:widget-size", height: 200 });
+    message(frame, { type: "max:widget-size", height: 200 });
     await settle(view);
     expect(frame.style.height).toBe("600px");
     expect(layout.read(row)).toBe(700);
@@ -56,7 +56,7 @@ describe("Canvas widget layout settlement", () => {
     await settle(view);
     expect(frame.style.height).toBe("600px");
     expect(layout.read(row)).toBe(700);
-    message(frame, { type: "aurotrone:widget-size", height: 200 });
+    message(frame, { type: "max:widget-size", height: 200 });
     await settle(view);
     expect(frame.style.height).toBe("200px");
     expect(layout.read(row)).toBeUndefined();
@@ -67,10 +67,10 @@ describe("Canvas widget layout settlement", () => {
     const { layout, row, key } = reserveRow(view);
     proxyReady(frame);
     await settle(view);
-    message(frame, { type: "aurotrone:widget-size", height: 200 });
+    message(frame, { type: "max:widget-size", height: 200 });
     await settle(view);
     expect(frame.style.height).toBe("600px");
-    message(frame, { type: "aurotrone:widget-runtime-error", message: "Synthetic widget failure" });
+    message(frame, { type: "max:widget-runtime-error", message: "Synthetic widget failure" });
     await settle(view);
     expect(frame.style.height).toBe("200px");
     expect(layout.read(row)).toBeUndefined();

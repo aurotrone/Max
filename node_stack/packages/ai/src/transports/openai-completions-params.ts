@@ -1,10 +1,10 @@
-import type { CacheRetention } from "@aurotrone/llm-core";
+import type { CacheRetention } from "@max/llm-core";
 import {
   CHARS_PER_TOKEN_ESTIMATE,
   estimateStringChars,
-} from "@aurotrone/normalization-core/cjk-chars";
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/cjk-chars";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { convertMessages } from "../openai-completions-messages.js";
 import { measuredRequestPressure, type OpenAICompletionsOptions } from "../provider-options.js";
 import {
@@ -357,7 +357,7 @@ function resolveCompletionsMaxTokens(
 export function buildOpenAICompletionsRequest(
   model: OpenAIModeModel,
   context: ProviderContext,
-  options: (OpenAICompletionsOptions & { aurotroneThinkingExplicit?: boolean }) | undefined,
+  options: (OpenAICompletionsOptions & { maxThinkingExplicit?: boolean }) | undefined,
   policy:
     | { mode: "managed" }
     | {
@@ -539,7 +539,7 @@ export function buildOpenAICompletionsRequest(
             )) ??
         (usesBinaryOpenRouterThinking ? undefined : "high"));
   const thinkingExplicit =
-    options?.aurotroneThinkingExplicit ??
+    options?.maxThinkingExplicit ??
     (options?.reasoningEffort !== undefined || options?.reasoning !== undefined);
   const { effort, thinkingEnabled } = resolveOpenAIRequestReasoning(model, requestedEffort);
   const direct = policy.mode === "direct";

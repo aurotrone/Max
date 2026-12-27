@@ -12,7 +12,7 @@ The three hook layers around a Codex turn and the events each one owns. Part of 
 ## Hook boundaries
 
 For ordinary persistent conversations, a `before_prompt_build` result containing
-`systemPrompt` replaces the complete Aurotrone generic developer policy in native
+`systemPrompt` replaces the complete Max generic developer policy in native
 configuration. An explicit empty string clears that configured policy. Unchanged,
 configuration-proven warm threads stay warm, with the retained subscription and host authority rechecked after plugin
 policy awaits. A closed or archived thread cannot be reused merely because its
@@ -23,8 +23,8 @@ policy blocks can remain in the transcript; the later block explicitly supersede
 them.
 
 The complete native-thread carrier is delimited by `<thread_policy>` on
-initial creation and refresh. The replacement notice targets earlier Aurotrone policy blocks
-with the same delimiters and legacy unframed Aurotrone generic policy. It does not
+initial creation and refresh. The replacement notice targets earlier Max policy blocks
+with the same delimiters and legacy unframed Max generic policy. It does not
 replace independent instructions or the enclosing native developer message. Separately supplied parent-request persona, skills, memory and conversation
 instructions, independent native/project
 instructions, and user requests retain their authority. On connections without
@@ -32,9 +32,9 @@ the inference relay, eligible workspace and refreshable instructions remain part
 of this native carrier and follow its existing replacement/removal semantics.
 
 Framing happens after native developer-policy composition. When native
-`instructions` or `model_instructions_file` is authored, Aurotrone's fallback base
+`instructions` or `model_instructions_file` is authored, Max's fallback base
 policy is included inside the same frame; the authored native instructions remain
-independent. Otherwise Aurotrone's base prompt keeps its separate native placement.
+independent. Otherwise Max's base prompt keeps its separate native placement.
 The legacy withdrawal clause preserves the existing contract for conversations
 created before framing; it does not rewrite their transcript.
 
@@ -44,11 +44,11 @@ not attest which policy remains in reconstructed model-visible history.
 
 Ordinary conversations use the same unsubscribe-and-resume flow over local stdio,
 WebSocket, Unix-socket, and stdio-proxy connections. The native conversation ID
-and history stay unchanged. Aurotrone verifies that the original app-server client
+and history stay unchanged. Max verifies that the original app-server client
 is still current, the thread has no active turn, and Codex has unloaded the
 previous configuration before installing the current policy.
 
-This refresh requires Aurotrone to be the sole lifecycle owner of the native
+This refresh requires Max to be the sole lifecycle owner of the native
 conversation. A gateway-owned remote app-server satisfies this deployment contract
 when no independent client can reload the same conversation during the handoff.
 The connection and unload checks do not provide an atomic handoff between
@@ -83,16 +83,16 @@ promised recoverable.
 
 | Layer                                 | Owner                    | Purpose                                                             |
 | ------------------------------------- | ------------------------ | ------------------------------------------------------------------- |
-| Aurotrone plugin hooks                 | Aurotrone                 | Product/plugin compatibility across Aurotrone and Codex harnesses.   |
-| Codex app-server extension middleware | Aurotrone bundled plugins | Per-turn adapter behavior around Aurotrone dynamic tools.            |
+| Max plugin hooks                 | Max                 | Product/plugin compatibility across Max and Codex harnesses.   |
+| Codex app-server extension middleware | Max bundled plugins | Per-turn adapter behavior around Max dynamic tools.            |
 | Codex native hooks                    | Codex                    | Low-level Codex lifecycle and native tool policy from Codex config. |
 
-Aurotrone does not use project or global Codex `hooks.json` files to route
-plugin behavior. For the native tool and permission bridge, Aurotrone injects
+Max does not use project or global Codex `hooks.json` files to route
+plugin behavior. For the native tool and permission bridge, Max injects
 per-thread Codex config for `PreToolUse`, `PostToolUse`, `PermissionRequest`,
 and `Stop`.
 
-The Codex plugin owns one table that maps Codex hook tool names to Aurotrone
+The Codex plugin owns one table that maps Codex hook tool names to Max
 tool ids: `Bash` is `exec`, `write_stdin` is `process`, and `spawn_agent` under
 the configured multi-agent V2 namespace (`collaborationspawn_agent` by default,
 or `<tool_namespace>spawn_agent`) is `spawn_agent`. Every relayed event uses
@@ -108,13 +108,13 @@ the session. A `before_tool_call` policy therefore sees the start command as
 `process`. To keep the model from typing into running processes on a Codex
 agent, deny the tool in configuration with `tools.deny: ["process"]` (globally
 or per agent). That turns off the Codex native shell for the agent; on a
-Gateway-hosted or sandboxed turn, shell commands then run through Aurotrone's
+Gateway-hosted or sandboxed turn, shell commands then run through Max's
 own execution tools, which run `before_tool_call` for every call. Placements that require
 native execution, such as node-backed `remote-exec` or a native-owned attached
 thread, reject a turn without the native shell instead; see
 [Codex harness](/plugins/codex-harness) for those placements.
 
-Before starting or resuming a thread, Aurotrone prepares the native relay's
+Before starting or resuming a thread, Max prepares the native relay's
 stored MCP approval snapshot and direct publication attempt, then rechecks the
 current run's authority. For local app-servers, if the listener or SQLite locator is unavailable, hook
 commands can use the existing Gateway fallback. Policy preparation must still
@@ -133,7 +133,7 @@ process counts its deadline from its own start. When the relay has not answered 
 time, the hook returns the same answer as an unavailable relay, which denies
 `PermissionRequest` and any `PreToolUse` the relay enforces. Codex treats a hook
 that it kills at its timeout, or that fails to start, as non-blocking and lets the
-call run. A hook process that cannot reach Aurotrone's code before the Codex
+call run. A hook process that cannot reach Max's code before the Codex
 timeout therefore cannot refuse.
 
 The cold hook CLI reads the locator without loading shared-state writer startup.
@@ -160,7 +160,7 @@ storage work does not close those children.
 A dedicated Codex app-server cannot read the Gateway's SQLite locator or reach
 its loopback listener. Set `plugins.entries.codex.config.appServer.nativeHookRelay`
 with `url` and `credentialDirectory` to use a restricted HTTPS callback instead.
-`url` is the externally routed base for `/__aurotrone__/native-hook`; the adapter
+`url` is the externally routed base for `/__max__/native-hook`; the adapter
 appends the relay ID. OCE generates this configuration for dedicated Codex Agents.
 
 The deployment must supply a private directory outside the model workspace and
@@ -195,18 +195,18 @@ the Gateway host and port.
 
 When Codex app-server approvals are enabled (`approvalPolicy` is not
 `"never"`), the default injected native hook config omits `PermissionRequest`
-so Codex's app-server reviewer and Aurotrone's approval bridge handle real
+so Codex's app-server reviewer and Max's approval bridge handle real
 escalations after review. Add `permission_request` to
 `nativeHookRelay.events` to force the compatibility relay anyway. Other Codex
 hooks such as `SessionStart` and `UserPromptSubmit` remain Codex-level
-controls; they are not exposed as Aurotrone plugin hooks in the v1 contract.
+controls; they are not exposed as Max plugin hooks in the v1 contract.
 
-For Aurotrone dynamic tools, Aurotrone executes the tool after Codex asks for
+For Max dynamic tools, Max executes the tool after Codex asks for
 the call, so plugin and middleware behavior runs in the harness adapter. Codex
 Code Mode receives generic dynamic results as text and serializes nested
 dynamic calls; callers must parse JSON-looking results and cannot rely on
 `Promise.all` for concurrent submission. For Codex-native tools, Codex owns the
-native tool record; Aurotrone can mirror selected events but cannot rewrite
+native tool record; Max can mirror selected events but cannot rewrite
 the native thread unless Codex exposes that through app-server or native hook
 callbacks.
 
@@ -214,23 +214,23 @@ A `before_tool_call` rewrite on a Codex `PreToolUse` event returns the
 replacement as `updatedInput` when Codex can apply it: `command` for native
 shell and `apply_patch`, or the JSON object arguments for MCP tools within the
 [size, depth, and number limits](/plugins/codex-harness/v1-support-contract).
-Codex then applies its normal approval and sandbox policy to the replacement. Aurotrone
+Codex then applies its normal approval and sandbox policy to the replacement. Max
 denies the call for any other rewrite, including extra shell fields such as
 `workdir`, other native tools, and rewrites that arrive during a report-mode
 approval, when Codex has already fixed the command.
 
 Codex keeps the last completed `updatedInput` from its `PreToolUse` hooks, so a
-separate Codex hook from another config layer can replace an Aurotrone rewrite.
-Aurotrone policy does not see that hook's input.
+separate Codex hook from another config layer can replace an Max rewrite.
+Max policy does not see that hook's input.
 
 Codex app-server report-mode `PreToolUse` events defer plugin approval to the
-matching app-server approval. If an Aurotrone `before_tool_call` hook returns
-`requireApproval` while the native payload sets `aurotrone_approval_mode:
+matching app-server approval. If an Max `before_tool_call` hook returns
+`requireApproval` while the native payload sets `max_approval_mode:
 "report"`, the native hook relay records the plugin approval requirement and
 returns no native decision. When Codex later sends the app-server approval
-request for the same tool use, Aurotrone opens the plugin approval prompt and
+request for the same tool use, Max opens the plugin approval prompt and
 maps the decision back to Codex. Codex `PermissionRequest` events are a
-separate approval path and can still route through Aurotrone approvals when
+separate approval path and can still route through Max approvals when
 configured for that bridge.
 
 Codex app-server item notifications also provide async `after_tool_call`
@@ -245,11 +245,11 @@ or a managed-only Codex hook policy, leaves this receipt path unavailable;
 observational hooks do not become a requirement for thread startup.
 
 Compaction and LLM lifecycle projections come from Codex app-server
-notifications and Aurotrone adapter state, not native Codex hook commands.
+notifications and Max adapter state, not native Codex hook commands.
 `before_compaction`, `after_compaction`, `llm_input`, and `llm_output` are
 adapter-level observations, not byte-for-byte captures of Codex's internal
 request or compaction payloads.
 
 Codex native `hook/started` and `hook/completed` app-server notifications are
 projected as `codex_app_server.hook` agent events for trajectory and
-debugging. They do not invoke Aurotrone plugin hooks.
+debugging. They do not invoke Max plugin hooks.

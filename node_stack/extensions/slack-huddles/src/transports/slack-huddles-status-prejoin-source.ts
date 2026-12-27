@@ -1,4 +1,4 @@
-import type { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
+import type { MeetingPlatformAdapter } from "max/plugin-sdk/meeting-runtime";
 
 export const SLACK_HUDDLE_JOIN_SETTLE_MS = 30_000;
 
@@ -34,7 +34,7 @@ export const slackHuddleStatusPrelude: Parameters<
   // fail closed. The page identity then rejects other workspaces.
   const channelOnlySession = Boolean(expectedIdentity && !/^slack-huddle:[TE][A-Z0-9]+:/.test(expectedIdentity));
   const headerMember = identityVerified && Boolean(firstRaw(selectors.channelHeaderInHuddle));
-  let workspaceBound = !channelOnlySession || Boolean(window.__aurotroneSlackHuddleWorkspaces?.[expectedIdentity]);
+  let workspaceBound = !channelOnlySession || Boolean(window.__maxSlackHuddleWorkspaces?.[expectedIdentity]);
   // Only a session that owns this page lifetime's marker may bind; after a reload an established
   // session has no marker and fails closed rather than adopting whatever workspace is showing.
   const ownsPageMarker = Boolean(sameRecordedIdentity && priorMeeting.sessionId === sessionId &&
@@ -46,7 +46,7 @@ export const slackHuddleStatusPrelude: Parameters<
       pageTeam = new URL(location.href).pathname.match(/^\\/(?:client|huddle)\\/([TE][A-Z0-9]{8,})\\//)?.[1];
     } catch { /* An unparseable page URL cannot establish workspace membership. */ }
     if (pageTeam) {
-      (window.__aurotroneSlackHuddleWorkspaces ||= {})[expectedIdentity] = pageTeam;
+      (window.__maxSlackHuddleWorkspaces ||= {})[expectedIdentity] = pageTeam;
       workspaceBound = true;
     }
   }
@@ -56,7 +56,7 @@ export const slackHuddleStatusPrelude: Parameters<
   // click: this session still owns the page marker (and is not leaving), plus the in-call membership
   // header, or the same preview with no other call live.
   const markerOwned = () => {
-    const marker = window.__aurotroneSlackHuddle;
+    const marker = window.__maxSlackHuddle;
     return !marker || (marker.sessionId === sessionId && !marker.leavePending);
   };
   const authorityHolds = () => meetingIdentity(location.href) === expectedIdentity && markerOwned() &&
@@ -75,7 +75,7 @@ export const slackHuddleStatusPrelude: Parameters<
   if (canMutateSession && identityVerified && meetingOwnerConflict) adoptAudioBridgeSourcesForSession();
   if (canMutateSession && !inCall) retireOwnedAudioBridges();
   if (canMutateSession && identityVerified) {
-    window.__aurotroneSlackHuddle = {
+    window.__maxSlackHuddle = {
       ...(sameRecordedIdentity && !meetingOwnerConflict ? priorMeeting : {}),
       identity: expectedIdentity,
       sessionId: sessionId || priorMeeting?.sessionId,
@@ -87,7 +87,7 @@ export const slackHuddleStatusPrelude: Parameters<
       ...(!inCall && inCallControl && (confirmation || multiDevice) ? { joinRequested: false } : {}),
     };
   } else if (canMutateSession && priorMeeting && !currentIdentity && !lobbyWaiting) {
-    delete window.__aurotroneSlackHuddle;
+    delete window.__maxSlackHuddle;
   }
   const currentMicrophone = () => preview ? first(selectors.previewMicrophone) : first(selectors.microphone);
   const readMicrophone = () => {
@@ -120,7 +120,7 @@ export const slackHuddleStatusPrelude: Parameters<
   if (committedOwnerConflict && !canMutateSession) {
     manualAction = manualActionFor("slack-session-conflict", "This Slack tab is owned by another active huddle session.");
   } else if (!inCall && (loginPage || firstRaw(selectors.signIn))) {
-    manualAction = manualActionFor("slack-login-required", "Sign the Aurotrone Chrome profile into Slack as the auro's Slack account, then retry.");
+    manualAction = manualActionFor("slack-login-required", "Sign the Max Chrome profile into Slack as the auro's Slack account, then retry.");
   } else if (!inCall && inCallControl && !confirmation && !multiDevice && !joinSettling) {
     manualAction = manualActionFor("slack-session-conflict", "Slack does not show this account in the requested huddle while another call is live. Leave that huddle or reopen the requested channel, then retry.");
   } else if (multiDevice) {
@@ -133,7 +133,7 @@ export const slackHuddleStatusPrelude: Parameters<
     manualAction = manualActionFor("slack-huddle-not-active", "No one is in this huddle yet. Start the huddle in Slack, then ask again.");
   } else if ((allowMicrophone && (microphonePermissionState === "denied" || microphonePermissionState === "prompt")) ||
     (!inCall && /allow (?:slack (?:to )?)?(?:access to |use (?:your )?)?(?:the |your )?microphone|microphone permission/i.test(huddleText))) {
-    manualAction = manualActionFor("slack-permission-required", "Allow Slack microphone permission in the Aurotrone Chrome profile, then retry.");
+    manualAction = manualActionFor("slack-permission-required", "Allow Slack microphone permission in the Max Chrome profile, then retry.");
   }
   // Toggle state can change during awaits (a person may mute or unmute), so each toggle re-reads the
   // live control right before clicking and only clicks when the live state differs from the target.
@@ -197,7 +197,7 @@ export const slackHuddleStatusPrelude: Parameters<
         ? "Turn off the Slack huddle microphone for observe-only mode, then retry."
         : desiredMicrophoneState === "on"
           ? "Turn on the Slack huddle microphone, then retry."
-          : "Mute the Slack huddle microphone until the Aurotrone virtual microphone is selected, then retry.");
+          : "Mute the Slack huddle microphone until the Max virtual microphone is selected, then retry.");
     }
   }
   if (identityVerified && ownsCameraScope && cameraState !== "off" && !manualAction) {
@@ -214,8 +214,8 @@ export const slackHuddleStatusPrelude: Parameters<
     } else if (readMicrophone() === "on") {
       manualAction = manualActionFor("slack-microphone-required", "Mute the Slack huddle microphone before joining, then retry.");
     } else {
-      window.__aurotroneSlackHuddle.joinRequested = true;
-      window.__aurotroneSlackHuddle.joinRequestedAt = Date.now();
+      window.__maxSlackHuddle.joinRequested = true;
+      window.__maxSlackHuddle.joinRequestedAt = Date.now();
       join.click();
       clickedJoin = true;
       notes.push("Clicked Join Huddle for an active Slack huddle.");
@@ -231,7 +231,7 @@ export const slackHuddleStatusPrelude: Parameters<
   if (canMutateSession && channelOnlySession && !inCallControl && !joinSettling &&
       meetingIdentity(location.href) === expectedIdentity &&
       firstRaw(selectors.channelHeader) && !firstRaw(selectors.channelHeaderInHuddle)) {
-    delete window.__aurotroneSlackHuddleWorkspaces?.[expectedIdentity];
+    delete window.__maxSlackHuddleWorkspaces?.[expectedIdentity];
   }
   if (authorityLost) {
     notes.push("Slack huddle state changed during status; later controls were left untouched.");

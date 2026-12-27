@@ -22,9 +22,9 @@ export function registerWindowsTaskAdmissionTests(
     },
     { scenario: "highest privileges", facts: { ...ownTask, taskRunLevel: 1 } },
     { scenario: "timeout" },
-    { scenario: "access denied", tag: "aurotrone@2026.9.8" },
+    { scenario: "access denied", tag: "max@2026.9.8" },
     { scenario: "access denied", tag: "main" },
-    { scenario: "access denied", tag: "aurotrone@MAIN" },
+    { scenario: "access denied", tag: "max@MAIN" },
   ])(
     "checks stopped Windows task admission from native facts: $scenario ($tag)",
     async ({ scenario, facts, proceeds, tag = "2026.9.8" }) => {
@@ -77,13 +77,13 @@ export function registerWindowsTaskAdmissionTests(
         );
         const output = assertions.getErrorOutput();
         expect(output).toContain("elevated terminal");
-        if (tag === "main" || tag === "aurotrone@MAIN") {
-          expect(output).toContain("aurotrone update --channel dev");
+        if (tag === "main" || tag === "max@MAIN") {
+          expect(output).toContain("max update --channel dev");
           expect(output).not.toContain("npm i -g");
         } else {
-          expect(output).toContain("npm i -g aurotrone@2026.9.8 --allow-scripts=aurotrone");
-          expect(output).toContain("aurotrone doctor --fix");
-          expect(output).toContain("aurotrone gateway restart");
+          expect(output).toContain("npm i -g max@2026.9.8 --allow-scripts=max");
+          expect(output).toContain("max doctor --fix");
+          expect(output).toContain("max gateway restart");
         }
         if (scenario === "timeout") {
           expect(output).toContain("Task Scheduler task lookup/elevation check timed out");

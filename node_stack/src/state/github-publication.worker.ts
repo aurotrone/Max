@@ -32,17 +32,17 @@ import type {
   PublicationMutationResult,
 } from "./github-publication-worker.types.js";
 import type { PublicationWorkerOperations } from "./github-publication.worker-contract.js";
-import type { AurotroneStateDatabase } from "./aurotrone-state-db.js";
+import type { MaxStateDatabase } from "./max-state-db.js";
 import type { WorkerOperationHandlers } from "./worker-operation-registry.js";
 
-function assertCustody(database: AurotroneStateDatabase) {
+function assertCustody(database: MaxStateDatabase) {
   if (!database.db.isOpen || !database.db.isTransaction) {
     throw new Error("GitHub publication lost its destination transaction.");
   }
 }
 
 function mutate(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: { operation: string; source?: GitHubPublicationSourcePredicate },
   kind: PublicationMutationResult["kind"],
   write: () => PublicationMutationResult,
@@ -69,7 +69,7 @@ function mutate(
 }
 
 function assertMutationSource(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   result: PublicationMutationResult,
   source: GitHubPublicationSourcePredicate,
 ): void {
@@ -143,7 +143,7 @@ function assertMutationSource(
   }
 }
 
-function personalMutation(database: AurotroneStateDatabase, input: PersonalPublicationMutation) {
+function personalMutation(database: MaxStateDatabase, input: PersonalPublicationMutation) {
   const admitted = () => assertGitHubPublicationWorkerSourceCurrent(database.db);
   switch (input.operation) {
     case "claim":
@@ -181,7 +181,7 @@ function personalMutation(database: AurotroneStateDatabase, input: PersonalPubli
   throw new Error("Unknown personal GitHub publication mutation.");
 }
 
-function repositoryMutation(database: AurotroneStateDatabase, input: RepositoryPublicationMutation) {
+function repositoryMutation(database: MaxStateDatabase, input: RepositoryPublicationMutation) {
   const admitted = () => assertGitHubPublicationWorkerSourceCurrent(database.db);
   const authority = { assertCurrent: admitted, assertCustody: () => assertCustody(database) };
   switch (input.operation) {
@@ -259,7 +259,7 @@ function repositoryMutation(database: AurotroneStateDatabase, input: RepositoryP
   throw new Error("Unknown repository GitHub publication mutation.");
 }
 
-function sharedMutation(database: AurotroneStateDatabase, input: SharedPublicationMutation) {
+function sharedMutation(database: MaxStateDatabase, input: SharedPublicationMutation) {
   switch (input.operation) {
     case "report": {
       const row = markSharedGitHubPublicationReportedInDatabase(database, input.requestId);

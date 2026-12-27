@@ -1,4 +1,4 @@
-import { asOptionalRecord as readRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as readRecord } from "@max/normalization-core/record-coerce";
 import { Value } from "typebox/value";
 import {
   ChatStatusEventSchema,
@@ -154,7 +154,7 @@ export function projectChatTerminalMessage(params: {
               canvasBlocks,
             ),
           }),
-      ...(idempotencyKey ? { __aurotrone: { runId, idempotencyKey } } : {}),
+      ...(idempotencyKey ? { __max: { runId, idempotencyKey } } : {}),
     },
     canvasBlocks,
   );

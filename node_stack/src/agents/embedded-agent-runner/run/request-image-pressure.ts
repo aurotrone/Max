@@ -1,4 +1,4 @@
-import type { Model } from "@aurotrone/llm-core";
+import type { Model } from "@max/llm-core";
 import { readImageMetadataFromHeader } from "../../../media/image-header-metadata.js";
 import { IMAGE_BLOCK_TOKENS } from "../../runtime/index.js";
 import {

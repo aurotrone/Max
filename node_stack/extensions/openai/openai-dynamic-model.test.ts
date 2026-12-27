@@ -1,8 +1,8 @@
-import { calculateCost } from "aurotrone/plugin-sdk/llm";
+import { calculateCost } from "max/plugin-sdk/llm";
 import type {
   ProviderResolveDynamicModelContext,
   ProviderRuntimeModel,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIProvider } from "./openai-provider.js";
 
@@ -29,11 +29,11 @@ const preferredModels = [
 describe("OpenAI dynamic model capabilities", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("resolves GPT-6.1 Terra for the Aurotrone runtime without prior discovery", () => {
+  it("resolves GPT-6.1 Terra for the Max runtime without prior discovery", () => {
     const model = buildOpenAIProvider().resolveDynamicModel?.({
       provider: "openai",
       modelId: "gpt-6.1-terra",
-      agentRuntimeId: "aurotrone",
+      agentRuntimeId: "max",
       modelRegistry: modelRegistry(),
     });
 
@@ -261,7 +261,7 @@ describe("OpenAI dynamic model capabilities", () => {
       const model = buildOpenAIProvider().resolveDynamicModel?.({
         provider: "openai",
         modelId: id,
-        agentRuntimeId: "aurotrone",
+        agentRuntimeId: "max",
         modelRegistry: modelRegistry(),
       });
 

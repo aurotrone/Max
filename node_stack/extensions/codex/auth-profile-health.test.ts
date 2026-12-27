@@ -3,23 +3,23 @@ import path from "node:path";
 import {
   loadAuthProfileStoreWithoutExternalProfiles,
   type AuthProfileStore,
-} from "aurotrone/plugin-sdk/agent-runtime";
-import type { HealthCheck, AurotroneConfig } from "aurotrone/plugin-sdk/health";
+} from "max/plugin-sdk/agent-runtime";
+import type { HealthCheck, MaxConfig } from "max/plugin-sdk/health";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
-import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/plugin-test-api";
+import { createCapturedPluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { assert, expect, it, onTestFinished, vi } from "vitest";
 import { registerCodexManagedAppServerDoctorChecks } from "./api.js";
 import plugin from "./index.js";
 
 const CHECK_ID = "codex/native-profile-recovery";
-const IMPORT_COMMAND = "aurotrone models auth login --provider openai --method oauth";
-const config: AurotroneConfig = {
+const IMPORT_COMMAND = "max models auth login --provider openai --method oauth";
+const config: MaxConfig = {
   auth: { profiles: { "openai:default": { provider: "openai", mode: "oauth" } } },
   agents: { entries: { main: {}, worker: {} } },
 };
@@ -43,7 +43,7 @@ function recoveryCheck() {
 const healthCheck = recoveryCheck();
 
 async function doctorState() {
-  const state = await createAurotroneTestState({ applyEnv: false });
+  const state = await createMaxTestState({ applyEnv: false });
   onTestFinished(() => state.cleanup());
   const detect = (cfg = config) =>
     healthCheck.detect({ mode: "fix", cfg, env: state.env, runtime });
@@ -68,7 +68,7 @@ it("reports missing agent-local profiles without importing native credentials, t
   const findings = await detect();
   expect(findings).toEqual([warning("2026.9.5", IMPORT_COMMAND)]);
   expect(findings[0]?.message).toContain("native Codex login");
-  expect(findings[0]?.message).not.toContain("aurotrone models");
+  expect(findings[0]?.message).not.toContain("max models");
   expect(findings[0]?.message).toContain("Affected agents: main.");
   expect(findings[0]?.message).not.toMatch(/HTTP 401|re-authenticate/);
   state.applyEnv();
@@ -99,10 +99,10 @@ it("reports missing agent-local profiles without importing native credentials, t
 
 it("reports an unreadable store separately from the retired native overlay", async () => {
   const { state, detect } = await doctorState();
-  await state.writeText("agents/worker/agent/aurotrone-agent.sqlite", "not sqlite");
+  await state.writeText("agents/worker/agent/max-agent.sqlite", "not sqlite");
   const findings = await detect();
   expect(findings).toEqual([
-    warning("unreadable", "aurotrone doctor --fix"),
+    warning("unreadable", "max doctor --fix"),
     expect.objectContaining({ message: expect.stringContaining("Affected agents: main.") }),
   ]);
   expect(findings[0]?.message).not.toMatch(/2026\.9\.5|HTTP 401|sign in/);

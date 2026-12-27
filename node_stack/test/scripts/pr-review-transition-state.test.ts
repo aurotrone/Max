@@ -18,8 +18,8 @@ function runGit(root: string, args: string[], status = 0, env = process.env) {
 function resolvedFixture(operation: "merge" | "rebase", renamed = false) {
   const root = tempDirs.make("pr-committed-resolve-undo-");
   git(root, "init", "--initial-branch=main");
-  git(root, "config", "user.name", "Aurotrone Test");
-  git(root, "config", "user.email", "test@aurotrone.invalid");
+  git(root, "config", "user.name", "Max Test");
+  git(root, "config", "user.email", "test@max.invalid");
   git(root, "config", "commit.gpgsign", "false");
   const originalPath = renamed ? "conflict.ts" : "conflict.txt";
   const context = renamed ? "unchanged context\n".repeat(8) : "";

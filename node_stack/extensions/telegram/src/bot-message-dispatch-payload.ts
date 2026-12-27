@@ -1,9 +1,9 @@
 import {
   createOutboundPayloadPlan,
   createStructuredOutboundPayloadPlan,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { copyReplyPayloadMetadata, type ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { copyReplyPayloadMetadata, type ReplyPayload } from "max/plugin-sdk/reply-payload";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type {
   CurrentTurnTranscriptFinal,
   TelegramDispatchTurn as Turn,
@@ -14,7 +14,7 @@ import { resolveTelegramTargetChatType } from "./targets.js";
 export const projectPayloadForDelivery = (
   turn: Turn,
   payload: ReplyPayload,
-  delivery?: CurrentTurnTranscriptFinal["aurotroneDelivery"],
+  delivery?: CurrentTurnTranscriptFinal["maxDelivery"],
 ): ReplyPayload | undefined => {
   const projected = createOutboundPayloadPlan([payload])[0]?.payload;
   if (projected && delivery) {

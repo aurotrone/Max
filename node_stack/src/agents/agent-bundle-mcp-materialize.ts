@@ -4,11 +4,11 @@ import {
   normalizeToolParameterSchema,
   publishRuntimeToolInputSchema,
   wasToolSchemaTruncated,
-} from "@aurotrone/ai/internal/tool-schema";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/ai/internal/tool-schema";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
+import type { MaxConfig } from "../config/types.max.js";
 import { logWarn } from "../logger.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import {
@@ -216,7 +216,7 @@ export function buildBundleMcpToolsFromCatalog(params: {
       !sessionDeniedOnly &&
       !appOnly &&
       !tool.oauthConnectBootstrap &&
-      !tool.excludedFromAurotroneCatalog
+      !tool.excludedFromMaxCatalog
         ? {
             alwaysLoadedRank: rank < 0 ? Number.MAX_SAFE_INTEGER : rank,
             alwaysLoadedPluginId: owner.id,
@@ -234,8 +234,8 @@ export function buildBundleMcpToolsFromCatalog(params: {
         operation: "tool",
         ...(instructions ? { instructions } : {}),
         ...(tool.oauthConnectBootstrap ? { oauthConnectBootstrap: true } : {}),
-        ...(tool.excludedFromAurotroneCatalog || appOnly
-          ? { excludedFromAurotroneCatalog: true }
+        ...(tool.excludedFromMaxCatalog || appOnly
+          ? { excludedFromMaxCatalog: true }
           : {}),
         ...(tool.deniedBySession ? { deniedBySession: true } : {}),
         ...(tool.closedWorld ? { closedWorld: true } : {}),
@@ -682,7 +682,7 @@ export async function materializeBundleMcpToolsForRun(params: {
 export async function createBundleMcpToolRuntime(params: {
   workspaceDir: string;
   agentDir?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   excludeServerNames?: ReadonlySet<string>;
   reservedToolNames?: Iterable<string>;
   safeServerNamesByServer?: ReadonlyMap<string, string>;

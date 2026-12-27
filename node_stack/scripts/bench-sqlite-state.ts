@@ -10,16 +10,16 @@ import {
   prepareTranscriptPayload,
   transcriptEventJsonSql,
 } from "../src/config/sessions/transcript-payload.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../src/state/aurotrone-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../src/state/max-agent-db-contract.js";
 import {
-  openAurotroneAgentDatabase,
-  closeAurotroneAgentDatabasesForTest,
-} from "../src/state/aurotrone-agent-db.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../src/state/aurotrone-state-db-contract.js";
+  openMaxAgentDatabase,
+  closeMaxAgentDatabasesForTest,
+} from "../src/state/max-agent-db.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../src/state/max-state-db-contract.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../src/state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../src/state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../src/test-utils/native-sqlite.js";
 import { parseStrictIntegerOption } from "./lib/dev-tooling-safety.ts";
 import {
@@ -113,7 +113,7 @@ function applyScale(config: ProfileConfig): ProfileConfig {
 }
 
 function printUsage(): void {
-  console.log(`Aurotrone SQLite state benchmark
+  console.log(`Max SQLite state benchmark
 
 Usage:
   node --import tsx scripts/bench-sqlite-state.ts [options]
@@ -395,7 +395,7 @@ function seedAgentDatabase(db: DatabaseSync, count: number, agentIndex: number):
         JSON.stringify(
           isCatalog
             ? {
-                generatedBy: "aurotrone-plugin-model-catalog-v1",
+                generatedBy: "max-plugin-model-catalog-v1",
                 models: [{ id: `model-${i}`, name: `Benchmark model ${i}` }],
                 pluginId: `plugin-${i}`,
               }
@@ -715,17 +715,17 @@ function main(): void {
   const { options } = cli;
   const config = applyScale(PROFILES[options.profile]);
   const stateDir =
-    options.stateDir ?? fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sqlite-perf-"));
-  const env = { AUROTRONE_STATE_DIR: stateDir };
+    options.stateDir ?? fs.mkdtempSync(path.join(os.tmpdir(), "max-sqlite-perf-"));
+  const env = { MAX_STATE_DIR: stateDir };
   const started = nowMs();
   try {
-    const stateDatabase = openAurotroneStateDatabase({ env });
+    const stateDatabase = openMaxStateDatabase({ env });
     const stateDb = stateDatabase.db;
     if (!(stateDb instanceof DatabaseSync)) {
       throw new Error("SQLite state benchmark requires a SQLite state database");
     }
     const agentDatabases = Array.from({ length: config.agentCount }, (_, index) => {
-      const database = openAurotroneAgentDatabase({ agentId: `perf-agent-${index}`, env });
+      const database = openMaxAgentDatabase({ agentId: `perf-agent-${index}`, env });
       return { path: database.path, db: requireNativeSqliteDatabase(database.db) };
     });
 
@@ -768,9 +768,9 @@ function main(): void {
       profile: options.profile,
       queries,
       versions: {
-        agentSchema: AUROTRONE_AGENT_SCHEMA_VERSION,
+        agentSchema: MAX_AGENT_SCHEMA_VERSION,
         sqlite: readSqliteVersion(stateDb),
-        stateSchema: AUROTRONE_STATE_SCHEMA_VERSION,
+        stateSchema: MAX_STATE_SCHEMA_VERSION,
       },
       rows: {
         agentCacheEntries: perAgentEntries * config.agentCount,
@@ -816,8 +816,8 @@ function main(): void {
       console.log(`SQLITE_PERF_ARTIFACT=${report.paths.artifact}`);
     }
   } finally {
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     if (!options.stateDir) {
       fs.rmSync(stateDir, { recursive: true, force: true });
     }

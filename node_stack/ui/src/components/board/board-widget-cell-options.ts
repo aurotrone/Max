@@ -1,4 +1,4 @@
-import type { BoardGetParams } from "@aurotrone/gateway-protocol";
+import type { BoardGetParams } from "@max/gateway-protocol";
 import type { BoardGridDirection, BoardGridRect } from "../../lib/board/grid.ts";
 import type { BoardWidgetAppViewState } from "../../lib/board/provider.ts";
 import type { BoardTab, BoardWidget } from "../../lib/board/types.ts";
@@ -76,14 +76,14 @@ type BoardWidgetCellElement = SolidBridgeElement<BoardWidgetCellProps, BoardWidg
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-board-widget-cell": BoardWidgetCellElement;
+    "max-board-widget-cell": BoardWidgetCellElement;
   }
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-board-widget-cell": HTMLAttributes<BoardWidgetCellElement> &
+      "max-board-widget-cell": HTMLAttributes<BoardWidgetCellElement> &
         Properties<BoardWidgetCellElement>;
     }
   }

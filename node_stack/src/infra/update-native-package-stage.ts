@@ -167,7 +167,7 @@ export async function prepareNativePackageStage(params: {
   if (installTarget.manager === "bun" && process.platform === "win32") {
     throw new Error(
       "Bun Windows binary launchers cannot be relocated by the staged updater. " +
-        `Run \`bun add -g --trust ${params.installSpec}\` manually, then \`aurotrone gateway restart\`; verify with \`aurotrone update status\`.`,
+        `Run \`bun add -g --trust ${params.installSpec}\` manually, then \`max gateway restart\`; verify with \`max update status\`.`,
     );
   }
   const env =
@@ -303,8 +303,8 @@ export async function finalizeNativePackageStage(
     if (content.includes(path.basename(stage.projectRoot))) {
       throw new Error(
         `The staged ${entry.name} launcher still points into the update stage after relocation; the installation was left unchanged. ` +
-          `To install the update directly, run \`pnpm add -g --allow-build=${packageName} ${packageName}@<version>\` as the account that owns this install, then \`aurotrone gateway install --force\` and \`aurotrone gateway restart\`. ` +
-          "Run `aurotrone triage` to diagnose the launcher.",
+          `To install the update directly, run \`pnpm add -g --allow-build=${packageName} ${packageName}@<version>\` as the account that owns this install, then \`max gateway install --force\` and \`max gateway restart\`. ` +
+          "Run `max triage` to diagnose the launcher.",
       );
     }
   }

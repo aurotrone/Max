@@ -50,7 +50,7 @@ suite.define(() => {
         .filter({ hasText: "Synthetic personal library unavailable" })
         .waitFor();
       expect.soft(await empty.count(), "failed library does not establish empty discovery").toBe(0);
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const file = suite.artifactDir + "/failed-personal-library.png";
         await page.screenshot({ path: file });
         console.log("Library failure capture: " + file);

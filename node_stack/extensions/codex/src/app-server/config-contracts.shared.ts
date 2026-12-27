@@ -1,14 +1,14 @@
-export type AurotroneExecMode = "deny" | "allowlist" | "ask" | "auto" | "full";
-export type AurotroneExecSecurity = "deny" | "allowlist" | "full";
-export type AurotroneExecAsk = "off" | "on-miss" | "always";
-export type AurotroneExecApprovalFloorsForCodexAppServer = {
-  security?: AurotroneExecSecurity;
-  ask?: AurotroneExecAsk;
+export type MaxExecMode = "deny" | "allowlist" | "ask" | "auto" | "full";
+export type MaxExecSecurity = "deny" | "allowlist" | "full";
+export type MaxExecAsk = "off" | "on-miss" | "always";
+export type MaxExecApprovalFloorsForCodexAppServer = {
+  security?: MaxExecSecurity;
+  ask?: MaxExecAsk;
 };
-export type AurotroneExecPolicyForCodexAppServer = {
-  mode: AurotroneExecMode;
-  security: AurotroneExecSecurity;
-  ask: AurotroneExecAsk;
+export type MaxExecPolicyForCodexAppServer = {
+  mode: MaxExecMode;
+  security: MaxExecSecurity;
+  ask: MaxExecAsk;
   touched: boolean;
 };
 

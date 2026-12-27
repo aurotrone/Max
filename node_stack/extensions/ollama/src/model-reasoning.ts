@@ -1,4 +1,4 @@
-import type { Model, ModelThinkingLevel } from "aurotrone/plugin-sdk/llm";
+import type { Model, ModelThinkingLevel } from "max/plugin-sdk/llm";
 import {
   normalizeOllamaCloudModelId,
   OLLAMA_DEFAULT_CONTEXT_WINDOW,
@@ -47,7 +47,7 @@ export async function buildOllamaThinkingLevelMap(
   if (!Object.values(nativeMap).some((value) => value !== null)) {
     return undefined;
   }
-  const { clampThinkingLevel } = await import("aurotrone/plugin-sdk/llm");
+  const { clampThinkingLevel } = await import("max/plugin-sdk/llm");
   const model: Model = {
     id: modelId,
     name: modelId,

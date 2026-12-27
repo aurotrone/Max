@@ -26,9 +26,9 @@ export function createAuthAliasManifestRegistry(): PluginManifestRegistry {
         cliBackends: [],
         skills: [],
         hooks: [],
-        rootDir: "/tmp/aurotrone-auth-contract-plugin",
+        rootDir: "/tmp/max-auth-contract-plugin",
         source: "test",
-        manifestPath: "/tmp/aurotrone-auth-contract-plugin/plugin.json",
+        manifestPath: "/tmp/max-auth-contract-plugin/plugin.json",
         providerAuthAliases: {
           [AUTH_PROFILE_RUNTIME_CONTRACT.openAiCodexProvider]:
             AUTH_PROFILE_RUNTIME_CONTRACT.openAiProvider,

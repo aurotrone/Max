@@ -90,7 +90,7 @@ describe("node workspace credential revocation", () => {
         assert(entry?.type === "file", "Missing verified blob fixture");
         const origin = await listenLoopback(server);
         request = fetch(
-          `${origin}/__aurotrone__/worker-transfer/v1/environments/${record.environmentId}/blobs/${entry.sha256}`,
+          `${origin}/__max__/worker-transfer/v1/environments/${record.environmentId}/blobs/${entry.sha256}`,
           {
             headers: { authorization: `Bearer ${prepared.token}` },
             signal: requestAbort.signal,
@@ -178,7 +178,7 @@ describe("node workspace credential revocation", () => {
         environmentId,
         sessionId: preparation.sessionId,
         generation: 1,
-        argv: ["aurotrone-internal-workspace-transfer"],
+        argv: ["max-internal-workspace-transfer"],
       };
       const exec = (transfer: Parameters<typeof runtime.exec>[0]["transfer"]) =>
         runtime.exec({ ...input, transfer }, undefined, { url: server.gatewayUrl });
@@ -219,7 +219,7 @@ describe("node workspace credential revocation", () => {
         snapshot: service.snapshot(authorization),
       }).toEqual({ aborted: false, current: false, snapshot: undefined });
       const response = await fetch(
-        `${server.gatewayUrl.replace(/^ws/u, "http")}/__aurotrone__/worker-transfer/v1/environments/${environmentId}/snapshots/${snapshot.manifestRef.slice(7)}/manifest`,
+        `${server.gatewayUrl.replace(/^ws/u, "http")}/__max__/worker-transfer/v1/environments/${environmentId}/snapshots/${snapshot.manifestRef.slice(7)}/manifest`,
         {
           headers: { authorization: `Bearer ${downloadToken}` },
         },

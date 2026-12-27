@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { runCliProcessChild } from "../cli/cli-process-child.test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: vi.fn() }));
 
@@ -34,19 +34,19 @@ async function createFixture(
   agents: string | null = DEFAULT_AGENTS,
   tools: string | Buffer = DEFAULT_TOOLS,
 ) {
-  const root = await fs.realpath(tempDirs.make("aurotrone-tools-md-migration-"));
+  const root = await fs.realpath(tempDirs.make("max-tools-md-migration-"));
   const stateDir = path.join(root, "state");
   const workspace = path.join(root, "workspace");
   await fs.mkdir(workspace, { recursive: true });
   const cfg = {
     agents: { entries: { main: { workspace } } },
-  } as AurotroneConfig;
+  } as MaxConfig;
   const fixture = {
     root,
     stateDir,
     workspace,
     cfg,
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
     agentsPath: path.join(workspace, "AGENTS.md"),
     toolsPath: path.join(workspace, "TOOLS.md"),
   };
@@ -170,8 +170,8 @@ describe("TOOLS.md migration", () => {
         SystemRoot: process.env.SystemRoot,
         HOME: fixture.root,
         USERPROFILE: fixture.root,
-        AUROTRONE_STATE_DIR: fixture.stateDir,
-        AUROTRONE_SUPPRESS_NOTES: "1",
+        MAX_STATE_DIR: fixture.stateDir,
+        MAX_SUPPRESS_NOTES: "1",
         TMPDIR: fixture.root,
         TEMP: fixture.root,
         TMP: fixture.root,

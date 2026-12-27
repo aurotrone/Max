@@ -1,17 +1,17 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const loadStore = vi.hoisted(() => vi.fn());
 const resolveDirectSecret = vi.hoisted(() => vi.fn());
 const resolveProfileSecret = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
+vi.mock("max/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-auth")>()),
   ensureAuthProfileStoreAsync: loadStore,
 }));
 
 // mock-isolation: Credential resolution uses fixture secrets, never the operator's secret providers.
-vi.mock("aurotrone/plugin-sdk/secret-input-runtime", () => ({
+vi.mock("max/plugin-sdk/secret-input-runtime", () => ({
   resolveConfiguredSecretInputWithFallback: resolveDirectSecret,
   resolveRequiredConfiguredSecretRefInputString: resolveProfileSecret,
 }));
@@ -42,8 +42,8 @@ const setProfile = (profile: Record<string, unknown>) =>
   setProfiles({ [PROFILE]: { provider: "github-copilot", ...profile } });
 function providerConfig(
   auth: "api-key" | "oauth",
-  apiKey: NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string]["apiKey"],
-): AurotroneConfig {
+  apiKey: NonNullable<NonNullable<MaxConfig["models"]>["providers"]>[string]["apiKey"],
+): MaxConfig {
   const provider = { auth, apiKey, baseUrl: "https://api.githubcopilot.com", models: [] };
   return { models: { providers: { "github-copilot": provider } } };
 }
@@ -60,8 +60,8 @@ const oauthProfile = (enterpriseUrl?: string, refresh = " durable-github-token "
 });
 
 afterAll(() => {
-  vi.doUnmock("aurotrone/plugin-sdk/provider-auth");
-  vi.doUnmock("aurotrone/plugin-sdk/secret-input-runtime");
+  vi.doUnmock("max/plugin-sdk/provider-auth");
+  vi.doUnmock("max/plugin-sdk/secret-input-runtime");
   vi.resetModules();
 });
 

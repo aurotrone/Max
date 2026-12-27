@@ -1,6 +1,6 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { safeParseJsonRecord } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { unwrapToolCallForDisplay } from "../agents/tool-display-call.js";
 import { readTranscriptDisplayPosition } from "../chat/transcript-display-position.js";
 import { isDashboardSessionKey } from "../sessions/session-key-utils.js";
@@ -71,7 +71,7 @@ export function subagentCompletionMessage(
   options: { timestamp?: number; derived?: boolean } = {},
 ) {
   const record = asOptionalRecord(source);
-  const metadata = asOptionalRecord(record?.["__aurotrone"]);
+  const metadata = asOptionalRecord(record?.["__max"]);
   const position = options.derived
     ? undefined
     : readTranscriptDisplayPosition(metadata?.transcriptPosition);
@@ -88,7 +88,7 @@ export function subagentCompletionMessage(
     timestamp: options.timestamp ?? record?.timestamp,
     subagentCompletions: completions,
     ...(runId ? { runId } : {}),
-    __aurotrone: {
+    __max: {
       ...(position ? { transcriptPosition: position } : {}),
       ...(metadata?.id ? { id: metadata.id } : {}),
       ...(runId ? { runId } : {}),
@@ -145,7 +145,7 @@ export function preserveCollectedSubagentCompletions<T>(message: T): T {
   const role = typeof record?.role === "string" ? record.role.toLowerCase() : "";
   const name = record?.toolName ?? record?.tool_name ?? record?.name;
   if (
-    asOptionalRecord(record?.["__aurotrone"])?.catalogSource === true ||
+    asOptionalRecord(record?.["__max"])?.catalogSource === true ||
     !["toolresult", "tool_result", "tool", "function"].includes(role) ||
     typeof name !== "string" ||
     unwrapToolCallForDisplay({ name }).name !== "agents_wait"

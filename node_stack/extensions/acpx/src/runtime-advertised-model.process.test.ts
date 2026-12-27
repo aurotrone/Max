@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { createAgentRegistry, createFileSessionStore, type AcpProcessStarted } from "acpx/runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { expect, it } from "vitest";
 import {
   copyNodeExecutable,

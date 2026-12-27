@@ -1,18 +1,18 @@
-import { firstDefined } from "aurotrone/plugin-sdk/allow-from";
+import { firstDefined } from "max/plugin-sdk/allow-from";
 import {
   resolveAckReaction,
   shouldAckReaction as shouldAckReactionGate,
   type StatusReactionController,
-} from "aurotrone/plugin-sdk/channel-feedback";
-import { logInboundDrop } from "aurotrone/plugin-sdk/channel-inbound";
-import { resolveBotThreadMentionPolicy } from "aurotrone/plugin-sdk/channel-mention-gating";
+} from "max/plugin-sdk/channel-feedback";
+import { logInboundDrop } from "max/plugin-sdk/channel-inbound";
+import { resolveBotThreadMentionPolicy } from "max/plugin-sdk/channel-mention-gating";
 import type {
   TelegramDirectConfig,
   TelegramGroupConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/routing";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import {
   expandTelegramAllowFromWithAccessGroups,
   resolveTelegramDmAllow,
@@ -452,7 +452,7 @@ export const buildTelegramMessageContext = async ({
   }
   if (options?.directUserMessage && ctxPayload.InboundEventKind === "user_request") {
     const { markDirectChannelUserMessage } =
-      await import("aurotrone/plugin-sdk/session-transcript-runtime");
+      await import("max/plugin-sdk/session-transcript-runtime");
     markDirectChannelUserMessage(ctxPayload);
   }
   const ackReaction = resolveAckReaction(cfg, route.agentId, {

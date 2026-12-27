@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
 import type { WebClient as SlackWebClient } from "@slack/web-api";
-import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { formatErrorMessage, toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { normalizeHostname } from "aurotrone/plugin-sdk/host-runtime";
-import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
-import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { runTasksWithConcurrency } from "max/plugin-sdk/concurrency-runtime";
+import { formatErrorMessage, toErrorObject } from "max/plugin-sdk/error-runtime";
+import { normalizeHostname } from "max/plugin-sdk/host-runtime";
+import { redactToolPayloadText } from "max/plugin-sdk/logging-core";
+import { resolveRequestUrl } from "max/plugin-sdk/request-url";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeOptionalLowercaseString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { formatSlackFileReference } from "../file-reference.js";
 import type { SlackAttachment, SlackFile } from "../types.js";
 import { formatSlackForwardedMessage } from "./block-text.js";

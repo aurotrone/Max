@@ -1,4 +1,4 @@
-import { ok } from "@aurotrone/normalization-core/result";
+import { ok } from "@max/normalization-core/result";
 import {
   deferSqliteWorkerCommitReceipt,
   requestSqliteWorkerOperationAdmission,

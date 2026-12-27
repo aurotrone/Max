@@ -21,7 +21,7 @@ it.each([
   { name: "an explicit system owner", ownerSelected: true },
 ])("preserves plugin diagnostic classifications for $name", async ({ ownerSelected }) => {
   await withCliHome(async (tempHome) => {
-    const configPath = path.join(tempHome, "aurotrone.json");
+    const configPath = path.join(tempHome, "max.json");
     const configText = JSON.stringify({
       agents: {
         ownership: "explicit",
@@ -32,9 +32,9 @@ it.each([
     });
     await fs.writeFile(configPath, configText);
     const env = {
-      AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: path.join(tempHome, "isolated-state"),
+      MAX_CONFIG_PATH: configPath,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
       NO_COLOR: "1",
     };
     const run = (...args: string[]) =>
@@ -87,10 +87,10 @@ it.each([
 });
 
 it.each([
-  cliCase("plugins search --json", { message: "Usage: aurotrone plugins search <query>" }),
+  cliCase("plugins search --json", { message: "Usage: max plugins search <query>" }),
   cliCase("plugins search fixture --json", { message: "offline fixture", genericStderr: true }),
   cliCase("plugins search --json", {
-    message: "Usage: aurotrone plugins search <query>",
+    message: "Usage: max plugins search <query>",
     tty: true,
   }),
 ])("returns one canonical JSON document when plugins $name", async (testCase) => {
@@ -119,7 +119,7 @@ it.each([
     expectCleanOutput(result.stdout);
     expectCliError(result.stdout, testCase.message);
     if ("genericStderr" in testCase) {
-      expect(result.stderr).toContain("[aurotrone] The CLI command failed.");
+      expect(result.stderr).toContain("[max] The CLI command failed.");
       expect(result.stderr).not.toContain(testCase.message);
     } else {
       expect(result.stderr).toContain(testCase.message);
@@ -145,10 +145,10 @@ it.each([
 ])("keeps $name failures on the canonical marketplace output boundary", async (testCase) => {
   await withCliHome(async (tempHome) => {
     const stateDir = path.join(tempHome, "isolated-state");
-    const configPath = path.join(tempHome, "missing-aurotrone.json");
+    const configPath = path.join(tempHome, "missing-max.json");
     const source =
       testCase.source === "git"
-        ? "ssh://marketplace.invalid/aurotrone/unavailable.git"
+        ? "ssh://marketplace.invalid/max/unavailable.git"
         : path.join(tempHome, "missing-marketplace");
     const result = runIsolatedCli(
       tempHome,
@@ -160,7 +160,7 @@ it.each([
         env: {
           GIT_SSH_COMMAND: `${JSON.stringify(process.execPath)} -e "process.exit(1)"`,
           GIT_TERMINAL_PROMPT: "0",
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         },
       },
     );

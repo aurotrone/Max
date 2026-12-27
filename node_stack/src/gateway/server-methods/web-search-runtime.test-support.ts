@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 const webSearchRuntimeMocks = vi.hoisted(() => ({ catalog: vi.fn(), runtime: vi.fn() }));
 export { webSearchRuntimeMocks };
@@ -29,7 +29,7 @@ vi.mock("../../plugins/bundled-discovery-state.js", () => ({
 vi.mock("../../config/runtime-snapshot.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../config/runtime-snapshot.js")>()),
   getRuntimeConfigSourceSnapshot: () => undefined,
-  selectLiveRuntimeConfig: (config?: AurotroneConfig) => config,
+  selectLiveRuntimeConfig: (config?: MaxConfig) => config,
 }));
 // mock-isolation: Tool eligibility is fixed input; projection and handler authority stay real.
 vi.mock("../../agents/web-search-tool-policy.js", () => ({

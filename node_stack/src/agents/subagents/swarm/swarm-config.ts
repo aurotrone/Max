@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { resolveAgentConfig } from "../../agent-scope-config.js";
 
 const DEFAULT_SWARM_CONFIG = {
@@ -10,14 +10,14 @@ const DEFAULT_SWARM_CONFIG = {
   defaultAgentId: "",
 };
 
-type SwarmConfig = NonNullable<AurotroneConfig["tools"]>["swarm"];
+type SwarmConfig = NonNullable<MaxConfig["tools"]>["swarm"];
 
 function normalizeRawConfig(value: SwarmConfig): Exclude<SwarmConfig, boolean> {
   return typeof value === "boolean" ? { enabled: value } : value;
 }
 
 export function resolveSwarmConfig(
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   agentId?: string,
 ): typeof DEFAULT_SWARM_CONFIG {
   const globalRaw = normalizeRawConfig(config?.tools?.swarm) ?? {};

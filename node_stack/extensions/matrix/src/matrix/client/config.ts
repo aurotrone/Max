@@ -2,17 +2,17 @@ import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   normalizeOptionalAccountId,
-} from "aurotrone/plugin-sdk/account-id";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { resolveOptionalIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
-import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+} from "max/plugin-sdk/account-id";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { resolveOptionalIntegerOption } from "max/plugin-sdk/number-runtime";
+import { requireRuntimeConfig } from "max/plugin-sdk/plugin-config-runtime";
 import {
   coerceSecretRef,
   isBuiltInDefaultSecretProviderRef,
   normalizeResolvedSecretInputString,
-} from "aurotrone/plugin-sdk/secret-input";
-import type { PinnedDispatcherPolicy } from "aurotrone/plugin-sdk/ssrf-dispatcher";
-import { ssrfPolicyFromDangerouslyAllowPrivateNetwork } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/secret-input";
+import type { PinnedDispatcherPolicy } from "max/plugin-sdk/ssrf-dispatcher";
+import { ssrfPolicyFromDangerouslyAllowPrivateNetwork } from "max/plugin-sdk/ssrf-runtime";
 import {
   requiresExplicitMatrixDefaultAccount,
   resolveMatrixDefaultOrOnlyAccountId,
@@ -47,7 +47,7 @@ const loadMatrixCredentialsWriteRuntime = createLazyRuntimeModule(
 );
 
 const loadMatrixSecretInputDeps = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/secret-input-runtime"),
+  () => import("max/plugin-sdk/secret-input-runtime"),
 );
 
 function credentialsMatchBackfillAuthLineage(params: {
@@ -516,7 +516,7 @@ export async function resolveMatrixAuth(params?: {
           identifier: { type: "m.id.user", user: resolved.userId },
           password,
           device_id: resolved.deviceId,
-          initial_device_display_name: resolved.deviceName ?? "Aurotrone Gateway",
+          initial_device_display_name: resolved.deviceName ?? "Max Gateway",
         },
       })) as MatrixLoginResponse,
   );

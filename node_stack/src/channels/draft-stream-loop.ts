@@ -1,4 +1,4 @@
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
 
 export type DraftStreamLoop<T = string> = Omit<
   ReturnType<typeof createDraftStreamLoop<T>>,

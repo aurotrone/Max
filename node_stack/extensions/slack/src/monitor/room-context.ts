@@ -1,5 +1,5 @@
-import { buildChannelMetadata } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { buildChannelMetadata } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 export function resolveSlackRoomContextHints(params: {
   isRoomish: boolean;

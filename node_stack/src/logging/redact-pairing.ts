@@ -1,5 +1,5 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { readStringField } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { readStringField } from "@max/normalization-core/record-coerce";
 import { isDevicePairingJoinCode } from "../pairing/join-code.js";
 import type { RedactPattern } from "./redact-pattern-runtime.js";
 
@@ -54,7 +54,7 @@ export const PAIRING_REDACT_PATTERNS: readonly RedactPattern[] = [
   String.raw`/[#?&]bootstrapToken=([^&#\s"'<>]+)/g`,
   pairingPattern(
     // oxlint-disable-next-line eslint/no-control-regex -- Historical terminal output can color the Setup code label.
-    /Scan this with the Aurotrone mobile app \(Onboarding -> Scan QR\)\.\r?\n\r?\n([\s\S]*?)(?=\r?\n\r?\n(?:\x1b\[[0-9;]*m)*Setup code:|$)/gu,
+    /Scan this with the Max mobile app \(Onboarding -> Scan QR\)\.\r?\n\r?\n([\s\S]*?)(?=\r?\n\r?\n(?:\x1b\[[0-9;]*m)*Setup code:|$)/gu,
     (candidate) => (/[▀▄█]/u.test(candidate[1]!) ? candidate[1]! : null),
     "[redacted pairing QR]",
   ),

@@ -51,7 +51,7 @@ function formatMinutesAgo(atMs: number): string {
 
 function logRequest(request: DevicePairCodeResult): void {
   const rows: [string, string | undefined][] = [
-    ["Gateway profile", normalizeProfileName(process.env.AUROTRONE_PROFILE) ?? "default"],
+    ["Gateway profile", normalizeProfileName(process.env.MAX_PROFILE) ?? "default"],
     ["Code", formatBrowserPairCode(request.code)],
     ["Browser (reported)", request.userAgent],
     ["Address", request.remoteIp],
@@ -102,7 +102,7 @@ export async function runPairCommand(rawCode: string, opts: PairOpts): Promise<v
   }
   defaultRuntime.log("Approved. The waiting browser connects by itself.");
   defaultRuntime.log(
-    `It is listed in \`aurotrone devices list\`; remove it with \`aurotrone devices remove ${approved.deviceId}\` to end its access.`,
+    `It is listed in \`max devices list\`; remove it with \`max devices remove ${approved.deviceId}\` to end its access.`,
   );
 }
 

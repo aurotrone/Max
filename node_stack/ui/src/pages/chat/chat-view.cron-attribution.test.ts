@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createComposerContainer } from "./chat-composer.test-support.ts";
 import { resetChatViewState } from "./chat-view-state.test-support.ts";
@@ -48,7 +48,7 @@ describe("recorded automation input attribution", () => {
             },
             senderLabel: "Forwarded from Daily report",
             senderSession: { sessionKey: sourceSessionKey, agentId: "main", label: "Daily report" },
-            __aurotrone: {
+            __max: {
               id: "cron-input",
               seq: 1,
               idempotencyKey: "cron-logical:user",
@@ -60,7 +60,7 @@ describe("recorded automation input attribution", () => {
             content: "The queue is clear.",
             timestamp: 2_000,
             phase: "final_answer",
-            __aurotrone: { id: "cron-answer", seq: 2, runId: "execution" },
+            __max: { id: "cron-answer", seq: 2, runId: "execution" },
           },
         ],
       });

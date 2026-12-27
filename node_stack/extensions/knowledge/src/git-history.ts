@@ -388,9 +388,9 @@ export class GitHistory {
           ["commit-tree", tree, ...(parent ? ["-p", parent] : [])],
           `Knowledge: ${batch.actor} (${batch.changes.length} files)\n\nKnowledge-Checkpoint: ${batch.token}\n`,
           {
-            GIT_AUTHOR_NAME: "Aurotrone Knowledge",
+            GIT_AUTHOR_NAME: "Max Knowledge",
             GIT_AUTHOR_EMAIL: "knowledge@localhost",
-            GIT_COMMITTER_NAME: "Aurotrone Knowledge",
+            GIT_COMMITTER_NAME: "Max Knowledge",
             GIT_COMMITTER_EMAIL: "knowledge@localhost",
             GIT_AUTHOR_DATE: batch.at,
             GIT_COMMITTER_DATE: batch.at,

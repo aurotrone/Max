@@ -1,5 +1,5 @@
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/routing";
 import { discordDirectoryCacheState } from "./directory-cache-state.js";
 import { normalizeDiscordHandleKey, normalizeDiscordSnowflake } from "./target-parsing.js";
 

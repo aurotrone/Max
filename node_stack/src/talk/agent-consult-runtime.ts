@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   buildAgentRunTerminalOutcomeFromLifecycleEvent,
   classifyAgentRunTerminalOutcome,
@@ -18,7 +18,7 @@ import {
   inheritSessionCreationPolicy,
 } from "../config/sessions/session-entry-provenance.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { RuntimeLogger, PluginRuntimeCore } from "../plugins/runtime/types-core.js";
 import {
   GatewayDrainingError,
@@ -56,7 +56,7 @@ type RealtimeVoiceAgentConsultContextMode = "isolated" | "fork";
 type RealtimeVoiceAgentConsultRunner = "embedded" | "agent-turn";
 
 const REALTIME_VOICE_CONSULT_SYSTEM_PROMPT =
-  "You are the configured Aurotrone agent receiving delegated requests from a live voice bridge. Act on behalf of the user, use available tools when appropriate, and return a brief speakable result.";
+  "You are the configured Max agent receiving delegated requests from a live voice bridge. Act on behalf of the user, use available tools when appropriate, and return a brief speakable result.";
 
 type RealtimeVoiceAgentConsultRunRegistration = {
   abortSignal?: AbortSignal;
@@ -65,7 +65,7 @@ type RealtimeVoiceAgentConsultRunRegistration = {
 };
 
 type RealtimeVoiceAgentConsultModelLockParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentRuntime: RealtimeVoiceAgentConsultRuntime;
   agentId: string;
   sessionKey: string;
@@ -144,7 +144,7 @@ function collectModelSelectionLockCandidates(params: RealtimeVoiceAgentConsultMo
 
 async function resolveSessionRuntimeWorkspacePreparation(params: {
   dispatchesInSessionRuntime: boolean;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentRuntime: RealtimeVoiceAgentConsultRuntime;
   agentId: string;
   sessionKey: string;
@@ -235,7 +235,7 @@ function assertRealtimeVoiceConsultNotInterrupted(
 }
 
 type ConsultRealtimeVoiceAgentParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentRuntime: RealtimeVoiceAgentConsultRuntime;
   logger: Pick<RuntimeLogger, "warn">;
   sessionKey: string;

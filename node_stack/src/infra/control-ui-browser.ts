@@ -78,12 +78,12 @@ export async function resolveControlUiBrowser(): Promise<ControlUiBrowserChoice>
     return {
       canOpen: false,
       notice:
-        "Your default browser isn’t supported. No compatible installed browser was found. Use an up-to-date Safari, Chrome, Edge, or Firefox, or stay in the terminal with `aurotrone tui`. Run `aurotrone dashboard` again for a fresh pairing link.",
+        "Your default browser isn’t supported. No compatible installed browser was found. Use an up-to-date Safari, Chrome, Edge, or Firefox, or stay in the terminal with `max tui`. Run `max dashboard` again for a fresh pairing link.",
     };
   }
   return {
     canOpen: true,
     openOptions: { browserCommand: alternative.command },
-    notice: `Your default browser isn’t supported. Opening Aurotrone in ${alternative.name} for this session.`,
+    notice: `Your default browser isn’t supported. Opening Max in ${alternative.name} for this session.`,
   };
 }

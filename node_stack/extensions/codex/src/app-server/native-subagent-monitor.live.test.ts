@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createAgentHarnessCompletionScopeForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createAgentHarnessCompletionScopeForTest } from "max/plugin-sdk/plugin-test-runtime";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   interruptCodexTurnAndWaitBestEffort,
@@ -25,7 +25,7 @@ import { createIsolatedCodexAppServerClient } from "./shared-client.js";
 const CodexNativeSubagentMonitor = codexNativeSubagentMonitorRuntime.Monitor;
 
 const LIVE =
-  process.env.AUROTRONE_LIVE_TEST === "1" && process.env.AUROTRONE_LIVE_CODEX_NATIVE_SUBAGENT === "1";
+  process.env.MAX_LIVE_TEST === "1" && process.env.MAX_LIVE_CODEX_NATIVE_SUBAGENT === "1";
 const describeLive = LIVE ? describe : describe.skip;
 
 type RecordedDelivery = {
@@ -90,7 +90,7 @@ describeLive("codex native subagent monitor live", () => {
     if (!apiKey) {
       throw new Error("OPENAI_API_KEY is required for this live test");
     }
-    await withTempDir("aurotrone-codex-native-followup-", async (root) => {
+    await withTempDir("max-codex-native-followup-", async (root) => {
       const workspace = path.join(root, "workspace");
       await fs.mkdir(workspace, { recursive: true });
       const client = await createIsolatedCodexAppServerClient(
@@ -247,7 +247,7 @@ describeLive("codex native subagent monitor live", () => {
     if (!apiKey) {
       throw new Error("OPENAI_API_KEY is required for this live test");
     }
-    await withTempDir("aurotrone-codex-native-reused-stop-", async (root) => {
+    await withTempDir("max-codex-native-reused-stop-", async (root) => {
       const workspace = path.join(root, "workspace");
       await fs.mkdir(workspace, { recursive: true });
       const client = await createIsolatedCodexAppServerClient(
@@ -530,7 +530,7 @@ describeLive("codex native subagent monitor live", () => {
     if (!apiKey) {
       throw new Error("OPENAI_API_KEY is required for this live test");
     }
-    await withTempDir("aurotrone-codex-native-subagent-", async (root) => {
+    await withTempDir("max-codex-native-subagent-", async (root) => {
       traceNativeLive("detached-scenario-start");
       let client: CodexAppServerClient | undefined;
       try {

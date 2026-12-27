@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
-import { hasNodeErrorCode } from "aurotrone/plugin-sdk/path-existence-runtime";
-import { resolveRequiredHomeDir, resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { isPathInside } from "max/plugin-sdk/file-access-runtime";
+import { hasNodeErrorCode } from "max/plugin-sdk/path-existence-runtime";
+import { resolveRequiredHomeDir, resolveStateDir } from "max/plugin-sdk/state-paths";
 import type { CodexAppServerClient } from "./client.js";
 import type { CodexSkillsListResponse } from "./protocol-control-plane.js";
 import type { JsonObject, JsonValue } from "./protocol.js";
@@ -60,13 +60,13 @@ async function canonicalizeExistingPath(candidate: string): Promise<string> {
 }
 
 async function usesDefaultStateDir(): Promise<boolean> {
-  if (!process.env.AUROTRONE_STATE_DIR?.trim()) {
+  if (!process.env.MAX_STATE_DIR?.trim()) {
     return true;
   }
   const home = resolveRequiredHomeDir();
   const [stateDir, defaultStateDir] = await Promise.all([
     canonicalizeExistingPath(resolveStateDir()),
-    canonicalizeExistingPath(path.join(home, ".aurotrone")),
+    canonicalizeExistingPath(path.join(home, ".max")),
   ]);
   return stateDir === defaultStateDir;
 }

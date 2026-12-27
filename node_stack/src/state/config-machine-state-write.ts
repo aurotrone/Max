@@ -10,9 +10,9 @@ import {
   type ConfigMachineStateDatabase,
 } from "./config-machine-state-row.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "./aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "./max-state-db.js";
 import { withAuthProfileCredentialWrite } from "./user-model-account-authority.js";
 
 function serializeStateValue(value: unknown): string {
@@ -63,12 +63,12 @@ function upsertConfigMachineState(
 export function writeConfigMachineState(
   key: string,
   value: unknown,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): void {
   const stateKey = normalizeConfigMachineStateKey(key);
   const valueJson = serializeStateValue(value);
   const now = Date.now();
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => upsertConfigMachineState(db, stateKey, valueJson, now),
     options,
     { operationLabel: "config-machine-state.write" },
@@ -88,21 +88,21 @@ export function writeConfigMachineStateInDatabase(
 export function updateConfigMachineState<T>(
   key: string,
   update: (current: T | undefined) => T,
-  options?: AurotroneStateDatabaseOptions,
+  options?: MaxStateDatabaseOptions,
 ): T;
 export function updateConfigMachineState<T>(
   key: string,
   update: (current: T | undefined) => T | undefined,
-  options?: AurotroneStateDatabaseOptions,
+  options?: MaxStateDatabaseOptions,
 ): T | undefined;
 export function updateConfigMachineState<T>(
   key: string,
   update: (current: T | undefined) => T | undefined,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): T | undefined {
   const stateKey = normalizeConfigMachineStateKey(key);
   const now = Date.now();
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => updateConfigMachineStateInDatabase(db, stateKey, update, now),
     options,
     { operationLabel: "config-machine-state.update" },
@@ -152,10 +152,10 @@ export function updateConfigMachineStateInDatabase<T>(
 
 export function deleteConfigMachineState(
   key: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): boolean {
   const stateKey = normalizeConfigMachineStateKey(key);
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     (database) => {
       const db = getNodeSqliteKysely<ConfigMachineStateDatabase>(database.db);
       const result = publishMachineStateWrite(database.db, stateKey, undefined, () =>
@@ -174,7 +174,7 @@ export function deleteConfigMachineState(
 
 export function importConfigMachineState(
   entries: ReadonlyArray<readonly [key: string, value: unknown]>,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): { imported: string[]; kept: string[] } {
   if (entries.length === 0) {
     return { imported: [], kept: [] };
@@ -184,7 +184,7 @@ export function importConfigMachineState(
     valueJson: serializeStateValue(value),
   }));
   const now = Date.now();
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     (database) => {
       const db = getNodeSqliteKysely<ConfigMachineStateDatabase>(database.db);
       const imported: string[] = [];

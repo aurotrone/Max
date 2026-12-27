@@ -1,7 +1,7 @@
 import type { ExecutionIdentityAdmissionToken } from "../audit/execution-identity-admission.js";
 import type { ExecApprovalDecision, ExecApprovalRequestPayload } from "../infra/exec-approvals.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
 import type { AgentRuntimeDelegatedAuthority } from "./agent-runtime-identity-token.js";
 import type {
   PlacementStandingGrantMintSpec,
@@ -89,7 +89,7 @@ export type ExecApprovalManagerOptions<TPayload> = {
   approvalKind?: OperatorApprovalKind;
   persistence: {
     runtimeEpoch: string;
-    databaseOptions?: AurotroneStateDatabaseOptions;
+    databaseOptions?: MaxStateDatabaseOptions;
   };
   resolveAllowedDecisions?: (request: TPayload) => readonly ExecApprovalDecision[];
   resolveAudienceSessionKeys?: (

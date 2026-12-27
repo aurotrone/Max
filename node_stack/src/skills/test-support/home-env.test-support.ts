@@ -4,21 +4,21 @@ import { deleteTestEnvValue, setTestEnvValue } from "../../test-utils/env.js";
 
 export type SkillsHomeEnvSnapshot = {
   previousHome: string | undefined;
-  previousAurotroneHome: string | undefined;
-  previousAurotroneStateDir: string | undefined;
+  previousMaxHome: string | undefined;
+  previousMaxStateDir: string | undefined;
   previousUserProfile: string | undefined;
 };
 
 export function setMockSkillsHomeEnv(fakeHome: string): SkillsHomeEnvSnapshot {
   const snapshot: SkillsHomeEnvSnapshot = {
     previousHome: process.env.HOME,
-    previousAurotroneHome: process.env.AUROTRONE_HOME,
-    previousAurotroneStateDir: process.env.AUROTRONE_STATE_DIR,
+    previousMaxHome: process.env.MAX_HOME,
+    previousMaxStateDir: process.env.MAX_STATE_DIR,
     previousUserProfile: process.env.USERPROFILE,
   };
   setTestEnvValue("HOME", fakeHome);
-  deleteTestEnvValue("AUROTRONE_HOME");
-  deleteTestEnvValue("AUROTRONE_STATE_DIR");
+  deleteTestEnvValue("MAX_HOME");
+  deleteTestEnvValue("MAX_STATE_DIR");
   deleteTestEnvValue("USERPROFILE");
   vi.spyOn(os, "homedir").mockReturnValue(fakeHome);
   return snapshot;
@@ -38,8 +38,8 @@ export async function restoreMockSkillsHomeEnv(
 ) {
   vi.restoreAllMocks();
   restoreEnvValue("HOME", snapshot.previousHome);
-  restoreEnvValue("AUROTRONE_HOME", snapshot.previousAurotroneHome);
-  restoreEnvValue("AUROTRONE_STATE_DIR", snapshot.previousAurotroneStateDir);
+  restoreEnvValue("MAX_HOME", snapshot.previousMaxHome);
+  restoreEnvValue("MAX_STATE_DIR", snapshot.previousMaxStateDir);
   restoreEnvValue("USERPROFILE", snapshot.previousUserProfile);
   await cleanup?.();
 }

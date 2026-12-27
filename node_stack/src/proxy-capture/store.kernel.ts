@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import type { InferResult } from "kysely";
 import { sha256Hex } from "../infra/crypto-digest.js";
 import { engineLeast } from "../infra/database-engine/scalar.js";
@@ -11,7 +11,7 @@ import { compileSqliteQueryBindings, getNodeSqliteKysely } from "../infra/kysely
 import { applyPrivateModeSync } from "../infra/private-mode.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
   findDebugProxyCaptureBlobReference,
   listDebugProxyCaptureSessions,
@@ -32,7 +32,7 @@ import type {
 } from "./types.js";
 
 type CaptureDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "capture_sessions" | "capture_events" | "capture_blobs"
 >;
 type LegacyCaptureDatabase = Pick<CaptureDatabase, "capture_events"> & {

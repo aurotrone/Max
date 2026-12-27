@@ -147,7 +147,7 @@ describe("provider failover hook structured signals", () => {
     [
       { errorCode: "DEACTIVATED_WORKSPACE" },
       withDetail(
-        "⚠️ The AI service isn't accepting your login. Sign in again under Models in the Aurotrone app or run `aurotrone configure`.",
+        "⚠️ The AI service isn't accepting your login. Sign in again under Models in the Max app or run `max configure`.",
         privateDetailCopy,
       ),
     ],

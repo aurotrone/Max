@@ -1,16 +1,16 @@
 import type {
   ChannelAccountSnapshot,
   ChannelRuntimeSurface,
-} from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import type { TelegramBotInfo } from "./bot-info.js";
 
 export type MonitorTelegramOpts = {
   token?: string;
   accountId?: string;
   ownerAgentId?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   runtime?: RuntimeEnv;
   channelRuntime?: ChannelRuntimeSurface;
   abortSignal?: AbortSignal;

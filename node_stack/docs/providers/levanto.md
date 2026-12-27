@@ -6,9 +6,9 @@ read_when:
 title: "Levanto Sage"
 ---
 
-The optional Levanto plugin connects Sage to Aurotrone's [decision model](/concepts/decision-models)
+The optional Levanto plugin connects Sage to Max's [decision model](/concepts/decision-models)
 role. It does not provide chat completions. It requires the prepared version-2
-decision provider API. Released Aurotrone `2026.10.4` exposes V1 only and cannot
+decision provider API. Released Max `2026.10.4` exposes V1 only and cannot
 load this adapter.
 
 For development, use a matching source checkout containing both the prepared V2
@@ -19,11 +19,11 @@ V2 compatibility. Do not override host-version checks to force installation.
 
 ## Connect and select
 
-Install and enable `@aurotrone/levanto` through the normal [plugin installation](/tools/plugin)
+Install and enable `@max/levanto` through the normal [plugin installation](/tools/plugin)
 flow on a compatible host. Use the normal provider connection flow or:
 
 ```bash
-aurotrone models auth login --provider levanto
+max models auth login --provider levanto
 ```
 
 The common credential owner captures the key with the masked prompt and supports normal
@@ -37,7 +37,7 @@ agent-scoped credential profile. Do not set Sage as the conversational primary m
 
 The default endpoint is `https://sage.levanto.ai`. Normal configured provider URL
 prefixes, effective request headers, proxy/TLS settings and private-network policy
-remain owned by Aurotrone's common provider request path. Inference consumes the
+remain owned by Max's common provider request path. Inference consumes the
 host-prepared credential and effective private headers, including resolved SecretRefs;
 it does not reread configured auth values, read environment keys, or use headers as an
 alternate credential source. A foreign base URL override does not inherit Sage
@@ -53,7 +53,7 @@ does not establish V1-only consumer or Auto compatibility.
 Only explicitly supplied content is sent. One question uses `POST /decide`;
 multiple questions use one grouped `POST /decide/batch`, not hidden fan-out.
 
-| Aurotrone kind | Sage kind | Semantics and bounds                                                                                                                                               |
+| Max kind | Sage kind | Semantics and bounds                                                                                                                                               |
 | ------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Boolean       | Yes/No    | `probabilityTrue` is P(yes). `answer: null` is successful abstention.                                                                                              |
 | Choice        | Choice    | 2–120 options; at most 20 for images. Preserve the chosen option, nullable selected probability and categorical distribution; do not normalize or take its argmax. |

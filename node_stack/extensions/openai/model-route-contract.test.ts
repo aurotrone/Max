@@ -116,8 +116,8 @@ describe("OpenAI billing route intent", () => {
     });
   });
 
-  it("keeps subscription eligible for an Aurotrone runtime pin with no API credential", () => {
-    const routeIntent = { runtimeId: "aurotrone", source: "explicit" } as const;
+  it("keeps subscription eligible for an Max runtime pin with no API credential", () => {
+    const routeIntent = { runtimeId: "max", source: "explicit" } as const;
     expect(resolveBilling({ routeIntent })).toMatchObject({
       kind: "routes",
       preferredAuthRequirement: "api-key",
@@ -132,20 +132,20 @@ describe("OpenAI billing route intent", () => {
       }),
     ).toEqual({
       kind: "routes",
-      defaultRuntimeId: "aurotrone",
+      defaultRuntimeId: "max",
       preferredAuthRequirement: "subscription",
       routes: [
         {
           ...platformRoute,
           baseUrl: "https://api.openai.com/v1",
           requestTransportOverrides: "none",
-          runtimePolicy: { compatibleIds: ["aurotrone"] },
+          runtimePolicy: { compatibleIds: ["max"] },
         },
         {
           ...subscriptionRoute,
           baseUrl: "https://chatgpt.com/backend-api/codex",
           requestTransportOverrides: "none",
-          runtimePolicy: { compatibleIds: ["aurotrone", "codex"] },
+          runtimePolicy: { compatibleIds: ["max", "codex"] },
         },
       ],
     });

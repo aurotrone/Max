@@ -1,4 +1,4 @@
-import type { ProgressCard } from "@aurotrone/gateway-protocol";
+import type { ProgressCard } from "@max/gateway-protocol";
 import { createComponent, createSignal, merge } from "solid-js";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -69,7 +69,7 @@ async function fixture(
   const footer = document.createElement("div");
   footer.className = "chat-footer";
   footer.style.cssText = "position:absolute;bottom:0;width:100%;height:100px";
-  const pane = document.createElement("aurotrone-chat-pane");
+  const pane = document.createElement("max-chat-pane");
   pane.className = "sidebar-region";
   pane.style.cssText = `display:block;position:relative;width:${width}px;height:640px;margin:30px 20px`;
   pane.style.setProperty("--desktop-side-reserve", "0px");
@@ -103,12 +103,12 @@ async function fixture(
       ),
     { container: fullscreen ? header : frame },
   );
-  const element = view.container.querySelector("aurotrone-chat-details")!;
+  const element = view.container.querySelector("max-chat-details")!;
   conversation.append(footer);
   frame.append(conversation);
   mounted.push(pane, styles);
   flush();
-  const progress = pane.querySelector<HTMLElement>("aurotrone-chat-details-progress")!;
+  const progress = pane.querySelector<HTMLElement>("max-chat-details-progress")!;
   return {
     element,
     update,
@@ -120,7 +120,7 @@ async function fixture(
     pane,
     footer,
     get session() {
-      return pane.querySelector<ChatDetailsSession>("aurotrone-chat-details-session")!;
+      return pane.querySelector<ChatDetailsSession>("max-chat-details-session")!;
     },
     progress,
     conversation,
@@ -454,7 +454,7 @@ describe("chat Details presentation", () => {
       flush();
       expect(panel.querySelector(".chat-details-session")).toBe(session);
       expect(getComputedStyle(panel).visibility).toBe("visible");
-      expect(panel.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
+      expect(panel.querySelector("max-panel-loading-skeleton")).toBeNull();
     },
   );
 
@@ -515,7 +515,7 @@ describe("chat Details presentation", () => {
     await expect
       .poll(() => panel.querySelector(".chat-details-session"), { timeout: 5_000 })
       .not.toBeNull();
-    const session = panel.querySelector<ChatDetailsSession>("aurotrone-chat-details-session")!;
+    const session = panel.querySelector<ChatDetailsSession>("max-chat-details-session")!;
     expect(panel.getAttribute("role")).toBe("complementary");
     expect(panel.querySelector(".chat-details__toolbar")).toBeNull();
     const groupStyle = getComputedStyle(panel.querySelector(".chat-details-desktop-section")!);
@@ -685,7 +685,7 @@ describe("chat Details presentation", () => {
     const { updateChat, trigger, panel } = await fixture();
     expect(trigger.textContent).toContain("Details");
     expect(panel.matches(":popover-open")).toBe(false);
-    expect(panel.querySelector("aurotrone-chat-details-session")).toBeNull();
+    expect(panel.querySelector("max-chat-details-session")).toBeNull();
     updateChat({ progressCard: { ...card, revision: 2 } });
     flush();
     expect(panel.matches(":popover-open")).toBe(false);
@@ -809,7 +809,7 @@ describe("chat Details presentation", () => {
     trigger.click();
     flush();
     await expect.poll(() => panel.querySelector(".chat-details-session")).not.toBeNull();
-    const session = panel.querySelector<ChatDetailsSession>("aurotrone-chat-details-session")!;
+    const session = panel.querySelector<ChatDetailsSession>("max-chat-details-session")!;
     await session.updateComplete;
     flush();
     const sessionSection = session.querySelector<HTMLElement>(".chat-details-session")!;

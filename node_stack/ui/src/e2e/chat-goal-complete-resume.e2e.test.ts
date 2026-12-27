@@ -8,7 +8,7 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts"
 import { captureFrame } from "./sidebar-assertions.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Control UI completed goal resume" });
-const captureProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 suite.define(() => {
   it("resumes an achieved goal only on explicit operator input", async () => {

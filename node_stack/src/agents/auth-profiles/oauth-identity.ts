@@ -1,8 +1,8 @@
-import { asDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
+import { asDateTimestampMs } from "@max/normalization-core/number-coercion";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   loadBundledPluginPublicSurfaceModuleSyncCore,
   MissingPublicSurfaceError,

@@ -1,14 +1,14 @@
-import { optionalStringEnum } from "aurotrone/plugin-sdk/channel-actions";
+import { optionalStringEnum } from "max/plugin-sdk/channel-actions";
 import {
   definePluginEntry,
-  type AurotronePluginToolContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+  type MaxPluginToolContext,
+} from "max/plugin-sdk/plugin-entry";
 import {
   jsonResult,
   readPositiveIntegerParam,
   readStringArrayParam,
   readStringParam,
-} from "aurotrone/plugin-sdk/provider-web-search";
+} from "max/plugin-sdk/provider-web-search";
 import { Type } from "typebox";
 import { runTavilyExtract, runTavilySearch } from "./src/tavily-client.js";
 import { createTavilyWebSearchProvider } from "./src/tavily-search-provider.js";
@@ -87,7 +87,7 @@ export default definePluginEntry({
   name: "Tavily Plugin",
   description: "Bundled Tavily search and extract plugin",
   register(api) {
-    const resolveToolConfig = (ctx?: AurotronePluginToolContext) =>
+    const resolveToolConfig = (ctx?: MaxPluginToolContext) =>
       ctx?.getRuntimeConfig?.() ?? ctx?.runtimeConfig ?? ctx?.config ?? api.config;
 
     api.registerWebSearchProvider(createTavilyWebSearchProvider());

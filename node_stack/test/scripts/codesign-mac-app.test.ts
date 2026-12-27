@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { chmod, link, mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, type TestContext } from "vitest";
 import {
   machoFixture,
@@ -22,7 +22,7 @@ const scriptPath = "scripts/codesign-mac-app.sh";
 const codesignCommand = process.platform === "win32" ? "bash" : scriptPath;
 const codesignArgs = process.platform === "win32" ? [scriptPath] : [];
 const macIt = it.runIf(process.platform === "darwin");
-const developerIdentity = "Developer ID Application: Aurotrone Foundation (FWJYW4S8P8)";
+const developerIdentity = "Developer ID Application: Max Foundation (FWJYW4S8P8)";
 
 function runCodesign(
   mac: MacScriptFixture,
@@ -46,10 +46,10 @@ function runCodesign(
 async function appFixture(
   mac: MacScriptFixture,
   label: string,
-  binaries = ["Aurotrone"],
+  binaries = ["Max"],
   install = installFakeCodesign,
 ) {
-  const tempRoot = mac.createTempDir(`aurotrone-codesign-${label}-`);
+  const tempRoot = mac.createTempDir(`max-codesign-${label}-`);
   const app = path.join(tempRoot, "Fake.app");
   const binDir = path.join(tempRoot, "bin");
   const captureDir = path.join(app, "Contents", "test-capture");
@@ -65,7 +65,7 @@ async function appFixture(
 }
 
 function signingFixture(mac: MacScriptFixture, label: string, name?: string) {
-  return makeSigningFixture(mac, mac.createTempDir(`aurotrone-${label}-`), name);
+  return makeSigningFixture(mac, mac.createTempDir(`max-${label}-`), name);
 }
 
 function signedPaths(fixture: Awaited<ReturnType<typeof makeSigningFixture>>) {
@@ -100,12 +100,12 @@ async function runElevationMetadataFixture(mac: MacScriptFixture, env: NodeJS.Pr
   const { tempRoot, app } = await appFixture(
     mac,
     "elevation-metadata",
-    ["Aurotrone"],
+    ["Max"],
     installElevationFakeCodesign,
   );
   const result = await runCodesign(mac, tempRoot, [app], {
     ...env,
-    AUROTRONE_MAC_SIGNING_VARIANT: "elevation-host",
+    MAX_MAC_SIGNING_VARIANT: "elevation-host",
     SIGN_IDENTITY: developerIdentity,
   });
   return { app, result };
@@ -114,7 +114,7 @@ async function runElevationMetadataFixture(mac: MacScriptFixture, env: NodeJS.Pr
 describe("codesign-mac-app temp file hygiene", () => {
   it.concurrent("does not allocate entitlement temp files for help output", ({ mac, expect }) =>
     mac.lifetime.run(async () => {
-      const tempRoot = mac.createTempDir("aurotrone-codesign-help-");
+      const tempRoot = mac.createTempDir("max-codesign-help-");
       const result = await runCodesignWithoutAllocation(mac, expect, ["--help"], tempRoot);
 
       expect(result.status).toBe(0);
@@ -126,7 +126,7 @@ describe("codesign-mac-app temp file hygiene", () => {
     expect,
   }) =>
     mac.lifetime.run(async () => {
-      const tempRoot = mac.createTempDir("aurotrone-codesign-missing-");
+      const tempRoot = mac.createTempDir("max-codesign-missing-");
       const missingApp = path.join(tempRoot, "Missing.app");
       const result = await runCodesignWithoutAllocation(mac, expect, [missingApp], tempRoot);
 
@@ -136,7 +136,7 @@ describe("codesign-mac-app temp file hygiene", () => {
 
   it.concurrent("rejects unknown options before app validation", ({ mac, expect }) =>
     mac.lifetime.run(async () => {
-      const tempRoot = mac.createTempDir("aurotrone-codesign-unknown-");
+      const tempRoot = mac.createTempDir("max-codesign-unknown-");
       const result = await runCodesignWithoutAllocation(mac, expect, ["--wat"], tempRoot);
 
       expect(result.status).toBe(1);
@@ -145,7 +145,7 @@ describe("codesign-mac-app temp file hygiene", () => {
 
   it.concurrent("rejects extra app bundle arguments before signing", ({ mac, expect }) =>
     mac.lifetime.run(async () => {
-      const tempRoot = mac.createTempDir("aurotrone-codesign-extra-");
+      const tempRoot = mac.createTempDir("max-codesign-extra-");
       const app = path.join(tempRoot, "Fake.app");
       await mkdir(path.join(app, "Contents", "MacOS"), { recursive: true });
       const result = await runCodesignWithoutAllocation(mac, expect, [app, "extra"], tempRoot);
@@ -157,9 +157,9 @@ describe("codesign-mac-app temp file hygiene", () => {
   macIt.concurrent("keeps helper signing plain and seals app code once", ({ mac, expect }) =>
     mac.lifetime.run(async () => {
       const { tempRoot, app, captureDir } = await appFixture(mac, "success", [
-        "aurotrone-mac",
-        "aurotrone-mlx-tts",
-        "Aurotrone",
+        "max-mac",
+        "max-mlx-tts",
+        "Max",
       ]);
       const logPath = path.join(captureDir, "codesign.log");
       const result = await runCodesign(mac, tempRoot, [app], {
@@ -174,9 +174,9 @@ describe("codesign-mac-app temp file hygiene", () => {
 
       const signLines = readFileSync(logPath, "utf8").trim().split("\n");
       expect(signLines).toHaveLength(3);
-      expect(signLines[0]).toBe(`plain\t${path.join(app, "Contents", "MacOS", "aurotrone-mac")}`);
+      expect(signLines[0]).toBe(`plain\t${path.join(app, "Contents", "MacOS", "max-mac")}`);
       expect(signLines[1]).toBe(
-        `plain\t${path.join(app, "Contents", "MacOS", "aurotrone-mlx-tts")}`,
+        `plain\t${path.join(app, "Contents", "MacOS", "max-mlx-tts")}`,
       );
       expect(signLines[2]).toContain(`entitled\t${app}\t`);
       for (const line of signLines.slice(2)) {
@@ -192,7 +192,7 @@ describe("codesign-mac-app temp file hygiene", () => {
           "copied codesign entitlement path",
         );
         const copiedEntitlements = readFileSync(copiedEntitlementSource, "utf8");
-        expect(entitlementSource).toContain("aurotrone-entitlements");
+        expect(entitlementSource).toContain("max-entitlements");
         expect(existsSync(entitlementSource)).toBe(false);
         expect(existsSync(path.dirname(entitlementSource))).toBe(false);
         expect(copiedEntitlements).toContain("com.apple.security.automation.apple-events");
@@ -208,14 +208,14 @@ describe("codesign-mac-app temp file hygiene", () => {
     "rejects elevation-host %s bypasses before app validation",
     ([key, diagnostic], { mac, expect }) =>
       mac.lifetime.run(async () => {
-        const tempRoot = mac.createTempDir("aurotrone-codesign-elevation-bypass-");
+        const tempRoot = mac.createTempDir("max-codesign-elevation-bypass-");
         const result = await runCodesignWithoutAllocation(
           mac,
           expect,
           [path.join(tempRoot, "Missing.app")],
           tempRoot,
           {
-            AUROTRONE_MAC_SIGNING_VARIANT: "elevation-host",
+            MAX_MAC_SIGNING_VARIANT: "elevation-host",
             [key]: "1",
           },
         );
@@ -232,7 +232,7 @@ describe("codesign-mac-app temp file hygiene", () => {
         const { tempRoot, app } = await appFixture(
           mac,
           `elevation-cua-${kind}`,
-          ["Aurotrone"],
+          ["Max"],
           installElevationFakeCodesign,
         );
         const resources = path.join(app, "Contents", "Resources");
@@ -244,7 +244,7 @@ describe("codesign-mac-app temp file hygiene", () => {
           await symlink("/missing/cua-driver", cuaDriver);
         }
         const result = await runCodesign(mac, tempRoot, [app], {
-          AUROTRONE_MAC_SIGNING_VARIANT: "elevation-host",
+          MAX_MAC_SIGNING_VARIANT: "elevation-host",
           SIGN_IDENTITY: developerIdentity,
         });
 
@@ -299,7 +299,7 @@ describe("codesign-mac-app temp file hygiene", () => {
       const { tempRoot, app } = await appFixture(
         mac,
         "retry",
-        ["aurotrone-mlx-tts", "Aurotrone"],
+        ["max-mlx-tts", "Max"],
         installTransientFakeCodesign,
       );
       const countFile = path.join(app, "Contents", "codesign-count");
@@ -325,7 +325,7 @@ describe("codesign-mac-app temp file hygiene", () => {
         const { tempRoot, app, binDir } = await appFixture(
           mac,
           "permanent",
-          target === "helper" ? ["aurotrone-mlx-tts"] : [],
+          target === "helper" ? ["max-mlx-tts"] : [],
           installTransientFakeCodesign,
         );
         const countFile = path.join(app, "Contents", "codesign-count");
@@ -365,7 +365,7 @@ describe("codesign-mac-app temp file hygiene", () => {
             expect(existsSync(`${countFile}.entitlements`)).toBe(false);
           }
         } finally {
-          if (path.basename(directory).startsWith("aurotrone-entitlements.")) {
+          if (path.basename(directory).startsWith("max-entitlements.")) {
             await rm(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 });
           }
         }
@@ -428,16 +428,16 @@ describe.runIf(process.platform === "darwin")("Mac native inventory", () => {
     ({ sdkArch, cpuType, elevation }, { mac, expect }) =>
       mac.lifetime.run(async () => {
         const fixture = await signingFixture(mac, "inventory-jit");
-        const modules = "lib/node_modules/aurotrone/node_modules";
+        const modules = "lib/node_modules/max/node_modules";
         const sdkRuntime = `node_modules/@anthropic-ai/claude-agent-sdk-darwin-${sdkArch}/claude`;
         const codexVendor = sdkArch === "arm64" ? "aarch64-apple-darwin" : "x86_64-apple-darwin";
         const codexHost = `node_modules/@openai/codex-darwin-${sdkArch}/vendor/${codexVendor}/bin/codex-code-mode-host`;
         const expected = new Map<string, "plugins" | "jit" | "plain">();
         for (const [relative, fileType, policy] of [
           ["bin/bun", 2, "plugins"],
-          [`lib/node_modules/aurotrone/${sdkRuntime}`, 2, "jit"],
+          [`lib/node_modules/max/${sdkRuntime}`, 2, "jit"],
           [`${modules}/nested/${sdkRuntime}`, 2, "jit"],
-          [`lib/node_modules/aurotrone/${codexHost}`, 2, "jit"],
+          [`lib/node_modules/max/${codexHost}`, 2, "jit"],
           [`${modules}/nested/${codexHost}`, 2, "jit"],
           [`${modules}/other/bin/codex-code-mode-host`, 2, "plain"],
           [
@@ -456,7 +456,7 @@ describe.runIf(process.platform === "darwin")("Mac native inventory", () => {
           const filename = await fixture.put(`${runtimePath}${relative}`, bytes);
           expected.set(filename, policy);
         }
-        await fixture.put("Contents/MacOS/Aurotrone");
+        await fixture.put("Contents/MacOS/Max");
         const result = await fixture.run({}, elevation);
         expect(result.status, result.stderr).toBe(0);
         expect(
@@ -662,7 +662,7 @@ describe.runIf(process.platform === "darwin")("Mac native inventory", () => {
     "resource-seals real %s linker objects without direct signing",
     (format, { mac, expect }) =>
       mac.lifetime.run(async () => {
-        const root = mac.createTempDir("aurotrone-real-object-");
+        const root = mac.createTempDir("max-real-object-");
         const fixture = await makeSigningFixture(mac, root);
         const node = await fixture.put(runtimePath + "bin/bun");
         const bytes = await nativeObjectFixture(path.join(root, "object-inputs"), format, mac);
@@ -683,7 +683,7 @@ describe.runIf(process.platform === "darwin")("Mac native inventory", () => {
     "rejects object/image containers in either slice order (fat64: $fat64, image: $imageSlice)",
     ({ fat64, imageSlice }, { mac, expect }) =>
       mac.lifetime.run(async () => {
-        const root = mac.createTempDir("aurotrone-mixed-object-");
+        const root = mac.createTempDir("max-mixed-object-");
         const fixture = await makeSigningFixture(mac, root);
         const bytes = await nativeObjectFixture(
           path.join(root, "object-inputs"),
@@ -712,7 +712,7 @@ describe.runIf(process.platform === "darwin")("Mac native inventory", () => {
     "resource-seals static archives and rejects mixed images (fat64: $fat64, $content)",
     ({ fat64, content }, { mac, expect }) =>
       mac.lifetime.run(async () => {
-        const root = mac.createTempDir("aurotrone-inventory-archive-");
+        const root = mac.createTempDir("max-inventory-archive-");
         const fixture = await makeSigningFixture(mac, root);
         const node = await fixture.put(runtimePath + "bun");
         const bytes = await universalArchiveFixture(
@@ -793,7 +793,7 @@ describe.runIf(process.platform === "darwin")("Mac native inventory", () => {
     "rejects a symlink bundle root with suffix %j before signing",
     (suffix, { mac, expect }) =>
       mac.lifetime.run(async () => {
-        const root = mac.createTempDir("aurotrone-inventory-root-link-");
+        const root = mac.createTempDir("max-inventory-root-link-");
         const fixture = await makeSigningFixture(mac, root);
         await fixture.put(runtimePath + "bun");
         const alias = path.join(root, "Alias.app");
@@ -813,7 +813,7 @@ describe.runIf(process.platform === "darwin")("Mac native inventory", () => {
     "before-sign",
   ])("rejects directory swaps without mutating external files (%s)", (swapStage, { mac, expect }) =>
     mac.lifetime.run(async () => {
-      const root = mac.createTempDir("aurotrone-inventory-swap-");
+      const root = mac.createTempDir("max-inventory-swap-");
       const fixture = await makeSigningFixture(mac, root);
       const swapDirectory = path.join(fixture.runtime, "package");
       const externalDirectory = path.join(root, "external");
@@ -823,7 +823,7 @@ describe.runIf(process.platform === "darwin")("Mac native inventory", () => {
       await mkdir(externalDirectory);
       const original = machoFixture();
       await writeFile(external, original);
-      const attribute = "org.aurotrone.signing-fixture";
+      const attribute = "org.max.signing-fixture";
       expect(
         (await mac.run("/usr/bin/xattr", ["-w", attribute, "untouched", external])).status,
       ).toBe(0);
@@ -866,7 +866,7 @@ describe.runIf(process.platform === "darwin")("Mac native inventory", () => {
     expect,
   }) =>
     mac.lifetime.run(async () => {
-      const root = mac.createTempDir("aurotrone-inventory-descriptors-");
+      const root = mac.createTempDir("max-inventory-descriptors-");
       const fixture = await makeSigningFixture(mac, root);
       const native = await fixture.put(runtimePath + "bun");
       const signed = await fixture.run({ writeTarget: native });
@@ -907,11 +907,11 @@ with open(sys.argv[1], 'ab', buffering=0) as stream:
     expect,
   }) =>
     mac.lifetime.run(async () => {
-      const root = mac.createTempDir("aurotrone-inventory-hardlink-");
+      const root = mac.createTempDir("max-inventory-hardlink-");
       const fixture = await makeSigningFixture(mac, root);
       const external = path.join(root, "external");
       await writeFile(external, machoFixture());
-      const attribute = "org.aurotrone.signing-fixture";
+      const attribute = "org.max.signing-fixture";
       expect(
         (await mac.run("/usr/bin/xattr", ["-w", attribute, "untouched", external])).status,
       ).toBe(0);
@@ -930,7 +930,7 @@ with open(sys.argv[1], 'ab', buffering=0) as stream:
     expect,
   }) =>
     mac.lifetime.run(async () => {
-      const root = mac.createTempDir("aurotrone-inventory-fifo-");
+      const root = mac.createTempDir("max-inventory-fifo-");
       const fixture = await makeSigningFixture(mac, root);
       expect((await mac.run("/usr/bin/mkfifo", [path.join(fixture.runtime, "fifo")])).status).toBe(
         0,
@@ -954,10 +954,10 @@ with open(sys.argv[1], 'ab', buffering=0) as stream:
     (suffix, { mac, expect }) =>
       mac.lifetime.run(async () => {
         const fixture = await signingFixture(mac, "inventory-order");
-        const helper = await fixture.put("Contents/MacOS/aurotrone-mlx-tts");
+        const helper = await fixture.put("Contents/MacOS/max-mlx-tts");
         const cua = await fixture.put("Contents/Resources/cua-driver");
         const worker = await fixture.put(runtimePath + "bun");
-        await fixture.put("Contents/MacOS/Aurotrone");
+        await fixture.put("Contents/MacOS/Max");
         const sparkle = "Contents/Frameworks/Sparkle.framework";
         for (const member of [
           "Sparkle",
@@ -1043,7 +1043,7 @@ with open(sys.argv[1], 'ab', buffering=0) as stream:
         const fixture = await signingFixture(
           mac,
           "metadata",
-          "Injected\nFormat=Mach-O thin (arm64)\nCodeDirectory v=20400\nTeamIdentifier=FWJYW4S8P8\nAuthority=Developer ID Application: Aurotrone Foundation (FWJYW4S8P8)\n.app",
+          "Injected\nFormat=Mach-O thin (arm64)\nCodeDirectory v=20400\nTeamIdentifier=FWJYW4S8P8\nAuthority=Developer ID Application: Max Foundation (FWJYW4S8P8)\n.app",
         );
         const native = await fixture.put(runtimePath + "bun");
         const configs: Record<string, Record<string, unknown>> = {

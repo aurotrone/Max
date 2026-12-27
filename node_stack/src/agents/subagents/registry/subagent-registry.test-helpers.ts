@@ -50,7 +50,7 @@ type RegistryTestApi = {
 
 function getRegistryTestApi(): RegistryTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("aurotrone.subagentRegistryTestApi")
+    Symbol.for("max.subagentRegistryTestApi")
   ] as RegistryTestApi;
 }
 

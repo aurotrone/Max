@@ -1,10 +1,10 @@
-import { resolveToolsBySender } from "aurotrone/plugin-sdk/channel-policy";
+import { resolveToolsBySender } from "max/plugin-sdk/channel-policy";
 import type {
   GroupToolPolicyBySenderConfig,
   GroupToolPolicyConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { normalizeTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/config-contracts";
+import { asObjectRecord } from "max/plugin-sdk/runtime-doctor-migrations";
+import { normalizeTrimmedStringList } from "max/plugin-sdk/string-coerce-runtime";
 import { faceTimeSenderId } from "./call-events.js";
 
 type SenderPolicyRepair = {

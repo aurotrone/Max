@@ -57,7 +57,7 @@ it.each([
         source: {
           kind: "repository",
           url: "https://example.invalid/repository.git",
-          branch: "aurotrone/session",
+          branch: "max/session",
         },
       }),
     ).rejects.toThrow(
@@ -86,7 +86,7 @@ it("rejects repository sources on SSH before invoking any remote command", async
       source: {
         kind: "repository",
         url: "https://github.com/example/repository.git",
-        branch: "aurotrone/session",
+        branch: "max/session",
       },
     }),
   ).rejects.toThrow("managed node");
@@ -115,7 +115,7 @@ it.for([
     const root = await fs.realpath(tempDirs.make("node-repository-roundtrip-"));
     const origin = path.join(root, "origin");
     const home = path.join(root, "node-home");
-    await fs.mkdir(path.join(origin, ".aurotrone"), { recursive: true });
+    await fs.mkdir(path.join(origin, ".max"), { recursive: true });
     await fs.writeFile(path.join(origin, ".gitignore"), "*.ignored\n");
     await fs.writeFile(path.join(origin, ".worktreeinclude"), "retained.ignored\n");
     await fs.writeFile(path.join(origin, "retained-removal.ignored"), "keep recovered bytes\n");
@@ -125,7 +125,7 @@ it.for([
       await fs.writeFile(path.join(origin, ".gitattributes"), "*.dat filter=example\n");
     }
     await fs.writeFile(
-      path.join(origin, ".aurotrone", "worktree-setup.sh"),
+      path.join(origin, ".max", "worktree-setup.sh"),
       "#!/bin/sh\nprintf 'prepared\\n' > setup.txt\n",
       { mode: 0o755 },
     );
@@ -239,7 +239,7 @@ it.for([
       kind: "repository" as const,
       url: pathToFileURL(origin).href,
       ref: "HEAD",
-      branch: "aurotrone/session",
+      branch: "max/session",
       gitToken: "synthetic-repository-token",
       runSetupScript: true,
     };

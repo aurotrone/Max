@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   MIN_CLIENT_PROTOCOL_VERSION,
   PROTOCOL_VERSION,
@@ -20,7 +20,7 @@ function writeStderrLine(message: string): void {
 function usage(): string {
   return [
     "Usage: bun scripts/dev/ios-node-e2e.ts --url <wss://host[:port]> --token <gateway.auth.token> [options]",
-    "Or set env: AUROTRONE_GATEWAY_URL / AUROTRONE_GATEWAY_TOKEN",
+    "Or set env: MAX_GATEWAY_URL / MAX_GATEWAY_TOKEN",
     "",
     "Options:",
     "  --node <id|name-substring>  Select a connected iOS node",
@@ -87,10 +87,10 @@ type NodeListPayload = {
 
 type NodeListNode = NonNullable<NodeListPayload["nodes"]>[number];
 
-const urlRaw = getArg("--url") ?? process.env.AUROTRONE_GATEWAY_URL;
-const token = getArg("--token") ?? process.env.AUROTRONE_GATEWAY_TOKEN;
+const urlRaw = getArg("--url") ?? process.env.MAX_GATEWAY_URL;
+const token = getArg("--token") ?? process.env.MAX_GATEWAY_TOKEN;
 const nodeHint = getArg("--node");
-const dangerous = argv.includes("--dangerous") || process.env.AUROTRONE_RUN_DANGEROUS === "1";
+const dangerous = argv.includes("--dangerous") || process.env.MAX_RUN_DANGEROUS === "1";
 const jsonOut = argv.includes("--json");
 
 if (!urlRaw || !token) {
@@ -222,11 +222,11 @@ async function main() {
     maxProtocol: PROTOCOL_VERSION,
     client: {
       id: "cli",
-      displayName: "aurotrone ios node e2e",
+      displayName: "max ios node e2e",
       version: "dev",
       platform: "dev",
       mode: "cli",
-      instanceId: "aurotrone-dev-ios-node-e2e",
+      instanceId: "max-dev-ios-node-e2e",
     },
     locale: "en-US",
     userAgent: "ios-node-e2e",
@@ -264,7 +264,7 @@ async function main() {
     { command: "device.status" },
     {
       command: "system.notify",
-      params: { title: "Aurotrone E2E", body: `ios-node-e2e @ ${isoNow()}`, delivery: "system" },
+      params: { title: "Max E2E", body: `ios-node-e2e @ ${isoNow()}`, delivery: "system" },
     },
     {
       command: "contacts.search",

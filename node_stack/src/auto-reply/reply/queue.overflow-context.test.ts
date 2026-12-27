@@ -113,16 +113,16 @@ describe("followup queue overflow summary context", () => {
           { terminalReplyExpectation: "required" },
         ),
         currentInboundEventKind: "room_event",
-        currentInboundContext: { text: `[Aurotrone room event] #${messageId}` },
+        currentInboundContext: { text: `[Max room event] #${messageId}` },
       });
     }
     await q.drain();
     expect(
       q.calls.map((run) => [run.prompt, run.currentInboundEventKind, run.currentInboundContext]),
     ).toEqual([
-      ["#201 Grace: ambient", "room_event", { text: "[Aurotrone room event] #201" }],
-      ["#202 Grace: ambient", "room_event", { text: "[Aurotrone room event] #202" }],
-      ["#203 Grace: ambient", "room_event", { text: "[Aurotrone room event] #203" }],
+      ["#201 Grace: ambient", "room_event", { text: "[Max room event] #201" }],
+      ["#202 Grace: ambient", "room_event", { text: "[Max room event] #202" }],
+      ["#203 Grace: ambient", "room_event", { text: "[Max room event] #203" }],
     ]);
   });
 

@@ -320,7 +320,7 @@ if (values["shell-turns"]) {
   config.tools.exec = { security: "full", ask: "off" };
 }
 await configureHeapRigCatalog(config, root);
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
 const env = createGatewayBenchEnv(root, configPath, {
   startupTrace: false,
@@ -328,15 +328,15 @@ const env = createGatewayBenchEnv(root, configPath, {
     ...turnDriver.env,
     ...(largeSessionEvents ? { MOCK_REQUEST_LOG: "" } : {}),
     OPENAI_API_KEY: "synthetic-heap-rig-not-a-real-key",
-    AUROTRONE_PROFILE: `heap-rig-${port}`,
-    AUROTRONE_SYSTEMD_UNIT: `aurotrone-heap-rig-${port}`,
+    MAX_PROFILE: `heap-rig-${port}`,
+    MAX_SYSTEMD_UNIT: `max-heap-rig-${port}`,
     PATH: `${path.dirname(process.execPath)}:${process.env.PATH}`,
   },
 });
 if (values["state-dir"]) {
-  env.AUROTRONE_STATE_DIR = path.resolve(values["state-dir"]);
+  env.MAX_STATE_DIR = path.resolve(values["state-dir"]);
   if (fixtureGib === undefined) {
-    mkdirSync(env.AUROTRONE_STATE_DIR, { mode: 0o700 });
+    mkdirSync(env.MAX_STATE_DIR, { mode: 0o700 });
   }
 }
 const stateFixture =
@@ -452,7 +452,7 @@ async function connect(protocol, identity) {
       minProtocol: protocol,
       maxProtocol: protocol,
       client: {
-        id: controlUi ? "aurotrone-control-ui" : "gateway-client",
+        id: controlUi ? "max-control-ui" : "gateway-client",
         displayName: "synthetic-heap-rig",
         version: "1",
         ...(controlUi
@@ -549,7 +549,7 @@ try {
     String(port),
   ];
   const gatewayEnv = values["lazy-import-trace"]
-    ? { AUROTRONE_LAZY_IMPORT_TRACE_DIR: path.join(root, "lazy-import-trace") }
+    ? { MAX_LAZY_IMPORT_TRACE_DIR: path.join(root, "lazy-import-trace") }
     : {};
   let gateway = start(gatewayArgs, "gateway", gatewayEnv);
   async function census(action, label) {

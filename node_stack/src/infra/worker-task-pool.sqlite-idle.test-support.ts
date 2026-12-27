@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { AsyncResource } from "node:async_hooks";
 import { threadId } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneAgentDatabaseReadOnlyScope } from "../state/aurotrone-agent-db-readonly-scope.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxAgentDatabaseReadOnlyScope } from "../state/max-agent-db-readonly-scope.js";
 import type { EngineConnection } from "./sql-connection.js";
 import { SQLITE_IDLE_HANDLE_TTL_MS } from "./sqlite-handle-lifecycle.js";
 import { serveOwnedWorkerTasks } from "./worker-task-server.js";
@@ -33,7 +33,7 @@ globalThis.clearTimeout = (...args) => {
   nativeClearTimeout(...args);
 };
 
-let scope: AurotroneAgentDatabaseReadOnlyScope | undefined;
+let scope: MaxAgentDatabaseReadOnlyScope | undefined;
 let connection: EngineConnection | undefined;
 serveOwnedWorkerTasks<SqliteIdleReply>(
   async (input) => {
@@ -47,12 +47,12 @@ serveOwnedWorkerTasks<SqliteIdleReply>(
       }
     } else {
       assert.equal(typeof input.path, "string");
-      const { AurotroneAgentDatabaseReadOnlyScope, withScopedAurotroneAgentDatabaseReadOnly } =
-        await import("../state/aurotrone-agent-db-readonly-scope.js");
-      scope ??= new AurotroneAgentDatabaseReadOnlyScope();
+      const { MaxAgentDatabaseReadOnlyScope, withScopedMaxAgentDatabaseReadOnly } =
+        await import("../state/max-agent-db-readonly-scope.js");
+      scope ??= new MaxAgentDatabaseReadOnlyScope();
       const target = { agentId: "main", path: input.path as string };
       const result = scope.run(target, () =>
-        withScopedAurotroneAgentDatabaseReadOnly(({ db }) => {
+        withScopedMaxAgentDatabaseReadOnly(({ db }) => {
           reused = connection === db;
           connection = db;
         }, target),

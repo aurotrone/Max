@@ -1,15 +1,15 @@
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../../config/config.js";
+import type { MaxConfig } from "../../../config/config.js";
 import { resolveAgentTimeoutMs } from "../../timeout.js";
 import { resolveLlmFirstEventTimeoutMs, resolveLlmIdleTimeoutMs } from "./llm-idle-timeout.js";
 
 type TimeoutParams = NonNullable<Parameters<typeof resolveLlmIdleTimeoutMs>[0]>;
 const cloud = { provider: "openai", baseUrl: "https://api.openai.com/v1" };
-const defaults = (timeoutSeconds: number): AurotroneConfig => ({
+const defaults = (timeoutSeconds: number): MaxConfig => ({
   agents: { defaults: { timeoutSeconds } },
 });
-type Provider = NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string];
+type Provider = NonNullable<NonNullable<MaxConfig["models"]>["providers"]>[string];
 const providerConfig = (baseUrl: string, apiKey: string): Provider => ({
   baseUrl,
   apiKey,

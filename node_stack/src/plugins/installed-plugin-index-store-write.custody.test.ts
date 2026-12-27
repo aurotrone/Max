@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as leaseAcquisition from "../state/aurotrone-state-lease-acquisition.js";
+import * as leaseAcquisition from "../state/max-state-lease-acquisition.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import {
   refreshPersistedInstalledPluginIndex as refreshIndex,
@@ -22,17 +22,17 @@ it.each(["manual", "committed-config", "committed-config-default"] as const)(
   "%s refresh retains install records committed while waiting for plugin ownership",
   async (entry) => {
     const stateDir = dirs.make("plugin-index-refresh-custody-");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await fs.writeFile(configPath, JSON.stringify({ plugins: { enabled: false } }));
     const env = {
       ...process.env,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     };
     const queued = createDeferredCore();
-    const acquire = leaseAcquisition.acquireAurotroneStateLease;
-    vi.spyOn(leaseAcquisition, "acquireAurotroneStateLease").mockImplementation((params) =>
+    const acquire = leaseAcquisition.acquireMaxStateLease;
+    vi.spyOn(leaseAcquisition, "acquireMaxStateLease").mockImplementation((params) =>
       acquire({
         ...params,
         acquire: async (...args) => {

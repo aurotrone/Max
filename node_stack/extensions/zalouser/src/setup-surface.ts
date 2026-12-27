@@ -1,4 +1,4 @@
-import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
+import { createChannelDmPolicy } from "max/plugin-sdk/channel-dm-policy";
 import {
   DEFAULT_ACCOUNT_ID,
   formatCliCommand,
@@ -12,9 +12,9 @@ import {
   type ChannelSetupDmPolicy,
   type ChannelSetupWizard,
   type DmPolicy,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/setup";
-import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  type MaxConfig,
+} from "max/plugin-sdk/setup";
+import { normalizeStringEntries } from "max/plugin-sdk/string-coerce-runtime";
 import {
   checkZcaAuthenticated,
   listZalouserAccountIds,
@@ -40,11 +40,11 @@ const ZALOUSER_ALLOWLIST_TITLE = t("wizard.zalouser.allowlistTitle");
 const ZALOUSER_GROUPS_TITLE = t("wizard.zalouser.groupsTitle");
 
 function setZalouserAccountScopedConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
   defaultPatch: Record<string, unknown>,
   accountPatch: Record<string, unknown> = defaultPatch,
-): AurotroneConfig {
+): MaxConfig {
   return patchScopedAccountConfig({
     cfg,
     channelKey: channel,
@@ -54,7 +54,7 @@ function setZalouserAccountScopedConfig(
   });
 }
 
-function ensureZalouserPluginEnabled(cfg: AurotroneConfig): AurotroneConfig {
+function ensureZalouserPluginEnabled(cfg: MaxConfig): MaxConfig {
   const allow = cfg.plugins?.allow;
   return {
     ...cfg,
@@ -73,10 +73,10 @@ function ensureZalouserPluginEnabled(cfg: AurotroneConfig): AurotroneConfig {
 }
 
 async function promptZalouserAllowFrom(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prompter: Parameters<NonNullable<ChannelSetupDmPolicy["promptAllowFrom"]>>[0]["prompter"];
   accountId: string;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const { cfg, prompter, accountId } = params;
   const resolved = resolveZalouserAccountSync({ cfg, accountId });
   const existingAllowFrom = resolved.config.allowFrom ?? [];
@@ -94,7 +94,7 @@ async function promptZalouserAllowFrom(params: {
           t("wizard.zalouser.noDmAllowlist"),
           t("wizard.zalouser.directChatsBlocked"),
           t("wizard.zalouser.peersLookupTip", {
-            command: formatCliCommand("aurotrone directory peers list --channel zalouser"),
+            command: formatCliCommand("max directory peers list --channel zalouser"),
           }),
         ].join("\n"),
         ZALOUSER_ALLOWLIST_TITLE,
@@ -279,7 +279,7 @@ export const zalouserSetupWizard: ChannelSetupWizard = {
 
     if (options?.quickstartDefaults) {
       const quickstartConfig = next;
-      next = await (async (): Promise<AurotroneConfig> => {
+      next = await (async (): Promise<MaxConfig> => {
         const resolved = resolveZalouserAccountSync({ cfg: quickstartConfig, accountId });
         const existingPolicy = resolved.config.dmPolicy ?? "pairing";
         const existingAllowFrom = resolved.config.allowFrom ?? [];
@@ -342,7 +342,7 @@ export const zalouserSetupWizard: ChannelSetupWizard = {
             t("wizard.zalouser.noGroupAllowlist"),
             t("wizard.zalouser.groupChatsBlocked"),
             t("wizard.zalouser.groupsLookupTip", {
-              command: formatCliCommand("aurotrone directory groups list --channel zalouser"),
+              command: formatCliCommand("max directory groups list --channel zalouser"),
             }),
             t("wizard.zalouser.groupMentionRequirement"),
           ].join("\n"),

@@ -1,24 +1,24 @@
 import path from "node:path";
 import {
   resolveAgentWorkspaceDir,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+  type MaxConfig,
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
 import {
   listSessionTranscriptCorpusEntriesForAgent,
   resolveMemorySessionTargetsAsync,
   sessionPathForFile,
   streamSessionEntry,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
+} from "max/plugin-sdk/memory-core-host-engine-sessions";
 import {
   isFileMissingError,
   type MemoryEntryOrigin,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { listHistoricalMemoryArtifactWrites } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-paths";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { listHistoricalMemoryArtifactWrites } from "max/plugin-sdk/memory-core-host-runtime-core";
+import { resolveStorePath } from "max/plugin-sdk/session-store-paths";
 import {
-  captureAurotroneAgentDatabaseExecution,
-  type AurotroneAgentDatabaseExecution,
-} from "aurotrone/plugin-sdk/sqlite-runtime";
+  captureMaxAgentDatabaseExecution,
+  type MaxAgentDatabaseExecution,
+} from "max/plugin-sdk/sqlite-runtime";
 import type { ShortTermRecallEntry } from "./legacy-memory-types.js";
 import { captureMemoryAgentDatabaseOptions } from "./memory-agent-database.js";
 import {
@@ -63,7 +63,7 @@ import {
 import { SESSION_CORPUS_RELATIVE_DIR, sessionIngestionScopes } from "./session-ingestion.js";
 
 type MemoryForgetParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionIds?: string[];
   hookSources?: string[];
@@ -75,7 +75,7 @@ type MemoryForgetParams = {
 type MemoryForgetContext = {
   targets: Awaited<ReturnType<typeof resolveMemorySessionTargetsAsync>>;
   databaseOptions: ReturnType<typeof captureMemoryAgentDatabaseOptions>;
-  database?: AurotroneAgentDatabaseExecution;
+  database?: MaxAgentDatabaseExecution;
   origins?: MemoryEntryOrigin[];
   selectedEntryKeys: Set<string>;
   tombstoned: boolean;
@@ -442,7 +442,7 @@ async function forgetWorkspaceMemory(
     return { kind: "complete", report };
   }
 
-  context.database ??= captureAurotroneAgentDatabaseExecution(context.databaseOptions);
+  context.database ??= captureMaxAgentDatabaseExecution(context.databaseOptions);
   const execution = context.database;
   const acceptLineage = (lineage: MemoryForgetLineageResult): boolean => {
     if (lineage.current) {

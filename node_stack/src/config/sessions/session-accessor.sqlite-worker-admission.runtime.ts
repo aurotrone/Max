@@ -1,27 +1,27 @@
 import { MessagePort } from "node:worker_threads";
 import { withSqliteWorkerOperationAdmissionAsync } from "../../infra/sqlite-worker-operation-admission.js";
-import type { AurotroneAgentDatabaseValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
+import type { MaxAgentDatabaseValidation } from "../../state/max-agent-db-validation-cache.js";
 import {
-  withAurotroneAgentDatabaseAdmission,
-  type AurotroneAgentDatabase,
-  type AurotroneAgentDatabaseOptions,
-  type AurotroneAgentDatabaseWriteAdmission,
-} from "../../state/aurotrone-agent-db.js";
+  withMaxAgentDatabaseAdmission,
+  type MaxAgentDatabase,
+  type MaxAgentDatabaseOptions,
+  type MaxAgentDatabaseWriteAdmission,
+} from "../../state/max-agent-db.js";
 import { SqliteReclamationRequestRefusedError } from "./session-accessor.sqlite-reclamation-commit.js";
 
 export function withWorkerWriteAdmission<T>(
   port: MessagePort,
   operationId: number,
-  databaseOptions: AurotroneAgentDatabaseOptions,
-  operation: (database: AurotroneAgentDatabase) => T | Promise<T>,
+  databaseOptions: MaxAgentDatabaseOptions,
+  operation: (database: MaxAgentDatabase) => T | Promise<T>,
   assertSourceCurrent?: () => void,
   releaseAfterOperation = false,
 ): Promise<T> {
   let finalAdmission = false;
-  const withAdmission: AurotroneAgentDatabaseWriteAdmission = async (run) => {
+  const withAdmission: MaxAgentDatabaseWriteAdmission = async (run) => {
     const admission = await new Promise<{
       allowed: boolean;
-      validation?: AurotroneAgentDatabaseValidation;
+      validation?: MaxAgentDatabaseValidation;
       integrityRevoked?: boolean;
       databaseAdmissionPort?: MessagePort;
     }>((resolve, reject) => {
@@ -29,7 +29,7 @@ export function withWorkerWriteAdmission<T>(
         type: string;
         operationId: number;
         allowed: boolean;
-        validation?: AurotroneAgentDatabaseValidation;
+        validation?: MaxAgentDatabaseValidation;
         integrityRevoked?: boolean;
         databaseAdmissionPort?: MessagePort;
       }) => {
@@ -82,7 +82,7 @@ export function withWorkerWriteAdmission<T>(
     }
     return value;
   };
-  return withAurotroneAgentDatabaseAdmission(databaseOptions, withAdmission, (database) => {
+  return withMaxAgentDatabaseAdmission(databaseOptions, withAdmission, (database) => {
     finalAdmission = !releaseAfterOperation;
     return operation(database);
   });

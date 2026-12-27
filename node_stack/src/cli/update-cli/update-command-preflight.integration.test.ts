@@ -16,7 +16,7 @@ it(
   async () => {
     const home = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "preflight-boundary-")));
     const stateDir = path.join(home, "state");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const serving = createServer((_request, response) => response.end("serving"));
     try {
       serving.listen(0, "127.0.0.1");
@@ -33,24 +33,24 @@ it(
           ([key]) =>
             !isUpdateAdmissionAuthorityEnvKey(key) &&
             !key.startsWith("VITEST") &&
-            !key.startsWith("AUROTRONE_VITEST") &&
-            !key.startsWith("AUROTRONE_TEST_") &&
+            !key.startsWith("MAX_VITEST") &&
+            !key.startsWith("MAX_TEST_") &&
             key !== "NODE_ENV",
         ),
       );
       Object.assign(env, {
         HOME: home,
         USERPROFILE: home,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_LOG_LEVEL: "debug",
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_LOG_LEVEL: "debug",
         NODE_DISABLE_COMPILE_CACHE: "1",
       });
       const invoke = () =>
         runCommandWithTimeout(
           [
             resolveTestNodeExecPath(),
-            path.join(process.cwd(), "aurotrone.mjs"),
+            path.join(process.cwd(), "max.mjs"),
             "update",
             "preflight",
             "--json",
@@ -76,7 +76,7 @@ it(
         coverage: "candidate-runtime",
       });
       expect(await fs.readFile(configPath, "utf8")).toBe(original);
-      expect(await fs.readdir(stateDir)).toEqual(["aurotrone.json"]);
+      expect(await fs.readdir(stateDir)).toEqual(["max.json"]);
       expect(await (await fetch(`http://127.0.0.1:${address.port}`)).text()).toBe("serving");
 
       for (const invalid of ["{ broken", "[]"]) {
@@ -89,7 +89,7 @@ it(
           reason: "config-source-invalid",
         });
         expect(await fs.readFile(configPath, "utf8")).toBe(invalid);
-        expect(await fs.readdir(stateDir)).toEqual(["aurotrone.json"]);
+        expect(await fs.readdir(stateDir)).toEqual(["max.json"]);
         expect(await (await fetch(`http://127.0.0.1:${address.port}`)).text()).toBe("serving");
       }
     } finally {

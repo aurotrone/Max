@@ -1,12 +1,12 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { requireRuntimeConfig } from "max/plugin-sdk/plugin-config-runtime";
 import { resolveIMessageAccount } from "./accounts.js";
 import { createIMessageRpcClient, type IMessageRpcClient } from "./client.js";
 import { resolveIMessageRemoteHost } from "./remote-host.js";
 import { iMessageTargetRpcParams, parseIMessageTarget } from "./targets.js";
 
 type ChatActionOpts = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string;
   client?: IMessageRpcClient;
   cliPath?: string;

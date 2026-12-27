@@ -1,5 +1,5 @@
 import { getApiKeyForModelCore } from "../../agents/model-auth.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { Model } from "../../llm/types.js";
 import {
   attachProviderAuthAuthority,
@@ -15,7 +15,7 @@ export {
 
 export async function getRuntimeAuthForModelCore(params: {
   model: Model;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   workspaceDir?: string;
 }): Promise<ResolvedProviderRuntimeAuth> {
   const resolvedAuth = await getApiKeyForModelCore({

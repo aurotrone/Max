@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { copyMemoryMigrationFileItem } from "./migration-runtime.js";
@@ -17,7 +17,7 @@ async function substituteDirectory(file: string) {
 it.each(["destination", "staged"] as const)(
   "preserves a %s directory substitution",
   async (stage) => {
-    const root = tempDirs.make("aurotrone-memory-move-race-");
+    const root = tempDirs.make("max-memory-move-race-");
     const workspaceDir = path.join(root, "workspace");
     const source = path.join(root, "MEMORY.md");
     const target = path.join(workspaceDir, "MEMORY.md");

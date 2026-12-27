@@ -28,11 +28,11 @@ vi.mock("../config/config.js", () => ({
 vi.mock("./agent-scope.js", () => ({
   listAgentIds: () => mocks.agentIds,
   resolveAgentDir: (_config: object, agentId: string, env?: NodeJS.ProcessEnv) =>
-    env?.AUROTRONE_STATE_DIR
-      ? `${env.AUROTRONE_STATE_DIR}/${agentId}`
+    env?.MAX_STATE_DIR
+      ? `${env.MAX_STATE_DIR}/${agentId}`
       : (mocks.agentDirs.get(agentId) ?? mocks.agentDir),
   resolveAgentWorkspaceDir: (_config: object, agentId: string, env?: NodeJS.ProcessEnv) =>
-    env?.AUROTRONE_STATE_DIR ? `${env.AUROTRONE_STATE_DIR}/workspace-${agentId}` : mocks.workspaceDir,
+    env?.MAX_STATE_DIR ? `${env.MAX_STATE_DIR}/workspace-${agentId}` : mocks.workspaceDir,
   resolveAmbientOwnerAgentId: () => "main",
   resolveDefaultAgentDir: () => mocks.agentDir,
   resolveDefaultAgentId: () => "main",
@@ -160,7 +160,7 @@ describe("prepared model catalog access", () => {
 
   it("uses the requested environment for directory selection and workspace activation", async () => {
     mocks.agentIds = ["main", "worker"];
-    const env = { AUROTRONE_STATE_DIR: "/tmp/selected-catalog-state" };
+    const env = { MAX_STATE_DIR: "/tmp/selected-catalog-state" };
     unpublished();
     mocks.loadSnapshot.mockResolvedValue(readOnlySnapshot);
 

@@ -1,9 +1,9 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { WorkboardCard } from "@aurotrone/workboard-contract";
-import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { WorkboardCard } from "@max/workboard-contract";
+import { capturePluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
-import type { AurotronePluginApi } from "../../extensions/workboard/api.js";
+import type { MaxPluginApi } from "../../extensions/workboard/api.js";
 import plugin from "../../extensions/workboard/index.js";
 import {
   createOperationalRunInstanceRef,
@@ -52,7 +52,7 @@ it.each(["run_settled", "subagent_ended"] as const)(
     const sessionKey = "agent:main:subagent:workboard-d6-authority";
     const runId = `d6-${hook}`;
     const { storePath } = await makeStorePath();
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.dirname(storePath));
+    vi.stubEnv("MAX_STATE_DIR", path.dirname(storePath));
     const gatewayContext = createContext();
     const gatewayScope = {
       pluginId: "workboard",
@@ -90,7 +90,7 @@ it.each(["run_settled", "subagent_ended"] as const)(
       payload: { kind: "systemEvent", text: "categorize board" },
     });
     const settled = finished.waitForOk(job.id);
-    const services: Parameters<AurotronePluginApi["registerService"]>[0][] = [];
+    const services: Parameters<MaxPluginApi["registerService"]>[0][] = [];
     let subagentEnded: PluginHookHandlerMap["subagent_ended"] | undefined;
     const methods: GatewayMethodDescriptorInput[] = [];
     const captured = capturePluginRegistration({

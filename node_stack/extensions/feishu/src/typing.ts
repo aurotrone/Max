@@ -1,4 +1,4 @@
-import type { AurotroneConfig, RuntimeEnv } from "../runtime-api.js";
+import type { MaxConfig, RuntimeEnv } from "../runtime-api.js";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
 import { createFeishuClient } from "./client.js";
 import { getFeishuRuntime } from "./runtime.js";
@@ -49,7 +49,7 @@ async function requestTypingReaction<T, R>(
 }
 
 export async function addTypingIndicator(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   messageId: string;
   accountId?: string;
   runtime?: RuntimeEnv;
@@ -76,7 +76,7 @@ export async function addTypingIndicator(params: {
 }
 
 export async function removeTypingIndicator(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   state: TypingIndicatorState;
   accountId?: string;
   runtime?: RuntimeEnv;

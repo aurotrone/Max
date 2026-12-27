@@ -13,11 +13,11 @@ import {
 } from "../cli/exec-approvals-local.js";
 import { runWithLocalStateOwner } from "../cli/local-state-owner.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { withEngineStoreAdmission } from "./database-engine/admission-scope.js";
 import { resetDatabaseEngineSelectionForTest } from "./database-engine/context.test-support.js";
 import { getPostgresPhysicalFacts } from "./database-engine/physical-facts.js";
@@ -29,7 +29,7 @@ import {
 import { acquireGatewayLock } from "./gateway-lock.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const roots = useAutoCleanupTempDirTracker(afterEach);
 
@@ -51,7 +51,7 @@ describe.each(["sqlite", ...(connection ? ["postgres"] : [])])(
         allowlistSatisfied: true,
       },
     });
-    const inspect = <T>(run: (database: ReturnType<typeof openAurotroneStateDatabase>) => T) =>
+    const inspect = <T>(run: (database: ReturnType<typeof openMaxStateDatabase>) => T) =>
       runWithLocalStateOwner({
         method: "native-owner-fixture",
         params: {},
@@ -59,7 +59,7 @@ describe.each(["sqlite", ...(connection ? ["postgres"] : [])])(
         databaseEngine: "configured",
         runLocal: async () =>
           withEngineStoreAdmission(() => {
-            const database = openAurotroneStateDatabase();
+            const database = openMaxStateDatabase();
             namespace = getPostgresPhysicalFacts(database.db)?.namespace;
             return run(database);
           }),
@@ -68,10 +68,10 @@ describe.each(["sqlite", ...(connection ? ["postgres"] : [])])(
     beforeEach(async () => {
       resetDatabaseEngineSelectionForTest();
       root = roots.make("exec-native-owner-");
-      vi.stubEnv("AUROTRONE_STATE_DIR", root);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+      vi.stubEnv("MAX_STATE_DIR", root);
+      vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
       await fs.writeFile(
-        path.join(root, "aurotrone.json"),
+        path.join(root, "max.json"),
         JSON.stringify(
           engine === "postgres"
             ? {
@@ -96,7 +96,7 @@ describe.each(["sqlite", ...(connection ? ["postgres"] : [])])(
     });
 
     afterEach(async () => {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       resetDatabaseEngineSelectionForTest();
       vi.unstubAllEnvs();
       if (namespace && connection) {
@@ -114,7 +114,7 @@ describe.each(["sqlite", ...(connection ? ["postgres"] : [])])(
     it("uses one policy for redacted reads, compare-and-swap replacement, and usage", async () => {
       const stored = await loadSnapshotLocal();
       await inspect((database) =>
-        runAurotroneStateWriteTransaction(
+        runMaxStateWriteTransaction(
           ({ db }) => {
             db.prepare(
               "UPDATE exec_approvals_config SET raw_json = ? WHERE config_key = 'current'",
@@ -192,13 +192,13 @@ describe.each(["sqlite", ...(connection ? ["postgres"] : [])])(
         target: "synthetic persistence failure",
         databaseEngine: "configured",
         runLocal: async ({ assertCurrent }) => {
-          const context = captureAurotroneStateWorkerContext();
+          const context = captureMaxStateWorkerContext();
           await commitNativeExecAuthorization(
             { ...input(), uses: [], authorization },
             assertCurrent,
             context,
           );
-          const { db } = withEngineStoreAdmission(() => openAurotroneStateDatabase());
+          const { db } = withEngineStoreAdmission(() => openMaxStateDatabase());
           withEngineStoreAdmission(() => {
             if (engine === "postgres") {
               db.exec(
@@ -245,7 +245,7 @@ describe.each(["sqlite", ...(connection ? ["postgres"] : [])])(
         snapshot.hash,
       );
       await inspect((database) =>
-        runAurotroneStateWriteTransaction(
+        runMaxStateWriteTransaction(
           ({ db }) => {
             db.prepare(
               "INSERT INTO agent_deletion_journal(agent_id, operation_id, agent_dir, workspace_dir, sessions_dir, created_at) VALUES (?, ?, ?, ?, ?, ?)",
@@ -279,7 +279,7 @@ describe.each(["sqlite", ...(connection ? ["postgres"] : [])])(
             "native",
             "--stdin",
           ],
-          env: { ...process.env, AUROTRONE_HOME: root },
+          env: { ...process.env, MAX_HOME: root },
           input: JSON.stringify({ operation: "commit", ...input() }),
           timeoutMs: 15_000,
         });

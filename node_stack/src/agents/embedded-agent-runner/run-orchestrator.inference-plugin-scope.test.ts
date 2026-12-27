@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resetPluginLoaderTestStateForTest } from "../../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { createColdPluginFixture } from "../../plugins/test-helpers/cold-plugin-fixtures.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { configFor, modelDefinition } from "../model-auth.fixtures.test-support.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../prepared-model-runtime.test-support.js";
@@ -17,7 +17,7 @@ const loop = vi.hoisted(() => vi.fn<(typeof import("./run-loop.js"))["runPrepare
 // mock-isolation: stop before provider inference; plugin selection and ownership remain real.
 vi.mock("./run-loop.js", () => ({ runPreparedEmbeddedLoop: loop }));
 
-const evaluationKey = "__aurotroneInferencePluginEvaluations";
+const evaluationKey = "__maxInferencePluginEvaluations";
 
 it.each([
   ["modelRun", { modelRun: true }, true, true, false],
@@ -28,9 +28,9 @@ it.each([
 ] as const)(
   "prepares only the required plugin owners for %s inference",
   async (name, raw, disableTools, isolated, ambient) => {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "inference-plugin-scope",
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
     });
     const evaluated: string[] = [];
     Object.defineProperty(globalThis, evaluationKey, { configurable: true, value: evaluated });
@@ -58,7 +58,7 @@ it.each([
         );
         return fixture;
       });
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         ...configFor("selected-provider", "http://127.0.0.1:9/v1", {
           api: "openai-completions",
           apiKey: "synthetic-inference-key",
@@ -74,7 +74,7 @@ it.each([
           entries: { main: { workspace: state.workspaceDir } },
           defaults: {
             model: "selected-provider/model",
-            models: { "selected-provider/model": { agentRuntime: { id: "aurotrone" } } },
+            models: { "selected-provider/model": { agentRuntime: { id: "max" } } },
           },
         },
         plugins: {

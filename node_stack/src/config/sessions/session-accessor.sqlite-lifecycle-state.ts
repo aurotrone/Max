@@ -1,4 +1,4 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -9,9 +9,9 @@ import {
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
 import type {
-  AurotroneAgentDatabase,
-  AurotroneAgentDatabaseOptions,
-} from "../../state/aurotrone-agent-db.js";
+  MaxAgentDatabase,
+  MaxAgentDatabaseOptions,
+} from "../../state/max-agent-db.js";
 import { deferTrajectoryLogRemoval } from "../../trajectory/runtime-log.js";
 import { persistSessionTranscriptArchive } from "./session-accessor.sqlite-archive-store-kernel.js";
 import type {
@@ -57,7 +57,7 @@ import type { SessionEntry } from "./types.js";
 export { shouldRemoveSessionEntry } from "./session-entry-lifecycle-removal.js";
 
 export function deleteMaterializedSessionStatePlans(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   plans: readonly MaterializedSessionStateDeletePlan[],
   protectedSessionIds?: ReadonlySet<string>,
   excludedSessionKeys?: ReadonlySet<string>,
@@ -132,7 +132,7 @@ export function planSessionStateAfterEntryRemoval(params: {
   archiveDirectory: string;
   archiveTranscript?: boolean;
   reclaimCold?: boolean;
-  database: AurotroneAgentDatabase;
+  database: MaxAgentDatabase;
   entry: SessionEntry;
   referencedSessionIds?: ReadonlySet<string>;
 }): SessionStateDeletePlan[] {
@@ -154,7 +154,7 @@ export function planSessionStateAfterEntryRemoval(params: {
 }
 
 export function assertRawSessionEntryRemovalUnchanged(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionKey: string,
   removal: Extract<SessionEntryLifecycleRemoval, { expectedRawEntryJson: string }>,
 ): void {
@@ -175,7 +175,7 @@ export function assertRawSessionEntryRemovalUnchanged(
 }
 
 export function selectProjectedLifecycleRemovals(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   store: Record<string, SessionEntry>,
   removals: readonly SessionEntryLifecycleRemoval[],
 ) {
@@ -220,7 +220,7 @@ export function selectProjectedLifecycleRemovals(
 }
 
 export function finishProjectedLifecycleRemovalPlans(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   archiveDirectory: string,
   store: Record<string, SessionEntry>,
   selected: ReturnType<typeof selectProjectedLifecycleRemovals>,
@@ -282,7 +282,7 @@ export function finishProjectedLifecycleRemovalPlans(
 }
 
 export function projectSessionEntryLifecycleRemovalsInDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   params: LifecycleRemovalProjectionInput,
 ): ProjectedLifecycleMutation {
   const store = readSessionEntryStore(database, {
@@ -302,7 +302,7 @@ export function projectSessionEntryLifecycleRemovalsInDatabase(
 }
 
 export function readProjectedLifecycleStore(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   params: {
     allowCanonicalRepair?: boolean;
     removals: readonly SessionEntryLifecycleRemoval[];
@@ -335,7 +335,7 @@ export function readProjectedLifecycleStore(
 }
 
 export async function projectSessionEntryLifecycleMutation(
-  databaseOptions: AurotroneAgentDatabaseOptions,
+  databaseOptions: MaxAgentDatabaseOptions,
   params: {
     allowCanonicalRepair?: boolean;
     archiveDirectory: string;
@@ -419,7 +419,7 @@ export async function buildProjectedLifecycleUpserts(
 }
 
 export function deleteSqliteSessionStateRows(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
 ): void {
   const db = getSessionKysely(database.db);
@@ -436,7 +436,7 @@ export function deleteSqliteSessionStateRows(
 }
 
 export function deletePlannedLifecycleArtifactEntries(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   entries: readonly SessionEntryRemovalPlan[],
 ): number {
   for (const planned of entries) {
@@ -446,7 +446,7 @@ export function deletePlannedLifecycleArtifactEntries(
 }
 
 export function assertPlannedLifecycleArtifactEntriesUnchanged(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   entries: readonly SessionEntryRemovalPlan[],
 ): void {
   for (const planned of entries) {

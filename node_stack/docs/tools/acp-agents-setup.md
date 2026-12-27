@@ -2,7 +2,7 @@
 summary: "Setting up ACP agents: acpx harness config, plugin setup, permissions"
 read_when:
   - Installing or configuring the acpx harness for Claude Code / Codex / Gemini CLI
-  - Enabling the plugin-tools or Aurotrone-tools MCP bridge
+  - Enabling the plugin-tools or Max-tools MCP bridge
   - Configuring ACP permission modes
 title: "ACP agents — setup"
 ---
@@ -16,7 +16,7 @@ app-server runtime config, use [Codex harness](/plugins/codex-harness). For
 OpenAI API keys or Codex OAuth model-provider config, use
 [OpenAI](/providers/openai).
 
-Codex has two Aurotrone routes:
+Codex has two Max routes:
 
 | Route                      | Config/command                                         | Setup page                              |
 | -------------------------- | ------------------------------------------------------ | --------------------------------------- |
@@ -27,10 +27,10 @@ Prefer the native route unless you explicitly need ACP/acpx behavior.
 
 ## Set up a coding app
 
-You can use a coding app’s models in Aurotrone chat without adding a separate
-provider account in Aurotrone.
+You can use a coding app’s models in Max chat without adding a separate
+provider account in Max.
 
-1. On **the computer that runs Aurotrone**, install the command-line version of an
+1. On **the computer that runs Max**, install the command-line version of an
    app listed in **Settings → Models → Installed agents**. Use the app’s guide:
    [GitHub Copilot CLI](#github-copilot-cli-in-native-chat),
    [Google Antigravity](#google-antigravity-in-native-chat), [Grok Build](#grok-build-in-native-chat),
@@ -38,9 +38,9 @@ provider account in Aurotrone.
    [OpenCode](https://opencode.ai/docs/),
    [Pi](https://github.com/earendil-works/pi) with its [ACP adapter](https://github.com/svkozak/pi-acp),
    [Qoder CLI](#qoder-cli-in-native-chat), or [Qwen Code](https://github.com/QwenLM/qwen-code).
-2. Open the app as the OS user that runs Aurotrone and complete its sign-in or
+2. Open the app as the OS user that runs Max and complete its sign-in or
    model setup. Installing it on the device you use to view the dashboard does
-   not help if Aurotrone runs on a different computer.
+   not help if Max runs on a different computer.
 3. Return to **Installed agents** and select **Check again**. If the app is off,
    enable it and review its [permissions](#permissions-for-native-chat-runtimes).
    Once its models are available, choose one from the model picker in chat.
@@ -67,7 +67,7 @@ Built-in acpx harness aliases (from the pinned `acpx` dependency):
 | `mcode`       | MiniMax Code (`mcode acp`; install and authenticate its CLI on the Gateway host)                                           |
 | `mux`         | [Mux](https://mux.coder.com)                                                                                               |
 | `opencode`    | [OpenCode](https://opencode.ai)                                                                                            |
-| `aurotrone`    | Aurotrone ACP bridge (native `aurotrone acp`)                                                                                |
+| `max`    | Max ACP bridge (native `max acp`)                                                                                |
 | `pi`          | [Pi Coding Agent](https://github.com/earendil-works/pi)                                                                    |
 | `pool`        | Pool (`pool acp`)                                                                                                          |
 | `qoder`       | [Qoder CLI](https://docs.qoder.com/cli/acp)                                                                                |
@@ -77,23 +77,23 @@ Built-in acpx harness aliases (from the pinned `acpx` dependency):
 
 `factory-droid` and `factorydroid` also resolve to the built-in `droid` adapter.
 
-When Aurotrone uses the acpx backend, prefer these values for `agentId` unless your acpx config defines custom agent aliases.
-`grok-build` is an ACPX agent target, not the xAI model id `xai/grok-build-0.1`. Use `agentId: "grok-build"` to launch the Grok Build CLI through ACP; use `xai/grok-build-0.1` only when selecting that model on Aurotrone's xAI provider route.
+When Max uses the acpx backend, prefer these values for `agentId` unless your acpx config defines custom agent aliases.
+`grok-build` is an ACPX agent target, not the xAI model id `xai/grok-build-0.1`. Use `agentId: "grok-build"` to launch the Grok Build CLI through ACP; use `xai/grok-build-0.1` only when selecting that model on Max's xAI provider route.
 If your local Cursor install still exposes ACP as `agent acp`, override the `cursor` agent command in your acpx config instead of changing the built-in default.
 
-Direct acpx CLI usage can also target arbitrary adapters via `--agent <command>`, but that raw escape hatch is an acpx CLI feature (not the normal Aurotrone `agentId` path).
+Direct acpx CLI usage can also target arbitrary adapters via `--agent <command>`, but that raw escape hatch is an acpx CLI feature (not the normal Max `agentId` path).
 
 Model control is adapter-capability dependent. Codex ACP model refs are
-normalized by Aurotrone before startup. Other harnesses need an advertised model
+normalized by Max before startup. Other harnesses need an advertised model
 config option with `session/set_config_option`, or legacy ACP `models` with
 `session/set_model`. Without supported ACP model control or an adapter-specific
-startup model flag, Aurotrone/acpx cannot force a model selection.
+startup model flag, Max/acpx cannot force a model selection.
 
 ## GitHub Copilot CLI in native chat
 
-GitHub Copilot CLI can serve ordinary Aurotrone chat through the installed-agent
+GitHub Copilot CLI can serve ordinary Max chat through the installed-agent
 model picker, including web chat and channels. This route uses the local
-`copilot --acp --stdio` process, not an Aurotrone API-provider credential.
+`copilot --acp --stdio` process, not an Max API-provider credential.
 
 Install an ACP-capable CLI and sign in under the same OS account that runs the
 Gateway. Copilot CLI 1.0.86 supports model discovery and selection over ACP:
@@ -104,7 +104,7 @@ copilot --version
 copilot login
 ```
 
-Refresh the model catalog, then choose an `acp-copilot/<model-id>` entry. Aurotrone
+Refresh the model catalog, then choose an `acp-copilot/<model-id>` entry. Max
 uses only the models advertised by that CLI; it does not supply a static model
 list. Installation detection alone does not prove authentication or model access.
 To prevent new native Copilot turns and catalog discovery, set
@@ -122,8 +122,8 @@ Copilot owns authentication and billing:
 - Explicit CLI BYOK configuration (`COPILOT_PROVIDER_*`,
   `COPILOT_PROVIDERS_CONFIG`, or the CLI's `providers.json`) can route model
   requests to a separately billed provider even when GitHub login is available.
-  Configure that route deliberately. Aurotrone does not choose it or copy an
-  Aurotrone API credential into the native harness.
+  Configure that route deliberately. Max does not choose it or copy an
+  Max API credential into the native harness.
 
 See GitHub's [CLI authentication guide](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli)
 and [Copilot billing guide](https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing)
@@ -135,17 +135,17 @@ below still apply.
 Install [Grok Build](https://docs.x.ai/build/overview) on the Gateway host and run
 `grok login` under the Gateway's OS account. The native picker launches
 `grok agent stdio`, the vendor's [ACP command](https://docs.x.ai/build/cli/headless-scripting#acp).
-Grok owns authentication, model access, and billing; Aurotrone does not forward an
-Aurotrone xAI provider credential to it.
+Grok owns authentication, model access, and billing; Max does not forward an
+Max xAI provider credential to it.
 
 Refresh the model catalog, then choose an `acp-grok-build/<advertised-model-id>`
-entry. Aurotrone preserves the model IDs advertised by the installed CLI. The
+entry. Max preserves the model IDs advertised by the installed CLI. The
 `grok-build` agent target is not a model ID, and the native picker does not use
-the Aurotrone xAI API provider's model list.
+the Max xAI API provider's model list.
 
 Grok's [model-switch implementation](https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/agent/handlers/model_switch.rs)
 can reject a switch to an incompatible agent type after a turn has run. Start a
-new chat for that selection; Aurotrone does not discard the existing conversation
+new chat for that selection; Max does not discard the existing conversation
 to retry it. Native chat permission and sandbox boundaries below still apply.
 
 To prevent new native Grok turns and catalog discovery, set
@@ -161,15 +161,15 @@ If it is missing, select **Check again** in **Settings → Models → Installed 
 
 For a standard `mistral/<model-id>` that Vibe also advertises, set
 `agents.defaults.models["mistral/<model-id>"].agentRuntime.id` to `"acp-vibe"`
-to use Vibe by default for that model. To keep the Aurotrone runtime as the
+to use Vibe by default for that model. To keep the Max runtime as the
 default and offer Vibe in the picker instead, add `"acp-vibe"` to the model’s
 `pickerRuntimes`. Installing Vibe does not change standard Mistral routes. Vibe is offered only
 for the official Mistral endpoint; a custom provider or model endpoint keeps
-the Aurotrone runtime.
+the Max runtime.
 Use the standalone `acp-vibe/<model-id>` route for models only Vibe advertises.
 
 Vibe manages its own credentials, tools, and model menu. Configuring the
-direct Mistral provider in Aurotrone does not sign you in to Vibe. Review
+direct Mistral provider in Max does not sign you in to Vibe. Review
 Vibe's local shell, file, web, and subagent permissions before use.
 
 Set `plugins.entries.acpx.config.nativeAgents.vibe` to `false` to stop native
@@ -180,9 +180,9 @@ the default launcher.
 
 Install Qoder CLI and sign in under the OS account that runs the Gateway, then
 refresh the model catalog and choose an `acp-qoder/<model-id>` entry. Qoder CLI
-1.1.81 exposes its account model catalog and model selection over ACP. Aurotrone
+1.1.81 exposes its account model catalog and model selection over ACP. Max
 uses each advertised ID unchanged, including any slashes;
-it does not supply a static model list or an Aurotrone API credential.
+it does not supply a static model list or an Max API credential.
 
 The pinned acpx launcher is `qodercli --acp`. Make `qodercli` available on `PATH`
 for the OS account that runs the Gateway. Configure custom providers and billing
@@ -204,7 +204,7 @@ Install Google's [Antigravity CLI](https://antigravity.google/docs/cli/install/)
 (`agy`, version 1.5 or later) on the Gateway host and sign in to it as the OS
 account that runs the Gateway. The CLI serves ACP itself through `agy acp` and
 uses the CLI's own sign-in, so there is nothing else to download or configure.
-Aurotrone uses `agy acp` whenever `agy` is on that account's `PATH`. A CLI older
+Max uses `agy acp` whenever `agy` is on that account's `PATH`. A CLI older
 than 1.5 has no `acp` command: the row then asks you to run `agy update`.
 
 If the CLI is installed but not signed in, **Models → Installed agents** shows
@@ -217,12 +217,12 @@ Gateway host, then choose **Check again**. Signing in needs an administrator
 connection.
 
 Choose an `acp-antigravity/<model-id>` entry. The CLI advertises the models of
-the signed-in account; Aurotrone uses each advertised ID unchanged and does not
-supply an Aurotrone API credential. Aurotrone stores no Antigravity credential:
+the signed-in account; Max uses each advertised ID unchanged and does not
+supply an Max API credential. Max stores no Antigravity credential:
 the CLI keeps its own sign-in. Antigravity loads and resumes its own sessions,
 so a conversation continues after a Gateway restart.
 
-To list models and check sign-in, Aurotrone opens a short `agy acp` session in a
+To list models and check sign-in, Max opens a short `agy acp` session in a
 temporary data directory that holds only a link to the CLI's sign-in token, then
 deletes it. Model list refreshes leave no empty conversations in
 `~/.gemini/antigravity-cli`. This applies to Antigravity CLI 1.5.25 and later
@@ -244,8 +244,8 @@ Antigravity's browser, scheduling, subagent and image tools.
 Antigravity reports Google backend failures as reply text, such as
 `⚠ NOT_FOUND (code 404): Requested entity was not found.`, and then ends the
 turn normally. When the agent identifies itself as Antigravity over ACP,
-Aurotrone keeps these notices out of the chat. After a temporary failure (HTTP
-429, a 5xx status, or a 404 partway through a turn) Aurotrone waits briefly and
+Max keeps these notices out of the chat. After a temporary failure (HTTP
+429, a 5xx status, or a 404 partway through a turn) Max waits briefly and
 sends `continue` once in the same Antigravity conversation, which still holds
 the earlier tool results. If the retry also fails,
 or the failure is not temporary, the turn fails with the provider error, and a
@@ -256,30 +256,30 @@ To use an installed agent for new chats, choose one of its `acp-…` models unde
 **Models → Defaults**. You do not need to select the runtime again in each chat.
 
 An installed agent's models accept image attachments when the agent advertises
-image prompts over ACP; otherwise Aurotrone saves the image and sends its path.
-Aurotrone uses the context window the agent reports during a turn for that chat's
+image prompts over ACP; otherwise Max saves the image and sends its path.
+Max uses the context window the agent reports during a turn for that chat's
 usage and compaction; a configured model context limit still takes precedence.
 
-When a native agent starts fresh or missed turns that ran elsewhere, Aurotrone
+When a native agent starts fresh or missed turns that ran elsewhere, Max
 sends that earlier conversation as readable text ahead of the new message. It
 leaves out thinking and signatures and shortens long tool output. The history
 fits in what the model's context window leaves after the instructions and the
 new message. A compaction summary comes first, followed by the newest turns.
 When there is room, a short note marks anything left out. Google Antigravity
-also caps prompt text near 192 KB, so Aurotrone shortens history to keep
+also caps prompt text near 192 KB, so Max shortens history to keep
 Antigravity prompt text within 160 KiB. The instructions and the new message are
 always sent whole, even when they alone exceed that limit or the context window;
 the history is then left out. Internal continuations, plugin refreshes and
 retries of the current turn keep their existing delivery.
 
 Installed native agents keep their own sign-in. During discovery, `/models` can
-report **Checking native agent** without requiring an Aurotrone API key. If
+report **Checking native agent** without requiring an Max API key. If
 availability is unconfirmed, check the native app on the Gateway host and run
 `/models` again.
 
 ### Registry runtime fallback
 
-Without `agy` on the Gateway account's `PATH`, Aurotrone uses Antigravity's
+Without `agy` on the Gateway account's `PATH`, Max uses Antigravity's
 standalone ACP runtime from the
 [ACP registry entry](https://github.com/agentclientprotocol/registry/blob/main/antigravity-acp/agent.json).
 Keep `agy_acp_server.par` (`agy_acp_server.exe` on Windows) and its
@@ -309,7 +309,7 @@ terminal app. The commands need an owner or an `operator.admin` connection:
   already found and says the search did not finish.
 - `/acpx resume <session-id>` attaches the current chat to that session right
   away and confirms it. Later messages continue it with the agent's own history.
-  Aurotrone does not resend this chat's earlier messages or its startup
+  Max does not resend this chat's earlier messages or its startup
   instructions to the attached session, and does not import the agent's history
   into the chat transcript.
 - `/acpx resume <session-id> --fork` forks the session first and attaches the
@@ -322,9 +322,9 @@ continues while the chat uses that agent.
 
 `/acpx resume` refuses while a turn is running in the chat; run it again when
 the turn finishes. The commands use the chat's working directory: the session's
-own directory, else the Aurotrone agent's configured `cwd`, else its workspace.
+own directory, else the Max agent's configured `cwd`, else its workspace.
 The configured `cwd` is read from the `agents.entries` key that matches the
-Aurotrone agent id exactly; a key that differs only in letter case falls back to
+Max agent id exactly; a key that differs only in letter case falls back to
 `agents.defaults.cwd` or the workspace.
 
 Listing and forking use the agent's `session/list` and `session/fork` support;
@@ -332,7 +332,7 @@ an agent that does not advertise one replies that it does not support it.
 Attaching uses `session/resume` or `session/load`. `/new` and `/reset` start a
 fresh agent session as usual.
 
-When a chat's tool access is restricted, Aurotrone runs Antigravity in a private
+When a chat's tool access is restricted, Max runs Antigravity in a private
 session store separate from the CLI's own sessions. Those turns continue their
 own private session rather than the attached one, and `/acpx` notes this.
 
@@ -341,37 +341,37 @@ own private session rather than the attached one, and `/acpx` notes this.
 ## Permissions for native chat runtimes
 
 Enable an installed agent from **Models → Installed agents**. For a runtime that
-uses its own native permissions, Aurotrone asks **Use {runtime}’s native permissions?**
-before enabling it. Accepting remembers consent for the selected Aurotrone agent
+uses its own native permissions, Max asks **Use {runtime}’s native permissions?**
+before enabling it. Accepting remembers consent for the selected Max agent
 in the same config update as enablement. New chats using that runtime then start
 with **Full access** and optional sandboxing off, without repeating the prompt.
 Enabling a native app does not sign you in to that app.
 
-A runtime without remembered consent, for example one Aurotrone enabled
+A runtime without remembered consent, for example one Max enabled
 automatically because its CLI is on `PATH`, asks the same question once, as an
 approval with **Always allow** and **Deny**, at the start of the owner's first
 chat turn with it. This works on any channel that shows approvals. **Always allow**
-remembers consent for the Aurotrone agent, as enabling does, and the turn continues
+remembers consent for the Max agent, as enabling does, and the turn continues
 with Full access. **Deny**, or no answer, remembers nothing: the chat keeps its
-current permission mode, and Aurotrone does not ask again in that chat until the
+current permission mode, and Max does not ask again in that chat until the
 Gateway restarts. Scheduled runs and other senders never see the question.
 
 In a **Full access** chat, including a chat that runs with Full access through
-remembered consent, Aurotrone approves the agent's ACP tool permission requests
+remembered consent, Max approves the agent's ACP tool permission requests
 without an approval prompt. When the agent's tool restrictions keep it in a contained workspace,
-Aurotrone still approves calls to its own `aurotrone` MCP tools, matched by
+Max still approves calls to its own `max` MCP tools, matched by
 exact tool name, and denies the agent's native tools. Remembered consent also covers the owner's
 scheduled automations on that agent, unless the automation limits its tools.
-A request still becomes an Aurotrone approval when
+A request still becomes an Max approval when
 the chat runs without Full access, or when the turn tightens exec with
 `/exec ask=...` or `/exec security=...` or the agent's own `tools.exec.ask` or
 `tools.exec.security`. If a request is denied, or nobody answers it, and the
 agent returns no answer, the turn fails with an error, and an automation run
 reports the failure.
 
-The native agent uses its own permissions on the Gateway host. Aurotrone does not
+The native agent uses its own permissions on the Gateway host. Max does not
 claim to enforce its optional tool restrictions inside that agent. Other agents
-and their chats stay unchanged, and tools hosted by Aurotrone retain their policy.
+and their chats stay unchanged, and tools hosted by Max retain their policy.
 Remove the runtime ID from `agents.entries.<agentId>.nativeRuntimeConsent` to
 revoke remembered consent. Disabling and re-enabling the app does not erase it.
 
@@ -392,23 +392,23 @@ Required sandboxes, required workspace boundaries, and incompatible remote
 execution placement cannot be waived by this confirmation. A restricted user
 must ask an administrator or choose a compatible runtime.
 
-## Aurotrone tools in native chat
+## Max tools in native chat
 
 When a native agent advertises HTTP MCP servers in its ACP `initialize`
 response (`agentCapabilities.mcpCapabilities.http`), each chat turn also gives it
-that turn's Aurotrone tools, such as `message`, `sessions_spawn`, `cron` and
-`show_widget`, as an MCP server named `aurotrone`. Google Antigravity (`agy`)
+that turn's Max tools, such as `message`, `sessions_spawn`, `cron` and
+`show_widget`, as an MCP server named `max`. Google Antigravity (`agy`)
 accepts HTTP MCP servers without advertising them, so its turns get this server
-too. Aurotrone serves the tools from the Gateway's local
-tool server with a fresh credential for each turn. Before each prompt, Aurotrone
+too. Max serves the tools from the Gateway's local
+tool server with a fresh credential for each turn. Before each prompt, Max
 restarts the agent process and reattaches the conversation (`session/resume`, or
 `session/load`), so the agent never keeps an earlier turn's credential.
 
-The `aurotrone` server also carries the tools of your enabled `mcp.servers`
+The `max` server also carries the tools of your enabled `mcp.servers`
 entries, named `<server>__<tool>`. The Gateway runs those servers, so the agent
 process never receives their commands, environment or credentials.
 
-With [Tool Search](/tools/tool-search) on (the default), the `aurotrone` server
+With [Tool Search](/tools/tool-search) on (the default), the `max` server
 lists `tool_search`, `tool_describe` and `dispatch_action`, plus tools that
 stay direct, such as `message`. The agent finds the other tools of that turn
 with `tool_search` and runs them through `dispatch_action`. The MCP server
@@ -416,18 +416,18 @@ instructions carry the tool directory. Agents that keep only part of a long
 tool list, such as `agy`, can reach every tool this way. Set
 `tools.toolSearch: false` to list every tool directly.
 
-Aurotrone's own tool policy and approvals apply inside these tools. When the agent
-asks for permission to call an `aurotrone` tool, Aurotrone allows it without a
+Max's own tool policy and approvals apply inside these tools. When the agent
+asks for permission to call an `max` tool, Max allows it without a
 prompt. `sessions_yield` is not offered. A message sent to the current
 conversation with `message` counts as the turn's reply.
 
-Agents that do not advertise HTTP MCP servers get no `aurotrone` server. Your
+Agents that do not advertise HTTP MCP servers get no `max` server. Your
 configured `plugins.entries.acpx.config.mcpServers` stay available next to it;
-a configured server named `aurotrone` makes the turn fail until you rename it.
-When a tool policy makes Aurotrone run Antigravity with its native tools
-blocked, that turn gets none of your configured servers, only the `aurotrone`
-server when Aurotrone offers one. The turn's instructions tell Antigravity that
-its built-in tools are disabled and ask it to use `aurotrone` tools or answer
+a configured server named `max` makes the turn fail until you rename it.
+When a tool policy makes Max run Antigravity with its native tools
+blocked, that turn gets none of your configured servers, only the `max`
+server when Max offers one. The turn's instructions tell Antigravity that
+its built-in tools are disabled and ask it to use `max` tools or answer
 without tools; a built-in call it still makes is denied.
 
 ## Required config
@@ -454,7 +454,7 @@ Core ACP baseline:
       "kilocode",
       "kimi",
       "kiro",
-      "aurotrone",
+      "max",
       "opencode",
       "pool",
       "qwen",
@@ -491,9 +491,9 @@ See [Configuration Reference](/gateway/configuration-reference).
 
 ## Repair existing bare-session histories
 
-ACPX isolates bare session names by Aurotrone owner. If a session reports
+ACPX isolates bare session names by Max owner. If a session reports
 `SESSION_OWNER_MIGRATION_REQUIRED`, stop the Gateway and run
-`aurotrone doctor --fix`, then restart. Doctor uses the same service workspace
+`max doctor --fix`, then restart. Doctor uses the same service workspace
 as the Gateway; ACPX's default state directory is `<service workspace>/state`.
 
 The repair requires one current, unambiguous stored owner claim with matching
@@ -521,12 +521,12 @@ ACPX event-stream files stay in place. Set `mode: "warn"` to keep every record.
 
 ## Plugin setup for acpx backend
 
-Packaged installs use the official `@aurotrone/acpx` runtime plugin for ACP.
+Packaged installs use the official `@max/acpx` runtime plugin for ACP.
 Install and enable it before using ACP harness sessions:
 
 ```bash
-aurotrone plugins install @aurotrone/acpx
-aurotrone config set plugins.entries.acpx.enabled true
+max plugins install @max/acpx
+max config set plugins.entries.acpx.enabled true
 ```
 
 Source checkouts can also use the local workspace plugin after `pnpm install`.
@@ -541,14 +541,14 @@ If you disabled `acpx`, denied it via `plugins.allow` / `plugins.deny`, or want
 to switch back to the packaged plugin, use the explicit package path:
 
 ```bash
-aurotrone plugins install @aurotrone/acpx
-aurotrone config set plugins.entries.acpx.enabled true
+max plugins install @max/acpx
+max config set plugins.entries.acpx.enabled true
 ```
 
 Local workspace install during development:
 
 ```bash
-aurotrone plugins install ./path/to/local/acpx-plugin
+max plugins install ./path/to/local/acpx-plugin
 ```
 
 Then verify backend health:
@@ -566,8 +566,8 @@ version to configure). By default it registers the embedded backend during
 Gateway startup and waits for one health check before the gateway `ready`
 signal. That check also supplies failure diagnostics and is bounded by
 `plugins.entries.acpx.config.timeoutSeconds`; an unhealthy result does not
-launch a second check. Set `AUROTRONE_ACPX_RUNTIME_STARTUP_PROBE=0` or
-`AUROTRONE_SKIP_ACPX_RUNTIME_PROBE=1` only for scripts or environments that
+launch a second check. Set `MAX_ACPX_RUNTIME_STARTUP_PROBE=0` or
+`MAX_SKIP_ACPX_RUNTIME_PROBE=1` only for scripts or environments that
 intentionally keep the startup check disabled.
 
 Health checks run from the plugin-owned `<state>/acpx` directory, which the
@@ -617,7 +617,7 @@ See [Plugins](/tools/plugin).
 
 `acpx` auto-downloads ACP adapters (for example the Claude and Codex ACP
 bridges) via `npx` on first use. You do not need to install adapter packages
-manually, and there is no separate postinstall step for Aurotrone itself. If an
+manually, and there is no separate postinstall step for Max itself. If an
 adapter download or spawn fails, `/acp doctor` reports the failure.
 
 Harness launches through `npx` or `npm exec` resolve packages from the
@@ -627,20 +627,20 @@ variables still apply, and the harness still starts in the session's `cwd`.
 
 ### Plugin tools MCP bridge
 
-By default, ACPX sessions do **not** expose Aurotrone plugin-registered tools to
+By default, ACPX sessions do **not** expose Max plugin-registered tools to
 the ACP harness.
 
 If you want ACP agents such as Codex or Claude Code to call installed
-Aurotrone plugin tools such as memory recall/store, enable the dedicated bridge:
+Max plugin tools such as memory recall/store, enable the dedicated bridge:
 
 ```bash
-aurotrone config set plugins.entries.acpx.config.pluginToolsMcpBridge true
+max config set plugins.entries.acpx.config.pluginToolsMcpBridge true
 ```
 
 What this does:
 
-- Gives each ACPX turn an MCP server named `aurotrone-plugin-tools`.
-- Exposes plugin tools already registered by installed and enabled Aurotrone
+- Gives each ACPX turn an MCP server named `max-plugin-tools`.
+- Exposes plugin tools already registered by installed and enabled Max
   plugins, limited to the tools that agent's tool policy allows (profile,
   `alsoAllow`, and denies all apply).
 - Runs each call inside the Gateway under that turn's authority, the same way
@@ -655,7 +655,7 @@ How the agent reaches the server:
   server. It has no access of its own.
 - At the start of each turn the agent process restarts and reloads its
   conversation (`session/load` or `session/resume`) so it receives that turn's
-  server. Agents that cannot reload a conversation get no Aurotrone tools.
+  server. Agents that cannot reload a conversation get no Max tools.
 - A turn sent with `/acp steer` gets the tools but no memory access.
 
 Security and trust notes:
@@ -663,27 +663,27 @@ Security and trust notes:
 - This expands the ACP harness tool surface.
 - ACP agents get access only to plugin tools already active in the gateway.
 - Treat this as the same trust boundary as letting those plugins execute in
-  Aurotrone itself.
+  Max itself.
 - Review installed plugins before enabling it.
 
 Custom `mcpServers` still work as before. The built-in plugin-tools bridge is an
 additional opt-in convenience, not a replacement for generic MCP server config.
 
-### Aurotrone tools MCP bridge
+### Max tools MCP bridge
 
-By default, ACPX sessions also do **not** expose built-in Aurotrone tools through
+By default, ACPX sessions also do **not** expose built-in Max tools through
 MCP. Enable the separate core-tools bridge when an ACP agent needs selected
 built-in tools such as `cron`:
 
 ```bash
-aurotrone config set plugins.entries.acpx.config.openAuroToolsMcpBridge true
+max config set plugins.entries.acpx.config.openAuroToolsMcpBridge true
 ```
 
 What this does:
 
-- Gives each ACPX turn an MCP server named `aurotrone-tools`, reached the same
+- Gives each ACPX turn an MCP server named `max-tools`, reached the same
   way as the plugin-tools server above.
-- Exposes selected built-in Aurotrone tools when the agent's tool policy allows
+- Exposes selected built-in Max tools when the agent's tool policy allows
   them. The server exposes the scheduler tool as `automations`; `cron` stays an
   accepted alias in tool allow and deny lists and in calls.
 - Applies the session agent's tool profile and `tools.allow`/`tools.deny`
@@ -692,7 +692,7 @@ What this does:
 - Keeps core-tool exposure explicit and default-off.
 
 With both settings on, the agent gets both servers, each with its own
-selection. With neither, ACPX starts no Aurotrone tool server.
+selection. With neither, ACPX starts no Max tool server.
 
 Owner-only tools such as `automations` run only for an owner. A message from a
 chat bound to the ACP session, or a plain `/acp steer` from that chat that lands
@@ -709,10 +709,10 @@ to complete ACP startup and initialization. Override it if your host needs a
 different operation limit:
 
 ```bash
-aurotrone config set plugins.entries.acpx.config.timeoutSeconds 180
+max config set plugins.entries.acpx.config.timeoutSeconds 180
 ```
 
-Runtime turns use Aurotrone agent/run timeouts, including `/acp timeout`.
+Runtime turns use Max agent/run timeouts, including `/acp timeout`.
 An interactive turn can continue beyond the plugin operation limit until its
 turn budget expires, the harness finishes, or you cancel it.
 `sessions_spawn` does not accept per-call timeout overrides; the operator path
@@ -723,11 +723,11 @@ mode, changing `timeoutSeconds` automatically reloads the plugin. See
 ### Idle agent processes
 
 A persistent ACP chat keeps its agent process running between messages. On
-macOS and Linux, after 15 minutes without activity, Aurotrone stops that agent
+macOS and Linux, after 15 minutes without activity, Max stops that agent
 process and the helper processes it started, such as
-MCP servers. When more than four chats are idle, Aurotrone stops the oldest idle
+MCP servers. When more than four chats are idle, Max stops the oldest idle
 one at once. The chat stays open: the next message starts the agent again and
-reattaches the conversation (`session/resume` or `session/load`). Aurotrone
+reattaches the conversation (`session/resume` or `session/load`). Max
 stops only agents that advertise one of these, and never during a turn. On
 Windows, agent processes keep running until the Gateway stops.
 
@@ -741,7 +741,7 @@ the first allowed agent; otherwise it defaults to `codex`. If your deployment
 needs a different ACP agent for health checks, set the check agent explicitly:
 
 ```bash
-aurotrone config set plugins.entries.acpx.config.probeAgent claude
+max config set plugins.entries.acpx.config.probeAgent claude
 ```
 
 With the default hybrid reload mode, this change automatically reloads the plugin.
@@ -764,11 +764,11 @@ default, which keeps that behavior unchanged.
 They apply in this order: the allowlist first, then the blocklist removes names
 from the result, then explicit grants apply last and always win. Explicit grants
 are `ACPX_AUTH_*` variables, credentials the runtime injects for an agent, and
-variables Aurotrone sets itself (such as the default `TOKIO_WORKER_THREADS`
+variables Max sets itself (such as the default `TOKIO_WORKER_THREADS`
 cap). Names are case-sensitive except on Windows, and must not contain `=` or
 whitespace.
 
-Example that keeps Aurotrone's own credentials away from ACP agents while they
+Example that keeps Max's own credentials away from ACP agents while they
 still inherit everything else:
 
 ```json
@@ -778,8 +778,8 @@ still inherit everything else:
       "acpx": {
         "config": {
           "agentProcessEnvBlock": [
-            "AUROTRONE_GATEWAY_TOKEN",
-            "AUROTRONE_HOOK_TOKEN",
+            "MAX_GATEWAY_TOKEN",
+            "MAX_HOOK_TOKEN",
             "OP_CONNECT_TOKEN",
             "ANTHROPIC_API_KEY",
             "OPENAI_API_KEY"
@@ -793,9 +793,9 @@ still inherit everything else:
 
 Block a provider key only when the ACP agent does not need it: an agent that
 authenticates with that key can no longer start. MCP servers the agent launches,
-including the Aurotrone tool bridges, normally inherit the agent's environment
-too. With an allowlist, also list what they need, such as `AUROTRONE_STATE_DIR`
-or `AUROTRONE_CONFIG_PATH` when the Gateway uses them, and any variable your
+including the Max tool bridges, normally inherit the agent's environment
+too. With an allowlist, also list what they need, such as `MAX_STATE_DIR`
+or `MAX_CONFIG_PATH` when the Gateway uses them, and any variable your
 config references. New settings apply to agents started after the plugin
 reloads.
 
@@ -812,13 +812,13 @@ Set the proxy variables in the Gateway service's environment. If you use
 local launcher that loads them and starts the Claude ACP adapter. Point
 `plugins.entries.acpx.config.agents.claude.command` and optional `args` at that
 launcher. For example, use `node` as the command and the path to a script
-named `claude-agent-acp-wrapper.mjs` as the first argument so Aurotrone and
+named `claude-agent-acp-wrapper.mjs` as the first argument so Max and
 ACPX recognize the launcher as Claude.
 
 ## Permission configuration
 
 ACP sessions run without an interactive TTY. When an ACP agent asks permission
-for a write, shell command or other non-read action, Aurotrone sends the request
+for a write, shell command or other non-read action, Max sends the request
 to the chat's approval route instead. ACP form and URL elicitation use transient
 Gateway questions in the same way. The acpx plugin provides two config keys that
 control harness permissions, `permissionMode` and `nonInteractivePermissions`,
@@ -836,23 +836,23 @@ for a non-read action shows an approval prompt with up to three choices:
   security warning always prompt and do not offer this choice. Neither does
   `/acp steer --session <target>`, nor a plain `/acp steer` from a chat that is
   not bound to the session it reaches, because the target is another chat;
-  those requests also ignore grants the bound chat already made. Aurotrone keeps
+  those requests also ignore grants the bound chat already made. Max keeps
   that grant in Gateway memory for up to 30 minutes. It ends when the Gateway
   restarts or the ACP chat is reset, and the agent itself is only ever told
   "allow once".
-- **Deny** blocks this one action. Aurotrone never sends the agent a standing
+- **Deny** blocks this one action. Max never sends the agent a standing
   rejection, so the next request prompts again.
 
 If an Antigravity request carries a security warning, the prompt shows it.
-Aurotrone only answers with an agent's one-time allow option. When a request
+Max only answers with an agent's one-time allow option. When a request
 offers no one-time allow option, the prompt offers **Deny** alone. A
 request that times out is denied. Stop cancels an open prompt. If no approval
 route can reach a reviewer, `nonInteractivePermissions` decides the outcome.
 `approve-all` and `deny-all` never prompt.
 
-These ACPX harness permissions are separate from Aurotrone exec approvals and separate from CLI-backend vendor bypass flags such as Claude CLI `--permission-mode bypassPermissions`. ACPX `approve-all` is the harness-level break-glass switch for ACP sessions.
+These ACPX harness permissions are separate from Max exec approvals and separate from CLI-backend vendor bypass flags such as Claude CLI `--permission-mode bypassPermissions`. ACPX `approve-all` is the harness-level break-glass switch for ACP sessions.
 
-For the broader comparison between Aurotrone `tools.exec.mode`, Codex Guardian
+For the broader comparison between Max `tools.exec.mode`, Codex Guardian
 approvals, and ACPX harness permissions, see
 [Permission modes](/tools/permission-modes).
 
@@ -880,15 +880,15 @@ Controls what happens when a permission request cannot reach an approval route, 
 Set via plugin config:
 
 ```bash
-aurotrone config set plugins.entries.acpx.config.permissionMode approve-all
-aurotrone config set plugins.entries.acpx.config.nonInteractivePermissions fail
+max config set plugins.entries.acpx.config.permissionMode approve-all
+max config set plugins.entries.acpx.config.nonInteractivePermissions fail
 ```
 
 With the default hybrid reload mode, these changes automatically reload the plugin.
 See [Config hot reload](/gateway/configuration/hot-reload) for other reload modes.
 
 <Warning>
-Aurotrone defaults to `permissionMode=approve-reads` and `nonInteractivePermissions=fail`. When no approval route is available, any write or exec that triggers a permission prompt can fail with `PermissionPromptUnavailableError: Permission prompt unavailable in non-interactive mode`.
+Max defaults to `permissionMode=approve-reads` and `nonInteractivePermissions=fail`. When no approval route is available, any write or exec that triggers a permission prompt can fail with `PermissionPromptUnavailableError: Permission prompt unavailable in non-interactive mode`.
 
 If you need to restrict permissions, set `nonInteractivePermissions` to `deny` so sessions deny restricted actions instead of crashing.
 </Warning>

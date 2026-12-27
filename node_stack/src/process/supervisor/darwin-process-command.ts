@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import path from "node:path";
-import { ProcSafeError } from "@aurotrone/proc-safe/errors";
-import { readProcessCommand } from "@aurotrone/proc-safe/inspect";
+import { ProcSafeError } from "@max/proc-safe/errors";
+import { readProcessCommand } from "@max/proc-safe/inspect";
 import { isBunRuntime, isNodeRuntime } from "../../daemon/runtime-binary.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { isPidDefinitelyDead } from "../../shared/pid-alive.js";
@@ -45,7 +45,7 @@ function isJavaScriptRuntime(command: { executable: string; argv: readonly strin
 
 function readCommandWithServiceMarker(pid: number) {
   try {
-    return readProcessCommand(pid, { environmentKeys: ["AUROTRONE_SERVICE_MARKER"] });
+    return readProcessCommand(pid, { environmentKeys: ["MAX_SERVICE_MARKER"] });
   } catch (cause) {
     if (!(cause instanceof ProcSafeError) || cause.code !== "incomplete") {
       throw cause;
@@ -69,7 +69,7 @@ export function readDarwinProcessCommand(
       return undefined;
     }
     const serviceMarker = isJavaScriptRuntime(command)
-      ? command.environment.AUROTRONE_SERVICE_MARKER
+      ? command.environment.MAX_SERVICE_MARKER
       : undefined;
     return {
       argv: [...command.argv],
@@ -90,7 +90,7 @@ export function readDarwinProcessCommand(
     }
     if (cause.code === "unsupported-platform" && process.platform === "darwin") {
       throw new Error(
-        "Cannot inspect Darwin process arguments under Rosetta; run Aurotrone with native arm64 Node.js.",
+        "Cannot inspect Darwin process arguments under Rosetta; run Max with native arm64 Node.js.",
         { cause },
       );
     }

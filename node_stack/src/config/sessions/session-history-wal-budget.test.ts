@@ -15,15 +15,15 @@ import {
   type SqliteWalCheckpointSnapshot,
 } from "../../infra/sqlite-wal-checkpoint.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { ensureSessionTranscriptArchiveSchema } from "../../state/aurotrone-agent-session-transcript-archive-schema.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { ensureSessionTranscriptArchiveSchema } from "../../state/max-agent-session-transcript-archive-schema.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import {
   drainSessionDiskBudgetWorkers,
   measureSessionPhysicalDiskUsage,
@@ -57,11 +57,11 @@ vi.mock("../../logging/subsystem.js", async (importOriginal) => {
   };
 });
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 afterEach(async () => {
   vi.restoreAllMocks();
   await drainSessionDiskBudgetWorkers();
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   await state?.cleanup();
 });
 
@@ -71,7 +71,7 @@ const contains = (facts: Record<string, unknown>) =>
   expect.arrayContaining([expect.objectContaining(facts)]);
 const noWork = { removedEntries: 0, removedFiles: 0 };
 const deferred = { deferredReason: "checkpoint-incomplete", removedFiles: 0 };
-type AgentDatabase = ReturnType<typeof openAurotroneAgentDatabase>;
+type AgentDatabase = ReturnType<typeof openMaxAgentDatabase>;
 type BudgetOptions = Pick<
   Parameters<typeof enforceSqliteSessionHistoryDiskBudget>[0],
   "agentId" | "env"
@@ -102,7 +102,7 @@ function budget(storePath: string, maintenanceConfig = limit(), options: BudgetO
 }
 
 async function emptyState() {
-  state = await createAurotroneTestState({ layout: "state-only", scenario: "empty" });
+  state = await createMaxTestState({ layout: "state-only", scenario: "empty" });
   return path.join(state.sessionsDir(), "sessions.json");
 }
 
@@ -127,9 +127,9 @@ function insertArchive(database: AgentDatabase, index: number, name: string, byt
 }
 
 async function fixture(scenario: "minimal" | "empty" = "minimal", prefix = "wal-budget-") {
-  state = await createAurotroneTestState({ prefix, layout: "state-only", scenario });
+  state = await createMaxTestState({ prefix, layout: "state-only", scenario });
   const options = { agentId: "main", env: state.env };
-  const database = openAurotroneAgentDatabase(options);
+  const database = openMaxAgentDatabase(options);
   ensureSessionTranscriptArchiveSchema(database.db);
   database.db.exec("PRAGMA wal_autocheckpoint=0");
   const sessions = state.sessionsDir();
@@ -423,7 +423,7 @@ it("retries retained WAL after a complete passive checkpoint and reader release 
 it("coalesces forced kicks during and after a sweep until the one-minute interval expires", async () => {
   const storePath = await emptyState();
   const tempDir = state.sessionsDir();
-  const agentPath = path.join(path.dirname(tempDir), "agent", "aurotrone-agent.sqlite");
+  const agentPath = path.join(path.dirname(tempDir), "agent", "max-agent.sqlite");
   const now = Date.now();
   const clock = vi.spyOn(Date, "now").mockReturnValue(now);
   const measurement = vi
@@ -481,7 +481,7 @@ it("reclaims newly freed pages after rewriting a protected current transcript", 
       message: { role: "assistant", content: randomBytes(512 * 1024).toString("hex") },
     });
   });
-  const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+  const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
   expect(database.walMaintenance.checkpoint()).toBe(true);
   const { enforce, inspect, kick } = budget(storePath);
   await expect(enforce()).resolves.toMatchObject(noWork);

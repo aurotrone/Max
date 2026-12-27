@@ -1,5 +1,5 @@
-import { classifyAgentRunTerminalOutcome } from "@aurotrone/normalization-core/agent-run-terminal-outcome";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { classifyAgentRunTerminalOutcome } from "@max/normalization-core/agent-run-terminal-outcome";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { AgentRunTerminalOutcome } from "../../agents/agent-run-terminal-outcome.types.js";
 import {
   isAgentEventLifecycleGenerationCurrent,
@@ -14,13 +14,13 @@ import { sqlPublicationAnchor } from "../../infra/sql-connection.js";
 import { stageSqliteTransactionState } from "../../infra/sqlite-post-commit.js";
 import { AsyncContext } from "../../shared/async-context.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
   hasPendingInputConsumptionColumn,
   hasSessionPendingInputsSchema,
-} from "../../state/aurotrone-agent-pending-inputs-schema.js";
-import { tableHasColumn } from "../../state/aurotrone-state-db-schema-helpers.js";
+} from "../../state/max-agent-pending-inputs-schema.js";
+import { tableHasColumn } from "../../state/max-state-db-schema-helpers.js";
 import { pointCollectedInputReceiptsAtEntry } from "./session-accessor.sqlite-pending-input-receipts.js";
 import { getSessionKysely, type ResolvedTranscriptScope } from "./session-accessor.sqlite-scope.js";
 import { MAX_SESSION_ACTOR_COMPLETIONS } from "./session-actor-hydration.types.js";
@@ -52,7 +52,7 @@ import type {
   SessionInputCompletion,
 } from "./session-pending-input.types.js";
 
-type PendingInputDatabase = Pick<AurotroneAgentDatabase, "db" | "path">;
+type PendingInputDatabase = Pick<MaxAgentDatabase, "db" | "path">;
 
 export type {
   SessionPendingInput,
@@ -67,7 +67,7 @@ const workerCustody = new AsyncContext<{
   owner: SessionPendingInputOwner;
   assertCurrent(): void;
   consumed: Set<string>;
-}>(Symbol.for("aurotrone.sessionPendingInputWorkerCustody"));
+}>(Symbol.for("max.sessionPendingInputWorkerCustody"));
 
 export function captureSessionPendingInputWorkerCustody() {
   const owner = owners.current.getStore();
@@ -124,15 +124,15 @@ export function readSessionPendingInputWorkerReceipt(
   };
 }
 
-const owners = resolveGlobalSingleton(Symbol.for("aurotrone.sessionPendingInputOwners"), () => ({
+const owners = resolveGlobalSingleton(Symbol.for("max.sessionPendingInputOwners"), () => ({
   live: new Map<string, SessionPendingInputOwner>(),
   current: new AsyncContext<SessionPendingInputOwner>(
-    Symbol.for("aurotrone.sessionPendingInputOwners.current"),
+    Symbol.for("max.sessionPendingInputOwners.current"),
   ),
   relocation: new AsyncContext<{
     owner: SessionPendingInputOwner;
     sourceInputId: string;
-  }>(Symbol.for("aurotrone.sessionPendingInputOwners.relocation")),
+  }>(Symbol.for("max.sessionPendingInputOwners.relocation")),
   transactionRelocations: new WeakMap<EngineConnection, Map<SessionPendingInputOwner, string>>(),
 }));
 
@@ -556,7 +556,7 @@ function resolveSessionPendingInputAppendOwner(
   const ownsInput =
     owner?.idempotencyKey === idempotencyKey &&
     owner.workerDatabasePath ===
-      (readAurotroneAgentDatabaseIdentity(database).canonicalPath || database.path) &&
+      (readMaxAgentDatabaseIdentity(database).canonicalPath || database.path) &&
     owner.sessionId === scope.sessionId &&
     owner.sessionKey === scope.sessionKey;
   if (!row && !ownsInput) {
@@ -759,7 +759,7 @@ export function consumeSessionPendingInput(
   }
   const owner = owners.current.getStore();
   const inputIds = new Set(pending.sourceInputIds ?? [pending.inputId]);
-  const databasePath = readAurotroneAgentDatabaseIdentity(database).canonicalPath || database.path;
+  const databasePath = readMaxAgentDatabaseIdentity(database).canonicalPath || database.path;
   const consumedOwners = (owner?.sources ?? (owner ? [owner] : [])).filter(
     (candidate) =>
       (owners.live.get(candidate.inputId) === candidate ||

@@ -19,9 +19,9 @@ afterEach(() => {
 it.each(["cleanup failure", "admission refusal"] as const)(
   "propagates model auth %s after disposing its captured reader",
   async (change) => {
-    const root = tempDirs.make("aurotrone-model-auth-race-");
+    const root = tempDirs.make("max-model-auth-race-");
     const agentDir = path.join(root, "agents/main/agent");
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    vi.stubEnv("MAX_STATE_DIR", root);
     authPaths.noteCommittedSharedAuthStoreOwnership({ location: "legacy-main" });
     const events: string[] = [];
     const refusal = new Error("Auth source admission revoked");

@@ -2,8 +2,8 @@ import {
   isSubagentSessionKey,
   type AnyAgentTool,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import {
   type CodexAppServerRuntimeOptions,
   readCodexPluginConfig,

@@ -1,23 +1,23 @@
-import { collectErrorGraphCandidates, extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { collectErrorGraphCandidates, extractErrorCode } from "max/plugin-sdk/error-runtime";
 import {
   shouldUseEnvHttpProxyForUrl,
   withTrustedEnvProxyGuardedFetchMode,
-} from "aurotrone/plugin-sdk/fetch-runtime";
-import { positiveSecondsToSafeMilliseconds } from "aurotrone/plugin-sdk/number-runtime";
-import { ProviderAuthFailure } from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/fetch-runtime";
+import { positiveSecondsToSafeMilliseconds } from "max/plugin-sdk/number-runtime";
+import { ProviderAuthFailure } from "max/plugin-sdk/provider-auth";
 import {
   inspectTlsCertificateError,
   readResponseTextLimited,
-} from "aurotrone/plugin-sdk/provider-http";
-import type { OAuthCredentials } from "aurotrone/plugin-sdk/provider-oauth-runtime";
+} from "max/plugin-sdk/provider-http";
+import type { OAuthCredentials } from "max/plugin-sdk/provider-oauth-runtime";
 import {
   classifyTransientNetworkErrorCode,
   sleepWithAbort,
-} from "aurotrone/plugin-sdk/retry-runtime";
+} from "max/plugin-sdk/retry-runtime";
 import {
   asNullableObjectRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { resolveOpenAICredentials } from "./openai-chatgpt-oauth-flow.runtime.js";
 import {
   createOpenAISignInFailure,
@@ -36,12 +36,12 @@ const OPENAI_CODEX_DEVICE_ERROR_BODY_LIMIT_BYTES = 8 * 1024;
 const OPENAI_CODEX_DEVICE_JSON_BODY_LIMIT_BYTES = 256 * 1024;
 
 function resolveOpenAICodexDeviceCodeHeaders(contentType: string): Record<string, string> {
-  const version = process.env.AUROTRONE_VERSION?.trim();
+  const version = process.env.MAX_VERSION?.trim();
   return {
     "Content-Type": contentType,
-    originator: "aurotrone",
+    originator: "max",
     ...(version ? { version } : {}),
-    "User-Agent": version ? `aurotrone/${version}` : "aurotrone",
+    "User-Agent": version ? `max/${version}` : "max",
   };
 }
 
@@ -169,7 +169,7 @@ export async function loginOpenAICodexDeviceCode(params: {
     if (inspectTlsCertificateError(error)) {
       throw new ProviderAuthFailure("host_network_blocked", {
         providerDetail:
-          "This computer cannot verify OpenAI's TLS certificate, so Aurotrone cannot reach OpenAI to sign in.",
+          "This computer cannot verify OpenAI's TLS certificate, so Max cannot reach OpenAI to sign in.",
         cause: error,
       });
     }

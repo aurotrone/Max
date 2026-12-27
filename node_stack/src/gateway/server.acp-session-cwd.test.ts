@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createInMemorySessionStore } from "@aurotrone/acp-core/session";
+import { createInMemorySessionStore } from "@max/acp-core/session";
 import { afterEach, expect, onTestFinished, test } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createNewSessionRequest } from "../acp/translator.bridge-test-helpers.js";
@@ -10,7 +10,7 @@ import {
   createAcpGatewayAgent,
 } from "../acp/translator.test-helpers.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import type { GatewayClient } from "./client.js";
 import { setupPersistentSessionCreateTestHarness } from "./server.sessions.create.test-support.js";
 import { rpcReq, testState } from "./test-helpers.js";
@@ -22,7 +22,7 @@ test.each(["fresh", "fresh-reset", "adopt"])(
   "ACP session/new keeps the Gateway-owned directory (%s)",
   async (mode) => {
     const adoptExisting = mode === "adopt";
-    const workspace = tempDirs.make("aurotrone-acp-cwd-");
+    const workspace = tempDirs.make("max-acp-cwd-");
     const requestedCwd = path.join(workspace, "requested");
     const existingCwd = path.join(workspace, "existing");
     await fs.mkdir(requestedCwd);
@@ -30,7 +30,7 @@ test.each(["fresh", "fresh-reset", "adopt"])(
     testState.agentConfig = { workspace };
     const { storePath } = await createSessionStoreDir();
     const { ws } = await openClient({ scopes: ["operator.admin"] });
-    const sharedState = openAurotroneStateDatabase();
+    const sharedState = openMaxStateDatabase();
     onTestFinished(() => expect(sharedState.db.isOpen).toBe(true));
     const existingKey = "agent:main:acp-bridge:existing-project";
     try {

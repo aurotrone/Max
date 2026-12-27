@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveGatewayProbeAuthResolution } from "../commands/status.gateway-probe.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { withEnv } from "../test-utils/env.js";
 import { resolveGatewayAuth } from "./auth.js";
 import { resolveGatewayCredentialsFromConfig } from "./credentials.js";
@@ -10,19 +10,19 @@ type Credentials = { token?: string; password?: string };
 
 type TestCase = {
   name: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   expected: { call: Credentials; probe: Credentials; status: Credentials; auth: Credentials };
 };
 
 const gatewayEnv = {
-  AUROTRONE_GATEWAY_TOKEN: "env-token", // pragma: allowlist secret
-  AUROTRONE_GATEWAY_PASSWORD: "env-password", // pragma: allowlist secret
+  MAX_GATEWAY_TOKEN: "env-token", // pragma: allowlist secret
+  MAX_GATEWAY_PASSWORD: "env-password", // pragma: allowlist secret
 };
 const localCredentials = { token: "local-token", password: "local-password" }; // pragma: allowlist secret
 const configuredCredentials = { token: "config-token", password: "config-password" }; // pragma: allowlist secret
 const remoteCredentials = { token: "remote-token", password: "env-password" }; // pragma: allowlist secret
-function localConfig(): AurotroneConfig {
+function localConfig(): MaxConfig {
   return { gateway: { mode: "local", auth: { ...configuredCredentials } } };
 }
 const localExpected = {
@@ -32,7 +32,7 @@ const localExpected = {
   auth: configuredCredentials,
 };
 
-function makeRemoteGatewayConfig(remote: { token?: string; password?: string }): AurotroneConfig {
+function makeRemoteGatewayConfig(remote: { token?: string; password?: string }): MaxConfig {
   return {
     gateway: {
       mode: "remote",
@@ -45,9 +45,9 @@ function makeRemoteGatewayConfig(remote: { token?: string; password?: string }):
 function withGatewayAuthEnv<T>(env: NodeJS.ProcessEnv, fn: () => T): T {
   return withEnv(
     {
-      AUROTRONE_GATEWAY_TOKEN: env.AUROTRONE_GATEWAY_TOKEN,
-      AUROTRONE_GATEWAY_PASSWORD: env.AUROTRONE_GATEWAY_PASSWORD,
-      AUROTRONE_SERVICE_KIND: env.AUROTRONE_SERVICE_KIND,
+      MAX_GATEWAY_TOKEN: env.MAX_GATEWAY_TOKEN,
+      MAX_GATEWAY_PASSWORD: env.MAX_GATEWAY_PASSWORD,
+      MAX_SERVICE_KIND: env.MAX_SERVICE_KIND,
     },
     fn,
   );
@@ -91,7 +91,7 @@ describe("gateway credential precedence coverage", () => {
     {
       name: "gateway service runtime uses the same local credential policy",
       cfg: localConfig(),
-      env: { ...gatewayEnv, AUROTRONE_SERVICE_KIND: "gateway" },
+      env: { ...gatewayEnv, MAX_SERVICE_KIND: "gateway" },
       expected: localExpected,
     },
   ];

@@ -4,10 +4,10 @@ import {
 } from "../../infra/sqlite-worker-identity.js";
 import { isIncognitoSessionKey, resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
 import {
-  isIncognitoAurotroneAgentSqlitePath,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  isIncognitoMaxAgentSqlitePath,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.paths.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { withSqliteTranscriptArchiveSession } from "./session-accessor.sqlite-archive-session.js";
 import type {
   TranscriptArchivePageBinding,
@@ -80,7 +80,7 @@ export async function readSessionTaskArchivePageReadOnly(
     const [result] = await runSqliteTranscriptArchivePageWorker([
       {
         agentId: databaseOptions.agentId,
-        databasePath: resolveAurotroneAgentSqlitePath(databaseOptions),
+        databasePath: resolveMaxAgentSqlitePath(databaseOptions),
         logicalAgentId: resolved.agentId,
         sessionKey: scope.sessionKey,
         runId: options.runId,
@@ -111,7 +111,7 @@ export async function findSessionTranscriptArchiveEventReadOnly(
     isIncognitoSessionKey(captured.sessionKey) ||
     Boolean(
       captured.storePath &&
-      isIncognitoAurotroneAgentSqlitePath(captured.storePath, {
+      isIncognitoMaxAgentSqlitePath(captured.storePath, {
         agentId: captured.agentId ?? resolveAgentIdFromSessionKey(captured.sessionKey),
         env: captured.env,
       }),
@@ -119,14 +119,14 @@ export async function findSessionTranscriptArchiveEventReadOnly(
   ) {
     return undefined;
   }
-  const context = captureAurotroneStateWorkerContext({ env: captured.env });
+  const context = captureMaxStateWorkerContext({ env: captured.env });
   const assertStateCurrent = () => {
     context.maintenanceScope?.assertAdmission();
     context.admission.assertCurrent();
   };
   const candidates = captureSessionStoreReadCandidates(
     captured.storePath ??
-      resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolveSqliteReadScope(captured))),
+      resolveMaxAgentSqlitePath(toDatabaseOptions(resolveSqliteReadScope(captured))),
   );
   const identities = new Map(
     candidates.map(
@@ -138,7 +138,7 @@ export async function findSessionTranscriptArchiveEventReadOnly(
     const resolved = await prepareSqliteScope(captured);
     assertCurrent();
     const options = toDatabaseOptions(resolved);
-    const databasePath = resolveAurotroneAgentSqlitePath(options);
+    const databasePath = resolveMaxAgentSqlitePath(options);
     const expectedIdentity = identities.get(
       assertSessionStoreReadCandidate(databasePath, candidates),
     );

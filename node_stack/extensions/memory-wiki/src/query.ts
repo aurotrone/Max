@@ -1,7 +1,7 @@
-import { resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { AurotroneConfig } from "../api.js";
+import { resolveSessionAgentIdStrict } from "max/plugin-sdk/agent-scope-runtime";
+import { resolveIntegerOption } from "max/plugin-sdk/number-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "../api.js";
 import { loadMemoryWikiCompiledCache } from "./compiled-cache.js";
 import type { ResolvedMemoryWikiConfig, WikiSearchBackend, WikiSearchCorpus } from "./config.js";
 import {
@@ -56,7 +56,7 @@ type WikiQueryParams = Omit<SharedMemorySearchParams, "query"> &
 
 function resolveWikiPageVisibility(params: {
   config: ResolvedMemoryWikiConfig;
-  appConfig?: AurotroneConfig;
+  appConfig?: MaxConfig;
   agentId?: string;
   agentSessionKey?: string;
   sandboxed?: boolean;
@@ -83,7 +83,7 @@ function shouldUseSharedMemory(config: ResolvedMemoryWikiConfig): boolean {
 
 function assertSessionVisibilityAppConfig(params: {
   config: ResolvedMemoryWikiConfig;
-  appConfig?: AurotroneConfig;
+  appConfig?: MaxConfig;
   agentId?: string;
   agentSessionKey?: string;
   sandboxed?: boolean;
@@ -106,7 +106,7 @@ function shouldSearchWiki(config: ResolvedMemoryWikiConfig): boolean {
 
 function shouldSearchSharedMemory(
   config: ResolvedMemoryWikiConfig,
-  appConfig?: AurotroneConfig,
+  appConfig?: MaxConfig,
 ): boolean {
   return shouldUseSharedMemory(config) && appConfig !== undefined;
 }

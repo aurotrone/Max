@@ -2,8 +2,8 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
@@ -30,9 +30,9 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 });
 
 function createFixture(bytes: Buffer) {
-  const sourceRoot = tempDirs.make("aurotrone-readonly-copy-source-");
+  const sourceRoot = tempDirs.make("max-readonly-copy-source-");
   const sourcePath = path.join(sourceRoot, "source.sqlite");
-  const stagingRoot = tempDirs.make("aurotrone-readonly-copy-staging-");
+  const stagingRoot = tempDirs.make("max-readonly-copy-staging-");
   fs.writeFileSync(sourcePath, bytes, { mode: 0o600 });
   return {
     sourcePath,

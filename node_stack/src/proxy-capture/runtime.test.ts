@@ -18,9 +18,9 @@ import {
 const settings: DebugProxySettings = {
   enabled: true,
   required: false,
-  dbPath: "/tmp/aurotrone-proxy-runtime-test.sqlite",
-  blobDir: "/tmp/aurotrone-proxy-runtime-test-blobs",
-  certDir: "/tmp/aurotrone-proxy-runtime-test-certs",
+  dbPath: "/tmp/max-proxy-runtime-test.sqlite",
+  blobDir: "/tmp/max-proxy-runtime-test-blobs",
+  certDir: "/tmp/max-proxy-runtime-test-certs",
   sessionId: "runtime-test-session",
   sourceProcess: "runtime-test",
 };
@@ -140,9 +140,9 @@ it.each([
       ),
   ],
 ] as const)("does not discover capture paths for disabled %s", (_name, capture) => {
-  vi.stubEnv("AUROTRONE_TEST_FAST", "0");
-  vi.stubEnv("AUROTRONE_STATE_DIR", undefined);
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", undefined);
+  vi.stubEnv("MAX_TEST_FAST", "0");
+  vi.stubEnv("MAX_STATE_DIR", undefined);
+  vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", undefined);
   const existsSync = vi.spyOn(fs, "existsSync");
   const originalFetch = fetchTarget.fetch;
 
@@ -162,18 +162,18 @@ it("observes environment changes while explicit capture settings remain authorit
     flowId: "capture-toggle",
     payload: "{}",
   } as const;
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_SESSION_ID", "ambient-capture");
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "0");
+  vi.stubEnv("MAX_DEBUG_PROXY_SESSION_ID", "ambient-capture");
+  vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "0");
   captureWsEvent(frame, undefined, deps);
   expect(events).toEqual([]);
 
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "1");
+  vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "1");
   captureWsEvent(frame, undefined, deps);
   expect(events.map((event) => event.sessionId)).toEqual(["ambient-capture"]);
   captureWsEvent(frame, { ...settings, enabled: false }, deps);
   expect(events).toHaveLength(1);
 
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "0");
+  vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "0");
   captureWsEvent(frame, undefined, deps);
   expect(events).toHaveLength(1);
   captureWsEvent(frame, settings, deps);

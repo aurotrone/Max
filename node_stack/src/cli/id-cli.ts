@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { password } from "@clack/prompts";
-import { readByteStreamWithLimit } from "@aurotrone/media-core/read-byte-stream-with-limit";
+import { readByteStreamWithLimit } from "@max/media-core/read-byte-stream-with-limit";
 import type { Command } from "commander";
 import {
   signRebind,
@@ -8,9 +8,9 @@ import {
   type IrohEndpointKey,
   type RebindPreparation,
   type RebindSignRefusal,
-} from "../../packages/aurotrone-id-protocol/src/index.js";
+} from "../../packages/max-id-protocol/src/index.js";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
-import type { RebindCommitResult } from "../gateway/aurotrone-id/service-rebind.js";
+import type { RebindCommitResult } from "../gateway/max-id/service-rebind.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { throwExpectedCliError } from "./expected-cli-error.js";
 import { callGatewayFromCli, type GatewayRpcOpts } from "./gateway-rpc.js";
@@ -42,7 +42,7 @@ function addIdGatewayOptions(command: Command) {
 }
 
 const authority = (opts: IdCliOpts, params: Record<string, unknown>) =>
-  callGatewayFromCli("aurotroneId.authority", opts, params, { scopes: ["operator.admin"] });
+  callGatewayFromCli("maxId.authority", opts, params, { scopes: ["operator.admin"] });
 
 type KeysStatus = {
   status?: {
@@ -81,12 +81,12 @@ async function readPeopleLink(
   signal?: AbortSignal,
 ): Promise<PeopleLink | undefined> {
   const raw = await callGatewayFromCli(
-    "aurotroneId.people",
+    "maxId.people",
     opts,
     {},
     { scopes: ["operator.admin"], signal },
   );
-  // SAFETY: aurotroneId.people answers { link } with the owner link view (owner-link-view.ts).
+  // SAFETY: maxId.people answers { link } with the owner link view (owner-link-view.ts).
   const result = raw as { link?: PeopleLink };
   return result.link;
 }
@@ -99,7 +99,7 @@ export function describeKeysState(status: KeysStatus["status"]): string {
     return "Remote access is off: this copy of the auro is out of date. Another copy has made changes this one doesn't have, usually because this one was restored from an older backup. Stop this Gateway and keep using the current copy; running both makes chats, schedules and settings drift apart.";
   }
   if (status?.state === "standby" && status.reason === "unreachable") {
-    return "Remote access is paused: this Gateway can't reach Aurotrone ID to confirm it is the only running copy of this auro. It retries automatically. Check this computer's internet connection.";
+    return "Remote access is paused: this Gateway can't reach Max ID to confirm it is the only running copy of this auro. It retries automatically. Check this computer's internet connection.";
   }
   if (status?.state === "standby" && status.reason === "checking") {
     return "Remote access: starting (confirming this is the running copy of this auro)";
@@ -111,8 +111,8 @@ export function describeKeysState(status: KeysStatus["status"]): string {
     return `Remote access: ${status?.state ?? "unknown"}`;
   }
   return status.reason === "key_mismatch"
-    ? "Remote access is off: the connection key on this computer isn't the one your devices trust. Restore the original key file, or move the auro to new keys with your recovery kit: aurotrone id rebind"
-    : "Remote access is off: this auro's connection keys are missing from this computer, so your devices can't reach it. Move it to new keys with your recovery kit: aurotrone id rebind";
+    ? "Remote access is off: the connection key on this computer isn't the one your devices trust. Restore the original key file, or move the auro to new keys with your recovery kit: max id rebind"
+    : "Remote access is off: this auro's connection keys are missing from this computer, so your devices can't reach it. Move it to new keys with your recovery kit: max id rebind";
 }
 
 function parseBindingSeq(value: string | undefined): number | undefined {
@@ -131,10 +131,10 @@ async function readLinkCode(opts: RebindOpts): Promise<string> {
     return opts.code.trim();
   }
   if (opts.kitStdin) {
-    throwExpectedCliError("--kit-stdin needs --code <link-code> from your Aurotrone ID account.");
+    throwExpectedCliError("--kit-stdin needs --code <link-code> from your Max ID account.");
   }
   const code = await password({
-    message: "Link code from your Aurotrone ID account (Add a auro page, auros.<domain>/link)",
+    message: "Link code from your Max ID account (Add a auro page, auros.<domain>/link)",
     mask: "",
   });
   if (typeof code === "symbol" || !code.trim()) {
@@ -176,12 +176,12 @@ function write(opts: IdCliOpts, json: unknown, text: string) {
 
 async function runStatus(opts: IdCliOpts, signal?: AbortSignal) {
   const raw = await callGatewayFromCli(
-    "aurotroneId.status",
+    "maxId.status",
     opts,
     {},
     { scopes: ["operator.read"], signal },
   );
-  // SAFETY: aurotroneId.status answers the status shape KeysStatus reads a subset of.
+  // SAFETY: maxId.status answers the status shape KeysStatus reads a subset of.
   const status = raw as KeysStatus;
   const link = status.link?.linked ? await readPeopleLink(opts, signal) : undefined;
   const lines = [describeKeysState(status.status)];
@@ -202,12 +202,12 @@ async function runStatus(opts: IdCliOpts, signal?: AbortSignal) {
       `Publication: Discovery lists newer keys for this auro (binding ${superseded.publishedBindingSeq}; this computer has ${superseded.bindingSeq}) that this computer doesn't have.`,
       `  Published endpoint key: ${await displayKey(superseded.kSrv)}`,
       `  Published Gateway key: ${await displayKey(superseded.kGw)}`,
-      "  If you restored this computer from a backup, run aurotrone id rebind.",
-      "  If you didn't, someone may have your recovery kit: run aurotrone id rebind now. If that fails because your account is also compromised, relink this auro as a new auro from this computer.",
+      "  If you restored this computer from a backup, run max id rebind.",
+      "  If you didn't, someone may have your recovery kit: run max id rebind now. If that fails because your account is also compromised, relink this auro as a new auro from this computer.",
     );
   } else if (link?.publication?.code === "needs_link_code") {
     lines.push(
-      "Publication: the new keys wait for a link code from your Aurotrone ID account: aurotrone id publish --code <link-code>",
+      "Publication: the new keys wait for a link code from your Max ID account: max id publish --code <link-code>",
     );
   } else if (link?.publication?.state) {
     lines.push(
@@ -245,12 +245,12 @@ function writeCommittedWarning(
       bindingSeq,
       published: null,
       [stage === "follow-up" ? "followUpError" : "publicationError"]: reason,
-      nextStep: "aurotrone id status",
+      nextStep: "max id status",
     },
     [
       "Moved to new keys (committed).",
       `${stage === "follow-up" ? "Follow-up failed" : "Publication check failed"}: ${reason}`,
-      "Run aurotrone id status to check remote access and publication. Do not repeat rebind: it rotates keys again.",
+      "Run max id status to check remote access and publication. Do not repeat rebind: it rotates keys again.",
     ].join("\n"),
   );
   process.exitCode = 2;
@@ -281,7 +281,7 @@ async function runRebind(opts: RebindOpts) {
       write(
         opts,
         { moved: false },
-        "Not moved. The staged keys stay for the next try (aurotrone id rebind --cancel deletes them).",
+        "Not moved. The staged keys stay for the next try (max id rebind --cancel deletes them).",
       );
       return;
     }
@@ -307,7 +307,7 @@ async function runRebind(opts: RebindOpts) {
       "Moved to new keys. Devices reconnect by themselves.",
       published
         ? "Discovery has the new keys."
-        : "Discovery doesn't have the new keys yet; the Gateway keeps publishing them (aurotrone id status).",
+        : "Discovery doesn't have the new keys yet; the Gateway keeps publishing them (max id status).",
       "If you did this because you think a key leaked, also check Signed-in devices and People.",
     ].join("\n"),
   );
@@ -316,7 +316,7 @@ async function runRebind(opts: RebindOpts) {
 export function registerIdCli(program: Command) {
   const id = program
     .command("id")
-    .description("Aurotrone ID remote access of this machine's Gateway");
+    .description("Max ID remote access of this machine's Gateway");
 
   addIdGatewayOptions(
     id.command("status").description("Show remote access, the auro's keys and publication"),
@@ -335,7 +335,7 @@ export function registerIdCli(program: Command) {
     id
       .command("reset")
       .description(
-        "Reset all Aurotrone ID remote access on this Gateway with separate owner approval",
+        "Reset all Max ID remote access on this Gateway with separate owner approval",
       )
       .option("--yes", "Skip typing the hostname, not owner approval")
       .option("--status", "Show the reset status once")
@@ -347,7 +347,7 @@ export function registerIdCli(program: Command) {
       .command("rebind")
       .description("Move this auro to new keys with its recovery kit (on this machine only)")
       .option("--kit-stdin", "Read the recovery kit from stdin instead of a hidden prompt", false)
-      .option("--code <link-code>", "One-time link code from your Aurotrone ID account")
+      .option("--code <link-code>", "One-time link code from your Max ID account")
       .option(
         "--binding-seq <n>",
         "Binding number to sign when Discovery can't be read (above every known binding)",
@@ -360,7 +360,7 @@ export function registerIdCli(program: Command) {
     id
       .command("publish")
       .description("Publish this auro to Discovery now")
-      .option("--code <code>", "One-time link code from your Aurotrone ID account"),
+      .option("--code <code>", "One-time link code from your Max ID account"),
   ).action(async (opts: IdCliOpts & { code?: string }) => {
     const result = await authority(opts, {
       action: "publish",
@@ -373,7 +373,7 @@ export function registerIdCli(program: Command) {
     id
       .command("unlink")
       .description(
-        "Unlink this auro from Aurotrone ID for good: members are removed and the name is retired (on this machine only)",
+        "Unlink this auro from Max ID for good: members are removed and the name is retired (on this machine only)",
       )
       .option("--yes", "Skip the local v1 prompt, not v2 account confirmation", false),
   ).action(

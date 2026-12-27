@@ -1,6 +1,6 @@
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { HostedCatalogSignedFeedMonotonicityError } from "./official-external-plugin-catalog-source.js";
 import type { HostedOfficialExternalPluginCatalogSnapshotStore } from "./official-external-plugin-catalog.types.js";
 
@@ -13,11 +13,11 @@ type HostedOfficialExternalPluginCatalogSnapshotStoreOptions = {
 function resolveDatabaseOptions(options: HostedOfficialExternalPluginCatalogSnapshotStoreOptions) {
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
   if (options.stateDir) {
-    env.AUROTRONE_STATE_DIR = options.stateDir;
+    env.MAX_STATE_DIR = options.stateDir;
   }
   return {
     env,
-    path: options.stateDatabasePath || resolveAurotroneStateSqlitePath(env),
+    path: options.stateDatabasePath || resolveMaxStateSqlitePath(env),
   };
 }
 
@@ -27,11 +27,11 @@ export function createSqliteHostedOfficialExternalPluginCatalogSnapshotStore(
   return {
     async read(url) {
       const databaseOptions = resolveDatabaseOptions(options);
-      const context = captureAurotroneStateWorkerContext(databaseOptions);
-      const { runAurotroneStateWorkerOperation } =
-        await import("../state/aurotrone-state-worker-store.js");
+      const context = captureMaxStateWorkerContext(databaseOptions);
+      const { runMaxStateWorkerOperation } =
+        await import("../state/max-state-worker-store.js");
       return (
-        (await runAurotroneStateWorkerOperation(
+        (await runMaxStateWorkerOperation(
           context,
           (scope) => scope.execute({ type: "plugins.catalogSnapshot.read", input: { url } }),
           { existingOnly: true },
@@ -40,10 +40,10 @@ export function createSqliteHostedOfficialExternalPluginCatalogSnapshotStore(
     },
     async write(snapshot) {
       const now = Date.now();
-      const context = captureAurotroneStateWorkerContext(resolveDatabaseOptions(options));
-      const { runAurotroneStateWorkerOperation } =
-        await import("../state/aurotrone-state-worker-store.js");
-      const result = await runAurotroneStateWorkerOperation(context, (scope) =>
+      const context = captureMaxStateWorkerContext(resolveDatabaseOptions(options));
+      const { runMaxStateWorkerOperation } =
+        await import("../state/max-state-worker-store.js");
+      const result = await runMaxStateWorkerOperation(context, (scope) =>
         scope.execute({
           type: "plugins.catalogSnapshot.write",
           input: { snapshot, now },

@@ -42,24 +42,24 @@ const enProfile = {
       codeFailed: "Couldn’t create a link code. Try again.",
       reconnect: "Reconnect to manage your channel accounts.",
     },
-    aurotroneId: {
-      title: "Aurotrone ID",
+    maxId: {
+      title: "Max ID",
       notLinked: "Not linked",
       notLinkedHelp:
-        "Link connects your Aurotrone ID when it uses the same verified email as this sign-in. Otherwise an owner invites it to your profile.",
+        "Link connects your Max ID when it uses the same verified email as this sign-in. Otherwise an owner invites it to your profile.",
       unavailable: "Link over a personal sign-in, such as Tailscale",
-      loadFailed: "Couldn’t load your Aurotrone ID link.",
-      link: "Link Aurotrone ID",
+      loadFailed: "Couldn’t load your Max ID link.",
+      link: "Link Max ID",
       linkShort: "Link",
       unlink: "Unlink",
       ownerOf: "{email} · Owner of {auro}",
       linkedElsewhere:
-        "This Aurotrone ID is already linked to another profile. Unlink it from that profile first. If both profiles belong to you, an admin can merge them instead.",
+        "This Max ID is already linked to another profile. Unlink it from that profile first. If both profiles belong to you, an admin can merge them instead.",
       approvalRequired:
-        "You can link this Aurotrone ID yourself only if its verified email matches the email you signed in with. Otherwise, ask a Auro owner to invite it to your profile and approve your request in People.",
+        "You can link this Max ID yourself only if its verified email matches the email you signed in with. Otherwise, ask a Auro owner to invite it to your profile and approve your request in People.",
       profileLinked:
-        "This profile already has an Aurotrone ID. To link another, use Unlink in Settings → Profile to remove this profile’s existing Aurotrone ID links.",
-      failed: "Couldn’t update the Aurotrone ID link. Try again.",
+        "This profile already has an Max ID. To link another, use Unlink in Settings → Profile to remove this profile’s existing Max ID links.",
+      failed: "Couldn’t update the Max ID link. Try again.",
     },
     access: {
       title: "Your access",
@@ -100,7 +100,7 @@ const enProfile = {
       chooseAvatar: identity.chooseAvatar,
       processingAvatar: "Processing…",
       displayName: identity.displayName,
-      displayNameDescription: "Shown to other people using Aurotrone.",
+      displayNameDescription: "Shown to other people using Max.",
       linkedEmails: identity.linkedEmails,
       linkedEmailsDescription:
         "Used for sign-in and profile linking. Commit credit can use a different address.",
@@ -130,11 +130,11 @@ const enProfile = {
         "Ask your administrator to supply co-author details through your sign-in proxy, or use supported GitHub sign-in.",
       ownerGitCoauthorDescription:
         "Requires GitHub-backed sign-in through Cloudflare Access or Tailscale Serve.",
-      prAttribution: "Add Aurotrone attribution to pull requests",
+      prAttribution: "Add Max attribution to pull requests",
       prAttributionShort: "Appends this link to new pull requests:",
       prAttributionDescription:
         "Appends this link to new pull requests. Off by default and separate from Git co-author credit. Does not add work-session links.",
-      prAttributionLink: "🦞 Made with Aurotrone",
+      prAttributionLink: "🦞 Made with Max",
       avatarErrors: {
         invalid: "Couldn’t process that image. Try another image.",
         sourceTooLarge: "Choose an image that is 10 MB or smaller.",
@@ -149,7 +149,7 @@ export const registerProfileEnglish = Object.assign(
     Object.assign(en.profilePage, {
       discord: enProfile.profilePage.discord,
       channelAccounts: enProfile.profilePage.channelAccounts,
-      aurotroneId: enProfile.profilePage.aurotroneId,
+      maxId: enProfile.profilePage.maxId,
     });
     en.profilePage.access = enProfile.profilePage.access;
     Object.assign(en.profilePage.identity, enProfile.profilePage.identity);

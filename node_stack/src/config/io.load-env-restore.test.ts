@@ -15,7 +15,7 @@ import {
 import { createConfigIO, restoreEnvChangesIfUnchanged } from "./io.js";
 import type { ConfigIoFactoryOptions } from "./io.types.js";
 import { getConfigResolutionFacts } from "./resolution-facts.js";
-import { withTempHome, writeAurotroneConfig, writeStateDirDotEnv } from "./test-helpers.js";
+import { withTempHome, writeMaxConfig, writeStateDirDotEnv } from "./test-helpers.js";
 import { withConfigWriteLock } from "./write-lock.js";
 
 function configIO(home: string, env: NodeJS.ProcessEnv) {
@@ -88,7 +88,7 @@ describe("restoreEnvChangesIfUnchanged", () => {
 describe("loadConfig env restoration", () => {
   it("returns resolution facts with a valid synchronous load", async () => {
     await withTempHome(async (home) => {
-      await writeAurotroneConfig(home, {
+      await writeMaxConfig(home, {
         gateway: { auth: { mode: "token", token: "${MISSING_GATEWAY_TOKEN}" } },
       });
       const config = configIO(home, { HOME: home }).loadConfig();
@@ -99,7 +99,7 @@ describe("loadConfig env restoration", () => {
 
   it("restores env changes after non-INVALID_CONFIG error (DuplicateAgentDirError)", async () => {
     await withTempHome(async (home) => {
-      await writeAurotroneConfig(home, {
+      await writeMaxConfig(home, {
         env: { vars: { DUP_DIR_TEST_VAR: "injected-value" } },
         agents: {
           ownership: "explicit",
@@ -123,8 +123,8 @@ describe("loadConfig env restoration", () => {
 async function rejectedReader(change: string, native: boolean) {
   await withTempHome(async (home) => {
     const prefix = native
-      ? `AUROTRONE_TEST_NATIVE_${randomUUID().replaceAll("-", "_").toUpperCase()}`
-      : "AUROTRONE_TEST_READER";
+      ? `MAX_TEST_NATIVE_${randomUUID().replaceAll("-", "_").toUpperCase()}`
+      : "MAX_TEST_READER";
     const ownedKey = `${prefix}_OWNED`,
       addedKey = `${prefix}_ADDED`,
       deletedKey = `${prefix}_DELETED`;
@@ -132,7 +132,7 @@ async function rejectedReader(change: string, native: boolean) {
     const value = native ? "same" : "candidate";
     const lower = native ? "same" : "lower-precedence";
     const cfg = { env: { vars: { [ownedKey]: value } }, gateway: { port: "invalid" } };
-    const configPath = await writeAurotroneConfig(home, cfg);
+    const configPath = await writeMaxConfig(home, cfg);
     const checkEnv = async (env: NodeJS.ProcessEnv) => {
       if (native) {
         env[originalKey] = "same";
@@ -222,7 +222,7 @@ describe("config read producer receipts", () => {
   it("restores equal-byte lower-precedence ownership after a rejected real snapshot", async () => {
     await withTempHome(async (home) => {
       const cfg = { env: { vars: { KEY: "same" } }, gateway: { port: "invalid" } };
-      const configPath = await writeAurotroneConfig(home, cfg);
+      const configPath = await writeMaxConfig(home, cfg);
       const env = { HOME: home, KEY: "same" };
       const io = snapshotIO({
         configPath,
@@ -323,7 +323,7 @@ describe("config read producer receipts", () => {
 
   it("restores partial synchronous producer writes without taking a later foreign write", async () => {
     await withTempHome(async (home) => {
-      const configPath = await writeAurotroneConfig(home, {
+      const configPath = await writeMaxConfig(home, {
         env: { vars: { FIRST: "candidate", BLOCKED: "candidate" } },
       });
       const failure = new Error("producer refused second assignment");
@@ -369,8 +369,8 @@ describe("snapshot source authority", () => {
   )("preserves reader authority at $boundary (revoked=$revoked)", async ({ boundary, revoked }) => {
     await withTempHome(async (home) => {
       const dotenv = boundary === "dotenv";
-      const envKey = `AUROTRONE_TEST_SNAPSHOT_${dotenv ? "DOTENV" : "ENV"}`;
-      const configPath = await writeAurotroneConfig(
+      const envKey = `MAX_TEST_SNAPSHOT_${dotenv ? "DOTENV" : "ENV"}`;
+      const configPath = await writeMaxConfig(
         home,
         dotenv
           ? { gateway: { mode: "local" } }
@@ -458,7 +458,7 @@ describe("snapshot source authority", () => {
         const stateDir = path.dirname(configPath);
         await writeStateDirDotEnv(`${envKey}=dotenv-value\n`, { stateDir });
         await withEnvAsync(
-          { [envKey]: undefined, AUROTRONE_STATE_DIR: stateDir, AUROTRONE_CONFIG_PATH: configPath },
+          { [envKey]: undefined, MAX_STATE_DIR: stateDir, MAX_CONFIG_PATH: configPath },
           () => checkEnv(process.env),
         );
       } else {

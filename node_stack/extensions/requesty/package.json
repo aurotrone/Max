@@ -1,12 +1,12 @@
 {
-  "name": "@aurotrone/requesty-provider",
+  "name": "@max/requesty-provider",
   "version": "2026.12.15",
-  "description": "Aurotrone Requesty provider plugin.",
+  "description": "Max Requesty provider plugin.",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

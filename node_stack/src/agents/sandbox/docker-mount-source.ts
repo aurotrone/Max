@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { isPathInside } from "../../infra/path-guards.js";
 import { execContainer, type SandboxContainerEngine } from "./container-engine.js";
 import { isSandboxHostPathAbsolute, normalizeSandboxHostPath } from "./host-paths.js";
@@ -199,7 +199,7 @@ export function translateSandboxMountSources(params: {
     .toSorted((a, b) => b.destination.length - a.destination.length)[0];
   if (!mount || mount.type !== "bind") {
     throw new Error(
-      `Sandbox mount source ${params.source} ${mount ? `uses an unsupported ${mount.type} mount` : "is not backed by a Gateway bind mount"}. Bind-mount the workspace and Aurotrone state directories from the Docker host into the Gateway, then restart the Gateway.`,
+      `Sandbox mount source ${params.source} ${mount ? `uses an unsupported ${mount.type} mount` : "is not backed by a Gateway bind mount"}. Bind-mount the workspace and Max state directories from the Docker host into the Gateway, then restart the Gateway.`,
     );
   }
   if (!mount.writable && !params.readOnly) {

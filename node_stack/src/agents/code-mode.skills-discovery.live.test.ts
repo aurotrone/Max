@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { Message, Model } from "aurotrone/plugin-sdk/llm";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { Message, Model } from "max/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import { prepareSkillsForPrompt } from "../skills/loading/skill-prompt-limits.js";
@@ -16,12 +16,12 @@ import { buildAgentSystemPrompt } from "./system-prompt.js";
 import { jsonResult, type AnyAgentTool } from "./tools/common.js";
 import { createInstalledSkillTools } from "./tools/installed-skill-tools.js";
 
-const responsesModel = process.env.AUROTRONE_LIVE_RESPONSES_MODEL?.trim();
+const responsesModel = process.env.MAX_LIVE_RESPONSES_MODEL?.trim();
 const apiKey = (
   responsesModel ? process.env.OPENAI_API_KEY : process.env.ANTHROPIC_API_KEY
 )?.trim();
 const describeLive = isLiveTestEnabled() && apiKey ? describe : describe.skip;
-const baselineModule = process.env.AUROTRONE_LIVE_SKILLS_BASELINE_MODULE;
+const baselineModule = process.env.MAX_LIVE_SKILLS_BASELINE_MODULE;
 const variants = baselineModule ? ["baseline", "candidate"] : ["candidate"];
 const model: Model<"anthropic-messages" | "openai-responses"> = {
   id: responsesModel ?? "claude-opus-5-5",
@@ -67,11 +67,11 @@ const cases = [
 afterEach(resetCodeModeTestState);
 
 describeLive("Code Mode skill discovery (live)", () => {
-  it.skipIf(responsesModel || !process.env.AUROTRONE_LIVE_SKILLS_MEASUREMENT)(
+  it.skipIf(responsesModel || !process.env.MAX_LIVE_SKILLS_MEASUREMENT)(
     "counts reconstructed prompt tokens",
     async () => {
       const measurement: unknown = JSON.parse(
-        await readFile(process.env.AUROTRONE_LIVE_SKILLS_MEASUREMENT!, "utf8"),
+        await readFile(process.env.MAX_LIVE_SKILLS_MEASUREMENT!, "utf8"),
       );
       if (!isRecord(measurement) || !isRecord(measurement.prompts)) {
         throw new Error("Expected a synthetic measurement with before/after prompts");
@@ -190,7 +190,7 @@ describeLive("Code Mode skill discovery (live)", () => {
         skillsPrompt: snapshot.prompt,
         codeModeActive: true,
         readToolName: "read",
-        promptSurface: "aurotrone_main" as const,
+        promptSurface: "max_main" as const,
         availableTools: new Set(["exec", "wait", ...targets.map(({ name }) => name)]),
         visibleTools: new Map([
           ["exec", "exec"],

@@ -57,8 +57,8 @@ it("keeps registered session-action attribution in WS diagnostics outside authen
   signal,
 }) => {
   await using state = await createStartupTestState("session-action-attribution", {
-    AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_TEST_MINIMAL_GATEWAY: undefined,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   });
   let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
   let acquisition: ReturnType<typeof startGatewayWithClient> | undefined;
@@ -72,9 +72,9 @@ it("keeps registered session-action attribution in WS diagnostics outside authen
       await state.writeJson("plugin/package.json", {
         name: pluginId,
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       });
-      await state.writeJson("plugin/aurotrone.plugin.json", {
+      await state.writeJson("plugin/max.plugin.json", {
         id: pluginId,
         activation: { onStartup: true },
         configSchema: { type: "object" },

@@ -2,16 +2,16 @@ import type {
   ensureConfiguredBindingRouteReady,
   getSessionBindingService,
   resolveConfiguredBindingRoute,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/conversation-runtime";
+import type { ResolvedAgentRoute } from "max/plugin-sdk/routing";
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import type { FeishuMessageEvent } from "./bot.js";
 import { FeishuConfigSchema } from "./config-schema.js";
 import type { parseMergeForwardContent } from "./message-content.js";
 import type { getMessageFeishu } from "./send.js";
 
-type FeishuConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["feishu"]>;
+type FeishuConfig = NonNullable<NonNullable<MaxConfig["channels"]>["feishu"]>;
 type FeishuMessage = FeishuMessageEvent["message"];
 type FeishuSender = FeishuMessageEvent["sender"];
 type TestConfigBase = Record<string, unknown> & { channels?: Record<string, unknown> };
@@ -19,7 +19,7 @@ type FeishuSecretRefPolicyCase = {
   name: string;
   provider: string;
   defaultEnv?: string;
-  providers: NonNullable<NonNullable<AurotroneConfig["secrets"]>["providers"]>;
+  providers: NonNullable<NonNullable<MaxConfig["secrets"]>["providers"]>;
   configured: boolean;
 };
 
@@ -59,8 +59,8 @@ export const feishuSecretRefPolicyCases: FeishuSecretRefPolicyCase[] = [
 export function createFeishuTestConfig(
   feishu: FeishuConfig,
   base: TestConfigBase = {},
-): AurotroneConfig {
-  return { ...base, channels: { ...base.channels, feishu } } as AurotroneConfig;
+): MaxConfig {
+  return { ...base, channels: { ...base.channels, feishu } } as MaxConfig;
 }
 
 export function sentMessage(
@@ -79,7 +79,7 @@ export function sentMessage(
   };
 }
 
-export function withFeishuRuntimeDefaults(cfg: AurotroneConfig): AurotroneConfig {
+export function withFeishuRuntimeDefaults(cfg: MaxConfig): MaxConfig {
   const defaults = FeishuConfigSchema.parse({});
   return {
     ...cfg,
@@ -103,7 +103,7 @@ export function createFeishuSecretRefPolicyConfig({
   provider,
   providers,
   defaultEnv,
-}: FeishuSecretRefPolicyCase): AurotroneConfig {
+}: FeishuSecretRefPolicyCase): MaxConfig {
   const account = (appId: string, id: string, providerAlias: string) => ({
     appId,
     appSecret: { source: "env" as const, provider: providerAlias, id },

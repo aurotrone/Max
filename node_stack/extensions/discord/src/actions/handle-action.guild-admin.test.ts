@@ -1,11 +1,11 @@
 import { ChannelType, PermissionFlagsBits, Routes } from "discord-api-types/v10";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as discordRest from "../internal/rest.js";
 import { createDiscordLoopbackRest } from "../send.test-harness.js";
 import { handleDiscordMessageAction } from "./handle-action.js";
 
-const cfg = { channels: { discord: { token: "token", groupPolicy: "open" } } } as AurotroneConfig;
+const cfg = { channels: { discord: { token: "token", groupPolicy: "open" } } } as MaxConfig;
 const { ViewChannel, SendMessages, SendMessagesInThreads } = PermissionFlagsBits;
 
 const defaultScenario = {

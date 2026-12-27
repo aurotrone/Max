@@ -9,12 +9,12 @@ const CLASSIFIED_FAILURE_DETAIL: Record<
   FailoverReason,
   readonly [cause: string, ...guidance: string[]] | undefined
 > = {
-  auth: ["Aurotrone couldn’t sign in to the model provider."],
+  auth: ["Max couldn’t sign in to the model provider."],
   auth_permanent: [
-    "Aurotrone didn’t have the access this automation needed.",
+    "Max didn’t have the access this automation needed.",
     GENERIC_FAILURE_DETAIL,
   ],
-  format: ["Aurotrone couldn’t get a usable reply.", GENERIC_FAILURE_DETAIL],
+  format: ["Max couldn’t get a usable reply.", GENERIC_FAILURE_DETAIL],
   rate_limit: ["A rate limit interrupted the model request."],
   overloaded: ["The model wasn’t available to finish this run.", CHECK_WHERE_RUN_STOPPED],
   billing: [
@@ -28,7 +28,7 @@ const CLASSIFIED_FAILURE_DETAIL: Record<
   ],
   timeout: ["The run was interrupted before it finished."],
   tls_certificate: [
-    "Aurotrone couldn’t verify the model provider’s security certificate.",
+    "Max couldn’t verify the model provider’s security certificate.",
     GENERIC_FAILURE_DETAIL,
   ],
   context_overflow: [
@@ -36,14 +36,14 @@ const CLASSIFIED_FAILURE_DETAIL: Record<
     "In Automations, choose a model that supports larger inputs.",
   ],
   model_not_found: [
-    "Aurotrone couldn’t use this automation’s model.",
+    "Max couldn’t use this automation’s model.",
     "In Automations, check this automation’s model and choose an available one.",
   ],
   session_expired: [
-    "Aurotrone couldn’t continue the session this automation uses.",
+    "Max couldn’t continue the session this automation uses.",
     GENERIC_FAILURE_DETAIL,
   ],
-  empty_response: ["Aurotrone didn’t get a reply from this run.", GENERIC_FAILURE_DETAIL],
+  empty_response: ["Max didn’t get a reply from this run.", GENERIC_FAILURE_DETAIL],
   no_error_details: ["The run failed without reporting a cause.", GENERIC_FAILURE_DETAIL],
   unclassified: undefined,
   unknown: undefined,

@@ -25,33 +25,33 @@ import { inspectCodexAudit } from "./audit-inspection.mjs";
 
 const command = process.argv[2];
 const allowBetaCompatDiagnostics =
-  process.env.AUROTRONE_CODEX_NPM_PLUGIN_ALLOW_BETA_COMPAT_DIAGNOSTICS === "1";
+  process.env.MAX_CODEX_NPM_PLUGIN_ALLOW_BETA_COMPAT_DIAGNOSTICS === "1";
 const sessionStoreContract =
-  process.env.AUROTRONE_CODEX_NPM_PLUGIN_SESSION_STORE_CONTRACT || "sqlite";
+  process.env.MAX_CODEX_NPM_PLUGIN_SESSION_STORE_CONTRACT || "sqlite";
 const bindingStoreContract =
-  process.env.AUROTRONE_CODEX_NPM_PLUGIN_BINDING_STORE_CONTRACT || "plugin-kv";
+  process.env.MAX_CODEX_NPM_PLUGIN_BINDING_STORE_CONTRACT || "plugin-kv";
 const MAX_TEXT_FILE_BYTES = readPositiveIntEnv(
-  "AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_TEXT_FILE_BYTES",
+  "MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_TEXT_FILE_BYTES",
   1024 * 1024,
 );
 const MAX_ERROR_TAIL_BYTES = readPositiveIntEnv(
-  "AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_ERROR_TAIL_BYTES",
+  "MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_ERROR_TAIL_BYTES",
   64 * 1024,
 );
 const MAX_TRANSCRIPT_FILES = readPositiveIntEnv(
-  "AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_FILES",
+  "MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_FILES",
   64,
 );
 const MAX_TRANSCRIPT_WALK_ENTRIES = readPositiveIntEnv(
-  "AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_WALK_ENTRIES",
+  "MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_WALK_ENTRIES",
   4096,
 );
 const MAX_TRANSCRIPT_SCAN_BYTES = readPositiveIntEnv(
-  "AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_SCAN_BYTES",
+  "MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_SCAN_BYTES",
   2 * 1024 * 1024,
 );
 const AGENT_TURN_TIMEOUT_SECONDS = readPositiveIntEnv(
-  "AUROTRONE_CODEX_NPM_PLUGIN_AGENT_TIMEOUT_SECONDS",
+  "MAX_CODEX_NPM_PLUGIN_AGENT_TIMEOUT_SECONDS",
   420,
 );
 const CODEX_BINDING_NAMESPACE = "app-server-thread-bindings";
@@ -109,13 +109,13 @@ function readCodexBinding(sessionId, sessionKey, entry) {
   }
   if (bindingStoreContract !== "plugin-kv") {
     throw new Error(
-      `AUROTRONE_CODEX_NPM_PLUGIN_BINDING_STORE_CONTRACT must be plugin-kv or legacy-sidecar; got ${bindingStoreContract}`,
+      `MAX_CODEX_NPM_PLUGIN_BINDING_STORE_CONTRACT must be plugin-kv or legacy-sidecar; got ${bindingStoreContract}`,
     );
   }
 
-  const dbPath = path.join(stateDir(), "state", "aurotrone.sqlite");
+  const dbPath = path.join(stateDir(), "state", "max.sqlite");
   if (!fs.existsSync(dbPath)) {
-    throw new Error(`missing Aurotrone state database: ${dbPath}`);
+    throw new Error(`missing Max state database: ${dbPath}`);
   }
   const db = new DatabaseSync(dbPath, { readOnly: true });
   try {
@@ -160,25 +160,25 @@ function readLegacySessionEntry(sessionId) {
   }
   const [sessionKey, entry] = sessionMatch;
   if (typeof entry.sessionFile !== "string" || !fs.existsSync(entry.sessionFile)) {
-    throw new Error(`missing Aurotrone session file: ${entry.sessionFile}`);
+    throw new Error(`missing Max session file: ${entry.sessionFile}`);
   }
   const transcriptLines = readTextFileBounded(
     entry.sessionFile,
-    "Aurotrone legacy session transcript",
+    "Max legacy session transcript",
     Math.min(MAX_TEXT_FILE_BYTES, MAX_TRANSCRIPT_SCAN_BYTES),
   )
     .split("\n")
     .filter((line) => line.trim());
   if (transcriptLines.length > MAX_TRANSCRIPT_WALK_ENTRIES) {
     throw new Error(
-      `Aurotrone transcript exceeded ${MAX_TRANSCRIPT_WALK_ENTRIES} events for ${sessionId}`,
+      `Max transcript exceeded ${MAX_TRANSCRIPT_WALK_ENTRIES} events for ${sessionId}`,
     );
   }
   const transcriptEvents = transcriptLines.map((line, index) => {
     try {
       return JSON.parse(line);
     } catch {
-      throw new Error(`invalid Aurotrone legacy transcript event ${index + 1} for ${sessionId}`);
+      throw new Error(`invalid Max legacy transcript event ${index + 1} for ${sessionId}`);
     }
   });
   return {
@@ -195,10 +195,10 @@ function readSessionEntry(sessionId) {
   }
   if (sessionStoreContract !== "sqlite") {
     throw new Error(
-      `AUROTRONE_CODEX_NPM_PLUGIN_SESSION_STORE_CONTRACT must be sqlite or legacy-json; got ${sessionStoreContract}`,
+      `MAX_CODEX_NPM_PLUGIN_SESSION_STORE_CONTRACT must be sqlite or legacy-json; got ${sessionStoreContract}`,
     );
   }
-  const dbPath = path.join(stateDir(), "agents", "main", "agent", "aurotrone-agent.sqlite");
+  const dbPath = path.join(stateDir(), "agents", "main", "agent", "max-agent.sqlite");
   if (!fs.existsSync(dbPath)) {
     throw new Error(`missing agent session database: ${dbPath}`);
   }
@@ -232,16 +232,16 @@ function readSessionEntry(sessionId) {
         !Number.isSafeInteger(transcriptSummary.event_count) ||
         !Number.isSafeInteger(transcriptSummary.transcript_bytes)
       ) {
-        throw new Error(`invalid Aurotrone transcript summary for ${sessionId}`);
+        throw new Error(`invalid Max transcript summary for ${sessionId}`);
       }
       if (transcriptSummary.event_count > MAX_TRANSCRIPT_WALK_ENTRIES) {
         throw new Error(
-          `Aurotrone transcript exceeded ${MAX_TRANSCRIPT_WALK_ENTRIES} events for ${sessionId}`,
+          `Max transcript exceeded ${MAX_TRANSCRIPT_WALK_ENTRIES} events for ${sessionId}`,
         );
       }
       if (transcriptSummary.transcript_bytes > MAX_TRANSCRIPT_SCAN_BYTES) {
         throw new Error(
-          `Aurotrone transcript exceeded ${MAX_TRANSCRIPT_SCAN_BYTES} bytes for ${sessionId}`,
+          `Max transcript exceeded ${MAX_TRANSCRIPT_SCAN_BYTES} bytes for ${sessionId}`,
         );
       }
       const transcriptRows = db
@@ -258,7 +258,7 @@ function readSessionEntry(sessionId) {
         transcriptBytes += Buffer.byteLength(eventJson);
         if (transcriptBytes > MAX_TRANSCRIPT_SCAN_BYTES) {
           throw new Error(
-            `Aurotrone transcript exceeded ${MAX_TRANSCRIPT_SCAN_BYTES} bytes for ${sessionId}`,
+            `Max transcript exceeded ${MAX_TRANSCRIPT_SCAN_BYTES} bytes for ${sessionId}`,
           );
         }
         return JSON.parse(eventJson);
@@ -288,7 +288,7 @@ function configure() {
   const state = stateDir();
   const cfgPath = configPath();
   const cfg = fs.existsSync(cfgPath) ? readJson(cfgPath) : {};
-  if (process.env.AUROTRONE_CODEX_NPM_PLUGIN_AUDIT_IDENTITY === "1") {
+  if (process.env.MAX_CODEX_NPM_PLUGIN_AUDIT_IDENTITY === "1") {
     cfg.logging = {
       ...cfg.logging,
       audit: { ...cfg.logging?.audit, enabled: true, executionIdentity: true },
@@ -379,9 +379,9 @@ function normalizePluginSpec(spec) {
 }
 
 function assertPlugin() {
-  const spec = process.argv[3] || "npm:@aurotrone/codex";
-  const list = readJson("/tmp/aurotrone-codex-plugins-list.json");
-  const inspect = readJson("/tmp/aurotrone-codex-plugin-inspect.json");
+  const spec = process.argv[3] || "npm:@max/codex";
+  const list = readJson("/tmp/max-codex-plugins-list.json");
+  const inspect = readJson("/tmp/max-codex-plugin-inspect.json");
   const plugin = (list.plugins || []).find((entry) => entry.id === "codex");
   if (!plugin) {
     throw new Error("codex plugin not found in plugins list --json output");
@@ -455,7 +455,7 @@ function codexInstallPath() {
 }
 
 function codexNpmProjectRoot() {
-  return npmProjectRootForInstalledPackage(codexInstallPath(), "@aurotrone/codex");
+  return npmProjectRootForInstalledPackage(codexInstallPath(), "@max/codex");
 }
 
 function findCodexPackageJson(packageName) {
@@ -468,19 +468,19 @@ function assertNpmDeps(options = {}) {
   const installPath = codexInstallPath();
   const pluginPackageJson = path.join(installPath, "package.json");
   if (!fs.existsSync(pluginPackageJson)) {
-    throw new Error(`missing npm-installed @aurotrone/codex package.json: ${pluginPackageJson}`);
+    throw new Error(`missing npm-installed @max/codex package.json: ${pluginPackageJson}`);
   }
   assertPathInside(npmRoot, installPath, "codex plugin install path");
   assertPathInside(npmRoot, pluginPackageJson, "codex plugin package");
 
   const pluginPackage = readJson(pluginPackageJson);
-  if (pluginPackage.name !== "@aurotrone/codex") {
+  if (pluginPackage.name !== "@max/codex") {
     throw new Error(`unexpected codex package name: ${pluginPackage.name}`);
   }
 
   const openAiCodexPackageJson = findCodexPackageJson("@openai/codex");
   if (!openAiCodexPackageJson) {
-    throw new Error("missing @openai/codex dependency under .aurotrone/npm");
+    throw new Error("missing @openai/codex dependency under .max/npm");
   }
 
   assertCodexReleasePackageContract({
@@ -528,7 +528,7 @@ function printCodexBin() {
 
 function assertPreflight() {
   const marker = process.argv[3];
-  const output = readTextFileBounded("/tmp/aurotrone-codex-preflight.log", "Codex preflight log");
+  const output = readTextFileBounded("/tmp/max-codex-preflight.log", "Codex preflight log");
   if (!output.includes(marker)) {
     throw new Error(`Codex CLI preflight did not contain ${marker}:\n${output}`);
   }
@@ -597,7 +597,7 @@ function assertNativeCodexSessionEvidence(params) {
   return matchingEvidence;
 }
 
-function extractAurotroneToolTimeline(transcriptEvents) {
+function extractMaxToolTimeline(transcriptEvents) {
   const timeline = [];
   for (const event of transcriptEvents) {
     const message = event?.type === "message" ? event.message : undefined;
@@ -647,7 +647,7 @@ function findToolResult(timeline, call, beforeIndex = Number.POSITIVE_INFINITY, 
 }
 
 function assertFollowthroughTranscript({ transcriptEvents, progressMarker, completeMarker }) {
-  const timeline = extractAurotroneToolTimeline(transcriptEvents);
+  const timeline = extractMaxToolTimeline(transcriptEvents);
   const markerCalls = timeline.flatMap((entry) => {
     if (entry.type !== "call" || entry.name !== "message") {
       return [];
@@ -746,13 +746,13 @@ function assertFollowthroughTranscript({ transcriptEvents, progressMarker, compl
 }
 
 function assertAgentTurnEvidence({ marker, sessionId, modelRef, stdoutPath, stderrPath }) {
-  const stdout = readTextFileBounded(stdoutPath, "Aurotrone agent JSON");
-  const stderr = readTextFileTail(stderrPath, "Aurotrone agent stderr");
+  const stdout = readTextFileBounded(stdoutPath, "Max agent JSON");
+  const stderr = readTextFileTail(stderrPath, "Max agent stderr");
   const response = JSON.parse(stdout);
   const text = extractAgentReplyTexts(JSON.stringify(response)).join("\n");
   if (!text.includes(marker)) {
     throw new Error(
-      `Aurotrone agent reply did not contain ${marker}:\nstdout=${stdout}\nstderr=${stderr}`,
+      `Max agent reply did not contain ${marker}:\nstdout=${stdout}\nstderr=${stderr}`,
     );
   }
   const expectedProvider = modelRef.split("/")[0] || "codex";
@@ -771,7 +771,7 @@ function assertAgentTurnEvidence({ marker, sessionId, modelRef, stdoutPath, stde
     throw new Error(`unexpected session model override: ${entry.modelOverride}`);
   }
   if (transcriptEventCount < 1) {
-    throw new Error(`missing Aurotrone transcript events for ${sessionId}`);
+    throw new Error(`missing Max transcript events for ${sessionId}`);
   }
 
   const binding = readCodexBinding(sessionId, sessionKey, entry);
@@ -811,8 +811,8 @@ function assertAgentTurn() {
     marker: process.argv[3],
     sessionId: process.argv[4],
     modelRef: process.argv[5],
-    stdoutPath: "/tmp/aurotrone-codex-agent.json",
-    stderrPath: "/tmp/aurotrone-codex-agent.err",
+    stdoutPath: "/tmp/max-codex-agent.json",
+    stderrPath: "/tmp/max-codex-agent.err",
   });
 }
 
@@ -821,11 +821,11 @@ function assertAudit() {
   if (!marker) {
     throw new Error("assert-audit requires a private reply marker");
   }
-  const cliPath = process.env.AUROTRONE_E2E_CLI_BIN;
+  const cliPath = process.env.MAX_E2E_CLI_BIN;
   if (!cliPath) {
-    throw new Error("assert-audit requires the installed AUROTRONE_E2E_CLI_BIN");
+    throw new Error("assert-audit requires the installed MAX_E2E_CLI_BIN");
   }
-  const database = new DatabaseSync(path.join(stateDir(), "state", "aurotrone.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir(), "state", "max.sqlite"), {
     readOnly: true,
   });
   let selectors;
@@ -859,7 +859,7 @@ function diagnoseFollowthrough(sessionId = process.argv[3]) {
   let diagnostic;
   try {
     const { sessionKey, transcriptEvents } = readSessionEntry(sessionId);
-    const timeline = extractAurotroneToolTimeline(transcriptEvents);
+    const timeline = extractMaxToolTimeline(transcriptEvents);
     const calls = timeline.filter((entry) => entry.type === "call" && entry.name === "message");
     diagnostic = {
       status: "available",
@@ -898,9 +898,9 @@ function assertFollowthrough() {
     throw new Error(`expected three follow-through input paths, got ${inputPaths.length}`);
   }
 
-  const stdoutPath = "/tmp/aurotrone-codex-followthrough.json";
-  const stderrPath = "/tmp/aurotrone-codex-followthrough.err";
-  const response = JSON.parse(readTextFileBounded(stdoutPath, "Aurotrone follow-through JSON"));
+  const stdoutPath = "/tmp/max-codex-followthrough.json";
+  const stderrPath = "/tmp/max-codex-followthrough.err";
+  const response = JSON.parse(readTextFileBounded(stdoutPath, "Max follow-through JSON"));
   const replyTexts = (response.payloads || [])
     .map((payload) => (payload && typeof payload.text === "string" ? payload.text.trim() : ""))
     .filter(Boolean);
@@ -944,7 +944,7 @@ function assertUninstalled() {
       `codex install record still exists after uninstall: ${JSON.stringify(records.codex)}`,
     );
   }
-  const list = readJson("/tmp/aurotrone-codex-plugins-list-after-uninstall.json");
+  const list = readJson("/tmp/max-codex-plugins-list-after-uninstall.json");
   const plugin = (list.plugins || []).find((entry) => entry.id === "codex");
   if (plugin?.status === "loaded" || plugin?.enabled === true) {
     throw new Error(`codex plugin still loaded/enabled after uninstall: ${JSON.stringify(plugin)}`);
@@ -962,15 +962,15 @@ function assertAgentError() {
   const status = Number(process.argv[3]);
   if (!Number.isInteger(status) || status === 0) {
     throw new Error(
-      `expected Aurotrone agent to fail after Codex uninstall, got status ${process.argv[3]}`,
+      `expected Max agent to fail after Codex uninstall, got status ${process.argv[3]}`,
     );
   }
   const stdout = readTextFileTail(
-    "/tmp/aurotrone-codex-agent-after-uninstall.json",
+    "/tmp/max-codex-agent-after-uninstall.json",
     "post-uninstall agent stdout",
   );
   const stderr = readTextFileTail(
-    "/tmp/aurotrone-codex-agent-after-uninstall.err",
+    "/tmp/max-codex-agent-after-uninstall.err",
     "post-uninstall agent stderr",
   );
   const failure = stdout ? JSON.parse(stdout) : null;

@@ -42,12 +42,12 @@ describe("exec control command guard", () => {
   });
 
   it.each([
-    ['echo hi; aurotrone channels login\n"', "channel-login", /interactive Aurotrone channel login/],
+    ['echo hi; max channels login\n"', "channel-login", /interactive Max channel login/],
     ["ls !(*.txt); /approve abc allow-once", "approve", /exec cannot run \/approve/],
     [
-      "echo ${${x%.*}##*/}; aurotrone channels login",
+      "echo ${${x%.*}##*/}; max channels login",
       "channel-login",
-      /interactive Aurotrone channel login/,
+      /interactive Max channel login/,
     ],
   ] as const)(
     "checks commands recovered from a partial parse: %s",
@@ -75,7 +75,7 @@ describe("exec control command guard", () => {
       "unsupported-control-character",
     );
     await expect(
-      detectUnsafeExecControlShellCommand("Write-Output 1\raurotrone channels login", {
+      detectUnsafeExecControlShellCommand("Write-Output 1\rmax channels login", {
         platform: "win32",
       }),
     ).resolves.toBe("unsupported-control-character");
@@ -100,9 +100,9 @@ describe("exec control command guard", () => {
       String.raw`printf 'a\rb'`,
       String.raw`printf $'a\vb'`,
       "printf 'a\tb\n'",
-      `printf '%s' 'a # /approve abc123 allow-once' "aurotrone channels login"`,
+      `printf '%s' 'a # /approve abc123 allow-once' "max channels login"`,
       "echo ok # /approve abc123 allow-once",
-      "cat <<'EOF'\n\t/approve abc123 allow-once\naurotrone channels login\nEOF",
+      "cat <<'EOF'\n\t/approve abc123 allow-once\nmax channels login\nEOF",
     ]) {
       await expect(detectUnsafeExecControlShellCommand(command)).resolves.toBe(null);
     }

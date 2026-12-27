@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-const stateDir = process.env.AUROTRONE_STATE_DIR;
+const stateDir = process.env.MAX_STATE_DIR;
 assert(stateDir, "isolated state directory required");
 const legacyPath = path.join(stateDir, "exec-approvals.json");
 const defaults = {
@@ -47,7 +47,7 @@ if (mode === "seed") {
   fs.mkdirSync(stateDir, { recursive: true });
   fs.writeFileSync(legacyPath, `${JSON.stringify(canonical, null, 2)}\n`, { mode: 0o600 });
 } else {
-  const db = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
+  const db = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"));
   try {
     const row = db
       .prepare("SELECT * FROM exec_approvals_config WHERE config_key = 'current'")

@@ -104,7 +104,7 @@ function readDoctorStartup<T>(
       60_000,
       () => {
         throw new Error(
-          `Doctor startup timed out after 60000ms (${phase}). Retry with AUROTRONE_DEBUG=1 aurotrone doctor --lint; if it still stalls, capture a Node diagnostic report before retrying repairs.`,
+          `Doctor startup timed out after 60000ms (${phase}). Retry with MAX_DEBUG=1 max doctor --lint; if it still stalls, capture a Node diagnostic report before retrying repairs.`,
         );
       },
       { signal },
@@ -123,10 +123,10 @@ export async function prepareDoctorHealthFlow(
     exit: createNonExitingRuntime().exit,
   };
   const stateDirExistedAtStart = stateDirectoryExistsAtDoctorStart();
-  showIntro("Aurotrone doctor");
+  showIntro("Max doctor");
   const root = await readDoctorStartup("package root", async (signal) => {
-    const { resolveAurotronePackageRoot } = await import("../infra/aurotrone-root.js");
-    return resolveAurotronePackageRoot({
+    const { resolveMaxPackageRoot } = await import("../infra/max-root.js");
+    return resolveMaxPackageRoot({
       moduleUrl: import.meta.url,
       argv1: process.argv[1],
       cwd: process.cwd(),
@@ -308,9 +308,9 @@ export async function prepareDoctorStateSchema(
 export async function checkDoctorStateDatabaseRepairPending(
   integrityCheck: "quick" | "full" | undefined,
 ): Promise<DoctorMaintenancePending> {
-  const { checkAurotroneStateDatabaseRepairPending } =
-    await import("../state/aurotrone-state-db-repair-pending.js");
-  return checkAurotroneStateDatabaseRepairPending({ env: process.env, integrityCheck });
+  const { checkMaxStateDatabaseRepairPending } =
+    await import("../state/max-state-db-repair-pending.js");
+  return checkMaxStateDatabaseRepairPending({ env: process.env, integrityCheck });
 }
 
 export async function repairDoctorStateDatabase(
@@ -318,13 +318,13 @@ export async function repairDoctorStateDatabase(
   integrityCheck: "quick" | "full" | undefined,
 ) {
   const {
-    repairAurotroneStateDatabaseIndexesForDoctor,
-    repairAurotroneStateDatabaseReadabilityForDoctor,
-  } = await import("../state/aurotrone-state-db.js");
+    repairMaxStateDatabaseIndexesForDoctor,
+    repairMaxStateDatabaseReadabilityForDoctor,
+  } = await import("../state/max-state-db.js");
   let repairedState = false;
   for (const repair of [
-    repairAurotroneStateDatabaseIndexesForDoctor,
-    repairAurotroneStateDatabaseReadabilityForDoctor,
+    repairMaxStateDatabaseIndexesForDoctor,
+    repairMaxStateDatabaseReadabilityForDoctor,
   ]) {
     const result = await repair({ env: process.env, integrityCheck });
     repairedState ||= result.changes.length > 0;
@@ -343,13 +343,13 @@ export async function checkDoctorRuntimeChecksPending(
   root: string | null,
   prompter: Pick<DoctorPrompter, "repairMode">,
 ): Promise<DoctorMaintenancePending> {
-  const [{ getAurotroneDatabaseMaintenanceScope }, { hasUpdateDoctorMigrationCapture }] =
+  const [{ getMaxDatabaseMaintenanceScope }, { hasUpdateDoctorMigrationCapture }] =
     await Promise.all([
-      import("../state/aurotrone-state-maintenance-context.js"),
+      import("../state/max-state-maintenance-context.js"),
       import("../infra/update-doctor-migration-context.js"),
     ]);
   if (
-    getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance &&
+    getMaxDatabaseMaintenanceScope()?.ownsSchemaMaintenance &&
     hasUpdateDoctorMigrationCapture()
   ) {
     return "undecidable";
@@ -383,16 +383,16 @@ export async function prepareDoctorRuntimeChecks(
 ) {
   const measure: DoctorProgressMeasure = (label, run) =>
     withDoctorProgress(formatDoctorProgressPhase(label), run, options.json !== true);
-  const { getAurotroneDatabaseMaintenanceScope } =
-    await import("../state/aurotrone-state-maintenance-context.js");
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const { getMaxDatabaseMaintenanceScope } =
+    await import("../state/max-state-maintenance-context.js");
+  const maintenance = getMaxDatabaseMaintenanceScope();
   if (maintenance?.ownsSchemaMaintenance) {
     const { hasUpdateDoctorMigrationCapture } =
       await import("../infra/update-doctor-migration-context.js");
-    const { resolveAurotroneStateSqlitePath } = await import("../state/aurotrone-state-db.paths.js");
-    if (hasUpdateDoctorMigrationCapture() && fs.existsSync(resolveAurotroneStateSqlitePath())) {
-      const { openAurotroneStateDatabaseForDoctor } = await import("../state/aurotrone-state-db.js");
-      await openAurotroneStateDatabaseForDoctor();
+    const { resolveMaxStateSqlitePath } = await import("../state/max-state-db.paths.js");
+    if (hasUpdateDoctorMigrationCapture() && fs.existsSync(resolveMaxStateSqlitePath())) {
+      const { openMaxStateDatabaseForDoctor } = await import("../state/max-state-db.js");
+      await openMaxStateDatabaseForDoctor();
       maintenance.assertAdmission();
     }
   }
@@ -406,9 +406,9 @@ export async function prepareDoctorRuntimeChecks(
   const schemas = deletionJournal.schemas;
   const { checkDoctorSqliteNoCowPending, inspectDoctorSqliteNoCow } =
     await import("../commands/doctor-sqlite-nocow.js");
-  const { resolveAurotroneStateSqlitePath } = await import("../state/aurotrone-state-db.paths.js");
+  const { resolveMaxStateSqlitePath } = await import("../state/max-state-db.paths.js");
   const nocow = inspectDoctorSqliteNoCow([
-    resolveAurotroneStateSqlitePath(),
+    resolveMaxStateSqlitePath(),
     ...(schemas.agentDatabaseMigrationDiscovery?.discovery.targets.map((target) => target.path) ??
       []),
   ]);
@@ -431,15 +431,15 @@ export async function prepareDoctorRuntimeChecks(
       const { repaired, failed } = await repairPublishedPnpmLaunchers({ root });
       for (const repair of repaired) {
         runtime.log(
-          `Repaired the aurotrone launcher ${repair.file}: it still pointed at the removed update stage ${repair.stage}.`,
+          `Repaired the max launcher ${repair.file}: it still pointed at the removed update stage ${repair.stage}.`,
         );
       }
       for (const { file, error } of failed) {
         runtime.log(
-          `The aurotrone launcher ${file} still points at a removed update stage and could not be repaired (${formatErrorMessage(error)}). Recreate it with \`pnpm add -g --allow-build=aurotrone aurotrone@<installed-version>\` as the account that owns the pnpm install.`,
+          `The max launcher ${file} still points at a removed update stage and could not be repaired (${formatErrorMessage(error)}). Recreate it with \`pnpm add -g --allow-build=max max@<installed-version>\` as the account that owns the pnpm install.`,
         );
       }
-      if (repaired.length > 0 && isTruthyEnvValue(process.env.AUROTRONE_UPDATE_IN_PROGRESS)) {
+      if (repaired.length > 0 && isTruthyEnvValue(process.env.MAX_UPDATE_IN_PROGRESS)) {
         const { resolveShippedRestartNotice } =
           await import("../cli/update-cli/update-refused-restart-recovery.js");
         restartNotice = await resolveShippedRestartNotice({

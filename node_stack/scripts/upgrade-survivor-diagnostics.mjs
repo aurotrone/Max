@@ -8,7 +8,7 @@ try {
   }
   const { redactSensitiveText } = await import("../src/logging/redact.ts");
   const failure = publishDiagnostics(artifactRoot, destination, redactSensitiveText, outcome);
-  if (failure && process.env.AUROTRONE_DOCKER_FAILURE_METADATA_FD === "3") {
+  if (failure && process.env.MAX_DOCKER_FAILURE_METADATA_FD === "3") {
     try {
       writeSync(3, `${JSON.stringify(failure)}\n`);
     } catch {

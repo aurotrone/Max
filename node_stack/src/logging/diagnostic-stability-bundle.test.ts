@@ -29,7 +29,7 @@ describe("diagnostic stability bundles", () => {
   }
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-stability-bundle-"));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-stability-bundle-"));
     resetStabilityBundleTestState();
   });
 
@@ -788,12 +788,12 @@ describe("diagnostic stability bundles", () => {
     {
       name: "public version metadata and maximum generated build id",
       identity: {
-        aurotroneVersion: "2026.4.22-beta.1+fixture",
+        maxVersion: "2026.4.22-beta.1+fixture",
         buildId: "b".repeat(96),
         commit: "abcdef0",
       },
       expected: {
-        aurotroneVersion: "2026.4.22-beta.1+fixture",
+        maxVersion: "2026.4.22-beta.1+fixture",
         buildId: "b".repeat(96),
         commit: "abcdef0",
       },
@@ -801,7 +801,7 @@ describe("diagnostic stability bundles", () => {
     {
       name: "unsafe imported identity",
       identity: {
-        aurotroneVersion: "version\nsecret",
+        maxVersion: "version\nsecret",
         buildId: "/private/build",
         commit: "not-a-commit",
       },
@@ -810,7 +810,7 @@ describe("diagnostic stability bundles", () => {
     {
       name: "overlong imported identity",
       identity: {
-        aurotroneVersion: "v".repeat(257),
+        maxVersion: "v".repeat(257),
         buildId: "b".repeat(97),
         commit: "a".repeat(41),
       },

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { createRequireRecord } from "../../../../test/helpers/record.js";
@@ -133,7 +133,7 @@ it.each(
     const reply = {
       role: "assistant",
       content: "Latest visible reply",
-      __aurotrone: { id: "latest", seq: 605 },
+      __max: { id: "latest", seq: 605 },
     };
     const queued = {
       id: "replayed-outbox",
@@ -227,7 +227,7 @@ describe("chat attachment terminal retirement", () => {
       chatMessage: "summarize",
       chatAttachments: presentedAttachments,
     });
-    sessionStorage.setItem("aurotrone.control.outboxTab.v1", "test-outbox-tab");
+    sessionStorage.setItem("max.control.outboxTab.v1", "test-outbox-tab");
     const stopSource = chatOutboxOwner(source).subscribe(source);
     let stopVisible = () => {};
     let stopInactive = () => {};

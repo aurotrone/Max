@@ -173,10 +173,10 @@ it(
   "serves a non-admin automation notice only its own reads at the final effect",
   { timeout: 240_000 },
   async ({ signal, onTestFinished }) => {
-    const home = tempDirs.make("aurotrone-system-turn-read-boundaries-");
-    const stateDir = path.join(home, ".aurotrone");
+    const home = tempDirs.make("max-system-turn-read-boundaries-");
+    const stateDir = path.join(home, ".max");
     const workspaceDir = path.join(home, "workspace");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await Promise.all([
       fs.mkdir(stateDir, { recursive: true, mode: 0o700 }),
       fs.mkdir(workspaceDir, { recursive: true }),
@@ -243,12 +243,12 @@ it(
     const env = {
       ...isolatedGatewayEnv,
       HOME: home,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_GATEWAY_TOKEN: token,
-      AUROTRONE_SKIP_CRON: "0",
-      AUROTRONE_CONFIG_PATH: undefined,
-      AUROTRONE_GATEWAY_URL: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_STATE_DIR: stateDir,
+      MAX_GATEWAY_TOKEN: token,
+      MAX_SKIP_CRON: "0",
+      MAX_CONFIG_PATH: undefined,
+      MAX_GATEWAY_URL: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
       ALL_PROXY: undefined,
       HTTP_PROXY: undefined,
       HTTPS_PROXY: undefined,
@@ -370,7 +370,7 @@ it(
                   break;
                 case 11:
                   expect(outputs.get("update")).toContain(
-                    "Aurotrone did not run other automations actions.",
+                    "Max did not run other automations actions.",
                   );
                   call("automations", "remove", { action: "remove", jobId: owned() });
                   break;
@@ -429,7 +429,7 @@ it(
         cfg.agents!.defaults!.workspace = workspaceDir;
         cfg.agents!.defaults!.models = {
           "mock-openai/qa-read-boundaries": {
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             params: { transport: "sse", openaiWsWarmup: false },
           },
         };
@@ -571,9 +571,9 @@ it(
           [jobs.owned.id, jobs.closing.id].toSorted(),
         );
         for (const id of ["update", "remove", "add", "run", "status"]) {
-          expect(outputs.get(id)).toContain("Aurotrone did not run other automations actions.");
+          expect(outputs.get(id)).toContain("Max did not run other automations actions.");
         }
-        expect(outputs.get("gateway")).toContain("Aurotrone did not run gateway.");
+        expect(outputs.get("gateway")).toContain("Max did not run gateway.");
         expect(removedOutcome).toMatchObject({
           id: jobs.owned.id,
           ok: false,

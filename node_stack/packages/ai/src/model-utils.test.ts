@@ -21,7 +21,7 @@ describe("clampThinkingLevel", () => {
     const model = makeModel(
       { max: null },
       {
-        api: "aurotrone-openai-responses-transport",
+        api: "max-openai-responses-transport",
         compat: {
           supportedReasoningEfforts: ["ProviderLow", "ProviderHigh"],
           reasoningEffortMap: { high: "ProviderLow", MAX: "ProviderHigh" },
@@ -41,7 +41,7 @@ describe("clampThinkingLevel", () => {
   });
 
   it.each([
-    { api: "aurotrone-openai-completions-transport", compat: { supportsReasoningEffort: false } },
+    { api: "max-openai-completions-transport", compat: { supportsReasoningEffort: false } },
   ])(
     "does not expose mapped extended levels when scalar effort is disabled: $api $compat",
     ({ api, compat }) => {

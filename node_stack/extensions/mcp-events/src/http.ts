@@ -1,12 +1,12 @@
 import type { IncomingHttpHeaders } from "node:http";
-import { sendJsonWithoutCharset } from "aurotrone/plugin-sdk/http-response-runtime";
-import type { AurotronePluginHttpRouteHandler } from "aurotrone/plugin-sdk/plugin-entry";
+import { sendJsonWithoutCharset } from "max/plugin-sdk/http-response-runtime";
+import type { MaxPluginHttpRouteHandler } from "max/plugin-sdk/plugin-entry";
 import {
   createWebhookInFlightLimiter,
   isRequestBodyLimitError,
   readRequestBodyWithLimit,
   sendHttpRequestRejection,
-} from "aurotrone/plugin-sdk/webhook-request-guards";
+} from "max/plugin-sdk/webhook-request-guards";
 import {
   CALLBACK_PREFIX,
   CallbackError,
@@ -21,7 +21,7 @@ import { isAuthorityUnavailable } from "./source-authority.js";
 
 export function createCallbackHandler(
   getService: () => McpEventsService | undefined,
-): AurotronePluginHttpRouteHandler {
+): MaxPluginHttpRouteHandler {
   const limiter = createWebhookInFlightLimiter({ maxInFlightPerKey: 32, maxTrackedKeys: 1 });
   return async (req, res) => {
     const pathname = new URL(req.url ?? "/", "http://callback.invalid").pathname;

@@ -1,9 +1,9 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/config.js";
+} from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/config.js";
 import {
   findConfiguredProviderModel,
   resolveMergedModelProviderConfig,
@@ -26,7 +26,7 @@ import {
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import { getPluginRuntimeLoadContext } from "../plugins/runtime/load-context.js";
 import { resolveAgentDir, resolveAgentWorkspaceDir, resolveSessionAgentId } from "./agent-scope.js";
-import { createAurotroneCodingToolsInternalAsync } from "./agent-tools.async.js";
+import { createMaxCodingToolsInternalAsync } from "./agent-tools.async.js";
 import { prepareConversationCapabilityProfile } from "./conversation-capability-profile.js";
 import { resolveModelAsync } from "./embedded-agent-runner/model.js";
 import { resolveBundledStaticCatalogModel } from "./embedded-agent-runner/model.static-catalog.js";
@@ -62,16 +62,16 @@ function policyDeniesTool(policy: { deny?: string[] } | undefined, toolName: str
   return (
     listIncludesTool(policy?.deny, toolName) ||
     listIncludesTool(policy?.deny, "group:ui") ||
-    listIncludesTool(policy?.deny, "group:aurotrone")
+    listIncludesTool(policy?.deny, "group:max")
   );
 }
 
-function hasExplicitBrowserIntent(cfg: AurotroneConfig): boolean {
+function hasExplicitBrowserIntent(cfg: MaxConfig): boolean {
   return cfg.browser?.enabled !== false && Boolean(cfg.browser || cfg.plugins?.entries?.browser);
 }
 
 function buildToolInventoryNotices(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   profile: string;
   entries: EffectiveToolInventoryEntry[];
   effectivePolicy: Awaited<ReturnType<typeof prepareConversationCapabilityProfile>>["policy"];
@@ -133,7 +133,7 @@ function buildToolInventoryNotices(params: {
 }
 
 export function resolveStaticToolInventoryRuntimeModelContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;
@@ -224,7 +224,7 @@ type ToolInventoryRuntimeModelContext = ReturnType<
 >;
 
 async function withGatewayToolInventoryScope<T>(
-  config: AurotroneConfig,
+  config: MaxConfig,
   workspaceDir: string,
   run: () => Promise<T>,
 ): Promise<T> {
@@ -382,13 +382,13 @@ export async function resolveEffectiveToolInventory(
   }
   let githubPreviewUnavailable = false;
   const effectiveTools = await withGatewayToolInventoryScope(params.cfg, workspaceDir, async () => {
-    const tools = await createAurotroneCodingToolsInternalAsync(
+    const tools = await createMaxCodingToolsInternalAsync(
       {
         ...params,
         conversationCapabilityProfile: capabilityProfile,
         githubPublicationPreview: true,
         githubPublicationConfigurationAware:
-          !params.agentRuntime || params.agentRuntime === "aurotrone" ? true : undefined,
+          !params.agentRuntime || params.agentRuntime === "max" ? true : undefined,
         agentId,
         workspaceDir,
         agentDir,
@@ -426,7 +426,7 @@ export async function resolveEffectiveToolInventory(
       githubPreviewUnavailable
         ? []
         : loadBundledPluginPublicSurfaceModuleSync<{
-            filterDynamicToolNames: (names: readonly string[], config: AurotroneConfig) => string[];
+            filterDynamicToolNames: (names: readonly string[], config: MaxConfig) => string[];
           }>(surface).filterDynamicToolNames(githubToolNames, params.cfg),
     );
     const excluded = new Set(

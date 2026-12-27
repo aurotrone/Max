@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 type ProviderIndexEntry = {
@@ -11,7 +11,7 @@ type ProviderIndex = {
 };
 
 const indexes = resolveGlobalSingleton(
-  Symbol.for("aurotrone.providerRegistryIndexes"),
+  Symbol.for("max.providerRegistryIndexes"),
   () => new WeakMap<readonly ProviderIndexEntry[], ProviderIndex>(),
 );
 

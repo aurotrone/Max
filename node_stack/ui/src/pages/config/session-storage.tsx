@@ -1,9 +1,9 @@
 import {
   DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS,
   isGatewayProtocolResponseError,
-} from "@aurotrone/gateway-client/browser";
-import type { SessionsStorageStatusResult } from "@aurotrone/gateway-protocol";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-client/browser";
+import type { SessionsStorageStatusResult } from "@max/gateway-protocol";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { JSX } from "@solidjs/web";
 import {
   Errored,
@@ -391,7 +391,7 @@ export function SessionStorageSettings(props: SettingsProps) {
 
   const status = () => result()?.status;
   return (
-    <aurotrone-session-storage-settings>
+    <max-session-storage-settings>
       <SettingsPage>
         <div class="settings-stack" id={SESSION_STORAGE_SETTINGS_TARGET_ID}>
           <SettingsSection
@@ -512,7 +512,7 @@ export function SessionStorageSettings(props: SettingsProps) {
           </SettingsSection>
           <p class="settings-page__intro">{t("configView.sessionStorage.backupHint")}</p>
           <LearnMoreLink
-            url={"https://docs.aurotrone.ai/gateway/config-agents/sessions#cold-storage"}
+            url={"https://docs.max.ai/gateway/config-agents/sessions#cold-storage"}
           />
           <BackupsSettings />
         </div>
@@ -527,6 +527,6 @@ export function SessionStorageSettings(props: SettingsProps) {
           {props.buildEditor?.()}
         </SettingsDisclosure>
       </div>
-    </aurotrone-session-storage-settings>
+    </max-session-storage-settings>
   );
 }

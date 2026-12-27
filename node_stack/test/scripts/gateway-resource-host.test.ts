@@ -45,7 +45,7 @@ it.skipIf(unsupportedHost).each([
     const succeeds = errors.length === 0;
     const receipt = await runCase(
       async ({ env }) => {
-        expect(env.AUROTRONE_KITCHEN_SINK_PERSONALITY).toBeUndefined();
+        expect(env.MAX_KITCHEN_SINK_PERSONALITY).toBeUndefined();
         env.FIXTURE_EXIT_CODE = exitCode;
         env.FIXTURE_STOP_ERROR = stopError;
       },

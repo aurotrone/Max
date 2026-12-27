@@ -5,7 +5,7 @@ import { ensureCustomElementDefined } from "./lazy-custom-element.ts";
 
 let tagSequence = 0;
 
-const uniqueTag = () => `aurotrone-lazy-test-${++tagSequence}`;
+const uniqueTag = () => `max-lazy-test-${++tagSequence}`;
 
 function definedElement() {
   const tagName = uniqueTag();

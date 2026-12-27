@@ -1,8 +1,8 @@
 import path from "node:path";
-import { disposeRegisteredAgentHarnesses } from "aurotrone/plugin-sdk/agent-harness";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { QaRunnerTransportArtifacts } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import { disposeRegisteredAgentHarnesses } from "max/plugin-sdk/agent-harness";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { QaRunnerTransportArtifacts } from "max/plugin-sdk/qa-runner-runtime";
 import { createQaGatewayChild } from "./gateway-child.js";
 import {
   formatQaScenarioFailureSuffix,
@@ -98,7 +98,7 @@ export async function runQaFlowSuiteStandard(
     const runtimePreloads = transport.createRuntimePreloads?.();
     const activeGateway = await gateway.start({
       repoRoot,
-      command: params?.sutAurotroneCommand,
+      command: params?.sutMaxCommand,
       providerBaseUrl: activeMock ? `${activeMock.baseUrl}/v1` : undefined,
       transport,
       transportBaseUrl: lab.listenUrl,
@@ -120,7 +120,7 @@ export async function runQaFlowSuiteStandard(
         gatewayConfigPatches.length > 0 || params?.mutateConfig
           ? (cfg) => {
               const patchedConfig = gatewayConfigPatches.length
-                ? (applyQaSuiteGatewayConfigPatches(cfg, gatewayConfigPatches) as AurotroneConfig)
+                ? (applyQaSuiteGatewayConfigPatches(cfg, gatewayConfigPatches) as MaxConfig)
                 : cfg;
               return params?.mutateConfig ? params.mutateConfig(patchedConfig) : patchedConfig;
             }
@@ -148,7 +148,7 @@ export async function runQaFlowSuiteStandard(
       gateway: activeGateway,
       runtimeId:
         params?.forcedRuntime ??
-        (activeGateway.runtimeEnv?.AUROTRONE_QA_FORCE_RUNTIME === "codex" ? "codex" : "aurotrone"),
+        (activeGateway.runtimeEnv?.MAX_QA_FORCE_RUNTIME === "codex" ? "codex" : "max"),
       runtimeSelection: params?.runtimeSelection,
       outputDir,
       cfg: activeGateway.cfg,
@@ -415,7 +415,7 @@ export async function runQaFlowSuiteStandard(
     throw error;
   } finally {
     const activeEnv = env;
-    const keepTemp = process.env.AUROTRONE_QA_KEEP_TEMP === "1";
+    const keepTemp = process.env.MAX_QA_KEEP_TEMP === "1";
     const activeMock = mock;
     const cleanupFailures = await runQaFlowSuiteCleanupPlan({
       closeWebSessions: activeEnv ? () => closeQaWebSessions(activeEnv.webSessionIds) : undefined,

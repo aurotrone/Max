@@ -3,8 +3,8 @@ import { afterEach, expect, it as baseIt, vi } from "vitest";
 import { observeSqliteReadSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { runSqliteDeferredTransactionSync } from "../../infra/sqlite-transaction.js";
-import * as agentDb from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import * as agentDb from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import * as metadata from "./session-accessor.sqlite-metadata-read.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
@@ -16,7 +16,7 @@ import { createTranscriptEventInserter } from "./transcript-payload.js";
 
 const it = baseIt.extend<{ store: ReturnType<typeof createFixture> }>({
   store: async ({ task: _task }, use) =>
-    withAurotroneTestState({ label: "transcript-metadata" }, ({ env }) => use(createFixture(env))),
+    withMaxTestState({ label: "transcript-metadata" }, ({ env }) => use(createFixture(env))),
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -105,7 +105,7 @@ function createFixture(env: NodeJS.ProcessEnv, agentId = "main") {
   for (const sessionId of ["hot", "cold", "empty"]) {
     replaceSessionEntrySync(scope(sessionId), { sessionId, updatedAt: 1 });
   }
-  const database = agentDb.openAurotroneAgentDatabase(options);
+  const database = agentDb.openMaxAgentDatabase(options);
   createTranscriptEventInserter(database.db, "hot")(sessionEvent);
   database.db.exec(`
     INSERT INTO session_transcript_cold_archives
@@ -121,16 +121,16 @@ function createFixture(env: NodeJS.ProcessEnv, agentId = "main") {
     database,
     options,
     scope,
-    transaction: (run: Parameters<typeof agentDb.runAurotroneAgentWriteTransaction>[0]) =>
-      agentDb.runAurotroneAgentWriteTransaction(run, options),
+    transaction: (run: Parameters<typeof agentDb.runMaxAgentWriteTransaction>[0]) =>
+      agentDb.runMaxAgentWriteTransaction(run, options),
     read: (id = "hot") =>
       mutations.readTranscriptMutationStateInTransaction(
-        agentDb.openAurotroneAgentDatabase(options),
+        agentDb.openMaxAgentDatabase(options),
         id,
       ),
     present: (id = "hot") =>
       metadata.readSessionTranscriptMetadataInDatabase(
-        agentDb.openAurotroneAgentDatabase(options),
+        agentDb.openMaxAgentDatabase(options),
         id,
       ).present,
     batchStats: (ids: string[], includeGeneration = false) =>
@@ -273,9 +273,9 @@ it("isolates native handles and replaces closed readers", ({ store: first }) => 
       mutation(30, 40),
     ]);
   }
-  expect(agentDb.closeAurotroneAgentDatabaseByPath(first.database.path, "main")).toBe(true);
+  expect(agentDb.closeMaxAgentDatabaseByPath(first.database.path, "main")).toBe(true);
   expect(() => mutations.readTranscriptMutationStateInTransaction(first.database, "hot")).toThrow();
-  const reopened = agentDb.openAurotroneAgentDatabase(first.options);
+  const reopened = agentDb.openMaxAgentDatabase(first.options);
   expect(Object.is(reopened.db, first.database.db)).toBe(false);
   clearHot(reopened.db, 50, 60);
   expect([first.present(), first.read(), second.read()]).toEqual([

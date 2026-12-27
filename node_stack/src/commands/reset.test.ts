@@ -43,12 +43,12 @@ it.each([
 ] as const)("recommends backup for %s: %s", async (scope, expected) => {
   await run(scope, true);
   const logs = cleanup.cleanupCommandLogMessages(runtime);
-  expect(logs.some((message) => message.includes("aurotrone backup create"))).toBe(expected);
+  expect(logs.some((message) => message.includes("max backup create"))).toBe(expected);
 });
 
 it.each([
   ["state", cleanup.removeStateAndLinkedPaths, false],
-  ["workspace", cleanup.removeWorkspaceDirs, ["/tmp/.aurotrone/workspace"]],
+  ["workspace", cleanup.removeWorkspaceDirs, ["/tmp/.max/workspace"]],
 ] as const)("reports incomplete full reset when %s cleanup fails", async (kind, remove, result) => {
   remove.mockResolvedValueOnce(result);
   await expectIncomplete();

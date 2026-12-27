@@ -2,7 +2,7 @@ import type {
   PluginsCatalogBrowseParams,
   PluginsCatalogBrowseResult,
 } from "../../../packages/gateway-protocol/src/schema/plugins.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   fetchAuroHubPluginCatalog,
   fetchAuroHubPluginDetail,
@@ -19,7 +19,7 @@ import { resolveManagedPluginMetadata } from "../../plugins/management-service.j
 import type { PluginDiagnostic } from "../../plugins/manifest-types.js";
 
 export async function readArchivedApp(
-  config: AurotroneConfig,
+  config: MaxConfig,
   { pluginId, slug }: NonNullable<PluginsCatalogBrowseParams["archivedApp"]>,
   showReinstallTarget: boolean,
   requestSignal?: AbortSignal,

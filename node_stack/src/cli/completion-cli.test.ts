@@ -37,7 +37,7 @@ function optionalChoices(): Command {
 }
 
 function choiceProgram(choices: string[], flags = "--value <value>", description = "Value") {
-  return new Command().name("aurotrone").addOption(new Option(flags, description).choices(choices));
+  return new Command().name("max").addOption(new Option(flags, description).choices(choices));
 }
 
 function commandAt(program: Command, ...names: string[]): Command {
@@ -76,15 +76,15 @@ async function complete(shell: NativeShell, program: Command, line: string) {
 const literalChoices = {
   bash: [
     ["it's literal", "it\\'s"],
-    ["$(printf AUROTRONE_COMPLETION_VALUE_EXECUTED >&2)", "$("],
+    ["$(printf MAX_COMPLETION_VALUE_EXECUTED >&2)", "$("],
   ],
   fish: [
     ["it's literal", "it"],
-    ["literal $(printf AUROTRONE_COMPLETION_VALUE_EXECUTED >&2)", "literal"],
+    ["literal $(printf MAX_COMPLETION_VALUE_EXECUTED >&2)", "literal"],
   ],
   powershell: [
     ["Jane's", "Ja"],
-    ["literal $(Write-Error AUROTRONE_COMPLETION_VALUE_EXECUTED)", "literal"],
+    ["literal $(Write-Error MAX_COMPLETION_VALUE_EXECUTED)", "literal"],
   ],
 } satisfies Record<NativeShell, [string, string][]>;
 
@@ -96,7 +96,7 @@ describe("completion-cli", () => {
   ] as const) {
     nativeTest(`offers root global flags after subcommands in ${shell}`, async () => {
       const program = new Command()
-        .name("aurotrone")
+        .name("max")
         .enablePositionalOptions()
         .option("--profile <name>", "Profile")
         .option("--log-level <level>", "Log level")
@@ -106,12 +106,12 @@ describe("completion-cli", () => {
       const group = program.command("group").alias("g").option("--parent-only");
       group.command("status").option("--json");
       for (const [line, expected] of [
-        ["aurotrone g status --pr", ["--profile"]],
-        ["aurotrone group status --no-c", ["--no-color"]],
-        ["aurotrone group status --log", ["--log-level"]],
-        ["aurotrone group status --cont", ["--container"]],
-        ["aurotrone group status --root", []],
-        ["aurotrone group status --parent", []],
+        ["max g status --pr", ["--profile"]],
+        ["max group status --no-c", ["--no-color"]],
+        ["max group status --log", ["--log-level"]],
+        ["max group status --cont", ["--container"]],
+        ["max group status --root", []],
+        ["max group status --parent", []],
       ] as const) {
         expect(await complete(shell, program, line), line).toEqual(expected);
       }
@@ -119,8 +119,8 @@ describe("completion-cli", () => {
 
     if (shell !== "fish") {
       nativeTest.each([
-        ["aurotrone --mode --j", ["--json"]],
-        ["aurotrone --mode -l", ["-legacy"]],
+        ["max --mode --j", ["--json"]],
+        ["max --mode -l", ["-legacy"]],
       ])(`preserves optional choices in ${shell}: %s`, async (line, expected) => {
         expect(await complete(shell, optionalChoices(), line)).toEqual(expected);
       });
@@ -130,9 +130,9 @@ describe("completion-cli", () => {
       async (value, prefix) => {
         const program = choiceProgram([value]);
         const expected = shell === "powershell" ? `'${value.replaceAll("'", "''")}'` : value;
-        expect(await complete(shell, program, `aurotrone --value ${prefix}`)).toEqual([expected]);
+        expect(await complete(shell, program, `max --value ${prefix}`)).toEqual([expected]);
         if (shell !== "fish") {
-          expect(await complete(shell, program, `aurotrone --value=${prefix}`)).toEqual([
+          expect(await complete(shell, program, `max --value=${prefix}`)).toEqual([
             `--value=${expected}`,
           ]);
         }
@@ -141,7 +141,7 @@ describe("completion-cli", () => {
   }
 
   itUnix.each(["built-in", "root"] as const)("keeps %s zsh descriptions literal", (scope) => {
-    const program = new Command().name("aurotrone");
+    const program = new Command().name("max");
     let describedCommand: Command;
     let commandPath: string[] = [];
     if (scope === "built-in") {
@@ -152,12 +152,12 @@ describe("completion-cli", () => {
       describedCommand = program
         .command("inspect")
         .alias("review")
-        .description('Show John\'s "literal" $AUROTRONE_COMPLETION_LITERAL with `models auth list`');
+        .description('Show John\'s "literal" $MAX_COMPLETION_LITERAL with `models auth list`');
     }
     const stdout = runZshScript(
       `${getCompletionScript("zsh", program)}
-AUROTRONE_COMPLETION_LITERAL=expanded-value
-models() { printf '%s\\n' "AUROTRONE_COMPLETION_DESCRIPTION_EVALUATED:$*" >&2; }
+MAX_COMPLETION_LITERAL=expanded-value
+models() { printf '%s\\n' "MAX_COMPLETION_DESCRIPTION_EVALUATED:$*" >&2; }
 typeset -a command_path line
 command_path=(${commandPath.join(" ")})
 _arguments() {
@@ -177,7 +177,7 @@ _arguments() {
     fi
   done
 }
-_aurotrone_root_completion
+_max_root_completion
 `,
       10_000,
     );
@@ -192,24 +192,24 @@ _aurotrone_root_completion
   });
 
   itUnix("keeps zsh choice and option description boundaries literal", () => {
-    const description = "Use $AUROTRONE_STATE_DIR with `model/list` and John's profile";
+    const description = "Use $MAX_STATE_DIR with `model/list` and John's profile";
     const program = choiceProgram([
       "two words",
       'say "hello"',
       "it's literal",
-      "literal $(printf AUROTRONE_COMPLETION_VALUE_EXECUTED >&2)",
-      "literal `printf AUROTRONE_COMPLETION_VALUE_EXECUTED >&2`",
+      "literal $(printf MAX_COMPLETION_VALUE_EXECUTED >&2)",
+      "literal `printf MAX_COMPLETION_VALUE_EXECUTED >&2`",
     ]).option("--literal", description);
     const stdout = runZshScript(`${getCompletionScript("zsh", program)}
 _arguments() { printf '%s\\n' "$@"; }
-_aurotrone_root_completion
+_max_root_completion
 `);
     if (stdout === undefined) {
       return;
     }
     expect(stdout).toContain("two\\ words");
     expect(stdout).toContain('say\\ \\"hello\\"');
-    expect(stdout).toContain("AUROTRONE_COMPLETION_VALUE_EXECUTED");
+    expect(stdout).toContain("MAX_COMPLETION_VALUE_EXECUTED");
     expect(stdout).toContain(`--literal[${description}]`);
   });
 
@@ -217,7 +217,7 @@ _aurotrone_root_completion
     if (runZshScript("zmodload zsh/zpty") === undefined) {
       ctx.skip();
     }
-    const program = new Command().name("aurotrone");
+    const program = new Command().name("max");
     registerCompletionCli(program);
     registerAcpCli(program);
     const proof = program.command("proof").alias("p");
@@ -226,32 +226,32 @@ _aurotrone_root_completion
     proof.command("a").command("b").option("--nested-only");
     proof.command("a_b").option("--flat-only");
     const cases = [
-      ["aurotrone completion -ys f", "aurotrone completion -ys fish"],
-      ["aurotrone completion --shell=f", "aurotrone completion --shell=fish"],
-      ["aurotrone completion -s f", "aurotrone completion -s fish"],
-      ["aurotrone completion -yi --shell f", "aurotrone completion -yi --shell fish"],
-      ["aurotrone acp -vv cl", "aurotrone acp -vv client"],
-      ["aurotrone proof foo-bar --hy", "aurotrone proof foo-bar --hyphen-only"],
-      ["aurotrone proof foo_bar --un", "aurotrone proof foo_bar --underscore-only"],
-      ["aurotrone proof a b --ne", "aurotrone proof a b --nested-only"],
-      ["aurotrone proof a_b --fl", "aurotrone proof a_b --flat-only"],
-      ["aurotrone p hyphen-alias --hy", "aurotrone p hyphen-alias --hyphen-only"],
+      ["max completion -ys f", "max completion -ys fish"],
+      ["max completion --shell=f", "max completion --shell=fish"],
+      ["max completion -s f", "max completion -s fish"],
+      ["max completion -yi --shell f", "max completion -yi --shell fish"],
+      ["max acp -vv cl", "max acp -vv client"],
+      ["max proof foo-bar --hy", "max proof foo-bar --hyphen-only"],
+      ["max proof foo_bar --un", "max proof foo_bar --underscore-only"],
+      ["max proof a b --ne", "max proof a b --nested-only"],
+      ["max proof a_b --fl", "max proof a_b --flat-only"],
+      ["max p hyphen-alias --hy", "max p hyphen-alias --hyphen-only"],
     ];
-    const tempDir = tempDirs.make("aurotrone-zsh-completion-");
+    const tempDir = tempDirs.make("max-zsh-completion-");
     await fs.writeFile(
       path.join(tempDir, ".zshrc"),
       `autoload -Uz compinit
 compinit -u -D
 ${getCompletionScript("zsh", program)}
-PROMPT='AUROTRONE_READY> '
-aurotrone_capture_completion() {
-  print -r -- "AUROTRONE_RESULT:$BUFFER"
-  print -r -- AUROTRONE_RESULT_END
+PROMPT='MAX_READY> '
+max_capture_completion() {
+  print -r -- "MAX_RESULT:$BUFFER"
+  print -r -- MAX_RESULT_END
   zle reset-prompt
 }
-zle -N aurotrone_capture_completion
+zle -N max_capture_completion
 bindkey -e
-bindkey '^X' aurotrone_capture_completion
+bindkey '^X' max_capture_completion
 `,
       "utf8",
     );
@@ -259,11 +259,11 @@ bindkey '^X' aurotrone_capture_completion
       `zmodload zsh/zpty
 zpty completion zsh -di
 {
-  zpty -r completion output '*AUROTRONE_READY>*'
+  zpty -r completion output '*MAX_READY>*'
 ${cases
   .map(
     ([line]) => `  zpty -w -n completion '${line}'$'\t\x18'
-  zpty -r completion output '*AUROTRONE_RESULT_END*'
+  zpty -r completion output '*MAX_RESULT_END*'
   print -r -- "$output"
   zpty -w -n completion $'\x15'`,
   )
@@ -279,7 +279,7 @@ ${cases
     );
     expect(result.error).toBeUndefined();
     expect(result).toMatchObject({ stderr: "", status: 0 });
-    const completed = [...result.stdout.matchAll(/AUROTRONE_RESULT:([^\r\n]*)/g)].map((match) =>
+    const completed = [...result.stdout.matchAll(/MAX_RESULT:([^\r\n]*)/g)].map((match) =>
       match[1]?.trimEnd(),
     );
     expect(completed).toEqual(cases.map(([, expected]) => expected));
@@ -296,19 +296,19 @@ ${cases
       }
       throw probe.error;
     }
-    const tempDir = tempDirs.make("aurotrone-zsh-completion-");
-    const scriptPath = path.join(tempDir, "aurotrone.zsh");
+    const tempDir = tempDirs.make("max-zsh-completion-");
+    const scriptPath = path.join(tempDir, "max.zsh");
     await fs.writeFile(scriptPath, getCompletionScript("zsh", createCompletionProgram()), "utf8");
     const result = runZsh(
       `
             source ${JSON.stringify(scriptPath)}
-            [[ -z "\${_comps[aurotrone]-}" ]] || exit 10
-            [[ "\${precmd_functions[(r)_aurotrone_register_completion]}" = "_aurotrone_register_completion" ]] || exit 11
+            [[ -z "\${_comps[max]-}" ]] || exit 10
+            [[ "\${precmd_functions[(r)_max_register_completion]}" = "_max_register_completion" ]] || exit 11
             autoload -Uz compinit
             compinit -C
-            _aurotrone_register_completion
-            [[ -z "\${precmd_functions[(r)_aurotrone_register_completion]}" ]] || exit 12
-            [[ "\${_comps[aurotrone]-}" = "_aurotrone_root_completion" ]]
+            _max_register_completion
+            [[ -z "\${precmd_functions[(r)_max_register_completion]}" ]] || exit 12
+            [[ "\${_comps[max]-}" = "_max_root_completion" ]]
           `,
       {
         env: {
@@ -326,7 +326,7 @@ ${cases
     expect(
       await powershell.complete(
         choiceProgram(["alpha", "a*literal", "a[bracket]"]),
-        "aurotrone --value A*",
+        "max --value A*",
       ),
     ).toEqual(["'a*literal'"]);
   });
@@ -350,12 +350,12 @@ ${cases
     async (value, escaped) => {
       const program = choiceProgram([value]);
       program.command("group").command(value).alias(`alias-${value}`).option("--json");
-      expect(await powershell.complete(program, "aurotrone --value Ja")).toEqual([`'${escaped}'`]);
-      expect(await powershell.complete(program, "aurotrone --value=Ja")).toEqual([
+      expect(await powershell.complete(program, "max --value Ja")).toEqual([`'${escaped}'`]);
+      expect(await powershell.complete(program, "max --value=Ja")).toEqual([
         `--value='${escaped}'`,
       ]);
       for (const name of [escaped, `alias-${escaped}`]) {
-        expect(await powershell.complete(program, `aurotrone group '${name}' --j`)).toEqual([
+        expect(await powershell.complete(program, `max group '${name}' --j`)).toEqual([
           "--json",
         ]);
       }
@@ -363,9 +363,9 @@ ${cases
   );
 
   itWithFish.each([
-    ["aurotrone gateway -t=secret status -", createCompletionProgram, ["--json"]],
+    ["max gateway -t=secret status -", createCompletionProgram, ["--json"]],
     [
-      "aurotrone gateway status restart -",
+      "max gateway status restart -",
       () => {
         const program = createCompletionProgram();
         commandAt(program, "gateway", "status").argument("[query...]", "Search query");
@@ -374,7 +374,7 @@ ${cases
       ["--json"],
     ],
     [
-      "aurotrone --color a",
+      "max --color a",
       () => choiceProgram(["always", "never"], "-c, --color [when]", ""),
       expect.arrayContaining(["always"]),
     ],
@@ -384,12 +384,12 @@ ${cases
 
   it("uses Commander's parsed flags instead of value placeholder syntax", () => {
     const program = new Command()
-      .name("aurotrone")
+      .name("max")
       .option("--trigger-script <path|->", "Condition script file, or - for stdin")
       .option("--ws, --workspace <name>", "Workspace");
     const fishScript = getCompletionScript("fish", program);
     expect(fishScript).toContain(
-      "complete -c aurotrone -n \"__aurotrone_command_path_matches\" -l trigger-script -r -d 'Condition script file, or - for stdin'",
+      "complete -c max -n \"__max_command_path_matches\" -l trigger-script -r -d 'Condition script file, or - for stdin'",
     );
     expect(fishScript).not.toContain(" -s > ");
     expect(fishScript).toContain(" -l ws -l workspace -r -d 'Workspace'");
@@ -405,35 +405,35 @@ ${cases
     commandAt(program, "cron").addOption(
       new Option("--channel <channel>", "Cron channel").choices(["production", "preview"]),
     );
-    expect(runBash(program, ["aurotrone", "cron", "create", "--channel=pre"])).toEqual([
+    expect(runBash(program, ["max", "cron", "create", "--channel=pre"])).toEqual([
       "--channel=preview",
     ]);
   });
 
   itUnix("keeps hyphenated Bash short-cluster values", () => {
     const program = new Command()
-      .name("aurotrone")
+      .name("max")
       .option("-v, --verbose", "Verbose output")
       .addOption(new Option("-m, --mode <mode>").choices(["-legacy"]));
-    expect(runBash(program, ["aurotrone", "-vm", "-le"])).toEqual(["-legacy"]);
+    expect(runBash(program, ["max", "-vm", "-le"])).toEqual(["-legacy"]);
   });
 
   itWithPowerShell.each([
-    ["aurotrone 'completion' --shell f", ["fish"]],
-    ["aurotrone 'gateway' 'status' --j", ["--json"]],
-    ["aurotrone gateway --token 'status' --f", ["--force"]],
-    ["aurotrone gateway --token --token --f", ["--force"]],
-    ["aurotrone gateway --token --f", []],
-    ["aurotrone completion -ysf", ["-ysfish"]],
-    ["aurotrone completion -ys f", ["fish"]],
-    ["aurotrone completion --shell 'f", ["fish"]],
-    ['aurotrone completion --shell "f', ["fish"]],
-    ["aurotrone completion --shell='f", ["--shell=fish"]],
-    ["aurotrone completion --shell f --yes", ["fish"], 29],
-    ["aurotrone completion --shell fxsh", ["fish"], 29],
-    ["aurotrone completion --shell 'fxsh'", ["fish"], 30],
-    ['aurotrone completion --shell="fxsh"', ["--shell=fish"], 30],
-    ["aurotrone compzzz", ["completion"], 13],
+    ["max 'completion' --shell f", ["fish"]],
+    ["max 'gateway' 'status' --j", ["--json"]],
+    ["max gateway --token 'status' --f", ["--force"]],
+    ["max gateway --token --token --f", ["--force"]],
+    ["max gateway --token --f", []],
+    ["max completion -ysf", ["-ysfish"]],
+    ["max completion -ys f", ["fish"]],
+    ["max completion --shell 'f", ["fish"]],
+    ['max completion --shell "f', ["fish"]],
+    ["max completion --shell='f", ["--shell=fish"]],
+    ["max completion --shell f --yes", ["fish"], 29],
+    ["max completion --shell fxsh", ["fish"], 29],
+    ["max completion --shell 'fxsh'", ["fish"], 30],
+    ['max completion --shell="fxsh"', ["--shell=fish"], 30],
+    ["max compzzz", ["completion"], 13],
   ] as const)("completes PowerShell line %s", async (commandLine, expected, cursor?: number) => {
     expect(await powershell.complete(documentedProgram(), commandLine, cursor)).toEqual(expected);
   });

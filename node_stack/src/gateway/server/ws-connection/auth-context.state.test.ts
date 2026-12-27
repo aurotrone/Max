@@ -187,7 +187,7 @@ it.each(
     const device: PairedDevice = {
       deviceId: "dev-1",
       publicKey: "pub-1",
-      clientId: "aurotrone-control-ui",
+      clientId: "max-control-ui",
       roles: ["operator"],
       approvedScopes: ["operator.read"],
       createdAtMs: 1,

@@ -1,11 +1,11 @@
 import type { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState as withState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState as withState } from "../../test-utils/max-test-state.js";
 import { persistSessionTranscriptTurn } from "./session-accessor.js";
 import {
   readRecentSessionTranscriptActiveEvents,
@@ -67,9 +67,9 @@ const entries = [
 
 function projectionFixture(env: NodeJS.ProcessEnv) {
   const scope = { agentId: "main", env, sessionId, sessionKey: "agent:main:eligibility" };
-  const db = () => requireNativeSqliteDatabase(openAurotroneAgentDatabase(scope).db);
-  const write = <T>(run: Parameters<typeof runAurotroneAgentWriteTransaction<T>>[0]) =>
-    runAurotroneAgentWriteTransaction(run, scope);
+  const db = () => requireNativeSqliteDatabase(openMaxAgentDatabase(scope).db);
+  const write = <T>(run: Parameters<typeof runMaxAgentWriteTransaction<T>>[0]) =>
+    runMaxAgentWriteTransaction(run, scope);
   const indexState = (columns = "needs_rebuild") =>
     db()
       .prepare(`SELECT ${columns} FROM session_transcript_index_state WHERE session_id = ?`)
@@ -138,7 +138,7 @@ it.each([
   withState({ label: `transcript-${gap}-gap` }, async ({ env }) => {
     const { scope, db: open, indexState } = projectionFixture(env);
     const sibling = { ...scope, sessionId: "healthy", sessionKey: "agent:main:healthy" };
-    runAurotroneAgentWriteTransaction((database) => {
+    runMaxAgentWriteTransaction((database) => {
       appendEvents(database, scope, entries);
       appendEvents(database, sibling, entries);
     }, scope);
@@ -234,7 +234,7 @@ function withDirtyProjection(
 it("converges an older current-watermark rebuild and a following append without changing history", () =>
   withState({ label: "transcript-eligibility" }, async (state) => {
     const { scope, db: open, indexState, unclassify } = projectionFixture(state.env);
-    runAurotroneAgentWriteTransaction((database) => {
+    runMaxAgentWriteTransaction((database) => {
       expect(appendEvents(database, scope, entries)).toBe(entries.length);
     }, scope);
     const db = open();
@@ -257,7 +257,7 @@ it("converges an older current-watermark rebuild and a following append without 
     expect(needsReconcile(db, sessionId)).toBe(true);
     expect(listSessionsNeedingTranscriptIndexReconcile(db)).toContain(sessionId);
     expect(() => readStats(scope)).toThrow(ProjectionUnavailable);
-    runAurotroneAgentWriteTransaction((database) => {
+    runMaxAgentWriteTransaction((database) => {
       appendEvents(database, scope, [
         entries[3],
         messageEvent("new", "answer", { role: "user", content: "next" }),
@@ -287,7 +287,7 @@ it("reclassifies exact rewrites in both directions and deletes eligibility with 
       }
       const expectedEventJson = row.event_json;
       const event = { ...entries[2], message: { ...entries[2].message, excludeFromContext } };
-      runAurotroneAgentWriteTransaction((database) => {
+      runMaxAgentWriteTransaction((database) => {
         rewriteEvents(database, scope, [{ seq: 2, event, expectedEventJson }]);
       }, scope);
       expect(projectionRows(db)[2]?.context_eligible).toBe(excludeFromContext ? 0 : 1);

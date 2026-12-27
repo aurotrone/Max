@@ -1,4 +1,4 @@
-import { reduceSessionProjection } from "@aurotrone/gateway-client/browser";
+import { reduceSessionProjection } from "@max/gateway-client/browser";
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { missingScopeErrorShape } from "../../../../packages/gateway-protocol/src/schema/error-codes.js";
@@ -183,7 +183,7 @@ it("replaces only the stopped reply when its saved row arrives after a browser r
   const saved = {
     ...replyText(text, { id: "saved-partial", seq: 3, runId, idempotencyKey: "stopped:assistant" }),
     idempotencyKey: "stopped:assistant",
-    aurotroneAbort: { aborted: true, origin: "rpc", runId },
+    maxAbort: { aborted: true, origin: "rpc", runId },
   };
   expect(restored.chatMessages).toEqual(live.chatMessages);
   const other = replyText(text, { id: "later", seq: 4, runId, idempotencyKey: "other-key" });
@@ -191,7 +191,7 @@ it("replaces only the stopped reply when its saved row arrives after a browser r
     for (const message of [saved, other]) {
       applySessionMessagePayload(
         restored,
-        { message, messageId: message["__aurotrone"]?.id, messageSeq: message["__aurotrone"]?.seq },
+        { message, messageId: message["__max"]?.id, messageSeq: message["__max"]?.seq },
         false,
         { kind: "history-delta" },
       );
@@ -211,7 +211,7 @@ it("settles a saved transformed interrupted partial once with both error emitter
       { type: "image", source: { type: "url", url: "https://example.test/proof.png" } },
     ],
     stopReason: "error",
-    __aurotrone: {
+    __max: {
       id: "saved",
       seq: 2,
       runId,
@@ -325,7 +325,7 @@ it.each([false, true])(
                   view: {
                     backend: "canvas",
                     id: "cv_routes",
-                    url: "/__aurotrone__/canvas/documents/cv_routes/index.html",
+                    url: "/__max__/canvas/documents/cv_routes/index.html",
                     title,
                   },
                   presentation: { target: "assistant_message" },
@@ -347,7 +347,7 @@ it.each([false, true])(
         { type: "text", text },
         { type: "toolCall", id: "call-1", name: "show_widget", arguments: {} },
       ],
-      __aurotrone: { id: "entry", seq: 2, runId },
+      __max: { id: "entry", seq: 2, runId },
     };
     const persist = () =>
       applySessionMessagePayload(
@@ -570,7 +570,7 @@ function textMessage(
   return {
     role,
     content: [{ type: "text" as const, text }],
-    ...(metadata ? { __aurotrone: metadata } : {}),
+    ...(metadata ? { __max: metadata } : {}),
     ...(timestamp === undefined ? {} : { timestamp }),
   };
 }
@@ -703,7 +703,7 @@ describe("handleChatGatewayEvent", () => {
         sessionKey,
         message: {
           ...replyText("complete delivery result"),
-          aurotroneDisplayContent: [{ type: "text", text: "background final" }],
+          maxDisplayContent: [{ type: "text", text: "background final" }],
         },
       });
       seedChatSnapshot(states[0]!, { sessionKey });
@@ -790,7 +790,7 @@ describe("handleChatGatewayEvent", () => {
     const final = {
       text: "Delivered answer",
       timestamp: 42,
-      __aurotrone: { id: "legacy-final", seq: 2 },
+      __max: { id: "legacy-final", seq: 2 },
     };
     const user = userText("Ask", { id: "persisted-user", seq: 1 });
     const request = vi.fn().mockResolvedValue({ messages: [user] });
@@ -855,7 +855,7 @@ describe("handleChatGatewayEvent", () => {
           role: "assistant",
           content: [{ type: "text", text: "Looking into it." }],
           timestamp: 2,
-          aurotroneStreamFallback: {
+          maxStreamFallback: {
             itemId: "preamble-1",
             runId: "run-1",
             replacementText: "Looking into it.",
@@ -895,7 +895,7 @@ describe("handleChatGatewayEvent", () => {
         userText("Ask", { idempotencyKey: "run-1:user" }, 1),
         {
           ...correction,
-          __aurotrone: { ...correction["__aurotrone"], kind: "pending-send", state: "sending" },
+          __max: { ...correction["__max"], kind: "pending-send", state: "sending" },
         },
       ],
     });
@@ -1271,12 +1271,12 @@ describe("authoritative terminal history identity", () => {
     "keeps the live pairing QR through history refreshes (history first=%s)",
     async (historyFirst) => {
       const text =
-        "Scan this QR code with the Aurotrone iOS app:\n\n- Gateway: wss://pair.example.invalid\n- Auth: token\n- Security: single-use bootstrap token";
+        "Scan this QR code with the Max iOS app:\n\n- Gateway: wss://pair.example.invalid\n- Auth: token\n- Security: single-use bootstrap token";
       const saved = replyText(text, { id: "pair-reply", seq: 2, runId: "run-1" });
       const qr = {
-        type: "aurotrone_pairing_qr",
+        type: "max_pairing_qr",
         image_url: "data:image/png;base64,c3ludGhldGljLXFy",
-        alt: "Aurotrone pairing QR code",
+        alt: "Max pairing QR code",
         expiresAtMs: Date.now() + 600_000,
         sensitive: true,
       };
@@ -1361,7 +1361,7 @@ describe("authoritative terminal history identity", () => {
 describe("loadChatHistory filtering", () => {
   it("trusts prepared history text while filtering synthetic rows and heartbeat acknowledgments", async () => {
     const repair =
-      "[aurotrone] missing tool result in session history; inserted synthetic error result for transcript repair.";
+      "[max] missing tool result in session history; inserted synthetic error result for transcript repair.";
     const visible = [
       userText("NO_REPLY"),
       userText(repair),
@@ -1369,7 +1369,7 @@ describe("loadChatHistory filtering", () => {
       { role: "assistant", text: "  NO_REPLY  " },
       replyText("Real answer"),
       { role: "assistant", text: "real reply", content: "NO_REPLY" },
-      { role: "user", content: "", __aurotrone: { media: [{ path: "/tmp/user.png" }] } },
+      { role: "user", content: "", __max: { media: [{ path: "/tmp/user.png" }] } },
       {
         role: "toolResult",
         toolCallId: "real",
@@ -1380,7 +1380,7 @@ describe("loadChatHistory filtering", () => {
     const hidden = [
       replyText("HEARTBEAT_OK"),
       userText(
-        "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nsubagent completion payload\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+        "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nsubagent completion payload\n<<<END_MAX_INTERNAL_CONTEXT>>>",
       ),
       { role: "user", content: "" },
       {
@@ -1513,7 +1513,7 @@ describe("loadChatHistory retry handling", () => {
     toolName: "shell",
     content: [{ type: "text", text }],
     timestamp,
-    __aurotrone: { seq },
+    __max: { seq },
   });
 
   it.each([false, true])(

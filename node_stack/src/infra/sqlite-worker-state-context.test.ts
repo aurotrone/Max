@@ -6,10 +6,10 @@ import type { DatabaseEngineSelection } from "./database-engine/types.js";
 import type { SqliteWorkerStateContext } from "./sqlite-worker-state-context.js";
 
 const firstContext: SqliteWorkerStateContext = {
-  environment: { AUROTRONE_STATE_DIR: "/fixture/first" },
+  environment: { MAX_STATE_DIR: "/fixture/first" },
 };
 const secondContext: SqliteWorkerStateContext = {
-  environment: { AUROTRONE_STATE_DIR: "/fixture/second" },
+  environment: { MAX_STATE_DIR: "/fixture/second" },
 };
 
 async function loadModuleCopies() {

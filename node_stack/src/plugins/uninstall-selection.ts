@@ -1,5 +1,5 @@
-import { err as resultError, ok, type Result } from "@aurotrone/normalization-core/result";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { err as resultError, ok, type Result } from "@max/normalization-core/result";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseAuroHubPluginSpec } from "../infra/aurohub-spec.js";
 import type { PluginRecord } from "./registry.js";
 
@@ -7,7 +7,7 @@ export function resolvePluginUninstallId<
   TPlugin extends Pick<PluginRecord, "id" | "name">,
 >(params: {
   rawId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   plugins: TPlugin[];
 }): Result<{ pluginId: string; plugin?: TPlugin }, string> {
   const rawId = params.rawId.trim();

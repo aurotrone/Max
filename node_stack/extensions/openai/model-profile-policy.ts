@@ -1,11 +1,11 @@
 import type {
   ProviderModelProfileClassesContext,
   ProviderModelProfileExtraParamsContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 
-const GPT5_PROMPT_CLASS = "aurotrone:gpt-5-prompt";
-const OPENAI_GPT5_CLASS = "aurotrone:openai-gpt-5";
-const OPENAI_CLASS = "aurotrone:openai";
+const GPT5_PROMPT_CLASS = "max:gpt-5-prompt";
+const OPENAI_GPT5_CLASS = "max:openai-gpt-5";
+const OPENAI_CLASS = "max:openai";
 
 export function resolveModelProfileClasses(ctx: ProviderModelProfileClassesContext) {
   const major = ctx.provider === "openai" && /^gpt-(\d+)(?:[.-]|$)/i.exec(ctx.modelId)?.[1];

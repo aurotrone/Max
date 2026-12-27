@@ -1,8 +1,8 @@
 ---
-summary: "Step-by-step behavior for aurotrone onboard: what each step does, config it writes, and internals"
+summary: "Step-by-step behavior for max onboard: what each step does, config it writes, and internals"
 doc-schema-version: 1
 read_when:
-  - You need detailed behavior for a specific aurotrone onboard step
+  - You need detailed behavior for a specific max onboard step
   - You are debugging onboarding results or integrating onboarding clients
 title: "CLI setup reference"
 sidebarTitle: "CLI reference"
@@ -11,7 +11,7 @@ sidebarTitle: "CLI reference"
 This page covers step-by-step onboarding behavior, outputs, and internals.
 For a walkthrough, see [Onboarding](/start/onboarding#cli-onboarding). For the full CLI flag
 reference (every `--flag`, non-interactive examples, provider-specific
-commands), see [`aurotrone onboard`](/cli/onboard).
+commands), see [`max onboard`](/cli/onboard).
 
 ## What the wizard does
 
@@ -19,12 +19,12 @@ Fresh local guided onboarding shows a one-line pointer to the
 [security guide](/gateway/security) and one choice: **Quick start** or
 **Custom setup**. Quick start records the security acknowledgment; Custom setup
 shows the full security note and asks for confirmation. Quick start reuses
-detected AI access, verifies it, offers to keep Aurotrone running in the
+detected AI access, verifies it, offers to keep Max running in the
 background (default yes), saves config, and opens the web dashboard. It uses
 full access, leaves telemetry consent unset, and skips route
 confirmation, memory import, and app recommendations. If you decline the
 background service, the Gateway runs in the foreground: **Ctrl+C** stops it
-without removing config, and `aurotrone gateway install` enables background
+without removing config, and `max gateway install` enables background
 operation later.
 
 Custom setup keeps the full guided prompts and asks the same background-service
@@ -36,7 +36,7 @@ a single agent: use `--agent-name <name>` if you want the first chat to use a
 name other than Auro.
 See [Guided default](/start/onboarding#guided-default).
 
-The classic wizard (`aurotrone onboard --classic`) in local mode walks you through:
+The classic wizard (`max onboard --classic`) in local mode walks you through:
 
 - Workspace location and bootstrap files
 - Model and auth setup (Anthropic, OpenAI Code subscription OAuth, xAI, OpenCode, custom endpoints, and more provider-owned auth flows)
@@ -86,7 +86,7 @@ described [above](/start/wizard-cli-reference#what-the-wizard-does).
       `--import-source`, and `--import-secrets`) cannot be combined with
       `--reset`; run the import without `--reset`.
     - Without `--reset`, invalid config or legacy keys stop the wizard and ask
-      you to run `aurotrone doctor` before continuing.
+      you to run `max doctor` before continuing.
 
   </Step>
   <Step title="Risk acknowledgment">
@@ -101,7 +101,7 @@ described [above](/start/wizard-cli-reference#what-the-wizard-does).
 
   </Step>
   <Step title="Workspace">
-    - Default `~/.aurotrone/workspace` (configurable).
+    - Default `~/.max/workspace` (configurable).
     - The prompt and `--workspace` reject files, non-directory ancestors,
       dangling symbolic links, and symlink loops at the workspace path or any
       ancestor, identifying the failing path. Other inspection failures, such
@@ -154,15 +154,15 @@ described [above](/start/wizard-cli-reference#what-the-wizard-does).
     - New or changed SecretRef-supported channel credentials entered directly
       (including with `--secret-input-mode plaintext`) are saved in the
       [shared secret store](/gateway/secrets/secret-store-and-egress), and
-      `aurotrone.json` keeps a `store` SecretRef, as with `aurotrone channels add`.
+      `max.json` keeps a `store` SecretRef, as with `max channels add`.
     - DM security: default is pairing. First DM sends a code; approve via
-      `aurotrone pairing approve <channel> <code>` or use allowlists.
+      `max pairing approve <channel> <code>` or use allowlists.
   </Step>
   <Step title="Web search">
     - Pick a provider (Brave, Codex Hosted Search, DuckDuckGo, Exa, Firecrawl,
       Gemini, Grok, Kimi, MiniMax Search, Ollama Web Search, Parallel,
       Perplexity, SearXNG, or Tavily) or skip.
-    - Skip this step with `--skip-search`; reconfigure later with `aurotrone configure --section web`.
+    - Skip this step with `--skip-search`; reconfigure later with `max configure --section web`.
 
   </Step>
   <Step title="Skills">
@@ -171,7 +171,7 @@ described [above](/start/wizard-cli-reference#what-the-wizard-does).
     - Installs optional dependencies for trusted bundled skills when the required
       installer is available.
     - Skips unavailable Homebrew, uv, and Go installers, then groups the affected
-      skills with manual setup guidance. Run `aurotrone doctor` after installing
+      skills with manual setup guidance. Run `max doctor` after installing
       the missing prerequisites.
 
   </Step>
@@ -182,7 +182,7 @@ described [above](/start/wizard-cli-reference#what-the-wizard-does).
       - Wizard attempts `loginctl enable-linger <user>` so gateway stays up after logout.
       - May prompt for sudo (writes `/var/lib/systemd/linger`); it tries without sudo first.
     - Native Windows: Scheduled Task first
-      - If task creation is denied, Aurotrone falls back to a per-user Startup-folder login item and starts the gateway immediately.
+      - If task creation is denied, Max falls back to a per-user Startup-folder login item and starts the gateway immediately.
       - Scheduled Tasks remain preferred because they provide better supervisor status.
     - Runtime selection: Node is the primary, default, and recommended runtime. Bun 1.4.4+ with WAL-reset-safe `node:sqlite` is available as an explicit opt-in.
       QuickStart reports the runtime selected by the install plan, including Bun when no supported Node is available on a Bun-only first install.
@@ -197,8 +197,8 @@ described [above](/start/wizard-cli-reference#what-the-wizard-does).
 
   </Step>
   <Step title="Health check">
-    - Starts gateway (if needed) and runs `aurotrone health`.
-    - `aurotrone status --deep` adds the live gateway health check to status output, including channel checks when supported.
+    - Starts gateway (if needed) and runs `max health`.
+    - `max status --deep` adds the live gateway health check to status output, including channel checks when supported.
 
   </Step>
   <Step title="Finish">
@@ -251,7 +251,7 @@ What you set:
 
 <Note>
 If the gateway is loopback-only and not discoverable, use SSH tunneling or a tailnet manually.
-Plaintext `ws://` is accepted for loopback, private IP literals, `.local`, and Tailnet `*.ts.net` URLs; other private-DNS names need `AUROTRONE_ALLOW_INSECURE_PRIVATE_WS=1`.
+Plaintext `ws://` is accepted for loopback, private IP literals, `.local`, and Tailnet `*.ts.net` URLs; other private-DNS names need `MAX_ALLOW_INSECURE_PRIVATE_WS=1`.
 </Note>
 
 ## Auth and model options
@@ -274,7 +274,7 @@ on a different release.
   <Accordion title="Anthropic setup token">
     Supports the long-lived token created by `claude setup-token`. Choose
     **Anthropic setup-token** during onboarding, or manage it later with
-    [`aurotrone models auth`](/cli/models#auth-profiles).
+    [`max models auth`](/cli/models#auth-profiles).
   </Accordion>
   <Accordion title="OpenAI Codex login">
     Shows a short-lived device code to enter in any browser. If OpenAI has
@@ -294,14 +294,14 @@ on a different release.
 
     Adding or reauthenticating OpenAI preserves an existing explicit primary
     model, including `openai/gpt-5.5`. If the account does not expose GPT-5.6,
-    select `openai/gpt-5.5` explicitly; Aurotrone does not silently downgrade it.
+    select `openai/gpt-5.5` explicitly; Max does not silently downgrade it.
 
   </Accordion>
   <Accordion title="xAI (Grok) OAuth">
     Device-code sign-in for eligible SuperGrok or X Premium accounts: enter a
     short code in any browser, with no localhost callback, so it also works from
     SSH, Docker, or VPS hosts. This is the recommended xAI path for most users.
-    Aurotrone stores the resulting auth profile for Grok models, Grok
+    Max stores the resulting auth profile for Grok models, Grok
     `web_search`, `x_search`, and `code_execution`.
   </Accordion>
   <Accordion title="xAI (Grok) API key">
@@ -396,11 +396,11 @@ the same connection during setup, review the newer settings before retrying.
 
 Credential and profile paths:
 
-- Agent-local auth profiles (API keys, tokens, and OAuth): `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite` (`auth_profile_store`).
-- Shared auth profiles: `~/.aurotrone/state/aurotrone.sqlite`; agent-local profiles override this read-through base. Older installs keep the shared store in the main agent's database until `aurotrone doctor --fix` relocates it.
-- Legacy import only: `auth-profiles.json`, per-agent `auth.json`, and `~/.aurotrone/credentials/oauth.json`. Run `aurotrone doctor --fix` to import them into SQLite; new logins do not write these files.
+- Agent-local auth profiles (API keys, tokens, and OAuth): `~/.max/agents/<agentId>/agent/max-agent.sqlite` (`auth_profile_store`).
+- Shared auth profiles: `~/.max/state/max.sqlite`; agent-local profiles override this read-through base. Older installs keep the shared store in the main agent's database until `max doctor --fix` relocates it.
+- Legacy import only: `auth-profiles.json`, per-agent `auth.json`, and `~/.max/credentials/oauth.json`. Run `max doctor --fix` to import them into SQLite; new logins do not write these files.
 
-Paths respect `$AUROTRONE_STATE_DIR`. See [Auth credential semantics](/auth-credential-semantics#agent-copy-portability) for shared-store and agent-local behavior.
+Paths respect `$MAX_STATE_DIR`. See [Auth credential semantics](/auth-credential-semantics#agent-copy-portability) for shared-store and agent-local behavior.
 
 Credential storage mode:
 
@@ -419,7 +419,7 @@ Credential storage mode:
   - Existing resolvable named auth profiles are reused unchanged, including existing `env`, `file`, `exec`, and `store` references; no new `apiKey` or `keyRef` is written and no additional provider env var is required.
   - For new custom-provider credentials, non-interactive `ref` mode stores `models.providers.<id>.apiKey` as `{ source: "env", provider: "default", id: "CUSTOM_API_KEY" }`.
   - In that custom-provider case, `--custom-api-key` requires `CUSTOM_API_KEY` to be set; otherwise onboarding fails fast.
-  - Existing plaintext profile credentials remain unchanged; reference mode does not migrate them. Run `aurotrone secrets configure --apply`, then `aurotrone secrets audit --check`. See [Secrets management](/gateway/secrets).
+  - Existing plaintext profile credentials remain unchanged; reference mode does not migrate them. Run `max secrets configure --apply`, then `max secrets audit --check`. See [Secrets management](/gateway/secrets).
 - Gateway setup generates a secret in token mode by default. Interactive storage
   choices are **Generate/store plaintext secret** (default) or **Use SecretRef**.
   Existing password mode, `--gateway-auth password`, or `--gateway-password <value>`
@@ -435,7 +435,7 @@ Run auth setup **on the Gateway host**, using the same OS user and state directo
 as the Gateway. Over SSH, use an interactive terminal:
 
 ```bash
-aurotrone configure --section model
+max configure --section model
 ```
 
 Choose your provider's supported auth method. For a browser OAuth flow, open the
@@ -445,7 +445,7 @@ offers device-code login, complete the displayed URL/code in your local browser
 while the Gateway host's login process waits. The completed login persists the
 credential on that host in SQLite; no credential file handoff is needed.
 
-For a specific agent, run `aurotrone models auth login --provider <id> --agent <agentId>`
+For a specific agent, run `max models auth login --provider <id> --agent <agentId>`
 on the Gateway host. See [Models CLI](/cli/models#auth-profiles) and
 [OAuth](/concepts/oauth).
 
@@ -455,21 +455,21 @@ For unattended setup, use a provider API key with
 the Gateway service as well as the onboarding process. See
 [Authentication](/gateway/authentication).
 
-Verify the result on the Gateway host with `aurotrone models status` (add
+Verify the result on the Gateway host with `max models status` (add
 `--agent <agentId>` for a specific agent). Remote-client onboarding only configures
 the local client connection; it does not set up provider credentials on the server.
 Do not copy `auth-profiles.json` or replace a SQLite database to transfer a login.
 
 ## Outputs and internals
 
-Typical fields in `~/.aurotrone/aurotrone.json`:
+Typical fields in `~/.max/Max.json`:
 
 - `agents.defaults.workspace`
 - `agents.defaults.skipBootstrap` when `--skip-bootstrap` is passed
 - `agents.defaults.model` and provider config when the selected provider needs it
 - `tools.profile` (local onboarding selects `"full"` when unset, including on a rerun; explicit profiles and other tool policies are preserved). Full tool selection is not Full Access execution permissions. See [Tool profiles](/gateway/config-tools/tool-policy#tool-profiles).
 - `gateway.*` (mode, bind, auth, tailscale)
-- `session.dmScope` (onboarding preserves explicit values and otherwise leaves it unset, so the `main` default keeps all direct messages across channels in the agent's rolling main session—the personal-agent default. For shared or multi-user inboxes, use `per-channel-peer`; `aurotrone security audit` recommends isolation when it detects multi-user DM traffic)
+- `session.dmScope` (onboarding preserves explicit values and otherwise leaves it unset, so the `main` default keeps all direct messages across channels in the agent's rolling main session—the personal-agent default. For shared or multi-user inboxes, use `per-channel-peer`; `max security audit` recommends isolation when it detects multi-user DM traffic)
 - `channels.telegram.botToken`, `channels.discord.token`, `channels.matrix.*`, `channels.signal.*`, `channels.imessage.*`
 - Channel allowlists when you opt in during prompts. Discord, Matrix,
   Microsoft Teams, and Slack resolve names to IDs when possible; other channels
@@ -484,12 +484,12 @@ Typical fields in `~/.aurotrone/aurotrone.json`:
 - `wizard.lastRunMode`
 - `wizard.securityAcknowledgedAt`
 
-`aurotrone agents add` writes `agents.entries.*` and optional `bindings`.
+`max agents add` writes `agents.entries.*` and optional `bindings`.
 
-WhatsApp credentials go under `~/.aurotrone/credentials/whatsapp/<accountId>/`.
+WhatsApp credentials go under `~/.max/credentials/whatsapp/<accountId>/`.
 Active sessions and transcripts are stored in
-`~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`. The
-`~/.aurotrone/agents/<agentId>/sessions/` directory is used for legacy migration
+`~/.max/agents/<agentId>/agent/max-agent.sqlite`. The
+`~/.max/agents/<agentId>/sessions/` directory is used for legacy migration
 inputs and archive/support artifacts.
 
 <Note>
@@ -509,14 +509,14 @@ The results screen lists the detected applications and shows: "App names were ma
 powerful and full system access is risky):
 
 ```bash
-aurotrone onboard --non-interactive --accept-risk --skip-health \
+max onboard --non-interactive --accept-risk --skip-health \
   --auth-choice apiKey \
   --anthropic-api-key "$ANTHROPIC_API_KEY"
 ```
 
 `--mode` defaults to `local`. `--json` changes output format but does not imply
 non-interactive mode. For complete flag semantics and Gateway SecretRef
-examples, see [`aurotrone onboard`](/cli/onboard). Provider-specific scripts live
+examples, see [`max onboard`](/cli/onboard). Provider-specific scripts live
 in [CLI automation](/start/wizard-cli-automation).
 
 ## Gateway wizard RPC
@@ -557,7 +557,7 @@ support config hot reload apply without restarting the Gateway.
 
 - Downloads the appropriate release asset from the official `signal-cli` GitHub releases (native build, Linux x86-64 only)
 - On other platforms (macOS, non-x64 Linux), installs via Homebrew instead
-- Stores the release-asset install under `~/.aurotrone/tools/signal-cli/<version>/`
+- Stores the release-asset install under `~/.max/tools/signal-cli/<version>/`
 - Writes `channels.signal.transport.cliPath` with `kind: "managed-native"` in config
 - Native Windows is not supported yet; run onboarding inside WSL2 to get the Linux install path
 
@@ -565,4 +565,4 @@ support config hot reload apply without restarting the Gateway.
 
 - Onboarding hub: [Onboarding](/start/onboarding#cli-onboarding)
 - Automation and scripts: [CLI Automation](/start/wizard-cli-automation)
-- Command reference: [`aurotrone onboard`](/cli/onboard)
+- Command reference: [`max onboard`](/cli/onboard)

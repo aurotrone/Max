@@ -4,10 +4,10 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { withDoctorSqliteMaintenanceLock } from "../commands/doctor-sqlite-maintenance-lock.js";
 import * as reads from "../state/artifact-preserving-state-reads.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { withAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import * as state from "../state/aurotrone-state-db.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { withMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
+import * as state from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
@@ -61,10 +61,10 @@ it.each(["drained", "wal", "wal-symlink", "journal", "journal-symlink", "unowned
       await inspect();
     } else {
       await withDoctorSqliteMaintenanceLock({
-        env: { ...process.env, AUROTRONE_STATE_DIR: root },
+        env: { ...process.env, MAX_STATE_DIR: root },
         operation: "synthetic stopped inspection",
         run: async (authority) => {
-          const scope = createAurotroneDatabaseMaintenanceScope({
+          const scope = createMaxDatabaseMaintenanceScope({
             schemaMaintenance: true,
             assertOwnerCurrent: () => authority.assertCurrent(),
             assertDatabaseAccess: () => authority.assertCurrent(),
@@ -90,11 +90,11 @@ it.each(["drained", "wal", "wal-symlink", "journal", "journal-symlink", "unowned
 function rehearsalEnv(root: string): NodeJS.ProcessEnv {
   return {
     ...buildUpdateRehearsalPathEnv(root),
-    AUROTRONE_UPDATE_IN_PROGRESS: "0",
-    AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-    AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-    AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
-    AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
+    MAX_UPDATE_IN_PROGRESS: "0",
+    MAX_SERVICE_REPAIR_POLICY: "external",
+    MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+    MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+    MAX_COMPATIBILITY_HOST_VERSION: undefined,
   };
 }
 
@@ -110,17 +110,17 @@ it.each(["prepared", "outside", "symlink", "sidecar-symlink", "incomplete", "sha
     const outside = fs.realpathSync(dirs.make("sqlite-rehearsal-outside-"));
     const env = rehearsalEnv(root);
     if (kind === "incomplete") {
-      env.AUROTRONE_SKIP_CHANNELS = undefined;
+      env.MAX_SKIP_CHANNELS = undefined;
     }
     const file =
       kind === "shared"
-        ? path.join(root, "state", "aurotrone.sqlite")
+        ? path.join(root, "state", "max.sqlite")
         : path.join(kind === "outside" || kind === "symlink" ? outside : root, "agent.sqlite");
     const options = { env, path: file };
     const seed = "CREATE TABLE probe(value INTEGER); INSERT INTO probe VALUES (1)";
     if (kind === "shared") {
-      state.openAurotroneStateDatabase(options).db.exec(seed);
-      await closeAurotroneStateDatabaseAsync();
+      state.openMaxStateDatabase(options).db.exec(seed);
+      await closeMaxStateDatabaseAsync();
     } else {
       exec(file, seed);
     }
@@ -139,11 +139,11 @@ it.each(["prepared", "outside", "symlink", "sidecar-symlink", "incomplete", "sha
         reads.withArtifactPreservingStateReads(
           () => {
             if (kind === "shared") {
-              withAurotroneStateDatabaseReadOnly(({ db }) => {
+              withMaxStateDatabaseReadOnly(({ db }) => {
                 expect(requireNativeSqliteDatabase(db).location()).toBe(file);
                 expect(db.prepare("SELECT value FROM probe").get()).toEqual({ value });
               }, options);
-              expect(() => state.runAurotroneStateWriteTransaction(() => {}, options)).toThrow(
+              expect(() => state.runMaxStateWriteTransaction(() => {}, options)).toThrow(
                 "shared-state write during artifact-preserving inspection",
               );
               return;

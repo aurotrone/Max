@@ -8,11 +8,11 @@ import { readExistingWorktreePaths } from "../../agents/worktrees/registry-read.
 import { insertRegistryWorktree } from "../../agents/worktrees/registry.js";
 import { makeWorktreeRecord } from "../../agents/worktrees/service.test-support.js";
 import { resolveBackupPlanFromDisk } from "../../commands/backup-shared.js";
-import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import type { AurotroneStateReadCommand } from "../../state/aurotrone-state-read.types.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import * as stateReads from "../../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import type { MaxStateReadCommand } from "../../state/max-state-read.types.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
 
@@ -25,7 +25,7 @@ function record(root: string, id: string) {
 }
 
 function writePendingPayload(env: NodeJS.ProcessEnv, id: string, payload: string) {
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       db.prepare("UPDATE state_leases SET payload_json = ? WHERE scope = ? AND lease_key = ?").run(
         payload,
@@ -63,11 +63,11 @@ describe.each(["sqlite", "postgres"] as const)("%s worktree backup discovery", (
       await withWorktreeAllocationLease({ env: state.env, id: pending.id }, async (guard) => {
         await reservePendingWorktree(state.env, pending, guard.workerAuthority);
         const published = createDeferred();
-        const execute = stateReads.executeExistingAurotroneStateRead;
+        const execute = stateReads.executeExistingMaxStateRead;
         const intercept = vi
-          .spyOn(stateReads, "executeExistingAurotroneStateRead")
+          .spyOn(stateReads, "executeExistingMaxStateRead")
           .mockImplementation(
-            async <Command extends AurotroneStateReadCommand>(
+            async <Command extends MaxStateReadCommand>(
               ...args: Parameters<typeof execute<Command>>
             ) => {
               const command = args[1];
@@ -108,10 +108,10 @@ describe.each(["sqlite", "postgres"] as const)("%s worktree backup discovery", (
 });
 
 it("leaves absent state absent and reports registry corruption except for config-only export", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { prefix: "worktree-backup-absent-", scenario: "minimal" },
     async (state) => {
-      const databasePath = resolveAurotroneStateSqlitePath(state.env);
+      const databasePath = resolveMaxStateSqlitePath(state.env);
       expect(await readExistingWorktreePaths(state.env)).toEqual([]);
       await expect(fs.stat(databasePath)).rejects.toMatchObject({ code: "ENOENT" });
       const pending = record(state.root, "invalid-slot");

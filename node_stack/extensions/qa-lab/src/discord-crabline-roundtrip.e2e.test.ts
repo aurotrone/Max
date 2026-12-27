@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { readStringValue } from "max/plugin-sdk/string-coerce-runtime";
 import { describe, expect, it } from "vitest";
 import { runQaSuite } from "./suite-launch.runtime.js";
 
-const RUN_DISCORD_CRABLINE_E2E = process.env.AUROTRONE_QA_DISCORD_CRABLINE_E2E === "1";
+const RUN_DISCORD_CRABLINE_E2E = process.env.MAX_QA_DISCORD_CRABLINE_E2E === "1";
 const SCENARIO_ID = "discord-crabline-roundtrip";
 const EXPECTED_MARKER = "DISCORD-CRABLINE-ROUNDTRIP-OK";
 

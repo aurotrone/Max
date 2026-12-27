@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { asRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { asRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { firstLine } from "./command-output.js";
 import type { FaceTimeConfig } from "./config.js";
 import { inspectFaceTimeDriver, type FaceTimeDriverStatus } from "./driver-setup.js";
@@ -69,7 +69,7 @@ function settingsAction(label: string, settingsPath: string) {
 const SETUP_ACTIONS = {
   "install-native-package": commandAction(
     "Install or reinstall the FaceTime native package with Homebrew",
-    "if brew list --versions aurotrone-facetime >/dev/null 2>&1; then brew reinstall aurotrone/tap/aurotrone-facetime; else brew install aurotrone/tap/aurotrone-facetime; fi",
+    "if brew list --versions max-facetime >/dev/null 2>&1; then brew reinstall max/tap/max-facetime; else brew install max/tap/max-facetime; fi",
   ),
   "install-xcode-tools": commandAction(
     "Install full Xcode in /Applications",
@@ -89,10 +89,10 @@ const SETUP_ACTIONS = {
     "Verify SIP status, then rerun setup",
     "/usr/bin/csrutil status",
   ),
-  "configure-allowed-callers": commandAction("Configure allowedCallers", "aurotrone configure"),
+  "configure-allowed-callers": commandAction("Configure allowedCallers", "max configure"),
   "restart-gateway": commandAction(
-    "Stop the stale gateway process, then restart Aurotrone",
-    "aurotrone gateway restart",
+    "Stop the stale gateway process, then restart Max",
+    "max gateway restart",
   ),
   "wait-for-helper": {
     kind: "automatic",
@@ -100,7 +100,7 @@ const SETUP_ACTIONS = {
   },
   "restart-call-apps": {
     kind: "manual-test",
-    label: "Quit and reopen FaceTime, then let Aurotrone reinject the helper",
+    label: "Quit and reopen FaceTime, then let Max reinject the helper",
   },
   "install-driver": {
     kind: "gateway",
@@ -112,12 +112,12 @@ const SETUP_ACTIONS = {
     "System Settings > Sound > Output",
   ),
   "grant-system-audio": settingsAction(
-    "Allow Aurotrone to capture FaceTime app audio",
+    "Allow Max to capture FaceTime app audio",
     "System Settings > Privacy & Security > Screen & System Audio Recording",
   ),
   "configure-realtime-provider": commandAction(
     "Configure authentication for a registered realtime voice provider",
-    "aurotrone configure",
+    "max configure",
   ),
   "verify-focus": settingsAction(
     "Verify Focus is off or allows the expected caller",
@@ -412,7 +412,7 @@ export async function runFaceTimeSetup(params: SetupParams): Promise<FaceTimeSet
               ? `Automatic retry scheduled after: ${target.lastError}`
               : target.lastError
                 ? target.lastError
-                : "Aurotrone is launching the app and injecting the helper",
+                : "Max is launching the app and injecting the helper",
         ...(status === "repairing"
           ? { actionId: "wait-for-helper" }
           : status === "action-required"
@@ -430,7 +430,7 @@ export async function runFaceTimeSetup(params: SetupParams): Promise<FaceTimeSet
     status: driverReady ? "ready" : "action-required",
     required: true,
     message: driverReady
-      ? "Aurotrone-Mic and Aurotrone-Feed driver is current"
+      ? "Max-Mic and Max-Feed driver is current"
       : !params.nativePackageReady
         ? "Install the FaceTime native package before setting up the audio driver"
         : driver.error

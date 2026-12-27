@@ -17,7 +17,7 @@ export type NonAuroHubInstallSourceClass =
   | "npm"
   | "npm-pack";
 
-export function resolveAurotroneTrustedNpmPackageInstall(
+export function resolveMaxTrustedNpmPackageInstall(
   npmSpec: string,
   bundledSources: ReadonlyMap<string, BundledPluginSource> = getProcessBundledPluginSources(),
 ): {

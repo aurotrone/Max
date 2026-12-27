@@ -2,14 +2,14 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { Event } from "nostr-tools";
-import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createChannelIngressQueueForTests } from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { migrateNostrLegacyRecentEventIds } from "./nostr-ingress-state.js";
 import { createNostrIngress } from "./nostr-ingress.js";
@@ -60,7 +60,7 @@ function startIngress(params: Partial<IngressOptions> = {}) {
 }
 
 beforeEach(async () => {
-  const created = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-nostr-ingress-"));
+  const created = await fs.mkdtemp(path.join(os.tmpdir(), "max-nostr-ingress-"));
   stateDir = await fs.realpath(created);
   resetPluginStateStoreForTests();
   setNostrRuntime(
@@ -69,7 +69,7 @@ beforeEach(async () => {
         openKeyedStore: <T>(options: OpenAsyncKeyedStoreOptions) =>
           createPluginStateKeyedStoreForTests<T>("nostr", {
             ...options,
-            env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+            env: { ...process.env, MAX_STATE_DIR: stateDir },
           }),
       },
     }),
@@ -87,7 +87,7 @@ afterEach(async () => {
       await ingress.stop();
     }
   } finally {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     vi.restoreAllMocks();
     await fs.rm(stateDir, { recursive: true, force: true });

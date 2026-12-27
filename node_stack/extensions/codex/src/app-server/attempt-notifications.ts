@@ -1,4 +1,4 @@
-import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { readStringField as readString } from "max/plugin-sdk/string-coerce-runtime";
 import { extractRawResponseItemText } from "./event-projector-values.js";
 import {
   isJsonObject,
@@ -40,21 +40,21 @@ function readNotificationItemId(notification: CodexServerNotification): string |
   );
 }
 
-export function completePendingAurotroneDynamicToolNotification(
+export function completePendingMaxDynamicToolNotification(
   notification: CodexServerNotification,
-  pendingAurotroneDynamicToolCompletionIds: Set<string>,
+  pendingMaxDynamicToolCompletionIds: Set<string>,
 ): void {
   if (notification.method !== "item/completed" || !isJsonObject(notification.params)) {
     return;
   }
   const itemId = readNotificationItemId(notification);
-  if (!itemId || !pendingAurotroneDynamicToolCompletionIds.has(itemId)) {
+  if (!itemId || !pendingMaxDynamicToolCompletionIds.has(itemId)) {
     return;
   }
   const item = isJsonObject(notification.params.item) ? notification.params.item : undefined;
   const itemType = item ? readString(item, "type") : undefined;
   if (itemType === undefined || itemType === "dynamicToolCall") {
-    pendingAurotroneDynamicToolCompletionIds.delete(itemId);
+    pendingMaxDynamicToolCompletionIds.delete(itemId);
   }
 }
 

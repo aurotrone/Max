@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import { createLocalJWKSet, decodeJwt, jwtVerify } from "jose";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { ProviderAuthContext, ProviderAuthResult } from "aurotrone/plugin-sdk/plugin-entry";
-import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
-import { buildOauthProviderAuthResult } from "aurotrone/plugin-sdk/provider-auth-result";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { ProviderAuthContext, ProviderAuthResult } from "max/plugin-sdk/plugin-entry";
+import type { OAuthCredential } from "max/plugin-sdk/provider-auth";
+import { buildOauthProviderAuthResult } from "max/plugin-sdk/provider-auth-result";
 import {
   startProviderOAuthLoopbackCallbackServer,
   waitForOAuthRedirect,
-} from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/provider-auth-runtime";
 import {
   createOAuthRefreshError,
   createOAuthRefreshResponseError,
@@ -18,13 +18,13 @@ import {
   parseOAuthAuthorizationInput,
   resolveOAuthTokenExpiresAt,
   withOAuthLoginAbort,
-} from "aurotrone/plugin-sdk/provider-oauth-runtime";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+} from "max/plugin-sdk/provider-oauth-runtime";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
 import {
   asOptionalRecord,
   isRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { OPENAI_DEFAULT_MODEL } from "./default-models.js";
 import {
   createOpenAIAuthorizationCodeForm,
@@ -347,7 +347,7 @@ export async function loginTokenSharing(ctx: ProviderAuthContext): Promise<Provi
       code_challenge_method: "S256",
       state,
       nonce,
-      ...(registering ? { agent_name_hint: "Aurotrone" } : {}),
+      ...(registering ? { agent_name_hint: "Max" } : {}),
     }).toString();
     owner.assertCurrent?.();
     await withOAuthLoginAbort(ctx.openUrl(url.toString()), owner.signal);
@@ -356,7 +356,7 @@ export async function loginTokenSharing(ctx: ProviderAuthContext): Promise<Provi
     await withOAuthLoginAbort(
       ctx.prompter.note(
         [
-          "Choose whether Aurotrone can use your ChatGPT plan for eligible Responses API requests. Token sharing does not grant access to conversations, Codex history, or connected apps.",
+          "Choose whether Max can use your ChatGPT plan for eligible Responses API requests. Token sharing does not grant access to conversations, Codex history, or connected apps.",
           ...(registering
             ? []
             : [
@@ -364,7 +364,7 @@ export async function loginTokenSharing(ctx: ProviderAuthContext): Promise<Provi
               ]),
           ...(ctx.isRemote
             ? [
-                `Open the sign-in link in your browser. Its localhost:${port} callback must reach this Aurotrone process, and the port changes on every sign-in. For an SSH host, forward it before opening the link: ssh -N -L ${port}:127.0.0.1:${port} user@gateway-host`,
+                `Open the sign-in link in your browser. Its localhost:${port} callback must reach this Max process, and the port changes on every sign-in. For an SSH host, forward it before opening the link: ssh -N -L ${port}:127.0.0.1:${port} user@gateway-host`,
               ]
             : []),
           ...(ctx.prompter.openUrl ? [] : [`Sign-in URL: ${url.toString()}`]),
@@ -381,7 +381,7 @@ export async function loginTokenSharing(ctx: ProviderAuthContext): Promise<Provi
         paste: (signal) =>
           ctx.prompter.text({
             message:
-              "If the browser does not return to Aurotrone, paste the address it ended on here",
+              "If the browser does not return to Max, paste the address it ended on here",
             placeholder: `${redirectUri}?code=...&state=...`,
             signal,
             validate: (value) => {
@@ -456,8 +456,8 @@ export async function loginTokenSharing(ctx: ProviderAuthContext): Promise<Provi
       contentType: "text/html; charset=utf-8",
       body: oauthSuccessHtml(
         sharing
-          ? "ChatGPT token sharing is connected. You can close this tab and return to Aurotrone."
-          : "ChatGPT sign-in succeeded. Token sharing is disabled; return to Aurotrone to choose inference access.",
+          ? "ChatGPT token sharing is connected. You can close this tab and return to Max."
+          : "ChatGPT sign-in succeeded. Token sharing is disabled; return to Max to choose inference access.",
       ),
     });
     owner.signal.throwIfAborted();
@@ -489,7 +489,7 @@ export async function loginTokenSharing(ctx: ProviderAuthContext): Promise<Provi
     await callback.complete({
       status: 400,
       contentType: "text/html; charset=utf-8",
-      body: oauthErrorHtml("Return to Aurotrone for details and retry."),
+      body: oauthErrorHtml("Return to Max for details and retry."),
     });
     throw error;
   } finally {

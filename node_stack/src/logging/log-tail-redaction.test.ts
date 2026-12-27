@@ -14,13 +14,13 @@ async function seed(
   content: string,
   logging: { redactSensitive?: "tools"; redactPatterns?: string[] } = { redactSensitive: "tools" },
 ) {
-  const dir = tempDirs.make("aurotrone-log-tail-");
+  const dir = tempDirs.make("max-log-tail-");
   file = path.join(dir, "configured.log");
-  const config = path.join(dir, "aurotrone.json");
+  const config = path.join(dir, "max.json");
   await fs.writeFile(config, JSON.stringify({ logging }));
   await fs.writeFile(file, content);
   setLoggerOverride({ file });
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", config);
+  vi.stubEnv("MAX_CONFIG_PATH", config);
 }
 async function tail(
   lines: string[],
@@ -54,7 +54,7 @@ it.each(["password", "passwd", "token", "secret", "BRAVE_API_KEY"])(
 it("redacts raw auth headers before returning log lines", async () => {
   const headers = [
     ["Authorization: Basic c2VjcmV0OnBhc3M=", "Authorization: Basic ***"],
-    ["X-Aurotrone-Token: supersecretgatewaytoken1234567890", "X-Aurotrone-Token: supers…7890"],
+    ["X-Max-Token: supersecretgatewaytoken1234567890", "X-Max-Token: supers…7890"],
     [
       "x-pomerium-jwt-assertion: eyJheaderabcd.eyJpayloadabcd.signatureabcd123456",
       "x-pomerium-jwt-assertion: eyJhea…3456",

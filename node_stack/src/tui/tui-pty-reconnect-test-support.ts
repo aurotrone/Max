@@ -35,9 +35,9 @@ export function registerTuiReconnectTests(timeouts: {
     async ({ recovery, membership, activity }) => {
       const fixture = await startTuiFixture({
         env: {
-          AUROTRONE_TUI_PTY_DISCONNECT_REASON: "fixture transport loss",
-          AUROTRONE_TUI_PTY_RECONNECT_OUTCOME: recovery === "gap" ? "gap" : "replacement",
-          AUROTRONE_TUI_PTY_RECONNECT_MEMBERSHIP: membership,
+          MAX_TUI_PTY_DISCONNECT_REASON: "fixture transport loss",
+          MAX_TUI_PTY_RECONNECT_OUTCOME: recovery === "gap" ? "gap" : "replacement",
+          MAX_TUI_PTY_RECONNECT_MEMBERSHIP: membership,
         },
       });
       try {
@@ -67,8 +67,8 @@ async function exerciseTuiReconnectOutcomes(timeoutMs: number): Promise<void> {
     ...RECONNECT_CASES.map(async ({ outcome, marker, activity }) => {
       const fixture = await startTuiFixture({
         env: {
-          AUROTRONE_TUI_PTY_DISCONNECT_REASON: "fixture transport loss",
-          AUROTRONE_TUI_PTY_RECONNECT_OUTCOME: outcome,
+          MAX_TUI_PTY_DISCONNECT_REASON: "fixture transport loss",
+          MAX_TUI_PTY_RECONNECT_OUTCOME: outcome,
         },
       });
       try {
@@ -105,8 +105,8 @@ async function exerciseTuiReplacementReconnectRecovery(timeoutMs: number): Promi
     ["replacement", "appeared"].map(async (outcome) => {
       const fixture = await startTuiFixture({
         env: {
-          AUROTRONE_TUI_PTY_DISCONNECT_REASON: "fixture transport loss",
-          AUROTRONE_TUI_PTY_RECONNECT_OUTCOME: outcome,
+          MAX_TUI_PTY_DISCONNECT_REASON: "fixture transport loss",
+          MAX_TUI_PTY_RECONNECT_OUTCOME: outcome,
         },
       });
       try {
@@ -143,7 +143,7 @@ export function registerTuiDisconnectedDraftTests(
     async (marker, { signal }) => {
       const fixture = await startTuiFixture({
         holdReconnect: true,
-        env: { AUROTRONE_TUI_PTY_DISCONNECT_REASON: "fixture transport loss" },
+        env: { MAX_TUI_PTY_DISCONNECT_REASON: "fixture transport loss" },
       });
       try {
         await fixture.run.waitForOutput("local ready", startupTimeoutMs);

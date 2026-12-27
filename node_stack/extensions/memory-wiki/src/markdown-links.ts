@@ -1,8 +1,8 @@
 import path from "node:path";
 import { fromMarkdown } from "mdast-util-from-markdown";
 
-export const WIKI_RELATED_START_MARKER = "<!-- aurotrone:wiki:related:start -->";
-export const WIKI_RELATED_END_MARKER = "<!-- aurotrone:wiki:related:end -->";
+export const WIKI_RELATED_START_MARKER = "<!-- max:wiki:related:start -->";
+export const WIKI_RELATED_END_MARKER = "<!-- max:wiki:related:end -->";
 
 const OBSIDIAN_LINK_PATTERN = /(?<!\\)(?:\\\\)*\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g;
 const RELATED_BLOCK_PATTERN = new RegExp(

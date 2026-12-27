@@ -1,4 +1,4 @@
-import { escapeHtml } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { escapeHtml } from "max/plugin-sdk/text-utility-runtime";
 
 export type DiscordUser = {
   id: string;
@@ -214,7 +214,7 @@ export function renderDiscordThreadReplyAttachmentHtml(params: {
     code { color: #f2f3f5; background: #1e1f22; border-radius: 4px; padding: 2px 5px; }`,
     `    <div class="sub">Thread: ${escapeHtml(params.threadName)}</div>
     <section class="message">
-      <div class="author">Aurotrone Discord SUT</div>
+      <div class="author">Max Discord SUT</div>
       <div class="badge">${params.status === "pass" ? "Attachment found" : "Attachment missing"}</div>
       <div class="content">${escapeHtml(params.messageContent ?? "No SUT reply content captured")}</div>
       <div class="attachments">${attachmentRows}</div>

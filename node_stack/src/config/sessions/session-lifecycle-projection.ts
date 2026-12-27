@@ -6,9 +6,9 @@ import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-work
 import { emitSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
 import type {
   AgentDatabaseExecutionFileIdentity,
-  AurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution-contract.js";
-import { executeAurotroneAgentWorkerPublication } from "../../state/aurotrone-agent-worker-store.js";
+  MaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution-contract.js";
+import { executeMaxAgentWorkerPublication } from "../../state/max-agent-worker-store.js";
 import type { SessionEntryLifecycleUpsert } from "./session-accessor.lifecycle-types.js";
 import { publishCommittedSessionIdentity } from "./session-accessor.sqlite-identity.js";
 import { buildProjectedLifecycleUpserts } from "./session-accessor.sqlite-lifecycle-state.js";
@@ -30,7 +30,7 @@ import { collectSessionEntryLookupKeys } from "./store-entry.js";
 
 type SessionLifecyclePlanningOwner = {
   database: ReclamationDatabaseOptions;
-  execution?: AurotroneAgentDatabaseExecution;
+  execution?: MaxAgentDatabaseExecution;
 };
 
 function runSessionLifecyclePlanningInWorker<Key extends keyof SessionLifecyclePlanningOperations>(
@@ -44,7 +44,7 @@ function runSessionLifecyclePlanningInWorker<Key extends keyof SessionLifecycleP
     () => params.execution?.assertCurrent(),
     async (execution, source) => {
       const result = await execution.runExisting(source, async (worker) => ({
-        value: await executeAurotroneAgentWorkerPublication<SessionLifecyclePlanningOperations, Key>(
+        value: await executeMaxAgentWorkerPublication<SessionLifecyclePlanningOperations, Key>(
           worker,
           {
             id: randomUUID(),
@@ -68,7 +68,7 @@ function runSessionLifecyclePlanningInWorker<Key extends keyof SessionLifecycleP
 
 export async function projectSessionEntryLifecycleMutationInWorker(
   params: SessionLifecyclePlanningOwner & {
-    execution: AurotroneAgentDatabaseExecution;
+    execution: MaxAgentDatabaseExecution;
     input: LifecycleRemovalProjectionInput;
     upserts: readonly SessionEntryLifecycleUpsert[];
   },
@@ -143,7 +143,7 @@ export async function projectSessionEntryLifecycleMutationInWorker(
 export function commitSessionLifecycleProjectionInWorker(params: {
   database: ReclamationDatabaseOptions;
   input: SessionLifecycleProjectionCommit;
-  execution: AurotroneAgentDatabaseExecution;
+  execution: MaxAgentDatabaseExecution;
   assertCurrent: () => void;
   assertPrepared: () => void;
   assertCandidate: (

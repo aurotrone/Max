@@ -8,7 +8,7 @@ type SessionNavigationHandoffOwner = {
   };
 };
 
-export const SESSION_NAVIGATION_INTENT_EVENT = "aurotrone:session-navigation-intent";
+export const SESSION_NAVIGATION_INTENT_EVENT = "max:session-navigation-intent";
 export type SessionNavigationIntent = {
   agentId?: string;
   commit: () => boolean;

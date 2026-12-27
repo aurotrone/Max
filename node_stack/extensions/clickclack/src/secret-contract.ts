@@ -2,8 +2,8 @@ import {
   collectConditionalChannelFieldAssignments,
   createChannelSecretContract,
   hasConfiguredSecretInputValue,
-} from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-secret-basic-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 export const channelSecrets = createChannelSecretContract({
   channelKey: "clickclack",

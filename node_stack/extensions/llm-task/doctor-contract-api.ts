@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { parseModelRef } from "aurotrone/plugin-sdk/model-ref-parse";
-import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { parseModelRef } from "max/plugin-sdk/model-ref-parse";
+import { asObjectRecord } from "max/plugin-sdk/runtime-doctor-migrations";
 
 const ENTRY_PATH = "plugins.entries.llm-task";
 
@@ -20,11 +20,11 @@ function preserveLiteralLegacyModelRefs(values: string[]): string[] {
 export const legacyConfigRules = [
   {
     path: ["plugins", "entries", "llm-task", "config", "allowedModels"],
-    message: `${ENTRY_PATH}.config.allowedModels moved to ${ENTRY_PATH}.llm.allowedCompletionModels. Run "aurotrone doctor --fix".`,
+    message: `${ENTRY_PATH}.config.allowedModels moved to ${ENTRY_PATH}.llm.allowedCompletionModels. Run "max doctor --fix".`,
   },
   {
     path: ["plugins", "entries", "llm-task"],
-    message: `${ENTRY_PATH} needs host-owned LLM model/profile permissions to preserve shipped tool parameters. Run "aurotrone doctor --fix".`,
+    message: `${ENTRY_PATH} needs host-owned LLM model/profile permissions to preserve shipped tool parameters. Run "max doctor --fix".`,
     match: (value: unknown) => {
       const entry = asObjectRecord(value);
       const llm = asObjectRecord(entry?.llm);
@@ -33,8 +33,8 @@ export const legacyConfigRules = [
   },
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
-  config: AurotroneConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: MaxConfig }): {
+  config: MaxConfig;
   changes: string[];
 } {
   const plugins = asObjectRecord(cfg.plugins);
@@ -102,7 +102,7 @@ export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }):
             config: nextPluginConfig,
           },
         },
-      } as AurotroneConfig["plugins"],
+      } as MaxConfig["plugins"],
     },
     changes,
   };

@@ -2,7 +2,7 @@ import {
   applyModelCompatPatch,
   XAI_TOOL_MODEL_COMPAT,
   type ModelCompatConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 
 export { normalizeXaiModelId as normalizeNativeXaiModelId } from "./model-id.js";
 

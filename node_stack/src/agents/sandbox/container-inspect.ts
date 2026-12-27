@@ -1,6 +1,6 @@
 import { get, type IncomingMessage } from "node:http";
 import { text } from "node:stream/consumers";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   DOCKER_SANDBOX_ENGINE,
   execContainer,
@@ -180,7 +180,7 @@ export async function containerState(
   ) {
     throw new Error("Container inspect did not return runtime state.");
   }
-  const configHash = isRecord(data.Labels) ? data.Labels["aurotrone.configHash"] : null;
+  const configHash = isRecord(data.Labels) ? data.Labels["max.configHash"] : null;
   return {
     exists: true as const,
     running: data.State.Running,

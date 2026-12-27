@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
-export function createBedrockAwsSdkConfig(): AurotroneConfig {
+export function createBedrockAwsSdkConfig(): MaxConfig {
   return {
     models: {
       providers: {

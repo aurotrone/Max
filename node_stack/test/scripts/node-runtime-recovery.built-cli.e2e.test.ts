@@ -6,12 +6,12 @@ import { afterEach, expect, it } from "vitest";
 import { CLI_PARENT_BOUND_PRELOAD } from "../../cli-parent-lifetime.mjs";
 import { resolveTestNodeExecPath } from "../../src/test-utils/node-process.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../helpers/max-test-instance.js";
 
 const nodeExecPath = resolveTestNodeExecPath();
-const instances: AurotroneTestInstance[] = [];
+const instances: MaxTestInstance[] = [];
 afterEach(async () => {
   await Promise.all(instances.splice(0).map((instance) => instance.cleanup()));
 });
@@ -50,7 +50,7 @@ it.each([
   async ({ source }) => {
     const service = source === "legacy-service";
     const legacy = source === "legacy" || service;
-    const instance = await createAurotroneTestInstance({ name: `runtime-env-${source}` });
+    const instance = await createMaxTestInstance({ name: `runtime-env-${source}` });
     instances.push(instance);
     const workspace = path.join(instance.homeDir, "checkout");
     const manager = path.join(instance.homeDir, "sibling-nvm");
@@ -67,7 +67,7 @@ it.each([
       const unitDir = path.join(configHome, "systemd", "user");
       await fs.mkdir(unitDir, { recursive: true });
       await fs.writeFile(
-        path.join(unitDir, "aurotrone-gateway.service"),
+        path.join(unitDir, "max-gateway.service"),
         `[Service]\nExecStart="${node}" /fixture/dist/index.js gateway run\n`,
       );
       instance.env.XDG_CONFIG_HOME = configHome;
@@ -102,8 +102,8 @@ it.each([
      };
      childProcess.spawn = (command, args, options) => {
        result.child = { command, args, stdio: options.stdio, nvm: options.env.NVM_DIR, fnm: options.env.FNM_DIR,
-         marker: options.env.AUROTRONE_NODE_UPDATE_RESPAWNED,
-         cacheMarker: options.env.AUROTRONE_COMPILE_CACHE_DISABLED_RESPAWNED };
+         marker: options.env.MAX_NODE_UPDATE_RESPAWNED,
+         cacheMarker: options.env.MAX_COMPILE_CACHE_DISABLED_RESPAWNED };
        const child = new EventEmitter();
        child.kill = () => true;
        setImmediate(() => { child.emit("exit", 23, null); child.emit("close", 23, null); });
@@ -116,7 +116,7 @@ it.each([
     );
     instance.env.NODE_OPTIONS = `--import=${pathToFileURL(preload).href}`;
     instance.env.NODE_DISABLE_COMPILE_CACHE = "1";
-    delete instance.env.AUROTRONE_NODE_UPDATE_RESPAWNED;
+    delete instance.env.MAX_NODE_UPDATE_RESPAWNED;
     const result = legacy
       ? await instance
           .cli(["doctor", "--non-interactive", "--fix"], { execPath: nodeExecPath })
@@ -126,7 +126,7 @@ it.each([
           [
             "--import",
             pathToFileURL(preload).href,
-            path.resolve(source === "launcher" ? "aurotrone.mjs" : "dist/entry.js"),
+            path.resolve(source === "launcher" ? "max.mjs" : "dist/entry.js"),
             ...(startupRespawn ? ["update", "status"] : ["doctor", "--non-interactive", "--fix"]),
           ],
           {
@@ -144,9 +144,9 @@ it.each([
                 source === "compile-cache"
                   ? path.join(instance.homeDir, "compile-cache")
                   : undefined,
-              AUROTRONE_COMPILE_CACHE_DISABLED_RESPAWNED: undefined,
-              AUROTRONE_NODE_UPDATE_RESPAWNED: undefined,
-              AUROTRONE_NO_RESPAWN: startupRespawn ? undefined : "1",
+              MAX_COMPILE_CACHE_DISABLED_RESPAWNED: undefined,
+              MAX_NODE_UPDATE_RESPAWNED: undefined,
+              MAX_NO_RESPAWN: startupRespawn ? undefined : "1",
             },
             encoding: "utf8",
             timeout: 30_000,

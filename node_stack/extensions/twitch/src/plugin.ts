@@ -1,29 +1,29 @@
 import { StaticAuthProvider } from "@twurple/auth";
 import { ChatClient } from "@twurple/chat";
-import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
-import { buildChannelConfigSchema } from "aurotrone/plugin-sdk/channel-config-schema";
-import type { ChannelStatusIssue } from "aurotrone/plugin-sdk/channel-contract";
+import { describeAccountSnapshot } from "max/plugin-sdk/account-helpers";
+import { buildChannelConfigSchema } from "max/plugin-sdk/channel-config-schema";
+import type { ChannelStatusIssue } from "max/plugin-sdk/channel-contract";
 import {
   buildChannelOutboundSessionRoute,
   createChatChannelPlugin,
   type PluginRuntime,
-} from "aurotrone/plugin-sdk/channel-core";
+} from "max/plugin-sdk/channel-core";
 import {
   createAccountStatusSink,
   runPassiveAccountLifecycle,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import {
   createLoggedPairingApprovalNotifier,
   createPairingPrefixStripper,
-} from "aurotrone/plugin-sdk/channel-pairing";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { buildPassiveProbedChannelStatusSummary } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/channel-pairing";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { buildPassiveProbedChannelStatusSummary } from "max/plugin-sdk/extension-shared";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
-import { runChannelProbe } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/status-helpers";
+import { runChannelProbe } from "max/plugin-sdk/text-utility-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { removeClientManager } from "./client-manager-registry.js";
 import { TwitchConfigSchema } from "./config-schema.js";
 import {

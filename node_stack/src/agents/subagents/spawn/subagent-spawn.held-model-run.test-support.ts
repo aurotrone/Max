@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import type { EmbeddedAgentRunResult } from "../../embedded-agent.js";
 import { visibleResult } from "./subagent-spawn.fixtures.test-support.js";

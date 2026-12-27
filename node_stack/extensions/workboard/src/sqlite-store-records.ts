@@ -10,12 +10,12 @@ import type {
   WorkboardProof,
   WorkboardRunAttempt,
   WorkboardWorkerLog,
-} from "@aurotrone/workboard-contract";
+} from "@max/workboard-contract";
 import {
   getNodeSqliteKysely,
   iterateSqliteQuerySync,
   sqliteStringSet,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import { definedFields } from "../record-fields.js";
 import type { WorkboardSqlConnection } from "./sqlite-store-schema.js";
 export type Row = Record<string, unknown>;

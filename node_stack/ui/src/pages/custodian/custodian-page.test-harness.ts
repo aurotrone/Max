@@ -1,4 +1,4 @@
-import { GATEWAY_SERVER_CAPS } from "@aurotrone/gateway-protocol/frame-guards";
+import { GATEWAY_SERVER_CAPS } from "@max/gateway-protocol/frame-guards";
 import { type Mock, vi } from "vitest";
 import type {
   GatewayBrowserClient,
@@ -61,7 +61,7 @@ type OverlayListener = Parameters<ApplicationContext["overlays"]["subscribe"]>[0
 
 export function createContext(
   request: Mock,
-  methods: string[] = ["aurotrone.chat"],
+  methods: string[] = ["max.chat"],
   options: {
     agentsList?: ApplicationContext["agents"]["state"]["agentsList"];
     channelsSnapshot?: ChannelsStatusSnapshot | null;
@@ -74,7 +74,7 @@ export function createContext(
     request: (method: string, ...args: unknown[]) =>
       method === "health"
         ? (options.healthRequest?.(method, ...args) ?? Promise.resolve(healthSnapshot))
-        : method === "aurotrone.chat.history" && !methods.includes(method)
+        : method === "max.chat.history" && !methods.includes(method)
           ? Promise.resolve({ turns: [] })
           : request(method, ...args),
   } as unknown as GatewayBrowserClient;
@@ -278,7 +278,7 @@ export async function mountPage(
   provider: ApplicationContextProvider;
 }> {
   const provider = createApplicationContextProvider(context);
-  const page = document.createElement("aurotrone-custodian-page") as TestCustodianPage;
+  const page = document.createElement("max-custodian-page") as TestCustodianPage;
   page.store = new CustodianSessionStore();
   page.onboarding = options.onboarding ?? true;
   provider.append(page);

@@ -1,5 +1,5 @@
-import { supportsNativeOpenAIResponsesEndpoint } from "@aurotrone/ai/internal/openai-responses-payload-policy";
-import { QUEUED_USER_MESSAGE_MARKER } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { supportsNativeOpenAIResponsesEndpoint } from "@max/ai/internal/openai-responses-payload-policy";
+import { QUEUED_USER_MESSAGE_MARKER } from "max/plugin-sdk/agent-runtime-test-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   captureAnthropicRequest,
@@ -228,7 +228,7 @@ describe("prepareEmbeddedAttemptPromptContext", () => {
         "MCP server fixture unavailable: MCP tool listing timed out after 10000ms",
       );
       expect(prepared.runtimeContextMessageForCurrentTurn?.content).toContain(
-        "aurotrone mcp status --verbose",
+        "max mcp status --verbose",
       );
       expect(JSON.stringify(fixture.input.messages)).toBe(history);
       expect(prepared.systemPromptForHook).toBe("Base system prompt");
@@ -307,7 +307,7 @@ describe("prepareEmbeddedAttemptPromptContext", () => {
     const native = await capture(true);
     expect(native.at(-1)).toEqual({
       role: "user",
-      content: `Aurotrone runtime context:\n${fallback.content}\nEnd Aurotrone runtime context.`,
+      content: `Max runtime context:\n${fallback.content}\nEnd Max runtime context.`,
     });
     const proxy = await capture(false);
     expect(proxy).toEqual(native);
@@ -726,7 +726,7 @@ describe("prepareEmbeddedAttemptPromptContext", () => {
         role: "user",
         content: "Visible request",
         timestamp: 123,
-        __aurotrone: { senderId: "alice-id", senderName: "Alice" },
+        __max: { senderId: "alice-id", senderName: "Alice" },
       } as AgentMessage,
     });
 
@@ -793,7 +793,7 @@ describe("prepareEmbeddedAttemptPromptContext", () => {
 
       expect(result.systemPromptForHook).toBe("Base system prompt");
       expect(result.promptSubmission.runtimeOnly).toBe(true);
-      expect(result.promptForSession).toBe("Continue the Aurotrone runtime event.");
+      expect(result.promptForSession).toBe("Continue the Max runtime event.");
       expect(result.promptForModel).toBe(result.promptForSession);
       expect(result.runtimeContextMessageForCurrentTurn?.content).toContain("Runtime room event");
       expect(result.runtimeContextMessageForCurrentTurn?.content).toContain(
@@ -806,7 +806,7 @@ describe("prepareEmbeddedAttemptPromptContext", () => {
 
   it("keeps the live orphan-repair heartbeat task active without parsing its marker", async () => {
     const taskPrompt = "Check the deployment and report any failures.";
-    const transcriptPrompt = "[Aurotrone heartbeat poll]";
+    const transcriptPrompt = "[Max heartbeat poll]";
     const mergedModelPrompt = [QUEUED_USER_MESSAGE_MARKER, transcriptPrompt, "", taskPrompt].join(
       "\n",
     );

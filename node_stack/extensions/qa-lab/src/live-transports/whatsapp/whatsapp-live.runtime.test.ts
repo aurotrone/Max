@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type {
   WhatsAppQaDriverObservedMessage,
   WhatsAppQaDriverSession,
-} from "@aurotrone/whatsapp/api.js";
-import { WhatsAppChannelConfigSchema } from "@aurotrone/whatsapp/channel-config-api.js";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
+} from "@max/whatsapp/api.js";
+import { WhatsAppChannelConfigSchema } from "@max/whatsapp/channel-config-api.js";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { validateJsonSchemaValue } from "max/plugin-sdk/json-schema-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { fingerprintQaCredentialId } from "../../qa-credentials-fingerprint.runtime.js";
 import { readQaScenarioById } from "../../scenario-catalog.js";
@@ -60,7 +60,7 @@ function fixture(id: string) {
     scenarioId: id,
     sutAccountId: "sut",
     gateway: makeGateway(rpc),
-    gatewayWorkspaceDir: "/tmp/aurotrone-whatsapp-qa",
+    gatewayWorkspaceDir: "/tmp/max-whatsapp-qa",
     driver: createDriver({
       sendText: send,
       waitForMessage: wait,
@@ -101,7 +101,7 @@ afterEach(() => {
 });
 
 it("can remove copied Signal sessions while preserving other auth archive state", async () => {
-  const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-wa-qa-test-"));
+  const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-wa-qa-test-"));
   try {
     const preserved = [
       "creds.json",
@@ -284,7 +284,7 @@ it.each([false, true])(
     let restored = false;
     f.send.mockImplementation(async (to, text) => {
       expect(to).toBe(groupJid);
-      expect(text).not.toMatch(/\baurotroneqa\b/i);
+      expect(text).not.toMatch(/\bmaxqa\b/i);
       if (text.trim() === "/activation mention") {
         restored = true;
       }
@@ -326,7 +326,7 @@ it.each([false, true])(
 
 it("quotes the SUT reply without a mention for reply-to-bot activation", async () => {
   const f = fixture("whatsapp-group-reply-to-bot-triggers");
-  expect(f.run.input).toMatch(/\baurotroneqa\b/iu);
+  expect(f.run.input).toMatch(/\bmaxqa\b/iu);
   const quotedSend = () =>
     expectDefined(
       f.send.mock.calls.find((call) => call[2]?.quotedMessageKey),
@@ -350,7 +350,7 @@ it("quotes the SUT reply without a mention for reply-to-bot activation", async (
   const [to, text, options] = quotedSend();
   expect(to).toBe(groupJid);
   expect(text).toMatch(/\bWHATSAPP_QA_REPLY_TO_BOT_TRIGGER_[A-Z0-9]+\b/u);
-  expect(text).not.toMatch(/\baurotroneqa\b|@\d/iu);
+  expect(text).not.toMatch(/\bmaxqa\b|@\d/iu);
   expect(options?.quotedMessageKey).toMatchObject({
     fromMe: false,
     id: seed.messageId,
@@ -541,7 +541,7 @@ it.each([
         expect(target).toBe(targetJid);
         sends.push(Date.now() - startedAt);
         if (scenarioId === "whatsapp-mention-gating" && sends.length === 2) {
-          expect(text).toMatch(/^aurotroneqa\b/);
+          expect(text).toMatch(/^maxqa\b/);
         }
         if (scenarioId.endsWith("action-react")) {
           messages.push(
@@ -645,7 +645,7 @@ function reactionMessages(enabled: boolean) {
     ackReaction: enabled ? "👀" : "💬",
     ackReactionScope: enabled ? "direct" : "group-mentions",
     statusReactions: { enabled },
-  } satisfies AurotroneConfig["messages"];
+  } satisfies MaxConfig["messages"];
 }
 
 it.each([
@@ -661,7 +661,7 @@ it.each([
     }
     if (method === "config.patch") {
       const { raw, replacePaths } = _params as { raw: string; replacePaths: string[] };
-      const cfg = JSON.parse(raw) as AurotroneConfig;
+      const cfg = JSON.parse(raw) as MaxConfig;
       const validation = validateJsonSchemaValue({
         schema: WhatsAppChannelConfigSchema.schema,
         value: cfg.channels?.whatsapp,

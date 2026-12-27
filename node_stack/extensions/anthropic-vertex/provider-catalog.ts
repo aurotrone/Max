@@ -1,23 +1,23 @@
 import {
   resolveClaudeOpus55ModelIdentity,
   resolveClaudeSonnet55ModelIdentity,
-} from "aurotrone/plugin-sdk/claude-model-runtime";
-import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/claude-model-runtime";
+import type { ProviderRuntimeModel } from "max/plugin-sdk/plugin-entry";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   modelCostsEqual,
   resolveClaudeFable5ModelIdentity,
   resolveClaudeMythos5ModelIdentity,
   resolveClaudeOpus5ModelIdentity,
   resolveClaudeSonnet5ModelIdentity,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   resolveAnthropicVertexBaseUrl,
   resolveAnthropicVertexClientRegion,

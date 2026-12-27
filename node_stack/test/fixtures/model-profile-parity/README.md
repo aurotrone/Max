@@ -1,6 +1,6 @@
 # Model profile parity baseline
 
-Source is Aurotrone `821e5c206fb7775ce25ff4e34dc3c7e8a435958e`. Capture the
+Source is Max `821e5c206fb7775ce25ff4e34dc3c7e8a435958e`. Capture the
 behavior before introducing profiles so later migrations can compare the
 same selected route and task against the same preparation entry point.
 

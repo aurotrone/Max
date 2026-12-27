@@ -1,8 +1,8 @@
 import { listAgentIds, resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding } from "../flows/health-checks.js";
-import { resolveAurotroneReleaseCohortVersion } from "../infra/npm-registry-spec.js";
+import { resolveMaxReleaseCohortVersion } from "../infra/npm-registry-spec.js";
 import type { PluginMetadataSnapshotScopeRunner } from "../plugins/current-plugin-metadata-snapshot.js";
 import {
   resolvePluginVersionDriftRegistryLag,
@@ -16,7 +16,7 @@ import {
 } from "../plugins/status.js";
 
 const WORKSPACE_STATUS_CHECK_ID = "core/doctor/workspace-status";
-const PLUGIN_DIAGNOSTICS_DOCS = "https://docs.aurotrone.ai/cli/plugins/inspect-and-diagnose#doctor";
+const PLUGIN_DIAGNOSTICS_DOCS = "https://docs.max.ai/cli/plugins/inspect-and-diagnose#doctor";
 
 type WorkspacePluginDiagnostic = ReturnType<
   typeof buildPluginRegistrySnapshotReport
@@ -57,7 +57,7 @@ function pluginVersionReadinessToHealthFindings(
         path: "plugins",
         requirement: "plugin-version-restart-readiness",
         fixHint:
-          "Repair the Gateway service installation, then rerun aurotrone doctor before restarting.",
+          "Repair the Gateway service installation, then rerun max doctor before restarting.",
       },
     ];
   }
@@ -65,8 +65,8 @@ function pluginVersionReadinessToHealthFindings(
   if (drift.drifts.length === 0) {
     if (
       !runningGatewayVersion ||
-      resolveAurotroneReleaseCohortVersion(runningGatewayVersion) ===
-        resolveAurotroneReleaseCohortVersion(drift.gatewayVersion)
+      resolveMaxReleaseCohortVersion(runningGatewayVersion) ===
+        resolveMaxReleaseCohortVersion(drift.gatewayVersion)
     ) {
       return [];
     }
@@ -76,10 +76,10 @@ function pluginVersionReadinessToHealthFindings(
         severity: "warning",
         category: "fix-now",
         docsUrl: PLUGIN_DIAGNOSTICS_DOCS,
-        message: `Active official plugins match post-restart Aurotrone ${drift.gatewayVersion}, but the running Gateway is ${runningGatewayVersion}.`,
+        message: `Active official plugins match post-restart Max ${drift.gatewayVersion}, but the running Gateway is ${runningGatewayVersion}.`,
         path: "plugins",
         requirement: "plugin-version-gateway-restart",
-        fixHint: formatCliCommand("aurotrone gateway restart"),
+        fixHint: formatCliCommand("max gateway restart"),
       },
     ];
   }
@@ -91,7 +91,7 @@ function pluginVersionReadinessToHealthFindings(
         severity: "info",
         category: "recommended",
         docsUrl: PLUGIN_DIAGNOSTICS_DOCS,
-        message: `Plugin ${entry.pluginId} is ${entry.installedVersion} and its registry publishes no newer release (registry version ${registryLag.registryVersion}), but a Gateway restart will load Aurotrone ${drift.gatewayVersion}.${runningGatewayVersion ? ` The running Gateway is ${runningGatewayVersion}.` : ""} No plugin update can reach ${registryLag.expectedVersion}.`,
+        message: `Plugin ${entry.pluginId} is ${entry.installedVersion} and its registry publishes no newer release (registry version ${registryLag.registryVersion}), but a Gateway restart will load Max ${drift.gatewayVersion}.${runningGatewayVersion ? ` The running Gateway is ${runningGatewayVersion}.` : ""} No plugin update can reach ${registryLag.expectedVersion}.`,
         path: `plugins.entries.${entry.pluginId}`,
         target: entry.pluginId,
         requirement: "plugin-version-drift",
@@ -110,13 +110,13 @@ function pluginVersionReadinessToHealthFindings(
       severity: "warning",
       category: "fix-now",
       docsUrl: PLUGIN_DIAGNOSTICS_DOCS,
-      message: `Plugin ${entry.pluginId} is ${entry.installedVersion}, but a Gateway restart will load Aurotrone ${drift.gatewayVersion}.${targetResolution?.status === "resolved" ? ` The confirmed plugin target is ${targetResolution.version}.` : ""}${runningGatewayVersion ? ` The running Gateway is ${runningGatewayVersion}.` : ""}${updateCommand ? "" : ` Repair target resolution failed: ${targetError}.`}`,
+      message: `Plugin ${entry.pluginId} is ${entry.installedVersion}, but a Gateway restart will load Max ${drift.gatewayVersion}.${targetResolution?.status === "resolved" ? ` The confirmed plugin target is ${targetResolution.version}.` : ""}${runningGatewayVersion ? ` The running Gateway is ${runningGatewayVersion}.` : ""}${updateCommand ? "" : ` Repair target resolution failed: ${targetError}.`}`,
       path: `plugins.entries.${entry.pluginId}`,
       target: entry.pluginId,
       requirement: "plugin-version-drift",
       fixHint: updateCommand
-        ? `${formatCliCommand("aurotrone gateway stop")} && ${formatCliCommand(updateCommand)} && ${formatCliCommand("aurotrone gateway start")}`
-        : `No install command generated; retry aurotrone doctor after checking registry availability (${targetError}).`,
+        ? `${formatCliCommand("max gateway stop")} && ${formatCliCommand(updateCommand)} && ${formatCliCommand("max gateway start")}`
+        : `No install command generated; retry max doctor after checking registry availability (${targetError}).`,
     };
   });
 }
@@ -140,8 +140,8 @@ function pluginDiagnosticToHealthFinding(
     fixHint:
       diagnostic.fixHint ??
       (diagnostic.level === "error"
-        ? `Run aurotrone plugins inspect ${diagnostic.pluginId ?? "--all"} --runtime to inspect the failure. Restore the configured plugin path or update the plugin, then rerun aurotrone doctor.`
-        : "Run aurotrone plugins inspect --all to review the named configuration or compatibility notice; update the affected plugin when a compatible release is available."),
+        ? `Run max plugins inspect ${diagnostic.pluginId ?? "--all"} --runtime to inspect the failure. Restore the configured plugin path or update the plugin, then rerun max doctor.`
+        : "Run max plugins inspect --all to review the named configuration or compatibility notice; update the affected plugin when a compatible release is available."),
     message,
     ...(diagnostic.pluginId ? { target: diagnostic.pluginId } : {}),
     ...(diagnostic.pluginId && diagnostic.code !== "plugin-install-path-missing"
@@ -168,7 +168,7 @@ export function collectPluginLoadHealthFindings(
 }
 
 export function collectWorkspaceStatusHealthFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: {
     pluginVersionReadiness?: PluginVersionRestartReadiness;
     runWithPluginMetadataSnapshot?: PluginMetadataSnapshotScopeRunner;
@@ -218,7 +218,7 @@ export function collectWorkspaceStatusHealthFindings(
           severity: "warning",
           docsUrl: notice.migrationGuideUrl ?? PLUGIN_DIAGNOSTICS_DOCS,
           message: sdk
-            ? `Plugin ${notice.pluginId} uses older Aurotrone APIs.${notice.removalDate ? ` Migration date: ${notice.removalDate}.` : ""}`
+            ? `Plugin ${notice.pluginId} uses older Max APIs.${notice.removalDate ? ` Migration date: ${notice.removalDate}.` : ""}`
             : `${prefix}${formatPluginCompatibilityNotice(notice)}`,
           path: "plugins",
           category: "recommended",

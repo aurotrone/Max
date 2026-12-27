@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { unwrapRemoteConfigSnapshot } from "../../test/helpers/gateway/android-node-capabilities-policy-config.js";
 import { shouldFetchRemotePolicyConfig } from "../../test/helpers/gateway/android-node-capabilities-policy-source.js";
@@ -10,7 +10,7 @@ import {
   findMissingRequiredAndroidNodeCommands,
 } from "../../test/helpers/gateway/android-node-capabilities-required-commands.js";
 import { isLiveTestEnabled, readLiveTestConfig } from "../agents/live-test-helpers.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { parseNodeList, parsePairingList } from "../shared/node-list-parse.js";
 import type { NodeListNode } from "../shared/node-list-types.js";
@@ -21,7 +21,7 @@ import { resolveGatewayCredentialsFromConfig } from "./credentials.js";
 import { resolveNodeCommandAllowlist } from "./node-command-policy.js";
 
 const LIVE = isLiveTestEnabled();
-const LIVE_ANDROID_NODE = isTruthyEnvValue(process.env.AUROTRONE_LIVE_ANDROID_NODE);
+const LIVE_ANDROID_NODE = isTruthyEnvValue(process.env.MAX_LIVE_ANDROID_NODE);
 const describeLive = LIVE && LIVE_ANDROID_NODE ? describe : describe.skip;
 const SKIPPED_INTERACTIVE_COMMANDS = new Set([
   "screen.record",
@@ -218,7 +218,7 @@ const COMMAND_PROFILES: Record<string, CommandProfile> = {
   },
   "system.notify": {
     buildParams: () => ({
-      title: "Aurotrone Android E2E",
+      title: "Max Android E2E",
       body: "Live node integration check",
       sound: "none",
       priority: "passive",
@@ -228,7 +228,7 @@ const COMMAND_PROFILES: Record<string, CommandProfile> = {
     allowedErrorCodes: ["NOT_AUTHORIZED"],
   },
   "contacts.search": {
-    buildParams: () => ({ query: "__aurotrone_live_no_match__", limit: 1 }),
+    buildParams: () => ({ query: "__max_live_no_match__", limit: 1 }),
     timeoutMs: 20_000,
     outcome: "success",
     allowedErrorCodes: ["CONTACTS_PERMISSION_REQUIRED"],
@@ -269,13 +269,13 @@ const COMMAND_PROFILES: Record<string, CommandProfile> = {
 
 async function resolveGatewayConnection() {
   const cfg = await readLiveTestConfig();
-  const urlOverride = normalizeNullableString(process.env.AUROTRONE_ANDROID_GATEWAY_URL);
+  const urlOverride = normalizeNullableString(process.env.MAX_ANDROID_GATEWAY_URL);
   const details = buildGatewayConnectionDetails({
     config: cfg,
     ...(urlOverride ? { url: urlOverride } : {}),
   });
-  const tokenOverride = normalizeNullableString(process.env.AUROTRONE_ANDROID_GATEWAY_TOKEN);
-  const passwordOverride = normalizeNullableString(process.env.AUROTRONE_ANDROID_GATEWAY_PASSWORD);
+  const tokenOverride = normalizeNullableString(process.env.MAX_ANDROID_GATEWAY_TOKEN);
+  const passwordOverride = normalizeNullableString(process.env.MAX_ANDROID_GATEWAY_PASSWORD);
   const creds = resolveGatewayCredentialsFromConfig({
     cfg,
     explicitAuth: {
@@ -294,8 +294,8 @@ async function resolveGatewayConnection() {
 async function resolvePolicyConfigForRun(params: {
   client: GatewayClient;
   connectionDetails: ReturnType<typeof buildGatewayConnectionDetails>;
-  loadLocalConfig?: () => AurotroneConfig | Promise<AurotroneConfig>;
-}): Promise<AurotroneConfig> {
+  loadLocalConfig?: () => MaxConfig | Promise<MaxConfig>;
+}): Promise<MaxConfig> {
   if (shouldFetchRemotePolicyConfig(params.connectionDetails)) {
     const raw = await params.client.request("config.get", {});
     return unwrapRemoteConfigSnapshot(raw);
@@ -328,7 +328,7 @@ describe("resolvePolicyConfigForRun", () => {
   });
 
   it("still uses local config loading for local loopback runs", async () => {
-    const localConfig = { gateway: { bind: "127.0.0.1" } } as unknown as AurotroneConfig;
+    const localConfig = { gateway: { bind: "127.0.0.1" } } as unknown as MaxConfig;
     const loadLocalConfig = vi.fn(() => localConfig);
 
     const result = await resolvePolicyConfigForRun({
@@ -398,24 +398,24 @@ function isAndroidNode(node: NodeListNode): boolean {
 }
 
 function selectTargetNode(nodes: NodeListNode[]): NodeListNode {
-  const nodeIdOverride = normalizeNullableString(process.env.AUROTRONE_ANDROID_NODE_ID);
+  const nodeIdOverride = normalizeNullableString(process.env.MAX_ANDROID_NODE_ID);
   if (nodeIdOverride) {
     const match = nodes.find((node) => node.nodeId === nodeIdOverride);
     if (!match) {
-      throw new Error(`AUROTRONE_ANDROID_NODE_ID not found in node.list: ${nodeIdOverride}`);
+      throw new Error(`MAX_ANDROID_NODE_ID not found in node.list: ${nodeIdOverride}`);
     }
     return match;
   }
 
   const nodeNameOverride = normalizeNullableString(
-    process.env.AUROTRONE_ANDROID_NODE_NAME,
+    process.env.MAX_ANDROID_NODE_NAME,
   )?.toLowerCase();
   if (nodeNameOverride) {
     const match = nodes.find(
       (node) => normalizeNullableString(node.displayName)?.toLowerCase() === nodeNameOverride,
     );
     if (!match) {
-      throw new Error(`AUROTRONE_ANDROID_NODE_NAME not found in node.list: ${nodeNameOverride}`);
+      throw new Error(`MAX_ANDROID_NODE_NAME not found in node.list: ${nodeNameOverride}`);
     }
     return match;
   }
@@ -577,7 +577,7 @@ describeLive("android node capability integration (preconditioned)", () => {
         [
           `selected node is not ready (nodeId=${nodeId}, connected=${String(target.connected)}, paired=${String(target.paired)})`,
           pendingHint,
-          "precondition: open app, keep foreground, ensure pairing approved (`aurotrone nodes pending` / `aurotrone nodes approve <requestId>`)",
+          "precondition: open app, keep foreground, ensure pairing approved (`max nodes pending` / `max nodes approve <requestId>`)",
         ].join("\n"),
       );
     }

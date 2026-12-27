@@ -15,8 +15,8 @@ export function repairLinuxGatewayRuntimePath(
   if (
     !oldExecutable ||
     !newExecutable ||
-    previous?.environment?.AUROTRONE_WRAPPER ||
-    selected.environment?.AUROTRONE_WRAPPER ||
+    previous?.environment?.MAX_WRAPPER ||
+    selected.environment?.MAX_WRAPPER ||
     !path.posix.isAbsolute(oldExecutable) ||
     !path.posix.isAbsolute(newExecutable) ||
     oldExecutable.includes(":") ||

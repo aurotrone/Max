@@ -11,29 +11,29 @@ const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const parser = createNativeTypeScriptParser();
 afterAll(() => parser.close());
 const SOURCE_MODULE_EXTENSIONS = [".ts", ".mts", ".cts", ".js", ".mjs", ".cjs"] as const;
-const FORBIDDEN_SPECIFIER = "aurotrone/plugin-sdk/agent-runtime";
+const FORBIDDEN_SPECIFIER = "max/plugin-sdk/agent-runtime";
 type ClosureKind = "doctor-contract" | "legacy-setup";
 const FORBIDDEN_SPECIFIER_RULES = new Map([
   ...[
     "matrix-js-sdk/lib/matrix.js",
-    "aurotrone/plugin-sdk/provider-model-shared",
-    "aurotrone/plugin-sdk/acp-runtime",
-    "aurotrone/plugin-sdk/conversation-runtime",
-    "aurotrone/plugin-sdk/provider-auth",
-    "aurotrone/plugin-sdk/channel-secret-basic-runtime",
-    "aurotrone/plugin-sdk/plugin-state-store-runtime",
-    "aurotrone/plugin-sdk/session-store-runtime",
-    "aurotrone/plugin-sdk/channel-outbound",
-    "aurotrone/plugin-sdk/memory-core-host-engine-schema",
+    "max/plugin-sdk/provider-model-shared",
+    "max/plugin-sdk/acp-runtime",
+    "max/plugin-sdk/conversation-runtime",
+    "max/plugin-sdk/provider-auth",
+    "max/plugin-sdk/channel-secret-basic-runtime",
+    "max/plugin-sdk/plugin-state-store-runtime",
+    "max/plugin-sdk/session-store-runtime",
+    "max/plugin-sdk/channel-outbound",
+    "max/plugin-sdk/memory-core-host-engine-schema",
   ].map((specifier) => [specifier, false] as const),
   ...[
     FORBIDDEN_SPECIFIER,
-    "aurotrone/plugin-sdk/doctor-repair-runtime",
-    "aurotrone/plugin-sdk/runtime-doctor",
-    "aurotrone/plugin-sdk/ssrf-runtime",
-    "aurotrone/plugin-sdk/logging-core",
-    "aurotrone/plugin-sdk/realtime-voice",
-    "aurotrone/plugin-sdk/memory-host-core",
+    "max/plugin-sdk/doctor-repair-runtime",
+    "max/plugin-sdk/runtime-doctor",
+    "max/plugin-sdk/ssrf-runtime",
+    "max/plugin-sdk/logging-core",
+    "max/plugin-sdk/realtime-voice",
+    "max/plugin-sdk/memory-host-core",
   ].map((specifier) => [specifier, true] as const),
 ]);
 const LEGACY_SETUP_PROPERTIES = new Set([
@@ -162,7 +162,7 @@ function collectClosureEntries(): ClosureEntry[] {
   const entries: ClosureEntry[] = [];
   const env = {
     ...process.env,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(REPO_ROOT, "extensions"),
+    MAX_BUNDLED_PLUGINS_DIR: path.join(REPO_ROOT, "extensions"),
   };
   for (const record of loadBundledPluginManifestRegistry({ env }).plugins) {
     const pluginRoot = path.resolve(record.rootDir);
@@ -191,9 +191,9 @@ function collectClosureEntries(): ClosureEntry[] {
       continue;
     }
     const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8")) as {
-      aurotrone?: { setupEntry?: unknown };
+      max?: { setupEntry?: unknown };
     };
-    const setupEntry = packageJson.aurotrone?.setupEntry;
+    const setupEntry = packageJson.max?.setupEntry;
     if (typeof setupEntry !== "string") {
       continue;
     }
@@ -251,7 +251,7 @@ function collectForbiddenClosureImports(entry: ClosureEntry): string[] {
 
 function collectHeavyRuntimeDoctorMigrationImports(): string[] {
   const entryPath = path.join(REPO_ROOT, "src/plugin-sdk/runtime-doctor-migrations.ts");
-  const forbiddenPrefixes = ["src/plugin-state/plugin-state-store", "src/state/aurotrone-state-db"];
+  const forbiddenPrefixes = ["src/plugin-state/plugin-state-store", "src/state/max-state-db"];
   return inspectRelativeClosure(entryPath, REPO_ROOT, (filePath, reference) => {
     const resolvedPath = resolveRelativeSourceModule(filePath, reference.specifier);
     const repoPath =
@@ -264,7 +264,7 @@ function collectHeavyRuntimeDoctorMigrationImports(): string[] {
   });
 }
 
-const PLUGIN_SDK_SPECIFIER_PREFIX = "aurotrone/plugin-sdk/";
+const PLUGIN_SDK_SPECIFIER_PREFIX = "max/plugin-sdk/";
 
 function isKyselySpecifier(specifier: string): boolean {
   return specifier === "kysely" || specifier.startsWith("kysely/");

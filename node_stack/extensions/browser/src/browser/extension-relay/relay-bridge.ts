@@ -1,6 +1,6 @@
 import { addAbortListener, once } from "node:events";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { isSelectableCdpBrowserTarget } from "../cdp-target-filter.js";
 import { resolveCreateTargetParams } from "./create-target-params.js";
 import { resolveExtensionRelayCommandTimeoutMs } from "./relay-command-timeout.js";
@@ -24,8 +24,8 @@ const log = createSubsystemLogger("browser").child("extension-relay");
 const EXTENSION_PING_INTERVAL_MS = 20_000;
 const EXTENSION_HELLO_TIMEOUT_MS = 10_000;
 
-const BROWSER_TARGET_ID = "aurotrone-extension-relay";
-const BROWSER_CONTEXT_ID = "aurotrone-extension-context";
+const BROWSER_TARGET_ID = "max-extension-relay";
+const BROWSER_CONTEXT_ID = "max-extension-context";
 
 type BridgeSocket = {
   readonly bufferedAmount: number;
@@ -333,7 +333,7 @@ export class ExtensionRelayBridge {
 
   private sendToExtension(msg: RelayToExtensionMessage): void {
     if (!this.extension) {
-      throw new Error("Aurotrone Chrome extension is not connected to the relay");
+      throw new Error("Max Chrome extension is not connected to the relay");
     }
     this.extension.socket.send(JSON.stringify(msg));
   }
@@ -427,7 +427,7 @@ export class ExtensionRelayBridge {
     const tab = this.tabs.get(tabId);
     const extension = this.extension;
     if (!tab) {
-      throw new Error(`tab ${tabId} is not available to Aurotrone`);
+      throw new Error(`tab ${tabId} is not available to Max`);
     }
     const claimant = { client };
     tab.claimants.add(claimant);
@@ -454,7 +454,7 @@ export class ExtensionRelayBridge {
     const extension = this.extension;
     const tab = this.tabs.get(tabId);
     if (!tab) {
-      throw new Error(`tab ${tabId} is not available to Aurotrone`);
+      throw new Error(`tab ${tabId} is not available to Max`);
     }
     if (tab.retiring) {
       await tab.retiring;
@@ -485,7 +485,7 @@ export class ExtensionRelayBridge {
         }
         throw new Error("Extension did not return a native target identity");
       }
-      const sessionId = `aurotrone-tab-${tabId}-${this.nextSessionOrdinal++}`;
+      const sessionId = `max-tab-${tabId}-${this.nextSessionOrdinal++}`;
       const attached = { targetId, sessionId };
       const current = this.tabs.get(tabId);
       if (current !== tab || this.extension !== extension || tab.attaching !== attaching) {
@@ -964,7 +964,7 @@ export class ExtensionRelayBridge {
         this.respond(client, request, {
           protocolVersion: "1.3",
           product: identity?.browserVersion ?? "Chrome/unknown",
-          revision: "aurotrone-extension-relay",
+          revision: "max-extension-relay",
           userAgent: identity?.userAgent ?? "unknown",
           jsVersion: "",
         });
@@ -987,7 +987,7 @@ export class ExtensionRelayBridge {
             targetInfo: {
               targetId: BROWSER_TARGET_ID,
               type: "browser",
-              title: "Aurotrone Extension Relay",
+              title: "Max Extension Relay",
               url: "",
               attached: true,
               canAccessOpener: false,
@@ -1015,7 +1015,7 @@ export class ExtensionRelayBridge {
         return;
       }
       case "Target.attachToBrowserTarget": {
-        const sessionId = `aurotrone-browser-${this.nextSessionOrdinal++}`;
+        const sessionId = `max-browser-${this.nextSessionOrdinal++}`;
         this.browserSessions.set(sessionId, client);
         this.respond(client, request, { sessionId });
         return;
@@ -1076,7 +1076,7 @@ export class ExtensionRelayBridge {
           ) {
             throw new Error("Target attachment retired");
           }
-          const sessionId = `aurotrone-tab-${found.tabId}-${this.nextSessionOrdinal++}`;
+          const sessionId = `max-tab-${found.tabId}-${this.nextSessionOrdinal++}`;
           this.sessions.announce(
             client,
             sessionId,
@@ -1129,7 +1129,7 @@ export class ExtensionRelayBridge {
         this.respondError(
           client,
           request,
-          "The Aurotrone extension relay drives the user's real browser profile; isolated browser contexts are not supported.",
+          "The Max extension relay drives the user's real browser profile; isolated browser contexts are not supported.",
         );
         return;
       }

@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   asBoolean as readBoolean,
   isRecord,
   normalizeOptionalString as readString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   formatGatewayLogSentinelSummary,
   type GatewayLogSentinelFinding,
@@ -461,7 +461,7 @@ export function evaluateJsonlReplaySummary(payload: unknown): QaConfidenceLaneEv
     }
     const runtimeCells = isRecord(transcript.cells) ? transcript.cells : undefined;
     if (
-      [runtimeCells?.aurotrone, runtimeCells?.codex].some(
+      [runtimeCells?.max, runtimeCells?.codex].some(
         (cells) => !Array.isArray(cells) || cells.length !== userTurnCount,
       )
     ) {
@@ -683,7 +683,7 @@ export async function buildQaConfidenceReport(params: {
 
 export function renderQaConfidenceMarkdownReport(report: QaConfidenceReport): string {
   const lines = [
-    `# Aurotrone QA Confidence Report - ${report.profile}`,
+    `# Max QA Confidence Report - ${report.profile}`,
     "",
     `- Generated at: ${report.generatedAt}`,
     `- Verdict: ${report.pass ? "pass" : "fail"}`,

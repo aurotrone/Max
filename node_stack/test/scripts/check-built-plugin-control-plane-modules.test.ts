@@ -20,15 +20,15 @@ const roots = useAutoCleanupTempDirTracker(afterEach);
 const testNodeExecPath = resolveTestNodeExecPath();
 
 function makeRoot(extension = ".js", modules: Record<string, string> = {}): string {
-  const rootDir = roots.make("aurotrone-plugin-control-plane-");
+  const rootDir = roots.make("max-plugin-control-plane-");
   fs.writeFileSync(path.join(rootDir, "package.json"), '{"type":"module"}\n');
   if (extension === ".cjs") {
-    write(rootDir, "extensions/demo/aurotrone.plugin.json", '{"id":"demo"}');
+    write(rootDir, "extensions/demo/max.plugin.json", '{"id":"demo"}');
     write(rootDir, "extensions/demo/index.ts", "export {};\n");
     write(
       rootDir,
       "extensions/demo/package.json",
-      '{"aurotrone":{"extensions":["./index.ts"],"build":{"bundledDist":false,"runtimeFormat":"cjs"},"release":{"publishToNpm":true}}}',
+      '{"max":{"extensions":["./index.ts"],"build":{"bundledDist":false,"runtimeFormat":"cjs"},"release":{"publishToNpm":true}}}',
     );
   }
   for (const [name, source] of Object.entries(modules)) {

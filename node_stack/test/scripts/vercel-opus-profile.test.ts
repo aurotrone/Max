@@ -1,7 +1,7 @@
 import path from "node:path";
-import { createAiTransportHost, runWithAiTransportHost } from "@aurotrone/ai";
-import { createBoundaryAwareStreamFnForModel } from "@aurotrone/ai/transports";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { createAiTransportHost, runWithAiTransportHost } from "@max/ai";
+import { createBoundaryAwareStreamFnForModel } from "@max/ai/transports";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { resolveAgentReasoningOption } from "../../packages/agent-core/src/reasoning.js";
 import {
@@ -29,7 +29,7 @@ import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-p
 const provider = "vercel-ai-gateway";
 const modelId = "anthropic/claude-opus-4.6";
 const aliasId = "anthropic/claude-opus-4-6";
-const route = { provider, modelId, wireModelId: modelId, runtime: "aurotrone" };
+const route = { provider, modelId, wireModelId: modelId, runtime: "max" };
 
 it("requires the exact Vercel canonical and wire IDs for embedded chat", () => {
   const root = path.resolve(import.meta.dirname, "../../extensions", provider);
@@ -50,7 +50,7 @@ it("requires the exact Vercel canonical and wire IDs for embedded chat", () => {
     { runtime: "claude-cli" },
   ]) {
     const { resolved } = prepareCandidateModelProfile({ ...route, ...variant }).modelProfile;
-    expect(resolved.profileId).toBe("aurotrone/base");
+    expect(resolved.profileId).toBe("max/base");
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toBeUndefined();
   }
 });
@@ -76,20 +76,20 @@ it("carries the registered Opus default into the Vercel Messages request", async
   );
   const prepared = prepareCandidateModelProfile({ ...route, wireModelId: model.id });
   const { resolved, toolSearch } = prepared.modelProfile;
-  const profileId = "aurotrone/vercel-claude-opus-4-6";
+  const profileId = "max/vercel-claude-opus-4-6";
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
   expect(resolved.ancestry.map((ancestor) => ancestor.profileId)).toEqual([
-    "aurotrone/base",
+    "max/base",
     profileId,
   ]);
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
     inherited: false,
-    packIdentity: "aurotrone/built-in",
+    packIdentity: "max/built-in",
   });
   expect(toolSearch?.origins.searchDefaultLimit).toMatchObject({
-    profileId: "aurotrone/base",
+    profileId: "max/base",
     inherited: true,
   });
 

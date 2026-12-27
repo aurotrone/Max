@@ -35,17 +35,17 @@ const PADDED_PROCESS_START = "Thu Oct  1 00:11:43 2026";
 async function fixture(
   probeClock?: "exhaust" | "budget" | "identity" | "recovery" | "prefix" | "retry",
 ) {
-  const root = tempDirs.make("aurotrone-quiescence-test-");
+  const root = tempDirs.make("max-quiescence-test-");
   const home = path.join(root, "home");
   let workspace = path.join(root, "workspace");
   const bin = path.join(root, "bin");
   const extraProcessPath = path.join(root, "extra-process.txt");
-  const leaseDirectory = path.join(home, ".aurotrone-worker", "quiescence");
+  const leaseDirectory = path.join(home, ".max-worker", "quiescence");
   await Promise.all([home, workspace, bin].map((directory) => fs.mkdir(directory)));
   workspace = await fs.realpath(workspace);
   await fs.writeFile(
     path.join(bin, "ps"),
-    '#!/bin/sh\ncase "$*" in\n  *"stat=,lstart= -p"*|*"lstart= -p"*) exec /bin/ps "$@" ;;\n  *) printf "%s %s %s S Tue Jul 15 08:00:00 2026\\n" "$$" "$PPID" "$(id -u)"; if [ -f "$AUROTRONE_TEST_PS_EXTRA" ]; then extra_pid=$(cat "$AUROTRONE_TEST_PS_EXTRA"); /bin/ps -o pid=,ppid=,uid=,stat=,lstart= -p "$extra_pid" || true; fi ;;\nesac\n',
+    '#!/bin/sh\ncase "$*" in\n  *"stat=,lstart= -p"*|*"lstart= -p"*) exec /bin/ps "$@" ;;\n  *) printf "%s %s %s S Tue Jul 15 08:00:00 2026\\n" "$$" "$PPID" "$(id -u)"; if [ -f "$MAX_TEST_PS_EXTRA" ]; then extra_pid=$(cat "$MAX_TEST_PS_EXTRA"); /bin/ps -o pid=,ppid=,uid=,stat=,lstart= -p "$extra_pid" || true; fi ;;\nesac\n',
   );
   await fs.chmod(path.join(bin, "ps"), 0o755);
   const clockPath = path.join(root, "probe-clock.cjs");
@@ -142,7 +142,7 @@ childProcess.execFileSync = (command, args, options) => {
     env: {
       ...(probeClock ? withRuntimePreload(process.env, clockPath) : process.env),
       HOME: home,
-      AUROTRONE_TEST_PS_EXTRA: extraProcessPath,
+      MAX_TEST_PS_EXTRA: extraProcessPath,
       PATH: `${bin}:${process.env.PATH ?? ""}`,
     },
   };
@@ -432,7 +432,7 @@ require("node:child_process").execFileSync("/bin/ps", process.argv.slice(2), { s
 case "$*" in
   *"lstart= -p"*)
     for pid do :; done
-    printf "%s\n" "$pid" > "$AUROTRONE_TEST_WATCHDOG_PID"
+    printf "%s\n" "$pid" > "$MAX_TEST_WATCHDOG_PID"
     trap '' TERM
     while true; do sleep 1; done
     ;;
@@ -441,7 +441,7 @@ esac
 `,
     );
     const result = await runQuiescence(input, undefined, "dedicated", {
-      baseEnv: { ...input.env, AUROTRONE_TEST_WATCHDOG_PID: watchdogPidPath },
+      baseEnv: { ...input.env, MAX_TEST_WATCHDOG_PID: watchdogPidPath },
     });
 
     expectProbeFailure(result);

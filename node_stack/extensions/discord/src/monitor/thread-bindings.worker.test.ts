@@ -1,17 +1,17 @@
 import { DatabaseSync, StatementSync } from "node:sqlite";
 import { isMainThread } from "node:worker_threads";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests as openAsyncStore,
   createPluginStateKeyedStoreV2ForTests as openAsyncStoreV2,
   createPluginStateSyncKeyedStoreForTests as openSyncStore,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import {
-  closeAurotroneStateDatabaseAsync,
+  closeMaxStateDatabaseAsync,
   observeHostDataSql,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import { EMPTY_DISCORD_TEST_CONFIG } from "../test-support/config.js";
 import { createThreadBindingManager } from "./thread-bindings.manager.js";
@@ -34,7 +34,7 @@ vi.mock("../runtime.js", async (importOriginal) => {
 it("keeps binding restoration, mutation, and shutdown SQL off the process main thread", async () => {
   expect(isMainThread).toBe(true);
   await resetThreadBindingsForTests();
-  await withAurotroneTestState({ label: "discord-binding-worker-sql" }, async () => {
+  await withMaxTestState({ label: "discord-binding-worker-sql" }, async () => {
     const saved: ThreadBindingRecord = {
       accountId: "work",
       channelId: "parent-1",
@@ -55,7 +55,7 @@ it("keeps binding restoration, mutation, and shutdown SQL off the process main t
     } finally {
       calibration.restore();
     }
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const observation = observeHostDataSql();
     const raw = [
       vi.spyOn(DatabaseSync.prototype, "prepare"),

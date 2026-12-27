@@ -1,4 +1,4 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
 import {
   matchesSubagentChildSessionOwner,
   resolveSubagentChildAgentId,

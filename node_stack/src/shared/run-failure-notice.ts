@@ -1,5 +1,5 @@
-import { asDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asDateTimestampMs } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { plainTextProviderRejection } from "./provider-rejection-text.js";
 
 export const RUN_FAILURE_FALLBACK_SUMMARY = "Your request couldn't be completed.";
@@ -162,7 +162,7 @@ export function readRunFailureNotice(
   message: unknown,
   options?: { audience: "desktop" },
 ): RunFailureNotice | undefined {
-  const notice = asOptionalRecord(asOptionalRecord(message)?.aurotroneRunError);
+  const notice = asOptionalRecord(asOptionalRecord(message)?.maxRunError);
   if (
     typeof notice?.runId !== "string" ||
     !notice.runId.trim() ||

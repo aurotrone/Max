@@ -73,7 +73,7 @@ it.each([
                       },
                     ]
                   : {
-                      taskPath: "\\Aurotrone Gateway",
+                      taskPath: "\\Max Gateway",
                       state: 4,
                       actions: [{ type: 0, path: scriptPath, arguments: "", workingDirectory: "" }],
                     },

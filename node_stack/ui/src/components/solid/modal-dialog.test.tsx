@@ -6,9 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { subscribeNativeOverlayOcclusion } from "../../lib/native-overlay-occlusion.ts";
 import { createFrameClock } from "../../test-helpers/animation-frame-clock.ts";
 import { installDialogPolyfill } from "../../test-helpers/modal-dialog.ts";
-import { ModalDialog, AurotroneModalDialog, type ModalDialogProperties } from "../modal-dialog.tsx";
+import { ModalDialog, MaxModalDialog, type ModalDialogProperties } from "../modal-dialog.tsx";
 
-function modalDialog(host: AurotroneModalDialog): HTMLDialogElement {
+function modalDialog(host: MaxModalDialog): HTMLDialogElement {
   const dialog = host.querySelector<HTMLDialogElement>(":scope > .oc-modal-dialog");
   if (!dialog) {
     throw new Error("Expected native modal dialog");
@@ -29,7 +29,7 @@ function mount(
   props: Partial<ModalDialogProperties> & { onCancel?: (event: Event) => void } = {},
   container?: HTMLElement,
 ) {
-  let handle!: AurotroneModalDialog;
+  let handle!: MaxModalDialog;
   let confirm!: HTMLButtonElement;
   const view = render(
     () => (
@@ -71,7 +71,7 @@ beforeEach(() => {
     frameClock.request(callback),
   );
   vi.stubGlobal("cancelAnimationFrame", (frame: number) => frameClock.cancel(frame));
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage: vi.fn() } } });
+  vi.stubGlobal("webkit", { messageHandlers: { maxBrowser: { postMessage: vi.fn() } } });
 });
 
 afterEach(() => {
@@ -85,7 +85,7 @@ describe("Solid native modal policy", () => {
   it("opens a labelled dialog and updates controlled attributes without replacing content", () => {
     const [description, setDescription] = createSignal("Review the operation");
     const [open, setOpen] = createSignal(true);
-    let handle!: AurotroneModalDialog;
+    let handle!: MaxModalDialog;
     let draftInput!: HTMLTextAreaElement;
     render(() => (
       <ModalDialog
@@ -102,7 +102,7 @@ describe("Solid native modal policy", () => {
     ));
     flush();
     const draft = modalDialog(handle).querySelector("textarea");
-    expect(handle).toBeInstanceOf(AurotroneModalDialog);
+    expect(handle).toBeInstanceOf(MaxModalDialog);
     expect(modalDialog(handle).open).toBe(true);
     expect(modalDialog(handle).getAttribute("role")).toBe("dialog");
     expect(modalDialog(handle).getAttribute("aria-modal")).toBe("true");

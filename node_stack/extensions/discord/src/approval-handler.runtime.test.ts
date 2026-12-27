@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
-import { createChannelApprovalHandlerFromCapability } from "aurotrone/plugin-sdk/approval-handler-runtime";
-import type { ExecApprovalActionDescriptor } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "max/plugin-sdk/approval-handler-adapter-runtime";
+import { createChannelApprovalHandlerFromCapability } from "max/plugin-sdk/approval-handler-runtime";
+import type { ExecApprovalActionDescriptor } from "max/plugin-sdk/approval-reply-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { parseExecApprovalData } from "./approval-custom-id.js";
 import { discordApprovalNativeRuntime } from "./approval-handler.runtime.js";
@@ -92,10 +92,10 @@ async function buildPluginApprovalPayloadText(params?: {
 
 describe("discordApprovalNativeRuntime", () => {
   it("keeps the command suffix and reports hidden characters in a pending exec card", async () => {
-    const command = `git status${" ".repeat(3000)}; touch /tmp/aurotrone-repro-marker`;
+    const command = `git status${" ".repeat(3000)}; touch /tmp/max-repro-marker`;
     const payload = await buildExecApprovalPayloadText(command);
     expect(payload).toContain("git status");
-    expect(payload).toContain("; touch /tmp/aurotrone-repro-marker");
+    expect(payload).toContain("; touch /tmp/max-repro-marker");
     expect(payload).toMatch(/…\[\d+ chars hidden\]…/);
   });
 
@@ -270,7 +270,7 @@ describe("discordApprovalNativeRuntime", () => {
         accent_color: accentColor,
         components: expect.arrayContaining(
           [
-            `## ${systemAgent ? "Aurotrone Change" : "Exec"} Approval: ${label}`,
+            `## ${systemAgent ? "Max Change" : "Exec"} Approval: ${label}`,
             `### ${systemAgent ? "Change" : "Command"}\n\`\`\`\n${"x".repeat(commandLimit)}...\n\`\`\``,
             `### Shell Preview\n\`\`\`\n${"y".repeat(secondaryLimit)}...\n\`\`\``,
             "- agent: crew",
@@ -315,7 +315,7 @@ describe("discordApprovalNativeRuntime", () => {
     });
     expect(payload).toContain(JSON.stringify("### Command\n```\necho \u200b`hello\u200b`\n```"));
     expect(payload).not.toContain("chars hidden");
-    expect(payload).not.toContain("Review in Aurotrone");
+    expect(payload).not.toContain("Review in Max");
   });
 
   it.each([
@@ -338,10 +338,10 @@ describe("discordApprovalNativeRuntime", () => {
       const payload = await buildExecApprovalPayloadText("x".repeat(1100), { gateway });
       if (url) {
         expect(payload).toContain(
-          JSON.stringify({ type: 2, style: 5, label: "Review in Aurotrone", url }).slice(1, -1),
+          JSON.stringify({ type: 2, style: 5, label: "Review in Max", url }).slice(1, -1),
         );
       } else {
-        expect(payload).not.toContain("Review in Aurotrone");
+        expect(payload).not.toContain("Review in Max");
       }
     },
   );

@@ -3,17 +3,17 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { captureRuntimeConfigAsyncReader } from "../../../../src/config/io.js";
 import { upsertSessionEntryCore } from "../../../../src/config/sessions/session-accessor.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../../../src/state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../../../src/state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../../../src/state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../../../src/state/max-state-db.js";
 import { TranscriptsStore } from "../../../../src/transcripts/store.js";
 import type { TranscriptSessionDescriptor } from "../../../../src/transcripts/types.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../helpers/max-test-instance.js";
 
 const SESSION_KEY = "agent:main:qa:missing-transcript";
 const SESSION_ID = "qa-missing-transcript";
@@ -34,12 +34,12 @@ type TranscriptPathJson = {
   selector: string;
 };
 
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 
 async function closeDatabases() {
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 }
 
 afterEach(async () => {
@@ -59,7 +59,7 @@ async function cliJson<T>(...args: string[]): Promise<T> {
 }
 
 it("manages canonical sessions and transcript artifacts through the CLI", async () => {
-  instance = await createAurotroneTestInstance({ name: "qa-session-transcript-cli" });
+  instance = await createMaxTestInstance({ name: "qa-session-transcript-cli" });
   instance.state.applyEnv();
   await captureRuntimeConfigAsyncReader()();
   await upsertSessionEntryCore(

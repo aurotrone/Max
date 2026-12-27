@@ -1,9 +1,9 @@
-import { resolveAcpThreadSessionDetailLines } from "@aurotrone/acp-core/runtime/session-identifiers";
+import { resolveAcpThreadSessionDetailLines } from "@max/acp-core/runtime/session-identifiers";
 import {
   isSessionIdentityPending,
   resolveSessionIdentityFromMeta,
-} from "@aurotrone/acp-core/runtime/session-identity";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+} from "@max/acp-core/runtime/session-identity";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { TtsAutoMode } from "../../config/types.tts.js";
 import { logVerbose } from "../../globals.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -24,7 +24,7 @@ const loadDispatchAcpManagerRuntime = createLazyPromise(
 
 export async function finalizeAcpTurnOutput(params: {
   preparedTtsPreferences: PreparedTtsPreferences;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   delivery: AcpDispatchDeliveryCoordinator;

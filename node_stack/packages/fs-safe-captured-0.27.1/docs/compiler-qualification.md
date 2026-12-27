@@ -31,14 +31,14 @@ Do not equate a release binary with a later source revision that declares the sa
 Freeze source, lockfile, compiler libraries, runner, flags, and binary identities for each comparison.
 Changes to those inputs require new evidence for the affected experiment.
 
-The frozen [tsconfig](https://github.com/aurotrone/fs-safe/blob/0f396cd9cbd05519a9600d95daadcf827bff6b76/tsconfig.json) includes 317 source TypeScript files. It excludes the test tree and JavaScript tooling.
+The frozen [tsconfig](https://github.com/max/fs-safe/blob/0f396cd9cbd05519a9600d95daadcf827bff6b76/tsconfig.json) includes 317 source TypeScript files. It excludes the test tree and JavaScript tooling.
 Its contract includes strict NodeNext, ES2022 output, declarations, `noUncheckedIndexedAccess`, and `verbatimModuleSyntax`.
 
-The [build script](https://github.com/aurotrone/fs-safe/blob/0f396cd9cbd05519a9600d95daadcf827bff6b76/scripts/prepack-build.mjs) invokes the official compiler through Node.
+The [build script](https://github.com/max/fs-safe/blob/0f396cd9cbd05519a9600d95daadcf827bff6b76/scripts/prepack-build.mjs) invokes the official compiler through Node.
 It then prepares the Windows helper and Rust/WASM archive artifact.
 Measure the compiler separately from the complete build.
 
-The [package API checker](https://github.com/aurotrone/fs-safe/blob/0f396cd9cbd05519a9600d95daadcf827bff6b76/scripts/public-api-surface.mjs) imports `typescript/unstable/ast` and `typescript/unstable/sync`.
+The [package API checker](https://github.com/max/fs-safe/blob/0f396cd9cbd05519a9600d95daadcf827bff6b76/scripts/public-api-surface.mjs) imports `typescript/unstable/ast` and `typescript/unstable/sync`.
 Keep that dependency when evaluating a different compiler CLI.
 Its export-name and error-code checks do not prove complete declaration-signature parity.
 
@@ -233,14 +233,14 @@ Use dependency links only where one change actually requires another.
 | --- | --- | --- |
 | P1 | Compiler parity and measurement harness. Preserve official build defaults. | Frozen input and output identities, trustworthy failure accounting. |
 | P2 | Candidate-package and declaration consumer proof missing from existing checks. | P1 artifact contract. |
-| P3a, P3b, ... | One confirmed fs-safe or Aurotrone consumer defect per PR. | Minimal normal-runtime reproduction and owner agreement. |
+| P3a, P3b, ... | One confirmed fs-safe or Max consumer defect per PR. | Minimal normal-runtime reproduction and owner agreement. |
 | P4 | Optional compiler selection through the existing build owner. | H1-H3 pass and material measured benefit. Retain the official API dependency. |
 | R1, R2, ... | Narrow runtime compatibility fixes or an accepted ABI design. | H4 findings, security-boundary review, and relevant platform proof. |
 | U1, U2, ... | Reduced upstream regression tests and fixes. | Confirmed compiler/runtime owner and failing supported contract. |
 
 P1 -> P2 -> P4 forms the compiler stack. Verified fixes join that dependency chain only when necessary.
 Runtime work forms a separate reviewed stack. Do not couple ordinary Node fixes to compiler adoption.
-Coordinate Aurotrone consumer changes with their existing owners and reuse shared benchmark evidence where inputs match.
+Coordinate Max consumer changes with their existing owners and reuse shared benchmark evidence where inputs match.
 
 ## Fork decision
 
@@ -358,7 +358,7 @@ It uploads at most three redacted JSON reports per platform, each capped at
 4 MiB, for 14 days. Generated binaries and compiler installations stay temporary.
 A failed campaign cannot establish a performance claim, even if it has samples.
 
-Aurotrone is a separate qualification target. Its declaration build uses
+Max is a separate qualification target. Its declaration build uses
 `typescript/unstable` API transport and `program.emitToString`; a faster CLI
 typecheck does not establish compatibility with that build owner. Reuse the
 existing compiler lane's exact-source evidence before proposing an API/emission

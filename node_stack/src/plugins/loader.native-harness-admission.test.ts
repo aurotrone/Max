@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 
@@ -37,8 +37,8 @@ it.each(["cjs", "mjs"])(
       file,
       `${
         format === "cjs"
-          ? 'const { setActiveEmbeddedRun } = require("aurotrone/plugin-sdk/agent-harness-runtime");'
-          : 'import { setActiveEmbeddedRun } from "aurotrone/plugin-sdk/agent-harness-runtime";'
+          ? 'const { setActiveEmbeddedRun } = require("max/plugin-sdk/agent-harness-runtime");'
+          : 'import { setActiveEmbeddedRun } from "max/plugin-sdk/agent-harness-runtime";'
       }
 ${format === "cjs" ? "exports.register = async function" : "export async function register"}(params, handle) {
   await Promise.resolve();

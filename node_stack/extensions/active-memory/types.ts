@@ -1,5 +1,5 @@
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import type { SessionTranscriptTargetParams } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import type { SessionTranscriptTargetParams } from "max/plugin-sdk/session-transcript-runtime";
 
 export const DEFAULT_TIMEOUT_MS = 15_000;
 export const DEFAULT_CLI_RUNTIME_RECALL_TIMEOUT_MS = 45_000;
@@ -259,7 +259,7 @@ export type ActiveMemoryThinkingLevel =
   | "max";
 export type ActiveMemoryFastMode = boolean | "auto";
 export type ConversationRecallContext = NonNullable<
-  AurotronePluginToolContext["conversationRecall"]
+  MaxPluginToolContext["conversationRecall"]
 >;
 export type ActiveMemoryPromptStyle =
   | "balanced"

@@ -1,28 +1,28 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/account-resolution";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import type { MaxConfig } from "max/plugin-sdk/account-resolution";
 import {
   createHybridChannelConfigAdapter,
   createScopedDmSecurityResolver,
-} from "aurotrone/plugin-sdk/channel-config-helpers";
+} from "max/plugin-sdk/channel-config-helpers";
 import {
   buildChannelOutboundSessionRoute,
   createChatChannelPlugin,
   type ChannelPlugin,
-} from "aurotrone/plugin-sdk/channel-core";
+} from "max/plugin-sdk/channel-core";
 import {
   createAccountStatusSink,
   defineChannelMessageAdapter,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createConditionalWarningCollector } from "aurotrone/plugin-sdk/channel-policy";
-import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
-import { createEmptyChannelDirectoryAdapter } from "aurotrone/plugin-sdk/directory-runtime";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { createConditionalWarningCollector } from "max/plugin-sdk/channel-policy";
+import { defineChannelSetupContract } from "max/plugin-sdk/channel-setup";
+import { createEmptyChannelDirectoryAdapter } from "max/plugin-sdk/directory-runtime";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
-import { isRecord, normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { chunkTextForOutbound } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/status-helpers";
+import { isRecord, normalizeStringEntries } from "max/plugin-sdk/string-coerce-runtime";
+import { chunkTextForOutbound } from "max/plugin-sdk/text-chunking";
 import {
   inspectSmsAccount,
   isSmsAccountConfigured,
@@ -84,7 +84,7 @@ const resolveSmsDmPolicy = createScopedDmSecurityResolver<ResolvedSmsAccount>({
   resolveAllowFrom: (account) => account.allowFrom,
   policyPathSuffix: "dmPolicy",
   defaultPolicy: "pairing",
-  approveHint: "aurotrone pairing approve sms <code>",
+  approveHint: "max pairing approve sms <code>",
   normalizeEntry: normalizeSmsAllowFrom,
 });
 
@@ -183,7 +183,7 @@ const smsSetupContract = defineChannelSetupContract({
 });
 
 async function sendSmsText(ctx: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   to: string;
   text: string;
@@ -206,7 +206,7 @@ async function sendSmsText(ctx: {
 }
 
 type SmsAttachmentContext = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   to: string;
   text: string;
@@ -461,7 +461,7 @@ export const smsPlugin: ChannelPlugin<ResolvedSmsAccount, SmsProbe> = createChat
   pairing: {
     text: {
       idLabel: "phoneNumber",
-      message: "Aurotrone: your SMS access has been approved.",
+      message: "Max: your SMS access has been approved.",
       normalizeAllowEntry: normalizeSmsAllowFrom,
       notify: async ({ cfg, id, message, accountId }) => {
         const account = resolveSmsAccount(cfg, accountId);

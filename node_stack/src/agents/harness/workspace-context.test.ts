@@ -35,7 +35,7 @@ it("budgets root instructions independently of turn context", async () => {
   expect(snapshot.files[0]?.content).toContain("Bounded fixture operating rules.");
   expect(snapshot.files[0]?.content).toContain("truncated");
   expect(snapshot.files[0]?.content.length).toBeLessThanOrEqual(300);
-  expect(snapshot.instructions).toContain("Aurotrone Agent Workspace Instructions");
+  expect(snapshot.instructions).toContain("Max Agent Workspace Instructions");
 });
 
 it("orders personal instructions in a remapped workspace", async () => {

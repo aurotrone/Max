@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync, SQLOutputValue } from "node:sqlite";
 import { resolveStateDir } from "../config/paths.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { chunkItems } from "../utils/chunk-items.js";
 import { readIndependentClientCredentialSource } from "./client-credential-native-bootstrap.js";
 import { resolveLegacyClientCredentialSources } from "./client-credential-paths.js";
@@ -30,7 +30,7 @@ import { StartupMaintenanceRequiredError } from "./startup-maintenance-required.
 
 export class ClientCredentialMigrationRequiredError extends StartupMaintenanceRequiredError {
   constructor(
-    message = "Client credential migration is incomplete or stale; run aurotrone doctor --fix before using this client.",
+    message = "Client credential migration is incomplete or stale; run max doctor --fix before using this client.",
   ) {
     super("state-migrations", message);
     this.name = "ClientCredentialMigrationRequiredError";
@@ -49,7 +49,7 @@ type ClientCredentialReceiptState = {
 function assertSupportedVersion(version: number): void {
   if (version !== CLIENT_CREDENTIAL_SCHEMA_VERSION) {
     throw new Error(
-      `Client credentials have unsupported schema version ${String(version)}. Use a compatible Aurotrone version.`,
+      `Client credentials have unsupported schema version ${String(version)}. Use a compatible Max version.`,
     );
   }
 }
@@ -174,7 +174,7 @@ function assertClientCredentialLegacyReady(
         continue;
       }
       throw new ClientCredentialMigrationRequiredError(
-        "Legacy client credentials require migration; run aurotrone doctor --fix before using this client.",
+        "Legacy client credentials require migration; run max doctor --fix before using this client.",
       );
     }
     if (sealAbsent && receipt) {
@@ -189,7 +189,7 @@ function assertClientCredentialLegacyReady(
 
 export function assertMissingClientCredentialStoreReady(env: NodeJS.ProcessEnv): void {
   assertClientCredentialLegacyReady(null, env);
-  if (readClientCredentialFileIdentity(resolveAurotroneStateSqlitePath(env))) {
+  if (readClientCredentialFileIdentity(resolveMaxStateSqlitePath(env))) {
     throw notReady();
   }
 }
@@ -202,7 +202,7 @@ function prepareClientCredentialReceipt(
   knownReceipt = readClientCredentialReceipt(database),
 ) {
   let stored = knownReceipt;
-  const sharedFile = readClientCredentialFileIdentity(resolveAurotroneStateSqlitePath(env));
+  const sharedFile = readClientCredentialFileIdentity(resolveMaxStateSqlitePath(env));
   if (!stored && initialize && !sharedFile) {
     assertClientCredentialLegacyReady(null, env);
     const receipt = emptyClientCredentialReceipt();
@@ -225,7 +225,7 @@ function prepareClientCredentialReceipt(
     ) {
       if (readOnly) {
         throw new Error(
-          "Independent client credentials changed; open the client or run aurotrone doctor --fix before read-only inspection.",
+          "Independent client credentials changed; open the client or run max doctor --fix before read-only inspection.",
         );
       }
       const db = getNodeSqliteKysely<ClientCredentialDatabase>(database);

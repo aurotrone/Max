@@ -4,14 +4,14 @@ import { readConfigFileSnapshot } from "../config/io.js";
 import { copyConfigResolutionFacts } from "../config/resolution-facts.js";
 import { getRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { assignSessionOwner } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   createAgentDatabaseInspectionRefusal,
   preparePendingAgentDatabase,
   recordAgentDatabaseAdmissions,
 } from "../state/agent-database-admission.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { startGatewayConfigReloader, type GatewayReloadPlan } from "./config-reload.js";
 import { ownedConfigReloadOptions } from "./config-reload.test-support.js";
 import { installWatcherMock } from "./config-reload.watcher.test-support.js";
@@ -32,7 +32,7 @@ vi.mock("../plugins/plugin-lifecycle-lease.js", async (importOriginal) => ({
 }));
 
 it("retains resident rows across projection-neutral commits and unchanged admission", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     const count = 16;
     await state.writeConfig({
       agents: { defaults: { model: { primary: "openai/gpt-6-astra" } }, entries: { main: {} } },
@@ -87,7 +87,7 @@ it("retains resident rows across projection-neutral commits and unchanged admiss
       },
     });
     cleanup.defer(() => reloader.stop());
-    const reload = async (update: AurotroneConfig) => {
+    const reload = async (update: MaxConfig) => {
       applied = createDeferred<GatewayReloadPlan>();
       await state.writeConfig({ ...cfg, ...update });
       watcher.emit("change", state.configPath);
@@ -112,7 +112,7 @@ it("retains resident rows across projection-neutral commits and unchanged admiss
     const readmit = async () => {
       const refusal = createAgentDatabaseInspectionRefusal({
         agentId: "main",
-        paths: [resolveAurotroneAgentSqlitePath({ agentId: "main" })],
+        paths: [resolveMaxAgentSqlitePath({ agentId: "main" })],
         pending: true,
         reason: "Reverification",
       });
@@ -131,7 +131,7 @@ it("retains resident rows across projection-neutral commits and unchanged admiss
         { agents: { ...cfg.agents, ownership: "explicit", entries: { main: {}, other: {} } } },
         count,
       ],
-    ] satisfies [string, AurotroneConfig | undefined, number][]) {
+    ] satisfies [string, MaxConfig | undefined, number][]) {
       await verifyRows(event, () => (update ? reload(update) : readmit()), expected);
     }
     for (const fastModeDefault of [true, false]) {

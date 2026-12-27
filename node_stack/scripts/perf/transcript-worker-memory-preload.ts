@@ -10,8 +10,8 @@ import workerThreads, {
   type Transferable,
 } from "node:worker_threads";
 
-const output = process.env.AUROTRONE_BENCH_WORKER_MEMORY_DIR;
-const baselineOwners = process.env.AUROTRONE_BENCH_TRANSCRIPT_BASELINE_OWNERS === "1";
+const output = process.env.MAX_BENCH_WORKER_MEMORY_DIR;
+const baselineOwners = process.env.MAX_BENCH_TRANSCRIPT_BASELINE_OWNERS === "1";
 if (!output && !baselineOwners) {
   throw new Error("Transcript memory preload requires its synthetic benchmark output directory");
 }
@@ -62,12 +62,12 @@ workerThreads.Worker = class extends NativeWorker {
           ? options.env
           : {
               ...(options.env ?? process.env),
-              ...(output ? { AUROTRONE_BENCH_WORKER_MEMORY_DIR: output } : {}),
-              ...(output ? { AUROTRONE_BENCH_WORKER_STARTED_AT: String(Date.now()) } : {}),
-              ...(process.env.AUROTRONE_BENCH_WORKER_SNAPSHOTS === "1"
-                ? { AUROTRONE_BENCH_WORKER_SNAPSHOTS: "1" }
+              ...(output ? { MAX_BENCH_WORKER_MEMORY_DIR: output } : {}),
+              ...(output ? { MAX_BENCH_WORKER_STARTED_AT: String(Date.now()) } : {}),
+              ...(process.env.MAX_BENCH_WORKER_SNAPSHOTS === "1"
+                ? { MAX_BENCH_WORKER_SNAPSHOTS: "1" }
                 : {}),
-              ...(baselineOwners ? { AUROTRONE_BENCH_TRANSCRIPT_BASELINE_OWNERS: "1" } : {}),
+              ...(baselineOwners ? { MAX_BENCH_TRANSCRIPT_BASELINE_OWNERS: "1" } : {}),
             },
     });
   }
@@ -117,7 +117,7 @@ if (
   let lastKind = "";
   let observedFirstTask = false;
   const diagnosticStarted = Date.now();
-  if (process.env.AUROTRONE_BENCH_WORKER_SNAPSHOTS === "1") {
+  if (process.env.MAX_BENCH_WORKER_SNAPSHOTS === "1") {
     setInterval(() => {
       if (Date.now() - diagnosticStarted < 90_000 || active || !lastKind) {
         return;
@@ -219,7 +219,7 @@ if (
         observedFirstTask = true;
         write({
           kind: "startup",
-          startupElapsedMs: Date.now() - Number(process.env.AUROTRONE_BENCH_WORKER_STARTED_AT),
+          startupElapsedMs: Date.now() - Number(process.env.MAX_BENCH_WORKER_STARTED_AT),
           firstTaskKind: input.kind,
           memory: sample(),
         });
@@ -279,7 +279,7 @@ if (
         message &&
         typeof message === "object" &&
         "type" in message &&
-        message.type === "aurotrone.worker-task-port" &&
+        message.type === "max.worker-task-port" &&
         "port" in message &&
         message.port instanceof MessagePort
       ) {

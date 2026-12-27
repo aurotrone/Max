@@ -2,13 +2,13 @@ import {
   projectSessionTerminalReplyMessage,
   readAssistantStreamSegmentIdentity,
   readSessionMessageIdentity,
-} from "@aurotrone/gateway-client/browser";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-client/browser";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   accumulatedStreamText,
   advanceAccumulatedStreamText,
@@ -73,7 +73,7 @@ export function appendTerminalAssistantMessage(messages: unknown[], message: unk
   let tail = terminalText;
   for (let index = interval.start; index < interval.end; index++) {
     const existing = messages[index];
-    const fallback = asNullableRecord(asNullableRecord(existing)?.aurotroneStreamFallback);
+    const fallback = asNullableRecord(asNullableRecord(existing)?.maxStreamFallback);
     if (fallback && !normalizeOptionalString(fallback.itemId)) {
       if (fallback.source === "current") {
         soleCurrent = soleCurrent === undefined ? retained.length : null;
@@ -353,7 +353,7 @@ export function materializeVisibleStreamState(
       role: "assistant",
       content: [{ type: "text", text: part.text }],
       timestamp: part.timestamp,
-      aurotroneStreamFallback: {
+      maxStreamFallback: {
         replacementText: part.replacementText,
         source: part.source,
         ...(part.itemId ? { itemId: part.itemId } : {}),

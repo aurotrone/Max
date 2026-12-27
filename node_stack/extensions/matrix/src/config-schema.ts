@@ -11,10 +11,10 @@ import {
   GroupPolicySchema,
   MarkdownConfigSchema,
   MentionPatternsPolicySchema,
-} from "aurotrone/plugin-sdk/channel-config-schema";
-import { createChannelConfigUiHints } from "aurotrone/plugin-sdk/channel-config-ui-hints";
-import type { ChannelConfigUiHint } from "aurotrone/plugin-sdk/channel-core";
-import { buildSecretInputSchema } from "aurotrone/plugin-sdk/secret-input";
+} from "max/plugin-sdk/channel-config-schema";
+import { createChannelConfigUiHints } from "max/plugin-sdk/channel-config-ui-hints";
+import type { ChannelConfigUiHint } from "max/plugin-sdk/channel-core";
+import { buildSecretInputSchema } from "max/plugin-sdk/secret-input";
 import { z } from "zod";
 
 const matrixChannelConfigUiHints = {
@@ -175,7 +175,7 @@ export const MatrixConfigSchema = z.object({
         .passthrough()
         .refine(hasCanonicalMatrixAccountStreaming, {
           message:
-            'flat or scalar streaming values are no longer supported; use streaming.* and run "aurotrone doctor --fix"',
+            'flat or scalar streaming values are no longer supported; use streaming.* and run "max doctor --fix"',
         }),
     )
     .optional(),

@@ -64,8 +64,8 @@ export function useSkillLibraryFixture() {
   const fixture = () => {
     const stateDir = tempDirs.make("skill-library-");
     const options = {
-      path: path.join(stateDir, "state", "aurotrone.sqlite"),
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      path: path.join(stateDir, "state", "max.sqlite"),
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
     };
     const alice = ensureProfileForEmail("alice@example.test", options);
     const actor = (profileId?: string, admin = false): SkillLibraryAuthority => ({

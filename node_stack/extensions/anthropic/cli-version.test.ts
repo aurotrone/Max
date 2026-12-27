@@ -9,12 +9,12 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
-import type { AurotronePluginApi, ProviderPlugin } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { runCommandWithTimeout as runFixtureCommand } from "aurotrone/plugin-sdk/process-runtime";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
+import type { MaxPluginApi, ProviderPlugin } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { runCommandWithTimeout as runFixtureCommand } from "max/plugin-sdk/process-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { commandResult } from "../test-support/command-result.test-support.js";
 import { makeModel } from "./model-contract-cases.test-support.js";
@@ -27,12 +27,12 @@ vi.mock("./session-catalog-executable.js", () => ({
 
 const subsystemLogMock = vi.hoisted(() => ({ warn: vi.fn(), verbose: vi.fn() }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-env")>()),
   createSubsystemLogger: vi.fn(() => subsystemLogMock),
 }));
 
-type CommandRunner = AurotronePluginApi["runtime"]["system"]["runCommandWithTimeout"];
+type CommandRunner = MaxPluginApi["runtime"]["system"]["runCommandWithTimeout"];
 type CommandResult = Awaited<ReturnType<CommandRunner>>;
 type WrapperHook = "wrapStreamFn" | "wrapSimpleCompletionStreamFn";
 const model = makeModel("claude-fable-5-1");
@@ -54,8 +54,8 @@ function register(
     .fn<CommandRunner>()
     .mockResolvedValue(commandResult({ stdout: "2.1.400 (Claude Code)" })),
 ) {
-  const registerProvider = vi.fn<AurotronePluginApi["registerProvider"]>();
-  const registerCliBackend = vi.fn<AurotronePluginApi["registerCliBackend"]>();
+  const registerProvider = vi.fn<MaxPluginApi["registerProvider"]>();
+  const registerCliBackend = vi.fn<MaxPluginApi["registerCliBackend"]>();
   const api = createTestPluginApi({
     pluginConfig: { sessionCatalog: { enabled: false } },
     registerProvider,
@@ -101,7 +101,7 @@ function capture(
   }
   const dispatchModel =
     hook === "wrapSimpleCompletionStreamFn"
-      ? { ...target, api: "aurotrone-provider-simple:anthropic" }
+      ? { ...target, api: "max-provider-simple:anthropic" }
       : target;
   return {
     base,

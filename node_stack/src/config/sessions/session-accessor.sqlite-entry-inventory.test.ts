@@ -1,24 +1,24 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterAll, expect, it, vi } from "vitest";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { upsertSessionEntryCore } from "./session-accessor.js";
 import { readSessionEntryCount } from "./session-accessor.sqlite-entry-inventory.js";
 
 afterAll(clearRuntimeConfigSnapshot);
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-entry-count-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-entry-count-");
 
 it("counts mixed validated and raw entries with the same archive filter", async () => {
   setRuntimeConfigSnapshot({});
   const scope = {
     agentId: "main",
-    env: { ...process.env, AUROTRONE_STATE_DIR: sessionDirs.make() },
+    env: { ...process.env, MAX_STATE_DIR: sessionDirs.make() },
   };
-  const database = openAurotroneAgentDatabase(scope);
+  const database = openMaxAgentDatabase(scope);
   expect(readSessionEntryCount(database)).toBe(0);
   expect(readSessionEntryCount(database, { includeArchived: false })).toBe(0);
   for (const archived of [false, true]) {
@@ -69,7 +69,7 @@ it("counts mixed validated and raw entries with the same archive filter", async 
   }
 
   expect(() =>
-    runAurotroneAgentWriteTransaction((owner) => {
+    runMaxAgentWriteTransaction((owner) => {
       owner.db.exec("DELETE FROM session_nodes");
       expect(readSessionEntryCount(owner)).toBe(0);
       expect(readSessionEntryCount(owner, { includeArchived: false })).toBe(0);

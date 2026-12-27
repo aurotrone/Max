@@ -1,23 +1,23 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import "./service-http-mock.test-support.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { getEnvironmentData } from "node:worker_threads";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import * as state from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import * as state from "max/plugin-sdk/plugin-state-test-runtime";
 import {
   deleteSessionEntry,
   getSessionEntry,
   getSessionEntryAsync,
   resolveStorePath,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+  closeMaxAgentDatabasesAsync,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker, withEnvAsync } from "max/plugin-sdk/test-env";
 import pg from "pg";
 import { afterAll, expect, it } from "vitest";
 import { ClickClackHttpError } from "../http-client.js";
@@ -26,13 +26,13 @@ import { getClickClackDiscussionBindingStore } from "./binding-store.js";
 import { registerDiscussionTestTransport } from "./service-http-transport.test-support.js";
 import { ClickClackDiscussionService } from "./service.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 
 it("opens discussions through real agent storage, follows HTTP resets, and refuses retired authority", async () => {
   const stateDir = tempDirs.make("clickclack-agent-storage-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const storePath = path.join(stateDir, "agents", "main", "sessions", "sessions.sqlite");
   const channels: ClickClackChannel[] = [];
   let lists = 0;
@@ -137,7 +137,7 @@ it("opens discussions through real agent storage, follows HTTP resets, and refus
       },
     });
   try {
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, () =>
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, () =>
       state.withDatabaseEngineSelection(database, async () => {
         for (const reset of [false, true]) {
           const name = reset ? "reset-during-http" : "ordinary-open";
@@ -197,11 +197,11 @@ it("opens discussions through real agent storage, follows HTTP resets, and refus
     );
   } finally {
     await service.cleanup();
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     if (connection && existsSync(storePath)) {
       using anchor = new DatabaseSync(storePath, { readOnly: true });
-      const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get();
+      const row = anchor.prepare("SELECT schema FROM max_engine_anchor").get();
       if (typeof row?.schema === "string") {
         const client = new pg.Client({ connectionString: connection });
         await client.connect();

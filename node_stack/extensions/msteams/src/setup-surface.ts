@@ -1,5 +1,5 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/account-id";
+import { createChannelDmPolicy } from "max/plugin-sdk/channel-dm-policy";
 import {
   mergeAllowFromEntries,
   setSetupChannelEnabled,
@@ -7,9 +7,9 @@ import {
   createSetupTranslator,
   type ChannelSetupDmPolicy,
   type ChannelSetupWizard,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/setup";
-import { createAccountScopedGroupAccessSection } from "aurotrone/plugin-sdk/setup-runtime";
+  type MaxConfig,
+} from "max/plugin-sdk/setup";
+import { createAccountScopedGroupAccessSection } from "max/plugin-sdk/setup-runtime";
 import type { MSTeamsTeamConfig } from "../runtime-api.js";
 import { patchMSTeamsAccountConfig } from "./accounts-mutations.js";
 import {
@@ -38,7 +38,7 @@ export function openDelegatedOAuthUrl(url: string): Promise<void> {
   );
 }
 
-function shouldScopeMSTeamsDefaultToAccounts(cfg: AurotroneConfig, accountId: string): boolean {
+function shouldScopeMSTeamsDefaultToAccounts(cfg: MaxConfig, accountId: string): boolean {
   if (normalizeAccountId(accountId) !== DEFAULT_ACCOUNT_ID) {
     return false;
   }

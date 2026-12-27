@@ -1,5 +1,5 @@
 import type { ConnectParams } from "../../../packages/gateway-protocol/src/schema/frames.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { intersectOperatorScopes, roleScopesAllow } from "../../shared/operator-scope-compat.js";
 import {
   isBrowserCopilotClient,
@@ -8,9 +8,9 @@ import {
 } from "../../utils/message-channel.js";
 import { isGatewayAuthGrantCurrent, isGatewayAuthPolicyCurrent } from "../auth-policy.js";
 import {
-  isAurotroneIdTunnelPrincipalCurrent,
-  aurotroneIdSubjectRolePolicy,
-} from "../aurotrone-id/tunnel-principal.js";
+  isMaxIdTunnelPrincipalCurrent,
+  maxIdSubjectRolePolicy,
+} from "../max-id/tunnel-principal.js";
 import { resolveOperatorRolePolicyForProfile } from "../operator-role-policy.js";
 import { checkGatewayWsBrowserOrigin, normalizeChromeExtensionOrigin } from "../origin-check.js";
 import { resolveProfileActivityViewerId } from "../session-profile-activity-policy.js";
@@ -38,7 +38,7 @@ export function resolveGatewayWsBrowserOrigin(
     origin: params.origin,
     isLocalClient: params.isLocalClient,
     remoteControlUiIngress: params.remoteControlUiIngress,
-    ...(params.aurotroneIdTunnel ? { aurotroneIdTunnel: true } : {}),
+    ...(params.maxIdTunnel ? { maxIdTunnel: true } : {}),
     ...(params.managedTailscaleServe ? { managedTailscaleServe: true } : {}),
   };
 }
@@ -59,7 +59,7 @@ export function disconnectDisallowedGatewayPolicyClients(
       socket: Pick<GatewayWsClient["socket"], "close">;
     }
   >,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): void {
   for (const client of clients) {
     if (client.browserOrigin && !checkGatewayWsBrowserOrigin(client.browserOrigin, cfg).ok) {
@@ -74,11 +74,11 @@ export function disconnectDisallowedGatewayPolicyClients(
     let currentRole: ReturnType<typeof resolveOperatorRolePolicyForProfile> = undefined;
     if (client.connect?.role === "operator") {
       try {
-        const principal = client.internal?.aurotroneIdPrincipal;
-        if (principal?.kind === "owner" && !isAurotroneIdTunnelPrincipalCurrent(principal)) {
-          throw new Error("Aurotrone ID owner connection changed. Reconnect and try again.");
+        const principal = client.internal?.maxIdPrincipal;
+        if (principal?.kind === "owner" && !isMaxIdTunnelPrincipalCurrent(principal)) {
+          throw new Error("Max ID owner connection changed. Reconnect and try again.");
         }
-        currentRole = aurotroneIdSubjectRolePolicy(principal, () =>
+        currentRole = maxIdSubjectRolePolicy(principal, () =>
           resolveOperatorRolePolicyForProfile(client.authenticatedUserProfile?.profileId, cfg),
         );
         roleAuthorityRevoked =

@@ -1,10 +1,10 @@
 import path from "node:path";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
 import {
   loadSqliteTrajectoryRuntimeEvents,
   type SqliteTrajectoryRuntimeEventForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { readRawQaSessionStore } from "./suite-runtime-agent-session.js";
 import type { QaSuiteRuntimeEnv } from "./suite-runtime-types.js";
 
@@ -17,7 +17,7 @@ export function needsSearchEvidence(
   return (
     env.runtimeId === "codex" &&
     env.runtimeSelection === "configured" &&
-    capabilityLayer === "aurotrone-dynamic-searchable"
+    capabilityLayer === "max-dynamic-searchable"
   );
 }
 
@@ -99,7 +99,7 @@ async function readSearchRuntimeEvents(
   }
   const runtimeEnv = {
     ...process.env,
-    AUROTRONE_STATE_DIR: path.join(env.gateway.tempRoot, "state"),
+    MAX_STATE_DIR: path.join(env.gateway.tempRoot, "state"),
   };
   const storePath = resolveStorePath(undefined, { agentId: "qa", env: runtimeEnv });
   return await loadSqliteTrajectoryRuntimeEvents({
@@ -136,7 +136,7 @@ export async function requireToolSearchDiscoveryEvidence(
     .find(
       (candidate) =>
         candidate.targetCallId === params.expectedCallId &&
-        candidate.targetNamespace === "aurotrone" &&
+        candidate.targetNamespace === "max" &&
         candidate.targetTool === normalizedToolName &&
         candidate.targetSuccess === params.expectedSuccess,
     );
@@ -177,7 +177,7 @@ export async function requireCodeModeSearchDiscoveryDetails(
           event.runId === target.runId &&
           event.seq < target.seq &&
           Array.isArray(event.data?.toolIds) &&
-          event.data.toolIds.includes(`aurotrone:core:${params.toolName}`),
+          event.data.toolIds.includes(`max:core:${params.toolName}`),
       );
     const searchCallId = search && normalizeOptionalString(search.data?.parentToolCallId);
     if (!searchCallId) {

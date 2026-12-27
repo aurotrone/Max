@@ -3,11 +3,11 @@ import path from "node:path";
 import {
   createEmptyPluginRegistry,
   withPluginRuntimeRegistryScope,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ModelsAuthLoginFlowResult } from "aurotrone/plugin-sdk/provider-auth-login-flow-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import type * as SessionStore from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ModelsAuthLoginFlowResult } from "max/plugin-sdk/provider-auth-login-flow-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import type * as SessionStore from "max/plugin-sdk/session-store-runtime";
 import { type Mock, vi } from "vitest";
 import { registerTelegramNativeCommands } from "./bot-native-commands.js";
 import {
@@ -17,7 +17,7 @@ import {
 } from "./bot-native-commands.menu-test-support.js";
 
 export type TelegramLoginFlow =
-  typeof import("aurotrone/plugin-sdk/provider-auth-login-flow-runtime").runModelsAuthLoginFlow;
+  typeof import("max/plugin-sdk/provider-auth-login-flow-runtime").runModelsAuthLoginFlow;
 
 let loginAccountIndex = 0;
 const defaultModel = "openai/gpt-5.4";
@@ -35,7 +35,7 @@ export function createLoginResult(
   };
 }
 
-export function createOwnerLoginConfig(): AurotroneConfig {
+export function createOwnerLoginConfig(): MaxConfig {
   return { commands: { native: true, ownerAllowFrom: ["200"] }, agents: { entries: { main: {} } } };
 }
 
@@ -47,8 +47,8 @@ export async function prepareTelegramLoginSessionStore(
     prepareSessionEntryPatch: Mock<typeof SessionStore.prepareSessionEntryPatch>;
   },
 ) {
-  const store = await vi.importActual<typeof import("aurotrone/plugin-sdk/session-store-runtime")>(
-    "aurotrone/plugin-sdk/session-store-runtime",
+  const store = await vi.importActual<typeof import("max/plugin-sdk/session-store-runtime")>(
+    "max/plugin-sdk/session-store-runtime",
   );
   const storePath = path.join(directory, "sessions.sqlite");
   const scope = { agentId: "main", sessionKey: "agent:main:main", storePath };
@@ -65,13 +65,13 @@ export async function prepareTelegramLoginSessionStore(
 }
 
 export async function registerLoginCommand(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   loginFlow: TelegramLoginFlow;
   accountId?: string;
   allowFrom?: string[];
   abortSignal?: AbortSignal;
   runtime?: RuntimeEnv;
-  getRuntimeConfig?: () => AurotroneConfig;
+  getRuntimeConfig?: () => MaxConfig;
 }) {
   const fixture = createCommandBot();
   const accountId = params.accountId ?? `login-test-${++loginAccountIndex}`;

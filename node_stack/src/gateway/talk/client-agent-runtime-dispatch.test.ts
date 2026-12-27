@@ -12,7 +12,7 @@ vi.mock("../../agents/prepared-model-runtime.js", () => ({
 
 import { PreparedModelRuntimeOwnerNotPublishedError } from "../../agents/prepared-model-runtime-admission-errors.js";
 import { getPreparedModelRuntimePluginGeneration } from "../../agents/prepared-model-runtime-generation-scope.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withTalkConsultPublishedRuntime } from "./client-agent-runtime-dispatch.js";
 
 afterEach(() => {
@@ -30,7 +30,7 @@ function lease(name: string) {
   };
 }
 
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   agents: {
     defaults: {
       model: { primary: "anthropic/claude-sonnet-5-5" },
@@ -41,7 +41,7 @@ const config: AurotroneConfig = {
 
 const target = { agentId: "main", sessionKey: "agent:main:main", sessionEntry: undefined };
 
-function publishRuntime(runtimeConfig: AurotroneConfig = config) {
+function publishRuntime(runtimeConfig: MaxConfig = config) {
   const dispatch = lease("dispatch");
   prepared.load.mockImplementation(async (params: { onRuntimeLease: (l: unknown) => void }) => {
     params.onRuntimeLease(dispatch);

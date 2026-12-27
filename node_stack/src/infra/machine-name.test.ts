@@ -1,5 +1,5 @@
 import os from "node:os";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const runExecMock = vi.hoisted(() => vi.fn());
@@ -32,7 +32,7 @@ describe("getMachineDisplayName", () => {
       name: "falls back to the default product name when hostname is blank",
       scope: "blank-hostname",
       hostname: "   ",
-      expected: "aurotrone",
+      expected: "max",
       expectedCalls: 1,
       repeatLookup: false,
     },

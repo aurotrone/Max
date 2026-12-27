@@ -1,14 +1,14 @@
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
 import { SESSION_CREATE_IDEMPOTENCY_RETENTION_MS } from "../../../packages/gateway-protocol/src/session-limits.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
-import { SESSION_CREATION_OPERATIONS_TABLE } from "../../state/aurotrone-agent-creation-operations-schema.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import { SESSION_CREATION_OPERATIONS_TABLE } from "../../state/max-agent-creation-operations-schema.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
 import { readExactSessionEntryRow } from "./session-accessor.sqlite-entry-read.js";
 import type {
   SessionCreationOperation,
@@ -16,7 +16,7 @@ import type {
 } from "./session-creation-operation.js";
 import type { InternalSessionEntry } from "./types.js";
 
-type Database = Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">;
+type Database = Pick<MaxAgentDatabase, "agentId" | "db" | "path">;
 
 export function readSessionCreationReceipt(
   database: Database,

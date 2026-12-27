@@ -1,11 +1,11 @@
 import { toUSVString } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 import { expressionBuilder } from "kysely";
 import { jsonArrayValue, jsonOrderedArray } from "../../infra/database-engine/json-values.js";
 import { executeSqliteQuerySync, sqliteStringSet } from "../../infra/kysely-sync.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
 import { parseReadableSessionEntryData } from "./session-accessor.sqlite-entry-read.js";
 import {
   readParticipantRecord,
@@ -37,7 +37,7 @@ function readRows(value: string): unknown[][] {
 }
 
 export function readExactSessionEntryFactsInDatabase(
-  database: Pick<AurotroneAgentDatabase, "agentId" | "db">,
+  database: Pick<MaxAgentDatabase, "agentId" | "db">,
   sessionKeys: readonly string[],
   projection: SessionEntryProjection = "full",
 ): {

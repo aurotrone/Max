@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
-import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
+import { readSessionTranscriptEvents } from "max/plugin-sdk/session-transcript-runtime";
 import {
   buildRuntimeContextCustomMessage,
   resolveRuntimeContextPromptParts,
@@ -67,7 +67,7 @@ async function readJsonl(filePath: string): Promise<TranscriptEntry[]> {
 async function verifyRuntimeContextTranscriptShape() {
   const sessionManager = SessionManager.inMemory();
   const inputMode =
-    process.env.AUROTRONE_FROZEN_TARGET_RUNTIME_CONTEXT_INPUT_MODE ?? "producer-fragments";
+    process.env.MAX_FROZEN_TARGET_RUNTIME_CONTEXT_INPUT_MODE ?? "producer-fragments";
   assert(
     inputMode === "producer-fragments" || inputMode === "legacy-marked-prompt",
     `invalid runtime-context input mode: ${inputMode}`,
@@ -78,9 +78,9 @@ async function verifyRuntimeContextTranscriptShape() {
       ? [
           "visible ask",
           "",
-          "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+          "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
           "secret docker context",
-          "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+          "<<<END_MAX_INTERNAL_CONTEXT>>>",
         ].join("\n")
       : "visible ask";
   const promptSubmission = resolveRuntimeContextPromptParts({
@@ -115,7 +115,7 @@ async function verifyRuntimeContextTranscriptShape() {
   const customEntry = entries.find((entry) => entry.type === "custom_message");
   assert(!customEntry, "runtime custom message should not be persisted without its user turn");
   assert(
-    runtimeContextMessage.customType === "aurotrone.runtime-context",
+    runtimeContextMessage.customType === "max.runtime-context",
     "unexpected custom message type",
   );
   assert(!runtimeContextMessage.display, "runtime custom message should be hidden");
@@ -129,7 +129,7 @@ async function verifyRuntimeContextTranscriptShape() {
   const userText = messageText(userEntries[0]?.message?.content);
   assert(userText === "visible ask", `unexpected visible user text: ${JSON.stringify(userText)}`);
   assert(
-    !userText.includes("AUROTRONE_INTERNAL_CONTEXT") && !userText.includes("secret docker context"),
+    !userText.includes("MAX_INTERNAL_CONTEXT") && !userText.includes("secret docker context"),
     "visible user transcript leaked runtime context",
   );
 }
@@ -155,9 +155,9 @@ async function seedBrokenSession(stateDir: string): Promise<string> {
         content: [
           "visible ask",
           "",
-          "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+          "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
           "secret doctor context",
-          "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+          "<<<END_MAX_INTERNAL_CONTEXT>>>",
         ].join("\n"),
       },
     },
@@ -205,8 +205,8 @@ async function seedBrokenSession(stateDir: string): Promise<string> {
 }
 
 async function verifyDoctorRepair(root: string) {
-  const stateDir = path.join(root, ".aurotrone");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const stateDir = path.join(root, ".max");
+  const configPath = path.join(stateDir, "max.json");
   const sessionFile = await seedBrokenSession(stateDir);
   const originalSessionPath = await fs.realpath(sessionFile);
   const originalSessionBytes = await fs.readFile(sessionFile);
@@ -221,13 +221,13 @@ async function verifyDoctorRepair(root: string) {
     cwd: process.cwd(),
     env: {
       ...createBuildSmokeEnv(root, process.env),
-      AUROTRONE_DISABLE_BONJOUR: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_NO_ONBOARD: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
+      MAX_DISABLE_BONJOUR: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_NO_ONBOARD: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
     },
     encoding: "utf-8",
     timeout: 120_000,
@@ -237,12 +237,12 @@ async function verifyDoctorRepair(root: string) {
     result.status === 0,
     `doctor --fix failed\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
   );
-  const legacyJsonlRepair = process.env.AUROTRONE_FROZEN_TARGET_SESSION_REPAIR_MODE === "jsonl";
+  const legacyJsonlRepair = process.env.MAX_FROZEN_TARGET_SESSION_REPAIR_MODE === "jsonl";
   let entries: TranscriptEntry[];
   if (legacyJsonlRepair) {
     entries = await readJsonl(sessionFile);
   } else {
-    const databasePath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    const databasePath = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
     const database = new DatabaseSync(databasePath, { readOnly: true });
     let migratedSessionId: string | undefined;
     try {
@@ -322,19 +322,19 @@ async function verifyDoctorRepair(root: string) {
 }
 
 async function main() {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-session-runtime-context-"));
-  const stateDir = path.join(root, ".aurotrone");
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-session-runtime-context-"));
+  const stateDir = path.join(root, ".max");
   setEnvValue("HOME", root);
-  setEnvValue("AUROTRONE_STATE_DIR", stateDir);
-  setEnvValue("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
+  setEnvValue("MAX_STATE_DIR", stateDir);
+  setEnvValue("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
   try {
     await verifyRuntimeContextTranscriptShape();
     await verifyDoctorRepair(root);
     console.log(
-      `session runtime context Docker E2E passed (${process.env.AUROTRONE_FROZEN_TARGET_RUNTIME_CONTEXT_INPUT_MODE ?? "producer-fragments"})`,
+      `session runtime context Docker E2E passed (${process.env.MAX_FROZEN_TARGET_RUNTIME_CONTEXT_INPUT_MODE ?? "producer-fragments"})`,
     );
   } finally {
-    if (process.env.AUROTRONE_SESSION_RUNTIME_CONTEXT_KEEP_ARTIFACTS !== "1") {
+    if (process.env.MAX_SESSION_RUNTIME_CONTEXT_KEEP_ARTIFACTS !== "1") {
       await fs.rm(root, { recursive: true, force: true });
     } else {
       console.error(`kept artifacts: ${root}`);

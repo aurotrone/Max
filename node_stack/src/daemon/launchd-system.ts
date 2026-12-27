@@ -33,7 +33,7 @@ type SystemLaunchDaemonOwnership =
 type SystemLaunchDaemonConflict = Exclude<SystemLaunchDaemonOwnership, { status: "absent" }>;
 
 export function renderSystemLaunchDaemonOwnershipShellProbe(label: string): string {
-  return `aurotrone_system_launchd_label=${quoteCliArg(label)}\n${systemLaunchDaemonShellProbe}`;
+  return `max_system_launchd_label=${quoteCliArg(label)}\n${systemLaunchDaemonShellProbe}`;
 }
 
 function classifySystemLaunchDaemonQuery(
@@ -148,7 +148,7 @@ function formatSystemLaunchDaemonOwnershipError(ownership: SystemLaunchDaemonCon
   return [
     formatSystemLaunchDaemonOwnershipSummary(ownership),
     "Refusing to create or activate a user LaunchAgent for the same label because duplicate KeepAlive managers can restart-loop the gateway.",
-    "Aurotrone does not manage system LaunchDaemons, and --force does not override system ownership.",
+    "Max does not manage system LaunchDaemons, and --force does not override system ownership.",
     recovery,
   ].join("\n");
 }

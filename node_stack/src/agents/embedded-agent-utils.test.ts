@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import type { AssistantMessage } from "max/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import {
   createAssistantVisibleStreamText,
@@ -85,17 +85,17 @@ describe("createAssistantVisibleStreamText", () => {
   it("withholds a split runtime-context header until ordinary text diverges", () => {
     const privateStream = createAssistantVisibleStreamText();
 
-    expect(privateStream.append("Aurotrone runtime cont")).toEqual({ text: "", delta: "" });
-    expect(privateStream.append("ext:\nprivate\nEnd Aurotrone runtime context.\nVisible")).toEqual({
+    expect(privateStream.append("Max runtime cont")).toEqual({ text: "", delta: "" });
+    expect(privateStream.append("ext:\nprivate\nEnd Max runtime context.\nVisible")).toEqual({
       text: "Visible",
       delta: "Visible",
     });
 
     const ordinaryStream = createAssistantVisibleStreamText();
-    expect(ordinaryStream.append("Aurotrone runtime cont")).toEqual({ text: "", delta: "" });
+    expect(ordinaryStream.append("Max runtime cont")).toEqual({ text: "", delta: "" });
     expect(ordinaryStream.append("rol is useful")).toEqual({
-      text: "Aurotrone runtime control is useful",
-      delta: "Aurotrone runtime control is useful",
+      text: "Max runtime control is useful",
+      delta: "Max runtime control is useful",
     });
   });
 
@@ -322,9 +322,9 @@ describe("extractAssistantThinking", () => {
 
 describe("stripDowngradedToolCallText", () => {
   it("withholds a partial runtime-context header from cumulative snapshots", () => {
-    expect(sanitizeAssistantVisibleStreamText("Aurotrone runtime cont")).toBe("");
-    expect(sanitizeAssistantVisibleStreamText("Aurotrone runtime control is useful")).toBe(
-      "Aurotrone runtime control is useful",
+    expect(sanitizeAssistantVisibleStreamText("Max runtime cont")).toBe("");
+    expect(sanitizeAssistantVisibleStreamText("Max runtime control is useful")).toBe(
+      "Max runtime control is useful",
     );
   });
 

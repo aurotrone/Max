@@ -26,9 +26,9 @@ import { SecretSurfaceUnavailableError } from "../secrets/runtime-degraded-state
 import { createDeferredCore } from "../shared/deferred.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { modelDefinition } from "./model-auth.fixtures.test-support.js";
 import { MODELS_CONFIG_IMPLICIT_ENV_VARS } from "./models-config.e2e-harness.js";
 
@@ -99,7 +99,7 @@ function createTextModel(id: string, name: string) {
   return modelDefinition(id, { name, reasoning: false, contextWindow: 128000 });
 }
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let ambientHome: MockInstance<typeof os.homedir>;
 
 function discover(options: Omit<Parameters<typeof resolveImplicitProviders>[0], "agentDir"> = {}) {
@@ -114,7 +114,7 @@ function discover(options: Omit<Parameters<typeof resolveImplicitProviders>[0], 
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "provider-discovery-scope",
     env: Object.fromEntries(
       [...MODELS_CONFIG_IMPLICIT_ENV_VARS, "CODEX_API_KEY", "CODEX_HOME", "GOOGLE_CLOUD_API_KEY"]
@@ -262,14 +262,14 @@ it("scopes catalog hooks within a shared plugin", async () => {
 it.each<[string, NodeJS.ProcessEnv, Partial<PluginMetadataSnapshotOwnerMaps>, string[]]>([
   [
     "gateway CLI owner",
-    { AUROTRONE_LIVE_GATEWAY_PROVIDERS: "Claude-CLI" },
+    { MAX_LIVE_GATEWAY_PROVIDERS: "Claude-CLI" },
     { cliBackends: new Map([["claude-cli", ["anthropic"]]]) },
     ["anthropic"],
   ],
-  ["unowned plugin id", { AUROTRONE_LIVE_PROVIDERS: "openrouter" }, {}, ["openrouter"]],
+  ["unowned plugin id", { MAX_LIVE_PROVIDERS: "openrouter" }, {}, ["openrouter"]],
 ])("filters live discovery by %s", async (_name, env, owners, expected) => {
   await discover({
-    env: { ...state.env, VITEST: "1", AUROTRONE_LIVE_TEST: "1", ...env },
+    env: { ...state.env, VITEST: "1", MAX_LIVE_TEST: "1", ...env },
     pluginMetadataSnapshot: metadataWithOwners(owners),
   });
 
@@ -468,15 +468,15 @@ it("fills static catalog keys from Vertex ADC", async () => {
 
   const providers = await withEnvAsync(
     {
-      AUROTRONE_BUNDLED_PLUGINS_DIR: BUNDLED_PLUGINS_DIR,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: BUNDLED_PLUGINS_DIR,
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
     },
     async () =>
       await discover({
         env: {
           ...state.env,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: BUNDLED_PLUGINS_DIR,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+          MAX_BUNDLED_PLUGINS_DIR: BUNDLED_PLUGINS_DIR,
+          MAX_DISABLE_BUNDLED_PLUGINS: undefined,
           GOOGLE_APPLICATION_CREDENTIALS: credentialsPath,
           GOOGLE_CLOUD_PROJECT: "vertex-project",
           GOOGLE_CLOUD_LOCATION: "global",

@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { createConfigIO } from "../config/io.factory.js";
-import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { REDACTED_SENTINEL } from "../config/redact-snapshot.js";
 import { runAuthProfileMigration } from "../flows/doctor-auth-health.js";
 import type { ExecApprovalsFile } from "../infra/exec-approvals-core.js";
@@ -15,9 +15,9 @@ import {
 import { runSecretsAudit } from "../secrets/audit.js";
 import { readSecretStoreValue, writeSecretStoreEntry } from "../secrets/store/secret-store.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 
 const note = vi.hoisted(() => vi.fn());
@@ -55,9 +55,9 @@ describe("noteSecurityWarnings gateway exposure", () => {
     listReadOnlyChannelPluginsForConfigAsyncMock.mockReset();
     listReadOnlyChannelPluginsForConfigAsyncMock.mockImplementation(() => pluginRegistry.list);
     pluginRegistry.list = [];
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", undefined);
-    vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", undefined);
-    vi.stubEnv("AUROTRONE_SERVICE_KIND", undefined);
+    vi.stubEnv("MAX_GATEWAY_TOKEN", undefined);
+    vi.stubEnv("MAX_GATEWAY_PASSWORD", undefined);
+    vi.stubEnv("MAX_SERVICE_KIND", undefined);
   });
 
   afterEach(() => vi.unstubAllEnvs());
@@ -80,7 +80,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
   ])("classifies $name after auth-profile migration", async ({ token, plaintext }) => {
     await withExecApprovalsFile({ version: 1 }, async () => {
       vi.stubEnv("GATEWAY_AUTH_TOKEN_FAKE_A", "synthetic-gateway-token");
-      const configPath = path.join(process.env.AUROTRONE_STATE_DIR!, "aurotrone.json");
+      const configPath = path.join(process.env.MAX_STATE_DIR!, "max.json");
       await writeFixtureJson(configPath, {
         plugins: { enabled: false },
         gateway: { auth: { mode: "token", token } },
@@ -109,17 +109,17 @@ describe("noteSecurityWarnings gateway exposure", () => {
   });
 
   it("does not let pending legacy exec approvals abort Doctor security checks", async () => {
-    await withTestDir({ prefix: "aurotrone-doctor-security-legacy-" }, async (home) => {
-      const stateDir = path.join(home, ".aurotrone");
+    await withTestDir({ prefix: "max-doctor-security-legacy-" }, async (home) => {
+      const stateDir = path.join(home, ".max");
       vi.stubEnv("HOME", home);
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       await fs.mkdir(stateDir, { recursive: true });
       await fs.writeFile(
         path.join(stateDir, "exec-approvals.json"),
         `${JSON.stringify({ version: 1 })}\n`,
         "utf8",
       );
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       execApprovalsStoreTesting.reset();
 
       const findings = await collectSecurityWarnings({ approvals: { exec: { enabled: false } } });
@@ -134,16 +134,16 @@ describe("noteSecurityWarnings gateway exposure", () => {
     file: ExecApprovalsFile,
     run: () => Promise<void>,
   ): Promise<void> {
-    await withTestDir({ prefix: "aurotrone-doctor-security-" }, async (home) => {
+    await withTestDir({ prefix: "max-doctor-security-" }, async (home) => {
       vi.stubEnv("HOME", home);
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone"));
-      await closeAurotroneStateDatabaseAsync();
+      vi.stubEnv("MAX_STATE_DIR", path.join(home, ".max"));
+      await closeMaxStateDatabaseAsync();
       execApprovalsStoreTesting.reset();
       saveExecApprovals(file);
       try {
         await run();
       } finally {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         execApprovalsStoreTesting.reset();
       }
     });
@@ -162,13 +162,13 @@ describe("noteSecurityWarnings gateway exposure", () => {
     );
   });
 
-  it("warns when AUROTRONE_GATEWAY_TOKEN env conflicts with gateway.auth.token config (#74271)", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "env-token-123");
+  it("warns when MAX_GATEWAY_TOKEN env conflicts with gateway.auth.token config (#74271)", async () => {
+    vi.stubEnv("MAX_GATEWAY_TOKEN", "env-token-123");
     await noteSecurityWarnings({ gateway: { auth: { token: "config-token-456" } } });
     expectMessage(
-      "AUROTRONE_GATEWAY_TOKEN conflicts with gateway.auth.token",
+      "MAX_GATEWAY_TOKEN conflicts with gateway.auth.token",
       "Configured local Gateway clients",
-      "~/.aurotrone/.env",
+      "~/.max/.env",
     );
   });
 
@@ -207,7 +207,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
           remediation: expect.stringContaining('gateway.auth.mode="password"'),
         }),
       );
-      expectMessage("Funnel", "public", "AUROTRONE_GATEWAY_PASSWORD", "tailnet-only");
+      expectMessage("Funnel", "public", "MAX_GATEWAY_PASSWORD", "tailnet-only");
       expect(lastMessage()).not.toContain("generate a token");
       expect(lastMessage()).not.toContain("switch to token");
     },
@@ -232,7 +232,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
   it.each(["serve", "funnel"] as const)(
     "distinguishes %s exposure with an inferred environment password",
     async (mode) => {
-      vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "synthetic-gateway-password");
+      vi.stubEnv("MAX_GATEWAY_PASSWORD", "synthetic-gateway-password");
       const findings = await noteSecurityWarnings({
         gateway: { bind: "loopback", tailscale: { mode } },
       });
@@ -276,12 +276,12 @@ describe("noteSecurityWarnings gateway exposure", () => {
         },
       },
       async () => {
-        const findings = await collectSecurityWarnings({} as AurotroneConfig, {});
+        const findings = await collectSecurityWarnings({} as MaxConfig, {});
         const finding = findings.find(
           (candidate) => candidate.checkId === "doctor.exec_approvals_require_cwd_renewal",
         );
         expect(finding?.detail).toContain("1 older generated approval is inactive");
-        expect(finding?.remediation).toContain("aurotrone doctor --fix");
+        expect(finding?.remediation).toContain("max doctor --fix");
         expect(finding?.remediation).toContain('choose "Always allow here"');
         expect(finding?.remediation).toContain("Manual allowlist rules are unchanged");
       },
@@ -303,7 +303,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
 
   it("agrees with secrets audit for sensitive headers while preserving routing headers", async () => {
     await withExecApprovalsFile({ version: 1 }, async () => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         models: {
           providers: {
             ollama: {
@@ -322,11 +322,11 @@ describe("noteSecurityWarnings gateway exposure", () => {
         },
       };
       const env = {
-        AUROTRONE_STATE_DIR: process.env.AUROTRONE_STATE_DIR,
-        AUROTRONE_CONFIG_PATH: path.join(process.env.AUROTRONE_STATE_DIR!, "aurotrone.json"),
+        MAX_STATE_DIR: process.env.MAX_STATE_DIR,
+        MAX_CONFIG_PATH: path.join(process.env.MAX_STATE_DIR!, "max.json"),
         OLLAMA_API_KEY: "synthetic-resolved-key",
       };
-      await writeFixtureJson(env.AUROTRONE_CONFIG_PATH, cfg);
+      await writeFixtureJson(env.MAX_CONFIG_PATH, cfg);
       const report = await runSecretsAudit({ env });
       const auditPaths = report.findings
         .filter((finding) => finding.code === "PLAINTEXT_FOUND")
@@ -354,7 +354,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
         kind: "secret",
         updatedBy: "fixture",
       });
-      openAurotroneStateDatabase()
+      openMaxStateDatabase()
         .db.prepare("UPDATE secret_store_entries SET value = ? WHERE name = ?")
         .run(REDACTED_SENTINEL, entry.name);
 
@@ -364,7 +364,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
         expect.objectContaining({
           checkId: "doctor.secret_store_redacted_value",
           detail: expect.stringContaining(entry.name),
-          remediation: expect.stringContaining(`aurotrone secrets store set ${entry.name}`),
+          remediation: expect.stringContaining(`max secrets store set ${entry.name}`),
         }),
       );
       expectMessage("unavailable until replaced");
@@ -376,7 +376,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
     await noteSecurityWarnings({
       secrets: { providers: { default: { source: "env" } } },
       models: { providers: { openai: { apiKey: "${OPENAI_API_KEY}" } } },
-    } as unknown as AurotroneConfig);
+    } as unknown as MaxConfig);
 
     const message = lastMessage();
     expect(message).not.toContain("plaintext secret-bearing config fields");
@@ -412,7 +412,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     await noteSecurityWarnings(cfg);
     const message = lastMessage();
     expect(message).toContain("Heartbeat defaults");
@@ -421,7 +421,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
   });
 
   it("warns at the legacy agent config path for implicit heartbeat directPolicy", async () => {
-    const cfg: AurotroneConfigWithLegacyRoster = {
+    const cfg: MaxConfigWithLegacyRoster = {
       agents: { list: [{ id: "ops", heartbeat: { target: "last" } }] },
     };
     await noteSecurityWarnings(cfg);
@@ -456,7 +456,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
       },
     ];
 
-    const cfg: AurotroneConfig = { channels: { discord: { groupPolicy: "open" } } };
+    const cfg: MaxConfig = { channels: { discord: { groupPolicy: "open" } } };
 
     const plainFindings = await noteSecurityWarnings(cfg);
 
@@ -472,7 +472,7 @@ describe("noteSecurityWarnings gateway exposure", () => {
     expect(
       plainFindings.filter((finding) => finding.detail.includes('groupPolicy="open"')),
     ).toEqual([expect.objectContaining({ severity: "warn" })]);
-    expect(lastMessage()).toContain("aurotrone security audit --deep");
+    expect(lastMessage()).toContain("max security audit --deep");
 
     const openGroupFindings = healthFindings.filter((finding) =>
       finding.message.includes('groupPolicy="open"'),

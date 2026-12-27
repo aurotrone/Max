@@ -90,26 +90,26 @@ if (values.prepare) {
   process.env = {
     PATH: process.env.PATH,
     HOME: fixtureRoot,
-    AUROTRONE_HOME: fixtureRoot,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(fixtureRoot, "aurotrone.json"),
+    MAX_HOME: fixtureRoot,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(fixtureRoot, "max.json"),
     NO_COLOR: "1",
   };
   const sourcePath = path.join(stateDir, "exec-approvals.json");
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   if (values.seed) {
-    const state = await import("../../src/state/aurotrone-state-db.js");
+    const state = await import("../../src/state/max-state-db.js");
     const { writeExecApprovalsConfigRow } =
       await import("../../src/infra/exec-approvals-sqlite.js");
     try {
-      state.runAurotroneStateWriteTransaction(({ db }) =>
+      state.runMaxStateWriteTransaction(({ db }) =>
         writeExecApprovalsConfigRow({
           db,
           file: { version: 1, defaults: { security: "deny", ask: "off" }, agents: {} },
         }),
       );
     } finally {
-      await state.closeAurotroneStateDatabaseAsync();
+      await state.closeMaxStateDatabaseAsync();
     }
     const legacy = JSON.stringify({
       version: 1,

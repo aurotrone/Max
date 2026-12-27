@@ -12,7 +12,7 @@ The `image_generate` tool creates and edits images through your configured provi
 
 In chat sessions it runs in the background: the tool returns a task id, and the agent
 replies with a caption and the images, or a failure message, when the provider finishes. If
-the session cannot be woken, Aurotrone sends the images directly. In cron runs, the tool waits
+the session cannot be woken, Max sends the images directly. In cron runs, the tool waits
 and returns the images as its result.
 
 <Note>
@@ -71,7 +71,7 @@ ask for review per request:
 action=generate deliveryMode=review prompt="..."
 ```
 
-Aurotrone holds the images and gives the agent private file references. The agent then chooses an
+Max holds the images and gives the agent private file references. The agent then chooses an
 action for that task:
 
 | Action                                | Effect                                                                                                                                                                                                                                     |
@@ -83,7 +83,7 @@ action for that task:
 Review mode needs a durable chat session. Cancelling the turn does not cancel an accepted
 generation. If the wake fails or the Gateway restarts, candidates stay held until a later
 `action=review`. Images whose delivery has started cannot be retracted. Keep a verified backup
-before you downgrade Aurotrone, because older releases may refuse newer state.
+before you downgrade Max, because older releases may refuse newer state.
 
 ## Creative projects
 
@@ -113,34 +113,34 @@ Use `image` for one reference or `images` for several. Krea 2 models on fal use 
 references instead of edit inputs.
 
 OpenAI supports `low` and `auto` moderation. On the CLI, pass `--openai-moderation low|auto` to
-`aurotrone infer image generate` or `edit`.
+`max infer image generate` or `edit`.
 
 ## Supported providers
 
-<!-- aurotrone-plugin-inventory:image-start -->
+<!-- max-plugin-inventory:image-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
 These repository plugins serve image generation, and availability on your host depends on installation, configuration, and credentials.
-Run `aurotrone infer image providers` to see providers on this host.
+Run `max infer image providers` to see providers on this host.
 
 | Provider id         | Plugin                                                    | Availability                                                    |
 | ------------------- | --------------------------------------------------------- | --------------------------------------------------------------- |
-| `aurorouter`        | [aurorouter](/plugins/reference/aurorouter)               | Included in Aurotrone                                            |
+| `aurorouter`        | [aurorouter](/plugins/reference/aurorouter)               | Included in Max                                            |
 | `comfy`             | [comfy](/plugins/reference/comfy)                         | [Install separately](/plugins/reference/comfy#distribution)     |
 | `deepinfra`         | [deepinfra](/plugins/reference/deepinfra)                 | [Install separately](/plugins/reference/deepinfra#distribution) |
-| `fal`               | [fal](/plugins/reference/fal)                             | Included in Aurotrone                                            |
-| `google`            | [google](/plugins/reference/google)                       | Included in Aurotrone                                            |
-| `litellm`           | [litellm](/plugins/reference/litellm)                     | Included in Aurotrone                                            |
-| `microsoft-foundry` | [microsoft-foundry](/plugins/reference/microsoft-foundry) | Included in Aurotrone                                            |
-| `minimax`           | [minimax](/plugins/reference/minimax)                     | Included in Aurotrone                                            |
-| `minimax-portal`    | [minimax](/plugins/reference/minimax)                     | Included in Aurotrone                                            |
-| `openai`            | [openai](/plugins/reference/openai)                       | Included in Aurotrone                                            |
-| `openrouter`        | [openrouter](/plugins/reference/openrouter)               | Included in Aurotrone                                            |
+| `fal`               | [fal](/plugins/reference/fal)                             | Included in Max                                            |
+| `google`            | [google](/plugins/reference/google)                       | Included in Max                                            |
+| `litellm`           | [litellm](/plugins/reference/litellm)                     | Included in Max                                            |
+| `microsoft-foundry` | [microsoft-foundry](/plugins/reference/microsoft-foundry) | Included in Max                                            |
+| `minimax`           | [minimax](/plugins/reference/minimax)                     | Included in Max                                            |
+| `minimax-portal`    | [minimax](/plugins/reference/minimax)                     | Included in Max                                            |
+| `openai`            | [openai](/plugins/reference/openai)                       | Included in Max                                            |
+| `openrouter`        | [openrouter](/plugins/reference/openrouter)               | Included in Max                                            |
 | `vydra`             | [vydra](/plugins/reference/vydra)                         | [Install separately](/plugins/reference/vydra#distribution)     |
-| `xai`               | [xai](/plugins/reference/xai)                             | Included in Aurotrone                                            |
+| `xai`               | [xai](/plugins/reference/xai)                             | Included in Max                                            |
 
-<!-- aurotrone-plugin-inventory:image-end -->
+<!-- max-plugin-inventory:image-end -->
 
 Check `configured` before choosing a provider. The tool lists live models when available and examples
 otherwise. You can request any model the provider serves as `<provider>/<model id>`.
@@ -204,7 +204,7 @@ image generation needs a separately billed Gemini API key.
 </ParamField>
 
 <Note>
-Aurotrone maps size, aspect ratio, and resolution to the closest value a provider supports. It drops
+Max maps size, aspect ratio, and resolution to the closest value a provider supports. It drops
 unsupported output hints and reports them in `ignoredOverrides`. Results show the request in
 `details.requested`, each saved image in `details.outputs`, and adjustments in
 `details.normalization`.
@@ -284,20 +284,20 @@ DeepInfra also supports editing.
   <Accordion title="GPT Image 2.6 through OpenAI">
     Use `openai/gpt-image-2.6-sunburst` for dense text and complex layouts, or
     `openai/gpt-image-2.6-flare` for fast iteration. The GPT Image 2.5 OpenAI rules above apply,
-    including the API-key route. Aurotrone does not yet expose 2.6 `complexity`, markup-guided edits,
+    including the API-key route. Max does not yet expose 2.6 `complexity`, markup-guided edits,
     SVG output, or animated GIF output.
 
   </Accordion>
   <Accordion title="OpenAI gpt-image-2 (and gpt-image-1.5)">
-    **Auth:** if an `openai` OAuth profile is configured, Aurotrone uses it and does **not** fall back to
+    **Auth:** if an `openai` OAuth profile is configured, Max uses it and does **not** fall back to
     `OPENAI_API_KEY`. To use the OpenAI Images API directly, configure `models.providers.openai` with an API
     key, custom base URL, or Azure endpoint. See
     [Azure OpenAI endpoints](/providers/openai/azure#azure-openai-endpoints).
 
     **Old models:** if your config still names `openai/gpt-image-1` or `openai/gpt-image-1-mini`, run
-    `aurotrone doctor --fix` to switch it to `openai/gpt-image-2`.
+    `max doctor --fix` to switch it to `openai/gpt-image-2`.
 
-    **Size:** Aurotrone maps `aspectRatio` and `resolution` to a supported `size` when possible. Direct API
+    **Size:** Max maps `aspectRatio` and `resolution` to a supported `size` when possible. Direct API
     requests to `gpt-image-2` and `gpt-image-2-2026-04-21` keep explicit `WIDTHxHEIGHT` sizes that meet the
     GPT Image 2.5 size rules above. If the returned image has a different size, `size` is listed in
     `ignoredOverrides`; `--json` can show the mapping in `normalization.size`.
@@ -317,7 +317,7 @@ DeepInfra also supports editing.
     }
     ```
 
-    Transparent output requires `png` or `webp`. Aurotrone sends default `gpt-image-2` transparent requests to
+    Transparent output requires `png` or `webp`. Max sends default `gpt-image-2` transparent requests to
     `gpt-image-1.5`. `openai.background` accepts `transparent`, `opaque`, or `auto`.
     `openai.outputCompression` applies to JPEG/WebP only.
 
@@ -354,7 +354,7 @@ DeepInfra also supports editing.
     shortcuts include `google/gemini-3.1-flash-image`, `google/gemini-3-pro-image`, and
     `openai/gpt-5.4-image-2`.
 
-    Aurotrone forwards `prompt`, `count`, reference images, and Gemini-compatible `aspectRatio` /
+    Max forwards `prompt`, `count`, reference images, and Gemini-compatible `aspectRatio` /
     `resolution` hints to `/api/v1/images`. Custom OpenRouter base URLs use the chat-completions route.
 
   </Accordion>
@@ -395,7 +395,7 @@ DeepInfra also supports editing.
 <Tabs>
   <Tab title="Generate (4K landscape)">
 ```text
-/tool image_generate action=generate model=openai/gpt-image-2 prompt="A clean editorial poster for Aurotrone image generation" size=3840x2160 count=1
+/tool image_generate action=generate model=openai/gpt-image-2 prompt="A clean editorial poster for Max image generation" size=3840x2160 count=1
 ```
   </Tab>
   <Tab title="Generate (transparent PNG)">
@@ -406,7 +406,7 @@ DeepInfra also supports editing.
 Equivalent CLI:
 
 ```bash
-aurotrone infer image generate \
+max infer image generate \
   --model openai/gpt-image-1.5 \
   --output-format png \
   --background transparent \
@@ -422,7 +422,7 @@ aurotrone infer image generate \
   </Tab>
 </Tabs>
 
-`aurotrone infer image generate` and `edit` both take `--output-format`, `--background`, `--quality`, and
+`max infer image generate` and `edit` both take `--output-format`, `--background`, `--quality`, and
 `--openai-moderation low|auto`. `--openai-background` is an OpenAI-specific alias.
 
 ## Related

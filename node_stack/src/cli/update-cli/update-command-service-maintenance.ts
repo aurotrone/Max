@@ -1,4 +1,4 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
 import { GATEWAY_SERVICE_RUNTIME_PID_ENV, isGatewayServiceEnv } from "../../daemon/constants.js";
 import { ScheduledTaskInspectionError } from "../../daemon/schtasks-state-probe.js";
@@ -379,7 +379,7 @@ async function stopManagedServiceBeforeMutableUpdate(
     };
   }
   const operatorRestartWarning =
-    process.env.AUROTRONE_UPDATE_IN_PROGRESS === "1" && serviceUpdateVerdict.kind === "owned"
+    process.env.MAX_UPDATE_IN_PROGRESS === "1" && serviceUpdateVerdict.kind === "owned"
       ? await admitSystemdUpdate(
           params.root,
           serviceState.env,
@@ -432,7 +432,7 @@ async function stopManagedServiceBeforeMutableUpdate(
     (process.platform === "darwin"
       ? !retainIdleRegistration &&
         (await service.isEnabled?.({ env: serviceState.env, timeoutMs: params.timeoutMs })) === true
-      : process.env.AUROTRONE_UPDATE_RUN_HANDOFF === "1");
+      : process.env.MAX_UPDATE_RUN_HANDOFF === "1");
   assertCurrent();
   if (
     params.phase === "refresh" ||
@@ -545,7 +545,7 @@ async function stopManagedServiceBeforeMutableUpdate(
         if (hasCommandProcessCleanupError(error) || findServiceOwnershipRefusal(error)) {
           throw error;
         }
-        const message = `Gateway restoration identity could not be inspected; the managed service was not stopped. ${error instanceof ServiceInspectionError ? error.message : "Run aurotrone gateway status --deep to inspect the native service manager."}`;
+        const message = `Gateway restoration identity could not be inspected; the managed service was not stopped. ${error instanceof ServiceInspectionError ? error.message : "Run max gateway status --deep to inspect the native service manager."}`;
         return {
           ...inspected,
           serviceMutationAllowed: false,

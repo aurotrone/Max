@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { hasErrnoCode, isMissingPathError } from "../infra/errno.js";
 import { findExistingAncestor } from "../infra/fs-safe.js";
 import { WINDOWS_POWERSHELL_COLD_SPAWN_TIMEOUT_MS } from "../infra/windows-powershell-spawn.js";
@@ -26,7 +26,7 @@ import {
   hasGatewayServiceMarker,
   detectSystemdGatewayExecutionMarker,
   detectLaunchdGatewayExecutionMarker,
-  isAurotroneGatewayTaskName,
+  isMaxGatewayTaskName,
   detectWindowsServiceExecutionMarker,
   detectLauncherGatewayMarker,
   classifyWindowsRecoveryTask,
@@ -116,7 +116,7 @@ async function scanLaunchdDir(params: {
     const legacyLabel = isLegacyLabel(labelFromName) || isLegacyLabel(label);
     const marker =
       label === params.managedLabel || serviceMarker
-        ? "aurotrone"
+        ? "max"
         : (executionMarker ?? (legacyLabel ? "unverified" : null));
     if (!marker) {
       continue;
@@ -127,16 +127,16 @@ async function scanLaunchdDir(params: {
       detail: `plist: ${fullPath}`,
       sourcePath: fullPath,
       scope: params.scope,
-      marker: marker === "unverified" ? "aurotrone" : marker,
-      legacy: marker === "aurotrone",
-      managedGateway: marker === "aurotrone" && (serviceMarker || executionMarker === "aurotrone"),
+      marker: marker === "unverified" ? "max" : marker,
+      legacy: marker === "max",
+      managedGateway: marker === "max" && (serviceMarker || executionMarker === "max"),
       extra:
         params.scope === "system" ||
         (label !== resolveGatewayLaunchAgentLabel() &&
-          !(marker === "aurotrone" && label === params.selectedName) &&
+          !(marker === "max" && label === params.selectedName) &&
           !(
-            marker === "aurotrone" &&
-            (serviceMarker || (executionMarker === "aurotrone" && label.startsWith("ai.aurotrone.")))
+            marker === "max" &&
+            (serviceMarker || (executionMarker === "max" && label.startsWith("ai.max.")))
           )),
     });
   }
@@ -251,7 +251,7 @@ async function scanWindowsStartupEntries(
     const name = entry.slice(0, -4);
     const pathname = path.join(directory, entry);
     const pathIdentity = path.win32.normalize(pathname).toLowerCase();
-    let gateway = /(?:aurotrone|aurotrone).*gateway/i.test(name);
+    let gateway = /(?:max|max).*gateway/i.test(name);
     let marker: Marker | undefined;
     try {
       const command = await readStartupEntryCommand(pathname, {
@@ -268,10 +268,10 @@ async function scanWindowsStartupEntries(
       );
       const serviceMarker = hasGatewayServiceMarker(command.environment);
       gateway = hasGatewaySubcommandArg(command.programArguments) || serviceMarker;
-      marker = serviceMarker ? "aurotrone" : (commandMarker ?? undefined);
+      marker = serviceMarker ? "max" : (commandMarker ?? undefined);
       const profile = resolveWindowsServiceCommandProfile(command);
-      const label = command.environment?.AUROTRONE_WINDOWS_TASK_NAME?.trim() || name;
-      if (!marker || (!gateway && marker !== "aurotrone")) {
+      const label = command.environment?.MAX_WINDOWS_TASK_NAME?.trim() || name;
+      if (!marker || (!gateway && marker !== "max")) {
         continue;
       }
       services.push({
@@ -280,10 +280,10 @@ async function scanWindowsStartupEntries(
         detail: `startup: ${pathname}`,
         scope: "user",
         marker,
-        legacy: marker !== "aurotrone",
+        legacy: marker !== "max",
         windowsStartupEntry: pathname,
-        extra: marker !== "aurotrone" || !selectedStartupEntries.has(pathIdentity),
-        managedGateway: marker === "aurotrone" && gateway,
+        extra: marker !== "max" || !selectedStartupEntries.has(pathIdentity),
+        managedGateway: marker === "max" && gateway,
         ...(profile.kind === "resolved" ? { windowsProfile: profile.profile } : {}),
       });
     } catch {
@@ -405,7 +405,7 @@ async function scanGatewayServices(
             detail: `unit backup: ${backupPath}`,
             sourcePath: backupPath,
             scope: "user",
-            marker: "aurotrone",
+            marker: "max",
             legacy: true,
             extra: true,
             managedGateway: false,
@@ -454,10 +454,10 @@ async function scanGatewayServices(
                 detail: `unit: ${unit.fragmentPath}`,
                 sourcePath: unit.fragmentPath,
                 scope,
-                marker: marker ?? "aurotrone",
-                legacy: marker === "aurotrone",
+                marker: marker ?? "max",
+                legacy: marker === "max",
                 extra: true,
-                managedGateway: marker !== "aurotrone",
+                managedGateway: marker !== "max",
               });
             }
           } catch (error) {
@@ -532,7 +532,7 @@ async function scanGatewayServices(
         ]) ?? [];
       const selected =
         normalizeWindowsTaskIdentity(name) === normalizeWindowsTaskIdentity(resolveTaskName(env));
-      const knownTask = selected || isAurotroneGatewayTaskName(name) || isLegacyLabel(name);
+      const knownTask = selected || isMaxGatewayTaskName(name) || isLegacyLabel(name);
       const launcherReference = actionArgv.some((argv) =>
         argv.some((arg) => /\.(?:bat|cmd|vbs)$/i.test(arg) && detectLauncherGatewayMarker(arg)),
       );
@@ -546,7 +546,7 @@ async function scanGatewayServices(
         detectWindowsServiceExecutionMarker(argv, task.actions?.[index]?.workingDirectory),
       );
       const hasGatewayAction = actionArgv.some(
-        (argv, index) => actionMarkers[index] === "aurotrone" && hasGatewaySubcommandArg(argv),
+        (argv, index) => actionMarkers[index] === "max" && hasGatewaySubcommandArg(argv),
       );
       const hasLauncherAction = actionArgv.some((argv) =>
         argv.some((arg) => /\.(?:bat|cmd|vbs)$/i.test(arg)),
@@ -562,7 +562,7 @@ async function scanGatewayServices(
         });
         continue;
       }
-      let marker = hasGatewayAction ? "aurotrone" : (actionMarkers.find(Boolean) ?? null);
+      let marker = hasGatewayAction ? "max" : (actionMarkers.find(Boolean) ?? null);
       let gateway = hasGatewayAction;
       let profile =
         actionArgv.length === 1
@@ -572,7 +572,7 @@ async function scanGatewayServices(
       if (launcherReference || hasLauncherAction) {
         try {
           const command = await readScheduledTaskCommand(
-            { ...env, AUROTRONE_WINDOWS_TASK_NAME: name, AUROTRONE_PROFILE: undefined },
+            { ...env, MAX_WINDOWS_TASK_NAME: name, MAX_PROFILE: undefined },
             {
               requireEffective: true,
               requireLoaded: true,
@@ -587,8 +587,8 @@ async function scanGatewayServices(
             throw new Error("Registered launcher disappeared during inspection.");
           }
           profile = command ? resolveWindowsServiceCommandProfile(command) : undefined;
-          const serviceMarker = command?.environment?.AUROTRONE_SERVICE_MARKER;
-          const serviceKind = command?.environment?.AUROTRONE_SERVICE_KIND;
+          const serviceMarker = command?.environment?.MAX_SERVICE_MARKER;
+          const serviceKind = command?.environment?.MAX_SERVICE_KIND;
           marker = command
             ? detectWindowsServiceExecutionMarker(
                 command.programArguments,
@@ -597,10 +597,10 @@ async function scanGatewayServices(
             : null;
           gateway = Boolean(command && hasGatewaySubcommandArg(command.programArguments));
           if (
-            serviceMarker === "aurotrone" &&
+            serviceMarker === "max" &&
             (serviceKind === "gateway" || serviceKind === "node")
           ) {
-            marker = "aurotrone";
+            marker = "max";
             gateway = serviceKind === "gateway";
           }
         } catch {
@@ -618,14 +618,14 @@ async function scanGatewayServices(
         }
       }
       let missingRecoveryLauncher: string | undefined;
-      if (!marker && !selected && !isAurotroneGatewayTaskName(name)) {
+      if (!marker && !selected && !isMaxGatewayTaskName(name)) {
         const recovery = await classifyWindowsRecoveryTask(task.actions, { deadline });
         if (recovery.status === "deadline") {
           recordDeadline();
           break;
         }
         if (recovery.status === "missing") {
-          marker = "aurotrone";
+          marker = "max";
           missingRecoveryLauncher = recovery.path;
         } else if (recovery.status === "unreadable" || recovery.status === "unresolved") {
           errors.push({
@@ -640,7 +640,7 @@ async function scanGatewayServices(
       if (!marker) {
         continue;
       }
-      if (requireComplete && marker === "aurotrone" && gateway && profile?.kind !== "resolved") {
+      if (requireComplete && marker === "max" && gateway && profile?.kind !== "resolved") {
         errors.push({ source: name, message: "Scheduled Task profile could not be inspected." });
         continue;
       }
@@ -654,14 +654,14 @@ async function scanGatewayServices(
             : name,
         scope: "system",
         marker,
-        legacy: marker !== "aurotrone",
+        legacy: marker !== "max",
         extra: !(
-          marker === "aurotrone" &&
+          marker === "max" &&
           gateway &&
           !isLegacyLabel(name) &&
-          (selected || isAurotroneGatewayTaskName(name))
+          (selected || isMaxGatewayTaskName(name))
         ),
-        managedGateway: marker === "aurotrone" && gateway,
+        managedGateway: marker === "max" && gateway,
         ...(profile?.kind === "resolved" ? { windowsProfile: profile.profile } : {}),
       });
     }
@@ -689,7 +689,7 @@ export async function findExtraGatewayServices(
   };
 }
 
-export async function listManagedAurotroneGatewayServices(
+export async function listManagedMaxGatewayServices(
   env: Record<string, string | undefined>,
 ): Promise<{ services: ManagedGatewayService[]; errors: GatewayServiceInventory["errors"] }> {
   const inventory = await scanGatewayServices(env, { deep: true }, true);

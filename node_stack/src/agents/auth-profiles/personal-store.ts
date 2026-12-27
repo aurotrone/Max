@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
 import type { SqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
 import { AsyncWorkScope, trackAsyncWork } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { createChangeListeners } from "../../shared/listeners.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import {
   capturePersonalCredentialAuthority,
   withPersonalCredentialPublication,
@@ -69,8 +69,8 @@ export function withPersonalAuthProfileStore<T>(
   stateDir?: string,
 ): Promise<T | undefined> {
   assertPersonalAuthProfileRuntime();
-  const context = captureAurotroneStateWorkerContext(
-    stateDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } } : {},
+  const context = captureMaxStateWorkerContext(
+    stateDir ? { env: { ...process.env, MAX_STATE_DIR: stateDir } } : {},
   );
   let active = true;
   const assertCurrent = () => {
@@ -82,7 +82,7 @@ export function withPersonalAuthProfileStore<T>(
   };
   const result = createDeferredCore<T | undefined>();
   const retaining = trackAsyncWork(() =>
-    runAurotroneStateWorkerOperation(
+    runMaxStateWorkerOperation(
       context,
       async (scope) => {
         const work = new AsyncWorkScope();
@@ -188,7 +188,7 @@ export function withPersonalAuthProfileStore<T>(
               return asStore(profile);
             };
             try {
-              const updated = await runAurotroneStateWorkerOperation(
+              const updated = await runMaxStateWorkerOperation(
                 context,
                 (writer) =>
                   writer.execute({

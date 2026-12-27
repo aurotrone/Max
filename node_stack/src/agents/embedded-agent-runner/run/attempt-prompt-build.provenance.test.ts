@@ -287,7 +287,7 @@ describe("prompt-build hook context input provenance", () => {
   });
 
   const ENVELOPE_HEADER = /\[(Inter-session message|Spawning-parent assignment)\]/g;
-  const ENVELOPE_EXPLANATION = /This content was routed by Aurotrone|Aurotrone verified this sender/g;
+  const ENVELOPE_EXPLANATION = /This content was routed by Max|Max verified this sender/g;
 
   async function prepareRelay(
     sessionVersion: number | undefined,
@@ -389,13 +389,13 @@ describe("prompt-build hook context input provenance", () => {
   it("quotes a trailing scheduler notice for the prepared worker reply", async () => {
     const { attempt, assembly } = await assembleWithCapturedHookCtx({});
     const mirror = {
-      aurotroneDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
+      maxDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
     };
     const notice: AgentMessage = {
       ...makeAgentAssistantMessage({
         content: [{ type: "text", text: "PAUSED_FLEET_JOB was paused." }],
-        api: "aurotrone-transcript",
-        provider: "aurotrone",
+        api: "max-transcript",
+        provider: "max",
         model: "delivery-mirror",
         timestamp: 1_000,
       }),

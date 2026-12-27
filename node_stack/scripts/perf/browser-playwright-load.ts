@@ -153,7 +153,7 @@ try {
   mock.listen(port + 1, "127.0.0.1");
   await once(mock, "listening");
   const origin = "https://browser-load.example";
-  const configPath = path.join(output, "aurotrone.json");
+  const configPath = path.join(output, "max.json");
   const executablePath = path.join(output, "synthetic-browser");
   writeFileSync(executablePath, "Synthetic path; attach-only probes never launch it.\n");
   writeFileSync(
@@ -210,10 +210,10 @@ try {
           startupTrace: false,
           caseEnv: {
             TMPDIR: path.join(output, "tmp"),
-            AUROTRONE_SKIP_CHANNELS: "1",
+            MAX_SKIP_CHANNELS: "1",
             NODE_DISABLE_COMPILE_CACHE: "1",
-            AUROTRONE_PROFILE: `browser-load-${port}`,
-            AUROTRONE_SYSTEMD_UNIT: `browser-load-${port}`,
+            MAX_PROFILE: `browser-load-${port}`,
+            MAX_SYSTEMD_UNIT: `browser-load-${port}`,
           },
         }),
       },
@@ -271,7 +271,7 @@ try {
     },
   );
   const identity = {
-    id: "aurotrone-control-ui",
+    id: "max-control-ui",
     version: "1.0.0",
     platform: process.platform,
     mode: "ui",

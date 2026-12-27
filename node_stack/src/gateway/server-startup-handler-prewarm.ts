@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getResourceProfile } from "../infra/gateway-resource-profile.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { createHostIoPressureProbe } from "../infra/host-io-pressure.js";
@@ -18,7 +18,7 @@ type GatewayHandlerPrewarmItem = {
   load: (isCancelled: () => boolean) => Promise<unknown>;
 };
 
-function gatewayPrewarmItems(getConfig: () => AurotroneConfig): GatewayHandlerPrewarmItem[] {
+function gatewayPrewarmItems(getConfig: () => MaxConfig): GatewayHandlerPrewarmItem[] {
   const items: GatewayHandlerPrewarmItem[] = [
     {
       name: "session-history-worker",
@@ -73,7 +73,7 @@ function gatewayPrewarmItems(getConfig: () => AurotroneConfig): GatewayHandlerPr
           return;
         }
         const { prewarmMemorySearchWorker } = loadBundledPluginPublicArtifactModuleSync<{
-          prewarmMemorySearchWorker: (config: AurotroneConfig) => Promise<void>;
+          prewarmMemorySearchWorker: (config: MaxConfig) => Promise<void>;
         }>({ dirName: "memory-core", artifactBasename: "prewarm-api.js" });
         await prewarmMemorySearchWorker(getConfig());
       },
@@ -96,7 +96,7 @@ function gatewayPrewarmItems(getConfig: () => AurotroneConfig): GatewayHandlerPr
 
 export function scheduleGatewayHandlerPrewarm(params: {
   scheduler: GatewayScheduler;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   startupTrace?: Pick<GatewayStartupTrace, "measure">;
   log: { warn: (msg: string) => void };
   waitForPostReadyWork?: () => Promise<void>;

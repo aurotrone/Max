@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 
 vi.mock("../../../agents/model-auth-availability.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../agents/model-auth-availability.js")>()),
-  createModelAuthAvailabilityResolver: (params: { cfg: AurotroneConfig }) => ({
+  createModelAuthAvailabilityResolver: (params: { cfg: MaxConfig }) => ({
     evaluateRuntimeModelAuth: (
       provider: string,
       ref: { modelId?: string; pinnedProfileId?: string },
@@ -42,7 +42,7 @@ vi.mock("../../../agents/auth-profiles/store-runtime.js", async (importOriginal)
 const { collectModelBillingRouteMigrationWarnings } =
   await import("./model-billing-route-migration.js");
 
-const withRuntime = (runtime: string): AurotroneConfig => ({
+const withRuntime = (runtime: string): MaxConfig => ({
   agents: {
     defaults: {
       model: "anthropic/claude-opus-4-6",
@@ -57,7 +57,7 @@ describe("collectModelBillingRouteMigrationWarnings with CLI runtimes", () => {
     expect(
       await collectModelBillingRouteMigrationWarnings({
         before: withRuntime("claude-cli"),
-        after: withRuntime("aurotrone"),
+        after: withRuntime("max"),
       }),
     ).toContain(
       "Billing route changed for agents.entries.main.model.primary (agent main): anthropic/claude-opus-4-6 via claude-cli own credentials -> anthropic/claude-opus-4-6 via metered API-key profile anthropic:default. Review its model and authentication settings.",
@@ -67,7 +67,7 @@ describe("collectModelBillingRouteMigrationWarnings with CLI runtimes", () => {
   it("names the reverse move and stays quiet when the runtime is unchanged", async () => {
     expect(
       await collectModelBillingRouteMigrationWarnings({
-        before: withRuntime("aurotrone"),
+        before: withRuntime("max"),
         after: withRuntime("claude-cli"),
       }),
     ).toContain(
@@ -83,7 +83,7 @@ describe("collectModelBillingRouteMigrationWarnings with CLI runtimes", () => {
 });
 
 it("classifies AWS SDK credentials as metered", async () => {
-  const withProfile = (profile: string): AurotroneConfig => ({
+  const withProfile = (profile: string): MaxConfig => ({
     agents: { defaults: { model: `anthropic/claude-opus-4-6@${profile}` }, entries: { main: {} } },
   });
   expect(

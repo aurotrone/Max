@@ -14,8 +14,8 @@ afterEach(() => {
 });
 
 const credentials = { token: "abc123", password: "secret" };
-const endpoint = "wss://gateway.example/aurotrone";
-const otherEndpoint = "wss://other-gateway.example/aurotrone";
+const endpoint = "wss://gateway.example/max";
+const otherEndpoint = "wss://other-gateway.example/max";
 const editCredentials = (from: string, to: string) =>
   resolveGatewayCredentialsForUrlEdit(from, to, credentials);
 const authHint = (overrides: Partial<Parameters<typeof resolveAuthHintKind>[0]>) =>
@@ -40,7 +40,7 @@ describe("resolveGatewayCredentialsForUrlEdit", () => {
 
   it("loads a scoped token and clears the password when the gateway endpoint changes", () => {
     vi.stubGlobal("sessionStorage", createStorageMock());
-    sessionStorage.setItem(`aurotrone.control.token.v1:${otherEndpoint}`, "other-token");
+    sessionStorage.setItem(`max.control.token.v1:${otherEndpoint}`, "other-token");
 
     expect(editCredentials(endpoint, `${otherEndpoint}/`)).toEqual({
       token: "other-token",
@@ -52,7 +52,7 @@ describe("resolveGatewayCredentialsForUrlEdit", () => {
     vi.stubGlobal("localStorage", createStorageMock());
     vi.stubGlobal("sessionStorage", createStorageMock());
     localStorage.setItem(
-      "aurotrone.control.settings.v1",
+      "max.control.settings.v1",
       JSON.stringify({ gatewayUrl: otherEndpoint, token: "gateway-token" }),
     );
 

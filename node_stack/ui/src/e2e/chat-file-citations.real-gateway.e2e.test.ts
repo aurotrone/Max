@@ -3,7 +3,7 @@ import path from "node:path";
 import { text as readText } from "node:stream/consumers";
 import { expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
 import { listenChatProvider, startChatGatewayServer } from "./chat-gateway-server.test-support.ts";
@@ -17,7 +17,7 @@ import {
 const prompt = "Add the stack entry, check the ops notes, and send me the export.";
 const closing = "Here is the export you asked for:";
 const fixtureKey = "synthetic-file-citation-key";
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let reply = "";
 
 const suite = createControlUiE2eSuite({
@@ -52,12 +52,12 @@ const suite = createControlUiE2eSuite({
           apiKey: fixtureKey,
           baseUrl: `http://127.0.0.1:${provider.port}/v1`,
           models: [{ id: "echo", name: "Echo" }],
-          defaults: { workspace: "${AUROTRONE_WORKSPACE_DIR}" },
+          defaults: { workspace: "${MAX_WORKSPACE_DIR}" },
         }),
       provider.cleanup,
       async (gateway) => {
         const workspace = gateway.state.path("citation-workspace");
-        gateway.env.AUROTRONE_WORKSPACE_DIR = workspace;
+        gateway.env.MAX_WORKSPACE_DIR = workspace;
         await mkdir(workspace, { recursive: true });
         const file = (name: string) => `file://${path.join(workspace, name)}`;
         await writeFile(path.join(workspace, "stack.toml"), "[app]\nname = 'proof'\n");

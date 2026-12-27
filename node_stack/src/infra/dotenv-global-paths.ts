@@ -4,8 +4,8 @@ export function resolveGatewayDotEnvPath(
   stateEnvPath: string,
   home: string | undefined,
 ): string | undefined {
-  if (!home || path.resolve(stateEnvPath) !== path.resolve(home, ".aurotrone", ".env")) {
+  if (!home || path.resolve(stateEnvPath) !== path.resolve(home, ".max", ".env")) {
     return undefined;
   }
-  return path.join(home, ".config", "aurotrone", "gateway.env");
+  return path.join(home, ".config", "max", "gateway.env");
 }

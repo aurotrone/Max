@@ -12,12 +12,12 @@ export type SelectPicker<Option extends PickerOption = PickerOption> = SolidBrid
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-select-picker": SelectPicker;
+    "max-select-picker": SelectPicker;
   }
 }
 
 const PickerBridge = defineSolidBridge<{ params: PickerParams<PickerOption> }>(
-  "aurotrone-select-picker",
+  "max-select-picker",
   (props, host) =>
     PickerContent({
       get params() {

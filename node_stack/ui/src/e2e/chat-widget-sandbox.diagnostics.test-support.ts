@@ -5,7 +5,7 @@ import type { BrowserContext, Page } from "playwright";
 export async function installWidgetPromptDiagnostics(context: BrowserContext): Promise<void> {
   await context.addInitScript(() => {
     const events: unknown[] = [];
-    Object.defineProperty(window, "aurotroneSyntheticWidgetTimeline", { value: events });
+    Object.defineProperty(window, "maxSyntheticWidgetTimeline", { value: events });
     const element = (value: EventTarget | null) =>
       value instanceof Element ? { tag: value.tagName, id: value.id.slice(0, 32) } : null;
     const record = (kind: string, detail: Record<string, unknown> = {}) => {
@@ -38,26 +38,26 @@ export async function installWidgetPromptDiagnostics(context: BrowserContext): P
     window.addEventListener("message", (event) => {
       const type = event.data?.type;
       const allowed = ["size", "prompt-offer", "bridge-ready"];
-      if (!allowed.some((kind) => type === `aurotrone:widget-${kind}`)) {
+      if (!allowed.some((kind) => type === `max:widget-${kind}`)) {
         return;
       }
       record(type, {
         ports: event.ports.length,
-        ...(type === "aurotrone:widget-size" && Number.isFinite(event.data.height)
+        ...(type === "max:widget-size" && Number.isFinite(event.data.height)
           ? { height: Math.min(10000, Math.max(0, event.data.height)) }
           : {}),
       });
-      if (type === "aurotrone:widget-prompt-offer") {
+      if (type === "max:widget-prompt-offer") {
         for (const port of event.ports) {
           port.addEventListener(
             "message",
             (message) =>
-              message.data?.type === "aurotrone:widget-prompt" && record("prompt-received"),
+              message.data?.type === "max:widget-prompt" && record("prompt-received"),
           );
         }
       }
     });
-    document.addEventListener("aurotrone-widget-prompt", () => record("prompt-dispatched"), true);
+    document.addEventListener("max-widget-prompt", () => record("prompt-dispatched"), true);
   });
 }
 
@@ -67,8 +67,8 @@ export async function retainWidgetPromptFailure(page: Page, artifactDir: string)
     try {
       const events = await frame.evaluate(
         () =>
-          (window as Window & { aurotroneSyntheticWidgetTimeline?: unknown[] })
-            .aurotroneSyntheticWidgetTimeline ?? [],
+          (window as Window & { maxSyntheticWidgetTimeline?: unknown[] })
+            .maxSyntheticWidgetTimeline ?? [],
       );
       frames.push({ index, events });
     } catch {

@@ -3,16 +3,16 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { stripVTControlCharacters } from "node:util";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { AurotronePluginNodeHostCommandIo } from "aurotrone/plugin-sdk/node-host";
-import { createBoundedLineFramer, killProcessTree } from "aurotrone/plugin-sdk/process-runtime";
-import { sanitizeEnvVars } from "aurotrone/plugin-sdk/sandbox";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { MaxPluginNodeHostCommandIo } from "max/plugin-sdk/node-host";
+import { createBoundedLineFramer, killProcessTree } from "max/plugin-sdk/process-runtime";
+import { sanitizeEnvVars } from "max/plugin-sdk/sandbox";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
-  resolvePreferredAurotroneTmpDir,
+  resolvePreferredMaxTmpDir,
   tempWorkspace,
   type TempWorkspace,
-} from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/temp-path";
 import {
   isManagedCodexDesktopCommand,
   resolveManagedCodexAppServerStartOptions,
@@ -136,10 +136,10 @@ function createNodeExecServerProcessOwner(
 
 export async function runCodexNodeExecServer(params: {
   assertExecAuthorized: () => void;
-  workspace: import("aurotrone/plugin-sdk/node-host").AurotronePluginNodeWorkspaceLease & {
+  workspace: import("max/plugin-sdk/node-host").MaxPluginNodeWorkspaceLease & {
     repositoryReadiness?: { wait(signal: AbortSignal): Promise<void>; assertCurrent(): void };
   };
-  io: AurotronePluginNodeHostCommandIo;
+  io: MaxPluginNodeHostCommandIo;
   activeProcesses: Set<() => Promise<void>>;
 }): Promise<string> {
   const { io, workspace } = params;
@@ -174,7 +174,7 @@ export async function runCodexNodeExecServer(params: {
       throw nodeExecServerAbortError(io.signal);
     }
     temporaryHome = await tempWorkspace({
-      rootDir: resolvePreferredAurotroneTmpDir(),
+      rootDir: resolvePreferredMaxTmpDir(),
       prefix: "codex-node-exec-server-",
     });
     const { dir } = temporaryHome;

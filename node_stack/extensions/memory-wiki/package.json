@@ -1,7 +1,7 @@
 {
-  "name": "@aurotrone/memory-wiki",
+  "name": "@max/memory-wiki",
   "version": "2026.12.15",
-  "description": "Aurotrone persistent wiki plugin",
+  "description": "Max persistent wiki plugin",
   "type": "module",
   "dependencies": {
     "mdast-util-from-markdown": "2.1.0",
@@ -10,25 +10,25 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/memory-core": "workspace:*",
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/memory-core": "workspace:*",
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/memory-wiki",
-      "npmSpec": "@aurotrone/memory-wiki",
+      "aurohubSpec": "aurohub:@max/memory-wiki",
+      "npmSpec": "@max/memory-wiki",
       "defaultChoice": "aurohub",
       "minHostVersion": ">=2026.9.4"
     },
@@ -37,7 +37,7 @@
     },
     "build": {
       "bundledDist": true,
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "workerEntries": [
         "./src/query-reader.worker.ts"
       ]
@@ -49,6 +49,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   }
 }

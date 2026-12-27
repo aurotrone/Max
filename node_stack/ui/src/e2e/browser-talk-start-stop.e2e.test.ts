@@ -65,7 +65,7 @@ async function completeGoogleSetup(
   await expect
     .poll(() =>
       page.evaluate(() =>
-        (window as MockGatewayWindow).aurotroneControlUiE2eGateway
+        (window as MockGatewayWindow).maxControlUiE2eGateway
           ?.socketStates()
           .some(
             (socket) =>
@@ -78,7 +78,7 @@ async function completeGoogleSetup(
   await gateway.deliverLatest({ setupComplete: {} });
 }
 type TalkWindow = Window & {
-  aurotroneTalkE2eState?: {
+  maxTalkE2eState?: {
     meterLevel: number;
     constraints: unknown[];
     tracksStopped: number;
@@ -86,18 +86,18 @@ type TalkWindow = Window & {
       onaudioprocess?: (event: { inputBuffer: { getChannelData: () => Float32Array } }) => void;
     };
   };
-  aurotroneVideoTalkE2e?: {
+  maxVideoTalkE2e?: {
     dataChannelCreated: boolean;
     peer: { channel: EventTarget };
   };
-  aurotroneVideoTalkTracks?: MediaStreamTrack[];
+  maxVideoTalkTracks?: MediaStreamTrack[];
 };
 const inputReady = (page: Page) =>
-  page.evaluate(() => (window as TalkWindow).aurotroneTalkE2eState?.inputProcessor != null);
+  page.evaluate(() => (window as TalkWindow).maxTalkE2eState?.inputProcessor != null);
 async function feedAudio(page: Page, level = 0.25, frames = 1) {
   await page.evaluate(
     ({ level: sampleLevel, frames: frameCount }) => {
-      const state = (window as TalkWindow).aurotroneTalkE2eState;
+      const state = (window as TalkWindow).maxTalkE2eState;
       if (state) {
         state.meterLevel = sampleLevel;
         for (let index = 0; index < frameCount; index += 1) {
@@ -112,7 +112,7 @@ async function feedAudio(page: Page, level = 0.25, frames = 1) {
 }
 const trackStates = (page: Page) =>
   page.evaluate(
-    () => (window as TalkWindow).aurotroneVideoTalkTracks?.map((track) => track.readyState) ?? [],
+    () => (window as TalkWindow).maxVideoTalkTracks?.map((track) => track.readyState) ?? [],
   );
 async function expectTalkRequests(gateway: Awaited<ReturnType<typeof installMockGateway>>) {
   expect(
@@ -289,7 +289,7 @@ suite.define(() => {
       const draft = composer.locator("textarea");
       const talk = composer.getByRole("button", { name: "Tap to talk", exact: true });
       const send = composer.locator(".chat-send-btn--send");
-      const dictation = composer.locator(".chat-talk-control > aurotrone-tooltip > button");
+      const dictation = composer.locator(".chat-talk-control > max-tooltip > button");
       const primaryStyle = (button: typeof talk) =>
         button.evaluate((element) => {
           const style = getComputedStyle(element);
@@ -428,7 +428,7 @@ suite.define(() => {
         JSON.stringify({
           toolCall: {
             functionCalls: [
-              { id: "consult", name: "aurotrone_agent_consult", args: { question: "?" } },
+              { id: "consult", name: "max_agent_consult", args: { question: "?" } },
             ],
           },
         }),
@@ -509,12 +509,12 @@ suite.define(() => {
       await expect
         .poll(() =>
           page.evaluate(() =>
-            Boolean((window as TalkWindow).aurotroneVideoTalkE2e?.dataChannelCreated),
+            Boolean((window as TalkWindow).maxVideoTalkE2e?.dataChannelCreated),
           ),
         )
         .toBe(true);
       await page.evaluate(() => {
-        const channel = (window as TalkWindow).aurotroneVideoTalkE2e?.peer.channel;
+        const channel = (window as TalkWindow).maxVideoTalkE2e?.peer.channel;
         channel?.dispatchEvent(new Event("open"));
       });
       const preview = await startCamera(page);
@@ -779,7 +779,7 @@ suite.define(() => {
       await expect
         .poll(() =>
           page.evaluate(() => {
-            const state = (window as TalkWindow).aurotroneTalkE2eState;
+            const state = (window as TalkWindow).maxTalkE2eState;
             return {
               captures: state?.constraints.length,
               stopped: state?.tracksStopped,

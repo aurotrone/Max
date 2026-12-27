@@ -1,13 +1,13 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { makeProxyFetch } from "aurotrone/plugin-sdk/fetch-runtime";
-import { danger } from "aurotrone/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { makeProxyFetch } from "max/plugin-sdk/fetch-runtime";
+import { danger } from "max/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { ResolvedDiscordAccount } from "./accounts.js";
 
 export function resolveDiscordProxyFetchForAccount(
   account: Pick<ResolvedDiscordAccount, "config">,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): typeof fetch | undefined {
   return withValidatedDiscordProxy(
     normalizeOptionalString(account.config.proxy) ??

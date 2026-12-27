@@ -132,7 +132,7 @@ it("keeps real pool overload local through fallback and the normal failure reply
         resolvedVerboseLevel: "off",
       }),
     ).toMatchObject({
-      text: "Aurotrone's local workers are at capacity. Check the conversation for completed work before trying again.",
+      text: "Max's local workers are at capacity. Check the conversation for completed work before trying again.",
       isError: true,
     });
   } finally {

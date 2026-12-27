@@ -1,13 +1,13 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import * as providerAuthRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
-import * as providerWebSearch from "aurotrone/plugin-sdk/provider-web-search";
-import { withEnvAsync, withFetchPreconnect } from "aurotrone/plugin-sdk/test-env";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import * as providerAuthRuntime from "max/plugin-sdk/provider-auth-runtime";
+import * as providerWebSearch from "max/plugin-sdk/provider-web-search";
+import { withEnvAsync, withFetchPreconnect } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createGeminiWebSearchProvider } from "./src/gemini-web-search-provider.js";
 
 type TestModelProviderConfig = NonNullable<
-  NonNullable<AurotroneConfig["models"]>["providers"]
+  NonNullable<MaxConfig["models"]>["providers"]
 >[string];
 
 function geminiAnswer(text: string, groundingMetadata: object = {}) {
@@ -36,9 +36,9 @@ function postedCalls(mockFetch: ReturnType<typeof installGeminiFetch>) {
 }
 
 function withGoogleModel(
-  config: AurotroneConfig,
+  config: MaxConfig,
   overrides: Partial<TestModelProviderConfig>,
-): AurotroneConfig {
+): MaxConfig {
   return {
     ...config,
     models: {
@@ -138,8 +138,8 @@ describe("google web search provider", () => {
         throw new Error("Expected tool definition");
       }
 
-      await expect(tool.execute({ query: "Aurotrone docs" })).resolves.toEqual({
-        docs: "https://docs.aurotrone.ai/tools/web",
+      await expect(tool.execute({ query: "Max docs" })).resolves.toEqual({
+        docs: "https://docs.max.ai/tools/web",
         error: "missing_gemini_api_key",
         message:
           "web_search (gemini) needs a Google AI Ultra plan sign-in or Gemini API key. Sign in with Google, set GEMINI_API_KEY, or configure plugins.entries.google.config.webSearch.apiKey or models.providers.google.apiKey. Without search credentials, use web_fetch for a known URL or the browser tool if available.",
@@ -149,7 +149,7 @@ describe("google web search provider", () => {
 
   it("stores configured credentials at the canonical plugin config path", () => {
     const provider = createGeminiWebSearchProvider();
-    const config = {} as AurotroneConfig;
+    const config = {} as MaxConfig;
 
     provider.setConfiguredCredentialValue?.(config, "AIza-plugin-test");
 
@@ -165,7 +165,7 @@ describe("google web search provider", () => {
     const mockFetch = installGeminiFetch();
     const tool = createGeminiTool({ model }, { cacheTtlMinutes: 0 });
 
-    const result = await tool?.execute({ query: "Aurotrone model selection" });
+    const result = await tool?.execute({ query: "Max model selection" });
 
     expect(getGeminiFetchUrl(mockFetch)).toBe(
       `https://generativelanguage.googleapis.com/v1beta/models/${expectedModel}:generateContent`,
@@ -189,15 +189,15 @@ describe("google web search provider", () => {
         },
       });
 
-      await tool?.execute({ query: "Aurotrone operator headers" });
+      await tool?.execute({ query: "Max operator headers" });
 
       expect(getFetchHeaders(mockFetch)).toMatchObject({
         "content-type": "application/json",
         "x-gateway-token": "resolved-gateway-token",
         "x-goog-api-key": "AIza-plugin-test",
         "x-routing-target": "staging",
-        "x-title": baseUrl ? "Aurotrone" : "operator-title",
-        "http-referer": baseUrl ? "https://aurotrone.ai" : "https://operator.example/",
+        "x-title": baseUrl ? "Max" : "operator-title",
+        "http-referer": baseUrl ? "https://max.ai" : "https://operator.example/",
       });
     },
   );
@@ -206,10 +206,10 @@ describe("google web search provider", () => {
     const mockFetch = installGeminiFetch();
 
     await createGeminiToolWithHeaders({ "X-Routing-Target": "staging" })?.execute({
-      query: "Aurotrone header cache partition",
+      query: "Max header cache partition",
     });
     await createGeminiToolWithHeaders({ "X-Routing-Target": "production" })?.execute({
-      query: "Aurotrone header cache partition",
+      query: "Max header cache partition",
     });
 
     const postCalls = postedCalls(mockFetch);
@@ -276,10 +276,10 @@ describe("google web search provider", () => {
     const mockFetch = installGeminiFetch();
 
     await createGeminiToolWithHeaders({ "X-Goog-Api-Key": "operator-one" })?.execute({
-      query: "Aurotrone provider-owned header cache",
+      query: "Max provider-owned header cache",
     });
     await createGeminiToolWithHeaders({ "x-goog-api-key": "operator-two" })?.execute({
-      query: "Aurotrone provider-owned header cache",
+      query: "Max provider-owned header cache",
     });
 
     const postCalls = postedCalls(mockFetch);
@@ -293,9 +293,9 @@ describe("google web search provider", () => {
     await createGeminiToolWithHeaders({
       "X-Routing-Target": "stale",
       "x-routing-target": "production",
-    })?.execute({ query: "Aurotrone case-colliding header cache" });
+    })?.execute({ query: "Max case-colliding header cache" });
     await createGeminiToolWithHeaders({ "X-Routing-Target": "production" })?.execute({
-      query: "Aurotrone case-colliding header cache",
+      query: "Max case-colliding header cache",
     });
 
     const postCalls = postedCalls(mockFetch);
@@ -307,7 +307,7 @@ describe("google web search provider", () => {
     const mockFetch = installGeminiFetch();
     const tool = createGeminiToolWithHeaders({ "X-Optional-Metadata": " \t " });
 
-    await tool?.execute({ query: "Aurotrone empty operator header" });
+    await tool?.execute({ query: "Max empty operator header" });
 
     expect(getFetchHeaders(mockFetch)["x-optional-metadata"]).toBe("");
   });
@@ -316,7 +316,7 @@ describe("google web search provider", () => {
     const mockFetch = installGeminiFetch();
     const tool = createGeminiToolWithHeaders({ "Bad Header": "value" });
 
-    await expect(tool?.execute({ query: "Aurotrone malformed header" })).rejects.toThrow(
+    await expect(tool?.execute({ query: "Max malformed header" })).rejects.toThrow(
       'plugins.entries.google.config.webSearch.headers["Bad Header"] is not a valid HTTP header',
     );
     expect(mockFetch).not.toHaveBeenCalled();
@@ -328,7 +328,7 @@ describe("google web search provider", () => {
       const mockFetch = installGeminiFetch();
       const tool = createGeminiToolWithHeaders({ [name]: "configured-value" });
 
-      await expect(tool?.execute({ query: `Aurotrone rejects ${name}` })).rejects.toThrow(
+      await expect(tool?.execute({ query: `Max rejects ${name}` })).rejects.toThrow(
         `plugins.entries.google.config.webSearch.headers["${name}"] uses a reserved or framing HTTP header`,
       );
       expect(mockFetch).not.toHaveBeenCalled();
@@ -346,7 +346,7 @@ describe("google web search provider", () => {
     });
 
     await expect(
-      tool?.execute({ query: "Aurotrone unresolved header SecretRef" }),
+      tool?.execute({ query: "Max unresolved header SecretRef" }),
     ).rejects.toMatchObject({
       name: "UnresolvedSecretInputError",
       path: 'plugins.entries.google.config.webSearch.headers["X-Gateway-Token"]',
@@ -414,7 +414,7 @@ describe("google web search provider", () => {
       installGeminiFetch(body);
       const tool = createGeminiToolWithHeaders({});
 
-      await expect(tool?.execute({ query: "Aurotrone empty answer" })).rejects.toThrow(
+      await expect(tool?.execute({ query: "Max empty answer" })).rejects.toThrow(
         `Gemini search returned no final answer${reason}.`,
       );
     },
@@ -442,7 +442,7 @@ describe("google web search provider", () => {
     installGeminiResponse(typeof body === "string" ? body : JSON.stringify(body));
     const tool = createGeminiToolWithHeaders({});
 
-    await expect(tool?.execute({ query: "Aurotrone malformed answer" })).rejects.toThrow(
+    await expect(tool?.execute({ query: "Max malformed answer" })).rejects.toThrow(
       "Gemini API error: malformed JSON response",
     );
   });
@@ -451,7 +451,7 @@ describe("google web search provider", () => {
     installGeminiFetch({ candidates: [{ finishReason: "X".repeat(1_000) }] });
     const tool = createGeminiToolWithHeaders({});
 
-    await expect(tool?.execute({ query: "Aurotrone bounded reason" })).rejects.toThrow(
+    await expect(tool?.execute({ query: "Max bounded reason" })).rejects.toThrow(
       `Gemini search returned no final answer (${"X".repeat(119)}…).`,
     );
   });
@@ -464,7 +464,7 @@ describe("google web search provider", () => {
     const tool = createGeminiToolWithHeaders({});
 
     await expect(
-      tool?.execute({ query: `Aurotrone partial answer with ${parts.length} parts` }),
+      tool?.execute({ query: `Max partial answer with ${parts.length} parts` }),
     ).resolves.toMatchObject({
       content: expect.stringContaining("Partial answer"),
     });
@@ -478,7 +478,7 @@ describe("google web search provider", () => {
     const tool = createGeminiTool();
 
     await expect(
-      tool?.execute({ query: "Aurotrone cancelled docs" }, { signal: controller.signal }),
+      tool?.execute({ query: "Max cancelled docs" }, { signal: controller.signal }),
     ).rejects.toBe(reason);
     expect(mockFetch).not.toHaveBeenCalled();
   });
@@ -498,7 +498,7 @@ describe("google web search provider", () => {
       );
     });
     const tool = createGeminiTool();
-    const query = "Aurotrone late-cancel Gemini cache";
+    const query = "Max late-cancel Gemini cache";
 
     await expect(tool?.execute({ query }, { signal: controller.signal })).rejects.toBe(reason);
     expect(mockFetch).toHaveBeenCalledTimes(1);
@@ -535,7 +535,7 @@ describe("google web search provider", () => {
       return new Response(null);
     });
     const tool = createGeminiTool();
-    const query = "Aurotrone cancel citation batch";
+    const query = "Max cancel citation batch";
     const result = expect(tool?.execute({ query }, { signal: controller.signal })).rejects.toBe(
       reason,
     );
@@ -569,9 +569,9 @@ describe("google web search provider", () => {
         config: withGoogleModel(config, { apiKey: "AIza-provider-test" }),
         searchConfig: { provider: "gemini" },
       });
-      await tool?.execute({ query: `Aurotrone ${label}` });
+      await tool?.execute({ query: `Max ${label}` });
       expect(getFetchHeaders(mockFetch)["x-goog-api-key"]).toBe(expectedKey);
-      expect(getFetchHeaders(mockFetch)["x-goog-api-client"]).toMatch(/^aurotrone\//u);
+      expect(getFetchHeaders(mockFetch)["x-goog-api-client"]).toMatch(/^max\//u);
     });
   });
 
@@ -585,7 +585,7 @@ describe("google web search provider", () => {
         }),
         searchConfig: { provider: "gemini" },
       });
-      await tool?.execute({ query: `Aurotrone baseUrl ${baseUrl}` });
+      await tool?.execute({ query: `Max baseUrl ${baseUrl}` });
       expect(getGeminiFetchUrl(mockFetch)).toBe(
         `${baseUrl ?? "https://generativelanguage.googleapis.com/provider/v1beta/"}models/gemini-3.6-flash:generateContent`,
       );
@@ -670,7 +670,7 @@ describe("google web search provider", () => {
     const tool = createGeminiTool();
 
     await tool?.execute({
-      query: "Aurotrone release notes",
+      query: "Max release notes",
       date_after: "2026-04-01",
       date_before: "2026-04-30",
     });
@@ -688,12 +688,12 @@ describe("google web search provider", () => {
 
     await expect(
       tool?.execute({
-        query: "Aurotrone release notes",
+        query: "Max release notes",
         freshness: "week",
         date_after: "2026-04-01",
       }),
     ).resolves.toEqual({
-      docs: "https://docs.aurotrone.ai/tools/web",
+      docs: "https://docs.max.ai/tools/web",
       error: "conflicting_time_filters",
       message:
         "freshness and date_after/date_before cannot be used together. Use either freshness (day/week/month/year) or a date range (date_after/date_before), not both.",
@@ -726,7 +726,7 @@ describe("Google plan grounding", () => {
           },
         ],
       },
-      { type: "google_search_call", arguments: { queries: ["Aurotrone news"] } },
+      { type: "google_search_call", arguments: { queries: ["Max news"] } },
       {
         type: "model_output",
         content: [
@@ -765,7 +765,7 @@ describe("Google plan grounding", () => {
       },
       { cacheTtlMinutes: 0 },
     );
-    const result = await tool?.execute({ query: "Aurotrone news", freshness: "pd" });
+    const result = await tool?.execute({ query: "Max news", freshness: "pd" });
     expect(result).toMatchObject({
       provider: "gemini",
       model: expected,
@@ -789,7 +789,7 @@ describe("Google plan grounding", () => {
     });
     const headers = getFetchHeaders(fetch);
     expect(headers.authorization).toBe("Bearer synthetic-plan-token");
-    expect(headers["user-agent"]).toMatch(/^aurotrone\//);
+    expect(headers["user-agent"]).toMatch(/^max\//);
     expect(headers["x-trace"]).toBe("keep");
     for (const name of ["x-goog-api-key", "x-goog-user-project", "dpop"]) {
       expect(headers).not.toHaveProperty(name);

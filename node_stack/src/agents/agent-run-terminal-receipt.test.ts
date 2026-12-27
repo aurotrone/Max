@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import {
@@ -24,7 +24,7 @@ function declaredConfig(
   provider = "broker",
   modelId = "team/chat",
   overrides: Partial<ModelDefinitionConfig> = {},
-): AurotroneConfig {
+): MaxConfig {
   const row = { ...makeModel(modelId), responseModelEquivalent: true, ...overrides };
   const providerConfig = { baseUrl: "https://endpoint.example/v1", models: [row] };
   return { models: { providers: { [provider]: providerConfig } } };
@@ -54,7 +54,7 @@ it.each([
   ["undeclared endpoint", {}, undefined, true],
   ["model fallback", { model: "team/utility" }, config, true],
   ["catalog-authored row", {}, catalogConfig, true],
-] satisfies Array<[string, Partial<typeof brokerRequested>, AurotroneConfig | undefined, boolean]>)(
+] satisfies Array<[string, Partial<typeof brokerRequested>, MaxConfig | undefined, boolean]>)(
   "classifies %s",
   (_name, changes, cfg, expected) => {
     expect(isProviderModelRerouted(brokerRequested, { ...brokerEffective, ...changes }, cfg)).toBe(

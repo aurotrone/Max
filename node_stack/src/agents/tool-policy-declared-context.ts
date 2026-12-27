@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizePluginsConfig } from "../plugins/config-state.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { isManifestPluginAvailableForControlPlane } from "../plugins/manifest-contract-eligibility.js";
@@ -13,7 +13,7 @@ import type { DeclaredToolAllowlistContext } from "./tool-policy.js";
 import { normalizeToolPolicyName } from "./tool-policy.js";
 
 export function buildDeclaredToolAllowlistContext(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   toolDenylist?: string[];
   metadataSnapshot?: PluginMetadataSnapshot;

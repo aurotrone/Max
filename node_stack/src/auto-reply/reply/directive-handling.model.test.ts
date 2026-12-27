@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { resolveAuthStorePathForDisplay } from "../../agents/auth-profiles/paths.js";
@@ -48,7 +48,7 @@ vi.mock("../../agents/model-runtime-choice.js", () => ({
     typeof import("../../agents/model-runtime-choice.js").preparePublishedModelRuntimeChoice
   >(async ({ runtimeId, preferredRuntimeId }) => ({
     kind: "ready",
-    runtimeId: runtimeId ?? preferredRuntimeId ?? "aurotrone",
+    runtimeId: runtimeId ?? preferredRuntimeId ?? "max",
     validate: () => undefined,
   })),
 }));
@@ -114,7 +114,7 @@ vi.mock("../../plugins/provider-thinking.js", () => ({
 import { resolveAgentDir, resolveSessionAgentId } from "../../agents/agent-scope.js";
 import { modelDefinition, providerConfig } from "../../agents/model-auth.fixtures.test-support.js";
 import type { ModelAliasIndex } from "../../agents/model-selection.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -183,7 +183,7 @@ vi.mock("../../agents/prepared-model-catalog.js", () => {
     { provider: "localai", id: "ultra-chat", name: "Ultra Chat" },
   ];
   const loadOwner = (params: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     agentId?: string;
     agentDir?: string;
     workspaceDir?: string;
@@ -252,11 +252,11 @@ function baseAliasIndex(): ModelAliasIndex {
   return { byAlias: new Map(), byKey: new Map() };
 }
 
-function baseConfig(): AurotroneConfig {
+function baseConfig(): MaxConfig {
   return {
     commands: { text: true },
     agents: { defaults: {} },
-  } as unknown as AurotroneConfig;
+  } as unknown as MaxConfig;
 }
 
 function createSessionEntry(overrides?: Partial<InternalSessionEntry>): InternalSessionEntry {
@@ -268,7 +268,7 @@ function createSessionEntry(overrides?: Partial<InternalSessionEntry>): Internal
   };
 }
 
-const sessionTempDirs = useSessionStoreTempDirs(afterEach, "aurotrone-directive-");
+const sessionTempDirs = useSessionStoreTempDirs(afterEach, "max-directive-");
 async function persistedSession(
   initial: Partial<InternalSessionEntry>,
   concurrent: Partial<SessionEntry>,
@@ -291,7 +291,7 @@ function setOpenAiRuntimeScopedUltraProvider(): void {
   pluginPolicyMock.thinkingProfiles.set("openai", ({ agentRuntime }) => ({
     levels: [
       ...(["off", "low", "medium", "high", "max"] as const).map((id) => ({ id })),
-      ...(agentRuntime === "aurotrone" ? ([{ id: "ultra" }] as const) : []),
+      ...(agentRuntime === "max" ? ([{ id: "ultra" }] as const) : []),
     ],
   }));
 }
@@ -342,7 +342,7 @@ function createGptAliasIndex(): ModelAliasIndex {
 function resolveModelSelectionForCommand(params: {
   command: string;
   allowedModelKeys: Set<string>;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
 }) {
   return resolveModelSelectionFromDirective({
@@ -364,7 +364,7 @@ async function persistModelDirectiveForTest(params: {
   command: string;
   directiveOnly?: boolean;
   profiles?: Record<string, ApiKeyProfile>;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   aliasIndex?: ModelAliasIndex;
   allowedModelKeys?: string[];
   allowedModelCatalog?: ModelCatalogEntry[];
@@ -548,13 +548,13 @@ describe("/model chat UX", () => {
   it.each(["/model"])(
     "%s reads terminal fallback from the transcript scope, not the runtime-policy key",
     async (command) => {
-      const tempRoot = tempDirs.make("aurotrone-model-terminal-display-");
+      const tempRoot = tempDirs.make("max-model-terminal-display-");
       const stateDir = path.join(tempRoot, "state");
-      await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+      await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
         const cfg = baseConfig();
         setRuntimeConfigSnapshot(cfg);
         const sessionKey = "agent:main:main";
-        const storePath = path.join(tempRoot, "custom-store", "aurotrone-agent.sqlite");
+        const storePath = path.join(tempRoot, "custom-store", "max-agent.sqlite");
         const scope = { agentId: "main", sessionKey, sessionId: "terminal-display", storePath };
         try {
           await replaceSessionEntry(
@@ -621,7 +621,7 @@ describe("/model chat UX", () => {
       rows.reverse();
     }
     const models = Object.fromEntries(rows.map(({ id, alias }) => [`lab/${id}`, { alias }]));
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { defaults: { models } },
       ...providerConfig("lab", {
         baseUrl: "https://lab.example/v1",
@@ -672,7 +672,7 @@ describe("/model chat UX", () => {
       'Add "openai/gpt-5.5" or its provider wildcard to agents.defaults.modelPolicy.allow.',
     );
     expect(resolved.errorText).toContain("Then retry: /model openai/gpt-5.5 --runtime codex");
-    expect(resolved.errorText).toContain("aurotrone plugins enable codex");
+    expect(resolved.errorText).toContain("max plugins enable codex");
   });
 
   it("keeps @YYYYMMDD as part of the model when the stored numeric profile is for another provider", async () => {
@@ -712,7 +712,7 @@ describe("/model chat UX", () => {
       agentRuntimeOverride: "claude-cli",
       nativeRuntimeConsent: "claude-cli",
     });
-  const selectGpt = (runtime: "aurotrone" | "codex", sessionEntry: SessionEntry) => {
+  const selectGpt = (runtime: "max" | "codex", sessionEntry: SessionEntry) => {
     const models = { "openai/gpt-4o": { agentRuntime: { id: runtime } } };
     const model = { provider: "openai", id: "gpt-4o", name: "GPT-4o" };
     return persistModelDirectiveForTest({
@@ -751,7 +751,7 @@ describe("/model chat UX", () => {
   });
 
   it("switches a directive-only alias to configured routing and clears incompatible consent", async () => {
-    const { result, sessionEntry } = await selectGpt("aurotrone", pinnedSession());
+    const { result, sessionEntry } = await selectGpt("max", pinnedSession());
     expect(result).toMatchObject({
       kind: "reply",
       reply: { text: expect.stringContaining("Model set to gpt (openai/gpt-4o)") },
@@ -763,7 +763,7 @@ describe("/model chat UX", () => {
       expect.objectContaining({
         nextProvider: "openai",
         nextModel: "gpt-4o",
-        nextThinking: expect.objectContaining({ agentRuntime: "aurotrone" }),
+        nextThinking: expect.objectContaining({ agentRuntime: "max" }),
       }),
     );
     expect(stickyModelMock.persistBestEffort).not.toHaveBeenCalled();
@@ -786,11 +786,11 @@ describe("/model chat UX", () => {
     expect(queueMocks.refreshQueuedFollowupSession).not.toHaveBeenCalled();
     expect(stickyModelMock.persistBestEffort).not.toHaveBeenCalled();
   });
-  it("commits aurotrone selection while keeping supported mixed thinking on its turn", async () => {
+  it("commits max selection while keeping supported mixed thinking on its turn", async () => {
     setOpenAiRuntimeScopedUltraProvider();
     const sessionEntry = createSessionEntry({ thinkingLevel: "high" });
     const { result } = await persistModelDirectiveForTest({
-      command: "/model openai/gpt-5.6-luna --runtime aurotrone /think ultra please solve",
+      command: "/model openai/gpt-5.6-luna --runtime max /think ultra please solve",
       allowedModelKeys: ["openai/gpt-5.6-luna"],
       sessionEntry,
     });
@@ -806,7 +806,7 @@ describe("/model chat UX", () => {
       providerOverride: "openai",
       modelOverride: "gpt-5.6-luna",
       modelOverrideSource: "user",
-      agentRuntimeOverride: "aurotrone",
+      agentRuntimeOverride: "max",
       thinkingLevel: "high",
     });
   });

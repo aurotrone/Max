@@ -13,7 +13,7 @@ import type {
   DB as StateDatabase,
   WorkerEnvironmentCredentials,
   WorkerEnvironments,
-} from "../../state/aurotrone-state-db.generated.js";
+} from "../../state/max-state-db.generated.js";
 import { decodeQueuedOperatorRecoverySource } from "../operator-run-recovery-source.codec.js";
 import type { WorkerCredentialRecord } from "./credential.js";
 import { normalizeWorkerDesktopEndpoint } from "./desktop-endpoint.js";
@@ -80,19 +80,19 @@ function endpointFrom(row: Row, fallbackPorts: readonly number[]): WorkerSshEndp
 function bootstrapReceiptFrom(row: Row): WorkerEnvironmentBootstrapReceipt | null {
   const {
     bootstrap_bundle_hash: bundleHash,
-    bootstrap_aurotrone_version: aurotroneVersion,
+    bootstrap_max_version: maxVersion,
     bootstrap_protocol_features_json: encodedFeatures,
     bootstrap_install_kind: installKind,
   } = row;
-  if (bundleHash === null && aurotroneVersion === null && encodedFeatures === null) {
+  if (bundleHash === null && maxVersion === null && encodedFeatures === null) {
     return null;
   }
-  if (bundleHash === null || aurotroneVersion === null || encodedFeatures === null) {
+  if (bundleHash === null || maxVersion === null || encodedFeatures === null) {
     throw new Error("Worker environment bootstrap receipt is incomplete");
   }
   return normalizeBootstrapReceipt({
     bundleHash,
-    aurotroneVersion,
+    maxVersion,
     protocolFeatures: JSON.parse(encodedFeatures) as unknown,
     ...(installKind === null ? {} : { installKind }),
   });

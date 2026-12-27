@@ -82,7 +82,7 @@ const { ensureSkillSnapshot } = await import("./session-updates.js");
 describe("ensureSkillSnapshot", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+    vi.stubEnv("MAX_TEST_FAST", "0");
     buildWorkspaceSkillSnapshotMock.mockReturnValue({ prompt: "", skills: [], resolvedSkills: [] });
     getSkillsSnapshotVersionMock.mockReturnValue(0);
     shouldRefreshSnapshotForVersionMock.mockReturnValue(false);

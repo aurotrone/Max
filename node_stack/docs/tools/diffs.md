@@ -21,15 +21,15 @@ The [Control UI](/web/control-ui) already highlights inline tool diffs and sessi
 <Steps>
   <Step title="Install the plugin">
     ```bash
-    aurotrone plugins install @aurotrone/diffs
+    max plugins install @max/diffs
     ```
 
     Installation applies to a running Gateway automatically; otherwise it takes effect
     on the next startup. See [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect).
 
     `diffs` and its language pack ship as separate packages rather than with
-    Aurotrone. The package name selects AuroHub by default. Use
-    `npm:@aurotrone/diffs` to install directly from npm.
+    Max. The package name selects AuroHub by default. Use
+    `npm:@max/diffs` to install directly from npm.
 
   </Step>
   <Step title="Enable the plugin">
@@ -164,7 +164,7 @@ Common aliases (`js`, `ts`, `bash`, `md`, `yml`, `c++`, `dockerfile`, `rb`, `kt`
 Install the Diffs Language Pack plugin for more languages (Astro, Vue, Svelte, MDX, GraphQL, Terraform/HCL, Nix, Clojure, Elixir, Haskell, OCaml, Scala, Zig, Solidity, Verilog/VHDL, Fortran, MATLAB, LaTeX, Mermaid, Sass/Less/SCSS, Nginx, Apache, CSV, dotenv, INI, diff, and more):
 
 ```bash
-aurotrone plugins install @aurotrone/diffs-language-pack
+max plugins install @max/diffs-language-pack
 ```
 
 Without the pack, unsupported languages still render as readable plain text. See [Diffs Language Pack plugin](/plugins/reference/diffs-language-pack) and [Shiki languages](https://shiki.style/languages) for the upstream catalog.
@@ -225,7 +225,7 @@ Rendered PNG/PDF files keep the per-file header counts. They drop the interactiv
 
 ## Plugin defaults
 
-Set plugin-wide defaults in `~/.aurotrone/aurotrone.json`:
+Set plugin-wide defaults in `~/.max/Max.json`:
 
 ```json5
 {
@@ -273,7 +273,7 @@ Supported `defaults` keys: `fontFamily`, `fontSize`, `lineSpacing`, `layout`, `s
       diffs: {
         enabled: true,
         config: {
-          viewerBaseUrl: "https://gateway.example.com/aurotrone",
+          viewerBaseUrl: "https://gateway.example.com/max",
         },
       },
     },
@@ -306,8 +306,8 @@ Supported `defaults` keys: `fontFamily`, `fontSize`, `lineSpacing`, `layout`, `s
 
 ## Artifact lifecycle and storage
 
-- Viewer HTML and metadata live in the shared `state/aurotrone.sqlite` database under the Diffs plugin blob namespace. HTML is gzip-compressed. SQLite stores only a SHA-256 hash of the random URL token, not the token itself.
-- Rendered PNG/PDF files remain temporary materializations under `$TMPDIR/aurotrone-diffs` because channel delivery requires a file path. SQLite owns their expiry metadata. Aurotrone writes no JSON sidecars.
+- Viewer HTML and metadata live in the shared `state/max.sqlite` database under the Diffs plugin blob namespace. HTML is gzip-compressed. SQLite stores only a SHA-256 hash of the random URL token, not the token itself.
+- Rendered PNG/PDF files remain temporary materializations under `$TMPDIR/max-diffs` because channel delivery requires a file path. SQLite owns their expiry metadata. Max writes no JSON sidecars.
 - Default artifact TTL: 30 minutes. Maximum accepted TTL: 6 hours.
 - Cleanup runs opportunistically after each artifact create call. Expired SQLite rows are deleted first, followed by any corresponding PNG/PDF directory.
 - A fallback sweep removes rowless temporary folders older than 24 hours. Legacy `meta.json`, `file-meta.json`, and `viewer.html` caches are not imported or read.
@@ -358,10 +358,10 @@ Resolution order:
 
 <Steps>
   <Step title="Config">
-    `browser.executablePath` in Aurotrone config.
+    `browser.executablePath` in Max config.
   </Step>
   <Step title="Environment variables">
-    - `AUROTRONE_BROWSER_EXECUTABLE_PATH`
+    - `MAX_BROWSER_EXECUTABLE_PATH`
     - `BROWSER_EXECUTABLE_PATH`
     - `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
 

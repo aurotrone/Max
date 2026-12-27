@@ -3,7 +3,7 @@ import "./launchd-fs.mocks.test-support.js";
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import nodePath from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_VITEST_TEST_TIMEOUT_MS } from "../../test/vitest/vitest.timeouts.js";
 import {
@@ -77,10 +77,10 @@ import { buildServiceEnvironment } from "./service-env.js";
 import { publishServiceFile } from "./service-stage.js";
 import { standaloneManifestFixture } from "./standalone-manifest.test-support.js";
 
-const ENV_FILE = "/Users/test/.aurotrone/service-env/ai.aurotrone.gateway.env";
-const WRAPPER = "/Users/test/.aurotrone/service-env/ai.aurotrone.gateway-env-wrapper.sh";
+const ENV_FILE = "/Users/test/.max/service-env/ai.max.gateway.env";
+const WRAPPER = "/Users/test/.max/service-env/ai.max.gateway-env-wrapper.sh";
 const PLIST = resolveLaunchAgentPlistPath(ENV);
-const PREVIOUS_ARGS = ["/previous/node", "/previous/aurotrone.mjs", "gateway"];
+const PREVIOUS_ARGS = ["/previous/node", "/previous/max.mjs", "gateway"];
 const WRAPPED_ARGS = [
   LAUNCH_AGENT_ENV_WRAPPER_SHELL,
   WRAPPER,
@@ -97,7 +97,7 @@ function install(overrides?: Parameters<typeof defaultLaunchAgentFixture>[1]) {
 }
 
 async function repairDirectGateway() {
-  const programArguments = PREVIOUS_ARGS.with(1, "/previous/aurotrone-launcher.mjs");
+  const programArguments = PREVIOUS_ARGS.with(1, "/previous/max-launcher.mjs");
   const files = await captureLaunchAgentInstallFiles(ENV);
   const original = expectDefined(files.originals.get(PLIST)?.snapshot, "saved LaunchAgent");
   const args = { ...defaultLaunchAgentFixture(ENV), programArguments };
@@ -174,7 +174,7 @@ function createSystemOwnershipError(status: "loaded" | "unverifiable" = "loaded"
   };
   return Object.assign(new Error(`system ownership blocked: ${status}`), {
     code: "SYSTEM_LAUNCH_DAEMON_OWNERSHIP",
-    ownership: { status, serviceTarget: "system/ai.aurotrone.gateway", ...details[status] },
+    ownership: { status, serviceTarget: "system/ai.max.gateway", ...details[status] },
   });
 }
 
@@ -316,28 +316,28 @@ describe("launchd uninstall", () => {
     const resident = kind === "resident" || kind === "edited resident";
     const env = {
       HOME: resident ? state.fsRoot : ENV.HOME,
-      AUROTRONE_PROFILE: profile,
+      MAX_PROFILE: profile,
       ...(kind === "lexical selector"
-        ? { AUROTRONE_STATE_DIR: nodePath.join(state.fsRoot, "other", "work") }
+        ? { MAX_STATE_DIR: nodePath.join(state.fsRoot, "other", "work") }
         : {}),
-      ...(kind === "caller node marker" ? { AUROTRONE_SERVICE_KIND: "node" } : {}),
+      ...(kind === "caller node marker" ? { MAX_SERVICE_KIND: "node" } : {}),
     };
-    const label = "ai.aurotrone." + profile;
+    const label = "ai.max." + profile;
     const plistPath = resolveLaunchAgentPlistPath(env);
     const root = nodePath.join(state.fsRoot, "package");
     const entry =
       kind === "dependency command"
         ? nodePath.join(root, "node_modules", "other-tool", "cli.js")
-        : nodePath.join(root, "aurotrone.mjs");
+        : nodePath.join(root, "max.mjs");
     const bunCwd = kind === "bun cwd foreign" || kind === "bun cwd owned";
     const bunFilesystem = kind === "bun filesystem owned" || kind === "bun filesystem foreign";
     const worker = nodePath.join(state.fsRoot, "worker");
     const standalone = nodePath.join(state.fsRoot, "standalone", "bun");
-    const prefix = nodePath.join(state.fsRoot, ".aurotrone", "git-install");
-    const launcher = nodePath.join(prefix, "aurotrone-launcher.mjs");
+    const prefix = nodePath.join(state.fsRoot, ".max", "git-install");
+    const launcher = nodePath.join(prefix, "max-launcher.mjs");
     const args =
       kind === "app" || kind === "caller node marker"
-        ? ["/Applications/Aurotrone.app/Contents/MacOS/Aurotrone"]
+        ? ["/Applications/Max.app/Contents/MacOS/Max"]
         : kind === "tunnel"
           ? ["/usr/bin/ssh", "-N", "gateway.example"]
           : kind === "standalone"
@@ -366,13 +366,13 @@ describe("launchd uninstall", () => {
                     ];
     setRemovalLaunchAgent(env, label, args, {
       HOME: env.HOME!,
-      AUROTRONE_PROFILE: kind === "other profile" ? "other" : profile,
-      ...(kind === "other state" ? { AUROTRONE_STATE_DIR: "/other/state" } : {}),
-      ...(kind === "lexical selector" ? { AUROTRONE_STATE_DIR: "link/../work" } : {}),
+      MAX_PROFILE: kind === "other profile" ? "other" : profile,
+      ...(kind === "other state" ? { MAX_STATE_DIR: "/other/state" } : {}),
+      ...(kind === "lexical selector" ? { MAX_STATE_DIR: "link/../work" } : {}),
     });
     if (bunCwd || kind === "lexical entrypoint" || bunFilesystem) {
       for (const [directory, name] of [
-        [root, "aurotrone"],
+        [root, "max"],
         [worker, "worker"],
       ] as const) {
         fsSync.mkdirSync(nodePath.join(directory, "dist"), { recursive: true });
@@ -392,13 +392,13 @@ describe("launchd uninstall", () => {
     }
     if (kind === "lexical selector") {
       const target = nodePath.join(state.fsRoot, "other", "child");
-      for (const directory of [target, nodePath.join(root, "work"), env.AUROTRONE_STATE_DIR!]) {
+      for (const directory of [target, nodePath.join(root, "work"), env.MAX_STATE_DIR!]) {
         fsSync.mkdirSync(directory, { recursive: true });
       }
       fsSync.symlinkSync(target, nodePath.join(root, "link"), "dir");
-      const startupEnv = { HOME: env.HOME!, AUROTRONE_STATE_DIR: "link/../work" };
+      const startupEnv = { HOME: env.HOME!, MAX_STATE_DIR: "link/../work" };
       withUserPathBaseDirectory(root, () => normalizeStateDirEnv(startupEnv));
-      expect(startupEnv.AUROTRONE_STATE_DIR).toBe(nodePath.join(root, "work"));
+      expect(startupEnv.MAX_STATE_DIR).toBe(nodePath.join(root, "work"));
     }
     if (bunCwd || kind === "lexical selector" || kind === "lexical entrypoint" || bunFilesystem) {
       const workingDirectory =
@@ -433,14 +433,14 @@ describe("launchd uninstall", () => {
       );
     }
     if (resident) {
-      const release = nodePath.join(prefix, "releases", "current", "aurotrone");
+      const release = nodePath.join(prefix, "releases", "current", "max");
       fsSync.mkdirSync(nodePath.join(release, "dist"), { recursive: true });
       fsSync.writeFileSync(
         nodePath.join(release, "package.json"),
-        JSON.stringify({ name: "aurotrone", type: "module" }),
+        JSON.stringify({ name: "max", type: "module" }),
       );
       fsSync.writeFileSync(nodePath.join(release, "dist", "index.js"), "");
-      fsSync.symlinkSync(release, nodePath.join(prefix, "aurotrone"), "junction");
+      fsSync.symlinkSync(release, nodePath.join(prefix, "max"), "junction");
       await writeLauncher(prefix);
       if (kind === "edited resident") {
         state.files.set(launcher, "#!/usr/bin/env node\nprocess.exit(0);\n");
@@ -460,7 +460,7 @@ describe("launchd uninstall", () => {
       }
     }
     if (kind === "inherited state") {
-      state.printOutput += "\ninherited environment = {\n\tAUROTRONE_STATE_DIR => /other/state\n}";
+      state.printOutput += "\ninherited environment = {\n\tMAX_STATE_DIR => /other/state\n}";
     }
     if (kind === "foreign loaded") {
       state.printOutput = state.printOutput.replace(
@@ -545,22 +545,22 @@ describe("launchd uninstall", () => {
     const profile = kind === "fallback" || kind === "restored fallback" ? "default" : "work";
     const initialStateDir = nodePath.join(
       home,
-      profile === "default" ? ".aurotrone" : ".aurotrone-work",
+      profile === "default" ? ".max" : ".max-work",
     );
     const stateDir = kind === "reselected" ? nodePath.join(home, "selected") : initialStateDir;
-    const canonicalConfig = nodePath.join(stateDir, "aurotrone.json");
+    const canonicalConfig = nodePath.join(stateDir, "max.json");
     const otherConfig = nodePath.join(home, "other.json");
-    const customConfig = nodePath.join(home, "custom", "aurotrone.json");
+    const customConfig = nodePath.join(home, "custom", "max.json");
     const foreignState = nodePath.join(home, "foreign");
     const custom = kind === "matching custom" || kind === "restored fallback";
     const environment = {
       HOME: home,
-      AUROTRONE_PROFILE: profile,
+      MAX_PROFILE: profile,
       ...(kind === "reselected" || kind === "restored fallback"
         ? {}
-        : { AUROTRONE_STATE_DIR: stateDir }),
+        : { MAX_STATE_DIR: stateDir }),
       ...(["pinned", "bun automatic pinned", "bun automatic home"].includes(kind)
-        ? { AUROTRONE_CONFIG_PATH: canonicalConfig }
+        ? { MAX_CONFIG_PATH: canonicalConfig }
         : {}),
       ...(kind === "bun automatic mode" ? { NODE_ENV: "production" } : {}),
       ...(kind === "bun automatic options"
@@ -569,10 +569,10 @@ describe("launchd uninstall", () => {
     };
     const env = {
       ...environment,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: custom ? customConfig : canonicalConfig,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: custom ? customConfig : canonicalConfig,
     };
-    const label = profile === "default" ? "ai.aurotrone.gateway" : "ai.aurotrone.work";
+    const label = profile === "default" ? "ai.max.gateway" : "ai.max.work";
     const plistPath = resolveLaunchAgentPlistPath(env);
     let plist = setRemovalLaunchAgent(
       env,
@@ -585,7 +585,7 @@ describe("launchd uninstall", () => {
               : kind === "bun automatic flag value"
                 ? ["--title", "--no-env-file"]
                 : []),
-            nodePath.join(workingDirectory, "aurotrone.mjs"),
+            nodePath.join(workingDirectory, "max.mjs"),
             ...(kind === "bun automatic profile" ? ["--profile", "work"] : []),
             "gateway",
           ]
@@ -601,7 +601,7 @@ describe("launchd uninstall", () => {
       state.printOutput += `\nworking directory = ${workingDirectory}`;
     }
     const stateEnvPath = nodePath.join(initialStateDir, ".env");
-    const fallbackEnvPath = nodePath.join(home, ".config", "aurotrone", "gateway.env");
+    const fallbackEnvPath = nodePath.join(home, ".config", "max", "gateway.env");
     const filePath = bun
       ? nodePath.join(
           kind === "bun automatic options"
@@ -630,22 +630,22 @@ describe("launchd uninstall", () => {
         kind === "bun automatic unrelated"
           ? "TEST_UNRELATED=fixture\nhome=ignored\nPREFIX=/ordinary/prefix\n"
           : kind === "bun automatic home"
-            ? "AUROTRONE_HOME=" + nodePath.join(home, "other-home") + "\n"
+            ? "MAX_HOME=" + nodePath.join(home, "other-home") + "\n"
             : kind === "reselected"
-              ? "AUROTRONE_STATE_DIR=" + stateDir + "\n"
-              : "AUROTRONE_CONFIG_PATH=" +
+              ? "MAX_STATE_DIR=" + stateDir + "\n"
+              : "MAX_CONFIG_PATH=" +
                 (custom ? customConfig : kind === "matching" ? canonicalConfig : otherConfig) +
                 "\n",
       );
     }
     if (kind === "reselected") {
-      writeDotenv(nodePath.join(stateDir, ".env"), "AUROTRONE_CONFIG_PATH=" + otherConfig + "\n");
+      writeDotenv(nodePath.join(stateDir, ".env"), "MAX_CONFIG_PATH=" + otherConfig + "\n");
     }
     if (kind === "restored fallback") {
-      writeDotenv(fallbackEnvPath, "AUROTRONE_STATE_DIR=" + initialStateDir + "\n");
+      writeDotenv(fallbackEnvPath, "MAX_STATE_DIR=" + initialStateDir + "\n");
       writeDotenv(
         nodePath.join(home, "custom", ".env"),
-        "AUROTRONE_STATE_DIR=" + foreignState + "\n",
+        "MAX_STATE_DIR=" + foreignState + "\n",
       );
     }
     const startupEnv: NodeJS.ProcessEnv = { ...environment };
@@ -708,10 +708,10 @@ describe("launchd uninstall", () => {
         WRAPPER,
         ENV_FILE,
         "/usr/bin/node",
-        nodePath.join(state.fsRoot, "package", "aurotrone.mjs"),
+        nodePath.join(state.fsRoot, "package", "max.mjs"),
         "gateway",
       ];
-      const plist = setRemovalLaunchAgent(ENV, "ai.aurotrone.gateway", args).replace(
+      const plist = setRemovalLaunchAgent(ENV, "ai.max.gateway", args).replace(
         "<key>ProgramArguments</key>",
         "<key>Program</key><string>/usr/bin/node</string><key>ProgramArguments</key>",
       );
@@ -752,9 +752,9 @@ describe("launchd uninstall", () => {
   it.each(["generated", "explicit", "edited", "program override"] as const)(
     "only removes its own Gateway through an installed %s wrapper",
     async (kind) => {
-      const entry = nodePath.join(state.fsRoot, "package", "aurotrone.mjs");
-      const custom = nodePath.join(state.fsRoot, "aurotrone-doppler");
-      fsSync.writeFileSync(custom, '#!/bin/sh\nexec aurotrone "$@"\n', { mode: 0o755 });
+      const entry = nodePath.join(state.fsRoot, "package", "max.mjs");
+      const custom = nodePath.join(state.fsRoot, "max-doppler");
+      fsSync.writeFileSync(custom, '#!/bin/sh\nexec max "$@"\n', { mode: 0o755 });
       state.files.delete(PLIST);
       state.printOutput = "";
       state.serviceLoaded = false;
@@ -764,7 +764,7 @@ describe("launchd uninstall", () => {
         programArguments:
           kind === "explicit" ? [custom, "gateway"] : ["/usr/bin/node", entry, "gateway"],
         environment: buildServiceEnvironment({
-          env: { ...ENV, ...(kind === "explicit" ? { AUROTRONE_WRAPPER: custom } : {}) },
+          env: { ...ENV, ...(kind === "explicit" ? { MAX_WRAPPER: custom } : {}) },
           platform: "darwin",
           runtime: "node",
           port: 18789,
@@ -772,7 +772,7 @@ describe("launchd uninstall", () => {
       });
       if (kind === "program override") {
         const args = ["ignored-argv-zero", ENV_FILE, "/usr/bin/node", entry, "gateway"];
-        const plist = setRemovalLaunchAgent(ENV, "ai.aurotrone.gateway", args).replace(
+        const plist = setRemovalLaunchAgent(ENV, "ai.max.gateway", args).replace(
           "<key>ProgramArguments</key>",
           "<key>Program</key><string>" + WRAPPER + "</string><key>ProgramArguments</key>",
         );
@@ -841,7 +841,7 @@ describe("launchd uninstall", () => {
   );
 
   it("moves the plist into the Trash without replacing an earlier same-name item", async () => {
-    const earlier = "/Users/test/.Trash/ai.aurotrone.gateway.plist";
+    const earlier = "/Users/test/.Trash/ai.max.gateway.plist";
     setRemovalLaunchAgent();
     state.files.set(earlier, "earlier");
 
@@ -888,7 +888,7 @@ describe("launchd uninstall", () => {
 
 describe("launchd install", () => {
   it("rebinds a running demand-only Gateway without enabling login startup or respawn", async () => {
-    const programArguments = ["/usr/bin/node", "/aurotrone/dist/index.js", "gateway"];
+    const programArguments = ["/usr/bin/node", "/max/dist/index.js", "gateway"];
     setLegacyGatewayLaunchAgentPlist(
       PLIST,
       ["<key>RunAtLoad</key><false/>", "<key>KeepAlive</key><false/>"],
@@ -964,7 +964,7 @@ describe("launchd install", () => {
       }
       state.bootstrapError = "Operation not permitted";
       state.bootstrapTransient = true;
-      const operation = install({ environment: { AUROTRONE_GATEWAY_PORT: "19000" } });
+      const operation = install({ environment: { MAX_GATEWAY_PORT: "19000" } });
       await expect(operation).rejects.toThrow(
         "launchctl bootstrap failed: Operation not permitted",
       );
@@ -999,7 +999,7 @@ describe("launchd install", () => {
       const previous = setGatewayPlist(PREVIOUS_ARGS);
       state.fileModes.set(PLIST, 0o600);
       if (!enabled) {
-        state.printDisabledOutput = 'disabled services = {\n\t"ai.aurotrone.gateway" => disabled\n}';
+        state.printDisabledOutput = 'disabled services = {\n\t"ai.max.gateway" => disabled\n}';
       }
       state.bootstrapError = "injected activation failure";
       state.bootstrapTransient = true;
@@ -1084,7 +1084,7 @@ describe("launchd install", () => {
 
       if (outcome === "starts") {
         await repairDirectGateway();
-        expect(state.files.get(PLIST)).toContain("aurotrone-launcher.mjs");
+        expect(state.files.get(PLIST)).toContain("max-launcher.mjs");
       } else {
         const refused = () => expect(repairDirectGateway()).rejects.toThrow("did not start");
         await runWithFakeTimers(refused);
@@ -1122,7 +1122,7 @@ describe("launchd install", () => {
       expect(state.files.get(PLIST)).toBe(previous);
     } else {
       await repairDirectGateway();
-      expect(state.files.get(PLIST)).toContain("aurotrone-launcher.mjs");
+      expect(state.files.get(PLIST)).toContain("max-launcher.mjs");
       expect(state.serviceRunning).toBe(false);
     }
   });
@@ -1192,7 +1192,7 @@ describe("launchd install", () => {
   });
 
   it("writes LaunchAgent environment to an owner-only env file when provided", async () => {
-    const tmpDir = "/Users/test/.aurotrone/tmp";
+    const tmpDir = "/Users/test/.max/tmp";
     const apiKey = "secret-api-key";
     await install({
       environment: { TMPDIR: tmpDir, OPENAI_API_KEY: apiKey, NODE_OPTIONS: "", UNUSED: "" },
@@ -1212,7 +1212,7 @@ describe("launchd install", () => {
     expect(envFile).not.toContain("UNUSED");
     expect(state.fileModes.get(ENV_FILE)).toBe(0o600);
     expect(state.fileModes.get(WRAPPER)).toBe(0o700);
-    expect(state.dirModes.get("/Users/test/.aurotrone/service-env")).toBe(0o700);
+    expect(state.dirModes.get("/Users/test/.max/service-env")).toBe(0o700);
 
     const command = await readLaunchAgentProgramArguments(ENV);
     expect(command).toMatchObject({
@@ -1223,7 +1223,7 @@ describe("launchd install", () => {
   });
 
   it("warns before overwriting a customized generated LaunchAgent env wrapper during restart rewrite", async () => {
-    await install({ environment: { AUROTRONE_GATEWAY_PORT: "18789" } });
+    await install({ environment: { MAX_GATEWAY_PORT: "18789" } });
     const generatedWrapper = expectDefined(state.files.get(WRAPPER), "generated wrapper");
     state.files.set(
       WRAPPER,
@@ -1235,8 +1235,8 @@ describe("launchd install", () => {
 
     expect(text()).toContain("Warning:");
     expect(text()).toContain("contains custom behavior and will be overwritten");
-    expect(text()).toContain("aurotrone gateway install --wrapper <path>");
-    expect(text()).toContain("AUROTRONE_WRAPPER");
+    expect(text()).toContain("max gateway install --wrapper <path>");
+    expect(text()).toContain("MAX_WRAPPER");
     expect(state.files.get(WRAPPER)).toBe(generatedWrapper);
   });
 
@@ -1247,17 +1247,17 @@ describe("launchd install", () => {
       const callerEnv = createDefaultLaunchdEnv();
       const stateDir = "/Users/test/service-env/custom-state";
       const environment = {
-        AUROTRONE_GATEWAY_PORT: mangled ? "18789" : "19007",
-        ...(mangled ? { AUROTRONE_STATE_DIR: stateDir } : {}),
+        MAX_GATEWAY_PORT: mangled ? "18789" : "19007",
+        ...(mangled ? { MAX_STATE_DIR: stateDir } : {}),
       };
-      const serviceEnv = mangled ? { ...callerEnv, AUROTRONE_STATE_DIR: stateDir } : callerEnv;
+      const serviceEnv = mangled ? { ...callerEnv, MAX_STATE_DIR: stateDir } : callerEnv;
       await installLaunchAgent(defaultLaunchAgentFixture(serviceEnv, { environment }));
-      const artifactDir = mangled ? `${stateDir}/service-env` : "/Users/test/.aurotrone/service-env";
-      const envFilePath = `${artifactDir}/ai.aurotrone.gateway.env`;
-      const wrapperPath = `${artifactDir}/ai.aurotrone.gateway-env-wrapper.sh`;
+      const artifactDir = mangled ? `${stateDir}/service-env` : "/Users/test/.max/service-env";
+      const envFilePath = `${artifactDir}/ai.max.gateway.env`;
+      const wrapperPath = `${artifactDir}/ai.max.gateway-env-wrapper.sh`;
       const mangle = (name: string) => `${artifactDir}/[${name}](http:/${name})`;
-      const badEnvFile = mangle("ai.aurotrone.gateway.env");
-      const badWrapper = mangle("ai.aurotrone.gateway-env-wrapper.sh");
+      const badEnvFile = mangle("ai.max.gateway.env");
+      const badWrapper = mangle("ai.max.gateway-env-wrapper.sh");
       const original = state.files.get(PLIST) ?? "";
       const broken = mangled
         ? original.replace(wrapperPath, badWrapper).replace(envFilePath, badEnvFile)
@@ -1270,8 +1270,8 @@ describe("launchd install", () => {
         expect(rewritten).not.toContain(badEnvFile);
         expect(rewritten).not.toContain(badWrapper);
         const rewrittenEnv = state.files.get(ENV_FILE) ?? "";
-        expect(rewrittenEnv).toContain("export AUROTRONE_GATEWAY_PORT='18789'");
-        expect(rewrittenEnv).toContain(`export AUROTRONE_STATE_DIR='${stateDir}'`);
+        expect(rewrittenEnv).toContain("export MAX_GATEWAY_PORT='18789'");
+        expect(rewrittenEnv).toContain(`export MAX_STATE_DIR='${stateDir}'`);
       } else {
         expectProtectedCleanup(19007);
       }
@@ -1297,7 +1297,7 @@ describe("launchd install", () => {
           ...args,
           programArguments: [
             "/usr/bin/node",
-            "/state/git-install/aurotrone-launcher.mjs",
+            "/state/git-install/max-launcher.mjs",
             "gateway",
           ],
         });
@@ -1327,7 +1327,7 @@ describe("launchd install", () => {
 
   it("publishes the rewritten plist before restart bootstrap", async () => {
     state.serviceLoaded = false;
-    setGatewayPlist(["node", "gateway.js"], { AUROTRONE_SERVICE_VERSION: "2026.4.24" });
+    setGatewayPlist(["node", "gateway.js"], { MAX_SERVICE_VERSION: "2026.4.24" });
 
     const execLaunchctl = launchdExec.execLaunchctl;
     using launchctl = vi.spyOn(launchdExec, "execLaunchctl");
@@ -1340,13 +1340,13 @@ describe("launchd install", () => {
     });
     await restartLaunchAgent(control());
 
-    const logPath = "/Users/test/Library/Logs/aurotrone/gateway.log";
+    const logPath = "/Users/test/Library/Logs/max/gateway.log";
     expect(plist).toContain("<key>StandardInPath</key>");
     expect(plist).toContain(`<key>StandardOutPath</key>\n    <string>${logPath}</string>`);
     expect(plist).toContain(`<key>StandardErrorPath</key>\n    <string>${logPath}</string>`);
     expect(plist).toContain("<key>KeepAlive</key>\n    <true/>");
     expect(plist).toContain("<string>node</string>");
-    expect(plist).not.toContain("AUROTRONE_SERVICE_VERSION");
+    expect(plist).not.toContain("MAX_SERVICE_VERSION");
   });
 
   it("tightens writable parents without widening private directories", async () => {
@@ -1457,7 +1457,7 @@ describe("launchd install", () => {
     await stopLaunchAgent(control({ disable: true }));
     expect(await isLaunchAgentOperatorDisabled(ENV)).toBe(true);
     expect(state.serviceLoaded).toBe(false);
-    expect(state.printDisabledOutput).toContain('"ai.aurotrone.gateway" => disabled');
+    expect(state.printDisabledOutput).toContain('"ai.max.gateway" => disabled');
     await startLaunchAgent(control());
     expect(await isLaunchAgentOperatorDisabled(ENV)).toBe(false);
   });
@@ -1513,7 +1513,7 @@ describe("launchd install", () => {
       const env = action === "restart" ? createLaunchdEnvWithGatewayPort("18789") : ENV;
       const onMutation = vi.fn();
       if (action === "restart") {
-        setLaunchAgentPlist(env, "ai.aurotrone.gateway", ["node", "gateway.js"]);
+        setLaunchAgentPlist(env, "ai.max.gateway", ["node", "gateway.js"]);
         state.bootstrapLoadsServiceOnFailure = true;
       } else {
         state.kickstartError = "Could not find service";
@@ -1563,12 +1563,12 @@ describe("launchd install", () => {
         scenario === "teardown" ? "Bootstrap failed: 5: Input/output error" : BOOTSTRAP_PROGRESS;
       state.bootstrapError = detail;
       if (scenario === "teardown") {
-        setLaunchAgentPlist(env, "ai.aurotrone.gateway", ["node", "gateway.js"]);
+        setLaunchAgentPlist(env, "ai.max.gateway", ["node", "gateway.js"]);
         state.bootstrapTransient = true;
       } else {
         setLegacyGatewayLaunchAgentPlist(resolveLaunchAgentPlistPath(env), [
           "    <key>StandardOutPath</key>",
-          "    <string>/Users/test/.aurotrone-default/logs/gateway.log</string>",
+          "    <string>/Users/test/.max-default/logs/gateway.log</string>",
         ]);
         state.bootstrapLoadsServiceOnFailure = true;
       }
@@ -1595,7 +1595,7 @@ describe("launchd install", () => {
 
   it("reports the LaunchAgent as unloaded when bootstrap teardown never clears", async () => {
     const env = createLaunchdEnvWithGatewayPort("18789");
-    setLaunchAgentPlist(env, "ai.aurotrone.gateway", ["node", "gateway.js"]);
+    setLaunchAgentPlist(env, "ai.max.gateway", ["node", "gateway.js"]);
     state.bootstrapError = "Bootstrap failed: 5: Input/output error";
     state.bootstrapCode = 5;
 
@@ -1609,9 +1609,9 @@ describe("launchd install", () => {
     expect(message).toContain(
       "launchctl bootstrap failed: Bootstrap failed: 5: Input/output error",
     );
-    expect(message).toContain(`LaunchAgent ${DOMAIN}/ai.aurotrone.gateway is not loaded`);
+    expect(message).toContain(`LaunchAgent ${DOMAIN}/ai.max.gateway is not loaded`);
     expect(message).toContain("The gateway is down and launchd has no job left to respawn it.");
-    expect(message).toContain("aurotrone gateway start");
+    expect(message).toContain("max gateway start");
   });
 
   it.each(["supervisor", "launcher child"])(
@@ -1658,7 +1658,7 @@ describe("launchd install", () => {
     async (membership) => {
       nativeListenerMembership.mockReturnValue(membership);
       const env = createLaunchdEnvWithGatewayPort("19002");
-      setLaunchAgentPlist(env, "ai.aurotrone.gateway", ["node", "gateway.js"]);
+      setLaunchAgentPlist(env, "ai.max.gateway", ["node", "gateway.js"]);
       const plistPath = resolveLaunchAgentPlistPath(env);
       const originalPlist = state.files.get(plistPath);
       mockPort(19002, "busy", [
@@ -1668,7 +1668,7 @@ describe("launchd install", () => {
       formatPortDiagnostics.mockReturnValue(["Port 19002 is already in use."]);
 
       await expect(restartLaunchAgent(launchAgentControlFixture(env))).rejects.toThrow(
-        "gateway port 19002 is busy but is not verifiably owned by LaunchAgent ai.aurotrone.gateway",
+        "gateway port 19002 is busy but is not verifiably owned by LaunchAgent ai.max.gateway",
       );
 
       expectProtectedCleanup(19002);
@@ -1681,7 +1681,7 @@ describe("launchd install", () => {
 
   it("reloads the LaunchAgent when Doctor restoration fails on an unowned listener", async () => {
     const env = createLaunchdEnvWithGatewayPort("19002");
-    setLaunchAgentPlist(env, "ai.aurotrone.gateway", ["node", "gateway.js"]);
+    setLaunchAgentPlist(env, "ai.max.gateway", ["node", "gateway.js"]);
     state.serviceLoaded = false;
     state.serviceRunning = false;
     cleanStaleGatewayProcessesSync.mockImplementationOnce(() => []);
@@ -1694,7 +1694,7 @@ describe("launchd install", () => {
           preserveAutoStart: true,
         }),
       ),
-    ).rejects.toThrow(`LaunchAgent ${SERVICE_ID} is loaded. Run aurotrone gateway status --deep`);
+    ).rejects.toThrow(`LaunchAgent ${SERVICE_ID} is loaded. Run max gateway status --deep`);
 
     expect(state.serviceLoaded).toBe(true);
     expect(state.launchctlCalls.some(([command]) => command === "bootstrap")).toBe(true);
@@ -1731,8 +1731,8 @@ describe("launchd install", () => {
       } else {
         await expect(result).rejects.toThrow(
           phase === "demand-only"
-            ? `LaunchAgent ${SERVICE_ID} is loaded, but Aurotrone couldn't start it. Fix the error above and retry the restart command.`
-            : `LaunchAgent ${SERVICE_ID} is loaded. Run aurotrone gateway status --deep`,
+            ? `LaunchAgent ${SERVICE_ID} is loaded, but Max couldn't start it. Fix the error above and retry the restart command.`
+            : `LaunchAgent ${SERVICE_ID} is loaded. Run max gateway status --deep`,
         );
         await expect(result).rejects.toThrow(`launchctl kickstart failed: ${detail}`.trim());
       }
@@ -1746,7 +1746,7 @@ describe("launchd install", () => {
     const installing = install();
     await expect(installing).rejects.toThrow("logged-in macOS GUI session");
     await expect(installing).rejects.toThrow("wrong user (including sudo)");
-    await expect(installing).rejects.toThrow("https://docs.aurotrone.ai/gateway");
+    await expect(installing).rejects.toThrow("https://docs.max.ai/gateway");
   });
 });
 
@@ -1823,7 +1823,7 @@ describe("retained LaunchAgent policy", () => {
       state.kickstartCode = 5;
       state.kickstartFailuresRemaining = 1;
       if (phase.startsWith("disabled-")) {
-        state.printDisabledOutput = 'disabled services = {\n"ai.aurotrone.gateway" => disabled\n}';
+        state.printDisabledOutput = 'disabled services = {\n"ai.max.gateway" => disabled\n}';
       }
       const execute = launchdExec.execLaunchctl;
       vi.spyOn(launchdExec, "execLaunchctl").mockImplementation(async (...args) => {

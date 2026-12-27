@@ -5,9 +5,9 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { readGatewayLockProcessNamespace } from "../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { recordPluginCandidateInstallOwner } from "./candidate-install-owner.js";
 import {
@@ -31,15 +31,15 @@ import { createInstalledPluginIndexCandidate as createCandidate } from "./test-h
 const temp = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     clearPluginMetadataLifecycleCaches();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     cleanup();
   }),
 );
-const makeTempDir = () => temp.make("aurotrone-installed-plugin-index-policy-");
+const makeTempDir = () => temp.make("max-installed-plugin-index-policy-");
 const env = {
-  AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-  AUROTRONE_VERSION: "2026.4.25",
+  MAX_BUNDLED_PLUGINS_DIR: undefined,
+  MAX_VERSION: "2026.4.25",
   VITEST: "true",
 };
 const disablePlugin = (id: string) => ({
@@ -89,7 +89,7 @@ it("preserves admitted source during policy refresh and refuses publication unde
   expect(await publish(admission)).toBe(true);
   expect(Object.keys((await read())!.installRecords)).toEqual(["orphaned", "package"]);
   expect(await publish(latestAdmission)).toBe(true);
-  const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
+  const manifestPath = path.join(pluginDir, "max.plugin.json");
   const manifest: { providers: string[] } = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   manifest.providers = ["demo", "changed"];
   fs.writeFileSync(manifestPath, JSON.stringify(manifest), "utf8");
@@ -238,8 +238,8 @@ it.each(["keep", "replace"] as const)(
       }
     } finally {
       owner.release();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
     clearPluginMetadataLifecycleCaches();
     expect((await read())?.generatedAtMs).toBe(expectedGeneratedAtMs);

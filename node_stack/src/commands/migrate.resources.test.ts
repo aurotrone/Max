@@ -35,9 +35,9 @@ function createFixture(options: FixtureOptions = {}) {
     tty.set(true);
   }
   const state = path.join(fixture.root, "state");
-  vi.stubEnv("AUROTRONE_STATE_DIR", state);
+  vi.stubEnv("MAX_STATE_DIR", state);
   if (options.configPath) {
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(state, "aurotrone.json"));
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(state, "max.json"));
   }
   return fixture;
 }

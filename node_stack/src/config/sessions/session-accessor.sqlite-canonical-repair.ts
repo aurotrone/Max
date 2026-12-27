@@ -1,4 +1,4 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -6,10 +6,10 @@ import {
 } from "../../infra/kysely-sync.js";
 import { runSqliteDeferredTransactionSync } from "../../infra/sqlite-transaction.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
   copySessionDeliveriesForRepair,
   resolveSqliteCanonicalRepairLookupKeys,
@@ -41,7 +41,7 @@ import type { SessionEntry } from "./types.js";
 
 export function copySqliteSessionOwnedStateForCanonicalRepair(params: {
   canonicalKey: string;
-  destinationDatabase: AurotroneAgentDatabase;
+  destinationDatabase: MaxAgentDatabase;
   preferredEntry?: SessionEntry;
   preferredSessionKey?: string;
   source: { agentId: string; storePath: string };
@@ -51,7 +51,7 @@ export function copySqliteSessionOwnedStateForCanonicalRepair(params: {
   const source = resolveSqliteStoreScope(params.source.storePath, {
     agentId: params.source.agentId,
   });
-  const sourceDatabase = openAurotroneAgentDatabase(toDatabaseOptions(source));
+  const sourceDatabase = openMaxAgentDatabase(toDatabaseOptions(source));
   runSqliteDeferredTransactionSync(
     sourceDatabase.db,
     () =>
@@ -75,7 +75,7 @@ export function listSqliteSessionGenerationIdsForCanonicalRepair(params: {
   storePath: string;
 }): string[] {
   const source = resolveSqliteStoreScope(params.storePath, { agentId: params.agentId });
-  const database = openAurotroneAgentDatabase(toDatabaseOptions(source));
+  const database = openMaxAgentDatabase(toDatabaseOptions(source));
   return readSessionGenerationIdsForKeys(database, uniqueStrings(params.sourceKeys), {
     exactStoredKeys: true,
   });
@@ -108,8 +108,8 @@ export async function ensureSqliteTranscriptGenerationsForCanonicalRepair(
   }
   for (const group of byDatabase.values()) {
     const options = toDatabaseOptions(group.resolved);
-    const sourceDatabase = openAurotroneAgentDatabase(options);
-    const readSessionIds = (database: AurotroneAgentDatabase) =>
+    const sourceDatabase = openMaxAgentDatabase(options);
+    const readSessionIds = (database: MaxAgentDatabase) =>
       uniqueStrings([
         ...group.sources.flatMap((source) => collectSessionStateIdsForEntry(source.entry)),
         ...readSessionGenerationIdsForKeys(
@@ -139,7 +139,7 @@ export async function ensureSqliteTranscriptGenerationsForCanonicalRepair(
     await runExclusiveSqliteSessionWrite(
       group.resolved,
       async () => {
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           (database) => {
             const sessionIds = readSessionIds(database);
             const db = getSessionKysely(database.db);
@@ -168,7 +168,7 @@ export async function ensureSqliteTranscriptGenerationsForCanonicalRepair(
 }
 
 export function rehomeSqliteSessionDeliveryReferencesForCanonicalRepair(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   canonicalKey: string,
   previousKeys: readonly string[],
 ): void {
@@ -178,7 +178,7 @@ export function rehomeSqliteSessionDeliveryReferencesForCanonicalRepair(
 }
 
 export function rehomeSqliteSessionDeliveryReferencesForCanonicalRepairBatch(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   repairs: readonly { canonicalKey: string; previousKeys: readonly string[] }[],
 ): void {
   if (repairs.length === 0) {
@@ -233,10 +233,10 @@ export function rehomeSqliteSessionDeliveryReferencesForCanonicalRepairBatch(
 
 function copySqliteSessionOwnedStateForRepair(params: {
   canonicalKey: string;
-  destination: AurotroneAgentDatabase;
+  destination: MaxAgentDatabase;
   preferredEntry?: SessionEntry;
   preferredSessionKey?: string;
-  source: AurotroneAgentDatabase;
+  source: MaxAgentDatabase;
   sourceEntries: readonly SessionEntry[];
   sourceKeys: readonly string[];
 }): void {

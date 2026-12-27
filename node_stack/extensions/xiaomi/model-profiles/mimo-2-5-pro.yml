@@ -1,12 +1,12 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: xiaomi-mimo-2-5-pro
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/9c5f392d785f50fc141dab61e8f559467ec1ed66/extensions/xiaomi/index.ts#L45-L58
+    - uri: https://github.com/max/Max/blob/9c5f392d785f50fc141dab61e8f559467ec1ed66/extensions/xiaomi/index.ts#L45-L58
       revision: 9c5f392d785f50fc141dab61e8f559467ec1ed66
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [xiaomi, xiaomi-token-plan]
   runtimes: [embedded]

@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { parseAgentSessionKey } from "max/plugin-sdk/routing";
 import type { XSenderTier } from "./guest-policy.js";
 
 type XWorkOrigin = {
@@ -34,7 +34,7 @@ export function openXWorkOrigins(runtime: PluginRuntime) {
 
 export async function buildXWorkSessionContext(params: {
   runtime: PluginRuntime;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   conversationId: string;
   requesterSessionKey: string;
@@ -63,8 +63,8 @@ export async function buildXWorkSessionContext(params: {
     });
   const [source, { resolvePreparedSandboxRuntimeStatus }, visibility] = await Promise.all([
     readEntry(requesterSessionKey),
-    import("aurotrone/plugin-sdk/sandbox"),
-    import("aurotrone/plugin-sdk/session-visibility"),
+    import("max/plugin-sdk/sandbox"),
+    import("max/plugin-sdk/session-visibility"),
   ]);
   const { sandboxed } = resolvePreparedSandboxRuntimeStatus({
     cfg,
@@ -109,7 +109,7 @@ export async function buildXWorkSessionContext(params: {
 export async function resolveXWorkOrigin(
   runtime: PluginRuntime,
   sessionKey: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   assertPromptActive?: () => void,
 ): Promise<XWorkOrigin | undefined> {
   const store = openXWorkOrigins(runtime);
@@ -148,7 +148,7 @@ function originGuidance(origin: XWorkOrigin): string {
   return `X origin: @${origin.authorHandle} ${origin.postUrl}\nReplies are manual: draft ≤280 characters with the result and any PR link; show the user and ask. Post only after explicit approval in this session. Use tool message: {action:"send", channel:"x", target:${JSON.stringify(origin.postUrl)}, accountId:${JSON.stringify(origin.accountId)}, message:"<approved reply>"}. When useful, attach inspected proof images or video natively with media:"<approved file or URL>" rather than a sign-in-only link; show the attachment with the caption for approval. If unanswered, remind once at the end of your final summary.`;
 }
 
-export function registerXWorkOriginGuidance(api: Pick<AurotronePluginApi, "on" | "runtime">) {
+export function registerXWorkOriginGuidance(api: Pick<MaxPluginApi, "on" | "runtime">) {
   api.on("before_prompt_build", async (_event, ctx) => {
     if (!ctx.sessionKey) {
       return undefined;

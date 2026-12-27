@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ConfigFileSnapshot } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot } from "../config/types.max.js";
 import { isUnconfiguredConfigSource, shouldStartLocalOnboarding } from "./fresh-install-config.js";
 
 const interruptedFirstRun = {
@@ -44,7 +44,7 @@ describe("shouldStartLocalOnboarding", () => {
       shouldStartLocalOnboarding({
         exists: true,
         valid: true,
-        path: "/tmp/aurotrone.json",
+        path: "/tmp/max.json",
         sourceConfig: migrated,
         sourceConfigBeforeMigrations: interruptedFirstRun as unknown as typeof migrated,
       }),

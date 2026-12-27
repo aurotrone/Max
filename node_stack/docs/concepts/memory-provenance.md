@@ -9,7 +9,7 @@ read_when:
   - You are reviewing memory provenance, deletion coverage, or retained data
 ---
 
-`aurotrone memory forget` uses recorded session origins to remove tracked entries and related artifacts. It records the selected session IDs as forgotten so later indexing does not restore them. Other memory plugins may expose different commands and deletion behavior.
+`max memory forget` uses recorded session origins to remove tracked entries and related artifacts. It records the selected session IDs as forgotten so later indexing does not restore them. Other memory plugins may expose different commands and deletion behavior.
 
 <Warning>
 `memory forget` deletes immediately unless you pass `--dry-run`. It does not
@@ -25,8 +25,8 @@ sessions to find the full session key or ID. Session IDs are exact and
 case-sensitive; an abbreviation does not select a longer ID:
 
 ```bash
-aurotrone sessions --agent <agent-id> --limit all --json
-aurotrone memory forget --agent <agent-id> --session <id-or-key> --dry-run --json
+max sessions --agent <agent-id> --limit all --json
+max memory forget --agent <agent-id> --session <id-or-key> --dry-run --json
 ```
 
 Check `sessionResolutions` for the intended sessions, `entryKeys` and
@@ -37,7 +37,7 @@ neither is a complete inventory of data that will remain.
 When the selection is correct, repeat the same command without `--dry-run`:
 
 ```bash
-aurotrone memory forget --agent <agent-id> --session <id-or-key> --json
+max memory forget --agent <agent-id> --session <id-or-key> --json
 ```
 
 There is no additional confirmation prompt or `--apply` flag. A preview is
@@ -124,7 +124,7 @@ history, and missing historical lineage is not reconstructed.
 Indexing checks again before publishing chunks or cached embeddings, so a
 result prepared before the purge cannot restore forgotten session data or a
 stale memory-file snapshot. An affected index run reports that its source
-changed; rerun `aurotrone memory index --agent <agent-id>` to index current data.
+changed; rerun `max memory index --agent <agent-id>` to index current data.
 
 Repeating a purge does not lift that exclusion. It applies to those session
 IDs in that agent's store, not to future conversations with the same person
@@ -165,7 +165,7 @@ matching rules. It is not a certificate that no related information remains.
 For a participant, start with a preview in each relevant agent:
 
 ```bash
-aurotrone memory forget --agent <agent-id> --participant <actor-id> --dry-run --json
+max memory forget --agent <agent-id> --participant <actor-id> --dry-run --json
 ```
 
 Verify the resolved session IDs before removing `--dry-run`. This removes
@@ -176,7 +176,7 @@ from an archive, add its explicit `--session <id-or-key>` selector.
 For a source, use its recorded hook identifier:
 
 ```bash
-aurotrone memory forget --agent <agent-id> --hook-source gmail --dry-run --json
+max memory forget --agent <agent-id> --hook-source gmail --dry-run --json
 ```
 
 After applying the reviewed selection, inspect retained files and untracked
@@ -187,7 +187,7 @@ preview.
 
 ## Upgrading from memory quarantine
 
-Earlier versions kept `MEMORY.md` and `USER.md` out of automatic context after an agent read network content. Eligible files now return to session context automatically. Daily notes and session-memory captures are eligible for ordinary recall. `aurotrone doctor` explains the change when it finds retained
+Earlier versions kept `MEMORY.md` and `USER.md` out of automatic context after an agent read network content. Eligible files now return to session context automatically. Daily notes and session-memory captures are eligible for ordinary recall. `max doctor` explains the change when it finds retained
 quarantine records. The old records stay in the database and remain available
 as historical write evidence for `memory forget`.
 
@@ -201,7 +201,7 @@ still marks subsequent assistant output in that turn as untrusted.
 ### Memory SDK migration
 
 Memory plugins can remove `supportsWorkspaceMemoryReadSources` and
-`classifyWorkspaceMemoryPaths`; Aurotrone no longer invokes them. The shipped
+`classifyWorkspaceMemoryPaths`; Max no longer invokes them. The shipped
 provenance helpers remain callable with their existing signatures:
 
 | Helper                               | Current behavior                                                            |
@@ -213,7 +213,7 @@ provenance helpers remain callable with their existing signatures:
 
 Use ordinary workspace file operations for new reads and writes. Use
 `listHistoricalMemoryArtifactWrites` from
-`aurotrone/plugin-sdk/memory-core-host-runtime-core` when historical write evidence
+`max/plugin-sdk/memory-core-host-runtime-core` when historical write evidence
 is needed. No removal date has been set for the deprecated helpers.
 
 ## Related

@@ -5,7 +5,7 @@ import type {
   WorkboardCard,
   WorkboardEvent,
   WorkboardStatus,
-} from "@aurotrone/workboard-contract";
+} from "@max/workboard-contract";
 import type { Locator, Page } from "playwright";
 import { expect } from "vitest";
 import { createControlUiE2eArtifactDir } from "../../test-helpers/control-ui-e2e-artifacts.ts";
@@ -16,7 +16,7 @@ import {
   waitForControlUiProofSurface,
 } from "../../test-helpers/control-ui-e2e-screenshot.ts";
 
-const captureEnabled = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureEnabled = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 export const button = (scope: Page | Locator, name: string) =>
   scope.getByRole("button", { name, exact: true });
@@ -26,7 +26,7 @@ export function configSnapshot(hash: string, enabled = true, indent?: number) {
   return {
     config,
     hash,
-    path: "/tmp/aurotrone-e2e/aurotrone.json",
+    path: "/tmp/max-e2e/max.json",
     raw: JSON.stringify(config, null, indent),
     resolved: config,
     sourceConfig: config,

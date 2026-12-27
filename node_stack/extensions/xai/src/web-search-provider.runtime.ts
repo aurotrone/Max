@@ -1,13 +1,13 @@
-import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { buildTimeoutAbortSignal } from "max/plugin-sdk/extension-shared";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
 import {
   coerceSecretRef,
   listUsableProviderAuthProfileIdsAsync,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import {
   isProviderAuthError,
   resolveApiKeyForProvider,
-} from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/provider-auth-runtime";
 import {
   buildResponsesSearchPayload,
   formatCliCommand,
@@ -21,8 +21,8 @@ import {
   resolveWebSearchProviderCredential,
   type WebSearchProviderSetupContext,
   writeCache,
-} from "aurotrone/plugin-sdk/provider-web-search";
-import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-web-search";
+import { asNonArrayRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { XAI_DEFAULT_MODEL_ID } from "../model-definitions.js";
 import {
   resolveXaiResponsesEndpoint,
@@ -60,7 +60,7 @@ export async function runXaiSearchProviderSetup(
     [
       "x_search lets your agent search X (formerly Twitter) posts via xAI.",
       "It reuses the same xAI credential you configured for Grok web search.",
-      `You can change this later with ${formatCliCommand("aurotrone configure --section web")}.`,
+      `You can change this later with ${formatCliCommand("max configure --section web")}.`,
     ].join("\n"),
     "X search",
   );
@@ -350,8 +350,8 @@ export async function executeXaiWebSearchProviderTool(
       return {
         error: "missing_xai_api_key",
         message:
-          "web_search (grok) needs xAI credentials. Run `aurotrone onboard --auth-choice xai-oauth` to sign in with Grok, run `aurotrone onboard --auth-choice xai-api-key`, set `XAI_API_KEY` in the Gateway environment, or configure `plugins.entries.xai.config.webSearch.apiKey`. If you do not want to configure search credentials, use web_fetch for a specific URL or the browser tool for interactive pages.",
-        docs: "https://docs.aurotrone.ai/tools/web",
+          "web_search (grok) needs xAI credentials. Run `max onboard --auth-choice xai-oauth` to sign in with Grok, run `max onboard --auth-choice xai-api-key`, set `XAI_API_KEY` in the Gateway environment, or configure `plugins.entries.xai.config.webSearch.apiKey`. If you do not want to configure search credentials, use web_fetch for a specific URL or the browser tool for interactive pages.",
+        docs: "https://docs.max.ai/tools/web",
       };
     }
 

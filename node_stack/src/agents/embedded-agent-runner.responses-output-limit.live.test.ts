@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
 import type {
   Response as ResponsesResponse,
   ResponseCreateParamsStreaming,
   ResponseStreamEvent,
 } from "openai/resources/responses/responses.js";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/config.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { runEmbeddedAgent } from "./embedded-agent-runner.js";
 import type { EmbeddedAgentEvent } from "./embedded-agent-subscribe.shared-types.js";
@@ -73,8 +73,8 @@ function observeTerminalResponse(
 
 describeLive("embedded Responses output-limit recovery live", () => {
   it("continues from a committed receipt after a real truncated tool call", async () => {
-    await withAurotroneTestState({ label: "responses-output-limit-live" }, async (state) => {
-      const modelId = process.env.AUROTRONE_LIVE_RESPONSES_MODEL || "gpt-5.6-luna";
+    await withMaxTestState({ label: "responses-output-limit-live" }, async (state) => {
+      const modelId = process.env.MAX_LIVE_RESPONSES_MODEL || "gpt-5.6-luna";
       const receiptPath = path.join(state.workspaceDir, "receipts.txt");
       const unfinishedPath = path.join(state.workspaceDir, "unfinished.txt");
       const scriptPath = path.join(state.workspaceDir, "record-receipt.cjs");
@@ -90,7 +90,7 @@ describeLive("embedded Responses output-limit recovery live", () => {
         ...createLiveResponsesConfig(modelId, state.workspaceDir, 1024),
         tools: { exec: { host: "gateway", mode: "full" } },
         plugins: { allow: ["openai"], slots: { memory: "none" } },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       await state.writeConfig(config);
       using _ = useLiveTestRuntimeConfig(config);
       const sessionManager = SessionManager.inMemory(state.workspaceDir);
@@ -193,7 +193,7 @@ describeLive("embedded Responses output-limit recovery live", () => {
           config,
           provider: "openai",
           model: modelId,
-          agentHarnessRuntimeOverride: "aurotrone",
+          agentHarnessRuntimeOverride: "max",
           modelSelectionLocked: true,
           codeModeOverride: false,
           thinkLevel: "off",

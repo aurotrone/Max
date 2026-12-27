@@ -36,7 +36,7 @@ suite.define(() => {
       });
       const inFlightRun = { runId, text: "" };
       const message = (seq: number, role: string, text: string) => ({
-        __aurotrone: { id: "row-" + seq, seq, runId },
+        __max: { id: "row-" + seq, seq, runId },
         role,
         content: textContent(text),
         timestamp: 1_800_000_000_000 + seq,
@@ -117,7 +117,7 @@ suite.define(() => {
       await gateway.resolveDeferred("connect");
       await thread.locator(".chat-virtual-row").last().waitFor();
       await waitForChatScrollIdle(page);
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const capture = await takeControlUiScreenshotFrame(
           page,
           thread,

@@ -52,7 +52,7 @@ describe("PR source acquisition", () => {
             ).toBe(false);
           }
           return await transport(
-            argv.map((arg) => (arg === "https://github.com/aurotrone/aurotrone.git" ? baseUrl : arg)),
+            argv.map((arg) => (arg === "https://github.com/max/Max.git" ? baseUrl : arg)),
             options,
           );
         },
@@ -159,7 +159,7 @@ describe("PR source acquisition", () => {
           "fetch",
           "--no-write-fetch-head",
           f.upstream,
-          `${f.headCommit}:refs/aurotrone/fetched/${f.headCommit}`,
+          `${f.headCommit}:refs/max/fetched/${f.headCommit}`,
         );
       }
       if (kind === "inaccessible") {

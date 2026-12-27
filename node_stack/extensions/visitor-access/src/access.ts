@@ -1,4 +1,4 @@
-import { isNamedOperatorRoleEnforcementEnabled } from "aurotrone/plugin-sdk/gateway-config-runtime";
+import { isNamedOperatorRoleEnforcementEnabled } from "max/plugin-sdk/gateway-config-runtime";
 import type { PluginRuntime } from "../api.js";
 import type { VisitorTarget } from "./cloudflare.js";
 import { VisitorAccessError } from "./errors.js";
@@ -87,7 +87,7 @@ export function createVisitorAccessReader(
         const withIdentity = runtime.gateway.withUserProfileIdentity;
         if (!withIdentity) {
           throw new VisitorAccessError(
-            "This Gateway cannot keep profile bindings current. Update Aurotrone before person-wide revocation.",
+            "This Gateway cannot keep profile bindings current. Update Max before person-wide revocation.",
           );
         }
         return withIdentity(

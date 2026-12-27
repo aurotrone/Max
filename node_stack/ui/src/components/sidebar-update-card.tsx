@@ -614,9 +614,9 @@ export function SidebarUpdateCard(
               <Show
                 when={canUpdate()}
                 fallback={
-                  <aurotrone-tooltip open-on-click prop:content={t("updates.adminRequiredTooltip")}>
+                  <max-tooltip open-on-click prop:content={t("updates.adminRequiredTooltip")}>
                     <UpdateAction />
-                  </aurotrone-tooltip>
+                  </max-tooltip>
                 }
               >
                 <UpdateAction />
@@ -672,7 +672,7 @@ export function SidebarUpdateCard(
   }
 
   return (
-    <aurotrone-sidebar-update-card
+    <max-sidebar-update-card
       ref={(element) => (host = element)}
       style="display: contents"
       class={props.class}
@@ -681,6 +681,6 @@ export function SidebarUpdateCard(
       <Show when={props.compact} fallback={<Card />}>
         <CompactCard />
       </Show>
-    </aurotrone-sidebar-update-card>
+    </max-sidebar-update-card>
   );
 }

@@ -9,12 +9,12 @@ import type {
 } from "openai/resources/beta/agents/agents";
 import type { EventCreateParams } from "openai/resources/beta/agents/sessions/events";
 import type { Turn } from "openai/resources/beta/agents/sessions/turns";
-import { responseWithRelease } from "aurotrone/plugin-sdk/fetch-runtime";
-import { resolveProviderRequestHeaders } from "aurotrone/plugin-sdk/provider-http";
-import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
-import { retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { responseWithRelease } from "max/plugin-sdk/fetch-runtime";
+import { resolveProviderRequestHeaders } from "max/plugin-sdk/provider-http";
+import { omitNullRequestHeaders } from "max/plugin-sdk/provider-request-headers";
+import { retryAsync } from "max/plugin-sdk/retry-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import { z } from "zod";
 import type { AgentsApiConfig, AgentsApiEnvironment } from "./config.js";
 

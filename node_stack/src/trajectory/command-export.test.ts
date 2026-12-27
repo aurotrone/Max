@@ -12,7 +12,7 @@ import { loadSqliteTrajectoryRuntimeEvents } from "./runtime-store.sqlite.js";
 import { createTrajectoryRuntimeRecorder } from "./runtime.js";
 import type { TrajectoryBundleManifest } from "./types.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-trajectory-command-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-trajectory-command-");
 
 async function seedSession(
   root: string,
@@ -100,7 +100,7 @@ describe("trajectory command export inventory", () => {
         sessionKey,
         sessionTarget,
         workspaceDir: root,
-        env: { ...process.env, AUROTRONE_TRAJECTORY: "1" },
+        env: { ...process.env, MAX_TRAJECTORY: "1" },
       });
       if (!recorder) {
         throw new Error("Expected the synthetic recorder to be enabled");
@@ -125,7 +125,7 @@ describe("trajectory command export inventory", () => {
         },
         runtime,
       );
-      const outputDir = path.resolve(root, ".aurotrone", "trajectory-exports", outputPath);
+      const outputDir = path.resolve(root, ".max", "trajectory-exports", outputPath);
       const manifest = JSON.parse(
         await fs.readFile(path.join(outputDir, "manifest.json"), "utf8"),
       ) as TrajectoryBundleManifest;
@@ -158,7 +158,7 @@ describe("trajectory command export inventory", () => {
               {
                 outputDir,
                 displayPath: path.join(
-                  ".aurotrone",
+                  ".max",
                   "trajectory-exports",
                   path.normalize(outputPath),
                 ),
@@ -171,7 +171,7 @@ describe("trajectory command export inventory", () => {
           : [
               "✅ Trajectory exported!",
               "",
-              `📦 Bundle: ${path.join(".aurotrone", "trajectory-exports", path.normalize(outputPath))}`,
+              `📦 Bundle: ${path.join(".max", "trajectory-exports", path.normalize(outputPath))}`,
               `🧵 Session: ${sessionId}`,
               `📊 Events: ${contexts.length + 4}`,
               `🧪 Runtime events: ${contexts.length + 3}`,
@@ -182,7 +182,7 @@ describe("trajectory command export inventory", () => {
     },
   );
 
-  it.each([".aurotrone", ".aurotrone/trajectory-exports/alias"])(
+  it.each([".max", ".max/trajectory-exports/alias"])(
     "rejects an escaping %s directory without writing outside the workspace",
     async (relativeLink) => {
       const root = sessionDirs.make();

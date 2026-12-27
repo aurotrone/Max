@@ -1,4 +1,4 @@
-import { getFileExtension } from "@aurotrone/media-core/mime";
+import { getFileExtension } from "@max/media-core/mime";
 import {
   fetchWithRuntimeDispatcherOrMockedGlobal,
   type DispatcherAwareRequestInit,

@@ -219,7 +219,7 @@ it.each([
       expect(operation.staleExpiryReason).toBe("rate_limited");
       expect(operation.abortSignal.reason).toMatchObject({
         name: "AbortError",
-        code: "AUROTRONE_SESSION_WATCHDOG",
+        code: "MAX_SESSION_WATCHDOG",
         message: renderRateLimitRetryExhaustion(9),
       });
     }

@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vite
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { environmentsSessionHandlers } from "./server-methods/environments.session.js";
@@ -21,7 +21,7 @@ const sessionId = "private-preflight";
 let env: NodeJS.ProcessEnv;
 const location = () => ({
   agentId: "main",
-  path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+  path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
 });
 let sql: ReturnType<typeof observeMainThreadSql>;
 
@@ -34,8 +34,8 @@ afterEach(() => {
 });
 
 beforeAll(() => {
-  env = { AUROTRONE_STATE_DIR: tempDirs.make("incognito-control-preflights-") };
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  env = { MAX_STATE_DIR: tempDirs.make("incognito-control-preflights-") };
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   setRuntimeConfigSnapshot(cfg, cfg);
 });
 afterAll(() => {

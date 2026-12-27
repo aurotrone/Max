@@ -75,7 +75,7 @@ describe("managed PR attribution", () => {
     }
     const inputBody =
       "Keep human credit and work-session links." +
-      (state === "optout" ? "\n\n<!-- aurotrone:attribution=off -->" : "") +
+      (state === "optout" ? "\n\n<!-- max:attribution=off -->" : "") +
       (state === "existing-footer" ? `\n\n${PR_ATTRIBUTION_FOOTER}` : "");
     const transport = mocks.runCommand.getMockImplementation()!;
     const postedBodies: string[] = [];
@@ -97,11 +97,11 @@ describe("managed PR attribution", () => {
     expect(result.status).toBe("published");
     const body = postedBodies.at(-1)!;
     expect(body).toContain("Keep human credit and work-session links.");
-    expect(body).toContain(`<!-- aurotrone-publication:${result.requestId} -->`);
+    expect(body).toContain(`<!-- max-publication:${result.requestId} -->`);
     const enabled = state === "on" || state === "existing-footer";
     expect(body.split(PR_ATTRIBUTION_FOOTER).length - 1).toBe(enabled ? 1 : 0);
     if (state === "optout") {
-      expect(body).toContain("<!-- aurotrone:attribution=off -->");
+      expect(body).toContain("<!-- max:attribution=off -->");
     }
     if (state === "on") {
       const count = postedBodies.length;

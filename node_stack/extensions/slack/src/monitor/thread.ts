@@ -1,11 +1,11 @@
 import type { ConversationsRepliesResponse, WebClient as SlackWebClient } from "@slack/web-api";
-import { createStaleWhileRevalidateCache } from "aurotrone/plugin-sdk/collection-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { createStaleWhileRevalidateCache } from "max/plugin-sdk/collection-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import {
   normalizeOptionalString,
   readNonBlankString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { formatSlackFileReferenceList } from "../file-reference.js";
 import type { SlackAttachment, SlackFile } from "../types.js";
 import {

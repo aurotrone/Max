@@ -1,6 +1,6 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/channel-entry-contract";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import type { MaxPluginApi } from "max/plugin-sdk/channel-entry-contract";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
 
 const {
   setRuntime: setMatrixRuntime,
@@ -12,7 +12,7 @@ const {
 });
 
 export type MatrixRuntimeLifecycle = Required<
-  Pick<AurotronePluginApi["lifecycle"], "signal" | "onDispose">
+  Pick<MaxPluginApi["lifecycle"], "signal" | "onDispose">
 >;
 
 const runtimeLifecycles = createPluginRuntimeStore<WeakMap<PluginRuntime, MatrixRuntimeLifecycle>>({
@@ -22,7 +22,7 @@ const runtimeLifecycles = createPluginRuntimeStore<WeakMap<PluginRuntime, Matrix
 
 export function setMatrixRuntimeLifecycle(
   runtime: PluginRuntime,
-  lifecycle: AurotronePluginApi["lifecycle"],
+  lifecycle: MaxPluginApi["lifecycle"],
 ): void {
   if (lifecycle.signal && lifecycle.onDispose) {
     let lifecycles = runtimeLifecycles.tryGetRuntime();

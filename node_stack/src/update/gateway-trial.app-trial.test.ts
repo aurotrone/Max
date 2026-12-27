@@ -4,10 +4,10 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import * as updateWrites from "../infra/update-run-write.async.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { VERSION } from "../version.js";
 import { announceReady } from "./gateway-trial.js";
 import { readTrial, writeTrial, type Trial } from "./store.js";
@@ -15,8 +15,8 @@ import { readTrial, writeTrial, type Trial } from "./store.js";
 let state: string | undefined;
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   if (state) {
@@ -25,17 +25,17 @@ afterEach(async () => {
 });
 
 it("settles an app-published trial that has no update run", async () => {
-  state = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-app-trial-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", state);
-  vi.stubEnv("AUROTRONE_LAUNCHER_IPC", "");
-  openAurotroneStateDatabase({ env: process.env });
+  state = await fs.mkdtemp(path.join(os.tmpdir(), "max-app-trial-"));
+  vi.stubEnv("MAX_STATE_DIR", state);
+  vi.stubEnv("MAX_LAUNCHER_IPC", "");
+  openMaxStateDatabase({ env: process.env });
   const recordVerification = vi.spyOn(updateWrites, "recordUpdateRunVerificationAsync");
   const trial: Trial = {
     v: 2,
     runId: "app-run",
     phase: "committed",
-    target: "../runtime/new/lib/node_modules/aurotrone",
-    previous: "../runtime/old/lib/node_modules/aurotrone",
+    target: "../runtime/new/lib/node_modules/max",
+    previous: "../runtime/old/lib/node_modules/max",
     version: VERSION,
     attempts: 1,
     createdAt: Date.now(),

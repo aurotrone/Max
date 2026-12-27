@@ -39,7 +39,7 @@ export const matrixDiscoveryPlugin = variant(
   {
     name: "Matrix",
     summary: "Connect agents to Matrix rooms.",
-    author: "aurotrone",
+    author: "max",
     categories: ["channels"],
     downloads: 52_201,
     icon: "message-circle",

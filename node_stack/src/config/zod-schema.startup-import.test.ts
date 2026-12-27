@@ -1,11 +1,11 @@
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 
 const providersWhatsappImportMock = vi.hoisted(() => vi.fn());
 const loadPluginMetadataSnapshotMock = vi.hoisted(() => vi.fn());
 const collectBundledChannelConfigsMock = vi.hoisted(() => vi.fn());
 
-describe("AurotroneSchema startup imports", () => {
+describe("MaxSchema startup imports", () => {
   it("validates generic channels without loading provider schemas or runtime metadata", async () => {
     vi.doMock("./zod-schema.providers-whatsapp.js", () => {
       providersWhatsappImportMock();
@@ -29,7 +29,7 @@ describe("AurotroneSchema startup imports", () => {
       modelByChannel: { telegram: { primary: "gpt-5.4" } },
       discord: {},
     };
-    expect(runtime.AurotroneSchema.parse({ channels }).channels).toEqual(channels);
+    expect(runtime.MaxSchema.parse({ channels }).channels).toEqual(channels);
     expect(providersWhatsappImportMock).not.toHaveBeenCalled();
     expect(loadPluginMetadataSnapshotMock).not.toHaveBeenCalled();
     expect(collectBundledChannelConfigsMock).not.toHaveBeenCalled();

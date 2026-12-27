@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 
@@ -9,13 +9,13 @@ const { resolveBrewExecutableMock, runCommandMock } = vi.hoisted(() => ({
   runCommandMock: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/setup-tools", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/setup-tools")>()),
+vi.mock("max/plugin-sdk/setup-tools", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/setup-tools")>()),
   resolveBrewExecutable: resolveBrewExecutableMock,
 }));
 
 // mock-isolation: Installer fixtures record Homebrew commands without executing host processes.
-vi.mock("aurotrone/plugin-sdk/run-command", () => ({
+vi.mock("max/plugin-sdk/run-command", () => ({
   runPluginCommandWithTimeout: runCommandMock,
 }));
 
@@ -45,7 +45,7 @@ function mockCommandOutputs(...outputs: string[]) {
 }
 
 beforeEach(() => {
-  brewPrefix = tempDirs.make("aurotrone-imsg-brew-");
+  brewPrefix = tempDirs.make("max-imsg-brew-");
   cliPath = path.join(brewPrefix, "bin", "imsg");
   cellar = path.join(brewPrefix, "Cellar");
   setProcessPlatform("darwin");
@@ -67,13 +67,13 @@ it.each([false, true])("installs with Homebrew (upgrade=%s)", async (upgrade) =>
     await writeCli(cliPath);
   }
   mockCommandOutputs(
-    ...(upgrade ? ["aurotrone/tap/imsg\n", `${cliPath}\n`, `${cellar}\n`, ""] : []),
+    ...(upgrade ? ["max/tap/imsg\n", `${cliPath}\n`, `${cellar}\n`, ""] : []),
     "",
     `${brewPrefix}\n`,
   );
   expect(await install(upgrade)).toEqual({ ok: true, cliPath });
   expect(commands().slice(upgrade ? 3 : 0, -1)).toEqual(
-    (upgrade ? [["update"], ["upgrade", "imsg"]] : [["install", "aurotrone/tap/imsg"]]).map((args) =>
+    (upgrade ? [["update"], ["upgrade", "imsg"]] : [["install", "max/tap/imsg"]]).map((args) =>
       ["/opt/homebrew/bin/brew"].concat(args),
     ),
   );
@@ -83,7 +83,7 @@ it.each([false, true])("preserves unmanaged imsg (installed=%s)", async (install
   await writeCli(cliPath);
   await fs.mkdir(path.join(cellar, "imsg"), { recursive: true });
   mockCommandOutputs(
-    ...(installed ? ["aurotrone/tap/imsg\n", `${cliPath}\n`, `${cellar}\n`] : ["wget\n"]),
+    ...(installed ? ["max/tap/imsg\n", `${cliPath}\n`, `${cellar}\n`] : ["wget\n"]),
   );
 
   expect(await install(true)).toEqual({ ok: true });
@@ -106,7 +106,7 @@ it("keeps the Homebrew error after long warnings", async () => {
   runCommandMock.mockResolvedValueOnce({ code: 1, stdout: "", stderr });
   expect(await install()).toEqual({
     ok: false,
-    error: `brew install aurotrone/tap/imsg failed (exit 1): ...${"w".repeat(166)}\nError: imsg: no bottle available!`,
+    error: `brew install max/tap/imsg failed (exit 1): ...${"w".repeat(166)}\nError: imsg: no bottle available!`,
   });
 });
 

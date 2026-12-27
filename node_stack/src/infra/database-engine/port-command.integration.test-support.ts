@@ -6,26 +6,26 @@ import { Client } from "pg";
 import { expect, vi } from "vitest";
 import { readBackupEngine } from "../../snapshot/database-backup.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import * as recovery from "../database-port-recovery.js";
 import { listDirectoryTreeStrict } from "../directory-walk.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import metadata from "./workboard-port.generated.json" with { type: "json" };
 import { workboardPortProvider } from "./workboard-port.js";
 
-const configured = getEnvironmentData("aurotrone.test.workboard.connection");
+const configured = getEnvironmentData("max.test.workboard.connection");
 export const connection = typeof configured === "string" ? configured : undefined;
 export const payload = ' {"first":1,"first":2,"escaped":"\\u0000"} \n';
-const credentialRef = { source: "env", provider: "default", id: "AUROTRONE_P36_TEST_TOKEN" };
+const credentialRef = { source: "env", provider: "default", id: "MAX_P36_TEST_TOKEN" };
 export const injected = "postgres://private-user:private-secret@example.invalid/payload";
 export const portConfig = {
   plugins: { $include: "plugins.json" },
   gateway: { auth: { mode: "token" as const, token: credentialRef } },
   database: {
     engine: "sqlite" as const,
-    postgres: { connection: "${AUROTRONE_P36_TEST_DATABASE_URL}" },
+    postgres: { connection: "${MAX_P36_TEST_DATABASE_URL}" },
   },
 };
 
@@ -70,7 +70,7 @@ export async function canonicalPostgres(client: Client, namespace: string) {
   return cells;
 }
 
-export function manifest(state: AurotroneTestState) {
+export function manifest(state: MaxTestState) {
   return readPortManifest(recovery.databasePortManifestPath(state.stateDir));
 }
 function readPortManifest(file: string) {
@@ -98,23 +98,23 @@ export async function files(directory: string): Promise<string[]> {
     .toSorted();
 }
 export async function fixture(
-  run: (input: { state: AurotroneTestState; source: string; client?: Client }) => Promise<void>,
+  run: (input: { state: MaxTestState; source: string; client?: Client }) => Promise<void>,
   postgres = false,
   { rows = 1, store = "workboard" }: { rows?: number; store?: "workboard" | "state" } = {},
 ) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       scenario: "minimal",
       prefix: "port-command-",
       env: {
-        AUROTRONE_P36_TEST_DATABASE_URL: connection ?? injected,
-        AUROTRONE_P36_TEST_TOKEN: "synthetic-port-secret",
+        MAX_P36_TEST_DATABASE_URL: connection ?? injected,
+        MAX_P36_TEST_TOKEN: "synthetic-port-secret",
       },
     },
     async (state) => {
       const source =
         store === "state"
-          ? state.statePath("state", "aurotrone.sqlite")
+          ? state.statePath("state", "max.sqlite")
           : state.statePath("plugins", "workboard", "workboard.sqlite");
       await state.writeText("plugins.json", '{"entries":{"workboard":{"enabled":false}}}');
       await state.writeConfig(portConfig);

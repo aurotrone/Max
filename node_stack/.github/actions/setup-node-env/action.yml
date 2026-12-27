@@ -75,13 +75,13 @@ outputs:
     value: ${{ inputs.cache-mode }}
   node-toolchain-cache-key:
     description: Exact key for saving a newly downloaded Node toolchain.
-    value: aurotrone-node-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.node-version }}-${{ steps.setup-node.outputs.resolved-version }}
+    value: max-node-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.node-version }}-${{ steps.setup-node.outputs.resolved-version }}
   node-toolchain-cache-matched-key:
     description: Node toolchain cache key restored by this run.
     value: ${{ steps.node-toolchain-restore.outputs.cache-matched-key }}
   node-toolchain-cache-path:
     description: Runner-local Node toolchain cache path.
-    value: ${{ runner.temp }}/aurotrone-node-toolchain/node
+    value: ${{ runner.temp }}/max-node-toolchain/node
   node-toolchain-populated:
     description: Whether setup downloaded a Node toolchain into the cache path.
     value: ${{ steps.setup-node.outputs.toolchain-populated }}
@@ -144,7 +144,7 @@ runs:
       run: |
         # Trusted CI setup owns privileged user-manager provisioning; tool wrappers never do.
         set -euo pipefail
-        trap 'echo "::error::Semantic checks require systemd, noninteractive sudo, and delegated cgroup-v2 memory controls. Provision this runner before retrying; see https://github.com/aurotrone/aurotrone/blob/main/contributing/ci.md." >&2' ERR
+        trap 'echo "::error::Semantic checks require systemd, noninteractive sudo, and delegated cgroup-v2 memory controls. Provision this runner before retrying; see https://github.com/max/Max/blob/main/contributing/ci.md." >&2' ERR
         user="$(id -un)"
         uid="$(id -u)"
 
@@ -211,7 +211,7 @@ runs:
         fi
         if [[ "$NODE_TOOLCHAIN_RESTORE_ELIGIBLE" == 'true' ]]; then
           source "$GITHUB_ACTION_PATH/../setup-pnpm-store-cache/ensure-node.sh"
-          if ! aurotrone_select_local_node "$REQUESTED_NODE_VERSION"; then
+          if ! max_select_local_node "$REQUESTED_NODE_VERSION"; then
             echo "restore=true" >> "$GITHUB_OUTPUT"
           fi
         fi
@@ -233,26 +233,26 @@ runs:
       continue-on-error: true
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ${{ runner.temp }}/aurotrone-node-toolchain/node
-        key: aurotrone-node-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.node-version }}-
+        path: ${{ runner.temp }}/max-node-toolchain/node
+        key: max-node-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.node-version }}-
         restore-keys: |
-          aurotrone-node-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.node-version }}-
+          max-node-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.node-version }}-
 
     - name: Setup Node.js
       id: setup-node
       shell: bash
       env:
         REQUESTED_NODE_VERSION: ${{ runner.environment == 'github-hosted' && inputs.node-version == '24.x' && startsWith(env.NODE_VERSION, '24.') && env.NODE_VERSION || inputs.node-version }}
-        AUROTRONE_NODE_TOOLCHAIN_ROOT: ${{ inputs.cache-mode != 'off' && runner.os != 'Windows' && format('{0}/aurotrone-node-toolchain/node', runner.temp) || '' }}
+        MAX_NODE_TOOLCHAIN_ROOT: ${{ inputs.cache-mode != 'off' && runner.os != 'Windows' && format('{0}/max-node-toolchain/node', runner.temp) || '' }}
       run: |
         set -euo pipefail
         source "$GITHUB_ACTION_PATH/../setup-pnpm-store-cache/ensure-node.sh"
-        aurotrone_ensure_node "$REQUESTED_NODE_VERSION"
+        max_ensure_node "$REQUESTED_NODE_VERSION"
         echo "resolved-version=$(node -p 'process.versions.node')" >> "$GITHUB_OUTPUT"
         # Only a download populates the cached root. An image whose toolcache
         # already clears the floor leaves it absent, and saving a missing path
         # warns without producing an entry.
-        if [ -n "${AUROTRONE_NODE_TOOLCHAIN_ROOT:-}" ] && [ -d "${AUROTRONE_NODE_TOOLCHAIN_ROOT}" ]; then
+        if [ -n "${MAX_NODE_TOOLCHAIN_ROOT:-}" ] && [ -d "${MAX_NODE_TOOLCHAIN_ROOT}" ]; then
           echo "toolchain-populated=true" >> "$GITHUB_OUTPUT"
         fi
 
@@ -266,8 +266,8 @@ runs:
         # Keep both sides of pnpm's hard links below the workspace so one tar
         # archive preserves them without relying on runner-home path depth.
         # Pnpm also needs registry metadata for offline supply-chain checks.
-        echo "PNPM_CONFIG_STORE_DIR=$GITHUB_WORKSPACE/.cache/aurotrone-pnpm-store" >> "$GITHUB_ENV"
-        echo "PNPM_CONFIG_CACHE_DIR=$GITHUB_WORKSPACE/.cache/aurotrone-pnpm-store/cache" >> "$GITHUB_ENV"
+        echo "PNPM_CONFIG_STORE_DIR=$GITHUB_WORKSPACE/.cache/max-pnpm-store" >> "$GITHUB_ENV"
+        echo "PNPM_CONFIG_CACHE_DIR=$GITHUB_WORKSPACE/.cache/max-pnpm-store/cache" >> "$GITHUB_ENV"
 
     - name: Resolve dependency cache key
       id: dependency-cache-key
@@ -286,7 +286,7 @@ runs:
       if: inputs.cache-mode != 'off' && inputs.dependency-cache == 'true'
       shell: bash
       run: |
-        rm -rf "$GITHUB_WORKSPACE/node_modules" "$GITHUB_WORKSPACE/.cache/aurotrone-pnpm-store"
+        rm -rf "$GITHUB_WORKSPACE/node_modules" "$GITHUB_WORKSPACE/.cache/max-pnpm-store"
         find \
           "$GITHUB_WORKSPACE/ui" \
           "$GITHUB_WORKSPACE/packages" \
@@ -323,7 +323,7 @@ runs:
           packages/*/node_modules
           extensions/*/node_modules
           examples/*/node_modules
-          .cache/aurotrone-pnpm-store
+          .cache/max-pnpm-store
         key: ${{ steps.dependency-cache-key.outputs.key }}
 
     - name: Prepare dependency cache miss fallback
@@ -332,7 +332,7 @@ runs:
       run: |
         # actions/cache treats service, download, and extraction failures as
         # misses. Clear any partial extraction before restoring the pnpm store.
-        rm -rf "$GITHUB_WORKSPACE/node_modules" "$GITHUB_WORKSPACE/.cache/aurotrone-pnpm-store"
+        rm -rf "$GITHUB_WORKSPACE/node_modules" "$GITHUB_WORKSPACE/.cache/max-pnpm-store"
         find \
           "$GITHUB_WORKSPACE/ui" \
           "$GITHUB_WORKSPACE/packages" \
@@ -357,7 +357,7 @@ runs:
       if: inputs.cache-mode != 'off' && (inputs.vitest-fs-cache == 'true' || inputs.restore-test-caches == 'true') && runner.os != 'Windows'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: .cache/aurotrone-vitest-fs-cache
+        path: .cache/max-vitest-fs-cache
         # v5 uses workspace-relative archive members across runner layouts.
         key: ${{ github.repository }}-vitest-fs-v5-protected-${{ runner.os }}-${{ runner.arch }}-node-${{ inputs.node-version }}-${{ steps.vitest-cache-generation.outputs.value }}-${{ github.run_id }}-${{ github.run_attempt }}
         restore-keys: |
@@ -375,8 +375,8 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        cache_root="$GITHUB_WORKSPACE/.cache/aurotrone-vitest-fs-cache"
-        generation_file="$cache_root/.aurotrone-transform-generation"
+        cache_root="$GITHUB_WORKSPACE/.cache/max-vitest-fs-cache"
+        generation_file="$cache_root/.max-transform-generation"
         mkdir -p "$cache_root"
         cache_generation=""
         if [[ -f "$generation_file" ]]; then
@@ -400,15 +400,15 @@ runs:
           "$CACHE_RESTORED" "$cache_local" "$CACHE_GENERATION" "$CACHE_RUNNER_ENVIRONMENT"
         # The shard runner treats this as a persistent root and assigns one
         # isolated subdirectory per concurrent Vitest worker.
-        echo "AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT=$cache_root" >> "$GITHUB_ENV"
-        echo "AUROTRONE_VITEST_FS_MODULE_CACHE_WRITER=$CACHE_WRITER" >> "$GITHUB_ENV"
+        echo "MAX_VITEST_FS_MODULE_CACHE_ROOT=$cache_root" >> "$GITHUB_ENV"
+        echo "MAX_VITEST_FS_MODULE_CACHE_WRITER=$CACHE_WRITER" >> "$GITHUB_ENV"
 
     - name: Restore Node compile cache
       id: node-compile-cache
       if: inputs.cache-mode != 'off' && (inputs.node-compile-cache == 'true' || inputs.restore-test-caches == 'true') && runner.os != 'Windows'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: .cache/aurotrone-node-compile-cache
+        path: .cache/max-node-compile-cache
         # The warmer compiles build tools and test orchestration into one seed.
         # v4 uses workspace-relative archive members across runner layouts.
         key: ${{ github.repository }}-node-compile-v4-test-protected-${{ runner.os }}-${{ runner.arch }}-node-${{ inputs.node-version }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -420,11 +420,11 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        cache_root="$GITHUB_WORKSPACE/.cache/aurotrone-node-compile-cache"
+        cache_root="$GITHUB_WORKSPACE/.cache/max-node-compile-cache"
         mkdir -p "$cache_root"
         echo "NODE_COMPILE_CACHE=$cache_root" >> "$GITHUB_ENV"
         echo "NODE_COMPILE_CACHE_PORTABLE=1" >> "$GITHUB_ENV"
-        echo "AUROTRONE_NODE_COMPILE_CACHE_WRITER=0" >> "$GITHUB_ENV"
+        echo "MAX_NODE_COMPILE_CACHE_WRITER=0" >> "$GITHUB_ENV"
 
     - name: Capture node path
       shell: bash
@@ -522,7 +522,7 @@ runs:
         # The worker owner validates source, toolchain, topology, output bytes,
         # and the exact checkout/slot path before reuse. A mismatch builds fresh.
         # Cold runners avoid cache sealing work when no shared seed exists.
-        echo "AUROTRONE_VITEST_WORKER_CACHE=1" >> "$GITHUB_ENV"
+        echo "MAX_VITEST_WORKER_CACHE=1" >> "$GITHUB_ENV"
 
     - name: Restore build-all cache
       id: build-all-cache

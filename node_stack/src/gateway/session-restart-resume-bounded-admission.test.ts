@@ -1,5 +1,5 @@
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { createSubagentRunRecord } from "../agents/subagent-test-fixtures.test-helpers.js";
@@ -12,7 +12,7 @@ import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sql
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { createAgentDatabaseStartupObservation } from "../state/agent-database-startup-observation.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { decideChannelOwnerPrincipal } from "./operator-admission.js";
 import { captureChannelOperatorRunAuthority } from "./operator-run-authority.js";
 import { captureQueuedOperatorRecoverySource } from "./operator-run-recovery-source.js";
@@ -26,7 +26,7 @@ it(
   "admits independent sessions during a stalled admission and retries only pending markers after restart",
   { timeout: 20_000 },
   ({ signal }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       let cfg = {
         agents: { entries: { main: {} }, defaults: { maxConcurrent: 1 } },
         commands: { ownerAllowFrom: ["telegram:111", "telegram:222"] },
@@ -182,7 +182,7 @@ it(
 );
 
 it("uses one slot for shared child custody while independent recovery proceeds", ({ signal }) =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const key = (name: string) => `agent:main:${name}`;

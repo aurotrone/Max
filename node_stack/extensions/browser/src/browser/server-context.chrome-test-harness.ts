@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { installChromeUserDataDirHooks } from "./chrome-user-data-dir.test-harness.js";
 
-const chromeUserDataDir = { dir: "/tmp/aurotrone" };
+const chromeUserDataDir = { dir: "/tmp/max" };
 installChromeUserDataDirHooks(chromeUserDataDir);
 
 vi.mock("./chrome.diagnostics.js", () => ({
@@ -35,12 +35,12 @@ vi.mock("./chrome.js", () => ({
   isChromeCdpReady: vi.fn(async () => true),
   isChromeReachable: vi.fn(async () => true),
   inspectLocalChromeHeadlessMode: vi.fn(async () => undefined),
-  launchAurotroneChrome: vi.fn(async () => {
+  launchMaxChrome: vi.fn(async () => {
     throw new Error("unexpected launch");
   }),
-  resolveAurotroneUserDataDir: vi.fn(() => chromeUserDataDir.dir),
-  stopOwnedAurotroneChrome: vi.fn<typeof import("./chrome.js").stopOwnedAurotroneChrome>(
+  resolveMaxUserDataDir: vi.fn(() => chromeUserDataDir.dir),
+  stopOwnedMaxChrome: vi.fn<typeof import("./chrome.js").stopOwnedMaxChrome>(
     async () => ({ status: "not-running" }),
   ),
-  stopAurotroneChrome: vi.fn(async () => {}),
+  stopMaxChrome: vi.fn(async () => {}),
 }));

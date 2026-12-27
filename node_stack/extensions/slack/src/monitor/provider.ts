@@ -1,23 +1,23 @@
 import type { RequestListener } from "node:http";
 import { WebClient } from "@slack/web-api";
-import { waitUntilAbort } from "aurotrone/plugin-sdk/channel-outbound";
+import { waitUntilAbort } from "max/plugin-sdk/channel-outbound";
 import {
   createLazyRuntimeModule,
   createLazyRuntimeSurface,
-} from "aurotrone/plugin-sdk/lazy-runtime";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/lazy-runtime";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
 import {
   warn,
   computeBackoff,
   createNonExitingRuntime,
   sleepWithAbort,
   type RuntimeEnv,
-} from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+} from "max/plugin-sdk/runtime-env";
+import { normalizeResolvedSecretInputString } from "max/plugin-sdk/secret-input";
 import {
   asNonArrayRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { resolveSlackAccount } from "../accounts.js";
 import { isSlackAnyNativeApprovalClientEnabled } from "../approval-native-gates.js";
 import {

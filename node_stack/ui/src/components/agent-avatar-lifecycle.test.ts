@@ -18,7 +18,7 @@ const fixtures = [
   {
     name: "agent select",
     create(this: void) {
-      const element = document.createElement("aurotrone-agent-select");
+      const element = document.createElement("max-agent-select");
       element.options = [option];
       element.value = option.value;
       return {
@@ -32,7 +32,7 @@ const fixtures = [
   {
     name: "agent avatar",
     create(this: void) {
-      const element = document.createElement("aurotrone-agent-avatar");
+      const element = document.createElement("max-agent-avatar");
       element.option = option;
       return {
         element,

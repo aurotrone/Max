@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { closeSync, fstatSync, type Stats } from "node:fs";
 import path from "node:path";
-import { readFileWindowFullySync } from "@aurotrone/fs-safe/advanced";
-import type { FeatureInvocationContext } from "aurotrone/plugin-sdk/feature-plugin";
+import { readFileWindowFullySync } from "@max/fs-safe/advanced";
+import type { FeatureInvocationContext } from "max/plugin-sdk/feature-plugin";
 import { Check } from "typebox/value";
 import { attachmentWorkspace } from "./access.js";
 import {
@@ -48,7 +48,7 @@ async function withWorkspaceFile<T>(
     );
   }
   const { describeRootFileOpenFailure, isPathInside, openRootFile } =
-    await import("aurotrone/plugin-sdk/file-access-runtime");
+    await import("max/plugin-sdk/file-access-runtime");
   const filePath = path.resolve(workspace, relative);
   if (!isPathInside(workspace, filePath)) {
     throw new Error(

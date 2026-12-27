@@ -1,11 +1,11 @@
 import type { Command } from "commander";
-import { redactCdpUrl } from "aurotrone/plugin-sdk/browser-cdp";
-import { inheritOptionFromParent } from "aurotrone/plugin-sdk/cli-runtime";
-import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { isLoopbackHost } from "aurotrone/plugin-sdk/gateway-runtime";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { danger, defaultRuntime, info } from "aurotrone/plugin-sdk/runtime-env";
-import { shortenHomePath } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { redactCdpUrl } from "max/plugin-sdk/browser-cdp";
+import { inheritOptionFromParent } from "max/plugin-sdk/cli-runtime";
+import { getAsyncWorkSignal } from "max/plugin-sdk/concurrency-runtime";
+import { isLoopbackHost } from "max/plugin-sdk/gateway-runtime";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import { danger, defaultRuntime, info } from "max/plugin-sdk/runtime-env";
+import { shortenHomePath } from "max/plugin-sdk/text-utility-runtime";
 import { formatBrowserGraphicsSummary } from "../browser/chrome.graphics.js";
 import type {
   BrowserCreateProfileResult,
@@ -89,7 +89,7 @@ async function runBrowserToggle(
   if (printJsonResult(parent, status)) {
     return;
   }
-  const name = status.profile ?? "aurotrone";
+  const name = status.profile ?? "max";
   const headlessLabel = params.path === "/start" && status.headless ? " (headless)" : "";
   defaultRuntime.log(info(`🦞 browser [${name}] running: ${status.running}${headlessLabel}`));
 }
@@ -121,7 +121,7 @@ function formatBrowserDoctorGatewayError(error: unknown): string {
     (error.name === "GatewaySecretRefUnavailableError" ||
       (error as Error & { code?: unknown }).code === "GATEWAY_SECRET_REF_UNAVAILABLE")
   ) {
-    return "Gateway auth SecretRef is unavailable in this command path; browser doctor cannot reach the admin-scoped browser.request endpoint. Set AUROTRONE_GATEWAY_TOKEN or AUROTRONE_GATEWAY_PASSWORD, then retry.";
+    return "Gateway auth SecretRef is unavailable in this command path; browser doctor cannot reach the admin-scoped browser.request endpoint. Set MAX_GATEWAY_TOKEN or MAX_GATEWAY_PASSWORD, then retry.";
   }
   return String(error);
 }
@@ -174,7 +174,7 @@ async function runBrowserDoctor(
   checks.push({
     name: "profile",
     ok: true,
-    detail: `${status.profile ?? "aurotrone"} (${usesChromeMcpTransport(status) ? "chrome-mcp" : (status.transport ?? "cdp")})`,
+    detail: `${status.profile ?? "max"} (${usesChromeMcpTransport(status) ? "chrome-mcp" : (status.transport ?? "cdp")})`,
   });
   const executableFailure =
     !status.running &&
@@ -192,7 +192,7 @@ async function runBrowserDoctor(
       ? `running${status.cdpReady === false ? ", CDP not ready" : ""}`
       : executableFailure
         ? `not running; Chromium executable: ${executableFailure}`
-        : "not running; run `aurotrone browser start`",
+        : "not running; run `max browser start`",
   });
   const extensionVersionCheck = report.checks.find((check) => check.id === "extension-version");
   if (extensionVersionCheck) {
@@ -333,7 +333,7 @@ export function registerBrowserManageCommands(
         const detectedDisplay = detectedPath ? shortenHomePath(detectedPath) : "auto";
         defaultRuntime.log(
           [
-            `profile: ${status.profile ?? "aurotrone"}`,
+            `profile: ${status.profile ?? "max"}`,
             `enabled: ${status.enabled}`,
             `running: ${status.running}`,
             `transport: ${
@@ -560,7 +560,7 @@ export function registerBrowserManageCommands(
             const def = p.isDefault ? " [default]" : "";
             const loc = formatBrowserConnectionSummary(p);
             const remote = p.isRemote ? " [remote]" : "";
-            const driver = p.driver !== "aurotrone" ? ` [${p.driver}]` : "";
+            const driver = p.driver !== "max" ? ` [${p.driver}]` : "";
             return `${p.name}: ${status}${tabs}${def}${remote}${driver}\n  ${loc}, color: ${p.color}`;
           }),
       });
@@ -629,7 +629,7 @@ export function registerBrowserManageCommands(
     .option("--color <hex>", "Profile color (hex format, e.g. #0066CC)")
     .option("--cdp-url <url>", "DevTools endpoint URL (http/https/ws/wss)")
     .option("--user-data-dir <path>", "User data dir for existing-session Chromium attach")
-    .option("--driver <driver>", "Profile driver (aurotrone|existing-session). Default: aurotrone")
+    .option("--driver <driver>", "Profile driver (max|existing-session). Default: max")
     .action(
       async (
         opts: {
@@ -645,10 +645,10 @@ export function registerBrowserManageCommands(
         await runBrowserCommand(async () => {
           if (
             opts.driver !== undefined &&
-            opts.driver !== "aurotrone" &&
+            opts.driver !== "max" &&
             opts.driver !== "existing-session"
           ) {
-            throw new Error("--driver must be aurotrone or existing-session");
+            throw new Error("--driver must be max or existing-session");
           }
           const result = await callBrowserRequest<BrowserCreateProfileResult>(parent, {
             method: "POST",

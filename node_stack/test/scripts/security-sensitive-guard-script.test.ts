@@ -16,24 +16,24 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const headSha = "a".repeat(40);
 const author = { id: 1, login: "contributor", type: "User" };
 const approver = { id: 2, login: "maintainer", type: "User" };
-const pullPath = "/repos/aurotrone/aurotrone/pulls/7";
-const marker = "<!-- aurotrone:security-sensitive-guard -->";
+const pullPath = "/repos/max/Max/pulls/7";
+const marker = "<!-- max:security-sensitive-guard -->";
 const requestedAt = "2026-01-01T00:00:00Z";
 const notice = {
   id: 4,
   user: { id: 3, login: "github-actions[bot]", type: "Bot" },
   created_at: requestedAt,
   updated_at: requestedAt,
-  body: `${marker}\n<!-- aurotrone:approval-request ${JSON.stringify({ head: headSha, base: "main" })} -->\nReview this revision.`,
+  body: `${marker}\n<!-- max:approval-request ${JSON.stringify({ head: headSha, base: "main" })} -->\nReview this revision.`,
 };
 const requestNotice = (record: object) => ({
   ...notice,
-  body: `${marker}\n<!-- aurotrone:approval-request ${JSON.stringify(record)} -->`,
+  body: `${marker}\n<!-- max:approval-request ${JSON.stringify(record)} -->`,
 });
 const approval = {
   id: 11,
   user: approver,
-  html_url: "https://github.com/aurotrone/aurotrone/pull/7#issuecomment-11",
+  html_url: "https://github.com/max/Max/pull/7#issuecomment-11",
   body: "/allow-security-sensitive-change",
   created_at: "2026-01-01T00:01:00Z",
   updated_at: "2026-01-01T00:01:00Z",
@@ -92,19 +92,19 @@ function runGuard(options: Options = {}) {
   };
   const routes = {
     [`GET ${pullPath}`]: pr,
-    [`GET /repos/aurotrone/aurotrone/commits/${headSha}/statuses`]: [],
+    [`GET /repos/max/Max/commits/${headSha}/statuses`]: [],
     [`GET ${pullPath}/files`]: files,
     [`GET ${pullPath}/reviews`]: options.reviews ?? [],
-    "GET /repos/aurotrone/aurotrone/issues/7/comments": options.comments ?? [notice],
-    "GET /repos/aurotrone/aurotrone/issues/7/labels": [],
-    "GET /repos/aurotrone/aurotrone/collaborators/contributor/permission": {
+    "GET /repos/max/Max/issues/7/comments": options.comments ?? [notice],
+    "GET /repos/max/Max/issues/7/labels": [],
+    "GET /repos/max/Max/collaborators/contributor/permission": {
       role_name: options.authorRole ?? "read",
     },
-    "GET /repos/aurotrone/aurotrone/collaborators/maintainer/permission": {
+    "GET /repos/max/Max/collaborators/maintainer/permission": {
       role_name: options.approverRole ?? "maintain",
     },
-    "GET /orgs/aurotrone/teams/aurotrone-secops/memberships/contributor": { httpError: 404 },
-    "GET /orgs/aurotrone/teams/aurotrone-secops/memberships/maintainer": { httpError: 404 },
+    "GET /orgs/max/teams/max-secops/memberships/contributor": { httpError: 404 },
+    "GET /orgs/max/teams/max-secops/memberships/maintainer": { httpError: 404 },
     ...options.routes,
   };
   writeFileSync(
@@ -149,9 +149,9 @@ function runGuard(options: Options = {}) {
         GITHUB_TOKEN: "fixture-token",
         GH_APP_TOKEN: "fixture-members-token",
         GITHUB_EVENT_PATH: eventPath,
-        GITHUB_REPOSITORY: "aurotrone/aurotrone",
+        GITHUB_REPOSITORY: "max/Max",
         GITHUB_RUN_ID: "123",
-        AUROTRONE_GUARD_TEST_FIXTURE: fixturePath,
+        MAX_GUARD_TEST_FIXTURE: fixturePath,
       },
     },
   );
@@ -204,8 +204,8 @@ describe("security-sensitive guard entry point", () => {
       authorRole: "maintain",
       comments: [],
       routes: {
-        "POST /repos/aurotrone/aurotrone/issues/7/comments": { httpError: 403 },
-        "POST /repos/aurotrone/aurotrone/issues/7/labels": { httpError: 403 },
+        "POST /repos/max/Max/issues/7/comments": { httpError: 403 },
+        "POST /repos/max/Max/issues/7/labels": { httpError: 403 },
       },
     });
     expect(result.status, result.stderr).toBe(0);
@@ -228,7 +228,7 @@ describe("security-sensitive guard entry point", () => {
       {
         ...command({}),
         routes: {
-          "GET /repos/aurotrone/aurotrone/collaborators/maintainer/permission": { httpError: 404 },
+          "GET /repos/max/Max/collaborators/maintainer/permission": { httpError: 404 },
         },
       },
     ],
@@ -243,7 +243,7 @@ describe("security-sensitive guard entry point", () => {
     ["a contributor's copied notice", afterNotice({ user: author })],
     [
       "a malformed request record",
-      afterNotice({ body: `${marker}\n<!-- aurotrone:approval-request { -->` }),
+      afterNotice({ body: `${marker}\n<!-- max:approval-request { -->` }),
     ],
     [
       "a future request timestamp",

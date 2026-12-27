@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "./config.js";
+import type { MaxConfig } from "./config.js";
 import { resolveChannelImplicitMentions } from "./implicit-mentions.js";
 import { ChannelsSchema } from "./zod-schema.channels-config.js";
 
@@ -55,7 +55,7 @@ describe("resolveChannelImplicitMentions", () => {
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     expect(
       resolveChannelImplicitMentions({ cfg, channel: "mattermost", accountId: "work" }),

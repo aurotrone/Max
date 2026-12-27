@@ -1,9 +1,9 @@
 import type {
   AnyAgentTool,
-  AurotronePluginApi,
-  AurotronePluginToolContext,
-} from "aurotrone/plugin-sdk/core";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+  MaxPluginApi,
+  MaxPluginToolContext,
+} from "max/plugin-sdk/core";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { startWebLoginWithQr, waitForWebLogin } from "../login-qr-api.js";
 import { registerWhatsAppLoginTool } from "./agent-tools-login.js";
@@ -18,8 +18,8 @@ const waitForWebLoginMock = vi.mocked(waitForWebLogin);
 const cyclicAction: Record<string, unknown> = {};
 cyclicAction.self = cyclicAction;
 
-function resolveRegisteredLoginTool(context: AurotronePluginToolContext): AnyAgentTool | null {
-  const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
+function resolveRegisteredLoginTool(context: MaxPluginToolContext): AnyAgentTool | null {
+  const registerTool = vi.fn<MaxPluginApi["registerTool"]>();
   const api = createTestPluginApi({ registerTool });
   registerWhatsAppLoginTool(api);
   const factory = registerTool.mock.calls[0]?.[0];
@@ -38,7 +38,7 @@ function resolveRegisteredLoginTool(context: AurotronePluginToolContext): AnyAge
   return tool ?? null;
 }
 
-function createOwnerLoginTool(context: AurotronePluginToolContext = { senderIsOwner: true }) {
+function createOwnerLoginTool(context: MaxPluginToolContext = { senderIsOwner: true }) {
   const tool = resolveRegisteredLoginTool(context);
   if (!tool) {
     throw new Error("expected WhatsApp login tool for owner sender");
@@ -70,7 +70,7 @@ describe("createWhatsAppLoginTool", () => {
           name: "ToolAuthorizationError",
           status: 403,
           message:
-            "Aurotrone didn’t run WhatsApp login. This turn doesn’t have Gateway owner authority. Ask the Gateway owner to run it. Do not retry whatsapp_login.",
+            "Max didn’t run WhatsApp login. This turn doesn’t have Gateway owner authority. Ask the Gateway owner to run it. Do not retry whatsapp_login.",
         });
       }
       expect(startWebLoginWithQrMock).not.toHaveBeenCalled();

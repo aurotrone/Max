@@ -2,7 +2,7 @@
 import {
   DEFAULT_PREAUTH_HANDSHAKE_TIMEOUT_MS,
   PROTOCOL_VERSION,
-} from "@aurotrone/gateway-client/browser";
+} from "@max/gateway-client/browser";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as remoteIngress from "../app/remote-ingress.ts";
 import * as nodes from "../lib/nodes/index.ts";

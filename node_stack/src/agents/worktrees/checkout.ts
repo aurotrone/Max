@@ -6,7 +6,7 @@ import { readGitMetadataDirectories } from "../../infra/git-root.js";
 import { lstatIfExists } from "../../infra/path-existence.js";
 import { isSqliteLockError } from "../../infra/sqlite-error-diagnostics.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
-import { AurotroneStateLeaseError } from "../../state/aurotrone-state-lease-error.js";
+import { MaxStateLeaseError } from "../../state/max-state-lease-error.js";
 import { estimateWorktreeCheckoutTransitionBytes } from "./capacity.js";
 import { withWorktreeGitConfig } from "./checkout-git-config.js";
 import { prepareWorktreePromptFiles } from "./checkout-inputs.js";
@@ -111,7 +111,7 @@ function checkoutGitOptions(options: CheckoutOptions, cloneBytes?: number): GitC
 }
 
 // Templates are Gateway-owned, read-only snapshot sources. Accepted: a template modified on
-// disk outside Aurotrone produces a wrong checkout until background refresh replaces it.
+// disk outside Max produces a wrong checkout until background refresh replaces it.
 export async function readReadyManagedTemplate(
   options: Pick<
     CheckoutOptions,
@@ -900,8 +900,8 @@ export async function addManagedWorktree(input: CheckoutOptions): Promise<Checko
       cause: failures[0],
     });
     const primary = failures[0];
-    if (primary instanceof AurotroneStateLeaseError) {
-      throw new AurotroneStateLeaseError(primary.message, { code: primary.code, cause: failure });
+    if (primary instanceof MaxStateLeaseError) {
+      throw new MaxStateLeaseError(primary.message, { code: primary.code, cause: failure });
     }
     throw failure;
   }

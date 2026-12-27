@@ -1,6 +1,6 @@
 import { sanitizeForLog } from "../../../../packages/terminal-core/src/ansi.js";
 import { ensureOpenDmPolicyAllowFromWildcard } from "../../../channels/plugins/dm-access.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { getDoctorChannelCapabilities } from "../channel-capabilities.js";
 import { iterateDoctorChannelAccounts } from "./allowlist.js";
 
@@ -17,8 +17,8 @@ export function collectOpenPolicyAllowFromWarnings(params: {
   ];
 }
 
-export function maybeRepairOpenPolicyAllowFrom(cfg: AurotroneConfig): {
-  config: AurotroneConfig;
+export function maybeRepairOpenPolicyAllowFrom(cfg: MaxConfig): {
+  config: MaxConfig;
   changes: string[];
 } {
   const channels = cfg.channels;

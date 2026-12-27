@@ -9,15 +9,15 @@ const { createTempDir } = createScriptTestHarness();
 
 describe("linkSourcePluginDependencies", () => {
   it.each([true, false])("preserves plugin dependencies (checkout host: %s)", (checkoutHost) => {
-    const root = fs.realpathSync(createTempDir("aurotrone-plugin-dependency-links-"));
+    const root = fs.realpathSync(createTempDir("max-plugin-dependency-links-"));
     const plugin = path.join(root, "extensions", "x");
     const modules = path.join(plugin, "node_modules");
     const destination = path.join(root, "dist", "extensions", "x", "node_modules");
-    const host = checkoutHost ? root : path.join(root, "installed", "aurotrone");
+    const host = checkoutHost ? root : path.join(root, "installed", "max");
     fs.mkdirSync(modules, { recursive: true });
     fs.writeFileSync(path.join(plugin, "package.json"), "{}");
     for (const [name, target] of [
-      ["aurotrone", host],
+      ["max", host],
       ["ancestor-alias", root],
       ["@fixture/dependency", path.join(root, "payload")],
       [".bin", path.join(root, "launchers")],
@@ -35,9 +35,9 @@ describe("linkSourcePluginDependencies", () => {
     expect(createRequire(path.join(destination, "..", "probe.cjs"))("@fixture/dependency")).toBe(
       "dependency",
     );
-    expect(fs.existsSync(path.join(destination, "aurotrone"))).toBe(!checkoutHost);
+    expect(fs.existsSync(path.join(destination, "max"))).toBe(!checkoutHost);
     if (!checkoutHost) {
-      expect(fs.realpathSync(path.join(destination, "aurotrone"))).toBe(host);
+      expect(fs.realpathSync(path.join(destination, "max"))).toBe(host);
     }
     expect(fs.existsSync(path.join(destination, "ancestor-alias"))).toBe(false);
     expect(fs.realpathSync(path.join(destination, "@fixture", "dependency"))).toBe(
@@ -48,7 +48,7 @@ describe("linkSourcePluginDependencies", () => {
   it.each(["optionalDependencies", "peerDependenciesMeta"])(
     "warns for an unavailable declared optional dependency (%s), preserving usable siblings",
     (field) => {
-      const root = fs.realpathSync(createTempDir("aurotrone-optional-dependency-link-"));
+      const root = fs.realpathSync(createTempDir("max-optional-dependency-link-"));
       const plugin = path.join(root, "extensions/x");
       const modules = path.join(plugin, "node_modules");
       const destination = path.join(root, "dist/extensions/x/node_modules");
@@ -79,7 +79,7 @@ describe("linkSourcePluginDependencies", () => {
   );
 
   it("does not hide unknown filesystem corruption for optional dependencies", () => {
-    const root = fs.realpathSync(createTempDir("aurotrone-invalid-dependency-link-"));
+    const root = fs.realpathSync(createTempDir("max-invalid-dependency-link-"));
     const plugin = path.join(root, "extensions/x");
     const modules = path.join(plugin, "node_modules");
     fs.mkdirSync(modules, { recursive: true });

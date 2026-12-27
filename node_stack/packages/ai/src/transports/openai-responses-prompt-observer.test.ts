@@ -1,4 +1,4 @@
-import type { Context, Model } from "@aurotrone/llm-core";
+import type { Context, Model } from "@max/llm-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   freezeJsonSnapshot,
@@ -195,7 +195,7 @@ describe("OpenAI Responses provider prompt observer", () => {
     const options = { ...sdkOptions, transport: "sse", reasoningEffort: "low" };
     sdkState.outcomes = ["resp_first", "resp_next"].map((id) => fixtures.completedSdkResponse(id));
     const first = await managedResult(model, context, options);
-    expect(first).toHaveProperty("aurotroneResponsesInputReplay.reasoning.prefixHash");
+    expect(first).toHaveProperty("maxResponsesInputReplay.reasoning.prefixHash");
 
     context.messages.push(
       freezeJsonSnapshot(first),
@@ -206,7 +206,7 @@ describe("OpenAI Responses provider prompt observer", () => {
     const encoded = stringify.mock.calls.map(([value]) => value);
     stringify.mockRestore();
 
-    expect(second).toHaveProperty("aurotroneResponsesInputReplay.reasoning.prefixHash");
+    expect(second).toHaveProperty("maxResponsesInputReplay.reasoning.prefixHash");
     expect(encoded.filter((value) => value === nextQuestion)).toHaveLength(1);
     expect(encoded.filter((value) => value === historicalToolText)).toHaveLength(0);
   });
@@ -369,8 +369,8 @@ describe("OpenAI Responses provider prompt observer", () => {
       },
     });
     const options = {
-      aurotroneCodeModeToolSurface: true,
-      aurotroneCodeModeAllowedHostedToolTypes: new Set(["web_search"]),
+      maxCodeModeToolSurface: true,
+      maxCodeModeAllowedHostedToolTypes: new Set(["web_search"]),
       onPayload: async (payload: unknown) => {
         await Promise.resolve();
         const request = payload as { metadata?: Record<string, string> };

@@ -486,7 +486,7 @@ select.settings-select {
     min-height: var(--settings-control-height);
   }
 
-  :root aurotrone-sessions-page .hub-page-header__actions {
+  :root max-sessions-page .hub-page-header__actions {
     min-block-size: var(--settings-control-height);
   }
 

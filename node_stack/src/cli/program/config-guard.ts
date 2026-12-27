@@ -20,10 +20,10 @@ import {
 } from "../../plugins/plugin-cache.js";
 import { ExitError, type RuntimeEnv } from "../../runtime.js";
 import {
-  getExistingAurotroneStateSchemaPath,
-  isExistingAurotroneStateSchema,
-} from "../../state/aurotrone-state-db-schema-policy.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  getExistingMaxStateSchemaPath,
+  isExistingMaxStateSchema,
+} from "../../state/max-state-db-schema-policy.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 
 const ALLOWED_INVALID_COMMANDS = new Set(["audit", "doctor", "logs", "health", "help", "status"]);
 const ALLOWED_INVALID_GATEWAY_SUBCOMMANDS = new Set([
@@ -39,7 +39,7 @@ const ALLOWED_INVALID_GATEWAY_SUBCOMMANDS = new Set([
   "restart",
 ]);
 const TRAILING_DOCTOR_HINT =
-  /(;\s*|(?<=[.!?])\s+)(?:re)?run\s+["`]aurotrone doctor(?:\s+--fix)?["`](?:\s+to\s+((?:(?![.!?]\s).)+?))?[.!?]?$/iu;
+  /(;\s*|(?<=[.!?])\s+)(?:re)?run\s+["`]max doctor(?:\s+--fix)?["`](?:\s+to\s+((?:(?![.!?]\s).)+?))?[.!?]?$/iu;
 
 function withoutTrailingDoctorCommand(message: string): string {
   const match = TRAILING_DOCTOR_HINT.exec(message);
@@ -107,7 +107,7 @@ export async function ensureConfigReady(params: {
   const prepareGatewayState =
     commandName === "gateway" &&
     (subcommandName === undefined || subcommandName === "run" || subcommandName.trim() === "");
-  const existingStatePath = getExistingAurotroneStateSchemaPath();
+  const existingStatePath = getExistingMaxStateSchemaPath();
   const isManagedNodeRuntime =
     existingStatePath !== undefined &&
     ((commandName === "node" && subcommandName === "run") || commandName === "connect");
@@ -115,7 +115,7 @@ export async function ensureConfigReady(params: {
     if (!isManagedNodeRuntime) {
       throw new Error("The managed node runtime cannot run shared-state maintenance commands.");
     }
-    if (!isExistingAurotroneStateSchema(resolveAurotroneStateSqlitePath())) {
+    if (!isExistingMaxStateSchema(resolveMaxStateSqlitePath())) {
       throw new Error("The managed node runtime state directory changed after launcher admission.");
     }
   }
@@ -315,11 +315,11 @@ export async function ensureConfigReady(params: {
         ? (await import("../../config/config-write-guard.js")).createConfigMutationError({
             configPath: snapshot.path,
           }).message
-        : commandText(formatCliCommand("aurotrone doctor --fix"));
+        : commandText(formatCliCommand("max doctor --fix"));
     report(`${muted("Fix:")} ${fixHint}`);
   }
   if (!isReadOnlyConfig) {
-    report(`${muted("Inspect:")} ${commandText(formatCliCommand("aurotrone config validate"))}`);
+    report(`${muted("Inspect:")} ${commandText(formatCliCommand("max config validate"))}`);
   }
   if (
     mustBlockInvalid &&

@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import {
   AgentSelectionRequiredError,
@@ -6,7 +6,7 @@ import {
   resolveDefaultAgentId,
   tryResolveLegacyCompatibilityAgentId,
 } from "../../agents/agent-scope.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizeAgentIdSelectorStrict } from "../../routing/session-key.js";
 import { operatorRefusalText } from "../operator-refusal.js";
 import { resolveOperatorRoleAgents } from "../operator-role-policy.js";
@@ -14,7 +14,7 @@ import type { GatewayClient, RespondFn } from "./types.js";
 
 export function refuseAgentOutsideRole(
   client: GatewayClient | null,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   respond: RespondFn,
 ): boolean {
@@ -28,7 +28,7 @@ export function refuseAgentOutsideRole(
 
 export function resolveConfiguredAgentIdOrRespondError(
   rawAgentId: string,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   respond: RespondFn,
   client: GatewayClient | null,
 ): string | null {
@@ -47,7 +47,7 @@ export function resolveConfiguredAgentIdOrRespondError(
 export function resolveAgentIdOrRespondError(params: {
   rawAgentId: unknown;
   respond: RespondFn;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }) {
   const knownAgents = listAgentIds(params.cfg);
   const requestedAgentId = normalizeOptionalString(params.rawAgentId) ?? "";

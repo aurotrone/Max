@@ -19,20 +19,20 @@ async function seed() {
   const count = Number(values.sessions);
   assert.ok(Number.isSafeInteger(count) && count > 0 && count <= 200);
   assert.ok(
-    process.env.AUROTRONE_CONFIG_PATH && process.env.AUROTRONE_STATE_DIR,
+    process.env.MAX_CONFIG_PATH && process.env.MAX_STATE_DIR,
     "An explicit synthetic config and state directory are required",
   );
   const [agentDb, stateDb, { writeSessionEntry }, { normalizeSessionDeliveryState }] =
     await Promise.all([
-      import("../../src/state/aurotrone-agent-db.js"),
-      import("../../src/state/aurotrone-state-db.js"),
+      import("../../src/state/max-agent-db.js"),
+      import("../../src/state/max-state-db.js"),
       import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
       import("../../src/utils/delivery-context.shared.js"),
     ]);
   try {
     const now = Date.now();
-    mkdirSync(process.env.AUROTRONE_STATE_DIR, { recursive: true });
-    agentDb.runAurotroneAgentWriteTransaction(
+    mkdirSync(process.env.MAX_STATE_DIR, { recursive: true });
+    agentDb.runMaxAgentWriteTransaction(
       (database) => {
         for (const { sessionId, sessionKey, to } of createDeliveryRecoveryFixtures(count)) {
           writeSessionEntry(database, sessionKey, {
@@ -49,8 +49,8 @@ async function seed() {
     console.log(JSON.stringify({ sessions: count }));
   } finally {
     await Promise.all([
-      agentDb.closeAurotroneAgentDatabasesAsync(),
-      stateDb.closeAurotroneStateDatabaseAsync(),
+      agentDb.closeMaxAgentDatabasesAsync(),
+      stateDb.closeMaxStateDatabaseAsync(),
     ]);
   }
 }

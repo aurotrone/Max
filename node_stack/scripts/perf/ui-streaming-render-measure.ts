@@ -47,7 +47,7 @@ if (
 const artifactDir = createControlUiE2eArtifactDir("stream", values.output);
 const html = await readFile(path.join(values["bundle-dir"], "index.html"), "utf8");
 const rawBuild = html.match(
-  /globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
+  /globalThis\.MAX_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
 )?.[1];
 if (!rawBuild) {
   throw new Error("Production bundle has no build identity");
@@ -122,12 +122,12 @@ try {
   await page.goto(controlUiSessionUrl(server.baseUrl, sessionKey));
   console.log("Chat navigation complete");
   await gateway.waitForRequest("sessions.messages.subscribe");
-  const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+  const pane = page.locator('max-chat-pane[aria-hidden="false"]');
   console.log("Warming retained runs");
   await page.evaluate(
     async ({ sessionKey: targetSessionKey, retainedRunCount: targetRunCount }) => {
       // SAFETY: installMockGateway installs this fixture before navigation.
-      const fixture = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
+      const fixture = (window as MockGatewayWindow).maxControlUiE2eGateway;
       if (!fixture) {
         throw new Error("Synthetic Gateway missing");
       }
@@ -214,12 +214,12 @@ try {
       mode,
     }) => {
       // SAFETY: installMockGateway installs this fixture before navigation.
-      const fixture = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
+      const fixture = (window as MockGatewayWindow).maxControlUiE2eGateway;
       if (!fixture) {
         throw new Error("Synthetic Gateway missing");
       }
-      const thread = document.querySelector('aurotrone-chat-pane[aria-hidden="false"] .chat-thread');
-      const sidebar = document.querySelector("aurotrone-app-sidebar");
+      const thread = document.querySelector('max-chat-pane[aria-hidden="false"] .chat-thread');
+      const sidebar = document.querySelector("max-app-sidebar");
       if (!thread || !sidebar) {
         throw new Error("Measured surfaces are not mounted");
       }

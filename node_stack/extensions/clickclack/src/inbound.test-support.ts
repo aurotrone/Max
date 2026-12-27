@@ -1,7 +1,7 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import type { PluginStateSyncKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { buildAgentSessionKey, resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import type { PluginStateSyncKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
+import { buildAgentSessionKey, resolveAgentRoute } from "max/plugin-sdk/routing";
 import { vi } from "vitest";
 import { resolveClickClackAccount } from "./accounts.js";
 import type { ClickClackDiscussionBinding } from "./discussions/binding-store.js";
@@ -70,7 +70,7 @@ export const createInboundDiscussionBinding = (
   agentId: "research",
   sessionId: "session-id",
   serverBaseUrl: "http://127.0.0.1:8080",
-  externalRef: "aurotrone:test:research",
+  externalRef: "max:test:research",
   externalUrl: "",
   workspaceRef: "wsp_1",
   workspaceId: "wsp_1",
@@ -113,7 +113,7 @@ export const createInboundAuthor = (overrides: Partial<ClickClackUser> = {}): Cl
   id: "usr_owner",
   kind: "human",
   display_name: "Peter",
-  handle: "aurotrone",
+  handle: "max",
   avatar_url: "",
   created_at: "2026-05-09T12:00:00.000Z",
   ...overrides,

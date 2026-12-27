@@ -12,7 +12,7 @@ function usage(): string {
   return [
     "Usage: node --import tsx scripts/test-force.ts",
     "",
-    "Clears the configured Aurotrone gateway port, then runs the local test suite.",
+    "Clears the configured Max gateway port, then runs the local test suite.",
     "",
     "Options:",
     "  -h, --help    Show this help.",
@@ -50,13 +50,13 @@ async function killGatewayListeners(port: number): Promise<PortProcess[]> {
 
 function runTests() {
   const isolatedLock =
-    process.env.AUROTRONE_GATEWAY_LOCK ??
-    path.join(os.tmpdir(), `aurotrone-gateway.lock.test.${Date.now()}`);
+    process.env.MAX_GATEWAY_LOCK ??
+    path.join(os.tmpdir(), `max-gateway.lock.test.${Date.now()}`);
   const result = spawnSync(process.execPath, ["--import", "tsx", "scripts/test-projects.mts"], {
     stdio: "inherit",
     env: {
       ...process.env,
-      AUROTRONE_GATEWAY_LOCK: isolatedLock,
+      MAX_GATEWAY_LOCK: isolatedLock,
     },
   });
   if (result.error) {

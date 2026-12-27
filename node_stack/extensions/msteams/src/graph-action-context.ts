@@ -1,7 +1,7 @@
 import type {
   ChannelMessageActionAdapter,
   ChannelMessageActionName,
-} from "aurotrone/plugin-sdk/channel-contract";
+} from "max/plugin-sdk/channel-contract";
 import { runWithMSTeamsGraphRequestCurrentness } from "./graph.js";
 
 export const MSTEAMS_GROUP_MANAGEMENT_ACTIONS = new Set<ChannelMessageActionName>([

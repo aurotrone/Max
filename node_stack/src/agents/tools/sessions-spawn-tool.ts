@@ -89,7 +89,7 @@ const UNSUPPORTED_SESSIONS_SPAWN_PARAM_KEYS = [
   "reply_to",
 ] as const;
 const ONE_SHOT_UNCOLLECTABLE_SPAWN_ERROR =
-  'sessions_spawn: this run ends when it answers, so it can only start runtime="subagent" children in mode="run" that report back to it. Thread, visible, session-mode, ACP and expectsCompletionMessage=false children need a later turn: start that work from a Gateway session (aurotrone agent without --local) or a cron job.';
+  'sessions_spawn: this run ends when it answers, so it can only start runtime="subagent" children in mode="run" that report back to it. Thread, visible, session-mode, ACP and expectsCompletionMessage=false children need a later turn: start that work from a Gateway session (max agent without --local) or a cron job.';
 const loadAcpSpawnModule = createLazyPromise(() => import("../subagents/spawn/acp-spawn.js"));
 const loadSubagentSpawnModule = createLazyPromise(
   () => import("../subagents/spawn/subagent-spawn.js"),

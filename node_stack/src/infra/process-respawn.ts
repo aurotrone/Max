@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { isSupported as isSystemdSupported } from "@aurotrone/proc-safe/systemd";
-import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
+import { isSupported as isSystemdSupported } from "@max/proc-safe/systemd";
+import { resolveMaxCliInvocation } from "../../cli-invocation.mjs";
 import { scheduleDetachedLaunchdRestartHandoff } from "../daemon/launchd-restart-handoff.js";
 import { isNodeRuntime } from "../daemon/runtime-binary.js";
 import { mergeGatewayServiceEnv } from "../daemon/service-env-merge.js";
@@ -10,7 +10,7 @@ import {
   readWindowsTaskSupervisorRestartExitCode,
 } from "../daemon/windows-task-supervisor-contract.js";
 import { runWithGatewayIndependentRootWorkAdmission } from "../process/gateway-work-admission.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   probeChildRuntimeExecutable,
   registerChildRuntimeRecovery,
@@ -31,9 +31,9 @@ import {
   EXTERNAL_SUPERVISOR_UPDATE_REQUIRED_REASON,
   isGatewayExternallySupervised,
 } from "./gateway-supervision.js";
-import { rewritePnpmVersionedAurotroneEntryPath } from "./aurotrone-root.js";
+import { rewritePnpmVersionedMaxEntryPath } from "./max-root.js";
 import type { GatewayRestartIntent } from "./restart-lifecycle.types.js";
-import { requestGatewayRestartWithSignalAdmission, triggerAurotroneRestart } from "./restart.js";
+import { requestGatewayRestartWithSignalAdmission, triggerMaxRestart } from "./restart.js";
 import { detectGatewayRespawnSupervisor, type RespawnSupervisor } from "./supervisor-markers.js";
 
 type GatewayRespawnResult = {
@@ -53,7 +53,7 @@ type GatewayRespawnOptions = {
 };
 
 function assertGatewayRespawnOutsideMaintenance(env: NodeJS.ProcessEnv): void {
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   assertPersistedStateDatabaseAccessAllowed({
     databasePath,
     ownerPath: resolveStateOwnerIdentity(databasePath).ownerPath,
@@ -72,10 +72,10 @@ export type GatewayRestartDecision =
     };
 
 export function resolveGatewayRestartDecision(): GatewayRestartDecision {
-  if (process.env.AUROTRONE_LAUNCHER_IPC === "1") {
+  if (process.env.MAX_LAUNCHER_IPC === "1") {
     return { mode: "supervised", supervisor: "launcher" };
   }
-  if (isTruthyEnvValue(process.env.AUROTRONE_NO_RESPAWN)) {
+  if (isTruthyEnvValue(process.env.MAX_NO_RESPAWN)) {
     return { mode: "disabled", reason: "no-respawn" };
   }
   const supervisor = detectGatewayRespawnSupervisor(process.env);
@@ -104,7 +104,7 @@ export function resolveGatewayUpdateRefusal(): { reason: string; message: string
     return {
       reason: "restart-unavailable",
       message:
-        "This Gateway cannot restart because AUROTRONE_NO_RESPAWN is enabled. Stop the Gateway, run aurotrone update, then start it again. To allow updates from the Gateway, relaunch it without AUROTRONE_NO_RESPAWN.",
+        "This Gateway cannot restart because MAX_NO_RESPAWN is enabled. Stop the Gateway, run max update, then start it again. To allow updates from the Gateway, relaunch it without MAX_NO_RESPAWN.",
     };
   }
   return undefined;
@@ -297,7 +297,7 @@ export function restartGatewayProcessWithFreshPid(
         exitCode,
       };
     }
-    const restart = triggerAurotroneRestart();
+    const restart = triggerMaxRestart();
     if (!restart.ok) {
       return {
         mode: "failed",
@@ -313,13 +313,13 @@ export function respawnGatewayProcessForUpdate(
 ): GatewayUpdateRespawnResult {
   const decision = opts.decision ?? resolveGatewayRestartDecision();
   if (decision.mode === "disabled" && decision.reason === "no-respawn") {
-    return { mode: "disabled", detail: "AUROTRONE_NO_RESPAWN" };
+    return { mode: "disabled", detail: "MAX_NO_RESPAWN" };
   }
   try {
     const env = opts.env ? { ...process.env, ...opts.env } : process.env;
     const [entryArg, ...entryArgs] = process.argv.slice(1);
-    const invocation = resolveAurotroneCliInvocation({
-      entryPath: entryArg ? rewritePnpmVersionedAurotroneEntryPath(entryArg) : undefined,
+    const invocation = resolveMaxCliInvocation({
+      entryPath: entryArg ? rewritePnpmVersionedMaxEntryPath(entryArg) : undefined,
       args: entryArgs,
     });
     assertGatewayRespawnOutsideMaintenance(env);

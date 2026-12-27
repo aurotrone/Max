@@ -74,7 +74,7 @@ vi.mock("../plugins/cli.js", () => ({
 
 async function runCompletion(args: string[]): Promise<Command> {
   const { registerCompletionCli } = await import("./completion-cli.js");
-  const program = new Command().name("aurotrone");
+  const program = new Command().name("max");
   registerCompletionCli(program);
   await program.parseAsync(["completion", ...args], { from: "user" });
   return program;
@@ -87,7 +87,7 @@ async function writeCache(shell: CompletionShell): Promise<string> {
 }
 
 async function seedCache(shell: CompletionShell = "zsh", contents = "# previous completion\n") {
-  const cachePath = resolveCompletionCachePath(shell, "aurotrone");
+  const cachePath = resolveCompletionCachePath(shell, "max");
   const cacheDir = path.dirname(cachePath);
   await fs.mkdir(cacheDir, { recursive: true });
   await fs.writeFile(cachePath, contents, "utf8");
@@ -130,12 +130,12 @@ describe("completion-cli write-state", () => {
   let publishAtomically: PublishOutput;
 
   beforeEach(async () => {
-    const stateDir = tempDirs.make("aurotrone-completion-state-");
-    const homeDir = tempDirs.make("aurotrone-completion-home-");
+    const stateDir = tempDirs.make("max-completion-state-");
+    const homeDir = tempDirs.make("max-completion-home-");
     for (const [name, value] of Object.entries({
       HOME: homeDir,
       USERPROFILE: homeDir,
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_STATE_DIR: stateDir,
       XDG_CONFIG_HOME: undefined,
       ZDOTDIR: undefined,
     })) {
@@ -170,9 +170,9 @@ describe("completion-cli write-state", () => {
       if (malformed) {
         await seedCache(shell);
       }
-      const hook = `[ -f '${resolveCompletionCachePath(shell, "aurotrone")}' ] && source '${resolveCompletionCachePath(shell, "aurotrone")}'`;
+      const hook = `[ -f '${resolveCompletionCachePath(shell, "max")}' ] && source '${resolveCompletionCachePath(shell, "max")}'`;
       const original = Buffer.from(
-        malformed ? `# caf\xe9\n# Aurotrone Completion\n${hook}\n` : "# existing shell settings\n",
+        malformed ? `# caf\xe9\n# Max Completion\n${hook}\n` : "# existing shell settings\n",
         "latin1",
       );
       await fs.writeFile(profilePath, original);
@@ -190,12 +190,12 @@ describe("completion-cli write-state", () => {
       const lines = formatCliFailureLines({
         title: "The CLI command failed.",
         error: caught,
-        argv: ["node", "aurotrone", "completion", "--shell", shell, "--install", "--yes"],
+        argv: ["node", "max", "completion", "--shell", shell, "--install", "--yes"],
       });
       expect(lines.join("\n")).toMatch(
         malformed
           ? /left untouched[\s\S]*load the prepared cache/
-          : /aurotrone completion --write-state/,
+          : /max completion --write-state/,
       );
       expect(lines.join("\n")).not.toContain("doctor");
       await expect(fs.readFile(profilePath)).resolves.toEqual(original);
@@ -255,7 +255,7 @@ describe("completion-cli write-state", () => {
   it.skipIf(process.platform === "win32")(
     "rejects a symlinked completion cache directory without writing into its target",
     async () => {
-      const cachePath = resolveCompletionCachePath("zsh", "aurotrone");
+      const cachePath = resolveCompletionCachePath("zsh", "max");
       const cacheDir = path.dirname(cachePath);
       const protectedDir = path.join(path.dirname(cacheDir), "protected-directory");
       await fs.mkdir(protectedDir, { recursive: true });
@@ -337,7 +337,7 @@ describe("completion-cli write-state", () => {
         return {};
       });
       await runCompletion(["--shell", "powershell", "--write-state"]);
-      const cachePath = resolveCompletionCachePath("powershell", "aurotrone");
+      const cachePath = resolveCompletionCachePath("powershell", "max");
       const script = (await fs.readFile(cachePath, "utf8")).replace(/^\uFEFF/u, "");
       await fs.writeFile(cachePath, script, "utf8");
       await runCompletion(["--shell", "powershell", "--install", "--yes"]);
@@ -352,7 +352,7 @@ describe("completion-cli write-state", () => {
         $ErrorActionPreference = 'Stop'
         . $env:COMPLETION_FIXTURE_PATH
         $matches = [System.Management.Automation.CommandCompletion]::CompleteInput(
-          'aurotrone --fixture-value caf', 28, $null
+          'max --fixture-value caf', 28, $null
         ).CompletionMatches
         @{
           choices = @($matches | ForEach-Object {
@@ -365,7 +365,7 @@ describe("completion-cli write-state", () => {
         {
           env: {
             ...process.env,
-            COMPLETION_FIXTURE_PATH: resolveCompletionCachePath("powershell", "aurotrone"),
+            COMPLETION_FIXTURE_PATH: resolveCompletionCachePath("powershell", "max"),
           },
           encoding: "utf8",
           timeout: 30_000,
@@ -401,15 +401,15 @@ describe("completion-cli write-state", () => {
     });
     await runCompletion(["--write-state"]);
 
-    const cacheDir = path.dirname(resolveCompletionCachePath("zsh", "aurotrone"));
+    const cacheDir = path.dirname(resolveCompletionCachePath("zsh", "max"));
     expect((await fs.readdir(cacheDir)).toSorted()).toEqual([
-      "aurotrone.bash",
-      "aurotrone.fish",
-      "aurotrone.ps1",
-      "aurotrone.zsh",
+      "max.bash",
+      "max.fish",
+      "max.ps1",
+      "max.zsh",
     ]);
     for (const shell of COMPLETION_SHELLS) {
-      const script = await fs.readFile(resolveCompletionCachePath(shell, "aurotrone"), "utf8");
+      const script = await fs.readFile(resolveCompletionCachePath(shell, "max"), "utf8");
       expect(script, shell).toContain("subcli-ready");
       expect(script, shell).toContain("plugin-ready");
     }
@@ -418,14 +418,14 @@ describe("completion-cli write-state", () => {
 
   it("writes core completion with a warning when invalid config prevents plugin discovery", async () => {
     registerPlugins.mockRejectedValueOnce(
-      createInvalidConfigError("/tmp/aurotrone.json", "- gateway.port: Expected a number"),
+      createInvalidConfigError("/tmp/max.json", "- gateway.port: Expected a number"),
     );
 
     await writeCache("zsh");
 
     await expect(
-      fs.readFile(resolveCompletionCachePath("zsh", "aurotrone"), "utf8"),
-    ).resolves.toContain("#compdef aurotrone");
+      fs.readFile(resolveCompletionCachePath("zsh", "max"), "utf8"),
+    ).resolves.toContain("#compdef max");
     expect(stderrWrites).toHaveBeenCalledWith(
       expect.stringContaining("skipping plugin commands: Invalid config"),
     );
@@ -463,7 +463,7 @@ describe("completion-cli write-state", () => {
       typeof import("./program/register.subclis.js")
     >("./program/register.subclis.js");
     subcliGroups.mockReturnValueOnce(
-      getSubCliCompletionGroups(["node", "aurotrone", "completion", "--write-state"]).filter(
+      getSubCliCompletionGroups(["node", "max", "completion", "--write-state"]).filter(
         ({ name }) => name === "nodes",
       ),
     );
@@ -481,7 +481,7 @@ describe("completion-cli write-state", () => {
 
     expect(registerPlugins).not.toHaveBeenCalled();
     for (const shell of COMPLETION_SHELLS) {
-      const script = await fs.readFile(resolveCompletionCachePath(shell, "aurotrone"), "utf8");
+      const script = await fs.readFile(resolveCompletionCachePath(shell, "max"), "utf8");
       expect(script).toContain("nodes");
       expect(script).toContain("invoke");
       expect(script).not.toContain("plugin-fixture");

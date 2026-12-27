@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { applyPrimaryModel } from "./provider-model-primary.js";
 
-type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+type Defaults = NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>;
 type PrimaryCase = {
   name: string;
   defaults: Defaults;

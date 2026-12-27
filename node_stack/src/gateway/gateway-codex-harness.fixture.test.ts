@@ -38,11 +38,11 @@ describe("native Codex fixture boundaries", () => {
         {
           HOME: root,
           USERPROFILE: root,
-          AUROTRONE_HOME: root,
-          AUROTRONE_STATE_DIR: path.join(root, "source-state"),
-          AUROTRONE_CONFIG_PATH: path.join(root, "source-config.json"),
-          AUROTRONE_LIVE_TEST: "1",
-          AUROTRONE_LIVE_USE_REAL_HOME: undefined,
+          MAX_HOME: root,
+          MAX_STATE_DIR: path.join(root, "source-state"),
+          MAX_CONFIG_PATH: path.join(root, "source-config.json"),
+          MAX_LIVE_TEST: "1",
+          MAX_LIVE_USE_REAL_HOME: undefined,
           CODEX_HOME: customHome ? nativeHome : undefined,
           OPENAI_API_KEY: "synthetic-fixture-key",
           CODEX_API_KEY: "synthetic-codex-key",
@@ -61,7 +61,7 @@ describe("native Codex fixture boundaries", () => {
           expect(process.env.HOME).toBe(callerHome);
           expect(instance.env.HOME).toBe(callerHome);
           expect(instance.env.USERPROFILE).toBe(process.env.USERPROFILE);
-          expect(instance.env.AUROTRONE_HOME).toBe(process.env.AUROTRONE_HOME);
+          expect(instance.env.MAX_HOME).toBe(process.env.MAX_HOME);
           expect(instance.env.CODEX_HOME).toBe(customHome ? nativeHome : undefined);
           const resolvedHome = instance.env.CODEX_HOME ?? path.join(instance.env.HOME!, ".codex");
           for (const [name, contents] of Object.entries(sentinels)) {
@@ -82,7 +82,7 @@ describe("native Codex fixture boundaries", () => {
           expect(instance.stateDir.startsWith(staged.tempHome + path.sep)).toBe(false);
           instance.state.applyEnv();
           expect(process.env.HOME).toBe(callerHome);
-          expect(process.env.AUROTRONE_STATE_DIR).toBe(instance.stateDir);
+          expect(process.env.MAX_STATE_DIR).toBe(instance.stateDir);
           await instanceCleanup.disposeAsync();
           expect(process.env.HOME).toBe(callerHome);
         },

@@ -20,8 +20,8 @@ function candidateFixture(root: string, dependencies: Record<string, string>) {
   mkdirSync(packageDir);
   const tarball = writeTarball(
     root,
-    path.join(packageDir, "aurotrone-current.tgz"),
-    "aurotrone",
+    path.join(packageDir, "max-current.tgz"),
+    "max",
     VERSION,
     {
       bundleDependencies: ["chrome-devtools-mcp"],
@@ -29,7 +29,7 @@ function candidateFixture(root: string, dependencies: Record<string, string>) {
     },
   );
   writeJson(path.join(packageDir, "package-candidate.json"), {
-    name: "aurotrone",
+    name: "max",
     packageSourceSha: "a".repeat(40),
     sha256: sha256(tarball),
     version: VERSION,
@@ -38,8 +38,8 @@ function candidateFixture(root: string, dependencies: Record<string, string>) {
 }
 
 function registryWithAi(root: string) {
-  const registry = registryFixture(root, ["@aurotrone/ai"]);
-  writeTarball(root, registry.tarballPath, "@aurotrone/ai", VERSION, {
+  const registry = registryFixture(root, ["@max/ai"]);
+  writeTarball(root, registry.tarballPath, "@max/ai", VERSION, {
     dependencies: AI_DEPENDENCIES,
   });
   registry.manifest.packages[0]!.sha256 = sha256(registry.tarballPath);
@@ -53,8 +53,8 @@ function readTarballJson(tarball: string, entry: string) {
 
 describe("self-contained candidate package", () => {
   it("bundles unpublished core dependencies from the verified registry", () => {
-    const root = tempDirs.make("aurotrone-self-contained-");
-    const { packageDir } = candidateFixture(root, { "@aurotrone/ai": VERSION, ...AI_DEPENDENCIES });
+    const root = tempDirs.make("max-self-contained-");
+    const { packageDir } = candidateFixture(root, { "@max/ai": VERSION, ...AI_DEPENDENCIES });
     const registry = registryWithAi(root);
     const outputDir = path.join(root, "output");
 
@@ -64,14 +64,14 @@ describe("self-contained candidate package", () => {
       registryDir: registry.artifactDir,
     });
 
-    const output = path.join(outputDir, "aurotrone-current.tgz");
-    expect(result).toEqual({ bundled: ["@aurotrone/ai"], sha256: sha256(output), version: VERSION });
+    const output = path.join(outputDir, "max-current.tgz");
+    expect(result).toEqual({ bundled: ["@max/ai"], sha256: sha256(output), version: VERSION });
     expect(readTarballJson(output, "package/package.json").bundleDependencies).toEqual([
       "chrome-devtools-mcp",
-      "@aurotrone/ai",
+      "@max/ai",
     ]);
-    const ai = readTarballJson(output, "package/node_modules/@aurotrone/ai/package.json");
-    expect(ai).toMatchObject({ name: "@aurotrone/ai", version: VERSION });
+    const ai = readTarballJson(output, "package/node_modules/@max/ai/package.json");
+    expect(ai).toMatchObject({ name: "@max/ai", version: VERSION });
     expect(ai.dependencies).toBeUndefined();
     expect(
       JSON.parse(readFileSync(path.join(outputDir, "package-candidate.json"), "utf8")),
@@ -82,21 +82,21 @@ describe("self-contained candidate package", () => {
   });
 
   it("passes the candidate through without a registry", () => {
-    const root = tempDirs.make("aurotrone-self-contained-");
-    const { packageDir, tarball } = candidateFixture(root, { "@aurotrone/ai": VERSION });
+    const root = tempDirs.make("max-self-contained-");
+    const { packageDir, tarball } = candidateFixture(root, { "@max/ai": VERSION });
     const outputDir = path.join(root, "output");
 
     const result = createSelfContainedCandidatePackage({ packageDir, outputDir });
 
     expect(result).toEqual({ bundled: [], sha256: sha256(tarball), version: VERSION });
-    expect(readFileSync(path.join(outputDir, "aurotrone-current.tgz"))).toEqual(
+    expect(readFileSync(path.join(outputDir, "max-current.tgz"))).toEqual(
       readFileSync(tarball),
     );
   });
 
   it("rejects a bundled dependency whose runtime dependencies the root does not pin", () => {
-    const root = tempDirs.make("aurotrone-self-contained-");
-    const { packageDir } = candidateFixture(root, { "@aurotrone/ai": VERSION });
+    const root = tempDirs.make("max-self-contained-");
+    const { packageDir } = candidateFixture(root, { "@max/ai": VERSION });
     const registry = registryWithAi(root);
 
     expect(() =>

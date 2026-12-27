@@ -4,9 +4,9 @@ import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   disposeStoreRemoteFixtures,
   withStoreRemoteFixture,
@@ -41,10 +41,10 @@ async function useActualSaveRemoteMedia(url: string): Promise<void> {
 }
 
 describe("media store remote sources", () => {
-  let testState: AurotroneTestState;
+  let testState: MaxTestState;
 
   beforeAll(async () => {
-    testState = await createAurotroneTestState({ layout: "state-only" });
+    testState = await createMaxTestState({ layout: "state-only" });
   });
 
   beforeEach(() => {

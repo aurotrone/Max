@@ -86,7 +86,7 @@ describe("legacy package executable entrypoint", () => {
     vi.mocked(completePendingPackageLifecycle).mockResolvedValue(undefined);
     vi.stubEnv("NODE_DISABLE_COMPILE_CACHE", undefined);
     vi.stubEnv("NODE_COMPILE_CACHE", undefined);
-    vi.stubEnv("AUROTRONE_PACKAGED_COMPILE_CACHE_RESPAWNED", undefined);
+    vi.stubEnv("MAX_PACKAGED_COMPILE_CACHE_RESPAWNED", undefined);
     compileCache.directory.mockReturnValue(undefined);
     const { constants } = await import("node:module");
     compileCache.enable.mockReturnValue({ status: constants.compileCacheStatus.ALREADY_ENABLED });
@@ -109,7 +109,7 @@ describe("legacy package executable entrypoint", () => {
 
   function markPendingLifecycle() {
     vi.mocked(existsSync).mockImplementation((value) =>
-      String(value).endsWith(".aurotrone-lifecycle-pending"),
+      String(value).endsWith(".max-lifecycle-pending"),
     );
   }
 
@@ -154,7 +154,7 @@ describe("legacy package executable entrypoint", () => {
     await loadEntry(["gateway", "run"]);
     expect(runCliWithExitFinalization).toHaveBeenCalledTimes(2);
     expect(stderr).toHaveBeenCalledExactlyOnceWith(
-      "[aurotrone] Compile cache unavailable; continuing without it.\n",
+      "[max] Compile cache unavailable; continuing without it.\n",
     );
   });
 
@@ -188,8 +188,8 @@ describe("legacy package executable entrypoint", () => {
             "status",
           ],
           env: expect.objectContaining({
-            NODE_COMPILE_CACHE: expect.stringContaining(path.join(base, "aurotrone")),
-            AUROTRONE_PACKAGED_COMPILE_CACHE_RESPAWNED: "1",
+            NODE_COMPILE_CACHE: expect.stringContaining(path.join(base, "max")),
+            MAX_PACKAGED_COMPILE_CACHE_RESPAWNED: "1",
           }),
         }),
       ],
@@ -228,7 +228,7 @@ describe("legacy package executable entrypoint", () => {
         "run",
       ],
       expect.objectContaining({
-        NODE_COMPILE_CACHE: expect.stringContaining(path.join(base, "aurotrone")),
+        NODE_COMPILE_CACHE: expect.stringContaining(path.join(base, "max")),
       }),
     );
     expect(compileCache.respawn).not.toHaveBeenCalled();
@@ -272,7 +272,7 @@ describe("legacy package executable entrypoint", () => {
   ])(
     "leaves pending lifecycle untouched before internal context validation (%j)",
     async (...args) => {
-      vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", "inherited-authority");
+      vi.stubEnv("MAX_UPDATE_RUN_ID", "inherited-authority");
       const stdout = vi.spyOn(process.stdout, "write").mockReturnValue(true);
       const stderr = vi.spyOn(console, "error").mockImplementation(() => {});
       markPendingLifecycle();

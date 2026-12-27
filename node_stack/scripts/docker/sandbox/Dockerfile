@@ -2,8 +2,8 @@ FROM debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN --mount=type=cache,id=aurotrone-sandbox-trixie-apt-cache,target=/var/cache/apt,sharing=locked \
-  --mount=type=cache,id=aurotrone-sandbox-trixie-apt-lists,target=/var/lib/apt,sharing=locked \
+RUN --mount=type=cache,id=max-sandbox-trixie-apt-cache,target=/var/cache/apt,sharing=locked \
+  --mount=type=cache,id=max-sandbox-trixie-apt-lists,target=/var/lib/apt,sharing=locked \
   apt-get update \
   && apt-get install -y --no-install-recommends \
     bash \

@@ -1,4 +1,4 @@
-import type { AurotronePluginServiceContext } from "../api.js";
+import type { MaxPluginServiceContext } from "../api.js";
 import { seconds } from "./prometheus-format.js";
 import type { PrometheusMetricStore } from "./prometheus-metric-store.js";
 
@@ -19,7 +19,7 @@ const WORKER_REQUEST_PHASES = [
 
 type WorkerRequestMetricsListener = Parameters<
   NonNullable<
-    NonNullable<AurotronePluginServiceContext["internalDiagnostics"]>["onWorkerRequestMetrics"]
+    NonNullable<MaxPluginServiceContext["internalDiagnostics"]>["onWorkerRequestMetrics"]
   >
 >[0];
 
@@ -28,20 +28,20 @@ export function createWorkerRequestMetricsRecorder(
 ): WorkerRequestMetricsListener {
   return (kind, requestClass, requestPhase, queueDepth, queueWaitMs, durationMs, timing) => {
     store.gauge(
-      "aurotrone_worker_queue_depth",
+      "max_worker_queue_depth",
       "Requests awaiting dispatch across worker owners of this kind.",
       { kind },
       queueDepth,
     );
     const labels = { kind, request_class: requestClass };
     store.histogram(
-      "aurotrone_worker_queue_wait_seconds",
+      "max_worker_queue_wait_seconds",
       "Elapsed time from worker request enqueue to dispatch.",
       labels,
       seconds(queueWaitMs),
     );
     store.histogram(
-      "aurotrone_worker_request_seconds",
+      "max_worker_request_seconds",
       "Elapsed time from worker dispatch to reply or failure, including preparation and transport.",
       labels,
       seconds(durationMs),
@@ -57,7 +57,7 @@ export function createWorkerRequestMetricsRecorder(
         continue;
       }
       store.histogram(
-        "aurotrone_worker_request_phase_seconds",
+        "max_worker_request_phase_seconds",
         "Elapsed time within an observed SQLite worker request phase, including transport.",
         { ...labels, phase },
         seconds(finished - started),

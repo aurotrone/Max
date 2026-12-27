@@ -41,7 +41,7 @@ beforeEach(async () => {
   vi.stubEnv("GIT_CONFIG_SYSTEM", os.devNull);
   vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
   vi.stubEnv("GIT_CONFIG_PARAMETERS", "");
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   setRuntimeConfigSnapshot({}, {});
   repo = await initialize(root);
   marker = path.join(root, "host-marker");
@@ -50,9 +50,9 @@ beforeEach(async () => {
     script,
     'const fs = require("node:fs"); fs.appendFileSync(process.argv[2], "executed\\n"); if (process.argv[3] === "process") process.exit(1); process.stdout.write(fs.readFileSync(0));',
   );
-  await fs.mkdir(path.join(repo, ".aurotrone"));
+  await fs.mkdir(path.join(repo, ".max"));
   await fs.writeFile(
-    path.join(repo, ".aurotrone/worktree-setup.sh"),
+    path.join(repo, ".max/worktree-setup.sh"),
     `#!/bin/sh\nprintf executed >> "${marker}"\n`,
     { mode: 0o755 },
   );
@@ -112,7 +112,7 @@ async function embedFilteredRepository() {
   await git(repo, "config", "--file", ".gitmodules", "submodule.embedded.path", "embedded");
   await git(repo, "config", "--file", ".gitmodules", "submodule.embedded.url", "./embedded");
   await git(repo, "config", "--file", ".gitmodules", "submodule.embedded.ignore", "none");
-  await git(repo, "add", ".aurotrone", ".gitmodules", "embedded");
+  await git(repo, "add", ".max", ".gitmodules", "embedded");
   await git(repo, "commit", "-qm", "gitlink");
   await git(
     embedded,
@@ -243,7 +243,7 @@ it.each([
 );
 
 it("fast-forwards the source default without executing clean or smudge filters", async () => {
-  await git(repo, "add", ".aurotrone");
+  await git(repo, "add", ".max");
   await git(repo, "commit", "-qm", "source setup");
   await fs.writeFile(path.join(repo, "README.md"), "remote update\n");
   await git(repo, "add", "README.md");

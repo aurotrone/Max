@@ -10,8 +10,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { zstdCompressSync } from "node:zlib";
 import type { SessionColdRecord } from "../../src/config/sessions/session-cold-storage-codec.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
-import type { DB } from "../../src/state/aurotrone-agent-db.generated.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
+import type { DB } from "../../src/state/max-agent-db.generated.js";
 
 const { values } = parseArgs({
   options: {
@@ -35,7 +35,7 @@ assert(
 const root = path.resolve(values["state-dir"]);
 const options = { agentId: "main", path: path.join(root, "agent.sqlite") };
 const stamp = Date.UTC(2026, 8, 1, 12);
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   plugins: { enabled: false },
   agents: { entries: { main: { workspace: path.join(root, "workspace") } } },
   session: { store: options.path },
@@ -53,14 +53,14 @@ const positive = (value: string) => {
   assert(Number.isSafeInteger(n) && n > 0);
   return n;
 };
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_HOME = path.join(root, "home");
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_HOME = path.join(root, "home");
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
+process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
 process.env.TMPDIR = path.join(root, "tmp");
 
-const agent = await import("../../src/state/aurotrone-agent-db.js");
-const state = await import("../../src/state/aurotrone-state-db.js");
+const agent = await import("../../src/state/max-agent-db.js");
+const state = await import("../../src/state/max-state-db.js");
 const { executeSqliteQuerySync: query, getNodeSqliteKysely: sql } =
   await import("../../src/infra/kysely-sync.js");
 const { formatSqliteSessionFileMarker } =
@@ -78,7 +78,7 @@ async function prepare() {
   for (const directory of ["home", "tmp", "workspace"]) {
     mkdirSync(path.join(root, directory));
   }
-  writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
+  writeFileSync(process.env.MAX_CONFIG_PATH!, JSON.stringify(config));
   const fixture: Fixture = {
     sessions: positive(values.sessions),
     metadata: positive(values.metadata),
@@ -183,7 +183,7 @@ async function prepare() {
     const archivePath = resolveSessionColdArchivePath(options.path, `${hash}.jsonl.zst`);
     mkdirSync(path.dirname(archivePath), { recursive: true });
     writeFileSync(archivePath, bytes);
-    agent.runAurotroneAgentWriteTransaction(({ db }) => {
+    agent.runMaxAgentWriteTransaction(({ db }) => {
       const k = sql<DB>(db);
       query(
         db,
@@ -221,7 +221,7 @@ async function prepare() {
   }
   const { writeSessionEntry } =
     await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
-  agent.runAurotroneAgentWriteTransaction((database) => {
+  agent.runMaxAgentWriteTransaction((database) => {
     for (let index = fixture.sessions; index < fixture.metadata; index++) {
       writeSessionEntry(database, `agent:main:metadata-${index}`, {
         sessionId: `metadata-${index}`,
@@ -334,7 +334,7 @@ type WriterTiming = {
 
 async function measure() {
   const fixture: Fixture = JSON.parse(readFileSync(fixturePath, "utf8"));
-  writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
+  writeFileSync(process.env.MAX_CONFIG_PATH!, JSON.stringify(config));
   const allocationDirectory = values.allocation ? installWorkerPreload("allocation") : undefined;
   const writerTimingDirectory = values["writer-timing"]
     ? installWorkerPreload("writer-timing")
@@ -348,7 +348,7 @@ async function measure() {
   const { resolveUsageCostPricingFingerprint } =
     await import("../../src/infra/session-cost-usage-pricing-context.js");
   setRuntimeConfigSnapshot(config);
-  const database = agent.openAurotroneAgentDatabase(options);
+  const database = agent.openMaxAgentDatabase(options);
   const counts = () => {
     const k = sql<DB>(database.db);
     return {
@@ -415,7 +415,7 @@ async function measure() {
     transactionCount?: number;
     workerOperations?: string[];
   }[] = [];
-  const diagnostics = channel("aurotrone.agent-database.reservation");
+  const diagnostics = channel("max.agent-database.reservation");
   const observe = (message: unknown) => {
     reservations.push(message as (typeof reservations)[number]);
   };
@@ -661,6 +661,6 @@ try {
     await measure();
   }
 } finally {
-  await agent.closeAurotroneAgentDatabasesAsync();
-  await state.closeAurotroneStateDatabaseAsync();
+  await agent.closeMaxAgentDatabasesAsync();
+  await state.closeMaxStateDatabaseAsync();
 }

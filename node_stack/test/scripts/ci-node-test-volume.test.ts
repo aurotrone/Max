@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   afterEach,
   beforeAll,
@@ -47,8 +47,8 @@ import { listMatchedTestFiles } from "./ci-node-test-plan.test-support.js";
 const prepareNodeTestVolumes = planOwner.prepareNodeTestVolumes;
 
 function useNodePlanningTimings() {
-  vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME_POLICY", "node");
-  vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME", undefined);
+  vi.stubEnv("MAX_CI_TEST_RUNTIME_POLICY", "node");
+  vi.stubEnv("MAX_CI_TEST_RUNTIME", undefined);
 }
 
 beforeEach(useNodePlanningTimings);
@@ -131,9 +131,9 @@ const volumeContextFor = (
   revision: "a".repeat(40),
   runtimePolicy,
   environment: {
-    AUROTRONE_VITEST_INCLUDE_FILE: "",
-    AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE: "",
-    AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: "[]",
+    MAX_VITEST_INCLUDE_FILE: "",
+    MAX_VITEST_POST_SHARD_INCLUDE_FILE: "",
+    MAX_NODE_TEST_VITEST_ARGS_JSON: "[]",
   },
   eligibility: {
     changedPaths: [],
@@ -272,7 +272,7 @@ it("keeps unrelated UI discovery out of a real selected Node baseline", () => {
       return spawn.call(this, command, args, options);
     };
     syncBuiltinESMExports();
-    process.env.AUROTRONE_CI_TEST_RUNTIME_POLICY = "node";
+    process.env.MAX_CI_TEST_RUNTIME_POLICY = "node";
     const { createChangedNodeTestShards } = await import("./scripts/lib/ci-changed-node-test-plan.mts");
     const { createNodeTestShardBundles, createNodeTestVolumeBaseline } = await import("./scripts/lib/ci-node-test-plan.mts");
     const target = "src/shared/fnv1a.test.ts";
@@ -353,7 +353,7 @@ it("unions repeated stripes once and keeps missing, ineligible and changed profi
   expect(
     describe({
       ...first,
-      env: { AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: '["--testNamePattern=x"]' },
+      env: { MAX_NODE_TEST_VITEST_ARGS_JSON: '["--testNamePattern=x"]' },
     }).entries,
   ).toEqual([]);
   const ambiguous = prepareNodeTestVolumes(
@@ -382,7 +382,7 @@ it("reuses resource-only profile changes after context, job and group environmen
       checkName: "environment-profile",
       shardName: group.shard_name,
       env: { SCENARIO: "job", NODE_OPTIONS: "--max-old-space-size=8192" },
-      groups: [{ ...group, env: { SCENARIO: "group", AUROTRONE_VITEST_MAX_WORKERS: "8" } }],
+      groups: [{ ...group, env: { SCENARIO: "group", MAX_VITEST_MAX_WORKERS: "8" } }],
     },
   ]);
   const context = volumeContextFor([]);
@@ -391,7 +391,7 @@ it("reuses resource-only profile changes after context, job and group environmen
     environment: { ...context.environment, SCENARIO: "context" },
     fullPlan,
   });
-  const selected = { ...group, env: { SCENARIO: "group", AUROTRONE_VITEST_MAX_WORKERS: "2" } };
+  const selected = { ...group, env: { SCENARIO: "group", MAX_VITEST_MAX_WORKERS: "2" } };
   const first = describe(selected).entries[0]!;
   expect(first.full?.count).toBe(1);
   expect(
@@ -613,7 +613,7 @@ describeSuite("new inventory measurement", () => {
           configs: [config],
           includePatterns: [target],
           env: {
-            AUROTRONE_E2E_USE_PREBUILT_DIST: job.pretestBuildMode === "private-qa" ? "1" : "",
+            MAX_E2E_USE_PREBUILT_DIST: job.pretestBuildMode === "private-qa" ? "1" : "",
             ...job.env,
             ...group.env,
           },
@@ -686,7 +686,7 @@ describeSuite("new inventory measurement", () => {
     for (const job of fullSchedule) {
       for (const group of job.groups) {
         const env = {
-          AUROTRONE_E2E_USE_PREBUILT_DIST: job.pretestBuildMode === "private-qa" ? "1" : "",
+          MAX_E2E_USE_PREBUILT_DIST: job.pretestBuildMode === "private-qa" ? "1" : "",
           ...job.env,
           ...group.env,
         };
@@ -735,7 +735,7 @@ describeSuite("new inventory measurement", () => {
       ...group,
       configs: [config],
       includePatterns: [target],
-      env: { AUROTRONE_E2E_USE_PREBUILT_DIST: "1", ...job.env, ...group.env },
+      env: { MAX_E2E_USE_PREBUILT_DIST: "1", ...job.env, ...group.env },
     };
     const context = { ...volumeContextFor([]), eligibility: fullPlanOptions };
     const expected = prepareNodeTestVolumes({ ...context, fullPlan: () => schedule });

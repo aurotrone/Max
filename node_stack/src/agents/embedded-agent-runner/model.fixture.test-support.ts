@@ -25,13 +25,13 @@ export function guardModelFixtureAuth(root: string) {
 
 export function guardModelFixtureWorkspace(root: string) {
   const violations: string[] = [];
-  const discoverAurotronePlugins = pluginDiscovery.discoverAurotronePlugins;
-  const spy = vi.spyOn(pluginDiscovery, "discoverAurotronePlugins").mockImplementation((params) => {
+  const discoverMaxPlugins = pluginDiscovery.discoverMaxPlugins;
+  const spy = vi.spyOn(pluginDiscovery, "discoverMaxPlugins").mockImplementation((params) => {
     if (params.workspaceDir && !isPathInside(root, params.workspaceDir)) {
       violations.push(params.workspaceDir);
       throw new Error("Workspace discovery escaped the model fixture");
     }
-    return discoverAurotronePlugins(params);
+    return discoverMaxPlugins(params);
   });
   return { spy, verify: () => expect(violations).toEqual([]) };
 }

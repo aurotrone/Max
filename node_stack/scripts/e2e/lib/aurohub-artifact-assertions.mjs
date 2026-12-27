@@ -1,19 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
-import { assertRealPathInside } from "./aurotrone-state-paths.mjs";
+import { assertRealPathInside } from "./max-state-paths.mjs";
 
 export function assertAuroHubExternalInstallContract(installPath, label) {
-  const aurotronePeerPath = path.join(installPath, "node_modules", "aurotrone");
-  if (!fs.existsSync(aurotronePeerPath)) {
-    throw new Error(`missing ${label} aurotrone peer symlink: ${aurotronePeerPath}`);
+  const maxPeerPath = path.join(installPath, "node_modules", "max");
+  if (!fs.existsSync(maxPeerPath)) {
+    throw new Error(`missing ${label} max peer symlink: ${maxPeerPath}`);
   }
-  if (!fs.lstatSync(aurotronePeerPath).isSymbolicLink()) {
-    throw new Error(`${label} aurotrone peer is not a symlink: ${aurotronePeerPath}`);
+  if (!fs.lstatSync(maxPeerPath).isSymbolicLink()) {
+    throw new Error(`${label} max peer is not a symlink: ${maxPeerPath}`);
   }
-  const hostRoot = fs.realpathSync(process.env.AUROTRONE_E2E_HOST_ROOT || process.cwd());
-  const linkedHostRoot = fs.realpathSync(aurotronePeerPath);
+  const hostRoot = fs.realpathSync(process.env.MAX_E2E_HOST_ROOT || process.cwd());
+  const linkedHostRoot = fs.realpathSync(maxPeerPath);
   if (linkedHostRoot !== hostRoot) {
-    throw new Error(`expected ${label} aurotrone peer ${linkedHostRoot} to target ${hostRoot}`);
+    throw new Error(`expected ${label} max peer ${linkedHostRoot} to target ${hostRoot}`);
   }
 
   const dependencyPackagePath = path.join(installPath, "node_modules", "is-number", "package.json");

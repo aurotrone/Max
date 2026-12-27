@@ -38,7 +38,7 @@ function ActiveCustodian(props: {
     void props.store.refreshTranscriptIfIdle();
   });
   return (
-    <aurotrone-custodian-surface
+    <max-custodian-surface
       prop:store={props.store}
       prop:onboarding={props.variant === "onboarding"}
       prop:newAgentIntent={props.variant === "new-agent"}
@@ -47,7 +47,7 @@ function ActiveCustodian(props: {
 }
 
 export const AssistantPanelContent = defineSolidBridge<Props>(
-  "aurotrone-assistant-panel-content",
+  "max-assistant-panel-content",
   (props): SolidJSX.Element => {
     const store = () => props.store ?? custodianSessionStore;
     const projection = createMemo(() =>
@@ -115,7 +115,7 @@ export const AssistantPanelContent = defineSolidBridge<Props>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-assistant-panel-content": SolidBridgeElement<Props>;
+    "max-assistant-panel-content": SolidBridgeElement<Props>;
   }
 }
 
@@ -127,16 +127,16 @@ declare module "@solidjs/web" {
       Properties<HTMLElementTagNameMap[Tag]>;
 
     interface IntrinsicElements {
-      "aurotrone-assistant-panel-content": AssistantElementAttributes<"aurotrone-assistant-panel-content"> & {
+      "max-assistant-panel-content": AssistantElementAttributes<"max-assistant-panel-content"> & {
         "prop:sessionContext"?: Props["sessionContext"];
         "prop:context"?: Props["context"];
         "prop:store"?: Props["store"];
         "prop:onStore"?: Props["onStore"];
       };
-      "aurotrone-custodian-surface": AssistantElementAttributes<"aurotrone-custodian-surface"> & {
-        "prop:store"?: HTMLElementTagNameMap["aurotrone-custodian-surface"]["store"];
-        "prop:historyContent"?: HTMLElementTagNameMap["aurotrone-custodian-surface"]["historyContent"];
-        "prop:channelOnboardingContent"?: HTMLElementTagNameMap["aurotrone-custodian-surface"]["channelOnboardingContent"];
+      "max-custodian-surface": AssistantElementAttributes<"max-custodian-surface"> & {
+        "prop:store"?: HTMLElementTagNameMap["max-custodian-surface"]["store"];
+        "prop:historyContent"?: HTMLElementTagNameMap["max-custodian-surface"]["historyContent"];
+        "prop:channelOnboardingContent"?: HTMLElementTagNameMap["max-custodian-surface"]["channelOnboardingContent"];
       };
     }
   }

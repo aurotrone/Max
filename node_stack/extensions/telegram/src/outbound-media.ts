@@ -1,12 +1,12 @@
 import { InputFile } from "grammy";
 import type { Message } from "grammy/types";
-import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
-import { extensionForMime } from "aurotrone/plugin-sdk/media-mime";
-import { isGifMedia, kindFromMime, runFfprobe } from "aurotrone/plugin-sdk/media-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
-import type { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
+import type { MarkdownTableMode } from "max/plugin-sdk/config-contracts";
+import { extensionForMime } from "max/plugin-sdk/media-mime";
+import { isGifMedia, kindFromMime, runFfprobe } from "max/plugin-sdk/media-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "max/plugin-sdk/ssrf-runtime";
+import { resolvePreferredMaxTmpDir, withTempWorkspace } from "max/plugin-sdk/temp-path";
+import type { loadWebMedia } from "max/plugin-sdk/web-media";
 import { resolveTelegramPlainCaption, splitTelegramCaption } from "./caption.js";
 import { renderTelegramHtmlText, telegramHtmlToPlainTextFallback } from "./format.js";
 import { recordTelegramUploadBytes } from "./request-timeouts.js";
@@ -33,7 +33,7 @@ type TelegramOutboundMediaKind = keyof typeof MEDIA_SEND_METHODS;
 async function probeAudioDurationMs(buffer: Buffer): Promise<number | undefined> {
   try {
     return await withTempWorkspace(
-      { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "telegram-audio-" },
+      { rootDir: resolvePreferredMaxTmpDir(), prefix: "telegram-audio-" },
       async (workspace) => {
         const file = await workspace.write("audio", buffer);
         const duration = Number(

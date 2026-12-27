@@ -53,10 +53,10 @@ const liveFiles = Math.floor(fileCount * 0.2);
 const freshFiles = Math.floor(fileCount * 0.2);
 const coverageFiles = Math.floor(fileCount / 31);
 const expiredFiles = fileCount - liveFiles - freshFiles - coverageFiles;
-let expired = path.join(checkout, ".aurotrone/tmp/expired-proof");
+let expired = path.join(checkout, ".max/tmp/expired-proof");
 const coverage = path.join(runtime, "node-coverage-synthetic");
-const freshProof = path.join(checkout, ".aurotrone/tmp/fresh-proof");
-const liveProof = path.join(liveCheckout, ".aurotrone/tmp/live-proof");
+const freshProof = path.join(checkout, ".max/tmp/fresh-proof");
+const liveProof = path.join(liveCheckout, ".max/tmp/live-proof");
 const payload = Buffer.alloc(fileBytes);
 for (let offset = 0; offset < payload.length; offset += 32) {
   createHash("sha256")

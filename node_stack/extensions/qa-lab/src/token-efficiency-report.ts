@@ -28,7 +28,7 @@ const ZERO_AGGREGATE_RUNTIME = {
   p90PerScenario: 0,
 } as const;
 const ZERO_AGGREGATE = {
-  aurotrone: { ...ZERO_AGGREGATE_RUNTIME },
+  max: { ...ZERO_AGGREGATE_RUNTIME },
   codex: { ...ZERO_AGGREGATE_RUNTIME },
   deltaPercent: 0,
   flaggedScenarios: [],
@@ -39,11 +39,11 @@ function normalizeTokenCount(value: number): number {
   return Number.isFinite(value) ? Math.max(0, value) : 0;
 }
 
-function deltaPercent(aurotroneTotalTokens: number, codexTotalTokens: number): number {
-  if (aurotroneTotalTokens === 0) {
+function deltaPercent(maxTotalTokens: number, codexTotalTokens: number): number {
+  if (maxTotalTokens === 0) {
     return codexTotalTokens === 0 ? 0 : 100;
   }
-  return ((codexTotalTokens - aurotroneTotalTokens) / aurotroneTotalTokens) * 100;
+  return ((codexTotalTokens - maxTotalTokens) / maxTotalTokens) * 100;
 }
 
 function percentile(values: readonly number[], p: number): number {
@@ -68,10 +68,10 @@ function formatProcessedCount(
 
 function formatProcessedDelta(params: {
   deltaPercent: number;
-  aurotrone: Pick<TokenEfficiencyRuntimeUsage, "processedTokenEvidence">;
+  max: Pick<TokenEfficiencyRuntimeUsage, "processedTokenEvidence">;
   codex: Pick<TokenEfficiencyRuntimeUsage, "processedTokenEvidence">;
 }): string {
-  return params.aurotrone.processedTokenEvidence === "unavailable" ||
+  return params.max.processedTokenEvidence === "unavailable" ||
     params.codex.processedTokenEvidence === "unavailable"
     ? "N/A"
     : formatPercent(params.deltaPercent);
@@ -133,9 +133,9 @@ function runtimeUsage(cell: RuntimeParityCell) {
 
 type TokenEfficiencyRuntimeUsage = ReturnType<typeof runtimeUsage>;
 
-function toolNamesForCells(aurotrone: RuntimeParityCell, codex: RuntimeParityCell): string[] {
+function toolNamesForCells(max: RuntimeParityCell, codex: RuntimeParityCell): string[] {
   return [
-    ...new Set([...aurotrone.toolCalls, ...codex.toolCalls].map((call) => call.tool)),
+    ...new Set([...max.toolCalls, ...codex.toolCalls].map((call) => call.tool)),
   ].toSorted((left, right) => left.localeCompare(right));
 }
 
@@ -143,12 +143,12 @@ function buildRow(params: {
   result: RuntimeParityResult;
   usageSource: "live-usage" | "mock-estimate";
 }) {
-  const aurotrone = runtimeUsage(params.result.cells.aurotrone);
+  const max = runtimeUsage(params.result.cells.max);
   const codex = runtimeUsage(params.result.cells.codex);
   const comparable =
-    aurotrone.processedTokenEvidence !== "unavailable" &&
+    max.processedTokenEvidence !== "unavailable" &&
     codex.processedTokenEvidence !== "unavailable";
-  const delta = comparable ? deltaPercent(aurotrone.processedTokens, codex.processedTokens) : 0;
+  const delta = comparable ? deltaPercent(max.processedTokens, codex.processedTokens) : 0;
   const flagged = params.usageSource === "live-usage" && delta > DEFAULT_THRESHOLD_PERCENT;
   const classification =
     delta > DEFAULT_THRESHOLD_PERCENT
@@ -159,12 +159,12 @@ function buildRow(params: {
   return {
     scenarioId: params.result.scenarioId,
     usageSource: params.usageSource,
-    aurotrone,
+    max,
     codex,
     deltaPercent: delta,
     classification,
     flagged,
-    toolsUsed: toolNamesForCells(params.result.cells.aurotrone, params.result.cells.codex),
+    toolsUsed: toolNamesForCells(params.result.cells.max, params.result.cells.codex),
   };
 }
 
@@ -217,15 +217,15 @@ function buildAggregateRuntime(rows: readonly TokenEfficiencyRow[], runtime: Run
 }
 
 function buildAggregate(rows: readonly TokenEfficiencyRow[]) {
-  const aurotrone = buildAggregateRuntime(rows, "aurotrone");
+  const max = buildAggregateRuntime(rows, "max");
   const codex = buildAggregateRuntime(rows, "codex");
   const comparable =
-    aurotrone.processedTokenEvidence !== "unavailable" &&
+    max.processedTokenEvidence !== "unavailable" &&
     codex.processedTokenEvidence !== "unavailable";
   return {
-    aurotrone,
+    max,
     codex,
-    deltaPercent: comparable ? deltaPercent(aurotrone.processedTokens, codex.processedTokens) : 0,
+    deltaPercent: comparable ? deltaPercent(max.processedTokens, codex.processedTokens) : 0,
     flaggedScenarios: rows.filter((row) => row.flagged).map((row) => row.scenarioId),
     savingsScenarios: rows
       .filter((row) => row.classification === "savings")
@@ -235,7 +235,7 @@ function buildAggregate(rows: readonly TokenEfficiencyRow[]) {
 
 function liveEvidenceFailures(row: TokenEfficiencyRow): string[] {
   const failures: string[] = [];
-  for (const runtime of ["aurotrone", "codex"] as const) {
+  for (const runtime of ["max", "codex"] as const) {
     if (row[runtime].processedTokenEvidence === "unavailable") {
       failures.push(
         `${row.scenarioId} ${runtime} live processed-token usage cannot be verified from cache-write telemetry or coherent cache-read totals`,
@@ -349,7 +349,7 @@ export function buildTokenEfficiencyReport(params: {
     if (!failures.length && !hasCompleteCodexYieldUsage(result.cells.codex)) {
       const captured = buildRow({ result, usageSource });
       failures.push(
-        `${result.scenarioId} codex: missing billed assistant usage for a sessions_yield turn; pair excluded. Captured processed tokens: aurotrone=${formatProcessedCount(captured.aurotrone)}, codex=${formatProcessedCount(captured.codex)}${captured.flagged ? ` (already ${formatPercent(captured.deltaPercent)} vs Aurotrone, above the ${DEFAULT_THRESHOLD_PERCENT}% threshold)` : ""}.`,
+        `${result.scenarioId} codex: missing billed assistant usage for a sessions_yield turn; pair excluded. Captured processed tokens: max=${formatProcessedCount(captured.max)}, codex=${formatProcessedCount(captured.codex)}${captured.flagged ? ` (already ${formatPercent(captured.deltaPercent)} vs Max, above the ${DEFAULT_THRESHOLD_PERCENT}% threshold)` : ""}.`,
       );
     }
     captureFailures.push(...failures);
@@ -418,7 +418,7 @@ export function buildTokenEfficiencyReport(params: {
       "Efficiency deltas and percentiles compare newly processed uncached input, cache-write input, and output; reused cached input remains separately reported and never masks a regression.",
       "Missing cache-write counts are derived only when measured cache reads and coherent usage totals prove the exact processed input; otherwise live efficiency proof fails.",
       "The live cache verdict detects measured zero-read losses only after warmth in the same session, provider/model and committed compaction segment; partial read decreases remain diagnostic.",
-      "Codex savings are reported as savings and do not fail the gate; only positive Codex-over-Aurotrone live deltas exceed the threshold.",
+      "Codex savings are reported as savings and do not fail the gate; only positive Codex-over-Max live deltas exceed the threshold.",
       usageSource === "mock-estimate"
         ? "Mock-provider token totals are labeled as estimates and do not block the token-efficiency gate."
         : "Cost accounting uses normalized assistant usage; auxiliary compaction usage stays with the session accounting owner, outside conversational cache warmth.",
@@ -430,7 +430,7 @@ type TokenEfficiencyReport = ReturnType<typeof buildTokenEfficiencyReport>;
 
 export function renderTokenEfficiencyMarkdownReport(report: TokenEfficiencyReport): string {
   const lines = [
-    `# Aurotrone Runtime Token Efficiency - ${report.runtimePair[0]} vs ${report.runtimePair[1]}`,
+    `# Max Runtime Token Efficiency - ${report.runtimePair[0]} vs ${report.runtimePair[1]}`,
     "",
     `- Generated at: ${report.generatedAt}`,
     ...(report.providerMode ? [`- Provider mode: ${report.providerMode}`] : []),
@@ -460,9 +460,9 @@ export function renderTokenEfficiencyMarkdownReport(report: TokenEfficiencyRepor
     "",
     "| Runtime | Processed tokens | Total tokens | Cached input | Cache writes | Post-warm cache misses | p50 per scenario | p90 per scenario |",
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-    `| aurotrone | ${formatProcessedCount(report.aggregate.aurotrone)} | ${report.aggregate.aurotrone.totalTokens} | ${formatOptionalCount(report.aggregate.aurotrone.cacheReadTokens)} | ${formatOptionalCount(report.aggregate.aurotrone.cacheWriteTokens)} | ${formatOptionalCount(report.aggregate.aurotrone.cacheMissCount)} | ${formatOptionalCount(report.aggregate.aurotrone.p50PerScenario)} | ${formatOptionalCount(report.aggregate.aurotrone.p90PerScenario)} |`,
+    `| max | ${formatProcessedCount(report.aggregate.max)} | ${report.aggregate.max.totalTokens} | ${formatOptionalCount(report.aggregate.max.cacheReadTokens)} | ${formatOptionalCount(report.aggregate.max.cacheWriteTokens)} | ${formatOptionalCount(report.aggregate.max.cacheMissCount)} | ${formatOptionalCount(report.aggregate.max.p50PerScenario)} | ${formatOptionalCount(report.aggregate.max.p90PerScenario)} |`,
     `| codex | ${formatProcessedCount(report.aggregate.codex)} | ${report.aggregate.codex.totalTokens} | ${formatOptionalCount(report.aggregate.codex.cacheReadTokens)} | ${formatOptionalCount(report.aggregate.codex.cacheWriteTokens)} | ${formatOptionalCount(report.aggregate.codex.cacheMissCount)} | ${formatOptionalCount(report.aggregate.codex.p50PerScenario)} | ${formatOptionalCount(report.aggregate.codex.p90PerScenario)} |`,
-    `| delta | ${formatProcessedDelta({ deltaPercent: report.aggregate.deltaPercent, aurotrone: report.aggregate.aurotrone, codex: report.aggregate.codex })} |  |  |  |  |  |  |`,
+    `| delta | ${formatProcessedDelta({ deltaPercent: report.aggregate.deltaPercent, max: report.aggregate.max, codex: report.aggregate.codex })} |  |  |  |  |  |  |`,
     "",
   );
 
@@ -470,12 +470,12 @@ export function renderTokenEfficiencyMarkdownReport(report: TokenEfficiencyRepor
     lines.push(
       "## Scenario Efficiency",
       "",
-      "| Scenario | Source | Aurotrone processed/in/out/cached/written/total/tools | Codex processed/in/out/cached/written/total/tools | Processed-token delta | Classification | Flagged | Aurotrone cache misses | Codex cache misses | Tools used |",
+      "| Scenario | Source | Max processed/in/out/cached/written/total/tools | Codex processed/in/out/cached/written/total/tools | Processed-token delta | Classification | Flagged | Max cache misses | Codex cache misses | Tools used |",
       "| --- | --- | ---: | ---: | ---: | --- | --- | --- | --- | --- |",
     );
     for (const row of report.rows) {
       lines.push(
-        `| ${row.scenarioId} | ${row.usageSource} | ${formatProcessedCount(row.aurotrone)}/${row.aurotrone.inputTokens}/${row.aurotrone.outputTokens}/${formatOptionalCount(row.aurotrone.cacheReadTokens)}/${formatOptionalCount(row.aurotrone.cacheWriteTokens)}/${row.aurotrone.totalTokens}/${row.aurotrone.toolCallCount} | ${formatProcessedCount(row.codex)}/${row.codex.inputTokens}/${row.codex.outputTokens}/${formatOptionalCount(row.codex.cacheReadTokens)}/${formatOptionalCount(row.codex.cacheWriteTokens)}/${row.codex.totalTokens}/${row.codex.toolCallCount} | ${formatProcessedDelta({ deltaPercent: row.deltaPercent, aurotrone: row.aurotrone, codex: row.codex })} | ${row.classification} | ${row.flagged ? "yes" : "no"} | ${formatCacheMisses(row.aurotrone.cacheMisses, row.aurotrone.unmeasuredPostWarmTurns, "input")} | ${formatCacheMisses(row.codex.cacheMisses, row.codex.unmeasuredPostWarmTurns, "input")} | ${row.toolsUsed.join(", ")} |`,
+        `| ${row.scenarioId} | ${row.usageSource} | ${formatProcessedCount(row.max)}/${row.max.inputTokens}/${row.max.outputTokens}/${formatOptionalCount(row.max.cacheReadTokens)}/${formatOptionalCount(row.max.cacheWriteTokens)}/${row.max.totalTokens}/${row.max.toolCallCount} | ${formatProcessedCount(row.codex)}/${row.codex.inputTokens}/${row.codex.outputTokens}/${formatOptionalCount(row.codex.cacheReadTokens)}/${formatOptionalCount(row.codex.cacheWriteTokens)}/${row.codex.totalTokens}/${row.codex.toolCallCount} | ${formatProcessedDelta({ deltaPercent: row.deltaPercent, max: row.max, codex: row.codex })} | ${row.classification} | ${row.flagged ? "yes" : "no"} | ${formatCacheMisses(row.max.cacheMisses, row.max.unmeasuredPostWarmTurns, "input")} | ${formatCacheMisses(row.codex.cacheMisses, row.codex.unmeasuredPostWarmTurns, "input")} | ${row.toolsUsed.join(", ")} |`,
       );
     }
     lines.push("");

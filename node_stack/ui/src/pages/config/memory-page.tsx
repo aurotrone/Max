@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { JSX } from "@solidjs/web";
 import {
   action,
@@ -560,7 +560,7 @@ export function MemorySettingsPage(props: MemorySettingsPageProps) {
         <span>{t("memoryPage.upgrade.importDetails")}</span>
         <span>
           {t("memoryPage.upgrade.privateChats")}{" "}
-          <DocsLink url="https://docs.aurotrone.ai/plugins/knowledge">
+          <DocsLink url="https://docs.max.ai/plugins/knowledge">
             {t("memoryPage.upgrade.guide")}
           </DocsLink>
         </span>
@@ -762,7 +762,7 @@ export function MemorySettingsPage(props: MemorySettingsPageProps) {
   }
 
   return (
-    <aurotrone-memory-settings>
+    <max-memory-settings>
       <Memory
         activeTab={activeTab()}
         onTabChange={navigateTab}
@@ -843,6 +843,6 @@ export function MemorySettingsPage(props: MemorySettingsPageProps) {
         }
         editor={activeTab() === "settings" ? props.buildEditor() : null}
       />
-    </aurotrone-memory-settings>
+    </max-memory-settings>
   );
 }

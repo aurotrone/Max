@@ -34,7 +34,7 @@ const RETAIN_COMMAND_TIMEOUT_MS = 10 * 60_000;
 
 export type NodeWorkerBundleRetention = {
   currentBuild: () => Promise<
-    Readonly<Pick<WorkerAdmissionHandshake, "bundleHash" | "aurotroneVersion">> & {
+    Readonly<Pick<WorkerAdmissionHandshake, "bundleHash" | "maxVersion">> & {
       readonly protocolFeatures?: readonly string[];
     }
   >;
@@ -375,7 +375,7 @@ export function createNodeWorkspaceRetainCoordinator(
               protocolFeatures: bundleStatusTarget.protocolFeatures,
               status:
                 bundleStatus.status === "installed"
-                  ? { status: "installed", version: bundleStatusTarget.aurotroneVersion }
+                  ? { status: "installed", version: bundleStatusTarget.maxVersion }
                   : { status: "missing" },
             });
           } else if (input.bundleStatusHash) {

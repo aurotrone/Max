@@ -3,14 +3,14 @@ import {
   consumeChannelAdmissionEvidence,
   readChannelContextAdmissionEvidence,
   withRegisteredChannelIngress,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { resolveCommandAuthorizationAsync } from "aurotrone/plugin-sdk/command-auth-native";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import { resolveCommandAuthorizationAsync } from "max/plugin-sdk/command-auth-native";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { getChildLogger } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { getChildLogger } from "max/plugin-sdk/runtime-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createTelegramHandlerAuthorization } from "./bot-handlers.inbound-authorization.js";
 import type { RegisterTelegramHandlerParams } from "./bot-handlers.types.js";
@@ -20,8 +20,8 @@ import { telegramPlugin } from "./channel.js";
 import { setTelegramRuntime } from "./runtime.js";
 import { clearTelegramRuntimeForTest } from "./runtime.test-support.js";
 
-vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>()),
+vi.mock("max/plugin-sdk/conversation-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/conversation-runtime")>()),
   readChannelAllowFromStore: async () => [],
 }));
 
@@ -44,8 +44,8 @@ const telegram = {
   groups: { [String(forumChatId)]: forumConfig, [String(listedChatId)]: listedConfig },
   accounts: { default: { botToken: "default-token" }, ops: { botToken: "ops-token" } },
 };
-const cfg: AurotroneConfig = {
-  agents: { defaults: { model: "anthropic/claude-opus-4-5", workspace: "/tmp/aurotrone" } },
+const cfg: MaxConfig = {
+  agents: { defaults: { model: "anthropic/claude-opus-4-5", workspace: "/tmp/max" } },
   commands: { ownerAllowFrom: [`telegram:${ownerId}`] },
   channels: { telegram },
   messages: { groupChat: { mentionPatterns: [] } },

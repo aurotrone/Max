@@ -17,14 +17,14 @@ import { continueMigratedUpdateInFreshProcess } from "../../cli/update-cli/updat
 import { UpdateCommandFailure } from "../../cli/update-cli/update-command-result.js";
 import { withUpdateCommandTerminalResult } from "../../cli/update-cli/update-command-terminal.js";
 import { createTestConfigSnapshot } from "../../commands/test-runtime-config-helpers.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as childCommands from "../../process/exec-runner.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { dropPostgresTestSchemas } from "../postgres-sync/schema-cleanup.test-support.js";
 import { runtimeProcessEntrypoints } from "../runtime-process-entrypoints.js";
@@ -33,7 +33,7 @@ import { adoptUpdateRun, createUpdateRun } from "../update-run-ledger.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { withPostgresConnection } from "./postgres-store-metadata.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const runtime = createFixtureLifetime();
 
@@ -50,20 +50,20 @@ describe.skipIf(!connection)("migrated PostgreSQL update finalization", () => {
   it("selects configured storage in the fresh worker before adopting and completing its run", async () => {
     const prefix = `finalize_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
     try {
-      await withAurotroneTestState({ label: "postgres-finalizer" }, async (state) => {
+      await withMaxTestState({ label: "postgres-finalizer" }, async (state) => {
         const env = {
           ...state.env,
           NODE_ENV: "production",
           NODE_OPTIONS: undefined,
           BUN_OPTIONS: undefined,
-          AUROTRONE_TEST_CLI_DSN: connection!,
+          MAX_TEST_CLI_DSN: connection!,
         };
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           database: {
             engine: "sqlite",
             families: { state: { engine: "postgres" } },
             postgres: {
-              connection: { source: "env", provider: "default", id: "AUROTRONE_TEST_CLI_DSN" },
+              connection: { source: "env", provider: "default", id: "MAX_TEST_CLI_DSN" },
               schemaPrefix: prefix,
             },
           },
@@ -73,7 +73,7 @@ describe.skipIf(!connection)("migrated PostgreSQL update finalization", () => {
         await withUpdateDatabaseEngine(env, async () => {
           try {
             const created = withEngineStoreAdmission(() => {
-              openAurotroneStateDatabase({ env });
+              openMaxStateDatabase({ env });
               const run = createUpdateRun({ trigger: "cli" }, { env });
               adoptUpdateRun(run.runId, { env });
               return run;
@@ -141,15 +141,15 @@ describe.skipIf(!connection)("migrated PostgreSQL update finalization", () => {
               exitCode: 1,
               candidateStartAttempted: false,
             });
-            using anchor = openNodeSqliteDatabase(resolveAurotroneStateSqlitePath(env), {
+            using anchor = openNodeSqliteDatabase(resolveMaxStateSqlitePath(env), {
               readOnly: true,
             });
             expect(
               anchor
                 .prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
                 .all(),
-            ).toEqual([{ name: "aurotrone_engine_anchor" }]);
-            const identity = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get();
+            ).toEqual([{ name: "max_engine_anchor" }]);
+            const identity = anchor.prepare("SELECT schema FROM max_engine_anchor").get();
             const schema = identity?.schema;
             assert(typeof schema === "string", "The PostgreSQL anchor must identify its schema");
             await withPostgresConnection(
@@ -165,7 +165,7 @@ describe.skipIf(!connection)("migrated PostgreSQL update finalization", () => {
               },
             );
           } finally {
-            await closeAurotroneStateDatabaseAsync();
+            await closeMaxStateDatabaseAsync();
           }
         });
       });

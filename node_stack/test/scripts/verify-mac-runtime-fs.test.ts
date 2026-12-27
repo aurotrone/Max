@@ -17,7 +17,7 @@ const testNodeExecPath = resolveTestNodeExecPath();
 describe.skipIf(process.platform !== "darwin")("Mac runtime bundled filesystem proof", () => {
   let compiled: string;
   beforeAll(async () => {
-    compiled = builds.make("aurotrone-runtime-fs-build-");
+    compiled = builds.make("max-runtime-fs-build-");
     const selected = buildConfigs.find((config) => config.name === TSDOWN_UNIFIED_CONFIG_GROUP);
     expect(selected).toBeDefined();
     const { bundles } = await build({
@@ -47,7 +47,7 @@ describe.skipIf(process.platform !== "darwin")("Mac runtime bundled filesystem p
         .slice(0, specifier.startsWith("@") ? 2 : 1)
         .join("/");
       expect(Object.hasOwn(dependencies, packageName), specifier).toBe(true);
-      if (packageName === "@aurotrone/fs-safe") {
+      if (packageName === "@max/fs-safe") {
         continue;
       }
       const destination = path.join(compiled, "node_modules", packageName);
@@ -64,15 +64,15 @@ describe.skipIf(process.platform !== "darwin")("Mac runtime bundled filesystem p
   });
 
   function fixture() {
-    const directory = fixtures.make("aurotrone-runtime-fs-proof-");
+    const directory = fixtures.make("max-runtime-fs-proof-");
     const runtime = path.join(directory, "runtime");
-    const packageRoot = path.join(runtime, "lib/node_modules/aurotrone");
+    const packageRoot = path.join(runtime, "lib/node_modules/max");
     fs.cpSync(compiled, packageRoot, { recursive: true });
     const home = path.join(directory, "home");
     fs.mkdirSync(home);
     const { dependencyRoot, nativePackages } = copyFsSafePackageFixture(packageRoot);
     const nativePackage = nativePackages.find(
-      ({ name }) => name === `@aurotrone/fs-safe-${process.platform}-${process.arch}`,
+      ({ name }) => name === `@max/fs-safe-${process.platform}-${process.arch}`,
     )!;
     expect(nativePackage).toBeDefined();
     const native = createRequire(path.join(dependencyRoot, "package.json")).resolve(

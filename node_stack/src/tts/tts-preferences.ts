@@ -1,29 +1,29 @@
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { getTtsMachinePathAdmission } from "../state/config-machine-state.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateReadWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 
 export type PreparedTtsPreferences = Readonly<{ machinePrefsPath?: string }>;
 
 const pendingPaths = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pendingTtsPreferencePaths"),
+  Symbol.for("max.pendingTtsPreferencePaths"),
   () => new Map<string, Promise<PreparedTtsPreferences>>(),
 );
 
 export function getPreparedTtsPreferences(): PreparedTtsPreferences | undefined {
-  const admitted = getTtsMachinePathAdmission(resolveAurotroneStateSqlitePath());
+  const admitted = getTtsMachinePathAdmission(resolveMaxStateSqlitePath());
   return admitted ? preparePath(admitted.row?.value_json) : undefined;
 }
 
 export async function prepareTtsPreferences(): Promise<PreparedTtsPreferences> {
-  const databasePath = resolveAurotroneStateSqlitePath();
+  const databasePath = resolveMaxStateSqlitePath();
   const admitted = getTtsMachinePathAdmission(databasePath);
   if (admitted) {
     return preparePath(admitted.row?.value_json);
   }
-  const context = captureAurotroneStateReadWorkerContext({ path: databasePath });
+  const context = captureMaxStateReadWorkerContext({ path: databasePath });
   const identity = context.admission.identity;
   if (!identity.key.startsWith("file:")) {
     return loadPath(context);
@@ -42,9 +42,9 @@ export async function prepareTtsPreferences(): Promise<PreparedTtsPreferences> {
   return pending;
 }
 
-async function loadPath(context: AurotroneStateWorkerContext): Promise<PreparedTtsPreferences> {
+async function loadPath(context: MaxStateWorkerContext): Promise<PreparedTtsPreferences> {
   const databasePath = context.admission.databasePath;
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { path: databasePath },
     { type: "tts.prefsPath" },
     { context, current: true },

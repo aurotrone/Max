@@ -11,9 +11,9 @@ import {
   recordSessionProviderReview,
   retireProviderReviewAcknowledgment,
 } from "../../sessions/provider-review.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { dispatchGatewayRequestInProcessRaw } from "../server-in-process-dispatch.js";
 import type { handleProviderReviewContinuationChat } from "./chat-send-handler.js";
@@ -33,7 +33,7 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["allowed", "read-only", "foreign-owner", "non-ui"] as const)(
   "native provider-review continuation preserves admission authority: %s",
   async (scenario) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       runtime.handoff.mockReset();
       const cfg = { agents: { ownership: "explicit" as const, entries: { main: {} } } };
       setRuntimeConfigSnapshot(cfg);
@@ -53,7 +53,7 @@ it.each(["allowed", "read-only", "foreign-owner", "non-ui"] as const)(
         createdActor: { type: "human", source: "profile", id: owner.id },
       });
       const review = await recordSessionProviderReview({
-        target: { ...target, storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }) },
+        target: { ...target, storePath: resolveMaxAgentSqlitePath({ agentId: "main" }) },
         refusal: {
           runId: "original-refused-run",
           provider: "openai",
@@ -75,7 +75,7 @@ it.each(["allowed", "read-only", "foreign-owner", "non-ui"] as const)(
       client.connId = "native-provider-review";
       client.connect.scopes = scenario === "read-only" ? ["operator.read"] : ["operator.write"];
       client.connect.client = {
-        id: "aurotrone-macos",
+        id: "max-macos",
         mode: scenario === "non-ui" ? "cli" : "ui",
         platform: "macOS",
         version: "test",

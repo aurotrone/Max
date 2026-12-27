@@ -1,6 +1,6 @@
 import * as crypto from "node:crypto";
-import { createAssistantMessageEventStream } from "@aurotrone/ai/event-stream";
-import type { Message, Model } from "@aurotrone/llm-core";
+import { createAssistantMessageEventStream } from "@max/ai/event-stream";
+import type { Message, Model } from "@max/llm-core";
 import { Type } from "typebox";
 import { assert, expect, it, vi } from "vitest";
 import {
@@ -234,7 +234,7 @@ it.each([
     if (hasItemDone) {
       const signature = JSON.parse(thinking.thinkingSignature ?? "null");
       expect(signature).toMatchObject({ id: "rs_test" });
-      expect(thinking).toHaveProperty("aurotroneReasoningReplay", replayMetadata);
+      expect(thinking).toHaveProperty("maxReasoningReplay", replayMetadata);
       expect(signature).toHaveProperty("encrypted_content", "synthetic-ciphertext");
     }
     expect(Object.isFrozen(thinking)).toBe(true);
@@ -260,9 +260,9 @@ it.each([
     if (reasoning.encrypted_content) {
       expect(serializedInput).toContain('"encrypted_content":"synthetic-ciphertext"');
     } else {
-      expect(thinking).not.toHaveProperty("aurotroneReasoningReplay");
+      expect(thinking).not.toHaveProperty("maxReasoningReplay");
       expect(serializedInput).not.toContain('"encrypted_content":"synthetic-ciphertext"');
     }
-    expect(serializedInput).not.toContain("aurotroneReasoningReplay");
+    expect(serializedInput).not.toContain("maxReasoningReplay");
   },
 );

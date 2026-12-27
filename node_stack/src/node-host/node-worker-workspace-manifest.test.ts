@@ -287,7 +287,7 @@ describe("resident node manifest capture", () => {
       expect(settled).toBe(false);
       release.resolve();
       expect(await capture).toBeInstanceOf(Error);
-      expect(await fs.readdir(path.join(home, ".aurotrone-worker", "manifests"))).toEqual([]);
+      expect(await fs.readdir(path.join(home, ".max-worker", "manifests"))).toEqual([]);
     } finally {
       controller.abort();
       release.resolve();

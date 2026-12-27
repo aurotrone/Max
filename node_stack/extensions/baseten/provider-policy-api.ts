@@ -1,12 +1,12 @@
-import type { ProviderModelProfileClassesContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderModelProfileClassesContext } from "max/plugin-sdk/plugin-entry";
 
 export const BASETEN_FLASH_MODEL_ID = "deepseek-ai/DeepSeek-V4.1-Flash";
 export const BASETEN_GLM_52_MODEL_IDS = ["zai-org/GLM-5.2", "zai-org/GLM-5.2-Fast"];
 export const BASETEN_NEMOTRON_ID = "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B";
 const profileClasses = new Map<string, string>([
-  [BASETEN_NEMOTRON_ID, "aurotrone:baseten-binary-template"],
-  [BASETEN_FLASH_MODEL_ID, "aurotrone:baseten-deepseek-v4-1-flash"],
-  ...BASETEN_GLM_52_MODEL_IDS.map((id) => [id, "aurotrone:baseten-glm-5-2"] as const),
+  [BASETEN_NEMOTRON_ID, "max:baseten-binary-template"],
+  [BASETEN_FLASH_MODEL_ID, "max:baseten-deepseek-v4-1-flash"],
+  ...BASETEN_GLM_52_MODEL_IDS.map((id) => [id, "max:baseten-glm-5-2"] as const),
 ]);
 
 // Transport accepts normalized names. Profile ownership requires the exact

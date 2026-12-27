@@ -1,4 +1,4 @@
-import { resolveCompactionThreshold } from "@aurotrone/ai/internal/shared";
+import { resolveCompactionThreshold } from "@max/ai/internal/shared";
 import {
   Agent as CoreAgent,
   type AgentOptions as CoreAgentOptions,
@@ -41,7 +41,7 @@ export { streamProxy } from "../agents/runtime/proxy.js";
 export type { ProxyAssistantMessageEvent, ProxyStreamOptions } from "../agents/runtime/proxy.js";
 
 const COMPACTION_SUMMARY_REPLACEMENT =
-  "Aurotrone compaction now writes one checkpoint with the session model. Compact a session through the Gateway `sessions.compact` method, or own compaction in a context engine plugin.";
+  "Max compaction now writes one checkpoint with the session model. Compact a session through the Gateway `sessions.compact` method, or own compaction in a context engine plugin.";
 
 export function compact(..._args: unknown[]): never {
   throw new PluginCapabilityRemovedError("agent-core compact()", COMPACTION_SUMMARY_REPLACEMENT);

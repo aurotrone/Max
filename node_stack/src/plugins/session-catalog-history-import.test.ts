@@ -28,7 +28,7 @@ function catalogStore(home: string, name: string) {
     agentId: "main",
     sessionId: `${name}-session`,
     sessionKey: `agent:main:${name}`,
-    storePath: path.join(fs.realpathSync(home), ".aurotrone", name, "sessions.json"),
+    storePath: path.join(fs.realpathSync(home), ".max", name, "sessions.json"),
   };
   return { scope, config: { session: { store: scope.storePath }, plugins: { enabled: false } } };
 }
@@ -48,11 +48,11 @@ it("imports and deduplicates in the supplied config store without polluting runt
       const runtimeConfig = { ...config, session: { store: competing.storePath } };
       const defaultDatabasePath = path.join(
         fs.realpathSync(home),
-        ".aurotrone/agents/main/agent/aurotrone-agent.sqlite",
+        ".max/agents/main/agent/max-agent.sqlite",
       );
       const previous = getRuntimeConfigSnapshot();
       const previousSource = getRuntimeConfigSourceSnapshot();
-      fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(runtimeConfig));
+      fs.writeFileSync(process.env.MAX_CONFIG_PATH!, JSON.stringify(runtimeConfig));
       setRuntimeConfigSnapshot(runtimeConfig);
       try {
         await initializeStore(supplied);
@@ -96,7 +96,7 @@ it("imports and deduplicates in the supplied config store without polluting runt
           {
             idempotencyKey: "fixture-catalog-catalog:source-thread:continuation-notice",
             message: {
-              provider: "aurotrone",
+              provider: "max",
               model: "session-catalog",
               content: [{ type: "text", text: "Copied snapshot; using openai/gpt-5.6-sol." }],
             },
@@ -125,8 +125,8 @@ it("imports and deduplicates in the supplied config store without polluting runt
       }
     },
     {
-      prefix: "aurotrone-catalog-import-store-",
-      env: { AUROTRONE_CONFIG_PATH: (home) => path.join(home, ".aurotrone", "aurotrone.json") },
+      prefix: "max-catalog-import-store-",
+      env: { MAX_CONFIG_PATH: (home) => path.join(home, ".max", "max.json") },
     },
   );
 });
@@ -208,7 +208,7 @@ it("preserves inline fallback through native storage, text catalog and untrusted
           toolName: "show_incident",
           toolCallId: "call-1",
           ...result,
-          __aurotrone: { runId: "run-1" },
+          __max: { runId: "run-1" },
           timestamp: 1000,
         },
       });
@@ -241,7 +241,7 @@ it("preserves inline fallback through native storage, text catalog and untrusted
       });
       const stored = await readMessages(scope);
       expect(stored[0]).toMatchObject({
-        message: { details: result.details, __aurotrone: { runId: "run-1" } },
+        message: { details: result.details, __max: { runId: "run-1" } },
       });
       const catalog = await readSessionTranscriptCatalogPage({
         ...scope,

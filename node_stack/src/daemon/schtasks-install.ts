@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { DOMParser } from "linkedom";
 import { ignoreMissingPath } from "../infra/errno.js";
 import { inspectPortUsage } from "../infra/ports-inspect.js";
@@ -74,9 +74,9 @@ import {
 } from "./service-update-authority.js";
 
 const CALLER_OWNED_SERVICE_IDENTITY_KEYS = [
-  "AUROTRONE_LAUNCHD_LABEL",
-  "AUROTRONE_SYSTEMD_UNIT",
-  "AUROTRONE_WINDOWS_TASK_NAME",
+  "MAX_LAUNCHD_LABEL",
+  "MAX_SYSTEMD_UNIT",
+  "MAX_WINDOWS_TASK_NAME",
 ] as const;
 
 function resolveScheduledTaskRenderEnv(
@@ -97,13 +97,13 @@ function resolveScheduledTaskRenderEnv(
 }
 
 const SCHEDULED_TASK_ACTIVATION_KEYS = [
-  "AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER",
-  "AUROTRONE_TASK_SCRIPT_NAME",
-  "AUROTRONE_TASK_SCRIPT",
-  "AUROTRONE_SERVICE_KIND",
-  "AUROTRONE_GATEWAY_PORT",
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_PROFILE",
+  "MAX_WINDOWS_TASK_HIDDEN_LAUNCHER",
+  "MAX_TASK_SCRIPT_NAME",
+  "MAX_TASK_SCRIPT",
+  "MAX_SERVICE_KIND",
+  "MAX_GATEWAY_PORT",
+  "MAX_STATE_DIR",
+  "MAX_PROFILE",
 ] as const;
 
 function resolveScheduledTaskActivationEnv(
@@ -137,7 +137,7 @@ async function writeScheduledTaskScript(
   const taskEnv = resolveScheduledTaskRenderEnv(env, environment);
   const scriptPath = resolveTaskScriptPath(taskEnv);
   const taskLaunchPath =
-    taskEnv.AUROTRONE_SERVICE_KIND !== "node" && resolveTaskUser(taskEnv)
+    taskEnv.MAX_SERVICE_KIND !== "node" && resolveTaskUser(taskEnv)
       ? scriptPath
       : resolveTaskLauncherScriptPath(taskEnv, scriptPath);
   const taskDescription = resolveGatewayServiceDescription({
@@ -164,7 +164,7 @@ async function writeScheduledTaskScript(
     const launcher = buildHiddenLauncherScript({
       description: taskDescription,
       scriptPath,
-      taskSupervisor: environment?.AUROTRONE_SERVICE_KIND === "gateway",
+      taskSupervisor: environment?.MAX_SERVICE_KIND === "gateway",
     });
     files.push({
       path: taskLaunchPath,
@@ -311,7 +311,7 @@ export async function installScheduledTask(
       ? await resolveControllableFallbackRuntime(fallbackEnv, installedCommand)
       : null;
     const activation = await (async (): Promise<ScheduledTaskActivation | "startup-fallback"> => {
-      const taskDescription = description ?? "Aurotrone Gateway";
+      const taskDescription = description ?? "Max Gateway";
       const taskName = resolveTaskName(activationEnv);
       const original = registration?.xml;
       if (
@@ -342,7 +342,7 @@ export async function installScheduledTask(
         taskDescription,
         taskUser: resolveTaskUser(activationEnv),
         launchPath: taskLaunchPath,
-        interactive: activationEnv.AUROTRONE_SERVICE_KIND === "node",
+        interactive: activationEnv.MAX_SERVICE_KIND === "node",
       });
       if (definitionTransaction?.preservePolicy?.length) {
         expectedXml = preserveServicePolicyXml(
@@ -405,7 +405,7 @@ export async function installScheduledTask(
             ? buildHiddenLauncherScript({
                 description: taskDescription,
                 scriptPath,
-                taskSupervisor: activationEnv.AUROTRONE_SERVICE_KIND === "gateway",
+                taskSupervisor: activationEnv.MAX_SERVICE_KIND === "gateway",
               })
             : buildStartupLauncherScript({
                 description: taskDescription,
@@ -479,7 +479,7 @@ export async function installScheduledTask(
           value:
             create.code !== 0
               ? "Existing task policy retained (inspect Task Scheduler)"
-              : activationEnv.AUROTRONE_SERVICE_KIND !== "node" && resolveTaskUser(activationEnv)
+              : activationEnv.MAX_SERVICE_KIND !== "node" && resolveTaskUser(activationEnv)
                 ? "Unattended (S4U; boot and logon; no stored password)"
                 : "Per-user desktop (requires interactive logon)",
         },

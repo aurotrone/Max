@@ -31,9 +31,9 @@ vi.mock("node:timers/promises", async (original) => ({
   setTimeout: native.wait,
 }));
 vi.mock("node:trace_events", () => ({ getEnabledCategories: () => undefined }));
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: native.resolveRoot,
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRoot: native.resolveRoot,
 }));
 vi.mock("node:inspector/promises", () => ({
   url: () => undefined,
@@ -48,7 +48,7 @@ function frame(functionName = "allocateRows") {
   return {
     functionName,
     scriptId: "2",
-    url: "/fixture/aurotrone/src/rows.js",
+    url: "/fixture/max/src/rows.js",
     lineNumber: 1,
     columnNumber: 2,
   };
@@ -86,14 +86,14 @@ beforeEach(() => {
   vi.resetModules();
   vi.resetAllMocks();
   stateDir = tempDirs.make("heap-profile-artifact-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   vi.stubEnv("NODE_OPTIONS", "");
   vi.stubEnv("NODE_V8_COVERAGE", "");
   vi.stubEnv("BUN_INSPECT", "");
   vi.stubEnv("BUN_INSPECT_CONNECT_TO", "");
   native.wait.mockResolvedValue(undefined);
   native.heapSpaces.mockReturnValue([]);
-  native.resolveRoot.mockResolvedValue("/fixture/aurotrone");
+  native.resolveRoot.mockResolvedValue("/fixture/max");
   native.post.mockImplementation(async (method) =>
     method === "HeapProfiler.stopSampling" ? { profile: profile() } : {},
   );
@@ -186,8 +186,8 @@ describe("diagnostic heap profile owner", () => {
   it("attributes dependency and native frames without exposing private paths or symbols", async () => {
     const dependencies: [string, string, string?][] = [
       ["/fixture/node_modules/ws/lib/buffer-util.js", "ws"],
-      ["/fixture/aurotrone/node_modules/undici/lib/core/util.js", "undici"],
-      ["/fixture/aurotrone/src/node_modules/undici/lib/core/util.js", "undici"],
+      ["/fixture/max/node_modules/undici/lib/core/util.js", "undici"],
+      ["/fixture/max/src/node_modules/undici/lib/core/util.js", "undici"],
       ["file:///fixture/node_modules/.pnpm/ws@8.18.0/node_modules/ws/lib/buffer-util.js", "ws"],
       ["/fixture/node_modules/@scope/pkg/lib/private.js", "@scope/pkg"],
       [
@@ -195,10 +195,10 @@ describe("diagnostic heap profile owner", () => {
         "@scope/pkg",
       ],
       ["/fixture/node_modules/outer/node_modules/inner/lib/private.js", "inner"],
-      ["/node_modules/@aurotrone/fs-safe/write.js", "@aurotrone/fs-safe", "runPinnedWriteNative"],
-      ["/node_modules/@aurotrone/fs-safe/write.js", "@aurotrone/fs-safe", "NativeStagedFile.write"],
-      ["/node_modules/@aurotrone/fs-safe/write.js", "@aurotrone/fs-safe", "#prepare"],
-      ["/node_modules/@aurotrone/fs-safe/write.js", "@aurotrone/fs-safe"],
+      ["/node_modules/@max/fs-safe/write.js", "@max/fs-safe", "runPinnedWriteNative"],
+      ["/node_modules/@max/fs-safe/write.js", "@max/fs-safe", "NativeStagedFile.write"],
+      ["/node_modules/@max/fs-safe/write.js", "@max/fs-safe", "#prepare"],
+      ["/node_modules/@max/fs-safe/write.js", "@max/fs-safe"],
     ];
     const locations: [Partial<ReturnType<typeof frame>>, string][] = [
       [{ scriptId: "0", url: "", lineNumber: -1 }, "[native]"],
@@ -223,11 +223,11 @@ describe("diagnostic heap profile owner", () => {
       [{ scriptId: "0", url: "/private/user/secret.js", lineNumber: -1 }, "[redacted]"],
       [{ url: "/private/user/secret.js" }, "[redacted]"],
       [{ url: "/private/plugins/packages/ai/dist/secret.mjs" }, "[redacted]"],
-      [{ url: "/fixture/aurotrone-other/packages/ai/dist/secret.mjs" }, "[redacted]"],
-      [{ url: "/fixture/aurotrone/packages/ai/private/secret.js" }, "[redacted]"],
-      [{ url: "/fixture/aurotrone/packages/private package/dist/secret.js" }, "[redacted]"],
-      [{ url: "/fixture/aurotrone/packages/ai/dist/secret.mjs?private=query" }, "[redacted]"],
-      [{ url: "file:///fixture/aurotrone/packages/ai/dist/secret.mjs#private" }, "[redacted]"],
+      [{ url: "/fixture/max-other/packages/ai/dist/secret.mjs" }, "[redacted]"],
+      [{ url: "/fixture/max/packages/ai/private/secret.js" }, "[redacted]"],
+      [{ url: "/fixture/max/packages/private package/dist/secret.js" }, "[redacted]"],
+      [{ url: "/fixture/max/packages/ai/dist/secret.mjs?private=query" }, "[redacted]"],
+      [{ url: "file:///fixture/max/packages/ai/dist/secret.mjs#private" }, "[redacted]"],
       [{ url: "https://private.example/node_modules/ws/secret.js" }, "[redacted]"],
       [
         { url: "/private/user/secret.js?next=/../node_modules/suffix-only/secret.js" },
@@ -235,7 +235,7 @@ describe("diagnostic heap profile owner", () => {
       ],
       [{ url: "/private/user/secret.js#next=/node_modules/suffix-only/secret.js" }, "[redacted]"],
       [
-        { url: "/fixture/aurotrone/src/node_modules/ws/secret.js?next=/../suffix-only/secret.js" },
+        { url: "/fixture/max/src/node_modules/ws/secret.js?next=/../suffix-only/secret.js" },
         "[redacted]",
       ],
       [{ url: "file:///private/node_modules/ws/secret.js?private=query" }, "[redacted]"],
@@ -283,7 +283,7 @@ describe("diagnostic heap profile owner", () => {
     ["packages/ai/src/providers/openai.ts", "allocateRows", "allocateRows"],
     ["packages/ai/src/providers/openai.js", "private payload", "[redacted]"],
   ])("attributes workspace package %s with safe symbols", async (relative, name, expectedName) => {
-    const root = "/fixture/node_modules/aurotrone";
+    const root = "/fixture/node_modules/max";
     native.resolveRoot.mockResolvedValue(root);
     native.post.mockResolvedValue({
       profile: profile({ ...frame(name), url: `file://${root}/${relative}` }),
@@ -295,7 +295,7 @@ describe("diagnostic heap profile owner", () => {
         profile: {
           head: {
             children: [
-              { callFrame: { ...frame(expectedName), url: `aurotrone:${relative}` } },
+              { callFrame: { ...frame(expectedName), url: `max:${relative}` } },
               { id: 3, callFrame: { functionName: "[redacted]", url: "" } },
             ],
           },
@@ -305,9 +305,9 @@ describe("diagnostic heap profile owner", () => {
   });
 
   it.each([
-    "/fixture/node_modules/aurotrone",
-    "/fixture/node_modules/.pnpm/aurotrone@1.0.0/node_modules/aurotrone",
-  ])("preserves Aurotrone code attribution when installed at %s", async (root) => {
+    "/fixture/node_modules/max",
+    "/fixture/node_modules/.pnpm/max@1.0.0/node_modules/max",
+  ])("preserves Max code attribution when installed at %s", async (root) => {
     native.resolveRoot.mockResolvedValue(root);
     const value = profile({ ...frame(), url: `${root}/dist/rows.js` }, `${root}/private/secret.js`);
     native.post.mockResolvedValue({ profile: value });
@@ -317,7 +317,7 @@ describe("diagnostic heap profile owner", () => {
         profile: {
           head: {
             children: [
-              { callFrame: { ...frame(), url: "aurotrone:dist/rows.js" } },
+              { callFrame: { ...frame(), url: "max:dist/rows.js" } },
               { id: 3, callFrame: { functionName: "[redacted]", url: "" } },
             ],
           },
@@ -630,8 +630,8 @@ describe("diagnostic heap profile owner", () => {
             ...frame(name),
             url:
               index < 2
-                ? "/fixture/aurotrone/dist/schemas.js"
-                : "/fixture/aurotrone/node_modules/@aurotrone/json-schema/index.js",
+                ? "/fixture/max/dist/schemas.js"
+                : "/fixture/max/node_modules/@max/json-schema/index.js",
           },
           children: [],
         };
@@ -725,7 +725,7 @@ describe("diagnostic heap profile owner", () => {
     signal,
   }) => {
     const env: NodeJS.ProcessEnv = {};
-    for (const key of ["PATH", "HOME", "AUROTRONE_STATE_DIR", "TMPDIR", "TMP", "TEMP"]) {
+    for (const key of ["PATH", "HOME", "MAX_STATE_DIR", "TMPDIR", "TMP", "TEMP"]) {
       if (process.env[key]) {
         env[key] = process.env[key];
       }

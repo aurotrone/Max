@@ -1,6 +1,6 @@
-import { createChannelApprovalAuth } from "aurotrone/plugin-sdk/approval-auth-runtime";
-import type { ChannelMessagingAdapter } from "aurotrone/plugin-sdk/core";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createChannelApprovalAuth } from "max/plugin-sdk/approval-auth-runtime";
+import type { ChannelMessagingAdapter } from "max/plugin-sdk/core";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveGoogleChatAccount } from "./accounts.js";
 import { isGoogleChatUserTarget, normalizeGoogleChatTarget } from "./targets.js";
 

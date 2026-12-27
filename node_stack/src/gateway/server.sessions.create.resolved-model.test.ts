@@ -1,11 +1,11 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, test } from "vitest";
 import * as admittedRuns from "../agents/admitted-run-context.js";
 import { createTestOperatorAuthority } from "../agents/admitted-run-context.test-support.js";
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { prepareOperatorModelPolicy } from "../agents/operator-model-policy.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as runs from "../infra/agent-run-registry.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
@@ -34,9 +34,9 @@ const createModelMetadata = () =>
 
 const makeModel = (id: string) => modelDefinition(id, { reasoning: false, maxTokens: 1024 });
 async function modelConfig(
-  defaults: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>,
-  providers: NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>,
-): Promise<AurotroneConfig> {
+  defaults: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>,
+  providers: NonNullable<NonNullable<MaxConfig["models"]>["providers"]>,
+): Promise<MaxConfig> {
   const base = (await sessions.getGatewayConfigModule()).getRuntimeConfig();
   return {
     ...base,
@@ -45,7 +45,7 @@ async function modelConfig(
   };
 }
 const operatorAuthority = (
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   profileId: string,
   policy: Parameters<typeof prepareOperatorModelPolicy>[0]["policy"],
 ) =>
@@ -75,7 +75,7 @@ test("new unpinned sessions bind the account for the permitted operator default"
         {
           api: "openai-completions" as const,
           baseUrl: `https://${provider}.invalid/v1`,
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           models: [makeModel("model")],
         },
       ]),
@@ -223,7 +223,7 @@ test.each([
           parentSessionKey,
           spawnDepth: 1,
           model: mode === "mismatched" ? "custom/final" : `custom/${model}`,
-          ...(mode === "public" && model === "default" ? { agentRuntime: "aurotrone" } : {}),
+          ...(mode === "public" && model === "default" ? { agentRuntime: "max" } : {}),
           ...(mode === "public-spoof" ? { resolvedModel } : {}),
         },
         {
@@ -269,7 +269,7 @@ test.each([
         expect(entry?.providerOverride).toBeUndefined();
         expect(entry?.modelOverride).toBeUndefined();
         expect(entry?.modelOverrideSource).toBe("default");
-        expect(entry?.agentRuntimeOverride).toBe("aurotrone");
+        expect(entry?.agentRuntimeOverride).toBe("max");
         return;
       }
       expect(entry).toMatchObject({

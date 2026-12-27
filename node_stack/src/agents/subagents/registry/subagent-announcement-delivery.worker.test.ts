@@ -1,7 +1,7 @@
 // oxfmt-ignore
 import { runSubagentStateWorkerOperation as runWorker, useSubagentControlFixture } from "./subagent-control.test-support.js";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { assert, beforeEach, expect, it, vi } from "vitest";
 import {
   appendTranscriptMessage,
@@ -9,10 +9,10 @@ import {
 } from "../../../config/sessions/session-accessor.js";
 import * as sessionEntryRead from "../../../config/sessions/session-entry-read-runtime.js";
 import { createDeferredCore as createDeferred } from "../../../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../../../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
-import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
+import { closeMaxStateDatabaseAsync } from "../../../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
+import * as stateWorker from "../../../state/max-state-worker-store.js";
 import { setTestEnvValue, withEnvAsync } from "../../../test-utils/env.js";
 import { mergeAcceptedSessionSpawnsForRun } from "../../accepted-session-spawn.js";
 import { createOperationalRunInstanceRef } from "../../operational-run-instance.js";
@@ -46,7 +46,7 @@ import {
 import { rowToSubagentRunRecord } from "./subagent-registry.store.codec.js";
 import type { SubagentRunRecord } from "./subagent-registry.types.js";
 
-vi.mock("../../../state/aurotrone-state-worker-store.js", { spy: true });
+vi.mock("../../../state/max-state-worker-store.js", { spy: true });
 vi.mock("./subagent-registry-read-cache.js", { spy: true });
 vi.mock("../../../plugins/hook-runner-global.js", { spy: true });
 type AgentTurnService = ReturnType<
@@ -176,7 +176,7 @@ it.each(["announce receipt delete", "announce receipt keep"] as const)(
 );
 
 it("delivers the original worker result after its session is reused while a sibling is pending", async () => {
-  await withEnvAsync({ AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
+  await withEnvAsync({ MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
     const parent = await registerCompletion("ordinary-deferred-parent");
     const child = await registerCompletion("ordinary-deferred-child", {
       requesterSessionKey: parent.childSessionKey,
@@ -289,7 +289,7 @@ it.each([
 ])(
   "delivers one reviewed conclusion (private parent: $privateParent, private leaf: $privateLeaf, resumed: $resumed)",
   async ({ privateParent, privateLeaf, resumed }) => {
-    await withEnvAsync({ AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
+    await withEnvAsync({ MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
       const parent = await registerCompletion("reviewer");
       if (privateParent) {
         await updateRun(parent.runId, (row) => {
@@ -359,7 +359,7 @@ it.each([
                 role: "assistant",
                 content: reviewAnswer,
                 stopReason: "stop",
-                __aurotrone: { runId },
+                __max: { runId },
               },
             },
           );
@@ -453,7 +453,7 @@ it("keeps a delivered announcement fenced when its committed native receipt is u
   });
   let lost = false;
   const worker = vi
-    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+    .spyOn(stateWorker, "runMaxStateWorkerOperation")
     .mockImplementation((context, operation, options) =>
       withUnreadableReceipt(
         runWorker,
@@ -500,13 +500,13 @@ it("keeps a delivered announcement fenced when its committed native receipt is u
   } finally {
     worker.mockRestore();
     await fixture.settle();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await restoreSubagentRunsFromDisk({ runs: subagentRuns });
   }
 });
 
 it("refuses an old registered wake after its descendant read outlives a successor", async () => {
-  await withEnvAsync({ AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
+  await withEnvAsync({ MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
     const run = await registerCompletion("held-descendant-read", {
       expectsCompletionMessage: false,
     });
@@ -578,11 +578,11 @@ it.for(["current", "successor", "revoked", "source switched"] as const)(
   async (change, { signal }) => {
     const run = await registerCompletion("hook-wake-ack");
     const original = currentRun(run.runId)!;
-    const source = captureAurotroneStateWorkerContext();
-    const originalDatabase = openAurotroneStateDatabase({ path: source.admission.databasePath });
+    const source = captureMaxStateWorkerContext();
+    const originalDatabase = openMaxStateDatabase({ path: source.admission.databasePath });
     const replacementDir = path.join(fixture.stateDir, "replacement-state");
     if (change === "source switched") {
-      openAurotroneStateDatabase({
+      openMaxStateDatabase({
         path: path.join(replacementDir, path.basename(source.admission.databasePath)),
       });
     }
@@ -632,7 +632,7 @@ it.for(["current", "successor", "revoked", "source switched"] as const)(
           (guard) => guard(),
         );
       } else if (change === "source switched") {
-        setTestEnvValue("AUROTRONE_STATE_DIR", replacementDir);
+        setTestEnvValue("MAX_STATE_DIR", replacementDir);
       }
       release.resolve();
       await authorityChange;
@@ -669,7 +669,7 @@ it.for(["current", "successor", "revoked", "source switched"] as const)(
       release.resolve();
       releaseHook.resolve();
       await fixture.settle();
-      setTestEnvValue("AUROTRONE_STATE_DIR", fixture.stateDir);
+      setTestEnvValue("MAX_STATE_DIR", fixture.stateDir);
       worker.mockRestore();
       signal.removeEventListener("abort", releaseCancelledTest);
     }

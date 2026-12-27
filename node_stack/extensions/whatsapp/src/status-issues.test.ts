@@ -1,14 +1,14 @@
 import type {
   ChannelAccountSnapshot,
   ChannelStatusIssue,
-} from "aurotrone/plugin-sdk/channel-contract";
-import { buildRuntimeAccountStatusSnapshot } from "aurotrone/plugin-sdk/status-helpers";
+} from "max/plugin-sdk/channel-contract";
+import { buildRuntimeAccountStatusSnapshot } from "max/plugin-sdk/status-helpers";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { collectWhatsAppStatusIssues } from "./status-issues.js";
 
-const relink = "Run: aurotrone channels login (scan QR on the gateway host).";
+const relink = "Run: max channels login (scan QR on the gateway host).";
 const repair =
-  "Run: aurotrone doctor (or restart the gateway). If it persists, relink via channels login and check logs.";
+  "Run: max doctor (or restart the gateway). If it persists, relink via channels login and check logs.";
 const issue = (kind: ChannelStatusIssue["kind"], message: string, fix = repair) => ({
   kind,
   message,
@@ -30,8 +30,8 @@ function check(input: Partial<ChannelAccountSnapshot>, ...expected: ReturnType<t
   );
 }
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_CONTAINER_HINT", "");
-  vi.stubEnv("AUROTRONE_PROFILE", "");
+  vi.stubEnv("MAX_CONTAINER_HINT", "");
+  vi.stubEnv("MAX_PROFILE", "");
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -112,7 +112,7 @@ it("reports a healthy socket that recently reconnected", () => {
     issue(
       "runtime",
       "Linked but recently reconnected (reconnectAttempts=3): status=408 Request Time-out Connection was lost",
-      "Watch: aurotrone logs --follow and run aurotrone channels status --probe if disconnects continue. If it keeps flapping, restart the gateway or relink via channels login.",
+      "Watch: max logs --follow and run max channels status --probe if disconnects continue. If it keeps flapping, restart the gateway or relink via channels login.",
     ),
   );
 });

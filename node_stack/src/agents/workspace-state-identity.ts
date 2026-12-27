@@ -151,7 +151,7 @@ export class WorkspaceAliasRepointedError extends Error {
   }) {
     super(
       `workspace path alias points to a different current target: ${params.aliasPath} now resolves to ${params.currentWorkspacePath}, but its stored workspace state belongs to ${params.storedWorkspacePath}. ` +
-        "Run `aurotrone doctor --fix` and confirm the move, or use `aurotrone doctor --fix --force`.",
+        "Run `max doctor --fix` and confirm the move, or use `max doctor --fix --force`.",
     );
     this.name = "WorkspaceAliasRepointedError";
     this.aliasPath = params.aliasPath;
@@ -167,9 +167,9 @@ export class WorkspaceVanishedError extends Error {
 
   constructor(params: { workspaceDir: string }) {
     super(
-      `Aurotrone workspace appears to have disappeared after a recent initialization: ${params.workspaceDir}. ` +
+      `Max workspace appears to have disappeared after a recent initialization: ${params.workspaceDir}. ` +
         `Refusing to reseed BOOTSTRAP.md over a recently attested workspace. ` +
-        "Restore the workspace or run a full Aurotrone reset if this reset was intentional.",
+        "Restore the workspace or run a full Max reset if this reset was intentional.",
     );
     this.name = "WorkspaceVanishedError";
   }

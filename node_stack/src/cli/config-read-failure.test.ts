@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { requireValidConfigFileSnapshot } from "../commands/config-validation.js";
 import { readConfigFileSnapshot } from "../config/io.js";
 import { ExitError, type RuntimeEnv } from "../runtime.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { ensureValidConfigSnapshotForCli } from "./config-cli-validation.js";
 import { ensureConfigReady, testApi } from "./program/config-guard.js";
 
@@ -23,12 +23,12 @@ const ready =
   (commandPath = ["config", "get"], suppressDoctorStdout?: boolean) =>
   (host: RuntimeEnv) =>
     ensureConfigReady({ runtime: host, commandPath, suppressDoctorStdout });
-const unreadable = "Aurotrone config could not be read";
+const unreadable = "Max config could not be read";
 const missingInclude = "Failed to read include file: missing.json";
 const unreadableConfig = JSON.stringify({ $include: "missing.json" });
 
 function withConfig(raw: string, run: (host: ReturnType<typeof runtime>) => Promise<void>) {
-  return withAurotroneTestState({}, async (state) => {
+  return withMaxTestState({}, async (state) => {
     await fs.writeFile(state.configPath, raw);
     await run(runtime());
     expect(await fs.readFile(state.configPath, "utf8")).toBe(raw);
@@ -50,7 +50,7 @@ it.each([
   async (_name, run, json?: boolean) =>
     withConfig(unreadableConfig, async (host) => {
       if (json) {
-        process.argv = [process.execPath, "aurotrone", "config", "get", "gateway", "--json"];
+        process.argv = [process.execPath, "max", "config", "get", "gateway", "--json"];
       }
       await expect(run(host)).rejects.toMatchObject({ name: "ExitError", code: 1 });
       const diagnostic = host.error.mock.calls.flat().join("\n");
@@ -86,7 +86,7 @@ it.each([
       code: 1,
     });
     const diagnostic = host.error.mock.calls.flat().join("\n");
-    expect(diagnostic).toContain("Aurotrone config is invalid");
+    expect(diagnostic).toContain("Max config is invalid");
     expect(diagnostic).toContain("doctor --fix");
     expect(diagnostic).not.toContain("config could not be read");
   }),

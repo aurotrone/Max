@@ -21,7 +21,7 @@ const clearingEdit = (trigger = 60_000, clearAtLeast = 12_500, exclude_tools: st
 });
 const contextBeta = "context-management-2025-06-27";
 type CaptureOptions = NonNullable<Parameters<typeof capturePaths>[0]>;
-const transportApi = "aurotrone-anthropic-messages-transport";
+const transportApi = "max-anthropic-messages-transport";
 
 registerParityHostLifecycle();
 
@@ -99,7 +99,7 @@ it("derives the beta header after the payload hook removes clearing", async () =
 it.each(["none", "long"] as const)(
   "keeps server tool clearing independent of %s profile retention",
   async (cacheRetentionDefault) => {
-    vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
+    vi.stubEnv("MAX_CACHE_RETENTION", undefined);
     for await (const { payload, headers } of capturePaths({
       cacheRetentionDefault,
       cacheTtlPruning: { tools: { deny: ["lookup"] } },

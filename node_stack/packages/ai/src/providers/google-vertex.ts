@@ -1,5 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { getAiTransportHost } from "../host.js";
 import type { Model, StreamFunction } from "../types.js";
 import { buildGoogleHttpOptions } from "./google-http-options.js";

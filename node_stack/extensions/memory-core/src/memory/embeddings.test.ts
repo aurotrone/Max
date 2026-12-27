@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
 import type {
   MemoryEmbeddingProvider,
   MemoryEmbeddingProviderAdapter,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+} from "max/plugin-sdk/memory-core-host-engine-embeddings";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createEmbeddingProvider,
@@ -14,15 +14,15 @@ import {
 
 const mockEmbeddingRegistry = vi.hoisted(() => ({
   adapters: new Map<string, MemoryEmbeddingProviderAdapter>(),
-  lookupConfigs: [] as Array<AurotroneConfig | undefined>,
+  lookupConfigs: [] as Array<MaxConfig | undefined>,
   acquireLocalService: vi.fn(async () => undefined),
 }));
 
-vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-embeddings", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/memory-core-host-engine-embeddings", async (importOriginal) => ({
   ...(await importOriginal<
-    typeof import("aurotrone/plugin-sdk/memory-core-host-engine-embeddings")
+    typeof import("max/plugin-sdk/memory-core-host-engine-embeddings")
   >()),
-  getMemoryEmbeddingProvider: (id: string, config?: AurotroneConfig) => {
+  getMemoryEmbeddingProvider: (id: string, config?: MaxConfig) => {
     mockEmbeddingRegistry.lookupConfigs.push(config);
     return mockEmbeddingRegistry.adapters.get(id);
   },
@@ -37,8 +37,8 @@ function createOptions(
   acquireLocalService = mockEmbeddingRegistry.acquireLocalService,
 ) {
   return {
-    config: { plugins: { enabled: false } } as AurotroneConfig,
-    agentDir: "/tmp/aurotrone-agent",
+    config: { plugins: { enabled: false } } as MaxConfig,
+    agentDir: "/tmp/max-agent",
     provider,
     fallback: "none",
     model: "",
@@ -214,7 +214,7 @@ describe("createEmbeddingProvider", () => {
     const config = {
       ...primaryOptions.config,
       models: { providers: { [fallback]: fallbackProviderConfig } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const local = { modelPath: "/tmp/synthetic-memory-model.gguf", contextSize: 2048 };
 
     const result = await createEmbeddingProvider({
@@ -368,7 +368,7 @@ describe("createEmbeddingProvider", () => {
 
   it("reports the llama.cpp plugin install command when local is unregistered", async () => {
     await expect(createEmbeddingProvider(createOptions("local"))).rejects.toThrow(
-      "aurotrone plugins install @aurotrone/llama-cpp-provider",
+      "max plugins install @max/llama-cpp-provider",
     );
   });
 });

@@ -1,4 +1,4 @@
-import type { LogsTailResult } from "@aurotrone/gateway-protocol";
+import type { LogsTailResult } from "@max/gateway-protocol";
 import type { Page } from "playwright";
 import { pathForRoute } from "../../ui/src/app-route-paths.ts";
 import type { MockGatewayControls } from "../../ui/src/test-helpers/control-ui-e2e-contract.ts";
@@ -240,7 +240,7 @@ export const dataLogScenarios: readonly InteractionScenario[] = [
       });
       const after = (await gateway.getRequests("logs.tail")).length;
       const refresh = page
-        .locator("aurotrone-logs-page")
+        .locator("max-logs-page")
         .getByRole("button", { name: "Refresh", exact: true });
       if (await refresh.isVisible()) {
         await refresh.click();

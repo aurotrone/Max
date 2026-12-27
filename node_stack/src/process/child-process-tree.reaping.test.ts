@@ -1,5 +1,5 @@
 import { ChildProcess } from "node:child_process";
-import type { ChildExit } from "@aurotrone/proc-safe/reaper";
+import type { ChildExit } from "@max/proc-safe/reaper";
 import { afterEach, expect, it, vi } from "vitest";
 import { signalChildProcessTree } from "./child-process-tree.js";
 
@@ -12,8 +12,8 @@ const nativeReap = vi.hoisted(() =>
   })),
 );
 vi.mock("./kill-tree.js", () => ({ signalProcessTree: vi.fn() }));
-vi.mock("@aurotrone/proc-safe/reaper", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/proc-safe/reaper")>()),
+vi.mock("@max/proc-safe/reaper", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/proc-safe/reaper")>()),
   isSupported: () => true,
   inspectChildWaitState: (pid: number) => ({ kind: "exited", pid }),
   reapChild: nativeReap,

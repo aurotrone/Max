@@ -6,7 +6,7 @@ import {
   ensureCanonicalGatewayOwnerProfile,
   ensureCanonicalUserProfileForEmail,
   ensureCanonicalDelegatedUserProfile,
-  ensureCanonicalUserProfileForAurotroneIdIdentity,
+  ensureCanonicalUserProfileForMaxIdIdentity,
   ensureCanonicalUserProfileForTailscaleIdentity,
 } from "../../../state/user-profile-writes.js";
 import { adoptTailscaleProfileAvatar } from "../../../state/user-profiles.js";
@@ -178,7 +178,7 @@ async function resolveAuthenticatedProfile(
     recipient: {
       profileId: authority.profileId,
       role: authority.role,
-      aurotroneIdAccountIds: authority.aurotroneIdAccountIds,
+      maxIdAccountIds: authority.maxIdAccountIds,
       githubLogin: authority.githubLogin ?? null,
       aliases: new Set(authority.aliases),
     },
@@ -250,10 +250,10 @@ export async function resolveGatewayConnectProfileAdmission(params: {
     Boolean(state.authResult.delegation) ||
     Boolean(state.role === "operator" && isPersonalCredentialUi(state) && authenticatedUserId) ||
     isNamedOperatorRoleEnforcementEnabled(context.configSnapshot) ||
-    Boolean(context.configSnapshot.gateway?.aurotroneId?.enabled) ||
+    Boolean(context.configSnapshot.gateway?.maxId?.enabled) ||
     hasGatewayOperatorAccessPolicies(context.configSnapshot, {
-      aurotroneIdPrincipal:
-        state.authMethod === "trusted-proxy" ? state.authResult.aurotroneId : undefined,
+      maxIdPrincipal:
+        state.authMethod === "trusted-proxy" ? state.authResult.maxId : undefined,
     });
   const helloNamesActivityViewer =
     state.role === "operator" &&
@@ -278,8 +278,8 @@ export async function resolveGatewayConnectProfileAdmission(params: {
     const ensureStartedAt = performance.now();
     context.setConnectPhase?.("profile-ensure");
     const member =
-      state.authMethod === "trusted-proxy" && state.authResult.aurotroneId?.kind === "member"
-        ? state.authResult.aurotroneId
+      state.authMethod === "trusted-proxy" && state.authResult.maxId?.kind === "member"
+        ? state.authResult.maxId
         : undefined;
     const delegation = state.authResult.delegation;
     const profile = delegation
@@ -290,7 +290,7 @@ export async function resolveGatewayConnectProfileAdmission(params: {
       : ownerProfileExpected
         ? await ensureCanonicalGatewayOwnerProfile(resolveHostAccountName, options)
         : member
-          ? await ensureCanonicalUserProfileForAurotroneIdIdentity(
+          ? await ensureCanonicalUserProfileForMaxIdIdentity(
               { accountId: member.accountId },
               options,
             )

@@ -13,8 +13,8 @@ import {
 import { writeManagedNpmPlugin } from "../plugins/test-helpers/managed-npm-plugin.js";
 import { updateNpmInstalledPlugins } from "../plugins/update.js";
 import { defaultRuntime } from "../runtime.js";
-import * as leaseStore from "../state/aurotrone-state-lease-store.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import * as leaseStore from "../state/max-state-lease-store.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { runPluginUpdateCommand } from "./plugins-update-command.js";
 
 vi.mock("../plugins/update.js", async (importOriginal) => ({
@@ -36,7 +36,7 @@ const readPackage = (target: string) => readText(path.join(target, "package.json
 it.each([false, true])(
   "preserves package/index agreement after marker handling (refusal=%s)",
   (refuse) =>
-    withAurotroneTestState({ label: "plugin-update-metadata-refusal" }, async (state) => {
+    withMaxTestState({ label: "plugin-update-metadata-refusal" }, async (state) => {
       const pluginId = "metadata-refusal";
       const packageName = "@acme/metadata-refusal";
       const config = { plugins: { enabled: false } };
@@ -80,7 +80,7 @@ it.each([false, true])(
         if (target === markerPath) {
           tentativeRow = readIndexRow({ env: state.env });
           if (refuse) {
-            vi.spyOn(leaseStore, "readAurotroneStateLeaseExpiry").mockImplementationOnce(() => {
+            vi.spyOn(leaseStore, "readMaxStateLeaseExpiry").mockImplementationOnce(() => {
               failedReads++;
               throw readFailure;
             });

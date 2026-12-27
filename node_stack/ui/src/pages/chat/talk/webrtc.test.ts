@@ -47,7 +47,7 @@ const spokenStatus = {
   mode: "status",
   sessionKey: "main",
   active: true,
-  message: "Aurotrone is working in read (running).",
+  message: "Max is working in read (running).",
   speak: true,
   show: true,
   suppress: false,
@@ -192,7 +192,7 @@ describe("WebRtcSdpRealtimeTalkTransport", () => {
     const { transport } = await createWebRtcTransport({
       session: {
         offerUrl: "https://api.openai.com/v1/realtime/calls",
-        offerHeaders: { originator: "aurotrone", version: "2026.3.22" },
+        offerHeaders: { originator: "max", version: "2026.3.22" },
       },
     });
 
@@ -202,7 +202,7 @@ describe("WebRtcSdpRealtimeTalkTransport", () => {
       method: "POST",
       body: "offer-sdp",
       headers: {
-        originator: "aurotrone",
+        originator: "max",
         version: "2026.3.22",
         Authorization: "Bearer client-secret-123",
         "Content-Type": "application/sdp",

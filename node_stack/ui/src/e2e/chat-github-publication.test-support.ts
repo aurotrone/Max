@@ -33,7 +33,7 @@ export const publicationMethods = [
 
 export async function showPublicationBranch(
   gateway: Awaited<ReturnType<typeof installMockGateway>>,
-  branch = "aurotrone/personal-publication",
+  branch = "max/personal-publication",
   expectedSessionKey?: string,
 ) {
   const key = await waitForWatchedSessionKey(gateway, expectedSessionKey);
@@ -41,7 +41,7 @@ export async function showPublicationBranch(
     sessions: {
       [key]: {
         pullRequests: [],
-        branch: { owner: "aurotrone", repo: "aurotrone", branch, additions: 7, deletions: 2 },
+        branch: { owner: "max", repo: "max", branch, additions: 7, deletions: 2 },
         rateLimited: false,
         status: "ready",
       },

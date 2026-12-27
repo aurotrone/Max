@@ -2,7 +2,7 @@ import type {
   ControlUiHost,
   ControlUiPanel,
   ControlUiRecoveryStorageV1,
-} from "aurotrone/plugin-sdk/control-ui";
+} from "max/plugin-sdk/control-ui";
 import type { ResearchList, ResearchView } from "../api.js";
 
 export type Scope = Parameters<ControlUiPanel["mount"]>[1]["props"];

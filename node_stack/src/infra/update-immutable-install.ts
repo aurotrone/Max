@@ -42,7 +42,7 @@ const PUBLIC_ACTIVATION_FAILURES = new Set([
   "rollback-verification-pending",
   "verification-pending",
 ]);
-const SOURCE = "https://github.com/aurotrone/aurotrone.git";
+const SOURCE = "https://github.com/max/Max.git";
 
 function inspectEntry(file: string, allowNotDirectory = false) {
   return fs.lstat(file).catch((error: unknown) => {
@@ -162,7 +162,7 @@ export async function inspectImmutableInstall(
       };
     }
     throw new Error(
-      "Immutable release layout is not adopted. Use aurotrone update adopt-immutable after its previous updater has stopped.",
+      "Immutable release layout is not adopted. Use max update adopt-immutable after its previous updater has stopped.",
     );
   }
   const operation = record.activation?.operation;
@@ -293,7 +293,7 @@ export async function adoptImmutableInstall(params: {
     assertCurrent();
     if (existing) {
       if (existing.activation?.operation) {
-        throw new Error("Immutable activation recovery is pending; run aurotrone update recover.");
+        throw new Error("Immutable activation recovery is pending; run max update recover.");
       }
       const {
         version: _version,
@@ -325,7 +325,7 @@ export async function adoptImmutableInstall(params: {
         const { inspectImmutableActivationService, assertImmutableServiceProcessCurrent } =
           await import("./update-immutable-service.js");
         return withGatewayServiceOperationLock(
-          { AUROTRONE_SYSTEMD_UNIT: descriptor.service.unit },
+          { MAX_SYSTEMD_UNIT: descriptor.service.unit },
           async (assertNative) => {
             const assertUpgrade = () => {
               assertCurrent();
@@ -551,7 +551,7 @@ export async function prepareImmutableUpdate(params: {
         : undefined;
     if (operator) {
       warn(
-        `The isolated build account is missing; building as ${operator.account} (uid ${operator.uid}, gid ${operator.gid}) (built-by: operator; isolation: none). See https://docs.aurotrone.ai/cli/update#immutable-release-installations for build-account provisioning status.`,
+        `The isolated build account is missing; building as ${operator.account} (uid ${operator.uid}, gid ${operator.gid}) (built-by: operator; isolation: none). See https://docs.max.ai/cli/update#immutable-release-installations for build-account provisioning status.`,
       );
     }
     return await withImmutableUpdateOwner(installation.root, async (assertOwner) => {
@@ -560,7 +560,7 @@ export async function prepareImmutableUpdate(params: {
         throw new Error("Immutable adoption record disappeared.");
       }
       if (record.activation?.operation) {
-        throw new Error("Immutable activation recovery is pending; run aurotrone update recover.");
+        throw new Error("Immutable activation recovery is pending; run max update recover.");
       }
       const descriptor = record.descriptor;
       if (!isDeepStrictEqual(descriptor, admitted.descriptor)) {
@@ -620,7 +620,7 @@ export async function prepareImmutableUpdate(params: {
         return preparedResult(record);
       }
       assertCurrent();
-      const stage = await fs.mkdtemp(path.join(descriptor.root, ".aurotrone-immutable-"));
+      const stage = await fs.mkdtemp(path.join(descriptor.root, ".max-immutable-"));
       let cleanupUncertain = false;
       try {
         await fs.chmod(stage, 0o755);

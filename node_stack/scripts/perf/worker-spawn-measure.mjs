@@ -14,7 +14,7 @@ import { isMainThread, MessageChannel, parentPort, Worker, workerData } from "no
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const entries = {
   "session-transcript": "src/config/sessions/session-transcript.worker.ts",
-  "aurotrone-state-read": "src/state/aurotrone-state-read.worker.ts",
+  "max-state-read": "src/state/max-state-read.worker.ts",
   "git-operation": "src/infra/git-operation.worker.ts",
   "code-mode-node": "src/agents/code-mode-node.worker.ts",
   "cron-stream-matcher": "src/gateway/cron-stream-matcher.worker.ts",
@@ -220,11 +220,11 @@ if (!isMainThread) {
   const environment = {
     ...process.env,
     HOME: path.join(scratch, "home"),
-    AUROTRONE_HOME: path.join(scratch, "home"),
-    AUROTRONE_STATE_DIR: state,
+    MAX_HOME: path.join(scratch, "home"),
+    MAX_STATE_DIR: state,
     TMPDIR: path.join(scratch, "tmp"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_SUPERVISOR_MODE: "external",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_SUPERVISOR_MODE: "external",
   };
   fs.writeFileSync(path.join(scratch, "IDENTITY.md"), "# Identity\n- Name: Synthetic benchmark\n");
   const image = Buffer.from(
@@ -327,11 +327,11 @@ if (!isMainThread) {
         remainingRows: 100,
       };
     }
-    if (name === "aurotrone-state-read") {
+    if (name === "max-state-read") {
       return {
         command: { type: "admit" },
         checkFreshAdmission: false,
-        databasePath: path.join(state, "aurotrone.db"),
+        databasePath: path.join(state, "max.db"),
         location: state,
         context: { environment },
       };
@@ -357,10 +357,10 @@ if (!isMainThread) {
     }
     const bytes = Buffer.from(
       JSON.stringify({
-        __aurotroneCatalog: [],
-        __aurotroneNamespaces: [],
-        __aurotroneApiFiles: [],
-        __aurotroneSwarmEnabled: false,
+        __maxCatalog: [],
+        __maxNamespaces: [],
+        __maxApiFiles: [],
+        __maxSwarmEnabled: false,
       }),
     );
     const initialization = new SharedArrayBuffer(bytes.length);
@@ -417,7 +417,7 @@ if (!isMainThread) {
       assert.equal(reply.value.json, "8128");
     } else {
       assert.equal(reply.ok, true, JSON.stringify(reply));
-      if (name === "aurotrone-state-read") {
+      if (name === "max-state-read") {
         assert.equal(reply.type, "admit");
       } else if (name === "git-operation") {
         assert.equal(reply.value.headBranch, "main");
@@ -433,20 +433,20 @@ if (!isMainThread) {
     if (name === "session-transcript-reconcile" && !releaseTask) {
       Object.assign(process.env, environment);
       reconcile ??= await Promise.all([
-        import("../../src/state/aurotrone-agent-db-lease.js"),
-        import("../../src/state/aurotrone-state-db.js"),
-        import("../../src/state/aurotrone-state-worker-context.js"),
+        import("../../src/state/max-agent-db-lease.js"),
+        import("../../src/state/max-state-db.js"),
+        import("../../src/state/max-state-worker-context.js"),
         import("../../src/config/sessions/session-accessor.sqlite-worker-coordination.js"),
       ]);
       const [lease, database, contextOwner, coordinationOwner] = reconcile;
       const agentPath = path.join(state, "agents", "benchmark", "agent.sqlite");
-      const leaseId = lease.claimAurotroneAgentDatabaseLease({
+      const leaseId = lease.claimMaxAgentDatabaseLease({
         agentId: "benchmark",
         path: agentPath,
         env: environment,
       });
-      database.closeAurotroneStateDatabase();
-      const context = contextOwner.captureAurotroneStateWorkerContext({ env: environment });
+      database.closeMaxStateDatabase();
+      const context = contextOwner.captureMaxStateWorkerContext({ env: environment });
       return await coordinationOwner.withSqliteWorkerLifecycleCoordination(
         context,
         `worker-spawn:${leaseId}`,
@@ -469,7 +469,7 @@ if (!isMainThread) {
           );
           assert.equal(
             database
-              .openAurotroneStateDatabase({ env: environment })
+              .openMaxStateDatabase({ env: environment })
               .db.prepare("SELECT lease_id FROM agent_database_leases WHERE lease_id = ?")
               .get(leaseId),
             undefined,
@@ -567,7 +567,7 @@ if (!isMainThread) {
     );
     try {
       const coldResult = await cold.promise;
-      worker.postMessage({ type: "aurotrone.worker-task-port", port: channel.port2 }, [
+      worker.postMessage({ type: "max.worker-task-port", port: channel.port2 }, [
         channel.port2,
       ]);
       await ready.promise;
@@ -702,7 +702,7 @@ if (!isMainThread) {
       );
     }
   } finally {
-    await reconcile?.[1].closeAurotroneStateDatabaseAsync();
+    await reconcile?.[1].closeMaxStateDatabaseAsync();
     fs.rmSync(scratch, { recursive: true, force: true });
   }
 }

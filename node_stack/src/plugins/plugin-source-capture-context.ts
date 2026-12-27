@@ -17,7 +17,7 @@ export const pluginSourceCaptureDirectory = new AsyncLocalStorage<{
 }>();
 
 export const pluginSourceCaptureOwnedRoots = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginSourceCaptureOwnedRoots"),
+  Symbol.for("max.pluginSourceCaptureOwnedRoots"),
   () => new Set<string>(),
 );
 
@@ -72,7 +72,7 @@ export function withPluginSourceCaptureStorage<T>(
 }
 
 export const pluginSourceCaptureMaintenance = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginSourceCaptureMaintenance"),
+  Symbol.for("max.pluginSourceCaptureMaintenance"),
   () =>
     new AsyncLocalStorage<{
       scheduler: GatewayScheduler;

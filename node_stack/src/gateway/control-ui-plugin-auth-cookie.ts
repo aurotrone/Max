@@ -1,8 +1,8 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { TLSSocket } from "node:tls";
-import { asDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
+import { asDateTimestampMs } from "@max/normalization-core/number-coercion";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
 import type { GatewayPluginReadCookieV1 } from "../plugins/gateway-ingress.types.js";
 import { safeEqualSecret } from "../security/secret-equal.js";
 import { intersectOperatorScopes } from "../shared/operator-scope-compat.js";
@@ -25,7 +25,7 @@ import type { PairedDeviceAccessReference } from "./person-device-token.js";
 import type { RemoteControlUiIngressContext } from "./server/client-identity-types.js";
 import { resolvePluginRoutePathContext } from "./server/plugins-http/path-context.js";
 
-const CONTROL_UI_PLUGIN_AUTH_COOKIE_PREFIX = `__aurotrone_plugin_tab_auth_${randomBytes(8).toString("hex")}`;
+const CONTROL_UI_PLUGIN_AUTH_COOKIE_PREFIX = `__max_plugin_tab_auth_${randomBytes(8).toString("hex")}`;
 const CONTROL_UI_PLUGIN_AUTH_COOKIE_SCOPE = "plugin-tab";
 const controlUiPluginAuthCookieSecret = randomBytes(32);
 const ingressCookieGenerations = new WeakMap<
@@ -210,7 +210,7 @@ export function setControlUiPluginAuthCookie(
   );
   if (
     params.request &&
-    readGatewayIngressTransport(params.request)?.kind === "aurotrone-id-tunnel"
+    readGatewayIngressTransport(params.request)?.kind === "max-id-tunnel"
   ) {
     return [...grants];
   }

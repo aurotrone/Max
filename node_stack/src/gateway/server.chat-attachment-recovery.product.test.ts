@@ -2,14 +2,14 @@ import "../agents/prepared-model-runtime.js";
 import "./server-start.js";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { toSandboxProvisioningError } from "../agents/sandbox/provisioning-error.js";
 import * as workspaceSandbox from "../agents/workspace-sandbox.js";
 import { loadTranscriptEvents } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readPersistedMediaFacts } from "../media/media-facts.js";
 import { resolveInboundMediaReference } from "../media/media-reference.js";
 import { initializeGlobalHookRunner } from "../plugins/hook-runner-global.js";
@@ -31,7 +31,7 @@ it(
   },
   async () => {
     const state = await createProductState("chat-attachment-recovery");
-    vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+    vi.stubEnv("MAX_TEST_FAST", "0");
     const requests: string[] = [];
     const errors: unknown[] = [];
     const providerServer = productProvider(errors, (body, response) => {
@@ -72,7 +72,7 @@ it(
         plugins: { enabled: false, slots: { memory: "none" } },
         tools: { profile: "minimal" },
         gateway: { auth: { mode: "token", token: "synthetic-attachment-recovery" } },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       gateway = await startGatewayWithClient({
         cfg,
         configPath: state.configPath,

@@ -80,9 +80,9 @@ vi.mock("../../daemon/restart-logs.js", () => ({
     stderrPath: "/tmp/gateway.err.log",
   }),
   resolveGatewaySupervisorLogPaths: () => ({
-    logDir: "/Users/test/Library/Logs/aurotrone",
-    stdoutPath: "/Users/test/Library/Logs/aurotrone/gateway.log",
-    stderrPath: "/Users/test/Library/Logs/aurotrone/gateway.err.log",
+    logDir: "/Users/test/Library/Logs/max",
+    stdoutPath: "/Users/test/Library/Logs/max/gateway.log",
+    stderrPath: "/Users/test/Library/Logs/max/gateway.err.log",
   }),
   resolveGatewayRestartLogPath: () => "/tmp/gateway-restart.log",
 }));
@@ -163,7 +163,7 @@ describe("printDaemonStatus", () => {
       targetResolution: {
         status: "resolved",
         requestedTarget: "latest",
-        packageName: "@aurotrone/whatsapp",
+        packageName: "@max/whatsapp",
         version: "2026.9.4",
       },
     },
@@ -175,7 +175,7 @@ describe("printDaemonStatus", () => {
       targetResolution: {
         status: "resolved",
         requestedTarget: "latest",
-        packageName: "@aurotrone/matrix",
+        packageName: "@max/matrix",
         version: "2026.9.4",
       },
     },
@@ -187,7 +187,7 @@ describe("printDaemonStatus", () => {
       targetResolution: {
         status: "registry-current",
         requestedTarget: "2026.9.4",
-        packageName: "@aurotrone/signal",
+        packageName: "@max/signal",
         version: "2026.9.3",
       },
     },
@@ -245,7 +245,7 @@ describe("printDaemonStatus", () => {
       status: {
         service: {
           runtime: { status: "stopped", missingGuiSession: true },
-          command: { programArguments: [], environment: { AUROTRONE_PROFILE: "snapshot" } },
+          command: { programArguments: [], environment: { MAX_PROFILE: "snapshot" } },
         },
       },
     },
@@ -258,7 +258,7 @@ describe("printDaemonStatus", () => {
           runtime: { status: "stopped", state: "Disabled" },
           command: {
             programArguments: [],
-            environment: { AUROTRONE_WINDOWS_TASK_NAME: "Snapshot Gateway" },
+            environment: { MAX_WINDOWS_TASK_NAME: "Snapshot Gateway" },
           },
         },
       },
@@ -306,11 +306,11 @@ describe("printDaemonStatus", () => {
               installedVersion: "2026.9.1",
               gatewayVersion: "2026.9.4",
               source: "npm",
-              packageName: "@aurotrone/brave-plugin",
-              spec: "@aurotrone/brave-plugin@2026.9.1",
+              packageName: "@max/brave-plugin",
+              spec: "@max/brave-plugin@2026.9.1",
               targetResolution: {
                 status: "unresolved",
-                packageName: "@aurotrone/brave-plugin",
+                packageName: "@max/brave-plugin",
                 requestedTarget: "2026.9.4",
                 error: "synthetic registry unavailable",
               },
@@ -341,11 +341,11 @@ describe("printDaemonStatus", () => {
     });
     withEnv(
       {
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_NIX_MODE: "1",
-        AUROTRONE_SUPERVISOR_MODE: undefined,
-        AUROTRONE_CONTAINER_HINT: undefined,
-        AUROTRONE_CONTAINER: undefined,
+        MAX_PROFILE: undefined,
+        MAX_NIX_MODE: "1",
+        MAX_SUPERVISOR_MODE: undefined,
+        MAX_CONTAINER_HINT: undefined,
+        MAX_CONTAINER: undefined,
       },
       () => withMockedPlatform(platform, () => printDaemonStatus(status, options)),
     );
@@ -393,14 +393,14 @@ describe("printDaemonStatus", () => {
     const command: GatewayServiceCommandConfig = {
       programArguments: ["node"],
       environment: {
-        AUROTRONE_STATE_DIR: "/tmp",
-        AUROTRONE_GATEWAY_TOKEN: "effective-gateway-token",
+        MAX_STATE_DIR: "/tmp",
+        MAX_GATEWAY_TOKEN: "effective-gateway-token",
       },
       managedDefinition: {
         programArguments: ["node"],
-        environment: { AUROTRONE_GATEWAY_TOKEN: "managed-base-gateway-token" },
+        environment: { MAX_GATEWAY_TOKEN: "managed-base-gateway-token" },
       },
-      managedOverrides: { launcher: "command", environment: { keys: ["AUROTRONE_GATEWAY_TOKEN"] } },
+      managedOverrides: { launcher: "command", environment: { keys: ["MAX_GATEWAY_TOKEN"] } },
       definitionPaths: ["/etc/systemd/user/private-definition.conf"],
       reloadPending: true,
     };
@@ -439,10 +439,10 @@ describe("printDaemonStatus", () => {
         printDaemonStatus({
           service: {
             label: "systemd",
-            runtime: { status: "running", systemd: { scope, unit: "aurotrone.service" } },
+            runtime: { status: "running", systemd: { scope, unit: "max.service" } },
             command: {
               programArguments: ["node"],
-              sourcePath: `${scope === "user" ? "/home/test/.config/systemd/user" : "/etc/systemd/system"}/aurotrone.service`,
+              sourcePath: `${scope === "user" ? "/home/test/.config/systemd/user" : "/etc/systemd/system"}/max.service`,
               reloadPending: true,
             },
           },
@@ -455,21 +455,21 @@ describe("printDaemonStatus", () => {
       expect(lines[serviceFileIndex + 1]).toBe(
         `Systemd reload: pending (run ${command} daemon-reload)`,
       );
-      expectMockLineContains(runtime.error, `Logs: journalctl --${scope} -u aurotrone.service`);
+      expectMockLineContains(runtime.error, `Logs: journalctl --${scope} -u max.service`);
     },
   );
 
   it.skipIf(process.platform !== "win32")(
     "shortens real Windows home casing aliases in human status",
     async () => {
-      await withTestDir({ prefix: "aurotrone-home-display-" }, async (home) => {
+      await withTestDir({ prefix: "max-home-display-" }, async (home) => {
         const logFile = path.join(home, "logs", "gateway.log");
         await fs.promises.mkdir(path.dirname(logFile), { recursive: true });
         await fs.promises.writeFile(logFile, "ready", "utf8");
         const logFileAlias = logFile.toUpperCase();
         expect(fs.statSync(logFileAlias).isFile()).toBe(true);
 
-        await withEnv({ AUROTRONE_HOME: home }, async () => {
+        await withEnv({ MAX_HOME: home }, async () => {
           printDaemonStatus({
             service: {
               label: "Scheduled Task",
@@ -483,7 +483,7 @@ describe("printDaemonStatus", () => {
 
         expectMockLineContains(
           runtime.log,
-          `File logs: $AUROTRONE_HOME${path.sep}LOGS${path.sep}GATEWAY.LOG`,
+          `File logs: $MAX_HOME${path.sep}LOGS${path.sep}GATEWAY.LOG`,
         );
         expect(output()).not.toContain(home.toUpperCase());
       });
@@ -506,7 +506,7 @@ describe("printDaemonStatus", () => {
     expect(output()).toContain("Service: Scheduled Task (registered)");
     expect(output()).not.toContain(detail);
     expect(output(runtime.error)).toContain(`Service inspection failed: ${detail}`);
-    expect(output(runtime.error)).toContain("aurotrone gateway status --deep");
+    expect(output(runtime.error)).toContain("max gateway status --deep");
   });
 
   it("uses service command env for WSL systemd unavailable hints", () => {
@@ -552,8 +552,8 @@ describe("printDaemonStatus", () => {
 
   it("reports non-lifecycle launchd jobs without warnings or restart attribution", () => {
     const job = {
-      label: "ai.aurotrone.test.w15.other",
-      program: "/tmp/aurotrone-test/other.sh",
+      label: "ai.max.test.w15.other",
+      program: "/tmp/max-test/other.sh",
       keepAlive: false,
       gatewayActions: [],
       safeToRemove: false,
@@ -566,7 +566,7 @@ describe("printDaemonStatus", () => {
       },
     });
 
-    expectMockLineContains(runtime.log, "Other Aurotrone launchd jobs (macOS)");
+    expectMockLineContains(runtime.log, "Other Max launchd jobs (macOS)");
     expectMockLineContains(runtime.log, job.label);
     expectMockLineContains(runtime.log, job.program);
     expectMockLineContains(runtime.log, "Report only; left unchanged.");
@@ -580,21 +580,21 @@ describe("printDaemonStatus", () => {
       serviceState: {
         staleUpdateLaunchdJobs: [
           {
-            label: "ai.aurotrone.update.2026.5.12",
+            label: "ai.max.update.2026.5.12",
             lastExitStatus: 127,
           },
           {
-            label: "ai.aurotrone.manual-update.1717168800",
+            label: "ai.max.manual-update.1717168800",
             lastExitStatus: 0,
           },
         ],
       },
       expected: [
-        "Stale Aurotrone updater launchd job(s) detected.",
-        "ai.aurotrone.update.2026.5.12",
-        "ai.aurotrone.manual-update.1717168800",
+        "Stale Max updater launchd job(s) detected.",
+        "ai.max.update.2026.5.12",
+        "ai.max.manual-update.1717168800",
         "launchctl remove <label>",
-        formatCliCommand("aurotrone gateway restart"),
+        formatCliCommand("max gateway restart"),
       ],
     },
     {
@@ -603,10 +603,10 @@ describe("printDaemonStatus", () => {
         staleLaunchdInspectionError: "launchctl list failed (exit 1): Operation not permitted",
       },
       expected: [
-        "Could not inspect stale Aurotrone updater launchd jobs",
+        "Could not inspect stale Max updater launchd jobs",
         "launchctl list failed (exit 1): Operation not permitted",
         "NOT checked",
-        formatCliCommand("aurotrone doctor"),
+        formatCliCommand("max doctor"),
       ],
     },
   ])("prints stale updater $label guidance", ({ serviceState, expected }) => {
@@ -641,7 +641,7 @@ describe("printDaemonStatus", () => {
     });
 
     expectMockLineContains(runtime.error, "Gateway port 18789 is not listening");
-    expectMockLineContains(runtime.error, "/Users/test/Library/Logs/aurotrone/gateway.log");
+    expectMockLineContains(runtime.error, "/Users/test/Library/Logs/max/gateway.log");
     expectMockLineContains(runtime.error, "Logs (stdout and stderr):");
     expect(output()).not.toContain("Warm-up:");
     expect(output()).toContain("Readiness is not confirmed");
@@ -653,17 +653,17 @@ describe("printDaemonStatus", () => {
 
   it("names the installed service's journal instead of the caller's profile", () => {
     withMockedPlatform("linux", () =>
-      withEnv({ AUROTRONE_PROFILE: "isolated" }, () => {
+      withEnv({ MAX_PROFILE: "isolated" }, () => {
         printDaemonStatus({
           service: {
             ...runningService,
-            command: { programArguments: ["node", "aurotrone.mjs", "gateway"], environment: {} },
+            command: { programArguments: ["node", "max.mjs", "gateway"], environment: {} },
           },
           gateway,
           port: emptyPort("free"),
         });
-        expect(output(runtime.error)).toContain("journalctl --user -u aurotrone-gateway.service");
-        expect(output(runtime.error)).not.toContain("aurotrone-gateway-isolated.service");
+        expect(output(runtime.error)).toContain("journalctl --user -u max-gateway.service");
+        expect(output(runtime.error)).not.toContain("max-gateway-isolated.service");
       }),
     );
   });
@@ -678,18 +678,18 @@ describe("printDaemonStatus", () => {
           runtime: { status: "stopped", state: "Disabled" },
           command: {
             programArguments: [],
-            environment: { AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Custom Gateway" },
+            environment: { MAX_WINDOWS_TASK_NAME: "Max Custom Gateway" },
           },
         },
       });
     });
 
     const errors = output(runtime.error);
-    expect(errors).toContain("Scheduled Task 'Aurotrone Custom Gateway' is registered but DISABLED");
-    expect(errors).toContain("aurotrone gateway start");
-    expect(errors).toContain("aurotrone doctor --fix");
+    expect(errors).toContain("Scheduled Task 'Max Custom Gateway' is registered but DISABLED");
+    expect(errors).toContain("max gateway start");
+    expect(errors).toContain("max doctor --fix");
     expect(errors).toContain("to re-enable it");
-    expect(errors).toContain('schtasks /Query /TN "Aurotrone Custom Gateway"');
+    expect(errors).toContain('schtasks /Query /TN "Max Custom Gateway"');
     expect(errors).not.toContain("likely exited immediately");
   });
 
@@ -705,19 +705,19 @@ describe("printDaemonStatus", () => {
           missingGuiSession: true,
           detail: "Bootstrap failed: 125: Domain does not support specified action",
         },
-        command: { programArguments: [], environment: { AUROTRONE_PROFILE: "work" } },
+        command: { programArguments: [], environment: { MAX_PROFILE: "work" } },
       },
     });
 
     expectMockLineContains(runtime.error, "macOS has no usable GUI session");
     expectMockLineContains(runtime.error, "logged-in macOS GUI session");
-    expectMockLineContains(runtime.error, "aurotrone --profile work gateway restart");
+    expectMockLineContains(runtime.error, "max --profile work gateway restart");
   });
 
   it("prints connectivity and capability without a service config summary", () => {
     printDaemonStatus({
       service: runningService,
-      config: { cli: { path: "/tmp/aurotrone.json", exists: true, valid: true } },
+      config: { cli: { path: "/tmp/max.json", exists: true, valid: true } },
       gateway,
       rpc: { ok: true, kind: "connect", capability: "write_capable", url: gateway.probeUrl },
     });
@@ -733,12 +733,12 @@ describe("printDaemonStatus", () => {
       service: runningService,
       config: {
         cli: {
-          path: "/tmp/aurotrone-cli/aurotrone.json",
+          path: "/tmp/max-cli/max.json",
           exists: true,
           valid: true,
         },
         daemon: {
-          path: "/tmp/aurotrone-daemon/aurotrone.json",
+          path: "/tmp/max-daemon/max.json",
           exists: true,
           valid: true,
           controlUi: { basePath: "/ui" },
@@ -773,16 +773,16 @@ describe("printDaemonStatus", () => {
   it.each([undefined, "external", " ExTeRnAl "])(
     "prints extra gateways with scoped cleanup and supervision-appropriate advice (%s)",
     (mode) =>
-      withEnv({ AUROTRONE_SUPERVISOR_MODE: mode }, () => {
+      withEnv({ MAX_SUPERVISOR_MODE: mode }, () => {
         const extraService = {
           platform: "darwin" as const,
-          label: "com.example.aurotrone-gateway",
+          label: "com.example.max-gateway",
           scope: "user" as const,
-          detail: "plist: /Users/test/Library/LaunchAgents/com.example.aurotrone-gateway.plist",
+          detail: "plist: /Users/test/Library/LaunchAgents/com.example.max-gateway.plist",
         };
         renderGatewayServiceCleanupHintsMock.mockReturnValue([
-          "launchctl bootout gui/$UID/com.example.aurotrone-gateway",
-          "rm /Users/test/Library/LaunchAgents/com.example.aurotrone-gateway.plist",
+          "launchctl bootout gui/$UID/com.example.max-gateway",
+          "rm /Users/test/Library/LaunchAgents/com.example.max-gateway.plist",
         ]);
         printDaemonStatus({ service: runningService, extraServices: [extraService] });
         expect(runtime.error).not.toHaveBeenCalled();
@@ -790,9 +790,9 @@ describe("printDaemonStatus", () => {
         expect(renderGatewayServiceCleanupHintsMock).toHaveBeenCalledWith([extraService]);
         expectMockLineContains(
           runtime.log,
-          "Cleanup hint: launchctl bootout gui/$UID/com.example.aurotrone-gateway",
+          "Cleanup hint: launchctl bootout gui/$UID/com.example.max-gateway",
         );
-        expect(output()).not.toContain("ai.aurotrone.gateway");
+        expect(output()).not.toContain("ai.max.gateway");
         expect(output().includes("Recommendation: run a single gateway per machine")).toBe(!mode);
         expect(output().includes("If you need multiple gateways")).toBe(!mode);
       }),
@@ -856,7 +856,7 @@ describe("printDaemonStatus", () => {
       targetResolution: {
         status,
         requestedTarget,
-        packageName: "@aurotrone/whatsapp",
+        packageName: "@max/whatsapp",
         version: "2026.9.3",
       },
     });
@@ -868,12 +868,12 @@ describe("printDaemonStatus", () => {
     expectMockLineContains(runtime.log, "- whatsapp: 2026.9.2 (aurohub)");
     expectMockLineContains(
       runtime.log,
-      "expected 2026.9.3; aurohub target @aurotrone/whatsapp@2026.9.3",
+      "expected 2026.9.3; aurohub target @max/whatsapp@2026.9.3",
     );
     expect(output()).not.toContain("expected 2026.9.4");
     expectMockLineContains(
       runtime.log,
-      `Fix: ${formatCliCommand("aurotrone gateway stop")} && ${formatCliCommand("aurotrone plugins update whatsapp")} && ${formatCliCommand("aurotrone gateway start")}.`,
+      `Fix: ${formatCliCommand("max gateway stop")} && ${formatCliCommand("max plugins update whatsapp")} && ${formatCliCommand("max gateway start")}.`,
     );
   });
 
@@ -886,7 +886,7 @@ describe("printDaemonStatus", () => {
       "registry version 2026.9.3 is already installed; no release reaches 2026.9.4 yet",
     );
     const logged = output();
-    expect(logged).not.toContain("aurotrone plugins update");
+    expect(logged).not.toContain("max plugins update");
     expect(output(runtime.error)).not.toContain("Plugin repair target resolution failed");
   });
 
@@ -896,21 +896,21 @@ describe("printDaemonStatus", () => {
       installedVersion: "2026.7.1-beta.2",
       gatewayVersion: "2026.7.1-2",
       source: "npm",
-      packageName: "@aurotrone/brave-plugin",
-      spec: "@aurotrone/brave-plugin@2026.7.1-beta.2",
+      packageName: "@max/brave-plugin",
+      spec: "@max/brave-plugin@2026.7.1-beta.2",
       targetResolution: {
         status: "unresolved",
-        packageName: "@aurotrone/brave-plugin",
+        packageName: "@max/brave-plugin",
         requestedTarget: "2026.7.1",
-        error: "npm registry did not resolve @aurotrone/brave-plugin@2026.7.1: HTTP 404",
+        error: "npm registry did not resolve @max/brave-plugin@2026.7.1: HTTP 404",
       },
     });
 
     expectMockLineContains(runtime.error, "Plugin repair target resolution failed");
     expectMockLineContains(runtime.error, "HTTP 404");
     const combinedOutput = [output(), output(runtime.error)].join("\n");
-    expect(combinedOutput).not.toContain("aurotrone plugins update");
-    expect(combinedOutput).not.toContain("aurotrone gateway stop");
+    expect(combinedOutput).not.toContain("max plugins update");
+    expect(combinedOutput).not.toContain("max gateway stop");
   });
   it("withholds the stop procedure while another drift target is unresolved", () => {
     printDaemonStatus(
@@ -927,7 +927,7 @@ describe("printDaemonStatus", () => {
               targetResolution: {
                 status: "resolved",
                 requestedTarget: "latest",
-                packageName: "@aurotrone/whatsapp",
+                packageName: "@max/whatsapp",
                 version: "2026.9.4",
               },
             },
@@ -936,13 +936,13 @@ describe("printDaemonStatus", () => {
               installedVersion: "2026.9.1-beta.2",
               gatewayVersion: "2026.9.4",
               source: "npm",
-              packageName: "@aurotrone/brave-plugin",
-              spec: "@aurotrone/brave-plugin@2026.9.1-beta.2",
+              packageName: "@max/brave-plugin",
+              spec: "@max/brave-plugin@2026.9.1-beta.2",
               targetResolution: {
                 status: "unresolved",
-                packageName: "@aurotrone/brave-plugin",
+                packageName: "@max/brave-plugin",
                 requestedTarget: "2026.9.4",
-                error: "npm registry did not resolve @aurotrone/brave-plugin@2026.9.4: HTTP 404",
+                error: "npm registry did not resolve @max/brave-plugin@2026.9.4: HTTP 404",
               },
             },
           ],
@@ -952,10 +952,10 @@ describe("printDaemonStatus", () => {
     );
 
     expectMockLineContains(runtime.error, "Plugin repair target resolution failed");
-    expectMockLineContains(runtime.log, formatCliCommand("aurotrone plugins update whatsapp"));
+    expectMockLineContains(runtime.log, formatCliCommand("max plugins update whatsapp"));
     const combinedOutput = [output(), output(runtime.error)].join("\n");
-    expect(combinedOutput).not.toContain("aurotrone gateway stop");
-    expect(combinedOutput).not.toContain("aurotrone gateway start");
+    expect(combinedOutput).not.toContain("max gateway stop");
+    expect(combinedOutput).not.toContain("max gateway start");
   });
   it("reports an admitted probe timeout as event-loop saturation instead of failed connectivity", () => {
     printDaemonStatus(
@@ -1007,12 +1007,12 @@ describe("printDaemonStatus", () => {
   });
   it("does not warn about the service install when it matches the CLI version", () => {
     printDaemonStatus({
-      cli: { version: "2026.6.35", entrypoint: "/home/ops/.local/bin/aurotrone" },
+      cli: { version: "2026.6.35", entrypoint: "/home/ops/.local/bin/max" },
       service: {
         layout: {
           execStart:
-            "/usr/bin/node /home/ops/.local/lib/node_modules/aurotrone/dist/index.js gateway",
-          packageRoot: "/home/ops/.local/lib/node_modules/aurotrone",
+            "/usr/bin/node /home/ops/.local/lib/node_modules/max/dist/index.js gateway",
+          packageRoot: "/home/ops/.local/lib/node_modules/max",
           packageVersion: "2026.6.35",
         },
       },

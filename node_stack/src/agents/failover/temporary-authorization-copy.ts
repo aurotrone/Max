@@ -1,7 +1,7 @@
 import type { RunFailurePresentation } from "../../shared/run-failure-notice.js";
 
 const RETRY_SIGN_IN_CHECK = "Wait a moment, then try again.";
-const authUnavailable = "Aurotrone couldn't check your sign-in.";
+const authUnavailable = "Max couldn't check your sign-in.";
 const refreshContention = "Another sign-in is still in progress.";
 
 export const TEMPORARY_AUTHORIZATION_COPY = {

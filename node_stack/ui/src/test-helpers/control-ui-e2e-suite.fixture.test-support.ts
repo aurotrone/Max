@@ -204,7 +204,7 @@ const acquire = async () => {
 return { chromium: { launch: acquire, connect: acquire } };
 });
 import { createControlUiE2eSuite, holdModuleResponse } from ${JSON.stringify(helperPath)};
-process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR = ${JSON.stringify(path.join(root, "diagnostics"))};
+process.env.MAX_UI_E2E_DIAGNOSTIC_DIR = ${JSON.stringify(path.join(root, "diagnostics"))};
 const journalKeys = ["closeCalls", "arrived", "published", "browserAcquired", "browserClosed",
   "serverAcquired", "serverClosed", "events", "nativeAbortObserved", "firstCleanupEvent",
   "pendingCloseCalls", "fulfilledBeforeFetchRelease", "heldBodyErrorRetained",
@@ -225,15 +225,15 @@ async function waitForAbort(signal) {
 // the directory and selector whose lifetime belongs to the suite release callback.
 function createFixtureState() {
   const root = ${JSON.stringify(path.join(root, "retained-state"))};
-  const previousStateDir = process.env.AUROTRONE_STATE_DIR;
+  const previousStateDir = process.env.MAX_STATE_DIR;
   fs.mkdirSync(root);
-  process.env.AUROTRONE_STATE_DIR = root;
+  process.env.MAX_STATE_DIR = root;
   return {
     root,
     stateDir: root,
     cleanup: async () => {
-      if (previousStateDir === undefined) delete process.env.AUROTRONE_STATE_DIR;
-      else process.env.AUROTRONE_STATE_DIR = previousStateDir;
+      if (previousStateDir === undefined) delete process.env.MAX_STATE_DIR;
+      else process.env.MAX_STATE_DIR = previousStateDir;
       await fs.promises.rm(root, { recursive: true, force: true });
     },
   };
@@ -378,7 +378,7 @@ suite.define(() => {
   } else if (${JSON.stringify(mode)}.startsWith("resources-")) {
     it.for(["first", "second"])("uses shared resources: %s", async (name, context) => {
       await suite.runScenario(context, { run: async () => {
-        expect(process.env.AUROTRONE_STATE_DIR).toBe(sharedFixture.stateDir);
+        expect(process.env.MAX_STATE_DIR).toBe(sharedFixture.stateDir);
         event(name);
         if (${JSON.stringify(mode)} === "resources-root-drain") {
           await suite.withPage({}, async () => {});
@@ -522,7 +522,7 @@ suite.define(() => {
   } else if (${JSON.stringify(mode)} === "late-setup") {
     it("never starts after setup timed out", () => { state.published = true; record(); });
   } else {
-    const previousStateDir = process.env.AUROTRONE_STATE_DIR;
+    const previousStateDir = process.env.MAX_STATE_DIR;
     it.fails("first usage-style attempt times out or fails cleanup", async (context) => {
       await suite.runScenario(context, scenario("acquired", async (signal, _fixture, acquired) => {
           acquired();
@@ -541,7 +541,7 @@ suite.define(() => {
       successor();
       expect(state.events).toEqual(["acquired", "gateway closed", "released"]);
       expect(state.nativeAbortObserved).toBe(true);
-      expect(process.env.AUROTRONE_STATE_DIR).toBe(previousStateDir);
+      expect(process.env.MAX_STATE_DIR).toBe(previousStateDir);
     });
   }
 });

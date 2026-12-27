@@ -3,27 +3,27 @@ import os from "node:os";
 import path from "node:path";
 import { setImmediate as immediate } from "node:timers/promises";
 import {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import {
   createEmptyPluginRegistry,
   createRuntimeEnv,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+} from "max/plugin-sdk/plugin-test-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { createMockIncomingRequest, createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
+  closeMaxAgentDatabasesForTest,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { createMockIncomingRequest, createMockServerResponse } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedZaloAccount } from "./accounts.js";
 
@@ -101,9 +101,9 @@ async function startLifecycleMonitor(
 
 describe("monitorZaloProvider lifecycle", () => {
   beforeEach(async () => {
-    const createdDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-zalo-monitor-"));
+    const createdDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-zalo-monitor-"));
     testStateDir = await fs.realpath(createdDir);
-    vi.stubEnv("AUROTRONE_STATE_DIR", testStateDir);
+    vi.stubEnv("MAX_STATE_DIR", testStateDir);
     const core = createPluginRuntimeMock();
     core.state.openKeyedStore = <T>(options: OpenAsyncKeyedStoreOptions) =>
       createPluginStateKeyedStoreForTests<T>("zalo", options);
@@ -121,8 +121,8 @@ describe("monitorZaloProvider lifecycle", () => {
     getUpdatesMock.mockReset();
     getUpdatesMock.mockImplementation(pendingPoll);
     setActivePluginRegistry(createEmptyPluginRegistry());
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     resetPluginStateStoreForTests({ closeDatabase: false });
     if (testStateDir) {
       await fs.rm(testStateDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 25 });
@@ -180,7 +180,7 @@ describe("monitorZaloProvider lifecycle", () => {
 
       abort.abort();
       await run;
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       expect(vi.getTimerCount()).toBe(0);
       await vi.advanceTimersByTimeAsync(5_000);
       expect(getUpdatesMock).toHaveBeenCalledTimes(1);

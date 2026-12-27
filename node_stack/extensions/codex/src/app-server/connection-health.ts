@@ -1,15 +1,15 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import type {
-  AurotronePluginService,
-  AurotronePluginServiceContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+  MaxPluginService,
+  MaxPluginServiceContext,
+} from "max/plugin-sdk/plugin-entry";
 import type { CodexAppServerClient } from "./client.js";
 import type { CodexAppServerRuntimeOptions, CodexPluginConfig } from "./config-contracts.js";
 
 const loadConfigRuntime = createLazyRuntimeModule(() => import("./config-runtime.js"));
 const loadConfigParsing = createLazyRuntimeModule(() => import("./config-parsing.js"));
 const loadSharedClient = createLazyRuntimeModule(() => import("./shared-client.js"));
-const loadRuntimeEnv = createLazyRuntimeModule(() => import("aurotrone/plugin-sdk/runtime-env"));
+const loadRuntimeEnv = createLazyRuntimeModule(() => import("max/plugin-sdk/runtime-env"));
 const loadClient = createLazyRuntimeModule(() => import("./client.js"));
 
 const INITIAL_RECONNECT_DELAY_MS = 1_000;
@@ -17,15 +17,15 @@ const MAX_RECONNECT_DELAY_MS = 30_000;
 
 type CodexAppServerConnectionHealthServiceOptions = {
   getPluginConfig: () => unknown;
-  getRuntimeConfig: () => AurotronePluginServiceContext["config"] | undefined;
+  getRuntimeConfig: () => MaxPluginServiceContext["config"] | undefined;
 };
 
 export function createCodexAppServerConnectionHealthService(
   options: CodexAppServerConnectionHealthServiceOptions,
-): AurotronePluginService {
+): MaxPluginService {
   let abortController: AbortController | undefined;
   let monitor: Promise<void> | undefined;
-  const run = async (ctx: AurotronePluginServiceContext, signal: AbortSignal) => {
+  const run = async (ctx: MaxPluginServiceContext, signal: AbortSignal) => {
     const { resolveCodexAppServerRuntimeOptions } = await loadConfigRuntime();
     const { readCodexPluginConfig } = await loadConfigParsing();
     let consecutiveFailures = 0;

@@ -23,31 +23,31 @@ const surfaces = [
     kind: "missing-unit",
     name: "missing service unit",
     fact: "Service unit not found",
-    command: "aurotrone --profile work gateway install",
+    command: "max --profile work gateway install",
   },
   {
     kind: "config-mismatch",
     name: "CLI/service config-path mismatch",
     fact: "CLI and service are using different config paths",
-    command: "aurotrone gateway install --force",
+    command: "max gateway install --force",
   },
   {
     kind: "cached-label",
     name: "cached LaunchAgent label with missing plist",
     fact: "LaunchAgent label cached but plist missing",
-    command: "aurotrone gateway install",
+    command: "max gateway install",
   },
   {
     kind: "config-audit",
     name: "embedded-token service audit",
-    fact: "embeds AUROTRONE_GATEWAY_TOKEN",
-    command: "aurotrone gateway install --force",
+    fact: "embeds MAX_GATEWAY_TOKEN",
+    command: "max gateway install --force",
   },
   {
     kind: "version-mismatch",
     name: "installed service version mismatch",
     fact: "Gateway service version: 2026.4.15",
-    command: "aurotrone gateway install --force",
+    command: "max gateway install --force",
   },
 ] as const;
 type StatusSurface = (typeof surfaces)[number]["kind"];
@@ -56,7 +56,7 @@ type InvocationEnvironment = (accountHome: string) => NodeJS.ProcessEnv;
 const deniedInvocations = [
   {
     name: "Nix-managed installation",
-    environment: () => ({ AUROTRONE_NIX_MODE: "1", AUROTRONE_SUPERVISOR_MODE: "external" }),
+    environment: () => ({ MAX_NIX_MODE: "1", MAX_SUPERVISOR_MODE: "external" }),
     reason: /Nix mode detected/,
     absent: /managed by an external supervisor/,
     recovery: /service install is disabled/,
@@ -64,7 +64,7 @@ const deniedInvocations = [
   },
   {
     name: "global external supervision",
-    environment: () => ({ AUROTRONE_SUPERVISOR_MODE: " EXTERNAL " }),
+    environment: () => ({ MAX_SUPERVISOR_MODE: " EXTERNAL " }),
     reason: /managed by an external supervisor/,
     absent: /Nix mode detected/,
     recovery: /Use that supervisor to/,
@@ -91,7 +91,7 @@ async function withStatusFixture(
   overrides: InvocationEnvironment,
   run: (accountHome: string, print: StatusPrinter) => Promise<void>,
 ): Promise<void> {
-  await withTestDir({ prefix: "aurotrone-status-install-hints-" }, async (accountHome) => {
+  await withTestDir({ prefix: "max-status-install-hints-" }, async (accountHome) => {
     vi.spyOn(os, "homedir").mockReturnValue(accountHome);
     vi.spyOn(os, "userInfo").mockImplementation(() => ({
       uid: 1000,
@@ -100,26 +100,26 @@ async function withStatusFixture(
       homedir: accountHome,
       shell: "/bin/sh",
     }));
-    const stateDir = path.join(accountHome, ".aurotrone");
+    const stateDir = path.join(accountHome, ".max");
     await withEnvAsync(
       {
         HOME: accountHome,
         USERPROFILE: accountHome,
         HOMEDRIVE: undefined,
         HOMEPATH: undefined,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_NIX_MODE: undefined,
-        AUROTRONE_SUPERVISOR_MODE: undefined,
-        AUROTRONE_SERVICE_REPAIR_POLICY: undefined,
-        AUROTRONE_LAUNCHD_LABEL: undefined,
-        AUROTRONE_SYSTEMD_UNIT: undefined,
-        AUROTRONE_WINDOWS_TASK_NAME: undefined,
-        AUROTRONE_CONTAINER: undefined,
-        AUROTRONE_CONTAINER_HINT: undefined,
-        AUROTRONE_LOG_PREFIX: undefined,
+        MAX_HOME: undefined,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+        MAX_PROFILE: undefined,
+        MAX_NIX_MODE: undefined,
+        MAX_SUPERVISOR_MODE: undefined,
+        MAX_SERVICE_REPAIR_POLICY: undefined,
+        MAX_LAUNCHD_LABEL: undefined,
+        MAX_SYSTEMD_UNIT: undefined,
+        MAX_WINDOWS_TASK_NAME: undefined,
+        MAX_CONTAINER: undefined,
+        MAX_CONTAINER_HINT: undefined,
+        MAX_LOG_PREFIX: undefined,
         ...overrides(accountHome),
       },
       async () => {
@@ -149,10 +149,10 @@ async function createStatus(surface: StatusSurface, accountHome: string): Promis
     status.service.runtime = { status: "stopped", missingUnit: true };
   } else if (surface === "config-mismatch") {
     const serviceStateDir = path.join(accountHome, "service-state");
-    const serviceConfigPath = path.join(serviceStateDir, "aurotrone.json");
+    const serviceConfigPath = path.join(serviceStateDir, "max.json");
     status.config = {
       cli: {
-        path: path.join(accountHome, ".aurotrone", "aurotrone.json"),
+        path: path.join(accountHome, ".max", "max.json"),
         exists: true,
         valid: true,
       },
@@ -160,17 +160,17 @@ async function createStatus(surface: StatusSurface, accountHome: string): Promis
       mismatch: true,
     };
     status.service.command = {
-      programArguments: ["aurotrone", "gateway"],
+      programArguments: ["max", "gateway"],
       environment: {
         HOME: accountHome,
-        AUROTRONE_STATE_DIR: serviceStateDir,
-        AUROTRONE_CONFIG_PATH: serviceConfigPath,
+        MAX_STATE_DIR: serviceStateDir,
+        MAX_CONFIG_PATH: serviceConfigPath,
       },
     };
   } else if (surface === "cached-label") {
     status.service.runtime = { status: "running", pid: 4242, cachedLabel: true };
   } else if (surface === "version-mismatch") {
-    status.cli = { version: "2026.6.35", entrypoint: path.join(accountHome, "bin/aurotrone") };
+    status.cli = { version: "2026.6.35", entrypoint: path.join(accountHome, "bin/max") };
     status.service.targetRole = "target";
     status.service.layout = {
       execStart: "/usr/bin/node /service-install/dist/index.js gateway",
@@ -181,8 +181,8 @@ async function createStatus(surface: StatusSurface, accountHome: string): Promis
   } else {
     const { auditGatewayServiceConfig } = await import("../../daemon/service-audit.js");
     const command = {
-      programArguments: ["aurotrone", "gateway"],
-      environment: { AUROTRONE_GATEWAY_TOKEN: SYNTHETIC_TOKEN },
+      programArguments: ["max", "gateway"],
+      environment: { MAX_GATEWAY_TOKEN: SYNTHETIC_TOKEN },
     };
     status.service.command = command;
     status.service.configAudit = await auditGatewayServiceConfig({
@@ -265,7 +265,7 @@ describe("eligible status recovery", () => {
           };
           print(status, { json: false });
           expect(humanOutput()).toContain(host.message);
-          expect(humanOutput().includes("aurotrone gateway install --force")).toBe(repairable);
+          expect(humanOutput().includes("max gateway install --force")).toBe(repairable);
         },
       );
     },
@@ -316,16 +316,16 @@ describe("eligible status recovery", () => {
           ],
         };
         print(status, { json: false });
-        expect(humanOutput()).toContain("aurotrone doctor");
+        expect(humanOutput()).toContain("max doctor");
         expect(humanOutput()).toContain("Reinstalling alone may select the same runtime");
-        expect(humanOutput()).not.toContain("aurotrone gateway install --force");
+        expect(humanOutput()).not.toContain("max gateway install --force");
       },
     );
   });
 
   it("keeps remote service-install facts diagnostic-only even when installation is blocked", async () => {
     await withStatusFixture(
-      () => ({ AUROTRONE_NIX_MODE: "1" }),
+      () => ({ MAX_NIX_MODE: "1" }),
       async (accountHome, print) => {
         const status = await createStatus("version-mismatch", accountHome);
         status.service.targetRole = "diagnostic-only";
@@ -347,7 +347,7 @@ describe("eligible status recovery", () => {
 
   it("gateway status keeps a missing diagnostic-only unit informational when its probe fails", async () => {
     await withStatusFixture(
-      (accountHome) => ({ AUROTRONE_HOME: path.join(accountHome, "external") }),
+      (accountHome) => ({ MAX_HOME: path.join(accountHome, "external") }),
       async (accountHome) => {
         const status = await createStatus("missing-unit", accountHome);
         status.service.targetRole = "diagnostic-only";
@@ -382,13 +382,13 @@ describe("eligible status recovery", () => {
         (accountHome) =>
           kind === "missing-unit"
             ? {
-                AUROTRONE_PROFILE: "work",
-                AUROTRONE_STATE_DIR: path.join(accountHome, ".aurotrone-work"),
-                AUROTRONE_CONFIG_PATH: path.join(accountHome, ".aurotrone-work", "aurotrone.json"),
-                AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.work",
+                MAX_PROFILE: "work",
+                MAX_STATE_DIR: path.join(accountHome, ".max-work"),
+                MAX_CONFIG_PATH: path.join(accountHome, ".max-work", "max.json"),
+                MAX_LAUNCHD_LABEL: "ai.max.work",
               }
             : kind === "config-audit"
-              ? { AUROTRONE_SERVICE_REPAIR_POLICY: "external" }
+              ? { MAX_SERVICE_REPAIR_POLICY: "external" }
               : {},
         async (accountHome, print) => {
           const status = await createStatus(kind, accountHome);
@@ -407,7 +407,7 @@ describe("eligible status recovery", () => {
             expect(output).toContain("The Gateway did not report its own version");
           }
           if (kind === "cached-label") {
-            expect(output).toContain("launchctl bootout gui/$UID/ai.aurotrone.gateway");
+            expect(output).toContain("launchctl bootout gui/$UID/ai.max.gateway");
           }
         },
       );

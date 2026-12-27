@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { asRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { readTranscriptExportSnapshotReadOnlySync } from "../src/config/sessions/session-accessor.sqlite-export-read.js";
 import type { GatewayClient } from "../src/gateway/client.js";
@@ -22,7 +22,7 @@ import {
   writeRestartToolCall,
 } from "./gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -121,7 +121,7 @@ it.skipIf(process.platform === "win32")(
     });
     const model = buildMockOpenAiResponsesProvider(`http://127.0.0.1:${reservation.claim.port}/v1`);
     const base = restartResumeConfig(model);
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "gateway-interrupted-completion",
       signal,
       config: { ...base, tools: { ...base.tools, allow: ["sessions_spawn"] } },
@@ -163,7 +163,7 @@ it.skipIf(process.platform === "win32")(
     });
     const readChildRun = () => {
       assert(childKey);
-      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "aurotrone.sqlite"), {
+      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "max.sqlite"), {
         readOnly: true,
       });
       try {
@@ -181,7 +181,7 @@ it.skipIf(process.platform === "win32")(
     };
     const readCompletionInput = () => {
       const db = openNodeSqliteDatabase(
-        path.join(instance.state.agentDir("main"), "aurotrone-agent.sqlite"),
+        path.join(instance.state.agentDir("main"), "max-agent.sqlite"),
         { readOnly: true },
       );
       try {
@@ -203,7 +203,7 @@ it.skipIf(process.platform === "win32")(
           agentId: "main",
           sessionKey: rootKey,
           sessionId: session.sessionId,
-          storePath: path.join(agentDir, "aurotrone-agent.sqlite"),
+          storePath: path.join(agentDir, "max-agent.sqlite"),
         })?.events ?? []
       );
     };

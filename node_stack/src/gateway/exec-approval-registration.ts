@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import {
   resolveExpiresAtMsFromDurationMs,
   resolveTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/number-coercion";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import type { ApprovalPresentation } from "../../packages/gateway-protocol/src/index.js";
 import type {
   ExecApprovalManagerOptions,

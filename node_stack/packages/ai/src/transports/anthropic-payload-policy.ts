@@ -1,8 +1,8 @@
 import type { BetaContextManagementConfig } from "@anthropic-ai/sdk/resources/beta/messages/messages.js";
 import type { TextBlockParam } from "@anthropic-ai/sdk/resources/messages.js";
-import type { Model, PreparedSystemPrompt } from "@aurotrone/llm-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import type { Model, PreparedSystemPrompt } from "@max/llm-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { getAiTransportHost } from "../host.js";
 import type { AnthropicContextManagementOptions, AnthropicOptions } from "../provider-options.js";
 import { isAnthropicOAuthApiKey } from "../providers/anthropic-auth-headers.js";
@@ -154,7 +154,7 @@ function supportsProfileCacheRetention(
   const managed = profile === "transport";
   if (
     model.api !== "anthropic-messages" &&
-    !(managed && model.api === "aurotrone-anthropic-messages-transport")
+    !(managed && model.api === "max-anthropic-messages-transport")
   ) {
     return false;
   }

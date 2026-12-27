@@ -1,17 +1,17 @@
 import { normalizeAgentId, parseAgentSessionKey } from "../routing/session-key.js";
 
-export const AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY_ENV = "AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY";
+export const MAX_TOOLS_MCP_AGENT_SESSION_KEY_ENV = "MAX_TOOLS_MCP_AGENT_SESSION_KEY";
 
 export function resolveToolsMcpAgentId(
   argv: readonly string[] = process.argv.slice(2),
 ): string | undefined {
-  const index = argv.indexOf("--aurotrone-agent-id");
+  const index = argv.indexOf("--max-agent-id");
   if (index < 0) {
     return undefined;
   }
   const value = argv[index + 1]?.trim();
-  if (!value || value.startsWith("--") || argv.includes("--aurotrone-agent-id", index + 1)) {
-    throw new Error("--aurotrone-agent-id requires one Aurotrone agent owner");
+  if (!value || value.startsWith("--") || argv.includes("--max-agent-id", index + 1)) {
+    throw new Error("--max-agent-id requires one Max agent owner");
   }
   return normalizeAgentId(value);
 }
@@ -29,7 +29,7 @@ export function resolveToolsMcpSessionContext(params: {
     (!sessionKey && agentId)
   ) {
     throw new Error(
-      `${AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY_ENV} must be a canonical agent session key or have a matching explicit Aurotrone owner`,
+      `${MAX_TOOLS_MCP_AGENT_SESSION_KEY_ENV} must be a canonical agent session key or have a matching explicit Max owner`,
     );
   }
   return sessionKey ? { sessionKey, agentId } : {};
@@ -38,5 +38,5 @@ export function resolveToolsMcpSessionContext(params: {
 export function resolveToolsMcpAgentSessionKey(
   env: NodeJS.ProcessEnv = process.env,
 ): string | undefined {
-  return env[AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY_ENV]?.trim() || undefined;
+  return env[MAX_TOOLS_MCP_AGENT_SESSION_KEY_ENV]?.trim() || undefined;
 }

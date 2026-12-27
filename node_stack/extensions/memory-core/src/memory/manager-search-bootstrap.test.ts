@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { loadSqliteVecExtension } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { loadSqliteVecExtension } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { expect, it, vi } from "vitest";
 import { createManagerIndexFixture } from "./manager-index.test-support.js";
 

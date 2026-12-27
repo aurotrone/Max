@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import {
@@ -7,7 +7,7 @@ import {
   readPersonalGitHubSecret,
   writePersonalGitHubSecret,
 } from "../secrets/store/secret-store-hidden-github.kernel.js";
-import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { tableExists } from "./max-state-db-schema-helpers.js";
 import { stageUserGitHubConnectionCommit } from "./user-github-connection-events.js";
 import {
   userGitHubConnectionSchema,

@@ -20,11 +20,11 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const harness = process.cwd();
 const posixIt = process.platform === "win32" ? it.skip : it;
 const sourceHomeEnv = {
-  HOME: "/tmp/aurotrone-source-home",
-  AUROTRONE_NO_ONBOARD: "1",
-  AUROTRONE_NO_PROMPT: "1",
+  HOME: "/tmp/max-source-home",
+  MAX_NO_ONBOARD: "1",
+  MAX_NO_PROMPT: "1",
   COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
-  AUROTRONE_SOURCE_SHA: "a".repeat(40),
+  MAX_SOURCE_SHA: "a".repeat(40),
 };
 const e2e = (script: string) => path.join(harness, "scripts/e2e", script);
 
@@ -190,7 +190,7 @@ async function assertSourceBootstrapIsolation(args: string[], root: string) {
   expect(args.slice(-3, -1)).toEqual(["bash", "-lc"]);
   expect(args[args.indexOf("--user") + 1]).toBe("root");
   const mounts = flagValues(args, "-v", "missing captured Docker mount");
-  for (const destination of ["/tmp/aurotrone-source.bundle:ro", "/tmp/source-proof.sh:ro"]) {
+  for (const destination of ["/tmp/max-source.bundle:ro", "/tmp/source-proof.sh:ro"]) {
     const mount = mounts.find((value) => value.endsWith(`:${destination}`));
     expect(mount).toBeDefined();
     expect(path.dirname(mount!.slice(0, -destination.length - 1))).toBe(root);
@@ -201,15 +201,15 @@ async function assertSourceBootstrapIsolation(args: string[], root: string) {
       return [entry.slice(0, separator), entry.slice(separator + 1)];
     }),
   );
-  expect(containerEnv).toEqual({ ...sourceHomeEnv, AUROTRONE_NO_AUTO_UPDATE: "1" });
+  expect(containerEnv).toEqual({ ...sourceHomeEnv, MAX_NO_AUTO_UPDATE: "1" });
   const body = args.at(-1)!;
   for (const kind of ["symlink", "absent", "directory"] as const) {
     const rootForKind = path.join(root, kind);
     const { at, dir, file, bin, log } = fixture(rootForKind);
     const modules = at("node_modules");
-    const target = dir("opt/aurotrone-e2e/node_modules");
+    const target = dir("opt/max-e2e/node_modules");
     const aptLists = dir("var/lib/apt/lists");
-    file("opt/aurotrone-e2e/node_modules/keep", "shared image dependencies");
+    file("opt/max-e2e/node_modules/keep", "shared image dependencies");
     file("var/lib/apt/lists/cache", "fixture apt cache");
     if (kind === "symlink") {
       symlinkSync(target, modules);
@@ -243,7 +243,7 @@ if (command === "apt-get") {
     throw new Error("unexpected fixture apt command");
   }
 } else if (command === "install") {
-  if (JSON.stringify(args) !== JSON.stringify(["-d", "-o", "appuser", "-g", "appuser", "/tmp/aurotrone-source-home"])) {
+  if (JSON.stringify(args) !== JSON.stringify(["-d", "-o", "appuser", "-g", "appuser", "/tmp/max-source-home"])) {
     throw new Error("unexpected bootstrap home");
   }
   fs.mkdirSync(${JSON.stringify(at("home"))}, { recursive: true });
@@ -362,8 +362,8 @@ fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({ command, args, instal
 if (command === 'git') {
   if (args.includes('rev-parse')) console.log('a'.repeat(40));
 } else if (args[0] === 'build' || args[0] === 'buildx') {
-  if (args.some((arg) => arg.includes('AUROTRONE_EXTENSIONS=missing-plugin'))) {
-    console.error('unknown AUROTRONE_EXTENSIONS plugin id: missing-plugin');
+  if (args.some((arg) => arg.includes('MAX_EXTENSIONS=missing-plugin'))) {
+    console.error('unknown MAX_EXTENSIONS plugin id: missing-plugin');
     process.exit(49);
   }
 } else if (
@@ -372,8 +372,8 @@ if (command === 'git') {
 ) {
   if (${captureSource} && args[0] === 'run') {
     const name = args[args.indexOf('--name') + 1];
-    if (/^aurotrone-hosted-installer-proof-[0-9]+$/.test(name)) process.exit(0);
-    if (!/^aurotrone-source-installer-proof-[0-9]+$/.test(name)) {
+    if (/^max-hosted-installer-proof-[0-9]+$/.test(name)) process.exit(0);
+    if (!/^max-source-installer-proof-[0-9]+$/.test(name)) {
       throw new Error('unexpected source capture container');
     }
   }
@@ -389,12 +389,12 @@ if (command === 'git') {
         HOME: at("capture-home"),
         TMPDIR: root,
         LANG: "C",
-        AUROTRONE_DOCKER_E2E_REPO_ROOT: target,
-        AUROTRONE_CURRENT_PACKAGE_TGZ: packageTgz,
-        AUROTRONE_SKIP_DOCKER_BUILD: "1",
-        AUROTRONE_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1",
-        AUROTRONE_DOCKER_E2E_AVAILABLE_CPUS: "2",
-        AUROTRONE_DOCKER_SOCKET: socketPath,
+        MAX_DOCKER_E2E_REPO_ROOT: target,
+        MAX_CURRENT_PACKAGE_TGZ: packageTgz,
+        MAX_SKIP_DOCKER_BUILD: "1",
+        MAX_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1",
+        MAX_DOCKER_E2E_AVAILABLE_CPUS: "2",
+        MAX_DOCKER_SOCKET: socketPath,
       };
       const result = captureSource
         ? await runFixtureBash([e2e(script)], target, sourceEnv, 30_000)
@@ -402,11 +402,11 @@ if (command === 'git') {
             [e2e(script)],
             {
               ...env,
-              AUROTRONE_DOCKER_E2E_REPO_ROOT: target,
-              AUROTRONE_CURRENT_PACKAGE_TGZ: packageTgz,
-              AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: registry ?? "",
-              AUROTRONE_SKIP_DOCKER_BUILD: reuse ? "1" : "0",
-              AUROTRONE_DOCKER_SOCKET: socketPath,
+              MAX_DOCKER_E2E_REPO_ROOT: target,
+              MAX_CURRENT_PACKAGE_TGZ: packageTgz,
+              MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: registry ?? "",
+              MAX_SKIP_DOCKER_BUILD: reuse ? "1" : "0",
+              MAX_DOCKER_SOCKET: socketPath,
             },
             target,
           );
@@ -427,13 +427,13 @@ if (command === 'git') {
         );
       } else if (script === "qr-import-docker.sh") {
         const args = calls.find((call) => call.args[0] === "run")?.args ?? [];
-        expect(args).toContain(`${packageTgz}:/tmp/aurotrone-current.tgz:ro`);
+        expect(args).toContain(`${packageTgz}:/tmp/max-current.tgz:ro`);
         expect(args.filter((arg) => arg === "--entrypoint")).toHaveLength(1);
         expect(args[args.indexOf("--entrypoint") + 1]).toBe(
-          registry ? "/opt/aurotrone-e2e/scripts/e2e/lib/prepublish-plugin-registry.sh" : "bash",
+          registry ? "/opt/max-e2e/scripts/e2e/lib/prepublish-plugin-registry.sh" : "bash",
         );
         if (registry) {
-          expect(args).toContain(`${registry}:/tmp/aurotrone-prepublish-plugin-registry:ro`);
+          expect(args).toContain(`${registry}:/tmp/max-prepublish-plugin-registry:ro`);
           const buildArgs =
             calls.find((call) => call.args[0] === "build" || call.args[0] === "buildx")?.args ?? [];
           expect(buildArgs[buildArgs.indexOf("-f") + 1]).toBe(
@@ -460,8 +460,8 @@ if (command === 'git') {
         );
         expect(runs).toHaveLength(2);
         expect(runs.map((call) => call.args[call.args.indexOf("--name") + 1])).toEqual([
-          expect.stringMatching(/^aurotrone-hosted-installer-proof-[0-9]+$/),
-          expect.stringMatching(/^aurotrone-source-installer-proof-[0-9]+$/),
+          expect.stringMatching(/^max-hosted-installer-proof-[0-9]+$/),
+          expect.stringMatching(/^max-source-installer-proof-[0-9]+$/),
         ]);
         const sourceRun = runs[1];
         if (!sourceRun) {
@@ -485,7 +485,7 @@ if (command === 'git') {
   ])("preserves $runner proof settlement: $mode", ({ runner, mode, exit }) => {
     const root = tempDirs.make("e2e-wait-");
     const { at, file, bin, log, env } = fixture(root);
-    const packageTgz = writePackageTarball(root, "aurotrone", "1.2.3", "candidate.tgz");
+    const packageTgz = writePackageTarball(root, "max", "1.2.3", "candidate.tgz");
     const commands = {
       git: `if [[ "$*" == *rev-parse* ]]; then printf '%040d\\n' 0; fi`,
       sleep: `printf 'sleep %s\\n' "$*" >> "$PROOF_TRACE"`,
@@ -504,7 +504,7 @@ case "$1" in
   exec)
     container="$2"
     shift 2
-    if [[ "$*" != 'test -f /tmp/aurotrone-proof-ready' ]]; then
+    if [[ "$*" != 'test -f /tmp/max-proof-ready' ]]; then
       printf 'identity %s %s\\n' "\${container%-*}" "$*" >> "$PROOF_TRACE"
       echo 'fixture-stop at package identity boundary' >&2
       exit 49
@@ -555,12 +555,12 @@ esac
     );
     const cli = runner === "cli";
     const containers = cli
-      ? ["aurotrone-hosted-installer-proof", "aurotrone-source-installer-proof"]
+      ? ["max-hosted-installer-proof", "max-source-installer-proof"]
       : [
-          "aurotrone-package-npm-proof",
-          "aurotrone-package-pnpm-proof",
-          "aurotrone-package-bun-proof",
-          "aurotrone-package-musl-proof",
+          "max-package-npm-proof",
+          "max-package-pnpm-proof",
+          "max-package-bun-proof",
+          "max-package-musl-proof",
         ];
     const script = cli ? "cli-installer-distribution-docker.sh" : "docker-package-install.sh";
     const result = runBash(
@@ -568,9 +568,9 @@ esac
       {
         ...env,
         BASH_ENV: shellFunctions,
-        AUROTRONE_CURRENT_PACKAGE_TGZ: packageTgz,
-        AUROTRONE_SKIP_DOCKER_BUILD: "1",
-        AUROTRONE_DOCKER_ARTIFACT_IDENTITY_PATH: at("identity.json"),
+        MAX_CURRENT_PACKAGE_TGZ: packageTgz,
+        MAX_SKIP_DOCKER_BUILD: "1",
+        MAX_DOCKER_ARTIFACT_IDENTITY_PATH: at("identity.json"),
         PROOF_TRACE: log,
         PROOF_STATE: root,
         PROOF_MODE: mode,
@@ -602,7 +602,7 @@ esac
       }
     }
     if (exit === 49) {
-      expected.push("identity aurotrone-package-pnpm-proof cat /tmp/aurotrone-package-root");
+      expected.push("identity max-package-pnpm-proof cat /tmp/max-package-root");
       expect(result.stderr).toContain("fixture-stop at package identity boundary");
     }
     expected.push(...containers.map((container) => `cleanup ${container}`));
@@ -631,10 +631,10 @@ esac
     const target = dir("candidate source");
     const lib = dir("trusted harness/scripts/lib");
     copyFileSync("scripts/lib/docker-e2e-package.sh", path.join(lib, "docker-e2e-package.sh"));
-    file("candidate source/scripts/package-aurotrone-for-docker.mjs", "process.exit(47);\n");
+    file("candidate source/scripts/package-max-for-docker.mjs", "process.exit(47);\n");
     const marker = at("packer-source");
     file(
-      "trusted harness/scripts/package-aurotrone-for-docker.mjs",
+      "trusted harness/scripts/package-max-for-docker.mjs",
       `
 import fs from 'node:fs'; import path from 'node:path';
 const value = (name) => process.argv[process.argv.indexOf(name) + 1];
@@ -662,8 +662,8 @@ docker_e2e_cleanup_package_tgz "$package"
         ROOT_DIR: target,
         TRUSTED: trusted,
         TMPDIR: root,
-        AUROTRONE_DOCKER_E2E_REPO_ROOT: target,
-        AUROTRONE_CURRENT_PACKAGE_TGZ: "",
+        MAX_DOCKER_E2E_REPO_ROOT: target,
+        MAX_CURRENT_PACKAGE_TGZ: "",
       },
     );
     expect(result.status, result.stdout + result.stderr).toBe(0);

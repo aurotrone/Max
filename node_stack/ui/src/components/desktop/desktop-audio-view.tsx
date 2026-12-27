@@ -86,9 +86,9 @@ export function DesktopAudioControl(props: {
   return (
     <>
       {setupUnavailable() ? (
-        <aurotrone-tooltip open-on-click prop:content={t("desktop.audio.setupUnavailable")}>
+        <max-tooltip open-on-click prop:content={t("desktop.audio.setupUnavailable")}>
           {control()}
-        </aurotrone-tooltip>
+        </max-tooltip>
       ) : (
         control()
       )}

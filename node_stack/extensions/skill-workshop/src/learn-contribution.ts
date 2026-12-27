@@ -1,4 +1,4 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import { listWorkshopDrafts, type WorkshopDraft } from "./drafts.js";
 import { WorkshopWriteError } from "./library.js";
 import {
@@ -13,7 +13,7 @@ import {
   SKILL_LEARNING_METHOD_PROMPT,
 } from "./skill-authoring-standards.js";
 
-type LearnContribution = Parameters<AurotronePluginApi["registerLearnContribution"]>[0];
+type LearnContribution = Parameters<MaxPluginApi["registerLearnContribution"]>[0];
 
 const UNDO_ARGS_PATTERN = /^\s+[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -37,7 +37,7 @@ export const workshopLearnContribution: LearnContribution = {
   medium: "skills",
   toolNames: ["skill_workshop"],
   unavailableText:
-    "Skill workshop is not available on this agent. Use a non-sandboxed agent where the skill_workshop tool is available, or use the aurotrone skills workshop CLI.",
+    "Skill workshop is not available on this agent. Use a non-sandboxed agent where the skill_workshop tool is available, or use the max skills workshop CLI.",
   buildGuidance: ({ media }) => ({
     lines: [
       `Write ${media.has("memory") ? "skills " : ""}with skill_workshop: list and view related skills first, and make the fewest changes that cover what you found. Put reusable scripts under scripts/ and reference them from the step that runs them. Pass a short reason.`,

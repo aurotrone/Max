@@ -12,7 +12,7 @@ export function createControlUiDevGateway(
     url = new URL(target.trim());
   } catch {
     throw new Error(
-      "AUROTRONE_UI_DEV_GATEWAY_URL must be an absolute HTTP(S) or WS(S) Gateway URL.",
+      "MAX_UI_DEV_GATEWAY_URL must be an absolute HTTP(S) or WS(S) Gateway URL.",
     );
   }
   if (
@@ -23,12 +23,12 @@ export function createControlUiDevGateway(
     url.hash
   ) {
     throw new Error(
-      "AUROTRONE_UI_DEV_GATEWAY_URL must not contain credentials, a query, or a fragment.",
+      "MAX_UI_DEV_GATEWAY_URL must not contain credentials, a query, or a fragment.",
     );
   }
   url.protocol = url.protocol === "https:" || url.protocol === "wss:" ? "wss:" : "ws:";
   const gatewayUrl = url.href.replace(/\/$/u, "");
-  const proxyPath = `/__aurotrone_dev_gateway__/${encodeURIComponent(gatewayUrl)}`;
+  const proxyPath = `/__max_dev_gateway__/${encodeURIComponent(gatewayUrl)}`;
   url.protocol = url.protocol === "wss:" ? "https:" : "http:";
   return {
     gateway: { gatewayUrl, proxyPath },

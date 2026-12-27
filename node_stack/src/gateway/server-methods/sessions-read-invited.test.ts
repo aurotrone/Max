@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
@@ -13,10 +13,10 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareGatewayRecipientProfile } from "../expected-profile.js";
 import { progressCardStore } from "../progress-card-store.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
@@ -41,7 +41,7 @@ async function withInvitedRead(
   run: (fixture: Awaited<ReturnType<typeof readFixture>>) => Promise<void>,
   invitation = false,
 ) {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const fixture = await readFixture(invitation);
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
     await run(fixture);
@@ -49,7 +49,7 @@ async function withInvitedRead(
 }
 
 async function readFixture(invitation: boolean) {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { entries: { main: {} } },
     gateway: {
       roles: {
@@ -91,7 +91,7 @@ async function readFixture(invitation: boolean) {
             role: "user",
             content: `@Member ${content}`,
             timestamp: 1,
-            __aurotrone: { humanMentions: [{ profileId: member.id, start: 0, end: 7 }] },
+            __max: { humanMentions: [{ profileId: member.id, start: 0, end: 7 }] },
           },
           workerPreparation: {
             prepareMentionInvitation: () => ({

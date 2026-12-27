@@ -1,6 +1,6 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -26,8 +26,8 @@ import {
   getRpcSourceIdentity,
   isRpcSourceRegistered,
 } from "../../../sessions/session-controller.rpc-sources.js";
-import { prepareAurotroneAgentDatabaseIdentity } from "../../../state/aurotrone-agent-execution.js";
-import { runAurotroneAgentWriteAdmission } from "../../../state/aurotrone-agent-write-admission.js";
+import { prepareMaxAgentDatabaseIdentity } from "../../../state/max-agent-execution.js";
+import { runMaxAgentWriteAdmission } from "../../../state/max-agent-write-admission.js";
 import {
   REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME,
   parseRealtimeVoiceAgentConsultArgs,
@@ -191,7 +191,7 @@ export const talkClientHandlers: GatewayRequestHandlers = {
           if (preparedRequester.opaqueCommitGuard) {
             requester.assertCurrent();
           }
-          const identity = await prepareAurotroneAgentDatabaseIdentity(
+          const identity = await prepareMaxAgentDatabaseIdentity(
             voiceOptions,
             assertPreparationCurrent,
             request.signal,
@@ -312,7 +312,7 @@ export const talkClientHandlers: GatewayRequestHandlers = {
       try {
         preparedVoiceSession = relaySessionId
           ? await prepareVoiceSession()
-          : await runAurotroneAgentWriteAdmission(voiceOptions, (_identity, assertCurrent) =>
+          : await runMaxAgentWriteAdmission(voiceOptions, (_identity, assertCurrent) =>
               prepareVoiceSession(assertCurrent),
             );
       } catch (err) {

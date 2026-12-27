@@ -2,12 +2,12 @@ import { defineCodexBuildState } from "./build-state.js";
 
 export type CodexCatalogSource = { readonly closed: boolean };
 
-const getSources = defineCodexBuildState("aurotrone.codexCatalogSources", () => ({
+const getSources = defineCodexBuildState("max.codexCatalogSources", () => ({
   clients: new WeakMap<object, { closed: boolean }>(),
   values: new WeakMap<object, CodexCatalogSource>(),
 }));
 const getEphemeralObservers = defineCodexBuildState(
-  "aurotrone.codexCatalogEphemeralObservers",
+  "max.codexCatalogEphemeralObservers",
   () => new WeakMap<CodexCatalogSource, (threadId: string) => void>(),
 );
 

@@ -86,7 +86,7 @@ exec git "$@"
         `if (args[0] === "api" && args[1] === "graphql" && !args.some(arg => arg.startsWith("query=query("))) fs.appendFileSync(${JSON.stringify(effects)}, "graphql\\n");`,
     ),
   );
-  const env = { AUROTRONE_PR_GIT: gitAdapter };
+  const env = { MAX_PR_GIT: gitAdapter };
   const before = f.snapshot([
     "prep-context.env",
     "prepare-baseline.json",
@@ -102,7 +102,7 @@ function retained(f: ReturnType<typeof fixture>, head = f.head) {
   expect(f.prepGit("write-tree")).toBe(f.tree);
   expect(existsSync(f.effects)).toBe(false);
   expect(
-    f.git(f.repo, "for-each-ref", "--format=%(objectname)", "refs/aurotrone/pr-merge-outcomes/"),
+    f.git(f.repo, "for-each-ref", "--format=%(objectname)", "refs/max/pr-merge-outcomes/"),
   ).toBe("");
 }
 

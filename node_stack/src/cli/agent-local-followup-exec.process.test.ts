@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it } from "vitest";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
 import { startOpenAiResponsesModelServer } from "../../test/helpers/openai-responses-model-fixture.js";
@@ -31,11 +31,11 @@ it(
   "agent --local runs exec in the follow-up run that a subagent completion starts after sessions_yield",
   { timeout: 120_000 },
   async () => {
-    const root = tempDirs.make("aurotrone-local-followup-exec-");
+    const root = tempDirs.make("max-local-followup-exec-");
     const fixture = createCliProcessFixture(root, {
       TMPDIR: root,
       NO_COLOR: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
     });
     const yielded = createDeferredCore();
     let parentRequests = 0;

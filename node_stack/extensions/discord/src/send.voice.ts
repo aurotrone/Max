@@ -2,9 +2,9 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { MessageFlags } from "discord-api-types/v10";
-import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { recordChannelActivity } from "max/plugin-sdk/channel-activity-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import {
   buildOutboundMediaLoadOptions,
   extensionForMime,
@@ -14,18 +14,18 @@ import {
   runFfprobe,
   MEDIA_FFMPEG_MAX_AUDIO_DURATION_SECS,
   unlinkIfExists,
-} from "aurotrone/plugin-sdk/media-runtime";
-import { parseStrictFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
-import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+} from "max/plugin-sdk/media-runtime";
+import { parseStrictFiniteNumber } from "max/plugin-sdk/number-runtime";
+import { requireRuntimeConfig } from "max/plugin-sdk/plugin-config-runtime";
 import {
   readProviderJsonResponse,
   readResponseTextLimited,
-} from "aurotrone/plugin-sdk/provider-http";
-import { writeExternalFileWithinRoot } from "aurotrone/plugin-sdk/security-runtime";
-import { fetchWithSsrFGuard, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { withTempWorkspace, resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
-import { loadWebMediaRaw } from "aurotrone/plugin-sdk/web-media";
+} from "max/plugin-sdk/provider-http";
+import { writeExternalFileWithinRoot } from "max/plugin-sdk/security-runtime";
+import { fetchWithSsrFGuard, type SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { withTempWorkspace, resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
+import { loadWebMediaRaw } from "max/plugin-sdk/web-media";
 import {
   getDiscordEndpointRuntime,
   resolveDiscordEndpointAttachmentGuard,
@@ -107,7 +107,7 @@ async function getAudioDuration(filePath: string): Promise<number> {
 }
 
 async function generateWaveformFromPcm(filePath: string): Promise<string> {
-  const tempDir = resolvePreferredAurotroneTmpDir();
+  const tempDir = resolvePreferredMaxTmpDir();
   const tempPcm = path.join(tempDir, `waveform-${crypto.randomUUID()}.raw`);
 
   try {
@@ -185,7 +185,7 @@ async function ensureOggOpus(filePath: string): Promise<{ path: string; cleanup:
     } catch {}
   }
 
-  const tempDir = resolvePreferredAurotroneTmpDir();
+  const tempDir = resolvePreferredMaxTmpDir();
   const outputPath = path.join(tempDir, `voice-${crypto.randomUUID()}.ogg`);
 
   await runFfmpegToOutput(filePath, outputPath, [
@@ -282,7 +282,7 @@ export async function sendVoiceMessageDiscord(
     const ext = extFromName || extFromMime || ".bin";
     return await withTempWorkspace(
       {
-        rootDir: resolvePreferredAurotroneTmpDir(),
+        rootDir: resolvePreferredMaxTmpDir(),
         prefix: "voice-src-",
       },
       async (workspace) => {

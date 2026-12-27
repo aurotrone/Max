@@ -37,7 +37,7 @@ import {
   expectedPackageBuildCommit,
   expectedPackageTargetVersion,
   ensureSmokeGuestRuntime,
-  extractLastAurotroneVersion,
+  extractLastMaxVersion,
   installSmokeRuntimeCompanions,
   npmRegistryEnv,
   packAndServeSmokeArtifact,
@@ -64,7 +64,7 @@ const defaultOptions = (): LinuxOptions => ({
   ...smokeDefaultOptions,
   apiKeyEnv: undefined,
   hostPort: 18427,
-  installUrl: "https://aurotrone.ai/install.sh",
+  installUrl: "https://max.ai/install.sh",
   snapshotHint: "fresh",
   vmName: "Ubuntu 26.04",
   vmNameExplicit: false,
@@ -83,7 +83,7 @@ Options:
   --model <provider/model>    Override the model used for the agent-turn smoke.
   --api-key-env <var>        Host env var name for provider API key.
   --openai-api-key-env <var> Alias for --api-key-env (backward compatible)
-  --install-url <url>        Installer URL for latest release. Default: https://aurotrone.ai/install.sh
+  --install-url <url>        Installer URL for latest release. Default: https://max.ai/install.sh
   --host-port <port>         Host HTTP port for current-main tgz. Default: 18427
   --host-ip <ip>             Override Parallels host IP.
   --latest-version <ver>     Override npm latest version lookup.
@@ -112,9 +112,9 @@ export function parseArgs(argv: string[]): LinuxOptions {
 
 class LinuxSmoke extends SmokeRunController<LinuxOptions> {
   private auth: ProviderAuth;
-  private disableBonjour = parseBoolEnv(process.env.AUROTRONE_PARALLELS_LINUX_DISABLE_BONJOUR);
+  private disableBonjour = parseBoolEnv(process.env.MAX_PARALLELS_LINUX_DISABLE_BONJOUR);
   private agentTimeoutSeconds = readPositiveIntEnv(
-    "AUROTRONE_PARALLELS_LINUX_AGENT_TIMEOUT_S",
+    "MAX_PARALLELS_LINUX_AGENT_TIMEOUT_S",
     1500,
   );
   private artifact: PackageArtifact | null = null;
@@ -139,9 +139,9 @@ class LinuxSmoke extends SmokeRunController<LinuxOptions> {
   }
 
   async run(): Promise<void> {
-    this.runDir = await makeTempDir("aurotrone-parallels-linux.");
+    this.runDir = await makeTempDir("max-parallels-linux.");
     this.phases = new PhaseRunner(this.runDir);
-    this.tgzDir = await makeTempDir("aurotrone-parallels-linux-tgz.");
+    this.tgzDir = await makeTempDir("max-parallels-linux-tgz.");
     try {
       this.options.vmName = resolveUbuntuVmName(this.options.vmName, this.options.vmNameExplicit);
       validateSnapshotRestoreMode(this.options.mode, "Linux smoke");
@@ -207,7 +207,7 @@ class LinuxSmoke extends SmokeRunController<LinuxOptions> {
       );
     }
     await this.phases.phase(`${lane}.install-main`, 420, () =>
-      this.installMainTgz(`aurotrone-main-${lane}.tgz`),
+      this.installMainTgz(`max-main-${lane}.tgz`),
     );
     this.status[`${lane}Version`] = await this.extractLastVersion(`${lane}.install-main`);
     await this.phases.phase(`${lane}.verify-main-version`, 90, () => this.verifyTargetVersion());
@@ -215,9 +215,9 @@ class LinuxSmoke extends SmokeRunController<LinuxOptions> {
       await this.phases.phase("fresh.install-companions", 600, () =>
         installSmokeRuntimeCompanions({
           provider: this.options.provider,
-          readCli: (args) => this.guest.exec(["aurotrone", ...args]),
+          readCli: (args) => this.guest.exec(["max", ...args]),
           installCli: (args) => {
-            this.guest.exec(["aurotrone", ...args]);
+            this.guest.exec(["max", ...args]);
           },
         }),
       );
@@ -329,22 +329,22 @@ run_apt_with_lock_retry apt-get -o DPkg::Lock::Timeout=30 install -y curl ca-cer
 pkill -f '[o]penauro.*gateway run' >/dev/null 2>&1 || true
 pkill -f '[o]penauro-gateway' >/dev/null 2>&1 || true
 pkill -f '[o]penauro.mjs gateway' >/dev/null 2>&1 || true
-npm uninstall -g aurotrone >/dev/null 2>&1 || true
-rm -rf /root/.aurotrone /root/.npm/_cacache
-rm -f /tmp/aurotrone-parallels-linux-gateway.log`);
+npm uninstall -g max >/dev/null 2>&1 || true
+rm -rf /root/.max /root/.npm/_cacache
+rm -f /tmp/max-parallels-linux-gateway.log`);
   }
 
   private installLatestRelease(): void {
-    this.downloadGuestFile(this.options.installUrl, "/tmp/aurotrone-install.sh");
+    this.downloadGuestFile(this.options.installUrl, "/tmp/max-install.sh");
     this.guest.exec([
       "/usr/bin/env",
-      "AUROTRONE_NO_ONBOARD=1",
+      "MAX_NO_ONBOARD=1",
       "bash",
-      "/tmp/aurotrone-install.sh",
+      "/tmp/max-install.sh",
       ...(this.options.installVersion ? ["--version", this.options.installVersion] : []),
       "--no-onboard",
     ]);
-    this.guest.exec(["aurotrone", "--version"]);
+    this.guest.exec(["max", "--version"]);
   }
 
   private downloadGuestFile(url: string, outputPath: string): void {
@@ -367,7 +367,7 @@ fi`);
     const tgzUrl = this.server.urlFor(this.artifact.path);
     this.downloadGuestFile(tgzUrl, `/tmp/${tempName}`);
     this.guest.exec(["npm", "install", "-g", `/tmp/${tempName}`, "--no-fund", "--no-audit"]);
-    this.guest.exec(["aurotrone", "--version"]);
+    this.guest.exec(["max", "--version"]);
   }
 
   private async verifyTargetVersion(): Promise<void> {
@@ -382,7 +382,7 @@ fi`);
   }
 
   private verifyVersionContains(needle: string): void {
-    const version = this.guest.exec(["aurotrone", "--version"]);
+    const version = this.guest.exec(["max", "--version"]);
     if (!version.includes(needle)) {
       throw new Error(`version mismatch: expected substring ${needle}`);
     }
@@ -394,12 +394,12 @@ fi`);
 
   private injectBadPluginFixture(): void {
     this.guest.bash(String.raw`set -euo pipefail
-plugin_dir=/root/.aurotrone/test-bad-plugin
+plugin_dir=/root/.max/test-bad-plugin
 mkdir -p "$plugin_dir"
 cat >"$plugin_dir/package.json" <<'JSON'
-{"name":"@aurotrone/test-bad-plugin","version":"1.0.0","aurotrone":{"extensions":["./index.cjs"],"setupEntry":"./setup-entry.cjs"}}
+{"name":"@max/test-bad-plugin","version":"1.0.0","max":{"extensions":["./index.cjs"],"setupEntry":"./setup-entry.cjs"}}
 JSON
-cat >"$plugin_dir/aurotrone.plugin.json" <<'JSON'
+cat >"$plugin_dir/max.plugin.json" <<'JSON'
 {"id":"test-bad-plugin","configSchema":{"type":"object","additionalProperties":false,"properties":{}},"channels":["test-bad-plugin"]}
 JSON
 cat >"$plugin_dir/index.cjs" <<'JS'
@@ -416,12 +416,12 @@ JS
 python3 - <<'PY'
 import json
 from pathlib import Path
-config_path = Path("/root/.aurotrone/aurotrone.json")
+config_path = Path("/root/.max/Max.json")
 config = json.loads(config_path.read_text()) if config_path.exists() else {}
 plugins = config.setdefault("plugins", {})
 load = plugins.setdefault("load", {})
 paths = load.setdefault("paths", [])
-plugin_dir = "/root/.aurotrone/test-bad-plugin"
+plugin_dir = "/root/.max/test-bad-plugin"
 if plugin_dir not in paths:
     paths.append(plugin_dir)
 allow = plugins.get("allow")
@@ -435,15 +435,15 @@ PY`);
   }
 
   private startGatewayBackground(): void {
-    const bonjourEnv = this.disableBonjour ? " AUROTRONE_DISABLE_BONJOUR=1" : "";
+    const bonjourEnv = this.disableBonjour ? " MAX_DISABLE_BONJOUR=1" : "";
     this.guest.bash(
-      String.raw`pkill -f "aurotrone gateway run" >/dev/null 2>&1 || true
-rm -f /tmp/aurotrone-parallels-linux-gateway.log
+      String.raw`pkill -f "max gateway run" >/dev/null 2>&1 || true
+rm -f /tmp/max-parallels-linux-gateway.log
 setsid sh -lc ` +
         shellQuote(
-          `exec env AUROTRONE_HOME=/root AUROTRONE_STATE_DIR=/root/.aurotrone AUROTRONE_CONFIG_PATH=/root/.aurotrone/aurotrone.json AUROTRONE_ALLOW_ROOT=1${bonjourEnv} ${this.auth.apiKeyEnv}=${shellQuote(
+          `exec env MAX_HOME=/root MAX_STATE_DIR=/root/.max MAX_CONFIG_PATH=/root/.max/Max.json MAX_ALLOW_ROOT=1${bonjourEnv} ${this.auth.apiKeyEnv}=${shellQuote(
             this.auth.apiKeyValue,
-          )} aurotrone gateway run --bind loopback --port 18789 --force >/tmp/aurotrone-parallels-linux-gateway.log 2>&1`,
+          )} max gateway run --bind loopback --port 18789 --force >/tmp/max-parallels-linux-gateway.log 2>&1`,
         ) +
         String.raw` >/dev/null 2>&1 < /dev/null &`,
     );
@@ -458,10 +458,10 @@ setsid sh -lc ` +
   }
 
   private showGatewayStatusCompat(): boolean {
-    const help = this.guest.exec(["aurotrone", "gateway", "status", "--help"], { check: false });
+    const help = this.guest.exec(["max", "gateway", "status", "--help"], { check: false });
     const args = help.includes("--require-rpc")
-      ? ["aurotrone", "gateway", "status", "--deep", "--require-rpc"]
-      : ["aurotrone", "gateway", "status", "--deep"];
+      ? ["max", "gateway", "status", "--deep", "--require-rpc"]
+      : ["max", "gateway", "status", "--deep"];
     const result = this.guest.run(args, { check: false });
     return result.status === 0;
   }
@@ -485,19 +485,19 @@ setsid sh -lc ` +
 python3 - <<'PY'
 import json
 from pathlib import Path
-config_path = Path("/root/.aurotrone/aurotrone.json")
+config_path = Path("/root/.max/Max.json")
 config = json.loads(config_path.read_text()) if config_path.exists() else {}
 plugins = config.setdefault("plugins", {})
 load = plugins.setdefault("load", {})
 paths = load.get("paths")
 if isinstance(paths, list):
-    load["paths"] = [path for path in paths if path != "/root/.aurotrone/test-bad-plugin"]
+    load["paths"] = [path for path in paths if path != "/root/.max/test-bad-plugin"]
 allow = plugins.get("allow")
 if isinstance(allow, list):
     plugins["allow"] = [plugin_id for plugin_id in allow if plugin_id != "test-bad-plugin"]
 config_path.write_text(json.dumps(config, indent=2) + "\n")
 PY
-rm -rf /root/.aurotrone/test-bad-plugin`);
+rm -rf /root/.max/test-bad-plugin`);
   }
 
   private restrictAgentTurnPlugins(): void {
@@ -511,31 +511,31 @@ rm -rf /root/.aurotrone/test-bad-plugin`);
 
   private verifyLocalTurn(): void {
     this.guest.bash(`set -euo pipefail\n${posixStopGatewayScript()}`);
-    this.guest.exec(["aurotrone", "models", "set", this.auth.modelId]);
+    this.guest.exec(["max", "models", "set", this.auth.modelId]);
     const modelProviderConfigBatch = modelProviderConfigBatchJson(this.auth.modelId, "linux");
     if (modelProviderConfigBatch) {
       this.guest.bash(`provider_config_batch="$(mktemp)"
 cat >"$provider_config_batch" <<'JSON'
 ${modelProviderConfigBatch}
 JSON
-aurotrone config set --batch-file "$provider_config_batch" --strict-json
+max config set --batch-file "$provider_config_batch" --strict-json
 rm -f "$provider_config_batch"`);
     }
     this.guest.exec([
-      "aurotrone",
+      "max",
       "config",
       "set",
       "agents.defaults.skipBootstrap",
       "true",
       "--strict-json",
     ]);
-    this.guest.exec(["aurotrone", "config", "set", "tools.profile", "minimal"]);
+    this.guest.exec(["max", "config", "set", "tools.profile", "minimal"]);
     this.restrictAgentTurnPlugins();
     this.guest.bash(posixAgentWorkspaceScript("Parallels Linux smoke test assistant."));
     this.guest.bash(
       `${posixCodexPlatformPackageRepairFunction()}
 ${posixAgentTurnScript({
-  command: `/usr/bin/env AUROTRONE_ALLOW_ROOT=1 ${shellQuote(`${this.auth.apiKeyEnv}=${this.auth.apiKeyValue}`)} aurotrone agent --local --agent main --session-id "$session_id" --message ${shellQuote(
+  command: `/usr/bin/env MAX_ALLOW_ROOT=1 ${shellQuote(`${this.auth.apiKeyEnv}=${this.auth.apiKeyValue}`)} max agent --local --agent main --session-id "$session_id" --message ${shellQuote(
     "Reply with exact ASCII text OK only.",
   )} --thinking off --timeout ${resolveParallelsModelTimeoutSeconds("linux")} --json`,
   sessionIdExpression: '"parallels-linux-smoke"',
@@ -546,10 +546,10 @@ ${posixAgentTurnScript({
   }
 
   private async extractLastVersion(phaseId: string): Promise<string> {
-    return await extractLastAurotroneVersion(
+    return await extractLastMaxVersion(
       this.runDir,
       phaseId,
-      /(Aurotrone [^\r\n]+ \([0-9a-f]{7,}\))/g,
+      /(Max [^\r\n]+ \([0-9a-f]{7,}\))/g,
     );
   }
 

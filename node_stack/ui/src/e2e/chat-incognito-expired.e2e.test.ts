@@ -9,7 +9,7 @@ import {
 } from "./control-ui-e2e-suite.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Expired Incognito recovery" });
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const expiredKey = "agent:main:dashboard:incognito-expired";
 const expiredPath = "/chat/main/dashboard/incognito-expired";
 const freshKey = "agent:main:dashboard:incognito-fresh";
@@ -44,11 +44,11 @@ async function recoverIncognito(page: Page) {
   await waitForControlUiRoute(page, { routeId: "chat", pathname: expiredPath });
   const startup = await gateway.waitForRequest("chat.startup");
   expect(startup.params).toMatchObject({ sessionKey: expiredKey });
-  const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+  const pane = page.locator('max-chat-pane[aria-hidden="false"]');
   const composer = pane.locator(".agent-chat__composer-combobox textarea");
   const expired = pane.getByText("Incognito session expired", { exact: true });
   const proof = (name: string) => path.join(suite.artifactDir, name + ".png");
-  const loader = pane.locator(".chat-thread aurotrone-panel-loading-skeleton");
+  const loader = pane.locator(".chat-thread max-panel-loading-skeleton");
   await pane.locator(".chat-thread-inner").waitFor({ state: "attached" });
   expect(await loader.count()).toBe(0);
   await gateway.resolveDeferred("chat.startup");

@@ -17,7 +17,7 @@ describe("cli json stdout contract", () => {
     await withCliHome(async (home) => {
       const workspace = path.join(home, "workspace");
       await writeWorkspaceSkills(workspace, [{ name: "map-room", description: "A local map." }]);
-      const configPath = path.join(home, "aurotrone.json");
+      const configPath = path.join(home, "max.json");
       const config = JSON.stringify({
         agents: { entries: { field: { workspace } } },
         logging: { level: "invalid-level" },
@@ -26,9 +26,9 @@ describe("cli json stdout contract", () => {
       const result = runIsolatedCli(home, ["skills", "--agent", "field", "--json"], {
         inheritEnvironment: false,
         env: {
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_GATEWAY_PORT: String(await getFreePort()),
+          MAX_CONFIG_PATH: configPath,
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_GATEWAY_PORT: String(await getFreePort()),
         },
       });
       expect(result.status, result.stderr).toBe(0);
@@ -77,7 +77,7 @@ describe("cli json stdout contract", () => {
     }),
   ])("returns one canonical JSON document when skills $name fails", async (testCase) => {
     await withCliHome(async (tempHome) => {
-      const configPath = path.join(tempHome, "missing-aurotrone.json");
+      const configPath = path.join(tempHome, "missing-max.json");
       if ("remoteMissing" in testCase) {
         await writeJson(configPath, { gateway: { mode: "remote" } });
       }
@@ -92,11 +92,11 @@ describe("cli json stdout contract", () => {
             : []),
         ],
         env: {
-          AUROTRONE_GATEWAY_PORT: "1",
+          MAX_GATEWAY_PORT: "1",
           ...("explicitGateway" in testCase
             ? {
-                AUROTRONE_GATEWAY_URL: "ws://127.0.0.1:9",
-                AUROTRONE_GATEWAY_TOKEN: "fixture-token",
+                MAX_GATEWAY_URL: "ws://127.0.0.1:9",
+                MAX_GATEWAY_TOKEN: "fixture-token",
               }
             : {}),
         },
@@ -113,7 +113,7 @@ describe("cli json stdout contract", () => {
       expect(result.status, result.stderr).toBe(1);
       expectCliError(result.stdout, message);
       expect(result.stderr).toContain(message);
-      expect(result.stderr).not.toContain("[aurotrone] The CLI command failed.");
+      expect(result.stderr).not.toContain("[max] The CLI command failed.");
       expect(result.stderr.length).toBeLessThan(2_048);
     });
   });
@@ -131,7 +131,7 @@ describe("cli json stdout contract", () => {
       }
       assert(syntaxError instanceof SyntaxError);
       const result = runIsolatedCli(tempHome, ["skills", "search", "fixture"], {
-        env: { AUROTRONE_DEBUG: testCase.debug },
+        env: { MAX_DEBUG: testCase.debug },
         source: [
           'globalThis.fetch = Object.assign(async () => new Response("not-json", { status: 200 }), { mock: {} });',
         ],

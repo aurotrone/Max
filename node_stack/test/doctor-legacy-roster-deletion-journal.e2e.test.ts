@@ -2,28 +2,28 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../src/state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../src/state/aurotrone-agent-schema-v24.test-support.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../src/state/max-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_V24_SQL } from "../src/state/max-agent-schema-v24.test-support.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 
-const AGENT_STORE = "agents/main/agent/aurotrone-agent.sqlite";
+const AGENT_STORE = "agents/main/agent/max-agent.sqlite";
 const PRESERVED = '{"bytes":"preserved"}';
 
-const doctorFix = (instance: AurotroneTestInstance) =>
+const doctorFix = (instance: MaxTestInstance) =>
   instance.cli(["doctor", "--fix", "--non-interactive", "--yes", "--no-workspace-suggestions"], {
     timeoutMs: 120_000,
   });
 
 async function writeLegacyRosterFixture(
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
   entry: Record<string, unknown> = {},
 ) {
   const init = await doctorFix(instance);
   expect(init.code, `${init.stdout}\n${init.stderr}`).toBe(0);
-  const sharedPath = path.join(instance.stateDir, "state", "aurotrone.sqlite");
+  const sharedPath = path.join(instance.stateDir, "state", "max.sqlite");
   {
     using shared = new DatabaseSync(sharedPath);
     shared.exec("DROP TABLE agent_deletion_journal");
@@ -37,7 +37,7 @@ async function writeLegacyRosterFixture(
   fs.mkdirSync(path.dirname(agentPath), { recursive: true });
   {
     using agent = new DatabaseSync(agentPath);
-    agent.exec(AUROTRONE_AGENT_SCHEMA_V24_SQL);
+    agent.exec(MAX_AGENT_SCHEMA_V24_SQL);
     agent.exec(`
       PRAGMA user_version = 24;
       INSERT INTO schema_meta VALUES ('primary', 'agent', 24, 'main', '2026.10.4', 1000, 1000);
@@ -70,7 +70,7 @@ it(
   "restores a held store and starts the Gateway after one doctor --fix migrates agents.list",
   { timeout: 240_000 },
   async () => {
-    const instance = await createAurotroneTestInstance({ name: "doctor-legacy-roster-journal" });
+    const instance = await createMaxTestInstance({ name: "doctor-legacy-roster-journal" });
     try {
       const { sharedPath, agentPath } = await writeLegacyRosterFixture(instance);
 
@@ -81,7 +81,7 @@ it(
       {
         using agent = new DatabaseSync(agentPath, { readOnly: true });
         expect(agent.prepare("PRAGMA user_version").get()?.user_version).toBe(
-          AUROTRONE_AGENT_SCHEMA_VERSION,
+          MAX_AGENT_SCHEMA_VERSION,
         );
         expect(
           agent.prepare("SELECT value_json FROM cache_entries WHERE key = 'preserved'").get()
@@ -104,7 +104,7 @@ it(
   "keeps the store held when the config is still invalid after Doctor's migration",
   { timeout: 240_000 },
   async () => {
-    const instance = await createAurotroneTestInstance({ name: "doctor-invalid-roster-journal" });
+    const instance = await createMaxTestInstance({ name: "doctor-invalid-roster-journal" });
     try {
       const { sharedPath, agentPath } = await writeLegacyRosterFixture(instance, {
         model: 42,

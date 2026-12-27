@@ -1,5 +1,5 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { withPluginExecCall } from "../agents/plugin-session-exec.js";
 import { captureToolReadReceipt, withoutToolReadReceipt } from "../agents/tool-effect-receipt.js";
 import { isToolResultError } from "../agents/tool-result-error.js";
@@ -17,7 +17,7 @@ import { capturePluginLifecycleAuthority } from "./registry-lifecycle.js";
 import type { PluginRegistry, PluginToolRegistration } from "./registry-types.js";
 import { withPluginRuntimePluginScope } from "./runtime/gateway-request-scope.js";
 import { copyPluginToolMeta } from "./tool-metadata.js";
-import type { AurotronePluginToolContext } from "./types.js";
+import type { MaxPluginToolContext } from "./types.js";
 
 type PluginToolFactoryTiming = {
   pluginId: string;
@@ -50,7 +50,7 @@ export function bindPluginToolCallbacks(
   registry: PluginRegistry,
   tool: AnyAgentTool,
   assertInvocationCurrent?: () => void,
-  memoryAudience?: AurotronePluginToolContext["memoryAudience"],
+  memoryAudience?: MaxPluginToolContext["memoryAudience"],
   runId?: string,
   readActions?: readonly string[],
 ): AnyAgentTool {
@@ -205,7 +205,7 @@ export function createPluginToolFactoryResolver(logError: (message: string) => v
   return {
     resolve(
       entry: PluginToolRegistration,
-      ctx: AurotronePluginToolContext,
+      ctx: MaxPluginToolContext,
       declaredNames: string[],
     ) {
       let resolved: ReturnType<PluginToolRegistration["factory"]> = null;

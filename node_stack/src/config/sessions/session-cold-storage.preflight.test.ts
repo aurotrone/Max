@@ -5,11 +5,11 @@ import { awaitGateBeforeSettlement, withinTest } from "../../../test/helpers/pro
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db.js";
 import {
-  resolveIncognitoAurotroneAgentSqlitePath,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.paths.js";
+  resolveIncognitoMaxAgentSqlitePath,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.paths.js";
 import { upsertSessionEntryCore } from "./session-accessor.entry.js";
 import type { SessionColdArchive } from "./session-accessor.sqlite-archive-types.js";
 import { memorySessionActorOwners } from "./session-actor-memory-owner.js";
@@ -22,13 +22,13 @@ const observed = vi.hoisted(() => ({
   readMetadata: vi.fn<SessionHistoryWorkerDatabase["readColdMetadata"]>(),
   assertOwner: vi.fn(),
   release: vi.fn(),
-  options: vi.fn<(options: AurotroneAgentDatabaseOptions) => void>(),
+  options: vi.fn<(options: MaxAgentDatabaseOptions) => void>(),
 }));
 
 // mock-isolation: control queued metadata admission without native worker resources.
 vi.mock("./session-transcript-worker-runtime.js", () => ({
   withSessionHistoryWorkerDatabase: async (
-    options: AurotroneAgentDatabaseOptions,
+    options: MaxAgentDatabaseOptions,
     run: (owner: ColdReader) => Promise<void>,
   ) => {
     observed.options(options);
@@ -63,9 +63,9 @@ function scope() {
   const target = {
     agentId: "main",
     sessionId: archive.session_id,
-    env: { AUROTRONE_STATE_DIR: tempDirs.make("cold-preflight-") },
+    env: { MAX_STATE_DIR: tempDirs.make("cold-preflight-") },
   };
-  const databasePath = resolveAurotroneAgentSqlitePath(target);
+  const databasePath = resolveMaxAgentSqlitePath(target);
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   fs.writeFileSync(databasePath, "original source");
   return target;
@@ -78,12 +78,12 @@ function preparedRestore(
   ) => Promise<Omit<SessionColdArchive, "archive_blob"> | undefined>,
   signal?: AbortSignal,
 ) {
-  const readIdentity = readDatabasePathIdentitySync(resolveAurotroneAgentSqlitePath(target));
+  const readIdentity = readDatabasePathIdentitySync(resolveMaxAgentSqlitePath(target));
   return restore(
     target,
     undefined,
     {
-      target: { ...target, path: resolveAurotroneAgentSqlitePath(target) },
+      target: { ...target, path: resolveMaxAgentSqlitePath(target) },
       readMetadata: async (phase) => ({
         kind: "cold-metadata",
         archive: await readMetadata(phase),
@@ -97,8 +97,8 @@ function preparedRestore(
 
 it("retains the captured source through queued worker metadata", async () => {
   const target = scope();
-  const originalStateDir = target.env.AUROTRONE_STATE_DIR;
-  const originalPath = resolveAurotroneAgentSqlitePath(target);
+  const originalStateDir = target.env.MAX_STATE_DIR;
+  const originalPath = resolveMaxAgentSqlitePath(target);
   const initial = createDeferredCore<Metadata>();
   const entered = createDeferredCore();
   observed.readMetadata.mockImplementationOnce(() => {
@@ -108,21 +108,21 @@ it("retains the captured source through queued worker metadata", async () => {
   const pending = restore(target);
   try {
     await awaitGateBeforeSettlement(entered.promise, pending, "Metadata read was not dispatched");
-    target.env.AUROTRONE_STATE_DIR = path.join(originalStateDir, "replacement");
+    target.env.MAX_STATE_DIR = path.join(originalStateDir, "replacement");
     expect(observed.release).not.toHaveBeenCalled();
   } finally {
     initial.resolve({
       kind: "cold-metadata",
       archive,
       source: {
-        readIdentity: readDatabasePathIdentitySync(resolveAurotroneAgentSqlitePath(target)),
+        readIdentity: readDatabasePathIdentitySync(resolveMaxAgentSqlitePath(target)),
       },
     });
     await expect(pending).resolves.toBeUndefined();
   }
   expect(observed.readMetadata).toHaveBeenCalledTimes(2);
   for (const [request] of observed.readMetadata.mock.calls) {
-    expect(request.env.AUROTRONE_STATE_DIR).toBe(originalStateDir);
+    expect(request.env.MAX_STATE_DIR).toBe(originalStateDir);
   }
   expect(observed.options.mock.calls[0]?.[0].path).toBe(originalPath);
   expect(observed.release).toHaveBeenCalledOnce();
@@ -139,7 +139,7 @@ it.each([
   const assertCurrent = vi.fn();
   const revoke = () => {
     if (authority === "file") {
-      const databasePath = resolveAurotroneAgentSqlitePath(target);
+      const databasePath = resolveMaxAgentSqlitePath(target);
       fs.renameSync(databasePath, `${databasePath}.old`);
       fs.writeFileSync(databasePath, "replacement source");
     } else {
@@ -153,7 +153,7 @@ it.each([
       kind: "cold-metadata",
       archive,
       source: {
-        readIdentity: readDatabasePathIdentitySync(resolveAurotroneAgentSqlitePath(target)),
+        readIdentity: readDatabasePathIdentitySync(resolveMaxAgentSqlitePath(target)),
       },
     });
   }
@@ -164,7 +164,7 @@ it.each([
         kind: "cold-metadata",
         archive,
         source: {
-          readIdentity: readDatabasePathIdentitySync(resolveAurotroneAgentSqlitePath(target)),
+          readIdentity: readDatabasePathIdentitySync(resolveMaxAgentSqlitePath(target)),
         },
       };
     });
@@ -187,11 +187,11 @@ it("skips cold storage for an unbound memory session without recreating a closed
     agentId: "main",
     sessionKey: "agent:main:dashboard:incognito-cold-preflight",
     sessionId: "memory-transcript",
-    env: { AUROTRONE_STATE_DIR: tempDirs.make("cold-memory-") },
+    env: { MAX_STATE_DIR: tempDirs.make("cold-memory-") },
   };
   const namespace = {
     agentId: target.agentId,
-    path: resolveIncognitoAurotroneAgentSqlitePath(target),
+    path: resolveIncognitoMaxAgentSqlitePath(target),
   };
   try {
     await expect(

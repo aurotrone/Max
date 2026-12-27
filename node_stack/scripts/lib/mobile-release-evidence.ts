@@ -66,9 +66,9 @@ function roots(platform: Platform): string[] {
   return platform === "ios"
     ? [
         "apps/ios/",
-        "apps/shared/AurotroneKit/Sources/",
+        "apps/shared/MaxKit/Sources/",
         "apps/shared/mermaid/",
-        "apps/shared/AurotroneWatchRTC/",
+        "apps/shared/MaxWatchRTC/",
         "apps/swabble/Sources/",
       ]
     : [
@@ -76,7 +76,7 @@ function roots(platform: Platform): string[] {
         "apps/android/app/src/play/",
         "apps/android/wear/src/main/",
         "apps/android/wear-shared/src/main/",
-        "apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/",
+        "apps/shared/MaxKit/Sources/MaxKit/Resources/",
         "apps/shared/mermaid/",
       ];
 }
@@ -90,7 +90,7 @@ function relevantFile(file: string, platform: Platform): boolean {
     !/(?:CHANGELOG|AGENTS|README|VERSIONING|LICENSE|THIRD_PARTY|release-notes|^tests?\.)/iu.test(
       path.basename(file),
     ) &&
-    !file.endsWith("/AurotroneProtocol/GatewayModels.swift") &&
+    !file.endsWith("/MaxProtocol/GatewayModels.swift") &&
     /\.(?:swift|m|mm|h|rs|kt|java|xml|plist|json|html|css|js|ts|strings|xcstrings|entitlements|yml|yaml)$/u.test(
       file,
     )
@@ -309,11 +309,11 @@ export function collectSelectedReleaseEvidence(
     const contextPaths =
       source.platform === "android"
         ? [
-            "apps/android/app/src/play/java/ai/aurotrone/app/SensitiveFeatureConfig.kt",
+            "apps/android/app/src/play/java/ai/max/app/SensitiveFeatureConfig.kt",
             "apps/android/app/build.gradle.kts",
             "apps/android/wear/build.gradle.kts",
           ]
-        : ["apps/ios/project.yml", "apps/shared/AurotroneKit/Package.swift"];
+        : ["apps/ios/project.yml", "apps/shared/MaxKit/Package.swift"];
     const existing = new Set(
       git(source, "ls-tree", "-r", "--name-only", "-z", source.source, "--", ...contextPaths).split(
         "\0",

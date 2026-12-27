@@ -1,20 +1,20 @@
-import { stableStringify } from "@aurotrone/normalization-core";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { stableStringify } from "@max/normalization-core";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import type { SystemAgentOperation, SystemAgentOperatorProposal } from "./operation-types.js";
 import { isPersistentSystemAgentOperation } from "./operations-parse.js";
 
 export type SystemAgentProposalRef = { current?: string; operation?: SystemAgentOperation };
 
 const APPROVAL_RETRY_GUIDANCE =
-  "If the change is still needed, submit a fresh request and approve it in the Aurotrone app, or through the approval prompt in the requesting chat. Retrying alone does not approve the change.";
+  "If the change is still needed, submit a fresh request and approve it in the Max app, or through the approval prompt in the requesting chat. Retrying alone does not approve the change.";
 
 export const SYSTEM_AGENT_APPROVAL_APPLICATION_UNCONFIRMED_TEXT =
-  "The approved change's application status is unconfirmed. Check the current settings and Aurotrone status before retrying.";
+  "The approved change's application status is unconfirmed. Check the current settings and Max status before retrying.";
 
 export const SYSTEM_AGENT_APPROVAL_TERMINAL_MESSAGES = {
-  expired: `Aurotrone approval request expired without a decision. No change was made. The expired request can no longer be approved. ${APPROVAL_RETRY_GUIDANCE}`,
-  cancelled: `Aurotrone change cancelled before application. No change was made. The approval request is no longer active. ${APPROVAL_RETRY_GUIDANCE}`,
-  failed: `Aurotrone change failed to complete. ${SYSTEM_AGENT_APPROVAL_APPLICATION_UNCONFIRMED_TEXT}`,
+  expired: `Max approval request expired without a decision. No change was made. The expired request can no longer be approved. ${APPROVAL_RETRY_GUIDANCE}`,
+  cancelled: `Max change cancelled before application. No change was made. The approval request is no longer active. ${APPROVAL_RETRY_GUIDANCE}`,
+  failed: `Max change failed to complete. ${SYSTEM_AGENT_APPROVAL_APPLICATION_UNCONFIRMED_TEXT}`,
 };
 
 export function hashSystemAgentOperation(operation: SystemAgentOperation): string {

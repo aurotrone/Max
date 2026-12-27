@@ -73,7 +73,7 @@ function fixture(name: string, files: Record<string, string>) {
   return directory;
 }
 
-const bareOnResolveProbe = "aurotrone-bun-bare-onresolve-probe";
+const bareOnResolveProbe = "max-bun-bare-onresolve-probe";
 const bareOnResolveProbeRoot = fixture("bare-onresolve-probe", {
   "target.mjs": "export const supported = true;",
 });
@@ -83,7 +83,7 @@ bun.plugin({
   name: bareOnResolveProbe,
   setup(builder) {
     builder.onResolve(
-      { filter: /^aurotrone-bun-bare-onresolve-probe$/, namespace: "file" },
+      { filter: /^max-bun-bare-onresolve-probe$/, namespace: "file" },
       ({ path: request }) => {
         if (request !== bareOnResolveProbe) {
           return undefined;
@@ -260,7 +260,7 @@ try {
       type: "module",
       exports: {
         ".": {
-          "aurotrone-custom": custom,
+          "max-custom": custom,
           bun: "./bun.mjs?runtime=bun",
           import: "./import.mjs",
         },

@@ -8,7 +8,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { getPluginCache } from "../../src/plugins/plugin-cache.js";
-import { installAurotronePluginSdkNativeResolver } from "../../src/plugins/plugin-sdk-native-resolver.js";
+import { installMaxPluginSdkNativeResolver } from "../../src/plugins/plugin-sdk-native-resolver.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
 const { values } = parseArgs({
@@ -52,19 +52,19 @@ try {
     write(
       path.join(host, "package.json"),
       JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         type: "module",
-        bin: { aurotrone: "./aurotrone.mjs" },
+        bin: { max: "./max.mjs" },
         exports: { "./plugin-sdk/core": "./dist/plugin-sdk/core.js" },
       }),
     );
-    write(path.join(host, "aurotrone.mjs"), "export {};\n");
+    write(path.join(host, "max.mjs"), "export {};\n");
     write(path.join(host, "dist/plugin-sdk/core.js"), "export const sdk = true;\n");
     const loader = path.join(host, "dist/plugins/loader.js");
     write(loader, "export {};\n");
     const entry = path.join(host, "external-plugin/index.js");
     write(entry, `export const index = ${index};\n`);
-    installAurotronePluginSdkNativeResolver({
+    installMaxPluginSdkNativeResolver({
       moduleUrl: pathToFileURL(loader).href,
       pluginModulePath: entry,
       pluginSdkResolution: "dist",
@@ -84,12 +84,12 @@ try {
     const entry = path.join(root, "entry.ts");
     write(
       entry,
-      'export function read() { return require("aurotrone/plugin-sdk/fixture").marker; }',
+      'export function read() { return require("max/plugin-sdk/fixture").marker; }',
     );
     const loader = getCachedPluginModuleLoader({
       modulePath: entry,
       importerUrl: import.meta.url,
-      aliasMap: { "aurotrone/plugin-sdk/fixture": sdkPath },
+      aliasMap: { "max/plugin-sdk/fixture": sdkPath },
       tryNative: false,
     });
     readSdk = (loader(entry) as { read(this: void): unknown }).read;

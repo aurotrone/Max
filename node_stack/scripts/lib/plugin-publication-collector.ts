@@ -17,7 +17,7 @@ export type PluginPackageJson = {
         type?: string;
         url?: string;
       };
-  aurotrone?: {
+  max?: {
     extensions?: string[];
     install?: {
       defaultChoice?: string;
@@ -30,7 +30,7 @@ export type PluginPackageJson = {
     };
     build?: {
       bundledDist?: boolean;
-      aurotroneVersion?: string;
+      maxVersion?: string;
       pluginSdkVersion?: string;
     };
     release?: {
@@ -78,21 +78,21 @@ type PublishablePluginPackageSource = Pick<
   "extensionId" | "packageDir" | "packageName"
 >;
 
-const AUROTRONE_PLUGIN_NPM_REPOSITORY_URL = "https://github.com/aurotrone/aurotrone";
+const MAX_PLUGIN_NPM_REPOSITORY_URL = "https://github.com/max/Max";
 const SAFE_AUROHUB_EXTENSION_ID = /^[a-z0-9][a-z0-9._-]*$/;
 
 function collectRequiredLatestDependencies(packageJson: PluginPackageJson): {
   dependencies: RequiredLatestDependency[];
   errors: string[];
 } {
-  const configured = packageJson.aurotrone?.release?.requireLatestDependencies;
+  const configured = packageJson.max?.release?.requireLatestDependencies;
   if (configured === undefined) {
     return { dependencies: [], errors: [] };
   }
   if (!Array.isArray(configured)) {
     return {
       dependencies: [],
-      errors: ["aurotrone.release.requireLatestDependencies must be an array of package names."],
+      errors: ["max.release.requireLatestDependencies must be an array of package names."],
     };
   }
 
@@ -107,14 +107,14 @@ function collectRequiredLatestDependencies(packageJson: PluginPackageJson): {
   for (const value of configured) {
     if (typeof value !== "string" || !value.trim()) {
       errors.push(
-        "aurotrone.release.requireLatestDependencies must contain only non-empty package names.",
+        "max.release.requireLatestDependencies must contain only non-empty package names.",
       );
       continue;
     }
     const packageName = value.trim();
     if (seen.has(packageName)) {
       errors.push(
-        `aurotrone.release.requireLatestDependencies must not contain duplicate package names; found "${packageName}".`,
+        `max.release.requireLatestDependencies must not contain duplicate package names; found "${packageName}".`,
       );
       continue;
     }
@@ -123,7 +123,7 @@ function collectRequiredLatestDependencies(packageJson: PluginPackageJson): {
     const version = runtimeDependencies[packageName];
     if (typeof version !== "string" || !version.trim()) {
       errors.push(
-        `aurotrone.release.requireLatestDependencies must reference package.json dependencies or optionalDependencies; "${packageName}" is not a runtime dependency.`,
+        `max.release.requireLatestDependencies must reference package.json dependencies or optionalDependencies; "${packageName}" is not a runtime dependency.`,
       );
       continue;
     }
@@ -159,17 +159,17 @@ export function collectPublishablePluginPackageErrors(
   const errors: string[] = [];
   const packageName = packageJson.name?.trim() ?? "";
   const packageVersion = packageJson.version?.trim() ?? "";
-  const installNpmSpec = normalizeOptionalString(packageJson.aurotrone?.install?.npmSpec);
+  const installNpmSpec = normalizeOptionalString(packageJson.max?.install?.npmSpec);
   const repositoryUrl =
     typeof packageJson.repository === "string"
       ? packageJson.repository.trim()
       : (packageJson.repository?.url?.trim() ?? "");
-  const extensions = packageJson.aurotrone?.extensions ?? [];
+  const extensions = packageJson.max?.extensions ?? [];
   const requiredLatestDependencies = collectRequiredLatestDependencies(packageJson);
 
-  if (!packageName.startsWith("@aurotrone/")) {
+  if (!packageName.startsWith("@max/")) {
     errors.push(
-      `package name must start with "@aurotrone/"; found "${packageName || "<missing>"}".`,
+      `package name must start with "@max/"; found "${packageName || "<missing>"}".`,
     );
   }
   if (packageJson.private === true) {
@@ -181,9 +181,9 @@ export function collectPublishablePluginPackageErrors(
   if (!candidate.readmeText?.trim()) {
     errors.push("README.md must exist and contain package documentation.");
   }
-  if (repositoryUrl !== AUROTRONE_PLUGIN_NPM_REPOSITORY_URL) {
+  if (repositoryUrl !== MAX_PLUGIN_NPM_REPOSITORY_URL) {
     errors.push(
-      `package.json repository.url must be "${AUROTRONE_PLUGIN_NPM_REPOSITORY_URL}" so npm provenance can validate GitHub trusted publishing; found "${repositoryUrl || "<missing>"}".`,
+      `package.json repository.url must be "${MAX_PLUGIN_NPM_REPOSITORY_URL}" so npm provenance can validate GitHub trusted publishing; found "${repositoryUrl || "<missing>"}".`,
     );
   }
   if (!packageVersion) {
@@ -197,13 +197,13 @@ export function collectPublishablePluginPackageErrors(
     errors.push("Alpha releases are retired; use a beta prerelease instead.");
   }
   if (!Array.isArray(extensions) || extensions.length === 0) {
-    errors.push("aurotrone.extensions must contain at least one entry.");
+    errors.push("max.extensions must contain at least one entry.");
   }
   if (extensions.some((entry) => typeof entry !== "string" || !entry.trim())) {
-    errors.push("aurotrone.extensions must contain only non-empty strings.");
+    errors.push("max.extensions must contain only non-empty strings.");
   }
   if (!installNpmSpec) {
-    errors.push("aurotrone.install.npmSpec must be a non-empty string for publishable plugins.");
+    errors.push("max.install.npmSpec must be a non-empty string for publishable plugins.");
   }
   errors.push(...requiredLatestDependencies.errors);
   errors.push(
@@ -333,7 +333,7 @@ export function collectPublishablePluginPackagesFromCandidates(
       channel: parsedVersion.channel === "beta" ? "beta" : "stable",
       publishTag,
       ...(target === "npm"
-        ? { installNpmSpec: normalizeOptionalString(packageJson.aurotrone?.install?.npmSpec) }
+        ? { installNpmSpec: normalizeOptionalString(packageJson.max?.install?.npmSpec) }
         : {}),
       ...(requiredLatestDependencies.length > 0 ? { requiredLatestDependencies } : {}),
     });

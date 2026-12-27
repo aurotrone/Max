@@ -1,6 +1,6 @@
-import { cleanupSessionResources } from "@aurotrone/ai/internal/runtime";
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import { publishRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
+import { cleanupSessionResources } from "@max/ai/internal/runtime";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
+import { publishRuntimeToolInputSchema } from "@max/ai/internal/tool-schema";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Usage } from "../../llm/types.js";
 import { makeAgentAssistantMessage } from "../test-helpers/agent-message-fixtures.js";
@@ -27,7 +27,7 @@ import {
 } from "./session-prompt-state.js";
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_PROMPT_CACHE_ASSERT", "0");
+  vi.stubEnv("MAX_PROMPT_CACHE_ASSERT", "0");
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -393,7 +393,7 @@ describe("prompt cache observability", () => {
   });
 
   it("enforces only the immediate prefix change after an unmeasured rebuild", () => {
-    vi.stubEnv("AUROTRONE_PROMPT_CACHE_ASSERT", "1");
+    vi.stubEnv("MAX_PROMPT_CACHE_ASSERT", "1");
     const identity = { sessionId: scopedKey("rebuild-unmeasured") };
     const begin = (systemPrompt: string) =>
       beginAnthropicObservation({ ...identity, systemPrompt });

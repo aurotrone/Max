@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { getRootOptionAwareCommandPath } from "../infra/cli-root-options.js";
-import { classifyAurotroneArgv } from "../infra/gateway-process-argv.js";
+import { classifyMaxArgv } from "../infra/gateway-process-argv.js";
 import { resolveEnvironmentValue } from "../infra/process-env.js";
 import { ignoreNonCleanupCommandError } from "../process/exec-result.js";
 import { sleep } from "../utils.js";
 import { formatLine } from "./output.js";
-import { AUROTRONE_WRAPPER_ENV_KEY, resolveAurotroneWrapperPath } from "./program-args.js";
+import { MAX_WRAPPER_ENV_KEY, resolveMaxWrapperPath } from "./program-args.js";
 import { execScheduledTaskEnabledChange, execSchtasks } from "./schtasks-exec.js";
 import {
   readScheduledTaskCommand,
@@ -495,12 +495,12 @@ export async function startScheduledTask({
       if (!command) {
         throw new Error("Selected Scheduled Task command is unavailable; refusing to enable it.");
       }
-      const classified = classifyAurotroneArgv(command.programArguments, {
+      const classified = classifyMaxArgv(command.programArguments, {
         command: serviceKind,
         cwd: command.workingDirectory,
         requirePackageIdentity: true,
       });
-      if (classified.kind === "aurotrone" && classified.packageIdentity) {
+      if (classified.kind === "max" && classified.packageIdentity) {
         paths.push(
           classified.packageIdentity.entrypoint,
           path.join(classified.packageIdentity.root, "package.json"),
@@ -508,7 +508,7 @@ export async function startScheduledTask({
       } else {
         const wrapper = resolveEnvironmentValue(
           command.environment,
-          AUROTRONE_WRAPPER_ENV_KEY,
+          MAX_WRAPPER_ENV_KEY,
           "win32",
         )?.trim();
         const executable = command.programArguments[0] ?? "";
@@ -525,10 +525,10 @@ export async function startScheduledTask({
           selectedCommand !== serviceKind
         ) {
           throw new Error(
-            "Selected Scheduled Task is not the requested Aurotrone service; refusing to enable it.",
+            "Selected Scheduled Task is not the requested Max service; refusing to enable it.",
           );
         }
-        await resolveAurotroneWrapperPath(wrapper);
+        await resolveMaxWrapperPath(wrapper);
         paths.push(wrapper);
       }
       return {

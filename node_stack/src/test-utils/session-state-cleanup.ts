@@ -15,11 +15,11 @@ import {
 } from "../infra/sqlite-database-admission.js";
 import { resolveDatabasePathKey } from "../infra/sqlite-worker-identity.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db-lifecycle.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db-lifecycle.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "./database-cleanup.js";
 
 export async function drainSessionStateForTest(
@@ -48,10 +48,10 @@ export async function cleanupSessionStateForTest(
     }
   }
   closeAuthProfileReadPool({ kind: "root", rootPath });
-  await closeAurotroneAgentDatabasesAsync(rootPath);
-  closeAurotroneAgentDatabasesForTest(rootPath);
-  await closeAurotroneStateDatabaseByPathAsync(
-    resolveAurotroneStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: options.stateDir }),
+  await closeMaxAgentDatabasesAsync(rootPath);
+  closeMaxAgentDatabasesForTest(rootPath);
+  await closeMaxStateDatabaseByPathAsync(
+    resolveMaxStateSqlitePath({ ...process.env, MAX_STATE_DIR: options.stateDir }),
   );
   const admittedRoot = resolveDatabasePathKey(rootPath);
   for (const { location } of captureSqliteDatabaseAdmissions()) {
@@ -72,16 +72,16 @@ export function useSessionStoreTempDirs(
     }
     const currentRoot = root;
     root = undefined;
-    await closeAurotroneAgentDatabasesAsync(currentRoot);
-    closeAurotroneAgentDatabasesForTest(currentRoot);
+    await closeMaxAgentDatabasesAsync(currentRoot);
+    closeMaxAgentDatabasesForTest(currentRoot);
     await closeStateDatabaseForTest();
     await fs.rm(currentRoot, { recursive: true, force: true });
   });
   return {
     make() {
-      // aurotrone-temp-dir: allow suite-owned session stores require one drain before removal
+      // max-temp-dir: allow suite-owned session stores require one drain before removal
       root ??= mkdtempSync(path.join(realpathSync.native(os.tmpdir()), prefix));
-      // aurotrone-temp-dir: allow isolated cases share the suite's database teardown
+      // max-temp-dir: allow isolated cases share the suite's database teardown
       return mkdtempSync(path.join(root, "case-"));
     },
   };

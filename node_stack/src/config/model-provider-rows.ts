@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
 import {
   modelTransportRoutesMatch,
   type ModelTransportRoute,

@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { isDeepStrictEqual } from "node:util";
 import { getEnvironmentData, setEnvironmentData } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   ensureSqliteLibrarySelected,
   SQLITE_NATIVE_RUNTIME_ADMISSION_KEY,
@@ -27,7 +27,7 @@ function assertSqliteWalResetSafeVersion(version: string, nodeVersion: string): 
     ? "Upgrade the system SQLite library to one of those safe versions, or use a Node build embedding a safe version."
     : "Upgrade to Node 24.24.0+ or 26.15.1+ before retrying.";
   throw new Error(
-    `Aurotrone requires SQLite 3.51.3+, 3.50.7+ within 3.50.x, or 3.44.6+ within 3.44.x for WAL safety; ` +
+    `Max requires SQLite 3.51.3+, 3.50.7+ within 3.50.x, or 3.44.6+ within 3.44.x for WAL safety; ` +
       `Node ${nodeVersion} ${wording} SQLite ${version}, which is affected by the upstream WAL-reset ` +
       `database corruption bug. ${remediation}`,
   );

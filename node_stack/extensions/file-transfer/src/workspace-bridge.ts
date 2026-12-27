@@ -1,15 +1,15 @@
 import crypto from "node:crypto";
 import path from "node:path";
-import type { AgentWorkspaceAccess } from "aurotrone/plugin-sdk/agent-workspace-runtime";
+import type { AgentWorkspaceAccess } from "max/plugin-sdk/agent-workspace-runtime";
 import type {
-  AurotronePluginServiceContext,
-  AurotronePluginApi,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import type { SandboxFsBridge } from "aurotrone/plugin-sdk/sandbox";
+  MaxPluginServiceContext,
+  MaxPluginApi,
+} from "max/plugin-sdk/plugin-entry";
+import type { SandboxFsBridge } from "max/plugin-sdk/sandbox";
 import {
   asOptionalRecord,
   parseStrictNonNegativeInteger,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { inspectStrictBase64 } from "./shared/base64.js";
 import { BOUNDED_DIRECTORY_PAGE_SIZE, BOUNDED_UNARY_FILE_BYTES } from "./shared/bounded-replies.js";
 import { throwFromNodePayload } from "./shared/errors.js";
@@ -51,9 +51,9 @@ export function createNodeWorkspaceBridge(options: {
   nodeId: string;
   workspaceDir: string;
   remoteRoot: string;
-  invoke: AurotronePluginApi["runtime"]["nodes"]["invoke"];
+  invoke: MaxPluginApi["runtime"]["nodes"]["invoke"];
   signal: AbortSignal;
-  openDuplex?: AurotronePluginServiceContext["openNodeDuplex"];
+  openDuplex?: MaxPluginServiceContext["openNodeDuplex"];
   assertCurrent?: () => void;
   boundedReplies?: boolean;
 }): AgentWorkspaceAccess["bridge"] & Required<Pick<SandboxFsBridge, "createFileExclusive">> {

@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { PluginWebFetchProviderEntry } from "../plugins/types.js";
 import type { RuntimeWebFetchMetadata } from "../secrets/runtime-web-tools.types.js";
 import { clearSecretsRuntimeSnapshot } from "../secrets/runtime.js";
@@ -39,7 +39,7 @@ function selectedProviderConfig(provider: string) {
   return { tools: { web: { fetch: { provider } } } };
 }
 
-function runtimeOptions(config: AurotroneConfig = {}, selectedProvider = "firecrawl") {
+function runtimeOptions(config: MaxConfig = {}, selectedProvider = "firecrawl") {
   return {
     config,
     runtimeWebFetch: {

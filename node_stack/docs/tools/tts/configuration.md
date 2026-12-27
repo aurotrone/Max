@@ -2,7 +2,7 @@
 summary: "The tts config block, per-provider settings, local speech engines, and override precedence"
 title: "Text-to-speech configuration"
 read_when:
-  - You are writing the tts block in aurotrone.json
+  - You are writing the tts block in max.json
   - You need the config snippet for one speech provider
   - You want a local Speech Swift or speech-core engine
   - You need per-agent, per-channel, or per-account voice overrides
@@ -10,7 +10,7 @@ read_when:
 
 ## Configuration
 
-TTS config lives under `tts` in `~/.aurotrone/aurotrone.json`. Pick a
+TTS config lives under `tts` in `~/.max/Max.json`. Pick a
 preset and adapt the provider block. The `speakerVoice`/`speakerVoiceId`
 fields shown below are the current names; each provider's own `voice`/`voiceId`/
 `voiceName` field names still work as legacy aliases.
@@ -289,7 +289,7 @@ or blank, it keeps the base TTS voice.
 </Tabs>
 
 For Xiaomi `mimo-v2.5-tts-voicedesign`, omit `speakerVoice` and set `style` to
-the voice-design prompt. Aurotrone sends that prompt as the TTS `user` message
+the voice-design prompt. Max sends that prompt as the TTS `user` message
 and does not send `audio.voice` for the voicedesign model.
 
 ### Local Speech Swift and speech-core
@@ -297,10 +297,10 @@ and does not send `audio.voice` for the voicedesign model.
 [Speech Swift](https://github.com/soniqo/speech-swift) and
 [speech-core](https://github.com/soniqo/speech-core) provide local speech
 inference across macOS, Linux, and Windows. Use the OpenAI-compatible HTTP
-provider when Speech Swift and Aurotrone run on the same Mac. Use Local CLI for
+provider when Speech Swift and Max run on the same Mac. Use Local CLI for
 direct executable integration on any supported host.
 
-Install `ffmpeg` when a channel needs Aurotrone to convert WAV output to Opus or
+Install `ffmpeg` when a channel needs Max to convert WAV output to Opus or
 raw PCM.
 
 <Tabs>
@@ -340,11 +340,11 @@ must be `wav` because the local endpoint does not emit compressed audio:
 
 `tts-1` selects Kokoro. Speech Swift registry aliases such as `qwen3-tts`,
 `cosyvoice`, and `voxcpm2` select other local engines. The placeholder API key
-is required by Aurotrone's provider configuration but is not validated by the
+is required by Max's provider configuration but is not validated by the
 loopback server.
 </Tab>
 <Tab title="macOS CLI">
-The Homebrew `speech` executable can write directly to Aurotrone's
+The Homebrew `speech` executable can write directly to Max's
 per-invocation output path:
 
 ```json5
@@ -367,11 +367,11 @@ per-invocation output path:
   </Tab>
   <Tab title="Linux CLI">
 Install a speech-core Linux release package, download the ONNX model set once,
-and verify synthesis before starting Aurotrone:
+and verify synthesis before starting Max:
 
 ```bash
 speech download-models
-speech speak "Hello from Aurotrone" hello.wav
+speech speak "Hello from Max" hello.wav
 ```
 
 Then configure the packaged Kokoro command:

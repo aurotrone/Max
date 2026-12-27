@@ -1,7 +1,7 @@
 import {
   DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS,
   type GatewayProtocolRequestOptions,
-} from "@aurotrone/gateway-client/browser";
+} from "@max/gateway-client/browser";
 import type {
   QuestionGetParams,
   QuestionGetResult,
@@ -10,7 +10,7 @@ import type {
   QuestionResolveParams,
   QuestionResolveResult,
   QuestionResolvedEvent,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/user-profile-constants.js";
 import { canCallGatewayMethod } from "../lib/gateway-methods.ts";
 import type { ApplicationGatewaySnapshot } from "./gateway.ts";

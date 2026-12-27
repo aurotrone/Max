@@ -1,5 +1,5 @@
-import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/core";
+import type { ChannelAccountSnapshot } from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/core";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 import type { GoogleChatAudienceType } from "./auth.js";
 import type { GoogleChatIngressMonitor } from "./monitor-ingress.js";
@@ -14,7 +14,7 @@ type GoogleChatStatusSink = (patch: Partial<ChannelAccountSnapshot>) => void;
 
 export type GoogleChatMonitorOptions = {
   account: ResolvedGoogleChatAccount;
-  config: AurotroneConfig;
+  config: MaxConfig;
   runtime: GoogleChatRuntimeEnv;
   abortSignal: AbortSignal;
   webhookPath?: string;
@@ -26,7 +26,7 @@ export type GoogleChatCoreRuntime = ReturnType<typeof getGoogleChatRuntime>;
 
 export type WebhookTarget = {
   account: ResolvedGoogleChatAccount;
-  config: AurotroneConfig;
+  config: MaxConfig;
   runtime: GoogleChatRuntimeEnv;
   core: GoogleChatCoreRuntime;
   path: string;

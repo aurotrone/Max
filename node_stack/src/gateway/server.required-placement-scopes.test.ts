@@ -8,7 +8,7 @@ import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promis
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeConfigFile } from "../config/config.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { createDeferredCore, type Deferred } from "../shared/deferred.js";
 import * as sessionChangeEvent from "./server-methods/session-change-event.js";
 import * as gateway from "./server.auth.test-helpers.js";
@@ -30,7 +30,7 @@ const writerScopes: NonNullable<GatewayAuthConfig["identityScopes"]>[string] = [
 async function configureWriters(
   identityScopes: NonNullable<GatewayAuthConfig["identityScopes"]>,
   required = true,
-  roles?: NonNullable<AurotroneConfig["gateway"]>["roles"],
+  roles?: NonNullable<MaxConfig["gateway"]>["roles"],
 ) {
   const dedicated = { provider: "device", settings: { device: "paired" } };
   const auth: GatewayAuthConfig = {
@@ -57,7 +57,7 @@ async function configureWriters(
       : {}),
   });
   if (required) {
-    vi.stubEnv("AUROTRONE_TEST_MINIMAL_GATEWAY", "0");
+    vi.stubEnv("MAX_TEST_MINIMAL_GATEWAY", "0");
   }
 }
 
@@ -99,7 +99,7 @@ test.each([false, true])(
       const self = await gateway.rpcReq<{ profile: { id: string } }>(ws, "users.self", {});
       expect(self.ok, JSON.stringify(self.error)).toBe(true);
       expect(self.payload?.profile.id).toBeTruthy();
-      for (const params of [{}, { runtimeId: "aurotrone" }]) {
+      for (const params of [{}, { runtimeId: "max" }]) {
         const inventory = await gateway.rpcReq(ws, "environments.list", params);
         expect(inventory).toMatchObject({
           ok: false,

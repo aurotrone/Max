@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { untimedMessage } from "../chat-thread-fixtures.test-support.ts";
 import { createTestTranscript } from "../chat-view.test-helpers.ts";
@@ -99,7 +99,7 @@ it.each([false, true])(
       toolCallId: "read-1",
       toolName: "read",
       content: [{ type: "text", text: "Saved file contents" }],
-      __aurotrone: { id: "result", seq: 2 },
+      __max: { id: "result", seq: 2 },
     };
     const answer = untimedMessage("assistant", "The retained answer", { id: "answer", seq: 3 });
     const call = untimedMessage(

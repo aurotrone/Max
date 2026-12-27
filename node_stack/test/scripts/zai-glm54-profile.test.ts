@@ -1,6 +1,6 @@
 import path from "node:path";
-import { createAiTransportHost, runWithAiTransportHost } from "@aurotrone/ai";
-import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
+import { createAiTransportHost, runWithAiTransportHost } from "@max/ai";
+import { createOpenAICompletionsTransportStreamFn } from "@max/ai/transports";
 import { assert, expect, it, vi } from "vitest";
 import { resolveBundledStaticCatalogModel } from "../../src/agents/embedded-agent-runner/model.static-catalog.js";
 import { resolveInitialThinkLevel } from "../../src/agents/embedded-agent-runner/run/runtime-resolution.js";
@@ -27,7 +27,7 @@ it("carries the admitted Z.AI GLM-5.4 default through selection to managed reque
   const cfg = { plugins: { allow: ["zai"], entries: { zai: { enabled: true } } } };
   const metadataSnapshot = loadPluginMetadataSnapshot({
     config: cfg,
-    env: { AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve(import.meta.dirname, "../../extensions") },
+    env: { MAX_BUNDLED_PLUGINS_DIR: path.resolve(import.meta.dirname, "../../extensions") },
     installRecords: {},
     allowCurrent: false,
     pluginIds: ["zai"],
@@ -58,7 +58,7 @@ it("carries the admitted Z.AI GLM-5.4 default through selection to managed reque
     expect(entry.compat?.defaultThinkingLevel).toBe("max");
     expect(captureProfileDefaultSources([entry.compat])).toMatchObject([
       {
-        profileId: "aurotrone/zai-glm-5-4",
+        profileId: "max/zai-glm-5-4",
         provider: "zai",
         model: "glm-5.4",
         scope: "catalog",
@@ -68,13 +68,13 @@ it("carries the admitted Z.AI GLM-5.4 default through selection to managed reque
   }
 
   const candidate = { ...route, wireModelId: model.id };
-  const authored = prepareCandidateModelProfile({ ...candidate, runtime: "aurotrone" });
+  const authored = prepareCandidateModelProfile({ ...candidate, runtime: "max" });
   const alternate = prepareThinkingProfileFixture({ ...candidate, level: "low" });
   const query = {
     cfg,
     provider: route.provider,
     model: route.modelId,
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     providerPolicySource: { providers: [{ provider }] },
     catalog: [model],
     preparedModelProfile: alternate,
@@ -93,8 +93,8 @@ it("carries the admitted Z.AI GLM-5.4 default through selection to managed reque
 
   const named = prepareCandidateModelProfile({
     ...candidate,
-    runtime: "aurotrone",
-    config: { agents: { defaults: { modelProfile: "aurotrone/zai-glm-5-4" } } },
+    runtime: "max",
+    config: { agents: { defaults: { modelProfile: "max/zai-glm-5-4" } } },
   });
   const restricted = { ...model, thinkingLevelMap: { ...model.thinkingLevelMap, max: null } };
   expect(
@@ -123,7 +123,7 @@ it("carries the admitted Z.AI GLM-5.4 default through selection to managed reque
         available ? provider.resolveThinkingProfile?.(context) : undefined,
       );
       for (const candidateModel of [model, restricted]) {
-        const input = { ...route, model: candidateModel, agentRuntime: "aurotrone" };
+        const input = { ...route, model: candidateModel, agentRuntime: "max" };
         const initial = available ? "off" : "medium";
         expect(resolveInitialThinkLevel(input)).toBe(initial);
         expect(resolveInitialThinkLevel({ ...input, preparedModelProfile: authored })).toBe(
@@ -153,7 +153,7 @@ it("carries the admitted Z.AI GLM-5.4 default through selection to managed reque
     const thinkingLevel = resolveInitialThinkLevel({
       ...route,
       model,
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       requested: selected.level,
       preparedModelProfile: params.preparedModelProfile,
     });

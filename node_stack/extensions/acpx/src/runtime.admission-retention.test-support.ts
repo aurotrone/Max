@@ -85,8 +85,8 @@ await withProcessRuntime(
         },
         save: (record) => store.save(record),
       },
-      aurotroneToolsMcpBridgeEnabled: true,
-      mcpServers: [{ name: "aurotrone-tools", command: process.execPath, args: [], env: [] }],
+      maxToolsMcpBridgeEnabled: true,
+      mcpServers: [{ name: "max-tools", command: process.execPath, args: [], env: [] }],
       processLifecycle: {
         onBeforeSpawn: async () => {
           const generation = acpxOperationScope.getStore()?.generation;

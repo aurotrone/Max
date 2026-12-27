@@ -1,5 +1,5 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { withFetchPreconnect, withServer } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { withFetchPreconnect, withServer } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MSTeamsAccessTokenProvider } from "./attachments/types.js";
 import { buildTeamsFileInfoCard } from "./graph-chat.js";
@@ -42,7 +42,7 @@ function expectGraphUploadFetch(
   expect(init?.method).toBe("PUT");
   expect(headers.get("Authorization")).toBe("Bearer graph-token");
   expect(headers.get("Content-Type")).toBe(contentType);
-  expect(headers.get("User-Agent")).toMatch(/^teams\.ts\[apps\]\/.+ Aurotrone\/.+$/);
+  expect(headers.get("User-Agent")).toMatch(/^teams\.ts\[apps\]\/.+ Max\/.+$/);
 }
 
 function bodyOnlyErrorResponse(body: string, status = 500): Response {
@@ -282,7 +282,7 @@ describe("graph upload helpers", () => {
 
       expectGraphUploadFetch(
         fetchFn,
-        "https://graph.microsoft.com/v1.0/sites/site-123/drive/root:/AurotroneShared/b.txt:/content?@microsoft.graph.conflictBehavior=rename",
+        "https://graph.microsoft.com/v1.0/sites/site-123/drive/root:/MaxShared/b.txt:/content?@microsoft.graph.conflictBehavior=rename",
         contentType,
       );
       expect(result).toEqual({
@@ -308,7 +308,7 @@ describe("graph upload helpers", () => {
 
     expectGraphUploadFetch(
       fetchFn,
-      "https://graph.microsoft.com/v1.0/sites/site-123/drive/root:/AurotroneShared/image-1.png:/content?@microsoft.graph.conflictBehavior=rename",
+      "https://graph.microsoft.com/v1.0/sites/site-123/drive/root:/MaxShared/image-1.png:/content?@microsoft.graph.conflictBehavior=rename",
     );
     const result = await getDriveItemProperties({
       siteId: "site-123",
@@ -677,7 +677,7 @@ describe("graph upload send authority", () => {
       }> = [];
       let authority = createGraphSendAuthority();
       let revokeOnRedirect = false;
-      const uploadPath = "/v1.0/sites/site-123/drive/root:/AurotroneShared/a.txt:/content";
+      const uploadPath = "/v1.0/sites/site-123/drive/root:/MaxShared/a.txt:/content";
       const linkPath = "/v1.0/sites/site-123/drive/items/item-1/createLink";
       const redirectPath = `/redirected/${redirectedStep}`;
 

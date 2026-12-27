@@ -1,7 +1,7 @@
 import {
   isRecord as isPlainRecord,
   omitUndefinedFields,
-} from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import type { SchemaContract } from "../../packages/gateway-protocol/src/schema-contract.js";
 import { updateRecoverySchema } from "./update-recovery.js";

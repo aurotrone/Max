@@ -1,20 +1,20 @@
 ---
-summary: "Aurotrone on Omarchy: bar plugin, desktop app handoff, and support"
+summary: "Max on Omarchy: bar plugin, desktop app handoff, and support"
 read_when:
-  - Installing the Aurotrone bar plugin on Omarchy
+  - Installing the Max bar plugin on Omarchy
   - Using agents, sessions, and quick prompts from the Omarchy bar
-  - Troubleshooting duplicate Aurotrone icons or desktop connection handoff
+  - Troubleshooting duplicate Max icons or desktop connection handoff
 title: "Omarchy"
 ---
 
-# Aurotrone on Omarchy
+# Max on Omarchy
 
-The Aurotrone Omarchy plugin puts agents, recent sessions, and a quick prompt in
+The Max Omarchy plugin puts agents, recent sessions, and a quick prompt in
 your desktop bar. Its monochrome mascot follows the shell theme, blinks, and
 animates with reported agent activity. With the Linux desktop app running, the
 plugin becomes the single bar entry and uses the app's Primary Gateway.
 
-This page covers the plugin in the Aurotrone source tree. Install it separately;
+This page covers the plugin in the Max source tree. Install it separately;
 do not assume an older desktop release includes the matching integration.
 For Gateway installation and the desktop app itself, see [Linux](/platforms/linux).
 
@@ -23,23 +23,23 @@ For Gateway installation and the desktop app itself, see [Linux](/platforms/linu
 - Omarchy 4 with its Quickshell bar and plugin support. Earlier Waybar-based
   Omarchy versions do not provide this plugin host.
 - Python 3 and PyGObject for the desktop session's D-Bus connection.
-- Either a connected Aurotrone Linux desktop app with Omarchy integration, or
-  an `aurotrone` CLI with a configured, reachable Gateway and support for
-  `aurotrone gateway call --expect-url`. Use a CLI build containing this
+- Either a connected Max Linux desktop app with Omarchy integration, or
+  an `max` CLI with a configured, reachable Gateway and support for
+  `max gateway call --expect-url`. Use a CLI build containing this
   integration; older builds may not support that option.
 
 The desktop app is optional. The plugin resolves the CLI from
-`AUROTRONE_DESKTOP_CLI`, then `~/.aurotrone/bin/aurotrone`, then the graphical
+`MAX_DESKTOP_CLI`, then `~/.max/bin/max`, then the graphical
 session's `PATH`. It does not install or start a Gateway in the background.
-Use your existing Aurotrone installation and authentication. In standalone
+Use your existing Max installation and authentication. In standalone
 mode, the plugin identifies the selected Gateway through
-`aurotrone status --json` and checks that destination before each request. If status redacts the
+`max status --json` and checks that destination before each request. If status redacts the
 endpoint URL, standalone mode cannot establish the destination and disables
 requests. Use the desktop app for that connection.
 
 ## Install the bar plugin
 
-From an Aurotrone source checkout containing `apps/linux/omarchy`, run:
+From an Max source checkout containing `apps/linux/omarchy`, run:
 
 ```bash
 bash apps/linux/omarchy/install.sh
@@ -48,11 +48,11 @@ bash apps/linux/omarchy/install.sh
 The installer places the plugin in your user configuration. Check it with:
 
 ```bash
-omarchy plugin validate ~/.config/omarchy/plugins/aurotrone.desktop
-omarchy plugin enable aurotrone.desktop
+omarchy plugin validate ~/.config/omarchy/plugins/max.desktop
+omarchy plugin enable max.desktop
 ```
 
-Click the Aurotrone mascot. Confirm that the panel shows the expected agents
+Click the Max mascot. Confirm that the panel shows the expected agents
 and sessions before sending a prompt. When using the desktop app, set your
 intended Gateway as Primary first.
 
@@ -105,7 +105,7 @@ before sending. A prompt already submitted stays bound to its original route.
 Disable the plugin to restore the app's tray icon:
 
 ```bash
-omarchy plugin disable aurotrone.desktop
+omarchy plugin disable max.desktop
 ```
 
 The app also restores its icon after the plugin stops responding. This may
@@ -115,7 +115,7 @@ take a short interval while it detects that the plugin is gone.
 
 Update each component through the installation that owns it: the Omarchy
 updater for the shell, the desktop app's supported update flow for the app,
-and your existing Aurotrone updater for the CLI and Gateway. After updating
+and your existing Max updater for the CLI and Gateway. After updating
 the source checkout, rerun the plugin installer to update its installed copy.
 See [Updating](/install/updating) for Gateway update guidance.
 
@@ -124,8 +124,8 @@ See [Updating](/install/updating) for Gateway update guidance.
 | Symptom                                    | Check                                                                                                                                                |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | No plugin icon                             | Validate and enable the plugin using the commands above. An older running desktop app may own the visible icon.                                      |
-| Two Aurotrone icons                         | Update both the plugin and desktop app to versions with the integration. They must run in the same desktop user session.                             |
-| CLI not found                              | Check `AUROTRONE_DESKTOP_CLI`, `~/.aurotrone/bin/aurotrone`, or the graphical session's `PATH`. Install through your normal Aurotrone installation path. |
+| Two Max icons                         | Update both the plugin and desktop app to versions with the integration. They must run in the same desktop user session.                             |
+| CLI not found                              | Check `MAX_DESKTOP_CLI`, `~/.max/bin/max`, or the graphical session's `PATH`. Install through your normal Max installation path. |
 | Desktop connection unavailable             | Open the desktop app and reconnect to its Primary Gateway. Resolve authentication or pairing there.                                                  |
 | Sessions look stale or sending is disabled | Refresh the panel and check the connection error. The plugin retains cached results after a failed refresh.                                          |
 | A prompt may have been sent                | Open the target session and inspect its latest messages before resubmitting.                                                                         |
@@ -137,8 +137,8 @@ The plugin samples Gateway activity rather than streaming every event.
 Desktop app limitations, including Wayland global shortcuts, are documented
 in the [Linux guide](/platforms/linux#quick-chat).
 
-For setup help, use [Aurotrone support](/help). For a reproducible plugin or
-handoff defect, file an [Aurotrone bug report](https://github.com/aurotrone/aurotrone/issues/new?template=bug_report.yml)
+For setup help, use [Max support](/help). For a reproducible plugin or
+handoff defect, file an [Max bug report](https://github.com/max/Max/issues/new?template=bug_report.yml)
 with Omarchy, plugin/source, desktop app, and Gateway versions; whether the
 Gateway is local or remote; and the steps to reproduce. Remove credentials
 and private session content from logs or screenshots before sharing them.

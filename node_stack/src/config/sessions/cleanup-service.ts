@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { formatErrorMessageWithCode } from "../../infra/errors.js";
 import { getLogger } from "../../logging/logger.js";
 import { peerKindMatches } from "../../routing/peer-kind-match.js";
@@ -8,7 +8,7 @@ import { resolveAgentRoute } from "../../routing/resolve-route.js";
 import { normalizeAccountId, normalizeAgentId } from "../../routing/session-key.js";
 import type { createAgentDeletionDatabaseCleanup } from "../../state/agent-deletion-cleanup.js";
 import { listRouteBindings } from "../bindings.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import {
   createSessionsCleanupFailure,
   SessionsCleanupFailureError,
@@ -78,7 +78,7 @@ function resolveCleanupSqlitePath(target: SessionStoreTarget): string {
 }
 
 function isMainScopeStaleDirectSessionKey(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   targetAgentId: string;
   key: string;
   activeKey?: string;
@@ -99,7 +99,7 @@ function isMainScopeStaleDirectSessionKey(params: {
   const accountIds = new Set(
     bindings.map((binding) => normalizeAccountId(binding.match.accountId)),
   );
-  let wildcardAccount = "aurotrone-cleanup-route";
+  let wildcardAccount = "max-cleanup-route";
   while (accountIds.has(wildcardAccount)) {
     wildcardAccount += "-next";
   }
@@ -165,7 +165,7 @@ function isMainScopeStaleDirectSessionKey(params: {
 }
 
 function retireMainScopeDirectSessionEntries(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   store: Record<string, SessionEntry>;
   targetAgentId: string;
   activeKey?: string;
@@ -214,7 +214,7 @@ function addEntryArtifactPathsToSet(params: {
 }
 
 async function previewStoreCleanup(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   target: SessionStoreTarget;
   maintenance: ResolvedSessionMaintenanceConfig;
   mode: ResolvedSessionMaintenanceConfig["mode"];
@@ -360,7 +360,7 @@ async function previewStoreCleanup(params: {
 }
 
 export async function runSessionsCleanup(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   opts: SessionsCleanupOptions;
   targets?: SessionStoreTarget[];
   reclamationMode?: "worker" | "in-process";
@@ -571,7 +571,7 @@ export async function runSessionsCleanup(params: {
 }
 
 export async function purgeAgentSessionStoreEntries(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   options: {
     runDatabaseCleanup?: ReturnType<typeof createAgentDeletionDatabaseCleanup>;

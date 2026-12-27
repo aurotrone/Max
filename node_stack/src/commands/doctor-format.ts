@@ -43,14 +43,14 @@ export async function buildGatewayRuntimeHints(
     ];
   }
   if (runtime.cachedLabel && platform === "darwin") {
-    const label = resolveGatewayLaunchAgentLabel(env.AUROTRONE_PROFILE);
+    const label = resolveGatewayLaunchAgentLabel(env.MAX_PROFILE);
     hints.push(
       `LaunchAgent label cached but plist missing. Clear with: launchctl bootout gui/$UID/${label}`,
     );
-    hints.push(`Then reinstall: ${formatCliCommand("aurotrone gateway install", env)}`);
+    hints.push(`Then reinstall: ${formatCliCommand("max gateway install", env)}`);
   }
   if (runtime.missingUnit) {
-    hints.push(`Service not installed. Run: ${formatCliCommand("aurotrone gateway install", env)}`);
+    hints.push(`Service not installed. Run: ${formatCliCommand("max gateway install", env)}`);
     hints.push(...fileLogHints);
     return hints;
   }
@@ -60,7 +60,7 @@ export async function buildGatewayRuntimeHints(
     if (!missingGuiSession && platform === "linux" && isSystemdStartLimitHit(runtime)) {
       hints.push(
         "systemd stopped restarting the gateway after repeated crashes.",
-        `Recover with: ${formatCliCommand("aurotrone gateway restart", env)}, then inspect logs if it keeps crashing.`,
+        `Recover with: ${formatCliCommand("max gateway restart", env)}, then inspect logs if it keeps crashing.`,
       );
     } else if (!missingGuiSession && !disabledTask) {
       hints.push("Service is loaded but not running (likely exited immediately).");
@@ -68,7 +68,7 @@ export async function buildGatewayRuntimeHints(
     hints.push(
       ...buildGatewayRuntimeRecoveryHints({
         kind: missingGuiSession ? "gui-session" : disabledTask ? "disabled-task" : "stopped",
-        restartCommand: formatCliCommand("aurotrone gateway restart", env),
+        restartCommand: formatCliCommand("max gateway restart", env),
         logFile: fileLog,
         platform,
         env,
@@ -81,7 +81,7 @@ export async function buildGatewayRuntimeHints(
   }
   if (platform === "linux" && isSystemdCgroupHygieneRisk(runtime.systemd)) {
     const unit = quoteCliArg(
-      runtime.systemd?.unit ?? `${resolveGatewaySystemdServiceName(env.AUROTRONE_PROFILE)}.service`,
+      runtime.systemd?.unit ?? `${resolveGatewaySystemdServiceName(env.MAX_PROFILE)}.service`,
     );
     const system = runtime.systemd?.scope === "system";
     const summary = getSystemdCgroupHygieneSummary(runtime.systemd);
@@ -91,7 +91,7 @@ export async function buildGatewayRuntimeHints(
         "This usually means old helper or browser processes may still be attached to the gateway service.",
         `Run: systemctl ${system ? "--system" : "--user"} show ${unit} -p KillMode -p TasksCurrent -p MemoryCurrent -p MainPID`,
         `Run: systemd-cgls ${system ? "--unit" : "--user-unit"} ${unit}`,
-        `After reviewing service settings, run: ${formatCliCommand("aurotrone gateway restart", env)}`,
+        `After reviewing service settings, run: ${formatCliCommand("max gateway restart", env)}`,
       );
     }
   }

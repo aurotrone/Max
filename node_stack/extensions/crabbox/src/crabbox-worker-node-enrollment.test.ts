@@ -10,12 +10,12 @@ import {
   PROXY_FIXTURE_CERTIFICATE,
   PROXY_FIXTURE_KEY,
   useAutoCleanupTempDirTracker,
-} from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/test-env";
 import {
   openFixtureReceiptChannel,
   type FixtureReceiptChannel,
   withinTest,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import * as processRunner from "./crabbox-process.js";
 import { crabboxState } from "./crabbox-state.test-support.js";
@@ -69,9 +69,9 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanupDirectories) => {
 });
 const leaseId = "cbx_bootstrap_test";
 const setupCode = "synthetic-enrollment-credential";
-const runtimeRoot = (home: string) => path.join(home, ".aurotrone-worker", "node-runtimes");
+const runtimeRoot = (home: string) => path.join(home, ".max-worker", "node-runtimes");
 const runtimePackage = (home: string, digest: string) =>
-  path.join(runtimeRoot(home), digest, "node_modules", "aurotrone");
+  path.join(runtimeRoot(home), digest, "node_modules", "max");
 const readJson = (...parts: string[]): unknown =>
   JSON.parse(fs.readFileSync(path.join(...parts), "utf8"));
 const readText = (...parts: string[]) => fs.readFileSync(path.join(...parts), "utf8");
@@ -153,7 +153,7 @@ ${outcome === "enrollment-failed" ? "exit 24" : ""}`,
 
 function testHome() {
   const home = fs.realpathSync(tempDirs.make("crabbox-bootstrap-home-"));
-  const stateDir = path.join(home, ".aurotrone", "cloud-workers", leaseId);
+  const stateDir = path.join(home, ".max", "cloud-workers", leaseId);
   const stop = async () => {
     const pidFile = path.join(stateDir, "node.pid");
     if (fs.existsSync(pidFile)) {
@@ -212,7 +212,7 @@ async function serveArtifact(
       response.end();
       return;
     }
-    if (request.headers["x-aurotrone-artifact"]) {
+    if (request.headers["x-max-artifact"]) {
       void runtimeDeltaFixtureResponse(
         archive,
         request,
@@ -222,7 +222,7 @@ async function serveArtifact(
         .then((body) => {
           response.writeHead(200, {
             "content-length": body.length,
-            "x-aurotrone-content-sha256": createHash("sha256").update(body).digest("hex"),
+            "x-max-content-sha256": createHash("sha256").update(body).digest("hex"),
           });
           response.end(body);
         })
@@ -360,7 +360,7 @@ echo 123
           mode: "connect",
           setupCode,
           setupId: "bootstrap-test",
-          aurotroneVersion: "2026.8.1",
+          maxVersion: "2026.8.1",
           nodeBootstrap,
           displayName: "Bootstrap test",
           waitForDeviceId: async () => "device-test",
@@ -519,7 +519,7 @@ describe.skipIf(process.platform === "win32")("source node bootstrap", () => {
 [ -z "\${CRABBOX_WORKER_SETUP_CODE-}" ]
 [ -z "\${CRABBOX_WORKER_BOOTSTRAP_TOKEN-}" ]
 [ -z "\${CRABBOX_WORKER_CODEX_CONFIG-}" ]
-[ ! -e "$HOME/.aurotrone/cloud-workers/${leaseId}/node.pid" ]
+[ ! -e "$HOME/.max/cloud-workers/${leaseId}/node.pid" ]
 printf 'registered\\n' >> "$HOME/trust-events"
 exit ${testCase.status}`,
     })) {
@@ -619,7 +619,7 @@ exit ${testCase.status}`,
       if (condition === "unchanged") {
         expect(
           await readLaunch(
-            path.join(home, ".aurotrone", "cloud-workers", leaseId),
+            path.join(home, ".max", "cloud-workers", leaseId),
             receipts,
             signal,
           ),
@@ -657,9 +657,9 @@ exit ${testCase.status}`,
         JSON.stringify({
           lockfileVersion: 3,
           packages: {
-            "": { dependencies: { aurotrone: "file:../node-runtime.tgz" } },
-            "node_modules/aurotrone": {
-              name: "aurotrone",
+            "": { dependencies: { max: "file:../node-runtime.tgz" } },
+            "node_modules/max": {
+              name: "max",
               version: "2026.8.1",
               resolved: "file:../node-runtime.tgz",
               integrity: after.integrity,
@@ -827,10 +827,10 @@ exit ${testCase.status}`,
       expect(
         execFileSync(
           process.execPath,
-          [path.join(runtimePackage(home, rollback), "aurotrone.mjs"), "--version"],
+          [path.join(runtimePackage(home, rollback), "max.mjs"), "--version"],
           { encoding: "utf8" },
         ).trim(),
-      ).toBe("Aurotrone 2026.8.1");
+      ).toBe("Max 2026.8.1");
     },
   );
 
@@ -846,8 +846,8 @@ exit ${testCase.status}`,
               lockfileVersion: 3,
               requires: true,
               packages: {
-                "": { dependencies: { aurotrone: "file:../node-runtime.tgz" } },
-                "node_modules/aurotrone": {
+                "": { dependencies: { max: "file:../node-runtime.tgz" } },
+                "node_modules/max": {
                   version: "2026.8.1",
                   resolved: "file:../node-runtime.tgz",
                   integrity: "sha512-" + createHash("sha512").update(bytes).digest("base64"),
@@ -881,11 +881,11 @@ exit ${testCase.status}`,
         expect(readText(calls).trim().split("\n")).toEqual(
           mode === "present" ? ["ci"] : mode === "rejected" ? ["ci", "install"] : ["install"],
         );
-        expect(result.output.includes("CRABBOX_WARNING:aurotrone-bootstrap-unlocked-install:")).toBe(
+        expect(result.output.includes("CRABBOX_WARNING:max-bootstrap-unlocked-install:")).toBe(
           mode !== "present",
         );
         expect(result.output).toMatch(
-          /CRABBOX_TIMING:aurotrone-bootstrap-installation-and-worker-download:\d+/,
+          /CRABBOX_TIMING:max-bootstrap-installation-and-worker-download:\d+/,
         );
         expect(result.output).not.toContain(served.nodeBootstrap.token);
       }
@@ -897,7 +897,7 @@ exit ${testCase.status}`,
 
   it("reuses a completed runtime upgrade on the next fresh warm child", async () => {
     const root = fs.realpathSync(tempDirs.make("warm-runtime-repeat-proof-"));
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "gateway-state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "gateway-state"));
     const oldArtifact = await servePackage("older-runtime");
     const currentArtifact = await servePackage("current-runtime");
     expect(oldArtifact.nodeBootstrap.sha256).not.toBe(currentArtifact.nodeBootstrap.sha256);
@@ -982,7 +982,7 @@ exit ${testCase.status}`,
       const phases = await expectSetupPhases(
         enroll(homeFor(current.id), artifact.nodeBootstrap, undefined, true),
       );
-      expect(phases.includes("aurotrone-bootstrap-installation")).toBe(index !== 2);
+      expect(phases.includes("max-bootstrap-installation")).toBe(index !== 2);
       expect(hasRuntime(current.id, artifact.nodeBootstrap.sha256)).toBe(true);
       if (index !== 2) {
         await manager.markEnrolled(current.id);
@@ -1083,13 +1083,13 @@ exit ${testCase.status}`,
       await installed.requested;
       expectAbsent(
         path.join(runtimeRoot(home), nodeBootstrap.sha256),
-        path.join(home, ".aurotrone"),
+        path.join(home, ".max"),
       );
     } finally {
       workerResponse.resolve();
       await preparation;
     }
-    expectAbsent(path.join(home, ".aurotrone"));
+    expectAbsent(path.join(home, ".max"));
     expect(fs.readdirSync(runtimeRoot(home))).toEqual([nodeBootstrap.sha256]);
     const preparedPackage = runtimePackage(home, nodeBootstrap.sha256);
     expect(readJson(preparedPackage, "installed.json")).toEqual({ scriptsRan: true });
@@ -1327,20 +1327,20 @@ describe.runIf(hasBashMapfile)("Crabbox desktop node bootstrap", () => {
 [ -z "\${CRABBOX_WORKER_SETUP_CODE-}" ]
 [ "$DISPLAY" = :99 ]
 [ "$DBUS_SESSION_BUS_ADDRESS" = unix:path=/run/fixture/bus ]
-if [ ! -f "$AUROTRONE_STATE_DIR/launch.json" ]; then
+if [ ! -f "$MAX_STATE_DIR/launch.json" ]; then
   IFS= read -r ready < "$HOME/desktop-ready"
   [ "$ready" = ready ]
 fi
-[ -f "$AUROTRONE_STATE_DIR/launch.json" ]
-IFS= read -r pid < "$AUROTRONE_STATE_DIR/node.pid"
+[ -f "$MAX_STATE_DIR/launch.json" ]
+IFS= read -r pid < "$MAX_STATE_DIR/node.pid"
 kill -0 "$pid"
-echo "$pid" >> "$AUROTRONE_STATE_DIR/desktop-pids"
+echo "$pid" >> "$MAX_STATE_DIR/desktop-pids"
 # ${"x".repeat(160_000)}
 `;
       const desktop = { enabled: true, setup: `${setup}exit ${exitCode}\n` };
       const first = await enroll(home, nodeBootstrap, desktop, false, undefined, { signal });
       expect(first.code).toBe(exitCode === 0 ? 0 : 1);
-      expect(first.output.includes("CRABBOX_PHASE:aurotrone-bootstrap-complete")).toBe(
+      expect(first.output.includes("CRABBOX_PHASE:max-bootstrap-complete")).toBe(
         exitCode === 0,
       );
       if (exitCode !== 0) {

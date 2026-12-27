@@ -2,7 +2,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
 import { buildTuiLastSessionScopeKey, writeTuiLastSessionKey } from "./tui-last-session.js";
 import {
   disposeActiveTuiFixtures,
@@ -64,7 +64,7 @@ function sessionFixture(
 ) {
   return createFixture({
     ...options,
-    env: { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_TUI_PTY_PICKER_FIXTURE: "1", ...env },
+    env: { MAX_STATE_DIR: stateDir, MAX_TUI_PTY_PICKER_FIXTURE: "1", ...env },
   });
 }
 async function expectPendingPreview(fixture: Fixture, signal: AbortSignal) {
@@ -90,7 +90,7 @@ async function seedRememberedSession(
     sessionKey,
     stateDir,
   });
-  await closeAurotroneStateDatabaseByPathAsync(path.join(stateDir, "state", "aurotrone.sqlite"));
+  await closeMaxStateDatabaseByPathAsync(path.join(stateDir, "state", "max.sqlite"));
 }
 async function waitForLogCount(
   fixture: Fixture,
@@ -116,13 +116,13 @@ afterEach(disposeActiveTuiFixtures);
 it("previews and restores the exact remembered session behind six newer prefix and label matches", async ({
   signal,
 }) => {
-  const stateDir = tempDirs.make("aurotrone-tui-exact-description-");
+  const stateDir = tempDirs.make("max-tui-exact-description-");
   await seedRememberedSession(stateDir);
   const fixture = await sessionFixture(
     stateDir,
     {
-      AUROTRONE_TUI_PTY_DECOY_COUNT: "6",
-      AUROTRONE_TUI_PTY_INITIAL_MESSAGE: "healthy remembered launch",
+      MAX_TUI_PTY_DECOY_COUNT: "6",
+      MAX_TUI_PTY_INITIAL_MESSAGE: "healthy remembered launch",
     },
     { holdSessionDescription: true },
   );
@@ -149,8 +149,8 @@ it("sends after reconnect when a live message identifies a recreated chat before
 }) => {
   const fixture = await createFixture({
     env: {
-      AUROTRONE_TUI_PTY_DISCONNECT_REASON: "transport loss",
-      AUROTRONE_TUI_PTY_RECONNECT_OUTCOME: "recreated",
+      MAX_TUI_PTY_DISCONNECT_REASON: "transport loss",
+      MAX_TUI_PTY_RECONNECT_OUTCOME: "recreated",
     },
   });
   await withFixture(fixture, async () => {
@@ -168,10 +168,10 @@ it("sends after reconnect when a live message identifies a recreated chat before
   });
 }, 65_000);
 it("hides a stale approval when startup restores the remembered session", async ({ signal }) => {
-  const stateDir = tempDirs.make("aurotrone-tui-identity-");
+  const stateDir = tempDirs.make("max-tui-identity-");
   await seedRememberedSession(stateDir);
   const fixture = await sessionFixture(stateDir, {
-    AUROTRONE_TUI_PTY_INITIAL_APPROVAL_SESSION_KEY: "agent:main:main",
+    MAX_TUI_PTY_INITIAL_APPROVAL_SESSION_KEY: "agent:main:main",
   });
   await withFixture(fixture, async () => {
     await fixture.call("loadHistory", signal, "sessionKey", REMEMBERED_SESSION_KEY);
@@ -189,36 +189,36 @@ it.for<{
     phase: "global alias",
     sessionKey: "agent:main:main",
     env: {
-      AUROTRONE_TUI_PTY_PICKER_SESSION_KEY: "global",
-      AUROTRONE_TUI_PTY_MAIN_SESSION_KEY: "agent:main:main",
+      MAX_TUI_PTY_PICKER_SESSION_KEY: "global",
+      MAX_TUI_PTY_MAIN_SESSION_KEY: "agent:main:main",
     },
   },
   {
     phase: "startup history",
     sessionKey: REMEMBERED_SESSION_KEY,
-    env: { AUROTRONE_TUI_PTY_STARTUP_DELAY_MS: "400" },
+    env: { MAX_TUI_PTY_STARTUP_DELAY_MS: "400" },
   },
   {
     phase: "reconnect history",
     sessionKey: REMEMBERED_SESSION_KEY,
     env: {
-      AUROTRONE_TUI_PTY_DISCONNECT_REASON: "fixture transport loss",
-      AUROTRONE_TUI_PTY_RECONNECT_HISTORY_DELAY_MS: "400",
+      MAX_TUI_PTY_DISCONNECT_REASON: "fixture transport loss",
+      MAX_TUI_PTY_RECONNECT_HISTORY_DELAY_MS: "400",
     },
   },
   {
     phase: "stale restore generation",
     sessionKey: REMEMBERED_SESSION_KEY,
     env: {
-      AUROTRONE_TUI_PTY_RECONNECT_DURING_RESTORE: "1",
-      AUROTRONE_TUI_PTY_RESTORE_DELAY_MS: "400",
+      MAX_TUI_PTY_RECONNECT_DURING_RESTORE: "1",
+      MAX_TUI_PTY_RESTORE_DELAY_MS: "400",
     },
   },
 ])(
   "keeps input editable without sending until $phase resolves",
   { timeout: 65_000 },
   async ({ phase, sessionKey, env }, { signal }) => {
-    const stateDir = tempDirs.make("aurotrone-tui-input-admission-");
+    const stateDir = tempDirs.make("max-tui-input-admission-");
     const marker = `${phase} input proof`;
     await seedRememberedSession(
       stateDir,
@@ -227,8 +227,8 @@ it.for<{
     const fixture = await createFixture({
       holdStartupHistory: phase === "global alias",
       env: {
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_TUI_PTY_PICKER_FIXTURE: "1",
+        MAX_STATE_DIR: stateDir,
+        MAX_TUI_PTY_PICKER_FIXTURE: "1",
         ...env,
       },
     });
@@ -279,10 +279,10 @@ it("preserves a draft when an absent qualified-global alias resolves to Home", a
   const fixture = await createFixture({
     holdStartupHistory: true,
     env: {
-      AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-tui-alias-draft-"),
-      AUROTRONE_TUI_PTY_SESSION: "agent:main:global",
-      AUROTRONE_TUI_PTY_PICKER_FIXTURE: "1",
-      AUROTRONE_TUI_PTY_MAIN_SESSION_KEY: "agent:main:main",
+      MAX_STATE_DIR: tempDirs.make("max-tui-alias-draft-"),
+      MAX_TUI_PTY_SESSION: "agent:main:global",
+      MAX_TUI_PTY_PICKER_FIXTURE: "1",
+      MAX_TUI_PTY_MAIN_SESSION_KEY: "agent:main:main",
     },
   });
   await withFixture(fixture, async () => {
@@ -308,9 +308,9 @@ it.for([{ failInitialHistory: true }])(
     const fixture = await createFixture({
       failInitialHistory,
       env: {
-        AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-tui-initial-message-"),
-        AUROTRONE_TUI_PTY_SESSION: REMEMBERED_SESSION_KEY,
-        AUROTRONE_TUI_PTY_INITIAL_MESSAGE: initialMessage,
+        MAX_STATE_DIR: tempDirs.make("max-tui-initial-message-"),
+        MAX_TUI_PTY_SESSION: REMEMBERED_SESSION_KEY,
+        MAX_TUI_PTY_INITIAL_MESSAGE: initialMessage,
       },
     });
     await withFixture(fixture, async () => {
@@ -345,14 +345,14 @@ it.for([{ failInitialHistory: true }])(
   },
 );
 it("keeps an explicit launch session authoritative over remembered state", async ({ signal }) => {
-  const stateDir = tempDirs.make("aurotrone-tui-explicit-session-");
+  const stateDir = tempDirs.make("max-tui-explicit-session-");
   const explicitSession = "agent:main:explicit-target";
   const marker = "explicit startup session proof";
   await seedRememberedSession(stateDir);
   const fixture = await sessionFixture(stateDir, {
-    AUROTRONE_TUI_PTY_SESSION: explicitSession,
-    AUROTRONE_TUI_PTY_DELIVER: "1",
-    AUROTRONE_TUI_PTY_INITIAL_MESSAGE: "explicit launch target",
+    MAX_TUI_PTY_SESSION: explicitSession,
+    MAX_TUI_PTY_DELIVER: "1",
+    MAX_TUI_PTY_INITIAL_MESSAGE: "explicit launch target",
   });
   await withFixture(fixture, async () => {
     await fixture.output("session explicit-target");
@@ -374,17 +374,17 @@ it("keeps an explicit launch session authoritative over remembered state", async
 it("retries the original remembered chat after another terminal selects Home", async ({
   signal,
 }) => {
-  const stateDir = tempDirs.make("aurotrone-tui-restore-failure-");
+  const stateDir = tempDirs.make("max-tui-restore-failure-");
   const marker = "restore failure fallback proof";
   const initialMessage = "launch message for the remembered chat";
   await seedRememberedSession(stateDir);
   const fixture = await sessionFixture(
     stateDir,
     {
-      AUROTRONE_TUI_PTY_RESTORE_FAILURES: "1",
-      AUROTRONE_TUI_PTY_INITIAL_MESSAGE: initialMessage,
-      AUROTRONE_TUI_PTY_DISCONNECT_REASON: "fixture restore lookup retry",
-      AUROTRONE_TUI_PTY_DISCONNECT_COUNT: "2",
+      MAX_TUI_PTY_RESTORE_FAILURES: "1",
+      MAX_TUI_PTY_INITIAL_MESSAGE: initialMessage,
+      MAX_TUI_PTY_DISCONNECT_REASON: "fixture restore lookup retry",
+      MAX_TUI_PTY_DISCONNECT_COUNT: "2",
     },
     { holdSessionDescription: true, holdReconnect: true },
   );
@@ -409,7 +409,7 @@ it("retries the original remembered chat after another terminal selects Home", a
     const draft = "only for the main chat";
     await fixture.write(draft);
     await fixture.containing("session main", draft);
-    const otherTerminal = await sessionFixture(stateDir, { AUROTRONE_TUI_PTY_SESSION: "main" });
+    const otherTerminal = await sessionFixture(stateDir, { MAX_TUI_PTY_SESSION: "main" });
     await withFixture(otherTerminal, async () => {
       await otherTerminal.containing("local ready", "session main");
     });
@@ -451,17 +451,17 @@ it("retries the original remembered chat after another terminal selects Home", a
 it("does not send a deferred launch to Home when reconnect finds the remembered chat deleted", async ({
   signal,
 }) => {
-  const stateDir = tempDirs.make("aurotrone-tui-deleted-launch-");
+  const stateDir = tempDirs.make("max-tui-deleted-launch-");
   const initialMessage = "launch only for the deleted chat";
   const notice = "initial message not sent — remembered chat deleted; choose a chat and resend";
   await seedRememberedSession(stateDir, "agent:main:deleted-target");
   const fixture = await sessionFixture(
     stateDir,
     {
-      AUROTRONE_TUI_PTY_RESTORE_FAILURES: "1",
-      AUROTRONE_TUI_PTY_INITIAL_MESSAGE: initialMessage,
-      AUROTRONE_TUI_PTY_DISCONNECT_REASON: "fixture deleted chat reconnect",
-      AUROTRONE_TUI_PTY_DISCONNECT_COUNT: "2",
+      MAX_TUI_PTY_RESTORE_FAILURES: "1",
+      MAX_TUI_PTY_INITIAL_MESSAGE: initialMessage,
+      MAX_TUI_PTY_DISCONNECT_REASON: "fixture deleted chat reconnect",
+      MAX_TUI_PTY_DISCONNECT_COUNT: "2",
     },
     { holdReconnect: true },
   );
@@ -495,11 +495,11 @@ it.for([
   "persists $choice after a failed remembered-session lookup",
   { timeout: 65_000 },
   async ({ command, remembered }) => {
-    const stateDir = tempDirs.make("aurotrone-tui-fallback-choice-");
+    const stateDir = tempDirs.make("max-tui-fallback-choice-");
     await seedRememberedSession(stateDir);
     const fixture = await sessionFixture(stateDir, {
-      AUROTRONE_TUI_PTY_RESTORE_FAILURES: "1",
-      AUROTRONE_TUI_PTY_RETURN_STATE_KEY: `tui.lastSession.${SESSION_SCOPE_KEY}`,
+      MAX_TUI_PTY_RESTORE_FAILURES: "1",
+      MAX_TUI_PTY_RETURN_STATE_KEY: `tui.lastSession.${SESSION_SCOPE_KEY}`,
     });
     await withFixture(fixture, async () => {
       await fixture.containing("local ready", "session main");
@@ -530,14 +530,14 @@ it.for([
   "keeps the $choice choice visible and selected while remembered-session validation is pending",
   { timeout: 65_000 },
   async ({ selectedKey, steps }, { signal }) => {
-    const stateDir = tempDirs.make("aurotrone-tui-superseded-restore-");
+    const stateDir = tempDirs.make("max-tui-superseded-restore-");
     await seedRememberedSession(stateDir);
     const fixture = await sessionFixture(
       stateDir,
       {
-        AUROTRONE_TUI_PTY_MAIN_SESSION_KEY: "agent:main:main",
-        AUROTRONE_TUI_PTY_MODEL: "fixture-provider/fixture-model",
-        AUROTRONE_TUI_PTY_INITIAL_MESSAGE: "explicitly selected launch",
+        MAX_TUI_PTY_MAIN_SESSION_KEY: "agent:main:main",
+        MAX_TUI_PTY_MODEL: "fixture-provider/fixture-model",
+        MAX_TUI_PTY_INITIAL_MESSAGE: "explicitly selected launch",
       },
       { holdSessionDescription: true },
     );
@@ -573,13 +573,13 @@ it.for([
   },
 );
 it("starts normally when the pre-render state read throws", async () => {
-  const stateDir = tempDirs.make("aurotrone-tui-future-state-");
+  const stateDir = tempDirs.make("max-tui-future-state-");
   await seedRememberedSession(stateDir);
-  const dbPath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const dbPath = path.join(stateDir, "state", "max.sqlite");
   const db = new DatabaseSync(dbPath);
   db.exec("PRAGMA user_version = 999");
   db.close();
-  const fixture = await sessionFixture(stateDir, { AUROTRONE_TUI_PTY_RESTORE_DELAY_MS: "10000" });
+  const fixture = await sessionFixture(stateDir, { MAX_TUI_PTY_RESTORE_DELAY_MS: "10000" });
   await withFixture(fixture, async () => {
     const rows = await fixture.rows(
       (frame) =>
@@ -591,11 +591,11 @@ it("starts normally when the pre-render state read throws", async () => {
   });
 }, 65_000);
 it("persists the selected session before returning from Ctrl+D exit with empty input", async () => {
-  const stateDir = tempDirs.make("aurotrone-tui-exit-session-");
+  const stateDir = tempDirs.make("max-tui-exit-session-");
   const emptyFixture = await createFixture({
     env: {
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_TUI_PTY_RETURN_STATE_KEY: `tui.lastSession.${SESSION_SCOPE_KEY}`,
+      MAX_STATE_DIR: stateDir,
+      MAX_TUI_PTY_RETURN_STATE_KEY: `tui.lastSession.${SESSION_SCOPE_KEY}`,
     },
   });
   await withFixture(emptyFixture, async () => {
@@ -617,7 +617,7 @@ it("persists the selected session before returning from Ctrl+D exit with empty i
 it("honors a session picker choice after startup confirms the remembered chat", async ({
   signal,
 }) => {
-  const stateDir = tempDirs.make("aurotrone-tui-picker-startup-");
+  const stateDir = tempDirs.make("max-tui-picker-startup-");
   await seedRememberedSession(stateDir);
   const fixture = await sessionFixture(stateDir, {}, { holdSessionDescription: true });
   await withFixture(fixture, async () => {

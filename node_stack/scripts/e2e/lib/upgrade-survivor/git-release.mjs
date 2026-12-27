@@ -29,7 +29,7 @@ const releaseIds = (prefix) =>
   readdir(path.join(prefix, "releases")).filter((name) => !name.startsWith("."));
 
 function serving(prefix) {
-  const slot = path.join(prefix, "aurotrone");
+  const slot = path.join(prefix, "max");
   let realpath = null;
   try {
     realpath = fs.realpathSync(slot);
@@ -63,7 +63,7 @@ function processArgv(pid) {
 
 async function killAt(point, prefix, out, stdout, stderr, argv) {
   const before = new Set(releaseIds(prefix));
-  const slot = path.join(prefix, "aurotrone");
+  const slot = path.join(prefix, "max");
   const linkBefore = readlink(slot);
   const started = Date.now();
   const child = spawn(argv[0], argv.slice(1), {
@@ -82,7 +82,7 @@ async function killAt(point, prefix, out, stdout, stderr, argv) {
   const fresh = () => releaseIds(prefix).find((id) => !before.has(id));
   while (!run.done && Date.now() - started < 3_600_000) {
     const id = fresh();
-    const root = id ? path.join(prefix, "releases", id, "aurotrone") : null;
+    const root = id ? path.join(prefix, "releases", id, "max") : null;
     const link = readlink(slot);
     const linkMoved = Boolean(id && link?.split(/[\\/]/u).includes(id));
     let observed = null;
@@ -105,7 +105,7 @@ async function killAt(point, prefix, out, stdout, stderr, argv) {
         record.missed = "the link moved before the release smoke was seen";
         break;
       }
-      const smoke = path.join(root, "aurotrone.mjs");
+      const smoke = path.join(root, "max.mjs");
       for (const pid of readdir("/proc").filter((name) => /^\d+$/u.test(name))) {
         const args = processArgv(pid);
         const at = args.indexOf(smoke);

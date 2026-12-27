@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { walkDirectory } from "@aurotrone/fs-safe/walk";
+import { walkDirectory } from "@max/fs-safe/walk";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { repairAcpSessionMetaKeysForDoctor } from "../acp/runtime/session-meta-doctor.js";
 import { resolveAgentSessionDirs } from "../agents/session-dirs.js";
@@ -12,7 +12,7 @@ import {
   hasBrokenPromptRewriteBranch,
   type TranscriptEntry,
 } from "../config/sessions/legacy-transcript-repair.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding, HealthRepairEffect } from "../flows/health-checks.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { isHistoricalSessionSqliteMigrationIssue } from "../infra/session-sqlite-migration-issues.js";
@@ -163,7 +163,7 @@ export function sessionTranscriptIssueToHealthFinding(
       : `Session transcript has legacy branch or provider metadata that can be cleaned up.${metadata}`,
     path: issue.filePath,
     fixHint:
-      "Run `aurotrone doctor --fix` to repair legacy transcripts during their staged import into SQLite.",
+      "Run `max doctor --fix` to repair legacy transcripts during their staged import into SQLite.",
   };
 }
 
@@ -179,7 +179,7 @@ export function sessionTranscriptIssueToRepairEffect(
 }
 
 export async function noteSessionTranscriptHealth(options?: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   shouldRepair?: boolean;
   invocationPurpose?: LegacyStateMigrationInvocationPurpose;
@@ -388,7 +388,7 @@ export async function noteSessionTranscriptHealth(options?: {
     }
     const failure = formatErrorMessage(error);
     note(
-      `- Skipped: ${failure} Then run "${formatCliCommand("aurotrone doctor --fix", params.env)}" for session-store maintenance.`,
+      `- Skipped: ${failure} Then run "${formatCliCommand("max doctor --fix", params.env)}" for session-store maintenance.`,
       "Session SQLite",
     );
     recordPostSessionRefusal({
@@ -399,7 +399,7 @@ export async function noteSessionTranscriptHealth(options?: {
   }
   if (result.entryStateReport) {
     note(
-      `- Found ${result.entryStateReport.found} durable session row(s) with legacy pending-delivery, fallback, or memory-flush state. Run "aurotrone doctor --fix" before further session inspection.`,
+      `- Found ${result.entryStateReport.found} durable session row(s) with legacy pending-delivery, fallback, or memory-flush state. Run "max doctor --fix" before further session inspection.`,
       "Session SQLite",
     );
     return postSessionPluginReceipt;
@@ -452,7 +452,7 @@ export async function noteSessionTranscriptHealth(options?: {
           ? [
               `Could not complete the subagent parent check for ${incomplete} store(s). Doctor did not change unchecked sessions.`,
               ...failureExamples,
-              `Check that the affected session stores are accessible, then rerun "${formatCliCommand("aurotrone doctor", params.env)}". If the check still fails, include the error above when reporting it.`,
+              `Check that the affected session stores are accessible, then rerun "${formatCliCommand("max doctor", params.env)}". If the check still fails, include the error above when reporting it.`,
             ]
           : []),
       ];
@@ -479,7 +479,7 @@ export async function noteSessionTranscriptHealth(options?: {
   noteRepair(worktreeWorkspaceReport.found, "Session worktrees", () =>
     params.shouldRepair
       ? `- Repaired saved workspace metadata for ${worktreeWorkspaceReport.repaired} of ${worktreeWorkspaceReport.found} managed-worktree session(s). Check project/worktree ownership for any remaining entries.`
-      : `- Found ${worktreeWorkspaceReport.found} managed-worktree session(s) missing saved workspace metadata. Run "aurotrone doctor --fix" to repair them.`,
+      : `- Found ${worktreeWorkspaceReport.found} managed-worktree session(s) missing saved workspace metadata. Run "max doctor --fix" to repair them.`,
   );
   if (acpKeyReport.found > 0 || acpKeyReport.warnings.length > 0) {
     params.onWarnings?.(acpKeyReport.warnings);
@@ -487,7 +487,7 @@ export async function noteSessionTranscriptHealth(options?: {
       [
         params.shouldRepair
           ? `- Repaired ${acpKeyReport.repaired} of ${acpKeyReport.found} legacy ACP metadata record(s).`
-          : `- Found ${acpKeyReport.found} legacy ACP metadata record(s). Run "aurotrone doctor --fix" to repair them.`,
+          : `- Found ${acpKeyReport.found} legacy ACP metadata record(s). Run "max doctor --fix" to repair them.`,
         ...(acpKeyReport.backups ?? []).map((backup) => `- Saved ACP metadata backup: ${backup}`),
         ...acpKeyReport.warnings,
       ].join("\n"),
@@ -499,7 +499,7 @@ export async function noteSessionTranscriptHealth(options?: {
       [
         params.shouldRepair
           ? `- Repaired ${titleReport.repaired} of ${titleReport.found} missing session title(s) without changing activity.`
-          : `- Found ${titleReport.found} missing session title(s). Run "aurotrone doctor --fix" to repair them.`,
+          : `- Found ${titleReport.found} missing session title(s). Run "max doctor --fix" to repair them.`,
         ...titleReport.warnings,
       ].join("\n"),
       "Session titles",
@@ -508,27 +508,27 @@ export async function noteSessionTranscriptHealth(options?: {
   noteRepair(reservedKeyReport.found, "Session SQLite", () =>
     params.shouldRepair
       ? `- Renamed ${reservedKeyReport.repaired} durable session key(s) that collided with the reserved incognito namespace.`
-      : `- Found ${reservedKeyReport.found} durable session key(s) that collide with the reserved incognito namespace. Run "aurotrone doctor --fix" to rename them.`,
+      : `- Found ${reservedKeyReport.found} durable session key(s) that collide with the reserved incognito namespace. Run "max doctor --fix" to rename them.`,
   );
   noteRepair(canonicalKeyReport.localPlacementKeys, "Session SQLite", () =>
     params.shouldRepair
       ? `- Updated the local placement for ${canonicalKeyReport.localPlacementKeys} Matrix thread session(s) to use the original thread key.`
-      : `- Found ${canonicalKeyReport.localPlacementKeys} Matrix thread session(s) with an outdated local placement key. Run "aurotrone doctor --fix" to repair them.`,
+      : `- Found ${canonicalKeyReport.localPlacementKeys} Matrix thread session(s) with an outdated local placement key. Run "max doctor --fix" to repair them.`,
   );
   noteRepair(canonicalKeyReport.foundGroups, "Session SQLite", () =>
     params.shouldRepair
       ? `- Canonicalized ${canonicalKeyReport.repairedGroups} session-key group(s) in ${canonicalKeyReport.repairBatches} transaction batch(es), removed ${canonicalKeyReport.removedRows} duplicate or alias row(s), and preserved cross-store history in ${canonicalKeyReport.archivedTranscriptDirectories.length} archive director${canonicalKeyReport.archivedTranscriptDirectories.length === 1 ? "y" : "ies"}.`
-      : `- Found ${canonicalKeyReport.foundGroups} outdated or duplicate session-key group(s). Run "aurotrone doctor --fix" to preserve their history and update the rows to use the current keys.`,
+      : `- Found ${canonicalKeyReport.foundGroups} outdated or duplicate session-key group(s). Run "max doctor --fix" to preserve their history and update the rows to use the current keys.`,
   );
   noteRepair(deliveryReport.found, "Session SQLite", () =>
     params.shouldRepair
       ? `- Canonicalized delivery state for ${deliveryReport.repaired} durable session row(s).`
-      : `- Found ${deliveryReport.found} durable session row(s) with legacy delivery fields. Run "aurotrone doctor --fix" to canonicalize them.`,
+      : `- Found ${deliveryReport.found} durable session row(s) with legacy delivery fields. Run "max doctor --fix" to canonicalize them.`,
   );
   noteRepair(resolvedSkillsReport.found, "Session SQLite", () =>
     params.shouldRepair
-      ? `- Stripped the runtime-only skills catalog from ${resolvedSkillsReport.repaired} durable session row(s). Logical SQLite pages are freed; shrinking the on-disk database requires "aurotrone doctor --session-sqlite compact --session-sqlite-all-agents".`
-      : `- Found ${resolvedSkillsReport.found} durable session row(s) carrying a runtime-only skills catalog. Run "aurotrone doctor --fix" to strip it.`,
+      ? `- Stripped the runtime-only skills catalog from ${resolvedSkillsReport.repaired} durable session row(s). Logical SQLite pages are freed; shrinking the on-disk database requires "max doctor --session-sqlite compact --session-sqlite-all-agents".`
+      : `- Found ${resolvedSkillsReport.found} durable session row(s) carrying a runtime-only skills catalog. Run "max doctor --fix" to strip it.`,
   );
   if (legacyMainSessionResult.changes.length > 0 || legacyMainSessionResult.warnings.length > 0) {
     note(
@@ -600,17 +600,17 @@ function noteSessionSqliteReport(
   }
   if (actionableIssues > 0) {
     lines.push(
-      `- Found ${actionableIssues} session SQLite issue(s). Inspect with "${formatCliCommand("aurotrone doctor --session-sqlite dry-run --session-sqlite-all-agents", params.env)}".`,
+      `- Found ${actionableIssues} session SQLite issue(s). Inspect with "${formatCliCommand("max doctor --session-sqlite dry-run --session-sqlite-all-agents", params.env)}".`,
     );
   }
   if (!params.shouldRepair && actionableTargets.some((target) => target.legacyEntries > 0)) {
     lines.push(
-      '- Run "aurotrone doctor --fix" to migrate legacy session metadata/transcripts to SQLite.',
+      '- Run "max doctor --fix" to migrate legacy session metadata/transcripts to SQLite.',
     );
   }
   if (params.shouldRepair && report.migrationRun && report.totals.archivedTranscriptFiles > 0) {
     lines.push(
-      `- After verifying the upgrade, preview rollback retirement with "${formatCliCommand("aurotrone update cleanup --dry-run", params.env)}" for state ${resolveStateDir(params.env)}. Keep the same AUROTRONE_STATE_DIR and AUROTRONE_CONFIG_PATH overrides.`,
+      `- After verifying the upgrade, preview rollback retirement with "${formatCliCommand("max update cleanup --dry-run", params.env)}" for state ${resolveStateDir(params.env)}. Keep the same MAX_STATE_DIR and MAX_CONFIG_PATH overrides.`,
     );
   }
   note(lines.join("\n"), "Session SQLite");

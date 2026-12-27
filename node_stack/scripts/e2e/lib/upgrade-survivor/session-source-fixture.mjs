@@ -21,12 +21,12 @@ function captureLegacySessionSources(stateDir) {
 }
 
 function usesMissingPathFixture() {
-  return process.env.AUROTRONE_UPGRADE_SURVIVOR_MISSING_LOAD_PATH_SEEDED === "1";
+  return process.env.MAX_UPGRADE_SURVIVOR_MISSING_LOAD_PATH_SEEDED === "1";
 }
 
 function fixturePath() {
   return path.join(
-    process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT,
+    process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT,
     "missing-load-path/fixture.json",
   );
 }

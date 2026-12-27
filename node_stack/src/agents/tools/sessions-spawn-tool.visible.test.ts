@@ -259,7 +259,7 @@ describe("sessions_spawn visible work receipts", () => {
       );
       expect(result.details).toMatchObject({
         status: "accepted",
-        resolvedRuntime: "aurotrone",
+        resolvedRuntime: "max",
         resolvedAuth: "api-key",
       });
     } finally {
@@ -336,7 +336,7 @@ describe("sessions_spawn visible work receipts", () => {
             entries: { main: { identity: { name: "Roboauro" } } },
           },
           gateway: {
-            publicOrigin: "https://aurotrone.example",
+            publicOrigin: "https://max.example",
             controlUi: { basePath: "/control" },
           },
         },
@@ -368,7 +368,7 @@ describe("sessions_spawn visible work receipts", () => {
         status: "accepted",
         childSessionKey: "agent:main:dashboard:restricted-child",
         runId: "run-visible-restricted",
-        sessionUrl: "https://aurotrone.example/control/chat/main/dashboard/restricted-child",
+        sessionUrl: "https://max.example/control/chat/main/dashboard/restricted-child",
         label: "Track upstream fix",
         owner: { type: "agent", id: "main", label: "Roboauro" },
       });

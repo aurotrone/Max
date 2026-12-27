@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withChannelReadAuthority } from "../../shared/channel-read-authority.js";
 import type { EmbeddedRunAttemptBase } from "../embedded-agent-runner/run/types.js";
 import type { AgentHarnessHostCapabilities } from "./host-capability-types.js";
 
 export function bindHarnessReplyMedia(params: {
   attempt: Partial<EmbeddedRunAttemptBase>;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   assertActive: () => void;
   signal: AbortSignal;
 }): AgentHarnessHostCapabilities["prepareReplyMedia"] {

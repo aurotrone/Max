@@ -1,14 +1,14 @@
 ---
-summary: "Export redacted trajectory bundles for debugging an Aurotrone agent session"
+summary: "Export redacted trajectory bundles for debugging an Max agent session"
 read_when:
   - Debugging why an agent answered, failed, or called tools a certain way
-  - Exporting a support bundle for an Aurotrone session
+  - Exporting a support bundle for an Max session
   - Investigating prompt context, tool calls, runtime errors, or usage metadata
   - Disabling trajectory capture
 title: "Trajectory bundles"
 ---
 
-Trajectory capture is Aurotrone's per-session flight recorder. It records a
+Trajectory capture is Max's per-session flight recorder. It records a
 structured timeline for each agent run, then `/export-trajectory` packages the
 current session into a redacted support bundle covering:
 
@@ -32,10 +32,10 @@ Send in the active session (alias `/trajectory`):
 /export-trajectory
 ```
 
-Aurotrone writes the bundle under the workspace:
+Max writes the bundle under the workspace:
 
 ```text
-.aurotrone/trajectory-exports/aurotrone-trajectory-<session>-<timestamp>/
+.max/trajectory-exports/max-trajectory-<session>-<timestamp>/
 ```
 
 Pass a relative output directory name to override it:
@@ -44,13 +44,13 @@ Pass a relative output directory name to override it:
 /export-trajectory bug-1234
 ```
 
-The name resolves inside `.aurotrone/trajectory-exports/`. Absolute paths and
+The name resolves inside `.max/trajectory-exports/`. Absolute paths and
 `~` paths are rejected.
 
 Trajectory bundles can contain prompts, model messages, tool schemas, tool
 results, runtime events, and local paths, so the chat command always runs
 through exec approval. Approve the export once when you intend to create the
-bundle; do not use allow-all. In group chats, Aurotrone sends the approval
+bundle; do not use allow-all. In group chats, Max sends the approval
 prompt and export result to the owner privately instead of posting trajectory
 details back to the shared room. The room receives only a status notice that
 distinguishes confirmed, pending, and suppressed private delivery.
@@ -59,11 +59,11 @@ For local inspection or support workflows, run the underlying CLI command
 directly:
 
 ```bash
-aurotrone sessions export-trajectory --session-key "agent:main:telegram:direct:123" --workspace .
+max sessions export-trajectory --session-key "agent:main:telegram:direct:123" --workspace .
 ```
 
 Other flags: `--output <path>` (directory name inside
-`.aurotrone/trajectory-exports`), `--store <path>` (session store override),
+`.max/trajectory-exports`), `--store <path>` (session store override),
 `--agent <id>` (agent id for store resolution), `--json` (structured output).
 
 ## Bulk archives
@@ -71,8 +71,8 @@ Other flags: `--output <path>` (directory name inside
 For an agent with its own local SQLite database, enable `session.maintenance.trajectoryArchiveGuard` on the Gateway before starting the archive. Check `--status` until `backfillComplete` is true; each call advances a bounded slice of legacy data. Large existing stores may need many calls. Continue checking while `more` is true. Run eligibility requires a recorded terminal event and two hours without later events. Then export the ready runs:
 
 ```bash
-aurotrone sessions export-trajectories --agent main --status --json
-aurotrone sessions export-trajectories --agent main --output-dir ./trace-archive --raw --json
+max sessions export-trajectories --agent main --status --json
+max sessions export-trajectories --agent main --output-dir ./trace-archive --raw --json
 ```
 
 `--raw` exports runtime events as stored, not the redacted support bundle or the full transcript. Files can contain prompts, tool results, and other private data. Use a private output directory and restrict access to any copies. The command writes a Zstandard-compressed JSONL file and checksum manifest for each run. It does not upload files or save your upload checkpoint.
@@ -80,14 +80,14 @@ aurotrone sessions export-trajectories --agent main --output-dir ./trace-archive
 Use `--list --raw` to check which whole runs are pending without writing artifacts or recording an acknowledgment. The JSON includes private session and run IDs, sequence numbers, and cursors. It omits event contents and session keys. The list covers both SQLite and trajectory logs. Limit the page with `--limit-runs` and resume with `--after`. A listing is not proof of export. Verify the files before acknowledging any cursor.
 
 ```bash
-aurotrone sessions export-trajectories --agent main --list --raw --limit-runs 32 --json
+max sessions export-trajectories --agent main --list --raw --limit-runs 32 --json
 ```
 
 Pass the returned export cursor to `--after` to resume. `--limit-runs` and `--max-logical-bytes` bound each invocation. Keep the last acknowledged cursor if export or upload fails, and retry the same range. Only advance past a contiguous prefix of runs whose uploads and checksums you have verified.
 
 ```bash
-aurotrone sessions export-trajectories --agent main --ack "<cursor>" --json
-aurotrone sessions export-trajectories --agent main --status --json
+max sessions export-trajectories --agent main --ack "<cursor>" --json
+max sessions export-trajectories --agent main --status --json
 ```
 
 With `session.maintenance.trajectoryArchiveGuard` enabled, age eviction, byte-budget eviction, and the per-session rolling window in dedicated per-agent SQLite stores preserve unacknowledged runs. Shared SQLite and PostgreSQL stores do not support the archive guard and keep their ordinary trajectory behavior. The guard and trajectory byte budget are read from the live configuration on subsequent writes and sweeps, including for existing recorders. If exports stop, the logs can grow beyond the configured limits. Monitor archive lag and free disk space. Runs without a recorded terminal event remain protected but do not enter the completed-run archive. The guard does not protect explicit session deletion, incognito runs, or events already lost to the capture limit of a single oversized run.
@@ -103,7 +103,7 @@ authorization checks plus the owner check for the channel.
 
 ## What gets recorded
 
-Trajectory capture is on by default for Aurotrone agent runs.
+Trajectory capture is on by default for Max agent runs.
 This includes conversations that stay entirely on a CLI backend, such as Claude
 Code: their runtime timeline records the session lifecycle, submitted prompt,
 observed tool calls and results, model completion, and usage without requiring a
@@ -134,7 +134,7 @@ Events are written as JSON Lines with this schema marker:
 
 ```json
 {
-  "traceSchema": "aurotrone-trajectory",
+  "traceSchema": "max-trajectory",
   "schemaVersion": 1
 }
 ```
@@ -146,7 +146,7 @@ Events are written as JSON Lines with this schema marker:
 | `manifest.json`       | Bundle schema, source files, event counts, and generated file list                             |
 | `events.jsonl`        | Ordered runtime and transcript timeline                                                        |
 | `session-branch.json` | Redacted active transcript branch and session header                                           |
-| `metadata.json`       | Aurotrone version, OS/runtime, model, config snapshot, plugins, skills, and prompt metadata     |
+| `metadata.json`       | Max version, OS/runtime, model, config snapshot, plugins, skills, and prompt metadata     |
 | `artifacts.json`      | Final status, errors, usage, prompt cache, compaction count, assistant text, and tool metadata |
 | `prompts.json`        | Submitted prompts and selected prompt-building details                                         |
 | `system-prompt.txt`   | Latest compiled system prompt, when captured                                                   |
@@ -157,10 +157,10 @@ omitted when the session did not capture the corresponding runtime data.
 
 ## Capture storage
 
-With SQLite, Aurotrone writes a private log for each session next to the agent
-database, under `aurotrone-agent.sqlite.trajectories/` for the default store.
+With SQLite, Max writes a private log for each session next to the agent
+database, under `max-agent.sqlite.trajectories/` for the default store.
 The directory follows the database name for custom and shared stores. File names
-use a hash of the session ID. Aurotrone uses its shared file writer but keeps
+use a hash of the session ID. Max uses its shared file writer but keeps
 trajectory events out of the Gateway log and its OpenTelemetry log export.
 Trajectory files contain unredacted data and can include binary Brotli records.
 Use the export command to inspect or share a session.
@@ -187,7 +187,7 @@ to a fresh location for the older installation. It will only show history
 through the time of that backup. Do not open a newer database with an older
 build unless that build supports its schema.
 
-Aurotrone writes trajectory events at turn cleanup, after 32 pending events,
+Max writes trajectory events at turn cleanup, after 32 pending events,
 or when the queue exceeds the rolling limit. A crash can lose recent events
 even after a turn finishes.
 
@@ -206,32 +206,32 @@ can be removed after retaining any needed diagnostic data.
 ## Disable capture
 
 ```bash
-export AUROTRONE_TRAJECTORY=0
+export MAX_TRAJECTORY=0
 ```
 
-This disables runtime trajectory capture before starting Aurotrone.
+This disables runtime trajectory capture before starting Max.
 `/export-trajectory` can still export the transcript branch, but runtime-only
 data such as compiled context, provider artifacts, and prompt metadata may be
 missing.
 
 ## Tune flush timeout
 
-Aurotrone drains any pending runtime trajectory rows during agent cleanup. The
+Max drains any pending runtime trajectory rows during agent cleanup. The
 default cleanup timeout is 10,000 ms. On slow disks or large stores, set
-`AUROTRONE_TRAJECTORY_FLUSH_TIMEOUT_MS` before starting Aurotrone:
+`MAX_TRAJECTORY_FLUSH_TIMEOUT_MS` before starting Max:
 
 ```bash
-export AUROTRONE_TRAJECTORY_FLUSH_TIMEOUT_MS=30000
+export MAX_TRAJECTORY_FLUSH_TIMEOUT_MS=30000
 ```
 
-This controls when Aurotrone logs an `aurotrone-trajectory-flush` timeout and
+This controls when Max logs an `max-trajectory-flush` timeout and
 continues; it does not change the trajectory size caps. To tune all agent
 cleanup steps that do not pass an explicit timeout, set
-`AUROTRONE_AGENT_CLEANUP_TIMEOUT_MS`.
+`MAX_AGENT_CLEANUP_TIMEOUT_MS`.
 
 ## Privacy and limits
 
-Trajectory bundles are for support and debugging, not public posting. Aurotrone
+Trajectory bundles are for support and debugging, not public posting. Max
 redacts sensitive values before writing export files:
 
 - credentials and known secret-like payload fields
@@ -290,7 +290,7 @@ and cannot know every application-specific secret.
 
 If the export has no runtime events:
 
-- confirm Aurotrone was started without `AUROTRONE_TRAJECTORY=0`
+- confirm Max was started without `MAX_TRAJECTORY=0`
 - run another message in the session, then export again
 - inspect `manifest.json` for `runtimeEventCount`
 
@@ -298,7 +298,7 @@ If the command rejects the output path:
 
 - use a relative name like `bug-1234`
 - do not pass `/tmp/...` or `~/...`
-- keep the export inside `.aurotrone/trajectory-exports/`
+- keep the export inside `.max/trajectory-exports/`
 
 If the export fails with a size error, a transcript or runtime source — the
 SQLite store or a file — exceeded the export safety limits above. Start a new

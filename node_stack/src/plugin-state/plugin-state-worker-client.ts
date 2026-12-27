@@ -1,7 +1,7 @@
 import { toUSVString } from "node:util";
 import { serialize } from "node:v8";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { assertSessionEntriesCurrentAdmission } from "../config/sessions/session-entry-current-admission.js";
 import type {
   SessionEntryCurrentCheck,
@@ -20,12 +20,12 @@ import type {
 } from "../infra/sqlite-worker-operation-admission.js";
 import { runPluginSharedStateWork } from "../plugins/plugin-shared-state-admission.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
-import type { DomainScope } from "../state/aurotrone-state-worker-store.types.js";
+import { openAuroStateDatabaseCache } from "../state/max-state-db-cache.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
+import type { DomainScope } from "../state/max-state-worker-store.types.js";
 import {
   publicationScope,
   publicationEffect,
@@ -73,7 +73,7 @@ import {
 import { selectRuntimeHealthClearKeys } from "./runtime-health-records.js";
 
 type HostAdmission = {
-  context?: AurotroneStateWorkerContext;
+  context?: MaxStateWorkerContext;
   env?: NodeJS.ProcessEnv;
   assertActive?: () => void;
   assertCurrent?: () => void;
@@ -124,14 +124,14 @@ async function executeAdmitted<Key extends keyof PluginStateWorkerOperations>(
     : assertActive;
   assertAdmission?.();
   const databasePath =
-    capturedContext?.admission.databasePath ?? resolveAurotroneStateSqlitePath(env ?? process.env);
+    capturedContext?.admission.databasePath ?? resolveMaxStateSqlitePath(env ?? process.env);
   const description = pluginStateWorkerOperations[command.type];
   let operationStarted = false;
   let order: PluginStateCommandOrder | undefined;
   let publication: ReturnType<typeof beginPluginStatePublication> | undefined;
   try {
     const context =
-      capturedContext ?? captureAurotroneStateWorkerContext({ path: databasePath, env });
+      capturedContext ?? captureMaxStateWorkerContext({ path: databasePath, env });
     if (checks.readDependency) {
       const identity = context.admission.identity.key;
       recordPluginStateReadDependency(
@@ -187,7 +187,7 @@ async function executeAdmitted<Key extends keyof PluginStateWorkerOperations>(
         typedCommand.type === "pluginState.clearRuntimeHealth")
     ) {
       const terminalFailure =
-        openAuroStateDatabaseCache.getAurotroneStateDatabaseRecordedFailure(databasePath);
+        openAuroStateDatabaseCache.getMaxStateDatabaseRecordedFailure(databasePath);
       if (terminalFailure) {
         throw terminalFailure;
       }
@@ -211,10 +211,10 @@ async function executeAdmitted<Key extends keyof PluginStateWorkerOperations>(
         for (const scope of scopes) {
           const loading = ensurePluginStateNamespace(identity, scope, async (maxBytes) => {
             const loader = pluginStateWorkerOperations["pluginState.loadNamespace"];
-            const { runAurotroneStateWorkerOperation } =
-              await import("../state/aurotrone-state-worker-store.js");
+            const { runMaxStateWorkerOperation } =
+              await import("../state/max-state-worker-store.js");
             try {
-              const result = await runAurotroneStateWorkerOperation(
+              const result = await runMaxStateWorkerOperation(
                 context,
                 (worker) =>
                   worker.execute({
@@ -408,7 +408,7 @@ async function executeAdmitted<Key extends keyof PluginStateWorkerOperations>(
       }
     }
     if (isPluginStateReadCommand(typedCommand)) {
-      const reply = await executeExistingAurotroneStateRead(
+      const reply = await executeExistingMaxStateRead(
         { path: databasePath, env },
         typedCommand,
         {
@@ -434,11 +434,11 @@ async function executeAdmitted<Key extends keyof PluginStateWorkerOperations>(
       return reply.result.value as PluginStateWorkerRequests[Key]["output"];
     }
     const [
-      { runAurotroneStateWorkerOperation },
+      { runMaxStateWorkerOperation },
       { createSqliteWorkerWriteAdmission },
       { createSqliteWorkerOperationAdmission },
     ] = await Promise.all([
-      import("../state/aurotrone-state-worker-store.js"),
+      import("../state/max-state-worker-store.js"),
       import("../infra/sqlite-worker-store.js"),
       import("../infra/sqlite-worker-operation-admission.js"),
     ]);
@@ -458,7 +458,7 @@ async function executeAdmitted<Key extends keyof PluginStateWorkerOperations>(
       return result.value as PluginStateWorkerRequests[Key]["output"];
     };
     if (missing) {
-      const result = await runAurotroneStateWorkerOperation(context, operation, {
+      const result = await runMaxStateWorkerOperation(context, operation, {
         signal,
         existingOnly: true,
         assertCurrent: assertAdmission,
@@ -491,7 +491,7 @@ async function executeAdmitted<Key extends keyof PluginStateWorkerOperations>(
             };
           }
         : createSqliteWorkerWriteAdmission(assertWriteCurrent, [databasePath]);
-    const result = await runAurotroneStateWorkerOperation(context, operation, {
+    const result = await runMaxStateWorkerOperation(context, operation, {
       signal,
       assertCurrent: assertAdmission,
       createAdmission: withPluginStatePublication(
@@ -679,13 +679,13 @@ export function listPluginStateInKeyRangeInWorker(params: Input<"pluginState.ent
 export const movePluginStateEntriesInWorker = createOperation("pluginState.moveEntries");
 
 export async function confirmPluginStateCommittedInWorker(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   scope: { pluginId: string; namespace: string },
   signal?: AbortSignal,
 ): Promise<void> {
-  const { runAurotroneStateWorkerOperation } =
-    await import("../state/aurotrone-state-worker-store.js");
-  const result = await runAurotroneStateWorkerOperation(
+  const { runMaxStateWorkerOperation } =
+    await import("../state/max-state-worker-store.js");
+  const result = await runMaxStateWorkerOperation(
     context,
     (worker) =>
       worker.execute({

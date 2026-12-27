@@ -1,17 +1,17 @@
 ---
-summary: "Set up FaceTime voice calls with your Aurotrone agent on a Mac"
+summary: "Set up FaceTime voice calls with your Max agent on a Mac"
 read_when:
-  - You want to configure FaceTime calls with your Aurotrone agent
+  - You want to configure FaceTime calls with your Max agent
   - You need to install the native helper and configure Mac audio
 title: "FaceTime plugin"
 sidebarTitle: "FaceTime (experimental)"
 doc-schema-version: 1
 ---
 
-Connect FaceTime to your Aurotrone agent for two-way voice conversations. The
+Connect FaceTime to your Max agent for two-way voice conversations. The
 plugin automatically answers calls from your configured handles and lets your
 agent call you with approval. A realtime voice provider handles speech, and your
-Aurotrone agent handles requests that need tools or memory.
+Max agent handles requests that need tools or memory.
 
 **Status: experimental, disabled by default.** Run the Gateway and native helper
 on the same Mac, in the same signed-in user session. Configure FaceTime under
@@ -20,14 +20,14 @@ on the same Mac, in the same signed-in user session. Configure FaceTime under
 <Warning>
 FaceTime integration uses private Apple APIs and injects a helper into Apple call
 applications. It requires reduced SIP debugging protections. Use a dedicated,
-up-to-date Mac that you physically control. Aurotrone does not change SIP,
+up-to-date Mac that you physically control. Max does not change SIP,
 developer-tools access, or macOS privacy permissions automatically.
 </Warning>
 
 ## Requirements
 
 - An Apple Silicon Mac running macOS 14.4 or later.
-- The current Aurotrone host release, matching the bundled plugin.
+- The current Max host release, matching the bundled plugin.
 - FaceTime signed in to your Apple Account on the Gateway Mac.
 - Full Xcode installed at `/Applications/Xcode.app`.
 - The FaceTime plugin and matching signed native companion.
@@ -46,12 +46,12 @@ not add other participants to a call with agent tool access.
 Run these commands on the Gateway Mac:
 
 ```bash
-aurotrone plugins install @aurotrone/facetime
-brew install aurotrone/tap/aurotrone-facetime
+max plugins install @max/facetime
+brew install max/tap/max-facetime
 ```
 
 The native companion is maintained in
-[aurotrone/aurotrone-facetime](https://github.com/aurotrone/aurotrone-facetime).
+[max/Max-facetime](https://github.com/max/Max-facetime).
 Use its matching signed release. If the package or formula is not available,
 installation cannot continue until it is published.
 
@@ -66,7 +66,7 @@ that should get owner tools as `facetime:<handle>`: a lowercase email address, o
 a phone number with only `+` and digits. A caller in `allowedCallers` but not in
 `commands.ownerAllowFrom` can talk to the agent without owner tools.
 
-Merge this into your Aurotrone configuration. Preserve existing plugin entries
+Merge this into your Max configuration. Preserve existing plugin entries
 and add `facetime` to your existing `plugins.allow` list if you use one.
 
 ```json5
@@ -171,8 +171,8 @@ provider automatically. OpenAI is an example here, not the plugin's default.
 After saving your configuration, restart the Gateway and run setup:
 
 ```bash
-aurotrone gateway restart
-aurotrone gateway call facetime.setup --json
+max gateway restart
+max gateway call facetime.setup --json
 ```
 
 Setup reports required actions and can start the native helper, open FaceTime,
@@ -225,8 +225,8 @@ or mirroring the display if setup reports that setting is blocking notifications
 Run the admin-only installer and complete its administrator prompt:
 
 ```bash
-aurotrone gateway call facetime.installDriver --json
-aurotrone gateway call facetime.driverStatus --json
+max gateway call facetime.installDriver --json
+max gateway call facetime.driverStatus --json
 ```
 
 The installer builds a pinned BlackHole-based driver locally using Xcode. It
@@ -238,10 +238,10 @@ built driver. If installation fails, follow the reported error or the
 
 In FaceTime, select:
 
-- **Microphone:** `Aurotrone-Mic`.
+- **Microphone:** `Max-Mic`.
 - **Output:** physical speakers or headphones.
 
-Do not select `Aurotrone-Mic`, `Aurotrone-Feed`, BlackHole, an aggregate device, or a
+Do not select `Max-Mic`, `Max-Feed`, BlackHole, an aggregate device, or a
 multi-output device as the call output.
 
 ## Inspect and activate
@@ -250,9 +250,9 @@ Run setup again after completing the Mac and driver steps, then check audio
 readiness:
 
 ```bash
-aurotrone gateway call facetime.setup --json
-aurotrone gateway call facetime.preflight --json
-aurotrone gateway call facetime.status --json
+max gateway call facetime.setup --json
+max gateway call facetime.preflight --json
+max gateway call facetime.status --json
 ```
 
 Resolve reported setup or preflight errors before making a call. These commands
@@ -280,7 +280,7 @@ handle.
 To dial directly as a Gateway operator:
 
 ```bash
-aurotrone gateway call facetime.dial \
+max gateway call facetime.dial \
   --params '{"handle":"owner@example.com","mode":"audio"}' \
   --json
 ```
@@ -291,8 +291,8 @@ access and counts as an explicit operator action.
 To end a call and check its status:
 
 ```bash
-aurotrone gateway call facetime.hangup --json
-aurotrone gateway call facetime.status --json
+max gateway call facetime.hangup --json
+max gateway call facetime.status --json
 ```
 
 Wait until status shows no active or pending call before starting another.
@@ -302,7 +302,7 @@ already ended.
 A pending outbound dial reserves the call slot, so incoming calls are not
 automatically answered until it finishes or its cancellation is confirmed. If a
 helper disconnects or reports an uncertain dial outcome, the pending state stays
-visible while Aurotrone reconciles the call.
+visible while Max reconciles the call.
 
 ## Update the integration
 
@@ -310,10 +310,10 @@ After updating the plugin and native companion, check `facetime.driverStatus`.
 If the driver is outdated, update it from an interactive administrator session:
 
 ```bash
-aurotrone gateway call facetime.updateDriver --json
+max gateway call facetime.updateDriver --json
 ```
 
-If upgrading an older configuration, run `aurotrone doctor --fix`. The
+If upgrading an older configuration, run `max doctor --fix`. The
 update-time Doctor pass does the same. Doctor moves `ownerHandles` (or the
 older `whitelistHandles`) to `allowedCallers` and removes the retired
 `helperHost`, `helperPort`, and `realtime.brain` settings.
@@ -333,8 +333,8 @@ transports. This preserves sender restrictions when upgrading the caller identit
 End any active call, then run:
 
 ```bash
-aurotrone gateway call facetime.uninstall --json
-aurotrone plugins disable facetime
+max gateway call facetime.uninstall --json
+max plugins disable facetime
 ```
 
 Follow [FaceTime recovery and removal](/plugins/facetime-recovery) to restart the

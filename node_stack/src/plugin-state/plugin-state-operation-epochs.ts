@@ -1,13 +1,13 @@
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { captureAurotroneStateDatabaseReadAdmission } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureMaxStateDatabaseReadAdmission } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { PluginStateOperationInvalidatedError } from "./plugin-state-operation-error.js";
 
 type Namespace = { pluginId: string; namespace: string };
 type Mutation = { settled: Promise<void> };
 type Epoch = { revision: number; pending: Set<Mutation> };
 const sources = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginStateOperationEpochs"),
+  Symbol.for("max.pluginStateOperationEpochs"),
   () => new Map<string, Map<string, Epoch>>(),
 );
 
@@ -106,8 +106,8 @@ export function capturePluginStateMutationSettlement(
 export function invalidatePluginStateMutation(
   scope: Namespace & { env?: NodeJS.ProcessEnv },
 ): void {
-  const source = captureAurotroneStateDatabaseReadAdmission(
-    resolveAurotroneStateSqlitePath(scope.env ?? process.env),
+  const source = captureMaxStateDatabaseReadAdmission(
+    resolveMaxStateSqlitePath(scope.env ?? process.env),
   );
   const key = namespaceKey(scope);
   const epoch = sources.get(source.coordinationKey)?.get(key);

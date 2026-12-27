@@ -15,13 +15,13 @@ import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { deferSqlitePostCommitPublication } from "../../infra/sqlite-post-commit.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { defaultRuntime } from "../../runtime.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import type { DB } from "../../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { registerSandboxBackend } from "./backend.js";
@@ -50,13 +50,13 @@ import { captureSandboxStateOwner } from "./state-owner.js";
 type SandboxBrowserRegistryEntry = import("./registry.js").SandboxBrowserRegistryEntry;
 type SandboxRegistryEntry = import("./registry.js").SandboxRegistryEntry;
 
-const fixture = useSandboxRegistryState("aurotrone-sandbox-registry-");
+const fixture = useSandboxRegistryState("max-sandbox-registry-");
 
 function browserEntry(
   overrides: Partial<SandboxBrowserRegistryEntry> = {},
 ): SandboxBrowserRegistryEntry {
   return {
-    ...containerEntry({ containerName: "browser-a", image: "aurotrone-browser:test" }),
+    ...containerEntry({ containerName: "browser-a", image: "max-browser:test" }),
     cdpPort: 9222,
     ...overrides,
   };
@@ -68,7 +68,7 @@ function containerEntry(overrides: Partial<SandboxRegistryEntry> = {}): SandboxR
     sessionKey: "agent:main",
     createdAtMs: 1,
     lastUsedAtMs: 1,
-    image: "aurotrone-sandbox:test",
+    image: "max-sandbox:test",
     ...overrides,
   };
 }
@@ -84,7 +84,7 @@ const expectEntry = (name: string, entry: Partial<SandboxRegistryEntry>) =>
   expect(readRegistryEntry(name)).resolves.toMatchObject(entry);
 const expectAbsent = (name: string) => expect(readRegistryEntry(name)).resolves.toBeNull();
 const writeNative = (write: Parameters<typeof writeSandboxRegistryInDatabase>[1]) =>
-  runAurotroneStateWriteTransaction(({ db }) => writeSandboxRegistryInDatabase(db, write));
+  runMaxStateWriteTransaction(({ db }) => writeSandboxRegistryInDatabase(db, write));
 
 type RegistryReceipt = Extract<
   Parameters<Parameters<typeof sandboxRegistryPublication.subscribeFacts>[0]>[0],
@@ -133,14 +133,14 @@ describe("registry race safety", () => {
       const first = fixture.root;
       using firstOwner = acquireSandboxGatewayOwner(first);
       await updateRegistry(containerEntry({ containerName: "first" }));
-      const second = fixture.make("aurotrone-sandbox-successor-");
-      vi.stubEnv("AUROTRONE_STATE_DIR", second);
+      const second = fixture.make("max-sandbox-successor-");
+      vi.stubEnv("MAX_STATE_DIR", second);
       using _ = acquireSandboxGatewayOwner(second);
       await updateRegistry(containerEntry({ containerName: "second" }));
-      const alias = path.join(fixture.make("aurotrone-sandbox-alias-"), "root");
+      const alias = path.join(fixture.make("max-sandbox-alias-"), "root");
       await fs.symlink(first, alias);
-      vi.stubEnv("AUROTRONE_STATE_DIR", alias);
-      const databasePath = resolveAurotroneStateSqlitePath();
+      vi.stubEnv("MAX_STATE_DIR", alias);
+      const databasePath = resolveMaxStateSqlitePath();
       const stateOwnerPath = {
         path: databasePath,
         canonicalPath: await fs.realpath(databasePath),
@@ -157,7 +157,7 @@ describe("registry race safety", () => {
       expect((await readRegistry()).entries.map((entry) => entry.containerName)).toEqual([
         "second",
       ]);
-      vi.stubEnv("AUROTRONE_STATE_DIR", first);
+      vi.stubEnv("MAX_STATE_DIR", first);
       expect((await readRegistry()).entries.map((entry) => entry.containerName)).toEqual(["first"]);
     },
   );
@@ -213,10 +213,10 @@ describe("registry race safety", () => {
       });
       deferSqlitePostCommitPublication(db, () => observed.push([...facts.keys()]));
     };
-    runAurotroneStateWriteTransaction(({ db }) => {
+    runMaxStateWriteTransaction(({ db }) => {
       write(db, "first");
       expect(() =>
-        runAurotroneStateWriteTransaction(({ db: nested }) => {
+        runMaxStateWriteTransaction(({ db: nested }) => {
           write(nested, "rolled-back");
           throw new Error("rollback savepoint");
         }),
@@ -231,7 +231,7 @@ describe("registry race safety", () => {
     ];
     expect(observed).toEqual([committedKeys, committedKeys]);
     expect(() =>
-      runAurotroneStateWriteTransaction(({ db }) => {
+      runMaxStateWriteTransaction(({ db }) => {
         writeSandboxRegistryInDatabase(db, { operation: "remove", containerName: "first" });
         deferSqlitePostCommitPublication(db, () => observed.push([...facts.keys()]));
         throw new Error("rollback outer");
@@ -356,7 +356,7 @@ describe("registry race safety", () => {
         ),
         signal,
       );
-      closing = closeAurotroneStateDatabaseAsync();
+      closing = closeMaxStateDatabaseAsync();
       provider.release();
       await withinTest(Promise.all([removing, closing]), signal);
       expect(cleanup).toHaveBeenCalledOnce();
@@ -613,11 +613,11 @@ it.each(["cached", "fresh"])(
   async (mode) => {
     expect(isMainThread).toBe(true);
     await seed();
-    runAurotroneStateWriteTransaction(({ db }) =>
+    runMaxStateWriteTransaction(({ db }) =>
       execute(db, query<DB>(db).insertInto("plugin_state_entries").values(unrelatedRows)),
     );
     if (mode === "fresh") {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
     requireNodeSqlite();
     const calls = observeMainThreadSql();
@@ -669,10 +669,10 @@ it("lists persisted sandbox runtime state through the actual CLI without parent 
 });
 
 it.each(["absent", "malformed"])("reads %s registry state without mutating it", async (mode) => {
-  const databasePath = path.join(fixture.root, "state", "aurotrone.sqlite");
+  const databasePath = path.join(fixture.root, "state", "max.sqlite");
   if (mode === "malformed") {
     await seed();
-    const { db } = openAurotroneStateDatabase();
+    const { db } = openMaxStateDatabase();
     execute(
       db,
       query<DB>(db)
@@ -690,7 +690,7 @@ it.each(["absent", "malformed"])("reads %s registry state without mutating it", 
   if (mode === "absent") {
     await expect(fs.access(databasePath)).rejects.toMatchObject({ code: "ENOENT" });
   } else {
-    const { db } = openAurotroneStateDatabase();
+    const { db } = openMaxStateDatabase();
     const row = query<DB>(db)
       .selectFrom("sandbox_registry_entries")
       .select("entry_json")

@@ -1,7 +1,7 @@
 ---
 name: node-inspect-debugger
 description: Debug Node.js with node inspect, --inspect, breakpoints, CDP, heap, and CPU profiles.
-metadata: { "aurotrone": { "emoji": "🪲", "requires": { "bins": ["node"] } } }
+metadata: { "max": { "emoji": "🪲", "requires": { "bins": ["node"] } } }
 ---
 
 # Node Inspect Debugger
@@ -16,8 +16,8 @@ Quick start
 - TypeScript: `node --inspect-brk --import tsx path/to/script.ts`
 - Existing PID: `kill -SIGUSR1 <pid>` then `node inspect -p <pid>`
 - Inspect target list: `curl -s http://127.0.0.1:9229/json/list | jq`
-- Aurotrone CLI path: `node --inspect-brk aurotrone.mjs ...`
-- Aurotrone test path: `AUROTRONE_VITEST_MAX_WORKERS=1 node --inspect-brk scripts/run-vitest.mjs <file>`
+- Max CLI path: `node --inspect-brk max.mjs ...`
+- Max test path: `MAX_VITEST_MAX_WORKERS=1 node --inspect-brk scripts/run-vitest.mjs <file>`
 
 Debugger REPL
 
@@ -27,7 +27,7 @@ Debugger REPL
 - Current scope: `repl`, then evaluate locals directly; `Ctrl+C` exits repl mode.
 - Exit safely: `cont` before quitting if the process should continue; otherwise `kill`.
 
-Aurotrone tips
+Max tips
 
 - Bind the inspector to `127.0.0.1`; it grants control of the process to clients that can reach it.
 - For Vitest, debug one file with one worker. Avoid worker pools while stepping.

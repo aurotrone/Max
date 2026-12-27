@@ -21,7 +21,7 @@ background services, plus the SDK helpers those surfaces depend on. Part of the
 | `api.registerGatewayMethod(name, handler, opts?)` | Gateway RPC method                                                     |
 | `api.registerGatewayDiscoveryService(service)`    | Local Gateway discovery advertiser                                     |
 | `api.registerCli(registrar, opts?)`               | CLI subcommand                                                         |
-| `api.registerNodeCliFeature(registrar, opts?)`    | Node feature CLI under `aurotrone nodes`                                |
+| `api.registerNodeCliFeature(registrar, opts?)`    | Node feature CLI under `max nodes`                                |
 | `api.registerService(service)`                    | Background service                                                     |
 | `api.registerInteractiveHandler(registration)`    | Interactive handler                                                    |
 | `api.registerAgentToolResultMiddleware(...)`      | Runtime tool-result middleware                                         |
@@ -31,11 +31,11 @@ background services, plus the SDK helpers those surfaces depend on. Part of the
 | `api.registerLearnContribution(contribution)`     | `/learn` medium, guidance and subcommands                              |
 | `api.registerMcpServerConnectionResolver(...)`    | Per-requester MCP transport (`url`/`headers`) for a static server name |
 | `api.registerConfigMigration(migrate)`            | Lightweight config migration run before plugin runtime loads           |
-| `api.registerMigrationProvider(provider)`         | Importer for `aurotrone migrate`                                        |
+| `api.registerMigrationProvider(provider)`         | Importer for `max migrate`                                        |
 | `api.registerAutoEnableProbe(probe)`              | Config check that can auto-enable this plugin                          |
 | `api.registerReload(registration)`                | Restart/hot/noop config-prefix policy for reload handling              |
 | `api.registerNodeInvokePolicy(policy)`            | Allowlist/approval policy for node-invoked commands                    |
-| `api.registerSecurityAuditCollector(collector)`   | Findings collector for `aurotrone security audit`                       |
+| `api.registerSecurityAuditCollector(collector)`   | Findings collector for `max security audit`                       |
 
 `api.registerLearnContribution(...)` adds a plugin to `/learn` turns:
 
@@ -91,7 +91,7 @@ that perform extra caller-specific authorization or nested requests.
 ### Bounded directory inventories
 
 `listDirectoryTreeStrict(root, options?)` and `listDirectoryTreeStrictSync(root, options?)`
-from `aurotrone/plugin-sdk/file-access-runtime` return `{ relativePath, dirent }`
+from `max/plugin-sdk/file-access-runtime` return `{ relativePath, dirent }`
 entries in lexical order. They report symlinks without following them.
 
 | Condition                                                                                    | Result                                                                           |
@@ -101,26 +101,26 @@ entries in lexical order. They report symlinks without following them.
 | `maxDepth` (default 64, immediate children are 1) or `maxEntries` (default 100,000) exceeded | `DirectoryWalkLimitError` (`ERR_DIRECTORY_WALK_LIMIT`), never a truncated result |
 
 `skipDirectory(entry)` keeps the directory entry but prunes its descendants.
-Unlike `walkDirectory` in `@aurotrone/fs-safe/walk`, these never return partial
+Unlike `walkDirectory` in `@max/fs-safe/walk`, these never return partial
 results. They do not protect later reads or writes from concurrent path
 replacement; use the root-bound file APIs for that.
 
 ### Root-scoped file errors
 
 `describeRootFileOpenFailure({ failure, subject, boundaryLabel, filePath })` from
-`aurotrone/plugin-sdk/file-access-runtime` describes a failed `openRootFile` as
+`max/plugin-sdk/file-access-runtime` describes a failed `openRootFile` as
 missing, unreadable, or rejected by boundary/alias checks. If the existence of
 outside paths must stay private, first reject them uniformly with `isPathInside`.
 
 ### File-watch capacity errors
 
-`getFileWatchCapacityCode(error)` from `aurotrone/plugin-sdk/file-access-runtime`
+`getFileWatchCapacityCode(error)` from `max/plugin-sdk/file-access-runtime`
 returns `EMFILE`, `ENFILE`, or `ENOSPC` for an error with `syscall: "watch"`, or
 `undefined` otherwise. On a match, stop native retries and use another refresh path.
 
 ### Filesystem observation and worker notifications
 
-`aurotrone/plugin-sdk/file-access-runtime` also exports `resolveFsObservationMode(env?)`,
+`max/plugin-sdk/file-access-runtime` also exports `resolveFsObservationMode(env?)`,
 `resolveFsObservationIntervalMs(env?)`, `admitObservationRoot`, `watch`, and the
 `ObservationRoot`, `WatchOptions`, and `WatchSubscription` types. They follow the
 host's [`CHOKIDAR_*` environment contract](/help/environment#filesystem-observation).
@@ -138,14 +138,14 @@ worker. The stream stays caller-owned.
 ### Streaming file verification
 
 `sha256File(pathOrHandle, { maxBytes, signal })` from
-`aurotrone/plugin-sdk/file-access-runtime` returns `{ bytes, digest }` without
+`max/plugin-sdk/file-access-runtime` returns `{ bytes, digest }` without
 loading the file into memory. It rejects files beyond the byte limit and final
 symlinks in path inputs. A borrowed handle stays open at its original offset. The
 result is not a snapshot of concurrent writes.
 
 ### Browser lifecycle cleanup
 
-`closeTrackedBrowserTabsForSessions` from `aurotrone/plugin-sdk/browser-maintenance`
+`closeTrackedBrowserTabsForSessions` from `max/plugin-sdk/browser-maintenance`
 accepts these optional checks:
 
 | Check                                | Contract                                                                                                                     |
@@ -157,17 +157,17 @@ accepts these optional checks:
 Claimed tabs finish closing even if the caller changes. Artifacts advertise this
 with `supportsSessionEntryCurrent: true`; guarded cleanup against an older artifact
 leaves tabs open and warns. The `SessionEntryCurrentPreparation` and
-`SessionEntryCurrentCheck` types come from `aurotrone/plugin-sdk/plugin-state-runtime`.
+`SessionEntryCurrentCheck` types come from `max/plugin-sdk/plugin-state-runtime`.
 
 ### SQLite write admission
 
 For runtime storage, use the owning domain's awaited operations or
-`openAurotroneAgentSqliteWorkerStoreV2`; see
+`openMaxAgentSqliteWorkerStoreV2`; see
 [native SQLite migration](/plugins/sdk-migration/how-to-migrate#replace-native-sqlite-runtime-writes).
 The callback helper below is deprecated and supported through 2026-12-31.
 
 `runSqliteImmediateTransaction(db, prepare, options?)` from
-`aurotrone/plugin-sdk/sqlite-runtime` waits for write admission without blocking the
+`max/plugin-sdk/sqlite-runtime` waits for write admission without blocking the
 event loop. The SQL still runs synchronously on the caller's thread.
 
 - `prepare` is asynchronous and may run more than once. Read and plan there, then
@@ -181,15 +181,15 @@ event loop. The SQL still runs synchronously on the caller's thread.
   `options` takes the same diagnostics as `runSqliteImmediateTransactionSync`.
 
 Inside a worker backend, `prepareSqliteQuerySync(db, build)` from
-`aurotrone/plugin-sdk/sqlite-worker-runtime` compiles a repeated Kysely query once
+`max/plugin-sdk/sqlite-worker-runtime` compiles a repeated Kysely query once
 and binds fresh parameters per call. Discard it when you close the connection.
 
 ### Database engine adapters (experimental)
 
 | Entrypoint                                           | Side        | Exports                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ---------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `aurotrone/plugin-sdk/database-engine-runtime`        | Host only   | `resolveDatabaseEngineInput(config)` resolves the connection secret into a `DatabaseEngineInput` for the worker input. `openEngineWorkerStore` opens the worker store. `runEngineStoreOperation` wraps host-side operations with write admission and current-authority checks.                                                                                                                                                  |
-| `aurotrone/plugin-sdk/database-engine-worker-runtime` | Worker only | `openEngineStore` takes the SQLite handle, `StoreSchema`, resolved input, and the store's SQLite open and anchor-preparation callbacks, and returns an `EngineConnection`. `runEngineStoreReadSnapshot` reads snapshots; `runEngineWorkerWrite` writes. `jsonPathValue(connection, value, path, kind)` projects a JSON path as text, a number, or JSON text. Types: `EngineConnection`, `StoreSchema`, `DatabaseEngineAdapter`. |
+| `max/plugin-sdk/database-engine-runtime`        | Host only   | `resolveDatabaseEngineInput(config)` resolves the connection secret into a `DatabaseEngineInput` for the worker input. `openEngineWorkerStore` opens the worker store. `runEngineStoreOperation` wraps host-side operations with write admission and current-authority checks.                                                                                                                                                  |
+| `max/plugin-sdk/database-engine-worker-runtime` | Worker only | `openEngineStore` takes the SQLite handle, `StoreSchema`, resolved input, and the store's SQLite open and anchor-preparation callbacks, and returns an `EngineConnection`. `runEngineStoreReadSnapshot` reads snapshots; `runEngineWorkerWrite` writes. `jsonPathValue(connection, value, path, kind)` projects a JSON path as text, a number, or JSON text. Types: `EngineConnection`, `StoreSchema`, `DatabaseEngineAdapter`. |
 
 `StoreSchema` declares the store ID, version, SQLite DDL, and optional generated
 PostgreSQL DDL. A store without PostgreSQL DDL stays on SQLite. A selected
@@ -209,7 +209,7 @@ SQLite ignores the option. PostgreSQL ranks are not equivalent to SQLite ranks.
 
 Bundled and official plugins with a bidirectional CLI protocol can use
 `createOwnedStdioProcess(options)` and `closeOwnedStdioProcess(child, options?)`
-from `aurotrone/plugin-sdk/process-runtime`, typed by `OwnedStdioProcessOptions` and
+from `max/plugin-sdk/process-runtime`, typed by `OwnedStdioProcessOptions` and
 `OwnedStdioProcess`. Creation resolves after startup and private-input delivery. A
 launch that rejects with `OwnedStdioCleanupError` may have left resources open; any
 other rejection means no child remains.
@@ -234,10 +234,10 @@ await `closeOwnedStdioProcess(child)`: it sends input EOF, waits up to `graceMs`
 
 ### Worker task admission
 
-`WorkerTaskPool` from `aurotrone/plugin-sdk/process-runtime` runs reusable
+`WorkerTaskPool` from `max/plugin-sdk/process-runtime` runs reusable
 computation workers for bundled and official plugins. Inside workers, import
 `serveWorkerTasks` and `WorkerTaskControl` from
-`aurotrone/plugin-sdk/worker-task-server`. The older serving exports in
+`max/plugin-sdk/worker-task-server`. The older serving exports in
 `process-runtime` remain for released official plugins.
 
 | Option or method                     | Contract                                                                                                                                                                                                                                                                                   |
@@ -260,7 +260,7 @@ and deadline.
 
 Forward the callback signal into queued reads, writes, locks, and network requests.
 A host-wait timeout emits `WORKER_HOST_CALLBACK_TIMEOUT` with the operation name.
-`aurotrone.worker.task` diagnostics include `hostWaitMs`, already counted in `runMs`.
+`max.worker.task` diagnostics include `hostWaitMs`, already counted in `runMs`.
 
 `serveWorkerTasks` passes `WorkerTaskControl` as the third handler argument. Await
 `control.runNativeSection(() => nativeOperation())` around each bounded native
@@ -271,14 +271,14 @@ terminated immediately.
 
 ### SQLite worker stores
 
-For canonical agent databases, use `openAurotroneAgentSqliteWorkerStoreV2` with
+For canonical agent databases, use `openMaxAgentSqliteWorkerStoreV2` with
 `{ version: 2, assertCurrent }`. Call `prepare()` to create storage;
 `executeExisting` leaves missing storage absent. See the
 [migration example](/plugins/sdk-migration/how-to-migrate#replace-native-sqlite-runtime-writes).
 Released raw native callbacks warn on use and are removed in the first January 2027
 stable release.
 
-Use `openSqliteWorkerStore<Operations>` from `aurotrone/plugin-sdk/sqlite-runtime` to
+Use `openSqliteWorkerStore<Operations>` from `max/plugin-sdk/sqlite-runtime` to
 move a feature's SQLite work off the event loop. Call it from the main application
 thread with `{ moduleUrl, databasePath, input }`. `Operations` maps each operation to
 its `{ input, output }` types, and `store.execute({ type, input }, { signal }?)`
@@ -292,7 +292,7 @@ SQLite URIs, `:memory:`, and the reserved incognito basename are refused.
 - Send serializable domain commands and results, never SQL strings, callbacks, or
   Kysely builders.
 - Declare build entries with
-  [`aurotrone.build.workerEntries`](/plugins/dependency-resolution#native-imports-from-a-standalone-source-build)
+  [`max.build.workerEntries`](/plugins/dependency-resolution#native-imports-from-a-standalone-source-build)
   and derive locations from `api.runtimeSource`.
 - `existingOnly: true` returns `undefined` when the file is absent. The module must
   export `openExistingSqliteWorkerBackend(input, { databasePath })`, which opens
@@ -323,15 +323,15 @@ Operations for one database execute in order on one connection.
 ### Computation worker entrypoints
 
 For a plugin-owned worker, pass `package: { name, distWorkerPath }` to
-`resolveRuntimeWorkerUrl` from `aurotrone/plugin-sdk/process-runtime`: your
+`resolveRuntimeWorkerUrl` from `max/plugin-sdk/process-runtime`: your
 `package.json` name and a path relative to `dist`. Declare the source entry in
-[`aurotrone.build.workerEntries`](/plugins/dependency-resolution#native-imports-from-a-standalone-source-build)
+[`max.build.workerEntries`](/plugins/dependency-resolution#native-imports-from-a-standalone-source-build)
 so package builds emit it.
 
 ### Webhook body rejection
 
 Use `readWebhookBodyOrReject` or `readJsonWebhookBodyOrReject` from
-`aurotrone/plugin-sdk/webhook-request-guards` for bounded body reads. Return when the
+`max/plugin-sdk/webhook-request-guards` for bounded body reads. Return when the
 result is `{ ok: false }`; the helper already sent the error.
 
 For a custom error after a body read, await
@@ -353,7 +353,7 @@ request can start before the current response finishes.
 #### Webhook routes and legacy listeners
 
 Register webhook handlers with `registerPluginHttpRoute` from
-`aurotrone/plugin-sdk/webhook-ingress`. The Gateway owns the listener; the channel owns
+`max/plugin-sdk/webhook-ingress`. The Gateway owns the listener; the channel owns
 signature verification and the bounded body read.
 
 Shipped channels can keep an old port alive with `legacyListener: { port, host? }`:
@@ -373,7 +373,7 @@ Shipped channels can keep an old port alive with `legacyListener: { port, host? 
 - A bind failure warns without disabling the Gateway route. Stop registering the
   endpoint after the operator moves the callback to the Gateway port.
 
-The private `aurotrone/plugin-sdk/gateway-config-runtime` facade (bundled plugins only)
+The private `max/plugin-sdk/gateway-config-runtime` facade (bundled plugins only)
 exports `classifyGatewayProbePath(pathname)`. Normalize input with
 `new URL(rawPath, "http://localhost").pathname`. Results `live`, `ready`, and
 `startup` are paths owned by Gateway checks, so choose another webhook path;
@@ -384,7 +384,7 @@ before pointing them at the Gateway port.
 #### Legacy listener migration in Doctor
 
 Compose `createLegacyWebhookListenerDoctorContract` from
-`aurotrone/plugin-sdk/runtime-doctor-migrations` in your Doctor contract to preserve
+`max/plugin-sdk/runtime-doctor-migrations` in your Doctor contract to preserve
 authored ports and bind addresses. A legacy host without a port uses the channel's
 shipped default. To retire a historical default:
 
@@ -413,7 +413,7 @@ Webhook routes that acknowledge a request before processing finishes must move t
 work onto its own admission root:
 
 ```typescript
-import { runDetachedWebhookWork } from "aurotrone/plugin-sdk/webhook-request-guards";
+import { runDetachedWebhookWork } from "max/plugin-sdk/webhook-request-guards";
 
 // processWebhookEvent, event, and runtime are your plugin's own handler, payload, and logger.
 void runDetachedWebhookWork(() => processWebhookEvent(event)).catch((error) => {
@@ -469,7 +469,7 @@ api.registerMcpServerConnectionResolver({
   uses `materializeRequesterScopedMcpToolsForHarnessRun`.
 - Tool specs are advertised after the first successful resolve and stay stable for the
   session. Unauthenticated requesters on a shared thread still see them; calling one
-  returns a not-connected tool error. Aurotrone never uses another requester's credentials.
+  returns a not-connected tool error. Max never uses another requester's credentials.
 
 ### Memory prompts and interactive replies
 

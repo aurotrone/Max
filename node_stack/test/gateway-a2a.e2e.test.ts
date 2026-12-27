@@ -1,22 +1,22 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "vitest";
 import { startQaMockOpenAiServer } from "../extensions/qa-lab/api.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { createTrackedProvider } from "../src/gateway/test-helpers.tracked-provider.js";
 import { connectRestartClient, writeRestartToolCall } from "./gateway-restart.test-support.js";
 import { createOpenAiResponsesModelConfig } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 async function createA2aGateway(
   baseUrl: string,
-  tools: NonNullable<AurotroneConfig["tools"]>,
-  messages?: AurotroneConfig["messages"],
+  tools: NonNullable<MaxConfig["tools"]>,
+  messages?: MaxConfig["messages"],
   signal?: AbortSignal,
 ) {
-  const gateway = await createAurotroneTestInstance({
+  const gateway = await createMaxTestInstance({
     name: "a2a-correlated-replies",
     signal,
     config: {
@@ -43,10 +43,10 @@ async function createA2aGateway(
       },
     },
     env: {
-      AUROTRONE_SKIP_CHANNELS: undefined,
-      AUROTRONE_SKIP_PROVIDERS: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_AGENT_RUNTIME: undefined,
+      MAX_SKIP_CHANNELS: undefined,
+      MAX_SKIP_PROVIDERS: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_AGENT_RUNTIME: undefined,
     },
   });
   const request = (method: string, params: unknown, token = "a2a-hermes-test-token") =>

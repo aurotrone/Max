@@ -8,8 +8,8 @@ import {
   mergeWorkspaceSetupStateInDatabase,
   rollbackWorkspaceBootstrapSeedInDatabase,
 } from "../agents/workspace-state-store.worker.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
-import { assertAurotroneStateLeasesWorkerOwnedInTransaction } from "../state/aurotrone-state-lease-worker.js";
+import type { MaxStateDatabase } from "../state/max-state-db-contract.js";
+import { assertMaxStateLeasesWorkerOwnedInTransaction } from "../state/max-state-lease-worker.js";
 import type { WorkerWriteOperationContext } from "../state/worker-operation-registry.js";
 import type { TemplateAddStateCommand } from "./add-state-worker-contract.js";
 
@@ -17,7 +17,7 @@ export function executeTemplateAddStateCommand(
   command: TemplateAddStateCommand,
   { write, writeAdmitted }: WorkerWriteOperationContext,
 ) {
-  const apply = (database: AurotroneStateDatabase) =>
+  const apply = (database: MaxStateDatabase) =>
     captureWorkspaceStateReceipt(database.db, () => {
       if (command.type === "templates.add.rollbackBootstrapSeed") {
         return rollbackWorkspaceBootstrapSeedInDatabase(
@@ -45,9 +45,9 @@ export function executeTemplateAddStateCommand(
   const { leases } = command.input;
   if (leases) {
     return write((database) => {
-      assertAurotroneStateLeasesWorkerOwnedInTransaction(database.db, leases);
+      assertMaxStateLeasesWorkerOwnedInTransaction(database.db, leases);
       const result = apply(database);
-      assertAurotroneStateLeasesWorkerOwnedInTransaction(database.db, leases, "commit");
+      assertMaxStateLeasesWorkerOwnedInTransaction(database.db, leases, "commit");
       return result;
     });
   }

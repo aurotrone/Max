@@ -5,10 +5,10 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBackupResourcePlan } from "../commands/backup-resource-inventory.js";
 import {
-  closeAurotroneStateDatabase,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabase,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   isolateBackupScratch,
   withBackupFixture,
@@ -19,7 +19,7 @@ import { listArchiveEntries } from "./backup-create.test-support.js";
 import type { BackupProgressEvent } from "./backup-progress.js";
 import { createBackupSqliteSnapshotPlan } from "./backup-sqlite-snapshot.js";
 
-const PRIVACY_MARKER = ".aurotrone-private-update-capture";
+const PRIVACY_MARKER = ".max-private-update-capture";
 async function countProbes<T>(matches: (target: string) => boolean, run: () => Promise<T>) {
   let probes = 0;
   const original = fsSync.lstatSync.bind(fsSync);
@@ -38,28 +38,28 @@ async function countProbes<T>(matches: (target: string) => boolean, run: () => P
 }
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  closeAurotroneStateDatabase();
+  closeMaxStateDatabase();
 });
 
 describe.skipIf(process.platform === "win32")("backup SQLite discovery performance", () => {
   it.skipIf(process.getuid?.() === 0)(
     "skips unreadable excluded siblings of a protected config",
     async () => {
-      await withBackupFixture({ prefix: "aurotrone-backup-excluded-sibling-" }, async (state) => {
+      await withBackupFixture({ prefix: "max-backup-excluded-sibling-" }, async (state) => {
         await isolateBackupScratch(state);
-        const configPath = state.statePath("tmp", "aurotrone.json");
+        const configPath = state.statePath("tmp", "max.json");
         const excludedPath = state.statePath("tmp", "cache.bin");
         await fs.mkdir(path.dirname(configPath), { recursive: true });
         await fs.copyFile(state.configPath, configPath);
         await fs.writeFile(excludedPath, "excluded cache");
         await fs.chmod(excludedPath, 0);
-        vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+        vi.stubEnv("MAX_CONFIG_PATH", configPath);
         try {
           await expect(fs.readFile(excludedPath)).rejects.toMatchObject({ code: "EACCES" });
           const archive = await createBackupArchive({
@@ -67,7 +67,7 @@ describe.skipIf(process.platform === "win32")("backup SQLite discovery performan
             includeWorkspace: false,
           });
           const entries = await listArchiveEntries(archive.archivePath);
-          expect(entries.some((entry) => entry.endsWith("/tmp/aurotrone.json"))).toBe(true);
+          expect(entries.some((entry) => entry.endsWith("/tmp/max.json"))).toBe(true);
           expect(entries.some((entry) => entry.endsWith("/tmp/cache.bin"))).toBe(false);
         } finally {
           await fs.chmod(excludedPath, 0o600);
@@ -77,10 +77,10 @@ describe.skipIf(process.platform === "win32")("backup SQLite discovery performan
   );
 
   it("keeps privacy admission proportional to worktree directories while archiving dirty files", async () => {
-    await withBackupFixture({ prefix: "aurotrone-backup-worktree-discovery-" }, async (state) => {
+    await withBackupFixture({ prefix: "max-backup-worktree-discovery-" }, async (state) => {
       await isolateBackupScratch(state);
-      openAurotroneStateDatabase({ env: state.env });
-      closeAurotroneStateDatabase();
+      openMaxStateDatabase({ env: state.env });
+      closeMaxStateDatabase();
 
       const worktreeRelative = "worktrees/repository/active";
       const worktree = state.statePath(worktreeRelative);
@@ -91,7 +91,7 @@ describe.skipIf(process.platform === "win32")("backup SQLite discovery performan
         sourceDirectories.map((directory) => fs.mkdir(directory, { recursive: true })),
       );
 
-      const globalDatabase = resolveAurotroneStateSqlitePath(state.env);
+      const globalDatabase = resolveMaxStateSqlitePath(state.env);
       const hardlinkAlias = path.join(worktree, "state-alias.sqlite");
       await fs.link(globalDatabase, hardlinkAlias);
       const pluginDatabase = path.join(worktree, "plugin-state", "owner.sqlite");

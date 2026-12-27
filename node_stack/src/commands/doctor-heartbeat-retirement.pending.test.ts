@@ -4,15 +4,15 @@ import { afterEach, expect, it, vi } from "vitest";
 import * as terminalNote from "../../packages/terminal-core/src/note.js";
 import { writeCronJobScratchForMaintenance } from "../../test/helpers/cron/scratch-store.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveCronJobsStorePathFromConfig } from "../cron/store.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   changedStoreFiles,
   snapshotStoreFiles,
@@ -31,18 +31,18 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     cleanup();
   }),
 );
 
 function fixture() {
-  const root = tempDirs.make("aurotrone-heartbeat-pending-");
-  const env = { ...process.env, HOME: path.join(root, "home"), AUROTRONE_STATE_DIR: root };
+  const root = tempDirs.make("max-heartbeat-pending-");
+  const env = { ...process.env, HOME: path.join(root, "home"), MAX_STATE_DIR: root };
   vi.stubEnv("HOME", env.HOME);
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
   vi.spyOn(terminalNote, "note").mockImplementation(() => {});
   const cfg = {
     agents: {
@@ -50,7 +50,7 @@ function fixture() {
       defaults: { heartbeat: { every: "30m" }, systemAgent: { agentId: "main" } },
       entries: { main: { workspace: path.join(root, "workspace") } },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
   return { root, env, cfg, storePath: resolveCronJobsStorePathFromConfig(cfg, env) };
 }
 
@@ -63,7 +63,7 @@ it("has retirement work while heartbeat cadence is unmigrated, and none after th
   await expect(pending(false)).resolves.toBe("none");
   expect(fs.readdirSync(f.root)).toEqual([]);
 
-  openAurotroneStateDatabase({ env: f.env });
+  openMaxStateDatabase({ env: f.env });
   const before = snapshotStoreFiles(f.root);
   await expect(pending()).resolves.toBe("work");
   expect(changedStoreFiles(before, snapshotStoreFiles(f.root))).toEqual([]);
@@ -76,9 +76,9 @@ it("has retirement work while heartbeat cadence is unmigrated, and none after th
 
 it("cannot decide while no connection holds the state database open", async () => {
   const f = fixture();
-  openAurotroneStateDatabase({ env: f.env });
-  closeAurotroneStateDatabaseForTest();
-  const statePath = resolveAurotroneStateSqlitePath(f.env);
+  openMaxStateDatabase({ env: f.env });
+  closeMaxStateDatabaseForTest();
+  const statePath = resolveMaxStateSqlitePath(f.env);
   const sidecars = () =>
     fs.readdirSync(path.dirname(statePath)).filter((name) => /-(wal|shm)$/u.test(name));
   expect(sidecars()).toEqual([]);

@@ -1,12 +1,12 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   resolveReactionLevel,
   type ResolvedReactionLevel,
-} from "aurotrone/plugin-sdk/status-helpers";
+} from "max/plugin-sdk/status-helpers";
 import { resolveMergedWhatsAppAccountConfig } from "./account-config.js";
 
 export function resolveWhatsAppReactionLevel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string;
 }): ResolvedReactionLevel {
   const account = resolveMergedWhatsAppAccountConfig({

@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
@@ -14,12 +14,12 @@ import type {
 } from "./internal-hook-types.js";
 export type { InternalHookEvent, InternalHookEventType, InternalHookHandler };
 
-const INTERNAL_HOOK_HANDLERS_KEY = Symbol.for("aurotrone.internalHookHandlers");
+const INTERNAL_HOOK_HANDLERS_KEY = Symbol.for("max.internalHookHandlers");
 const handlers = resolveGlobalSingleton<Map<string, InternalHookHandler[]>>(
   INTERNAL_HOOK_HANDLERS_KEY,
   () => new Map<string, InternalHookHandler[]>(),
 );
-const INTERNAL_HOOKS_ENABLED_KEY = Symbol.for("aurotrone.internalHooksEnabled");
+const INTERNAL_HOOKS_ENABLED_KEY = Symbol.for("max.internalHooksEnabled");
 const internalHooksEnabledState = resolveGlobalSingleton<{ enabled: boolean }>(
   INTERNAL_HOOKS_ENABLED_KEY,
   () => ({ enabled: true }),

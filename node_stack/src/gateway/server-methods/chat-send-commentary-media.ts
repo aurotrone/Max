@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { trySafeFileURLToPath } from "@aurotrone/fs-safe/advanced";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { trySafeFileURLToPath } from "@max/fs-safe/advanced";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { getReplyPayloadMetadata } from "../../auto-reply/reply-payload.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { rewritePreparedTranscriptMessageAtAnchor } from "../../config/sessions/session-message-rewrite.js";
@@ -131,7 +131,7 @@ function observeChatSendCommentaryMedia(params: AssistantCommentaryMediaCustodyP
     ) {
       return;
     }
-    const delivery = asOptionalRecord(message.aurotroneDelivery);
+    const delivery = asOptionalRecord(message.maxDelivery);
     const authoredMedia = new Set(
       Array.isArray(delivery?.mediaUrls)
         ? delivery.mediaUrls.filter((url): url is string => typeof url === "string")

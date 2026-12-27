@@ -2,8 +2,8 @@
 import { useChatAbortRegistryFixture } from "./chat.abort-registry.test-support.js";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openFixtureReceiptChannel } from "../../../test/helpers/fixture-receipts.js";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
@@ -23,7 +23,7 @@ import { getSubagentRunByChildSessionKey } from "../../agents/subagents/registry
 import { releaseSwarmRun } from "../../agents/subagents/swarm/swarm-scheduler.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { loadSessionEntry, loadTranscriptEvents } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   captureExecRequestCustody,
   captureExecRequestOwners,
@@ -917,7 +917,7 @@ describe("descendant cascade ownership", () => {
     const mixedOwner = kind === "mixed active" || kind === "mixed queued";
     const sessionKey = worker ? "global" : "agent:main:main";
     const orchestratorKey = "agent:main:subagent:orchestrator";
-    const cfg: AurotroneConfig = sessionKey === "global" ? { session: { scope: "global" } } : {};
+    const cfg: MaxConfig = sessionKey === "global" ? { session: { scope: "global" } } : {};
     const childKey = "agent:main:subagent:cascade-ownership";
     const storePath = await writeSession(sessionKey, "main-session");
     await writeSession(childKey, "cascade-queued");

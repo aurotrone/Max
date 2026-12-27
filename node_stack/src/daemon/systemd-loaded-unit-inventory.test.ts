@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { ProcSafeError } from "@aurotrone/proc-safe/errors";
+import { ProcSafeError } from "@max/proc-safe/errors";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { CommandProcessCleanupError } from "../process/exec-result.js";
 import * as processes from "../shared/pid-alive.js";
@@ -25,8 +25,8 @@ vi.mock("./systemd-exec.js", async (original) => ({
   execBusctlSystem: busctl,
   isRunningAsRoot: root,
 }));
-vi.mock("@aurotrone/proc-safe/systemd", async (original) => ({
-  ...(await original<typeof import("@aurotrone/proc-safe/systemd")>()),
+vi.mock("@max/proc-safe/systemd", async (original) => ({
+  ...(await original<typeof import("@max/proc-safe/systemd")>()),
   SystemdBus: {
     connectBroker: connect,
     connectUserManager: connect,
@@ -45,7 +45,7 @@ import { listLoadedSystemdUnits } from "./systemd-loaded-unit-inventory.js";
 
 const success = (stdout: string): ExecResult => nativeExit(stdout);
 const unitName = "custom-rescue.service";
-const programArguments = ["/usr/bin/node", "/opt/aurotrone/dist/entry.js", "gateway"];
+const programArguments = ["/usr/bin/node", "/opt/max/dist/entry.js", "gateway"];
 const buses = {
   DBUS_SESSION_BUS_ADDRESS: "unix:path=/fixture/user-bus",
   DBUS_SYSTEM_BUS_ADDRESS: "unix:path=/fixture/system-bus",
@@ -145,7 +145,7 @@ function rootManager() {
 }
 
 function withFixture(work: (home: string) => Promise<void>) {
-  return withTestDir({ prefix: "aurotrone-loaded-unit-" }, async (home) => {
+  return withTestDir({ prefix: "max-loaded-unit-" }, async (home) => {
     userctl.mockResolvedValue(success(""));
     systemctl.mockResolvedValue(success(""));
     vi.spyOn(fs, "readdir").mockResolvedValue([]);
@@ -189,15 +189,15 @@ it("keeps multiline command data separate from every loaded unit's identity", as
   const payload =
     "print('hello')\n\nId=hidden.service\nActiveState=inactive\nFragmentPath=/false\n";
   addUnit(unitName, undefined, ["/usr/bin/python3", "-c", payload]);
-  addUnit("aurotrone-gateway.service");
+  addUnit("max-gateway.service");
   systemctl.mockResolvedValue(
     success(
-      "custom-rescue.service loaded active running Worker\naurotrone-gateway.service loaded active running Gateway\n",
+      "custom-rescue.service loaded active running Worker\nmax-gateway.service loaded active running Gateway\n",
     ),
   );
   expect(await inspect()).toEqual([
     inspectedUnit(unitName, undefined, ["/usr/bin/python3", "-c", payload]),
-    inspectedUnit("aurotrone-gateway.service"),
+    inspectedUnit("max-gateway.service"),
   ]);
   expectNativeClosed();
 });
@@ -421,7 +421,7 @@ it.each(
 
 it.skipIf(process.platform !== "linux")("binds removed custom-profile units", () =>
   withFixture(async (home) => {
-    const name = "aurotrone-gateway-rescue.service";
+    const name = "max-gateway-rescue.service";
     const removedPath = path.join(home, name);
     addUnit(name, removedPath);
     userctl.mockResolvedValue(listEntry(name));
@@ -437,7 +437,7 @@ it.skipIf(process.platform !== "linux")("binds removed custom-profile units", ()
     expect(await listLoadedSystemdUnits("user", env)).toEqual([inspectedUnit(name, removedPath)]);
     expect(await discoverManagedGatewayBindings(env, { requireComplete: true })).toEqual([
       expect.objectContaining({
-        env: expect.objectContaining({ AUROTRONE_SYSTEMD_UNIT: name }),
+        env: expect.objectContaining({ MAX_SYSTEMD_UNIT: name }),
         systemdReadTarget: { scope: "user", unitName: name, unitPath: removedPath },
       }),
     ]);

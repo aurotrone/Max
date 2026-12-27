@@ -15,7 +15,7 @@ import {
   requiredWorkflowStep,
 } from "./ci-workflow.test-support.js";
 
-const repository = "aurotrone/aurotrone";
+const repository = "max/Max";
 const headSha = "a".repeat(40);
 const mainSha = "b".repeat(40);
 const baseSha = "c".repeat(40);
@@ -633,7 +633,7 @@ describe("known hourly main failures", () => {
     });
   });
 
-  it.each([repository, "contributor/aurotrone"])(
+  it.each([repository, "contributor/max"])(
     "accepts exact trusted main assertions for %s",
     async (headRepository) => {
       expect(await classify({ headRepository })).toMatchObject({ known: true, mainRunId: 200 });
@@ -651,7 +651,7 @@ describe("known hourly main failures", () => {
     ["truncated diff", { changedCount: 2 }],
     ["non-main event", { mainEvent: "pull_request" }],
     ["main predates merge base", { age: "behind" }],
-    ["unresolved subject alias", { source: 'import { start } from "@aurotrone/runtime";' }],
+    ["unresolved subject alias", { source: 'import { start } from "@max/runtime";' }],
     ["escaped relative module", { source: 'await import("./\\u002e\\u002e/subject.js");' }],
     ["concatenated import subject", { source: 'await import("./subject" + suffix);' }],
     [
@@ -724,8 +724,8 @@ describe("known hourly main failures", () => {
 
   it("guards the verified workspace package", async () => {
     const options = {
-      source: 'import { subject } from "@aurotrone/acp-core/runtime/types";',
-      packageNames: { "acp-core": "@aurotrone/acp-core" },
+      source: 'import { subject } from "@max/acp-core/runtime/types";',
+      packageNames: { "acp-core": "@max/acp-core" },
     };
     await expectKnown(options, true);
     await expectKnown({ ...options, changed: ["packages/acp-core/src/other.ts"] });
@@ -772,8 +772,8 @@ describe("known hourly main failures", () => {
       signatureFile,
       mainReport: lint ? lintReport : typeReport(),
       prReport: lint ? completeLintReport() : typeReport(),
-      source: 'import type { Event } from "@aurotrone/acp-core/runtime/types";',
-      packageNames: { "acp-core": "@aurotrone/acp-core" },
+      source: 'import type { Event } from "@max/acp-core/runtime/types";',
+      packageNames: { "acp-core": "@max/acp-core" },
     };
     const mismatch = lint
       ? completeLintReport("unused variable")
@@ -864,7 +864,7 @@ describe("PR failure reporting", () => {
 
   it.each([
     [repository, "c".repeat(40)],
-    ["contributor/aurotrone", "main"],
+    ["contributor/max", "main"],
   ])(
     "checks out trusted reporter code for %s despite a stale event base",
     (headRepository, ref) => {
@@ -923,7 +923,7 @@ describe("PR failure reporting", () => {
       reportJob(4, "platform-only", "timed_out"),
       reportJob(5, "not-selected", "skipped"),
       reportJob(6, "pr-failure-report", null),
-      reportJob(7, "aurotrone/ci-gate", null),
+      reportJob(7, "max/ci-gate", null),
     ]);
     const result = await runReport();
     expect(result).toMatchObject({
@@ -936,7 +936,7 @@ describe("PR failure reporting", () => {
       failureJobId: "2",
     });
     expect(formatFailureReport(result, prContext)).toContain(
-      "https://github.com/aurotrone/aurotrone/actions/runs/200/job/20",
+      "https://github.com/max/Max/actions/runs/200/job/20",
     );
   });
 

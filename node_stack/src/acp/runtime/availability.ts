@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isAcpEnabledByPolicy } from "../policy.js";
 import { getAcpRuntimeBackend, isAcpRuntimeBackendHealthy } from "./registry.js";
 
 export function isAcpRuntimeSpawnAvailable(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sandboxed?: boolean;
 }): boolean {
   if (params.sandboxed === true) {

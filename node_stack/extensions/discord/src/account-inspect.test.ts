@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { inspectDiscordAccount } from "./account-inspect.js";
 
 function inspectWorkAccount(discord: unknown) {
   return inspectDiscordAccount({
-    cfg: { channels: { discord } } as AurotroneConfig,
+    cfg: { channels: { discord } } as MaxConfig,
     accountId: "work",
   });
 }

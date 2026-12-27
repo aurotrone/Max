@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { normalizeModelFamily } from "@aurotrone/model-catalog-core/model-catalog-types";
+import { normalizeModelFamily } from "@max/model-catalog-core/model-catalog-types";
 import { expect, it } from "vitest";
 import { createBundledStaticCatalogModelResolver } from "../../agents/embedded-agent-runner/model.static-catalog.js";
 import { prepareConfiguredRuntimeFacts } from "../../agents/prepared-model-runtime.configured-catalog.js";
@@ -23,7 +23,7 @@ function readBundledCatalogProviders(): Array<[string, RawCatalogProvider]> {
     throw new Error("unable to list bundled plugin files from git");
   }
   return files
-    .filter((file) => /^extensions\/[^/]+\/aurotrone\.plugin\.json$/.test(file))
+    .filter((file) => /^extensions\/[^/]+\/max\.plugin\.json$/.test(file))
     .flatMap((file) => {
       const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, file), "utf8")) as {
         modelCatalog?: { providers?: Record<string, RawCatalogProvider> };

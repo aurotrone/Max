@@ -3,7 +3,7 @@
 Use this when writing or auditing rendering consumers. The installed Solid 2
 `solid-js/CHEATSHEET.md`, `solid-js/types/client/flow.d.ts`, and
 `@solidjs/signals/dist/types/` own the API contract; Solid 1 examples are not a
-substitute. Examples below abbreviate code from the named Aurotrone modules.
+substitute. Examples below abbreviate code from the named Max modules.
 
 ## Replace rendering controllers
 
@@ -218,7 +218,7 @@ setDraft((draft) => {
 });
 ```
 
-`createProjection` is Solid's readonly derived-store API; it is not Aurotrone's
+`createProjection` is Solid's readonly derived-store API; it is not Max's
 owner adapter `projectSource`. Use it when a local derived structure benefits
 from keyed reconciliation. Signals and store proxies are unnecessary for
 immutable message/tool objects already used as WeakMap keys: preserve those raw
@@ -299,7 +299,7 @@ returns `T` and throws `ContextNotFoundError` outside a provider, so don't add a
 fallbacks (theme, locale). The context itself is the provider:
 `<ThemeContext value={theme()}>`. Create subtree-owned state in its provider;
 module scope is shared across server requests and should hold constants.
-Aurotrone's application state remains in plain TypeScript owners reached through
+Max's application state remains in plain TypeScript owners reached through
 `useApplication()`; a provider passes those owners without taking their authority.
 
 Type components with `Component<P>`, `VoidComponent<P>`, `ParentComponent<P>`,

@@ -3,13 +3,13 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, onTestFailed } from "vitest";
 import { readRunFailureNotice } from "../../../../src/shared/run-failure-notice.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../../../src/state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../../../src/state/max-agent-db.js";
 import { loadBundledPluginFacade } from "../../../../src/test-utils/bundled-plugin-public-surface.js";
 import { connectGatewayStatusClient } from "../../../helpers/gateway-e2e-harness.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../helpers/max-test-instance.js";
 import { runCodexAuthDoctorMigrationProof } from "./codex-auth-product-proof.test-support.js";
 
 const PRIMARY_MODEL = "openai/gpt-5.4";
@@ -21,10 +21,10 @@ type AppServerMessage = {
   method?: string;
   params?: { threadId?: string; model?: string; status?: { type?: string } };
 };
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 
 afterEach(async () => {
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   await instance?.cleanup();
   instance = undefined;
 });
@@ -67,13 +67,13 @@ it.each(["bio", "cyber", "misalignment", "retryable"])(
       cyberFailover: { mode: "off" },
     };
     const nativeRuntime = { agentRuntime: { id: "codex" } };
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       name: "qa-codex-refusal-product-proof",
       env: {
-        AUROTRONE_QA_CODEX_APP_SERVER_VERSION: CODEX_APP_SERVER_VERSION,
-        AUROTRONE_QA_CODEX_FAILURE_KIND: failureKind,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_QA_CODEX_APP_SERVER_VERSION: CODEX_APP_SERVER_VERSION,
+        MAX_QA_CODEX_FAILURE_KIND: failureKind,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
       },
       config: {
         plugins: {
@@ -96,7 +96,7 @@ it.each(["bio", "cyber", "misalignment", "retryable"])(
     const currentInstance = instance;
     onTestFailed(() => console.error(currentInstance.logs()));
     const requestLog = instance.state.path("codex-refusal-app-server.jsonl");
-    instance.env.AUROTRONE_QA_CODEX_REFUSAL_APP_SERVER_LOG = requestLog;
+    instance.env.MAX_QA_CODEX_REFUSAL_APP_SERVER_LOG = requestLog;
     await runCodexAuthDoctorMigrationProof(instance, {
       accountId: "qa-codex-refusal",
       oauthAccess: "synthetic-codex-refusal-oauth",

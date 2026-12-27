@@ -32,13 +32,13 @@ describe("update canary plugin verification", () => {
 
   it("keeps an unavailable copied plugin nonblocking without fetching a replacement", async () => {
     npmInstall.mockClear();
-    const root = tempDirs.make("aurotrone-canary-plugin-");
+    const root = tempDirs.make("max-canary-plugin-");
     const env = {
       ...buildUpdateRehearsalPathEnv(root),
-      AUROTRONE_UPDATE_IN_PROGRESS: "0",
-      AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-      AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+      MAX_UPDATE_IN_PROGRESS: "0",
+      MAX_SERVICE_REPAIR_POLICY: "external",
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+      MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
     };
     const cfg = { plugins: { entries: { "canary-fixture": { enabled: true } } } };
     await seedInstalledPluginIndex(
@@ -73,7 +73,7 @@ describe("update canary plugin verification", () => {
             pluginId: "canary-fixture",
             reason:
               "Package convergence must wait until the updating parent releases its install records.",
-            command: "aurotrone update repair",
+            command: "max update repair",
           },
         ],
       });
@@ -104,18 +104,18 @@ describe.each(["startup", "repair"] as const)("%s consent inventory", (first) =>
     "does not install catalog-only plugins or retained bundled records (retained=%s)",
     async (retained) => {
       npmInstall.mockClear();
-      const home = tempDirs.make("aurotrone-consent-inventory-");
+      const home = tempDirs.make("max-consent-inventory-");
       const bundledRoot = path.join(home, "bundled");
       const pluginId = "bundled-consent-fixture";
-      const packageName = "@aurotrone/bundled-consent-fixture";
+      const packageName = "@max/bundled-consent-fixture";
       const rootDir = path.join(bundledRoot, pluginId);
       fs.mkdirSync(rootDir, { recursive: true });
       const fixture = createColdPluginFixture({ rootDir, pluginId, packageName });
       const env = {
         HOME: home,
-        AUROTRONE_STATE_DIR: path.join(home, "state"),
-        AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_STATE_DIR: path.join(home, "state"),
+        MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
         VITEST: "true",
       };
       const cfg = { plugins: { allow: ["selected-fixture"] } };
@@ -156,22 +156,22 @@ describe.each(["startup", "repair"] as const)("%s consent inventory", (first) =>
     {
       envVar: "OPENCODE_API_KEY",
       packages: {
-        opencode: "@aurotrone/opencode-provider",
-        "opencode-go": "@aurotrone/opencode-go-provider",
+        opencode: "@max/opencode-provider",
+        "opencode-go": "@max/opencode-go-provider",
       },
     },
-    { envVar: "OPENROUTER_API_KEY", packages: { perplexity: "@aurotrone/perplexity-plugin" } },
+    { envVar: "OPENROUTER_API_KEY", packages: { perplexity: "@max/perplexity-plugin" } },
   ])(
     "converges verified official packages selected only by $envVar",
     async ({ envVar, packages }) => {
-      const home = tempDirs.make("aurotrone-consent-env-");
+      const home = tempDirs.make("max-consent-env-");
       const bundledRoot = path.join(home, "bundled");
       fs.mkdirSync(bundledRoot, { recursive: true });
       const env = {
         HOME: home,
-        AUROTRONE_STATE_DIR: path.join(home, "state"),
-        AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_STATE_DIR: path.join(home, "state"),
+        MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
         VITEST: "true",
         [envVar]: "synthetic-credential",
       };

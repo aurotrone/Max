@@ -1,4 +1,4 @@
-import { asNullableRecord as asConfigRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as asConfigRecord } from "@max/normalization-core/record-coerce";
 import {
   action,
   createMemo,
@@ -65,7 +65,7 @@ import {
 registerEnglishCatalog(registerUpdateActionsEnglish);
 registerEnglishCatalog(registerSettingsEnglish);
 
-const EARLIER_VERSION_DOCS = "https://docs.aurotrone.ai/cli/update/repair-and-recovery";
+const EARLIER_VERSION_DOCS = "https://docs.max.ai/cli/update/repair-and-recovery";
 
 function useCommand<T>(
   props: UpdatesViewProps,
@@ -822,7 +822,7 @@ function GatewayUpdates(props: UpdatesViewProps & { full: boolean; historyHref: 
       onClick={() => props.onDiagnoseFailure(props.update.diagnosableUpdateFailureId!)}
     >
       <Icon name="wandSparkles" />
-      {t("updates.history.now.askAurotrone")}
+      {t("updates.history.now.askMax")}
     </button>
   );
 
@@ -937,7 +937,7 @@ function GatewayUpdates(props: UpdatesViewProps & { full: boolean; historyHref: 
               title={t("updates.history.facts.running")}
               control={
                 <span class="updates-facts__version">
-                  {props.gatewayVersion ? `Aurotrone ${props.gatewayVersion}` : t("common.na")}
+                  {props.gatewayVersion ? `Max ${props.gatewayVersion}` : t("common.na")}
                   <Show when={props.controlUiCommit}>
                     {(commit) => <code title={commit()}>{commit().slice(0, 7)}</code>}
                   </Show>
@@ -1045,7 +1045,7 @@ function GatewayUpdates(props: UpdatesViewProps & { full: boolean; historyHref: 
               <Icon name="externalLink" />
             </a>
             <a
-              href="https://docs.aurotrone.ai/cli/update/repair-and-recovery"
+              href="https://docs.max.ai/cli/update/repair-and-recovery"
               target="_blank"
               rel="noreferrer"
             >

@@ -31,11 +31,11 @@ declare module "vitest" {
 export function assertPrebuiltUiE2eRuntime(repoRoot: string): string {
   const fail = (reason: string): never => {
     throw new Error(
-      `Prebuilt UI E2E requires a completed AUROTRONE_BUILD_PRIVATE_QA=1 AUROTRONE_RUN_NODE_SKIP_DTS_BUILD=1 pnpm build on a clean checkout (${reason}). Use vitest.ui-e2e.config.ts for ordinary local tests.`,
+      `Prebuilt UI E2E requires a completed MAX_BUILD_PRIVATE_QA=1 MAX_RUN_NODE_SKIP_DTS_BUILD=1 pnpm build on a clean checkout (${reason}). Use vitest.ui-e2e.config.ts for ordinary local tests.`,
     );
   };
-  const env: NodeJS.ProcessEnv = { ...process.env, AUROTRONE_BUILD_PRIVATE_QA: "1" };
-  env.AUROTRONE_DEV_SOURCE_ROOT ??= repoRoot;
+  const env: NodeJS.ProcessEnv = { ...process.env, MAX_BUILD_PRIVATE_QA: "1" };
+  env.MAX_DEV_SOURCE_ROOT ??= repoRoot;
   const readGitEnv = {
     ...env,
     GIT_OPTIONAL_LOCKS: "0",

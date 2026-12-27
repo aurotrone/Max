@@ -2,34 +2,34 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Bot } from "grammy";
 import type { Update } from "grammy/types";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   registerSessionBindingAdapter,
   testing as bindingTesting,
   type SessionBindingRecord,
-} from "aurotrone/plugin-sdk/conversation-runtime";
+} from "max/plugin-sdk/conversation-runtime";
 import type {
   PluginHookInboundClaimContext,
   PluginHookInboundClaimEvent,
   PluginHookInboundClaimResult,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import {
   addTestHook,
   createPluginRecord,
   getActivePluginRegistry,
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import * as replyRuntime from "aurotrone/plugin-sdk/reply-dispatch-runtime";
-import { getReplyFromConfig } from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import * as replyRuntime from "max/plugin-sdk/reply-dispatch-runtime";
+import { getReplyFromConfig } from "max/plugin-sdk/reply-runtime";
 import {
   deleteSessionEntry,
   getSessionEntry,
   normalizeSessionDeliveryState,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/session-store-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   apiCalls,
@@ -47,7 +47,7 @@ import { telegramBotInfoForTest } from "./bot.create-telegram-bot.test-support.j
 import { setTelegramPluginStateRuntimeForTests } from "./runtime-state.test-support.js";
 import { resetTelegramTopicNameCacheForTest } from "./runtime.test-support.js";
 
-let cfg: AurotroneConfig;
+let cfg: MaxConfig;
 let storePath: string;
 let updateId = 6000;
 
@@ -185,8 +185,8 @@ describe("Telegram recorded session destinations", () => {
       },
     };
     cfg.plugins = { enabled: false };
-    const previousFastTest = process.env.AUROTRONE_TEST_FAST;
-    vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+    const previousFastTest = process.env.MAX_TEST_FAST;
+    vi.stubEnv("MAX_TEST_FAST", "0");
     try {
       const bot = await createBot(false, true, cfg, true);
       await harness.state.writeConfig(cfg);
@@ -227,7 +227,7 @@ describe("Telegram recorded session destinations", () => {
         expect(entry(sessionKey, "main")).toBeUndefined();
       }
     } finally {
-      vi.stubEnv("AUROTRONE_TEST_FAST", previousFastTest);
+      vi.stubEnv("MAX_TEST_FAST", previousFastTest);
     }
   });
 
@@ -255,7 +255,7 @@ describe("Telegram recorded session destinations", () => {
     cfg.channels!.telegram!.groups = {
       "*": { requireMention: true, requireMentionInBotThreads: true },
     };
-    const pluginId = "aurotrone-codex-app-server";
+    const pluginId = "max-codex-app-server";
     const registry = getActivePluginRegistry();
     if (!registry) {
       throw new Error("Expected the native Telegram fixture registry");
@@ -272,7 +272,7 @@ describe("Telegram recorded session destinations", () => {
     addTestHook({ registry, pluginId, hookName: "inbound_claim", handler: claim });
     initializeGlobalHookRunner(registry);
     const bot = await createBot(false, true, cfg);
-    bind("-10042001:topic:99", "plugin-binding:aurotrone-codex-app-server:abc123", {
+    bind("-10042001:topic:99", "plugin-binding:max-codex-app-server:abc123", {
       pluginBindingOwner: "plugin",
       pluginId,
       pluginRoot: "/tmp/context-plugin",
@@ -328,7 +328,7 @@ describe("Telegram recorded session destinations", () => {
     await receive(bot, groupCommand("unmentioned ordinary binding"));
     expect(harness.replySpy).not.toHaveBeenCalled();
     await receive(bot, {
-      ...groupCommand("@aurotrone_bot hello"),
+      ...groupCommand("@max_bot hello"),
       entities: [{ type: "mention", offset: 0, length: 13 }],
     });
     expect(harness.replySpy.mock.calls[0]?.[0].SessionKey).toBe("agent:ops:acp:bound");
@@ -440,7 +440,7 @@ describe("Telegram recorded session destinations", () => {
     });
     await bot.stop();
     resetTelegramTopicNameCacheForTest();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     setTelegramPluginStateRuntimeForTests();
     const reopened = await createBot(false, true, cfg);

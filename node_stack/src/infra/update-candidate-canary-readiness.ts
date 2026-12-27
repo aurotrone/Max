@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { logDebug } from "../logger.js";
 import {
   redactSupportDiagnosticLine,
@@ -216,7 +216,7 @@ export async function waitForUpdateCandidateReadiness(
           }
           if (!deadline.signal.aborted || !failure) {
             const detail = redactSupportDiagnosticLine(outcome, params);
-            const nextStep = "Check Gateway logs and proxy.loopbackMode; rerun aurotrone update.";
+            const nextStep = "Check Gateway logs and proxy.loopbackMode; rerun max update.";
             failure = {
               message: redactSupportString(
                 `Readiness check ${url} failed: ${detail}${proxy ? ` (via proxy ${proxy.origin})` : ""}. ${nextStep}`,

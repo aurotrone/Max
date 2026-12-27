@@ -8,7 +8,7 @@ import { readJson, writeExecutable } from "./upgrade-survivor-shard.test-support
 const PUBLISHED_RUNNER_PATH = path.resolve("scripts/e2e/lib/upgrade-survivor/run.sh");
 const SCRIPT_PATH = path.resolve("scripts/e2e/lib/upgrade-survivor/config-parking.mjs");
 const SURVIVOR_SCRIPT_PATH = path.resolve("scripts/e2e/upgrade-survivor-docker.sh");
-const E2E_INSTANCE_SCRIPT_PATH = path.resolve("scripts/lib/aurotrone-e2e-instance.sh");
+const E2E_INSTANCE_SCRIPT_PATH = path.resolve("scripts/lib/max-e2e-instance.sh");
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const noops = (...names: string[]) => names.map((name) => `${name}() { :; }`).join("\n");
 
@@ -44,11 +44,11 @@ function runPublished(root: string, script: string, env: NodeJS.ProcessEnv) {
       ...process.env,
       HOME: root,
       PATH: `${path.join(root, "bin")}${path.delimiter}${process.env.PATH}`,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
+      MAX_STATE_DIR: path.join(root, "state"),
       PROBE_EVENTS: path.join(root, "events"),
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "aurotrone@2026.8.1",
-      AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: path.join(root, "runtime"),
-      AUROTRONE_UPGRADE_SURVIVOR_SUMMARY_JSON: path.join(root, "artifacts", "summary.json"),
+      MAX_UPGRADE_SURVIVOR_BASELINE: "max@2026.8.1",
+      MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: path.join(root, "runtime"),
+      MAX_UPGRADE_SURVIVOR_SUMMARY_JSON: path.join(root, "artifacts", "summary.json"),
       ...env,
     },
   });
@@ -63,9 +63,9 @@ describe("upgrade survivor config parking", () => {
   ])(
     "isolates published auth setup and restores the migration specimen (install=$installStatus, stop=$stopStatus, active=$activeStatus)",
     ({ installStatus, stopStatus, activeStatus }) => {
-      const { root, read, executable } = makeFixture("aurotrone-published-auth-parking-");
+      const { root, read, executable } = makeFixture("max-published-auth-parking-");
       const stateDir = path.join(root, "state");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       const capturePath = path.join(root, "service-config.json");
       mkdirSync(stateDir);
       const auth = {
@@ -112,9 +112,9 @@ process.exit(child.status ?? 1);
 `,
       );
       const script = `${noops("install_update_restart_systemctl_shim", "check_gateway_status", "assert_prepublish_fixture_idle", "assert_baseline_state")}
-aurotrone_e2e_probe_tcp() { [ -f "$PROBE_LIVE" ]; }
+max_e2e_probe_tcp() { [ -f "$PROBE_LIVE" ]; }
 run_update_restart_probe_gateway() {
-  cp "$AUROTRONE_CONFIG_PATH" "$PROBE_CAPTURE"
+  cp "$MAX_CONFIG_PATH" "$PROBE_CAPTURE"
   touch "$PROBE_INSTALLED" "$PROBE_LIVE"
   return "$PROBE_INSTALL_STATUS"
 }
@@ -123,10 +123,10 @@ prepare_update_restart_probe || probe_status=$?
 exit "$probe_status"
 `;
       const result = runPublished(root, script, {
-        AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: "auto-auth",
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_UPGRADE_SURVIVOR_CONFIG_PARKING_HELPER: parkingWrapper,
-        AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: "",
+        MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: "auto-auth",
+        MAX_CONFIG_PATH: configPath,
+        MAX_UPGRADE_SURVIVOR_CONFIG_PARKING_HELPER: parkingWrapper,
+        MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: "",
         PROBE_CAPTURE: capturePath,
         PROBE_LIVE: path.join(root, "live"),
         PROBE_STOP_STATUS: String(stopStatus),
@@ -152,10 +152,10 @@ exit "$probe_status"
           reload: { mode: "off" },
         },
       });
-      const snapshot = path.join(root, "runtime", "baseline-authored-aurotrone.json");
+      const snapshot = path.join(root, "runtime", "baseline-authored-max.json");
       const events = read("events");
       if (stopped) {
-        expect(events).toContain("--user stop aurotrone-gateway.service\n");
+        expect(events).toContain("--user stop max-gateway.service\n");
         expect(events).toContain("restore-offline\n");
         expect(events).not.toContain("restore-live");
         expect(readFileSync(configPath, "utf8")).toBe(authoredConfig);
@@ -178,25 +178,25 @@ exit "$probe_status"
   ] as const)(
     "requires prepared service readiness before the final updater (start=%s, ready=%s, active=%s, mutation=%s, scenario=%s)",
     (startStatus, readyStatus, activeStatus, mutation, scenario) => {
-      const { root, read, executable } = makeFixture("aurotrone-repaired-service-start-");
+      const { root, read, executable } = makeFixture("max-repaired-service-start-");
       executable(
         "systemctl",
         `#!/usr/bin/env bash
-[ "$*" != '--user is-active --quiet aurotrone-gateway.service' ] || exit "$PROBE_ACTIVE_STATUS"
+[ "$*" != '--user is-active --quiet max-gateway.service' ] || exit "$PROBE_ACTIVE_STATUS"
 printf '%s\\n' "$*" >>"$PROBE_EVENTS"
 # Stopping an inactive unit succeeds; PROBE_ACTIVE_STATUS models the state after stop.
-[ "$*" != '--user stop aurotrone-gateway.service' ] || exit 0
-[ "$*" = '--user start aurotrone-gateway.service' ] || exit 97
+[ "$*" != '--user stop max-gateway.service' ] || exit 0
+[ "$*" = '--user start max-gateway.service' ] || exit 97
 printf 'synthetic start diagnostic\\n' >&2
 [ "$PROBE_START_STATUS" -eq 0 ] || exit "$PROBE_START_STATUS"
-printf '42\\n' >"$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE"
+printf '42\\n' >"$MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE"
 case "$PROBE_MUTATION" in
-  unit) printf 'changed' >>"$HOME/.config/systemd/user/aurotrone-gateway.service" ;;
-  env) printf 'changed' >>"$AUROTRONE_STATE_DIR/gateway.systemd.env" ;;
+  unit) printf 'changed' >>"$HOME/.config/systemd/user/max-gateway.service" ;;
+  env) printf 'changed' >>"$MAX_STATE_DIR/gateway.systemd.env" ;;
 esac
 `,
       );
-      executable("aurotrone", "#!/usr/bin/env bash\nexit 98\n");
+      executable("max", "#!/usr/bin/env bash\nexit 98\n");
       const redactor = path.join(root, "redactor.mjs");
       writeFileSync(
         redactor,
@@ -207,14 +207,14 @@ export const { redactSensitiveText } = await tsImport(${JSON.stringify(path.reso
       const result = runPublished(
         root,
         `update_repair_required=0
-mkdir -p "$HOME/.config/systemd/user" "$AUROTRONE_STATE_DIR"
-printf 'original unit\\n' >"$HOME/.config/systemd/user/aurotrone-gateway.service"
-printf 'original env\\n' >"$AUROTRONE_STATE_DIR/gateway.systemd.env"
-printf 'original dotenv\\n' >"$AUROTRONE_STATE_DIR/.env"
-printf 'baseline timeline\\n' >"$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG"
+mkdir -p "$HOME/.config/systemd/user" "$MAX_STATE_DIR"
+printf 'original unit\\n' >"$HOME/.config/systemd/user/max-gateway.service"
+printf 'original env\\n' >"$MAX_STATE_DIR/gateway.systemd.env"
+printf 'original dotenv\\n' >"$MAX_STATE_DIR/.env"
+printf 'baseline timeline\\n' >"$MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG"
 : >"$PROBE_EVENTS"
-aurotrone_e2e_probe_tcp() { return 1; }
-aurotrone_e2e_wait_gateway_ready() {
+max_e2e_probe_tcp() { return 1; }
+max_e2e_wait_gateway_ready() {
   printf 'readiness\\n' >>"$PROBE_EVENTS"
   return "$PROBE_READY_STATUS"
 }
@@ -233,7 +233,7 @@ node() {
   if [ "$#" -eq 3 ] && [ "$1" = scripts/e2e/lib/upgrade-survivor/assertions.mjs ] && [ "$2" = assert-restart-serving-turn ]; then
     printf 'serving-turn\\n' >>"$PROBE_EVENTS"
   elif [ "$#" -eq 2 ] && [ "$2" = assert-state ]; then
-    [ "\${AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE:-survival}" = post-inference ] || return 96
+    [ "\${MAX_UPGRADE_SURVIVOR_ASSERT_STAGE:-survival}" = post-inference ] || return 96
     printf 'volume-state\\n' >>"$PROBE_EVENTS"
   elif [ "$#" -ge 2 ] && [ "$2" = volume-doctor-budget ]; then
     printf '60'
@@ -248,8 +248,8 @@ assert_survival() {
 probe_status=0
 repair_fixture_plugin_consent || probe_status=$?
 if [ "$SCENARIO" = sqlite-volume ] && [ "$probe_status" -eq 0 ]; then
-aurotrone_e2e_maybe_timeout() {
-  [ "$#" -eq 5 ] && [ "$2" = aurotrone ] && [ "$3" = doctor ] && [ "$4" = --fix ] && [ "$5" = --non-interactive ] || return 95
+max_e2e_maybe_timeout() {
+  [ "$#" -eq 5 ] && [ "$2" = max ] && [ "$3" = doctor ] && [ "$4" = --fix ] && [ "$5" = --non-interactive ] || return 95
   printf 'volume-doctor\\n' >>"$PROBE_EVENTS"
 }
   assert_volume_idempotence || probe_status=$?
@@ -257,10 +257,10 @@ fi
 exit "$probe_status"
 `,
         {
-          AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: "auto-auth",
-          AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: scenario,
-          AUROTRONE_AUROHUB_URL: "",
-          AUROTRONE_E2E_REDACTOR_MODULE: redactor,
+          MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: "auto-auth",
+          MAX_UPGRADE_SURVIVOR_SCENARIO: scenario,
+          MAX_AUROHUB_URL: "",
+          MAX_E2E_REDACTOR_MODULE: redactor,
           PROBE_ACTIVE_STATUS: String(activeStatus),
           PROBE_MUTATION: mutation,
           PROBE_START_STATUS: String(startStatus),
@@ -273,15 +273,15 @@ exit "$probe_status"
           : activeStatus || 1;
       expect(result.status, result.stdout + result.stderr).toBe(expected);
       expect(read("events").trimEnd().split("\n").filter(Boolean)).toEqual([
-        "--user stop aurotrone-gateway.service",
+        "--user stop max-gateway.service",
         ...(activeStatus !== 3
           ? []
           : startStatus || mutation !== "none"
-            ? ["--user start aurotrone-gateway.service"]
+            ? ["--user start max-gateway.service"]
             : readyStatus
-              ? ["--user start aurotrone-gateway.service", "readiness"]
+              ? ["--user start max-gateway.service", "readiness"]
               : [
-                  "--user start aurotrone-gateway.service",
+                  "--user start max-gateway.service",
                   "readiness",
                   "authenticated",
                   "update",
@@ -324,7 +324,7 @@ exit "$probe_status"
   );
 
   it("propagates guarded restart survival failure", () => {
-    const root = tempDirs.make("aurotrone-survivor-guarded-assertion-");
+    const root = tempDirs.make("max-survivor-guarded-assertion-");
     const result = runPublished(
       root,
       `SCENARIO=base
@@ -332,7 +332,7 @@ UPDATE_RESTART_MODE=auto-auth
 update_repair_required=0
 candidate_version=2026.9.3
 baseline_version=2026.9.2
-AUROTRONE_AUROHUB_URL=fixture
+MAX_AUROHUB_URL=fixture
 ${noops("stop_update_restart_probe_gateway", "prepare_restart_inference", "prepare_restart_plugin_release_selectors", "install_update_restart_systemctl_shim", "run_update_restart_probe_gateway", "check_gateway_status", "update_candidate", "assert_managed_membership_warning")}
 prepare_restart_fixture() { restart_fixture_package=/tmp/fixture.tgz; restart_fixture_version=2026.9.3; }
 node() { if [ "$#" -ge 2 ] && [ "$2" = assert-restart-serving-turn ]; then return 47; fi; }
@@ -343,7 +343,7 @@ repair_fixture_plugin_consent || probe_status=$?
 exit "$probe_status"
 `,
       {
-        AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "aurotrone@2026.9.2",
+        MAX_UPGRADE_SURVIVOR_BASELINE: "max@2026.9.2",
         PROBE_SIDE_EFFECT: path.join(root, "continued"),
       },
     );
@@ -354,7 +354,7 @@ exit "$probe_status"
   it.each([false, true])(
     "preserves phase failure without disabling normal errexit (conditional=%s)",
     (conditional) => {
-      const root = tempDirs.make("aurotrone-survivor-phase-failure-");
+      const root = tempDirs.make("max-survivor-phase-failure-");
       const result = runPublished(
         root,
         `handler() {
@@ -381,9 +381,9 @@ ${conditional ? 'probe_status=0; phase preparation handler || probe_status=$?; e
   ])(
     "parks companion inspection and restores authored bytes (install=$installStatus, inspect=$inspectStatus)",
     ({ installStatus, inspectStatus }) => {
-      const { root, bin: binDir, executable } = makeFixture("aurotrone-companion-install-failure-");
-      const configPath = path.join(root, "aurotrone.json");
-      const invocationPath = path.join(root, "aurotrone-invocations");
+      const { root, bin: binDir, executable } = makeFixture("max-companion-install-failure-");
+      const configPath = path.join(root, "max.json");
+      const invocationPath = path.join(root, "max-invocations");
       const runnerPath = path.join(root, "run-companion-install.sh");
       const authoredConfig =
         '{"channels":{"discord":{"dm":{"policy":"allowlist","allowFrom":["123"]}}}}\n';
@@ -391,23 +391,23 @@ ${conditional ? 'probe_status=0; phase preparation handler || probe_status=$?; e
       const functionSource = shellFunction(
         SURVIVOR_SCRIPT_PATH,
         "install_companion_plugins",
-        "\naurotrone_e2e_eval_test_state_from_b64",
+        "\nmax_e2e_eval_test_state_from_b64",
       );
       const fixtureCommandSource = shellFunction(
         E2E_INSTANCE_SCRIPT_PATH,
-        "aurotrone_e2e_fixture_plugin_command",
-        "aurotrone_e2e_enable_aurotrone_cli_timeout",
+        "max_e2e_fixture_plugin_command",
+        "max_e2e_enable_max_cli_timeout",
       );
       executable(
-        "aurotrone",
+        "max",
         `#!/usr/bin/env bash
 set -euo pipefail
 count=0
-if [ -f "$AUROTRONE_INVOCATION_PATH" ]; then
-  count="$(cat "$AUROTRONE_INVOCATION_PATH")"
+if [ -f "$MAX_INVOCATION_PATH" ]; then
+  count="$(cat "$MAX_INVOCATION_PATH")"
 fi
 count=$((count + 1))
-printf '%s' "$count" >"$AUROTRONE_INVOCATION_PATH"
+printf '%s' "$count" >"$MAX_INVOCATION_PATH"
 if [ "$count" -eq 2 ]; then
   exit "$PROBE_INSTALL_STATUS"
 fi
@@ -419,8 +419,8 @@ fi
 set -euo pipefail
 case "$1" in
   scripts/e2e/lib/upgrade-survivor/assertions.mjs)
-    cp "$AUROTRONE_CONFIG_PATH" "$PROBE_INSPECT_CONFIG"
-    "$PROBE_NODE" -e 'const config = require(process.env.AUROTRONE_CONFIG_PATH); if (config.channels || config.plugins?.enabled !== false) process.exit(37);'
+    cp "$MAX_CONFIG_PATH" "$PROBE_INSPECT_CONFIG"
+    "$PROBE_NODE" -e 'const config = require(process.env.MAX_CONFIG_PATH); if (config.channels || config.plugins?.enabled !== false) process.exit(37);'
     exit "$PROBE_INSPECT_STATUS" ;;
   unused) exit 0 ;;
   *) exec "$PROBE_NODE" "$@" ;;
@@ -441,13 +441,13 @@ install_companion_plugins
         encoding: "utf8",
         env: {
           ...process.env,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_INVOCATION_PATH: invocationPath,
-          AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root,
-          AUROTRONE_UPGRADE_SURVIVOR_CONFIG_PARKING_HELPER: SCRIPT_PATH,
-          AUROTRONE_UPGRADE_SURVIVOR_AUROHUB_FIXTURE_SERVER: "unused",
-          AUROTRONE_AUROHUB_URL: "http://fixture.invalid",
-          AUROTRONE_E2E_LAST_FIXTURE_PLUGIN_CAPABILITY_CONSENT_SUPPORTED: "1",
+          MAX_CONFIG_PATH: configPath,
+          MAX_INVOCATION_PATH: invocationPath,
+          MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root,
+          MAX_UPGRADE_SURVIVOR_CONFIG_PARKING_HELPER: SCRIPT_PATH,
+          MAX_UPGRADE_SURVIVOR_AUROHUB_FIXTURE_SERVER: "unused",
+          MAX_AUROHUB_URL: "http://fixture.invalid",
+          MAX_E2E_LAST_FIXTURE_PLUGIN_CAPABILITY_CONSENT_SUPPORTED: "1",
           PROBE_NODE: process.execPath,
           PROBE_INSPECT_CONFIG: path.join(root, "inspect-config.json"),
           PROBE_INSTALL_STATUS: String(installStatus),

@@ -5,7 +5,7 @@ const event = z
   .object({
     sessionId: text.min(1),
     ts: z.number().finite(),
-    sourceScope: z.literal("aurotrone"),
+    sourceScope: z.literal("max"),
     sourceProcess: text,
     protocol: z.enum(["http", "https", "sse", "ws", "wss", "connect"]),
     direction: z.enum(["outbound", "inbound", "local"]),
@@ -46,7 +46,7 @@ export const debugProxyCaptureWriteCommandSchema = z.discriminatedUnion("type", 
           startedAt: z.number().finite(),
           endedAt: z.number().finite().optional(),
           mode: text,
-          sourceScope: z.literal("aurotrone"),
+          sourceScope: z.literal("max"),
           sourceProcess: text,
           proxyUrl: text.optional(),
         })

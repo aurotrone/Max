@@ -30,7 +30,7 @@ import { buildAggregatesFromSessions, usageMessages, usageTotals } from "./view.
 
 afterEach(cleanupUsagePageTest);
 const changedExportMessage =
-  "Export: Aurotrone couldn’t confirm that the export matches the Usage report. Select Refresh, then export again.";
+  "Export: Max couldn’t confirm that the export matches the Usage report. Select Refresh, then export again.";
 const sortedKeys = (labels: string[]) =>
   labels.map((label) => `agent:main:${label}`).toSorted((a, b) => a.localeCompare(b));
 

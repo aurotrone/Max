@@ -19,10 +19,10 @@ test.each([
 ] as const)("guided sender: %s / %s / %s", (layout, rendering, modelPrompt, count) => {
   const result = run(
     `
-export AUROTRONE_ONBOARD_SCENARIO_SOURCE_ONLY=1 AUROTRONE_ONBOARD_E2E_TMPDIR="$CASE_ROOT"
+export MAX_ONBOARD_SCENARIO_SOURCE_ONLY=1 MAX_ONBOARD_E2E_TMPDIR="$CASE_ROOT"
 source scripts/e2e/lib/onboard/scenario.sh
 export WIZARD_LOG_PATH="$CASE_ROOT/prompts.log"
-prompts=("Help make Aurotrone better?")
+prompts=("Help make Max better?")
 [[ "$LAYOUT" != team ]] || prompts+=($'\\e[36mWhat would you like to create?\\e[39m\\n● One agent\\n○ A small team')
 prompts+=("What should we call your first agent?" "How should I set things up?")
 case "$MODEL_PROMPT" in

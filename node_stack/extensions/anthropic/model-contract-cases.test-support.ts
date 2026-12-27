@@ -1,8 +1,8 @@
 import type {
   ProviderResolveDynamicModelContext,
   ProviderRuntimeModel,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/plugin-entry";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { expect } from "vitest";
 
 type Claude5ContractCase = {

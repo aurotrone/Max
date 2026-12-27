@@ -15,25 +15,25 @@ it.each([
   ["format", {}, true],
   ["format", { CI: "true" }, false],
   ["format", { CI: "false" }, true],
-  ["format", { AUROTRONE_FORMAT_TOOL: "oxfmt" }, false],
-  ["format", { AUROTRONE_FORMAT_TOOL: "bun" }, true],
-  ["format", { CI: "true", AUROTRONE_FORMAT_TOOL: "bun" }, true],
+  ["format", { MAX_FORMAT_TOOL: "oxfmt" }, false],
+  ["format", { MAX_FORMAT_TOOL: "bun" }, true],
+  ["format", { CI: "true", MAX_FORMAT_TOOL: "bun" }, true],
   ["lint", {}, true],
   ["lint", { CI: "false" }, true],
-  ["lint", { AUROTRONE_LINT_TOOL: "oxlint" }, false],
+  ["lint", { MAX_LINT_TOOL: "oxlint" }, false],
   ["lint", { CI: "true" }, false],
-  ["lint", { AUROTRONE_LINT_TOOL: "bun", PATH: "/usr/bin" }, true],
-  ["format", { AUROTRONE_FORMAT_TOOL: "bun" }, "error", false],
+  ["lint", { MAX_LINT_TOOL: "bun", PATH: "/usr/bin" }, true],
+  ["format", { MAX_FORMAT_TOOL: "bun" }, "error", false],
   ["format", {}, false, false],
   ["lint", {}, false, false],
-  ["lint", { AUROTRONE_LINT_TOOL: "bun" }, "error", false],
+  ["lint", { MAX_LINT_TOOL: "bun" }, "error", false],
 ] as const)("selects %s for %j", (kind, env, bun, availability?: boolean) => {
   const available = availability ?? true;
   const resolvePinnedBun = vi.fn(() => (available ? pinnedBun : unavailable));
   const notice = vi.fn();
   const run = () => resolveDevTool(kind, env, { resolvePinnedBun, notice });
   if (bun === "error") {
-    expect(run).toThrow(`AUROTRONE_${kind.toUpperCase()}_TOOL=bun: unavailable`);
+    expect(run).toThrow(`MAX_${kind.toUpperCase()}_TOOL=bun: unavailable`);
     expect(notice).not.toHaveBeenCalled();
     return;
   }
@@ -48,7 +48,7 @@ it.each([
         ? { command: process.execPath, args: [path.resolve("node_modules/oxfmt/bin/oxfmt")] }
         : { command: path.resolve("node_modules/.bin/oxlint"), args: [] },
     );
-    expect(notice).toHaveBeenCalledExactlyOnceWith(`[aurotrone] unavailable; using ${fallback}.`);
+    expect(notice).toHaveBeenCalledExactlyOnceWith(`[max] unavailable; using ${fallback}.`);
   }
   if (kind === "lint" && bun) {
     expect(tool.args).toEqual(["lint", "--no-script"]);
@@ -57,8 +57,8 @@ it.each([
 });
 
 it("rejects an invalid override", () => {
-  const invalid = () => resolveDevTool("format", { AUROTRONE_FORMAT_TOOL: "typo" });
-  expect(invalid).toThrow("AUROTRONE_FORMAT_TOOL must be bun or oxfmt");
+  const invalid = () => resolveDevTool("format", { MAX_FORMAT_TOOL: "typo" });
+  expect(invalid).toThrow("MAX_FORMAT_TOOL must be bun or oxfmt");
 });
 it.each([
   ["bun", "export const value=1;", "process.exit(0);"],
@@ -76,8 +76,8 @@ it.each([
     env: {
       ...process.env,
       CI: "true",
-      AUROTRONE_FORMAT_TOOL: override,
-      AUROTRONE_BUN_PATH: node,
+      MAX_FORMAT_TOOL: override,
+      MAX_BUN_PATH: node,
     },
   });
   expect(result.status).toBe(1);
@@ -105,17 +105,17 @@ describe("lint parity", () => {
       writeFileSync(path.join(root, "lint"), "console.log('{\"diagnostics\":[]}');");
       const result = spawnSync(
         resolveTestNodeExecPath(),
-        [path.resolve("scripts/run-oxlint.mjs"), "--aurotrone-focused-config", "file.ts"],
+        [path.resolve("scripts/run-oxlint.mjs"), "--max-focused-config", "file.ts"],
         {
           cwd: root,
           encoding: "utf8",
           env: {
             ...process.env,
             CI: "true",
-            AUROTRONE_LINT_TOOL: override,
-            AUROTRONE_BUN_PATH: resolveTestNodeExecPath(),
-            AUROTRONE_CI_STATIC_EVIDENCE: "1",
-            AUROTRONE_CI_STATIC_EVIDENCE_ID: evidenceId,
+            MAX_LINT_TOOL: override,
+            MAX_BUN_PATH: resolveTestNodeExecPath(),
+            MAX_CI_STATIC_EVIDENCE: "1",
+            MAX_CI_STATIC_EVIDENCE_ID: evidenceId,
           },
         },
       );

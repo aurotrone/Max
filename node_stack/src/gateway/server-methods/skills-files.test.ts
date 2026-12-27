@@ -3,7 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createCanonicalFixtureSkill } from "../../skills/test-support/test-helpers.js";
 import type { SkillEntry } from "../../skills/types.js";
 import { skillsFilesHandlers } from "./skills-files.js";
@@ -19,7 +19,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let directory: string;
 let skillDir: string;
 let skillPath: string;
-let config: AurotroneConfig;
+let config: MaxConfig;
 let entries: [SkillEntry];
 const content =
   "---\nname: release-notes\ndescription: Write clear release notes.\n---\n# Release notes\n";
@@ -47,7 +47,7 @@ beforeEach(async () => {
     description: "Write clear release notes.",
     filePath: skillPath,
     baseDir: skillDir,
-    source: "aurotrone-managed",
+    source: "max-managed",
   });
   entries = [{ frontmatter: {}, skill }];
   discovered.mockResolvedValue({ entries });
@@ -88,7 +88,7 @@ it("allows directory aliases and only bundled hardlinks, with bounded reads", as
     await link(privateFile, skillPath);
     expect((await read()).ok).toBe(false);
   }
-  entries[0].skill.source = "aurotrone-bundled";
+  entries[0].skill.source = "max-bundled";
   expect((await read()).ok).toBe(true);
   await fs.writeFile(skillPath, "x".repeat(256_001));
   expect((await read()).ok).toBe(false);

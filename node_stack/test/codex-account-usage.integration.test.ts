@@ -2,13 +2,13 @@ import "../src/test-utils/prepare-compiled-subprocesses.js";
 import { afterEach, expect, it, vi } from "vitest";
 import { loadCodexAccountUsageTestFixture } from "../extensions/codex/test-api.js";
 import type { OAuthCredential } from "../src/agents/auth-profiles/types.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import type { GatewayRequestHandlerOptions } from "../src/gateway/server-methods/types.js";
 import { connectUserModelAccountAsync } from "../src/state/user-model-account-operations.js";
 import { connectUserModelAccount } from "../src/state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../src/state/user-profiles.js";
 import { observeMainThreadSql } from "../src/test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../src/test-utils/max-test-state.js";
 
 const { createCodexAccountUsageTestFixture } = await loadCodexAccountUsageTestFixture();
 
@@ -17,10 +17,10 @@ afterEach(() => vi.restoreAllMocks());
 it.each([false, true])(
   "uses personal account authority without main-thread SQL (reconnect: %s)",
   async (reconnect) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const { handleCodexAccountUsage, readCodexAppServerUsage } =
         createCodexAccountUsageTestFixture();
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: { entries: { main: {} } },
         plugins: { enabled: false },
       };

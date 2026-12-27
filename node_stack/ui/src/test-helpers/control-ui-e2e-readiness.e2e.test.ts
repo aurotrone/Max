@@ -31,7 +31,7 @@ suite.define(() => {
       const gateway = await installMockGateway(page);
       await page.goto(`${suite.server.baseUrl}new`);
       await page.evaluate(() => {
-        const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
+        const mock = (window as MockGatewayWindow).maxControlUiE2eGateway;
         if (!mock) {
           throw new Error("Mock Gateway is not installed");
         }
@@ -64,23 +64,23 @@ suite.define(() => {
     await suite.withPage({}, async ({ page }) => {
       await page.setContent(
         '<div id="pending-confirm"></div>' +
-          '<aurotrone-modal-dialog id="details"><dialog open>Channel details</dialog></aurotrone-modal-dialog>' +
+          '<max-modal-dialog id="details"><dialog open>Channel details</dialog></max-modal-dialog>' +
           '<button id="publish">Render confirmation</button>',
       );
       await page.evaluate((content) => {
         document.querySelector("#publish")!.addEventListener("click", () => {
           document.querySelector("#pending-confirm")!.innerHTML =
-            '<aurotrone-modal-dialog id="confirmation"><dialog open>' +
+            '<max-modal-dialog id="confirmation"><dialog open>' +
             '<div class="' +
             content +
             '"><div>Confirm logout</div>' +
-            "<button>Cancel</button><button>Logout</button></div></dialog></aurotrone-modal-dialog>";
+            "<button>Cancel</button><button>Logout</button></div></dialog></max-modal-dialog>";
         });
       }, contentClass);
       expect(await page.locator("." + contentClass).count()).toBe(0);
       const ready = waitForConfirmModal(
         page,
-        page.locator("aurotrone-modal-dialog").filter({ has: page.locator("." + contentClass) }),
+        page.locator("max-modal-dialog").filter({ has: page.locator("." + contentClass) }),
       );
       await page.getByRole("button", { name: "Render confirmation", exact: true }).click();
       const confirmation = await ready;
@@ -102,12 +102,12 @@ suite.define(() => {
     async ({ mode, stale }) => {
       await suite.withPage({}, async ({ page }) => {
         await page.setContent(
-          '<aurotrone-chat-pane class="chat-pane-cache__pane--active"></aurotrone-chat-pane>' +
+          '<max-chat-pane class="chat-pane-cache__pane--active"></max-chat-pane>' +
             '<button id="publish">Render panel controls</button>',
         );
         await page.evaluate(
           ({ presentation, previous }) => {
-            const pane = document.querySelector("aurotrone-chat-pane")!;
+            const pane = document.querySelector("max-chat-pane")!;
             const renderControls = (mobile: boolean) => {
               pane.innerHTML = mobile
                 ? '<div class="agent-chat__header--mobile"><button aria-expanded="false">Panels</button>' +
@@ -133,7 +133,7 @@ suite.define(() => {
           },
           { presentation: mode, previous: stale },
         );
-        const pane = page.locator("aurotrone-chat-pane");
+        const pane = page.locator("max-chat-pane");
         const target =
           mode === "mobile"
             ? pane.locator(".agent-chat__header--mobile")
@@ -179,7 +179,7 @@ suite.define(() => {
           expect(await row.count()).toBe(0);
         }
         expect(navigated).toBe(false);
-        expect(await page.evaluate(() => window.aurotroneControlUi?.snapshot().rosterReady)).toBe(
+        expect(await page.evaluate(() => window.maxControlUi?.snapshot().rosterReady)).toBe(
           false,
         );
         await gateway.resolveDeferred("sessions.list");
@@ -188,11 +188,11 @@ suite.define(() => {
         await expect
           .poll(() =>
             page.evaluate(() => {
-              const snapshot = window.aurotroneControlUi?.snapshot();
+              const snapshot = window.maxControlUi?.snapshot();
               return {
                 ...snapshot,
                 published:
-                  document.querySelector("aurotrone-app")?.getAttribute("data-aurotrone-ready") ===
+                  document.querySelector("max-app")?.getAttribute("data-max-ready") ===
                   String(snapshot?.generation),
               };
             }),
@@ -237,7 +237,7 @@ suite.define(() => {
       await navigateToControlUiSession(page, key);
       await page.getByText("Navigated after reloading.", { exact: true }).waitFor();
       expect(requests).toHaveLength(1);
-      expect(await page.evaluate(() => window.aurotroneControlUi?.snapshot().sessionKey)).toBe(key);
+      expect(await page.evaluate(() => window.maxControlUi?.snapshot().sessionKey)).toBe(key);
     });
   });
 
@@ -260,7 +260,7 @@ suite.define(() => {
         await page.locator(`[data-session-key="${key}"] .sidebar-recent-session__link`).click();
         await page.getByText("Ready before diagnostics.", { exact: true }).waitFor();
         await openChatSidePanelType(page, "Terminal");
-        const terminal = page.locator("aurotrone-terminal-panel");
+        const terminal = page.locator("max-terminal-panel");
         await terminal.locator(".tp-host canvas").waitFor();
         if (offline) {
           await gateway.setOnline(false);
@@ -275,7 +275,7 @@ suite.define(() => {
           await navigateToControlUiSession(page, key);
         }
         await expect
-          .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot()), { timeout })
+          .poll(() => page.evaluate(() => window.maxControlUi?.snapshot()), { timeout })
           .toMatchObject({
             ready: true,
             booted: true,

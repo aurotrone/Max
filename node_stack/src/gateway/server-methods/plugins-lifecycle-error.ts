@@ -16,9 +16,9 @@ import {
 } from "../../plugins/lifecycle.js";
 import { ManagedPluginLifecycleError } from "../../plugins/management-lifecycle-error.js";
 import {
-  AurotroneStateLeaseAcquisitionError,
-  AurotroneStateLeaseError,
-} from "../../state/aurotrone-state-lease-error.js";
+  MaxStateLeaseAcquisitionError,
+  MaxStateLeaseError,
+} from "../../state/max-state-lease-error.js";
 
 export function pluginLifecycleError(
   caught: unknown,
@@ -34,7 +34,7 @@ export function pluginLifecycleError(
 ) {
   if (
     !entered &&
-    caught instanceof AurotroneStateLeaseAcquisitionError &&
+    caught instanceof MaxStateLeaseAcquisitionError &&
     caught.outcome.kind === "held"
   ) {
     return errorShape(
@@ -44,8 +44,8 @@ export function pluginLifecycleError(
     );
   }
   const error =
-    caught instanceof AurotroneStateLeaseError &&
-    caught.code === "AUROTRONE_STATE_LEASE_ABORTED" &&
+    caught instanceof MaxStateLeaseError &&
+    caught.code === "MAX_STATE_LEASE_ABORTED" &&
     signal?.aborted &&
     caught.cause === signal.reason
       ? signal.reason

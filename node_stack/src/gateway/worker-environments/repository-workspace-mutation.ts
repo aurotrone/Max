@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { retainPreparedSessionSharingFacts } from "../../config/sessions/session-accessor.sqlite-entry-cache-publication-state.js";
 import { projectSessionSharingEntry } from "../../config/sessions/session-accessor.sqlite-entry-cache.types.js";
 import { captureSessionEntryCurrentRead } from "../../config/sessions/session-entry-current-runtime.js";
@@ -8,8 +8,8 @@ import { withSessionEntryReadOnlyInWorker } from "../../config/sessions/session-
 import { captureSessionEntryMetadataRead } from "../../config/sessions/session-entry-source-authority.js";
 import { prepareSessionSourceAuthority } from "../../config/sessions/session-source-authority.js";
 import { resolveSessionStorePathForScope } from "../../config/sessions/session-store-path.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-resources.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { assertRepositoryWorkspaceDiskIdentity } from "../../state/session-repository-workspaces.authority.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import type { SessionRepositoryWorkspaceRecord } from "../../state/session-repository-workspaces.types.js";
@@ -62,7 +62,7 @@ export function createRepositoryWorkspaceMutationService(options: {
         throw new Error("Repository child export requires its original disk");
       }
       const store = getSessionRepositoryWorkspaceStore();
-      const source = captureAurotroneStateWorkerContext({ path: store.path });
+      const source = captureMaxStateWorkerContext({ path: store.path });
       return await options.workspaceOperations.run(authority.environmentId, async () => {
         const currentSource = await prepareSessionSourceAuthority(params.assertCurrent);
         let child: SessionRepositoryWorkspaceRecord | undefined;
@@ -191,7 +191,7 @@ export function createRepositoryWorkspaceMutationService(options: {
               sessionKey: scope.sessionKey,
               acquiring: true,
             });
-            unregister = registerAurotroneAgentDatabaseAsyncResource({
+            unregister = registerMaxAgentDatabaseAsyncResource({
               ...database,
               revoke: release,
               close: async () => release(),

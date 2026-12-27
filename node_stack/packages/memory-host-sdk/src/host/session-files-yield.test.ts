@@ -98,7 +98,7 @@ describe("buildSessionEntry responsiveness", () => {
             ? [
                 {
                   type: "custom",
-                  customType: "aurotrone:bootstrap-context:full",
+                  customType: "max:bootstrap-context:full",
                   data: { runId: "dreaming-narrative-observer-settlement" },
                 },
               ]

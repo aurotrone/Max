@@ -1,5 +1,5 @@
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { WebSocket, type RawData } from "ws";
 import { runQaGatewayFixture } from "./qa-gateway-cleanup.js";
 

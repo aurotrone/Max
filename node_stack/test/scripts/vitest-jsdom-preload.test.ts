@@ -1,5 +1,5 @@
 import { pathToFileURL } from "node:url";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { afterEach, expect, it } from "vitest";
 import { resolveTsxImport } from "../../scripts/lib/local-check-runtime.mts";
 import { createFixtureLifetime } from "../helpers/fixture-lifetime.js";
@@ -33,7 +33,7 @@ async function run(root: string, args: string[], signal: AbortSignal) {
 
 it("leaves inherited fork and thread preloads inert outside Vitest workers", ({ signal }) =>
   lifetime.run(async () => {
-    const root = lifetime.createTempDir("aurotrone-preload-descendants-");
+    const root = lifetime.createTempDir("max-preload-descendants-");
     const { write } = fixtureFiles(root);
     const child = write(
       "child.mjs",
@@ -71,7 +71,7 @@ it("leaves inherited fork and thread preloads inert outside Vitest workers", ({ 
 it("does not require an entrypoint for ordinary eval commands", ({ signal }) =>
   lifetime.run(async () => {
     const result = await run(
-      lifetime.createTempDir("aurotrone-preload-eval-"),
+      lifetime.createTempDir("max-preload-eval-"),
       ["--eval", "process.stdout.write('ok')"],
       signal,
     );
@@ -80,7 +80,7 @@ it("does not require an entrypoint for ordinary eval commands", ({ signal }) =>
 
 it("keeps runtime resolution failures fatal for recognized Vitest workers", ({ signal }) =>
   lifetime.run(async () => {
-    const root = lifetime.createTempDir("aurotrone-preload-invalid-worker-");
+    const root = lifetime.createTempDir("max-preload-invalid-worker-");
     const entrypoint = fixtureFiles(root).write(
       "vitest/dist/workers/forks.js",
       "throw new Error('worker must not start');",

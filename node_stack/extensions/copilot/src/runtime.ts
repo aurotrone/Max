@@ -1,6 +1,6 @@
 import type { CopilotClient, CopilotClientOptions } from "@microsoft/copilot-sdk";
-import type { AgentHarnessRuntimeArtifactBinding } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { toStringifiedError as toCopilotRuntimeError } from "aurotrone/plugin-sdk/error-runtime";
+import type { AgentHarnessRuntimeArtifactBinding } from "max/plugin-sdk/agent-harness-runtime";
+import { toStringifiedError as toCopilotRuntimeError } from "max/plugin-sdk/error-runtime";
 import {
   buildCopilotClientOptions,
   normalizeCopilotHome,

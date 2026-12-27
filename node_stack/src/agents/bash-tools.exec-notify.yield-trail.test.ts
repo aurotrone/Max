@@ -2,9 +2,9 @@ import "../test-utils/prepare-compiled-subprocesses.js";
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { addSession, markProcessAwaitedByYield } from "./bash-process-registry.js";
 import { createProcessSessionFixture } from "./bash-process-registry.test-helpers.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
@@ -22,11 +22,11 @@ vi.mock("../logger.js", async (importOriginal) => ({
 }));
 
 it("logs ids when a yielded session's command exit wake is handed to delivery", async () => {
-  await withAurotroneTestState({ label: "exec-yield-trail" }, async (state) => {
+  await withMaxTestState({ label: "exec-yield-trail" }, async (state) => {
     const sessionKey = "agent:main:exec-yield-trail";
     setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
-    openAurotroneStateDatabase({ env: state.env });
-    writeSessionEntry(openAurotroneAgentDatabase({ agentId: "main", env: state.env }), sessionKey, {
+    openMaxStateDatabase({ env: state.env });
+    writeSessionEntry(openMaxAgentDatabase({ agentId: "main", env: state.env }), sessionKey, {
       sessionId: "exec-yield-trail",
       updatedAt: Date.now(),
     });

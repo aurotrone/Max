@@ -14,7 +14,7 @@ import { reactivateCompletedSubagentSession } from "../../../gateway/session-sub
 import { onAgentEvent } from "../../../infra/agent-events.js";
 import { withPluginRuntimeGatewayRequestScope } from "../../../plugins/runtime/gateway-request-scope.js";
 import { ensureProfileForEmail } from "../../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { loadSubagentRegistryFromSqlite } from "./subagent-registry-state.fixture.test-support.js";
 import { completeSubagentRunWithRecovery, registerSubagentRun } from "./subagent-registry.js";
 import { resetSubagentRegistryForTests } from "./subagent-registry.test-helpers.js";
@@ -37,7 +37,7 @@ afterEach(async () => {
 });
 
 it("saves the spawning requester's restart source on the registered run", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     setRuntimeConfigSnapshot({});
     const profile = ensureProfileForEmail("spawn-requester@example.test");
     const requester = await createOperatorRecoveryFixture({
@@ -78,7 +78,7 @@ it("saves the spawning requester's restart source on the registered run", () =>
   }));
 
 it("records the newly admitted requester when a completed child starts a new task", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     setRuntimeConfigSnapshot({});
     const childSessionKey = "agent:main:subagent:new-requester";
     const make = async (name: string, scopes: string[]) =>

@@ -7,7 +7,7 @@ import { resolveConfigValue, resolveConfigValueUncached } from "./resolve-config
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-const TEST_ENV_KEY = "AUROTRONE_RESOLVE_CONFIG_VALUE_TEST";
+const TEST_ENV_KEY = "MAX_RESOLVE_CONFIG_VALUE_TEST";
 
 afterEach(() => {
   vi.unstubAllEnvs();

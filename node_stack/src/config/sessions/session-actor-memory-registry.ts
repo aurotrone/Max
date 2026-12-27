@@ -8,10 +8,10 @@ import type {
 } from "./session-actor-memory-owner-contract.js";
 
 const owners = resolveGlobalMap<string, MemorySessionActorOwner>(
-  Symbol.for("aurotrone.memorySessionActorOwners"),
+  Symbol.for("max.memorySessionActorOwners"),
 );
 const actorOwners = resolveGlobalSingleton(
-  Symbol.for("aurotrone.memorySessionActorHandles"),
+  Symbol.for("max.memorySessionActorHandles"),
   () => new WeakMap<SessionActor, MemorySessionActorOwner>(),
 );
 

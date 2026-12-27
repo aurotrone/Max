@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import {
   listSignalAliasDirectoryEntries,
@@ -7,7 +7,7 @@ import {
 } from "./aliases.js";
 
 const group = "group:VWATOdKF2hc8zdOS76q9tb0+5BI522e03QLDAq/9yPg=";
-function signalConfig(aliases: Record<string, string>): AurotroneConfig {
+function signalConfig(aliases: Record<string, string>): MaxConfig {
   return { channels: { signal: { aliases } } };
 }
 

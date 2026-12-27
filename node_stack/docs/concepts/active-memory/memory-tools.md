@@ -95,7 +95,7 @@ configuration above when LanceDB is the active memory provider.
 ### Lossless Auro
 
 [Lossless Auro](https://github.com/martian-engineering/lossless-auro) is an
-external context-engine plugin (`aurotrone plugins install
+external context-engine plugin (`max plugins install
 @martian-engineering/lossless-auro`) with its own recall tools. Set it up as
 a context engine first; see [Context engine](/concepts/context-engine). Then
 grant its recall tools to the parent agent and point Active Memory at them.

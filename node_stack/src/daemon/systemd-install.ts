@@ -87,8 +87,8 @@ import {
 } from "./systemd-unit.js";
 
 const SYSTEMD_GATEWAY_CREDENTIAL_KEYS = new Set([
-  "AUROTRONE_GATEWAY_TOKEN",
-  "AUROTRONE_GATEWAY_PASSWORD",
+  "MAX_GATEWAY_TOKEN",
+  "MAX_GATEWAY_PASSWORD",
 ]);
 
 function restrictSystemdArtifactMode(mode: number | undefined): number {
@@ -129,7 +129,7 @@ function removeSystemdInlineEnvironmentKeys(content: string, keys: ReadonlySet<s
 
 function removeLegacyGatewayVersionMetadata(content: string): string {
   const description =
-    /^Description=Aurotrone Gateway \((?:(profile: [^,)\r\n]+), )?v([^)\r\n]+)\)$/mu.exec(content);
+    /^Description=Max Gateway \((?:(profile: [^,)\r\n]+), )?v([^)\r\n]+)\)$/mu.exec(content);
   if (!description) {
     return content;
   }
@@ -154,20 +154,20 @@ function removeLegacyGatewayVersionMetadata(content: string): string {
     }
   }
   if (
-    inlineEnvironment.get("AUROTRONE_SERVICE_MARKER") !== GATEWAY_SERVICE_MARKER ||
-    inlineEnvironment.get("AUROTRONE_SERVICE_KIND") !== GATEWAY_SERVICE_KIND ||
-    inlineEnvironment.get("AUROTRONE_SERVICE_VERSION") !== description[2]
+    inlineEnvironment.get("MAX_SERVICE_MARKER") !== GATEWAY_SERVICE_MARKER ||
+    inlineEnvironment.get("MAX_SERVICE_KIND") !== GATEWAY_SERVICE_KIND ||
+    inlineEnvironment.get("MAX_SERVICE_VERSION") !== description[2]
   ) {
     return content;
   }
   const replacement = description[1]
-    ? `Description=Aurotrone Gateway (${description[1]})`
-    : "Description=Aurotrone Gateway";
+    ? `Description=Max Gateway (${description[1]})`
+    : "Description=Max Gateway";
   const refreshed =
     content.slice(0, description.index) +
     replacement +
     content.slice(description.index + description[0].length);
-  return removeSystemdInlineEnvironmentKeys(refreshed, new Set(["AUROTRONE_SERVICE_VERSION"]));
+  return removeSystemdInlineEnvironmentKeys(refreshed, new Set(["MAX_SERVICE_VERSION"]));
 }
 
 export async function refreshLegacySystemdServiceMetadata(
@@ -232,7 +232,7 @@ async function withSystemdInstall<T>(
   if (!target) {
     return await install(args);
   }
-  const env = { ...args.env, AUROTRONE_SYSTEMD_UNIT: target.unitName };
+  const env = { ...args.env, MAX_SYSTEMD_UNIT: target.unitName };
   return await withGatewayServiceOperationLock(env, async (assertCurrent) => {
     const environment = await resolveLegacySystemdInstallEnvironment(
       target,
@@ -488,7 +488,7 @@ async function writeSystemdUnit(
           {
             preserveExecDelegation:
               isUpdateOwnedGatewayServiceCommand() ||
-              isTruthyEnvValue(process.env.AUROTRONE_UPDATE_IN_PROGRESS),
+              isTruthyEnvValue(process.env.MAX_UPDATE_IN_PROGRESS),
           },
         );
         await publishUnit(unit);
@@ -705,18 +705,18 @@ export async function uninstallSystemdService({
       break;
     }
   }
-  const implicitGateway = !env.AUROTRONE_SYSTEMD_UNIT?.trim() && !isNodeSystemdEnvironment(env);
-  const defaultProfile = !resolveGatewayProfileSuffix(env.AUROTRONE_PROFILE);
+  const implicitGateway = !env.MAX_SYSTEMD_UNIT?.trim() && !isNodeSystemdEnvironment(env);
+  const defaultProfile = !resolveGatewayProfileSuffix(env.MAX_PROFILE);
   const profileUnit =
     implicitGateway && !fragmentPath && (!installed || defaultProfile)
       ? defaultProfile
-        ? "aurotrone.service"
-        : resolveLegacyGatewayProfileUnit(env.AUROTRONE_PROFILE)
+        ? "max.service"
+        : resolveLegacyGatewayProfileUnit(env.MAX_PROFILE)
       : undefined;
   const legacy = profileUnit && (await resolveLegacySystemdUninstallTarget(env, profileUnit));
   if (typeof legacy === "string") {
     throw new Error(
-      `Aurotrone left the old service unchanged. Check it with systemctl --user status ${profileUnit}`,
+      `Max left the old service unchanged. Check it with systemctl --user status ${profileUnit}`,
     );
   }
   const unitName = legacy?.unitName ?? selectedName;
@@ -761,7 +761,7 @@ export async function uninstallSystemdService({
         await uninstallUserSystemdGatewayUnit({
           env: {
             ...env,
-            AUROTRONE_SYSTEMD_UNIT: target.unitName,
+            MAX_SYSTEMD_UNIT: target.unitName,
             XDG_CONFIG_HOME: path.resolve(target.unitPath, "../../.."),
           },
           stdout,

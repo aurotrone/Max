@@ -1,9 +1,9 @@
-import { asOptionalObjectRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord as asRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveCoreToolFacts } from "./tool-catalog.js";
 import { isAutomationsToolName } from "./tools/automations-tool-name.js";
 import { isComputerObservationAction } from "./tools/computer-tool-shared.js";

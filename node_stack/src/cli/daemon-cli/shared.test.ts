@@ -33,19 +33,19 @@ describe("renderGatewayServiceStartHints", () => {
     const env: NodeJS.ProcessEnv = {};
     applyCliProfileEnv({ profile: "work", env });
     const existingHints = renderGatewayServiceStartHints(env);
-    const hints = renderGatewayServiceStartHints({ ...env, AUROTRONE_NIX_MODE: "1" });
+    const hints = renderGatewayServiceStartHints({ ...env, MAX_NIX_MODE: "1" });
 
     expect(hints[0]).toContain("Nix mode detected; service install is disabled.");
     expect(hints.slice(1)).toEqual(existingHints.slice(1));
-    expect(hints).toContain("aurotrone --profile work gateway start");
+    expect(hints).toContain("max --profile work gateway start");
   });
 
   it.each([
     {
       name: "the default profile",
       profile: "default",
-      installCommand: "aurotrone gateway install",
-      startCommand: "aurotrone gateway start",
+      installCommand: "max gateway install",
+      startCommand: "max gateway start",
     },
   ])(
     "recommends managed service commands for $name",
@@ -59,27 +59,27 @@ describe("renderGatewayServiceStartHints", () => {
     },
   );
 
-  it("prepends a single container restart hint when AUROTRONE_CONTAINER_HINT is set", () => {
+  it("prepends a single container restart hint when MAX_CONTAINER_HINT is set", () => {
     expect(
       renderGatewayServiceStartHints({
-        AUROTRONE_CONTAINER_HINT: "aurotrone-demo-container",
-        AUROTRONE_PROFILE: "work",
+        MAX_CONTAINER_HINT: "max-demo-container",
+        MAX_PROFILE: "work",
       } as NodeJS.ProcessEnv),
     ).toEqual([
-      "Restart the container or the service that manages it for aurotrone-demo-container.",
+      "Restart the container or the service that manages it for max-demo-container.",
     ]);
   });
 });
 
 describe("filterContainerGenericHints", () => {
-  it("drops the generic container foreground hint when AUROTRONE_CONTAINER_HINT is set", () => {
+  it("drops the generic container foreground hint when MAX_CONTAINER_HINT is set", () => {
     expect(
       filterContainerGenericHints(
         [
           "systemd user services are unavailable; install/enable systemd or run the gateway under your supervisor.",
-          "If you're in a container, run the gateway in the foreground instead of `aurotrone gateway`.",
+          "If you're in a container, run the gateway in the foreground instead of `max gateway`.",
         ],
-        { AUROTRONE_CONTAINER_HINT: "aurotrone-demo-container" } as NodeJS.ProcessEnv,
+        { MAX_CONTAINER_HINT: "max-demo-container" } as NodeJS.ProcessEnv,
       ),
     ).toStrictEqual([]);
   });

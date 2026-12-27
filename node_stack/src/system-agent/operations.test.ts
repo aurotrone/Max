@@ -11,7 +11,7 @@ import {
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { listSecretStoreEntries, readSecretStoreValue } from "../secrets/store/secret-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { expectPartialCall } from "../test-utils/expect-partial-call.js";
 import { SystemAgentChatHistory } from "./chat-history.js";
 import {
@@ -110,7 +110,7 @@ vi.mock("../cli/config-cli.js", () => ({ runConfigSet: vi.fn() }));
 // mock-isolation: Never uninstall real plugins while testing executor approval.
 vi.mock("../cli/plugins-uninstall-command.js", () => ({ runPluginUninstallCommand: vi.fn() }));
 const installManagedPluginMock = vi.hoisted(() =>
-  vi.fn(async () => ({ plugin: { id: "aurotrone-demo" } })),
+  vi.fn(async () => ({ plugin: { id: "max-demo" } })),
 );
 const mockScheduleGatewayRestart = vi.hoisted(() =>
   vi.fn(() => ({
@@ -218,12 +218,12 @@ describe("system agent operations", () => {
     vi.mocked(runPluginUninstallCommand).mockReset();
     installManagedPluginMock.mockClear();
     mockScheduleGatewayRestart.mockClear();
-    vi.stubEnv("AUROTRONE_STATE_DIR", opTempDirs.make("aurotrone-operations-"));
-    vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+    vi.stubEnv("MAX_STATE_DIR", opTempDirs.make("max-operations-"));
+    vi.stubEnv("MAX_TEST_FAST", "1");
   });
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
@@ -564,7 +564,7 @@ describe("system agent operations", () => {
         path: "plugins.entries.codex.config.codexDynamicToolsLoading",
       });
       expect(loggedOutput()).toContain("searchable");
-      expect(loggedOutput()).toContain("Use searchable to defer Aurotrone dynamic tools");
+      expect(loggedOutput()).toContain("Use searchable to defer Max dynamic tools");
     });
   });
 
@@ -610,7 +610,7 @@ describe("system agent operations", () => {
       model: "openai/gpt-5.5",
       error: "Retry without `model`; the new agent inherits",
     },
-    { agentId: "Aurotrone", error: 'Agent id "aurotrone" is reserved' },
+    { agentId: "Max", error: 'Agent id "max" is reserved' },
   ])(
     "rejects unsafe agent creation for $agentId before any write or audit",
     async ({ agentId, model, error }) => {
@@ -621,7 +621,7 @@ describe("system agent operations", () => {
       );
       await expect(run(operation, { approved: true })).rejects.toThrow(error);
       expect(createAgent).not.toHaveBeenCalled();
-      expect(loggedOutput()).not.toContain("[aurotrone] running: agents.create");
+      expect(loggedOutput()).not.toContain("[max] running: agents.create");
       expect(readLastAuditEntry()).toBeUndefined();
     },
   );
@@ -631,17 +631,17 @@ describe("system agent operations", () => {
       status: "error" as const,
       reason: "legacy-session-migration-required" as const,
       agentId: "main",
-      message: "Run aurotrone doctor --fix before creating main.",
+      message: "Run max doctor --fix before creating main.",
     });
 
     await expect(
       run({ kind: "create-agent", agentId: "main", workspace: "/tmp/main" }, { approved: true }),
-    ).rejects.toThrow("Run aurotrone doctor --fix before creating main.");
+    ).rejects.toThrow("Run max doctor --fix before creating main.");
 
     expect(createAgent).toHaveBeenCalledWith({
       entry: { id: "main" },
       workspace: "/tmp/main",
-      provenance: { createdVia: "agent", creatorAgentId: "aurotrone" },
+      provenance: { createdVia: "agent", creatorAgentId: "max" },
     });
   });
 
@@ -660,8 +660,8 @@ describe("system agent operations", () => {
       "Gateway restart did not complete",
     );
 
-    expect(loggedOutput()).toContain("[aurotrone] running: gateway.restart");
-    expect(loggedOutput()).not.toContain("[aurotrone] done: gateway.restart");
+    expect(loggedOutput()).toContain("[max] running: gateway.restart");
+    expect(loggedOutput()).not.toContain("[max] done: gateway.restart");
     expect(readLastAuditEntry()).toBeUndefined();
   });
 
@@ -676,7 +676,7 @@ describe("system agent operations", () => {
 
   it("applies config-set-ref through the config command and audits the write", async () => {
     const path = "gateway.auth.token";
-    const id = "AUROTRONE_GATEWAY_TOKEN";
+    const id = "MAX_GATEWAY_TOKEN";
     const result = await run(
       { kind: "config-set-ref", path, source: "env", id },
       {
@@ -689,7 +689,7 @@ describe("system agent operations", () => {
       path,
       cliOptions: { refProvider: "default", refSource: "env", refId: id },
     });
-    expect(loggedOutput()).toContain("[aurotrone] done: config.setRef");
+    expect(loggedOutput()).toContain("[max] done: config.setRef");
     expect(loggedOutput()).toContain(
       "Completed only config.setRef. Other requested actions are not done unless separately confirmed.",
     );
@@ -762,14 +762,14 @@ describe("system agent operations", () => {
     const applyPluginRuntime = vi.fn(async () => ({
       operationId: "system-install",
       generation: 4,
-      pluginIds: ["aurotrone-demo"],
+      pluginIds: ["max-demo"],
     }));
 
-    const operation = { kind: "plugin-install", spec: "aurohub:aurotrone-demo" } as const;
+    const operation = { kind: "plugin-install", spec: "aurohub:max-demo" } as const;
     const plan = await run(operation);
     expect(plan).toMatchObject({
       applied: false,
-      message: "Plan: install plugin aurohub:aurotrone-demo. Say yes to apply.",
+      message: "Plan: install plugin aurohub:max-demo. Say yes to apply.",
     });
     expect(installManagedPluginMock).not.toHaveBeenCalled();
 
@@ -782,17 +782,17 @@ describe("system agent operations", () => {
     expect(result.applied).toBe(true);
 
     expectPartialCall(installManagedPluginMock, {
-      request: expect.objectContaining({ source: "aurohub", packageName: "aurotrone-demo" }),
+      request: expect.objectContaining({ source: "aurohub", packageName: "max-demo" }),
       beforePersistentApply: expect.any(Function),
       applyRuntime: applyPluginRuntime,
     });
     expect(beforePersistentApply).toHaveBeenCalledOnce();
-    expect(loggedOutput()).toContain("[aurotrone] done: plugin.install");
+    expect(loggedOutput()).toContain("[max] done: plugin.install");
     expect(loggedOutput()).not.toContain("Restart the Gateway to apply installed plugin changes.");
-    expectAudit("plugin.install", "Installed plugin aurohub:aurotrone-demo", {
+    expectAudit("plugin.install", "Installed plugin aurohub:max-demo", {
       rescue: true,
-      spec: "aurohub:aurotrone-demo",
-      pluginId: "aurotrone-demo",
+      spec: "aurohub:max-demo",
+      pluginId: "max-demo",
     });
   });
 
@@ -832,11 +832,11 @@ describe("system agent operations", () => {
   );
 
   it("uninstalls a non-route plugin only after approval and audits the write", async () => {
-    const operation = { kind: "plugin-uninstall", pluginId: "aurotrone-demo" } as const;
+    const operation = { kind: "plugin-uninstall", pluginId: "max-demo" } as const;
     const plan = await run(operation);
     expect(plan).toMatchObject({
       applied: false,
-      message: "Plan: uninstall plugin aurotrone-demo. Say yes to apply.",
+      message: "Plan: uninstall plugin max-demo. Say yes to apply.",
     });
     expect(runPluginUninstallCommand).not.toHaveBeenCalled();
 
@@ -844,11 +844,11 @@ describe("system agent operations", () => {
     const result = await run(operation, { approved: true, beforePersistentApply });
     expect(result.applied).toBe(true);
     expect(runPluginUninstallCommand).toHaveBeenCalledWith(
-      ["aurotrone-demo"],
-      { approvedPluginId: "aurotrone-demo", beforePersistentApply },
+      ["max-demo"],
+      { approvedPluginId: "max-demo", beforePersistentApply },
       expect.anything(),
     );
-    expect(loggedOutput()).toContain("[aurotrone] done: plugin.uninstall");
+    expect(loggedOutput()).toContain("[max] done: plugin.uninstall");
     expect(loggedOutput()).toContain("Restart the Gateway to apply plugin changes.");
   });
 
@@ -856,12 +856,12 @@ describe("system agent operations", () => {
     mockConfig.missing();
 
     const result = await run(
-      { kind: "plugin-uninstall", pluginId: "aurotrone-demo" },
+      { kind: "plugin-uninstall", pluginId: "max-demo" },
       { approved: true },
     );
     expect(result).toMatchObject({ applied: false });
     expect(runPluginUninstallCommand).not.toHaveBeenCalled();
     expect(loggedOutput()).toContain("could remove the provider behind");
-    expect(loggedOutput()).toContain("aurotrone plugins uninstall aurotrone-demo");
+    expect(loggedOutput()).toContain("max plugins uninstall max-demo");
   });
 });

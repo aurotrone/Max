@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { ConversationIdentity } from "./conversation-identity.js";
 import type { SessionActorAuthority } from "./session-actor-contract.js";
 import {

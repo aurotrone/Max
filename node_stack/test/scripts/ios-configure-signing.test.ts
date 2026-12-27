@@ -21,13 +21,13 @@ function runConfigureSigning(teamId: string, user = "localuser"): string {
     env: {
       ...process.env,
       IOS_DEVELOPMENT_TEAM: teamId,
-      AUROTRONE_IOS_APP_BUNDLE_ID: "",
-      AUROTRONE_IOS_BUNDLE_ID_BASE: "",
-      AUROTRONE_IOS_BUNDLE_SUFFIX: "",
-      AUROTRONE_IOS_APP_GROUP_ID: "",
-      AUROTRONE_IOS_SHARE_BUNDLE_ID: "",
-      AUROTRONE_IOS_ACTIVITY_WIDGET_BUNDLE_ID: "",
-      AUROTRONE_IOS_WATCH_APP_BUNDLE_ID: "",
+      MAX_IOS_APP_BUNDLE_ID: "",
+      MAX_IOS_BUNDLE_ID_BASE: "",
+      MAX_IOS_BUNDLE_SUFFIX: "",
+      MAX_IOS_APP_GROUP_ID: "",
+      MAX_IOS_SHARE_BUNDLE_ID: "",
+      MAX_IOS_ACTIVITY_WIDGET_BUNDLE_ID: "",
+      MAX_IOS_WATCH_APP_BUNDLE_ID: "",
       USER: user,
     },
     encoding: "utf8",
@@ -41,7 +41,7 @@ function readGeneratedSigning(): string {
 
 describe("scripts/ios-configure-signing.sh", { concurrent: false }, () => {
   beforeAll(() => {
-    const fixtureRoot = makeTempDir(tempDirs, "aurotrone-ios-configure-signing-");
+    const fixtureRoot = makeTempDir(tempDirs, "max-ios-configure-signing-");
     const scriptsDir = path.join(fixtureRoot, "scripts");
     const iosDir = path.join(fixtureRoot, "apps", "ios");
     mkdirSync(scriptsDir, { recursive: true });
@@ -57,17 +57,17 @@ describe("scripts/ios-configure-signing.sh", { concurrent: false }, () => {
     cleanupTempDirs(tempDirs);
   });
 
-  it("uses the canonical app bundle ID for the canonical Aurotrone team", () => {
+  it("uses the canonical app bundle ID for the canonical Max team", () => {
     const stdout = runConfigureSigning("FWJYW4S8P8");
     const generated = readGeneratedSigning();
 
-    expect(stdout).toContain("team=FWJYW4S8P8 app=ai.aurotronefoundation.app");
-    expect(generated).toContain("AUROTRONE_DEVELOPMENT_TEAM = FWJYW4S8P8");
-    expect(generated).toContain("AUROTRONE_CODE_SIGN_ENTITLEMENTS = Sources/Aurotrone.entitlements");
-    expect(generated).toContain("AUROTRONE_APP_BUNDLE_ID = ai.aurotronefoundation.app");
-    expect(generated).toContain("AUROTRONE_SHARE_BUNDLE_ID = ai.aurotronefoundation.app.share");
-    expect(generated).toContain("AUROTRONE_APP_GROUP_ID = group.ai.aurotronefoundation.app.shared");
-    expect(generated).toContain("AUROTRONE_ACTIVITY_WIDGET_PROFILE = ");
+    expect(stdout).toContain("team=FWJYW4S8P8 app=ai.maxfoundation.app");
+    expect(generated).toContain("MAX_DEVELOPMENT_TEAM = FWJYW4S8P8");
+    expect(generated).toContain("MAX_CODE_SIGN_ENTITLEMENTS = Sources/Max.entitlements");
+    expect(generated).toContain("MAX_APP_BUNDLE_ID = ai.maxfoundation.app");
+    expect(generated).toContain("MAX_SHARE_BUNDLE_ID = ai.maxfoundation.app.share");
+    expect(generated).toContain("MAX_APP_GROUP_ID = group.ai.maxfoundation.app.shared");
+    expect(generated).toContain("MAX_ACTIVITY_WIDGET_PROFILE = ");
   });
 
   it("keeps unique local bundle IDs for non-canonical fallback teams", () => {
@@ -75,14 +75,14 @@ describe("scripts/ios-configure-signing.sh", { concurrent: false }, () => {
     const generated = readGeneratedSigning();
 
     expect(stdout).toContain(
-      "canonical_team=FWJYW4S8P8 local_team=Y3YUZP442G app=ai.aurotronefoundation.app.test.localuser-y3yuzp442g",
+      "canonical_team=FWJYW4S8P8 local_team=Y3YUZP442G app=ai.maxfoundation.app.test.localuser-y3yuzp442g",
     );
-    expect(generated).toContain("AUROTRONE_DEVELOPMENT_TEAM = Y3YUZP442G");
+    expect(generated).toContain("MAX_DEVELOPMENT_TEAM = Y3YUZP442G");
     expect(generated).toContain(
-      "AUROTRONE_APP_BUNDLE_ID = ai.aurotronefoundation.app.test.localuser-y3yuzp442g",
+      "MAX_APP_BUNDLE_ID = ai.maxfoundation.app.test.localuser-y3yuzp442g",
     );
     expect(generated).toContain(
-      "AUROTRONE_APP_GROUP_ID = group.ai.aurotronefoundation.app.test.localuser-y3yuzp442g.shared",
+      "MAX_APP_GROUP_ID = group.ai.maxfoundation.app.test.localuser-y3yuzp442g.shared",
     );
   });
 });

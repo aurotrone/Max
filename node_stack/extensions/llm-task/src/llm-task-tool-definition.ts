@@ -1,14 +1,14 @@
 import {
   optionalFiniteNumberSchema,
   optionalPositiveIntegerSchema,
-} from "aurotrone/plugin-sdk/channel-actions";
+} from "max/plugin-sdk/channel-actions";
 import { Type } from "typebox";
 
 export const llmTaskToolDefinition = {
   name: "llm-task",
   label: "LLM Task",
   description:
-    "Run a generic JSON-only LLM task and return schema-validated JSON. Designed for orchestration from Lobster workflows via aurotrone.invoke.",
+    "Run a generic JSON-only LLM task and return schema-validated JSON. Designed for orchestration from Lobster workflows via max.invoke.",
   parameters: Type.Object({
     prompt: Type.String({ description: "Task instruction for the LLM." }),
     input: Type.Optional(Type.Unknown({ description: "Optional input payload for the task." })),

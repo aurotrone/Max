@@ -1,7 +1,7 @@
 ---
-summary: "Use Amazon Bedrock (Converse API) models with Aurotrone"
+summary: "Use Amazon Bedrock (Converse API) models with Max"
 read_when:
-  - You want to use Amazon Bedrock models with Aurotrone
+  - You want to use Amazon Bedrock models with Max
   - You need AWS credential/region setup for model calls
 title: "Amazon Bedrock"
 ---
@@ -72,7 +72,7 @@ Enable **model access** for the models in your AWS account and region first.
       </Step>
       <Step title="Verify models are available">
         ```bash
-        aurotrone models list
+        max models list
         ```
       </Step>
     </Steps>
@@ -82,18 +82,18 @@ Enable **model access** for the models in your AWS account and region first.
   <Tab title="EC2 instance roles (IMDS)">
     <Steps>
       <Step title="Enable discovery explicitly">
-        Aurotrone cannot detect instance-role auth from environment variables, so opt in:
+        Max cannot detect instance-role auth from environment variables, so opt in:
 
         ```bash
-        aurotrone config set plugins.entries.amazon-bedrock.config.discovery.enabled true
-        aurotrone config set plugins.entries.amazon-bedrock.config.discovery.region us-east-1
+        max config set plugins.entries.amazon-bedrock.config.discovery.enabled true
+        max config set plugins.entries.amazon-bedrock.config.discovery.region us-east-1
         ```
 
         Alternatively, set `AWS_PROFILE=default` and `AWS_REGION` so auto mode and status output detect AWS auth.
       </Step>
       <Step title="Verify models are discovered">
         ```bash
-        aurotrone models list
+        max models list
         ```
       </Step>
     </Steps>
@@ -111,7 +111,7 @@ Enable **model access** for the models in your AWS account and region first.
 
 ## Automatic model discovery
 
-Aurotrone discovers Bedrock models that support **streaming** and **text output**.
+Max discovers Bedrock models that support **streaming** and **text output**.
 Set options under `plugins.entries.amazon-bedrock.config.discovery`:
 
 | Option                 | Default                                           | Description                                                                                                                                             |
@@ -123,17 +123,17 @@ Set options under `plugins.entries.amazon-bedrock.config.discovery`:
 | `defaultContextWindow` | `32000`                                           | Context window for models with no known limit.                                                                                                          |
 | `defaultMaxTokens`     | `4096`                                            | Max output tokens for models with no known limit.                                                                                                       |
 
-Bedrock does not report token limits, so Aurotrone includes known limits for popular
+Bedrock does not report token limits, so Max includes known limits for popular
 models. For any other model, set the limits in an explicit
 `models.providers["amazon-bedrock"].models` entry.
 
 A bare model ID is listed only when Bedrock supports it `ON_DEMAND`. Newer Claude,
 OpenAI, and Nova 2 models appear as inference profiles (`global.`, `us.`, `eu.`, and
-so on) instead. Aurotrone never rewrites a bare ID to a profile, because global and
+so on) instead. Max never rewrites a bare ID to a profile, because global and
 regional profiles have different data-residency behavior. Explicit entries are never
 filtered.
 
-Discovery needs both list permissions. If a refresh fails, Aurotrone keeps the last
+Discovery needs both list permissions. If a refresh fails, Max keeps the last
 good list. If it fails at first startup, no models are discovered: grant both
 permissions or add explicit models.
 
@@ -170,9 +170,9 @@ aws ec2 associate-iam-instance-profile \
   --iam-instance-profile Name=EC2-Bedrock-Access
 
 # 3. On the EC2 instance, enable discovery explicitly
-aurotrone config set plugins.entries.amazon-bedrock.config.discovery.enabled true
-aurotrone config set plugins.entries.amazon-bedrock.config.discovery.region us-east-1
-aurotrone models list
+max config set plugins.entries.amazon-bedrock.config.discovery.enabled true
+max config set plugins.entries.amazon-bedrock.config.discovery.region us-east-1
+max models list
 ```
 
 ## Advanced configuration
@@ -180,8 +180,8 @@ aurotrone models list
 <AccordionGroup>
   <Accordion title="Inference profiles">
     Regional and global inference profiles, such as
-    `us.anthropic.claude-opus-4-6-v1`, appear in `aurotrone models list` with their
-    model's capabilities. Aurotrone sets the request region. `global.*` profiles are
+    `us.anthropic.claude-opus-4-6-v1`, appear in `max models list` with their
+    model's capabilities. Max sets the request region. `global.*` profiles are
     listed first because they generally offer better capacity and automatic failover.
 
     For Amazon Ergo 1.0, select `amazon-bedrock/us.amazon.ergo-1.0` (US) or
@@ -189,7 +189,7 @@ aurotrone models list
     text-only and always reason at `low`, `medium`, `high`, `xhigh`, or `max`. The
     profile determines the price.
 
-    For application inference profile ARNs, Aurotrone uses
+    For application inference profile ARNs, Max uses
     `bedrock:GetInferenceProfile` to find the Claude model. If that permission is
     missing, end the profile name with the model name, such as
     `US Claude Fable 5.1`, or set `params.canonicalModelId` (for example
@@ -227,7 +227,7 @@ aurotrone models list
     }
     ```
 
-    Claude Fable 5, Opus 5, and Sonnet 5 support only `default`; Aurotrone warns and
+    Claude Fable 5, Opus 5, and Sonnet 5 support only `default`; Max warns and
     ignores other tiers for them. For other models, an unsupported tier can return a
     misleading error such as "The provided model identifier is invalid".
 
@@ -245,7 +245,7 @@ aurotrone models list
     | Mythos 5 | `us.anthropic.claude-mythos-5` | | Maps to `low` |
 
     - All have a 1M-token context window, 128K output limit, and `xhigh`/`max` effort. `/think minimal` maps to `low` on Sonnet, Fable, and Mythos.
-    - Aurotrone omits `temperature` for these models and for Opus 4.8 and 4.7, because Bedrock rejects it. Forced tool choice is omitted while thinking is always on.
+    - Max omits `temperature` for these models and for Opus 4.8 and 4.7, because Bedrock rejects it. Forced tool choice is omitted while thinking is always on.
     - Fable replies appear only when complete, so a refusal never exposes partial text.
     - Mythos 5 requires limited-access approval from AWS. For Sonnet 5 endpoints, see the [AWS model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5.html).
 

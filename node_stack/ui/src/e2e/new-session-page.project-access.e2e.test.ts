@@ -13,13 +13,13 @@ const openPage = createPageOpener(suite);
 const PUBLIC_PROJECT = {
   id: "site",
   displayName: "site",
-  repositoryIdentity: "aurotrone/site",
+  repositoryIdentity: "max/site",
   source: "registered" as const,
 };
 const PRIVATE_PROJECT = {
-  id: "aurotroneorg",
-  displayName: "aurotroneorg",
-  repositoryIdentity: "aurotrone/aurotroneorg",
+  id: "maxorg",
+  displayName: "maxorg",
+  repositoryIdentity: "max/Maxorg",
   source: "registered" as const,
 };
 const ROLES = [
@@ -121,8 +121,8 @@ suite.define(() => {
 
       await trigger.click();
       const search = page.getByPlaceholder("Search projects or paste a Git URL");
-      await search.fill("https://github.com/aurotrone/aurotroneorg.git");
-      const clone = page.getByText("https://github.com/aurotrone/aurotroneorg.git", { exact: true });
+      await search.fill("https://github.com/max/Maxorg.git");
+      const clone = page.getByText("https://github.com/max/Maxorg.git", { exact: true });
       await expect.poll(() => clone.count()).toBe(role === "guest" ? 0 : 1);
       await captureProjectUiProof(suite, page, `project-access-${role}-paste-url.png`);
     },

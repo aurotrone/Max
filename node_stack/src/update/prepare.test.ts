@@ -30,15 +30,15 @@ import { defaultRuntime } from "../runtime.js";
 import { databaseFixture } from "../state/database-preflight-fixtures.test-support.js";
 import { stateNativeProcessEntrypoints } from "../state/native-process-runtime.test-support.js";
 import {
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  AUROTRONE_STATE_SCHEMA_VERSION,
-  parsePackageAurotroneSchemaVersions,
-} from "../state/aurotrone-schema-versions.js";
+  MAX_AGENT_SCHEMA_VERSION,
+  MAX_STATE_SCHEMA_VERSION,
+  parsePackageMaxSchemaVersions,
+} from "../state/max-schema-versions.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { VERSION } from "../version.js";
 import { runReleaseUpdateCli } from "./cli.js";
 import * as serviceConversion from "./convert-service.js";
@@ -91,9 +91,9 @@ describe("release preparation", () => {
     const manifest = JSON.parse(
       await fs.readFile(new URL("../../package.json", import.meta.url), "utf8"),
     );
-    expect(parsePackageAurotroneSchemaVersions(manifest)).toEqual({
-      state: AUROTRONE_STATE_SCHEMA_VERSION,
-      agent: AUROTRONE_AGENT_SCHEMA_VERSION,
+    expect(parsePackageMaxSchemaVersions(manifest)).toEqual({
+      state: MAX_STATE_SCHEMA_VERSION,
+      agent: MAX_AGENT_SCHEMA_VERSION,
     });
   });
 
@@ -141,7 +141,7 @@ describe("release preparation", () => {
             reason: "preflight-node-runtime-incompatible",
             stderrTail: expect.stringContaining(nodeEngine),
           });
-          await expect(fs.access(path.join(staging, "aurotrone"))).rejects.toMatchObject({
+          await expect(fs.access(path.join(staging, "max"))).rejects.toMatchObject({
             code: "ENOENT",
           });
         }
@@ -197,9 +197,9 @@ describe("release preparation", () => {
           timeoutMs: 15_000,
         }),
       ).resolves.toMatchObject({ tag: "v2026.11.21", sha });
-      await git(checkout, "config", "tag.sort", "aurotrone-unknown-sort");
+      await git(checkout, "config", "tag.sort", "max-unknown-sort");
       await expect(resolveTarget({ kind: "git", channel: "stable", checkout })).rejects.toThrow(
-        /git tag failed: .*aurotrone-unknown-sort/su,
+        /git tag failed: .*max-unknown-sort/su,
       );
     } finally {
       vi.unstubAllEnvs();
@@ -245,7 +245,7 @@ process.exit(result.status ?? 1);
     const staging = path.join(root, "staging");
     const result = await prepareGit({ ...target, staging, node, timeoutMs: 30_000 });
     expect(result).toMatchObject({ ok: true, version: "2026.11.21" });
-    expect(await fs.readFile(path.join(staging, "aurotrone", "steps.txt"), "utf8")).toBe(
+    expect(await fs.readFile(path.join(staging, "max", "steps.txt"), "utf8")).toBe(
       "install --frozen-lockfile\nbuild\n",
     );
   });
@@ -261,7 +261,7 @@ process.exit(result.status ?? 1);
     expect(result.reason).toBe("build-failed");
     expect(result.stderrTail).toContain("fixture build failed");
     expect(result.stderrTail.length).toBeLessThanOrEqual(8192);
-    expect(await fs.readFile(path.join(staging, "aurotrone", "pnpm-workspace.yaml"), "utf8")).toBe(
+    expect(await fs.readFile(path.join(staging, "max", "pnpm-workspace.yaml"), "utf8")).toBe(
       "packages: [.]\n",
     );
   });
@@ -270,13 +270,13 @@ process.exit(result.status ?? 1);
     const { checkout } = await repository(true, ">=1", true);
     const beforeWorktrees = (await exec("git", ["-C", checkout, "worktree", "list", "--porcelain"]))
       .stdout;
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("GIT_COMMIT", "");
     vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});
     const error = vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
     const commands = vi.spyOn(processExec, "runCommandWithTimeout");
     try {
-      openAurotroneStateDatabase({ env: process.env });
+      openMaxStateDatabase({ env: process.env });
       await runReleaseUpdateCli({
         json: false,
         restart: false,
@@ -312,8 +312,8 @@ process.exit(result.status ?? 1);
       );
     } finally {
       process.exitCode = undefined;
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
   });
 
@@ -333,12 +333,12 @@ process.exit(result.status ?? 1);
         ">=1",
         true,
       );
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
       vi.stubEnv("GIT_COMMIT", "");
       vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});
       vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
       try {
-        openAurotroneStateDatabase({ env: process.env });
+        openMaxStateDatabase({ env: process.env });
         await runReleaseUpdateCli({
           json: false,
           restart: false,
@@ -352,8 +352,8 @@ process.exit(result.status ?? 1);
         expect(detail).toContain("src/broken.ts:1:30 bad");
       } finally {
         process.exitCode = undefined;
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
       }
     },
   );
@@ -362,20 +362,20 @@ process.exit(result.status ?? 1);
     { version: "2026.11.6", state: undefined, agent: undefined, maintained: true },
     {
       version: "2026.11.6",
-      state: AUROTRONE_STATE_SCHEMA_VERSION - 1,
-      agent: AUROTRONE_AGENT_SCHEMA_VERSION - 1,
+      state: MAX_STATE_SCHEMA_VERSION - 1,
+      agent: MAX_AGENT_SCHEMA_VERSION - 1,
       maintained: true,
     },
     {
       version: "2026.11.6",
-      state: AUROTRONE_STATE_SCHEMA_VERSION + 1,
-      agent: AUROTRONE_AGENT_SCHEMA_VERSION,
+      state: MAX_STATE_SCHEMA_VERSION + 1,
+      agent: MAX_AGENT_SCHEMA_VERSION,
       maintained: false,
     },
     {
       version: "2026.11.6",
-      state: AUROTRONE_STATE_SCHEMA_VERSION,
-      agent: AUROTRONE_AGENT_SCHEMA_VERSION + 1,
+      state: MAX_STATE_SCHEMA_VERSION,
+      agent: MAX_AGENT_SCHEMA_VERSION + 1,
       maintained: false,
     },
     { version: VERSION, state: undefined, agent: undefined, maintained: false },
@@ -389,7 +389,7 @@ process.exit(result.status ?? 1);
   ])(
     "maintains downgrade plugins before a trial only without a newer schema ($version, state=$state, agent=$agent)",
     async ({ version, runningVersion = VERSION, state, agent, maintained }) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
       const marker = path.join(root, "plugin-maintained");
       const { checkout } = await repository(
         false,
@@ -405,8 +405,8 @@ process.exit(result.status ?? 1);
           trigger: "cli",
           before: { version: runningVersion },
         });
-        const database = openAurotroneStateDatabase({ env: process.env });
-        if (state !== undefined && state < AUROTRONE_STATE_SCHEMA_VERSION) {
+        const database = openMaxStateDatabase({ env: process.env });
+        if (state !== undefined && state < MAX_STATE_SCHEMA_VERSION) {
           database.db.exec(`
             PRAGMA user_version = ${state};
             UPDATE schema_meta SET schema_version = ${state} WHERE meta_key = 'primary';
@@ -430,18 +430,18 @@ process.exit(result.status ?? 1);
         );
         expect(await readTrial()).toMatchObject({ phase: "pending", version });
       } finally {
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
       }
     },
   );
 
   it("reports recorded phases and steps to onProgress while preparing", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     const { checkout } = await repository(false, ">=1", true);
     const observed: Array<{ phase: string; lastStep: string | undefined }> = [];
     try {
-      openAurotroneStateDatabase({ env: process.env });
+      openMaxStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({
         trigger: "cli",
         before: { version: "2026.11.5" },
@@ -462,13 +462,13 @@ process.exit(result.status ?? 1);
       expect(observed.some((entry) => entry.phase === "validating")).toBe(true);
       expect(observed.at(-1)?.phase).toBe("activating");
     } finally {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
   });
 
   it("stops a local update interrupted during preparation without arming a trial", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     const { checkout } = await repository(false, ">=1", true);
     let drained: Promise<void> | undefined;
     vi.spyOn(defaultRuntime, "log").mockImplementation((line) => {
@@ -480,7 +480,7 @@ process.exit(result.status ?? 1);
     vi.spyOn(terminal, "isTerminalInteractive").mockReturnValue(true);
     const select = vi.spyOn(prompts, "select");
     try {
-      openAurotroneStateDatabase({ env: process.env });
+      openMaxStateDatabase({ env: process.env });
       await runReleaseUpdateCli({
         json: false,
         restart: false,
@@ -496,13 +496,13 @@ process.exit(result.status ?? 1);
       expect(select).not.toHaveBeenCalled();
     } finally {
       process.exitCode = undefined;
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
   });
 
   it("reports an interrupt during validation before publishing, even when the check refuses", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     const { checkout } = await repository(false, ">=1", {
       ok: false,
       reason: "fixture release refusal",
@@ -511,7 +511,7 @@ process.exit(result.status ?? 1);
     const interrupt = new AbortController();
     const publish = vi.spyOn(fs, "rename");
     try {
-      openAurotroneStateDatabase({ env: process.env });
+      openMaxStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({ trigger: "cli" });
       const outcome = await prepareUpdate({
         runId: run.runId,
@@ -533,14 +533,14 @@ process.exit(result.status ?? 1);
       expect(await readTrial()).toBeNull();
       expect(await fs.readdir(path.join(resolvePrefix(), "releases"))).toEqual([]);
     } finally {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
   });
 
   it("fails an already-current update interrupted during plugin maintenance", async () => {
     const { checkout, sha } = await repository();
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("GIT_COMMIT", sha);
     const plugins = {
       status: "ok",
@@ -552,12 +552,12 @@ process.exit(result.status ?? 1);
       integrityDrifts: [],
     };
     await fs.writeFile(
-      path.join(checkout, "aurotrone.mjs"),
+      path.join(checkout, "max.mjs"),
       `console.log(${JSON.stringify(JSON.stringify(plugins))});`,
     );
     const interrupt = new AbortController();
     try {
-      openAurotroneStateDatabase({ env: process.env });
+      openMaxStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({ trigger: "cli" });
       const outcome = await prepareUpdate({
         runId: run.runId,
@@ -577,35 +577,35 @@ process.exit(result.status ?? 1);
       });
       expect(await readTrial()).toBeNull();
     } finally {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
   });
 
   it("defers semver-lower candidate plugin maintenance with a newer schema before the trial", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("GIT_COMMIT", "");
     const marker = path.join(root, "candidate-state-admission");
     const lifecycleUrl = resolveRuntimeWorkerUrl(pluginProcessRuntimeEntrypoints.lifecycleLease);
-    const database = openAurotroneStateDatabase({ env: process.env });
+    const database = openMaxStateDatabase({ env: process.env });
     const admission = `
       import fs from "node:fs";
       import { withPluginLifecycleLease } from ${JSON.stringify(lifecycleUrl.href)};
-      import { closeAurotroneStateDatabaseAsync } from ${JSON.stringify(
+      import { closeMaxStateDatabaseAsync } from ${JSON.stringify(
         resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.stateDatabase).href,
       )};
       fs.writeFileSync(${JSON.stringify(marker)}, "opening live state");
       try {
         await withPluginLifecycleLease({waitMs:0}, async (lease) => lease.assertOwned());
       } finally {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
     `;
     const { checkout } = await repository(
       false,
       ">=1",
       true,
-      { state: AUROTRONE_STATE_SCHEMA_VERSION + 1, agent: AUROTRONE_AGENT_SCHEMA_VERSION },
+      { state: MAX_STATE_SCHEMA_VERSION + 1, agent: MAX_AGENT_SCHEMA_VERSION },
       `const child = spawnSync(process.execPath, ${JSON.stringify([
         ...resolveRuntimeWorkerArgv(lifecycleUrl).slice(0, -1),
         "--input-type=module",
@@ -620,7 +620,7 @@ process.exit(result.status ?? 1);
       payload: {
         pid: process.pid,
         createdAt: new Date().toISOString(),
-        configPath: path.join(root, "aurotrone.json"),
+        configPath: path.join(root, "max.json"),
         port: 18789,
         startTime:
           readGatewayLockProcessStartTime(process.pid, process.platform, 1000) ?? undefined,
@@ -629,7 +629,7 @@ process.exit(result.status ?? 1);
       },
     });
     const argv = process.argv;
-    process.argv = [node, path.join(checkout, "aurotrone.mjs"), "gateway"];
+    process.argv = [node, path.join(checkout, "max.mjs"), "gateway"];
     try {
       await owner.run(async () => {
         const run = await createUpdateRunAsync({
@@ -637,8 +637,8 @@ process.exit(result.status ?? 1);
           before: { version: VERSION },
         });
         database.db.exec(`
-          PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};
-          UPDATE schema_meta SET schema_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1} WHERE meta_key = 'primary';
+          PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION - 1};
+          UPDATE schema_meta SET schema_version = ${MAX_STATE_SCHEMA_VERSION - 1} WHERE meta_key = 'primary';
         `);
         const outcome = await prepareUpdate({
           runId: run.runId,
@@ -651,7 +651,7 @@ process.exit(result.status ?? 1);
         expect(outcome).toMatchObject({ status: "pending" });
         expect(await fs.readFile(marker, "utf8").catch(() => null)).toBeNull();
         expect(database.db.prepare("PRAGMA user_version").get()).toEqual({
-          user_version: AUROTRONE_STATE_SCHEMA_VERSION - 1,
+          user_version: MAX_STATE_SCHEMA_VERSION - 1,
         });
         const record = await getUpdateRunAsync(run.runId);
         expect(record?.steps.filter(({ step }) => step === "plugins")).toEqual([]);
@@ -661,11 +661,11 @@ process.exit(result.status ?? 1);
     } finally {
       process.argv = argv;
       database.db.exec(`
-        PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION};
-        UPDATE schema_meta SET schema_version = ${AUROTRONE_STATE_SCHEMA_VERSION} WHERE meta_key = 'primary';
+        PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION};
+        UPDATE schema_meta SET schema_version = ${MAX_STATE_SCHEMA_VERSION} WHERE meta_key = 'primary';
       `);
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       owner.release();
     }
   });
@@ -692,7 +692,7 @@ process.exit(result.status ?? 1);
       await fs.writeFile(
         path.join(packedRoot, "package.json"),
         JSON.stringify({
-          name: "aurotrone",
+          name: "max",
           version: "2026.11.21",
           engines: { node: engine },
           devDependencies: { "fixture-development-only": "1.0.0" },
@@ -712,21 +712,21 @@ process.exit(result.status ?? 1);
       await fs.writeFile(
         path.join(packedRoot, "production.mjs"),
         `import fs from 'node:fs'; import runtime from 'fixture-runtime';
-         if (process.env.AUROTRONE_UPDATE_IN_PROGRESS) process.exit(7);
+         if (process.env.MAX_UPDATE_IN_PROGRESS) process.exit(7);
          if (${runtime === "node"} && !process.noDeprecation) throw Error('Node setting lost');
          if (${runtime === "node"} && process.env.npm_config_registry !== 'https://fixture.invalid/') throw Error('Fixture registry lost');
          fs.writeFileSync(${JSON.stringify(installed)}, runtime);`,
       );
-      const archive = path.join(root, "aurotrone.tgz");
+      const archive = path.join(root, "max.tgz");
       await exec("tar", ["-czf", archive, "-C", path.dirname(packedRoot), "package"]);
       const installScript = `
 const fs = require('node:fs'); const path = require('node:path');
 const args = process.argv.slice(2);
-if (process.env.AUROTRONE_UPDATE_IN_PROGRESS) process.exit(7);
+if (process.env.MAX_UPDATE_IN_PROGRESS) process.exit(7);
 if (args[0] === 'pack') {
-  fs.copyFileSync(${JSON.stringify(archive)}, 'aurotrone.tgz');
-  const entry = {id:'aurotrone@2026.11.21',filename:'aurotrone.tgz',name:'aurotrone',version:'2026.11.21'};
-  const output = JSON.stringify(${npmVersion} === 12 ? {aurotrone:entry} : [entry]);
+  fs.copyFileSync(${JSON.stringify(archive)}, 'max.tgz');
+  const entry = {id:'max@2026.11.21',filename:'max.tgz',name:'max',version:'2026.11.21'};
+  const output = JSON.stringify(${npmVersion} === 12 ? {max:entry} : [entry]);
   process.stdout.write(${npmVersion} === 12 ? output.slice(0, 32) : output);
 } else {
   if (process.cwd().split(path.sep).includes('node_modules')) process.exit(8);
@@ -753,7 +753,7 @@ if (args[0] === 'pack') {
         );
       }
       if (source === "override") {
-        vi.stubEnv("AUROTRONE_UPDATE_PACKAGE_SPEC", `file:${archive}`);
+        vi.stubEnv("MAX_UPDATE_PACKAGE_SPEC", `file:${archive}`);
       }
       const staging = path.join(root, "staging");
       await fs.mkdir(staging);
@@ -800,7 +800,7 @@ if (args[0] === 'pack') {
           HOME: root,
           PATH: process.env.PATH,
           SystemRoot: process.env.SystemRoot,
-          AUROTRONE_UPDATE_IN_PROGRESS: "1",
+          MAX_UPDATE_IN_PROGRESS: "1",
           NODE_OPTIONS: `--no-deprecation --require=${JSON.stringify(countOpens)}`,
           NPM_CONFIG_ALLOW_SCRIPTS: "unrelated",
           npm_config_ignore_scripts: "true",
@@ -832,13 +832,13 @@ if (args[0] === 'pack') {
       if (runtime === "node") {
         expect(await fs.readFile(archiveOpens, "utf8")).toBe("x");
       }
-      expect(result.releaseRoot).toBe(path.join(staging, "aurotrone"));
+      expect(result.releaseRoot).toBe(path.join(staging, "max"));
       await expect(fs.stat(selected.archivePath)).rejects.toMatchObject({
         code: "ENOENT",
       });
       const published = path.join(root, "published");
       await fs.rename(staging, published);
-      const cwd = path.join(published, "aurotrone");
+      const cwd = path.join(published, "max");
       expect(JSON.parse(await fs.readFile(path.join(cwd, "package.json"), "utf8")).version).toBe(
         "2026.11.21",
       );
@@ -858,7 +858,7 @@ if (args[0] === 'pack') {
     const externalDest = path.join(root, "external-pack");
     const staging = path.join(root, "staging");
     await Promise.all([pkg, externalDest, staging].map((dir) => fs.mkdir(dir)));
-    const sentinel = path.join(externalDest, "aurotrone-2026.11.21.tgz");
+    const sentinel = path.join(externalDest, "max-2026.11.21.tgz");
     const userconfig = path.join(root, ".npmrc");
     const values: Record<string, string> = {
       "pack-destination": externalDest.replaceAll("\\", "/"),
@@ -866,7 +866,7 @@ if (args[0] === 'pack') {
       "package-lock-only": "true",
     };
     await Promise.all([
-      fs.writeFile(path.join(pkg, "package.json"), '{"name":"aurotrone","version":"2026.11.21"}'),
+      fs.writeFile(path.join(pkg, "package.json"), '{"name":"max","version":"2026.11.21"}'),
       fs.writeFile(sentinel, "keep-existing"),
       fs.writeFile(userconfig, settings.map((key) => `${key}=${values[key]}\n`).join("")),
     ]);
@@ -887,7 +887,7 @@ if (args[0] === 'pack') {
       },
     });
     expect(result).toMatchObject({ ok: true, version: "2026.11.21" });
-    expect(await fs.readdir(externalDest)).toEqual(["aurotrone-2026.11.21.tgz"]);
+    expect(await fs.readdir(externalDest)).toEqual(["max-2026.11.21.tgz"]);
     expect(await fs.readFile(sentinel, "utf8")).toBe("keep-existing");
   });
 });
@@ -898,15 +898,15 @@ describe("Windows staging rename resilience", () => {
     await fs.mkdir(packedRoot, { recursive: true });
     await fs.writeFile(
       path.join(packedRoot, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: "2026.11.21", type: "module" }),
+      JSON.stringify({ name: "max", version: "2026.11.21", type: "module" }),
     );
-    const archive = path.join(root, "aurotrone.tgz");
+    const archive = path.join(root, "max.tgz");
     await exec("tar", ["-czf", archive, "-C", path.dirname(packedRoot), "package"]);
     const staging = path.join(root, "staging");
     await fs.mkdir(staging);
     const prefix = path.join(staging, "npm-prefix");
-    const releaseRoot = path.join(staging, "aurotrone");
-    const stagedSource = path.join(prefix, "node_modules", "aurotrone");
+    const releaseRoot = path.join(staging, "max");
+    const stagedSource = path.join(prefix, "node_modules", "max");
     const realRename = fs.rename.bind(fs);
     const runCommand = processExec.runCommandWithTimeout;
     let injected = false;
@@ -932,7 +932,7 @@ describe("Windows staging rename resilience", () => {
     });
     try {
       const result = await preparePackage({
-        spec: "aurotrone@2026.11.21",
+        spec: "max@2026.11.21",
         archivePath: archive,
         staging,
         npm: [requireNodeTool("npm")],
@@ -995,10 +995,10 @@ describe("interrupted npm downloads", () => {
     "runs $steps when npm fails $failures time(s) with $stderr",
     async ({ stderr, failures, steps }) => {
       const packed = path.join(root, "packed", "package");
-      const manifest = JSON.stringify({ name: "aurotrone", version: "2026.11.21" });
+      const manifest = JSON.stringify({ name: "max", version: "2026.11.21" });
       await fs.mkdir(packed, { recursive: true });
       await fs.writeFile(path.join(packed, "package.json"), manifest);
-      const archive = path.join(root, "aurotrone.tgz");
+      const archive = path.join(root, "max.tgz");
       await exec("tar", ["-czf", archive, "-C", path.dirname(packed), "package"]);
       const staging = path.join(root, "staging");
       await fs.mkdir(staging);
@@ -1014,14 +1014,14 @@ describe("interrupted npm downloads", () => {
           !versionProbe && started.filter((name) => name === step).length <= failures;
         const cwd = (options as processExec.CommandOptions).cwd!;
         if (step === "install") {
-          const installed = path.join(cwd, "node_modules", "aurotrone");
+          const installed = path.join(cwd, "node_modules", "max");
           await fs.mkdir(installed, { recursive: true });
           await fs.writeFile(
             path.join(installed, interrupted ? "partial" : "package.json"),
             manifest,
           );
         } else if (step === "pack" && !interrupted) {
-          await fs.copyFile(archive, path.join(cwd, "aurotrone.tgz"));
+          await fs.copyFile(archive, path.join(cwd, "max.tgz"));
         }
         return {
           stdout: versionProbe ? "11.21.3\n" : "",
@@ -1034,7 +1034,7 @@ describe("interrupted npm downloads", () => {
       });
 
       const result = await preparePackage({
-        spec: "aurotrone@2026.11.21",
+        spec: "max@2026.11.21",
         staging,
         npm: ["npm"],
         node,
@@ -1044,7 +1044,7 @@ describe("interrupted npm downloads", () => {
       expect(started).toEqual(steps);
       if (steps.includes("install")) {
         expect(result).toMatchObject({ ok: true, version: "2026.11.21" });
-        expect(await fs.readdir(path.join(staging, "aurotrone"))).toEqual(["package.json"]);
+        expect(await fs.readdir(path.join(staging, "max"))).toEqual(["package.json"]);
       } else {
         expect(result).toMatchObject({ ok: false, stderrTail: stderr });
       }
@@ -1058,9 +1058,9 @@ describe("package preparation npm freshness", () => {
     await fs.mkdir(packedRoot, { recursive: true });
     await fs.writeFile(
       path.join(packedRoot, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: "2026.11.21", type: "module" }),
+      JSON.stringify({ name: "max", version: "2026.11.21", type: "module" }),
     );
-    const archive = path.join(root, "aurotrone.tgz");
+    const archive = path.join(root, "max.tgz");
     await exec("tar", ["-czf", archive, "-C", path.dirname(packedRoot), "package"]);
     await fs.writeFile(path.join(root, ".npmrc"), "min-release-age=7\n");
     const staging = path.join(root, "staging");
@@ -1092,7 +1092,7 @@ describe("package preparation npm freshness", () => {
       throw new Error(result.stderrTail);
     }
     const bypass = {
-      // nosemgrep: security.opengrep.ghsa-j425-whc4-4jgc.aurotrone-dangerous-host-env-override-pivots -- Test-only expectation of the env the fake npm received; no host env is overridden.
+      // nosemgrep: security.opengrep.ghsa-j425-whc4-4jgc.max-dangerous-host-env-override-pivots -- Test-only expectation of the env the fake npm received; no host env is overridden.
       [process.platform === "win32" ? "NPM_CONFIG_MIN_RELEASE_AGE" : "npm_config_min_release_age"]:
         "0",
     };
@@ -1106,7 +1106,7 @@ describe("package preparation npm freshness", () => {
 describe("package release conversion", () => {
   const gitTargets = [true, false, "unreadable"] as const;
   it.each(gitTargets)("admits a Git target with release support %s", async (releaseAware) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     const target = await repository(false, ">=1", releaseAware !== false);
     if (releaseAware === "unreadable") {
       const { stdout } = await exec("git", [
@@ -1122,7 +1122,7 @@ describe("package release conversion", () => {
     }
     vi.stubEnv("HOME", root);
     try {
-      openAurotroneStateDatabase({ env: process.env });
+      openMaxStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({ trigger: "cli", before: { version: "2026.11.6" } });
       const outcome = await prepareUpdate({
         runId: run.runId,
@@ -1193,12 +1193,12 @@ describe("package release conversion", () => {
         expect(await readTrial()).toBeNull();
         expect(await fs.readdir(path.join(resolvePrefix(), "releases"))).toEqual([]);
         await expect(
-          fs.stat(path.join(target.checkout, ".aurotrone-launcher")),
+          fs.stat(path.join(target.checkout, ".max-launcher")),
         ).rejects.toMatchObject({ code: "ENOENT" });
       }
     } finally {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
   });
 
@@ -1206,7 +1206,7 @@ describe("package release conversion", () => {
     "reports database checks before refusing an older %s schema",
     async (kind) => {
       const fixture = databaseFixture(path.join(root, "state"));
-      vi.stubEnv("AUROTRONE_STATE_DIR", fixture.dir);
+      vi.stubEnv("MAX_STATE_DIR", fixture.dir);
       fixture.agent();
       fixture.close();
       const schemaVersions = { state: 36, agent: 43 };
@@ -1217,13 +1217,13 @@ describe("package release conversion", () => {
         vi.spyOn(targets, "resolveTarget").mockResolvedValue({
           kind: "package",
           version: "2026.11.6",
-          spec: "aurotrone@2026.11.6",
+          spec: "max@2026.11.6",
           engines: {},
           schemaVersions,
         });
       }
       try {
-        openAurotroneStateDatabase({ env: process.env });
+        openMaxStateDatabase({ env: process.env });
         const run = await createUpdateRunAsync({
           trigger: "cli",
           before: { version: "2026.11.21" },
@@ -1248,13 +1248,13 @@ describe("package release conversion", () => {
         expect(runs).toMatchObject([{ runId: run.runId, status: "failed" }]);
         expect(runs[0]?.steps.at(-1)?.detail).toBeUndefined();
         expect(await fs.readdir(path.join(resolvePrefix(), "releases"))).toEqual([]);
-        await expect(fs.stat(path.join(runningRoot, ".aurotrone-launcher"))).rejects.toMatchObject({
+        await expect(fs.stat(path.join(runningRoot, ".max-launcher"))).rejects.toMatchObject({
           code: "ENOENT",
         });
         expect(await readTrial()).toBeNull();
       } finally {
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
       }
     },
   );
@@ -1262,13 +1262,13 @@ describe("package release conversion", () => {
   it.each([false, true])(
     "refuses an unwritable global package before preparing or forwarding it (Windows=%s)",
     async (windows) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
       const runningRoot = path.join(root, "global-package");
       await fs.mkdir(runningRoot);
       vi.spyOn(targets, "resolveTarget").mockResolvedValue({
         kind: "package",
         version: "2026.11.21",
-        spec: "aurotrone@2026.11.21",
+        spec: "max@2026.11.21",
       });
       const access = vi.mocked(fs.access).getMockImplementation()!;
       vi.mocked(fs.access).mockImplementation(async (file, mode) => {
@@ -1279,7 +1279,7 @@ describe("package release conversion", () => {
         return access(file, mode);
       });
       try {
-        openAurotroneStateDatabase({ env: process.env });
+        openMaxStateDatabase({ env: process.env });
         const run = await createUpdateRunAsync({
           trigger: "cli",
           before: { version: "2026.11.6" },
@@ -1297,14 +1297,14 @@ describe("package release conversion", () => {
           reason: "package-not-writable",
           message: windows
             ? `The global package at ${runningRoot} is not writable. Run the update as the user that owns it.`
-            : `The global package at ${runningRoot} is not writable. Run the update as the user that owns it, or, if Aurotrone runs as a system service, run: sudo aurotrone update`,
+            : `The global package at ${runningRoot} is not writable. Run the update as the user that owns it, or, if Max runs as a system service, run: sudo max update`,
         });
         expect(await fs.readdir(runningRoot)).toEqual([]);
         expect(await readTrial()).toBeNull();
       } finally {
         vi.unstubAllGlobals();
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
       }
     },
   );
@@ -1333,19 +1333,19 @@ describe("package release conversion", () => {
       gitChannel,
       restart,
     }) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
       const runningVersion = adopt ? "2026.11.20" : "2026.11.21";
       const activate = Boolean(gitChannel && build === "installed");
       const runningRoot = adopt
-        ? path.join(resolvePrefix(), "releases", "resident", "aurotrone")
-        : path.join(root, "global", "node_modules", "aurotrone");
+        ? path.join(resolvePrefix(), "releases", "resident", "max")
+        : path.join(root, "global", "node_modules", "max");
       const npmPrefix = path.join(root, "npm");
       const frontend = adopt
         ? path.join(
             npmPrefix,
             ...(process.platform === "win32" ? [] : ["lib"]),
             "node_modules",
-            "aurotrone",
+            "max",
           )
         : runningRoot;
       if (gitChannel) {
@@ -1361,7 +1361,7 @@ describe("package release conversion", () => {
         await fs.mkdir(path.join(frontend, "dist"), { recursive: true });
         await fs.writeFile(
           path.join(frontend, "package.json"),
-          '{"name":"aurotrone","type":"module","version":"2026.11.21"}',
+          '{"name":"max","type":"module","version":"2026.11.21"}',
         );
         const npmBin = process.platform === "win32" ? npmPrefix : path.join(npmPrefix, "bin");
         await fs.mkdir(npmBin, { recursive: true });
@@ -1372,8 +1372,8 @@ describe("package release conversion", () => {
         new URL("../../release-launcher-forward.mjs", import.meta.url),
         path.join(frontend, "release-launcher-forward.mjs"),
       );
-      for (const entry of ["aurotrone.mjs", "dist/index.js"]) {
-        const relative = entry === "aurotrone.mjs" ? "./" : "../";
+      for (const entry of ["max.mjs", "dist/index.js"]) {
+        const relative = entry === "max.mjs" ? "./" : "../";
         await fs.writeFile(
           path.join(frontend, entry),
           `import { forwardToReleaseLauncher } from '${relative}release-launcher-forward.mjs';
@@ -1382,7 +1382,7 @@ if (!(await forwardToReleaseLauncher(new URL('${relative}', import.meta.url)))) 
       }
       await fs.writeFile(path.join(runningRoot, "dist", "entry.js"), "console.log('running');");
       if (adopt) {
-        await fs.writeFile(path.join(runningRoot, "aurotrone.mjs"), "console.log('running');");
+        await fs.writeFile(path.join(runningRoot, "max.mjs"), "console.log('running');");
       }
       const packedRoot = path.join(root, "packed", "package");
       await fs.mkdir(packedRoot, { recursive: true });
@@ -1395,11 +1395,11 @@ if (!(await forwardToReleaseLauncher(new URL('${relative}', import.meta.url)))) 
         await fs.writeFile(
           path.join(packedRoot, "dist", "index.js"),
           `process.on('message', message => {
-  if (message.type === 'aurotrone.stop') process.exit(0);
-  if (message.type === 'aurotrone.trial' && message.trial?.phase === 'committed') console.log('package ready');
+  if (message.type === 'max.stop') process.exit(0);
+  if (message.type === 'max.trial' && message.trial?.phase === 'committed') console.log('package ready');
 });
 process.on('disconnect', () => process.exit(0));
-process.send({type:'aurotrone.ready',buildId:'2026.11.21-installed'});`,
+process.send({type:'max.ready',buildId:'2026.11.21-installed'});`,
         );
       }
       if (releaseAware) {
@@ -1419,10 +1419,10 @@ process.send({type:'aurotrone.ready',buildId:'2026.11.21-installed'});`,
       }
       await fs.writeFile(
         path.join(packedRoot, "package.json"),
-        '{"name":"aurotrone","version":"2026.11.21","type":"module"}',
+        '{"name":"max","version":"2026.11.21","type":"module"}',
       );
       await fs.writeFile(
-        path.join(packedRoot, "aurotrone.mjs"),
+        path.join(packedRoot, "max.mjs"),
         `import fs from 'node:fs';
 const command = process.argv.includes('check-release') ? 'check-release' : 'plugins';
 fs.appendFileSync(${JSON.stringify(path.join(root, "release-commands"))}, command + ':' + (process.env.FIXTURE_RUNTIME ?? 'node') + '\\n');
@@ -1432,8 +1432,8 @@ console.log(JSON.stringify(command === 'check-release'
       );
       if (build === "installed" && !gitChannel) {
         await fs.copyFile(
-          path.join(packedRoot, "aurotrone.mjs"),
-          path.join(runningRoot, "aurotrone.mjs"),
+          path.join(packedRoot, "max.mjs"),
+          path.join(runningRoot, "max.mjs"),
         );
       }
       const archive = path.join(root, "candidate.tgz");
@@ -1469,10 +1469,10 @@ if (process.argv[2] !== 'install') {
       });
       const prefix = resolvePrefix();
       vi.spyOn(serviceConversion, "stageReleaseService").mockImplementation(async () => {
-        expect(await fs.realpath(path.join(prefix, "aurotrone"))).toBe(
+        expect(await fs.realpath(path.join(prefix, "max"))).toBe(
           await fs.realpath(runningRoot),
         );
-        await expect(fs.stat(path.join(runningRoot, ".aurotrone-launcher"))).rejects.toMatchObject({
+        await expect(fs.stat(path.join(runningRoot, ".max-launcher"))).rejects.toMatchObject({
           code: "ENOENT",
         });
       });
@@ -1487,14 +1487,14 @@ if (process.argv[2] !== 'install') {
       if (readOnly) {
         const writeFile = fs.writeFile.bind(fs);
         vi.spyOn(fs, "writeFile").mockImplementation(async (file, data, options) => {
-          if (file === path.join(frontend, ".aurotrone-launcher")) {
+          if (file === path.join(frontend, ".max-launcher")) {
             throw Object.assign(new Error("Read-only npm package"), { code: "EACCES" });
           }
           await writeFile(file, data, options);
         });
       }
       try {
-        openAurotroneStateDatabase({ env: process.env });
+        openMaxStateDatabase({ env: process.env });
         const run = await createUpdateRunAsync({
           trigger: "cli",
           before: { version: runningVersion },
@@ -1530,7 +1530,7 @@ if (process.argv[2] !== 'install') {
           expect(await fs.readdir(path.join(prefix, "releases"))).toEqual(
             adopt ? ["resident"] : [],
           );
-          await expect(fs.stat(path.join(frontend, ".aurotrone-launcher"))).rejects.toMatchObject({
+          await expect(fs.stat(path.join(frontend, ".max-launcher"))).rejects.toMatchObject({
             code: "ENOENT",
           });
           expect(serviceConversion.stageReleaseService).not.toHaveBeenCalled();
@@ -1544,7 +1544,7 @@ if (process.argv[2] !== 'install') {
           });
           expect(await readTrial(prefix)).toBeNull();
           expect(await fs.readdir(path.join(prefix, "releases"))).toEqual([]);
-          await expect(fs.stat(path.join(runningRoot, ".aurotrone-launcher"))).rejects.toMatchObject(
+          await expect(fs.stat(path.join(runningRoot, ".max-launcher"))).rejects.toMatchObject(
             { code: "ENOENT" },
           );
           expect(serviceConversion.stageReleaseService).not.toHaveBeenCalled();
@@ -1568,7 +1568,7 @@ if (process.argv[2] !== 'install') {
         if (adopt) {
           expect(serviceConversion.stageReleaseService).not.toHaveBeenCalled();
           if (readOnly) {
-            await expect(fs.stat(path.join(frontend, ".aurotrone-launcher"))).rejects.toMatchObject({
+            await expect(fs.stat(path.join(frontend, ".max-launcher"))).rejects.toMatchObject({
               code: "ENOENT",
             });
             expect(preparedRun?.steps.find(({ step }) => step === "forwarding")).toMatchObject({
@@ -1576,8 +1576,8 @@ if (process.argv[2] !== 'install') {
               detail: expect.stringContaining("It remains a separate CLI"),
             });
           } else {
-            expect(await fs.readFile(path.join(frontend, ".aurotrone-launcher"), "utf8")).toBe(
-              `${path.join(prefix, "aurotrone-launcher.mjs")}\n`,
+            expect(await fs.readFile(path.join(frontend, ".max-launcher"), "utf8")).toBe(
+              `${path.join(prefix, "max-launcher.mjs")}\n`,
             );
           }
         }
@@ -1586,8 +1586,8 @@ if (process.argv[2] !== 'install') {
             expect.objectContaining({ preferPatchedNode: restart ?? true }),
           );
           expect(
-            await fs.readFile(path.join(runningRoot, ".git", "aurotrone-launcher"), "utf8"),
-          ).toBe(`${path.join(prefix, "aurotrone-launcher.mjs")}\n`);
+            await fs.readFile(path.join(runningRoot, ".git", "max-launcher"), "utf8"),
+          ).toBe(`${path.join(prefix, "max-launcher.mjs")}\n`);
         }
         expect(await fs.readFile(path.join(root, "release-commands"), "utf8")).toBe(
           `check-release:${runtime}\n`,
@@ -1597,9 +1597,9 @@ if (process.argv[2] !== 'install') {
           previous: runningRoot,
         });
         const env = Object.fromEntries(
-          Object.entries(process.env).filter(([key]) => !key.startsWith("AUROTRONE_")),
+          Object.entries(process.env).filter(([key]) => !key.startsWith("MAX_")),
         );
-        for (const entry of ["aurotrone.mjs", "dist/index.js"]) {
+        for (const entry of ["max.mjs", "dist/index.js"]) {
           const result = await exec(node, [path.join(frontend, entry), "--version"], { env });
           expect(result.stdout.trim()).toBe("running");
         }
@@ -1607,9 +1607,9 @@ if (process.argv[2] !== 'install') {
         if (activate) {
           const gateway = spawn(
             node,
-            [path.join(prefix, "aurotrone-launcher.mjs"), "gateway", "run"],
+            [path.join(prefix, "max-launcher.mjs"), "gateway", "run"],
             {
-              env: { ...env, AUROTRONE_STATE_DIR: path.dirname(prefix) },
+              env: { ...env, MAX_STATE_DIR: path.dirname(prefix) },
               stdio: ["ignore", "pipe", "pipe"],
             },
           );
@@ -1620,7 +1620,7 @@ if (process.argv[2] !== 'install') {
               version: runningVersion,
               outcome: { status: "succeeded", buildId: "2026.11.21-installed" },
             });
-            for (const entry of ["aurotrone.mjs", "dist/index.js"]) {
+            for (const entry of ["max.mjs", "dist/index.js"]) {
               const result = await exec(node, [path.join(frontend, entry), "--version"], { env });
               expect(result.stdout.trim()).toBe("package runtime");
             }
@@ -1632,7 +1632,7 @@ if (process.argv[2] !== 'install') {
           }
           return;
         }
-        vi.stubEnv("AUROTRONE_LAUNCHER_IPC", "");
+        vi.stubEnv("MAX_LAUNCHER_IPC", "");
         await writeTrial({
           ...(await readTrial(prefix))!,
           phase: "rolled-back",
@@ -1650,8 +1650,8 @@ if (process.argv[2] !== 'install') {
           });
         }
       } finally {
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
       }
     },
   );
@@ -1698,7 +1698,7 @@ describe("update preflight", () => {
     expect(
       await preflight({
         runningRoot: root,
-        target: { kind: "package", spec: "aurotrone@2026.11.21", version: "2026.11.21" },
+        target: { kind: "package", spec: "max@2026.11.21", version: "2026.11.21" },
         prefix: root,
         node: path.join(bin, "bun"),
         env: { ...process.env, PATH: bin },

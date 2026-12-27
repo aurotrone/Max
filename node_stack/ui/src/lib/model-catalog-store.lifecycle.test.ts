@@ -1,8 +1,8 @@
 import {
   GatewayProtocolRequestError,
   GatewayProtocolRequestTimeoutError as TimeoutError,
-} from "@aurotrone/gateway-client/browser";
-import type { ErrorShape, ResponseFrame } from "@aurotrone/gateway-protocol";
+} from "@max/gateway-client/browser";
+import type { ErrorShape, ResponseFrame } from "@max/gateway-protocol";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { GatewayPendingRequests } from "../../../packages/gateway-client/src/pending-request.js";
 import type { ModelCatalogResult } from "../api/types.ts";

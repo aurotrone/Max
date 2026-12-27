@@ -28,12 +28,12 @@ describe("wizard i18n", () => {
     ["en_US.UTF-8", "Gateway port"],
     ["de_DE.UTF-8", "Gateway port"],
   ])("resolves the %s CLI locale through translated setup copy", (locale, expected) => {
-    vi.stubEnv("AUROTRONE_LOCALE", locale);
+    vi.stubEnv("MAX_LOCALE", locale);
     expect(t("wizard.gateway.port")).toBe(expected);
   });
 
   it("uses English when every locale variable is blank", () => {
-    vi.stubEnv("AUROTRONE_LOCALE", " ");
+    vi.stubEnv("MAX_LOCALE", " ");
     vi.stubEnv("LC_ALL", "");
     vi.stubEnv("LC_MESSAGES", "\t");
     vi.stubEnv("LANG", "  ");

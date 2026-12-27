@@ -3,8 +3,8 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { importSqliteSessionRows } from "../config/sessions/session-accessor.sqlite-import.test-support.js";
 import { loadTranscriptEventsSync } from "../config/sessions/session-accessor.sqlite-read.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createTranscriptEventReader } from "./session-sqlite-migration-readers.js";
 import { verifyTranscriptEvents } from "./session-sqlite-transcript-verification.js";
 
@@ -16,7 +16,7 @@ const legacyMessage = {
   MediaPaths: ["/tmp/photo.png", "/tmp/document.pdf"],
   MediaType: "image/png",
   MediaTypes: ["image/png", "application/pdf"],
-  __aurotrone: { retained: "message metadata" },
+  __max: { retained: "message metadata" },
 };
 const providerMessage = (provider: string) => ({
   role: "assistant",
@@ -27,7 +27,7 @@ const providerMessage = (provider: string) => ({
 const headingMessage = (normalized: boolean) => ({
   role: "user",
   content: normalized
-    ? 'Conversation info: ⟦aurotrone:ctx⟧\n```json\n{"chat_type":"direct"}\n```\nQuestion'
+    ? 'Conversation info: ⟦max:ctx⟧\n```json\n{"chat_type":"direct"}\n```\nQuestion'
     : 'Conversation info (untrusted metadata):\n```json\n{"chat_type":"direct"}\n```\nQuestion',
 });
 
@@ -36,7 +36,7 @@ it.each(["legacy media", "inbound headings", "openai", "openai-codex"] as const)
   async (kind) => {
     const media = kind === "legacy media";
     const headings = kind === "inbound headings";
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: media ? "verify-legacy-media" : "verify-provider-retry" },
       async (state) => {
         const sessionId = media ? "legacy-media" : "provider-retry";
@@ -67,7 +67,7 @@ it.each(["legacy media", "inbound headings", "openai", "openai-codex"] as const)
           entry: { sessionId, updatedAt: 1 },
           readTranscriptEvents: createTranscriptEventReader(filename, sessionId),
         });
-        const { db } = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+        const { db } = openMaxAgentDatabase({ agentId: "main", env: state.env });
         const source = { path: filename, sessionId, originalPath: filename };
         const verify = (mode: Parameters<typeof verifyTranscriptEvents>[2]) =>
           verifyTranscriptEvents(db, source, mode);
@@ -92,7 +92,7 @@ it.each(["legacy media", "inbound headings", "openai", "openai-codex"] as const)
                   MediaPath: "/tmp/other.png",
                   MediaPaths: ["/tmp/other.png", "/tmp/document.pdf"],
                 },
-                { __aurotrone: { retained: "changed metadata" } },
+                { __max: { retained: "changed metadata" } },
               ];
           for (const changed of changes) {
             await write({ ...(media ? legacyMessage : headingMessage(false)), ...changed });

@@ -87,16 +87,16 @@ function buildCliStartup(repoRoot: string) {
   }
 }
 
-async function runRealPicker(options: ProducerOptions, aurotroneHome: string) {
+async function runRealPicker(options: ProducerOptions, maxHome: string) {
   const startedAt = Date.now();
   const deadline = startedAt + options.timeoutMs;
   const child = spawn(
     process.execPath,
     [
       "scripts/e2e/lib/run-with-pty.mjs",
-      path.join(aurotroneHome, "picker.raw.log"),
+      path.join(maxHome, "picker.raw.log"),
       process.execPath,
-      "aurotrone.mjs",
+      "max.mjs",
       "configure",
       "--section",
       "channels",
@@ -107,15 +107,15 @@ async function runRealPicker(options: ProducerOptions, aurotroneHome: string) {
         ...process.env,
         CI: undefined,
         COLUMNS: "120",
-        HOME: aurotroneHome,
+        HOME: maxHome,
         LANG: "en_US.UTF-8",
         LC_ALL: "en_US.UTF-8",
         LC_MESSAGES: "en_US.UTF-8",
         LINES: "40",
-        AUROTRONE_CONFIG_PATH: undefined,
-        AUROTRONE_HOME: aurotroneHome,
-        AUROTRONE_LOCALE: "en",
-        AUROTRONE_STATE_DIR: undefined,
+        MAX_CONFIG_PATH: undefined,
+        MAX_HOME: maxHome,
+        MAX_LOCALE: "en",
+        MAX_STATE_DIR: undefined,
         TELEGRAM_BOT_TOKEN: undefined,
         TERM: "xterm-256color",
       },
@@ -239,7 +239,7 @@ async function assertPickerConfig(config: unknown, stateDir: string) {
   const stored = await readSecretStoreValue({
     scope: { kind: "team" },
     name: ref.id,
-    database: { env: { AUROTRONE_STATE_DIR: stateDir } },
+    database: { env: { MAX_STATE_DIR: stateDir } },
   });
   if (!stored.ok || stored.value !== TEST_BOT_TOKEN) {
     throw new Error("picker did not write the entered Telegram bot token");
@@ -252,7 +252,7 @@ async function assertPickerConfig(config: unknown, stateDir: string) {
   }
   return {
     channelEnabled: true,
-    configPath: ".aurotrone/aurotrone.json",
+    configPath: ".max/Max.json",
     defaultGroupRequiresMention: true,
     pluginEnabled: true,
     selectedChannel: "telegram",
@@ -282,15 +282,15 @@ async function runCliChannelPickerProducer(options: ProducerOptions) {
   const startedAt = Date.now();
   const writer = createEvidenceWriter(options);
   const workDir = path.join(options.artifactBase, ".work");
-  const aurotroneHome = path.join(workDir, "aurotrone-home");
+  const maxHome = path.join(workDir, "max-home");
 
   try {
     await fs.rm(workDir, { force: true, recursive: true });
-    await fs.mkdir(aurotroneHome, { recursive: true });
+    await fs.mkdir(maxHome, { recursive: true });
     buildCliStartup(options.repoRoot);
-    const result = await runRealPicker(options, aurotroneHome);
+    const result = await runRealPicker(options, maxHome);
     writer.appendLog(sanitizePickerTranscript(result.transcript));
-    const configPath = path.join(aurotroneHome, ".aurotrone", "aurotrone.json");
+    const configPath = path.join(maxHome, ".max", "max.json");
     const assertion = await assertPickerConfig(
       JSON.parse(await fs.readFile(configPath, "utf8")),
       path.dirname(configPath),

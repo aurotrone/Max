@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getPluginToolMeta } from "../plugins/tool-metadata.js";
 import { isFrozenTemplateToolAllowPolicy } from "../templates/tool-policy-runtime.js";
 import type { ResolvedConversationCapabilityProfile } from "./conversation-capability-profile.js";
@@ -23,7 +23,7 @@ import {
 } from "./tool-policy.js";
 
 export function createDelegatedToolExecutionAssertion(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   capabilityProfile: ResolvedConversationCapabilityProfile;
 }) {
   const delegatedPolicy = params.capabilityProfile.policy.delegatedToolPolicy;

@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { Buffer } from "node:buffer";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createSignal } from "solid-js";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { notifyBrowserAuthRestored } from "../../../app/browser-http.ts";
@@ -194,7 +194,7 @@ async function imageFixture(
   };
   ownedAttachments.push(...input.attachments);
   const local = expectDefined(buildLocalUserMessage(input), "submitted image message");
-  const cached = origin === "canonical" ? { ...local, __aurotrone: canonical } : local;
+  const cached = origin === "canonical" ? { ...local, __max: canonical } : local;
   const owner = {
     sessionKey: "agent:main:main",
     client: {},
@@ -267,7 +267,7 @@ async function imageFixture(
       {
         ...cached,
         content: [{ type: "text", text }, ...content],
-        __aurotrone: { ...canonical, media: nextMedia, ...metadata },
+        __max: { ...canonical, media: nextMedia, ...metadata },
       },
     ];
     if (origin === "canonical") {

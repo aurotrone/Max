@@ -1,5 +1,5 @@
 ---
-summary: "Pre-flight and rollback checklist before exposing an Aurotrone Gateway beyond loopback"
+summary: "Pre-flight and rollback checklist before exposing an Max Gateway beyond loopback"
 title: "Gateway exposure runbook"
 sidebarTitle: "Exposure runbook"
 read_when:
@@ -37,14 +37,14 @@ only network path to the Gateway.
 
 Record these before changing bind, proxy, Tailscale, or channel policy:
 
-- Gateway host, OS user, and state directory (default `~/.aurotrone`).
+- Gateway host, OS user, and state directory (default `~/.max`).
 - Gateway URL and bind mode (`gateway.bind`; default port `18789`).
 - Auth mode, token/password source, or trusted proxy identity source.
 - Every enabled channel and whether it accepts DMs, groups, or webhooks.
 - Agents reachable from non-local senders.
 - Tool profile, sandbox mode, and elevated tool policy for each reachable agent.
 - External credentials available to those agents.
-- Backup location for `~/.aurotrone/aurotrone.json` and credentials.
+- Backup location for `~/.max/Max.json` and credentials.
 
 If more than one person can message the bot, treat this as shared delegated
 tool authority, not per-user host isolation.
@@ -54,10 +54,10 @@ tool authority, not per-user host isolation.
 Run before opening access:
 
 ```bash
-aurotrone doctor
-aurotrone security audit
-aurotrone security audit --deep
-aurotrone health
+max doctor
+max security audit
+max security audit --deep
+max health
 ```
 
 Resolve critical findings first. Accept warnings only when intentional and
@@ -67,7 +67,7 @@ for what each `checkId` means and its fix key.
 For remote CLI validation, pass credentials explicitly:
 
 ```bash
-aurotrone gateway probe --url ws://127.0.0.1:18789 --token "$AUROTRONE_GATEWAY_TOKEN"
+max gateway probe --url ws://127.0.0.1:18789 --token "$MAX_GATEWAY_TOKEN"
 ```
 
 Do not assume local config credentials apply to an explicit remote URL.
@@ -141,7 +141,7 @@ For identity-aware proxies:
 - Use `gateway.auth.trustedProxy.allowLoopback` only for a same-host proxy
   where local processes are trusted and the proxy owns the identity headers.
 
-Run `aurotrone security audit --deep` after proxy changes. Trusted-proxy
+Run `max security audit --deep` after proxy changes. Trusted-proxy
 findings are high-signal because the proxy becomes the authentication
 boundary.
 
@@ -166,7 +166,7 @@ deployments, not only from prompts or session labels.
 
 After each exposure change:
 
-1. Re-run `aurotrone security audit --deep`.
+1. Re-run `max security audit --deep`.
 2. Confirm a successful authorized connection succeeds.
 3. Confirm an unauthorized sender or browser session is denied.
 4. Confirm log tails, console output, and exports redact secrets; keep raw log files private.
@@ -203,10 +203,10 @@ Then:
 
 1. Stop public forwarding, Tailscale Funnel, or reverse proxy routes.
 2. Rotate Gateway tokens/passwords and affected integration credentials.
-3. Review [`aurotrone devices list`](/cli/devices) and [`aurotrone nodes list`](/cli/nodes#status). Independently paired CLI and node tokens survive shared-secret rotation by design; browser device tokens derived from the old shared secret are revoked. Remove unrecognized devices with [`aurotrone devices remove <deviceId>`](/cli/devices). To revoke only a node role, use [`aurotrone nodes remove --node <id>`](/cli/nodes#pairing). Use [`aurotrone devices clear --yes`](/cli/devices) only for a bulk reset, which also removes trusted pairings.
+3. Review [`max devices list`](/cli/devices) and [`max nodes list`](/cli/nodes#status). Independently paired CLI and node tokens survive shared-secret rotation by design; browser device tokens derived from the old shared secret are revoked. Remove unrecognized devices with [`max devices remove <deviceId>`](/cli/devices). To revoke only a node role, use [`max nodes remove --node <id>`](/cli/nodes#pairing). Use [`max devices clear --yes`](/cli/devices) only for a bulk reset, which also removes trusted pairings.
 4. Remove `"*"` and unexpected senders from allowlists.
 5. Review recent audit logs, run history, tool calls, and config changes.
-6. Re-run `aurotrone security audit --deep`.
+6. Re-run `max security audit --deep`.
 7. Re-enable access with the narrowest pattern that satisfies the workflow.
 
 ## Review checklist

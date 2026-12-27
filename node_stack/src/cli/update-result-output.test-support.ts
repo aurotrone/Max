@@ -6,7 +6,7 @@ import { withUpdateFailureTriage } from "./update-cli/update-command-triage.js";
 
 await runCliWithExitFinalization({
   run: async () => {
-    const root = process.env.AUROTRONE_STATE_DIR!;
+    const root = process.env.MAX_STATE_DIR!;
     await withUpdateFailureTriage(
       { json: true, invocationCwd: root },
       { root, env: process.env },
@@ -32,7 +32,7 @@ await runCliWithExitFinalization({
           root,
           installKindChanged: false,
           configSnapshot: {
-            path: process.env.AUROTRONE_CONFIG_PATH!,
+            path: process.env.MAX_CONFIG_PATH!,
             exists: false,
             raw: null,
             parsed: {},

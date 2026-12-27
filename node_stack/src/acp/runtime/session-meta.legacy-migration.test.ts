@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { repairCanonicalSessionKeys } from "../../commands/doctor-session-canonical-keys.js";
 import { runDoctorSessionSqlite } from "../../commands/doctor-session-sqlite.js";
@@ -9,25 +9,25 @@ import {
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { recordDeferredPluginMigrations } from "../../infra/deferred-plugin-migrations.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { migrateLegacyAcpSessionMetadata } from "../../infra/state-migrations.acp-session-metadata.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../../plugins/legacy-session-surfaces.types.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { seedCanonicalAcpSessionMeta } from "./session-meta-fixture.test-support.js";
 import { createAcpMeta } from "./session-meta-lifecycle.test-support.js";
 import {
@@ -47,7 +47,7 @@ const LEGACY_META = createAcpMeta({
 });
 
 async function seedRetainedSource(
-  state: AurotroneTestState,
+  state: MaxTestState,
   lifecycleRevision?: string,
   sourceSessionKey = SESSION_KEY,
 ) {
@@ -72,7 +72,7 @@ async function seedRetainedSource(
       },
     }),
   );
-  const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+  const cfg: MaxConfig = { agents: { entries: { main: {} } } };
   await state.writeConfig(cfg);
   await recordDeferredPluginMigrations({
     env: state.env,
@@ -80,7 +80,7 @@ async function seedRetainedSource(
       {
         pluginId: PLUGIN_ID,
         reason: "The configured plugin is not installed.",
-        command: "aurotrone plugins install @example/fixture-plugin",
+        command: "max plugins install @example/fixture-plugin",
       },
     ],
   });
@@ -104,7 +104,7 @@ async function seedRetainedSource(
   const write = (meta: SessionAcpMeta | null, assertCommitAllowed?: () => void) =>
     upsertAcpSessionMeta({ ...acpScope, mutate: () => meta, assertCommitAllowed });
   const receipts = () => {
-    const { db } = openAurotroneStateDatabase({ env: state.env });
+    const { db } = openMaxStateDatabase({ env: state.env });
     return {
       sources: db.prepare("SELECT * FROM migration_sources ORDER BY source_key").all(),
       runs: db.prepare("SELECT * FROM migration_runs ORDER BY id").all(),
@@ -160,14 +160,14 @@ function preserveFiles(files: string[]) {
 }
 
 async function reopenDatabases() {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
 }
 
 it("preserves canonical closure after a session-key repair and repair rerun", () =>
-  withAurotroneTestState({ label: "retained-acp-key-repair" }, async (state) => {
+  withMaxTestState({ label: "retained-acp-key-repair" }, async (state) => {
     const f = await seedRetainedSource(state, undefined, SESSION_KEY.toUpperCase());
     expect((await f.importCore()).totals.importedEntries).toBe(1);
     const repairKeys = () =>
@@ -183,7 +183,7 @@ it("preserves canonical closure after a session-key repair and repair rerun", ()
 it.each(["initialize", "close"] as const)(
   "rolls back canonical ACP %s and source consumption when commit authority is revoked",
   (operation) =>
-    withAurotroneTestState({ label: `retained-acp-atomic-${operation}` }, async (state) => {
+    withMaxTestState({ label: `retained-acp-atomic-${operation}` }, async (state) => {
       const f = await seedRetainedSource(state);
       expect((await f.importCore()).totals.importedEntries).toBe(1);
       const canonicalMeta = { ...LEGACY_META, runtimeSessionName: "canonical-runtime" };
@@ -242,7 +242,7 @@ it.each(["initialize", "close"] as const)(
 );
 
 it("does not revive closed ACP metadata after reopening and settling the plugin migration", () =>
-  withAurotroneTestState({ label: "retained-acp-close-resolved" }, async (state) => {
+  withMaxTestState({ label: "retained-acp-close-resolved" }, async (state) => {
     const f = await seedRetainedSource(state);
     await f.migrateAcp();
     expect((await f.importCore()).totals.importedEntries).toBe(1);
@@ -270,7 +270,7 @@ it("does not revive closed ACP metadata after reopening and settling the plugin 
   }));
 
 it("keeps import completion bound to the ACP lifecycle when the legacy session id changes", () =>
-  withAurotroneTestState({ label: "retained-acp-lifecycle" }, async (state) => {
+  withMaxTestState({ label: "retained-acp-lifecycle" }, async (state) => {
     const f = await seedRetainedSource(state, SOURCE_REVISION);
     await f.migrateAcp();
     expect((await f.importCore()).totals.importedEntries).toBe(1);
@@ -285,7 +285,7 @@ it("keeps import completion bound to the ACP lifecycle when the legacy session i
   }));
 
 it("preserves canonical ACP edits before the first import", () =>
-  withAurotroneTestState({ label: "retained-acp-edit" }, async (state) => {
+  withMaxTestState({ label: "retained-acp-edit" }, async (state) => {
     const f = await seedRetainedSource(state);
     expect((await f.importCore()).totals.importedEntries).toBe(1);
     const updated: SessionAcpMeta = {
@@ -301,7 +301,7 @@ it("preserves canonical ACP edits before the first import", () =>
   }));
 
 it("imports retained ACP metadata after core session sources are archived", () =>
-  withAurotroneTestState({ label: "retained-acp-archived-source" }, async (state) => {
+  withMaxTestState({ label: "retained-acp-archived-source" }, async (state) => {
     const f = await seedRetainedSource(state);
     expect((await f.importCore()).totals.importedEntries).toBe(1);
     f.assertOriginalsRetained();
@@ -323,7 +323,7 @@ it.each(
 )(
   "does not first-import ACP after the canonical $binding was replaced ($sourceMode, source revision: $initialRevision)",
   ({ binding, initialRevision, sourceMode }) =>
-    withAurotroneTestState({ label: "retained-acp-replaced" }, async (state) => {
+    withMaxTestState({ label: "retained-acp-replaced" }, async (state) => {
       const f = await seedRetainedSource(state, initialRevision);
       expect((await f.importCore()).totals.importedEntries).toBe(1);
       const assertSourcesRetained =
@@ -336,7 +336,7 @@ it.each(
       });
       await f.migrateAcp(true);
       expect(
-        openAurotroneStateDatabase({ env: state.env })
+        openMaxStateDatabase({ env: state.env })
           .db.prepare("SELECT count(*) AS count FROM acp_sessions")
           .get(),
       ).toEqual({ count: 0 });
@@ -347,10 +347,10 @@ it.each(
 );
 
 it("does not infer an unconsumed ACP import when recorded provenance is null", () =>
-  withAurotroneTestState({ label: "retained-acp-unknown-provenance" }, async (state) => {
+  withMaxTestState({ label: "retained-acp-unknown-provenance" }, async (state) => {
     const f = await seedRetainedSource(state);
     expect((await f.importCore()).totals.importedEntries).toBe(1);
-    const { db } = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+    const { db } = openMaxAgentDatabase({ agentId: "main", env: state.env });
     db.prepare(
       "UPDATE session_nodes SET legacy_acp_migration_json = NULL WHERE session_key = ?",
     ).run(SESSION_KEY);
@@ -362,10 +362,10 @@ it("does not infer an unconsumed ACP import when recorded provenance is null", (
   }));
 
 it("rolls back ACP metadata if its import receipt cannot be committed", () =>
-  withAurotroneTestState({ label: "retained-acp-receipt-rollback" }, async (state) => {
+  withMaxTestState({ label: "retained-acp-receipt-rollback" }, async (state) => {
     const f = await seedRetainedSource(state);
     expect((await f.importCore()).totals.importedEntries).toBe(1);
-    const { db } = openAurotroneStateDatabase({ env: state.env });
+    const { db } = openMaxStateDatabase({ env: state.env });
     const beforeReceipts = f.receipts();
     db.exec(
       "CREATE TRIGGER reject_acp_receipt BEFORE INSERT ON migration_sources BEGIN SELECT RAISE(ABORT, 'injected ACP receipt failure'); END",

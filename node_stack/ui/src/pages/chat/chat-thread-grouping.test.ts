@@ -24,7 +24,7 @@ import { collapseCompletedTurnWork, coalesceActivityRuns } from "./chat-turn-pre
 
 const sessionKey = "agent:main:dashboard:answers";
 const cli: MessageClientSource = { id: "cli", mode: "cli", displayName: "Release helper" };
-const web: MessageClientSource = { id: "aurotrone-control-ui", mode: "webchat" };
+const web: MessageClientSource = { id: "max-control-ui", mode: "webchat" };
 const clients = [cli, web];
 const senderIdentity = { type: "profile", id: "same-person" };
 const origin = { sessionKey: "agent:main:main", agentId: "main", label: undefined };
@@ -138,7 +138,7 @@ it("folds only recorded OpenAI work as consecutive turns and the selected model 
 it("keeps provider speech separate from answer ownership and completed-work rollups", () => {
   const answer = message("assistant", "The command exited with code 0.", 2);
   const speech = message("assistant", "The command exited with code zero.", 3, {
-    __aurotrone: { voiceTranscript: "provider-owned" },
+    __max: { voiceTranscript: "provider-owned" },
   });
   const groups = cachedGroups([message("user", "Check the command.", 1), answer, speech]);
   expect(groups.map((group) => group.messages.map((item) => item.message))).toEqual([
@@ -295,7 +295,7 @@ it.each([true, false])(
     const evidence = tool("read-file", 2, { runId });
     const answer = openAIMessage("File inspected", 3, {
       runId,
-      __aurotrone: { recordTimestampMs: 322 },
+      __max: { recordTimestampMs: 322 },
     });
     const queuedMessage = nativeMessage("user", "Queued follow-up", 4, {
       idempotencyKey: "queued-run:user",
@@ -321,24 +321,24 @@ it.each([true, false])(
 it.each<[string, object, boolean, boolean?]>([
   ["settled terminal", {}, true],
   ["explicit commentary", { phase: "commentary" }, false],
-  ["interrupted text", { aurotroneAbort: { aborted: true } }, true],
+  ["interrupted text", { maxAbort: { aborted: true } }, true],
   ["legacy unphased reply", {}, true, true],
 ])("preserves %s through history reload", (_name, extra, preserved, legacy) => {
   const run = { runId: "completed-run" };
   const messages = [
     nativeMessage("user", "Inspect the file", 1, run),
-    tool("read-file", 2, { __aurotrone: run }),
+    tool("read-file", 2, { __max: run }),
     openAIMessage("File verified — café 雪 🦞", 3, {
       stopReason: "stop",
       ...extra,
-      __aurotrone: {
+      __max: {
         ...run,
         ...(!legacy ? { mirrorOrigin: "codex-app-server", runTerminal: true } : {}),
       },
     }),
     message("assistant", "Gateway restart config-patch ok", 4, {
-      api: "aurotrone-transcript",
-      provider: "aurotrone",
+      api: "max-transcript",
+      provider: "max",
       model: "delivery-mirror",
       stopReason: "stop",
     }),
@@ -349,7 +349,7 @@ it.each<[string, boolean, number[], number[]]>([
   ["final_answer", false, [0, 1, 2], []],
   ["commentary", true, [0, 1], [2, 3]],
 ])("preserves signed answer before %s through history reload", (phase, withTool, shown, folded) => {
-  const run = { __aurotrone: { runId: "run" } };
+  const run = { __max: { runId: "run" } };
   const first = message("user", "Investigate", 1, run);
   const answer = openAIMessage([signed("Substantive answer", "final_answer")], 2, run);
   const evidence = withTool ? [tool("call", 3, run)] : [];
@@ -361,7 +361,7 @@ it("keeps the earlier answer visible when a late exec completion starts the foll
   const messages = [
     message("user", "Review the change", 1),
     openAIMessage("long final answer", 3),
-    openAIMessage("should I fix points 1-4?", 4, { __aurotrone: { turnBoundary: true } }),
+    openAIMessage("should I fix points 1-4?", 4, { __max: { turnBoundary: true } }),
   ];
   expectHistory(messages, [0, 1, 2], []);
 });
@@ -622,7 +622,7 @@ it.each(["error", "aborted"])(
 );
 
 it("keeps each run's reply visible when completions answer without new user input", () => {
-  const run = (runId: string) => ({ __aurotrone: { runId } });
+  const run = (runId: string) => ({ __max: { runId } });
   const items = collapse([
     message("user", "Start two subagents", 1_000),
     openAIMessage("Spawning both.", 1_500, { ...run("run-user"), phase: "commentary" }),
@@ -658,18 +658,18 @@ it.each([
   "frames completed work by its run when earlier runs keep replies: %s",
   (_name, tagged, laterWork, frameRunIds) => {
     const meta = (runId: string) =>
-      tagged ? { __aurotrone: { runId } } : { __aurotrone: { importedFrom: "claude-cli" } };
+      tagged ? { __max: { runId } } : { __max: { importedFrom: "claude-cli" } };
     const items = coalesceAgentRunFrames(
       coalesceActivityRuns(
         collapse([
           message("user", "Start two subagents", 1_000),
           toolResult("spawn", "sessions_spawn", "accepted", 2_000, meta("run-user")),
-          openAIMessage("Both started.", 3_000, { __aurotrone: { runId: "run-user" } }),
+          openAIMessage("Both started.", 3_000, { __max: { runId: "run-user" } }),
           ...(laterWork
             ? [toolResult("check", "sessions_list", "ok", 3_500, meta("announce:v1:child-a"))]
             : []),
           openAIMessage("Child A finished.", 4_000, {
-            __aurotrone: { runId: "announce:v1:child-a" },
+            __max: { runId: "announce:v1:child-a" },
           }),
         ]),
       ),
@@ -698,13 +698,13 @@ it("times completed work only against the run that owns it", () => {
   const messages = [
     nativeMessage("user", "Start two subagents", 1_000, { idempotencyKey: "run-user:user" }),
     toolResult("spawn", "sessions_spawn", "accepted", 2_000, {
-      __aurotrone: { importedFrom: "claude-cli" },
+      __max: { importedFrom: "claude-cli" },
     }),
     openAIMessage("Both started.", 3_000, {
-      __aurotrone: { runId: "run-user", recordTimestampMs: 8_000 },
+      __max: { runId: "run-user", recordTimestampMs: 8_000 },
     }),
     openAIMessage("Child A finished.", 4_000, {
-      __aurotrone: { runId: "announce:v1:child-a" },
+      __max: { runId: "announce:v1:child-a" },
     }),
   ];
   const durationFor = (lastRunId: string) =>

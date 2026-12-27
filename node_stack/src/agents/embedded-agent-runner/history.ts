@@ -1,19 +1,19 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveChannelEntryMatchWithFallback } from "../../channels/channel-config.js";
 import { normalizeChatType, type ChatType } from "../../channels/chat-type.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizeAccountId } from "../../routing/account-id.js";
 import { resolveChannelAccountEntry } from "../../routing/account-lookup.js";
 import { resolveLinkedDirectPeerId } from "../../routing/session-key.js";
 import { isSchedulerNoticeContextMessage } from "../../shared/transcript-model-context.js";
 
 const THREAD_SUFFIX_REGEX = /^(.*)(?::(?:thread|topic):\d+)$/i;
-const SESSION_HISTORY_PRELUDE = Symbol.for("aurotrone.sessionHistoryPrelude");
+const SESSION_HISTORY_PRELUDE = Symbol.for("max.sessionHistoryPrelude");
 
 function stripThreadSuffix(value: string): string {
   return value.match(THREAD_SUFFIX_REGEX)?.[1] ?? value;
@@ -46,7 +46,7 @@ export function limitHistoryTurns<T extends { role?: string }>(
     // A late-resolved attachment is its own user row keyed `<admission>:late-media`. It
     // continues that admission and never starts a turn; a row replay merged it into still does.
     if (
-      asOptionalRecord(message?.["__aurotrone"])?.lateMedia === true &&
+      asOptionalRecord(message?.["__max"])?.lateMedia === true &&
       typeof key === "string" &&
       key.endsWith(":late-media") &&
       admissionKeys.has(key.slice(0, -":late-media".length))
@@ -91,7 +91,7 @@ type HistoryLimitChannelConfig = {
 
 export function getHistoryLimitFromSessionKey(
   sessionKey: string | undefined,
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   route?: { accountId?: string | null; peerId?: string; chatType?: ChatType },
 ): number | undefined {
   if (!sessionKey || !config) {

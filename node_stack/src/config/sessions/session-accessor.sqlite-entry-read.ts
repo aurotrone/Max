@@ -7,8 +7,8 @@ import {
 } from "../../infra/kysely-sync.js";
 import { runSqliteReadOperationSync } from "../../infra/sqlite-schema-facts.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
 import type { ExactSessionEntry, SessionEntrySummary } from "./session-accessor.sqlite-contract.js";
 import {
@@ -45,12 +45,12 @@ import {
 } from "./store-entry.js";
 import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
-type AurotroneAgentDatabaseReader = Pick<AurotroneAgentDatabase, "agentId" | "db">;
+type MaxAgentDatabaseReader = Pick<MaxAgentDatabase, "agentId" | "db">;
 
 export type { ResolvedSessionEntryRow } from "./session-entry-storage.types.js";
 
 export function parseReadableSessionEntryData(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   row: ReadableSessionEntryRow,
   projection: SessionEntryProjection | "delivery",
 ): SessionEntry | null {
@@ -73,7 +73,7 @@ export function parseReadableSessionEntryData(
     row.entry_json === "{}"
       ? executeSqliteQueryTakeFirstSync(
           database.db,
-          getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db)
+          getNodeSqliteKysely<MaxAgentKyselyDatabase>(database.db)
             .selectFrom("session_windows")
             .select("session_id")
             .where("session_id", "=", row.current_session_id)
@@ -102,7 +102,7 @@ export function validateDeliveryCanonicalSessionEntry(
 }
 
 export function parseReadableSqliteSessionEntryRow(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   row: ReadableSessionEntryRow,
   projection: SessionEntryProjection = "full",
 ): SessionEntry | null {
@@ -118,7 +118,7 @@ export function parseReadableSqliteSessionEntryRow(
 }
 
 function prepareSqliteSessionEntryRowDecoder(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   rows: readonly ReadableSessionEntryRow[],
   projection: SessionEntryProjection | "delivery" = "full",
   projectParticipants = true,
@@ -149,10 +149,10 @@ function prepareSqliteSessionEntryRowDecoder(
 }
 
 export function readSessionKeyBySessionIdInDatabase(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
 ): string | undefined {
-  const db = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db);
+  const db = getNodeSqliteKysely<MaxAgentKyselyDatabase>(database.db);
   return executeSqliteQueryTakeFirstSync(
     database.db,
     db
@@ -164,7 +164,7 @@ export function readSessionKeyBySessionIdInDatabase(
 }
 
 export function readSessionEntryRow(
-  database: AurotroneAgentDatabaseReader,
+  database: MaxAgentDatabaseReader,
   sessionKey: string,
   projection: SessionEntryProjection = "full",
   includeWindowFacts?: true,
@@ -173,7 +173,7 @@ export function readSessionEntryRow(
 }
 
 export function readSessionEntrySelectionInDatabase(
-  database: AurotroneAgentDatabaseReader,
+  database: MaxAgentDatabaseReader,
   agentId: string,
   sessionKey: string,
   options: {
@@ -188,7 +188,7 @@ export function readSessionEntrySelectionInDatabase(
 }
 
 export function readSessionEntryIdentity(
-  database: AurotroneAgentDatabaseReader,
+  database: MaxAgentDatabaseReader,
   sessionKey: string,
 ): Pick<SessionEntry, "sessionId" | "updatedAt" | "lifecycleRevision"> | undefined {
   const entry = scanSessionEntryRows(database, sessionKey, "list", false)?.selected?.entry;
@@ -202,7 +202,7 @@ export function readSessionEntryIdentity(
 }
 
 export function readSessionEntryRowScan(
-  database: AurotroneAgentDatabaseReader,
+  database: MaxAgentDatabaseReader,
   sessionKey: string,
   includeWindowFacts?: true,
 ) {
@@ -210,7 +210,7 @@ export function readSessionEntryRowScan(
 }
 
 function scanSessionEntryRows(
-  database: AurotroneAgentDatabaseReader,
+  database: MaxAgentDatabaseReader,
   sessionKey: string,
   projection: SessionEntryProjection,
   includeParticipants = true,
@@ -279,7 +279,7 @@ function scanSessionEntryRows(
 }
 
 export function readSessionChildEntriesInDatabase(
-  database: AurotroneAgentDatabaseReader,
+  database: MaxAgentDatabaseReader,
   parentSessionKeys: string | readonly string[],
   projection: SessionEntryProjection = "full",
 ): SessionEntrySummary[] {
@@ -287,7 +287,7 @@ export function readSessionChildEntriesInDatabase(
   if (parents.length === 0) {
     return [];
   }
-  const sessionKeys = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db)
+  const sessionKeys = getNodeSqliteKysely<MaxAgentKyselyDatabase>(database.db)
     .selectFrom("session_nodes")
     .select("session_key");
   const childKeys = sessionKeys
@@ -308,7 +308,7 @@ export function readSessionChildEntriesInDatabase(
 }
 
 export function readSessionEntryGenerationInDatabase(
-  database: AurotroneAgentDatabaseReader,
+  database: MaxAgentDatabaseReader,
   sessionKey: string,
 ):
   | Pick<SessionEntry, "sessionId" | "lifecycleRevision" | "permissionMode" | "toolOverrides">
@@ -323,7 +323,7 @@ export function readSessionEntryGenerationInDatabase(
 }
 
 export function readExactSessionEntryRow(
-  database: AurotroneAgentDatabaseReader,
+  database: MaxAgentDatabaseReader,
   sessionKey: string,
   projection: SessionEntryProjection = "full",
   validation?: "canonical",
@@ -378,7 +378,7 @@ export function readExactSessionEntryRow(
 }
 
 export function prepareExactSessionEntryRowReads(
-  database: AurotroneAgentDatabaseReader,
+  database: MaxAgentDatabaseReader,
   sessionKeys: readonly string[],
   projection: SessionEntryProjection | "delivery" = "full",
   validation?: "canonical",
@@ -487,7 +487,7 @@ export function prepareExactSessionEntryRowReads(
 }
 
 export function readExactSessionEntryRowValidated(
-  database: AurotroneAgentDatabaseReader,
+  database: MaxAgentDatabaseReader,
   sessionKey: string,
   projection: SessionEntryProjection = "full",
 ): ResolvedSessionEntryRow | undefined {
@@ -498,7 +498,7 @@ export function readExactSessionEntryRowValidated(
 }
 
 export function readSessionEntryTargetRow(
-  database: AurotroneAgentDatabaseReader,
+  database: MaxAgentDatabaseReader,
   target: { canonicalKey: string; storeKeys: readonly string[] },
   options: {
     allowCanonicalMove?: boolean;
@@ -545,7 +545,7 @@ export function readSessionEntryTargetRow(
 }
 
 export function readQualifiedSessionEntryRow(
-  database: AurotroneAgentDatabaseReader,
+  database: MaxAgentDatabaseReader,
   agentId: string,
   sessionKey: string,
   options: {
@@ -579,7 +579,7 @@ export const SESSION_ID_TRIM_CHARACTERS =
   "\u0009\u000a\u000b\u000c\u000d\u0020\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff";
 
 export function readSessionEntryByIdInDatabase(
-  database: Pick<AurotroneAgentDatabase, "agentId" | "path" | "db">,
+  database: Pick<MaxAgentDatabase, "agentId" | "path" | "db">,
   selection: {
     sessionId: string;
     projection?: SessionEntryReadScope["projection"];
@@ -588,7 +588,7 @@ export function readSessionEntryByIdInDatabase(
 ): ExactSessionEntry | undefined {
   return readWithCanonicalSessionAdmission(database, () => {
     assertCanonicalSqliteSessionKeysCurrent(database);
-    const db = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db);
+    const db = getNodeSqliteKysely<MaxAgentKyselyDatabase>(database.db);
     const query = db
       .selectFrom("session_nodes")
       .select("session_key")

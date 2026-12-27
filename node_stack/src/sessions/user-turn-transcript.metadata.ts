@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { AgentMessage } from "../../packages/agent-core/src/types.js";
 import { captureRequesterOrigin } from "../agents/requester-origin.js";
 import type { MsgContext } from "../auto-reply/templating.js";
@@ -24,7 +24,7 @@ export function normalizePersistedSteerTargetRunId(value: unknown): string | und
 }
 
 export function isSteeredTurnInput(message: object): boolean {
-  const meta = asOptionalRecord(Reflect.get(message, "__aurotrone"));
+  const meta = asOptionalRecord(Reflect.get(message, "__max"));
   return typeof meta?.steerTargetRunId === "string";
 }
 
@@ -139,15 +139,15 @@ export function rewritePersistedSteerTargetRunId(
   if (!message || targetRunId === undefined) {
     return message;
   }
-  const metadata = { ...message["__aurotrone"] };
+  const metadata = { ...message["__max"] };
   delete metadata.steerTargetRunId;
   if (targetRunId) {
     metadata.steerTargetRunId = targetRunId;
   }
   const nextMessage = { ...message };
-  delete nextMessage["__aurotrone"];
+  delete nextMessage["__max"];
   if (Object.keys(metadata).length > 0) {
-    nextMessage["__aurotrone"] = metadata;
+    nextMessage["__max"] = metadata;
   }
   return nextMessage;
 }
@@ -158,10 +158,10 @@ export function restorePreparedUserTurnOperationalMetaForRuntime<
   if (!params.preparedMessage || params.runtimeMessage.role !== "user") {
     return params.runtimeMessage;
   }
-  const preparedMeta = params.preparedMessage["__aurotrone"];
+  const preparedMeta = params.preparedMessage["__max"];
   const senderIsOwner = preparedMeta?.senderIsOwner;
   const steerTargetRunId = normalizePersistedSteerTargetRunId(preparedMeta?.steerTargetRunId);
-  const nextMessage: TMessage & { display?: boolean; __aurotrone?: Record<string, unknown> } = {
+  const nextMessage: TMessage & { display?: boolean; __max?: Record<string, unknown> } = {
     ...params.runtimeMessage,
   };
   const provenance = normalizeInputProvenance(Reflect.get(params.preparedMessage, "provenance"));
@@ -171,7 +171,7 @@ export function restorePreparedUserTurnOperationalMetaForRuntime<
   if (params.preparedMessage.display === false) {
     nextMessage.display = false;
   }
-  const runtimeMeta = { ...nextMessage["__aurotrone"] };
+  const runtimeMeta = { ...nextMessage["__max"] };
   delete runtimeMeta.chatRequestIdentity;
   if (typeof preparedMeta?.chatRequestIdentity === "string") {
     runtimeMeta.chatRequestIdentity = preparedMeta.chatRequestIdentity;
@@ -209,9 +209,9 @@ export function restorePreparedUserTurnOperationalMetaForRuntime<
   if (preparedMeta?.humanAddressed === true) {
     runtimeMeta.humanAddressed = true;
   }
-  delete nextMessage["__aurotrone"];
+  delete nextMessage["__max"];
   if (Object.keys(runtimeMeta).length > 0) {
-    nextMessage["__aurotrone"] = runtimeMeta;
+    nextMessage["__max"] = runtimeMeta;
   }
   return nextMessage;
 }
@@ -220,12 +220,12 @@ export function applyTranscriptSenderIdentityToWrite(
   message: AgentMessage,
   write: () => AgentMessage | null | undefined,
 ): AgentMessage | null | undefined {
-  const original = asOptionalRecord(Reflect.get(message, "__aurotrone"));
+  const original = asOptionalRecord(Reflect.get(message, "__max"));
   const identity =
     message.role === "user" ? readTranscriptSenderIdentity(original?.senderIdentity) : undefined;
   const senderId = original?.senderId;
   const next = write();
-  const metadata = next && asOptionalRecord(Reflect.get(next, "__aurotrone"));
+  const metadata = next && asOptionalRecord(Reflect.get(next, "__max"));
   if (!metadata || !Object.hasOwn(metadata, "senderIdentity")) {
     return next;
   }
@@ -239,7 +239,7 @@ export function applyTranscriptSenderIdentityToWrite(
   }
   const redacted = { ...metadata };
   delete redacted.senderIdentity;
-  return Object.assign({ ...next }, { __aurotrone: redacted });
+  return Object.assign({ ...next }, { __max: redacted });
 }
 
 export function preparePersistedUserTurnMessageForTranscriptWrite(
@@ -253,7 +253,7 @@ export function preparePersistedUserTurnMessageForTranscriptWrite(
   const idempotencyKey =
     typeof originalIdempotencyKey === "string" ? originalIdempotencyKey : undefined;
   const provenance = normalizeInputProvenance(Reflect.get(message, "provenance"));
-  const originalMeta = message["__aurotrone"];
+  const originalMeta = message["__max"];
   const chatRequestIdentity = originalMeta?.chatRequestIdentity;
   const requesterOrigin = originalMeta?.requesterOrigin
     ? captureRequesterOrigin({ requesterOrigin: originalMeta.requesterOrigin })
@@ -304,7 +304,7 @@ export function preparePersistedUserTurnMessageForTranscriptWrite(
     ...(provenance ? { provenance } : {}),
   };
   const protectedMeta: Record<string, unknown> = {
-    ...nextUserMessage["__aurotrone"],
+    ...nextUserMessage["__max"],
     ...(typeof chatRequestIdentity === "string" ? { chatRequestIdentity } : {}),
     ...(typeof senderIsOwner === "boolean" ? { senderIsOwner } : {}),
     ...(replyToId ? { replyToId } : {}),
@@ -348,9 +348,9 @@ export function preparePersistedUserTurnMessageForTranscriptWrite(
     ...(display === false ? { display: false } : {}),
     ...(idempotencyKey ? { idempotencyKey } : {}),
   };
-  delete protectedMessage["__aurotrone"];
+  delete protectedMessage["__max"];
   if (Object.keys(protectedMeta).length > 0) {
-    protectedMessage["__aurotrone"] = protectedMeta;
+    protectedMessage["__max"] = protectedMeta;
   }
   return protectedMessage;
 }

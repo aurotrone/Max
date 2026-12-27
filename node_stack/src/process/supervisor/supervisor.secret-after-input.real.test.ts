@@ -7,7 +7,7 @@ it.skipIf(process.platform === "win32")(
   "delivers secret input after an async stdin prompt",
   { timeout: 15_000 },
   async () => {
-    vi.stubEnv("AUROTRONE_SERVICE_MARKER", "");
+    vi.stubEnv("MAX_SERVICE_MARKER", "");
     const reader = `
       const fs = require("node:fs");
       const prompt = fs.readFileSync(0, "utf8");

@@ -9,10 +9,10 @@ import {
   waitForSessionTranscriptProjection,
 } from "../../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { setCanonicalUserProfileRole } from "../../state/user-profile-writes.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import { clearArtifactDownloads } from "../artifact-download-grants.js";
 import { captureGatewayAuthPolicy } from "../auth-policy.js";
@@ -40,7 +40,7 @@ import type { RespondFn } from "./types.js";
 afterEach(() => vi.restoreAllMocks());
 
 it("admits session-only artifact readers with current session visibility and prepared facts", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const scope = {
       agentId: "main",
@@ -140,7 +140,7 @@ it("admits session-only artifact readers with current session visibility and pre
       "artifacts.get": [],
       "artifacts.download": [],
     };
-    const rounds = process.env.AUROTRONE_DB_WORKER_BENCH === "1" ? 100 : 1;
+    const rounds = process.env.MAX_DB_WORKER_BENCH === "1" ? 100 : 1;
     for (let round = 0; round < rounds; round++) {
       for (const method of ["artifacts.list", "artifacts.get", "artifacts.download"] as const) {
         const start = performance.now();
@@ -206,10 +206,10 @@ it("admits session-only artifact readers with current session visibility and pre
 });
 
 it("keeps disconnected managed reads current for session visibility and profile role changes", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { entries: { main: {} } },
         gateway: {
           roles: {

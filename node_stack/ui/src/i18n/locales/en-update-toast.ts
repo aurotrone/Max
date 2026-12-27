@@ -7,41 +7,41 @@ export const enUpdateToast = {
     failureReasons: {
       dirty: "Git couldn’t confirm a clean checkout.",
       noUpstream:
-        "Check this branch’s update source. Aurotrone skipped the update because it couldn’t use a Git source.",
-      notGitInstall: "Use the original install method to update Aurotrone.",
-      notOpenauroRoot: "Ask the maintainer to locate Aurotrone on the Gateway host.",
+        "Check this branch’s update source. Max skipped the update because it couldn’t use a Git source.",
+      notGitInstall: "Use the original install method to update Max.",
+      notOpenauroRoot: "Ask the maintainer to locate Max on the Gateway host.",
       depsInstallFailed: "Couldn’t install dependencies. Fix the install error and retry.",
       buildFailed: "Couldn’t build the update. Fix the build error and retry.",
       buildDirty: "Git reported changes after the build.",
       uiBuildFailed:
-        "Aurotrone couldn’t rebuild the Control UI. Fix the build error before trying the update again.",
+        "Max couldn’t rebuild the Control UI. Fix the build error before trying the update again.",
       globalInstallFailed:
-        "Check the update details. Aurotrone couldn’t complete the package update. If no failed step is shown, ask whoever maintains this installation to investigate.",
+        "Check the update details. Max couldn’t complete the package update. If no failed step is shown, ask whoever maintains this installation to investigate.",
       restartDisabled:
         "The update was not applied because Gateway restarts are disabled. Enable restarts in config, then retry.",
       restartUnavailable:
-        "Ask whoever runs this Gateway for help. Aurotrone skipped this update because automatic restart wasn’t available.",
+        "Ask whoever runs this Gateway for help. Max skipped this update because automatic restart wasn’t available.",
       externalSupervisorUpdateRequired:
-        "Ask whoever manages this deployment to update Aurotrone. The Gateway skipped this attempt because it was externally managed.",
+        "Ask whoever manages this deployment to update Max. The Gateway skipped this attempt because it was externally managed.",
       restartUnhealthy:
-        "Aurotrone couldn’t verify that the expected Gateway was running and healthy. To check its current status, run `aurotrone gateway status --deep` on the computer running Aurotrone.",
+        "Max couldn’t verify that the expected Gateway was running and healthy. To check its current status, run `max gateway status --deep` on the computer running Max.",
       restartRevisionMismatch:
         "The Gateway is running a different Git commit. Check the service install root and retry.",
       restartRevisionUnavailable:
-        "Aurotrone couldn’t identify the Gateway’s Git commit. Check the service install root and logs before retrying.",
-      homebrew: "Homebrew manages this installation. Run brew upgrade aurotrone.",
-      nix: "Nix manages this installation. Update Aurotrone through Nix.",
+        "Max couldn’t identify the Gateway’s Git commit. Check the service install root and logs before retrying.",
+      homebrew: "Homebrew manages this installation. Run brew upgrade max.",
+      nix: "Nix manages this installation. Update Max through Nix.",
       confirmDowngrade:
         "This update may install an older version. Rerun the original command in a terminal with the same target and profile to review and confirm the downgrade.",
       pinnedService:
-        "Restore the absolute path to aurotrone-launcher.mjs in the service command, keeping the runtime and Gateway arguments. Reload the systemd manager and retry.",
+        "Restore the absolute path to max-launcher.mjs in the service command, keeping the runtime and Gateway arguments. Reload the systemd manager and retry.",
       packageOwner: "Run the update as the user who owns the installation.",
       alreadyCurrent: "The requested version is already installed.",
       managedServiceHandoffAlreadyRunning:
         "Another managed update is already running. Wait for it to complete, then refresh update status.",
       managedServiceHandoffUnavailable:
         "No safe Gateway restart path was confirmed. Ask whoever manages this installation how to update it.",
-      doctorFailed: "The Doctor step failed. Run `aurotrone doctor --non-interactive`, then retry.",
+      doctorFailed: "The Doctor step failed. Run `max doctor --non-interactive`, then retry.",
       managedServiceHandoffFailed:
         "Update outcome unconfirmed. Ask whoever manages this Gateway to check its update status before retrying.",
       managedServiceHandoffSpawnFailed:
@@ -52,12 +52,12 @@ export const enUpdateToast = {
     },
     run: {
       toast: {
-        preparing: "Preparing Aurotrone update…",
-        processing: "Updating Aurotrone…",
-        succeeded: "Aurotrone updated",
-        failed: "Aurotrone couldn’t finish the update.",
-        skipped: "Aurotrone update skipped",
-        "rolled-back": "Aurotrone update rolled back",
+        preparing: "Preparing Max update…",
+        processing: "Updating Max…",
+        succeeded: "Max updated",
+        failed: "Max couldn’t finish the update.",
+        skipped: "Max update skipped",
+        "rolled-back": "Max update rolled back",
         reviewOutcome: "Open Settings → Updates to review the result.",
       },
       reconnecting: "Reconnecting automatically. Update progress is saved on the gateway.",

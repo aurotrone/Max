@@ -147,8 +147,8 @@ export function registerVideoOutputCapabilityCliTests({
     await expectOutputFile(fixture, "replacement-video-bytes");
 
     vi.clearAllMocks();
-    const prevNativeMode = process.env.AUROTRONE_FS_SAFE_NATIVE_MODE;
-    process.env.AUROTRONE_FS_SAFE_NATIVE_MODE = "off";
+    const prevNativeMode = process.env.MAX_FS_SAFE_NATIVE_MODE;
+    process.env.MAX_FS_SAFE_NATIVE_MODE = "off";
     try {
       const freshMov = path.join(fixture.dir, "fresh-non-native.mov");
       const freshMp4 = path.join(fixture.dir, "fresh-non-native.mp4");
@@ -158,9 +158,9 @@ export function registerVideoOutputCapabilityCliTests({
       expect(await fs.readFile(freshMp4, "utf8")).toBe("non-native-video-bytes");
     } finally {
       if (prevNativeMode === undefined) {
-        delete process.env.AUROTRONE_FS_SAFE_NATIVE_MODE;
+        delete process.env.MAX_FS_SAFE_NATIVE_MODE;
       } else {
-        process.env.AUROTRONE_FS_SAFE_NATIVE_MODE = prevNativeMode;
+        process.env.MAX_FS_SAFE_NATIVE_MODE = prevNativeMode;
       }
     }
 

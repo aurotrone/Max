@@ -3,10 +3,10 @@ import { toUSVString } from "node:util";
 import {
   coerceErrorMessage,
   collectNestedErrorCandidates,
-} from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { PreservedOrphanTaskDelivery } from "../state/aurotrone-state-db-task-delivery-recovery-preservation.js";
+} from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
+import type { PreservedOrphanTaskDelivery } from "../state/max-state-db-task-delivery-recovery-preservation.js";
 import type { BackupEngine } from "./database-engine/types.js";
 import { markPrivateDirectoryCreationRefused } from "./private-directory-creation.js";
 import { SqliteSnapshotCleanupError } from "./sqlite-lifecycle-errors.js";
@@ -22,7 +22,7 @@ export type SqliteSnapshotReclamation = { removed: number; bytes: number; skippe
 
 export const SQLITE_READONLY_WORKER_MAX_BUFFER = 1024 * 1024;
 
-export const SQLITE_READONLY_SESSION_READY_ARG = "--aurotrone-sqlite-readonly-ready";
+export const SQLITE_READONLY_SESSION_READY_ARG = "--max-sqlite-readonly-ready";
 
 export type SqliteReadOnlyWorkerMode =
   | "sync"

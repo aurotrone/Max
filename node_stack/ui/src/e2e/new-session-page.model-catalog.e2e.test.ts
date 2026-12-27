@@ -49,7 +49,7 @@ suite.define(() => {
           await gateway.resolveDeferred("agents.list");
           await page
             .locator(".agent-chat__welcome h2")
-            .getByText("Aurotrone", { exact: true })
+            .getByText("Max", { exact: true })
             .waitFor();
           await gateway.waitForRequest("models.list");
           await captureUiProof(suite, page, `model-defaults-${width}-catalog-pending.png`);

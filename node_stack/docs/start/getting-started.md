@@ -1,12 +1,12 @@
 ---
-summary: "Get Aurotrone installed and run your first chat in minutes."
+summary: "Get Max installed and run your first chat in minutes."
 read_when:
   - First-time setup from zero
   - You want the fastest path to a working chat
 title: "Getting started"
 ---
 
-Install Aurotrone, run onboarding, and chat with your AI assistant in about 5
+Install Max, run onboarding, and chat with your AI assistant in about 5
 minutes. By the end you will have a running Gateway, configured auth, and a
 working chat session.
 
@@ -25,35 +25,35 @@ Need to install Node? See [Node setup](/install/node).
 ## Try it in one command
 
 ```bash
-npx aurotrone@latest
+npx max@latest
 ```
 
 On a fresh install, choose **Quick start** after a one-line pointer to the
 [security guide](/gateway/security). That is the only onboarding prompt when
-usable AI access is already available: Aurotrone
+usable AI access is already available: Max
 finds an existing Claude Code or Codex CLI login or API key, verifies it with a
 real completion, saves the config, and opens the web dashboard.
 
-Quick start then asks **Keep Aurotrone running in the background?** Yes installs
-a copy of the same Aurotrone version under `~/.aurotrone` and runs the Gateway as a
+Quick start then asks **Keep Max running in the background?** Yes installs
+a copy of the same Max version under `~/.max` and runs the Gateway as a
 background service from it, so clearing the npx cache does not stop it. No keeps
 the Gateway in this terminal until you press **Ctrl+C**; your config stays
 saved. If no detected route works, onboarding opens manual provider setup.
 Choose **Custom setup** to walk through all guided options instead.
 
 To keep the Gateway running in the background later, install the CLI below and
-run `aurotrone gateway install`, then `aurotrone gateway start` to wait until it
-is ready. Run `aurotrone` for the TUI or
-`aurotrone dashboard` to reopen the web UI.
+run `max gateway install`, then `max gateway start` to wait until it
+is ready. Run `max` for the TUI or
+`max dashboard` to reopen the web UI.
 
 ## Quick setup
 
 <Steps>
-  <Step title="Install Aurotrone">
+  <Step title="Install Max">
     <Tabs>
       <Tab title="macOS / Linux">
         ```bash
-        curl -fsSL https://aurotrone.ai/install.sh | bash
+        curl -fsSL https://max.ai/install.sh | bash
         ```
         <img
   src="/assets/install-script.svg"
@@ -63,7 +63,7 @@ is ready. Run `aurotrone` for the TUI or
       </Tab>
       <Tab title="Windows (PowerShell)">
         ```powershell
-        iwr -useb https://aurotrone.ai/install.ps1 | iex
+        iwr -useb https://max.ai/install.ps1 | iex
         ```
       </Tab>
     </Tabs>
@@ -77,22 +77,22 @@ is ready. Run `aurotrone` for the TUI or
     The installer starts the guided onboarding wizard automatically. Choose
     **Quick start** to reuse detected AI access and open the dashboard, or
     **Custom setup** for the full guided flow. Provider sign-in and optional
-    setup can take longer. Return later with `aurotrone configure` for
-    additional settings. `aurotrone onboard --classic` opens the classic
+    setup can take longer. Return later with `max configure` for
+    additional settings. `max onboard --classic` opens the classic
     step-by-step wizard instead.
 
     See [Onboarding](/start/onboarding#cli-onboarding) for the full reference.
 
   </Step>
   <Step title="Install the Gateway service">
-    Quick start and Custom setup ask **Keep Aurotrone running in the background?**
+    Quick start and Custom setup ask **Keep Max running in the background?**
     and install the service when you accept, so skip this step in that case. Otherwise, press
     **Ctrl+C** to stop the foreground Gateway, then install the service and wait
     for it to be ready:
 
     ```bash
-    aurotrone gateway install
-    aurotrone gateway start
+    max gateway install
+    max gateway start
     ```
 
     This installs a LaunchAgent on macOS, a systemd user unit on Linux and
@@ -108,7 +108,7 @@ is ready. Run `aurotrone` for the TUI or
   </Step>
   <Step title="Verify the Gateway is running">
     ```bash
-    aurotrone gateway status
+    max gateway status
     ```
 
     You should see the Gateway listening on port 18789.
@@ -116,7 +116,7 @@ is ready. Run `aurotrone` for the TUI or
   </Step>
   <Step title="Open the dashboard">
     ```bash
-    aurotrone dashboard
+    max dashboard
     ```
 
     This opens the Control UI in your browser. If it loads, everything is working.
@@ -138,7 +138,7 @@ is ready. Run `aurotrone` for the TUI or
   assets and `index.html`.
 
 ```bash
-mkdir -p "$HOME/.aurotrone/control-ui-custom"
+mkdir -p "$HOME/.max/control-ui-custom"
 # Copy your built static files into that directory.
 ```
 
@@ -149,7 +149,7 @@ Then set:
   "gateway": {
     "controlUi": {
       "enabled": true,
-      "root": "${HOME}/.aurotrone/control-ui-custom"
+      "root": "${HOME}/.max/control-ui-custom"
     }
   }
 }
@@ -158,8 +158,8 @@ Then set:
 Restart the gateway and reopen the dashboard:
 
 ```bash
-aurotrone gateway restart
-aurotrone dashboard
+max gateway restart
+max dashboard
 ```
 
 </Accordion>
@@ -174,21 +174,21 @@ on your computer first. Then:
    mobile setup code until your phone has a route to it.
 2. Once the Gateway is running and the Dashboard is connected, open **Nodes**.
    On the **Devices** page, choose **Connect a device**, then **Create setup code**.
-3. Return to the Aurotrone app on your iPhone or iPad and tap **Scan QR**.
+3. Return to the Max app on your iPhone or iPad and tap **Scan QR**.
 
 ## If setup does not work
 
 One command turns the current state of your install into a diagnosis you can act on:
 
 ```bash
-aurotrone triage
+max triage
 ```
 
-It runs read-only health checks, writes a sanitized prompt describing what it found, and then offers to hand that prompt to a coding agent it detects on your machine — Claude Code, Codex CLI, or the built-in Aurotrone agent — so the agent starts with the diagnosis already loaded. Pick "just print the commands" if you would rather run the handoff yourself.
+It runs read-only health checks, writes a sanitized prompt describing what it found, and then offers to hand that prompt to a coding agent it detects on your machine — Claude Code, Codex CLI, or the built-in Max agent — so the agent starts with the diagnosis already loaded. Pick "just print the commands" if you would rather run the handoff yourself.
 
 Nothing leaves your machine until you choose an agent, and secrets, tokens, raw chat payloads, and raw logs are excluded from the prompt.
 
-To read the findings yourself instead, run [`aurotrone doctor`](/cli/doctor). For symptom-first routes, see [Troubleshooting](/help/troubleshooting).
+To read the findings yourself instead, run [`max doctor`](/cli/doctor). For symptom-first routes, see [Troubleshooting](/help/troubleshooting).
 
 ## What to do next
 
@@ -208,11 +208,11 @@ To read the findings yourself instead, run [`aurotrone doctor`](/cli/doctor). Fo
 </Columns>
 
 <Accordion title="Advanced: environment variables">
-  If you run Aurotrone as a service account or want custom paths:
+  If you run Max as a service account or want custom paths:
 
-- `AUROTRONE_HOME` — home directory for internal path resolution
-- `AUROTRONE_STATE_DIR` — override the state directory
-- `AUROTRONE_CONFIG_PATH` — override the config file path
+- `MAX_HOME` — home directory for internal path resolution
+- `MAX_STATE_DIR` — override the state directory
+- `MAX_CONFIG_PATH` — override the config file path
 
 Full reference: [Environment variables](/help/environment).
 </Accordion>
@@ -222,8 +222,8 @@ Full reference: [Environment variables](/help/environment).
 - [Install overview](/install)
 - [Channels overview](/channels)
 - [Setup](/start/setup)
-- [Personal assistant setup](/start/aurotrone) - end-to-end guide to a dedicated number that behaves like an always-on assistant
+- [Personal assistant setup](/start/max) - end-to-end guide to a dedicated number that behaves like an always-on assistant
 - [Agents and Templates](/concepts/agents-and-templates) - when to give a job its own agent and how to share that agent as a Template
 - [Triage](/cli/triage)
 - [Troubleshooting](/help/troubleshooting)
-- [Get support](/help/support) - official Aurotrone support and reporting routes
+- [Get support](/help/support) - official Max support and reporting routes

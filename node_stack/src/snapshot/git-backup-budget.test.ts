@@ -22,7 +22,7 @@ it.each(workloads)(
     const root = roots.make("git-backup-budget-");
     const { stateDir, database } = createStateDatabaseFixture(root);
     const repositoryPath = path.join(root, "repository");
-    await withBackupStateEnv({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withBackupStateEnv({ MAX_STATE_DIR: stateDir }, async () => {
       const backup = { repositoryPath, stateDir, databases: [database] };
       const initial = await createGitBackup(backup);
       withDatabase(database.path, (source) => source.exec("CREATE TABLE new_content (id INTEGER)"));
@@ -74,7 +74,7 @@ it.each(workloads)(
     const root = roots.make("git-backup-budget-");
     const { stateDir, database } = createStateDatabaseFixture(root);
     const repositoryPath = path.join(root, "repository");
-    await withBackupStateEnv({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withBackupStateEnv({ MAX_STATE_DIR: stateDir }, async () => {
       const created = await createGitBackup({ repositoryPath, stateDir, databases: [database] });
       const run = command.runCommandWithTimeout;
       vi.spyOn(command, "runCommandWithTimeout").mockImplementation(async (argv, options) => {

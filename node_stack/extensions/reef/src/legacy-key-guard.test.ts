@@ -8,7 +8,7 @@ describe("Reef legacy key guard", () => {
   const tempDirs: string[] = [];
 
   function tempDir() {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-reef-keys-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "max-reef-keys-"));
     tempDirs.push(dir);
     return dir;
   }
@@ -21,7 +21,7 @@ describe("Reef legacy key guard", () => {
 
   it("blocks identity generation while a legacy keys file awaits Doctor", async () => {
     const stateRoot = tempDir();
-    const legacyDir = path.join(stateRoot, ".aurotrone", "data", "reef");
+    const legacyDir = path.join(stateRoot, ".max", "data", "reef");
     fs.mkdirSync(legacyDir, { recursive: true });
     fs.writeFileSync(path.join(legacyDir, "keys.json"), "{}");
 
@@ -32,7 +32,7 @@ describe("Reef legacy key guard", () => {
 
   it("blocks when the legacy keys path exists but is not a regular file", async () => {
     const stateRoot = tempDir();
-    fs.mkdirSync(path.join(stateRoot, ".aurotrone", "data", "reef", "keys.json"), {
+    fs.mkdirSync(path.join(stateRoot, ".max", "data", "reef", "keys.json"), {
       recursive: true,
     });
 
@@ -44,24 +44,24 @@ describe("Reef legacy key guard", () => {
   it("ignores default-home keys for an isolated active state", async () => {
     const homeDir = tempDir();
     const isolatedStateDir = tempDir();
-    const legacyDir = path.join(homeDir, ".aurotrone", "data", "reef");
+    const legacyDir = path.join(homeDir, ".max", "data", "reef");
     fs.mkdirSync(legacyDir, { recursive: true });
     fs.writeFileSync(path.join(legacyDir, "keys.json"), "{}");
 
     await expect(
-      assertLegacyReefKeysMigrated(undefined, { AUROTRONE_STATE_DIR: isolatedStateDir }, homeDir),
+      assertLegacyReefKeysMigrated(undefined, { MAX_STATE_DIR: isolatedStateDir }, homeDir),
     ).resolves.toBeUndefined();
   });
 
   it("honors explicitly configured default-home keys for an isolated active state", async () => {
     const homeDir = tempDir();
     const isolatedStateDir = tempDir();
-    const legacyDir = path.join(homeDir, ".aurotrone", "data", "reef");
+    const legacyDir = path.join(homeDir, ".max", "data", "reef");
     fs.mkdirSync(legacyDir, { recursive: true });
     fs.writeFileSync(path.join(legacyDir, "keys.json"), "{}");
 
     await expect(
-      assertLegacyReefKeysMigrated(legacyDir, { AUROTRONE_STATE_DIR: isolatedStateDir }, homeDir),
+      assertLegacyReefKeysMigrated(legacyDir, { MAX_STATE_DIR: isolatedStateDir }, homeDir),
     ).rejects.toThrow("Legacy Reef identity keys must be imported");
   });
 });

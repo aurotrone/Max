@@ -1,9 +1,9 @@
 import type { z } from "zod";
 import type { SecretInput } from "./types.secrets.js";
 import type { SsrFPolicyConfig } from "./types.ssrf.js";
-import type { AurotroneSchemaShape } from "./zod-schema.root-shape.js";
+import type { MaxSchemaShape } from "./zod-schema.root-shape.js";
 
-type CronSchemaInput = NonNullable<z.input<typeof AurotroneSchemaShape.cron>>;
+type CronSchemaInput = NonNullable<z.input<typeof MaxSchemaShape.cron>>;
 
 export type CronFailureAlertConfig = NonNullable<CronSchemaInput["failureAlert"]>;
 

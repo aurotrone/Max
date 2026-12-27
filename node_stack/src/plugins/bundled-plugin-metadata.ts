@@ -16,13 +16,13 @@ import {
 import {
   getPackageManifestMetadata,
   loadPluginManifest,
-  type AurotronePackageManifest,
+  type MaxPackageManifest,
   type PackageManifest,
   type PluginManifest,
 } from "./manifest.js";
 import { resolveLoaderPackageRoot } from "./sdk-alias.js";
 
-const AUROTRONE_PACKAGE_ROOT =
+const MAX_PACKAGE_ROOT =
   resolveLoaderPackageRoot({
     modulePath: fileURLToPath(import.meta.url),
     moduleUrl: import.meta.url,
@@ -42,7 +42,7 @@ type BundledPluginMetadata = {
   packageName?: string;
   packageVersion?: string;
   packageDescription?: string;
-  packageManifest?: AurotronePackageManifest;
+  packageManifest?: MaxPackageManifest;
   manifest: PluginManifest;
 };
 
@@ -52,7 +52,7 @@ export function listBundledPluginMetadata(params?: {
   includeChannelConfigs?: boolean;
   includeSyntheticChannelConfigs?: boolean;
 }): readonly BundledPluginMetadata[] {
-  const rootDir = path.resolve(params?.rootDir ?? AUROTRONE_PACKAGE_ROOT);
+  const rootDir = path.resolve(params?.rootDir ?? MAX_PACKAGE_ROOT);
   const resolvedScanDir = params?.scanDir
     ? path.resolve(params.scanDir)
     : resolveBundledPluginScanDir({

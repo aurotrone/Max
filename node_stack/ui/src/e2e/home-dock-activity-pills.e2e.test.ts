@@ -65,11 +65,11 @@ function pullRequest(
 ): ControlUiSessionPullRequest {
   return {
     number,
-    owner: "aurotrone",
-    repo: "aurotrone",
+    owner: "max",
+    repo: "max",
     branch: `fix/example-${number}`,
     title: `Example change ${number}`,
-    url: `https://github.com/aurotrone/aurotrone/pull/${number}`,
+    url: `https://github.com/max/Max/pull/${number}`,
     state: "open",
     ...fields,
   };
@@ -229,7 +229,7 @@ suite.define(() => {
           );
         const popup = page.waitForEvent("popup");
         await prs.first().click();
-        expect((await popup).url()).toBe("https://github.com/aurotrone/aurotrone/pull/4821");
+        expect((await popup).url()).toBe("https://github.com/max/Max/pull/4821");
 
         // Finished work stays in Details but leaves the dock strip.
         await gateway.setSessionRow({
@@ -278,7 +278,7 @@ suite.define(() => {
         await openHomeFullPage(page);
         await page.locator(".agent-chat__goal").getByText("Ship the release fix").first().waitFor();
         const details = await openChatDetails(page);
-        await details.locator("aurotrone-chat-details-progress").waitFor();
+        await details.locator("max-chat-details-progress").waitFor();
         await emitPullRequests(gateway, await waitForWatchedSessionKey(gateway, homeKey), [
           pullRequest(4821, { state: "merged" }),
           pullRequest(4790, { state: "closed" }),
@@ -303,7 +303,7 @@ suite.define(() => {
                   requestId: "4f0c5a3e-2b7d-4c1e-9a6f-0d8e7b5c3a21",
                   publisher: publicationOptions.shared,
                   status,
-                  repository: "aurotrone/aurotrone",
+                  repository: "max/Max",
                   branch: "fix/example-4821",
                   headCommit: "a".repeat(40),
                   url: pullRequest(4821, {}).url,
@@ -423,7 +423,7 @@ suite.define(() => {
             cells.evaluateAll(
               (elements, key) =>
                 elements
-                  .map((cell) => cell.querySelector("aurotrone-chat-pane"))
+                  .map((cell) => cell.querySelector("max-chat-pane"))
                   .find(
                     (pane) =>
                       (pane as (HTMLElement & { sessionKey: string }) | null)?.sessionKey === key,
@@ -438,7 +438,7 @@ suite.define(() => {
               elements.map(
                 (cell) =>
                   (
-                    cell.querySelector("aurotrone-chat-pane") as
+                    cell.querySelector("max-chat-pane") as
                       | (HTMLElement & { sessionKey: string })
                       | null
                   )?.sessionKey ?? "unbound",

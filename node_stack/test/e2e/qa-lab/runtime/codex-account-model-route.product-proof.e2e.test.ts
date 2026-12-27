@@ -4,10 +4,10 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createJsonlRequestTailer } from "../../../../scripts/e2e/lib/codex-media-path/jsonl-request-tail.mts";
-import { closeAurotroneAgentDatabasesForTest } from "../../../../src/state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../../../src/state/max-agent-db.js";
 import type { FixtureReceiptChannel } from "../../../helpers/fixture-receipts.js";
 import { connectGatewayStatusClient } from "../../../helpers/gateway-e2e-harness.js";
-import type { AurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
+import type { MaxTestInstance } from "../../../helpers/max-test-instance.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import {
   createCodexProductInstance,
@@ -37,7 +37,7 @@ const oauthAccess = [
 type AppServerLogEntry = { id?: number | string; method?: string; params?: unknown };
 type Credentials = "chatgpt" | "chatgpt+api-key" | "api-key";
 
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 let receipts: FixtureReceiptChannel;
 let receiptClientUrl: string;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
@@ -53,7 +53,7 @@ afterAll(async () => {
 });
 
 afterEach(async () => {
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   await instance?.cleanup();
   instance = undefined;
 });
@@ -119,7 +119,7 @@ async function startRouteGateway(credentials: Credentials) {
     openaiCatalog: true,
     gatewayCommandPrefix: [process.execPath, "--import", preload.href],
     startTimeoutMs: 120_000,
-    env: { AUROTRONE_QA_CODEX_AUTH_APP_SERVER_MODELS: ACCOUNT_MODELS.join(",") },
+    env: { MAX_QA_CODEX_AUTH_APP_SERVER_MODELS: ACCOUNT_MODELS.join(",") },
   });
   instance = gateway;
   const stopModelLists = modelLists.close;
@@ -130,7 +130,7 @@ async function startRouteGateway(credentials: Credentials) {
   };
 
   const requestLog = gateway.state.path("codex-auth-app-server.jsonl");
-  gateway.env.AUROTRONE_QA_CODEX_AUTH_APP_SERVER_LOG = requestLog;
+  gateway.env.MAX_QA_CODEX_AUTH_APP_SERVER_LOG = requestLog;
   const profiles: Record<string, Record<string, unknown>> = {};
   if (credentials !== "api-key") {
     profiles[OAUTH_PROFILE_ID] = {

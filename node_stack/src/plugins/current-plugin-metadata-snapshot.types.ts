@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginCache } from "./plugin-cache.types.js";
 import type { PluginMetadataSnapshot } from "./plugin-metadata-snapshot.types.js";
 
@@ -8,7 +8,7 @@ export type PluginMetadataSnapshotCandidate = {
   envFingerprint?: string;
   defaultDiscoveryCompatible?: boolean;
   compatibleConfigFingerprints?: readonly string[];
-  hasConfigIdentity?: (config: AurotroneConfig) => boolean;
+  hasConfigIdentity?: (config: MaxConfig) => boolean;
   immutableRuntimeGeneration?: boolean;
 };
 

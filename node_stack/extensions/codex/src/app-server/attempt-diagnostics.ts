@@ -1,8 +1,8 @@
 import {
   emitTrustedDiagnosticEventWithPrivateData,
   type DiagnosticModelCallContent,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
 import type { CodexUsageProjection } from "./event-projector-usage.js";
 
 type TrustedDiagnosticEventInput = Parameters<typeof emitTrustedDiagnosticEventWithPrivateData>[0];
@@ -126,7 +126,7 @@ export function createCodexModelCallDiagnosticEmitter(params: {
         usageSource: "native-normalized",
         usageScope: "response",
         upstreamRequestIdHash: fingerprintCodexLogValue(
-          "aurotrone:codex:response-id:v1",
+          "max:codex:response-id:v1",
           response.responseId,
         ),
         ...(usage ? { usage } : {}),

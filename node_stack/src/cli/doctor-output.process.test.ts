@@ -11,11 +11,11 @@ import {
 } from "../commands/doctor-config-preflight.process.test-support.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  listAurotroneRegisteredAgentDatabases,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesForTest,
+  listMaxRegisteredAgentDatabases,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { resolveTestNodeExecPath, spawnNodeEvalSync } from "../test-utils/node-process.js";
 import { cliRecoveryEntrypoints, doctorOutputEntrypoints } from "./cli-entrypoint.test-support.js";
 import { getCliProcessTestTimeout } from "./cli-process-child.test-helpers.js";
@@ -39,7 +39,7 @@ afterAll(() => {
 
 function runDoctor(root: string, repair = false) {
   doctorRuntime ??= {
-    root: createBuiltRuntime(runtimeDirs.createTempDir("aurotrone-doctor-runtime-"), packageDir),
+    root: createBuiltRuntime(runtimeDirs.createTempDir("max-doctor-runtime-"), packageDir),
     cache: runtimeDirs.createTempDir("oc-doctor-cache-"),
   };
   const child = runBuiltRuntime(
@@ -49,14 +49,14 @@ function runDoctor(root: string, repair = false) {
       HOME: root,
       USERPROFILE: root,
       NODE_ENV: undefined,
-      AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_HIDE_BANNER: "1",
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_NO_RESPAWN: "1",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_TEST_FAST: "1",
+      MAX_CONFIG_PATH: path.join(root, "max.json"),
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_HIDE_BANNER: "1",
+      MAX_HOME: undefined,
+      MAX_NO_RESPAWN: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_TEST_FAST: "1",
       VITEST: undefined,
       VITEST_POOL_ID: undefined,
       VITEST_WORKER_ID: undefined,
@@ -77,10 +77,10 @@ function runDoctor(root: string, repair = false) {
 }
 
 function fixture(label: string) {
-  const root = tempDirs.createTempDir(`aurotrone-doctor-${label}-`);
+  const root = tempDirs.createTempDir(`max-doctor-${label}-`);
   const stateDir = path.join(root, "state");
-  const configPath = path.join(root, "aurotrone.json");
-  return { root, stateDir, configPath, env: { AUROTRONE_STATE_DIR: stateDir } };
+  const configPath = path.join(root, "max.json");
+  return { root, stateDir, configPath, env: { MAX_STATE_DIR: stateDir } };
 }
 
 function expectExit(
@@ -107,7 +107,7 @@ it(
   async () => {
     const { root, stateDir, configPath } = fixture("deferred-state");
     const workspaceDir = path.join(root, "workspace");
-    const workspaceSource = path.join(workspaceDir, "aurotrone-workspace-state.json");
+    const workspaceSource = path.join(workspaceDir, "max-workspace-state.json");
     const tuiSource = path.join(stateDir, "tui", "last-session.json");
     const agentSource = path.join(stateDir, "agent", "auth.json");
     const invalidConfig = {
@@ -136,9 +136,9 @@ it(
     expect(refusedOutput).toContain(
       "Deferred legacy agent/session migration: select an agent owner",
     );
-    expect(refusedOutput).toContain('rerun "aurotrone doctor --fix"');
+    expect(refusedOutput).toContain('rerun "max doctor --fix"');
     expect(sources.map((source) => fs.readFileSync(source))).toEqual(before);
-    expect(fs.readdirSync(workspaceDir)).toEqual(["aurotrone-workspace-state.json"]);
+    expect(fs.readdirSync(workspaceDir)).toEqual(["max-workspace-state.json"]);
     expect(fs.readdirSync(path.dirname(tuiSource))).toEqual(["last-session.json"]);
 
     writeJson(configPath, {
@@ -172,7 +172,7 @@ it("fails repair when session import leaves a startup-blocking legacy store", as
 
   const output = expectExit(await runDoctor(root, true), 1);
   expect(output).toContain("Legacy session store requires migration");
-  expect(output).toContain("aurotrone doctor --fix");
+  expect(output).toContain("max doctor --fix");
   expect(output).not.toContain("Doctor complete.");
   expect(fs.readFileSync(storePath)).toEqual(original);
   const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
@@ -196,7 +196,7 @@ it(
           entries: { main: {} },
         },
       });
-      openAurotroneAgentDatabase({ agentId: "main", env });
+      openMaxAgentDatabase({ agentId: "main", env });
       const retained = { agentId: "retired", path: path.join(stateDir, "retired.sqlite") };
       const foreign = {
         agentId: "external",
@@ -205,7 +205,7 @@ it(
       const sanitizedExternalPath = path.join(root, "externalforged", "retired.sqlite");
       const retainedDatabases = [retained, foreign];
       for (const databaseCase of retainedDatabases) {
-        const database = openAurotroneAgentDatabase({ ...databaseCase, env });
+        const database = openMaxAgentDatabase({ ...databaseCase, env });
         database.db
           .prepare(
             `INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at)
@@ -213,8 +213,8 @@ it(
           )
           .run(...Object.values(sessionNode(databaseCase.agentId)));
       }
-      closeAurotroneAgentDatabasesForTest();
-      closeAurotroneStateDatabaseForTest();
+      closeMaxAgentDatabasesForTest();
+      closeMaxStateDatabaseForTest();
 
       const output = expectExit(await runDoctor(root, repair));
       expect(output).toContain('Retained unconfigured agent database "retired" at');
@@ -234,7 +234,7 @@ it(
             .get(`agent:${databaseCase.agentId}:proof`),
         ).toEqual(sessionNode(databaseCase.agentId));
       }
-      const registeredDatabases = listAurotroneRegisteredAgentDatabases({ env });
+      const registeredDatabases = listMaxRegisteredAgentDatabases({ env });
       expect(registeredDatabases).toContainEqual(expect.objectContaining(retained));
       expect(registeredDatabases).not.toContainEqual(expect.objectContaining(foreign));
     }
@@ -246,7 +246,7 @@ it.each([
   { name: "lint JSON", args: ["--lint", "--json"], exitCode: 1 },
   { name: "post-upgrade JSON", args: ["--post-upgrade", "--json"], exitCode: 1 },
 ])("drains the whole pipe before exiting for $name", ({ args, exitCode }) => {
-  const root = tempDirs.createTempDir("aurotrone-doctor-output-");
+  const root = tempDirs.createTempDir("max-doctor-output-");
   const payload = { ok: false, findings: [{ level: "error", message: "x".repeat(1024 * 1024) }] };
   const maintenance = resolveRuntimeWorkerUrl(doctorOutputEntrypoints.maintenance);
   const oneShotExit = resolveRuntimeWorkerUrl(doctorOutputEntrypoints.oneShotExit);

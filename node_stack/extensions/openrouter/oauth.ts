@@ -1,22 +1,22 @@
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { ProviderAuthContext, ProviderAuthMethod } from "aurotrone/plugin-sdk/plugin-entry";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { ProviderAuthContext, ProviderAuthMethod } from "max/plugin-sdk/plugin-entry";
 import {
   buildApiKeyCredential,
   generatePkceVerifierChallenge,
   type ProviderAuthResult,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { waitForLocalOAuthCallback } from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/provider-auth";
+import { waitForLocalOAuthCallback } from "max/plugin-sdk/provider-auth-runtime";
 import {
   readProviderJsonResponse,
   readResponseTextLimited,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   generateOAuthState,
   parseOAuthAuthorizationInput,
-} from "aurotrone/plugin-sdk/provider-oauth-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-oauth-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { applyOpenrouterConfig, OPENROUTER_DEFAULT_MODEL_REF } from "./onboard.js";
 
 const PROVIDER_ID = "openrouter";

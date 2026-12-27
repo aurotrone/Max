@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { markInboundContextLabel } from "../../../../src/auto-reply/reply/inbound-context-marker.js";
 import { createRequireRecord } from "../../../../test/helpers/record.js";
@@ -67,7 +67,7 @@ function preparedGroup(key: string, message: unknown): MessageGroup {
   return requireGroup(groupMessages([{ kind: "message", key, message }])[0]);
 }
 
-const SENDER_METADATA_BLOCK = `${markInboundContextLabel("Sender:")}\n\`\`\`json\n{"label":"aurotrone-control-ui","id":"aurotrone-control-ui"}\n\`\`\``;
+const SENDER_METADATA_BLOCK = `${markInboundContextLabel("Sender:")}\n\`\`\`json\n{"label":"max-control-ui","id":"max-control-ui"}\n\`\`\``;
 
 const user = chatMessage.bind(null, "user");
 const assistant = chatMessage.bind(null, "assistant");
@@ -118,7 +118,7 @@ function canvasToolOutput(viewId: string, title: string, preferredHeight: number
     view: {
       backend: "canvas",
       id: viewId,
-      url: `/__aurotrone__/canvas/documents/${viewId}/index.html`,
+      url: `/__max__/canvas/documents/${viewId}/index.html`,
       title,
       preferred_height: preferredHeight,
     },
@@ -142,15 +142,15 @@ it("keeps emitted widgets ahead of later prose as the next tool begins", () => {
   const runId = "run-ordered-widgets";
   const shown = {
     ...firstWidget(runId),
-    __aurotroneToolStreamLive: true,
-    __aurotroneWidgetInputCompleted: true,
+    __maxToolStreamLive: true,
+    __maxWidgetInputCompleted: true,
   };
   const pending = {
     ...toolUseMessage("second", "show_widget", {}, 40),
     runId,
     toolCallId: "second",
-    __aurotroneToolStreamLive: true,
-    __aurotroneWidgetInputPreview: {
+    __maxToolStreamLive: true,
+    __maxWidgetInputPreview: {
       identity: JSON.stringify([runId, "second"]),
       title: "Cedar Valley",
       html: "<p>Open</p>",
@@ -204,7 +204,7 @@ it("keeps the widget at its durable result when a live terminal repeats that vie
       [
         canvasBlock({
           viewId: "cv_first",
-          url: "/__aurotrone__/canvas/documents/cv_first/index.html",
+          url: "/__max__/canvas/documents/cv_first/index.html",
           title: "North Ridge",
         }),
       ],
@@ -237,7 +237,7 @@ it("retains the live MCP App at its tool result when history projects it onto th
   const live = mcpAppLiveResult("projects", "list", 20);
   const result = {
     ...mcpAppResult("projects", "list", 20),
-    __aurotrone: { id: "list", seq: 2, runId },
+    __max: { id: "list", seq: 2, runId },
   };
   const answer = nativeMessage(
     "assistant",
@@ -375,14 +375,14 @@ describe("assistant commentary grouping", () => {
         source === "live terminal"
           ? rememberLiveTerminalRun(assistant("Current reply", 1_000), "run-active")
           : assistant("Current reply", 1_000, {
-              __aurotrone: { id: "durable-reply", seq: 6, runId: "run-active" },
+              __max: { id: "durable-reply", seq: 6, runId: "run-active" },
             });
       const preceding = [
         user("Earlier prompt", 500),
         assistant("Unowned reply", 4_000),
-        assistant("Unrelated reply", 300, { __aurotrone: { runId: "other-run" } }),
+        assistant("Unrelated reply", 300, { __max: { runId: "other-run" } }),
         assistant("Imported reply", 2_500, {
-          __aurotrone: {
+          __max: {
             importedFrom: "claude-cli",
             cliSessionId: "external-session",
             externalId: "external-reply",
@@ -394,7 +394,7 @@ describe("assistant commentary grouping", () => {
       if (search) {
         preceding.push(
           assistant("Hidden earlier output", 950, {
-            __aurotrone: { id: "hidden-output", seq: 5, runId: "run-active" },
+            __max: { id: "hidden-output", seq: 5, runId: "run-active" },
           }),
         );
       }
@@ -487,11 +487,11 @@ describe("collapseCompletedTurnWork", () => {
   it("folds OpenAI work across a background wait only after the resumed answer", () => {
     const start = openAIMessage("Building the preview.", 2_000, {
       phase: "commentary",
-      __aurotrone: { runId: "build", recordTimestampMs: 2_500 },
+      __max: { runId: "build", recordTimestampMs: 2_500 },
     });
     const check = openAIMessage("Checking the links.", 5_000, {
       phase: "commentary",
-      __aurotrone: { runId: "check", continuation: { source: "exec" } },
+      __max: { runId: "check", continuation: { source: "exec" } },
     });
     const waiting = [
       nativeUser("build", "Check the preview", 1_000),
@@ -510,7 +510,7 @@ describe("collapseCompletedTurnWork", () => {
     ];
     const answer = openAIMessage("All links passed.", 6_000, {
       phase: "final_answer",
-      __aurotrone: { runId: "check", recordTimestampMs: 7_000 },
+      __max: { runId: "check", recordTimestampMs: 7_000 },
       stopReason: "stop",
     });
     const messages = [...waiting, check, answer];
@@ -533,7 +533,7 @@ describe("collapseCompletedTurnWork", () => {
       expect(summaries).toMatchObject([{ replyRunId: "build", durationMs: 6_000 }]);
       expect(messagesIn(summaries[0]!.groups)).toEqual([start, check]);
       const acknowledgment = expect.objectContaining({
-        aurotroneHandoff: expect.objectContaining({ resumedAt: 5_000 }),
+        maxHandoff: expect.objectContaining({ resumedAt: 5_000 }),
       });
       expect(messagesIn(groupsIn(completed))).toEqual(
         history === messages ? [waiting[0], acknowledgment, answer] : [waiting[0], answer],
@@ -634,7 +634,7 @@ describe("collapseCompletedTurnWork", () => {
 describe("buildCachedChatItems row identity", () => {
   it("preserves a same-role group key as messages are prepended and appended", () => {
     const reply = (text: string, seq: number) =>
-      assistant(text, seq, { __aurotrone: { id: `assistant-${seq - 1}`, seq } });
+      assistant(text, seq, { __max: { id: `assistant-${seq - 1}`, seq } });
     const firstGroup = (messages: unknown[]) => groupAt(messageGroups({ messages }), 0);
     const first = reply("First", 2);
     const second = reply("Second", 3);
@@ -734,7 +734,7 @@ describe("buildCachedChatItems working spark", () => {
     const sessionKey = "agent:main:external-runs";
     const firstTool = resultMessage("first-call", "read", "first", 1_100, {
       runId: "first-run",
-      __aurotroneToolStreamReceivedAt: 1_100,
+      __maxToolStreamReceivedAt: 1_100,
     });
     const indicatorFor = (props: Partial<CachedChatItemsProps> = {}) =>
       requireItem(
@@ -774,11 +774,11 @@ describe("buildCachedChatItems", () => {
   it("reuses absent canvas previews through older-page merges and invalidates replacements", () => {
     const output = JSON.stringify({ exitCode: 0, output: "current" });
     const current = resultMessage("current-call", "custom", output, 2, {
-      __aurotrone: { id: "current" },
+      __max: { id: "current" },
     });
     const olderOutput = JSON.stringify({ exitCode: 0, output: "older" });
     const older = resultMessage("older-call", "custom", olderOutput, 1, {
-      __aurotrone: { id: "older" },
+      __max: { id: "older" },
     });
     const owner = { sessionKey: "preview-pages", chatMessages: [current] as unknown[] };
     const prepare = vi.spyOn(toolCards, "extractToolPreview");
@@ -898,12 +898,12 @@ describe("buildCachedChatItems", () => {
       messages: [
         assistant([textBlock("Parzival Ship it.")], 1, {
           id: "relay-surface-copy",
-          __aurotrone: { id: "reply" },
+          __max: { id: "reply" },
           senderLabel: "Parzival",
         }),
         assistant([textBlock("Ship it.")], 2, {
           id: "native-surface-copy",
-          __aurotrone: { id: "reply" },
+          __max: { id: "reply" },
         }),
       ],
     });
@@ -922,7 +922,7 @@ describe("buildCachedChatItems", () => {
       const groups = messageGroups({
         messages: [1, 2].map((timestamp) =>
           user([textBlock("Same prompt")], timestamp, {
-            __aurotrone:
+            __max:
               source === "missing IDs"
                 ? undefined
                 : source === "incomplete imports"
@@ -1211,7 +1211,7 @@ describe("buildCachedChatItems", () => {
         assistant(
           [
             textBlock(text),
-            canvasBlock({ url: "/__aurotrone__/canvas/documents/cv_url_match/index.html" }),
+            canvasBlock({ url: "/__max__/canvas/documents/cv_url_match/index.html" }),
           ],
           1_003,
         ),
@@ -1225,7 +1225,7 @@ describe("buildCachedChatItems", () => {
   it.each(["mcp", "board"])("preserves rich %s metadata over a shortcode", (kind) => {
     const viewId = "cv_rich_shortcode";
     const callId = "call-rich-shortcode";
-    const url = `/__aurotrone__/canvas/documents/${viewId}/index.html`;
+    const url = `/__max__/canvas/documents/${viewId}/index.html`;
     const boardOutput = JSON.stringify({
       kind: "canvas",
       view: { id: viewId, url, title: "Widget", boardWidgetName: "saved-widget" },
@@ -1359,7 +1359,7 @@ describe("buildCachedChatItems", () => {
         role: "custom",
         runId,
         timestamp: 1_002,
-        __aurotrone: { id: "nested-receipt", seq: 2, runId },
+        __max: { id: "nested-receipt", seq: 2, runId },
         content: [
           { type: "toolCall", id: "nested-widget", name: "show_widget", runId, parentToolCallId },
           {
@@ -1375,7 +1375,7 @@ describe("buildCachedChatItems", () => {
       };
       const canvas = canvasBlock({ viewId: "cv_final" });
       const saved = assistant([textBlock("Your counter is ready."), canvas], 1_003, {
-        __aurotrone: { id: "saved-final", seq: 3, runId },
+        __max: { id: "saved-final", seq: 3, runId },
       });
       const final = assistant(
         [
@@ -1387,7 +1387,7 @@ describe("buildCachedChatItems", () => {
           { ...canvas, preview: { ...canvas.preview, viewId: finalView } },
         ],
         1_005,
-        { __aurotrone: { runId: finalRun } },
+        { __max: { runId: finalRun } },
       );
       if (shortcode === "string") {
         final.content = 'Final tail. [embed ref="cv_final" /]';
@@ -1684,7 +1684,7 @@ function mcpAppCanvasBlock(viewId: string, toolCallId: string) {
   return canvasBlock({
     viewId,
     title: "Demo App",
-    url: `/__aurotrone__/canvas/documents/${viewId}/index.html`,
+    url: `/__max__/canvas/documents/${viewId}/index.html`,
     sandbox: "scripts",
     mcpApp: mcpAppDescriptor(viewId, toolCallId),
   });
@@ -1719,8 +1719,8 @@ function mcpAppLiveResult(viewId: string, toolCallId: string, timestamp: number 
     {
       toolCallId,
       runId: "run-live",
-      __aurotroneToolStreamLive: true,
-      __aurotroneToolStreamResultReceived: true,
+      __maxToolStreamLive: true,
+      __maxToolStreamResultReceived: true,
     },
   );
 }
@@ -1729,7 +1729,7 @@ const nestedUser = {
   role: "user",
   content: "Run the task",
   timestamp: 1,
-  __aurotrone: { id: "user", seq: 1, transcriptPosition: { source: "snapshot", rawSeq: 0 } },
+  __max: { id: "user", seq: 1, transcriptPosition: { source: "snapshot", rawSeq: 0 } },
 };
 
 function completedCall(
@@ -1746,7 +1746,7 @@ function completedCall(
       { type: "toolCall", id, name, arguments: {} },
       { type: "toolResult", toolCallId: id, name, content: [textBlock("done")] },
     ],
-    __aurotrone: {
+    __max: {
       id,
       seq: rawSeq + 1,
       transcriptPosition: {
@@ -1787,8 +1787,8 @@ describe("durable nested activity composition", () => {
         toolMessages: children.map((child) => ({
           role: child.role,
           runId: child.runId,
-          __aurotroneToolStreamLive: true,
-          __aurotroneToolStreamResultReceived: false,
+          __maxToolStreamLive: true,
+          __maxToolStreamResultReceived: false,
           timestamp: 0,
           content: structuredClone(child.content.filter((block) => block.type === "toolCall")),
         })),

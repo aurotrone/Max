@@ -47,7 +47,7 @@ describe("handleBtwCommand", () => {
     runSessionSideForkMock.mockReset();
     resolveAgentDirMock.mockReset();
     resolveAgentDirMock.mockImplementation(
-      (_cfg: unknown, agentId: string) => `/tmp/workspace/.aurotrone/agents/${agentId}/agent`,
+      (_cfg: unknown, agentId: string) => `/tmp/workspace/.max/agents/${agentId}/agent`,
     );
   });
 
@@ -97,7 +97,7 @@ describe("handleBtwCommand", () => {
 
   it("forwards current undescribed images", async () => {
     const params = activeParams("/btw describe this");
-    const dir = tempDirs.make("aurotrone-btw-images-");
+    const dir = tempDirs.make("max-btw-images-");
     const data =
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=";
     const file = path.join(dir, "photo.png");
@@ -278,9 +278,9 @@ describe("handleBtwCommand", () => {
 
   it("passes every line of a side question asked in a group", async () => {
     runSessionSideForkMock.mockResolvedValue({ text: "answer" });
-    const body = "@aurotrone /btw why does this fail?\n\nError: ENOSPC\n    at write (app.js:3:5)";
+    const body = "@max /btw why does this fail?\n\nError: ENOSPC\n    at write (app.js:3:5)";
     const params = activeParams(body);
-    params.cfg = { ...params.cfg, messages: { groupChat: { mentionPatterns: ["@aurotrone"] } } };
+    params.cfg = { ...params.cfg, messages: { groupChat: { mentionPatterns: ["@max"] } } };
     params.isGroup = true;
     params.command = buildCommandContextForTest({
       ctx: params.ctx,

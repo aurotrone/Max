@@ -1,5 +1,5 @@
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { isDeeplyFrozenPlainData } from "../shared/immutable-data.js";
 import {
   resolveMemorySlotDecisionShared,
@@ -48,15 +48,15 @@ export function isExplicitPluginDisableMarker(value: unknown): boolean {
 }
 
 export const createNormalizedPluginsConfig = (
-  config?: AurotroneConfig["plugins"],
+  config?: MaxConfig["plugins"],
 ): NormalizedPluginsConfig => normalizePluginsConfigWithResolverCore(config, normalizePluginId);
 
 export const normalizePluginsConfig = (
-  input?: AurotroneConfig["plugins"],
+  input?: MaxConfig["plugins"],
 ): NormalizedPluginsConfig => resolvePluginsConfigSnapshot(input).value;
 
 export function resolvePluginConfigObject(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   pluginId: string,
 ): Record<string, unknown> | undefined {
   const plugins = normalizePluginsConfig(config?.plugins);
@@ -69,7 +69,7 @@ type PluginsConfigSnapshot = {
   registrationKeys?: WeakMap<NormalizedPluginsConfig, string>;
 };
 
-function resolvePluginsConfigSnapshot(input?: AurotroneConfig["plugins"]): PluginsConfigSnapshot {
+function resolvePluginsConfigSnapshot(input?: MaxConfig["plugins"]): PluginsConfigSnapshot {
   if (preparedRuntimePluginsConfig && preparedRuntimePluginsConfig.source === input) {
     return preparedRuntimePluginsConfig;
   }
@@ -86,8 +86,8 @@ function resolvePluginsConfigSnapshot(input?: AurotroneConfig["plugins"]): Plugi
 }
 
 export function resolvePreparedPluginRegistrationConfigKey(params: {
-  runtimeConfig: AurotroneConfig["plugins"];
-  sourceConfig: AurotroneConfig["plugins"];
+  runtimeConfig: MaxConfig["plugins"];
+  sourceConfig: MaxConfig["plugins"];
 }): string {
   const runtime = resolvePluginsConfigSnapshot(params.runtimeConfig);
   const source =
@@ -120,16 +120,16 @@ function contextEngineOwnerPluginId(record: ContextEngineOwnerRecord): string {
 }
 
 let preparedRuntimePluginsConfig:
-  | (PluginsConfigSnapshot & { source: AurotroneConfig["plugins"] })
+  | (PluginsConfigSnapshot & { source: MaxConfig["plugins"] })
   | undefined;
 const EMPTY_PLUGINS_CONFIG = Object.freeze({});
 const frozenPluginsConfigs = new WeakMap<
-  NonNullable<AurotroneConfig["plugins"]>,
+  NonNullable<MaxConfig["plugins"]>,
   PluginsConfigSnapshot
 >();
 
 function createSharedNormalizedPluginsConfig(
-  config: AurotroneConfig["plugins"],
+  config: MaxConfig["plugins"],
 ): NormalizedPluginsConfig {
   const value = createNormalizedPluginsConfig(config);
   for (const entry of Object.values(value.entries)) {
@@ -149,14 +149,14 @@ function createSharedNormalizedPluginsConfig(
   return Object.freeze(value);
 }
 
-export function prepareRuntimePluginsConfig(config: AurotroneConfig | null): void {
+export function prepareRuntimePluginsConfig(config: MaxConfig | null): void {
   preparedRuntimePluginsConfig = config
     ? { source: config.plugins, value: createSharedNormalizedPluginsConfig(config.plugins) }
     : undefined;
 }
 
 export function resolveSelectedContextEnginePluginId(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   records: readonly ContextEngineOwnerMetadata[],
 ): string | undefined {
   const plugins = normalizePluginsConfig(config?.plugins);
@@ -283,9 +283,9 @@ export function withContextEngineOwner(
 }
 
 export function normalizePluginTargetConfig(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginId: string,
-): AurotroneConfig {
+): MaxConfig {
   const normalizedId = normalizePluginId(pluginId);
   const normalized = normalizePluginsConfig(config.plugins);
   const rawEntries = config.plugins?.entries ?? {};
@@ -314,7 +314,7 @@ export function normalizePluginTargetConfig(
 }
 
 export function createPluginActivationSource(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   plugins?: NormalizedPluginsConfig;
 }): PluginActivationConfigSource {
   return {
@@ -323,13 +323,13 @@ export function createPluginActivationSource(params: {
   };
 }
 
-const hasExplicitMemorySlot = (plugins?: AurotroneConfig["plugins"]) =>
+const hasExplicitMemorySlot = (plugins?: MaxConfig["plugins"]) =>
   Boolean(plugins?.slots && Object.hasOwn(plugins.slots, "memory"));
 
-const hasExplicitMemoryEntry = (plugins?: AurotroneConfig["plugins"]) =>
+const hasExplicitMemoryEntry = (plugins?: MaxConfig["plugins"]) =>
   Boolean(plugins?.entries && Object.hasOwn(plugins.entries, defaultSlotIdForKey("memory")));
 
-export function hasExplicitPluginConfig(plugins?: AurotroneConfig["plugins"]): boolean {
+export function hasExplicitPluginConfig(plugins?: MaxConfig["plugins"]): boolean {
   if (!plugins) {
     return false;
   }
@@ -344,9 +344,9 @@ export function hasExplicitPluginConfig(plugins?: AurotroneConfig["plugins"]): b
 }
 
 export function applyTestPluginDefaults(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
-): AurotroneConfig {
+): MaxConfig {
   if (!env.VITEST) {
     return cfg;
   }
@@ -369,7 +369,7 @@ export function applyTestPluginDefaults(
 }
 
 export function isTestDefaultMemorySlotDisabled(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
   return (
@@ -383,7 +383,7 @@ export function resolveEffectivePluginActivationState(params: {
   id: string;
   origin: PluginOrigin;
   config?: NormalizedPluginsConfig;
-  rootConfig?: AurotroneConfig;
+  rootConfig?: MaxConfig;
   enabledByDefault?: boolean;
   activationSource?: PluginActivationConfigSource;
   autoEnabledReason?: string;

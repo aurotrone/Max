@@ -21,7 +21,7 @@ import {
   isSessionControllerWorkActive,
   isSessionMutationActive,
 } from "../../sessions/session-controller.lifecycle.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import * as checkoutGitOwner from "./checkout-git-config.js";
 import * as checkoutInspection from "./checkout-inspection.js";
@@ -65,9 +65,9 @@ const temps = useAutoCleanupTempDirTracker((cleanup) =>
 );
 beforeEach(async () => {
   stateDir = temps.make("worktree-owner-conditional-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   setRuntimeConfigSnapshot({});
-  placements = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() });
+  placements = createWorkerSessionPlacementStore({ database: openMaxStateDatabase() });
   const repoRoot = await initialize(stateDir);
   cutoff = Date.now() - 2 * day;
   service = new ManagedWorktreeService({ env: process.env, getConfig: () => ({}) });
@@ -98,7 +98,7 @@ const ownerEntry = (patch: Partial<SessionEntry> = {}) =>
 const registry = () => getRegistryWorktree(process.env, record.id);
 const noPendingRemoval = () =>
   expect(
-    git(record.repoRoot, "show-ref", "--verify", `refs/aurotrone/removals/${record.id}`),
+    git(record.repoRoot, "show-ref", "--verify", `refs/max/removals/${record.id}`),
   ).rejects.toThrow();
 const afterInspection = (run: () => Promise<unknown>, kind = "lossless") => {
   const inspect = checkoutInspection.inspectManagedWorktreeCheckout;
@@ -295,14 +295,14 @@ it("retains a checkout before reading owners from another placement store", asyn
   const env = { ...process.env };
   const owner = new ManagedWorktreeService({ env, getConfig: () => ({}) });
   const read = vi.spyOn(sessionReads, "readResolvedSessionStoreTargetsInWorker");
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(stateDir, "other-state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(stateDir, "other-state"));
   try {
     await expect(
       owner.removeIfLossless(record.id, { ownerCleanup: { terminalBefore: cutoff } }),
     ).resolves.toBe(false);
     expect(read).not.toHaveBeenCalled();
   } finally {
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
   }
   expect(registry()?.runEndCleanup?.outcome).toBe("retained-busy");
   await expect(fs.stat(record.path)).resolves.toBeDefined();
@@ -313,16 +313,16 @@ it("retains a checkout when the cached placement store missed its active dispatc
   await placements.startDispatch({ sessionId: "terminal-owner", sessionKey: key, agentId: "main" });
   const other = temps.make("worktree-other-placement-");
   try {
-    vi.stubEnv("AUROTRONE_STATE_DIR", other);
+    vi.stubEnv("MAX_STATE_DIR", other);
     const cached = resolveSessionWorkerPlacementContext().workerSessionPlacementService;
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     expect(resolveSessionWorkerPlacementContext().workerSessionPlacementService).toBe(cached);
     await expect(remove()).resolves.toBe(false);
     expect(registry()?.runEndCleanup?.outcome).toBe("retained-busy");
     await expect(fs.stat(record.path)).resolves.toBeDefined();
     await noPendingRemoval();
   } finally {
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     await cleanupSessionStateForTest({ stateDir: other });
   }
 });
@@ -335,13 +335,13 @@ it("allows a directory alias for the same placement database", async () => {
     alias,
     process.platform === "win32" ? "junction" : "dir",
   );
-  vi.stubEnv("AUROTRONE_STATE_DIR", alias);
+  vi.stubEnv("MAX_STATE_DIR", alias);
   try {
     await expect(
       owner.removeIfLossless(record.id, { ownerCleanup: { terminalBefore: cutoff } }),
     ).resolves.toBe(true);
   } finally {
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
   }
 });
 
@@ -551,7 +551,7 @@ it("settles an admitted deletion under the owner fence despite cancellation and 
       signal: abort.signal,
       ownerCleanup: { terminalBefore: cutoff },
     }),
-  ).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_ABORTED" });
+  ).rejects.toMatchObject({ code: "MAX_STATE_LEASE_ABORTED" });
   expect(deleted).toBe(true);
   expect(registry()).toMatchObject({
     removedAt: expect.any(Number),

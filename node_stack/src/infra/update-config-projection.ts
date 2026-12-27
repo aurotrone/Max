@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { collectConfigSecretProviderErrors } from "../cli/config-cli-validation.js";
 import {
   planLegacyConfigWithPluginContracts,
@@ -56,7 +56,7 @@ export async function projectUpdateConfig() {
       : validation.issues;
     if (issues.length) {
       throw new Error(
-        `Deployment config remains invalid at: ${issues.map((issue) => issue.path || "<root>").join(", ")}. Run aurotrone doctor --fix and correct remaining errors.`,
+        `Deployment config remains invalid at: ${issues.map((issue) => issue.path || "<root>").join(", ")}. Run max doctor --fix and correct remaining errors.`,
       );
     }
     if (plan?.changes.length && containsAuthoredInclude(snapshot.parsed)) {

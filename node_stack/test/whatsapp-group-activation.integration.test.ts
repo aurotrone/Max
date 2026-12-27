@@ -6,8 +6,8 @@ import { getReplyFromConfig } from "../src/auto-reply/reply/get-reply.js";
 import { withTestChannelRegistry } from "../src/channels/message-access/host-ingress.test-support.js";
 import { setRuntimeConfigSnapshot } from "../src/config/runtime-snapshot.js";
 import { loadSessionEntry, replaceSessionEntry } from "../src/config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
-import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../src/config/types.max.js";
+import { withMaxTestState } from "../src/test-utils/max-test-state.js";
 
 const group = "1203630@g.us";
 const sessionKey = "agent:main:whatsapp:group:1203630@g.us:thread:whatsapp-account-work";
@@ -30,9 +30,9 @@ it.each<OwnerCase>([
   "persists $saved for WhatsApp owner $owner and sender $sender",
   async ({ owner, sender, saved, ownerAccount = "work" }) => {
     await withTestChannelRegistry(whatsappPlugin, async () => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
         const storePath = state.path("sessions.json");
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: { defaults: { workspace: state.workspaceDir } },
           channels: { whatsapp: { accounts: { work: { allowFrom: [owner] } } } },
           commands: { text: true, ownerAllowFrom: [`account:whatsapp:${ownerAccount}:${owner}`] },

@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -13,7 +13,7 @@ import {
   acquireTranscriptLease,
   type TranscriptLease,
 } from "../../config/sessions/transcript-lease.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import type { ChatRef } from "../../sessions/chat-ref.js";
@@ -175,7 +175,7 @@ export function prepareSessionCreateOpening(params: {
 }
 
 export async function reportCreatedVisibleSpawn(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   creation: TrustedSessionCreation,
   session: CreatedGatewaySession,
   publicRead: boolean,

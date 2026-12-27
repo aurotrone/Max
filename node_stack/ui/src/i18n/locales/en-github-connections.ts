@@ -128,7 +128,7 @@ const enGitHubConnections = {
     githubKindAppInstallation: "GitHub App installation",
     githubRefreshAvailable: "Available",
     githubRefreshExpired: "Expired — reconnect required",
-    githubRefreshUnavailable: "Aurotrone can’t renew GitHub access. An admin can sign in again.",
+    githubRefreshUnavailable: "Max can’t renew GitHub access. An admin can sign in again.",
     githubRefreshRefreshing: "Refreshing…",
     githubRefreshFailed: "Couldn’t renew GitHub access.",
     githubUseSystemNewRuns: "Use shared account",

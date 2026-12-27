@@ -69,7 +69,7 @@ it.each(
   const f = await fixture("win32");
   const desktop = mode === "desktop";
   if (desktop) {
-    f.env.AUROTRONE_SERVICE_KIND = "node";
+    f.env.MAX_SERVICE_KIND = "node";
     await expect(fs.access(f.files[1]!)).rejects.toMatchObject({ code: "ENOENT" });
   }
   const launcher = desktop ? f.files[1]! : f.sourcePath;
@@ -182,7 +182,7 @@ it("does not report Scheduled Task settings that staging left unchanged as recon
   expect(f.task()).toBe(f.originalTask);
   expect(warnings).toContainEqual(
     expect.stringMatching(
-      /^Reconciled Gateway service definition: Environment\.OPERATOR_SETTING\. Scheduled Task settings were left unchanged: Triggers\.BootTrigger\.Enabled\. Run .*aurotrone doctor --fix.* from a terminal opened with Run as administrator to apply them\./u,
+      /^Reconciled Gateway service definition: Environment\.OPERATOR_SETTING\. Scheduled Task settings were left unchanged: Triggers\.BootTrigger\.Enabled\. Run .*max doctor --fix.* from a terminal opened with Run as administrator to apply them\./u,
     ),
   );
 });
@@ -192,7 +192,7 @@ it.each(["desktop", "unattended"])(
   async (mode) => {
     const f = await fixture("win32");
     if (mode === "desktop") {
-      f.env.AUROTRONE_SERVICE_KIND = "node";
+      f.env.MAX_SERVICE_KIND = "node";
     }
     const launcher = mode === "desktop" ? f.files[1]! : f.sourcePath;
     const warnings: string[] = [];
@@ -474,7 +474,7 @@ it.each([
 
 it("preserves typed pre-publication authority failure during central inspection", async () => {
   const f = await fixture("linux");
-  f.env.AUROTRONE_PROFILE = "receipt-test";
+  f.env.MAX_PROFILE = "receipt-test";
   const warn = vi.fn();
   const before = await readServiceFileState(f.sourcePath);
   let current = true;
@@ -506,7 +506,7 @@ it("preserves typed pre-publication authority failure during central inspection"
   expect(install).not.toHaveBeenCalled();
   expect(warn).toHaveBeenCalledWith(
     expect.stringMatching(
-      /skipped;.*left unchanged.*aurotrone --profile receipt-test gateway status --deep/u,
+      /skipped;.*left unchanged.*max --profile receipt-test gateway status --deep/u,
     ),
   );
   expect(await readServiceFileState(f.sourcePath)).toEqual(before);

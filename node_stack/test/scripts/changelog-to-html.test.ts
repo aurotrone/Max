@@ -7,10 +7,10 @@ import { writeFixtureFiles } from "./z0632-fixtures.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const version = "2026.8.2";
 const footer =
-  '<p><a href="https://github.com/aurotrone/aurotrone/blob/main/CHANGELOG.md">View full changelog</a></p>';
+  '<p><a href="https://github.com/max/Max/blob/main/CHANGELOG.md">View full changelog</a></p>';
 
 function render(section: string) {
-  const root = tempDirs.make("aurotrone-changelog-html-");
+  const root = tempDirs.make("max-changelog-html-");
   const file = path.join(root, "CHANGELOG.md");
   writeFixtureFiles(root, { "CHANGELOG.md": section });
   return renderFile(file);
@@ -26,13 +26,13 @@ function renderFile(file: string) {
 
 function expectHtml(result: ReturnType<typeof renderFile>, content: string) {
   expect(result.status, result.stderr).toBe(0);
-  expect(result.stdout).toBe(`<h2>Aurotrone ${version}</h2>\n${content}\n${footer}\n`);
+  expect(result.stdout).toBe(`<h2>Max ${version}</h2>\n${content}\n${footer}\n`);
 }
 
 it.each(["index", "entry"])(
   "renders a docs mirror through its %s with one release heading",
   (route) => {
-    const rootDir = tempDirs.make("aurotrone-changelog-html-mirror-");
+    const rootDir = tempDirs.make("max-changelog-html-mirror-");
     const metadata = {
       version,
       sources: [`docs/releases/${version}.md`],
@@ -41,7 +41,7 @@ it.each(["index", "entry"])(
     writeFixtureFiles(rootDir, {
       "CHANGELOG.md": "# Changelog\n",
       [`CHANGELOG/records/${version}.md`]: `## ${version}\n\n### Complete contribution record\n\nFrozen record.\n`,
-      [`CHANGELOG/${version}.md`]: `<!-- aurotrone-docs-mirror-v1 ${JSON.stringify(metadata)} -->\n\n## ${version}\n\n### Release notes\n\n- Current release.\n`,
+      [`CHANGELOG/${version}.md`]: `<!-- max-docs-mirror-v1 ${JSON.stringify(metadata)} -->\n\n## ${version}\n\n### Release notes\n\n- Current release.\n`,
     });
     const result = renderFile(
       path.join(rootDir, route === "index" ? "CHANGELOG.md" : `CHANGELOG/${version}.md`),
@@ -54,8 +54,8 @@ it("preserves markup ordering, literal HTML, links, backslashes and list boundar
   const fragments = [
     ["### Highlights", "<h3>Highlights</h3>"],
     [
-      "- **Fast** & reliable `path\\file`; run `aurotrone cron enable <job-id>` and keep `a&b > c` / `&lt;`\n- [Guide](https://example.com?a=1&b=2) and **bold**",
-      '<ul>\n<li><strong>Fast</strong> & reliable <code>path\\file</code>; run <code>aurotrone cron enable &lt;job-id&gt;</code> and keep <code>a&amp;b &gt; c</code> / <code>&amp;lt;</code></li>\n<li><a href="https://example.com?a=1&b=2">Guide</a> and <strong>bold</strong></li>\n</ul>',
+      "- **Fast** & reliable `path\\file`; run `max cron enable <job-id>` and keep `a&b > c` / `&lt;`\n- [Guide](https://example.com?a=1&b=2) and **bold**",
+      '<ul>\n<li><strong>Fast</strong> & reliable <code>path\\file</code>; run <code>max cron enable &lt;job-id&gt;</code> and keep <code>a&amp;b &gt; c</code> / <code>&amp;lt;</code></li>\n<li><a href="https://example.com?a=1&b=2">Guide</a> and <strong>bold</strong></li>\n</ul>',
     ],
     ["\n#### Details\n<p>Existing &amp; HTML</p>", "<h4>Details</h4>\n<p>Existing &amp; HTML</p>"],
     ["##### More\n- Plain <tag>", "<h5>More</h5>\n<ul>\n<li>Plain <tag></li>\n</ul>"],
@@ -85,5 +85,5 @@ it("renders a release-sized appendix within the command budget without losing en
 
 it("keeps the missing-version fallback", () => {
   const result = render("## 2026.8.1\n- Previous release\n");
-  expectHtml(result, "<p>Latest Aurotrone update.</p>");
+  expectHtml(result, "<p>Latest Max update.</p>");
 });

@@ -42,7 +42,7 @@ function resolved(apiKey: string, extra: Partial<ResolvedProviderAuth>) {
 function aws(env: NodeJS.ProcessEnv) {
   return fingerprintAwsSdkRuntimeOwner({
     provider: "amazon-bedrock",
-    backendId: "aurotrone",
+    backendId: "max",
     auth: { source: "aws-sdk default chain", mode: "aws-sdk" },
     env,
   });

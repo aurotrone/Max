@@ -18,7 +18,7 @@ export type ProjectionFixtureFacts = {
 
 declare global {
   interface Window {
-    aurotroneProjectionFixture?: {
+    maxProjectionFixture?: {
       setup(family: ProjectionFamily, instrumented: boolean): Promise<ProjectionFixtureFacts>;
       run(): Promise<ProjectionFixtureFacts>;
       finish(): Promise<ProjectionFixtureFacts>;

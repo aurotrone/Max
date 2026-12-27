@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 
-aurotrone_codex_live_prepare_security() {
+max_codex_live_prepare_security() {
   local policy_dir="${1:?policy directory required}"
   local security_options
   local parser
-  CODEX_LIVE_SECURITY_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/aurotrone-codex-live.XXXXXX")"
+  CODEX_LIVE_SECURITY_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/max-codex-live.XXXXXX")"
   CODEX_LIVE_CONTAINER_NAME="${CODEX_LIVE_SECURITY_DIR##*/}"
   CODEX_LIVE_CONTAINER_NAME="${CODEX_LIVE_CONTAINER_NAME//./-}"
   CODEX_LIVE_APPARMOR_ATTEMPTED=0
   CODEX_LIVE_SECURITY_ARGS=(
     --name "$CODEX_LIVE_CONTAINER_NAME"
-    --label "org.aurotrone.codex-live-owner=$CODEX_LIVE_CONTAINER_NAME"
+    --label "org.max.codex-live-owner=$CODEX_LIVE_CONTAINER_NAME"
     --security-opt no-new-privileges
     --security-opt "seccomp=$policy_dir/seccomp.json"
   )
@@ -19,7 +19,7 @@ aurotrone_codex_live_prepare_security() {
   if ! printf '%s\n' "$security_options" | grep -q 'name=apparmor'; then
     return 0
   fi
-  if ! aurotrone_live_is_ci; then
+  if ! max_live_is_ci; then
     echo "ERROR: the Codex Docker sandbox needs a temporary AppArmor policy; run this lane on a disposable CI/Testbox runner." >&2
     return 1
   fi
@@ -32,7 +32,7 @@ aurotrone_codex_live_prepare_security() {
     CODEX_LIVE_APPARMOR_COMMAND=(sudo -n -- "$parser")
   fi
   CODEX_LIVE_APPARMOR_FILE="$CODEX_LIVE_SECURITY_DIR/apparmor.profile"
-  sed "s/@AUROTRONE_CODEX_LIVE_PROFILE@/$CODEX_LIVE_CONTAINER_NAME/g" \
+  sed "s/@MAX_CODEX_LIVE_PROFILE@/$CODEX_LIVE_CONTAINER_NAME/g" \
     "$policy_dir/apparmor.profile" >"$CODEX_LIVE_APPARMOR_FILE"
 
 
@@ -41,7 +41,7 @@ aurotrone_codex_live_prepare_security() {
   CODEX_LIVE_SECURITY_ARGS+=(--security-opt "apparmor=$CODEX_LIVE_CONTAINER_NAME")
 }
 
-aurotrone_codex_live_cleanup_security() {
+max_codex_live_cleanup_security() {
   local container_id
   local owner
   if [[ -z "${CODEX_LIVE_SECURITY_DIR:-}" ]]; then
@@ -49,7 +49,7 @@ aurotrone_codex_live_cleanup_security() {
   fi
   container_id="$(docker_e2e_docker_cmd container ls -aq --filter "name=^/$CODEX_LIVE_CONTAINER_NAME$")" || return $?
   if [[ -n "$container_id" ]]; then
-    owner="$(docker_e2e_docker_cmd inspect --format '{{index .Config.Labels "org.aurotrone.codex-live-owner"}}' "$container_id")" || return $?
+    owner="$(docker_e2e_docker_cmd inspect --format '{{index .Config.Labels "org.max.codex-live-owner"}}' "$container_id")" || return $?
     if [[ "$owner" != "$CODEX_LIVE_CONTAINER_NAME" ]]; then
       echo "ERROR: refusing cleanup of a Codex live container owned by another run." >&2
       return 1

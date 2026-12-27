@@ -7,23 +7,23 @@ import {
   sign,
   type KeyObject,
 } from "node:crypto";
-import { resolveExpiresAtMsFromDurationSeconds } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveExpiresAtMsFromDurationSeconds } from "max/plugin-sdk/number-runtime";
 import type {
   ProviderAuthContext,
   ProviderAuthMethod,
   ProviderAuthResult,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   buildOauthProviderAuthResult,
   generatePkceVerifierChallenge,
   ProviderAuthFailure,
   type OAuthCredential,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import {
   startProviderOAuthLoopbackCallbackServer,
   waitForOAuthRedirect,
-} from "aurotrone/plugin-sdk/provider-auth-runtime";
-import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-auth-runtime";
+import { readProviderJsonObjectResponse } from "max/plugin-sdk/provider-http";
 import {
   createOAuthRefreshError,
   createOAuthRefreshResponseError,
@@ -31,9 +31,9 @@ import {
   parseOAuthAuthorizationInput,
   readOAuthRefreshErrorReason,
   withOAuthLoginAbort,
-} from "aurotrone/plugin-sdk/provider-oauth-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-oauth-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { readNonBlankString } from "max/plugin-sdk/string-coerce-runtime";
 import { waitForGooglePlanChatPaste } from "./plan-chat-paste.js";
 import { readGooglePlanAuthError } from "./plan-errors.js";
 import { relayGooglePlanCode } from "./plan-node-relay.js";
@@ -174,7 +174,7 @@ async function requestToken(grant: TokenGrant, signal?: AbortSignal) {
       authError === "scope-missing"
         ? 'Google sign-in no longer grants the Gemini permission. Sign in again and keep "Use your Google Account to access generative AI capabilities" checked.'
         : authError === "client-disabled"
-          ? "Google has disabled Gemini access for Aurotrone’s sign-in. Signing in again won’t help. Use a Gemini API key instead."
+          ? "Google has disabled Gemini access for Max’s sign-in. Signing in again won’t help. Use a Gemini API key instead."
           : error === "invalid_dpop_proof"
             ? "Google couldn’t verify this device’s sign-in proof. Sync this device’s clock, then sign in again."
             : error === "invalid_grant"
@@ -627,7 +627,7 @@ async function revoke({
     }
   } catch {}
   throw new Error(
-    `Google could not revoke access right now${status === undefined ? "" : ` (HTTP ${status})`}. Try again, or remove Aurotrone at Google Account Connections.`,
+    `Google could not revoke access right now${status === undefined ? "" : ` (HTTP ${status})`}. Try again, or remove Max at Google Account Connections.`,
   );
 }
 

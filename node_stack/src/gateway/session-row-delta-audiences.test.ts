@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import type { EventFrame } from "../../packages/gateway-protocol/src/index.js";
 import { GatewayChatEvents } from "../../ui/src/api/gateway-chat-events.ts";
@@ -7,7 +7,7 @@ import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js"
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import * as modelPresentation from "./operator-model-presentation.js";
 import { createSessionLifecyclePublisher } from "./server-chat-lifecycle-publication.js";
 import { createGatewayConnectionState } from "./server-connection-state.js";
@@ -27,7 +27,7 @@ import { rolePolicyConfig } from "./session-sharing.test-utils.js";
 import type { SessionsListResult } from "./session-utils.types.js";
 
 it("preserves shared ancestor references across staggered roster reads and first admission", async () => {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     const profile = ensureProfileForEmail("row-delta-polling@example.test");
     const parent = "agent:main:parent";
@@ -127,7 +127,7 @@ it("preserves shared ancestor references across staggered roster reads and first
 
 it.each(["direct", "lifecycle", "agent", "summary"])("shares %s envelopes", async (producer) => {
   using _ = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     cfg.agents = { entries: { main: {} } };
     setRuntimeConfigSnapshot(cfg);
@@ -474,7 +474,7 @@ it.each(["direct", "lifecycle", "agent", "summary"])("shares %s envelopes", asyn
 
 it("shares model presentation and full-row encodings across audience delivery histories", async () => {
   using _ = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     cfg.agents = { entries: { main: {} } };
     cfg.gateway!.roles!.definitions.view!.modelPolicy = { allow: ["fixture/visible"] };

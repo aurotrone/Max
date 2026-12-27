@@ -1,5 +1,5 @@
-import { asOptionalObjectRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asOptionalObjectRecord as asRecord } from "@max/normalization-core/record-coerce";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { formatInlineCodeSpan } from "../shared/markdown-code.js";
 import {
@@ -312,9 +312,9 @@ function summarizeKnownExec(words: string[], hereInput?: ShellWords["hereInput"]
     return `run ${bin} ${script}`;
   }
 
-  if (bin === "aurotrone") {
+  if (bin === "max") {
     const sub = parseShellOptions(words).positional[0];
-    return sub ? `run aurotrone ${sub}` : "run aurotrone";
+    return sub ? `run max ${sub}` : "run max";
   }
 
   const arg = parseShellOptions(words).positional[0];
@@ -435,10 +435,10 @@ function classifyWorkspacePath(
   const segments = path.split(/[\\/]/).filter(Boolean);
 
   for (const [index, segment] of segments.entries()) {
-    if (segment === ".aurotrone" && segments[index + 1] === "workspace") {
+    if (segment === ".max" && segments[index + 1] === "workspace") {
       return "agent";
     }
-    if (segment === ".aurotrone" && segments[index + 1] === "sandboxes") {
+    if (segment === ".max" && segments[index + 1] === "sandboxes") {
       return "sandbox";
     }
     if (/[-_]workspace$/i.test(segment)) {
@@ -499,7 +499,7 @@ const KNOWN_SUMMARY_PREFIXES = [
   "run tests",
   "run build",
   "run lint",
-  "run aurotrone",
+  "run max",
   "run node ",
   "run python",
   "run ruby",

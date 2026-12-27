@@ -1,15 +1,15 @@
 import { realpath } from "node:fs/promises";
 import path from "node:path";
 import type { Command } from "commander";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { readRegularFile } from "aurotrone/plugin-sdk/file-access-runtime";
-import { MAX_TCP_PORT } from "aurotrone/plugin-sdk/number-runtime";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { readRegularFile } from "max/plugin-sdk/file-access-runtime";
+import { MAX_TCP_PORT } from "max/plugin-sdk/number-runtime";
 import {
   isRecord,
   normalizeOptionalLowercaseString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { CallBriefSchema, type CallBrief } from "./call-brief.js";
 import { registerVoiceCallLogs } from "./cli-call-log.js";
 import { parseCliInteger, writeCliJson, writeCliLine } from "./cli-command-io.js";
@@ -88,7 +88,7 @@ function resolveDefaultStorePath(config: VoiceCallConfig): string {
   return path.join(base, "calls.jsonl");
 }
 
-function buildSetupStatus(config: VoiceCallConfig, coreConfig: AurotroneConfig) {
+function buildSetupStatus(config: VoiceCallConfig, coreConfig: MaxConfig) {
   const validation = validateProviderConfig(config);
   const webhookExposure = resolveWebhookExposureStatus(config);
   const checks = [
@@ -220,7 +220,7 @@ async function runWithStandaloneRuntime(
 export function registerVoiceCallCli(params: {
   program: Command;
   config: VoiceCallConfig;
-  coreConfig: AurotroneConfig;
+  coreConfig: MaxConfig;
   ensureRuntime: () => Promise<VoiceCallRuntime>;
   stateRuntime?: VoiceCallStateRuntime["state"];
 }) {
@@ -233,7 +233,7 @@ export function registerVoiceCallCli(params: {
   const root = program
     .command("voicecall")
     .description("Voice call utilities")
-    .addHelpText("after", () => `\nDocs: https://docs.aurotrone.ai/cli/voicecall\n`);
+    .addHelpText("after", () => `\nDocs: https://docs.max.ai/cli/voicecall\n`);
   const managerAction = (
     command: Pick<
       Parameters<typeof runGatewayManagerCommand>[0],
@@ -264,7 +264,7 @@ export function registerVoiceCallCli(params: {
     .option(
       "--message <text>",
       "Message to speak during the smoke call",
-      "Aurotrone voice call smoke test.",
+      "Max voice call smoke test.",
     )
     .option("--mode <mode>", "Call mode: notify or conversation", "notify")
     .option("--yes", "Actually place the live outbound call")

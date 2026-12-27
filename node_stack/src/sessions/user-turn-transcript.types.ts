@@ -14,7 +14,7 @@ import type {
   TranscriptTurnAdmission,
 } from "../config/sessions/transcript-entry-anchor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PersistedUserTurnMessage, UserTurnInput } from "./user-turn-input.types.js";
 
 export type NativeSteerInputIdentity = Readonly<{
@@ -54,7 +54,7 @@ export type UserTurnTranscriptTarget = {
   agentId: string;
   threadId?: string | number;
   cwd?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   beforeMessageWrite?: UserTurnBeforeMessageWrite;
 };
 

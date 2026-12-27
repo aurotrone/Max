@@ -19,7 +19,7 @@ let removedNode: string;
 let stableNode: string;
 
 beforeEach(async () => {
-  const prefix = tempDirs.make("aurotrone-child-node-");
+  const prefix = tempDirs.make("max-child-node-");
   removedNode = path.join(prefix, "Cellar", "node", "26.8.1", "bin", "node");
   stableNode = path.join(prefix, "opt", "node", "bin", "node");
   await mkdir(path.dirname(removedNode), { recursive: true });
@@ -39,7 +39,7 @@ describe.skipIf(process.platform === "win32")("children after a Homebrew Node up
   it("joins runtime diagnosis after native close before releasing shutdown and scope cleanup", async ({
     signal,
   }) => {
-    vi.stubEnv("AUROTRONE_SERVICE_MARKER", "");
+    vi.stubEnv("MAX_SERVICE_MARKER", "");
     const entered = createDeferred();
     const release = createDeferred();
     const nativeClosed = createDeferred();
@@ -145,8 +145,8 @@ describe.skipIf(process.platform === "win32")("children after a Homebrew Node up
         (command, args, options) => prepare(command, args, { ...options, platform }),
       );
       const env = {
-        PATH: tempDirs.make("aurotrone-empty-path-"),
-        AUROTRONE_CHILD_OOM_SCORE_ADJ: "1",
+        PATH: tempDirs.make("max-empty-path-"),
+        MAX_CHILD_OOM_SCORE_ADJ: "1",
       };
       const log = await import("../supervisor/supervisor-log.runtime.js");
       const warning = vi.spyOn(log, "warnProcessSupervisorFailure").mockImplementation(() => {});

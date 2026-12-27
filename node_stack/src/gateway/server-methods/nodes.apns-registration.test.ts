@@ -58,7 +58,7 @@ it.each(["current", "replacement", "invalidated"])(
     });
     const params = {
       event: "push.apns.register",
-      payload: { token: "abcd1234".repeat(4), topic: "ai.aurotrone.ios" },
+      payload: { token: "abcd1234".repeat(4), topic: "ai.max.ios" },
     };
     const respond = vi.fn();
     const pending = nodeEventHandlers["node.event"]!({

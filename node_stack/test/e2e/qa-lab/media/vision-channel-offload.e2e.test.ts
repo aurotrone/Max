@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import type { MockOpenAiRequestSnapshot } from "../../../../extensions/qa-lab/api.js";
 import { readMockRequests, useMediaGateway } from "./media-gateway.test-support.js";
@@ -16,7 +16,7 @@ const SPLIT_COLOR_PNG_BASE64 =
   "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAHElEQVR4nGP4z8DwnxLMMGrAsDCAQv2jBgwPAwAxtf4Q24P5oAAAAABJRU5ErkJggg==";
 const CONVERSATION = { id: "vision-channel-offload", kind: "direct" as const };
 
-function configureVisionOffload(config: AurotroneConfig): AurotroneConfig {
+function configureVisionOffload(config: MaxConfig): MaxConfig {
   const provider = config.models?.providers?.["mock-openai"];
   if (!provider) {
     throw new Error("mock-openai provider is missing from QA gateway config");
@@ -94,7 +94,7 @@ describe("QA-channel vision offload", () => {
     expect(imageRequest.cursor).toBeLessThan(activeModelRequest.cursor);
     expect(imageRequest.allInputText).toContain(IMAGE_PROMPT);
     expect(activeModelRequest.allInputText).toContain(PROVIDER_SUMMARY);
-    expect(activeModelRequest.allInputText).toContain("Aurotrone runtime context:\n");
+    expect(activeModelRequest.allInputText).toContain("Max runtime context:\n");
 
     const visibleOutbound = state
       .getSnapshot()

@@ -1,10 +1,10 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   resolvePrimaryStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { resolveModelAgentRuntimeMetadata } from "../agents/agent-runtime-metadata.js";
 import {
@@ -15,7 +15,7 @@ import {
 import { resolveCliBackendConfig } from "../agents/cli-backends.js";
 import { resolveClaudeCliProjectDirForWorkspace } from "../agents/command/claude-cli-project-dir.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { resolveExecutablePath } from "../infra/executable-path.js";
 import { loadBundledPluginPublicArtifactModuleFromCandidatesSync } from "../plugins/public-surface-loader.js";
@@ -57,7 +57,7 @@ function readClaudeCliAuthentication(
   }
 }
 
-function usesClaudeCliModelSelection(cfg: AurotroneConfig): boolean {
+function usesClaudeCliModelSelection(cfg: MaxConfig): boolean {
   return [
     resolvePrimaryStringValue(cfg.agents?.defaults?.model),
     ...Object.keys(cfg.agents?.defaults?.models ?? {}),
@@ -83,7 +83,7 @@ function probeDirectoryHealth(dirPath: string): ClaudeCliDirHealth {
   return "present";
 }
 
-function resolveClaudeCliAgentIds(cfg: AurotroneConfig): string[] {
+function resolveClaudeCliAgentIds(cfg: MaxConfig): string[] {
   const agentIds = listAgentIds(cfg);
   const runtimeAgentIds = agentIds.filter(
     (agentId) => resolveModelAgentRuntimeMetadata({ cfg, agentId }).id === CLAUDE_CLI_PROVIDER,
@@ -99,7 +99,7 @@ function resolveClaudeCliAgentIds(cfg: AurotroneConfig): string[] {
 }
 
 export function noteClaudeCliHealth(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   deps?: {
     noteFn?: typeof note;
     workspaceDir?: string;

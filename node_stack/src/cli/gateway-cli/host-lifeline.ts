@@ -1,13 +1,13 @@
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 
 export function installGatewayHostLifeline(onHostExit: () => void): (() => void) | undefined {
-  const lifeline = process.env.AUROTRONE_GATEWAY_HOST_LIFELINE?.trim();
+  const lifeline = process.env.MAX_GATEWAY_HOST_LIFELINE?.trim();
   if (!lifeline) {
     return undefined;
   }
   const logger = createSubsystemLogger("gateway");
   if (lifeline !== "stdin") {
-    logger.warn("Ignoring unsupported AUROTRONE_GATEWAY_HOST_LIFELINE; expected stdin");
+    logger.warn("Ignoring unsupported MAX_GATEWAY_HOST_LIFELINE; expected stdin");
     return undefined;
   }
   const input = process.stdin;

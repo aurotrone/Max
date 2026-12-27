@@ -2,15 +2,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import {
   createPluginStateKeyedStoreForTests as createPluginStateKeyedStore,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginDoctorStateMigrationContext,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
 
@@ -19,9 +19,9 @@ let env: NodeJS.ProcessEnv;
 const migration = expectDefined(stateMigrations[0], "Workboard retirement detector");
 
 beforeAll(() => {
-  // aurotrone-temp-dir: allow closes the database owner before removing the suite fixture.
-  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-workboard-retired-"));
-  env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  // max-temp-dir: allow closes the database owner before removing the suite fixture.
+  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-workboard-retired-"));
+  env = { ...process.env, MAX_STATE_DIR: stateDir };
 });
 
 afterAll(() => {
@@ -59,12 +59,12 @@ describe.each([true, false])("Workboard retirement with count support %s", (supp
     const before = await store.entries();
     try {
       await expect(migration.detectLegacyState(input(supportsCount))).resolves.toEqual({
-        preview: [expect.stringContaining("2026.9.7 and run aurotrone doctor --fix")],
+        preview: [expect.stringContaining("2026.9.7 and run max doctor --fix")],
       });
       const result = await migration.migrateLegacyState(input(supportsCount));
       expect(result).toEqual({
         changes: [],
-        warnings: [expect.stringContaining("2026.9.7 and run aurotrone doctor --fix")],
+        warnings: [expect.stringContaining("2026.9.7 and run max doctor --fix")],
       });
       expect(await store.entries()).toEqual(before);
     } finally {

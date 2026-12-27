@@ -1,4 +1,4 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
 
 type PortalsRouteData = { portalId: string | null; expanded: boolean };
 

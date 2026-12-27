@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveChannelConfigEnablement,
   type NormalizedPluginsConfig,
@@ -20,14 +20,14 @@ export type PluginActivationStateLike = {
 
 export type PluginActivationConfigSourceLike = {
   plugins: NormalizedPluginsConfig;
-  rootConfig?: AurotroneConfig;
+  rootConfig?: MaxConfig;
 };
 
 export function resolvePluginActivationStateShared(params: {
   id: string;
   origin: string;
   config: NormalizedPluginsConfig;
-  rootConfig?: AurotroneConfig;
+  rootConfig?: MaxConfig;
   enabledByDefault?: boolean;
   activationSource?: PluginActivationConfigSourceLike;
   autoEnabledReason?: string;

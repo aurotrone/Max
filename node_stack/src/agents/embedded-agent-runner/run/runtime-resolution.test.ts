@@ -22,7 +22,7 @@ import {
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
 import { clearSessionStoreCacheForTest } from "../../../config/sessions/store-writer-state.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { sanitizeGoogleThinkingPayload } from "../../../llm/providers/stream-wrappers/google-thinking-payload.js";
 import { loadPluginManifest } from "../../../plugins/manifest.js";
 import { prepareProviderManifestModelDefaults } from "../../../plugins/provider-manifest-defaults.js";
@@ -74,15 +74,15 @@ describe("resolveInitialThinkLevel", () => {
           provider,
           modelId,
           wireModelId: modelId,
-          runtime: "aurotrone",
+          runtime: "max",
           config,
         });
         const { resolved } = preparedModelProfile.modelProfile;
-        expect(resolved.profileId).toBe("aurotrone/base");
+        expect(resolved.profileId).toBe("max/base");
         expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toBeUndefined();
         expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toBeUndefined();
 
-        const route = { provider, agentRuntime: "aurotrone", preparedModelProfile };
+        const route = { provider, agentRuntime: "max", preparedModelProfile };
         const selected = resolveThinkingSelection({
           ...route,
           model: modelId,
@@ -139,7 +139,7 @@ describe("resolveInitialThinkLevel", () => {
     "preserves catalog and standalone defaults for %s",
     (modelId, standalone, restricted) => {
       const provider = "deepseek";
-      const profileId = `aurotrone/${modelId}`;
+      const profileId = `max/${modelId}`;
       const { defaults } = prepareProviderManifestModelDefaults({
         pluginId: provider,
         origin: "bundled",
@@ -155,8 +155,8 @@ describe("resolveInitialThinkLevel", () => {
         compat: defaults?.deepseek?.models[0]?.compat,
         thinkingLevelMap: { xhigh: "high", max: "max" },
       };
-      const route = { provider, modelId, agentId: "main", agentRuntime: "aurotrone" };
-      const prepare = (config: AurotroneConfig) => ({
+      const route = { provider, modelId, agentId: "main", agentRuntime: "max" };
+      const prepare = (config: MaxConfig) => ({
         ...route,
         config,
         model,
@@ -191,7 +191,7 @@ describe("resolveInitialThinkLevel", () => {
 
       for (const [defaultProfile, agentProfile, source, expected] of [
         [profileId, undefined, "defaults-explicit", "high"],
-        ["aurotrone/base", profileId, "agent-explicit", "high"],
+        ["max/base", profileId, "agent-explicit", "high"],
         [profileId, "auto", "model", standalone],
       ] as const) {
         const named = prepare({
@@ -227,7 +227,7 @@ describe("resolveInitialThinkLevel", () => {
         provider: model.provider,
         modelId: model.id,
         model,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         preparedModelProfile,
       };
       expect(resolveInitialThinkLevel(input)).toBe(level === "high" ? "medium" : "low");
@@ -254,7 +254,7 @@ describe("resolveInitialThinkLevel", () => {
       const provider = "zai";
       const modelId = "glm-5.2";
       const model = { id: modelId, reasoning: true, parameterCount: 25_000_000_000 };
-      const modelProfile = "aurotrone/zai-glm-5-3";
+      const modelProfile = "max/zai-glm-5-3";
       const config = { agents: { defaults: { modelProfile, thinkingDefault } } };
       const preparedModelProfile = prepareCandidateModelProfile({
         config,
@@ -262,7 +262,7 @@ describe("resolveInitialThinkLevel", () => {
         modelId,
         wireModelId: model.id,
         selectedModel: model,
-        runtime: "aurotrone",
+        runtime: "max",
       });
       expect(preparedModelProfile.modelProfile.resolved).toMatchObject({
         profileId: modelProfile,
@@ -275,7 +275,7 @@ describe("resolveInitialThinkLevel", () => {
           provider,
           modelId,
           model: { ...model, parameterCount },
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
           preparedModelProfile,
           requested,
         }),
@@ -305,7 +305,7 @@ describe("resolveInitialThinkLevel", () => {
         defaultLevel: context.modelProfileDefaultThinkingLevel ?? "low",
         requestedDefaultLevel: context.modelProfileDefaultThinkingLevel,
       }));
-    const input = { provider, modelId, model, agentRuntime: "aurotrone", preparedModelProfile };
+    const input = { provider, modelId, model, agentRuntime: "max", preparedModelProfile };
 
     expect(resolveInitialThinkLevel(input)).toBe("high");
     expect(owner).toHaveBeenCalledTimes(1);
@@ -374,7 +374,7 @@ describe("resolveInitialThinkLevel", () => {
         provider,
         modelId,
         model,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         preparedModelProfile,
       }),
     ).toBe(fixture.expected);
@@ -413,9 +413,9 @@ describe("resolveInitialThinkLevel", () => {
         entry,
       ]),
     );
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-google-adaptive-compat-"));
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-google-adaptive-compat-"));
     try {
-      const configPath = path.join(tempDir, "aurotrone.json");
+      const configPath = path.join(tempDir, "max.json");
       const storePath = path.join(tempDir, "sessions.json");
       await fs.writeFile(
         configPath,
@@ -503,7 +503,7 @@ describe("resolveInitialThinkLevel", () => {
           provider: "google",
           modelId: testCase.modelId,
           model: catalogModel,
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
         });
         expect(configInitial).toBe("adaptive");
         expect(
@@ -512,7 +512,7 @@ describe("resolveInitialThinkLevel", () => {
             model: testCase.modelId,
             level: configInitial,
             catalogResolver: () => catalogModel,
-            agentRuntime: "aurotrone",
+            agentRuntime: "max",
           }),
         ).toBe(testCase.expectedAdmitted);
 
@@ -525,14 +525,14 @@ describe("resolveInitialThinkLevel", () => {
           provider: "google",
           modelId: testCase.modelId,
           model: catalogModel,
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
         });
         const admitted = resolveSupportedThinkingLevel({
           provider: "google",
           model: testCase.modelId,
           level: sessionInitial,
           catalogResolver: () => catalogModel,
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
         });
         expect(admitted).toBe(testCase.expectedAdmitted);
 

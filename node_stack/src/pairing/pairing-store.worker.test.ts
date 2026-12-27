@@ -16,8 +16,8 @@ import {
 } from "../plugins/runtime.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { claimMaxStateOwnership } from "../state/max-state-ownership-operations.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { generateUniqueCode } from "./pairing-store-model.js";
@@ -37,12 +37,12 @@ const directories = useAutoCleanupTempDirTracker((cleanup) =>
 );
 let root: string;
 let env: NodeJS.ProcessEnv;
-let database: ReturnType<typeof openAurotroneStateDatabase>;
-beforeEach(() => vi.stubEnv("AUROTRONE_STATE_DIR", root));
+let database: ReturnType<typeof openMaxStateDatabase>;
+beforeEach(() => vi.stubEnv("MAX_STATE_DIR", root));
 beforeAll(() => {
   root = directories.make("pairing-mutation-worker-");
-  env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  database = openAurotroneStateDatabase({ env });
+  env = { ...process.env, MAX_STATE_DIR: root };
+  database = openMaxStateDatabase({ env });
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -370,13 +370,13 @@ it.each(["selected", "missing"] as const)(
     const channel = "supervision-" + selection;
     const callerEnv = {
       ...env,
-      AUROTRONE_STATE_DIR: path.join(root, channel),
-      AUROTRONE_SUPERVISOR_MODE: undefined,
+      MAX_STATE_DIR: path.join(root, channel),
+      MAX_SUPERVISOR_MODE: undefined,
     };
-    const externalEnv = { ...callerEnv, AUROTRONE_SUPERVISOR_MODE: "external" };
+    const externalEnv = { ...callerEnv, MAX_SUPERVISOR_MODE: "external" };
     const f = fixture(channel, selection === "selected" ? [request("alice")] : [], {}, callerEnv);
     await f.list();
-    const claim = () => claimAurotroneStateOwnership("pairing-fixture", { env: externalEnv });
+    const claim = () => claimMaxStateOwnership("pairing-fixture", { env: externalEnv });
     if (selection === "missing") {
       claim();
     }
@@ -444,11 +444,11 @@ it("captures the physical store before yielding and preserves FIFO allowlist edi
   const f = fixture("captured-store");
   const captured = { ...env };
   const first = f.add("first", captured);
-  captured.AUROTRONE_STATE_DIR = path.join(root, "replacement");
+  captured.MAX_STATE_DIR = path.join(root, "replacement");
   const second = f.add("second");
   await expect(first).resolves.toEqual({ changed: true, allowFrom: ["first"] });
   await expect(second).resolves.toEqual({ changed: true, allowFrom: ["first", "second"] });
-  expect(fs.existsSync(captured.AUROTRONE_STATE_DIR)).toBe(false);
+  expect(fs.existsSync(captured.MAX_STATE_DIR)).toBe(false);
 });
 
 it("removes a legacy padded allow entry using its canonical sender id", async () => {

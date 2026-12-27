@@ -6,12 +6,12 @@ import {
   DiscordApiError,
   handleDiscordMessageAction,
   requestDiscord as requestDiscordLive,
-} from "@aurotrone/discord/api.js";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { sleep } from "aurotrone/plugin-sdk/runtime-env";
-import { writeExternalFileWithinRoot } from "aurotrone/plugin-sdk/security-runtime";
-import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "@max/discord/api.js";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { sleep } from "max/plugin-sdk/runtime-env";
+import { writeExternalFileWithinRoot } from "max/plugin-sdk/security-runtime";
+import { uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import { chromium } from "playwright-core";
 import { z } from "zod";
 import type { QaGatewayChild } from "../../gateway-child.js";
@@ -131,8 +131,8 @@ type DiscordThreadReplyAttachmentEvidence = {
   threadName: string;
 };
 
-const DISCORD_QA_CAPTURE_UI_METADATA_ENV = "AUROTRONE_QA_DISCORD_CAPTURE_UI_METADATA";
-const DISCORD_QA_KEEP_THREADS_ENV = "AUROTRONE_QA_DISCORD_KEEP_THREADS";
+const DISCORD_QA_CAPTURE_UI_METADATA_ENV = "MAX_QA_DISCORD_CAPTURE_UI_METADATA";
+const DISCORD_QA_KEEP_THREADS_ENV = "MAX_QA_DISCORD_KEEP_THREADS";
 const discordQaApiBaseByToken = new Map<string, string>();
 
 type DiscordQaRequestOptions = NonNullable<Parameters<typeof requestDiscordLive>[2]>;
@@ -296,16 +296,16 @@ function assertDiscordSnowflake(value: string, label: string) {
 export function resolveDiscordQaRuntimeEnv(
   env: NodeJS.ProcessEnv = process.env,
 ): DiscordQaRuntimeEnv {
-  const voiceChannelId = env.AUROTRONE_QA_DISCORD_VOICE_CHANNEL_ID?.trim();
+  const voiceChannelId = env.MAX_QA_DISCORD_VOICE_CHANNEL_ID?.trim();
   const runtimeEnv = {
-    guildId: requireLiveQaEnv(env, "AUROTRONE_QA_DISCORD_GUILD_ID"),
-    channelId: requireLiveQaEnv(env, "AUROTRONE_QA_DISCORD_CHANNEL_ID"),
-    driverBotToken: requireLiveQaEnv(env, "AUROTRONE_QA_DISCORD_DRIVER_BOT_TOKEN"),
-    sutBotToken: requireLiveQaEnv(env, "AUROTRONE_QA_DISCORD_SUT_BOT_TOKEN"),
-    sutApplicationId: requireLiveQaEnv(env, "AUROTRONE_QA_DISCORD_SUT_APPLICATION_ID"),
+    guildId: requireLiveQaEnv(env, "MAX_QA_DISCORD_GUILD_ID"),
+    channelId: requireLiveQaEnv(env, "MAX_QA_DISCORD_CHANNEL_ID"),
+    driverBotToken: requireLiveQaEnv(env, "MAX_QA_DISCORD_DRIVER_BOT_TOKEN"),
+    sutBotToken: requireLiveQaEnv(env, "MAX_QA_DISCORD_SUT_BOT_TOKEN"),
+    sutApplicationId: requireLiveQaEnv(env, "MAX_QA_DISCORD_SUT_APPLICATION_ID"),
     ...(voiceChannelId ? { voiceChannelId } : {}),
   };
-  validateDiscordQaRuntimeEnv(runtimeEnv, "AUROTRONE_QA_DISCORD");
+  validateDiscordQaRuntimeEnv(runtimeEnv, "MAX_QA_DISCORD");
   return runtimeEnv;
 }
 
@@ -325,7 +325,7 @@ export function parseDiscordQaCredentialPayload(payload: unknown): DiscordQaRunt
 }
 
 export function buildDiscordQaConfig(
-  baseCfg: AurotroneConfig,
+  baseCfg: MaxConfig,
   params: {
     guildId: string;
     channelId: string;
@@ -345,7 +345,7 @@ export function buildDiscordQaConfig(
       guildId: string;
     };
   } = {},
-): AurotroneConfig {
+): MaxConfig {
   const pluginAllow = uniqueStrings([...(baseCfg.plugins?.allow ?? []), "discord"]);
   const pluginEntries = {
     ...baseCfg.plugins?.entries,
@@ -507,7 +507,7 @@ export async function resolveDiscordQaVoiceChannel(params: {
   const first = voiceChannels[0];
   if (!first) {
     throw new Error(
-      "Discord voice auto-join scenario could not find a visible voice/stage channel for the SUT bot. Add voiceChannelId to the Convex discord credential payload or set AUROTRONE_QA_DISCORD_VOICE_CHANNEL_ID.",
+      "Discord voice auto-join scenario could not find a visible voice/stage channel for the SUT bot. Add voiceChannelId to the Convex discord credential payload or set MAX_QA_DISCORD_VOICE_CHANNEL_ID.",
     );
   }
   return first;
@@ -769,7 +769,7 @@ async function pollThreadReplyMessage(params: {
 }
 
 export async function runDiscordThreadReplyFilePathAttachmentScenario(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   driverBotId: string;
   outputDir: string;
   runtimeEnv: DiscordQaRuntimeEnv;

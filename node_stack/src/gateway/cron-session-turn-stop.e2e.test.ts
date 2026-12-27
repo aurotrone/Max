@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { assert, expect, it } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
@@ -6,7 +6,7 @@ import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { appendTranscriptMessage } from "../config/sessions/session-accessor.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createChatFixture, sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
 
@@ -19,7 +19,7 @@ it(
   "keeps targeted cron turns stoppable and marks the chat unread only for a visible reply",
   { timeout: 180_000 },
   async ({ signal }) => {
-    await withAurotroneTestState(kernelGatewayTestStateOptions("cron-session-stop"), async () => {
+    await withMaxTestState(kernelGatewayTestStateOptions("cron-session-stop"), async () => {
       let jobId = "";
       let watchedChat = "";
       let cronRunId: string | undefined;

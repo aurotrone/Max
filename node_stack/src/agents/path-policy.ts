@@ -1,7 +1,7 @@
 import path from "node:path";
 import { URL } from "node:url";
-import { hasEncodedFileUrlSeparator, trySafeFileURLToPath } from "@aurotrone/fs-safe/advanced";
-import { isWindowsDrivePath } from "@aurotrone/fs-safe/archive";
+import { hasEncodedFileUrlSeparator, trySafeFileURLToPath } from "@max/fs-safe/advanced";
+import { isWindowsDrivePath } from "@max/fs-safe/archive";
 import { pathExistsSync } from "../infra/fs-safe.js";
 import { normalizeWindowsPathPreservingCase } from "../infra/path-guards.js";
 import { normalizeFileReferencePrefix, resolveSandboxInputPath } from "./sandbox-paths.js";

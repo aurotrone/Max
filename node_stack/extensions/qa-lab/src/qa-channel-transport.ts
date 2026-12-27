@@ -31,8 +31,8 @@ export function createQaChannelGatewayConfig(params: {
       [QA_CHANNEL_ID]: {
         enabled: true,
         baseUrl: params.baseUrl,
-        botUserId: "aurotrone",
-        botDisplayName: "Aurotrone QA",
+        botUserId: "max",
+        botDisplayName: "Max QA",
         allowFrom: senderAllowlist ? [...senderAllowlist] : ["*"],
         ...(senderAllowlist
           ? {
@@ -55,7 +55,7 @@ export function createQaChannelGatewayConfig(params: {
     messages: {
       visibleReplies: "automatic",
       groupChat: {
-        mentionPatterns: ["\\b@?aurotrone\\b"],
+        mentionPatterns: ["\\b@?max\\b"],
         visibleReplies: "automatic",
       },
     },
@@ -76,7 +76,7 @@ function createQaChannelReportNotes(params: QaTransportReportParams) {
 }
 
 async function handleQaChannelAction(params: Parameters<QaTransportAdapter["handleAction"]>[0]) {
-  const { qaChannelPlugin } = await import("aurotrone/plugin-sdk/qa-channel");
+  const { qaChannelPlugin } = await import("max/plugin-sdk/qa-channel");
   return await qaChannelPlugin.actions?.handleAction?.({
     channel: QA_CHANNEL_ID,
     action: params.action,

@@ -58,7 +58,7 @@ async function ready(page: Page, documentToken: string, currentId = "primary") {
   await page.evaluate(
     ({ token, next }) => {
       window.dispatchEvent(
-        new CustomEvent("aurotrone:gateway-ready", { detail: { token, snapshot: next } }),
+        new CustomEvent("max:gateway-ready", { detail: { token, snapshot: next } }),
       );
     },
     { token: documentToken, next: { ...snapshot, currentId } },
@@ -116,7 +116,7 @@ suite.define(() => {
         const show = (message: string) =>
           page.evaluate((noticeMessage) => {
             window.dispatchEvent(
-              new CustomEvent("aurotrone:gateway-notice", { detail: { message: noticeMessage } }),
+              new CustomEvent("max:gateway-notice", { detail: { message: noticeMessage } }),
             );
           }, message);
         await show("Credential store is locked.");
@@ -134,7 +134,7 @@ suite.define(() => {
           await page.evaluate(() => {
             Reflect.get(window, "holdProfileRefresh")();
             window.dispatchEvent(
-              new CustomEvent("aurotrone:gateway-profiles-changed", { detail: {} }),
+              new CustomEvent("max:gateway-profiles-changed", { detail: {} }),
             );
           });
           await expect
@@ -149,7 +149,7 @@ suite.define(() => {
         await show("Retry after unlocking the credential store.");
         expect(await original?.textContent()).toContain("Retry after unlocking");
         expect(await page.getByRole("alert").count()).toBe(1);
-        await page.evaluate(() => window.dispatchEvent(new Event("aurotrone:gateway-notice-clear")));
+        await page.evaluate(() => window.dispatchEvent(new Event("max:gateway-notice-clear")));
         expect(await page.getByRole("alert").count()).toBe(0);
         expect(dialogs).toEqual([]);
       });
@@ -158,7 +158,7 @@ suite.define(() => {
 
   it("uses the shared Gateway menu, queues until native readiness, and replaces the document token", async () => {
     await suite.withPage({ viewport: { width: 1280, height: 900 } }, async ({ page }) => {
-      const parent = process.env.AUROTRONE_UI_RAIL_PROOF_DIR?.trim();
+      const parent = process.env.MAX_UI_RAIL_PROOF_DIR?.trim();
       const proof = parent
         ? createControlUiE2eArtifactDir("desktop-gateway-switch", parent)
         : undefined;
@@ -187,7 +187,7 @@ suite.define(() => {
       const requests = await installAdapter(page);
       await page.addInitScript({
         content: `${companionFile("gateway-notice.js")}
-          window.dispatchEvent(new CustomEvent("aurotrone:gateway-notice", {
+          window.dispatchEvent(new CustomEvent("max:gateway-notice", {
             detail: { message: "Credential store was unavailable during startup." },
           }));`,
       });
@@ -226,7 +226,7 @@ suite.define(() => {
       const notice = await page.getByRole("alert").elementHandle();
       await page.evaluate(() =>
         window.dispatchEvent(
-          new CustomEvent("aurotrone:gateway-notice", {
+          new CustomEvent("max:gateway-notice", {
             detail: { message: "Could not unlock saved Gateway credentials." },
           }),
         ),
@@ -258,7 +258,7 @@ suite.define(() => {
         await page.evaluate(() => {
           Reflect.set(window, "holdNextGatewayRequest", true);
           const { postMessage: postGatewayMessage } = Reflect.get(window, "webkit").messageHandlers
-            .aurotroneGateways;
+            .maxGateways;
           Reflect.set(
             window,
             "pendingGatewayRequest",
@@ -273,7 +273,7 @@ suite.define(() => {
           await page.evaluate(
             (noticeMessage) =>
               window.dispatchEvent(
-                new CustomEvent("aurotrone:gateway-notice", {
+                new CustomEvent("max:gateway-notice", {
                   detail: { message: noticeMessage },
                 }),
               ),
@@ -282,7 +282,7 @@ suite.define(() => {
         } else {
           await page.evaluate(() => {
             const { postMessage: postGatewayMessage } = Reflect.get(window, "webkit")
-              .messageHandlers.aurotroneGateways;
+              .messageHandlers.maxGateways;
             return postGatewayMessage({ type: "open-settings" });
           });
         }
@@ -295,7 +295,7 @@ suite.define(() => {
         expect(await warning.isVisible()).toBe(true);
         await page.evaluate(() => {
           const { postMessage: postGatewayMessage } = Reflect.get(window, "webkit").messageHandlers
-            .aurotroneGateways;
+            .maxGateways;
           return postGatewayMessage({ type: "select", id: "primary" });
         });
         expect(await page.getByRole("alert").count()).toBe(0);
@@ -314,7 +314,7 @@ suite.define(() => {
       );
       const hasBridge = () =>
         page.evaluate(() =>
-          Boolean(Reflect.get(window, "webkit")?.messageHandlers?.aurotroneGateways),
+          Boolean(Reflect.get(window, "webkit")?.messageHandlers?.maxGateways),
         );
       await page.goto(`${suite.server.baseUrl}dashboard-other`);
       expect(await hasBridge()).toBe(false);
@@ -332,7 +332,7 @@ suite.define(() => {
       await frame.waitForLoadState();
       expect(
         await frame.evaluate(() =>
-          Boolean(Reflect.get(window, "webkit")?.messageHandlers?.aurotroneGateways),
+          Boolean(Reflect.get(window, "webkit")?.messageHandlers?.maxGateways),
         ),
       ).toBe(false);
     });
@@ -447,7 +447,7 @@ suite.define(() => {
     await suite.withPage({ viewport: { width: 980, height: 980 } }, async ({ page }) => {
       const token = page.getByLabel("Gateway token (optional)", { exact: true });
       const password = page.getByLabel("Gateway password (optional)", { exact: true });
-      const parent = process.env.AUROTRONE_UI_RAIL_PROOF_DIR?.trim();
+      const parent = process.env.MAX_UI_RAIL_PROOF_DIR?.trim();
       const proof = parent
         ? createControlUiE2eArtifactDir("desktop-gateway-manager", parent)
         : undefined;
@@ -697,7 +697,7 @@ suite.define(() => {
       await page.evaluate(() => {
         const catalog = Reflect.get(window, "profileCatalog") as Array<Record<string, unknown>>;
         catalog[0] = { ...catalog[0], name: "Renamed studio" };
-        window.dispatchEvent(new CustomEvent("aurotrone:gateway-profiles-changed", { detail: {} }));
+        window.dispatchEvent(new CustomEvent("max:gateway-profiles-changed", { detail: {} }));
       });
       await page.getByRole("button", { name: "Open Renamed studio", exact: true }).waitFor();
       await page.getByRole("button", { name: "Remove Renamed studio", exact: true }).click();
@@ -706,7 +706,7 @@ suite.define(() => {
         const catalog = Reflect.get(window, "profileCatalog") as Array<Record<string, unknown>>;
         catalog[0] = { ...catalog[0], id: "relocated-studio", name: "Relocated studio" };
         window.dispatchEvent(
-          new CustomEvent("aurotrone:gateway-profiles-changed", {
+          new CustomEvent("max:gateway-profiles-changed", {
             detail: { previousId: "studio", id: "relocated-studio" },
           }),
         );
@@ -723,7 +723,7 @@ suite.define(() => {
         const catalog = Reflect.get(window, "profileCatalog") as Array<Record<string, unknown>>;
         catalog[0] = { ...catalog[0], id: "intermediate-studio" };
         window.dispatchEvent(
-          new CustomEvent("aurotrone:gateway-profiles-changed", {
+          new CustomEvent("max:gateway-profiles-changed", {
             detail: { previousId: "relocated-studio", id: "intermediate-studio" },
           }),
         );
@@ -734,7 +734,7 @@ suite.define(() => {
           url: "https://moved.example.test",
         };
         window.dispatchEvent(
-          new CustomEvent("aurotrone:gateway-profiles-changed", {
+          new CustomEvent("max:gateway-profiles-changed", {
             detail: { previousId: "intermediate-studio", id: "moved-studio" },
           }),
         );
@@ -757,7 +757,7 @@ suite.define(() => {
       await page.evaluate(() => {
         (Reflect.get(window, "profileCatalog") as Array<Record<string, unknown>>).splice(0);
         window.dispatchEvent(
-          new CustomEvent("aurotrone:gateway-profiles-changed", {
+          new CustomEvent("max:gateway-profiles-changed", {
             detail: { previousId: "moved-studio" },
           }),
         );
@@ -812,7 +812,7 @@ suite.define(() => {
                   sshTarget: "operator@elsewhere.example.test",
                 };
               },
-              __AUROTRONE_GATEWAY_RECOVERY__: {
+              __MAX_GATEWAY_RECOVERY__: {
                 id,
                 error: eventDelivery
                   ? ""
@@ -833,9 +833,9 @@ suite.define(() => {
                           id: profile.id,
                           error: "Updated SSH connection failed. Check the new target.",
                         };
-                        Reflect.set(window, "__AUROTRONE_GATEWAY_RECOVERY__", detail);
+                        Reflect.set(window, "__MAX_GATEWAY_RECOVERY__", detail);
                         window.dispatchEvent(
-                          new CustomEvent("aurotrone:gateway-recovery", { detail }),
+                          new CustomEvent("max:gateway-recovery", { detail }),
                         );
                       }
                       return { profiles: [profile], selectedId: "studio" };
@@ -893,8 +893,8 @@ suite.define(() => {
               id: "external-studio",
               error: "SSH connection failed. Check the target and try again.",
             };
-            Reflect.set(window, "__AUROTRONE_GATEWAY_RECOVERY__", detail);
-            window.dispatchEvent(new CustomEvent("aurotrone:gateway-recovery", { detail }));
+            Reflect.set(window, "__MAX_GATEWAY_RECOVERY__", detail);
+            window.dispatchEvent(new CustomEvent("max:gateway-recovery", { detail }));
           });
           await page.getByRole("alert").filter({ hasText: "SSH connection failed" }).waitFor();
           expect(

@@ -1,18 +1,18 @@
-import { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
+import { MeetingPlatformAdapter } from "max/plugin-sdk/meeting-runtime";
 import { ZOOM_MEETING_SELECTORS } from "./zoom-meetings-selectors.js";
 import { zoomMeetingStatusPrelude } from "./zoom-meetings-status-prejoin-source.js";
 import { normalizeZoomMeetingUrlForReuse } from "./zoom-meetings-urls.js";
 
 export const zoomMeetingPageScripts = MeetingPlatformAdapter.createPageScripts({
   platform: {
-    audioOutputElementIdPrefix: "aurotrone-zoom-audio-output-",
+    audioOutputElementIdPrefix: "max-zoom-audio-output-",
     manualActionReasonPrefix: "zoom",
     displayName: "Zoom",
     globals: {
-      audioOutputs: "__aurotroneZoomAudioOutputs",
-      captionArchive: "__aurotroneZoomCaptionArchive",
-      captions: "__aurotroneZoomCaptions",
-      meeting: "__aurotroneZoomMeeting",
+      audioOutputs: "__maxZoomAudioOutputs",
+      captionArchive: "__maxZoomCaptionArchive",
+      captions: "__maxZoomCaptions",
+      meeting: "__maxZoomMeeting",
     },
   },
   normalizeUrl: normalizeZoomMeetingUrlForReuse,

@@ -6,7 +6,7 @@ import { recordGatewayBootstrapStep } from "../startup-trace.js";
 type Awaitable<T> = T | Promise<T>;
 
 export function createGatewayCliStartupTrace(log: Pick<SubsystemLogger, "info">) {
-  const enabled = isTruthyEnvValue(process.env.AUROTRONE_GATEWAY_STARTUP_TRACE);
+  const enabled = isTruthyEnvValue(process.env.MAX_GATEWAY_STARTUP_TRACE);
   const started = performance.now();
   let last = started;
   const emit = (name: string, durationMs: number, completedAt: number) => {

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { upsertSessionEntryCore as upsertEntry } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { importSqliteSessionRows } from "../config/sessions/session-accessor.sqlite-import.test-support.js";
@@ -348,7 +348,7 @@ describe("runDoctorSessionSqlite", () => {
 
 function createRecoveryStore() {
   const store = createLegacyStore();
-  const sqlitePath = path.join(store.stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  const sqlitePath = path.join(store.stateDir, "agents", "main", "agent", "max-agent.sqlite");
   fs.mkdirSync(path.dirname(sqlitePath), { recursive: true });
   return {
     sqlitePath,

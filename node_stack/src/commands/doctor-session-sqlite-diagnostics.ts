@@ -11,7 +11,7 @@ import {
   resolveTargetSqlitePath,
   scanReadOnlySqliteActiveTranscriptFiles,
 } from "../infra/session-sqlite-migration-readers.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../state/max-agent-db.js";
 import { compactDoctorSessionSqliteTarget } from "./doctor-session-sqlite-compact.js";
 import { resolveActiveSqliteTranscriptFile } from "./doctor-session-sqlite-transcript-file.js";
 import type {
@@ -45,8 +45,8 @@ export function appendRetainedPluginSessionSourceIssue(
   pluginIds: readonly string[],
 ): void {
   const pending = pluginIds.length
-    ? `remain pending for plugin(s): ${pluginIds.join(", ")}. Install the plugin and run aurotrone doctor --fix to finish.`
-    : "await archival. Run aurotrone doctor --fix to finish.";
+    ? `remain pending for plugin(s): ${pluginIds.join(", ")}. Install the plugin and run max doctor --fix to finish.`
+    : "await archival. Run max doctor --fix to finish.";
   report.issues.push({
     code: "plugin_migration_source_retained",
     message: `Session import is verified. Original session migration inputs, including unindexed history, ${pending}`,
@@ -63,7 +63,7 @@ export function appendActiveSqliteTranscriptFileIssues(
       if (!retainedPaths?.has(canonicalMigrationFilePath(transcriptPath))) {
         report.issues.push({
           code: "active_sqlite_transcript_jsonl",
-          message: `SQLite-backed session has a legacy JSONL transcript awaiting verification: ${transcriptPath}. Run aurotrone doctor --fix or aurotrone doctor --session-sqlite recover with the Gateway stopped to verify, import any missing events, and archive the original.`,
+          message: `SQLite-backed session has a legacy JSONL transcript awaiting verification: ${transcriptPath}. Run max doctor --fix or max doctor --session-sqlite recover with the Gateway stopped to verify, import any missing events, and archive the original.`,
           sessionKey,
         });
       }
@@ -130,7 +130,7 @@ export async function compactSqliteDatabase(
       if (getDatabaseEngineInput("agent")) {
         return;
       }
-      await closeAurotroneAgentDatabaseByPathAsync(resolveTargetSqlitePath(target));
+      await closeMaxAgentDatabaseByPathAsync(resolveTargetSqlitePath(target));
     }
     report.compact = await compactDoctorSessionSqliteTarget(target, options);
   } catch (err) {

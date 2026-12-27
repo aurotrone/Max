@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type * as GatewayCallModule from "../gateway/call.js";
 import { handleGatewayRequest } from "../gateway/server-methods.js";
 import type { GatewayRequestOptions } from "../gateway/server-methods/types.js";
@@ -16,13 +16,13 @@ import {
   shareCoreWithWorkshopPluginForTest,
 } from "../skills/test-support/workshop-plugin.test-support.js";
 import { historicalWorkshopChangesSchema } from "../skills/test-support/workshop-schema.test-support.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { withConsoleLogsRoutedToStderrForJson } from "./json-output-mode.js";
 import { buildProgram } from "./program/build-program.js";
@@ -57,7 +57,7 @@ function disconnected() {
 }
 
 async function runProgram(args: string[]): Promise<string> {
-  process.argv = ["node", "aurotrone", "skills", "workshop", ...args];
+  process.argv = ["node", "max", "skills", "workshop", ...args];
   let stdout = "";
   const capture = vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
     stdout += String(chunk);
@@ -98,12 +98,12 @@ function archiveRestoreArgs(archived: string, format: "text" | "json"): string[]
       "--json",
     ];
   }
-  const prefix = "Archived release-notes. Undo with: aurotrone skills workshop ";
+  const prefix = "Archived release-notes. Undo with: max skills workshop ";
   expect(archived.startsWith(prefix)).toBe(true);
   return archived.slice(prefix.length).trimEnd().split(" ");
 }
 
-async function dispatch(config: AurotroneConfig, method: string, params: unknown) {
+async function dispatch(config: MaxConfig, method: string, params: unknown) {
   let payload: unknown;
   let failure: unknown;
   let replied = false;
@@ -148,20 +148,20 @@ async function claimState(
   return lock;
 }
 
-async function fixture(run: (state: AurotroneTestState, config: AurotroneConfig) => Promise<void>) {
-  await withAurotroneTestState(
+async function fixture(run: (state: MaxTestState, config: MaxConfig) => Promise<void>) {
+  await withMaxTestState(
     {
       label: "workshop-cli-contract",
       env: {
-        AUROTRONE_HIDE_BANNER: "1",
-        AUROTRONE_PATH_BOOTSTRAPPED: "1",
+        MAX_HIDE_BANNER: "1",
+        MAX_PATH_BOOTSTRAPPED: "1",
         NO_COLOR: "1",
         FORCE_COLOR: "0",
         NODE_NO_WARNINGS: "1",
       },
     },
     async (state) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         gateway: { mode: "local" },
         agents: {
           ownership: "explicit",
@@ -198,7 +198,7 @@ async function fixture(run: (state: AurotroneTestState, config: AurotroneConfig)
       const seedLock = await claimState();
       try {
         seedLock.run(() =>
-          runAurotroneStateWriteTransaction(({ db }) => {
+          runMaxStateWriteTransaction(({ db }) => {
             db.exec(historicalWorkshopChangesSchema);
             db.prepare(`INSERT INTO skill_workshop_changes
             (cursor_id, change_id, agent_id, skill_name, action, actor, summary, version_id, created_at_ms)
@@ -230,11 +230,11 @@ async function fixture(run: (state: AurotroneTestState, config: AurotroneConfig)
   );
 }
 
-async function persistedChanges(state: AurotroneTestState) {
+async function persistedChanges(state: MaxTestState) {
   await closeSkillsWatchers(true);
   await cleanupSessionStateForTest({ stateDir: state.stateDir, rootPath: state.root });
   await closeStateDatabaseForTest();
-  const database = new DatabaseSync(state.statePath("state", "aurotrone.sqlite"));
+  const database = new DatabaseSync(state.statePath("state", "max.sqlite"));
   try {
     database.exec("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE");
     return database
@@ -256,10 +256,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("aurotrone skills workshop persisted CLI contract", () => {
+describe("max skills workshop persisted CLI contract", () => {
   it.each([undefined, "remote"])("lists skills from the selected Gateway: %s", async (agentId) => {
     await fixture(async (state, config) => {
-      const gatewayConfig: AurotroneConfig = {
+      const gatewayConfig: MaxConfig = {
         ...config,
         agents: { entries: { remote: { agentDir: state.agentDir("writer") } } },
       };
@@ -268,7 +268,7 @@ describe("aurotrone skills workshop persisted CLI contract", () => {
         lock.run(() => dispatch(gatewayConfig, method, params)),
       );
       try {
-        const listed = await withEnvAsync({ AUROTRONE_GATEWAY_URL: "ws://127.0.0.1:18789" }, () =>
+        const listed = await withEnvAsync({ MAX_GATEWAY_URL: "ws://127.0.0.1:18789" }, () =>
           runProgram(["list", ...(agentId ? ["--agent", agentId] : []), "--json"]),
         );
         expect(JSON.parse(listed)).toMatchObject({

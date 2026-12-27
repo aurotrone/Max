@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
-import * as fsSafe from "@aurotrone/fs-safe/advanced";
+import * as fsSafe from "@max/fs-safe/advanced";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { capturePluginGenerationArtifact } from "./plugin-generation-artifact.js";
 import { createPluginGenerationArtifactSteps } from "./plugin-generation-capture.js";
 import { withPluginSourceCaptureDirectory } from "./plugin-package-metadata-capture.js";
 
-vi.mock("@aurotrone/fs-safe/advanced", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/fs-safe/advanced")>()),
+vi.mock("@max/fs-safe/advanced", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/fs-safe/advanced")>()),
 }));
 
 const temp = useAutoCleanupTempDirTracker(afterEach);

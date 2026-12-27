@@ -1,4 +1,4 @@
-import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+import { parseDateStringTimestampMs } from "max/plugin-sdk/number-runtime";
 import {
   createDiscordHistorySenderProvenance,
   resolveDiscordHistoryMediaIds,

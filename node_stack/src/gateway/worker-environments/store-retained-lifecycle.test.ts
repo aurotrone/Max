@@ -4,9 +4,9 @@ import type {
   WorkerRetentionOperation,
 } from "../../plugins/worker-retention.types.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { createWorkerEnvironmentStore } from "./store.js";
 import { workerReadyPatch } from "./store.test-support.js";
@@ -36,10 +36,10 @@ const pause: WorkerRetentionOperation = {
   expectedClaimRevision: "revision-1",
 };
 async function fixture() {
-  const options = { env: { AUROTRONE_STATE_DIR: directories.make("worker-retained-lifecycle-") } };
+  const options = { env: { MAX_STATE_DIR: directories.make("worker-retained-lifecycle-") } };
   const open = () =>
     createWorkerEnvironmentStore({
-      database: openAurotroneStateDatabase(options),
+      database: openMaxStateDatabase(options),
       now: () => 1_000,
     });
   let store = await open();
@@ -55,7 +55,7 @@ async function fixture() {
     current,
     owner,
     async reopen() {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       store = await open();
     },
     async allocate(withReceipt = true) {

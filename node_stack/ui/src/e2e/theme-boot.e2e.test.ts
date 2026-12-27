@@ -179,11 +179,11 @@ async function checkStartup({
           },
           [
             [
-              `aurotrone.control.settings.v1:${gatewayUrl}`,
+              `max.control.settings.v1:${gatewayUrl}`,
               JSON.stringify({ gatewayUrl, ...prefs }),
             ],
             [
-              `aurotrone.control.serverPrefs.v1:${gatewayUrl}:profile:${profileId}`,
+              `max.control.serverPrefs.v1:${gatewayUrl}:profile:${profileId}`,
               JSON.stringify(prefs),
             ],
           ] satisfies Array<[string, string]>,
@@ -289,7 +289,7 @@ suite.define(() => {
         const capture = async (name: string) => {
           const frame = await takeControlUiScreenshotFrame(
             page,
-            page.locator("aurotrone-app"),
+            page.locator("max-app"),
             [page.locator(".settings-theme-card--auro")],
             { animations: "disabled" },
           );
@@ -430,7 +430,7 @@ suite.define(() => {
               }
             });
           },
-          `aurotrone.control.settings.v1:${controlUiBundledGatewayUrl(suite.server.baseUrl)}`,
+          `max.control.settings.v1:${controlUiBundledGatewayUrl(suite.server.baseUrl)}`,
         );
 
         const pendingPage = await context.newPage();

@@ -22,10 +22,10 @@ import {
 } from "../sessions/session-row-changes.js";
 import { AgentDatabaseExecutionAdmissionClosedError } from "../state/agent-database-admission-error.js";
 import { isAgentDatabaseDeletionSnapshotChangedError } from "../state/agent-deletion-journal.read.js";
-import { isAurotroneAgentDatabaseRegistryChange } from "../state/aurotrone-agent-db-registry-listing.js";
-import { registerAurotroneStateDatabaseLifecycleListener } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { isMaxAgentDatabaseRegistryChange } from "../state/max-agent-db-registry-listing.js";
+import { registerMaxStateDatabaseLifecycleListener } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { runSessionRegistryMaintenance } from "./session-registry-maintenance.js";
 import { subscribeCronRunHistoryChanges } from "./store/run-history-changes.js";
 import { maintainCronRunHistory } from "./store/run-history.js";
@@ -97,7 +97,7 @@ async function sweep(signal: AbortSignal, getCronStorePath: () => string) {
     await runWithGatewayIndependentRootWorkAdmission(
       async () => {
         admitted = true;
-        const context = captureAurotroneStateWorkerContext();
+        const context = captureMaxStateWorkerContext();
         const assertCurrent = context.admission.assertCurrent;
         const now = scope?.now() ?? Date.now();
         if (nextHistorySweepAtMs <= now) {
@@ -222,11 +222,11 @@ export function startCronMaintenance(scheduler: GatewayScheduler, getCronStorePa
     }
   };
   unsubscribeHistoryChanges = subscribeCronRunHistoryChanges((databasePath) => {
-    if (normalizeDatabasePath(databasePath) === resolveAurotroneStateSqlitePath()) {
+    if (normalizeDatabasePath(databasePath) === resolveMaxStateSqlitePath()) {
       invalidateHistory();
     }
   });
-  unsubscribeDatabaseLifecycle = registerAurotroneStateDatabaseLifecycleListener((event) => {
+  unsubscribeDatabaseLifecycle = registerMaxStateDatabaseLifecycleListener((event) => {
     if (event.kind !== "opened") {
       invalidateHistory();
     }
@@ -252,7 +252,7 @@ export function startCronMaintenance(scheduler: GatewayScheduler, getCronStorePa
         "all" in change &&
         typeof change.scope === "object" &&
         change.scope.topology === true &&
-        !isAurotroneAgentDatabaseRegistryChange(change);
+        !isMaxAgentDatabaseRegistryChange(change);
       nextRegistrySweepAtMs = Math.min(
         nextRegistrySweepAtMs,
         scope.now() + (agentReady ? 0 : 60_000),

@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { root, type Root } from "@aurotrone/fs-safe";
-import { configureFsSafeNative } from "@aurotrone/fs-safe/config";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { root, type Root } from "@max/fs-safe";
+import { configureFsSafeNative } from "@max/fs-safe/config";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as durability from "./directory-durability.js";
@@ -24,8 +24,8 @@ const sourceIdentityFixture = vi.hoisted(() => ({
   ino: 0n,
 }));
 
-vi.mock("@aurotrone/fs-safe/advanced", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/advanced")>();
+vi.mock("@max/fs-safe/advanced", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/advanced")>();
   return {
     ...actual,
     readRegularFileSync: (params: Parameters<typeof actual.readRegularFileSync>[0]) => {
@@ -53,7 +53,7 @@ describe("doctor legacy migration source contract", () => {
   });
 
   function createSource() {
-    const stateDir = tempDirs.make("aurotrone-migration-source-");
+    const stateDir = tempDirs.make("max-migration-source-");
     const sourcePath = path.join(stateDir, "legacy.json");
     fs.writeFileSync(sourcePath, '{"version":1}\n', "utf8");
     return { sourcePath, stateDir };
@@ -289,8 +289,8 @@ describe("doctor legacy migration source contract", () => {
 
   it("preserves both generations if the migration root is rebound before source removal", async () => {
     const { stateDir, stateRoot, claim, snapshot } = await createRootSource();
-    const moved = path.join(tempDirs.make("aurotrone-moved-source-"), "original");
-    const outside = tempDirs.make("aurotrone-outside-source-");
+    const moved = path.join(tempDirs.make("max-moved-source-"), "original");
+    const outside = tempDirs.make("max-outside-source-");
     fs.writeFileSync(path.join(outside, "legacy.json"), "outside generation");
     vi.spyOn(stateRoot, "move").mockRejectedValue(
       new FsSafeError("helper-unavailable", "native fs-safe helper is unavailable"),

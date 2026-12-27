@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 type AcpxPackageManifest = {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
-  aurotrone?: {
+  max?: {
     install?: {
       requiredPlatformPackages?: string[];
     };
@@ -24,7 +24,7 @@ const packageJson = JSON.parse(
 ) as AcpxPackageManifest;
 
 const pluginJson = JSON.parse(
-  fs.readFileSync(new URL("../aurotrone.plugin.json", import.meta.url), "utf8"),
+  fs.readFileSync(new URL("../max.plugin.json", import.meta.url), "utf8"),
 ) as AcpxPluginManifest;
 
 describe("acpx package manifest", () => {
@@ -38,7 +38,7 @@ describe("acpx package manifest", () => {
   });
 
   it("declares the transitive native platform packages required by ACP adapters", () => {
-    expect(packageJson.aurotrone?.install?.requiredPlatformPackages).toEqual([
+    expect(packageJson.max?.install?.requiredPlatformPackages).toEqual([
       "@anthropic-ai/claude-agent-sdk-linux-x64",
       "@anthropic-ai/claude-agent-sdk-linux-arm64",
       "@anthropic-ai/claude-agent-sdk-linux-x64-musl",

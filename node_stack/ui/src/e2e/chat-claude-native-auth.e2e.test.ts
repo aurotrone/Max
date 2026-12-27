@@ -25,7 +25,7 @@ suite.define(() => {
             name: "Claude Haiku 4.5",
             provider: "anthropic",
             available: true,
-            agentRuntime: { id: "aurotrone", source: "model" as const },
+            agentRuntime: { id: "max", source: "model" as const },
           },
         ];
         await installMockGateway(page, {

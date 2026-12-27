@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { sql, type SqlBool } from "kysely";
 import type { DoctorSessionScanScope } from "../../../config/sessions/session-accessor.sqlite-canonical-inventory.js";
 import { publishSessionEntryCacheInvalidation } from "../../../config/sessions/session-accessor.sqlite-entry-cache.js";
@@ -55,19 +55,19 @@ import {
   isArtifactPreservingStateRead,
   withArtifactPreservingStateReads,
 } from "../../../state/artifact-preserving-state-reads.js";
-import { agentEngineInput } from "../../../state/aurotrone-agent-db-engine.js";
-import { assertAurotroneAgentDatabaseIdentity } from "../../../state/aurotrone-agent-db-identity.js";
-import { withFreshAurotroneAgentDatabaseReadOnly } from "../../../state/aurotrone-agent-db-readonly-open.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../../state/aurotrone-agent-db-readonly.js";
+import { agentEngineInput } from "../../../state/max-agent-db-engine.js";
+import { assertMaxAgentDatabaseIdentity } from "../../../state/max-agent-db-identity.js";
+import { withFreshMaxAgentDatabaseReadOnly } from "../../../state/max-agent-db-readonly-open.js";
+import { withMaxAgentDatabaseReadOnly } from "../../../state/max-agent-db-readonly.js";
 import {
-  runAurotroneAgentWriteTransaction,
-  withAurotroneAgentDatabaseAsync,
-  type AurotroneAgentDatabase,
-} from "../../../state/aurotrone-agent-db.js";
+  runMaxAgentWriteTransaction,
+  withMaxAgentDatabaseAsync,
+  type MaxAgentDatabase,
+} from "../../../state/max-agent-db.js";
 import {
-  getAurotroneDatabaseMaintenanceScope,
+  getMaxDatabaseMaintenanceScope,
   readCustodiedDrainedSqliteSource,
-} from "../../../state/aurotrone-state-maintenance-context.js";
+} from "../../../state/max-state-maintenance-context.js";
 import { chunkItems } from "../../../utils/chunk-items.js";
 import {
   deliveryContextFromSession,
@@ -99,15 +99,15 @@ export async function scanDoctorSessionEntryRecords(
   expectedIdentity: DatabaseFileIdentity,
   visitStartupRow?: (
     row: StartupSessionRow,
-    database: Pick<AurotroneAgentDatabase, "db">,
+    database: Pick<MaxAgentDatabase, "db">,
     entry: ReturnType<typeof parseSqliteSessionEntryRecord>,
   ) => void,
-  readDatabase = withAurotroneAgentDatabaseReadOnly,
+  readDatabase = withMaxAgentDatabaseReadOnly,
 ): Promise<void> {
   const resolved = resolveSqliteScope({ ...scope, sessionKey: "" });
   const databaseOptions = toDatabaseOptions(resolved);
   const captured = hasUpdateDoctorMigrationCapture() && !agentEngineInput();
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   const assertSourceCurrent = () => {
     if (!maintenance?.ownsSchemaMaintenance) {
       throw new Error("Captured Doctor inspection requires schema maintenance custody.");
@@ -119,11 +119,11 @@ export async function scanDoctorSessionEntryRecords(
       expectedIdentity.birthtime,
     );
   };
-  const openReadOnly = captured ? withFreshAurotroneAgentDatabaseReadOnly : readDatabase;
+  const openReadOnly = captured ? withFreshMaxAgentDatabaseReadOnly : readDatabase;
   const scan = (options: typeof databaseOptions, identity: DatabaseFileIdentity) =>
     withEngineStoreAdmission(() =>
       openReadOnly((database) => {
-        assertAurotroneAgentDatabaseIdentity(database, identity);
+        assertMaxAgentDatabaseIdentity(database, identity);
         const legacyState = isPostgresSqlConnection(database.db)
           ? /* kysely-allow-raw: native JSON filtering bounds parsing; JSON.parse owns duplicate-key precedence. */ sql<boolean>`CASE WHEN entry_json IS JSON OBJECT THEN EXISTS (
             SELECT 1 FROM json_each(entry_json::json)
@@ -224,7 +224,7 @@ export async function scanDoctorSessionEntryRecords(
 }
 
 function readUncountedCutWindow(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   entry: Record<string, unknown> | null,
 ): string | undefined {
   if (typeof entry?.sessionId !== "string" || entry.compactionCount !== undefined) {
@@ -275,7 +275,7 @@ function readUncountedCutWindow(
 async function readStartupSessionRepairs(
   scope: DoctorSessionScanScope,
   expectedIdentity: DatabaseFileIdentity,
-  readDatabase?: typeof withAurotroneAgentDatabaseReadOnly,
+  readDatabase?: typeof withMaxAgentDatabaseReadOnly,
 ) {
   const runKeys = new Set<string>();
   const cutKeys = new Set<string>();
@@ -329,7 +329,7 @@ export const startupSessionReadOperations: StartupSessionReadHandlers = {
     const plan = await readStartupSessionRepairs(
       { agentId: input.agentId, env: context.env, storePath: context.path },
       input.expectedIdentity,
-      withFreshAurotroneAgentDatabaseReadOnly,
+      withFreshMaxAgentDatabaseReadOnly,
     );
     context.assertCurrent();
     return plan;
@@ -345,7 +345,7 @@ export async function repairLegacyStartupSessionEntries(
   const expectedIdentity = readDatabasePathIdentitySync(scope.storePath);
   const { runKeys, cutKeys, tombstones, warnings, terminalUnmatched, embeddedAcpSessionKey } =
     agentEngineInput() ||
-    getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance ||
+    getMaxDatabaseMaintenanceScope()?.ownsSchemaMaintenance ||
     hasUpdateDoctorMigrationCapture() ||
     isArtifactPreservingStateRead("agent", scope.storePath)
       ? await readStartupSessionRepairs(scope, expectedIdentity)
@@ -455,7 +455,7 @@ export async function repairLegacyStartupSessionEntries(
     });
   const repaired = await (agentEngineInput()
     ? repair()
-    : withAurotroneAgentDatabaseAsync(
+    : withMaxAgentDatabaseAsync(
         toDatabaseOptions(resolveSqliteScope({ ...scope, sessionKey: "" })),
         repair,
         assertRepairCurrent,
@@ -479,7 +479,7 @@ export function rewriteDoctorSessionEntries(
           entry: Record<string, unknown>,
           sessionKey: string,
           updatedAt: number,
-          database: Pick<AurotroneAgentDatabase, "db">,
+          database: Pick<MaxAgentDatabase, "db">,
         ) => SessionEntryStateRepair;
         transform?: never;
       }
@@ -490,12 +490,12 @@ export function rewriteDoctorSessionEntries(
   let rewritten = 0;
   for (const batch of iterateDoctorSessionKeyBatches(params.sessionKeys)) {
     params.assertCurrent?.();
-    rewritten += runAurotroneAgentWriteTransaction(
+    rewritten += runMaxAgentWriteTransaction(
       (database) => {
         const assertRepairCurrent = () => {
           params.assertCurrent?.();
           if (params.expectedIdentity) {
-            assertAurotroneAgentDatabaseIdentity(database, params.expectedIdentity);
+            assertMaxAgentDatabaseIdentity(database, params.expectedIdentity);
           }
         };
         assertRepairCurrent();

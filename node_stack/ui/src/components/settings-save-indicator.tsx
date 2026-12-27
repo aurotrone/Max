@@ -343,7 +343,7 @@ export function SettingsSaveIndicator(props: SettingsSaveIndicatorProps) {
     );
   }
   return (
-    <aurotrone-settings-save-indicator>
+    <max-settings-save-indicator>
       <Loading>
         <Show when={state() || failure()}>
           <Feedback />
@@ -352,14 +352,14 @@ export function SettingsSaveIndicator(props: SettingsSaveIndicatorProps) {
       <Errored fallback={(error) => <p role="alert">{formatUiError(error())}</p>}>
         <Loading on={latest(completion)}>{outcome()}</Loading>
       </Errored>
-    </aurotrone-settings-save-indicator>
+    </max-settings-save-indicator>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-settings-save-indicator": HTMLAttributes<HTMLElement>;
+      "max-settings-save-indicator": HTMLAttributes<HTMLElement>;
     }
   }
 }

@@ -29,7 +29,7 @@ const mocks = getAgentTestMocks();
 export function registerPluginSubagentPersistenceFailureTest() {
   it("rejects plugin SDK subagent registration and adoption when persistence fails", async () => {
     await withPluginSubagentTestState(
-      "aurotrone-gateway-plugin-subagent-registry-fail-",
+      "max-gateway-plugin-subagent-registry-fail-",
       async ({ stateDir }) => {
         await resetSubagentRegistryForTests({ persist: false });
         const persistenceError = Object.assign(new Error("disk full"), { code: "SQLITE_FULL" });
@@ -93,7 +93,7 @@ export function registerPluginSubagentPersistenceFailureTest() {
         expectRespondError(respond, {
           code: ErrorCodes.UNAVAILABLE,
           message:
-            "Aurotrone couldn't save your conversation because the disk is full. Free up space on the computer running Aurotrone before continuing.",
+            "Max couldn't save your conversation because the disk is full. Free up space on the computer running Max before continuing.",
           retryable: true,
           details: { code: "SQLITE_FULL" },
         });

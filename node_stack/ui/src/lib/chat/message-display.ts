@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { t } from "../../i18n/index.ts";
 import { stripThinkingTags } from "../strip-thinking-tags.ts";
 import type { NormalizedMessage } from "./chat-types.ts";
@@ -11,7 +11,7 @@ export function resolveMessageDisplayMarkdown(
   message: unknown,
   normalizedMessage: NormalizedMessage,
 ): string {
-  const metadata = asNullableRecord(asNullableRecord(message)?.["__aurotrone"]);
+  const metadata = asNullableRecord(asNullableRecord(message)?.["__max"]);
   if (metadata?.truncated === true && metadata.reason === "oversized") {
     return t("chat.messages.tooLargeToDisplay");
   }
@@ -32,7 +32,7 @@ export function prepareChatMessageRender(message: unknown) {
   const normalizedMessage = normalizeMessage(message);
   const displayMarkdown = resolveMessageDisplayMarkdown(message, normalizedMessage);
   const record = asNullableRecord(message);
-  const metadata = asNullableRecord(record?.["__aurotrone"]);
+  const metadata = asNullableRecord(record?.["__max"]);
   let humanMentions: ReturnType<typeof readHumanMentions>;
   if ((record?.role === "user" || record?.role === "assistant") && metadata?.humanMentions) {
     const source =

@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { McpToolCatalogDiagnostic } from "../../agent-bundle-mcp-catalog.types.js";
 import {
   projectRuntimeContextFragments,
@@ -29,7 +29,7 @@ export function buildMcpDiagnosticPromptFragments(
   const fragments: RuntimeContextFragment[] = [
     {
       kind: "conversation-data",
-      text: "MCP status is configuration-only: aurotrone mcp status --verbose. For a live check use aurotrone mcp probe <name>; for shared OAuth credentials use aurotrone mcp doctor <name>.",
+      text: "MCP status is configuration-only: max mcp status --verbose. For a live check use max mcp probe <name>; for shared OAuth credentials use max mcp doctor <name>.",
     },
   ];
   const omitted = (count: number): RuntimeContextFragment => ({

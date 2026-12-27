@@ -1,6 +1,6 @@
-import { GATEWAY_ASSISTANT_ERROR_FALLBACK_TEXT } from "@aurotrone/gateway-protocol/gateway-error-details";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { GATEWAY_ASSISTANT_ERROR_FALLBACK_TEXT } from "@max/gateway-protocol/gateway-error-details";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { STREAM_ERROR_FALLBACK_TEXT } from "../../packages/ai/src/replay-turn-classification.js";
 import {
   renderAssistantRequestFailureCopy,
@@ -35,9 +35,9 @@ import {
 } from "../shared/run-failure-notice.js";
 import { preserveCollectedSubagentCompletions } from "../shared/subagent-completion.js";
 import {
-  isAurotroneMessageToolMirrorAssistantMessage,
-  isTranscriptOnlyAurotroneAssistantMessage,
-} from "../shared/transcript-only-aurotrone-assistant.js";
+  isMaxMessageToolMirrorAssistantMessage,
+  isTranscriptOnlyMaxAssistantMessage,
+} from "../shared/transcript-only-max-assistant.js";
 import {
   DEFAULT_CHAT_HISTORY_TEXT_MAX_CHARS,
   extractAssistantTextForSilentCheck,
@@ -102,7 +102,7 @@ export function createCurrentUserProfileMessageProjector(
     if (message.role !== "user") {
       return message;
     }
-    const metadata = asOptionalRecord(message["__aurotrone"]);
+    const metadata = asOptionalRecord(message["__max"]);
     if (!metadata) {
       return message;
     }
@@ -127,7 +127,7 @@ export function createCurrentUserProfileMessageProjector(
     }
     return {
       ...message,
-      __aurotrone: {
+      __max: {
         ...metadata,
         senderIdentity: { type: "profile", id: display.profileId },
         senderProfileAvatarUrl: display.avatarUrl,
@@ -378,7 +378,7 @@ function projectAssistantAttemptContent(message: Record<string, unknown>) {
   const diagnosticOnly = isDiagnosticOnlyAssistantError(message);
   const next = sanitizeAssistantErrorDisplayMessage(message, false);
   delete next.stopReason;
-  delete next.aurotroneRunError;
+  delete next.maxRunError;
   if (diagnosticOnly) {
     next.content = [];
     delete next.text;
@@ -429,7 +429,7 @@ export function createChatHistoryRecoveryProjection(options?: ChatHistoryRecover
     }
     if (
       (!unseenPending && pendingIndexes.length === 0) ||
-      asOptionalRecord(message.aurotroneDeliveryMirror)?.kind === "channel-final" ||
+      asOptionalRecord(message.maxDeliveryMirror)?.kind === "channel-final" ||
       !hasVisibleAssistantDisplayContent(message)
     ) {
       return;
@@ -438,7 +438,7 @@ export function createChatHistoryRecoveryProjection(options?: ChatHistoryRecover
     unseenPending = false;
     const completedRunId =
       (message.stopReason === "stop" || message.stopReason === "length") &&
-      !isTranscriptOnlyAurotroneAssistantMessage(message)
+      !isTranscriptOnlyMaxAssistantMessage(message)
         ? readSessionTranscriptRunId(message)
         : undefined;
     pendingIndexes = pendingIndexes.filter((pendingIndex) => {
@@ -455,7 +455,7 @@ export function createChatHistoryRecoveryProjection(options?: ChatHistoryRecover
     append(input: unknown[]) {
       const projected = projectCoordination(prepareChatHistoryRecoveryMessages(input, options));
       for (const message of toProjectedMessages(projected)) {
-        if (!isAurotroneMessageToolMirrorAssistantMessage(message)) {
+        if (!isMaxMessageToolMirrorAssistantMessage(message)) {
           append(message);
         }
       }
@@ -513,7 +513,7 @@ function projectRunFailureNotices(
       const cause = notice?.cause ?? readRunFailureCause(details?.cause);
       const desktopSummary =
         readNonBlankString(details?.desktopNotice) ??
-        (notice && readNonBlankString(asOptionalRecord(message.aurotroneRunError)?.desktopSummary));
+        (notice && readNonBlankString(asOptionalRecord(message.maxRunError)?.desktopSummary));
       const summaryAsTitle = notice?.summaryAsTitle || details?.summaryAsTitle === true;
       const recovery =
         summary === RUN_FAILURE_FALLBACK_SUMMARY &&
@@ -537,7 +537,7 @@ function projectRunFailureNotices(
         ? [
             {
               ...message,
-              aurotroneRunError: {
+              maxRunError: {
                 runId,
                 summary: projectedSummary,
                 ...(summaryAsTitle || recovery ? { summaryAsTitle: true } : {}),
@@ -613,7 +613,7 @@ export function prepareChatHistoryRecoveryMessages(
       return {
         ...entry,
         ...(backgroundDelivery ? { customType: "subagent-delivery-failed" } : {}),
-        __aurotrone: { ...asOptionalRecord(entry?.["__aurotrone"]), runId: failureRunId },
+        __max: { ...asOptionalRecord(entry?.["__max"]), runId: failureRunId },
       };
     }
     const activity = readNestedToolActivity(message);
@@ -628,8 +628,8 @@ export function prepareChatHistoryRecoveryMessages(
     return {
       ...asOptionalRecord(message),
       runId: activity.details.runId,
-      __aurotrone: {
-        ...asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]),
+      __max: {
+        ...asOptionalRecord(asOptionalRecord(message)?.["__max"]),
         runId: activity.details.runId,
       },
       content: [call, sanitized],
@@ -654,16 +654,16 @@ export function projectChatDisplayMessagesWithState(
       ? []
       : projectAgentHistoryActivity(
           messages.flatMap((message) => {
-            const messageId = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.id;
+            const messageId = asOptionalRecord(asOptionalRecord(message)?.["__max"])?.id;
             return typeof messageId === "string" ? [{ messageId, message }] : [];
           }),
         );
   if (options?.activity !== false) {
     for (const message of catalogDisplay) {
       const record = asOptionalRecord(message);
-      const id = asOptionalRecord(record?.["__aurotrone"])?.id;
+      const id = asOptionalRecord(record?.["__max"])?.id;
       if (
-        asOptionalRecord(record?.["__aurotrone"])?.catalogSource === true &&
+        asOptionalRecord(record?.["__max"])?.catalogSource === true &&
         typeof id === "string" &&
         Array.isArray(record?.activity)
       ) {
@@ -688,7 +688,7 @@ export function projectRecoveredChatMessages(
 > {
   const projectedErrors = projectEmptyAssistantErrorMessages(messages);
   const normalizationMaxChars = projectedErrors.some(
-    (message) => message.aurotroneTtsSupplement || isTranscriptOnlyAurotroneAssistantMessage(message),
+    (message) => message.maxTtsSupplement || isTranscriptOnlyMaxAssistantMessage(message),
   )
     ? Number.MAX_SAFE_INTEGER
     : (options?.maxChars ?? DEFAULT_CHAT_HISTORY_TEXT_MAX_CHARS);
@@ -701,7 +701,7 @@ export function projectRecoveredChatMessages(
   const commentaryFallbacksObserved =
     options?.includeCommentaryFallbacks === true &&
     sanitizedMessages.some(
-      (message) => asOptionalRecord(message.aurotroneStreamFallback)?.source === "segment",
+      (message) => asOptionalRecord(message.maxStreamFallback)?.source === "segment",
     );
   const filtered = filterVisibleProjectedHistoryMessages(
     projectForwardedMessages(
@@ -746,7 +746,7 @@ export function projectChatDisplayMessage(
   const projected = projectChatDisplayMessages([message], options);
   if (
     !options?.includeCommentaryFallbacks ||
-    !projected.some((entry) => entry.aurotroneStreamFallback)
+    !projected.some((entry) => entry.maxStreamFallback)
   ) {
     return projected[0];
   }
@@ -761,15 +761,15 @@ export function projectChatDisplayMessage(
     ),
   };
   const truncated = projected
-    .map((entry) => asOptionalRecord(entry["__aurotrone"]))
+    .map((entry) => asOptionalRecord(entry["__max"]))
     .find((metadata) => metadata?.truncated === true);
   if (truncated) {
-    result["__aurotrone"] = {
-      ...asOptionalRecord(result["__aurotrone"]),
+    result["__max"] = {
+      ...asOptionalRecord(result["__max"]),
       truncated: true,
       reason: truncated.reason,
     };
   }
-  delete result.aurotroneStreamFallback;
+  delete result.maxStreamFallback;
   return result;
 }

@@ -1,7 +1,7 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { setAuthProfileDisplayName } from "../../agents/auth-profiles/display-name.js";
 import type { AuthProfileStore } from "../../agents/auth-profiles/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ProviderAuthProfile } from "../../plugins/types.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import { WizardCancelledError, type WizardPrompter } from "../../wizard/prompts.js";
@@ -24,7 +24,7 @@ export async function offerSavedAuthProfileName(
   }: {
     provider: { label: string };
     prompter: WizardPrompter;
-    config: AurotroneConfig;
+    config: MaxConfig;
     runtime: RuntimeEnv;
     agentId: string;
     agentDir: string;
@@ -67,7 +67,7 @@ export async function offerSavedAuthProfileName(
       profileId,
       displayName,
       preserveStateProfileIds: [...Object.keys(profiles), profileId],
-      login: { credential, stateDir: env.AUROTRONE_STATE_DIR, signal },
+      login: { credential, stateDir: env.MAX_STATE_DIR, signal },
     });
     if (outcome === "saved") {
       // Sign-in already published successfully or reported its own refresh outcome.
@@ -85,7 +85,7 @@ export async function offerSavedAuthProfileName(
     return;
   }
   const warning =
-    "The account is connected, but Aurotrone could not save its name. You can keep its current label or choose Rename for this account in Settings → Models → Provider access.";
+    "The account is connected, but Max could not save its name. You can keep its current label or choose Rename for this account in Settings → Models → Provider access.";
   try {
     await (prompter.plain ? prompter.plain(warning, { optional: true }) : prompter.note(warning));
   } catch (error) {

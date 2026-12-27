@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { CliBackendPrepareExecutionContext } from "aurotrone/plugin-sdk/cli-backend";
+import type { CliBackendPrepareExecutionContext } from "max/plugin-sdk/cli-backend";
 import { expect, it } from "vitest";
 import { buildAnthropicCliBackend } from "./cli-backend.js";
 import { prepareClaudeCliTransportArgs } from "./cli-runtime-args.js";
@@ -80,7 +80,7 @@ it("carries the admitted Claude route into resumed stdio preparation", async () 
     expect(transport.args[transport.args.indexOf("--permission-mode") + 1]).toBe("default");
     expect(transport.args[transport.args.indexOf("--tools") + 1]).toBe("Read,ToolSearch");
     expect(transport.args[transport.args.indexOf("--allowedTools") + 1]).toBe(
-      "mcp__aurotrone__memory_search",
+      "mcp__max__memory_search",
     );
     expect(transport.args[transport.args.indexOf("--disallowedTools") + 1]).toBe("Bash");
   } finally {

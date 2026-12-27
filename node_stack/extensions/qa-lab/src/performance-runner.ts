@@ -5,9 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { runQaGatewayCliCommand, type QaGatewayChildCommand } from "./gateway-child-command.js";
 import { QaGatewayChildLifecycle } from "./gateway-child-lifecycle.js";
 import { prepareQaGatewayChild, type QaGatewayChildParams } from "./gateway-child-setup.js";
@@ -115,7 +115,7 @@ function sha(root: string) {
 }
 
 async function targetCommand(root: string, profileDir?: string): Promise<QaGatewayChildCommand> {
-  for (const entry of ["aurotrone.mjs", "dist/index.mjs", "dist/index.js"]) {
+  for (const entry of ["max.mjs", "dist/index.mjs", "dist/index.js"]) {
     try {
       await fs.access(path.join(root, entry));
     } catch {
@@ -139,7 +139,7 @@ async function targetCommand(root: string, profileDir?: string): Promise<QaGatew
       usePackagedPlugins: true,
     };
   }
-  throw new Error("target has no built CLI entry: dist/index.js, dist/index.mjs or aurotrone.mjs");
+  throw new Error("target has no built CLI entry: dist/index.js, dist/index.mjs or max.mjs");
 }
 
 async function readProviderTimings(file: string, after: number): Promise<ProviderTiming[]> {
@@ -291,7 +291,7 @@ async function runQaPerformanceCell(
   };
   try {
     signal.throwIfAborted();
-    if (live && process.env.AUROTRONE_PERFORMANCE_TRANSPORT_JSON) {
+    if (live && process.env.MAX_PERFORMANCE_TRANSPORT_JSON) {
       throw new Error("cross-user performance transport accepts mock credentials only");
     }
     candidateTransport = await createQaPerformanceTransport({
@@ -343,12 +343,12 @@ async function runQaPerformanceCell(
           : []),
       ],
       runtimeEnvPatch: {
-        AUROTRONE_QA_PERFORMANCE_PROVIDER_TIMINGS: timingsPath,
-        AUROTRONE_QA_PERFORMANCE_RUNTIME_SAMPLES: runtimeSamplesPath,
-        AUROTRONE_QA_PERFORMANCE_PROVIDER_ORIGIN: provider
+        MAX_QA_PERFORMANCE_PROVIDER_TIMINGS: timingsPath,
+        MAX_QA_PERFORMANCE_RUNTIME_SAMPLES: runtimeSamplesPath,
+        MAX_QA_PERFORMANCE_PROVIDER_ORIGIN: provider
           ? new URL(provider.baseUrl).origin
           : "https://api.openai.com",
-        ...(profileDir ? { AUROTRONE_QA_PERFORMANCE_PROFILE_DIR: profileDir } : {}),
+        ...(profileDir ? { MAX_QA_PERFORMANCE_PROFILE_DIR: profileDir } : {}),
       },
       mutateConfig: (cfg) => {
         const entries = { ...cfg.plugins?.entries };
@@ -377,14 +377,14 @@ async function runQaPerformanceCell(
           ) {
             return "<run-metadata>";
           }
-          if (key === "port" && value === Number(context.runtimeEnv.AUROTRONE_GATEWAY_PORT)) {
+          if (key === "port" && value === Number(context.runtimeEnv.MAX_GATEWAY_PORT)) {
             return "<gateway-port>";
           }
           if (typeof value === "string") {
             return value
               .replaceAll(context.tempRoot, "<qa-temp>")
               .replaceAll(
-                context.runtimeEnv.AUROTRONE_GATEWAY_TOKEN ?? "<no-token>",
+                context.runtimeEnv.MAX_GATEWAY_TOKEN ?? "<no-token>",
                 "<gateway-token>",
               );
           }

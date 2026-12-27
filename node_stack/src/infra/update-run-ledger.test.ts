@@ -1,6 +1,6 @@
 import { fork } from "node:child_process";
 import { StatementSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   UPDATE_RUN_DRIVER_LIMIT,
@@ -10,10 +10,10 @@ import { withinTest } from "../../test/helpers/promise.js";
 import { observeSqliteReadSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
 import { sqliteMaintenanceEntrypoints } from "./sqlite-maintenance-runtime.test-support.js";
 import {
@@ -51,20 +51,20 @@ const admissionRouting = {
 };
 
 function isolatedOptions() {
-  return { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-update-ledger-") } };
+  return { env: { MAX_STATE_DIR: tempDirs.make("max-update-ledger-") } };
 }
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
 describe("update run ledger", () => {
   it("creates a run without rescanning already-admitted shared state", () => {
     const options = isolatedOptions();
-    openAurotroneStateDatabase(options);
+    openMaxStateDatabase(options);
     const reads = observeSqliteReadSql(StatementSync.prototype);
 
     const run = createUpdateRun({ trigger: "cli" }, options);
@@ -109,7 +109,7 @@ describe("update run ledger", () => {
     expect(retained.admission).toEqual(admission);
     expect(retained.origin.candidateAdmission).toBeUndefined();
     expect(listUpdateRuns({}, options)[0]?.admission).toEqual(admission);
-    const database = openAurotroneStateDatabase(options);
+    const database = openMaxStateDatabase(options);
     const row = database.db
       .prepare("SELECT origin_json FROM update_runs WHERE run_id = ?")
       .get(run.runId) as { origin_json: string };
@@ -261,7 +261,7 @@ describe("update run ledger", () => {
         manifestSha256: "a".repeat(64),
         configWrites: [
           {
-            path: `${options.env.AUROTRONE_STATE_DIR}/private-config.json`,
+            path: `${options.env.MAX_STATE_DIR}/private-config.json`,
             beforeHash: "b".repeat(64),
             afterHash: "c".repeat(64),
             contiguous: false,
@@ -301,7 +301,7 @@ describe("update run ledger", () => {
       },
       options,
     );
-    const database = openAurotroneStateDatabase(options);
+    const database = openMaxStateDatabase(options);
     const row = database.db
       .prepare("SELECT origin_json FROM update_runs WHERE run_id = ?")
       .get(run.runId) as { origin_json: string };
@@ -318,7 +318,7 @@ describe("update run ledger", () => {
     (outcome) => {
       const options = isolatedOptions();
       const run = createUpdateRun({ trigger: "cli" }, options);
-      const directory = `${options.env.AUROTRONE_STATE_DIR}.update-captures`;
+      const directory = `${options.env.MAX_STATE_DIR}.update-captures`;
       const snapshotCapacity = {
         reason:
           outcome === "unavailable"
@@ -363,7 +363,7 @@ describe("update run ledger", () => {
       if (!retained) {
         throw new Error("Missing retained update run");
       }
-      const redactedDirectory = "$AUROTRONE_STATE_DIR.update-captures";
+      const redactedDirectory = "$MAX_STATE_DIR.update-captures";
       expect(retained.steps.find((entry) => entry.step === step.name)?.snapshotCapacity).toEqual({
         ...snapshotCapacity,
         candidates: [
@@ -373,7 +373,7 @@ describe("update run ledger", () => {
         selection:
           outcome === "selected" ? { kind: "state-volume", directory: redactedDirectory } : null,
       });
-      expect(JSON.stringify(retained.steps)).not.toContain(options.env.AUROTRONE_STATE_DIR);
+      expect(JSON.stringify(retained.steps)).not.toContain(options.env.MAX_STATE_DIR);
       expect(snapshotCapacity.candidates[1]?.directory).toBe(directory);
     },
   );
@@ -390,7 +390,7 @@ describe("update run ledger", () => {
     ];
     const original = structuredClone(changes);
     const steps = updateRunStepsFromResultStep({
-      name: "aurotrone doctor",
+      name: "max doctor",
       exitCode: 1,
       configChanges: changes,
       configWriteRefusal: {
@@ -431,7 +431,7 @@ describe("update run ledger", () => {
       );
       const migration = "Enabled the configured provider plugin.";
       const step: UpdateStepResult = {
-        name: "aurotrone doctor",
+        name: "max doctor",
         command: "doctor --fix",
         cwd: "/synthetic",
         durationMs: 1,
@@ -665,16 +665,16 @@ describe("update run ledger", () => {
       recordUpdateRunStep(
         run.runId,
         {
-          step: "aurotrone doctor",
+          step: "max doctor",
           status: "in_progress",
           startedAtMs: 1_000,
         },
         options,
       );
       clock.mockReturnValue(2_000);
-      const nextAction = "Run aurotrone update repair.";
+      const nextAction = "Run max update repair.";
       finishUpdateRun(run.runId, { status, nextAction }, options);
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
 
       const persisted = getUpdateRun(run.runId, options);
       const completion = { status: stepStatus, endedAtMs: 2_000 };
@@ -686,8 +686,8 @@ describe("update run ledger", () => {
         persisted,
       );
       expect(persisted?.steps.some((step) => step.status === "in_progress")).toBe(false);
-      expect(persisted?.steps.find((step) => step.step === "aurotrone doctor")).toEqual({
-        step: "aurotrone doctor",
+      expect(persisted?.steps.find((step) => step.step === "max doctor")).toEqual({
+        step: "max doctor",
         startedAtMs: 1_000,
         ...completion,
       });
@@ -793,7 +793,7 @@ describe("update run ledger", () => {
       { attempt: 20, status: "succeeded", startedAtMs: 20 },
     ]);
     expect(persisted?.verification.pluginErrors?.at(-1)).toContain("39:");
-    const { db } = openAurotroneStateDatabase(options);
+    const { db } = openMaxStateDatabase(options);
     const row = db.prepare("SELECT * FROM update_runs WHERE run_id = ?").get(run.runId);
     const columns = Object.entries(row ?? {}).filter(([key]) => key.endsWith("_json"));
     expect(columns).toHaveLength(7);
@@ -877,34 +877,34 @@ describe("update run ledger", () => {
   it("preserves model refs, slash commands, URLs, and usable home-relative recovery selectors", () => {
     const options = {
       env: { ...isolatedOptions().env, HOME: "/home/operator" },
-      redactPaths: ["/opt/aurotrone-candidate", "\\\\host\\share"],
+      redactPaths: ["/opt/max-candidate", "\\\\host\\share"],
     };
     const run = createUpdateRun(
       {
         trigger: "cli",
         origin: {
-          nextAction: "Run aurotrone update cleanup --dry-run for state /home/operator/.aurotrone.",
+          nextAction: "Run max update cleanup --dry-run for state /home/operator/.max.",
         },
       },
       options,
     );
-    const summary = `openai/gpt-5.6-luna: use /update; see https://docs.aurotrone.ai/cli/update, http://host/share/x and https://host/share/x. Read config:${options.env.AUROTRONE_STATE_DIR}/state/aurotrone.sqlite and file:///home/operator/module.js and /opt/aurotrone-candidate/config.json and \\\\host\\share\\x; token=synthetic-test-token`;
+    const summary = `openai/gpt-5.6-luna: use /update; see https://docs.max.ai/cli/update, http://host/share/x and https://host/share/x. Read config:${options.env.MAX_STATE_DIR}/state/max.sqlite and file:///home/operator/module.js and /opt/max-candidate/config.json and \\\\host\\share\\x; token=synthetic-test-token`;
     recordUpdateRunRepairAttempt(
       run.runId,
       { attempt: 1, status: "failed", startedAtMs: 1, summary },
       options,
     );
     const persisted = getUpdateRun(run.runId, options)!;
-    expect(persisted.origin.nextAction).toContain("~/.aurotrone");
+    expect(persisted.origin.nextAction).toContain("~/.max");
     expect(persisted.repair[0]?.summary).toContain("openai/gpt-5.6-luna: use /update");
-    expect(persisted.repair[0]?.summary).toContain("https://docs.aurotrone.ai/cli/update");
+    expect(persisted.repair[0]?.summary).toContain("https://docs.max.ai/cli/update");
     expect(persisted.repair[0]?.summary).toContain("http://host/share/x");
     expect(persisted.repair[0]?.summary).toContain("https://host/share/x");
     expect(persisted.repair[0]?.summary).not.toContain("\\\\host\\share");
     for (const privateValue of [
       "/home/operator",
-      options.env.AUROTRONE_STATE_DIR,
-      "/opt/aurotrone-candidate",
+      options.env.MAX_STATE_DIR,
+      "/opt/max-candidate",
       "synthetic-test-token",
     ]) {
       expect(JSON.stringify(persisted)).not.toContain(privateValue);
@@ -916,7 +916,7 @@ describe("update run ledger", () => {
   }) => {
     const options = isolatedOptions();
     const run = createUpdateRun({ trigger: "cli" }, options);
-    const database = openAurotroneStateDatabase(options);
+    const database = openMaxStateDatabase(options);
     expect(database.db.prepare("PRAGMA journal_mode").get()).toEqual({ journal_mode: "wal" });
     const writerUrl = resolveRuntimeWorkerUrl(sqliteMaintenanceEntrypoints.updateLedger);
     const children = ["cli", "gateway"].map((role) => {

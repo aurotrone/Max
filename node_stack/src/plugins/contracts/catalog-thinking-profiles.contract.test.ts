@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { prepareCandidateModelProfile } from "../../agents/model-profile-selection.js";
 import { parseModelRef } from "../../agents/model-selection-normalize.js";
@@ -111,7 +111,7 @@ const repoRoot = path.resolve(import.meta.dirname, "../../..");
 function readRowsOwningThinking(): ThinkingCatalogEntry[] {
   const files = listGitTrackedFiles({ repoRoot, pathspecs: "extensions" }) ?? [];
   return files
-    .filter((file) => /^extensions\/[^/]+\/aurotrone\.plugin\.json$/.test(file))
+    .filter((file) => /^extensions\/[^/]+\/max\.plugin\.json$/.test(file))
     .flatMap((file) => {
       const manifest = JSON.parse(
         fs.readFileSync(path.join(repoRoot, file), "utf8"),
@@ -144,7 +144,7 @@ function resolve(row: ThinkingCatalogEntry, registry: ProviderThinkingRegistry) 
     provider: row.provider,
     model: row.id,
     catalog: [row],
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     providerPolicySource: registry,
   });
   return {
@@ -182,15 +182,15 @@ it("separates Vercel prefix admission from exact profile selection", () => {
     hasConfiguredAuth: () => false,
   };
   const dotted = "anthropic/claude-opus-4.6";
-  const leaf = "aurotrone/vercel-claude-opus-4-6";
+  const leaf = "max/vercel-claude-opus-4-6";
   for (const [input, expected, profileId] of [
     [dotted, dotted, leaf],
     ["claude-opus-4.6", dotted, leaf],
-    ["opus-4.6", "anthropic/claude-opus-4-6", "aurotrone/base"],
-    ["sonnet-4.6", "anthropic/claude-sonnet-4-6", "aurotrone/base"],
-    ["sonnet", "anthropic/claude-sonnet-4-6", "aurotrone/base"],
-    ["sonnet-5", "anthropic/claude-sonnet-5", "aurotrone/base"],
-    ["openai/gpt-5.4", "openai/gpt-5.4", "aurotrone/gpt-5"],
+    ["opus-4.6", "anthropic/claude-opus-4-6", "max/base"],
+    ["sonnet-4.6", "anthropic/claude-sonnet-4-6", "max/base"],
+    ["sonnet", "anthropic/claude-sonnet-4-6", "max/base"],
+    ["sonnet-5", "anthropic/claude-sonnet-5", "max/base"],
+    ["openai/gpt-5.4", "openai/gpt-5.4", "max/gpt-5"],
   ] as const) {
     const raw = `${id}/${input}`;
     const ref = expectDefined(
@@ -225,7 +225,7 @@ it("separates Vercel prefix admission from exact profile selection", () => {
         provider: id,
         modelId: ref.model,
         wireModelId,
-        runtime: "aurotrone",
+        runtime: "max",
         modelParams: row.params,
       });
     const prepared = prepare(row.id);
@@ -234,7 +234,7 @@ it("separates Vercel prefix admission from exact profile selection", () => {
       provider: id,
       model: ref.model,
       catalog: [row],
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       providerPolicySource: registry,
     };
     const before = resolveThinkingProfile(query);
@@ -258,7 +258,7 @@ it("separates Vercel prefix admission from exact profile selection", () => {
           provider: id,
           modelId: ref.model,
           wireModelId: row.id,
-          runtime: "aurotrone",
+          runtime: "max",
           modelParams: params,
           previous: prepared,
         });
@@ -440,7 +440,7 @@ const PLUGINS_WITH_THINKING_HOOKS = new Set([
 async function listPluginsWithThinkingHooks(): Promise<string[]> {
   const files = listGitTrackedFiles({ repoRoot, pathspecs: "extensions" }) ?? [];
   const withHooks: string[] = [];
-  for (const file of files.filter((f) => /^extensions\/[^/]+\/aurotrone\.plugin\.json$/.test(f))) {
+  for (const file of files.filter((f) => /^extensions\/[^/]+\/max\.plugin\.json$/.test(f))) {
     const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, file), "utf8")) as {
       id: string;
       providers?: unknown[];

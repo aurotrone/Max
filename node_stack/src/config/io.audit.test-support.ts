@@ -15,7 +15,7 @@ export function listConfigAuditRecordsForTests(params: {
     maxEntries: CONFIG_AUDIT_MAX_ENTRIES,
     env: {
       ...params.env,
-      AUROTRONE_STATE_DIR: resolveStateDir(params.env, params.homedir),
+      MAX_STATE_DIR: resolveStateDir(params.env, params.homedir),
     },
   })
     .entries()

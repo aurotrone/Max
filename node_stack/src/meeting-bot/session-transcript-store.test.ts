@@ -18,7 +18,7 @@ beforeEach(() => {
     state: "active",
     createdAt: "2026-07-17T00:00:00.000Z",
     updatedAt: "2026-07-17T00:00:00.000Z",
-    participantIdentity: "Aurotrone",
+    participantIdentity: "Max",
     realtime: { enabled: false, toolPolicy: "none" },
     notes: [],
   };

@@ -1,13 +1,13 @@
 ---
-summary: "Connect Aurotrone agents to Buzz rooms"
+summary: "Connect Max agents to Buzz rooms"
 read_when:
-  - You want people to reach an Aurotrone agent from Buzz
+  - You want people to reach an Max agent from Buzz
   - You are setting up a Buzz bot identity and room access
   - You are troubleshooting a Buzz connection
 title: "Buzz"
 ---
 
-Buzz is an official channel plugin that connects Aurotrone agents to team rooms
+Buzz is an official channel plugin that connects Max agents to team rooms
 in a hosted or self-hosted Buzz workspace.
 
 <a id="what-it-does" />
@@ -34,7 +34,7 @@ You need:
 3. At least one room where the bot can be added with the **Bot** role.
 
 <Warning>
-Never give Aurotrone a human Buzz owner's private key. Aurotrone creates or uses a
+Never give Max a human Buzz owner's private key. Max creates or uses a
 dedicated bot identity and displays the public key that an admin needs for
 approval.
 </Warning>
@@ -42,7 +42,7 @@ approval.
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/buzz
+max plugins install @max/buzz
 ```
 
 Check the [application result](/plugins/manage-plugins#apply-changes-and-inspect) after installing or updating the plugin.
@@ -50,7 +50,7 @@ Check the [application result](/plugins/manage-plugins#apply-changes-and-inspect
 ## Guided setup
 
 ```bash
-aurotrone channels add --channel buzz
+max channels add --channel buzz
 ```
 
 1. Choose an existing Buzz account or add a named account, and enter the relay
@@ -61,7 +61,7 @@ aurotrone channels add --channel buzz
    (same relay and identity) or Back.
 4. Select rooms and the default outbound room. At least one authorized room is
    required.
-5. Save. When the Gateway is running, Aurotrone verifies the room.
+5. Save. When the Gateway is running, Max verifies the room.
 
 Fresh setup accepts messages from current room members without a mention.
 Rerunning setup preserves mention and sender-allowlist settings and existing
@@ -71,7 +71,7 @@ the error and saves nothing.
 ### Bot approval
 
 Every target room must contain the bot identity with the **Bot** role; a human
-or ordinary member role is not enough. At startup, Aurotrone skips rooms without
+or ordinary member role is not enough. At startup, Max skips rooms without
 that role and logs a warning. If no room has it, the account cannot start. A
 room that later gains the role starts without a restart.
 
@@ -94,10 +94,10 @@ buzz-admin add-member --pubkey <BOT_PUBLIC_KEY> --role member
 
 ### Bot profile and presence
 
-Aurotrone keeps an existing profile display name. A new profile uses the Buzz
+Max keeps an existing profile display name. A new profile uses the Buzz
 account name, then the identity name of the single agent routed to the rooms,
-then `Aurotrone`. It also registers the bot in Buzz's agent directory, so later
-room invitations assign the **Bot** role; Aurotrone still receives messages only
+then `Max`. It also registers the bot in Buzz's agent directory, so later
+room invitations assign the **Bot** role; Max still receives messages only
 from rooms listed in `groups`.
 
 Buzz shows `owner unavailable` when the profile has no valid NIP-OA owner
@@ -111,13 +111,13 @@ tool to send Markdown text to an approved room. Without a target, the configured
 default room is used. There is no separate Buzz tool.
 
 ```bash
-aurotrone message send \
+max message send \
   --channel buzz \
   --target buzz:<ROOM_UUID> \
-  --message "Hello from Aurotrone"
+  --message "Hello from Max"
 ```
 
-Aurotrone receives kind `9` normal messages, kind `40002` rich-content messages,
+Max receives kind `9` normal messages, kind `40002` rich-content messages,
 and kind `40008` structured diffs, and sends kind `9`. Diff content is never
 treated as a command or mention.
 
@@ -127,7 +127,7 @@ Write a current room member's unique profile name as `@Display Name`, or include
 an explicit NIP-27 reference:
 
 ```bash
-aurotrone message send \
+max message send \
   --channel buzz \
   --target engineering \
   --message "Please review this, nostr:npub1..."
@@ -144,10 +144,10 @@ aurotrone message send \
 ### Directory and sender labels
 
 ```bash
-aurotrone directory self --channel buzz
-aurotrone directory peers list --channel buzz --query "alice"
-aurotrone directory groups list --channel buzz --query "engineering"
-aurotrone directory groups members \
+max directory self --channel buzz
+max directory peers list --channel buzz --query "alice"
+max directory groups list --channel buzz --query "engineering"
+max directory groups members \
   --channel buzz \
   --group-id buzz:<ROOM_UUID>
 ```
@@ -172,8 +172,8 @@ Standard bindings can send each room to a different agent:
       systemAgent: { agentId: "support" },
     },
     entries: {
-      support: { workspace: "~/.aurotrone/workspace-support" },
-      engineering: { workspace: "~/.aurotrone/workspace-engineering" },
+      support: { workspace: "~/.max/workspace-support" },
+      engineering: { workspace: "~/.max/workspace-engineering" },
     },
   },
   bindings: [
@@ -226,9 +226,9 @@ Membership follows Buzz's room roster live. Removing a member drops their queued
 messages but does not cancel a running turn. Losing the bot's own Bot role stops
 output.
 
-After a restart or reconnect, Aurotrone recovers eligible messages from the last
+After a restart or reconnect, Max recovers eligible messages from the last
 24 hours, but never from before the room's first activation. Completed messages
-never run twice. If a relay rate limit persists, Aurotrone warns that history
+never run twice. If a relay rate limit persists, Max warns that history
 recovery is incomplete and keeps live delivery running.
 
 These controls decide who can start a run, not what the agent can do. Treat room
@@ -272,7 +272,7 @@ restricted to one sender:
 {
   channels: {
     buzz: {
-      name: "Aurotrone",
+      name: "Max",
       relayUrl: "wss://buzz.example.com",
       privateKey: "nsec1...",
       groupPolicy: "open",
@@ -374,7 +374,7 @@ With `BUZZ_PRIVATE_KEY` set, non-interactive setup can save credentials and an
 account name. Use guided setup to select rooms before starting a new bot:
 
 ```bash
-aurotrone channels add --channel buzz --name "Support bot" \
+max channels add --channel buzz --name "Support bot" \
   --relay-url wss://buzz.example.com --use-env
 ```
 
@@ -388,7 +388,7 @@ authorization changes or either credential may be exposed.
 ## Verify the connection
 
 ```bash
-aurotrone channels status --channel buzz --probe
+max channels status --channel buzz --probe
 ```
 
 A successful check confirms the bot authenticates and has the **Bot** role in
@@ -412,7 +412,7 @@ an allowed Buzz user mention the bot, and confirm the reply.
 | Authentication fails                         | Check the relay URL, bot private key, closed-relay membership, and any `authTag` supplied by the operator.   |
 | A message cannot be sent                     | Confirm the bot is a room member with the **Bot** role and that the UUID is configured.                      |
 | The bot receives messages but does not reply | Confirm the sender is still a room member, then check the optional sender allowlist and mention requirement. |
-| Setup says the Gateway is not running        | Start it with `aurotrone gateway`, then run `aurotrone channels status --probe`.                               |
+| Setup says the Gateway is not running        | Start it with `max gateway`, then run `max channels status --probe`.                               |
 | Automatic room discovery expires             | Grant the Bot role, then choose Retry; the same identity remains active.                                     |
 | A bot stops replying in a busy exchange      | Check the bot-loop suppression log and let the cooldown expire before raising the budget.                    |
 

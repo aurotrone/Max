@@ -1,9 +1,9 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeCsvOrLooseStringList } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeCsvOrLooseStringList } from "@max/normalization-core/string-normalization";
 import JSON5 from "json5";
 import { MANIFEST_KEY } from "../compat/legacy-names.js";
 import { parseBooleanValue } from "../utils/boolean.js";
@@ -22,7 +22,7 @@ export function parseFrontmatterBool(value: string | undefined, fallback: boolea
   return parsed === undefined ? fallback : parsed;
 }
 
-export function resolveAurotroneManifestBlock(params: {
+export function resolveMaxManifestBlock(params: {
   frontmatter: Record<string, unknown>;
 }): Record<string, unknown> | undefined {
   const raw = getFrontmatterString(params.frontmatter, "metadata");
@@ -42,7 +42,7 @@ export function resolveAurotroneManifestBlock(params: {
   }
 }
 
-export function resolveAurotroneManifestRequires(
+export function resolveMaxManifestRequires(
   metadataObj: Record<string, unknown>,
 ): Omit<Requirements, "os"> | undefined {
   const requiresRaw = asOptionalObjectRecord(metadataObj.requires);
@@ -57,7 +57,7 @@ export function resolveAurotroneManifestRequires(
   };
 }
 
-export function resolveAurotroneManifestInstall<T>(
+export function resolveMaxManifestInstall<T>(
   metadataObj: Record<string, unknown>,
   parseInstallSpec: (input: unknown) => T | undefined,
 ): T[] {
@@ -67,11 +67,11 @@ export function resolveAurotroneManifestInstall<T>(
     .filter((entry): entry is T => Boolean(entry));
 }
 
-export function resolveAurotroneManifestOs(metadataObj: Record<string, unknown>): string[] {
+export function resolveMaxManifestOs(metadataObj: Record<string, unknown>): string[] {
   return normalizeCsvOrLooseStringList(metadataObj.os);
 }
 
-type ParsedAurotroneManifestInstallBase = {
+type ParsedMaxManifestInstallBase = {
   raw: Record<string, unknown>;
   kind: string;
   id?: string;
@@ -79,10 +79,10 @@ type ParsedAurotroneManifestInstallBase = {
   bins?: string[];
 };
 
-export function parseAurotroneManifestInstallBase(
+export function parseMaxManifestInstallBase(
   input: unknown,
   allowedKinds: readonly string[],
-): ParsedAurotroneManifestInstallBase | undefined {
+): ParsedMaxManifestInstallBase | undefined {
   const raw = asOptionalObjectRecord(input);
   if (!raw) {
     return undefined;
@@ -102,9 +102,9 @@ export function parseAurotroneManifestInstallBase(
   return { raw, kind, ...common, ...(bins.length > 0 ? { bins } : {}) };
 }
 
-export function applyAurotroneManifestInstallCommonFields<
+export function applyMaxManifestInstallCommonFields<
   T extends { id?: string; label?: string; bins?: string[] },
->(spec: T, parsed: Pick<ParsedAurotroneManifestInstallBase, "id" | "label" | "bins">): T {
+>(spec: T, parsed: Pick<ParsedMaxManifestInstallBase, "id" | "label" | "bins">): T {
   if (parsed.id) {
     spec.id = parsed.id;
   }

@@ -11,12 +11,12 @@ import { MAX_MANAGED_FILE_BYTES } from "./source-limits.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 async function project(skills: unknown[] = [{ path: "bundles/checked" }]) {
-  const root = tempDirs.make("aurotrone-template-bundled-");
+  const root = tempDirs.make("max-template-bundled-");
   await mkdir(join(root, "bundles", "checked"), { recursive: true });
   writeJsonFile(join(root, "package.json"), {
     name: "checked-template",
     version: "1.0.0",
-    aurotrone: { template: "AURO.md" },
+    max: { template: "AURO.md" },
   });
   await writeFile(
     join(root, "AURO.md"),
@@ -43,9 +43,9 @@ describe("bundled Template project sources", () => {
       writeJsonFile(join(plugin, "package.json"), {
         name: "native-dual",
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.js"] },
+        max: { extensions: ["./index.js"] },
       });
-      writeJsonFile(join(plugin, "aurotrone.plugin.json"), {
+      writeJsonFile(join(plugin, "max.plugin.json"), {
         id: "native-dual",
         name: "Native dual plugin",
         configSchema: {},
@@ -71,9 +71,9 @@ describe("bundled Template project sources", () => {
         name: `@fx/tpl-dup-${folder}`,
         version: "1.0.0",
         type: "module",
-        aurotrone: { extensions: ["./index.js"] },
+        max: { extensions: ["./index.js"] },
       });
-      writeJsonFile(join(plugin, "aurotrone.plugin.json"), { id: "tpl-dup", configSchema: {} });
+      writeJsonFile(join(plugin, "max.plugin.json"), { id: "tpl-dup", configSchema: {} });
       await writeFile(
         join(plugin, "index.js"),
         "export default { id: 'tpl-dup', register() {} };\n",

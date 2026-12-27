@@ -138,7 +138,7 @@ describe("session transcript tree helpers", () => {
         type: "custom",
         id: "bootstrap-context",
         parentId: "missing-stale-parent",
-        customType: "aurotrone:bootstrap-context:full",
+        customType: "max:bootstrap-context:full",
       },
     ];
     const tree = scanSessionTranscriptTree(entries);

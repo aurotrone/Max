@@ -4,9 +4,9 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 
 const API_KEY = "aurorouter-e2e-secret";
 const MODEL_ID = "openai/gpt-5.5";
@@ -21,7 +21,7 @@ type CapturedRequest = {
   body?: Record<string, unknown>;
 };
 
-const instances: AurotroneTestInstance[] = [];
+const instances: MaxTestInstance[] = [];
 const routers: Awaited<ReturnType<typeof startFakeAuroRouter>>[] = [];
 
 afterEach(async () => {
@@ -33,17 +33,17 @@ describe("AuroRouter managed gateway contract", () => {
   it("boots from a SecretRef, reports truthful readiness, and routes an attributed agent turn", async () => {
     const router = await startFakeAuroRouter();
     routers.push(router);
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "aurorouter-managed-gateway",
       env: {
         AUROROUTER_API_KEY: API_KEY,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_FAST: "1",
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_FAST: "1",
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
       },
     });
     instances.push(instance);
-    instance.env.AUROTRONE_GATEWAY_PORT = String(instance.port);
+    instance.env.MAX_GATEWAY_PORT = String(instance.port);
     const logFile = path.join(instance.stateDir, "aurorouter.log");
     const cliOutput: string[] = [];
     const cli = async (args: string[]) => {
@@ -144,7 +144,7 @@ describe("AuroRouter managed gateway contract", () => {
       body: { model: MODEL_ID, stream: true },
       headers: {
         "x-aurorouter-agent-id": "main",
-        "x-aurorouter-client": "aurotrone",
+        "x-aurorouter-client": "max",
         "x-aurorouter-project-id": "fakeco-e2e",
       },
     });
@@ -170,7 +170,7 @@ describe("AuroRouter managed gateway contract", () => {
 });
 
 async function waitForGatewayReadiness(
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
 ): Promise<{ ready: boolean; failing: string[] }> {
   const url = `http://127.0.0.1:${instance.port}/readyz`;
   for (let attempt = 0; attempt < 1_000; attempt += 1) {

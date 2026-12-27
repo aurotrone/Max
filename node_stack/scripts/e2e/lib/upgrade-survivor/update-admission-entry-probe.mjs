@@ -6,12 +6,12 @@ import os from "node:os";
 import path from "node:path";
 
 const [selectedRoot, reportPath, route] = process.argv.slice(2);
-const runtimeRoot = process.env.AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT;
-const stateDir = process.env.AUROTRONE_STATE_DIR;
-assert.equal(process.env.AUROTRONE_QA_ALLOW_UPDATE_FIRST_HOP, "1");
-assert.equal(runtimeRoot, "/tmp/aurotrone-update-first-hop-runtime/admission-missing-load-path");
-assert.equal(stateDir, path.join(process.env.HOME, ".aurotrone"));
-assert.equal(process.env.AUROTRONE_CONFIG_PATH, path.join(stateDir, "aurotrone.json"));
+const runtimeRoot = process.env.MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT;
+const stateDir = process.env.MAX_STATE_DIR;
+assert.equal(process.env.MAX_QA_ALLOW_UPDATE_FIRST_HOP, "1");
+assert.equal(runtimeRoot, "/tmp/max-update-first-hop-runtime/admission-missing-load-path");
+assert.equal(stateDir, path.join(process.env.HOME, ".max"));
+assert.equal(process.env.MAX_CONFIG_PATH, path.join(stateDir, "max.json"));
 assert.equal(fs.realpathSync(stateDir), stateDir, "Fixture profile root must be direct");
 assert(path.isAbsolute(reportPath));
 assert(!reportPath.startsWith(`${stateDir}${path.sep}`));
@@ -19,17 +19,17 @@ assert(!reportPath.startsWith(`${stateDir}${path.sep}`));
 let packageRoot = selectedRoot;
 if (route === "resident") {
   const prefix = path.join(stateDir, "git-install");
-  assert.equal(selectedRoot, path.join(prefix, "aurotrone"));
+  assert.equal(selectedRoot, path.join(prefix, "max"));
   packageRoot = path.resolve(prefix, fs.readlinkSync(selectedRoot));
   const relativeTarget = path.relative(prefix, packageRoot);
   assert.match(
     relativeTarget,
-    /^releases\/[a-z0-9-]+\/aurotrone$/u,
+    /^releases\/[a-z0-9-]+\/max$/u,
     "Unexpected resident release target",
   );
 } else {
   assert.equal(route, "legacy");
-  assert.equal(selectedRoot, path.join(runtimeRoot, "npm-prefix/lib/node_modules/aurotrone"));
+  assert.equal(selectedRoot, path.join(runtimeRoot, "npm-prefix/lib/node_modules/max"));
 }
 assert.equal(fs.realpathSync(packageRoot), packageRoot, "Fixture package root must be direct");
 
@@ -63,14 +63,14 @@ function snapshotProfile() {
 }
 
 const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.json"), "utf8"));
-assert.equal(manifest.aurotrone?.updateAdmissionProtocol, 1);
-const pendingPath = path.join(packageRoot, ".aurotrone-lifecycle-pending");
+assert.equal(manifest.max?.updateAdmissionProtocol, 1);
+const pendingPath = path.join(packageRoot, ".max-lifecycle-pending");
 assert.equal(fs.existsSync(pendingPath), false, "Refusing to replace an existing lifecycle marker");
-assert.equal(fs.existsSync(path.join(packageRoot, "dist/aurotrone-install-guard")), false);
+assert.equal(fs.existsSync(path.join(packageRoot, "dist/max-install-guard")), false);
 const before = snapshotProfile();
 const pendingBytes = Buffer.from("pending\n");
-// aurotrone-temp-dir: allow private protocol context outside the observed profile.
-const privateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-admission-entry-probe-"));
+// max-temp-dir: allow private protocol context outside the observed profile.
+const privateDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-admission-entry-probe-"));
 fs.chmodSync(privateDir, 0o700);
 const contextPath = path.join(privateDir, "context.json");
 let markerIdentity;
@@ -120,19 +120,19 @@ try {
     "INVOCATION_ID",
     "SYSTEMD_EXEC_PID",
     "JOURNAL_STREAM",
-    "AUROTRONE_COMPATIBILITY_HOST_VERSION",
-    "AUROTRONE_DEV_SOURCE_ROOT",
-    "AUROTRONE_BUNDLED_PLUGINS_DIR",
-    "AUROTRONE_VERSION",
+    "MAX_COMPATIBILITY_HOST_VERSION",
+    "MAX_DEV_SOURCE_ROOT",
+    "MAX_BUNDLED_PLUGINS_DIR",
+    "MAX_VERSION",
     "NODE_COMPILE_CACHE",
     "NODE_DISABLE_COMPILE_CACHE",
-    "AUROTRONE_NO_RESPAWN",
+    "MAX_NO_RESPAWN",
   ]);
   for (const key of Object.keys(env)) {
     const normalized = key.toUpperCase();
     if (
       omitted.has(normalized) ||
-      /^AUROTRONE_(UPDATE_|SERVICE_|SUPERVISOR_|LAUNCHD_|SYSTEMD_|WINDOWS_TASK_|CONTROL_PLANE_UPDATE_|GATEWAY_SERVICE_)/u.test(
+      /^MAX_(UPDATE_|SERVICE_|SUPERVISOR_|LAUNCHD_|SYSTEMD_|WINDOWS_TASK_|CONTROL_PLANE_UPDATE_|GATEWAY_SERVICE_)/u.test(
         normalized,
       )
     ) {
@@ -140,9 +140,9 @@ try {
     }
   }
   Object.assign(env, {
-    AUROTRONE_DEV_SOURCE_ROOT: packageRoot,
-    AUROTRONE_VERSION: manifest.version,
-    AUROTRONE_NO_RESPAWN: "1",
+    MAX_DEV_SOURCE_ROOT: packageRoot,
+    MAX_VERSION: manifest.version,
+    MAX_NO_RESPAWN: "1",
     NODE_DISABLE_COMPILE_CACHE: "1",
   });
   result = spawnSync(

@@ -1,8 +1,8 @@
 import type {
   ControlUiChannelSettingsContext,
   ControlUiChannelSettingsSnapshot,
-} from "aurotrone/plugin-sdk/control-ui";
-import { asNullableRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/control-ui";
+import { asNullableRecord, isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { Translator } from "./i18n/index.ts";
 import {
   createNostrProfileFormState,

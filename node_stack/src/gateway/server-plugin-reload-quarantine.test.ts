@@ -45,7 +45,7 @@ it.each(reloadTargets)("rechecks only the install owner of %s", async (requested
     ),
   );
   writeJsonFile(path.join(target.rootDir, "package.json"), {
-    peerDependencies: { aurotrone: "*" },
+    peerDependencies: { max: "*" },
   });
   writeJsonFile(path.join(bystander.rootDir, "package.json"), {});
   const reload = () =>
@@ -55,10 +55,10 @@ it.each(reloadTargets)("rechecks only the install owner of %s", async (requested
     });
 
   await reload();
-  expect(findActiveDegradedPlugin(target.id)?.diagnostic.reason).toBe("missing-aurotrone-peer-link");
+  expect(findActiveDegradedPlugin(target.id)?.diagnostic.reason).toBe("missing-max-peer-link");
   const modules = path.join(target.rootDir, "node_modules");
   fs.mkdirSync(modules);
-  fs.symlinkSync(process.cwd(), path.join(modules, "aurotrone"), "junction");
+  fs.symlinkSync(process.cwd(), path.join(modules, "max"), "junction");
   await reload();
   expect(listActiveDegradedPlugins().map((entry) => entry.pluginId)).toEqual([bystander.id]);
 });

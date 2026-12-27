@@ -3,7 +3,7 @@ summary: "Switching install types, the source-server script, re-running the inst
 read_when:
   - You want to switch an install between a package manager and a git checkout
   - You run a gateway directly from a git checkout on a server
-  - You need to update or recover Aurotrone with npm, pnpm, or bun directly
+  - You need to update or recover Max with npm, pnpm, or bun directly
 title: "Other update methods"
 sidebarTitle: "Update methods"
 ---
@@ -17,9 +17,9 @@ An update request alone does not authorize switching installation methods.
 
 ## Switch between npm and git installs
 
-Installer-driven switches verify the replacement before the working owner is retired. Source wrappers are published atomically; same-path npm shim transitions use an identity-checked backup that is restored on failure, so a failed candidate leaves the previous command runnable. Before retiring an old source wrapper, the updater rechecks its identity and contents and confirms that it still owns the update. The `aurotrone update` command prints its final success result only after post-core convergence and requested restart health checks succeed.
+Installer-driven switches verify the replacement before the working owner is retired. Source wrappers are published atomically; same-path npm shim transitions use an identity-checked backup that is restored on failure, so a failed candidate leaves the previous command runnable. Before retiring an old source wrapper, the updater rechecks its identity and contents and confirms that it still owns the update. The `max update` command prints its final success result only after post-core convergence and requested restart health checks succeed.
 
-An explicit `aurotrone update --channel stable` or `--channel beta` on a Git install
+An explicit `max update --channel stable` or `--channel beta` on a Git install
 prepares a package release separately while the old Gateway serves. The existing
 launcher trials the package and keeps the Git release for rollback; the source
 checkout's code is not replaced. A switch with `--no-restart` leaves the release
@@ -37,39 +37,39 @@ code cannot undo migrated state. Incomplete file rollback retains its backups
 for inspection. See [Automatic rollback](/install/updating#automatic-schema-neutral-rollback).
 If an older target does not support preserving the service definition, automatic
 recovery stops and reports the error without retrying with weaker options. Repair
-the reported failure, rerun `aurotrone update`, and check `aurotrone gateway status --deep`.
+the reported failure, rerun `max update`, and check `max gateway status --deep`.
 See [Failed update recovery](/gateway/restart-recovery#recovery-after-a-failed-update).
 
 On macOS, if Doctor reports an installed but unloaded and disabled Gateway
 LaunchAgent after an interrupted update, finish update verification or Doctor and
-triage first. Then use the printed `aurotrone gateway start` command, preserving
+triage first. Then use the printed `max gateway start` command, preserving
 its profile and state/config or custom-label overrides. `doctor --fix` diagnoses
 the disabled label but leaves an already-stopped Gateway stopped.
 
 Use channels to change the install type. The updater keeps your state, config,
-credentials, and workspace in `~/.aurotrone`; it only changes which Aurotrone
+credentials, and workspace in `~/.max`; it only changes which Max
 code install the CLI and gateway use.
 
 ```bash
 # npm package install -> Git source checkout and built release
-aurotrone update --channel dev
+max update --channel dev
 
 # git checkout -> npm package install
-aurotrone update --channel stable
+max update --channel stable
 ```
 
 Preview the install-mode switch first:
 
 ```bash
-aurotrone update --channel dev --dry-run
-aurotrone update --channel stable --dry-run
+max update --channel dev --dry-run
+max update --channel stable --dry-run
 ```
 
 `dev` creates or reuses a Git source checkout and builds its first release.
 The checkout stays the source. The CLI runs the release link; the service starts
 through the release launcher. The `stable`, `extended-stable`, and `beta` channels use package
 installs. Extended-stable is rejected on a Git checkout without converting it.
-If the Gateway is installed, `aurotrone update` refreshes the service metadata
+If the Gateway is installed, `max update` refreshes the service metadata
 and restarts it unless you pass `--no-restart`. Git `--no-restart` builds the
 release and leaves it pending for the next service start.
 
@@ -106,7 +106,7 @@ managed Gateways that share the physical installation. An observed live sibling
 blocks the update before the selected Gateway is stopped; the updater checks again
 at publication. Stop the sibling through its own service manager or exact Startup entry,
 then retry. Prepared-release updates apply the same check to the shared release slot
-before staging and again before arming the release trial, and `aurotrone update --dry-run`
+before staging and again before arming the release trial, and `max update --dry-run`
 reports the refusal it would make. The updater does not stop or restart sibling services. Package
 `--no-restart` still permits the selected service to keep running, but that
 exception does not cover another service or Startup entry using the same files.
@@ -119,7 +119,7 @@ unavailable inspection does not prove that the installation has no consumers.
 Already-running older updaters retain their own activation and finalization behavior.
 
 For package installs with an owned managed Bun Gateway at a different root,
-`aurotrone update` targets the Gateway's package root and leaves the invoking CLI
+`max update` targets the Gateway's package root and leaves the invoking CLI
 installation unchanged. It validates the service's actual Bun executable for
 Bun 1.4.4+ and WAL-safe `node:sqlite`, and retains its recorded runtime pin through
 service installation and restart. Bun's emulated Node version is never compared
@@ -131,7 +131,7 @@ Node services keep the existing routing: a writable owned definition normally
 moves to the invoking CLI installation; Windows, overridden or nonwritable
 definitions, and `--no-restart` retain the service-root route. The selected Node
 must satisfy the target release's `engines.node` requirement. See
-[managed-service updates](/install/updating#recommended-aurotrone-update) for
+[managed-service updates](/install/updating#recommended-max-update) for
 ownership checks and older-updater limitations.
 
 ## Source-checkout servers (reference script)
@@ -144,12 +144,12 @@ Follow the reported service/profile stop commands, rebuild, then start those sam
 For the default profile, run these commands from the source checkout:
 
 ```bash
-aurotrone gateway stop &&
+max gateway stop &&
 git pull --ff-only &&
 pnpm install --frozen-lockfile &&
 pnpm build &&
-aurotrone doctor --fix &&
-aurotrone gateway start
+max doctor --fix &&
+max gateway start
 ```
 
 The `git pull` and `pnpm install` steps move the checkout to new upstream source
@@ -167,7 +167,7 @@ native controls before rebuilding.
 By default, source-runner `gateway stop` and `gateway restart` use the existing
 built CLI so recovery does not rebuild first. To apply source changes, use the
 stop, build, and start sequence above.
-`aurotrone update` builds a separate release. It does not rebuild this checkout's
+`max update` builds a separate release. It does not rebuild this checkout's
 `dist`. Use the stop, rebuild, and start sequence to run local source changes
 directly from this checkout.
 
@@ -191,7 +191,7 @@ outputs, and prepares the fetched target in a private checkout. It checks that
 `main` can fast-forward, or rebases the local server branch with `--rebase-merges`.
 Dependencies install with a frozen lockfile and the candidate builds before the
 serving checkout changes. The built candidate checks the selected profile's
-configuration and migration inputs through `aurotrone update admit` before the
+configuration and migration inputs through `max update admit` before the
 service stops. A refusal or unavailable admission leaves the existing service
 running; resolve the reported conflict and retry. After preparation, the script stops its selected service and checks for
 other observed managed consumers before publishing source, dependencies, and
@@ -200,9 +200,9 @@ service owners first; this script does not stop or restart them for you.
 The consumer check precedes the first source change; it does not lock out new
 service starts during source and runtime publication.
 
-Like `aurotrone update`, the script builds runtime JavaScript, plugin assets, and
+Like `max update`, the script builds runtime JavaScript, plugin assets, and
 the Control UI without generating TypeScript declarations by default. Set
-`AUROTRONE_RUN_NODE_SKIP_DTS_BUILD=0` when invoking the script if this checkout
+`MAX_RUN_NODE_SKIP_DTS_BUILD=0` when invoking the script if this checkout
 also needs fresh declarations for plugin development.
 
 This reference script requires **Corepack** and creates temporary shims without
@@ -282,15 +282,15 @@ target. Replace an output-root symlink with a real directory before updating or
 building a source checkout.
 
 ```bash
-ssh you@server 'cd /path/to/aurotrone && scripts/update-gateway.sh'
+ssh you@server 'cd /path/to/max && scripts/update-gateway.sh'
 ```
 
-The default stop command is `aurotrone gateway stop --force`, so non-interactive
+The default stop command is `max gateway stop --force`, so non-interactive
 SSH updates can stop the service. Override both commands for custom service units:
 
 ```bash
-AUROTRONE_UPDATE_STOP_CMD='systemctl --user stop aurotrone-gateway.service' \
-AUROTRONE_UPDATE_RESTART_CMD='systemctl --user restart aurotrone-gateway.service' \
+MAX_UPDATE_STOP_CMD='systemctl --user stop max-gateway.service' \
+MAX_UPDATE_RESTART_CMD='systemctl --user restart max-gateway.service' \
   scripts/update-gateway.sh
 ```
 
@@ -301,39 +301,39 @@ after resolving any failure. Do not also set a stop override in this mode.
 The script performs no automatic stop, restart, or build-output rollback:
 
 ```bash
-AUROTRONE_UPDATE_RESTART_CMD='' scripts/update-gateway.sh
+MAX_UPDATE_RESTART_CMD='' scripts/update-gateway.sh
 ```
 
-For a plain single-user source install, prefer `aurotrone update --channel dev`
+For a plain single-user source install, prefer `max update --channel dev`
 instead — it manages the checkout, build, and gateway restart for you.
 
 ### Git update fails at git-update-history
 
 Git installs on stable releases before **2026.12.1** can fail to update to dev
 when the Git object list exceeds 16 MiB. Look for `fetch-failed` with
-`outputLimitExceeded: true` at `git-update-history` ([#214174](https://github.com/aurotrone/aurotrone/issues/214174)).
+`outputLimitExceeded: true` at `git-update-history` ([#214174](https://github.com/max/Max/issues/214174)).
 The Git-to-Git updater stopped using this step in **2026.12.1-beta.1**.
 
 Use this one-time recovery from a clean checkout at a release tag. Fetch the
 commit rather than pulling: a release tag need not be an ancestor of main.
-Check that `origin` is the official Aurotrone repository and `git status --short`
+Check that `origin` is the official Max repository and `git status --short`
 is empty. Keep the same service account and profile, and stop any sibling
 Gateways sharing the checkout before rebuilding.
 
 ```bash
-mkdir -p "$HOME/aurotrone-backups" &&
-aurotrone backup create --output "$HOME/aurotrone-backups" --verify &&
+mkdir -p "$HOME/max-backups" &&
+max backup create --output "$HOME/max-backups" --verify &&
 git fetch --no-tags origin refs/heads/main &&
 target=$(git rev-parse 'FETCH_HEAD^{commit}') &&
-aurotrone gateway stop --force &&
+max gateway stop --force &&
 git switch --detach "$target" &&
 pnpm install --frozen-lockfile &&
 pnpm build &&
-aurotrone doctor --fix --non-interactive &&
-aurotrone gateway start &&
-aurotrone gateway health &&
-aurotrone update --channel dev &&
-aurotrone gateway status --deep
+max doctor --fix --non-interactive &&
+max gateway start &&
+max gateway health &&
+max update --channel dev &&
+max gateway status --deep
 ```
 
 Switching to the fetched commit leaves local branches alone. If a step fails,
@@ -343,53 +343,53 @@ switching Git back does not undo a database migration.
 ## Alternative: re-run the installer
 
 ```bash
-curl -fsSL https://aurotrone.ai/install.sh | bash
+curl -fsSL https://max.ai/install.sh | bash
 ```
 
 Add `--no-onboard` to skip onboarding. To force a specific install type, pass
 `--install-method git --no-onboard` or `--install-method npm --no-onboard`.
 
-If `aurotrone triage` cannot start after a failed npm package replacement, re-run
+If `max triage` cannot start after a failed npm package replacement, re-run
 the installer. It runs the global package install directly and can recover a
 partially updated npm install. Keep an unverified Gateway stopped while repairing it.
 
 ```bash
-curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --install-method npm
+curl -fsSL https://max.ai/install.sh | bash -s -- --install-method npm
 ```
 
 Pin the recovery to a specific version or dist-tag with `--version`:
 
 ```bash
-curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --install-method npm --version <version-or-dist-tag>
+curl -fsSL https://max.ai/install.sh | bash -s -- --install-method npm --version <version-or-dist-tag>
 ```
 
 ## Homebrew formula installs
 
-For `brew install aurotrone-cli`, update through Homebrew:
+For `brew install max-cli`, update through Homebrew:
 
 ```bash
-brew upgrade aurotrone-cli
-aurotrone gateway restart
+brew upgrade max-cli
+max gateway restart
 ```
 
-`aurotrone update` leaves the formula unchanged and prints these commands. Existing
-profiles retain that skipped outcome and guidance in `aurotrone update status --json`
+`max update` leaves the formula unchanged and prints these commands. Existing
+profiles retain that skipped outcome and guidance in `max update status --json`
 and the update report. Stop a running Gateway before a manual upgrade to avoid
-loading files from a removed keg; back up first and run `aurotrone doctor --fix`
+loading files from a removed keg; back up first and run `max doctor --fix`
 before restarting.
 
-New or refreshed service definitions use Homebrew's stable `opt/aurotrone-cli`
+New or refreshed service definitions use Homebrew's stable `opt/max-cli`
 path. To repair a service still pointing at a versioned `Cellar` path, run
-`aurotrone gateway install --force` from the upgraded CLI. Global npm packages
+`max gateway install --force` from the upgraded CLI. Global npm packages
 under the Homebrew prefix continue to use npm.
 
 ## System-package and image-based installs
 
-When your operating system owns the Aurotrone package, nothing Aurotrone-managed runs
-Doctor. `aurotrone update` skips only installs it verifies as owned by pacman or
+When your operating system owns the Max package, nothing Max-managed runs
+Doctor. `max update` skips only installs it verifies as owned by pacman or
 FreeBSD pkg. It does not detect bootc or rpm-ostree images, so update those through
-the image and do not run `aurotrone update` on them. After the system replaces the
-package, run `aurotrone doctor --fix`. Before staging the new package or image,
+the image and do not run `max update` on them. After the system replaces the
+package, run `max doctor --fix`. Before staging the new package or image,
 [create a verified backup](/cli/update/repair-and-recovery#before-updating-create-a-verified-backup).
 
 An image-based system swaps the package and reboots, so the Gateway service starts
@@ -400,22 +400,22 @@ systemd does not retry: the unit stays `failed` and the Gateway stays down until
 run Doctor. The service log names the cause, for example:
 
 ```text
-Aurotrone agent database /home/user/.aurotrone/agents/main/agent/aurotrone-agent.sqlite uses schema version 24; stop active agents and run aurotrone doctor --fix to upgrade it to schema version 38 before using it.
+Max agent database /home/user/.max/agents/main/agent/max-agent.sqlite uses schema version 24; stop active agents and run max doctor --fix to upgrade it to schema version 38 before using it.
 ```
 
 After each image upgrade, check the unit and recover if it failed:
 
 ```bash
 # Is the unit failed? The log tail names the cause.
-systemctl --user status aurotrone-gateway.service
+systemctl --user status max-gateway.service
 # Migrate state and restart the Gateway.
-aurotrone doctor --fix --non-interactive
+max doctor --fix --non-interactive
 ```
 
 Doctor backs up the database beside it before migrating, then restarts the managed
 Gateway. For a system service, run `systemctl status` with `sudo` on its unit, and run
-Doctor as the service account with the service's profile and `AUROTRONE_STATE_DIR` or
-`AUROTRONE_CONFIG_PATH`. From another account Doctor refuses the mismatched selection or
+Doctor as the service account with the service's profile and `MAX_STATE_DIR` or
+`MAX_CONFIG_PATH`. From another account Doctor refuses the mismatched selection or
 inspects unrelated state. If Doctor does not restart the unit, restart it with
 `sudo systemctl restart`.
 
@@ -424,16 +424,16 @@ not migrated state. After a migration, restore a verified backup with its matchi
 release; see [Downgrade](/cli/update/repair-and-recovery#downgrade).
 
 A failed unit is silent on a host nobody watches. To be notified, add an
-operator-owned drop-in; `aurotrone gateway install --force` never removes it:
+operator-owned drop-in; `max gateway install --force` never removes it:
 
 ```ini
-# ~/.config/systemd/user/aurotrone-gateway.service.d/10-on-failure.conf
+# ~/.config/systemd/user/max-gateway.service.d/10-on-failure.conf
 [Unit]
-OnFailure=aurotrone-gateway-failed@%n.service
+OnFailure=max-gateway-failed@%n.service
 ```
 
 ```ini
-# ~/.config/systemd/user/aurotrone-gateway-failed@.service
+# ~/.config/systemd/user/max-gateway-failed@.service
 [Unit]
 Description=Notify that %i failed
 
@@ -448,58 +448,58 @@ service, use the matching `/etc/systemd/system` paths and drop `--user`.
 
 ## Alternative: manual npm, pnpm, or bun
 
-Prefer `aurotrone update` for supervised installs: it can coordinate the package
+Prefer `max update` for supervised installs: it can coordinate the package
 swap with the running Gateway service. When a manual installation is required,
 for example to bypass an older installed updater once, use this procedure for an
-Aurotrone-managed Gateway service. Other pages link here instead of repeating it.
+Max-managed Gateway service. Other pages link here instead of repeating it.
 
 1. Create a [verified backup](/cli/update/repair-and-recovery#before-updating-create-a-verified-backup).
 2. Stop the Gateway. Package managers replace files in place, and a running
    Gateway can otherwise try to load core or plugin files mid-swap.
 3. Install the target with the package manager that owns the installation.
-4. Run `aurotrone doctor --fix` so the new build applies canonical config and
+4. Run `max doctor --fix` so the new build applies canonical config and
    migrated state before the Gateway starts.
-5. Refresh the service definition with `aurotrone gateway install --force`.
+5. Refresh the service definition with `max gateway install --force`.
    Installation starts the service.
-6. Run `aurotrone gateway start` to confirm readiness, then verify with
-   `aurotrone gateway status --deep`.
+6. Run `max gateway start` to confirm readiness, then verify with
+   `max gateway status --deep`.
 
 For an npm installation:
 
 ```bash
-aurotrone gateway stop
-npm i -g aurotrone@latest --allow-scripts=aurotrone
-aurotrone doctor --fix
-aurotrone gateway install --force
-aurotrone gateway start
-aurotrone gateway status --deep
+max gateway stop
+npm i -g max@latest --allow-scripts=max
+max doctor --fix
+max gateway install --force
+max gateway start
+max gateway status --deep
 ```
 
 Run each command only after the previous one succeeds. The install command is
 for npm 12 or npm 11.16+; on npm 11.15 and earlier, omit
-`--allow-scripts=aurotrone`. For pnpm or Bun, replace the install command with
+`--allow-scripts=max`. For pnpm or Bun, replace the install command with
 the matching command below. Replace `latest` with an exact version or tag when
 a refusal or recovery message names one. Keep the same service account, package
 manager, installation prefix, profile, and state/config overrides throughout.
-In a non-interactive shell, such as a script, `aurotrone gateway stop` requires
+In a non-interactive shell, such as a script, `max gateway stop` requires
 `--force`. For a custom supervisor or foreground Gateway, stop and start it
-through its owner instead of the `aurotrone gateway` service commands.
+through its owner instead of the `max gateway` service commands.
 
 When a refusal or recovery message sends you here so that a newer CLI can run
-`aurotrone update repair`, run that repair while the Gateway is still stopped:
-right after `aurotrone doctor --fix`, before refreshing and starting the service.
+`max update repair`, run that repair while the Gateway is still stopped:
+right after `max doctor --fix`, before refreshing and starting the service.
 Recovering an interrupted update handoff counts a Gateway and its workers
 started within that handoff's recovery grace as possible handoff work, so repair
 can refuse with `Handoff descendants remain alive or unverified` and their PIDs.
-If you already started the Gateway, run `aurotrone gateway stop`, then
-`aurotrone update repair`, then `aurotrone gateway start`; repair does not restart
+If you already started the Gateway, run `max gateway stop`, then
+`max update repair`, then `max gateway start`; repair does not restart
 a Gateway that you stopped. See [`update repair`](/cli/update/repair-and-recovery#update-repair).
 
-Check `aurotrone update status` for unfinished plugin upgrades and their repair
+Check `max update status` for unfinished plugin upgrades and their repair
 commands. Normal CLI commands and Gateway startup do not apply deferred plugin
 migrations.
 
-Aurotrone 2026.10.10 through 2026.11.2 can report `spawnSync node ETIMEDOUT` while
+Max 2026.10.10 through 2026.11.2 can report `spawnSync node ETIMEDOUT` while
 probing SQLite headers in a large state directory, because they check every path
 in one child with a 10-second deadline. When the path list is too large to send to
 that child, the same probe instead fails with `Could not determine whether backup
@@ -515,15 +515,15 @@ the update again straight away, adding any workspace directories outside the sta
 directory:
 
 ```bash
-find "${AUROTRONE_STATE_DIR:-$HOME/.aurotrone}" -type f -exec head -c 16 {} + > /dev/null
-aurotrone update
+find "${MAX_STATE_DIR:-$HOME/.max}" -type f -exec head -c 16 {} + > /dev/null
+max update
 ```
 
 This needs no file changes, but it only helps when the cached probe fits inside
 10 seconds, which depends on the path count and the host. Regenerable directories
 such as `node_modules` in a workspace count too, so removing them can also help.
 If the update still times out, use the manual procedure above for the first hop. Its backup step can
-use `aurotrone backup create --no-include-workspace --verify`, which keeps database
+use `max backup create --no-include-workspace --verify`, which keeps database
 coverage and skips workspace files; preserve your workspaces separately. If that
 also times out, stop the Gateway and other state writers and take a verified
 filesystem or volume snapshot covering the state, config, credentials, and
@@ -535,48 +535,48 @@ The batched probe first shipped in 2026.11.5-beta.1 and stable 2026.11.3. A rele
 without it, including 2026.11.1 and 2026.11.2, can hit this failure again on its own
 next update.
 
-On any platform, the published Aurotrone 2026.9.3 and 2026.9.4 updaters can exhaust
+On any platform, the published Max 2026.9.3 and 2026.9.4 updaters can exhaust
 their fixed 30-second baseline package-fingerprint budget before replacing any
 files. They then report `Installation recovery is unverified`,
 `Package rollback verification timed out`, or `retained package tree changed`
 even when the installed tree is unchanged.
 A newer candidate cannot repair the updater already running. Install the target
-release once with the manual procedure above. Published Aurotrone 2026.9.5 and
+release once with the manual procedure above. Published Max 2026.9.5 and
 later include the baseline-timeout fallback.
 
-The published Aurotrone 2026.9.7 and 2026.9.8 updaters can fail at `package-swap`
+The published Max 2026.9.7 and 2026.9.8 updaters can fail at `package-swap`
 with `Package publication recovery permissions are unsafe` once
-`.aurotrone.package-activation-<key>.control` exists beside the package. An earlier
+`.max.package-activation-<key>.control` exists beside the package. An earlier
 update or failed attempt leaves that receipt, so each retry fails the same way.
 These updaters hard-link its `operation.sqlite` journal into their retained runtime
 during the update and remove the extra link when that runtime is cleaned up.
 Afterward the journal shows owner-only permissions and one link, so tightening
-permissions, `aurotrone doctor --fix`, and `aurotrone update repair` do not prevent
+permissions, `max doctor --fix`, and `max update repair` do not prevent
 the next attempt from failing. A newer candidate cannot repair the updater already
 running. Install the target release once with the manual
 procedure above and keep the receipt; later updaters replace it themselves.
-Published Aurotrone 2026.9.9 and later keep the receipt out of their retained runtime.
+Published Max 2026.9.9 and later keep the receipt out of their retained runtime.
 
 Gateways with installation-replacement detection also check the installed build
 on their maintenance tick. If the running and installed builds differ, the
 Gateway records the replacement, stops accepting new work, and gives active work
 its existing bounded shutdown window before handing over to its service manager.
-A foreground Gateway exits with instructions to run `aurotrone gateway run` again.
+A foreground Gateway exits with instructions to run `max gateway run` again.
 The Gateway does not record a replacement while the package's
-`.aurotrone-lifecycle-pending` marker exists; postinstall removes it once the
+`.max-lifecycle-pending` marker exists; postinstall removes it once the
 package manager has written the whole package. Until then, requests that need a
 file not yet written get the installation-changed error. A package installed with
-`--ignore-scripts` keeps the marker until the next `aurotrone` command completes
+`--ignore-scripts` keeps the marker until the next `max` command completes
 it; restart the Gateway afterward.
 Status and Doctor report the replacement while the Gateway drains. Afterward,
-`aurotrone gateway status --deep`, `aurotrone update status`, and Doctor show the
+`max gateway status --deep`, `max update status`, and Doctor show the
 recorded replacement as historical information until the next Gateway shutdown.
 This record does not by itself confirm that the new Gateway is healthy.
 If a reply's delivery module disappears before sending starts, the reply remains
 eligible for recovery instead of being treated as an uncertain send.
 This recovery cannot prevent every failure during a package manager's in-place
 swap, and older running Gateways do not gain it from files installed underneath
-them. `aurotrone update` remains the supported path for coordinating replacement.
+them. `max update` remains the supported path for coordinating replacement.
 
 Release packages include generated compatibility files for lazy imports from
 updaters in the supported upgrade window, including the 2026.9.1 service restart path. These
@@ -584,41 +584,41 @@ files let the old updater finish after its installation is replaced. They do not
 preserve a running Gateway's old module state, cover arbitrary plugin imports,
 or make rollback into an older published package safe without restarting.
 
-For a root-owned Linux system-global install, if `aurotrone update` fails with
+For a root-owned Linux system-global install, if `max update` fails with
 `EACCES`, follow the manual procedure above with the system npm that owns the
 root-owned global prefix as the install step. Use the same profile
 flags/environment you normally use for that Gateway. Replace `/usr/bin/npm` with
 that npm on your host; the same npm version rule applies to
-`--allow-scripts=aurotrone`:
+`--allow-scripts=max`:
 
 ```bash
-sudo /usr/bin/npm i -g aurotrone@latest --allow-scripts=aurotrone
+sudo /usr/bin/npm i -g max@latest --allow-scripts=max
 ```
 
 For a deeper check after the Gateway starts:
 
 ```bash
-aurotrone --version
+max --version
 curl -fsS http://127.0.0.1:18789/readyz
-aurotrone plugins list --json
-aurotrone gateway status --deep --json
-aurotrone doctor --lint --json
+max plugins list --json
+max gateway status --deep --json
+max doctor --lint --json
 ```
 
-When `aurotrone update` manages a global npm install, it installs the target
+When `max update` manages a global npm install, it installs the target
 into a temporary npm prefix first. The candidate package validates the host
-Node version during `preinstall`; Aurotrone verifies the packaged `dist` inventory
+Node version during `preinstall`; Max verifies the packaged `dist` inventory
 before swapping the clean package tree into the real global prefix. Pending
-lifecycle work is recorded in `.aurotrone-lifecycle-pending` at the package root,
+lifecycle work is recorded in `.max-lifecycle-pending` at the package root,
 outside the `dist` inventory. `postinstall` removes that marker after completion.
 If package scripts were skipped, the CLI completes the pending lifecycle before
 running any command, including `--version`; failure stops the command with
 reinstall guidance. The updater checks the owning npm before mutation. On npm
 11.15 and earlier it omits the unsupported lifecycle-policy flag. On npm 12 and
-npm 11.16+, it approves only the candidate Aurotrone lifecycle; transitive
+npm 11.16+, it approves only the candidate Max lifecycle; transitive
 dependency scripts remain unapproved.
 This avoids npm overlaying a new package onto stale files from the old one. If
-the install command fails, Aurotrone retries once with `--omit=optional`, which
+the install command fails, Max retries once with `--omit=optional`, which
 helps hosts where native optional dependencies cannot compile.
 The packaged lifecycle restores the matching precompiled fs-safe dependency
 when that retry omitted it. It uses the version declared by the installed
@@ -631,23 +631,23 @@ support also skips this repair.
 For local tarball targets on npm 12, the archive filename and every parent
 directory must be comma-free. See [Installer path requirements](/install/installer).
 
-Aurotrone-managed npm update and plugin-update commands also clear npm's
+Max-managed npm update and plugin-update commands also clear npm's
 `min-release-age` supply-chain quarantine (or the older `before` config key)
 for the child npm process. This includes the `npm pack` and `npm install` that
 prepare a channel update's release. That policy exists for general protection,
-but an explicit Aurotrone update means "install the selected release now."
+but an explicit Max update means "install the selected release now."
 
 ```bash
-pnpm add -g --allow-build=aurotrone aurotrone@latest
+pnpm add -g --allow-build=max max@latest
 ```
 
-If pnpm 11 installed Aurotrone 2026.7.1, run that manual command once. That
+If pnpm 11 installed Max 2026.7.1, run that manual command once. That
 release predates pnpm 11's isolated global-package layout, so its updater can
 mistake another npm installation for the running CLI. Later releases retain
 pnpm ownership and follow the replacement package root during updates. They
 also use the owning manager's reported global bin directory and stop before
 mutation when the available pnpm command reports another global root,
-or when the invoking package is orphaned or not the only active Aurotrone
+or when the invoking package is orphaned or not the only active Max
 install there.
 
 pnpm 12 retains the `global/v11` layout; the layout number does not need to match
@@ -655,33 +655,33 @@ the pnpm CLI major version. New or repaired Gateway service definitions use the
 active project hash link, so the saved command survives pnpm replacing its
 versioned project directory. Ownership detection also recognizes commands that
 already point inside a project's `.pnpm` directory.
-Staged pnpm updates isolate both the global project and its launchers. Aurotrone
+Staged pnpm updates isolate both the global project and its launchers. Max
 sets the staging bin through CLI configuration for pnpm 10/11 and child-process
 environment configuration for pnpm 12, then verifies both destinations before
 installation. A manager that still reports a live destination stops the update
 before activation.
 
-If Aurotrone shares a pnpm global install group with another package, the
+If Max shares a pnpm global install group with another package, the
 automatic updater stops before changing the group. Update the original
 comma-separated group manually so its sibling packages and build policy stay
 intact.
 
 ```bash
-bun add -g --trust aurotrone@latest
+bun add -g --trust max@latest
 ```
 
-`--trust` allows Aurotrone's lifecycle scripts. The standard `aurotrone update`
-path applies the same Aurotrone-only Bun trust when it owns the install.
+`--trust` allows Max's lifecycle scripts. The standard `max update`
+path applies the same Max-only Bun trust when it owns the install.
 For Bun-owned updates, package-manager checks and installs use the verified
 service Bun when updating a managed service root. Otherwise they use
 `process.execPath` when the updater runs under Bun, with bare `bun` from PATH
 only as the final fallback. A missing or different PATH Bun does not replace
 an explicitly selected executable. Package-manager ownership detection is
-unchanged; locating an installation under `~/.aurotrone` does not make it Bun-owned.
+unchanged; locating an installation under `~/.max` does not make it Bun-owned.
 On Windows, the staged updater rejects Bun installs before stopping the Gateway
 because it cannot relocate Bun's binary launchers. Follow the manual procedure
-above with `bun add -g --trust aurotrone@<resolved-target-version>` as the
-install step; verify with `aurotrone update status`.
+above with `bun add -g --trust max@<resolved-target-version>` as the
+install step; verify with `max update status`.
 
 ### Package lifecycle and operator state
 
@@ -690,8 +690,8 @@ artifacts: the installed `dist` tree and lifecycle markers. Plugin-registry and
 operator-state migration belong to Doctor, not package installation. Doctor also
 removes genuinely dangling global plugin-runtime links, but preserves shared and
 versioned runtime caches and valid links to them: other installs or profiles may
-still use them. `aurotrone update` still runs Doctor after installing the candidate;
-after a manual package replacement, run `aurotrone doctor --fix` before restarting
+still use them. `max update` still runs Doctor after installing the candidate;
+after a manual package replacement, run `max doctor --fix` before restarting
 the Gateway.
 
 During a marked Windows 2026.9.4 update, package lifecycle also asks Doctor's
@@ -703,14 +703,14 @@ The fresh post-core continuation runs repairing Doctor before plugin convergence
 including when an older updater already ran Doctor without `--fix`. This completes
 pending legacy state even when the configuration itself needs no repair.
 
-Doctor also brings drifted active official npm plugins to the installed Aurotrone
+Doctor also brings drifted active official npm plugins to the installed Max
 release, honoring recorded non-default tags and pins newer than its plugin cohort.
-It uses the same plugin updater as `aurotrone update` and leaves third-party plugins
+It uses the same plugin updater as `max update` and leaves third-party plugins
 unchanged. An unavailable plugin produces a warning with
 the reason; it does not prevent the other repairs from completing. Restore
-registry access or wait for the missing package, then rerun `aurotrone doctor --fix`.
+registry access or wait for the missing package, then rerun `max doctor --fix`.
 
-`AUROTRONE_DISABLE_BUNDLED_PLUGIN_POSTINSTALL=1` skips package-local postinstall
+`MAX_DISABLE_BUNDLED_PLUGIN_POSTINSTALL=1` skips package-local postinstall
 cleanup, but still completes the lifecycle marker. Doctor migrations remain
 enabled.
 
@@ -730,8 +730,8 @@ the updater already running. Bypass that older updater once with the
 [manual procedure](#alternative-manual-npm-pnpm-or-bun).
 
 Automatic official-plugin drift repair was added after 2026.9.5. If the installed
-release still prints **Fix each drifted plugin** after `aurotrone doctor --fix`,
-run its printed `aurotrone plugins update` commands before refreshing and
+release still prints **Fix each drifted plugin** after `max doctor --fix`,
+run its printed `max plugins update` commands before refreshing and
 starting the Gateway service. Once installed, a build
 with automatic drift repair performs those official-plugin updates during
 `doctor --fix`; any remaining readiness warning names the plugin that still
@@ -741,29 +741,29 @@ needs attention.
 
 <AccordionGroup>
   <Accordion title="Read-only package tree">
-    After package lifecycle completion, Aurotrone treats packaged global installs as read-only at runtime, even when the global package directory is writable by the current user. Plugin package installs live in Aurotrone-owned npm/git roots under the user config directory, and Gateway startup does not mutate the Aurotrone package tree.
+    After package lifecycle completion, Max treats packaged global installs as read-only at runtime, even when the global package directory is writable by the current user. Plugin package installs live in Max-owned npm/git roots under the user config directory, and Gateway startup does not mutate the Max package tree.
 
-    Some Linux npm setups install global packages under root-owned directories such as `/usr/lib/node_modules/aurotrone`. Aurotrone supports that layout because plugin install/update commands write outside that global package directory.
+    Some Linux npm setups install global packages under root-owned directories such as `/usr/lib/node_modules/max`. Max supports that layout because plugin install/update commands write outside that global package directory.
 
   </Accordion>
   <Accordion title="Hardened systemd units">
-    Give Aurotrone write access to its config/state roots so explicit plugin installs, plugin updates, and doctor cleanup can persist their changes:
+    Give Max write access to its config/state roots so explicit plugin installs, plugin updates, and doctor cleanup can persist their changes:
 
     ```ini
-    ReadWritePaths=/var/lib/aurotrone /home/aurotrone/.aurotrone /tmp
+    ReadWritePaths=/var/lib/max /home/max/.max /tmp
     ```
 
   </Accordion>
   <Accordion title="Disk-space preflight">
-    Before package updates and explicit plugin installs, Aurotrone tries a best-effort disk-space check for the target volume. Low space produces a warning with the checked path, but does not block the update because filesystem quotas, snapshots, and network volumes can change after the check. The actual package-manager install and post-install verification remain authoritative.
+    Before package updates and explicit plugin installs, Max tries a best-effort disk-space check for the target volume. Low space produces a warning with the checked path, but does not block the update because filesystem quotas, snapshots, and network volumes can change after the check. The actual package-manager install and post-install verification remain authoritative.
 
     For package updates, the check runs before registry lookups and database-schema validation. Managed update runs retain the warning in update history so it also appears in the Control UI.
 
-    Before staging a replacement, a read-only snapshot check measures the known SQLite database families, including WAL, SHM, and journal files. Its non-warning diagnostic entries in `aurotrone update status --json` record each family's size, largest first. Current candidate copies need the total family bytes plus the largest family and 64 MiB for metadata. Separately, the pre-migration database snapshot uses the same calculation as activation: the total family bytes, plus the larger of one family for staging and room for the migration (the largest database and 64 MiB) when the snapshot shares the database volume. A snapshot that does not fit is skipped with a warning and the update continues; without it, the previous version cannot be restored once the new version's migration commits, so a failed update is fixed forward. The update refuses only when the database volume lacks room for the migration itself, and names how much to free. An install already serving from a Git release runs no snapshot check. Plugin copies and registered external databases remain unknown until the complete check after staging.
+    Before staging a replacement, a read-only snapshot check measures the known SQLite database families, including WAL, SHM, and journal files. Its non-warning diagnostic entries in `max update status --json` record each family's size, largest first. Current candidate copies need the total family bytes plus the largest family and 64 MiB for metadata. Separately, the pre-migration database snapshot uses the same calculation as activation: the total family bytes, plus the larger of one family for staging and room for the migration (the largest database and 64 MiB) when the snapshot shares the database volume. A snapshot that does not fit is skipped with a warning and the update continues; without it, the previous version cannot be restored once the new version's migration commits, so a failed update is fixed forward. The update refuses only when the database volume lacks room for the migration itself, and names how much to free. An install already serving from a Git release runs no snapshot check. Plugin copies and registered external databases remain unknown until the complete check after staging.
 
     Snapshot space is checked at the existing destinations: `TMPDIR`, the capture directory beside the state directory, and the system temporary directory. Git and package updates refuse before staging when every candidate destination has known free space below the snapshot requirement, or when the database volume has known insufficient room for the migration. A pre-migration snapshot that does not fit is reported and skipped, not refused. Refusals report the required and free bytes and the database families that dominate the requirement. When recovery copies from earlier updates are already retirable, an interactive update offers to remove them and checks again; other updates name their size in the refusal ([details](/cli/update/how-updates-run)). Free space on the reported backup or source volume; changing `TMPDIR` only helps a candidate-copy shortfall. Database sizes are inventory for the temporary snapshot, not database-health or growth warnings. A successful check needs no database cleanup. If measurement fails, the updater warns that it will check again after staging. A usable candidate alternative or unknown free-space reading does not itself stop the update. This is an early check of known database sizes, not a reservation: builds, retained runtimes, plugin copies, and concurrent disk use can consume space afterward, so activation still checks its complete inventory before migration. Package and Git targets that are already current need no candidate snapshot. The updater preserves a config copy, not a full-state backup.
 
-    For a direct CLI update, scratch variables set by the invoking operator (`TMPDIR`, `TMP`, and `TEMP`) take precedence over managed-service defaults. For example, `TMPDIR="$HOME/.cache" aurotrone update` checks that directory first and labels it `explicit-tmpdir` in snapshot capacity reports. The service still owns installation, profile, state, and runtime-path selection. This precedence fix belongs to the installed updater and takes effect for updates it performs after installation; a newer candidate cannot change an older updater's environment merge.
+    For a direct CLI update, scratch variables set by the invoking operator (`TMPDIR`, `TMP`, and `TEMP`) take precedence over managed-service defaults. For example, `TMPDIR="$HOME/.cache" max update` checks that directory first and labels it `explicit-tmpdir` in snapshot capacity reports. The service still owns installation, profile, state, and runtime-path selection. This precedence fix belongs to the installed updater and takes effect for updates it performs after installation; a newer candidate cannot change an older updater's environment merge.
 
     `TMPDIR` is scratch placement, not a relocation of the installation or durable state. Large update writes have these owners:
 
@@ -779,7 +779,7 @@ needs attention.
     | Installed plugin projects | The selected state directory's npm/git roots; these are the installed plugins. |
     | npm cache | npm's configured cache, independently of `TMPDIR`. Set npm's existing `npm_config_cache` variable to move it. |
 
-    A large temp volume does not supply free space to these durable destinations. Preserve recovery artifacts when freeing space. After a failed update, retry the reported recovery command or `aurotrone update repair`; do not delete journals or captures to clear a pending recovery hold.
+    A large temp volume does not supply free space to these durable destinations. Preserve recovery artifacts when freeing space. After a failed update, retry the reported recovery command or `max update repair`; do not delete journals or captures to clear a pending recovery hold.
 
     This check runs in the installed updater; an already-installed 2026.9.3 updater retains its prior behavior for its own first upgrade hop.
 

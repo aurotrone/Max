@@ -3,7 +3,7 @@ import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import {
   resolveCanonicalRunRuntimeWorkspace,
   resolveRootedRunRuntimeWorkspace,
@@ -16,7 +16,7 @@ vi.unmock("./agent-scope-config.js");
 describe("rooted runtime workspace selection", () => {
   const canonical = path.resolve("/tmp/rooted-agent-workspace");
   const executionRoot = path.resolve("/tmp/rooted-task");
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: { entries: { main: { workspace: canonical } } },
   };
 
@@ -102,7 +102,7 @@ describe("resolveRunWorkspaceDir", () => {
         defaults: { workspace: defaultWorkspace },
         entries: { research: { workspace: researchWorkspace } },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     const result = resolveRunWorkspaceDir({
       workspaceDir: undefined,
@@ -124,7 +124,7 @@ describe("resolveRunWorkspaceDir", () => {
         defaults: { workspace: defaultWorkspace },
         entries: { main: {} },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     const result = resolveRunWorkspaceDir({
       workspaceDir: "   ",
@@ -139,13 +139,13 @@ describe("resolveRunWorkspaceDir", () => {
   });
 
   it("refuses to invent an agent when config is unavailable", () => {
-    const workspaceDir = path.join(path.sep, "srv", "aurotrone-workspace");
+    const workspaceDir = path.join(path.sep, "srv", "max-workspace");
     expect(() =>
       resolveRunWorkspaceDir({
         workspaceDir: null,
         sessionKey: "custom-main-key",
         config: undefined,
-        env: { ...process.env, AUROTRONE_WORKSPACE_DIR: workspaceDir },
+        env: { ...process.env, MAX_WORKSPACE_DIR: workspaceDir },
       }),
     ).toThrow(expect.objectContaining({ code: "RUN_WORKSPACE_ROSTER_REQUIRED" }));
   });
@@ -209,7 +209,7 @@ describe("resolveRunWorkspaceDir", () => {
           research: { workspace: researchWorkspace },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     expect(() =>
       resolveRunWorkspaceDir({
@@ -228,7 +228,7 @@ describe("resolveRunWorkspaceDir", () => {
         defaults: { workspace: fallbackWorkspace },
         entries: { main: {} },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     const result = resolveRunWorkspaceDir({
       workspaceDir: undefined,
@@ -251,8 +251,8 @@ describe("resolveRunWorkspaceDir", () => {
           research: { workspace: path.join(process.cwd(), "tmp", "workspace-research-global") },
         },
       },
-      session: { scope: "global", store: "/tmp/aurotrone-shared-sessions.sqlite" },
-    } satisfies AurotroneConfig;
+      session: { scope: "global", store: "/tmp/max-shared-sessions.sqlite" },
+    } satisfies MaxConfig;
 
     const result = resolveRunWorkspaceDir({
       workspaceDir: undefined,

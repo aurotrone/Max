@@ -72,7 +72,7 @@ export async function assertRelayTabCreation(params: {
       (id) => chrome.tabGroups.get(id),
       createdTab.groupId,
     );
-    expect(group).toMatchObject({ title: "Aurotrone" });
+    expect(group).toMatchObject({ title: "Max" });
     expect(created.initialUrl).toBe("about:blank");
     const body = opened.body as { targetId: string };
     expect(opened.body).toMatchObject({
@@ -83,7 +83,7 @@ export async function assertRelayTabCreation(params: {
     const targets = await extensionPage.evaluate(async () => await chrome.debugger.getTargets());
     expect(targets.find((target) => target.tabId === createdTab.id)?.id).toBe(body.targetId);
     expect(created.page.url()).toBe(url);
-    expect(await created.page.title()).toBe("Aurotrone selected tab");
+    expect(await created.page.title()).toBe("Max selected tab");
     const snapshot = await dispatcher.dispatch({
       method: "GET",
       path: "/snapshot",
@@ -92,7 +92,7 @@ export async function assertRelayTabCreation(params: {
     expect(snapshot.status, JSON.stringify(snapshot.body)).toBe(200);
     expect(snapshot.body).toMatchObject({
       targetId: body.targetId,
-      snapshot: expect.stringContaining("Aurotrone created destination"),
+      snapshot: expect.stringContaining("Max created destination"),
     });
   } finally {
     context.off("page", onPage);

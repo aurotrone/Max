@@ -259,17 +259,17 @@ describe("DraftPlaceBrowser", () => {
     const { browser } = createBrowser(async () => ({}));
     const writeStorage = vi.spyOn(Storage.prototype, "setItem");
     onTestFinished(() => writeStorage.mockRestore());
-    browser.changeProjectQuery("aurotrone");
+    browser.changeProjectQuery("max");
     browser.popoverCallbacks("where").onPopoverShow();
     browser.changeEnvironmentQuery("runner");
 
-    expect(browser).toMatchObject({ environmentQuery: "runner", projectQuery: "aurotrone" });
+    expect(browser).toMatchObject({ environmentQuery: "runner", projectQuery: "max" });
     expect(writeStorage).not.toHaveBeenCalled();
 
     browser.popoverCallbacks("where").onPopoverHide();
     browser.popoverCallbacks("where").onPopoverAfterHide();
     browser.popoverCallbacks("where").onPopoverShow();
-    expect(browser).toMatchObject({ environmentQuery: "", projectQuery: "aurotrone" });
+    expect(browser).toMatchObject({ environmentQuery: "", projectQuery: "max" });
 
     browser.changeEnvironmentQuery("cloud");
     browser.popoverCallbacks("project").onPopoverShow();

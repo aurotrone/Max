@@ -1,5 +1,5 @@
 import { resolveGatewayPort } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { runUtf8CommandWithTimeout } from "../process/exec.js";
 import {
   inspectTailscaleBackendStateWithRunner,
@@ -7,7 +7,7 @@ import {
 } from "../shared/tailscale-status.js";
 
 export async function inspectDoctorTailscalePrerequisite(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<string | undefined> {
   const mode = cfg.gateway?.tailscale?.mode;
   if (cfg.gateway?.mode === "remote" || (mode !== "serve" && mode !== "funnel")) {
@@ -38,7 +38,7 @@ export async function inspectDoctorTailscalePrerequisite(
 }
 
 export async function collectTailscaleConfigWarnings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<string[]> {
   const config = params.cfg;
@@ -76,7 +76,7 @@ export async function collectTailscaleConfigWarnings(params: {
   if (managed) {
     return inspection.urls.some((url) => !new URL(url).port)
       ? [
-          "The predecessor Tailscale route will be adopted from a previous Aurotrone release when the Gateway starts.",
+          "The predecessor Tailscale route will be adopted from a previous Max release when the Gateway starts.",
         ]
       : [];
   }
@@ -86,6 +86,6 @@ export async function collectTailscaleConfigWarnings(params: {
     )
     .join(" or ");
   return [
-    `Legacy Tailscale Serve still targets Gateway port ${gatewayPort}, but Doctor cannot prove that Aurotrone owns the existing route; configuration was not changed. If you confirm the route belongs to the current Tailscale hostname and is stale from an older Aurotrone release, remove only its root handler with ${cleanup}, then configure gateway.bind="loopback" and gateway.tailscale.mode="serve" manually and restart the Gateway. If another service owns the route, leave managed Tailscale ingress off and configure gateway.trustedProxies for that proxy instead.`,
+    `Legacy Tailscale Serve still targets Gateway port ${gatewayPort}, but Doctor cannot prove that Max owns the existing route; configuration was not changed. If you confirm the route belongs to the current Tailscale hostname and is stale from an older Max release, remove only its root handler with ${cleanup}, then configure gateway.bind="loopback" and gateway.tailscale.mode="serve" manually and restart the Gateway. If another service owns the route, leave managed Tailscale ingress off and configure gateway.trustedProxies for that proxy instead.`,
   ];
 }

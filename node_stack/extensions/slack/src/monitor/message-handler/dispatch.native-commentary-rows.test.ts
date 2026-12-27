@@ -76,7 +76,7 @@ it("keeps the newest commentary row in progress while earlier rows are complete"
     finalPayload: undefined,
     events: [
       preamble("Reading the config.", "p-1"),
-      toolStart({ command: "cat aurotrone.json" }, { itemId: "tool-1" }),
+      toolStart({ command: "cat max.json" }, { itemId: "tool-1" }),
       settle,
       toolEnd(1),
       preamble("Now checking the logs.", "p-2"),
@@ -136,7 +136,7 @@ it("turns the work-summary row into the first commentary row instead of leaving 
     ["The build passed; running the tests next.", "complete"],
     ["Tests passed.", "complete"],
   ]);
-  expect(rows.has("aurotrone_summary")).toBe(true);
+  expect(rows.has("max_summary")).toBe(true);
 });
 
 it("keeps every commentary row once when a turn writes more notes than the draft window", async () => {

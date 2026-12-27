@@ -94,7 +94,7 @@ export function NewSessionBody(props: NewSessionBodyProps) {
   const avatarPlacement = createMemo(() =>
     resolveChatDefaultAvatarPlacement(
       true,
-      props.pendingMessage && resolveMessageSender(props.pendingMessage["__aurotrone"])
+      props.pendingMessage && resolveMessageSender(props.pendingMessage["__max"])
         ? props.userId
         : null,
     ),

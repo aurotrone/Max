@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { prepareWorkspacePluginRegistries } from "../../agents/prepared-model-runtime.inbound-registry.js";
@@ -9,11 +9,11 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isPlatformMessageNotDispatchedError } from "../../infra/outbound/deliver-types.js";
 import { installDeliveryQueueTmpDirHooks } from "../../infra/outbound/delivery-queue.test-helpers.js";
 import { activatePluginRegistry } from "../../plugins/loader-shared.js";
-import { loadAurotronePlugins } from "../../plugins/loader.js";
+import { loadMaxPlugins } from "../../plugins/loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   resetPluginLoaderTestStateForTest,
@@ -44,11 +44,11 @@ afterEach(() => {
 afterAll(cleanupPluginLoaderFixturesForTest);
 
 async function setupRetiredTurnRegistry(cleanup: AsyncDisposableStack) {
-  const root = tempDirs.make("aurotrone-route-reply-retired-turn-");
+  const root = tempDirs.make("max-route-reply-retired-turn-");
   const bundledDir = path.join(root, "bundled");
   const workspaceDir = path.join(root, "workspace");
   const sent: string[] = [];
-  Reflect.set(globalThis, Symbol.for("aurotrone.test.routeReplySent"), sent);
+  Reflect.set(globalThis, Symbol.for("max.test.routeReplySent"), sent);
   const channel = writePlugin({
     id: channelId,
     dir: path.join(bundledDir, channelId),
@@ -61,7 +61,7 @@ async function setupRetiredTurnRegistry(cleanup: AsyncDisposableStack) {
         config: { listAccountIds: () => ["default"], resolveAccount: () => ({}) },
         outbound: { deliveryMode: "direct",
           async sendText({ text }) {
-            globalThis[Symbol.for("aurotrone.test.routeReplySent")].push(text);
+            globalThis[Symbol.for("max.test.routeReplySent")].push(text);
             return { channel: "borrowed-channel", messageId: "fixture-message" };
           } },
       } });`,
@@ -73,11 +73,11 @@ async function setupRetiredTurnRegistry(cleanup: AsyncDisposableStack) {
     filename: "index.cjs",
     registration: "",
   });
-  vi.stubEnv("AUROTRONE_HOME", root);
-  vi.stubEnv("AUROTRONE_STATE_DIR", queueState.tmpDir());
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
-  const config: AurotroneConfig = {
+  vi.stubEnv("MAX_HOME", root);
+  vi.stubEnv("MAX_STATE_DIR", queueState.tmpDir());
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledDir);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
+  const config: MaxConfig = {
     agents: { defaults: { model: "fixture/gateway" } },
     plugins: {
       allow: [channelId, freshId],
@@ -87,7 +87,7 @@ async function setupRetiredTurnRegistry(cleanup: AsyncDisposableStack) {
   };
   setRuntimeConfigSnapshot(config);
   const metadata = loadPluginMetadataSnapshot({ config, workspaceDir });
-  const gatewayRegistry = loadAurotronePlugins({
+  const gatewayRegistry = loadMaxPlugins({
     config,
     workspaceDir,
     manifestRegistry: metadata.manifestRegistry,

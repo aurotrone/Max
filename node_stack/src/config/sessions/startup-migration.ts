@@ -10,7 +10,7 @@ import { formatDoctorStateRepairFailure } from "../../infra/state-repair-message
 import { readAgentDatabaseAdmissionRefusal } from "../../state/agent-database-admission.js";
 import { createAgentDatabaseDeletionClassifier } from "../../state/agent-deletion-discovery.js";
 import { readAgentDatabaseDeletionSnapshot } from "../../state/agent-deletion-journal.read.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import {
   isLegacySessionRecordOwnedByTarget,
   listLegacySessionTranscriptFiles,
@@ -30,7 +30,7 @@ import {
 } from "./targets.js";
 
 export function assertSessionStoreMigrationComplete(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   targets?: readonly { agentId?: string; storePath: string }[];
   registeredDatabases?: SessionStoreRegistryRead;
@@ -100,7 +100,7 @@ export function assertSessionStoreMigrationComplete(params: {
       });
       if (staleImport) {
         recordStartupMigrationWarnings([
-          `Session import receipt belongs to another database; serving live SQLite at ${destination}. Run aurotrone doctor --fix to recover retained history.`,
+          `Session import receipt belongs to another database; serving live SQLite at ${destination}. Run max doctor --fix to recover retained history.`,
         ]);
       }
       const retained =
@@ -182,7 +182,7 @@ export function assertSessionStoreMigrationComplete(params: {
             `Legacy session store requires migration at ${legacyStore}`,
             "Repair the retained source using the migration report's named file and validation error, preserving the original history.",
           )
-        : `Legacy session store requires migration: ${legacyStore}. Run "${formatCliCommand("aurotrone doctor --fix", env)}" against the same state/config before starting Aurotrone.`,
+        : `Legacy session store requires migration: ${legacyStore}. Run "${formatCliCommand("max doctor --fix", env)}" against the same state/config before starting Max.`,
     );
   }
 }

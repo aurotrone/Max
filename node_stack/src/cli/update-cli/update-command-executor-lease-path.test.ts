@@ -4,7 +4,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import {
   captureManagedUpdateLeaseDatabaseIdentity,
   createManagedHandoffLeaseDatabase,
@@ -35,7 +35,7 @@ it
   fs.symlinkSync(root, alias, "dir");
   const databasePath = path.join(directory, "managed-update-handoffs.sqlite");
   const aliasedDirectory = path.join(alias, "control");
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(
     spelling.startsWith("current ") ? aliasedDirectory : directory,
   );
   if (spelling === "current ordinary alias") {
@@ -104,7 +104,7 @@ it.skipIf(process.platform === "win32").each(["hardlink", "replacement"])(
     const alias = path.join(root, "alias");
     fs.symlinkSync(root, alias, "dir");
     const databasePath = path.join(directory, "managed-update-handoffs.sqlite");
-    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(directory);
+    vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(directory);
     vi.spyOn(legacyStore, "resolveLegacyGatewayManagedUpdateLeaseDatabasePath").mockReturnValue(
       path.join(alias, "control", path.basename(databasePath)),
     );
@@ -140,7 +140,7 @@ it.skipIf(process.platform === "win32")(
     const temporary = path.join(root, "private-tmp");
     fs.mkdirSync(temporary, { mode: 0o700 });
     const location = vi
-      .spyOn(tempRoot, "resolvePreferredAurotroneTmpDir")
+      .spyOn(tempRoot, "resolvePreferredMaxTmpDir")
       .mockReturnValue(temporary);
     const parent = createManagedHandoffLeaseStore().processIdentity(process.ppid);
     const databasePath = path.join(temporary, "managed-update-handoffs.sqlite");
@@ -177,7 +177,7 @@ it.skipIf(process.platform === "win32")(
         expect(readRows()).toEqual([
           original,
           expect.objectContaining({
-            install_root: expect.stringContaining(`${root}/.aurotrone-update-child-`),
+            install_root: expect.stringContaining(`${root}/.max-update-child-`),
           }),
         ]);
         return admitted;

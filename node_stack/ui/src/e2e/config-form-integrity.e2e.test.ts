@@ -20,7 +20,7 @@ const suite = createConfigSuite("Control UI config form integrity mocked Gateway
 
 const proof = configProof(
   "config-form-integrity",
-  process.env.AUROTRONE_UI_PROOF_VARIANT ?? "after",
+  process.env.MAX_UI_PROOF_VARIANT ?? "after",
 );
 
 function configFormIntegrityMocks() {
@@ -91,7 +91,7 @@ suite.define(() => {
               "openai/gpt-5.6-sol": {
                 alias: "coding",
                 params: { temperature: 0.5 },
-                agentRuntime: { id: "aurotrone" },
+                agentRuntime: { id: "max" },
                 streaming: false,
                 ...(codeMode === undefined ? {} : { codeMode }),
               },
@@ -283,7 +283,7 @@ suite.define(() => {
       };
       await gateway.rejectDeferred("config.set", rejection);
 
-      const status = page.locator("aurotrone-settings-save-indicator").getByRole("status");
+      const status = page.locator("max-settings-save-indicator").getByRole("status");
       await expect
         .poll(() => status.textContent())
         .toContain("Couldn’t apply settings. Review your changes.");

@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { TOOL_CALL_RAW_TOOL_NAME } from "../../agents/tool-catalog.js";
@@ -147,7 +147,7 @@ it.each([
 });
 
 it("delivers the ordinary group reply after a chat-only profile rejection", async () => {
-  fixture.config.agents!.entries!.main!.modelProfile = "aurotrone/gpt-5";
+  fixture.config.agents!.entries!.main!.modelProfile = "max/gpt-5";
   await fixture.syncConfig();
   const channels = requireActivePluginChannelRegistry();
   const { registered } = await import("../../decisions/runtime.test-support.js");
@@ -182,7 +182,7 @@ it("delivers the ordinary group reply after a chat-only profile rejection", asyn
     type: "throw",
     value: expect.objectContaining({
       name: "AgentProfilesError",
-      issues: ["aurotrone/gpt-5:mismatch:task"],
+      issues: ["max/gpt-5:mismatch:task"],
     }),
   });
   expect(dispatch).not.toHaveBeenCalled();

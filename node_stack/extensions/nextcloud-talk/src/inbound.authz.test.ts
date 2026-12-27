@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedNextcloudTalkAccount } from "./accounts.js";
 import {
@@ -14,8 +14,8 @@ import type { NextcloudTalkInboundMessage } from "./types.js";
 const resolveNextcloudTalkAuthenticatedMediaSourceMock = vi.hoisted(() => vi.fn());
 const beforeEnvelopePreparation = vi.hoisted(() => vi.fn(async () => {}));
 
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>();
   return {
     ...actual,
     createChannelInboundEnvelopeBuilderAsync: async (
@@ -190,7 +190,7 @@ describe("nextcloud-talk inbound authz", () => {
     ],
   ])("%s", async (_name, message, config) => {
     const readAllowFromStore = vi.fn(async () => ["attacker"]);
-    const buildMentionRegexes = vi.fn(() => [/@aurotrone/i]);
+    const buildMentionRegexes = vi.fn(() => [/@max/i]);
     const saveRemoteMedia = vi.fn();
     setNextcloudTalkRuntime(
       createPluginRuntimeMock({
@@ -213,7 +213,7 @@ describe("nextcloud-talk inbound authz", () => {
         senderId: "attacker",
         senderName: "Attacker",
         isGroupChat: true,
-        text: "@aurotrone inspect this",
+        text: "@max inspect this",
         attachment: TEST_ATTACHMENT,
         ...message,
       }),

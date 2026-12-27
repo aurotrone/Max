@@ -35,7 +35,7 @@ suite.define(() => {
             mainKey: "main",
             scope: "per-sender",
             agents: [
-              { id: "main", name: "Aurotrone" },
+              { id: "main", name: "Max" },
               { id: "editor", name: "Editor" },
             ],
           },
@@ -94,7 +94,7 @@ suite.define(() => {
         await gateway.waitForRequest(method, { after: reassign });
         await expect.poll(() => agent.textContent()).toContain("Editor");
         await gateway.rejectDeferred(method, { message: "Assignment failed." });
-        await expect.poll(() => agent.textContent()).toContain("Aurotrone");
+        await expect.poll(() => agent.textContent()).toContain("Max");
         const labels = detail.locator(".workboard-detail__text-trigger--labels");
         await labels.click();
         const picker = detail.getByRole("dialog", { name: "Labels" });

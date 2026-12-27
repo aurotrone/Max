@@ -23,8 +23,8 @@ const command = "codex.exec-server.stdio.v1";
 const updateIssue = {
   code: "update-required",
   action: "update-and-reconnect",
-  updateCommand: "aurotrone update",
-  headlessReconnectCommand: "aurotrone node restart",
+  updateCommand: "max update",
+  headlessReconnectCommand: "max node restart",
 } as const;
 
 function deviceEnvironment(
@@ -64,7 +64,7 @@ suite.define(() => {
         operatorScopes: ["operator.admin", "operator.read", "operator.write"],
         agentModel: "anthropic/claude-sonnet-4-6",
         models: [
-          runtimeModel("claude-sonnet-4-6", "Claude Sonnet 4.6", "anthropic", "aurotrone", {
+          runtimeModel("claude-sonnet-4-6", "Claude Sonnet 4.6", "anthropic", "max", {
             requiredNodeCommands: [],
             consumesWorkerSlot: true,
           }),
@@ -210,7 +210,7 @@ suite.define(() => {
       await captureEnvironmentMetadataUiProof(suite, page);
       expect(await row("alpha-device").isEnabled()).toBe(true);
       const details = (id: string) =>
-        row(id).locator("xpath=ancestor::aurotrone-tooltip[1]").locator('[slot="content"]');
+        row(id).locator("xpath=ancestor::max-tooltip[1]").locator('[slot="content"]');
       const ssh = row("ssh:Cedar");
       expect(await ssh.isDisabled()).toBe(true);
       expect(await tooltipTitleText(ssh)).toContain("Ask an admin to allow the required command");
@@ -234,7 +234,7 @@ suite.define(() => {
         await row("offline")
           .locator("..")
           .evaluate((element) => element.tagName),
-      ).not.toBe("AUROTRONE-TOOLTIP");
+      ).not.toBe("MAX-TOOLTIP");
       const selectedRow = row("alpha-device");
       const selectionLayout = () =>
         selectedRow.evaluate((element) =>
@@ -265,7 +265,7 @@ suite.define(() => {
       await gateway.emitGatewayEvent("presence", {
         presence: [{ instanceId: "other-browser", mode: "webchat", roles: ["operator"] }],
       });
-      await page.locator("aurotrone-new-session-page").evaluate(async (element) => {
+      await page.locator("max-new-session-page").evaluate(async (element) => {
         await (element as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
       });
       expect(await gateway.getRequests("environments.list", inventory)).toHaveLength(beforeRefresh);

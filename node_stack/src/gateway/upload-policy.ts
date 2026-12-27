@@ -1,6 +1,6 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { ErrorCodes, errorShape } from "../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readOperatorToolGatewayAuthority } from "./operator-tool-gateway-authority.js";
 import type { GatewayClient } from "./server-methods/client-types.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
@@ -10,7 +10,7 @@ export const GATEWAY_UPLOADS_DISABLED_CODE = "UPLOADS_DISABLED";
 export const GATEWAY_UPLOADS_DISABLED_MESSAGE =
   "File and image uploads are disabled by gateway.uploads.enabled";
 
-export function areGatewayUploadsEnabled(config: AurotroneConfig | undefined): boolean {
+export function areGatewayUploadsEnabled(config: MaxConfig | undefined): boolean {
   return config?.gateway?.uploads?.enabled !== false;
 }
 
@@ -20,7 +20,7 @@ function disabledUploadError() {
   });
 }
 
-export function assertGatewayUploadsEnabled(config: AurotroneConfig | undefined): void {
+export function assertGatewayUploadsEnabled(config: MaxConfig | undefined): void {
   if (!areGatewayUploadsEnabled(config)) {
     throw new SessionMutationAuthorizationChangedError(disabledUploadError());
   }

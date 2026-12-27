@@ -1,5 +1,5 @@
-import { sleep } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sleep } from "max/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { DIAL_BUNDLES, readHelperResults, type HelperActionResult } from "./helper-results.js";
 import type { FaceTimeHelperPeer, FaceTimeHelperSocketServer } from "./helper-rpc.js";
 import { retainFaceTimeDialCallUUID, type PendingFaceTimeDial } from "./outbound-call.js";

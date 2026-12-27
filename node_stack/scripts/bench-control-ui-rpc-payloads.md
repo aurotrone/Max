@@ -39,7 +39,7 @@ The journey checks a first, second, and third reply so comparisons also cover
 ordinary later-turn readiness.
 The child has an isolated home and a system-only `PATH`. macOS application-bundle
 discovery still probes installed apps by absolute path; record that host inventory
-when interpreting detection time. This is fresh Aurotrone state, not an empty OS image.
+when interpreting detection time. This is fresh Max state, not an empty OS image.
 Git discovery stops at the synthetic output directory so it cannot inspect the
 benchmark checkout before setup creates the workspace repository.
 

@@ -10,11 +10,11 @@ const manifestFilesystem = require("node:fs");
 const crypto = require("node:crypto");
 const fs = manifestFilesystem;
 const captureDiagnostics = require("node:diagnostics_channel").channel(
-  "aurotrone.workspace.capture.step",
+  "max.workspace.capture.step",
 );
 const path = require("node:path");
 
-const STAGED_INPUT_DIRECTORY_PREFIX = "media/inbound/aurotrone-staged-";
+const STAGED_INPUT_DIRECTORY_PREFIX = "media/inbound/max-staged-";
 const STAGED_INPUT_GITIGNORE =
   "# Raw task inputs remain private; copy outputs into the project to publish.\n*\n";
 const STAGED_INPUT_GITIGNORE_SHA256 =
@@ -55,7 +55,7 @@ function stagedInputDirectoriesFromEntries(entries) {
   return directories;
 }
 
-const MATERIALIZED_SANDBOX_SKILLS_WORKSPACE = ".aurotrone/sandbox-skills";
+const MATERIALIZED_SANDBOX_SKILLS_WORKSPACE = ".max/sandbox-skills";
 function isManagedSandboxSkillsPath(relativePath) {
   return (
     relativePath === MATERIALIZED_SANDBOX_SKILLS_WORKSPACE ||
@@ -77,18 +77,18 @@ const DERIVED_WORKSPACE_ROOT_PATHS = [
   ".nuget/packages",
   ".cache/vitest",
   ".cache/bun-transpiler",
-  ".cache/aurotrone/bun",
+  ".cache/max/bun",
   ".cache/ms-playwright",
   ".cache/convex/binaries",
   ".local/share/pnpm/store",
   "artifacts/task-environment/local/share/pnpm/store",
-  ".aurotrone/.pnpm-store",
-  ".aurotrone/tools",
+  ".max/.pnpm-store",
+  ".max/tools",
   ".artifacts/vitest-workers",
   ".artifacts/vitest-worker-cache",
   ".artifacts/vitest-shard-timings.json",
 ];
-const PNPM_FALLBACK_STORE_ROOT_PATH = ".aurotrone/.pnpm-store";
+const PNPM_FALLBACK_STORE_ROOT_PATH = ".max/.pnpm-store";
 const BUILD_CACHE_ROOT_PATHS = [".artifacts/build-all-cache", ".artifacts/build-cache-inputs"];
 function isBuildCacheWorkspacePath(relativePath) {
   return BUILD_CACHE_ROOT_PATHS.some(
@@ -105,12 +105,12 @@ function buildCacheInputPaths(paths = []) {
   }
   return retained;
 }
-const RUNTIME_WORKSPACE_ROOT_PATHS = [".artifacts/dist-artifacts.lock", ".aurotrone/tmp"];
+const RUNTIME_WORKSPACE_ROOT_PATHS = [".artifacts/dist-artifacts.lock", ".max/tmp"];
 const DERIVED_WORKSPACE_SEGMENT_RES = [
-  "(?:^|/)(?:__pycache__|\\.pytest_cache|\\.mypy_cache|\\.ruff_cache|node_modules|build/intermediates|build/outputs/apk|build/outputs/bundle|bin/Debug|bin/Release|obj/Debug|obj/Release|\\.DS_Store|[^/]*\\.pyc|[^/]*\\.pyo|aurotrone-inbound-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-4[0-9a-f][0-9a-f][0-9a-f]-[89ab][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])(?![^/])",
-  "(?:^|/)(?:__pycache__|\\.pytest_cache|\\.mypy_cache|\\.ruff_cache|node_modules|build/intermediates|build/outputs/apk|build/outputs/bundle|\\.DS_Store|[^/]*\\.pyc|[^/]*\\.pyo|aurotrone-inbound-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-4[0-9a-f][0-9a-f][0-9a-f]-[89ab][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])(?![^/])",
-  "(?:^|/)(?:__pycache__|\\.pytest_cache|\\.mypy_cache|\\.ruff_cache|node_modules|bin/Debug|bin/Release|obj/Debug|obj/Release|\\.DS_Store|[^/]*\\.pyc|[^/]*\\.pyo|aurotrone-inbound-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-4[0-9a-f][0-9a-f][0-9a-f]-[89ab][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])(?![^/])",
-  "(?:^|/)(?:__pycache__|\\.pytest_cache|\\.mypy_cache|\\.ruff_cache|node_modules|\\.DS_Store|[^/]*\\.pyc|[^/]*\\.pyo|aurotrone-inbound-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-4[0-9a-f][0-9a-f][0-9a-f]-[89ab][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])(?![^/])",
+  "(?:^|/)(?:__pycache__|\\.pytest_cache|\\.mypy_cache|\\.ruff_cache|node_modules|build/intermediates|build/outputs/apk|build/outputs/bundle|bin/Debug|bin/Release|obj/Debug|obj/Release|\\.DS_Store|[^/]*\\.pyc|[^/]*\\.pyo|max-inbound-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-4[0-9a-f][0-9a-f][0-9a-f]-[89ab][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])(?![^/])",
+  "(?:^|/)(?:__pycache__|\\.pytest_cache|\\.mypy_cache|\\.ruff_cache|node_modules|build/intermediates|build/outputs/apk|build/outputs/bundle|\\.DS_Store|[^/]*\\.pyc|[^/]*\\.pyo|max-inbound-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-4[0-9a-f][0-9a-f][0-9a-f]-[89ab][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])(?![^/])",
+  "(?:^|/)(?:__pycache__|\\.pytest_cache|\\.mypy_cache|\\.ruff_cache|node_modules|bin/Debug|bin/Release|obj/Debug|obj/Release|\\.DS_Store|[^/]*\\.pyc|[^/]*\\.pyo|max-inbound-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-4[0-9a-f][0-9a-f][0-9a-f]-[89ab][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])(?![^/])",
+  "(?:^|/)(?:__pycache__|\\.pytest_cache|\\.mypy_cache|\\.ruff_cache|node_modules|\\.DS_Store|[^/]*\\.pyc|[^/]*\\.pyo|max-inbound-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-4[0-9a-f][0-9a-f][0-9a-f]-[89ab][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])(?![^/])",
 ].map((pattern) => new RegExp(pattern));
 function isRuntimeOwnedWorkspacePath(relativePath) {
   return (
@@ -315,7 +315,7 @@ const hashMemo = readHashMemo();
 // Accept same-size, same-mtime, same-ctime edits, as with the in-process memo.
 const memoFiles = [
   ...priorManifestDigests.map((digest) =>
-    path.join(process.env.HOME, ".aurotrone-worker", "manifests", digest + ".memo"),
+    path.join(process.env.HOME, ".max-worker", "manifests", digest + ".memo"),
   ),
   ...process.argv
     .slice(4)
@@ -573,7 +573,7 @@ async function readIgnoredWorkspacePaths() {
       "--others",
       "--ignored",
       "--exclude-standard",
-      ...(hasIncludes ? [] : ["--", ":(glob)media/inbound/aurotrone-staged-*/**"]),
+      ...(hasIncludes ? [] : ["--", ":(glob)media/inbound/max-staged-*/**"]),
     ]),
   );
   const included = [];
@@ -595,7 +595,7 @@ async function initializeBuildCacheInputs() {
   for (const relative of await nulPaths(["--full-name", "--cached"])) {
     retainBuildCacheInput(relative);
   }
-  const manifestRoot = path.join(process.env.HOME, ".aurotrone-worker", "manifests");
+  const manifestRoot = path.join(process.env.HOME, ".max-worker", "manifests");
   for (const digest of priorManifestDigests) {
     for (const entry of readPriorManifestEntries(manifestRoot, digest)) {
       if (!entry || typeof entry.path !== "string") fail("invalid prior workspace manifest entry");
@@ -612,7 +612,7 @@ async function eligiblePaths(ignoredPaths) {
   const selected = new Set();
   let selectedPathBytes = 0;
   function addSelected(relative) {
-    if (relative === ".aurotrone-base.pack" || selected.has(relative)) return;
+    if (relative === ".max-base.pack" || selected.has(relative)) return;
     if (selected.size + 1 > MAX_WORKSPACE_GIT_CANDIDATES) {
       fail("worker workspace has too many Git path candidates");
     }
@@ -642,7 +642,7 @@ async function eligiblePaths(ignoredPaths) {
   }
   for (const candidate of included) addSelected(candidate);
   for (const priorManifestDigest of priorManifestDigests) {
-    const manifestRoot = path.join(process.env.HOME, ".aurotrone-worker", "manifests");
+    const manifestRoot = path.join(process.env.HOME, ".max-worker", "manifests");
     const priorEntries = readPriorManifestEntries(manifestRoot, priorManifestDigest);
     for (const entry of priorEntries) {
       if (!entry || typeof entry.path !== "string") fail("invalid prior workspace manifest entry");
@@ -894,7 +894,7 @@ function preserveWindowsFileModes(entries, manifestRoot) {
 }
 async function main() {
   assertManifestCurrent();
-  const workerRoot = path.join(process.env.HOME, ".aurotrone-worker");
+  const workerRoot = path.join(process.env.HOME, ".max-worker");
   const manifestRoot = path.join(workerRoot, "manifests");
   ensurePrivateDirectory(workerRoot);
   ensurePrivateDirectory(manifestRoot);

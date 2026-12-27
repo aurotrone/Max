@@ -97,7 +97,7 @@ type WorkerChildAdapter = ChildAdapter & {
 };
 export type AwaitedStdoutChildAdapter = WorkerChildAdapter & AwaitedStdoutConsumer;
 
-const WORKER_START_MESSAGE = { type: "aurotrone-worker-start-v1" } as const;
+const WORKER_START_MESSAGE = { type: "max-worker-start-v1" } as const;
 
 type ChildAdapterInput = ProcessAdapterConstruction & {
   ownProcessTree?: true;
@@ -188,7 +188,7 @@ export async function createChildAdapter(
     : prepareOomScoreAdjustedSpawn(invocation.command, invocation.args, { env: baseEnv, argv0 });
   const stdinMode = params.stdinMode ?? (params.input !== undefined ? "pipe-closed" : "inherit");
 
-  const requiresOwner = params.ownProcessTree || process.env.AUROTRONE_SERVICE_MARKER?.trim();
+  const requiresOwner = params.ownProcessTree || process.env.MAX_SERVICE_MARKER?.trim();
   if (
     process.platform !== "win32" &&
     params.ownedWorker === undefined &&

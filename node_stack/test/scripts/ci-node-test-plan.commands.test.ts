@@ -248,9 +248,9 @@ it("keeps precise selection prices separate by worker policy", async () => {
         const job = create();
         const group = sole(job.groups);
         expect(group).toMatchObject({ includePatterns: targets, configs: [commandsConfig] });
-        expect(group.env?.AUROTRONE_VITEST_MAX_WORKERS).toBeUndefined();
+        expect(group.env?.MAX_VITEST_MAX_WORKERS).toBeUndefined();
         expect(job.planConcurrency).toBe(1);
-        expect(job.env?.AUROTRONE_VITEST_MAX_WORKERS).toBe(workers === 2 ? "2" : undefined);
+        expect(job.env?.MAX_VITEST_MAX_WORKERS).toBe(workers === 2 ? "2" : undefined);
         const key = group.timing_key!;
         expect(key).toContain(`#file-parallel-${workers}#selector-`);
         keys.push(key);
@@ -289,7 +289,7 @@ it("projects serial timings once, retaining complete history and indivisible fil
       const projected = create();
       const projectedGroup = jobFor(projected, owner).groups.find((g) => g.shard_name === owner)!;
       expect(projectedGroup).toMatchObject({ timing_key: timingKey, fallbackMaxWorkers: 2 });
-      expect(projectedGroup.env?.AUROTRONE_VITEST_MAX_WORKERS).toBeUndefined();
+      expect(projectedGroup.env?.MAX_VITEST_MAX_WORKERS).toBeUndefined();
       expect(jobFor(projected, memoryOwner)).toMatchObject({
         predictedSeconds: 1000,
         groups: [{ includePatterns: [memoryFile] }],
@@ -331,7 +331,7 @@ it("projects serial timings once, retaining complete history and indivisible fil
       const priorObservations = observations;
       const parallelGeneration = splitGeneration({
         configs: [commandsConfig],
-        env: { AUROTRONE_VITEST_MAX_WORKERS: "2" },
+        env: { MAX_VITEST_MAX_WORKERS: "2" },
         parentShardName: timingKey,
         stripes: [files],
       });
@@ -348,7 +348,7 @@ it("projects serial timings once, retaining complete history and indivisible fil
       ).toBe(true);
       expect(totalSeconds(measured)).toBe(1280);
       for (const group of measuredGroups) {
-        expect(group.env?.AUROTRONE_VITEST_MAX_WORKERS).toBe("2");
+        expect(group.env?.MAX_VITEST_MAX_WORKERS).toBe("2");
         expect(group.timing_key).toContain("#file-parallel-2#selector-");
       }
       observations = { ...priorObservations, [`${owner}#file-parallel-8`]: 250 };

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it } from "vitest";
 import type { JsonTestResults } from "vitest/node";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
@@ -47,12 +47,12 @@ export default config;
       const env = {
         ...Object.fromEntries(
           Object.entries(process.env).filter(
-            ([key]) => !/^(VITEST|AUROTRONE_VITEST)|^GITHUB_ACTIONS$/.test(key),
+            ([key]) => !/^(VITEST|MAX_VITEST)|^GITHUB_ACTIONS$/.test(key),
           ),
         ),
-        AUROTRONE_VITEST_RUNTIME: process.versions.bun ? "bun" : "node",
-        ...(process.versions.bun ? { AUROTRONE_BUN_PATH: process.execPath } : {}),
-        AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(root, "modules"),
+        MAX_VITEST_RUNTIME: process.versions.bun ? "bun" : "node",
+        ...(process.versions.bun ? { MAX_BUN_PATH: process.execPath } : {}),
+        MAX_VITEST_FS_MODULE_CACHE_PATH: path.join(root, "modules"),
         NO_COLOR: "1",
       };
       const result = await runVitestShutdownCommand({

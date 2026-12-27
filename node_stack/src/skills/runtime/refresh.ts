@@ -1,9 +1,9 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { isDeepStrictEqual } from "node:util";
-import { getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
+import { getFsSafeNativeConfig } from "@max/fs-safe/config";
 import { getAgentWorkspaceAccess } from "../../agents/workspace-access.js";
 import { getRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { throwSettledAggregate } from "../../infra/error-graph-internal.js";
 import { observeOwnedDirectory } from "../../infra/owned-directory-observation.js";
 import { isPathInside } from "../../infra/path-guards.js";
@@ -569,7 +569,7 @@ export async function ensureSkillsWatcher(params: SkillsWatcherParams): Promise<
 export async function refreshSkillsDiscovery(
   params: {
     workspaceDir?: string;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     pluginMetadataSnapshot?: PluginMetadataSnapshot;
     reason?: "manual" | "workshop" | "config-change";
   } = {},

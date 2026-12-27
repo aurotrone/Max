@@ -1,8 +1,8 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/core";
-import { registerSessionDiscussionProvider } from "aurotrone/plugin-sdk/session-discussion";
-import { createSessionVisibilityChecker } from "aurotrone/plugin-sdk/session-visibility";
-import { textResult } from "aurotrone/plugin-sdk/tool-results";
-import type { PluginHookBeforeToolCallResult } from "aurotrone/plugin-sdk/types";
+import type { MaxPluginApi } from "max/plugin-sdk/core";
+import { registerSessionDiscussionProvider } from "max/plugin-sdk/session-discussion";
+import { createSessionVisibilityChecker } from "max/plugin-sdk/session-visibility";
+import { textResult } from "max/plugin-sdk/tool-results";
+import type { PluginHookBeforeToolCallResult } from "max/plugin-sdk/types";
 import type { CoreConfig, ResolvedClickClackAccount } from "../types.js";
 import {
   bindingMatchesActiveSessionIncarnation,
@@ -47,7 +47,7 @@ function blockedResult(): PluginHookBeforeToolCallResult {
   };
 }
 
-export function registerClickClackDiscussions(api: AurotronePluginApi): void {
+export function registerClickClackDiscussions(api: MaxPluginApi): void {
   if (api.registrationMode === "tool-discovery") {
     api.registerTool(() => null, { name: "discussion" });
     return;

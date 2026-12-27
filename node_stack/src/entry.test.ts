@@ -22,7 +22,7 @@ describe("entry root help fast path", () => {
     ["container", ["--container", "demo", "--help"], false, false, 0, 0],
   ] as const)("handles %s help", async (_name, args, cached, handled, precomputed, rendered) => {
     vi.mocked(helpMetadata.outputPrecomputedRootHelpText).mockReturnValue(cached);
-    expect(await tryHandleRootHelpFastPath(["node", "aurotrone", ...args])).toBe(handled);
+    expect(await tryHandleRootHelpFastPath(["node", "max", ...args])).toBe(handled);
     expect(helpMetadata.outputPrecomputedRootHelpText).toHaveBeenCalledTimes(precomputed);
     expect(rootHelp.outputRootHelp).toHaveBeenCalledTimes(rendered);
   });
@@ -44,7 +44,7 @@ describe("entry root help fast path", () => {
     });
 
     try {
-      await expect(tryHandleRootHelpFastPath(["node", "aurotrone", "--help"])).resolves.toBe(true);
+      await expect(tryHandleRootHelpFastPath(["node", "max", "--help"])).resolves.toBe(true);
       const line = stderrSpy.mock.calls.map(([value]) => String(value)).join("");
       expect(JSON.parse(line)).toMatchObject({
         level: "error",
@@ -63,7 +63,7 @@ describe("entry precomputed command help fast path", () => {
   it("falls through when the nodes live-config probe fails", async () => {
     const handled = await runWithPrecomputedHelpMocks(
       tryHandlePrecomputedCommandHelpFastPath,
-      ["node", "aurotrone", "nodes", "--help"],
+      ["node", "max", "nodes", "--help"],
       {
         env: {},
         loadRootHelpRenderOptionsForConfigSensitivePlugins: async () => {
@@ -80,7 +80,7 @@ describe("entry precomputed command help fast path", () => {
 
     const handled = await runWithPrecomputedHelpMocks(
       tryHandlePrecomputedCommandHelpFastPath,
-      ["node", "aurotrone", "--container", "demo", "secrets", "--help"],
+      ["node", "max", "--container", "demo", "secrets", "--help"],
       {
         env: {},
         outputPrecomputedCommandHelpText: outputPrecomputedCommandHelpText.mockReturnValue(true),

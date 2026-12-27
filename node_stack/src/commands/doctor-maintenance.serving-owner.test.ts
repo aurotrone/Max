@@ -22,14 +22,14 @@ import { resolveCommandProcessSignal, withCommandProcessScope } from "../process
 import { createDeferredCore } from "../shared/deferred.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
 import { stateNativeProcessEntrypoints } from "../state/native-process-runtime.test-support.js";
-import * as stateReadonly from "../state/aurotrone-state-db-readonly.js";
+import * as stateReadonly from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { acquireAurotroneStateLeaseInTransaction } from "../state/aurotrone-state-lease-store.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { acquireMaxStateLeaseInTransaction } from "../state/max-state-lease-store.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import * as updateAdmission from "./doctor-maintenance-admission.js";
 import * as inspection from "./doctor-maintenance-inspection.js";
 import * as staleService from "./doctor-maintenance-stale-service.js";
@@ -62,7 +62,7 @@ const directories = useAutoCleanupTempDirTracker(afterEach);
 useDoctorMaintenanceRuntimeDirectory(() => directories.make("doctor-serving-owner-runtime-"));
 afterEach(async () => {
   tty.restore();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
@@ -86,24 +86,24 @@ it.each([
       await once(servingProcess, "spawn");
     }
     const servingPid = servingProcess?.pid ?? process.pid;
-    await withAurotroneTestState(
+    await withMaxTestState(
       { layout: "home", scenario: "minimal", label: "doctor-serving-owner" },
       async (state) => {
         mockSystemAccountHome();
         const startupDeadline = kind === "startup-deadline";
-        vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", startupDeadline ? "1" : undefined);
+        vi.stubEnv("MAX_UPDATE_IN_PROGRESS", startupDeadline ? "1" : undefined);
         if (startupDeadline) {
           tty.set(true);
         }
-        vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", undefined);
-        vi.stubEnv("AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION", undefined);
-        const databasePath = state.statePath("state", "aurotrone.sqlite");
+        vi.stubEnv("MAX_UPDATE_RUN_ID", undefined);
+        vi.stubEnv("MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION", undefined);
+        const databasePath = state.statePath("state", "max.sqlite");
         if (kind !== "missing") {
-          const { db } = openAurotroneStateDatabase({ env: state.env, path: databasePath });
+          const { db } = openMaxStateDatabase({ env: state.env, path: databasePath });
           const startedAt = getFileLockProcessStartTime(servingPid);
           expect(startedAt).not.toBeNull();
           runSqliteImmediateTransactionSync(db, () => {
-            acquireAurotroneStateLeaseInTransaction(
+            acquireMaxStateLeaseInTransaction(
               db,
               { scope: "gateway-owner", key: "global", owner: "serving-gateway" },
               600_000,
@@ -120,7 +120,7 @@ it.each([
               }),
             );
           });
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
         }
         const before = fs.existsSync(databasePath) ? fs.readFileSync(databasePath) : undefined;
         const predecessor = acquireGatewayStateOwner({
@@ -173,8 +173,8 @@ it.each([
           const refused = new Error(`Doctor observation ${kind}`);
           let authorized = true;
           if (held) {
-            const execute = stateReadonly.executeExistingAurotroneStateRead;
-            vi.spyOn(stateReadonly, "executeExistingAurotroneStateRead").mockImplementation(
+            const execute = stateReadonly.executeExistingMaxStateRead;
+            vi.spyOn(stateReadonly, "executeExistingMaxStateRead").mockImplementation(
               async (...args) => {
                 if (args[1].type !== "gatewayOwnerLease.read") {
                   return execute(...args);
@@ -247,7 +247,7 @@ it.each([
               } else if (servingProcess) {
                 await stopChildProcess(servingProcess, 5000);
               } else {
-                vi.stubEnv("AUROTRONE_STATE_DIR", directories.make("doctor-other-installation-"));
+                vi.stubEnv("MAX_STATE_DIR", directories.make("doctor-other-installation-"));
               }
               resume.resolve();
             }
@@ -260,7 +260,7 @@ it.each([
                     ? refused.message
                     : kind === "missing"
                       ? "Gateway lock owner identity could not be verified"
-                      : "Aurotrone state database is busy",
+                      : "Max state database is busy",
             );
           } finally {
             resume.resolve();
@@ -295,17 +295,17 @@ it.for([
 ])(
   "admits repair after startup maintenance only for its updating Gateway: %j",
   async (mode, { signal }) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { layout: "home", scenario: "minimal", label: "doctor-startup-admission" },
       async (state) => {
         mockSystemAccountHome();
         tty.set(mode.interactive);
-        vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", mode.update ? "1" : undefined);
-        vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", undefined);
-        vi.stubEnv("AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION", undefined);
-        const databasePath = state.statePath("state", "aurotrone.sqlite");
-        openAurotroneStateDatabase({ env: state.env, path: databasePath });
-        await closeAurotroneStateDatabaseAsync();
+        vi.stubEnv("MAX_UPDATE_IN_PROGRESS", mode.update ? "1" : undefined);
+        vi.stubEnv("MAX_UPDATE_RUN_ID", undefined);
+        vi.stubEnv("MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION", undefined);
+        const databasePath = state.statePath("state", "max.sqlite");
+        openMaxStateDatabase({ env: state.env, path: databasePath });
+        await closeMaxStateDatabaseAsync();
         const before = fs.readFileSync(databasePath);
         const executable = resolveTestNodeExecPath();
         const ownerUrl = resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.gatewayStateOwner);

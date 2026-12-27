@@ -33,7 +33,7 @@ describe.skipIf(process.platform === "win32")("private package recovery permissi
           expect.stringContaining(
             `${JSON.stringify(file)}: mode=${directory ? "0750" : "0640"} nlink=${before.nlink}`,
           ),
-          { code: "AUROTRONE_PACKAGE_PERMISSIONS_REPAIRED" },
+          { code: "MAX_PACKAGE_PERMISSIONS_REPAIRED" },
         );
         privatePackageActivationIdentity(file, role);
         expect(warn).toHaveBeenCalledTimes(1);

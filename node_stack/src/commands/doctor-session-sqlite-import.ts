@@ -82,7 +82,7 @@ export async function importLegacySessionRecords(
     } catch (error) {
       report.issues.push({
         code: "legacy_import_deferred",
-        message: `${formatErrorMessage(error)}. Originals retained; preserve the files and receipts, restore verified recovery evidence, then rerun aurotrone doctor --fix.`,
+        message: `${formatErrorMessage(error)}. Originals retained; preserve the files and receipts, restore verified recovery evidence, then rerun max doctor --fix.`,
       });
       return;
     }
@@ -91,7 +91,7 @@ export async function importLegacySessionRecords(
     if (!existingSnapshot.ok) {
       report.issues.push({
         code: "legacy_import_deferred",
-        message: `Cannot verify the destination for ${target.storePath}: ${formatErrorMessage(existingSnapshot.error)}. Originals retained; repair the named destination before retrying aurotrone doctor --fix.`,
+        message: `Cannot verify the destination for ${target.storePath}: ${formatErrorMessage(existingSnapshot.error)}. Originals retained; repair the named destination before retrying max doctor --fix.`,
       });
       return;
     }
@@ -127,7 +127,7 @@ export async function importLegacySessionRecords(
           report.issues.push({
             code: "legacy_import_deferred",
             sessionKey: record.sessionKey,
-            message: `${record.transcriptPath ?? target.storePath}: ${formatErrorMessage(error)}. Original retained; verify this source against a backup and rerun aurotrone doctor --fix.`,
+            message: `${record.transcriptPath ?? target.storePath}: ${formatErrorMessage(error)}. Original retained; verify this source against a backup and rerun max doctor --fix.`,
           });
           return [];
         }
@@ -402,7 +402,7 @@ function prepareLegacySessionImport(
           ? "legacy_import_deferred"
           : "sqlite_transcript_count_mismatch",
         sessionKey: record.sessionKey,
-        message: `${record.transcriptPath}: ${formatErrorMessage(error)}. Original retained. Compare the named events with a verified backup, restore a corrected JSONL at this path, then rerun aurotrone doctor --session-sqlite recover.`,
+        message: `${record.transcriptPath}: ${formatErrorMessage(error)}. Original retained. Compare the named events with a verified backup, restore a corrected JSONL at this path, then rerun max doctor --session-sqlite recover.`,
       });
       return undefined;
     }

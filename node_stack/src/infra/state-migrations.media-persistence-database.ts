@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { sql } from "kysely";
 import type { TranscriptEvent } from "../config/sessions/session-accessor.sqlite-contract.js";
 import { rewriteSqliteTranscriptEventRowsInTransaction } from "../config/sessions/session-accessor.sqlite-transcript-store.js";
@@ -9,9 +9,9 @@ import {
   canonicalizePersistedUserMessageMedia,
   hasMeaningfulRetiredMediaCarrier,
 } from "../media/media-facts.js";
-import { renewAgentDatabaseMaintenanceAuthorityIfPresent } from "../state/aurotrone-agent-db-lease.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
-import type { AurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { renewAgentDatabaseMaintenanceAuthorityIfPresent } from "../state/max-agent-db-lease.js";
+import type { DB as MaxAgentKyselyDatabase } from "../state/max-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../state/max-agent-db.js";
 import { prepareTrajectoryPayload, trajectoryEventJsonSql } from "../trajectory/runtime-payload.js";
 import { withEngineStoreAdmission } from "./database-engine/admission-scope.js";
 import {
@@ -29,7 +29,7 @@ const MEDIA_MIGRATION_ROW_BATCH_SIZE = 64;
 const MEDIA_MIGRATION_BATCH_BYTES = 4 * 1024 * 1024;
 
 type MediaMigrationDatabase = Pick<
-  AurotroneAgentKyselyDatabase,
+  MaxAgentKyselyDatabase,
   | "session_windows"
   | "trajectory_runtime_events"
   | "transcript_events"
@@ -170,7 +170,7 @@ function readTranscriptSessionKeys(
 export function scanTranscriptRows(params: {
   database: DatabaseSync;
   pathname: string;
-  writer: AurotroneAgentDatabase;
+  writer: MaxAgentDatabase;
   legacyTextStorage: boolean;
   onChangedSession?: (sessionId: string) => void;
 }): number {

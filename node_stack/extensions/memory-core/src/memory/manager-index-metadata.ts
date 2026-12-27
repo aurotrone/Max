@@ -1,10 +1,10 @@
-import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+import type { EngineConnection } from "max/plugin-sdk/database-engine-worker-runtime";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
   tableExists,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import { rekeyMemoryEmbeddingCache } from "./manager-embedding-cache.js";
 import {
   EMBEDDING_REFUSAL_META_KEY,

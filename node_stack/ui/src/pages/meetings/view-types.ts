@@ -2,7 +2,7 @@ import type {
   TranscriptsExportParams,
   TranscriptsGetResult,
   TranscriptsListResult,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 
 type TranscriptReadState = {
   summary: TranscriptsGetResult | null;

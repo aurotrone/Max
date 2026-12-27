@@ -1,11 +1,11 @@
 import { createSqliteWorkerWriteAdmission } from "../infra/sqlite-worker-store.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
-import type { AurotroneStateAsyncLeaseContext } from "../state/aurotrone-state-lease-context.js";
-import { runWithAurotroneStateLeaseWorker } from "../state/aurotrone-state-lease-worker-operation.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerOperations } from "../state/aurotrone-state-worker-contract.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
+import type { MaxStateAsyncLeaseContext } from "../state/max-state-lease-context.js";
+import { runWithMaxStateLeaseWorker } from "../state/max-state-lease-worker-operation.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerOperations } from "../state/max-state-worker-contract.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import type { TranscriptExportChunk, TranscriptExportCommand } from "./store-export-contract.js";
 import { TranscriptLibraryError } from "./store-read.js";
 import type { TranscriptReadRequests } from "./store-worker-contract.js";
@@ -31,10 +31,10 @@ function unwrapTranscriptRead<Value>(
 }
 
 export function createTranscriptStoreOperation(
-  options: Pick<AurotroneStateDatabaseOptions, "env" | "path" | "readOnly">,
+  options: Pick<MaxStateDatabaseOptions, "env" | "path" | "readOnly">,
   assertOwner?: () => void,
 ) {
-  const context = captureAurotroneStateWorkerContext(options);
+  const context = captureMaxStateWorkerContext(options);
   const readOnly = options.readOnly;
   const assertCurrent = () => {
     context.admission.assertCurrent();
@@ -42,10 +42,10 @@ export function createTranscriptStoreOperation(
   };
   const read = async <Key extends keyof TranscriptReadRequests>(
     type: Key,
-    request: AurotroneStateWorkerOperations[Key]["input"],
+    request: MaxStateWorkerOperations[Key]["input"],
   ): Promise<TranscriptReadRequests[Key]["output"]> => {
     const input = { ...request, readOnly };
-    const result = await runAurotroneStateWorkerOperation(
+    const result = await runMaxStateWorkerOperation(
       context,
       (scope) => scope.execute<Key>({ type, input }),
       { assertCurrent },
@@ -71,9 +71,9 @@ export function createTranscriptStoreOperation(
       signal?: AbortSignal,
     ) {
       if (!context.admission.identity.key.startsWith("file:") && !readOnly) {
-        await runAurotroneStateWorkerOperation(context, async () => undefined, { assertCurrent });
+        await runMaxStateWorkerOperation(context, async () => undefined, { assertCurrent });
       }
-      const reply = await executeExistingAurotroneStateRead(
+      const reply = await executeExistingMaxStateRead(
         { path: context.admission.databasePath, env: context.environment },
         command,
         {
@@ -101,11 +101,11 @@ export function createTranscriptStoreOperation(
     async writeExport<Key extends TranscriptExportWriteKey>(
       type: Key,
       request: TranscriptWriteOperations[Key]["input"],
-      lease: AurotroneStateAsyncLeaseContext,
+      lease: MaxStateAsyncLeaseContext,
     ): Promise<void> {
       const input = { ...request, readOnly };
       assertCurrent();
-      await runWithAurotroneStateLeaseWorker(lease, context, (scope, identity) =>
+      await runWithMaxStateLeaseWorker(lease, context, (scope, identity) =>
         scope.execute<Key>({ type, input: { ...input, lease: identity } }),
       );
     },
@@ -114,7 +114,7 @@ export function createTranscriptStoreOperation(
       params: TranscriptReadRequests["transcripts.readEntries"]["input"],
     ): Promise<TranscriptReadRequests["transcripts.readEntries"]["output"]> {
       assertCurrent();
-      const reply = await executeExistingAurotroneStateRead(
+      const reply = await executeExistingMaxStateRead(
         source,
         { type: "meetingTranscripts.readEntries", input: params },
         { context, current: true },
@@ -128,7 +128,7 @@ export function createTranscriptStoreOperation(
       params: TranscriptReadRequests["transcripts.libraryEntry"]["input"],
     ): Promise<TranscriptReadRequests["transcripts.libraryEntry"]["output"]> {
       assertCurrent();
-      const reply = await executeExistingAurotroneStateRead(
+      const reply = await executeExistingMaxStateRead(
         source,
         { type: "meetingTranscripts.libraryEntry", input: params },
         { context, current: true },
@@ -148,7 +148,7 @@ export function createTranscriptStoreOperation(
         assertCurrent();
         assertWriteOwner?.();
       };
-      return runAurotroneStateWorkerOperation(
+      return runMaxStateWorkerOperation(
         context,
         (scope) => scope.execute<Key>({ type, input }),
         {

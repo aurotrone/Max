@@ -1,4 +1,4 @@
-import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
+import { GatewayProtocolRequestError } from "@max/gateway-client/browser";
 import { createDeferredCore } from "../../../../src/shared/deferred.js";
 import { monotonicNow } from "../../../../src/shared/monotonic-time.ts";
 import type { SessionsListResult } from "../../api/types.ts";

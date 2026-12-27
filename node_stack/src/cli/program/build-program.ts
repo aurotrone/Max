@@ -2,7 +2,7 @@ import process from "node:process";
 import { registerCoreCliCommands } from "./command-registry-core.js";
 import { createProgramContext, type ProgramContext } from "./context.js";
 import { configureProgramHelp } from "./help.js";
-import { AurotroneCommand } from "./aurotrone-command.js";
+import { MaxCommand } from "./max-command.js";
 import { registerPreActionHooks } from "./preaction.js";
 import { setProgramContext } from "./program-context.js";
 import { registerSubCliCommands } from "./register.subclis.js";
@@ -10,7 +10,7 @@ import { registerSubCliCommands } from "./register.subclis.js";
 export function buildProgram(
   prepared?: Pick<ProgramContext, "doctorDatabasePreflight" | "runtimeRecoveryEnv">,
 ) {
-  const program = new AurotroneCommand();
+  const program = new MaxCommand();
   program.enablePositionalOptions();
   program.exitOverride((err) => {
     process.exitCode = err.exitCode;

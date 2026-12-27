@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SecurityAuditFinding } from "./audit.types.js";
 
 export async function collectDeepCodeSafetyFindings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   stateDir: string;
   deep: boolean;
   workspaceDir?: string;

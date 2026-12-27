@@ -115,7 +115,7 @@ suite.define(() => {
 
         for (const field of ["ui", "chat"]) {
           await selectPickerValue(
-            page.locator(`aurotrone-select-picker:has(#settings-font-${field})`),
+            page.locator(`max-select-picker:has(#settings-font-${field})`),
             "geist",
           );
         }

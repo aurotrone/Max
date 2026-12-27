@@ -1,6 +1,6 @@
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import type { Model } from "max/plugin-sdk/llm";
 import { afterEach, vi } from "vitest";
 import * as providerFetch from "../provider-transport-fetch.js";
 import { prepareGooglePromptCacheStreamFn } from "./google-prompt-cache.js";

@@ -4,8 +4,8 @@ import {
   describeImagesWithModelPayloadTransform,
   type ImageDescriptionRequest,
   type ImagesDescriptionRequest,
-} from "aurotrone/plugin-sdk/media-understanding";
-import { asOptionalRecord, truncateUtf16Safe } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/media-understanding";
+import { asOptionalRecord, truncateUtf16Safe } from "max/plugin-sdk/string-coerce-runtime";
 import { LLAMA_CPP_PROVIDER_ID } from "./defaults.js";
 import { LLAMA_CPP_MEDIA_RECIPES } from "./media-catalog.js";
 import {

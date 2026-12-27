@@ -1,6 +1,6 @@
-# Aurotrone iOS Versioning
+# Max iOS Versioning
 
-Aurotrone iOS releases retain their gateway association while allowing multiple
+Max iOS releases retain their gateway association while allowing multiple
 public App Store releases for one gateway version. The release planner derives
 the active release identity from the repository and App Store Connect.
 
@@ -55,7 +55,7 @@ The same store release runs automatically every **Monday at 11:00 AM Pacific**,
 using `America/Los_Angeles` for daylight saving time. Weekly releases require
 native qualification and use `ios-store-release`; they are independent of the
 daily TestFlight enable switch. Only weekly store runs send Discord results.
-See [weekly mobile releases](https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/scheduled-workflows.md#weekly-mobile-store-releases)
+See [weekly mobile releases](https://github.com/max/Max/blob/main/contributing/ci/scheduled-workflows.md#weekly-mobile-store-releases)
 for notification setup and scheduling behavior.
 
 Or use the same release entry point from a clean local `main` checkout that matches
@@ -98,8 +98,8 @@ by both destinations and separated by Xcode build, runner OS, and architecture;
 the compiler invalidates entries when its inputs change.
 
 Local releases use the same archive path. To retain compiler results locally, set
-`AUROTRONE_IOS_COMPILATION_CACHE_DIR` to a dedicated directory, such as
-`$HOME/Library/Caches/aurotrone/ios-release-cas`. Leave it unset to use the ordinary
+`MAX_IOS_COMPILATION_CACHE_DIR` to a dedicated directory, such as
+`$HOME/Library/Caches/max/ios-release-cas`. Leave it unset to use the ordinary
 archive behavior. Deleting that dedicated directory discards only cached compiler
 results. Archive/export validation and upload behavior are unchanged.
 
@@ -114,7 +114,7 @@ gh workflow run ios-store-release.yml --ref main -f operation=testflight
 The same local entry point accepts the destination explicitly:
 
 ```bash
-AUROTRONE_TESTFLIGHT_GROUP_ID="<EXTERNAL_GROUP_ID>" pnpm ios:release:upload -- --destination testflight
+MAX_TESTFLIGHT_GROUP_ID="<EXTERNAL_GROUP_ID>" pnpm ios:release:upload -- --destination testflight
 ```
 
 The TestFlight schedule runs daily at **7:00 AM America/Los_Angeles**, including
@@ -127,7 +127,7 @@ See [environment setup](fastlane/SETUP.md#github-actions) for activation and
 credentials.
 
 TestFlight uses the existing **External Testing** group, pinned by
-`AUROTRONE_TESTFLIGHT_GROUP_ID`, and the beta metadata configured in App Store
+`MAX_TESTFLIGHT_GROUP_ID`, and the beta metadata configured in App Store
 Connect. The preflight validates group ownership and external-testing status,
 and required beta contact and review information before archiving. It does not capture store screenshots, stage listing metadata, select
 an App Store build, or submit a public App Store version for App Review.
@@ -235,11 +235,11 @@ resolve the selected Watch image again, and retry its deletion before downloadin
 Other errors or a second deletion failure stop the repair. The replacement must
 report `Ready` with an existing mounted runtime directory before simulator creation.
 
-The screenshot-only job enables `AUROTRONE_SNAPSHOT_DIAGNOSTICS=1`. To collect the
+The screenshot-only job enables `MAX_SNAPSHOT_DIAGNOSTICS=1`. To collect the
 same diagnostics locally:
 
 ```bash
-AUROTRONE_SNAPSHOT_DIAGNOSTICS=1 pnpm ios:screenshots
+MAX_SNAPSHOT_DIAGNOSTICS=1 pnpm ios:screenshots
 ```
 
 Phase timings, simulator counts, and sanitized startup and crash facts are recorded in
@@ -257,7 +257,7 @@ are excluded from the uploaded diagnostics.
 
 Gateway `2026.7.2`, revision `1`, build `3` maps to:
 
-- `AurotroneCanonicalVersion = 2026.7.2`
+- `MaxCanonicalVersion = 2026.7.2`
 - `CFBundleShortVersionString = 2026.7.21`
 - `CFBundleVersion = 3`
 
@@ -382,13 +382,13 @@ The implementation is split across:
 Successful uploads record the exact App Store version and build:
 
 ```text
-refs/aurotrone/mobile-releases/ios/<CFBundleShortVersionString>-<CFBundleVersion>
+refs/max/mobile-releases/ios/<CFBundleShortVersionString>-<CFBundleVersion>
 ```
 
 For example:
 
 ```text
-refs/aurotrone/mobile-releases/ios/2026.7.21-3
+refs/max/mobile-releases/ios/2026.7.21-3
 ```
 
 The ref is checked before archive/upload work and created after App Store Connect

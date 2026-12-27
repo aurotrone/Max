@@ -1,6 +1,6 @@
-# @aurotrone/buzz
+# @max/buzz
 
-Official Buzz channel plugin for Aurotrone. It connects an Aurotrone agent to approved Buzz rooms for text conversations and threaded replies.
+Official Buzz channel plugin for Max. It connects an Max agent to approved Buzz rooms for text conversations and threaded replies.
 
 ## Requirements
 
@@ -15,10 +15,10 @@ Use `wss://` outside local development.
 ## Set up
 
 ```bash
-aurotrone channels add --channel buzz
+max channels add --channel buzz
 ```
 
-Aurotrone installs the plugin if needed, asks for the relay URL, and generates a dedicated bot identity.
+Max installs the plugin if needed, asks for the relay URL, and generates a dedicated bot identity.
 
 Give the displayed **public key only** to a Buzz owner or admin:
 
@@ -36,16 +36,16 @@ Restart the Gateway if it was already running.
 ## Verify
 
 ```bash
-aurotrone channels status --probe
+max channels status --probe
 ```
 
 Inspect the current bot, approved rooms, and room members:
 
 ```bash
-aurotrone directory self --channel buzz
-aurotrone directory peers list --channel buzz
-aurotrone directory groups list --channel buzz
-aurotrone directory groups members --channel buzz --group-id buzz:<ROOM_UUID>
+max directory self --channel buzz
+max directory peers list --channel buzz
+max directory groups list --channel buzz
+max directory groups members --channel buzz --group-id buzz:<ROOM_UUID>
 ```
 
 Buzz profile and room names are used as display labels, while public keys and
@@ -56,21 +56,21 @@ subscriptions and does not stop the Gateway.
 Send a test message:
 
 ```bash
-aurotrone message send \
+max message send \
   --channel buzz \
   --target <ROOM_UUID> \
-  --message "Hello from Aurotrone"
+  --message "Hello from Max"
 ```
 
 ## Security and scope
 
-- Never give Aurotrone a human owner's private key.
-- The generated bot private key is stored in Aurotrone configuration; only its public key is displayed.
+- Never give Max a human owner's private key.
+- The generated bot private key is stored in Max configuration; only its public key is displayed.
 - Treat Buzz messages as untrusted agent input.
 - Currently supported: text conversations, threads, typing, and directory
   lookup in group rooms.
-- Not yet supported: DMs, media, reactions, or creating rooms from Aurotrone.
+- Not yet supported: DMs, media, reactions, or creating rooms from Max.
 
-Full documentation: https://docs.aurotrone.ai/channels/buzz
+Full documentation: https://docs.max.ai/channels/buzz
 
-Package: `@aurotrone/buzz` · Plugin ID: `buzz`
+Package: `@max/buzz` · Plugin ID: `buzz`

@@ -19,11 +19,11 @@ import {
   requestSqliteWorkerOperationAdmission,
 } from "../../../infra/sqlite-worker-operation-admission.js";
 import { getSqliteWorkerStateContext } from "../../../infra/sqlite-worker-state-context.js";
-import type { DB } from "../../../state/aurotrone-state-db.generated.js";
+import type { DB } from "../../../state/max-state-db.generated.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-} from "../../../state/aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+} from "../../../state/max-state-db.js";
 import type {
   WorkerOperationHandlers,
   WorkerWriteOperationContext,
@@ -53,12 +53,12 @@ const query = (db: EngineConnection) => getNodeSqliteKysely<Pick<DB, "subagent_r
 
 function commitCompletionWrite<T extends object>(
   input: { writeId: string },
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   operationLabel: string,
   mutate: () => T,
 ): T & { writeId: string } {
   const { writeId } = input;
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     () => {
       requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: writeId });
       const receipt = { writeId, ...mutate() };
@@ -78,7 +78,7 @@ function admitSubagentCompletionInWorker(
     expected: SubagentRunRecord;
     subagent: SubagentRunRecord;
   },
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
 ): {
   writeId: string;
   claimed: boolean;
@@ -189,7 +189,7 @@ function mutateSubagentCompletionInWorker(
     writeId: string;
     mutation: SubagentCompletionMutation;
   },
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
 ): SubagentCompletionMutationResult & { writeId: string } {
   return commitCompletionWrite(input, database, "subagent completion " + input.mutation.kind, () =>
     mutateSubagentCompletionInDatabase(database, input.mutation),

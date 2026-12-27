@@ -11,11 +11,11 @@ import {
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createConfigIO } from "../config/io.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { bindPluginMetadataSnapshotCache, createPluginCache } from "../plugins/plugin-cache.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
-import { createCurrentAurotroneAgentDatabaseFixtures } from "../state/aurotrone-agent-db.test-support.js";
+import { createCurrentMaxAgentDatabaseFixtures } from "../state/max-agent-db.test-support.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import type { AgentCredentialMap } from "./agent-auth-credentials.js";
 import * as ambientAuth from "./agent-auth-discovery.js";
@@ -26,8 +26,8 @@ import * as staticCatalog from "./embedded-agent-runner/model.static-catalog.js"
 import { modelDefinition } from "./model-auth.fixtures.test-support.js";
 import { createPreparedModelCatalogProviderNormalizer } from "./model-catalog-provider-normalizer.js";
 import { resetModelsJsonReadyCacheForTest } from "./models-config-state.test-support.js";
-import { planAurotroneModelsJsonSourceWithInput } from "./models-config.core.js";
-import { ensureAurotroneModelsJson } from "./models-config.js";
+import { planMaxModelsJsonSourceWithInput } from "./models-config.core.js";
+import { ensureMaxModelsJson } from "./models-config.js";
 import * as modelsPlan from "./models-config.plan.js";
 import * as implicitCatalog from "./models-config.providers.implicit.js";
 import * as catalogAuth from "./plugin-model-catalog-auth.js";
@@ -72,7 +72,7 @@ const metadata = createPluginMetadataSnapshotFixture({
 const model = (id: string) =>
   modelDefinition(id, { reasoning: false, contextWindow: 32000, maxTokens: 2048 });
 
-const providerConfig = (provider: ModelProviderConfig): AurotroneConfig => ({
+const providerConfig = (provider: ModelProviderConfig): MaxConfig => ({
   models: { providers: { [providerId]: provider } },
 });
 const catalogJson = (provider: ModelProviderConfig, generated = false) =>
@@ -105,13 +105,13 @@ const prepareBatch = (
   });
 
 function fixture(mode: "merge" | "replace" = "merge") {
-  const agentDir = tempDirs.make("aurotrone-prepared-sources-");
+  const agentDir = tempDirs.make("max-prepared-sources-");
   const configured: ModelProviderConfig = {
     api: "openai-completions",
     baseUrl: endpoint,
     models: [model("configured-only"), { ...model("shared"), name: "Current shared" }],
   };
-  const config: AurotroneConfig = { models: { mode, providers: { [providerId]: configured } } };
+  const config: MaxConfig = { models: { mode, providers: { [providerId]: configured } } };
   const provider = { id: providerId, pluginId, label: "Prepared source", auth: [] };
   const staticConfig: ModelProviderConfig = {
     ...configured,
@@ -152,12 +152,12 @@ function persistedFixture() {
   const prepared = fixture();
   const { facts, configured } = prepared;
   const agentDir = facts.input.agentDir;
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(agentDir, "state") };
+  const env = { ...process.env, MAX_STATE_DIR: path.join(agentDir, "state") };
   facts.env = env;
   facts.input = { ...facts.input, env, readOnly: true };
   facts.configuredGeneratedCatalogPluginIds = [pluginId];
-  const databasePath = path.join(agentDir, "aurotrone-agent.sqlite");
-  createCurrentAurotroneAgentDatabaseFixtures(path.join(agentDir, "template.sqlite"), [
+  const databasePath = path.join(agentDir, "max-agent.sqlite");
+  createCurrentMaxAgentDatabaseFixtures(path.join(agentDir, "template.sqlite"), [
     { path: databasePath, agentId: resolveAuthProfileDatabaseOwnerId(agentDir) },
   ]);
   const catalogs = [
@@ -320,7 +320,7 @@ describe("prepared catalog source composition", () => {
   it("prepares persisted catalog sources, fingerprints, and queued plans without caller-thread SQLite", async () => {
     const { facts, generation, catalogs, modelsJsonContents } = persistedFixture();
     const planner = vi
-      .spyOn(modelsPlan, "planAurotroneModelsJson")
+      .spyOn(modelsPlan, "planMaxModelsJson")
       .mockResolvedValue({ action: "skip" });
     vi.spyOn(catalogAuth, "capturePluginModelCatalogAuth").mockResolvedValue([]);
     const sql = observeMainThreadSql({ includeClose: true });
@@ -350,10 +350,10 @@ describe("prepared catalog source composition", () => {
         pluginMetadataSnapshot: generation.pluginMetadataSnapshot,
       };
       await expect(
-        ensureAurotroneModelsJson(facts.input.config, facts.input.agentDir, options),
+        ensureMaxModelsJson(facts.input.config, facts.input.agentDir, options),
       ).resolves.toEqual({});
       await expect(
-        planAurotroneModelsJsonSourceWithInput(facts.input.config, facts.input.agentDir, options),
+        planMaxModelsJsonSourceWithInput(facts.input.config, facts.input.agentDir, options),
       ).resolves.toMatchObject({ modelsJsonContents, pluginCatalogs: catalogs });
       sql.expectIdle();
     } finally {
@@ -460,7 +460,7 @@ describe("prepared catalog source composition", () => {
   it("retains inherited catalogs and current request settings without custom model rows", async () => {
     vi.stubEnv("OPENAI_API_KEY", undefined);
     const { facts, staticConfig } = fixture();
-    const configPath = path.join(facts.input.agentDir, "aurotrone.json");
+    const configPath = path.join(facts.input.agentDir, "max.json");
     fs.writeFileSync(
       configPath,
       JSON.stringify({
@@ -552,7 +552,7 @@ describe("prepared catalog source composition", () => {
         pluginGeneration: generation,
         registries,
       });
-      const agentDir = tempDirs.make("aurotrone-prepared-sibling-");
+      const agentDir = tempDirs.make("max-prepared-sibling-");
       fs.writeFileSync(path.join(agentDir, "models.json"), modelsJsonContents);
       const credentials: PreparedModelRuntimeAgentFacts["credentials"] =
         difference === "credentials"

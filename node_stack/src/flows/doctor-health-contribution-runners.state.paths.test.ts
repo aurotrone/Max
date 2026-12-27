@@ -5,11 +5,11 @@ import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { createSqliteWalReclamationResult } from "../infra/sqlite-wal-reclamation.js";
 import {
-  AUROTRONE_STATE_SCHEMA_VERSION,
-  type AurotroneStateDatabase,
-} from "../state/aurotrone-state-db-contract.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+  MAX_STATE_SCHEMA_VERSION,
+  type MaxStateDatabase,
+} from "../state/max-state-db-contract.js";
+import type { DB } from "../state/max-state-db.generated.js";
+import { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
 import {
   createDoctorHealthFlowContext,
   createDoctorPrompterFixture,
@@ -22,7 +22,7 @@ vi.hoisted(() => {
 });
 
 const fixture = vi.hoisted(() => ({
-  database: undefined as AurotroneStateDatabase | undefined,
+  database: undefined as MaxStateDatabase | undefined,
   beforeAdmission: undefined as (() => void) | undefined,
   note: vi.fn(),
 }));
@@ -32,9 +32,9 @@ vi.mock("node:path", async (importOriginal) => {
   return { ...actual, default: actual.win32 };
 });
 // mock-isolation: Keep shared-state handles outside the in-memory Windows path fixture.
-vi.mock("../state/aurotrone-state-db.js", () => ({
-  closeAurotroneStateDatabase: vi.fn(),
-  runAurotroneStateWriteTransaction: <T>(operation: (database: AurotroneStateDatabase) => T): T => {
+vi.mock("../state/max-state-db.js", () => ({
+  closeMaxStateDatabase: vi.fn(),
+  runMaxStateWriteTransaction: <T>(operation: (database: MaxStateDatabase) => T): T => {
     const database = fixture.database;
     if (!database) {
       throw new Error("Missing Doctor database fixture");
@@ -44,17 +44,17 @@ vi.mock("../state/aurotrone-state-db.js", () => ({
   },
 }));
 // mock-isolation: The read-only plan before the write transaction reads the same fixture.
-vi.mock("../state/aurotrone-state-db-readonly.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-db-readonly.js")>()),
-  withExistingAurotroneStateDatabaseCurrentReadOnly: <T>(
-    operation: (database: AurotroneStateDatabase) => T,
+vi.mock("../state/max-state-db-readonly.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-db-readonly.js")>()),
+  withExistingMaxStateDatabaseCurrentReadOnly: <T>(
+    operation: (database: MaxStateDatabase) => T,
   ): T | undefined => (fixture.database ? operation(fixture.database) : undefined),
 }));
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: fixture.note }));
 vi.mock("../commands/doctor-state-integrity.js", () => ({ noteStateIntegrity: vi.fn() }));
 vi.mock("../commands/backup-health.js", () => ({ noteBackupDoctorHint: vi.fn() }));
 
-const relative = String.raw`agents\main\agent\aurotrone-agent.sqlite`;
+const relative = String.raw`agents\main\agent\max-agent.sqlite`;
 const databaseRow = (
   pathname: string,
   schema_version = 20,
@@ -64,14 +64,14 @@ const databaseRow = (
 
 function seedDatabase(stateDir = String.raw`C:\synthetic\state`) {
   const db = new (requireNodeSqlite().DatabaseSync)(":memory:");
-  db.exec(AUROTRONE_STATE_SCHEMA_SQL);
-  db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION}`);
+  db.exec(MAX_STATE_SCHEMA_SQL);
+  db.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION}`);
   db.prepare(
     "INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at) VALUES ('primary', 'global', ?, 1, 1)",
-  ).run(AUROTRONE_STATE_SCHEMA_VERSION);
+  ).run(MAX_STATE_SCHEMA_VERSION);
   const database = {
     db,
-    path: path.join(stateDir, "state", "aurotrone.sqlite"),
+    path: path.join(stateDir, "state", "max.sqlite"),
     walMaintenance: {
       stop: async () => {},
       checkpoint: () => true,
@@ -89,7 +89,7 @@ function seedDatabase(stateDir = String.raw`C:\synthetic\state`) {
       queries.updateTable("agent_databases").set(values).where("path", "=", pathname),
     );
   const namespaced = path.toNamespacedPath(path.join(stateDir, relative));
-  const external = path.toNamespacedPath(String.raw`D:\other\aurotrone-agent.sqlite`);
+  const external = path.toNamespacedPath(String.raw`D:\other\max-agent.sqlite`);
   insert([
     databaseRow(relative, 18, 100, 10),
     databaseRow(namespaced),
@@ -130,7 +130,7 @@ function context(env: NodeJS.ProcessEnv = {}, shouldRepair = true): DoctorHealth
     options: { repair: shouldRepair },
     prompter: createDoctorPrompterFixture(shouldRepair),
     configResult: { confirmedConfigSource: undefined },
-    configPath: String.raw`C:\synthetic\state\aurotrone.json`,
+    configPath: String.raw`C:\synthetic\state\max.json`,
     env,
   });
 }
@@ -158,7 +158,7 @@ describe("Doctor Windows database path repair", () => {
         state.update(relative, { last_seen_at: 500, size_bytes: null });
       }
       const retained = databaseRow(
-        String.raw`agents\main\archive\aurotrone-agent.sqlite`,
+        String.raw`agents\main\archive\max-agent.sqlite`,
         18,
         400,
         40,
@@ -188,7 +188,7 @@ describe("Doctor Windows database path repair", () => {
     const ctx = context();
     await initialDoctorHealthContribution("doctor:state-integrity").run(ctx);
     expect(ctx.updateWarnings).toEqual([
-      "Skipped agent database path repair for 1 registration(s) while update 00000000-0000-4000-8000-000000000001 is in progress. Run aurotrone doctor --fix after the update finishes.",
+      "Skipped agent database path repair for 1 registration(s) while update 00000000-0000-4000-8000-000000000001 is in progress. Run max doctor --fix after the update finishes.",
     ]);
     expect(fixture.note).toHaveBeenCalledWith(ctx.updateWarnings?.[0], "Doctor warnings");
     expect(state.readRows()).toEqual(baseline);
@@ -208,13 +208,13 @@ describe("Doctor Windows database path repair", () => {
     if (mode === "active update") {
       fixture.beforeAdmission = state.startUpdate;
     }
-    const env = mode === "update Doctor" ? { AUROTRONE_UPDATE_IN_PROGRESS: "1" } : {};
+    const env = mode === "update Doctor" ? { MAX_UPDATE_IN_PROGRESS: "1" } : {};
     const ctx = context(env, mode !== "check only");
     await initialDoctorHealthContribution("doctor:state-integrity").run(ctx);
     expect(state.readRows()).toEqual(before);
     if (skipped) {
       expect(ctx.updateWarnings).toEqual([
-        `Skipped agent database path repair for ${skipped} registration(s) during update Doctor. Run aurotrone doctor --fix to repair agent database paths.`,
+        `Skipped agent database path repair for ${skipped} registration(s) during update Doctor. Run max doctor --fix to repair agent database paths.`,
       ]);
     } else {
       expect(ctx.updateWarnings).toBeUndefined();

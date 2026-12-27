@@ -5,7 +5,7 @@ import type { WorkerTranscriptCommitParams } from "../../packages/gateway-protoc
 import type { WorkerExecApprovalParams } from "../../packages/gateway-protocol/src/schema/worker-exec-approval.js";
 import type { WorkerToolSurface } from "../../packages/gateway-protocol/src/schema/worker-gateway-tool.js";
 import type { WorkerInferenceStartParams } from "../../packages/gateway-protocol/src/schema/worker-inference.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ExecApprovalsFile } from "../infra/exec-approvals.js";
 import * as logger from "../logger.js";
 import type { WorkerLaunchDescriptor } from "./launch-descriptor.js";
@@ -28,7 +28,7 @@ type WorkerPermissionFixture = {
       methods: string[];
       messages: WorkerTranscriptCommitParams["messages"];
       execApprovalRequests: WorkerExecApprovalParams[];
-      config?: AurotroneConfig;
+      config?: MaxConfig;
       toolSurface: () => WorkerToolSurface;
     };
     workspaceDir: string;

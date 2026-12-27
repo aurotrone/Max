@@ -1,7 +1,7 @@
 import "../src/test-utils/prepare-compiled-subprocesses.js";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { runBuiltCli } from "./cli-json-stdout.test-support.js";
 
@@ -13,7 +13,7 @@ describe("cli json stdout contract", () => {
       context: "automation with an explicit production endpoint",
       env: {
         CI: "1",
-        AUROTRONE_TELEMETRY_ENDPOINT: "https://telemetry.aurotrone.ai/api/latest-version",
+        MAX_TELEMETRY_ENDPOINT: "https://telemetry.max.ai/api/latest-version",
       },
       reason: "automated-environment",
     },
@@ -21,7 +21,7 @@ describe("cli json stdout contract", () => {
       context: "automation with an explicit endpoint",
       env: {
         CI: "1",
-        AUROTRONE_TELEMETRY_ENDPOINT: "https://telemetry.example.invalid/api/latest-version",
+        MAX_TELEMETRY_ENDPOINT: "https://telemetry.example.invalid/api/latest-version",
       },
       reason: "never-asked",
     },
@@ -53,8 +53,8 @@ describe("cli json stdout contract", () => {
             ["telemetry", "show", ...(format === "JSON" ? ["--json"] : [])],
             {
               ...env,
-              AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-aurotrone.json"),
-              AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
+              MAX_CONFIG_PATH: path.join(tempHome, "missing-max.json"),
+              MAX_STATE_DIR: path.join(tempHome, "isolated-state"),
               ...(tty ? { FORCE_COLOR: "1" } : {}),
             },
             {
@@ -65,7 +65,7 @@ describe("cli json stdout contract", () => {
 
           expect(result.status, result.stderr).toBe(0);
           const endpoint =
-            env.AUROTRONE_TELEMETRY_ENDPOINT ?? "https://telemetry.aurotrone.ai/api/latest-version";
+            env.MAX_TELEMETRY_ENDPOINT ?? "https://telemetry.max.ai/api/latest-version";
           if (format === "JSON") {
             expect(result.stdout, result.stderr).not.toContain("\u001B");
             expect(result.stdout, result.stderr).not.toContain("\u0007");
@@ -81,7 +81,7 @@ describe("cli json stdout contract", () => {
                   ? null
                   : {
                       method: "GET",
-                      userAgent: expect.stringMatching(/^aurotrone\/[^ ]+ \(.+; gateway\)$/u),
+                      userAgent: expect.stringMatching(/^max\/[^ ]+ \(.+; gateway\)$/u),
                     },
             });
             expect(result.stdout).toBe(`${JSON.stringify(payload)}\n`);
@@ -101,19 +101,19 @@ describe("cli json stdout contract", () => {
                 ? ["Request: none (disabled in an automated environment (CI is set))"]
                 : [
                     `Request: GET ${endpoint}`,
-                    expect.stringMatching(/^User-Agent: aurotrone\/[^ ]+ \(.+; gateway\)$/u),
+                    expect.stringMatching(/^User-Agent: max\/[^ ]+ \(.+; gateway\)$/u),
                   ]),
             ]);
           }
           if (tty && format === "text") {
-            expect(result.stdout).toContain("Aurotrone");
+            expect(result.stdout).toContain("Max");
             expect(result.stderr).toBe("\r\u001B[2K");
             expect(result.stderr).not.toContain("TELEMETRY_NETWORK_FORBIDDEN");
           } else {
             expect(result.stderr).toBe("");
           }
         },
-        { prefix: "aurotrone-telemetry-json-success-e2e-" },
+        { prefix: "max-telemetry-json-success-e2e-" },
       );
     });
   });
@@ -121,9 +121,9 @@ describe("cli json stdout contract", () => {
   it("keeps `update status --json` stdout parseable even with legacy doctor preflight inputs", async () => {
     await withTempHome(
       async (tempHome) => {
-        const legacyDir = path.join(tempHome, ".aurotrone");
+        const legacyDir = path.join(tempHome, ".max");
         await fs.mkdir(legacyDir, { recursive: true });
-        await fs.writeFile(path.join(legacyDir, "aurotrone.json"), "{}", "utf8");
+        await fs.writeFile(path.join(legacyDir, "max.json"), "{}", "utf8");
 
         const result = runBuiltCli(tempHome, ["update", "status", "--json", "--timeout", "1"]);
 
@@ -149,7 +149,7 @@ describe("cli json stdout contract", () => {
         expect(stdout).not.toContain("Doctor changes");
         expect(stdout).not.toContain("Config invalid");
       },
-      { prefix: "aurotrone-json-e2e-" },
+      { prefix: "max-json-e2e-" },
     );
   });
 
@@ -166,12 +166,12 @@ describe("cli json stdout contract", () => {
             message: "--timeout must be a positive integer (seconds)",
           },
         });
-        expect(result.stderr).toContain("[aurotrone] The CLI command failed.");
+        expect(result.stderr).toContain("[max] The CLI command failed.");
         expect(result.stderr).toContain(
-          "[aurotrone] Reason: --timeout must be a positive integer (seconds)",
+          "[max] Reason: --timeout must be a positive integer (seconds)",
         );
       },
-      { prefix: "aurotrone-update-empty-timeout-e2e-" },
+      { prefix: "max-update-empty-timeout-e2e-" },
     );
   });
 
@@ -179,30 +179,30 @@ describe("cli json stdout contract", () => {
     {
       name: "account validation in human mode",
       args: ["channels", "capabilities", "--account", "ghost"],
-      message: "--account requires a specific --channel. Run aurotrone channels list to choose one.",
+      message: "--account requires a specific --channel. Run max channels list to choose one.",
       human: true,
     },
     {
       name: "account validation with JSON before its option",
       args: ["channels", "capabilities", "--json", "--account", "ghost"],
-      message: "--account requires a specific --channel. Run aurotrone channels list to choose one.",
+      message: "--account requires a specific --channel. Run max channels list to choose one.",
     },
     {
       name: "target validation with JSON after its option and explicit Commander routing",
       args: ["channels", "capabilities", "--target", "channel:1", "--json"],
-      message: "--target requires a specific --channel. Run aurotrone channels list to choose one.",
+      message: "--target requires a specific --channel. Run max channels list to choose one.",
       commander: true,
     },
     {
       name: "unknown channel validation with JSON before its option",
       args: ["channels", "capabilities", "--json", "--channel", "definitely-not-a-channel"],
       message:
-        'Unknown channel "definitely-not-a-channel". Run `aurotrone channels list --all` to see configured and installable channels.',
+        'Unknown channel "definitely-not-a-channel". Run `max channels list --all` to see configured and installable channels.',
     },
     {
       name: "account validation through dual-TTY finalization",
       args: ["channels", "capabilities", "--account", "ghost", "--json"],
-      message: "--account requires a specific --channel. Run aurotrone channels list to choose one.",
+      message: "--account requires a specific --channel. Run max channels list to choose one.",
       tty: true,
     },
   ])(
@@ -227,10 +227,10 @@ describe("cli json stdout contract", () => {
             tempHome,
             testCase.args,
             {
-              AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
-              AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-aurotrone.json"),
-              AUROTRONE_GATEWAY_PORT: "29871",
-              ...("commander" in testCase ? { AUROTRONE_DISABLE_ROUTE_FIRST: "1" } : {}),
+              MAX_STATE_DIR: path.join(tempHome, "isolated-state"),
+              MAX_CONFIG_PATH: path.join(tempHome, "missing-max.json"),
+              MAX_GATEWAY_PORT: "29871",
+              ...("commander" in testCase ? { MAX_DISABLE_ROUTE_FIRST: "1" } : {}),
               ...("tty" in testCase ? { FORCE_COLOR: "1" } : {}),
             },
             { execArgv: [`--import=data:text/javascript;base64,${preload}`] },
@@ -253,7 +253,7 @@ describe("cli json stdout contract", () => {
             expect(result.stderr).toContain("\u001B[?25h");
           }
         },
-        { prefix: "aurotrone-channels-capabilities-failure-e2e-" },
+        { prefix: "max-channels-capabilities-failure-e2e-" },
       );
     },
   );
@@ -287,7 +287,7 @@ describe("cli json stdout contract", () => {
               name: id,
               version: "1.0.0",
               type: "module",
-              aurotrone: {
+              max: {
                 extensions: ["./index.js"],
                 setupEntry: "./index.js",
                 channel: meta,
@@ -295,7 +295,7 @@ describe("cli json stdout contract", () => {
             }),
           );
           await fs.writeFile(
-            path.join(pluginDir, "aurotrone.plugin.json"),
+            path.join(pluginDir, "max.plugin.json"),
             JSON.stringify({
               id,
               channels: [id],
@@ -325,7 +325,7 @@ describe("cli json stdout contract", () => {
               api.lifecycle.onDispose(() => writeFileSync(${JSON.stringify(disposerMarker)}, "disposed"));
             } };`,
           );
-          const configPath = path.join(tempHome, "aurotrone.json");
+          const configPath = path.join(tempHome, "max.json");
           await fs.writeFile(
             configPath,
             JSON.stringify({
@@ -340,9 +340,9 @@ describe("cli json stdout contract", () => {
             tempHome,
             ["channels", "capabilities", "--json", "--timeout", "20"],
             {
-              AUROTRONE_CONFIG_PATH: configPath,
-              AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
-              AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+              MAX_CONFIG_PATH: configPath,
+              MAX_STATE_DIR: path.join(tempHome, "isolated-state"),
+              MAX_DISABLE_BUNDLED_PLUGINS: "1",
             },
             { inheritEnvironment: false },
           );
@@ -366,7 +366,7 @@ describe("cli json stdout contract", () => {
             });
           }
         },
-        { prefix: "aurotrone-capabilities-timeout-e2e-" },
+        { prefix: "max-capabilities-timeout-e2e-" },
       );
     },
   );
@@ -386,7 +386,7 @@ describe("cli json stdout contract", () => {
           },
         });
       },
-      { prefix: "aurotrone-json-failure-e2e-" },
+      { prefix: "max-json-failure-e2e-" },
     );
   });
 
@@ -414,7 +414,7 @@ describe("cli json stdout contract", () => {
     await withTempHome(
       async (tempHome) => {
         const result = runBuiltCli(tempHome, testCase.args(tempHome), {
-          AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
+          MAX_STATE_DIR: path.join(tempHome, "isolated-state"),
         });
 
         expect(result.status, result.stderr).toBe(testCase.status);
@@ -422,9 +422,9 @@ describe("cli json stdout contract", () => {
           ok: false,
           error: { type: "cli_error", message: testCase.message(tempHome) },
         });
-        expect(result.stdout).not.toContain("[aurotrone]");
+        expect(result.stdout).not.toContain("[max]");
       },
-      { prefix: "aurotrone-secrets-json-failure-e2e-" },
+      { prefix: "max-secrets-json-failure-e2e-" },
     );
   });
 
@@ -445,8 +445,8 @@ describe("cli json stdout contract", () => {
           },
         ]) {
           const result = runBuiltCli(tempHome, [...testCase.command, "--json", ...conflict.args], {
-            AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-aurotrone.json"),
-            AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
+            MAX_CONFIG_PATH: path.join(tempHome, "missing-max.json"),
+            MAX_STATE_DIR: path.join(tempHome, "isolated-state"),
           });
 
           expect(result.status, result.stderr).toBe(1);
@@ -454,12 +454,12 @@ describe("cli json stdout contract", () => {
             ok: false,
             error: { type: "cli_error", message: conflict.message },
           });
-          expect(result.stdout).not.toContain("[aurotrone]");
-          expect(result.stderr).not.toContain("[aurotrone] The CLI command failed.");
+          expect(result.stdout).not.toContain("[max]");
+          expect(result.stderr).not.toContain("[max] The CLI command failed.");
           expect(result.stderr).toContain(conflict.message);
         }
       },
-      { prefix: "aurotrone-qr-json-failure-e2e-" },
+      { prefix: "max-qr-json-failure-e2e-" },
     );
   });
 
@@ -469,7 +469,7 @@ describe("cli json stdout contract", () => {
   ])("keeps combined $name output flags as one JSON document on stdout", async ({ command }) => {
     await withTempHome(
       async (tempHome) => {
-        const configPath = path.join(tempHome, "aurotrone.json");
+        const configPath = path.join(tempHome, "max.json");
         await fs.writeFile(
           configPath,
           JSON.stringify({
@@ -489,8 +489,8 @@ describe("cli json stdout contract", () => {
             tempHome,
             [...command, ...flags],
             {
-              AUROTRONE_CONFIG_PATH: configPath,
-              AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
+              MAX_CONFIG_PATH: configPath,
+              MAX_STATE_DIR: path.join(tempHome, "isolated-state"),
             },
             { inheritEnvironment: false },
           );
@@ -502,14 +502,14 @@ describe("cli json stdout contract", () => {
           expect(result.stderr).not.toContain(payload.setupCode);
         }
       },
-      { prefix: "aurotrone-qr-setup-code-json-e2e-" },
+      { prefix: "max-qr-setup-code-json-e2e-" },
     );
   });
 
   it("renders sandbox explain validation failures as one canonical JSON document", async () => {
     await withTempHome(
       async (tempHome) => {
-        const configPath = path.join(tempHome, "aurotrone.json");
+        const configPath = path.join(tempHome, "max.json");
         await fs.writeFile(
           configPath,
           JSON.stringify({
@@ -522,8 +522,8 @@ describe("cli json stdout contract", () => {
           tempHome,
           ["sandbox", "explain", "--json", "--agent", "alpha", "--session", "agent:beta:main"],
           {
-            AUROTRONE_CONFIG_PATH: configPath,
-            AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
+            MAX_CONFIG_PATH: configPath,
+            MAX_STATE_DIR: path.join(tempHome, "isolated-state"),
           },
         );
 
@@ -537,7 +537,7 @@ describe("cli json stdout contract", () => {
         });
         expect(result.stderr).toBe(`${message}\n`);
       },
-      { prefix: "aurotrone-sandbox-json-failure-e2e-" },
+      { prefix: "max-sandbox-json-failure-e2e-" },
     );
   });
 
@@ -567,7 +567,7 @@ describe("cli json stdout contract", () => {
         expect(payload.error.message).not.toMatch(/^error:/i);
         expect(result.stderr).toContain("--not-a-real-option");
       },
-      { prefix: "aurotrone-json-parse-failure-e2e-" },
+      { prefix: "max-json-parse-failure-e2e-" },
     );
   });
 
@@ -575,26 +575,26 @@ describe("cli json stdout contract", () => {
     {
       name: "unknown root",
       args: ["pairng"],
-      diagnostic: 'Aurotrone does not know the command "pairng".',
-      suggestion: "aurotrone pairing",
+      diagnostic: 'Max does not know the command "pairng".',
+      suggestion: "max pairing",
     },
     {
       name: "unknown nested command",
       args: ["sessions", "lst"],
-      diagnostic: 'Aurotrone sessions has no command "lst".',
-      suggestion: "aurotrone sessions list",
+      diagnostic: 'Max sessions has no command "lst".',
+      suggestion: "max sessions list",
     },
     {
       name: "unknown nested command with a later argument",
       args: ["config", "gett", "gateway.port"],
-      diagnostic: 'Aurotrone config has no command "gett".',
-      suggestion: "aurotrone config get",
+      diagnostic: 'Max config has no command "gett".',
+      suggestion: "max config get",
     },
     {
       name: "unknown root before help",
       args: ["pairng", "--help"],
-      diagnostic: 'Aurotrone does not know the command "pairng".',
-      suggestion: "aurotrone pairing",
+      diagnostic: 'Max does not know the command "pairng".',
+      suggestion: "max pairing",
     },
   ])("renders $name as actionable guidance", async (testCase) => {
     await withTempHome(
@@ -609,13 +609,13 @@ describe("cli json stdout contract", () => {
         expect(result.stderr.split(testCase.suggestion)).toHaveLength(2);
         expect(result.stderr).not.toContain("The CLI command failed.");
         expect(result.stderr).not.toContain("Could not start the CLI.");
-        expect(result.stderr).not.toContain("AUROTRONE_DEBUG");
-        expect(result.stderr).not.toContain("aurotrone doctor");
+        expect(result.stderr).not.toContain("MAX_DEBUG");
+        expect(result.stderr).not.toContain("max doctor");
         if (testCase.args.includes("--help")) {
-          expect(result.stdout).not.toContain("Usage: aurotrone [options] [command]");
+          expect(result.stdout).not.toContain("Usage: max [options] [command]");
         }
       },
-      { prefix: "aurotrone-unknown-command-e2e-" },
+      { prefix: "max-unknown-command-e2e-" },
     );
   });
 
@@ -623,14 +623,14 @@ describe("cli json stdout contract", () => {
     {
       name: "unknown root",
       args: ["pairng", "--json"],
-      diagnostic: 'Aurotrone does not know the command "pairng".',
-      suggestion: "aurotrone pairing",
+      diagnostic: 'Max does not know the command "pairng".',
+      suggestion: "max pairing",
     },
     {
       name: "unknown nested command",
       args: ["sessions", "lst", "--json"],
-      diagnostic: 'Aurotrone sessions has no command "lst".',
-      suggestion: "aurotrone sessions list",
+      diagnostic: 'Max sessions has no command "lst".',
+      suggestion: "max sessions list",
     },
   ])("reports $name once with structured JSON guidance", async (testCase) => {
     await withTempHome(
@@ -647,18 +647,18 @@ describe("cli json stdout contract", () => {
         expect(payload.error.message).toContain(testCase.diagnostic);
         expect(payload.error.message).not.toMatch(/^error:/i);
         expect(payload.error.message).toContain(`Did you mean this?\n  ${testCase.suggestion}`);
-        expect(payload.error.message).not.toContain("AUROTRONE_DEBUG");
-        expect(payload.error.message).not.toContain("aurotrone doctor");
+        expect(payload.error.message).not.toContain("MAX_DEBUG");
+        expect(payload.error.message).not.toContain("max doctor");
         expect(result.stderr).toContain(testCase.diagnostic);
         expect(result.stderr).toContain(`Did you mean this?\n  ${testCase.suggestion}`);
         expect(result.stderr.split(testCase.diagnostic)).toHaveLength(2);
         expect(result.stderr.split(testCase.suggestion)).toHaveLength(2);
         expect(result.stderr).not.toContain("The CLI command failed.");
         expect(result.stderr).not.toContain("Could not start the CLI.");
-        expect(result.stderr).not.toContain("AUROTRONE_DEBUG");
-        expect(result.stderr).not.toContain("aurotrone doctor");
+        expect(result.stderr).not.toContain("MAX_DEBUG");
+        expect(result.stderr).not.toContain("max doctor");
       },
-      { prefix: "aurotrone-unknown-command-json-e2e-" },
+      { prefix: "max-unknown-command-json-e2e-" },
     );
   });
 
@@ -674,14 +674,14 @@ describe("cli json stdout contract", () => {
           error: { message: string };
         };
         expect(payload.error.message).toBe(
-          'Aurotrone sessions has no command "lst".\nDid you mean this?\n  aurotrone sessions list\nTry: aurotrone sessions --help\nDocs: https://docs.aurotrone.ai/cli',
+          'Max sessions has no command "lst".\nDid you mean this?\n  max sessions list\nTry: max sessions --help\nDocs: https://docs.max.ai/cli',
         );
         expect(payload.error.message).not.toContain("\u001B");
         expect(payload.error.message).not.toContain("\u0007");
         expect(result.stdout).not.toContain("\\u001b");
         expect(result.stderr).toContain("\u001B[");
       },
-      { prefix: "aurotrone-unknown-command-color-json-e2e-" },
+      { prefix: "max-unknown-command-color-json-e2e-" },
     );
   });
 
@@ -727,8 +727,8 @@ describe("cli json stdout contract", () => {
             "--json",
           ],
           {
-            AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
-            AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+            MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+            MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
           },
         );
 
@@ -739,7 +739,7 @@ describe("cli json stdout contract", () => {
           findings: [],
         });
       },
-      { prefix: "aurotrone-doctor-packaged-json-e2e-" },
+      { prefix: "max-doctor-packaged-json-e2e-" },
     );
   });
 });

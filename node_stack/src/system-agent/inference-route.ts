@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   listAgentEntries,
   resolveAmbientOwnerAgentId,
@@ -17,15 +17,15 @@ import { captureRuntimeConfigWithSource } from "../config/runtime-config-capture
 import { createRuntimeConfigReader } from "../config/runtime-snapshot.js";
 import { projectConfigOntoRuntimeSourceSnapshot } from "../config/runtime-source-projection.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { SYSTEM_AGENT_ID } from "./agent-id.js";
 
 export type SystemAgentConfiguredRoute = {
   modelTarget?: "utility";
-  sourceConfig: AurotroneConfig;
-  runConfig: AurotroneConfig;
+  sourceConfig: MaxConfig;
+  runConfig: MaxConfig;
   modelLabel: string;
   provider: string;
   model: string;
@@ -56,23 +56,23 @@ export type DefaultInferenceRouteProjection = {
   defaultSelection: { explicitIds: string[] };
   auth: unknown;
   models: {
-    mode: NonNullable<AurotroneConfig["models"]>["mode"];
+    mode: NonNullable<MaxConfig["models"]>["mode"];
     providers: Record<string, ModelProviderConfig>;
   };
   defaults: unknown;
   agent?: unknown;
   executionAgent?: unknown;
-  env: AurotroneConfig["env"];
-  secrets: AurotroneConfig["secrets"];
-  plugins: AurotroneConfig["plugins"];
-  tools: AurotroneConfig["tools"];
+  env: MaxConfig["env"];
+  secrets: MaxConfig["secrets"];
+  plugins: MaxConfig["plugins"];
+  tools: MaxConfig["tools"];
 };
 
 function projectSystemAgentExecutionConfig(
-  config: AurotroneConfig,
+  config: MaxConfig,
   routeAgentId: string,
   allowProspectiveAgent: boolean,
-): AurotroneConfig {
+): MaxConfig {
   const agents = listAgentEntries(config);
   const routeAgent = agents.find((agent) => normalizeAgentId(agent.id) === routeAgentId);
   const retainedAgents = agents.filter((agent) => normalizeAgentId(agent.id) !== SYSTEM_AGENT_ID);
@@ -99,7 +99,7 @@ function projectSystemAgentExecutionConfig(
 }
 
 export async function resolveSystemAgentConfiguredRouteFromConfig(
-  runConfig: AurotroneConfig,
+  runConfig: MaxConfig,
   requestedAgentId?: string,
   deps: SystemAgentConfiguredRouteDeps = {},
   configSnapshot?: SystemAgentConfigSnapshot,
@@ -233,10 +233,10 @@ function projectRelevantModelMap(params: {
 }
 
 export async function projectInferenceRoute(
-  config: AurotroneConfig,
+  config: MaxConfig,
   requestedAgentId?: string,
   deps: SystemAgentConfiguredRouteDeps = {},
-  sourceConfig: AurotroneConfig = config,
+  sourceConfig: MaxConfig = config,
 ): Promise<DefaultInferenceRouteProjection> {
   const { resolveProviderIdForAuth } = await import("../agents/provider-auth-aliases.js");
   const routeAgentId = resolveAmbientOwnerAgentId(config, requestedAgentId);

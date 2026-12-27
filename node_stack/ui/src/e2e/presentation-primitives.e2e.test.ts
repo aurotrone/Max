@@ -7,7 +7,7 @@ import { pauseVirtualClock, startControlUiE2eServer } from "../test-helpers/cont
 import { resolveRenderedColors } from "../test-helpers/rendered-colors.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-const capture = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const capture = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const groups = [
   "settings",
   "controls",
@@ -241,7 +241,7 @@ suite.define(() => {
                 expect(await surface.locator('[data-provider-icon="gemini"]').count()).toBe(1);
                 expect(await surface.locator('[data-provider-icon="gcp"]').count()).toBe(1);
               } else if (group.startsWith("skeleton-")) {
-                const skeletons = surface.locator("aurotrone-panel-loading-skeleton");
+                const skeletons = surface.locator("max-panel-loading-skeleton");
                 expect(await skeletons.count()).toBe(
                   group === "skeleton-content" ? 4 : group === "skeleton-conversation" ? 5 : 3,
                 );
@@ -261,12 +261,12 @@ suite.define(() => {
                 await captureGroup(page, `Solid-${theme}-${viewport.name}-feedback-active`);
                 await assertShadowParentStyles(
                   page,
-                  "aurotrone-panel-empty-state",
+                  "max-panel-empty-state",
                   ".empty-state__title",
                 );
               } else if (group === "skeleton-content") {
                 const styles = await page
-                  .locator("aurotrone-panel-loading-skeleton .skeleton.line")
+                  .locator("max-panel-loading-skeleton .skeleton.line")
                   .first()
                   .evaluate((element) => {
                     const style = getComputedStyle(element);
@@ -281,7 +281,7 @@ suite.define(() => {
                 expect(styles.radius).toBeGreaterThan(0);
                 await assertShadowParentStyles(
                   page,
-                  "aurotrone-panel-loading-skeleton",
+                  "max-panel-loading-skeleton",
                   ".skeleton.line",
                 );
               }

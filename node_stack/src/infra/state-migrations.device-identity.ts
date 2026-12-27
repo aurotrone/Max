@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
-import { root, type Root } from "@aurotrone/fs-safe";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { root, type Root } from "@max/fs-safe";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { importClientCredentialLegacy } from "./client-credential-legacy.js";
 import {
   writeClientCredentialReceipt,
@@ -203,7 +203,7 @@ async function migrateLegacyDeviceIdentitySource(params: {
               notices: [CONSUMED_NOTICE],
             };
           }
-        } else if (readClientCredentialFileIdentity(resolveAurotroneStateSqlitePath(env))) {
+        } else if (readClientCredentialFileIdentity(resolveMaxStateSqlitePath(env))) {
           throw new Error(
             "Prepare the shared credential migration before importing legacy identities.",
           );

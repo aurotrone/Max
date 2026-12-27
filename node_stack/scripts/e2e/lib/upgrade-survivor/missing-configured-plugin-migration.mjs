@@ -10,12 +10,12 @@ import { readPluginInstallRecords } from "../plugin-index-sqlite.mjs";
 import { readDatabase } from "./observations.mjs";
 
 const [command, ...args] = process.argv.slice(2);
-const runtimeRoot = process.env.AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT;
-const artifactRoot = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
-const stateDir = process.env.AUROTRONE_STATE_DIR;
-const configPath = process.env.AUROTRONE_CONFIG_PATH;
+const runtimeRoot = process.env.MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT;
+const artifactRoot = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+const stateDir = process.env.MAX_STATE_DIR;
+const configPath = process.env.MAX_CONFIG_PATH;
 assert(runtimeRoot && artifactRoot && stateDir && configPath, "Missing survivor fixture paths");
-const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+const databasePath = path.join(stateDir, "state", "max.sqlite");
 const evidenceRoot = path.join(artifactRoot, "missing-plugin");
 const fixturePath = path.join(evidenceRoot, "fixture.json");
 const requestPath = path.join(evidenceRoot, "registry-requests.jsonl");
@@ -39,9 +39,9 @@ function installSetupFixture({ id, detector }) {
     name: `@fixture/${id}`,
     version: "1.0.0",
     type: "module",
-    aurotrone: { extensions: ["./index.js"], setupEntry: "./setup-entry.js" },
+    max: { extensions: ["./index.js"], setupEntry: "./setup-entry.js" },
   });
-  writeJson(path.join(root, "aurotrone.plugin.json"), {
+  writeJson(path.join(root, "max.plugin.json"), {
     id,
     channels: [id],
     channelConfigs: {
@@ -58,7 +58,7 @@ function installSetupFixture({ id, detector }) {
   write(
     path.join(root, "setup-entry.js"),
     `import fs from "node:fs";\n` +
-      `import { defineSetupPluginEntry } from "aurotrone/plugin-sdk/channel-core";\n` +
+      `import { defineSetupPluginEntry } from "max/plugin-sdk/channel-core";\n` +
       `fs.writeFileSync(${JSON.stringify(setupWitness)}, "loaded\\n");\n` +
       `export default defineSetupPluginEntry({ id: ${JSON.stringify(id)}${
         detector === "setup" ? ", lifecycle: { detectLegacyStateMigrations: () => [] }" : ""
@@ -67,7 +67,7 @@ function installSetupFixture({ id, detector }) {
   write(
     path.join(root, "index.js"),
     `import fs from "node:fs";\n` +
-      `import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";\n` +
+      `import { definePluginEntry } from "max/plugin-sdk/plugin-entry";\n` +
       `const plugin = {\n` +
       `  id: ${JSON.stringify(id)},\n` +
       `  meta: { id: ${JSON.stringify(id)}, label: ${JSON.stringify(id)}, selectionLabel: ${JSON.stringify(id)}, docsPath: "/channels/${id}", blurb: "Upgrade survivor fixture." },\n` +
@@ -86,7 +86,7 @@ function seedDeferredObligation(db, pluginId) {
   const report = {
     pluginId,
     reason: "The configured plugin package is missing or has not converged.",
-    command: "aurotrone update repair",
+    command: "max update repair",
     configPaths: [["plugins", "entries", pluginId, "config"]],
   };
   db.prepare(
@@ -96,7 +96,7 @@ function seedDeferredObligation(db, pluginId) {
 }
 
 function seed() {
-  assert.equal(process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION, "2026.9.2");
+  assert.equal(process.env.MAX_UPGRADE_SURVIVOR_BASELINE_VERSION, "2026.9.2");
   assert.equal(readPluginInstallRecords().codex, undefined, "Baseline already installed Codex");
   const config = readJson(configPath);
   assert.equal(
@@ -145,7 +145,7 @@ function seed() {
   config.plugins.allow = [...new Set([...config.plugins.allow, "codex"])];
   config.plugins.entries.codex = {
     enabled: true,
-    config: { codexDynamicToolsProfile: "aurotrone-compat" },
+    config: { codexDynamicToolsProfile: "max-compat" },
   };
   const installedSetupFixtures = setupFixtures.map(installSetupFixture);
   config.plugins.allow = [
@@ -194,7 +194,7 @@ function pending(stage) {
   const fixture = readJson(fixturePath);
   const config = readJson(configPath);
   assert.equal(config.session?.store, fixture.storePattern, "Deferred migration lost its locator");
-  assert.equal(config.plugins.entries.codex.config.codexDynamicToolsProfile, "aurotrone-compat");
+  assert.equal(config.plugins.entries.codex.config.codexDynamicToolsProfile, "max-compat");
   assert.equal(readPluginInstallRecords().codex, undefined, "Unavailable Codex was installed");
   for (const specimen of fixture.specimens) {
     for (const [file, expected] of Object.entries(specimen.files)) {
@@ -208,7 +208,7 @@ function pending(stage) {
   const report = JSON.parse(receipt.report_json);
   assert.equal(report.pluginId, "codex");
   assert(
-    report.reason && /^aurotrone\s/u.test(report.command),
+    report.reason && /^max\s/u.test(report.command),
     "Pending migration lacks repair guidance",
   );
   const warnings = fs.readFileSync(fixture.logPath, "utf8");
@@ -222,7 +222,7 @@ function pending(stage) {
     requests.some((request) => request.blocked),
     "No Codex install request reached the fixture",
   );
-  assert(requests.every((request) => !request.blocked || request.package === "@aurotrone/codex"));
+  assert(requests.every((request) => !request.blocked || request.package === "@max/codex"));
   writeJson(path.join(evidenceRoot, `${stage}.json`), {
     receipt: report,
     preserved: fixture.specimens,
@@ -307,7 +307,7 @@ function cli(name, argv) {
   const out = fs.openSync(path.join(evidenceRoot, `${name}.json`), "w");
   const err = fs.openSync(path.join(evidenceRoot, `${name}.err`), "w");
   try {
-    execFileSync("aurotrone", argv, { stdio: ["ignore", out, err], timeout: 120_000 });
+    execFileSync("max", argv, { stdio: ["ignore", out, err], timeout: 120_000 });
   } finally {
     fs.closeSync(out);
     fs.closeSync(err);
@@ -324,7 +324,7 @@ function diagnostics() {
     "python3",
     [
       "-c",
-      'import sys,zipfile; print(zipfile.ZipFile(sys.argv[1]).read("logs/aurotrone-sanitized.jsonl").decode())',
+      'import sys,zipfile; print(zipfile.ZipFile(sys.argv[1]).read("logs/max-sanitized.jsonl").decode())',
       triage.bundlePath,
     ],
     { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
@@ -338,7 +338,7 @@ function resumed(expectedVersion) {
   const installed = readPluginInstallRecords().codex;
   assert(installed?.installPath, "Doctor did not install the configured Codex plugin");
   const packageJson = readJson(path.join(installed.installPath, "package.json"));
-  assert.equal(packageJson.name, "@aurotrone/codex");
+  assert.equal(packageJson.name, "@max/codex");
   assert.equal(packageJson.version, expectedVersion, "Doctor installed a different Codex version");
   const fixture = readJson(fixturePath);
   const imported = readDatabase(databasePath, (db) => {
@@ -437,11 +437,11 @@ async function serve([portFile, npmUpstream, aurohubUpstream]) {
       }
       const requestUrl = new URL(request.url, "http://fixture");
       const decoded = decodeURIComponent(requestUrl.pathname);
-      const codex = /\/@aurotrone\/codex(?:\/|$)/u.test(decoded);
+      const codex = /\/@max\/codex(?:\/|$)/u.test(decoded);
       const blocked = codex && !available;
       fs.appendFileSync(
         requestPath,
-        `${JSON.stringify({ registry: label, path: decoded, package: codex ? "@aurotrone/codex" : null, blocked })}\n`,
+        `${JSON.stringify({ registry: label, path: decoded, package: codex ? "@max/codex" : null, blocked })}\n`,
       );
       if (blocked) {
         response.writeHead(404, { "content-type": "application/json" });

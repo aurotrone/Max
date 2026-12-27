@@ -18,7 +18,7 @@ import {
 import { closeAuthProfileReadPool, writePersistedAuthProfileStoreRaw } from "./sqlite.js";
 
 async function withProfileDir(run: (dir: string) => Promise<void>): Promise<void> {
-  await withTestDir({ prefix: "aurotrone-auth-migration-" }, async (dir) => {
+  await withTestDir({ prefix: "max-auth-migration-" }, async (dir) => {
     try {
       await run(dir);
     } finally {
@@ -89,7 +89,7 @@ describe("assertAuthProfileMigrationReady", () => {
           expect(ready("litellm")).toThrow(unscoped);
           expect(ready("openai")).toThrow(unscoped);
         }
-        expect(ready(blockedProvider ?? "anthropic")).toThrow("run aurotrone doctor --fix");
+        expect(ready(blockedProvider ?? "anthropic")).toThrow("run max doctor --fix");
         expect(ready()).toThrow("requires legacy credential migration");
         expect(await fs.readFile(legacyPath, "utf8")).toBe(raw);
       });

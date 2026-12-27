@@ -1,7 +1,7 @@
 import {
   isRecord,
   normalizeOptionalString as trimToValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   acquireQaCredentialLease,
   startQaCredentialLeaseHeartbeat,
@@ -21,12 +21,12 @@ export type SlackGatewayCredentialHeartbeat = ReturnType<typeof startQaCredentia
 export function buildCrabboxEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const next = { ...env };
   for (const [target, source] of [
-    ["AUROTRONE_LIVE_OPENAI_KEY", "OPENAI_API_KEY"],
-    ["AUROTRONE_MANTIS_SLACK_BOT_TOKEN", "SLACK_BOT_TOKEN"],
-    ["AUROTRONE_MANTIS_SLACK_BOT_TOKEN", "AUROTRONE_QA_SLACK_SUT_BOT_TOKEN"],
-    ["AUROTRONE_MANTIS_SLACK_APP_TOKEN", "SLACK_APP_TOKEN"],
-    ["AUROTRONE_MANTIS_SLACK_APP_TOKEN", "AUROTRONE_QA_SLACK_SUT_APP_TOKEN"],
-    ["AUROTRONE_MANTIS_SLACK_CHANNEL_ID", "AUROTRONE_QA_SLACK_CHANNEL_ID"],
+    ["MAX_LIVE_OPENAI_KEY", "OPENAI_API_KEY"],
+    ["MAX_MANTIS_SLACK_BOT_TOKEN", "SLACK_BOT_TOKEN"],
+    ["MAX_MANTIS_SLACK_BOT_TOKEN", "MAX_QA_SLACK_SUT_BOT_TOKEN"],
+    ["MAX_MANTIS_SLACK_APP_TOKEN", "SLACK_APP_TOKEN"],
+    ["MAX_MANTIS_SLACK_APP_TOKEN", "MAX_QA_SLACK_SUT_APP_TOKEN"],
+    ["MAX_MANTIS_SLACK_CHANNEL_ID", "MAX_QA_SLACK_CHANNEL_ID"],
   ] as const) {
     if (!trimToValue(next[target]) && trimToValue(next[source])) {
       next[target] = next[source];
@@ -51,11 +51,11 @@ function readSlackGatewayCredentialPayload(
 function resolveSlackGatewayEnvPayload(env: NodeJS.ProcessEnv): SlackGatewayCredentialPayload {
   return readSlackGatewayCredentialPayload(
     {
-      channelId: env.AUROTRONE_QA_SLACK_CHANNEL_ID,
-      sutBotToken: env.AUROTRONE_QA_SLACK_SUT_BOT_TOKEN,
-      sutAppToken: env.AUROTRONE_QA_SLACK_SUT_APP_TOKEN,
+      channelId: env.MAX_QA_SLACK_CHANNEL_ID,
+      sutBotToken: env.MAX_QA_SLACK_SUT_BOT_TOKEN,
+      sutAppToken: env.MAX_QA_SLACK_SUT_APP_TOKEN,
     },
-    "Gateway setup requires AUROTRONE_QA_SLACK_CHANNEL_ID, AUROTRONE_QA_SLACK_SUT_BOT_TOKEN, and AUROTRONE_QA_SLACK_SUT_APP_TOKEN when using --credential-source env.",
+    "Gateway setup requires MAX_QA_SLACK_CHANNEL_ID, MAX_QA_SLACK_SUT_BOT_TOKEN, and MAX_QA_SLACK_SUT_APP_TOKEN when using --credential-source env.",
   );
 }
 
@@ -79,8 +79,8 @@ export async function prepareGatewayCredentialEnv(params: {
     return {};
   }
   if (
-    trimToValue(params.env.AUROTRONE_MANTIS_SLACK_BOT_TOKEN) &&
-    trimToValue(params.env.AUROTRONE_MANTIS_SLACK_APP_TOKEN)
+    trimToValue(params.env.MAX_MANTIS_SLACK_BOT_TOKEN) &&
+    trimToValue(params.env.MAX_MANTIS_SLACK_APP_TOKEN)
   ) {
     return {};
   }
@@ -94,16 +94,16 @@ export async function prepareGatewayCredentialEnv(params: {
   });
   const leaseHeartbeat = startQaCredentialLeaseHeartbeat(credentialLease);
   const payload = credentialLease.payload;
-  params.env.AUROTRONE_MANTIS_SLACK_BOT_TOKEN = payload.sutBotToken;
-  params.env.AUROTRONE_MANTIS_SLACK_APP_TOKEN = payload.sutAppToken;
-  params.env.AUROTRONE_MANTIS_SLACK_CHANNEL_ID =
-    trimToValue(params.env.AUROTRONE_MANTIS_SLACK_CHANNEL_ID) ?? payload.channelId;
-  params.env.AUROTRONE_QA_SLACK_CHANNEL_ID =
-    trimToValue(params.env.AUROTRONE_QA_SLACK_CHANNEL_ID) ?? payload.channelId;
-  params.env.AUROTRONE_QA_SLACK_SUT_BOT_TOKEN =
-    trimToValue(params.env.AUROTRONE_QA_SLACK_SUT_BOT_TOKEN) ?? payload.sutBotToken;
-  params.env.AUROTRONE_QA_SLACK_SUT_APP_TOKEN =
-    trimToValue(params.env.AUROTRONE_QA_SLACK_SUT_APP_TOKEN) ?? payload.sutAppToken;
+  params.env.MAX_MANTIS_SLACK_BOT_TOKEN = payload.sutBotToken;
+  params.env.MAX_MANTIS_SLACK_APP_TOKEN = payload.sutAppToken;
+  params.env.MAX_MANTIS_SLACK_CHANNEL_ID =
+    trimToValue(params.env.MAX_MANTIS_SLACK_CHANNEL_ID) ?? payload.channelId;
+  params.env.MAX_QA_SLACK_CHANNEL_ID =
+    trimToValue(params.env.MAX_QA_SLACK_CHANNEL_ID) ?? payload.channelId;
+  params.env.MAX_QA_SLACK_SUT_BOT_TOKEN =
+    trimToValue(params.env.MAX_QA_SLACK_SUT_BOT_TOKEN) ?? payload.sutBotToken;
+  params.env.MAX_QA_SLACK_SUT_APP_TOKEN =
+    trimToValue(params.env.MAX_QA_SLACK_SUT_APP_TOKEN) ?? payload.sutAppToken;
   return {
     credentialLease,
     leaseHeartbeat,

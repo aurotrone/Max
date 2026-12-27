@@ -8,12 +8,12 @@ import * as loggingConfig from "../logging/config.js";
 import { withPluginRuntimePluginScope } from "../plugins/runtime/gateway-request-scope.js";
 import { githubPublicationReceipts } from "../state/github-publication-receipts.js";
 import { holdNextReply } from "../state/github-publication.worker.test-support.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { createPersonalPublicationFixture } from "./github-personal-publication.test-support.js";
 import { publicationPullRequestResponse } from "./github-publication-git.test-support.js";
@@ -48,17 +48,17 @@ import { createWorkerSessionPlacementStore } from "./worker-environments/placeme
 import { seedAttachedPlacementEnvironment } from "./worker-environments/placement-test-fixtures.js";
 
 const mocks = githubPublicationTestMocks();
-const PULL_URL = "https://github.com/aurotrone/aurotrone/pull/125200";
+const PULL_URL = "https://github.com/max/Max/pull/125200";
 const POST_PULL =
-  "gh api --hostname github.com --method POST repos/aurotrone/aurotrone/pulls --input -";
+  "gh api --hostname github.com --method POST repos/max/Max/pulls --input -";
 const SHOW_HEAD = "git show -s --no-show-signature --format=%H%n%T%n%P%n%B HEAD";
 const repository = {
   checkoutRoot: "/repo/worktree",
   repoRoot: "/repo",
-  originUrl: "git@github.com:aurotrone/aurotrone.git",
+  originUrl: "git@github.com:max/Max.git",
   fingerprint: "fingerprint-1",
 };
-const openDatabase = () => openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+const openDatabase = () => openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
 const coordinatorFor = (database: ReturnType<typeof openDatabase>) =>
   createGitHubPublicationCoordinator({
     placements: createWorkerSessionPlacementStore({ database }),
@@ -70,7 +70,7 @@ const commandMatches = (...args: string[]) =>
 const commandMatchesAny = (...args: string[]) =>
   commands.filter((argv) => args.some((arg) => argv.includes(arg)));
 const githubPosts = () => commandMatches("POST").filter(([program]) => program === "gh");
-const pullLookup = (command: string) => command.includes("repos/aurotrone/aurotrone/pulls?head=");
+const pullLookup = (command: string) => command.includes("repos/max/Max/pulls?head=");
 
 function overrideCommands(
   reply: (
@@ -122,7 +122,7 @@ const publishedResult = (requestId: string) => ({
   requestId,
   status: "published",
   url: PULL_URL,
-  repository: "aurotrone/aurotrone",
+  repository: "max/Max",
   branch: BRANCH,
   headCommit: NEW_HEAD,
 });
@@ -160,7 +160,7 @@ describe("Gateway GitHub publication", () => {
   });
 
   it("does not create publication state when reading an absent receipt", async () => {
-    const database = openAurotroneStateDatabase();
+    const database = openMaxStateDatabase();
     database.db.exec("DROP TABLE IF EXISTS github_publication_requests");
     const coordinator = coordinatorFor(database);
     expect(await coordinator.readAsync("absent")).toBeUndefined();
@@ -180,7 +180,7 @@ describe("Gateway GitHub publication", () => {
 
     const first = await coordinator.requestForSessionV2({ ...request, requester });
     expect(first).toEqual(publishedResult(expect.any(String)));
-    expect(commands.some((argv) => argv.includes("https://github.com/aurotrone/aurotrone.git"))).toBe(
+    expect(commands.some((argv) => argv.includes("https://github.com/max/Max.git"))).toBe(
       true,
     );
     expect(commands.some((argv) => argv.some((arg) => arg.includes("roboauro-token")))).toBe(false);
@@ -202,8 +202,8 @@ describe("Gateway GitHub publication", () => {
     expect(post?.argv).toEqual(POST_PULL.split(" "));
     expect(JSON.parse(post?.input ?? "null")).toEqual({
       title: "Publish the reconciled fix",
-      body: `Published from an Aurotrone session.\n\n## Worked on by\n\n- @alice\n\n<!-- aurotrone-publication:${first.requestId} -->`,
-      head: `aurotrone:${BRANCH}`,
+      body: `Published from an Max session.\n\n## Worked on by\n\n- @alice\n\n<!-- max-publication:${first.requestId} -->`,
+      head: `max:${BRANCH}`,
       base: "main",
       draft: false,
     });
@@ -232,23 +232,23 @@ describe("Gateway GitHub publication", () => {
     "reuses the open pull request for the %s branch",
     async (scenario) => {
       const fork = scenario === "fork head";
-      const resultUrl = "https://github.com/aurotrone/aurotrone/pull/125201";
+      const resultUrl = "https://github.com/max/Max/pull/125201";
       if (fork) {
         mocks.resolveRepository.mockResolvedValue({
           ...repository,
-          originUrl: "git@github.com:roboauro-bot/aurotrone.git",
+          originUrl: "git@github.com:roboauro-bot/max.git",
         });
       }
       overrideCommands((command) => {
         if (
           fork &&
-          command.startsWith("gh api --hostname github.com repos/roboauro-bot/aurotrone --jq")
+          command.startsWith("gh api --hostname github.com repos/roboauro-bot/max --jq")
         ) {
           return commandResult(
-            '{"fork":true,"default_branch":"main","parent":{"name":"aurotrone","default_branch":"main","owner":{"login":"aurotrone"}}}\n',
+            '{"fork":true,"default_branch":"main","parent":{"name":"max","default_branch":"main","owner":{"login":"max"}}}\n',
           );
         }
-        if (command.includes("repos/aurotrone/aurotrone/pulls?head=")) {
+        if (command.includes("repos/max/Max/pulls?head=")) {
           return commandResult(JSON.stringify([{ html_url: resultUrl, state: "open" }]));
         }
         return undefined;
@@ -256,16 +256,16 @@ describe("Gateway GitHub publication", () => {
       const result = await publish(scenario);
       expect(result).toMatchObject({
         status: "published",
-        repository: "aurotrone/aurotrone",
+        repository: "max/Max",
         url: resultUrl,
       });
       expect(commandMatchesAny("POST")).toEqual([]);
-      const owner = fork ? "roboauro-bot" : "aurotrone";
+      const owner = fork ? "roboauro-bot" : "max";
       expect(
         commands.some((argv) =>
           argv.some(
             (arg) =>
-              arg.includes(`head=${owner}%3Aaurotrone%2Fpublication`) && arg.includes("state=open"),
+              arg.includes(`head=${owner}%3Amax%2Fpublication`) && arg.includes("state=open"),
           ),
         ),
       ).toBe(true);
@@ -425,7 +425,7 @@ describe("Gateway GitHub publication", () => {
         (phase === "empty marker"
           ? "Signed-off-by: roboauro-bot <42+roboauro-bot@users.noreply.github.com>\n"
           : "") +
-        `Aurotrone-Publication: ${requestId}\n`;
+        `Max-Publication: ${requestId}\n`;
       overrideCommands((command, argv) => {
         if (command === "git rev-parse --verify HEAD^{commit}") {
           return commandResult(`${NEW_HEAD}\n`);
@@ -445,7 +445,7 @@ describe("Gateway GitHub publication", () => {
         if (argv.includes(`${NEW_HEAD}^{tree}`)) {
           return commandResult(`${WORKSPACE_TREE}\n`);
         }
-        if (argv.includes(`repos/aurotrone/aurotrone/git/commits/${NEW_HEAD}`)) {
+        if (argv.includes(`repos/max/Max/git/commits/${NEW_HEAD}`)) {
           if (!remotePublished) {
             return commandResult("", 1);
           }
@@ -530,7 +530,7 @@ describe("Gateway GitHub publication", () => {
     expect(publicationTranscriptMessages(events, result.requestId)).toEqual([
       expect.objectContaining({
         message: expect.objectContaining({
-          __aurotrone: expect.objectContaining({ runId: "run-publishing" }),
+          __max: expect.objectContaining({ runId: "run-publishing" }),
         }),
       }),
     ]);
@@ -593,9 +593,9 @@ describe("Gateway GitHub publication", () => {
     let events = await workerTranscript();
     expect(publicationTranscriptMessages(events, requested.requestId)).toHaveLength(1);
 
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     const reopened = openDatabase();
     const restarted = createGitHubPublicationRuntime({
       placements: createWorkerSessionPlacementStore({ database: reopened }),

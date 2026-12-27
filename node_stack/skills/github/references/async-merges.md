@@ -13,7 +13,7 @@ gh api -H 'X-Octopool-Require: merge-async-v1' \
 Keep the Octopool guard header first after `api`. Protected older wrappers reject
 it before rewriting or sending a request. If the header is refused, upgrade the
 Octopool CLI to a build that supports the
-[async merge guard](https://github.com/aurotrone/octopool/blob/main/docs/cli.md#outbound-string-rewrite-protection).
+[async merge guard](https://github.com/max/octopool/blob/main/docs/cli.md#outbound-string-rewrite-protection).
 The supported wrapper preserves SHA/method/action/bypass and only rewrites commit
 text. Native `gh` can pass the header through. Do not remove it, disable policy,
 or select a raw binary to work around a rejection.

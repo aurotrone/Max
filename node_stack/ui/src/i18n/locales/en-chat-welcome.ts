@@ -11,7 +11,7 @@ const catalog = {
         summarizeRecentSessions: "Summarize my recent sessions",
         configureChannel: "Help me configure a channel",
         checkSystemHealth: "Check system health",
-        exploreAurotrone: "Tour Aurotrone’s code and docs",
+        exploreMax: "Tour Max’s code and docs",
         investigateInSandbox: "Investigate an issue in a sandbox",
         openDraftPullRequest: "Fix a bug and open a draft PR",
       },

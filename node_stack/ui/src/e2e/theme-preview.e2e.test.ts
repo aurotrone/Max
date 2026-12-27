@@ -113,7 +113,7 @@ suite.define(() => {
         };
       });
     const capture = async (mode: string) => {
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF !== "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF !== "1") {
         return;
       }
       const frame = await takeControlUiScreenshotFrame(

@@ -1,6 +1,6 @@
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import type { CronQuarantinedJob, QuarantinedCronConfigJob } from "../types-shared.js";
 import { prepareMutableCronStoreKey, resolveCronStoreKeyAsync } from "./paths.js";
 import { prepareCronQuarantineRegistration } from "./quarantine.kernel.js";
@@ -9,9 +9,9 @@ export async function loadCronQuarantinedJobs(
   storePath: string,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<CronQuarantinedJob[]> {
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const storeKey = await resolveCronStoreKeyAsync(storePath, env, context);
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { env: context.environment, path: context.admission.databasePath },
     { type: "cron.quarantine", storeKey },
     { context, current: true },
@@ -27,7 +27,7 @@ export async function saveCronQuarantinedJobs(params: {
   if (params.entries.length === 0) {
     return;
   }
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const captured = structuredClone(params);
   const storeKey = await prepareMutableCronStoreKey(captured.storePath, context);
   const input = prepareCronQuarantineRegistration({ ...captured, storePath: storeKey });
@@ -35,7 +35,7 @@ export async function saveCronQuarantinedJobs(params: {
     context.admission.assertCurrent();
     context.maintenanceScope?.assertAdmission();
   };
-  await runAurotroneStateWorkerOperation(context, (scope) => {
+  await runMaxStateWorkerOperation(context, (scope) => {
     assertCurrent();
     return scope.execute({ type: "cron.registerQuarantine", input });
   });

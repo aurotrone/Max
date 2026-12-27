@@ -5,7 +5,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import {
   claimAgentRunDelegatedAuthority,
   releaseAgentRunDelegatedAuthority,
@@ -18,21 +18,21 @@ import {
 } from "../infra/exec-approvals-store.js";
 import { registerMcpToolApprovalBinding } from "../infra/mcp-tool-approval-binding.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { createGatewayAuxHandlers } from "./server-aux-handlers.js";
 import { createGatewayAuxHandlerTestParams } from "./server-aux-handlers.test-support.js";
 import { createPluginApprovalHandlers } from "./server-methods/plugin-approval.js";
 import type { GatewayRequestHandlerOptions } from "./server-methods/types.js";
 
 const auxiliaries: ReturnType<typeof createGatewayAuxHandlers>[] = [];
-let fixture: AurotroneTestState | undefined;
-const cfg: AurotroneConfig = {
+let fixture: MaxTestState | undefined;
+const cfg: MaxConfig = {
   agents: { entries: { main: {}, other: {} } },
   mcp: { servers: { "project.docs": { command: "docs-mcp" } } },
 };
@@ -51,7 +51,7 @@ beforeEach(async () => {
   if (fixture) {
     throw new Error("Previous auxiliary owner cleanup did not finish");
   }
-  fixture = await createAurotroneTestState({ label: "mcp-tool-grants" });
+  fixture = await createMaxTestState({ label: "mcp-tool-grants" });
   setRuntimeConfigSnapshot(cfg);
 });
 afterEach(async () => {
@@ -60,8 +60,8 @@ afterEach(async () => {
   }
   auxiliaries.length = 0;
   resetAgentRunRegistryForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   await fixture?.cleanup();
   fixture = undefined;
@@ -164,8 +164,8 @@ describe("gateway MCP tool grants", () => {
     expect(loadExecApprovalsReadOnly().agents).toEqual({ main: { mcpTools: [expected] } });
     expect(await aux.pluginApprovalManager.resolve(record.id, "allow-always")).toBe(false);
     await aux.stopOperatorInteractions();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     gateway();
     expect(loadExecApprovalsReadOnly().agents).toEqual({ main: { mcpTools: [expected] } });
     const approvedTool = {

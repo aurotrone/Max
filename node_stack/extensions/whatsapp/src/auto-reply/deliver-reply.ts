@@ -1,22 +1,22 @@
-import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { isChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import type { MarkdownTableMode } from "max/plugin-sdk/config-contracts";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
 import {
   buildOutboundMediaLoadOptions,
   resolveFfmpegBin,
   type OutboundMediaAccess,
-} from "aurotrone/plugin-sdk/media-runtime";
-import type { ChunkMode, ReplyPayload } from "aurotrone/plugin-sdk/reply-chunking";
+} from "max/plugin-sdk/media-runtime";
+import type { ChunkMode, ReplyPayload } from "max/plugin-sdk/reply-chunking";
 import {
   isReasoningReplyPayload,
   resolveTextChunksWithFallback,
   sendMediaWithLeadingCaption,
-} from "aurotrone/plugin-sdk/reply-payload";
+} from "max/plugin-sdk/reply-payload";
 import {
   hasExplicitReplyTarget,
   isSingleUseReplyToMode,
-} from "aurotrone/plugin-sdk/reply-reference";
-import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
+} from "max/plugin-sdk/reply-reference";
+import { loadWebMedia } from "max/plugin-sdk/web-media";
 import { withWhatsAppLogicalDeliveryActivity } from "../inbound/send-result.js";
 import type { AdmittedWebInboundMessage } from "../inbound/types.js";
 import {

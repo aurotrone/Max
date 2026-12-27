@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
 import { createOAuthRefreshCredential } from "./credential-fixtures.test-support.js";
 import * as fence from "./oauth-refresh-fence.js";
 import { isPendingOAuthRefreshFence } from "./oauth-refresh-marker.js";
@@ -125,7 +125,7 @@ it.each(["success", "failure"] as const)(
         );
         expect(commit).toHaveBeenCalledTimes(2);
         sqlite.closeAuthProfileReadPool();
-        closeAurotroneAgentDatabasesForTest();
+        closeMaxAgentDatabasesForTest();
         const persisted = read()[profileId];
         expect(persisted).toMatchObject({
           type: "oauth",

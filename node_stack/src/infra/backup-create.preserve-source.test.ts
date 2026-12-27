@@ -6,10 +6,10 @@ import path from "node:path";
 import * as tar from "tar/raw";
 import { beforeAll, expect, it } from "vitest";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { retireIdleAurotroneStateReadWorkers } from "../state/aurotrone-state-read-worker.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { retireIdleMaxStateReadWorkers } from "../state/max-state-read-worker.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { inspectDatabase } from "./backup-create-family.test-support.js";
 import { createBackupArchive } from "./backup-create.js";
@@ -19,7 +19,7 @@ import { captureRetainedNativeWorkerSource } from "./worker-native-lifecycle.js"
 
 beforeAll(async () => {
   const source = captureRetainedNativeWorkerSource({ runtimeGeneration: undefined });
-  expect(await retireIdleAurotroneStateReadWorkers(source)).toBe(true);
+  expect(await retireIdleMaxStateReadWorkers(source)).toBe(true);
   expect(await source.retireIdleBroker()).toBe(true);
 });
 
@@ -48,15 +48,15 @@ it.each(["WAL", "DELETE"] as const)(
   "preserves the active %s source family and row IDs while sanitizing the archive",
   isolatedBackupCase({ prefix: "bk-" })(async (state, mode) => {
     await state.writeConfig({ plugins: { enabled: false } });
-    const sourcePath = state.statePath("state/aurotrone.sqlite");
-    const source = openAurotroneStateDatabase({ env: state.env });
+    const sourcePath = state.statePath("state/max.sqlite");
+    const source = openMaxStateDatabase({ env: state.env });
     source.db.exec(`
       CREATE TABLE witness(value TEXT);
       INSERT INTO witness(rowid, value) VALUES (71, 'committed');
       INSERT INTO state_leases (scope, lease_key, owner, created_at, updated_at)
         VALUES ('synthetic-backup', 'witness', 'source', 1, 1);
     `);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const script = `const {DatabaseSync}=require("node:sqlite");
       const db=new DatabaseSync(process.argv[1]);
       db.exec("PRAGMA journal_mode=${mode}; PRAGMA wal_autocheckpoint=0;");
@@ -91,7 +91,7 @@ it.each(["WAL", "DELETE"] as const)(
       await tar.x({ file: archive.archivePath, cwd: extractDir });
       const stateAsset = archive.assets.find((asset) => asset.kind === "state")!;
       inspectDatabase(
-        path.join(extractDir, stateAsset.archivePath, "state/aurotrone.sqlite"),
+        path.join(extractDir, stateAsset.archivePath, "state/max.sqlite"),
         (db) => {
           expect(db.prepare("SELECT rowid, value FROM witness").all()).toEqual([
             { rowid: 71, value: mode === "WAL" ? "committed in WAL" : "committed" },

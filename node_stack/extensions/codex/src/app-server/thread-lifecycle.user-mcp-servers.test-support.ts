@@ -17,7 +17,7 @@ export function setupUserMcpServerTestHooks(): void {
       throw new Error("Codex MCP server tests require the shared extension runtime fixture");
     }
     await context.codexAttemptRuntime.start();
-    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-80814-"));
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-80814-"));
     resetCodexTestBindingStore();
   });
 
@@ -73,7 +73,7 @@ export async function writePolicyProbeServer(dir: string): Promise<string> {
     filePath,
     `import readline from "node:readline";
 import { appendFileSync } from "node:fs";
-if (process.env.AUROTRONE_POLICY_PROBE_STARTED) appendFileSync(process.env.AUROTRONE_POLICY_PROBE_STARTED, "started\\n");
+if (process.env.MAX_POLICY_PROBE_STARTED) appendFileSync(process.env.MAX_POLICY_PROBE_STARTED, "started\\n");
 const lines = readline.createInterface({ input: process.stdin });
 const send = (id, result) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id, result }) + "\\n");
 lines.on("line", (line) => {

@@ -2,9 +2,9 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { TranscriptsStore } from "../transcripts/store.js";
 import type { TranscriptUtterance } from "../transcripts/types.js";
 import {
@@ -19,16 +19,16 @@ type UtteranceHandler = (row: TranscriptUtterance) => void;
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.useRealTimers();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     cleanup();
   }),
 );
 
 it("retains provenance on existing utterance rows and subscriber replay, not on pending or observation-only revisions", async () => {
   vi.useFakeTimers({ now: new Date("2026-09-01T00:00:00.000Z") });
-  const stateDir = tempDirs.make("aurotrone-meeting-provenance-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const stateDir = tempDirs.make("max-meeting-provenance-");
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const makeStore = () => new TranscriptsStore(path.join(stateDir, "transcripts"), { env });
   const store = makeStore();
   const provenance = testMeetingObservation();
@@ -124,8 +124,8 @@ it("retains provenance on existing utterance rows and subscriber replay, not on 
   }
 
   vi.useRealTimers();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   const reopened = makeStore();
   const descriptor = await reopened.readSession(session.id);
   expect(descriptor?.stoppedAt).toBeDefined();

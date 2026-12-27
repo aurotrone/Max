@@ -2,7 +2,7 @@ import { existsSync, rmSync } from "node:fs";
 import { Server } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
 
-const gate = process.env.AUROTRONE_QA_MCP_STARTUP_GATE;
+const gate = process.env.MAX_QA_MCP_STARTUP_GATE;
 const port = Number(process.argv[process.argv.indexOf("--port") + 1]);
 if (gate && port) {
   const emit = Server.prototype.emit;

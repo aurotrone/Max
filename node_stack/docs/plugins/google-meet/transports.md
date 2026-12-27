@@ -16,8 +16,8 @@ A full Gateway or model API key is not required inside a macOS VM just to give i
 
 | Runs where           | What                                                                                            |
 | -------------------- | ----------------------------------------------------------------------------------------------- |
-| Gateway host         | Aurotrone Gateway, agent workspace, model/API keys, realtime provider, Google Meet plugin config |
-| Parallels macOS VM   | Aurotrone CLI/node host, Chrome, SoX, BlackHole 2ch, a Chrome profile signed in to Google        |
+| Gateway host         | Max Gateway, agent workspace, model/API keys, realtime provider, Google Meet plugin config |
+| Parallels macOS VM   | Max CLI/node host, Chrome, SoX, BlackHole 2ch, a Chrome profile signed in to Google        |
 | Not needed in the VM | Gateway service, agent config, model provider setup                                             |
 
 Install VM dependencies, reboot, verify:
@@ -32,31 +32,31 @@ command -v sox
 Install the plugin in the VM, where it is enabled by default, and start the node host:
 
 ```bash
-aurotrone plugins install @aurotrone/google-meet
-aurotrone node run --host <gateway-host> --port 18789 --display-name parallels-macos
+max plugins install @max/google-meet
+max node run --host <gateway-host> --port 18789 --display-name parallels-macos
 ```
 
 If `<gateway-host>` is a LAN IP without TLS, opt in for that trusted private network:
 
 ```bash
-AUROTRONE_ALLOW_INSECURE_PRIVATE_WS=1 \
-  aurotrone node run --host <gateway-lan-ip> --port 18789 --display-name parallels-macos
+MAX_ALLOW_INSECURE_PRIVATE_WS=1 \
+  max node run --host <gateway-lan-ip> --port 18789 --display-name parallels-macos
 ```
 
-Use the same flag when installing as a LaunchAgent (it is process environment, stored in the LaunchAgent environment when present on the install command, not an `aurotrone.json` setting):
+Use the same flag when installing as a LaunchAgent (it is process environment, stored in the LaunchAgent environment when present on the install command, not an `max.json` setting):
 
 ```bash
-AUROTRONE_ALLOW_INSECURE_PRIVATE_WS=1 \
-  aurotrone node install --host <gateway-lan-ip> --port 18789 --display-name parallels-macos --force
-aurotrone node restart
+MAX_ALLOW_INSECURE_PRIVATE_WS=1 \
+  max node install --host <gateway-lan-ip> --port 18789 --display-name parallels-macos --force
+max node restart
 ```
 
 Approve the node from the Gateway host, then confirm it advertises both `googlemeet.chrome` and browser capability/`browser.proxy`:
 
 ```bash
-aurotrone devices list
-aurotrone devices approve <requestId>
-aurotrone nodes status
+max devices list
+max devices approve <requestId>
+max nodes status
 ```
 
 Route Meet through that node:
@@ -75,7 +75,7 @@ Route Meet through that node:
         config: {
           defaultTransport: "chrome-node",
           chrome: {
-            guestName: "Aurotrone Agent",
+            guestName: "Max Agent",
             autoJoin: true,
             reuseExistingTab: true,
           },
@@ -92,40 +92,40 @@ Route Meet through that node:
 Now join normally from the Gateway host:
 
 ```bash
-aurotrone googlemeet join https://meet.google.com/abc-defg-hij
+max googlemeet join https://meet.google.com/abc-defg-hij
 ```
 
 For a one-command smoke test that creates or reuses a session, speaks a known phrase, and prints session health:
 
 ```bash
-aurotrone googlemeet test-speech https://meet.google.com/abc-defg-hij
+max googlemeet test-speech https://meet.google.com/abc-defg-hij
 ```
 
 During realtime join, browser automation fills the guest name, clicks Join/Ask to join, and accepts Meet's first-run "Use microphone" prompt when it appears (or "Continue without microphone" during observe-only join and browser-only meeting creation). If the profile is signed out, Meet is waiting for host admission, Chrome needs mic/camera permission, or Meet is stuck on an unresolved prompt, the result includes `manualAction: { reason, message }`. Stop retrying, report that message plus `browserUrl`/`browserTitle`, and retry only after the manual action completes.
 
-If `chromeNode.node` is omitted, Aurotrone auto-selects only when exactly one connected node advertises both `googlemeet.chrome` and browser control; pin `chromeNode.node` (node id, display name, or remote IP) when several capable nodes are connected.
+If `chromeNode.node` is omitted, Max auto-selects only when exactly one connected node advertises both `googlemeet.chrome` and browser control; pin `chromeNode.node` (node id, display name, or remote IP) when several capable nodes are connected.
 
 ### Common failure checks
 
 | Symptom                                                  | Fix                                                                                                                                                                                                                                                                                   |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Configured Google Meet node ... is not usable: offline` | The pinned node is known but unavailable. Report the setup blocker; do not silently fall back to another transport unless asked.                                                                                                                                                      |
-| `No connected Google Meet-capable node`                  | Install `npm:@aurotrone/google-meet` in the VM, run `aurotrone plugins enable browser`, start `aurotrone node run`, and approve pairing. If Google Meet was explicitly disabled, enable it too. Confirm `gateway.nodes.commands.allow` includes `googlemeet.chrome` and `browser.proxy`. |
+| `No connected Google Meet-capable node`                  | Install `npm:@max/google-meet` in the VM, run `max plugins enable browser`, start `max node run`, and approve pairing. If Google Meet was explicitly disabled, enable it too. Confirm `gateway.nodes.commands.allow` includes `googlemeet.chrome` and `browser.proxy`. |
 | `BlackHole 2ch audio device not found`                   | On macOS, install `blackhole-2ch` on the host being checked and reboot.                                                                                                                                                                                                               |
 | `PipeWire-Pulse is unavailable`                          | On Linux, start the desktop user's `pipewire-pulse` service and install `pulseaudio-utils`; do not run the node as root or outside the Chrome user's audio session.                                                                                                                   |
-| Chrome opens but cannot join                             | Sign in to the browser profile in the VM, or keep `chrome.guestName` set. Guest auto-join uses Aurotrone browser automation through the node browser proxy; point the node's `browser.defaultProfile` (or a named existing-session profile) at the profile you want.                   |
-| Duplicate Meet tabs                                      | Leave `chrome.reuseExistingTab: true`. Aurotrone activates an existing tab for the same URL, and creation reuses an in-progress `.../new` or Google account prompt tab, before opening another.                                                                                        |
-| No audio                                                 | Route Meet mic/speaker through the virtual audio path used by Aurotrone; use separate virtual devices or Loopback-style routing for clean duplex audio.                                                                                                                                |
+| Chrome opens but cannot join                             | Sign in to the browser profile in the VM, or keep `chrome.guestName` set. Guest auto-join uses Max browser automation through the node browser proxy; point the node's `browser.defaultProfile` (or a named existing-session profile) at the profile you want.                   |
+| Duplicate Meet tabs                                      | Leave `chrome.reuseExistingTab: true`. Max activates an existing tab for the same URL, and creation reuses an in-progress `.../new` or Google account prompt tab, before opening another.                                                                                        |
+| No audio                                                 | Route Meet mic/speaker through the virtual audio path used by Max; use separate virtual devices or Loopback-style routing for clean duplex audio.                                                                                                                                |
 
 ## Install notes
 
-The Chrome talk-back default uses host audio tools that Aurotrone does not bundle or redistribute:
+The Chrome talk-back default uses host audio tools that Max does not bundle or redistribute:
 
 - `sox`: command-line audio utility. The plugin issues explicit CoreAudio device commands for the default 24 kHz PCM16 audio bridge.
 - `blackhole-2ch`: macOS virtual audio driver providing the `BlackHole 2ch` device Chrome/Meet route through.
-- `pactl`, `pacat`, and `parec`: Linux PulseAudio utilities used against PipeWire-Pulse to provision and stream through `Aurotrone Meeting Audio`.
+- `pactl`, `pacat`, and `parec`: Linux PulseAudio utilities used against PipeWire-Pulse to provision and stream through `Max Meeting Audio`.
 
-SoX is licensed `LGPL-2.0-only AND GPL-2.0-only`; BlackHole is GPL-3.0. If you build an installer or appliance that bundles BlackHole with Aurotrone, review BlackHole's upstream licensing or get a separate license from Existential Audio.
+SoX is licensed `LGPL-2.0-only AND GPL-2.0-only`; BlackHole is GPL-3.0. If you build an installer or appliance that bundles BlackHole with Max, review BlackHole's upstream licensing or get a separate license from Existential Audio.
 
 ## Transports
 
@@ -137,18 +137,18 @@ SoX is licensed `LGPL-2.0-only AND GPL-2.0-only`; BlackHole is GPL-3.0. If you b
 
 ### Chrome
 
-Opens the Meet URL through Aurotrone browser control and joins as the signed-in Aurotrone browser profile. For talk-back modes, the plugin checks or provisions the host's native virtual-audio backend before browser work. Local Chrome also runs any configured audio bridge health command at this point; `chrome-node` runs that check on the node when starting its bridge. The talk-back bridge starts only after browser health confirms virtual input/output audio routing. For local Chrome, pick the profile with `browser.defaultProfile`; `chrome.browserProfile` is passed to `chrome-node` hosts instead.
+Opens the Meet URL through Max browser control and joins as the signed-in Max browser profile. For talk-back modes, the plugin checks or provisions the host's native virtual-audio backend before browser work. Local Chrome also runs any configured audio bridge health command at this point; `chrome-node` runs that check on the node when starting its bridge. The talk-back bridge starts only after browser health confirms virtual input/output audio routing. For local Chrome, pick the profile with `browser.defaultProfile`; `chrome.browserProfile` is passed to `chrome-node` hosts instead.
 
 ```bash
-aurotrone googlemeet join https://meet.google.com/abc-defg-hij --transport chrome
-aurotrone googlemeet join https://meet.google.com/abc-defg-hij --transport chrome-node
+max googlemeet join https://meet.google.com/abc-defg-hij --transport chrome
+max googlemeet join https://meet.google.com/abc-defg-hij --transport chrome-node
 ```
 
 With generated input commands, the shared browser bridge captures participant playback separately from assistant output. The native backend injects assistant audio into Meet's virtual microphone and captures that injection for waveform verification. Remote playback is kept off the microphone bus, and the same path runs locally or on a paired node. Explicit `chrome.audioInputCommand` overrides retain their configured provider-input path. Live requires managed isolated capture, so remove an input override before selecting it. If the required native backend or browser capture is unavailable, the join fails with an audio-path error.
 
 For Meet pages that render participant audio directly through WebAudio, browser control observes the playback graph before the page initializes it. A restored pre-join tab reloads once to install this observation. An already active call is never automatically reloaded: if managed capture reports that playback observation must start before page audio initialization, leave that call and retry joining. Custom input commands retain their own capture path. Capture excludes contexts containing microphone or DOM media sources, isolates playback from the virtual microphone bus, and restores the original speaker sink when capture stops.
 
-If startup fails after Aurotrone acquires a command-pair audio bridge, it attempts to stop that bridge before rolling back a tab opened by the failed join. This startup cleanup leaves reused or adopted tabs, including `chrome.launch: false` sessions, untouched. Node cleanup targets the returned bridge ID; if node startup fails before returning an ID, the Gateway cannot guarantee remote bridge cleanup. External bridge commands manage their own process lifecycle.
+If startup fails after Max acquires a command-pair audio bridge, it attempts to stop that bridge before rolling back a tab opened by the failed join. This startup cleanup leaves reused or adopted tabs, including `chrome.launch: false` sessions, untouched. Node cleanup targets the returned bridge ID; if node startup fails before returning an ID, the Gateway cannot guarantee remote bridge cleanup. External bridge commands manage their own process lifecycle.
 
 ### Twilio
 
@@ -176,7 +176,7 @@ Enable Voice Call on the Gateway host, not the Chrome node:
           realtime: {
             enabled: true,
             provider: "google",
-            instructions: "Join this Google Meet as an Aurotrone agent. Be brief.",
+            instructions: "Join this Google Meet as an Max agent. Be brief.",
             toolPolicy: "safe-read-only",
             providers: {
               google: {
@@ -195,7 +195,7 @@ Enable Voice Call on the Gateway host, not the Chrome node:
 }
 ```
 
-Provide Twilio credentials through environment to keep secrets out of `aurotrone.json`:
+Provide Twilio credentials through environment to keep secrets out of `max.json`:
 
 ```bash
 export TWILIO_ACCOUNT_SID=AC...
@@ -209,15 +209,15 @@ Use `realtime.provider: "openai"` with `OPENAI_API_KEY` instead if OpenAI is the
 Plugin enablement and config changes apply automatically with the default hybrid reload mode (see [Hot reload](/gateway/configuration/hot-reload)). If you changed the Gateway's process environment, restart it with those variables available. Verify:
 
 ```bash
-aurotrone config validate
-aurotrone plugins list | grep -E 'google-meet|voice-call'
-aurotrone googlemeet setup
+max config validate
+max plugins list | grep -E 'google-meet|voice-call'
+max googlemeet setup
 ```
 
 When Twilio delegation is wired, `googlemeet setup` includes `twilio-voice-call-plugin`, `twilio-voice-call-credentials`, and `twilio-voice-call-webhook` checks.
 
 ```bash
-aurotrone googlemeet join https://meet.google.com/abc-defg-hij \
+max googlemeet join https://meet.google.com/abc-defg-hij \
   --transport twilio \
   --dial-in-number +15551234567 \
   --pin 123456
@@ -226,7 +226,7 @@ aurotrone googlemeet join https://meet.google.com/abc-defg-hij \
 Use `--dtmf-sequence` for a custom sequence, with leading `w` or commas for a pause before the PIN:
 
 ```bash
-aurotrone googlemeet join https://meet.google.com/abc-defg-hij \
+max googlemeet join https://meet.google.com/abc-defg-hij \
   --transport twilio \
   --dial-in-number +15551234567 \
   --dtmf-sequence ww123456#

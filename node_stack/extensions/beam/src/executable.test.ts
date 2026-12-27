@@ -43,7 +43,7 @@ it("refuses missing and altered executables at the correct installation path", a
   const dir = await mkdtemp(path.join(tmpdir(), "beam checksum "));
   try {
     const opts = { platform: "linux", arch: "x64", release } as const;
-    await expect(createBeamExecutableResolver(dir, opts)()).rejects.toThrow("Reinstall Aurotrone");
+    await expect(createBeamExecutableResolver(dir, opts)()).rejects.toThrow("Reinstall Max");
     const bin = path.join(dir, "native", "linux-x64", "beam-clean");
     await mkdir(path.dirname(bin), { recursive: true });
     await writeFile(bin, Buffer.alloc(content.length), { mode: 0o755 });

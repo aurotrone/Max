@@ -2,8 +2,8 @@ import {
   hasSensitiveUrlHintTag,
   isSensitiveUrlConfigPath,
   redactSensitiveUrlLikeString,
-} from "@aurotrone/net-policy/redact-sensitive-url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/net-policy/redact-sensitive-url";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { CHANNEL_IDS } from "../channels/ids.js";
 import { getAtPath, parseConfigSetPath, parseConfigSetValue } from "../cli/config-cli-path.js";
 import { isKernelOwnedChannelConfigKey } from "../config/channel-config-keys.js";
@@ -28,7 +28,7 @@ import {
 } from "../config/schema.js";
 import { findWildcardHintMatch } from "../config/schema.shared.js";
 import { isSensitiveConfigPath } from "../config/sensitive-paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   coerceSecretRef,
   hasLegacySecretRefExtraFields,
@@ -58,7 +58,7 @@ import { parseConfigPathArrayIndex } from "../shared/path-array-index.js";
 import type { SystemAgentOperation } from "./operation-types.js";
 
 type SystemAgentConfigRedactionSource = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   valid?: boolean;
 };
 
@@ -132,7 +132,7 @@ const metadataConfigRedaction = new WeakMap<
 
 function resolveMetadataConfigRedaction(
   snapshot: PluginMetadataSnapshot,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): SystemAgentConfigRedactionMetadata {
   const byConfig =
     metadataConfigRedaction.get(snapshot) ??

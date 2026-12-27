@@ -50,10 +50,10 @@ const prepareWorkers = vi.fn(async () => {
   throw new Error("The coordinator must leave worker preparation to its borrowers");
 });
 const env = {
-  AUROTRONE_UI_E2E_RUN_DESKTOP: "true",
-  AUROTRONE_VITEST_INCLUDE_FILE: "/selected-tests.json",
-  AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE: "/selected-after-shard.json",
-  AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT: "/cache",
+  MAX_UI_E2E_RUN_DESKTOP: "true",
+  MAX_VITEST_INCLUDE_FILE: "/selected-tests.json",
+  MAX_VITEST_POST_SHARD_INCLUDE_FILE: "/selected-after-shard.json",
+  MAX_VITEST_FS_MODULE_CACHE_ROOT: "/cache",
 };
 const safeReceipt = {
   cleanup: { joined: true, unjoinedWork: false, testOwnersClosed: true, listenersClosed: true },
@@ -137,15 +137,15 @@ it.each([
   expect(managed).toHaveBeenCalledTimes(2);
   const [serialCall, desktopCall] = managed.mock.calls.map(([call]) => call);
   if (process.platform !== "win32") {
-    expect(serialCall?.env?.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH).not.toBe(
-      desktopCall?.env?.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH,
+    expect(serialCall?.env?.MAX_VITEST_FS_MODULE_CACHE_PATH).not.toBe(
+      desktopCall?.env?.MAX_VITEST_FS_MODULE_CACHE_PATH,
     );
   }
-  expect(serialCall?.env?.AUROTRONE_VITEST_INCLUDE_FILE).toBe("/selected-tests.json");
+  expect(serialCall?.env?.MAX_VITEST_INCLUDE_FILE).toBe("/selected-tests.json");
   expect(serialCall?.args?.[serialCall.args.indexOf("--maxWorkers") + 1]).toBe("1");
-  expect(desktopCall?.env).not.toHaveProperty("AUROTRONE_VITEST_INCLUDE_FILE");
-  expect(desktopCall?.env).not.toHaveProperty("AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE");
-  expect(desktopCall?.env?.AUROTRONE_VITEST_MAX_WORKERS).toBe("1");
+  expect(desktopCall?.env).not.toHaveProperty("MAX_VITEST_INCLUDE_FILE");
+  expect(desktopCall?.env).not.toHaveProperty("MAX_VITEST_POST_SHARD_INCLUDE_FILE");
+  expect(desktopCall?.env?.MAX_VITEST_MAX_WORKERS).toBe("1");
   desktop.resolve(0);
   await receiptRead.promise;
   expect(managed).toHaveBeenCalledTimes(2);
@@ -227,8 +227,8 @@ it.each(["one worker", "owned cache", "no desktop"])("preserves the %s fallback"
   );
   const selectedEnv = {
     ...env,
-    ...(mode === "owned cache" ? { AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: "/owned" } : {}),
-    ...(mode === "no desktop" ? { AUROTRONE_UI_E2E_RUN_DESKTOP: "false" } : {}),
+    ...(mode === "owned cache" ? { MAX_VITEST_FS_MODULE_CACHE_PATH: "/owned" } : {}),
+    ...(mode === "no desktop" ? { MAX_UI_E2E_RUN_DESKTOP: "false" } : {}),
   };
   const running = runRealGatewayUiTests([], selectedEnv);
   expect(managed).toHaveBeenCalledTimes(1);
@@ -243,7 +243,7 @@ it.each(["one worker", "owned cache", "no desktop"])("preserves the %s fallback"
   if (mode === "owned cache") {
     expect(
       managed.mock.calls.every(
-        ([call]) => call.env?.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH === "/owned",
+        ([call]) => call.env?.MAX_VITEST_FS_MODULE_CACHE_PATH === "/owned",
       ),
     ).toBe(true);
   }

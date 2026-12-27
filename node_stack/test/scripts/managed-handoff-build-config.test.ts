@@ -14,7 +14,7 @@ import {
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { readProcessIdentity } from "@aurotrone/proc-safe/identity";
+import { readProcessIdentity } from "@max/proc-safe/identity";
 import type { InlineConfig } from "tsdown";
 import { afterEach, expect, it, vi } from "vitest";
 import { collectPackageDistImportErrors } from "../../scripts/lib/package-dist-imports.mjs";
@@ -112,7 +112,7 @@ it.each(
   if (!config) {
     throw new Error("Missing production managed handoff build config");
   }
-  const root = realpathSync(tempDirs.make("aurotrone-handoff-build-"));
+  const root = realpathSync(tempDirs.make("max-handoff-build-"));
   const outDir = path.join(root, "build");
   const directory = path.join(root, "stage");
   const control = path.join(root, "authority");
@@ -127,8 +127,8 @@ it.each(
     TMPDIR: control,
     TMP: control,
     TEMP: control,
-    AUROTRONE_STATE_DIR: path.join(control, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(control, "state", "aurotrone.json"),
+    MAX_STATE_DIR: path.join(control, "state"),
+    MAX_CONFIG_PATH: path.join(control, "state", "max.json"),
     SystemRoot: process.env.SystemRoot,
     WINDIR: process.env.WINDIR,
   });
@@ -162,7 +162,7 @@ it.each(
     );
     const helperName = "windows-security-helper.exe";
     const publishedHelper = readFileSync(
-      path.join(packageDir("@aurotrone/fs-safe"), "dist", helperName),
+      path.join(packageDir("@max/fs-safe"), "dist", helperName),
     );
     expect(readFileSync(path.join(outDir, helperName))).toEqual(publishedHelper);
     const packageFiles = globSync("**/*", { cwd: outDir })
@@ -195,7 +195,7 @@ it.each(
       expect(manifest.outputs[helperName]).toBe(helperHash);
       if (manifest.cacheSignature) {
         for (const file of [`dist/${helperName}`, "package.json"]) {
-          const source = realpathSync(path.join(packageDir("@aurotrone/fs-safe"), file));
+          const source = realpathSync(path.join(packageDir("@max/fs-safe"), file));
           expect(manifest.inputs[source]).toBe(sha256(readFileSync(source)));
         }
       }
@@ -220,14 +220,14 @@ it.each(
         const fixture = await createPackageSwapFixture(base);
         const nativeModules = path.join(fixture.packageRoot, "node_modules");
         if (freebsd && !existsSync(nativeModules)) {
-          const procSafe = realpathSync(packageDir("@aurotrone/proc-safe"));
-          const platformName = `@aurotrone/proc-safe-freebsd-${process.arch}`;
+          const procSafe = realpathSync(packageDir("@max/proc-safe"));
+          const platformName = `@max/proc-safe-freebsd-${process.arch}`;
           const addon = path.dirname(
             createRequire(path.join(procSafe, "package.json")).resolve(
               `${platformName}/package.json`,
             ),
           );
-          cpSync(procSafe, path.join(nativeModules, "@aurotrone", "proc-safe"), {
+          cpSync(procSafe, path.join(nativeModules, "@max", "proc-safe"), {
             recursive: true,
           });
           cpSync(realpathSync(addon), path.join(nativeModules, platformName), {

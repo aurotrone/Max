@@ -2,8 +2,8 @@ import type { Command } from "commander";
 import {
   normalizeOptionalString,
   readStringValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { shortenHomePath } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { shortenHomePath } from "max/plugin-sdk/text-utility-runtime";
 import type { BrowserActRequest } from "../../browser/client-actions.types.js";
 import { resolveExistingUploadPaths } from "../../browser/paths.js";
 import { registerBrowserResizeCommand } from "../browser-cli-resize.js";
@@ -294,7 +294,7 @@ export function registerBrowserActionInputCommands(
     .description("Arm file upload for the next file chooser")
     .argument(
       "<paths...>",
-      "File paths to upload from Aurotrone temp uploads or managed inbound media (e.g. /tmp/aurotrone/uploads/file.pdf or media://inbound/<id>)",
+      "File paths to upload from Max temp uploads or managed inbound media (e.g. /tmp/max/uploads/file.pdf or media://inbound/<id>)",
     )
     .option("--ref <ref>", "Ref id from snapshot to click after arming")
     .option("--input-ref <ref>", "Ref id for <input type=file> to set directly")
@@ -330,7 +330,7 @@ export function registerBrowserActionInputCommands(
     .description("Wait for the next download (and save it)")
     .argument(
       "[path]",
-      "Save path within aurotrone temp downloads dir (default: /tmp/aurotrone/downloads/...; fallback: os.tmpdir()/aurotrone/downloads/...)",
+      "Save path within max temp downloads dir (default: /tmp/max/downloads/...; fallback: os.tmpdir()/max/downloads/...)",
     )
     .option("--target-id <id>", BROWSER_TAB_REFERENCE_HELP)
     .option(
@@ -354,7 +354,7 @@ export function registerBrowserActionInputCommands(
     .argument("<ref>", "Ref id from snapshot to click")
     .argument(
       "<path>",
-      "Save path within aurotrone temp downloads dir (e.g. report.pdf or /tmp/aurotrone/downloads/report.pdf)",
+      "Save path within max temp downloads dir (e.g. report.pdf or /tmp/max/downloads/report.pdf)",
     )
     .option("--target-id <id>", BROWSER_TAB_REFERENCE_HELP)
     .option(

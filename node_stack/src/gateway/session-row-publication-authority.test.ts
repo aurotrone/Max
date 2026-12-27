@@ -9,7 +9,7 @@ import {
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { createGatewayConnectionState } from "./server-connection-state.js";
 import { dispatchProfile } from "./server/client-fixtures.test-support.js";
@@ -26,7 +26,7 @@ it.each(["child and swarm links", "sharing role", "incognito"] as const)(
   async (restriction) => {
     const now = 1_000_000;
     using _ = vi.spyOn(Date, "now").mockReturnValue(now);
-    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = rolePolicyConfig();
       cfg.agents = { defaults: { model: { primary: "openai/gpt-5.4" } } };
       cfg.gateway!.roles!.definitions.admin = {

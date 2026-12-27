@@ -156,8 +156,8 @@ describe("config form integrity", () => {
     expect(addCode.disabled).toBe(false);
     addCode.click();
     const codeDraftHost = expectElement(
-      codes.querySelector<HTMLElement>("aurotrone-config-form-collection-draft"),
-      "aurotrone-config-form-collection-draft",
+      codes.querySelector<HTMLElement>("max-config-form-collection-draft"),
+      "max-config-form-collection-draft",
     );
     flush();
     const codeDraft = expectElement(
@@ -273,8 +273,8 @@ describe("config form integrity", () => {
       const addEntry = button(container, "Add");
       addEntry.click();
       const draftHost = expectElement(
-        container.querySelector<HTMLElement>("aurotrone-config-form-collection-draft"),
-        "aurotrone-config-form-collection-draft",
+        container.querySelector<HTMLElement>("max-config-form-collection-draft"),
+        "max-config-form-collection-draft",
       );
       flush();
       const draft = expectElement(

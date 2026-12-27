@@ -7,9 +7,9 @@ import type { ProviderPlugin } from "../../src/plugins/types.js";
 import accountRows from "../fixtures/model-catalog/muse-meta-expected.json" with { type: "json" };
 import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-provider-builders.js";
 
-const profileId = "aurotrone/meta-muse-spark-standard";
-const embeddedProfileId = "aurotrone/meta-embedded-spark-standard";
-const embeddedMaxProfileId = "aurotrone/meta-embedded-max-capable";
+const profileId = "max/meta-muse-spark-standard";
+const embeddedProfileId = "max/meta-embedded-spark-standard";
+const embeddedMaxProfileId = "max/meta-embedded-max-capable";
 const high = { requestedLevel: "high", level: "high", supported: true };
 const selectedHigh = { ...high, requestedProfileDefault: true };
 const off = { requestedLevel: "off", level: "off", supported: true };
@@ -34,11 +34,11 @@ it.each(models)("selects the shared Muse reasoning default for $modelId", ({ mod
   const { resolved } = prepareCandidateModelProfile(route).modelProfile;
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["max/base", profileId]);
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toStrictEqual({ level: "high" });
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "aurotrone/built-in",
+    packIdentity: "max/built-in",
     inherited: false,
   });
 });
@@ -108,7 +108,7 @@ it.each([
     expectedProfile: embeddedMaxProfileId,
   })),
 ])("selects the registered embedded default for $modelId", ({ modelId, expectedProfile }) => {
-  const route = { ...nativeRoute(modelId), runtime: "aurotrone" };
+  const route = { ...nativeRoute(modelId), runtime: "max" };
   const preparedModelProfile = prepareCandidateModelProfile(route);
   expect(preparedModelProfile.modelProfile.resolved).toMatchObject({
     profileId: expectedProfile,
@@ -132,7 +132,7 @@ it.each([
   for (const [named, expected] of [
     [embeddedProfileId, selectedHigh],
     [embeddedMaxProfileId, selectedHigh],
-    ["aurotrone/base", high],
+    ["max/base", high],
   ] as const) {
     const config = { agents: { defaults: { modelProfile: named } } };
     const chosen = prepareCandidateModelProfile({ ...route, config });
@@ -190,9 +190,9 @@ it.each([
 
 it("keeps account-only and unknown embedded rows on their existing fallback", () => {
   for (const id of ["muse-wonder-full-1.0", "muse-spark-1.2-preview"]) {
-    const route = { ...nativeRoute(id), runtime: "aurotrone" };
+    const route = { ...nativeRoute(id), runtime: "max" };
     expect(prepareCandidateModelProfile(route).modelProfile.resolved.profileId).toBe(
-      "aurotrone/base",
+      "max/base",
     );
     const input = {
       cfg: {},
@@ -229,8 +229,8 @@ it("keeps the Muse login model, Wonder and unrelated routes separate", () => {
     "meta/muse-spark-1.3",
   );
   for (const [modelId, expected] of [
-    ["muse-spark-1.3", "aurotrone/meta-muse-spark-1-3"],
-    ["muse-wonder-1.0", "aurotrone/meta-muse-wonder-1-0"],
+    ["muse-spark-1.3", "max/meta-muse-spark-1-3"],
+    ["muse-wonder-1.0", "max/meta-muse-wonder-1-0"],
   ] as const) {
     expect(prepareCandidateModelProfile(nativeRoute(modelId)).modelProfile.resolved.profileId).toBe(
       expected,
@@ -245,6 +245,6 @@ it("keeps the Muse login model, Wonder and unrelated routes separate", () => {
     { ...route, provider: "openrouter" },
   ]) {
     const { resolved } = prepareCandidateModelProfile(other).modelProfile;
-    expect(resolved.profileId, JSON.stringify(other)).toBe("aurotrone/base");
+    expect(resolved.profileId, JSON.stringify(other)).toBe("max/base");
   }
 });

@@ -1,5 +1,5 @@
 import type { SQLInputValue } from "node:sqlite";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
@@ -12,13 +12,13 @@ import type {
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import * as workerStore from "../../infra/sqlite-worker-store.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { persistSessionTranscriptTurn } from "./session-accessor.transcript-turn.js";
 import { useReconcileWorkerObserver } from "./session-transcript-reconcile.test-support.js";
 
@@ -83,7 +83,7 @@ export function seedScanBacklog(db: SqlConnection, sessionKey: string) {
 }
 
 export function reconcileScope(stateDir: string, sessionId: string) {
-  const options = { agentId: "main", env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
+  const options = { agentId: "main", env: { ...process.env, MAX_STATE_DIR: stateDir } };
   return { options, scope: { ...options, sessionId, sessionKey: `agent:main:${sessionId}` } };
 }
 
@@ -102,12 +102,12 @@ export async function seedTranscript(
 }
 
 export async function closeReconcileDatabases(stateDir?: string) {
-  await closeAurotroneAgentDatabasesAsync(stateDir);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync(stateDir);
+  await closeMaxStateDatabaseAsync();
 }
 
 export function readAgentDatabaseLeaseIds(pathname: string, env?: NodeJS.ProcessEnv): string[] {
-  return openAurotroneStateDatabase({ env })
+  return openMaxStateDatabase({ env })
     .db.prepare(
       "SELECT lease_id FROM agent_database_leases WHERE owner_pid = ? AND path = ? ORDER BY lease_id",
     )
@@ -134,8 +134,8 @@ export function observeCanonicalWriterLeases() {
 }
 
 export function acquireReconcileGatewayOwner(
-  context: AurotroneStateWorkerContext,
-  state: AurotroneTestState,
+  context: MaxStateWorkerContext,
+  state: MaxTestState,
   owned: boolean,
 ) {
   return owned

@@ -1,9 +1,9 @@
 import { assert, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 import { validateConfigObject } from "./validation.js";
 
 const dockerEnv = { env: { SYNTHETIC_VALUE: "synthetic-first\nsynthetic-second" } };
-const validateAgents = (agents: AurotroneConfig["agents"]) => validateConfigObject({ agents });
+const validateAgents = (agents: MaxConfig["agents"]) => validateConfigObject({ agents });
 
 describe("sandbox container environment validation", () => {
   it.each([
@@ -28,7 +28,7 @@ describe("sandbox container environment validation", () => {
       "single-line",
       "NUL",
       "line-delimited",
-      "aurotrone doctor",
+      "max doctor",
       "manual remediation",
       "SSH/OpenShell",
       key === "SYNTHETIC-BAD-NAME" ? "Rename key" : "mounted file or custom image",

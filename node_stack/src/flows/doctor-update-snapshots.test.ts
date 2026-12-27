@@ -3,16 +3,16 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import {
   createDoctorHealthFlowContext,
   resolveDoctorHealthContributions,
 } from "./doctor-health-contributions.test-support.js";
 import type { HealthFinding } from "./health-checks.js";
 
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: vi.fn(),
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRoot: vi.fn(),
 }));
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
@@ -31,19 +31,19 @@ function warningMessage(findings: readonly HealthFinding[] | undefined) {
 }
 
 function packageRoot(...segments: string[]) {
-  vi.mocked(resolveAurotronePackageRoot).mockResolvedValue(path.join(globalRoot, ...segments));
+  vi.mocked(resolveMaxPackageRoot).mockResolvedValue(path.join(globalRoot, ...segments));
 }
 
 beforeEach(async () => {
   globalRoot = path.join(dirs.make("snapshots-"), "operator's prefix", "lib", "node_modules");
-  await fs.mkdir(path.join(globalRoot, "aurotrone"), { recursive: true });
-  packageRoot("aurotrone");
+  await fs.mkdir(path.join(globalRoot, "max"), { recursive: true });
+  packageRoot("max");
 });
 
 afterEach(() => vi.restoreAllMocks());
 
 async function snapshot(name: string, bytes: number, separator = ".") {
-  const directory = path.join(globalRoot, `.aurotrone${separator}package-backup-${name}.databases`);
+  const directory = path.join(globalRoot, `.max${separator}package-backup-${name}.databases`);
   await fs.mkdir(path.join(directory, "nested"), { recursive: true });
   await fs.writeFile(path.join(directory, "nested", "state.sqlite"), Buffer.alloc(bytes));
   return directory;
@@ -52,11 +52,11 @@ async function snapshot(name: string, bytes: number, separator = ".") {
 it("reports dotted and retired dashed snapshots with sizes and quoted commands, without repair", async () => {
   const first = await snapshot("1-100", 1024);
   const second = await snapshot("2-200", 2048, "-");
-  await fs.mkdir(path.join(globalRoot, ".aurotrone.package-backup-unrelated"));
+  await fs.mkdir(path.join(globalRoot, ".max.package-backup-unrelated"));
   await fs.mkdir(path.join(globalRoot, "unrelated.databases"));
-  await fs.writeFile(path.join(globalRoot, ".aurotrone.package-backup-file.databases"), "ignore");
+  await fs.writeFile(path.join(globalRoot, ".max.package-backup-file.databases"), "ignore");
   await fs.symlink(second, path.join(first, "linked-snapshot"), "dir");
-  await fs.symlink(second, path.join(globalRoot, ".aurotrone.package-backup-link.databases"), "dir");
+  await fs.symlink(second, path.join(globalRoot, ".max.package-backup-link.databases"), "dir");
 
   const message = warningMessage(await check?.detect({ ...context, mode: "fix" }));
   expect(message).toContain(
@@ -79,10 +79,10 @@ it("reports dotted and retired dashed snapshots with sizes and quoted commands, 
 
 it("does not report a finding without snapshot directories or outside an npm global layout", async () => {
   expect(await check?.detect(context)).toEqual([]);
-  packageRoot("missing", "lib", "node_modules", "aurotrone");
+  packageRoot("missing", "lib", "node_modules", "max");
   expect(await check?.detect(context)).toEqual([]);
   await snapshot("1-100", 1024);
-  packageRoot("source", "aurotrone");
+  packageRoot("source", "max");
   expect(await check?.detect(context)).toEqual([]);
 });
 
@@ -114,15 +114,15 @@ it.each(["budget", "read-error", "size-budget"])(
     } else {
       expect(message).toContain("Inspection was incomplete");
       expect(message).toContain(globalRoot);
-      expect(message).toContain(".aurotrone.package-backup-*.databases");
+      expect(message).toContain(".max.package-backup-*.databases");
     }
   },
 );
 
 it.each([
-  "AUROTRONE_UPDATE_IN_PROGRESS",
-  "AUROTRONE_UPDATE_POST_CORE_CONVERGENCE",
-  "AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE",
+  "MAX_UPDATE_IN_PROGRESS",
+  "MAX_UPDATE_POST_CORE_CONVERGENCE",
+  "MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE",
 ])("defers snapshot discovery under the shipped updater marker %s", async (marker) => {
   await snapshot("1-100", 1024);
   const ctx = createDoctorHealthFlowContext({ env: { [marker]: "1" } });

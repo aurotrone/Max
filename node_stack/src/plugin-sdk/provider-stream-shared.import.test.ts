@@ -6,7 +6,7 @@ import {
   sortPromptCacheToolsByName,
   splitSystemPromptRelocatableBoundary,
   stripSystemPromptCacheBoundary,
-} from "@aurotrone/ai/internal/shared";
+} from "@max/ai/internal/shared";
 import {
   createEmptyTransportUsage,
   createProviderWaitObserver,
@@ -14,7 +14,7 @@ import {
   MALFORMED_STREAMING_FRAGMENT_ERROR_MESSAGE,
   notifyProviderHttpResponse,
   parseTerminalToolCallArguments,
-} from "@aurotrone/ai/transports";
+} from "@max/ai/transports";
 import { expect, it, vi } from "vitest";
 import { buildAssistantMessage } from "../agents/stream-message-shared.js";
 

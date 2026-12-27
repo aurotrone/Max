@@ -1,6 +1,6 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import type { CyberAccessProgram } from "../../packages/gateway-protocol/src/schema/sessions-row.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   accessProgramLabels,
   resolveCompatibleCyberAccessProgram,
@@ -103,7 +103,7 @@ export function consumesCyberAccessPrograms(params: {
   return (
     normalizeProviderId(provider) === "openai" &&
     (runtimeId === "codex" ||
-      (runtimeId === "aurotrone" &&
+      (runtimeId === "max" &&
         route !== undefined &&
         (route.api === "openai-responses" || route.api === "openai-chatgpt-responses") &&
         modelMatchesProviderModelRoute({
@@ -122,7 +122,7 @@ export function consumesCyberAccessPrograms(params: {
 }
 
 export function resolveModelCyberAccessProgramDefault(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   provider: string;
   modelId: string;
@@ -203,7 +203,7 @@ export function resolveTurnCyberAccessProgram(params: {
 
 export function projectModelCatalogAccessPrograms(
   params: Parameters<typeof resolveModelCatalogAccessPrograms>[0] & {
-    config: AurotroneConfig;
+    config: MaxConfig;
     agentId?: string;
   },
 ): {

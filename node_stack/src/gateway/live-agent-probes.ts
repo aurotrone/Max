@@ -5,19 +5,19 @@ import { fileURLToPath } from "node:url";
 import {
   resolveExpiresAtMsFromDurationSeconds,
   resolveTimestampMsToIsoString,
-} from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import {
   isStandaloneRuntimeExecutable,
-  resolveAurotroneCliInvocation,
+  resolveMaxCliInvocation,
 } from "../../cli-invocation.mjs";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { resolveExternalPackageRuntimeEntrypointUrl } from "../infra/runtime-process-url.js";
 import { runExec } from "../process/exec.js";
 
 const LIVE_CRON_PROBE_DELAY_SECONDS = 7 * 24 * 60 * 60;
-const AUROTRONE_CLI_GATEWAY_TIMEOUT_MS = 30_000;
-const AUROTRONE_CLI_CHILD_TIMEOUT_MS = AUROTRONE_CLI_GATEWAY_TIMEOUT_MS + 45_000;
+const MAX_CLI_GATEWAY_TIMEOUT_MS = 30_000;
+const MAX_CLI_CHILD_TIMEOUT_MS = MAX_CLI_GATEWAY_TIMEOUT_MS + 45_000;
 
 type CronListCliResult = {
   jobs?: Array<{
@@ -40,7 +40,7 @@ type LiveCronProbeSpec = {
   argsJson: string;
 };
 
-export function resolveAurotroneCliProcessArgs(
+export function resolveMaxCliProcessArgs(
   args: readonly string[],
   hasBuildOutput: boolean,
 ): string[] {
@@ -113,24 +113,24 @@ export function buildLiveCronProbeMessage(params: {
 }): string {
   const claudeLike = isClaudeLikeLiveAgent(params.agent);
   const discoverTools =
-    "If it is not already visible, search/load MCP tools for `aurotrone automations` or `automations`, " +
-    "then call the matching Aurotrone MCP tool; Claude-style names may appear as `mcp__aurotrone__automations`. " +
-    "Do not use Claude native `CronCreate`, `CronList`, or `CronDelete`; those are not Aurotrone proof. ";
+    "If it is not already visible, search/load MCP tools for `max automations` or `automations`, " +
+    "then call the matching Max MCP tool; Claude-style names may appear as `mcp__max__automations`. " +
+    "Do not use Claude native `CronCreate`, `CronList`, or `CronDelete`; those are not Max proof. ";
   if (params.attempt === 0) {
     return (
-      "Use the Aurotrone MCP automations tool from server `aurotrone`. " +
+      "Use the Max MCP automations tool from server `max`. " +
       discoverTools +
       `Call it with JSON arguments ${params.argsJson}. ` +
       "Preserve the JSON exactly, including job.sessionTarget and job.sessionKey; do not omit, rename, or flatten those fields. " +
-      "Do the actual tool call; I will verify externally with the Aurotrone cron CLI. " +
+      "Do the actual tool call; I will verify externally with the Max cron CLI. " +
       `After the cron job is created, reply exactly: ${params.exactReply}`
     );
   }
   const retryIntro = claudeLike
-    ? "Retry the Aurotrone MCP automations tool from server `aurotrone` now. " + discoverTools
-    : "Your previous Aurotrone automations MCP tool call was cancelled before the job was created. " +
-      "Retry the Aurotrone MCP automations tool from server `aurotrone` now. " +
-      "If the harness shows Claude-style MCP names, use `mcp__aurotrone__automations`. ";
+    ? "Retry the Max MCP automations tool from server `max` now. " + discoverTools
+    : "Your previous Max automations MCP tool call was cancelled before the job was created. " +
+      "Retry the Max MCP automations tool from server `max` now. " +
+      "If the harness shows Claude-style MCP names, use `mcp__max__automations`. ";
   return (
     retryIntro +
     `Use these exact JSON arguments: ${params.argsJson}. ` +
@@ -138,11 +138,11 @@ export function buildLiveCronProbeMessage(params: {
     `If the cron job is created, reply exactly: ${params.exactReply}. ` +
     "If the tool call is cancelled, the job is not created, or you cannot confirm creation, " +
     "reply briefly saying that and ask me to retry. No markdown. " +
-    "I will verify externally with the Aurotrone cron CLI."
+    "I will verify externally with the Max cron CLI."
   );
 }
 
-export async function runAurotroneCliJson<T>(args: string[], env: NodeJS.ProcessEnv): Promise<T> {
+export async function runMaxCliJson<T>(args: string[], env: NodeJS.ProcessEnv): Promise<T> {
   const childEnv = { ...env };
   delete childEnv.VITEST;
   delete childEnv.VITEST_MODE;
@@ -150,16 +150,16 @@ export async function runAurotroneCliJson<T>(args: string[], env: NodeJS.Process
   delete childEnv.VITEST_WORKER_ID;
   const cliArgs = args.includes("--timeout")
     ? args
-    : [...args, "--timeout", String(AUROTRONE_CLI_GATEWAY_TIMEOUT_MS)];
-  let invocation: ReturnType<typeof resolveAurotroneCliInvocation>;
+    : [...args, "--timeout", String(MAX_CLI_GATEWAY_TIMEOUT_MS)];
+  let invocation: ReturnType<typeof resolveMaxCliInvocation>;
   if (isStandaloneRuntimeExecutable()) {
-    invocation = resolveAurotroneCliInvocation({ args: cliArgs });
+    invocation = resolveMaxCliInvocation({ args: cliArgs });
   } else {
     const hasBuildOutput = ["entry.js", "entry.mjs"].some((entry) =>
       fs.existsSync(path.join(process.cwd(), "dist", entry)),
     );
-    const [entryPath, ...argsForEntry] = resolveAurotroneCliProcessArgs(cliArgs, hasBuildOutput);
-    invocation = resolveAurotroneCliInvocation({
+    const [entryPath, ...argsForEntry] = resolveMaxCliProcessArgs(cliArgs, hasBuildOutput);
+    invocation = resolveMaxCliInvocation({
       entryPath,
       execArgv: [],
       args: argsForEntry,
@@ -170,13 +170,13 @@ export async function runAurotroneCliJson<T>(args: string[], env: NodeJS.Process
     cwd: process.cwd(),
     logOutput: false,
     maxBuffer: 1024 * 1024,
-    timeoutMs: AUROTRONE_CLI_CHILD_TIMEOUT_MS,
+    timeoutMs: MAX_CLI_CHILD_TIMEOUT_MS,
   });
   const trimmed = stdout.trim();
   if (!trimmed) {
     throw new Error(
       [
-        `aurotrone ${args.join(" ")} produced no JSON stdout`,
+        `max ${args.join(" ")} produced no JSON stdout`,
         stderr.trim() ? `stderr: ${stderr.trim()}` : undefined,
       ]
         .filter(Boolean)
@@ -188,7 +188,7 @@ export async function runAurotroneCliJson<T>(args: string[], env: NodeJS.Process
   } catch (error) {
     throw new Error(
       [
-        `aurotrone ${args.join(" ")} returned invalid JSON`,
+        `max ${args.join(" ")} returned invalid JSON`,
         `stdout: ${trimmed}`,
         stderr.trim() ? `stderr: ${stderr.trim()}` : undefined,
         error instanceof Error ? `cause: ${error.message}` : undefined,
@@ -207,7 +207,7 @@ export async function assertCronJobVisibleViaCli(params: {
   expectedName: string;
   expectedMessage: string;
 }): Promise<CronListJob | undefined> {
-  const cronList = await runAurotroneCliJson<CronListCliResult>(
+  const cronList = await runMaxCliJson<CronListCliResult>(
     [
       "cron",
       "list",

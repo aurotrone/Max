@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { TemplatesAddApplyResult } from "../../../packages/gateway-protocol/src/schema/templates.js";
 import { getRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
@@ -82,7 +82,7 @@ vi.mock("../../plugins/management-service.js", async (importOriginal) => ({
 
 const agentId = "workflow-operator";
 const enabled = { gateway: { controlUi: { experimental: { templates: true } } } };
-const source = { packageName: "@aurotrone/workflow-operator", version: "1.0.0" };
+const source = { packageName: "@max/workflow-operator", version: "1.0.0" };
 const ready = {
   agentId,
   sessionKey: "agent:workflow-operator:main",
@@ -698,14 +698,14 @@ it.each(["plan", "apply"] as const)(
   async (operation) => {
     const service = operation === "plan" ? planAdd : applyAdd;
     service.mockRejectedValueOnce(
-      new TemplateProjectError("project_invalid", "missing aurotrone.template"),
+      new TemplateProjectError("project_invalid", "missing max.template"),
     );
     const replies = await callAdd(operation, () => enabled, {
       source: { kind: "local", path: "/tmp/invalid-template" },
     });
     expect(replies[0]?.[2]).toMatchObject({
       code: "INVALID_REQUEST",
-      message: expect.stringMatching(/missing aurotrone.template.*templates validate/s),
+      message: expect.stringMatching(/missing max.template.*templates validate/s),
     });
   },
 );

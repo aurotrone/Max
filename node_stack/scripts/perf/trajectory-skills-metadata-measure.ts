@@ -34,7 +34,7 @@ assert(iterations <= 100_000, "Use at most 100000 iterations");
 const root = path.resolve(values["state-dir"]);
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
 const modulePath = "src/trajectory/metadata.ts";
-const source = path.join(process.env.AUROTRONE_BENCH_BASELINE_DIR ?? repositoryRoot, modulePath);
+const source = path.join(process.env.MAX_BENCH_BASELINE_DIR ?? repositoryRoot, modulePath);
 const sourceSha256 = createHash("sha256").update(fs.readFileSync(source)).digest("hex");
 assert(!fs.existsSync(root), "Refusing to reuse existing state");
 fs.mkdirSync(root, { recursive: true });
@@ -42,11 +42,11 @@ fs.mkdirSync(path.join(root, "home"));
 fs.mkdirSync(path.join(root, "tmp"));
 Object.assign(process.env, {
   HOME: path.join(root, "home"),
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-  AUROTRONE_TRAJECTORY: "1",
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: root,
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_TRAJECTORY: "1",
   TMPDIR: path.join(root, "tmp"),
 });
 const originalArgv = process.argv;
@@ -65,14 +65,14 @@ const { loadPluginMetadataSnapshot } =
   await import("../../src/plugins/plugin-metadata-snapshot.js");
 const { replaceSessionEntry } = await import("../../src/config/sessions/session-accessor.js");
 const { createTrajectoryRuntimeRecorder } = await import("../../src/trajectory/runtime.js");
-const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { closeMaxAgentDatabasesAsync } = await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const { loadSqliteTrajectoryRuntimeEventRowsSync } =
   await import("../../src/trajectory/runtime-store.sqlite.js");
 const env = {
   HOME: "/synthetic/home",
   USERPROFILE: "C:\\Synthetic\\User",
-  AUROTRONE_STATE_DIR: "/synthetic/home/.aurotrone",
+  MAX_STATE_DIR: "/synthetic/home/.max",
   GIT_COMMIT: "abcdef0123456789",
 };
 const workspaceDir = "/synthetic/home/workspace";
@@ -157,7 +157,7 @@ try {
     { name: "generation-replaced", snapshot: replaced },
     { name: "old-generation-reused", snapshot: forty },
     { name: "home-changed", snapshot: forty, env: { ...env, HOME: "/other/home" } },
-    { name: "state-changed", snapshot: forty, env: { ...env, AUROTRONE_STATE_DIR: workspaceDir } },
+    { name: "state-changed", snapshot: forty, env: { ...env, MAX_STATE_DIR: workspaceDir } },
     { name: "userprofile-changed", snapshot: forty, env: { ...env, USERPROFILE: workspaceDir } },
     {
       name: "fallback",
@@ -456,7 +456,7 @@ try {
   }
   await recorder.flush();
   assert.equal(recorder.describeFlushState(), undefined);
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   const persisted = loadSqliteTrajectoryRuntimeEventRowsSync(target);
   assert.equal(persisted.length, goldens.length);
   const normalized =
@@ -506,6 +506,6 @@ try {
   }
   inspector.disconnect();
   await closeSkillsWatchers();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

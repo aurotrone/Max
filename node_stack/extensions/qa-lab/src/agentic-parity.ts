@@ -1,4 +1,4 @@
-import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 
 const QA_AGENTIC_PARITY_PACK = "agentic";
 

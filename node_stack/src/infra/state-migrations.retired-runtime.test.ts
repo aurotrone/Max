@@ -7,9 +7,9 @@ import { readPluginBindingApprovalsInDatabase as readApprovals } from "../plugin
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState as readSetting } from "../state/config-machine-state.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { inspectCurrentConversationBindingRecordsInDatabase as readBindings } from "./outbound/current-conversation-bindings.kernel.js";
 import { assertNoRetiredRuntimeStateFiles } from "./state-migrations.retired-runtime-files.js";
 import { runLegacyStateMigrationSteps } from "./state-migrations.steps.js";
@@ -44,16 +44,16 @@ const imports = [
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(() => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     cleanup();
   }),
 );
 let stateDir: string;
 let env: NodeJS.ProcessEnv;
 beforeEach(() => {
-  const home = tempDirs.make("aurotrone-retired-runtime-");
-  stateDir = path.join(home, ".aurotrone");
-  env = { ...process.env, HOME: home, AUROTRONE_HOME: home, AUROTRONE_STATE_DIR: stateDir };
+  const home = tempDirs.make("max-retired-runtime-");
+  stateDir = path.join(home, ".max");
+  env = { ...process.env, HOME: home, MAX_HOME: home, MAX_STATE_DIR: stateDir };
 });
 function write(relative: string, value: unknown) {
   const file = path.join(stateDir, relative);
@@ -118,7 +118,7 @@ it("preserves meaningful settings and bindings while archiving every retired sou
   expect(readSetting("voicewake.routing", { env })).toMatchObject({
     defaultTarget: { agentId: "work" },
   });
-  const { db } = openAurotroneStateDatabase({ env });
+  const { db } = openMaxStateDatabase({ env });
   expect(readBindings(db, [conversation])[0]).toMatchObject({
     targetSessionKey: "agent:main:test",
     boundAt: 100,
@@ -211,7 +211,7 @@ it.each(imports)(
     expect(result.warnings.join("\n")).toContain("must be valid UTF-8");
     expect(result.changes).not.toContainEqual(expect.stringContaining(`Migrated ${relative}`));
     expect(
-      openAurotroneStateDatabase({ env }).db.prepare(countImportedRowsSql(table)).get(),
+      openMaxStateDatabase({ env }).db.prepare(countImportedRowsSql(table)).get(),
     ).toMatchObject({ count: 0 });
     expectArchived(source);
     expectArchived(valid);
@@ -223,7 +223,7 @@ it.each(imports)(
   "retains %s after SQLite rejection and retries the import",
   async (relative, value, table) => {
     const source = write(relative, value);
-    const { db } = openAurotroneStateDatabase({ env });
+    const { db } = openMaxStateDatabase({ env });
     db.exec(
       `CREATE TRIGGER reject_legacy_import BEFORE INSERT ON ${table} BEGIN SELECT RAISE(ABORT, 'synthetic runtime import failure'); END`,
     );
@@ -248,7 +248,7 @@ it.each(imports)(
 
 it("does not import another profile's default-home approval", async () => {
   const source = write(approvalsFile, { version: 1, approvals: [] });
-  const profileDir = path.join(path.dirname(stateDir), ".aurotrone-work");
-  await repairRetiredDoctorState({ ...env, AUROTRONE_STATE_DIR: profileDir });
+  const profileDir = path.join(path.dirname(stateDir), ".max-work");
+  await repairRetiredDoctorState({ ...env, MAX_STATE_DIR: profileDir });
   expect(fs.readFileSync(source.file)).toEqual(source.bytes);
 });

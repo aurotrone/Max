@@ -20,12 +20,12 @@ export function createTuiPtyVitestConfig(env?: Record<string, string | undefined
   const baseTest = sharedVitestConfig.test ?? {};
   const exclude = (baseTest.exclude ?? []).filter((pattern) => pattern !== vitestE2eTestGlob);
   const configEnv = env ?? process.env;
-  const includeLocal = configEnv.AUROTRONE_TUI_PTY_INCLUDE_LOCAL === "1";
+  const includeLocal = configEnv.MAX_TUI_PTY_INCLUDE_LOCAL === "1";
   const include = tuiPtyTestFiles
     .filter((target) => includeLocal || !target.endsWith("tui-pty-local.e2e.test.ts"))
     .map((target) => target.replace(/^src\//u, ""));
   const includeFromEnv = toTuiPtyIncludePatterns(
-    loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", configEnv),
+    loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", configEnv),
   );
   const includeFromArgv = toTuiPtyIncludePatterns(narrowIncludePatternsForCli(targetableIncludes));
   const baseSequence = (baseTest as { sequence?: { groupOrder?: number } }).sequence;
@@ -45,7 +45,7 @@ export function createTuiPtyVitestConfig(env?: Record<string, string | undefined
       reporters: ["verbose", ...(configEnv.GITHUB_ACTIONS === "true" ? ["github-actions"] : [])],
       setupFiles: [
         ...new Set(
-          [...(baseTest.setupFiles ?? []), "test/setup-aurotrone-runtime.ts"].map(
+          [...(baseTest.setupFiles ?? []), "test/setup-max-runtime.ts"].map(
             resolveRepoRootPath,
           ),
         ),

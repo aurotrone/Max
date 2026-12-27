@@ -1,8 +1,8 @@
-import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_DATE_TIMESTAMP_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveChannelApprovalAdapter } from "../../channels/plugins/index.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import {
@@ -38,7 +38,7 @@ function createApprovalChannelPlugin(
 
 function createOwnerDerivedApprovalChannelPlugin(): ChannelPlugin {
   const ownerPrefixes = ["telegram", "tg"];
-  const resolveOwnerTargets = (cfg: AurotroneConfig) =>
+  const resolveOwnerTargets = (cfg: MaxConfig) =>
     (cfg.commands?.ownerAllowFrom ?? [])
       .map((owner) => String(owner))
       .flatMap((owner) => {
@@ -88,10 +88,10 @@ function registerApprovalChannelPlugins(plugins: ChannelPlugin[]) {
 
 const routeRequest = {
   id: "diagnostics-private-route",
-  command: "aurotrone gateway diagnostics export --json",
+  command: "max gateway diagnostics export --json",
 };
 
-function buildCommandParams(cfg: AurotroneConfig = {}): HandleCommandsParams {
+function buildCommandParams(cfg: MaxConfig = {}): HandleCommandsParams {
   return {
     cfg,
     agentId: "main",
@@ -137,7 +137,7 @@ it.each([
     if (!plugin) {
       throw new Error(`Missing ${channelId} public channel plugin`);
     }
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       commands: {
         ownerAllowFrom: [
           `account:${plugin.id}:primary:${sender}`,
@@ -197,7 +197,7 @@ it("preserves command identity and bounds private route expiry with an overflowi
   await resolvePrivateCommandRouteTargets({
     commandParams,
     ...routeRequest,
-    commandArgv: ["aurotrone", "gateway", "diagnostics", "export", "--json"],
+    commandArgv: ["max", "gateway", "diagnostics", "export", "--json"],
   });
   expect(plugin.approvalCapability?.native?.resolveApproverDmTargets).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -206,7 +206,7 @@ it("preserves command identity and bounds private route expiry with an overflowi
         id: "diagnostics-private-route",
         request: {
           command: routeRequest.command,
-          commandArgv: ["aurotrone", "gateway", "diagnostics", "export", "--json"],
+          commandArgv: ["max", "gateway", "diagnostics", "export", "--json"],
           agentId: "main",
           sessionKey: commandParams.sessionKey,
           turnSourceChannel: "discord",

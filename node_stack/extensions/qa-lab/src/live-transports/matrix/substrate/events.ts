@@ -1,5 +1,5 @@
-import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
-import { asNullableObjectRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { ChannelApprovalKind } from "max/plugin-sdk/approval-handler-runtime";
+import { asNullableObjectRecord, readStringField } from "max/plugin-sdk/string-coerce-runtime";
 export type MatrixQaRoomEvent = {
   content?: Record<string, unknown>;
   event_id?: string;
@@ -57,7 +57,7 @@ export type MatrixQaObservedEvent = {
   approval?: MatrixQaObservedApproval;
 };
 
-const MATRIX_QA_APPROVAL_METADATA_KEY = "com.aurotrone.approval";
+const MATRIX_QA_APPROVAL_METADATA_KEY = "com.max.approval";
 
 function readNonEmptyStringEntries(value: unknown) {
   return Array.isArray(value)

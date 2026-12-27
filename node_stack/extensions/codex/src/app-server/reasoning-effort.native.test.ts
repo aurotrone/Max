@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./client.js";
 import { createCodexNativeTestState } from "./native-app-server.test-support.js";
@@ -38,14 +38,14 @@ it.for([
   async ({ modelId, config, updates }, context) => {
     const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
       context.onTestFinished(async () => {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         cleanup();
       }),
     );
     const native = await createCodexNativeTestState(
       await fs.realpath(tempDirs.make("codex-effort-")),
     );
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(native.cwd, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(native.cwd, "state"));
     vi.stubEnv("HOME", native.env.HOME);
     vi.stubEnv("CODEX_HOME", native.codexHome);
     const requests: JsonObject[] = [];

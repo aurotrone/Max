@@ -6,21 +6,21 @@ read_when:
   - You are adding or modifying a config migration
 ---
 
-Run `aurotrone doctor --fix` to move an old config to the current format. This page lists every renamed or removed key and the repairs with extra rules.
+Run `max doctor --fix` to move an old config to the current format. This page lists every renamed or removed key and the repairs with extra rules.
 
 ## How migrations run
 
 | Trigger                                        | What it does                                                                                                                                                                                                                                                                                           |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `aurotrone doctor --fix`                        | Applies every repair on this page. It saves the original first, in `aurotrone.json.bak` and `.bak.1` through `.bak.4`.                                                                                                                                                                                  |
-| `aurotrone update`                              | Runs the new version's Doctor before using the new config.                                                                                                                                                                                                                                             |
-| Direct Git, package-manager, or binary upgrade | Doctor does not run automatically. Run `aurotrone doctor --fix` before normal commands or Gateway startup.                                                                                                                                                                                              |
-| Gateway startup                                | Applies deterministic config and stored automation migrations, but does not rewrite legacy config keys. It stops with an `aurotrone doctor --fix` hint when legacy config is invalid. A read-only config gets a warning and stays unchanged. A failed migration is named and retried on the next start. |
-| `aurotrone node run` and the macOS node worker  | Save the repair with a backup when the config is writable, unmanaged, lacks `gateway.mode: "local"`, and the result is valid.                                                                                                                                                                          |
+| `max doctor --fix`                        | Applies every repair on this page. It saves the original first, in `max.json.bak` and `.bak.1` through `.bak.4`.                                                                                                                                                                                  |
+| `max update`                              | Runs the new version's Doctor before using the new config.                                                                                                                                                                                                                                             |
+| Direct Git, package-manager, or binary upgrade | Doctor does not run automatically. Run `max doctor --fix` before normal commands or Gateway startup.                                                                                                                                                                                              |
+| Gateway startup                                | Applies deterministic config and stored automation migrations, but does not rewrite legacy config keys. It stops with an `max doctor --fix` hint when legacy config is invalid. A read-only config gets a warning and stays unchanged. A failed migration is named and retried on the next start. |
+| `max node run` and the macOS node worker  | Save the repair with a backup when the config is writable, unmanaged, lacks `gateway.mode: "local"`, and the result is valid.                                                                                                                                                                          |
 | Ordinary config reads and writes               | Require the current format and repair nothing.                                                                                                                                                                                                                                                         |
 
-- If one plugin's repair fails, Doctor keeps that config as it was, reports the failure, and continues. Repair the plugin, then rerun `aurotrone doctor --fix`.
-- Doctor keeps models that a provider still serves. If a model migration changes between subscription, metered API-key, and CLI credentials, Doctor reports the consumer, model, and both routes. `aurotrone update status` lists repairs waiting for plugin installation.
+- If one plugin's repair fails, Doctor keeps that config as it was, reports the failure, and continues. Repair the plugin, then rerun `max doctor --fix`.
+- Doctor keeps models that a provider still serves. If a model migration changes between subscription, metered API-key, and CLI credentials, Doctor reports the consumer, model, and both routes. `max update status` lists repairs waiting for plugin installation.
 - Configs stamped `2026.11.6` or earlier without a primary model keep their former implicit one. Doctor saves it and records `meta.migrations.utilityModelSeparation: true`; the notice explains how to change it.
 - Agent-local `models.json` files are read but never changed. In `models.mode: "replace"`, only explicit providers count.
 
@@ -122,7 +122,7 @@ Plugin bundle files keep their external MCP `type` format; an unknown bundle HTT
 
 ### Talk speech fields
 
-The ElevenLabs plugin fills missing speech fields for `talk.provider`, the sole provider, or `elevenlabs` when none exists. With several providers and no selection, set `talk.provider` to a key in `talk.providers`, then run `aurotrone doctor --fix`.
+The ElevenLabs plugin fills missing speech fields for `talk.provider`, the sole provider, or `elevenlabs` when none exists. With several providers and no selection, set `talk.provider` to a key in `talk.providers`, then run `max doctor --fix`.
 
 ## Repairs with extra rules
 
@@ -144,7 +144,7 @@ Doctor backs up the agent database, then deletes stored A2UI widgets (`pluginKin
 
 ### Retired Access plugin
 
-The Aurotrone ID Access page is part of the Control UI at `/access`. Doctor removes `aurotrone-id-access` from `plugins.allow`, `plugins.deny`, and `plugins.entries`. An allowlist that named only this plugin becomes empty, which allows all plugins. Old `/plugin?plugin=aurotrone-id-access&id=access` links still open `/access`.
+The Max ID Access page is part of the Control UI at `/access`. Doctor removes `max-id-access` from `plugins.allow`, `plugins.deny`, and `plugins.entries`. An allowlist that named only this plugin becomes empty, which allows all plugins. Old `/plugin?plugin=max-id-access&id=access` links still open `/access`.
 
 ### Skill library tool split
 
@@ -152,7 +152,7 @@ Personal-library authoring uses the `skill_library` tool, not `skill_workshop`. 
 
 ### Skill Workshop plugin policy
 
-Skill Workshop is the bundled `skill-workshop` plugin, enabled by default. Until `meta.migrations.skillWorkshopPlugin: true` is recorded, older `skill-workshop` plugin entries and denies are ignored, and config writes that change `plugins` are refused. Run `aurotrone doctor --fix`, then retry. Doctor removes the older policy and adds `skill-workshop` to a non-empty `plugins.allow`. Afterward, an exclusive `plugins.allow` without `skill-workshop`, or `plugins.enabled: false`, keeps Workshop off.
+Skill Workshop is the bundled `skill-workshop` plugin, enabled by default. Until `meta.migrations.skillWorkshopPlugin: true` is recorded, older `skill-workshop` plugin entries and denies are ignored, and config writes that change `plugins` are refused. Run `max doctor --fix`, then retry. Doctor removes the older policy and adds `skill-workshop` to a non-empty `plugins.allow`. Afterward, an exclusive `plugins.allow` without `skill-workshop`, or `plugins.enabled: false`, keeps Workshop off.
 
 ### Group allowlist fallback
 
@@ -160,7 +160,7 @@ For channels with legacy DM sender fallback, Doctor copies `allowFrom` into an a
 
 ### Copied model allowlists
 
-A copied `agents.defaults.modelPolicy.allow` list hides models added later. When it holds only the exact `agents.defaults.models` keys, interactive `aurotrone doctor` offers provider wildcards, for example `openai/gpt-6-luna` → `openai/*`. The default answer is no. `--yes`, `--non-interactive`, and `aurotrone update` never change the list.
+A copied `agents.defaults.modelPolicy.allow` list hides models added later. When it holds only the exact `agents.defaults.models` keys, interactive `max doctor` offers provider wildcards, for example `openai/gpt-6-luna` → `openai/*`. The default answer is no. `--yes`, `--non-interactive`, and `max update` never change the list.
 
 ### Collaborative steering default
 
@@ -168,19 +168,19 @@ Collaborative steering is on by default. Doctor keeps explicit values; unset an 
 
 ### Removed security presets
 
-Configs with `security.preset` (`personal` or `corporate`) fail startup. `aurotrone doctor --fix` removes the field but does not expand the preset. Configure execution, sandbox, file, steering, and messaging controls directly if you relied on it.
+Configs with `security.preset` (`personal` or `corporate`) fail startup. `max doctor --fix` removes the field but does not expand the preset. Configure execution, sandbox, file, steering, and messaging controls directly if you relied on it.
 
 ### Cloud setup secret migration
 
-Doctor replaces each `setupEnv` name with a same-name store SecretRef under `settings.setupSecrets`. The store entry must already be protected (`kind: "secret"`) with explicit destination bindings; Doctor never creates entries or infers allowed hosts. Fix the store with `aurotrone secrets`, then rerun Doctor. A conflict leaves the profile unchanged, and unrepaired `setupEnv` profiles refuse new provisioning.
+Doctor replaces each `setupEnv` name with a same-name store SecretRef under `settings.setupSecrets`. The store entry must already be protected (`kind: "secret"`) with explicit destination bindings; Doctor never creates entries or infers allowed hosts. Fix the store with `max secrets`, then rerun Doctor. A conflict leaves the profile unchanged, and unrepaired `setupEnv` profiles refuse new provisioning.
 
-Reserved names (`AUROTRONE_*`, runner variables, proxy/CA variables) need manual migration: map each secret under a non-reserved `setupSecrets` key, update the setup command and repository setup files, then remove `setupEnv`. For example, `TS_AUTHKEY` can reference the existing `AUROTRONE_CW_TS_AUTHKEY` store ID.
+Reserved names (`MAX_*`, runner variables, proxy/CA variables) need manual migration: map each secret under a non-reserved `setupSecrets` key, update the setup command and repository setup files, then remove `setupEnv`. For example, `TS_AUTHKEY` can reference the existing `MAX_CW_TS_AUTHKEY` store ID.
 
 <a id="runtime-config-migration" />
 
 ### Heartbeat to ordinary automations
 
-`aurotrone doctor --fix` converts heartbeat settings, monitors, and tasks from July 2026 or newer into ordinary automations. It keeps job identity, history, schedules, disabled state, tool authority, delivery targets, and quiet hours. A standalone `HEARTBEAT_OK` in a saved prompt becomes `NO_REPLY`. Afterward:
+`max doctor --fix` converts heartbeat settings, monitors, and tasks from July 2026 or newer into ordinary automations. It keeps job identity, history, schedules, disabled state, tool authority, delivery targets, and quiet hours. A standalone `HEARTBEAT_OK` in a saved prompt becomes `NO_REPLY`. Afterward:
 
 - Repeated updates can be delivered, and a missing route does not skip the run.
 - A converted job can need a one-time approval again.
@@ -188,15 +188,15 @@ Reserved names (`AUROTRONE_*`, runner variables, proxy/CA variables) need manual
 
 | Doctor reports                                            | What to do                                                                                          |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| An older pending job without enablement facts             | Run the printed disable command, rerun `aurotrone doctor --fix`, then re-enable the job if intended. |
-| An unknown cron partition after the state directory moved | Run `aurotrone doctor --fix` interactively to choose one. Cron stays paused until then.              |
+| An older pending job without enablement facts             | Run the printed disable command, rerun `max doctor --fix`, then re-enable the job if intended. |
+| An unknown cron partition after the state directory moved | Run `max doctor --fix` interactively to choose one. Cron stays paused until then.              |
 | Invalid active hours                                      | Use `HH:MM`: correct `6:00` to `06:00`, then rerun Doctor.                                          |
 
 See [Heartbeat migration](/gateway/heartbeat).
 
 ### Memory flush model selection
 
-`aurotrone doctor --fix` removes `agents.defaults.compaction.memoryFlush.model` and warns. Memory flushes use the active session model and its fallbacks. To keep memory extraction local, select a local session model and local fallbacks.
+`max doctor --fix` removes `agents.defaults.compaction.memoryFlush.model` and warns. Memory flushes use the active session model and its fallbacks. To keep memory extraction local, select a local session model and local fallbacks.
 
 ### Provider configuration
 
@@ -207,7 +207,7 @@ See [Heartbeat migration](/gateway/heartbeat).
 
 When `models.providers.ollama` points to `https://ollama.com`, Doctor moves it to `ollama-cloud` and rewrites model references in agent, cron, and session settings. Localhost, LAN, and custom endpoints stay on `ollama`, as do memory embeddings with an explicit local `remote.baseUrl`.
 
-Both providers use `OLLAMA_API_KEY`. If the key exists only in a saved `ollama` auth profile, run `aurotrone onboard --auth-choice ollama-cloud`. Migrated references drop their `@profile` suffix; re-pin with `/model <provider/model>@<profile>`.
+Both providers use `OLLAMA_API_KEY`. If the key exists only in a saved `ollama` auth profile, run `max onboard --auth-choice ollama-cloud`. Migrated references drop their `@profile` suffix; re-pin with `/model <provider/model>@<profile>`.
 
 ### Claude CLI model routing
 
@@ -225,28 +225,28 @@ A delivery object must name its mode: `none`, `announce`, or `webhook`. Doctor c
 
 ### Cron ownership before roster migration
 
-Doctor assigns ownerless cron jobs to the old roster's default agent before it retires that marker, after a verified SQLite backup. Config writes that would lose this owner are refused until you run `aurotrone doctor --fix`.
+Doctor assigns ownerless cron jobs to the old roster's default agent before it retires that marker, after a verified SQLite backup. Config writes that would lose this owner are refused until you run `max doctor --fix`.
 
 ### Exec approval policy
 
-Doctor moves the `default` agent exec approval policy into `main` and merges allowlist entries and MCP grants. It saves `aurotrone.sqlite.pre-exec-approvals-migration-*.bak` first. Legacy policy is refused at runtime. Use `agents.main` in policies you submit; writes with `agents.default` are rejected.
+Doctor moves the `default` agent exec approval policy into `main` and merges allowlist entries and MCP grants. It saves `max.sqlite.pre-exec-approvals-migration-*.bak` first. Legacy policy is refused at runtime. Use `agents.main` in policies you submit; writes with `agents.default` are rejected.
 
 ### Template provenance schema
 
-Template provenance inspection on an older database stops with `aurotrone doctor --fix` guidance. Doctor saves a verified snapshot and adds the missing columns.
+Template provenance inspection on an older database stops with `max doctor --fix` guidance. Doctor saves a verified snapshot and adds the missing columns.
 
 ### Channel account routing during an update
 
 Doctor warns when two or more `channels.<channel>.accounts` exist without `defaultAccount` or `accounts.default`, when `defaultAccount` names an unknown account, and when an unlinked WhatsApp `accounts.default` sits beside named accounts. It changes nothing. To select a named account:
 
 ```bash
-aurotrone config set channels.whatsapp.defaultAccount '"work"' --strict-json
+max config set channels.whatsapp.defaultAccount '"work"' --strict-json
 ```
 
 To remove the default account after you preserve its shared policy:
 
 ```bash
-aurotrone channels remove --channel whatsapp --account default --delete
+max channels remove --channel whatsapp --account default --delete
 ```
 
 ### Channel ownership during an update
@@ -261,18 +261,18 @@ Doctor changes unprefixed `toolsBySender` keys to `id:` entries. A leading `@` i
 
 Doctor converts `agents.list` to keyed `agents.entries` and retires `default` markers, keeping roster order and the legacy workspace. For multi-agent rosters with no owner, it sets `agents.defaults.systemAgent.agentId` from the unique `default: true` agent, or `main` when present. If neither exists, configure the owner explicitly. Keep the original markers until Doctor finishes both config and state repairs.
 
-If the system agent has no `workspace`, `aurotrone doctor --fix` records `agents.entries.<agentId>.workspace` and copies its customized `AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md`, `MEMORY.md`, `memory/`, and `skills/`. Nothing is moved or deleted. The workspace is `<root>/<agentId>` when `agents.defaults.workspace` is set (for example `${WORKSPACE_ROOT}/<agentId>`), otherwise the launch workspace.
+If the system agent has no `workspace`, `max doctor --fix` records `agents.entries.<agentId>.workspace` and copies its customized `AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md`, `MEMORY.md`, `memory/`, and `skills/`. Nothing is moved or deleted. The workspace is `<root>/<agentId>` when `agents.defaults.workspace` is set (for example `${WORKSPACE_ROOT}/<agentId>`), otherwise the launch workspace.
 
 A root-level `$include`, or a roster split across includes, can need manual preparation (see [include write constraints](/gateway/config-secrets-env)):
 
 1. Back up the root config, included files, and state.
-2. Merge the original legacy config into one `aurotrone.json` without removing markers.
-3. Run `aurotrone doctor --fix`, then `aurotrone config validate`.
+2. Merge the original legacy config into one `max.json` without removing markers.
+3. Run `max doctor --fix`, then `max config validate`.
 4. Split the config again and validate it.
 
 ### Channel private-network opt-ins
 
-Matrix, Mattermost, and Tlon read only `network.dangerouslyAllowPrivateNetwork` at channel or account scope. Doctor migrates Tlon's flat `allowPrivateNetwork` key. For Matrix and Mattermost flat keys, run `aurotrone doctor --fix` on `2026.9.7` first.
+Matrix, Mattermost, and Tlon read only `network.dangerouslyAllowPrivateNetwork` at channel or account scope. Doctor migrates Tlon's flat `allowPrivateNetwork` key. For Matrix and Mattermost flat keys, run `max doctor --fix` on `2026.9.7` first.
 
 ### Channel webhook listeners
 
@@ -288,7 +288,7 @@ Feishu, Microsoft Teams, Nextcloud Talk, and Telegram receive webhooks on Gatewa
 To close the old port:
 
 1. Move the external callback or proxy upstream to the Gateway port and webhook path, and verify delivery. Accounts that shared a path and secret on different ports need distinct secrets or paths first.
-2. Update any older standalone channel plugin, because older versions can still open the default port. Separately installed channel plugins need Aurotrone 2026.9.9 or newer.
+2. Update any older standalone channel plugin, because older versions can still open the default port. Separately installed channel plugins need Max 2026.9.9 or newer.
 3. Remove the pin but keep the marker. Use account-level `legacyWebhook: false` to disable an inherited endpoint.
 
 With environment-only Teams credentials, `gateway run --ambient-channels` still controls whether Teams runs.
@@ -299,7 +299,7 @@ Doctor fills missing `talk.realtime` settings from Voice Call, including during 
 
 ### ACP session metadata
 
-Doctor normalizes ACP metadata keys and imports ACP metadata from SQLite session entries, after a verified backup. Startup refuses unmigrated ACP state that has a current session binding; run `aurotrone doctor --fix`.
+Doctor normalizes ACP metadata keys and imports ACP metadata from SQLite session entries, after a verified backup. Startup refuses unmigrated ACP state that has a current session binding; run `max doctor --fix`.
 
 ### ACP agents' model precedence
 
@@ -309,11 +309,11 @@ For an agent with `runtime.type: "acp"`, `agents.entries.*.model` or `agents.ent
 
 A model with no `maxTokens` gets 32768 output tokens, or half its context window when that window is below 65,536 tokens (never below 8192 unless the window is smaller). Doctor reports `models.providers.*.models` rows with `maxTokens` 4096 or 8192 as `core/doctor/legacy-output-cap` and changes nothing. It skips Mistral and providers with their own `maxTokens`.
 
-Older Ollama setup could save a cloud model's whole context window as its output cap. Ollama Cloud then rejects replies with "The reply length is set too high for this model." Interactive `aurotrone doctor` offers to remove each such `maxTokens` (default **No**); updates, `--yes`, and `--non-interactive` leave caps alone. Local models and an explicit Ollama `params.num_predict` are never offered.
+Older Ollama setup could save a cloud model's whole context window as its output cap. Ollama Cloud then rejects replies with "The reply length is set too high for this model." Interactive `max doctor` offers to remove each such `maxTokens` (default **No**); updates, `--yes`, and `--non-interactive` leave caps alone. Local models and an explicit Ollama `params.num_predict` are never offered.
 
 ### Missing plugins during migration
 
-A missing plugin does not block other repairs. Doctor keeps that plugin's legacy inputs, refuses edits that would change them, and prints the command to finish. Install or repair the plugin, then run `aurotrone doctor --fix`. Disabling or uninstalling it does not complete its migration. `aurotrone update status` also reports pending plugin upgrades.
+A missing plugin does not block other repairs. Doctor keeps that plugin's legacy inputs, refuses edits that would change them, and prints the command to finish. Install or repair the plugin, then run `max doctor --fix`. Disabling or uninstalling it does not complete its migration. `max update status` also reports pending plugin upgrades.
 
 ### Context engine plugin-ID selectors
 
@@ -321,17 +321,17 @@ When `plugins.slots.contextEngine` holds a plugin ID and that plugin declares on
 
 ### Blocked local plugins
 
-Doctor keeps the config entry and policy for a local plugin that discovery blocks, for example for ownership or writable-path checks. Fix the path, then rerun `aurotrone doctor --fix` as the account that runs the Gateway.
+Doctor keeps the config entry and policy for a local plugin that discovery blocks, for example for ownership or writable-path checks. Fix the path, then rerun `max doctor --fix` as the account that runs the Gateway.
 
 ### Retired TaskFlow Webhooks plugin
 
-`plugins.entries.webhooks` is ignored with a `plugin removed: webhooks` warning. `aurotrone doctor --fix` removes the entry and its `plugins.allow` or `plugins.deny` references. If Webhooks was the only allowed plugin, Doctor allows the other enabled plugins; if none remain, it sets `plugins.enabled: false`. If another active plugin claims the same legacy ID, choose noncolliding allowed plugin IDs and rerun Doctor.
+`plugins.entries.webhooks` is ignored with a `plugin removed: webhooks` warning. `max doctor --fix` removes the entry and its `plugins.allow` or `plugins.deny` references. If Webhooks was the only allowed plugin, Doctor allows the other enabled plugins; if none remain, it sets `plugins.enabled: false`. If another active plugin claims the same legacy ID, choose noncolliding allowed plugin IDs and rerun Doctor.
 
-Stored Tasks and TaskFlows stay. Use [Gateway HTTP hooks](/automation/cron-jobs/webhooks) and `aurotrone webhooks gmail` instead; TaskFlow record actions have no HTTP equivalent.
+Stored Tasks and TaskFlows stay. Use [Gateway HTTP hooks](/automation/cron-jobs/webhooks) and `max webhooks gmail` instead; TaskFlow record actions have no HTTP equivalent.
 
 ### Auth credential fields
 
-Doctor converts legacy auth-profile fields after a verified backup: `mode` → `type`, `type: "apiKey"` → `api_key`, `apiKey` or `api_key` → `key`, and a SecretRef in `key` or `token` → `keyRef` or `tokenRef`. Usable current-format values win. Runtime rejects legacy fields with `aurotrone doctor --fix` instructions.
+Doctor converts legacy auth-profile fields after a verified backup: `mode` → `type`, `type: "apiKey"` → `api_key`, `apiKey` or `api_key` → `key`, and a SecretRef in `key` or `token` → `keyRef` or `tokenRef`. Usable current-format values win. Runtime rejects legacy fields with `max doctor --fix` instructions.
 
 <a id="replay-a-july-2026-config-upgrade" />
 
@@ -340,15 +340,15 @@ Doctor converts legacy auth-profile fields after a verified backup: `mode` → `
 Local embeddings keep the `local` provider, `memorySearch.model`, and `local.modelPath`. If managed `llama-server` setup is missing, Doctor and startup report degraded semantic recall. Run:
 
 ```bash
-aurotrone models --agent main auth login --provider llama-cpp --method local
-aurotrone memory status --deep
+max models --agent main auth login --provider llama-cpp --method local
+max memory status --deep
 ```
 
 See [llama.cpp](/plugins/llama-cpp).
 
 ## Retention policy
 
-Aurotrone supports migrations from formats written by releases published on or after July 1, 2026, by publication date. A format stays supported while any release in that window can still write or preserve it. For an older format, Doctor leaves the input and database untouched and names an intermediate release to upgrade through. See [upgrading very old versions](/install/updating#upgrading-very-old-versions).
+Max supports migrations from formats written by releases published on or after July 1, 2026, by publication date. A format stays supported while any release in that window can still write or preserve it. For an older format, Doctor leaves the input and database untouched and names an intermediate release to upgrade through. See [upgrading very old versions](/install/updating#upgrading-very-old-versions).
 
 ### Deferred compaction checkpoints
 
@@ -361,8 +361,8 @@ Session-entry `compactionCheckpoints` stay readable past January 1, 2027, while 
 
 | Retired input                                                                                      | Upgrade through | Current form or action                                                          |
 | -------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------- |
-| `<workspace>/.aurotrone/workspace-state.json` (last written by `2026.6.8`)                          | `2026.9.7`      | `<workspace>/aurotrone-workspace-state.json`                                     |
-| `aurotrone.extension.json` npm stubs                                                                | `2026.9.7`      | `aurotrone plugins install npm:<package>`; update `plugins.load.paths`           |
+| `<workspace>/.max/workspace-state.json` (last written by `2026.6.8`)                          | `2026.9.7`      | `<workspace>/max-workspace-state.json`                                     |
+| `max.extension.json` npm stubs                                                                | `2026.9.7`      | `max plugins install npm:<package>`; update `plugins.load.paths`           |
 | Discord `voice.tts.<provider>`, guild-channel `allow` and `agentId`                                | `2026.9.7`      | `voice.tts.providers.<provider>`, guild-channel `enabled`, top-level `bindings` |
 | Matrix and Mattermost flat `allowPrivateNetwork`                                                   | `2026.9.7`      | `network.dangerouslyAllowPrivateNetwork`                                        |
 | Voice Call JSONL call logs                                                                         | `2026.9.7`      | SQLite                                                                          |
@@ -410,13 +410,13 @@ Doctor still handles these older files:
 - **Imported:** cron `jobs.json` and `jobs-state.json`, Voice Wake settings, plugin-binding approvals, conversation bindings, `credentials/oauth.json`, and referenced OAuth sidecars under `credentials/auth-profiles/`.
 - **Archived, not replayed:** cron `runs/*.jsonl`, delivery queues, plugin install indexes, ACP replay ledgers, restart sentinels, and notification caches. Old deliveries may already have been sent; inspect the archive and resend a still-needed message yourself. Reinstall a missing plugin from its archived package spec.
 
-Until Doctor runs, `aurotrone gateway run` and a local `aurotrone message send` skip these files with a warning. If an OAuth key is unavailable, sign in again with `aurotrone models auth login --provider openai`. If a sidecar is missing, fix `AUROTRONE_OAUTH_DIR` or restore the file, then rerun `aurotrone doctor --fix`.
+Until Doctor runs, `max gateway run` and a local `max message send` skip these files with a warning. If an OAuth key is unavailable, sign in again with `max models auth login --provider openai`. If a sidecar is missing, fix `MAX_OAUTH_DIR` or restore the file, then rerun `max doctor --fix`.
 
 Doctor also removes `plugins.load.paths` entries that alias a bundled plugin, keeping independent `--link` paths. It moves Telegram SQLite update-offset versions 1 and 2 to version 3 after a verified backup. Other [Matrix DM policies](/channels/matrix#access-and-policy) stay nested.
 
 ### Session settings
 
-Global and project `settings.json` files with retired settings are refused. Doctor does not rewrite them; Aurotrone `2026.9.7` keeps the former readers. Back up the file, then replace:
+Global and project `settings.json` files with retired settings are refused. Doctor does not rewrite them; Max `2026.9.7` keeps the former readers. Back up the file, then replace:
 
 | Retired setting                                           | Replacement                                                                                                  |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -428,21 +428,21 @@ Global and project `settings.json` files with retired settings are refused. Doct
 
 ## Schema publication during a 2026.9.2 update
 
-When Aurotrone 2026.9.2 drives an update that needs a newer shared-state schema, Doctor applies the migration and reports `schema content applied; version publication deferred until update run <id> finishes`. The version is published once affected runs are at least five minutes old; a running row unchanged for more than 30 minutes counts as abandoned. CLI commands stay usable.
+When Max 2026.9.2 drives an update that needs a newer shared-state schema, Doctor applies the migration and reports `schema content applied; version publication deferred until update run <id> finishes`. The version is published once affected runs are at least five minutes old; a running row unchanged for more than 30 minutes counts as abandoned. CLI commands stay usable.
 
 `update-schema-bump-unfenced` means Doctor could not verify the handoff, backup coverage or the shared-state metadata table is missing, or a migration failed. Follow the [manual update sequence](/install/updating#updating-from-2026.9.2-across-a-schema-bump). See [Database schemas](/reference/database-schemas#schema-bumps-and-older-updaters).
 
 ## Native Codex recovery after Tasks removal
 
-The `codex-native-task-assignments` migration imports recoverable native Codex child work from legacy task records. Work that cannot be matched to its requester, including 2026.9.2-era records, stays in place with a warning; deliveries already marked `failed` are not restarted. Inspect the child in its original Codex account, or restore the pre-update backup with its matching Aurotrone version.
+The `codex-native-task-assignments` migration imports recoverable native Codex child work from legacy task records. Work that cannot be matched to its requester, including 2026.9.2-era records, stays in place with a warning; deliveries already marked `failed` are not restarted. Inspect the child in its original Codex account, or restore the pre-update backup with its matching Max version.
 
-Doctor marks a pending delivery `failed` with `Undeliverable historical delivery` when its task finished and its requester no longer matches. `codex-native-assignment-repair` removes duplicate or obsolete assignments; resolve its warnings, then rerun `aurotrone doctor --fix`.
+Doctor marks a pending delivery `failed` with `Undeliverable historical delivery` when its task finished and its requester no longer matches. `codex-native-assignment-repair` removes duplicate or obsolete assignments; resolve its warnings, then rerun `max doctor --fix`.
 
 ## Checks 0-2
 
 <AccordionGroup>
   <Accordion title="0. Optional update (git installs)">
-    In a git checkout, interactive Doctor offers to run `aurotrone update` first. Your saved update channel is unchanged. Externally managed installs skip this offer.
+    In a git checkout, interactive Doctor offers to run `max update` first. Your saved update channel is unchanged. Externally managed installs skip this offer.
   </Accordion>
   <Accordion title="1. Config normalization">
     Doctor rewrites legacy value shapes into the current schema.
@@ -453,7 +453,7 @@ Doctor marks a pending delivery `failed` with `Undeliverable historical delivery
 
   </Accordion>
   <Accordion title="2. Legacy config key migrations">
-    Doctor, including `doctor --non-interactive`, normalizes a legacy single-file config when the result is fully valid. Includes, externally managed config, newer-written config, and remaining validation errors need `aurotrone doctor --fix` or manual recovery.
+    Doctor, including `doctor --non-interactive`, normalizes a legacy single-file config when the result is fully valid. Includes, externally managed config, newer-written config, and remaining validation errors need `max doctor --fix` or manual recovery.
 
     If the config changed while Doctor ran, rerun it. A backup that needs legacy transforms must be restored through Doctor.
 

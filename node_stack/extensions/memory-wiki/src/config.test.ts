@@ -3,15 +3,15 @@ import path from "node:path";
 import {
   validateJsonSchemaValue,
   type JsonSchemaObject,
-} from "aurotrone/plugin-sdk/json-schema-runtime";
-import { withEnv } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/json-schema-runtime";
+import { withEnv } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { memoryWikiConfigSchema } from "./config-schema.js";
 import { resolveMemoryWikiAgentConfig, resolveMemoryWikiConfig } from "./config.js";
 
 function validateManifestConfig(value: unknown) {
   const manifest = JSON.parse(
-    fs.readFileSync(new URL("../aurotrone.plugin.json", import.meta.url), "utf8"),
+    fs.readFileSync(new URL("../max.plugin.json", import.meta.url), "utf8"),
   ) as { configSchema: JsonSchemaObject };
   return validateJsonSchemaValue({
     cacheKey: "memory-wiki.manifest.config.test",
@@ -34,8 +34,8 @@ describe("resolveMemoryWikiConfig", () => {
   );
 
   it("uses the configured state directory for schema-resolved defaults", () => {
-    const stateDir = "/tmp/aurotrone-schema-state";
-    withEnv({ AUROTRONE_STATE_DIR: stateDir }, () => {
+    const stateDir = "/tmp/max-schema-state";
+    withEnv({ MAX_STATE_DIR: stateDir }, () => {
       const parsed = memoryWikiConfigSchema.safeParse?.(undefined);
       expect(parsed).toMatchObject({
         success: true,
@@ -57,7 +57,7 @@ describe("resolveMemoryWikiConfig", () => {
       resolveMemoryWikiConfig({ vault: { path: "~/vaults/wiki" } }, { homedir: "/Users/tester" })
         .vault.path,
     ).toBe(path.join("/Users/tester", "vaults", "wiki"));
-    const expectedRoot = path.join("/Users/tester", ".aurotrone", "wiki");
+    const expectedRoot = path.join("/Users/tester", ".max", "wiki");
     expect(base.vault.path).toBe(expectedRoot);
     expect(resolved.vault.path).toBe(path.join(expectedRoot, "support"));
   });

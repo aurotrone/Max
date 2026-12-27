@@ -6,17 +6,17 @@ import { afterEach, expect, it, vi } from "vitest";
 import { openClientCredentialCustody } from "../infra/client-credential-store.js";
 import { acquireGatewayLock } from "../infra/gateway-lock.js";
 import { withLiveStateReads } from "./artifact-preserving-state-reads.js";
-import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db-lifecycle.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "./aurotrone-agent-schema-v24.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
-import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "./max-agent-db-lifecycle.js";
+import { MAX_AGENT_SCHEMA_V24_SQL } from "./max-agent-schema-v24.test-support.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "./max-schema-versions.js";
+import { closeMaxStateDatabaseAsync } from "./max-state-db-cache.js";
+import { openMaxStateDatabase } from "./max-state-db.js";
 import { upgradeStateDirectory } from "./state-upgrade.js";
 
 const dirs: string[] = [];
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   for (const dir of dirs.splice(0)) {
@@ -25,20 +25,20 @@ afterEach(async () => {
 });
 
 it("preserves and removes orphan session windows when Gateway startup migrates a v24 agent store", async () => {
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-orphan-window-"));
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-orphan-window-"));
   dirs.push(stateDir);
   const env = {
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   };
   for (const [key, value] of Object.entries(env)) {
     vi.stubEnv(key, value);
   }
-  fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, "{}");
+  fs.writeFileSync(env.MAX_CONFIG_PATH, "{}");
   openClientCredentialCustody(env, { createIfMissing: true })?.close();
-  openAurotroneStateDatabase({ env });
-  await closeAurotroneStateDatabaseAsync();
-  const agentPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  openMaxStateDatabase({ env });
+  await closeMaxStateDatabaseAsync();
+  const agentPath = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
   fs.mkdirSync(path.dirname(agentPath), { recursive: true });
   const readRows = (db: DatabaseSync) => ({
     nodes: db.prepare("SELECT session_key FROM session_nodes ORDER BY session_key").all(),
@@ -46,7 +46,7 @@ it("preserves and removes orphan session windows when Gateway startup migrates a
   });
   {
     using agent = new DatabaseSync(agentPath);
-    agent.exec(AUROTRONE_AGENT_SCHEMA_V24_SQL);
+    agent.exec(MAX_AGENT_SCHEMA_V24_SQL);
     agent.exec(`PRAGMA user_version = 24;
       PRAGMA foreign_keys = OFF;
       INSERT INTO schema_meta (meta_key, role, schema_version, agent_id, created_at, updated_at)
@@ -73,7 +73,7 @@ it("preserves and removes orphan session windows when Gateway startup migrates a
   {
     using agent = new DatabaseSync(agentPath, { readOnly: true });
     expect(agent.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+      user_version: MAX_AGENT_SCHEMA_VERSION,
     });
     expect(readRows(agent)).toEqual({
       nodes: [{ session_key: "agent:main:retained" }],
@@ -82,7 +82,7 @@ it("preserves and removes orphan session windows when Gateway startup migrates a
   }
   const recoveries = fs
     .readdirSync(path.dirname(agentPath))
-    .filter((name) => name.startsWith("aurotrone-session-window-recovery-"));
+    .filter((name) => name.startsWith("max-session-window-recovery-"));
   expect(recoveries).toHaveLength(1);
   using backup = new DatabaseSync(
     path.join(path.dirname(agentPath), recoveries[0]!, "database.sqlite"),

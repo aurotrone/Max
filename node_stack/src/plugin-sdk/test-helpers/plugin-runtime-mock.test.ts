@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 
 type BuildContextParams = Parameters<
@@ -120,7 +120,7 @@ describe("createPluginRuntimeMock", () => {
 
   it("runs channel events through merged session and reply overrides in order", async () => {
     const events: string[] = [];
-    const resolveStorePath = vi.fn(() => "/tmp/aurotrone-test");
+    const resolveStorePath = vi.fn(() => "/tmp/max-test");
     const recordInboundSession = vi.fn(async () => {
       events.push("record");
     });
@@ -150,7 +150,7 @@ describe("createPluginRuntimeMock", () => {
     const result = await runtime.channel.inbound.run(event(adapter));
 
     expect(resolveStorePath).toHaveBeenCalledWith(undefined, { agentId: "main" });
-    expectSessionRecord(recordInboundSession, "/tmp/aurotrone-test");
+    expectSessionRecord(recordInboundSession, "/tmp/max-test");
     expect(events).toEqual(["record", "afterRecord", "dispatch"]);
     expect(result).toMatchObject({ admission: { kind: "dispatch" }, dispatched: true });
   });

@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import type { WorkerProvider } from "../../plugins/types.js";
 import { createWorkerMachineCatalog } from "./provider-machine-catalog.js";
 
 function fixture(resolveDisplayId?: WorkerProvider["resolveDisplayId"]) {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     cloudWorkers: {
       profiles: {
         production: { provider: "adapter", settings: { backend: "aws", setup: "private fixture" } },

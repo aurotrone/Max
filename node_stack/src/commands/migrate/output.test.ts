@@ -30,7 +30,7 @@ function renderer(format: (plan: MigrationPlan) => string[]) {
 }
 const preview = renderer(formatMigrationPreview);
 const result = renderer(formatMigrationResult);
-const nextStep = "Run aurotrone doctor after applying the migration.";
+const nextStep = "Run max doctor after applying the migration.";
 
 function expectText(output: string, ...parts: string[]) {
   for (const part of parts) {

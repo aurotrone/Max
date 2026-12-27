@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
-import type { DecisionRuntimeV2 } from "aurotrone/plugin-sdk/decisions";
+import type { DecisionRuntimeV2 } from "max/plugin-sdk/decisions";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createBrowserTool } from "./browser-tool.js";
 import { startBrowserBridgeServer, stopBrowserBridgeServer } from "./browser/bridge-server.js";
@@ -12,7 +12,7 @@ import { withChromiumPage } from "./browser/routes/chromium.test-support.js";
 import { registerBrowserRoutes } from "./browser/routes/index.js";
 
 afterEach(clearRuntimeConfigSnapshot);
-describe.runIf(process.env.AUROTRONE_BROWSER_CONTENT_E2E === "1")("Chromium page judgment", () => {
+describe.runIf(process.env.MAX_BROWSER_CONTENT_E2E === "1")("Chromium page judgment", () => {
   it("classifies the actual tab including a consent wall outside its article", async () => {
     setRuntimeConfigSnapshot({});
     await withChromiumPage(

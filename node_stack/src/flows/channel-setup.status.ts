@@ -21,7 +21,7 @@ import {
   resolveChannelConfigRecord,
 } from "../config/channel-config-activation.js";
 import { isChannelConfigured } from "../config/channel-configured.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   findBundledPluginSourceInMap,
@@ -41,7 +41,7 @@ type ChannelSetupSelectionEntry = {
   };
 };
 
-export function resolveChannelSetupWorkspaceDir(cfg: AurotroneConfig): string {
+export function resolveChannelSetupWorkspaceDir(cfg: MaxConfig): string {
   const agentId = resolveAmbientOwnerAgentId(cfg, undefined, {
     surface: "channel setup",
     hint: "Set agents.defaults.systemAgent.agentId before configuring channels.",
@@ -254,7 +254,7 @@ export function findBundledSourceForCatalogChannel(params: {
 }
 
 export async function collectChannelStatus(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   workspaceDir?: string;
   options?: SetupChannelsOptions;
   accountOverrides: Partial<Record<ChannelChoice, string>>;
@@ -382,11 +382,11 @@ export async function noteChannelPrimer(
       "",
       t("wizard.channelsPrimer.inboundSafety"),
       t("wizard.channelsPrimer.approveWith", {
-        command: formatCliCommand("aurotrone pairing approve <channel> <code>"),
+        command: formatCliCommand("max pairing approve <channel> <code>"),
       }),
       t("wizard.channelsPrimer.openDm"),
       t("wizard.channelsPrimer.multiUserDm", {
-        command: formatCliCommand('aurotrone config set session.dmScope "per-channel-peer"'),
+        command: formatCliCommand('max config set session.dmScope "per-channel-peer"'),
       }),
       t("wizard.channelsPrimer.docs", {
         link: formatDocsLink("/channels/pairing", "channels/pairing"),
@@ -399,7 +399,7 @@ export async function noteChannelPrimer(
 }
 
 export function shouldPromptChannelAccountId(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channel: ChannelChoice,
   statusByChannel: Map<ChannelChoice, ChannelSetupStatus>,
   options?: SetupChannelsOptions,
@@ -427,7 +427,7 @@ export function resolveQuickstartDefault(
 }
 
 export function resolveChannelSelectionNoteLines(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   workspaceDir?: string;
   installedPlugins: ChannelSetupPlugin[];
   selection: ChannelChoice[];

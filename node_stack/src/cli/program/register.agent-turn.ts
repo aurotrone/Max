@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { Command } from "commander";
 import { formatDocsLink } from "../../../packages/terminal-core/src/links.js";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
@@ -51,29 +51,29 @@ export function registerAgentTurnCommand(
         `
 ${theme.heading("Examples:")}
 ${formatHelpExamples([
-  ['aurotrone agent --to +15555550123 --message "status update"', "Start a new session."],
-  ['aurotrone agent --agent ops --message "Summarize logs"', "Use a specific agent."],
-  ["aurotrone agent --agent ops --message-file ./task.md", "Read a multiline message file."],
+  ['max agent --to +15555550123 --message "status update"', "Start a new session."],
+  ['max agent --agent ops --message "Summarize logs"', "Use a specific agent."],
+  ["max agent --agent ops --message-file ./task.md", "Read a multiline message file."],
   [
-    'aurotrone agent --session-key agent:ops:incident-42 --message "Summarize status"',
+    'max agent --session-key agent:ops:incident-42 --message "Summarize status"',
     "Target an exact session key.",
   ],
   [
-    'aurotrone agent --session-id 1234 --message "Summarize inbox" --thinking medium',
+    'max agent --session-id 1234 --message "Summarize inbox" --thinking medium',
     "Target a session with explicit thinking level.",
   ],
   [
-    'aurotrone agent --to +15555550123 --message "Trace logs" --verbose on --json',
+    'max agent --to +15555550123 --message "Trace logs" --verbose on --json',
     "Enable verbose logging and JSON output.",
   ],
-  ['aurotrone agent --to +15555550123 --message "Summon reply" --deliver', "Deliver reply."],
+  ['max agent --to +15555550123 --message "Summon reply" --deliver', "Deliver reply."],
   [
-    'aurotrone agent --agent ops --message "Generate report" --deliver --reply-channel slack --reply-to "#reports"',
+    'max agent --agent ops --message "Generate report" --deliver --reply-channel slack --reply-to "#reports"',
     "Send reply to a different channel/target.",
   ],
 ])}
 
-${theme.muted("Docs:")} ${formatDocsLink("/cli/agent", "docs.aurotrone.ai/cli/agent")}`,
+${theme.muted("Docs:")} ${formatDocsLink("/cli/agent", "docs.max.ai/cli/agent")}`,
     )
     .action(async (opts): Promise<void> => {
       const verboseLevel =
@@ -141,20 +141,20 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/agent", "docs.aurotrone.ai/cli/ag
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ['aurotrone agent exec "Fix the failing test"', "Run in the current directory."],
+          ['max agent exec "Fix the failing test"', "Run in the current directory."],
           [
-            "aurotrone agent exec --message-file task.md --cwd ./repo",
+            "max agent exec --message-file task.md --cwd ./repo",
             "Read a prompt file and set the workspace.",
           ],
           [
-            'aurotrone agent exec "Summarize this repo" --model openai/gpt-6-astra --fallback anthropic/claude-sonnet-4-6 --json',
+            'max agent exec "Summarize this repo" --model openai/gpt-6-astra --fallback anthropic/claude-sonnet-4-6 --json',
             "Use an explicit fallback chain and JSON output.",
           ],
           [
-            'aurotrone agent exec "Inspect this repo" --model ollama/qwen3.5:9b --code-mode code --local-model-lean --json',
+            'max agent exec "Inspect this repo" --model ollama/qwen3.5:9b --code-mode code --local-model-lean --json',
             "Force Code Mode with the lean local-model tool surface.",
           ],
-        ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/agent#agent-exec", "docs.aurotrone.ai/cli/agent#agent-exec")}`,
+        ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/agent#agent-exec", "docs.max.ai/cli/agent#agent-exec")}`,
     )
     .action(async (message: string | undefined, opts, command): Promise<void> => {
       const parentOpts = command.parent?.opts() as

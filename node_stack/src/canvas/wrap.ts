@@ -55,21 +55,21 @@ const WIDGET_INSPECTOR_SCRIPT = String.raw`(function installWidgetInspector(port
       const next = stringify(rect ?? null);
       if (next !== lastHover) {
         lastHover = next;
-        post({ type: "aurotrone:widget-inspect-hover", inspection, rect });
+        post({ type: "max:widget-inspect-hover", inspection, rect });
       }
     });
   };
   const end = () => {
-    post({ type: "aurotrone:widget-inspect-cancel", inspection });
+    post({ type: "max:widget-inspect-cancel", inspection });
     inspection = 0;
     pointer = undefined;
   };
   port.addEventListener("message", (event) => {
     const data = call(dataOf, event);
-    if (data?.type === "aurotrone:widget-prompt-host-ready") {
-      post({ type: "aurotrone:widget-inspect-ready" });
+    if (data?.type === "max:widget-prompt-host-ready") {
+      post({ type: "max:widget-inspect-ready" });
     } else if (
-      data?.type === "aurotrone:widget-inspect-mode" &&
+      data?.type === "max:widget-inspect-mode" &&
       typeof data.inspection === "number"
     ) {
       inspection = data.inspection;
@@ -129,7 +129,7 @@ const WIDGET_INSPECTOR_SCRIPT = String.raw`(function installWidgetInspector(port
         0,
         240,
       );
-      post({ type: "aurotrone:widget-inspect-pick", inspection, rect, tag, id, text });
+      post({ type: "max:widget-inspect-pick", inspection, rect, tag, id, text });
       // Remain armed until the host retires this mode; a double-click must not activate the widget.
     },
     true,
@@ -153,8 +153,8 @@ const WIDGET_BODY_HEIGHT =
   "window.innerWidth>0&&Math.ceil(Math.max(b.scrollHeight,b.offsetHeight,b.getBoundingClientRect().height))";
 export const WIDGET_SIZE_CONFIRMATION_HTML =
   "<script>(()=>{const parent=window.parent;const post=parent.postMessage.bind(parent);" +
-  'addEventListener("message",event=>{if(event.source!==parent||event.data?.type!=="aurotrone:widget-chat-host"||event.data.measure!==true)return;' +
-  `const b=document.body;if(b){const height=${WIDGET_BODY_HEIGHT};if(height)post({type:"aurotrone:widget-size",height},"*");}});})();</script>`;
+  'addEventListener("message",event=>{if(event.source!==parent||event.data?.type!=="max:widget-chat-host"||event.data.measure!==true)return;' +
+  `const b=document.body;if(b){const height=${WIDGET_BODY_HEIGHT};if(height)post({type:"max:widget-size",height},"*");}});})();</script>`;
 
 type WidgetDocumentOptions = {
   connectOrigins?: readonly string[];
@@ -174,11 +174,11 @@ export function buildWidgetDocument(
     "const listen=window.addEventListener.bind(window);" +
     "let last=0;const report=()=>{const b=document.body;if(!b)return;" +
     `const h=${WIDGET_BODY_HEIGHT};` +
-    'if(h&&h!==last){last=h;post({type:"aurotrone:widget-size",height:h},"*");}};' +
+    'if(h&&h!==last){last=h;post({type:"max:widget-size",height:h},"*");}};' +
     "listen('load',report);new ResizeObserver(report).observe(document.body);" +
     "setTimeout(report,50);setTimeout(report,500);})();</script>";
   const widgetBridge =
-    '<script>(()=>{if(!window.parent||window.parent===window||Object.prototype.hasOwnProperty.call(window,"aurotrone"))return;' +
+    '<script>(()=>{if(!window.parent||window.parent===window||Object.prototype.hasOwnProperty.call(window,"max"))return;' +
     "const parent=window.parent;const post=parent.postMessage.bind(parent);" +
     "const P=Promise;const then=P.prototype.then;const ErrorCtor=Error;" +
     "const stringify=String;const freeze=Object.freeze;const define=Object.defineProperty;" +
@@ -192,29 +192,29 @@ export function buildWidgetDocument(
     WIDGET_INSPECTOR_SCRIPT +
     "const b=new MessageChannel();const bridgePost=b.port1.postMessage.bind(b.port1);" +
     "const promptWaiting=[];let inlinePromptReady=false;" +
-    'c.port1.addEventListener("message",event=>{if(apply(dataOf,event,[])?.type!=="aurotrone:widget-prompt-host-ready"||inlinePromptReady)return;' +
+    'c.port1.addEventListener("message",event=>{if(apply(dataOf,event,[])?.type!=="max:widget-prompt-host-ready"||inlinePromptReady)return;' +
     "inlinePromptReady=true;while(promptWaiting.length){const entry=shift.call(promptWaiting);if(entry)entry.inline();}});c.port1.start();" +
     "let act=null;" +
     "try{const ua=navigator.userActivation;" +
     'const d=ua&&Object.getOwnPropertyDescriptor(Object.getPrototypeOf(ua),"isActive");' +
     "if(d&&d.get)act=d.get.bind(ua);}catch{}" +
-    'post({type:"aurotrone:widget-prompt-offer"},"*",[c.port2]);' +
-    'post({type:"aurotrone:widget-bridge-port-offer"},"*",[b.port2]);' +
+    'post({type:"max:widget-prompt-offer"},"*",[c.port2]);' +
+    'post({type:"max:widget-bridge-port-offer"},"*",[b.port2]);' +
     "let ticket=null;let controlUiBaseUrl=null;let sequence=0;let hostInitExpired=false;const pending=new Map();const waiting=[];" +
     'const initTimer=later(()=>{hostInitExpired=true;while(waiting.length){const entry=shift.call(waiting);if(entry)entry.reject(new ErrorCtor("widget host capabilities unavailable"));}' +
     'while(promptWaiting.length){const entry=shift.call(promptWaiting);if(entry)entry.reject(new ErrorCtor("widget prompt host unavailable"));}},5000);' +
     'b.port1.addEventListener("message",event=>{const data=apply(dataOf,event,[]);' +
-    'if(data?.type==="aurotrone:widget-host-init"&&typeof data.ticket==="string"){ticket=data.ticket;' +
+    'if(data?.type==="max:widget-host-init"&&typeof data.ticket==="string"){ticket=data.ticket;' +
     'const base=data.controlUiBaseUrl;controlUiBaseUrl=typeof base==="string"&&/^https?:\\/\\//.test(base)?base:null;' +
-    'bridgePost({type:"aurotrone:widget-host-init-ack",ticket});cancel(initTimer);' +
+    'bridgePost({type:"max:widget-host-init-ack",ticket});cancel(initTimer);' +
     "while(waiting.length){const entry=shift.call(waiting);if(entry)entry.send();}" +
     "while(promptWaiting.length){const entry=shift.call(promptWaiting);if(entry)entry.send();}return;}" +
-    'if(data?.type!=="aurotrone:widget-bridge-response"||typeof data.id!=="string")return;' +
+    'if(data?.type!=="max:widget-bridge-response"||typeof data.id!=="string")return;' +
     "const entry=pending.get(data.id);if(!entry)return;pending.delete(data.id);" +
     'if(data.ok===true)entry.resolve(data.result);else entry.reject(new ErrorCtor(typeof data.error==="string"?data.error:"widget host request failed"));});b.port1.start();' +
     'const request=(method,params)=>new P((resolve,reject)=>{const send=()=>{const id="widget-"+(++sequence);' +
     "pending.set(id,{resolve,reject});" +
-    'try{bridgePost({type:"aurotrone:widget-bridge-request",id,method,params,ticket});}' +
+    'try{bridgePost({type:"max:widget-bridge-request",id,method,params,ticket});}' +
     "catch(error){pending.delete(id);reject(error);}};" +
     'if(ticket)send();else if(hostInitExpired)reject(new ErrorCtor("widget host capabilities unavailable"));' +
     "else push.call(waiting,{send,reject});});" +
@@ -229,7 +229,7 @@ export function buildWidgetDocument(
     "const sendPrompt=text=>{if(!act||act()!==true)return P.resolve(false);const value=stringify(text);" +
     'if(ticket)return request("prompt.send",{text:value});return new P((resolve,reject)=>{' +
     'const send=()=>{const result=request("prompt.send",{text:value});then.call(result,resolve,reject);};' +
-    'const inline=()=>{promptPost({type:"aurotrone:widget-prompt",prompt:value});resolve(true);};' +
+    'const inline=()=>{promptPost({type:"max:widget-prompt",prompt:value});resolve(true);};' +
     'if(inlinePromptReady)inline();else if(hostInitExpired)reject(new ErrorCtor("widget prompt host unavailable"));' +
     "else push.call(promptWaiting,{send,inline,reject});});};" +
     'const host={};define(host,"controlUiBaseUrl",{enumerable:true,get:()=>controlUiBaseUrl});freeze(host);' +
@@ -238,10 +238,10 @@ export function buildWidgetDocument(
     'data:freeze({read:(bindingId,params)=>request("data.read",{bindingId:stringify(bindingId),params}),query:queryName=>request("data.query",{queryName:stringify(queryName)})}),' +
     'action:freeze({run:(action,params)=>request("action.run",{action:stringify(action),params:params===undefined?{}:params})}),' +
     'cron:freeze({trigger:jobId=>request("cron.trigger",{jobId:stringify(jobId)})})});' +
-    'define(window,"aurotrone",{value:api,writable:false,configurable:false});' +
+    'define(window,"max",{value:api,writable:false,configurable:false});' +
     "window.sendPrompt=text=>{void sendPrompt(text);};" +
     'define(window,"sendPrompt",{value:window.sendPrompt,writable:false,configurable:false});' +
-    'post({type:"aurotrone:widget-bridge-ready"},"*");})();</script>';
+    'post({type:"max:widget-bridge-ready"},"*");})();</script>';
   const errorBridge =
     "<script>(()=>{if(!window.parent||window.parent===window)return;" +
     "const post=window.parent.postMessage.bind(window.parent);const listen=window.addEventListener.bind(window);" +
@@ -256,7 +256,7 @@ export function buildWidgetDocument(
     "const reason=rejection?event.reason:undefined;" +
     "const message=clip(stringify(rejection?(reason?.message??reason):(event.error?.message??event.message)),500);" +
     "if(has(message))return;" +
-    'const data={type:"aurotrone:widget-runtime-error",message};' +
+    'const data={type:"max:widget-runtime-error",message};' +
     'if(typeof event.filename==="string"){const source=clip(replace(replace(event.filename,/[?#].*$/,""),/^.*[\\\\/]/,""),200);if(source)data.source=source;}' +
     "if(integer(event.lineno))data.line=event.lineno;if(integer(event.colno))data.column=event.colno;" +
     'add(message);count++;post(data,"*");}catch{}};' +
@@ -275,8 +275,8 @@ export function buildWidgetDocument(
     'if(data.mode==="light"||data.mode==="dark")set("color-scheme",data.mode);});})();</script>';
   const chatHostBridge =
     "<script>(()=>{if(!window.parent||window.parent===window)return;" +
-    'addEventListener("message",event=>{if(event.source===window.parent&&event.data?.type==="aurotrone:widget-chat-host")' +
-    'document.documentElement.classList.add("aurotrone-chat-host");});})();</script>';
+    'addEventListener("message",event=>{if(event.source===window.parent&&event.data?.type==="max:widget-chat-host")' +
+    'document.documentElement.classList.add("max-chat-host");});})();</script>';
   const snapshotBridge =
     "<script>(()=>{if(!window.parent||window.parent===window)return;" +
     "const parent=window.parent;const post=(message,origin)=>parent.postMessage(message,origin);" +
@@ -303,7 +303,7 @@ export function buildWidgetDocument(
     "const encode=encodeURIComponent;const P=Promise;const ErrorCtor=Error;const stringify=String;" +
     "const max=Math.max.bind(Math);const min=Math.min.bind(Math);const ceil=Math.ceil.bind(Math);" +
     'listen("message",event=>{if(event.source!==parent)return;' +
-    'const data=event.data;if(!data||data.type!=="aurotrone:widget-snapshot-request"||typeof data.id!=="string")return;' +
+    'const data=event.data;if(!data||data.type!=="max:widget-snapshot-request"||typeof data.id!=="string")return;' +
     "void (async()=>{try{const body=document.body;" +
     "const width=max(1,body.scrollWidth);const height=max(1,body.scrollHeight);" +
     'const root=clone.call(document.documentElement,true);const scripts=query.call(root,"script");' +
@@ -328,8 +328,8 @@ export function buildWidgetDocument(
     'const context=getContext.call(canvas,"2d");if(!context||!setFill)throw new ErrorCtor("widget snapshot canvas unavailable");' +
     'setFill.call(context,getProperty.call(styles(document.documentElement),"--surface"));' +
     "fill.call(context,0,0,canvasWidth,canvasHeight);draw.call(context,image,0,0,canvasWidth,canvasHeight);" +
-    'post({type:"aurotrone:widget-snapshot",id:data.id,dataUrl:toDataURL.call(canvas,"image/png"),width,height},"*");' +
-    '}catch(error){post({type:"aurotrone:widget-snapshot",id:data.id,error:stringify(error)},"*");}})();});})();</script>';
+    'post({type:"max:widget-snapshot",id:data.id,dataUrl:toDataURL.call(canvas,"image/png"),width,height},"*");' +
+    '}catch(error){post({type:"max:widget-snapshot",id:data.id,error:stringify(error)},"*");}})();});})();</script>';
   const connectSources = options.connectOrigins?.length
     ? options.connectOrigins.join(" ")
     : "'none'";

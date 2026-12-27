@@ -8,7 +8,7 @@ title: "Policy findings, repair, and exit codes"
 sidebarTitle: "Findings and repair"
 ---
 
-Interpreting a policy finding, repairing it, and the exit codes. Part of the [`aurotrone policy`](/cli/policy) reference.
+Interpreting a policy finding, repairing it, and the exit codes. Part of the [`max policy`](/cli/policy) reference.
 
 ## Findings
 
@@ -43,7 +43,7 @@ Interpreting a policy finding, repairing it, and the exit codes. Part of the [`a
 | `policy/gateway-remote-enabled`                          | Gateway remote mode is active when policy denies it.                              |
 | `policy/gateway-http-endpoint-enabled`                   | A Gateway HTTP API endpoint is enabled while denied by policy.                    |
 | `policy/gateway-http-url-fetch-unrestricted`             | Gateway HTTP URL-fetch input lacks a required URL allowlist.                      |
-| `policy/gateway-node-command-denied`                     | A node command denied by policy is not denied by Aurotrone config.                 |
+| `policy/gateway-node-command-denied`                     | A node command denied by policy is not denied by Max config.                 |
 | `policy/agents-workspace-access-denied`                  | Agent sandbox mode or workspace access is outside the policy allowlist.           |
 | `policy/agents-tool-not-denied`                          | An agent or default config does not deny a tool required by policy.               |
 | `policy/tools-profile-unapproved`                        | A configured global or per-agent tool profile is outside the allowlist.           |
@@ -98,9 +98,9 @@ Example findings:
   "severity": "error",
   "message": "Channel 'telegram' uses denied provider 'telegram'.",
   "source": "policy",
-  "path": "aurotrone config",
-  "ocPath": "oc://aurotrone.config/channels/telegram",
-  "target": "oc://aurotrone.config/channels/telegram",
+  "path": "max config",
+  "ocPath": "oc://max.config/channels/telegram",
+  "target": "oc://max.config/channels/telegram",
   "requirement": "oc://policy.jsonc/channels/denyRules/#0",
   "fixHint": "Telegram is not approved for this workspace."
 }
@@ -126,9 +126,9 @@ Example findings:
   "severity": "error",
   "message": "MCP server 'remote' is not in the policy allowlist.",
   "source": "policy",
-  "path": "aurotrone config",
-  "ocPath": "oc://aurotrone.config/mcp/servers/remote",
-  "target": "oc://aurotrone.config/mcp/servers/remote",
+  "path": "max config",
+  "ocPath": "oc://max.config/mcp/servers/remote",
+  "target": "oc://max.config/mcp/servers/remote",
   "requirement": "oc://policy.jsonc/mcp/servers/allow"
 }
 ```
@@ -139,9 +139,9 @@ Example findings:
   "severity": "error",
   "message": "Model ref 'anthropic/claude-sonnet-4.7' uses unapproved provider 'anthropic'.",
   "source": "policy",
-  "path": "aurotrone config",
-  "ocPath": "oc://aurotrone.config/agents/defaults/model/fallbacks/#0",
-  "target": "oc://aurotrone.config/agents/defaults/model/fallbacks/#0",
+  "path": "max config",
+  "ocPath": "oc://max.config/agents/defaults/model/fallbacks/#0",
+  "target": "oc://max.config/agents/defaults/model/fallbacks/#0",
   "requirement": "oc://policy.jsonc/models/providers/allow"
 }
 ```
@@ -152,9 +152,9 @@ Example findings:
   "severity": "error",
   "message": "Network setting 'browser-private-network' allows private-network access.",
   "source": "policy",
-  "path": "aurotrone config",
-  "ocPath": "oc://aurotrone.config/browser/ssrfPolicy/dangerouslyAllowPrivateNetwork",
-  "target": "oc://aurotrone.config/browser/ssrfPolicy/dangerouslyAllowPrivateNetwork",
+  "path": "max config",
+  "ocPath": "oc://max.config/browser/ssrfPolicy/dangerouslyAllowPrivateNetwork",
+  "target": "oc://max.config/browser/ssrfPolicy/dangerouslyAllowPrivateNetwork",
   "requirement": "oc://policy.jsonc/network/privateNetwork/allow"
 }
 ```
@@ -165,9 +165,9 @@ Example findings:
   "severity": "error",
   "message": "Gateway bind setting 'gateway-bind' permits non-loopback exposure.",
   "source": "policy",
-  "path": "aurotrone config",
-  "ocPath": "oc://aurotrone.config/gateway/bind",
-  "target": "oc://aurotrone.config/gateway/bind",
+  "path": "max config",
+  "ocPath": "oc://max.config/gateway/bind",
+  "target": "oc://max.config/gateway/bind",
   "requirement": "oc://policy.jsonc/gateway/exposure/allowNonLoopbackBind"
 }
 ```
@@ -176,11 +176,11 @@ Example findings:
 {
   "checkId": "policy/gateway-node-command-denied",
   "severity": "error",
-  "message": "Gateway node command 'system.run' is denied by policy but not denied by Aurotrone config.",
+  "message": "Gateway node command 'system.run' is denied by policy but not denied by Max config.",
   "source": "policy",
-  "path": "aurotrone config",
-  "ocPath": "oc://aurotrone.config/gateway/nodes/commands/deny",
-  "target": "oc://aurotrone.config/gateway/nodes/commands/deny",
+  "path": "max config",
+  "ocPath": "oc://max.config/gateway/nodes/commands/deny",
+  "target": "oc://max.config/gateway/nodes/commands/deny",
   "requirement": "oc://policy.jsonc/gateway/nodes/denyCommands",
   "fixHint": "Add 'system.run' to gateway.nodes.commands.deny or update policy after review."
 }
@@ -192,9 +192,9 @@ Example findings:
   "severity": "error",
   "message": "agents.defaults sandbox workspaceAccess 'rw' is not allowed by policy.",
   "source": "policy",
-  "path": "aurotrone config",
-  "ocPath": "oc://aurotrone.config/agents/defaults/sandbox/workspaceAccess",
-  "target": "oc://aurotrone.config/agents/defaults/sandbox/workspaceAccess",
+  "path": "max config",
+  "ocPath": "oc://max.config/agents/defaults/sandbox/workspaceAccess",
+  "target": "oc://max.config/agents/defaults/sandbox/workspaceAccess",
   "requirement": "oc://policy.jsonc/agents/workspace/allowedAccess"
 }
 ```
@@ -232,11 +232,11 @@ also skipped when the finding reports shared telemetry config, because changing
 the shared setting would affect more than the scoped policy target.
 
 `dataHandling.sensitiveLogging.requireRedaction` has no check and no repair.
-Sensitive log redaction is unconditional in Aurotrone, so nothing can report it
-as disabled. The key stays a supported policy rule: `aurotrone policy` validates
-its shape, `aurotrone policy compare` still requires a candidate policy to be at
-least as strict as the baseline for it, and `aurotrone policy check` records the
-runtime invariant `oc://aurotrone.invariant/logging/redaction` in the
+Sensitive log redaction is unconditional in Max, so nothing can report it
+as disabled. The key stays a supported policy rule: `max policy` validates
+its shape, `max policy compare` still requires a candidate policy to be at
+least as strict as the baseline for it, and `max policy check` records the
+runtime invariant `oc://max.invariant/logging/redaction` in the
 `dataHandling` evidence and attestation as proof the requirement is satisfied.
 
 Scoped required-deny repairs are skipped when the finding reports inherited

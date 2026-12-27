@@ -126,7 +126,7 @@ it("binds the fixed historical allowed closure independently of diagnostic overr
   const encoded = stableStringify(report.reference);
   const reference = readInstalledTerminalReference("historical", encoded);
   expect(Object.keys(reference.packages)).toHaveLength(47);
-  expect(reference.requiredPackages).toEqual({ "@aurotrone/fs-safe-linux-x64-gnu": "0.26.0" });
+  expect(reference.requiredPackages).toEqual({ "@max/fs-safe-linux-x64-gnu": "0.26.0" });
   report.provenance = { overrides: { unrelated: "changed" } };
   expect(readInstalledTerminalReference("historical", stableStringify(report.reference))).toEqual(
     reference,
@@ -163,7 +163,7 @@ it("binds finite initialization metadata and refuses foreign, changed or oversiz
   const root = path.join(parent, "app");
   fs.mkdirSync(path.join(root, "dist/infra"), { recursive: true });
   const build = { version: "1.0.0", commit: "1".repeat(40), buildId: "fixture" };
-  writeJson(path.join(root, "package.json"), { name: "aurotrone", version: "1.0.0" });
+  writeJson(path.join(root, "package.json"), { name: "max", version: "1.0.0" });
   writeJson(path.join(root, "dist/build-info.json"), build);
   const files: Record<string, { size: number; sha256: string }> = {};
   for (const file of ["package.json", "dist/build-info.json"]) {
@@ -220,7 +220,7 @@ it("binds finite initialization metadata and refuses foreign, changed or oversiz
 
 function dependencyFixture() {
   const prefix = fs.realpathSync(dirs.make("installed-contract-native-"));
-  const root = path.join(prefix, "node_modules/aurotrone");
+  const root = path.join(prefix, "node_modules/max");
   const modules = path.join(root, "node_modules");
   const packageAt = (relative: string, manifest: Record<string, unknown>) => {
     const directory = path.join(root, relative);
@@ -229,7 +229,7 @@ function dependencyFixture() {
     fs.writeFileSync(path.join(directory, "index.js"), "module.exports = {};\n");
     return directory;
   };
-  packageAt("", { name: "aurotrone", version: "1.0.0", dependencies: { demo: "1.0.0" } });
+  packageAt("", { name: "max", version: "1.0.0", dependencies: { demo: "1.0.0" } });
   packageAt("node_modules/demo", {
     name: "demo",
     version: "1.0.0",
@@ -258,7 +258,7 @@ function dependencyFixture() {
     const npmRequire = createRequire(createRequire(import.meta.url).resolve("npm/package.json"));
     const Arborist = npmRequire("@npmcli/arborist");
     const tree = await new Arborist({ path: prefix, global: true, forceActual: true }).loadActual();
-    const application = tree.children.get("aurotrone");
+    const application = tree.children.get("max");
     const nodes = await application.querySelectorAll(
       ':scope > [name="demo"], :scope > [name="demo"] *',
     );
@@ -291,7 +291,7 @@ it("uses native global placements, retains direct specs and refuses changed root
     true,
   );
   writeJson(path.join(fixture.root, "package.json"), {
-    name: "aurotrone",
+    name: "max",
     version: "1.0.0",
     dependencies: { demo: "^1.0.0" },
   });

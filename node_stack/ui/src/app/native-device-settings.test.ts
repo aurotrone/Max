@@ -26,13 +26,13 @@ afterEach(() => {
 
 function installBridge(snapshot: unknown = createNativeDeviceSettingsSnapshot()) {
   const post = vi.fn<(message: unknown) => Promise<unknown>>().mockResolvedValue(snapshot);
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneDeviceSettings: { postMessage: post } } });
-  vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);
+  vi.stubGlobal("webkit", { messageHandlers: { maxDeviceSettings: { postMessage: post } } });
+  vi.stubGlobal("__MAX_NATIVE_DEVICE_SETTINGS__", snapshot);
   capability = createNativeDeviceSettingsCapability();
   return post;
 }
 function publish(detail: unknown) {
-  window.dispatchEvent(new CustomEvent("aurotrone:native-device-settings-changed", { detail }));
+  window.dispatchEvent(new CustomEvent("max:native-device-settings-changed", { detail }));
 }
 
 describe("native device settings wire contract", () => {
@@ -205,7 +205,7 @@ describe("native device settings wire contract", () => {
         revision: 2,
         desktopSharing: {
           state: "error",
-          detail: "Install the Aurotrone CLI to share this desktop.",
+          detail: "Install the Max CLI to share this desktop.",
         },
       };
       publish(failed);

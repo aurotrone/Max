@@ -7,16 +7,16 @@ import { expect, it, vi } from "vitest";
 import type { GatewayServer } from "./server-public.js";
 
 const installed = vi.hoisted(() => ({ root: "", buildId: "legacy-automatic-completion" }));
-vi.mock("../infra/aurotrone-root.js", async (original) => {
-  const actual = await original<typeof import("../infra/aurotrone-root.js")>();
+vi.mock("../infra/max-root.js", async (original) => {
+  const actual = await original<typeof import("../infra/max-root.js")>();
   return {
     ...actual,
-    resolveAurotronePackageRootSync: (
-      options: Parameters<typeof actual.resolveAurotronePackageRootSync>[0],
+    resolveMaxPackageRootSync: (
+      options: Parameters<typeof actual.resolveMaxPackageRootSync>[0],
     ) =>
       options?.moduleUrl?.includes("stale-install.")
         ? installed.root
-        : actual.resolveAurotronePackageRootSync(options),
+        : actual.resolveMaxPackageRootSync(options),
   };
 });
 vi.mock("./server-channels.js", async (original) => {
@@ -59,34 +59,34 @@ it("automatically completes the original Git update when its healthy schema-40 v
 }) => {
   const fixture = await import("./server-startup-state.test-support.js");
   const state = await fixture.createGatewayStartupTestState("legacy-automatic-completion", {
-    AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
-    AUROTRONE_LAUNCHER_IPC: "",
-    AUROTRONE_SKIP_CHANNELS: undefined,
-    AUROTRONE_SKIP_PROVIDERS: undefined,
+    MAX_TEST_MINIMAL_GATEWAY: "1",
+    MAX_LAUNCHER_IPC: "",
+    MAX_SKIP_CHANNELS: undefined,
+    MAX_SKIP_PROVIDERS: undefined,
   });
-  state.envVars.AUROTRONE_TEST_MINIMAL_GATEWAY = undefined;
+  state.envVars.MAX_TEST_MINIMAL_GATEWAY = undefined;
   state.applyEnv();
   const prefix = state.statePath("git-install");
-  installed.root = path.join(prefix, "releases", "candidate", "aurotrone");
+  installed.root = path.join(prefix, "releases", "candidate", "max");
   await fs.mkdir(path.join(installed.root, "dist"), { recursive: true });
   await fs.symlink(
     process.platform === "win32" ? installed.root : path.relative(prefix, installed.root),
-    path.join(prefix, "aurotrone"),
+    path.join(prefix, "max"),
     "junction",
   );
   vi.resetModules();
   const { VERSION } = await import("../version.js");
   await fs.writeFile(
     path.join(installed.root, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: VERSION }),
+    JSON.stringify({ name: "max", version: VERSION }),
   );
   await fs.writeFile(
     path.join(installed.root, "dist", "build-info.json"),
     JSON.stringify({ version: VERSION, buildId: installed.buildId }),
   );
   const receipt = {
-    target: "releases/candidate/aurotrone",
-    previous: "releases/previous/aurotrone",
+    target: "releases/candidate/max",
+    previous: "releases/previous/max",
     version: VERSION,
     buildId: installed.buildId,
     createdAt: Date.now(),
@@ -120,14 +120,14 @@ it("automatically completes the original Git update when its healthy schema-40 v
     const identity = readUpdateRunDriver(driver.pid);
     expect(identity).toBeDefined();
     expect(inspectUpdateRunDriver(identity!)).toBe("alive");
-    const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
-      await import("../state/aurotrone-state-db.js");
-    const { resolveAurotroneStateSqlitePath } = await import("../state/aurotrone-state-db.paths.js");
+    const { openMaxStateDatabase, closeMaxStateDatabaseAsync } =
+      await import("../state/max-state-db.js");
+    const { resolveMaxStateSqlitePath } = await import("../state/max-state-db.paths.js");
     const { createUpdateRunAsync, recordUpdateRunPhaseAsync } =
       await import("../infra/update-run-write.async.js");
     const { getUpdateRunAsync, listUpdateRunsAsync } =
       await import("../infra/update-run-reader.js");
-    openAurotroneStateDatabase();
+    openMaxStateDatabase();
     const run = await createUpdateRunAsync({
       trigger: "cli",
       target: { kind: "git" },
@@ -136,7 +136,7 @@ it("automatically completes the original Git update when its healthy schema-40 v
     await recordUpdateRunPhaseAsync(run.runId, "restarting");
     const { prepareLegacyTrialRun } = await import("../update/legacy-trial.js");
     await prepareLegacyTrialRun(run.runId, installed.root, () => {});
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const { createGatewaySchedulerClock } =
       await import("../test-utils/gateway-scheduler-clock.js");
     const clock = createGatewaySchedulerClock();
@@ -181,8 +181,8 @@ it("automatically completes the original Git update when its healthy schema-40 v
     expect(inspectUpdateRunDriver(identity!)).toBe("alive");
     expect(await fs.readFile(trialPath, "utf8")).toBe(JSON.stringify({ ...receipt, attempts: 1 }));
     driver.send({
-      databasePath: resolveAurotroneStateSqlitePath(),
-      runningRoot: path.join(prefix, "aurotrone"),
+      databasePath: resolveMaxStateSqlitePath(),
+      runningRoot: path.join(prefix, "max"),
     });
     expect((await exited)[0]).toBe(1);
     expect(stderr).toMatch(/uses newer schema version \d+; this build supports 40/u);
@@ -228,7 +228,7 @@ it("automatically completes the original Git update when its healthy schema-40 v
     const { renderUpdateRunSummary } = await import("../infra/update-run-notice.js");
     expect(renderUpdateRunSummary(status.lastRun)).not.toContain("update repair");
     await expect(fs.stat(trialPath)).rejects.toMatchObject({ code: "ENOENT" });
-    expect(await fs.realpath(path.join(prefix, "aurotrone"))).toBe(installed.root);
+    expect(await fs.realpath(path.join(prefix, "max"))).toBe(installed.root);
     expect((await listUpdateRunsAsync({ limit: 10 })).map((entry) => entry.runId)).toEqual([
       run.runId,
     ]);

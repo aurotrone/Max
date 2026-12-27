@@ -74,9 +74,9 @@ describe("prepared project retention compatibility", () => {
       recipe: {
         source: "script",
         identity: "e".repeat(40),
-        inputs: { ".aurotrone/worktree-setup.sh": "e".repeat(40) },
+        inputs: { ".max/worktree-setup.sh": "e".repeat(40) },
         env: {},
-        onCreate: ["./.aurotrone/worktree-setup.sh"],
+        onCreate: ["./.max/worktree-setup.sh"],
       },
       assertCurrent: () => {
         if (!current) {
@@ -136,7 +136,7 @@ describe("prepared project retention compatibility", () => {
     const runScript = vi.fn(async () =>
       JSON.stringify({
         ready: false,
-        directory: `/node/.aurotrone-worker/git-seeds/gateway/.tmp-${workerProjectSeedKey(project)}-fixture`,
+        directory: `/node/.max-worker/git-seeds/gateway/.tmp-${workerProjectSeedKey(project)}-fixture`,
       }),
     );
     const upload = vi.fn();

@@ -7,7 +7,7 @@ import { CONTROL_PLANE_UPDATE_SENTINEL_META_ENV } from "../../infra/update-contr
 import { POST_CORE_UPDATE_ENV } from "../../infra/update-post-core-context.js";
 import { defaultRuntime, ExitError } from "../../runtime.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { writeFixtureJson } from "../cli-fixtures.test-support.js";
 import { expectMessages, expectMissing, expectNoCalls } from "./update-boundary.test-support.js";
 import { resultFixture, stepFixture } from "./update-command-fixtures.test-support.js";
@@ -40,7 +40,7 @@ const failedUpdate = resultFixture(undefined, {
 });
 
 async function createInstalledTriage(rejectRepair = false) {
-  const root = await fs.realpath(tempDirs.make("aurotrone-update-triage-"));
+  const root = await fs.realpath(tempDirs.make("max-update-triage-"));
   await fs.mkdir(path.join(root, "dist"));
   await fs.writeFile(
     path.join(root, "dist", "index.js"),
@@ -53,10 +53,10 @@ async function createInstalledTriage(rejectRepair = false) {
     fs.writeFileSync(path.join(${JSON.stringify(root)}, "receipt.json"), JSON.stringify({
       args,
       failure: JSON.parse(fs.readFileSync(input, "utf8")),
-      stateDir: process.env.AUROTRONE_STATE_DIR,
-      configPath: process.env.AUROTRONE_CONFIG_PATH,
-      updateInProgress: process.env.AUROTRONE_UPDATE_IN_PROGRESS,
-      serviceMarker: process.env.AUROTRONE_SERVICE_MARKER,
+      stateDir: process.env.MAX_STATE_DIR,
+      configPath: process.env.MAX_CONFIG_PATH,
+      updateInProgress: process.env.MAX_UPDATE_IN_PROGRESS,
+      serviceMarker: process.env.MAX_SERVICE_MARKER,
       released: fs.existsSync(path.join(${JSON.stringify(root)}, "released")),
     }));
     process.stdout.write(args.includes("--json")
@@ -70,10 +70,10 @@ async function createInstalledTriage(rejectRepair = false) {
     env: {
       HOME: root,
       USERPROFILE: root,
-      AUROTRONE_STATE_DIR: path.join(root, "named-state"),
-      AUROTRONE_CONFIG_PATH: path.join(root, "custom-config.json"),
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
-      AUROTRONE_SERVICE_MARKER: "aurotrone",
+      MAX_STATE_DIR: path.join(root, "named-state"),
+      MAX_CONFIG_PATH: path.join(root, "custom-config.json"),
+      MAX_UPDATE_IN_PROGRESS: "1",
+      MAX_SERVICE_MARKER: "max",
     },
   } satisfies UpdateTriageTarget;
 }
@@ -116,7 +116,7 @@ async function createManagedTriageTarget() {
     meta: { handoffId: "fixture-handoff", triageContextPath: contextPath },
   });
   Object.assign(target.env, {
-    AUROTRONE_UPDATE_RUN_HANDOFF: "1",
+    MAX_UPDATE_RUN_HANDOFF: "1",
     [CONTROL_PLANE_UPDATE_SENTINEL_META_ENV]: metaPath,
   });
   return { target, contextPath };
@@ -158,8 +158,8 @@ it.each([
     expect(receipt).toMatchObject({
       released: true,
       args: ["triage", "--update-result", expect.any(String), flag],
-      stateDir: target.env.AUROTRONE_STATE_DIR,
-      configPath: target.env.AUROTRONE_CONFIG_PATH,
+      stateDir: target.env.MAX_STATE_DIR,
+      configPath: target.env.MAX_CONFIG_PATH,
       failure: { result: { mode: "npm", reason: result.reason, before: { version: "2026.8.1" } } },
     });
     expect(receipt.updateInProgress).toBeUndefined();
@@ -176,7 +176,7 @@ it.each([
     ]
       .flat()
       .join("\n");
-    expect(output).toContain("aurotrone triage --run --update-result");
+    expect(output).toContain("max triage --run --update-result");
     expect(output).toContain("Triage diagnostics saved; no repair agent was started.");
     expectNoCalls(defaultRuntime.exit, triageAfterFailure, reportActionSelect);
   },
@@ -237,7 +237,7 @@ it("exports the final managed failure after cleanup without launching triage", a
       steps: [{ stderrTail: "ENOSPC" }],
     },
   });
-  expectMessages(defaultRuntime.error, "aurotrone triage --run --update-result");
+  expectMessages(defaultRuntime.error, "max triage --run --update-result");
   expect(raw).not.toContain(secret);
   expect(raw).not.toContain("Stale pre-recovery result");
   expect(Buffer.byteLength(raw)).toBeLessThanOrEqual(4 * 1024 + 1);
@@ -262,12 +262,12 @@ it("leaves the outer managed export untouched in a post-core child", async () =>
 
 it("leaves triage to the owner for a managed helper child", async () => {
   const target = await createInstalledTriage();
-  Object.assign(target.env, { AUROTRONE_UPDATE_RUN_HANDOFF: "1" });
+  Object.assign(target.env, { MAX_UPDATE_RUN_HANDOFF: "1" });
   await expect(
     failUpdate(target, {}, new UpdateCommandFailure(failedUpdate, 80)),
   ).rejects.toMatchObject({ code: 80 });
   await expectNoTriage(target);
-  await expectMissing(target.env.AUROTRONE_STATE_DIR);
+  await expectMissing(target.env.MAX_STATE_DIR);
 });
 
 it("does not start triage when the report action menu throws", async () => {
@@ -284,7 +284,7 @@ it("does not start triage when the report action menu throws", async () => {
 
 it("preserves the original failure when diagnostics cannot be written", async () => {
   const target = await createInstalledTriage();
-  await fs.writeFile(target.env.AUROTRONE_STATE_DIR, "not a directory");
+  await fs.writeFile(target.env.MAX_STATE_DIR, "not a directory");
   const failure = new Error("Original update failure");
   await expect(failUpdate(target, {}, failure)).rejects.toBe(failure);
   expectMessages(defaultRuntime.error, "Triage could not complete:");
@@ -306,7 +306,7 @@ it
     vi.mocked(defaultRuntime.exit).mockImplementation((code) => {
       throw new ExitError(code);
     });
-    await withAurotroneTestState({ layout: "split" }, async (state) => {
+    await withMaxTestState({ layout: "split" }, async (state) => {
       const invocationCwd = state.path("operator-shell");
       const brokenStateDir = state.path("unusable-state");
       const receiptPath = state.path("agent-receipts.jsonl");
@@ -332,12 +332,12 @@ it
             `fs.appendFileSync(${JSON.stringify(receiptPath)}, JSON.stringify({\n` +
             `  cwd: fs.realpathSync(process.cwd()),\n` +
             `  home: process.env.HOME,\n` +
-            `  stateDir: process.env.AUROTRONE_STATE_DIR,\n` +
-            `  configPath: process.env.AUROTRONE_CONFIG_PATH,\n` +
-            `  workspaceDir: process.env.AUROTRONE_WORKSPACE_DIR,\n` +
+            `  stateDir: process.env.MAX_STATE_DIR,\n` +
+            `  configPath: process.env.MAX_CONFIG_PATH,\n` +
+            `  workspaceDir: process.env.MAX_WORKSPACE_DIR,\n` +
             `  path: process.env.PATH,\n` +
             `  nodeOptions: process.env.NODE_OPTIONS,\n` +
-            `  updateInProgress: process.env.AUROTRONE_UPDATE_IN_PROGRESS,\n` +
+            `  updateInProgress: process.env.MAX_UPDATE_IN_PROGRESS,\n` +
             `  released: fs.existsSync(${JSON.stringify(releasedPath)}),\n` +
             `  prompt: process.argv.at(-1),\n` +
             `}) + "\\n");\n` +
@@ -348,7 +348,7 @@ it
           {
             PATH: bin,
             NODE_OPTIONS: "--no-warnings",
-            AUROTRONE_WORKSPACE_DIR: state.workspaceDir,
+            MAX_WORKSPACE_DIR: state.workspaceDir,
           },
           () =>
             withTriageTerminal(true, async () => {
@@ -365,8 +365,8 @@ it
                       HOME: state.path("service-home"),
                       PATH: state.path("service-tools"),
                       NODE_OPTIONS: "--trace-warnings",
-                      AUROTRONE_STATE_DIR: brokenStateDir,
-                      AUROTRONE_UPDATE_IN_PROGRESS: "1",
+                      MAX_STATE_DIR: brokenStateDir,
+                      MAX_UPDATE_IN_PROGRESS: "1",
                     };
                     process.env.HOME = state.path("later-home");
                     process.env.USERPROFILE = state.path("later-home");

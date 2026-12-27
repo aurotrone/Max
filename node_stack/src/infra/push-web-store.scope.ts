@@ -1,19 +1,19 @@
 import { serialize } from "node:v8";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { createKeyedFifoLeaseRegistry } from "../shared/keyed-fifo-lease.js";
 import {
-  registerAurotroneStateDatabaseAsyncResource,
-  registerAurotroneStateDatabaseLifecycleListener,
-} from "../state/aurotrone-state-db-cache.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+  registerMaxStateDatabaseAsyncResource,
+  registerMaxStateDatabaseLifecycleListener,
+} from "../state/max-state-db-cache.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import type { BoundWebPushSubscription } from "./push-web-store.records.js";
 import { SQLITE_WORKER_MAX_REQUESTS_PER_WORKER } from "./sqlite-worker-broker.js";
 import { SQLITE_WORKER_MAX_MESSAGE_BYTES, SqliteWorkerError } from "./sqlite-worker-contract.js";
 import type { DatabasePathIdentity } from "./sqlite-worker-identity.js";
 
-type PendingOperation = { context: AurotroneStateWorkerContext; settled: Promise<void> };
+type PendingOperation = { context: MaxStateWorkerContext; settled: Promise<void> };
 type BindingPublication = {
   current: Map<string, BoundWebPushSubscription>;
   complete: boolean;
@@ -32,20 +32,20 @@ export type WebPushEventBindings = {
 
 const MAX_WEB_PUSH_RETAINED_BYTES = 64 * 1024 * 1024;
 
-const leases = createKeyedFifoLeaseRegistry(Symbol.for("aurotrone.webPushStoreLeases"));
-const admissions = resolveGlobalSingleton(Symbol.for("aurotrone.webPushStoreAdmissions"), () => {
+const leases = createKeyedFifoLeaseRegistry(Symbol.for("max.webPushStoreLeases"));
+const admissions = resolveGlobalSingleton(Symbol.for("max.webPushStoreAdmissions"), () => {
   const state = {
     count: 0,
     bytes: 0,
     pending: new Set<PendingOperation>(),
     publications: new Map<string, BindingPublication>(),
   };
-  registerAurotroneStateDatabaseLifecycleListener((event) => {
+  registerMaxStateDatabaseLifecycleListener((event) => {
     if (event.kind !== "opened") {
       state.publications.delete(event.identity?.canonicalPath ?? event.path);
     }
   });
-  registerAurotroneStateDatabaseAsyncResource({
+  registerMaxStateDatabaseAsyncResource({
     async close(identity?: DatabasePathIdentity) {
       await Promise.all(
         [...state.pending]
@@ -60,7 +60,7 @@ const admissions = resolveGlobalSingleton(Symbol.for("aurotrone.webPushStoreAdmi
 });
 
 async function runAdmittedScope<T>(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   input: unknown,
   operation: (releaseBudget: () => void) => Promise<T>,
   options?: { onAdmitted?: () => void; eventRead?: true },
@@ -108,7 +108,7 @@ async function runAdmittedScope<T>(
 }
 
 function runScope<T>(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   input: unknown,
   operation: (releaseBudget: () => void) => Promise<T>,
   options?: Parameters<typeof runAdmittedScope>[3],
@@ -127,9 +127,9 @@ function sameBinding(a: BoundWebPushSubscription, b: BoundWebPushSubscription): 
 }
 
 export function readWebPushEventBindings(
-  admission: AurotroneStateWorkerContext["admission"],
-  captureContext: () => AurotroneStateWorkerContext,
-  read: (context: AurotroneStateWorkerContext) => Promise<BoundWebPushSubscription[]>,
+  admission: MaxStateWorkerContext["admission"],
+  captureContext: () => MaxStateWorkerContext,
+  read: (context: MaxStateWorkerContext) => Promise<BoundWebPushSubscription[]>,
   mayNotify: (subscription: BoundWebPushSubscription) => boolean,
 ): Promise<WebPushEventBindings | undefined> {
   admission.assertCurrent();
@@ -205,7 +205,7 @@ export function readWebPushEventBindings(
 }
 
 export function runWebPushStoreMutation<T>(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   input: unknown,
   endpoint: string,
   operation: () => Promise<T>,
@@ -264,7 +264,7 @@ export function runWebPushStoreMutation<T>(
 export type WebPushSnapshotAction<T> = { start: () => T | Promise<T> };
 
 export async function useWebPushStoreSnapshot<Snapshot, T>(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   input: unknown,
   read: () => Promise<Snapshot>,
   prepare: (

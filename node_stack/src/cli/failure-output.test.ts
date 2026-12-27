@@ -7,7 +7,7 @@ import {
   StateDatabaseMaintenanceScopeError,
   StateDatabaseOfflineMaintenanceError,
 } from "../infra/gateway-state-owner-record.js";
-import { UpdateSchemaRefusalError } from "../state/aurotrone-update-schema-refusal.js";
+import { UpdateSchemaRefusalError } from "../state/max-update-schema-refusal.js";
 import { ExpectedCliError } from "./expected-cli-error.js";
 import {
   formatCliFailureLines,
@@ -20,8 +20,8 @@ function failure(error: unknown, argv?: string[], debug = false) {
   return formatCliFailureLines({
     title: "The CLI command failed.",
     error,
-    argv: argv ? ["node", "aurotrone", ...argv] : undefined,
-    env: debug ? { AUROTRONE_DEBUG: "1" } : {},
+    argv: argv ? ["node", "max", ...argv] : undefined,
+    env: debug ? { MAX_DEBUG: "1" } : {},
   });
 }
 
@@ -33,7 +33,7 @@ it.each([
 ])(
   "preserves plugin failure identity except Commander-coded failures: %s",
   (error, wrapped, debug) => {
-    vi.stubEnv("AUROTRONE_DEBUG", debug);
+    vi.stubEnv("MAX_DEBUG", debug);
     const result = toPluginCommandFailure(error);
     if (wrapped) {
       expect(result).toBeInstanceOf(ExpectedCliError);
@@ -46,7 +46,7 @@ it.each([
 it.each([false, true])(
   "keeps connection diagnostics out of normal output (sent=%s)",
   (requestDispatched) => {
-    const diagnostic = "gateway closed (1006): PRIVATE_CANARY\nConfig: /state/aurotrone.json";
+    const diagnostic = "gateway closed (1006): PRIVATE_CANARY\nConfig: /state/max.json";
     const error = new GatewayTransportError({
       kind: "closed",
       message: diagnostic,
@@ -58,7 +58,7 @@ it.each([false, true])(
       },
     });
     const output = failure(error).join("\n");
-    expect(output).toContain("aurotrone gateway status");
+    expect(output).toContain("max gateway status");
     expect(output).not.toMatch(/PRIVATE_CANARY|\/state\//u);
     expect(output.includes("may have completed")).toBe(requestDispatched);
     expect(formatCliJsonFailure(error, { env: {} }).error.message).toBe(diagnostic);
@@ -70,7 +70,7 @@ it("preserves the typed schema refusal when a runner migration fails before Doct
   const databases = [
     {
       kind: "state" as const,
-      path: "/state/aurotrone.sqlite",
+      path: "/state/max.sqlite",
       foundVersion: 15,
       supportedVersion: 16,
     },
@@ -80,9 +80,9 @@ it("preserves the typed schema refusal when a runner migration fails before Doct
     cause: new Error("content migration failed"),
   });
   const output = failure(error, ["update", "--json"]).join("\n");
-  expect(output).toContain("[aurotrone] Aurotrone needs a manual recovery step.");
+  expect(output).toContain("[max] Max needs a manual recovery step.");
   expect(output).toContain("Let the updater restore the previous package and exit");
-  expect(output).toContain("aurotrone doctor --fix");
+  expect(output).toContain("max doctor --fix");
   expect(formatCliJsonFailure(error, { env: {} })).toMatchObject({
     ok: false,
     error: {
@@ -91,7 +91,7 @@ it("preserves the typed schema refusal when a runner migration fails before Doct
       updaterVersion: "2026.9.2",
       message: expect.stringContaining("Deferral failed: content migration failed"),
       databases,
-      commands: expect.arrayContaining(["aurotrone gateway stop", "aurotrone doctor --fix"]),
+      commands: expect.arrayContaining(["max gateway stop", "max doctor --fix"]),
     },
   });
 });
@@ -107,7 +107,7 @@ it("shows provider-authored recovery copy while retaining diagnostics for debug"
   expect(message).toContain("Run the provider's recovery command.");
   expect(message).not.toMatch(/PRIVATE_PROVIDER_BODY|sk-fixture/);
   expect(formatCliJsonFailure(error, { argv: [], env: {} }).error.message).toBe(message);
-  expect(formatCliOperatorError(error, { argv: [], env: { AUROTRONE_DEBUG: "1" } })).toBe(
+  expect(formatCliOperatorError(error, { argv: [], env: { MAX_DEBUG: "1" } })).toBe(
     "404 PRIVATE_PROVIDER_BODY",
   );
   expect(error.message).toBe("404 PRIVATE_PROVIDER_BODY");
@@ -144,7 +144,7 @@ it("keeps nested causes behind the debug gate", () => {
   expect(formatCliJsonFailure(error, { env: {} }).error.message).toBe(
     "Promotion is not available.",
   );
-  expect(formatCliJsonFailure(error, { env: { AUROTRONE_DEBUG: "1" } }).error.message).toBe(
+  expect(formatCliJsonFailure(error, { env: { MAX_DEBUG: "1" } }).error.message).toBe(
     "Promotion is not available. | AuroHub /api/v1/promotions/nope failed (404)",
   );
 });
@@ -159,7 +159,7 @@ it.each(["gateway", "gateway run", "gateway start", "daemon start", "node run"])
       }),
       args.split(" "),
     ).join("\n");
-    expect(output).toContain("[aurotrone] Reason: Gateway startup failed.");
+    expect(output).toContain("[max] Reason: Gateway startup failed.");
     expect(output).not.toMatch(/sk-abcdefghijklmnopqrstuv|private nested diagnostic|Stack:/u);
   },
 );
@@ -167,9 +167,9 @@ it.each(["gateway", "gateway run", "gateway start", "daemon start", "node run"])
 it.each(["Error", "GatewayClientRequestError"])("shows Gateway refusal reasons: %s", (name) => {
   const error = Object.assign(new Error("internal detail"), { name });
   expect(failure(error, ["gateway", "status"])).toEqual([
-    "[aurotrone] The CLI command failed.",
-    ...(name === "GatewayClientRequestError" ? ["[aurotrone] Reason: internal detail"] : []),
-    "[aurotrone] For help, run `aurotrone doctor`.",
+    "[max] The CLI command failed.",
+    ...(name === "GatewayClientRequestError" ? ["[max] Reason: internal detail"] : []),
+    "[max] For help, run `max doctor`.",
   ]);
 });
 
@@ -197,7 +197,7 @@ it.each([
   ],
   [
     new StateDatabaseOfflineMaintenanceError(
-      "/tmp/aurotrone.sqlite",
+      "/tmp/max.sqlite",
       "offline maintenance; retry when it finishes.",
     ),
     "offline maintenance; retry when it finishes.",
@@ -210,10 +210,10 @@ it.each([
   ],
   [
     Object.assign(
-      createInvalidConfigError("/custom/aurotrone.json", "- gateway.port: Expected a number"),
+      createInvalidConfigError("/custom/max.json", "- gateway.port: Expected a number"),
       { diagnosticEmitted: false },
     ),
-    "Invalid config at /custom/aurotrone.json:\n- gateway.port: Expected a number",
+    "Invalid config at /custom/max.json:\n- gateway.port: Expected a number",
     true,
   ],
   [createConfigReadError({ path: "/c", issues: [] }), "Config could not be read at /c", false],
@@ -224,17 +224,17 @@ it.each([
   });
   const lines = failure(error, []);
   const output = lines.join("\n");
-  expect(lines[0]).toBe("[aurotrone] The CLI command failed.");
+  expect(lines[0]).toBe("[max] The CLI command failed.");
   expect(lines[1]).toContain(reason);
   expect(lines).toHaveLength(doctor ? 3 : 2);
-  expect(output.includes("aurotrone doctor")).toBe(doctor);
+  expect(output.includes("max doctor")).toBe(doctor);
   expect(output).not.toMatch(/sk-abcdefghijklmnopqrstuv|private nested diagnostic|Stack:/u);
 });
 
 it("routes missing gateway credentials through the expected-condition predicate without crash framing", () => {
   const error = new GatewayCredentialsRequiredError({
     method: "device.pair.list",
-    configPath: "/tmp/aurotrone.json",
+    configPath: "/tmp/max.json",
   });
 
   const lines = failure(error, undefined, true);
@@ -242,7 +242,7 @@ it("routes missing gateway credentials through the expected-condition predicate 
   expect(lines).toEqual(error.message.split("\n"));
   const output = lines.join("\n");
   expect(output).not.toMatch(
-    /\[aurotrone\] (?:The CLI command failed\.|Reason:)|AUROTRONE_DEBUG|Stack:|aurotrone doctor/u,
+    /\[max\] (?:The CLI command failed\.|Reason:)|MAX_DEBUG|Stack:|max doctor/u,
   );
 });
 
@@ -254,12 +254,12 @@ it.each([false, true])(
       : new Error("boom", { cause: new Error("transport detail") });
     const lines = failure(error, ["proxy", "run", ...(child ? ["--", "child"] : []), "--verbose"]);
     if (child) {
-      expect(lines).not.toContain("[aurotrone] Stack:");
-      expect(lines).toContain("[aurotrone] For help, run `aurotrone doctor`.");
+      expect(lines).not.toContain("[max] Stack:");
+      expect(lines).toContain("[max] For help, run `max doctor`.");
     } else {
-      expect(lines).toContain("[aurotrone] Reason: boom | transport detail");
-      expect(lines).toContain("[aurotrone] Stack:");
-      expect(lines).toContain("[aurotrone] Error: boom");
+      expect(lines).toContain("[max] Reason: boom | transport detail");
+      expect(lines).toContain("[max] Stack:");
+      expect(lines).toContain("[max] Error: boom");
     }
   },
 );

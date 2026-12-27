@@ -23,9 +23,9 @@ import {
   writePluginCohortRecovery,
 } from "../infra/update-run-recovery-store.js";
 import type { UpdateRecoveryFence } from "../infra/update-run-recovery-types.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { withAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import { assertSupportedStateSchemaVersion } from "../state/aurotrone-state-db-schema-version.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { withMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
+import { assertSupportedStateSchemaVersion } from "../state/max-state-db-schema-version.js";
 import { commitPluginInstallRecordsOnly } from "./install-record-commit.js";
 import type { PluginCohortInstallObserver } from "./install-transaction.js";
 import {
@@ -201,7 +201,7 @@ export async function beginUpdatePluginCohort(
           source: {
             stateDir,
             configPath: resolveConfigPath(params.env, stateDir),
-            profile: params.env.AUROTRONE_PROFILE ?? null,
+            profile: params.env.MAX_PROFILE ?? null,
           },
           from: params.from,
           to: params.to,
@@ -380,9 +380,9 @@ export async function settleUpdatePluginCohort(
   },
 ): Promise<{ configPaths: string[] }> {
   params.fence.assertCurrent();
-  const schemaPolicy = withAurotroneStateDatabaseReadOnly<"existing" | undefined>(
+  const schemaPolicy = withMaxStateDatabaseReadOnly<"existing" | undefined>(
     ({ db, path }) =>
-      assertSupportedStateSchemaVersion(db, path) < AUROTRONE_STATE_SCHEMA_VERSION
+      assertSupportedStateSchemaVersion(db, path) < MAX_STATE_SCHEMA_VERSION
         ? "existing"
         : undefined,
     { env: params.env },

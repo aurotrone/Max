@@ -1,5 +1,5 @@
-import { observeAsyncIterator, type AssistantMessage, type Model } from "@aurotrone/llm-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { observeAsyncIterator, type AssistantMessage, type Model } from "@max/llm-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { APIError } from "openai/core/error";
 import { Stream } from "openai/core/streaming";
 import type { ResponseInput } from "openai/resources/responses/responses.js";

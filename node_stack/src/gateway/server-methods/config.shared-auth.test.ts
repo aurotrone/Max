@@ -1,8 +1,8 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { getRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { RestartSentinelPayload } from "../../infra/restart-sentinel.js";
 import {
   createConfigHandlerHarness,
@@ -27,15 +27,15 @@ const restartSentinelMocks = vi.hoisted(() => ({
 
 vi.mock("../../config/config.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../config/config.js")>()),
-  createConfigIO: () => ({ configPath: "/tmp/aurotrone.json" }),
+  createConfigIO: () => ({ configPath: "/tmp/max.json" }),
   writeConfigFile: writeConfigFileMock,
-  replaceConfigFile: async (params: { sourceConfig: AurotroneConfig; writeOptions?: object }) => {
+  replaceConfigFile: async (params: { sourceConfig: MaxConfig; writeOptions?: object }) => {
     await writeConfigFileMock(params.sourceConfig, params.writeOptions);
     if (params.writeOptions && runtimeApplication.claimed) {
       getRuntimeConfigWriteApplication(params.writeOptions)?.claim()?.settle("applied");
     }
     return {
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       previousHash: "base-hash",
       snapshot: createConfigWriteSnapshot(params.sourceConfig),
       nextConfig: params.sourceConfig,
@@ -48,7 +48,7 @@ vi.mock("../../config/config.js", async (importOriginal) => ({
 
 vi.mock("../../config/io.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../config/io.js")>()),
-  createConfigIO: () => ({ configPath: "/tmp/aurotrone.json" }),
+  createConfigIO: () => ({ configPath: "/tmp/max.json" }),
   readConfigFileSnapshotForWrite: readConfigFileSnapshotForWriteMock,
 }));
 
@@ -82,11 +82,11 @@ vi.mock("../../infra/restart-sentinel.js", async (importOriginal) => ({
 
 const { configHandlers } = await import("./config.js");
 
-function tokenAuthConfig(token: string): AurotroneConfig {
+function tokenAuthConfig(token: string): MaxConfig {
   return { gateway: { auth: { mode: "token", token } } };
 }
 
-function mockPreviousConfig(config: AurotroneConfig): void {
+function mockPreviousConfig(config: MaxConfig): void {
   readConfigFileSnapshotForWriteMock.mockResolvedValue(createConfigWriteSnapshot(config));
 }
 
@@ -116,7 +116,7 @@ async function runWrite(...args: Parameters<typeof prepareWrite>) {
   return harness;
 }
 
-const ttsConfig: AurotroneConfig = {
+const ttsConfig: MaxConfig = {
   tts: {
     providers: {
       elevenlabs: {
@@ -147,12 +147,12 @@ afterEach(() => vi.clearAllMocks());
 
 beforeEach(() => {
   runtimeApplication.claimed = true;
-  validateConfigObjectWithPluginsMock.mockImplementation((config: AurotroneConfig) => ({
+  validateConfigObjectWithPluginsMock.mockImplementation((config: MaxConfig) => ({
     ok: true,
     config,
   }));
   prepareSecretsRuntimeSnapshotMock.mockImplementation(
-    async ({ config }: { config: AurotroneConfig }) => ({ config }),
+    async ({ config }: { config: MaxConfig }) => ({ config }),
   );
 });
 

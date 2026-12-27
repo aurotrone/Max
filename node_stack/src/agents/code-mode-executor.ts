@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   annotateRuntimeExecutionError,
@@ -32,7 +32,7 @@ export async function runCodeModeExecutor(
   input: CodeModeWorkerPayload<CodeModeExecutorContinuation>,
   options: CodeModeExecutorRunOptions & {
     executor: CodeModeExecutorId;
-    runtimeConfig?: AurotroneConfig;
+    runtimeConfig?: MaxConfig;
   },
 ): Promise<CodeModeWorkerResult> {
   const startedAt = performance.now();

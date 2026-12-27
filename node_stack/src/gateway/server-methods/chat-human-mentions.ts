@@ -1,8 +1,8 @@
-import type { Result } from "@aurotrone/normalization-core/result";
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
+import type { Result } from "@max/normalization-core/result";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
 import type { HumanMention } from "../../../packages/gateway-protocol/src/index.js";
 import { buildMentionRegexes, matchesMentionPatterns } from "../../auto-reply/reply/mentions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { sanitizeChatSendMessageInput } from "../chat-input-sanitize.js";
 
 const INVALID_MENTIONS = "Selected mentions no longer match the message. Select the people again.";
@@ -14,7 +14,7 @@ function splitsSurrogate(text: string, offset: number): boolean {
 }
 
 export function isHumanAddressedChatMessage(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   text: string;
   mentions: readonly HumanMention[] | undefined;

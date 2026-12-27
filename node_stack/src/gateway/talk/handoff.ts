@@ -36,7 +36,7 @@ type TalkHandoffRecord = Omit<TalkHandoffCreateParams, "ttlMs" | "mode" | "trans
 };
 
 const handoffs = resolveGlobalMap<string, TalkHandoffRecord>(
-  Symbol.for("aurotrone.talkHandoffs"),
+  Symbol.for("max.talkHandoffs"),
   "close-and-restart",
 );
 

@@ -128,7 +128,7 @@ export function CustodianSetupCard(props: {
     );
   };
   return (
-    <aurotrone-custodian-setup-card>
+    <max-custodian-setup-card>
       <Show when={setup().supported && !setup().dismissed}>
         <section class="custodian-setup" aria-label={t("custodian.autoSetup.title")}>
           <div class="custodian-setup__heading">
@@ -187,7 +187,7 @@ export function CustodianSetupCard(props: {
               when={native()?.openAiSetup}
               fallback={
                 <p>
-                  {t("custodian.autoSetup.commandHint")} <code>aurotrone onboard</code>
+                  {t("custodian.autoSetup.commandHint")} <code>max onboard</code>
                 </p>
               }
             >
@@ -257,6 +257,6 @@ export function CustodianSetupCard(props: {
           <p class="custodian-setup__safety">{t("custodian.autoSetup.safety")}</p>
         </section>
       </Show>
-    </aurotrone-custodian-setup-card>
+    </max-custodian-setup-card>
   );
 }

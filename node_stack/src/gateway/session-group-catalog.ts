@@ -1,17 +1,17 @@
 import path from "node:path";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import type { AurotroneStateDatabaseReadAdmission } from "../state/aurotrone-state-db-async-lifecycle.js";
+import type { MaxStateDatabaseReadAdmission } from "../state/max-state-db-async-lifecycle.js";
 import {
-  registerAurotroneStateDatabaseAsyncResource,
-  registerAurotroneStateDatabaseLifecycleListener,
-} from "../state/aurotrone-state-db-cache.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+  registerMaxStateDatabaseAsyncResource,
+  registerMaxStateDatabaseLifecycleListener,
+} from "../state/max-state-db-cache.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import type {
   SessionGroupCatalogMutation,
   SessionGroupCatalogMutationResult,
@@ -43,10 +43,10 @@ function isCatalogAdmission(value: unknown): value is SessionGroupCatalogAdmissi
 }
 
 export async function readSessionGroupMembershipInWorker(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<SessionGroupMembershipSnapshot> {
-  const result = await executeExistingAurotroneStateRead(
+  const result = await executeExistingMaxStateRead(
     { env },
     {
       type: "sessionGroups.members",
@@ -60,7 +60,7 @@ export async function readSessionGroupMembershipInWorker(
 }
 
 type Catalog = {
-  admission?: AurotroneStateDatabaseReadAdmission;
+  admission?: MaxStateDatabaseReadAdmission;
   revision: number;
   absent?: boolean;
   snapshot?: SessionGroupCatalogSnapshot;
@@ -68,7 +68,7 @@ type Catalog = {
   writing?: Promise<unknown>;
 };
 
-const catalogs = resolveGlobalSingleton(Symbol.for("aurotrone.sessionGroupCatalog"), () => {
+const catalogs = resolveGlobalSingleton(Symbol.for("max.sessionGroupCatalog"), () => {
   const entries = new Map<string, Catalog>();
   const invalidate = (pathname?: string, identityKey?: string) => {
     for (const [key, catalog] of entries) {
@@ -83,13 +83,13 @@ const catalogs = resolveGlobalSingleton(Symbol.for("aurotrone.sessionGroupCatalo
       }
     }
   };
-  registerAurotroneStateDatabaseAsyncResource({
+  registerMaxStateDatabaseAsyncResource({
     phase: "after-resources",
     async close(identity) {
       invalidate(identity?.canonicalPath, identity?.key);
     },
   });
-  registerAurotroneStateDatabaseLifecycleListener((event) => {
+  registerMaxStateDatabaseLifecycleListener((event) => {
     const pathname = event.kind === "opened" ? event.database.path : event.path;
     if (event.kind !== "opened") {
       invalidate(pathname, event.identity?.key);
@@ -109,7 +109,7 @@ const catalogs = resolveGlobalSingleton(Symbol.for("aurotrone.sessionGroupCatalo
 });
 
 function catalogFor(env: NodeJS.ProcessEnv): Catalog {
-  const pathname = path.resolve(resolveAurotroneStateSqlitePath(env));
+  const pathname = path.resolve(resolveMaxStateSqlitePath(env));
   let catalog = catalogs.get(pathname);
   if (!catalog) {
     catalog = { revision: 0 };
@@ -118,7 +118,7 @@ function catalogFor(env: NodeJS.ProcessEnv): Catalog {
   return catalog;
 }
 
-function bindCatalog(admission: AurotroneStateDatabaseReadAdmission): Catalog {
+function bindCatalog(admission: MaxStateDatabaseReadAdmission): Catalog {
   const current = catalogs.get(admission.databasePath);
   const shared = [...catalogs.values()].find(
     (catalog) => catalog.admission?.identity.key === admission.identity.key,
@@ -153,13 +153,13 @@ export async function ensureSessionGroupCatalog(
   if (catalogFor(env).snapshot) {
     return;
   }
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const catalog = bindCatalog(context.admission);
   while (!catalog.snapshot) {
     if (!catalog.reading) {
       const revision = catalog.revision;
       catalog.reading = (async () => {
-        const result = await executeExistingAurotroneStateRead(
+        const result = await executeExistingMaxStateRead(
           { env: context.environment, path: context.admission.databasePath },
           { type: "sessionGroups.snapshot" },
         );
@@ -199,7 +199,7 @@ export function mutateSessionGroupCatalog(
   assertCurrent?: (facts?: SessionGroupCatalogAdmission) => void,
 ) {
   const mutation = structuredClone(input);
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const catalog = bindCatalog(context.admission);
   const write = async (): Promise<SessionGroupCatalogMutationResult> => {
     context.admission.assertCurrent();
@@ -212,7 +212,7 @@ export function mutateSessionGroupCatalog(
     }
     catalog.revision += 1;
     try {
-      const result = await runAurotroneStateWorkerOperation(
+      const result = await runMaxStateWorkerOperation(
         context,
         (scope) => scope.execute({ type: "sessionGroups.mutate", input: mutation }),
         {

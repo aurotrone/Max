@@ -10,7 +10,7 @@ import {
   toDatabaseOptions,
 } from "../../config/sessions/session-accessor.sqlite-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import {
@@ -26,7 +26,7 @@ import { transformTransportMessages } from "../transport-message-transform.js";
 import { cleanupEmbeddedAttemptResources } from "./run/attempt-subscription-cleanup.js";
 import { flushPendingToolResultsAfterIdle } from "./wait-for-idle-before-flush.js";
 
-const tempDirs = useSessionStoreTempDirs(afterEach, "aurotrone-tool-flush-admission-");
+const tempDirs = useSessionStoreTempDirs(afterEach, "max-tool-flush-admission-");
 afterEach(() => vi.unstubAllEnvs());
 
 async function createTarget(dir: string, sessionId: string) {
@@ -44,7 +44,7 @@ it.each(["retargeted", "empty", "cancel-during-idle", "cancel-during-write"] as 
   "admits only pending tool-result cleanup behind the current database writer (%s)",
   async (scenario) => {
     const dir = tempDirs.make();
-    vi.stubEnv("AUROTRONE_STATE_DIR", dir);
+    vi.stubEnv("MAX_STATE_DIR", dir);
     const target = await createTarget(dir, "pending-tool");
     const replacement = await createTarget(dir, "replacement");
     const manager = guardSessionManager(await SessionManager.openAsync(target, dir));
@@ -61,7 +61,7 @@ it.each(["retargeted", "empty", "cancel-during-idle", "cancel-during-write"] as 
     const gate = createEnteredGate();
     const idle = createDeferredCore();
     const cancellation = new AbortController();
-    const heldWriter = runAurotroneAgentWorkerWrite(
+    const heldWriter = runMaxAgentWorkerWrite(
       toDatabaseOptions(resolveSqliteReadScope(target)),
       gate.wait,
     );
@@ -135,7 +135,7 @@ it.each([
   "tells the model why a stopped run left its tool call unanswered (%s)",
   async (cause, said) => {
     const dir = tempDirs.make();
-    vi.stubEnv("AUROTRONE_STATE_DIR", dir);
+    vi.stubEnv("MAX_STATE_DIR", dir);
     const target = await createTarget(dir, `stopped-${cause}`);
     const manager = guardSessionManager(await SessionManager.openAsync(target, dir));
     await manager.appendMessageAsync(
@@ -168,7 +168,7 @@ it.each([
       }),
     );
     expect(loadTranscriptEventsSync(target).at(-1)).toMatchObject({
-      message: { role: "toolResult", details: { aurotroneSyntheticMissingToolResult: true } },
+      message: { role: "toolResult", details: { maxSyntheticMissingToolResult: true } },
     });
     const result = sent.find((message) => message.role === "toolResult");
     expect(result).toMatchObject({ toolCallId: "sleep-call", isError: true });

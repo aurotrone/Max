@@ -1,6 +1,6 @@
-import { asPositiveSafeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asPositiveSafeInteger } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { resolveGlobalSet, resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { notifyListeners, registerListener } from "../shared/listeners.js";
@@ -42,19 +42,19 @@ export function attachSessionTranscriptRunId<T>(message: T, runId: string | null
   ) {
     return message;
   }
-  const metadata = isRecord(message["__aurotrone"]) ? message["__aurotrone"] : {};
+  const metadata = isRecord(message["__max"]) ? message["__max"] : {};
   if (metadata.runId === normalizedRunId) {
     return message;
   }
   return {
     ...message,
-    __aurotrone: { ...metadata, runId: normalizedRunId },
+    __max: { ...metadata, runId: normalizedRunId },
   };
 }
 
 export function readSessionTranscriptRunId(message: unknown): string | undefined {
   return isRecord(message)
-    ? normalizeOptionalString((asOptionalRecord(message["__aurotrone"]) ?? {}).runId)
+    ? normalizeOptionalString((asOptionalRecord(message["__max"]) ?? {}).runId)
     : undefined;
 }
 
@@ -101,16 +101,16 @@ type SessionTranscriptListener = (update: SessionTranscriptUpdate) => void;
 type InternalSessionTranscriptListener = (update: InternalSessionTranscriptUpdate) => void;
 
 const SESSION_TRANSCRIPT_LISTENERS = resolveGlobalSet<SessionTranscriptListener>(
-  Symbol.for("aurotrone.sessionTranscriptListeners"),
+  Symbol.for("max.sessionTranscriptListeners"),
   "close-and-restart",
 );
 const INTERNAL_SESSION_TRANSCRIPT_LISTENERS = resolveGlobalSet<InternalSessionTranscriptListener>(
-  Symbol.for("aurotrone.internalSessionTranscriptListeners"),
+  Symbol.for("max.internalSessionTranscriptListeners"),
   "close-and-restart",
 );
 
 const SESSION_TRANSCRIPT_UPDATE_STATE = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionTranscriptUpdateState"),
+  Symbol.for("max.sessionTranscriptUpdateState"),
   () => ({ version: 0 }),
 );
 

@@ -305,7 +305,7 @@ describe("cli program (nodes basics)", () => {
         "Pending Node",
         "approval pending",
         "Approval pending for Pending Node",
-        "aurotrone nodes approve request-approval",
+        "max nodes approve request-approval",
       ],
     },
     {
@@ -323,7 +323,7 @@ describe("cli program (nodes basics)", () => {
         "Pending Reapproval Node",
         "reapproval pending",
         "Reapproval pending for Pending Reapproval Node",
-        "aurotrone nodes approve request-reapproval",
+        "max nodes approve request-reapproval",
       ],
     },
   ])("runs nodes status and renders $label", async ({ label, node, expectedOutput }) => {
@@ -414,7 +414,7 @@ describe("cli program (nodes basics)", () => {
         "canvas",
         "Pending commands",
         "canvas.eval",
-        "aurotrone nodes approve request-approval",
+        "max nodes approve request-approval",
       ],
       ["\neffective-spoof", "\u001b", "[2K", "[2J"],
     );
@@ -426,7 +426,7 @@ describe("cli program (nodes basics)", () => {
   });
 
   it("keeps explicit gateway options in node reapproval guidance without leaking auth", async () => {
-    vi.stubEnv("AUROTRONE_PROFILE", "work");
+    vi.stubEnv("MAX_PROFILE", "work");
     programGatewayCallMock.mockResolvedValue({
       ts: Date.now(),
       nodes: [
@@ -440,7 +440,7 @@ describe("cli program (nodes basics)", () => {
     await runNodes(
       "status",
       "--url",
-      "ws://gateway-user:url-secret@gateway.example:18789/aurotrone?cluster=qa",
+      "ws://gateway-user:url-secret@gateway.example:18789/max?cluster=qa",
       "--timeout",
       "3000",
       "--token",
@@ -449,7 +449,7 @@ describe("cli program (nodes basics)", () => {
 
     const output = getRuntimeOutput();
     expect(output).toContain(
-      "aurotrone --profile work nodes approve request-reapproval --timeout 3000",
+      "max --profile work nodes approve request-reapproval --timeout 3000",
     );
     expect(output).toContain("Reuse the same connection options when rerunning: --url, --token.");
     expectOutput(output, [], ["gateway-user", "url-secret", "gateway.example", "secret-token"]);
@@ -496,7 +496,7 @@ describe("cli program (nodes basics)", () => {
       output,
       ["stale-request"],
       [
-        "aurotrone nodes approve stale-request",
+        "max nodes approve stale-request",
         "Reuse the same --token option when rerunning.",
         "secret-token",
       ],

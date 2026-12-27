@@ -138,7 +138,7 @@ export function renderSidebarAgentCard(host: AppSidebarRenderHost): SolidJSX.Ele
     const menuLabel = () =>
       cardAgents().length > 1 ? t("agentChip.switchAgent") : t("agentChip.menuLabel");
     return (
-      <aurotrone-sidebar-agent-card
+      <max-sidebar-agent-card
         style={{ display: "contents" }}
         onContextMenu={(event) => {
           event.preventDefault();
@@ -211,7 +211,7 @@ export function renderSidebarAgentCard(host: AppSidebarRenderHost): SolidJSX.Ele
             </span>
           </button>
         </div>
-      </aurotrone-sidebar-agent-card>
+      </max-sidebar-agent-card>
     );
   }
   return (
@@ -453,7 +453,7 @@ export function renderAppSidebarFooterBar(host: AppSidebarRenderHost): SolidJSX.
   return (
     <div class="sidebar-footer-bar sidebar-footer-bar--one-action">
       <span class="sidebar-footer-actions">
-        <aurotrone-tooltip>
+        <max-tooltip>
           <span slot="content">
             <ShortcutHint
               label={t("chat.openCommandPalette")}
@@ -469,11 +469,11 @@ export function renderAppSidebarFooterBar(host: AppSidebarRenderHost): SolidJSX.
           >
             <Icon name="search" />
           </button>
-        </aurotrone-tooltip>
+        </max-tooltip>
         <Show when={railCreatePresented()}>
           <SidebarNewSessionAction host={host} class="sidebar-rail__button sidebar-new-session" />
         </Show>
-        <aurotrone-tooltip>
+        <max-tooltip>
           <span slot="content">
             <ShortcutHint
               label={t("assistantPanel.toggle")}
@@ -518,7 +518,7 @@ export function renderAppSidebarFooterBar(host: AppSidebarRenderHost): SolidJSX.
               }}
             </Show>
           </button>
-        </aurotrone-tooltip>
+        </max-tooltip>
         <SidebarAttention
           cachedCount={host.sidebarSnapshot?.issuesCount}
           activeRouteId={host.activeRouteId}
@@ -554,7 +554,7 @@ export function renderAppSidebarFooterBar(host: AppSidebarRenderHost): SolidJSX.
               when={!host.connectionPending}
               fallback={<GatewayIdentityPlaceholder kind="user" />}
             >
-              <aurotrone-viewer-avatar prop:user={avatarUser()} variant="footer" />
+              <max-viewer-avatar prop:user={avatarUser()} variant="footer" />
             </Show>
             <span class="sidebar-identity-card__status" aria-hidden="true" />
           </span>
@@ -621,7 +621,7 @@ export function renderAppSidebarPluginEntry(
       when={tabEntry()}
       keyed
       fallback={
-        <aurotrone-plugin-contributions
+        <max-plugin-contributions
           prop:kind={"navigation"}
           prop:navigationKey={key}
           prop:navigationChildren={false}
@@ -695,7 +695,7 @@ function renderAppSidebarPluginTab(
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-sidebar-agent-card": HTMLAttributes<HTMLElement>;
+      "max-sidebar-agent-card": HTMLAttributes<HTMLElement>;
     }
   }
 }

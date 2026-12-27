@@ -1,8 +1,8 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { SpeechSynthesisRequest } from "aurotrone/plugin-sdk/speech";
-import * as speechProvider from "aurotrone/plugin-sdk/speech-provider";
-import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { SpeechSynthesisRequest } from "max/plugin-sdk/speech";
+import * as speechProvider from "max/plugin-sdk/speech-provider";
+import { installPinnedHostnameTestHooks } from "max/plugin-sdk/test-media-understanding";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createStreamingResponse } from "../test-support/streaming-error-response.js";
 import { buildGradiumSpeechProvider } from "./speech-provider.js";
@@ -14,7 +14,7 @@ describe("gradium speech provider", () => {
   const synthesizeTelephony = provider.synthesizeTelephony;
   assert(synthesizeTelephony, "Expected Gradium provider synthesizeTelephony");
   const request: SpeechSynthesisRequest = {
-    text: "Aurotrone test",
+    text: "Max test",
     cfg: {},
     providerConfig: { apiKey: "gsk_test123" },
     target: "audio-file",

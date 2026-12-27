@@ -1,7 +1,7 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
-const warningFilterKey = Symbol.for("aurotrone.warning-filter");
+const warningFilterKey = Symbol.for("max.warning-filter");
 
 type ProcessWarning = {
   code?: string;

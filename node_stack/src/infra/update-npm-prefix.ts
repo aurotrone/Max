@@ -89,7 +89,7 @@ export async function probeNpmGlobalPrefix(
 export async function inspectNpmLauncher(layout: NpmGlobalPrefixLayout) {
   const launcher = path.join(
     layout.binDir,
-    process.platform === "win32" ? "aurotrone.cmd" : "aurotrone",
+    process.platform === "win32" ? "max.cmd" : "max",
   );
   let launcherTarget = await fs.realpath(launcher).catch(() => null);
   if (process.platform === "win32" && launcherTarget) {

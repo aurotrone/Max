@@ -101,6 +101,6 @@ navigation page.
 
 Further reading:
 
-- [Session Dashboards](https://docs.aurotrone.ai/web/dashboards)
-- [Screen](https://docs.aurotrone.ai/tools/screen)
-- [Show widget](https://docs.aurotrone.ai/tools/show-widget)
+- [Session Dashboards](https://docs.max.ai/web/dashboards)
+- [Screen](https://docs.max.ai/tools/screen)
+- [Show widget](https://docs.max.ai/tools/show-widget)

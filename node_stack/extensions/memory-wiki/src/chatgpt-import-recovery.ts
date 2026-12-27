@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
-import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
+import { isPathInside } from "max/plugin-sdk/file-access-runtime";
 import {
   extractErrorCode,
   FsSafeError,
   type root as fsRoot,
   statRegularFileSync,
-} from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/security-runtime";
 import type { ChatGptImportRunRecord } from "./import-runs-state.js";
 
 type ChatGptImportRunEntry = ChatGptImportRunRecord["createdPaths"][number];

@@ -1,6 +1,6 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import http from "node:http";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
   listenLoopback,
@@ -26,17 +26,17 @@ import type { PreparedCliRunContext } from "../agents/cli-runner/types.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import type { SkillLibraryAuthoringCapability } from "../skills/library/authoring.js";
 import { closeSkillsWatchers } from "../skills/runtime/refresh.js";
 import { activateWorkshopPluginForTest } from "../skills/test-support/workshop-plugin.test-support.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { revokeMcpLoopbackClientGrant } from "./mcp-grant-store.js";
 import { closeMcpLoopbackServer, ensureMcpLoopbackServer } from "./mcp-http.js";
 import * as mcp from "./mcp-http.test-support.js";
@@ -162,8 +162,8 @@ async function startProbeServer() {
   };
 }
 
-let state: AurotroneTestState;
-let config: AurotroneConfig;
+let state: MaxTestState;
+let config: MaxConfig;
 let probe: Awaited<ReturnType<typeof startProbeServer>>;
 let scheduler: ReturnType<typeof createTestGatewayScheduler>;
 let workshopPlugin: Awaited<ReturnType<typeof activateWorkshopPluginForTest>>;
@@ -171,10 +171,10 @@ const contexts: PreparedCliRunContext[] = [];
 const admissions: PreparedAgentRunAdmission[] = [];
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({
-    prefix: "aurotrone-mcp-configured-authority-",
+  state = await createMaxTestState({
+    prefix: "max-mcp-configured-authority-",
     layout: "state-only",
-    env: { AUROTRONE_TEST_FAST: "0", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0" },
+    env: { MAX_TEST_FAST: "0", MAX_DISABLE_BUNDLED_PLUGINS: "0" },
   });
   probe = await startProbeServer();
   config = {
@@ -209,7 +209,7 @@ beforeAll(async () => {
   };
   await state.writeConfig(config);
   setRuntimeConfigSnapshot(config);
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   cliBackendsTesting.setDepsForTest({
     resolvePluginSetupCliBackend: () => undefined,
     resolveRuntimeCliBackends: () => [

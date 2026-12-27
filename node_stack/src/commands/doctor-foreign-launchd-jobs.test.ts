@@ -33,14 +33,14 @@ vi.mock("./doctor-service-repair-policy.js", async (importOriginal) => ({
 }));
 
 const lifecycleJob: ForeignLaunchdJob = {
-  label: "ai.aurotrone.test.w15.restart",
-  program: "/tmp/aurotrone-test/restart.sh",
+  label: "ai.max.test.w15.restart",
+  program: "/tmp/max-test/restart.sh",
   keepAlive: true,
   gatewayActions: ["restart"],
   safeToRemove: true,
 };
 const reportOnlyJob = {
-  label: "ai.aurotrone.test.w15.observer",
+  label: "ai.max.test.w15.observer",
   program: "/usr/bin/true",
   keepAlive: false,
   gatewayActions: [],
@@ -86,7 +86,7 @@ describe("Doctor foreign launchd jobs", () => {
   });
 
   it("reports repair failure and continues to the next candidate", async () => {
-    const secondJob = { ...lifecycleJob, label: "ai.aurotrone.test.w15.second" };
+    const secondJob = { ...lifecycleJob, label: "ai.max.test.w15.second" };
     mocks.find.mockResolvedValue([lifecycleJob, secondJob]);
     mocks.repair.mockRejectedValueOnce(new Error("launchd job inspection failed"));
     mocks.repair.mockResolvedValueOnce({ removed: true, detail: removed(secondJob.label) });
@@ -133,8 +133,8 @@ describe("Doctor foreign launchd jobs", () => {
   });
 
   it.each([
-    { reason: "external service policy", env: { AUROTRONE_SERVICE_REPAIR_POLICY: "external" } },
-    { reason: "active update", env: { AUROTRONE_UPDATE_IN_PROGRESS: "1" } },
+    { reason: "external service policy", env: { MAX_SERVICE_REPAIR_POLICY: "external" } },
+    { reason: "active update", env: { MAX_UPDATE_IN_PROGRESS: "1" } },
     { reason: "nondefault identity", env: {}, defaultIdentity: false },
     { reason: "external supervisor", env: {}, manageService: false },
   ])("reports but does not repair with $reason", async (testCase) => {

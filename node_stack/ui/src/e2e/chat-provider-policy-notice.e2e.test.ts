@@ -23,7 +23,7 @@ suite.define(() => {
       const notice = page.locator(".chat-provider-policy-notice");
       expect(await notice.count()).toBe(0);
       const artifactDir =
-        process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+        process.env.MAX_CAPTURE_UI_PROOF === "1"
           ? createControlUiE2eArtifactDir("chat-provider-policy-notice")
           : undefined;
       if (artifactDir) {

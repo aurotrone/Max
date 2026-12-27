@@ -92,17 +92,17 @@
       "activation": ["tools.web.fetch.readability", "plugins.entries.web-readability.enabled"],
       "risk": ["parser", "untrusted-html"]
     },
-    "@aurotrone/ai": {
+    "@max/ai": {
       "owner": "core:ai-runtime",
       "class": "core-runtime",
       "risk": ["provider-routing", "model-io"]
     },
-    "@aurotrone/fs-safe": {
+    "@max/fs-safe": {
       "owner": "core:filesystem-safety",
       "class": "core-runtime",
       "risk": ["native", "filesystem", "path-safety", "secret-input"]
     },
-    "@aurotrone/proc-safe": {
+    "@max/proc-safe": {
       "owner": "core:process-execution",
       "class": "core-runtime",
       "risk": ["native", "process-execution", "service-manager"]
@@ -204,7 +204,7 @@
       "class": "core-runtime",
       "risk": ["pattern-matching"]
     },
-    "@aurotrone/proxyline": {
+    "@max/proxyline": {
       "owner": "core:proxy",
       "class": "core-runtime",
       "risk": ["network", "proxy"]

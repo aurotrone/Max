@@ -7,7 +7,7 @@ const externalEntrypoints = {
   sourceUiBuild: "scripts/ui.js",
   sourcePluginMetadata: "scripts/copy-bundled-plugin-metadata.mjs",
   sourceRunner: "scripts/run-node.mjs",
-  cliLauncher: "aurotrone.mjs",
+  cliLauncher: "max.mjs",
   gatewayIndex: "dist/index.js",
   gatewayIndexModule: "dist/index.mjs",
   gatewayEntry: "dist/entry.js",

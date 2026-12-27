@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { stripSystemPromptCacheBoundary } from "@aurotrone/ai/internal/shared";
-import { clampPositiveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { stripSystemPromptCacheBoundary } from "@max/ai/internal/shared";
+import { clampPositiveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { scheduledNoticePrompt } from "../../infra/scheduled-notice.js";
 import type { CliBackendTurnStatus } from "../../plugins/cli-backend-turn-status.types.js";
 import type {
@@ -64,21 +64,21 @@ function createPluginToolPermissionHandler(params: {
     try {
       signal.throwIfAborted();
     } catch {
-      return denyTool("Aurotrone denied native tool use: the admitted run is no longer active.");
+      return denyTool("Max denied native tool use: the admitted run is no longer active.");
     }
 
     const toolName = request.toolName.trim();
     if (!toolName) {
-      return denyTool("Aurotrone denied an unnamed native tool.");
+      return denyTool("Max denied an unnamed native tool.");
     }
     const discoveryOnly = run.cliToolAvailability?.discovery?.includes(toolName) === true;
     if (!discoveryOnly && !isCliNativeToolCallable(run, toolName, params.context.backendResolved)) {
-      return denyTool(`Aurotrone denied native tool ${toolName}: it is unavailable to this run.`);
+      return denyTool(`Max denied native tool ${toolName}: it is unavailable to this run.`);
     }
 
     const canonicalToolName = normalizeCliToolName(toolName);
     if (params.context.hostOwnedTools?.includes(canonicalToolName)) {
-      return denyTool(`Use Aurotrone ${canonicalToolName}; its native equivalent is unavailable.`);
+      return denyTool(`Use Max ${canonicalToolName}; its native equivalent is unavailable.`);
     }
     const nativeFileTool =
       ["read", "write", "edit"].includes(canonicalToolName) &&
@@ -87,16 +87,16 @@ function createPluginToolPermissionHandler(params: {
     if (nativeFileTool) {
       const nativePath = request.toolInput.file_path;
       if (typeof nativePath !== "string") {
-        return denyTool("Aurotrone denied native file tool use: invalid file path.");
+        return denyTool("Max denied native file tool use: invalid file path.");
       }
       if (Object.hasOwn(request.toolInput, "path") && request.toolInput.path !== nativePath) {
-        return denyTool("Aurotrone denied native file tool use: conflicting file paths.");
+        return denyTool("Max denied native file tool use: conflicting file paths.");
       }
       policyInput = { ...request.toolInput, path: nativePath };
       if (canonicalToolName === "edit") {
         const { old_string: oldText, new_string: newText, edits } = request.toolInput;
         if (typeof oldText !== "string" || typeof newText !== "string") {
-          return denyTool("Aurotrone denied native edit tool use: invalid replacement.");
+          return denyTool("Max denied native edit tool use: invalid replacement.");
         }
         if (
           edits !== undefined &&
@@ -106,7 +106,7 @@ function createPluginToolPermissionHandler(params: {
             edits[0].oldText !== oldText ||
             edits[0].newText !== newText)
         ) {
-          return denyTool("Aurotrone denied native edit tool use: conflicting replacements.");
+          return denyTool("Max denied native edit tool use: conflicting replacements.");
         }
         policyInput.edits = [{ oldText, newText }];
       }
@@ -145,12 +145,12 @@ function createPluginToolPermissionHandler(params: {
       return denyTool(hookResult.reason);
     }
     if (!isRecord(hookResult.params)) {
-      return denyTool("Aurotrone denied native tool use: before_tool_call returned invalid input.");
+      return denyTool("Max denied native tool use: before_tool_call returned invalid input.");
     }
     let toolInput = hookResult.params;
     if (nativeFileTool) {
       if (typeof toolInput.path !== "string") {
-        return denyTool("Aurotrone denied native file tool use: invalid rewritten file path.");
+        return denyTool("Max denied native file tool use: invalid rewritten file path.");
       }
       if (toolInput === policyInput) {
         toolInput = request.toolInput;
@@ -168,7 +168,7 @@ function createPluginToolPermissionHandler(params: {
             typeof edits[0].oldText !== "string" ||
             typeof edits[0].newText !== "string"
           ) {
-            return denyTool("Aurotrone denied an unrepresentable native edit rewrite.");
+            return denyTool("Max denied an unrepresentable native edit rewrite.");
           }
           toolInput.old_string = edits[0].oldText;
           toolInput.new_string = edits[0].newText;
@@ -204,7 +204,7 @@ function createPluginUserInputHandler(params: {
       signal.throwIfAborted();
     } catch {
       return cancelUserInput(
-        "Aurotrone cancelled operator input: the admitted run is no longer active.",
+        "Max cancelled operator input: the admitted run is no longer active.",
       );
     }
 
@@ -216,12 +216,12 @@ function createPluginUserInputHandler(params: {
     ) {
       return cancelUserInput(
         toolName
-          ? `Aurotrone cancelled operator input from ${toolName}: it is unavailable to this run.`
-          : "Aurotrone cancelled an unnamed operator input request.",
+          ? `Max cancelled operator input from ${toolName}: it is unavailable to this run.`
+          : "Max cancelled an unnamed operator input request.",
       );
     }
     if (request.questions.length === 0 || request.questions.length > 12) {
-      return cancelUserInput("Aurotrone cancelled an invalid operator input request.");
+      return cancelUserInput("Max cancelled an invalid operator input request.");
     }
 
     const questionAuthority = params.context.bindQuestionAnswerAuthority?.(
@@ -259,18 +259,18 @@ function createPluginUserInputHandler(params: {
         assertQuestionActive();
       } catch {
         return cancelUserInput(
-          "Aurotrone cancelled operator input: the admitted run closed before the answer was committed.",
+          "Max cancelled operator input: the admitted run closed before the answer was committed.",
         );
       }
       return result.status === "answered"
         ? { status: "answered", answers: result.answers }
         : cancelUserInput(
             result.message ??
-              "Aurotrone cancelled operator input; continue with your best judgment.",
+              "Max cancelled operator input; continue with your best judgment.",
           );
     } catch {
       return cancelUserInput(
-        "Aurotrone could not collect operator input; continue with your best judgment.",
+        "Max could not collect operator input; continue with your best judgment.",
       );
     } finally {
       params.onPendingInput(-1);
@@ -548,7 +548,7 @@ export async function executePluginOwnedProcess(params: {
       const before = params.parsedTerminalCount?.();
       params.consumeStdout(`${JSON.stringify(next.value)}\n`);
       const accepted = before === undefined || params.parsedTerminalCount?.() !== before;
-      if (next.value.type === "result" && next.value.aurotrone_interim_result !== true && accepted) {
+      if (next.value.type === "result" && next.value.max_interim_result !== true && accepted) {
         terminalResult =
           terminalResult === "error" ||
           next.value.is_error === true ||

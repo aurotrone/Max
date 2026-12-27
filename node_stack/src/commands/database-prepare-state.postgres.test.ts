@@ -12,10 +12,10 @@ import { installDatabaseProcessRole } from "../infra/database-engine/admission-s
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { defaultRuntime, ExitError } from "../runtime.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const roots = useAutoCleanupTempDirTracker(afterAll);
 
@@ -27,7 +27,7 @@ describe.skipIf(!connection)("database prepare-state against PostgreSQL", () => 
     await client.connect();
   });
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetDatabaseEngineSelectionForTest();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
@@ -42,27 +42,27 @@ describe.skipIf(!connection)("database prepare-state against PostgreSQL", () => 
   function fixture() {
     const root = roots.make("prepare-state-");
     const stateDir = path.join(root, "state");
-    const pathname = path.join(stateDir, "state", "aurotrone.sqlite");
+    const pathname = path.join(stateDir, "state", "max.sqlite");
     const storeId = randomUUID();
     const namespace = `prepare_state_${storeId.replaceAll("-", "").slice(0, 16)}`;
     namespaces.add(namespace);
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     using db = openNodeSqliteDatabase(pathname);
-    db.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
-    db.prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)").run(
+    db.exec("CREATE TABLE max_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
+    db.prepare("INSERT INTO max_engine_anchor VALUES (?, 'postgres', ?)").run(
       storeId,
       namespace,
     );
-    const configPath = path.join(root, "aurotrone.json");
+    const configPath = path.join(root, "max.json");
     fs.writeFileSync(
       configPath,
       JSON.stringify({
         database: { engine: "postgres", postgres: { connection, schemaPrefix: "prepare" } },
       }),
     );
-    vi.stubEnv("AUROTRONE_HOME", root);
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_HOME", root);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     return { root, pathname, storeId, namespace };
   }
 
@@ -102,18 +102,18 @@ describe.skipIf(!connection)("database prepare-state against PostgreSQL", () => 
     expect(await run(storeId, namespace)).toMatchObject({
       ok: true,
       status: "prepared",
-      schemaVersion: AUROTRONE_STATE_SCHEMA_VERSION,
+      schemaVersion: MAX_STATE_SCHEMA_VERSION,
       storeId,
       namespace,
     });
     await client.query(
       `INSERT INTO "${namespace}".config_machine_state VALUES ('prepare.proof', 'true', 1)`,
     );
-    const metadata = (await client.query(`SELECT * FROM "${namespace}".aurotrone_schema_meta`)).rows;
+    const metadata = (await client.query(`SELECT * FROM "${namespace}".max_schema_meta`)).rows;
     expect(await run(storeId, namespace)).toMatchObject({
       ok: true,
       status: "ready",
-      schemaVersion: AUROTRONE_STATE_SCHEMA_VERSION,
+      schemaVersion: MAX_STATE_SCHEMA_VERSION,
     });
     expect(
       (
@@ -122,7 +122,7 @@ describe.skipIf(!connection)("database prepare-state against PostgreSQL", () => 
         )
       ).rows,
     ).toEqual([{ value_json: "true" }]);
-    expect((await client.query(`SELECT * FROM "${namespace}".aurotrone_schema_meta`)).rows).toEqual(
+    expect((await client.query(`SELECT * FROM "${namespace}".max_schema_meta`)).rows).toEqual(
       metadata,
     );
     expect(fs.readFileSync(pathname)).toEqual(anchor);
@@ -167,13 +167,13 @@ describe.skipIf(!connection)("database prepare-state against PostgreSQL", () => 
       ok: false,
       error: { message: expect.stringContaining("schema drift") },
     });
-    await client.query(`UPDATE "${namespace}".aurotrone_schema_meta SET store_id = 'wrong-store'`);
+    await client.query(`UPDATE "${namespace}".max_schema_meta SET store_id = 'wrong-store'`);
     expect(await run(storeId, namespace, 1)).toMatchObject({
       ok: false,
       error: { message: expect.stringContaining("identity mismatch") },
     });
     expect(
-      (await client.query(`SELECT store_id FROM "${namespace}".aurotrone_schema_meta`)).rows,
+      (await client.query(`SELECT store_id FROM "${namespace}".max_schema_meta`)).rows,
     ).toEqual([{ store_id: "wrong-store" }]);
     expect(
       (

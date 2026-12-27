@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import {
   bindExecRequestSessionTarget,
   captureExecRequestOwners,
@@ -25,7 +25,7 @@ import {
 } from "./runtime-llm-invocation-source.js";
 import type { PluginRuntime } from "./types.js";
 
-export function createRuntimeLlmFacade(getConfig: () => AurotroneConfig): PluginRuntime["llm"] {
+export function createRuntimeLlmFacade(getConfig: () => MaxConfig): PluginRuntime["llm"] {
   const loadAcquireLocalService = createLazyRuntimeMethod(
     () => import("../../agents/provider-local-service.js"),
     (runtime) => runtime.createConfiguredProviderLocalServiceAcquirer(getConfig),

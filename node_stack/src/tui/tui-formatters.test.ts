@@ -49,7 +49,7 @@ it("hides complete HTML error pages after an HTTP reason phrase", () => {
     errorMessage: "HTTP 502 Bad Gateway\n\n<!doctype html><html><body>down</body></html>",
   });
   expect(rendered).toBe(
-    "Couldn't reach the AI service. Try again in a moment. If it continues, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+    "Couldn't reach the AI service. Try again in a moment. If it continues, open Settings → Logs in the Max app or run `max logs --follow`.",
   );
 });
 
@@ -160,7 +160,7 @@ describe("extractTextFromMessage", () => {
       "Attached image\nAttached file",
     ],
   ] as const)("renders canonical media %j for an empty user turn", (media, expected) => {
-    expect(userText("", { __aurotrone: { media } })).toBe(expected);
+    expect(userText("", { __max: { media } })).toBe(expected);
   });
 
   it("sanitizes the display name of an attachment-only user turn", () => {
@@ -186,7 +186,7 @@ describe("extractTextFromMessage", () => {
       { kind: "video", fileName: "private.mov" },
       { kind: "document", path: "/etc/passwd" },
     ];
-    expect(assistantText([], { __aurotrone: { media } })).toBe(
+    expect(assistantText([], { __max: { media } })).toBe(
       "Attached image\nAttached audio\nAttached video\nAttached file",
     );
     const legacy = {
@@ -416,8 +416,8 @@ describe("TuiStreamAssembler", () => {
   });
 
   it("renders sanitized pairing QR terminal text from final content", () => {
-    const prompt = "Scan this QR code with the Aurotrone iOS app:";
-    const qr = { type: "aurotrone_pairing_qr", terminalText: "\u001b[47m\u001b[30m█ ▄\u001b[0m" };
+    const prompt = "Scan this QR code with the Max iOS app:";
+    const qr = { type: "max_pairing_qr", terminalText: "\u001b[47m\u001b[30m█ ▄\u001b[0m" };
     expect(assembler.finalize("run-1", message(textBlock(prompt), qr), false)).toBe(
       `${prompt}\n\n█ ▄`,
     );

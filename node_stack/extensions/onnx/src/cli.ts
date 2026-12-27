@@ -1,12 +1,12 @@
 import path from "node:path";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import { downloadModel, verifyModel } from "./artifacts.js";
 import { findModel, MODELS } from "./catalog.js";
 import type { WorkerConfig } from "./config.js";
 import { createOnnxProvider } from "./decisions.js";
 import { InferenceWorkerClient } from "./worker-client.js";
 
-type CliContext = Parameters<Parameters<AurotronePluginApi["registerCli"]>[0]>[0];
+type CliContext = Parameters<Parameters<MaxPluginApi["registerCli"]>[0]>[0];
 
 export function registerOnnxCli(
   { program }: CliContext,
@@ -26,7 +26,7 @@ export function registerOnnxCli(
   const model = (id: string) => {
     const found = findModel(id);
     if (!found) {
-      throw new Error(`Unknown ONNX model '${id}'. Run aurotrone onnx models.`);
+      throw new Error(`Unknown ONNX model '${id}'. Run max onnx models.`);
     }
     return found;
   };

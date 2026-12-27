@@ -7,7 +7,7 @@ import {
   hasInternalSteeringPreparation,
   prepareInternalSteeringMessage,
 } from "./internal-hooks.js";
-import { isAurotroneSystemUpdateMessage, orderSystemUpdateMessages } from "./operator-messages.js";
+import { isMaxSystemUpdateMessage, orderSystemUpdateMessages } from "./operator-messages.js";
 import type { AgentContext, AgentLoopConfig, AgentMessage } from "./types.js";
 
 export async function commitInputMessages(
@@ -46,7 +46,7 @@ export async function commitInputMessages(
     }
     context.messages.push(message);
     newMessages.push(message);
-    if (!isAurotroneSystemUpdateMessage(message)) {
+    if (!isMaxSystemUpdateMessage(message)) {
       commitInternalToolTurnInput(config.completesToolTurn);
     }
     await emit({ type: "message_end", message });

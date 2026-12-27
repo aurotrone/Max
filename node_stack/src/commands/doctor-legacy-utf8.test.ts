@@ -7,25 +7,25 @@ import {
 } from "../agents/auth-profiles/persisted.js";
 import { clearRuntimeAuthProfileStoreSnapshots } from "../agents/auth-profiles/runtime-snapshots.js";
 import { migrateLegacyConfigHealth } from "../infra/state-migrations.runtime-state.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { maybeMigrateAuthProfileJsonStoresToSqlite } from "./doctor-auth-flat-profiles.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ layout: "state-only" });
+  state = await createMaxTestState({ layout: "state-only" });
 });
 afterEach(async () => {
   clearRuntimeAuthProfileStoreSnapshots();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   await state?.cleanup();
 });
 
@@ -48,7 +48,7 @@ it("preserves malformed config-health bytes without importing replacement charac
   expect(fs.readFileSync(sourcePath)).toEqual(source);
   expect(fs.existsSync(`${sourcePath}.migrated`)).toBe(false);
   expect(
-    openAurotroneStateDatabase({ env: state.env })
+    openMaxStateDatabase({ env: state.env })
       .db.prepare("SELECT config_path FROM config_health_entries")
       .all(),
   ).toEqual([]);

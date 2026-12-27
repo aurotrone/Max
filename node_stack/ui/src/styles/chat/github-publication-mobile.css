@@ -221,7 +221,7 @@
   gap: 8px;
   margin-top: 16px;
 
-  > aurotrone-tooltip {
+  > max-tooltip {
     flex: 1;
   }
 

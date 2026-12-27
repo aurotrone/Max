@@ -17,7 +17,7 @@
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-1",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           }
         }
       ],
@@ -42,7 +42,7 @@
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-2",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           }
         }
       ],
@@ -67,7 +67,7 @@
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-3",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           }
         }
       ],
@@ -92,7 +92,7 @@
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-4",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           }
         }
       ],
@@ -117,7 +117,7 @@
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-5",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           }
         }
       ],
@@ -136,13 +136,13 @@
             "test/vitest/vitest.tooling.config.ts"
           ],
           "includePatterns": [
-            "test/scripts/aurotrone-performance-git-lifecycle.test.ts"
+            "test/scripts/max-performance-git-lifecycle.test.ts"
           ],
           "requiresDist": false,
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-6-hosted-1",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           },
           "timing_key": "core-tooling-6#selector-79-c6bdebbcb2d0#generation-b70e70e36773#part-1-of-2#include-1-ce16c65aa7f6"
         }
@@ -168,7 +168,7 @@
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-7-hosted-1",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           },
           "timing_key": "core-tooling-7#selector-84-203f07d4b9b3#generation-88d4675a18cf#part-1-of-2#include-1-13c347573370"
         }
@@ -200,7 +200,7 @@
             "test/scripts/mobile-release-version.test.ts",
             "test/scripts/npm-placeholder-publication.test.ts",
             "test/scripts/openai-image-auth-docker-client.test.ts",
-            "test/scripts/aurotrone-npm-extended-stable-workflow.test.ts",
+            "test/scripts/max-npm-extended-stable-workflow.test.ts",
             "test/scripts/pr-merge-body-provenance.test.ts",
             "test/scripts/pr-metadata.test.ts",
             "test/scripts/pr-wrappers.test.ts",
@@ -227,7 +227,7 @@
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-12-hosted-1",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           },
           "timing_key": "core-tooling-12#selector-109-180a9105b087#generation-d53699145648#part-1-of-2#include-34-8dda20f12b52"
         },
@@ -246,7 +246,7 @@
             "test/helpers/stt-live-audio.test.ts",
             "test/linux-quickchat-stream.test.ts",
             "test/node-host-launcher.test.ts",
-            "test/aurotrone-npm-release-check.test.ts",
+            "test/max-npm-release-check.test.ts",
             "test/plugin-aurohub-metadata.test.ts",
             "test/plugins/fireworks-model-alias.test.ts",
             "test/provider-auth-method.radius.integration.test.ts",
@@ -282,7 +282,7 @@
             "test/scripts/doctor-install-switch-transport.test.ts",
             "test/scripts/install-sh.test.ts",
             "test/scripts/kitchen-sink-rpc-walk.test.ts",
-            "test/scripts/aurotrone-live-updater.test.ts",
+            "test/scripts/max-live-updater.test.ts",
             "test/scripts/plugin-gateway-gauntlet.test.ts",
             "test/scripts/plugin-sdk-surface-report.test.ts"
           ],
@@ -290,7 +290,7 @@
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-13-hosted-2",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           },
           "timing_key": "core-tooling-13#selector-85-f0af1237eca0#generation-baf4ae30f143#part-2-of-2#include-49-f1f1cdb82bd8"
         }
@@ -342,16 +342,16 @@
             "test/helpers/auth-wizard.test.ts",
             "test/helpers/gateway-client.test.ts",
             "test/helpers/gateway-multi-acquisition.test.ts",
-            "test/helpers/aurotrone-test-instance.acquisition.test.ts",
-            "test/helpers/aurotrone-test-instance.port-collision.test.ts",
-            "test/helpers/aurotrone-test-instance.runtime.test.ts",
-            "test/helpers/aurotrone-test-instance.test.ts",
-            "test/helpers/aurotrone-test-instance.unjoined.test.ts",
-            "test/helpers/aurotrone-test-instance.windows-job.test.ts",
+            "test/helpers/max-test-instance.acquisition.test.ts",
+            "test/helpers/max-test-instance.port-collision.test.ts",
+            "test/helpers/max-test-instance.runtime.test.ts",
+            "test/helpers/max-test-instance.test.ts",
+            "test/helpers/max-test-instance.unjoined.test.ts",
+            "test/helpers/max-test-instance.windows-job.test.ts",
             "test/helpers/run-node-script.test.ts",
             "test/linux-dashboard-recovery.test.ts",
             "test/msteams-read-target.integration.test.ts",
-            "test/aurotrone-npm-postpublish-verify.test.ts",
+            "test/max-npm-postpublish-verify.test.ts",
             "test/package-scripts.test.ts",
             "test/plugins/crabbox-service-replacement.test.ts",
             "test/progress-card-channel-literals.integration.test.ts",
@@ -390,7 +390,7 @@
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-12-hosted-2",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           },
           "timing_key": "core-tooling-12#selector-109-180a9105b087#generation-d53699145648#part-2-of-2#include-75-77703957356d"
         },
@@ -413,8 +413,8 @@
             "test/scripts/mantis-telegram-storage-cleanup.test.ts",
             "test/scripts/mock-openai-http.test.ts",
             "test/scripts/npm-prepared-bundle.test.ts",
-            "test/scripts/aurotrone-bws-resolver.test.ts",
-            "test/scripts/aurotrone-npm-plugin-recovery-workflow.test.ts",
+            "test/scripts/max-bws-resolver.test.ts",
+            "test/scripts/max-npm-plugin-recovery-workflow.test.ts",
             "test/scripts/pr-merge-hosted.test.ts",
             "test/scripts/pr-review-artifact-validation.test.ts",
             "test/scripts/preinstall-package-manager-warning.test.ts",
@@ -423,7 +423,7 @@
             "test/scripts/release-no-push-workflow.test.ts",
             "test/scripts/release-publish-preflight-interface.test.ts",
             "test/scripts/release-version.test.ts",
-            "test/scripts/resolve-aurotrone-package-candidate-ip-bypass.test.ts",
+            "test/scripts/resolve-max-package-candidate-ip-bypass.test.ts",
             "test/scripts/ui.test.ts",
             "test/scripts/upgrade-survivor-baselines.test.ts",
             "test/scripts/upgrade-survivor-missing-plugin-proxy.test.ts",
@@ -440,7 +440,7 @@
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-13-hosted-1",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           },
           "timing_key": "core-tooling-13#selector-85-f0af1237eca0#generation-baf4ae30f143#part-1-of-2#include-36-c1ca06b2d297"
         }
@@ -464,7 +464,7 @@
         "runner": "blacksmith-4vcpu-ubuntu-2404",
         "shard_name": "agentic-cli-process-hosted-6",
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/cli/directory-cli.test.ts",
@@ -492,7 +492,7 @@
         "runner": "blacksmith-4vcpu-ubuntu-2404",
         "shard_name": "agentic-cli-process-hosted-7",
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/cli/update-cli/update-command-candidate-exit.test.ts",
@@ -539,7 +539,7 @@
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-9-hosted-1",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           },
           "timing_key": "core-tooling-9#selector-44-341cfbde9b0a#generation-0586a32d256e#part-1-of-2#include-1-d1e3db42593c"
         },
@@ -568,7 +568,7 @@
             "test/scripts/meme-maker.test.ts",
             "test/scripts/npm-onboard-channel-agent-assertions.test.ts",
             "test/scripts/ocm-npm-workspace-deps.test.ts",
-            "test/scripts/aurotrone-cross-os-release-checks.test.ts",
+            "test/scripts/max-cross-os-release-checks.test.ts",
             "test/scripts/pr-cross-checkout.test.ts",
             "test/scripts/pr-merge-receipt.test.ts",
             "test/scripts/pr-worktree-interruption.test.ts",
@@ -594,7 +594,7 @@
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-8-hosted-2",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           },
           "timing_key": "core-tooling-8#selector-42-bb069b36bffb#generation-218c0980436d#part-2-of-2#include-41-f4f530b05d87"
         }
@@ -697,7 +697,7 @@
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-6-hosted-2",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           },
           "timing_key": "core-tooling-6#selector-79-c6bdebbcb2d0#generation-b70e70e36773#part-2-of-2#include-78-9672973bf730"
         },
@@ -728,7 +728,7 @@
             "test/scripts/mobile-release-authority.test.ts",
             "test/scripts/npm-onboard-channel-agent-shell.test.ts",
             "test/scripts/onboard-config-fixtures.test.ts",
-            "test/scripts/aurotrone-cross-os-release-workflow.test.ts",
+            "test/scripts/max-cross-os-release-workflow.test.ts",
             "test/scripts/pr-git-maintenance.test.ts",
             "test/scripts/pr-merge-recovery.test.ts",
             "test/scripts/pr-worktree-provision.test.ts",
@@ -754,7 +754,7 @@
           "runner": "blacksmith-4vcpu-ubuntu-2404",
           "shard_name": "core-tooling-9-hosted-2",
           "env": {
-            "AUROTRONE_VITEST_MAX_WORKERS": "2"
+            "MAX_VITEST_MAX_WORKERS": "2"
           },
           "timing_key": "core-tooling-9#selector-44-341cfbde9b0a#generation-0586a32d256e#part-2-of-2#include-43-065d1be7f340"
         }

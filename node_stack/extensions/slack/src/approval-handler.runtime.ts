@@ -13,23 +13,23 @@ import {
   type ExpiredApprovalView,
   type PendingApprovalView,
   type ResolvedApprovalView,
-} from "aurotrone/plugin-sdk/approval-handler-runtime";
-import { buildChannelApprovalNativeTargetKey } from "aurotrone/plugin-sdk/approval-native-runtime";
+} from "max/plugin-sdk/approval-handler-runtime";
+import { buildChannelApprovalNativeTargetKey } from "max/plugin-sdk/approval-native-runtime";
 import {
   buildApprovalPresentationFromActionDescriptors,
   resolveExecApprovalReviewUrl,
   truncateExecApprovalCommand,
-} from "aurotrone/plugin-sdk/approval-reply-runtime";
-import { formatChannelApprovalResolvedLabel } from "aurotrone/plugin-sdk/approval-runtime";
+} from "max/plugin-sdk/approval-reply-runtime";
+import { formatChannelApprovalResolvedLabel } from "max/plugin-sdk/approval-runtime";
 import {
   collectErrorGraphCandidates,
   extractErrorCode,
   PlatformMessageNotDispatchedError,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { logError } from "aurotrone/plugin-sdk/logging-core";
-import { inspectTlsCertificateError } from "aurotrone/plugin-sdk/provider-http";
-import { classifyTransientNetworkErrorCode } from "aurotrone/plugin-sdk/retry-runtime";
-import { asBoolean, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/error-runtime";
+import { logError } from "max/plugin-sdk/logging-core";
+import { inspectTlsCertificateError } from "max/plugin-sdk/provider-http";
+import { classifyTransientNetworkErrorCode } from "max/plugin-sdk/retry-runtime";
+import { asBoolean, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { SLACK_APPROVAL_HEADER_BLOCK_ID } from "./approval-actions.js";
 import { runSlackApprovalMessageUpdate } from "./approval-message-updates.js";
 import {
@@ -158,7 +158,7 @@ function buildSlackApprovalPayload(
   const { phase, view } = input;
   const isPlugin = view.approvalKind === "plugin";
   const isSystemAgent = view.approvalKind === "system-agent";
-  const approvalName = isPlugin ? "Plugin" : isSystemAgent ? "Aurotrone change" : "Exec";
+  const approvalName = isPlugin ? "Plugin" : isSystemAgent ? "Max change" : "Exec";
   let heading: string;
   let description: string;
   if (phase === "pending") {
@@ -169,7 +169,7 @@ function buildSlackApprovalPayload(
             normalizeOptionalString(view.description) ?? "A plugin action needs your approval.",
           )
         : isSystemAgent
-          ? "An Aurotrone change needs your approval."
+          ? "An Max change needs your approval."
           : "A command needs your approval.";
   } else if (phase === "resolved") {
     const decisionLabel = formatChannelApprovalResolvedLabel(view);
@@ -235,7 +235,7 @@ function buildSlackApprovalPayload(
         ? resolveExecApprovalReviewUrl(cfg, view.approvalId)
         : undefined;
     if (reviewUrl) {
-      blocks.push(buildSlackApprovalSection(`<${reviewUrl}|Review in Aurotrone>`));
+      blocks.push(buildSlackApprovalSection(`<${reviewUrl}|Review in Max>`));
     }
     blocks.push(
       ...(resolveSlackReplyBlocks({

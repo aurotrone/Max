@@ -35,11 +35,11 @@ fs.mkdirSync(output);
 for (const name of ["home", "tmp", "state", "archives"]) {
   fs.mkdirSync(path.join(output, name));
 }
-const configPath = path.join(output, "aurotrone.json");
+const configPath = path.join(output, "max.json");
 process.env = createGatewayBenchEnv(path.join(output, "home"), configPath, {
   startupTrace: false,
   caseEnv: {
-    AUROTRONE_STATE_DIR: path.join(output, "state"),
+    MAX_STATE_DIR: path.join(output, "state"),
     TMPDIR: path.join(output, "tmp"),
     DEVELOPER_DIR: "/Applications/Xcode.app/Contents/Developer",
   },
@@ -97,10 +97,10 @@ globalThis.maintenanceMeasureDelivered = async (result) => {
   await delivered?.();
 };
 globalThis.maintenanceMeasureScheduled = (at) => scheduled?.(at);
-const agent = await import("../../src/state/aurotrone-agent-db.ts");
-const { readAurotroneAgentDatabaseIdentity } =
-  await import("../../src/state/aurotrone-agent-db-identity.ts");
-const state = await import("../../src/state/aurotrone-state-db.ts");
+const agent = await import("../../src/state/max-agent-db.ts");
+const { readMaxAgentDatabaseIdentity } =
+  await import("../../src/state/max-agent-db-identity.ts");
+const state = await import("../../src/state/max-state-db.ts");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts");
 const { kickSessionEntryMaintenanceAfterWrite: kick } =
@@ -115,12 +115,12 @@ const scope = {
   path: path.join(output, "state", "agent.sqlite"),
 };
 console.error("maintenance measure: opening fixture");
-const database = agent.openAurotroneAgentDatabase(scope);
-const identity = readAurotroneAgentDatabaseIdentity(database);
+const database = agent.openMaxAgentDatabase(scope);
+const identity = readMaxAgentDatabaseIdentity(database);
 const initialTime = Date.now();
 const liveRows = 100;
 const sessionKey = "agent:main:maintenance-0";
-agent.runAurotroneAgentWriteTransaction((current) => {
+agent.runMaxAgentWriteTransaction((current) => {
   for (let index = 0; index < rows; index++) {
     writeSessionEntry(current, `agent:main:maintenance-${index}`, {
       sessionId: `maintenance-${index}`,
@@ -167,7 +167,7 @@ const runRound = async () => {
       return;
     }
     wrote = true;
-    agent.runAurotroneAgentWriteTransaction((current) => {
+    agent.runMaxAgentWriteTransaction((current) => {
       assert.equal(current.db, database.db);
       writeSessionEntry(current, sessionKey, {
         sessionId: "maintenance-0",
@@ -276,7 +276,7 @@ try {
   console.log(JSON.stringify(report));
 } finally {
   stopDiagnostics();
-  await agent.closeAurotroneAgentDatabasesAsync();
-  await state.closeAurotroneStateDatabaseAsync();
+  await agent.closeMaxAgentDatabasesAsync();
+  await state.closeMaxStateDatabaseAsync();
   await (await import("../../src/shared/global-singleton.ts")).drainGlobalSingletonLifecycleState();
 }

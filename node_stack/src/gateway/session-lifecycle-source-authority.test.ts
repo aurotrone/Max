@@ -1,6 +1,6 @@
 import path from "node:path";
 import { isMainThread } from "node:worker_threads";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
   isSessionEntryDataSql,
@@ -29,9 +29,9 @@ import type { AgentEventRuntimePayload } from "../infra/agent-events.js";
 import { getAgentRunContext } from "../infra/agent-run-registry.js";
 import { captureAgentRunTerminalPersistence } from "../infra/agent-run-terminal-writes.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   createAgentEventTestHarness,
   type AgentEventTestHarnessOptions,
@@ -46,9 +46,9 @@ import { createSyntheticPluginRuntimeClient } from "./server-plugin-runtime-clie
 import { createSessionLifecyclePersistenceOwner } from "./session-lifecycle-persistence-owner.js";
 import { persistGatewaySessionLifecycleEvent } from "./session-lifecycle-state.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeAll(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal", label: "lifecycle-source" });
+  state = await createMaxTestState({ scenario: "minimal", label: "lifecycle-source" });
 });
 afterAll(async () => state?.cleanup());
 beforeEach(async () => {

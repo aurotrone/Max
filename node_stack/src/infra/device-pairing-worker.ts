@@ -1,12 +1,12 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { reserveWorkerEnvironmentNativePublication } from "../gateway/worker-environments/store-native-publication.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { notifyListeners, registerListener } from "../shared/listeners.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import type { WorkerOperations } from "../state/worker-operation-registry.js";
 import { clearDeviceAuthToken } from "./device-auth-store.js";
 import type { DeviceBootstrapOperations } from "./device-bootstrap.worker-kernel.js";
@@ -31,7 +31,7 @@ type DevicePairingWorkerOperations = WorkerOperations<typeof devicePairingOperat
 const pairingLog = createSubsystemLogger("gateway/device-pairing");
 
 export const DevicePairingAuthorityRefusedError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.devicePairingAuthorityRefusedError"),
+  Symbol.for("max.devicePairingAuthorityRefusedError"),
   () =>
     class extends Error {
       constructor(message = "Device pairing ended. Reconnect to retry.") {
@@ -41,7 +41,7 @@ export const DevicePairingAuthorityRefusedError = resolveGlobalSingleton(
 );
 
 const setupChanges = resolveGlobalSingleton(
-  Symbol.for("aurotrone.devicePairSetupChanges"),
+  Symbol.for("max.devicePairSetupChanges"),
   () => new Set<(databasePath: string) => void>(),
 );
 
@@ -87,7 +87,7 @@ export function executeDevicePairingMutation<Key extends keyof DevicePairingWork
   command: { type: Key; input: DevicePairingWorkerOperations[Key]["input"] },
   options: {
     baseDir?: string;
-    context?: AurotroneStateWorkerContext;
+    context?: MaxStateWorkerContext;
     assertCurrent?: () => void;
     admit?: (facts: DevicePairingAdmissionFacts) => void;
     onTokensReplaced?: (deviceId: string, roles: readonly string[]) => void;
@@ -98,8 +98,8 @@ export function executeDevicePairingMutation<Key extends keyof DevicePairingWork
 ): Promise<DevicePairingWorkerOperations[Key]["output"]> {
   const context =
     options.context ??
-    captureAurotroneStateWorkerContext(
-      options.baseDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: options.baseDir } } : {},
+    captureMaxStateWorkerContext(
+      options.baseDir ? { env: { ...process.env, MAX_STATE_DIR: options.baseDir } } : {},
     );
   const captured = structuredClone(command);
   const credentialEnvironment = { ...process.env, ...context.environment };
@@ -166,7 +166,7 @@ export function executeDevicePairingMutation<Key extends keyof DevicePairingWork
     };
     const removeService = publication?.servicePending(install);
     try {
-      const result = await runAurotroneStateWorkerOperation(
+      const result = await runMaxStateWorkerOperation(
         context,
         async (scope) => {
           try {

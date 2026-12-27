@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import { sleepWithAbort } from "@aurotrone/retry";
+} from "@max/normalization-core/string-coerce";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
+import { sleepWithAbort } from "@max/retry";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import {
   captureSessionActorStorageOwner,

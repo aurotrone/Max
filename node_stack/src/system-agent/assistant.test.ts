@@ -26,8 +26,8 @@ function overview() {
     },
     references: {
       ...base.references,
-      docsPath: "/tmp/aurotrone/docs",
-      sourcePath: "/tmp/aurotrone",
+      docsPath: "/tmp/max/docs",
+      sourcePath: "/tmp/max",
     },
   };
 }
@@ -46,8 +46,8 @@ it.each([
     "cannot run normal-agent slash commands such as `/codex`",
     "never that the task, conversation, or work has already transferred",
     "running the Gateway on another machine",
-    "`aurotrone onboard` for fresh setup",
-    "`aurotrone configure` for the mode question",
+    "`max onboard` for fresh setup",
+    "`max configure` for the mode question",
     "LOCAL Gateway's port, bind, auth, and Tailscale exposure",
     memoryBoundary,
   ]);
@@ -81,7 +81,7 @@ it("includes only operational summary context in planner prompts", () => {
     "Default model: openai/gpt-5.5",
     "id=main, name=Main, workspace=/tmp/main",
     "OpenAI API key: found",
-    "Aurotrone docs: /tmp/aurotrone/docs",
-    "Aurotrone source: /tmp/aurotrone",
+    "Max docs: /tmp/max/docs",
+    "Max source: /tmp/max",
   ]);
 });

@@ -1,4 +1,4 @@
-import { truncateCodePoints } from "@aurotrone/normalization-core/code-points";
+import { truncateCodePoints } from "@max/normalization-core/code-points";
 import {
   type RequestFrame,
   type WorkerErrorShape,

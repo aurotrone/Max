@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { foldSearchCase } from "../../../src/shared/search-case.js";
 import {
   deviceSettingsGroupLabelKey,

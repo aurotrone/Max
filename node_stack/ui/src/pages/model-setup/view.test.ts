@@ -622,7 +622,7 @@ describe("renderModelSetup", () => {
   it("notifies the discovery owner only when its own modal is shown", () => {
     const onDiscoveryShown = vi.fn();
     const container = mount(props({ embedded: true, onDiscoveryShown }));
-    const modal = container.querySelector("aurotrone-modal-dialog")!;
+    const modal = container.querySelector("max-modal-dialog")!;
     const content = modal.querySelector(".model-setup-discovery")!;
 
     content.dispatchEvent(new CustomEvent("overlay-after-show", { bubbles: true }));
@@ -664,7 +664,7 @@ describe("renderModelSetup", () => {
               }),
         }),
       );
-      const dialogs = container.querySelectorAll("aurotrone-modal-dialog");
+      const dialogs = container.querySelectorAll("max-modal-dialog");
       expect(dialogs).toHaveLength(1);
       if (mode === "wizard") {
         expect(container.querySelector(".model-setup__intro")).toBeNull();
@@ -784,7 +784,7 @@ describe("renderModelSetup", () => {
     });
     const alert = container.querySelector('[role="alert"]')!;
     expect(alert.querySelector("strong")?.textContent).toBe(
-      "Aurotrone couldn’t complete the model check.",
+      "Max couldn’t complete the model check.",
     );
     expect(text(alert)).toContain(error);
   });

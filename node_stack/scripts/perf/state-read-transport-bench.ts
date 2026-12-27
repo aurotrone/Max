@@ -9,8 +9,8 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { getHeapStatistics } from "node:v8";
 import { freezeTrustedJsonSnapshot } from "../../src/shared/immutable-data.js";
-import type { captureAurotroneStateReadSource } from "../../src/state/aurotrone-state-read-worker.js";
-import type { AurotroneStateReadCommand } from "../../src/state/aurotrone-state-read.types.js";
+import type { captureMaxStateReadSource } from "../../src/state/max-state-read-worker.js";
+import type { MaxStateReadCommand } from "../../src/state/max-state-read.types.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -40,10 +40,10 @@ const warmup = parseStrictIntegerOption({
 assert(global.gc, "Run with --expose-gc");
 const ownerUrl = values.owner
   ? pathToFileURL(resolve(values.owner))
-  : new URL("../../src/state/aurotrone-state-read-worker.ts", import.meta.url);
+  : new URL("../../src/state/max-state-read-worker.ts", import.meta.url);
 const ownerSourceSha256 = createHash("sha256").update(readFileSync(ownerUrl)).digest("hex");
-const { captureAurotroneStateReadSource: captureSource } = (await import(ownerUrl.href)) as {
-  captureAurotroneStateReadSource: typeof captureAurotroneStateReadSource;
+const { captureMaxStateReadSource: captureSource } = (await import(ownerUrl.href)) as {
+  captureMaxStateReadSource: typeof captureMaxStateReadSource;
 };
 const topologySize = parseStrictIntegerOption({
   raw: values["topology-size"],
@@ -79,7 +79,7 @@ const preparedEntries = Array.from({ length: 62000 }, (_, index) => ({
   identity: `${index}:1`,
   objectId: "b".repeat(64),
 }));
-function createCommand(): AurotroneStateReadCommand {
+function createCommand(): MaxStateReadCommand {
   switch (values.command) {
     case "backup":
       return { type: "backup.runs" };

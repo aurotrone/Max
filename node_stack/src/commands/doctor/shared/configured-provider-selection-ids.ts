@@ -1,11 +1,11 @@
-import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString as normalizeId } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import { collectConfiguredModelRefs } from "@max/model-catalog-core/configured-model-refs";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeNullableString as normalizeId } from "@max/normalization-core/string-coerce";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../../../config/types.max.js";
 
 export function collectConfiguredModelProviderSelectionIds(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): ReadonlySet<string> {
   const ids = new Set<string>();
   const add = (value: unknown) => {
@@ -45,7 +45,7 @@ export function collectConfiguredModelProviderSelectionIds(
 }
 
 export function collectConfiguredMediaProviderSelectionIds(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): ReadonlySet<string> {
   const models = cfg.tools?.media?.models;
   return new Set(
@@ -55,7 +55,7 @@ export function collectConfiguredMediaProviderSelectionIds(
   );
 }
 
-export function collectConfiguredProviderSelectionIds(cfg: AurotroneConfig): ReadonlySet<string> {
+export function collectConfiguredProviderSelectionIds(cfg: MaxConfig): ReadonlySet<string> {
   return new Set([
     ...collectConfiguredModelProviderSelectionIds(cfg),
     ...collectConfiguredMediaProviderSelectionIds(cfg),

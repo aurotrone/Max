@@ -20,7 +20,7 @@ function renderEditor(form: Partial<CronFormState> = {}, props: Partial<CronProp
 }
 
 function picker(container: Element, id: string) {
-  return getElement(container, `aurotrone-select-picker:has(#${id})`, HTMLElement);
+  return getElement(container, `max-select-picker:has(#${id})`, HTMLElement);
 }
 
 function selectSchedule(container: Element, kind: string) {
@@ -169,7 +169,7 @@ describe("cron view editor", () => {
       webhook,
       "delivery-to",
       "deliveryTo",
-      "Enter the URL where Aurotrone should send results.",
+      "Enter the URL where Max should send results.",
     );
   });
 

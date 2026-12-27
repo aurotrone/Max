@@ -8,17 +8,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ModelCatalogEntry } from "../../src/agents/model-catalog.types.js";
 import type { SessionEntry } from "../../src/config/sessions/types.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
 const [mode = "timing", baselineDir] = process.argv.slice(2);
 assert(mode === "timing" || mode === "counts" || mode === "allocation");
 assert(global.gc, "run with --expose-gc");
-const root = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-harness-projection-"));
+const root = fs.mkdtempSync(path.join(tmpdir(), "max-harness-projection-"));
 const sourceRoot = fileURLToPath(new URL("../..", import.meta.url));
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-process.env.AUROTRONE_CODEX_APP_SERVER_BIN = "";
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
+process.env.MAX_CODEX_APP_SERVER_BIN = "";
 const platforms = { darwin: "apple-darwin", linux: "unknown-linux-musl", win32: "pc-windows-msvc" };
 const platform = platforms[process.platform as keyof typeof platforms];
 assert(
@@ -199,7 +199,7 @@ try {
     },
     { provider: "codex", id: "gpt-test-1", name: "Fixture native", api: "openai-responses" },
   ];
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { defaults: { model: "openai/gpt-test" } },
     models: { providers: {} },
   };

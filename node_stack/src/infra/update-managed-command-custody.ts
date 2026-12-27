@@ -102,13 +102,13 @@ export async function createManagedCommandProcessCustody(options: {
   const custody: CommandProcessCustody = {
     reserve(argv) {
       options.assertCurrent?.();
-      const child = `.aurotrone-update-child-${randomUUID()}-command`;
+      const child = `.max-update-child-${randomUUID()}-command`;
       let leases: ManagedHandoffLease[] = [];
       try {
         for (const root of roots) {
           let parent = parents.get(root) ?? anchors.get(root);
           if (!parent) {
-            if (root.includes("/.aurotrone-update-child-")) {
+            if (root.includes("/.max-update-child-")) {
               throw new Error("Doctor command custody requires its delegated parent authority");
             }
             const anchor = store.acquire(root, anchorOwner, { kind: "update" });
@@ -178,7 +178,7 @@ export async function createManagedCommandProcessCustody(options: {
     releaseAnchors,
     prepareSettlement(helperPid, identities) {
       const ownedAnchors = roots.flatMap((root) => {
-        if (root.includes("/.aurotrone-update-child-")) {
+        if (root.includes("/.max-update-child-")) {
           return [];
         }
         const current = store.read(root);
@@ -236,7 +236,7 @@ export async function createManagedCommandProcessCustody(options: {
           const prefix = `${root}/`;
           return (
             lease.key.startsWith(prefix) &&
-            /^\.aurotrone-update-child-[a-f0-9-]{36}-command$/.test(lease.key.slice(prefix.length))
+            /^\.max-update-child-[a-f0-9-]{36}-command$/.test(lease.key.slice(prefix.length))
           );
         });
         if (managedCommandCustody(lease) !== "bound" || !identity || !namespace) {

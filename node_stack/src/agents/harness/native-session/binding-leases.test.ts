@@ -14,10 +14,10 @@ import {
   createPluginStateKeyedStoreV2,
   type PluginStateActionAuthority,
 } from "../../../plugin-state/plugin-state-store.js";
-import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
-import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../../state/max-state-db.paths.js";
 import { restoreTimersAndMocks } from "../../../test-utils/mock-cleanup.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { holdStateDatabaseWriteTransaction } from "../../../test-utils/state-database-contention.js";
 import { combineNativeSessionBindingAuthority } from "./binding-authority.js";
 import { retainNativeSessionGenerationAuthority } from "./binding-generation-authority.js";
@@ -476,9 +476,9 @@ function bindingStores(env: NodeJS.ProcessEnv) {
 it.each(["lease", "action"] as const)(
   "refuses a binding write when its prepared %s lineage changes after observation",
   async (changed) => {
-    await withAurotroneTestState({ label: "binding-worker-lineage" }, async ({ env }) => {
+    await withMaxTestState({ label: "binding-worker-lineage" }, async ({ env }) => {
       const { owner, state, asyncState } = bindingStores(env);
-      const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
+      const storePath = resolveMaxAgentSqlitePath({ agentId: "main", env });
       const scope = (kind: string) => ({
         agentId: "main",
         storePath,
@@ -537,7 +537,7 @@ it.each(["lease", "action"] as const)(
 it.each(["binding", "unicode-\ud800"])(
   "keeps %s native effect guards current from renewal, revocation, and unknown receipts",
   async (prefix) => {
-    await withAurotroneTestState({ label: "binding-worker-facts" }, async ({ env }) => {
+    await withMaxTestState({ label: "binding-worker-facts" }, async ({ env }) => {
       const { owner, asyncState } = bindingStores(env);
       for (const mutation of ["replace", "delete", "unknown"] as const) {
         const key = `${prefix}-${mutation}`;
@@ -584,10 +584,10 @@ it.each(["binding", "unicode-\ud800"])(
 );
 
 it("allows host progress to release a competing writer before persisting the binding", async () => {
-  await withAurotroneTestState({ label: "binding-worker-contention" }, async ({ env }) => {
+  await withMaxTestState({ label: "binding-worker-contention" }, async ({ env }) => {
     const { owner, asyncState } = bindingStores(env);
     await asyncState.register("binding", { value: "before" });
-    const holder = holdStateDatabaseWriteTransaction(resolveAurotroneStateSqlitePath(env), 1_000);
+    const holder = holdStateDatabaseWriteTransaction(resolveMaxStateSqlitePath(env), 1_000);
     let settled = false;
     let mutation: Promise<string | { error: unknown }> | undefined;
     let progressedBeforeSettlement = false;
@@ -616,7 +616,7 @@ it("allows host progress to release a competing writer before persisting the bin
 });
 
 it("refuses revocation at native commit without publishing a prepared binding", async () => {
-  await withAurotroneTestState({ label: "binding-worker-authority" }, async ({ env }) => {
+  await withMaxTestState({ label: "binding-worker-authority" }, async ({ env }) => {
     const { owner, asyncState } = bindingStores(env);
     await asyncState.register("binding", { value: "before" });
     let current = true;

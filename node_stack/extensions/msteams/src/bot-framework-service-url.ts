@@ -1,7 +1,7 @@
 import {
   isHttpsUrlAllowedByHostnameSuffixAllowlist,
   normalizeHostnameSuffixAllowlist,
-} from "aurotrone/plugin-sdk/ssrf-policy";
+} from "max/plugin-sdk/ssrf-policy";
 
 const DEFAULT_BOT_FRAMEWORK_SERVICE_URL_HOST_ALLOWLIST = [
   "smba.trafficmanager.net",

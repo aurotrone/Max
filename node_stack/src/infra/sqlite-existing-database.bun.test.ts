@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 
 const temp = useAutoCleanupTempDirTracker(afterEach);
 
-it.runIf(process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1")(
+it.runIf(process.env.MAX_TEST_BUN_LAUNCHER === "1")(
   "lets a Bun update executor commit after its rollback-journal snapshots",
   () => {
     const home = temp.make("existing-sqlite-bun-");
@@ -14,7 +14,7 @@ it.runIf(process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1")(
       process.env.BUN_BIN ?? "bun",
       [
         "--no-install",
-        "--conditions=aurotrone-custom",
+        "--conditions=max-custom",
         fileURLToPath(new URL("./sqlite-existing-database.bun.test-support.ts", import.meta.url)),
         home,
       ],
@@ -28,7 +28,7 @@ it.runIf(process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1")(
           HOME: home,
           USERPROFILE: home,
           TMPDIR: home,
-          AUROTRONE_STATE_DIR: path.join(home, "state"),
+          MAX_STATE_DIR: path.join(home, "state"),
         },
       },
     );

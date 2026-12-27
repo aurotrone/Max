@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
-import { getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
+import { getFsSafeNativeConfig } from "@max/fs-safe/config";
+import { FsSafeError } from "@max/fs-safe/errors";
 import type {
   WorkspaceFilesystemCommand,
   WorkspaceFilesystemReadCommand,
@@ -82,7 +82,7 @@ export function runFsSafeFilesystemTask(
 
 function getFsSafeFilesystemPool(): WorkerTaskPool<FsSafeFilesystemCommand, FsSafeFilesystemReply> {
   const runtime = resolveGlobalSingleton<Runtime>(
-    Symbol.for("aurotrone.workspaceFilesystem"),
+    Symbol.for("max.workspaceFilesystem"),
     () => ({ draining: new Set() }),
     async (owned) => {
       if (owned.pool) {

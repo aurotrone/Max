@@ -43,7 +43,7 @@ export function openShellNewSession(
   }
   host.shellNavigation.openNewSession(context.agentSelection.state.selectedId ?? "");
   if (source === "shortcut") {
-    host.routeOutlet?.renderedElement?.("aurotrone-new-session-page")?.focusComposer();
+    host.routeOutlet?.renderedElement?.("max-new-session-page")?.focusComposer();
   }
   return true;
 }

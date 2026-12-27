@@ -15,7 +15,7 @@ describe("session branch headline previews", () => {
       "## Focused checks\n\n- Read the [guide](https://example.com) and use `pnpm test`.",
       "Focused checks Read the guide and use pnpm test.",
     ],
-    ["Keep foo_bar_baz and ~/.aurotrone", "Keep foo_bar_baz and ~/.aurotrone"],
+    ["Keep foo_bar_baz and ~/.max", "Keep foo_bar_baz and ~/.max"],
   ])("flattens display formatting in %s", (text, expected) => {
     expect(headline(text)).toBe(expected);
   });

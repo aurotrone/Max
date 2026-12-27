@@ -1,8 +1,8 @@
 import {
   parseStrictPositiveInteger,
   timestampMsToIsoString,
-} from "@aurotrone/normalization-core/number-coercion";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/number-coercion";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type {
   AuditActivityListParams,
   AuditActivityListResult,

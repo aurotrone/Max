@@ -52,7 +52,7 @@ export function preflightPluginRegistryDoctorMigration(
   const persistedState = inspectPersistedInstalledPluginIndexInstallRecordsSync(params);
   if (persistedState.status === "invalid") {
     throw new InvalidPluginInstallRecordStateError(
-      `Persisted plugin install records are invalid at ${filePath}. Stop the Gateway, back up this database, delete only the config_machine_state row with state_key='plugins.installedIndex' using SQLite tooling, then rerun \`aurotrone doctor --fix\` to rebuild it.`,
+      `Persisted plugin install records are invalid at ${filePath}. Stop the Gateway, back up this database, delete only the config_machine_state row with state_key='plugins.installedIndex' using SQLite tooling, then rerun \`max doctor --fix\` to rebuild it.`,
     );
   }
   if (fs.existsSync(filePath)) {

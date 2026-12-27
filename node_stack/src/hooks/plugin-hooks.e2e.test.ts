@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import { runBeforeToolCallHook } from "../agents/agent-tools.before-tool-call.js";
 import { setEmbeddedMode } from "../infra/embedded-mode.js";
@@ -12,7 +12,7 @@ import {
 } from "../plugins/hook-runner-global.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadAurotronePlugins,
+  loadMaxPlugins,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
   writePlugin,
@@ -38,12 +38,12 @@ afterAll(cleanupPluginLoaderFixturesForTest);
 
 it("routes a loaded before_tool_call policy through the embedded approval boundary", async () => {
   recordHook.mockClear();
-  vi.stubGlobal("aurotroneQaHookRecord", recordHook);
+  vi.stubGlobal("maxQaHookRecord", recordHook);
   useNoBundledPlugins();
   const plugin = writePlugin({
     id: pluginId,
     registration: `api.on("before_tool_call", (event, context) => {
-      globalThis.aurotroneQaHookRecord("before_tool_call", event, context);
+      globalThis.maxQaHookRecord("before_tool_call", event, context);
       if (event.toolName !== "exec") {
         return;
       }
@@ -57,7 +57,7 @@ it("routes a loaded before_tool_call policy through the embedded approval bounda
       };
     });`,
   });
-  const registry = loadAurotronePlugins({
+  const registry = loadMaxPlugins({
     cache: false,
     config: {
       plugins: {

@@ -27,7 +27,7 @@ import { publishCommittedSessionTranscriptReceipts } from "../config/sessions/se
 import type { SessionTranscriptAuthority } from "../config/sessions/session-transcript-authority.types.js";
 import * as history from "../config/sessions/session-transcript-worker-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getSessionRowSelectionMetrics } from "../infra/gateway-work-metrics.js";
 import {
   createSqliteCommitReceipt,
@@ -41,17 +41,17 @@ import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plug
 import { emitSessionLifecycleEvent } from "../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import { readMaxAgentDatabaseIdentity } from "../state/max-agent-db-identity.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
 import {
-  openAurotroneStateDatabase,
-  closeAurotroneStateDatabaseAsync,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  openMaxStateDatabase,
+  closeMaxStateDatabaseAsync,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateReadWorkerContext } from "../state/max-state-worker-context.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { sessionByKeyReadHandlers } from "./server-methods/sessions-read-by-key.js";
 import {
   requestContext,
@@ -164,8 +164,8 @@ it("keeps the sharing revision stable across transcript-only refreshes", () =>
     const revision = projection.sharingRevision;
     await appendProjectionMessages(seeded.scope, { role: "user", content: "unrelated chatter" });
     expect(projection.sharingRevision).toBe(revision);
-    const source = readAurotroneAgentDatabaseIdentity(
-      openAurotroneAgentDatabase({ agentId: "main" }),
+    const source = readMaxAgentDatabaseIdentity(
+      openMaxAgentDatabase({ agentId: "main" }),
     );
     publishCommittedSessionTranscriptReceipts([
       createSqliteCommitReceipt({
@@ -327,9 +327,9 @@ it.each([
 it.each(["config", "static", "unowned-map", "empty-map"] as const)(
   "reprocesses activity-summary policy during %s publication",
   (mode) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const fromConfig = mode === "config";
-      let cfg: AurotroneConfig = fromConfig
+      let cfg: MaxConfig = fromConfig
         ? {
             agents: {
               entries: { main: {}, work: {} },
@@ -433,7 +433,7 @@ it.each(["config", "static", "unowned-map", "empty-map"] as const)(
 );
 
 it("retains config changes published while topology discovery is pending", ({ signal }) =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     const oldStore = state.statePath("old", "sessions.json");
     const newStore = state.statePath("new", "sessions.json");
     const oldKey = "agent:main:old-topology";
@@ -448,9 +448,9 @@ it("retains config changes published while topology discovery is pending", ({ si
     let reading: Promise<void> | undefined;
     try {
       await projection.ensureMaterialized();
-      const read = stateReads.executeExistingAurotroneStateRead;
+      const read = stateReads.executeExistingMaxStateRead;
       let held = false;
-      vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation(
+      vi.spyOn(stateReads, "executeExistingMaxStateRead").mockImplementation(
         async (...args) => {
           const reply = await read(...args);
           if (args[1].type === "agentDatabaseDeletion.snapshot" && !held) {
@@ -566,7 +566,7 @@ it.each(["global", "unknown"])(
         agents: sharedStoreAgents(),
         session: { scope: "global" as const, store: storePath },
       };
-      openAurotroneAgentDatabase({ agentId: "main", path: storePath });
+      openMaxAgentDatabase({ agentId: "main", path: storePath });
       const parent = modelEntry("work-parent", "before");
       write(sentinel, parent, "work", storePath);
       const key = "agent:main:child";
@@ -640,7 +640,7 @@ it("accepts a completed catalog when only session data changed during preparatio
   }));
 
 it("searches cold archives with worker-prepared facts across publications and lifecycle replacement", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     resetPluginRuntimeStateForTest();
     setActivePluginRegistry(createEmptyPluginRegistry());
     const cfg = mainConfig;
@@ -770,7 +770,7 @@ it("publishes local placement receipts without rereading or adopting another sto
       sessionId: "local-placement-receipt",
     };
     replaceSessionEntrySync(target, { sessionId: target.sessionId, updatedAt: 1 });
-    const database = openAurotroneStateDatabase();
+    const database = openMaxStateDatabase();
     let nowMs = 10;
     const placements = createWorkerSessionPlacementStore({ database, now: () => nowMs });
     const projection = await create({
@@ -794,7 +794,7 @@ it("publishes local placement receipts without rereading or adopting another sto
     const readProjection = placements.readProjection.bind(placements);
     const reads = vi.spyOn(placements, "readProjection");
     const rowReads = vi.spyOn(history, "withSessionHistoryWorkerDatabases");
-    const metadataReads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+    const metadataReads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
     const claim = await placements.claimTurn(claimInput);
     await describe(10);
     nowMs = 20;
@@ -824,7 +824,7 @@ it("publishes local placement receipts without rereading or adopting another sto
 
     reads.mockClear();
     const other = createWorkerSessionPlacementStore({
-      database: openAurotroneStateDatabase({ path: state.statePath("other-state.sqlite") }),
+      database: openMaxStateDatabase({ path: state.statePath("other-state.sqlite") }),
       now: () => 99,
     });
     const otherClaim = await other.claimTurn(claimInput);
@@ -847,7 +847,7 @@ it("publishes local placement receipts without rereading or adopting another sto
 });
 
 it("keeps worker placement current across observable changes", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const cfg = {
       agents: {
         entries: { main: {} },
@@ -936,7 +936,7 @@ it("keeps worker placement current across observable changes", async () => {
 });
 
 it("prepares cold ACP shared facts without filesystem work in optional receipt lookup", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const key = "agent:main:acp:cold-shared-probe";
     const entry: SessionEntry = {
       sessionId: "cold-shared-probe",
@@ -951,11 +951,11 @@ it("prepares cold ACP shared facts without filesystem work in optional receipt l
       },
       entry,
     );
-    using reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+    using reads = vi.spyOn(stateReads, "executeExistingMaxStateRead");
     const readCount = () =>
       reads.mock.calls.filter(([, command]) => command.type === "sessionRows.sharedFacts").length;
     const prepare = async (env: NodeJS.ProcessEnv, expectedReads: number) => {
-      const databasePath = resolveAurotroneStateSqlitePath(env);
+      const databasePath = resolveMaxStateSqlitePath(env);
       const beforeReads = readCount();
       const prepared: RetainedSessionRowDatabaseFacts = {
         sessionKey: key,
@@ -976,7 +976,7 @@ it("prepares cold ACP shared facts without filesystem work in optional receipt l
             getterFilesystemCalls += filesystem.count() - before;
           }
         });
-      const shared = captureAurotroneStateReadWorkerContext({ env, path: databasePath });
+      const shared = captureMaxStateReadWorkerContext({ env, path: databasePath });
       const pending = prepareSessionRowSharedFacts({
         rows: [row],
         facts: new Map([[identity(row), prepared]]),
@@ -994,7 +994,7 @@ it("prepares cold ACP shared facts without filesystem work in optional receipt l
       expect(readCount() - beforeReads).toBe(expectedReads);
       return prepared.acpMeta;
     };
-    const original = resolveAurotroneStateSqlitePath(state.env);
+    const original = resolveMaxStateSqlitePath(state.env);
     expect(getSqliteDatabaseAdmissionIdentityForPath(original)).toBeUndefined();
     expect(await prepare(state.env, 1)).toBeNull();
     expect(await prepare(state.env, 1)).toBeNull();
@@ -1009,9 +1009,9 @@ it("prepares cold ACP shared facts without filesystem work in optional receipt l
     });
     expect(await prepare(state.env, 0)).toMatchObject(metadata);
 
-    await closeAurotroneStateDatabaseAsync();
-    const env = { ...state.env, AUROTRONE_STATE_DIR: state.path("copied-shared-state") };
-    const copied = resolveAurotroneStateSqlitePath(env);
+    await closeMaxStateDatabaseAsync();
+    const env = { ...state.env, MAX_STATE_DIR: state.path("copied-shared-state") };
+    const copied = resolveMaxStateSqlitePath(env);
     await fs.mkdir(path.dirname(copied), { recursive: true });
     await fs.copyFile(original, copied);
     expect(getSqliteDatabaseAdmissionIdentityForPath(copied)).toBeUndefined();

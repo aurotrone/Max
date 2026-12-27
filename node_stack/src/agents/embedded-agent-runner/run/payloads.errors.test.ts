@@ -9,7 +9,7 @@ vi.mock("../../../plugins/provider-hook-runtime.js", async (importOriginal) => {
 });
 
 import { getReplyPayloadMetadata } from "../../../auto-reply/reply-payload.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { resolveCronPayloadOutcome } from "../../../cron/isolated-agent/helpers.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../../../infra/agent-run-registry.js";
 import { formatBillingErrorMessage } from "../../failover/user-copy.js";
@@ -197,7 +197,7 @@ describe("buildEmbeddedRunPayloads", () => {
   const OVERLOADED_FALLBACK_TEXT =
     "The AI service is temporarily overloaded. Please try again in a moment.\n\nError details: Overloaded";
   const REDACTED_TEST_MODEL_FAILURE_TEXT =
-    "⚠️ Aurotrone couldn't finish this reply. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow` in your terminal.";
+    "⚠️ Max couldn't finish this reply. For details, open Settings → Logs in the Max app or run `max logs --follow` in your terminal.";
   const errorJson =
     '{"type":"error","error":{"details":null,"type":"overloaded_error","message":"Overloaded"},"request_id":"req_011CX7DwS7tSvggaNHmefwWg"}';
   const errorJsonPretty = `{
@@ -244,7 +244,7 @@ describe("buildEmbeddedRunPayloads", () => {
   });
 
   it.each(["worker", "main"])("keeps global tool-error replies owned by %s", (agentId) => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         entries: {
           main: { sandbox: { mode: "off" } },
@@ -384,7 +384,7 @@ describe("buildEmbeddedRunPayloads", () => {
         errorMessage:
           "400 max_tokens (384000) exceeds model's maximum output tokens (65536) for model deepseek-v4-flash:0731",
       }),
-      text: "The reply length is set too high for this model. Lower its reply limit in the Aurotrone app settings, or choose another model.",
+      text: "The reply length is set too high for this model. Lower its reply limit in the Max app settings, or choose another model.",
       absent: ["deepseek-v4-flash:0731"],
     },
     {
@@ -424,7 +424,7 @@ describe("buildEmbeddedRunPayloads", () => {
           '{"code":"400","message":"Param Incorrect","param":"Not supported model some-model-id"}',
         content: [],
       }),
-      text: "This model was not found. Choose another model in the Aurotrone app.",
+      text: "This model was not found. Choose another model in the Max app.",
       absent: ["some-model-id", "Param Incorrect"],
     },
     {

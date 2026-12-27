@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, beforeEach, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
@@ -11,7 +11,7 @@ import {
 } from "./session-accessor.js";
 import type { SessionEntry } from "./types.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-lifecycle-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-session-lifecycle-");
 
 let storePath: string;
 

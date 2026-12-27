@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import type { ConfigMutationResult } from "../config/mutate.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import type { InstallOwner } from "../infra/install-owner.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { MockFn } from "../test-utils/vitest-mock-fn.js";
@@ -10,15 +10,15 @@ export function createMacosAppInstallOwner(): InstallOwner {
   return {
     schemaVersion: 1,
     owner: "macos-app",
-    displayName: "Aurotrone.app",
-    updateHint: "Update Aurotrone.app to update this Gateway.",
+    displayName: "Max.app",
+    updateHint: "Update Max.app to update this Gateway.",
   };
 }
 
 export const MACOS_APP_INSTALL_OWNER_MARKER = JSON.stringify(createMacosAppInstallOwner());
 
 export const baseConfigSnapshot = {
-  path: "/tmp/aurotrone.json",
+  path: "/tmp/max.json",
   exists: true,
   raw: "{}",
   parsed: {},
@@ -61,9 +61,9 @@ export function createTestModelDefinition(
 }
 
 export function createTestConfigSnapshot(
-  sourceConfig: AurotroneConfig,
-  runtimeConfig: AurotroneConfig = sourceConfig,
-  configPath = "/tmp/aurotrone.json",
+  sourceConfig: MaxConfig,
+  runtimeConfig: MaxConfig = sourceConfig,
+  configPath = "/tmp/max.json",
 ): ConfigFileSnapshot {
   // SAFETY: Snapshot source branding preserves the exact caller-owned authored config object.
   const resolvedSourceConfig = sourceConfig as ConfigFileSnapshot["sourceConfig"];
@@ -88,7 +88,7 @@ export function createTestConfigSnapshot(
 export function createTestConfigFileStore() {
   const snapshots = new Map<string, ConfigFileSnapshot>();
   return {
-    write(next: AurotroneConfig, configPath = "/tmp/aurotrone.json"): ConfigMutationResult<void> {
+    write(next: MaxConfig, configPath = "/tmp/max.json"): ConfigMutationResult<void> {
       const nextConfig = structuredClone(next);
       const snapshot = createTestConfigSnapshot(nextConfig, nextConfig, configPath);
       snapshots.set(configPath, snapshot);

@@ -7,7 +7,7 @@ import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
 } from "../../test/helpers/openai-responses-sse.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
 import { runCliProcessChild } from "./cli-process-child.test-helpers.js";
@@ -65,7 +65,7 @@ export function localAgentModelConfig(root: string, baseUrl: string, allow: stri
 
 export async function runLocalAgent(
   fixture: ReturnType<typeof createCliProcessFixture>,
-  config: AurotroneConfig,
+  config: MaxConfig,
   task: string,
 ) {
   await fixture.writeConfig(config);

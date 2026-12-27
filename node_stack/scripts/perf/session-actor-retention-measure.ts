@@ -35,29 +35,29 @@ const writes = count(values.writes);
 assert(writes % (2 * sessions) === 0, "--writes must contain complete on/off rounds");
 await mkdir(output, { recursive: true });
 process.env = {
-  ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "aurotrone.json"), {
+  ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "max.json"), {
     startupTrace: false,
   }),
-  AUROTRONE_STATE_DIR: root,
+  MAX_STATE_DIR: root,
   TMPDIR: path.join(root, "tmp"),
-  AUROTRONE_BENCH_RETAINED_WORKER_DIR: output,
-  ...(values.allocation ? { AUROTRONE_BENCH_SAMPLE_ALLOCATION: "1" } : {}),
-  ...(values["trace-gc"] ? { AUROTRONE_BENCH_TRACE_GC: "1" } : {}),
+  MAX_BENCH_RETAINED_WORKER_DIR: output,
+  ...(values.allocation ? { MAX_BENCH_SAMPLE_ALLOCATION: "1" } : {}),
+  ...(values["trace-gc"] ? { MAX_BENCH_TRACE_GC: "1" } : {}),
   ...(values["baseline-dir"]
-    ? { AUROTRONE_BENCH_BASELINE_DIR: path.resolve(values["baseline-dir"]) }
+    ? { MAX_BENCH_BASELINE_DIR: path.resolve(values["baseline-dir"]) }
     : {}),
 };
 await import("./worker-retained-heap-preload.ts");
-const databaseOwner = await import("../../src/state/aurotrone-agent-db.js");
-const { readAurotroneAgentDatabaseIdentity } =
-  await import("../../src/state/aurotrone-agent-db-identity.js");
+const databaseOwner = await import("../../src/state/max-agent-db.js");
+const { readMaxAgentDatabaseIdentity } =
+  await import("../../src/state/max-agent-db-identity.js");
 const { createSessionActorFactory } =
   await import("../../src/config/sessions/session-actor-durable.js");
 const { createSessionActorReplica } =
   await import("../../src/config/sessions/session-actor-replica.js");
 const options = { agentId: "main", env: process.env };
-const database = databaseOwner.openAurotroneAgentDatabase(options);
-const identity = readAurotroneAgentDatabaseIdentity(database);
+const database = databaseOwner.openMaxAgentDatabase(options);
+const identity = readMaxAgentDatabaseIdentity(database);
 assert(typeof identity.identity === "string");
 const factory = createSessionActorFactory({ ...options, path: database.path });
 const actors: Array<Awaited<ReturnType<typeof factory.acquire>>> = [];
@@ -218,9 +218,9 @@ try {
   for (const actor of actors) {
     await actor.release();
   }
-  await databaseOwner.closeAurotroneAgentDatabasesAsync();
-  const state = await import("../../src/state/aurotrone-state-db.js");
-  await state.closeAurotroneStateDatabaseAsync();
+  await databaseOwner.closeMaxAgentDatabasesAsync();
+  const state = await import("../../src/state/max-state-db.js");
+  await state.closeMaxStateDatabaseAsync();
   const lifecycle = await import("../../src/shared/global-singleton.js");
   await lifecycle.drainGlobalSingletonLifecycleState();
 }

@@ -1,4 +1,4 @@
-import { isSensitiveUrlQueryParamName } from "@aurotrone/net-policy/redact-sensitive-url";
+import { isSensitiveUrlQueryParamName } from "@max/net-policy/redact-sensitive-url";
 import {
   findStructuredAuthParamRanges,
   redactStructuredAuthHeaders,
@@ -7,7 +7,7 @@ import {
   createDiagnosticSourceValuePredicate,
   isSymbolicTokenizerValue,
 } from "../../packages/ai/src/utils/diagnostic-source.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { compileConfigRegex } from "../security/config-regex.js";
 import { readLoggingConfig } from "./config.js";
 import type { DiagnosticSupportBundleFile } from "./diagnostic-support-bundle.js";
@@ -72,7 +72,7 @@ import { redactRegisteredSecretValues } from "./secret-redaction-registry.js";
 import { shouldRedactStructuredAuthorizationCode } from "./structured-authorization-code.js";
 
 type RedactSensitiveMode = "off" | "tools";
-type LoggingConfig = AurotroneConfig["logging"];
+type LoggingConfig = MaxConfig["logging"];
 
 const DEFAULT_REDACT_MODE: RedactSensitiveMode = "tools";
 const backendPatterns = createBackendRedactPatterns(createDiagnosticSourceValuePredicate);
@@ -251,7 +251,7 @@ function resolvePatterns(
       warnedInvalidPatterns = true;
       try {
         console.warn(
-          "[aurotrone] Ignoring invalid logging.redactPatterns entries; keeping valid patterns and built-in redaction. Fix logging.redactPatterns in your config.",
+          "[max] Ignoring invalid logging.redactPatterns entries; keeping valid patterns and built-in redaction. Fix logging.redactPatterns in your config.",
         );
       } catch {}
     }

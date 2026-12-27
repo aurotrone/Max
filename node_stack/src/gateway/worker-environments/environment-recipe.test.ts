@@ -30,7 +30,7 @@ describe("resolveEnvironmentRecipe", () => {
         "postCreateCommand": {"index": "npm run index"},
       }`),
       ".devcontainer.json": entry('{"onCreateCommand":"wrong"}'),
-      ".aurotrone/worktree-setup.sh": entry("#!/bin/sh\nexit 1", "b".repeat(40), true),
+      ".max/worktree-setup.sh": entry("#!/bin/sh\nexit 1", "b".repeat(40), true),
       "package-lock.json": entry(),
     });
     expect(recipe).toEqual({
@@ -137,21 +137,21 @@ describe("resolveEnvironmentRecipe", () => {
   it("keeps the executable setup script's existing blob identity", async () => {
     expect(
       await resolve({
-        ".aurotrone/worktree-setup.sh": entry("#!/bin/sh", "b".repeat(40), true),
+        ".max/worktree-setup.sh": entry("#!/bin/sh", "b".repeat(40), true),
         "pnpm-lock.yaml": entry(),
       }),
     ).toEqual({
       source: "script",
       identity: "b".repeat(40),
-      inputs: { ".aurotrone/worktree-setup.sh": "b".repeat(40) },
+      inputs: { ".max/worktree-setup.sh": "b".repeat(40) },
       env: {},
-      onCreate: ["./.aurotrone/worktree-setup.sh"],
+      onCreate: ["./.max/worktree-setup.sh"],
     });
   });
 
   it("does no setup without a lockfile or executable declared recipe", async () => {
     expect(
-      await resolve({ ".aurotrone/worktree-setup.sh": entry(), "package.json": entry("{}") }),
+      await resolve({ ".max/worktree-setup.sh": entry(), "package.json": entry("{}") }),
     ).toEqual({ source: "none", inputs: {}, env: {} });
   });
 
@@ -183,7 +183,7 @@ describe("resolveEnvironmentRecipe", () => {
     "gates %s installation on bun being available",
     async (file) => {
       expect(await install({ [file]: entry() })).toBe(
-        'if command -v bun >/dev/null 2>&1; then bun install --frozen-lockfile; else printf "%s\\n" "Aurotrone: bun install skipped because bun is not on PATH" >&2; fi',
+        'if command -v bun >/dev/null 2>&1; then bun install --frozen-lockfile; else printf "%s\\n" "Max: bun install skipped because bun is not on PATH" >&2; fi',
       );
     },
   );

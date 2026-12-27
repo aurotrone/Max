@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
-import { CONTROL_UI_PUBLIC_SESSION_SHARE_TOKEN_MAX_LENGTH } from "@aurotrone/session-url-contract/public-share";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
+import { CONTROL_UI_PUBLIC_SESSION_SHARE_TOKEN_MAX_LENGTH } from "@max/session-url-contract/public-share";
 import {
   loadDeviceIdentityIfPresentAsync,
   loadOrCreateProcessDeviceIdentityAsync,
@@ -18,19 +18,19 @@ const PUBLIC_SESSION_TOKEN_CIPHER = "aes-256-gcm";
 const PUBLIC_SESSION_TOKEN_NONCE_BYTES = 12;
 const PUBLIC_SESSION_TOKEN_TAG_BYTES = 16;
 const PUBLIC_SESSION_TOKEN_AAD = Buffer.from(
-  "aurotrone.public-session-share-locator.aad.v1",
+  "max.public-session-share-locator.aad.v1",
   "utf8",
 );
 const PUBLIC_SESSION_WIDGET_TOKEN_AAD = Buffer.from(
-  "aurotrone.public-session-widget-locator.aad.v1",
+  "max.public-session-widget-locator.aad.v1",
   "utf8",
 );
 const PUBLIC_SESSION_TOKEN_KEY_SALT = Buffer.from(
-  "aurotrone.public-session-share-locator.salt.v1",
+  "max.public-session-share-locator.salt.v1",
   "utf8",
 );
 const PUBLIC_SESSION_TOKEN_KEY_INFO = Buffer.from(
-  "aurotrone.public-session-share-locator.key.v1",
+  "max.public-session-share-locator.key.v1",
   "utf8",
 );
 const PUBLIC_SESSION_TOKEN_MAX_PLAINTEXT_BYTES = 5_000;

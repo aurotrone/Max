@@ -3,19 +3,19 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { readUpdatePhysicalDatabaseGenerations } from "../infra/update-physical-database-generations.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../state/max-agent-db-lifecycle.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createDoctorMaintenanceState } from "./doctor-maintenance-state.js";
 
 it("drains an admitted custom agent outside the state root and retains original write capture", async () => {
-  await withAurotroneTestState({ scenario: "external-service", layout: "split" }, async (state) => {
-    const pathname = state.path("custom-agent", "aurotrone-agent.sqlite");
-    const seeded = openAurotroneAgentDatabase({ agentId: "main", path: pathname, env: state.env });
-    await closeAurotroneAgentDatabaseByPathAsync(seeded.path, "main");
-    await closeAurotroneStateDatabaseAsync();
+  await withMaxTestState({ scenario: "external-service", layout: "split" }, async (state) => {
+    const pathname = state.path("custom-agent", "max-agent.sqlite");
+    const seeded = openMaxAgentDatabase({ agentId: "main", path: pathname, env: state.env });
+    await closeMaxAgentDatabaseByPathAsync(seeded.path, "main");
+    await closeMaxStateDatabaseAsync();
     const db = openNodeSqliteDatabase(pathname);
     db.exec(
       "PRAGMA auto_vacuum=NONE; VACUUM; CREATE TABLE retained(value TEXT); INSERT INTO retained VALUES('custom agent');",
@@ -23,9 +23,9 @@ it("drains an admitted custom agent outside the state root and retains original 
     db.close();
     expect(pathname.startsWith(`${state.stateDir}${path.sep}`)).toBe(false);
 
-    const unrelatedEnv = { ...state.env, AUROTRONE_STATE_DIR: state.path("unrelated-state") };
-    const unrelated = openAurotroneAgentDatabase({ agentId: "other", env: unrelatedEnv });
-    const sharedPath = resolveAurotroneStateSqlitePath(state.env);
+    const unrelatedEnv = { ...state.env, MAX_STATE_DIR: state.path("unrelated-state") };
+    const unrelated = openMaxAgentDatabase({ agentId: "other", env: unrelatedEnv });
+    const sharedPath = resolveMaxStateSqlitePath(state.env);
     const generations = await readUpdatePhysicalDatabaseGenerations([sharedPath, pathname]);
     const controller = new AbortController();
     const maintenance = await createDoctorMaintenanceState({
@@ -45,7 +45,7 @@ it("drains an admitted custom agent outside the state root and retains original 
     try {
       await maintenance.acquire();
       const held = maintenance.owner!.run(() =>
-        openAurotroneAgentDatabase({
+        openMaxAgentDatabase({
           agentId: "main",
           path: pathname,
           env: state.env,
@@ -77,7 +77,7 @@ it("drains an admitted custom agent outside the state root and retains original 
       expect(maintenance.receipt?.generations[pathname]).not.toBe(generations[pathname]);
     } finally {
       await maintenance.release();
-      await closeAurotroneAgentDatabaseByPathAsync(unrelated.path, "other");
+      await closeMaxAgentDatabaseByPathAsync(unrelated.path, "other");
     }
   });
 });

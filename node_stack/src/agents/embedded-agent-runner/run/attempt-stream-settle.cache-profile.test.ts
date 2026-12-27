@@ -1,4 +1,4 @@
-import { defaultLlmRuntime } from "@aurotrone/ai/internal/runtime";
+import { defaultLlmRuntime } from "@max/ai/internal/runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIResponsesParams } from "../../../../packages/ai/src/transports/openai-responses-params-internal.js";
 import { bindStreamLlmRuntime } from "../../../llm/model-runtime-binding.js";
@@ -7,8 +7,8 @@ import {
   attachModelProviderRuntimePluginHandle,
   type ProviderRuntimePluginHandle,
 } from "../../../plugins/provider-hook-runtime.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
-import { prepareAurotroneModelProfiles } from "../../model-profile.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
+import { prepareMaxModelProfiles } from "../../model-profile.js";
 import { buildAgentRuntimePlan } from "../../runtime-plan/build.js";
 import type { StreamFn } from "../../runtime/index.js";
 import {
@@ -37,8 +37,8 @@ describe("attempt prepared cache preference", () => {
   )(
     "composes $route $retention preference without replacing the provider stream",
     async ({ route, retention }) => {
-      vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined);
-      await withAurotroneTestState({ label: "attempt-cache-preference" }, async (testState) => {
+      vi.stubEnv("MAX_CACHE_RETENTION", undefined);
+      await withMaxTestState({ label: "attempt-cache-preference" }, async (testState) => {
         const thinkingExplicit = retention === "long";
         let wrapperOptions: StreamOptions | undefined;
         let observed: StreamOptions | undefined;
@@ -74,7 +74,7 @@ describe("attempt prepared cache preference", () => {
           handle,
         );
         const canonicalModelId = route === "aliased" ? "gpt-6.1-canonical" : selected.id;
-        const modelProfile = prepareAurotroneModelProfiles(
+        const modelProfile = prepareMaxModelProfiles(
           {
             schemaVersion: 2,
             profiles: [
@@ -158,9 +158,9 @@ describe("attempt prepared cache preference", () => {
           await session.agent.streamFn!(model, { messages: [] }, { sessionId: "cache-session" })
         ).result();
         expect(providerStream).toHaveBeenCalledOnce();
-        expect(wrapperOptions).toHaveProperty("aurotroneThinkingExplicit", thinkingExplicit);
-        expect(observed).toHaveProperty("aurotroneThinkingExplicit", thinkingExplicit);
-        expect(request).not.toHaveProperty("aurotroneThinkingExplicit");
+        expect(wrapperOptions).toHaveProperty("maxThinkingExplicit", thinkingExplicit);
+        expect(observed).toHaveProperty("maxThinkingExplicit", thinkingExplicit);
+        expect(request).not.toHaveProperty("maxThinkingExplicit");
         expect(transport.effectivePromptCacheRetention).toBeUndefined();
         expect(observed?.cacheRetention).toBeUndefined();
         expect(observed?.cacheRetentionDefault).toBe(

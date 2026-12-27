@@ -1,9 +1,9 @@
 import { serveWorkerTasks } from "../../infra/worker-task-server.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import { captureAuthProfileCredentialCommits } from "../../state/user-model-account-authority.js";
 import { withWorkerAuthProfileWrites } from "../auth-profiles/runtime-scope.js";
 import { writeAuthProfileJsonCell } from "../auth-profiles/sqlite-json-write.js";
@@ -16,8 +16,8 @@ serveWorkerTasks(async (value) => {
     try {
       return withWorkerAuthProfileWrites(process.env, work, () =>
         work.run(() => {
-          const database = openAurotroneStateDatabase({ path: input.path });
-          runAurotroneStateWriteTransaction(
+          const database = openMaxStateDatabase({ path: input.path });
+          runMaxStateWriteTransaction(
             () => writeAuthProfileJsonCell(database.db, "store", "shared-state", input.store),
             { database },
           );

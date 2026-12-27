@@ -27,7 +27,7 @@ suite.define(() => {
       async ({ page }) => {
         const config = {
           channels: {
-            telegram: { enabled: true, dmPolicy: "pairing", botToken: "__AUROTRONE_REDACTED__" },
+            telegram: { enabled: true, dmPolicy: "pairing", botToken: "__MAX_REDACTED__" },
           },
         };
         const snapshot = sourceConfigSnapshot(config, "status-audit");
@@ -77,7 +77,7 @@ suite.define(() => {
         const detail = page.locator(".channels-detail");
         await detail.waitFor();
         const state = detail.locator(".channels-detail__state");
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const artifacts = createControlUiE2eArtifactDir("channel-initial-status-audit");
           const frame = await takeControlUiScreenshotFrame(page, detail, [detail], {
             elements: [detail],

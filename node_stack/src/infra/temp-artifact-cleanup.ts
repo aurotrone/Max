@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { getFileLockProcessStartTime, isPidDefinitelyDead } from "../shared/pid-alive.js";
@@ -14,7 +14,7 @@ import { isPathInside } from "./path-guards.js";
 
 const log = createSubsystemLogger("infra:temp-artifacts");
 const retainedRuntimes = resolveGlobalSingleton(
-  Symbol.for("aurotrone.retainedUpdateRuntimes"),
+  Symbol.for("max.retainedUpdateRuntimes"),
   () => new Set<string>(),
 );
 
@@ -66,7 +66,7 @@ export async function recordRetainedUpdateRuntimeOwner(directory: string): Promi
   await fs.writeFile(
     path.join(directory, retainedRuntimeOwnerFile),
     JSON.stringify({
-      name: "aurotrone",
+      name: "max",
       pid: process.pid,
       startTime: getFileLockProcessStartTime(process.pid),
       pidNamespace: await readPidNamespace(),
@@ -83,7 +83,7 @@ async function readRetainedRuntimeOwner(directory: string) {
   const value: unknown = JSON.parse(await fs.readFile(file, "utf8"));
   if (
     !isRecord(value) ||
-    value.name !== "aurotrone" ||
+    value.name !== "max" ||
     typeof value.pid !== "number" ||
     !Number.isSafeInteger(value.pid) ||
     value.pid <= 0
@@ -102,7 +102,7 @@ async function isRetainedRuntimeMarker(marker: string): Promise<boolean> {
     return false;
   }
   const value: unknown = JSON.parse(await fs.readFile(marker, "utf8"));
-  return isRecord(value) && value.name === "aurotrone";
+  return isRecord(value) && value.name === "max";
 }
 
 function projectRetainedSource(directory: string, source: string): string {
@@ -159,9 +159,9 @@ async function recognizesRetainedRuntime(directory: string, packageRoot: string)
   const version = path.dirname(modules);
   const store = path.dirname(version);
   if (
-    path.basename(projectedRoot) !== "aurotrone" ||
+    path.basename(projectedRoot) !== "max" ||
     path.basename(modules) !== "node_modules" ||
-    !path.basename(version).startsWith("aurotrone@") ||
+    !path.basename(version).startsWith("max@") ||
     path.basename(store) !== ".pnpm" ||
     (await fs.realpath(store).catch(() => undefined)) !== store
   ) {
@@ -176,9 +176,9 @@ async function recognizesRetainedRuntime(directory: string, packageRoot: string)
     }
     if (
       entry.isDirectory() &&
-      entry.name.startsWith("aurotrone@") &&
+      entry.name.startsWith("max@") &&
       (await isRetainedRuntimeMarker(
-        path.join(store, entry.name, "node_modules/aurotrone/package.json"),
+        path.join(store, entry.name, "node_modules/max/package.json"),
       ))
     ) {
       return true;
@@ -207,7 +207,7 @@ export async function maintainRetainedUpdateRuntimes(params: {
   for (const parent of roots) {
     try {
       for (const entry of await fs.readdir(parent, { withFileTypes: true })) {
-        if (!/^aurotrone-update-runtime-[A-Za-z0-9]{6}$/u.test(entry.name)) {
+        if (!/^max-update-runtime-[A-Za-z0-9]{6}$/u.test(entry.name)) {
           continue;
         }
         const directory = path.join(parent, entry.name);
@@ -230,17 +230,17 @@ export async function maintainRetainedUpdateRuntimes(params: {
           marked ||= await recognizesShippedRuntime(directory);
           if (!marked) {
             throw new Error(
-              "it does not match a runtime an Aurotrone updater created, so it is kept",
+              "it does not match a runtime an Max updater created, so it is kept",
             );
           }
           params.onRecognized?.(directory);
           if (!params.repair) {
             messages.push(
-              `Runtime retained at ${directory}: run \`aurotrone doctor --fix\` after its workers stop`,
+              `Runtime retained at ${directory}: run \`max doctor --fix\` after its workers stop`,
             );
             continue;
           }
-          const { inspectOtherAurotroneProcesses } = await import("./aurotrone-process-census.js");
+          const { inspectOtherMaxProcesses } = await import("./max-process-census.js");
           const current = await fs.lstat(directory);
           if (
             current.dev !== before.dev ||
@@ -266,7 +266,7 @@ export async function maintainRetainedUpdateRuntimes(params: {
             creatorExited =
               owner.pid === process.pid || dead || (startTime !== null && owner.startTime !== null);
           }
-          const census = inspectOtherAurotroneProcesses(directory, { creatorExited });
+          const census = inspectOtherMaxProcesses(directory, { creatorExited });
           if ("error" in census) {
             throw new Error(census.error);
           }
@@ -277,7 +277,7 @@ export async function maintainRetainedUpdateRuntimes(params: {
           }
           if (census.pids.length) {
             throw new Error(
-              `other Aurotrone processes are still running (PIDs: ${census.pids.join(", ")}); let these holders finish, then rerun aurotrone doctor --fix`,
+              `other Max processes are still running (PIDs: ${census.pids.join(", ")}); let these holders finish, then rerun max doctor --fix`,
             );
           }
           params.assertResourcesSettled?.(directory);

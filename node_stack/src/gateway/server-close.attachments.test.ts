@@ -36,10 +36,10 @@ afterEach(() => {
 });
 
 it("joins detached request attachment cleanup before shared state closes", async () => {
-  const { withAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
+  const { withMaxTestState } = await import("../test-utils/max-test-state.js");
   const attachments = await import("./chat-attachments.js");
   const mediaStore = await import("../media/store.js");
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const parsed = await attachments.parseMessageWithAttachments(
       "read this",
       [

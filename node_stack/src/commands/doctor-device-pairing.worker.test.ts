@@ -11,9 +11,9 @@ import {
 } from "../infra/device-identity.js";
 import { approveDevicePairing } from "../infra/device-pairing-approval.js";
 import { requestDevicePairing } from "../infra/device-pairing.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { collectDevicePairingHealthFindings } from "./doctor-device-pairing.js";
 
 afterEach(() => vi.restoreAllMocks());
@@ -29,13 +29,13 @@ async function offHost(run: () => Promise<void>) {
 }
 
 it("reads token inventories off-host without creating storage or retaining mutable selectors", async () => {
-  await withAurotroneTestState({ label: "doctor-token-inventory" }, async (state) => {
+  await withMaxTestState({ label: "doctor-token-inventory" }, async (state) => {
     await offHost(async () => {
       expect(await loadDeviceAuthTokens({ deviceId: "synthetic-device", env: state.env })).toEqual(
         [],
       );
     });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await expect(fs.stat(state.statePath("client", "credentials.sqlite"))).rejects.toMatchObject({
       code: "ENOENT",
     });
@@ -45,21 +45,21 @@ it("reads token inventories off-host without creating storage or retaining mutab
       token: "synthetic-operator-token",
       env: state.env,
     });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await offHost(async () => {
       const input = { deviceId: "synthetic-device", env: { ...state.env } };
       const inventory = loadDeviceAuthTokens(input);
       input.deviceId = "another-device";
-      input.env.AUROTRONE_STATE_DIR = state.path("changed-target");
+      input.env.MAX_STATE_DIR = state.path("changed-target");
       expect(await inventory).toEqual([operator]);
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       await expect(fs.stat(state.path("changed-target"))).rejects.toMatchObject({ code: "ENOENT" });
     });
   });
 });
 
 it("detects stale local tokens from the active state view while checking legacy files at the source", async () => {
-  await withAurotroneTestState({ label: "doctor-token-active-view" }, async (state) => {
+  await withMaxTestState({ label: "doctor-token-active-view" }, async (state) => {
     const identity = loadOrCreateDeviceIdentity();
     const pairing = await requestDevicePairing({
       deviceId: identity.deviceId,
@@ -84,7 +84,7 @@ it("detects stale local tokens from the active state view while checking legacy 
 
     const findings = await collectDevicePairingHealthFindings({
       cfg: { gateway: { mode: "local" } },
-      env: { ...state.env, AUROTRONE_STATE_DIR: sourceDir },
+      env: { ...state.env, MAX_STATE_DIR: sourceDir },
     });
     expect(findings.map(({ requirement }) => requirement)).toEqual([
       "device-auth-store-legacy-file",

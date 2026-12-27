@@ -1,7 +1,7 @@
-import type { ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
-import type { FinalizedMsgContext, ReplyDispatchKind } from "aurotrone/plugin-sdk/reply-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { ReplyToMode } from "max/plugin-sdk/config-contracts";
+import type { ReplyPayload } from "max/plugin-sdk/reply-payload";
+import type { FinalizedMsgContext, ReplyDispatchKind } from "max/plugin-sdk/reply-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 export function createWhatsAppReplyQuoting(
   context: Pick<FinalizedMsgContext, "ReplyToId" | "ReplyToIdFull">,

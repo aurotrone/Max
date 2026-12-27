@@ -23,7 +23,7 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
       "Await listSessionEntriesAsync with an explicit agentId for read-only metadata; use getSessionEntryAsync for complete entries. Retain final deletion and disclosure authority at the effect boundary. The synchronous listing remains compatible through 2026-12-31.",
     docsPath: "/plugins/sdk-migration/how-to-migrate#await-session-metadata-listings",
     surfaces: [
-      "aurotrone/plugin-sdk/session-store-runtime.listSessionEntries",
+      "max/plugin-sdk/session-store-runtime.listSessionEntries",
       "api.runtime.agent.session.listSessionEntries",
     ],
     diagnostics: [
@@ -71,9 +71,9 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
       "Use prepareSessionEntryPatch for host preparation followed by an exact-snapshot conditional commit, applySessionEntryPatch for data-only patches, and updateLastRouteWithAuthority for guarded route updates. Legacy opaque transaction guards retain their ordering and will be removed in the first January 2027 stable release after the final compatibility day, 2026-12-31.",
     docsPath: "/plugins/sdk-migration/how-to-migrate#prepare-session-entry-changes",
     surfaces: [
-      "aurotrone/plugin-sdk/session-store-runtime.patchSessionEntry",
-      "aurotrone/plugin-sdk/session-store-runtime.updateSessionStoreEntry",
-      "aurotrone/plugin-sdk/session-store-runtime.updateLastRoute.assertCommitAllowed",
+      "max/plugin-sdk/session-store-runtime.patchSessionEntry",
+      "max/plugin-sdk/session-store-runtime.updateSessionStoreEntry",
+      "max/plugin-sdk/session-store-runtime.updateLastRoute.assertCommitAllowed",
       "api.runtime.agent.session.patchSessionEntry",
       "api.runtime.agent.session.updateSessionStoreEntry",
       "api.runtime.channel.session.updateLastRoute.assertCommitAllowed",
@@ -91,8 +91,8 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
       "Await readCodexSessionContextProjection for retained worker projection and final validation. Keep the released synchronous validators through 2026-12-31; removal ships in the first January 2027 stable release without an SDK major. readCodexSessionContext remains a supported synchronous worker reader with its released three-argument generic result contract.",
     docsPath: "/plugins/sdk-migration/how-to-migrate#await-session-transcript-persistence",
     surfaces: [
-      "aurotrone/plugin-sdk/codex-session-transcript-runtime.validateCodexSessionTranscriptReadAdmission",
-      "aurotrone/plugin-sdk/codex-session-transcript-runtime.validateCodexSessionTranscriptContextVersion",
+      "max/plugin-sdk/codex-session-transcript-runtime.validateCodexSessionTranscriptReadAdmission",
+      "max/plugin-sdk/codex-session-transcript-runtime.validateCodexSessionTranscriptContextVersion",
     ],
   },
   {
@@ -106,14 +106,14 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
       "Use `getSessionEntryAsync(...)` and `listSessionEntriesAsync(...)` for reads; `prepareSessionEntryPatch(...)`, `applySessionEntryPatch(...)`, `upsertSessionEntry(...)`, and `deleteSessionEntry(...)` for row mutations; and session identity with `session-transcript-runtime` for active transcripts. The supported-plugin cutoff excludes v2026.7.1-beta.5 and other packages importing the retired bridge.",
     docsPath: "/plugins/sdk-migration/removed-surfaces#removed-session-and-transcript-file-apis",
     surfaces: [
-      "aurotrone/plugin-sdk/session-store-runtime loadSessionStore",
-      "aurotrone/plugin-sdk/session-store-runtime updateSessionStore",
-      "aurotrone/plugin-sdk/session-store-runtime resolveSessionFilePath",
-      "aurotrone/plugin-sdk/session-store-runtime resolveSessionStoreEntry",
-      "aurotrone/plugin-sdk/session-store-runtime LoadSessionStoreOptions",
-      "aurotrone/plugin-sdk/session-store-runtime UpdateSessionStoreOptions",
-      "aurotrone package root loadSessionStore",
-      "aurotrone package root saveSessionStore",
+      "max/plugin-sdk/session-store-runtime loadSessionStore",
+      "max/plugin-sdk/session-store-runtime updateSessionStore",
+      "max/plugin-sdk/session-store-runtime resolveSessionFilePath",
+      "max/plugin-sdk/session-store-runtime resolveSessionStoreEntry",
+      "max/plugin-sdk/session-store-runtime LoadSessionStoreOptions",
+      "max/plugin-sdk/session-store-runtime UpdateSessionStoreOptions",
+      "max package root loadSessionStore",
+      "max package root saveSessionStore",
     ],
     diagnostics: ["plugin compatibility registry and migration guide"],
   },
@@ -130,8 +130,8 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
       "CodexSessionTranscriptMirrorWriteLockContext.appendMessageWithMessageSequence.prepareMessageAfterIdempotencyCheck",
       "SessionTranscriptWriteLockContext.appendMessage.beforeFreshMessageCommit",
       "CodexSessionTranscriptMirrorWriteLockContext.appendMessageWithMessageSequence.beforeFreshMessageCommit",
-      "aurotrone/plugin-sdk/session-transcript-runtime.withSessionTranscriptWriteLock",
-      "aurotrone/plugin-sdk/codex-session-transcript-runtime.withCodexSessionTranscriptMirrorWriteLock",
+      "max/plugin-sdk/session-transcript-runtime.withSessionTranscriptWriteLock",
+      "max/plugin-sdk/codex-session-transcript-runtime.withCodexSessionTranscriptMirrorWriteLock",
     ],
     diagnostics: [
       "TypeScript @deprecated annotations; one runtime warning per plugin for legacy transcript callbacks/locks; incognito targets receive an actionable replacement error",
@@ -146,9 +146,9 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
       "Await upsertSessionUpstreamLinkAsync and deleteSessionUpstreamLinkAsync from session-catalog. Official harnesses await the native initializer's linkAsync method. Retain the synchronous signatures and completion timing shipped in v2026.9.8 through 2026-12-31; removal ships in the first January 2027 stable release without an SDK major.",
     docsPath: "/plugins/sdk-migration/how-to-migrate#await-session-upstream-links",
     surfaces: [
-      "aurotrone/plugin-sdk/session-catalog.upsertSessionUpstreamLink",
-      "aurotrone/plugin-sdk/session-catalog.deleteSessionUpstreamLink",
-      "aurotrone/plugin-sdk/agent-harness-session-runtime.createNativeSessionInitializationOwner().prepare().link",
+      "max/plugin-sdk/session-catalog.upsertSessionUpstreamLink",
+      "max/plugin-sdk/session-catalog.deleteSessionUpstreamLink",
+      "max/plugin-sdk/agent-harness-session-runtime.createNativeSessionInitializationOwner().prepare().link",
     ],
     diagnostics: [
       "TypeScript @deprecated annotations and one shared DEP_SESSION_PERSISTENCE warning per plugin and upstream-link capability family; unscoped consumers share one SDK-level warning",
@@ -182,15 +182,15 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
       "Await readSessionUpdatedAtAsync, createChannelInboundEnvelopeBuilderAsync, or resolveInboundSessionEnvelopeContextAsync at each message's formatting boundary. Resolve routes through resolveAgentRoute and use dispatchInboundDirectDm. Retain the synchronous signatures and callback timing shipped in 2026.9.8 through 2026-12-31; removal ships in the first January 2027 stable release without an SDK major.",
     docsPath: "/plugins/sdk-migration/compatibility-policy#inbound-envelope-timestamps",
     surfaces: [
-      "aurotrone/plugin-sdk/session-store-runtime.readSessionUpdatedAt",
+      "max/plugin-sdk/session-store-runtime.readSessionUpdatedAt",
       "api.runtime.channel.session.readSessionUpdatedAt",
-      "aurotrone/plugin-sdk/channel-inbound.createChannelInboundEnvelopeBuilder",
-      "aurotrone/plugin-sdk/channel-inbound.resolveChannelInboundRouteEnvelope",
-      "aurotrone/plugin-sdk/channel-inbound.resolveInboundSessionEnvelopeContext",
-      "aurotrone/plugin-sdk/channel-inbound.dispatchInboundDirectDmWithRuntime",
-      "aurotrone/plugin-sdk/inbound-envelope.createInboundEnvelopeBuilder",
-      "aurotrone/plugin-sdk/inbound-envelope.resolveInboundRouteEnvelopeBuilder",
-      "aurotrone/plugin-sdk/inbound-envelope.resolveInboundRouteEnvelopeBuilderWithRuntime",
+      "max/plugin-sdk/channel-inbound.createChannelInboundEnvelopeBuilder",
+      "max/plugin-sdk/channel-inbound.resolveChannelInboundRouteEnvelope",
+      "max/plugin-sdk/channel-inbound.resolveInboundSessionEnvelopeContext",
+      "max/plugin-sdk/channel-inbound.dispatchInboundDirectDmWithRuntime",
+      "max/plugin-sdk/inbound-envelope.createInboundEnvelopeBuilder",
+      "max/plugin-sdk/inbound-envelope.resolveInboundRouteEnvelopeBuilder",
+      "max/plugin-sdk/inbound-envelope.resolveInboundRouteEnvelopeBuilderWithRuntime",
     ],
   },
   {
@@ -203,7 +203,7 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
       "Use onPreparedAgentRunStart with a required transcriptStart field, forwarding the complete notification and synchronous return value. Bundled runtimes prepare the facts asynchronously; retain the released onAgentRunStart callback and omitted-facts synchronous read through 2026-12-31; removal ships in the first January 2027 stable release without an SDK major.",
     docsPath: "/plugins/sdk-migration/compatibility-policy#reply-run-start-transcript-facts",
     surfaces: [
-      "aurotrone/plugin-sdk/reply-runtime.GetReplyOptions.onAgentRunStart",
+      "max/plugin-sdk/reply-runtime.GetReplyOptions.onAgentRunStart",
       "PluginHookReplyDispatchContext.onAgentRunStart",
     ],
     diagnostics: [
@@ -245,7 +245,7 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
     replacement:
       "Await runAgentEndSideEffectsAsync before releasing the turn lease. The released runAgentEndSideEffects helper retains its synchronous void result and scheduling behavior through 2026-12-31; removal ships in the first January 2027 stable release without an SDK major.",
     docsPath: "/plugins/sdk-agent-harness/attempt-runtime#agent-end-side-effects",
-    surfaces: ["aurotrone/plugin-sdk/agent-harness-runtime.runAgentEndSideEffects"],
+    surfaces: ["max/plugin-sdk/agent-harness-runtime.runAgentEndSideEffects"],
     diagnostics: [
       "TypeScript @deprecated annotation and migration documentation; bounded capability-family warnings on legacy preparation",
     ],
@@ -260,10 +260,10 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
       "Await retainNativeSessionGenerationAuthority, resolvePreparedNativeSessionBinding, and reclaimNativeSessionGenerationWithAuthority. Release prepared captures after terminal cleanup. Released synchronous capture and two-argument mutation callbacks remain deprecated while published official harness readers migrate.",
     docsPath: "/plugins/sdk-migration/compatibility-policy#native-session-generation-authority",
     surfaces: [
-      "aurotrone/plugin-sdk/agent-harness-session-runtime.captureNativeSessionGenerationAuthority",
-      "aurotrone/plugin-sdk/agent-harness-session-runtime.resolveNativeSessionBinding",
-      "aurotrone/plugin-sdk/agent-harness-session-runtime.reclaimNativeSessionGeneration",
-      "aurotrone/plugin-sdk/agent-harness-session-runtime.NativeSessionGenerationOperations",
+      "max/plugin-sdk/agent-harness-session-runtime.captureNativeSessionGenerationAuthority",
+      "max/plugin-sdk/agent-harness-session-runtime.resolveNativeSessionBinding",
+      "max/plugin-sdk/agent-harness-session-runtime.reclaimNativeSessionGeneration",
+      "max/plugin-sdk/agent-harness-session-runtime.NativeSessionGenerationOperations",
     ],
   },
   {
@@ -352,7 +352,7 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
     surfaces: [
       "ProviderPlugin.sanitizeReplayHistory",
       "ProviderReplaySessionState.appendCustomEntry",
-      "aurotrone/plugin-sdk/provider-model-shared.sanitizeGoogleGeminiReplayHistory",
+      "max/plugin-sdk/provider-model-shared.sanitizeGoogleGeminiReplayHistory",
       "ProviderSanitizeReplayHistoryContext",
       "ProviderReplaySessionState",
     ],
@@ -365,12 +365,12 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
     status: "active",
     owner: "sdk",
     replacement:
-      "Keep the execution input shapes shipped in v2026.9.9 and v2026.10.1-beta.1 by openAurotroneAgentSqliteWorkerStore, including the beta capturePreparedGenerationClaim method for parameter-derived types. Private native-adoption capabilities are not plugin requirements. The released two-argument prepare contract remains supported without migration or deprecation; host admission reuses the native owner’s published schema facts.",
+      "Keep the execution input shapes shipped in v2026.9.9 and v2026.10.1-beta.1 by openMaxAgentSqliteWorkerStore, including the beta capturePreparedGenerationClaim method for parameter-derived types. Private native-adoption capabilities are not plugin requirements. The released two-argument prepare contract remains supported without migration or deprecation; host admission reuses the native owner’s published schema facts.",
     docsPath:
       "/plugins/sdk-migration/compatibility-policy#agent-execution-preparation-compatibility",
     surfaces: [
-      "aurotrone/plugin-sdk/sqlite-runtime.openAurotroneAgentSqliteWorkerStore publicationSource.execution",
-      "aurotrone/plugin-sdk/sqlite-runtime.openAurotroneAgentSqliteWorkerStore publicationSource.execution.prepare",
+      "max/plugin-sdk/sqlite-runtime.openMaxAgentSqliteWorkerStore publicationSource.execution",
+      "max/plugin-sdk/sqlite-runtime.openMaxAgentSqliteWorkerStore publicationSource.execution.prepare",
     ],
     diagnostics: ["SDK type assertions and compatibility documentation; no runtime warnings"],
   },
@@ -383,7 +383,7 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
       "Await readAcpSessionEntryAsync. Bundled consumers use the existing worker-backed reader; the released synchronous reader keeps its result contract through 2026-12-31; removal ships in the first January 2027 stable release.",
     docsPath: "/plugins/sdk-migration/compatibility-policy#acp-metadata-binding-compatibility",
     surfaces: [
-      "aurotrone/plugin-sdk/acp-runtime.readAcpSessionEntry",
+      "max/plugin-sdk/acp-runtime.readAcpSessionEntry",
       "AcpSessionManager.resolveSession",
     ],
     diagnostics: [
@@ -398,7 +398,7 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
       "Keep the released one-argument ACP reader and manager read/write injection signatures. Internal actor bindings are not plugin arguments; actor activation must preserve these callable contracts. The APIs remain supported and are not deprecated.",
     docsPath: "/plugins/sdk-migration/compatibility-policy#acp-metadata-binding-compatibility",
     surfaces: [
-      "aurotrone/plugin-sdk/acp-runtime.readAcpSessionEntryAsync",
+      "max/plugin-sdk/acp-runtime.readAcpSessionEntryAsync",
       "AcpSessionManagerDeps.loadSessionEntryAsync",
       "AcpSessionManagerDeps.upsertSessionMeta",
     ],
@@ -412,9 +412,9 @@ export const SESSION_PERSISTENCE_COMPAT_RECORDS = [
       "Keep the released Memory entry, corpus, and reset-recall reader signatures. Internal actor sources are not plugin arguments; actor activation must preserve the existing Promise results and synchronous message observers. These APIs remain supported and are not deprecated.",
     docsPath: "/plugins/sdk-migration/compatibility-policy#memory-session-binding-compatibility",
     surfaces: [
-      "aurotrone/plugin-sdk/memory-core-host-engine-sessions.buildSessionEntry",
-      "aurotrone/plugin-sdk/memory-core-host-engine-sessions.listSessionTranscriptCorpusEntriesForAgent",
-      "aurotrone/plugin-sdk/memory-core-host-engine-sessions.readSessionResetRecallCutoff",
+      "max/plugin-sdk/memory-core-host-engine-sessions.buildSessionEntry",
+      "max/plugin-sdk/memory-core-host-engine-sessions.listSessionTranscriptCorpusEntriesForAgent",
+      "max/plugin-sdk/memory-core-host-engine-sessions.readSessionResetRecallCutoff",
     ],
     diagnostics: ["SDK type assertions and compatibility documentation; no runtime warnings"],
   },

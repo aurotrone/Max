@@ -7,7 +7,7 @@ import { listRetiredRuntimeStateFiles } from "../infra/state-migrations.retired-
 import { migrateRetiredRuntimeState } from "../infra/state-migrations.retired-runtime.js";
 import type { MigrationMessages } from "../infra/state-migrations.types.js";
 import { resolveLegacyInstalledPluginIndexStorePath } from "../plugins/installed-plugin-index-store-path.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 
 function listRetiredDoctorStateFiles(env: NodeJS.ProcessEnv) {
   const stateDir = resolveStateDir(env);
@@ -38,7 +38,7 @@ export async function repairRetiredDoctorState(
     label: "retired state",
     releaseLabel: "Retired state",
     run: async (stateEnv) => {
-      const maintenance = getAurotroneDatabaseMaintenanceScope();
+      const maintenance = getMaxDatabaseMaintenanceScope();
       if (!maintenance) {
         throw new Error("Retired state repair requires exclusive maintenance ownership");
       }
@@ -55,7 +55,7 @@ export async function repairRetiredDoctorState(
           label: "plugin install index",
           paths: [indexPath],
           recoveryInstructions:
-            "Doctor rebuilds the plugin inventory from configured installs. If a plugin is missing, inspect this archive for its package spec and run aurotrone plugins install <package-spec>.",
+            "Doctor rebuilds the plugin inventory from configured installs. If a plugin is missing, inspect this archive for its package spec and run max plugins install <package-spec>.",
         },
       ]) {
         const archived = await archiveRetiredStateFiles({ ...archive, assertCurrent });

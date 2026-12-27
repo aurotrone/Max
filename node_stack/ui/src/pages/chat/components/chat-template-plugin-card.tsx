@@ -24,7 +24,7 @@ function ChatTemplatePluginCard(props: { notice: TemplatePluginInstallNotice }) 
     pluginCatalogIdFromRouteSuffix(props.notice.packageName.replace(/^@/, "")) ??
     props.notice.pluginId;
   return (
-    <aurotrone-chat-aurohub-card data-template-plugin-id={props.notice.pluginId}>
+    <max-chat-aurohub-card data-template-plugin-id={props.notice.pluginId}>
       <div class="card row aurohub-wrap chat-aurohub-card">
         <button
           class="row chat-aurohub-card__listing"
@@ -81,6 +81,6 @@ function ChatTemplatePluginCard(props: { notice: TemplatePluginInstallNotice }) 
           </span>
         </div>
       </div>
-    </aurotrone-chat-aurohub-card>
+    </max-chat-aurohub-card>
   );
 }

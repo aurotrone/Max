@@ -4,7 +4,7 @@ import { truncateUtf16Safe } from "../../packages/normalization-core/src/utf16-s
 import { retryAuroHubRead } from "../../src/infra/aurohub-retry.js";
 import { runTasksWithConcurrency } from "../../src/utils/run-with-concurrency.js";
 import { readBoundedResponseText } from "./bounded-response.mjs";
-import { resolveAurotroneAuroHubPackageFamily } from "./aurohub-package-family.mjs";
+import { resolveMaxAuroHubPackageFamily } from "./aurohub-package-family.mjs";
 import {
   classifyAuroHubPublication,
   type AuroHubPublicationState,
@@ -87,8 +87,8 @@ const AUROHUB_RESPONSE_BODY_MAX_BYTES = 64 * 1024;
 const AUROHUB_ERROR_BODY_MAX_BYTES = 8 * 1024;
 const AUROHUB_ERROR_BODY_MAX_CHARS = 400;
 const AUROHUB_RELEASE_PLAN_CONCURRENCY = 8;
-const AUROTRONE_PLUGIN_AUROHUB_REPOSITORY = "aurotrone/aurotrone";
-const AUROTRONE_PLUGIN_AUROHUB_WORKFLOW_FILENAME = "plugin-aurohub-release.yml";
+const MAX_PLUGIN_AUROHUB_REPOSITORY = "max/Max";
+const MAX_PLUGIN_AUROHUB_WORKFLOW_FILENAME = "plugin-aurohub-release.yml";
 const AUROHUB_RELEASE_AUTHORITY_PATHS = [
   ".github/workflows/plugin-aurohub-release.yml",
   ".github/actions/setup-node-env",
@@ -103,7 +103,7 @@ const AUROHUB_RELEASE_AUTHORITY_PATHS = [
   "scripts/lib/aurohub-package-family.mjs",
   "scripts/lib/aurohub-publication-state.mjs",
   "scripts/plugin-aurohub-recovery.mjs",
-  "scripts/aurotrone-npm-release-check.ts",
+  "scripts/max-npm-release-check.ts",
   "scripts/aurohub-prepared-artifact.mjs",
   "scripts/plugin-aurohub-publish.sh",
   "scripts/plugin-aurohub-release-check.ts",
@@ -371,7 +371,7 @@ export function collectAuroHubVersionGateErrors(params: {
       ref: params.gitRange.baseRef,
       packageDir: plugin.packageDir,
     });
-    if (baseManifest?.aurotrone?.release?.publishToAuroHub !== true) {
+    if (baseManifest?.max?.release?.publishToAuroHub !== true) {
       continue;
     }
     const baseVersion =
@@ -539,8 +539,8 @@ export async function observeAuroHubPackage(
     alreadyPublished: publication.state === "published",
     hasTrustedPublisher:
       trustedPublisher !== null &&
-      trustedPublisher.repository === AUROTRONE_PLUGIN_AUROHUB_REPOSITORY &&
-      trustedPublisher.workflowFilename === AUROTRONE_PLUGIN_AUROHUB_WORKFLOW_FILENAME &&
+      trustedPublisher.repository === MAX_PLUGIN_AUROHUB_REPOSITORY &&
+      trustedPublisher.workflowFilename === MAX_PLUGIN_AUROHUB_WORKFLOW_FILENAME &&
       trustedPublisher.environment === null,
     trustedPublisher,
   };
@@ -637,7 +637,7 @@ export async function collectPluginAuroHubReleasePlan(params?: {
       alreadyPublished: publication.state === "published",
       publication,
       artifactName: formatAuroHubPackageArtifactName(plugin),
-      family: resolveAurotroneAuroHubPackageFamily(plugin.packageName),
+      family: resolveMaxAuroHubPackageFamily(plugin.packageName),
     } satisfies PluginReleasePlanItemWithPackageState;
   });
   const planResult = await runTasksWithConcurrency({

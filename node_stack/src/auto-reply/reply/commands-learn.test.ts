@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { testing as cliBackendsTesting } from "../../agents/cli-backends.test-support.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { LearnContribution } from "../../plugins/registry-contribution-types.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
@@ -40,7 +40,7 @@ function handleLearn(params: HandleCommandsParams) {
   return withPluginRuntimeRegistryScope(registry, () => handleLearnCommand(params, true));
 }
 
-function createLearnModels(supportsTools: boolean): NonNullable<AurotroneConfig["models"]> {
+function createLearnModels(supportsTools: boolean): NonNullable<MaxConfig["models"]> {
   return {
     providers: {
       openai: {
@@ -66,7 +66,7 @@ const DEFAULT_TEST_MODELS = createLearnModels(true);
 
 function buildLearnParams(
   commandBodyNormalized: string,
-  cfg: AurotroneConfig = {},
+  cfg: MaxConfig = {},
 ): HandleCommandsParams {
   const loadedConfig = createCanonicalAgentConfigFixture(cfg).config;
   return {

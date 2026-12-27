@@ -15,9 +15,9 @@ describe("E2E temp state dirs", () => {
   it.each([false, true])(
     "cleans only generated state dirs (caller-provided=%s)",
     async (provided) => {
-      const root = provided ? dirs.make("aurotrone-e2e-temp-state-existing-") : "";
-      const state = await createE2eStateDir("aurotrone-e2e-temp-state-test-", {
-        AUROTRONE_STATE_DIR: root,
+      const root = provided ? dirs.make("max-e2e-temp-state-existing-") : "";
+      const state = await createE2eStateDir("max-e2e-temp-state-test-", {
+        MAX_STATE_DIR: root,
       });
       expect(state).toMatchObject(
         provided ? { created: false, stateDir: root } : { created: true },
@@ -29,12 +29,12 @@ describe("E2E temp state dirs", () => {
   );
 
   it.runIf(process.platform !== "win32")("retries failed state cleanup", async () => {
-    const root = dirs.make("aurotrone-e2e-temp-state-retry-");
+    const root = dirs.make("max-e2e-temp-state-retry-");
     const lockedParent = path.join(root, "locked");
     mkdirSync(lockedParent);
 
     const prefix = `${path.relative(tmpdir(), lockedParent)}${path.sep}state-`;
-    const state = await createE2eStateDir(prefix, { AUROTRONE_STATE_DIR: "" });
+    const state = await createE2eStateDir(prefix, { MAX_STATE_DIR: "" });
 
     try {
       chmodSync(lockedParent, 0o500);
@@ -49,7 +49,7 @@ describe("E2E temp state dirs", () => {
   });
 
   it("cleans generated state dirs on termination signals", async ({ signal }) => {
-    const root = dirs.make("aurotrone-e2e-temp-state-signal-");
+    const root = dirs.make("max-e2e-temp-state-signal-");
     const scriptPath = path.join(root, "probe.mjs");
     const helperUrl = pathToFileURL(path.resolve("scripts/e2e/lib/temp-state-dir.ts")).href;
     writeFileSync(
@@ -57,7 +57,7 @@ describe("E2E temp state dirs", () => {
       `import { createE2eStateDir } from ${JSON.stringify(helperUrl)};
 
 const state = await createE2eStateDir(${JSON.stringify(`${path.relative(tmpdir(), root)}${path.sep}state-`)}, {
-  AUROTRONE_STATE_DIR: "",
+  MAX_STATE_DIR: "",
 });
 state.registerExitCleanup();
 process.send(state.stateDir);

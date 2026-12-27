@@ -1,4 +1,4 @@
-import { withFetchPreconnect } from "aurotrone/plugin-sdk/test-env";
+import { withFetchPreconnect } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { telegramBotInfoForTest } from "./bot.create-telegram-bot.test-support.js";
 import { probeTelegram } from "./probe.js";
@@ -51,7 +51,7 @@ describe("probeTelegram retry logic", () => {
     expect(await probeTelegram(token, timeoutMs, { apiRoot })).toMatchObject({
       ok: false,
       error:
-        "Telegram apiRoot must be the Bot API root without /bot<TOKEN>. Run aurotrone doctor --fix to repair stored config.",
+        "Telegram apiRoot must be the Bot API root without /bot<TOKEN>. Run max doctor --fix to repair stored config.",
     });
     expect(fetchMock).not.toHaveBeenCalled();
   });

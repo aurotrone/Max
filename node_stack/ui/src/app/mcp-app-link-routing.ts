@@ -17,7 +17,7 @@ export function startMcpAppRouting(context: Pick<ApplicationContext, "navigate">
     }
     const href = anchor.href;
     if (
-      !/^(?:(?:codex|chatgpt|aurotrone):\/\/plugins\/|https:\/\/chatgpt\.com\/plugins\/)[^/?#]+\/app\/[^/?#]+\/?(?:[?#]|$)/iu.test(
+      !/^(?:(?:codex|chatgpt|max):\/\/plugins\/|https:\/\/chatgpt\.com\/plugins\/)[^/?#]+\/app\/[^/?#]+\/?(?:[?#]|$)/iu.test(
         href,
       )
     ) {
@@ -32,7 +32,7 @@ export function startMcpAppRouting(context: Pick<ApplicationContext, "navigate">
       })
       .catch((error: unknown) => {
         if (!disposed) {
-          console.error("[aurotrone] MCP app link failed to load; click to retry", error);
+          console.error("[max] MCP app link failed to load; click to retry", error);
         }
       });
   };

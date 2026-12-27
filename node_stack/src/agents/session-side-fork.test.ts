@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 const sessionKey = "agent:main:dashboard:btw-in-progress";
 const inProgressPrompt = "Run the migration and report the row count.";
@@ -54,7 +54,7 @@ vi.mock("./harness/selection.js", async (importOriginal) => ({
 vi.mock("./session-side-fork-runtime.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./session-side-fork-runtime.js")>()),
   withSideForkPreparedRuntime: async (
-    input: { config: AurotroneConfig; agentId: string; agentDir?: string; workspaceDir: string },
+    input: { config: MaxConfig; agentId: string; agentDir?: string; workspaceDir: string },
     run: (snapshot: unknown) => Promise<unknown>,
   ) =>
     await run({
@@ -79,7 +79,7 @@ const { SessionForkNoContextError } = await import("./session-fork-run.js");
 const { resolveEmbeddedCliBackendDispatchEligibilityAsync } =
   await import("./embedded-agent-runner/cli-backend-dispatch-eligibility.js");
 
-const sideQuestion = (cfg: AurotroneConfig = {}) =>
+const sideQuestion = (cfg: MaxConfig = {}) =>
   runSessionSideFork({
     owner: "btw",
     prompt: { sideQuestion: "what is it doing?" },

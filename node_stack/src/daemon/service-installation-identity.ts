@@ -10,7 +10,7 @@ import type { GatewayServiceEnv } from "./service-types.js";
 export async function resolveGatewayServiceInstallationIdentity(
   env: GatewayServiceEnv,
 ): Promise<string> {
-  const profile = env.AUROTRONE_PROFILE?.trim();
+  const profile = env.MAX_PROFILE?.trim();
   if (profile && !isValidProfileName(profile)) {
     throw new Error("Gateway profile could not be inspected.");
   }

@@ -29,7 +29,7 @@ type McpStdioDecoder = Pick<McpStdioFrameDecoder, "append" | "readMessage" | "cl
 
 type McpStdioExit = { code: number | null; signal: NodeJS.Signals | null };
 
-type AurotroneStdioServerParameters = {
+type MaxStdioServerParameters = {
   command: string;
   args?: string[];
   env?: NodeJS.ProcessEnv;
@@ -39,7 +39,7 @@ type AurotroneStdioServerParameters = {
   prepareDataDir?: string;
 };
 
-export class AurotroneStdioClientTransport extends EventTarget implements Transport {
+export class MaxStdioClientTransport extends EventTarget implements Transport {
   onclose?: () => void;
   onerror?: (error: Error) => void;
   onmessage?: (message: JSONRPCMessage) => void;
@@ -59,7 +59,7 @@ export class AurotroneStdioClientTransport extends EventTarget implements Transp
     ReturnType<typeof import("./mcp-docker-custody.js").prepareMcpDockerLaunch>
   >;
 
-  constructor(private readonly serverParams: AurotroneStdioServerParameters) {
+  constructor(private readonly serverParams: MaxStdioServerParameters) {
     super();
     this.readBuffer =
       serverParams.decoder ?? new McpStdioFrameDecoder(STDIO_DEFAULT_MAX_BUFFER_SIZE, "transport");
@@ -68,7 +68,7 @@ export class AurotroneStdioClientTransport extends EventTarget implements Transp
   async start(): Promise<void> {
     if (this.starting || this.closing) {
       throw new Error(
-        "AurotroneStdioClientTransport already started or closed; Client.connect() starts transports automatically.",
+        "MaxStdioClientTransport already started or closed; Client.connect() starts transports automatically.",
       );
     }
     this.starting = this.startProcess();

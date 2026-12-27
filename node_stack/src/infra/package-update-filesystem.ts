@@ -4,9 +4,9 @@ import path from "node:path";
 import {
   movePathWithCopyFallback,
   type MovePathPublicationReceipt,
-} from "@aurotrone/fs-safe/atomic";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { root as fsSafeRoot } from "@aurotrone/fs-safe/root";
+} from "@max/fs-safe/atomic";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { root as fsSafeRoot } from "@max/fs-safe/root";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { requireDirectorySync, syncDirectory } from "./directory-durability.js";
 import { ignoreMissingPath } from "./errno.js";
@@ -310,7 +310,7 @@ export async function copyPackagePathEntry(
     assertPackagePathIdentity(destinationParent, parentIdentity);
   });
   assertParent();
-  const staging = await fs.mkdtemp(path.join(destinationParent, ".aurotrone-shim-stage-"));
+  const staging = await fs.mkdtemp(path.join(destinationParent, ".max-shim-stage-"));
   const stagingIdentity = fsSync.lstatSync(staging, { bigint: true });
   const staged = path.join(staging, "entry");
   const assertStaging = createPackagePathAssertion(staging, stagingIdentity, assertParent);
@@ -533,7 +533,7 @@ export async function capturePackageLaunchers(
         );
   if (shimEntries.length > 0) {
     snapshot.backupDir = await fs.mkdtemp(
-      path.join(targetLayout.globalRoot, ".aurotrone.shim-backup-"),
+      path.join(targetLayout.globalRoot, ".max.shim-backup-"),
     );
     await fs.mkdir(targetLayout.binDir, { recursive: true });
     for (const entry of shimEntries) {
@@ -661,7 +661,7 @@ export async function discardPackageUpdateBackup(
     }
     const retiredPath = path.join(
       retiredParent,
-      path.basename(backupPath).replace(/^\.aurotrone\./, ".aurotrone-"),
+      path.basename(backupPath).replace(/^\.max\./, ".max-"),
     );
     try {
       assertBackup();

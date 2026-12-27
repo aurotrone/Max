@@ -229,7 +229,7 @@ export function buildExecExitOutcome(params: {
           : "Command timed out.";
       const retryGuidance = appendExecTimeoutRetryGuidance(timeoutText, failureKind);
       reason = params.processContinuationAvailable
-        ? `${retryGuidance}\n\nIf it should keep running, start it with exec background=true or yieldMs so Aurotrone can register a pollable process session. Do not rely on shell backgrounding with a trailing &.`
+        ? `${retryGuidance}\n\nIf it should keep running, start it with exec background=true or yieldMs so Max can register a pollable process session. Do not rely on shell backgrounding with a trailing &.`
         : retryGuidance;
       break;
     }

@@ -1,8 +1,8 @@
 import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isPathInside } from "max/plugin-sdk/file-access-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveQaLiveTurnTimeoutMs as liveTurnTimeoutMs } from "./live-timeout.js";
 import {
   getQaNativeWorkspaceBehavior,
@@ -231,9 +231,9 @@ export function formatCodexNativeWorkspaceDetails(params: {
 }) {
   const plannedArgs = (request: DiagnosticRequest) => JSON.stringify(request.args ?? {});
   return [
-    `codex-native-workspace ${params.toolName}: Aurotrone dynamic exposure is intentionally omitted because Codex owns this workspace operation natively`,
+    `codex-native-workspace ${params.toolName}: Max dynamic exposure is intentionally omitted because Codex owns this workspace operation natively`,
     params.reason ? `reason: ${params.reason}` : undefined,
-    `available Aurotrone dynamic tools: ${[...params.tools].toSorted().join(", ")}`,
+    `available Max dynamic tools: ${[...params.tools].toSorted().join(", ")}`,
     params.happyRequest
       ? `${params.toolName} mock provider happy planned args (diagnostic only): ${plannedArgs(params.happyRequest)}`
       : undefined,

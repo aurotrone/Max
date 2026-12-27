@@ -104,12 +104,12 @@ function omitLeafPath(schema: JsonSchema, segments: readonly string[]): JsonSche
 export function omitCuratedOwnedConfigLeaves(
   schema: JsonSchema,
   prefix = "",
-  aurotroneIdEnabled = false,
+  maxIdEnabled = false,
 ): JsonSchema {
   let next = schema;
-  const paths = aurotroneIdEnabled
+  const paths = maxIdEnabled
     ? FORM_OMITTED_PATHS
-    : [...FORM_OMITTED_PATHS, "gateway.aurotroneId"];
+    : [...FORM_OMITTED_PATHS, "gateway.maxId"];
   for (const path of paths) {
     const relative = prefix
       ? path.startsWith(`${prefix}.`)

@@ -1,5 +1,5 @@
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { onAgentExecAuditEvent } from "../infra/agent-event-routing.js";
 import { onAgentEvent, type AgentEventPayload } from "../infra/agent-events.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -55,7 +55,7 @@ export { getPluginRegistryForContext } from "./runtime/gateway-request-scope.js"
 
 const log = createSubsystemLogger("plugins/runtime");
 const retirements = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginRegistryRetirements"),
+  Symbol.for("max.pluginRegistryRetirements"),
   () => new WeakMap<PluginRegistry, PluginHostRegistryRetirement>(),
 );
 type PluginRegistrySnapshot = ReturnType<typeof captureActivePluginRegistrySnapshot>;
@@ -72,7 +72,7 @@ type RegistryOwner = {
   closing?: RegistryOwnerClose;
 };
 const registryOwner = resolveGlobalSingleton<{ current?: RegistryOwner }>(
-  Symbol.for("aurotrone.pluginRegistryOwner"),
+  Symbol.for("max.pluginRegistryOwner"),
   () => ({}),
 );
 const loadMemoryRuntime = createLazyRuntimeModule(() => import("./memory-runtime.js"));
@@ -118,7 +118,7 @@ export function disposePluginRegistryInstances(
   options?: {
     cleanupPersistentState?: boolean;
     beforeDispose?: () => Promise<void>;
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     runContextCleanup?: ReturnType<typeof preparePluginRunContextCleanup>;
     superseded?: true;
   },

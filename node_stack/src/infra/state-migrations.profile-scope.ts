@@ -12,12 +12,12 @@ export function resolveLegacyProfileMigrationExceptions(params: {
   const env = params.env ?? process.env;
   const homedir = params.homedir ?? os.homedir;
   const profileStateDir = resolveProfileStateDir(
-    env.AUROTRONE_PROFILE?.trim() || "default",
+    env.MAX_PROFILE?.trim() || "default",
     env,
     homedir,
   );
-  const profile = normalizeProfileName(env.AUROTRONE_PROFILE);
-  const legacyStateDir = path.join(resolveRequiredOsHomeDir(env, homedir), ".aurotrone");
+  const profile = normalizeProfileName(env.MAX_PROFILE);
+  const legacyStateDir = path.join(resolveRequiredOsHomeDir(env, homedir), ".max");
   const standaloneAgent = path.join(legacyStateDir, "agent");
   const ownsStandaloneAgent =
     (!profile && path.resolve(resolveStateDir(env, homedir)) === path.resolve(legacyStateDir)) ||
@@ -28,7 +28,7 @@ export function resolveLegacyProfileMigrationExceptions(params: {
       ? {
           profileWorkspace: path.join(
             path.dirname(profileStateDir),
-            ".aurotrone",
+            ".max",
             `workspace-${profile}`,
           ),
         }

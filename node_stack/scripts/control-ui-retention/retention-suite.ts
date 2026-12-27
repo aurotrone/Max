@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { chromium, type Page } from "playwright";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { buildSandboxHostDocument, buildSandboxHostPath } from "../../src/agents/sandbox-host.ts";
@@ -48,8 +48,8 @@ import {
 import { resourceDialogScenes } from "./resource-dialog-scenes.ts";
 import { specialDialogCoverageNotes, specialDialogScenes } from "./special-dialog-scenes.ts";
 
-const bundleDir = path.resolve(process.env.AUROTRONE_RETENTION_BUNDLE ?? "dist/control-ui");
-const filter = new RegExp(process.env.AUROTRONE_RETENTION_FILTER ?? ".", "u");
+const bundleDir = path.resolve(process.env.MAX_RETENTION_BUNDLE ?? "dist/control-ui");
+const filter = new RegExp(process.env.MAX_RETENTION_FILTER ?? ".", "u");
 const templatesConfig = { gateway: { controlUi: { experimental: { templates: true } } } };
 const dialogIds = new Set([
   "session-modal",
@@ -103,7 +103,7 @@ const selectedWorkloads = [
 if (!selectedWorkloads.length) {
   throw new Error("Retention selection matches no workloads");
 }
-const directory = createControlUiE2eArtifactDir("retention", process.env.AUROTRONE_RETENTION_OUTPUT);
+const directory = createControlUiE2eArtifactDir("retention", process.env.MAX_RETENTION_OUTPUT);
 const samples: Array<{
   workload: string;
   cycle: number;
@@ -124,7 +124,7 @@ function launchBrowser() {
 beforeAll(async () => {
   const html = await readFile(path.join(bundleDir, "index.html"), "utf8");
   const identity = html.match(
-    /globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
+    /globalThis\.MAX_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su,
   )?.[1];
   if (!identity) {
     throw new Error("Production bundle has no build identity");
@@ -207,11 +207,11 @@ async function navigate(page: Page, routeId: RouteId, destinationPath: string) {
     await settleRetention(page);
     return;
   }
-  await page.waitForFunction(() => window.aurotroneControlUi !== undefined);
+  await page.waitForFunction(() => window.maxControlUi !== undefined);
   await page.evaluate(
     ({ route, destination }) => {
       const url = new URL(destination, location.href);
-      window.aurotroneControlUi!.navigate(route, {
+      window.maxControlUi!.navigate(route, {
         pathname: url.pathname,
         search: url.search,
         hash: url.hash,
@@ -400,7 +400,7 @@ if (filter.test("session-switch")) {
               role: "assistant",
               content: `Retention session ${index}`,
               timestamp: 1_800_000_000_000,
-              __aurotrone: { id: `retention-${index}`, seq: 1 },
+              __max: { id: `retention-${index}`, seq: 1 },
             },
           ],
         },
@@ -482,7 +482,7 @@ if (filter.test("reconnect")) {
         await gateway.closeLatest(1012, "Synthetic retention reconnect");
         await gateway.waitForRequest("connect", { after: before });
         await page.waitForFunction(
-          () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
+          () => window.maxControlUi?.snapshot().gatewayPhase === "connected",
         );
         if (cycle === 1 || cycle === 5 || cycle === 10) {
           await sample(cycle);

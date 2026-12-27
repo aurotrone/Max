@@ -1,7 +1,7 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { resolveAgentIdFromSessionKey, type SessionEntry } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveAgentDeliveryPlanWithSessionRoute,
   resolveAgentOutboundTarget,
@@ -35,8 +35,8 @@ export type AgentDeliveryPhaseResult = NonNullable<
 
 export async function resolveAgentDeliveryPhase(params: {
   request: AgentRunRequest;
-  cfg: AurotroneConfig;
-  cfgForAgent?: AurotroneConfig;
+  cfg: MaxConfig;
+  cfgForAgent?: MaxConfig;
   sessionEntry?: SessionEntry;
   resolvedSessionKey?: string;
   resolvedSessionAgentId?: string;

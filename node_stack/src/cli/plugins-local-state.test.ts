@@ -42,9 +42,9 @@ vi.mock("../infra/gateway-state-owner.js", async (importOriginal) => ({
   tryBorrowGatewayStateOwner: () => undefined,
 }));
 // mock-isolation: Database settlement is covered by the shared local-state-owner process suite.
-vi.mock("../state/aurotrone-state-db-async-lifecycle.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-db-async-lifecycle.js")>()),
-  createAurotroneDatabaseMaintenanceScope: () => ({
+vi.mock("../state/max-state-db-async-lifecycle.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-db-async-lifecycle.js")>()),
+  createMaxDatabaseMaintenanceScope: () => ({
     run: async (run: () => Promise<unknown>) => run(),
     close: async () => {},
   }),
@@ -100,7 +100,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   resetPluginsCliTestState();
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-plugin-owner-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-plugin-owner-"));
   boundary.foreign = false;
   boundary.revoked = false;
   boundary.install.mockReset().mockResolvedValue({ plugin: { id: "alpha" }, warnings: [] });
@@ -170,7 +170,7 @@ describe("local plugin command ownership", () => {
     resolvePluginLifecycleGatewayMock.mockResolvedValue(pluginLifecycleGatewayMock);
     pluginLifecycleGatewayMock.mockRejectedValue(
       Object.assign(new Error("not a plugin"), {
-        details: { pluginInstallRejected: true, pluginInstallCode: "missing_aurotrone_extensions" },
+        details: { pluginInstallRejected: true, pluginInstallCode: "missing_max_extensions" },
       }),
     );
     installHooksFromNpmSpecMock.mockResolvedValue({

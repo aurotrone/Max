@@ -1,7 +1,7 @@
 import { channel } from "node:diagnostics_channel";
 import type { ServerResponse } from "node:http";
 import type { Socket } from "node:net";
-import type { Model } from "@aurotrone/llm-core";
+import type { Model } from "@max/llm-core";
 import OpenAI from "openai";
 import { describe, expect, it, vi } from "vitest";
 import { cleanupSessionResources } from "../../packages/ai/src/session-resources.js";
@@ -26,7 +26,7 @@ const model: Model<"openai-responses"> = makeProviderModelFixture({
 
 describe("Responses trailing HTTP body", () => {
   it("delivers terminal before EOF and reuses sockets across five sequential turns", async () => {
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "0");
+    vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "0");
     const sockets = new Map<Socket, number>();
     const socketIds: number[] = [];
     let response: ServerResponse | undefined;

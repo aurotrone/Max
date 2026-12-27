@@ -1,12 +1,12 @@
-import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
+import { createChannelDmPolicy } from "max/plugin-sdk/channel-dm-policy";
 import {
   applySetupAccountConfigPatch,
   DEFAULT_ACCOUNT_ID,
-  type AurotroneConfig,
+  type MaxConfig,
   patchChannelConfigForAccount,
-} from "aurotrone/plugin-sdk/setup";
-import { formatCliCommand, formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/setup";
+import { formatCliCommand, formatDocsLink } from "max/plugin-sdk/setup-tools";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   mergeTelegramAccountConfig,
   resolveDefaultTelegramAccountId,
@@ -17,9 +17,9 @@ import { promptTelegramAllowFromForAccount, telegramSetupAdapter } from "./setup
 const channel = "telegram" as const;
 
 export function ensureTelegramDefaultGroupMentionGate(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
-): AurotroneConfig {
+): MaxConfig {
   const resolved = resolveTelegramAccount({ cfg, accountId });
   const wildcardGroup = resolved.config.groups?.["*"];
   if (wildcardGroup?.requireMention !== undefined) {
@@ -42,7 +42,7 @@ export function ensureTelegramDefaultGroupMentionGate(
   });
 }
 
-export function shouldShowTelegramDmAccessWarning(cfg: AurotroneConfig, accountId: string): boolean {
+export function shouldShowTelegramDmAccessWarning(cfg: MaxConfig, accountId: string): boolean {
   const merged = mergeTelegramAccountConfig(cfg, accountId);
   const hasAllowFrom =
     Array.isArray(merged.allowFrom) &&
@@ -59,8 +59,8 @@ export function buildTelegramDmAccessWarningLines(accountId: string): string[] {
     "Your bot is using DM policy: pairing.",
     "Any Telegram user who discovers the bot can send pairing requests.",
     "For private use, configure an allowlist with your Telegram user id:",
-    "  " + formatCliCommand(`aurotrone config set ${configBase}.dmPolicy "allowlist"`),
-    "  " + formatCliCommand(`aurotrone config set ${configBase}.allowFrom '["YOUR_USER_ID"]'`),
+    "  " + formatCliCommand(`max config set ${configBase}.dmPolicy "allowlist"`),
+    "  " + formatCliCommand(`max config set ${configBase}.allowFrom '["YOUR_USER_ID"]'`),
     `Docs: ${formatDocsLink("/channels/pairing", "channels/pairing")}`,
   ];
 }

@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { setTestEnvValue } from "../../test-utils/env.js";
 import type { resolveApiKeyForProfile } from "./oauth.js";
 import { loadPersistedAuthProfileStore } from "./persisted.js";
 import { closeAuthProfileReadPool } from "./sqlite.js";
 import type { AuthProfileStore, OAuthCredential } from "./types.js";
 
-export const OAUTH_AGENT_ENV_KEYS = ["AUROTRONE_STATE_DIR", "AUROTRONE_AGENT_DIR"];
+export const OAUTH_AGENT_ENV_KEYS = ["MAX_STATE_DIR", "MAX_AGENT_DIR"];
 
 export function resolveApiKeyForProfileInTest(
   resolver: typeof resolveApiKeyForProfile,
@@ -54,8 +54,8 @@ export async function createOAuthTestTempRoot(prefix: string): Promise<string> {
 
 export async function createOAuthMainAgentDir(stateDir: string): Promise<string> {
   const agentDir = path.join(stateDir, "agents", "main", "agent");
-  setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
-  setTestEnvValue("AUROTRONE_AGENT_DIR", agentDir);
+  setTestEnvValue("MAX_STATE_DIR", stateDir);
+  setTestEnvValue("MAX_AGENT_DIR", agentDir);
   await fs.mkdir(agentDir, { recursive: true });
   return agentDir;
 }
@@ -63,8 +63,8 @@ export async function createOAuthMainAgentDir(stateDir: string): Promise<string>
 export async function removeOAuthTestTempRoot(tempRoot: string): Promise<void> {
   if (tempRoot) {
     closeAuthProfileReadPool({ kind: "root", rootPath: tempRoot });
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
     await fs.rm(tempRoot, { recursive: true, force: true });
   }
 }

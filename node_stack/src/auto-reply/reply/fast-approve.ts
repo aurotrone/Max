@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveCommandAuthorizationAsync } from "../command-auth.js";
 import { shouldHandleTextCommands } from "../commands-text-routing.js";
 import type { ReplyPayload } from "../reply-payload.js";
@@ -11,7 +11,7 @@ type FastApproveResult = { handled: false } | { handled: true; reply?: ReplyPayl
 
 export async function tryFastApproveFromMessage(params: {
   ctx: FinalizedRuntimeMsgContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   sessionKey?: string;
 }): Promise<FastApproveResult> {

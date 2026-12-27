@@ -1,6 +1,6 @@
-import { resolveSessionIdentityFromMeta } from "@aurotrone/acp-core/runtime/session-identity";
-import type { AcpRuntimeStatus } from "@aurotrone/acp-core/runtime/types";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { resolveSessionIdentityFromMeta } from "@max/acp-core/runtime/session-identity";
+import type { AcpRuntimeStatus } from "@max/acp-core/runtime/types";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withAcpRuntimeErrorBoundary } from "../runtime/errors.js";
 import { resolveManagerRuntimeCapabilities } from "./manager.runtime-controls.js";
 import type {
@@ -14,7 +14,7 @@ import { resolveRuntimeOptionsFromMeta } from "./runtime-options.js";
 
 export async function runManagerGetSessionStatus(params: {
   assertActive?: () => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   signal?: AbortSignal;

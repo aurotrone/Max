@@ -1,20 +1,20 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { requireGitCommand as requireGit } from "../src/infra/git-exec.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  openAurotroneAgentDatabase,
-} from "../src/state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPath,
+  openMaxAgentDatabase,
+} from "../src/state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabase,
-  openAurotroneStateDatabase,
-} from "../src/state/aurotrone-state-db.js";
+  closeMaxStateDatabase,
+  openMaxStateDatabase,
+} from "../src/state/max-state-db.js";
 
 function runCli(args: string[], env: NodeJS.ProcessEnv) {
-  return spawnSync(process.execPath, [path.resolve("aurotrone.mjs"), ...args], {
+  return spawnSync(process.execPath, [path.resolve("max.mjs"), ...args], {
     cwd: process.cwd(),
     env,
     encoding: "utf8",
@@ -29,12 +29,12 @@ function cliEnv(tempHome: string, overrides: NodeJS.ProcessEnv = {}): NodeJS.Pro
     ...process.env,
     HOME: tempHome,
     USERPROFILE: tempHome,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_STATE_DIR: path.join(tempHome, ".aurotrone"),
-    AUROTRONE_TEST_FAST: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: path.join(tempHome, ".max"),
+    MAX_TEST_FAST: "1",
   };
-  delete env.AUROTRONE_CONFIG_PATH;
-  delete env.AUROTRONE_HOME;
+  delete env.MAX_CONFIG_PATH;
+  delete env.MAX_HOME;
   delete env.VITEST;
   return { ...env, ...overrides };
 }
@@ -44,12 +44,12 @@ function withCliHome(
   exercise: (tempHome: string, stateDir: string, env: NodeJS.ProcessEnv) => Promise<void>,
 ) {
   return withTempHome(
-    (tempHome) => exercise(tempHome, path.join(tempHome, ".aurotrone"), cliEnv(tempHome)),
+    (tempHome) => exercise(tempHome, path.join(tempHome, ".max"), cliEnv(tempHome)),
     { prefix },
   );
 }
 
-function seedCommittedWal(database: Pick<ReturnType<typeof openAurotroneStateDatabase>, "db">) {
+function seedCommittedWal(database: Pick<ReturnType<typeof openMaxStateDatabase>, "db">) {
   database.db.exec(`
     PRAGMA wal_autocheckpoint = 0;
     CREATE TABLE compact_sidecar_payload (id INTEGER PRIMARY KEY, payload TEXT NOT NULL);
@@ -84,8 +84,8 @@ describe("SQLite CLI maintenance ownership", () => {
     "saves config without PID namespace links",
     async () => {
       await withTempHome(async (home) => {
-        const stateDir = path.join(home, ".aurotrone");
-        const env = { PATH: process.env.PATH, HOME: home, AUROTRONE_STATE_DIR: stateDir };
+        const stateDir = path.join(home, ".max");
+        const env = { PATH: process.env.PATH, HOME: home, MAX_STATE_DIR: stateDir };
         const seed = runCli(["config", "set", "gateway.mode", "remote"], env);
         expect(seed.status, seed.stderr).toBe(0);
         const preload = path.join(home, "missing-namespace.cjs");
@@ -103,7 +103,7 @@ describe("SQLite CLI maintenance ownership", () => {
           NODE_OPTIONS: `--require ${JSON.stringify(preload)}`,
         });
         expect(result.status, result.stderr).toBe(0);
-        const config = JSON.parse(fs.readFileSync(path.join(stateDir, "aurotrone.json"), "utf8"));
+        const config = JSON.parse(fs.readFileSync(path.join(stateDir, "max.json"), "utf8"));
         expect(config.gateway.mode).toBe("local");
       });
     },
@@ -111,9 +111,9 @@ describe("SQLite CLI maintenance ownership", () => {
   );
 
   it("compacts after full CLI startup without retaining a config-health database handle", async () => {
-    await withCliHome("aurotrone-state-sqlite-cli-", async (_tempHome, stateDir, env) => {
+    await withCliHome("max-state-sqlite-cli-", async (_tempHome, stateDir, env) => {
       try {
-        const database = openAurotroneStateDatabase({ env });
+        const database = openMaxStateDatabase({ env });
         database.db.exec(`
             CREATE TABLE compact_cli_payload (
               id INTEGER PRIMARY KEY,
@@ -131,7 +131,7 @@ describe("SQLite CLI maintenance ownership", () => {
             PRAGMA wal_checkpoint(TRUNCATE);
           `);
       } finally {
-        closeAurotroneStateDatabase();
+        closeMaxStateDatabase();
       }
 
       const result = runDoctorCli(["--state-sqlite", "compact", "--json"], env);
@@ -144,7 +144,7 @@ describe("SQLite CLI maintenance ownership", () => {
         skipped: false,
       });
       expect(report.before.freelistPages).toBeGreaterThan(0);
-      expect(fs.existsSync(path.join(stateDir, "state", "aurotrone.sqlite"))).toBe(true);
+      expect(fs.existsSync(path.join(stateDir, "state", "max.sqlite"))).toBe(true);
     });
   }, 90_000);
 
@@ -154,11 +154,11 @@ describe("SQLite CLI maintenance ownership", () => {
       it.skipIf(owner === "shared-state" && process.platform === "win32")(
         "rejects hard-linked WALs before destructive maintenance",
         async () => {
-          await withCliHome("aurotrone-sidecar-cli-", async (tempHome, stateDir, baseEnv) => {
+          await withCliHome("max-sidecar-cli-", async (tempHome, stateDir, baseEnv) => {
             const shared = owner === "shared-state";
             const storePath = path.join(tempHome, "external-sessions", "sessions.json");
-            const sqlitePath = path.join(path.dirname(storePath), "aurotrone-agent.sqlite");
-            const configPath = path.join(stateDir, "aurotrone.json");
+            const sqlitePath = path.join(path.dirname(storePath), "max-agent.sqlite");
+            const configPath = path.join(stateDir, "max.json");
             if (!shared) {
               fs.mkdirSync(path.dirname(storePath), { recursive: true });
               fs.mkdirSync(stateDir, { recursive: true });
@@ -169,10 +169,10 @@ describe("SQLite CLI maintenance ownership", () => {
                 "utf8",
               );
             }
-            const env = shared ? baseEnv : { ...baseEnv, AUROTRONE_CONFIG_PATH: configPath };
+            const env = shared ? baseEnv : { ...baseEnv, MAX_CONFIG_PATH: configPath };
             const database = shared
-              ? openAurotroneStateDatabase({ env })
-              : openAurotroneAgentDatabase({ agentId: "main", env, path: sqlitePath });
+              ? openMaxStateDatabase({ env })
+              : openMaxAgentDatabase({ agentId: "main", env, path: sqlitePath });
             const externalWalPath = path.join(
               tempHome,
               "external-alias",
@@ -194,9 +194,9 @@ describe("SQLite CLI maintenance ownership", () => {
               expect(fs.readFileSync(externalWalPath)).toEqual(before);
             } finally {
               if (shared) {
-                closeAurotroneStateDatabase();
+                closeMaxStateDatabase();
               } else {
-                closeAurotroneAgentDatabaseByPath(sqlitePath);
+                closeMaxAgentDatabaseByPath(sqlitePath);
               }
             }
           });
@@ -207,7 +207,7 @@ describe("SQLite CLI maintenance ownership", () => {
   );
 
   it("rejects destructive explicit session stores outside the active state owner", async () => {
-    await withCliHome("aurotrone-session-sqlite-cli-", async (tempHome, _stateDir, env) => {
+    await withCliHome("max-session-sqlite-cli-", async (tempHome, _stateDir, env) => {
       const externalStorePath = path.join(
         tempHome,
         "external-state/agents/main/sessions/sessions.json",
@@ -218,7 +218,7 @@ describe("SQLite CLI maintenance ownership", () => {
         env,
       );
 
-      expectRejected(result, "outside the active Aurotrone state directory");
+      expectRejected(result, "outside the active Max state directory");
       expect(fs.existsSync(externalStorePath)).toBe(false);
     });
   }, 90_000);
@@ -228,14 +228,14 @@ describe("SQLite CLI maintenance ownership", () => {
       "rejects destructive maintenance without changing the target",
       async () => {
         await withCliHome(
-          "aurotrone-session-sqlite-sidecar-cli-",
+          "max-session-sqlite-sidecar-cli-",
           async (tempHome, stateDir, env) => {
             const storePath = path.join(stateDir, "agents", "main", "sessions", "sessions.json");
             const agentDir = path.join(stateDir, "agents", "main", "agent");
-            const sqlitePath = path.join(agentDir, "aurotrone-agent.sqlite");
+            const sqlitePath = path.join(agentDir, "max-agent.sqlite");
             const targetPath =
               link === "hard"
-                ? path.join(tempHome, "external-state", "aurotrone-agent.sqlite-wal")
+                ? path.join(tempHome, "external-state", "max-agent.sqlite-wal")
                 : path.join(agentDir, "sidecar-target");
             const contents = link === "hard" ? "external wal\n" : "owned target\n";
             fs.mkdirSync(path.dirname(storePath), { recursive: true });
@@ -264,7 +264,7 @@ describe("SQLite CLI maintenance ownership", () => {
     "keeps Git backup failures useful through the shipped CLI",
     async () => {
       const repository = fs.mkdtempSync(
-        path.join(fs.realpathSync("/var/tmp"), "aurotrone-backup-git-cli-"),
+        path.join(fs.realpathSync("/var/tmp"), "max-backup-git-cli-"),
       );
       try {
         await withTempHome(
@@ -279,8 +279,8 @@ describe("SQLite CLI maintenance ownership", () => {
               NO_COLOR: "1",
             });
 
-            openAurotroneStateDatabase({ env });
-            closeAurotroneStateDatabase();
+            openMaxStateDatabase({ env });
+            closeMaxStateDatabase();
             await requireGit(tempHome, ["init", "--bare", remote]);
 
             const cli = (args: string[], childEnv: NodeJS.ProcessEnv = env) =>
@@ -293,7 +293,7 @@ describe("SQLite CLI maintenance ownership", () => {
               cli(["backup", "git", "init", "--repository", repository, "--remote", remote]),
               0,
             );
-            await requireGit(repository, ["config", "user.name", "Aurotrone Backup Test"]);
+            await requireGit(repository, ["config", "user.name", "Max Backup Test"]);
             await requireGit(repository, ["config", "user.email", "backup@example.invalid"]);
             fs.mkdirSync(hooks);
             const pushCredentials = credentialFixture("cli", "backup.git");
@@ -367,7 +367,7 @@ describe("SQLite CLI maintenance ownership", () => {
             expect(historyOutput).toContain("stderr:");
             expectRedacted(historyOutput, historyCredentials.secrets, "objects");
           },
-          { prefix: "aurotrone-backup-git-cli-" },
+          { prefix: "max-backup-git-cli-" },
         );
       } finally {
         fs.rmSync(repository, { recursive: true, force: true });

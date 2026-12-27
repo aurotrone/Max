@@ -1,7 +1,7 @@
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
-import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db-contract.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/max-agent-execution-admission-contract.js";
+import type { MaxAgentDatabaseExecution } from "../../state/max-agent-execution-contract.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
 import {
   prepareSessionEntryReplacementDatabase,
   withSessionEntryWorker,
@@ -16,7 +16,7 @@ import { createSessionActorReplica } from "./session-actor-replica.js";
 import { createSessionActor } from "./session-actor.js";
 
 export async function captureDurableSessionActor(params: {
-  database: AurotroneAgentDatabaseOptions & { path: string };
+  database: MaxAgentDatabaseOptions & { path: string };
   target: SessionActorTarget & {
     database: Extract<SessionActorTarget["database"], { kind: "file" }>;
   };
@@ -26,7 +26,7 @@ export async function captureDurableSessionActor(params: {
     ...params.database,
     env: Object.freeze({ ...(params.database.env ?? process.env) }),
   };
-  const execution = await captureAurotroneAgentDatabaseExecutionAsync(database, {
+  const execution = await captureMaxAgentDatabaseExecutionAsync(database, {
     expectedIdentity: params.target.database,
   });
   try {
@@ -40,7 +40,7 @@ export async function captureDurableSessionActor(params: {
 
 function bindDurableSessionActor(
   params: Parameters<typeof captureDurableSessionActor>[0],
-  execution: AurotroneAgentDatabaseExecution,
+  execution: MaxAgentDatabaseExecution,
 ): SessionActor {
   const database = params.database;
   const lifetime = {
@@ -124,7 +124,7 @@ type AcquisitionTarget = {
 };
 
 export function createSessionActorFactory(
-  database: AurotroneAgentDatabaseOptions & { path: string },
+  database: MaxAgentDatabaseOptions & { path: string },
 ) {
   const captured = {
     ...database,
@@ -150,7 +150,7 @@ export function createSessionActorFactory(
         );
       }
       const sessionKey = requestedTarget.sessionKey;
-      const execution = await captureAurotroneAgentDatabaseExecutionAsync(captured, {
+      const execution = await captureMaxAgentDatabaseExecutionAsync(captured, {
         expectedIdentity:
           "physicalIdentity" in requestedTarget.database ? requestedTarget.database : undefined,
       });

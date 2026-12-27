@@ -5,7 +5,7 @@ owns traversal order or must inspect symlinks itself, such as an installer that
 validates selected dependency links or a manifest builder that rejects all links.
 
 ```ts
-import { root } from "@aurotrone/fs-safe";
+import { root } from "@max/fs-safe";
 
 const workspace = await root("/srv/workspace");
 for await (const entry of workspace.entries("plugins", {

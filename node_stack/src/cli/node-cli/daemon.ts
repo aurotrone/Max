@@ -89,11 +89,11 @@ type NodeDaemonOutputOptions = {
 
 function renderNodeServiceStartHints(): string[] {
   return buildPlatformServiceStartHints({
-    installHint: formatCliCommand("aurotrone node install"),
-    startCommand: formatCliCommand("aurotrone node start"),
-    launchAgentPlistPath: `~/Library/LaunchAgents/${resolveNodeLaunchAgentLabel(process.env.AUROTRONE_PROFILE)}.plist`,
-    systemdServiceName: resolveNodeSystemdServiceName(process.env.AUROTRONE_PROFILE),
-    windowsTaskName: resolveNodeWindowsTaskName(process.env.AUROTRONE_PROFILE),
+    installHint: formatCliCommand("max node install"),
+    startCommand: formatCliCommand("max node start"),
+    launchAgentPlistPath: `~/Library/LaunchAgents/${resolveNodeLaunchAgentLabel(process.env.MAX_PROFILE)}.plist`,
+    systemdServiceName: resolveNodeSystemdServiceName(process.env.MAX_PROFILE),
+    windowsTaskName: resolveNodeWindowsTaskName(process.env.MAX_PROFILE),
   });
 }
 
@@ -164,8 +164,8 @@ export async function runNodeDaemonInstall(opts: NodeDaemonInstallOptions) {
   const existingManagedCommand = resolveManagedGatewayServiceCommand(existingServiceCommand);
   const installEnv: NodeJS.ProcessEnv = {
     ...process.env,
-    AUROTRONE_WRAPPER:
-      process.env.AUROTRONE_WRAPPER ?? existingManagedCommand?.environment?.AUROTRONE_WRAPPER,
+    MAX_WRAPPER:
+      process.env.MAX_WRAPPER ?? existingManagedCommand?.environment?.MAX_WRAPPER,
   };
   let pinSnapshot;
   try {
@@ -209,7 +209,7 @@ export async function runNodeDaemonInstall(opts: NodeDaemonInstallOptions) {
   }
 
   try {
-    if (!installEnv.AUROTRONE_WRAPPER?.trim() || opts.runtimePath !== undefined) {
+    if (!installEnv.MAX_WRAPPER?.trim() || opts.runtimePath !== undefined) {
       pinnedRuntimePath = await resolvePinnedDaemonRuntimePath(
         pinnedRuntimePath,
         runtimeRaw,
@@ -237,18 +237,18 @@ export async function runNodeDaemonInstall(opts: NodeDaemonInstallOptions) {
       warnings: warnings.length ? warnings : undefined,
     });
     if (!json) {
-      defaultRuntime.log(`Reinstall with: ${formatCliCommand("aurotrone node install --force")}`);
+      defaultRuntime.log(`Reinstall with: ${formatCliCommand("max node install --force")}`);
     }
     return;
   }
 
   const recordedRuntime =
-    opts.runtime === undefined && !pinnedRuntimePath && !installEnv.AUROTRONE_WRAPPER?.trim()
+    opts.runtime === undefined && !pinnedRuntimePath && !installEnv.MAX_WRAPPER?.trim()
       ? await resolveRecordedDaemonRuntime(existingManagedCommand?.programArguments[0], installEnv)
       : undefined;
   const retainedRuntime = recordedRuntime?.status === "supported" ? recordedRuntime : undefined;
 
-  const wrapperPath = installEnv.AUROTRONE_WRAPPER;
+  const wrapperPath = installEnv.MAX_WRAPPER;
   const { devMode, runtime, runtimePath, cliEntrypoint, durableCliReplacement } =
     await resolveDaemonInstallPlanInputs({
       service: "node",
@@ -264,7 +264,7 @@ export async function runNodeDaemonInstall(opts: NodeDaemonInstallOptions) {
     });
   const { programArguments, workingDirectory } = await resolveNodeProgramArguments({
     cliEntrypoint,
-    resumeSavedTarget: gatewayTarget?.kind === "aurotrone-id",
+    resumeSavedTarget: gatewayTarget?.kind === "max-id",
     host,
     port,
     contextPath,
@@ -280,8 +280,8 @@ export async function runNodeDaemonInstall(opts: NodeDaemonInstallOptions) {
     runtimePath,
     wrapperPath,
   });
-  if (opts.authFromEnv && gatewayTarget?.kind === "aurotrone-id") {
-    fail("Aurotrone ID nodes use their enrolled key, not --auth-from-env");
+  if (opts.authFromEnv && gatewayTarget?.kind === "max-id") {
+    fail("Max ID nodes use their enrolled key, not --auth-from-env");
     return;
   }
   if (opts.authFromEnv) {
@@ -300,9 +300,9 @@ export async function runNodeDaemonInstall(opts: NodeDaemonInstallOptions) {
     runtime,
     extraPathDirs: resolveDaemonRuntimeBinDir(runtimePath),
   });
-  if (gatewayTarget?.kind === "aurotrone-id") {
-    delete environment.AUROTRONE_GATEWAY_TOKEN;
-    delete environment.AUROTRONE_GATEWAY_PASSWORD;
+  if (gatewayTarget?.kind === "max-id") {
+    delete environment.MAX_GATEWAY_TOKEN;
+    delete environment.MAX_GATEWAY_PASSWORD;
     delete environment.CF_ACCESS_CLIENT_ID;
     delete environment.CF_ACCESS_CLIENT_SECRET;
   } else if (!opts.authFromEnv) {
@@ -319,15 +319,15 @@ export async function runNodeDaemonInstall(opts: NodeDaemonInstallOptions) {
         env: installEnv,
       }))
     ) {
-      delete environment.AUROTRONE_GATEWAY_TOKEN;
-      delete environment.AUROTRONE_GATEWAY_PASSWORD;
+      delete environment.MAX_GATEWAY_TOKEN;
+      delete environment.MAX_GATEWAY_PASSWORD;
     }
   }
   const installationMessage = [
-    `Aurotrone ${VERSION}`,
+    `Max ${VERSION}`,
     `Runtime: ${runtime} (${programArguments[0]})`,
     `Service command: ${programArguments.map(quoteCliArg).join(" ")}`,
-    `Update this node: ${formatCliCommand("aurotrone node install --force", installEnv).replace("aurotrone", "npx -y aurotrone@latest")}`,
+    `Update this node: ${formatCliCommand("max node install --force", installEnv).replace("max", "npx -y max@latest")}`,
   ].join("\n");
 
   if (!json) {
@@ -368,8 +368,8 @@ export async function runNodeDaemonInstall(opts: NodeDaemonInstallOptions) {
             workingDirectory,
             environment,
             environmentValueSources: {
-              AUROTRONE_GATEWAY_TOKEN: "file",
-              AUROTRONE_GATEWAY_PASSWORD: "file", // pragma: allowlist secret
+              MAX_GATEWAY_TOKEN: "file",
+              MAX_GATEWAY_PASSWORD: "file", // pragma: allowlist secret
               CF_ACCESS_CLIENT_ID: "file",
               CF_ACCESS_CLIENT_SECRET: "file", // pragma: allowlist secret
             },
@@ -390,7 +390,7 @@ export async function runNodeDaemonLifecycle(
     serviceNoun: "Node",
     service: resolveNodeService(),
     renderFailureHints: () => [
-      `Run ${formatCliCommand("aurotrone node status")} to inspect the service, then retry.`,
+      `Run ${formatCliCommand("max node status")} to inspect the service, then retry.`,
     ],
     opts,
   };
@@ -489,7 +489,7 @@ export async function runNodeDaemonStatus(opts: NodeDaemonOutputOptions = {}) {
   };
   const hintEnv = {
     ...baseEnv,
-    AUROTRONE_LOG_PREFIX: baseEnv.AUROTRONE_LOG_PREFIX ?? "node",
+    MAX_LOG_PREFIX: baseEnv.MAX_LOG_PREFIX ?? "node",
   };
 
   if (runtime?.missingUnit || runtime?.status === "stopped") {
@@ -500,8 +500,8 @@ export async function runNodeDaemonStatus(opts: NodeDaemonOutputOptions = {}) {
     );
     for (const hint of buildPlatformRuntimeLogHints({
       env: hintEnv,
-      systemdServiceName: resolveNodeSystemdServiceName(process.env.AUROTRONE_PROFILE),
-      windowsTaskName: resolveNodeWindowsTaskName(process.env.AUROTRONE_PROFILE),
+      systemdServiceName: resolveNodeSystemdServiceName(process.env.MAX_PROFILE),
+      windowsTaskName: resolveNodeWindowsTaskName(process.env.MAX_PROFILE),
     })) {
       defaultRuntime.log(errorText(hint));
     }

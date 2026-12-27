@@ -1,5 +1,5 @@
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { readCommandMemoryCheckpointSessionEntry } from "../../command/maintenance.js";
 import {
@@ -152,7 +152,7 @@ describe("runCompactionMemoryCheckpoint", () => {
 
 describe("readCommandMemoryCheckpointSessionEntry", () => {
   it("reads the admitted session entry and rejects a replacement session after reset", async () => {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "command-memory-checkpoint-owner",
       applyEnv: false,
     });

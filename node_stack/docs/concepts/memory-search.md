@@ -61,7 +61,7 @@ keyword search remains available if the rebuild cannot finish immediately.
 
 ## Quick start
 
-Aurotrone uses OpenAI embeddings by default. To use another provider, set it
+Max uses OpenAI embeddings by default. To use another provider, set it
 explicitly:
 
 ```json5
@@ -85,12 +85,12 @@ for the `/v1` base URL, explicit router credential binding, and qualified model 
 When `memory.search.provider` is unset or `"auto"`, embeddings go to the OpenAI
 provider's endpoint, which can be a custom `models.providers.openai.baseUrl`.
 If that endpoint answers its first embedding request with 404, 405, or 501, it
-has no embeddings route: Aurotrone records that for this endpoint and model, logs
+has no embeddings route: Max records that for this endpoint and model, logs
 one warning, and searches by keyword with no further embedding requests, also in
-later processes. `aurotrone memory status` shows the reason on its `Embeddings`
+later processes. `max memory status` shows the reason on its `Embeddings`
 line. The record clears when the endpoint or model changes, or when
-`aurotrone memory status --index` re-checks the endpoint and it now serves
-embeddings. `aurotrone memory status --deep` and **Memory → Overview → Test** in the
+`max memory status --index` re-checks the endpoint and it now serves
+embeddings. `max memory status --deep` and **Memory → Overview → Test** in the
 Control UI report the recorded refusal. A 401, 403, 429, or 5xx answer is not recorded; search is
 keyword-only until the next readiness check. With `memory.search.fallback` set, nothing is
 recorded: each process tries the endpoint and hands off to the fallback. An explicitly
@@ -99,7 +99,7 @@ configured provider is always used.
 For local embeddings with no API key, configure the bundled llama.cpp
 provider, then set `provider: "local"`.
 
-Choose llama.cpp once in interactive setup. Aurotrone installs a verified
+Choose llama.cpp once in interactive setup. Max installs a verified
 `llama-server`, downloads the embedding GGUF, and writes its managed service
 configuration.
 
@@ -112,7 +112,7 @@ indexing can make large rebuilds slower on servers with spare parallel capacity.
 EmbeddingGemma uses its trained task prefixes automatically for queries and
 indexed documents, including through Ollama, LM Studio, and OpenAI-compatible
 providers. After upgrading, an existing unprefixed EmbeddingGemma index rebuilds
-once on the next search or sync. Aurotrone generates fresh embeddings rather than
+once on the next search or sync. Max generates fresh embeddings rather than
 reusing unprefixed cache entries. Keyword search remains available if the rebuild
 cannot finish immediately; no manual `memory index --force` is needed. Remove any
 proxy workaround that adds these prefixes so they are not applied twice.
@@ -137,7 +137,7 @@ It changes query text only and does not require rebuilding the document index.
 
 ## How search works
 
-Aurotrone runs two retrieval paths in parallel and merges the results:
+Max runs two retrieval paths in parallel and merges the results:
 
 ```mermaid
 flowchart LR
@@ -153,7 +153,7 @@ flowchart LR
 ```
 
 - **Vector search** matches similar meaning ("gateway host" matches "the
-  machine running Aurotrone").
+  machine running Max").
 - **Keyword search** matches exact terms (IDs, error strings, config
   keys). It accepts NFC and NFD Unicode spellings without rewriting notes or
   rebuilding existing indexes, including notes that mix those forms across words.
@@ -255,7 +255,7 @@ ranking.
 If an explicit provider returns query embeddings with a different dimension
 count from the index, search reports the mismatch instead of comparing those
 vectors. Verify the provider's model, then rebuild with
-`aurotrone memory index --force --agent <agent-id>`.
+`max memory index --force --agent <agent-id>`.
 
 ## Improving search quality
 
@@ -332,14 +332,14 @@ incognito exclusions still apply.
 
 ## Troubleshooting
 
-**No results?** Run `aurotrone memory status` to check the index. If empty, run
-`aurotrone memory index --force`.
+**No results?** Run `max memory status` to check the index. If empty, run
+`max memory index --force`.
 
 **Only keyword matches?** Your embedding provider may not be configured. Check
-`aurotrone memory status --deep`.
+`max memory status --deep`.
 
 **Local embeddings time out?** `ollama`, `lmstudio`, and `local` use longer
-provider-owned batch deadlines. Run `aurotrone memory status --deep` to inspect
+provider-owned batch deadlines. Run `max memory status --deep` to inspect
 the managed server endpoints before rebuilding the index.
 
 OpenAI-compatible embedding requests honor the caller's deadline, including
@@ -350,7 +350,7 @@ supplies its own query budget. Managed server readiness keeps its separate
 budget. A stalled probe reports `memory embedding probe timed out after Ns`.
 
 **CJK text not found?** Rebuild the FTS index with
-`aurotrone memory index --force`.
+`max memory index --force`.
 
 ## Related
 

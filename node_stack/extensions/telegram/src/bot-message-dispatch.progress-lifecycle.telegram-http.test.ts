@@ -1,16 +1,16 @@
 import path from "node:path";
-import type { PluginHookReplyPayloadSendingEvent } from "aurotrone/plugin-sdk/core";
+import type { PluginHookReplyPayloadSendingEvent } from "max/plugin-sdk/core";
 import {
   addTestHook,
   createEmptyPluginRegistry,
   initializeGlobalHookRunner,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
-import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
-import type { ReplyDispatchRuntimeInfo } from "aurotrone/plugin-sdk/reply-runtime";
-import { createNonExitingRuntime } from "aurotrone/plugin-sdk/runtime-env";
-import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
-import * as webMedia from "aurotrone/plugin-sdk/web-media";
+} from "max/plugin-sdk/plugin-test-runtime";
+import type { ReplyPayload } from "max/plugin-sdk/reply-payload";
+import { setReplyPayloadMetadata } from "max/plugin-sdk/reply-payload-testing";
+import type { ReplyDispatchRuntimeInfo } from "max/plugin-sdk/reply-runtime";
+import { createNonExitingRuntime } from "max/plugin-sdk/runtime-env";
+import { openNodeSqliteDatabase } from "max/plugin-sdk/sqlite-runtime";
+import * as webMedia from "max/plugin-sdk/web-media";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { getOrCreateAccountThrottler } from "./account-throttler.js";
 import type { ReplyResolverOptions } from "./bot-message-dispatch.telegram-http.test-support.js";
@@ -117,7 +117,7 @@ describe("Telegram progress custody and delivery outcomes through HTTP", () => {
       finalReply: { text: "The requested answer." },
       allowErrors: true,
     });
-    const db = openNodeSqliteDatabase(path.join(http.state.stateDir, "state", "aurotrone.sqlite"), {
+    const db = openNodeSqliteDatabase(path.join(http.state.stateDir, "state", "max.sqlite"), {
       readOnly: true,
     });
     try {

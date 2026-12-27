@@ -90,14 +90,14 @@ function printUsage(): void {
   console.log(`Usage: node --import tsx scripts/debug-claude-usage.ts [options]
 
 Options:
-  --agent <id>          Aurotrone agent id to inspect (default: main)
+  --agent <id>          Max agent id to inspect (default: main)
   --session-key <key>   Claude web session key override
   --reveal              Print token/session values instead of masked identifiers
   --help, -h            Show this help message`);
 }
 
 const loadAuthProfiles = (agentId: string) => {
-  const stateRoot = process.env.AUROTRONE_STATE_DIR?.trim() || path.join(os.homedir(), ".aurotrone");
+  const stateRoot = process.env.MAX_STATE_DIR?.trim() || path.join(os.homedir(), ".max");
   const authPath = path.join(stateRoot, "agents", agentId, "agent", "auth-profiles.json");
   if (!fs.existsSync(authPath)) {
     throw new Error(`Missing: ${authPath}`);
@@ -118,10 +118,10 @@ const pickAnthropicTokens = (store: AuthProfiles): Array<{ profileId: string; to
     return token ? [{ profileId, token }] : [];
   });
 
-const resolveFetchTimeoutMs = (raw = process.env.AUROTRONE_DEBUG_CLAUDE_USAGE_FETCH_TIMEOUT_MS) => {
+const resolveFetchTimeoutMs = (raw = process.env.MAX_DEBUG_CLAUDE_USAGE_FETCH_TIMEOUT_MS) => {
   return parseStrictIntegerOption({
     fallback: DEFAULT_FETCH_TIMEOUT_MS,
-    label: "AUROTRONE_DEBUG_CLAUDE_USAGE_FETCH_TIMEOUT_MS",
+    label: "MAX_DEBUG_CLAUDE_USAGE_FETCH_TIMEOUT_MS",
     min: 1,
     raw,
   });
@@ -175,7 +175,7 @@ const fetchAnthropicOAuthUsage = async (token: string, options: FetchOptions = {
         Accept: "application/json",
         "anthropic-version": "2023-06-01",
         "anthropic-beta": "oauth-2025-04-20",
-        "User-Agent": "aurotrone-debug",
+        "User-Agent": "max-debug",
       },
     },
     options,

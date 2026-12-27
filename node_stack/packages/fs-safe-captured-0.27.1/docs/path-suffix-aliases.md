@@ -11,7 +11,7 @@ does not infer filesystem behavior from the operating system or normalize a path
 into an authorization decision.
 
 ```ts
-import { probePathSuffixAliasesSync } from "@aurotrone/fs-safe/advanced";
+import { probePathSuffixAliasesSync } from "@max/fs-safe/advanced";
 
 const aliases = probePathSuffixAliasesSync({
   directory: "/trusted/existing-directory",

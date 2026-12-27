@@ -1,7 +1,7 @@
 import {
   asFiniteNumber,
   asFiniteNumberInRange,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import type { SessionConfig, SessionResetConfig } from "../types.base.js";
 
 export type SessionResetMode = "none" | "daily" | "idle";

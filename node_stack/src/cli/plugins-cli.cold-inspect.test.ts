@@ -24,7 +24,7 @@ afterEach(() => {
 });
 
 function createFixture(enabled: boolean) {
-  const root = tempDirs.make("aurotrone-cli-cold-inspect-");
+  const root = tempDirs.make("max-cli-cold-inspect-");
   const pluginRoot = tempDirs.make("plugin-", root);
   const bundledRoot = tempDirs.make("bundled-", root);
   const fixture = createColdPluginFixture({
@@ -37,11 +37,11 @@ function createFixture(enabled: boolean) {
       setup: { cliBackends: ["proof-setup-cli"] },
     },
   });
-  const configPath = path.join(root, "aurotrone.json");
-  vi.stubEnv("AUROTRONE_HOME", root);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledRoot);
+  const configPath = path.join(root, "max.json");
+  vi.stubEnv("MAX_HOME", root);
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledRoot);
   writeConfig(configPath, [pluginRoot], { [pluginId]: { enabled } });
   return fixture;
 }
@@ -65,7 +65,7 @@ async function runPluginsCommand(args: string[]): Promise<unknown> {
   });
   const program = new Command();
   registerPluginsCli(program);
-  await program.parseAsync(["node", "aurotrone", "plugins", ...args, "--json"]);
+  await program.parseAsync(["node", "max", "plugins", ...args, "--json"]);
   return JSON.parse(output);
 }
 
@@ -107,11 +107,11 @@ it.each([false, true])("isolates incompatible plugins (runtime=%s)", async (runt
   const incompatible = createColdPluginFixture({
     rootDir: incompatibleRoot,
     pluginId: "codex",
-    packageName: "@aurotrone/codex",
+    packageName: "@max/codex",
     packageVersion: "2026.9.6",
     manifest: { providers: [], channels: [], providerAuthChoices: [] },
   });
-  writeConfig(path.join(root, "aurotrone.json"), [healthy.rootDir, incompatibleRoot], {
+  writeConfig(path.join(root, "max.json"), [healthy.rootDir, incompatibleRoot], {
     [pluginId]: { enabled: true },
     codex: { enabled: true },
   });

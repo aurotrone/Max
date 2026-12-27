@@ -41,9 +41,9 @@ it.runIf(process.platform !== "win32").for([false, true])(
         stdio: ["ignore", "ignore", "pipe", "ipc"],
         env: {
           ...process.env,
-          AUROTRONE_TEST_TAILSCALE_BINARY: fixture,
-          AUROTRONE_TEST_ROUTE_MARKER: marker,
-          AUROTRONE_TEST_ROUTE_PORT: String(port),
+          MAX_TEST_TAILSCALE_BINARY: fixture,
+          MAX_TEST_ROUTE_MARKER: marker,
+          MAX_TEST_ROUTE_PORT: String(port),
           VITEST: "true",
         },
       });

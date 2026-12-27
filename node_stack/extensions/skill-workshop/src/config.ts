@@ -1,5 +1,5 @@
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 type SkillsWorkshopAutonomousMode = "off" | "propose" | "auto";
 

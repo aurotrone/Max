@@ -85,7 +85,7 @@ export type OutboundPayloadDeliverySuppressionReason =
 export type OutboundDeliveryFailureStage = AuditMessageFailureStage;
 export type OutboundPayloadDeliveryKind = AuditMessageDeliveryKind;
 
-const PLATFORM_MESSAGE_NOT_DISPATCHED_ERROR_CODE = "AUROTRONE_PLATFORM_MESSAGE_NOT_DISPATCHED";
+const PLATFORM_MESSAGE_NOT_DISPATCHED_ERROR_CODE = "MAX_PLATFORM_MESSAGE_NOT_DISPATCHED";
 
 export class PlatformMessageNotDispatchedError extends Error {
   readonly code = PLATFORM_MESSAGE_NOT_DISPATCHED_ERROR_CODE;

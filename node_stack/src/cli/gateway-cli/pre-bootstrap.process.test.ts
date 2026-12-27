@@ -11,8 +11,8 @@ import { listDirectoryTreeStrictSync } from "../../infra/directory-walk.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
-const runtimeParent = fs.realpathSync(tempDirs.make("aurotrone-selection-runtime-"));
-const childTempDir = fs.realpathSync(tempDirs.make("aurotrone-selection-tmp-"));
+const runtimeParent = fs.realpathSync(tempDirs.make("max-selection-runtime-"));
+const childTempDir = fs.realpathSync(tempDirs.make("max-selection-tmp-"));
 
 beforeEach(() => {
   fs.rmSync(path.join(runtimeParent, "runtime"), { recursive: true, force: true });
@@ -37,7 +37,7 @@ function createFixture(prefix: string) {
   const root = fs.realpathSync(tempDirs.make(prefix));
   const stateDir = path.join(root, "state");
   fs.mkdirSync(stateDir);
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   return {
     root,
     stateDir,
@@ -50,12 +50,12 @@ function createFixture(prefix: string) {
       TMP: childTempDir,
       HOME: root,
       USERPROFILE: root,
-      AUROTRONE_HOME: root,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_WORKSPACE_DIR: path.join(root, "workspace"),
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
+      MAX_HOME: root,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_WORKSPACE_DIR: path.join(root, "workspace"),
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
     },
   };
 }
@@ -63,8 +63,8 @@ function createFixture(prefix: string) {
 function cliEnv(root: string, env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return {
     ...env,
-    AUROTRONE_HIDE_BANNER: "1",
-    AUROTRONE_GATEWAY_TOKEN: "synthetic-startup-allowance-token",
+    MAX_HIDE_BANNER: "1",
+    MAX_GATEWAY_TOKEN: "synthetic-startup-allowance-token",
     XDG_CONFIG_HOME: path.join(root, "xdg-config"),
     XDG_DATA_HOME: path.join(root, "xdg-data"),
     XDG_STATE_HOME: path.join(root, "xdg-state"),
@@ -77,7 +77,7 @@ function cliEnv(root: string, env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 function gatewayRunCliScript(args: string[]): string {
   return `
       import { registerHooks } from "node:module";
-      const calls = globalThis[Symbol.for("aurotrone.test.startupAllowanceCalls")] = [];
+      const calls = globalThis[Symbol.for("max.test.startupAllowanceCalls")] = [];
       registerHooks({
         resolve(specifier, context, nextResolve) {
           if (specifier === "./run.js" && /\\/cli\\/gateway-cli\\/run-command\\.(?:ts|js)$/.test(context.parentURL ?? "")) {
@@ -85,7 +85,7 @@ function gatewayRunCliScript(args: string[]): string {
               shortCircuit: true,
               url: "data:text/javascript," + encodeURIComponent(
                 'export async function runGatewayCommand(opts) {' +
-                'globalThis[Symbol.for("aurotrone.test.startupAllowanceCalls")].push({' +
+                'globalThis[Symbol.for("max.test.startupAllowanceCalls")].push({' +
                 'dev: opts.dev === true, allowUnconfigured: opts.allowUnconfigured === true }); }'
               ),
             };
@@ -95,7 +95,7 @@ function gatewayRunCliScript(args: string[]): string {
       });
       const { runCli } = await import("./src/cli/run-main.ts");
       const { ExitError } = await import("./src/runtime.ts");
-      process.argv = [process.execPath, "aurotrone", "gateway", "run", ...${JSON.stringify(args)}];
+      process.argv = [process.execPath, "max", "gateway", "run", ...${JSON.stringify(args)}];
       try {
         await runCli(process.argv);
       } catch (error) {
@@ -118,7 +118,7 @@ describe("Gateway config selection before migration admission", () => {
   it.each(["lean", "standard"] as const)(
     "selects %s before startup admission creates core workers",
     async (profile) => {
-      const { configPath, env, options } = createFixture("aurotrone-startup-resources-");
+      const { configPath, env, options } = createFixture("max-startup-resources-");
       writeJson(configPath, {
         gateway: { mode: "local", resources: { profile } },
         plugins: { enabled: false },
@@ -146,15 +146,15 @@ describe("Gateway config selection before migration admission", () => {
   );
 
   it("refuses ambiguous legacy text keys without changing database bytes or references", async () => {
-    const { root, configPath, env, options } = createFixture("aurotrone-startup-key-conflict-");
+    const { root, configPath, env, options } = createFixture("max-startup-key-conflict-");
     writeJson(configPath, { gateway: { mode: "local" }, plugins: { enabled: false } });
     const seeded = await runIsolatedModuleScript(
       cliEnv(root, env),
       `
       // Load the state owner inside the isolated native process, not the Vitest module graph.
-      const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } = await import("./src/state/aurotrone-state-db.ts");
-      const { AUROTRONE_STATE_SCHEMA_VERSION } = await import("./src/state/aurotrone-schema-versions.ts");
-      const database = openAurotroneStateDatabase();
+      const { openMaxStateDatabase, closeMaxStateDatabaseAsync } = await import("./src/state/max-state-db.ts");
+      const { MAX_STATE_SCHEMA_VERSION } = await import("./src/state/max-schema-versions.ts");
+      const database = openMaxStateDatabase();
       // Visit the reference first so refusal must roll back an already completed conversion.
       database.db.exec(\`
         CREATE TABLE legacy_references (
@@ -163,11 +163,11 @@ describe("Gateway config selection before migration admission", () => {
         CREATE TABLE legacy_parents (parent_key TEXT PRIMARY KEY, label TEXT);
         INSERT INTO legacy_parents VALUES (X'61', 'blob parent'), ('a', 'text parent');
         INSERT INTO legacy_references VALUES (X'61');
-        PRAGMA user_version = \${AUROTRONE_STATE_SCHEMA_VERSION - 1};
+        PRAGMA user_version = \${MAX_STATE_SCHEMA_VERSION - 1};
         PRAGMA wal_checkpoint(TRUNCATE);
       \`);
       const pathname = database.path;
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       console.log("__RESULT__" + JSON.stringify({ pathname }));
       `,
       options,
@@ -176,7 +176,7 @@ describe("Gateway config selection before migration admission", () => {
     const before = fs.readFileSync(pathname);
     await expect(
       runIsolatedModuleScript(
-        { ...cliEnv(root, env), AUROTRONE_DEBUG_PROXY_ENABLED: "1" },
+        { ...cliEnv(root, env), MAX_DEBUG_PROXY_ENABLED: "1" },
         gatewayRunCliScript(["--port", "18736"]),
         options,
       ),
@@ -201,7 +201,7 @@ describe("Gateway config selection before migration admission", () => {
   }, 120_000);
 
   it("accepts its startup migration and refuses external drift after the admitted reread", async () => {
-    const { configPath, env, options } = createFixture("aurotrone-startup-owned-config-");
+    const { configPath, env, options } = createFixture("max-startup-owned-config-");
     fs.writeFileSync(
       configPath,
       JSON.stringify({
@@ -222,12 +222,12 @@ describe("Gateway config selection before migration admission", () => {
       // Exercise native startup module loading in the isolated process.
       const { selectGatewayRunEnvironment, prepareGatewayRunBootstrap, recheckGatewayRunBootstrap } = await import("./src/cli/gateway-cli/pre-bootstrap.ts");
       const { runStartupConfigPreflight } = await import("./src/commands/startup-config-preflight.ts");
-      const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } = await import("./src/state/aurotrone-state-db.ts");
+      const { openMaxStateDatabase, closeMaxStateDatabaseAsync } = await import("./src/state/max-state-db.ts");
       const { ExitError } = await import("./src/runtime.ts");
       const runtime = { log() {}, error: console.error, exit(code) { throw new ExitError(code); } };
       const params = { opts: {}, runtime };
-      openAurotroneStateDatabase({ env: process.env });
-      await closeAurotroneStateDatabaseAsync();
+      openMaxStateDatabase({ env: process.env });
+      await closeMaxStateDatabaseAsync();
       if (!await selectGatewayRunEnvironment(params)) throw new Error("selection refused");
       if (!await prepareGatewayRunBootstrap(params)) throw new Error("preparation refused");
       const ready = await runStartupConfigPreflight({
@@ -235,9 +235,9 @@ describe("Gateway config selection before migration admission", () => {
         beforeStatePreparation: (snapshot) => recheckGatewayRunBootstrap({ ...params, snapshot }),
       });
       const admitted = await recheckGatewayRunBootstrap(params);
-      const raw = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8"));
+      const raw = JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8"));
       raw.gateway.mode = "remote";
-      fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify(raw));
+      fs.writeFileSync(process.env.MAX_CONFIG_PATH, JSON.stringify(raw));
       let driftRefused = false;
       try { await recheckGatewayRunBootstrap(params); }
       catch (error) {
@@ -259,7 +259,7 @@ describe("Gateway config selection before migration admission", () => {
   }, 75_000);
 
   it("accepts a Doctor-repaired escaped reference and refuses later config drift", async () => {
-    const { configPath, env, options } = createFixture("aurotrone-startup-reference-repair-");
+    const { configPath, env, options } = createFixture("max-startup-reference-repair-");
     const apiKey = "$${STARTUP_MEMORY_KEY}";
     const original = JSON.stringify({
       agents: { defaults: { memorySearch: { remote: { apiKey } } } },
@@ -281,15 +281,15 @@ describe("Gateway config selection before migration admission", () => {
       const runtime = { log() {}, error: console.error, exit(code) { throw new ExitError(code); } };
       const params = { opts: {}, runtime };
       await runDoctorConfigPreflight({ repairPrefixedConfig: true, migrateState: false });
-      const repairedBytes = fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8");
+      const repairedBytes = fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8");
       if (!await selectGatewayRunEnvironment(params)) throw new Error("selection refused");
       if (!await prepareGatewayRunBootstrap(params)) throw new Error("preparation refused");
       const admitted = await recheckGatewayRunBootstrap(params);
       const selected = await readConfigFileSnapshot();
-      const selectedBytes = fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8");
+      const selectedBytes = fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8");
       const raw = JSON.parse(selectedBytes);
       raw.gateway.mode = "remote";
-      fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify(raw));
+      fs.writeFileSync(process.env.MAX_CONFIG_PATH, JSON.stringify(raw));
       let driftRefused = false;
       try {
         await recheckGatewayRunBootstrap(params);
@@ -330,7 +330,7 @@ describe("Gateway config selection before migration admission", () => {
     "preserves $name through startup without writing config",
     async ({ apiKey, managed, included }) => {
       const { stateDir, configPath, env, options } = createFixture(
-        "aurotrone-managed-env-selection-",
+        "max-managed-env-selection-",
       );
       const providers = {
         minimax: {
@@ -356,7 +356,7 @@ describe("Gateway config selection before migration admission", () => {
           INVOCATION_ID: "repro",
           REPRO_PROVIDER_KEY: "repro-not-a-real-key",
           STALE_KEY: "removed-service-value",
-          AUROTRONE_SERVICE_MANAGED_ENV_KEYS: managed ? "REPRO_PROVIDER_KEY,STALE_KEY" : "STALE_KEY",
+          MAX_SERVICE_MANAGED_ENV_KEYS: managed ? "REPRO_PROVIDER_KEY,STALE_KEY" : "STALE_KEY",
         },
         `
         Object.defineProperty(process, "platform", { value: "linux" });
@@ -398,7 +398,7 @@ describe("Gateway config selection before migration admission", () => {
   ])(
     "prepares recovery safely for $name",
     async ({ name, code }) => {
-      const { stateDir, configPath, env, options } = createFixture("aurotrone-recovery-selection-");
+      const { stateDir, configPath, env, options } = createFixture("max-recovery-selection-");
       const healthy = {
         gateway: { mode: "local" },
         plugins: { enabled: false },
@@ -412,16 +412,16 @@ describe("Gateway config selection before migration admission", () => {
         current = future;
         backup = healthy;
       } else if (name === "future service-mode backup") {
-        backup = { ...future, env: { vars: { AUROTRONE_SERVICE_MARKER: "aurotrone" } } };
+        backup = { ...future, env: { vars: { MAX_SERVICE_MARKER: "max" } } };
       } else if (name === "future backup after config selection changes") {
         const selectedPath = path.join(stateDir, "selected.json");
-        backup = { ...healthy, env: { vars: { AUROTRONE_CONFIG_PATH: selectedPath } } };
+        backup = { ...healthy, env: { vars: { MAX_CONFIG_PATH: selectedPath } } };
         writeJson(selectedPath, clobbered);
         writeJson(`${selectedPath}.bak`, future);
       } else if (name === "discarded clobbered environment") {
         current = {
           ...clobbered,
-          env: { vars: { AUROTRONE_GATEWAY_TOKEN: "discarded-test-token" } },
+          env: { vars: { MAX_GATEWAY_TOKEN: "discarded-test-token" } },
         };
         backup = healthy;
       }
@@ -432,11 +432,11 @@ describe("Gateway config selection before migration admission", () => {
         {
           ...process.env,
           ...env,
-          AUROTRONE_CONFIG_PATH: undefined,
-          AUROTRONE_SERVICE_MARKER: undefined,
-          AUROTRONE_GATEWAY_TOKEN: undefined,
-          AUROTRONE_PROXY_ACTIVE: "1",
-          AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS:
+          MAX_CONFIG_PATH: undefined,
+          MAX_SERVICE_MARKER: undefined,
+          MAX_GATEWAY_TOKEN: undefined,
+          MAX_PROXY_ACTIVE: "1",
+          MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS:
             name === "future service-mode backup" ? "1" : undefined,
         },
         `
@@ -453,8 +453,8 @@ describe("Gateway config selection before migration admission", () => {
           code = error.code;
         }
         process.stdout.write("__RESULT__" + JSON.stringify({ code,
-          tokenPresent: Boolean(process.env.AUROTRONE_GATEWAY_TOKEN),
-          proxyRetained: process.env.AUROTRONE_PROXY_ACTIVE === "1",
+          tokenPresent: Boolean(process.env.MAX_GATEWAY_TOKEN),
+          proxyRetained: process.env.MAX_PROXY_ACTIVE === "1",
         }) + "\\n");
       `,
         options,
@@ -473,7 +473,7 @@ describe("Gateway config selection before migration admission", () => {
     "preserves every state artifact with backup=%s",
     async (withBackup) => {
       const { root, stateDir, configPath, env, options } = createFixture(
-        "aurotrone-readonly-bootstrap-",
+        "max-readonly-bootstrap-",
       );
       const plugins = {
         enabled: false,
@@ -497,8 +497,8 @@ describe("Gateway config selection before migration admission", () => {
       const inheritedEnv = {
         ...process.env,
         ...env,
-        AUROTRONE_TEST_FAST: "1",
-        AUROTRONE_GATEWAY_STARTUP_TRACE: "1",
+        MAX_TEST_FAST: "1",
+        MAX_GATEWAY_STARTUP_TRACE: "1",
       };
       const result = await runIsolatedModuleScript(
         inheritedEnv,
@@ -541,17 +541,17 @@ describe("Gateway config selection before migration admission", () => {
   ])(
     "applies CLI startup admission for %j (exit %i)",
     async (args, code, error, plugin) => {
-      const { root, configPath, env, options } = createFixture("aurotrone-startup-admission-");
+      const { root, configPath, env, options } = createFixture("max-startup-admission-");
       if (plugin) {
         const pluginDir = path.join(root, "plugins", plugin);
         fs.mkdirSync(pluginDir, { recursive: true });
         writeJson(path.join(pluginDir, "package.json"), {
-          name: `@aurotrone/${plugin}`,
+          name: `@max/${plugin}`,
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.js"] },
+          max: { extensions: ["./index.js"] },
         });
         fs.writeFileSync(path.join(pluginDir, "index.js"), "export default {};\n");
-        writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
+        writeJson(path.join(pluginDir, "max.plugin.json"), {
           id: plugin,
           configSchema: {
             type: "object",

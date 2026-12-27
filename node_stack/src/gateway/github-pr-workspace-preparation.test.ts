@@ -3,7 +3,7 @@ import { interruptCanonicalWorkspaceAcceptance, bindFixtureRuntime, admitSharedP
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isNodeError } from "@aurotrone/fs-safe/path";
+import { isNodeError } from "@max/fs-safe/path";
 import { describe, expect, it, vi } from "vitest";
 import * as sandboxBackend from "../agents/sandbox/backend.js";
 import { resolveSandboxContext } from "../agents/sandbox/context.js";
@@ -11,7 +11,7 @@ import { acquireSandboxGatewayOwner } from "../agents/sandbox/registry.test-supp
 import { ensureEmptyWorktreeSource } from "../agents/worktrees/empty-source.js";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { removeSessionMember } from "../config/sessions/session-sharing-store.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
 import {
   commandResult,
   installGitHubPublicationTestHarness,
@@ -223,13 +223,13 @@ describe("existing PR preparation through the registered agent action", () => {
             host: "github.com",
             number: 7,
             base: {
-              repository: "aurotrone/aurotrone",
+              repository: "max/Max",
               repositoryId: 10,
               branch: baseBranch,
               commit: f.pr.base.sha,
             },
             head: {
-              repository: fork ? "contributor/aurotrone" : "aurotrone/aurotrone",
+              repository: fork ? "contributor/max" : "max/Max",
               repositoryId: fork ? 20 : 10,
               branch: "topic/existing",
               commit: f.headCommit,
@@ -257,7 +257,7 @@ describe("existing PR preparation through the registered agent action", () => {
       expect(await f.git("rev-parse", "ORIG_HEAD")).toBe(originalHead);
       expect(await f.guestGit("rev-parse", "HEAD")).toBe(originalGuestHead);
       expect(await f.guestGit("symbolic-ref", "HEAD")).toBe(guestBranch);
-      expect(await f.guestGit("rev-parse", "refs/aurotrone/review-base")).toBe(f.commonAncestor);
+      expect(await f.guestGit("rev-parse", "refs/max/review-base")).toBe(f.commonAncestor);
       expect(
         (await f.guestGit("diff", "--cached", "--name-only", f.commonAncestor)).split("\n"),
       ).toContain("pr.txt");
@@ -280,7 +280,7 @@ describe("existing PR preparation through the registered agent action", () => {
         guestUntracked: await fs.readFile(path.join(f.projection, "untracked.txt"), "utf8"),
       });
       const beforeRepeat = await workspaceState();
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       expect(f.readSession().worktree?.githubPullRequest).toEqual(association);
       expect(await f.invoke()).toMatchObject({
         status: "prepared",
@@ -338,7 +338,7 @@ describe("existing PR preparation through the registered agent action", () => {
       ).resolves.toMatchObject({
         status: "failed",
         code: "push_rejected",
-        nextAction: `Aurotrone couldn’t check whether this session includes the pull request’s current commit. Ask the agent to check the pull request at ${f.pr.html_url} against this session.`,
+        nextAction: `Max couldn’t check whether this session includes the pull request’s current commit. Ask the agent to check the pull request at ${f.pr.html_url} against this session.`,
       });
       await expect(
         f.invoke({ action: "refresh_base", pullRequestUrl: undefined }),
@@ -361,7 +361,7 @@ describe("existing PR preparation through the registered agent action", () => {
         }),
       ).rejects.toThrow("without a publication requestId");
       f.pr.number = 8;
-      f.pr.html_url = "https://github.com/aurotrone/aurotrone/pull/8";
+      f.pr.html_url = "https://github.com/max/Max/pull/8";
       await expect(f.invoke()).rejects.toThrow("already continues another PR");
       expect(f.readSession().worktree?.githubPullRequest).toEqual(refreshedAssociation);
       expect(await fs.readFile(path.join(f.projection, "untracked.txt"), "utf8")).toBe(
@@ -412,7 +412,7 @@ describe("existing PR preparation through the registered agent action", () => {
         conflictPaths: [],
         review: { mode: "local", base: f.headCommit },
       });
-      expect(await f.guestGit("rev-parse", "refs/aurotrone/review-base")).toBe(f.headCommit);
+      expect(await f.guestGit("rev-parse", "refs/max/review-base")).toBe(f.headCommit);
       expect(f.readSession().worktree?.githubPullRequest).toMatchObject({
         base: { branch: f.pr.base.ref, commit: f.pr.base.sha },
         head: { commit: acceptedHead },
@@ -438,7 +438,7 @@ describe("existing PR preparation through the registered agent action", () => {
         prune: { idleHours: 0, maxAgeDays: 0 },
         docker: { user: "1000:1000" },
       };
-      using gatewayOwner = acquireSandboxGatewayOwner(process.env.AUROTRONE_STATE_DIR!);
+      using gatewayOwner = acquireSandboxGatewayOwner(process.env.MAX_STATE_DIR!);
       const create = vi
         .spyOn(sandboxBackend, "createSandboxBackend")
         .mockResolvedValue(f.sandbox.backend!);
@@ -872,7 +872,7 @@ describe("existing PR preparation through the registered agent action", () => {
       }
       await f.advanceHead({ "newer-pr.txt": "remote advanced during first import\n" });
       if (!boundRuntime) {
-        await closeAurotroneAgentDatabasesAsync();
+        await closeMaxAgentDatabasesAsync();
       }
       expect(await f.invoke()).toMatchObject({
         status: "prepared",

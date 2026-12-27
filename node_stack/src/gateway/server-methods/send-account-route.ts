@@ -1,11 +1,11 @@
 import { resolveChannelDefaultAccountId } from "../../channels/plugins/helpers.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { validateExplicitMessageAccountSelection } from "../../infra/outbound/message-account-selection.js";
 import { normalizeAccountId } from "../../routing/session-key.js";
 
 export async function resolveMessageOperationAccountRoute(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   plugin: ChannelPlugin;
   accountIds: readonly unknown[];

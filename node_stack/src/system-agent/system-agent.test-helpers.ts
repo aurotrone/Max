@@ -14,7 +14,7 @@ import * as harnessRegistry from "../agents/harness/registry.js";
 import * as modelAuth from "../agents/model-auth.js";
 import { resolveCliRuntimeExecutionProvider } from "../agents/model-runtime-aliases.js";
 import { resolveSimpleCompletionSelectionForAgent } from "../agents/simple-completion-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { resolveInstalledPluginIndexPolicyHash } from "../plugins/installed-plugin-index-policy.js";
 import {
@@ -41,7 +41,7 @@ import {
 } from "./verified-inference.test-support.js";
 
 export async function createSystemAgentSelectedProfileTestBinding(
-  config: AurotroneConfig,
+  config: MaxConfig,
   profileId: string,
   agentHarnessId?: string,
 ) {
@@ -75,10 +75,10 @@ export type SystemAgentPluginMetadataTestSnapshot = {
     params: Parameters<typeof resolvePluginMetadataSnapshot>[0],
   ) => ReturnType<typeof resolvePluginMetadataSnapshot>;
   bindForConfig: (
-    config: AurotroneConfig,
+    config: MaxConfig,
     workspaceDir?: string,
   ) => ReturnType<typeof resolvePluginMetadataSnapshot>;
-  run: <T>(run: () => T, config?: AurotroneConfig) => T;
+  run: <T>(run: () => T, config?: MaxConfig) => T;
 };
 
 export function installSystemAgentClaudeCliBackendTestFixture(): () => void {
@@ -110,7 +110,7 @@ export function installSystemAgentClaudeCliBackendTestFixture(): () => void {
 }
 
 export function createSystemAgentPluginMetadataTestSnapshot(
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
 ): SystemAgentPluginMetadataTestSnapshot {
   const prepared = loadPluginMetadataSnapshot({ config, env: process.env, allowCurrent: false });
   let boundParams: Parameters<typeof resolvePluginMetadataSnapshot>[0] = {
@@ -183,7 +183,7 @@ export function expectSystemAgentAuditRecord(
 }
 
 export async function createSystemAgentVerifiedInferenceTestFixture(
-  config: AurotroneConfig,
+  config: MaxConfig,
   snapshot?: SystemAgentConfigSnapshot,
 ) {
   const routeAgentId = resolveAmbientOwnerAgentId(config);
@@ -256,13 +256,13 @@ export async function createSystemAgentVerifiedInferenceTestFixture(
   const agentHarnessId =
     configuredRoute.runner === "embedded"
       ? configuredRoute.agentHarnessRuntimeOverride === "auto"
-        ? "aurotrone"
+        ? "max"
         : (configuredRoute.agentHarnessRuntimeOverride ?? "codex")
       : undefined;
   const authFingerprint =
     configuredRoute.runner === "cli"
       ? undefined
-      : profileId && agentHarnessId !== "aurotrone"
+      : profileId && agentHarnessId !== "max"
         ? fingerprintResolvedAuthProfileCredential({ profileId, credential, resolvedAuth })
         : fingerprintResolvedProviderAuth(resolvedAuth);
   const harnessMock = vi
@@ -291,9 +291,9 @@ export async function createSystemAgentVerifiedInferenceTestFixture(
     const authProfileOwnerFingerprint = profileId
       ? fingerprintAuthProfileOwnerShape({ profileId, credential })
       : undefined;
-    const resolveRuntimeOwnerFingerprint = (currentConfig: AurotroneConfig) => {
+    const resolveRuntimeOwnerFingerprint = (currentConfig: MaxConfig) => {
       const backend = resolveCliBackendConfig(configuredRoute.provider, currentConfig, {
-        agentId: "aurotrone",
+        agentId: "max",
       });
       if (!backend || backend.id !== runtimeArtifactId) {
         return undefined;
@@ -358,7 +358,7 @@ export async function createSystemAgentVerifiedInferenceTestFixture(
       modelId: configuredRoute.model,
       modelApi:
         configuredRoute.provider === "anthropic" ? "anthropic-messages" : "openai-responses",
-      ...(agentHarnessId === "aurotrone"
+      ...(agentHarnessId === "max"
         ? {}
         : {
             runtimeOwnerKind: "plugin-harness" as const,

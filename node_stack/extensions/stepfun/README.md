@@ -1,12 +1,12 @@
-# Aurotrone StepFun Provider
+# Max StepFun Provider
 
-Official Aurotrone provider plugin for StepFun.
+Official Max provider plugin for StepFun.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/stepfun-provider
-aurotrone gateway restart
+max plugins install @max/stepfun-provider
+max gateway restart
 ```
 
-See <https://docs.aurotrone.ai/providers/stepfun> for setup and configuration.
+See <https://docs.max.ai/providers/stepfun> for setup and configuration.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { setPluginToolMeta } from "../../../plugins/tool-metadata.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import {
@@ -32,7 +32,7 @@ async function plan(
     codeMode?: boolean;
     directory?: boolean;
     allow?: string[] | null;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     configAllow?: string[];
     agentAllow?: string[];
     toolsEnabled?: boolean;
@@ -40,13 +40,13 @@ async function plan(
     effectiveToolsAllow?: string[];
     sandboxed?: boolean;
     clientTools?: typeof clientTools;
-    toolSearch?: NonNullable<AurotroneConfig["tools"]>["toolSearch"];
+    toolSearch?: NonNullable<MaxConfig["tools"]>["toolSearch"];
   } = {},
 ) {
   const visibleTools =
     options.visibleTools ?? (options.codeMode ? undefined : [tool("dispatch_action")]);
   const uncompactedTools = options.uncompactedTools ?? [];
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     ...options.config,
     tools: {
       allow: options.configAllow,
@@ -317,7 +317,7 @@ describe("embedded attempt tool catalog", () => {
     ["an explicit allowlist", { allow: ["read"] }, null],
     ["additive plugin grants", { alsoAllow: ["optional_plugin_tool"] }, null],
     ["a denied command-time request", { allow: ["read"] }, ["read"]],
-  ] satisfies Array<[string, NonNullable<AurotroneConfig["tools"]>, string[] | null]>)(
+  ] satisfies Array<[string, NonNullable<MaxConfig["tools"]>, string[] | null]>)(
     "resolves a deny-all agent under %s",
     async (_name, tools, allow) => {
       const result = await plan({

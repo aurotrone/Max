@@ -39,7 +39,7 @@ function client({ repository, token, api }) {
   if (api) {
     return api;
   }
-  if (repository !== "aurotrone/aurotrone" || !token) {
+  if (repository !== "max/Max" || !token) {
     throw new Error("Invalid main CI evidence context");
   }
   const logs = new Map();
@@ -410,8 +410,8 @@ async function untouched(api, ref, files, signatures) {
     const text = Buffer.from(source.content, "base64").toString("utf8");
     const subjects = new Set([`${posix.dirname(file)}/`]);
     const aliases = new Map();
-    for (const match of text.matchAll(/(["'])(@aurotrone\/([a-z0-9-]+)(?:\/[^"'\\\s]+)?)\1/gu)) {
-      const packageName = `@aurotrone/${match[3]}`;
+    for (const match of text.matchAll(/(["'])(@max\/([a-z0-9-]+)(?:\/[^"'\\\s]+)?)\1/gu)) {
+      const packageName = `@max/${match[3]}`;
       const directory = `packages/${match[3]}/`;
       if (match[2].split("/").some((part) => part === "." || part === "..")) {
         return false;
@@ -438,7 +438,7 @@ async function untouched(api, ref, files, signatures) {
       checkedText = checkedText.replaceAll(alias, resolved);
     }
     if (
-      /["'](?:@[^"'\s]+\/|aurotrone\/|#[^"'\s]+)/u.test(checkedText) ||
+      /["'](?:@[^"'\s]+\/|max\/|#[^"'\s]+)/u.test(checkedText) ||
       /(?:from\s*|import\s*(?:\()?|require\s*\(|(?:vi\s*\.\s*)?(?:mock|doMock|unmock|doUnmock|importActual|importMock)\s*\()\s*["'](?!\.{1,2}\/|node:|vitest["'])/u.test(
         checkedText,
       ) ||

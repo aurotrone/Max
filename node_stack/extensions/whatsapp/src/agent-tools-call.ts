@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import { normalizeE164 } from "aurotrone/plugin-sdk/account-resolution";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
+import { normalizeE164 } from "max/plugin-sdk/account-resolution";
 import {
   createActionGate,
   stringEnum,
   ToolAuthorizationError,
-} from "aurotrone/plugin-sdk/channel-actions";
-import type { AnyAgentTool, AurotronePluginApi } from "aurotrone/plugin-sdk/core";
-import { safeStat } from "aurotrone/plugin-sdk/path-existence-runtime";
-import { mulawToPcm } from "aurotrone/plugin-sdk/realtime-voice";
-import { detectBinary } from "aurotrone/plugin-sdk/setup-tools";
-import { resolveOAuthDir } from "aurotrone/plugin-sdk/state-paths";
-import { shellEscape } from "aurotrone/plugin-sdk/string-normalization-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
-import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
+} from "max/plugin-sdk/channel-actions";
+import type { AnyAgentTool, MaxPluginApi } from "max/plugin-sdk/core";
+import { safeStat } from "max/plugin-sdk/path-existence-runtime";
+import { mulawToPcm } from "max/plugin-sdk/realtime-voice";
+import { detectBinary } from "max/plugin-sdk/setup-tools";
+import { resolveOAuthDir } from "max/plugin-sdk/state-paths";
+import { shellEscape } from "max/plugin-sdk/string-normalization-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
+import { jsonResult } from "max/plugin-sdk/tool-results";
 import { Type, type Static } from "typebox";
 import { resolveWhatsAppAccount } from "./accounts.js";
 import { getWhatsAppConnectionController } from "./connection-controller-runtime-context.js";
@@ -37,7 +37,7 @@ const MEOWCALLER_MAX_DURATION = "65s";
 const activeCallAccounts = new Set<string>();
 
 const NO_WHATSAPP_REQUESTER_REFUSAL =
-  "Aurotrone didn’t run the WhatsApp call tool. This turn has no verified WhatsApp requester to call. Do not retry whatsapp_call in this turn.";
+  "Max didn’t run the WhatsApp call tool. This turn has no verified WhatsApp requester to call. Do not retry whatsapp_call in this turn.";
 
 const WhatsAppCallToolSchema = Type.Object(
   {
@@ -56,7 +56,7 @@ const WhatsAppCallToolSchema = Type.Object(
 
 type WhatsAppCallToolParams = Static<typeof WhatsAppCallToolSchema>;
 
-export function registerWhatsAppCallTool(api: AurotronePluginApi): void {
+export function registerWhatsAppCallTool(api: MaxPluginApi): void {
   api.registerTool(
     (context): AnyAgentTool | null => {
       const cfg =
@@ -133,7 +133,7 @@ export function registerWhatsAppCallTool(api: AurotronePluginApi): void {
               setupShell: process.platform === "win32" ? "PowerShell" : "POSIX shell",
               requiredCommand:
                 "meowcaller notify --store <path> --answer-timeout 45s --max-duration 65s <target> <file>",
-              note: "MeowCaller uses a separate WhatsApp linked-device session; it cannot reuse Aurotrone's Baileys credentials.",
+              note: "MeowCaller uses a separate WhatsApp linked-device session; it cannot reuse Max's Baileys credentials.",
             });
           }
 
@@ -160,7 +160,7 @@ export function registerWhatsAppCallTool(api: AurotronePluginApi): void {
           const linkedSelf = await resolveLinkedWhatsAppSelfE164();
           if (linkedSelf === target) {
             throw new Error(
-              "WhatsApp cannot call the linked account itself; use a dedicated Aurotrone WhatsApp number",
+              "WhatsApp cannot call the linked account itself; use a dedicated Max WhatsApp number",
             );
           }
 
@@ -197,7 +197,7 @@ export function registerWhatsAppCallTool(api: AurotronePluginApi): void {
               Math.ceil(audioDurationMs + MIN_CALL_WINDOW_MS),
             );
             const tempDir = await fs.mkdtemp(
-              path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-whatsapp-call-"),
+              path.join(resolvePreferredMaxTmpDir(), "max-whatsapp-call-"),
             );
             const audioPath = path.join(tempDir, "message.wav");
             try {

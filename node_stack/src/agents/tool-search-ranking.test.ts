@@ -1,4 +1,4 @@
-import { publishRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
+import { publishRuntimeToolInputSchema } from "@max/ai/internal/tool-schema";
 import { afterEach, expect, it, vi } from "vitest";
 import { createStubTool } from "./test-helpers/agent-tool-stubs.js";
 import {
@@ -35,7 +35,7 @@ it("keys prepared text by exact content and order without aliasing raw text", ()
 function entry(partial: Partial<ToolSearchCatalogEntry>): ToolSearchCatalogEntry {
   return {
     id: partial.name ?? "id",
-    source: "aurotrone",
+    source: "max",
     name: "tool",
     description: "",
     tool: {} as never,
@@ -183,7 +183,7 @@ it("never traverses parameters from the untrusted client source", async () => {
 });
 
 it.each([
-  ["aurotrone", true],
+  ["max", true],
   ["mcp", false],
 ] as const)("ranks %s tools by parameter text: %s", async (source, ranked) => {
   const remote = entry({
@@ -354,7 +354,7 @@ it("expands reminder toward schedule/cron", async () => {
   expect(await names(runtime(), "reminder")).toContain("cron_create");
 });
 
-it.each(["aurotrone", "mcp"] as const)(
+it.each(["max", "mcp"] as const)(
   "keeps a %s operation relevant when the query adds context words",
   async (source) => {
     const search = catalogRuntime([

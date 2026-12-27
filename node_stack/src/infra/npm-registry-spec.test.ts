@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  compareAurotroneReleaseVersions,
+  compareMaxReleaseVersions,
   compareSemverStrings,
   formatPrereleaseResolutionError,
   isExactRegistryVersion,
@@ -8,7 +8,7 @@ import {
   isPrereleaseSemverVersion,
   isPrereleaseResolutionAllowed,
   parseRegistryNpmSpec,
-  resolveAurotroneReleaseCohortVersion,
+  resolveMaxReleaseCohortVersion,
   validateRegistryNpmSpec,
 } from "./npm-registry-spec.js";
 
@@ -36,15 +36,15 @@ function parseSpecOrThrow(spec: string) {
 }
 
 describe("npm registry spec validation", () => {
-  it.each(["@aurotrone/voice-call@1.2.3"])("accepts %s", (spec) => {
+  it.each(["@max/voice-call@1.2.3"])("accepts %s", (spec) => {
     expect(validateRegistryNpmSpec(spec)).toBeNull();
   });
 
   it.each([
-    ["@aurotrone/voice-call@^1.2.3", "exact version or dist-tag"],
+    ["@max/voice-call@^1.2.3", "exact version or dist-tag"],
     ["https://npmjs.org/pkg.tgz", "URLs are not allowed"],
-    ["@aurotrone/voice-call@", "missing version/tag after @"],
-    ["@aurotrone/voice-call@../beta", "invalid version/tag"],
+    ["@max/voice-call@", "missing version/tag after @"],
+    ["@max/voice-call@../beta", "invalid version/tag"],
   ])("rejects %s", (spec, expected) => {
     expect(validateRegistryNpmSpec(spec)).toContain(expected);
   });
@@ -76,26 +76,26 @@ describe("npm registry spec parsing helpers", () => {
   );
 
   it.each([["2026.5.3-0", "2026.5.3", null]])(
-    "compares Aurotrone release versions for %s and %s",
+    "compares Max release versions for %s and %s",
     (left, right, expected) => {
-      expect(compareAurotroneReleaseVersions(left, right)).toBe(expected);
+      expect(compareMaxReleaseVersions(left, right)).toBe(expected);
     },
   );
 
   it.each([
     [" 2026.7.1-1 ", "2026.7.1"],
     ["2026.7.1-beta.3", "2026.7.1-beta.3"],
-  ])("resolves the Aurotrone release cohort for %s", (version, expected) => {
-    expect(resolveAurotroneReleaseCohortVersion(version)).toBe(expected);
+  ])("resolves the Max release cohort for %s", (version, expected) => {
+    expect(resolveMaxReleaseCohortVersion(version)).toBe(expected);
   });
 });
 
 describe("npm prerelease resolution policy", () => {
   it.each([
-    ["@aurotrone/voice-call", "1.2.3-beta.1", false],
-    ["@aurotrone/voice-call@latest", "1.2.3-rc.1", false],
-    ["@aurotrone/voice-call@latest", "2026.5.3-1", true],
-    ["@aurotrone/voice-call@1.2.3-beta.1", "1.2.3-beta.1", true],
+    ["@max/voice-call", "1.2.3-beta.1", false],
+    ["@max/voice-call@latest", "1.2.3-rc.1", false],
+    ["@max/voice-call@latest", "2026.5.3-1", true],
+    ["@max/voice-call@1.2.3-beta.1", "1.2.3-beta.1", true],
   ])("decides prerelease resolution for %s -> %s", (spec, resolvedVersion, expected) => {
     expect(
       isPrereleaseResolutionAllowed({
@@ -106,9 +106,9 @@ describe("npm prerelease resolution policy", () => {
   });
 
   it.each([
-    ["@aurotrone/voice-call", "1.2.3-beta.1", `Use "npm:@aurotrone/voice-call@beta"`],
+    ["@max/voice-call", "1.2.3-beta.1", `Use "npm:@max/voice-call@beta"`],
     [
-      "@aurotrone/voice-call@beta",
+      "@max/voice-call@beta",
       "1.2.3-rc.1",
       "Use an explicit prerelease tag or exact prerelease version",
     ],

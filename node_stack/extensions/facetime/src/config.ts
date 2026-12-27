@@ -2,13 +2,13 @@ import {
   isRealtimeVoiceAgentConsultToolPolicy,
   REALTIME_VOICE_AGENT_CONSULT_TOOL_POLICIES,
   type RealtimeVoiceAgentConsultToolPolicy,
-} from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/realtime-voice";
 import {
   asBoolean,
   asRecord,
   normalizeOptionalString,
   normalizeTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 type ProducedFaceTimeConfig = ReturnType<typeof resolveFaceTimeConfig>;
 type OptionalRealtimeFields = "provider" | "model" | "voice" | "instructions";
@@ -18,7 +18,7 @@ export type FaceTimeConfig = Omit<ProducedFaceTimeConfig, "realtime"> & {
 };
 
 const DEFAULT_INSTRUCTIONS = [
-  "You are the realtime voice surface for the configured Aurotrone agent during a private 1:1 FaceTime call.",
+  "You are the realtime voice surface for the configured Max agent during a private 1:1 FaceTime call.",
   "Keep replies concise, natural, and useful for a hands-free voice conversation.",
 ].join(" ");
 

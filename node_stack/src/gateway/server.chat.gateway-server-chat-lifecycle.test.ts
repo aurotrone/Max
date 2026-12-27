@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { type RawData, WebSocket } from "ws";
 import { createDeferred } from "../../test/helpers/promise.js";
@@ -551,7 +551,7 @@ describe("gateway server chat lifecycle", () => {
           expect(notices).toHaveLength(1);
           expect(notices).toMatchObject([
             {
-              aurotroneRunError: {
+              maxRunError: {
                 runId,
                 ...(replayConflict ? { summary: copy, summaryAsTitle: true } : {}),
               },
@@ -663,7 +663,7 @@ describe("gateway server chat lifecycle", () => {
   });
 
   test("agent events include sessionKey and agent.wait preserves lifecycle metadata", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gw-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-gw-"));
     testState.sessionStorePath = path.join(dir, "sessions.json");
     await writeSessionStore({
       entries: {

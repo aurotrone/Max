@@ -1,7 +1,7 @@
 import type { ApiKeyCredential } from "../../../agents/auth-profiles/types.js";
 import { formatCliCommand } from "../../../cli/command-format.js";
 import { quoteCliArg } from "../../../cli/quote-cli-arg.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { hasConfiguredSecretInput, type SecretInput } from "../../../config/types.secrets.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import { resolveManifestDeprecatedProviderAuthChoice } from "../../../plugins/provider-auth-choices.js";
@@ -31,13 +31,13 @@ import { resolveNonInteractiveApiKey } from "../api-keys.js";
 import { applyNonInteractivePluginProviderChoice } from "./auth-choice.plugin-providers.js";
 
 export async function applyNonInteractiveAuthChoice(params: {
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   authChoice: AuthChoice;
   opts: OnboardOptions;
   runtime: RuntimeEnv;
-  baseConfig: AurotroneConfig;
+  baseConfig: MaxConfig;
   target: OnboardingAgentTarget;
-}): Promise<AurotroneConfig | null> {
+}): Promise<MaxConfig | null> {
   const { opts, runtime, baseConfig } = params;
   const reject = (message: string): null => {
     rejectOnboardingOption(opts, runtime, message);
@@ -260,7 +260,7 @@ export async function applyNonInteractiveAuthChoice(params: {
             modelRef: `${result.providerId}/${result.modelId}`,
           });
           return reject(
-            `Replacement credential saved but inactive. Your connection is unchanged. Test and activate it with:\n${formatCliCommand(`aurotrone models auth activate ${quoteCliArg(saved.profile.profileId)} --agent ${quoteCliArg(params.target.agentId)}`)}`,
+            `Replacement credential saved but inactive. Your connection is unchanged. Test and activate it with:\n${formatCliCommand(`max models auth activate ${quoteCliArg(saved.profile.profileId)} --agent ${quoteCliArg(params.target.agentId)}`)}`,
           );
         }
       }

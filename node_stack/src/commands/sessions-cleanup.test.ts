@@ -119,7 +119,7 @@ describe("sessionsCleanupCommand", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     ({ runtime, logs } = makeRuntime());
-    vi.stubEnv("AUROTRONE_GATEWAY_URL", undefined);
+    vi.stubEnv("MAX_GATEWAY_URL", undefined);
     process.exitCode = undefined;
     mocks.runLocalSessionsCleanup.mockImplementation((params) => mocks.runSessionsCleanup(params));
     mocks.loadConfig.mockReturnValue({ session: { store: "/cfg/sessions.json" } });
@@ -176,7 +176,7 @@ describe("sessionsCleanupCommand", () => {
     expect(logs).toHaveLength(1);
     expect(JSON.parse(logs[0] ?? "{}")).toEqual({
       ...applied,
-      storePath: "/resolved/aurotrone-agent.sqlite",
+      storePath: "/resolved/max-agent.sqlite",
     });
     expect(mocks.runSessionsCleanup).toHaveBeenCalledExactlyOnceWith({
       cfg: { session: { store: "/cfg/sessions.json" } },
@@ -191,7 +191,7 @@ describe("sessionsCleanupCommand", () => {
       label: "missing local credentials",
       error: new GatewayCredentialsRequiredError({
         method: "sessions.cleanup",
-        configPath: "/tmp/aurotrone.json",
+        configPath: "/tmp/max.json",
       }),
     },
     {
@@ -220,7 +220,7 @@ describe("sessionsCleanupCommand", () => {
           session: { store: "/cfg/sessions.json" },
         });
       } else {
-        vi.stubEnv("AUROTRONE_GATEWAY_URL", url);
+        vi.stubEnv("MAX_GATEWAY_URL", url);
       }
       const error = new GatewayTransportError({
         kind: "closed",
@@ -242,10 +242,10 @@ describe("sessionsCleanupCommand", () => {
       allAgents: true,
       mode: "enforce",
       dryRun: false,
-      stores: [{ ...gatewayCleanupResult("/gateway/main/aurotrone-agent.sqlite"), appliedCount: 0 }],
+      stores: [{ ...gatewayCleanupResult("/gateway/main/max-agent.sqlite"), appliedCount: 0 }],
       partialError: {
         failingAgentId: "work",
-        failingStorePath: "/gateway/work/aurotrone-agent.sqlite",
+        failingStorePath: "/gateway/work/max-agent.sqlite",
         message: "Session cleanup failed for agent 'work': injected failure",
         lifecycleCommitted: false,
       },
@@ -259,7 +259,7 @@ describe("sessionsCleanupCommand", () => {
   });
 
   it("preserves a Gateway-owned store path in human output", async () => {
-    const remoteStorePath = "C:\\Users\\gateway\\.aurotrone\\aurotrone-agent.sqlite";
+    const remoteStorePath = "C:\\Users\\gateway\\.max\\max-agent.sqlite";
     mocks.callGateway.mockResolvedValue(gatewayCleanupResult(remoteStorePath));
     await cleanup({ enforce: true });
 
@@ -294,7 +294,7 @@ describe("sessionsCleanupCommand", () => {
     await cleanup({ dryRun: true });
 
     for (const text of [
-      "Session store: /resolved/aurotrone-agent.sqlite",
+      "Session store: /resolved/max-agent.sqlite",
       "Planned session actions:",
       "Would prune unreferenced artifacts: 2",
       "Would archive cap overflow: 1",

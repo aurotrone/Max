@@ -1,7 +1,7 @@
-import type { Model } from "aurotrone/plugin-sdk/llm";
-import { streamSimple } from "aurotrone/plugin-sdk/llm";
+import type { Model } from "max/plugin-sdk/llm";
+import { streamSimple } from "max/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { applyExtraParamsToAgent } from "./embedded-agent-runner/extra-params.js";
 import { isLiveTestEnabled } from "./live-test-helpers.js";
 import type { StreamFn } from "./runtime/index.js";
@@ -29,7 +29,7 @@ describeLive("embedded agent extra params (live)", () => {
       maxTokens: 128_000,
     };
 
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           models: {

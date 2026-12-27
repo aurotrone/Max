@@ -13,7 +13,7 @@ it.for(["native", "broker"] as const)(
     if (transport === "broker" && process.platform === "win32") {
       skip();
     }
-    const root = fixture.createTempDir("aurotrone-sqlite-read-retention-");
+    const root = fixture.createTempDir("max-sqlite-read-retention-");
     const result = await fixture.track(
       runNodeScript(
         (workerArgv) => [
@@ -22,7 +22,7 @@ it.for(["native", "broker"] as const)(
           root,
           transport,
         ],
-        { ...process.env, HOME: root, AUROTRONE_STATE_DIR: root, NODE_OPTIONS: "" },
+        { ...process.env, HOME: root, MAX_STATE_DIR: root, NODE_OPTIONS: "" },
         undefined,
         { signal, requireProcessTreeExit: process.platform !== "win32", maxBuffer: 64 * 1024 },
       ),

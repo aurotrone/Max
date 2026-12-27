@@ -1,6 +1,6 @@
 import { sanitizeForLog } from "../../../../packages/terminal-core/src/ansi.js";
 import { resolveAgentWorkspaceDir, tryResolveDefaultAgentId } from "../../../agents/agent-scope.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   normalizePluginId,
   normalizePluginsConfig,
@@ -19,7 +19,7 @@ type SelectorFinding =
   | { kind: "choose"; message: string };
 
 export function findContextEnginePluginIdSelector(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   plugins: readonly PluginManifestRecord[],
 ): SelectorFinding | undefined {
   const selector = cfg.plugins?.slots?.contextEngine?.trim();
@@ -62,7 +62,7 @@ export function findContextEnginePluginIdSelector(
   return { kind: "replace", selector, pluginId: owner.id, engineId };
 }
 
-function isIndependentlyApproved(cfg: AurotroneConfig, pluginId: string): boolean {
+function isIndependentlyApproved(cfg: MaxConfig, pluginId: string): boolean {
   const policy = normalizePluginsConfig(cfg.plugins);
   const key = normalizePluginPolicyId(normalizePluginId(pluginId));
   return (
@@ -71,7 +71,7 @@ function isIndependentlyApproved(cfg: AurotroneConfig, pluginId: string): boolea
   );
 }
 
-function withSelector(cfg: AurotroneConfig, engineId: string): AurotroneConfig {
+function withSelector(cfg: MaxConfig, engineId: string): MaxConfig {
   return {
     ...cfg,
     plugins: { ...cfg.plugins, slots: { ...cfg.plugins?.slots, contextEngine: engineId } },
@@ -79,7 +79,7 @@ function withSelector(cfg: AurotroneConfig, engineId: string): AurotroneConfig {
 }
 
 function loadSelectorFinding(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env?: NodeJS.ProcessEnv,
 ): SelectorFinding | undefined {
   if (!cfg.plugins?.slots?.contextEngine || cfg.plugins.enabled === false) {
@@ -97,9 +97,9 @@ function loadSelectorFinding(
 }
 
 export function maybeRepairContextEnginePluginIdSelector(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env?: NodeJS.ProcessEnv,
-): { config: AurotroneConfig; changes: string[]; warnings?: string[] } {
+): { config: MaxConfig; changes: string[]; warnings?: string[] } {
   const finding = loadSelectorFinding(cfg, env);
   if (!finding) {
     return { config: cfg, changes: [] };
@@ -118,7 +118,7 @@ export function maybeRepairContextEnginePluginIdSelector(
 }
 
 export function collectContextEnginePluginIdSelectorWarnings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   doctorFixCommand: string;
   env?: NodeJS.ProcessEnv;
 }): string[] {

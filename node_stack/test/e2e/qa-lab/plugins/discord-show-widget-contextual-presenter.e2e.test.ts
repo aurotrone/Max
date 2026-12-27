@@ -9,12 +9,12 @@ import {
 } from "node:http";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { resolveAurotroneCrablineChannelDriverSelection } from "@aurotrone/crabline";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { resolveMaxCrablineChannelDriverSelection } from "@max/crabline";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import {
   GatewayClient,
   startGatewayClientWhenEventLoopReady,
-} from "aurotrone/plugin-sdk/gateway-runtime";
+} from "max/plugin-sdk/gateway-runtime";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import {
@@ -226,8 +226,8 @@ async function writeDiscordFetchPreload(root: string): Promise<string> {
   await writeFile(
     preloadPath,
     `const originalFetch = globalThis.fetch.bind(globalThis);
-const loopbackBase = process.env.AUROTRONE_QA_DISCORD_REST_BASE;
-if (!loopbackBase) throw new Error("AUROTRONE_QA_DISCORD_REST_BASE is required");
+const loopbackBase = process.env.MAX_QA_DISCORD_REST_BASE;
+if (!loopbackBase) throw new Error("MAX_QA_DISCORD_REST_BASE is required");
 globalThis.fetch = async (input, init) => {
   const sourceUrl = new URL(input instanceof Request ? input.url : String(input));
   if (sourceUrl.origin === "https://discord.com" && sourceUrl.pathname.startsWith("/api/")) {
@@ -285,9 +285,9 @@ async function invokeTool(
     headers: {
       authorization: `Bearer ${gateway.token}`,
       "content-type": "application/json",
-      "x-aurotrone-account-id": context.accountId,
-      "x-aurotrone-message-channel": context.messageChannel,
-      "x-aurotrone-message-to": context.messageTo,
+      "x-max-account-id": context.accountId,
+      "x-max-message-channel": context.messageChannel,
+      "x-max-message-to": context.messageTo,
     },
     body: JSON.stringify({ tool, sessionKey: DISCORD_SESSION_KEY, args }),
   });
@@ -362,10 +362,10 @@ describe("Discord show_widget contextual presenter process proof", () => {
 
   beforeAll(async () => {
     const startedAt = performance.now();
-    const scratch = tempDirs.make("aurotrone-discord-attachment-e2e-");
+    const scratch = tempDirs.make("max-discord-attachment-e2e-");
     const discordTransport = await createQaCrablineTransportAdapter({
       outputDir: scratch,
-      selection: resolveAurotroneCrablineChannelDriverSelection({ channel: "discord" }),
+      selection: resolveMaxCrablineChannelDriverSelection({ channel: "discord" }),
     });
     cleanups.push(() => discordTransport.cleanupAfterGatewayStop());
     const transportEnv = discordTransport.createRuntimeEnvPatch();
@@ -427,8 +427,8 @@ describe("Discord show_widget contextual presenter process proof", () => {
         ...transportEnv,
         DISCORD_API_URL: `${discord.baseUrl}/api/v10`,
         DISCORD_BOT_TOKEN: undefined,
-        AUROTRONE_QA_DISCORD_REST_BASE: discord.baseUrl,
-        AUROTRONE_SKIP_CANVAS_HOST: undefined,
+        MAX_QA_DISCORD_REST_BASE: discord.baseUrl,
+        MAX_SKIP_CANVAS_HOST: undefined,
       },
       runtimePreloads: [pathToFileURL(preloadPath).href],
     });
@@ -721,7 +721,7 @@ describe("Discord show_widget contextual presenter process proof", () => {
           details: {
             kind: "canvas",
             presentation: { target: "assistant_message" },
-            view: { url: expect.stringContaining("/__aurotrone__/canvas/documents/") },
+            view: { url: expect.stringContaining("/__max__/canvas/documents/") },
           },
         },
       });

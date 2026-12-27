@@ -6,9 +6,9 @@ import {
   encodeMemoryEmbedding,
   ensureMemoryIndexSchema,
   loadSqliteVecExtension,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { readMemoryHostEventRecords } from "aurotrone/plugin-sdk/memory-host-events";
-import { openAurotroneStateDatabase } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { readMemoryHostEventRecords } from "max/plugin-sdk/memory-host-events";
+import { openMaxStateDatabase } from "max/plugin-sdk/plugin-state-test-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
 import {
@@ -176,7 +176,7 @@ async function createCanonicalMemoryIndex(
   kind: "conflicting" | "unrelated" | "matching",
   options: { vectorDims?: number; ftsText?: string } = {},
 ) {
-  openAurotroneStateDatabase({ env });
+  openMaxStateDatabase({ env });
   await fs.mkdir(path.dirname(agentPath), { recursive: true });
   using db = new DatabaseSync(agentPath);
   ensureMemoryIndexSchema({ db, cacheEnabled: true, ftsEnabled: true });
@@ -239,7 +239,7 @@ async function createCanonicalVectorIndex(
   env: NodeJS.ProcessEnv,
   dims: 3 | 4,
 ): Promise<void> {
-  openAurotroneStateDatabase({ env });
+  openMaxStateDatabase({ env });
   await fs.mkdir(path.dirname(agentPath), { recursive: true });
   using db = new DatabaseSync(agentPath, { allowExtension: true });
   ensureMemoryIndexSchema({ db, cacheEnabled: true, ftsEnabled: true });
@@ -334,12 +334,12 @@ describe("memory-core doctor dreaming migration", () => {
     fixture,
     context,
     params: migrationParams,
-  } = useDoctorWorkspace("aurotrone-memory-core-doctor-", resetMemoryCoreStateForTests);
+  } = useDoctorWorkspace("max-memory-core-doctor-", resetMemoryCoreStateForTests);
 
   beforeEach(() => {
     ({ rootDir, workspaceDir, stateDir, env } = fixture);
     legacyPath = path.join(stateDir, "memory", "main.sqlite");
-    agentPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    agentPath = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
     eventPath = path.join(workspaceDir, "memory", ".dreams", "events.jsonl");
   });
 
@@ -728,8 +728,8 @@ describe("memory-core doctor dreaming migration", () => {
     const raw = `${events.map((event) => JSON.stringify(event)).join("\n")}\n`;
     await fs.writeFile(eventPath, raw);
     await eventStore().clear();
-    openAurotroneStateDatabase({ env });
-    const db = new DatabaseSync(path.join(rootDir, "state", "state", "aurotrone.sqlite"));
+    openMaxStateDatabase({ env });
+    const db = new DatabaseSync(path.join(rootDir, "state", "state", "max.sqlite"));
     try {
       db.exec(`CREATE TRIGGER fail_host_import BEFORE INSERT ON plugin_state_entries
         WHEN NEW.namespace = 'memory-host.events' AND json_extract(NEW.value_json, '$.event.query') = 'resume-750'
@@ -1023,7 +1023,7 @@ describe("memory-core doctor dreaming migration", () => {
 
   it("copies shared retired configured legacy sidecars to each configured agent", async () => {
     legacyPath = path.join(stateDir, "memory", "shared.sqlite");
-    const workAgentPath = path.join(stateDir, "agents", "work", "agent", "aurotrone-agent.sqlite");
+    const workAgentPath = path.join(stateDir, "agents", "work", "agent", "max-agent.sqlite");
     await writeLegacyMemorySidecar(legacyPath);
     const config: RawLegacyDoctorConfig = {
       ...legacyMemorySearchConfig({ store: { path: legacyPath } }),

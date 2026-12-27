@@ -1,4 +1,4 @@
-import type { CommandOptions, SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
+import type { CommandOptions, SpawnResult } from "max/plugin-sdk/process-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
 import { createLinuxNodeCommands } from "./commands.js";
@@ -23,12 +23,12 @@ vi.mock("node:fs/promises", async (importOriginal) => {
     },
   };
 });
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/process-runtime")>()),
   runCommandWithTimeout: boundary.runCommand,
 }));
-vi.mock("aurotrone/plugin-sdk/temp-path", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/temp-path")>()),
+vi.mock("max/plugin-sdk/temp-path", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/temp-path")>()),
   withTempWorkspace: async (_options: unknown, run: (workspace: { dir: string }) => unknown) =>
     await run({ dir: "/tmp" }),
 }));

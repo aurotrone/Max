@@ -1,20 +1,20 @@
 ---
 summary: "ClickClack bot-token channel setup and target syntax"
 read_when:
-  - Connecting Aurotrone to a ClickClack workspace
+  - Connecting Max to a ClickClack workspace
   - Testing ClickClack bot identities
 title: "ClickClack"
 ---
 
-ClickClack connects Aurotrone to a self-hosted ClickClack workspace through bot tokens, so an agent appears as a ClickClack bot user. Both independent service bots and user-owned bots work.
+ClickClack connects Max to a self-hosted ClickClack workspace through bot tokens, so an agent appears as a ClickClack bot user. Both independent service bots and user-owned bots work.
 
 ## Quick setup
 
-In ClickClack, open **Workspace settings → Integrations → Aurotrone**, create a
+In ClickClack, open **Workspace settings → Integrations → Max**, create a
 bot using **Setup code (recommended)**, and run the generated command:
 
 ```bash
-aurotrone channels add clickclack --code 'https://clickclack.example.com/#XXXX-XXXX-XXXX'
+max channels add clickclack --code 'https://clickclack.example.com/#XXXX-XXXX-XXXX'
 ```
 
 For separate frontend and API origins or a path-mounted API, ClickClack emits a
@@ -23,11 +23,11 @@ can also pass `--code XXXX-XXXX-XXXX --base-url https://clickclack.example.com`.
 
 The setup code is single-use and expires after 10 minutes. Claims require HTTPS,
 except plain HTTP on loopback addresses such as `localhost` and `127.0.0.1`.
-Aurotrone saves the bot token and workspace settings and verifies the connection.
+Max saves the bot token and workspace settings and verifies the connection.
 A running gateway connects automatically; otherwise start it with
-`aurotrone gateway`.
+`max gateway`.
 
-For guided setup, run `aurotrone onboard`, select ClickClack, and enter the
+For guided setup, run `max onboard`, select ClickClack, and enter the
 server URL, bot token, and workspace.
 
 ### Alternative: manual token
@@ -35,7 +35,7 @@ server URL, bot token, and workspace.
 Choose **Manual token** in ClickClack when you manage the token yourself:
 
 ```bash
-aurotrone channels add clickclack --base-url https://clickclack.example.com --token ccb_... --workspace default
+max channels add clickclack --base-url https://clickclack.example.com --token ccb_... --workspace default
 ```
 
 `--code` cannot be combined with `--token`, `--token-file`, or `--use-env`.
@@ -47,12 +47,12 @@ The default account can read `CLICKCLACK_BOT_TOKEN`. Named accounts must use
 
 ```bash
 export CLICKCLACK_BOT_TOKEN="ccb_..."
-aurotrone channels add clickclack --base-url https://clickclack.example.com --workspace default --use-env
-aurotrone gateway
+max channels add clickclack --base-url https://clickclack.example.com --workspace default --use-env
+max gateway
 ```
 
-Use `aurotrone channels status --probe` for a live credential check; plain
-`aurotrone channels status` does not reopen token files.
+Use `max channels status --probe` for a live credential check; plain
+`max channels status` does not reopen token files.
 
 ## Configuration
 
@@ -112,7 +112,7 @@ use it; browser links keep using `baseUrl`:
 {
   channels: {
     clickclack: {
-      baseUrl: "https://clack.aurotrone.ai",
+      baseUrl: "https://clack.max.ai",
       apiBaseUrl: "http://127.0.0.1:8484",
       token: { source: "env", provider: "default", id: "CLICKCLACK_BOT_TOKEN" },
       workspace: "default",
@@ -124,8 +124,8 @@ use it; browser links keep using `baseUrl`:
 ### Plugin allowlist behavior
 
 With a non-empty `plugins.allow`, channel setup, onboarding,
-`aurotrone plugins enable clickclack`, and
-`aurotrone plugins install @aurotrone/clickclack` add `clickclack` to the list.
+`max plugins enable clickclack`, and
+`max plugins install @max/clickclack` add `clickclack` to the list.
 None of these override `plugins.deny` or `plugins.enabled: false`.
 
 ## Multiple bots
@@ -160,7 +160,7 @@ Each account uses its own bot token and realtime connection.
 
 ## Session discussions
 
-Discussions give each Aurotrone session a dedicated ClickClack channel. The
+Discussions give each Max session a dedicated ClickClack channel. The
 account token needs `channels:write` (included in `bot:admin`, not in the normal
 `bot:write` setup token).
 
@@ -175,7 +175,7 @@ account token needs `channels:write` (included in `bot:admin`, not in the normal
       discussions: {
         enabled: true,
         workspace: "default",
-        controlUrlBase: "https://team.aurotrone.ai",
+        controlUrlBase: "https://team.max.ai",
         section: "Sessions",
       },
     },
@@ -192,7 +192,7 @@ account token needs `channels:write` (included in `bot:admin`, not in the normal
 
 - Opening a discussion creates a **public** ClickClack channel whose name and
   section follow the session label and category.
-- Archiving, resetting, or deleting an Aurotrone session never archives the
+- Archiving, resetting, or deleting an Max session never archives the
   channel. Archive and restore it in ClickClack.
 - Messages in the channel run in a side session under the same agent. It can read
   the main session with `sessions_history` and `session_status`, and uses
@@ -240,7 +240,7 @@ AuroRouter as `X-Request-ID`. A valid realtime `payload.correlation_id` (`A-Z`,
 
 ## Command menu
 
-At gateway startup, each account publishes Aurotrone's native commands to
+At gateway startup, each account publishes Max's native commands to
 ClickClack composer autocomplete. Set `commandMenu: false` on an account to opt
 out. Aliases and skill, plugin, or custom commands are not published.
 
@@ -258,7 +258,7 @@ ClickClack server that supports retry-safe message creation and attachment, plus
 - `GET /api/messages/by-nonce` with
   `X-ClickClack-Message-Nonce: supported` on found and missing results.
 
-On an older server, Aurotrone leaves the delivery unresolved rather than risk a
+On an older server, Max leaves the delivery unresolved rather than risk a
 duplicate. Update ClickClack before enabling media-producing agent replies.
 
 ## Native progress and agent activity rows
@@ -351,8 +351,8 @@ messages follow plain `allowFrom` rules, so `["*"]` admits other bots.
 Explicit targets may carry the `clickclack:` or `cc:` prefix.
 
 ```bash
-aurotrone message send --channel clickclack --target channel:general --message "hello"
-aurotrone message send --channel clickclack --target thread:msg_123 --message "following up"
+max message send --channel clickclack --target channel:general --message "hello"
+max message send --channel clickclack --target thread:msg_123 --message "following up"
 ```
 
 `channels.clickclack.mediaMaxMb` limits each outbound attachment in MiB;

@@ -1,19 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { setImmediate as waitForNextTask } from "node:timers/promises";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { mutateConfigFile } from "aurotrone/plugin-sdk/config-mutation";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { logInfo } from "aurotrone/plugin-sdk/logging-core";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { mutateConfigFile } from "max/plugin-sdk/config-mutation";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { logInfo } from "max/plugin-sdk/logging-core";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
 import {
   danger,
   info,
   success,
   defaultRuntime,
   type RuntimeEnv,
-} from "aurotrone/plugin-sdk/runtime-env";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/runtime-env";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { resolveWhatsAppAccount } from "./accounts.js";
 import { getActiveWebListener } from "./active-listener.js";
 import {
@@ -561,12 +561,12 @@ export async function waitForWebLogin(
     connected: false,
     code: "wait-timeout",
     message:
-      "Aurotrone couldn’t confirm the WhatsApp connection yet. Check again, or get a new QR code if it expired.",
+      "Max couldn’t confirm the WhatsApp connection yet. Check again, or get a new QR code if it expired.",
   };
 }
 
 export async function recordQrLinkedOwner(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   e164: string | null;
 }): Promise<void> {

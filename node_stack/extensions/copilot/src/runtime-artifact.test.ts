@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { RuntimeConnection } from "@microsoft/copilot-sdk";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   captureCopilotRuntimeArtifact,
@@ -89,7 +89,7 @@ describe("Copilot runtime artifacts", () => {
     await fs.writeFile(files.sdkEntry, "export const sdk = 'replacement';");
 
     await expect(validateCopilotRuntimeArtifact(captured.binding)).resolves.toBe(false);
-    await expect(captureCopilotRuntimeArtifact()).rejects.toThrow("Restart Aurotrone");
+    await expect(captureCopilotRuntimeArtifact()).rejects.toThrow("Restart Max");
   });
 
   it("refuses a non-stdio default transport and accepts stdio case-insensitively", async () => {

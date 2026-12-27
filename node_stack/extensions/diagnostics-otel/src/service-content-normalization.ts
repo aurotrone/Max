@@ -1,10 +1,10 @@
-import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { redactSensitiveText } from "max/plugin-sdk/security-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 
 export const MAX_OTEL_CONTENT_ATTRIBUTE_CHARS = 128 * 1024;
 export const MAX_OTEL_CONTENT_ARRAY_ITEMS = 200;
 const MAX_OTEL_ERROR_MESSAGE_CHARS = 4 * 1024;
-const PRELOADED_OTEL_SDK_ENV = "AUROTRONE_OTEL_PRELOADED";
+const PRELOADED_OTEL_SDK_ENV = "MAX_OTEL_PRELOADED";
 
 export function normalizeOtelLogString(value: string, maxChars: number): string {
   const redacted = redactSensitiveText(value);

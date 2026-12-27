@@ -1,5 +1,5 @@
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 
 export const DEFAULT_MAIN_KEY = "main";
 

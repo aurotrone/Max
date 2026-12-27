@@ -1,5 +1,5 @@
-import * as base64 from "@aurotrone/media-core/base64";
-import { FILE_TYPE_SNIFF_MAX_BYTES } from "@aurotrone/media-core/mime";
+import * as base64 from "@max/media-core/base64";
+import { FILE_TYPE_SNIFF_MAX_BYTES } from "@max/media-core/mime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAiTransportHost, runWithAiTransportHost } from "../../packages/ai/src/host.js";
 import { buildAnthropicRequest } from "../../packages/ai/src/transports/anthropic-messages.js";
@@ -10,8 +10,8 @@ import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 
 const [jpeg, png, detect] = vi.hoisted(() => [vi.fn(), vi.fn(), vi.fn()] as const);
 
-vi.mock("@aurotrone/media-core/mime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/media-core/mime")>()),
+vi.mock("@max/media-core/mime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/media-core/mime")>()),
   detectMime: detect,
 }));
 vi.mock("./image-ops.js", async (importOriginal) => ({

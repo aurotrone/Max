@@ -16,7 +16,7 @@ export function expectPairingReplyText(
 ): string {
   const code = params.code ?? extractPairingCode(text);
   expect(text).toContain(
-    "Aurotrone: You need approval to continue.\nShare this pairing code privately with the bot owner.",
+    "Max: You need approval to continue.\nShare this pairing code privately with the bot owner.",
   );
   expect(text).toContain(params.idLine);
   expect(text).toContain("Pairing code:");

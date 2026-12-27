@@ -19,9 +19,9 @@ export function formatInstallationTargetCommand(
     options.env,
   );
   const selectors = [
-    ["AUROTRONE_STATE_DIR", target.stateDir],
-    ["AUROTRONE_CONFIG_PATH", target.configPath],
-    ["AUROTRONE_WORKSPACE_DIR", target.defaultWorkspaceDir],
+    ["MAX_STATE_DIR", target.stateDir],
+    ["MAX_CONFIG_PATH", target.configPath],
+    ["MAX_WORKSPACE_DIR", target.defaultWorkspaceDir],
   ] as const;
   if (!windows) {
     const prefix = selectors.map(([key, value]) => `${key}=${quote(value)}`).join(" ");

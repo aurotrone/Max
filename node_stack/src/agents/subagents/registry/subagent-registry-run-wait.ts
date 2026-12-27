@@ -1,7 +1,7 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
 import { getRuntimeConfig } from "../../../config/config.js";
 import { runWithoutOwnedSessionTranscriptWrites } from "../../../config/sessions/transcript-write-context-store.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { callGateway } from "../../../gateway/call.js";
 import {
   getAgentEventLifecycleGeneration,
@@ -14,8 +14,8 @@ import {
   getGatewayRestartDrainSignal,
   retainGatewayRootWorkAdmissionContinuation,
 } from "../../../process/gateway-work-admission.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import { buildAgentRunTerminalOutcomeFromWaitResult } from "../../agent-run-terminal-outcome.js";
 import { waitForAgentRun } from "../../run-wait.js";
 import { withSubagentOutcomeTiming } from "../announce/subagent-announce-output.js";
@@ -68,7 +68,7 @@ export type SubagentManagerOptions = {
   resumeSubagentRun(runId: string): void;
   clearPendingLifecycleError(runId: string): void;
   clearPendingLifecycleTimeout(runId: string): void;
-  resolveSubagentWaitTimeoutMs(cfg: AurotroneConfig, runTimeoutSeconds?: number): number;
+  resolveSubagentWaitTimeoutMs(cfg: MaxConfig, runTimeoutSeconds?: number): number;
   scheduleSweep(args?: { delayMs?: number }): void;
   resolveSubagentSessionCompletion: typeof resolveSubagentSessionCompletion;
   resolveSubagentSessionStartedAt: typeof resolveSubagentSessionStartedAt;
@@ -104,7 +104,7 @@ export abstract class SubagentWaitManager {
     runId: string,
     expectedEntry: SubagentRunRecord,
     waitTimeoutMs: number,
-    stateContext: AurotroneStateWorkerContext,
+    stateContext: MaxStateWorkerContext,
     lifecycleGeneration: string,
     capWaitToStoredDeadline = false,
   ): Promise<void> => {
@@ -442,7 +442,7 @@ export abstract class SubagentWaitManager {
   ): Promise<void> => {
     const waiting = runWithoutOwnedSessionTranscriptWrites(async () => {
       const lifecycleGeneration = getAgentEventLifecycleGeneration();
-      const stateContext = captureAurotroneStateWorkerContext();
+      const stateContext = captureMaxStateWorkerContext();
       try {
         await this.runSubagentCompletionWait(
           runId,

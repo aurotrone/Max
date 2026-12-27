@@ -2,7 +2,7 @@ import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { parseRegistryNpmSpec, type NpmSpecResolution } from "../infra/npm-registry-spec.js";
 import { resolveCompatibilityHostVersion } from "../version.js";
 import { resolveTrustedOfficialPrereleaseResolution } from "./install-npm-metadata.js";
-import { validateAurotronePackageInstallCompatibility } from "./package-compat.js";
+import { validateMaxPackageInstallCompatibility } from "./package-compat.js";
 import {
   expectedIntegrityForNpmUpdate,
   shouldBypassTrustedOfficialUnchangedNpmCheck,
@@ -41,10 +41,10 @@ export async function prepareNpmPluginUpdateMetadata(params: {
   const currentHostVersion = resolveCompatibilityHostVersion();
   if (
     !params.catalogExpectedIntegrity &&
-    (validateAurotronePackageInstallCompatibility({
+    (validateMaxPackageInstallCompatibility({
       currentHostVersion,
       pluginId: expectedIntegrityMetadata.name ?? params.spec,
-      packageMetadata: expectedIntegrityMetadata.packageAurotrone,
+      packageMetadata: expectedIntegrityMetadata.packageMax,
     }) !== null ||
       (bypassUnchanged && !trustedPrereleaseResolution))
   ) {
@@ -59,10 +59,10 @@ export async function prepareNpmPluginUpdateMetadata(params: {
     expectedIntegrity,
     unchangedEligible:
       !bypassUnchanged &&
-      validateAurotronePackageInstallCompatibility({
+      validateMaxPackageInstallCompatibility({
         currentHostVersion,
         pluginId: params.metadata.name ?? params.spec,
-        packageMetadata: params.metadata.packageAurotrone,
+        packageMetadata: params.metadata.packageMax,
       }) === null,
   };
 }

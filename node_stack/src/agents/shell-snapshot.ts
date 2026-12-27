@@ -3,14 +3,14 @@ import { constants } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { resolveStateDir } from "../config/paths.js";
 import { isDangerousHostInheritedEnvVarName } from "../infra/host-env-security.js";
 import { LruCache } from "../infra/lru-cache.js";
 import { resolveRuntimeProcessEntrypointUrl } from "../infra/runtime-process-url.js";
 import { resolveRuntimeWorkerArgv } from "../infra/runtime-worker-url.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { killProcessTree } from "../process/kill-tree.js";
 import { withChildProcessOperation } from "../process/spawn-diagnostics.js";
 import { spawnPlacedAgentShell } from "../process/spawn-utils.js";
@@ -26,15 +26,15 @@ const SNAPSHOT_VERSION = 1;
 const SNAPSHOT_REFRESH_MS = 5 * 60 * 1000;
 const SNAPSHOT_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
 const SNAPSHOT_CACHE_MAX_ENTRIES = 128;
-const CAPTURE_MARKER = "__AUROTRONE_SHELL_SNAPSHOT_CAPTURE__";
-const ENV_MARKER = "__AUROTRONE_SHELL_SNAPSHOT_ENV__";
-const EXEC_SHELL_SNAPSHOT_ENV = "AUROTRONE_EXEC_SHELL_SNAPSHOT";
+const CAPTURE_MARKER = "__MAX_SHELL_SNAPSHOT_CAPTURE__";
+const ENV_MARKER = "__MAX_SHELL_SNAPSHOT_ENV__";
+const EXEC_SHELL_SNAPSHOT_ENV = "MAX_EXEC_SHELL_SNAPSHOT";
 const SNAPSHOT_SHELLS = new Set(["bash", "zsh"]);
 const SNAPSHOT_DISABLE_VALUES = new Set(["0", "false", "no", "off"]);
 const CAPTURE_ENV_NAMES = new Set([
   ...SHELL_SNAPSHOT_INPUT_ENV_NAMES,
   "HOME",
-  "AUROTRONE_SHELL",
+  "MAX_SHELL",
   "SHELL",
   "USERPROFILE",
   "ZDOTDIR",
@@ -211,7 +211,7 @@ async function validateSnapshot(
 async function captureShellSnapshot(opts: ShellSnapshotWrapOptions): Promise<string | null> {
   const shellName = path.basename(opts.shell);
   const directory = await fs.mkdtemp(
-    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-shell-snapshot-"),
+    path.join(resolvePreferredMaxTmpDir(), "max-shell-snapshot-"),
   );
   try {
     await fs.chmod(directory, 0o700);
@@ -276,8 +276,8 @@ function buildTrustedSnapshotCaptureEnv(
 ): Record<string, string | undefined> {
   const env = buildSnapshotCaptureEnv(process.env);
   env.HOME = getTrustedShellHome();
-  if (opts.env.AUROTRONE_SHELL === "exec") {
-    env.AUROTRONE_SHELL = "exec";
+  if (opts.env.MAX_SHELL === "exec") {
+    env.MAX_SHELL = "exec";
   }
   return env;
 }
@@ -309,7 +309,7 @@ function buildSnapshotFile(
   );
 
   return [
-    "# Aurotrone exec shell snapshot. Generated; do not edit.",
+    "# Max exec shell snapshot. Generated; do not edit.",
     'if [ -n "${BASH_VERSION:-}" ]; then shopt -s expand_aliases 2>/dev/null || true; fi',
     "unalias -a 2>/dev/null || true",
     shellState,

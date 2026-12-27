@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { redactMigrationPlan } from "aurotrone/plugin-sdk/migration";
-import type { MigrationItem } from "aurotrone/plugin-sdk/plugin-entry";
-import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+import { redactMigrationPlan } from "max/plugin-sdk/migration";
+import type { MigrationItem } from "max/plugin-sdk/plugin-entry";
+import { resolvePreferredMaxTmpDir, tempWorkspace } from "max/plugin-sdk/temp-path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resolveHomePath } from "./helpers.js";
 import { buildClaudeMigrationProvider } from "./provider.js";
@@ -115,8 +115,8 @@ function planItemById(items: readonly MigrationItem[], id: string) {
 
 beforeEach(async () => {
   testWorkspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-migrate-claude-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-migrate-claude-",
   });
   root = testWorkspace.dir;
   workspaceDir = path.join(root, "workspace");
@@ -245,8 +245,8 @@ it.runIf(isPosix)("rejects post-plan instruction symlinks", async () => {
   expect(await readText(linkedTarget)).toBe(linkedContent);
 });
 
-it("expands tilde using literal OS home bytes, independent of AUROTRONE_HOME", () => {
-  vi.stubEnv("AUROTRONE_HOME", path.join(path.sep, "tmp", "aurotrone-home"));
+it("expands tilde using literal OS home bytes, independent of MAX_HOME", () => {
+  vi.stubEnv("MAX_HOME", path.join(path.sep, "tmp", "max-home"));
   vi.spyOn(os, "homedir").mockReturnValue("/home/$&user");
   expect(resolveHomePath("~/.claude")).toBe(path.resolve("/home/$&user/.claude"));
 });
@@ -348,7 +348,7 @@ it('rejects bare "~" as a Claude Code auto-memory directory', async () => {
 
 it("rejects Claude Code auto-memory that contains the import destination", async () => {
   const { source } = await memoryFixture(path.join(workspaceDir, "memory"));
-  await expectMemoryPlanError(source, "source and Aurotrone import destination must be separate");
+  await expectMemoryPlanError(source, "source and Max import destination must be separate");
 });
 
 it.runIf(isPosix)("rejects memory destinations symlinked into the source", async () => {

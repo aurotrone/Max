@@ -1,19 +1,19 @@
-import { clampThinkingLevel, resolveOpenAIRequestReasoning } from "aurotrone/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { readConfiguredProviderCatalogEntries } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import { resolveProviderRequestHeaders } from "aurotrone/plugin-sdk/provider-http";
+import { clampThinkingLevel, resolveOpenAIRequestReasoning } from "max/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "max/plugin-sdk/plugin-entry";
+import { readConfiguredProviderCatalogEntries } from "max/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import { resolveProviderRequestHeaders } from "max/plugin-sdk/provider-http";
 import {
   buildProviderReplayFamilyHooks,
   isProxyReasoningUnsupportedModelHint,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { wrapProviderPayloadHook } from "aurotrone/plugin-sdk/provider-stream-shared";
+} from "max/plugin-sdk/provider-model-shared";
+import { wrapProviderPayloadHook } from "max/plugin-sdk/provider-stream-shared";
 import {
   asOptionalRecord,
   normalizeOptionalLowercaseString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { applyKilocodeConfig, KILOCODE_DEFAULT_MODEL_REF } from "./onboard.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { buildKilocodeProvider, buildKilocodeProviderWithDiscovery } from "./provider-catalog.js";
 
 const PROVIDER_ID = "kilocode";
@@ -61,7 +61,7 @@ function wrapKilocodeStream(
       transport: "stream",
       callerHeaders: options?.headers,
       defaultHeaders: {
-        "X-KILOCODE-FEATURE": process.env.KILOCODE_FEATURE?.trim() || "aurotrone",
+        "X-KILOCODE-FEATURE": process.env.KILOCODE_FEATURE?.trim() || "max",
       },
       precedence: "defaults-win",
     });

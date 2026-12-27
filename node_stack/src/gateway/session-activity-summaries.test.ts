@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { backup } from "node:sqlite";
-import { emitModelTransportError } from "@aurotrone/ai/diagnostics";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { emitModelTransportError } from "@max/ai/diagnostics";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, nextEventLoopTurn, withinTest } from "../../test/helpers/promise.js";
 import { observeSqliteReadSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
@@ -35,7 +35,7 @@ import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-ent
 import { assignSessionOwnerInWorker } from "../config/sessions/session-metadata-write.async.js";
 import { addSessionMemberInWorker } from "../config/sessions/session-sharing-store.async.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { registerAgentRunContext, clearAgentRunContext } from "../infra/agent-run-registry.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
@@ -45,12 +45,12 @@ import { PluginInvocationScope } from "../plugins/plugin-invocation-scope.js";
 import { createReplyOperation } from "../sessions/session-controller.js";
 import { runSessionMutation } from "../sessions/session-controller.lifecycle.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import type { DB } from "../state/max-agent-db.generated.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../state/aurotrone-agent-write-admission-state.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../state/max-agent-write-admission-state.js";
 import { prepareCurrentUserProfileIdentity } from "../state/user-profile-reads.js";
 import {
   ensureCanonicalGatewayOwnerProfile,
@@ -59,7 +59,7 @@ import {
 } from "../state/user-profile-writes.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import { expectCollected } from "../test-utils/retention.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { dispatchGatewayRequestInProcess } from "./server-in-process-dispatch.js";
@@ -115,9 +115,9 @@ vi.mock("../config/sessions/session-accessor.sqlite-archive.js", async (importOr
 });
 
 describe("Activity recap lifecycle with the canonical session store", () => {
-  let testState: AurotroneTestState;
+  let testState: MaxTestState;
   let testSignal: AbortSignal;
-  let cfg: AurotroneConfig;
+  let cfg: MaxConfig;
   let service: SessionActivitySummaryService;
   let residentProjection: Awaited<ReturnType<typeof createSessionRowProjection>> | undefined;
   let describeProjection: typeof residentProjection;
@@ -1024,7 +1024,7 @@ describe("Activity recap lifecycle with the canonical session store", () => {
         await deleteSessionEntryLifecycle({
           agentId: "main",
           archiveTranscript: false,
-          storePath: openAurotroneAgentDatabase({ agentId: "main" }).path,
+          storePath: openMaxAgentDatabase({ agentId: "main" }).path,
           target: { canonicalKey: target.key, storeKeys: [target.key] },
         });
       } else {
@@ -1052,7 +1052,7 @@ describe("Activity recap lifecycle with the canonical session store", () => {
       const { completion, start } = holdCompletion();
       await start();
 
-      const database = openAurotroneAgentDatabase({ agentId: scope.agentId });
+      const database = openMaxAgentDatabase({ agentId: scope.agentId });
       const before = read()!;
       const releaseWriter = createDeferred();
       const writerScope = { agentId: scope.agentId, path: database.path };
@@ -1061,7 +1061,7 @@ describe("Activity recap lifecycle with the canonical session store", () => {
         writerScope,
         async () => {
           await releaseWriter.promise;
-          runAurotroneAgentWriteTransaction((current) => {
+          runMaxAgentWriteTransaction((current) => {
             writeSessionEntry(current, target.key, {
               ...before,
               ...(change === "initialization"
@@ -1260,8 +1260,8 @@ describe("Activity recap lifecycle with the canonical session store", () => {
   it("backfills a cold archived transcript through its restoration owner", async () => {
     await messages(2);
     await replaceSessionEntry(scope, { ...read()!, updatedAt: 1, archivedAt: 1 });
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
-    runAurotroneAgentWriteTransaction(
+    const database = openMaxAgentDatabase({ agentId: "main" });
+    runMaxAgentWriteTransaction(
       ({ db }) => {
         executeSqliteQuerySync(
           db,
@@ -1273,7 +1273,7 @@ describe("Activity recap lifecycle with the canonical session store", () => {
       },
       { agentId: "main" },
     );
-    const maintenance: AurotroneConfig = {
+    const maintenance: MaxConfig = {
       agents: { entries: { main: {} } },
       session: {
         store: database.path,
@@ -1361,8 +1361,8 @@ describe("Activity recap lifecycle with the canonical session store", () => {
     await start();
     expect(complete).toHaveBeenCalledTimes(2);
     await mkdir(testState.path("relocated"));
-    const relocatedPath = testState.path("relocated", "aurotrone-agent.sqlite");
-    const originalDatabase = openAurotroneAgentDatabase({ agentId: "main" });
+    const relocatedPath = testState.path("relocated", "max-agent.sqlite");
+    const originalDatabase = openMaxAgentDatabase({ agentId: "main" });
     const originalScope = { ...scope, storePath: originalDatabase.path };
     await backup(requireNativeSqliteDatabase(originalDatabase.db), relocatedPath);
     cfg = { ...cfg, session: { store: relocatedPath } };

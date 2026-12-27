@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">Aurotrone</string>
+    <string name="app_name">Max</string>
     <string name="chat">Chat</string>
     <string name="session">Session</string>
     <string name="model">Model</string>
@@ -45,7 +45,7 @@
     <string name="agent">Agent</string>
     <string name="system">System</string>
     <string name="start_conversation">Start a conversation</string>
-    <string name="start_conversation_detail">Talk or type on your watch. The paired phone sends the message through its authenticated Aurotrone session.</string>
+    <string name="start_conversation_detail">Talk or type on your watch. The paired phone sends the message through its authenticated Max session.</string>
     <string name="current_session">Current session</string>
     <string name="context_label_value" tools:ignore="MissingTranslation">%1$s: %2$s</string>
     <string name="close" tools:ignore="MissingTranslation">Close</string>
@@ -78,11 +78,11 @@
     <string name="phone_ready">Phone ready</string>
     <string name="gateway_connected">Gateway connected</string>
     <string name="gateway_offline">Gateway offline</string>
-    <string name="gateway_offline_detail">Reconnect the Gateway in Aurotrone on the paired phone.</string>
-    <string name="open_phone_app">Open Aurotrone on phone</string>
+    <string name="gateway_offline_detail">Reconnect the Gateway in Max on the paired phone.</string>
+    <string name="open_phone_app">Open Max on phone</string>
     <string name="phone_not_ready_detail">The watch never starts or authenticates the Gateway itself.</string>
     <string name="phone_unavailable">Phone not reachable</string>
-    <string name="phone_unavailable_detail">Keep the paired phone nearby and install the matching Aurotrone app.</string>
+    <string name="phone_unavailable_detail">Keep the paired phone nearby and install the matching Max app.</string>
     <string name="selection_not_found">Selection no longer available</string>
     <string name="message_not_sent">Action not accepted</string>
     <string name="draft" tools:ignore="MissingTranslation">Draft</string>
@@ -101,22 +101,22 @@
     <string name="something_went_wrong">Something went wrong</string>
     <string name="refresh_and_try_again">Refresh the lists and try again.</string>
     <string name="model_catalog_refresh_failed" tools:ignore="MissingTranslation">Some models could not be refreshed. Listed models are still available.</string>
-    <string name="model_catalog_update_required" tools:ignore="MissingTranslation">Update Aurotrone on your phone and Gateway to choose models for this chat.</string>
+    <string name="model_catalog_update_required" tools:ignore="MissingTranslation">Update Max on your phone and Gateway to choose models for this chat.</string>
     <string name="try_again">Try again from the watch.</string>
     <string name="update_required">Update required</string>
-    <string name="update_required_detail">Update Aurotrone on both phone and watch.</string>
+    <string name="update_required_detail">Update Max on both phone and watch.</string>
     <string name="refresh">Refresh</string>
     <string name="retry">Retry</string>
-    <string name="notification_channel_name">Aurotrone replies</string>
+    <string name="notification_channel_name">Max replies</string>
     <string name="notification_reply">Reply</string>
-    <string name="notification_title">Aurotrone reply</string>
+    <string name="notification_title">Max reply</string>
     <string name="notification_reply_failed_title">Reply not sent</string>
     <string name="notification_reply_failed_text">Tap Send again to retry your message.</string>
     <string name="notification_reply_choose_chat" tools:ignore="MissingTranslation">Choose the original chat and enter your reply again.</string>
     <string name="notification_reply_gateway_offline" tools:ignore="MissingTranslation">Reconnect this chat’s Gateway on your phone.</string>
-    <string name="notification_phone_changed_title">Open Aurotrone to reply</string>
+    <string name="notification_phone_changed_title">Open Max to reply</string>
     <string name="notification_phone_changed_text">Your preferred phone changed. Open the app to reload the session before replying.</string>
-    <string name="tile_label">Aurotrone</string>
+    <string name="tile_label">Max</string>
     <string name="tile_description">Open sessions and reply through your paired phone</string>
     <string name="tile_open">OPEN</string>
     <string name="tile_phone_proxy">PHONE PROXY</string>

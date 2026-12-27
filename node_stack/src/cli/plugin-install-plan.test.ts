@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { installedPluginRoot } from "aurotrone/plugin-sdk/test-fixtures";
+import { installedPluginRoot } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
@@ -71,11 +71,11 @@ describe("plugin install plan helpers", () => {
 
   it("trusts exact official external npm packages without remapping the spec", () => {
     const result = resolveCatalogOfficialExternalNpmPackageTrust(
-      "@wecom/wecom-aurotrone-plugin@2026.7.2",
+      "@wecom/wecom-max-plugin@2026.7.2",
     );
 
     expect(result).toEqual({
-      pluginId: "wecom-aurotrone-plugin",
+      pluginId: "wecom-max-plugin",
       expectedIntegrity:
         "sha512-7kqdBIOF3SgDDoBoFtO6jxnxofbYSgbKdxZDNabD0y0jg2xKcVqlXZOOJ9+XQho/QOtIFrnRH2IRnPukFEYwJg==",
       trustedSourceLinkedOfficialInstall: true,
@@ -92,14 +92,14 @@ describe("plugin install plan helpers", () => {
     [
       "rejects npm-spec matches that resolve to a different plugin id",
       "npmSpec",
-      { pluginId: "voice-call", npmSpec: "@aurotrone/voice-call" },
-      { pluginId: "not-voice-call", npmSpec: "@aurotrone/voice-call" },
+      { pluginId: "voice-call", npmSpec: "@max/voice-call" },
+      { pluginId: "not-voice-call", npmSpec: "@max/voice-call" },
     ],
     [
       "rejects plugin-id bundled matches when the catalog npm spec was overridden",
       "pluginId",
       { pluginId: "whatsapp", npmSpec: "@vendor/whatsapp-fork" },
-      { pluginId: "whatsapp", npmSpec: "@aurotrone/whatsapp" },
+      { pluginId: "whatsapp", npmSpec: "@max/whatsapp" },
     ],
   ] as const)("%s", (_name, matchKind, catalog, bundled) => {
     const findBundledSource = vi

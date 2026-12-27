@@ -8,7 +8,7 @@ import {
   runAgentHarnessLlmOutputHook,
   type AgentHarnessAttemptParamsV2,
   type EmbeddedRunAttemptResult,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 
 export function createAgentsApiAttemptHooks(
   params: AgentHarnessAttemptParamsV2,

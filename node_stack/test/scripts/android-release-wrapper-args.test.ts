@@ -9,24 +9,24 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe("Android release shell wrapper arguments", () => {
   it("overrides an inherited Gemfile and survives caller directory changes", () => {
-    const binDir = tempDirs.make("aurotrone-android-fastlane-test-");
+    const binDir = tempDirs.make("max-android-fastlane-test-");
     const tracePath = path.join(binDir, "trace.log");
     const bundle = path.join(binDir, "bundle");
     const fastlane = path.join(binDir, "fastlane");
     writeFileSync(
       bundle,
       "#!/usr/bin/env bash\n" +
-        '[[ "$BUNDLE_GEMFILE" == "$AUROTRONE_FASTLANE_EXPECTED_GEMFILE" ]] || exit 91\n' +
+        '[[ "$BUNDLE_GEMFILE" == "$MAX_FASTLANE_EXPECTED_GEMFILE" ]] || exit 91\n' +
         '[[ "${1:-}" == "_4.0.23_" ]] || exit 92\n' +
         '[[ "${2:-}" != "check" ]] || exit 0\n' +
         '[[ "${2:-}" == "exec" && "${3:-}" == "fastlane" ]] || exit 93\n' +
-        'printf "bundle:%s\\n" "$*" >> "$AUROTRONE_FASTLANE_TEST_TRACE"\n',
+        'printf "bundle:%s\\n" "$*" >> "$MAX_FASTLANE_TEST_TRACE"\n',
     );
     writeFileSync(
       fastlane,
       "#!/usr/bin/env bash\n" +
         '[[ "${1:-}" != "--version" ]] || exit 0\n' +
-        'printf "direct:%s\\n" "$*" >> "$AUROTRONE_FASTLANE_TEST_TRACE"\n',
+        'printf "direct:%s\\n" "$*" >> "$MAX_FASTLANE_TEST_TRACE"\n',
     );
     chmodSync(bundle, 0o755);
     chmodSync(fastlane, 0o755);
@@ -41,8 +41,8 @@ describe("Android release shell wrapper arguments", () => {
         env: {
           ...process.env,
           BUNDLE_GEMFILE: "/tmp/hostile/Gemfile",
-          AUROTRONE_FASTLANE_EXPECTED_GEMFILE: path.join(process.cwd(), "apps/android/Gemfile"),
-          AUROTRONE_FASTLANE_TEST_TRACE: tracePath,
+          MAX_FASTLANE_EXPECTED_GEMFILE: path.join(process.cwd(), "apps/android/Gemfile"),
+          MAX_FASTLANE_TEST_TRACE: tracePath,
           PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ""}`,
         },
         encoding: "utf8",

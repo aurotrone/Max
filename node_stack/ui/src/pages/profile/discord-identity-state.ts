@@ -62,7 +62,7 @@ export class DiscordIdentityState {
     clearTimeout(this.timer);
     if (this.flow) {
       document.cookie =
-        "aurotrone-channel-link-" + this.flow.nonce + "=; Path=/; Max-Age=0; SameSite=Lax";
+        "max-channel-link-" + this.flow.nonce + "=; Path=/; Max-Age=0; SameSite=Lax";
     }
     this.flow = null;
   }
@@ -125,7 +125,7 @@ export class DiscordIdentityState {
     const generation = this.generation;
     const accountId = this.accountId;
     const nonce = crypto.randomUUID();
-    const cookie = "aurotrone-channel-link-" + nonce;
+    const cookie = "max-channel-link-" + nonce;
     document.cookie =
       cookie +
       "=" +

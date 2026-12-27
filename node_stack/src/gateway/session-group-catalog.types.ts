@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SessionMutationTarget } from "./session-mutation-authorization-error.js";
 
 export type SessionGroupRecord = { name: string; position: number };
@@ -24,15 +24,15 @@ export type SessionGroupMembershipSnapshot = {
 
 export type SessionGroupCatalogMutation =
   | { kind: "register"; name: string }
-  | { kind: "put"; names: string[]; sectionOrder?: string[]; cfg: AurotroneConfig }
-  | { kind: "defaults"; name: string; cwd: string | null; worktree: boolean; cfg: AurotroneConfig }
+  | { kind: "put"; names: string[]; sectionOrder?: string[]; cfg: MaxConfig }
+  | { kind: "defaults"; name: string; cwd: string | null; worktree: boolean; cfg: MaxConfig }
   | { kind: "prepare"; name: string; to?: string }
   | {
       kind: "retire";
       name: string;
       to?: string;
       source?: SessionGroupCatalogEntry;
-      cfg: AurotroneConfig;
+      cfg: MaxConfig;
     };
 
 export type SessionGroupCatalogMutationResult = {

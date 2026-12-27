@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "aurotrone/plugin-sdk/process-runtime";
+import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "max/plugin-sdk/process-runtime";
 import { afterEach, assert, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { observeWorkerActivity } from "../../test/helpers/worker-activity.js";
@@ -18,7 +18,7 @@ const executorArtifact = resolveBundledPublicSurfaceLocation({
   dirName: "code-mode-quickjs",
   artifactBasename: "code-mode-executor-api.js",
   preferSource: true,
-  env: { ...process.env, AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions") },
+  env: { ...process.env, MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions") },
 });
 assert(executorArtifact, "QuickJS executor public artifact is unavailable");
 const { codeModeExecutor } = await vi.importActual<{ codeModeExecutor: CodeModeExecutor }>(

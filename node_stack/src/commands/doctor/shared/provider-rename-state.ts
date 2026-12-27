@@ -1,7 +1,7 @@
 import { formatErrorMessage } from "../../../infra/errors.js";
 import type { PluginDoctorCronChange } from "../../../plugins/doctor-contract-module.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../../../state/aurotrone-state-db-async-lifecycle.js";
-import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
+import { getMaxDatabaseMaintenanceScope } from "../../../state/max-state-db-async-lifecycle.js";
+import { resolveMaxStateSqlitePath } from "../../../state/max-state-db.paths.js";
 import { inspectCronJobsForDoctor, repairCronJobsForDoctor } from "../cron/store-repair.js";
 import { rewriteModelRefs } from "./legacy-config-migrations.runtime.models.refs.js";
 import { rewriteProviderModelRef } from "./provider-rename.js";
@@ -37,14 +37,14 @@ export async function maybeRepairProviderRenameCronJobs(params: {
     if (requested.length === 0) {
       return { changes: [], warnings: [] };
     }
-    const maintenance = getAurotroneDatabaseMaintenanceScope();
+    const maintenance = getMaxDatabaseMaintenanceScope();
     if (!maintenance?.ownsSchemaMaintenance) {
       throw new Error(
-        'Cron provider rename requires Doctor maintenance. Run "aurotrone doctor --fix".',
+        'Cron provider rename requires Doctor maintenance. Run "max doctor --fix".',
       );
     }
     const assertCurrent = () => {
-      maintenance.assertDatabaseAccess(resolveAurotroneStateSqlitePath(env));
+      maintenance.assertDatabaseAccess(resolveMaxStateSqlitePath(env));
     };
     const result = await repairCronJobsForDoctor(
       { env },

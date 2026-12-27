@@ -13,11 +13,11 @@ import * as recoveryStore from "../infra/update-run-recovery-store.js";
 import { updateRunWarningMessages } from "../infra/update-run-step.js";
 import { closeDefaultRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import * as recordCommit from "./install-record-commit.js";
 import { hashJson } from "./installed-plugin-index-hash.js";
 import { normalizeInstallRecordMap } from "./installed-plugin-index-install-records.js";
@@ -52,14 +52,14 @@ import {
 afterEach(() => vi.restoreAllMocks());
 import { config, fence, generation, packageName } from "./update-cohort-recovery.test-support.js";
 
-function updateVersions(state: AurotroneTestState) {
+function updateVersions(state: MaxTestState) {
   return {
     from: { root: state.root, nodePath: process.execPath, version: "2026.10.9", buildId: "old" },
     to: { root: state.root, nodePath: process.execPath, version: "2026.10.10", buildId: "new" },
   };
 }
 
-async function beginPayloadRecovery(state: AurotroneTestState) {
+async function beginPayloadRecovery(state: MaxTestState) {
   const { runId } = createUpdateRun({ trigger: "cli" }, { env: state.env });
   const pair = await beginUpdatePluginCohort({
     runId,
@@ -71,7 +71,7 @@ async function beginPayloadRecovery(state: AurotroneTestState) {
   return { runId, pair };
 }
 
-async function fixture(state: AurotroneTestState) {
+async function fixture(state: MaxTestState) {
   await state.writeConfig(config);
   const original = generation(state, "1.0.0");
   const middle = generation(state, "2.0.0");
@@ -156,7 +156,7 @@ async function fixture(state: AurotroneTestState) {
       operation,
     );
   async function expectRollbackAfterReopen() {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await settle();
     expect(await readPersistedInstalledPluginIndexInstallRecordsAsync({ env: state.env })).toEqual({
       fixture: original.record,
@@ -182,8 +182,8 @@ async function fixture(state: AurotroneTestState) {
 it.each([false, true])(
   "restores the original record once without removed intermediate generations (latest removed=%s)",
   async (removeLatest) => {
-    await withAurotroneTestState(
-      { label: "cohort-cumulative-records", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+    await withMaxTestState(
+      { label: "cohort-cumulative-records", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const f = await fixture(state);
         f.begin();
@@ -215,7 +215,7 @@ it.each([false, true])(
           recoveryStore.loadPluginCohortRecovery(f.runId, { env: state.env })?.cohort
             .settledPublications,
         ).toBe(2);
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         await f.settle();
         await f.settle();
         expect(commit).toHaveBeenCalledTimes(1);
@@ -233,8 +233,8 @@ it.each([false, true])(
 );
 
 it("collects unpublished snapshots without retiring an unrelated saved cohort", async () => {
-  await withAurotroneTestState(
-    { label: "cohort-unpublished-snapshot", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+  await withMaxTestState(
+    { label: "cohort-unpublished-snapshot", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const f = await fixture(state);
       const snapshot = await preparePluginSourceSnapshot({
@@ -270,8 +270,8 @@ it("collects unpublished snapshots without retiring an unrelated saved cohort", 
 it.each(["records", "same-record", "successor"] as const)(
   "restores exact snapshot metadata through cohort rollback (%s)",
   async (mode) => {
-    await withAurotroneTestState(
-      { label: "cohort-source-snapshots", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+    await withMaxTestState(
+      { label: "cohort-source-snapshots", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const f = await fixture(state);
         const digests = { contentDigest: "c".repeat(64), dependencyClosureDigest: "d".repeat(64) };
@@ -461,8 +461,8 @@ it.each(["records", "same-record", "successor"] as const)(
 );
 
 it("refuses a corrupt publication chain before cumulative index restore", async () => {
-  await withAurotroneTestState(
-    { label: "cohort-conflicting-records", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+  await withMaxTestState(
+    { label: "cohort-conflicting-records", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const f = await fixture(state);
       f.cohort.publications[1] = {
@@ -490,8 +490,8 @@ it("refuses a corrupt publication chain before cumulative index restore", async 
 it.each(["install record", "package files"] as const)(
   "keeps later %s, restores matching ones and completes rollback",
   async (laterChange) => {
-    await withAurotroneTestState(
-      { label: "cohort-later-record", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+    await withMaxTestState(
+      { label: "cohort-later-record", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const f = await fixture(state);
         const local = (name: string): PluginInstallRecord => {
@@ -539,8 +539,8 @@ it.each(["install record", "package files"] as const)(
 );
 
 it("retires an inactive intermediate generation instead of making it discoverable after rollback", async () => {
-  await withAurotroneTestState(
-    { label: "cohort-intermediate-retention", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+  await withMaxTestState(
+    { label: "cohort-intermediate-retention", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const f = await fixture(state);
       f.begin();
@@ -575,8 +575,8 @@ it("retires an inactive intermediate generation instead of making it discoverabl
 });
 
 it("reopens a cohort after tentative index publication and owned config compensation", async () => {
-  await withAurotroneTestState(
-    { label: "cohort-index-compensation", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+  await withMaxTestState(
+    { label: "cohort-index-compensation", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const f = await fixture(state);
       f.begin();
@@ -617,8 +617,8 @@ it("reopens a cohort after tentative index publication and owned config compensa
 });
 
 it("restores valid install records when the prior index metadata requires regeneration", async () => {
-  await withAurotroneTestState(
-    { label: "cohort-index-metadata", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+  await withMaxTestState(
+    { label: "cohort-index-metadata", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const f = await fixture(state);
       f.begin();
@@ -641,8 +641,8 @@ it("restores valid install records when the prior index metadata requires regene
 });
 
 it("journals owned index-row deletion before reopening cumulative cohort recovery", async () => {
-  await withAurotroneTestState(
-    { label: "cohort-index-deletion", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+  await withMaxTestState(
+    { label: "cohort-index-deletion", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const f = await fixture(state);
       f.begin();
@@ -685,8 +685,8 @@ it("journals owned index-row deletion before reopening cumulative cohort recover
 it.each(["replacement-active", "database-restored", "later-payload"] as const)(
   "preserves an originally missing npm payload baseline (%s)",
   async (stateAtRecovery) => {
-    await withAurotroneTestState(
-      { label: "cohort-original-absence", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+    await withMaxTestState(
+      { label: "cohort-original-absence", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         await state.writeConfig(config);
         const original = generation(state, "1.0.0");
@@ -775,8 +775,8 @@ it.each(["replacement-active", "database-restored", "later-payload"] as const)(
 );
 
 it("keeps a damaged npm payload without package.json as its rollback baseline", async () => {
-  await withAurotroneTestState(
-    { label: "cohort-damaged-payload", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+  await withMaxTestState(
+    { label: "cohort-damaged-payload", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       await state.writeConfig(config);
       const original = generation(state, "1.0.0");

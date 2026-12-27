@@ -1,10 +1,10 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import JSZip from "jszip";
-import { visitQaSqliteTranscriptEvents } from "aurotrone/plugin-sdk/qa-runtime";
-import { resolveStorePath, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { visitQaSqliteTranscriptEvents } from "max/plugin-sdk/qa-runtime";
+import { resolveStorePath, upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { Locator, Page } from "playwright";
 import { expect, it } from "vitest";
 import { transformMessages } from "../../../packages/ai/src/transcript-transform.ts";
@@ -66,14 +66,14 @@ const replayModel: Model<"openai-responses"> = {
 };
 
 type PersistedAssistantMessage = AssistantMessage & {
-  aurotroneDisplayContent?: Array<Record<string, unknown>>;
+  maxDisplayContent?: Array<Record<string, unknown>>;
 };
 
 function startGateway(owner: ReturnType<typeof createQaLiveLaneGateway>) {
   return startControlUiGateway(owner, suite.server.baseUrl, {
     command: {
       executablePath: process.execPath,
-      argsPrefix: [path.join(process.cwd(), "aurotrone.mjs")],
+      argsPrefix: [path.join(process.cwd(), "max.mjs")],
       cwd: process.cwd(),
       usePackagedPlugins: false,
     },
@@ -141,7 +141,7 @@ function imageInHistory(history: unknown): Record<string, unknown> | undefined {
 async function readRawAssistantMessages(stateDir: string): Promise<PersistedAssistantMessage[]> {
   const messages: PersistedAssistantMessage[] = [];
   await visitQaSqliteTranscriptEvents(
-    path.join(stateDir, "agents", "qa", "agent", "aurotrone-agent.sqlite"),
+    path.join(stateDir, "agents", "qa", "agent", "max-agent.sqlite"),
     (eventJson) => {
       const message = (JSON.parse(eventJson) as { message?: unknown }).message;
       if (asOptionalRecord(message)?.role === "assistant") {
@@ -156,7 +156,7 @@ suite.define(() => {
   it("renders recoverable and omitted image history", { timeout: 180_000 }, async () => {
     const env = {
       ...process.env,
-      AUROTRONE_STATE_DIR: path.join(gateway.gateway.tempRoot, "state"),
+      MAX_STATE_DIR: path.join(gateway.gateway.tempRoot, "state"),
     };
     const seed = async (sessionId: string, image: Record<string, unknown>) => {
       const sessionKey = `agent:qa:${sessionId}`;
@@ -221,7 +221,7 @@ suite.define(() => {
       );
       await authenticate(page, gateway.gateway);
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, omittedSessionKey));
-      const visiblePane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+      const visiblePane = page.locator('max-chat-pane[aria-hidden="false"]');
       const card = omittedCard(visiblePane);
       await card.waitFor({ state: "visible" });
       const omittedInteractiveDescendantCount = await card
@@ -231,13 +231,13 @@ suite.define(() => {
       await screenshot(page, "01-omitted-image.png");
 
       await navigateToControlUiSession(page, recoveredSessionKey);
-      const recoveredPane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+      const recoveredPane = page.locator('max-chat-pane[aria-hidden="false"]');
       const preview = recoveredPane.locator("img.chat-message-image");
       await expectLoadedImage(preview);
       expect(await omittedCard(recoveredPane).count()).toBe(0);
       await screenshot(page, "02-recovered-image.png");
       await recoveredPane.locator(".chat-message-image-button").press("Enter");
-      const expanded = page.locator("aurotrone-image-lightbox .image");
+      const expanded = page.locator("max-image-lightbox .image");
       await expectLoadedImage(expanded);
       await screenshot(page, "03-recovered-lightbox.png");
       await page.getByRole("button", { name: "Close image preview" }).click();
@@ -245,7 +245,7 @@ suite.define(() => {
       await expectLoadedImage(preview);
 
       await navigateToControlUiSession(page, retainedSessionKey);
-      const retainedPane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+      const retainedPane = page.locator('max-chat-pane[aria-hidden="false"]');
       const retainedPreview = retainedPane.locator(
         `img.chat-message-image[src="${retainedImageUrl}"]`,
       );
@@ -287,7 +287,7 @@ suite.define(() => {
             HTMLElement & {
               state?: { connected: boolean; sessionKey: string; chatLoading: boolean };
             }
-          >("aurotrone-chat-pane.chat-pane-cache__pane--visible");
+          >("max-chat-pane.chat-pane-cache__pane--visible");
           return (
             pane?.state?.connected === true &&
             pane.state.sessionKey === "agent:qa:main" &&
@@ -320,12 +320,12 @@ suite.define(() => {
         await send(page, "Reply exactly `Session recovered`");
         await healthyReplay(() => history(30), "Session recovered");
         reportPhase("failure-replay-checked");
-        const stateDir = gateway.gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+        const stateDir = gateway.gateway.runtimeEnv.MAX_STATE_DIR;
         if (!stateDir) {
           throw new Error("QA Gateway state directory is unavailable");
         }
         const rawAssistantMessages = await readRawAssistantMessages(stateDir);
-        const hasAttachmentError = (key: "content" | "aurotroneDisplayContent") =>
+        const hasAttachmentError = (key: "content" | "maxDisplayContent") =>
           JSON.stringify(
             rawAssistantMessages.flatMap<unknown>((message) =>
               Array.isArray(message[key]) ? message[key] : [],
@@ -334,7 +334,7 @@ suite.define(() => {
         await screenshot(page, "02-next-turn-result.png");
         const attachmentHistory = {
           modelHistoryHasAttachmentError: hasAttachmentError("content"),
-          displayHistoryHasAttachmentError: hasAttachmentError("aurotroneDisplayContent"),
+          displayHistoryHasAttachmentError: hasAttachmentError("maxDisplayContent"),
         };
         await writeVerdict({
           firstCardText,

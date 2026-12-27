@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { normalizeOptionalString as normalizeTrimmedString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString as normalizeTrimmedString } from "@max/normalization-core/string-coerce";
 import { pruneMapToMaxSize } from "../../infra/map-size.js";
 import { normalizeMessagePresentation } from "../../interactive/payload.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
@@ -17,7 +17,7 @@ import { buildAgentHookContext, type AgentHarnessHookContext } from "./hook-cont
 import { takeHookMessageLoader } from "./lifecycle-hook-messages.js";
 
 const log = createSubsystemLogger("agents/harness");
-const FINALIZE_RETRY_BUDGET_KEY = Symbol.for("aurotrone.pluginFinalizeRetryBudget");
+const FINALIZE_RETRY_BUDGET_KEY = Symbol.for("max.pluginFinalizeRetryBudget");
 const FINALIZE_RETRY_BUDGET_MAX_ENTRIES = 2048;
 
 type AgentHarnessHookRunner = ReturnType<typeof getGlobalHookRunner>;

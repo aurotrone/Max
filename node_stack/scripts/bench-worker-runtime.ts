@@ -6,7 +6,7 @@ import { availableParallelism, cpus } from "node:os";
 import { createHistogram, performance } from "node:perf_hooks";
 import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { getTrackedWorkerLifecycleSnapshot } from "../src/infra/worker-cpu.js";
 import {
   captureRetainedNativeWorkerSource,
@@ -51,7 +51,7 @@ const workerUrl = new URL("./bench-worker-runtime.worker.ts", import.meta.url);
 const taskTimeoutMs = 120_000;
 
 function usage() {
-  return `Aurotrone worker runtime benchmark
+  return `Max worker runtime benchmark
 
 Usage:
   pnpm exec tsx scripts/bench-worker-runtime.ts [options]
@@ -497,7 +497,7 @@ async function main() {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
     scope:
-      "actual Aurotrone pool/host/server; synthetic echo and host replies; not Gateway throughput",
+      "actual Max pool/host/server; synthetic echo and host replies; not Gateway throughput",
     measurement: {
       cold: "first wave creates all configured Workers; includes source-loader/bootstrap, excludes host imports",
       warm: `after cold wave and warmup; includes generation and validation; diagnostics ${options.diagnostics}`,

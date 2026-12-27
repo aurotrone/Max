@@ -2,7 +2,7 @@
 summary: "Cerebras setup (auth + model selection)"
 title: "Cerebras"
 read_when:
-  - You want to use Cerebras with Aurotrone
+  - You want to use Cerebras with Max
   - You need the Cerebras API key env var or CLI auth choice
 ---
 
@@ -13,7 +13,7 @@ for install, auth, and config; Cerebras-specific values are below.
 | Property        | Value                                                            |
 | --------------- | ---------------------------------------------------------------- |
 | Provider id     | `cerebras`                                                       |
-| Package         | `@aurotrone/cerebras-provider`                                    |
+| Package         | `@max/cerebras-provider`                                    |
 | Auth env var    | `CEREBRAS_API_KEY` ([Cerebras Cloud](https://cloud.cerebras.ai)) |
 | Onboarding flag | `--auth-choice cerebras-api-key`                                 |
 | Direct CLI flag | `--cerebras-api-key <key>`                                       |
@@ -24,23 +24,23 @@ for install, auth, and config; Cerebras-specific values are below.
 ## Discovery and pricing
 
 When Cerebras auth is configured and the base URL is the official one,
-Aurotrone reads model limits, capabilities, and prices from
+Max reads model limits, capabilities, and prices from
 [`GET /public/v1/models`](https://inference-docs.cerebras.ai/api-reference/models/public-models)
 without sending your API key, and caches the result for 60 seconds. Cached
 input tokens are billed at the input price. A custom `baseUrl` skips discovery.
 Without a Cerebras credential, the provider stays inactive; the public listing
 does not prove account entitlement.
 
-If discovery fails, Aurotrone uses the bundled offline model,
+If discovery fails, Max uses the bundled offline model,
 `cerebras/gpt-oss-120b` (131,072-token context, 40,960-token max output). With
 `models.mode: "merge"`, onboarding does not copy discovered rows or prices into
 config, so prices stay current; leave `models.providers.cerebras.models` empty
 to keep it that way. With `models.mode: "replace"`, discovery is off and
 onboarding writes the offline seed into config. Models that Cerebras retires
-leave the bundled catalog, but Aurotrone does not rewrite existing explicit
+leave the bundled catalog, but Max does not rewrite existing explicit
 selections.
 
 ## Prompt caching
 
-On the native API, Aurotrone sends a stable `prompt_cache_key` per conversation.
+On the native API, Max sends a stable `prompt_cache_key` per conversation.
 See [Cerebras prompt caching](https://inference-docs.cerebras.ai/capabilities/prompt-caching).

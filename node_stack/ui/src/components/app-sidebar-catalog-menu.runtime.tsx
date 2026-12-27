@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { pathForRoute } from "../app-route-paths.ts";
 import { registerSessionNavigationEnglish } from "../i18n/locales/en-session-navigation.ts";
 import { registerSessionOrganizationSharedEnglish } from "../i18n/locales/en-session-organization-shared.ts";
@@ -149,7 +149,7 @@ export function SidebarCatalogMenu(props: SidebarCatalogMenuProps) {
       trigger={props.trigger}
       lastActive={props.menu.meta}
       canOpenOriginal={
-        props.menu.key.catalogId === "aurotrone"
+        props.menu.key.catalogId === "max"
           ? Boolean(resolveCatalogOriginalUrl(props.menu.originalUrl))
           : undefined
       }

@@ -19,7 +19,7 @@ import {
 import { createPluginRuntime } from "../src/plugins/runtime/index.js";
 import { createPluginRecord } from "../src/plugins/status.test-fixtures.js";
 import { defaultRuntime } from "../src/runtime.js";
-import { closeAurotroneStateDatabaseAsync } from "../src/state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../src/state/max-state-db.js";
 import {
   closeHttpServer,
   listenLoopback,
@@ -55,13 +55,13 @@ const toolContext = {
 };
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-matrix-read-authority-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-matrix-read-authority-"));
   for (const key of Object.keys(process.env).filter((name) => name.startsWith("MATRIX_"))) {
     vi.stubEnv(key, undefined);
   }
@@ -275,7 +275,7 @@ describe("Matrix member info CLI", () => {
     await withHarness("bundled", async (fixture) => {
       setRuntimeConfigSnapshot(fixture.cfg, fixture.cfg);
       const runtime = { log: vi.fn(), error: vi.fn() };
-      const command = new Command().name("aurotrone").exitOverride();
+      const command = new Command().name("max").exitOverride();
       registerMessageCommands(command, {
         programVersion: "test",
         messageChannelOptions: "matrix",

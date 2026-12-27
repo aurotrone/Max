@@ -21,7 +21,7 @@ const allowed = "http://127.0.0.1:11111";
 const denied = "http://127.0.0.2:11111";
 const policy = { dangerouslyAllowPrivateNetwork: true, blockedHostnames: ["127.0.0.2"] };
 
-describe.runIf(process.env.AUROTRONE_BROWSER_RESPONSE_E2E === "1")(
+describe.runIf(process.env.MAX_BROWSER_RESPONSE_E2E === "1")(
   "browser producing-document policy",
   () => {
     it("restores target-cached refs for a labeled screenshot on another Page", async () => {

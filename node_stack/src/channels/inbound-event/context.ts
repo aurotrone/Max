@@ -1,4 +1,4 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import {
   commandTurnKindToSource,
   createCommandTurnContext,

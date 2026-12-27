@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   BROWSER_PROXY_UPLOAD_ENVELOPE,
@@ -8,12 +8,12 @@ import {
 } from "./browser-proxy-envelope.js";
 
 const fixture = vi.hoisted(() => ({ root: "" }));
-vi.mock("aurotrone/plugin-sdk/temp-path", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/temp-path")>()),
-  resolvePreferredAurotroneTmpDir: () => fixture.root,
+vi.mock("max/plugin-sdk/temp-path", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/temp-path")>()),
+  resolvePreferredMaxTmpDir: () => fixture.root,
 }));
-vi.mock("aurotrone/plugin-sdk/text-utility-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/text-utility-runtime")>()),
+vi.mock("max/plugin-sdk/text-utility-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/text-utility-runtime")>()),
   get CONFIG_DIR() {
     return fixture.root;
   },
@@ -25,8 +25,8 @@ let browserPaths: typeof import("./browser/paths.js");
 let uploadDir: string;
 let inboundMediaDir: string;
 const chooser = { method: "POST", path: "/hooks/file-chooser", body: {} };
-const MARKER_CONTENT = "aurotrone-browser-proxy-upload-v1\n";
-const markerPath = (directory: string) => path.join(directory, ".aurotrone-browser-proxy-upload-v1");
+const MARKER_CONTENT = "max-browser-proxy-upload-v1\n";
+const markerPath = (directory: string) => path.join(directory, ".max-browser-proxy-upload-v1");
 type StageRequest = Parameters<typeof uploads.stageBrowserProxyUploadRequest>[0];
 const discard = (staged: Parameters<typeof uploads.discardStagedBrowserProxyUpload>[0]) =>
   uploads.discardStagedBrowserProxyUpload(staged);
@@ -277,7 +277,7 @@ describe("browser proxy upload transport", () => {
   });
 
   it("leaves unrelated proxy requests unchanged", async () => {
-    const body = { paths: ["/tmp/aurotrone/uploads/report.txt"] };
+    const body = { paths: ["/tmp/max/uploads/report.txt"] };
     await expect(prepare(body, { path: "/act" })).resolves.toEqual({ body });
     await expect(stage({ body, path: "/act" })).resolves.toEqual({ body });
   });

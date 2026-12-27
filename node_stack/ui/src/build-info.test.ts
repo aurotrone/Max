@@ -18,7 +18,7 @@ describe("Control UI build info", () => {
       commit: COMMIT,
       buildId: "test",
     });
-    vi.stubGlobal("AUROTRONE_CONTROL_UI_BUILD_INFO", injectedBuildInfo);
+    vi.stubGlobal("MAX_CONTROL_UI_BUILD_INFO", injectedBuildInfo);
     vi.resetModules();
 
     const { CONTROL_UI_BUILD_INFO, controlUiBuildDiffersFrom } = await import("./build-info.ts");
@@ -38,7 +38,7 @@ describe("Control UI build info", () => {
   });
 
   it("normalizes the fallback when no build info is injected", async () => {
-    vi.stubGlobal("AUROTRONE_CONTROL_UI_BUILD_INFO", undefined);
+    vi.stubGlobal("MAX_CONTROL_UI_BUILD_INFO", undefined);
     vi.resetModules();
 
     const { CONTROL_UI_BUILD_INFO } = await import("./build-info.ts");

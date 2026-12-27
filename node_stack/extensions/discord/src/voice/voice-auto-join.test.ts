@@ -83,7 +83,7 @@ defineDiscordVoiceTests(
         beginSpeakerTurn(getSessionEntry(manager));
         await emitFinalRealtimeUserTranscript(
           lastRealtimeBridgeParams(),
-          "Aurotrone, what is the next step?",
+          "Max, what is the next step?",
         );
         expect(agentCommandMock).toHaveBeenCalledOnce();
         states = [];

@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { retryAsync } from "../../packages/retry/src/index.js";
 import { sleepWithAbort } from "../infra/backoff.js";
 import {
@@ -108,7 +108,7 @@ export async function buildPluginControlUi(params: {
     for (const file of files) {
       const existing = await fs.readFile(path.join(outputDir, file.name)).catch(() => null);
       if (!existing?.equals(Buffer.from(file.contents))) {
-        throw new Error("Control UI build is missing or stale. Run aurotrone plugins build.");
+        throw new Error("Control UI build is missing or stale. Run max plugins build.");
       }
     }
     return declaration;

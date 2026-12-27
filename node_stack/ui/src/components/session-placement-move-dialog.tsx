@@ -116,13 +116,13 @@ export function showSessionPlacementTargetDialog(
       })
     : withPromiseModalHost<SessionMoveTarget | null>(undefined, ({ finish, render }) => {
         render(() => (
-          <aurotrone-modal-dialog
+          <max-modal-dialog
             class="session-move-modal"
             label={title}
             onModal-cancel={() => finish(null)}
           >
             {renderSessionPlacementPicker(options, finish)}
-          </aurotrone-modal-dialog>
+          </max-modal-dialog>
         ));
       });
   return result.finally(() => {
@@ -417,14 +417,14 @@ function renderSessionPlacementPicker(
           </p>
         </div>
       </div>
-      <aurotrone-modal-actions class="session-move__actions">
+      <max-modal-actions class="session-move__actions">
         <button type="button" class="btn" onClick={() => finish(null)}>
           {t("common.cancel")}
         </button>
         <button type="submit" class="btn primary" disabled={!selectable()}>
           {t(`sessionsView.${options.mode}SessionAction`)}
         </button>
-      </aurotrone-modal-actions>
+      </max-modal-actions>
     </form>
   );
 }

@@ -1,5 +1,5 @@
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { raceWithTimeout } from "../../../packages/retry/src/index.js";
 import { runExec, spawnCommand } from "../../process/exec.js";
 

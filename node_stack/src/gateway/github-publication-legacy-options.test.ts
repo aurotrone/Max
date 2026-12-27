@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { removeTempDirectoryAsync } from "../infra/sqlite-readonly-location-cleanup.js";
 import { createSqliteSnapshotStagingDirectory } from "../infra/sqlite-snapshot-staging.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { restoreMocksAndGlobals } from "../test-utils/mock-cleanup.js";
 import {
   callPersonalPublicationRpc,
@@ -42,7 +42,7 @@ async function expectOptions(expected: Record<string, unknown>) {
 
 it("reads current receipts while another snapshot retains an earlier launch environment", async () => {
   const directory = await createSqliteSnapshotStagingDirectory(root, false, undefined, true);
-  vi.stubEnv("AUROTRONE_GITHUB_OPTIONS_FIXTURE", "changed-after-staging-allocation");
+  vi.stubEnv("MAX_GITHUB_OPTIONS_FIXTURE", "changed-after-staging-allocation");
   try {
     const row = insertSharedWorktreeReceipt("current-shared");
     await expectOptions({
@@ -64,12 +64,12 @@ it.each([`DROP TABLE ${lifecycleTable}`, `DELETE FROM ${lifecycleTable}`])(
     createGitHubPublicationExecutionStoreFixture("legacy-instance").complete(claimed, {
       requestId: legacy.request_id,
       status: "published",
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       branch: legacy.branch,
-      url: "https://github.com/aurotrone/aurotrone/pull/12",
+      url: "https://github.com/max/Max/pull/12",
       headCommit: NEW_HEAD,
     });
-    const db = openAurotroneStateDatabase().db;
+    const db = openMaxStateDatabase().db;
     db.exec(removeLifecycle);
     await expectOptions({
       shared: { source: "system-configured", accountId: 42, login: "roboauro-bot" },

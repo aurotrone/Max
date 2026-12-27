@@ -1,8 +1,8 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 export const PluginRuntimeCloseRetainedError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginRuntimeCloseRetainedError"),
+  Symbol.for("max.pluginRuntimeCloseRetainedError"),
   () =>
     class RetainedRuntimeError extends Error {
       constructor(cause: unknown) {
@@ -18,7 +18,7 @@ export const PluginRuntimeCloseRetainedError = resolveGlobalSingleton(
 export type PluginRuntimeCloseRetainedError = InstanceType<typeof PluginRuntimeCloseRetainedError>;
 
 export const PluginRuntimeCloseCompletedError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginRuntimeCloseCompletedError"),
+  Symbol.for("max.pluginRuntimeCloseCompletedError"),
   () => class CompletedRuntimeError extends AggregateError {},
 );
 

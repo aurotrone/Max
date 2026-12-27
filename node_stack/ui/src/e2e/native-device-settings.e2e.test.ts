@@ -16,12 +16,12 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts"
 import { installNativeEmbed, installNativeWebChrome } from "./native-nav.test-support.ts";
 
 type DeviceSettingsTestWindow = Window & {
-  __AUROTRONE_NATIVE_DEVICE_SETTINGS__?: NativeDeviceSettingsSnapshot;
+  __MAX_NATIVE_DEVICE_SETTINGS__?: NativeDeviceSettingsSnapshot;
   nativeDeviceSettingsMessages?: unknown[];
   nativeDeviceSettingsReplies?: PromiseWithResolvers<NativeDeviceSettingsSnapshot>[];
 };
 
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 async function installDeviceSettingsBridge(page: Page, snapshot: NativeDeviceSettingsSnapshot) {
   if (snapshot.device.platform === "macos") {
@@ -32,7 +32,7 @@ async function installDeviceSettingsBridge(page: Page, snapshot: NativeDeviceSet
     const replies: PromiseWithResolvers<NativeDeviceSettingsSnapshot>[] = [];
     const nativeWindow = window as DeviceSettingsTestWindow;
     Object.assign(nativeWindow, {
-      __AUROTRONE_NATIVE_DEVICE_SETTINGS__: initial,
+      __MAX_NATIVE_DEVICE_SETTINGS__: initial,
       nativeDeviceSettingsMessages: messages,
       nativeDeviceSettingsReplies: replies,
     });
@@ -40,7 +40,7 @@ async function installDeviceSettingsBridge(page: Page, snapshot: NativeDeviceSet
       configurable: true,
       value: {
         messageHandlers: {
-          aurotroneDeviceSettings: {
+          maxDeviceSettings: {
             postMessage(message: unknown) {
               messages.push(message);
               if (
@@ -53,7 +53,7 @@ async function installDeviceSettingsBridge(page: Page, snapshot: NativeDeviceSet
                 replies.push(reply);
                 return reply.promise;
               }
-              return Promise.resolve(nativeWindow["__AUROTRONE_NATIVE_DEVICE_SETTINGS__"]);
+              return Promise.resolve(nativeWindow["__MAX_NATIVE_DEVICE_SETTINGS__"]);
             },
           },
         },
@@ -72,7 +72,7 @@ async function replyToDeviceSetting(page: Page, snapshot: NativeDeviceSettingsSn
     if (typeof next === "string") {
       reply.reject(new Error(next));
     } else {
-      nativeWindow["__AUROTRONE_NATIVE_DEVICE_SETTINGS__"] = next;
+      nativeWindow["__MAX_NATIVE_DEVICE_SETTINGS__"] = next;
       reply.resolve(next);
     }
   }, snapshot);
@@ -90,18 +90,18 @@ suite.define(() => {
       async ({ page }) => {
         const gateway = await installMockGateway(page, {
           featureMethods: ["voicewake.get", "voicewake.set"],
-          methodResponses: { "voicewake.get": { triggers: ["aurotrone"] } },
+          methodResponses: { "voicewake.get": { triggers: ["max"] } },
           deferredMethods: ["voicewake.set"],
         });
         await page.goto(`${suite.server.baseUrl}settings/talk`);
         const triggers = page.getByRole("textbox", { name: "Trigger words", exact: true });
-        await expect.poll(() => triggers.inputValue()).toBe("aurotrone");
+        await expect.poll(() => triggers.inputValue()).toBe("max");
         await page.clock.install();
         await pauseVirtualClock(page);
         await triggers.fill("retained phrase");
         await gateway.setOnline(false);
         await page.waitForFunction(
-          () => window.aurotroneControlUi?.snapshot().gatewayPhase === "reconnecting",
+          () => window.maxControlUi?.snapshot().gatewayPhase === "reconnecting",
           undefined,
           { polling: 50 },
         );
@@ -109,7 +109,7 @@ suite.define(() => {
         await gateway.setOnline(true);
         await page.clock.resume();
         await page.waitForFunction(
-          () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
+          () => window.maxControlUi?.snapshot().gatewayPhase === "connected",
         );
         await page.locator('a[href="/settings/updates"]').click();
         await page.locator('a[href="/settings/talk"]').click();
@@ -219,7 +219,7 @@ suite.define(() => {
           await installDeviceSettingsBridge(page, snapshot);
           await installMockGateway(page, {
             operatorScopes: ["operator.read"],
-            methodResponses: { "voicewake.get": { triggers: ["aurotrone"] } },
+            methodResponses: { "voicewake.get": { triggers: ["max"] } },
           });
           await page.goto(`${suite.server.baseUrl}settings/talk`);
           const surface = page.locator(".talk-page");
@@ -292,8 +292,8 @@ suite.define(() => {
       async ({ page }) => {
         await installMockGateway(page);
         await page.goto(suite.server.baseUrl + "settings/device/permissions");
-        const surface = page.locator("aurotrone-device-permissions-page");
-        await surface.getByText(/only available inside the Aurotrone app/).waitFor();
+        const surface = page.locator("max-device-permissions-page");
+        await surface.getByText(/only available inside the Max app/).waitFor();
         const link = surface.getByRole("link", { name: "Learn more", exact: true });
         await link.focus();
         await page.keyboard.press("Shift+Tab");
@@ -326,7 +326,7 @@ suite.define(() => {
       async ({ page }) => {
         await installMockGateway(page, { operatorScopes: ["operator.read"] });
         await page.goto(`${suite.server.baseUrl}settings/device`);
-        await page.getByText(/only available inside the Aurotrone app/).waitFor();
+        await page.getByText(/only available inside the Max app/).waitFor();
         if (artifactDir) {
           await page.screenshot({
             animations: "disabled",
@@ -337,7 +337,7 @@ suite.define(() => {
         const snapshot = createTauriDeviceSettingsSnapshot("linux");
         await installDeviceSettingsBridge(page, snapshot);
         await page.reload();
-        const devicePage = page.locator("aurotrone-device-page");
+        const devicePage = page.locator("max-device-page");
         const sharing = devicePage.getByRole("switch", { name: "Desktop sharing", exact: true });
         await expect.poll(() => sharing.isChecked()).toBe(true);
         await devicePage.getByText("Running", { exact: true }).waitFor();
@@ -430,7 +430,7 @@ suite.define(() => {
             .locator(".native-embed-header")
             .getByRole("heading", { name: "This iPhone", exact: true })
             .waitFor();
-          const devicePage = page.locator("aurotrone-device-page");
+          const devicePage = page.locator("max-device-page");
           const appearance = devicePage.getByRole("combobox", { name: "Appearance", exact: true });
           await expect.poll(() => appearance.inputValue()).toBe("system");
           expect(await devicePage.locator(".settings-row__title").allTextContents()).toEqual([
@@ -474,7 +474,7 @@ suite.define(() => {
           await capture("03-ios-appearance-saved");
           await page.locator(".native-embed-header__back").click();
           await list.locator('a[href="/settings/device/permissions"]').click();
-          const permissionsPage = page.locator("aurotrone-device-permissions-page");
+          const permissionsPage = page.locator("max-device-permissions-page");
           const precise = permissionsPage.locator(".settings-row").filter({
             has: page.locator(".settings-row__title").filter({ hasText: /^Precise location$/ }),
           });
@@ -515,7 +515,7 @@ suite.define(() => {
           .filter({ hasText: /^\s*This Mac\s*$/ })
           .waitFor();
         await sidebar.locator('a[href="/settings/device"]').waitFor();
-        const devicePage = page.locator("aurotrone-device-page");
+        const devicePage = page.locator("max-device-page");
         const dockIcon = devicePage.getByRole("switch", { name: "Show Dock icon", exact: true });
         await expect.poll(() => dockIcon.isChecked()).toBe(true);
         expect(await dockIcon.isDisabled()).toBe(false);
@@ -589,7 +589,7 @@ suite.define(() => {
 
         await sidebar.locator('a[href="/settings/device/permissions"]').click();
         await expect.poll(() => new URL(page.url()).pathname).toBe("/settings/device/permissions");
-        const permissionsPage = page.locator("aurotrone-device-permissions-page");
+        const permissionsPage = page.locator("max-device-permissions-page");
         const notifications = permissionsPage.locator(".settings-row").filter({
           has: page.locator(".settings-row__title").filter({ hasText: /^Notifications$/ }),
         });
@@ -622,7 +622,7 @@ suite.define(() => {
         });
         for (const route of ["device", "device/permissions"]) {
           expect((await page.goto(`${suite.server.baseUrl}settings/${route}`))?.status()).toBe(200);
-          await page.getByText(/only available inside the Aurotrone app/).waitFor();
+          await page.getByText(/only available inside the Max app/).waitFor();
           await page.locator('.settings-sidebar__item[href="/settings/devices"]').waitFor();
           expect(
             await page
@@ -645,8 +645,8 @@ suite.define(() => {
         expect(await triggers.isDisabled()).toBe(true);
         const editorWidth = () => triggers.evaluate((el) => el.getBoundingClientRect().width);
         const pendingWidth = await editorWidth();
-        await gateway.resolveDeferred("voicewake.get", { triggers: ["aurotrone"] });
-        await expect.poll(() => triggers.inputValue()).toBe("aurotrone");
+        await gateway.resolveDeferred("voicewake.get", { triggers: ["max"] });
+        await expect.poll(() => triggers.inputValue()).toBe("max");
         expect(await editorWidth()).toBe(pendingWidth);
         await triggers.fill("first phrase");
         await gateway.waitForRequest("voicewake.set");
@@ -692,14 +692,14 @@ suite.define(() => {
         await installDeviceSettingsBridge(page, snapshot);
         await installMockGateway(page, { operatorScopes: ["operator.read"] });
         await page.goto(`${suite.server.baseUrl}settings/device`);
-        const devicePage = page.locator("aurotrone-device-page");
+        const devicePage = page.locator("max-device-page");
         const sidebar = page.locator(".settings-sidebar");
         const profile = devicePage.getByRole("textbox", { name: "Target profile", exact: true });
         const messages = () =>
           page.evaluate(() => (window as DeviceSettingsTestWindow).nativeDeviceSettingsMessages);
         const revisit = async () => {
           await sidebar.locator('a[href="/settings/device/permissions"]').click();
-          await page.locator("aurotrone-device-permissions-page").waitFor();
+          await page.locator("max-device-permissions-page").waitFor();
           await sidebar.locator('a[href="/settings/device"]').click();
           await profile.waitFor();
         };
@@ -777,9 +777,9 @@ suite.define(() => {
 
         snapshot.browser.cookieSync.targetProfile = "external-profile";
         await page.evaluate((next: NativeDeviceSettingsSnapshot) => {
-          (window as DeviceSettingsTestWindow)["__AUROTRONE_NATIVE_DEVICE_SETTINGS__"] = next;
+          (window as DeviceSettingsTestWindow)["__MAX_NATIVE_DEVICE_SETTINGS__"] = next;
           window.dispatchEvent(
-            new CustomEvent("aurotrone:native-device-settings-changed", { detail: next }),
+            new CustomEvent("max:native-device-settings-changed", { detail: next }),
           );
         }, snapshot);
         await expect.poll(() => profile.inputValue()).toBe("external-profile");

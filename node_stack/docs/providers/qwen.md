@@ -1,12 +1,12 @@
 ---
-summary: "Use Qwen Cloud through its Aurotrone plugin"
+summary: "Use Qwen Cloud through its Max plugin"
 read_when:
-  - You want to use Qwen with Aurotrone
+  - You want to use Qwen with Max
   - You have an Alibaba Cloud Token Plan subscription
 title: "Qwen"
 ---
 
-Qwen Cloud is an official external Aurotrone provider plugin with primary id `qwen`. It targets Qwen Cloud / Alibaba DashScope Standard and Coding Plan endpoints, exposes Token Plan as `qwen-token-plan`, keeps `modelstudio` as a compatibility alias, and independently owns Alibaba's documented `bailian-token-plan` custom-provider id.
+Qwen Cloud is an official external Max provider plugin with primary id `qwen`. It targets Qwen Cloud / Alibaba DashScope Standard and Coding Plan endpoints, exposes Token Plan as `qwen-token-plan`, keeps `modelstudio` as a compatibility alias, and independently owns Alibaba's documented `bailian-token-plan` custom-provider id.
 
 | Property               | Value                                      |
 | ---------------------- | ------------------------------------------ |
@@ -29,7 +29,7 @@ The older Coding Plan does not include these models. `qwen3.7-max` and
 `qwen` ships as an official external plugin, not bundled with core. Install it:
 
 ```bash
-aurotrone plugins install @aurotrone/qwen-provider
+max plugins install @max/qwen-provider
 ```
 
 Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -40,10 +40,10 @@ on the next startup. See [Apply changes and inspect](/plugins/manage-plugins#app
 Choose your plan type and follow the setup steps.
 
 If you supply only `QWEN_API_KEY` (or `MODELSTUDIO_API_KEY` / `DASHSCOPE_API_KEY`),
-without `models.providers.qwen.baseUrl`, Aurotrone uses the Global Coding Plan
+without `models.providers.qwen.baseUrl`, Max uses the Global Coding Plan
 endpoint: `https://coding-intl.dashscope.aliyuncs.com/v1`. The environment variable
 name does not select a plan or region. For a Standard pay-as-you-go key, run
-`aurotrone onboard --auth-choice qwen-standard-api-key` or set
+`max onboard --auth-choice qwen-standard-api-key` or set
 `models.providers.qwen.baseUrl` to
 `https://dashscope-intl.aliyuncs.com/compatible-mode/v1`. Explicit endpoint
 configuration takes precedence; use the matching plan and regional key.
@@ -60,13 +60,13 @@ configuration takes precedence; use the matching plan and regional key.
         For the **Global** endpoint:
 
         ```bash
-        aurotrone onboard --auth-choice qwen-api-key
+        max onboard --auth-choice qwen-api-key
         ```
 
         For the **China** endpoint:
 
         ```bash
-        aurotrone onboard --auth-choice qwen-api-key-cn
+        max onboard --auth-choice qwen-api-key-cn
         ```
       </Step>
       <Step title="Set a default model">
@@ -82,7 +82,7 @@ configuration takes precedence; use the matching plan and regional key.
       </Step>
       <Step title="Verify the model is available">
         ```bash
-        aurotrone models list --provider qwen
+        max models list --provider qwen
         ```
       </Step>
     </Steps>
@@ -109,13 +109,13 @@ configuration takes precedence; use the matching plan and regional key.
         For the **Global** endpoint:
 
         ```bash
-        aurotrone onboard --auth-choice qwen-standard-api-key
+        max onboard --auth-choice qwen-standard-api-key
         ```
 
         For the **China** endpoint:
 
         ```bash
-        aurotrone onboard --auth-choice qwen-standard-api-key-cn
+        max onboard --auth-choice qwen-standard-api-key-cn
         ```
       </Step>
       <Step title="Set a default model">
@@ -131,7 +131,7 @@ configuration takes precedence; use the matching plan and regional key.
       </Step>
       <Step title="Verify the model is available">
         ```bash
-        aurotrone models list --provider qwen
+        max models list --provider qwen
         ```
       </Step>
     </Steps>
@@ -158,25 +158,25 @@ configuration takes precedence; use the matching plan and regional key.
         For the **Global / International** endpoint in Singapore:
 
         ```bash
-        aurotrone onboard --auth-choice qwen-token-plan
+        max onboard --auth-choice qwen-token-plan
         ```
 
         For the **China** endpoint in Beijing:
 
         ```bash
-        aurotrone onboard --auth-choice qwen-token-plan-cn
+        max onboard --auth-choice qwen-token-plan-cn
         ```
       </Step>
       <Step title="Verify the provider">
         ```bash
-        aurotrone models list --provider qwen-token-plan
-        aurotrone agent --model qwen-token-plan/qwen3.7-plus --message "Reply with: token plan ready"
+        max models list --provider qwen-token-plan
+        max agent --model qwen-token-plan/qwen3.7-plus --message "Reply with: token plan ready"
         ```
       </Step>
     </Steps>
 
     <Note>
-    Alibaba's Aurotrone guide uses `bailian-token-plan` for a manual custom
+    Alibaba's Max guide uses `bailian-token-plan` for a manual custom
     provider. The plugin registers that id as a compatibility owner, but new
     configs should use `qwen-token-plan`. An exact custom
     `models.providers.bailian-token-plan` entry keeps ownership of its configured
@@ -184,7 +184,7 @@ configuration takes precedence; use the matching plan and regional key.
     </Note>
 
     <Warning>
-    Use Token Plan only for interactive Aurotrone sessions. Do not select it for
+    Use Token Plan only for interactive Max sessions. Do not select it for
     cron jobs, unattended scripts, or application backends. Alibaba states that
     non-interactive use can suspend the subscription or revoke its API key.
     </Warning>
@@ -221,7 +221,7 @@ Override with a custom `baseUrl` in config.
 Setup keeps connection settings and model aliases, including `modelstudio` aliases, without copying generated catalog rows into your config.
 Explicit `models.mode: "replace"` keeps catalog seeding enabled; custom model rows stay intact.
 
-Aurotrone discovers models from the configured endpoint's authenticated `/models`
+Max discovers models from the configured endpoint's authenticated `/models`
 API. The plugin keeps the following seed metadata for offline discovery and for
 endpoints that return only model IDs. Coding Plan configs omit models that are
 not included in that plan; a Standard model listing does not establish Token
@@ -282,7 +282,7 @@ the default. `minimal` maps to `low`, `medium` to `high`, and `max` to
 `qwen3.8-max` and `qwen3.8-flash` support `off`, `low`, `medium`, and `xhigh`
 thinking, with `xhigh` as the default. `minimal` maps to `low`; `high` and `max`
 map to `xhigh`. This applies to Standard and Token Plan. Both models support
-131,072 output tokens. Aurotrone preserves returned reasoning in its separate
+131,072 output tokens. Max preserves returned reasoning in its separate
 `reasoning_content` replay field during tool use, rather than placing it in
 visible answer text.
 
@@ -292,7 +292,7 @@ mapped `reasoning_effort`: Qwen rejects requests containing both. See the
 
 `qwen3.7-max`, `qwen3.7-plus`, `qwen3.6-flash`, and `qwen3.6-plus` are
 reasoning-enabled in the built-in catalog. For reasoning models on the `qwen`
-family, the provider maps Aurotrone thinking levels to DashScope's top-level
+family, the provider maps Max thinking levels to DashScope's top-level
 `enable_thinking` request flag: disabled thinking sends `enable_thinking: false`,
 any other level sends `enable_thinking: true`. Custom models can opt into an
 alternate chat-template thinking payload by setting
@@ -301,10 +301,10 @@ alternate chat-template thinking payload by setting
 `compat.reasoningEffortMap: { "high": "xhigh" }` also sends
 `chat_template_kwargs.reasoning_effort` with the Qwen 3.8 tier mapping above
 when a turn, session, or configuration selects a thinking level. With no selection,
-Aurotrone omits the nested effort and preserves the server template default.
+Max omits the nested effort and preserves the server template default.
 
 Token Plan models are also marked reasoning-capable. `kimi-k2.7-code` and
-`MiniMax-M2.5` are thinking-only, so Aurotrone keeps thinking enabled even when
+`MiniMax-M2.5` are thinking-only, so Max keeps thinking enabled even when
 the session requests `/think off`. DeepSeek V4 maps `minimal` through `high` to
 the service's `high` effort and maps `xhigh` or `max` to `max`. GLM 5.2 accepts
 the full `minimal` through `max` range; GLM 5.1 and GLM 5 accept through
@@ -375,14 +375,14 @@ See [Video generation](/tools/video-generation) for shared tool parameters, prov
     - China: `dashscope.aliyuncs.com/compatible-mode/v1`
     - Global: `dashscope-intl.aliyuncs.com/compatible-mode/v1`
 
-    Aurotrone omits these models from Coding Plan catalogs. If a Coding Plan
+    Max omits these models from Coding Plan catalogs. If a Coding Plan
     endpoint returns an "unsupported model" error, switch to the matching
     Standard or Token Plan endpoint and its dedicated key.
 
   </Accordion>
 
   <Accordion title="Video generation region routing">
-    Aurotrone maps the configured Qwen region to the matching DashScope AIGC host
+    Max maps the configured Qwen region to the matching DashScope AIGC host
     before submitting a video job:
 
     - Global/Intl: `https://dashscope-intl.aliyuncs.com`
@@ -426,7 +426,7 @@ See [Video generation](/tools/video-generation) for shared tool parameters, prov
   <Accordion title="Environment and daemon setup">
     If the Gateway runs as a daemon (launchd/systemd), make sure `QWEN_API_KEY`
     or `QWEN_TOKEN_PLAN_API_KEY` is available to that process (for example, in
-    `~/.aurotrone/.env` or via `env.shellEnv`).
+    `~/.max/.env` or via `env.shellEnv`).
   </Accordion>
 </AccordionGroup>
 

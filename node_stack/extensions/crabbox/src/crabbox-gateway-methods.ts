@@ -1,11 +1,11 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   ErrorCodes,
   errorShape,
   type GatewayRequestHandlerOptions,
-} from "aurotrone/plugin-sdk/gateway-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/gateway-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   CRABBOX_WORKER_PROVIDER_ID,
   parseCrabboxProfile,
@@ -27,7 +27,7 @@ import {
 type Request = Pick<GatewayRequestHandlerOptions, "respond"> & { params?: unknown };
 
 export async function mutateCrabboxImage(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   images: CrabboxSnapshotActions,
   action: "pin" | "delete" | "rollback",
   { params, respond }: Request,
@@ -128,7 +128,7 @@ async function snapshotStatus(state: CrabboxState) {
 }
 
 export async function listCrabboxImages(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   { params, respond }: Request,
 ): Promise<void> {
   if (params !== undefined && (!isRecord(params) || Object.keys(params).length > 0)) {

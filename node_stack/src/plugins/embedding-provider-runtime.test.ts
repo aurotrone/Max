@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   clearEmbeddingProviders,
   registerEmbeddingProvider,
@@ -24,7 +24,7 @@ function createCapabilityAdapter(id: string): EmbeddingProviderAdapter {
   return { id, create: async () => ({ provider: null }) };
 }
 
-function expectCapabilityLookup(providerId: string, cfg?: AurotroneConfig) {
+function expectCapabilityLookup(providerId: string, cfg?: MaxConfig) {
   expect(mocks.resolvePluginCapabilityProvider).toHaveBeenCalledWith({
     key: "embeddingProviders",
     providerId,
@@ -36,7 +36,7 @@ function providerIds() {
   return runtimeModule.listEmbeddingProviders().map((adapter) => adapter.id);
 }
 
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   models: {
     providers: {
       "tenant-embeddings": {

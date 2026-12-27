@@ -32,7 +32,7 @@ lazy sandbox listener. All bind only `127.0.0.1` and use a fresh state/config/ho
 inside the invocation's `.local/` artifact directory. The seeder refuses existing
 state and paths outside this worktree's `.local/`. Every run allocates a unique
 child directory and retains failed attempts. Output must therefore be under
-`.local/`. Never point the tool at `~/.aurotrone`.
+`.local/`. Never point the tool at `~/.max`.
 
 For a small smoke run, use `--route chat --reloads 1`. `--route dashboard` selects
 the other route. Default coverage is **one cold navigation, one unmeasured warm
@@ -121,7 +121,7 @@ Workboard and two isolated native modules: a neutral CSS theme with a header
 accessory, and a board-like module that awaits two lazy chunks before registering
 a page, navigation, panel, accessory, widget, and unselected transcript replacement.
 Bundled assets use `/assets/plugins/`; synthetic native assets use
-`/__aurotrone__/plugins/control-ui/`. The fixture does not copy installed plugins,
+`/__max__/plugins/control-ui/`. The fixture does not copy installed plugins,
 private styles, or stored surface selections. Before interpreting results, verify
 successful asset responses from both routes, complete `pluginStates` with zero
 errors, and the expected contribution counts. `pluginMarks` records synthetic
@@ -315,7 +315,7 @@ The report distinguishes these boundaries:
 - `auditedPaint` in the audited report: first visually verified delivered frames
   for app, main content, and dashboard. Their timestamps bound the observed frame
   sequence; the preceding frames remain linked for boundary verification.
-- `firstPaintedRowsMs`: Chromium Element Timing for `aurotrone-transcript`, when
+- `firstPaintedRowsMs`: Chromium Element Timing for `max-transcript`, when
   emitted. The probe annotates transcript text owners before paint, as the existing
   benchmark does. The first eligible text entry can be later than the first visible
   rows; use `auditedPaint.main` for the inspected pixel boundary.
@@ -509,7 +509,7 @@ post-window readiness reads do not supply paint metrics. `harness` and
 Without `--paint-holding`, the Team benchmark retains its legacy reset-document
 navigation; that mode does not establish real-old-page timing.
 
-See the [fixed-build calibration](https://github.com/aurotrone/aurotrone/blob/20bc9c662bd459bf2dd2bcf93cd79886fd480bff/scripts/perf/warm-reload-harness-calibration.md) for the
+See the [fixed-build calibration](https://github.com/max/Max/blob/20bc9c662bd459bf2dd2bcf93cd79886fd480bff/scripts/perf/warm-reload-harness-calibration.md) for the
 eight-pair A/A-adjusted probe comparisons, reload ordinals, trace clocks and
 twelve-reload steady baselines.
 

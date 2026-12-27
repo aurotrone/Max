@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resolveRememberAcrossConversations } from "../memory-host-sdk/host/config-utils.js";
 import {
   clearEmbeddingProviders,
@@ -19,14 +19,14 @@ import {
 import { runtimeMemorySecretOwnerId } from "../secrets/runtime-memory-secret-owner.js";
 import { resolveMemorySearchConfig, resolveMemorySearchSyncConfig } from "./memory-search.js";
 
-type Search = NonNullable<AurotroneConfig["memory"]>["search"];
+type Search = NonNullable<MaxConfig["memory"]>["search"];
 const multimodalSearch = (overrides: Search = {}): Search => ({
   provider: "gemini",
   model: "gemini-embedding-2-preview",
   multimodal: { enabled: true, modalities: ["image"] },
   ...overrides,
 });
-const asConfig = (cfg: AurotroneConfig): AurotroneConfig => ({
+const asConfig = (cfg: MaxConfig): MaxConfig => ({
   ...cfg,
   plugins: cfg.plugins ?? { enabled: false },
 });
@@ -73,7 +73,7 @@ describe("memory search config", () => {
 
   afterEach(() => setActiveDegradedSecretOwners([]));
 
-  function searchConfig(search: Search, overrides?: Search, agentId = "main"): AurotroneConfig {
+  function searchConfig(search: Search, overrides?: Search, agentId = "main"): MaxConfig {
     return asConfig({
       memory: { search },
       ...(overrides && {
@@ -138,7 +138,7 @@ describe("memory search config", () => {
       expected: true,
     },
   ])("resolves remember-across-conversations for $name", ({ cfg, expected }) => {
-    expect(resolveRememberAcrossConversations(asConfig(cfg as AurotroneConfig), "main")).toBe(
+    expect(resolveRememberAcrossConversations(asConfig(cfg as MaxConfig), "main")).toBe(
       expected,
     );
   });

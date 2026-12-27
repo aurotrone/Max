@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, it, vi } from "vitest";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import {
   createSessionEntryWithTranscript,
   prepareSessionEntryMutationDatabases,
@@ -33,9 +33,9 @@ const authority = { assertCurrent() {}, authorize() {} };
 const lifetime = { assertCurrent() {}, assertReadable() {} };
 
 function fixture() {
-  const env = { AUROTRONE_STATE_DIR: `/tmp/aurotrone-memory-entry-${randomUUID()}` };
+  const env = { MAX_STATE_DIR: `/tmp/max-memory-entry-${randomUUID()}` };
   const agentId = "main";
-  const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId, env });
+  const storePath = resolveIncognitoMaxAgentSqlitePath({ agentId, env });
   const sessionKey = "agent:main:dashboard:incognito-read";
   return {
     scope: { agentId, storePath, sessionKey, env },
@@ -109,7 +109,7 @@ it("unbound readers observe committed entry and sharing changes without replacin
       expect(
         captureSessionActorStorageOwner({
           agentId: scope.agentId,
-          storePath: `${scope.env.AUROTRONE_STATE_DIR}/durable.sqlite`,
+          storePath: `${scope.env.MAX_STATE_DIR}/durable.sqlite`,
         }),
       ).toBeUndefined();
     });

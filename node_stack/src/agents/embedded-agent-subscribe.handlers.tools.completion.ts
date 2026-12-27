@@ -1,5 +1,5 @@
-import { asOptionalObjectRecord, asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalObjectRecord, asRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { getInternalToolResultProvenance } from "../../packages/agent-core/src/internal-hooks.js";
 import { projectAgentToolActivity } from "../infra/agent-activity-events.js";
 import { emitAgentEvent } from "../infra/agent-events.js";
@@ -504,7 +504,7 @@ export async function prepareToolExecutionEnd(
         data: {
           phase: "update",
           title: "Plan updated",
-          source: "aurotrone",
+          source: "max",
           ...planUpdate,
         },
       };

@@ -1,5 +1,5 @@
-import type { DiscordGuildEntry } from "aurotrone/plugin-sdk/config-contracts";
-import { createNonExitingRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { DiscordGuildEntry } from "max/plugin-sdk/config-contracts";
+import { createNonExitingRuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   getDiscordChannelPolicyBinding,

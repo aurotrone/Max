@@ -58,7 +58,7 @@ export async function recoverForegroundGatewayForService(
     if (target?.scope !== "system") {
       await assertNoSystemGatewayOwnershipForActivation({
         ...env,
-        AUROTRONE_SYSTEMD_UNIT: target?.unitName ?? `${resolveSystemdServiceName(env)}.service`,
+        MAX_SYSTEMD_UNIT: target?.unitName ?? `${resolveSystemdServiceName(env)}.service`,
       });
       assertCurrent();
     }

@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
-const CONTEXT_WINDOW_RUNTIME_STATE_KEY = Symbol.for("aurotrone.contextWindowRuntimeState");
+const CONTEXT_WINDOW_RUNTIME_STATE_KEY = Symbol.for("max.contextWindowRuntimeState");
 
 const globalState = globalThis as typeof globalThis & {
   [CONTEXT_WINDOW_RUNTIME_STATE_KEY]?: {
     loadPromise: Promise<void> | null;
-    configuredConfig: AurotroneConfig | undefined;
+    configuredConfig: MaxConfig | undefined;
   };
 };
 

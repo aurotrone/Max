@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { updateNpmInstalledPlugins } from "./update-installed.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -22,7 +22,7 @@ it.each([
 ])(
   "checks legacy retention against target $coreVersion rather than process $processVersion",
   async ({ processVersion, coreVersion, retained }) => {
-    vi.stubEnv("AUROTRONE_COMPATIBILITY_HOST_VERSION", processVersion);
+    vi.stubEnv("MAX_COMPATIBILITY_HOST_VERSION", processVersion);
     const installPath = tempDirs.make("plugin-compat-retention-");
     const entry = "export default function register() {}\n";
     fs.writeFileSync(path.join(installPath, "index.js"), entry);
@@ -31,14 +31,14 @@ it.each([
       JSON.stringify({
         name: "@acme/demo",
         version: "1.0.0",
-        aurotrone: {
+        max: {
           extensions: ["./index.js"],
           install: { minHostVersion: "2026.9.3" },
           compat: { pluginApi: ">=2026.9.3" },
         },
       }),
     );
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         installs: {
           demo: {
@@ -73,7 +73,7 @@ it.each([
     ]);
     if (retained) {
       expect(result.outcomes[0]?.message).toContain(coreVersion);
-      expect(result.outcomes[0]?.message).toContain("aurotrone plugins update demo");
+      expect(result.outcomes[0]?.message).toContain("max plugins update demo");
       expect(warn).toHaveBeenCalledWith(result.outcomes[0]?.message);
     }
     expect(result.config).toBe(config);

@@ -66,7 +66,7 @@ export type AbandonedEmbeddedRun = {
   reason: "timeout";
 };
 
-const EMBEDDED_RUN_STATE_KEY = Symbol.for("aurotrone.embeddedRunState");
+const EMBEDDED_RUN_STATE_KEY = Symbol.for("max.embeddedRunState");
 
 const embeddedRunState = resolveGlobalSingleton(EMBEDDED_RUN_STATE_KEY, () => ({
   detachedAttempts: new Set<DetachedEmbeddedRunAttachment>(),

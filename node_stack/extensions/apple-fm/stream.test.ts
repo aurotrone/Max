@@ -1,4 +1,4 @@
-import type { Context } from "aurotrone/plugin-sdk/llm";
+import type { Context } from "max/plugin-sdk/llm";
 import { beforeEach, expect, it, vi } from "vitest";
 import { makeProviderModel } from "../../packages/ai/src/providers/provider-model.test-support.js";
 import type { AppleFmNative, AppleFmResult } from "./native.js";
@@ -7,7 +7,7 @@ import { createAppleFmStream } from "./stream.js";
 const native = { run: vi.fn<AppleFmNative["run"]>() };
 const model = makeProviderModel("openai-completions", "apple-fm", "system", { reasoning: false });
 const context: Context = { messages: [], tools: [] };
-const call = { id: "call-1", name: "aurotrone", arguments: { channel: "telegram" } };
+const call = { id: "call-1", name: "max", arguments: { channel: "telegram" } };
 const schema = (value: object) => ({ type: "object", properties: { value }, required: ["value"] });
 const emptyResult: AppleFmResult = { text: "", toolCalls: [], inputTokens: 10, outputTokens: 10 };
 const run = createAppleFmStream(native);

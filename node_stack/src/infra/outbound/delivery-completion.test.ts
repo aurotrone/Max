@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { renderAssistantRequestFailureCopy } from "../../agents/failover/assistant-request-failure-copy.js";
@@ -11,9 +11,9 @@ import * as sessionActors from "../../config/sessions/session-actor.js";
 import { recordSessionParticipantInWorker } from "../../config/sessions/session-sharing-store.async.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
 import { runOutsideStoreWriterContext } from "../../shared/store-writer-queue.js";
-import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import * as agentExecution from "../../state/aurotrone-agent-execution.js";
+import { disposeMaxAgentDatabaseByPath } from "../../state/max-agent-db-disposal.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import * as agentExecution from "../../state/max-agent-execution.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { resolveDeliveryQueueStateEnv } from "../delivery-queue-state-context.js";
 import { classifyGatewayStorageFailure } from "../sqlite-error-diagnostics.js";
@@ -38,10 +38,10 @@ type PendingUpdate = Partial<
 function observeActorCommands(
   hooks: { beforeCommand?: () => void; beforeCommit?: () => void } = {},
 ) {
-  const capture = agentExecution.captureAurotroneAgentDatabaseExecutionAsync;
+  const capture = agentExecution.captureMaxAgentDatabaseExecutionAsync;
   const createAdmission = workerAdmission.createSqliteWorkerOperationAdmission;
   const commands: string[] = [];
-  vi.spyOn(agentExecution, "captureAurotroneAgentDatabaseExecutionAsync").mockImplementation(
+  vi.spyOn(agentExecution, "captureMaxAgentDatabaseExecutionAsync").mockImplementation(
     async (...args) => {
       const owner = await capture(...args);
       const runExisting = owner.runExisting.bind(owner);
@@ -121,7 +121,7 @@ describe("pending-final delivery completion", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     resetSystemEventsForTest();
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-delivery-completion-"));
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-delivery-completion-"));
     storePath = path.join(tmpDir, "sessions.json");
     completion.storePath = storePath;
     await replaceSessionEntry(sessionScope(), {
@@ -180,8 +180,8 @@ describe("pending-final delivery completion", () => {
 
   it("settles incognito custody on its retained memory owner", async () => {
     const incognitoKey = "agent:main:dashboard:incognito-delivery";
-    const env = { AUROTRONE_STATE_DIR: tmpDir };
-    const nativePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
+    const env = { MAX_STATE_DIR: tmpDir };
+    const nativePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env });
     const scope = { sessionKey: incognitoKey, storePath: nativePath, env };
     const nativeCompletion = { ...completion, sessionKey: incognitoKey, storePath: nativePath };
     try {
@@ -198,7 +198,7 @@ describe("pending-final delivery completion", () => {
       }
       await expect(fs.stat(nativePath)).rejects.toMatchObject({ code: "ENOENT" });
     } finally {
-      await disposeAurotroneAgentDatabaseByPath(nativePath);
+      await disposeMaxAgentDatabaseByPath(nativePath);
     }
   });
 

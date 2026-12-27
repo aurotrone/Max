@@ -22,7 +22,7 @@ suite.define(() => {
         { viewport: { width, height: 900 }, locale: "en-US", serviceWorkers: "block" },
         async ({ page }) => {
           const directory =
-            process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+            process.env.MAX_CAPTURE_UI_PROOF === "1"
               ? createControlUiE2eArtifactDir("workboard-readiness-" + width)
               : null;
           const board = makeBoard("ops", {

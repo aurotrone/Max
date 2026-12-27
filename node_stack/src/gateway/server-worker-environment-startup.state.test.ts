@@ -5,8 +5,8 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { withGatewayWorkerEnvironmentStartupState } from "./server-worker-environment-startup.state.test-support.js";
 
 const closeDatabase = vi.hoisted(() => vi.fn<(pathname: string) => Promise<boolean>>());
-vi.mock("../state/aurotrone-state-db.js", () => ({
-  closeAurotroneStateDatabaseByPathAsync: closeDatabase,
+vi.mock("../state/max-state-db.js", () => ({
+  closeMaxStateDatabaseByPathAsync: closeDatabase,
 }));
 vi.mock("../config/paths.js", async () => ({
   resolveStateDir: (await import("../config/state-dir.js")).resolveStateDir,
@@ -28,11 +28,11 @@ describe("worker environment startup fixture lifetime", () => {
     async ({ bodyFailed, drainFailed }) => {
       const outerState = path.resolve("/synthetic/outer-state");
       const stateDir = path.resolve("/synthetic/startup-state");
-      vi.stubEnv("AUROTRONE_STATE_DIR", outerState);
+      vi.stubEnv("MAX_STATE_DIR", outerState);
       const entered = createDeferredCore();
       const drained = createDeferredCore<boolean>();
       closeDatabase.mockImplementation((pathname) => {
-        expect(pathname).toBe(path.join(stateDir, "state", "aurotrone.sqlite"));
+        expect(pathname).toBe(path.join(stateDir, "state", "max.sqlite"));
         entered.resolve();
         return drained.promise;
       });
@@ -55,7 +55,7 @@ describe("worker environment startup fixture lifetime", () => {
         await Promise.race([entered.promise, outcome]);
         await yieldToEventLoop();
         expect(settled).toBe(false);
-        expect(process.env.AUROTRONE_STATE_DIR).toBe(stateDir);
+        expect(process.env.MAX_STATE_DIR).toBe(stateDir);
       } finally {
         if (drainFailed) {
           drained.reject(cleanupFailure);
@@ -77,7 +77,7 @@ describe("worker environment startup fixture lifetime", () => {
               : { value: "body result" },
         );
       }
-      expect(process.env.AUROTRONE_STATE_DIR).toBe(outerState);
+      expect(process.env.MAX_STATE_DIR).toBe(outerState);
     },
   );
 });

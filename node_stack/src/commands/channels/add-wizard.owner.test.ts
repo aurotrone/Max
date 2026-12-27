@@ -1,11 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../../test/helpers/wizard-prompter.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { createTestConfigSnapshot } from "../test-runtime-config-helpers.js";
 import { selectChannelSetupOwner } from "./add-wizard.js";
 
-const policy = vi.hoisted(() => ({ read: vi.fn<() => Promise<AurotroneConfig>>() }));
+const policy = vi.hoisted(() => ({ read: vi.fn<() => Promise<MaxConfig>>() }));
 vi.mock("../../config/io.runtime.js", () => ({
   readCurrentConfigForPolicyCheckAsync: policy.read,
 }));
@@ -15,12 +15,12 @@ afterEach(() => vi.clearAllMocks());
 it.each([false, true])(
   "rechecks the channel setup owner after policy preparation (revoked=%s)",
   async (revoked) => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         ownership: "explicit",
         entries: {
-          main: { workspace: "/tmp/aurotrone-main-workspace" },
-          helper: { workspace: "/tmp/aurotrone-helper-workspace" },
+          main: { workspace: "/tmp/max-main-workspace" },
+          helper: { workspace: "/tmp/max-helper-workspace" },
         },
       },
     };

@@ -3,11 +3,11 @@ import * as snapshots from "../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
 import * as normalization from "../plugins/config-normalization-shared.js";
 import { normalizePluginsConfig as readNormalizedPluginsConfig } from "../plugins/config-state.js";
-import type { AurotroneConfig } from "./config-contracts.js";
+import type { MaxConfig } from "./config-contracts.js";
 import * as runtime from "./plugin-config-runtime.js";
 
 afterEach(() => snapshots.clearRuntimeConfigSnapshot());
-const configFor = (entries: NonNullable<AurotroneConfig["plugins"]>["entries"]): AurotroneConfig => ({
+const configFor = (entries: NonNullable<MaxConfig["plugins"]>["entries"]): MaxConfig => ({
   plugins: { entries },
 });
 

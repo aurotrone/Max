@@ -8,7 +8,7 @@ import {
   type SessionBindingAdapter,
   type SessionBindingRecord,
 } from "../../infra/outbound/session-binding-service.js";
-import type { AurotronePluginCommandDefinition } from "../../plugin-sdk/channel-entry-contract.js";
+import type { MaxPluginCommandDefinition } from "../../plugin-sdk/channel-entry-contract.js";
 import { createPluginCommandRuntime } from "../../plugin-sdk/plugin-command-runtime.js";
 import {
   createPluginRecord,
@@ -22,9 +22,9 @@ import type { PluginHookHandlerMap } from "../../plugins/hook-types.js";
 import { createTestPluginRegistry } from "../../plugins/registry-runtime.test-helpers.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { dispatchReplyFromConfig } from "./dispatch-from-config.js";
 import * as runtimeLoaders from "./dispatch-from-config.runtime-loaders.js";
 import { createReplyAgentDefaults } from "./get-reply-config.test-support.js";
@@ -38,7 +38,7 @@ export const conversation = {
   conversationId: "room",
 };
 
-let state: AurotroneTestState | undefined;
+let state: MaxTestState | undefined;
 let adapter: SessionBindingAdapter | undefined;
 let cleanupRegistry: (() => Promise<void>) | undefined;
 const pendingReleases: Array<() => void> = [];
@@ -83,13 +83,13 @@ export async function createHookHarness(params: {
   label: string;
   messageId: string;
   replyDispatch?: PluginHookHandlerMap["reply_dispatch"];
-  registeredCommand?: AurotronePluginCommandDefinition;
+  registeredCommand?: MaxPluginCommandDefinition;
   inboundClaim?: PluginHookHandlerMap["inbound_claim"];
 }) {
   const pluginId = params.pluginId ?? "hook-owner";
-  const testState = await createAurotroneTestState({
+  const testState = await createMaxTestState({
     label: params.label,
-    env: { AUROTRONE_TEST_FAST: "0" },
+    env: { MAX_TEST_FAST: "0" },
   });
   state = testState;
   const pluginRoot = params.registeredCommand
@@ -106,7 +106,7 @@ export async function createHookHarness(params: {
         });
       } };`,
     );
-    await testState.writeJson(`${pluginId}/aurotrone.plugin.json`, {
+    await testState.writeJson(`${pluginId}/max.plugin.json`, {
       id: pluginId,
       configSchema: { type: "object", additionalProperties: false, properties: {} },
     });

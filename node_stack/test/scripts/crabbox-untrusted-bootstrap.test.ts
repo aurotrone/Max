@@ -130,10 +130,10 @@ fi
     .replaceAll("/usr/local/bin", bin)
     .replaceAll("sudo ", `${JSON.stringify(join(bin, "sudo"))} `)
     .replace(
-      'install_root="/opt/aurotrone-untrusted-node-v${node_version}-${node_arch}"',
+      'install_root="/opt/max-untrusted-node-v${node_version}-${node_arch}"',
       `install_root="${install}"`,
     )
-    .replaceAll("/opt/aurotrone-untrusted-corepack", corepack)
+    .replaceAll("/opt/max-untrusted-corepack", corepack)
     .replaceAll("/opt/crabbox/toolchain-archives", image);
   script = script
     .replace(productionSpec, spec)

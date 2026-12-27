@@ -88,7 +88,7 @@ suite.define(() => {
           .filter({ hasText: "Missing credential" });
         const missingCount = await missing.count();
         expect(await panel.getByText("Inactive setup", { exact: true }).count()).toBe(0);
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(page, panel, [lost], {
             animations: "disabled",
           });

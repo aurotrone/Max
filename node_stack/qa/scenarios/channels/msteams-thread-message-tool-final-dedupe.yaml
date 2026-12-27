@@ -29,7 +29,7 @@ scenario:
     - Same-thread, direct-message, and group-chat turns deliver the marker exactly once.
     - Different-thread and different-conversation tool sends retain the automatic final on the source route.
   regressionRefs:
-    - https://github.com/aurotrone/aurotrone/issues/116397
+    - https://github.com/max/Max/issues/116397
   docsRefs:
     - docs/channels/msteams.md
     - docs/concepts/qa-e2e-automation.md
@@ -103,7 +103,7 @@ flow:
             conversation: { id: dedupe-same, kind: channel, title: Dedupe Same Thread }
             senderId: driver
             senderName: Teams QA Driver
-            text: "@aurotrone Reply exactly: QA-MSTEAMS-SAME-ROOT"
+            text: "@max Reply exactly: QA-MSTEAMS-SAME-ROOT"
           saveAs: sameRoot
         - waitForOutbound:
             conversation: { id: dedupe-same, kind: channel }
@@ -119,7 +119,7 @@ flow:
             senderName: Teams QA Driver
             threadId:
               ref: sameRoot.id
-            text: "@aurotrone qa msteams thread message-tool final dedupe. exact marker: `QA-MSTEAMS-SAME-OK`"
+            text: "@max qa msteams thread message-tool final dedupe. exact marker: `QA-MSTEAMS-SAME-OK`"
         - call: waitForMessageToolDelivery
           args:
             - QA-MSTEAMS-SAME-OK
@@ -141,7 +141,7 @@ flow:
             conversation: { id: dedupe-other-thread, kind: channel, title: Dedupe Other Thread }
             senderId: driver
             senderName: Teams QA Driver
-            text: "@aurotrone Reply exactly: QA-MSTEAMS-THREAD-A-ROOT"
+            text: "@max Reply exactly: QA-MSTEAMS-THREAD-A-ROOT"
           saveAs: threadARoot
         - waitForOutbound:
             conversation: { id: dedupe-other-thread, kind: channel }
@@ -152,7 +152,7 @@ flow:
             conversation: { id: dedupe-other-thread, kind: channel, title: Dedupe Other Thread }
             senderId: driver
             senderName: Teams QA Driver
-            text: "@aurotrone Reply exactly: QA-MSTEAMS-THREAD-B-ROOT"
+            text: "@max Reply exactly: QA-MSTEAMS-THREAD-B-ROOT"
           saveAs: threadBRoot
         - waitForOutbound:
             conversation: { id: dedupe-other-thread, kind: channel }
@@ -175,7 +175,7 @@ flow:
             threadId:
               ref: threadARoot.id
             text:
-              expr: "`@aurotrone qa msteams thread message-tool final dedupe. msteams message target: \\`conversation:19:dedupe-other-thread@thread.tacv2;messageid=${nativeThreadBRoot}\\`. exact marker: \\`QA-MSTEAMS-OTHER-THREAD-OK\\``"
+              expr: "`@max qa msteams thread message-tool final dedupe. msteams message target: \\`conversation:19:dedupe-other-thread@thread.tacv2;messageid=${nativeThreadBRoot}\\`. exact marker: \\`QA-MSTEAMS-OTHER-THREAD-OK\\``"
         - call: waitForMessageToolDelivery
           args:
             - QA-MSTEAMS-OTHER-THREAD-OK
@@ -198,7 +198,7 @@ flow:
               { id: dedupe-target-conversation, kind: channel, title: Dedupe Target Conversation }
             senderId: driver
             senderName: Teams QA Driver
-            text: "@aurotrone Reply exactly: QA-MSTEAMS-TARGET-CONVERSATION-ROOT"
+            text: "@max Reply exactly: QA-MSTEAMS-TARGET-CONVERSATION-ROOT"
           saveAs: targetConversationRoot
         - waitForOutbound:
             conversation: { id: dedupe-target-conversation, kind: channel }
@@ -210,7 +210,7 @@ flow:
               { id: dedupe-source-conversation, kind: channel, title: Dedupe Source Conversation }
             senderId: driver
             senderName: Teams QA Driver
-            text: "@aurotrone Reply exactly: QA-MSTEAMS-SOURCE-CONVERSATION-ROOT"
+            text: "@max Reply exactly: QA-MSTEAMS-SOURCE-CONVERSATION-ROOT"
           saveAs: sourceConversationRoot
         - waitForOutbound:
             conversation: { id: dedupe-source-conversation, kind: channel }
@@ -227,7 +227,7 @@ flow:
             senderName: Teams QA Driver
             threadId:
               ref: sourceConversationRoot.id
-            text: "@aurotrone qa msteams thread message-tool final dedupe. msteams message target: `conversation:19:dedupe-target-conversation@thread.tacv2`. exact marker: `QA-MSTEAMS-OTHER-CONVERSATION-OK`"
+            text: "@max qa msteams thread message-tool final dedupe. msteams message target: `conversation:19:dedupe-target-conversation@thread.tacv2`. exact marker: `QA-MSTEAMS-OTHER-CONVERSATION-OK`"
         - call: waitForMessageToolDelivery
           args:
             - QA-MSTEAMS-OTHER-CONVERSATION-OK
@@ -278,7 +278,7 @@ flow:
             senderId: driver
             senderName: Teams QA Driver
             replyToId: group-quoted-parent
-            text: "@aurotrone qa msteams thread message-tool final dedupe. exact marker: `QA-MSTEAMS-GROUP-OK`"
+            text: "@max qa msteams thread message-tool final dedupe. exact marker: `QA-MSTEAMS-GROUP-OK`"
         - call: waitForMessageToolDelivery
           args:
             - QA-MSTEAMS-GROUP-OK

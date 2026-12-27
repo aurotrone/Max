@@ -29,7 +29,7 @@ const OPERATOR_WELCOME_SUGGESTION_KEYS = [
 
 const SESSION_SCOPED_WELCOME_SUGGESTION_KEYS = [
   "chat.welcome.suggestions.whatCanYouDo",
-  "chat.welcome.suggestions.exploreAurotrone",
+  "chat.welcome.suggestions.exploreMax",
   "chat.welcome.suggestions.investigateInSandbox",
   "chat.welcome.suggestions.openDraftPullRequest",
 ] as const;

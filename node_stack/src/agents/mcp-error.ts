@@ -5,8 +5,8 @@ import {
   SdkErrorCode,
   SdkHttpError,
 } from "@modelcontextprotocol/client";
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { formatErrorMessage } from "../infra/errors.js";
 import { redactToolPayloadText } from "../logging/redact.js";
 
@@ -38,7 +38,7 @@ export class McpSessionInputRefusalError extends SdkError {
   constructor(inputMethod: string) {
     super(
       SdkErrorCode.UnsupportedResultType,
-      "The MCP server requested client input. Aurotrone declined the request.",
+      "The MCP server requested client input. Max declined the request.",
       {
         resultType: "input_required",
         inputMethod,

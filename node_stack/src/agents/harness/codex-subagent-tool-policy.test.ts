@@ -5,7 +5,7 @@ import {
   makeRegistry,
 } from "../../config/plugin-auto-enable.test-helpers.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { setCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata.test-support.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
@@ -103,7 +103,7 @@ describe("Codex subagent native tool policy", () => {
     "preserves hosted apps only for an audited $name",
     async ({ tools, restricted, declared, plugin, tool, audit, agent }) => {
       const toolName = tool ?? "intent";
-      const config: AurotroneConfig = agent
+      const config: MaxConfig = agent
         ? { agents: { entries: { main: { tools } } } }
         : { tools };
       const workspaceDir = process.cwd();
@@ -145,8 +145,8 @@ describe("Codex subagent native tool policy", () => {
     },
   );
 
-  it("preserves native tools for Aurotrone admin/status-only denial", async () => {
-    const deny = ["agents_list", "aurotrone", "session_status", "progress_card"];
+  it("preserves native tools for Max admin/status-only denial", async () => {
+    const deny = ["agents_list", "max", "session_status", "progress_card"];
     const policy = await prepare({
       sessionKey: "agent:main:main",
       sessionId: "policy-root",
@@ -161,7 +161,7 @@ describe("Codex subagent native tool policy", () => {
     expect(config).not.toHaveProperty(["agents.enabled"]);
   });
 
-  it("preserves native tools when denying audited Aurotrone-only, device, goal, plugin, and session tools", async () => {
+  it("preserves native tools when denying audited Max-only, device, goal, plugin, and session tools", async () => {
     const deny = [
       "agents_wait",
       "code_execution",
@@ -276,7 +276,7 @@ describe("Codex subagent native tool policy", () => {
   ] satisfies Array<{
     name: string;
     key?: string;
-    config: AurotroneConfig;
+    config: MaxConfig;
   }>)("preserves the effective policy for $name", async (testCase) => {
     const sessionKey = `agent:main:${testCase.key ?? "subagent"}:policy-child`;
     const store = path.join(tempDirs.make(), "sessions.json");
@@ -294,7 +294,7 @@ describe("Codex subagent native tool policy", () => {
       sessionId: "policy-child",
       config: { ...testCase.config, session: { store } },
     });
-    for (const tool of ["gateway", "aurotrone", "sessions_send", "conversations_turn"]) {
+    for (const tool of ["gateway", "max", "sessions_send", "conversations_turn"]) {
       expect(isToolAllowedByPolicies(tool, policy.runtimePolicies), tool).toBe(false);
     }
     expect(policy.toolPolicyRestricted).toBe(false);

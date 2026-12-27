@@ -1,5 +1,5 @@
 import { afterEach } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { onUserProfilesChanged } from "../state/user-profile-events.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
@@ -37,7 +37,7 @@ export function sharingPolicyClient(params: {
       minProtocol: 1,
       maxProtocol: 1,
       client: {
-        id: "aurotrone-control-ui",
+        id: "max-control-ui",
         version: "test",
         platform: "test",
         mode: "webchat",
@@ -76,7 +76,7 @@ export function sharingPolicyClient(params: {
   };
 }
 
-export function rolePolicyConfig(writeAgents: "*" | string[] = "*"): AurotroneConfig {
+export function rolePolicyConfig(writeAgents: "*" | string[] = "*"): MaxConfig {
   return {
     gateway: {
       roles: {
@@ -174,7 +174,7 @@ export async function canReceivePreparedSessionEvent(
 }
 
 export function createProjectedSessionEventPredicate(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   projection: Pick<SessionRowProjection, "hasMembership" | "sharingTarget">,
 ): NonNullable<Parameters<typeof createGatewayBroadcaster>[0]["canReceiveSessionEvent"]> {
   return (client, sessionKeys, agentId, event, payload) =>

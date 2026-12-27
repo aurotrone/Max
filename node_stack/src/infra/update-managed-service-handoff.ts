@@ -12,12 +12,12 @@ import {
   isGatewayRestartDraining,
 } from "../process/gateway-work-admission.js";
 import { isPidAlive } from "../shared/pid-alive.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { readActiveGatewayLockIdentity } from "./gateway-lock.js";
 import { readGatewayOwnerLeaseAsync } from "./gateway-owner-lease.js";
 import { resolveInstallationTarget } from "./installation-target-context.js";
 import { resolveNodeSqliteLocation } from "./node-sqlite.js";
-import { resolveAurotroneCliEntryPath } from "./aurotrone-cli-invocation.js";
+import { resolveMaxCliEntryPath } from "./max-cli-invocation.js";
 import { probePortUsage } from "./ports-probe.js";
 import type { GatewayRestartIntent } from "./restart-intent.js";
 import { resolveRuntimeScriptEntrypointUrl } from "./runtime-process-url.js";
@@ -102,7 +102,7 @@ import { readCurrentGitUpdateRecovery } from "./update-runner-git-recovery.js";
 import { looksLikeGitCheckout } from "./update-runner-install-surface.js";
 
 const PARENT_EXIT_SHUTDOWN_RESERVE_MS = 30_000;
-const HANDOFF_READY_MARKER = "AUROTRONE_UPDATE_HANDOFF_READY\n";
+const HANDOFF_READY_MARKER = "MAX_UPDATE_HANDOFF_READY\n";
 const HANDOFF_BUSY_MARKER = "HANDOFF_BUSY ";
 const HANDOFF_SCRIPT = String.raw`
 const { spawn, spawnSync } = require("node:child_process");
@@ -112,7 +112,7 @@ const { pathToFileURL } = require("node:url");
 
 ${MANAGED_HANDOFF_BOOTSTRAP_SOURCE}
 
-const { formatErrorMessage, parseLaunchctlJob, classifyUpdateOutcome, AUROTRONE_STATE_SCHEMA_SQL, assertAurotroneStateWriteAllowed, prepareManagedHandoffLeaseStore, readStagedWindowsProcessBirth, extractSqliteTableSchema, inspectManagedHandoffSentinelRowSync, recordManagedHandoffSentinelOutcomeRowSync, resolveImmutableSqliteFileUri, resolveUpdateRestartNoticeMeta, shouldPublishUpdateRestartNotice, procCgroupMembershipMatches, prepareManagedHandoffLedger, packageActivationIdentity, resolveUpdateInstallRoot, recoverInterruptedManagedUpdate, readManagedHandoffGatewayStop, findUpdateGatewayStop } =
+const { formatErrorMessage, parseLaunchctlJob, classifyUpdateOutcome, MAX_STATE_SCHEMA_SQL, assertMaxStateWriteAllowed, prepareManagedHandoffLeaseStore, readStagedWindowsProcessBirth, extractSqliteTableSchema, inspectManagedHandoffSentinelRowSync, recordManagedHandoffSentinelOutcomeRowSync, resolveImmutableSqliteFileUri, resolveUpdateRestartNoticeMeta, shouldPublishUpdateRestartNotice, procCgroupMembershipMatches, prepareManagedHandoffLedger, packageActivationIdentity, resolveUpdateInstallRoot, recoverInterruptedManagedUpdate, readManagedHandoffGatewayStop, findUpdateGatewayStop } =
   require("./runtime/${MANAGED_HANDOFF_RUNTIME_ENTRY}");
 if (!params.updateLeaseDatabaseIdentity) {
   throw new Error("Managed handoff requires its prepared lease database identity");
@@ -464,7 +464,7 @@ async function collectUpdateFailureTriage() {
     await captureManagedUpdateResult();
     appendLog("If triage is unavailable, run " + params.triageRecoveryCommand + " on the Gateway host.");
     if (terminalRuntimePath === stagedRuntimePath() || !fs.existsSync(terminalRuntimePath)) {
-      appendLog("Installed runtime remains unavailable or unverified; run aurotrone update repair before triage.");
+      appendLog("Installed runtime remains unavailable or unverified; run max update repair before triage.");
       return;
     }
     // The helper and outer updater start from the same installation. Preserve
@@ -796,7 +796,7 @@ async function collectUpdateFailureTriage() {
         [recoveryRun.before, recoveryRun.after, result.before, result.after].every((version) => version.buildId === recovery.buildId)) && recoveryRun.steps.some((step) =>
         step.step === "previous generation restoration" && step.status === "completed");
     if (exit.code === ${MANAGED_SERVICE_UPDATE_UNSAFE_EXIT_CODE} && !previousGeneration) {
-      appendLog(recovery?.dataAtRisk ? "gateway left stopped: data at risk (" + recovery.dataAtRisk + ") recorded and not yet verified; run aurotrone update repair to verify the state and restart the gateway" : "managed update recovery failed (" + (recovery?.reason || result?.reason || "unverified recovery") + "); run aurotrone update repair and aurotrone gateway status --deep");
+      appendLog(recovery?.dataAtRisk ? "gateway left stopped: data at risk (" + recovery.dataAtRisk + ") recorded and not yet verified; run max update repair to verify the state and restart the gateway" : "managed update recovery failed (" + (recovery?.reason || result?.reason || "unverified recovery") + "); run max update repair and max gateway status --deep");
       await recordManagedUpdateOutcome("managed-service-handoff-unsafe-recovery");
       finalExitCode = exit.code;
     } else if (!resultRoot || result?.status !== "ok" ||
@@ -810,7 +810,7 @@ async function collectUpdateFailureTriage() {
             recovery?.service === "healthy" ? "updater already verified recovery" :
               recovery?.service === "failed" ? "updater recovery failed; no automatic retry" :
                 "no verified recovery result; inspect the installation before restarting"));
-        if (restorationArmed && !restored) { const alarm = "Gateway recovery failed after the update. Aurotrone stopped automatic recovery because it could not safely verify the installed runtime. Recovery details were saved with the update result."; appendLog(alarm); runWarnings.set("warning:gateway-availability", alarm); }
+        if (restorationArmed && !restored) { const alarm = "Gateway recovery failed after the update. Max stopped automatic recovery because it could not safely verify the installed runtime. Recovery details were saved with the update result."; appendLog(alarm); runWarnings.set("warning:gateway-availability", alarm); }
         if (childStatus !== "skipped" || !restored) {
           await recordManagedUpdateOutcome("managed-service-handoff-failed", undefined, childStatus === "skipped" ? "error" : childStatus);
         }
@@ -914,7 +914,7 @@ async function spawnManagedServiceUpdateHandoff(
     installationTarget.stateDir,
     "logs",
     "support",
-    `aurotrone-update-failure-${randomUUID()}.json`,
+    `max-update-failure-${randomUUID()}.json`,
   );
   const logPath = path.join(dir, "handoff.log");
   const commandOptions = {
@@ -928,7 +928,7 @@ async function spawnManagedServiceUpdateHandoff(
   };
   const commandRuntime = {
     execPath: handoffNodeExecutable,
-    argv1: resolveAurotroneCliEntryPath(params.argv1 ?? process.argv[1]),
+    argv1: resolveMaxCliEntryPath(params.argv1 ?? process.argv[1]),
   };
   const commandArgv = params.action
     ? resolveManagedServiceCliArgv(
@@ -940,7 +940,7 @@ async function spawnManagedServiceUpdateHandoff(
     commandArgv.push("--no-restart");
   }
   const commandLabel = params.action
-    ? "aurotrone triage (automatic)"
+    ? "max triage (automatic)"
     : formatManagedServiceUpdateCommand(commandOptions, params.env) +
       (owner.operatorRestartWarning ? " --no-restart" : "");
   const metaFile: ControlPlaneUpdateSentinelMetaFile = {
@@ -973,7 +973,7 @@ async function spawnManagedServiceUpdateHandoff(
       args: spawnArgs,
     });
   }
-  const stateDatabasePath = resolveAurotroneStateSqlitePath(serviceEnv);
+  const stateDatabasePath = resolveMaxStateSqlitePath(serviceEnv);
   const preparedEnv = resolveManagedHandoffCommandEnv(serviceEnv, metaPath, metaFile.meta.runId);
   const { nodeExecArgv, readyEnv } = prepareManagedHandoffCliRuntime(
     commandArgv,
@@ -1024,17 +1024,17 @@ async function spawnManagedServiceUpdateHandoff(
     triageContextPath,
     triageInputPath,
     triageContextCommand: formatInstallationTargetCommand(
-      ["aurotrone", "triage", "--run", "--update-result", triageContextPath],
+      ["max", "triage", "--run", "--update-result", triageContextPath],
       installationTarget,
       { env: serviceEnv },
     ),
     triageRecoveryCommand: formatInstallationTargetCommand(
-      ["aurotrone", "triage"],
+      ["max", "triage"],
       installationTarget,
       { env: serviceEnv },
     ),
     triageHint:
-      "Update triage runs after service recovery; see the managed update helper log for the outcome and the installation-specific aurotrone triage command.",
+      "Update triage runs after service recovery; see the managed update helper log for the outcome and the installation-specific max triage command.",
     commandLabel,
     handoffId: params.handoffId,
     logPath,
@@ -1303,7 +1303,7 @@ export async function startManagedServiceUpdateHandoff(
   params.requesterAuthority?.signal?.throwIfAborted();
   if (params.action && params.supervisor !== "systemd") {
     throw new Error(
-      "Automatic managed triage requires a Linux user-systemd scope; run aurotrone triage manually.",
+      "Automatic managed triage requires a Linux user-systemd scope; run max triage manually.",
     );
   }
   if (
@@ -1317,7 +1317,7 @@ export async function startManagedServiceUpdateHandoff(
     : await admitManagedHandoffSupervisor(params.supervisor, params.root, params.env);
   if (operatorRestartWarning && params.action) {
     throw new Error(
-      "Automatic managed triage requires a Linux user-systemd scope; run aurotrone triage manually.",
+      "Automatic managed triage requires a Linux user-systemd scope; run max triage manually.",
     );
   }
   const root = resolveUpdateInstallRoot(params.root);

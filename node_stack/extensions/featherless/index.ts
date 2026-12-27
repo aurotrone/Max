@@ -1,10 +1,10 @@
-import { readConfiguredProviderCatalogEntries } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { readConfiguredProviderCatalogEntries } from "max/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
 import {
   buildProviderReplayFamilyHooks,
   resolveFamilyForwardCompatModel,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { buildProviderToolCompatFamilyHooks } from "aurotrone/plugin-sdk/provider-tools";
+} from "max/plugin-sdk/provider-model-shared";
+import { buildProviderToolCompatFamilyHooks } from "max/plugin-sdk/provider-tools";
 import {
   FEATHERLESS_BASE_URL,
   FEATHERLESS_DEFAULT_MODEL_ID,
@@ -14,7 +14,7 @@ import {
   isFeatherlessCatalogModelId,
 } from "./models.js";
 import { applyFeatherlessConnectionConfig, FEATHERLESS_DEFAULT_MODEL_REF } from "./onboard.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const PROVIDER_ID = "featherless";
 
@@ -42,7 +42,7 @@ export default defineSingleProviderPluginEntry({
         endpointPath: "models?capabilities=chat",
         buildRequestHeaders: ({ apiKey }) => ({
           Accept: "application/json",
-          "User-Agent": "aurotrone",
+          "User-Agent": "max",
           ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
         }),
       },

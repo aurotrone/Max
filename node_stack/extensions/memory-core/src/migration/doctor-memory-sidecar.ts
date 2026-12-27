@@ -1,15 +1,15 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { walkDirectory } from "@aurotrone/fs-safe/walk";
-import { reclaimDefinitelyStaleFileLock } from "aurotrone/plugin-sdk/file-lock";
-import { resolveUserPath } from "aurotrone/plugin-sdk/memory-core-host-engine-fs";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { walkDirectory } from "@max/fs-safe/walk";
+import { reclaimDefinitelyStaleFileLock } from "max/plugin-sdk/file-lock";
+import { resolveUserPath } from "max/plugin-sdk/memory-core-host-engine-fs";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
 import {
   legacyStateFileExists,
   type PluginDoctorStateMigration,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { asOptionalObjectRecord as readLegacyObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { asOptionalObjectRecord as readLegacyObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { readDoctorAgentEntries } from "../doctor-agent-config.js";
 import {
   collectArchivedLegacyReindexFiles,
@@ -180,7 +180,7 @@ async function collectLegacyMemorySidecarSources(params: {
     }
   }
 
-  const migrationEnv = { ...params.env, AUROTRONE_STATE_DIR: params.stateDir };
+  const migrationEnv = { ...params.env, MAX_STATE_DIR: params.stateDir };
   const sources: LegacyMemorySidecarSource[] = [];
   const seen = new Set<string>();
   async function addSource(agentId: string, legacyPath: string): Promise<void> {
@@ -190,8 +190,8 @@ async function collectLegacyMemorySidecarSources(params: {
       return;
     }
     seen.add(key);
-    const { resolveAurotroneAgentSqlitePath } = await import("aurotrone/plugin-sdk/sqlite-runtime");
-    const agentDatabasePath = resolveAurotroneAgentSqlitePath({
+    const { resolveMaxAgentSqlitePath } = await import("max/plugin-sdk/sqlite-runtime");
+    const agentDatabasePath = resolveMaxAgentSqlitePath({
       agentId,
       env: migrationEnv,
     });
@@ -394,17 +394,17 @@ async function migrateLegacyMemorySidecarSource(params: {
   const { importLegacyMemorySidecarIndex, LegacyMemoryDerivedRowsConflictError } =
     await import("./doctor-memory-sidecar-import.js");
   const { ensureMemoryIndexSchema, loadSqliteVecExtension } =
-    await import("aurotrone/plugin-sdk/memory-core-host-engine-schema");
-  const { ensureAurotroneAgentDatabaseSchema, openNodeSqliteDatabase } =
-    await import("aurotrone/plugin-sdk/sqlite-runtime");
+    await import("max/plugin-sdk/memory-core-host-engine-schema");
+  const { ensureMaxAgentDatabaseSchema, openNodeSqliteDatabase } =
+    await import("max/plugin-sdk/sqlite-runtime");
   await fs.mkdir(path.dirname(params.source.agentDatabasePath), { recursive: true });
   const db = openNodeSqliteDatabase(params.source.agentDatabasePath, { allowExtension: true });
   try {
     const migrationEnv = {
       ...params.env,
-      AUROTRONE_STATE_DIR: params.source.stateDir,
+      MAX_STATE_DIR: params.source.stateDir,
     };
-    ensureAurotroneAgentDatabaseSchema(db, {
+    ensureMaxAgentDatabaseSchema(db, {
       agentId: params.source.agentId,
       env: migrationEnv,
       path: params.source.agentDatabasePath,
@@ -478,7 +478,7 @@ function collectArchivedLegacyReindexFilesForDoctor(params: {
   env: NodeJS.ProcessEnv;
   stateDir: string;
 }): Promise<string[]> {
-  const migrationEnv = { ...params.env, AUROTRONE_STATE_DIR: params.stateDir };
+  const migrationEnv = { ...params.env, MAX_STATE_DIR: params.stateDir };
   return collectArchivedLegacyReindexFiles({
     legacyDir: path.join(params.stateDir, "memory"),
     configuredPaths: resolveConfiguredAgentIds(params.config).flatMap((agentId) =>
@@ -550,7 +550,7 @@ export const memorySidecarStateMigration: PluginDoctorStateMigration = {
         changes.push(`Removed retired Memory Core legacy reindex shadow: ${file}`);
       } catch (err) {
         warnings.push(
-          `Failed removing Memory Core legacy reindex shadow ${file}: ${String(err)}; run aurotrone doctor --fix to retry`,
+          `Failed removing Memory Core legacy reindex shadow ${file}: ${String(err)}; run max doctor --fix to retry`,
         );
       }
     }
@@ -678,7 +678,7 @@ function createQmdRetirementMigration(kind: "workspace" | "locks"): PluginDoctor
         } catch (err) {
           warnings.push(
             workspace
-              ? `Skipped retired Memory Core QMD workspace cleanup. Run aurotrone doctor --fix to retry. ${filePath}: ${String(err)}`
+              ? `Skipped retired Memory Core QMD workspace cleanup. Run max doctor --fix to retry. ${filePath}: ${String(err)}`
               : `Failed removing retired Memory Core QMD file lock ${filePath}: ${String(err)}`,
           );
         }

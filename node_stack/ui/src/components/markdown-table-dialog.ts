@@ -9,7 +9,7 @@ import {
 import "./modal-dialog.tsx";
 
 export function mountExpandedMarkdownTable(
-  dialog: HTMLElementTagNameMap["aurotrone-modal-dialog"],
+  dialog: HTMLElementTagNameMap["max-modal-dialog"],
   table: HTMLTableElement,
   trigger: HTMLElement,
   owner: HTMLElement,
@@ -55,8 +55,8 @@ export function mountExpandedMarkdownTable(
     "hex-palette",
     sourceStyle.getPropertyValue("--hex-palette").trim() !== "none",
   );
-  const originals = table.getElementsByTagName("aurotrone-markdown-math");
-  const copies = clone.getElementsByTagName("aurotrone-markdown-math");
+  const originals = table.getElementsByTagName("max-markdown-math");
+  const copies = clone.getElementsByTagName("max-markdown-math");
   for (let index = 0; index < originals.length; index += 1) {
     const source = getRenderedMarkdownMathSource(originals[index]!);
     if (source) {

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as pluginState from "../plugin-state/plugin-state-store.js";
 import * as pluginModuleRuntime from "../plugins/loader-module-runtime.js";
 import { loadAndActivateRootPluginRegistry as activateRoot } from "../plugins/loader.js";
@@ -43,13 +43,13 @@ it("prepares an agent-local Copilot BYOK harness without replacing the active ro
   vi.spyOn(pluginModuleRuntime, "createPluginModuleLoader").mockReturnValue(loadModule);
   const env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: fs.realpathSync(makePluginLoaderTempDir()),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
+    MAX_STATE_DIR: fs.realpathSync(makePluginLoaderTempDir()),
+    MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
+    MAX_DISABLE_BUNDLED_PLUGINS: "0",
   };
   const modelRef = "custom-proxy/test-model";
   const worker = { model: modelRef, models: { [modelRef]: { agentRuntime: { id: "copilot" } } } };
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: { ownership: "explicit", entries: { worker } },
     ...providerConfig("custom-proxy", {
       api: "openai-responses",

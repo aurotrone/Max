@@ -19,7 +19,7 @@ const sessionKey = "agent:main:main";
 const layout = ".chat-scroll-to-bottom, .agent-chat__composer-float";
 
 async function capture(page: Page, name: string) {
-  if (process.env.AUROTRONE_CAPTURE_UI_PROOF !== "1") {
+  if (process.env.MAX_CAPTURE_UI_PROOF !== "1") {
     return;
   }
   await page.screenshot({

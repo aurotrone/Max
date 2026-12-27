@@ -8,11 +8,11 @@ import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { readConfigMachineState } from "../../state/config-machine-state.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import * as workerStore from "../../state/aurotrone-state-worker-store.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import * as workerStore from "../../state/max-state-worker-store.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { resolveSharedAuthStoreOwnershipAsync } from "./path-resolve.async.js";
 import * as paths from "./path-resolve.js";
@@ -31,7 +31,7 @@ let sourceDir: string;
 let sourcePath: string;
 aroundEach(async (runTest) => {
   try {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       ({ env, stateDir } = state);
       sourceDir = resolveSharedMainAuthAgentDir(env);
       sourcePath = sqlite.resolveAuthProfileDatabasePath(sourceDir);
@@ -48,9 +48,9 @@ const prepare = (assertCurrent?: () => void) =>
 const ownership = () => readConfigMachineState(SHARED_AUTH_STORE_STATE_KEY, { env });
 
 async function prepareActor() {
-  openAurotroneStateDatabase({ env });
-  await workerStore.runAurotroneStateWorkerOperation(
-    captureAurotroneStateWorkerContext({ env }),
+  openMaxStateDatabase({ env });
+  await workerStore.runMaxStateWorkerOperation(
+    captureMaxStateWorkerContext({ env }),
     async () => undefined,
   );
 }
@@ -67,7 +67,7 @@ it.each(["missing", "credentials"] as const)(
   "prepares the %s legacy auth source without caller-thread SQL",
   async (source) => {
     if (source === "credentials") {
-      const database = openAurotroneAgentDatabase({ agentId: "main", path: sourcePath, env });
+      const database = openMaxAgentDatabase({ agentId: "main", path: sourcePath, env });
       writeAuthProfileJsonCell(database.db, "store", "agent", { version: 1, profiles: {} });
     }
     await prepareActor();
@@ -87,7 +87,7 @@ it.each(["missing", "credentials"] as const)(
 );
 
 it("holds an empty legacy source against a foreign writer through shared commit admission", async () => {
-  openAurotroneAgentDatabase({ agentId: "main", path: sourcePath, env });
+  openMaxAgentDatabase({ agentId: "main", path: sourcePath, env });
   await prepareActor();
   const foreign = new DatabaseSync(sourcePath);
   let blocked = 0;
@@ -126,7 +126,7 @@ it.each(["reply", "caller", "source"] as const)(
   async (lost) => {
     await prepareActor();
     if (lost !== "reply") {
-      await resolveSharedAuthStoreOwnershipAsync(captureAurotroneStateWorkerContext({ env }));
+      await resolveSharedAuthStoreOwnershipAsync(captureMaxStateWorkerContext({ env }));
       snapshots.setRuntimeAuthProfileStoreSnapshot({ version: 1, profiles: {} }, sourceDir);
     }
     let revoked = false;

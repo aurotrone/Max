@@ -3,7 +3,7 @@ import {
   type ErrorShape,
   type GatewayProtocolSocket,
   type GatewayProtocolSocketHandlers,
-} from "@aurotrone/gateway-client/browser";
+} from "@max/gateway-client/browser";
 import { hasEmbedderTransport } from "../app/remote-ingress.ts";
 import { gatewayWebSocketTransportUrl, uiDevGatewayResourceUrl } from "../dev-gateway.ts";
 import { t } from "../i18n/index.ts";
@@ -12,7 +12,7 @@ import { listen } from "../lib/reactive/listener.ts";
 
 declare global {
   interface Window {
-    ["__aurotroneTransport"]?: { createWebSocket(url: string): WebSocket | undefined };
+    ["__maxTransport"]?: { createWebSocket(url: string): WebSocket | undefined };
   }
 }
 
@@ -59,7 +59,7 @@ export async function probeGatewayReachability(
     const response = await fetch(probe, {
       cache: "no-store",
       credentials: "same-origin",
-      headers: { "X-Aurotrone-Reachability-Probe": "1" },
+      headers: { "X-Max-Reachability-Probe": "1" },
       redirect: "error",
       signal,
     });
@@ -90,7 +90,7 @@ export function createBrowserGatewaySocket(
   const transportUrl = gatewayWebSocketTransportUrl(url);
   const socket =
     (hasEmbedderTransport()
-      ? window["__aurotroneTransport"]?.createWebSocket(transportUrl)
+      ? window["__maxTransport"]?.createWebSocket(transportUrl)
       : undefined) ?? new WebSocket(transportUrl);
   const listeners = new AbortController();
   const listenerOptions = { signal: listeners.signal };

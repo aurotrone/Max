@@ -28,8 +28,8 @@ async function rememberOpenHome(page: Page) {
         return;
       }
       sessionStorage.setItem("e2e-home-preference", "1");
-      localStorage.setItem("aurotrone.custodian.panel.v1", dock);
-      localStorage.setItem(`aurotrone.assistant.panel.target.v1:ws://${location.host}`, target);
+      localStorage.setItem("max.custodian.panel.v1", dock);
+      localStorage.setItem(`max.assistant.panel.target.v1:ws://${location.host}`, target);
     },
     { dock: savedDock, target: savedTarget },
   );
@@ -44,13 +44,13 @@ function installFirstUseGateway(page: Page) {
       "chat.startup",
       "chat.history",
       "chat.send",
-      "aurotrone.setup.detect",
-      "aurotrone.setup.activate.start",
+      "max.setup.detect",
+      "max.setup.activate.start",
       "wizard.next",
-      "aurotrone.chat",
+      "max.chat",
     ],
     methodResponses: {
-      "aurotrone.setup.detect": {
+      "max.setup.detect": {
         candidates: [
           {
             kind: "openai-api-key",
@@ -63,16 +63,16 @@ function installFirstUseGateway(page: Page) {
           },
         ],
         manualProviders: [{ id: "openai", label: "OpenAI" }],
-        workspace: "/tmp/aurotrone-e2e",
+        workspace: "/tmp/max-e2e",
         setupComplete: false,
       },
-      "aurotrone.setup.activate.start": {
+      "max.setup.activate.start": {
         sessionId: "activation-session",
         done: false,
         status: "running",
       },
       "wizard.next": { done: true, status: "done", modelActivation: { modelRef: "openai/gpt-5" } },
-      "aurotrone.chat": { sessionId: "e2e-first-use", reply: SETUP_REPLY, action: "none" },
+      "max.chat": { sessionId: "e2e-first-use", reply: SETUP_REPLY, action: "none" },
     },
   });
 }
@@ -106,7 +106,7 @@ suite.define(() => {
         }
         await rememberOpenHome(page);
         const gateway = await installFirstUseGateway(page);
-        const dock = page.locator("aurotrone-assistant-panel .assistant-panel");
+        const dock = page.locator("max-assistant-panel .assistant-panel");
 
         const useModel = await openSetup(page);
         await expectClosed(page, dock);
@@ -116,7 +116,7 @@ suite.define(() => {
           routeId: "custodian",
           search: "?onboarding=1",
         });
-        const setupChat = page.locator("aurotrone-custodian-page");
+        const setupChat = page.locator("max-custodian-page");
         await setupChat.getByText(SETUP_REPLY).first().waitFor();
         await expectClosed(page, dock);
 
@@ -153,9 +153,9 @@ suite.define(() => {
         await expectClosed(page, dock);
         expect(
           await page.evaluate(() => ({
-            dock: localStorage.getItem("aurotrone.custodian.panel.v1"),
+            dock: localStorage.getItem("max.custodian.panel.v1"),
             target: localStorage.getItem(
-              `aurotrone.assistant.panel.target.v1:ws://${location.host}`,
+              `max.assistant.panel.target.v1:ws://${location.host}`,
             ),
           })),
         ).toEqual({ dock: savedDock, target: savedTarget });
@@ -176,7 +176,7 @@ suite.define(() => {
     await suite.withPage(contextOptions, async ({ page }) => {
       await rememberOpenHome(page);
       await installFirstUseGateway(page);
-      const dock = page.locator("aurotrone-assistant-panel .assistant-panel");
+      const dock = page.locator("max-assistant-panel .assistant-panel");
       await openSetup(page);
       await expectClosed(page, dock);
       await page.keyboard.press("ControlOrMeta+Shift+KeyH");

@@ -5,9 +5,9 @@ import {
   type AgentRunTerminalFactInput,
   type AgentRunTerminalFacts,
   type AgentRunTimeoutPhase,
-} from "@aurotrone/normalization-core/agent-run-terminal-outcome";
-import { asFiniteNumber as asFiniteTimestamp } from "@aurotrone/normalization-core/number-coercion";
-import { readNonBlankString as asNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/agent-run-terminal-outcome";
+import { asFiniteNumber as asFiniteTimestamp } from "@max/normalization-core/number-coercion";
+import { readNonBlankString as asNonEmptyString } from "@max/normalization-core/string-coerce";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   formatAbandonedLivenessError,
@@ -354,7 +354,7 @@ export {
   classifyAgentRunTerminalOutcome,
   hasExecutionSettlement,
   isDefinitiveRunLifecycle,
-} from "@aurotrone/normalization-core/agent-run-terminal-outcome";
+} from "@max/normalization-core/agent-run-terminal-outcome";
 function completedBeforeOrAtTimeout(params: {
   completed: AgentRunTerminalOutcome;
   timeout: AgentRunTerminalOutcome;

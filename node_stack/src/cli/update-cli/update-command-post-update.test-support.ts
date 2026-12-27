@@ -43,8 +43,8 @@ export function createManagedServiceIdentityFixture(home: string) {
   const keys = [
     "HOME",
     "USERPROFILE",
-    "AUROTRONE_HOME",
-    "AUROTRONE_SUPERVISOR_MODE",
+    "MAX_HOME",
+    "MAX_SUPERVISOR_MODE",
     ...GATEWAY_SERVICE_SELECTOR_ENV_KEYS,
   ];
   const env = captureEnv(keys);
@@ -130,7 +130,7 @@ export async function finishSuccessfulPackageSwitch(
   overrides: Partial<FinishUpdateParams> = {},
   options?: Parameters<typeof finishUpdate>[1],
 ): Promise<void> {
-  const packageRoot = params.packageRoot ?? "/tmp/aurotrone-update";
+  const packageRoot = params.packageRoot ?? "/tmp/max-update";
   const previousRoot = params.previousRoot ?? packageRoot;
   const input = finishParams({
     result: updateResult({
@@ -221,7 +221,7 @@ export async function runFinalizationFailureWithNativeExecutor(
   return failure;
 }
 
-export const programArguments = ["/usr/bin/node", "/tmp/aurotrone-update/dist/index.js", "gateway"];
+export const programArguments = ["/usr/bin/node", "/tmp/max-update/dist/index.js", "gateway"];
 
 export function managedServiceState(
   env: NodeJS.ProcessEnv = {},
@@ -266,9 +266,9 @@ export function registerForegroundFinalizationTests({
     "keeps foreground no-op and mutation outcomes accurate: $outcome (candidate=$candidateRuntime)",
     async ({ outcome, candidateRuntime }) => {
       const root = tempDirs.make("foreground-finalization-");
-      vi.stubEnv("AUROTRONE_STATE_DIR", root);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
-      vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", undefined);
+      vi.stubEnv("MAX_STATE_DIR", root);
+      vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
+      vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", undefined);
       const run: NonNullable<FinishUpdateParams["opts"]["run"]> = {
         runId: createUpdateRun({ trigger: "api" }).runId,
         env: { ...process.env },
@@ -373,10 +373,10 @@ export function registerManagedInstallEnvironmentTest({
   mocks,
 }: PostUpdateFixture<Pick<FixtureMocks, "readServiceState" | "restartService">>): void {
   it("removes operator overrides and process identity from the managed install environment", async () => {
-    const packageRoot = tempDirs.make("aurotrone-post-update-package-");
+    const packageRoot = tempDirs.make("max-post-update-package-");
     await fs.writeFile(
       path.join(packageRoot, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: VERSION }),
+      JSON.stringify({ name: "max", version: VERSION }),
     );
     const packageProgramArguments = [
       process.execPath,
@@ -384,14 +384,14 @@ export function registerManagedInstallEnvironmentTest({
       "gateway",
     ];
     const identity = createManagedServiceIdentityFixture(
-      tempDirs.make("aurotrone-post-update-service-home-"),
+      tempDirs.make("max-post-update-service-home-"),
     );
     const managedEnvironment = {
       ANTHROPIC_API_KEY: "managed-provider",
       MANAGED_VALUE: "base",
-      AUROTRONE_SERVICE_MARKER: "aurotrone",
-      AUROTRONE_SERVICE_KIND: "gateway",
-      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.work",
+      MAX_SERVICE_MARKER: "max",
+      MAX_SERVICE_KIND: "gateway",
+      MAX_LAUNCHD_LABEL: "ai.max.work",
     };
     const effectiveEnvironment = {
       ...managedEnvironment,
@@ -415,13 +415,13 @@ export function registerManagedInstallEnvironmentTest({
     vi.stubEnv("OPENAI_API_KEY", effectiveEnvironment.OPENAI_API_KEY);
     vi.stubEnv("UNSET_PROVIDER_KEY", "removed-by-drop-in");
     vi.stubEnv("GEMINI_API_KEY", "allowed-runtime-credential");
-    vi.stubEnv("AUROTRONE_PROFILE", "caller-only-profile");
-    const callerStateDir = path.join(identity.home, ".aurotrone-caller-only-profile");
-    vi.stubEnv("AUROTRONE_STATE_DIR", callerStateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(callerStateDir, "aurotrone.json"));
+    vi.stubEnv("MAX_PROFILE", "caller-only-profile");
+    const callerStateDir = path.join(identity.home, ".max-caller-only-profile");
+    vi.stubEnv("MAX_STATE_DIR", callerStateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(callerStateDir, "max.json"));
     try {
       const ownedUpdateEnvironment: NodeJS.ProcessEnv = { ...process.env, ...effectiveEnvironment };
-      for (const key of ["AUROTRONE_PROFILE", "AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH"]) {
+      for (const key of ["MAX_PROFILE", "MAX_STATE_DIR", "MAX_CONFIG_PATH"]) {
         delete ownedUpdateEnvironment[key];
       }
       await finishSuccessfulPackageSwitch({
@@ -433,13 +433,13 @@ export function registerManagedInstallEnvironmentTest({
       const expectedEnvironment = {
         ...managedEnvironment,
         GEMINI_API_KEY: "allowed-runtime-credential",
-        AUROTRONE_SERVICE_MARKER: undefined,
-        AUROTRONE_SERVICE_KIND: undefined,
+        MAX_SERVICE_MARKER: undefined,
+        MAX_SERVICE_KIND: undefined,
         OPENAI_API_KEY: undefined,
         UNSET_PROVIDER_KEY: undefined,
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_STATE_DIR: undefined,
-        AUROTRONE_CONFIG_PATH: undefined,
+        MAX_PROFILE: undefined,
+        MAX_STATE_DIR: undefined,
+        MAX_CONFIG_PATH: undefined,
       };
       expect(
         Object.fromEntries(Object.keys(expectedEnvironment).map((key) => [key, installEnv?.[key]])),
@@ -605,7 +605,7 @@ export function registerVerifiedActivationFailureTests({
   ] as const)(
     "classifies post-activation failures without granting authority (%s)",
     async (outcome) => {
-      const env = { AUROTRONE_STATE_DIR: tempDirs.make("update-verified-target-") };
+      const env = { MAX_STATE_DIR: tempDirs.make("update-verified-target-") };
       const run = createUpdateRun({ trigger: "cli" }, { env });
       const rollback = vi.spyOn(rollbackModule, "rollbackFailedUpdate");
       mocks.restartService.mockImplementationOnce(async ({ onVerified }) => {

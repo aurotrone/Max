@@ -3,39 +3,39 @@ import { ClientCredentialBusyError } from "../infra/client-credential-store.js";
 import { GatewayStateOwnerContentionError } from "../infra/gateway-state-owner.js";
 import { StartupMaintenanceRequiredError } from "../infra/startup-maintenance-required.js";
 import { DoctorUnreadableStateDatabaseError } from "../infra/state-repair-message.js";
-import { AurotroneDatabaseSchemaPreflightError } from "../state/aurotrone-database-preflight.messages.js";
+import { MaxDatabaseSchemaPreflightError } from "../state/max-database-preflight.messages.js";
 import { formatCliFailureLines, formatCliJsonFailure } from "./failure-output.js";
 
 it("preserves a worker migration refusal and its recovery command", () => {
   const cause = new StartupMaintenanceRequiredError(
     "state-migrations",
-    "this CLI is 2026.10.8 but the Gateway service runs 2026.10.3 from /old; run aurotrone update (or the CLI from /old)",
+    "this CLI is 2026.10.8 but the Gateway service runs 2026.10.3 from /old; run max update (or the CLI from /old)",
   );
   const error = new Error("config health failed", { cause });
   expect(formatCliFailureLines({ title: "Command failed", error, env: {} })).toEqual([
-    "[aurotrone] Command failed",
-    `[aurotrone] Reason: ${cause.message}`,
+    "[max] Command failed",
+    `[max] Reason: ${cause.message}`,
   ]);
 });
 
 it.each([
-  new DoctorUnreadableStateDatabaseError("/state/aurotrone.sqlite", "corrupt", {
+  new DoctorUnreadableStateDatabaseError("/state/max.sqlite", "corrupt", {
     cause: Object.assign(new Error("malformed"), { errcode: 11 }),
   }),
-  new AurotroneDatabaseSchemaPreflightError([
-    { kind: "state", path: "/state/aurotrone.sqlite", foundVersion: 20, supportedVersion: 19 },
+  new MaxDatabaseSchemaPreflightError([
+    { kind: "state", path: "/state/max.sqlite", foundVersion: 20, supportedVersion: 19 },
   ]),
 ])("preserves the manual recovery when Doctor cannot repair $name", (error) => {
   const output = formatCliFailureLines({ title: "Command failed", error, env: {} }).join("\n");
   expect(output).toContain("restore");
   expect(output).toContain("backup");
-  expect(output).not.toContain("For help, run `aurotrone doctor`");
+  expect(output).not.toContain("For help, run `max doctor`");
 });
 
 it.each(["nested", "message-only"])(
   "preserves %s contention output and classifies the Doctor hint by error identity",
   (kind) => {
-    const cause = new GatewayStateOwnerContentionError("/synthetic/aurotrone.sqlite");
+    const cause = new GatewayStateOwnerContentionError("/synthetic/max.sqlite");
     const error =
       kind === "nested"
         ? new AggregateError(
@@ -48,12 +48,12 @@ it.each(["nested", "message-only"])(
       error: { type: "cli_error", message: error.message },
     });
     expect(formatCliFailureLines({ title: "The CLI command failed.", error, env: {} })).toEqual([
-      "[aurotrone] The CLI command failed.",
+      "[max] The CLI command failed.",
       kind === "nested"
-        ? "[aurotrone] Another Aurotrone process is using your data. Wait for it to finish before trying again."
-        : "[aurotrone] For help, run `aurotrone doctor`.",
+        ? "[max] Another Max process is using your data. Wait for it to finish before trying again."
+        : "[max] For help, run `max doctor`.",
     ]);
-    expect(error.message).toContain("Wait for the other Aurotrone process to finish, then retry.");
+    expect(error.message).toContain("Wait for the other Max process to finish, then retry.");
   },
 );
 
@@ -62,7 +62,7 @@ it("preserves local credential contention without suggesting credential repair",
     "Client credentials are busy; retry after the current owner finishes.",
   );
   expect(formatCliFailureLines({ title: "The CLI command failed.", error, env: {} })).toEqual([
-    "[aurotrone] The CLI command failed.",
-    "[aurotrone] Another Aurotrone process is using the local client credentials. Wait for it to finish before trying again.",
+    "[max] The CLI command failed.",
+    "[max] Another Max process is using the local client credentials. Wait for it to finish before trying again.",
   ]);
 });

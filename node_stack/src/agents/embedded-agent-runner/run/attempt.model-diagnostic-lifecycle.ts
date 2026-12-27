@@ -1,13 +1,13 @@
 import {
   markModelPayloadObserver,
   modelRequestBodyState,
-} from "@aurotrone/ai/internal/model-request-body";
-import { withProviderAcceptanceObserver } from "@aurotrone/ai/transports";
-import { clampPositiveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+} from "@max/ai/internal/model-request-body";
+import { withProviderAcceptanceObserver } from "@max/ai/transports";
+import { clampPositiveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { fireAndForgetBoundedHook } from "../../../hooks/fire-and-forget.js";
 import { emitAgentEvent } from "../../../infra/agent-events.js";
 import { getAgentRunContext } from "../../../infra/agent-run-registry.js";
@@ -68,7 +68,7 @@ import type {
 } from "./attempt.model-diagnostic-observation.js";
 
 export type ModelCallDiagnosticContext = Omit<PluginHookModelCallStartedEvent, "callId"> & {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   trace: DiagnosticTraceContext;
   contentCapture?: DiagnosticModelContentCapturePolicy;

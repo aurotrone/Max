@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { BundleMcpConfig } from "../../plugins/bundle-mcp.types.js";
 import { resolveQuestionTimeoutMs } from "../tools/ask-user-tool-normalization.js";
 
@@ -9,8 +9,8 @@ export function applyClaudeManagedMcpTimeout(config: BundleMcpConfig): BundleMcp
     ...config,
     mcpServers: {
       ...config.mcpServers,
-      aurotrone: {
-        ...config.mcpServers.aurotrone,
+      max: {
+        ...config.mcpServers.max,
         timeout: CLAUDE_MANAGED_MCP_TIMEOUT_MS,
       },
     },

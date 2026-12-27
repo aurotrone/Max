@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_DATE_TIMESTAMP_MS } from "@max/normalization-core/number-coercion";
 import { describe, expect, it, vi } from "vitest";
 import {
   resolveAgentCredentialMapFromStore,
@@ -58,7 +58,7 @@ vi.mock("./model-auth-env.js", () => ({
 }));
 
 async function createAgentDir(): Promise<string> {
-  return await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-agent-auth-storage-"));
+  return await fs.mkdtemp(path.join(os.tmpdir(), "max-agent-auth-storage-"));
 }
 
 async function withAgentDir(run: (agentDir: string) => Promise<void>): Promise<void> {

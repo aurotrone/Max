@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { decodeMountInfoPath } from "@aurotrone/normalization-core/mountinfo-path";
+import { decodeMountInfoPath } from "@max/normalization-core/mountinfo-path";
 import { listLegacyAuthProfileSources } from "../agents/auth-profiles/legacy-source-files.js";
 import { inspectSharedAuthStoreOwnership } from "../agents/auth-profiles/path-resolve.native.js";
 import {
@@ -19,7 +19,7 @@ import {
   resolveConfiguredSessionStoreTargets,
 } from "../config/sessions/targets.js";
 import { inspectWorkspaceMigrationSessions } from "../config/sessions/workspace-migration-inspection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolvePathViaExistingAncestorSync } from "../infra/boundary-path.js";
 import { readEngineAnchorIdentity } from "../infra/database-engine/physical-store-inspection.js";
 import { hasErrnoCode } from "../infra/errno.js";
@@ -84,16 +84,16 @@ import {
   isArtifactPreservingStateRead,
   withArtifactPreservingStateReads,
 } from "./artifact-preserving-state-reads.js";
-import { readAgentDatabasePreflightTargets } from "./aurotrone-agent-db-registry.read.js";
-import { readExistingAgentSchemaMeta } from "./aurotrone-agent-db-schema-read.js";
-import { agentReaderFloor, AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
-import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { readAgentDatabasePreflightTargets } from "./max-agent-db-registry.read.js";
+import { readExistingAgentSchemaMeta } from "./max-agent-db-schema-read.js";
+import { agentReaderFloor, MAX_AGENT_SCHEMA_VERSION } from "./max-schema-versions.js";
+import { getMaxDatabaseMaintenanceScope } from "./max-state-db-async-lifecycle.js";
+import { MAX_STATE_SCHEMA_VERSION } from "./max-state-db-contract.js";
 import {
   readStateSchemaVersionMetadata,
   readStateSchemaMinReader,
-} from "./aurotrone-state-db-schema-version.js";
-import { resolveAurotroneRegisteredAgentDatabasePath } from "./aurotrone-state-db.paths.js";
+} from "./max-state-db-schema-version.js";
+import { resolveMaxRegisteredAgentDatabasePath } from "./max-state-db.paths.js";
 
 export type DatabaseTarget = {
   kind: "state" | "agent";
@@ -139,7 +139,7 @@ function hasRollbackJournal(pathname: string): boolean {
 
 export async function discoverDatabases(
   stateDir: string,
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
   { skipCorruptAgentStores = false }: { skipCorruptAgentStores?: boolean } = {},
 ): Promise<StateUpgradeInventory> {
@@ -227,7 +227,7 @@ export async function discoverDatabases(
         }
         throw Object.assign(
           new Error(
-            `Cannot inspect database ${pathname}. ${owner ? formatAgentDatabaseCorruptionRepairHint(owner, error) : "Run aurotrone doctor with the current version before retrying the update."}`,
+            `Cannot inspect database ${pathname}. ${owner ? formatAgentDatabaseCorruptionRepairHint(owner, error) : "Run max doctor with the current version before retrying the update."}`,
             { cause: error },
           ),
           { sourcePath: pathname },
@@ -242,7 +242,7 @@ export async function discoverDatabases(
       }
       if (isSqliteNotADatabaseError(error) || isSqliteCorruptionError(error)) {
         throw new Error(
-          `Cannot inspect database ${pathname}. Run aurotrone doctor with the current version before retrying the update.`,
+          `Cannot inspect database ${pathname}. Run max doctor with the current version before retrying the update.`,
           { cause: error },
         );
       }
@@ -262,13 +262,13 @@ export async function discoverDatabases(
       retainedAgentIds = new Set(physical.retainedAgentIds);
       registeredAgents = physical.registeredAgentDatabases.map((entry) => ({
         ...entry,
-        path: resolveAurotroneRegisteredAgentDatabasePath(pathname, entry.path),
+        path: resolveMaxRegisteredAgentDatabasePath(pathname, entry.path),
       }));
     }
     const { version, minReader } = physical ?? image;
     targets.push({ kind, agentId, path: pathname, version, minReader, engine: anchor.engine });
   };
-  await add("state", path.join(stateDir, "state", "aurotrone.sqlite"));
+  await add("state", path.join(stateDir, "state", "max.sqlite"));
   let agents: string[] = [];
   try {
     agents = fs.readdirSync(path.join(stateDir, "agents"));
@@ -279,7 +279,7 @@ export async function discoverDatabases(
     }
     await add(
       "agent",
-      path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
+      path.join(stateDir, "agents", agentId, "agent", "max-agent.sqlite"),
       agentId,
     );
   }
@@ -313,13 +313,13 @@ export async function discoverDatabases(
 
 export async function hasLegacyStateSources(
   stateDir: string,
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
   { targets, registeredAgents, skipCorruptAgentStores }: StateUpgradeInventory,
 ): Promise<boolean> {
   using scanResources = new DisposableStack();
   const state = targets.find((target) => target.kind === "state" && target.engine === "postgres");
-  if (state && getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance) {
+  if (state && getMaxDatabaseMaintenanceScope()?.ownsSchemaMaintenance) {
     const admission = retainSqliteDatabaseAdmissionForPath(state.path);
     if (admission) {
       scanResources.defer(admission.release);
@@ -471,7 +471,7 @@ export async function hasLegacyStateSources(
 }
 
 export const expectedVersion = (target: Pick<DatabaseTarget, "kind">) =>
-  target.kind === "state" ? AUROTRONE_STATE_SCHEMA_VERSION : AUROTRONE_AGENT_SCHEMA_VERSION;
+  target.kind === "state" ? MAX_STATE_SCHEMA_VERSION : MAX_AGENT_SCHEMA_VERSION;
 
 export function outdatedDatabases(targets: readonly DatabaseTarget[]): DatabaseTarget[] {
   return targets.filter((target) => target.version > 0 && target.version < expectedVersion(target));
@@ -498,7 +498,7 @@ export function stateUpgradeRefusal(
   }
   for (const target of protectedTargets) {
     if (!isUpgradeRestorePath(stateDir, target.path)) {
-      return `The release trial cannot restore database ${target.path} after raising its reader floor. Move it to a real directory inside ${stateDir}, at most four directories deep and outside git-install, npm, node_modules, tmp and logs. For an agent use agents/<agent-id>/agent/aurotrone-agent.sqlite, without backup or companion suffixes, and update its registration/configuration. Replace symlinked or separately mounted directories with local directories before retrying aurotrone update.`;
+      return `The release trial cannot restore database ${target.path} after raising its reader floor. Move it to a real directory inside ${stateDir}, at most four directories deep and outside git-install, npm, node_modules, tmp and logs. For an agent use agents/<agent-id>/agent/max-agent.sqlite, without backup or companion suffixes, and update its registration/configuration. Replace symlinked or separately mounted directories with local directories before retrying max update.`;
     }
   }
   return undefined;
@@ -506,7 +506,7 @@ export function stateUpgradeRefusal(
 
 export async function preflightStateUpgrade(
   env: NodeJS.ProcessEnv,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): Promise<StateUpgradeInventory> {
   const stateDir = path.resolve(resolveStateDir(env));
   const inventory: StateUpgradeInventory = fs.existsSync(stateDir)
@@ -557,7 +557,7 @@ export function isUpgradeRestorePath(stateDir: string, file: string): boolean {
         .some((line) => decodeMountInfoPath(line.split(" ")[4] ?? "") === canonical)) &&
     !parts.some(
       (part, index) =>
-        /\.pre-[^/]+$|\.pre-startup-migration-|\.scoped\.bak$|\.sqlite[^/]*\.bak$|^aurotrone-media-persistence-recovery-|-(wal|shm|journal)$|\.seal$/u.test(
+        /\.pre-[^/]+$|\.pre-startup-migration-|\.scoped\.bak$|\.sqlite[^/]*\.bak$|^max-media-persistence-recovery-|-(wal|shm|journal)$|\.seal$/u.test(
           part,
         ) ||
         (index < parts.length - 1 &&

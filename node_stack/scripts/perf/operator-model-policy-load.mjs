@@ -38,7 +38,7 @@ const { values } = parseArgs({
 assert(values["state-dir"]);
 const root = path.resolve(values["state-dir"]);
 const fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-assert.equal(fixture.format, "aurotrone-team-shape-v1");
+assert.equal(fixture.format, "max-team-shape-v1");
 const port = Number(values.port),
   seconds = Number(values.seconds),
   count = Number(values.clients);
@@ -73,7 +73,7 @@ const build = JSON.parse(readFileSync(path.join(artifactDir, "build-info.json"),
 const identity = "model-policy-load@example.invalid",
   origin = "https://model-policy-load.example.invalid";
 const scopes = ["operator.admin", "operator.read", "operator.write"];
-const cfg = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
+const cfg = JSON.parse(readFileSync(path.join(root, "max.json"), "utf8"));
 const workspace = cfg.agents.entries.main.workspace;
 const initialized = spawnSync(
   "git",
@@ -146,11 +146,11 @@ writeFileSync(
 const env = createGatewayBenchEnv(path.join(root, "home"), configPath, {
   startupTrace: false,
   caseEnv: {
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_PROFILE: `model-policy-load-${port}`,
-    AUROTRONE_SYSTEMD_UNIT: `aurotrone-model-policy-load-${port}`,
-    AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.model-policy-load-${port}`,
+    MAX_STATE_DIR: root,
+    MAX_SKIP_CHANNELS: "1",
+    MAX_PROFILE: `model-policy-load-${port}`,
+    MAX_SYSTEMD_UNIT: `max-model-policy-load-${port}`,
+    MAX_LAUNCHD_LABEL: `ai.max.model-policy-load-${port}`,
     OPENAI_API_KEY: "synthetic-loopback-only",
     TMPDIR: path.join(root, "tmp"),
   },
@@ -248,7 +248,7 @@ async function connect() {
     minProtocol: PROTOCOL_VERSION,
     maxProtocol: PROTOCOL_VERSION,
     client: {
-      id: "aurotrone-control-ui",
+      id: "max-control-ui",
       displayName: "Synthetic model-policy load",
       version: "1",
       platform: process.platform,
@@ -277,7 +277,7 @@ async function runTurn(client, worker, index) {
     runId = randomUUID();
   const accepted = await rpc(client, "agent", {
     sessionKey: key,
-    message: `AUROTRONE_E2E_DRAFTPROOF synthetic turn ${index}.`,
+    message: `MAX_E2E_DRAFTPROOF synthetic turn ${index}.`,
     deliver: false,
     idempotencyKey: runId,
   });
@@ -285,7 +285,7 @@ async function runTurn(client, worker, index) {
   const completed = await rpc(client, "agent.wait", { runId, timeoutMs: 120000 }, 125000);
   assert.equal(completed.status, "ok");
   assert.equal(completed.terminalReceipt?.effective?.provider, "openai");
-  assert.equal(completed.terminalReply?.text, "AUROTRONE_E2E_DRAFTPROOF");
+  assert.equal(completed.terminalReply?.text, "MAX_E2E_DRAFTPROOF");
   assert(completed.terminalReceipt?.successfulToolNames?.includes("exec"));
   if (phase === "untraced") {
     outcomes.turns++;

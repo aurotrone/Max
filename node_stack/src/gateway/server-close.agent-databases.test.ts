@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { createTestCheckpoint, createEnteredGate } from "../agents/entered-gate.test-support.js";
@@ -51,21 +51,21 @@ import { getActiveSecretsRuntimeSnapshotState } from "../secrets/runtime-state.j
 import type { ReplyOperation } from "../sessions/session-controller.contracts.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
-import { assertNoAurotroneAgentDatabaseLeasesReadOnly } from "../state/aurotrone-agent-db-lease-inspection.js";
-import { AurotroneAgentDatabaseLeaseActiveError } from "../state/aurotrone-agent-db-lease.js";
-import * as schema from "../state/aurotrone-agent-db-schema-admission.js";
+import { assertNoMaxAgentDatabaseLeasesReadOnly } from "../state/max-agent-db-lease-inspection.js";
+import { MaxAgentDatabaseLeaseActiveError } from "../state/max-agent-db-lease.js";
+import * as schema from "../state/max-agent-db-schema-admission.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  resolveIncognitoAurotroneAgentSqlitePath,
-  resolveAurotroneAgentSqlitePath,
-  withAurotroneAgentDatabaseRuntime,
-} from "../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  resolveIncognitoMaxAgentSqlitePath,
+  resolveMaxAgentSqlitePath,
+  withMaxAgentDatabaseRuntime,
+} from "../state/max-agent-db.js";
+import { runMaxAgentWorkerWrite } from "../state/max-agent-write-admission.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import {
   createGatewayMetadataCloseFixture,
@@ -90,7 +90,7 @@ async function closeFixture(name: string) {
     read: (sessionKey?: string) => loadSessionEntry(target(sessionKey)),
     write: (sessionKey: string, entry: Parameters<typeof replaceSessionEntry>[1]) =>
       replaceSessionEntry(target(sessionKey), entry),
-    inspectLeases: () => assertNoAurotroneAgentDatabaseLeasesReadOnly(options),
+    inspectLeases: () => assertNoMaxAgentDatabaseLeasesReadOnly(options),
   };
 }
 
@@ -215,7 +215,7 @@ it("joins scheduled plugin work before closing stores while retaining a deleted 
   let heldWriter: ReturnType<typeof patchSessionEntryCore> | undefined;
   let heldColdWriter: Promise<void> | undefined;
   let acceptedColdAdmission: Promise<void> | undefined;
-  let coldDatabase: ReturnType<typeof openAurotroneAgentDatabase> | undefined;
+  let coldDatabase: ReturnType<typeof openMaxAgentDatabase> | undefined;
   let acceptedFinal: ReturnType<typeof settlePendingFinalDelivery> | undefined;
   let acceptedLifecycle: ReturnType<typeof applySessionEntryLifecycleMutation> | undefined;
   let acceptedTerminal: Promise<void> | undefined;
@@ -256,7 +256,7 @@ it("joins scheduled plugin work before closing stores while retaining a deleted 
     const activeStore = fixture.target().storePath;
     const coldOptions = { agentId: "cold-close", env: fixture.state.env };
     const coldStore = path.join(fixture.state.sessionsDir(coldOptions.agentId), "sessions.json");
-    const coldPath = resolveAurotroneAgentSqlitePath(coldOptions);
+    const coldPath = resolveMaxAgentSqlitePath(coldOptions);
     const coldSessionKey = "agent:cold-close:main";
     const pluginExtensions = { [pluginId]: { active: true } };
     await fixture.write("agent:main:main", {
@@ -311,7 +311,7 @@ it("joins scheduled plugin work before closing stores while retaining a deleted 
       startedAt: 1_000,
       updatedAt: 1_000,
     });
-    const retainedDatabase = path.join(fixture.state.agentDir("retired"), "aurotrone-agent.sqlite");
+    const retainedDatabase = path.join(fixture.state.agentDir("retired"), "max-agent.sqlite");
     const operationId = randomUUID();
     beginAgentDeletionJournal(
       {
@@ -325,17 +325,17 @@ it("joins scheduled plugin work before closing stores while retaining a deleted 
       },
       { env: fixture.state.env },
     );
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       (database) => completeAgentDeletionJournalInDatabase(database, "retired", operationId),
       { env: fixture.state.env },
     );
-    const shared = openAurotroneStateDatabase(fixture.options).db;
-    const agent = openAurotroneAgentDatabase(fixture.options).db;
+    const shared = openMaxStateDatabase(fixture.options).db;
+    const agent = openMaxAgentDatabase(fixture.options).db;
     const incognito = memorySessionActorOwners.get({
       agentId: "main",
-      path: resolveIncognitoAurotroneAgentSqlitePath(fixture.options),
+      path: resolveIncognitoMaxAgentSqlitePath(fixture.options),
     });
-    await expect(fixture.inspectLeases()).rejects.toThrow(AurotroneAgentDatabaseLeaseActiveError);
+    await expect(fixture.inspectLeases()).rejects.toThrow(MaxAgentDatabaseLeaseActiveError);
     const pluginWorkEntered = createDeferredCore();
     const rootWorkEntered = createDeferredCore();
     const writerEntered = createDeferredCore();
@@ -350,7 +350,7 @@ it("joins scheduled plugin work before closing stores while retaining a deleted 
     );
     await withinTest(writerEntered.promise, signal);
     const coldWriterEntered = createDeferredCore();
-    heldColdWriter = runAurotroneAgentWorkerWrite(coldOptions, async () => {
+    heldColdWriter = runMaxAgentWorkerWrite(coldOptions, async () => {
       coldWriterEntered.resolve();
       await releaseRootWork.promise;
     });
@@ -389,7 +389,7 @@ it("joins scheduled plugin work before closing stores while retaining a deleted 
       id: "kernel-held-work",
       delayMs: 0,
       async run() {
-        acceptedColdAdmission = withAurotroneAgentDatabaseRuntime(coldOptions, async (database) => {
+        acceptedColdAdmission = withMaxAgentDatabaseRuntime(coldOptions, async (database) => {
           coldDatabase = database;
           await replaceSessionEntry(
             { agentId: coldOptions.agentId, storePath: coldStore, sessionKey: coldSessionKey },
@@ -546,7 +546,7 @@ it.skipIf(process.platform === "win32")(
     let running: Promise<number> | undefined;
     const closeBroker = vi.spyOn(SqliteWorkerBroker.prototype, "close");
     let bootId: string | undefined;
-    let shared: ReturnType<typeof openAurotroneStateDatabase>["db"] | undefined;
+    let shared: ReturnType<typeof openMaxStateDatabase>["db"] | undefined;
     let completedAtMs: number | undefined;
     const completeBoot = vi.fn(async (completion: GatewayBootLifecycleCompletion) => {
       assert(shared);
@@ -575,7 +575,7 @@ it.skipIf(process.platform === "win32")(
       for (const name of SUPERVISOR_HINT_ENV_VARS) {
         vi.stubEnv(name, undefined);
       }
-      vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "external");
+      vi.stubEnv("MAX_SUPERVISOR_MODE", "external");
       vi.spyOn(systemdTimeout, "readSystemdStopTimeout").mockResolvedValue({
         timeoutMs: 90_000,
         source: "systemd fixture TimeoutStopUSec",
@@ -604,9 +604,9 @@ it.skipIf(process.platform === "win32")(
       const kernel = fixture.kernels.get(port);
       assert(kernel);
       const options = fixture.options;
-      const agent = openAurotroneAgentDatabase(options);
+      const agent = openMaxAgentDatabase(options);
       agent.db.exec("INSERT INTO auth_profile_state VALUES ('restart-proof', '{}', 1)");
-      shared = openAurotroneStateDatabase(options).db;
+      shared = openMaxStateDatabase(options).db;
       const sessionKey = "agent:main:managed-restart";
       await replaceSessionEntry(
         { ...options, storePath: agent.path, sessionKey },
@@ -688,7 +688,7 @@ it.skipIf(process.platform === "win32")(
         completedAtMs,
       });
       await expect(fixture.inspectLeases()).resolves.toBeUndefined();
-      closeAurotroneAgentDatabasesForTest(fixture.state.stateDir);
+      closeMaxAgentDatabasesForTest(fixture.state.stateDir);
       resetGatewayWorkAdmission();
       const gate = schema.agentDatabaseIntegrityBeforeMutationSteps;
       let diagnostics: SqliteIntegrityDiagnostics | undefined;
@@ -699,7 +699,7 @@ it.skipIf(process.platform === "win32")(
         diagnostics = args[3]?.diagnostics;
         return result;
       });
-      const reopened = openAurotroneAgentDatabase(options);
+      const reopened = openMaxAgentDatabase(options);
       expect(diagnostics?.integrityGateOutcome).toBe("cached");
       expect(
         reopened.db
@@ -729,8 +729,8 @@ it("rejects Gateway closure when an agent handle cannot close and retains its le
   let restoreClose: (() => void) | undefined;
   try {
     const { server } = await fixture.startServer();
-    const agent = openAurotroneAgentDatabase(fixture.options);
-    const shared = openAurotroneStateDatabase(fixture.options).db;
+    const agent = openMaxAgentDatabase(fixture.options);
+    const shared = openMaxStateDatabase(fixture.options).db;
     const failure = new Error("native agent database close failed");
     const blockedClose = vi.spyOn(agent.db, "close").mockImplementation(() => {
       throw failure;
@@ -746,7 +746,7 @@ it("rejects Gateway closure when an agent handle cannot close and retains its le
     expect(collectNestedErrorCandidates(outcome)).toContain(failure);
     expect([agent.db.isOpen, shared.isOpen]).toEqual([true, true]);
     expect(getActiveSecretsRuntimeSnapshotState()).not.toBeNull();
-    await expect(fixture.inspectLeases()).rejects.toThrow(AurotroneAgentDatabaseLeaseActiveError);
+    await expect(fixture.inspectLeases()).rejects.toThrow(MaxAgentDatabaseLeaseActiveError);
   } finally {
     restoreClose?.();
     await fixture.cleanup();

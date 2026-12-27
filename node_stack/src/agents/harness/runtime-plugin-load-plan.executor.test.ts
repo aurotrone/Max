@@ -3,7 +3,7 @@ import {
   createPluginMetadataSnapshot,
   makeRegistry,
 } from "../../config/plugin-auto-enable.test-helpers.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { providerConfig } from "../model-catalog-fixtures.test-support.js";
 import {
@@ -13,7 +13,7 @@ import {
 
 type LoadParams = Parameters<typeof resolveAgentRuntimePluginLoadPlan>[0];
 function pluginIds(
-  config: AurotroneConfig,
+  config: MaxConfig,
   metadataSnapshot: LoadParams["metadataSnapshot"],
   selections: LoadParams["selections"] = [],
 ) {
@@ -31,7 +31,7 @@ it("does not load selected memory owned by a disabled channel", () => {
     plugins: [{ id: "fixture-memory", kind: "memory", channels: ["telegram"] }],
   });
   metadataSnapshot.index.plugins[0]!.startup.memory = true;
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     channels: { telegram: { enabled: false } },
     plugins: {
       slots: { memory: "fixture-memory" },
@@ -44,7 +44,7 @@ it("does not load selected memory owned by a disabled channel", () => {
 it.each([true, false])(
   "includes an independent executor plugin only when enabled: %s",
   (enabled) => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         allow: ["fixture-harness", "fixture-executor"],
         slots: { memory: "none" },
@@ -71,7 +71,7 @@ it.each([true, false])(
 );
 
 it.each([true, false])("includes the API owner only when enabled: %s", (enabled) => {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     ...providerConfig("bedrock-west", {
       api: "bedrock-converse-stream",
       auth: "aws-sdk",
@@ -107,7 +107,7 @@ it.each([true, false])("includes the API owner only when enabled: %s", (enabled)
 it.each(["unrelated endpoint", "declared provider owner"] as const)(
   "does not replace a %s with endpoint hooks",
   (scenario) => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...providerConfig("custom", {
         api: "openai-completions",
         baseUrl:

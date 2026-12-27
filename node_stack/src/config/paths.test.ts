@@ -25,25 +25,25 @@ import {
 const accountHome = "/home/test";
 const defaultPaths = {
   HOME: accountHome,
-  AUROTRONE_STATE_DIR: path.join(accountHome, ".aurotrone"),
-  AUROTRONE_CONFIG_PATH: path.join(accountHome, ".aurotrone", "aurotrone.json"),
+  MAX_STATE_DIR: path.join(accountHome, ".max"),
+  MAX_CONFIG_PATH: path.join(accountHome, ".max", "max.json"),
 };
 function installIdentity(env: NodeJS.ProcessEnv, home = accountHome) {
   return isDefaultInstallIdentity(env, () => home);
 }
 function profileEnv(home: string, profile = "work"): NodeJS.ProcessEnv {
-  const stateDir = path.join(home, profile === "default" ? ".aurotrone" : `.aurotrone-${profile}`);
+  const stateDir = path.join(home, profile === "default" ? ".max" : `.max-${profile}`);
   return {
     HOME: home,
-    AUROTRONE_PROFILE: profile,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+    MAX_PROFILE: profile,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   };
 }
 
 const withHome = (run: (home: string) => Promise<void>) =>
   withTestDir({ prefix: "config-paths-" }, run);
-async function writeConfig(home: string, directory = ".aurotrone", filename = "aurotrone.json") {
+async function writeConfig(home: string, directory = ".max", filename = "max.json") {
   const dir = path.join(home, directory);
   await fs.mkdir(dir, { recursive: true });
   await fs.writeFile(path.join(dir, filename), "{}");
@@ -54,12 +54,12 @@ describe("default state directory", () => {
   it("matches filesystem aliases of the default state directory", async () => {
     await withHome(async (root) => {
       const home = path.join(root, "home");
-      const defaultStateDir = path.join(home, ".aurotrone");
+      const defaultStateDir = path.join(home, ".max");
       const stateAlias = path.join(home, "state-alias");
       await fs.mkdir(defaultStateDir, { recursive: true });
       await fs.symlink(defaultStateDir, stateAlias, "dir");
 
-      const env = { HOME: home, AUROTRONE_STATE_DIR: stateAlias };
+      const env = { HOME: home, MAX_STATE_DIR: stateAlias };
       expect(isDefaultStateDir(env, () => home)).toBe(true);
     });
   });
@@ -69,24 +69,24 @@ describe("default install identity", () => {
   it.each<[NodeJS.ProcessEnv, boolean, boolean?]>([
     [{ HOME: accountHome }, true, true],
     [defaultPaths, true],
-    [{ HOME: accountHome, AUROTRONE_STATE_DIR: "/tmp/copied-state" }, false],
-    [{ HOME: accountHome, AUROTRONE_CONFIG_PATH: "/tmp/copied-aurotrone.json" }, false],
+    [{ HOME: accountHome, MAX_STATE_DIR: "/tmp/copied-state" }, false],
+    [{ HOME: accountHome, MAX_CONFIG_PATH: "/tmp/copied-max.json" }, false],
     [{ HOME: "/tmp/copied-home" }, false],
     ...["HOME", "USERPROFILE"].flatMap((key): [NodeJS.ProcessEnv, boolean, boolean?][] => [
-      [{ [key]: "/tmp/copied-home", AUROTRONE_HOME: accountHome }, false, false],
+      [{ [key]: "/tmp/copied-home", MAX_HOME: accountHome }, false, false],
       [{ ...defaultPaths, HOME: undefined, [key]: "/tmp/copied-home" }, false],
     ]),
-    [{ AUROTRONE_HOME: "/srv/aurotrone" }, false],
+    [{ MAX_HOME: "/srv/max" }, false],
     ...["default", "work"].map((profile): [NodeJS.ProcessEnv, boolean] => [
       {
-        ...profileEnv("/srv/aurotrone", profile),
+        ...profileEnv("/srv/max", profile),
         HOME: undefined,
-        AUROTRONE_PROFILE: profile === "default" ? undefined : profile,
-        AUROTRONE_HOME: "/srv/aurotrone",
+        MAX_PROFILE: profile === "default" ? undefined : profile,
+        MAX_HOME: "/srv/max",
       },
       false,
     ]),
-    [{ HOME: accountHome, AUROTRONE_HOME: "  undefined  " }, true, true],
+    [{ HOME: accountHome, MAX_HOME: "  undefined  " }, true, true],
     [profileEnv(accountHome, "work\\..\\escape"), false],
   ])("classifies installation %j as default=%s", (env, expected, scanExpected) => {
     expect(installIdentity(env)).toBe(expected);
@@ -97,11 +97,11 @@ describe("default install identity", () => {
 
   it("ignores legacy config discovery for the default profile", async () => {
     await withHome(async (home) => {
-      const stateDir = path.join(home, ".aurotrone");
+      const stateDir = path.join(home, ".max");
       await fs.mkdir(stateDir);
-      await writeConfig(home, ".aurotrone", "aurotrone.json");
+      await writeConfig(home, ".max", "max.json");
       const env = { HOME: home };
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       expect(resolveConfigPathCandidate(env, () => home)).toBe(configPath);
       expect(resolveDefaultConfigCandidates(env, () => home)).toEqual([configPath]);
       expect(isDefaultInstallIdentity(env, () => home)).toBe(true);
@@ -110,8 +110,8 @@ describe("default install identity", () => {
 
   it.each([
     [profileEnv(accountHome), true, false],
-    [{ ...profileEnv(accountHome), AUROTRONE_CONFIG_PATH: undefined }, true, false],
-    [{ ...profileEnv(accountHome), AUROTRONE_STATE_DIR: "/other" }, false, false],
+    [{ ...profileEnv(accountHome), MAX_CONFIG_PATH: undefined }, true, false],
+    [{ ...profileEnv(accountHome), MAX_STATE_DIR: "/other" }, false, false],
     [profileEnv(accountHome, "default"), true, true],
   ] as const)("classifies profile paths and session scan %j", (env, identity, scan) => {
     expect(installIdentity(env)).toBe(identity);
@@ -119,8 +119,8 @@ describe("default install identity", () => {
   });
 
   it.each<[NodeJS.Platform, string, string]>([
-    ["darwin", "AUROTRONE_LAUNCHD_LABEL", "ai.aurotrone.gateway"],
-    ["win32", "AUROTRONE_WINDOWS_TASK_NAME", "Aurotrone Gateway"],
+    ["darwin", "MAX_LAUNCHD_LABEL", "ai.max.gateway"],
+    ["win32", "MAX_WINDOWS_TASK_NAME", "Max Gateway"],
   ])("rejects a named profile overriding native identity on %s", (platform, key, value) => {
     const env = { ...profileEnv(accountHome), [key]: value };
     expect(isDefaultInstallIdentity(env, () => accountHome, platform)).toBe(false);
@@ -133,7 +133,7 @@ describe("default install identity", () => {
     ["Main", "win32", "Main"],
     ["Main", "linux", null],
   ])("checks reserved profile %s on %s", (profile, platform, expected) => {
-    expect(resolveNativeServiceProfileConflict({ AUROTRONE_PROFILE: profile }, platform)).toBe(
+    expect(resolveNativeServiceProfileConflict({ MAX_PROFILE: profile }, platform)).toBe(
       expected,
     );
   });
@@ -143,7 +143,7 @@ it.each([
   { override: "/custom/oauth", expected: path.resolve("/custom/oauth") },
   { override: undefined, expected: path.join("/custom/state", "credentials") },
 ])("resolves OAuth directory override=$override", ({ override, expected }) => {
-  const env = { AUROTRONE_STATE_DIR: "/custom/state", AUROTRONE_OAUTH_DIR: override };
+  const env = { MAX_STATE_DIR: "/custom/state", MAX_OAUTH_DIR: override };
   expect(resolveOAuthDir(env, "/custom/state")).toBe(expected);
   expect(resolveLegacyOAuthPath(env)).toBe(path.join(expected, "oauth.json"));
 });
@@ -165,8 +165,8 @@ it.each<[string | undefined, number | undefined, string | undefined, number]>([
     resolveGatewayPort(
       { gateway: { port } },
       {
-        AUROTRONE_GATEWAY_PORT: value,
-        AUROTRONE_PROFILE: profile,
+        MAX_GATEWAY_PORT: value,
+        MAX_PROFILE: profile,
       },
     ),
   ).toBe(expected);
@@ -176,9 +176,9 @@ describe("state + config path candidates", () => {
   it("keeps an environment profile isolated when its config is missing", async () => {
     await withHome(async (home) => {
       await writeConfig(home);
-      const env = { HOME: home, AUROTRONE_PROFILE: "work" };
-      const stateDir = path.join(home, ".aurotrone-work");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const env = { HOME: home, MAX_PROFILE: "work" };
+      const stateDir = path.join(home, ".max-work");
+      const configPath = path.join(stateDir, "max.json");
 
       expect(resolveStateDir(env)).toBe(stateDir);
       expect(resolveConfigPathCandidate(env)).toBe(configPath);
@@ -190,12 +190,12 @@ describe("state + config path candidates", () => {
 
   it("pins a relative state-dir override before later resolution", () => {
     const env = {
-      AUROTRONE_STATE_DIR: "relative-state",
-      AUROTRONE_HOME: "/srv/aurotrone-home",
+      MAX_STATE_DIR: "relative-state",
+      MAX_HOME: "/srv/max-home",
     };
 
     normalizeStateDirEnv(env);
-    const normalized = env.AUROTRONE_STATE_DIR;
+    const normalized = env.MAX_STATE_DIR;
 
     expect(normalized).toBe(path.resolve("relative-state"));
     expect(resolveStateDir(env, () => "/srv/other-home")).toBe(normalized);
@@ -205,14 +205,14 @@ describe("state + config path candidates", () => {
     const originalConfigPath = CONFIG_PATH;
     const originalNixMode = isNixMode;
     const originalStateDir = STATE_DIR;
-    const selectedStateDir = path.resolve("/tmp/aurotrone-selected-runtime-state");
+    const selectedStateDir = path.resolve("/tmp/max-selected-runtime-state");
     const selectedConfigPath = path.join(selectedStateDir, "selected.json");
     try {
       const pinned = pinRuntimePaths({
-        AUROTRONE_CONFIG_PATH: selectedConfigPath,
-        AUROTRONE_NIX_MODE: "1",
-        AUROTRONE_STATE_DIR: selectedStateDir,
-        AUROTRONE_TEST_FAST: "1",
+        MAX_CONFIG_PATH: selectedConfigPath,
+        MAX_NIX_MODE: "1",
+        MAX_STATE_DIR: selectedStateDir,
+        MAX_TEST_FAST: "1",
       });
 
       expect(pinned).toEqual({
@@ -223,20 +223,20 @@ describe("state + config path candidates", () => {
       expect(isNixMode).toBe(true);
       expect(STATE_DIR).toBe(selectedStateDir);
 
-      const home = path.resolve("/tmp/aurotrone-profile-runtime-home");
-      const stateDir = path.join(home, ".aurotrone-work");
-      expect(pinRuntimePaths({ HOME: home, AUROTRONE_PROFILE: "work" })).toEqual({
-        configPath: path.join(stateDir, "aurotrone.json"),
+      const home = path.resolve("/tmp/max-profile-runtime-home");
+      const stateDir = path.join(home, ".max-work");
+      expect(pinRuntimePaths({ HOME: home, MAX_PROFILE: "work" })).toEqual({
+        configPath: path.join(stateDir, "max.json"),
         stateDir,
       });
-      expect(CONFIG_PATH).toBe(path.join(stateDir, "aurotrone.json"));
+      expect(CONFIG_PATH).toBe(path.join(stateDir, "max.json"));
       expect(STATE_DIR).toBe(stateDir);
     } finally {
       pinRuntimePaths({
-        AUROTRONE_CONFIG_PATH: originalConfigPath,
-        AUROTRONE_NIX_MODE: originalNixMode ? "1" : undefined,
-        AUROTRONE_STATE_DIR: originalStateDir,
-        AUROTRONE_TEST_FAST: "1",
+        MAX_CONFIG_PATH: originalConfigPath,
+        MAX_NIX_MODE: originalNixMode ? "1" : undefined,
+        MAX_STATE_DIR: originalStateDir,
+        MAX_TEST_FAST: "1",
       });
     }
   });
@@ -246,14 +246,14 @@ describe("resolveIncludeRoots", () => {
   const HOME = path.parse(process.cwd()).root + "fakehome";
 
   it("expands a leading tilde in each entry using the resolved home dir", () => {
-    const env = { AUROTRONE_INCLUDE_ROOTS: "~/share/aurotrone" };
-    expect(resolveIncludeRoots(env, () => HOME)).toEqual([path.join(HOME, "share", "aurotrone")]);
+    const env = { MAX_INCLUDE_ROOTS: "~/share/max" };
+    expect(resolveIncludeRoots(env, () => HOME)).toEqual([path.join(HOME, "share", "max")]);
   });
 
   it("drops empty entries and preserves de-duplicated order for repeated roots", () => {
     const a = path.resolve(path.parse(process.cwd()).root, "shared", "a");
     const env = {
-      AUROTRONE_INCLUDE_ROOTS: ["", a, "  ", a].join(path.delimiter),
+      MAX_INCLUDE_ROOTS: ["", a, "  ", a].join(path.delimiter),
     };
     expect(resolveIncludeRoots(env, () => HOME)).toEqual([a]);
   });

@@ -1,8 +1,8 @@
-import { tempWorkspace } from "@aurotrone/fs-safe/temp";
+import { tempWorkspace } from "@max/fs-safe/temp";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { listAgentIds, resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { defaultRuntime as runtime, writeRuntimeJson } from "../runtime.js";
 import { createTemplateDraft } from "../templates/draft.js";
 import { buildTemplateAddPlan } from "../templates/lifecycle.js";
@@ -32,8 +32,8 @@ import type {
   TemplatesValidateOptions,
 } from "./templates-cli.js";
 
-const TEMPLATE_DEV_RESULT_SCHEMA_VERSION = "aurotrone.templateDev.v1" as const;
-const TEMPLATE_DRAFT_RESULT_SCHEMA_VERSION = "aurotrone.templateDraft.v1" as const;
+const TEMPLATE_DEV_RESULT_SCHEMA_VERSION = "max.templateDev.v1" as const;
+const TEMPLATE_DRAFT_RESULT_SCHEMA_VERSION = "max.templateDraft.v1" as const;
 
 function reportProjectError(
   error: unknown,
@@ -184,8 +184,8 @@ export async function runTemplatesDevCommand(
   let plan: TemplateAddPlan;
   try {
     await using workspace = await tempWorkspace({
-      rootDir: resolvePreferredAurotroneTmpDir(),
-      prefix: "aurotrone-template-dev-",
+      rootDir: resolvePreferredMaxTmpDir(),
+      prefix: "max-template-dev-",
     });
     build = await buildTemplateProject(projectPath, workspace.path("template.tgz"));
     await using extracted = await extractBuiltTemplateArtifact(build.artifact);
@@ -203,7 +203,7 @@ export async function runTemplatesDevCommand(
     if (!configSnapshot.valid) {
       throw new TemplateProjectError(
         "config_unavailable",
-        "Aurotrone config is invalid; fix it before previewing a Template project.",
+        "Max config is invalid; fix it before previewing a Template project.",
       );
     }
     const config = configSnapshot.resolved;

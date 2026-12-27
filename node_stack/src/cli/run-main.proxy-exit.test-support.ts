@@ -68,7 +68,7 @@ export function registerRunMainProxyExitTests({
       let runPromise: Promise<unknown> | undefined;
 
       try {
-        runPromise = runCli(["node", "aurotrone", "plugins", "marketplace", "list"]);
+        runPromise = runCli(["node", "max", "plugins", "marketplace", "list"]);
         await vi.waitFor(() => {
           expect(
             processOnceSpy.mock.calls.some(
@@ -135,7 +135,7 @@ export function registerRunMainProxyExitTests({
       stopping.resolve();
       await resume.promise;
     });
-    const running = runCli(["node", "aurotrone", "plugins", "marketplace", "list"]);
+    const running = runCli(["node", "max", "plugins", "marketplace", "list"]);
     let barrier: Promise<void> | undefined;
     const stderr = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
@@ -169,7 +169,7 @@ export function registerRunMainProxyExitTests({
 
     const processOnceSpy = vi.spyOn(process, "once");
     try {
-      const runPromise = runCli(["node", "aurotrone", "plugins", "marketplace", "list"]);
+      const runPromise = runCli(["node", "max", "plugins", "marketplace", "list"]);
       await vi.waitFor(() => {
         expect(
           processOnceSpy.mock.calls.reduce(

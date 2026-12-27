@@ -4,9 +4,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import { expect } from "vitest";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 export function createModelChatUpstream(
@@ -51,7 +51,7 @@ export function createModelGatewayFixture(options: {
   createUpstream: () => Server;
   config: (baseUrl: string) => Record<string, unknown>;
 }) {
-  let instance: AurotroneTestInstance;
+  let instance: MaxTestInstance;
   const suite = createControlUiE2eSuite({
     name: options.name,
     startServerBeforeBrowser: true,
@@ -60,11 +60,11 @@ export function createModelGatewayFixture(options: {
         offsets: [0],
         createListener: options.createUpstream,
       });
-      instance = await createAurotroneTestInstance({
+      instance = await createMaxTestInstance({
         name: options.instanceName,
         reserveIdlePort: false,
         env: {
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
           VITEST: undefined,
           NODE_ENV: undefined,
           ...Object.fromEntries(

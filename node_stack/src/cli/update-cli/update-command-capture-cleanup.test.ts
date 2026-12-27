@@ -24,7 +24,7 @@ import {
   recordUpdateRunVerification,
 } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { writeFixtureJsonSync } from "../cli-fixtures.test-support.js";
@@ -33,7 +33,7 @@ import { updateCleanupCommand } from "./cleanup.js";
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   await cleanupSessionStateForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -63,7 +63,7 @@ function writeSealedCapture(root: string, runId: string, createdAt: string): str
       runId,
       installRoot: root,
       stateDir,
-      configPath: path.join(stateDir, "aurotrone.json"),
+      configPath: path.join(stateDir, "max.json"),
       createdAt,
     }),
   );
@@ -75,18 +75,18 @@ async function withCaptureHistory(
   location: "current" | "pre-migration",
 ) {
   const home = fs.realpathSync(dirs.make("update-capture-cleanup-"));
-  const stateDir = path.join(home, ".aurotrone");
+  const stateDir = path.join(home, ".max");
   fs.mkdirSync(stateDir);
   const env = {
     HOME: home,
-    AUROTRONE_HOME: undefined,
-    AUROTRONE_PROFILE: undefined,
-    AUROTRONE_STATE_DIR: undefined,
-    AUROTRONE_CONFIG_PATH: undefined,
+    MAX_HOME: undefined,
+    MAX_PROFILE: undefined,
+    MAX_STATE_DIR: undefined,
+    MAX_CONFIG_PATH: undefined,
   };
   await withEnvAsync(env, async () => {
     const root = resolveUpdateCaptureRoot(
-      location === "pre-migration" ? path.join(home, ".aurotrone") : stateDir,
+      location === "pre-migration" ? path.join(home, ".max") : stateDir,
     );
     fs.mkdirSync(root);
     fs.writeFileSync(
@@ -153,7 +153,7 @@ async function withCaptureHistory(
     fs.writeFileSync(path.join(captures.incomplete, "manifest.json.partial"), "pending");
     captures.unattributed = writeCapture(root, "doctor-unrecorded", true);
     captures.unmarked = writeCapture(root, "c0ffee00-0000-4000-8000-000000000000", true, false);
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await run(captures, root);
   });
 }
@@ -381,7 +381,7 @@ it("reclaims historical incomplete captures only after a verified successor and 
         expect.objectContaining({
           directory,
           status: "warning",
-          nextAction: `aurotrone update cleanup --dry-run --include-unmanifested "${directory}"`,
+          nextAction: `max update cleanup --dry-run --include-unmanifested "${directory}"`,
         }),
       );
       expect(fs.existsSync(directory)).toBe(true);

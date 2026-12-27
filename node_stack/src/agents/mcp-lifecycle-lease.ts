@@ -1,22 +1,22 @@
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
 import {
-  withAurotroneStateLeaseAsync,
-  type AurotroneStateAsyncLeaseContext,
-} from "../state/aurotrone-state-lease.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  withMaxStateLeaseAsync,
+  type MaxStateAsyncLeaseContext,
+} from "../state/max-state-lease.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 
 const MCP_LIFECYCLE_LEASE_SCOPE = "core:auro-mcp-lifecycle";
 const MCP_LIFECYCLE_LEASE_MS = 5 * 60_000;
 const MCP_LIFECYCLE_WAIT_MS = 10 * 60_000;
 
-type McpLifecycleLeaseOptions = Pick<AurotroneStateDatabaseOptions, "env" | "path">;
+type McpLifecycleLeaseOptions = Pick<MaxStateDatabaseOptions, "env" | "path">;
 
 export async function withMcpLifecycleLease<T>(
   name: string,
   options: McpLifecycleLeaseOptions,
-  run: (lease: AurotroneStateAsyncLeaseContext) => Promise<T>,
+  run: (lease: MaxStateAsyncLeaseContext) => Promise<T>,
 ): Promise<T> {
-  return await withAurotroneStateLeaseAsync(
+  return await withMaxStateLeaseAsync(
     {
       scope: MCP_LIFECYCLE_LEASE_SCOPE,
       key: name.trim(),
@@ -25,7 +25,7 @@ export async function withMcpLifecycleLease<T>(
       leaseLabel: "Template MCP lifecycle lease",
       operationLabel: "templates.mcp.lifecycle.lease",
     },
-    captureAurotroneStateWorkerContext(options),
+    captureMaxStateWorkerContext(options),
     run,
   );
 }

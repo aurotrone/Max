@@ -1,4 +1,4 @@
-import type { RouteLocation, RouterHistory } from "@aurotrone/uirouter";
+import type { RouteLocation, RouterHistory } from "@max/uirouter";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { createApplicationRouter, startApplicationRouter } from "../../app-routes.ts";

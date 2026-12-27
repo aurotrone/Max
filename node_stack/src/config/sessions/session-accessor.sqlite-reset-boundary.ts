@@ -1,9 +1,9 @@
 import { clearSessionProgressCardForReset } from "../../session-cards/progress-card-store.js";
 import { emitSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
 import {
-  deferAurotroneAgentPostCommitPublication,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  deferMaxAgentPostCommitPublication,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import type { SessionResetBoundaryWrite } from "./session-accessor.lifecycle-types.js";
 import { loadTranscriptEventsFromDatabase } from "./session-accessor.sqlite-read.js";
 import type { ResolvedTranscriptScope } from "./session-accessor.sqlite-scope.js";
@@ -14,7 +14,7 @@ import { resolveResetBoundaryHeaderCwd } from "./transcript-header.js";
 import type { InternalSessionEntry } from "./types.js";
 
 export function appendSessionResetBoundary(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   scope: ResolvedTranscriptScope,
   previousEntry: InternalSessionEntry,
   boundary: SessionResetBoundaryWrite,
@@ -43,7 +43,7 @@ export function appendSessionResetBoundary(
     clearSessionProgressCardForReset(database.db, scope.sessionKey)
   ) {
     const { agentId, sessionKey } = scope;
-    deferAurotroneAgentPostCommitPublication(database, () => {
+    deferMaxAgentPostCommitPublication(database, () => {
       emitSessionLifecycleEvent({ agentId, sessionKey, reason: "progress-card-reset" });
     });
     return true;

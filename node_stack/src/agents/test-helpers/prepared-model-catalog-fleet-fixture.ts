@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fixtureReceiptWorkerClientSource } from "../../../test/helpers/fixture-receipts.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { loadPluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
 import { saveAuthProfileStore } from "../auth-profiles/store-runtime.js";
 import { apiKey, authStore } from "../model-catalog-fixtures.test-support.js";
@@ -42,7 +42,7 @@ export function createCatalogFleetFixture(
     const individual = options.publication === "individual";
     if (stableCatalog) {
       writeFixtureFiles(path.join(root, "plugin"), {
-        "aurotrone.plugin.json": {
+        "max.plugin.json": {
           id: PROVIDER_ID,
           providers: [PROVIDER_ID],
           configSchema: { type: "object", additionalProperties: false },
@@ -52,7 +52,7 @@ module.exports = { id: ${JSON.stringify(PROVIDER_ID)}, register(api) {
   api.registerProvider({ id: ${JSON.stringify(PROVIDER_ID)}, label: "Retained catalog", auth: [],
     catalog: { async run(ctx) {
       ${broadcastName ? `const { sendReceipt } = await import(${JSON.stringify("data:text/javascript," + encodeURIComponent(fixtureReceiptWorkerClientSource(broadcastName) + "\nexport { sendReceipt };"))});` : ""}
-      const marker = process.env.AUROTRONE_WORKER_CATALOG_MARKER;
+      const marker = process.env.MAX_WORKER_CATALOG_MARKER;
       fs.writeFileSync(marker + ".worker", JSON.stringify({ pid: process.pid, cwd: process.cwd(),
         threadId: require("node:worker_threads").threadId, agentDir: ctx.agentDir }));
       fs.appendFileSync(marker, "start\\n");
@@ -79,7 +79,7 @@ module.exports = { id: ${JSON.stringify(PROVIDER_ID)}, register(api) {
     const entries: Record<string, { agentDir: string; workspace: string }> = {};
     for (const id of agentIds) {
       const entry = (entries[id] = {
-        agentDir: path.join(env.AUROTRONE_STATE_DIR!, "agents", id, "agent"),
+        agentDir: path.join(env.MAX_STATE_DIR!, "agents", id, "agent"),
         workspace: individual ? workspaceDir : path.join(root, `${id}-workspace`),
       });
       fs.mkdirSync(entry.workspace, { recursive: true });
@@ -96,7 +96,7 @@ module.exports = { id: ${JSON.stringify(PROVIDER_ID)}, register(api) {
         ...(stableCatalog ? { defaults: { ...fixture.config.agents.defaults, models: {} } } : {}),
         entries,
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     onBeforePublication?.(fixture);
     const snapshots: PreparedModelRuntimeSnapshot[] = [];
     if (!individual) {

@@ -80,10 +80,10 @@ export function SidebarBuildChip(props: {
   }
 
   return (
-    <aurotrone-sidebar-build-chip style={{ display: "contents" }}>
+    <max-sidebar-build-chip style={{ display: "contents" }}>
       <Show when={text()}>
         {(label) => (
-          <aurotrone-tooltip class="sidebar-hover-tooltip" prop:delay={600} prop:closeDelay={300}>
+          <max-tooltip class="sidebar-hover-tooltip" prop:delay={600} prop:closeDelay={300}>
             <a
               {...props.menuAttributes}
               class="sidebar-footer-build"
@@ -116,17 +116,17 @@ export function SidebarBuildChip(props: {
             <div slot="content" class="sidebar-hover-card sidebar-build-hover-card">
               {renderSidebarServerDetails()}
             </div>
-          </aurotrone-tooltip>
+          </max-tooltip>
         )}
       </Show>
-    </aurotrone-sidebar-build-chip>
+    </max-sidebar-build-chip>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-sidebar-build-chip": HTMLAttributes<HTMLElement>;
+      "max-sidebar-build-chip": HTMLAttributes<HTMLElement>;
     }
   }
 }

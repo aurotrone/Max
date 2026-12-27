@@ -2,10 +2,10 @@ import "./dynamic-tool-build.test-support.js";
 import path from "node:path";
 import {
   resolveWebSearchToolPolicyAsync,
-  type createAurotroneCodingTools,
-} from "aurotrone/plugin-sdk/agent-harness";
-import type { EmbeddedRunAttemptParamsV2 as RunParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { gateAgentToolExecution } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+  type createMaxCodingTools,
+} from "max/plugin-sdk/agent-harness";
+import type { EmbeddedRunAttemptParamsV2 as RunParams } from "max/plugin-sdk/agent-harness-runtime";
+import { gateAgentToolExecution } from "max/plugin-sdk/agent-runtime-test-contracts";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   shouldEnableCodexAppServerHostedWebSearchSurface,
@@ -26,7 +26,7 @@ const {
   setupDynamicToolBuildFixture,
 } = await import("./dynamic-tool-build.test-support.js");
 
-type ToolOptions = Parameters<typeof createAurotroneCodingTools>[0];
+type ToolOptions = Parameters<typeof createMaxCodingTools>[0];
 type SearchCase = Partial<
   Pick<RunParams, "config" | "toolsAllow" | "senderId" | "preparedWebSearchPolicy">
 > & {

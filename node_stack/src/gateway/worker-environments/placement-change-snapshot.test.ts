@@ -4,15 +4,15 @@ import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  withDisposableAurotroneStateReads,
-  withAurotroneStateDatabaseReadSnapshot,
-} from "../../state/aurotrone-state-db-readonly.js";
+  withDisposableMaxStateReads,
+  withMaxStateDatabaseReadSnapshot,
+} from "../../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { flushPendingSessionsChangedEvents } from "../server-methods/session-change-event.js";
 import {
   createGatewayWorkerPlacementChangePublisher,
@@ -34,8 +34,8 @@ const changeContext = (subscribers: string[] = []) => ({
 });
 
 it("coalesces machine metadata bursts off thread and selects only correlated profile placements", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const database = openAurotroneStateDatabase();
+  await withMaxTestState({ scenario: "minimal" }, async () => {
+    const database = openMaxStateDatabase();
     const store = createWorkerSessionPlacementStore({ database, now: () => 1000 });
     for (const sessionId of ["pending", "active", "terminal", "stale", "unowned", "other"]) {
       const environmentId = `environment-${sessionId}`;
@@ -148,9 +148,9 @@ it("coalesces machine metadata bursts off thread and selects only correlated pro
 it.each(["cached", "fresh"] as const)(
   "reads detached %s placement snapshots off thread and joins the captured source",
   async (mode) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       expect(isMainThread).toBe(true);
-      const database = openAurotroneStateDatabase();
+      const database = openMaxStateDatabase();
       const store = createWorkerSessionPlacementStore({ database, now: () => 1000 });
       for (const sessionId of ["b", "a"]) {
         await store.startDispatch(sessionIdentity(sessionId));
@@ -165,7 +165,7 @@ it.each(["cached", "fresh"] as const)(
         Object.assign(sessionIdentity(sessionId), { state, generation, updatedAtMs: 1000 }),
       );
       if (mode === "fresh") {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
       requireNodeSqlite();
       const calls = observeMainThreadSql();
@@ -188,7 +188,7 @@ it.each(["cached", "fresh"] as const)(
       let after: unknown;
       const laterCalls = observeMainThreadSql();
       try {
-        await withDisposableAurotroneStateReads(database.path, async () => {
+        await withDisposableMaxStateReads(database.path, async () => {
           void store.readChangeSnapshot().then(
             (rows) => {
               after = rows;
@@ -209,8 +209,8 @@ it.each(["cached", "fresh"] as const)(
 );
 
 it("reports committed changes and cold retirement without reporting reads, including failed operations", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const database = openAurotroneStateDatabase();
+  await withMaxTestState({ scenario: "minimal" }, async () => {
+    const database = openMaxStateDatabase();
     const store = createWorkerSessionPlacementStore({ database, now: () => 1000 });
     await store.startDispatch(sessionIdentity("a"));
     const failed = await store.fail({ sessionId: "a", recoveryError: "synthetic failure" });
@@ -246,10 +246,10 @@ it("reports committed changes and cold retirement without reporting reads, inclu
       await flushPendingSessionsChangedEvents(context);
       expect(broadcastToConnIds.mock.calls).toEqual([eventFor("b")]);
       broadcastToConnIds.mockClear();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       const reopenedStore = createWorkerSessionPlacementStore({ database });
       const publishRetirement = publisher(reopenedStore);
-      await withAurotroneStateDatabaseReadSnapshot(async () => {
+      await withMaxStateDatabaseReadSnapshot(async () => {
         await expect(
           publishRetirement(async () => {
             await reopenedStore.retireSessionPlacementAsync({

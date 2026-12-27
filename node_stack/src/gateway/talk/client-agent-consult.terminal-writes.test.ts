@@ -3,9 +3,9 @@ import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers
 import * as runs from "../../agents/admitted-run-context.js";
 import type { runEmbeddedAgent } from "../../agents/embedded-agent.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as terminal from "../../infra/agent-run-terminal-writes.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { createConsultRunner } from "./client-gateway-control.agent-consult-fixture.test-support.js";
 import { prepareTalkSessionTarget } from "./session-target.js";
 
@@ -13,10 +13,10 @@ const core = vi.hoisted(() => vi.fn<typeof runEmbeddedAgent>());
 // mock-isolation: Exercise real Talk admission and terminal custody without starting a model runtime.
 vi.mock("../../agents/embedded-agent.js", () => ({ runEmbeddedAgent: core }));
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
-let config: AurotroneConfig;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
+let config: MaxConfig;
 beforeAll(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal", label: "talk-terminal-writes" });
+  state = await createMaxTestState({ scenario: "minimal", label: "talk-terminal-writes" });
   config = {
     agents: {
       defaults: {

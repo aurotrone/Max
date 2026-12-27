@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { STREAM_ERROR_FALLBACK_TEXT } from "@aurotrone/ai/internal/shared";
+import { STREAM_ERROR_FALLBACK_TEXT } from "@max/ai/internal/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
   createSessionProjection,
@@ -66,7 +66,7 @@ it("keeps size recovery in text fallback without adding prose to the rich card",
   const saved = {
     role: "assistant",
     content: [text("Original model text remains private to its own history.")],
-    aurotroneDisplayContent: display,
+    maxDisplayContent: display,
   };
   const before = structuredClone(saved);
   const history = projectChatDisplayMessages([saved])[0]!;
@@ -98,7 +98,7 @@ it("projects visible history without changing stored input", () => {
     {
       role: "assistant",
       content: [text("model-only")],
-      aurotroneDisplayContent: [text("Visible report")],
+      maxDisplayContent: [text("Visible report")],
       providerReplay: { private: "replay" },
     },
     { role: "toolResult", toolCallId: "read-1", content: [text("Tool output")] },
@@ -129,13 +129,13 @@ it("preserves model-change labels without exposing other custom-message details"
   }
 });
 
-it("preserves catalog text that resembles an Aurotrone reply-control token", () => {
+it("preserves catalog text that resembles an Max reply-control token", () => {
   expect(
     projectChatDisplayMessages([
       {
         role: "assistant",
         content: [text("NO_REPLY")],
-        __aurotrone: { catalogDisplay: { type: "agentMessage" } },
+        __max: { catalogDisplay: { type: "agentMessage" } },
       },
     ]),
   ).toEqual([expect.objectContaining({ content: [text("NO_REPLY")] })]);
@@ -167,7 +167,7 @@ const phasedText = (value: string, phase: string) => ({
 const userRow = <T extends Record<string, unknown>>(content: string, metadata: T) => ({
   role: "user",
   content,
-  __aurotrone: metadata,
+  __max: metadata,
 });
 const assistant = <T, F extends Record<string, unknown>>(content: T, fields: F) => ({
   role: "assistant",
@@ -375,8 +375,8 @@ describe("transcript display metadata", () => {
     "caps text while retaining metadata and its $reason reason",
     ({ content, metadata, expected, reason }) => {
       expectSanitized(
-        assistant(content, { __aurotrone: metadata }),
-        assistant(expected, { __aurotrone: { ...metadata, truncated: true, reason } }),
+        assistant(content, { __max: metadata }),
+        assistant(expected, { __max: { ...metadata, truncated: true, reason } }),
         16,
       );
     },
@@ -389,7 +389,7 @@ describe("transcript display metadata", () => {
     const result = toolResult("edit", { details });
     for (const projected of sanitizeChatHistoryMessages(toolRows(result), 32)) {
       expect(JSON.stringify(projected)).toContain("...(truncated)...");
-      expect(projected).toMatchObject({ __aurotrone: { truncated: true, reason: "display-cap" } });
+      expect(projected).toMatchObject({ __max: { truncated: true, reason: "display-cap" } });
     }
   });
 });
@@ -432,13 +432,13 @@ it("refreshes cached profile aliases without rewriting non-profile or unresolved
     userRow("same label", { senderId: "ada" }),
     profile("missing", { senderProfileAvatarUrl: "/existing/avatar" }),
     { role: "user", content: "missing sender" },
-    assistant("hostile", { __aurotrone: { senderId: "hostile-assistant" } }),
+    assistant("hostile", { __max: { senderId: "hostile-assistant" } }),
     {
       role: "toolResult",
       toolCallId: "hostile",
       toolName: "read",
       content: "hostile",
-      __aurotrone: { senderId: "hostile-tool" },
+      __max: { senderId: "hostile-tool" },
     },
   ];
   const resolveCurrentUserProfileDisplay = vi.fn((id: string) =>
@@ -453,8 +453,8 @@ it("refreshes cached profile aliases without rewriting non-profile or unresolved
   const projected = projectStable(messages, { resolveCurrentUserProfileDisplay });
   for (const [index, message] of messages.slice(0, 2).entries()) {
     expect(projected[index]).toMatchObject({
-      __aurotrone: {
-        ...message["__aurotrone"],
+      __max: {
+        ...message["__max"],
         senderIdentity: { type: "profile", id: "canonical-id" },
         senderProfileAvatarUrl: "/api/users/canonical-id/avatar?v=20",
       },
@@ -472,8 +472,8 @@ it("matches later audio against text left by an earlier supplement", () => {
   const messages = [
     reply(1),
     reply(2),
-    assistant([caption, firstAudio], { aurotroneTtsSupplement: marker }),
-    assistant([secondAudio], { aurotroneTtsSupplement: marker }),
+    assistant([caption, firstAudio], { maxTtsSupplement: marker }),
+    assistant([secondAudio], { maxTtsSupplement: marker }),
   ];
   expect(projectStable(messages)).toEqual([
     { ...reply(1), content: [text("same"), secondAudio] },
@@ -490,11 +490,11 @@ it.each([
   ["different tail", 2],
 ] as const)("compares complete delivery-mirror text before display capping (%s)", (tail, count) => {
   const messages = [
-    assistant([text("Shared preview: original tail")], { __aurotrone: { id: "source" } }),
+    assistant([text("Shared preview: original tail")], { __max: { id: "source" } }),
     assistant([text(`Shared preview: ${tail}`)], {
-      provider: "aurotrone",
+      provider: "max",
       model: "delivery-mirror",
-      aurotroneDeliveryMirror: { kind: "channel-final", sourceAssistantMessageId: "source" },
+      maxDeliveryMirror: { kind: "channel-final", sourceAssistantMessageId: "source" },
     }),
   ];
   const displayed = projectStable(messages, { maxChars: 8 });
@@ -507,7 +507,7 @@ it.each([
 it("restores widgets from Claude CLI results coalesced into the tool-call message", () => {
   const widget = { kind: "canvas", presentation: { target: "assistant_message" } };
   const result = JSON.stringify({ ...widget, view: { id: "cv_cli", url: "/cv_cli" } });
-  const call = { type: "toolcall", id: "toolu_1", name: "mcp__aurotrone__show_widget" };
+  const call = { type: "toolcall", id: "toolu_1", name: "mcp__max__show_widget" };
   const messages = [
     assistant([call, { type: "tool_result", tool_use_id: "toolu_1", content: [text(result)] }], {}),
     assistant([{ type: "thinking", thinking: "", signature: "sig" }], {}),
@@ -672,7 +672,7 @@ it.each([{ maxChars: 32 }, { maxChars: 8_000, toolResultMaxChars: 32 }])(
           content: [text(output), { type: "image", data: "aW1hZ2U=", path: "/private/image.png" }],
         },
       ],
-      { __aurotrone: metadata },
+      { __max: metadata },
     );
     expectSanitized(
       message,
@@ -684,7 +684,7 @@ it.each([{ maxChars: 32 }, { maxChars: 8_000, toolResultMaxChars: 32 }])(
           },
         ],
         {
-          __aurotrone: {
+          __max: {
             ...metadata,
             truncated: true,
             reason: "display-cap",
@@ -717,19 +717,19 @@ const user = userRow("hello", { seq: 1 });
 const failed = assistant([], {
   stopReason: "error",
   errorMessage: "model unavailable",
-  __aurotrone: { id: "failed", seq: 2, runId: "run-a" },
+  __max: { id: "failed", seq: 2, runId: "run-a" },
 });
 const tool = { type: "toolCall", id: "partial-call", name: "read", arguments: {} };
 const answer = assistant([text("Recovered answer")], {
   stopReason: "stop",
-  __aurotrone: { id: "answer", seq: 3, runId: "run-a" },
+  __max: { id: "answer", seq: 3, runId: "run-a" },
 });
 const terminal = (runId = "run-a") => ({
   role: "custom",
   customType: "run-failed-before-reply",
   content: "Recovery exhausted.",
   details: { runId },
-  __aurotrone: { id: "terminal-" + runId, seq: 10, runId },
+  __max: { id: "terminal-" + runId, seq: 10, runId },
 });
 it("separates background deliveries from the yielded reply that actually stopped", () => {
   const report = (runId: string, backgroundDelivery?: true) => ({
@@ -768,15 +768,15 @@ it.each([undefined, "", "   ", "Desktop-specific failure details"])(
     }
     expect(projected).toMatchObject({
       content: "Recovery exhausted.",
-      aurotroneRunError: {
+      maxRunError: {
         runId: "run-a",
         summary: "Recovery exhausted.",
       },
     });
     if (desktopNotice?.trim()) {
-      expect(projected.aurotroneRunError).toHaveProperty("desktopSummary", desktopNotice);
+      expect(projected.maxRunError).toHaveProperty("desktopSummary", desktopNotice);
     } else {
-      expect(projected.aurotroneRunError).not.toHaveProperty("desktopSummary");
+      expect(projected.maxRunError).not.toHaveProperty("desktopSummary");
     }
   },
 );
@@ -791,7 +791,7 @@ describe("recoverable oversized workspace receipts", () => {
     prefix + archivePath,
     "The file limit is 64 MiB. Move this file outside the workspace or reduce its size, then retry.",
     "Pending workspace changes were preserved. Ask a Gateway administrator to run:",
-    `aurotrone sandbox recover --session fixture-session --path '${archivePath}'`,
+    `max sandbox recover --session fixture-session --path '${archivePath}'`,
     "Run this command in Bash or zsh on the Gateway host, then retry the session.",
     suffix,
   ].join(" ");
@@ -820,12 +820,12 @@ describe("recoverable oversized workspace receipts", () => {
           "Your pending workspace changes were preserved. Ask a Gateway administrator to recover the file, then retry this session.",
       },
     });
-    expect(JSON.stringify(row)).not.toMatch(/private-fixture|aurotrone sandbox|fixture-session/);
+    expect(JSON.stringify(row)).not.toMatch(/private-fixture|max sandbox|fixture-session/);
   });
 
   it("keeps the existing notice when recovery was not offered or another summary was selected", () => {
     expect(clipped).toContain(" ... ");
-    expect(clipped).not.toContain("aurotrone sandbox recover");
+    expect(clipped).not.toContain("max sandbox recover");
     const read = (row: unknown) => readRunFailureNotice(row, { audience: "desktop" })?.summary;
     expect(read(project(prefix + archivePath))).toBe(fallback);
     expect(read(project(`Other: ${full}`))).toBe(fallback);
@@ -839,7 +839,7 @@ describe("recoverable oversized workspace receipts", () => {
         ...terminal(),
         content: fallback,
         details: { runId: "run-a", error: clipped },
-        aurotroneRunError: { runId: "run-a", summary: fallback },
+        maxRunError: { runId: "run-a", summary: fallback },
       },
     ]);
     expect(read(existing)).toBe(fallback);
@@ -853,10 +853,10 @@ describe("recoverable oversized workspace receipts", () => {
 });
 
 const projectedIds = (messages: unknown[]) =>
-  projectChatDisplayMessages(messages).map((message) => message["__aurotrone"]);
+  projectChatDisplayMessages(messages).map((message) => message["__max"]);
 
 it.each(["length", "stop"])("hides empty %s attempts", (stopReason) => {
-  const empty = assistant([text("")], { stopReason, __aurotrone: { runId: "run-empty" } });
+  const empty = assistant([text("")], { stopReason, __max: { runId: "run-empty" } });
   const thinking = { ...empty, content: [text(""), { type: "thinking", thinking: "" }] };
   const toolMessage = assistant([tool], { stopReason });
   expect(projectStable([user, empty, thinking, toolMessage, answer])).toEqual([
@@ -874,7 +874,7 @@ it.each(["length", "stop"])("retains keyed commentary from a %s attempt", (stopR
   expect(projected).toHaveLength(3);
   expect(projected[1]).toMatchObject({
     content: [text("Running it now.")],
-    aurotroneStreamFallback: { source: "segment", itemId: "commentary" },
+    maxStreamFallback: { source: "segment", itemId: "commentary" },
   });
   expect(readRunFailureNotice(projected[2])).toEqual({
     runId: "run-a",
@@ -908,7 +908,7 @@ it.each([
           {
             role: "assistant",
             content: [text(progress)],
-            aurotroneStreamFallback: {
+            maxStreamFallback: {
               source: "segment",
               itemId: "commentary",
               replacementText: progress,
@@ -928,14 +928,14 @@ it("drops invisible assistant attempts without pending recovery", () => {
   const emptyAttempt = (id: string, stopReason: "length" | "stop") =>
     assistant([text(""), { type: "thinking", thinking: "" }], {
       stopReason,
-      __aurotrone: { id, runId: "run-empty" },
+      __max: { id, runId: "run-empty" },
     });
   expect(
     projectStable([
       user,
       emptyAttempt("empty-primary", "length"),
       emptyAttempt("empty-fallback", "stop"),
-      assistant([text("model-only")], { stopReason: "stop", aurotroneDisplayContent: [] }),
+      assistant([text("model-only")], { stopReason: "stop", maxDisplayContent: [] }),
     ]),
   ).toEqual([user]);
 });
@@ -945,12 +945,12 @@ it.each([false, true])(
   (assistantErrorPending) => {
     const reasoning = assistant([{ type: "thinking", thinking: "Compare the evidence." }], {
       stopReason: "stop",
-      __aurotrone: { id: "reasoning", runId: "run-a" },
+      __max: { id: "reasoning", runId: "run-a" },
     });
     const progress = "Checking the evidence.";
     const commentary = assistant([phasedText(progress, "commentary")], {
       stopReason: "length",
-      __aurotrone: { id: "commentary", runId: "run-a" },
+      __max: { id: "commentary", runId: "run-a" },
     });
     const input = [
       ...(assistantErrorPending ? [] : [failed]),
@@ -970,8 +970,8 @@ it.each([false, true])(
         reasoning,
         {
           content: [text(progress)],
-          __aurotrone: commentary["__aurotrone"],
-          aurotroneStreamFallback: { source: "segment", itemId: "commentary" },
+          __max: commentary["__max"],
+          maxStreamFallback: { source: "segment", itemId: "commentary" },
         },
       ],
       assistantErrorPending: true,
@@ -993,7 +993,7 @@ it.each([
   for (const content of [[], [text("Partial reply")]]) {
     const message = {
       ...failed,
-      __aurotrone: { id: "legacy", seq: 2 },
+      __max: { id: "legacy", seq: 2 },
       ...error,
       content,
       errorMessage: "PRIVATE_PROVIDER_DETAIL",
@@ -1018,7 +1018,7 @@ it.each([
   const message = {
     ...failed,
     ...partial,
-    __aurotrone: { id: "legacy", seq: 2 },
+    __max: { id: "legacy", seq: 2 },
     errorCode: "incomplete_tool_call",
     errorMessage: "PRIVATE_PROVIDER_DETAIL",
   };
@@ -1041,13 +1041,13 @@ it.each([
 
 it("shows one settled notice while preserving each attempt's partial output", () => {
   const partial = { ...failed, text: "", content: [text("The first step completed.")] };
-  const empty = { ...failed, __aurotrone: { id: "failed-again", seq: 3, runId: "run-a" } };
+  const empty = { ...failed, __max: { id: "failed-again", seq: 3, runId: "run-a" } };
   const receipt = {
     role: "custom",
     customType: "run-failed-before-reply",
     content: "The request failed after retries.",
     details: { runId: "run-a", error: "PRIVATE_PROVIDER_ERROR" },
-    __aurotrone: { id: "receipt", seq: 4 },
+    __max: { id: "receipt", seq: 4 },
   };
   const raw = [user, partial, empty, receipt];
   const projected = projectStable(raw);
@@ -1068,7 +1068,7 @@ it.each([
   const projected = projectChatDisplayMessages([{ ...failed, content }, terminal()]);
   expect(projected).toHaveLength(2);
   expect(projected[0]).toMatchObject({ role: "assistant", content });
-  expect(projected[0]).not.toHaveProperty("aurotroneRunError");
+  expect(projected[0]).not.toHaveProperty("maxRunError");
   expect(projected[0]).not.toHaveProperty("stopReason");
   expect(readRunFailureNotice(projected[1])?.runId).toBe("run-a");
   let state = createSessionProjection({ sessionKey: "agent:main:split" }, projected);
@@ -1082,9 +1082,9 @@ it("retires repeated non-visible failed attempts after their run answers", () =>
   const failures = Array.from({ length: 4 }, (_, attempt) => ({
     ...failed,
     content: [{ type: "input_text", text: STREAM_ERROR_FALLBACK_TEXT }],
-    __aurotrone: { ...failed["__aurotrone"], id: "attempt-" + attempt, seq: attempt + 2 },
+    __max: { ...failed["__max"], id: "attempt-" + attempt, seq: attempt + 2 },
   }));
-  const final = { ...answer, __aurotrone: { ...answer["__aurotrone"], seq: 6 } };
+  const final = { ...answer, __max: { ...answer["__max"], seq: 6 } };
   const raw = [user, ...failures, final];
   expect(projectStable(raw)).toEqual([user, final]);
 });
@@ -1115,18 +1115,18 @@ it.each([false, true])(
         user,
         failure,
         continuation,
-        { ...answer, __aurotrone: { ...answer["__aurotrone"], runId: "other" } },
+        { ...answer, __max: { ...answer["__max"], runId: "other" } },
       ]),
-    ).not.toContainEqual(failed["__aurotrone"]);
+    ).not.toContainEqual(failed["__max"]);
   },
 );
 
 it("repairs only matching attempts when run identities interleave", () => {
   const other = terminal("run-b");
   expect(projectedIds([user, failed, other, answer])).toEqual([
-    user["__aurotrone"],
-    other["__aurotrone"],
-    answer["__aurotrone"],
+    user["__max"],
+    other["__max"],
+    answer["__max"],
   ]);
 });
 

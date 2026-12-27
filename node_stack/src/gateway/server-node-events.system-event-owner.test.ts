@@ -7,7 +7,7 @@ import {
   peekSystemEvents,
   resetSystemEventsForTest,
 } from "../infra/system-events.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import type { NodeEventContext } from "./server-node-events-types.js";
 
 const enqueueSessionEvent = vi.hoisted(() =>
@@ -43,7 +43,7 @@ it.each([
   async ({ name, event, explicit, denied, rejected }) => {
     enqueueSessionEvent.mockClear();
     resetSystemEventsForTest();
-    await withAurotroneTestState({ label: "node-owner", layout: "state-only" }, async (state) => {
+    await withMaxTestState({ label: "node-owner", layout: "state-only" }, async (state) => {
       const config = {
         agents: {
           ownership: "explicit" as const,

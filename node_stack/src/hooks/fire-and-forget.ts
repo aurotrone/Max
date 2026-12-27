@@ -1,8 +1,8 @@
 import {
   asPositiveInteger,
   resolveTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/number-coercion";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { logVerbose } from "../globals.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
@@ -32,7 +32,7 @@ type FireAndForgetBoundedHookOptions = {
 
 const getFireAndForgetHookState = () =>
   resolveGlobalSingleton<FireAndForgetHookState>(
-    Symbol.for("aurotrone.fireAndForgetHookState"),
+    Symbol.for("max.fireAndForgetHookState"),
     () => ({
       active: 0,
       queue: [],

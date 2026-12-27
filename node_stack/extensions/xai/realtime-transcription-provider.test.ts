@@ -1,11 +1,11 @@
 import type { AddressInfo } from "node:net";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { PluginCapabilityCatalogContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { PluginCapabilityCatalogContext } from "max/plugin-sdk/plugin-entry";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { createRealtimeTranscriptionWebSocketSession } from "aurotrone/plugin-sdk/realtime-transcription-session";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { createRealtimeTranscriptionWebSocketSession } from "max/plugin-sdk/realtime-transcription-session";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { createLazyXaiRealtimeTranscriptionProvider } from "./lazy-capability-provider-factories.js";
@@ -87,8 +87,8 @@ async function createRealtimeSttServer(params?: {
       if (isBinary) {
         binaryFrames.push(buffer);
         const events = params?.transcriptionEvents ?? [
-          transcript("hello aurotrone"),
-          transcript("hello aurotrone final", true),
+          transcript("hello max"),
+          transcript("hello max final", true),
         ];
         for (const event of events) {
           ws.send(JSON.stringify(event));
@@ -97,7 +97,7 @@ async function createRealtimeSttServer(params?: {
       }
       const event = JSON.parse(buffer.toString()) as { type?: string };
       if (event.type === "audio.done") {
-        ws.send(JSON.stringify({ type: "transcript.done", text: "hello aurotrone final" }));
+        ws.send(JSON.stringify({ type: "transcript.done", text: "hello max final" }));
         completion.resolve();
       }
     });
@@ -127,11 +127,11 @@ describe("xai realtime transcription provider", () => {
   it.each(["direct", "profile"])(
     "streams binary audio and transcripts with %s auth",
     async (auth) => {
-      vi.stubEnv("AUROTRONE_VERSION", "2026.3.22");
+      vi.stubEnv("MAX_VERSION", "2026.3.22");
       resolveKey.mockResolvedValue(authResult("oauth-bearer"));
       const server = await createRealtimeSttServer();
       const onPartial = vi.fn();
-      const final = observeText((text) => text === "hello aurotrone final");
+      const final = observeText((text) => text === "hello max final");
       const onSpeechStart = vi.fn();
       const cfg = { agents: { defaults: {} } };
       const config = {
@@ -179,7 +179,7 @@ describe("xai realtime transcription provider", () => {
       }
       expect(Buffer.concat(server.binaryFrames).toString()).toBe("queued-before-readyafter-ready");
       expect(onSpeechStart).toHaveBeenCalled();
-      expect(onPartial).toHaveBeenCalledWith("hello aurotrone");
+      expect(onPartial).toHaveBeenCalledWith("hello max");
     },
   );
 

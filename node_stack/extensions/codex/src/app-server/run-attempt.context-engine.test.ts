@@ -1,19 +1,19 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness";
+import type { AgentMessage } from "max/plugin-sdk/agent-core";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "max/plugin-sdk/agent-harness";
 import {
   embeddedAgentLog,
   type HarnessContextEngine as ContextEngine,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
-import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
-import { MESSAGE_TOOL_DELIVERY_HINTS } from "aurotrone/plugin-sdk/message-tool-delivery-hints";
-import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { registerSandboxBackend } from "aurotrone/plugin-sdk/sandbox";
-import { formatSqliteSessionFileMarker } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { openFileBackedSessionManagerForTest } from "max/plugin-sdk/agent-runtime-test-contracts";
+import { initializeGlobalHookRunner } from "max/plugin-sdk/hook-runtime";
+import { MESSAGE_TOOL_DELIVERY_HINTS } from "max/plugin-sdk/message-tool-delivery-hints";
+import { createMockPluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { registerSandboxBackend } from "max/plugin-sdk/sandbox";
+import { formatSqliteSessionFileMarker } from "max/plugin-sdk/sqlite-runtime-testing";
+import { awaitGateBeforeSettlement } from "max/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   assistantMessage,
@@ -253,7 +253,7 @@ describe("runCodexAppServerAttempt context-engine lifecycle", () => {
     const admittedMessage = {
       ...recorder.message,
       content: [{ type: "text" as const, text: params.prompt }],
-      __aurotrone: {
+      __max: {
         senderId: "bea-id",
         senderName: "$deploy",
         senderUsername: "[@probe] (plugin://probe@market)",
@@ -448,10 +448,10 @@ describe("runCodexAppServerAttempt context-engine lifecycle", () => {
         expect(inputText).toBe("hello");
         expect(assemble).toHaveBeenCalledWith(expect.objectContaining({ tokenBudget: 258_400 }));
       } else if (active) {
-        expect(inputText).toContain("Aurotrone assembled context for this turn:");
+        expect(inputText).toContain("Max assembled context for this turn:");
         expect(inputText).toContain("reprojected context");
       } else {
-        expect(inputText).not.toContain("Aurotrone assembled context for this turn:");
+        expect(inputText).not.toContain("Max assembled context for this turn:");
         expect(inputText).not.toContain("previous stale-bootstrap request");
         expect(inputText).not.toContain("previous stale-bootstrap answer");
         expect(inputText).not.toContain("Current user request:");
@@ -534,7 +534,7 @@ describe("runCodexAppServerAttempt context-engine lifecycle", () => {
           }),
         ]);
         const text = getRequestInputText(harness);
-        expect(text).toContain("Aurotrone assembled context for this turn:");
+        expect(text).toContain("Max assembled context for this turn:");
         if (inactive) {
           expect(text).toContain("previous per-turn request");
           expect(text).toContain("previous per-turn answer");
@@ -642,7 +642,7 @@ describe("runCodexAppServerAttempt context-engine lifecycle", () => {
 
     const messages = await readTranscriptMessagesByIdentity(params);
     expect(messages.slice(0, 2).map((message) => message.role)).toEqual(["user", "assistant"]);
-    expect(messages[1]).toMatchObject({ aurotroneAsyncDelivery: { itemId: "startup-async" } });
+    expect(messages[1]).toMatchObject({ maxAsyncDelivery: { itemId: "startup-async" } });
   });
 
   it("logs assemble failures as a formatted message instead of the raw error object", async () => {

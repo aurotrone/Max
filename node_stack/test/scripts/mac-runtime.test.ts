@@ -36,7 +36,7 @@ const testNodeExecPath = resolveTestNodeExecPath();
 const quote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
 
 function scriptFixture(prefix: string) {
-  const root = temps.make(`aurotrone-runtime-${prefix}-`);
+  const root = temps.make(`max-runtime-${prefix}-`);
   const at = (name: string) => path.join(root, name);
   const put = (name: string, contents: string | Buffer, mode?: number) => {
     mkdirSync(path.dirname(at(name)), { recursive: true });
@@ -111,9 +111,9 @@ function nativeImage(header: Buffer, ...commands: Buffer[]) {
 const systemPath = "/usr/bin:/bin:/usr/sbin:/sbin";
 
 const packageTimeouts = {
-  AUROTRONE_DOCKER_PACKAGE_INVENTORY_TIMEOUT_MS: "123456",
-  AUROTRONE_DOCKER_PACKAGE_PACK_TIMEOUT_MS: "234567",
-  AUROTRONE_DOCKER_PACKAGE_TARBALL_CHECK_TIMEOUT_MS: "900000",
+  MAX_DOCKER_PACKAGE_INVENTORY_TIMEOUT_MS: "123456",
+  MAX_DOCKER_PACKAGE_PACK_TIMEOUT_MS: "234567",
+  MAX_DOCKER_PACKAGE_TARBALL_CHECK_TIMEOUT_MS: "900000",
 };
 
 const materializer = "scripts/materialize-mac-runtime.py";
@@ -189,7 +189,7 @@ function snapshot(root: string) {
 }
 
 async function materializationFixture(mac: MacScriptFixture, complete = false) {
-  const root = realpathSync(mac.createTempDir("aurotrone-runtime-native-copy-"));
+  const root = realpathSync(mac.createTempDir("max-runtime-native-copy-"));
   const source = path.join(root, "canonical");
   const parent = path.join(root, "stage");
   const destination = path.join(parent, "derived");
@@ -260,7 +260,7 @@ async function stagingFixture(
   architectures: readonly string[] = ["arm64", "x86_64"],
   pluginIds: readonly string[] = [],
 ) {
-  const root = realpathSync(mac.createTempDir("aurotrone-runtime-materialization-"));
+  const root = realpathSync(mac.createTempDir("max-runtime-materialization-"));
   const binaries = await compiledMacNativeFixtures(root, mac);
   const scripts = path.join(root, "scripts");
   const destination = path.join(root, "published");
@@ -297,10 +297,10 @@ module.exports = (phase, product) => {
   const home = fs.realpathSync(process.env.HOME);
   assert(fs.statSync(home).isDirectory(), 'child HOME must already exist');
   assert(!fs.existsSync(path.join(home, 'operator-sentinel')), 'ambient HOME leaked');
-  assert.equal(process.env.AUROTRONE_STATE_DIR, undefined, 'ambient state leaked');
-  assert.equal(process.env.AUROTRONE_GATEWAY_TOKEN, undefined, 'ambient credential leaked');
+  assert.equal(process.env.MAX_STATE_DIR, undefined, 'ambient state leaked');
+  assert.equal(process.env.MAX_GATEWAY_TOKEN, undefined, 'ambient credential leaked');
   assert.equal(process.env.NODE_OPTIONS, undefined, 'ambient Node options leaked');
-  assert.equal(process.env.AUROTRONE_DOCKER_PACKAGE_BUILD_TIMEOUT_MS, undefined, 'unused build control leaked');
+  assert.equal(process.env.MAX_DOCKER_PACKAGE_BUILD_TIMEOUT_MS, undefined, 'unused build control leaked');
   const temporary = fs.realpathSync(os.tmpdir());
   const component = path.relative(${JSON.stringify(tmp)}, temporary).split(path.sep)[0];
   const privateRoot = component && component !== '..' ? path.join(${JSON.stringify(tmp)}, component) : null;
@@ -322,7 +322,7 @@ if (require.main === module) module.exports(process.argv[2], process.argv[3]);
 `,
   );
   await script(
-    "package-aurotrone-for-docker.mjs",
+    "package-max-for-docker.mjs",
     `
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -344,16 +344,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import recordScratch from './record-scratch.cjs';
 assert.equal(process.argv[3], ${JSON.stringify(path.join(root, "dist/build-info.json"))});
-assert.equal(fs.readFileSync(process.argv[2]+'/lib/node_modules/aurotrone/dist/build-info.json', 'utf8'), fs.readFileSync(process.argv[3], 'utf8'));
-assert.equal(fs.existsSync(path.join(process.argv[2], 'lib/node_modules/aurotrone/dist/control-ui/index.html')), true, 'runtime lost Control UI');
+assert.equal(fs.readFileSync(process.argv[2]+'/lib/node_modules/max/dist/build-info.json', 'utf8'), fs.readFileSync(process.argv[3], 'utf8'));
+assert.equal(fs.existsSync(path.join(process.argv[2], 'lib/node_modules/max/dist/control-ui/index.html')), true, 'runtime lost Control UI');
 assert.equal(fs.existsSync(path.join(process.argv[2], 'bin/node')), false, 'build-time Node leaked');
-assert.equal(process.env.AUROTRONE_SQLITE_LIBRARY, path.join(process.argv[2], 'lib/libsqlite3.dylib'));
+assert.equal(process.env.MAX_SQLITE_LIBRARY, path.join(process.argv[2], 'lib/libsqlite3.dylib'));
 recordScratch('verify', process.argv[2]);
 if (fs.existsSync(${JSON.stringify(path.join(root, "reject-verification"))})) process.exit(42);
 `,
   );
   const canonical = path.join(root, "canonical");
-  const packageRoot = path.join(canonical, "lib/node_modules/aurotrone");
+  const packageRoot = path.join(canonical, "lib/node_modules/max");
   const packageFile = (name: string, contents: string | Buffer, mode?: number) =>
     write(path.join(packageRoot, name), contents, mode);
   const nativePackages = [
@@ -412,16 +412,16 @@ install_node() {
   printf '%s\\n' "$2" > "$(node_dir)/installed-cpu"
   ${quote(testNodeExecPath)} ${quote(path.join(scripts, "record-scratch.cjs"))} driver "$(node_dir)"
 }
-install_aurotrone() {
-  [[ "$(cat "$AUROTRONE_VERSION")" == "inert package mock" ]]
+install_max() {
+  [[ "$(cat "$MAX_VERSION")" == "inert package mock" ]]
   [[ "$npm_config_os" == darwin && "$npm_config_omit" == dev && "$npm_config_include" == optional ]]
   [[ "$npm_config_cpu" == arm64 || "$npm_config_cpu" == x64 ]]
   [[ "$(cat "$(node_dir)/installed-cpu")" == "$npm_config_cpu" ]]
   [[ "$(command -v node)" == "$(node_bin)" ]]
   mkdir -p "$(node_dir)/lib/node_modules"
-  cp -pR ${quote(packageRoot)} "$(node_dir)/lib/node_modules/aurotrone"
+  cp -pR ${quote(packageRoot)} "$(node_dir)/lib/node_modules/max"
   # npm excludes other-CPU optional packages even when --force is set.
-  local modules="$(node_dir)/lib/node_modules/aurotrone/node_modules"
+  local modules="$(node_dir)/lib/node_modules/max/node_modules"
   if [[ "$npm_config_cpu" == arm64 ]]; then
     rm -rf "$modules/native-darwin-x64"
   else
@@ -432,7 +432,7 @@ install_aurotrone() {
 `,
   );
   await script(
-    "stage-aurotrone-bun.sh",
+    "stage-max-bun.sh",
     `#!/bin/bash
 set -euo pipefail
 destination="$1"
@@ -483,12 +483,12 @@ cp -p ${quote(path.join(canonical, "lib/libsqlite3.dylib"))} "$2/lib/libsqlite3.
           env: {
             HOME: root,
             TMPDIR: tempRoot,
-            AUROTRONE_STATE_DIR: path.join(root, "operator-state"),
+            MAX_STATE_DIR: path.join(root, "operator-state"),
             PATH: `${path.dirname(testNodeExecPath)}:${systemPath}`,
-            AUROTRONE_MAC_SIGNING_VARIANT: variant,
-            AUROTRONE_GATEWAY_TOKEN: "synthetic-do-not-forward",
+            MAX_MAC_SIGNING_VARIANT: variant,
+            MAX_GATEWAY_TOKEN: "synthetic-do-not-forward",
             NODE_OPTIONS: "--no-warnings",
-            AUROTRONE_DOCKER_PACKAGE_BUILD_TIMEOUT_MS: "345678",
+            MAX_DOCKER_PACKAGE_BUILD_TIMEOUT_MS: "345678",
             ...overrides,
           },
         },
@@ -576,7 +576,7 @@ describe.skipIf(process.platform !== "darwin")("Mac runtime materialization", ()
       }
       const ownerMarker = path.join(
         fixture.destination,
-        "lib/node_modules/aurotrone/aurotrone-install-owner.json",
+        "lib/node_modules/max/Max-install-owner.json",
       );
       const markerInfo = lstatSync(ownerMarker);
       expect([markerInfo.isFile(), markerInfo.mode & 0o777]).toEqual([true, 0o644]);
@@ -584,7 +584,7 @@ describe.skipIf(process.platform !== "darwin")("Mac runtime materialization", ()
         schemaVersion: 1,
         owner: "macos-app",
       });
-      const modules = path.join(fixture.destination, "lib/node_modules/aurotrone/node_modules");
+      const modules = path.join(fixture.destination, "lib/node_modules/max/node_modules");
       for (const [name, _os, _cpu, bytes, retainedOn] of fixture.nativePackages) {
         const target = path.join(modules, name);
         if (retainedOn.some((arch) => architectures.some((requested) => requested === arch))) {
@@ -611,7 +611,7 @@ describe.skipIf(process.platform !== "darwin")("Mac runtime materialization", ()
       const { auditMacRuntimePortability } =
         await import("../../scripts/lib/mac-runtime-portability.mjs");
       const binaries = await compiledMacNativeFixtures(fixture.root, mac);
-      const modulesPath = "lib/node_modules/aurotrone/node_modules";
+      const modulesPath = "lib/node_modules/max/node_modules";
       const canonical = path.join(fixture.root, "canonical", modulesPath);
       const staged = path.join(fixture.destination, modulesPath);
       const launcher = "@openai/codex/bin/codex.js";
@@ -861,11 +861,11 @@ shutil.copyfileobj = copy
     async (arch, mac) => {
       const fixture = await materializationFixture(mac, true);
       await fixture.put(
-        "lib/node_modules/aurotrone/dist/control-ui/index.html",
+        "lib/node_modules/max/dist/control-ui/index.html",
         "<!doctype html>\n",
       );
       await fixture.put(
-        "lib/node_modules/aurotrone/dist/control-ui/assets/app.js",
+        "lib/node_modules/max/dist/control-ui/assets/app.js",
         "// bundled Control UI\n",
       );
       const oddNative = "images/odd [*]?\narm64";
@@ -1328,9 +1328,9 @@ describe("Mac app runtime publication", () => {
     link(process.execPath, "bin/node");
     put("scripts/stage-mac-runtime.sh", readFileSync("scripts/stage-mac-runtime.sh"));
     put(
-      "scripts/package-aurotrone-for-docker.mjs",
+      "scripts/package-max-for-docker.mjs",
       `import fs from "node:fs";
-const file = process.argv[process.argv.indexOf("--output-dir") + 1] + "/aurotrone.tgz";
+const file = process.argv[process.argv.indexOf("--output-dir") + 1] + "/max.tgz";
 fs.writeFileSync(file, "fixture");
 console.log(file);
 `,
@@ -1339,7 +1339,7 @@ console.log(file);
       "scripts/install-cli.sh",
       `${readStandaloneInstaller(process.cwd(), "install-cli.sh")}
 install_node() {
-  printf '%s\\n' "$NODE_VERSION" "$DEFAULT_NODE_VERSION" "$NODE_VERSION_REQUESTED" "\${AUROTRONE_CONFIG_PATH:-}" "\${AUROTRONE_GATEWAY_TOKEN:-}"
+  printf '%s\\n' "$NODE_VERSION" "$DEFAULT_NODE_VERSION" "$NODE_VERSION_REQUESTED" "\${MAX_CONFIG_PATH:-}" "\${MAX_GATEWAY_TOKEN:-}"
   exit 77
 }
 `,
@@ -1347,8 +1347,8 @@ install_node() {
     const result = run([at("scripts/stage-mac-runtime.sh"), at("runtime"), "arm64"], {
       TMPDIR: root,
       PATH: `${at("bin")}:/usr/bin:/bin`,
-      AUROTRONE_CONFIG_PATH: "/fixture/operator-config",
-      AUROTRONE_GATEWAY_TOKEN: "synthetic-isolation-sentinel",
+      MAX_CONFIG_PATH: "/fixture/operator-config",
+      MAX_GATEWAY_TOKEN: "synthetic-isolation-sentinel",
     });
     expect(result.status, result.stderr).toBe(77);
     const [selected, defaultVersion, requested, config, token] = result.stdout.split("\n");
@@ -1365,9 +1365,9 @@ install_node() {
     "publishes only a verified replacement (%s)",
     (failure) => {
       const { root, at, put, bash } = scriptFixture("publication");
-      const target = at("Aurotrone.app");
+      const target = at("Max.app");
       const staged = at("candidate.app");
-      put("Aurotrone.app/runtime", "old signed runtime");
+      put("Max.app/runtime", "old signed runtime");
       put("candidate.app/runtime", "new signed runtime");
       const packageScript = readFileSync("scripts/package-mac-app.sh", "utf8");
       const publication = packageScript.slice(
@@ -1421,7 +1421,7 @@ install_node() {
       const { at, put, link, bash } = scriptFixture("provision");
       const home = at("home");
       const prefix = at("private");
-      const sentinel = "operator/.aurotrone/state/sentinel";
+      const sentinel = "operator/.max/state/sentinel";
       mkdirSync(home);
       put(sentinel, "operator-owned");
       const nodeDir = path.join(prefix, "tools", "node-v24.24.0");
@@ -1433,8 +1433,8 @@ case "$1" in
   --version) echo 11.15.0 ;;
   config) echo null ;;
   install)
-    mkdir -p "$HOME/../private/tools/node-v24.24.0/lib/node_modules/aurotrone/dist"
-    touch "$HOME/../private/tools/node-v24.24.0/lib/node_modules/aurotrone/dist/entry.js"
+    mkdir -p "$HOME/../private/tools/node-v24.24.0/lib/node_modules/max/dist"
+    touch "$HOME/../private/tools/node-v24.24.0/lib/node_modules/max/dist/entry.js"
     ;;
   *) exit 4 ;;
 esac
@@ -1447,16 +1447,16 @@ esac
       set -euo pipefail
       source scripts/install-cli.sh
       PREFIX=${quote(prefix)}
-      AUROTRONE_VERSION=/fixture/aurotrone.tgz
+      MAX_VERSION=/fixture/max.tgz
       gateway_service_refresh_scope() { echo inspected >> ${quote(calls)}; return 0; }
       refresh_gateway_service_if_loaded() { echo refresh >> ${quote(calls)}; }
-      install_aurotrone
-      test -f "$(node_dir)/lib/node_modules/aurotrone/dist/entry.js"
+      install_max
+      test -f "$(node_dir)/lib/node_modules/max/dist/entry.js"
     `,
         {
           HOME: home,
           PATH: `${path.join(nodeDir, "bin")}:/usr/bin:/bin`,
-          AUROTRONE_INSTALL_CLI_SH_NO_RUN: "1",
+          MAX_INSTALL_CLI_SH_NO_RUN: "1",
         },
       );
       expect(result.status, result.stderr).toBe(0);
@@ -1472,13 +1472,13 @@ describe.runIf(process.platform === "darwin")("Mac runtime portability inventory
   it("rejects missing app dependencies without borrowing a sibling executable's runpaths", async ({
     mac,
   }) => {
-    const root = mac.createTempDir("aurotrone-app-dependencies-");
-    const app = path.join(root, "Aurotrone.app");
+    const root = mac.createTempDir("max-app-dependencies-");
+    const app = path.join(root, "Max.app");
     const frameworks = path.join(app, "Contents/Frameworks");
     const binaries = path.join(app, "Contents/MacOS");
     const sparkle = path.join(frameworks, "Sparkle.framework/Sparkle");
     const span = path.join(frameworks, "libswiftCompatibilitySpan.dylib");
-    const helper = path.join(binaries, "aurotrone-mlx-tts");
+    const helper = path.join(binaries, "max-mlx-tts");
     mkdirSync(path.dirname(sparkle), { recursive: true });
     mkdirSync(binaries);
     const compile = async (name: string, source: string, args: string[]) => {
@@ -1508,7 +1508,7 @@ describe.runIf(process.platform === "darwin")("Mac runtime portability inventory
       sparkle,
       "-Wl,-rpath,@loader_path/../Frameworks",
       "-o",
-      path.join(binaries, "Aurotrone"),
+      path.join(binaries, "Max"),
     ]);
     await cp(span, path.join(root, "libswiftCompatibilitySpan.dylib"));
     await compile("helper", "int span(void); int main(void) { return span(); }", [
@@ -1542,7 +1542,7 @@ describe.runIf(process.platform === "darwin")("Mac runtime portability inventory
     await rename(path.join(root, "Sparkle"), sparkle);
     const missingHelperPath = await audit();
     expect(missingHelperPath.status).not.toBe(0);
-    expect(missingHelperPath.stderr).toContain("aurotrone-mlx-tts");
+    expect(missingHelperPath.stderr).toContain("max-mlx-tts");
     expect(missingHelperPath.stderr).toContain("@rpath/libswiftCompatibilitySpan.dylib");
     const repair = packager.slice(
       packager.indexOf("  /usr/bin/install_name_tool -change"),
@@ -1554,7 +1554,7 @@ describe.runIf(process.platform === "darwin")("Mac runtime portability inventory
         HOME: root,
         PATH: systemPath,
         APP_ROOT: app,
-        MLX_TTS_HELPER_PRODUCT: "aurotrone-mlx-tts",
+        MLX_TTS_HELPER_PRODUCT: "max-mlx-tts",
       },
     });
     expect(repairResult.status, repairResult.stderr).toBe(0);
@@ -1569,7 +1569,7 @@ describe.runIf(process.platform === "darwin")("Mac runtime portability inventory
   });
 
   it("audits supported thin and fat formats through real otool", async () => {
-    const root = temps.make("aurotrone-portability-native-");
+    const root = temps.make("max-portability-native-");
     const { audit, machoFixture } = await portabilityFixture(root);
     for (const bits of [32, 64]) {
       for (const little of [false, true]) {
@@ -1596,7 +1596,7 @@ describe.runIf(process.platform === "darwin")("Mac runtime portability inventory
   ])("preserves %s resources without treating them as loadable images", async (kind, mac) => {
     const { nativeObjectFixture, universalArchiveFixture } =
       await import("../helpers/mac-native.js");
-    const parent = mac.createTempDir("aurotrone-portability-resource-");
+    const parent = mac.createTempDir("max-portability-resource-");
     const root = path.join(parent, "runtime");
     mkdirSync(root);
     const { audit } = await portabilityFixture(root);
@@ -1617,7 +1617,7 @@ describe.runIf(process.platform === "darwin")("Mac runtime portability inventory
   it.each(["parent-link", "parent-directory", "root", "new-hardlink"])(
     "rejects changed child lookup bindings and closes handles (%s)",
     (mutation) => {
-      const root = temps.make("aurotrone-native-child-replacement-");
+      const root = temps.make("max-native-child-replacement-");
       pythonInventory(
         root,
         "child-binding-rejected",
@@ -1655,7 +1655,7 @@ assert (outside / 'addon').read_text() == 'outside'
   it.each(["namespace-root", "namespace-nested", "incomplete"])(
     "rejects incomplete or changed namespaces (%s)",
     (mode) => {
-      const root = temps.make("aurotrone-native-complete-audit-");
+      const root = temps.make("max-native-complete-audit-");
       const directory = path.join(
         root,
         "source",
@@ -1694,7 +1694,7 @@ assert resource.read_bytes() == original
   it.each(["stable", "ancestor-symlink", "ancestor-directory", "root-swap"])(
     "audits deep trees with linear opens and bounded handles (%s)",
     (mode) => {
-      const root = temps.make("aurotrone-native-audit-depth-");
+      const root = temps.make("max-native-audit-depth-");
       pythonInventory(
         root,
         "bounded-audit-ok",
@@ -1754,7 +1754,7 @@ assert (outside / 'a-resource').read_text() == 'outside'
     "restores classifier cursors and closes borrowed streams on %s",
     async (mode) => {
       const { machoFixture } = await import("../helpers/mac-native.js");
-      const root = temps.make("aurotrone-native-borrow-");
+      const root = temps.make("max-native-borrow-");
       mkdirSync(path.join(root, "source"));
       writeFileSync(path.join(root, "source/a-native"), machoFixture());
       writeFileSync(path.join(root, "source/z-invalid"), machoFixture(32, true, true));
@@ -1794,7 +1794,7 @@ with rejects(ValueError): tree.validate()
   );
 
   it.each(["file", "dangling"])("rejects %s symlinks outside the runtime", async (kind) => {
-    const parent = temps.make("aurotrone-portability-link-");
+    const parent = temps.make("max-portability-link-");
     const root = path.join(parent, "runtime");
     mkdirSync(root);
     const { audit } = await portabilityFixture(root);
@@ -1807,7 +1807,7 @@ with rejects(ValueError): tree.validate()
   });
 
   it("does not borrow loader paths from a different architecture", async () => {
-    const root = temps.make("aurotrone-portability-slices-");
+    const root = temps.make("max-portability-slices-");
     const { audit, machoFixture } = await portabilityFixture(root);
     const slice = (cpu: number, subtype: number, folder: string) => {
       const header = machoFixture(64, true, false, 6);
@@ -1849,7 +1849,7 @@ with rejects(ValueError): tree.validate()
     ["thin", "@loader_path/../../outside.dylib"],
     ["fat64", "/usr/lib/libSystem.B.dylib"],
   ] as const)("audits load dependencies after inventory (%s, %s)", async (format, library) => {
-    const root = temps.make("aurotrone-portability-load-");
+    const root = temps.make("max-portability-load-");
     const { audit, machoFixture } = await portabilityFixture(root);
     const addon = path.join(root, "addon");
     const thin = nativeImage(machoFixture(64, true, false, 6), loadCommand(0xc, library, 24));

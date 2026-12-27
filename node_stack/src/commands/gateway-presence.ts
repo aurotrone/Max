@@ -1,4 +1,4 @@
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 
 type GatewaySelfPresence = {
   host?: string;

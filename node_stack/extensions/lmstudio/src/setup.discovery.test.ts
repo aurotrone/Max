@@ -1,7 +1,7 @@
 import {
   createNonExitingRuntimeEnv,
   createQueuedWizardPrompter,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   configureLmstudioNonInteractive,

@@ -1,6 +1,6 @@
-import { optionalPositiveIntegerSchema } from "aurotrone/plugin-sdk/channel-actions";
-import { readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
-import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
+import { optionalPositiveIntegerSchema } from "max/plugin-sdk/channel-actions";
+import { readPositiveIntegerParam } from "max/plugin-sdk/param-readers";
+import { jsonResult } from "max/plugin-sdk/tool-results";
 import { Type } from "typebox";
 import {
   createEmbeddedLobsterRunner,

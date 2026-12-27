@@ -1,4 +1,4 @@
-import { asNullableRecord as asConfigRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as asConfigRecord } from "@max/normalization-core/record-coerce";
 import { createMemo, createSignal, createUniqueId, Show } from "solid-js";
 import { ConfigNode } from "../../components/config-form.node.tsx";
 import { ConfigTierGroups } from "../../components/config-form.render.tsx";

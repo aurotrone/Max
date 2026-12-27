@@ -10,8 +10,8 @@ const loadCleanup = () => import("./attempt-subscription-cleanup.js");
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.stubEnv("AUROTRONE_EMBEDDED_ABORT_SETTLE_TIMEOUT_MS", "1250");
-  vi.stubEnv("AUROTRONE_TEST_FAST", undefined);
+  vi.stubEnv("MAX_EMBEDDED_ABORT_SETTLE_TIMEOUT_MS", "1250");
+  vi.stubEnv("MAX_TEST_FAST", undefined);
   vi.resetModules();
   mocks.warn.mockClear();
 });
@@ -38,8 +38,8 @@ it.each<[string, string | undefined, number | undefined]>([
   ["0x10", undefined, 2_000],
   ["10ms", "1", 250],
 ])("disposes after settlement or timeout: %s", async (override, fast, timeoutMs) => {
-  vi.stubEnv("AUROTRONE_EMBEDDED_ABORT_SETTLE_TIMEOUT_MS", override);
-  vi.stubEnv("AUROTRONE_TEST_FAST", fast);
+  vi.stubEnv("MAX_EMBEDDED_ABORT_SETTLE_TIMEOUT_MS", override);
+  vi.stubEnv("MAX_TEST_FAST", fast);
   const order: string[] = [];
   const settle = createDeferred();
   const cleanupPromise = (await loadCleanup()).cleanupEmbeddedAttemptResources({

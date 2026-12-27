@@ -1,7 +1,7 @@
 import { lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveUserPath } from "../infra/home-dir.js";
 import type { UpdateCandidatePluginCodeLink } from "../infra/update-candidate-plugin-code-links.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
@@ -106,8 +106,8 @@ export async function inspectPreparedDoctorRehearsal(params: {
   const assertOwner = params.assertCurrent;
   assertOwner();
   if (
-    env.AUROTRONE_STATE_DIR !== stateDir ||
-    !/^aurotrone-update-canary-[a-z0-9]{6}$/iu.test(path.basename(stateDir))
+    env.MAX_STATE_DIR !== stateDir ||
+    !/^max-update-canary-[a-z0-9]{6}$/iu.test(path.basename(stateDir))
   ) {
     refuse("the selected root is not a prepared disposable copy");
   }
@@ -119,22 +119,22 @@ export async function inspectPreparedDoctorRehearsal(params: {
   ]);
   assertOwner();
   const required: NodeJS.ProcessEnv = {
-    AUROTRONE_UPDATE_IN_PROGRESS: "0",
-    AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
-    AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-    AUROTRONE_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART: "1",
-    AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-    AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
-    AUROTRONE_SERVICE_REPAIR_POLICY: "external",
+    MAX_UPDATE_IN_PROGRESS: "0",
+    MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
+    MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+    MAX_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART: "1",
+    MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+    MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+    MAX_SERVICE_REPAIR_POLICY: "external",
     ...buildUpdateRehearsalPathEnv(stateDir),
-    AUROTRONE_OAUTH_DIR: env.AUROTRONE_OAUTH_DIR,
+    MAX_OAUTH_DIR: env.MAX_OAUTH_DIR,
   };
   const cleared = [
     ...markers.SUPERVISOR_HINT_ENV_VARS,
     sentinel.CONTROL_PLANE_UPDATE_SENTINEL_META_ENV,
     sentinel.UPDATE_RUN_ID_ENV,
     doctorResult.UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV,
-    "AUROTRONE_UPDATE_RUN_HANDOFF",
+    "MAX_UPDATE_RUN_HANDOFF",
     postCore.POST_CORE_UPDATE_ENV,
     postCore.POST_CORE_UPDATE_CHANNEL_ENV,
     postCore.POST_CORE_UPDATE_RESULT_PATH_ENV,
@@ -142,21 +142,21 @@ export async function inspectPreparedDoctorRehearsal(params: {
     postCore.POST_CORE_UPDATE_STARTED_AT_ENV,
     postCore.POST_CORE_UPDATE_REQUESTED_CHANNEL_ENV,
     postCore.POST_CORE_UPDATE_SOURCE_CONFIG_PATH_ENV,
-    "AUROTRONE_BUNDLED_PLUGINS_DIR",
-    "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
-    "AUROTRONE_GATEWAY_SERVICE_PID",
-    "AUROTRONE_GATEWAY_PORT",
-    "AUROTRONE_COMPATIBILITY_HOST_VERSION",
-    "AUROTRONE_GATEWAY_TOKEN",
-    "AUROTRONE_GATEWAY_PASSWORD",
-    "AUROTRONE_PROFILE",
-    "AUROTRONE_DIAGNOSTICS_TIMELINE_PATH",
-    "AUROTRONE_TEST_MINIMAL_GATEWAY",
+    "MAX_BUNDLED_PLUGINS_DIR",
+    "MAX_DISABLE_BUNDLED_PLUGINS",
+    "MAX_GATEWAY_SERVICE_PID",
+    "MAX_GATEWAY_PORT",
+    "MAX_COMPATIBILITY_HOST_VERSION",
+    "MAX_GATEWAY_TOKEN",
+    "MAX_GATEWAY_PASSWORD",
+    "MAX_PROFILE",
+    "MAX_DIAGNOSTICS_TIMELINE_PATH",
+    "MAX_TEST_MINIMAL_GATEWAY",
   ];
   for (const key of cleared) {
     required[key] = undefined;
   }
-  for (const key of ["AUROTRONE_AGENT_DIR", "PI_CODING_AGENT_DIR"]) {
+  for (const key of ["MAX_AGENT_DIR", "PI_CODING_AGENT_DIR"]) {
     if (env[key] && (!path.isAbsolute(env[key]) || !within(stateDir, env[key]))) {
       refuse("an agent environment selector escapes the copy");
     }
@@ -185,7 +185,7 @@ export async function inspectPreparedDoctorRehearsal(params: {
       refuse(`copied plugin code link disappeared: ${fact.path}`);
     }
   }
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   if (!inspectPath(configPath, true)?.isFile()) {
     refuse("the copied configuration is missing");
   }
@@ -199,7 +199,7 @@ export async function inspectPreparedDoctorRehearsal(params: {
     ...(isRecord(legacyCanvasHost) ? legacyCanvasHost : {}),
     ...(isRecord(pluginCanvasHost) ? pluginCanvasHost : {}),
   }.root;
-  const voiceStore = ["voice-call", "@aurotrone/voice-call"]
+  const voiceStore = ["voice-call", "@max/voice-call"]
     .map((id) => valueAt(parsed, `plugins.entries.${id}.config.store`))
     .find((value) => typeof value === "string" && value.trim());
   const lanceDbPath = valueAt(parsed, "plugins.entries.memory-lancedb.config.dbPath");
@@ -257,31 +257,31 @@ export async function inspectPreparedDoctorRehearsal(params: {
     configPaths,
   ] = await Promise.all([
     import("../config/io.factory.js"),
-    import("../state/aurotrone-agent-db-registry-listing.js"),
+    import("../state/max-agent-db-registry-listing.js"),
     import("../config/sessions/targets.js"),
-    import("../state/aurotrone-state-db-readonly.js"),
+    import("../state/max-state-db-readonly.js"),
     import("../infra/kysely-sync.js"),
-    import("../state/aurotrone-state-db-schema-helpers.js"),
-    import("../state/aurotrone-state-db.paths.js"),
+    import("../state/max-state-db-schema-helpers.js"),
+    import("../state/max-state-db.paths.js"),
     import("../infra/sqlite-files.js"),
     import("../config/paths.js"),
   ]);
   const { preparePluginDoctorMigrationBackupResources } =
     await import("../plugins/doctor-contract-preparation.js");
   const { isSqliteSnapshotFile } = await import("../infra/sqlite-file-header.js");
-  const shared = paths.resolveAurotroneStateSqlitePath(env);
+  const shared = paths.resolveMaxStateSqlitePath(env);
   if (!inspectPath(shared)?.isFile()) {
     refuse("the copied shared database is missing");
   }
   for (const companion of sqliteFiles.resolveSqliteDatabaseFilePaths(shared)) {
     inspectPath(companion);
   }
-  await stateReader.withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+  await stateReader.withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
     ({ db }) => {
       const queries =
         sqlite.getNodeSqliteKysely<
           Pick<
-            import("../state/aurotrone-state-db.generated.js").DB,
+            import("../state/max-state-db.generated.js").DB,
             "state_leases" | "agent_database_leases"
           >
         >(db);
@@ -305,7 +305,7 @@ export async function inspectPreparedDoctorRehearsal(params: {
     refuse("the copied configuration changed during inspection");
   }
   const config = snapshot.sourceConfigBeforeMigrations ?? snapshot.sourceConfig;
-  const registered = await registryApi.inspectAurotroneRegisteredAgentDatabases({
+  const registered = await registryApi.inspectMaxRegisteredAgentDatabases({
     env,
     includeIncompatibleSchemaVersions: true,
   });
@@ -348,7 +348,7 @@ export async function inspectPreparedDoctorRehearsal(params: {
         (entry): entry is string => typeof entry === "string",
       ),
     ),
-    ...[env.AUROTRONE_AGENT_DIR, env.PI_CODING_AGENT_DIR].filter(
+    ...[env.MAX_AGENT_DIR, env.PI_CODING_AGENT_DIR].filter(
       (entry): entry is string => typeof entry === "string",
     ),
     ...databases.flatMap((database) => sqliteFiles.resolveSqliteDatabaseFilePaths(database.path)),

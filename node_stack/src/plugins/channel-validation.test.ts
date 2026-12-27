@@ -56,11 +56,11 @@ it("recovers bundled registration metadata when the installed channel catalog is
 });
 
 it("fills official external channel aliases omitted by the runtime plugin", () => {
-  const { registry, register } = createChannelRegistry("aurotrone-weixin");
+  const { registry, register } = createChannelRegistry("max-weixin");
 
   const normalized = register({
-    id: "aurotrone-weixin",
-    meta: channelFixture("aurotrone-weixin").meta,
+    id: "max-weixin",
+    meta: channelFixture("max-weixin").meta,
   });
 
   expect(normalized?.meta.aliases).toEqual(["weixin", "wechat", "微信"]);

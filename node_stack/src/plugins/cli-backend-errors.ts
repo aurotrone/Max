@@ -17,13 +17,13 @@ const worktreeRefusalMessages = {
   "worker-required":
     "This worktree request belongs on the selected worker. Use that worker’s worktree action.",
   "workspace-unavailable":
-    "This task cannot bind tools to an isolated host workspace. Use Aurotrone’s managed worktree action.",
+    "This task cannot bind tools to an isolated host workspace. Use Max’s managed worktree action.",
   "workspace-denied":
     "This tool call is outside its worktree or the task’s allowed workspaces. Start a task in that workspace.",
   "invalid-request": "Native worktree needs a valid repository and a nonempty name.",
-  "inactive-run": "This worktree request needs an active Aurotrone task. Start a new turn.",
+  "inactive-run": "This worktree request needs an active Max task. Start a new turn.",
   "checkout-changed": "The worktree’s repository changed. Start a new child task.",
-  "checkout-retired": "Native worktree was handed back to Aurotrone. Start a new child task.",
+  "checkout-retired": "Native worktree was handed back to Max. Start a new child task.",
   "cleanup-denied":
     "Native worktree removal is outside this task. Use the owning worktree’s cleanup action.",
 } as const;

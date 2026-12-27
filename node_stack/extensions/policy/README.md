@@ -1,6 +1,6 @@
 # Policy
 
-Check an Aurotrone workspace against requirements you author in `policy.jsonc`.
+Check an Max workspace against requirements you author in `policy.jsonc`.
 The plugin adds conformance findings to Doctor and provides commands for policy
 checks, comparisons, and attestation evidence.
 
@@ -9,16 +9,16 @@ checks, comparisons, and attestation evidence.
 Enable the plugin:
 
 ```bash
-aurotrone plugins enable policy
+max plugins enable policy
 ```
 
 Create `policy.jsonc` in the relevant agent workspace, then run
-`aurotrone policy check --agent <id>`. The same findings appear in
-`aurotrone doctor --lint`.
+`max policy check --agent <id>`. The same findings appear in
+`max doctor --lint`.
 
 Policy reports configuration drift; it does not enforce individual tool calls
 or prove that stored content contains no sensitive data. Workspace repairs
 require the plugin's explicit repair setting.
 
-See the [Policy guide](https://docs.aurotrone.ai/cli/policy) for authoring rules,
+See the [Policy guide](https://docs.max.ai/cli/policy) for authoring rules,
 scope selection, and interpreting findings.

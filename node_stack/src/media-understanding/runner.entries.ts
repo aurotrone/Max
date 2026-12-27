@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { ProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { ok, type Result } from "@aurotrone/normalization-core/result";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import type { ProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
+import { expectDefined } from "@max/normalization-core";
+import { ok, type Result } from "@max/normalization-core/result";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { MediaUnderstandingSkipError } from "../../packages/media-understanding-common/src/errors.js";
 import { normalizeMediaExecutionProviderId } from "../../packages/media-understanding-common/src/provider-id.js";
 import type {
@@ -22,7 +22,7 @@ import { resolveImageCompressionModelPolicy } from "../agents/image-compression-
 import type { RuntimeMsgContext as MsgContext, TemplateContext } from "../auto-reply/templating.js";
 import { applyTemplate } from "../auto-reply/templating.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type {
   MediaUnderstandingConfig,
   MediaUnderstandingModelConfig,
@@ -30,7 +30,7 @@ import type {
 import { writeExternalFileWithinRoot } from "../infra/fs-safe.js";
 import { withGuardedFetchRequestAuthority } from "../infra/net/fetch-request-authority.js";
 import { resolveProxyFetchFromEnv } from "../infra/net/proxy-fetch.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { logWarn } from "../logger.js";
 import { ImageOptimizationLimitError } from "../media/image-optimization-error.js";
 import { runFfmpeg } from "../media/media-services.js";
@@ -194,13 +194,13 @@ function formatMissingProviderHint(providerId: string): string {
   if (!catalogHint) {
     return "";
   }
-  return ` Install the official external plugin with: ${formatCliCommand(catalogHint.installCommand)}, then run ${formatCliCommand("aurotrone plugins registry --refresh")} and stop and start the gateway service, or run ${formatCliCommand(catalogHint.doctorFixCommand)} to repair automatically.`;
+  return ` Install the official external plugin with: ${formatCliCommand(catalogHint.installCommand)}, then run ${formatCliCommand("max plugins registry --refresh")} and stop and start the gateway service, or run ${formatCliCommand(catalogHint.doctorFixCommand)} to repair automatically.`;
 }
 
 export async function runProviderEntry(params: {
   capability: MediaUnderstandingCapability;
   entry: MediaUnderstandingModelConfig;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   attachmentIndex: number;
   cache: MediaAttachmentCache;
   agentId?: string;
@@ -562,7 +562,7 @@ export async function runCliEntry(
   }
   params.assertCurrent?.();
   const outputDir = await fs.mkdtemp(
-    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-media-cli-"),
+    path.join(resolvePreferredMaxTmpDir(), "max-media-cli-"),
   );
   try {
     let mediaPath = attachmentPath;

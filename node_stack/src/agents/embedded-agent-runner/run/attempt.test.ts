@@ -1,5 +1,5 @@
-import type { LlmRuntime } from "@aurotrone/ai";
-import { defaultLlmRuntime } from "@aurotrone/ai/internal/runtime";
+import type { LlmRuntime } from "@max/ai";
+import { defaultLlmRuntime } from "@max/ai/internal/runtime";
 import { describe, expect, it, vi } from "vitest";
 import { streamSimple } from "../../../llm/stream.js";
 import type { Context, Model } from "../../../llm/types.js";

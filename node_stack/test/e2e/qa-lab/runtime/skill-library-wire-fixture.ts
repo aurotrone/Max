@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import {
   isGatewayEventFrame,
   isGatewayResponseFrame,
   type EventFrame,
-} from "@aurotrone/gateway-protocol/frame-guards";
+} from "@max/gateway-protocol/frame-guards";
 import type { RawData } from "ws";
 import { WebSocket } from "../../../../packages/gateway-client/src/websocket.test-support.js";
 import type { HelloOk, ResponseFrame } from "../../../../packages/gateway-protocol/src/index.js";
@@ -12,9 +12,9 @@ import { PROTOCOL_VERSION } from "../../../../packages/gateway-protocol/src/inde
 import type { SkillLibraryFile } from "../../../../packages/gateway-protocol/src/schema/skill-library.js";
 import { VERSION } from "../../../../src/version.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../helpers/max-test-instance.js";
 
 export const SKILL_LIBRARY_ALICE = "alice@skills.example.invalid";
 export const SKILL_LIBRARY_BOB = "bob@skills.example.invalid";
@@ -89,7 +89,7 @@ export class SkillLibraryWireClient {
   }
 
   static async connect(
-    instance: Pick<AurotroneTestInstance, "port" | "url" | "gatewayToken">,
+    instance: Pick<MaxTestInstance, "port" | "url" | "gatewayToken">,
     options: {
       email?: string;
       scopes?: string[];
@@ -107,7 +107,7 @@ export class SkillLibraryWireClient {
               "x-forwarded-for": "198.51.100.40",
               "x-forwarded-proto": "http",
               "x-forwarded-host": `127.0.0.1:${instance.port}`,
-              "x-aurotrone-scopes": (options.scopes ?? SKILL_LIBRARY_WRITER_SCOPES).join(","),
+              "x-max-scopes": (options.scopes ?? SKILL_LIBRARY_WRITER_SCOPES).join(","),
             },
           }
         : {}),
@@ -138,7 +138,7 @@ export class SkillLibraryWireClient {
         minProtocol: PROTOCOL_VERSION,
         maxProtocol: PROTOCOL_VERSION,
         client: {
-          id: options.email ? "aurotrone-control-ui" : "gateway-client",
+          id: options.email ? "max-control-ui" : "gateway-client",
           version: VERSION,
           ...(options.buildId ? { buildId: options.buildId } : {}),
           platform: "web",
@@ -202,18 +202,18 @@ export class SkillLibraryWireClient {
 }
 
 export async function createSkillLibraryWireInstance(
-  options: Pick<Parameters<typeof createAurotroneTestInstance>[0], "signal" | "verifyCleanup"> = {},
-): Promise<AurotroneTestInstance> {
-  const instance = await createAurotroneTestInstance({
+  options: Pick<Parameters<typeof createMaxTestInstance>[0], "signal" | "verifyCleanup"> = {},
+): Promise<MaxTestInstance> {
+  const instance = await createMaxTestInstance({
     name: "skill-library-wire",
     ...options,
     startTimeoutMs: 120_000,
     env: {
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_SKIP_CHANNELS: undefined,
-      AUROTRONE_SKIP_PROVIDERS: undefined,
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_PASSWORD: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_SKIP_CHANNELS: undefined,
+      MAX_SKIP_PROVIDERS: undefined,
       VITEST: undefined,
       VITEST_POOL_ID: undefined,
       VITEST_WORKER_ID: undefined,
@@ -221,7 +221,7 @@ export async function createSkillLibraryWireInstance(
       CODEX_HOME: undefined,
       OPENAI_API_KEY: undefined,
       ANTHROPIC_API_KEY: undefined,
-      AUROTRONE_BUILD_PRIVATE_QA: "1",
+      MAX_BUILD_PRIVATE_QA: "1",
     },
   });
   try {

@@ -24,7 +24,7 @@ import { getRuntimeConfig } from "../../config/config.js";
 import { withExecRequestTurn } from "../../infra/exec-request-context.js";
 import type { SpawnInput } from "../../process/supervisor/types.js";
 import { readAgentDeletionJournalAsync } from "../../state/agent-deletion-journal.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   configureDeletionAgents,
   createDeletionCron,
@@ -72,7 +72,7 @@ function routeCancellation(...processes: Array<{ id: string; cancel: () => void 
 }
 
 it("drains an independent agent service through exit while preserving another agent and ordinary Stop", async () =>
-  withAurotroneTestState({ label: "agent-delete-exec" }, async (state) => {
+  withMaxTestState({ label: "agent-delete-exec" }, async (state) => {
     const workspace = state.path("workspace-doomed");
     await fs.mkdir(workspace);
     await fs.writeFile(`${workspace}/witness.txt`, "owned");

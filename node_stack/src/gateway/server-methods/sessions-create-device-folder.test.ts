@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { loadSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
 import { NODE_WORKER_WORKSPACE_EXEC_COMMAND } from "../../infra/node-commands.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { NODE_WORKSPACE_VALIDATE_DEVICE_FOLDER_COMMAND } from "../../worker/node-workspace-protocol.js";
 import { captureGatewayDeviceRevocation } from "../device-revocation.js";
 import type {
@@ -64,7 +64,7 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await disposeSessionReadContexts();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 test("sessions.create validates the node folder before persisting and publishes the canonical binding", async () => {

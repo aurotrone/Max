@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { readSessionArchiveText } from "../../../test/helpers/session-archive.js";
 import { finalizeInboundContext } from "../../auto-reply/reply/inbound-context.js";
 import { initSessionState } from "../../auto-reply/reply/session.js";
 import { executeSqliteQueryTakeFirstSync } from "../../infra/kysely-sync.js";
 import { onInternalSessionTranscriptUpdate } from "../../sessions/transcript-events.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
   applySessionEntryLifecycleMutation,
   createSessionEntryWithTranscript,
@@ -27,7 +27,7 @@ import { replaceTranscriptEvents } from "./session-accessor.sqlite-transcript-wr
 import { useTempSessionsFixture } from "./test-helpers.js";
 import { timedMessageEvent } from "./transcript-message.test-support.js";
 
-const fixture = useTempSessionsFixture("aurotrone-fresh-upsert-archive-");
+const fixture = useTempSessionsFixture("max-fresh-upsert-archive-");
 const archivedSessionId = "unrelated-archived-session";
 const archivedSessionKey = "agent:main:unrelated-archive";
 const archivedEvent = { type: "session", id: archivedSessionId, content: "retain exact bytes" };
@@ -56,7 +56,7 @@ it("skips empty archive recovery during warning-mode upserts", async () => {
 });
 
 function readArchive() {
-  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(freshScope())));
+  const database = openMaxAgentDatabase(toDatabaseOptions(resolveSqliteScope(freshScope())));
   const row = executeSqliteQueryTakeFirstSync(
     database.db,
     getSessionKysely(database.db)
@@ -174,7 +174,7 @@ it.each(["canonical", "alias"] as const)(
     ];
     await replaceSessionEntry(scope, entry);
     await replaceTranscriptEvents(scope, transcript);
-    const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
+    const database = openMaxAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
     const retainedRows = readTranscriptStorageRows(database, scope.sessionId);
     expect(retainedRows).toHaveLength(transcript.length);
     const collisionPath = await failUnrelatedArchiveExport();

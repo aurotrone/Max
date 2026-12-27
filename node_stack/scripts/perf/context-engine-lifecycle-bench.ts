@@ -39,7 +39,7 @@ const canonicalOwner = new URL(
 ).href;
 const cjkUrl = new URL("../../packages/normalization-core/src/cjk-chars.ts", import.meta.url).href;
 const scans = { calls: 0, chars: 0 };
-Reflect.set(globalThis, Symbol.for("aurotrone.perf.assembly-scans"), (chars: number) => {
+Reflect.set(globalThis, Symbol.for("max.perf.assembly-scans"), (chars: number) => {
   scans.calls++;
   scans.chars += chars;
 });
@@ -56,7 +56,7 @@ const loader = registerHooks({
       const source = readFileSync(new URL(url), "utf8").replace(
         /export function estimateStringCharsWithMinimumRawWeight\([\s\S]*?\): number \{/,
         (signature) =>
-          `${signature}\n globalThis[Symbol.for("aurotrone.perf.assembly-scans")](text.length);`,
+          `${signature}\n globalThis[Symbol.for("max.perf.assembly-scans")](text.length);`,
       );
       return { format: "module", source: stripTypeScriptTypes(source), shortCircuit: true };
     }
@@ -69,7 +69,7 @@ const { createFixedRequestTokenEstimator } =
   await import("../../src/agents/sessions/context-token-pressure.js");
 const { freezeJsonSnapshot } = await import("../../src/shared/immutable-data.js");
 loader.deregister();
-const { AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE } =
+const { MAX_RUNTIME_CONTEXT_CUSTOM_TYPE } =
   await import("../../src/agents/internal-runtime-context.js");
 let engineCalls = 0;
 let historyTokenBudget: number | undefined;
@@ -103,7 +103,7 @@ const attempts = Array.from({ length: values["long-context"] ? 10 : 8 }, (_attem
     values["runtime-carriers"] && index % 16 === 0
       ? {
           role: "custom" as const,
-          customType: AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
+          customType: MAX_RUNTIME_CONTEXT_CUSTOM_TYPE,
           content: `Synthetic session ${session} carrier ${index}`,
           display: false,
           timestamp: index,

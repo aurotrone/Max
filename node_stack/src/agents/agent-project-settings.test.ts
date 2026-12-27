@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -36,17 +36,17 @@ const bundleSnapshot = (rootDir: string, id: string) =>
   });
 
 async function createSettingsWorkspace() {
-  const baseDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-agent-settings-"));
+  const baseDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-agent-settings-"));
   const cwd = path.join(baseDir, "workspace");
   const agentDir = path.join(baseDir, "agent");
-  await fs.mkdir(path.join(cwd, ".aurotrone"), { recursive: true });
+  await fs.mkdir(path.join(cwd, ".max"), { recursive: true });
   await fs.mkdir(agentDir, { recursive: true });
   return {
     sessionId: baseDir,
     cwd,
     agentDir,
     globalPath: path.join(agentDir, "settings.json"),
-    projectPath: path.join(cwd, ".aurotrone", "settings.json"),
+    projectPath: path.join(cwd, ".max", "settings.json"),
     pluginMetadataSnapshot: createPluginMetadataSnapshotFixture(),
     async [Symbol.asyncDispose]() {
       clearPreparedEmbeddedAgentSettings([baseDir]);
@@ -262,7 +262,7 @@ describe("createPreparedEmbeddedAgentSettingsManager", () => {
 
   it.each(["published", "scoped"])("refreshes %s config policy", async (mode) => {
     await using params = await createSettingsWorkspace();
-    const cfg: AurotroneConfig = {};
+    const cfg: MaxConfig = {};
     await writeJson(params.globalPath, { shellCommandPrefix: "global" });
     await writeJson(params.projectPath, { shellCommandPrefix: "project" });
     try {
@@ -323,8 +323,8 @@ describe("createPreparedEmbeddedAgentSettingsManager", () => {
     expect(original.getCompactionKeepRecentTokens()).toBe(30_000);
 
     const cwd = path.join(params.cwd, "second-workspace");
-    await fs.mkdir(path.join(cwd, ".aurotrone"), { recursive: true });
-    await writeJson(path.join(cwd, ".aurotrone", "settings.json"), {
+    await fs.mkdir(path.join(cwd, ".max"), { recursive: true });
+    await writeJson(path.join(cwd, ".max", "settings.json"), {
       compaction: { keepRecentTokens: 40_000 },
     });
     expect(prepare({ ...params, cwd }).getCompactionKeepRecentTokens()).toBe(40_000);

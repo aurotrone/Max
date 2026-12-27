@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
 import * as configSnapshot from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
 import * as hooks from "../plugins/hook-runner-global.js";
 import type { PluginLoadOptions } from "../plugins/loader-types.js";
@@ -55,7 +55,7 @@ it.for(["plain", "shared"] as const)(
       const captureKey = `observer-${path.basename(root)}`;
       const captured: unknown[] = [];
       const warnings = createWarnLogCapture("mcp-observer-result-isolation");
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: { defaults: { workspace: workspaceDir } },
         plugins: {
           allow: ["generation-probe"],
@@ -106,18 +106,18 @@ it.for(["plain", "shared"] as const)(
       await runQaGatewayFixture(
         async () => {
           process.on(observationsEvent, onObservation);
-          vi.stubEnv("AUROTRONE_HOME", root);
-          vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-          vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
-          vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
+          vi.stubEnv("MAX_HOME", root);
+          vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+          vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
+          vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledDir);
           writeJsonFile(path.join(pluginDir, "package.json"), {
-            name: "@aurotrone/generation-probe",
+            name: "@max/generation-probe",
             version: "1.0.0",
             type: "commonjs",
             main: "index.cjs",
-            aurotrone: { extensions: ["./index.cjs"] },
+            max: { extensions: ["./index.cjs"] },
           });
-          writeJsonFile(path.join(pluginDir, "aurotrone.plugin.json"), {
+          writeJsonFile(path.join(pluginDir, "max.plugin.json"), {
             id: "generation-probe",
             configSchema: { type: "object", additionalProperties: false },
             contracts: { tools: ["generation_probe"] },
@@ -196,13 +196,13 @@ it.for(["plain", "shared"] as const)(
 function writeProbePlugin(bundledDir: string, id: string, tool: string, source?: string) {
   const pluginDir = path.join(bundledDir, id);
   writeJsonFile(path.join(pluginDir, "package.json"), {
-    name: `@aurotrone/${id}`,
+    name: `@max/${id}`,
     version: "1.0.0",
     type: "commonjs",
     main: "index.cjs",
-    aurotrone: { extensions: ["./index.cjs"] },
+    max: { extensions: ["./index.cjs"] },
   });
-  writeJsonFile(path.join(pluginDir, "aurotrone.plugin.json"), {
+  writeJsonFile(path.join(pluginDir, "max.plugin.json"), {
     id,
     configSchema: { type: "object", additionalProperties: false },
     contracts: { tools: [tool] },
@@ -234,7 +234,7 @@ function expectGrantToolsAfterReload(
     const bundledDir = path.join(root, "bundled");
     const workspaceDir = path.join(root, "workspace");
     const pluginIds = ["steady-probe", "reloaded-probe"];
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { workspace: workspaceDir } },
       plugins: {
         allow: pluginIds,
@@ -278,10 +278,10 @@ function expectGrantToolsAfterReload(
 
     await runQaGatewayFixture(
       async () => {
-        vi.stubEnv("AUROTRONE_HOME", root);
-        vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-        vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
-        vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
+        vi.stubEnv("MAX_HOME", root);
+        vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+        vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
+        vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledDir);
         writeProbePlugin(bundledDir, "steady-probe", "steady_probe");
         writeProbePlugin(bundledDir, "reloaded-probe", "reloaded_probe");
         configSnapshot.setRuntimeConfigSnapshot(config);
@@ -366,7 +366,7 @@ it.for([
   const root = fixtureLifetime.createTempDir("mcp-plugin-delivery-");
   const [b, w] = [path.join(root, "b"), path.join(root, "w")];
   const sendText = vi.fn(async () => ({ channel: "slack" as const, messageId: "m1" }));
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: { defaults: { workspace: w, skipBootstrap: true } },
     channels: { slack: { enabled: true } },
     plugins: { allow: ["dm-signin", "slack"], entries: { "dm-signin": { enabled: true } } },
@@ -383,10 +383,10 @@ it.for([
     configSnapshot.clearRuntimeConfigSnapshot();
     vi.unstubAllEnvs();
   });
-  vi.stubEnv("AUROTRONE_HOME", root);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "s"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "c.json"));
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", b);
+  vi.stubEnv("MAX_HOME", root);
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "s"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "c.json"));
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", b);
   writeProbePlugin(
     b,
     "dm-signin",

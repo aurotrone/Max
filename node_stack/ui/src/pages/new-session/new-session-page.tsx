@@ -109,7 +109,7 @@ export function NewSessionRoute(props: SolidRouteProps<NewSessionRouteData>) {
   return (
     <Show
       when={restoredInstantThreadPage(props.data)}
-      fallback={<aurotrone-new-session-page prop:data={props.data} />}
+      fallback={<max-new-session-page prop:data={props.data} />}
       keyed
     >
       {(page) => page}
@@ -746,7 +746,7 @@ defineSolidBridge<
   {
     focusComposer(): void;
   }
->("aurotrone-new-session-page", PageContent, {
+>("max-new-session-page", PageContent, {
   properties: {
     data: { default: undefined, attribute: false },
     navDrawerOpen: { default: false, attribute: false },
@@ -773,14 +773,14 @@ defineSolidBridge<
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-new-session-page": PageHost;
+    "max-new-session-page": PageHost;
   }
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-new-session-page": HTMLAttributes<PageHost> & {
+      "max-new-session-page": HTMLAttributes<PageHost> & {
         "prop:data"?: NewSessionRouteData | undefined;
       };
     }

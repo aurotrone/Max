@@ -1,7 +1,7 @@
 import {
   isRecord,
   normalizeOptionalLowercaseString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 export type FeishuNativeCard = Record<string, unknown> & {
   body: { elements: Record<string, unknown>[] };

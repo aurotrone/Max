@@ -15,11 +15,11 @@ import { client, flushMicrotasks, type RequestFn } from "./overlays-access.test-
 import { createApplicationOverlays } from "./overlays.ts";
 import { updateRunHarness } from "./update-run.test-support.ts";
 
-const NATIVE_UPDATE_DECLINED_EVENT = "aurotrone:native-update-declined";
-const githubUrl = "https://github.com/aurotrone/aurotrone/issues/102691";
+const NATIVE_UPDATE_DECLINED_EVENT = "max:native-update-declined";
+const githubUrl = "https://github.com/max/Max/issues/102691";
 const reportUrl = "https://example.com/report";
 const previewTitle = "Open links in a sidebar browser";
-const menuTag = "aurotrone-native-link-menu";
+const menuTag = "max-native-link-menu";
 const hovercardSelector = ".link-reader-hovercard";
 const panelRequest = (url: string) => ({ open: true, url, native: true });
 const externalRequest = (url: string) => ({ type: "open-link", url, target: "external" });
@@ -40,7 +40,7 @@ function installBridge(options: Parameters<typeof startNativeLinkRouting>[0] = {
   const messages: ReturnType<typeof externalRequest>[] = [];
   const postMessage = vi.fn((message: (typeof messages)[number]) => messages.push(message));
   vi.stubGlobal("webkit", {
-    messageHandlers: { aurotroneLink: { postMessage }, aurotroneBrowser: { postMessage: vi.fn() } },
+    messageHandlers: { maxLink: { postMessage }, maxBrowser: { postMessage: vi.fn() } },
   });
   const browserRequests: BrowserPanelToggleDetail[] = [];
   const listener = (event: Event) =>
@@ -117,7 +117,7 @@ async function selectMenuItem(label: string) {
 
 async function focusGitHubLink() {
   const provider = document.createElement(
-    "aurotrone-link-reader-hovercard-provider",
+    "max-link-reader-hovercard-provider",
   ) as LinkReaderHovercardProvider;
   provider.readers = [TEST_LINK_READER];
   provider.client = {
@@ -154,7 +154,7 @@ it("keeps native decline fallback on its posted Gateway and consumes it once", a
   const harness = updateRunHarness(requestA);
   const overlays = createApplicationOverlays(harness.gateway);
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { aurotroneUpdate: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { maxUpdate: { postMessage } } });
   routing = startNativeLinkRouting({
     prepareNativeUpdateFallback: () => ({
       isCurrent: overlays.captureUpdateTarget(),
@@ -198,7 +198,7 @@ it("routes an active hovercard after duplicate bootstrap", async () => {
   await import(module);
   const bridge = installBridge();
   const anchor = await focusGitHubLink();
-  const registered = customElements.get("aurotrone-link-reader-hovercard-provider");
+  const registered = customElements.get("max-link-reader-hovercard-provider");
   expect(registered).toBeDefined();
   expect(anchor.parentElement?.constructor).toBe(registered);
   expect(document.querySelectorAll(hovercardSelector)).toHaveLength(1);
@@ -216,7 +216,7 @@ it("preserves modified, local, file, download, and untrusted app-link clicks", a
     appendLink("https://example.com/file", { "data-file-path": "README.md" }),
     appendLink("https://example.com/archive.zip", { download: "archive.zip" }),
     appendLink("mailto:hello@example.com"),
-    appendLink("aurotrone://dashboard"),
+    appendLink("max://dashboard"),
   ];
   for (const anchor of links) {
     expect(clickWithoutNavigation(anchor)).toBe(false);
@@ -256,7 +256,7 @@ it("offers inline, external, and copy actions for an external link", async () =>
 it("opens a new tab for the native command only when the panel can be shown", () => {
   let available = false;
   const bridge = installBridge({ canPresentBrowserPanel: () => available });
-  const open = () => window.dispatchEvent(new Event("aurotrone:native-new-browser-tab"));
+  const open = () => window.dispatchEvent(new Event("max:native-new-browser-tab"));
   open();
   expect(bridge.browserRequests).toEqual([]);
   available = true;
@@ -294,7 +294,7 @@ it("ignores a stale close callback after replacing the context menu", async () =
 
 it.each(["dialog", "modal"] as const)("mounts the menu in the active %s overlay", async (kind) => {
   installBridge();
-  const modal = kind === "modal" ? document.createElement("aurotrone-modal-dialog") : null;
+  const modal = kind === "modal" ? document.createElement("max-modal-dialog") : null;
   const dialog = modal ? null : document.createElement("dialog");
   const host = modal ?? dialog!;
   dialog?.setAttribute("open", "");

@@ -11,7 +11,7 @@ export async function writePackageRoot(packageRoot: string, version: string): Pr
   await Promise.all([
     fs.writeFile(
       path.join(packageRoot, "package.json"),
-      JSON.stringify({ name: "aurotrone", version }),
+      JSON.stringify({ name: "max", version }),
       "utf8",
     ),
     fs.writeFile(path.join(packageRoot, "dist", "index.js"), "export {};\n", "utf8"),
@@ -24,7 +24,7 @@ export function createNpmTarget(globalRoot: string): ResolvedGlobalInstallTarget
     manager: "npm",
     command: "npm",
     globalRoot,
-    packageRoot: path.join(globalRoot, "aurotrone"),
+    packageRoot: path.join(globalRoot, "max"),
     npmOwner: {
       version: "12.0.0",
       lifecyclePolicy: "allow-scripts",
@@ -45,11 +45,11 @@ export function createPnpmTarget(
   };
 }
 
-export function createNpmUpdateOptions(globalRoot: string, installSpec = "aurotrone@2.0.0") {
+export function createNpmUpdateOptions(globalRoot: string, installSpec = "max@2.0.0") {
   return {
     installTarget: createNpmTarget(globalRoot),
     installSpec,
-    packageName: "aurotrone",
+    packageName: "max",
     runCommand: createRootRunner(globalRoot),
     timeoutMs: 1000,
   };

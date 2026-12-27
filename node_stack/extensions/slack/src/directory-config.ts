@@ -1,9 +1,9 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
+import { normalizeAccountId } from "max/plugin-sdk/account-resolution";
 import {
   createResolvedDirectoryEntriesLister,
   type DirectoryConfigParams,
-} from "aurotrone/plugin-sdk/directory-config-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/directory-config-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import {
   mergeSlackAccountConfig,
   resolveDefaultSlackAccountId,

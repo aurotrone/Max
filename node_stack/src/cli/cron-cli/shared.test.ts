@@ -64,7 +64,7 @@ function renderShow(job: CronJob, options?: Parameters<typeof printCronShow>[2])
 function renderJsonError(error: unknown, args: string[], title = "The CLI command failed.") {
   const argv = process.argv;
   process.argv = [...argv.slice(0, 2), ...args, "--json"];
-  vi.stubEnv("AUROTRONE_DEBUG", "");
+  vi.stubEnv("MAX_DEBUG", "");
   try {
     let thrown: unknown;
     try {
@@ -351,7 +351,7 @@ it.each([
 
 describe("handleCronCliError", () => {
   const machineMessage =
-    "Automation not found: missing-job. Run `aurotrone cron list` to see recent automation ids.";
+    "Automation not found: missing-job. Run `max cron list` to see recent automation ids.";
   const missingJob = () =>
     new GatewayClientRequestError({
       code: "INVALID_REQUEST",
@@ -366,8 +366,8 @@ describe("handleCronCliError", () => {
     );
     expect(thrown).toBeInstanceOf(ExpectedCliError);
     expect(json).toEqual({ ok: false, error: { type: "cli_error", message: machineMessage } });
-    expect(stderr).toContain("`aurotrone cron list --all`");
-    for (const forbidden of ["Could not start the CLI.", "aurotrone doctor", "AUROTRONE_DEBUG"]) {
+    expect(stderr).toContain("`max cron list --all`");
+    for (const forbidden of ["Could not start the CLI.", "max doctor", "MAX_DEBUG"]) {
       expect(stderr).not.toContain(forbidden);
     }
   });

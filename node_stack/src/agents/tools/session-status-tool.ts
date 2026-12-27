@@ -1,4 +1,4 @@
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 import { GatewayProtocolRequestTimeoutError } from "../../../packages/gateway-client/src/protocol-request.js";
 import type {
   ElevatedLevel,
@@ -7,7 +7,7 @@ import type {
   VerboseLevel,
 } from "../../auto-reply/thinking.js";
 import { resolveSessionStorePathCore, type SessionEntry } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   applySessionYieldWait,
   prepareGatewaySessionBackgroundProcessScope,
@@ -199,7 +199,7 @@ export function createSessionStatusTool(opts?: {
   agentSessionKey?: string;
   requesterAgentIdOverride?: string;
   runSessionKey?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sandboxed?: boolean;
   activeModelProvider?: string;
   activeModelId?: string;

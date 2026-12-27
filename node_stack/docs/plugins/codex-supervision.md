@@ -1,9 +1,9 @@
 ---
-summary: "Browse non-archived native Codex sessions and paginated transcripts across Aurotrone nodes"
+summary: "Browse non-archived native Codex sessions and paginated transcripts across Max nodes"
 title: "Supervise Codex sessions"
 sidebarTitle: "Codex supervision"
 read_when:
-  - You want Codex Desktop or CLI sessions to appear in Aurotrone
+  - You want Codex Desktop or CLI sessions to appear in Max
   - You need to continue a stored or idle Codex session or archive a local one
   - You are exposing Codex sessions and transcript history from paired nodes
 ---
@@ -22,17 +22,17 @@ Archived sessions are not listed.
 
 ## Before you begin
 
-- Install the official `@aurotrone/codex` plugin on the Gateway, from the macOS app
-  or with `aurotrone plugins install @aurotrone/codex`.
+- Install the official `@max/codex` plugin on the Gateway, from the macOS app
+  or with `max plugins install @max/codex`.
 - Install and sign in to Codex Desktop or the Codex CLI on each computer whose
   sessions you want to list.
-- Pair remote computers as Aurotrone nodes. Each computer must opt in locally.
+- Pair remote computers as Max nodes. Each computer must opt in locally.
 - Use an owner-controlled Gateway. Session titles, working directories, and Git
   branches can reveal sensitive project information.
 
 ## Enable supervision
 
-`aurotrone onboard` tries to enable supervision when it detects a native Codex
+`max onboard` tries to enable supervision when it detects a native Codex
 installation. It does not override an explicit plugin disable, policy block, or
 `supervision.enabled: false`. macOS first-run setup leaves native conversation
 discovery off. To enable it manually:
@@ -68,14 +68,14 @@ Two settings control different things:
 ### Which Codex home is used
 
 With no explicit `appServer` connection settings, supervision lists the process
-user's `CODEX_HOME` plus any `codex-home` stores under configured Aurotrone agent
+user's `CODEX_HOME` plus any `codex-home` stores under configured Max agent
 directories. Each store uses its own native Codex login. Explicit `appServer`
 settings replace this default.
 
 The ordinary Codex harness stays agent-scoped. Set `appServer.homeScope: "user"`
 to share native threads, login, and `config.toml` from `CODEX_HOME` (or `~/.codex`)
 with it. Automatic setup selects this when it reuses an existing Codex ChatGPT or
-API-key login. Codex owns that authentication; Aurotrone does not copy the OAuth
+API-key login. Codex owns that authentication; Max does not copy the OAuth
 tokens. New ChatGPT sign-ins offered by automatic setup use an isolated agent home.
 
 To replace a reused native login with a separate one, open **Models** and sign in
@@ -91,7 +91,7 @@ To share a running local daemon, see the
 Apply the same opt-in on every headless node host whose sessions should appear.
 Headless nodes use their own `CODEX_HOME`, or `~/.codex` when it is unset. Update
 the node as well as the Gateway: older nodes still need the selected Gateway agent to
-exist in their own Aurotrone configuration.
+exist in their own Max configuration.
 
 The macOS app uses its local `sessionCatalog.enabled` setting and does not need
 the `supervision` tools. Its catalog supports only
@@ -103,8 +103,8 @@ catalog.
 New node commands need approval from the Gateway host:
 
 ```bash
-aurotrone nodes pending
-aurotrone nodes approve <requestId>
+max nodes pending
+max nodes approve <requestId>
 ```
 
 ### Browse sessions
@@ -127,14 +127,14 @@ when it has no visible sessions. Warnings include the catalog error code and cau
 To stop discovery without disabling Codex, open **Filter & sort > Session
 sources…** in the sidebar, or **Settings > Appearance > Session sources**, and
 turn off **Show Codex sessions**. For `NODE_LIST_FAILED`, compare
-`aurotrone nodes list` with **Settings > Devices**.
+`max nodes list` with **Settings > Devices**.
 
 See [catalog hydration and bounds](/plugins/codex-harness).
 
 ## Start a new native Codex CLI
 
 Select **+** beside **Codex**, choose a host and folder, then press **Start in
-terminal** or Enter. This launches a new interactive Codex CLI, not an Aurotrone
+terminal** or Enter. This launches a new interactive Codex CLI, not an Max
 Chat. Codex owns its account, model, configuration, and session. The optional
 prompt is passed as text, never as CLI options.
 
@@ -158,14 +158,14 @@ See [native CLI creation](/web/control-ui/sessions-and-sidebar#start-a-native-co
 ## Use the operator CLI
 
 ```bash
-aurotrone codex sessions [--agent <id>] [--search <text>] [--host <id>] [--limit <count>] [--cursor <cursor>] [--json] [--url <url>] [--token <token>] [--timeout <ms>] [--expect-final]
-aurotrone codex continue <thread-id> [--agent <id>] [--host <id>] [--json] [--url <url>] [--token <token>] [--timeout <ms>] [--expect-final]
-aurotrone codex archive <thread-id> --confirm-no-other-runner [--agent <id>] [--host <id>] [--json] [--url <url>] [--token <token>] [--timeout <ms>] [--expect-final]
+max codex sessions [--agent <id>] [--search <text>] [--host <id>] [--limit <count>] [--cursor <cursor>] [--json] [--url <url>] [--token <token>] [--timeout <ms>] [--expect-final]
+max codex continue <thread-id> [--agent <id>] [--host <id>] [--json] [--url <url>] [--token <token>] [--timeout <ms>] [--expect-final]
+max codex archive <thread-id> --confirm-no-other-runner [--agent <id>] [--host <id>] [--json] [--url <url>] [--token <token>] [--timeout <ms>] [--expect-final]
 ```
 
 | Option              | Meaning                                                                                                                                   |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `--agent <id>`      | Aurotrone owner in a multi-agent Gateway.                                                                                                  |
+| `--agent <id>`      | Max owner in a multi-agent Gateway.                                                                                                  |
 | `--search <text>`   | Case-insensitive title search.                                                                                                            |
 | `--host <id>`       | One catalog host: `gateway:local`, `gateway:local:<source-id>`, or `node:<node-id>`. `continue` and `archive` default to `gateway:local`. |
 | `--limit <count>`   | 1 through 100 rows per host. Default 50.                                                                                                  |
@@ -187,7 +187,7 @@ the current conversation instead of creating a branch. There is no
 ## Branch from a local session
 
 Open a stored or idle local session in the **Codex** sidebar and send a message.
-Aurotrone creates a model-locked Chat, copies recent visible history up to the last
+Max creates a model-locked Chat, copies recent visible history up to the last
 finished turn, and sends your message. The source is not resumed, interrupted, or
 archived. Continuing the same source again opens its existing Chat.
 
@@ -198,10 +198,10 @@ another process has a turn in progress, its latest work may be missing.
 
 Codex selects the model and provider from its current native configuration, which
 can differ from the source's last turn. Later turns keep that selection unless you
-change it through a separate native Codex control. Aurotrone never substitutes its
+change it through a separate native Codex control. Max never substitutes its
 own model or fallback chain.
 
-The supervised Chat has the full Aurotrone tool surface but these limits:
+The supervised Chat has the full Max tool surface but these limits:
 
 - It cannot be deleted, switch models, use `/new` or `/reset`, or use the generic
   **Fork session** action. Start another session for a different model.
@@ -228,31 +228,31 @@ Rename, unarchive, detached fork, and archiving an unrelated thread require
 | Forked message                   | Behavior                                                                                                                                                                       |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Original imported message        | Starts from the original source, which must still be readable.                                                                                                                 |
-| User message created in Aurotrone | Creates a native child that ends before that turn and keeps Codex's raw history. The original source is not needed. Requires Codex 0.153.0 or newer and native model metadata. |
+| User message created in Max | Creates a native child that ends before that turn and keeps Codex's raw history. The original source is not needed. Requires Codex 0.153.0 or newer and native model metadata. |
 
 The child uses the source thread's current model selection. The displayed copy is
 limited to 200 messages and 512 KiB. Available tools and approvals are worked out
 again for each turn, so inherited tool declarations do not grant permission.
 
-A fork of an Aurotrone message is refused in these cases. Fork an original imported
+A fork of an Max message is refused in these cases. Fork an original imported
 message instead, or start a fresh Chat from the source:
 
-- The turn was created by an older Aurotrone version that did not record its native
+- The turn was created by an older Max version that did not record its native
   position.
 - Codex cannot report the thread's model selection. Updating Codex can fix this.
 - The creator requires a sandbox. Codex workspace-write does not satisfy this.
 - The source or its selected model changed during the fork.
 
-Aurotrone refreshes its own policy text in the native thread before later turns.
+Max refreshes its own policy text in the native thread before later turns.
 This does not delete earlier history or change native permission enforcement, and
 the refresh can include prompt-hook output that stays in native history. If
-Aurotrone reports that it cannot verify the thread's configuration, stop competing
+Max reports that it cannot verify the thread's configuration, stop competing
 native work on the thread and reconnect. The conversation is preserved.
 
 ## Archive a local session
 
 Choose **Archive** on a stored or idle local row, then confirm that no other Codex
-client or Aurotrone runner is using the thread or its spawned descendants. Codex
+client or Max runner is using the thread or its spawned descendants. Codex
 also tries to archive those descendants and stops any that were resumed through
 native collaboration.
 
@@ -260,11 +260,11 @@ Archive is refused when:
 
 - the session is active or in an error state, or belongs to a paired node;
 - a new supervised Chat has not sent its first message yet;
-- an active Aurotrone binding owns the thread or a descendant;
-- Aurotrone cannot check every descendant.
+- an active Max binding owns the thread or a descendant;
+- Max cannot check every descendant.
 
 <Warning>
-Aurotrone cannot see other Codex processes, and a turn can still start between the
+Max cannot see other Codex processes, and a turn can still start between the
 check and the archive. Quit or verify every other client before you confirm.
 </Warning>
 
@@ -294,9 +294,9 @@ Chat continuation on a node requires all of these:
   read-only.
 - [Full access](/tools/exec-approvals#yolo-mode-no-approval) under the device's
   current execution policy. An earlier approval does not count.
-- Aurotrone sandboxing is not active.
+- Max sandboxing is not active.
 
-Open an eligible row and send a text message. Aurotrone creates or reopens a
+Open an eligible row and send a text message. Max creates or reopens a
 model-locked Chat bound to that thread, and each turn runs `codex exec resume` on
 the node with its native configuration and returns the final text. It does not
 forward live tool calls, approvals, or attachments.
@@ -304,11 +304,11 @@ forward live tool calls, approvals, or attachments.
 New Chats stay bound to the Codex home they came from. To continue after that
 source changes, restore it, or select the new source in the catalog to create a
 separate Chat. Chats adopted by older versions keep their history but must be
-adopted again from the catalog to continue. If Aurotrone requests an upgrade, update
+adopted again from the catalog to continue. If Max requests an upgrade, update
 the node and approve its refreshed capabilities.
 
 Do not run the same thread in another Codex client while you use the Chat.
-Aurotrone cannot detect other native clients.
+Max cannot detect other native clients.
 
 ## Metadata and permissions
 
@@ -339,7 +339,7 @@ The `codex` plugin keeps five tool names for existing agent and MCP clients:
 | `codex_session_read`                            | Requires `allowRawTranscripts`. `include_turns: true` adds turns. Tool arguments and results are **not** masked for secrets.                                                                                              |
 | `codex_session_send`, `codex_session_interrupt` | Require `allowWriteControls` and a readable active turn. Send accepts `mode: "auto" \| "start" \| "steer"`; `"start"` is always refused and the others only steer. Continue idle threads from **Codex Sessions** instead. |
 
-`aurotrone doctor --fix` moves a retired `codex-supervisor` entry and its policy
+`max doctor --fix` moves a retired `codex-supervisor` entry and its policy
 references into `plugins.entries.codex.config.supervision` without overwriting
 explicit settings. The standalone compatibility MCP adapter loads the same tools.
 
@@ -348,7 +348,7 @@ For every supervision config field, see
 
 ## Troubleshooting
 
-**No sessions appear:** check that `@aurotrone/codex` is installed, the plugin and
+**No sessions appear:** check that `@max/codex` is installed, the plugin and
 native conversation discovery are enabled, the plugin allowlist permits `codex`,
 and the sessions are not archived. Refresh the catalog. Restart a node if its
 capabilities did not update.
@@ -358,7 +358,7 @@ or another action pending. A local row requires `supervision.enabled: true`. For
 paired node, check every item under
 [paired-node limits](#understand-paired-node-limits).
 
-**Session eligibility could not be verified:** Aurotrone could not confirm the
+**Session eligibility could not be verified:** Max could not confirm the
 thread in its Codex home. Refresh the catalog, check the session in its native
 Codex home, and retry. The thread may still exist.
 
@@ -367,13 +367,13 @@ Codex home, and retry. The thread may still exist.
 **An archived session disappeared:** this is expected. Run
 `codex unarchive <thread-id>` or use Codex Desktop to show it again.
 
-**Old `codex-supervisor` config remains:** run `aurotrone doctor --fix`.
+**Old `codex-supervisor` config remains:** run `max doctor --fix`.
 
 ## Related
 
 - [Codex harness](/plugins/codex-harness)
 - [Codex plugin config fields](/plugins/codex-harness/config-fields)
 - [Codex runtime behavior](/plugins/codex-harness/runtime-behavior)
-- [Codex supervision architecture](https://github.com/aurotrone/aurotrone/blob/main/contributing/specs/codex-supervision.md)
+- [Codex supervision architecture](https://github.com/max/Max/blob/main/contributing/specs/codex-supervision.md)
 - [Nodes](/nodes)
 - [Gateway security](/gateway/security)

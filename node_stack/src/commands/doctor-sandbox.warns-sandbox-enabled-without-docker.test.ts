@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { DEFAULT_SANDBOX_IMAGE } from "../agents/sandbox/constants.js";
 import { createCliTtyMock } from "../cli/test-runtime-capture.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
 import { withMockedPlatform as onPlatform } from "../test-utils/vitest-spies.js";
@@ -70,7 +70,7 @@ describe("sandbox health", () => {
     });
   });
 
-  function createSandboxConfig(mode: "off" | "all" | "non-main", network?: string): AurotroneConfig {
+  function createSandboxConfig(mode: "off" | "all" | "non-main", network?: string): MaxConfig {
     return {
       agents: { defaults: { sandbox: { mode, ...(network ? { docker: { network } } : {}) } } },
     };
@@ -93,13 +93,13 @@ describe("sandbox health", () => {
         expect(note).not.toHaveBeenCalled();
       } else {
         expectNote('mode: "non-main") but Docker is not available');
-        expectNote("aurotrone config set agents.defaults.sandbox.mode off");
+        expectNote("max config set agents.defaults.sandbox.mode off");
       }
     },
   );
 
   it("follows an agent's own sandbox mode when the defaults leave it off (#201988)", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { entries: { work: { sandbox: { mode: "all" } } } },
     };
     runExec.mockRejectedValue(new Error("Docker not installed"));
@@ -124,8 +124,8 @@ describe("sandbox health", () => {
           guest: { sessions: { others: "view" }, agents: "*", scopes: [], sandbox: "required" },
         },
       },
-    } as NonNullable<AurotroneConfig["gateway"]>;
-    const cfg: AurotroneConfig = {
+    } as NonNullable<MaxConfig["gateway"]>;
+    const cfg: MaxConfig = {
       gateway: roleRequired,
       agents: {
         defaults: { sandbox: { mode: "all" } },
@@ -160,14 +160,14 @@ describe("sandbox health", () => {
   it("reports sandbox settings the runtime rejects instead of failing Doctor", async () => {
     const cfg = {
       agents: { defaults: { sandbox: { ssh: { workspaceRoot: "relative/root" } } } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     await expect(maybeRepairSandboxImages(cfg, mockRuntime, mockPrompter)).resolves.toEqual([
       expect.stringContaining("Doctor could not resolve these sandbox settings"),
     ]);
   });
 
   it("checks and offers to build the image when only a gateway role requires a sandbox", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: {
         roles: {
           definitions: {
@@ -257,7 +257,7 @@ describe("sandbox health", () => {
 
   it("returns a nonblocking update warning when only the previous default image exists", async () => {
     runExec.mockImplementation(async (_command: string, args: string[]) => {
-      if (args[0] === "image" && args[2] !== "aurotrone-sandbox:bookworm-slim") {
+      if (args[0] === "image" && args[2] !== "max-sandbox:bookworm-slim") {
         throw Object.assign(new Error("missing image"), { stderr: "No such image" });
       }
       return { stdout: "", stderr: "" };
@@ -270,7 +270,7 @@ describe("sandbox health", () => {
     expect(warnings).toEqual([
       expect.stringContaining(`Sandbox base image missing: ${DEFAULT_SANDBOX_IMAGE}`),
     ]);
-    expect(warnings?.[0]).toContain("aurotrone doctor --fix");
+    expect(warnings?.[0]).toContain("max doctor --fix");
     expect(warnings?.[0]).toContain("Sandboxed turns will fail");
     expect(runCommandWithTimeout).not.toHaveBeenCalled();
     expect(mockRuntime.exit).not.toHaveBeenCalled();
@@ -325,7 +325,7 @@ describe("sandbox health", () => {
         throw new Error("Unexpected host file in the namespace check");
       });
       try {
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: { defaults: { model: { primary: "openai/gpt-5.5" } } },
           plugins: {
             entries: { codex: { enabled: true, config: { appServer: { mode: "guardian" } } } },
@@ -352,7 +352,7 @@ describe("sandbox health", () => {
   ] as const)(
     "keeps mixed %s (%s) and local Codex (%s) findings independent",
     async (backend, containerResult, localResult) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           entries: {
             isolated: { sandbox: { mode: "all", backend, docker: { network: "none" } } },
@@ -452,7 +452,7 @@ describe("sandbox health", () => {
         guest: { sessions: { others: "view" }, agents: "*", scopes: [], sandbox: "required" },
       },
     },
-  } as NonNullable<AurotroneConfig["gateway"]>;
+  } as NonNullable<MaxConfig["gateway"]>;
   const agentOn = (network: string) => ({ sandbox: { mode: "all" as const, docker: { network } } });
   it.each([
     [
@@ -494,7 +494,7 @@ describe("sandbox health", () => {
   ] as const)(
     "probes the network namespace from each sandbox's resolved network: %s",
     async (_name, agents, gateway, probed) => {
-      await probeOnLinux({ agents, gateway } as AurotroneConfig);
+      await probeOnLinux({ agents, gateway } as MaxConfig);
       expect(probeCodexWorkspaceWriteSandbox.mock.calls.length > 0).toBe(probed);
     },
   );
@@ -581,7 +581,7 @@ describe("sandbox health", () => {
 
     function mkPackage(scriptRel?: string): string {
       const root = fs.realpathSync(dirs.make("ocsbx-"));
-      fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
+      fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "max" }));
       if (scriptRel) {
         fs.mkdirSync(path.join(root, "scripts"));
         fs.writeFileSync(path.join(root, scriptRel), "#!/bin/sh\n");
@@ -590,15 +590,15 @@ describe("sandbox health", () => {
     }
 
     describe.each([
-      { kind: "default", image: "aurotrone-sandbox:trixie-slim", script: "sandbox-image-build.sh" },
+      { kind: "default", image: "max-sandbox:trixie-slim", script: "sandbox-image-build.sh" },
       {
         kind: "common",
-        image: "aurotrone-sandbox-common:trixie-slim",
+        image: "max-sandbox-common:trixie-slim",
         script: "sandbox-common-setup.sh",
       },
       {
         kind: "browser",
-        image: "aurotrone-sandbox-browser:trixie-slim",
+        image: "max-sandbox-browser:trixie-slim",
         script: "sandbox-browser-setup.sh",
       },
     ])("$kind builder", ({ kind, image, script }) => {
@@ -626,26 +626,26 @@ describe("sandbox health", () => {
             expectedRoot = mkPackage(scriptRel);
             argv1 = path.join(
               expectedRoot,
-              location === "source" ? "src/entry.ts" : "aurotrone.mjs",
+              location === "source" ? "src/entry.ts" : "max.mjs",
             );
             fs.mkdirSync(path.dirname(argv1), { recursive: true });
             cwd = mkPackage(scriptRel);
           } else if (location === "cwd" || location === "enclosing-launcher") {
-            const installedEntry = path.join(mkPackage(), "aurotrone.mjs");
+            const installedEntry = path.join(mkPackage(), "max.mjs");
             fs.writeFileSync(installedEntry, "");
             const otherPackage = mkPackage(scriptRel);
             cwd = path.join(otherPackage, "docs", "notes");
             fs.mkdirSync(cwd, { recursive: true });
             argv1 = installedEntry;
             if (location === "enclosing-launcher") {
-              argv1 = path.join(otherPackage, "aurotrone.mjs");
+              argv1 = path.join(otherPackage, "max.mjs");
               fs.symlinkSync(installedEntry, argv1);
             }
             expectedRoot = null;
           } else {
             cwd = path.join(fs.realpathSync(dirs.make("ocsbx-none-")), "node_modules", ".bin");
             fs.mkdirSync(cwd, { recursive: true });
-            argv1 = path.join(cwd, "aurotrone");
+            argv1 = path.join(cwd, "max");
             expectedRoot = null;
           }
           if (!fs.existsSync(argv1)) {
@@ -671,7 +671,7 @@ describe("sandbox health", () => {
             expect(warnings).toHaveLength(1);
             expect(runCommandWithTimeout).not.toHaveBeenCalled();
             expect(note).toHaveBeenCalledWith(
-              `Unable to locate ${scriptRel} in this Aurotrone installation. Run it from a trusted source checkout.`,
+              `Unable to locate ${scriptRel} in this Max installation. Run it from a trusted source checkout.`,
               "Sandbox",
             );
             expect(mockRuntime.log).not.toHaveBeenCalled();

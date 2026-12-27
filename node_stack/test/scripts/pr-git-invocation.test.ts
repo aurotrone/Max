@@ -24,7 +24,7 @@ const describePosix = process.platform === "win32" ? describe.skip : describe;
 
 describePosix("selected Git invocation context", () => {
   function fixture() {
-    const root = tempDirs.make("aurotrone-pr-git-context-");
+    const root = tempDirs.make("max-pr-git-context-");
     const backend = join(root, "backend's bin");
     const adapter = join(root, "adapter");
     const poison = join(root, "alternate");
@@ -83,7 +83,7 @@ process.exit(Number(process.env.PR_TEST_EXIT || 0));
         depth: "1",
       });
     }
-    expect(bound.env.AUROTRONE_PR_GIT).toBe(bound.executable);
+    expect(bound.env.MAX_PR_GIT).toBe(bound.executable);
     expect(bound.env.GIT_EXEC).toBe(bound.executable);
   });
 
@@ -102,7 +102,7 @@ process.exit(result.status ?? 1);
       );
       const options = {
         cwd: f.root,
-        env: { ...f.guard.env, AUROTRONE_GH_BIN: gh, GH_TOKEN: "fixture-token" },
+        env: { ...f.guard.env, MAX_GH_BIN: gh, GH_TOKEN: "fixture-token" },
         encoding: "utf8" as const,
       };
       const args = ["api", "fixture endpoint", "quote'", ""];
@@ -127,12 +127,12 @@ process.exit(result.status ?? 1);
   it.skipIf(process.platform !== "darwin")(
     "uses actual native GH with the selected policy for offline lookup in each child cwd",
     async () => {
-      const root = tempDirs.make("aurotrone-pr-posix-native-gh-");
+      const root = tempDirs.make("max-pr-posix-native-gh-");
       const env = createIndependentPrFixtureEnv();
       for (const key of Object.keys(env)) {
         if (
-          /^(?:GH_|GITHUB_|GIT_|GCM_|AUROTRONE_PR_)/i.test(key) ||
-          ["aurotrone_gh_bin", "home", "xdg_config_home", "godebug"].includes(key.toLowerCase())
+          /^(?:GH_|GITHUB_|GIT_|GCM_|MAX_PR_)/i.test(key) ||
+          ["max_gh_bin", "home", "xdg_config_home", "godebug"].includes(key.toLowerCase())
         ) {
           delete env[key];
         }
@@ -218,8 +218,8 @@ process.exit(child.status ?? 1);
         { mode: 0o755 },
       );
       Object.assign(env, {
-        AUROTRONE_GH_BIN: gh,
-        AUROTRONE_PR_GIT: selected,
+        MAX_GH_BIN: gh,
+        MAX_PR_GIT: selected,
         GIT_EXEC: selected,
         PR_TEST_NATIVE_GIT: git,
         PR_TEST_GIT_CALLS: calls,
@@ -325,7 +325,7 @@ process.exit(99);
 const describeWindows = process.platform === "win32" ? describe : describe.skip;
 describeWindows("native Windows selected Git admission", () => {
   function fixture() {
-    const root = tempDirs.make("aurotrone-pr-native-git-");
+    const root = tempDirs.make("max-pr-native-git-");
     const env = createIndependentPrFixtureEnv();
     const where = spawnSync(resolveWindowsSystem32Path("where.exe"), ["git.exe"], {
       env,
@@ -344,10 +344,10 @@ describeWindows("native Windows selected Git admission", () => {
     }
     env.Path = `${dirname(git)};${inheritedPath ?? ""}`;
     env.PATHEXT = ".EXE";
-    env.AUROTRONE_PR_GIT = git;
+    env.MAX_PR_GIT = git;
     env.GIT_EXEC = git;
     env.GH_TOKEN = "fixture-token";
-    env.AUROTRONE_GH_BIN = requireNodeTool("node");
+    env.MAX_GH_BIN = requireNodeTool("node");
     const receipt = join(root, "gh-started");
     const cli = join(root, "fake-gh.cjs");
     writeFileSync(
@@ -366,9 +366,9 @@ process.exit(git.status ?? 1);
     const env: NodeJS.ProcessEnv = { ...f.env };
     for (const key of Object.keys(env)) {
       if (
-        /^(?:GH_|GITHUB_|GIT_|GCM_|AUROTRONE_PR_)/i.test(key) ||
+        /^(?:GH_|GITHUB_|GIT_|GCM_|MAX_PR_)/i.test(key) ||
         [
-          "aurotrone_gh_bin",
+          "max_gh_bin",
           "home",
           "userprofile",
           "appdata",
@@ -466,7 +466,7 @@ process.exit(git.status ?? 1);
     for (const { cwd, name, path } of repositories) {
       const options = {
         cwd,
-        env: { ...env, Path: path, AUROTRONE_PR_GIT: f.git, GIT_EXEC: f.git, AUROTRONE_GH_BIN: gh },
+        env: { ...env, Path: path, MAX_PR_GIT: f.git, GIT_EXEC: f.git, MAX_GH_BIN: gh },
         encoding: "utf8" as const,
         timeout: 10_000,
       };
@@ -485,9 +485,9 @@ process.exit(git.status ?? 1);
       env: {
         ...env,
         Path: dirname(f.git),
-        AUROTRONE_PR_GIT: alternate,
+        MAX_PR_GIT: alternate,
         GIT_EXEC: alternate,
-        AUROTRONE_GH_BIN: gh,
+        MAX_GH_BIN: gh,
       },
       encoding: "utf8" as const,
       timeout: 10_000,
@@ -499,7 +499,7 @@ process.exit(git.status ?? 1);
           : execPrGh(["repo", "set-default", "--view"], denied, "plain"),
       );
       await expect(result).rejects.toMatchObject({
-        code: "AUROTRONE_PR_GIT_CAPABILITY",
+        code: "MAX_PR_GIT_CAPABILITY",
         status: 78,
       });
     }
@@ -530,7 +530,7 @@ process.exit(git.status ?? 1);
 
   it("keeps ordinary native Windows GH calls working without explicit Git selection", () => {
     const f = fixture();
-    delete f.env.AUROTRONE_PR_GIT;
+    delete f.env.MAX_PR_GIT;
     delete f.env.GIT_EXEC;
     expect(
       String(execPrGh([f.cli], { cwd: f.root, env: f.env, encoding: "utf8" }, "plain")),
@@ -550,7 +550,7 @@ process.exit(git.status ?? 1);
       copyFileSync(f.git, alternate);
       const options = {
         cwd: f.root,
-        env: { ...f.env, AUROTRONE_PR_GIT: alternate },
+        env: { ...f.env, MAX_PR_GIT: alternate },
         encoding: "utf8" as const,
       };
       const task = Promise.resolve().then(() =>
@@ -559,7 +559,7 @@ process.exit(git.status ?? 1);
           : execPrGh([f.cli], options, "plain"),
       );
       await expect(task).rejects.toMatchObject({
-        code: "AUROTRONE_PR_GIT_CAPABILITY",
+        code: "MAX_PR_GIT_CAPABILITY",
         status: 78,
         message: expect.stringContaining(
           "Make the selected policy executable the actual PATH Git or use WSL.",
@@ -585,7 +585,7 @@ process.exit(git.status ?? 1);
         Path: backend,
         PATHEXT: undefined,
         PathExt: ".EXE",
-        AUROTRONE_PR_GIT: exe,
+        MAX_PR_GIT: exe,
         GIT_EXEC: exe,
       };
       const options = { cwd: f.root, env, encoding: "utf8" as const };
@@ -594,7 +594,7 @@ process.exit(git.status ?? 1);
           ? execPrGhAsync([f.cli], options, "plain")
           : execPrGh([f.cli], options, "plain"),
       );
-      await expect(task).rejects.toMatchObject({ code: "AUROTRONE_PR_GIT_CAPABILITY", status: 78 });
+      await expect(task).rejects.toMatchObject({ code: "MAX_PR_GIT_CAPABILITY", status: 78 });
       expect(existsSync(f.receipt)).toBe(false);
       const definedFirst = { ...env, PATHEXT: ".EXE", PathExt: undefined };
       expect(bindGitInvocation(undefined, exe, definedFirst, f.root).executable).toBe(
@@ -645,7 +645,7 @@ process.exit(git.status ?? 1);
           ...f.env,
           Path: `;${dirname(f.git)}`,
           NoDefaultCurrentDirectoryInExePath: "1",
-          AUROTRONE_PR_GIT: cwdGit,
+          MAX_PR_GIT: cwdGit,
           GIT_EXEC: cwdGit,
         },
         encoding: "utf8" as const,
@@ -656,7 +656,7 @@ process.exit(git.status ?? 1);
           : execPrGh([f.cli], options, "plain"),
       );
       await expect(task).rejects.toMatchObject({
-        code: "AUROTRONE_PR_GIT_CAPABILITY",
+        code: "MAX_PR_GIT_CAPABILITY",
         status: 78,
         message: expect.stringContaining("GitHub CLI searches again"),
       });
@@ -666,7 +666,7 @@ process.exit(git.status ?? 1);
 
   it("resolves relative and root-relative child cwd before drive-relative Git lookup", () => {
     const f = fixture();
-    const root = tempDirs.make("aurotrone-pr-relative-git-", process.cwd());
+    const root = tempDirs.make("max-pr-relative-git-", process.cwd());
     const work = join(root, "work");
     mkdirSync(work);
     const wanted = join(work, "git.exe");

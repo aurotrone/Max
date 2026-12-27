@@ -1,8 +1,8 @@
-import { readByteStreamWithLimit } from "@aurotrone/media-core/read-byte-stream-with-limit";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readByteStreamWithLimit } from "@max/media-core/read-byte-stream-with-limit";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { withGatewayServiceRebindCapture } from "../../daemon/service-rebind.js";
 import { withGatewayServiceUpdateAuthority } from "../../daemon/service-update-authority.js";
-import { resolveAurotronePackageRoot } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../../infra/max-root.js";
 import { resolveUpdateInstallRoot } from "../../infra/update-install-root.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { ExitError } from "../../runtime.js";
@@ -59,7 +59,7 @@ export async function runGatewayServiceUpdateCommand(
     }
     // SAFETY: Partial transport data is validated against live lease rows before effects.
     const grant = input.executor as UpdateCommandChildGrant;
-    const root = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
+    const root = await resolveMaxPackageRoot({ moduleUrl: import.meta.url });
     const targetRoot = input.targetRoot;
     if (
       !root ||

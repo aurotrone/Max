@@ -3,9 +3,9 @@ const { writeFileSync, renameSync } = require("node:fs");
 const { syncBuiltinESMExports } = require("node:module");
 const { relative } = require("node:path");
 
-const output = process.env.AUROTRONE_ASYNC_CONTEXT_PROBE_OUT;
+const output = process.env.MAX_ASYNC_CONTEXT_PROBE_OUT;
 if (!output) {
-  throw new Error("Set AUROTRONE_ASYNC_CONTEXT_PROBE_OUT to a task-owned JSON output path");
+  throw new Error("Set MAX_ASYNC_CONTEXT_PROBE_OUT to a task-owned JSON output path");
 }
 function positiveInteger(name, fallback) {
   const value = Number(process.env[name] ?? fallback);
@@ -14,16 +14,16 @@ function positiveInteger(name, fallback) {
   }
   return value;
 }
-const sampleEvery = positiveInteger("AUROTRONE_ASYNC_CONTEXT_PROBE_SAMPLE_EVERY", 8);
-const intervalMs = positiveInteger("AUROTRONE_ASYNC_CONTEXT_PROBE_INTERVAL_MS", 30_000);
+const sampleEvery = positiveInteger("MAX_ASYNC_CONTEXT_PROBE_SAMPLE_EVERY", 8);
+const intervalMs = positiveInteger("MAX_ASYNC_CONTEXT_PROBE_INTERVAL_MS", 30_000);
 const NativeStorage = asyncHooks.AsyncLocalStorage;
 const nativeEnterWith = Function.prototype.call.bind(NativeStorage.prototype.enterWith);
-const root = new asyncHooks.AsyncResource("AurotroneAsyncContextProbeValidation");
+const root = new asyncHooks.AsyncResource("MaxAsyncContextProbeValidation");
 const frameSymbol = Object.getOwnPropertySymbols(root).find((key) =>
   String(key).includes("context_frame"),
 );
 function currentFrame() {
-  const resource = new asyncHooks.AsyncResource("AurotroneAsyncContextProbeSample");
+  const resource = new asyncHooks.AsyncResource("MaxAsyncContextProbeSample");
   const frame = resource[frameSymbol];
   resource.emitDestroy();
   return frame;
@@ -141,7 +141,7 @@ NativeStorage.prototype.enterWith = function (value) {
 function flush() {
   const mean = (sum, count) => (count ? sum / count : null);
   const report = {
-    format: "aurotrone-async-context-probe-v1",
+    format: "max-async-context-probe-v1",
     node: process.version,
     pid: process.pid,
     startedAt,

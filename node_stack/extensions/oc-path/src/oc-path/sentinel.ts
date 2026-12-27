@@ -1,4 +1,4 @@
-export const REDACTED_SENTINEL = "__AUROTRONE_REDACTED__";
+export const REDACTED_SENTINEL = "__MAX_REDACTED__";
 
 export class OcEmitSentinelError extends Error {
   constructor(path: string) {

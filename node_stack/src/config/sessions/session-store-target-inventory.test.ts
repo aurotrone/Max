@@ -9,7 +9,7 @@ import {
 } from "../../state/agent-database-admission.js";
 import { prepareConfigRuntimeEnv } from "../config-env-vars.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { SessionStoreRegistryReadRequired } from "./session-sqlite-target.js";
 import {
   captureSessionStoreReadCandidates,
@@ -27,10 +27,10 @@ vi.mock("./targets-read-availability.worker.js", () => ({
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let root: string;
 let env: NodeJS.ProcessEnv;
-let cfg: AurotroneConfig;
+let cfg: MaxConfig;
 beforeEach(() => {
   root = tempDirs.make("session-inventory-");
-  env = { AUROTRONE_STATE_DIR: root };
+  env = { MAX_STATE_DIR: root };
   cfg = { agents: { entries: { main: {} } } };
 });
 const prepare = (inputEnv?: NodeJS.ProcessEnv) =>
@@ -113,7 +113,7 @@ test.each([{ agentIds: ["main"] }, { agentIds: ["helper"] }, { agentIds: [] }])(
 
 test("configured discovery excludes refused stores while retaining healthy agents", () => {
   cfg = { agents: { entries: { main: {}, helper: {} } } };
-  const refusedPath = path.join(root, "agents", "helper", "agent", "aurotrone-agent.sqlite");
+  const refusedPath = path.join(root, "agents", "helper", "agent", "max-agent.sqlite");
   fs.mkdirSync(path.dirname(refusedPath), { recursive: true });
   fs.writeFileSync(refusedPath, "unavailable database");
   recordAgentDatabaseAdmissions(
@@ -143,7 +143,7 @@ test("configured discovery excludes refused stores while retaining healthy agent
 });
 
 test("shares published config while recapturing candidates and following config publications", () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
   cfg.session = { store: path.join(root, "custom.json") };
   setRuntimeConfigSnapshot(cfg);
   const original = prepare();
@@ -170,8 +170,8 @@ test("shares published config while recapturing candidates and following config 
 });
 
 test("refreshes published inventory environments after env publication and rollback", () => {
-  const key = "AUROTRONE_TEST_INVENTORY_ENV";
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  const key = "MAX_TEST_INVENTORY_ENV";
+  vi.stubEnv("MAX_STATE_DIR", root);
   vi.stubEnv(key, undefined);
   setRuntimeConfigSnapshot(cfg);
   const original = prepare();
@@ -196,27 +196,27 @@ test("isolates detached inventory configs and explicit environments across calle
   cfg.session = { store: path.join(root, "original.json") };
   const original = prepare(env);
   cfg.session!.store = path.join(root, "replacement.json");
-  env.AUROTRONE_STATE_DIR = path.join(root, "replacement-state");
+  env.MAX_STATE_DIR = path.join(root, "replacement-state");
   const replacement = prepare(env);
   expect(original.config.session?.store).toBe(path.join(root, "original.json"));
   expect(replacement.paths.get("main")?.configured).toBe(cfg.session!.store);
-  expect(original.env.AUROTRONE_STATE_DIR).toBe(root);
-  expect(replacement.env.AUROTRONE_STATE_DIR).toBe(path.join(root, "replacement-state"));
+  expect(original.env.MAX_STATE_DIR).toBe(root);
+  expect(replacement.env.MAX_STATE_DIR).toBe(path.join(root, "replacement-state"));
 });
 
 test("captures explicit environments afresh even for the active config", () => {
   setRuntimeConfigSnapshot(cfg);
   const original = prepare(env);
-  env.AUROTRONE_STATE_DIR = path.join(root, "replacement");
+  env.MAX_STATE_DIR = path.join(root, "replacement");
   const replacement = prepare(env);
-  expect(original.env.AUROTRONE_STATE_DIR).toBe(root);
-  expect(replacement.env.AUROTRONE_STATE_DIR).toBe(path.join(root, "replacement"));
+  expect(original.env.MAX_STATE_DIR).toBe(root);
+  expect(replacement.env.MAX_STATE_DIR).toBe(path.join(root, "replacement"));
   expect(replacement.paths.get("main")?.default).toBe(
     path.join(root, "replacement", "agents", "main", "sessions", "sessions.json"),
   );
 });
 
-test.each(["shared.sqlite", "agents/main/agent/aurotrone-agent.sqlite"])(
+test.each(["shared.sqlite", "agents/main/agent/max-agent.sqlite"])(
   "captures an exact database once without sibling discovery: %s",
   (relativePath) => {
     const databasePath = path.join(root, relativePath);

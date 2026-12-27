@@ -1,4 +1,4 @@
-import { readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { readStringValue } from "max/plugin-sdk/string-coerce-runtime";
 import { evaluateChromeMcpScript, uploadChromeMcpFile } from "../chrome-mcp.js";
 import { resolveExistingUploadPaths } from "../paths.js";
 import { getBrowserProfileCapabilities } from "../profile-capabilities.js";
@@ -132,7 +132,7 @@ export function registerBrowserAgentActHookRoutes(
           signal,
           assertCurrentUrlAllowed,
           fn: `() => {
-              const state = (window.__aurotroneDialogHook ??= {});
+              const state = (window.__maxDialogHook ??= {});
               if (!state.originals) {
                 state.originals = {
                   alert: window.alert.bind(window),
@@ -145,7 +145,7 @@ export function registerBrowserAgentActHookRoutes(
                 window.alert = originals.alert;
                 window.confirm = originals.confirm;
                 window.prompt = originals.prompt;
-                delete window.__aurotroneDialogHook;
+                delete window.__maxDialogHook;
               };
               window.alert = () => {
                 restore();

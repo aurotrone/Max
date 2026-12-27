@@ -1,11 +1,11 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
 import {
   buildMediaGenerationNormalizationMetadata,
   resolveMediaGeometryOverrides,
 } from "../../packages/media-generation-core/src/normalization.js";
 import type { AdmittedRunOperatorAuthority } from "../agents/admitted-run-context.js";
 import { resolveAgentModelTimeoutMsValue } from "../config/model-input.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
   getVideoGenerationProvider,
@@ -39,7 +39,7 @@ import type {
 
 const log = createSubsystemLogger("video-generation");
 const MODEL_CAPABILITY_LOOKUP_TIMEOUT_MS = 5_000;
-const SUPPORTED_DURATIONS_HINT = Symbol.for("aurotrone.videoGeneration.supportedDurations");
+const SUPPORTED_DURATIONS_HINT = Symbol.for("max.videoGeneration.supportedDurations");
 
 type VideoGenerationRuntimeDeps = {
   getProvider?: typeof getVideoGenerationProvider;
@@ -99,7 +99,7 @@ function mergeVideoGenerationProviderCapabilities(
 }
 
 export function listRuntimeVideoGenerationProviders(
-  params?: { config?: AurotroneConfig },
+  params?: { config?: MaxConfig },
   deps: VideoGenerationRuntimeDeps = {},
 ) {
   return (deps.listProviders ?? listVideoGenerationProviders)(params?.config);

@@ -1,5 +1,5 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { AGENT_GIT_CONFIG_PARAMETERS } from "aurotrone/plugin-sdk/process-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { AGENT_GIT_CONFIG_PARAMETERS } from "max/plugin-sdk/process-runtime";
 import { bridgeCodexAppServerStartOptions } from "./auth-bridge.js";
 import type { CodexAppServerStartOptions, CodexPluginConfig } from "./config-contracts.js";
 import { resolveCodexComputerUseConfig } from "./config-runtime.js";

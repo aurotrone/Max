@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import type { PluginDoctorStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
 
 function retiredNostrStateMigration(namespace: string, label: string): PluginDoctorStateMigration {
-  const warning = `${label} JSON imports were retired. Upgrade to Aurotrone 2026.9.5 and run aurotrone doctor --fix before upgrading to the latest version. Legacy files were left untouched.`;
+  const warning = `${label} JSON imports were retired. Upgrade to Max 2026.9.5 and run max doctor --fix before upgrading to the latest version. Legacy files were left untouched.`;
   const hasLegacyState = async (stateDir: string) => {
     try {
       const names = await fs.readdir(path.join(stateDir, "nostr"));

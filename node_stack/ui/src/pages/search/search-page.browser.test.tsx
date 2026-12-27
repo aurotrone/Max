@@ -37,7 +37,7 @@ describe("Search settings", () => {
   const providerNotice =
     "The search provider could not authenticate. Check its credentials and account access.";
   function mountToaster() {
-    const host = document.body.appendChild(document.createElement("aurotrone-toast-host"));
+    const host = document.body.appendChild(document.createElement("max-toast-host"));
     onTestFinished(() => host.remove());
     return host;
   }
@@ -908,7 +908,7 @@ describe("Search configuration lifecycle", () => {
     );
     page.click("Cancel");
     await waitForSolid(() => {
-      expect(alert()).toContain("Aurotrone couldn’t reload the configuration");
+      expect(alert()).toContain("Max couldn’t reload the configuration");
       page.expectNoText("Synthetic read failed");
       page.expectText("Search settings unavailable");
       expect(page.button("Retry").disabled).toBe(false);
@@ -969,7 +969,7 @@ describe("Search configuration lifecycle", () => {
     { label: "Search endpoint", phase: "pending reverted" },
     { label: "Example API key", phase: "rejected" },
   ])("blocks tests for a $phase $label save while allowing repair", async ({ label, phase }) => {
-    const toastHost = document.createElement("aurotrone-toast-host");
+    const toastHost = document.createElement("max-toast-host");
     document.body.append(toastHost);
     onTestFinished(() => toastHost.remove());
     const page = await mount();

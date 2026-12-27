@@ -2,9 +2,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withEnv } from "../test-utils/env.js";
-import { clearPluginRegistryLoadCache, loadAurotronePlugins } from "./loader.js";
+import { clearPluginRegistryLoadCache, loadMaxPlugins } from "./loader.js";
 import { resetPluginLoaderTestStateForTest } from "./loader.test-fixtures.js";
 import { fingerprintPluginRuntimeArtifact } from "./plugin-runtime-artifact-identity.js";
 import { resolvePluginRuntimeArtifact } from "./plugin-runtime-artifact-resolution.js";
@@ -41,7 +41,7 @@ function expectLoaded(registry: ReturnType<typeof loadFixture>, fields: Record<s
 
 function tempRoot() {
   const root = fs.realpathSync(
-    fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-runtime-artifact-")),
+    fs.mkdtempSync(path.join(os.tmpdir(), "max-plugin-runtime-artifact-")),
   );
   tempDirs.push(root);
   return root;
@@ -56,9 +56,9 @@ function createBundledPluginFixture(builtExtension = ".js", providers?: string[]
   write(source, emptyPlugin);
   write(builtSource, 'module.exports = { id: "fixture", register() {} };\n');
   writeJson(path.join(builtRoot, "package.json"), {
-    aurotrone: { extensions: [`./index${builtExtension}`], build: { runtimeFormat: "cjs" } },
+    max: { extensions: [`./index${builtExtension}`], build: { runtimeFormat: "cjs" } },
   });
-  writeJson(path.join(rootDir, "aurotrone.plugin.json"), { id: "fixture", configSchema, providers });
+  writeJson(path.join(rootDir, "max.plugin.json"), { id: "fixture", configSchema, providers });
   const artifact = { rootDir: fs.realpathSync(rootDir), source: fs.realpathSync(source) };
   return {
     ...artifact,
@@ -71,9 +71,9 @@ function createBundledPluginFixture(builtExtension = ".js", providers?: string[]
     withEnv<T>(run: () => T, extra: Record<string, string | undefined> = {}) {
       return withEnv(
         {
-          AUROTRONE_BUNDLED_PLUGINS_DIR: path.dirname(rootDir),
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+          MAX_BUNDLED_PLUGINS_DIR: path.dirname(rootDir),
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: undefined,
           ...extra,
         },
         run,
@@ -101,8 +101,8 @@ function withStagingRegistry<T>(
   return withPluginRuntimeRegistryScope(registry, run);
 }
 
-function loadFixture(options: Partial<Parameters<typeof loadAurotronePlugins>[0]> = {}) {
-  return loadAurotronePlugins({
+function loadFixture(options: Partial<Parameters<typeof loadMaxPlugins>[0]> = {}) {
+  return loadMaxPlugins({
     cache: false,
     config: fixtureConfig,
     onlyPluginIds: ["fixture"],
@@ -264,7 +264,7 @@ describe("resolvePluginRuntimeArtifact", () => {
       const packagedSource = path.join(builtRoot, "dist", artifactName);
       write(packagedSource, 'module.exports = { id: "packed" };\n');
       writeJson(path.join(builtRoot, "package.json"), {
-        aurotrone: { extensions: ["./index.ts"], runtimeExtensions: ["./dist/index.js"] },
+        max: { extensions: ["./index.ts"], runtimeExtensions: ["./dist/index.js"] },
       });
 
       const resolved = fixture.resolve(true, {
@@ -327,7 +327,7 @@ describe("resolvePluginRuntimeArtifact", () => {
     write(fixture.builtSource, 'module.exports = { name: "fixture-built", register() {} };\n');
     fixture.withEnv(
       () => {
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           agents: {
             defaults: { workspace: path.join(packageRoot, "workspace") },
             entries: { main: {} },
@@ -349,7 +349,7 @@ describe("resolvePluginRuntimeArtifact", () => {
               agentDir: path.join(packageRoot, "agent"),
               agentId: "main",
               runner: "embedded",
-              agentHarnessRuntimeOverride: "aurotrone",
+              agentHarnessRuntimeOverride: "max",
             },
           });
         const before = withStagingRegistry({ config, preferBuiltPluginArtifacts: true }, capture);
@@ -360,7 +360,7 @@ describe("resolvePluginRuntimeArtifact", () => {
         fs.appendFileSync(fixture.source, "\n// Runtime artifact replaced.\n");
         expect(capture()).not.toEqual(before);
       },
-      { AUROTRONE_STATE_DIR: path.join(packageRoot, "state") },
+      { MAX_STATE_DIR: path.join(packageRoot, "state") },
     );
   });
 });

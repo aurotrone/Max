@@ -8,10 +8,10 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-build.sh"
 source "$ROOT_DIR/scripts/lib/docker-e2e-container.sh"
-IMAGE_NAME="${AUROTRONE_CLEANUP_SMOKE_IMAGE:-aurotrone-cleanup-smoke:local}"
-DOCKER_COMMAND_TIMEOUT="${DOCKER_COMMAND_TIMEOUT:-${AUROTRONE_CLEANUP_SMOKE_DOCKER_TIMEOUT:-600s}}"
+IMAGE_NAME="${MAX_CLEANUP_SMOKE_IMAGE:-max-cleanup-smoke:local}"
+DOCKER_COMMAND_TIMEOUT="${DOCKER_COMMAND_TIMEOUT:-${MAX_CLEANUP_SMOKE_DOCKER_TIMEOUT:-600s}}"
 
-PLATFORM="$(docker_build_resolve_platform "${AUROTRONE_CLEANUP_SMOKE_PLATFORM:-}")"
+PLATFORM="$(docker_build_resolve_platform "${MAX_CLEANUP_SMOKE_PLATFORM:-}")"
 
 echo "==> Build image: $IMAGE_NAME"
 docker_build_run cleanup-build \
@@ -32,8 +32,8 @@ cleanup_limit_summary() {
 }
 trap cleanup_limit_summary EXIT
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-  limit_summary="$(mktemp "${TMPDIR:-/tmp}/aurotrone-cleanup-limits.XXXXXX")"
+  limit_summary="$(mktemp "${TMPDIR:-/tmp}/max-cleanup-limits.XXXXXX")"
   chmod 0666 "$limit_summary"
-  limit_args+=(-e GITHUB_STEP_SUMMARY=/tmp/aurotrone-limit-summary.md -v "$limit_summary:/tmp/aurotrone-limit-summary.md")
+  limit_args+=(-e GITHUB_STEP_SUMMARY=/tmp/max-limit-summary.md -v "$limit_summary:/tmp/max-limit-summary.md")
 fi
 docker_e2e_docker_run_cmd run --rm --platform "$PLATFORM" -t "${limit_args[@]}" "$IMAGE_NAME"

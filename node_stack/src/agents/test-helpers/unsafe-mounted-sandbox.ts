@@ -19,7 +19,7 @@ export function createUnsafeMountedSandbox(params: {
     ? path.resolve(params.skillsWorkspaceDir, "skills")
     : undefined;
   const workspaceContainerRoot = params.workspaceContainerRoot ?? "/workspace";
-  const skillsRelativeRoot = ".aurotrone/sandbox-skills/skills";
+  const skillsRelativeRoot = ".max/sandbox-skills/skills";
   const skillsContainerRoot = path.posix.join(workspaceContainerRoot, skillsRelativeRoot);
   const remap = (input: string, container: string, host: string) =>
     input === container || input.startsWith(`${container}/`)
@@ -77,7 +77,7 @@ export async function withUnsafeMountedSandboxHarness(
     workspaceAccess?: "none" | "ro" | "rw";
   },
 ) {
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-sbx-mounts-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-sbx-mounts-"));
   const sandboxRoot = path.join(stateDir, "sandbox");
   const agentRoot = path.join(stateDir, "agent");
   const skillsWorkspaceDir =

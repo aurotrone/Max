@@ -15,7 +15,7 @@ The card belongs to the parent session you are talking to. Spawned sub-agents ne
 
 The agent creates a card only for substantial work with at least two meaningful sequential steps, not for greetings, quick questions, or single-step requests.
 
-Aurotrone adds a short reminder to use the card for non-main, non-sub-agent sessions when a web, iOS, Android, or macOS client that can show cards is paired with the Gateway and the run is not using the agent's utility model. Channel-only deployments do not get the reminder.
+Max adds a short reminder to use the card for non-main, non-sub-agent sessions when a web, iOS, Android, or macOS client that can show cards is paired with the Gateway and the run is not using the agent's utility model. Channel-only deployments do not get the reminder.
 
 To remove the tool entirely, set `tools.updatePlan: false` or add it to `tools.deny`.
 
@@ -49,7 +49,7 @@ The follow-up is skipped when:
 - you send a new message, stop the session, or reset it;
 - the session has an active Goal, is waiting for a child result, or explicitly yielded to wait for a command;
 - the card is completed, cleared, or note-only;
-- the run is a scheduled or cron turn, `aurotrone agent`, a session fork, Talk, or a subagent.
+- the run is a scheduled or cron turn, `max agent`, a session fork, Talk, or a subagent.
 
 A follow-up turn never queues another one. Other agent harnesses use their own policies.
 
@@ -157,5 +157,5 @@ Omit `props.sessionKey` to follow the dashboard's session. To show another sessi
 ## Related
 
 - [Tools overview](/tools)
-- [`aurotrone dashboard`](/cli/dashboard) — open the Control UI from the CLI
+- [`max dashboard`](/cli/dashboard) — open the Control UI from the CLI
 - [Control UI URLs](/web/urls) — reaching the Control UI in a browser

@@ -1,6 +1,6 @@
 import { cancel, type CANCEL_SYMBOL, multiselect as clackMultiselect } from "@clack/prompts";
-import { getEnvApiKey } from "@aurotrone/ai/internal/env-api-keys";
-import { parseStrictFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { getEnvApiKey } from "@max/ai/internal/env-api-keys";
+import { parseStrictFiniteNumber } from "@max/normalization-core/number-coercion";
 import { styleSelectParams } from "../../../packages/terminal-core/src/prompt-select-styled-params.js";
 import { stylePromptTitle } from "../../../packages/terminal-core/src/prompt-style.js";
 import { sanitizeTerminalText } from "../../../packages/terminal-core/src/safe-text.js";
@@ -216,7 +216,7 @@ export async function modelsScanCommand(
   const toolOk = results.filter((entry) => entry.tool.ok);
   if (toolOk.length === 0) {
     throw new Error(
-      `No tool-capable OpenRouter free models found. Try ${formatCliCommand("aurotrone models scan --no-probe")} to inspect metadata-only candidates, or configure OPENROUTER_API_KEY before checking.`,
+      `No tool-capable OpenRouter free models found. Try ${formatCliCommand("max models scan --no-probe")} to inspect metadata-only candidates, or configure OPENROUTER_API_KEY before checking.`,
     );
   }
 

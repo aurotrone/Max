@@ -6,10 +6,10 @@ import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { resolveProjectRegistry } from "../../projects/project-registry.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { patchSessionEntryCore } from "./session-accessor.js";
 import { parseReadableSqliteSessionEntryRow } from "./session-accessor.sqlite-entry-store.js";
 import {
@@ -26,7 +26,7 @@ function isInside(root: string, target: string): boolean {
 
 async function resolveLegacyCanonicalWorkspace(params: {
   agentId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   entry: SessionEntry;
   env: NodeJS.ProcessEnv;
   sessionKey: string;
@@ -69,7 +69,7 @@ function listLegacyWorktreeSessionEntries(params: {
   storePath: string;
 }): Array<{ databasePath: string; entry: SessionEntry; sessionKey: string }> {
   const resolved = resolveSqliteScope({ ...params, sessionKey: "" });
-  const result = withAurotroneAgentDatabaseReadOnly((database) => {
+  const result = withMaxAgentDatabaseReadOnly((database) => {
     const db = getSessionKysely(database.db);
     const postgres = isPostgresSqlConnection(database.db);
     const rows = executeSqliteQuerySync(
@@ -113,13 +113,13 @@ function listLegacyWorktreeSessionEntries(params: {
 
 export async function migrateManagedWorktreeCanonicalWorkspaces(params: {
   agentId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   storePath: string;
   mode: "detect" | "doctor-fix";
 }): Promise<{ found: number; repaired: number }> {
   const env = cloneEnvWithPlatformSemantics(params.env ?? process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const entries = listLegacyWorktreeSessionEntries({
     agentId: params.agentId,
     env,

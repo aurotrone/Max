@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { writeFixtureJsonSync } from "../cli/cli-fixtures.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { runtimeToolSchemaCheck } from "../flows/doctor-tool-schema-check.js";
 import { clearHealthChecksForTest } from "../flows/health-check-registry.js";
@@ -28,10 +28,10 @@ import {
 } from "../plugins/test-helpers/installed-plugin-index.js";
 import { writeManagedNpmPlugin } from "../plugins/test-helpers/managed-npm-plugin.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { runDoctorLintCliInProcess } from "./doctor-lint-runner.js";
 import * as doctorMetadata from "./doctor/shared/plugin-metadata-snapshot-scope.js";
 import { createTestModelDefinition, createTestRuntime } from "./test-runtime-config-helpers.js";
@@ -49,10 +49,10 @@ afterEach(() => {
 it.each(["prepared", "default"] as const)(
   "keeps private Doctor native admissions isolated with %s metadata",
   async (metadata) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "doctor-native-admission",
-        env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined },
+        env: { MAX_DISABLE_BUNDLED_PLUGINS: undefined },
       },
       async (state) => {
         clearHealthChecksForTest();
@@ -70,7 +70,7 @@ it.each(["prepared", "default"] as const)(
           ...JSON.parse(fs.readFileSync(packageJson, "utf8")),
           type: "module",
         });
-        writeFixtureJsonSync(path.join(packageDir, "aurotrone.plugin.json"), {
+        writeFixtureJsonSync(path.join(packageDir, "max.plugin.json"), {
           id: pluginId,
           contracts: { tools: [toolName] },
           configSchema: { type: "object", additionalProperties: false },
@@ -88,7 +88,7 @@ export default {
   register(api) {
     const binary = fs.realpathSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "fixture.bin"));
     fs.writeFileSync(${JSON.stringify(observedCapture)}, [
-      process.env.AUROTRONE_STATE_DIR,
+      process.env.MAX_STATE_DIR,
       binary,
       fs.readFileSync(binary, "utf8"),
     ].join("\\t"));
@@ -103,7 +103,7 @@ export default {
 };
 `,
         );
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           agents: {
             ownership: "explicit",
             defaults: { systemAgent: { agentId: "main" }, model: "fixture/local" },
@@ -225,7 +225,7 @@ export default {
           expect(metadataAliveAtReport).toBe(true);
           expect(privateStateDir).not.toBe(state.stateDir);
           const captureRoot = path.relative(fs.realpathSync(tmpdir()), binary).split(path.sep)[0];
-          expect(captureRoot).toMatch(/^aurotrone-plugin-captures-[a-f0-9]{32}-/);
+          expect(captureRoot).toMatch(/^max-plugin-captures-[a-f0-9]{32}-/);
           expect(binary.startsWith(`${fs.realpathSync(state.stateDir)}${path.sep}`)).toBe(false);
           expect(binary.startsWith(`${privateStateDir}${path.sep}`)).toBe(false);
           expect(runtime.error).not.toHaveBeenCalled();
@@ -235,7 +235,7 @@ export default {
           } else {
             expect(fs.existsSync(binary)).toBe(false);
           }
-          expect(process.env.AUROTRONE_STATE_DIR).toBe(state.stateDir);
+          expect(process.env.MAX_STATE_DIR).toBe(state.stateDir);
 
           await settlePluginNativeAdmissions(parent);
           expect.soft(readIndex()).toEqual(before);
@@ -266,10 +266,10 @@ export default {
 );
 
 it("keeps native plugin captures alive after Doctor retires its private state snapshot", async () => {
-  await withAurotroneTestState({ prefix: "doctor-plugin-captures-" }, async (state) => {
+  await withMaxTestState({ prefix: "doctor-plugin-captures-" }, async (state) => {
     await state.writeConfig({ gateway: { mode: "local" }, plugins: { enabled: false } });
-    openAurotroneStateDatabase();
-    await closeAurotroneStateDatabaseAsync();
+    openMaxStateDatabase();
+    await closeMaxStateDatabaseAsync();
     const plugin = state.path("channel-plugin");
     fs.mkdirSync(plugin);
     fs.writeFileSync(path.join(plugin, "package.json"), '{"name":"channel-fixture"}');
@@ -302,7 +302,7 @@ it("keeps native plugin captures alive after Doctor retires its private state sn
         kind: "core",
         description: "Inspect channel plugin",
         async detect() {
-          privateState = process.env.AUROTRONE_STATE_DIR!;
+          privateState = process.env.MAX_STATE_DIR!;
           first = load();
           expect(first.read()).toBe("channel companion");
           snapshotHasCaptures = fs.existsSync(path.join(privateState, "tmp", "plugin-captures"));

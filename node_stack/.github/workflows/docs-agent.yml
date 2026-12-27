@@ -20,13 +20,13 @@ jobs:
     # Cheap admission keeps default security-only push completions out of cadence
     # history. Job evidence below, not the mutable opt-in variable, grants writes.
     if: >-
-      github.repository == 'aurotrone/aurotrone' &&
+      github.repository == 'max/Max' &&
       ((github.event_name == 'workflow_dispatch' && github.actor != 'github-actions[bot]') ||
        (github.event_name == 'workflow_run' &&
         github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.head_repository.full_name == github.repository &&
         github.event.workflow_run.head_branch == 'main' &&
-        ((github.event.workflow_run.event == 'push' && vars.AUROTRONE_CI_ON_PUSH == 'true' &&
+        ((github.event.workflow_run.event == 'push' && vars.MAX_CI_ON_PUSH == 'true' &&
           github.event.workflow_run.actor.login != 'github-actions[bot]') ||
          github.event.workflow_run.event == 'schedule')))
     runs-on: ubuntu-24.04
@@ -70,7 +70,7 @@ jobs:
             const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
               ...context.repo, run_id: run.id, attempt_number: run.run_attempt, per_page: 100,
             });
-            const gates = jobs.filter((job) => job.name === "aurotrone/ci-gate");
+            const gates = jobs.filter((job) => job.name === "max/ci-gate");
             if (gates.length !== 1 || gates[0].head_sha !== run.head_sha ||
                 gates[0].conclusion !== "success" ||
                 !gates[0].steps.some((step) => step.name === "Confirm validated workflow revision" &&
@@ -114,7 +114,7 @@ jobs:
           submodules: false
 
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Gate trusted main activity and hourly cadence
         id: gate
@@ -278,11 +278,11 @@ jobs:
       - name: Ensure docs agent key exists
         if: steps.gate.outputs.run_agent == 'true'
         env:
-          OPENAI_API_KEY: ${{ secrets.AUROTRONE_DOCS_AGENT_OPENAI_API_KEY || secrets.OPENAI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.MAX_DOCS_AGENT_OPENAI_API_KEY || secrets.OPENAI_API_KEY }}
         run: |
           set -euo pipefail
           if [ -z "${OPENAI_API_KEY:-}" ]; then
-            echo "Missing AUROTRONE_DOCS_AGENT_OPENAI_API_KEY or OPENAI_API_KEY secret." >&2
+            echo "Missing MAX_DOCS_AGENT_OPENAI_API_KEY or OPENAI_API_KEY secret." >&2
             exit 1
           fi
 
@@ -293,9 +293,9 @@ jobs:
           DOCS_AGENT_BASE_SHA: ${{ steps.gate.outputs.review_base_sha }}
           DOCS_AGENT_HEAD_SHA: ${{ steps.gate.outputs.review_head_sha }}
         with:
-          openai-api-key: ${{ secrets.AUROTRONE_DOCS_AGENT_OPENAI_API_KEY || secrets.OPENAI_API_KEY }}
+          openai-api-key: ${{ secrets.MAX_DOCS_AGENT_OPENAI_API_KEY || secrets.OPENAI_API_KEY }}
           prompt-file: .github/codex/prompts/docs-agent.md
-          model: ${{ vars.AUROTRONE_CI_OPENAI_MODEL_BARE }}
+          model: ${{ vars.MAX_CI_OPENAI_MODEL_BARE }}
           effort: medium
           sandbox: workspace-write
           safety-strategy: drop-sudo
@@ -348,7 +348,7 @@ jobs:
           submodules: false
 
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Setup Node environment
         uses: ./.github/actions/setup-node-env
@@ -438,8 +438,8 @@ jobs:
               print("No docs changes.")
               raise SystemExit(0)
 
-          run_git(workspace, "config", "user.name", "aurotrone-docs-agent[bot]", reclaim_locks=True)
-          run_git(workspace, "config", "user.email", "aurotrone-docs-agent[bot]@users.noreply.github.com", reclaim_locks=True)
+          run_git(workspace, "config", "user.name", "max-docs-agent[bot]", reclaim_locks=True)
+          run_git(workspace, "config", "user.email", "max-docs-agent[bot]@users.noreply.github.com", reclaim_locks=True)
           run_git(workspace, "add", "docs", "README.md", "CHANGELOG", reclaim_locks=True)
           run_git(workspace, "commit", "--no-verify", "-m", "docs: refresh documentation", reclaim_locks=True)
           for attempt in range(1, 6):

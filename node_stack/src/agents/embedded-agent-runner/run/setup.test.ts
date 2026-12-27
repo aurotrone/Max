@@ -3,7 +3,7 @@ import { resolveCompactionThreshold } from "../../../auto-reply/reply/memory-flu
 import { resolveContextTokens } from "../../../auto-reply/reply/model-selection-context.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
 import type { ModelDefinitionConfig } from "../../../config/types.models.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { ProviderRuntimeModel } from "../../../plugins/provider-runtime-model.types.js";
 import { AGENT_HARNESS_SESSION_ID_LOCKED_MESSAGE } from "../../../sessions/agent-harness-session-key.js";
 import { createNativeModelOwnedRuntimeModel } from "../../defaults.js";
@@ -29,7 +29,7 @@ function effectiveModel(
     provider: "openai",
     modelConfigProvider: "openai",
     modelId: "gpt-5.5",
-    agentHarnessId: "aurotrone",
+    agentHarnessId: "max",
     nativeModelOwned: false,
     runtimeModel: createRuntimeModel(),
     ...overrides,
@@ -48,7 +48,7 @@ function modelConfig(
   models: ModelDefinitionConfig[],
   provider = "openai",
   baseUrl = "https://api.openai.com/v1",
-): AurotroneConfig {
+): MaxConfig {
   return { models: { providers: { [provider]: { baseUrl, models } } } };
 }
 
@@ -102,7 +102,7 @@ describe("agent harness run admission", () => {
   it("keeps a pre-existing unlocked harness-prefixed session on the ordinary runtime path", () => {
     expect(
       resolveAgentHarnessRunAdmissionError({
-        entry: { agentHarnessId: "aurotrone", sessionId: "legacy-session", updatedAt: 1 },
+        entry: { agentHarnessId: "max", sessionId: "legacy-session", updatedAt: 1 },
         sessionId: "legacy-session",
         sessionKey: "agent:main:harness:notes",
       }),
@@ -126,7 +126,7 @@ describe("agent harness run admission", () => {
   it.each([
     ["a different session id", { sessionId: "other-session" }],
     ["an omitted runtime lock", { modelSelectionLocked: undefined }],
-    ["a different harness", { agentHarnessId: "aurotrone" }],
+    ["a different harness", { agentHarnessId: "max" }],
   ])("rejects an ordinary-key locked session with %s", (_label, overrides) => {
     expect(admissionError({ sessionKey: "agent:main:main", ...overrides })).toBe(
       AGENT_HARNESS_SESSION_ID_LOCKED_MESSAGE,
@@ -134,7 +134,7 @@ describe("agent harness run admission", () => {
   });
 
   it.each([
-    { agentHarnessId: "aurotrone", modelSelectionLocked: true, entry },
+    { agentHarnessId: "max", modelSelectionLocked: true, entry },
     { agentHarnessId: "codex", modelSelectionLocked: false, entry },
     { agentHarnessId: "codex", modelSelectionLocked: true, entry: undefined },
     {
@@ -505,7 +505,7 @@ describe("resolveEmbeddedRuntimeModelPolicy", () => {
 
   it("keeps the session-selected context window ahead of discovered and configured caps", () => {
     const runtimeModel = selectableModel("claude-sonnet-5", 272_000);
-    const resolve = (params: { cfg?: AurotroneConfig; contextWindow?: string }) =>
+    const resolve = (params: { cfg?: MaxConfig; contextWindow?: string }) =>
       modelPolicy({
         cfg: params.cfg,
         provider: "anthropic",

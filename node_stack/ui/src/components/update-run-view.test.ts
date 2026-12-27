@@ -39,7 +39,7 @@ function mount(initial: Partial<Run>) {
     }),
   );
   flush();
-  const element = container.querySelector<HTMLElement>("aurotrone-update-run-view")!;
+  const element = container.querySelector<HTMLElement>("max-update-run-view")!;
   const find = (css: string) => element.querySelector<HTMLElement>(css);
   const text = (selector: string) => find(selector)?.textContent;
   const output = () => text(".update-run-view__details");
@@ -158,7 +158,7 @@ it("shows recorded serving health without treating absent checks as failures aft
 });
 
 it("separates restart failure, verified recovery and advisories without losing startup output", () => {
-  const warning = `aurotrone: SECURITY WARNING: ${formatNodeSecurityWarning("26.12.1")}`;
+  const warning = `max: SECURITY WARNING: ${formatNodeSecurityWarning("26.12.1")}`;
   const stderrTail = [warning, "startup trace\n".repeat(350), "Unable to open database"].join("\n");
   const attempt = run({
     status: "failed",
@@ -259,7 +259,7 @@ it("keeps activation notice delivery receipts out of progress details", () => {
       makeStep("notice:activating", "skipped", receipt),
     ],
   });
-  expect(text("h3")).toContain("Aurotrone update in progress: activating.");
+  expect(text("h3")).toContain("Max update in progress: activating.");
   expect(summary()).not.toContain("Notice");
   expect(element.querySelector('[title="notice:activating"]')).toBeNull();
   expect(element.textContent).not.toContain(receipt);
@@ -301,7 +301,7 @@ it("presents diagnostic receipts as readable details without inventing installat
   expect(output()).not.toContain(backup);
   expect(summary()).toContain("Preparing the updater");
   expect(output()).toContain(
-    "Keeping a copy of the current updater so it can finish safely while Aurotrone is replaced.",
+    "Keeping a copy of the current updater so it can finish safely while Max is replaced.",
   );
   for (const [step, details] of [
     ["snapshot-space-preflight", [backup, temporary]],
@@ -415,10 +415,10 @@ it("names a silent Git build and shows how long it has been running", () => {
   });
   vi.advanceTimersByTime(1000);
   flush();
-  expect(summary()).toContain("Building Aurotrone");
+  expect(summary()).toContain("Building Max");
   expect(output()).toBe("Running for 5m 32s. This step has not recorded any output.");
   expect(element.querySelector('[data-step="prepare:build"]')?.getAttribute("aria-label")).toBe(
-    "Building Aurotrone: In progress",
+    "Building Max: In progress",
   );
   expect(element.querySelector('[data-step="prepare:build"]')?.textContent).toContain(
     "In progress · 5m 32s",
@@ -461,7 +461,7 @@ it("says the restart is only scheduled while its owner vouches for the serving c
     element
       .querySelector('.update-run-view__phases [data-step="restarting"]')
       ?.getAttribute("aria-label");
-  expect(text("h3")).toContain("Aurotrone update in progress: restarting");
+  expect(text("h3")).toContain("Max update in progress: restarting");
   expect(restartLabel()).toBe("Restarting: In progress");
   setRestartScheduled(true);
   flush();
@@ -487,7 +487,7 @@ it("keeps the view mounted across a restart and replaces progress with a visible
     verification: { serviceRunning: true, versionMatch: true },
   });
   expect(element.querySelector(".update-run-view")).toBe(container);
-  expect(text("h3")).toContain("Aurotrone");
+  expect(text("h3")).toContain("Max");
   update({
     phase: "finished",
     status: "succeeded",
@@ -502,13 +502,13 @@ it("keeps the view mounted across a restart and replaces progress with a visible
     steps: [makeStep("staging"), makeStep("verifying")],
   });
   const report = element.querySelector('[aria-label="Update report"]');
-  expect(report?.textContent).toContain("✅ Aurotrone updated to 2026.9.2.");
+  expect(report?.textContent).toContain("✅ Max updated to 2026.9.2.");
   expect(element.querySelectorAll('[data-state="pass"]')).toHaveLength(4);
   expect(element.querySelector('[data-step="repairing"]')).toBeNull();
 });
 
 it("shows plugin failure and the recorded recovery without failing the core update", () => {
-  const nextAction = "aurotrone plugins install example-plugin";
+  const nextAction = "max plugins install example-plugin";
   const { element, text, output } = mount({
     phase: "finished",
     status: "succeeded",
@@ -516,7 +516,7 @@ it("shows plugin failure and the recorded recovery without failing the core upda
     origin: { nextAction },
     steps: [makeStep("plugin updates", "failed", "Plugin download failed.")],
   });
-  expect(text('[aria-label="Update report"]')).toContain("⚠️ Aurotrone updated to 2026.9.2.");
+  expect(text('[aria-label="Update report"]')).toContain("⚠️ Max updated to 2026.9.2.");
   expect(text('[aria-label="Update report"]')).toContain("A follow-up step failed");
   expect(output()).toContain(nextAction);
   expect(output()).toContain("Plugin download failed.");
@@ -556,7 +556,7 @@ it("preserves early failure phases and renders diagnostic markup as text", () =>
   expect(element.querySelectorAll(".update-run-view__step-scroll li")).toHaveLength(1);
   expect(element.querySelectorAll("[data-oracle]")).toHaveLength(0);
   expect(find("img")).toBeNull();
-  expect(find('[data-step="build"]')).toMatchObject({ ariaLabel: "Building Aurotrone: Failed" });
+  expect(find('[data-step="build"]')).toMatchObject({ ariaLabel: "Building Max: Failed" });
 });
 
 it("keeps installer output in Step details even when cleanup warns last", () => {
@@ -635,7 +635,7 @@ it("keeps unknown causes neutral and distinguishes a failed rollback from unveri
 });
 
 it("checks every failed step for a runtime blocker before describing a security advisory", () => {
-  const warning = "aurotrone: SECURITY WARNING: " + formatNodeSecurityWarning("26.12.1");
+  const warning = "max: SECURITY WARNING: " + formatNodeSecurityWarning("26.12.1");
   const view = project({
     phase: "finished",
     status: "failed",
@@ -710,7 +710,7 @@ it.each(["succeeded", "skipped"] as const)(
       reason: status === "skipped" ? "already-current" : null,
       steps: [
         {
-          ...makeStep("doctor-config:aurotrone doctor:0"),
+          ...makeStep("doctor-config:max doctor:0"),
           configChange: { kind: "migration", message },
         },
         ...(status === "succeeded" ? [makeStep("plugins", "failed", "raw plugin output")] : []),
@@ -809,7 +809,7 @@ it("keeps repair instructions visible after the updater reconciles an abandoned 
     reason: "handoff-terminated",
     steps: [makeStep("reconcile:abandoned", "failed", "termination trace")],
   });
-  expect(view.report.lines.join(" ")).toContain("aurotrone update repair");
+  expect(view.report.lines.join(" ")).toContain("max update repair");
   expect(view.report.lines.join(" ")).not.toContain("termination trace");
 });
 
@@ -859,7 +859,7 @@ it("keeps recovery precautions visible when a service restart is unsafe", () => 
     steps: [],
   });
   expect(view.report.lines.join(" ")).toMatch(/Keep the recovery snapshots.*recorded precautions/);
-  expect(view.report.lines.join(" ")).not.toContain("aurotrone update repair");
+  expect(view.report.lines.join(" ")).not.toContain("max update repair");
   expect(view.report.lines.join(" ")).not.toContain("retry");
 });
 
@@ -904,11 +904,11 @@ it("retains a container target only for the recorded Gateway action", () => {
     reason: "manual-gateway-start",
     origin: {
       nextAction:
-        "To start the Gateway, run `aurotrone --container staging-1 gateway start`. Other text.",
+        "To start the Gateway, run `max --container staging-1 gateway start`. Other text.",
     },
     steps: [],
   });
-  expect(view.report.lines.join(" ")).toContain("aurotrone --container staging-1 gateway start");
+  expect(view.report.lines.join(" ")).toContain("max --container staging-1 gateway start");
   expect(view.report.lines.join(" ")).not.toContain("Other text");
 });
 
@@ -919,14 +919,14 @@ it("retains profile-specific timeout commands without copying arbitrary output",
     reason: "update-activation-timeout",
     origin: {
       nextAction:
-        "Inspect `aurotrone --profile work update status` and `aurotrone --profile work doctor`. Wait, then run `aurotrone --profile work update repair`. Other text.",
+        "Inspect `max --profile work update status` and `max --profile work doctor`. Wait, then run `max --profile work update repair`. Other text.",
     },
     steps: [],
   });
   const report = view.report.lines.join(" ");
-  expect(report).toContain("aurotrone --profile work update status");
-  expect(report).toContain("aurotrone --profile work doctor");
-  expect(report).toContain("aurotrone --profile work update repair");
+  expect(report).toContain("max --profile work update status");
+  expect(report).toContain("max --profile work doctor");
+  expect(report).toContain("max --profile work update repair");
   expect(report).not.toContain("Other text");
 });
 
@@ -941,7 +941,7 @@ it.each([true, false])(
         makeStep("warning:node-security-patch", "completed", warning),
         makeStep("restarting", "failed"),
         ...(startup
-          ? [makeStep("diagnostic:startup", "completed", "aurotrone: SECURITY WARNING: " + warning)]
+          ? [makeStep("diagnostic:startup", "completed", "max: SECURITY WARNING: " + warning)]
           : []),
       ],
     });
@@ -959,7 +959,7 @@ it("retains a verified serving version after maintenance failed on the new relea
     verification: { recovery: { serviceRestartSafe: true, service: "healthy", version: "2.0.0" } },
     steps: [makeStep("verifying", "failed")],
   });
-  expect(view.report.lines.join(" ")).toContain("Aurotrone v2.0.0 was running after this attempt.");
+  expect(view.report.lines.join(" ")).toContain("Max v2.0.0 was running after this attempt.");
 });
 
 it("keeps downgrade confirmation on the original target and profile", () => {
@@ -984,7 +984,7 @@ it("does not infer a Git revision from a verified version shared by two builds",
     steps: [makeStep("verifying", "failed")],
   });
   const message = view.report.lines.join(" ");
-  expect(message).toContain("Aurotrone v1.0.0 was running after this attempt.");
+  expect(message).toContain("Max v1.0.0 was running after this attempt.");
   expect(message).not.toContain("f2e4336");
 });
 
@@ -1034,7 +1034,7 @@ it("keeps the repair prerequisite when the interrupted managed service is down",
     steps: [makeStep("reconcile:abandoned", "failed")],
   });
   expect(view.report.lines.join(" ")).toMatch(
-    /Check the Gateway status.*aurotrone update repair before retrying/,
+    /Check the Gateway status.*max update repair before retrying/,
   );
 });
 
@@ -1056,7 +1056,7 @@ it("dates a saved rollback observation when the live connection is lost", () => 
     }),
     false,
   );
-  expect(view.report.lines.join(" ")).toContain("Aurotrone v1.0.0 was running after rollback.");
+  expect(view.report.lines.join(" ")).toContain("Max v1.0.0 was running after rollback.");
 });
 
 it("keeps the updater’s terminal requirement for a refused repair", () => {
@@ -1064,11 +1064,11 @@ it("keeps the updater’s terminal requirement for a refused repair", () => {
     status: "failed",
     phase: "finished",
     reason: "inside-triage-process-tree",
-    origin: { nextAction: "Run `aurotrone --profile work update repair`." },
+    origin: { nextAction: "Run `max --profile work update repair`." },
     steps: [makeStep("repairing", "failed")],
   });
   expect(view.report.lines.join(" ")).toContain(
-    "aurotrone --profile work update repair` from a terminal outside automatic triage",
+    "max --profile work update repair` from a terminal outside automatic triage",
   );
 });
 
@@ -1123,7 +1123,7 @@ it("names the write check before an installation can start", () => {
 
 it.each([
   ["update-running", "Wait for the earlier update"],
-  ["unrecognized", "aurotrone update status"],
+  ["unrecognized", "max update status"],
 ])("keeps guidance for a skipped %s without a recorded action", (reason, advice) => {
   const view = project({ phase: "finished", status: "skipped", reason, steps: [] });
   expect(view.report.lines.join(" ")).toContain(advice);

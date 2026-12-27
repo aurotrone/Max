@@ -1,8 +1,8 @@
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as sqliteRuntime from "max/plugin-sdk/sqlite-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryIndexDatabase } from "./manager-database-context.js";
 import type { MemorySourceIndexReplacement } from "./manager-source-index-kernel.js";
